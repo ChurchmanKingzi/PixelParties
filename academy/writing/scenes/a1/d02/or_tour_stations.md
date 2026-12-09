@@ -110,24 +110,24 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
 ## Aus dem Code
 
 **Code-Szenen** (18, zusammen ~7040 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `or_s_fountain` — 51-orientation-tours.js:506 · ~1246 Wörter
-- `or_s_arcade` — 51-orientation-tours.js:683 · ~505 Wörter
-- `or_s_library` — 51-orientation-tours.js:723 · ~488 Wörter
-- `or_s_arena` — 51-orientation-tours.js:759 · ~800 Wörter
-- `or_bet_settle` — 51-orientation-tours.js:836 · ~56 Wörter
-- `or_s_domes` — 51-orientation-tours.js:844 · ~412 Wörter
-- `or_s_terraces` — 51-orientation-tours.js:876 · ~282 Wörter
-- `or_s_lunch` — 51-orientation-tours.js:901 · ~74 Wörter
-- `or_t2_start` — 51-orientation-tours.js:1018 · ~120 Wörter
-- `or_s_lab` — 51-orientation-tours.js:1029 · ~413 Wörter
-- `or_s_studio` — 51-orientation-tours.js:1060 · ~283 Wörter
-- `or_s_gym` — 51-orientation-tours.js:1085 · ~378 Wörter
-- `or_s_infirmary` — 51-orientation-tours.js:1118 · ~323 Wörter
-- `or_s_greenhouse` — 51-orientation-tours.js:1141 · ~273 Wörter
-- `or_s_theater` — 51-orientation-tours.js:1164 · ~231 Wörter
-- `or_s_rare` — 51-orientation-tours.js:1183 · ~358 Wörter
-- `or_s_gate` — 51-orientation-tours.js:1213 · ~340 Wörter
-- `or_s_end` — 51-orientation-tours.js:1247 · ~458 Wörter
+- `or_s_fountain` — 51-orientation-tours.js:508 · ~1246 Wörter
+- `or_s_arcade` — 51-orientation-tours.js:685 · ~505 Wörter
+- `or_s_library` — 51-orientation-tours.js:725 · ~488 Wörter
+- `or_s_arena` — 51-orientation-tours.js:761 · ~800 Wörter
+- `or_bet_settle` — 51-orientation-tours.js:838 · ~56 Wörter
+- `or_s_domes` — 51-orientation-tours.js:846 · ~412 Wörter
+- `or_s_terraces` — 51-orientation-tours.js:878 · ~282 Wörter
+- `or_s_lunch` — 51-orientation-tours.js:903 · ~74 Wörter
+- `or_t2_start` — 51-orientation-tours.js:1026 · ~120 Wörter
+- `or_s_lab` — 51-orientation-tours.js:1037 · ~413 Wörter
+- `or_s_studio` — 51-orientation-tours.js:1068 · ~283 Wörter
+- `or_s_gym` — 51-orientation-tours.js:1093 · ~378 Wörter
+- `or_s_infirmary` — 51-orientation-tours.js:1126 · ~323 Wörter
+- `or_s_greenhouse` — 51-orientation-tours.js:1149 · ~273 Wörter
+- `or_s_theater` — 51-orientation-tours.js:1172 · ~231 Wörter
+- `or_s_rare` — 51-orientation-tours.js:1191 · ~358 Wörter
+- `or_s_gate` — 51-orientation-tours.js:1221 · ~340 Wörter
+- `or_s_end` — 51-orientation-tours.js:1255 · ~458 Wörter
 
 **Auslöser:**
 - aufgerufen von `or_tour` in `or_tour` (Tag 2, „Tour-Steuerung und Pause bis zur Arena“)
@@ -158,7 +158,7 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
   - „"Was the view worth missing the Charter?"“
   - „Say nothing.“
 - `or_s_arena` Auswahl
-  - „"Best view of the stage is from the top. Ask anyone who's paid for a ticket."“ → Affection inya +1 (Stood up for her); Rowan erfährt inya_like_7 („Standing up for Commons kids“); Affection gideon -1 (Answered for her)
+  - „"Best view of the stage is from the top. Ask anyone who's paid for a ticket."“ → Affection inya +1 (Stood up for her); Rowan erfährt inya_like_7 („Standing up for Commons kids“); Affection gideon -1 (Answered for her); +or_arena_answered
   - „Leave it to Inya.“ → Rowan erfährt inya_x_never_backs_down („Once a challenge has been made in front of people, she will not walk away from it.“)
   - „Glance at Tobias.“ → Affection tobias +1 (Let him say it)
 - `or_s_domes` Auswahl
@@ -167,7 +167,7 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
   - „Ask the professor what's down there.“ → Rowan erfährt helical_2 („He calls the Academy's holograms 'magic lanterns with good manners' and will not say what…“); Affection helical +1 (Asked instead of looking)
 - `or_s_terraces` Auswahl
   - „Go and sit across from Rana, and say nothing.“ → Affection rana +1 (Sat and said nothing); Rowan erfährt rana_x_unplayed_tables („She likes the tables before anybody has played on them, and sits up on the empty Duel Ter…“)
-  - „"I'll find you after two, Inya."“ → Affection inya +1 (Up for it)
+  - „"I'll find you after two, Inya."“ → Affection inya +1 (Up for it); +or_inya_after_two
   - „Look at the sea.“
 - `or_s_lab` Auswahl
   - „Ask Wren what she's cutting.“ → Affection wren +1 (Asked about the work); lernt wren kennen (Wren Ishikawa)
@@ -260,6 +260,10 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `leona_x_fire_exits` („On the orientation tour she counted eleven fire exits in the Lecture …“) → `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“)
+- `or_viktor_keeper` → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
+- `or_arena_answered` → `bt_fetch` (Tag 2, „Abholung zum ersten Battle-Team-Training“), `rl_finale` (Tag 2, „Gauntlet und Siegerehrung der Town Rally“)
 - weiß `ed_x_arena_ledge` („On the orientation tour he climbed onto the ledge under the Great Are…“) → Freetime ed
+- `or_inya_after_two` → `rl_start` (Tag 2, „Auslosung der Rallye-Teams auf dem Market Square“), Logik in 97t-rally-teams.js
 - weiß `camille_x_barley_sugar` („She keeps a jar of barley sugar on the infirmary desk and offers it t…“) → Freetime leona
+- `or_viktor_ridgepath` → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
 <!-- GEN:END -->

@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 319 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 1 · main/optional 24 · main/skippable 26 · side/branch 13 · side/mandatory 3 · side/optional 25 · side/skippable 4 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 320 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 1 · main/optional 24 · main/skippable 26 · side/branch 13 · side/mandatory 3 · side/optional 25 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -535,6 +535,9 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 07:00 [Dusk. The falls. Till I'm not.](scenes/a1/d11/umb_journal_nudge.md) `main` `skippable` — Ist Rowan am vereinbarten Abend nicht an den Fällen gewesen, geht Viktor am nächsten Morgen auf dem Steg an ihm vorbei, ohne stehen zu bleiben: „Dusk. The falls. Till I'm not.“
 ### Tag 11
 
+**Nachmittag**
+
+- 15:30 [Tee mit Mama](scenes/a1/d11/umb_tea.md) `side` `skippable` — Tavita löst sein „Two's a cup of tea with Mama“ ein: In Odalys' Küche gibt es Kekse statt Strafe und die Frage „Where were you, bro?“, auf die Rowan auf drei Arten antworten kann.
 **Movie Night**
 
 - 19:00 [Ankunft in der Lounge](scenes/a1/d11/mn_arrive.md) `spine` `skippable` — Rowan betritt am Donnerstagabend die umgeräumte Student Lounge. Je nach Uhrzeit hilft er Bex mit der störrischen Leinwand (vor 19:30), sieht sich bei der Platzwahl um (19:30–19:59), schleicht in den laufenden Film und setzt sich hinten hin (ab 20:00) oder erwischt nur noch das Ende (ab 21:30).
@@ -608,7 +611,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Arc 1 Nebenszenen**
 
-- 08:00 [UMBRA II und Gull Rock](scenes/a1/d15/umb_boat.md) `main` `optional` — Im Bootshaus steht ein halb abgeschliffenes Dinghy, unter der neuen Farbe der alte Name UMBRA II. Saoirse liegt darin und hat es dem Hüter für eine Kiste Bier abgekauft; abends flickt Viktor dort Netze und berührt die Buchstaben. Ab Tag 20 rudert Saoirse Rowan (mit Vertrauen auch Viktor) nach Gull Rock: In einer dachlosen Hütte stehen neun Initialenpaare an der Wand, oben A.H., dazu zwei Striche.
+- 08:00 [UMBRA II und Gull Rock](scenes/a1/d15/umb_boat.md) `main` `optional` — Im Bootshaus steht ein halb abgeschliffenes Dinghy, unter der neuen Farbe der alte Name UMBRA II. Saoirse liegt darin und hat es dem Hüter für eine Kiste Bier abgekauft; abends flickt Viktor dort Netze und berührt die Buchstaben. Ab Tag 20 rudert Saoirse Rowan (mit Vertrauen auch Viktor) nach Gull Rock, oder, wenn Mr. Grieve es ihm in `umb_locks` angeboten hat, an einem Sonntag der Keeper selbst in seinem Ruderboot: In einer dachlosen Hütte stehen neun Initialenpaare an der Wand, oben A.H., dazu zwei Striche.
 ### Tag 15–22 (frei im Zeitraum)
 
 **Bewegung I „Closed“**

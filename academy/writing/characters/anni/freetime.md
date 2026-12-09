@@ -99,7 +99,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 21 | 4 | 0 | **0** | 4 Fakten |
 | evening1 | 1 | `Grund` | 13 | 6 | 0 | **0** | 3 Fakten |
-| day2 | 2 | `Grund` `spectral_lobby` `library` `spa` | 70 | 16 | 0 | **0** | 2 Fakten |
+| day2 | 2 | `Grund` `spectral_lobby` `library` `spa` | 72 | 17 | 0 | **0** | 2 Fakten |
 | classes | 3, 5 | `Grund` | 16 | 3 | 0 | **0** | 1 Fakten |
 | club_fair | 3–4 | `Grund` | 17 | 5 | 0 | **0** | 5 Fakten |
 | bonfire | 5–6 | `Grund` | 16 | 3 | 0 | **0** | 3 Fakten |

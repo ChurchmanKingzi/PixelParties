@@ -50,9 +50,9 @@ Schöne, stille Nacht mit leiser Komik (Georgie, Noor, Pippa), in die ein einzig
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~2122 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_stargazing` — 59-arc1-door.js:95 · ~2102 Wörter
-- `umb_star_fig` — 59-arc1-door.js:263 · ~20 Wörter
+**Code-Szenen** (2, zusammen ~2134 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_stargazing` — 59-arc1-door.js:98 · ~2114 Wörter
+- `umb_star_fig` — 59-arc1-door.js:268 · ~20 Wörter
 
 **Auslöser:**
 - Platz `old_observatory` (pippa) → `umb_star_fig`
@@ -67,6 +67,7 @@ Schöne, stille Nacht mit leiser Komik (Georgie, Noor, Pippa), in die ein einzig
 - `umb_ghost_was_us` ← `umb_ghost_inside` (Tag 22, „Wache unter dem Baum, während der Quad zusieht“)
 - `umb_hinges_oiled` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „"I'm coming in."“ › Option „"Lift it off its hinges."“ › wenn…]
 - `umb_lamp_seen` ← (Motor/Hülle oder nie gesetzt)
+- `umb_lied_tavita` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“) [wenn nicht !!(ort_free_used || umb_tavita_free || nm_gate_warned) › O…]
 - `umb_lookout` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „"I'll keep watch."“]
 - `umb_saw_room9_door` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „"I'm coming in."“]
 - `umb_star_done` ← (Motor/Hülle oder nie gesetzt)
@@ -102,7 +103,7 @@ Schöne, stille Nacht mit leiser Komik (Georgie, Noor, Pippa), in die ein einzig
 - Rowan erfährt dmitri_x_star_log („On the stargazing night he wrote down 22:40 for a window lit on the north ridge, and 23:2…“) — über umb_star_fig › wenn nicht !!(s.flags || {})[k] (`umb_stargazing`)
 - Pippa-Foto „Star trails over the north ridge, with a short unbroken lin…“ — über umb_star_fig › wenn nicht !!(s.flags || {})[k] (`umb_stargazing`)
 
-**Figuren (Anzahl Redezeilen):** viktor (14), pippa (6), dmitri (3), georgie (2), noor (2), tavita (1)
+**Figuren (Anzahl Redezeilen):** viktor (14), pippa (6), dmitri (3), georgie (2), noor (2), tavita (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_door_pact` → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)

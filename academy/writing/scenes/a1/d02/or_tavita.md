@@ -31,7 +31,7 @@ Tavitas ruhige Gelassenheit in zwei Sätzen.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~86 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `or_tavita` — 51-orientation-tours.js:360 · ~86 Wörter
+- `or_tavita` — 51-orientation-tours.js:362 · ~86 Wörter
 
 **Auslöser:**
 - Platz `broadcast_studio` (tavita) → `or_tavita`

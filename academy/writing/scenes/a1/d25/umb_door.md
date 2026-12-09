@@ -49,13 +49,15 @@ Langsam aufgebaute Spannung, die in Menschlichkeit statt Schrecken auflöst; Sil
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1962 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_door` — 59-arc1-door.js:335 · ~1962 Wörter
+**Code-Szenen** (1, zusammen ~2005 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_door` — 59-arc1-door.js:340 · ~2005 Wörter
 
 **Auslöser:**
 - Platz `old_observatory` (viktor) → `umb_door`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `or_viktor_keeper` ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) [Option „"You went when you knew he'd be away."“]
+- `or_viktor_ridgepath` ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
 - `umb_door_done` ← (Motor/Hülle oder nie gesetzt)
 - `umb_door_night` ← (Motor/Hülle oder nie gesetzt)
 - `umb_door_pact` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [über umb_star_fig › wenn nicht !!(s.flags || {})[k] › wenn nicht !!(s…]
@@ -97,9 +99,9 @@ Langsam aufgebaute Spannung, die in Menschlichkeit statt Schrecken auflöst; Sil
 - Notiz viktor: „A drawing he made at nine hangs over the desk in room 9.“
 - Rowan erfährt viktor_x_everyone_knew („After room 9: "He knew on the quay. Everyone on this island knew but me."“)
 
-**Figuren (Anzahl Redezeilen):** silas (27), viktor (15)
+**Figuren (Anzahl Redezeilen):** silas (27), viktor (16)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_knocked` → Logik in 59-arc1-door.js
-- `umb_lied_silas` → Logik in 59-arc1-door.js
+- `umb_lied_silas` → `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“), Logik in 59-arc1-door.js
 <!-- GEN:END -->

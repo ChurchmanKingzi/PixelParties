@@ -31,7 +31,7 @@ Müde, zärtlich, gemeinschaftlich (die schläfrige Karrenladung, die Kapelle be
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~294 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `nm_last_cart` — 53-night-market.js:182 · ~294 Wörter
+- `nm_last_cart` — 53-night-market.js:183 · ~294 Wörter
 
 **Auslöser:**
 - Ereignis `nm_last_cart` → `nm_last_cart`, Tag 6 21:10–21:31

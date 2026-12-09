@@ -29,7 +29,7 @@ Jovial, mit kleinem Hintergedanken.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~35 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_mayor` — 97t-rally-teams.js:451 · ~35 Wörter
+- `rl_mayor` — 97t-rally-teams.js:460 · ~35 Wörter
 
 **Auslöser:**
 - Platz `w_market` (augustin) → `rl_mayor`

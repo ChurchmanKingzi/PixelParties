@@ -31,7 +31,7 @@ Geschäftstüchtig-fröhlich.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~93 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_tomi` — 97t-rally-teams.js:435 · ~93 Wörter
+- `rl_tomi` — 97t-rally-teams.js:444 · ~93 Wörter
 
 **Auslöser:**
 - Platz `w_market` (tomi) → `rl_tomi`

@@ -31,7 +31,7 @@ Ein stiller Morgen, Baylees wortlose Fürsorge.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~58 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_after_door` — 59-arc1-door.js:528 · ~58 Wörter
+- `umb_after_door` — 59-arc1-door.js:537 · ~58 Wörter
 
 **Auslöser:**
 - Ereignis `umb_after_door` → `umb_after_door`, Tag 26 06:30–11:00

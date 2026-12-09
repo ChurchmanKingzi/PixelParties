@@ -40712,6 +40712,8 @@ STORY.ladder = { board, rank, line: lineName, my: MY, booked, grow, surname: (id
 //   (Booster Pack). Außerdem or_s_<station> (Station erlebt) und Var or_lunch_table (nathan|bungalows|b4|rare|tower).
 //   Umbra-Teaser (scratchpad arc1_umbra.md, Abschnitt 3): or_umbra_seen, Var or_umbra_pick (ask|fence|rarity|watch), or_inya_green_door
 //   (Beat N am Brunnen, or_umbra), or_viktor_keeper (Beat A an der Arena), or_viktor_ridgepath (Beat G am Haupttor).
+//   Arena/Terraces: or_arena_answered (Rowan hat Gideon für Inya geantwortet; liest bt_fetch und rl_finale), or_inya_after_two
+//   (Rowan hat Inya auf den Terraces „after two“ zugesagt; liest rl_start).
 //   Intern: ort_* (ort_st aktuelle Station, ort_done letzte fertige, ort_viktor, ort_rh_wait, ort_bet, ort_quiz, ort_free_used).
 // VERPASST: Die drei Gruppen stehen dann nach Zeitplan an ihren Stationen (Szenenfiguren, je eine Zeile); Mittag in der Mess geht auch
 //   allein (or_lunch). Um 14:00 endet die Tour für alle (Ereignis or_three, Name historisch).
@@ -41473,7 +41475,7 @@ scene("or_s_arena", { steps: [
   { choice: [
     { text: "\"Best view of the stage is from the top. Ask anyone who's paid for a ticket.\"", steps: [ME(`"Best view of the stage is from the top. Ask anyone who's ever paid for a ticket."`),
       T("inya", `"Ha." Short, delighted. "He's right, you know."`), AFF("inya", 1, "Stood up for her"), LEARN("inya_like_7"),
-      T("gideon", `"How lovely for you both." He doesn't look at you again. That, it turns out, is what he does instead of losing.`), AFF("gideon", -1, "Answered for her")] },
+      T("gideon", `"How lovely for you both." He doesn't look at you again. That, it turns out, is what he does instead of losing.`), AFF("gideon", -1, "Answered for her"), { flag: "or_arena_answered" }] },
     { text: "Leave it to Inya.", steps: [T("inya", `"Come down to the Terraces after two and say it at a table." Bright, quick, not angry yet. "Or don't. Then I'll know."`), LEARN("inya_x_never_backs_down"),
       T("gideon", `"Ranked counts from today, I'm told. Within twenty places." A small smile. "I'm not within twenty places of you."`)] },
     { text: "Glance at Tobias.", steps: [N("[[tobias|The black-haired boy with the broken nose]] hasn't moved, but he has somehow become slightly bigger."),
@@ -41555,7 +41557,7 @@ scene("or_s_terraces", { steps: [
   { choice: [
     { text: "Go and sit across from Rana, and say nothing.", steps: [FX((c) => c.walk([{ id: "rowan", to: [58, 48] }])), N("You sit. She looks at you. \"Don't,\" she says."), N("You don't. The awning snaps in the wind. After a while her hands come off the table."),
       T("rana", `"These are better before anybody's played on them." Barely audible. Then, normal: "Go away now."`), AFF("rana", 1, "Sat and said nothing"), LEARN("rana_x_unplayed_tables")] },
-    { text: "\"I'll find you after two, Inya.\"", steps: [ME(`"I'll find you after two, Inya."`), T("inya", `"Find me? I'll be first in the queue."`), AFF("inya", 1, "Up for it")] },
+    { text: "\"I'll find you after two, Inya.\"", steps: [ME(`"I'll find you after two, Inya."`), T("inya", `"Find me? I'll be first in the queue."`), AFF("inya", 1, "Up for it"), { flag: "or_inya_after_two" }] },
     { text: "Look at the sea.", steps: [CAM([57, 51]), TH("Below the tables, the sea. Above, the white domes. Somewhere in between, a hundred people about to find out where they stand."), BACK()] } ] },
   { time: 4 },
   T("tavita", `"Food. The Mess. Twelve-thirty. Walk, don't run; it's free, it'll still be there."`),
@@ -41652,6 +41654,12 @@ scene("or_lt_rare", { steps: [
   N("The blue collars shift along without being asked. [[teobalt|The boy in the long red coat]] slides a sheet of paper over to your side before you've sat down."),
   T("teobalt", `"Lunch rota. For people who forget lunch." He taps a line. "You're on it. I added you this morning. It seemed likely."`), LEARN("teobalt_x_rotas"), AFF("teobalt", 1, "Sat at his table"),
   T("noor", (s) => `[[noor|A quiet girl in a blue hijab]], very precise: "There is a misprint on page nine of the Charter. Anni found it; she has informed the council in writing. You may wish to know` + (s.flags.or_charter_signed ? `, as a signatory."` : ` before you sign it."`)),
+  // Wer im Saal Seite neun selbst gelesen hat (or_saw_misprint, 50-orientation.js), kann es sagen
+  WHEN((s) => F(s, "or_saw_misprint"), { choice: [
+    { text: "\"'Shall' for 'may'. I saw it too.\"", steps: [ME(`"'Shall' for 'may'. I saw it too."`),
+      T("noor", `She closes the booklet over her pencil and looks at you properly. "Then there are three of us." A small pause. "Anni will be glad. She does not expect anybody to read page nine."`),
+      AFF("noor", 1, "Read page nine himself")] },
+    { text: "Keep it to yourself.", steps: [] } ] }),
   // Wer Marit schon kennt (Tag 1), bekommt keine Vorstellung mehr (Spielgestalter 8.12.2026)
   T("marit", (s) => s.flags.met_marit
     ? `"NOOR! It's LUNCH!" Marit beams down the table, spots you and waves with her whole arm. Ordinary voice: "Hi again. Still loud. Sit, sit."`
@@ -41994,7 +42002,7 @@ scene("or_three", { steps: [
 // das Saoirse gewinnt. Ziel: die Saat für viel Screentime am Ende von Akt 1 und in Akt 2 (Saoirse faul und locker, Doms Vorbereitung,
 // Willas als Hitzkopf mit Herz, Kenjis Stunden, Priya und der Sitz, den sie Willas abringen will, Lilia als leerer Scheinwerfer).
 //   · bt_fetch (Ereignis 14:50–15:15): Kennt Rowan Nathan, Inya, Magnus oder Gideon, holt ihn der mit der höchsten Zuneigung ab
-//     (vars.bt_with) und zieht ihn in die Arena. Danach bt_practice.
+//     (vars.bt_with) und zieht ihn in die Arena. Danach bt_practice. Gideon erinnert an Rowans Antwort an der Arena (or_arena_answered).
 //   · bt_enter (Ereignis, Ort great_arena, 14:55–15:20): Wer allein in die Arena kommt, sieht die Szene ohne Begleitung.
 //   · Uhr: Beginn 15:00, Ende 15:25, danach steht Rowan oben auf den Rängen (campus_west__0). Bis zur Rallye (Inya holt ab 15:50,
 //     97t-rally-teams.js) bleibt Zeit für ein Spiel.
@@ -42047,6 +42055,8 @@ scene("bt_fetch", { steps: [
   { when: (s) => WITH("magnus")(s) && s.duels["or_magnus_ranked"] === "lost", say: "magnus", text: "\"This morning's stamp is still on the board. I checked on the way.\" A small pause. \"Twice.\"" },
   { when: (s) => WITH("magnus")(s) && !!s.flags["or_magnus_later"] && !s.flags["or_magnus_ranked"], say: "magnus", text: "\"'This week' is still open, Vance. The model has noticed.\"" },
   { when: WITH("gideon"), say: "gideon", text: "[[gideon|Gideon]] stops beside you in his white gloves as if by chance. \"Mr. Vance. I'm told the Battle Team plays at three. One ought to see what one is aiming at.\" A small pause. \"You may sit with me. The Tower has the good bench.\"" },
+  // Rowan hat an der Arena für Inya geantwortet (or_arena_answered, 51-orientation-tours.js)
+  { when: (s) => WITH("gideon")(s) && !!(s.flags || {}).or_arena_answered, say: "gideon", text: "\"Unless you would prefer the upper tier, of course.\" He tugs one glove straight, finger by finger. \"I understand the view is excellent.\"" },
   { when: WITH("gideon"), text: "It is, unmistakably, an invitation. He walks off as if you had already accepted it." },
   { run: (s) => { s.minutes = Math.max(s.minutes, HM(14, 58)); s.location = "great_arena"; } },
   { scene: "bt_practice" }
@@ -43709,8 +43719,9 @@ if (typeof window !== "undefined") {
 //   nm_missed    ab 21:31 in der Stadt, ohne Karren: Fußweg über die Hafenstraße, Tor zu, Tavita mit der Laterne am
 //                Pförtchen: keine Ausgangssperre (Spielgestalter 6.12.2026), seine eine freie Warnung gilt dem Heimweg allein im Dunkeln (tavita_habit „First one’s free“); keine Suppe mehr.
 //   nm_soup      nach dem Karren, 21:45–22:30 in Mamas Küche: „If you are on it, there is soup“ (talk_odalys_town).
-// Figuren: die Gesprächsdateien setzen den Markt (18:00–21:30). Hier nur: Teobalt mit dem Buch am Tor (21:40–22:10, nach dem
-//   Karren) und Tavita am Tor (nach nm_missed).
+// Figuren: die Gesprächsdateien setzen den Markt (18:00–21:30). Hier nur: Teobalt mit dem Buch am Tor (21:40–22:00, nach dem
+//   Karren; wer zu Fuß vor zehn ankommt, bekommt „You came back on foot“) und Tavita am Tor (nach nm_missed; Ankunft frühestens
+//   22:04, darum hat Tavita dann Teobalts Buch und hakt Rowan selbst ab).
 // Flags: nm_lanterns_done, nm_band_done, nm_far_done, nm_cart_home, nm_cart_left (verpasst), nm_missed_done, nm_soup_done,
 //   nm_skewer, nm_printing, nm_bet_inya, nm_rings, nm_sat_oru (zu Oru gegangen), nm_shore_path, nm_gate_warned (Tavitas freie Warnung).
 (function(world, scene){
@@ -43922,6 +43933,9 @@ scene("nm_missed", {
     { when: MT("tavita"), text: "Tavita lifts the lantern to look at you, unhurried, and unlocks the small door in the big one." },
     SAY("tavita", "\"Have you eaten?\" He waits for a real answer. Then: \"Last cart is half past nine. You walked it. In the dark. On your own.\""),
     LEARN("tavita_x_have_you_eaten"),
+    // Teobalt steht nur bis 22:00 mit dem Buch am Tor (nm_fig_teobalt); wer den Karren verpasst hat, kommt danach: das Buch hat Tavita
+    { text: "Under his other arm is a clipboard that is plainly somebody else's, open at today's page of the sign-out book." },
+    SAY("tavita", "\"Teobalt waited at the gate till ten. Then he gave me his book.\" He ticks something on the page, slowly. \"He counts. I'm the one who minds.\""),
     { when: F("nm_shore_path"), say: "tavita", text: "He looks down at your shoe. \"The shore path. At night. On your own.\" Very gently, which is worse. \"Don't.\"" },
     { when: NF("met_tavita"), say: "tavita", alias: AL.tavita, text: "\"Tavita. Head proctor. Big gate shuts at ten, the small door is mine.\" He does not take out a pad. \"No slip for coming home late. You are grown. But that road alone at night? First one's free.\"" },
     { when: MT("tavita"), say: "tavita", text: "\"No slip for coming home late. You are grown.\" He does not take out a pad. \"That road alone at night, though. First one's free. I remember who has had theirs.\"" },
@@ -47150,6 +47164,11 @@ if (typeof window !== "undefined") {
 //                        zur Hängebrücke; Rowan hält das Seil am Ankerbaum, ein Brett bricht. Viktor geht allein zum Ruinenfeld weiter.
 //                        Rückweg allein (Quad mit Tavita oder der lange Bogen), Rückkehr nach Mitternacht (Nachtregel: Zeitsprung,
 //                        Bungalow 7, sleep; am Morgen eine Zeile Müdigkeit, umb_tired). Wer um neun nicht kommt: umb_rope_stood_up.
+//                        Tavita auf dem Quad: freie Warnung (umb_tavita_free), Lüge (umb_lied_tavita; Folge: umb_field an der Loge,
+//                        umb_stargazing „Tell Tavita“), ehrlich (umb_tavita_wrote; Folge: umb_field), oder, wenn die freie Warnung
+//                        schon weg ist (Tour ort_free_used, Night Market nm_gate_warned), Tee mit Mama (umb_tavita_tea → umb_tea).
+//   umb_tea             Tag 11 (Do) 15:30–17:25 in den Commons: Tavita holt Rowan in Mamas Küche, eine Frage, keine Strafe.
+//                        Verpasst: Tag 12–14 morgens auf der Reihe die Kekse (umb_tea_done).
 //   Fallback (ohne Seil) umb_wrist: Viktor quert in der Nacht von Tag 8 allein und verstaucht sich das linke Handgelenk. Ab Tag 9
 //                        Flag umb_viktor_wrist (nachts gesetzt, siehe sleep-Einhängung unten); Tag 9–14 morgens in den Commons die Szene
 //                        mit dem verbundenen Arm („fell out of bed“) und der verlorenen Wette gegen Tomi (Tomi spielt nie selbst).
@@ -47183,9 +47202,9 @@ if (typeof window !== "undefined") {
 //
 // Gelesene Flags anderer Szenen (nur gelesen): umb_fence_seen, umb_rattled (S06), umb_yearbook_seen, umb_yearbook_copied,
 //   umb_yearbook_exact (S07: Band exakt zurückgestellt), umb_courier_index (S07), umb_ferry_stub (S11), umb_ruins_night (S20),
-//   ort_free_used (Tour), ashdown_first_name (K18), talk_ashdown_field (Anmeldung, 93-talk-g7.js), talk_ed_expedition_yes.
+//   ort_free_used (Tour), nm_gate_warned (Night Market), ashdown_first_name (K18), talk_ashdown_field (Anmeldung, 93-talk-g7.js), talk_ed_expedition_yes.
 // Gesetzte Flags: umb_rope_yes, umb_rope_whatfor, umb_rope_closed, umb_rope_stood_up, umb_gorge_done, umb_gorge_late, umb_rope_held,
-//   umb_asked_once, umb_wants_more, umb_slack_ok, umb_tavita_free, umb_tavita_wrote, umb_tavita_tea, umb_lied_tavita, umb_viktor_wrist,
+//   umb_asked_once, umb_wants_more, umb_slack_ok, umb_tavita_free, umb_tavita_wrote, umb_tavita_tea, umb_tea_done, umb_lied_tavita, umb_viktor_wrist,
 //   umb_wrist_seen, umb_lamp_slip, umb_lamp_honest, umb_lamp_done, umb_ridge_said, umb_silas_rows (Silas rudert nach Gull Rock, S33), umb_locks_done, umb_lied_silas (dazu umb_lied_silas_lock / umb_lied_silas_boy: welche Lüge; liest umb_door), umb_reached_ring, umb_owned_rattle, umb_covered_viktor,
 //   umb_covered_wrist, ashdown_first_name, umb_journal_invite, umb_second_walk, umb_walk_early, viktor_trust, viktor_journal_seen,
 //   viktor_cut_off (nur gelesen; gesetzt in anderen Fail-Ästen), umb_viktor_has_courier, umb_viktor_has_stub, umb_viktor_has_yearbook, umb_owes_secret, umb_journal_nudged,
@@ -47477,7 +47496,8 @@ scene("umb_gorge", {
     { show: "tavita" },
     N("Halfway across the Quad a lantern swings round the fountain, and behind it, very large and in no hurry, comes [[tavita|the Head Proctor]] on his last round."),
     SAY("tavita", "\"Out late, bro?\" The lantern goes down to your boots and back up. \"That's not beach on those. That's trail.\""),
-    { when: (s) => !!(s.flags.ort_free_used || s.flags.umb_tavita_free), jump: "second" },
+    // Die freie Warnung ist schon weg: auf der Tour (ort_free_used), nach dem Night Market (nm_gate_warned: „I remember who has had theirs“)
+    { when: (s) => !!(s.flags.ort_free_used || s.flags.umb_tavita_free || s.flags.nm_gate_warned), jump: "second" },
     { choice: [
       OPT("\"Walking.\"", [
         SAY("tavita", "\"Walking.\" He considers it from every side, the way he considers everything, and finds it true as far as it goes."),
@@ -47506,6 +47526,52 @@ scene("umb_gorge", {
     RETURN(40), TIRED,
     { goto: "commons_room", travel: 0 },
     { scene: "sleep" }
+  ]
+});
+
+// Folge von S13, zweiter Abschnitt „second“: Tavitas Tee mit Mama am Donnerstag (Tag 11, vor Movie Night und vor der Dämmerung am
+// Wasserfall) in Mamas Küche; keine Strafe, nur die eine Frage. Verpasst: am Morgen danach eine Zeile auf der Reihe (Tag 12–14).
+scene("umb_tea", {
+  background: "@view",
+  steps: [
+    { flag: "umb_tea_done" },
+    { when: (s) => s.day > 11, jump: "missed" },
+    { show: "tavita" },
+    N("Thursday afternoon. [[tavita|The Head Proctor]] finds you with a paper bag held in both hands, the way you carry something that might break."),
+    SAY("tavita", "\"Thursday, bro.\" He lifts the bag an inch. \"Biscuits. Come on.\""),
+    { goto: "commons_kitchen", travel: 0 },
+    { bg: "commons_kitchen" },
+    { show: ["tavita", "odalys"] },
+    N("Mama's kitchen in the dead hour between lunch and supper: the radio low, forty plantains waiting on the board, three cups already out on the long table."),
+    SAY("odalys", "\"Sit.\" She pours before you have finished sitting. \"Tavita says there is a cup of tea. So. There is a cup of tea.\""),
+    N("Tavita lays the biscuits out on a saucer in a careful ring. Nobody takes one. It is, you realize, a great deal worse than a slip."),
+    SAY("tavita", "\"No slip. No list.\" He turns his cup a quarter turn. \"One question. Where were you, bro?\""),
+    { choice: [
+      OPT("\"Up the trail. I'm not saying who with.\"", [
+        SAY("tavita", "\"That's an answer.\" He nods slowly, as if it weighed about what he expected."),
+        SAY("odalys", "\"Who with, I don't ask.\" Her voice has gone quite soft. \"I ask: did you eat first?\""),
+        AFF("tavita", 1, "Answered straight at the tea")]),
+      OPT("\"Walking.\"", [
+        SAY("odalys", "\"Walking.\" Very soft. \"At midnight. In trail boots.\""),
+        SAY("tavita", "\"He's allowed to say walking, Mama.\" A pause. \"I'm allowed to hear it.\""),
+        AFF("odalys", -1, "Said 'walking' at my table")]),
+      { text: "Say nothing. Take a biscuit.", steps: [
+        N("You take a biscuit. It is still faintly warm."),
+        SAY("odalys", "\"You don't have to tell me.\" She sits down across from you. \"But you sit there until you want to.\""),
+        N("You sit. The radio gets through a whole bolero. Then she gets up, because the plantains will not peel themselves, and that is apparently enough.")] }
+    ] },
+    SAY("tavita", "\"That's the tea.\" He stands, and the bench creaks with relief. \"Nobody enjoyed it. Good. Next one, I write down.\""),
+    SAY("odalys", "\"Take the biscuits. Supper is at six. Be hungry.\""),
+    NOTE("tavita", "Kept his word after your second late night: a cup of tea with Mama on Thursday. No slip, one question. 'Next one, I write down.'"),
+    { time: 30 },
+    { end: true },
+    { label: "missed" },
+    { show: "tavita" },
+    N("In the morning Tavita finds you on the row and puts a paper bag in your hands. Four biscuits, a little soft now."),
+    SAY("tavita", "\"Thursday, bro. Mama kept the cups out till supper.\" He doesn't stay. \"She's not angry. She went quiet. That's worse.\""),
+    AFF("tavita", -1, "Missed the tea"), AFF("odalys", -1, "Missed my tea"),
+    NOTE("tavita", "Asked you to tea with Mama after your second late night. You didn't come; he brought you the biscuits anyway."),
+    { time: 3 }
   ]
 });
 
@@ -48139,6 +48205,11 @@ scene("umb_field", {
     { when: WRIST, text: "His left wrist is still strapped. She looks at it, once, when she thinks nobody sees, and then very hard at her clipboard." },
     LEARN("ashdown_8"),
     MET("viktor", "Viktor Hale"),
+    // Tavita an der Pförtnerloge, wenn er Rowan nach der Hängebrücke etwas aufgeschrieben hat oder belogen wurde (S13)
+    { when: OR(F("umb_tavita_wrote"), F("umb_lied_tavita")), show: "tavita" },
+    { when: OR(F("umb_tavita_wrote"), F("umb_lied_tavita")), text: "Under the arch [[tavita|the Head Proctor]] leans out of the porter's lodge with the sign-out book and ticks the section through, one name at a time." },
+    WH(F("umb_tavita_wrote"), SAY("tavita", "\"Bridge, bro?\" He checks the sky, then your boots. \"Daylight. Good. You're on my list as a daylight man now.\"")),
+    WH(AND(F("umb_lied_tavita"), NF("umb_tavita_wrote")), SAY("tavita", "\"Trail again, bro.\" He ticks your name. \"The sea's the other way.\" That is all he says.")),
     { bg: "jungle_trail" },
     { time: 70 },
     N("Up the jungle trail in single file, Professor Ashdown at the front setting a pace that is brisk without being a race. Felix asks Viktor what color the trail is. Viktor says brown. Felix says it isn't, and they argue about it amicably for a kilometer."),
@@ -48297,6 +48368,10 @@ W.events.push(
   { id: "umb_gorge", scene: "umb_gorge", day: 8, from: "20:40", to: "21:45",
     when: (s) => !!s.flags.umb_rope_yes && !s.flags.umb_gorge_done && CUT(s) },
   // Morgen nach einer langen Nacht: eine Zeile (Nachtregel)
+  // Folge von S13: Tavitas Tee mit Mama (Donnerstag, Tag 11), verpasst: am Morgen danach
+  { id: "umb_tea", scene: "umb_tea", day: 11, from: "15:30", to: "17:25", when: (s) => !!s.flags.umb_tavita_tea && !s.flags.umb_tea_done && INC(s) },
+  { id: "umb_tea_missed", scene: "umb_tea", from: "07:00", to: "11:00",
+    when: (s) => s.day >= 12 && s.day <= 14 && !!s.flags.umb_tavita_tea && !s.flags.umb_tea_done && INC(s) },
   { id: "umb_tired", scene: "umb_tired", once: false, from: "07:00", to: "10:00", when: (s) => V(s, "umb_tired_day") === s.day && INC(s) },
   // Fallback ohne Seil: der verbundene Arm (Tag 9–14, morgens in den Commons)
   { id: "umb_wrist", scene: "umb_wrist", from: "07:00", to: "11:00",
@@ -49378,8 +49453,10 @@ W.events.push(
 //   umb_dmitri       S32 · Tag 6–26, 22:30–23:29, Veranda von Bungalow 6 (Stelle „The lit porch of bungalow 6“). Log mit Uhrzeiten,
 //                    ohne Namen; je Nacht ein, zwei Einträge, die Rowan noch nicht gehört hat. AFF dmitri +1 in den ersten drei Nächten.
 //   umb_boat         S34 · ab Tag 15, Bootshaus (Stelle „The dinghy on its trolley“): UMBRA II. Viktor flickt abends dort Netze.
-//   umb_islet        S33 · ab Tag 20, nach umb_boat: Saoirse rudert nach Gull Rock (bei Tag). Akt-1-Fassung der Hütte: vier
-//                    neun Initialenpaare (darunter „D.O.“ und „A.H.“) und zwei Striche (K8). Mit viktor_trust kann Viktor mitkommen.
+//   umb_islet        S33 · ab Tag 20, nach umb_boat: Saoirse rudert nach Gull Rock (bei Tag), oder (umb_silas_rows aus umb_locks)
+//                    Mr. Grieve im eigenen Ruderboot, sonntags 10:30–14:00 an der Slipanlage (vars.islet_rower; Bibel q_islet). Akt-1-
+//                    Fassung der Hütte: neun Initialenpaare (darunter „D.O.“ und „A.H.“) und zwei Striche (K8). Mit Saoirse und
+//                    viktor_trust kann Viktor mitkommen; Mr. Grieve sieht einen Atemzug zu lang auf die Initialen und sagt nichts.
 //
 // FLAGS (gesetzt): umb_star_heard, umb_star_done, umb_star_late, umb_lamp_seen, umb_door_pact, umb_door_declined,
 //   umb_suggested_silas, umb_said_leave, umb_told_tavita (dann viktor_cut_off), umb_star_eye_<noor|dmitri|pippa|viktor>,
@@ -49390,7 +49467,8 @@ W.events.push(
 //   umb_islet_viktor, viktor_cut_off. (Die Anhörung S35 nach umb_caught ist entfallen, Spielgestalter 8.12.2026: Rest des alten Umbra-Plots.)
 // FLAGS (gelesen, aus anderen Szenen des Arcs): viktor_trust, viktor_journal_seen, umbra_entered, umb_lookout, umb_saw_room9_door,
 //   umb_hinges_oiled, umb_took, umb_fence_seen, umb_ghost_seen, umb_ghost_was_us, umb_lied_silas (+ umb_lied_silas_boy / umb_lied_silas_lock: welche Lüge), umb_reached_ring, umb_rope_held,
-//   umb_ruins_night, or_umbra_seen, or_viktor_ridgepath.
+//   umb_ruins_night, or_umbra_seen, or_viktor_ridgepath (umb_door, Gedanke am Vermessungsstein), or_viktor_keeper (umb_door, Viktor
+//   nach „Sunday.“), umb_lied_tavita (umb_stargazing, „Tell Tavita“), umb_silas_rows (umb_boat/umb_islet).
 //   Wissen anderer Fragmente (S14/S17) liest RK() nur als Zusatz (fehlt der Fakt, fällt die Variante weg): silas_x_key_nine,
 //   silas_x_oils_umbra_locks.
 // Neue Fakten: data/knowledge/k50.json.
@@ -49559,6 +49637,8 @@ scene("umb_stargazing", {
             { text: "You say nothing more to Viktor. You go down the pine path with your hands in your pockets, and on the Quad, as everyone always says, there is a lantern." },
             { show: "tavita" },
             { text: "[[tavita|The huge boy with the lantern badge]] is doing his round with a thermos and a book. He listens to the whole thing without interrupting: the window, the ridge, tomorrow night." },
+            // Rowan hat Tavita nach der Hängebrücke belogen (umb_lied_tavita, 57-arc1-rope.js): er weiß es noch
+            WH(F("umb_lied_tavita"), SAY("tavita", "\"Straight, this time.\" He doesn't say it unkindly. He only says it.")),
             SAY("tavita", "\"Thank you for telling me, bro.\" Quietly, and he means it, which somehow makes it worse. \"It's Mr. Grieve's lock. I'll tell Mr. Grieve. Go to bed.\""),
             AFF("tavita", 1, "Told him straight"),
             { flag: "umb_told_tavita" }, { flag: "viktor_cut_off" },
@@ -49699,6 +49779,8 @@ scene("umb_door", {
     // 1. Hinauf
     { show: "viktor" },
     { text: "Behind the observatory the pines stop and the dark starts. Viktor is sitting on the old survey stone with his rucksack between his boots, exactly where the path goes on being keep-off." },
+    // Beat G der Tour (or_viktor_ridgepath, 51-orientation-tours.js): Viktor fragte am Haupttor nach dem Kammweg
+    { when: F("or_viktor_ridgepath"), think: "Our second day, at the gate, he asked Tavita about this path. Keep-off, Tavita said. Mm, said Viktor." },
     WH(F("umb_door_pact"), SAY("viktor", "\"You came.\" As if checking a figure against a map. \"Good.\"")),
     WH(AND(NF("umb_door_pact"), F("umb_suggested_silas")), SAY("viktor", "\"You said daylight.\"")),
     WH(AND(NF("umb_door_pact"), F("umb_suggested_silas")), ME("\"I did.\"")),
@@ -49832,6 +49914,8 @@ scene("umb_door", {
     SAY("silas", "\"Front door.\" He holds it open. \"You came in like thieves. You can go out like guests.\""),
     { text: "Outside the night smells of pine and the sea. He locks the door again behind the three of you, and the padlock on the gate after that, and it doesn't rattle in his hands." },
     SAY("silas", "\"Go down by the observatory. The big lad's on the Quad with his lantern.\" He turns away along the fence, the other way, toward the trail. \"Sunday.\""),
+    // Beat A der Tour (or_viktor_keeper): Rowan hatte an der Arena erkannt, dass Viktor ging, wenn der Keeper auf dem Quad war
+    WH(F("or_viktor_keeper"), SAY("viktor", "\"After the clock. He's on the Quad till then.\" Under his breath, watching the lantern go. \"You had his mornings worked out at the Arena.\"")),
     { time: 50 },
     // 12. Abstieg
     { bg: "old_observatory" },
@@ -49982,6 +50066,14 @@ scene("umb_dmitri", {
 // ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 const SAO_HERE = (s) => { const a = STORY.ambient; return !!(a && a.at && a.at("saoirse", s) === "boat"); };
 const VIK_NETS = (s) => s.minutes >= HM(18) && s.minutes < HM(20) && !s.flags.viktor_cut_off;
+// Wer rudert nach Gull Rock (O-044 entschieden nach Bibel QUESTS q_islet: „Saoirse's dinghy … or Silas rowing for a favor“):
+//   Saoirse in UMBRA II (vormittags, wenn sie am Bootshaus ist) oder, mit seinem Angebot aus umb_locks (umb_silas_rows), Mr. Grieve
+//   im eigenen Ruderboot an einem Sonntag nach dem Aufziehen der Uhr (10:30–14:00). vars.islet_rower: "saoirse" | "silas".
+const SAO_ROW = (s) => SAO_HERE(s) && s.day >= 20 && !s.flags.islet_seen && s.minutes < HM(15);
+const SILAS_BOAT = (s) => s.day >= 20 && DOW(s) === 6 && s.minutes >= HM(10, 30) && s.minutes < HM(14) && !!s.flags.umb_silas_rows
+  && !s.flags.umb_lied_silas && !s.flags.islet_seen;
+const BY_SILAS = (s) => ((s.vars || {}).islet_rower) === "silas";
+const BY_SAO = NOT(BY_SILAS);
 scene("umb_boat", {
   background: "boathouse",
   steps: [
@@ -50014,8 +50106,14 @@ scene("umb_boat", {
     { end: true },
     { label: "again" },
     { text: "UMBRA II sits on her trolley at the top of the slipway, half white and half not." },
-    { when: AND(SAO_HERE, (s) => s.day >= 20, NF("islet_seen"), (s) => s.minutes < HM(15)), choice: [
-      { text: "Ask Saoirse to take you out to Gull Rock.", steps: [ME("\"Would you take me out to Gull Rock?\""), { scene: "umb_islet" }] },
+    // Mr. Grieves Angebot aus umb_locks (umb_silas_rows): sonntags nach dem Aufziehen der Uhr rudert er selbst nach Gull Rock
+    { when: SILAS_BOAT, show: "silas" },
+    { when: SILAS_BOAT, text: "At the foot of the slipway [[silas|the old keeper]] is shipping a pair of oars into a heavy tarred rowing boat, his own. He looks at the sky before he looks at you." },
+    { when: OR(SAO_ROW, SILAS_BOAT), choice: [
+      { text: "Ask Saoirse to take you out to Gull Rock.", when: SAO_ROW, steps: [ME("\"Would you take me out to Gull Rock?\""), { run: (s) => { s.vars.islet_rower = "saoirse"; } }, { scene: "umb_islet" }] },
+      { text: "\"Is there still room in the boat?\"", when: SILAS_BOAT, steps: [ME("\"Is there still room in the boat?\""),
+        SAY("silas", "\"Sea's flat.\" As if that settled it. \"Sit in the middle, lad. She's steadier for it.\""),
+        { run: (s) => { s.vars.islet_rower = "silas"; } }, { scene: "umb_islet" }] },
       { text: "Just look at the boat.", steps: [{ text: "You look at the boat. The boat, in her way, looks back." }] }
     ] },
     { time: 5 }
@@ -50025,9 +50123,10 @@ scene("umb_boat", {
 scene("umb_islet", {
   background: "boathouse",   // Aufbruch an der Slipanlage; goto islet wechselt nach Gull Rock
   steps: [
-    { show: "saoirse" },
-    SAY("saoirse", "\"Gull Rock.\" She is already swinging her legs over the side. \"There's nothing out there but seals and a hut, and the seals have better manners. Grab the bow.\""),
-    { when: AND(TRUST, NF("umb_islet_asked_v")), choice: [
+    { when: BY_SAO, show: "saoirse" },
+    WH(BY_SAO, SAY("saoirse", "\"Gull Rock.\" She is already swinging her legs over the side. \"There's nothing out there but seals and a hut, and the seals have better manners. Grab the bow.\"")),
+    WH(BY_SILAS, SAY("silas", "\"Gull Rock.\" He pushes off from the slip with one oar. \"I'll not talk on the way. Sound carries on flat water, and the seals don't care for it.\"")),
+    { when: AND(TRUST, NF("umb_islet_asked_v"), BY_SAO), choice: [
       { text: "\"Can Viktor come? He'd want to see the boat go.\"", steps: [ME("\"Can Viktor come?\""), { flag: "umb_islet_asked_v" },
         SAY("saoirse", "\"The quiet one with the compass?\" A slow, lazy grin. \"He can row. I'm not rowing a man who owns a compass.\""),
         { text: "Viktor, fetched from wherever Viktor goes, turns up at the slipway with wet boots and no questions. He takes the oars without being asked and rows as if he had been born doing it." },
@@ -50036,6 +50135,7 @@ scene("umb_islet", {
     ] },
     { goto: "islet", travel: 0 },
     { text: "A quarter of a mile of water so clear the boat seems to hang in the air over its own shadow. Then a hump of rock and salt grass, one wind-bent tree, a beach of crushed white shell." },
+    { when: BY_SILAS, text: "He rows slow and even, and keeps his word. Not one word, all the way out." },
     { text: "Seals haul out on the seaward ledges and regard you with enormous, polite eyes. From here the whole island looks small and whole: the tower, the roofs, the mountain with its cap of cloud." },
     { run: (s) => { s.flags.islet_seen = true; } },
     { text: "Up from the shell beach stands a hut of old stone with no roof to speak of. Inside: a bed frame with no bed in it, most of the plaster gone, a square of sky for a ceiling." },
@@ -50050,16 +50150,27 @@ scene("umb_islet", {
     WH(F("umb_islet_viktor"), LEARN("viktor_x_counted_initials")),
     { when: F("umb_islet_viktor"), text: "He stands up, and goes out, and sits on the shell beach with the seals for a while. Saoirse doesn't ask him anything, which is why he came." },
     { when: AND(F("umb_islet_viktor"), F("umb_yearbook_seen")), think: "Nine initials on a wall: the eight from the yearbook, and the man at the top of the staff page. Two strokes, for two days of weather. Then whatever came after." },
+    // Mit Mr. Grieve: er steht in der Tür der Hütte und sieht einen Atemzug zu lang auf die Initialen (Akt 1: keine Antwort)
+    { when: BY_SILAS, show: "silas" },
+    { when: BY_SILAS, text: "When you turn round, [[silas|the old keeper]] is in the doorway behind you. He looks at the wall, at the top of the block, a breath longer than anybody looks at plaster." },
     { when: NF("umb_islet_viktor"), choice: [
-      { text: "\"Who's D.O.?\"", steps: [ME("\"Saoirse. Who's D.O.?\""),
+      { text: "\"Who's D.O.?\"", when: BY_SAO, steps: [ME("\"Saoirse. Who's D.O.?\""),
         SAY("saoirse", "\"No idea. Some lot who got stuck out here waiting on weather.\" She lies back on the warm rock. \"The seals know. They're not saying.\"")] },
+      { text: "\"Who's D.O.?\"", when: BY_SILAS, steps: [ME("\"Who's D.O.?\""),
+        SAY("silas", "\"Folk who sat out a blow here, once.\" A long pause, not unfriendly. \"Not my business to say which.\"")] },
       { text: "Count the strokes again.", steps: [{ think: "Two. Two days. Nine people sat out here waiting for something, and wanted to remember exactly how long." }] }
     ] },
+    { when: BY_SILAS, text: "Then he looks at the sky, the way he does, and goes back down to the boat." },
+    { when: BY_SILAS, exit: "silas" },
     { text: "It is, of all the places on the map, the one that feels safest: sun on stone, the seals, nobody wanting anything. You stay till the tide turns." },
-    AFF("saoirse", 1, "Came out to Gull Rock"),
+    WH(BY_SAO, AFF("saoirse", 1, "Came out to Gull Rock")),
+    WH(BY_SILAS, AFF("silas", 1, "Came out to the seals and kept quiet")),
     { time: 180 },
     { goto: "boathouse", travel: 0 },
-    { text: "The dinghy grounds on the slipway with a long, soft hiss. Saoirse hops out barefoot into the shallows and pulls her up, UMBRA II and all." }
+    { when: BY_SAO, text: "The dinghy grounds on the slipway with a long, soft hiss. Saoirse hops out barefoot into the shallows and pulls her up, UMBRA II and all." },
+    { when: BY_SILAS, show: "silas" },
+    { when: BY_SILAS, text: "The rowing boat grounds on the slipway with a long, soft hiss. [[silas|The old keeper]] ships the oars and sits a moment with his hands on them, looking back at the rock." },
+    WH(BY_SILAS, SAY("silas", "\"Seals were out.\" That seems to be the whole report."))
   ]
 });
 
@@ -66424,7 +66535,12 @@ TALK("anni", "day2", {
         AFF("anni", 1, "Took the misprint seriously"),
         { choice: [
         OPT("\"Honestly, nobody's getting penalized over one word.\"", [AN("\"Not yet.\" The pen clicks. \"That is usually how it is said, just before somebody is.\""), AFF("anni", -1, "Waved the misprint away")]),
-        OPT("\"Did the council write back?\"", [AN("\"Not yet. They have until Friday under section four.\" She has, of course, checked.")])] }], { when: ORDONE }),
+        OPT("\"Did the council write back?\"", [AN("\"Not yet. They have until Friday under section four.\" She has, of course, checked.")])] }], { when: (s) => ORDONE(s) && !s.flags.or_saw_misprint }),
+      // Rowan hat Seite neun im Saal selbst gelesen (or_saw_misprint, 50-orientation.js)
+      OPT(`"'Shall' for 'may'. I read it too."`, [
+        AN(`"You noticed." The flush starts at the collar and she lets it. "Nobody notices. I had allowed for nobody."`),
+        AN(`"The council has until Friday under section four." A small, decided nod. "I shall tell them I was not the only reader. It reads better."`),
+        AFF("anni", 1, "Read page nine himself")], { when: (s) => ORDONE(s) && !!s.flags.or_saw_misprint }),
       OPT(`"Does anyone read page nine?"`, [
         AN(`"Now two of us do." Not quite a joke. Very nearly.`),
         { choice: [
@@ -74951,6 +75067,8 @@ scene("talk_santangel_classes", {
   steps: [
     ...HEAD("santangel", "talk_santangel_classes", MEET.santangel),
     { say: "santangel", text: (s) => s.day === 3 ? "\"Your first classes: Lore and Practicum. Ashdown will teach you where the cards came from and Delgado how to hold them. I teach what to do with them. Thursday.\"" : "\"Yesterday I asked for ledgers kept in pencil. Ink is for people who think they will not be wrong.\"" },
+    // Rowans Frage auf dem Quad an Tag 2 (or_asked_santangel, 50-orientation.js)
+    { when: F("or_asked_santangel"), say: "santangel", text: (s) => "\"Said, or played.\" He quotes you as if he had written it down. \"Nobody had asked me that before. It has bothered me since " + (s.day === 3 ? "yesterday" : "Tuesday") + ".\" For a moment he sounds almost young. \"Good.\"" },
     { choice: [
       { text: "\"I've started my ledger.\"", when: NF("talk_santangel_ledger"), steps: [
         { say: "santangel", text: "\"Show me in a month. If it is still being kept in a month, it will be the most valuable thing you own.\"" },
@@ -92554,6 +92672,11 @@ scene("rl_notice", { steps: [
 ] });
 // 15:50: Inya holt Rowan ab. Sie hat von einem Drittsemester gehört, dass in Dreierteams gespielt wird, und will ihn neben sich haben,
 // wenn gelost wird. Gelost wird trotzdem (Gulls: Inya, Eberhart, Anni; Rowan bei den Herrings), siehe unten.
+// Hat Rowan ihr auf der Tour „after two“ zugesagt (or_inya_after_two, 51-orientation-tours.js) und heute nicht gegen sie gespielt
+// (Ranked lad_played_inya oder Freizeitduell dw_inya), erinnert sie ihn daran; hat er gespielt, hakt sie es ab.
+const PLAYED_INYA = (s) => !!((s.flags || {}).lad_played_inya || ((s.duels || {}).dw_inya));
+const AFTER2 = (s) => !!(s.flags || {}).or_inya_after_two && !PLAYED_INYA(s);
+const AFTER2_LINE = (s) => "\"You said after two.\" Flat. \"" + (s.minutes > 955 ? "It's gone four" : "It's ten to four") + ". I kept the seat opposite till half past three.\"";
 scene("rl_start", { steps: [
   KN_SNAP,
   { when: (s) => !(s.flags || {}).rl_notice, text: "At ten to four every phone in the first year buzzes at once, a sound like a startled hive." },
@@ -92564,16 +92687,20 @@ scene("rl_start", { steps: [
   SHOW("inya", 1),
   N((s) => WHEN_(s) + " Quick, hard footsteps, and [[inya|the girl with the bunny clip]] plants herself in front of you, deck box under one arm, a little out of breath, as if she had been looking for you in more than one place."),
   INYA("\"There you are. Rally. Four o'clock. Town.\""),
+  X(AFTER2, INYA(AFTER2_LINE)),
+  X(AFTER2, N("She doesn't wait for an excuse. Something goes into the notebook, in pencil, and the notebook goes away.")),
   { jump: "inya_talk" },
   // auf den Terraces (dort wartet sie bis 15:50; vielleicht hat Rowan gerade gegen sie gespielt)
   { label: "inya_table" },
   SHOW("inya", 1),
   N((s) => WHEN_(s) + " [[inya|The girl with the bunny clip]] looks up at the clock tower, then sweeps the cards off the table into her deck box in one movement."),
   INYA((s) => s.minutes > 955 ? "\"Rally. Town. It's already four, Rowan, why didn't you SAY.\"" : "\"Rally. Four o'clock. Town. Come on.\""),
+  X((s) => !!(s.flags || {}).or_inya_after_two && PLAYED_INYA(s), INYA("\"You said after two, and you sat down.\" A short nod, as if ticking a line. \"Noted.\"")),
   { jump: "inya_talk" },
   { label: "inya_town" },
   SHOW("inya", 2),
   N((s) => WHEN_(s) + " Somebody catches you by the sleeve: [[inya|the girl with the bunny clip]], deck box under one arm. She came down early to look at the square, she says, and then at the streets, and then for you."),
+  X(AFTER2, INYA(AFTER2_LINE)),
   { label: "inya_talk" },
   INYA("\"I asked a third-year. It's teams. Threes.\" She looks you up and down like a deck list. \"If they let us pick, you're with me. If they draw, I want you standing right next to me, so it's easy for them.\""),
   INYA("\"Tower are going to walk it like a parade. I'm not losing to a parade. Not on the first day.\""),
@@ -93009,6 +93136,8 @@ scene("rl_finale", { steps: [
   X(MET_("gideon"), GI("\"Vance.\" He doesn't offer his hand. \"I wondered when. I'm glad it's here, in front of everyone. I don't play for nothing.\"")),
   X(NOTMET("gideon"), GI("\"Gideon Pryce.\" He doesn't offer his hand. \"I've had your placement games in my notebook since yesterday, Vance. I'm glad it's here, in front of everyone. I don't play for nothing.\"")),
   X(NOTMET("gideon"), MET("gideon", "Gideon Pryce")),
+  // Rowan hat an der Arena für Inya geantwortet (or_arena_answered, 51-orientation-tours.js)
+  X((s) => !!(s.flags || {}).or_arena_answered, GI("\"You answered for Miss Bell at the Arena.\" He tugs the second glove straight. \"Let us see whether you can answer for yourself.\"")),
   // Vor dem Gauntlet noch einmal ans Rallye-Deck (Spielgestalter 8.12.2026: nach der fünften Murmel ging es sonst ohne Pause ins Duell)
   PETRA("\"Two minutes to settle your decks.\" She turns a small brass sand timer over on each table. \"After that, nobody touches them.\""),
   { label: "fin_deck" },

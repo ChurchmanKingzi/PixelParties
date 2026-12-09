@@ -153,7 +153,7 @@ Noor ist die Person der Insel, die einen Satz zu Ende liest, bevor sie antwortet
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 3 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
 - Tag 1 · `table_settle` (spine/branch, 4 Zeilen) — Mit Noors Charta-Auslegung im Rücken baut Rowan aus zwei Bänken, einer Reisetasche und einer Jacke einen zweiten Tisch an der Kombüse und fordert Gideon öffent…
 - Tag 1 · `meet_noor` (character/optional, 124 Zeilen) — Auf einer Fensterbank der Lounge, mit einem halben Meter Abstand rundum, liest Noor zum dritten Mal Artikel sieben der Academy Charter. Fragt Rowan sie nach de…
-- Tag 2 12:30 · `or_lunch_tables` (spine/branch, 3 Zeilen) — Je nach Tischwahl erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan geht es um Tavita und Eds Umbra-Plan. Bei den Bungalows legt Hedda eine Petition gegen…
+- Tag 2 12:30 · `or_lunch_tables` (spine/branch, 4 Zeilen) — Je nach Tischwahl erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan geht es um Tavita und Eds Umbra-Plan. Bei den Bungalows legt Hedda eine Petition gegen…
 - Tag 2 · `rl_teammates` (spine/optional, 6 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
 - Tag 18 19:00 · `umb_noor_note` (main/optional, 12 Zeilen) — Donnerstagabend in der Bibliothek: Noor und Jun-ho bilden mit Rowan die Charter Reading Group. Bevor sie Artikel eins lesen, zeigt Noor in einer alten Ausgabe …
 - Kurzauftritte (1–2 Zeilen): `pl_r3_watch`, `or_umbra`, `or_tour_rare_tower_talks`, `bf_dance`, `umb_field`, `umb_star_fig`
@@ -266,7 +266,7 @@ Why the Auxiliary. She chose the judging and refereeing track over Competitive P
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("noor", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (61):
+- Quellen (62):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +2 `meet_noor` (Tag 1, „Noor und Artikel sieben“) „Admitted it plainly“ [wenn nicht met_noor › Option „"I haven't read a line of it. I should probably s…]
@@ -294,6 +294,7 @@ Why the Auxiliary. She chose the judging and refereeing track over Competitive P
   - +2 `meet_noor` (Tag 1, „Noor und Artikel sieben“) „Agreed to check her“ [wenn nicht isle_noor_done › Option „"What are the two exceptions?"“]
   - +2 `meet_noor` (Tag 1, „Noor und Artikel sieben“) „Listened to her“ [über isle_noor › wenn nicht isle_noor_done › Option „Challenge Noor to a duel.“…]
   - +2 `meet_noor` (Tag 1, „Noor und Artikel sieben“) „Played straight“ [über isle_noor › wenn nicht isle_noor_done › Option „Challenge Noor to a duel.“…]
+  - +1 `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“) „Read page nine himself“ [wenn F(s, "or_saw_misprint") › Option „"'Shall' for 'may'. I saw it too."“]
   - +1 `umb_noor_note` (Tag 18, „Charter Reading Group: Artikel 4, Anmerkung 2“) „Did the arithmetic“ [Option „"The third year. That's nine years ago."“]
   - +1 `umb_noor_note` (Tag 18, „Charter Reading Group: Artikel 4, Anmerkung 2“) „Came for the reading“ [Option „"Shall we start on Article One?"“]
   - +1 `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) „Shared the eyepiece“ [über umb_star_fig › wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})[k] …]

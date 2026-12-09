@@ -33,8 +33,8 @@ Erst einsam und ein wenig unheimlich, dann ruhig-väterlich: Tavita trägt die S
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~361 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `nm_missed` — 53-night-market.js:213 · ~361 Wörter
+**Code-Szenen** (1, zusammen ~408 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `nm_missed` — 53-night-market.js:214 · ~408 Wörter
 
 **Auslöser:**
 - Ereignis `nm_missed` → `nm_missed`, Tag 6 21:31
@@ -61,8 +61,9 @@ Erst einsam und ein wenig unheimlich, dann ruhig-väterlich: Tavita trägt die S
 - Rowan erfährt rowan_x_missed_cart („He missed the last cart back from Port Mulligan on the first town Saturday and walked the…“)
 - Notiz tavita: „Let you in at the small door after you missed the last cart from the Night Market and wal…“
 
-**Figuren (Anzahl Redezeilen):** tavita (6)
+**Figuren (Anzahl Redezeilen):** tavita (7)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `nm_missed_done` → `nm_figures` (Tag 6, „Teobalt und Tavita am Tor“)
+- `nm_gate_warned` → `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
 <!-- GEN:END -->

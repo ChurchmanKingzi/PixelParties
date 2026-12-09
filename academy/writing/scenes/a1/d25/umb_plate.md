@@ -34,7 +34,7 @@ Helle Tagszene, Pippas Begeisterung trägt; das Licht wird zum hübschen Detail,
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~451 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_plate` — 59-arc1-door.js:277 · ~451 Wörter
+- `umb_plate` — 59-arc1-door.js:282 · ~451 Wörter
 
 **Auslöser:**
 - Ereignis `umb_plate` → `umb_plate`, Tag 25 11:00–22:00

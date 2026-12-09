@@ -55,8 +55,8 @@ Ein triumphaler, warmer Abend auf dem Marktplatz, der vom Kupfer- ins Blaulicht 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1647 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_finale` — 97t-rally-teams.js:666 · ~1647 Wörter
+**Code-Szenen** (1, zusammen ~1670 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `rl_finale` — 97t-rally-teams.js:675 · ~1670 Wörter
 
 **Auslöser:**
 - Ereignis `rl_finale_call` → `rl_finale`, Tag 2
@@ -65,6 +65,7 @@ Ein triumphaler, warmer Abend auf dem Marktplatz, der vom Kupfer- ins Blaulicht 
 - `follow_ashton` ← (Motor/Hülle oder nie gesetzt)
 - `follow_victoria` ← (Motor/Hülle oder nie gesetzt)
 - `lw_heard` ← System 96-travel.js [wenn nicht !open(s) › Option „"I heard you can get an Island Pass her…]; System 96-travel.js [wenn nicht !open(s) › Option „"What happened to the cart?"“ › wenn (o…]
+- `or_arena_answered` ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) [Option „"Best view of the stage is from the top. Ask anyone who's pai…]
 - `pass_got` ← System 96-travel.js [wenn nicht !open(s) › Option „"I heard you can get an Island Pass her…]
 - `rl_done` ← (Motor/Hülle oder nie gesetzt)
 - `town_shops_open` ← (Motor/Hülle oder nie gesetzt)
@@ -92,7 +93,7 @@ Ein triumphaler, warmer Abend auf dem Marktplatz, der vom Kupfer- ins Blaulicht 
 - Affection victoria +2 (Won the Town Rally's Gauntlet board beside you)
 - Affection ashton +2 (Herrings together)
 
-**Figuren (Anzahl Redezeilen):** augustin (11), petra (11), ashton (7), victoria (7), gideon (4), tomi (4), georgie (2), sunny (2)
+**Figuren (Anzahl Redezeilen):** augustin (11), petra (11), ashton (7), victoria (7), gideon (5), tomi (4), georgie (2), sunny (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

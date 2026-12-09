@@ -34,8 +34,8 @@ Gemächlich und gemeinschaftlich, ganz in Tavitas Rhythmus: eine Liste, eine Zä
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~149 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `or_tour` — 51-orientation-tours.js:396 · ~21 Wörter
-- `or_break` — 51-orientation-tours.js:409 · ~128 Wörter
+- `or_tour` — 51-orientation-tours.js:398 · ~21 Wörter
+- `or_break` — 51-orientation-tours.js:411 · ~128 Wörter
 
 **Auslöser:**
 - Ereignis `or_start` → `or_tour`, Tag 2 11:00–11:11

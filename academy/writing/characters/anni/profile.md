@@ -201,7 +201,7 @@ And she barely eats. Anni is extremely thin and lives on almost nothing: black t
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("anni", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (51):
+- Quellen (52):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `meet_anni` (Tag 1, „Anni und das rote Register“) „Explained, did not argue“ [wenn nicht met_anni › Option „"I haven't been issued one. The letter says it's …]
@@ -234,6 +234,7 @@ And she barely eats. Anni is extremely thin and lives on almost nothing: black t
   - -1 Freetime anni „Joked about being on her list“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"How is th…]
   - +1 Freetime anni „Took the misprint seriously“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"What's th…]
   - -1 Freetime anni „Waved the misprint away“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"What's th…]
+  - +1 Freetime anni „Read page nine himself“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"'Shall' f…]
   - -1 Freetime anni „Dog-eared her copy of the Charter“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Does anyo…]
   - -1 Freetime anni „Told me to knock twice“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Just knoc…]
   - +1 Freetime anni „Offered to walk down with me“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Walk down…]

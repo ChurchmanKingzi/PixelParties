@@ -53,11 +53,11 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 ## Aus dem Code
 
 **Code-Szenen** (9, zusammen ~2276 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_tm_inya` — 97t-rally-teams.js:468 · ~374 Wörter
-- `rl_tm_gideon` — 97t-rally-teams.js:501 · ~537 Wörter
-- `rl_tm_magnus` — 97t-rally-teams.js:541 · ~444 Wörter
-- `rl_tm_georgie` — 97t-rally-teams.js:578 · ~352 Wörter
-- `rl_tm_jessica` — 97t-rally-teams.js:606 · ~304 Wörter
+- `rl_tm_inya` — 97t-rally-teams.js:477 · ~374 Wörter
+- `rl_tm_gideon` — 97t-rally-teams.js:510 · ~537 Wörter
+- `rl_tm_magnus` — 97t-rally-teams.js:550 · ~444 Wörter
+- `rl_tm_georgie` — 97t-rally-teams.js:587 · ~352 Wörter
+- `rl_tm_jessica` — 97t-rally-teams.js:615 · ~304 Wörter
 - `rl_tm_branden` — 97t-rally-teams.js · ~61 Wörter
 - `rl_tm_fiona` — 97t-rally-teams.js · ~69 Wörter
 - `rl_tm_tobias` — 97t-rally-teams.js · ~49 Wörter

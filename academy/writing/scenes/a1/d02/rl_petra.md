@@ -30,7 +30,7 @@ Trocken-pedantisch.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~59 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_petra` — 97t-rally-teams.js:446 · ~59 Wörter
+- `rl_petra` — 97t-rally-teams.js:455 · ~59 Wörter
 
 **Auslöser:**
 - Platz `w_market` (petra) → `rl_petra`

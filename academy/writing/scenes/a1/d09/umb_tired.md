@@ -31,7 +31,7 @@ Ein Lacher am Morgen, Nathan herzlich-laut.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~93 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_tired` — 57-arc1-rope.js:417 · ~93 Wörter
+- `umb_tired` — 57-arc1-rope.js:469 · ~93 Wörter
 
 **Auslöser:**
 - Ereignis `umb_tired` → `umb_tired` 07:00–10:00, wiederholbar

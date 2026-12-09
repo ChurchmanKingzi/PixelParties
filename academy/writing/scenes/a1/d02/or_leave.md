@@ -30,7 +30,7 @@ Achselzuckend.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~43 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `or_leave` — 51-orientation-tours.js:499 · ~43 Wörter
+- `or_leave` — 51-orientation-tours.js:501 · ~43 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

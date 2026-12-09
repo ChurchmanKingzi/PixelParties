@@ -30,7 +30,7 @@ Leise, ein wenig verpasst.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~88 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `or_three` — 51-orientation-tours.js:1314 · ~88 Wörter
+- `or_three` — 51-orientation-tours.js:1322 · ~88 Wörter
 
 **Auslöser:**
 - Ereignis `or_three` → `or_three`, Tag 2 14:00–15:50

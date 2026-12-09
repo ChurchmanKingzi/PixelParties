@@ -30,7 +30,7 @@ Selbstironischer Charme.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~47 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_ta` — 97t-rally-teams.js:422 · ~47 Wörter
+- `rl_ta` — 97t-rally-teams.js:431 · ~47 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

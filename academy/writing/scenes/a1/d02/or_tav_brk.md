@@ -31,7 +31,7 @@ Gelassen.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~47 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `or_tav_brk` — 51-orientation-tours.js:423 · ~47 Wörter
+- `or_tav_brk` — 51-orientation-tours.js:425 · ~47 Wörter
 
 **Auslöser:**
 - Platz `great_arena` (tavita) → `or_tav_brk`

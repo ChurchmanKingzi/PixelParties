@@ -385,7 +385,7 @@ Die Nacht (Kanon):
 - Abschied: „Why the ruins at night?“ → "Mm." `umb_asked_once`; „Same time next week?“ → "Maybe." +1, `umb_wants_more` (Tor zu `umb_second_walk`); Hand heben; aufs Brett treten → "Rope. Planks. Go back." `vars.umb_followed` +1, −2.
 
 Rückweg:
-- Quad: Tavita auf seiner letzten Runde ("That's not beach on those. That's trail."). Erster Verstoß: „Walking.“ → "First one's free. Bed." `umb_tavita_free`; Lüge („look at the sea“) → `umb_lied_tavita`, tavita −2 ("Okay." sanft, schlimmer als ein Zettel); Wahrheit („the rope bridge“) → Eintrag in sein Büchlein, "Daylight only on the bridge, bro. Now it's on the list." `umb_tavita_wrote`, +1. War schon ein Freischein verbraucht (`ort_free_used`/`umb_tavita_free`): "And that's two. Two's a cup of tea with Mama. Thursday." `umb_tavita_tea`, −1.
+- Quad: Tavita auf seiner letzten Runde ("That's not beach on those. That's trail."). Erster Verstoß: „Walking.“ → "First one's free. Bed." `umb_tavita_free`; Lüge („look at the sea“) → `umb_lied_tavita`, tavita −2 ("Okay." sanft, schlimmer als ein Zettel); Wahrheit („the rope bridge“) → Eintrag in sein Büchlein, "Daylight only on the bridge, bro. Now it's on the list." `umb_tavita_wrote`, +1. War schon ein Freischein verbraucht (`ort_free_used`/`umb_tavita_free`, oder nach dem Night Market `nm_gate_warned`: „I remember who has had theirs“): "And that's two. Two's a cup of tea with Mama. Thursday." `umb_tavita_tea`, −1.
 - Oder der lange Weg hinter der Bibliothek und die Strandtreppe hinunter (nur eine Krabbe sieht ihn).
 - Zurück an der Reihe um 00:40 (Tag 9); Viktors Bett leer, das Seil fort; Viktor kommt laut Dmitris Log um 04:12 zurück. Am Morgen `umb_tired`.
 
@@ -424,7 +424,7 @@ Festgelegt:
 - Mit `umb_rattled`: "Somebody had their hands on this gate a while back. Rattled it." – „That was me.“ → "Aye. … Don't." `umb_owned_rattle`, +1; „Not me.“ → `umb_lied_silas`, `umb_lied_silas_lock`, −1; Schweigen.
 - Mit `umb_rope_held`: "The boy in five. With the rope. You go out with him?" – „Once.“ → +1; „No.“ (Lüge) → lange Stille, "Tell him the north ridge is rotten after dark." `umb_ridge_said`, `umb_lied_silas`, `umb_lied_silas_boy`, −1. Ohne Seil: „No.“ (wahr) oder „Ask him.“ ("I might."), dann "Tell him the north ridge is rotten after dark. Tell anybody." (`silas_7`).
 - Silas weiß also, dass Viktor mit Seil nachts unterwegs ist.
-- Ohne Lüge und ohne Griff zum Ring, an der Sternwarte: "You carry a can without asking what's in it. … I row out to Gull Rock some Sundays, when the sea's flat. Seals. There's room in the boat." → `umb_silas_rows` (wird nirgends gelesen; Gull Rock läuft stattdessen über Saoirse, `umb_boat`).
+- Ohne Lüge und ohne Griff zum Ring, an der Sternwarte: "You carry a can without asking what's in it. … I row out to Gull Rock some Sundays, when the sea's flat. Seals. There's room in the boat." → `umb_silas_rows` (Folge in `umb_boat`/`umb_islet`: ab Tag 20 sonntags 10:30–14:00 rudert Silas Rowan selbst nach Gull Rock).
 - Setzt `umb_locks_done`. Notiz: Silas verwahrt die Umbra-Schlüssel getrennt vom Gürtelring am Haken im Leuchtturm.
 
 ### Tag 9–14, 19:30 — Riffgang unter dem Cliff Path (`umb_second_walk`, überspringbar)
@@ -523,6 +523,7 @@ Festgelegt:
 Auf jedem Pfad (wenn die Szene läuft):
 - Appell 11:00 am Haupttor; Liste "FIELD SECTION I · LEADER: PROF. IMOGEN ASHDOWN" → `ashdown_first_name`, `met_ashdown`. Ohne Anmeldung (`talk_ashdown_field`): "Not on my list. … Boots, water, hat? Then you are now."
 - Teilnehmer: Mr. Okoro (Felix, Zweitsemester, Farbe am Kinn), Miss Al-Sayed (Noor), Miss Lund (Pippa), Mr. Vance, Mr. Hale – fünf. Regel: "We look, we draw, we take nothing and we move nothing. And we stay on the path." (`ashdown_dislike_5`). Viktor kommt zuletzt; sie hakt ihn ab, ohne aufzusehen (`ashdown_8`); `met_viktor`. Im Handgelenk-Fall sieht sie einmal auf den Verband.
+- Tavita hakt die Gruppe an der Pförtnerloge ab, nur nach seiner Begegnung mit Rowan auf dem Quad (`umb_gorge`): Hat Rowan ihm die Brücke gesagt (`umb_tavita_wrote`): "Daylight. Good. You're on my list as a daylight man now."; hat er gelogen (`umb_lied_tavita`): "Trail again, bro. … The sea's the other way."
 - Brücke bei Tag über den Split; Ashdown schickt alle einzeln und zählend hinüber und geht als Letzte. Mit `umb_rope_held`: in der Mitte eine neue, hellere Planke mit Palstek-Knoten.
 - Ruinenfeld nördlich des Split: Hochebene, Gras, schwarze Steine, Pflaster aus kleinen quadratischen Fliesen; Schnurraster; ein Graben bleibt unter grüner Plane. "A pre-contact culture. We don't know what they called themselves; I call them the tile-makers." Abreibungen zählen zur Note.
 - Erstes Mosaik: ein Reisender mit breitem Hut und Stab auf einer Straße aus Quadraten – fast der Hero vorne in Rowans Deck. Ashdown: "The Founder borrowed from the island's art. Everybody here does." (`ashdown_1`). Pippa fotografiert erst nach dem Hinsehen (`met_pippa`, `ashdown_like_2`, Foto `umb_field_traveler`).
@@ -540,20 +541,21 @@ Nicht aufgeklärt: wohin die Allee führt (der Pfad hinter dem Fels erst in `umb
 
 ### Tag 15–26, 08:00 — UMBRA II und Gull Rock (`umb_boat`, optional)
 
-Im Bootshaus steht ein halb abgeschliffenes Dinghy, unter der neuen Farbe der alte Name UMBRA II. Saoirse liegt darin und hat es dem Hüter für eine Kiste Bier abgekauft; abends flickt Viktor dort Netze und berührt die Buchstaben. Ab Tag 20 rudert Saoirse Rowan (mit Vertrauen auch Viktor) nach Gull Rock: In einer dachlosen Hütte stehen neun Initialenpaare an der Wand, oben A.H., dazu zwei Striche.
+Im Bootshaus steht ein halb abgeschliffenes Dinghy, unter der neuen Farbe der alte Name UMBRA II. Saoirse liegt darin und hat es dem Hüter für eine Kiste Bier abgekauft; abends flickt Viktor dort Netze und berührt die Buchstaben. Ab Tag 20 rudert Saoirse Rowan (mit Vertrauen auch Viktor) nach Gull Rock, oder, wenn Mr. Grieve es ihm in `umb_locks` angeboten hat, an einem Sonntag der Keeper selbst in seinem Ruderboot: In einer dachlosen Hütte stehen neun Initialenpaare an der Wand, oben A.H., dazu zwei Striche.
 
 Festgelegt:
 UMBRA II (ab Tag 15, Bootshaus 08–20 Uhr, Stelle „The dinghy on its trolley“; `umb_boat_seen`):
 - Dinghy auf dem Trolley, eine Seite frisch geschliffen; unter weißer Farbe schwarz "UMBRA II". Saoirse (barfuß, salzsteife Kupferlocken; wenn sie dort ist): "She's mine, before you ask. Bought her off the keeper for a crate of beer." → `saoirse_x_umbra_dinghy` (sie weiß nicht, was der Name bedeutet: "Everything here had a boat once.").
 - Viktor flickt 18–20 Uhr dort Netze (ohne `viktor_cut_off`); er legt zwei Finger auf U und M, `umb_boat_viktor`. Ihn in Ruhe lassen → mit Vertrauen "Thanks." +1.
 
-Gull Rock (`umb_islet`; ab Tag 20, Wiederbesuch des Bootshauses vor 15 Uhr, Saoirse da, Insel noch nicht gesehen):
-- Saoirse rudert (bzw. Viktor, wenn er mit darf: mit `viktor_trust` fragt Rowan "Can Viktor come?" → Viktor rudert "as if he had been born doing it", `umb_islet_viktor`).
+Gull Rock (`umb_islet`; ab Tag 20, Wiederbesuch des Bootshauses, Insel noch nicht gesehen). Wer rudert, entschieden nach Bibel `q_islet` („Saoirse's dinghy … or Silas rowing for a favor“), `vars.islet_rower`:
+- Mr. Grieve (`umb_silas_rows` aus `umb_locks`, nicht belogen): sonntags 10:30–14:00 (nach dem Aufziehen der Uhr) an der Slipanlage, eigenes geteertes Ruderboot. "Is there still room in the boat?" → "Sea's flat. … Sit in the middle, lad." Er rudert schweigend ("I'll not talk on the way."), kein Viktor. An der Hütte steht er in der Tür und sieht einen Atemzug zu lang auf A.H.; „Who's D.O.?“ → "Folk who sat out a blow here, once. … Not my business to say which." Danach "Seals were out." Silas +1.
+- Saoirse rudert (vor 15 Uhr, wenn sie am Bootshaus ist) (bzw. Viktor, wenn er mit darf: mit `viktor_trust` fragt Rowan "Can Viktor come?" → Viktor rudert "as if he had been born doing it", `umb_islet_viktor`).
 - Eine Viertelmeile klares Wasser; Fels mit Salzgras, ein windschiefer Baum, Muschelstrand, Robben. Steinhütte ohne Dach, Bettgestell ohne Bett. Tief an der Wand beim Bett: neun Initialenpaare in neun Händen, als Block "the way a team signs something before a match"; lesbar D.O. und oben, größer, A.H.; daneben zwei Striche wie gezählte Tage. → `islet_seen`, `umb_islet_initials`, `rowan_x_gull_rock_initials`.
 - Mit Viktor: "Two days' wait. … Nine of them. … He signed first. He would." (`viktor_x_counted_initials`); er sitzt danach lange bei den Robben. Rowan (mit Jahrbuch): "the eight from the yearbook, and the man at the top of the staff page. Two strokes, for two days of weather."
 - Ohne Viktor: „Who's D.O.?“ → Saoirse: "Some lot who got stuck out here waiting on weather." Saoirse +1; drei Stunden.
 - Kanon-Folgerung (nicht ausgesprochen): Die neun warteten vor der „crossing“ zwei Tage wetterbedingt auf Gull Rock (vgl. Courier „survey party delayed by weather“). Wer D.O. ist, bleibt offen.
-- Silas' eigenes Gull-Rock-Angebot (`umb_silas_rows` aus `umb_locks`) wird hier nicht genutzt.
+- Silas weiß, wessen Initialen es sind (Bibel: er ruderte die Gruppe damals zurück), sagt es in Akt 1 aber nicht.
 
 ### Tag 15–22, 15:00 — Nach der Story Hour bei Chuck (`umb_chuck_roof_sh`, optional)
 
@@ -802,7 +804,7 @@ Mit `viktor_trust` (ohne `viktor_cut_off`):
 - Viktor packt die Reling: "That's not me. … I'm here." (`viktor_x_not_him`). Rowan denkt an den blanken Schlüssel 9 bzw. die geölten Scharniere (wenn bekannt).
 - „Tomorrow night. I'm coming.“ → war Rowan drin (`umbra_entered`): "The row's quiet by ten. We go after. Half past ten. Behind here. … Bring nothing that rattles." `umb_door_pact`, +1. Sonst lehnt Viktor ab ("You've kept watch at a shutter. … Not your first time." bzw. "You've never been inside. The first time isn't going to be this."), `umb_door_declined`: "I'll tell you what's behind it. If anything is."
 - „Ask Mr. Grieve. In daylight.“ → "He'd say no. He'd say it in daylight." `umb_suggested_silas`.
-- „Tell Tavita.“ → "Then don't come." Zurücknehmen (−1) oder wirklich zu Tavita gehen: "Thank you for telling me, bro. … It's Mr. Grieve's lock. I'll tell Mr. Grieve. Go to bed." → `umb_told_tavita`, `viktor_cut_off` (Viktor sieht Rowan nicht mehr an, für den Rest des Arcs), tavita +1. Rowan liegt wach: "It was the right thing, and he isn't ever going to forgive me for it."
+- „Tell Tavita.“ → "Then don't come." Zurücknehmen (−1) oder wirklich zu Tavita gehen (hat Rowan ihn nach der Hängebrücke belogen, `umb_lied_tavita`, zuerst: "Straight, this time."): "Thank you for telling me, bro. … It's Mr. Grieve's lock. I'll tell Mr. Grieve. Go to bed." → `umb_told_tavita`, `viktor_cut_off` (Viktor sieht Rowan nicht mehr an, für den Rest des Arcs), tavita +1. Rowan liegt wach: "It was the right thing, and he isn't ever going to forgive me for it."
 - „Leave it, Viktor.“ → "Nine years I've left it." `umb_said_leave`. Schweigend daneben stehen → +1.
 - Abschied: mit Pakt "Half past ten."; abgelehnt "I'll tell you. Sunday, maybe. Whenever."
 
@@ -830,12 +832,12 @@ Festgelegt:
 Voraussetzung (JOIN): `viktor_trust`, `umbra_entered`, `umb_lamp_seen`, kein `umb_told_tavita`, kein `umb_door_declined`, kein `viktor_cut_off`; Tag 25, 22:00–22:45 Viktor hinter der Sternwarte. Ohne Rowan geht Viktor allein (`umb_viktor_sunday`).
 
 Auf jedem Pfad (wenn die Szene läuft):
-- Viktor auf dem alten Vermessungsstein. Begrüßung je nach Vornacht: "You came. Good." (Pakt) / "You said daylight. … It isn't." / "You said leave it. … So did I. For nine years." / "You worked it out."
+- Viktor auf dem alten Vermessungsstein. Mit `or_viktor_ridgepath` (Tour, Tag 2) denkt Rowan an Viktors Frage am Tor: "Our second day, at the gate, he asked Tavita about this path. Keep-off, Tavita said. Mm, said Viktor." Begrüßung je nach Vornacht: "You came. Good." (Pakt) / "You said daylight. … It isn't." / "You said leave it. … So did I. For nine years." / "You worked it out."
 - Rucksack: Taschenlampe mit halb abgeklebtem Glas, Seil, kurze Eisenstange mit flachem Ende ("From the boathouse. If it's locked, it comes off.").
 - Weg: Kamm, Zaunlücke (Gartendraht), Spülküche, Küche, Flur mit den Jacken, Treppe; oben alle Türen offen, unter der letzten ein ruhiger gelber Lichtstreifen. Viktor legt die flache Hand auf den abgegriffenen Fleck: "Somebody's done this for years."
 - Silas schließt von innen auf. Er sitzt auf einem gemachten Feldbett unter der Traufe, Sturmlaterne niedrig, die Mütze in beiden Händen. "Not my business. But it's my lock." → `silas_x_sits_in_room9`. Zu Viktor: "You've his walk. I knew it on the quay. … Your father's. He tipped his hat to this house every morning, going down to his work. Made the lads laugh. He did it anyway." → `silas_x_knew_hale` (Viktor Zeuge).
 - Zimmer 9 (nur von der Tür gesehen): schmales Arbeitszimmer unter dem Dach, neun Jahre Staub; Regale mit Grabungsberichten und gebundenen Abreibungen; eine Wand voller Inselkarten mit Nadeln und Faden (zu weit weg zum Lesen); Feldschreibtisch unter dem Fenster mit Silas' Laterne und einer kalten Messing-Öllampe mit trockenem Docht, Pfeife, Becher mit Teerand. Über dem Schreibtisch eine Buntstiftzeichnung: Mann mit großem Hut und einer Schaufel größer als er, signiert VIKTOR. "I drew that. … I was nine. I sent it in a letter." Silas: "He pinned it the day it came. Showed it to the whole house. Said the hat was wrong. Said he'd buy one like it." → `viktor_x_drawing_room9`, `rowan_x_room9_threshold`. Viktor bleibt mit den Stiefelspitzen genau auf der Schwelle; niemand geht hinein, nichts wird mitgenommen ("Nothing goes out of this room.").
-- Silas: "Sunday. After I've wound the clock. Come to the light, the both of you. … Ask me then. Ask me straight." → `umb_sunday` (Termin Tag 28, Leuchtturm, nach 09:30), `silas_x_sunday`. Er schließt Zimmer 9 mit dem blanken Schlüssel 9 vom alten Eisenring und führt beide durch die Vordertür hinaus: "You came in like thieves. You can go out like guests." Er geht selbst Richtung Trail davon.
+- Silas: "Sunday. After I've wound the clock. Come to the light, the both of you. … Ask me then. Ask me straight." → `umb_sunday` (Termin Tag 28, Leuchtturm, nach 09:30), `silas_x_sunday`. Er schließt Zimmer 9 mit dem blanken Schlüssel 9 vom alten Eisenring und führt beide durch die Vordertür hinaus: "You came in like thieves. You can go out like guests." Er geht selbst Richtung Trail davon. Mit `or_viktor_keeper` (Rowan erkannte an der Arena, dass Viktor ging, wenn der Keeper auf dem Quad war) sagt Viktor leise: "After the clock. He's on the Quad till then. … You had his mornings worked out at the Arena."
 - Unten an der Sternwarte: "He knew on the quay. … Everyone on this island knew but me." (`viktor_x_everyone_knew`). Rückkehr 00:47 (Tag 26), Dmitris Veranda ist noch hell; `umb_door_night`, `umb_door_done`.
 
 Je nach Wahl:

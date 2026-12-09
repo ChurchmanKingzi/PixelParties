@@ -36,7 +36,7 @@ Langsame, ehrliche Arbeitsszene; Silas wortkarg und genau, prüft durch Nicht-Pr
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~692 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_lamp` — 57-arc1-rope.js:445 · ~692 Wörter
+- `umb_lamp` — 57-arc1-rope.js:497 · ~692 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
@@ -70,6 +70,6 @@ Langsame, ehrliche Arbeitsszene; Silas wortkarg und genau, prüft durch Nicht-Pr
 **Figuren (Anzahl Redezeilen):** silas (12)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `umb_lied_silas` → Logik in 59-arc1-door.js
+- `umb_lied_silas` → `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“), Logik in 59-arc1-door.js
 - `umb_lamp_done` → Logik in 57-arc1-rope.js, Logik in 96-jobs.js
 <!-- GEN:END -->

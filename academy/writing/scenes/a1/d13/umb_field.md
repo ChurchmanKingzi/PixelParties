@@ -47,15 +47,17 @@ Sonniger Ausflug mit Schulkomik (Felix und die Farbe, Pippas Kamera), unter dem 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1516 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_field` — 57-arc1-rope.js:983 · ~1516 Wörter
+**Code-Szenen** (1, zusammen ~1579 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_field` — 57-arc1-rope.js:1035 · ~1579 Wörter
 
 **Auslöser:**
 - Ereignis `umb_field` → `umb_field`, Tag 13 10:30–11:10
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `talk_ashdown_field` ← Freetime ashdown [wenn nicht !!s.flags[k] › wenn nicht () => { try { return typeof CMAP…]
+- `umb_lied_tavita` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“) [wenn nicht !!(ort_free_used || umb_tavita_free || nm_gate_warned) › O…]
 - `umb_rope_held` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
+- `umb_tavita_wrote` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“) [wenn nicht !!(ort_free_used || umb_tavita_free || nm_gate_warned) › O…]
 - `umb_viktor_wrist` ← `umb_wrist` (Tag 9–14, „Viktor ist aus dem Bett gefallen“)
 - `umb_yearbook_seen` ← `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“)
 - `viktor_journal_seen` ← `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“)
@@ -95,7 +97,7 @@ Sonniger Ausflug mit Schulkomik (Felix und die Farbe, Pippas Kamera), unter dem 
 - Rowan erfährt ashdown_x_rock_face („Asked on the field section where the avenue of stumps leads, she said 'To a rock face' an…“)
 - umb_trust 
 
-**Figuren (Anzahl Redezeilen):** ashdown (13), viktor (4), pippa (2), noor (1)
+**Figuren (Anzahl Redezeilen):** ashdown (13), viktor (4), pippa (2), tavita (2), noor (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_field_done` → Logik in 57-arc1-rope.js

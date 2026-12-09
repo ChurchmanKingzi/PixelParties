@@ -33,7 +33,7 @@ Knapp, Viktor als Berichterstatter, der mehr verschweigt als sagt; im Bruch-Fall
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~111 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_viktor_sunday` — 59-arc1-door.js:510 · ~111 Wörter
+- `umb_viktor_sunday` — 59-arc1-door.js:519 · ~111 Wörter
 
 **Auslöser:**
 - Ereignis `umb_viktor_sunday` → `umb_viktor_sunday`, Tag 26 07:00–12:00

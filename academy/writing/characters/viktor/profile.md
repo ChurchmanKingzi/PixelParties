@@ -112,7 +112,7 @@ Viktor Hale, 21, ist der Mann mit dem Kompass. Er kam spät und unter eigenem Na
 - Tag 22 21:30 · `umb_ghost_inside` (main/branch, 5 Zeilen) — Fassung B: Rowan folgt Viktor um halb zehn hinauf und hält unter dem Baum Wache, während Viktor mit der Lampe durch das Erdgeschoss geht. Unten auf dem Quad bl…
 - Tag 23 18:45 · `umb_storm` (main/skippable, 13 Zeilen) — Der angekündigte Squall fegt über die Commons; Mamas Küche wird zum Rettungsboot. Rowan sucht den Hammer für Baylee, schöpft mit Inya oder kommentiert mit Nath…
 - Tag 24 22:00 · `umb_star_fig` (main/optional, 14 Zeilen) — Mittwochnacht öffnet der Astronomieklub die Kuppel. Pippa belichtet eine Platte vierzig Minuten über dem Nordkamm, Georgie zählt Sterne, Noor korrigiert, Dmitr…
-- Tag 25 22:30 · `umb_door` (main/skippable, 15 Zeilen) — Höhepunkt des Arcs. Donnerstagnacht gehen Viktor und Rowan mit Taschenlampe und Brechstange durch Zaun und Spülküche ins Haus und hinauf. Unter Tür 9 liegt ein…
+- Tag 25 22:30 · `umb_door` (main/skippable, 16 Zeilen) — Höhepunkt des Arcs. Donnerstagnacht gehen Viktor und Rowan mit Taschenlampe und Brechstange durch Zaun und Spülküche ins Haus und hinauf. Unter Tür 9 liegt ein…
 - Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_watch`, `or_tour_commons_talks`, `umb_rollcall`, `umb_mulligan_again`, `umb_lore10_bell`, `umb_journal_nudge`, `umb_boat`, `umb_ed_two_ask`, `umb_ed_two`, `umb_ashdown_after`, `umb_sc_leave`, `umb_ghost_watch`, `umb_viktor_sunday`, `umb_last_evening`
 
 ### Kennenlernen (`met_viktor`)
@@ -171,7 +171,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `viktor_x_journal_twelve_pages` [trait] He carries his father's field journal in oilcloth inside his jacket; its last twelve pages were taken out carefully, and the last line left reads: 'Tomorrow, the crossing. Imogen will keep the time and hold the line. If I am right, they are not pictures.' — *möglich*: `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“)
 - `viktor_x_knows_better` [trait] He won't tell anyone their map is wrong: he likes knowing something they don't. — *möglich*: Freetime viktor [wenn nicht !!s.flags[k] › Option „"Will you tell them their map's wrong?"“]
 - `viktor_x_asked_ridge_path` [event] On the tour he asked where the ridge path goes; past the observatory it is keep-off. — **sicher**: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
-- `viktor_x_counted_initials` [event] On Gull Rock he counted the initials by the bunk without touching them and stopped at A.H.: "Two days' wait. Nine of them. He signed first." — *möglich*: `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“) [über umb_boat › wenn !!(s.flags || {})[k] › wenn f.every(g => g(s)) › Option „A…]
+- `viktor_x_counted_initials` [event] On Gull Rock he counted the initials by the bunk without touching them and stopped at A.H.: "Two days' wait. Nine of them. He signed first." — *möglich*: `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“) [über umb_boat › wenn !!(s.flags || {})[k] › wenn f.some(g => g(s)) › Option „As…]
 - `viktor_x_imogen_line` [event] The last line of his father's journal names 'Imogen', Professor Ashdown's first name: 'Imogen will keep the time and hold the line.' He knows she was his father's graduate student. — *möglich*: `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) [Option „"Imogen. That's Professor Ashdown's first name."“ › wenn { if ((s.flags…]
 - `viktor_x_not_him` [event] On the observatory catwalk, when a lamp came on in Umbra House, he gripped the rail and said: "That's not me. I'm here." — *möglich*: `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [über umb_star_fig › wenn nicht !!(s.flags || {})[k] › wenn !!viktor_trust && !v…]
 - `viktor_x_notch` [event] He found a notch in the island's outline that the printed map does not show; by ten it had proved to be a valley. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor › Option „Look where the third line points. "What is that…]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn met_viktor › wenn viktor_notch&&!viktor_notch_done&&s.minutes>=600]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done › wenn met_viktor&&viktor_notch_done]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done › wenn met_viktor&&viktor_notch&&!viktor_notch_done]
@@ -360,8 +360,8 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 ### Flags rund um Viktor Hale (gesetzt → gelesen)
 
 - `chal_viktor_no` ← `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) → nirgends gelesen
-- `or_viktor_keeper` ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) → nirgends gelesen
-- `or_viktor_ridgepath` ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) → nirgends gelesen
+- `or_viktor_keeper` ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
+- `or_viktor_ridgepath` ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
 - `rel_ed_viktor` ← `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) → nirgends gelesen
 - `rel_leona_viktor` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
 - `supper_leona_viktor` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → Freetime leona, Freetime viktor

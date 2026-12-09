@@ -40,7 +40,7 @@ Wortkarge Vertrauensprobe unter freiem Himmel; Silas spricht in Wetter und Handg
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~731 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_locks` — 57-arc1-rope.js:522 · ~731 Wörter
+- `umb_locks` — 57-arc1-rope.js:574 · ~731 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
@@ -80,8 +80,9 @@ Wortkarge Vertrauensprobe unter freiem Himmel; Silas spricht in Wetter und Handg
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_reached_ring` → `umb_door` (Tag 25, „Die Tür von Zimmer 9“), Logik in 59-arc1-door.js
-- `umb_lied_silas` → Logik in 59-arc1-door.js
+- `umb_lied_silas` → `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“), Logik in 59-arc1-door.js
 - `umb_lied_silas_lock` → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
 - `umb_lied_silas_boy` → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
+- `umb_silas_rows` → `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“)
 - `umb_locks_done` → Logik in 57-arc1-rope.js
 <!-- GEN:END -->

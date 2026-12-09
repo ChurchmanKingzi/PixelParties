@@ -35,7 +35,7 @@ Lakonisch, Dämmerung, Pointen über Viktors Einsilbigkeit ("A gull on the rail 
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~462 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_rope` — 57-arc1-rope.js:127 · ~462 Wörter
+- `umb_rope` — 57-arc1-rope.js:132 · ~462 Wörter
 
 **Auslöser:**
 - Ereignis `umb_rope_hear` → `umb_rope` 18:30–20:00, wiederholbar

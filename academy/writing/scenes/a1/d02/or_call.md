@@ -32,7 +32,7 @@ Komisch-gehetzt.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~247 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `or_call` — 51-orientation-tours.js:458 · ~247 Wörter
+- `or_call` — 51-orientation-tours.js:460 · ~247 Wörter
 
 **Auslöser:**
 - Ereignis `or_call` → `or_call`, Tag 2 11:00–15:30, wiederholbar

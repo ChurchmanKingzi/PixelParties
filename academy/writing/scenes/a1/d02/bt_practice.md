@@ -53,7 +53,7 @@ Großes Spektakel, liebevoll und mit Witz. Jedes Teammitglied bekommt einen klar
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~2727 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bt_practice` — 51c-bt-practice.js:67 · ~2727 Wörter
+- `bt_practice` — 51c-bt-practice.js:69 · ~2727 Wörter
 
 **Auslöser:**
 - Ereignis `bt_enter` → `bt_practice`, Tag 2 14:55–15:20

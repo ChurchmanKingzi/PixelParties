@@ -101,7 +101,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:1220` (9 Zeilen):
+`93-talk-g4.js:1225` (9 Zeilen):
 
 - [immer] ` + CAP(e.txt) + `, ` + e.when + `, Vance. ` + CAP(e.det) + `. … I intend to arrive exactly late enough to be noticed.
 - [immer] ashton_x_clubs … "Rehearsals at the Little Theater, every afternoon from three. I'm the villain. They've asked me to stop enjoying the second act so visibly."

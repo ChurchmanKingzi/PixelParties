@@ -31,7 +31,7 @@ Trocken-freundlich.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~125 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `or_meet` — 51-orientation-tours.js:484 · ~125 Wörter
+- `or_meet` — 51-orientation-tours.js:486 · ~125 Wörter
 
 **Auslöser:**
 - aufgerufen von `or_tav_brk` in `or_tav_brk` (Tag 2, „Tavita wartet am Arena-Treffpunkt“)

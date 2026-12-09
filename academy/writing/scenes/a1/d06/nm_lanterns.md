@@ -37,7 +37,7 @@ Sinnlich, warm, leicht verschmitzt; das Gewimmel trägt die Szene, Mika und Livv
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~455 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `nm_lanterns` — 53-night-market.js:80 · ~455 Wörter
+- `nm_lanterns` — 53-night-market.js:81 · ~455 Wörter
 
 **Auslöser:**
 - Ereignis `nm_lanterns` → `nm_lanterns`, Tag 6 18:00–21:10

@@ -30,7 +30,7 @@ Atmosphärische Füllszene, zwei bis drei Sätze, ruhig.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~86 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `nm_wander` — 53-night-market.js:273 · ~86 Wörter
+- `nm_wander` — 53-night-market.js:277 · ~86 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

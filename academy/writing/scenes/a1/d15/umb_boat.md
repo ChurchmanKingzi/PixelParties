@@ -40,17 +40,19 @@ Sonnig, salzig, der sicherste Ort der Karte; der Fund an der Wand wird leise und
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~827 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_boat` — 59-arc1-door.js:627 · ~331 Wörter
-- `umb_islet` — 59-arc1-door.js:667 · ~496 Wörter
+**Code-Szenen** (2, zusammen ~1040 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_boat` — 59-arc1-door.js:644 · ~387 Wörter
+- `umb_islet` — 59-arc1-door.js:690 · ~653 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `islet_seen` ← (Motor/Hülle oder nie gesetzt)
+- `umb_lied_silas` ← `umb_lamp` (Tag 8–26, „Die Linse im Leuchtturm“) [wenn nicht !!(s.flags || {})[k] › Option „"All of it."“]; `umb_locks` (Tag 9–26, „Die Schlösser auf dem Kamm“) [wenn !!(s.flags || {})[k] › Option „"Not me."“]; `umb_locks` (Tag 9–26, „Die Schlösser auf dem Kamm“) [wenn !!(s.flags || {})[k] › Option „"No."“]; `umb_door` (Tag 25, „Die Tür von Zimmer 9“) [Option „"We were only looking around."“]
+- `umb_silas_rows` ← `umb_locks` (Tag 9–26, „Die Schlösser auf dem Kamm“) [wenn f.every(g => g(s))]
 - `viktor_cut_off` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [über umb_star_fig › wenn nicht !!(s.flags || {})[k] › wenn nicht !!(s…]
 - `viktor_trust` ← (Motor/Hülle oder nie gesetzt)
-- `islet_seen` ← (Motor/Hülle oder nie gesetzt)
 - `umb_yearbook_seen` ← `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“)
 
 **Entscheidungen des Spielers:**
@@ -58,21 +60,23 @@ Sonnig, salzig, der sicherste Ort der Karte; der Fund an der Wand wird leise und
   - „"Umbra had a boat?"“ → Rowan erfährt saoirse_x_umbra_dinghy („Her dinghy's half-painted-over name is UMBRA II; she bought it off the keeper for a crate…“)
   - „Leave Viktor to it.“ (nur wenn s.minutes >= HM(18) && s.minutes < HM(20) && !viktor_cut_off) → Rowan erfährt saoirse_x_umbra_dinghy („Her dinghy's half-painted-over name is UMBRA II; she bought it off the keeper for a crate…“)
   - „Run a hand along the sanded side.“ → Rowan erfährt saoirse_x_umbra_dinghy („Her dinghy's half-painted-over name is UMBRA II; she bought it off the keeper for a crate…“)
-- `umb_boat` Auswahl [wenn !!(s.flags || {})[k] › wenn f.every(g => g(s))]
-  - „Ask Saoirse to take you out to Gull Rock.“
+- `umb_boat` Auswahl [wenn !!(s.flags || {})[k] › wenn f.some(g => g(s))]
+  - „Ask Saoirse to take you out to Gull Rock.“ (nur wenn SAO_HERE(s) && s.day >= 20 && !islet_seen && s.minutes < HM(15))
+  - „"Is there still room in the boat?"“ (nur wenn s.day >= 20 && DOW(s) === 6 && s.minutes >= HM(10, 30) && s.minutes < HM(14) && !!umb_silas_rows && !umb_lied_silas && …)
   - „Just look at the boat.“
-- `umb_islet` Auswahl [über umb_boat › wenn !!(s.flags || {})[k] › wenn f.every(g => g(s)) › Option „Ask Saoirse…]
+- `umb_islet` Auswahl [über umb_boat › wenn !!(s.flags || {})[k] › wenn f.some(g => g(s)) › Option „Ask Saoirse …]
   - „"Can Viktor come? He'd want to see the boat go."“ → +umb_islet_asked_v; +umb_islet_viktor
   - „"Just us."“ → +umb_islet_asked_v
-- `umb_islet` Auswahl [über umb_boat › wenn !!(s.flags || {})[k] › wenn f.every(g => g(s)) › Option „Ask Saoirse…]
-  - „"Who's D.O.?"“
+- `umb_islet` Auswahl [über umb_boat › wenn !!(s.flags || {})[k] › wenn f.some(g => g(s)) › Option „Ask Saoirse …]
+  - „"Who's D.O.?"“ (nur wenn !f(s))
+  - „"Who's D.O.?"“ (nur wenn ((s.vars || {}).islet_rower) === "silas")
   - „Count the strokes again.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +umb_boat_seen — wenn nicht !!(s.flags || {})[k] (`umb_boat`)
 - +umb_boat_viktor — wenn nicht !!(s.flags || {})[k] › wenn s.minutes >= HM(18) && s.minutes < HM(20) && !viktor_cut_off (`umb_boat`)
 
-**Figuren (Anzahl Redezeilen):** saoirse (5), viktor (1)
+**Figuren (Anzahl Redezeilen):** saoirse (5), silas (4), viktor (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

@@ -46,7 +46,7 @@ Ernst und still, getragen von Viktor; Rauschen des Wassers statt Pathos. Rowan b
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~978 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_journal` — 57-arc1-rope.js:783 · ~978 Wörter
+- `umb_journal` — 57-arc1-rope.js:835 · ~978 Wörter
 
 **Auslöser:**
 - Ereignis `umb_journal` → `umb_journal` 17:30–20:30

@@ -34,7 +34,7 @@ Stille Nachtwanderung, fast meditativ; das Glück liegt im Nicht-Reden. Viktor t
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~522 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_second_walk` — 57-arc1-rope.js:705 · ~522 Wörter
+- `umb_second_walk` — 57-arc1-rope.js:757 · ~522 Wörter
 
 **Auslöser:**
 - Ereignis `umb_second_walk` → `umb_second_walk` 19:30–21:00, wiederholbar

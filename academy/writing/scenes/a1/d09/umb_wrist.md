@@ -34,7 +34,7 @@ Frühstückskomödie (Ed, Tomi), darunter ein stiller Vorwurf, wenn Rowan ihn ve
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~300 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_wrist` — 57-arc1-rope.js:375 · ~300 Wörter
+- `umb_wrist` — 57-arc1-rope.js:427 · ~300 Wörter
 
 **Auslöser:**
 - Ereignis `umb_wrist` → `umb_wrist` 07:00–11:00

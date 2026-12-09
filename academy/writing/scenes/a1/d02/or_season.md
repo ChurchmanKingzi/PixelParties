@@ -80,4 +80,5 @@ Konzentriert und trocken: Autorität ohne Lautstärke. Santángel trägt die Sze
 - `or_season_seen` → `or_board_read` (Tag 2, „Die Ladder-Tafel in Ruhe lesen“), `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“), Logik in 46-day2-breakfast.js, Logik in 50-orientation.js
 - `or_board_seen` → `or_board` (Tag 2, „Die Ladder-Tafel klappert zum ersten Mal“)
 - weiß `santangel_x_season_rules` („He opened Season 1 from the clock-tower steps: ranked challenges with…“) → `or_board_read` (Tag 2, „Die Ladder-Tafel in Ruhe lesen“)
+- `or_asked_santangel` → Freetime santangel
 <!-- GEN:END -->

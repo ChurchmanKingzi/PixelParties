@@ -30,7 +30,7 @@ Beiläufig, freundlich.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~78 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_slip` — 57-arc1-rope.js:431 · ~78 Wörter
+- `umb_slip` — 57-arc1-rope.js:483 · ~78 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
