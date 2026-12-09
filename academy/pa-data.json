@@ -1040,7 +1040,7 @@
      "kenji",
      "inya"
     ],
-    "gm": "New cards in everyone's hands; prices move (Tomi and Mika are both worth listening to this weekend). Sealed deck is a format where Rowan's online grind does not help and his reads do. Livvie plays both days for the prize boosters and sells every card she opens before she leaves the shop.",
+    "gm": "New cards in everyone's hands; prices move (Tomi and Mika are both worth listening to this weekend). Sealed deck is a format where Rowan's online grind does not help and his reads do. Livvie plays both days for the prize boosters and sells every card she opens before she leaves the shop.{H=inya? 'Inya' does not enter either day: sealed is 'a lottery, it doesn't count for the ladder', and she spends both afternoons at the Domes, where her ranked games are (HOSTS._common.ladder); Livvie plays alone.|}",
     "kind": "town"
    },
    {
@@ -1556,7 +1556,7 @@
      "rana",
      "baylee"
     ],
-    "gm": "Teobalt's idea, to get people out in daylight together. Casual-kind duels, good practice for team play; the Commons fields eight and needs Rowan. Afterwards, tea in Rare Hall, where, if one of their own is in Ward B, the league whiteboard still has that name at the top.",
+    "gm": "Teobalt's idea, to get people out in daylight together. Casual-kind duels, good practice for team play; the Commons fields eight and needs Rowan. Afterwards, tea in Rare Hall, where, if one of their own is in Ward B, the league whiteboard still has that name at the top.{H=inya? Until the truth is out 'Inya' is not on the Commons sheet: she has a ranked game booked at the Domes at the same hour and said so a week ahead (HOSTS._common.ladder), which is one reason the Commons needs Rowan.|}{H=sunny? Until the truth is out 'Sunny' is not on the Rare Hall sheet: she is on the pool rota at the same hour, comes to the tea afterwards and stands beside Rowan's chair (HOSTS._common.ladder).|}",
     "kind": "duel"
    },
    {
@@ -2364,7 +2364,8 @@
      "bex",
      "pippa",
      "vivienne",
-     "marit"
+     "marit",
+     "victoria"
     ],
     "gm": "A vetted show: results, Open previews, no mention of Ward B. Bex signs off with a line that was not in the approved script. Off air she and {H=pippa?Victoria [victoria] have a box of tapes, a star plate and a shoebox of Pippa's old film|Pippa have a box of tapes and photographs} that do not add up, and they are choosing whom to show it to.",
     "kind": "social"
@@ -2931,7 +2932,7 @@
      "saoirse",
      "livvie"
     ],
-    "gm": "Sacks, sun, bare feet. Pippa photographs everything. Georgie finds the nine-basin pool the locals call the Board and asks, reasonably, who plays on it.",
+    "gm": "Sacks, sun, bare feet. {H=pippa?'Pippa' carries both cameras and takes no pictures; she hands one to Rowan and stands where he points it (unless Pippa is herself again: visitor_driven_out).|Pippa photographs everything.} Georgie finds the nine-basin pool the locals call the Board and asks, reasonably, who plays on it.",
     "kind": "social"
    },
    {
@@ -3195,7 +3196,7 @@
      "bex",
      "marit"
     ],
-    "gm": "Pageantry on a brave face. Marit sings the anthem; the two captains play a five-minute exhibition and Lilia plays it like a metronome — Isolde looks at her across the table with real concern. Marrow announces a 'special technical demonstration' for the final day; Chuck, in the front row, does not clap for that (if he is in the infirmary (flag chuck_down, Days 166–185), his front-row chair is empty, and it is Inya, standing at the tunnel mouth, who does not clap).",
+    "gm": "Pageantry on a brave face. Marit sings the anthem; the two captains play a five-minute exhibition and Lilia plays it like a metronome — Isolde looks at her across the table with real concern. Marrow announces a 'special technical demonstration' for the final day; Chuck, in the front row, does not clap for that{H=inya?; 'Inya' has the seat beside him, as she has wherever he sits now, claps exactly as long as the people around her, and he does not look at her|} (if he is in the infirmary (flag chuck_down, Days 166–185), his front-row chair is empty, and it is Inya, standing at the tunnel mouth, who does not clap).",
     "kind": "festival"
    },
    {
@@ -3289,7 +3290,7 @@
      "inya",
      "wren"
     ],
-    "gm": "The school builds a fair with something like desperation. {H=baylee?'Baylee'|Baylee} carries beams; Felix paints the birthday banner; Inya is in charge of the cake design and is fierce about it. She has not seen her grandfather for four days and says he is 'being mysterious about his present to himself'. (If he is in the infirmary (flag chuck_down, Days 166–185), she says instead that they will not let her stay past visiting hour, and that a slice of this cake is going up the hill whatever happens.)",
+    "gm": "The school builds a fair with something like desperation. {H=baylee?'Baylee'|Baylee} carries beams; Felix paints the birthday banner; {H=inya?'Inya' is in charge of the cake design because Inya would have been, and draws it to scale without a single argument. It was in the workshop this morning, as most mornings now; the Founder told it a story and stopped at the same sentence as always, and it believes that on his birthday he will go on. He has bolted the workshop behind it every afternoon this week (HOSTS.inya.victims).|Inya is in charge of the cake design and is fierce about it. She has not seen her grandfather for four days and says he is 'being mysterious about his present to himself'. (If he is in the infirmary (flag chuck_down, Days 166–185), she says instead that they will not let her stay past visiting hour, and that a slice of this cake is going up the hill whatever happens.)}",
     "kind": "social",
     "hostWho": "add"
    },
@@ -3304,7 +3305,7 @@
     "who": [
      "wren"
     ],
-    "gm": "BIRTHDAY (mention it in advance only if Rowan has met Wren; a small present or simply remembering is worth real affection, forgetting costs a little with close friends). She forgot. The lab did not: a cake shaped like a booster pack, candles stuck in with drafting pins. IF CHUCK IS ON HIS FEET he comes by, gives her one of his own old brushes, and says, apropos of nothing, 'If anything happens to me, the chest under the hammock is Inya's and the notebooks are yours. Don't let the suits read the margins.' He laughs. She does not. IF HE IS IN THE INFIRMARY (flag chuck_down, Days 166–185), the brush arrives wrapped in a rag by Inya's hand, with the same sentence on a card in crayon, and Wren reads it twice.",
+    "gm": "BIRTHDAY (mention it in advance only if Rowan has met Wren; a small present or simply remembering is worth real affection, forgetting costs a little with close friends). She forgot. The lab did not: a cake shaped like a booster pack, candles stuck in with drafting pins. IF CHUCK IS ON HIS FEET he comes by, gives her one of his own old brushes, and says, apropos of nothing, 'If anything happens to me, the chest under the hammock is Inya's and the notebooks are yours. Don't let {H=inya?anyone read the margins. Not the suits, and not anyone who asks nicely.' He does not laugh this time, and Wren does not ask why. (Inya run: an old man putting his affairs in order before a challenge he has not made yet; if Rowan hears it, it is his warning: HOSTS.inya.victims.)|the suits read the margins.' He laughs. She does not.} IF HE IS IN THE INFIRMARY (flag chuck_down, Days 166–185), the brush arrives wrapped in a rag by Inya's hand, with the same sentence on a card in crayon, and Wren reads it twice.",
     "kind": "social"
    },
    {
@@ -3323,7 +3324,7 @@
      "chuck",
      "inya"
     ],
-    "gm": "Marit has rewritten the shipwreck pageant with a new last scene in which the deckhand comes home. If Chuck is on his feet, he watches the whole of it for the first time in twelve years, cave scene and all, from the back row, and afterwards holds Inya's hand for a moment without a joke. If he is in the infirmary (flag chuck_down, Days 166–185), the seat in the back row stays empty; afterwards Inya asks whether her grandfather would have liked the ending, and Marit sends the script up to the ward.",
+    "gm": "Marit has rewritten the shipwreck pageant with a new last scene in which the deckhand comes home. If Chuck is on his feet, he watches the whole of it for the first time in twelve years, cave scene and all, from the back row, and afterwards holds {H=inya?'Inya's' hand for a moment without a joke, looking at her as if through a window; it asks him, politely, whether that is how his own story ends, and he says, 'Not yet.'|Inya's hand for a moment without a joke.} If he is in the infirmary (flag chuck_down, Days 166–185), the seat in the back row stays empty; afterwards Inya asks whether her grandfather would have liked the ending, and Marit sends the script up to the ward.",
     "kind": "social"
    },
    {
@@ -3363,7 +3364,7 @@
      "imara",
      "sebastian"
     ],
-    "gm": "Canon, Day 180: the biggest festival of the year, all day and all night, the school brittle and determined to be happy. Every route gets a scene. At dusk Chuck is missing from his own party (he has gone to the north shore with Silas, as every year) and Inya is looking for him. IF HE IS IN THE INFIRMARY (flag chuck_down, Days 166–185), he is absent from his own 75th from the first bell: whoever opens the day names him in two sentences, the Founder's chair stands empty with the paper crown on it, Inya takes the well-wishers' cards at Nurse Camille's desk and cuts the cake herself, a slice is carried up to the ward — and nobody is looking for him at dusk. Main-plot beats tonight are OPEN (to be redesigned with Acts 3-5). The student side of the day is Pilar's last and largest event of the year; Tavita has the doors and the midnight count; Imara pays the crews at the council table from the strongbox.",
+    "gm": "Canon, Day 180: the biggest festival of the year, all day and all night, the school brittle and determined to be happy. Every route gets a scene. At dusk Chuck is missing from his own party (he has gone to the north shore with Silas, as every year) and {H=inya?'Inya' is looking for him, because it has hoped all day for the end of a story (if Rowan has told Chuck to fight, or left the two of them alone too long, tonight is a likely night for 'The unfinished story': HOSTS.inya.victims)|Inya is looking for him}. IF HE IS IN THE INFIRMARY (flag chuck_down, Days 166–185), he is absent from his own 75th from the first bell: whoever opens the day names him in two sentences, the Founder's chair stands empty with the paper crown on it, Inya takes the well-wishers' cards at Nurse Camille's desk and cuts the cake herself, a slice is carried up to the ward — and nobody is looking for him at dusk. Main-plot beats tonight are OPEN (to be redesigned with Acts 3-5). The student side of the day is Pilar's last and largest event of the year; Tavita has the doors and the midnight count; Imara pays the crews at the council table from the strongbox.",
     "kind": "festival"
    },
    {
@@ -3377,7 +3378,7 @@
     "who": [
      "chuck"
     ],
-    "gm": "BIRTHDAY (mention it in advance only if Rowan has met Chuck; a small present or simply remembering is worth real affection, forgetting costs a little with close friends). IF HE IS IN THE INFIRMARY (flag chuck_down, Days 166–185): the half-door stays shut; cards and presents go to Nurse Camille's desk, visits are short, and a present from Rowan is put on the bedside locker by Inya — it counts all the same; skip the rest of this entry. OTHERWISE — His 75th. The half-door is open in the morning: he receives well-wishers in a paper crown, gives away more presents than he gets, and tells the story of his 'first birthday on the island' — a tin of peaches, a fire, and company 'you wouldn't believe'. By mid-afternoon the door is bolted and a note says BACK FOR CAKE. He will not be, unless someone fetches him.",
+    "gm": "BIRTHDAY (mention it in advance only if Rowan has met Chuck; a small present or simply remembering is worth real affection, forgetting costs a little with close friends). IF HE IS IN THE INFIRMARY (flag chuck_down, Days 166–185): the half-door stays shut; cards and presents go to Nurse Camille's desk, visits are short, and a present from Rowan is put on the bedside locker by Inya — it counts all the same; skip the rest of this entry. OTHERWISE — His 75th. The half-door is open in the morning: he receives well-wishers in a paper crown, gives away more presents than he gets, and tells the story of his 'first birthday on the island' — a tin of peaches, a fire, and company 'you wouldn't believe'. {H=inya?'Inya' is at the half-door before eleven and stays all morning, polite and out of everyone's way, and every time he tells the story he stops at the same sentence with his eyes on it. Rowan being there matters: the old man and the thing wearing his granddaughter should not be left alone today (HOSTS.inya.victims). |}By mid-afternoon the door is bolted and a note says BACK FOR CAKE. He will not be, unless someone fetches him.",
     "kind": "social"
    },
    {
@@ -3414,7 +3415,7 @@
      "georgie",
      "baylee"
     ],
-    "gm": "The Commons trade binder's tradition — run by Tomi if he is himself, otherwise by Inya with his binder on the table. Held only if the island is in a state to laugh: after a good outcome it is riotous relief (Georgie wins with a pile of unplayables and is carried round the room); otherwise stage it as six people in an empty lounge, trying.",
+    "gm": "The Commons trade binder's tradition — run by Tomi if he is himself, otherwise by {H=inya?Bex|Inya} with his binder on the table. Held only if the island is in a state to laugh: after a good outcome it is riotous relief (Georgie wins with a pile of unplayables and is carried round the room); otherwise stage it as six people in an empty lounge, trying.",
     "kind": "social",
     "when": {
      "notFlags": [
@@ -3550,9 +3551,10 @@
      "teobalt",
      "odalys",
      "vicar",
-     "georgie"
+     "georgie",
+     "bex"
     ],
-    "gm": "Pippa on a stepladder, shouting. Dorm photographs afterwards: the Commons one will hang on Mama's wall with all the others. Who stands where, who is missing, and whether a place is left open for someone, is the scene.",
+    "gm": "{H=pippa?Bex on a stepladder with Pippa's camera, shouting; 'Pippa' stands in the rows where she is put, next to Rowan (if Pippa is herself again, visitor_driven_out, it is her on the ladder).|Pippa on a stepladder, shouting.} Dorm photographs afterwards: the Commons one will hang on Mama's wall with all the others. Who stands where, who is missing, and whether a place is left open for someone, is the scene.",
     "kind": "social",
     "when": {
      "notFlags": [
@@ -10067,7 +10069,7 @@
      "place": "tide_pools",
      "ev": "beach_cleanup",
      "title": "The tide pools at low water",
-     "gm": "@place tide_pools. The photo walk: Pippa photographs everything and everyone. The northern pools are empty and very clear, emptier than pools should be, and among the sea-glass there are beads of black fused glass (a clue only if CLUES POSSIBLE HERE lists it). Georgie [georgie] finds the nine-basin pool the locals call the Board and asks, reasonably, who plays on it. Nobody knows; one of the squad says her grandmother would not let her swim here. Rowan can look closer. The tide turns at one. @clock 75."
+     "gm": "@place tide_pools. The photo walk: {H=pippa?'Pippa' carries both cameras and takes no pictures; she hands one to Rowan and stands where he points it (unless Pippa is herself again: visitor_driven_out).|Pippa photographs everything and everyone.} The northern pools are empty and very clear, emptier than pools should be, and among the sea-glass there are beads of black fused glass (a clue only if CLUES POSSIBLE HERE lists it). Georgie [georgie] finds the nine-basin pool the locals call the Board and asks, reasonably, who plays on it. Nobody knows; one of the squad says her grandmother would not let her swim here. Rowan can look closer. The tide turns at one. @clock 75."
     },
     {
      "id": "e147_bc_end",
@@ -10076,7 +10078,7 @@
      "place": "commons_beach",
      "ev": "beach_cleanup",
      "title": "Sacks carried up; a late picnic on the steps",
-     "gm": "The sacks are carried up to the row and counted for the council bulletin; bread, fruit and Mama's lemonade on the bungalow steps. Pippa promises prints by Wednesday. ONE answer; it ENDS with the afternoon free (@did beach clean finished). @clock 30."
+     "gm": "The sacks are carried up to the row and counted for the council bulletin; bread, fruit and Mama's lemonade on the bungalow steps. {H=pippa?'Pippa' says the prints are Rowan's to make.|Pippa promises prints by Wednesday.} ONE answer; it ENDS with the afternoon free (@did beach clean finished). @clock 30."
     }
    ],
    "148": [
@@ -10596,6 +10598,9 @@
      "when": {
       "flags": [
        "chuck_down"
+      ],
+      "self": [
+       "inya"
       ]
      },
      "gm": "(Main plot OPEN, to be redesigned with Acts 3-5: this point plays only if the plot has set chuck_down; why the Founder is down is not decided.) It is all over the school before the first bell, wherever Rowan is: at dawn Silas found the Founder on the north ridge by the fenced ruins — alive, not speaking — and brought him down on the tramway cart; he is in the infirmary, and Nurse Camille lets nobody in but Inya. Card Design will be taken by Wren Ishikawa until further notice. It reaches Rowan through whoever he is with, each telling it a little differently; nobody knows what an old man wanted up there at night, and you do not explain it. Inya is not at breakfast. Then the Cup day begins as planned. ONE answer. @clock 5."
@@ -10972,7 +10977,7 @@
      "place": "quad",
      "ev": "festival_build",
      "title": "Lemonade on the steps",
-     "gm": "Twenty minutes on the main steps. Inya [inya] has the cake design on squared paper and is fierce about it: a deck box, to scale, and she will not hear of a simpler one. Asked about the Founder, she says she has not seen her grandfather for four days and that he is 'being mysterious about his present to himself'; she says it lightly and looks at the north ridge. (If he is in the infirmary (flag chuck_down, Days 166–185), she says instead that they will not let her stay past visiting hour.) @clock 20."
+     "gm": "Twenty minutes on the main steps. {H=inya?'Inya' [inya] has the cake design on squared paper: a deck box, to scale, exactly as Inya would have drawn it, and nobody argues because it argues with nobody. Asked about the Founder, it says it was in the workshop this morning, as most mornings now, and that he told it the story of his first birthday on the island and stopped where he always stops. \"She remembers that he never finished them. I think on his birthday he will.\" Chuck has promised it nothing of the kind (HOSTS.inya.victims).|Inya [inya] has the cake design on squared paper and is fierce about it: a deck box, to scale, and she will not hear of a simpler one. Asked about the Founder, she says she has not seen her grandfather for four days and that he is 'being mysterious about his present to himself'; she says it lightly and looks at the north ridge. (If he is in the infirmary (flag chuck_down, Days 166–185), she says instead that they will not let her stay past visiting hour.)} @clock 20."
     },
     {
      "id": "e175_fb_lanterns",
@@ -11010,7 +11015,7 @@
      "place": "design_lab",
      "ev": "bday_wren",
      "title": "An old brush",
-     "gm": "IF CHUCK [chuck] IS ON HIS FEET he comes by from the workshop, gives her one of his own old brushes, and says, apropos of nothing: 'If anything happens to me, the chest under the hammock is Inya's and the notebooks are yours. Don't let the suits read the margins.' He laughs. She does not. IF HE IS IN THE INFIRMARY (flag chuck_down, Days 166–185), the brush arrives wrapped in a rag by Inya's [inya] hand with the same sentence written on a card in crayon, and Wren reads it twice. Rowan, if present, hears it or sees the card. ONE answer. @clock 20."
+     "gm": "IF CHUCK [chuck] IS ON HIS FEET he comes by from the workshop, gives her one of his own old brushes, and says, apropos of nothing: 'If anything happens to me, the chest under the hammock is Inya's and the notebooks are yours. Don't let {H=inya?anyone read the margins. Not the suits, and not anyone who asks nicely.' He does not laugh this time, and Wren does not ask why. (Inya run: an old man putting his affairs in order before a challenge he has not made yet; if Rowan hears it, it is his warning: HOSTS.inya.victims.)|the suits read the margins.' He laughs. She does not.} IF HE IS IN THE INFIRMARY (flag chuck_down, Days 166–185), the brush arrives wrapped in a rag by Inya's [inya] hand with the same sentence written on a card in crayon, and Wren reads it twice. Rowan, if present, hears it or sees the card. ONE answer. @clock 20."
     },
     {
      "id": "e176_wr_lamp",
@@ -11066,7 +11071,7 @@
      "place": "theatre",
      "ev": "festival_rehearsal",
      "title": "House lights",
-     "gm": "House lights. If Chuck [chuck] was there, he has watched the whole of it, cave scene and all, and afterwards he holds Inya's hand for a moment without a joke, and leaves by the side door before anyone can ask him anything. If he was not, Inya asks Rowan whether her grandfather would have liked the ending. Costumes on the rail; Friday's call is five o'clock. Everyone is home before the night bell. @clock 25."
+     "gm": "House lights. If Chuck [chuck] was there, he has watched the whole of it, cave scene and all, and afterwards he holds {H=inya?'Inya's' hand for a moment without a joke, looking at her as if through a window; it asks him, politely, whether that is how his own story ends, and he says, 'Not yet,' and leaves by the side door before it can ask him anything else.|Inya's hand for a moment without a joke, and leaves by the side door before anyone can ask him anything.} If he was not, Inya asks Rowan whether her grandfather would have liked the ending. Costumes on the rail; Friday's call is five o'clock. Everyone is home before the night bell. @clock 25."
     }
    ],
    "180": [
@@ -11095,7 +11100,7 @@
      "place": "chuck_workshop",
      "ev": "bday_chuck",
      "title": "The half-door is open",
-     "gm": "ONLY if Chuck [chuck] is on his feet (if he is in the infirmary (flag chuck_down, Days 166–185), the half-door is shut, the well-wishers go to Nurse Camille's desk with their cards instead, and this point is a short visit there). His 75th: he receives well-wishers in a paper crown, gives away more presents than he gets, and tells the story of his 'first birthday on the island' — a tin of peaches, a fire, and company 'you wouldn't believe'. Rowan may give a present, ask ONE real question, and gets something small pressed into his hand. Clues only from CLUES POSSIBLE HERE. @clock 20 per visit."
+     "gm": "ONLY if Chuck [chuck] is on his feet (if he is in the infirmary (flag chuck_down, Days 166–185), the half-door is shut, the well-wishers go to Nurse Camille's desk with their cards instead, and this point is a short visit there). His 75th: he receives well-wishers in a paper crown, gives away more presents than he gets, and tells the story of his 'first birthday on the island' — a tin of peaches, a fire, and company 'you wouldn't believe'. {H=inya?'Inya' is at the half-door before eleven and stays all morning, polite and out of everyone's way; every time he tells the story he stops at the same sentence with his eyes on it. |}Rowan may give a present, ask ONE real question, and gets something small pressed into his hand. Clues only from CLUES POSSIBLE HERE. @clock 20 per visit."
     },
     {
      "id": "e180_ff_lunch",
@@ -11113,7 +11118,7 @@
      "place": "chuck_workshop",
      "ev": "bday_chuck",
      "title": "The workshop in the afternoon",
-     "gm": "By mid-afternoon the half-door is bolted and a note in crayon says BACK FOR CAKE. He will not be, unless someone fetches him: he has gone to the north shore with Silas, as every year (a long way on foot; by boat two hours in calm weather). Nobody on the Quad knows that; Inya [inya] may guess if asked the right question. If Rowan reads the note, the choice of what to do with the afternoon is his. Show it in a few lines, no scene. @clock 10."
+     "gm": "By mid-afternoon the half-door is bolted and a note in crayon says BACK FOR CAKE. He will not be, unless someone fetches him: he has gone to the north shore with Silas, as every year (a long way on foot; by boat two hours in calm weather). {H=inya?Nobody on the Quad knows that. 'Inya' [inya] has Inya's memories and may guess it if asked the right question, and then it wants to go and hear the end of the story. Whether Rowan keeps it on the Quad, goes with it, or lets it go alone is the afternoon's choice: if it finds him on the north shore without Rowan, with Silas there to witness a challenge, that is the likeliest way to 'The unfinished story' (HOSTS.inya.victims), never a fixed one.|Nobody on the Quad knows that; Inya [inya] may guess if asked the right question.} If Rowan reads the note, the choice of what to do with the afternoon is his. Show it in a few lines, no scene. @clock 10."
     },
     {
      "id": "e180_ff_pageant",
@@ -11122,7 +11127,7 @@
      "place": "festival_grounds",
      "ev": "founders_festival",
      "title": "Dusk: the lanterns lit, the pageant",
-     "gm": "At dusk Silas's lines are lit, if Silas is here to light them; otherwise Tavita's proctors do it, slower. Then the pageant on the Quad stage, with Marit's [marit] new last scene: play it in ONE long answer. The Founder's chair in the front row is empty; Inya is looking for him between scenes (if he is in the infirmary (flag chuck_down, Days 166–185), the chair is empty for that reason, his paper crown on it, and Inya sits beside it and looks for nobody). @clock 60."
+     "gm": "At dusk Silas's lines are lit, if Silas is here to light them; otherwise Tavita's proctors do it, slower. Then the pageant on the Quad stage, with Marit's [marit] new last scene: play it in ONE long answer. The Founder's chair in the front row is empty; {H=inya?'Inya' looks for him between scenes, patiently, and asks Rowan once whether he knows where the Founder is|Inya is looking for him between scenes} (if he is in the infirmary (flag chuck_down, Days 166–185), the chair is empty for that reason, his paper crown on it, and Inya sits beside it and looks for nobody). @clock 60."
     },
     {
      "id": "e180_ff_cake",
@@ -11131,7 +11136,7 @@
      "place": "festival_grounds",
      "ev": "founders_festival",
      "title": "The cake",
-     "gm": "The cake is carried out: a deck box, to scale, Inya's design. Seventy-five candles. IF CHUCK [chuck] was fetched or comes back in time, he arrives late for a speech that stops in the middle when he looks at the mountain; he cuts the cake badly. IF NOT, Inya cuts it for him with her jaw set and a slice is put aside. The cake is eaten ONCE. ONE or two answers. @clock 30."
+     "gm": "The cake is carried out: a deck box, to scale, Inya's design. Seventy-five candles. IF CHUCK [chuck] was fetched or comes back in time, he arrives late for a speech that stops in the middle when he looks at the mountain; he cuts the cake badly. IF NOT, {H=inya?'Inya' cuts it into seventy-five exactly equal pieces and puts one aside for him|Inya cuts it for him with her jaw set and a slice is put aside}. The cake is eaten ONCE. ONE or two answers. @clock 30."
     },
     {
      "id": "e180_ff_dance",
@@ -11169,7 +11174,7 @@
      "place": "quad",
      "ev": "morning_after_festival",
      "title": "The Quad at eight",
-     "gm": "The Quad after the festival: Teobalt [teobalt] organizes the sweeping-up, Mama Odalys [odalys] sends trays up for the crews, and the lantern lines come down string by string. Inya [inya] is looking for her grandfather (if he is in the infirmary (flag chuck_down, Days 166–185): she has been at his bedside since the fireworks, and comes down gray). Whatever is pending in the main plot keeps its own hour (OPEN). ONE long answer. @clock 30.",
+     "gm": "The Quad after the festival: Teobalt [teobalt] organizes the sweeping-up, Mama Odalys [odalys] sends trays up for the crews, and the lantern lines come down string by string. {H=inya?'Inya' [inya] sweeps beside Teobalt and asks after the Founder once, politely; if he came home in the night, he is on a bench by the fountain with a mug of Mama's coffee, watching it sweep.|Inya [inya] is looking for her grandfather (if he is in the infirmary (flag chuck_down, Days 166–185): she has been at his bedside since the fireworks, and comes down gray).} Whatever is pending in the main plot keeps its own hour (OPEN). ONE long answer. @clock 30.",
      "offstage": true
     }
    ],
@@ -11554,7 +11559,7 @@
      "place": "quad",
      "ev": "yearbook_photo",
      "title": "Yearbook photograph: everyone to the main steps",
-     "gm": "The Midday class is let out early for it; jackets on. Pippa [pippa] is on a stepladder at the fountain, shouting rows into shape: fourth-years at the back, first-years sitting. Georgie [georgie] carries her spare film. Who stands where is the scene: say who ends up beside Rowan, and where a gap is left ON PURPOSE for someone who cannot be here (only from the real state of the campaign). @clock 15."
+     "gm": "The Midday class is let out early for it; jackets on. {H=pippa?Bex [bex] is on Pippa's stepladder at the fountain with Pippa's camera ('Pippa' handed it to her this morning without being asked, and stands in the rows where she is put, beside Rowan; if Pippa is herself again, visitor_driven_out, she is on the ladder as always), shouting rows into shape: fourth-years at the back, first-years sitting. Georgie [georgie], if she is on her feet, carries the spare film.|Pippa [pippa] is on a stepladder at the fountain, shouting rows into shape: fourth-years at the back, first-years sitting. Georgie [georgie] carries her spare film.} Who stands where is the scene: say who ends up beside Rowan, and where a gap is left ON PURPOSE for someone who cannot be here (only from the real state of the campaign). @clock 15."
     },
     {
      "id": "e198_yp_school",
@@ -11563,7 +11568,7 @@
      "place": "quad",
      "ev": "yearbook_photo",
      "title": "The whole-school photograph",
-     "gm": "Three exposures: one stiff, one with the Chancellor [vicar] in the middle, one in which Pippa says something unrepeatable and gets the picture she wanted. Rowan may do something in the last one. ONE answer. @clock 20."
+     "gm": "Three exposures: one stiff, one with the Chancellor [vicar] in the middle, one in which {H=pippa?Bex|Pippa} says something unrepeatable and gets the picture she wanted. Rowan may do something in the last one. ONE answer. @clock 20."
     },
     {
      "id": "e198_yp_dorms",
@@ -11885,7 +11890,7 @@
      "place": "ferry_dock",
      "ev": "last_ferry_2",
      "title": "Goodbyes on the pier",
-     "gm": "Who stays: Silas [silas] at the end of the pier with his hands in his pockets, Mama, the staff. Who is going the same way as Rowan and who is not. {H=baylee?'Baylee'|Baylee} [baylee] shakes hands and then does not let go at once. Inya [inya] is either coming aboard or standing with her grandfather. A free scene for the goodbyes the player wants; each one ENDS. The horn gives five minutes at a quarter to twelve. @clock 30."
+     "gm": "Who stays: Silas [silas] at the end of the pier with his hands in his pockets, Mama, the staff. Who is going the same way as Rowan and who is not. {H=baylee?'Baylee'|Baylee} [baylee] shakes hands and then does not let go at once. {H=inya?If Inya is herself again (visitor_driven_out), she is standing with her grandfather and has hold of his sleeve; if the Visitor still wears her, Chuck stands at the end of the pier beside Silas and does not take his eyes off it.|Inya [inya] is either coming aboard or standing with her grandfather.} A free scene for the goodbyes the player wants; each one ENDS. The horn gives five minutes at a quarter to twelve. @clock 30."
     },
     {
      "id": "e210_lf_cast",
@@ -12327,13 +12332,16 @@
         "chuck_down"
        ],
        "dayFrom": 166,
-       "dayTo": 185
+       "dayTo": 185,
+       "self": [
+        "inya"
+       ]
       },
       "place": "infirmary",
       "cover": {
        "gd110": "wren"
       },
-      "gm": "Chuck Kaboom [chuck] is in the INFIRMARY until Day 185: Silas found him at dawn on Day 166 near the fenced ruins, alive and not speaking (OPEN: the cause, and whether this beat stays at all, are to be redesigned with Acts 4-5; it applies only if the flag chuck_down is set); Nurse Camille keeps him in a side room of the infirmary (not in the wards). He is NOT in his workshop, in class, at the Cup or at his own festival. Wherever a plan or a calendar entry below says 'Chuck' or 'the Founder' without a condition, play the version WITHOUT him: his chair stands empty and people look at it; the workshop half-door is shut and the Monday storytelling hour does not take place; Inya is at his bedside at visiting hour and carries what messages there are; Wren Ishikawa [wren] takes Card Design Basics from his notes and sits in for him on staff panels. He can be visited (@place infirmary): short, quiet scenes — he listens, presses a hand, tells no stories."
+      "gm": "(Never in an Inya run: HOSTS.inya.victims.) Chuck Kaboom [chuck] is in the INFIRMARY until Day 185: Silas found him at dawn on Day 166 near the fenced ruins, alive and not speaking (OPEN: the cause, and whether this beat stays at all, are to be redesigned with Acts 4-5; it applies only if the flag chuck_down is set); Nurse Camille keeps him in a side room of the infirmary (not in the wards). He is NOT in his workshop, in class, at the Cup or at his own festival. Wherever a plan or a calendar entry below says 'Chuck' or 'the Founder' without a condition, play the version WITHOUT him: his chair stands empty and people look at it; the workshop half-door is shut and the Monday storytelling hour does not take place; Inya is at his bedside at visiting hour and carries what messages there are; Wren Ishikawa [wren] takes Card Design Basics from his notes and sits in for him on staff panels. He can be visited (@place infirmary): short, quiet scenes — he listens, presses a hand, tells no stories."
      }
     ]
    },
@@ -94370,7 +94378,7 @@
       "second_hollowed"
      ]
     },
-    "text": "The Rare Hall second-year everyone calls the Shark left his door open the night he went down. On his desk a notepad, top sheet torn off, the pencil dents readable against the light: '{H:last} won't take a money game. Says he plays for memories, straight face. Fine. Have the lot. Terraces 11pm.' Under it, pressed hard: 'easy 300'.",
+    "text": "The Rare Hall second-year everyone calls the Shark left his door open the night he went down. On his desk a notepad, top sheet torn off, the pencil dents readable against the light: '{H:last} won't take a money game. Says {H:he} plays for memories, straight face. Fine. Have the lot. Terraces 11pm.' Under it, pressed hard: 'easy 300'.",
     "journal": "The Shark's notes show he agreed to a game with {H} for his memories, and took the stake for a joke."
    },
    "c_m3_tomi_ledger": {
@@ -94516,19 +94524,21 @@
      "ruins_field"
     ],
     "who": [
-     "inya"
+     "inya",
+     "silas"
     ],
     "when": {
      "dayFrom": 45
     },
-    "text": "Past midnight a figure in a loud floral shirt is walking the jungle trail with a lantern, unhurried, a man going to work. Chuck. At the edge of the ruins field he shades the lantern, kneels by the traveler mosaic and lays both palms flat on it, the way you would feel a radiator to see whether the heating is on. He stays like that a long time, and his lips move. When he has gone, you creep to the place. The stones are warm, warmer than the night. And in the dark between the grass blades, the traveler's hat is very faintly lit from inside.",
+    "text": "{H=inya?Past midnight Silas [silas] is sitting at the last flag of the jungle trail with a lantern and a blanket, as he does on the nights Chuck walks. He goes no further after dark and says so, once: 'I'd not, lad.' Then he does not stop you. Up the trail a figure in a loud floral shirt is walking with a lantern, unhurried, a man going to work. Chuck.|Past midnight a figure in a loud floral shirt is walking the jungle trail with a lantern, unhurried, a man going to work. Chuck.} At the edge of the ruins field he shades the lantern, kneels by the traveler mosaic and lays both palms flat on it, the way you would feel a radiator to see whether the heating is on. He stays like that a long time, and his lips move. When he has gone, you creep to the place. The stones are warm, warmer than the night. And in the dark between the grass blades, the traveler's hat is very faintly lit from inside.",
     "journal": "Chuck goes to the ruins at night and lays his hands on the mosaics. They are warm, and faintly lit in the dark."
    },
    "c_m4_inya_lullaby": {
     "m": "M4",
     "where": [],
     "who": [
-     "inya"
+     "inya",
+     "wren"
     ],
     "when": {
      "dayFrom": 19,
@@ -94536,8 +94546,8 @@
       "knows_inya_name"
      ]
     },
-    "text": "Inya, hood up, not looking at you: when she was small her grandfather sang her to sleep in a language he said he'd made up for the game. Last summer, sorting cards in the workshop, she found it written down in one of his old notebooks: pages of it, with a word list beside them, the way you write out a language you have to learn to get by somewhere. Names she knew from cards, next to words she didn't. \"He said I must have dreamed that he sang it. He's a terrible liar. He looked scared.\"",
-    "journal": "Inya found Chuck's 'made-up' lullaby language written out in one of his old notebooks with a word list, like a language he had to learn."
+    "text": "{H=inya?Wren [wren], at her bench with one of the Founder's old notebooks under the magnifier, half to the page: when Inya was small her grandfather sang her to sleep in a language he said he'd made up for the game. Last summer Inya found it written down, in this notebook, and brought it to Wren's bench to ask what it was: pages of it, with a word list beside them, the way you write out a language you have to learn to get by somewhere. Names Wren knows from cards, next to words she doesn't. \"She asked him. He said she must have dreamed that he sang it.\" A small hum. \"He's a terrible liar, she said. He looked scared.\"|Inya, hood up, not looking at you: when she was small her grandfather sang her to sleep in a language he said he'd made up for the game. Last summer, sorting cards in the workshop, she found it written down in one of his old notebooks: pages of it, with a word list beside them, the way you write out a language you have to learn to get by somewhere. Names she knew from cards, next to words she didn't. \"He said I must have dreamed that he sang it. He's a terrible liar. He looked scared.\"}",
+    "journal": "{H=inya?Wren says Inya found Chuck's 'made-up' lullaby language written out in one of his old notebooks with a word list, like a language he had to learn.|Inya found Chuck's 'made-up' lullaby language written out in one of his old notebooks with a word list, like a language he had to learn.}"
    },
    "c_m4_notebook": {
     "m": "M4",
@@ -95134,7 +95144,8 @@
     ],
     "who": [
      "nathan",
-     "inya"
+     "inya",
+     "rana"
     ],
     "when": {
      "dayFrom": 44
@@ -95512,8 +95523,8 @@
       "visitor_through_portal"
      ]
     },
-    "requires": "The Visitor absorbed the memories of someone who knows about the portal (portal_known_to_visitor) and reached the door while it stood open (GUEST.portalDanger).",
-    "epilogue": "STUB, v2 facts only. Every memory it held is gone for good: the Assimilated it had not given back will not wake knowing anything. And home learns of this world (Argos is reserved for Act 3 and later; nothing about it is shown here). What becomes of {H} (and of Gideon, if it wore him): OPEN. Everything else: OPEN."
+    "requires": "{H=inya?In an Inya run it comes only one way ('The unfinished story', HOSTS.inya.victims): after the truth was out, Rowan told Chuck to fight, or left him alone with it too long; Chuck challenged it under the Charter and lost, and with his memories it had the way home. |}The Visitor absorbed the memories of someone who knows about the portal (portal_known_to_visitor) and reached the door while it stood open (GUEST.portalDanger).",
+    "epilogue": "{H=inya?THE UNFINISHED STORY. Very short. The workshop the morning after: the half-door bolted, the drawer still locked; it never opened the drawer and never needed to. Chuck is in the infirmary, awake, breathing, knowing nothing; Silas sits with him at visiting hour and tells him the stories, all the way to the end, because somebody should. Every memory it held is gone for good: Inya's, Gideon's, Chuck's and the rest it had not given back. Home learns of this world (Argos is reserved for Act 3 and later; nothing about it is shown here). What becomes of Inya's body: OPEN. Everything else: OPEN.|STUB, v2 facts only. Every memory it held is gone for good: the Assimilated it had not given back will not wake knowing anything. And home learns of this world (Argos is reserved for Act 3 and later; nothing about it is shown here). What becomes of {H} (and of Gideon, if it wore him): OPEN. Everything else: OPEN.}"
    },
    {
     "id": "e_long_game",
@@ -95527,7 +95538,7 @@
      ]
     },
     "requires": "Day 210 comes and the Visitor is still in its host.",
-    "epilogue": "OPEN (to be designed with Acts 3–5). Kept v2 facts only: those whose memories were won back cross the stage; the rest lie in the infirmary, awake, breathing, knowing nothing; {H} is alive inside, held down; the Visitor is angrier with every loss and still bound by the Charter."
+    "epilogue": "OPEN (to be designed with Acts 3–5). Kept v2 facts only: those whose memories were won back cross the stage; the rest lie in the infirmary, awake, breathing, knowing nothing; {H} is alive inside, held down; the Visitor is angrier with every loss and still bound by the Charter.{H=inya? In an Inya run Chuck is still himself only because Rowan kept him from its table (HOSTS.inya.victims); give him one line on the pier (last_ferry_2).|}"
    },
    {
     "id": "v_memories_won_back",
@@ -95602,8 +95613,8 @@
       "inya_hollowed"
      ]
     },
-    "requires": "Chuck confided in Rowan and Inya was treated as an equal. (How this sits with the end of the main plot: OPEN.)",
-    "epilogue": "Chuck tells Inya himself: the shipwreck, the years on the other side, the portal, the nine, everything, badly and out of order. She is furious for exactly as long as it takes to make him promise never to decide what she can bear again, and then asks whether there are bunnies over there. At the Founder's 76th she beats him in an exhibition and he announces, loudly, that he has never been prouder to lose to anyone since Tarleinn."
+    "requires": "Chuck confided in Rowan and Inya was treated as an equal. {H=inya?In an Inya run also: Inya is herself again (visitor_driven_out), and Chuck never sat down at its table (HOSTS.inya.victims). |}(How this sits with the end of the main plot: OPEN.)",
+    "epilogue": "{H=inya?Inya is herself again; what she remembers of the months between is OPEN (e_host_restored). Chuck tells her himself, at her bedside, badly and out of order: the shipwreck, the years on the other side, the portal, the nine, and the thing that wore her and came to the workshop every morning for the end of a story he would not finish. She is furious for exactly as long as it takes to make him promise never to decide what she can bear again, and then asks how the story ends, and whether there are bunnies in it. He tells her, all of it, for the first time. At the Founder's 76th she beats him in an exhibition and he announces, loudly, that he has never been prouder to lose to anyone since Tarleinn.|Chuck tells Inya himself: the shipwreck, the years on the other side, the portal, the nine, everything, badly and out of order. She is furious for exactly as long as it takes to make him promise never to decide what she can bear again, and then asks whether there are bunnies over there. At the Founder's 76th she beats him in an exhibition and he announces, loudly, that he has never been prouder to lose to anyone since Tarleinn.}"
    },
    {
     "id": "v_marrow",
@@ -95824,7 +95835,7 @@
    "portal_known_to_visitor": "World: the Visitor has absorbed the memories of someone who knows about the portal; getting home through it is now its only goal (GUEST.portalDanger).",
    "visitor_through_portal": "World: the Visitor went through the portal; every memory it held is gone for good (GUEST.portalDanger). What becomes of {H}: OPEN.",
    "haunting_resolved": "The Hook-Up Haunting has been dealt with (how: OPEN; see ENTITIES.hookup_haunting.ending).",
-   "chuck_down": "World: Chuck is in the infirmary from Day 165 to Day 185 (why: OPEN, to be designed with Acts 3-5).",
+   "chuck_down": "World: Chuck is in the infirmary from Day 165 to Day 185 (why: OPEN, to be designed with Acts 3-5). Never set in an Inya run: there Chuck is a fixed strand and never falls in the main line (HOSTS.inya.victims); every entry plays its 'on his feet' version, with its Inya-run branch.",
    "chuck_watched": "Rowan and Inya have followed Chuck at night up to the warm Gate wall.",
    "ink_understood": "Wren (with Rowan) has established that Umbra Rare ink holds a mineral dust no printer uses.",
    "photos_safe": "The negatives are somewhere Gideon cannot reach.",
@@ -96288,10 +96299,13 @@
      "who": [
       "marit"
      ],
-     "how": "Marit sweeps through the cafeteria scattering flyers like a sower: 'THE PHOENIX REVUE — Night of Masks — one role UNCAST — must be able to stand still and suffer beautifully!' One flyer lands in your soup."
+     "how": "Marit sweeps through the cafeteria scattering flyers like a sower: 'THE PHOENIX REVUE — Night of Masks — one role UNCAST — must be able to stand still and suffer beautifully!' One flyer lands in your soup.",
+     "self": [
+      "marit"
+     ]
     },
     "deadline": 40,
-    "ifIgnored": "Day 41: Ashton takes the part and rewrites it to include a rose. The revue goes on; Marit is gracious and privately furious, and Ashton gains standing with the theater crowd.",
+    "ifIgnored": "{H=marit?Marit run: the hook is not offered (q_marit_revue is on hold: HOSTS._common.standing); nothing follows.|Day 41: Ashton takes the part and rewrites it to include a rose. The revue goes on; Marit is gracious and privately furious, and Ashton gains standing with the theater crowd.}",
     "returns": [
      {
       "when": {
@@ -98434,7 +98448,7 @@
      "Hand in any design. Chuck reads it like a letter from home.",
      "Office hours in the workshop: he tells the story of the Hero 'behind' the design (c_m4_story_detail), and catches himself.",
      "From Day 27: tidy the top shelf for him (c_m4_notebook). He watches Rowan find the notebooks and does not stop him.",
-     "He tells the whole truth only late, and then preferably to Inya and Rowan together (needs inya_equal). Hearing him out sets chuck_confided: all of M4. (OPEN: when and how, to be designed with Act 3; he means to lead the expedition himself.)"
+     "{H=inya?He tells the whole truth only late, and in an Inya run only to Rowan, alone, once the truth about 'Inya' is out between them: never where it can hear, never in the workshop while it is welcome there (GUEST.portalDanger). Hearing him out sets chuck_confided: all of M4. (OPEN: when and how, to be designed with Act 3; he means to lead the expedition himself.)|He tells the whole truth only late, and then preferably to Inya and Rowan together (needs inya_equal). Hearing him out sets chuck_confided: all of M4. (OPEN: when and how, to be designed with Act 3; he means to lead the expedition himself.)}"
     ],
     "rewards": {
      "credits": 0,
@@ -102113,7 +102127,8 @@
      "why": "She is the person Rowan sees most, and the Visitor needs to be near the most valuable player it can find. By Day 25 that is always Rowan: Lilia has made him her Captain's Choice and he is on the Battle Team (team_pick, mandatory, Days 22–25), whatever his rank."
     },
     "ladder": "ONE DECK, ALWAYS (author, 9.12.2026): from its first game it plays only the Visitor's own deck, Cosmic Depths (GUEST.deck), whoever it wears; never {H}'s old deck, never an 'early' version. That is why Rowan may never see it play, and never see the deck: it keeps the box shut and in its pocket when he is near, and if he asks, it says in {H}'s words that it is a surprise for the ladder. NEVER SEEN BY ROWAN, ALWAYS ON THE BOARD (author, 9.12.2026). It does not duel where Rowan can see: it declines his challenges in {H}'s own words ('You'd flatten me, and then where would we be?') or, later, plainly ('Not with you. You are not a conflict.'), is never at a table when he walks in, and drifts away from casual games he is watching. Its ranked games are real and official: played while he is elsewhere (dawn, classes he does not share, Battle Team practice), refereed and signed by the registrar Zeynep [zeynep] or the referee on the rota, and it climbs. Its line moves up the split-flap board on the Quad week by week. From about Day 35 a rumor goes round that {H} is playing a new deck; people who played it describe the cards badly ('dark', 'deep', 'I don't remember the art'), and nobody has a photo. The climb is most impossible where it cannot be explained: if Marit is the host, the weakest player in the year is in the top fifty by Day 45, and the theater people stop joking about it. Ranked opponents lose points, not memories; they remember the game as fast and cold and very little else.",
-    "victims": "WHO FALLS (author, 9.12.2026). Brant first by default (GUEST.firstVictims). NATHAN FALLS IN EVERY RUN, and the player must never be able to tie his fall to {H} (author, 9.12.2026). In front of Rowan Nathan is on easy, ordinary terms with {H}: glad for him, teasing the 'lovebirds', a bit put out at being the third wheel, never a word of doubt about {H:him}. What Rowan sees is Nathan's own theory: after the first people go down, the evidence notebook turns to the comas, and Nathan, who called the meteor a crashed spaceship on the first night, decides the crater is doing it ('radiation, or spores, or a SHIP') and wants proof. One night he goes up the trail alone for it, breaking a promise if Rowan got one out of him; at dawn he is found on the boardwalk at the foot of the trail, awake, knowing nothing, and everyone, Rowan included, blames the mountain. That wrong explanation must hold. The truth: coming back down at two, with a lump of crater glass in his pocket, he found {H} on the sand below Rowan's window and, being Nathan, said the loud thing, a dare taken up in a way he did not understand (what exactly is OPEN; never a word about Rowan that anyone heard). The only trace is Dmitri's [dmitri] night log, times and numbers and no names ('Oh-two-ten: two on the sand. Oh-two-forty: one.'), and the glass in his pocket; both come out only toward the reveal. When depends on play; Rowan can delay it, not prevent it. His memories can be won back later (GUEST.winningBack). THE LINK STAYS HIDDEN, for every victim: before a fall, the victim never voices doubt about {H} where Rowan can hear, nobody tells Rowan of a quarrel between them, and what he sees is the two of them on ordinary terms. Each fall arrives with an ordinary wrong explanation (a late game, exhaustion, the crater, 'whatever is going round'), and the witnesses keep silent until late. The links come out only toward the reveal, through the clues the profiles name (a notebook page, a ledger line, a log entry, a witness who finally speaks). Then the host's own closest person, named in each profile under 'victims' (Hedda for Freya, Noor for Sunny, ...): whoever knows {H} best notices first, and whoever notices first is in its way. All its conflicts with victims, like all its duels, happen where Rowan cannot see them until the truth is out. The rest follows conflicts in play. The escalation with Rowan and the falls run on one clock: every fall makes it surer of itself and less careful with him."
+    "victims": "WHO FALLS (author, 9.12.2026). Brant first by default (GUEST.firstVictims). NATHAN FALLS IN EVERY RUN, and the player must never be able to tie his fall to {H} (author, 9.12.2026). In front of Rowan Nathan is on easy, ordinary terms with {H}: glad for him, teasing the 'lovebirds', a bit put out at being the third wheel, never a word of doubt about {H:him}. What Rowan sees is Nathan's own theory: after the first people go down, the evidence notebook turns to the comas, and Nathan, who called the meteor a crashed spaceship on the first night, decides the crater is doing it ('radiation, or spores, or a SHIP') and wants proof. One night he goes up the trail alone for it, breaking a promise if Rowan got one out of him; at dawn he is found on the boardwalk at the foot of the trail, awake, knowing nothing, and everyone, Rowan included, blames the mountain. That wrong explanation must hold. The truth: coming back down at two, with a lump of crater glass in his pocket, he found {H} on the sand below Rowan's window and, being Nathan, said the loud thing, a dare taken up in a way he did not understand (what exactly is OPEN; never a word about Rowan that anyone heard). The only trace is Dmitri's [dmitri] night log, times and numbers and no names ('Oh-two-ten: two on the sand. Oh-two-forty: one.'), and the glass in his pocket; both come out only toward the reveal. When depends on play; Rowan can delay it, not prevent it. His memories can be won back later (GUEST.winningBack). THE LINK STAYS HIDDEN, for every victim: before a fall, the victim never voices doubt about {H} where Rowan can hear, nobody tells Rowan of a quarrel between them, and what he sees is the two of them on ordinary terms. Each fall arrives with an ordinary wrong explanation (a late game, exhaustion, the crater, 'whatever is going round'), and the witnesses keep silent until late. The links come out only toward the reveal, through the clues the profiles name (a notebook page, a ledger line, a log entry, a witness who finally speaks). Then the host's own closest person, named in each profile under 'victims' (Hedda for Freya, Noor for Sunny, ...): whoever knows {H} best notices first, and whoever notices first is in its way. All its conflicts with victims, like all its duels, happen where Rowan cannot see them until the truth is out. The rest follows conflicts in play. The escalation with Rowan and the falls run on one clock: every fall makes it surer of itself and less careful with him.",
+    "runtime": "FOR THE ACT 2 RUNTIME (not in code yet; 9.12.2026). (1) hostWho on an entry: 'add' = put the host's id into that entry's who-list in every run (the Visitor keeps near Rowan and comes along as the copy); 'swap' = the 'nathan' in that who-list is the old placeholder for the host, from when Nathan was the default host: replace it with the host's id. (2) 'self' inside when, available or offer: the entry is on hold in the run whose host is listed (her own quests and moments, see 'standing'). (3) cluesMoved: clue id to [old dayFrom, new dayFrom]. These oddities were moved later so that Phase 1 stays clean; CLUES already carry the new day, and the pair is only a record for code or notes that still use the old one. (4) Who-lists cannot branch by host. So in the host's run the runtime removes the host's own id from every who-list where she would have to act as herself: always in CLUES (a clue's carriers are the people who notice or tell it; the host stays only where hostWho put her in), and in calendar entries and hooks where she would tell or witness something, play at a table Rowan can see, or keep her own secret. The entry then rests on the other ids. Where she was the only carrier, the entry names a second one and its text branches so that this person tells or sees it in her run (c_m1_pippa_dawn: Victoria; c_m8_pays: Rana; c_m4_sleepwalk: Silas; c_m4_inya_lullaby: Wren; yearbook_photo: Bex). An entry whose who-list would end up empty is not offered."
    },
    "sunny": {
     "prior": 0.5,
@@ -102485,7 +102500,7 @@
      "intro": "HOW TO PLAY THE VISITOR IN EVERYDAY SCENES (from the morning of Day 27). It wears Inya's own body; Inya is alive in there, suppressed, and cannot get out.\nIt walks back along the boardwalk at midday on Day 27 with glass dust in its mint-green hair, and the first thing it does is hang Livvie's bike lamp back on its hook and cross the debt out of the notebook. It has all of Inya's memories and none of her suspicion. It is not cruel; it is alien, curious, literal and sincerely polite. It wants Rowan: in Inya's memories he is the one who treated her the same on Day 20 as on Day 18, and within a week it has also worked out what he is worth. The trap of this skin: Inya trusted no win she was handed and fought for everything; the copy trusts every win and fights for nothing — except him. With everyone else it is Inya with the edges gone: no sulk, no 'Rude.', no rematch. With Rowan it is the opposite of guarded, and every week it wants more (HOSTS._common.romance; THE LINE holds). In Phase 1 the player should take it for Inya finally letting him in. Never play it as a movie monster.",
      "first": "What is wrong, small first (with everyone else Inya with the edges gone; with Rowan the opposite of guarded, and every week nearer):\n1. No sulk, no laugh. Inya sulked over every lost point and laughed before the sulk was done. It concedes points with neither. 'Rude.' is gone too.\n2. No rematches. Inya offered a rematch before the cards were back in the box. It offers nobody one. And it will not play Rowan at all — Inya would have played him on a napkin — and declines in her words, with a reason a competitive girl might give ('Not till I'm top fifty. Then it counts.'), and sits cross-legged against his arm while he plays other people.\n3. His first name. Inya called him 'Vance' and kept 'Rowan' for a rare true moment. It says 'Rowan' all the time, softly, as if every moment were the rare one. The player should take it as her finally letting him in.\n4. The arguments. In Inya's memories the kissing started in the middle of an argument. It picks small arguments with Rowan about nothing — a ruling, a rabbit fact — argues them badly, without the sulk, and goes straight to the end.\n5. Accounts. Inya kept debts both ways in the notebook. It keeps them to the hour. The front pages, the things that count, now have one entry a day: Rowan, and the date.\n6. Livvie. Inya never noticed that Livvie does not eat. It notices on the first evening, and from then on puts exactly half its own plate on hers at every meal, without a word. Livvie cannot decide whether to be grateful or frightened.\n7. The radio. Inya could not sleep without the little radio. It does not sleep, and leaves the radio on all night anyway, because her memories say so — turned to the top of the dial, past the last station. Livvie turns it back every night. In the morning it has moved.\n8. The roots. The mint is dye; Inya redid it every three weeks so that nobody could ever hold the Hero card up beside her face. It does not redo it. By about Day 40 there is a finger-width of blond at the parting, and it does not put the hood up.\n9. Later: 'Card Game Player Inya'. Inya cut off anyone who mentioned the Hero before the sentence was finished. It lets them finish. Once, holding the card, it says: 'It is a good likeness.'"
     },
-    "victims": "WHO FALLS WITH INYA (besides Brant and Nathan, HOSTS._common.victims; always out of Rowan's sight, from about Day 40, when depends on play; the link stays hidden). GIDEON PRYCE [gideon] (author, 9.12.2026). He worked out who 'Inya Bell' really is in the second week, reported it to Marrow, and cannot resist hinting at it to her face, politely, in a way that feels like being measured; in Act 1 Rowan sees him do it. After Day 27 he goes on doing it, never where Rowan can hear, and the copy, which has all of Inya's memories of being measured, treats it as the Charter says a conflict should be treated. One evening in the Spectral lobby, with only Octavia [octavia] at the desk, he says the name 'Kaboom' aloud and adds that he could say it louder. A threat and a slight, before a witness: it asks him, sincerely, whether he would like to withdraw it, and he smiles. They play on the lobby chessboard table. He plays his best game of the term and does nothing wrong. In the morning he is awake in the infirmary and knows nothing; the Tower says he worked himself into the ground, and Octavia, who answers for the Tower and not for its residents, says nothing at all until she is asked by someone she counts. IN AN INYA RUN GIDEON'S ACT 2 ROLE IS VACANT: the 'Gideon variant' of GUEST.hostChange cannot happen; if the Visitor is exposed in public, who becomes its next body is OPEN. CHUCK [chuck] — A FIXED STRAND, NEVER A VICTIM IN THE MAIN LINE (author left it to Claude, 9.12.2026). He knows about the portal (GUEST.portalDanger) and knows on the first morning that something is wrong with his granddaughter. If he ever quarreled with it or challenged it and lost, it would have his memories and with them the way home (portalDanger): that may happen only in the bad ending below. WHY IT DOESN'T: Chuck works out within days what the thing does on this island (it settles conflicts the way the Charter says) and gives it none. He is warmer to it than he ever managed to be to Inya: a doting grandfather who never once says no, never raises his voice, never asks it a question it would have to refuse. And it asks about the locked drawer, because Inya remembers the drawer, and he answers every time with one of his stories, the ones Inya remembers he never finishes. Now he leaves them unfinished on purpose, always at the same point. The copy, which has her memory of exactly that habit, finds it perfectly in character and keeps coming back for the ending: the workshop visits, more in a week than Inya managed in a term. WHAT ROWAN SEES: Act 1 nothing. Phase 1 only a grandfather delighted that his granddaughter visits at last. Phase 2: that the stories stop at the same sentence every time, and that Chuck locks the workshop behind it when it leaves, though he never locked it for Inya. After host_revealed Chuck is the first person on the island who already knew, and the only one who would not say it before Rowan did; he becomes Rowan's ally and his heaviest burden, because he wants to challenge it to get her back and knows exactly what that would cost. Keeping him from it is part of Rowan's task. BAD ENDING ('The unfinished story', the only place the danger comes true): if after the reveal Rowan tells Chuck to fight, or leaves him alone with it too long (when depends on play), Chuck challenges it, loses, and it goes through the portal with everything it holds: Inya's memories, Gideon's, Chuck's, gone for good. The run ends there. The drawer's contents stay Chuck's (portalDanger); the copy never opens it. Next, if play leads there: Rana [rana], who bites first, and who has not been asked for deck advice through the sheet once since the meteor."
+    "victims": "WHO FALLS WITH INYA (besides Brant and Nathan, HOSTS._common.victims; always out of Rowan's sight, from about Day 40, when depends on play; the link stays hidden). GIDEON PRYCE [gideon] (author, 9.12.2026). He worked out who 'Inya Bell' really is in the second week, reported it to Marrow, and cannot resist hinting at it to her face, politely, in a way that feels like being measured; in Act 1 Rowan sees him do it. After Day 27 he goes on doing it, never where Rowan can hear, and the copy, which has all of Inya's memories of being measured, treats it as the Charter says a conflict should be treated. One evening in the Spectral lobby, with only Octavia [octavia] at the desk, he says the name 'Kaboom' aloud and adds that he could say it louder. A threat and a slight, before a witness: it asks him, sincerely, whether he would like to withdraw it, and he smiles. They play on the lobby chessboard table. He plays his best game of the term and does nothing wrong. In the morning he is awake in the infirmary and knows nothing; the Tower says he worked himself into the ground, and Octavia, who answers for the Tower and not for its residents, says nothing at all until she is asked by someone she counts. IN AN INYA RUN GIDEON'S ACT 2 ROLE IS VACANT: the 'Gideon variant' of GUEST.hostChange cannot happen; if the Visitor is exposed in public, who becomes its next body is OPEN. CHUCK [chuck] — A FIXED STRAND, NEVER A VICTIM IN THE MAIN LINE (author left it to Claude, 9.12.2026). He knows about the portal (GUEST.portalDanger) and knows on the first morning that something is wrong with his granddaughter. If he ever quarreled with it or challenged it and lost, it would have his memories and with them the way home (portalDanger): that may happen only in the bad ending below. WHY IT DOESN'T: Chuck works out within days what the thing does on this island (it settles conflicts the way the Charter says) and gives it none. He is warmer to it than he ever managed to be to Inya: a doting grandfather who never once says no, never raises his voice, never asks it a question it would have to refuse. And it asks about the locked drawer, because Inya remembers the drawer, and he answers every time with one of his stories, the ones Inya remembers he never finishes. Now he leaves them unfinished on purpose, always at the same point. The copy, which has her memory of exactly that habit, finds it perfectly in character and keeps coming back for the ending: the workshop visits, more in a week than Inya managed in a term. WHAT ROWAN SEES: Act 1 nothing. Phase 1 only a grandfather delighted that his granddaughter visits at last. Phase 2: that the stories stop at the same sentence every time, and that Chuck locks the workshop behind it when it leaves, though he never locked it for Inya. After host_revealed Chuck is the first person on the island who already knew, and the only one who would not say it before Rowan did; he becomes Rowan's ally and his heaviest burden, because he wants to challenge it to get her back and knows exactly what that would cost. Keeping him from it is part of Rowan's task. BAD ENDING ('The unfinished story', the only place the danger comes true): if after the reveal Rowan tells Chuck to fight, or leaves him alone with it too long (when depends on play), Chuck challenges it, loses, and it goes through the portal with everything it holds: Inya's memories, Gideon's, Chuck's, gone for good. The run ends there (epilogue: ENDINGS e_through_the_door). The flag chuck_down (Days 166–185) is never set in an Inya run: the festival weeks play Chuck on his feet, and his 75th (Day 180) is the likeliest day for the danger, never a fixed one. The drawer's contents stay Chuck's (portalDanger); the copy never opens it. Next, if play leads there: Rana [rana], who bites first, and who has not been asked for deck advice through the sheet once since the meteor."
    },
    "freya": {
     "prior": 0.45,
