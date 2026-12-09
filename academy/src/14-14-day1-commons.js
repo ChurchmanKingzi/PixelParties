@@ -1133,13 +1133,58 @@ scene("welcome_supper", {
     { say: "ed", text: "\"And the forbidden part?\"" },
     { say: "odalys", text: "\"Is still not being answered.\" She points the spoon at him until he puts the notebook away." },
     { flag: "heard_zone_rule" },
+    // Rafa am Abwasch, Mama prüft ihn und gibt ihm ihre Spüle (O-018, Spielgestalter 9.12.2026)
+    { scene: "supper_dishes" },
     {
-      text: "By the time the last plate is dry the stars have come out over the cove and the radio has gone to a slow song that Mama hums, quietly, over the sink."
+      text: "By the time the last plate is dry the stars have come out over the cove and the radio has gone to a slow song that Mama hums, quietly, to the drying rack."
     },
     { flag: "supper_done" },
     { time: 120 },
     // Danach ist der Abend frei (Gesprächsstufe evening1); die erste Nacht beginnt, wenn Rowan Bungalow 7 betritt, spätestens um 23:00 (45-days.js).
     { text: "Mama Odalys shoos the last of you out of her kitchen with a tea towel. The row is lit, the night is young, and bungalow 7 will keep until you want it." }
+  ]
+});
+
+// SUPPER_DISHES (O-018, Spielgestalter 9.12.2026): Rafa (Rare Hall) wäscht nach dem ersten Abendessen ab und zeigt, dass er Ahnung
+// hat (Reihenfolge, Messer nie in der Lauge, Gusseisen nicht einweichen, Reste werden Fond, „behind“ am Herd). Mama Odalys stellt ihm
+// drei prüfende Fragen und gibt ihm ihre Spüle, „any night you want it“: ab hier hilft er in ihrer Küche aus (Bibel: Bindung
+// rafa↔odalys ab Tag 1). Gerufen am Ende von welcome_supper (Pflicht); Rowan bringt die abgekratzten Teller oder sieht zu.
+// Rückbezüge: talk_rafa_evening1 (danach an der Spüle), talk_rafa_day2 („Today I wash.“), talk_rafa_week2 (Schäler am Donnerstag).
+// Rafas Namen nennt hier niemand (Mama sagt „the tall one“); ohne met_rafa bleibt er der Junge mit dem Kopftuch.
+scene("supper_dishes", {
+  background: "commons_kitchen",
+  steps: [
+    { text: "Plates come back up the table in towers. At the big sink [[rafa|a boy in a chef's bandana]], who spent the whole of supper at the range behind Mama and never once gave his name and one true thing, has his sleeves rolled to the elbow." },
+    { text: "He works in an order. Glasses first, while the water is clean. Plates scraped into a bowl, not the bin. The knives go on a board beside him, out of the suds, all their blades one way." },
+    { text: "Mama's big black skillet never goes in the water at all. A hot rinse, a fistful of salt, a rag; then back on the flame to dry, and a spoon of oil wiped round it while it ticks." },
+    { choice: [
+      { text: "Scrape the next stack and carry it over.", steps: [
+        { text: "You scrape the stack into the top plate and bring it over, the forks bunched in your fist. He takes the plates without looking round. Then he does look round, at the forks." },
+        { say: "rafa", alias: "Boy in a chef's bandana", text: "\"Forks on the board, by the knives. Handles to me.\" A nod at the bowl. \"Scraps in there, not the bin. Those are tomorrow.\"" },
+        AFF("rafa", 1, "Brought the plates scraped")
+      ] },
+      { text: "Stay at the table and watch.", steps: [
+        { text: "You stay where you are with the last of the bread. From here you can see the whole of it: him at the sink, and Mama by the radio, watching him." }
+      ] }
+    ] },
+    { text: "Mama Odalys has stopped humming." },
+    { say: "odalys", text: "\"You. The tall one from up the hill.\" She does not come any closer. \"Why are my knives on a board and not in my water?\"" },
+    { say: "rafa", alias: "Boy in a chef's bandana", text: "\"Nobody puts a hand in water they can't see the bottom of.\" The plate in his hands keeps moving. \"A knife in the suds is a finger in the soup.\"" },
+    { say: "odalys", text: "\"Hm.\" The spoon finds the bowl of scrapings. \"And that? That is for the pig I do not have?\"" },
+    { say: "rafa", alias: "Boy in a chef's bandana", text: "\"Bones and onion ends, ma'am. In the big pot tonight with cold water, back ring, low. Stock by breakfast.\"" },
+    { say: "odalys", text: "\"And at six o'clock, when I am at the stove with both hands full, and you are behind me with a hot tray?\"" },
+    { say: "rafa", alias: "Boy in a chef's bandana", text: "\"I say 'behind'. Loud. Every time.\" A beat. \"Even when you've seen me.\"" },
+    { text: "Mama crosses the kitchen, lifts the skillet off the flame, turns it over under the bulb, and sets it down again exactly where it was." },
+    { say: "odalys", text: "\"Six o'clock is supper. After supper is my sink.\" She drops a clean dishcloth over his shoulder. \"Any night you want it, it is yours. You wash. When I have watched you wash, we see what else.\"" },
+    { say: "rafa", alias: "Boy in a chef's bandana", text: "\"Every night.\" Too fast; he hears it, and does not take it back. \"Yes, ma'am.\"" },
+    { say: "odalys", text: "\"Not ma'am. In my kitchen, everybody says Mama.\"" },
+    { say: "rafa", alias: "Boy in a chef's bandana", text: "\"…Yes, Mama.\"" },
+    { text: "He goes back to the plates. He is not humming, exactly. The radio is doing it for him." },
+    WITNESS(["rowan", "odalys"], "rafa_x_kitchen_offer"),
+    FEEL("rafa", "odalys", 1, "Gave him her sink"),
+    FEEL("odalys", "rafa", 1, "Washed up as if he meant it"),
+    NOTE("rafa", "Washed up after the first Commons supper. Mama Odalys asked him three questions and gave him her sink, any night he wants it."),
+    NOTE("odalys", "Watched the boy from Rare Hall wash up on the first night, asked him three questions, and gave him her sink.")
   ]
 });
 

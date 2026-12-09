@@ -22001,9 +22001,9 @@
      },
      "rafa": {
       "label": "mentor",
-      "text": "The tall one from Rare Hall who walked in and asked for an apron. She is teaching him everything she knows, fiercely.",
+      "text": "The tall one from Rare Hall who walked in on the first day, chopped her onions and washed up her supper unasked. She gave him her sink that night and is teaching him everything she knows, fiercely.",
       "public": true,
-      "from": 4
+      "from": 1
      },
      "tavita": {
       "label": "friends",
@@ -28445,9 +28445,9 @@
      },
      "odalys": {
       "label": "protégé",
-      "text": "Mama gave him a peeler on Day 4 and has been teaching him everything since, at a pitch of fierceness he takes for ordinary.",
+      "text": "On his first evening he washed up after supper without being asked; Mama asked him three questions and gave him her sink. She gave him a peeler on Day 4 and has been teaching him everything since, at a pitch of fierceness he takes for ordinary.",
       "public": true,
-      "from": 4
+      "from": 1
      },
      "livvie": {
       "label": "friends",

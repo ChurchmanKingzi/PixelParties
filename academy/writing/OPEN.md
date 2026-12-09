@@ -17,7 +17,6 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
 - **O-016** [entscheidung] {meet_marit, marit} Marit: Rolle für Rowan 'Second Storm Cloud' (Bibel-Event/Trait) vs 'BROODING STRANGER' (Code, auch Bibel-Flirttext)
   Fundstellen: pa-data.json:14405, pa-data.json:14487, src/36-stern-b.js:737, src/36-stern-b.js:743
   Frage/Optionen: Optionen: (a) Bibel an Code anpassen (Trait-'how' und e1-Titel 'Brooding Stranger') – Empfehlung, da auch der Bibel-Flirttext 'brooding stranger' sagt; (b) Second Storm Cloud als spätere zweite Rolle in der Revue einführen.
-- **O-018** [entscheidung] {isle_rafa, talk_rafa_post_placement, talk_cas_evening1, rafa, odalys} Rafa in Mamas Küche schon Tag 1 (Code) vs Bibel Tag 4 (Bindung odalys ab 4)
   Fundstellen: writing/characters/rafa/profile.md:81, pa-data.json cast.CAST.rafa.bonds.odalys (from 4)
   Frage/Optionen: Empfehlung: Bibel an Code anpassen (Bindung odalys ab Tag 1, 'washes up from the first night'); Alternative: Tag-1-Szenen auf 'hilft ausnahmsweise' umschreiben.
 
@@ -116,7 +115,5 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
 
 - **O-061** [ausbau] {nm_fig_teobalt, nm_figures, teobalt} Teobalts „You came back on foot“-Fassung trifft nur, wer vor 21:31 zu Fuß aus der Stadt zurück ist; wer den Karren verpasst (nm_missed, 22:04), ist nach Teobalts Fenster da. Fenster verlängern oder eigene Zeile beim Ankommen
   Fundstellen: src/53-night-market.js:303
-- **O-064** [ausbau] {tod_night, maisie, fiona} Maisie verspricht Fiona am Truth-or-Dare-Feuer einen Toaster, der nur im Dunkeln toastet („Done, love. It'll catch fire, mind.“) — noch nicht eingelöst
-- **O-065** [ausbau] {tod_turn, ashton, sammy} Ashton und Sammy wollen „words“ über die zweite Staffel ihrer Serie wechseln — greift noch keine Szene auf
 - **O-066** [ausbau] {sunny_swim, sunny} Sunny-Route nach dem Nachtschwimmen (Tag 20–25): bisher nur eine Vorratszeile; Folgeszenen in Akt 1 fehlen
 - **O-067** [ausbau] {sunny_stand, freya, sunny} Rowan kann es mit Freya nicht ausdrücklich beenden (keine Szene in 41-freya-evenings.js); Sunnys „tell me straight if it changes“ hat dadurch nur den Weg über sieben Tage ohne gemeinsame Nacht

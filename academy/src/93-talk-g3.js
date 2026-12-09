@@ -1697,6 +1697,8 @@ scene("talk_rafa_evening1", {
     { say: "rafa", text: "\"Eighteen plates came back clean. Eighteen. One came back twice: the clipboard girl from three. Mama slid her another and said nothing. I'm learning when to say nothing.\"" },
     { say: "rafa", text: (s) => "\"And " + (MT("hedda")(s) ? "Hedda" : "the petition girl") + " said, 'Fine. FINE. The rice is good.'\" He holds a pot up to the light, very casually. \"That was my rice.\"" },
     LEARN("rafa_x_commons_rice"),
+    // supper_dishes (Pflicht, am Ende von welcome_supper): Mama hat ihm ihre Spüle gegeben
+    { say: "rafa", text: "\"And she gave me the sink.\" He tells it to the pot. \"Any night I want it. I said 'every night' out loud, in front of everybody. Like a fool. I'd say it again.\"" },
     { say: "rafa", text: "\"Rare Hall ate at six-thirty, on the carpet. Cas came down after to tell me about their soup. He described it for four minutes. I could tell from the description it needed salt.\"" },
     { choice: [
       { text: "\"How do you make the rice?\"", steps: [{ say: "rowan", text: "\"How do you make it?\"" }, { say: "rafa", text: "\"Toast it first, in the fat, till it smells like bread. Then the water. Then you leave it alone. Most people can't leave it alone.\" He points the towel at you. \"Most people are most people.\"" }, AFF("rafa", 2, "Asked for the recipe"), NOTE("rafa", "Made the rice for the first Commons supper. The secret: toast it in the fat first, then leave it alone.")] },
