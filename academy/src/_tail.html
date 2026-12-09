@@ -154,8 +154,8 @@ function bgUrl(name){
       if (curBg === name && bgShown === 'none') { $('conv').style.backgroundImage = bgShown = 'url("' + mapPics[id] + '")'; try { convTint(); } catch (e3) {} } }); }
     return 'none'; }
 }
-const PN = () => (S && S.vars && S.vars.pn) || 'Rowan';
-const LN = () => (S && S.vars && S.vars.pl) || 'Vance';
+const PN = () => (S && S.vars && S.vars.pn) || 'Roman';
+const LN = () => (S && S.vars && S.vars.pl) || 'Carter';
 // [[id|Beschreibung]] in Texten und Antworten: der Name, sobald Rowan die Figur kennt (met_id), sonst die Beschreibung
 function knownRef(s){ return String(s).replace(/\[\[([a-z_]+)\|([^\]]+)\]\]/g, (m, id, d) => named(id) ? (STAFF_TITLE.test(castName(id) || '') ? tagName(id) : callName(id)) : d); }
 // Rufname: der Spitzname in Anführungszeichen, falls der volle Name einen hat (Winifred "Freddie" Camara → Freddie), sonst der Vorname
@@ -167,7 +167,9 @@ function sub(s){
   const f = PN(), l = LN();
   if (f === 'Rowan' && l === 'Vance') return s;
   const rr = f.slice(0, 3);
-  return String(s).replace(/Vance, R\./g, l + ', ' + f.charAt(0).toUpperCase() + '.').replace(/Row-Row/g, rr + '-' + rr)
+  // Initiale hinter Nachnamen/Notizen: „Vance, R.“, „VANCE, R.“, Livvies „SLEEVES, R.“ → Initiale des gewählten Vornamens
+  const ini = f.charAt(0).toUpperCase() + '.';
+  return String(s).replace(/\b(Vance|VANCE|SLEEVES), R\./g, (m, w) => (w === 'Vance' ? l : w === 'VANCE' ? l.toUpperCase() : w) + ', ' + ini).replace(/Row-Row/g, rr + '-' + rr)
     .replace(/\bROWAN\b/g, f.toUpperCase()).replace(/\bVANCE\b/g, l.toUpperCase()).replace(/\bRowan\b/g, f).replace(/\bVance\b/g, l);
 }
 const castName = (id) => { const c = W.cast[id]; return c ? c.name : id; };
@@ -1450,7 +1452,7 @@ function askName(){
     const L = DATA.letter;
     const inp = 'font:inherit;font-size:24px;color:#2b2117;background:#e6d8ae;border:0;border-bottom:3px solid #6b4f1d;padding:2px 6px;width:11ch;margin:0 2px;outline:none';
     o.innerHTML = '<div style="max-width:760px;background:#f1e6c3;color:#2b2117;border:4px solid #c8a85a;padding:24px 32px 0;line-height:1.45;font-size:18px">'
-      + '<p style="font-size:24px;margin:0 0 14px">' + esc(L.salutation) + ' <input id="pnIn" maxlength="14" value="' + esc(PN()) + '" style="' + inp + '" aria-label="First name"> <input id="plIn" maxlength="14" value="' + esc(LN()) + '" style="' + inp + '" aria-label="Last name">,</p>'
+      + '<p style="font-size:24px;margin:0 0 14px">' + esc(L.salutation) + ' <input id="pnIn" maxlength="14" value="' + esc((S.vars && S.vars.pn) || '') + '" style="' + inp + '" aria-label="First name"> <input id="plIn" maxlength="14" value="' + esc((S.vars && S.vars.pl) || '') + '" style="' + inp + '" aria-label="Last name">,</p>'
       + L.paragraphs.map(x => '<p style="margin:0 0 12px;text-align:justify">' + esc(x) + '</p>').join('')
       + '<p style="margin:18px 0 0">' + esc(L.closing) + '</p>'
       + '<p style="margin:6px 0 0;font-size:21px"><b>' + esc(L.signature[0]) + '</b><br><span style="font-size:17px">' + esc(L.signature[1]) + '</span></p>'
@@ -1465,7 +1467,7 @@ function askName(){
       const step = () => { if (!card.isConnected) return; k -= 1; if (k <= 0) { card.style.webkitMaskImage = card.style.maskImage = ''; return; } setM(k); setTimeout(step, 66); };
       let go = false; askName.fadeIn = () => { if (go) return; go = true; setTimeout(step, 66); }; setTimeout(askName.fadeIn, 4000); }
     const clean = (v, d) => (v || '').replace(/[<>&]/g, '').trim().slice(0, 14) || d;
-    const go = () => { S.vars = S.vars || {}; S.vars.pn = clean($('pnIn').value, 'Rowan'); S.vars.pl = clean($('plIn').value, 'Vance'); S.flags.pn_set = true; save(); renderTop(); unlockAudio(); sfx('reveal', .5); o.hidden = true; o.innerHTML = ''; o.style.background = ''; res(); };
+    const go = () => { S.vars = S.vars || {}; S.vars.pn = clean($('pnIn').value, 'Roman'); S.vars.pl = clean($('plIn').value, 'Carter'); S.flags.pn_set = true; save(); renderTop(); unlockAudio(); sfx('reveal', .5); o.hidden = true; o.innerHTML = ''; o.style.background = ''; res(); };
     $('pnOk').onclick = go; for (const id of ['pnIn', 'plIn']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
     setTimeout(() => { try { $('pnIn').focus(); $('pnIn').select(); } catch (e) {} }, 50);
   });

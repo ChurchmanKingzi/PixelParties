@@ -193,7 +193,7 @@
     if (W.cast && W.cast[id]) return known ? tagName(id) : aliasName(id);
     return known || !UNMET[id] ? (p ? p[0] : id) : UNMET[id];
   };
-  const PN = () => (S.vars && S.vars.pn) || 'Rowan';
+  const PN = () => (S.vars && S.vars.pn) || 'Roman';
 
   function seat(day) {
     const r = rng(day + ':seats');

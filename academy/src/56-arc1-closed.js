@@ -73,7 +73,7 @@ const PLACE = (id, s) => { try { return STORY.talkHelp && STORY.talkHelp.place ?
 const AMB = (id, s) => { try { return STORY.ambient && STORY.ambient.at ? STORY.ambient.at(id, s) : null; } catch (e) { return null; } };
 // Rowan weiß, dass es Umbra House gibt und dass es zu ist (Tour, Saal, Gerücht)
 const UMB_SEEN = (s) => !!(s.flags || {}).or_umbra_seen || KNOWS(s, "tavita_x_umbra") || KNOWS(s, "vicar_x_umbra_closed");
-const SURNAME = (s) => String(((s.vars || {}).pl) || "Vance").trim() || "Vance";
+const SURNAME = (s) => String(((s.vars || {}).pl) || "Carter").trim() || "Carter";
 const BEFORE_HALE = (s) => SURNAME(s).localeCompare("Hale", "en", { sensitivity: "base" }) < 0;
 const VIK = "[[viktor|the man with the compass]]";
 

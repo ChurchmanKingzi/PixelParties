@@ -418,7 +418,7 @@ const blocked = (to, from) => {
   const st = (typeof S !== "undefined") ? S : null, txt = lockText(to, st); if (!txt) return false;
   const now = Date.now();
   if (lastLock.to !== to || now - lastLock.t > 2500) {
-    const who = (typeof PN === "function") ? PN() : "Rowan", say = (typeof sub === "function") ? sub(txt) : txt;
+    const who = (typeof PN === "function") ? PN() : "Roman", say = (typeof sub === "function") ? sub(txt) : txt;
     try { if (typeof CMAP !== "undefined" && CMAP && CMAP.say) CMAP.say(who, say, true); } catch (e) {}
   }
   lastLock = { to, t: now };
