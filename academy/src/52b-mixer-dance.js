@@ -217,6 +217,8 @@ scene("date_pippa", {
     { show: "pippa" },
     { text: "Pippa finds you with the camera already round her neck and a folded reflector under one arm, like a tray." },
     { say: "pippa", text: "\"Golden hour's at six, and it doesn't wait for anybody. Not even me, and I've asked.\" She holds out the reflector. \"Tide pools, the far end, where the rocks go orange. Carry this?\"" },
+    // Georgie (Spielgestalter 9.12.2026, Bibel HOSTS.pippa.victims): Pippa hat sie vorher versorgt, ehe sie sich selbst „off duty“ nimmt
+    { when: F("met_georgie"), say: "pippa", text: "\"Georgie's had her tea. I watched the crust go. Jessica's got her till lights-out, so I'm off duty.\" A beat. \"I'm never off duty. I'm trying it.\"" },
     // Golden Hour am Vortag (pippa_golden_hour in 42-truth-or-dare.js, O-032): gemacht (Foto von ihr), nur er im Bild, verpasst
     { when: (s) => (s.photos || []).some((p) => p.id === "pippa_gh_by_rowan"), say: "pippa", text: "\"Yesterday you made me stand in it. Today you carry things. That's fair. That's how it works.\"" },
     { when: (s) => !!(s.flags || {}).pippa_gh_done && !(s.photos || []).some((p) => p.id === "pippa_gh_by_rowan"), say: "pippa", text: "\"Yesterday the light went before my turn.\" Very fast. \"I'm not holding you to it. I'm just saying the rocks go orange too.\"" },

@@ -14,12 +14,13 @@ status: neu
 # Golden Hour mit Pippa
 
 ## Kurzfassung
-Rowan löst das Truth-or-Dare-Versprechen ein: Pippa holt ihn am Commons Beach ab, und er fotografiert sie, einmal ist sie selbst im Bild. Oder er lässt sie zuerst ihn fotografieren, und das Licht ist weg.
+Rowan löst das Truth-or-Dare-Versprechen ein: Pippa holt ihn am Commons Beach ab, und er fotografiert sie, einmal ist sie selbst im Bild. Georgie isst auf der untersten Strandstufe ihr Abendbrot, wo Pippa sie sehen kann, und wird danach von ihr zum Tower gebracht. Oder er lässt sie zuerst ihn fotografieren, und das Licht ist weg.
 
 ## Festgelegt
 - Ereignis an tod_day+1 (Tag 4), 17:40–18:30, nur auf dem Campus; Flags `pippa_gh_done`, `pippa_photographed`; Foto `pippa_gh_by_rowan`.
 - „Another day“ beendet es, Pippa −1 (kein Nachholtermin).
 - Pippa fotografiert sich nie selbst; hier fotografiert Rowan sie.
+- Georgie (Spielgestalter 9.12.2026: sichtbar neben Pippa) sitzt mit Sandwich auf der untersten Stufe („She skipped lunch for a library book“); unbekannt stellt Pippa sie vor (`met_georgie`, Georgie Santa). Beim Bild mit Pippa ruft sie „Pippa's in one.“ zum Plüschdrachen. Am Ende „Crusts?“, Pippa nimmt sie mit zum Abendessen im Tower; beide gehen ab. Georgie bleibt aus dem Romantischen heraus.
 
 ## Ton
 Warm und flüchtig; das Licht ist die Uhr.

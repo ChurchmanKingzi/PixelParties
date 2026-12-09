@@ -278,6 +278,8 @@ scene("mn_p_pippa", {
     WH(ROUTE("pippa"), { text: "Six days since the mixer, and she still goes pink when you come over. She checks the lens cap twice, and moves along to make room before you have asked." }),
     SAY("pippa", "\"I sit by the wall at films. You can see everybody's faces in the light off the screen. Nobody poses in the dark.\""),
     LEARN("pippa_dislike_2"),
+    // Georgie (Spielgestalter 9.12.2026, Bibel HOSTS.pippa.victims): Pippa sorgt auch an diesem Abend für sie
+    WH(MT("georgie"), SAY("pippa", "\"Georgie wanted to come. It's lights-out at eight in the Tower, so I've promised her the whole plot tomorrow. In order. She'll check.\"")),
     { label: "again" },
     { when: (s) => SEAT(s) === "pippa", jump: "mine" },
     SEATED_ELSEWHERE("pippa"),

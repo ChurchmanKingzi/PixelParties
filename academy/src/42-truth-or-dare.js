@@ -2351,6 +2351,15 @@ scene("pippa_golden_hour", {
     { flag: "pippa_gh_done" },
     { goto: "commons_beach", travel: 5 },
     { text: "The sun is low over the water and everything has gone the color of honey: the sand, the bungalow steps, the back of your hand. Pippa looks at it the way other people look at a friend getting off a boat." },
+    // Georgie als Pippas feste Begleiterin (Spielgestalter 9.12.2026, Bibel HOSTS.pippa.victims): sie isst, wo Pippa es sehen kann
+    { show: "georgie" },
+    { text: "On the bottom step of the beach stairs sits [[georgie|a small girl with a plush dragon]], eating a sandwich in very small, very careful bites." },
+    { say: "pippa", text: "\"Georgie's having her tea where I can see it. She skipped lunch for a library book.\" Lower: \"Don't mention it. She's mortified.\"" },
+    { when: (s)=>!!s.flags["met_georgie"], say: "georgie", text: "\"It was a very good book.\" Very quietly, to the sandwich. Then, to you: \"Hello, Rowan.\"" },
+    { when: (s)=>!s.flags["met_georgie"], say: "pippa", text: "\"Georgie, that's Rowan. Rowan, that's Georgie. She's fourteen and she's eating.\" To the step: \"Wave with the hand that hasn't got the sandwich.\"" },
+    { when: (s)=>!s.flags["met_georgie"], text: "The small girl waves, very slightly, with the correct hand." },
+    { when: (s)=>!s.flags["met_georgie"], ...MET("georgie", "Georgie Santa") },
+    LEARN("pippa_2"),
     { say: "pippa", text: "\"Right. So. Where do you want me?\" She doesn't move. \"I don't know where people stand. I've only ever told them.\"" },
     { choice: [
       { text: "Hold out your hand for the camera.", steps: [
@@ -2360,6 +2369,7 @@ scene("pippa_golden_hour", {
         PHOTO("pippa_gh_by_rowan", "Pippa at the edge of the wet sand at golden hour, laughing at herself (taken by Rowan, with her camera)", { who: ["pippa"] }),
         { when: (s)=>!s.flags["pippa_photographed"] && !s.flags["tod_pippa_photo"], say: "pippa", text: "\"…That's me. On my own roll. In the good light.\" Very quietly: \"Thank you.\"" },
         { when: (s)=>!!s.flags["pippa_photographed"] || !!s.flags["tod_pippa_photo"], say: "pippa", text: "\"That's two of me on the roll now. *Two.* I'll have to start a pile.\" Very quietly: \"Thank you.\"" },
+        { say: "georgie", text: "\"Pippa's in one.\" From the bottom step, to the plush dragon, as if it were the news." },
         { flag: "pippa_photographed" },
         AFF("pippa", 2, "Kept the golden-hour promise"),
         NOTE("pippa", "Stood in the golden hour on the Commons Beach and let Rowan take her picture with her own camera, as he had promised at Truth or Dare.") ] },
@@ -2372,8 +2382,10 @@ scene("pippa_golden_hour", {
         NOTE("pippa", "Came to collect Rowan for golden hour; he had her take one of him first, and the light went before her turn.") ] }
     ] },
     { say: "pippa", text: "\"I'm developing this roll first. Before the gulls. The gulls can wait, they've had loads.\"" },
-    { text: "She goes up the beach steps two at a time, holding the camera against her chest with both hands." },
+    { say: "pippa", text: "\"Georgie! Crusts?\" A small nod from the bottom step. \"All of them? Good. Up we go, it's supper in the Tower.\"" },
+    { text: "She collects Georgie, the dragon and the sandwich paper on the way past and goes up the beach steps two at a time, holding the camera against her chest. Georgie waves back at you from the top step, very slightly." },
     { exit: "pippa" },
+    { exit: "georgie" },
     { time: 30 }
   ]
 });
