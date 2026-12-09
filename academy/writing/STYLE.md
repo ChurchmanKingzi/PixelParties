@@ -284,6 +284,10 @@ Hinweis; entscheidend ist, ob zwei Stellen auf demselben Weg liegen (`node tools
    gespielt, ohne Hinweis darauf.
 7. **Keine Erfindungen ohne Not:** keine namenlosen First-Years (RULES 7), keine neuen Mysterien oder Omen (RULES 2), kein zweites
    Kennenlernen, kein Wiedererzählen (README).
+   **Keine erfundenen Randfiguren** (Spielgestalter 9.12.2026): Wer in einer Szene handelt oder gemeint ist, ist eine schon benannte
+   Figur (kein „ein Erstsemester“, „ein Fischer“, „der Bauträger“). Braucht eine Szene jemand Neues, wird eine neue Hintergrundfigur
+   angelegt: Name, feste Präsenz auf dem Campus oder in der Stadt, Deck und Dialoge (Geheimnisse und tiefe Szenen nicht nötig).
+   Erstsemester werden auch so nie erfunden; die gibt es nur im Main-Cast.
 8. **Lilia Mann** ist Woche 1–3 nicht auf der Insel (Turnier im Ausland, dann Eröffnungstour der Pro League; zurück Sonntagnacht Tag 21)
    und tritt erst bei ihrer Pflicht-Rekrutierung Tag 22–24 auf (`55e-captains-choice.js`, größter Auftritt von Akt 1): vorher Gesprächsstoff
    ja, Zeilen, Gesicht in der Menge, Platz im Publikum nein; höchstens ein leerer Stuhl („L. MANN“, `or_hall`). Von Rowan hört sie durch
