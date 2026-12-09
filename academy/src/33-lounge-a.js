@@ -178,7 +178,7 @@ scene("ferry_gideon", {
       ] },
       { text: "\"Then I'll play her, the way you said.\"", when: (s)=>!s.flags["table_resolved"] && !s.flags["inya_accepted_rowan"], steps: [
         { say: "rowan", text: "\"Then I'll play her, the way you said.\"" },
-        { say: "gideon", text: "\"I rather thought you might.\" He turns his head a careful inch towards the end of the table. \"Miss Bell?\"" },
+        { say: "gideon", text: "\"I rather thought you might.\" He turns his head a careful inch toward the end of the table. \"Miss Bell?\"" },
         { when: (s)=>!!s.flags["inya_shut_out"] && !s.flags["inya_forgave"], say: "inya", text: "\"For the table.\" She does not look at you. \"Not for him. And not for you.\"" },
         { when: (s)=>!!s.flags["met_inya"] && !(!!s.flags["inya_shut_out"] && !s.flags["inya_forgave"]), say: "inya", text: "\"…Fine.\" The deck box comes down onto the felt. \"But not because he said so.\"" },
         { when: (s)=>!s.flags["met_inya"], say: "inya", alias: "Girl with the bunny clip", text: "\"…Fine.\" She looks you up and down again. It takes no longer than the first time. \"Inya Bell. And not because he said so.\"" },
@@ -2291,7 +2291,7 @@ scene("lounge_first", {
     { say: "gideon", alias: "Boy in white gloves", text: "\"Mine is those four cases, Vance. Yours, I gather, is one duffel. I shall try to be a gentle winner. Until then, the table is closed.\"" },
     { show: "tomi" },
     {
-      text: "On the nearest bench a boy in a yellow bandana turns the lid of his binder towards the room and takes the pencil from behind his ear."
+      text: "On the nearest bench a boy in a yellow bandana turns the lid of his binder toward the room and takes the pencil from behind his ear."
     },
     {
       say: "tomi",

@@ -970,7 +970,7 @@ scene("welcome_supper", {
     { say: "inya", text: "\"…Fine.\" A beat. \"That's better.\"" },
     { show: "livvie" },
     {
-      text: "Next to her, a pale girl with a violet-black bob is eating very fast and very neatly, as if each forkful is a transaction. She looks at your plate, looks at hers, and with a very slight movement pushes the last piece of plantain towards you."
+      text: "Next to her, a pale girl with a violet-black bob is eating very fast and very neatly, as if each forkful is a transaction. She looks at your plate, looks at hers, and with a very slight movement pushes the last piece of plantain toward you."
     },
     { say: "livvie", text: "\"Quick thing. You can have that. I've had enough.\"" },
     LEARN("livvie_habit", "livvie_7"),

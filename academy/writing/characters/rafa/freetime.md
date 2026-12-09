@@ -83,7 +83,7 @@ Entwicklung über Akt 1: Woche 1 füttert er alle und vergisst sich; Woche 2 bek
 - [ ] **Keine Stufe prüft die Affection** (`BONDV("rafa", n)`). Idee: ab Friendly stellt er etwas hin, statt zu fragen; ab Friend isst er mit.
 - [ ] **Woche 3 und 4 fehlen ganz** (`talk_rafa_week2` endet vor dem Markttag). Idee: `s.day >= 15` Cup-Crew und Namensszene, `s.day >= 22` Hedda und Draft.
 - [ ] **tod fehlt** (Rafa nicht dort). Idee: Kakao auf der Hintertreppe (s. o.).
-- [ ] **Bibel-Events `rafa_e1` („Sit“), `rafa_e2` („The big spoon“), `rafa_e4` („Round seven“) sind nicht gebaut.** Idee: e1 nach einem verlorenen Ladder-Spiel Rowans (Woche 2), e2 an einem Sonntag nach dem Reis, e4 am Draft-Abend (Tag 26).
+- [ ] **Bibel-Events `rafa_e1` („Sit“), `rafa_e2` („The big spoon“), `rafa_e4` („The last round“) sind nicht gebaut.** Idee: e1 nach einem verlorenen Ladder-Spiel Rowans (Woche 2), e2 an einem Sonntag nach dem Reis, e4 am Draft-Abend (Tag 26).
 - [ ] **`rafa_8` hat keinen Erzähler:** Die Bibel sagt „Ask Willas or Baylee“, aber weder Willas' noch Baylees Freetime hat eine Option. Idee: ab Woche 3 bei Baylee („Why does Mama never say his name?“ → ein Wort, dann Schweigen); Willas erst Akt 2.
 - [ ] **Tag 14 Inspektion:** die verbotene Kochplatte (`rafa_3`) spielt keine Rolle. Idee: s. Woche 2.
 - [ ] **Tag 19–20 Freshman Cup:** Rafa als Crew fehlt (`rafa_10`, `rafa_like_3`, `rafa_like_9`). Idee: Reis vor Runde eins, Zucker in der Pause, Rowan bekommt einen Teller vor dem Viertelfinale.

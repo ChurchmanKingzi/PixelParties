@@ -8,7 +8,7 @@ scene("ferry_docks", {
       text: "The gangway comes down with a rattle, a long, iron-voiced slide of chain and a final, ringing thump against the planks of the pier."
     },
     {
-      text: "The decks empty at once, the way a bath empties: a few big gulps, a swirl, and then the whole crowd is pouring towards the head of the gangway, duffels bumping, deck boxes clutched, voices rising."
+      text: "The decks empty at once, the way a bath empties: a few big gulps, a swirl, and then the whole crowd is pouring toward the head of the gangway, duffels bumping, deck boxes clutched, voices rising."
     },
     { show: "abel" },
     {
@@ -171,7 +171,7 @@ scene("ferry_docks", {
     { fx: "fadein", ms: 400 },
     { text: "And then your foot is on wood that does not move." },
     {
-      text: "It is a long timber pier on barnacled piles, stretching ahead of you towards a pale beach and a wall of jungle. At its head stands a blue arch with gold lettering and a little golden gem on top: WELCOME, DUELISTS."
+      text: "It is a long timber pier on barnacled piles, stretching ahead of you toward a pale beach and a wall of jungle. At its head stands a blue arch with gold lettering and a little golden gem on top: WELCOME, DUELISTS."
     },
     {
       text: "Palms lean over the sand behind it, the volcano trails its thread of smoke above the trees, and a small red cable car creaks along a wire over the canopy."
@@ -626,7 +626,7 @@ scene("quad_address", {
 
 scene("quad_jacket", {
   steps: [
-    { text: "The crowd breaks up. A young woman with a clipboard of her own, black-haired and brisk, points you towards a large wooden crate set at the foot of the tower, from which a jacket is being issued with grim ceremony to each of the Commons." },
+    { text: "The crowd breaks up. A young woman with a clipboard of her own, black-haired and brisk, points you toward a large wooden crate set at the foot of the tower, from which a jacket is being issued with grim ceremony to each of the Commons." },
     { text: "A senior in a gold jacket is reading names off a list and pulling out jackets by size." },
     { name: "Upper-year", text: "Vance. Medium. Hold your arms out." },
     {
@@ -698,7 +698,7 @@ scene("commons_march", {
       text: "\"COMMONS! Commons, over here! Eighteen of you, I counted, don't make me count again! Every one of you has a stomach, and I have a stove!\""
     },
     {
-      text: "There is a wooden spoon in her apron string like a sidearm. She raises it. Eighteen new first-years drift towards her as if drawn by gravity."
+      text: "There is a wooden spoon in her apron string like a sidearm. She raises it. Eighteen new first-years drift toward her as if drawn by gravity."
     },
     WITNESS(["rowan", "freya", "hedda", "trixie", "inya", "livvie", "rana", "maisie", "fiona", "leona", "ed", "tomi", "viktor", "sammy", "tobias", "dmitri", "baylee", "nathan"], "odalys_3"),
     {
@@ -718,7 +718,7 @@ scene("commons_march", {
     { flag: "met_odalys" },
     { show: "nathan" },
     {
-      text: "She turns and sets off down the hill at a pace that belies her age. The Commons follow her down towards the sea, in a loose, gaggling river of gray collars, with Nathan somewhere at its head, already asking her what is for lunch."
+      text: "She turns and sets off down the hill at a pace that belies her age. The Commons follow her down toward the sea, in a loose, gaggling river of gray collars, with Nathan somewhere at its head, already asking her what is for lunch."
     },
     LEARN("nathan_like_2"),
     { when: (s)=>!((!!s.flags["has_snapper"]&&!!!s.flags["snapper_delivered"])), jump: "next_2" },
@@ -818,7 +818,7 @@ scene("commons_arrival", {
     { label: "end_1" },
     { when: (s)=>!(!!s.flags["odalys_snapper"]), jump: "next_4" },
     {
-      text: "Mama Odalys has taken the snapper to the kitchen, and the whole row, by some magic of smell, is already drifting towards it."
+      text: "Mama Odalys has taken the snapper to the kitchen, and the whole row, by some magic of smell, is already drifting toward it."
     },
     { label: "next_4" },
     { label: "end_3" },

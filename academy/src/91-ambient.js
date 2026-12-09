@@ -752,7 +752,7 @@ scene("amb_willas", {
   steps: [
     ...ROUTE("willas", ["gate", "caf", "arena", "bar"]),
     { label: "meet" },
-    { when: (s)=>s.day === 1, text: "A stocky upper-year with bright red spiky hair and a scar through one eyebrow is hauling a steamer trunk up the path towards Rare Hall. It is plastered with concert-hall stickers, and it is very obviously not his." },
+    { when: (s)=>s.day === 1, text: "A stocky upper-year with bright red spiky hair and a scar through one eyebrow is hauling a steamer trunk up the path toward Rare Hall. It is plastered with concert-hall stickers, and it is very obviously not his." },
     { when: (s)=>s.day === 1, say: "willas", alias: "Red-haired boy with rolled sleeves", text: "\"It's the singer's. Tall one, at the arch, clapping to hear the walls answer. This has been sitting on the path since the ferry, and she keeps walking past it to sing.\"" },
     Object.assign(LEARN("willas_x_trunk"), { when: (s)=>s.day === 1 }),
     { when: (s)=>s.day === 1, say: "willas", text: "\"Willas. Battle Team. I carry things, mostly other people's. That sounded rude. It wasn't meant rude. Most things aren't.\"" },

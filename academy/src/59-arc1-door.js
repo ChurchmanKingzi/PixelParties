@@ -141,7 +141,7 @@ scene("umb_stargazing", {
         { text: "So the two of you don't touch it, together, for a while, and it is surprisingly good company." },
         { flag: "umb_star_eye_pippa" }, AFF("pippa", 1, "Kept still beside her camera"), { time: 15 }] },
       { text: "Go round the catwalk and stand at the rail by Viktor.", steps: [
-        { when: TRUST, text: "You lean on the cold rail beside him. He moves the cocoa flask an inch towards you without looking, which with Viktor is a whole conversation." },
+        { when: TRUST, text: "You lean on the cold rail beside him. He moves the cocoa flask an inch toward you without looking, which with Viktor is a whole conversation." },
         { when: NOTRUST, text: "You lean on the cold rail a little way along from him. He doesn't move away, which with Viktor is a sort of welcome." },
         { when: CUT, text: "You lean on the cold rail a little way along from him. He lets the distance stay exactly as it is." },
         WH(NOT(CUT), SAY("viktor", "\"North ridge.\" Flat. \"Three hundred and ten meters. The path goes up past here. Past here, it's keep-off.\"")),
@@ -473,7 +473,7 @@ scene("umb_door", {
     { text: "He doesn't take you back to the scullery. He takes you down the main stair, past the coats, past the duel still waiting on its stone table, to the front door, and unlocks it." },
     SAY("silas", "\"Front door.\" He holds it open. \"You came in like thieves. You can go out like guests.\""),
     { text: "Outside the night smells of pine and the sea. He locks the door again behind the three of you, and the padlock on the gate after that, and it doesn't rattle in his hands." },
-    SAY("silas", "\"Go down by the observatory. The big lad's on the Quad with his lantern.\" He turns away along the fence, the other way, towards the trail. \"Sunday.\""),
+    SAY("silas", "\"Go down by the observatory. The big lad's on the Quad with his lantern.\" He turns away along the fence, the other way, toward the trail. \"Sunday.\""),
     { time: 50 },
     // 12. Abstieg
     { bg: "old_observatory" },

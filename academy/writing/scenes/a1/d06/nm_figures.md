@@ -17,7 +17,7 @@ status: ok
 Nach dem Markt stehen zwei Figuren am Haupttor: Teobalt mit dem Ausgangsbuch (21:40–22:00), der die Rückkehrer zählt, und – nur nach dem Fußweg – Tavita mit der Laterne (22:00–22:40), der Rowan ins Bett schickt.
 
 ## Festgelegt
-- Teobalt (`nm_fig_teobalt`): mit `nm_cart_home` „Forty-one out. Forty-one back, nearly. … I'll wait till ten. Somebody always runs.“; ohne (Rowan kam früh zu Fuß): „You came back on foot. … I'm only counting. Tavita's the one who minds.“
+- Teobalt (`nm_fig_teobalt`): mit `nm_cart_home` „Forty-one out. Forty-one back, nearly. … I'll wait till ten. Somebody always runs.“; ohne (Rowan kam früh zu Fuß): „You came back on foot. … I'm only counting. Tavita's the one who minds.“; war Rowan gar nicht in der Stadt (weder `nm_town_day6` noch `nm_lanterns_done`): „Forty-one out. … You weren't one of them. Then you're already home, and I don't need to count you.“
 - Tavita (`nm_fig_tavita`, nur mit `nm_missed_done`): „Bed. … Everyone on my list in their own bed by morning. You are on my list.“ → Rowan weiß `tavita_want`.
 - 41 Leute fuhren am Abend hinunter (Tomi und Teobalt nennen dieselbe Zahl).
 

@@ -20,17 +20,17 @@ Die Kandidatin aus Truth or Dare sucht Rowan selbst auf und fragt ihn, ob er mit
 - Nur mit Kandidatin (`vars.tod_route`), ohne `mixer_asked`/`romance_committed`/`romance_none`. Ereignis `pp_mixer_ask` Tag 4, 12:00–22:00, sonst `pp_mixer_ask5` Tag 5, 07:00–17:30, wo Rowan gerade ist. Einmalig.
 - Ja → `STORY.romance.commit`: `vars.romance_route`, `vars.mixer_date`, `mixer_asked`, `romance_committed`, `romance_<id>`, `mixer_date_<id>`; +2 Zuneigung. Nein → `decline`: `mixer_asked`, `romance_none`, `romance_declined_<id>` (diese Kandidatin ist auch beim Tanz am Feuer ausgeschlossen).
 - Jede Fassung greift auf, ob Rowan sie in ToD genannt (`tod_named_<id>`) oder geküsst (`tod_kissed_<id>`) hat.
-- Fiona: kommt „in broad daylight, which is not her hour“; nennt den Mixer „a wake for the first week“; „Not with everybody. With somebody.“ Bei Ja rutscht ihr für eine Silbe die echte Stimme heraus; sie holt Rowan „at dusk“ ab („Wear something that will survive smoke“). Bei Nein: „An honest no, said to my face. You do keep doing that.“
+- Fiona: kommt „in broad daylight, which is not her hour“ (ab 19:00 „at dusk, which is her hour“); hat „a night and a morning“ (Tag 4 bis 18:00), „a night and a day“ (Tag 4 abends) bzw. „a day and a half“ (Tag 5) über ToD nachgedacht; nennt den Mixer „a wake for the first week“; „Not with everybody. With somebody.“ Bei Ja rutscht ihr für eine Silbe die echte Stimme heraus; sie holt Rowan „at dusk“ ab („Wear something that will survive smoke“). Bei Nein: „An honest no, said to my face. You do keep doing that.“ und „Good morning/afternoon/evening“ nach der Uhrzeit.
 - Pippa: Kamera hoch, runter; „As in *with* me.“ Bei Ja drückt sie aus Reflex ab („That one's for me“). Bei Nein geht sie „very normally“ eine Möwe fotografieren, ohne abzudrücken.
 - Marit: „Act Two! Scene One!“, verliert dann das Wort und spricht in ihrer gewöhnlichen Stimme („Not as a bit … There isn't a second page“). Bei Ja: Probe am Nachmittag, sie holt Rowan ab, „Probably“ pünktlich. Bei Nein macht sie für den Weg eine Nummer daraus und meint den leisen Teil.
-- Inya: „That's a date … Don't make it weird. Answer.“; mit `tod_inya_tomorrow` „It's tomorrow. This counts.“, mit `inya_cocoa_owed` soll Rowan den Kakao dort kaufen. Bei Nein will sie ihn auf der Planke schlagen.
+- Inya: „That's a date … Don't make it weird. Answer.“; mit `tod_inya_tomorrow` an Tag 4 „It's tomorrow. This counts.“, an Tag 5 „That was yesterday. I'm counting it anyway.“, mit `inya_cocoa_owed` soll Rowan den Kakao dort kaufen. Bei Nein will sie ihn auf der Planke schlagen.
 - Wochentag: Der Mixer ist Freitag, Tag 5.
 
 ## Ton
 Vier kleine Mutproben in der jeweiligen Stimme der Figur; jede legt ihre Rolle für einen Moment ab. Kurz, verletzlich, nie kitschig.
 
 ## Offene Fäden
-- Fionas Text ist auf Tag 4 tagsüber zugeschnitten („broad daylight“, „a day and a half“, „Good afternoon“), das Fenster reicht aber bis 22:00 bzw. in den Tag-5-Morgen (dann sind es eher anderthalb Tage, am Tag-4-Mittag nur ~12 Stunden nach ToD).
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

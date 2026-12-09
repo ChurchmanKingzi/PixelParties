@@ -24,7 +24,7 @@
 //    bewundert in dieser Szene die Karten).
 // 3. sf_defend  — Tag 12 morgens, 07:45–08:05, am Ranglisten-Brett auf dem Quad (es klappert jeden Morgen um 07:45 einmal ganz
 //    durch; die First-Years stehen seit Tag 2 darauf). Einhängen: wenn
-//    Rowan in dem Fenster auf den Quad kommt und sf_stage === 2. Gideon (nie in der Bucht gewesen, spricht Fiona nie direkt
+//    Rowan in dem Fenster auf den Quad kommt und sf_stage === 2. Gideon (war am Mixer nur am Rand des Lichts an der Planke, spricht Fiona nie direkt
 //    an) spottet zu Sammy über „the cove's witch“ und ihren „apprentice“. Wahl: selbst einschreiten (sf_defend_rowan),
 //    Sammy Raum lassen (sf_defend_room) oder ihn bremsen (sf_defend_hushed). In den ersten beiden verteidigt Sammy Fiona
 //    mit der gewöhnlichen Stimme (sf_sammy_spoke); Fiona verteidigt jedenfalls den Mantel. Setzt sf_stage = 3.
@@ -304,7 +304,8 @@ scene("sf_lesson", {
         { text: "He does." }
       ] }
     ] },
-    { say: "fiona", text: "\"One does not light a candle to be seen lighting it. One lights it because it is going to be dark.\"" },
+    { when: (s)=>!KNOWS(s, "fiona_x_candle_philosophy"), say: "fiona", text: "\"One does not light a candle to be seen lighting it. One lights it because it is going to be dark.\"" },
+    { when: (s)=>KNOWS(s, "fiona_x_candle_philosophy"), text: "She gives Sammy the line about the candle that she once gave you, word for word, and does not look at you while she does it." },
     { say: "sammy", text: "\"It isn't dark.\"" },
     { say: "fiona", text: "\"It will be. That is the entire trick.\"" },
     NOTE("fiona", "Says one lights a candle not to be seen lighting it, but because it is going to be dark."),
@@ -422,7 +423,7 @@ scene("sf_defend", {
     ] },
     { when: (s)=>!!s.flags["sf_defend_hushed"], jump: "fiona" },
     { text: "Sammy steps forward. It is not the brood, or the walk, or the stop. It is just a slight boy in a coat, stepping forward." },
-    { say: "sammy", text: "\"Don't.\" The ordinary voice: soft, northern, shaking. \"Don't talk about her like that.\"" },
+    { say: "sammy", text: "\"Don't.\" The ordinary voice: soft, flat-voweled, shaking. \"Don't talk about her like that.\"" },
     { say: "sammy", text: "\"She brought shortbread across the sea for people she'd never met. She sat on her porch every evening for a week and taught me to light a candle. She didn't have to.\"", when: (s)=>!!s.flags["sf_defend_room"] },
     Object.assign(WITNESS(["rowan", "gideon", "marit"], "fiona_x_shortbread"), { when: (s)=>!!s.flags["sf_defend_room"] }),
     { say: "sammy", text: "\"She's not a costume. She's the best person on the row. Nobody's ever —\" He stops. \"So don't.\"", when: (s)=>!!s.flags["sf_defend_room"] },
@@ -443,7 +444,7 @@ scene("sf_defend", {
     { text: "The gloved boy's smile does not move." },
     { say: "gideon", alias: "Boy in white gloves", text: "\"How resourceful.\"" },
     LEARN("gideon_habit"),
-    { text: "He says it to Sammy, inclines his head to nobody in particular, and goes back up the Quad towards the Tower." },
+    { text: "He says it to Sammy, inclines his head to nobody in particular, and goes back up the Quad toward the Tower." },
     { when: (s)=>!!s.flags["met_marit"], show: "marit" },
     { when: (s)=>!!s.flags["met_marit"], text: "Behind the crowd Marit has climbed onto a bench, flame clips glinting, to get a better view." },
     { when: (s)=>!s.flags["met_marit"], show: "marit" },

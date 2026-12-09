@@ -18,7 +18,7 @@ Mittags auf dem Quad bittet Teobalt Rowan um vier Minuten für ein „logistisch
 
 ## Festgelegt
 - Teobalt steht Tag 4–5, 12:00–14:00 auf dem Quad (`tf_stage` 1, frühestens am Tag nach `tf_notice`).
-- Einstieg je nach `tf_notice`: `tf_pointed` („I have spent two evenings on the question“), `tf_teased` (Aufschreiben ist doch nicht dasselbe wie Fragen), `tf_silent` (sein Zimmergenosse Park Jun-ho hat die Liste mit „Column G?“ zurückgegeben; setzt ggf. REL junho–teobalt, Jun-ho weiß von der goldenen Spalte).
+- Einstieg je nach `tf_notice`: `tf_pointed` („I have spent an evening / two evenings / three evenings on the question“, je nach Tagen seit `tf_notice`), `tf_teased` (Aufschreiben ist doch nicht dasselbe wie Fragen), `tf_silent` (sein Zimmergenosse Park Jun-ho hat die Liste mit „Column G?“ zurückgegeben; setzt ggf. REL junho–teobalt, Jun-ho weiß von der goldenen Spalte).
 - Teobalt: „I appear to be — fond of somebody.“ Rowan nennt Freddie oder lässt ihn den Namen selbst sagen (er schafft „Freddie“ laut kaum).
 - Der Plan: PLAN FOR AN ACCIDENTAL MEETING (v. 4): 06:38 am Strand, 06:40 das Schwimmen bemerken, 06:41 Wassertemperatur (24°). Anhang A für Regen, Anhang B („IF SHE SPEAKS FIRST“) ist leer – „She always speaks first. She speaks first from underwater.“
 - Ausgänge: `tf_helped` – Rowan schreibt Anhang B in Orange („orange is for ordinary“; es gibt keine Farbe für Hoffnung): 1. Answer her. 2. Ask what she found. 3. Tell her the time. Teobalt bringt deshalb zwei Stoppuhren mit. `tf_talk` – Plan gefaltet in die Manteltasche, „a note not to make notes“. `tf_discouraged` – „DEFERRED“ in Grau quer über den Plan; das ist das Einzige, was er nicht messen kann.
@@ -30,7 +30,6 @@ Mittags auf dem Quad bittet Teobalt Rowan um vier Minuten für ein „logistisch
 Trocken und rührend: Teobalts Ordnungsliebe stößt auf etwas Unmessbares. Kleine Gags (Möwe, Zeitrechnung), am Ende Marit als lauter Kommentar mit leisem Kern.
 
 ## Offene Fäden
-- „Two evenings“ stimmt nur, wenn zwischen `tf_notice` und `tf_advice` zwei Abende liegen.
 - Marits Alias „orange bows“ widerspricht den Emaille-Flammenclips anderswo.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->

@@ -1706,7 +1706,7 @@ scene("chat_freya_ferry", {
             TELL("freya", "rowan_x_hands_shake"),
             { say: "freya", text: "\"A man who says when it is enough. Noted, and liked.\"" },
             LEARN("freya_like_2"),
-            { say: "freya", text: "\"Then I drink for both.\" The cap goes up towards the sky, and the book stays exactly where it is. \"To whoever bolted this bench to the deck. Nobody has ever thanked him.\"" },
+            { say: "freya", text: "\"Then I drink for both.\" The cap goes up toward the sky, and the book stays exactly where it is. \"To whoever bolted this bench to the deck. Nobody has ever thanked him.\"" },
             LEARN("freya_habit"),
             AFF("freya", 2, "Said when it was enough")
           ] }
@@ -1993,7 +1993,7 @@ scene("row_b2", {
     { when: (s)=>!s.flags["b2_knew_freya"] && !!s.flags["supper_done"], ...LEARN("freya_4", "freya_x_night_owl") },
     { when: (s)=>!s.flags["b2_knew_freya"] && !!s.flags["supper_done"], ...TELL("freya", "rowan_x_bungalow7") },
     { when: (s)=>!!s.flags["b2_knew_freya"] && !s.flags["supper_done"], say: "freya", text: "\"So they have put you on the row as well. Good. It is not my hour yet, Rowan. Tonight.\"" },
-    { when: (s)=>!!s.flags["b2_knew_freya"] && !!s.flags["supper_done"], say: "freya", text: "\"You survived the stew. Good. It is getting towards my hour, Rowan.\"" },
+    { when: (s)=>!!s.flags["b2_knew_freya"] && !!s.flags["supper_done"], say: "freya", text: "\"You survived the stew. Good. It is getting toward my hour, Rowan.\"" },
     MET("freya", "Freya Nordlicht"),
     { flag: "freya_said_wicked" },
     { when: (s)=>!s.flags["b2_knew_trixie"] && !!s.flags["supper_done"], say: "trixie", text: "\"Hello! It's Seven! Bungalow seven! This is Belinda. She's on my finger. Don't swat.\" A gap-toothed grin. \"Hold still, there's a lady on your collar. There! Off she goes.\"" },

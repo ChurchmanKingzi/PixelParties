@@ -96,7 +96,7 @@ scene("ferry_magnus", {
         { say: "rowan", text: "\"Forty-one. You counted.\"" },
         { say: "magnus", text: "\"I did not *count*. Counting is what one does with sheep. I filed.\"" },
         { say: "rowan", text: "\"What's the difference?\"" },
-        { say: "magnus", text: "\"A file has dates.\" He turns the tablet a quarter-inch towards himself, in case you were thinking of looking. \"And you still have not said whether you remember one of them.\"" },
+        { say: "magnus", text: "\"A file has dates.\" He turns the tablet a quarter-inch toward himself, in case you were thinking of looking. \"And you still have not said whether you remember one of them.\"" },
         { say: "rowan", text: "\"Not one by name. I'd know your turns if I saw them.\"" },
         { say: "magnus", text: "\"…That is either an insult or the opposite. I'll decide tonight.\"" }
       ] }
@@ -933,7 +933,7 @@ scene("ferry_livvie", {
       ] },
       { text: "\"What's on the list you're running now?\"", steps: [
         { say: "rowan", text: "\"What's on the list you're running now?\"" },
-        { say: "livvie", text: "\"This one?\" She tilts the clipboard a careful inch towards you. \"Rolls.\"" }
+        { say: "livvie", text: "\"This one?\" She tilts the clipboard a careful inch toward you. \"Rolls.\"" }
       ] }
     ] },
     { say: "livvie", text: "\"Thirty-four since the harbor. Three coins each, that's a hundred and two, and that tray never cost her more than twelve.\"" },
@@ -1118,7 +1118,7 @@ scene("chat_livvie", {
             { when: (s)=>!(s.day===1 && s.minutes<645), say: "livvie", text: "\"Unsleeved, in a coat pocket, in this heat? Less every minute.\"" },
             { say: "livvie", text: "\"Can't say more than that without seeing inside. I don't price a box.\"" },
             { choice: [
-              { text: "Open the box and tilt it towards her.", steps: [
+              { text: "Open the box and tilt it toward her.", steps: [
                 { text: "She does not touch. She reads the edges and the face card the way she reads a column, and the pencil stops." },
                 { say: "livvie", text: "\"…They're commons.\" Then, fast: \"Sorry. That's not a price, that's just what they are. All of them, aren't they? Every one. And new. The edges haven't even gone soft.\"" },
                 { when: (s)=>Object.keys(s.flags).filter((k)=>k.indexOf("deck_remark_")===0 && s.flags[k]).length >= 2, say: "rowan", text: "\"So I keep being told.\"" },
@@ -1634,7 +1634,7 @@ scene("ferry_eloise", {
         AFF("eloise", 1, "Stayed anyway")
       ] }
     ] },
-    { text: "She turns the huge book a little towards you. In the corner, by a few slanting lines that must be the stairs, there is a smear of gray-green among all the jacket colors, with one pink-gold dot for an ear." },
+    { text: "She turns the huge book a little toward you. In the corner, by a few slanting lines that must be the stairs, there is a smear of gray-green among all the jacket colors, with one pink-gold dot for an ear." },
     { say: "eloise", alias: "Girl in a red beret", text: "\"That's you. You were the only thing in here that wasn't red or gold or black. I had to mix you specially.\"" },
     { choice: [
       { text: "\"That's how the stairs felt. Everyone a color, and me the wrong one.\"", steps: [

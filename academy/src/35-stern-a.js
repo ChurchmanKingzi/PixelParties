@@ -167,7 +167,7 @@ scene("ferry_jessica", {
       { text: "\"I've a message from the rail. He says hello. Or that he said nothing. He left the choice to me.\"", hint: "From Ashton", when: (s)=>!!s.flags["ashton_sent_hello"] && !s.flags["jessica_got_hello"], steps: [
         { say: "rowan", text: "\"I've a message from the rail. He says hello. Or that he said nothing. He left the choice to me.\"" },
         { say: "jessica", text: "\"And you have delivered both, which is the only honest way to do it.\"" },
-        { text: "For the first time she glances, very briefly, towards the rail. Thirty feet away a rose is lowered an inch." },
+        { text: "For the first time she glances, very briefly, toward the rail. Thirty feet away a rose is lowered an inch." },
         { say: "jessica", text: "\"Tell him — no. Tell him nothing. He will make a great deal more of nothing than of anything I could say.\"" },
         { choice: [
           { text: "\"That's a little cruel.\"", steps: [

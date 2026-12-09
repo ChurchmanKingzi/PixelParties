@@ -524,7 +524,7 @@ scene("chat_georgie", {
             { say: "georgie", text: "\"She'd want the one with the window. She's called Ember. She's been to nationals twice.\"" },
             LEARN("georgie_2"),
             { when: ABOARD, show: "pippa" },
-            { when: ABOARD, text: "Pippa, passing, reaches for the plush to tilt it towards the light." },
+            { when: ABOARD, text: "Pippa, passing, reaches for the plush to tilt it toward the light." },
             { when: ABOARD, say: "georgie", text: "\"Not by the wing.\"" },
             { when: ABOARD, text: "It comes out exactly like *slower clumps*. Pippa's hand changes course at once and takes the dragon round the middle, very respectfully." },
             { when: ABOARD, say: "pippa", text: "\"Sorry, Ember.\"" },
