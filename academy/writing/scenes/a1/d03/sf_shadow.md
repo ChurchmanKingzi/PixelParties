@@ -34,8 +34,8 @@ Sanfte Slapstick-Komödie auf einem vollen Platz: Sammys zwei Stimmen, Marits Ko
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1373 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `sf_shadow` — 43-sammy-fiona.js:51 · ~1373 Wörter
+**Code-Szenen** (1, zusammen ~1376 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `sf_shadow` — 43-sammy-fiona.js:51 · ~1376 Wörter
 
 **Auslöser:**
 - Ereignis `pp_sf_shadow` → `sf_shadow`, Tag 3 14:30–16:30
@@ -58,7 +58,7 @@ Sanfte Slapstick-Komödie auf einem vollen Platz: Sammys zwei Stimmen, Marits Ko
   - „Look anyway.“
   - „"Sammy. Are you following Fiona?"“
 - Auswahl
-  - „"Sammy. Have you got a crush on her?"“ → Affection sammy +1 (Asked me straight); Notiz sammy: „Says he does not fancy Fiona: she is like a card he did not know he was allowed to play, …“; Rowan erfährt sammy_x_admires_fiona („He admires Fiona's whole way of being and wants to know how she does it; h…
+  - „"Sammy. Have you got a crush on her?"“ → Affection sammy +1 (Asked me straight); Notiz sammy: „Says he does not have a crush on Fiona: she is like a card he did not know he was allowed…“; Rowan erfährt sammy_x_admires_fiona („He admires Fiona's whole way of being and wants to know how she does it; h…
   - „"Why her?"“ → Notiz sammy: „Admires Fiona Blackwood: he thinks she is the real thing he is only pretending to be.“; Rowan erfährt sammy_x_admires_fiona („He admires Fiona's whole way of being and wants to know how she does it; he insists it is…“)
   - „"She's putting it on too, you know. Same as you."“ (nur wenn fiona_slip) → Notiz sammy: „Thinks that if Fiona's manner is an act, she has worn it so long it has grown on, like iv…“; Rowan erfährt sammy_x_admires_fiona („He admires Fiona's whole way of being and wants to know how she does it; he insists it is…“)
 - Auswahl [Option „"Go over and say hello. In the other voice."“]

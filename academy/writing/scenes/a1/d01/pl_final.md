@@ -37,7 +37,7 @@ Erleichterung und Ernüchterung zugleich („Congratulations, you exist. On pape
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~636 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pl_final` — 47-placement-afternoon.js:2170 · ~636 Wörter
+- `pl_final` — 47-placement-afternoon.js:2175 · ~636 Wörter
 
 **Auslöser:**
 - Ereignis `pl_final` → `pl_final`, Tag 1

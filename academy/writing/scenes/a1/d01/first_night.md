@@ -47,7 +47,7 @@ Leise, zärtlich, komisch; die erste echte Nähe unter den Mitbewohnern. Musik �
 
 **Entscheidungen des Spielers:**
 - Auswahl
-  - „"They did, honestly. My hands shook the whole time."“
+  - „"I was, honestly. My hands shook the whole time."“
   - „"It was fine, really. I've done harder things."“
   - „"Were you, Nathan? Scared, I mean?"“
 

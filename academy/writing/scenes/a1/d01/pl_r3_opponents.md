@@ -32,16 +32,16 @@ Erschöpfte Bilanz, leicht feierlich; die Danach-Szenen schon gelöst.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (9, zusammen ~1117 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pl3_opp` — 47-placement-afternoon.js:2064 · ~247 Wörter
-- `pl3_rana` — 47-placement-afternoon.js:2076 · ~68 Wörter
-- `pl3_tomi` — 47-placement-afternoon.js:2090 · ~36 Wörter
-- `pl3_nathan` — 47-placement-afternoon.js:2103 · ~37 Wörter
-- `pl3_inya` — 47-placement-afternoon.js:2120 · ~309 Wörter
-- `pl3_georgie` — 47-placement-afternoon.js:2234 · ~158 Wörter
-- `pl3_branden` — 47-placement-afternoon.js:2267 · ~92 Wörter
-- `pl3_ashton` — 47-placement-afternoon.js:2289 · ~99 Wörter
-- `pl3_jessica` — 47-placement-afternoon.js:2304 · ~71 Wörter
+**Code-Szenen** (9, zusammen ~1120 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `pl3_opp` — 47-placement-afternoon.js:2069 · ~247 Wörter
+- `pl3_rana` — 47-placement-afternoon.js:2081 · ~68 Wörter
+- `pl3_tomi` — 47-placement-afternoon.js:2095 · ~36 Wörter
+- `pl3_nathan` — 47-placement-afternoon.js:2108 · ~37 Wörter
+- `pl3_inya` — 47-placement-afternoon.js:2125 · ~309 Wörter
+- `pl3_georgie` — 47-placement-afternoon.js:2239 · ~158 Wörter
+- `pl3_branden` — 47-placement-afternoon.js:2272 · ~92 Wörter
+- `pl3_ashton` — 47-placement-afternoon.js:2294 · ~102 Wörter
+- `pl3_jessica` — 47-placement-afternoon.js:2309 · ~71 Wörter
 
 **Auslöser:**
 - Platz `trial_dome` (baylee) → `pl3_opp`

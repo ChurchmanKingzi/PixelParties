@@ -32,7 +32,7 @@ Trockener Humor ("Ed told me. Twice."), Komplizenschaft.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~87 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_gw_viktor` — 58-arc1-inside.js:706 · ~87 Wörter
+- `umb_gw_viktor` — 58-arc1-inside.js:707 · ~87 Wörter
 
 **Auslöser:**
 - Ereignis `umb_gw_viktor` → `umb_gw_viktor`, Tag 22 15:00–20:30

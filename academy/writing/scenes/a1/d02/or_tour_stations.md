@@ -109,9 +109,8 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (19, zusammen ~7737 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (18, zusammen ~7044 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `or_s_fountain` — 51-orientation-tours.js:506 · ~1248 Wörter
-- `or_umbra` — 51-orientation-tours.js:620 · ~693 Wörter
 - `or_s_arcade` — 51-orientation-tours.js:682 · ~505 Wörter
 - `or_s_library` — 51-orientation-tours.js:722 · ~488 Wörter
 - `or_s_arena` — 51-orientation-tours.js:758 · ~800 Wörter
@@ -138,18 +137,13 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
 - `or_charter_signed` ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“)
 - `or_fetched` ← `or_fetch` (Tag 2, „Nathan oder der Wagen holt Rowan zur Tour“)
 - `or_tour_started` ← (Motor/Hülle oder nie gesetzt)
-- `ort_free_used` ← (Motor/Hülle oder nie gesetzt)
 - `ort_viktor` ← (Motor/Hülle oder nie gesetzt)
+- `ort_free_used` ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
 - `or_s_fountain` Auswahl
   - „"Here."“
   - „Raise a hand.“
-- `or_umbra` Auswahl
-  - „"Who's it being done up for?"“ → $or_umbra_pick = "ask"; Affection tavita +1 (Asked straight)
-  - „"We could just look from the fence." (Back Ed up.)“ → $or_umbra_pick = "fence"; Affection ed +1 (Backed him up); Rowan erfährt tavita_habit („'First one's free' — a warning in place of a slip“), tavita_2 („He gives everybody one warning before a slip, and remembers who has had theirs.“); Affection tavita -1 (Egg…
-  - „"Why shut the rarest house for nine years, and open it now?"“ (nur wenn !!V(s, "ort_rh_wait")) → $or_umbra_pick = "rarity"
-  - „Say nothing. Watch the house.“ → $or_umbra_pick = "watch"; Rowan erfährt rowan_x_watched_umbra („On the tour he stood and studied Umbra House while the others talked.“)
 - `or_s_arcade` Auswahl
   - „"Ten on 'somebody'."“ (nur wenn (s.coins || 0) >= 10) → $ort_bet = "some"; Rowan erfährt tomi_x_tour_book („On the orientation tour he ran a book on whether somebody from the Commons would go missi…“)
   - „"Ten on 'nobody'."“ (nur wenn (s.coins || 0) >= 10) → $ort_bet = "none"; Rowan erfährt tomi_x_tour_book („On the orientation tour he ran a book on whether somebody from the Commons would go missi…“)
@@ -227,16 +221,6 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
 - Rowan erfährt tavita_x_tour_guide („He led the Commons first-years round the campus on Orientation Day and counted heads at e…“), tavita_x_counts_once („On Orientation Day he counted the Commons once, at the fountain at eleven, waited ten min…“) (`or_s_fountain`)
 - Rowan erfährt silas_x_bell_fast („He sets the campus bell, which has run two minutes fast for thirty years; nobody has aske…“) (`or_s_fountain`)
 - Rowan erfährt leona_x_fire_exits („On the orientation tour she counted eleven fire exits in the Lecture Hall building; the p…“) (`or_s_fountain`)
-- +or_umbra_seen (`or_umbra`)
-- Rowan erfährt tavita_x_umbra („On the orientation tour he pointed out Umbra House on the north ridge: shut nine years fo…“) (`or_umbra`)
-- Rowan erfährt teobalt_x_rarity_houses („He noticed that the houses are named up the rarity table, Commons, Rare, Spectral, Umbra,…“) — wenn !!V(s, "ort_rh_wait") (`or_umbra`)
-- Rowan erfährt silas_dislike_6 („Anyone rattling the Umbra padlock“), ed_4 („He cannot hear a warning without wanting to go and look.“) (`or_umbra`)
-- Rowan erfährt nathan_x_haunted_theory („He believes the story that a whole class went up to Umbra House one night and never came …“) (`or_umbra`)
-- Rowan erfährt baylee_x_roof_straight („He looked at Umbra House from the Quad and said the roof was straight: "Damage sags."“) (`or_umbra`)
-- Rowan erfährt noor_x_undated_line („She noticed that Umbra House is struck through on the map in the Charter notes, and that …“) — wenn !!V(s, "ort_rh_wait") (`or_umbra`)
-- +or_inya_green_door (`or_umbra`)
-- Rowan erfährt inya_x_green_door („On the tour she said Umbra House's door used to be green, then said she had seen it in th…“) (`or_umbra`)
-- Rowan erfährt tomi_x_umbra_book („He opened a book on which first-year would be first through the Umbra House fence: Ed at …“) (`or_umbra`)
 - Rowan erfährt cati_1 („She runs the mail window at the back of the Campus Store and carries the sack up from eve…“), cati_x_mail_deadline („Letters for the next ferry have to be in her box by the evening before; after supper they…“) (`or_s_arcade`)
 - Rowan erfährt imara_1 („She is the council's treasurer: club grants, fines, event budgets and every paid posting …“), imara_x_pay_table („Pay for job-board work is counted out at her table, and only against a signed slip.“) (`or_s_arcade`)
 - Rowan erfährt livvie_1 („She is on every sign-up sheet on the job board, sometimes twice.“) (`or_s_arcade`)
@@ -272,16 +256,10 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
 - Rowan erfährt rowan_x_tour_quiz („He answered all three of Tavita's questions at the end of the orientation tour and won th…“) — wenn Q(s) === 3 (`or_s_end`)
 - Rowan erfährt rox_x_arena_practice („Battle Team practice is in the Great Arena on weekdays from three to six; the stands are …“), lilia_x_abroad_orientation („In the first week of term she was abroad, playing a tournament; she missed Orientation an…“) (`or_s_end`)
 
-**Figuren (Anzahl Redezeilen):** tavita (108), ed (15), nathan (12), tomi (12), viktor (10), inya (9), camille (6), pilar (5), maisie (5), rox (5), baylee (4), hedda (3), sebastian (3), dmitri (3), fiona (3), shirin (3), gideon (3), helical (3), leona (2), livvie (2), teobalt (2), tobias (2), freya (2), zeynep (2), wren (2), sammy (2), noor (1), cati (1), imara (1), branden (1), rana (1), trixie (1), bex (0)
+**Figuren (Anzahl Redezeilen):** tavita (100), ed (11), viktor (10), tomi (7), inya (7), nathan (6), camille (6), maisie (5), rox (5), pilar (4), hedda (3), sebastian (3), dmitri (3), fiona (3), shirin (3), gideon (3), helical (3), leona (2), livvie (2), tobias (2), freya (2), zeynep (2), wren (2), sammy (2), baylee (2), cati (1), imara (1), branden (1), rana (1), trixie (1), bex (0)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `leona_x_fire_exits` („On the orientation tour she counted eleven fire exits in the Lecture …“) → `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“)
-- `or_umbra_seen` → `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“), `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“), `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“), Freetime teobalt, Logik in 56-arc1-closed.js, Logik in 58-arc1-inside.js
-- weiß `tavita_x_umbra` („On the orientation tour he pointed out Umbra House on the north ridge…“) → `umb_vicar_walk` (Tag 3–26, „Der Morgenrundgang der Kanzlerin“)
-- weiß `teobalt_x_rarity_houses` („He noticed that the houses are named up the rarity table, Commons, Ra…“) → `umb_teobalt_roof` (Tag 4–7, „Level, level, level“)
-- weiß `silas_dislike_6` („Anyone rattling the Umbra padlock“) → `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“)
-- weiß `baylee_x_roof_straight` („He looked at Umbra House from the Quad and said the roof was straight…“) → `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“), `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“)
-- `or_inya_green_door` → Freetime inya
 - weiß `ed_x_arena_ledge` („On the orientation tour he climbed onto the ledge under the Great Are…“) → Freetime ed
 - weiß `camille_x_barley_sugar` („She keeps a jar of barley sugar on the infirmary desk and offers it t…“) → Freetime leona
 <!-- GEN:END -->

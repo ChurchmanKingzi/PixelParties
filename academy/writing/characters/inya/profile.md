@@ -112,7 +112,7 @@ Alle neu, englisch, für Freetime ab Woche 2:
 
 **Stammdaten (Bibel):** 18 J. · f · CP · commons B3 · Deck „Hop & Pop (bunnies)“ · romanceable
 
-### Auftritte in erzählten Szenen (39)
+### Auftritte in erzählten Szenen (40)
 
 - Tag 1 09:30 · `inya_finds_rowan` (spine/skippable, 13 Zeilen) — Um halb zehn hat Inya alle anderen gefragt und von allen „after docking“ gehört; sie marschiert zu Rowan, wo immer er an Bord ist, und verlangt, dass er sich s…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 15 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -128,7 +128,7 @@ Alle neu, englisch, für Freetime ab Woche 2:
 - Tag 1 · `table_inya_vs_gideon` (spine/branch, 6 Zeilen) — Inya hat sich ihren Platz verdient (durch einen Sieg über Rowan oder durch seine Fürsprache) und spielt Gideon um die vier Koffer, Rowan zwei Bänke entfernt. K…
 - Tag 1 · `lounge_first` (spine/optional, 15 Zeilen) — Rowan steigt zum ersten Mal in die Lounge hinab und gerät mitten in den Streit am einzigen echten Kartentisch: Gideon verweigert der grauen Kragenträgerin Inya…
 - Tag 1 · `inya_rolls` (character/optional, 10 Zeilen) — Nach dem Bankspiel um die Zimtschnecken (`inya_rematch`) zahlt der Verlierer an der Galley-Luke sechs Smug Coins, und Rowan und Inya essen unter dem Fenster mi…
-- Tag 2 11:00 · `or_tour_stations` (spine/mandatory, 9 Zeilen) — Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, der jeden Namen aufruft („Seventeen of eighteen“, Hale fehlt). Die Quad-Runde en…
+- Tag 2 11:00 · `or_tour_stations` (spine/mandatory, 7 Zeilen) — Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, der jeden Namen aufruft („Seventeen of eighteen“, Hale fehlt). Die Quad-Runde en…
 - Tag 2 15:00 · `bt_practice` (spine/skippable, 4 Zeilen) — In der Great Arena stellt Gani über die Lautsprecher das Battle Team vor, jedes Mitglied mit Deck und Hologramm. Lilia Mann ist nur ein leerer Scheinwerfer mit…
 - Tag 2 15:50 · `rl_start` (spine/mandatory, 9 Zeilen) — Um 15:50 holt Inya Rowan ab, von den Terraces, vom Campus oder aus der Stadt, denn sie will die Rallye gewinnen. Auf dem Market Square erklären Bürgermeister P…
 - Tag 2 · `rl_teammates` (spine/optional, 11 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
@@ -139,7 +139,7 @@ Alle neu, englisch, für Freetime ab Woche 2:
 - Tag 5 20:15 · `bf_duels` (spine/skippable, 4 Zeilen) — Teobalt läutet die Feuerschein-Duelle ein: keine Hologramme, keine Uhr, keine Rangliste, „Winner stays“. Inya hält die große Planke sechs Spiele lang, bis Gide…
 - Tag 11 19:30 · `mn_inya` (character/branch, 18 Zeilen) — Inya sitzt mit der Deckbox auf dem grünen Sofa, weil Livvie ihr Ranked am Donnerstag verbietet, bis sie einen ganzen Film gesehen hat. Im Dunkeln teilt sie vie…
 - Tag 11 20:00 · `mn_film` (spine/skippable, 5 Zeilen) — Licht aus: ein schwarz-weißer Piratenfilm mit Modellschiff. Marit kommentiert, bis ein Kissen sie trifft (von Rowan oder von Inya), die Rolle springt und Bex b…
-- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_watch`, `pl_r3_watch`, `table_settle`, `day2_morning`, `day2_walk`, `or_tour`, `or_lunch_tables`, `bt_fetch`, `rl_auction`, `or_tour_commons_talks`, `bf_round`, `nm_band`, `umb_storm`
+- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_watch`, `pl_r3_watch`, `table_settle`, `day2_morning`, `day2_walk`, `or_tour`, `or_umbra`, `or_lunch_tables`, `bt_fetch`, `rl_auction`, `or_tour_commons_talks`, `bf_round`, `nm_band`, `umb_storm`
 
 ### Kennenlernen (`met_inya`)
 
@@ -188,7 +188,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `inya_x_cushion_thrower` [event] At the first Movie Night she was the one who threw the cushion that silenced Marit. — *möglich*: `mn_film` (Tag 11, „Der Piratenfilm“) [wenn nicht !!mn_late › wenn !mn_cushion_rowan]
 - `inya_x_dance_off_sunny` [event] At the Bonfire Mixer she challenged Sunny to a dance-off, lost by a mile knee-deep in the shallows, and booked a rematch on dry land. — *möglich*: `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [wenn !f(s)]
 - `inya_x_ferry_gideon` [event] How her game against Gideon at the ferry lounge table went, and who carried the four cases. — *möglich*: `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn nicht !(inya_has_tip)]; `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn !(inya_has_tip)]
-- `inya_x_green_door` [event] On the tour she said Umbra House's door used to be green, then said she had seen it in the brochure. — **sicher**: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
+- `inya_x_green_door` [event] On the tour she said Umbra House's door used to be green, then said she had seen it in the brochure. — **sicher**: `or_umbra` (Tag 2, „Der Blick auf Umbra House am Ende der Quad-Runde“)
 - `inya_x_lost_gideon_ferry` [event] She lost to Gideon at the ferry table and carried his four cases herself, letting nobody help. — *möglich*: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn !(ferry_table_lost) › wenn !(ferry_inya_won) › wenn !(ferry_table_won) › w…]
 - `inya_x_placement` [event] She went 3–0 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn nicht Y3(s) === "nathan"]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn nicht pl_enc_inya]; Freetime inya [wenn nicht !!s.flags[SEEN(id, e)]]
 - `inya_x_placement_r1` [event] She beat Anni in her first placement game. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [Option „"What's the book saying?"“ › wenn PL_OVER(s, "inya", 1)]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_inya_seen › wenn !s.flags["met_" + id]]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_inya_seen]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_anni_seen]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht pl2_inya_seen]
@@ -443,7 +443,7 @@ Arc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who m
 - `mn_inya_overboard` ← `mn_inya` (Tag 11, „Neben Inya im Kino“) → `mn_inya` (Tag 11, „Neben Inya im Kino“)
 - `mn_inya_teased` ← `mn_inya` (Tag 11, „Neben Inya im Kino“) → `mn_inya` (Tag 11, „Neben Inya im Kino“)
 - `nm_bet_inya` ← `nm_band` (Tag 6, „Blaskapelle und Ringwerfen“) → nirgends gelesen
-- `or_inya_green_door` ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) → Freetime inya
+- `or_inya_green_door` ← `or_umbra` (Tag 2, „Der Blick auf Umbra House am Ende der Quad-Runde“) → Freetime inya
 - `pl_enc_inya` ← `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) → `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“)
 - `rel_georgie_inya` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) → nirgends gelesen
 - `rel_inya_livvie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen

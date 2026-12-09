@@ -94,7 +94,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | beach | 7 | `Grund` | 25 | 4 | 0 | **0** | 6 Fakten |
 | week2 | ab 8 | `Grund` | 30 | 6 | 0 | **0** | 9 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | **fehlt** | | | | | |
-| ambient | — | `Grund` | 6 | 0 | 0 | **0** | 4 Fakten |
+| ambient | — | `Grund` | 7 | 0 | 0 | **0** | 4 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
 | week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | **keine eigenen** | | | | |
 

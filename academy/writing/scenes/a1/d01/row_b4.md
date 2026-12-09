@@ -35,10 +35,10 @@ Gemütlich-chaotische Werkstatt-Atmosphäre: Maisies Werkeln und Fluchen, Fionas
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~2235 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `row_b4` — 38-rows.js:1569 · ~1036 Wörter
+**Code-Szenen** (3, zusammen ~2239 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `row_b4` — 38-rows.js:1569 · ~1039 Wörter
 - `chat_row_b4` — 38-rows.js:1706 · ~1058 Wörter
-- `row_b4_candle` — 38-rows.js:1887 · ~141 Wörter
+- `row_b4_candle` — 38-rows.js:1887 · ~142 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
@@ -139,7 +139,7 @@ Gemütlich-chaotische Werkstatt-Atmosphäre: Maisies Werkeln und Fluchen, Fionas
 - Affection fiona +2 (Matched her deadpan) (`row_b4_candle`)
 - +chat_fiona_1 (`row_b4_candle`)
 
-**Figuren (Anzahl Redezeilen):** maisie (32), leona (26), fiona (25)
+**Figuren (Anzahl Redezeilen):** maisie (34), leona (26), fiona (25)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `row_b4_seen` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“)

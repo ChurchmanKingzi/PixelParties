@@ -31,8 +31,8 @@ Leise, ein bisschen wehmütig, mit Selbstironie über die Armut der Habseligkeit
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~192 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `room_unpack` — 14-14-day1-commons.js:164 · ~192 Wörter
+**Code-Szenen** (1, zusammen ~211 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `room_unpack` — 14-14-day1-commons.js:164 · ~211 Wörter
 
 **Auslöser:**
 - Platz `commons_room` → `room_unpack`

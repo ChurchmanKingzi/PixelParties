@@ -35,11 +35,11 @@ Ruhig, warm, unaufgeregt; Rafa trägt die Szene mit kurzen, bestimmten Sätzen u
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~2600 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (4, zusammen ~2634 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_rafa` — 36-stern-b.js:1339 · ~727 Wörter
 - `chat_rafa` — 36-stern-b.js:1459 · ~823 Wörter
 - `isle_rafa` — 36-stern-b.js:1814 · ~619 Wörter
-- `chal_rafa` — 46-isle-challenge.js:396 · ~431 Wörter
+- `chal_rafa` — 46-isle-challenge.js:396 · ~465 Wörter
 
 **Auslöser:**
 - Platz `ferry_stern` (rafa) → `ferry_rafa`
@@ -129,7 +129,7 @@ Ruhig, warm, unaufgeregt; Rafa trägt die Szene mit kurzen, bestimmten Sätzen u
   - „Leave him to the peppers.“
 - `chal_rafa` Auswahl [wenn nicht !!s.flags[P + "_done"] › wenn nicht rafa_chopped_together › wenn nicht s.minut…]
   - „Take a knife and help with the prep.“ (nur wenn { const k = w && w.stake; if (!k) return true; if (k.coins && (s.coins || 0) < k.coins) return false; if (k.card && !OW…) → +rafa_chopped_together; Affection rafa +1 (Chopped for his game)
-  - „"Make that double!"“ (nur wenn WAGER_EV(a, s) && WAGER_EV(b, s))
+  - „"Make that double!"“ (nur wenn WAGER_EV(a, s) && WAGER_EV(b, s)) → +rafa_chopped_together; Affection rafa +1 (Chopped for his game)
   - „"I'll leave you to the prep."“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
@@ -171,7 +171,7 @@ Ruhig, warm, unaufgeregt; Rafa trägt die Szene mit kurzen, bestimmten Sätzen u
 - +chal_rafa_no — wenn !!s.flags[P + "_done"] (`chal_rafa`)
 - Rowan erfährt rafa_dislike_1 („Skipped meals“) — wenn nicht !!s.flags[P + "_done"] (`chal_rafa`)
 
-**Figuren (Anzahl Redezeilen):** rafa (80), odalys (3), baylee (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** rafa (80), odalys (4), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `rafa_fed_rowan` → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), Freetime rafa

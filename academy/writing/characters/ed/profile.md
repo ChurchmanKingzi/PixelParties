@@ -123,13 +123,14 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
 
 **Stammdaten (Bibel):** 18 J. · m · CP · commons B5 · Deck „Monkee Rodeo (Monkees)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (23)
+### Auftritte in erzählten Szenen (24)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 8 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_opponents` (spine/optional, 8 Zeilen) — Zwischen Runde 1 und 2 stehen die fertigen Spielerinnen und Spieler vor und in den Domes. Rowan spricht mit Rox, Rana, Tomi, Hedda, Inya, Ed und anderen; Natha…
 - Tag 1 15:24 · `pl_r3_watch` (spine/optional, 3 Zeilen) — Zuschau- und Danach-Szenen für alle Tische der Runde 3 (viele alternative Paarungen je nach Ast).
 - Tag 1 · `meet_ed` (character/optional, 124 Zeilen) — Am Bug hängt ein Junge mit Cowboyhut an einer Hand über dem Meer und will in den Krater hinuntersteigen: Rowan lernt Ed Venture kennen, Ranchkind, furchtlos, m…
-- Tag 2 11:00 · `or_tour_stations` (spine/mandatory, 15 Zeilen) — Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, der jeden Namen aufruft („Seventeen of eighteen“, Hale fehlt). Die Quad-Runde en…
+- Tag 2 11:00 · `or_tour_stations` (spine/mandatory, 11 Zeilen) — Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, der jeden Namen aufruft („Seventeen of eighteen“, Hale fehlt). Die Quad-Runde en…
+- Tag 2 11:10 · `or_umbra` (main/mandatory, 4 Zeilen) — Letzte Station der Quad-Runde: Tavita dreht die Commons-Gruppe nach Norden. Auf dem Grat steht Umbra House, halb eingerüstet. Tavita nennt es „Building site. K…
 - Tag 2 12:30 · `or_lunch_tables` (spine/branch, 4 Zeilen) — Je nach Tischwahl erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan geht es um Tavita und Eds Umbra-Plan. Bei den Bungalows legt Hedda eine Petition gegen…
 - Tag 4–26 08:00 · `umb_fence` (main/optional, 9 Zeilen) — Rowan steigt den Kammweg hinauf zum Bauzaun um Umbra House: Gerüst an der Südfront, Bautrupp, vernagelte Fenster, ein zurückgebundener Vorhang, ein frisch geöl…
 - Tag 16–18 07:00 · `umb_ed_two_ask` (main/skippable, 5 Zeilen) — Ed stürmt morgens die Stufen von Bungalow 7 hinauf: Expedition Nummer zwei geht nach Umbra House, bei Tageslicht, um drei hinter der Sternwarte, „We just LOOK“…
@@ -169,7 +170,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `ed_1` [trait] He never takes off his cowboy hat, including to sleep and, reportedly, to shower. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Does the hat ever come off?"“ › wenn !chat_ed_3]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.v…]; Freetime ed [wenn nicht !!s.flags[k] › Option „"Go on, then. I'll hold your hat."“]; Freetime ed [wenn nicht !!s.flags[k] › wenn !f(s)]
 - `ed_2` [trait] There is a hand-drawn map over his bunk with red crosses on everything marked DANGER, and ticks on some of them. — *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht isle_tomi_done]; Freetime ed [wenn nicht !!s.flags[k] › wenn !!s.flags[k] › Option „"Or there's no list and s…]
 - `ed_3` [trait] He has been to the infirmary more often than anyone else in the year, and knows the nurse's biscuit tin by heart. — **offen**
-- `ed_4` [trait] He cannot hear a warning without wanting to go and look. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“); *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor › wenn met_ed]; Freetime ed [wenn nicht !s.flags["met_" + id] › wenn at(id, s) === k]; Freetime ed [wenn nicht !!s.flags[k] › Option „"Don't."“]; Freetime ed [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › wenn s.minutes >= 600]
+- `ed_4` [trait] He cannot hear a warning without wanting to go and look. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `or_umbra` (Tag 2, „Der Blick auf Umbra House am Ende der Quad-Runde“); *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor › wenn met_ed]; Freetime ed [wenn nicht !s.flags["met_" + id] › wenn at(id, s) === k]; Freetime ed [wenn nicht !!s.flags[k] › Option „"Don't."“]; Freetime ed [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › wenn s.minutes >= 600]
 - `ed_5` [trait] He grew up on a ranch up on the high plains, and broke his first bone falling off a horse at four. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: Freetime ed [wenn nicht !!s.flags[k] › Option „Test the rope first.“]
 - `ed_6` [trait] He slept straight through the bang on the night the sky lit up, and has never forgiven himself for missing it. — **offen**
 - `ed_7` [trait] He believes, sincerely, that nothing really bad will ever happen to him. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780]
@@ -267,7 +268,7 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
   - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Played in the sand“ [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.v…]
   - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Played in the sand“ [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.v…]
   - +2 `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) „Looked for the bird“ [wenn nicht pl1_ed_seen › Option „Lie down on the bench and look for the bird.“]
-  - +1 `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) „Backed him up“ [Option „"We could just look from the fence." (Back Ed up.)“]
+  - +1 `or_umbra` (Tag 2, „Der Blick auf Umbra House am Ende der Quad-Runde“) „Backed him up“ [Option „"We could just look from the fence." (Back Ed up.)“]
   - -1 `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“) „Wouldn't let me through the fence“ [Option „Walk the fence line.“ › wenn !(s.flags || {})[k] › wenn (s.vars || {}).…]
   - +1 `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) „Signed up for Expedition Number Two“ [Option „"I'm in."“]
   - +1 `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) „Found him a better expedition“ [Option „"Forget the fence. I know a ledge over a waterfall."“ › wenn !!(s.flags…]

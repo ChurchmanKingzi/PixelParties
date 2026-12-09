@@ -56,8 +56,8 @@ Neugieriger Erkundungsgang bei Tageslicht, Komik durch Ed oder Leona; das Haus s
 - `met_leona` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn nicht met_leona]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen › wenn !met_leona]; +6
 - `talk_ed_buddy` ← Freetime ed [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"I'…]
 - `umb_ed_waiting` ← (Motor/Hülle oder nie gesetzt)
-- weiß `baylee_x_roof_straight` („He looked at Umbra House from the Quad and said the roof was straight…“) ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
-- weiß `silas_dislike_6` („Anyone rattling the Umbra padlock“) ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
+- weiß `baylee_x_roof_straight` („He looked at Umbra House from the Quad and said the roof was straight…“) ← `or_umbra` (Tag 2, „Der Blick auf Umbra House am Ende der Quad-Runde“)
+- weiß `silas_dislike_6` („Anyone rattling the Umbra padlock“) ← `or_umbra` (Tag 2, „Der Blick auf Umbra House am Ende der Quad-Runde“)
 
 **Entscheidungen des Spielers:**
 - Auswahl [Option „Walk the fence line.“ › wenn !(s.flags || {})[k] › wenn (s.vars || {}).umb_with =…]

@@ -155,8 +155,8 @@ Noor ist die Person der Insel, die einen Satz zu Ende liest, bevor sie antwortet
 - Tag 1 · `meet_noor` (character/optional, 124 Zeilen) — Auf einer Fensterbank der Lounge, mit einem halben Meter Abstand rundum, liest Noor zum dritten Mal Artikel sieben der Academy Charter. Fragt Rowan sie nach de…
 - Tag 2 12:30 · `or_lunch_tables` (spine/branch, 3 Zeilen) — Je nach Tischwahl erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan geht es um Tavita und Eds Umbra-Plan. Bei den Bungalows legt Hedda eine Petition gegen…
 - Tag 2 · `rl_teammates` (spine/optional, 6 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
-- Tag 18 19:00 · `umb_noor_note` (main/optional, 11 Zeilen) — Donnerstagabend in der Bibliothek: Noor und Jun-ho bilden mit Rowan die Charter Reading Group. Bevor sie Artikel eins lesen, zeigt Noor in einer alten Ausgabe …
-- Kurzauftritte (1–2 Zeilen): `pl_r3_watch`, `or_tour_stations`, `or_tour_rare_tower_talks`, `bf_dance`, `umb_field`, `umb_star_fig`
+- Tag 18 19:00 · `umb_noor_note` (main/optional, 12 Zeilen) — Donnerstagabend in der Bibliothek: Noor und Jun-ho bilden mit Rowan die Charter Reading Group. Bevor sie Artikel eins lesen, zeigt Noor in einer alten Ausgabe …
+- Kurzauftritte (1–2 Zeilen): `pl_r3_watch`, `or_umbra`, `or_tour_rare_tower_talks`, `bf_dance`, `umb_field`, `umb_star_fig`
 
 ### Kennenlernen (`met_noor`)
 
@@ -206,7 +206,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `noor_x_placement_r1` [event] She beat Marit in her first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime noor [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `noor_x_quotes_notices` [event] On the ferry she quoted the gangway notice at two boys and became "the girl who quotes notices." — *möglich*: `meet_noor` (Tag 1, „Noor und Artikel sieben“) [wenn nicht chat_noor_1 && chat_noor_2 && chat_noor_3 && (chat_noor_x || !(s.day…]
 - `noor_x_signed_last` [event] At Orientation she read the whole Charter booklet, every page, while the hall waited, and signed last. — **sicher**: `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“)
-- `noor_x_undated_line` [event] She noticed that Umbra House is struck through on the map in the Charter notes, and that it is the only change in the booklet without a date. — *möglich*: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) [wenn !!V(s, "ort_rh_wait")]
+- `noor_x_undated_line` [event] She noticed that Umbra House is struck through on the map in the Charter notes, and that it is the only change in the booklet without a date. — *möglich*: `or_umbra` (Tag 2, „Der Blick auf Umbra House am Ende der Quad-Runde“) [wenn !!V(s, "ort_rh_wait")]
 - `noor_x_article_four` [opinion] She thinks the Commons' laughter at supper is a better argument for the Charter's promise that every dorm is equal than the Charter itself. — *möglich*: Freetime noor [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `noor_x_article7_exceptions` [opinion] She noticed that the Chancellor's "no exceptions" is contradicted by article seven, which has two. — *möglich*: `meet_noor` (Tag 1, „Noor und Artikel sieben“) [wenn nicht isle_noor_done]
 - `noor_x_declined_rulings` [opinion] At the bonfire she declined two rulings because the players were enjoying not knowing: 'Knowing when not to rule is also judging.' — *möglich*: Freetime noor [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]

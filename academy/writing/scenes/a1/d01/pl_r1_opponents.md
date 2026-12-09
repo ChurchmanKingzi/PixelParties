@@ -33,7 +33,7 @@ Gewusel, Erleichterung und Nervosität gemischt; viele kurze Charaktermomente.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (16, zusammen ~3295 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (16, zusammen ~3335 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `pl1_rox` — 47-placement-afternoon.js:566 · ~133 Wörter
 - `pl1_rana` — 47-placement-afternoon.js:794 · ~441 Wörter
 - `pl1_nathan` — 47-placement-afternoon.js:863 · ~534 Wörter
@@ -46,10 +46,10 @@ Gewusel, Erleichterung und Nervosität gemischt; viele kurze Charaktermomente.
 - `pl1_ed` — 47-placement-afternoon.js:1138 · ~219 Wörter
 - `pl1_tobias` — 47-placement-afternoon.js:1176 · ~95 Wörter
 - `pl1_ashton` — 47-placement-afternoon.js:1206 · ~206 Wörter
-- `pl1_jessica` — 47-placement-afternoon.js:1240 · ~163 Wörter
-- `pl1_fiona` — 47-placement-afternoon.js:1274 · ~135 Wörter
-- `pl1_sammy` — 47-placement-afternoon.js:1306 · ~97 Wörter
-- `pl1_maisie` — 47-placement-afternoon.js:1337 · ~94 Wörter
+- `pl1_jessica` — 47-placement-afternoon.js:1240 · ~203 Wörter
+- `pl1_fiona` — 47-placement-afternoon.js:1279 · ~135 Wörter
+- `pl1_sammy` — 47-placement-afternoon.js:1311 · ~97 Wörter
+- `pl1_maisie` — 47-placement-afternoon.js:1342 · ~94 Wörter
 
 **Auslöser:**
 - Platz `trial_dome` (rox) → `pl1_rox`
@@ -80,6 +80,7 @@ Gewusel, Erleichterung und Nervosität gemischt; viele kurze Charaktermomente.
 - `met_branden` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn nicht met_branden]; `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn nicht isle_branden_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_branden)]; `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); +3
 - weiß `branden_4` („He has asked Georgie for a game at every nationals since he was eight…“) ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn met_branden › wenn met_georgie && !branden_asked_georgie && !cha…]; `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn nicht (chat_branden_1 || !branden_said_champion) && (chat_brande…]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id]]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; +2
 - `met_ashton` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht met_ashton]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht isle_ashton_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_ashton)]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +4
+- `isle_jessica_done` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done]
 - `met_sammy` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [wenn nicht met_sammy]; +6
 - `met_maisie` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) [wenn nicht met_maisie]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen]; +5
 
@@ -125,7 +126,8 @@ Gewusel, Erleichterung und Nervosität gemischt; viele kurze Charaktermomente.
   - „"Look at the cards, not the faces."“ → Rowan erfährt ashton_x_eyes_jessica („He still watches Jessica Montclair when he thinks nobody notices.“); Affection ashton +1 (Gave him back his own advice)
   - „Leave him walking his line.“
 - `pl1_jessica` Auswahl [wenn nicht pl1_jessica_seen]
-  - „"How's the loudspeaker?"“
+  - „"How's the loudspeaker?"“ (nur wenn isle_jessica_done)
+  - „"Is it always this loud out here?"“ (nur wenn !isle_jessica_done)
   - „"Good luck in round two."“
 - `pl1_fiona` Auswahl [wenn nicht pl1_fiona_seen]
   - „"That's Sammy. He'll follow you around now."“ (nur wenn met_sammy) → fiona erfährt von Rowan sammy_x_admires_fiona („He admires Fiona's whole way of being and wants to know how she does it; he insists it is…“)
@@ -197,7 +199,7 @@ Gewusel, Erleichterung und Nervosität gemischt; viele kurze Charaktermomente.
 - weiß von Beziehung ashton–jessica — wenn nicht pl1_ashton_seen (`pl1_ashton`)
 - … und 32 weitere
 
-**Figuren (Anzahl Redezeilen):** nathan (25), branden (20), rana (14), tomi (10), ashton (9), inya (8), ed (8), jessica (8), fiona (8), rox (6), hedda (6), anni (6), tobias (6), sammy (6), maisie (6), freddie (4)
+**Figuren (Anzahl Redezeilen):** nathan (25), branden (20), rana (14), tomi (10), jessica (10), ashton (9), inya (8), ed (8), fiona (8), rox (6), hedda (6), anni (6), tobias (6), sammy (6), maisie (6), freddie (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `rana_4` („Her Cybug list is entirely her own build and nobody on the ladder run…“) → Freetime rana

@@ -74,6 +74,26 @@ Noch nicht geschrieben: Unterricht und Noten, Freshman Cup (Tag 19–20), die ü
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Verlauf des Hauptplots (aus den Karten, Strang `main`)
 
+### Tag 2, 11:10 — Der Blick auf Umbra House am Ende der Quad-Runde (`or_umbra`, Pflicht)
+
+Letzte Station der Quad-Runde: Tavita dreht die Commons-Gruppe nach Norden. Auf dem Grat steht Umbra House, halb eingerüstet. Tavita nennt es „Building site. Keep off.“, die Gruppe liefert Seltenheit, Gerücht, ein gerades Dach und Inyas grüne Tür; bei pünktlichem Start stehen Teobalt und Noor von Rare Hall noch am Becken. Rowan fragt, stachelt Ed an oder schaut nur.
+
+Festgelegt:
+- Flag `or_umbra_seen`. Ein dreistöckiges Haus mit Schieferdach auf dem Nordgrat, halb eingerüstet; oben blitzt etwas wie ein geöffnetes Fenster.
+- Tavita: „Umbra House. The fourth house. Shut nine years; they've been doing it up since the summer. … Building site. Keep off.“ (`tavita_x_umbra`). Mr. Grieve hat den einzigen Schlüssel zum Tor (`silas_dislike_6`, `ed_4`).
+- Nathan: Umbra wie die Seltenheit, die schwarze Kante. Tomi: „Fifteen in ten thousand.“ Nathan wiederholt Tomis Gerücht vom Frühstück (`nathan_x_haunted_theory`).
+- Baylee: „Roof's straight. … Damage sags.“ (`baylee_x_roof_straight`).
+- Inya: „The door used to be green. … In the brochure.“ (`or_inya_green_door`, `inya_x_green_door`).
+- Tomi nimmt Wetten an, wer zuerst durch den Zaun kommt (`tomi_x_umbra_book`).
+- Nur wenn Rare Hall noch am Becken steht (`ort_rh_wait`, pünktlicher Start):
+  - Teobalt: Die Häuser seien nach der Seltenheitstabelle benannt, die oberste Stufe wurde geschlossen und wird jetzt wieder geöffnet, „nobody has said for whom“ (`teobalt_x_rarity_houses`).
+  - Noor: Auf der Karte im Charter-Heft ist Umbra durchgestrichen, als einzige Änderung ohne Datum („That line does not.“, `noor_x_undated_line`). `umb_noor_note` (Tag 18) liest dieses Wissen und erzählt es dann nicht neu.
+- Wahl (`vars.or_umbra_pick`):
+  - `ask`: „Who's it being done up for?“ → Tavita +1.
+  - `fence`: Ed unterstützen → Ed +1, Tavita −1, „First one's free, bro.“ (`ort_free_used`).
+  - `rarity`: nur mit Rare Hall am Becken.
+  - `watch`: Rowan schweigt und beobachtet (`rowan_x_watched_umbra`); Leona schaut genauso.
+
 ### Tag 3–26, 07:00 — Der Morgenrundgang der Kanzlerin (`umb_vicar_walk`, optional)
 
 Werktags um sieben auf dem Quad: Die Kanzlerin geht mit schwarzem Notizbuch die Kolonnade ab und notiert jeden Riss. Am Nordende dreht sie Umbra House auf dem Kamm (Gerüst, Radio, erster Hammer) genau so weit die Schulter zu wie man einem Bekannten ausweicht. Rowan grüßt, fragt nach Umbra House oder schaut nur.
@@ -630,9 +650,9 @@ Donnerstagabend in der Bibliothek: Noor und Jun-ho bilden mit Rowan die Charter 
 Festgelegt:
 - Tag 18 (Do), 19:00–20:30, Bibliothek, Tisch unter dem Westfenster; Karte "CHARTER READING GROUP" ("It is nine articles. You have signed it. Have you read it?").
 - Noor Al-Sayed (Rare Hall, blaues Hijab, Regelbuch kantengenau) stellt sich vor, falls nötig (`met_noor`); Jun-ho mit Karteikarten ("Patch one: …", "An observation: …").
-- Die neue Ausgabe der Notes hat hinten eine Karte, Umbra House ist ohne Datum durchgestrichen (jede andere Änderung hat ein Datum). Vier ältere Drucke; im ältesten fehlt der Strich, aber: "Article Four, Note 2. Amended in the Academy's third year: 'Umbra House is a place no student may enter, and to which no student may be called.'"
+- Die neue Ausgabe der Notes hat hinten eine Karte, Umbra House ist ohne Datum durchgestrichen (jede andere Änderung hat ein Datum). Kennt Rowan das schon vom Brunnen (`noor_x_undated_line` aus `or_umbra`), erzählt Noor es nicht neu („You were at the fountain, I think …“). Vier ältere Drucke; im ältesten fehlt der Strich, aber: "Article Four, Note 2. Amended in the Academy's third year: 'Umbra House is a place no student may enter, and to which no student may be called.'"
 - Einziges namentlich genanntes Gebäude in den Notes. „Called“ heißt in der Charta: herausgefordert. Noor deutet es als Regel gegen Mutproben: "An empty house on a hill is a dare with a roof on." Nicht geändert, obwohl jetzt Gerüst steht ("I asked at the desk."). → `noor_x_article4_note` (Jun-ho Zeuge).
-- „The third year. That's nine years ago.“ → "We're the twelfth intake. Yes." `umb_noor_year`, noor +1. „Why would anybody call a student up there?“ → "I don't know. … I dislike not knowing." „Shall we start on Article One?“ → `umb_noor_read`, noor +1.
+- „The third year. That's nine years ago.“ → "We are the twelfth intake. Yes." `umb_noor_year`, noor +1. „Why would anybody call a student up there?“ → "I do not know. … I dislike not knowing." „Shall we start on Article One?“ → `umb_noor_read`, noor +1.
 - Kanon: Die Akademie ist im zwölften Jahr; ihr drittes Jahr war vor neun Jahren (passt zu Jahrbuch Band drei). `charter_studied` wird NICHT gesetzt (K6). Die Charta bleibt eine Schultradition.
 - Danach liest die Gruppe Artikel eins und zwei; um 20:30 gehen die Lampen aus.
 

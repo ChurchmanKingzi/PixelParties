@@ -38,7 +38,7 @@ Gemütliche Gruselkomödie unter Freunden, Nathan als Zeremonienmeister, Tavita 
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~579 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_ghost_watch` — 58-arc1-inside.js:739 · ~579 Wörter
+- `umb_ghost_watch` — 58-arc1-inside.js:740 · ~579 Wörter
 
 **Auslöser:**
 - Ereignis `umb_gw_quad` → `umb_ghost_watch`, Tag 22 22:00–22:45

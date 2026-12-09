@@ -34,8 +34,8 @@ Freundliche Streber-Komik mit Regelfreude; Noor trägt mit Präzision und kleine
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~522 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_noor_note` — 58-arc1-inside.js:641 · ~522 Wörter
+**Code-Szenen** (1, zusammen ~564 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_noor_note` — 58-arc1-inside.js:641 · ~564 Wörter
 
 **Auslöser:**
 - Ereignis `umb_noor_note` → `umb_noor_note`, Tag 18 19:00–20:30
@@ -43,6 +43,7 @@ Freundliche Streber-Komik mit Regelfreude; Noor trägt mit Präzision und kleine
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `met_noor` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `meet_noor` (Tag 1, „Noor und Artikel sieben“) [wenn nicht met_noor]; `meet_noor` (Tag 1, „Noor und Artikel sieben“) [wenn nicht isle_noor_done › wenn nicht met_noor]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_noor)]; +5
 - `umb_noor_metbefore` ← (Motor/Hülle oder nie gesetzt)
+- weiß `noor_x_undated_line` („She noticed that Umbra House is struck through on the map in the Char…“) ← `or_umbra` (Tag 2, „Der Blick auf Umbra House am Ende der Quad-Runde“) [wenn !!V(s, "ort_rh_wait")]
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -56,7 +57,7 @@ Freundliche Streber-Komik mit Regelfreude; Noor trägt mit Präzision und kleine
 - Rowan erfährt noor_x_article4_note („She found that in its third year the Academy added Umbra House to the Charter notes as a …“)
 - junho bezeugen noor_x_article4_note („She found that in its third year the Academy added Umbra House to the…“)
 
-**Figuren (Anzahl Redezeilen):** noor (11), junho (2)
+**Figuren (Anzahl Redezeilen):** noor (12), junho (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_noor_note` → Logik in 58-arc1-inside.js

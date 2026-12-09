@@ -204,4 +204,5 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `jessica_sat` → Logik in 42-truth-or-dare.js
 - weiß `jessica_like_1` („Being formally invited: a time, a place, a plan“) → Freetime jessica
+- `isle_jessica_done` → `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
 <!-- GEN:END -->

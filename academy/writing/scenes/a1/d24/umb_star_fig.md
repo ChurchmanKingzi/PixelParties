@@ -50,8 +50,8 @@ Schöne, stille Nacht mit leiser Komik (Georgie, Noor, Pippa), in die ein einzig
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~2121 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_stargazing` — 59-arc1-door.js:95 · ~2101 Wörter
+**Code-Szenen** (2, zusammen ~2122 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_stargazing` — 59-arc1-door.js:95 · ~2102 Wörter
 - `umb_star_fig` — 59-arc1-door.js:263 · ~20 Wörter
 
 **Auslöser:**

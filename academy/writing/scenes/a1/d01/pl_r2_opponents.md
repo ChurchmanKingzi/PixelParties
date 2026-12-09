@@ -33,19 +33,19 @@ Wärmer und persönlicher als Pause 1; Ranas Verletzlichkeit steht im Zentrum.
 
 **Code-Szenen** (29, zusammen ~3208 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `pl2_rox` — 47-placement-afternoon.js:595 · ~105 Wörter
-- `pl2_rana` — 47-placement-afternoon.js:1432 · ~313 Wörter
-- `pl2_inya` — 47-placement-afternoon.js:1485 · ~60 Wörter
-- `pl2_nathan` — 47-placement-afternoon.js:1508 · ~244 Wörter
-- `pl2_baylee` — 47-placement-afternoon.js:1547 · ~125 Wörter
-- `pl2_tomi` — 47-placement-afternoon.js:1570 · ~143 Wörter
-- `pl2_livvie` — 47-placement-afternoon.js:1604 · ~124 Wörter
-- `pl2_hedda` — 47-placement-afternoon.js:1629 · ~121 Wörter
-- `pl2_sammy` — 47-placement-afternoon.js:1658 · ~114 Wörter
-- `pl2_trixie` — 47-placement-afternoon.js:1682 · ~78 Wörter
-- `pl2_maisie` — 47-placement-afternoon.js:1701 · ~70 Wörter
-- `pl2_leona` — 47-placement-afternoon.js:1717 · ~155 Wörter
-- `pl2_dmitri` — 47-placement-afternoon.js:1743 · ~89 Wörter
-- `pl2_gideon` — 47-placement-afternoon.js:1758 · ~152 Wörter
+- `pl2_rana` — 47-placement-afternoon.js:1437 · ~313 Wörter
+- `pl2_inya` — 47-placement-afternoon.js:1490 · ~60 Wörter
+- `pl2_nathan` — 47-placement-afternoon.js:1513 · ~244 Wörter
+- `pl2_baylee` — 47-placement-afternoon.js:1552 · ~125 Wörter
+- `pl2_tomi` — 47-placement-afternoon.js:1575 · ~143 Wörter
+- `pl2_livvie` — 47-placement-afternoon.js:1609 · ~124 Wörter
+- `pl2_hedda` — 47-placement-afternoon.js:1634 · ~121 Wörter
+- `pl2_sammy` — 47-placement-afternoon.js:1663 · ~114 Wörter
+- `pl2_trixie` — 47-placement-afternoon.js:1687 · ~78 Wörter
+- `pl2_maisie` — 47-placement-afternoon.js:1706 · ~70 Wörter
+- `pl2_leona` — 47-placement-afternoon.js:1722 · ~155 Wörter
+- `pl2_dmitri` — 47-placement-afternoon.js:1748 · ~89 Wörter
+- `pl2_gideon` — 47-placement-afternoon.js:1763 · ~152 Wörter
 - `pl2_eloise` — 47-placement-afternoon.js · ~30 Wörter
 - `pl2_eberhart` — 47-placement-afternoon.js · ~47 Wörter
 - `pl2_branden` — 47-placement-afternoon.js · ~25 Wörter
@@ -59,8 +59,8 @@ Wärmer und persönlicher als Pause 1; Ranas Verletzlichkeit steht im Zentrum.
 - `pl2_tobias` — 47-placement-afternoon.js · ~50 Wörter
 - `pl2_noor` — 47-placement-afternoon.js · ~64 Wörter
 - `pl2_anni` — 47-placement-afternoon.js · ~61 Wörter
-- `pl2_pippa` — 47-placement-afternoon.js:1836 · ~429 Wörter
-- `pl2_freddie` — 47-placement-afternoon.js:1894 · ~221 Wörter
+- `pl2_pippa` — 47-placement-afternoon.js:1841 · ~429 Wörter
+- `pl2_freddie` — 47-placement-afternoon.js:1899 · ~221 Wörter
 
 **Auslöser:**
 - Platz `trial_dome` (rox) → `pl2_rox`

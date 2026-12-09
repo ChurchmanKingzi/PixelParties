@@ -38,7 +38,7 @@ Klein, präzise, komisch durch Ernst; die Rarity-Theorie ist Teobalts Schultersc
 - aufgerufen von `umb_fence_teobalt` in `umb_fence_teobalt` (Tag 4–7, „Teobalt am Tor von Umbra House“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- weiß `teobalt_x_rarity_houses` („He noticed that the houses are named up the rarity table, Commons, Ra…“) ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) [wenn !!V(s, "ort_rh_wait")]
+- weiß `teobalt_x_rarity_houses` („He noticed that the houses are named up the rarity table, Commons, Ra…“) ← `or_umbra` (Tag 2, „Der Blick auf Umbra House am Ende der Quad-Runde“) [wenn !!V(s, "ort_rh_wait")]
 
 **Entscheidungen des Spielers:**
 - keine

@@ -194,7 +194,7 @@ Why the Auxiliary. The bargain was one year at the Academy; nobody said which ma
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("rafa", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (62):
+- Quellen (63):
   - +2 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Said what was wrong“ [wenn nicht met_rafa › Option „"A cocoa. Some time before midnight."“]
   - +1 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Asked, then took the mug“ [wenn nicht met_rafa › Option „"Is this official? You don't look like crew."“]
   - +1 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Asked how he did it“ [wenn nicht met_rafa › Option „"How did you get into the galley?"“]
@@ -213,6 +213,7 @@ Why the Auxiliary. The bargain was one year at the Academy; nobody said which ma
   - +1 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Saw that he was happy“ [wenn nicht isle_rafa_done › Option „"You look happier than anyone I've seen tod…]
   - +1 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Played clean“ [wenn nicht !!s.flags[P + "_done"] › wenn rafa_chopped_together › wenn nicht s.m…]
   - +1 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Ate afterwards“ [wenn nicht !!s.flags[P + "_done"] › wenn rafa_chopped_together › wenn nicht s.m…]
+  - +1 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Chopped for his game“ [wenn nicht !!s.flags[P + "_done"] › wenn nicht rafa_chopped_together › wenn nic…]
   - +1 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Chopped for his game“ [wenn nicht !!s.flags[P + "_done"] › wenn nicht rafa_chopped_together › wenn nic…]
   - +1 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Played clean“ [wenn nicht !!s.flags[P + "_done"] › wenn nicht rafa_chopped_together › wenn nic…]
   - +1 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Ate afterwards“ [wenn nicht !!s.flags[P + "_done"] › wenn nicht rafa_chopped_together › wenn nic…]

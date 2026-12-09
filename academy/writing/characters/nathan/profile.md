@@ -124,7 +124,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 
 **Stammdaten (Bibel):** 19 J. · m · CP · commons B7 · Deck „War Room (War Counselors)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (109)
+### Auftritte in erzählten Szenen (110)
 
 - Tag 1 08:00 · `ferry_prologue` (spine/mandatory, 22 Zeilen) — Rowan wacht um acht Uhr an der Bugreling der Fähre auf, sieht Caldera Key auftauchen und erinnert sich an Laundromat, Online-Ladder, Wildcard-Sieg, Preisdeck u…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 16 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -142,7 +142,8 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 - Tag 2 07:30 · `or_board` (spine/mandatory, 4 Zeilen) — Rowan kommt mit den Commons auf den vollen Quad, wo die Fallblatt-Tafel unter dem Uhrturm um 07:45 alle 144 Namen durchklappert. Ganz oben steht MANN, L. mit e…
 - Tag 2 08:50 · `or_bell` (spine/branch, 4 Zeilen) — Um 08:50 läutet die Uhrturmglocke (zwei Minuten zu früh), und die First-Years gehen ohne Befehl zur Lecture Hall. Ist Rowan auf dem Quad oder den Terraces, geh…
 - Tag 2 09:00 · `or_hall` (spine/mandatory, 4 Zeilen) — Rowan wählt einen Platz (bei den Commons, vorn an der Grube, am Gang bei Fiona oder hinten) und erlebt die Orientation in fünf Teilen:
-- Tag 2 11:00 · `or_tour_stations` (spine/mandatory, 12 Zeilen) — Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, der jeden Namen aufruft („Seventeen of eighteen“, Hale fehlt). Die Quad-Runde en…
+- Tag 2 11:00 · `or_tour_stations` (spine/mandatory, 6 Zeilen) — Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, der jeden Namen aufruft („Seventeen of eighteen“, Hale fehlt). Die Quad-Runde en…
+- Tag 2 11:10 · `or_umbra` (main/mandatory, 6 Zeilen) — Letzte Station der Quad-Runde: Tavita dreht die Commons-Gruppe nach Norden. Auf dem Grat steht Umbra House, halb eingerüstet. Tavita nennt es „Building site. K…
 - Tag 2 11:11 · `or_fetch` (spine/branch, 3 Zeilen) — Sicherheitsnetz für den Tourstart: Ist Rowan um 11:10 nicht auf dem Quad-Gelände, holt ihn auf dem Campus Nathan („Tavita won't start! … he's just standing at …
 - Tag 2 12:05 · `or_call` (spine/branch, 3 Zeilen) — Um 12:05 erinnert sich Rowan, falls er nicht an der Arena ist, an den Treffpunkt: Er eilt hin (5 Minuten) oder wird von der Gruppe gesehen. Ist er mehr als 20 …
 - Tag 2 12:30 · `or_lunch_tables` (spine/branch, 3 Zeilen) — Je nach Tischwahl erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan geht es um Tavita und Eds Umbra-Plan. Bei den Bungalows legt Hedda eine Petition gegen…
@@ -212,13 +213,13 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `nathan_x_shell_story` [event] At the Bonfire Mixer his shell story about his brothers and a canoe went on so long that Mama took the shell off him. — *möglich*: `bf_ghost` (Tag 5, „Fionas Geistergeschichte“); Freetime nathan [wenn nicht !!s.flags[k] › wenn !f(s)]; Freetime cas [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime marit [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
 - `nathan_x_signed_petition` [event] He signed Hedda's petition against his own shouting, twice. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht pl2_nathan_done › Option „"Did you sign Hedda's petition?"“]
 - `nathan_x_week1` [event] In the first ladder week he won three and lost five, and penciled an arrow next to his own name on the printed sheet. — *möglich*: Freetime nathan [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s))]; Freetime nathan [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"How's the la…]
-- `nathan_x_haunted_theory` [opinion] He believes the story that a whole class went up to Umbra House one night and never came down; Tomi sold it to him at breakfast. — **sicher**: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
+- `nathan_x_haunted_theory` [opinion] He believes the story that a whole class went up to Umbra House one night and never came down; Tomi sold it to him at breakfast. — **sicher**: `or_umbra` (Tag 2, „Der Blick auf Umbra House am Ende der Quad-Runde“)
 - `nathan_x_likes_sammy` [opinion] He thinks Sammy is all right: Sammy holds the door for him even when he isn't near the door. — *möglich*: Freetime nathan [wenn nicht !!s.flags[k] › Option „"Sammy fell over a log."“]
 - `nathan_x_loves_gray` [opinion] He has decided gray is the best color because it goes with everything. — **sicher**: `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); *möglich*: `deck_collars` (Tag 1, „Kragen zählen auf dem Vordeck“) [wenn nicht !(follow_nathan)]
 - `nathan_want` [want, tief] To prove he is not the dumb one. — **offen**
 - `nathan_x_shut_up` [want, tief] At home he is 'Nathan, SHUT UP'; he came to the island to become a different word. — *möglich*: `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"And what did four boys and one bathroom say when you got in here?"“ › …]
 - `nathan_fear` [fear, tief] Being laughed at for something he cannot help. — **offen**
-- `nathan_x_always_scared` [fear, tief] He says he is scared all the time, of everything, and just does it louder. — *möglich*: `first_night` (Tag 1, „Die erste Nacht in Bungalow 7“) [Option „"They did, honestly. My hands shook the whole time."“]
+- `nathan_x_always_scared` [fear, tief] He says he is scared all the time, of everything, and just does it louder. — *möglich*: `first_night` (Tag 1, „Die erste Nacht in Bungalow 7“) [Option „"I was, honestly. My hands shook the whole time."“]
 - `nathan_x_far_from_home` [fear, tief] He admits he is a bit scared: nobody here is from anywhere near where he is from. — *möglich*: `first_night` (Tag 1, „Die erste Nacht in Bungalow 7“) [Option „"Were you, Nathan? Scared, I mean?"“]
 - `nathan_like_1` [like] Being argued with loudly — *möglich*: Freetime nathan [wenn nicht !!s.flags[k] › Option „"Which sock is me?"“ › Option „"Put him back …]
 - `nathan_like_2` [like] Food, any food, shared — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); *möglich*: `lounge_galley` (Tag 1, „An der Kombüsenluke“) [wenn nicht !(follow_nathan)]; `inya_rolls` (Tag 1, „Zimtschnecken mit Inya“) [wenn nicht !(follow_nathan)]; Freetime nathan [wenn nicht !!s.flags[k] › Option „"Supper's at six, right?"“]
@@ -244,7 +245,7 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
 - `rowan_x_prize_deck` His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and unsleeved. — `placement_r3` (Tag 1, „Placement Runde 3“) [wenn $placement_r3 === id]
 - `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Rowan. I fold sheets. Aunt Dee's laundromat."“]
 - `rowan_x_online_handle` Online he plays as Best_Tarleinn and sits in the top ten of the ladder. — `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Best_Tarleinn."“]; Freetime nathan [wenn nicht !!s.flags[k] › wenn !!s.flags[k] › wenn row_knows_handle]
-- `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — `first_night` (Tag 1, „Die erste Nacht in Bungalow 7“) [Option „"They did, honestly. My hands shook the whole time."“]
+- `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — `first_night` (Tag 1, „Die erste Nacht in Bungalow 7“) [Option „"I was, honestly. My hands shook the whole time."“]
 - `rowan_x_no_fanfare` He would rather his news were not shouted from the rooftops; as Nathan puts it, he is not a banner guy. — `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [wenn nicht !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › w…]
 - `rowan_x_only_child` He has no brothers or sisters: it is just him and an aunt. — `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"Baylee says you've been like this since the harbor. What wer…]
 - `rowan_x_reads_decks` Given a deck's name, he recites its whole plan and its weak point under his breath, as if reading it off a bo… — `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“); `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"I read decklists the way other people count sheep."“]
@@ -381,7 +382,7 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
 
 Änderungen in Szenen:
 - Haltung gideon→nathan -1 (Nathan barged in as an uninvited second carrier, shouting.) — `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [Option „Accept Nathan's offer of help.“ › wenn flag_prologu…]
-- Haltung baylee→nathan +1 (Nathan admitted in the dark that he is scared all the time) — `first_night` (Tag 1, „Die erste Nacht in Bungalow 7“) [Option „"They did, honestly. My hands shook the whole time.…]
+- Haltung baylee→nathan +1 (Nathan admitted in the dark that he is scared all the time) — `first_night` (Tag 1, „Die erste Nacht in Bungalow 7“) [Option „"I was, honestly. My hands shook the whole time."“]
 - Haltung nathan→baylee +1 (Baylee called him friendly, not annoying) — `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"And what did four boys and one bathroom say when y…]
 - Haltung nathan→branden +1 (Loved the lifebuoy run) — `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn nicht met_branden › wenn follow_nathan]
 - Haltung gideon→nathan -1 (Called him the glove guy within earshot) — `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › wenn nicht gideon_first_done › wenn foll…]
