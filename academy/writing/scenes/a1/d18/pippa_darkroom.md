@@ -34,7 +34,7 @@ Warm, still, Rotlicht; Georgie trägt die erste Hälfte mit ihrer Schiedsrichter
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1231 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pippa_darkroom` — 55g-victims-weave2.js:80 · ~1231 Wörter
+- `pippa_darkroom` — 55g-victims-weave2.js:82 · ~1231 Wörter
 
 **Auslöser:**
 - Ereignis `pp_pippa_darkroom` → `pippa_darkroom`, Tag 18 15:30–17:00
@@ -72,6 +72,6 @@ Warm, still, Rotlicht; Georgie trägt die erste Hälfte mit ihrer Schiedsrichter
 **Figuren (Anzahl Redezeilen):** pippa (26), georgie (15)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `pippa_darkroom_done` → Logik in 55g-victims-weave2.js
+- `pippa_darkroom_done` → Logik in 55g-victims-weave2.js, Logik in 55i-inya-pippa.js
 - weiß `pippa_2` („She has appointed herself Georgie Santa's big sister and checks she h…“) → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“)
 <!-- GEN:END -->

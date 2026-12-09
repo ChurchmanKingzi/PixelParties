@@ -116,7 +116,7 @@ Alle neu, englisch, für Freetime ab Woche 2:
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · CP · commons B3 · Deck „Hop & Pop (bunnies)“ · romanceable
 
-### Auftritte in erzählten Szenen (43)
+### Auftritte in erzählten Szenen (45)
 
 - Tag 1 09:30 · `inya_finds_rowan` (spine/skippable, 13 Zeilen) — Um halb zehn hat Inya alle anderen gefragt und von allen „after docking“ gehört; sie marschiert zu Rowan, wo immer er an Bord ist, und verlangt, dass er sich s…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 15 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -145,6 +145,8 @@ Alle neu, englisch, für Freetime ab Woche 2:
 - Tag 11 20:00 · `mn_film` (spine/skippable, 5 Zeilen) — Licht aus: ein schwarz-weißer Piratenfilm mit Modellschiff. Marit kommentiert, bis ein Kissen sie trifft (von Rowan oder von Inya), die Rolle springt und Bex b…
 - Tag 15–17 16:00 · `inya_gid_terraces` (side/optional, 10 Zeilen) — Inya holt Rowan zu einem Übungsspiel auf die Duel Terraces. Gideon kommt vorbei und sagt höflich Dinge, die stimmen und sie treffen: der Pfad hinter dem Leucht…
 - Tag 18 16:00 · `inya_gid_bday` (side/optional, 10 Zeilen) — Auf Inyas Route flieht Inya vor ihrem Geburtstag über den Quad. Gideon gratuliert ihr laut: „Registrars keep such interesting files.“ Rowan kann sagen, der Geb…
+- Tag 18 19:00 · `inya_bday_cake` (side/optional, 19 Zeilen) — Inyas Geburtstag in Mamas Küche: Tres leches mit einem streng blickenden Spritzhasen, Livvie schenkt Batterien fürs Radio, Rana einen Bleistift an einer Schnur…
+- Tag 18 20:15 · `inya_bday_walk` (side/optional, 22 Zeilen) — Inya läuft nach dem Kuchen den Boardwalk ab und mischt, ohne auszuteilen; morgen steht ihr Klarname auf der Cup-Liste. Rowan kann sie zu einem Duell auf den Pl…
 - Tag 23–25 12:00 · `inya_gid_lunch` (side/optional, 9 Zeilen) — Mittag in der Mensa. Gideon setzt sich dazu und spricht über Inyas Hand am Bleistift und eine Organisatorin auf dem Festland mit denselben Händen. Wer ihn dana…
 - Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_watch`, `pl_r3_watch`, `table_settle`, `day2_morning`, `day2_walk`, `or_tour`, `or_umbra`, `or_lunch_tables`, `bt_fetch`, `rl_auction`, `or_tour_commons_talks`, `bf_round`, `nm_band`, `umb_storm`
 
@@ -153,7 +155,7 @@ Alle neu, englisch, für Freetime ab Woche 2:
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Inya Kaboom (enrolled as Inya Bell) **nie wieder vor**.
 - Möglich auch in: `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `inya_finds_rowan` (Tag 1, „Inya holt sich ihren Gegner“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), `mn_inya` (Tag 11, „Neben Inya im Kino“), `mn_film` (Tag 11, „Der Piratenfilm“), Freetime inya
 
-### Was Rowan über Inya Kaboom (enrolled as Inya Bell) erfahren kann (76 Fakten)
+### Was Rowan über Inya Kaboom (enrolled as Inya Bell) erfahren kann (77 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -180,7 +182,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `inya_1` [trait] She asked to be housed in the Commons even though her entrance rank would have put her higher. — *möglich*: Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You're sharing with Rana?"“]
 - `inya_2` [trait] She has kept rabbits since she was five and can list every breed by ear length. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); *möglich*: `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn !(chat_inya_1 && chat_inya_2 && chat_inya_3 && chat_inya_x && (deck_known_…]; `inya_rolls` (Tag 1, „Zimtschnecken mit Inya“) [Option „"How do you tell one breed from another, anyway? Is it the ears?"“]; Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465]
 - `inya_3` [trait] She keeps a tally of every loss in the back of a notebook, with one line on what she should have done. — *möglich*: `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn !(chat_inya_1 && chat_inya_2 && chat_inya_3 && chat_inya_x && (deck_known_…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn nicht !(s.duels["ferry_inya"]==="won")]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn nicht isle_inya_done › wenn ferry_inya_lost]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn nicht isle_inya_done]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › wenn !tod_inya_over && !tod_kissed_inya && !tod_named_inya ›…]; +4
-- `inya_4` [trait] She cannot sleep without noise and leaves a tiny radio on low all night. — *möglich*: Freetime inya [wenn nicht !!s.flags[SEEN(id, e)]]
+- `inya_4` [trait] She cannot sleep without noise and leaves a tiny radio on low all night. — *möglich*: `inya_bday_cake` (Tag 18, „Inyas Geburtstagskuchen“); Freetime inya [wenn nicht !!s.flags[SEEN(id, e)]]
 - `inya_5` [trait] She is afraid of deep water and has never told the pool crowd why she stays in the shallow end. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „"Go and put your hand in the sea. Out past the rocks…]; `mn_inya` (Tag 11, „Neben Inya im Kino“) [wenn AF(s, "inya") >= 5 › wenn nicht KNOWS(s, "inya_5")]
 - `inya_6` [trait] Her first rabbit was called Admiral Buttons; the bunny hairclip was bought the week he died. — **offen**
 - `inya_7` [trait] She grew up mostly in hotel rooms near tournaments and conventions, with a tutor and a suitcase. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Inya.“ › wenn !tod_asked_inya && !tod_dared_inya › wenn nicht $t…]; `mn_film` (Tag 11, „Der Piratenfilm“)
@@ -192,7 +194,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `inya_x_pays_debts` [trait] She always pays what she owes, bets included. — *möglich*: `inya_rematch` (Tag 1, „Bankspiel gegen Inya um Zimtschnecken“) [wenn !(!met_inya) › wenn !(flag_inya_played) › Sieg]; Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn inya_cocoa_owed]
 - `inya_x_suspects_niceness` [trait] She distrusts people who are nice to her on purpose. — *möglich*: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „At the end by the mint-green hair.“]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"Inya."“ › wenn TOD_AFF(s, id) >= 20]
 - `inya_x_beat_gideon_ferry` [event] She beat Gideon at the ferry table, and he had to carry her rucksack ashore. — *möglich*: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !(met_inya) › wenn nicht !(ferry_inya_won)]; `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn !(ferry_table_lost) › wenn nicht !(ferry_inya_won)]
-- `inya_x_birthday` [event] Her birthday is on day 18, the third Thursday; she cannot stand having it said at her, and Mama keeps a cake for seven o'clock in her kitchen. — *möglich*: `inya_gid_bday` (Tag 18, „Inyas Geburtstag“)
+- `inya_x_birthday` [event] Her birthday is on day 18, the third Thursday; she cannot stand having it said at her, and Mama keeps a cake for seven o'clock in her kitchen. — *möglich*: `inya_gid_bday` (Tag 18, „Inyas Geburtstag“); `inya_bday_cake` (Tag 18, „Inyas Geburtstagskuchen“); `inya_bday_walk` (Tag 18, „Der letzte Abend als Inya Bell“)
 - `inya_x_cushion_thrower` [event] At the first Movie Night she was the one who threw the cushion that silenced Marit. — *möglich*: `mn_film` (Tag 11, „Der Piratenfilm“) [wenn nicht !!mn_late › wenn !mn_cushion_rowan]
 - `inya_x_dance_off_sunny` [event] At the Bonfire Mixer she challenged Sunny to a dance-off, lost by a mile knee-deep in the shallows, and booked a rematch on dry land. — *möglich*: `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [wenn !f(s)]
 - `inya_x_ferry_gideon` [event] How her game against Gideon at the ferry lounge table went, and who carried the four cases. — *möglich*: `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn nicht !(inya_has_tip)]; `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn !(inya_has_tip)]
@@ -205,6 +207,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `inya_x_plush_rabbit` [event] At the Night Market she won a plush rabbit at the ring toss and says she is not keeping it. She is keeping it. — *möglich*: `nm_band` (Tag 6, „Blaskapelle und Ringwerfen“) [Option „Put ten Smug Coins on Inya.“ › wenn (s.coins || 0) >= 10]; `nm_band` (Tag 6, „Blaskapelle und Ringwerfen“) [Option „Have a go yourself. (3 Smug Coins for three rings)“ › wenn (s.coins || …]; `nm_band` (Tag 6, „Blaskapelle und Ringwerfen“) [Option „Watch.“]; Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn s.day === 6 && s.minutes >= 1080 && s.…]
 - `inya_x_volleyball` [event] On Beach Day she played volleyball for the Commons as if somebody owed her money. — *möglich*: Freetime freya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 840 ›…]; Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 840 ›…]; Freetime nathan [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Did you win …]; Freetime dmitri [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"You missed t…]
 - `inya_x_week1_rise` [event] On the first weekly sheet she went up eleven places. — *möglich*: Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465]
+- `inya_x_wooden_rabbit` [event] On her birthday a parcel with no stamp and no name but hers was left on the back step of Mama's kitchen: an old hand-carved wooden rabbit, the paint worn off its ears. She told the table it was 'from home' and kept her hand on it in her hoodie pocket. — *möglich*: `inya_bday_cake` (Tag 18, „Inyas Geburtstagskuchen“)
 - `inya_x_bubbles_best` [opinion] She thinks Bubbles, the Bouncy Bunny is the best Hero ever printed, and will argue it. — **offen**
 - `inya_x_gideon_scared` [opinion] She thinks Gideon is scared of something: people who need a wall that tall are. — *möglich*: `inya_rolls` (Tag 1, „Zimtschnecken mit Inya“) [Option „"What did you really think of [[gideon|the one in the gloves]]?"“ › wen…]
 - `inya_x_rates_rana` [opinion] She thinks Rana is better than her gray collar. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_inya_seen › wenn !R1W(s)]; Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You're sharing with Rana?"“]
@@ -232,7 +235,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `inya_dislike_8` [dislike] Being left out of a plan 'for her safety' — **offen**
 - `inya_x_bunny_touchy` [dislike] She does not want anybody to mention her bunny hairclip. — *möglich*: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the foot of th…]
 - `inya_secret` [secret, tief] Inya is Chuck's only grandchild. Her mother, Margit Bell-Kowalczyk, is Chuck's estranged daughter, a tournament organizer who raised Inya on the convention circuit and taught her that 'Kaboom' is a brand, not a family. Inya adores her grandfather and has seen him perhaps forty days in her life, most of them childhood summers on the island (Silas taught her to fish off the lighthouse rocks; Wren's predecessor let her sort cards in the workshop). Her wound: every adult who was ever kind to her turned out to be kind to the name. At eleven she overheard a judge say 'give the kid the ruling, it's his granddaughter' and has never trusted a win since. THE HERO CARD: when she was fourteen her grandfather drew a Hero after her, 'Card Game Player Inya' (blond, white bows, a sailor collar, a girl at a card table), meant as the nicest present he knew how to give. It was printed the next year, and from then on strangers at every convention held it up next to her face. She dyed her hair mint that summer so that nobody could. (Her own color is blond. Keep that and the card's origin for the surname reveal; before it, nobody notices a resemblance; the only hints are her own small tells around the card, see inya_8.) Her terror is being a nepo baby: the girl who was literally printed into the game by her grandpa. So the card is the one subject she cannot be easy about; she shuts it down before the sentence is finished ('Yeah, yeah, I know. I don't play it. Don't care.'), which is the surest sign that she does. The mint hair, the hoodie and the mother's surname are armor; so are the bunnies, which are also simply true. The lie she lives: that she can keep the two halves of her life apart and be only 'Inya Bell, Commons, rank 140-something'. She knows nothing of the portal, the other world or what her grandfather lived through: only that he has 'stories he won't finish' and a locked drawer.
-Arc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who mocked her start bowing; a couple of Commons kids feel lied to. She hides at beach_cove and plays worse for a week. Whoever treats her exactly as before becomes permanently important to her. After the bang she is curious, not scared. Canon v2: she is among the very competitive people the Visitor takes early, because she will not let any challenge pass; if she falls, winning back her memories is one of the strongest reasons to face it. (Details OPEN.) — **offen**
+Arc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who mocked her start bowing; a couple of Commons kids feel lied to. She hides at beach_cove and plays worse for a week. Whoever treats her exactly as before becomes permanently important to her. After the bang she is curious, not scared. Canon v2: she is among the very competitive people the Visitor takes early, because she will not let any challenge pass; if she falls, winning back her memories is one of the strongest reasons to face it. (Details OPEN.) — *möglich*: `inya_bday_walk` (Tag 18, „Der letzte Abend als Inya Bell“) [wenn V(s).inya_bday_w !== "bed" && ((ROUTE("inya")(s) && BOND(s, "inya") >= 2) …]
 - `inya_deck` [deck] Plays Hop & Pop (bunnies). — *möglich*: `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]; `inya_rematch` (Tag 1, „Bankspiel gegen Inya um Zimtschnecken“) [wenn !(!met_inya) › wenn !(flag_inya_played)]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › Option „"I…]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]
 
 ### Was Inya Kaboom (enrolled as Inya Bell) über Rowan erfahren kann
@@ -292,7 +295,7 @@ Arc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who m
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("inya", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (140):
+- Quellen (155):
   - +3 `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) „Wanted a real game“ [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › Option „"I…]
   - +2 `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) „Took the challenge“ [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › Option „"H…]
   - +2 `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) „Offered to speak for her“ [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › Option „"L…]
@@ -363,7 +366,7 @@ Arc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who m
   - +2 `mixer_ask` (Tag 4–5, „Einladung zum Bonfire Mixer“) „Said yes, no easy wins“ [über mixer_ask › wenn R.candidate(s) === id › Option „"It's a date. And I'm not…]
   - +1 `bf_duels` (Tag 5, „Duelle im Feuerschein“) „Backed me on the plank“ [Option „Put ten Smug Coins on Inya to hold the plank until the shell.“ › wenn (…]
   - +1 `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) „Told the truth about his start“ [Option „Tell them you learned the game on a cracked phone.“]
-  - … und 70 weitere
+  - … und 85 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -405,6 +408,7 @@ Arc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who m
 - Haltung inya→gideon -1 (Read my birthday off a file and said so) — `inya_gid_bday` (Tag 18, „Inyas Geburtstag“)
 - Haltung inya→rowan -1 (Asked Pryce about me instead of me) — `inya_gid_lunch` (Tag 23–25, „Gideon über Hände“) [wenn V(s).inya_gid_l === "ask"]
 - Haltung inya→gideon -1 (Talked about hands and organizers at my table) — `inya_gid_lunch` (Tag 23–25, „Gideon über Hände“)
+- Haltung inya→rowan -1 (Asked about him the minute I told him) — `inya_bday_walk` (Tag 18, „Der letzte Abend als Inya Bell“) [wenn V(s).inya_bday_w !== "bed" && ((ROUTE("inya")(s) && BO…]
 - Haltung bex→inya +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
 - Haltung bex→inya +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
 - Haltung bex→inya +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
@@ -414,8 +418,7 @@ Arc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who m
 - Haltung bex→inya +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
 - Haltung bex→inya +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
 - Haltung bex→inya +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→inya +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- … +20
+- … +21
 
 ### Flags rund um Inya Kaboom (enrolled as Inya Bell) (gesetzt → gelesen)
 
@@ -434,18 +437,20 @@ Arc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who m
 - `inya_after_said` ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
 - `inya_asked_back` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) → `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
 - `inya_asked_first` ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
+- `inya_bday_cake` ← `inya_bday_cake` (Tag 18, „Inyas Geburtstagskuchen“) → `inya_bday_walk` (Tag 18, „Der letzte Abend als Inya Bell“), Logik in 55i-inya-pippa.js
 - `inya_cocoa_owed` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `mixer_ask` (Tag 4–5, „Einladung zum Bonfire Mixer“), `date_inya` (Tag 5, „Das Date mit Inya“), Freetime inya
 - `inya_deflected_door` ← Freetime inya → Freetime inya
 - `inya_engaged` ← `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“), +2 → Logik in 00-world.js
 - `inya_explained` ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
-- `inya_forgave` ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), Logik in 55g-victims-weave2.js
+- `inya_forgave` ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), Logik in 55g-victims-weave2.js, +1
 - `inya_has_tip` ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
 - `inya_paid_rolls` ← `inya_rematch` (Tag 1, „Bankspiel gegen Inya um Zimtschnecken“) → `inya_rolls` (Tag 1, „Zimtschnecken mit Inya“)
 - `inya_qualified` ← `table_vouch` (Tag 1, „Rowan bürgt für Inya“), `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) → nirgends gelesen
 - `inya_rematch_offered` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) → nirgends gelesen
 - `inya_rematch_promised` ← Freetime inya → Freetime inya
 - `inya_said_bunnies` ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
-- `inya_shut_out` ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), Logik in 00-world.js, +1
+- `inya_shut_out` ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), Logik in 00-world.js, +2
+- `inya_told_rowan` ← `inya_bday_walk` (Tag 18, „Der letzte Abend als Inya Bell“) → Logik in 55g-victims-weave2.js
 - `inya_waits_nerves` ← `inya_finds_rowan` (Tag 1, „Inya holt sich ihren Gegner“) → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
 - `inya_yielded` ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
 - `mn_inya_overboard` ← `mn_inya` (Tag 11, „Neben Inya im Kino“) → `mn_inya` (Tag 11, „Neben Inya im Kino“)
@@ -477,9 +482,7 @@ Arc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who m
 - `tod_inya_tomorrow` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `mixer_ask` (Tag 4–5, „Einladung zum Bonfire Mixer“), `date_inya` (Tag 5, „Das Date mit Inya“), Freetime inya
 - `tod_kissed_inya` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `date_inya` (Tag 5, „Das Date mit Inya“), Freetime inya
 - `tod_named_inya` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Freetime inya
-- `tod_pried_inya` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → Freetime inya
-- `told_inya_nerves` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“), `inya_finds_rowan` (Tag 1, „Inya holt sich ihren Gegner“) → nirgends gelesen
-- … +1
+- … +3
 
 Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).
 <!-- GEN:END -->

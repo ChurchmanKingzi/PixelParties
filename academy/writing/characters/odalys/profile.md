@@ -86,7 +86,7 @@ Odalys Fuentes, 55, Köchin und Hausmutter der Commons (Bungalow 1: Küche und i
 
 **Stammdaten (Bibel):** 55 J. · **weiblich (she/her)** · null B1 (kitchen and quarters) · Deck „The Spoon (her late son Rafael's Spice deck around Zamorin)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (21)
+### Auftritte in erzählten Szenen (22)
 
 - Tag 1 08:00 · `meet_rafa` (character/optional, 4 Zeilen) — Neben dem Gepäckkäfig steht Rafa Okonjo vor der Kombüsentür und schenkt aus dem größten Kessel des Schiffs Ingwer-Zitronen-Honig mit Pfeffer aus – aber nur an …
 - Tag 1 10:40 · `ferry_docks` (spine/mandatory, 7 Zeilen) — Kapitän Stroud zählt alle von Bord, Rowan betritt den Steg und lernt Cati von der Post kennen. Auf dem Quad begrüßt Kanzlerin Vicar den Jahrgang, Octavia Sterl…
@@ -100,6 +100,7 @@ Odalys Fuentes, 55, Köchin und Hausmutter der Commons (Bungalow 1: Küche und i
 - Tag 5 21:55 · `bf_round` (spine/skippable, 4 Zeilen) — Nach der Geistergeschichte wandert die Muschel schneller durch die Dunkelheit: Livvie, Rana, Jessica, Ashton, Freddie, Trixie. Dann kommt sie zu Rowan, und er …
 - Tag 6 21:45 · `nm_soup` (spine/skippable, 4 Zeilen) — Wer mit dem letzten Karren heimkommt und in die Commons-Küche geht, findet Mama Odalys mit dem Topf, den sie für die Heimkehrer stehen gelassen hat. Sie will s…
 - Tag 11 15:30 · `umb_tea` (side/skippable, 5 Zeilen) — Tavita löst sein „Two's a cup of tea with Mama“ ein: In Odalys' Küche gibt es Kekse statt Strafe und die Frage „Where were you, bro?“, auf die Rowan auf drei A…
+- Tag 18 19:00 · `inya_bday_cake` (side/optional, 4 Zeilen) — Inyas Geburtstag in Mamas Küche: Tres leches mit einem streng blickenden Spritzhasen, Livvie schenkt Batterien fürs Radio, Rana einen Bleistift an einer Schnur…
 - täglich 18:00 · `commons_supper` (frame/optional, 4 Zeilen) — Ab Tag 2 steht Mama Odalys von 18:00 bis 19:30 in der Küche und gibt Abendessen aus. An bestimmten Abenden kündigt sie den nächsten Tag an; sonst gibt es eines…
 - Kurzauftritte (1–2 Zeilen): `bf_figures`, `bf_song`, `bf_shell`, `bf_embers`, `freya_public`, `trixie_cake`, `lilia_recruit`, `umb_storm`
 
@@ -108,11 +109,12 @@ Odalys Fuentes, 55, Köchin und Hausmutter der Commons (Bungalow 1: Küche und i
 - **Sicher** kennengelernt in: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich "Mama" Odalys Fuentes **nie wieder vor**.
 - Möglich auch in: Freetime odalys
 
-### Was Rowan über "Mama" Odalys Fuentes erfahren kann (43 Fakten)
+### Was Rowan über "Mama" Odalys Fuentes erfahren kann (44 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
 - `odalys_habit` [habit] 'mijo' or 'mija' for whoever is in front of her — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !((has_snapper&&!snapper_delivered)) › Option „"Mrs. Fuentes? Captai…]; `meet_odalys` (Tag 1, „Mama Odalys in ihrer Küche (Tag 1)“) [wenn nicht !had_lunch && s.minutes < 840 › wenn isle_odalys_asked]; `commons_supper` (täglich, „Abendessen in den Commons“) [wenn $supper_day === s.day]; Freetime odalys [wenn s.minutes >= 600 && s.minutes < 1080 && EVEN(s)]; +1
+- `odalys_x_birthday_list` [habit] Every year the office sends her a list of the students' birthdays and allergies; she bakes for every birthday on it, and says she knows the allergies from their faces. — *möglich*: `inya_bday_cake` (Tag 18, „Inyas Geburtstagskuchen“)
 - `odalys_x_coast_kitchens` [history] Before the island she ran a lunch counter across the water for twenty years. — *möglich*: `row_mama` (Tag 1, „Gespräch mit Mama Odalys am Herd“) [Option „"How long have you been running this kitchen, Mrs. Fuentes?"“]
 - `odalys_x_dominoes` [hobby] She plays dominoes, not cards, and wins, and nobody asks how. — *möglich*: `meet_odalys` (Tag 1, „Mama Odalys in ihrer Küche (Tag 1)“) [über isle_odalys › wenn nicht !had_lunch && s.minutes < 840 › wenn isle_odalys_…]
 - `odalys_x_feeds_infirmary` [habit] She sends soup up to the infirmary without being asked. — *möglich*: Freetime camille [wenn nicht !s.flags["met_" + id] › wenn s.minutes >= 660 && s.minutes < 1080 &&…]

@@ -31,7 +31,7 @@ Gestört-festlich; Inya stachlig, Gideon samtig-unangenehm.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~373 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `inya_gid_bday` — 55g-victims-weave2.js:329 · ~373 Wörter
+- `inya_gid_bday` — 55g-victims-weave2.js:332 · ~373 Wörter
 
 **Auslöser:**
 - Ereignis `pp_inya_gid_bday` → `inya_gid_bday`, Tag 18 16:00–18:30
@@ -63,5 +63,5 @@ Gestört-festlich; Inya stachlig, Gideon samtig-unangenehm.
 **Figuren (Anzahl Redezeilen):** inya (10), gideon (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `inya_gid_bday_done` → Logik in 55g-victims-weave2.js
+- `inya_gid_bday_done` → Logik in 55g-victims-weave2.js, Logik in 55i-inya-pippa.js
 <!-- GEN:END -->

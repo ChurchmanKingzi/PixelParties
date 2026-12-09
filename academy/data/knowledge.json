@@ -1066,6 +1066,17 @@
      "to": "23:59",
      "how": "told",
      "learner": "rowan"
+    },
+    {
+     "scene": "inya_bday_cake",
+     "file": "55i-inya-pippa.js",
+     "day": 18,
+     "from": "19:00",
+     "to": "20:15",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Tag 18 (Donnerstag), Mamas Küche 19:00-20:15, wer Inya kennt (met_inya, nicht ausgesperrt); Flag inya_bday_cake; Livvie schenkt Batterien fürs Radio",
+     "note": "k69: Inyas Radio (Bibel inya_4)"
     }
    ]
   },
@@ -1536,7 +1547,19 @@
    "text": "Inya is Chuck's only grandchild. Her mother, Margit Bell-Kowalczyk, is Chuck's estranged daughter, a tournament organizer who raised Inya on the convention circuit and taught her that 'Kaboom' is a brand, not a family. Inya adores her grandfather and has seen him perhaps forty days in her life, most of them childhood summers on the island (Silas taught her to fish off the lighthouse rocks; Wren's predecessor let her sort cards in the workshop). Her wound: every adult who was ever kind to her turned out to be kind to the name. At eleven she overheard a judge say 'give the kid the ruling, it's his granddaughter' and has never trusted a win since. THE HERO CARD: when she was fourteen her grandfather drew a Hero after her, 'Card Game Player Inya' (blond, white bows, a sailor collar, a girl at a card table), meant as the nicest present he knew how to give. It was printed the next year, and from then on strangers at every convention held it up next to her face. She dyed her hair mint that summer so that nobody could. (Her own color is blond. Keep that and the card's origin for the surname reveal; before it, nobody notices a resemblance; the only hints are her own small tells around the card, see inya_8.) Her terror is being a nepo baby: the girl who was literally printed into the game by her grandpa. So the card is the one subject she cannot be easy about; she shuts it down before the sentence is finished ('Yeah, yeah, I know. I don't play it. Don't care.'), which is the surest sign that she does. The mint hair, the hoodie and the mother's surname are armor; so are the bunnies, which are also simply true. The lie she lives: that she can keep the two halves of her life apart and be only 'Inya Bell, Commons, rank 140-something'. She knows nothing of the portal, the other world or what her grandfather lived through: only that he has 'stories he won't finish' and a locked drawer.\nArc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who mocked her start bowing; a couple of Commons kids feel lied to. She hides at beach_cove and plays worse for a week. Whoever treats her exactly as before becomes permanently important to her. After the bang she is curious, not scared. Canon v2: she is among the very competitive people the Visitor takes early, because she will not let any challenge pass; if she falls, winning back her memories is one of the strongest reasons to face it. (Details OPEN.)",
    "deep": true,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "inya_bday_walk",
+     "file": "55i-inya-pippa.js",
+     "day": 18,
+     "from": "20:15",
+     "to": "21:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Tag 18 abends auf dem Boardwalk der Commons: aus der Küche (nachgehen) oder 20:15-21:30, Inya-Route oder Bindung Inya >= 2; nur wenn sie ihm vertraut (Route und Bindung >= 2, sonst Bindung >= 3) und er sie nicht ins Bett geschickt hat; Flag inya_told_rowan",
+     "note": "k69: Inya sagt Rowan ihren Namen selbst (Bibel AGENDA bi_walk)"
+    }
+   ]
   },
   "inya_habit": {
    "who": "inya",
@@ -11216,6 +11239,17 @@
      "learner": "rowan",
      "cond": "Option „Since this morning is quick“",
      "note": "Fähre, Vordeck; geschätzt"
+    },
+    {
+     "scene": "pippa_meter_room",
+     "file": "55i-inya-pippa.js",
+     "day": 23,
+     "from": "14:00",
+     "to": "16:15",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Pippa-Route oder Bindung Pippa >= 2, Tage 23-25 (Di-Do) 14:00-16:15 auf dem Campus; Flag pippa_own_darkroom",
+     "note": "k69: 'always brothers in it'"
     }
    ]
   },
@@ -11235,6 +11269,17 @@
      "how": "told",
      "learner": "rowan",
      "note": "Fähre, Vordeck; geschätzt"
+    },
+    {
+     "scene": "pippa_meter_room",
+     "file": "55i-inya-pippa.js",
+     "day": 23,
+     "from": "14:00",
+     "to": "16:15",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Pippa-Route oder Bindung Pippa >= 2, Tage 23-25 (Di-Do) 14:00-16:15 auf dem Campus; Flag pippa_own_darkroom",
+     "note": "k69: Pippa datiert ihre Negative (Bibel pippa_7)"
     }
    ]
   },
@@ -21480,6 +21525,17 @@
      "learner": "rowan",
      "cond": "am Leuchtturm, Option „Could I climb up, sometime?“",
      "note": "Runde 10: wiederhergestellt"
+    },
+    {
+     "scene": "pippa_meter_room",
+     "file": "55i-inya-pippa.js",
+     "day": 23,
+     "from": "14:00",
+     "to": "16:15",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Pippa-Route oder Bindung Pippa >= 2, Tage 23-25 (Di-Do) 14:00-16:15 auf dem Campus; Flag pippa_own_darkroom; nur wenn Rowan ihn fragt (vars.pmr_silas = ask)",
+     "note": "k69: 'Asked. Not told.'"
     }
    ]
   },
@@ -110773,6 +110829,28 @@
      "learner": "rowan",
      "cond": "Nur Inya-Route, Tag 18 nachmittags auf dem Campus (Quad); Inya flieht vor ihrem Geburtstag",
      "note": "k68: Inyas Geburtstag (Tag 18) mit Gideons Glückwunsch aus der Akte"
+    },
+    {
+     "scene": "inya_bday_cake",
+     "file": "55i-inya-pippa.js",
+     "day": 18,
+     "from": "19:00",
+     "to": "20:15",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Tag 18 (Donnerstag), Mamas Küche 19:00-20:15, wer Inya kennt (met_inya, nicht ausgesperrt); Flag inya_bday_cake",
+     "note": "k69: Inyas Geburtstagskuchen in Mamas Küche"
+    },
+    {
+     "scene": "inya_bday_walk",
+     "file": "55i-inya-pippa.js",
+     "day": 18,
+     "from": "20:15",
+     "to": "21:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Tag 18 abends auf dem Boardwalk der Commons: aus der Küche (nachgehen) oder 20:15-21:30, Inya-Route oder Bindung Inya >= 2; nur wer nicht beim Kuchen war, hört es hier",
+     "note": "k69: Inya auf dem Boardwalk"
     }
    ],
    "added_by": "k68-victims-weave2"
@@ -110861,6 +110939,90 @@
     }
    ],
    "added_by": "k68-victims-weave2"
+  },
+  "inya_x_wooden_rabbit": {
+   "who": "inya",
+   "cat": "event",
+   "text": "On her birthday a parcel with no stamp and no name but hers was left on the back step of Mama's kitchen: an old hand-carved wooden rabbit, the paint worn off its ears. She told the table it was 'from home' and kept her hand on it in her hoodie pocket.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "inya_bday_cake",
+     "file": "55i-inya-pippa.js",
+     "day": 18,
+     "from": "19:30",
+     "to": "20:15",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Tag 18 (Donnerstag), Mamas Küche 19:00-20:15, wer Inya kennt (met_inya, nicht ausgesperrt); Flag inya_bday_cake; Nathan findet das Paket an der Hintertür",
+     "note": "k69: der Holzhase 'from home' (Bibel AGENDA bi_parcel)"
+    }
+   ],
+   "added_by": "k69-inya-pippa"
+  },
+  "odalys_x_birthday_list": {
+   "who": "odalys",
+   "cat": "habit",
+   "text": "Every year the office sends her a list of the students' birthdays and allergies; she bakes for every birthday on it, and says she knows the allergies from their faces.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "inya_bday_cake",
+     "file": "55i-inya-pippa.js",
+     "day": 18,
+     "from": "19:00",
+     "to": "20:15",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Tag 18 (Donnerstag), Mamas Küche 19:00-20:15, wer Inya kennt (met_inya, nicht ausgesperrt); Flag inya_bday_cake",
+     "note": "k69: Mama verrät, woher sie Geburtstage kennt"
+    }
+   ],
+   "added_by": "k69-inya-pippa"
+  },
+  "pippa_x_meter_room": {
+   "who": "pippa",
+   "cat": "event",
+   "text": "Her own darkroom is the disused meter room off the old boiler line of the maintenance tunnels, reached through the boiler room behind the Mess; a card in the door frame says P.L. · DARKROOM · KNOCK, THEN SAY WHO.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "pippa_meter_room",
+     "file": "55i-inya-pippa.js",
+     "day": 23,
+     "from": "14:00",
+     "to": "16:15",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Pippa-Route oder Bindung Pippa >= 2, Tage 23-25 (Di-Do) 14:00-16:15 auf dem Campus; Flag pippa_own_darkroom",
+     "note": "k69: Pippas eigene Dunkelkammer im Zählerraum"
+    }
+   ],
+   "added_by": "k69-inya-pippa"
+  },
+  "silas_x_darkroom_terms": {
+   "who": "silas",
+   "cat": "relation",
+   "text": "He lets Pippa keep a darkroom in the old meter room under the campus without ever allowing it: fixer in a bottle and not down his drain, no candles, no smoking, out by six, and not the whole of Rare Hall brought down to see it; he will not lock the door this week or next, which he says is not the same as allowed.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "pippa_meter_room",
+     "file": "55i-inya-pippa.js",
+     "day": 23,
+     "from": "14:00",
+     "to": "16:15",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Pippa-Route oder Bindung Pippa >= 2, Tage 23-25 (Di-Do) 14:00-16:15 auf dem Campus; Flag pippa_own_darkroom",
+     "note": "k69: Silas duldet die Dunkelkammer"
+    }
+   ],
+   "added_by": "k69-inya-pippa"
   },
   "ines_x_lisbon_card": {
    "who": "ines",

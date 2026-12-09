@@ -119,14 +119,15 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:3045` (8 Zeilen):
+`93-talk-g3.js:3045` (9 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … + e.what + … + e.when + … + e.where +
 - [immer] \"Georgie's on the Quad, by the fountain, beating somebody very politely. If you go past, don't watch too hard. She stops when people watch.\"
 - [immer] victoria … victoria … \"Victoria's in the Rare Hall lobby until two, on the bench by the window. It's on today's card. She likes it when people come by at the …
 - [immer] \"Golden hour's coming. About six. Everything goes warm and forgiving. Stand anywhere near the west side of anything and you'll look like somebody's memory.\"
 - [immer] \"Midday light's the worst. Flat, everywhere at once, no shadows to hide in. I take pictures of hands at midday. Hands don't mind.\"
-- [immer] \"The darkroom's booked by second-years most nights. I've got rolls in a shoebox under the bed waiting their turn. They're very patient. I'm not.\"
+- [immer] pippa_own_darkroom … \"The darkroom's booked by second-years most nights. I've got rolls in a shoebox under the bed waiting their turn. They're very patient. I…
+- [immer] pippa_own_darkroom … \"The new room works! Two rolls last night and nobody knocked. The tap only does the brown thing on Mondays now. I think it misses Mr. Gri…
 - [immer] \"Saw you on the board this morning! Well. Your name. … It's up in the bit where people stop and point. … It's in the bit where people are still deciding. … Th…
 - [immer] \"Rowan! Don't move — no, it's fine, I've got that one already.\"
 

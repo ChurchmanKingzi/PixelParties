@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 354 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 24 · main/skippable 28 · side/branch 13 · side/mandatory 7 · side/optional 50 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 357 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 24 · main/skippable 28 · side/branch 13 · side/mandatory 7 · side/optional 53 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -714,12 +714,16 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 15:30 [Die Dunkelkammer](scenes/a1/d18/pippa_darkroom.md) `side` `optional` — Donnerstag, Pippas zwei Stunden in der Dunkelkammer des Fotoklubs (Schrank hinter der Pinnwand der Student Lounge). Georgie ist „die Uhr“ und sagt Belichtung, Entwickler, Stopp und Fixierer in ihrer Spieltisch-Sprache an; Pippa prüft vorher, ob sie gegessen hat. Um halb fünf geht Georgie und sagt Rowan an der Tür, was Pippa über ihn sagt. Danach sind die beiden allein im Rotlicht.
 - 16:00 [Inyas Geburtstag](scenes/a1/d18/inya_gid_bday.md) `side` `optional` — Auf Inyas Route flieht Inya vor ihrem Geburtstag über den Quad. Gideon gratuliert ihr laut: „Registrars keep such interesting files.“ Rowan kann sagen, der Geburtstag gehöre zu ihm, und Inya lädt ihn zum Kuchen um sieben in Mamas Küche ein.
+- 19:00 [Inyas Geburtstagskuchen](scenes/a1/d18/inya_bday_cake.md) `side` `optional` — Inyas Geburtstag in Mamas Küche: Tres leches mit einem streng blickenden Spritzhasen, Livvie schenkt Batterien fürs Radio, Rana einen Bleistift an einer Schnur. Nathan findet an der Hintertür ein Paket ohne Marke: einen alten, handgeschnitzten Holzhasen, „from home“. Danach leert sich die Küche, und Inya geht auf den Boardwalk.
 **Bewegung III „Inside“**
 
 - 19:00 [Charter Reading Group: Artikel 4, Anmerkung 2](scenes/a1/d18/umb_noor_note.md) `main` `optional` — Donnerstagabend in der Bibliothek: Noor und Jun-ho bilden mit Rowan die Charter Reading Group. Bevor sie Artikel eins lesen, zeigt Noor in einer alten Ausgabe der „Notes to the Charter“ eine Anmerkung aus dem dritten Jahr der Akademie: Umbra House ist ein Ort, den kein Student betreten und zu dem kein Student „gerufen“ werden darf. Rowan rechnet nach, fragt warum, oder beginnt mit dem Lesen.
 ### Tag 18–23 (frei im Zeitraum)
 
 - 19:30 [Abendessen auf der Veranda](scenes/a1/d18/fiona_porch_supper.md) `side` `optional` — Auf Fionas Route lädt sie Rowan zum Abendessen auf die Veranda von Bungalow 4 ein; Maisie ist „the staff“, mit Geschirrtuch über dem Arm und Mamas Eintopf. Eine Kerze erwischt die Fransen der Decke, Maisie löscht sie nebenbei. Danach geht Maisie hinein, die Tür bleibt einen Zoll offen.
+### Tag 18
+
+- 20:15 [Der letzte Abend als Inya Bell](scenes/a1/d18/inya_bday_walk.md) `side` `optional` — Inya läuft nach dem Kuchen den Boardwalk ab und mischt, ohne auszuteilen; morgen steht ihr Klarname auf der Cup-Liste. Rowan kann sie zu einem Duell auf den Planken herausfordern, schweigend mitgehen oder sie ins Bett schicken. Vertraut sie ihm, sagt sie es selbst: „Bell is my mom's name … Mine's Kaboom.“
 ### Tag 18–21 (frei im Zeitraum)
 
 **Bewegung III „Inside“**
@@ -788,6 +792,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 11:00 [Zu viel](scenes/a1/d23/sunny_hold.md) `side` `optional` — Es wird zu viel: Sunny ist überall. Rowan spricht es an; sie sagt „I don't do ‚later‘“ und deutet an, warum sie festhält. Danach neue Regeln: morgens und abends zählen, dazwischen „allowed out of my sight“.
 - 12:00 [Gideon über Hände](scenes/a1/d23/inya_gid_lunch.md) `side` `optional` — Mittag in der Mensa. Gideon setzt sich dazu und spricht über Inyas Hand am Bleistift und eine Organisatorin auf dem Festland mit denselben Händen. Wer ihn danach nach Inya fragt, verliert bei ihr.
+- 14:00 [Der alte Zählerraum](scenes/a1/d23/pippa_meter_room.md) `side` `optional` — Pippa hat beobachtet, wie Mr. Grieve (Silas) montags hinter der Mess in den Heizraum geht. Mit Rowan findet sie durch die Tunnel den alten Zählerraum und richtet ihn als eigene Dunkelkammer ein. Silas erwischt die beiden an der Tür und duldet die Kammer zu seinen Bedingungen: „not the same as allowed“.
 ### Tag 23–26 (frei im Zeitraum)
 
 - 14:40 [Aufnahme ins Battle Team](scenes/a1/d23/bt_induction.md) `main` `mandatory` — Am Nachmittag nach der Rekrutierung wird Rowan in der Great Arena ins Battle Team aufgenommen; kommt er nicht von selbst, holt Willas ihn („She said you'd come. I said I'd make sure.“). Rox steckt ihm die Nadel schief an, das Team reagiert, Lilia kommt die letzten Minuten herein und sagt einen Satz.
