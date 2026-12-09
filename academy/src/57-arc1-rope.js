@@ -48,7 +48,7 @@
 //   ort_free_used (Tour), ashdown_first_name (K18), talk_ashdown_field (Anmeldung, 93-talk-g7.js), talk_ed_expedition_yes.
 // Gesetzte Flags: umb_rope_yes, umb_rope_whatfor, umb_rope_closed, umb_rope_stood_up, umb_gorge_done, umb_gorge_late, umb_rope_held,
 //   umb_asked_once, umb_wants_more, umb_slack_ok, umb_tavita_free, umb_tavita_wrote, umb_tavita_tea, umb_lied_tavita, umb_viktor_wrist,
-//   umb_wrist_seen, umb_lamp_slip, umb_lamp_honest, umb_lamp_done, umb_ridge_said, umb_silas_rows (Silas rudert nach Gull Rock, S33), umb_locks_done, umb_lied_silas, umb_reached_ring, umb_owned_rattle, umb_covered_viktor,
+//   umb_wrist_seen, umb_lamp_slip, umb_lamp_honest, umb_lamp_done, umb_ridge_said, umb_silas_rows (Silas rudert nach Gull Rock, S33), umb_locks_done, umb_lied_silas (dazu umb_lied_silas_lock / umb_lied_silas_boy: welche Lüge; liest umb_door), umb_reached_ring, umb_owned_rattle, umb_covered_viktor,
 //   umb_covered_wrist, ashdown_first_name, umb_journal_invite, umb_second_walk, umb_walk_early, viktor_trust, viktor_journal_seen,
 //   viktor_cut_off (nur gelesen; gesetzt in anderen Fail-Ästen), umb_viktor_has_courier, umb_viktor_has_stub, umb_viktor_has_yearbook, umb_owes_secret, umb_journal_nudged,
 //   umb_journal_promise, umb_inquest_public, umb_inquest_private, umb_inquest_other, umb_inq (vars), umb_ashdown_hale, umb_field_done, umb_field_took,
@@ -558,7 +558,7 @@ scene("umb_locks", {
         { flag: "umb_owned_rattle" }, AFF("silas", 1, "Owned up to the padlock")]),
       OPT("\"Not me.\"", [
         N("He stops oiling for exactly as long as it takes to hear it. Then he goes on."),
-        { flag: "umb_lied_silas" }, AFF("silas", -1, "Lied about the padlock")]),
+        { flag: "umb_lied_silas" }, { flag: "umb_lied_silas_lock" }, AFF("silas", -1, "Lied about the padlock")]),
       { text: "Say nothing.", steps: [N("You say nothing. Oil, wipe. He doesn't ask twice.")] }
     ] },
     SAY("silas", "\"The boy in five.\" Oil, wipe, not looking up. \"With the rope. You go out with him?\""),
@@ -568,7 +568,7 @@ scene("umb_locks", {
         N("He hears it. You can see him hear it: the oil can stops, and then goes on, and he says nothing at all for a long time."),
         N("The chain shines. Somewhere down the ridge a bird says one thing over and over."),
         SAY("silas", "\"Tell him the north ridge is rotten after dark.\""),
-        { flag: "umb_ridge_said" }, { flag: "umb_lied_silas" }, AFF("silas", -1, "Lied about the boy")])
+        { flag: "umb_ridge_said" }, { flag: "umb_lied_silas" }, { flag: "umb_lied_silas_boy" }, AFF("silas", -1, "Lied about the boy")])
     ] },
     { when: NF("umb_rope_held"), choice: [
       OPT("\"No.\"", [SAY("silas", "\"Mm.\" It is true, and he seems to know it is.")]),

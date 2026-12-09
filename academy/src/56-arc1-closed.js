@@ -42,7 +42,7 @@
 //   Intern/zusätzlich: umb_lore_attended, umb_lore_late, umb_lore_skip, umb_rc_notes, umb_rollcall_done · umb_vw1, umb_vw2, umb_vw_asked ·
 //   umb_fence_roof, umb_fence_walked · umb_yearbook_exact (S17: „You put it back the way you found it.“), umb_yearbook_shirin ·
 //   umb_catalog_seen, umb_tariq_last · umb_design_attended, umb_design_late, umb_design_skip, umb_chuck_asked, umb_chuck_pressed,
-//   umb_chuck_typo · umb_mulligan_done, umb_josie_jacket_seen · umb_pawn_seen. Vars: umb_with (Begleitung am Zaun), umb_vw_day,
+//   umb_chuck_typo, umb_chuck_forwhom ("For whoever's ready."; noch nirgends gelesen, für Chucks Anwerbung) · umb_mulligan_done, umb_josie_jacket_seen · umb_pawn_seen. Vars: umb_with (Begleitung am Zaun), umb_vw_day,
 //   umb_josie_barred_day (der Monat Sperre der Bibel).
 // FAKTEN: data/knowledge/k47.json (neu: ashdown_x_hale_pause, viktor_x_watches_ashdown, rowan_x_umbra_fence, teobalt_x_measured_umbra,
 //   rowan_x_yearbook_cut, rowan_x_courier_index, tariq_x_conservation, chuck_x_umbra_roof, josie_x_doubles_viktor,
@@ -61,8 +61,8 @@ const ME = (t) => ({ say: "rowan", text: t });
 const N = (t) => ({ text: t });
 const TH = (t) => ({ think: t });
 const TO = (m) => ({ run: (s) => { if (s.minutes < m) s.minutes = m; } });
-const AL = { vicar: "Woman with a black notebook", chuck: "Old man with a sailor's tan", josie: "Woman with red hair", tariq: "Young man with cotton gloves",
-  shirin: "Girl at the tutor desk", teobalt: "Boy with a clipboard", ed: "Boy in a battered hat", viktor: "Boy with a compass", leona: "Girl with a satchel",
+const AL = { vicar: "Woman in a navy suit", chuck: "Old man with a sailor's tan", josie: "Woman with red hair", tariq: "Young man with cotton gloves",
+  shirin: "Girl at the tutor desk", teobalt: "Boy with a clipboard", ed: "Boy in a battered hat", viktor: "Man with a compass", leona: "Girl with a satchel",
   ashdown: "Woman in a field vest", baylee: "Very tall boy in a straw hat", nathan: "Spiky-haired boy", tomi: "Boy in a yellow bandana", junho: "Boy with a neat fringe",
   freddie: "Girl with goggles on her head", trixie: "Girl with cupped hands", livvie: "Girl with a clipboard", dmitri: "Boy under a blanket", hedda: "Girl with a scrubbing brush",
   noor: "Girl with a rulebook", fiona: "Girl in black lace", inya: "Girl with the bunny clip", teo: "Boy with a clipboard" };
@@ -75,7 +75,7 @@ const AMB = (id, s) => { try { return STORY.ambient && STORY.ambient.at ? STORY.
 const UMB_SEEN = (s) => !!(s.flags || {}).or_umbra_seen || KNOWS(s, "tavita_x_umbra") || KNOWS(s, "vicar_x_umbra_closed");
 const SURNAME = (s) => String(((s.vars || {}).pl) || "Vance").trim() || "Vance";
 const BEFORE_HALE = (s) => SURNAME(s).localeCompare("Hale", "en", { sensitivity: "base" }) < 0;
-const VIK = "[[viktor|the boy with the compass]]";
+const VIK = "[[viktor|the man with the compass]]";
 
 // ═════════════════════ S04 · LORE AND HISTORY, DIE ERSTE STUNDE (Tag 3, Mittwoch) ═════════════════════
 const HALL_BG = "lecture_hall";
@@ -129,7 +129,7 @@ scene("umb_rollcall", {
     N("At one minute to nine Professor Ashdown comes down the side steps: field vest, a register under her arm, a pencil through the knot of her hair and a second behind her ear, for emergencies."),
     SAY("ashdown", "\"Good morning. Lore and History of the Game. I take a register, on paper, every week. You'll find I'm the only one who does. Answer to your surname, please, and don't be witty; somebody always is, and it's never as good as they hope.\""),
     N("She reads it the way you'd read a tide table you've known for years: quick, dry, looking up for every answer. Each face gets a short, level look, as if she were fitting it to its name and filing it."),
-    N("\"Abernathy.\" \"HERE!\" \"Al-Sayed.\" \"Present.\" Exactly on the half-second. \"Bell.\" \"Here,\" flat, from the girl with the bunny clip. \"Blackwood.\" \"Present,\" as though it were a vow."),
+    N("\"Abernathy.\" \"Present and accounted for,\" in a radio baritone, and then, hearing himself, a much smaller \"…here.\" \"Al-Sayed.\" \"Present.\" Exactly on the half-second. \"Bell.\" \"Here,\" flat, from the girl with the bunny clip. \"Blackwood.\" \"Present,\" as though it were a vow."),
     WH(BEFORE_HALE, N("\"Vance.\" Your own name, in her voice. \"Here.\" She looks up at you exactly as long as she looked at the others, and not a moment longer, and down again.")),
     N("\"Fullington.\" \"Here.\" Somewhere in the Rare Hall rows a pencil writes down the time."),
     N("\"Hale.\""),
@@ -212,7 +212,7 @@ scene("umb_vicar_walk", {
   steps: [
     { flag: "umb_vw1" }, { run: (s) => { s.vars.umb_vw_day = s.day; } },
     N("Seven o'clock, and the Quad belongs to the sprinklers and one other person."),
-    N((s) => (s.flags.met_vicar ? "The Chancellor" : "A tall woman in a dark suit") + " walks the colonnade at an unhurried, exact pace, a small black notebook open in one hand."),
+    N((s) => (s.flags.met_vicar ? "The Chancellor" : "A tall woman in a navy suit") + " walks the colonnade at an unhurried, exact pace, a small black notebook open in one hand."),
     N("At a cracked flagstone she stops, looks at it as if it had said something rude, and writes. A lamp with a dead bulb: she writes. A bench with one slat loose: she presses it with two fingers, and writes."),
     N("At the north end the path turns toward the library, and beyond the library roof the ridge stands up dark against the morning. Umbra House sits on it, sharp and black in the low sun, its south front caged in scaffolding. Even at this hour a radio is going up there, and the first hammer."),
     N("She turns her shoulder to it. Not much. The way you turn from an acquaintance across a street when you have decided, quite calmly, not to say good morning. Then she writes something about the bench."),
@@ -242,7 +242,7 @@ scene("umb_vicar_walk2", {
     N("At the north end she turns her shoulder to the ridge exactly as before, to the same degree, as if it were a step in a drill. Up there the radio is already going."),
     { choice: [
       { text: "\"Good morning, Chancellor.\"", steps: [ME("\"Good morning, Chancellor.\""),
-        SAY("vicar", "\"Mr. Vance. Twice in a week.\" Something that might, in better light, be approval. \"Keep it up.\"") ] },
+        SAY("vicar", (s) => "\"Mr. Vance. " + (s.day - ((s.vars || {}).umb_vw_day || 0) <= 6 ? "Twice in a week." : "Again.") + "\" Something that might, in better light, be approval. \"Keep it up.\"") ] },
       { text: "\"Has the position on Umbra House moved at all?\"", when: F("umb_vw_asked"), steps: [ME("\"Has the position on Umbra House moved at all?\""),
         SAY("vicar", "\"Positions do not move, Mr. Vance. That is what makes them positions.\" She closes the notebook. \"You asked me that already. I remember who asks me things.\""),
         AFF("vicar", -1, "Asked about Umbra House twice") ] },

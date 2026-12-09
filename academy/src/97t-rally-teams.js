@@ -485,7 +485,7 @@ scene("rl_tm_inya", { steps: [
   X(FIRST("inya"), A("\"I wasn't running. I was striding. Beaumont-Lyles stride.\"")),
   X(AGAIN("inya"), SHOW(["inya", "eberhart", "anni"], 1)),
   X(AGAIN("inya"), N((s) => Who(s, "inya") + " and her Gulls, mid-argument about a map, which " + who(s, "anni") + " is winning.")),
-  X(AT(0), I("\"Captain Abel's race. He counts the turns on a slate, not you. Win by his number or it doesn't count.\" She shrugs. \"We're about to find out what his number is.\"")),
+  X(AT(0), I("\"Captain Abel's race. He keeps the count on that stopwatch of his, not you. Win by his number or it doesn't count.\" She shrugs. \"We're about to find out what his number is.\"")),
   X(AT(1), I("\"Dunstan's thing at the slip.\" She makes a face. \"You don't win it. You just don't die for long enough. I hate it. Good marble.\"")),
   X(AT(1), EB("\"One must stand still and endure. It is like fencing.\" He touches the scar through his eyebrow. \"It is exactly like fencing.\"")),
   X(AT(2), AN("\"The girl in the big jacket moves if you guess wrong. That is not in any rule. I checked every rule.\" She shows you the page. \"So the rule is: ask the neighbors first, and listen.\"")),
@@ -546,7 +546,8 @@ scene("rl_tm_magnus", { steps: [
   X((s) => FIRST("magnus")(s) && !MT(s, "magnus"), MET("magnus", "Magnus Prospero")),
   X((s) => FIRST("magnus")(s) && MT(s, "magnus") && (s.duels || {})["or_magnus_ranked"] === "won", MG("\"Vance. You're on my sheet twice today: once in ink, once in the model.\"")),
   X((s) => FIRST("magnus")(s) && MT(s, "magnus") && (s.duels || {})["or_magnus_ranked"] === "lost", MG("\"Vance. This morning stays stamped. This afternoon doesn't count. Relax.\"")),
-  X((s) => FIRST("magnus")(s) && MT(s, "magnus"), MG("\"Vance.\" He doesn't look up. \"I've modeled the rally. Expected finish: Marlins third, Herrings sixth. Error bars: wide. Don't take it personally. Take it statistically.\"")),
+  X((s) => FIRST("magnus")(s) && MT(s, "magnus") && !["won", "lost"].includes((s.duels || {})["or_magnus_ranked"]), MG("\"Vance.\" He doesn't look up. \"I've modeled the rally. Expected finish: Marlins third, Herrings sixth. Error bars: wide. Don't take it personally. Take it statistically.\"")),
+  X((s) => FIRST("magnus")(s) && MT(s, "magnus") && ["won", "lost"].includes((s.duels || {})["or_magnus_ranked"]), MG("He doesn't look up. \"I've modeled the rally. Expected finish: Marlins third, Herrings sixth. Error bars: wide. Don't take it personally. Take it statistically.\"")),
   X((s) => FIRST("magnus")(s) && MT(s, "baylee"), BY("\"Rowan.\" A nod, the same one he gives you across the bungalow every morning. He considers the town. \"Long walk. Nice one.\"")),
   X((s) => FIRST("magnus")(s) && !MT(s, "baylee"), BY("\"Long walk.\" He considers the town. \"Nice one.\"")),
   X(FIRST("magnus"), SU("\"Hey! It's the rose guy!\" She laughs, not unkindly. \"You gave me a rose on the ferry. It had no thorns. I couldn't figure out if that was romantic or creepy.\"")),
@@ -628,7 +629,7 @@ scene("rl_tm_jessica", { steps: [
 
 // ── Vier Teams, die stehen bleiben (kurz) ──
 const MINI = {
-  branden: [SAY("branden")("\"Herrings! We're the Sprats! We're SMALLER fish but we're FASTER!\" He bounces on his toes. \"The kids at the harbor beat me. Twice. They're NINE.\""), SAY("trixie")("\"They're ten. The girl told us. Twice.\"")],
+  branden: [SAY("branden")("\"Herrings! We're the Sprats! We're SMALLER fish but we're FASTER!\" He bounces on his toes. \"The kids at the harbor beat me. Twice. They're NINE.\""), SAY("trixie")("\"Nine and three-quarters. The girl told us. Twice.\"")],
   fiona: [SAY("fiona")("\"The Squids are taking a dignified pause in the churchyard.\" She arranges her lace. \"Ed climbed something. Teobalt wrote it down.\""), SAY("teobalt")("\"For the record. The shipyard man makes you hold out for so many turns. Count them yourself. He counts slowly.\"")],
   tobias: [SAY("tobias")("\"Groupers.\" Nothing else follows."), SAY("hedda")("\"We are three marbles behind and Rafa has found a bakery.\" Furious. \"It's a very good bakery.\"")],
   sammy: [SAY("sammy")("\"The Anchovies are resting.\" He spreads his long black coat over a bollard and sits on it. \"Leona says the customs papers are a mystery novel with one page misprinted. Eloise is drawing the cranes.\""), SAY("leona")("\"Only one line, though.\" Even, mild, a little apologetic. \"Somebody always gets one small thing wrong. I like finding out who, and why.\"")],

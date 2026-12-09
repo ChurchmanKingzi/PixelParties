@@ -30,9 +30,9 @@ Auf jedem Pfad (wenn die Szene läuft):
 Je nach Wahl:
 - J. Hart erkennen (mit `umb_mulligan_sign`): "She pours me doubles. She tears up my tab, every time. She's never once said why." → `josie_x_umbra_first_year`, `umb_sc_jhart`, +1. Sonst bleibt der Name für Rowan leer.
 - Duellraum mit Courier-Index: "'House cup: Umbra take the stone table.' … You're standing next to the stone table." Brett lesen: Gewinnzug im nächsten Zug, nie gespielt.
-- Jacke vom Haken nehmen → "Put it back. We don't take." Rowan hängt sie exakt zurück → `umb_took`, −2. (Achtung: `umb_door` behandelt `umb_took` dagegen so, als fehle die Jacke noch – Widerspruch im Code.)
+- Jacke vom Haken nehmen → "Put it back. We don't take." Rowan hängt sie exakt zurück → `umb_took`, −2. In `umb_door` hängt sie noch genau so, und Rowan kann es Silas gestehen.
 - Tür 9: Scharniere frisch geölt, staubfrei ("Oiled. Somebody counts them." `umb_hinges_oiled`); Schlüssel: "The keeper. On an old ring by his door at the light. Tag nine, worn bright. I've seen it through his window."; Hand auf den Fleck ("Somebody has stood here a great many times, deciding whether to go in.").
-- Schlussworte an Bungalow 5: drin und nichts genommen → "You didn't take anything. Good."; Jacke → "Next time. Nothing in them."; Wache → "Next time you come in."
+- Schlussworte an Bungalow 5: drin und nichts genommen → "You didn't take anything. Good."; Jacke → "You put it back. … Keep them in your pockets next time."; Wache → "Next time you come in."
 
 Nicht aufgeklärt: wer die Tür 9 berührt und die Scharniere ölt (Silas, `umb_door`), was dahinter ist. Kein Spuk: alles hat eine menschliche Erklärung (Viktor sucht, Silas ölt). Rowan betritt das Haus in Bewegung III nur dieses eine Mal (F1).
 

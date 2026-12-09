@@ -18,7 +18,7 @@ Teobalt ist neuerdings Delegierter und hat eine Box mit Akten bekommen. Im Counc
 
 ## Festgelegt
 - Werktags Tag 12–23, 12:00–17:30 im Council Chamber bzw. ab 13:00 am Brunnen auf dem Quad; nur mit `met_teobalt` und wenn Rowan von Umbra House weiß. Einmal (`umb_teobalt_list`).
-- Teobalt ist Ratsdelegierter "Since Friday" (Box File, Schlüssel zu einem leeren Schrank). (Die Zeitangabe ist an Tag 12 und Tag 19 schief: Tag 12 ist selbst ein Freitag, an Tag 19 wäre „the Friday before last“ Tag 5.)
+- Teobalt ist Ratsdelegierter seit Freitag, Tag 12 (Box File, Schlüssel zu einem leeren Schrank): an Tag 12 "Since this morning", Tag 13–18 "Since Friday", Tag 19 "A week today", danach "Since the Friday before last". Er begrüßt Rowan mit "Rowan." (nicht „Vance“).
 - Der Rat führt eine Akte zu jedem Gebäude (Bootshaus, Fahrradschuppen …), zu Umbra House nichts, "As if it weren't on the campus". Haushalt der Grounds jährlich: "RIDGE PROPERTY — LOCKS AND PAINT", neun Jahre lang. Dieses Jahr darunter in anderer Tinte: "RESTORATION WORKS. No figure. Just: to be met by the Founder, personally." Das Gerüst hat auch keine Akte. → `teobalt_x_no_umbra_file`, `teobalt_x_unexplained_list` (die Liste ist lang, Umbra steht nicht oben).
 - Mit `vars.or_umbra_pick = "rarity"` (Rowans Frage bei der Tour, Dienstag Tag 2): "You asked the right question on Tuesday, on the tour."
 - „Who signs that line?“ → "The Chancellor's office. Initials only." teobalt +1. „Who does the painting?“ → dieses Jahr der Festlandtrupp, die acht Jahre davor niemand ("Not my ridge."); "Somebody is buying oil for the locks." „Leave it, Teobalt.“ → "It's on the list. Things on the list don't leave."

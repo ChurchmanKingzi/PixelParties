@@ -18,7 +18,7 @@ An einem späteren Werktag dieselbe Runde, dasselbe Schulterdrehen am Nordende, 
 
 ## Festgelegt
 - Läuft frühestens am Tag nach `umb_vicar_walk`, einmal; setzt `umb_vw2`.
-- Gruß: "Mr. Vance. Twice in a week. … Keep it up." (die Zeile sagt „in a week“ unabhängig vom Abstand).
+- Gruß: "Mr. Vance. Twice in a week. … Keep it up." (höchstens sechs Tage nach dem ersten Rundgang, `umb_vw_day`; später "Mr. Vance. Again.").
 - Hat Rowan schon gefragt (`umb_vw_asked`): "Positions do not move, Mr. Vance. That is what makes them positions. … You asked me that already. I remember who asks me things." → vicar −1.
 - Hat er noch nicht gefragt (aber kennt das Haus): dieselbe Antwort wie beim ersten Mal, `umb_vw_asked`, `vicar_dislike_3`, vicar −1.
 - Die Kanzlerin merkt sich, wer sie nach Umbra House fragt.
