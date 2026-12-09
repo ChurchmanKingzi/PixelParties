@@ -185,6 +185,7 @@ scene("fd_walk", {
     WH((s) => NREC(s) === 0, { say: "nathan", text: "\"I didn't win one. I know. But I PLAYED three. At a real table, in front of people.\" A big breath of sea air. \"In front of PEOPLE, Rowan.\"" }),
     WH((s) => NREC(s) >= 2, { say: "nathan", text: "\"I won TWO. Two! I know I said it was a title. It's not a title. It's two wins, at a real table, in front of people.\" A big satisfied breath of sea air. \"In front of PEOPLE, Rowan.\"" }),
     WH((s) => NREC(s) === 1 || NREC(s) < 0, { say: "nathan", text: "\"I won one. I know I said it was a title. It's not a title. It's a win, though. A real one, at a real table, in front of people.\" A big satisfied breath of sea air. \"In front of PEOPLE, Rowan.\"" }),
+    WH((s) => !!s.flags.team_pick, { say: "nathan", text: "\"And you're on the BATTLE TEAM. My roommate. I tell people. I tell people who didn't ask. I told the guard on the ferry dock, and he hadn't asked either.\"" }),
     { time: 15 },
     { bg: "main_street" },
     { text: "Up the avenue, past the closed shutters and the one café still open, the hill getting steeper. Nathan gets quieter as it gets steeper, which you have never seen happen before." },

@@ -109,7 +109,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:220` (10 Zeilen):
+`93-talk-g4.js:222` (10 Zeilen):
 
 - [immer] georgie_egg_asked … Shimmering Dragonegg … ), GE(` … Very quickly, as if it didn't matter:
 - [immer] georgie_egg_gideon … )(s), GE(` … A small pause. … `), GE(`She folds her hands round Ember. … `), AFF( … Lost my egg

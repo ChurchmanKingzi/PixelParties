@@ -101,7 +101,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:1240` (12 Zeilen):
+`93-talk-g4.js:1242` (12 Zeilen):
 
 - [immer] ashton_tip_echo … "Did you buy the good sleeves, Vance? I did say I'd be checking." He glances at your deck box. "I am checking. Don't mind me."
 - [immer] ashton_tip_echo … "You handed me my own money back on the ferry." Still faintly surprised by it. "I've been deciding whether it was an insult. I've decided it …

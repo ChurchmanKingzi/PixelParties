@@ -26,7 +26,8 @@ Gewicht ohne Pathos; Training wie für alle.
 
 ## Offene Fäden
 - Kann an Tag 24/25 Schritte der Sunny-Route verdrängen (`sunny_cove`, `sunny_springs`).
-- Freetime-Zeilen `BTNEXT`/`BTON` (93-talk-g4.js) und `fd_walk` (Tag 26) wissen noch nichts von `team_pick`.
+- Nach `team_pick` laden Freetime-Zeilen nicht mehr auf die Tribüne ein (`PRE_` in 93-talk-g4.js); Willas hat dann eine eigene Zeile („on the floor now“), Nathan erzählt es auf dem Heimweg an Tag 26 (`fd_walk`) allen.
+- Am Aufnahmetag sind Bucht und Quellen der Sunny-Route schon mittags zu haben (`IND_TODAY`, 42c-sunny-route.js), damit die Pflicht-Aufnahme keinen Schritt verdrängt.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
@@ -73,5 +74,5 @@ Gewicht ohne Pathos; Training wie für alle.
 **Figuren (Anzahl Redezeilen):** rox (11), willas (7), saoirse (5), lilia (4), kenji (2), priya (2), dom (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `team_pick` → Logik in 55e-captains-choice.js
+- `team_pick` → `fd_walk` (Tag 26, „Heimweg mit Nathan“), Logik in 42c-sunny-route.js, Logik in 55e-captains-choice.js, Logik in 93-talk-g4.js, Logik in 93-talk-g5.js
 <!-- GEN:END -->

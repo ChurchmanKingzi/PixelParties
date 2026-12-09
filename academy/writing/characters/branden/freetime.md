@@ -101,7 +101,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:2157` (8 Zeilen):
+`93-talk-g4.js:2159` (8 Zeilen):
 
 - [immer] branden_boost_echo … "Did you open my booster? Was there a fire one?" Narrowly. "If there was a fire one, it's still mine. That's the rule. It's MY rule."
 - [immer] branden_boost_echo … "I've still got the booster. Up my sleeve." He pats it. "I haven't opened it. It's a champion's booster. You don't open those. You HAVE th…

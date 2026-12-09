@@ -30,11 +30,12 @@ Erschöpft, warm, albern; der leise Schluss gehört Rowan.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~582 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `sunny_springs` — 42c-sunny-route.js:587 · ~582 Wörter
+**Code-Szenen** (1, zusammen ~606 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `sunny_springs` — 42c-sunny-route.js:587 · ~606 Wörter
 
 **Auslöser:**
 - Ereignis `pp_sunny_springs` → `sunny_springs` 16:00–17:15
+- Ereignis `pp_sunny_springs_ind` → `sunny_springs` 12:30–14:30
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - nichts

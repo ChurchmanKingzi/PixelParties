@@ -216,6 +216,8 @@ function TODPASS(id, once) {
 
 // ══════════════════════ GEORGIE ══════════════════════
 // Smalltalk ab Tag 2 (reihum, nach Zustand): Termine, wo Jessica ist, Battle Team, Board, Astronomie
+// PRE_: Einladung auf die Tribüne, nur solange Rowan nicht selbst im Team ist (team_pick, bt_induction in 55e-captains-choice.js)
+const PRE_ = (s) => s.day >= 2 && !s.flags.team_pick, TP_ = (s) => !!s.flags.team_pick;
 const D2_ = (s) => s.day >= 2, EVN_ = (s) => !!EVNEXT(s), AT_ = (id) => (s) => !!s.flags["met_" + id] && !!WHERE(s, id);
 SMALL.georgie = [
   // Georgies Ei (31-deck-a.js; an Gideon verspielt: 46-isle-challenge.js)
@@ -226,7 +228,7 @@ SMALL.georgie = [
     GE(`She folds her hands round Ember. "I don't know if the sleeve is nice or sad. I think it might be both."`), AFF("georgie", -2, "Lost my egg")),
   SM(EVN_, GE((s) => { const e = EVNEXT(s); return `"There's ` + e.txt + ` ` + e.when + `." She checks a small square of paper. "` + CAP(e.det) + `. I wrote it down so I wouldn't have to ask anybody."`; })),
   SM(AT_("jessica"), GE((s) => `"If you're looking for Jessica, she's ` + WHERE(s, "jessica") + `." A pause. "She always tells me where she'll be. In case."`)),
-  SM(D2_, GE((s) => `"Branden says anyone can sit in the stands when the Battle Team trains. Weekdays, in the Great Arena." She thinks about it. "` + BTNEXT(s) + `. I might go. At the very top, where nobody looks."`)),
+  SM(PRE_, GE((s) => `"Branden says anyone can sit in the stands when the Battle Team trains. Weekdays, in the Great Arena." She thinks about it. "` + BTNEXT(s) + `. I might go. At the very top, where nobody looks."`)),
   SM((s) => s.minutes >= 1080, GE(`"It gets cold after six." She tucks Ember a little further under her arm. "He doesn't mind. He's a fire type."`)),
   SM((s) => s.day < 8, GE(`"People keep challenging me. Mostly upper-years." Very quietly. "They're very nice about it until the end."`)),
   SM((s) => s.day >= 8, GE(`"Gideon says I'm climbing like damp." She considers it with great seriousness. "I don't think it's a compliment. I've decided it is one anyway."`)),
@@ -543,7 +545,7 @@ SMALL.jessica = [
   SM(AT_("georgie"), JE((s) => `"Georgie is ` + WHERE(s, "georgie") + `. I know because I asked her where she would be, and she told me, and then she was." A small, satisfied nod.`)),
   SM(null, JE((s) => `"Ranked play is very like a dinner party, ` + JV(s) + `. Everybody wishes to be seated slightly higher than they deserve, and nobody may say so."`)),
   SM(F("jessica_calls_rowan"), JE(`"Rowan. Good. I have been saving a remark about Mr. Prospero's graph, and it is no use to me unheard."`)),
-  SM(D2_, JE((s) => `"The Tower talks of nothing but the Battle Team, and nobody in the Tower is on it." A delicate shrug. "Weekdays at three in the Great Arena, I'm told. ` + BTNEXT(s) + `. The stands are open to anyone who can sit still."`)),
+  SM(PRE_, JE((s) => `"The Tower talks of nothing but the Battle Team, and nobody in the Tower is on it." A delicate shrug. "Weekdays at three in the Great Arena, I'm told. ` + BTNEXT(s) + `. The stands are open to anyone who can sit still."`)),
   SM(AT_("ashton"), JE((s) => `"Mr. Beaumont-Lyle is ` + WHERE(s, "ashton") + `. I mention it purely so that you may choose your route."`)),
   SM((s) => s.minutes >= 1020, JE(`"It is going to be a beautiful evening. I have decided so, and I am rarely contradicted by evenings."`))
 ];
@@ -2160,7 +2162,7 @@ SMALL.branden = [
   ONCE("branden_boost_echo", (s) => D2_(s) && !!s.flags.branden_gift_refused, BR(`"I've still got the booster. Up my sleeve." He pats it. "I haven't opened it. It's a champion's booster. You don't open those. You HAVE them."`)),
   SM(EVN_, BR((s) => { const e = EVNEXT(s); return `"Do you KNOW what's ` + e.when + `? ` + CAP(e.txt) + `! ` + CAP(e.det) + `!" At full volume. "I'm going. Unless it's after seven. Then I'm going in my HEAD."`; })),
   SM(AT_("georgie"), BR((s) => `"Georgie's ` + WHERE(s, "georgie") + `." Quickly. "I'm not following her. I just KNOW."`)),
-  SM(D2_, BR((s) => `"The Battle Team trains in the big arena with the BANNERS. The stands are just OPEN. Anybody can go in!" ` + `"` + BTNEXT(s) + `. I'm going to be on it when I'm eleven."`)),
+  SM(PRE_, BR((s) => `"The Battle Team trains in the big arena with the BANNERS. The stands are just OPEN. Anybody can go in!" ` + `"` + BTNEXT(s) + `. I'm going to be on it when I'm eleven."`)),
   SM((s) => s.day >= 3 && KNOWS(s, "branden_x_outdoor_club"), BR(`"The Outdoor Club STILL hasn't said if you can toast a marshmallow on the volcano." Darkly. "That means yes. If it meant no they'd say."`)),
   SM((s) => s.minutes < 720, BR(`"New rule: no talking to me before breakfast. It's MY rule. I made it this morning." A beat. "You can talk to me. It's a rule with exceptions."`)),
   SM(D2_, BR(`"I challenged a FOURTH-YEAR. He said 'aren't you a bit small?' and then he LOST." Glowing. "Small is a STRATEGY."`))
@@ -2692,7 +2694,8 @@ SMALL.willas = [
   SM(TRYON, WI((s) => SNAPDONE(s) ? `"Snapshot's done. Top eight off the team got their seeds; everybody else can still walk in and sign at two." He cracks his knuckles. "Seeds don't play your cards for you."`
       : `"The ladder snapshot's the Wednesday before, six o'clock. Top eight who aren't on the team get seeded into the tryouts." He cracks his knuckles. "Everybody else can still walk in and sign at two on the day. Seeds don't play your cards for you."`),
     LEARN("lilia_x_tryouts_exception")),
-  SM(D2_, WI((s) => `"Practice: weekdays, three to six, Great Arena. ` + BTNEXT(s, true) + `." He cracks his knuckles. "Stands are open. Flash off, mouth shut. You'll learn more than in class."`)),
+  SM(PRE_, WI((s) => `"Practice: weekdays, three to six, Great Arena. ` + BTNEXT(s, true) + `." He cracks his knuckles. "Stands are open. Flash off, mouth shut. You'll learn more than in class."`)),
+  SM(TP_, WI((s) => `"Three o'clock, weekdays. ` + BTNEXT(s, true) + `." He cracks his knuckles. "You're on the floor now, not in the stands. Captain notices who's early. She notices who isn't, louder."`)),
   SM(EVN_, WI((s) => { const e = EVNEXT(s); return `"Heard about ` + e.txt + `? ` + CAP(e.when) + `. ` + CAP(e.det) + `." A shrug. "I'll be there. Somebody always needs a thing carried."`; })),
   SM((s) => s.minutes >= 1020 && DOWI(s.day) !== 1, WI(`"Mulligan's open from six. First-years get ginger beer, and Josie pours it like it's whiskey, so nobody can tell." A beat. "That's a kindness. Don't ruin it."`)),
   SM(D2_, WI(`"Play up the window, not down it. You learn nothing beating people you can already beat." He looks pleased with himself. "That sounded wise. It's Dom's. Don't tell him."`)),

@@ -587,7 +587,8 @@ scene("sunny_reef", { steps: [
 scene("sunny_springs", { steps: [
   { show: "sunny" },
   MARK,
-  N("Late in the afternoon Sunny comes at you already running, on the spot, in a pair of old running shoes with the laces tied twice."),
+  { when: (s) => s.minutes >= 900, text: "Late in the afternoon Sunny comes at you already running, on the spot, in a pair of old running shoes with the laces tied twice." },
+  { when: (s) => s.minutes < 900, text: "Just after lunch Sunny comes at you already running, on the spot, in a pair of old running shoes with the laces tied twice." },
   SU("\"Cliff path! Top of the path to the springs. Loser carries both towels. You're carrying both towels.\""),
   { choice: [
     { text: "\"You're on.\"", steps: [ME("\"You're on.\""), AFF("sunny", 1, "Raced me")] },
@@ -644,6 +645,9 @@ scene("sunny_springs", { steps: [
 STORY.earlyWake = STORY.earlyWake || [];
 STORY.earlyWake.push((s) => DUE(0)(s) ? 345 : null);
 const NOT25LATE = (s, hm) => s.day !== 25 || s.minutes < hm;
+// Tag der Battle-Team-Aufnahme (Pflicht, 55e-captains-choice.js, 14:40–17:50, oft Tag 25): Bucht und Quellen sind dann schon
+// mittags zu haben, sonst verdrängt die Aufnahme den Schritt (an Tag 25 endgültig).
+const IND_TODAY = (s) => { const v = s.vars || {}, f = s.flags || {}; return !!f.lilia_recruited && !f.team_pick && v.lilia_rec_day != null && s.day === v.lilia_rec_day + 1; };
 W.events.push(
   { id: "pp_sunny_dawn", scene: "sunny_dawn", from: "05:30", to: "10:00", when: DUE(0) },
   { id: "pp_sunny_notes", scene: "sunny_notes", from: "12:30", to: "18:30",
@@ -654,7 +658,10 @@ W.events.push(
     when: (s) => DUE(2)(s) && IN_COMMONS(s) && !(s.day === 23 && s.minutes >= 1050) && NOT25LATE(s, 1110) },
   { id: "pp_sunny_reef", scene: "sunny_reef", from: "07:00", to: "09:30", once: false, when: (s) => DUE(3)(s) && ON_CAMPUS(s) },
   { id: "pp_sunny_springs", scene: "sunny_springs", from: "16:00", to: "17:15",
-    when: (s) => RS(s) && STEP(s) === 4 && s.day <= 25 && s.day !== 23 && NOT25LATE(s, 1005) && ON_CAMPUS(s) }
+    when: (s) => RS(s) && STEP(s) === 4 && s.day <= 25 && s.day !== 23 && NOT25LATE(s, 1005) && ON_CAMPUS(s) },
+  { id: "pp_sunny_cove_ind", scene: "sunny_cove", from: "12:30", to: "14:30", once: false, when: (s) => DUE(1)(s) && s.day !== 23 && IND_TODAY(s) && ON_CAMPUS(s) },
+  { id: "pp_sunny_springs_ind", scene: "sunny_springs", from: "12:30", to: "14:30",
+    when: (s) => RS(s) && STEP(s) === 4 && s.day <= 25 && s.day !== 23 && IND_TODAY(s) && ON_CAMPUS(s) }
 );
 
 })(defineWorld, defineScene);

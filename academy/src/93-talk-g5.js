@@ -195,6 +195,8 @@ const UNBW = (s, names, tail) => { const a = UNB(s).map((id) => names[id] || id)
 
 // ═══════════ OPHELIA ═══════════ (Rare Hall, 2. Jahr; Victorias Schwester; nimmt alles wörtlich)
 // Smalltalk ab Tag 2 (reihum, nach Zustand): Termine, Board, wo Victoria ist, Mess, Battle Team, Kessler
+// PRE_: Einladung zum Zuschauen beim Training, nur solange Rowan nicht selbst im Team ist (team_pick, 55e-captains-choice.js)
+const PRE_ = (s) => s.day >= 2 && !s.flags.team_pick;
 const D2_ = (s) => s.day >= 2, WEEKEND_ = (s) => DOWI(s.day) >= 5 || (DOWI(s.day) === 4 && s.minutes >= 1080);
 const DOWN = G45.DOWN || ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const EVL = (f) => (s) => { const e = EVNEXT(s); return e ? f(e, s) : ""; };
@@ -203,7 +205,7 @@ SMALL5.ophelia = [
   SM(D2_, "\"I read the board this morning. All of it. You moved or you didn't. I'm not telling you which; go and look.\""),
   SM(AT_("victoria"), (s) => "\"Victoria's " + WHERE(s, "victoria") + ".\" Flat. \"I'm not saying it so you'll go. I'm saying it so you won't be surprised.\""),
   SM(null, "\"The Mess: breakfast seven till nine-thirty, lunch eleven-thirty till two, dinner five-thirty till eight-thirty. Your lot eat at Mama's anyway. Eat somewhere.\""),
-  SM(D2_, (s) => "\"The Battle Team trains at three on weekdays. " + BTNEXT(s) + ".\" A shrug. \"Victoria says the Arena's lighting is ugly. She's right.\""),
+  SM(PRE_, (s) => "\"The Battle Team trains at three on weekdays. " + BTNEXT(s) + ".\" A shrug. \"Victoria says the Arena's lighting is ugly. She's right.\""),
   SM((s) => s.day >= 8 && KNOWS(s, "brant_x_bad_trades"), "\"Kessler's been trading on the Terraces again at lunch. Gold chain, hand on the shoulder.\" Her jaw sets. \"Don't.\""),
 ];
 MEET.ophelia = [
@@ -761,7 +763,7 @@ TOD("cati", ["post_placement", "day2", "classes", "club_fair", "bonfire", "town"
 
 // ═══════════ SAOIRSE ═══════════ (3. Jahr, Battle Team Nr. 2, wohnt im Bootshaus, barfuß)
 SMALL5.saoirse = [
-  SM(D2_, (s) => "\"Practice at three, pet. " + BTNEXT(s, true) + ". Come and watch me lose a game to Kenji. I make it look very convincing.\""),
+  SM(PRE_, (s) => "\"Practice at three, pet. " + BTNEXT(s, true) + ". Come and watch me lose a game to Kenji. I make it look very convincing.\""),
   SM((s) => s.minutes < 600, "\"Water's lovely at seven. I'm out there most mornings, if you want to fall off a board before breakfast.\""),
   SM(EVN_, EVL((e) => "\"There's " + e.txt + " " + e.when + ", so I'm told. " + CAP(e.det) + ". I'll turn up late and barefoot, as is traditional.\"")),
   SM(WEEKEND_, "\"Captain's off on the mainland for the weekend, playing the pros. Back Sunday night.\" She stretches. \"You can always tell. Coach shouts less, and the island sounds bigger.\""),
@@ -1067,7 +1069,7 @@ SMALL5.priya = [
   // Sunny-Route nach dem Date (42c-sunny-route.js): Sunny schaut beim Training zur Tür
   SM((s) => !!s.flags["met_sunny"] && !!(STORY.romance && STORY.romance.route(s) === "sunny") && ((s.vars || {}).sunny_step || 0) >= 1,
     "\"Sunny's split times got worse this week. She keeps looking at the gym door.\" A breath. \"I told her the door doesn't open faster if you watch it. Fair.\""),
-  SM(D2_, (s) => "\"Training's at three. " + BTNEXT(s, true) + ". Sit where Coach can see you. She remembers who comes twice.\""),
+  SM(PRE_, (s) => "\"Training's at three. " + BTNEXT(s, true) + ". Sit where Coach can see you. She remembers who comes twice.\""),
   SM(EVN_, EVL((e) => "\"" + CAP(e.txt) + ", " + e.when + ". " + CAP(e.det) + ".\" A level look. \"I'll be there for an hour. Then I'll train.\"")),
   SM(D2_, "\"Play up your window. You learn from losing to better players, not from beating worse ones.\" A breath. \"Fair.\""),
   SM(AT_("rana"), (s) => "\"Rana's " + WHERE(s, "rana") + ". If you want a real game, ask her. She'll say no first. Ask again.\""),
@@ -2568,7 +2570,7 @@ TOD("octavia", ["post_placement", "day2", "classes", "club_fair", "town", "week2
 
 // ═══════════ DOM ═══════════ (3. Jahr, Spectral, Vize-Kapitän; Statistik; „Objectively“)
 SMALL5.dom = [
-  SM(D2_, (s) => "\"Practice: weekdays, fifteen hundred to eighteen hundred, Great Arena. " + BTNEXT(s, true) + ". Watch the reserves' mulligans.\""),
+  SM(PRE_, (s) => "\"Practice: weekdays, fifteen hundred to eighteen hundred, Great Arena. " + BTNEXT(s, true) + ". Watch the reserves' mulligans.\""),
   SM(D2_, (s) => "\"You're " + RANK(s) + ". Window: twenty either way.\" He adjusts his glasses. \"Pick from the bottom of it until your games on the draw stop leaking.\""),
   SM(WEEKEND_, "\"The captain is on the mainland until Sunday night. The team practices about seven percent better when she isn't watching.\" A pause. \"I have not told her.\""),
   SM(EVN_, EVL((e) => "\"" + CAP(e.txt) + ", " + e.when + ". Expected attendance: high. Expected value: unclear.\"")),
@@ -2830,7 +2832,7 @@ TOD("dom", ["post_placement", "day2", "classes", "club_fair", "bonfire", "town",
 SMALL5.kenji = [
   SM(D2_, "\"Queue's long today. Everybody's testing.\" Click. \"Good. More data.\""),
   SM(D2_, "\"Terraces in the evening. That's where the real games are.\" Click. \"I tell everybody. Nobody listens.\""),
-  SM(D2_, (s) => "\"Practice at three. " + BTNEXT(s, true) + ". I play eleven games. You can watch. Don't talk to me between games.\""),
+  SM(PRE_, (s) => "\"Practice at three. " + BTNEXT(s, true) + ". I play eleven games. You can watch. Don't talk to me between games.\""),
   SM(AT_("rana"), (s) => "\"Rana's " + WHERE(s, "rana") + ". Watch her. Nobody's watching her.\""),
   SM(null, "\"Same five decks at the top all week. Somebody break the meta, please.\" He doesn't look up. \"Not you. Yet.\""),
   SM((s) => s.day >= 8, "\"Sixty-three games last week. Fifty-one wins.\" A click. \"Not enough. GG.\""),
