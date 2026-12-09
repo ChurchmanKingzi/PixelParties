@@ -48,6 +48,7 @@ const F = (k) => (s) => !!s.flags[k];
 const NF = (k) => (s) => !s.flags[k];
 const NOTEHAS = (id, re) => (s) => !!(s.notes && s.notes[id] && s.notes[id].some((t) => re.test(t)));
 const IF = (c, st) => Object.assign({}, st, { when: c });
+const NOT_ = (f) => (s) => !f(s);
 const L = (id) => (text, o) => Object.assign({ say: id, text }, o || {});
 const GE = L("georgie"), JE = L("jessica"), AN = L("anni"), AS = L("ashton"), GI = L("gideon"), MA = L("magnus"), BR = L("branden"),
   ZE = L("zeynep"), WI = L("willas"), BE = L("bex");
@@ -184,6 +185,8 @@ const SMALLRUN = (id, wrap, pool) => {
   return out;
 };
 const SM = (when, ...steps) => ({ when, steps });
+// Einmaliger Smalltalk-Eintrag (OPEN O-052/O-053/O-055): Merker-Flag k, sobald er gespielt ist; Nachklänge auf Geschenke und Fährenszenen
+const ONCE = (k, when, ...steps) => SM((s) => !s.flags[k] && (!when || !!when(s)), { flag: k }, ...steps);
 STORY.g45 = { EVNEXT, BTNEXT, BTON, WHERE, SMALLRUN, CAP, DOWN, DOWI, ORDONE, TRYON, TRYWHEN, SNAPDONE };
 // Szene einer Stufe: Hauptteil (einmal je Stufe), danach nur noch again
 function TALK(id, ep, o) {
@@ -215,6 +218,12 @@ function TODPASS(id, once) {
 // Smalltalk ab Tag 2 (reihum, nach Zustand): Termine, wo Jessica ist, Battle Team, Board, Astronomie
 const D2_ = (s) => s.day >= 2, EVN_ = (s) => !!EVNEXT(s), AT_ = (id) => (s) => !!s.flags["met_" + id] && !!WHERE(s, id);
 SMALL.georgie = [
+  // Georgies Ei (31-deck-a.js; an Gideon verspielt: 46-isle-challenge.js)
+  ONCE("georgie_egg_asked", (s) => D2_(s) && !!s.flags.georgie_gave_egg && !s.flags.gideon_has_georgie_egg && OWNS(s, "Shimmering Dragonegg", "common"),
+    GE(`"Is the egg still in your box?" Very quickly, as if it didn't matter: "Eggs like the dark. It's all right if it's at the bottom."`)),
+  ONCE("georgie_egg_gideon", (s) => D2_(s) && !!s.flags.gideon_has_georgie_egg && MET_("gideon")(s),
+    GE(`"Gideon has my egg now. He showed me. He keeps it in a sleeve of its own, and he won't play it." A small pause. "It's all right. Cards get lost. That's why I have the box."`),
+    GE(`She folds her hands round Ember. "I don't know if the sleeve is nice or sad. I think it might be both."`), AFF("georgie", -2, "Lost my egg")),
   SM(EVN_, GE((s) => { const e = EVNEXT(s); return `"There's ` + e.txt + ` ` + e.when + `." She checks a small square of paper. "` + CAP(e.det) + `. I wrote it down so I wouldn't have to ask anybody."`; })),
   SM(AT_("jessica"), GE((s) => `"If you're looking for Jessica, she's ` + WHERE(s, "jessica") + `." A pause. "She always tells me where she'll be. In case."`)),
   SM(D2_, GE((s) => `"Branden says anyone can sit in the stands when the Battle Team trains. Weekdays, in the Great Arena." She thinks about it. "` + BTNEXT(s) + `. I might go. At the very top, where nobody looks."`)),
@@ -1218,6 +1227,9 @@ TODPASS("anni", [
 
 // ══════════════════════ ASHTON ══════════════════════
 SMALL.ashton = [
+  // Trinkgeld auf der Fähre (35-stern-a.js)
+  ONCE("ashton_tip_echo", (s) => D2_(s) && !!s.flags.ashton_gave_coins, AS(`"Did you buy the good sleeves, Vance? I did say I'd be checking." He glances at your deck box. "I am checking. Don't mind me."`)),
+  ONCE("ashton_tip_echo", (s) => D2_(s) && !!s.flags.ashton_tip_refused, AS(`"You handed me my own money back on the ferry." Still faintly surprised by it. "I've been deciding whether it was an insult. I've decided it was manners. Nobody warned me."`)),
   SM(EVN_, AS((s) => { const e = EVNEXT(s); return `"` + CAP(e.txt) + `, ` + e.when + `, Vance. ` + CAP(e.det) + `." He flourishes the rose. "I intend to arrive exactly late enough to be noticed."`; })),
   SM((s) => s.day >= 3 && KNOWS(s, "ashton_x_clubs"), AS(`"Rehearsals at the Little Theater, every afternoon from three. I'm the villain. They've asked me to stop enjoying the second act so visibly."`)),
   SM((s) => KNOWS(s, "ashton_x_asked_sunny") && (s.day < 6 || (s.day === 6 && s.minutes < 555)), AS(`"The lifeguard and I are having dinner. Possibly. She hasn't said no, which in my experience is a yes that hasn't been told yet."`)),
@@ -1503,9 +1515,21 @@ TALK("ashton", "tod", {
 });
 
 // ══════════════════════ GIDEON ══════════════════════
+const G_BALLOT = (s) => s.day > 12 || (s.day === 12 && s.minutes >= 480);   // Ergebnis der Vertreterwahl hängt (Fr Tag 12, acht Uhr)
 SMALL.gideon = [
   SM(EVN_, GI((s) => { const e = EVNEXT(s); return `"` + CAP(e.txt) + `, ` + e.when + `. ` + CAP(e.det) + `." He does not consult the notebook. "I mention it because the cove is usually late."`; })),
-  SM((s) => s.day >= 3 && s.day <= 14 && KNOWS(s, "gideon_x_runs_for_rep"), GI(`"The ballot for first-year representative is in the second week. Thirty-eight voters; eleven certainties." A thin smile. "You are not one of the eleven, Mr. Vance. Yet."`)),
+  SM((s) => s.day >= 3 && s.day <= 10 && KNOWS(s, "gideon_x_runs_for_rep"), GI(`"The ballot for first-year representative is in the second week. Thirty-eight voters; eleven certainties." A thin smile. "You are not one of the eleven, Mr. Vance. Yet."`)),
+  SM((s) => s.day === 11 && s.minutes < 960 && KNOWS(s, "gideon_x_runs_for_rep"), GI(`"The ballot box is in the council chamber until four, Mr. Vance. One cross, in the box, not near the box." A pause. "Miss Sterling's phrase. I have been unable to improve on it."`)),
+  SM((s) => G_BALLOT(s) && s.day <= 19, GI(`"Mr. Fullington has a box file now, and the key to an empty cupboard." The thin smile. "I am told it is the best-organized empty cupboard on the island."`), LEARN("gideon_3")),
+  ONCE("gideon_owed_asked", (s) => s.day >= 3 && !!s.flags.gideon_owed_answer,
+    GI(`"You owe me an honest answer, Mr. Vance. From the isle." He takes out the small black notebook and opens it at a page already written on. "I chose the question that evening."`),
+    GI(`"On the row, in the Commons: whom would you trust with a key?"`),
+    { choice: [
+      OPT(`"Baylee."`, [GI(`"Mr. Halvorsen." He writes it down. "Yes. That is what I had. It is useful to be right about the obvious ones."`), { flag: "gideon_owed_paid" }]),
+      OPT(`"Nobody, yet. Including you."`, [GI(`"Honest." For a moment he looks at you with something very close to respect. "And correct. Paid in full, Mr. Vance."`), { flag: "gideon_owed_paid" }, AFF("gideon", 1, "Paid the debt honestly")]),
+      OPT(`"I'd rather not say."`, [GI(`"Then the debt stands." He closes the notebook without writing anything. "I'm patient. It is my best quality, and nobody likes it."`)])
+    ] }),
+  ONCE("gideon_owed_paid_seen", (s) => !!s.flags.gideon_owed_paid, GI(`"The page with your answer on it is the only one I have not had to correct, Mr. Vance." He touches the notebook in his pocket. "I mention it."`)),
   SM(D2_, GI(`"Results stamp at the registrar's table, or they never happened. I have watched four first-years forget, and lose a win to vanity."`)),
   SM(D2_, GI(`"The Battle Team trains on weekdays at three, in the Great Arena. The stands are open." He folds his gloves. "One learns a great deal from watching whom the coach does not shout at."`)),
   SM(AT_("magnus"), GI((s) => `"If you want Mr. Prospero, he's ` + WHERE(s, "magnus") + `. He'll want to tell you a number. Let him; it's quicker."`)),
@@ -1770,8 +1794,10 @@ TALK("gideon", "week2", {
   main: [
     GI(`"The printed sheet, Mr. Vance." He has three copies: one to keep, one to mark, one to send. "Miss Santa is in the sixties and climbing like damp. Mr. Prospero has charted everyone. I have merely remembered them."`),
     LEARN("georgie_x_week1", "gideon_5"),
-    GI(`"Nominations for representative have closed. Two names: mine, and the boy with the clipboard." The thin smile. "I did tell you he would realize."`),
-    LEARN("gideon_x_runs_for_rep"),
+    IF(NOT_(G_BALLOT), GI(`"Nominations for representative have closed. Two names: mine, and the boy with the clipboard." The thin smile. "I did tell you he would realize."`)),
+    Object.assign(LEARN("gideon_x_runs_for_rep"), { when: NOT_(G_BALLOT) }),
+    IF(G_BALLOT, GI(`"Mr. Fullington won the ballot. Twenty-four to thirteen." He says it the way one reads out a timetable. "I congratulated him. I did it well. I had practiced."`)),
+    Object.assign(LEARN("gideon_3"), { when: G_BALLOT }),
     { choice: [
       OPT(`"So how's the sleeve business doing these days?"`, [
         GI(`"Thriving." At once, and far too smoothly. "One does not ask that of a person, Mr. Vance. One asks his shareholders."`),
@@ -1781,12 +1807,18 @@ TALK("gideon", "week2", {
         AFF("gideon", -2, "Asked about the family business")], { when: (s) => KNOWS(s, "gideon_6") }),
       OPT(`"Good luck."`, [
         GI(`"Luck is for people who haven't counted." But he inclines his head. "Thank you."`),
-        AFF("gideon", 1, "Wished me luck plainly")]),
+        AFF("gideon", 1, "Wished me luck plainly")], { when: NOT_(G_BALLOT) }),
       OPT(`"Why do you want it so badly?"`, [
-        GI(`"Because the person who holds the file is never the one in it." Quietly, before he can stop it. Then, smoothly: "And the Council has very good stationery."`), LEARN("gideon_want")])
+        GI(`"Because the person who holds the file is never the one in it." Quietly, before he can stop it. Then, smoothly: "And the Council has very good stationery."`), LEARN("gideon_want")], { when: NOT_(G_BALLOT) }),
+      OPT(`"You'd have been good at it."`, [
+        GI(`"I would have been very good at it." Without vanity: a measurement. "He will be better. That is the irritating part."`),
+        AFF("gideon", 1, "Said I'd have been good at it")], { when: G_BALLOT }),
+      OPT(`"Why did you want it so badly?"`, [
+        GI(`"Because the person who holds the file is never the one in it." Quietly, before he can stop it. Then, smoothly: "And the Council has very good stationery. Had."`), LEARN("gideon_want")], { when: G_BALLOT })
     ] }
   ],
-  again: [GI(`"I have drafted my acceptance, Mr. Vance, and my concession. The concession is better written."`)]
+  again: [IF(NOT_(G_BALLOT), GI(`"I have drafted my acceptance, Mr. Vance, and my concession. The concession is better written."`)),
+    IF(G_BALLOT, GI(`"The concession went very well, Mr. Vance. I'm told somebody wept. I believe it was Mr. Fullington."`))]
 });
 
 TODPASS("gideon", [
@@ -1795,6 +1827,8 @@ TODPASS("gideon", [
 
 // ══════════════════════ MAGNUS ══════════════════════
 SMALL.magnus = [
+  // Nightfall Open, Spiel drei (34-lounge-b.js)
+  ONCE("magnus_recalled_echo", (s) => D2_(s) && !!s.flags.magnus_recalled, MA(`"The Nightfall Open. Game three." He doesn't look up from the tablet. "I'd had it on file for a year. I'd stopped expecting anyone else to remember it." A swipe. "Turn four. Yes."`)),
   SM(EVN_, MA((s) => { const e = EVNEXT(s); return `"` + CAP(e.txt) + `, ` + e.when + `. ` + CAP(e.det) + `." He doesn't look up. "I've estimated attendance. I'm usually within four people."`; })),
   SM(D2_, MA(`"First-years have won forty-four percent of ranked games against upper-years since the board opened." A swipe. "Santa's skewing it. Without her it's thirty-eight."`)),
   SM(D2_, MA((s) => `"You're ` + RANK(s) + `. I check every morning at seven forty-five." A beat. "Not only yours. Mostly yours."`)),
@@ -2098,6 +2132,9 @@ TALK("magnus", "week2", {
 
 // ══════════════════════ BRANDEN ══════════════════════
 SMALL.branden = [
+  // Booster aus dem Ärmel (32-deck-b.js)
+  ONCE("branden_boost_echo", (s) => D2_(s) && !!s.flags.branden_gave_booster, BR(`"Did you open my booster? Was there a fire one?" Narrowly. "If there was a fire one, it's still mine. That's the rule. It's MY rule."`)),
+  ONCE("branden_boost_echo", (s) => D2_(s) && !!s.flags.branden_gift_refused, BR(`"I've still got the booster. Up my sleeve." He pats it. "I haven't opened it. It's a champion's booster. You don't open those. You HAVE them."`)),
   SM(EVN_, BR((s) => { const e = EVNEXT(s); return `"Do you KNOW what's ` + e.when + `? ` + CAP(e.txt) + `! ` + CAP(e.det) + `!" At full volume. "I'm going. Unless it's after seven. Then I'm going in my HEAD."`; })),
   SM(AT_("georgie"), BR((s) => `"Georgie's ` + WHERE(s, "georgie") + `." Quickly. "I'm not following her. I just KNOW."`)),
   SM(D2_, BR((s) => `"The Battle Team trains in the big arena with the BANNERS. The stands are just OPEN. Anybody can go in!" ` + `"` + BTNEXT(s) + `. I'm going to be on it when I'm eleven."`)),

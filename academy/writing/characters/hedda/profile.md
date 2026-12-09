@@ -96,7 +96,7 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 - **Pilar, Sebastian, Octavia (ab Tag 14), Vicar:** Autoritäten, die sie zählt („moved on from three pitches“). Octavia lehnt ihre Petitionen wegen Formfehlern ab, Teobalt (ab Tag 10) macht sie lesbar.
 - **Baylee (ab Tag 12):** Sie wollte einen Milchbauern anschreien und fand einen Mann, der Möwen Namen gibt. Ab Woche 2 zählen sie manchmal zusammen. Wren ist ab Tag 15 ihre Mentorin für das Spiel ohne Töten. Keoni hat ihr einen Pappkegel gebaut, der das Megafon aufs Meer richtet.
 - **Maud, Hattie:** Vorbilder bzw. Verbündete außerhalb der Akademie (Zettel im Versteck, Krähen auf Tuttles Hof). Abel landet Fisch; zweimal hat sie am Fähranleger protestiert.
-- **Eberhart (Akt-1-Plan „Hook-Up Haunting“, nur Bibel):** Nach dem rosa Licht in der Nacht von Tag 2 auf 3 ist er hoffnungslos in sie verliebt; sie ist nicht amüsiert und reagiert mit Verfahren („I've asked him to put it in writing. He did. It rhymes.“). Im Code fehlt das bisher. Freetime greift es erst auf, wenn eine Spine-Szene es eingeführt hat, und bleibt dabei Komödie ohne Erklärung.
+- **Eberhart (Akt-1-Plan „Hook-Up Haunting“, nur Bibel):** Nach dem rosa Licht in der Nacht von Tag 2 auf 3 ist er hoffnungslos in sie verliebt; sie ist nicht amüsiert und reagiert mit Verfahren („I've asked him to put it in writing. He did. It rhymes.“). Eingeführt über Eberharts Freetime (`talk_eberhart_week2`, `eberhart_x_smitten_hedda`); erst wenn Rowan es gesehen hat, sagt Hedda ihren Satz (Vorratszeile in `93-talk-g1.js`). Komödie ohne Erklärung; kein rosa Licht im Code.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

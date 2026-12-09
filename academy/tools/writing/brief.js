@@ -60,7 +60,8 @@ out.push('## 1. Pflichtlektüre (in dieser Reihenfolge, vollständig)', '');
 out.push('1. `academy/writing/README.md` und `academy/writing/STYLE.md`');
 out.push('2. ' + (strand === 'main' ? '`academy/writing/MAIN_PLOT.md` **ganz** (Hauptplot-Szene: der gesamte bisherige Hauptplot ist Pflicht)' : '`academy/writing/MAIN_PLOT.md` bis Tag ' + day + ' (Abschnitt „Verlauf“)'));
 out.push('3. Unten Abschnitt 3–5 (Vorgeschichte, Zustand der Figuren, Regeln des Akts) – sie sind Teil dieses Briefings.');
-out.push('4. Profile der beteiligten Figuren: ' + (cast.filter(w => M.mates.includes(w)).map(w => '`academy/writing/characters/' + w + '/profile.md`').join(', ') || '—') + (cast.some(w => !M.mates.includes(w)) ? '; ohne eigene Datei (Bibel `cast.CAST.<id>`: voice, lines, traits, secret): ' + cast.filter(w => !M.mates.includes(w)).map(w => '`' + w + '`').join(', ') : ''));
+const HASPROF = (w) => M.mates.includes(w) || fs.existsSync(path.join(C.WR, 'characters', w, 'profile.md'));   // auch Personal mit Akte (Odalys)
+out.push('4. Profile der beteiligten Figuren: ' + (cast.filter(HASPROF).map(w => '`academy/writing/characters/' + w + '/profile.md`').join(', ') || '—') + (cast.some(w => !HASPROF(w)) ? '; ohne eigene Datei (Bibel `cast.CAST.<id>`: voice, lines, traits, secret): ' + cast.filter(w => !HASPROF(w)).map(w => '`' + w + '`').join(', ') : ''));
 out.push('5. **Tonvorlage: den Code der letzten Szenen davor ganz lesen** (Prosa, Rhythmus, Humor übernehmen): ' + (tone2.map(c => '`node academy/tools/dump.js ' + c.covers.slice(0, 3).join(' ') + '` (' + c.id + ')').join(', ') || '—'));
 if (target.covers.length) out.push('6. Die Szene selbst: `node academy/tools/dump.js ' + target.covers.slice(0, 6).join(' ') + '` und ihre Karte `' + rel(target.path) + '`');
 out.push('');

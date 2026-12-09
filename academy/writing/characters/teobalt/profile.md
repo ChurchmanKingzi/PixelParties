@@ -96,6 +96,7 @@ Teobalt ist der Mann mit dem Klemmbrett, der sich um Dinge kümmert, die nicht s
 - `t8_hesper_teobalt`: Hesper lässt ausrichten „Tell him the nibs.“ Teobalt sollte darauf reagieren.
 - `teobalt_tuba_quest`: Wem gehört die Tuba? Auflösung offen (nicht erfinden, ohne den Wissenskatalog zu ergänzen).
 - `rel_teobalt_freddie`, `deck_skipped_teobalt`, `talk_teobalt_row`, `umb_teobalt_list` (nur Logik).
+- **Wahl (`rep_ballot` Do Tag 11, `rep_result` Fr Tag 12 ab acht):** Plakat „FULLINGTON · 1. THE COMMONS BOILER · 2. THE SECOND LAUNDRY MACHINE · 3. THE GYM CLOCK · 4. ASK ME.“ (`teobalt_2`); 24 zu 13; „I'd like it minuted that I said thank you. Twice.“ Vorrat: vorher „I suspect Pilar. I filled in a second form to say I was surprised.“, danach die Entschuldigung an Gideon, „eleven lines, one per vote“. Pilar sagt an Tag 3 nicht mehr „first-year rep“.
 
 ## Beziehungen
 - **Jun-ho:** Zimmer R102, das Raumdokument ist ihre Sprache; Jun-ho darf ihm Fehler sagen, die er von anderen übelnimmt. Jun-ho hat die Gold-Spalte als „Column G?“ kommentiert (`tf_advice`, Weg `tf_silent`) und das Wort „insufferable“ dokumentiert.

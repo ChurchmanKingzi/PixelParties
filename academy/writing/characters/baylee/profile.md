@@ -102,6 +102,8 @@ Baylee ist das mittlere von fünf Kindern auf einer Milchfarm „north of everyt
   - `told_baylee_nerves` (Rowan gestand ihm seine Nervosität) → Baylee stellt Rowan vor einem Ranked-Spiel einmal die Füße zurecht, ohne Erklärung.
   - `deck_skipped_baylee`, `chal_baylee_no`, `bond_baylee`, `cr_wish_baylee`, `rc_ask_baylee`: in Woche 2–4 aufgreifen.
 - **Absicht: die Kühe in der Gegenwart** (entschieden, Spielgestalter 9.12.2026). Baylee sagt „I've got a lot of cows“ (`baylee_x_cows`, first_night), obwohl die Herde letztes Frühjahr verkauft wurde (Bibel `baylee_7`, Geheimnis). Das ist **gewollt**: Er redet von ihnen, als wären sie noch da, aus Scham und weil er es nicht anders kann. Kein Fehler, nicht „korrigieren“. Schreibregel: Baylee spricht von den Kühen immer im Präsens; niemand außer ihm weiß es in Akt 1. Aufklärung erst ab Friend (Nacht in B7, ein einziger Satz in der Vergangenheit, z. B. „…had. I had cows.“).
+- **Halb fünf (`baylee_dawn`, Bibel `baylee_e1`):** In Woche 2 (Tag 8–13) fragt er einmal in der Freetime: „Porch step's loose … Half four.“ – „Wake me.“ setzt vars.baylee_dawn; am Morgen weckt sleep um 04:30, die lose Stufe von Bungalow 7: Brett halten (`baylee_dawn_fixed`) oder still auf der Stufe sitzen (`baylee_dawn_sat`), beides `baylee_dawn_done`; um zwanzig vor sieben Nathan in einer Socke: „WHAT.“
+- **Chimera (`baylee_gave_chimera` / `baylee_gift_refused`):** einmal in der Freetime („Let him out yet?“ / „Deck still takes four.“).
 
 ## Beziehungen
 - **Nathan:** „He talks. I listen. It evens out.“ Laute Färse, „good animal, though“. Vorschlag: Bei Nathans Streit mit Brant (Woche 2) steht Baylee hinter ihm und sagt nichts; das reicht.

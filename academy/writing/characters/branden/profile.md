@@ -73,6 +73,8 @@ Branden ist zehn und drei Viertel, zweimal nationaler Champion der Zehn-und-jün
 - **Feste Details:** Spectral Tower, Suite 8; Thandi: „indoors after seven“; Lights-out wie alle; Ranglisten 111 (Tag 2) → 89 (Woche 2); Georgie 107 → 64; Nachname Sunflower (Jessica: „Master Sunflower“).
 - **Flags, auf die künftiger Text reagieren MUSS:** `branden_marshmallow_pact` (Rowan versprach die Marshmallows), `branden_prank_buddy` (Zeitnehmer), `branden_scolded` (Rowan rügte ihn), `beat_branden` (Revanche „tomorrow“ versprochen), `branden_nemesis`, `branden_said_u16`, `branden_asked_georgie`, `georgie_said_after`.
 - **Haken ohne Leser:** `beat_branden` → „I'm ready. For tomorrow.“ wird nach isle nicht mehr eingelöst. Eine Revanche in Woche 1/2 fehlt.
+- **Bibel-Stufen (neu, O-056):** `branden_e1` „No take-backs“ (Marshmallow-Versprechen halten, bei Tag und mit Älteren in Sicht bis zum Aussichtspunkt unter dem Vulkan; ohne Pakt: ihn etwas Entdecktes zeigen lassen), `branden_e2` „Friendlies count“ (eine Niederlage ohne Wutanfall, mit Rowan als gutem Sieger oder gutem Verlierer), `branden_e3` „Looked at first“ (nur nach Absprache von `h_branden_rival` mit dem Autor; niemand schenkt ihm einen Sieg). Im Code noch keine Szene.
+- **Booster (`branden_gave_booster` / `branden_gift_refused`):** einmal im Smalltalk aufgegriffen („If there was a fire one, it's still mine.“ / „It's a champion's booster. You don't open those. You HAVE them.“).
 
 ## Beziehungen
 - **Georgie:** Nemesis, nach seiner Rechnung. Er lässt sie nie schlechtreden („Only I'm allowed to say she's annoying.“).

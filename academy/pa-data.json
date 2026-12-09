@@ -440,6 +440,22 @@
     "kind": "social"
    },
    {
+    "id": "rep_ballot",
+    "day": 11,
+    "slot": "Midday",
+    "place": "council_room",
+    "title": "First-Year Representative Ballot",
+    "public": "Ballot for first-year representative on the Student Council, council chamber, 11:00–16:00. Candidates: G. Pryce (Spectral Tower) and T. Fullington (Rare Hall). Result on the Quad board, Friday 08:00.",
+    "visibleFrom": 3,
+    "who": [
+     "octavia",
+     "teobalt",
+     "gideon"
+    ],
+    "gm": "Nominations opened at the Club Fair (Day 3) and closed before the first printed sheet. Octavia keeps the tin box ('One cross. In the box, not near the box.'). Teobalt campaigns with a repair list (teobalt_2), Gideon with one word, CONTINUITY. Thirty-eight first-years may vote; Teobalt wins 24 to 13 with one spoiled slip, by eleven votes, and Gideon congratulates him flawlessly (gideon_3). The sheet goes up on the Quad board at 08:00 on Day 12; from that morning Teobalt is a council delegate. In play: rep_ballot and rep_result (55d-week2-events.js).",
+    "kind": "school"
+   },
+   {
     "id": "freya_first_friday",
     "day": 12,
     "slot": "Evening",
@@ -17038,7 +17054,7 @@
       "how": "Trusted; or notice his gloved fingers keeping time on a seam when someone plays."
      }
     ],
-    "secret": "Gideon is not what he dresses as. Pryce & Hallam, his family's firm, has made licensed Pixel Parties accessories — sleeves, playmats, deck boxes — for twenty years, and it is hollow: the company is in debt to an investment fund controlled by Lucian Marrow, who holds his father's note and could call it tomorrow. Gideon was sixteen when he sat in a car beside his father, Howard, a proud man, and watched him cry after a meeting with 'the fund'. He learned the lesson whole: loyalty is for people who cannot afford anything else; be the one holding the file. Marrow keeps him, in his own phrase, 'on a leash of debt' and has promised a guaranteed pro contract at the end of it. The job: be eyes and ears. He reports by a prepaid phone, calling Marrow 'sir' — Viktor Hale's maps (kept in the left pannier), Inya's Thursday visits to her grandfather's workshop, Chuck's sea-chest, the count of first prints in the Archive case, and what Professor Santángel's lab is really doing (Marrow does not trust Santángel either). He worked out who 'Inya Bell' is by himself and told Marrow on Day 14, and could not resist hinting at it to her face days before the roster was printed. The elitism is camouflage laid on with a trowel by a boy terrified of anyone learning that the money is gone; the gloves are because his hands sweat. Contradiction: he despises the Commons kids for being exactly as precarious as he is. He likes Ashton more than he intends to — Ashton is kind to him without wanting anything, which Gideon cannot parse — and he is unsettled by Georgie, who beat him in the placements and said 'sorry'. Private habit: he writes his reports twice, once true and once as sent.\nCanon v2: he still spies for Marrow (on Inya, Viktor, Chuck, the Umbra recruitment). He is clever enough to notice '{H}' early and afraid of it in a way he cannot explain. If {H}'s shape is publicly exposed, Marrow coaches him to offer the Visitor a game for 'a share of whatever you are'; it names 'a place to stay', he loses, and from then on the Visitor wears Gideon. He is suppressed, not dead, and can be restored. If not, his arc is the choice between Marrow and the first people who were ever decent to him.",
+    "secret": "Gideon is not what he dresses as. Pryce & Hallam, his family's firm, has made licensed Pixel Parties accessories — sleeves, playmats, deck boxes — for twenty years, and it is hollow: the company is in debt to an investment fund controlled by Lucian Marrow, who holds his father's note and could call it tomorrow. Gideon was sixteen when he sat in a car beside his father, Howard, a proud man, and watched him cry after a meeting with 'the fund'. He learned the lesson whole: loyalty is for people who cannot afford anything else; be the one holding the file. Marrow keeps him, in his own phrase, 'on a leash of debt' and has promised a guaranteed pro contract at the end of it. The job: be eyes and ears. He reports by a prepaid phone, calling Marrow 'sir' — Viktor Hale's maps (kept in the left pannier), Inya's Thursday visits to her grandfather's workshop, Chuck's sea-chest, the count of first prints in the Archive case, and what Professor Santángel's lab is really doing (Marrow does not trust Santángel either). He worked out who 'Inya Bell' is by himself and told Marrow on Day 14, and could not resist hinting at it to her face days before the roster was printed. The elitism is camouflage laid on with a trowel by a boy terrified of anyone learning that the money is gone; the gloves are because his hands sweat. Contradiction: he despises the Commons kids for being exactly as precarious as he is. He likes Ashton more than he intends to — Ashton is kind to him without wanting anything, which Gideon cannot parse — and he is unsettled by Georgie, who beat him in the placements and said 'sorry'. Private habit: he writes his reports twice, once true and once as sent. The violin (gideon_9): he played from five to fifteen, seriously, and his father paid for a conservatory audition in the spring the firm began to fail; after the car and 'the fund' he stopped, because it was the one thing he did that could not be turned into a file or an invoice. The case goes everywhere with him and has not been opened on the island. Howard still asks on the telephone whether he is 'keeping up the fiddle', and Gideon says yes; it is the only lie he tells his father. When anyone plays, his gloved fingers keep time on a seam.\nCanon v2: he still spies for Marrow (on Inya, Viktor, Chuck, the Umbra recruitment). He is clever enough to notice '{H}' early and afraid of it in a way he cannot explain. If {H}'s shape is publicly exposed, Marrow coaches him to offer the Visitor a game for 'a share of whatever you are'; it names 'a place to stay', he loses, and from then on the Visitor wears Gideon. He is suppressed, not dead, and can be restored. If not, his arc is the choice between Marrow and the first people who were ever decent to him.",
     "wants": "To be the one who holds the file, so that nobody can ever do to him what was done to his father.",
     "fears": "Being found out as a debtor's son and a spy — and, worse, as someone nobody would miss.",
     "crush": "fiona",
@@ -29026,6 +29042,11 @@
       "id": "anni_10",
       "text": "Nobody has seen her eat a proper meal. At the Mess she takes a tray, cuts something very small, and leaves most of it; asked, she has always 'eaten earlier'.",
       "how": "Watch her at any meal, or offer her food."
+     },
+     {
+      "id": "anni_11",
+      "text": "Her dogs have names, written on the sleeves in red pen: the Shepherd is Blackstone, the Rottweiler Grotius, the two Terriers Ulpian and Gaius, the Beagle Savigny, and Orthos, the Guard Dog, she calls Solon.",
+      "how": "Play her, or ask what the dogs are called."
      }
     ],
     "secret": "Anneliese Brandt is the daughter of a customs officer at a port and a notary's clerk, raised in a household where the day's dinner conversation was who had tried to smuggle what. She absorbed two convictions: that rules are the only protection ordinary people have against the charming and the rich, and that the charming and the rich will always try it on. She is at the Academy to become a head judge, and she is conscientious to a degree other students find comic: floor monitor by self-appointment, red pen, paragraph numbers. She is not a prig by nature. She is shy, was mocked at school for being 'the policeman's daughter', and discovered that a rule booklet is something to hold on to in a room full of people who all seem to know how to talk to one another. Her spotless Spectral collar is from a judging scholarship, not family money, and she is braced every day for someone to say so.\nAnd she has a secret life. The shelf turned spine-inward is romance novels — eighty of them, shipped in a crate marked REFERENCE — and under the name 'Liese von Silberau' she has written four hundred pages of one herself: a sweeping, earnest, rather good story about a customs inspector and a smuggler. She would die if it were found. Contradiction: the island's sternest hall monitor is its most hopeless romantic, and half the infractions she writes up are things her own heroines do in chapter three. She disapproves of Ashton Beaumont-Lyle so thoroughly because he is, word for word, a cad from one of her books. She admires Teobalt Fullington — a man with a rota — with what really is professional respect.\nShe and Noor Al-Sayed are the first year's two judges-to-be and regard each other with wary esteem: Noor loves what rules are for, Anni loves that they are written down. Hana Kirishima, who sees a younger and more frightened version of her own classroom armor, is gently trying to teach her that a penalty is information, not punishment. She watches over Georgie's door at night with complete seriousness.\nPlot use: she writes everything down. Her infraction book is an accidental log of who was out after hours, where, with whom — including, from Day 27, a first-year {H=@near?who sits outside|from} bungalow 7 noted again and again on the cliff path at 02:10 'standing; no infraction identified'. As a judge on duty she can also do the one formal thing that exposes it: require a player to state his name for the record. She would do it without hesitation, because that is the procedure, and has no idea what would happen. Someone has to like the hall monitor, discover the novelist, and keep both secrets.\nPLAYER-CRUSH (CORE 9.8): Anni has `crush: rowan`, secretly, from the first week: the Wildcard is exactly the kind of Hero she writes. She cites him for small infractions in order to have a reason to talk to him, and none of those citations reaches the book. Her route is deliberately easier and faster to START than most (the first two steps ask little, and her affinity rises readily); the later steps keep their weight. Play it honestly: interest, concealed and flustered — never instant devotion; she denies it if challenged.\nAnd she barely eats. Anni is extremely thin and lives on almost nothing: black tea, a dry roll, a few bites taken alone in her suite on a schedule she has written down like everything else. Why is left open for now (GM: decide later, or let Rowan never quite learn it). What is fixed: it is not vanity and not a diet; she does not talk about it, does not call it anything, and has a ready, polite lie for every meal ('I ate earlier', 'I am not hungry yet'). It began somewhere around the school canteen where she was 'the policeman's daughter', and food is now the one thing in her life no one else gets to rule on. Handling: never played for laughs, never shown as attractive or admirable, no numbers (weights, portions, calories). Nobody fixes it with one speech. Someone who notices and stays — brings two cups of tea and drinks one, eats with her where no one is watching, does not comment on her plate — earns more trust than anything else she guards. If it gets worse (fainting in a long tournament day is the obvious crisis), it goes to the school nurse and a grown-up, not to a student's private heroics.",
@@ -32689,7 +32710,38 @@
      "A jacket that fits (he will not wear it)",
      "Card: Heart of the Mountain"
     ],
-    "events": [],
+    "events": [
+     {
+      "id": "branden_e1",
+      "stage": 1,
+      "title": "No take-backs",
+      "condition": "Keep the promise from the ferry (branden_marshmallow_pact): go with him, in daylight and with an older student in sight, as far as the lookout below the volcano and toast one marshmallow; without the pact, let him show you one thing he has found out about the island and stay until he has finished explaining it.",
+      "hint": [
+       "The youngest student on the island wants somebody to find things out with him.",
+       "Keep your promise about the marshmallows, or let the ten-year-old show you what he has discovered."
+      ]
+     },
+     {
+      "id": "branden_e2",
+      "stage": 2,
+      "title": "Friendlies count",
+      "condition": "Beat him in a game that counts without calling it luck, and stay while he takes it (he goes small and quick: 'Don't write that down'); or lose to him fairly and say so to somebody else where he can hear. Either way he gets through one loss without a tantrum, and gives you his juice.",
+      "hint": [
+       "He says friendlies don't count. He means losses.",
+       "Play him for real, and be a good winner or a good loser in front of him."
+      ]
+     },
+     {
+      "id": "branden_e3",
+      "stage": 3,
+      "title": "Looked at first",
+      "condition": "Only once the author has agreed the side strand h_branden_rival: sit with him through a game he loses to Georgie, look at him first when it ends, and help Georgie notice him as a friend rather than an opponent. Nobody hands him a win.",
+      "hint": [
+       "He keeps losing to the same girl, and she has not noticed he is trying.",
+       "Stay with Branden when he loses to Georgie, and help the two of them be friends."
+      ]
+     }
+    ],
     "bonds": {
      "georgie": {
       "label": "rivals",
