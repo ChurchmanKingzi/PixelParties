@@ -3680,7 +3680,10 @@ const P_FREDDIE = [
   { when: AFTN, t: `"Isn't it GORGEOUS? Thirty degrees and the sea's like soup! Lovely soup! Soup with fish in it!"` },
   `"I'm in the hundred-and-thirties on the ladder! It's like being a very old lady. I'm enjoying it enormously."`,
   { when: KN("freddie_x_mizune"), t: `"Mizune won me a game on the Terraces yesterday. I just held the cards. He's very modest about it."` },
-  `"The Tower's lovely, but it's QUIET. I go down to the Commons for the noise." A conspiratorial lean. "Don't tell the concierge."`
+  `"The Tower's lovely, but it's QUIET. I go down to the Commons for the noise." A conspiratorial lean. "Don't tell the concierge."`,
+  // Sunny (Spielgestalter 9.12.2026, Bibel plot.HOSTS.sunny.victims; sunfred_count in 43c-freetime-duos.js; k68)
+  { when: (s) => !!(s.scenesDone || {}).sunfred_count, t: `"Sunny counts me every day before supper! She rounds DOWN. It's the only thing wrong with her. Well. The main thing."` },
+  { when: (s) => !!(STORY.romance && STORY.romance.route(s) === "sunny") && ((s.vars || {}).sunny_step || 0) >= 2, t: `"You're learning to dive! Sunny tells me every lesson. In order. With TIMES."` }
 ];
 
 TALK("freddie", "post_placement", [

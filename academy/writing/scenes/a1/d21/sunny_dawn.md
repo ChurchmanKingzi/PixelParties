@@ -19,6 +19,7 @@ Am Morgen nach dem Nachtschwimmen klopft Sunny um Viertel vor sechs an Bungalow 
 ## Festgelegt
 - Schritt 1 der Sunny-Route (`sunny_step`), nur nach `sunny_swim_done`; früher Weckruf über `STORY.earlyWake` (45-days.js).
 - Clingy-Zähler `sunny_cling`: genießen, sanfte Grenze (+1) oder schroff (−1).
+- Freddie (engste Person): Sunny erwähnt nebenbei, dass Freddie „five minutes and change“ unten bleibt (nur mit `met_freddie`).
 - Nur bei Route Sunny (`STORY.romance.route(s) === "sunny"`), höchstens ein Schritt pro Tag, spätestens Tag 25.
 
 ## Ton

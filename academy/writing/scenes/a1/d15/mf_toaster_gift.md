@@ -19,6 +19,7 @@ Maisie übergibt Fiona den fertigen Toaster. Er funkt, Rowan hält die Feuerdeck
 - Tage 15–22, 21:00, nach `mf_toaster_bench`; Flag `mf_toaster_gift`. Fällt aus an Tagen, an denen Sammys und Fionas Stufe 3 (`sf_friends`) fällig ist (16–18).
 - Harmloses Missgeschick: Rauch, Funke, angekokelter Toast, niemand verletzt.
 - Kleine Zuneigung je nach Rowans Hilfe (±1).
+- Auf Fionas Route zusätzlich: Maisie hat schon einen zweiten Teller in den Schrank gestellt (Vorlauf zu `fiona_porch_supper`). Mit den Ärmelschonern löscht Maisie dort später den Tischtuch-Brand mit dem Ellbogen.
 
 ## Ton
 Slapstick mit Herz; das Geschenk zurück ist der leise Moment.

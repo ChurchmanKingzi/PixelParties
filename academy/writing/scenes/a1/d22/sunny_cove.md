@@ -19,6 +19,7 @@ Baylee schwimmt zwölf Sekunden allein (Bibel `sunny_e2`). Danach zweite Tauchst
 ## Festgelegt
 - Schritt 3, 16:45–18:15, nicht an Tag 23; „Not today“ verschiebt auf den nächsten Tag.
 - Sonnenbrand ist erlaubt (keine bleibenden Folgen).
+- Freddie (engste Person) taucht an der Boje auf (Vorstellung, falls noch kein `met_freddie`), wird Rowans „buddy“ („Nobody dives alone. Not even you.“) und zeigt vom Sand aus Fische; Sunny zählt sie nach Rowans erstem Tauchgang (mit `sunfred_count` „on a streak … till Thursday“). Freddie: „How long? No. Don't tell me. I've got a till.“, schwimmt ab. Setzt `rel_sunny_freddie`.
 - Nur bei Route Sunny (`STORY.romance.route(s) === "sunny"`), höchstens ein Schritt pro Tag, spätestens Tag 25.
 
 ## Ton

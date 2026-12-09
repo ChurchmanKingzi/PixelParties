@@ -2804,6 +2804,9 @@ POOL.sunny = [
   { w: (s) => !!(STORY.romance && STORY.romance.route(s) === "sunny") && ((s.vars || {}).sunny_step || 0) >= 1 && (s.vars || {}).sunny_step < 3, t: "\"I came past twice. You weren't here either time, so I came a third time, and here you are. See? Method.\"" },
   { w: (s) => !!(STORY.romance && STORY.romance.route(s) === "sunny") && ((s.vars || {}).sunny_step || 0) >= 2, t: "\"How're the ears? Pinch and blow, early and often. Say it back. Good.\"" },
   { w: (s) => !!(STORY.romance && STORY.romance.route(s) === "sunny") && ((s.vars || {}).sunny_step || 0) >= 3, t: "\"Hi! I'm not counting you. I'm just saying hi. The counting happened this morning, separately.\"" },
+  // Freddie (Spielgestalter 9.12.2026, Bibel plot.HOSTS.sunny.victims; sunfred_count in 43c-freetime-duos.js; k68)
+  { w: (s) => !!(s.scenesDone || {}).sunfred_count, t: "\"Freddie stayed down longer again today. I told her the number, rounded. She's drawing me a graph out of spite. It's got fish on it.\"" },
+  { w: (s) => !!(STORY.romance && STORY.romance.route(s) === "sunny") && ((s.vars || {}).sunny_step || 0) >= 2, t: "\"Freddie wants in on every lesson now. I said only if she brings the float. She brought a lilo with a shark on it.\"" },
   { t: "\"Hey, Wildcard!\" A wet high five, whether you wanted one or not. \"Nothing to report. Water's good. That's the report.\"" }
 ];
 

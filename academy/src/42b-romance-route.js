@@ -70,6 +70,8 @@ scene("mixer_ask_fiona", { steps: [
     { text: "\"I'd like that. Very much.\"", hint: "Mixer date", steps: [
       { say: "rowan", text: "\"I'd like that. Very much.\"" },
       { say: "fiona", text: "\"Good.\" For one syllable the low voice slips, up into the other one. She clears her throat at it. \"…Good. I shall come for you at dusk, not a minute before. Wear something that will survive smoke.\"" },
+      // Maisie (Mitbewohnerin, Bungalow 4) gehört zu Fionas Alltag und zu ihren Szenen mit Rowan (Spielgestalter 9.12.2026; k68)
+      { say: "fiona", text: "\"I shall tell Maisie. She said I should ask you to your face instead of writing you a letter about it.\" A pause. \"She is unbearable when she is right.\"" },
       NOTE("fiona", "Asked Rowan to the Commons bonfire mixer, 'with somebody, not with everybody'. He said yes."),
       AFF("fiona", 2, "Said yes to Friday"), YES("fiona") ] },
     { text: "\"I don't think so, Fiona. I'm sorry.\"", steps: [

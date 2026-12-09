@@ -291,6 +291,13 @@ scene("date_fiona", {
     ] },
     NOTE("fiona", "Came for Rowan at dusk on mixer night, not a minute before, with a dried rose for his collar and 'a long plan'."),
     { when: (s) => s.location !== "bonfire_pit", goto: "bonfire_pit", travel: 6 },
+    // Maisie hängt am Mixer die Lichterketten in die Palmen (93-talk-g1.js); sie war Fionas Probe für die Rose (k68)
+    { show: "maisie" },
+    { text: "At the edge of the pit Maisie is halfway up a palm with a string of bulbs in her teeth. She takes them out to look at your collar." },
+    { say: "maisie", text: "\"Ey up! She tried that pin out on me all afternoon, love. Me overalls are like a colander.\"" },
+    { say: "fiona", text: "\"Maisie was the rehearsal.\" A pause. \"She fidgets. You do not.\"" },
+    { text: "Maisie grins round the bulbs and goes back up the palm." },
+    { exit: "maisie" },
     { run: (s) => { s.flags.bf_attended = true; } },
     { time: 4 }
   ]
@@ -573,9 +580,16 @@ scene("date_after_fiona", {
         AFF("fiona", 2, "Gave me his jacket") ] }
     ] },
     { goto: "commons_beach", travel: 35 },
-    { text: "It is nearly one when you walk her up the row to bungalow 4. On the bottom step she turns." },
+    { text: "It is nearly one when you walk her up the row to bungalow 4. The porch lamp is still on, and under it Maisie sits at her bench in a dressing gown, mending nothing at all with great concentration." },
+    { show: "maisie" },
+    { say: "maisie", text: "\"Evening! Morning. I weren't waiting up, love. Lamp were flickering.\"" },
+    { say: "fiona", text: "\"It was not flickering.\"" },
+    { say: "maisie", text: "\"It's not now, is it? That's how good I am.\" She gathers up her screwdriver and goes in, and leaves the door open exactly one inch." },
+    { exit: "maisie" },
+    { text: "On the bottom step Fiona turns." },
     { say: "fiona", text: "\"Goodnight, Rowan Vance. Sleep. I shall know if you don't.\"" },
     { when: F("date_fiona_laugh"), text: "The door closes on a laugh from inside: the high one." },
+    { when: NF("date_fiona_laugh"), text: "The door closes. Through it comes Maisie, in a whisper that carries: \"Well?\" And Fiona, very low: \"Go to sleep, Maisie.\"" },
     NOTE("fiona", "Kept Rowan out until long past one on mixer night: the cliff path, the lighthouse, 'until the bell'."),
     { goto: "commons_room", travel: 1 },
     { scene: "sleep" }

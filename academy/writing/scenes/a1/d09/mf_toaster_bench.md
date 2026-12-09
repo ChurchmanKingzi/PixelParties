@@ -19,6 +19,7 @@ Abends auf der Veranda von Bungalow 4 baut Maisie den Toaster, den sie Fiona am 
 - Zweier-Begegnung über die LATER-Reihen in `90-people.js`, Tage 9–14, 21:00, nur nach `tod_attended`; Flag `mf_toaster_bench`, Fakt `maisie_x_dark_toaster`.
 - Rowans Wahl bringt kleine Zuneigung (±1) bei Maisie bzw. Fiona.
 - Löst Maisies Versprechen aus `tod_night` ein (früher O-064).
+- Auf Fionas Route (`romance_route` = fiona) zusätzlich: Der Toaster bekommt zwei Schlitze („It means I like toast, Maisie.“).
 
 ## Ton
 Warme Bastelkomik in zwei Stimmen: Maisie ländlich-britisch, Fiona gotisch-förmlich.

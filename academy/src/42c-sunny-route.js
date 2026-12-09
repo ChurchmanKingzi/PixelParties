@@ -52,6 +52,10 @@
 //     Hot Springs, Beine auf seinem Schoß, höchstens ein Kuss; er zählt sie („Two. You forgot yourself.“).
 //   vars.sunny_cling zählt Rowans Antworten auf ihr Festhalten (+1 genießen, −1 sanfte Grenze); gelesen in sunny_hold und sunny_springs.
 //   Dritte und Vorrat: POOL.sunny, POOL.noor (93-talk-g3.js), SMALL5.priya (93-talk-g5.js), SMALL.ashton (93-talk-g4.js).
+//   FREDDIE (Spielgestalter 9.12.2026, Bibel plot.HOSTS.sunny.victims; k68): Sunny zählt Freddies Tauchgänge seit der Fähre. Auf der
+//   Route ist Freddie die Dritte im Wasser: sunny_dawn (ein Satz), sunny_cove (taucht als Buddy mit, Sunny zählt sie mit), sunny_reef
+//   (schon in der Bucht, „Four things and a Freddie“, zeichnet die Fächerkoralle). Ohne Route: sunfred_count/sunfred_gull
+//   (43c-freetime-duos.js), Vorrat POOL.sunny und P_FREDDIE (93-talk-g2.js). REL sunny–freddie.
 // Flags: sunny_stand_asked · sunny_advice_taken · sunny_asked_want · sunny_swim_done · romance_committed, romance_sunny.
 // Variablen: sunny_swim_day · sunny_step · sunny_r_day · sunny_cling. Wissen: data/knowledge/k65-sunny-route.json (sunny_x_brochure,
 //   sunny_x_likes_rowan, sunny_x_no_later).
@@ -76,7 +80,9 @@ const F = (k) => (s) => !!(s.flags || {})[k], NF = (k) => (s) => !(s.flags || {}
 const ME = (t) => ({ say: "rowan", text: t });
 const N = (t, w) => Object.assign({ text: t }, w ? { when: w } : {});
 const SU = (t, w) => Object.assign({ say: "sunny", text: t }, w ? { when: w } : {});
-const DONE = (id) => (s) => !!(s.scenesDone || {})[id];
+const DONE = (id) => (s) => !!(s.scenesDone || {})[id], NDONE = (id) => (s) => !(s.scenesDone || {})[id];
+// Freddie (k68): taucht in sunny_cove und sunny_reef mit; vor met_freddie mit Beschreibung
+const FD = (t, w) => Object.assign({ say: "freddie", alias: "Girl with goggles on her head", text: t }, w ? { when: w } : {});
 const OPENR = (s) => R.lateOpen(s);
 const ROUTE = (id) => (s) => R.route(s) === id;
 // Hat Rowan mit ihr im Wasser gesteckt (Bibel sunny_e1)? Rennen am Feuer, Liegestütze im Meer, Swim Squad, Nachtschwimmen am Freitag
@@ -308,6 +314,7 @@ scene("sunny_dawn", { steps: [
   ] },
   N("When you come up, the count is at fifty-eight. You did not notice it go past fifty."),
   SU("\"Fifty-eight! From thirty-four, in one morning! That's not luck. That's you going floppy. Best thing you've ever done in water.\""),
+  SU("\"Freddie does five minutes and change, before you ask. Don't make that face. Freddie's a fish. Fifty-eight's a person's number, and it's a good one.\"", F("met_freddie")),
   { think: "Fifty-eight. I didn't even want to come up." },
   SU("\"Next time, the sea. Ears and fins. Your ears are going to hate me.\""),
   N("She climbs out, sits on the edge with her feet in the water, and gives you a hand up. Then she keeps it, all the way to the gate."),
@@ -402,13 +409,32 @@ scene("sunny_cove", { steps: [
   AFF("sunny", 2, "Helped with Baylee"),
   N("Baylee wades out, picks up his towel, and walks off up the beach toward the row, dripping, with great dignity."),
   { exit: "baylee" },
+  // Freddie taucht mit (Bibel HOSTS.sunny.victims: Sunny zählt ihre Tauchgänge seit der Fähre; Spielgestalter 9.12.2026; k68)
+  N("Out by the little buoy something red-haired surfaces, blows like a seal, and waves with both arms.", NF("met_freddie")),
+  N("Out by the little buoy Freddie surfaces, blows like a seal, and waves with both arms.", F("met_freddie")),
+  { show: "freddie" },
+  FD("\"Did Baylee FLOAT? I saw from the rocks! Twelve! I counted with my whole body!\""),
+  SU("\"That's Freddie. Tower. Basically a seal.\"", NF("met_freddie")),
+  MET("freddie", "Freddie Camara"),
+  SU("\"Freddie! Aren't you on the till at five?\""),
+  FD("\"Tills wait. That's what they're FOR. Is it a lesson? Can I be in the lesson?\""),
+  SU("\"You can be his buddy. Nobody dives alone. Not even you.\""),
   SU("\"Your turn. Ears first.\" She taps her nose. \"Down there the water squeezes your ears. Pinch your nose and blow, gently, into your own head. Early and often.\""),
   SU("\"Before it hurts, not after. After's no good. Then you're up, and the dive's gone.\""),
   SU("\"Then fins. Long kicks, from the hip, nice and slow. That lazy kick of yours? Fins love a lazy kick. First time in your life it's an advantage.\""),
   N("You go down the anchor line of the little buoy, a hand at a time. At two meters your ears ache. You pinch and blow, something clicks, and the ache is gone."),
   N("At four meters the light goes green and quiet. At five there is sand under your hand, ribbed like a roof, and a small flat fish that disapproves of you."),
+  N("Freddie is already down there, flat on the sand beside you, pointing at the fish as if she had arranged it."),
   N("Above you Sunny hangs on the surface with her face in the water. One up, one down. She does not take her eyes off you once."),
   { think: "Thirty-four seconds on a wall. Now there's sand in my hand." },
+  N("When you come up, Freddie is still on the bottom. Sunny is counting her under her breath, and still watching you."),
+  SU("\"She does this. Every time I count her, she stays down a bit longer. I think it's to keep me interested.\"", NDONE("sunfred_count")),
+  Object.assign(LEARN("sunny_x_counts_freddie"), { when: NDONE("sunfred_count") }),
+  SU("\"She's on a streak. Don't tell her I said so, or she'll stay down till Thursday.\"", DONE("sunfred_count")),
+  FD("\"How long? No. Don't tell me. I've got a till.\""),
+  N("Freddie swims off round the point toward the store, flat out, without once lifting her head."),
+  { exit: "freddie" },
+  REL("sunny", "freddie"),
   N("On the second dive she comes down with you. Her hand closes round the heel of your fin, and stays there."),
   { choice: [
     { text: "Let her keep hold.", steps: [
@@ -504,6 +530,13 @@ scene("sunny_reef", { steps: [
       { time: 3 }, { end: true }] }
   ] },
   { goto: "beach_cove", travel: 15 },
+  // Freddie ist die Dritte in der Bucht und taucht mit (Bibel HOSTS.sunny.victims; Spielgestalter 9.12.2026; k68)
+  N("Freddie is already in the water inside the rocks, done with her morning lengths and in no hurry to be anywhere else.", F("met_freddie")),
+  N("A red-haired girl in goggles is already in the water inside the rocks, in no hurry to be anywhere else.", NF("met_freddie")),
+  { show: "freddie" },
+  FD("\"The REEF? You're doing the reef? I'm coming. I'll be the float's float.\""),
+  SU("\"That's Freddie. Basically a seal. She can be our third.\"", NF("met_freddie")),
+  MET("freddie", "Freddie Camara"),
   N("Out past the inner rocks the sand runs on, pale and ribbed, and then, all at once, it stops. Beyond it the water goes from green to a blue so deep it looks solid."),
   SU("\"Rules. Daylight, flat sea, the float, and me. Four things. One's missing, we turn round.\" She clips the float to her belt. \"Not a joke. Say it back.\""),
   { choice: [
@@ -514,7 +547,10 @@ scene("sunny_reef", { steps: [
       SU("\"Say it back, mate.\" Short and calm."),
       N("You say it back. She nods once, and only then turns toward the blue.")] }
   ] },
+  FD("\"And me! Five things!\""),
+  SU("\"Four things and a Freddie.\""),
   N("You follow the edge down a hand at a time. Pinch, blow, click. Three meters. Five. At seven the reef wall is beside you, all fans and ledges, with small bright fish going about their business in it."),
+  N("Below you Freddie drifts along the foot of the wall with her rubber notebook, drawing a fan coral in six lines."),
   N("You are not counting. You notice that you are not counting, that nothing in your chest is arguing, and that you could stay a while longer."),
   { think: "Thirty-four seconds on a wall. That was this week." },
   N("When you look round, Sunny is not right above you. She is three meters off along the wall, watching from the side, and has left you the reef to yourself."),
@@ -531,9 +567,15 @@ scene("sunny_reef", { steps: [
       N("You splash her. It is a mistake. She has spent her whole life in water and is extremely good at splashing back."),
       AFF("sunny", 1, "Started a war")] }
   ] },
+  N("Freddie comes up last, a long while after both of you. Sunny has been counting her the whole time, under her breath."),
+  FD("\"The fan coral's got a COST now. One breath. I drew it at the bottom, so it's official.\""),
   N("Halfway back to the beach your calf cramps, all at once and hard, and you swear into your snorkel."),
   SU("\"Float. Toes to your nose. Breathe.\" Short and calm, and nothing else in her voice at all. Her hand is under your back before you have finished swearing."),
+  FD("\"Don't help, Rowan. Let her tow you. Helping's how people drown.\""),
   N("The cramp lets go after a minute. She tows you the last bit anyway, on your back, while you look at the sky."),
+  N("Freddie heads off toward the tide pools by water, one arm held up to keep the notebook dry."),
+  { exit: "freddie" },
+  REL("sunny", "freddie"),
   SU("\"Cramp. No dramas. Bananas and water. Mama's got bananas.\""),
   SU((s) => "\"And that's you. You can dive now. Not well, but properly.\" A beat. \"Hot springs " + (s.day === 23 ? "tomorrow, when the squall's gone" : "this afternoon") + ". We run there, we soak, we walk back.\""),
   { set: { sunny_step: 4 } },

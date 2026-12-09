@@ -21,6 +21,9 @@
 //    Danach der Keim der Mentorschaft: Ashton will Sammy beibringen, wie man einen Raum betritt. Setzt as_season_done, REL ashton–sammy.
 (function(world,scene){
 const F = (k) => (s) => !!s.flags[k];
+// Romance-Route mit Fiona (42b-romance-route.js); Maisie weiß es als Erste (k68)
+const FROUTE = (s) => !!(STORY.romance && STORY.romance.route(s) === "fiona");
+const DONE = (id) => (s) => !!(s.scenesDone || {})[id];
 
 scene("mf_toaster_bench", {
   background: "commons_beach",
@@ -35,6 +38,8 @@ scene("mf_toaster_bench", {
     { say: "maisie", text: "\"She's written it all down, love. Go on. Read him the spec.\"" },
     { say: "fiona", text: "\"One. It does not toast while it is being watched. Two. When it is done, it rings once, quietly, as at the end of a service. Three.\" A longer pause. \"It is black.\"" },
     { say: "maisie", text: "\"Black's easy, there's stove blacking in Mama's cupboard. Bell's off a bike. Watching's the hard bit. Light sensor goes in backwards, see, same as last time, only on purpose.\"" },
+    { when: FROUTE, say: "maisie", text: "\"And she wants two slots, love. I said what for, two? She went ever so quiet. In the dark. I know what that means.\"" },
+    { when: FROUTE, say: "fiona", text: "\"It means I like toast, Maisie.\"" },
     { choice: [
       { text: "Hold the head torch while she tests it.", steps: [
         { text: "She hands you the torch, drops in a slice of bread and pushes the lever. You lean in to see. The toaster clicks, appears to consider you, and pops the bread straight back up, as white as it went in." },
@@ -107,6 +112,7 @@ scene("mf_toaster_gift", {
     { say: "fiona", text: "\"Something for the engineer.\" From under the step she brings out a pair of long black knitted sleeves. \"Fireproof. Treated wool, my grandmother's recipe. For the sake of my curtains.\"" },
     { say: "maisie", text: "\"Oh, you lovely article.\" She has them on before anybody can stop her, up to the elbow. \"Fireproof. Me. I'll be unstoppable.\"" },
     { say: "fiona", text: "\"That is precisely what I am afraid of.\"" },
+    { when: FROUTE, say: "maisie", text: "\"There's a second plate in the cupboard, Rowan, if you're stopping. She said not to say. I've said.\"" },
     LEARN("maisie_x_dark_toaster"),
     WITNESS(["fiona"], "maisie_x_dark_toaster"),
     FEEL("fiona", "maisie", 1, "Kept her promise from the fire"),
@@ -251,5 +257,213 @@ scene("trixie_cake", {
 
 STORY.world.events.push({ id: "ev_trixie_cake", scene: "trixie_cake", at: "commons_kitchen", day: 10, from: "19:00", to: "21:30",
   when: (s) => !!s.flags["met_trixie"] });
+
+// ══ Die engste Person der Partnerin (Spielgestalter 9.12.2026; Bibel plot.HOSTS.fiona.victims / .sunny.victims; Fakten k68) ══
+// Wer Rowan in Akt 1 nahesteht, hat eine engste Person, die man bis Tag 26 als festen Teil ihres Lebens kennt (wie Hedda bei Freya):
+// Maisie bei Fiona (Mitbewohnerin, Bungalow 4), Freddie bei Sunny (sie werden im Wasser Freundinnen). Nur Alltag, Freundschaft,
+// Komik; nichts hebt eine von beiden heraus (RULES 9).
+// 6. fiona_porch_supper — nur mit Fiona-Route (42b), Tag 18–23 (Tag 24 ist Astronomie am klaren Mittwoch), 19:30–21:00, Veranda von
+//    Bungalow 4 (Plätze wie mf1/mf2, 90-people.js, Kennung fps). Angekündigt im Vorrat (P_FIONA/P_MAISIE, 93-talk-g1.js, Tag 17–23).
+//    Fiona gibt Rowan ein Abendessen, Maisie ist „the staff“ (Geschirrtuch über dem Arm, Mamas Eintopf; mit mf_toaster_gift auch
+//    Toast). Die dritte Kerze erwischt den Fransensaum der Decke; Maisie löscht ihn sofort (mit den Ärmeln: Ellbogen, sonst Tuch).
+//    Rowan holt Maisie an den Tisch (Fiona +2, fiona_like_7; Maisie +1), lobt den Eintopf (Maisie +1) oder will die Veranda für
+//    sich (Fiona −1). Dann geht Maisie hinein, Tür einen Zoll offen (wie date_after_fiona); mit date_kiss_fiona ein kurzer Kuss.
+//    Einmal (scenesDone; gelesen: LATER fps, P_FIONA, P_MAISIE). Fakt fiona_x_porch_supper.
+scene("fiona_porch_supper", {
+  background: "commons_beach",
+  once: true,
+  steps: [
+    { text: "Half past seven, and the porch of bungalow 4 has been laid for two: a black cloth, two plates, two candles in jars, and a third chair that nobody is meant to notice." },
+    { show: ["fiona", "maisie"] },
+    { text: "Fiona sits very upright at the far end. Maisie stands at her elbow in her overalls, with a tea towel folded over one arm." },
+    { say: "fiona", text: "\"Rowan Vance. Sit. This is supper.\" A pause. \"Maisie is the staff.\"" },
+    { say: "maisie", text: "\"I'm the staff, love. I've a tea towel and everything. There's Mama's stew, what she'd let me carry, and bread.\"" },
+    { when: F("mf_toaster_gift"), say: "maisie", text: "\"And toast, out of the toaster. So you'll want to look the other way a minute.\"" },
+    { text: "She serves the stew with great ceremony and very little aim. Then, for atmosphere, she lights a third candle and sets it down a little too near the fringe of the cloth." },
+    { when: F("mf_toaster_gift"), text: "The fringe catches. It is a very small fire, and it is out at once: Maisie pats it flat with one black-sleeved elbow, without looking, and goes on ladling." },
+    { when: (s) => !s.flags["mf_toaster_gift"], text: "The fringe catches. It is a very small fire, and it is out at once: Maisie flaps it flat with the tea towel, without looking, and goes on ladling." },
+    { say: "fiona", text: "\"Maisie. The tablecloth.\"" },
+    { say: "maisie", text: "\"It's out, love. Small ones don't count.\"" },
+    { say: "fiona", text: "\"My curtains would disagree. Both of them.\"" },
+    { choice: [
+      { text: "Pull out the third chair for Maisie.", steps: [
+        { text: "You pull out the third chair and nod at it." },
+        { say: "maisie", text: "\"Me? I'm the staff, love.\"" },
+        { say: "fiona", text: "\"Sit, Maisie. The staff may sit. It is in the contract.\"" },
+        { text: "Maisie sits, eats a bowl of stew in four minutes flat, and tells you how her dad once got an undertaker's van going in the rain with a length of fence wire, while the whole family waited in the road." },
+        { say: "fiona", text: "\"A man after my mother's heart.\" Low. \"She would have offered him a discount. Eventually.\"" },
+        LEARN("fiona_like_7"),
+        AFF("fiona", 2, "Gave my roommate a chair"),
+        AFF("maisie", 1, "Sat the staff down") ] },
+      { text: "\"The stew's excellent, Maisie.\"", steps: [
+        { say: "rowan", text: "\"The stew's excellent, Maisie.\"" },
+        { say: "maisie", text: "\"It's Mama's, love. I only carried it. Carrying's half of cooking, mind.\"" },
+        AFF("maisie", 1, "Praised the carrying") ] },
+      { text: "\"Could we have the porch to ourselves for a bit?\"", steps: [
+        { say: "rowan", text: "\"Could we have the porch to ourselves for a bit?\"" },
+        { say: "maisie", text: "\"Course! I were going anyway.\" Cheerful, and only a little too quick." },
+        { say: "fiona", text: "\"It is her porch too, Rowan Vance.\" Quite even. \"She built half of it.\"" },
+        AFF("fiona", -1, "Sent Maisie off her own porch") ] }
+    ] },
+    { text: "In the end Maisie collects the pot, the bread and the tea towel, says the kettle wants seeing to, and goes in. The door stays open exactly one inch." },
+    { exit: "maisie" },
+    { say: "fiona", text: "\"She asked me this afternoon what you are for.\" A pause. \"I said company. She said that is what a kettle is for, and I had better feed you properly.\"" },
+    { text: "From inside comes a clang, and then Maisie's voice, very bright: \"I'm FINE!\"" },
+    { choice: [
+      { text: "\"I like her.\"", steps: [
+        { say: "rowan", text: "\"I like her.\"" },
+        { say: "fiona", text: "\"Everybody does. It is extremely inconvenient.\" A pause. \"One cannot be ominous in a house where somebody is always mending the kettle.\"" },
+        AFF("fiona", 1, "Liked my roommate") ] },
+      { text: "Say nothing, and finish your stew.", steps: [
+        { text: "You finish your stew. The candles burn down a little. Fiona watches the row go quiet, and seems to like that you do not fill it." } ] }
+    ] },
+    { say: "fiona", text: "\"Thank you for coming to supper, Rowan Vance. Maisie will want a review in the morning.\" A pause. \"Be generous. She keeps them.\"" },
+    { when: F("date_kiss_fiona"), text: "At the bottom step she kisses you once, briefly and correctly. From behind the inch of door comes a small, delighted clang." },
+    LEARN("fiona_x_porch_supper"),
+    WITNESS(["fiona", "maisie"], "fiona_x_porch_supper"),
+    NOTE("fiona", "Gave Rowan supper on the porch of bungalow 4, with Maisie as 'the staff'. The tablecloth fringe caught a candle and was out at once."),
+    NOTE("maisie", "Waited on Rowan and Fiona at supper on the porch of bungalow 4, tea towel over one arm, and wants a review."),
+    { time: 75 }
+  ]
+});
+
+// 7. sunfred_count — Sunny & Freddie, Tag 13–19, 17:00–18:00, Wasserkante der Commons-Bucht (commons 34/41 und 31/42, wie
+//    isle_sunny/isle_freddie; 90-people.js, Kennung sfc). Bedingung met_sunny. Freddie schwimmt vor Mamas Abendessen aus dem Tower
+//    herüber und taucht zuerst; Sunny zählt sie seit der Fähre, Freddie bleibt jedes Mal länger unten. Mit tf_together stoppt Teobalt
+//    vom Sand aus mit (44-teobalt-freddie.js). Rowan zählt ehrlich (Freddie +1, freddie_like_1), rundet mit Sunny ab (Sunny +1),
+//    taucht selbst mit (beide +1, freddie_like_4) oder geht. Danach die Abmachung: Sunny zählt, Freddie bleibt unten, wer falsch
+//    liegt, sagt zuerst „well swum“ (freddie_1). REL sunny–freddie, FEEL beidseitig, Fakten sunny_x_counts_freddie,
+//    freddie_x_stays_down. Einmal (scenesDone; gelesen: LATER sfc/sfg, POOL.sunny, P_FREDDIE, sunny_cove).
+const FRA = "Girl with goggles on her head";
+const SU = (t, w) => Object.assign({ say: "sunny", text: t }, w ? { when: w } : {});
+const FD = (t, w) => Object.assign({ say: "freddie", alias: FRA, text: t }, w ? { when: w } : {});
+const MT = (id) => (s) => !!s.flags["met_" + id], NMT = (id) => (s) => !s.flags["met_" + id];
+scene("sunfred_count", {
+  background: "commons_shore",
+  once: true,
+  steps: [
+    { text: "Late afternoon behind the row, and the cove is all glare. Sunny stands up to her waist by the rocks with a towel round her neck, counting out loud at nothing you can see." },
+    { show: "sunny" },
+    SU("\"…two-ninety. Two-ninety-one. Hi, Rowan! Don't talk to me, I'm counting.\""),
+    { when: MT("freddie"), text: "Under a yard of clear green water Freddie lies flat on the sand, perfectly still, goggles on, a pencil still stuck in her hair." },
+    { when: NMT("freddie"), text: "Under a yard of clear green water a red-haired girl lies flat on the sand, perfectly still, goggles on, a pencil still stuck in her hair." },
+    SU("\"She swims over from the Tower for Mama's supper. Every day she stops here first and goes down, and every day she stays down a bit longer.\""),
+    SU("\"I've counted her since the ferry. I think she does it to keep me interested.\" The grin. \"It's working.\""),
+    LEARN("sunny_x_counts_freddie"),
+    { text: "At three hundred and twenty the shape on the sand rolls over, kicks once, and comes up beside you like a cork." },
+    { show: "freddie" },
+    FD("\"How LONG? Don't tell me. Tell me!\""),
+    SU("\"Freddie, Rowan. Rowan, Freddie. Basically a seal.\"", NMT("freddie")),
+    MET("freddie", "Freddie Camara"),
+    SU("\"Three-twenty.\""),
+    FD("\"Three-twenty! That's ten more than the ferry!\""),
+    { when: F("tf_together"), show: "teobalt" },
+    { when: F("tf_together"), text: "On the sand behind you somebody coughs. Teobalt is sitting on his folded coat with a stopwatch, and has already written something down." },
+    { when: F("tf_together"), say: "teobalt", text: "\"Three hundred and twenty-six. And a fraction.\"" },
+    SU("\"I round down. Keeps her honest.\""),
+    FD("\"She rounds DOWN, Teobalt. Write that down as well.\"", F("tf_together")),
+    FD("\"She rounds down! Everybody heard that! The crabs heard that!\"", (s) => !s.flags["tf_together"]),
+    FD("\"Rowan! You count this time. You're neutral. Sunny counts out loud, you count in your head, and whoever's higher is right.\""),
+    { choice: [
+      { text: "Count her honestly, and say the number.", steps: [
+        { text: "Freddie goes down again. Sunny counts out loud; you count in your head, slowly, and round nothing at all. When she comes up, Sunny says three-thirty." },
+        { say: "rowan", text: "\"Three thirty-four.\"" },
+        SU("\"…Fine. Three thirty-four.\" A wet shove. \"Don't tell anybody I let somebody round up.\""),
+        FD("\"Somebody counted me PROPERLY!\" To the whole cove."),
+        LEARN("freddie_like_1"),
+        AFF("freddie", 1, "Counted me properly") ] },
+      { text: "Count her, and round down with Sunny.", steps: [
+        { text: "Freddie goes down again. You count along with Sunny, and when Freddie comes up you knock a few seconds off, on principle." },
+        { say: "rowan", text: "\"Three-thirty. Down.\"" },
+        FD("\"TRAITOR! There's two of them now!\" She sounds thrilled."),
+        SU("\"Ha! Welcome to the committee.\""),
+        AFF("sunny", 1, "Rounded down with me") ] },
+      { text: "Go down with her.", steps: [
+        { text: "You wade out, take a breath and go down beside her. The water is warm and loud in your ears. Freddie turns her head on the sand and gives you two thumbs up." },
+        { text: "You come up coughing after about forty seconds. Freddie stays down long enough to wave at you from the bottom." },
+        SU("\"Forty! Not bad for a land person. Breathe out slow next time, not all at once.\""),
+        FD("\"You came DOWN! Nobody comes down!\""),
+        LEARN("freddie_like_4"),
+        AFF("freddie", 1, "Came down with me"),
+        AFF("sunny", 1, "Got in the water") ] },
+      { text: "Leave them to it.", steps: [
+        { text: "You leave them to it. Halfway up the beach you hear Sunny's count go past three hundred, and then a great burst of bubbles that can only be Freddie laughing." },
+        REL("sunny", "freddie"),
+        { time: 5 },
+        { end: true } ] }
+    ] },
+    { text: "Up on the row the supper bell goes. Freddie wrings out her hair, pencil and all." },
+    FD("\"Same time tomorrow, Sunny? You count, I stay down, and whoever's wrong says 'well swum' first.\""),
+    LEARN("freddie_1"),
+    SU("\"I'm the one counting. How can I be wrong?\""),
+    FD("\"Everybody's wrong at the end of a count. FACT: a sea cucumber breathes through its bottom, and nobody believes that either.\""),
+    SU("\"Fair's fair.\" The grin. \"Same time tomorrow.\""),
+    { text: "They go up the beach toward Mama's kitchen together, still arguing about rounding, and the argument reaches the door well ahead of them." },
+    { exit: "sunny" },
+    { exit: "freddie" },
+    { when: F("tf_together"), text: "Teobalt folds his coat, writes one more line, and follows at a correct distance." },
+    { when: F("tf_together"), exit: "teobalt" },
+    REL("sunny", "freddie"),
+    FEEL("sunny", "freddie", 1, "Stays down longer every time I count"),
+    FEEL("freddie", "sunny", 1, "Counts me every day, nearly properly"),
+    LEARN("freddie_x_stays_down"),
+    NOTE("sunny", "Counts Freddie's dives in the Commons cove before Mama's supper, every day since the ferry, and rounds down. Freddie stays down a little longer each time."),
+    NOTE("freddie", "Dives in the Commons cove before Mama's supper while Sunny counts her, and stays down longer every day. Whoever is wrong about the count says 'well swum' first."),
+    { time: 20 }
+  ]
+});
+
+// 8. sunfred_gull — Sunny & Freddie, Tag 21–26, 17:00–18:00, dieselben Plätze (Kennung sfg); nach sunfred_count und nicht am Tag
+//    eines Schritts der Sunny-Route (vars.sunny_r_day, 42c-sunny-route.js). Das Zählen ist Alltag geworden; Freddie hat Sunny als
+//    Karte gezeichnet: eine Möwe (laut, zählt alles, klaut Pommes). Rowan fragt, was die Karte tut (Freddie +1, freddie_like_6),
+//    hält zu Sunny („a dolphin“, Sunny +1) oder geht. Mit Sunny-Route erzählt Freddie, dass Sunny von Rowan redet (ab sunny_step 4:
+//    die sieben Meter). Einmal (scenesDone). Fakt freddie_x_gull_card.
+const SROUTE = (s) => !!(STORY.romance && STORY.romance.route(s) === "sunny");
+const SSTEP = (s) => (s.vars || {}).sunny_step || 0;
+scene("sunfred_gull", {
+  background: "commons_shore",
+  once: true,
+  steps: [
+    { text: "An hour before supper, behind the row. Sunny sits on the rocks with her chin on her knees, counting under her breath. Out on the green water a pencil bobs, exactly over the place where Freddie went down." },
+    { show: "sunny" },
+    SU("\"Three-forty. Three-forty-one. Hi! She's on a streak. Don't splash.\""),
+    { text: "At three hundred and fifty Freddie comes up under her own pencil, catches it, and swims in with one hand held high and dry: the rubber notebook." },
+    { show: "freddie" },
+    FD("\"Three-fifty! Don't say it. Say it.\""),
+    SU("\"Three-forty-five.\""),
+    FD("\"She ROUNDS.\" Cheerfully. \"Rowan! Look. I've drawn Sunny as a card. She's a gull. Loud, counts everything, nicks your chips.\""),
+    SU("\"I don't nick chips.\""),
+    FD("\"You nicked mine at supper.\""),
+    SU("\"That was a safety chip.\""),
+    LEARN("freddie_x_gull_card"),
+    { choice: [
+      { text: "\"What does the gull card do?\"", steps: [
+        { say: "rowan", text: "\"What does the gull card do?\"" },
+        FD("\"It counts every Creature on the board, out loud, every turn. If one goes missing, the game stops till it's found.\""),
+        SU("\"That's not a card. That's a job.\""),
+        FD("\"Cost: one whistle.\" She writes it in. \"Nobody ever asks what they DO. Thank you.\""),
+        LEARN("freddie_like_6"),
+        AFF("freddie", 1, "Asked what the card does") ] },
+      { text: "\"She's more of a dolphin.\"", steps: [
+        { say: "rowan", text: "\"She's more of a dolphin.\"" },
+        SU("\"THANK you.\""),
+        FD("\"FACT: dolphins are extremely rude.\" A pause. \"Fine. A dolphin. A rude one. With a whistle.\""),
+        AFF("sunny", 1, "Took my side against the gull") ] },
+      { text: "Leave them to their argument.", steps: [
+        { text: "You leave them to it. The last thing you hear is Sunny demanding to see the card, and Freddie holding it out over the water, out of reach." },
+        { time: 4 },
+        { end: true } ] }
+    ] },
+    FD("\"Sunny says you can do seven meters now. She's told me four times. I've stopped pretending I didn't hear the first three.\"", (s) => SROUTE(s) && SSTEP(s) >= 4),
+    SU("\"Three times.\" A beat. \"Four.\"", (s) => SROUTE(s) && SSTEP(s) >= 4),
+    FD("\"Sunny talks about you underwater. You can't hear it, it's just bubbles. But they're very fond bubbles.\"", (s) => SROUTE(s) && SSTEP(s) < 4),
+    { text: "The supper bell goes up on the row. They go up the beach together, Freddie in front, walking backwards, still holding the card out of reach." },
+    { exit: "sunny" },
+    { exit: "freddie" },
+    NOTE("freddie", "Has drawn Sunny as a card: a gull that counts every Creature on the board, out loud, every turn. Cost: one whistle."),
+    NOTE("sunny", "Still counts Freddie's dives before supper, and still rounds down. Freddie has drawn her as a gull; Sunny objects."),
+    { time: 15 }
+  ]
+});
 
 })(defineWorld,defineScene);</script>

@@ -3906,7 +3906,13 @@ const P_MAISIE = [
   { when: AFTN, t: "\"Hot again. Me solder's going soft in the tin.\" Cheerfully. \"That's not a complaint. That's a fact about solder.\"" },
   "\"Ladder's a machine an' all, love. Put summat in, summat comes out. Mostly what you put in, if you've wired it right.\"",
   { when: (s) => !!s.flags["met_fiona"] && s.minutes >= 1080 && s.minutes < 1260, t: "\"Fiona's usually in the Library after six. Says it's for the quiet. It's for the dark corner by the old atlases.\"" },
-  "\"The holo on one of the Dome tables still comes on a tick late. Somebody'll lose a game over it one day.\" A grim little nod. \"Not if I get there first.\""
+  "\"The holo on one of the Dome tables still comes on a tick late. Somebody'll lose a game over it one day.\" A grim little nod. \"Not if I get there first.\"",
+  // Fiona, Mitbewohnerin in Bungalow 4 (Spielgestalter 9.12.2026; k68)
+  { when: (s) => s.day >= 9 && !!s.flags["met_fiona"], t: "\"Fiona's candle's on the sill again. I've put a tray under it, and a bucket by it. She says the bucket's morbid.\"" },
+  { when: (s) => !!s.flags["mf_toaster_gift"], t: "\"Fiona's sleeves are champion, love. Grinder threw a spark right on me elbow this morning. Nowt. Not a mark.\"" },
+  { when: RROUTE("fiona"), t: "\"You and Fiona, eh? Don't pull that face, love, I live with her. She hums now. Low, mind. Like a fridge.\"" },
+  { when: ALL(RROUTE("fiona"), (s) => s.day >= 17 && s.day <= 23 && !(s.scenesDone || {})["fiona_porch_supper"]), t: "\"She's asked you to supper on our porch? Aye, I'm cooking. Well. I'm carrying. Mama does the cooking bit.\"" },
+  { when: (s) => !!(s.scenesDone || {})["fiona_porch_supper"], t: "\"Proper guest, you, love. Ate what you were given and never once looked at the fire blanket.\"" }
 ];
 scene("talk_maisie_post_placement", {
   steps: [
@@ -4435,7 +4441,13 @@ const P_FIONA = [
   "\"The ladder is only a list of names in order.\" A slow tilt of the head. \"Every churchyard has one.\"",
   "\"I lost a game today to a deck that does nothing but return things to the hand.\" A pause. \"It felt like being tidied away.\"",
   { when: MET_("sammy"), t: "\"Mr. Counts is usually ten steps behind me. If you are looking for him, turn round.\"" },
-  { when: MORN, t: "\"Good morning.\" As if confirming a rumor. \"I am told they happen every day here.\"" }
+  { when: MORN, t: "\"Good morning.\" As if confirming a rumor. \"I am told they happen every day here.\"" },
+  // Maisie, Mitbewohnerin in Bungalow 4 (Spielgestalter 9.12.2026: fester Teil von Fionas Alltag, auf der Route prominent; k68)
+  { when: (s) => s.day >= 9 && !!s.flags["met_maisie"], t: "\"Maisie has rewired our kettle so that it sings when it boils. Nobody asked it to sing.\" A pause. \"It sings in a minor key, at least.\"" },
+  { when: (s) => !!s.flags["mf_toaster_gift"], t: "\"Maisie wears the sleeves I knitted her to bed.\" A slow blink. \"I asked her why. She said one never knows.\"" },
+  { when: RROUTE("fiona"), t: "\"Maisie asks after you every evening, Rowan Vance. As though you were a machine I had brought home on approval.\"" },
+  { when: ALL(RROUTE("fiona"), (s) => s.day >= 17 && s.day <= 23 && !(s.scenesDone || {})["fiona_porch_supper"]), t: "\"Supper on our porch, Rowan Vance. Any evening this week, at half past seven.\" A pause. \"Maisie is cooking. I apologize in advance.\"" },
+  { when: (s) => !!(s.scenesDone || {})["fiona_porch_supper"], t: "\"Maisie has written you up in her notebook, Rowan Vance. 'Guests: satisfactory.' It is the only entry. She is very proud of it.\"" }
 ];
 // Rowan hat Fionas Satz zum gemeinsamen Spiel schon gleich danach gehört (pl2_fiona, 47-placement-afternoon.js)
 const FI_SEEN = (s) => KEY("fiona", s) === "placement_r2" && !!(s.scenesDone || {})["pl2_fiona"];
@@ -4882,6 +4894,7 @@ scene("talk_fiona_week2", {
     T("fiona", "\"The weekly sheet. I have moved fourteen places, which is the distance from the back pew to the front.\""),
     LEARN("fiona_x_week1_rise"),
     T("fiona", "\"We have an understanding, I think, Rowan Vance.\" Very low, very pleased. \"I do not care for the word 'dating'. It sounds like something one does to a fossil.\"", { when: RROUTE("fiona") }),
+    T("fiona", "\"Maisie asked me what an understanding is. I said it is like a fuse box: one does not discuss it, one keeps it in good order.\" A pause. \"She went quite pale with respect.\"", { when: RROUTE("fiona") }),
     T("fiona", "\"I told you an honest no is the best kind.\" A pause, placed with care. \"I have checked it all week, Rowan Vance. It is still true. It is merely less fun than I had hoped.\"", { when: RDECL("fiona") }),
     T("fiona", "\"And somebody keeps leaving flowers on our porch. Unsigned. From the Tower planters, I think.\" A pause. \"Maisie puts them in a jar. I am going to find out who.\"", { when: (s) => !KNOWS(s, "fiona_x_porch_flowers") }),
     T("fiona", "\"The flowers still come. Unsigned, from the Tower planters.\" A pause. \"Maisie has run out of jars. I have not run out of patience.\"", { when: (s) => KNOWS(s, "fiona_x_porch_flowers") && !KNOWS(s, "tobias_x_knows_flowers") }),

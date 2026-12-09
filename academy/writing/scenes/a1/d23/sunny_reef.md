@@ -19,6 +19,7 @@ Ein einziges Klopfen um sieben (die neuen Regeln halten). Dritte Tauchstunde an 
 ## Festgelegt
 - Schritt 5, 07:00–09:30; Regeln „daylight, flat sea, the float, and me“; „Not today“ verschiebt.
 - Fortschritt im Tauchen spürbar (34 → 58 Sekunden → fünf → sieben Meter).
+- Freddie (engste Person) ist schon im Wasser („float's float“); Sunnys Regeln werden „Four things and a Freddie“. Sie zeichnet die Fächerkoralle, kommt als Letzte hoch, Sunny zählt sie („fan coral's got a COST now. One breath.“). Beim Krampf: „Don't help, Rowan. Let her tow you. Helping's how people drown.“ Danach Abgang zu den Gezeitentümpeln. Setzt `rel_sunny_freddie`.
 - Nur bei Route Sunny (`STORY.romance.route(s) === "sunny"`), höchstens ein Schritt pro Tag, spätestens Tag 25.
 
 ## Ton

@@ -132,6 +132,15 @@ const LATER = [
   ["mf2", ROW, "fiona", "mf_toaster_gift", { spot: ["commons", 30, 25] }, 15, 22, 1260, 1320, (s) => !!s.flags["tod_attended"] && !s.flags["mf_toaster_gift"] && !(SFS(s) === 3 && s.day >= 16 && s.day <= 18)],
   ["as1", "theatre", "ashton", "as_season", { spot: ["campus_east__4", 12, 6] }, 9, 14, 1080, 1260, (s) => KNOWS(s, "ashton_x_anime") && !s.flags["as_season_done"]],
   ["as1", "theatre", "sammy", "as_season", { spot: ["campus_east__4", 9, 9] }, 9, 14, 1080, 1260, (s) => KNOWS(s, "ashton_x_anime") && !s.flags["as_season_done"]],
+  //   Die engste Person der Partnerin (Spielgestalter 9.12.2026; 43c-freetime-duos.js, k68): Fionas Abendessen auf der Veranda von
+  //   Bungalow 4 mit Maisie als „staff“ (nur Fiona-Route; Tag 24 Astronomie), Sunny zählt Freddies Tauchgänge in der Commons-Bucht
+  //   vor dem Abendessen (Tag 13–19), später Freddies Möwenkarte (Tag 21–26; nicht am Tag eines Schritts der Sunny-Route)
+  ["fps", ROW, "maisie", "fiona_porch_supper", { spot: ["commons", 28, 25] }, 18, 23, 1170, 1260, (s) => !!(STORY.romance && STORY.romance.route(s) === "fiona") && !(s.scenesDone || {})["fiona_porch_supper"]],
+  ["fps", ROW, "fiona", "fiona_porch_supper", { spot: ["commons", 30, 25] }, 18, 23, 1170, 1260, (s) => !!(STORY.romance && STORY.romance.route(s) === "fiona") && !(s.scenesDone || {})["fiona_porch_supper"]],
+  ["sfc", ROW, "sunny", "sunfred_count", { spot: ["commons", 34, 41] }, 13, 19, 1020, 1080, (s) => !!s.flags["met_sunny"] && !(s.scenesDone || {})["sunfred_count"]],
+  ["sfc", ROW, "freddie", "sunfred_count", { spot: ["commons", 31, 42] }, 13, 19, 1020, 1080, (s) => !!s.flags["met_sunny"] && !(s.scenesDone || {})["sunfred_count"]],
+  ["sfg", ROW, "sunny", "sunfred_gull", { spot: ["commons", 34, 41] }, 21, 26, 1020, 1080, (s) => !!(s.scenesDone || {})["sunfred_count"] && !(s.scenesDone || {})["sunfred_gull"] && (s.vars || {}).sunny_r_day !== s.day],
+  ["sfg", ROW, "freddie", "sunfred_gull", { spot: ["commons", 31, 42] }, 21, 26, 1020, 1080, (s) => !!(s.scenesDone || {})["sunfred_count"] && !(s.scenesDone || {})["sunfred_gull"] && (s.vars || {}).sunny_r_day !== s.day],
   //   „Tomorrow at six“: am Tag nach as_season Sammys Auftritt durch die Tür (as_entrance)
   ["as2", "theatre", "ashton", "as_entrance", { spot: ["campus_east__4", 12, 6] }, 10, 15, 1080, 1170, (s) => (s.vars || {}).as_season_day === s.day - 1 && !s.flags["as_entrance_done"]],
   ["as2", "theatre", "sammy", "as_entrance", { spot: ["campus_east__4", 9, 9] }, 10, 15, 1080, 1170, (s) => (s.vars || {}).as_season_day === s.day - 1 && !s.flags["as_entrance_done"]],
