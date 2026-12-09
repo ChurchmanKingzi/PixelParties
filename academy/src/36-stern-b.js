@@ -734,23 +734,31 @@ scene("chat_marit", {
         { choice: [
           { text: "\"I've been cast already, haven't I?\"", steps: [
             { say: "rowan", text: "\"I've been cast already, haven't I?\"" },
-            { say: "marit", text: "\"As the **BROODING STRANGER**, naturally! It is a *lead!* You are *welcome!*\"" },
+            { say: "marit", text: "\"As the **BROODING STRANGER**, naturally! In *The Second Storm Cloud!* My own play! A doomed romance of the far north! It is a *lead!*\"" },
+            { flag: "marit_cast_rowan" },
             AFF("marit", 2, "Accepted the part")
           ] },
           { text: "\"I don't act. I can barely hold cards when people are looking.\"", steps: [
             { say: "rowan", text: "\"I don't act. I can barely hold cards when people are looking.\"" },
             TELL("marit", "rowan_x_stage_fright", "rowan_x_hands_shake"),
-            { say: "marit", text: "\"Then you shall play a man who can barely hold his cards! That is not a problem, that is **CASTING!** The **BROODING STRANGER!** It is a *lead!*\"" },
+            { say: "marit", text: "\"Then you shall play a man who can barely hold his cards! That is **CASTING!** The **BROODING STRANGER**, in *The Second Storm Cloud!* My own play! A *lead!*\"" },
             { say: "marit", text: "\"Everybody I have ever cast told me first that they don't act.\" Ordinary voice, and kind. \"Then I give them one line and a hat. It's mostly the hat.\"" },
             { flag: "marit_knows_stagefright" },
+            { flag: "marit_cast_rowan" },
             AFF("marit", 2, "Said no and got a hat")
+          ] },
+          { text: "\"Thank you, but no. I'd rather watch.\"", steps: [
+            { say: "rowan", text: "\"Thank you, but no. I'd rather watch.\"" },
+            { say: "marit", text: "\"An **AUDIENCE!** Equally vital! Rarer, frankly!\" Ordinary: \"That's a real no, and it's fine. The part will keep.\"" },
+            AFF("marit", 1, "Said no kindly")
           ] }
         ] },
-        { say: "rowan", text: "\"Does the stranger have any lines?\"" },
-        { say: "marit", text: "\"He has a *look*. Lines are for people who haven't got a look.\"" },
+        { when: (s)=>!!s.flags["marit_cast_rowan"], ...LEARN("marit_x_storm_cloud_play") },
+        { when: (s)=>!!s.flags["marit_cast_rowan"], say: "rowan", text: "\"Does the stranger have any lines?\"" },
+        { when: (s)=>!!s.flags["marit_cast_rowan"], say: "marit", text: "\"He has a *look*. Lines are for people who haven't got a look.\"" },
         { flag: "chat_marit_3" },
-        { flag: "marit_cast_rowan" },
-        NOTE("marit", "Founded a drama society this morning and cast you as the brooding stranger."),
+        { when: (s)=>!!s.flags["marit_cast_rowan"], ...NOTE("marit", "Founded a drama society this morning and cast you as the Brooding Stranger in her own play, The Second Storm Cloud.") },
+        { when: (s)=>!s.flags["marit_cast_rowan"], ...NOTE("marit", "Founded a drama society this morning and offered you a part. You said you'd rather watch; she said the part will keep.") },
         { time: 3 }
       ] },
       { text: "\"Every part in every play. Is there one you'd still do tomorrow?\"", when: (s)=>!!s.flags["chat_marit_1"] && !s.flags["chat_marit_x"], steps: [

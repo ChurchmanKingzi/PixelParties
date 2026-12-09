@@ -14445,7 +14445,7 @@
      {
       "id": "marit_2",
       "text": "She has already founded a drama society and cast people who did not audition.",
-      "how": "She recruits Rowan as 'Second Storm Cloud' within the first two weeks."
+      "how": "On the ferry she casts Rowan, unasked, as the Brooding Stranger in her own play, 'The Second Storm Cloud' (the village calls the stranger the second storm cloud, so it is the title role); he may politely turn it down."
      },
      {
       "id": "marit_3",
@@ -14520,18 +14520,18 @@
      "pace": "fast",
      "initiates": true,
      "style": "Theatrical declaration.",
-     "text": "Marit flirts at once, publicly and at volume: she assigns Rowan a role in her story ('brooding stranger'), composes nicknames, 'swoons', proposes a dramatic rivalry or a doomed romance by day three. It is a real invitation wrapped in a bit, so that a refusal can be laughed off. She wants a scene partner: play along, raise the stakes, give her a line back. What actually wins her, though, is noticing the aside voice — answering the quiet joke, staying after rehearsal to stack chairs, asking a real question and waiting through the deflection. She kisses first and stages it; the second kiss, unstaged, is the one that matters."
+     "text": "Marit flirts at once, publicly and at volume: she assigns Rowan a role in her story (the Brooding Stranger in her own play, 'The Second Storm Cloud'), composes nicknames, 'swoons', proposes a dramatic rivalry or a doomed romance by day three. It is a real invitation wrapped in a bit, so that a refusal can be laughed off. She wants a scene partner: play along, raise the stakes, give her a line back. What actually wins her, though, is noticing the aside voice — answering the quiet joke, staying after rehearsal to stack chairs, asking a real question and waiting through the deflection. She kisses first and stages it; the second kiss, unstaged, is the one that matters."
     },
     "intimacy": "Quick to touch — an arm thrown round shoulders, a head in a lap during notes, a stage kiss that turns out not to be — and openly delighted by physical affection. She likes warmth, light and play: candles she insists are 'footlights', a costume rail raided for robes, being chased laughing across the empty stage. She is loud in most things and unexpectedly hushed in this; what she wants most is to be held afterwards in a quiet she is not afraid of. Let scenes run warm and funny, with her narrating until she forgets to, and fade when the narration stops.",
     "events": [
      {
       "id": "marit_e1",
       "stage": 1,
-      "title": "Second Storm Cloud",
-      "condition": "Accept the part she assigns you in the first two weeks and actually turn up to one rehearsal at theater; or play a duel against her and answer her narration in kind.",
+      "title": "The Second Storm Cloud",
+      "condition": "Accept the part she gives you in the first two weeks (the Brooding Stranger, the title role of her own play 'The Second Storm Cloud', a doomed romance of the far north in one act) and actually turn up to one rehearsal at theater; or play a duel against her and answer her narration in kind. On her romance route Rowan really joins the play: a rehearsal in the Little Theater (Days 14-18) and a Sunday matinee there on Day 21.",
       "hint": [
-       "She is casting. Refusing politely is allowed. Accepting is more interesting.",
-       "Play along with her theatrics — join a rehearsal or match her drama in a duel."
+       "She is casting: the Brooding Stranger in her own play. Refusing politely is allowed. Accepting is more interesting.",
+       "Take the part in The Second Storm Cloud and turn up to a rehearsal, or match her drama in a duel."
       ]
      },
      {

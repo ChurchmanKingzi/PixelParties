@@ -26,6 +26,8 @@
     // 54-movie-night.js / 55-first-friday.js: Aushang in der Lounge bzw. Karte unter der Tür (oder von Freya, Saoirse, Tipps gehört)
     { day: 11, at: '19:30', title: 'Movie Night: an old pirate picture (seats from half past seven, film at eight; bring a cushion)', short: 'Movie Night', place: 'student_lounge', note: 'Not every week. Watch the lounge board.', known: (s) => s.day >= 6 && (!!s.flags.mn_flyer || s.day >= 10) },
     { day: 12, at: '20:30', title: "Beach party at Driftwood Cove after the fire, night swim about a quarter past nine ('Bring a cup.' F. Nordlicht, Bungalow 2)", short: 'First Friday', place: 'beach_cove', known: (s) => !!s.flags.ff_card || !!(s.know && s.know.r && s.know.r.freya_x_cove_party != null) },
+    // 42c-marit-play.js: Marits Matinee (nur Romance-Route Marit), sobald sie den Termin genannt hat (Probe oder „Not today“ an Tag 18)
+    { day: 21, at: '12:00', title: "Marit's play, The Second Storm Cloud: a Sunday matinee in the Little Theater (the Brooding Stranger is expected at noon)", short: 'Matinee', place: 'theatre', known: (s) => !!(STORY.romance && STORY.romance.route(s) === 'marit') && (!!s.flags.marit_reh_done || (!!s.vars && s.vars.marit_reh_skip === 18)) },
     // 59-arc1-door.js: Sternwarte (Bibel stargazing, visibleFrom 17; Dmitri am Morgen) und Mr. Grieves Verabredung (umb_sunday)
     { day: 24, at: '22:00', title: 'Stargazing Night: the astronomy club opens the old observatory (turns at the telescope until about 23:20; bring a jacket)', short: 'Stargazing', place: 'old_observatory', known: (s) => s.day >= 17 || !!s.flags.umb_star_heard },
     // fnd.js / 55b-friday-draft.js: Friday Night Draft (Plakat in der Sleeve & Binder ab Tag 12, Nathan am Vorabend); danach der jeweils nächste Freitag
