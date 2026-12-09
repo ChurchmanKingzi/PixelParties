@@ -76,6 +76,8 @@ Tobias Crowe, 20, Competitive Player, Bungalow 6, ist ein Dieb mit Regeln und ei
 - **Ungelesene Flags als Anknüpfung:** `tobias_owes_favor` (er schuldet Rowan einen Gefallen, „Don't spend it like a mug“), `rowan_owes_tobias` (Rowan schuldet ihm einen: „Something you'd do anyway, for a mate“), `tobias_knows_laundromat`, `rel_freya_tobias`, `rel_sammy_tobias`, `rel_tobias_dmitri`, `chal_tobias_no`, `t8_mar_tobias`.
 - Gefallen aus der Verandapartie: erinnert am ersten Abend daran; Rowans Schuld löst er in der Stufe classes ein: mit Sammy beim Essen sitzen.
 
+**Nach der Cup-Liste (`cupwk_row`, Tag 21/22):** „Name's on every box of them cards. Mine never got on nothing but a list at the docks.“ (`tobias_x_felt_lied_to`).
+
 ## Beziehungen
 - **Sammy:** schützt ihn, ohne dass Sammy es merken soll; sieht auf, wenn Sammy reinkommt (`tobias_x_watches_for_sammy`). Sammys Mantel ist für ihn Mut, kein Witz.
 - **Dmitri:** der Mitbewohner, der sieht, wann und durch welches Fenster Tobias heimkommt, und nichts sagt. Gegenseitiger Respekt ohne Worte.

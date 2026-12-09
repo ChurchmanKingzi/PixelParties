@@ -105,6 +105,8 @@ Baylee ist das mittlere von fünf Kindern auf einer Milchfarm „north of everyt
 - **Halb fünf (`baylee_dawn`, Bibel `baylee_e1`):** In Woche 2 (Tag 8–13) fragt er einmal in der Freetime: „Porch step's loose … Half four.“ – „Wake me.“ setzt vars.baylee_dawn; am Morgen weckt sleep um 04:30, die lose Stufe von Bungalow 7: Brett halten (`baylee_dawn_fixed`) oder still auf der Stufe sitzen (`baylee_dawn_sat`), beides `baylee_dawn_done`; um zwanzig vor sieben Nathan in einer Socke: „WHAT.“
 - **Chimera (`baylee_gave_chimera` / `baylee_gift_refused`):** einmal in der Freetime („Let him out yet?“ / „Deck still takes four.“).
 
+**Practice Night (Tag 16, `cup_practice`):** entschuldigt sich im Testspiel für jeden guten Zug; seine eine Lehre „Hands. Flat. Between turns.“ (`baylee_x_hands_flat`, gelesen in `cup_r1`).
+
 ## Beziehungen
 - **Nathan:** „He talks. I listen. It evens out.“ Laute Färse, „good animal, though“. Vorschlag: Bei Nathans Streit mit Brant (Woche 2) steht Baylee hinter ihm und sagt nichts; das reicht.
 - **Sunny:** bringt ihm ab Tag 9 das Schwimmen bei und hat nie gelacht.

@@ -69,7 +69,7 @@ Alle neu, englisch, für Freetime ab Woche 2:
 - **`inya_3` (Notizbuch):** Weiß er es: Insider („Three new lines. All fixed.“), sie zeigt ihm ab Friend einzelne Zeilen über ihn. Weiß er es nicht: das Notizbuch ist nur ein Gegenstand, in den sie schreibt.
 - **`inya_x_hero_card` (Abwehr der Heldenkarte):** Weiß er es: er bekommt nie eine Option, die die Karte erwähnt, außer als Kartenhandel/Geschenk mit ihren Tells. Weiß er es nicht: eine einzige Option darf es anstoßen, mit der festen Abwehr. Hat er nachgebohrt (Aff „Pushed past 'don't care'“): keine weitere Chance in Akt 1.
 - **`inya_x_green_door` (sicher, Tag 2):** Sie hat die Ausrede schon benutzt (`inya_deflected_door`, „Brochures lie.“). Kein drittes Nachfragen; nach der Enthüllung (`inya_name_out`, Tag 19) darf sie es selbst auflösen: „It was green. I was seven. Don't tell Tavita I lied about a brochure.“
-- **`inya_secret` (ab `inya_name_out`, Tag 19):** Weiß er es: alles hängt an der Bibel-Regel „treat her exactly as before“ (`inya_e2`); jede Option, die ehrfürchtig klingt, nach dem Großvater fragt oder einen Gefallen will, kostet −2 und schließt Woche 4 für sie. Weiß er es (noch) nicht: keine Andeutung.
+- **`inya_secret` (ab `inya_name_out`, Tag 19):** Weiß er es: alles hängt an der Bibel-Regel „treat her exactly as before“ (`inya_e2`); jede Option, die ehrfürchtig klingt, nach dem Großvater fragt oder einen Gefallen will, kostet −2 und schließt Woche 4 für sie (umgesetzt in `cupwk_cove`, `55j-cup-week.js`). Weiß er es (noch) nicht: keine Andeutung.
 
 ## Kontinuität
 **Nie wiederholen (schon erzählt):**
@@ -100,6 +100,8 @@ Alle neu, englisch, für Freetime ab Woche 2:
 
 **Gesetzt, aber von niemandem gelesen (Anknüpfungspunkte):** `date_kiss_inya`, `bf_danced_inya`, `bf_bet_inya`, `nm_bet_inya` (er hat auf sie gesetzt: sie weiß es von Tomi), `told_inya_nerves` (er hat ihr seine zitternden Hände gestanden), `inya_qualified`, `inya_rematch_offered` (Revanche an der Reling), `chal_inya_no` (er lehnte ihre Herausforderung an Land ab), `tod_inya_chicken`, `tod_inya_kiss2`, `rl_tm_inya`, `rel_inya_livvie`/`rel_inya_rana`.
 - Nach dem Mixer: Kuss → „in the front of the notebook. With the date“; Route: vorne und hinten im Notizbuch; abgelehnt: „I'd rather lose to a straight answer.“ Movie Night: weiß von Rowans Wette an den Ringen.
+
+**Woche nach der Cup-Liste (`55j-cup-week.js`):** Abends Tag 19–22 und 24 in der Driftwood Cove (Radio, Livvies Batterien); Tower-Junge im Seidenhemd verbeugt sich („Evening, Miss Kaboom.“ – „No.“), Gebäck „FOR MISS KABOOM“ auf ihrer Stufe (`inya_x_bowed_to`). Wer sie behandelt wie vorher: `inya_e2_done` (bis Tag 22; Rowan vorne im Notizbuch, in Tinte, `inya_x_front_rowan`) bzw. `cupwk_late_ok` (Tag 24, „Five days. I counted.“). `vars.cupwk_cove` = `fail` (Ehrfurcht, Großvater, Gefallen, „Felt like you needed it“; sie holt ihn dann nicht zum Mittag in `inya_gid_lunch`) / `soft`; `vars.cupwk_row` (Haltung auf der Reihe). Practice Night (Tag 16): Testduell „like a final“, Lehre „count turns, not life“ (`inya_x_count_turns`).
 
 ## Beziehungen
 - **Livvie:** teilt Karotten und hat nicht bemerkt, dass Livvie nie eigenes Essen hat; findet heraus, dass Livvie ihr den Donnerstag verboten hat, und gehorcht, weil Livvie „does the sums“. Inya merkt es als Letzte im Bungalow; wenn sie es merkt (frühestens Woche 3, Vorschlag), wird sie wütend auf sich selbst.

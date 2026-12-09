@@ -25,7 +25,7 @@ Practice Night auf den Duel Terraces: Zeynep nimmt neben ihrem Ladder-Stempel di
 Lebendig, Lampen über den Terraces, alle testen Decks.
 
 ## Offene Fäden
-- Agenda 16 `cp_test`/`cp_book` (Testen, Tomis Buch an diesem Abend) sind noch ohne eigene Szene.
+- keine (Testen, Tomis Buch, Rana und die Lehre an diesem Abend: `cup_practice` in `55j-cup-week.js`, läuft direkt nach dieser Szene; Anmeldung nur hier).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

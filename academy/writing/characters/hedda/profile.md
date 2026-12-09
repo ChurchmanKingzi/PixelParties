@@ -85,6 +85,8 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 - **Akt-1-Grenzen:** Möwenzahlen schwanken aus natürlichen Gründen (Rauch, Wetter, Sturmwarnung). Kein „None today“, kein Verschwinden der Vögel vor Tag 27 (Bibel `hedda_e3`), keine Andeutung von Besucher oder Komet.
 - Verlorene Wette (`hedda_bet_lost`): fragt bis zum Abendessen nicht nach der Unterschrift, danach wieder („My word has just run out.“). Zählt an Trixies Geburtstag die Kerzen zweimal.
 
+**Nach der Cup-Liste (`cupwk_row`, Tag 21/22):** fühlt sich von Inya belogen („Inya Bell, bungalow three“ – auf der Commons-Mannschaftsliste, in Tinte; `hedda_x_felt_lied_to`); „She never lied. She just didn't put it on her jacket.“ ist für sie eine echte DISTINCTION.
+
 ## Beziehungen
 - **Freya:** Mitbewohnerin. Hedda liest ihr die Zutaten jeder Flasche vor, hält Wasser bereit und zählt die Gläser. Sie ist die Einzige, die ihr gegenüber nachsichtig ist, und nennt das „a good roommate“, nicht Freundschaft (`ff_talks`). Wer Freya betrunken an ihrer eigenen Regel vorbeiziehen lässt, bekommt die Taschenlampe ins Gesicht und einen Platz in den Protokollen; nach einer knappen Entschuldigung ist es für sie erledigt.
 - **Trixie:** Die Einzige, die Hedda nie angeschrieen hat (wegen des Bienenhotels). Gärtnerclub zu zweit. Hedda nimmt Trixies Wissen als Quelle („Trixie says so, and Trixie would know“). Sie verteidigt Trixie, als wäre sie die Ältere.

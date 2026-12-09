@@ -26,5 +26,3 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
 - **O-134** [ausbau] {pippa_darkroom, pippa} Pippas eigene Dunkelkammer im alten Zählerraum der Tunnel (Bibel, Durchsuchung um Tag 70) hat noch keine Einrichtungs-Szene; bis dahin nutzt sie die Klubkammer in der Student Lounge
 
 >>>>>>> worktree-agent-ae4ae50ea9e9fb868
-- **O-138** [ausbau] {cup_roster, inya} `inya_e2`: Nach der Cup-Liste versteckt sich Inya an der Bucht und spielt eine Woche schlechter; wer sie behandelt wie vorher, wird ihr dauerhaft wichtig (Bibel) – noch ohne Szene
-- **O-139** [ausbau] {cup_signup} Agenda 16 `cp_test`/`cp_book` (Decks testen mit Freunden, Tomis Wettbuch am Practice-Abend) noch ohne eigene Szene

@@ -1,0 +1,70 @@
+{
+ "facts": {
+  "inya_x_cove_week": {
+   "who": "inya",
+   "cat": "event",
+   "deep": false,
+   "text": "In the week after the Cup roster she hid at Driftwood Cove in the evenings with the little radio and Livvie's batteries, and played worse: three new lines in the back of the notebook in one weekend."
+  },
+  "inya_x_front_rowan": {
+   "who": "inya",
+   "cat": "event",
+   "deep": false,
+   "text": "After the roster week she wrote Rowan into the front of her notebook, in ink. Everything else in the front is in pencil."
+  },
+  "inya_x_bowed_to": {
+   "who": "inya",
+   "cat": "event",
+   "deep": false,
+   "text": "After the roster people started bowing to her: pastries 'for Miss Kaboom' left on the step of bungalow 3, and a Tower boy in a silk shirt who bowed at Driftwood Cove. She said 'No.'"
+  },
+  "hedda_x_felt_lied_to": {
+   "who": "hedda",
+   "cat": "opinion",
+   "deep": false,
+   "text": "After the roster she felt lied to: Inya had said 'Inya Bell, bungalow three' to her face on the first day, and Hedda had put it on the Commons team sheet in ink."
+  },
+  "tobias_x_felt_lied_to": {
+   "who": "tobias",
+   "cat": "opinion",
+   "deep": false,
+   "text": "He took the roster personally: 'Name's on every box of them cards. Mine never got on nothing but a list at the docks.'"
+  },
+  "tomi_x_captain_line": {
+   "who": "tomi",
+   "cat": "habit",
+   "deep": false,
+   "text": "He keeps a standing line he inherited from older students, written on the back of his binder: which first-year the captain stops for first, up close. Ten to one, five a ticket; no takers in two years."
+  },
+  "rana_x_second_cup_snap": {
+   "who": "rana",
+   "cat": "event",
+   "deep": false,
+   "text": "At Practice Night Nathan cheerfully called the Freshman Cup her second. She said 'Say it again', took her deck up to the empty top terrace and tested alone."
+  },
+  "rana_x_finishes_alone": {
+   "who": "rana",
+   "cat": "trait",
+   "deep": false,
+   "text": "When nothing counts her hand never stops: at Practice Night, on the top terrace, she closed out a lethal turn without a pause. It only stops when somebody is watching."
+  },
+  "baylee_x_hands_flat": {
+   "who": "baylee",
+   "cat": "habit",
+   "deep": false,
+   "text": "His one piece of table advice, at Practice Night: 'Hands. Flat. Between turns.' A hand that moves tells the other side what you are holding."
+  },
+  "inya_x_count_turns": {
+   "who": "inya",
+   "cat": "opinion",
+   "deep": false,
+   "text": "Her table advice: count turns, not life points. 'Life's a story. Count how many turns they've got before your thing goes off. Stories lose. Numbers don't.'"
+  },
+  "gideon_x_by_appointment": {
+   "who": "gideon",
+   "cat": "habit",
+   "deep": false,
+   "text": "At Practice Night he played only by appointment, and his appointment was Georgie; he wrote in his black notebook after every game she won."
+  }
+ }
+}

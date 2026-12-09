@@ -31,6 +31,8 @@
 //   keine Teilnehmerzahl im Text; Setzliste 1 Georgie, 2 Gideon, 3 Magnus, 4 Inya, 5 Eberhart, 6 Fiona, 7 Noor, 8 Ashton (passt zu den
 //   Standard-Paarungen 1–8, 4–5, 2–7, 3–6 und Georgie–Inya im Halbfinale). Bex nennt Rowan auf der Bühne „the Wildcard“, nicht seinen
 //   Online-Namen. Keine Vorzeichen auf Tag 26 oder den Visitor. Neue Fakten: data/knowledge/k69-freshman-cup.json.
+// Practice Night (Tag 16, nach cup_signup) und Inyas Woche danach stehen in 55j-cup-week.js: wer dort schon bei Tomi gewettet hat
+//   (vars.cup_stake), bekommt im BOOK hier keine zweite Wette (Sprungmarke book_old); Lehr-Wissen der Practice Night liest cup_r1/RANA.
 (function(world, scene){
 const W = STORY.world;
 const V = (s) => s.vars || (s.vars = {});
@@ -235,11 +237,14 @@ const BLOCK = (r) => [
 
 // ═══════════════ Tomis Buch (eine Wette; Georgie hat keine Linie) ═══════════════
 const ODDS = { own8: 2, own: 6, fiona8: 4, gideon: 2, inya: 4 };
+STORY.cup = Object.assign(STORY.cup || {}, { ODDS });   // auch für Tomis Buch an der Practice Night (55j-cup-week.js)
 const WONBET = (s, line) => line === "own8" ? IN8(s) : line === "fiona8" ? true : line === "own" ? CHAMP(s) === "rowan" : CHAMP(s) === line;
 const BETTING = (s) => !!V(s).cup_bet && !!V(s).cup_stake && !V(s).cup_paid;
 const BOOK = [
   { show: "tomi" },
   N("Tomi has the inside of his binder lid chalked with names and prices, and a queue of three in front of him that he is serving all at once."),
+  // schon an der Practice Night gewettet (55j-cup-week.js): keine zweite Wette
+  { when: (s) => !!V(s).cup_stake, jump: "book_old" },
   SAY("tomi", "\"Wildcard! The book's open. Public prices only, paid in full at the end. One bet a customer, nothing over twenty, no exceptions.\""),
   { choice: [
     OPT("\"Me. Top eight.\"", [SET("cup_bet", "own8"), SAY("tomi", "\"Two to one. Loyal. I like loyal, it's cheap to price.\"")], { when: REG }),
@@ -262,6 +267,10 @@ const BOOK = [
   ] }),
   IF((s) => !!V(s).cup_stake, SAY("tomi", (s) => "\"" + WORDS(V(s).cup_stake) + " in, written down, both sides.\" He shows you the line. \"Paid at the end. I keep my book honest.\"")),
   IF((s) => !!V(s).cup_stake, LEARN("tomi_x_honest_book")),
+  { jump: "book_end" },
+  { label: "book_old" },
+  SAY("tomi", (s) => "\"Wildcard! You're in the book already. Since Tuesday, " + WORDS(V(s).cup_stake) + " on your line.\" He taps it. \"One bet a customer. I don't care how lucky you feel.\""),
+  { label: "book_end" },
   { exit: "tomi" }
 ];
 // Abrechnung der Linien `lines`: Gewinn = Einsatz × (Quote + 1); danach gilt die Wette als bezahlt
@@ -294,6 +303,7 @@ const RANA = [
   N("At the next table Rana Marika is playing Freya Nordlicht, and Rana has it. Everybody on the rail can see she has it: one attack, lethal, the cards already in her hand."),
   N("Her hand stops over the card. Hovers. Goes to a different card, the safe one, and stops again. Across the dome Ms. Kirishima is watching the table, and only the table."),
   TH("She's repeating the year. Everyone knows. She knows everyone knows. And her hand won't go down."),
+  IF((s) => KNOWS(s, "rana_x_finishes_alone"), TH("On Tuesday, on the top terrace, it never stopped once. It only stops when somebody's watching.")),
   { choice: [
     OPT("Catch her eye. Just a look: you've got it.", [SET("cup_rana", "steady")]),
     OPT("Say it very low, to the rail: \"Finish it.\"", [SET("cup_rana", "steady"),
@@ -483,6 +493,8 @@ scene("cup_r1", { steps: [
   AT("10:55"),
   N("The pairings go up on the board between the domes. Your name is at a table in Dome 2, with a name opposite it."),
   IF((s) => KNOWS(s, "hana_x_use_the_pause"), TH("Hana said the pause a fast deck buys is for watching. Not for worrying. Right.")),
+  IF((s) => KNOWS(s, "inya_x_count_turns"), TH("Inya, on Tuesday: count turns, not life. Stories lose. Numbers don't.")),
+  IF((s) => KNOWS(s, "baylee_x_hands_flat"), TH("Hands flat between turns. Baylee's whole lesson, and you can feel yours wanting to move.")),
   ...BLOCK(1),
   AT("11:15"),
   N((s) => DU(s, "cup_r1") ? "One and nothing. You sign first; Zeynep's rule. Your hands start shaking only once the slip is in the scorekeeper's fist." : "Nothing and one. The other name signs first, and you read it all, the way Zeynep says you should."),

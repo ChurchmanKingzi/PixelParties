@@ -25,7 +25,7 @@ Zeynep pinnt die Cup-Liste in Klarnamen an die Arenatüren: „KABOOM, Inya.“ 
 Gedränge, Flüstern, Ehrfurcht, die Inya hasst; Rowans Ruhe ist der Kern.
 
 ## Offene Fäden
-- `inya_e2` (Inya versteckt sich an der Bucht und spielt eine Woche schlechter) ist noch nicht geschrieben.
+- keine (`inya_e2`: `cupwk_row` und `cupwk_cove` in `55j-cup-week.js` lesen `vars.cup_inya` und `inya_told_rowan`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

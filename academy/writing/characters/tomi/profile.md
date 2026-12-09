@@ -92,6 +92,8 @@ Tomi ist der Buchmacher und Händler der Commons: Er sitzt auf der Stufe von Bun
 - **Gesetzt, aber nirgends gelesen (Anknüpfungspunkte):** `mn_tomi_tin`, `chal_tomi_no` (Rowan forderte ihn nicht heraus), `deck_remark_tomi`, `fullname_tomi`, `t8_wynn_tomi` (Wynn weiß von einem gemeinsamen Geschäft).
 - Movie Night: erinnert sich an Rowans Wette auf Inya an den Ringen („I adjust.“).
 
+**Practice Night (Tag 16, `cup_practice`):** Buch auf den Cup schon am Dienstag, dieselben Linien und Variablen wie am Cup-Morgen; eine Wette je Kunde (am Freitag nur noch „You're in the book already“). Geerbte stehende Linie auf der Rückseite des Binders: welche Erstsemester die Kapitänin als Erste aus der Nähe sieht, 10:1, 5 SC (`tomi_x_captain_line`, `vars.cup_cap_bet`); zahlt nach der Rekrutierung (`cup_cap_pays`, `cup_cap_paid`).
+
 ## Beziehungen
 - **Livvie:** Partnerin im Rechnen; sie prüft seine Bücher für eine Münze die Seite und macht ihm Preise, die er nie herunterhandelt ("Partner price is the same as the price"). Er würde jeden plattmachen, der sie betrügt; Rowans „Livvie gibt mir Freundespreis“ trifft ihn (`tomi_dislike_6`).
 - **Ed und Viktor (B5):** Ed bewundert ihn; Tomi führt ein Buch, welches Glied Ed zuerst bricht, und schämt sich für die kurzen Quoten. Viktor ist der Mitbewohner, bei dem er absichtlich nichts weiß; ihr Verhältnis ist Respekt in Münzen und Batterien.

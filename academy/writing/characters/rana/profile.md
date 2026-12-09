@@ -92,6 +92,8 @@ Rana ist die Einzige ihres Jahrgangs, die zurückgestellt wurde, und trägt das 
 
 **Gesetzt, aber von niemandem gelesen (Anknüpfungspunkte):** `placement_rana_won`, `rana_apologised`, `pl_rana_hands`, `pl_rana_build`, `pl_rana_santangel`, `pl_nathan_rana` (Rowan brachte Nathan bei, ihren Namen zu sagen), `rana_deck_talk`, `chal_rana_no`, `deck_skipped_rana`, `fd_rev_rana`, `rel_inya_rana`, `rel_livvie_rana`.
 
+**Practice Night (Tag 16, `cup_practice`):** Nathan nennt den Cup fröhlich ihren zweiten („Say it again.“), sie testet allein auf der obersten Terrasse (`rana_x_second_cup_snap`). `vars.cp_rana`: duel (Haltespiel, fünf Züge), sit (Cracker), cup (−1). Allein schließt ihre Hand ohne Stocken (`rana_x_finishes_alone`, gelesen in RANA am Cup-Tag). Am Sonntag danach sagt sie Rowan, wo Bell ist (`cupwk_row`).
+
 ## Beziehungen
 - **Inya („Bell“):** redet durch das Laken; Rana antwortet ab etwa Woche 3 (Bibel). Rana kauft ihr die halbe Einkaufsliste, damit Inya sich beschweren kann, und zieht Inyas Pfeil auf dem Wochenzettel absichtlich schief zurück. Sie mag Inya, weil Inya nicht absichtlich verlieren kann.
 - **Livvie („Thana“):** legt Cracker „aus Versehen“ aufs Bett, sagt nie etwas über die Tabelle; respektiert, dass Livvie später arbeitet, als Rana schmollt.
