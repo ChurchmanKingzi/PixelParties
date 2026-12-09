@@ -10,7 +10,7 @@ kind: freetime
 ## Leitfaden
 **Grundton.** Jessica empfängt; Rowan wird empfangen. Jede Begegnung hat einen kleinen Rahmen (Terrasse, Café, Boutique, Lobby), sie sagt, was sie gerade tut (Georgies Verben, ein Brief, der „for tone“ gelesen wird, eine Karte mit Uhrzeiten), und prüft mit einer Bemerkung, wie Rowan reagiert. Die Optionen testen drei Dinge: Behandelt er sie als Person mit Verstand (+) oder als Geldbörse, Ornament, Mitleidsfall (−)? Fragt er richtig (Tag, Uhrzeit, Plan)? Denkt er an Georgie und Victoria, ohne sie zu verwalten? Kein Gespräch prüft bisher die Affection; alles unten mit `BONDV("jessica", n)` staffeln. In Akt 1 reicht die Spanne höchstens bis Friend (66).
 
-**Was die Stufen ändern.** Stranger: Lageberichte mit Stil, gnädige Prüfungen. Friendly: sie nennt ihm ihre Termine, damit er sie einladen kann („Next time, ask by Thursday“). Friend: Anrede „Rowan“, Schmuckgeschichten ungefragt, ihre Brettlesung, Eugénie als Kommentatorin. Nie: Geld, Schulden, Pfandhaus als Gesprächsthema.
+**Was die Stufen ändern.** Stranger: Lageberichte mit Stil, gnädige Prüfungen. Friendly: sie nennt ihm ihre Termine, damit er sie einladen kann („Next time, ask by Thursday“). Friend: Schmuckgeschichten ungefragt, ihre Brettlesung, Eugénie als Kommentatorin; die Anrede bleibt „Mr. Vance“, bis Rowan sie bittet, ihn beim Vornamen zu nennen (`talk_jessica_name`, Option in der Hülle ab Tag 10 und Stufe Friend), danach „Rowan“ (Flag `jessica_calls_rowan`). **Jede Zeile, die ab Tag 10 laufen kann, schreibt die Anrede als `JV(s)`** (Text als Funktion; `05-helpers.js`). Nie: Geld, Schulden, Pfandhaus als Gesprächsthema.
 
 **Plan je Phase × Stufe** (S = Stranger, F = Friendly, Fr = Friend; Trusted entfällt in Akt 1):
 
@@ -38,7 +38,7 @@ kind: freetime
   - Alle: wie heute. Ab F: Victoria-Tee um vier. "I take tea with Miss Capulet at four on Sundays. You may join us next week if you bring nothing and say very little. It is the highest honor the island offers."
 - **Woche 2 (Tag 8–14)**
   - S: wie heute (neun Plätze, „lose gracefully“).
-  - F: Donnerstag (Tag 11) Kochstunde, nur wenn Rowan in der Commons-Küche ist: "Mr. Vance. This is flour. I am told it goes in things. Please forget my face." Option "I can't cook either." → AFF +1; "You? Cooking?" → −1 „Laughed at the lesson“. LEARN `jessica_7`.
+  - F: Donnerstag (Tag 11) Kochstunde, nur wenn Rowan in der Commons-Küche ist (Anrede als `JV(s)`): "Mr. Vance. This is flour. I am told it goes in things. Please forget my face." Option "I can't cook either." → AFF +1; "You? Cooking?" → −1 „Laughed at the lesson“. LEARN `jessica_7`.
   - Fr: Pilars Gala-Komitee (ab 14): "Miss Estévez has put me on the Gala committee. I have never been so happy to be given a seating plan." Teobalt am Rand: "Mr. Fullington keeps the minutes. He writes the time at the top. I find it very reassuring." (Schwarm nur andeuten, nie benennen.)
   - Tag 13 (Sa.): höchstens Ambient am Hafen, „near the clock shop“, ohne Gespräch. Keine Option, sie anzusprechen.
 - **Woche 3 (Tag 15–21)**
@@ -52,7 +52,8 @@ kind: freetime
   - Friday Night Draft (26): Eintritt 150 SC; sie geht nicht und nennt keinen Grund. Ab Fr: "I shall not be drafting tonight. I have decided Dex's prices are a draft of their own." Keine Vorzeichen auf die Nacht.
 
 ## Lücken und Ideen
-- [ ] Keine Affection-Staffelung; „Mr. Vance“ → „Rowan“ ab Friend als einmaliges Ereignis einbauen.
+- [x] „Mr. Vance“ → „Rowan“ nur auf Rowans Bitte: `talk_jessica_name` (ab Tag 10, Friend), danach `JV(s)` in week2 und SMALL, einmal „Mr. —“ am nächsten Tag.
+- [ ] Sonst kaum Affection-Staffelung: außer der Bitte um den Vornamen prüft keine Stufen-Szene `BONDV("jessica", n)`.
 - [ ] `jessica_game_promised` (Spiel „a time and a place, in writing“) wird nie eingelöst: Freetime-Option mit gravierter Karte, ein Spiel ohne Einsatz auf der Spectral-Terrasse.
 - [ ] Woche 3/4 ohne eigene Zeilen; Mindestbedarf: Swim Meet (17), Victorias Sendung (19), Sturm (23), Cas' Geburtstag (25).
 - [ ] `tod_ashton_betrayed` / `tod_pried_jessica` wirken nur am Tag nach ToD; die Kühle sollte bis zu einer Entschuldigung bleiben (eine Zeile im Vorrat mit Flag).
@@ -65,7 +66,7 @@ kind: freetime
 - [ ] Ihre Rivalität mit Cas um den zweiten Stuhl (Bibel-Bond) taucht in keiner Zeile auf; Anknüpfung über Victorias Sendung (Tag 19) und Cas' Geburtstag (Tag 25).
 - [ ] Teobalt-Schwarm: in Akt 1 keine einzige Zeile; höchstens Komitee-Andeutungen (Gala, Tag 14+), nie ausgesprochen.
 
-**Vorratszeilen:**
+**Vorratszeilen** (Anrede ab Tag 10 immer über `JV(s)`, hier zur Lesbarkeit ausgeschrieben):
 - `{ when: AND(BONDV("jessica", 1), DOW(6), AFT(15)), t: "\"It is nearly four, Mr. Vance. Miss Capulet will be at the fountain, and I shall be at the fountain with a teapot. You may walk me as far as the steps.\"" }`
 - `{ when: AND(DOW(3), NOON, BONDV("jessica", 1)), t: "\"Thursday. I have an engagement at three that I do not discuss. It involves an apron. That is all you will get.\"" }`
 - `{ when: AND(F("tod_ashton_betrayed"), NF("jessica_ashton_mended")), t: "\"Mr. Vance.\" A courtesy, measured to the millimeter, and nothing after it." }`
@@ -73,7 +74,7 @@ kind: freetime
 - `{ when: AND(FROM(19), BONDV("jessica", 1)), t: "\"Miss Capulet said 'the inside of a mussel shell' on air, and four hundred people learned a color. That is commentary. I intend to steal the principle.\"" }`
 - `{ when: MORN, t: "\"Georgie's hair has defeated me again. I have pinned the feather straight, which is the part that matters, and conceded the rest.\"" }`
 - `{ when: AND(FROM(22), EVE), t: "\"The café has stopped asking what I would like. They bring it. I have become a regular, which my mother would call a decline.\"" }`
-- `{ when: BONDV("jessica", 2), t: "\"Rowan. Sit. I am in the middle of a very cruel remark about Mr. Prospero's graph and I need a witness.\"" }`
+- erledigt (SMALL.jessica): `SM(F("jessica_calls_rowan"), "\"Rowan. Good. I have been saving a remark about Mr. Prospero's graph, and it is no use to me unheard.\"")`
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

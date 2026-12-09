@@ -525,10 +525,15 @@ TODPASS("georgie", [
 ]);
 
 // ══════════════════════ JESSICA ══════════════════════
+// ANREDE (Spielgestalter 9.12.2026): Jessica sagt KONSTANT „Mr. Vance“, das ist ihre Erziehung. Erst wenn Rowan sie bittet, ihn beim
+//   Vornamen zu nennen (talk_jessica_name, unten: ab Tag 10 und Stufe Friend), sagt sie „Rowan“ (Flag jessica_calls_rowan, Helfer JV
+//   in 05-helpers.js). Die Stufen bis beach laufen nur in Woche 1 und bleiben bei „Mr. Vance“; week2, SMALL und alles, was danach noch
+//   laufen kann, nehmen JV(s).
 SMALL.jessica = [
-  SM(EVN_, JE((s) => { const e = EVNEXT(s); return `"` + CAP(e.txt) + `, ` + e.when + `, Mr. Vance: ` + e.det + `." She produces a small engraved card on which it is already written. "I like to know things before they happen. It saves arriving surprised."`; })),
+  SM(EVN_, JE((s) => { const e = EVNEXT(s); return `"` + CAP(e.txt) + `, ` + e.when + `, ` + JV(s) + `: ` + e.det + `." She produces a small engraved card on which it is already written. "I like to know things before they happen. It saves arriving surprised."`; })),
   SM(AT_("georgie"), JE((s) => `"Georgie is ` + WHERE(s, "georgie") + `. I know because I asked her where she would be, and she told me, and then she was." A small, satisfied nod.`)),
-  SM(null, JE(`"Ranked play is very like a dinner party, Mr. Vance. Everybody wishes to be seated slightly higher than they deserve, and nobody may say so."`)),
+  SM(null, JE((s) => `"Ranked play is very like a dinner party, ` + JV(s) + `. Everybody wishes to be seated slightly higher than they deserve, and nobody may say so."`)),
+  SM(F("jessica_calls_rowan"), JE(`"Rowan. Good. I have been saving a remark about Mr. Prospero's graph, and it is no use to me unheard."`)),
   SM(D2_, JE((s) => `"The Tower talks of nothing but the Battle Team, and nobody in the Tower is on it." A delicate shrug. "Weekdays at three in the Great Arena, I'm told. ` + BTNEXT(s) + `. The stands are open to anyone who can sit still."`)),
   SM(AT_("ashton"), JE((s) => `"Mr. Beaumont-Lyle is ` + WHERE(s, "ashton") + `. I mention it purely so that you may choose your route."`)),
   SM((s) => s.minutes >= 1020, JE(`"It is going to be a beautiful evening. I have decided so, and I am rarely contradicted by evenings."`))
@@ -799,7 +804,7 @@ TALK("jessica", "week2", {
   main: [
     JE(`"The printed sheet." She has a copy folded into her book like a pressed flower. "I have moved nine places this week and told nobody. You are the first, which I suppose makes it news."`),
     LEARN("jessica_x_week1_rise"),
-    JE(`"I lose gracefully, Mr. Vance. I was trained to. It turns out that I do not lose very often, and nobody trained me for that at all."`),
+    JE((s) => `"I lose gracefully, ` + JV(s) + `. I was trained to. It turns out that I do not lose very often, and nobody trained me for that at all."`),
     NOTE("jessica", "Loses gracefully, and far less often than her rank suggests."),
     LEARN("jessica_5"),
     IF(MET_("georgie"), JE(`"Georgie is sixty-four. She has folded her copy into a square the size of a stamp and keeps it in her sleeve. I am not to mention it to her, so I am mentioning it to you."`)),
@@ -815,12 +820,12 @@ TALK("jessica", "week2", {
         OPT("\"If you ever need anything up there, say so. Even just money for the tea.\"", [JE("\"Tea, I can afford.\" Courteous, and quite final. \"Do keep your coins somewhere I cannot see them.\""), AFF("jessica", -1, "Offered her money"), LEARN("jessica_dislike_7")]),
         OPT("\"Then I'll keep it to myself too.\"", [JE("\"Then we shall be the only two people on this island who can keep a secret.\" A glance. \"Do try not to look smug about it.\"")])] }]),
       OPT(`"Must be hard, being watched all the time up there."`, [
-        JE(`"Is it?" Pleasantly, and a little cooler. "Pity keeps less well than tea, Mr. Vance. Please don't trouble yourself to bring me any."`),
+        JE((s) => `"Is it?" Pleasantly, and a little cooler. "Pity keeps less well than tea, ` + JV(s) + `. Please don't trouble yourself to bring me any."`),
         LEARN("jessica_dislike_4"),
         AFF("jessica", -1, "Pitied me")])
     ] }
   ],
-  again: [JE(`"Mr. Vance. Still nine places. I have checked twice, which is once more than is dignified."`)]
+  again: [JE((s) => `"` + JV(s) + `. Still nine places. I have checked twice, which is once more than is dignified."`)]
 });
 
 // Jessica war im Kreis: der Abend aus ihrer Sicht
@@ -849,6 +854,57 @@ TALK("jessica", "tod", {
   ],
   again: [JE(`"Agathe sends her regards, Mr. Vance. She has asked to go to the next one."`)]
 });
+
+// Der Vorname (talk_jessica_name): Rowan bittet sie, ihn beim Vornamen zu nennen. Option in ihrer Gesprächshülle (STORY.talkExtra,
+//   99-talk-route.js), frühestens an Tag 10 und erst ab Stufe Friend (Zuneigung über 50; bis Tag 21 sind in Akt 1 höchstens 66
+//   erreichbar, ohne Geschenke deutlich weniger: die Bitte ist der Lohn für viel Nähe, kein Pflichtschritt). Sie gibt nach, und für sie
+//   ist das ein Zugeständnis. Setzt jessica_calls_rowan (danach „Rowan“, JV in 05-helpers.js) und s.vars.jessica_named (Tag der Bitte).
+//   Rückgriff auf die Fähre nur, wenn sie dort nach dem Nachnamen gefragt hat (chat_jessica_offered, 35-stern-a.js).
+const JNAME_ASK = "\"Jessica. Please, call me Rowan.\"";
+const JNAME_OK = (s) => s.day >= 10 && BONDV("jessica", 2)(s) && !s.flags["jessica_calls_rowan"];
+scene("talk_jessica_name", { steps: [
+  N("She does not answer at once. She turns the ring on her smallest finger a full circle, and back again, and only then looks at you."),
+  JE(`"Mr. Vance." She lets it stand between you for a moment, so that you can see what it looks like. "You call me Jessica, and I have let you. I noticed that I let you."`),
+  JE(`"It is not a coldness. I should like you to understand that first. It is a railing. One puts it up so that nobody falls, and then one forgets that it is there."`),
+  JE(`"In my family one does not use a first name. One gives it, seldom, and one does not ask for it back."`),
+  { choice: [
+    OPT(`"Then I'm asking you to give it."`, [
+      JE(`"Yes. You are." A long pause, for her. "Plainly, and without a joke to stand behind. That is the correct way to ask for a thing. I had not expected you to know it."`),
+      AFF("jessica", 1, "Asked plainly")]),
+    OPT(`"Take your time. I'm not in a hurry."`, [
+      JE(`"No. You never are, with me." Something at the corner of her mouth gives way. "You let me set the pace. You have done it from the beginning, and I have been keeping count."`),
+      NOTE("jessica", "Likes to set the pace herself, and notices who lets her."), LEARN("jessica_like_6"),
+      AFF("jessica", 2, "Let me set the pace")]),
+    OPT(`"Everyone else calls me Rowan."`, [
+      JE(`"Everyone else." The word comes back one degree cooler. "I have never once done a thing because everyone else did it, Mr. Vance. My mother has been trying for nineteen years."`),
+      N("The silence goes on long enough to become an answer of its own. In the end she seems to accept it as one."),
+      AFF("jessica", -1, "Said everyone else does")])
+  ] },
+  IF(F("chat_jessica_offered"), JE(`"On the ferry I said that it was a name for your friends." A small pause. "I find I have run out of ways to pretend I meant somebody else."`)),
+  N("She looks away for a moment, at nothing in particular. When she looks back, she has decided."),
+  JE(`"…Rowan." Carefully, the way one sets down something that was not cheap. "There. It is said, and it stays said. I do not take back what I have given. It is the one extravagance I allow myself."`),
+  N("Her hand has gone, without her noticing, to the brooch at her collar. She takes it away again."),
+  JE(`"You will have to be patient with me a little longer. For a week or so I shall very likely begin with 'Mr.' and have to correct myself. Please do not help."`),
+  { flag: "jessica_calls_rowan" },
+  { run: (s) => { s.vars = s.vars || {}; s.vars["jessica_named"] = s.day; } },
+  NOTE("jessica", "Calls you Rowan now. She does not use first names; she gives them, seldom. She gave you yours when you asked."),
+  LEARN("jessica_x_first_names"),
+  JE(`"Now go on with your day, Rowan, before I say it a third time and become sentimental. One is never sentimental in public."`),
+  { time: 6 }
+] });
+STORY.talkExtra = STORY.talkExtra || [];
+STORY.talkExtra.push((id) => id !== "jessica" ? null : [{ text: JNAME_ASK, when: JNAME_OK, steps: [ME(JNAME_ASK), { scene: "talk_jessica_name" }] }]);
+// Einmal danach, an einem späteren Tag, beim ersten Wiedersehen: „Mr. —“, dann „Rowan“ (vorn in talk_jessica_week2 und nach der Marke
+//   small, damit auch eve_jessica_week2 aus 99-talk-route.js es spielt). Danach s.vars.jessica_named = -1.
+const JSLIP = (s) => !!s.flags["jessica_calls_rowan"] && ((s.vars || {})["jessica_named"] || 0) > 0 && s.day > s.vars["jessica_named"];
+{
+  const st = STORY.scenes["talk_jessica_week2"].steps, at = st.findIndex((x) => x && x.label === "small");
+  if (at >= 0) st.splice(at + 1, 0, { when: JSLIP, jump: "jslip" });
+  st.unshift({ when: JSLIP, jump: "jslip" });
+  st.push({ label: "jslip" },
+    JE(`"Mr. —" She stops, and begins again with great dignity. "Rowan." A small breath, aimed entirely at herself. "You did not help. Thank you for that."`),
+    { run: (s) => { s.vars["jessica_named"] = -1; } }, { time: 1 }, { end: true });
+}
 
 // ══════════════════════ ANNI ══════════════════════
 SMALL.anni = [

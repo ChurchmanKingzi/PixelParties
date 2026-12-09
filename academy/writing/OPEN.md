@@ -95,9 +95,6 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
 - **O-027** [entscheidung] {or_board, victoria, marit} Victoria: Bibel 'rank 144 of 144' vs. Code (Marit 144, Victoria unten in ihrer 1–2-Gruppe)
   Fundstellen: pa-data.json cast.CAST.victoria.secret, src/50-orientation.js:43-45, src/47-placement-afternoon.js:60
   Frage/Optionen: Empfehlung: Bibel an Code anpassen ("near the bottom of the board, and it does not trouble her"); Marit 144 ist in mehreren Szenen erzählt.
-- **O-028** [entscheidung] {tod_night, jessica} Jessicas Anrede: Fähre/Tag 1 'Rowan' (17×, wie Bibel), Freetime 'Mr. Vance' (40×)
-  Fundstellen: src/35-stern-a.js:49,119,151,159, src/13-13-ferry-docks.js:97, src/91-ambient.js:1272,1285, src/93-talk-g4.js, writing/characters/jessica/profile.md:21
-  Frage/Optionen: Heute rückwärts (erst Vorname, dann Titel). A) überall 'Rowan' (Bibel-Zeilen); B) 'Mr. Vance' bis Friend, dann einmal angekündigt 'Rowan' (Akte) – verlangt Umstellung der ~17 Tag-1-Zeilen; C) Fähre 'Rowan' als ihr Charme, Talks 'Mr. Vance' als Rückzug. Empfehlung B (passt zu Gideon/Anni-Titelkultur im Tower), sonst A.
 
 - **O-059** [entscheidung] {chal_freya, talk_freya_day2, freya} Freya „before ten I play badly“ (chal_freya, Brücke, Abend-Motiv) vs. Fakt freya_8: morgens, verkatert, die schärfste Taktikerin des Bungalows
   Fundstellen: src/46-isle-challenge.js:56-64, src/37-bridge.js:1592, src/37-bridge.js:2170-2172, data/knowledge/k*.json freya_8

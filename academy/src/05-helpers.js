@@ -472,6 +472,12 @@ const AFFV = (id, n) => (s) => ((s.vars && s.vars["aff_" + id]) || 0) >= n;
 // Für Freetime-Zeilen je Stufe (academy/writing/FREETIME.md): { when: BONDV("nathan", 2), t: "…" } oder text: (s) => BOND(s, "nathan") >= 2 ? … : ….
 const BOND = (s, id) => { const A = (typeof DATA !== "undefined" && DATA && DATA.startAff) || {}; const v = (A[id] != null ? A[id] : A["default"] != null ? A["default"] : 8) + ((s && s.vars || {})["aff_" + id] || 0); return v <= 25 ? 0 : v <= 50 ? 1 : v <= 75 ? 2 : 3; };
 const BONDV = (id, n) => (s) => BOND(s, id) >= n;
+// JESSICAS ANREDE (Spielgestalter 9.12.2026): Jessica nennt Rowan KONSTANT „Mr. Vance“ (ihre Erziehung, ihr Abstand). Erst wenn er sie
+// bittet, ihn beim Vornamen zu nennen (talk_jessica_name in 93-talk-g4.js: ab Tag 10 und Stufe Friend), sagt sie „Rowan“ (Flag
+// jessica_calls_rowan). Zeilen, die danach noch laufen können: text: (s) => `"… ` + JV(s) + ` …"`. JVFIX(id, t) macht allgemeine
+// Zeilen, die jede Figur sprechen kann (Geschenk-Reaktionen mit „Thanks, Rowan.“), in Jessicas Mund passend.
+const JV = (s) => (s && s.flags && s.flags.jessica_calls_rowan) ? "Rowan" : "Mr. Vance";
+const JVFIX = (id, t) => (id === "jessica" && typeof t === "string" && /\bRowan\b/.test(t)) ? (s) => t.replace(/\bRowan\b/g, JV(s)) : t;
 // Rowans Bett in Bungalow 7, gewählt beim Auspacken (room_unpack, 13-13-ferry-docks.js) und danach FEST: "window" = das Bett unter dem
 // Fenster an der rechten Wand (teal, Meerblick, Schreibtisch daneben), "wall" = das Bett an der linken Wand neben Baylees, unter dem
 // Poster mit dem goldenen Pokal (brick-red). Nathan hat jeweils das andere, Baylee das mittlere. Texte über Rowans Bett, „Go to bed“
