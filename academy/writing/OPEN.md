@@ -120,5 +120,5 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
   Vorschlag: Hedda einmal knapp „One door. One turn-round. I wrote down both.“, nach Widerspruch ein paar Tage kurz angebunden; Freya kann `freya_x_remember_yes` später als Insider wieder aufgreifen.
 - **O-064** [ausbau] {tod_night, maisie, fiona} Maisie verspricht Fiona am Truth-or-Dare-Feuer einen Toaster, der nur im Dunkeln toastet („Done, love. It'll catch fire, mind.“) — noch nicht eingelöst
 - **O-065** [ausbau] {tod_turn, ashton, sammy} Ashton und Sammy wollen „words“ über die zweite Staffel ihrer Serie wechseln — greift noch keine Szene auf
-- **O-124** [ausbau] {sunny_swim, sunny} Sunny-Route nach dem Nachtschwimmen (Tag 20–25): bisher nur eine Vorratszeile; Folgeszenen in Akt 1 fehlen
-- **O-125** [ausbau] {sunny_stand, freya, sunny} Rowan kann es mit Freya nicht ausdrücklich beenden (keine Szene in 41-freya-evenings.js); Sunnys „tell me straight if it changes“ hat dadurch nur den Weg über sieben Tage ohne gemeinsame Nacht
+- **O-066** [ausbau] {sunny_swim, sunny} Sunny-Route nach dem Nachtschwimmen (Tag 20–25): bisher nur eine Vorratszeile; Folgeszenen in Akt 1 fehlen
+- **O-067** [ausbau] {sunny_stand, freya, sunny} Rowan kann es mit Freya nicht ausdrücklich beenden (keine Szene in 41-freya-evenings.js); Sunnys „tell me straight if it changes“ hat dadurch nur den Weg über sieben Tage ohne gemeinsame Nacht
