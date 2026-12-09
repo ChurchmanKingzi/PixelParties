@@ -40,7 +40,7 @@ Jun-ho ist der genaueste Designer des Jahrgangs und hält eine präzise Notiz f�
 - **Die Mutter (tief):** Park Min-seo führt eine Paukschule im dichtesten Nachhilfeviertel einer riesigen Hauptstadt; der Vater „signs the checks“. Bekannt sein darf bereits `junho_6` (Paukschule, Zeugnisse beim Abendessen, sagt er selbst auf der Fähre beiläufig). Das Prinzip dahinter (99 → Gespräch über die eins; nie „finished“ gehört) erst **Friend**, und nur als Antwort auf eine ernste Frage. Sonntagsanruf: `junho_dislike_6`. Schlüssel neu (Vorschlag): `junho_x_ninety_nine`.
 - **„Not balanced: FAIR“:** Chucks Satz ist die erste Notiz, die er nicht umsetzen kann; seit `talk_junho_classes` (Serviette, „may“ statt „must“) arbeitet es in ihm. Offen und gut für Woche 2–4.
 - **`junho_9` (weiß nicht, ob man ihn mag, wie er ist):** nur **Trusted**; in Akt 1 kaum erreichbar.
-- **Gesperrt in Akt 1:** Cosmic-Depths-Karte, „Known Issues“, der Besucher in Bungalow 7 (alles ab Akt 2).
+- **Gesperrt in Akt 1:** Cosmic-Depths-Karte, „Known Issues“, der Besucher (alles ab Akt 2).
 
 ## Wünsche und Ängste
 - **Will:** eine Karte machen, die er fertig nennen kann, und gemocht werden, wie er gerade ist (`junho_want`). In Akt 1 konkret: der Namensindex für die Tafel (nie eingereicht, „I'll just have it“), die Design-Guild-Karte der Woche, Wren Ishikawas Urteil (Bibel ab Tag 6: „correct and dead“).

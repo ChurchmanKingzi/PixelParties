@@ -106,7 +106,7 @@ An der Tür und morgens zart, diskret und kühl-gelassen, Freya ganz unaufgeregt
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `freya_x_asks_first` („She asks before she kisses anyone, wants a yes out loud at the door, …“) → `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)
-- `freya_slept` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `freya_step_back` (Tag 4–26, „Freya tritt zurück“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), +4
+- `freya_slept` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `freya_step_back` (Tag 4–26, „Freya tritt zurück“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), +5
 - $freya_nights → Freetime freya
 - `freya_not_yet` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), Logik in 41-freya-evenings.js
 - weiß `hedda_5` („She counts the birds on the island every morning and keeps the figure…“) → Freetime hedda

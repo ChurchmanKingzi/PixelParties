@@ -279,7 +279,9 @@ Hinweis; entscheidend ist, ob zwei Stellen auf demselben Weg liegen (`node tools
    die Sonde; kein bleibender Schaden an Figuren (kein Koma, keine Brüche, nichts mit Folgen) — Ohnmacht, Verstauchung, Schnitte und
    Besuche auf der Krankenstation sind erlaubt (Spielgestalter 9.12.2026; Ed und Viktor leben gefährlich); das Portal nie als Tatsache; nichts plainly
    Übernatürliches am Hook-Up Haunting bei Tag. Kein Vorzeichen, kein Abschied, keine besondere Zärtlichkeit um eine einzelne Figur vor
-   Tag 26 (RULES 9, „THE ONE WHO GOES UP“).
+   Tag 26 (RULES 9, „THE ONE WHO GOES UP“). Host wird in der Nacht zu Tag 27 immer Rowans Romance-Partnerin (Route → Freya, sofern
+   nicht beendet → höchste Affinität; `src/60v-visitor-host.js`, Bibel `plot.HOSTS._common.pick`); jede Romanze wird in Akt 1 als Romanze
+   gespielt, ohne Hinweis darauf.
 7. **Keine Erfindungen ohne Not:** keine namenlosen First-Years (RULES 7), keine neuen Mysterien oder Omen (RULES 2), kein zweites
    Kennenlernen, kein Wiedererzählen (README).
 8. **Lilia Mann** tritt lange nicht auf: Gesprächsstoff ja, Zeilen, Gesicht in der Menge, Platz in Publikum nein; höchstens ein leerer

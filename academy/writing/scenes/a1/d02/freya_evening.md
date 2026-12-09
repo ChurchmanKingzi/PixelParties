@@ -237,5 +237,5 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 - weiß `hedda_4` („She starts a new petition roughly every week and actually collects th…“) → Freetime teobalt
 - `freya_reask_final` → Logik in 41-freya-evenings.js
 - $freya_nights → Freetime freya
-- `freya_ended` → `sunny_stand` (Tag 20, „Where do I stand“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), Logik in 41-freya-evenings.js, +3
+- `freya_ended` → `sunny_stand` (Tag 20, „Where do I stand“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), Logik in 41-freya-evenings.js, +4
 <!-- GEN:END -->

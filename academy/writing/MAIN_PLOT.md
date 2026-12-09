@@ -28,7 +28,7 @@ Jeder Akt hat in der Bibel `foreground` (was im Vordergrund steht) und `mustNotH
 | Id | Mysterium | Wo es in Akt 1 steht |
 |---|---|---|
 | M1 | Das Licht hinter den Bungalows (Hook-Up Haunting, `plot.ENTITIES.hookup_haunting`) | slow burn: rosa Licht und Kichern ab der Nacht 2/3, Eberhart plötzlich in Hedda verliebt; bleibt bei Tag abstreitbar; Mittelteil und Auflösung OPEN |
-| M2 | Der Mitbewohner, der aus dem Krater zurückkam | erst ab Tag 26/27; wer es ist, entscheidet das Spiel; in Akt 1 niemand hervorheben, schützen oder betrauern |
+| M2 | Die Partnerin, die aus dem Krater zurückkam | erst ab Tag 26/27; Host ist immer Rowans Romance-Partnerin (Route → Freya, sofern nicht beendet → höchste Affinität; `src/60v-visitor-host.js`); in Akt 1 jede Romanze als Romanze spielen, niemand hervorheben, schützen oder betrauern; Lilias Captain's Choice und die Aufnahme ins Battle Team (Pflicht) liegen davor |
 | M3 | Die Assimilierten | Akt 2 |
 | M4 | Chuck Kabooms verlorene Jahre | Akt 1 nur als Komik: Geschichten, die seltsam genau sind |
 | M5 | Die Umbra Rares | Akt 1 nur alte Zeitungsmeldung („pyrotechnics“) und Sammlergerüchte |

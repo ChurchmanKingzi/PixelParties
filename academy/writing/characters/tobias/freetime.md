@@ -12,7 +12,7 @@ Tobias ist in der Freetime immer bei einer stillen Arbeit, die er nicht so nennt
 
 Erreichbarkeit (`state.js`): Tag 1 höchstens 43, Tag 2 51, Tag 3 60, ab Tag 7 65. **Friend ist ab Tag 2 möglich, Trusted in Akt 1 gar nicht.** Trusted-Stoff (Brett, Brecheisen, Liste, Keeleys Geschichte; Bibel `tobias_e3`) bleibt Akt 2.
 
-**Host-Regel (RULES 9):** Tobias ist Host-Kandidat. Keine Zeile hebt ihn vor Tag 26 hervor, beschützt ihn oder klingt nach Abschied; auch der Schutz, den er anderen gibt, bleibt Alltag.
+**Host-Regel (RULES 9):** Tobias ist kein Host-Kandidat mehr (Spielgestalter 9.12.2026: Host ist immer Rowans Romance-Partnerin), kann in Akt 2 aber Opfer werden. Darum gilt weiter: keine Zeile hebt ihn vor Tag 26 hervor, beschützt oder betrauert ihn; kein Abschiedston, keine Vorahnung.
 
 **Schreibweise:** Seine Rede ist britisch und in Saltgate-Mundart (Spielgestalter 8.12.2026; Regeln in `profile.md`, „Stimme“: „you was“, „never“ für „didn't“, „ain't“, „them cards“, graft, skint, mug, cheers; nie „ta“, „lad“, „mind“ als Anhängsel). Die Entwurfszeilen unten sind schon in dieser Mundart; prüfen mit `python3 academy/tools/dialect.py tobias`.
 

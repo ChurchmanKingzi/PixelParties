@@ -12,7 +12,7 @@ Sammy steht in der Freetime immer an einer „atmosphärischen“ Stelle (Schatt
 
 Erreichbarkeit (`state.js`): Tag 1 höchstens 60, Tag 2 68, ab Tag 3 bis 86, später 100. **Friend ist schon am Tag 1 möglich, Trusted ab Tag 3.** Darum braucht fast jede Phase alle vier Fassungen; nur Tag 1–2 bleiben ohne Trusted.
 
-**Host-Regel (RULES 9):** Sammy ist Host-Kandidat. Keine Zeile darf ihn vor Tag 26 hervorheben, beschützen oder betrauern: keine Abschiedstöne, kein „if anything happens“, keine Vorahnung, kein auffälliges Mehr gegenüber den anderen Kandidaten. Sein Dunkel bleibt eine kleine Alltagsschwäche, das Turnier eine Planung ohne Termin im Akt.
+**Host-Regel (RULES 9):** Sammy ist kein Host-Kandidat mehr (Spielgestalter 9.12.2026: Host ist immer Rowans Romance-Partnerin), kann in Akt 2 aber Opfer werden. Darum gilt weiter: keine Zeile hebt ihn vor Tag 26 hervor, beschützt oder betrauert ihn; kein Abschiedston, keine Vorahnung.
 
 Woche 2 bis 4 zeigen die Entwicklung: Fionas Lektionen wirken (er prüft seltener), neue Leute bemerken ihn (Ashton, Marit, Bex, Gani; Bibel-Bindungen ab Tag 9–15), und das zweite Buch wird zum Plan.
 
