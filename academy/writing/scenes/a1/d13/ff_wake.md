@@ -14,13 +14,13 @@ status: ok
 # Morgen danach in Bungalow 7
 
 ## Kurzfassung
-Wer Freya heimgebracht hat, wacht am Samstagmorgen auf und sieht durch den Fensterladen Freya hinter der Reihe schwimmen – oder erinnert sich, nach der Tür, an alles, besonders an Heddas Taschenlampe.
+Wer Freya heimgebracht hat, wacht am Samstagmorgen auf und sieht durch den Fensterladen Freya hinter der Reihe schwimmen – oder erinnert sich, nach der Tür, peinlich genau an Heddas Taschenlampe, Trixies Stimme und die Verandalampen.
 
 ## Festgelegt
 - Nur mit `ff_walked` (Tag 13, 06:00–07:45, Bungalow 7). Setzt `ff_wake`.
 - Ohne Fehlschlag: lange langsame Züge, heller Zopf, graues Licht – „Four hours ago she couldn't climb a headland. Of course she's in the sea.“
-- Mit `ff_door_fail`: „I remember Hedda's torch. I remember all of it.“
-- Mit `ff_door_hedda` (schon gemeinsame Nächte, nur Hedda an der Tür): Freya schwimmt wie ohne Fehlschlag, dazu „She won't remember the door. Hedda will tell her anyway. Hedda doesn't lie.“
+- Mit `ff_door_fail`: „Morning. Hedda's torch, Trixie's voice, and every porch lamp on the row.“
+- Mit `ff_door_hedda` (schon gemeinsame Nächte, nur Hedda an der Tür): Freya schwimmt wie ohne Fehlschlag, dazu „She fell asleep on her own doorstep, mid-sentence. I'd like to know how it ended.“
 
 ## Ton
 Ein, zwei Zeilen, still und klar; Morgenluft nach der lauten Nacht.

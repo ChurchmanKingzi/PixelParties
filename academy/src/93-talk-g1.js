@@ -257,6 +257,19 @@ const POOL = (id, lines) => [
 ];
 
 
+// Die Nacht an Freyas Tür (First Friday, Tag 12; 55-first-friday.js ff_walk/ff_door_fail): Freya, Hedda und Trixie reagieren je einmal
+// in den Tagen danach (Tag 13–16), im ersten week2-Gespräch, ob Grundfassung oder Wiedersehen (Sprungmarke „ffr“ statt Hauptteil bzw.
+// Zeilenvorrat; der Hauptteil bleibt fürs nächste Treffen offen). Ausgänge: ff_door_hedda (lover-Pfad, komisch, Variable ff_door_how:
+// boots/line/charm), ff_door_fail (peinlicher Fehltritt vor der Reihe), ff_kept_rule (Rowan hat ihre Regel gehalten). Flags ff_react_<id>.
+const FF_OUT = (s) => !!s.flags["ff_door_hedda"] || !!s.flags["ff_door_fail"] || !!s.flags["ff_kept_rule"];
+const FFR = (id) => (s) => s.day >= 13 && s.day <= 16 && FF_OUT(s) && !s.flags["ff_react_" + id];
+const FFX = (s) => !!s.flags["ff_door_fail"];
+const FFK = (s) => !!s.flags["ff_kept_rule"] && !s.flags["ff_door_hedda"] && !s.flags["ff_door_fail"];
+const FFHOW = (v) => (s) => (s.vars || {}).ff_door_how === v;
+const FFHOW0 = (s) => !(s.vars || {}).ff_door_how;
+const DAWNED = (s) => !!s.flags["ff_dawn_done"];
+const NOT_ = (f) => (s) => !f(s);
+
 // ════════ FREYA (Bungalow 2) ════════
 const FR_FERRY = (s) => !!(s.scenesDone || {})["ferry_freya"];
 const P_FREYA = [
@@ -732,9 +745,59 @@ scene("talk_freya_beach", {
   ]
 });
 
+// Folgezeilen zur Nacht an der Tür (FFR oben): neckt nach dem lover-Pfad, kühl nach ff_door_fail, „lighthouse“ nach ff_kept_rule
+const FFR_FREYA = [
+  { label: "ffr" },
+  { when: FFX, jump: "ffr_fail" },
+  { when: FFK, jump: "ffr_kept" },
+  { when: NOT_(DAWNED), say: "freya", text: "\"Vance.\" The faintest gleam. \"I hear I tried to carry you off and lost to a torch.\"" },
+  { when: FFHOW("boots"), say: "freya", text: "\"Hedda has the rota on the kettle now. Your name is under 'boots'.\" A level look, entirely pleased. \"I have added a column. It is not for boots.\"" },
+  { when: FFHOW("charm"), say: "freya", text: "\"I have read Hedda's minutes. Your charm got a four.\" She considers you. \"From Hedda, a four is very nearly a proposal. Don't let it go to your head.\"" },
+  { when: FFHOW("line"), say: "freya", text: "\"Hedda tells me you said I was magnificent. And that I said 'I know'.\" Not remotely embarrassed. \"I stand by it. Even asleep, I am well informed.\"" },
+  { when: FFHOW0, say: "freya", text: "\"Hedda has written the whole night up. Four pages. She has drawn the torch.\" Level, and delighted. \"It is a very good torch.\"" },
+  { choice: [
+    { text: "\"Same time next Friday?\"", steps: [
+      ME("\"Same time next Friday?\""),
+      T("freya", "\"Earlier.\" Level, and quite wicked. \"Before Hedda has the batteries in.\""),
+      AFF("freya", 1, "Asked for next Friday") ] },
+    { text: "\"I'm framing Hedda's rota.\"", steps: [
+      ME("\"I'm framing Hedda's rota.\""),
+      T("freya", "\"Do. Hang it over your bed, where I can check it.\"") ] }
+  ] },
+  { jump: "ffr_end" },
+  { label: "ffr_fail" },
+  { when: NOT_(DAWNED), say: "freya", text: "\"Hedda told me about my door. Trixie told me louder.\" Level, sober, without any heat at all. \"Never the first time when I am drunk, Vance. I have kept that since I was fifteen. I'd like to keep the streak.\"" },
+  Object.assign(LEARN("freya_x_the_rule"), { when: NOT_(DAWNED) }),
+  { when: NOT_(DAWNED), say: "freya", text: "\"Don't come up my path for a while.\"" },
+  { when: (s) => DAWNED(s) && !s.flags["ff_mended"], say: "freya", text: "\"Vance.\" Polite, level, and about two degrees above freezing. \"I said a while. It has not been a while.\"" },
+  { when: (s) => DAWNED(s) && !!s.flags["ff_mended"], say: "freya", text: "\"Vance.\" Level, and very slightly warmer than the sea. \"We are starting from the step. I meant it. Don't look so worried; it's a good step.\"" },
+  { choice: [
+    { text: "\"Understood.\"", steps: [
+      ME("\"Understood.\""),
+      T("freya", "\"Good.\" A short nod, and that is all.") ] },
+    { text: "Leave her be.", steps: [] }
+  ] },
+  { jump: "ffr_end" },
+  { label: "ffr_kept" },
+  { when: NOT_(DAWNED), say: "freya", text: "\"Trixie tells me you said 'rule' at my door. Out loud. To me.\" The faintest gleam. \"Sober me promised to be unbearable about it. Here I am.\"" },
+  T("freya", "\"You remembered my rule when I didn't. That makes you a lighthouse.\" A level look. \"Dmitri will have to share. I've told him. He took it badly, for Dmitri.\""),
+  { choice: [
+    { text: "\"Does the lighthouse get a drink?\"", steps: [
+      ME("\"Does the lighthouse get a drink?\""),
+      T("freya", "\"Water. Lighthouses run on water.\" A pause. \"And one aquavit on Fridays, at a respectful distance.\""),
+      AFF("freya", 1, "Took the lighthouse in good part") ] },
+    { text: "\"Dmitri can keep it.\"", steps: [
+      ME("\"Dmitri can keep it.\""),
+      T("freya", "\"No. He's had it long enough.\" Quite final, and quite pleased.") ] }
+  ] },
+  { label: "ffr_end" },
+  { flag: "ff_react_freya" },
+  { time: 3 }
+];
 scene("talk_freya_week2", {
   steps: [
     ...IN("freya", "week2"),
+    { when: FFR("freya"), jump: "ffr" },
     { when: (s) => s.day === 8 && s.minutes < 465, jump: "pre" },
     T("freya", "\"The weekly sheet had a pencil arrow by my name. Going the right way, for once.\""),
     LEARN("freya_x_week1_rise"),
@@ -767,11 +830,14 @@ scene("talk_freya_week2", {
         T("freya", "\"Like snow. Slowly, and then all at once.\" A shrug. \"The second-years are stronger than they look. The Tower ones are weaker than they dress.\"") ] }
     ] },
     ...OUT("freya", "week2"),
+    { when: FFR("freya"), jump: "ffr" },
     ...POOL("freya", P_FREYA),
     { end: true },
     { label: "pre" },
     T("freya", "\"The first printed sheet goes up at quarter to eight. I'll be there with a pencil.\""),
-    { time: 2 }
+    { time: 2 },
+    { end: true },
+    ...FFR_FREYA
   ]
 });
 
@@ -1375,9 +1441,54 @@ scene("talk_hedda_beach", {
   ]
 });
 
+// Folgezeilen zur Nacht an der Tür (FFR oben): Protokoll nach dem lover-Pfad, höflich-kühl nach ff_door_fail, Liste nach ff_kept_rule
+const FFR_HEDDA = [
+  { label: "ffr" },
+  { when: FFX, jump: "ffr_fail" },
+  { when: FFK, jump: "ffr_kept" },
+  { when: FFHOW("charm"), say: "hedda", text: "\"Your attempt is in the notebook. Six minutes past one, doorway, four out of ten.\" She doesn't look up. \"Trixie wanted to give it a seven. Trixie isn't on the panel.\"" },
+  { when: FFHOW("boots"), say: "hedda", text: "\"Boots: you. Water: Trixie. Torch: me.\" She taps the notebook. \"The rota held. Things that hold go in the minutes. You're in the minutes.\"" },
+  { when: FFHOW("line"), say: "hedda", text: "\"I told her. 'You were magnificent.' Word for word.\" Flat as the minutes. \"She made me say it twice. I am not saying it a third time.\"" },
+  { when: FFHOW0, say: "hedda", text: "\"Friday. One door, one torch, one Freya asleep standing up.\" She writes it down. \"I've never seen anybody do that. I counted it twice.\"" },
+  T("hedda", "\"She's signed the new rota. Not after one, not across my doorway.\" A pause. \"First petition of mine she's ever read before signing.\""),
+  { choice: [
+    { text: "\"Put me down for boots again.\"", steps: [
+      ME("\"Put me down for boots again.\""),
+      T("hedda", "\"There's a waiting list.\" A pause, and she writes something down. \"You're at the top of it. Don't tell anybody.\""),
+      AFF("hedda", 1, "Volunteered for the rota") ] },
+    { text: "\"Do I get a second go at the charm?\"", when: FFHOW("charm"), steps: [
+      ME("\"Do I get a second go at the charm?\""),
+      T("hedda", "\"Appeals go in writing.\" Not a flicker. \"I'll give it a five if the spelling's good.\"") ] },
+    { text: "Leave it in the minutes.", steps: [] }
+  ] },
+  { jump: "ffr_end" },
+  { label: "ffr_fail" },
+  T("hedda", "\"Vance.\" Not unfriendly. Not friendly either. \"Thirty-four gulls this morning. None of them tried to follow anybody home.\""),
+  { choice: [
+    { text: "\"I'm sorry about Friday. It was stupid.\"", steps: [
+      ME("\"I'm sorry about Friday. It was stupid.\""),
+      T("hedda", "\"It was.\" A tick in the notebook. \"Noted. Stupid is fixable. I've got a form for it.\""),
+      AFF("hedda", 1, "Called Friday stupid, without a speech"),
+      FEEL("hedda", "rowan", 1, "Called Friday stupid, without a speech") ] },
+    { text: "\"She did ask me in, Hedda.\"", steps: [
+      ME("\"She did ask me in, Hedda.\""),
+      T("hedda", "\"She also told the porch rail she loved it. It's still a porch rail.\" Flat. \"Next question.\""),
+      AFF("hedda", -1, "Explained Friday away") ] },
+    { text: "Leave her to the gulls.", steps: [] }
+  ] },
+  { jump: "ffr_end" },
+  { label: "ffr_kept" },
+  T("hedda", "\"Freya told me at breakfast. Twice. Once for each of us.\" She writes something down, carefully. \"You said 'rule' at the door. I've put you on the list of reasonable adults.\""),
+  T("hedda", "\"Provisionally. It's a short list. Mama's on it under protest.\""),
+  AFF("hedda", 1, "Kept Freya's rule for her"),
+  { label: "ffr_end" },
+  { flag: "ff_react_hedda" },
+  { time: 3 }
+];
 scene("talk_hedda_week2", {
   steps: [
     ...IN("hedda", "week2"),
+    { when: FFR("hedda"), jump: "ffr" },
     { when: (s) => s.day === 8 && s.minutes < 465, jump: "pre" },
     T("hedda", "\"The sheet's out. I'm up four places and down three. That's a net of one, which is a trend.\""),
     LEARN("hedda_x_week1"),
@@ -1403,11 +1514,14 @@ scene("talk_hedda_week2", {
         T("hedda", "\"It is if you're the one trending.\"") ] }
     ] },
     ...OUT("hedda", "week2"),
+    { when: FFR("hedda"), jump: "ffr" },
     ...POOL("hedda", P_HEDDA),
     { end: true },
     { label: "pre" },
     T("hedda", "\"The sheet goes up at quarter to eight. I'll be there from seven. Somebody has to hold the pencil.\""),
-    { time: 2 }
+    { time: 2 },
+    { end: true },
+    ...FFR_HEDDA
   ]
 });
 
@@ -2002,9 +2116,62 @@ scene("talk_trixie_beach", {
   ]
 });
 
+// Folgezeilen zur Nacht an der Tür (FFR oben): sie war jedes Mal mit den Bechern auf dem Steg und hat es gesehen bzw. gehört
+const FFR_TRIXIE = [
+  { label: "ffr" },
+  { when: FFX, jump: "ffr_fail" },
+  { when: FFK, jump: "ffr_kept" },
+  T("trixie", "\"Rowan! Freya fell asleep in the DOOR! Standing up!\" Enormously pleased about it. \"Herons do that. I didn't know people could.\""),
+  { when: FFHOW("charm"), say: "trixie", text: "\"And you tried to charm HEDDA! With a torch in your face! She gave you a four. I've asked for a recount.\"" },
+  { when: FFHOW("boots"), say: "trixie", text: "\"And Hedda's made a rota for it now. It's on the kettle. You're under 'boots'. I'm under 'water', which I was anyway.\"" },
+  { when: FFHOW("line"), say: "trixie", text: "\"And she said 'I know'! In her SLEEP! I've put it in my notebook, on the page for things people say asleep. It's a short page. It's mostly bees.\"" },
+  { when: FFHOW0, say: "trixie", text: "\"And Hedda had the torch! She keeps it under her pillow, for emergencies. She says you were one. A small one.\"" },
+  T("trixie", "\"Are you all right, though? Properly? It was ever such a late night.\""),
+  { choice: [
+    { text: "\"Properly. It was a good night.\"", steps: [
+      ME("\"Properly. It was a good night.\""),
+      T("trixie", "\"Good. I thought so. You had a good-night face, going home.\""),
+      AFF("trixie", 1, "Answered her properly") ] },
+    { text: "\"Did Freya get her honey?\"", steps: [
+      ME("\"Did Freya get her honey?\""),
+      T("trixie", "\"Two spoons, on toast. She ate it lying down. That's allowed on Saturdays.\""),
+      AFF("trixie", 1, "Asked after Freya") ] }
+  ] },
+  { jump: "ffr_end" },
+  { label: "ffr_fail" },
+  T("trixie", "\"I was ever so loud on Friday. At the door.\" She scuffs a foot. \"Sorry. Not for what I said. Just for the volume.\""),
+  T("trixie", "\"Why did you, though? I'd rather know than wonder.\""),
+  { choice: [
+    { text: "\"I wasn't thinking. I'm sorry.\"", steps: [
+      ME("\"I wasn't thinking. I'm sorry.\""),
+      T("trixie", "\"That's a proper answer.\" She nods, satisfied. \"Bees do that too, sometimes. Then they go home and think about it.\""),
+      AFF("trixie", 1, "Gave her a proper answer") ] },
+    { text: "\"She asked me in.\"", steps: [
+      ME("\"She asked me in.\""),
+      T("trixie", "\"She asked the moon to dance, on the headland. Twice.\" Not cross; quite certain. \"You can't go by what Freya says after midnight. Everybody knows that.\""),
+      AFF("trixie", -1, "Said Freya asked him in") ] }
+  ] },
+  { jump: "ffr_end" },
+  { label: "ffr_kept" },
+  T("trixie", "\"I HEARD you! At the door! You said 'You've got a rule', and she laughed so hard she had to hold on to the frame!\""),
+  T("trixie", "\"That's my favorite thing anybody's said all term. I've told Mama. And Baylee. And a moth, but the moth was going anyway.\""),
+  { choice: [
+    { text: "\"Somebody had to remember it.\"", steps: [
+      ME("\"Somebody had to remember it.\""),
+      T("trixie", "\"That's what Hedda said! Only crosser.\""),
+      AFF("trixie", 1, "Kept Freya's rule for her") ] },
+    { text: "\"Did you have to tell the moth?\"", steps: [
+      ME("\"Did you have to tell the moth?\""),
+      T("trixie", "\"Moths should know things too.\" Very seriously. \"They're out at night. It's practically their business.\"") ] }
+  ] },
+  { label: "ffr_end" },
+  { flag: "ff_react_trixie" },
+  { time: 3 }
+];
 scene("talk_trixie_week2", {
   steps: [
     ...IN("trixie", "week2"),
+    { when: FFR("trixie"), jump: "ffr" },
     { when: (s) => s.day === 8 && s.minutes < 465, jump: "pre" },
     { say: "trixie", text: "\"The sheet says I went UP! Three places! I played a girl from Rare Hall and my bees went off all at once, like a sneeze.\"" },
     LEARN("trixie_x_week1_rise"),
@@ -2037,11 +2204,14 @@ scene("talk_trixie_week2", {
         T("trixie", "\"Up a bit and down a bit, like a bee deciding.\" She nods, satisfied. \"Bees always decide in the end.\"") ] }
     ] },
     ...OUT("trixie", "week2"),
+    { when: FFR("trixie"), jump: "ffr" },
     ...POOL("trixie", P_TRIXIE),
     { end: true },
     { label: "pre" },
     T("trixie", "\"The printed sheet goes up at quarter to eight! I'm going to read it from the bottom up. That's where my name lives.\""),
-    { time: 2 }
+    { time: 2 },
+    { end: true },
+    ...FFR_TRIXIE
   ]
 });
 

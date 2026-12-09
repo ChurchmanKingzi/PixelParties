@@ -70,6 +70,7 @@ Freetime-Freya ist die **Tages-Freya**: nüchtern, eben, ein bisschen spöttisch
 - Fr (Tag 13–14): je nach Party. Mit `ff_kept_rule`: — "Sober me promised to be unbearable about the rule. I'm being unbearable. Thank you." Mit `ff_dawn_spared`: "A very good kind of liar. I've decided it's a compliment." Mit `ff_lectured` ohne Entschuldigung: kühl, „Darling, no“ als Kurzzitat, keine Einladung (`freya_no_invites`). · Option „"I shouldn't have lectured you at your own party."“ (nur `ff_lectured`) → hebt `freya_no_invites` auf, AFF +1 „Took it back properly“.
 - T (mit `ff_dawn_truth`): — "You were still there at sunrise. I keep thinking about that, which is annoying." · Option „"Same step tomorrow?"“ → neu `freya_x_morning_step` (feste Morgenstunde ohne Gespräch), AFF +1.
 - Pflicht: `ff_door_fail` ohne `ff_mended` → nur „From the step. Not from the door.“ bzw. Schweigen; keine Option über +0.
+- Die Nacht an der Tür: Umgesetzt (O-062): `talk_<id>_week2`, Sprungmarke `ffr`, einmal Tag 13–16 (`ff_react_<id>`), für `ff_door_hedda` (je nach `ff_door_how`), `ff_door_fail` und `ff_kept_rule`. Ton leichtfüßig und flirty (Spielgestalter 9.12.2026); liest `ff_dawn_done`, damit die Torch-Zeile nicht doppelt kommt.
 
 **Woche 3 (Tag 15–21)** – Story Hour, Practice Night, Swim Meet (17), Freshman Cup (19–20); Freya entspannter, weil die Reihe ihr gehört, aber die erste stille Woche nach der großen Party
 - S: Ladder und Cup. — "Freshman Cup on Friday. I've entered. I'll be sober for every round and hate all of it." · Option: keine neue (S).
@@ -89,7 +90,7 @@ Freetime-Freya ist die **Tages-Freya**: nüchtern, eben, ein bisschen spöttisch
 - [ ] `evening1` × Friendly: Verabredung „ten“, liest `freya_said_wicked`.
 - [ ] `bonfire` liest `bf_walked_freya`, `bf_freya_water`, `bf_freya_encore`, `bf_danced_freya` nicht: je eine Zeile (Dank in Kaffee; „verse six“; Zugabe-Rache; „you can't dance either“).
 - [ ] `tod` × Friend: Versöhnung nach `tod_pried_freya`; `tod_named_freya` (er nannte sie als „thought about kissing“) ungelesen → trockene Zeile.
-- [ ] `week2` liest kein `ff_*`: Zweige für `ff_kept_rule`, `ff_dawn_truth`, `ff_dawn_spared`, `ff_sat_step`, `ff_danced`, `ff_lectured`+`freya_no_invites`, `ff_door_fail`/`ff_mended`.
+- [ ] `week2` liest kein `ff_*`: Zweige für `ff_kept_rule`, `ff_dawn_truth`, `ff_dawn_spared`, `ff_sat_step`, `ff_danced`, `ff_lectured`+`freya_no_invites` (`ff_door_fail`/`ff_mended`, `ff_door_hedda`, `ff_kept_rule`: erledigt, Sprungmarke `ffr`).
 - [ ] Woche 3 fehlt ganz: Swim Meet (Swim Squad!), Freshman Cup, Bex.
 - [ ] Woche 4 fehlt ganz: Picket (sie unterschreibt), Squall (Sturm als Freude), Stargazing (Sterne von zu Hause), Draft.
 - [ ] Wissenstor `freya_fear`/`freya_x_make_it_summer` wird nirgends in der Freetime genutzt: eine Trusted-Zeile Woche 3+ (drei Uhr).

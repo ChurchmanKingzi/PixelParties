@@ -67,7 +67,7 @@ Freetime-Hedda ist mitten in einer Kampagne: Sie hat ein Projekt in der Hand (Kl
 - T: kaum erreichbar (Tag 3–4); wie Fr.
 
 **Woche 2 (Tag 8–14)**
-- S: Tafel +4/−3, Lampen-Petition (besteht). Nach `ff_door_fail` (Tag 13–15): nur "Vance." und eine Zahl, keine Optionen außer „Leave her be.“
+- S: Tafel +4/−3, Lampen-Petition (besteht). Nach der Tür: Umgesetzt (O-062): `talk_<id>_week2`, Sprungmarke `ffr`, einmal Tag 13–16 (`ff_react_<id>`), für `ff_door_hedda` (je nach `ff_door_how`), `ff_door_fail` und `ff_kept_rule`. Nach `ff_door_fail` höflich-kühl mit einer Zahl; knappe Entschuldigung +1, Wegerklären −1.
 - F: Judge Circle (Montag Tag 8/15). — "I brought three wrong rulings. Two were mine. The circle clapped. I don't know what to do with clapping." · Option „"Bring me next week."“ → AFF +1; neu `hedda_x_judge_circle_rowan`.
 - Fr: Baylee ab Tag 12. — "There's a farmer's boy who names the gulls. He called the stern one Reginald. It isn't. It's a female. I haven't told him." · Option „"Tell him."“ → AFF +1 „Wanted it honest“; LEARN neu `hedda_x_baylee_gulls`.
 - T: Morgen nach First Friday (Tag 13), ohne `ff_door_fail`. — "Twenty-one out, twenty-one in. I counted twice. You were one fewer. I wrote that down too." · Option „"You did the hard job."“ → AFF +1; ab `ff_counted` stattdessen "We disagreed by one. We were both wrong. It was a good night."
@@ -85,7 +85,7 @@ Freetime-Hedda ist mitten in einer Kampagne: Sie hat ein Projekt in der Hand (Kl
 - T: Trockenfisch (nur nach `hedda_x_letters_count`). — "My mother sends dried fish. I can't eat it. I can't throw it away. It's under my bed, being a problem." · Option „"Then let it be a problem a bit longer."“ → neu `hedda_x_dried_fish` (tief), AFF +2. Und einmal: "Am I cruel, Vance? Don't be nice. Be right." · Option „"You're angry. That isn't the same thing."“ → AFF +2, kein LEARN von `hedda_fear`.
 
 ## Lücken und Ideen
-- [ ] `ff_door_fail` wird in keiner Hedda-Freetime gelesen; Tag 13–15 kühle Fassung, Tag 16+ eine einzige Aussprache („You carried her, so you knew.“), danach erledigt.
+- [x] `ff_door_fail`, `ff_door_hedda`, `ff_kept_rule`: einmalige Folgezeilen Tag 13–16 (`talk_hedda_week2`, Sprungmarke `ffr`).
 - [ ] `tod_pried_hedda` wird nur in `talk_hedda_tod` und der Njord-Option gelesen; eine Wiedergutmachung ab Friend fehlt (Vorschlag `hedda_x_rule_two_kept`).
 - [ ] `bf_shell_lie` und das Heimbringen aus `bf_embers` erscheinen nicht in `talk_hedda_bonfire`.
 - [ ] `ff_counted` (Rowan hat mitgezählt) bleibt in Woche 2 folgenlos; Vorratszeile oder Tag-13-Option.
