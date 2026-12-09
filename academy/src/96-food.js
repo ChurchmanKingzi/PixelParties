@@ -199,7 +199,7 @@ function fgReact(id, name) {
   const steps = [N("You take the " + low + " out of your bag and hold " + (/s$/.test(name) ? "them" : "it") + " out."),
     { run: (s) => { take(s, name); V(s)["gift_day_" + id] = s.day; V(s).gifts_given = (V(s).gifts_given || 0) + 1; s.flags["gift_" + id + "_" + gid] = true;
       (s.giftLog = s.giftLog || []).push([gid, id, s.day, kind]); if (s.giftLog.length > 60) s.giftLog.shift(); } },
-    line.charAt(0) === "\"" ? { say: id, text: JVFIX(id, line) } : N(line)];   // JVFIX: Jessica sagt „Mr. Vance“ (05-helpers.js)
+    line.charAt(0) === "\"" ? { say: id, text: ADDRFIX(id, line) } : N(line)];   // ADDRFIX: feste Anrede (Jessica, Gideon, Anni, Kirishima; 05-helpers.js)
   if (lv) steps.push(AFF(id, 3, "Loved the " + low + " you gave"), NOTE(id, "Lit up at the " + low + " you gave."));
   else if (hate) steps.push(AFF(id, -1, "Did not care for the " + low), NOTE(id, "Was not taken with the " + low + " you gave."));
   else steps.push(AFF(id, 1, "A little present"));

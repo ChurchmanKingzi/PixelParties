@@ -305,7 +305,7 @@ const NEUTRAL = {
 };
 const NO_GIFT = new Set(["rowan", "marrow", "lilia"]);
 const canGive = (s, id) => !!s && !NO_GIFT.has(id) && hasAny(s) && (s.vars || {})["gift_day_" + id] !== s.day && !(s.flags || {})["follow_" + id];
-const lines = (id, arr) => arr.map(l => typeof l === "function" ? { say: id, text: l } : l.charAt(0) === "\"" ? { say: id, text: JVFIX(id, l) } : { text: l });
+const lines = (id, arr) => arr.map(l => typeof l === "function" ? { say: id, text: l } : l.charAt(0) === "\"" ? { say: id, text: ADDRFIX(id, l) } : { text: l });
 function reaction(id, t) {
   const T = TRINKETS[t], g = GIFTS[id] || {}, love = (g.love || {})[t], hate = (g.hate || {})[t], any = LOVE_ANY[id] && LOVE_ANY[id][0] === t ? LOVE_ANY[id] : null;
   const kind = love || any ? "love" : hate ? "hate" : "ok";
@@ -318,7 +318,7 @@ function reaction(id, t) {
   if (love) { steps.push(...lines(id, love[1]), AFF(id, love[0], "Loved the " + T.name.toLowerCase() + " you gave"), NOTE(id, "Lit up at the " + T.name.toLowerCase() + " you gave.")); if (love[2]) steps.push(love[2]); }
   else if (any) steps.push({ say: id, text: LOVE_LINE }, AFF(id, any[1], "Loved the " + T.name.toLowerCase() + " you gave"), NOTE(id, "Lit up at the " + T.name.toLowerCase() + " you gave."));
   else if (hate) { steps.push(...lines(id, hate[1])); if (hate[0]) steps.push(AFF(id, hate[0], "Did not care for the " + T.name.toLowerCase())); steps.push(NOTE(id, "Was not taken with the " + T.name.toLowerCase() + " you gave.")); if (hate[2]) steps.push(hate[2]); }
-  else steps.push({ say: id, text: JVFIX(id, NEUTRAL[t]) }, AFF(id, 1, "A little present"));
+  else steps.push({ say: id, text: ADDRFIX(id, NEUTRAL[t]) }, AFF(id, 1, "A little present"));
   return steps;
 }
 // give_<id>: wird von 99-talk-route.js für jede Figur mit Gesprächsstufen angelegt (Option „Give something.“ in talkw_*)

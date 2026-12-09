@@ -42,11 +42,11 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~3852 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_jessica` — 35-stern-a.js:9 · ~1518 Wörter
-- `deck_jessica` — 35-stern-a.js:403 · ~341 Wörter
-- `chat_jessica` — 35-stern-a.js:206 · ~1372 Wörter
-- `isle_jessica` — 35-stern-a.js:1646 · ~521 Wörter
+**Code-Szenen** (5, zusammen ~3877 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_jessica` — 35-stern-a.js:13 · ~1542 Wörter
+- `deck_jessica` — 35-stern-a.js:410 · ~341 Wörter
+- `chat_jessica` — 35-stern-a.js:213 · ~1371 Wörter
+- `isle_jessica` — 35-stern-a.js:1653 · ~523 Wörter
 - `chal_jessica` — 46-isle-challenge.js:690 · ~100 Wörter
 
 **Auslöser:**
@@ -80,7 +80,7 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `found_duffel` ← `stern_cage` (Tag 1, „Der Gepäckkäfig am Heck“)
 - `met_ashton` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht met_ashton]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht isle_ashton_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +5
-- `met_jessica` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; +4
+- `met_jessica` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; +5
 - `cas_heard` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht met_ashton]; `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht met_cas]
 - `met_cas` ← `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht met_cas]; `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht isle_cas_done]; `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_cas]; Freetime cas [wenn !s.flags["met_" + id]]; +3
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
@@ -115,7 +115,7 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
   - „"May I ask you something, if you've the patience?"“ (nur wenn !chat_jessica_done || (!chat_jessica_4 && ashton_says_ended && jessica_ex_known))
   - „Excuse yourself.“
 - `deck_jessica` Auswahl
-  - „"Three caskets of jewelry. Is the deck the same idea — everything you own, hung on one Hero?"“ → Rowan erfährt jessica_habit („'How lovely', which can mean three different things“); Affection jessica +3 (Read her deck)
+  - „"Three caskets of jewelry. Is the deck the same idea — everything you own, hung on one Hero?"“ → Rowan erfährt jessica_habit („'How lovely', which can mean three different things. ADDRESS: she calls Rowan 'Mr. Vance'…“); Affection jessica +3 (Read her deck)
   - „"What do you play, Jessica? I'd like to hear what a person with your taste builds."“
   - „Let the cards wait for now.“ → +deck_skipped_jessica
 - `deck_jessica` Auswahl
@@ -193,11 +193,12 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
 - Rowan erfährt ashton_x_cuffs_nervous („He straightens his cuffs when he is nervous.“) — wenn nicht isle_jessica_done › wenn jessica_ex_known (`isle_jessica`)
 - +isle_jessica_done — wenn nicht isle_jessica_done (`isle_jessica`)
 
-**Figuren (Anzahl Redezeilen):** jessica (117), nathan (2), ashton (1), baylee (1)
+**Figuren (Anzahl Redezeilen):** jessica (122), nathan (2), ashton (1), baylee (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `jessica_ex_known` → `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `chat_jessica_offered` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), Freetime jessica, Logik in 35-stern-a.js
 - `jessica_sat` → Logik in 42-truth-or-dare.js
 - weiß `jessica_like_1` („Being formally invited: a time, a place, a plan“) → Freetime jessica
 - `isle_jessica_done` → `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)

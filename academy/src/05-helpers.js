@@ -499,7 +499,11 @@ const BONDV = (id, n) => (s) => BOND(s, id) >= n;
 // jessica_calls_rowan). Zeilen, die danach noch laufen können: text: (s) => `"… ` + JV(s) + ` …"`. JVFIX(id, t) macht allgemeine
 // Zeilen, die jede Figur sprechen kann (Geschenk-Reaktionen mit „Thanks, Rowan.“), in Jessicas Mund passend.
 const JV = (s) => (s && s.flags && s.flags.jessica_calls_rowan) ? "Rowan" : "Mr. Vance";
-const JVFIX = (id, t) => (id === "jessica" && typeof t === "string" && /\bRowan\b/.test(t)) ? (s) => t.replace(/\bRowan\b/g, JV(s)) : t;
+// ADDRFIX(id, t): allgemeine Zeilen, die jede Figur sprechen kann (Geschenk-Reaktionen mit „Thanks, Rowan.“), bekommen die feste
+// Anrede der Figur: Gideon, Anni und Ms. Kirishima immer „Mr. Vance“, Jessica JV(s). Weitere Figuren mit fester Anrede hier eintragen.
+const ADDR = { gideon: () => "Mr. Vance", anni: () => "Mr. Vance", hana: () => "Mr. Vance", jessica: JV };
+const ADDRFIX = (id, t) => (ADDR[id] && typeof t === "string" && /\bRowan\b/.test(t)) ? (s) => t.replace(/\bRowan\b/g, ADDR[id](s)) : t;
+const JVFIX = ADDRFIX;
 // Rowans Bett in Bungalow 7, gewählt beim Auspacken (room_unpack, 13-13-ferry-docks.js) und danach FEST: "window" = das Bett unter dem
 // Fenster an der rechten Wand (teal, Meerblick, Schreibtisch daneben), "wall" = das Bett an der linken Wand neben Baylees, unter dem
 // Poster mit dem goldenen Pokal (brick-red). Nathan hat jeweils das andere, Baylee das mittlere. Texte über Rowans Bett, „Go to bed“

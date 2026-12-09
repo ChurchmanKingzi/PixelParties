@@ -40,10 +40,10 @@ Still, langsam, genau; Komik entsteht aus Victorias wörtlicher Logik und den la
 ## Aus dem Code
 
 **Code-Szenen** (5, zusammen ~3743 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_victoria` — 35-stern-a.js:926 · ~1085 Wörter
-- `deck_victoria` — 35-stern-a.js:1335 · ~393 Wörter
-- `chat_victoria` — 35-stern-a.js:1080 · ~1494 Wörter
-- `isle_victoria` — 35-stern-a.js:1767 · ~541 Wörter
+- `ferry_victoria` — 35-stern-a.js:933 · ~1085 Wörter
+- `deck_victoria` — 35-stern-a.js:1342 · ~393 Wörter
+- `chat_victoria` — 35-stern-a.js:1087 · ~1494 Wörter
+- `isle_victoria` — 35-stern-a.js:1774 · ~541 Wörter
 - `chal_victoria` — 46-isle-challenge.js:522 · ~230 Wörter
 
 **Auslöser:**

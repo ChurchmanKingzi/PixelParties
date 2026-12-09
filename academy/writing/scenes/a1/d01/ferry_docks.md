@@ -51,21 +51,22 @@ Zügige Abfolge vieler kleiner Ankünfte: Staunen, nervöse Komik, Verwaltung mi
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (9, zusammen ~5238 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_docks` — 13-13-ferry-docks.js:3 · ~1248 Wörter
-- `dock_consequences` — 13-13-ferry-docks.js:260 · ~411 Wörter
-- `dock_cases_lost` — 13-13-ferry-docks.js:320 · ~508 Wörter
-- `dock_to_quad` — 13-13-ferry-docks.js:422 · ~110 Wörter
-- `quad_address` — 13-13-ferry-docks.js:434 · ~1169 Wörter
-- `quad_jacket` — 13-13-ferry-docks.js:627 · ~249 Wörter
-- `commons_march` — 13-13-ferry-docks.js:689 · ~337 Wörter
-- `commons_arrival` — 13-13-ferry-docks.js:778 · ~350 Wörter
-- `bungalow_seven_first` — 13-13-ferry-docks.js:832 · ~856 Wörter
+**Code-Szenen** (9, zusammen ~5242 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_docks` — 13-13-ferry-docks.js:3 · ~1252 Wörter
+- `dock_consequences` — 13-13-ferry-docks.js:261 · ~411 Wörter
+- `dock_cases_lost` — 13-13-ferry-docks.js:321 · ~508 Wörter
+- `dock_to_quad` — 13-13-ferry-docks.js:423 · ~110 Wörter
+- `quad_address` — 13-13-ferry-docks.js:435 · ~1169 Wörter
+- `quad_jacket` — 13-13-ferry-docks.js:628 · ~249 Wörter
+- `commons_march` — 13-13-ferry-docks.js:690 · ~337 Wörter
+- `commons_arrival` — 13-13-ferry-docks.js:779 · ~350 Wörter
+- `bungalow_seven_first` — 13-13-ferry-docks.js:833 · ~856 Wörter
 
 **Auslöser:**
 - aufgerufen von `ferry_arrival` in `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `chat_jessica_offered` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]
 - `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn !(inya_has_tip)]
 - `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn nicht !(inya_has_tip)]
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
@@ -76,7 +77,7 @@ Zügige Abfolge vieler kleiner Ankünfte: Staunen, nervöse Komik, Verwaltung mi
 - `met_georgie` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht isle_georgie_done]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; +4
 - `met_gideon` ← `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › wenn nicht gideon_talked › wenn nicht met_gideon]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved)]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved)]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves › Option „"Hold on. I'm not anybody's hu…]; +10
 - `met_inya` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › Option „"Then I'll play her, the way you said."“ ›…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn table_resolved]; +14
-- `met_jessica` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; +6
+- `met_jessica` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; +7
 - `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht met_marit]; `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht isle_marit_done › wenn !met_marit]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +6
 - `ferry_table_denied` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_default` (Tag 1, „Gideon schließt den Tisch“) [wenn !(table_resolved)]
 - `ferry_table_lost` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Niederlage]
@@ -177,7 +178,7 @@ Zügige Abfolge vieler kleiner Ankünfte: Staunen, nervöse Komik, Verwaltung mi
 - Rowan erfährt gideon_4 („He asks a great many questions about other students and remembers every answer.“) — wenn nicht !(ferry_table_won) (`commons_arrival`)
 - … und 4 weitere
 
-**Figuren (Anzahl Redezeilen):** nathan (23), vicar (15), abel (11), baylee (11), octavia (11), gideon (8), inya (7), odalys (7), jessica (3), marit (3), cati (2), ed (1), freddie (1), georgie (1), sunny (1), hedda (1)
+**Figuren (Anzahl Redezeilen):** nathan (23), vicar (15), abel (11), baylee (11), octavia (11), gideon (8), inya (7), odalys (7), jessica (5), marit (3), cati (2), ed (1), freddie (1), georgie (1), sunny (1), hedda (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `met_cati` → Logik in 96-mail.js

@@ -61,12 +61,12 @@ Großer, warmer Ensemble-Moment mit Kamerafahrt über das Deck: jede Gruppe ein 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (7, zusammen ~8479 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (7, zusammen ~8480 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_arrival` — 39-arrival.js:3 · ~583 Wörter
 - `arrival_hub` — 39-arrival.js:73 · ~196 Wörter
 - `arrival_bow` — 39-arrival.js:213 · ~1455 Wörter
 - `arrival_stairs` — 39-arrival.js:452 · ~2038 Wörter
-- `arrival_stern` — 39-arrival.js:822 · ~1741 Wörter
+- `arrival_stern` — 39-arrival.js:822 · ~1742 Wörter
 - `arrival_mid` — 39-arrival.js:1188 · ~1850 Wörter
 - `arrival_finale` — 39-arrival.js:1549 · ~616 Wörter
 
@@ -110,7 +110,7 @@ Großer, warmer Ensemble-Moment mit Kamerafahrt über das Deck: jede Gruppe ein 
 - `met_ashton` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht met_ashton]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht isle_ashton_done]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_ashton_seen]; +4
 - `met_cas` ← `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht met_cas]; `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht isle_cas_done]; `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_cas]; Freetime cas [wenn !s.flags["met_" + id]]; +3
 - `met_freddie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) [wenn nicht met_freddie]; `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“) [wenn nicht isle_freddie_done › wenn !met_freddie]; `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“); +5
-- `met_jessica` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +5
+- `met_jessica` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +6
 - `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht met_marit]; `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht isle_marit_done › wenn !met_marit]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); +5
 - `met_rafa` ← `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) [wenn nicht met_rafa]; `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) [wenn nicht isle_rafa_done › wenn !met_rafa]; `bf_figures` (Tag 5, „Kurze Worte am Feuer“); Freetime rafa [wenn !s.flags["met_" + id]]; +3
 - `met_sunny` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht met_sunny]; `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht isle_sunny_done › wenn !met_sunny]; `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_sunny]; Freetime sunny; +4

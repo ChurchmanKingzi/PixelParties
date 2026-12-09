@@ -42,11 +42,11 @@ Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ern
 ## Aus dem Code
 
 **Code-Szenen** (6, zusammen ~3824 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_ashton` — 35-stern-a.js:448 · ~1248 Wörter
-- `deck_ashton` — 35-stern-a.js:824 · ~233 Wörter
-- `post_ashton` — 35-stern-a.js:866 · ~359 Wörter
-- `chat_ashton` — 35-stern-a.js:653 · ~1164 Wörter
-- `isle_ashton` — 35-stern-a.js:1706 · ~541 Wörter
+- `ferry_ashton` — 35-stern-a.js:455 · ~1248 Wörter
+- `deck_ashton` — 35-stern-a.js:831 · ~233 Wörter
+- `post_ashton` — 35-stern-a.js:873 · ~359 Wörter
+- `chat_ashton` — 35-stern-a.js:660 · ~1164 Wörter
+- `isle_ashton` — 35-stern-a.js:1713 · ~541 Wörter
 - `chal_ashton` — 46-isle-challenge.js:664 · ~279 Wörter
 
 **Auslöser:**
@@ -86,7 +86,7 @@ Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ern
 - `table_resolved` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]; +3
 - `told_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [wenn !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › Option …]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht ship_knows_wildcard › Option „"Vance. Rowan Vance."“]
 - `rowan_commons_seen` ← `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"Could I look through one of those binders?"“ › Option „"Wher…]; `georgie_game` (Tag 1, „Fährspiel gegen Georgie“) [Option „Play her.“]; `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [Option „"All right. Let's play."“ › wenn !flag_magnus_played]; +2
-- `met_jessica` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; +6
+- `met_jessica` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; +7
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
 
 **Entscheidungen des Spielers:**

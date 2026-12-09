@@ -4310,7 +4310,17 @@
    "text": "Patience — letting her set the pace of the evening",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_jessica_name",
+     "file": "93-talk-g4.js",
+     "day": 10,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „Take your time. I'm not in a hurry.“",
+     "note": "k64"
+    }
+   ]
   },
   "jessica_like_7": {
    "who": "jessica",
@@ -4470,7 +4480,7 @@
   "jessica_habit": {
    "who": "jessica",
    "cat": "habit",
-   "text": "'How lovely', which can mean three different things",
+   "text": "'How lovely', which can mean three different things. ADDRESS: she calls Rowan 'Mr. Vance', always and at every level of friendship (titles and surnames for nearly everyone; first names only for Georgie, Victoria and Pippa). It is upbringing, not coldness. Only when Rowan, with real affection (Friend, from Day 10), asks her to call him by his first name does she give in, and it costs her something; from then on she says 'Rowan' (flag jessica_calls_rowan)",
    "deep": false,
    "how": "",
    "sources": [
@@ -109779,6 +109789,25 @@
     }
    ],
    "added_by": "k63-eigenheiten"
+  },
+  "jessica_x_first_names": {
+   "who": "jessica",
+   "cat": "habit",
+   "text": "She calls almost everyone by title and surname. In her family a first name is not used but given, seldom, and never taken back; she gave Rowan his when he asked her for it.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "talk_jessica_name",
+     "file": "93-talk-g4.js",
+     "day": 10,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „Jessica. Please, call me Rowan.“ in ihrer Gesprächshülle, ab Tag 10 und Stufe Friend (Flag jessica_calls_rowan)",
+     "note": "k64: Spielgestalter 9.12.2026, Jessica sagt „Mr. Vance“ bis zu dieser Bitte"
+    }
+   ],
+   "added_by": "k64-jessica-name"
   },
   "ines_x_lisbon_card": {
    "who": "ines",

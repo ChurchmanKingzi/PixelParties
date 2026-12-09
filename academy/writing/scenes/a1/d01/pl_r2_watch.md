@@ -121,7 +121,7 @@ Wie Pause 1.
 - +plw2_eberhart-freddie — wenn nicht !!s.flags[id] (`plw2_eberhart-freddie`)
 - Rowan erfährt magnus_x_logs („He logs every game and number on his tablet, and finds it hard not to look at it.“) — wenn nicht !!s.flags[id] (`plw2_magnus-ashton`)
 - +plw2_magnus-ashton — wenn nicht !!s.flags[id] (`plw2_magnus-ashton`)
-- Rowan erfährt branden_x_plays_standing („He plays standing up and counts his turns out loud.“), jessica_habit („'How lovely', which can mean three different things“) — wenn nicht !!s.flags[id] (`plw2_branden-jessica`)
+- Rowan erfährt branden_x_plays_standing („He plays standing up and counts his turns out loud.“), jessica_habit („'How lovely', which can mean three different things. ADDRESS: she calls Rowan 'Mr. Vance'…“) — wenn nicht !!s.flags[id] (`plw2_branden-jessica`)
 - +plw2_branden-jessica — wenn nicht !!s.flags[id] (`plw2_branden-jessica`)
 - Rowan erfährt branden_x_ten („He is ten years old.“), branden_x_plays_standing („He plays standing up and counts his turns out loud.“), fiona_deck („Plays The Wheel (Cycling Demons).“) — wenn nicht !!s.flags[id] (`plw2_branden-fiona`)
 - +plw2_branden-fiona — wenn nicht !!s.flags[id] (`plw2_branden-fiona`)

@@ -93,25 +93,26 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | **fehlt** | | | | | |
 | evening1 | 1 | `Grund` | 28 | 6 | 1 | **0** | 6 Fakten |
-| day2 | 2 | `Grund` `spectral_lobby` `boutique` `cafeteria` | 70 | 12 | 0 | **0** | 4 Fakten |
-| classes | 3, 5 | `Grund` | 18 | 3 | 0 | **0** | 3 Fakten |
-| club_fair | 3–4 | `Grund` | 16 | 3 | 0 | **0** | 2 Fakten |
-| bonfire | 5–6 | `Grund` | 19 | 3 | 0 | **0** | 2 Fakten |
-| town | 6–7 | `Grund` | 20 | 3 | 0 | **0** | 4 Fakten |
-| beach | 7 | `Grund` | 18 | 3 | 0 | **0** | — |
-| week2 | ab 8 | `Grund` | 21 | 5 | 0 | **0** | 5 Fakten |
-| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 19 | 0 | 0 | **0** | 2 Fakten |
+| day2 | 2 | `Grund` `spectral_lobby` `boutique` `cafeteria` | 78 | 12 | 0 | **0** | 4 Fakten |
+| classes | 3, 5 | `Grund` | 20 | 3 | 0 | **0** | 3 Fakten |
+| club_fair | 3–4 | `Grund` | 18 | 3 | 0 | **0** | 2 Fakten |
+| bonfire | 5–6 | `Grund` | 21 | 3 | 0 | **0** | 2 Fakten |
+| town | 6–7 | `Grund` | 22 | 3 | 0 | **0** | 4 Fakten |
+| beach | 7 | `Grund` | 20 | 3 | 0 | **0** | — |
+| week2 | ab 8 | `Grund` | 26 | 5 | 0 | **0** | 5 Fakten |
+| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 21 | 0 | 0 | **0** | 2 Fakten |
 | ambient | — | `Grund` | 5 | 0 | 0 | **0** | 1 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
 | week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | **keine eigenen** | | | | |
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:528` (6 Zeilen):
+`93-talk-g4.js:532` (7 Zeilen):
 
-- [immer] ` + CAP(e.txt) + `, ` + e.when + `, Mr. Vance: ` + e.det + `. … I like to know things before they happen. It saves arriving surprised.
+- [immer] ` + CAP(e.txt) + `, ` + e.when + `, ` + JV(s) + `: ` + e.det + `. … I like to know things before they happen. It saves arriving surprised.
 - [immer] ), JE((s) => ` … + WHERE(s, "georgie") +
-- [immer] "Ranked play is very like a dinner party, Mr. Vance. Everybody wishes to be seated slightly higher than they deserve, and nobody may say so."
+- [immer] "Ranked play is very like a dinner party, … . Everybody wishes to be seated slightly higher than they deserve, and nobody may say so."
+- [immer] jessica_calls_rowan … "Rowan. Good. I have been saving a remark about Mr. Prospero's graph, and it is no use to me unheard."
 - [immer] "The Tower talks of nothing but the Battle Team, and nobody in the Tower is on it." A delicate shrug. "Weekdays at three in the Great Arena, I'm told. … . The …
 - [immer] ), JE((s) => ` … + WHERE(s, "ashton") +
 - [immer] "It is going to be a beautiful evening. I have decided so, and I am rarely contradicted by evenings."
