@@ -881,7 +881,7 @@ TALK("felix", "classes", [
   TXT("In the Design Lab Felix is inking a card frame with a brush the width of an eyelash, while a girl in pajamas sleeps upright at the next desk, over a cutting mat.", AT6("felix", "lab")),
   SAY("felix", "\"Wren. My designer. She hasn't slept since Sunday. I'm the only one she listens to about it, and only after midnight.\" He lowers his voice. \"First week of classes. The Lab smells of ink and panic. It's my favorite smell.\"", AT6("felix", "lab")),
   { when: AT6("felix", "lab"), ...LEARN("felix_5", "wren_1") },
-  TXT("Felix is on his knees on a backdrop the size of a sail, painting a volcano the color of a bruise. The paint is wet. It will be wet for days.", AT6("felix", "stage")),
+  TXT("Felix is on his knees on a backdrop the size of a sail, painting a volcano in a red he mixed himself and will not name. The paint is wet. It will be wet for days.", AT6("felix", "stage")),
   SAY("felix", "\"The theater club wanted 'dramatic'. I gave them a sunset nobody's ever seen. Gani will light it so it looks deliberate.\"", AT6("felix", "stage")),
   { when: AT6("felix", "stage"), ...LEARN("felix_2", "gani_1") },
   SAY("felix", "\"Lectures, yes. I sit at the back and draw the professor. It's the only way I remember what they said. Prof. Ashdown has the best profile for it. You can draw a whole argument in her eyebrows.\""),

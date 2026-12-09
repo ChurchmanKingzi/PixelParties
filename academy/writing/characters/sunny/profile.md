@@ -111,7 +111,7 @@ Sunny ist genau so fröhlich, wie sie wirkt, und das ist auch eine Disziplin: Si
   - Alle `ff_*`-Folgen außerhalb von `55-first-friday.js`.
 - **Widersprüche im Code:**
   - `meet_sunny`: „not on shift till Monday“ (gemeint ist Tag 8). `talk_sunny_day2` (Tag 2): „Lifeguard, day one of the job, officially!“, und am Strand (Tag 7) sitzt sie schon im Stuhl.
-  - `talk_sunny_day2`: Becken „seven till half nine at night, every day“; `talk_sunny_town`: „open till six on Saturdays“.
+  - `talk_sunny_day2`: Becken „seven till nine-thirty at night, every day“; `talk_sunny_town`: „open till six on Saturdays“.
   - `talk_sunny_post_placement` (nachmittags): „I unpacked by throwing“ (fertig). `talk_noor_evening1` (abends): „My roommate is still unpacking“.
 
 ## Beziehungen

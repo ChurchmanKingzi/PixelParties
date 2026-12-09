@@ -546,7 +546,7 @@ TALK("finnian", {
     TOPIC("finn_secret", "\"What's the pen in your jumper pocket?\"", [
       N("Finnian's hand goes to the pocket before he can stop it. For a while he doesn't answer. Then he takes it out and puts it on the table between you: an injector pen with Dr. Aydın's label on it."),
       Fi("\"I'm allergic.\" Very quiet. No laugh at all. \"To bees. Badly. One sting and I'd need that, and then the doctor, and then the ferry home.\""),
-      Fi("\"She took me in when nobody else would. Mam couldn't. Da wouldn't. Aunt Edda said 'send him', just that, two words. I'll not let her down by being the nephew who can't go near the bees.\""),
+      Fi("\"She took me in when nobody else would. Mom couldn't. Dad wouldn't. Aunt Edda said 'send him', just that, two words. I'll not let her down by being the nephew who can't go near the bees.\""),
       { choice: [
         O("\"You should tell her. I'll come with you, if you want.\"", [Fi("\"...Would you?\" He turns the pen over and over. \"Not today. Soon. When I've the words. Would you really come?\""), ME("\"Really.\""), { flag: "ws_finn_told" }, AFF("finnian", 2, "Offered to come with me")]),
         O("\"Your secret's safe with me.\"", [Fi("\"Thanks.\" He puts the pen back. \"Thanks. That's... yeah.\""), AFF("finnian", 1, "Kept my secret")])] },

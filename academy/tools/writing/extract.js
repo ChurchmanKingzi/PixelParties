@@ -5,6 +5,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..'), SRC = path.join(ROOT, 'src');
 const { load } = require('../lib');
+const C = require('./cards');
 
 // ── Einteilung der Szenen-Dateien ─────────────────────────────────────────────────────────────────────────────────────────
 // story:  erzählte Szenen mit Karte in writing/scenes/ (Makrostruktur)
@@ -121,6 +122,58 @@ function balanced(t, i) {
   return t.slice(i);
 }
 
+// Aufrufpfade vererben (innerhalb einer Erzähleinheit): Eine Szene, die nur über { scene: X } aus einer anderen Szene DERSELBEN
+// Szenenkarte erreicht wird, läuft nur unter der Bedingung dieses Aufrufs (z. B. dock_cases_lost nur nach dem Sprung „wenn nicht
+// !ferry_table_lost“ in dock_consequences, Karte ferry_docks). Die Bedingung wird allen Wirkungen, Zeilen, Auswahlen und Duellen der
+// aufgerufenen Szene vorangestellt; unbedingt bleibt sie nur, wenn mindestens ein Aufruf ohne Bedingung aus einer selbst unbedingten
+// Szene kommt. Zwei Aufrufe derselben Szene, die sich nur in „wenn X“ / „wenn nicht X“ am Ende unterscheiden, gelten zusammen als
+// unbedingt. Wurzeln (Pfad wie bisher, über „sicher“ entscheidet die Karte): Szenen mit eigenem Auslöser (Ereignis, Platz auf der
+// Karte), ohne Aufrufer, ohne Karte, mit Aufruf aus einer Hülle (99-talk-route.js) oder aus einer anderen Karte.
+function inheritCallPaths(scenes, unitOf) {
+  const unit = (id) => unitOf[id] || null;
+  const root = (s) => !unit(s.id) || s.events.length || s.places.length || !s.callers.length
+    || s.callers.some(c => !scenes[c] || scenes[c].kind === 'wrap' || unit(c) !== unit(s.id));
+  const neg = (a, b) => a === 'wenn nicht ' + b.slice(5) && /^wenn /.test(b);
+  const merge = (paths) => {     // Pfade eines Aufrufers: Gegenstücke „wenn X“ / „wenn nicht X“ am Ende zusammenlegen
+    let ps = paths.map(p => p.slice());
+    for (let again = true; again;) {
+      again = false;
+      for (let i = 0; i < ps.length && !again; i++) for (let j = 0; j < ps.length && !again; j++) {
+        const p = ps[i], q = ps[j], n = p.length;
+        if (i === j || !n || q.length !== n || !neg(p[n - 1], q[n - 1])) continue;
+        if (p.slice(0, -1).some((x, k) => x !== q[k])) continue;
+        ps = ps.filter((_, k) => k !== i && k !== j).concat([p.slice(0, -1)]); again = true;
+      }
+    }
+    return ps;
+  };
+  const ip = {};
+  for (const s of Object.values(scenes)) if (root(s)) ip[s.id] = [];
+  for (let changed = true, round = 0; changed && round < 50; round++) {
+    changed = false;
+    for (const s of Object.values(scenes)) {
+      if (root(s)) continue;
+      let best = null;
+      for (const cid of s.callers) {
+        if (ip[cid] == null) continue;
+        for (const cp of merge(scenes[cid].calls.filter(c => c.to === s.id).map(c => c.path))) {
+          const p = ip[cid].length || cp.length ? ip[cid].concat(['über ' + cid], cp) : [];
+          if (!best || p.length < best.length) best = p;
+        }
+      }
+      if (best && (ip[s.id] == null || best.length < ip[s.id].length)) { ip[s.id] = best; changed = true; }
+    }
+  }
+  for (const s of Object.values(scenes)) {
+    const p = ip[s.id]; if (!p || !p.length) continue;
+    s.inherited = p;
+    for (const x of s.fx) x.path = p.concat(x.path);
+    for (const x of s.lines) x.path = p.concat(x.path);
+    for (const x of s.choices) x.path = p.concat(x.path);
+    for (const x of s.duels) x.path = p.concat(x.path);
+  }
+}
+
 let CACHE = null;
 function index() {
   if (CACHE) return CACHE;
@@ -145,6 +198,7 @@ function index() {
     if (t.places.length < 12 && !t.places.some(p => p.lid === lid && p.who === (o.sprite || ''))) t.places.push({ lid, who: o.sprite || '', label: o.label || '' });
   }
   for (const s of Object.values(scenes)) for (const c of s.calls) if (scenes[c.to] && !scenes[c.to].callers.includes(s.id)) scenes[c.to].callers.push(s.id);
+  { const unitOf = {}; for (const c of Object.values(C.readCards())) for (const id of c.covers) unitOf[id] = c.id; inheritCallPaths(scenes, unitOf); }
   // Fundstellen aus dem Wissenskatalog (von Hand gepflegte Tage/Zeiten)
   for (const [key, f] of Object.entries(kn.facts)) for (const s of f.sources || []) {
     const t = scenes[s.scene]; if (!t) continue;
@@ -221,4 +275,6 @@ function when(s) {
   return null;
 }
 
-module.exports = { balanced, index, fxText, when, KIND, ROOT, SRC };
+function reset() { CACHE = null; }
+
+module.exports = { balanced, index, reset, fxText, when, KIND, ROOT, SRC };

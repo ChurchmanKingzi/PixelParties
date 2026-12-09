@@ -91,7 +91,7 @@ Woche 2 bis 4 erzählen die Annäherung von außen: Woche 2 der Mann, der Hilfe 
 - [ ] Keine Stufe prüft `BOND(s, "viktor")`: Begrüßungen nach Stufe staffeln (siehe Profil-Dialogproben); Friendly-Fassung ab `chat_viktor_done`.
 - [ ] Woche 2 kennt das Seil nicht: Zweige für `umb_rope_held` gegen `umb_viktor_wrist` gegen keins (FREETIME.md Regel 3 nennt genau dieses Beispiel).
 - [ ] Woche 3 und 4 haben keine eigenen Zeilen: Tagesbedingungen `s.day >= 15` / `>= 22` mit den Arc-Flags oben.
-- [ ] Bootshaus 18–20 ab Tag 15 (`umb_boat`) als Gesprächsort registrieren; heute sagt der Vorrat „Evenings … by the pool“ (passt weder zur Bibel noch zum Bootshaus).
+- [ ] Bootshaus 18–20 ab Tag 15 (`umb_boat`) als Gesprächsort registrieren; der Vorrat sagt abends jetzt Mamas langer Tisch bzw. ab Tag 15 das Bootshaus (früher „by the pool“, passte weder zur Bibel noch zum Bootshaus).
 - [ ] `viktor_11` (Eloise) und `viktor_e4` haben keinen Freetime-Zugang: Wochenend-Vormittag am Wasserfall, Tag 13/14 und 20/21.
 - [ ] Rowan hat Fälle gehört (`viktor_case_*`): Option „"You never finished Ashbeck."“ → er nennt das eine Detail, das zählt, nie das Ende. Bonus, wenn Leona dabei ist (`rel_leona_viktor`).
 - [ ] `or_viktor_keeper` (er kannte den Rundgang-Takt des Leuchtturmwärters) und `or_viktor_ridgepath` sind ungelesen: in Woche 2 eine Zeile „Keeper walks at nine and at two. You noticed too.“

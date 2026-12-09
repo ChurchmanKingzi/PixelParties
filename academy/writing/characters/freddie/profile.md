@@ -86,7 +86,7 @@ Freddie Camara ist das Mädchen, das kopfüber über der Heckreling hängt und e
   - Kasse im Campus Store ab fünf (Vorrat); Tide Pools bis fünf.
 - **Flags, auf die künftiger Text reagieren MUSS:** `freddie_held_jacket` (Anrede), `freddie_jumped` (Sprung, Atemstreit), `freddie_swim_in` und `talk_freddie_swim_deal` (Umrundung zugesagt: in Woche 2–4 einlösen oder ausdrücklich verschieben), `tf_together` / `tf_stage`.
 - **Ungelesene Flags als Anknüpfung:** `freddie_gave_arrows` (nach Rowans Sieg im Fährduell schenkte sie ihm Aquatic Arrows: „Promise me you'll mostly just look at it.“ → in einer späteren Partie spielt er sie, und sie ist empört und entzückt), `freddie_gift_refused`, `freddie_talked_down` (Rowan hat ihr den Sprung am Heck ausgeredet: „I'm leaving you with a very strong opinion of me.“ → sie zieht ihn damit auf, z. B. am Felsen: „You're not going to talk me down off this one, are you?“), `fullname_freddie`, `deck_remark_freddie`, `deck_skipped_freddie`, `chal_freddie_no`, `rel_sunny_freddie`, `rel_teobalt_freddie`, `tf_freddie_knows_towel`.
-- **Widersprüche, nicht weiterführen:** Vorrat „Morning swim … half past seven till nine“ gegen 06:40 / „twenty to seven“ (`freddie_x_morning_swim`, `tf_*`). Neue Texte: 06:40 zur Boje, danach länger. „color of a bruise“ (town) nicht wieder aufgreifen.
+- **Widersprüche, nicht weiterführen:** Morgenschwimmen 06:40 zur Boje (`freddie_x_morning_swim`, `tf_*`; der Vorrat sagt jetzt „twenty to seven, out to the buoy and back“). Neue Texte: 06:40 zur Boje, danach länger. „color of a bruise“ (town) nicht wieder aufgreifen.
 
 ## Beziehungen
 - **Teobalt:** der Erste, der ihre Fakten aufschreibt. Sie bringt ihm das Verlieren bei und das Meer. Ab `tf_together` öffentlich und unkompliziert, von ihrer Seite.

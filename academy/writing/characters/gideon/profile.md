@@ -38,7 +38,7 @@ Gideon ist neunzehn, trägt weiße Handschuhe und den Namen einer Firma, die es 
 - **Spitzel** (`gideon_secret`): Prepaid-Telefon, „sir“, Ziele: Viktors Karten, Inyas Donnerstage, Chucks Seekiste, das Archiv, Santángels Labor. Am Tag 14 meldet er Marrow Inyas Identität und deutet sie ihr gegenüber an. In Akt 1 höchstens Anni's Beobachtung „hours not in any timetable“ und die zwei Abschriften (`gideon_8`, ohne Erklärung). Kein Telefon auf der Bühne vor Akt 2.
 - **Die Handschuhe:** Seine Hände schwitzen. Er sagt „manners“ (`gideon_x_gloves_reason`). Neu (Vorschlag) `gideon_x_sweats`: erfahrbar ab Friend, nur durch Beobachtung (er zieht sie zum Mischen aus und wischt die Handflächen an der Hose ab, wenn er glaubt, keiner schaut).
 - **Die Geige** (`gideon_9`): ungeöffnet im schmalsten der vier Koffer. Hintergrund offen; Vorschlag: Sein Vater hat sie bezahlt, als noch Geld da war. Ab Friend als Frage erlaubt, Antwort erst Trusted.
-- **Fiona:** verborgener Schwarm (nur `05-helpers.js`, nicht in der Bibel). Er zeigt sich nur darin, dass er sie nie ansieht und ihre Bewunderer verhöhnt (Sammy, „the cove's witch“). Nie aussprechen; höchstens Rowan bemerkt es (bonfire: `gideon_x_edge_of_light`; tod: „to the far wall“).
+- **Fiona:** verborgener Schwarm (`05-helpers.js`; Bibel `crush: "fiona"` mit `crushNote`). Er zeigt sich nur darin, dass er sie nie ansieht und ihre Bewunderer verhöhnt (Sammy, „the cove's witch“). Nie aussprechen; höchstens Rowan bemerkt es (bonfire: `gideon_x_edge_of_light`; tod: „to the far wall“).
 - **Grenze:** Act 1 kein Wort zum Visitor (Kanon v2: Gideon wird in Akt 2 später möglicherweise selbst Wirt).
 
 ## Wünsche und Ängste

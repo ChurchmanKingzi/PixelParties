@@ -258,7 +258,7 @@ const EVE = (function () {
   const STAFF = new Set(["camille", "odalys", "rox", "hana", "ashdown", "vivienne", "santangel", "helical", "blum", "vicar", "chuck", "silas",
     "dex", "mika", "josie", "selene", "oru", "abel", "marrow", "isolde", "rex"]);
   const NIGHT = { camille: 1440, josie: 1440, tavita: 1410 };                    // Nachtdienst: Krankenstation, Tresen, Laternenrunde
-  const KIDS = { branden: [1140, 1140], georgie: [1200, 1230] };               // Branden (10) und Georgie (14) gehen früh hinein
+  const KIDS = { branden: [1140, 1140], georgie: [1140, 1170] };               // Branden (10) und Georgie (14) gehen früh hinein (Thandi: Georgie „in bed by eight“)
   const COMMONS = ["commons_beach", "commons_room", "commons_kitchen", "commons_laundry", "commons_shore", "bonfire_pit"];
   const HOMEZONE = { c: COMMONS, a: COMMONS, r: ["rare_lobby", "rare_common_room"], s: ["spectral_lobby", "spectral_terrace", "cliff_path"] };
   const EVENING_PLACES = ["bar", "night_market", "cafe", "main_street", "harbor", "festival_grounds", "boutique", "inn", "spectral_terrace", "rooftop_garden"];
@@ -399,7 +399,7 @@ const LOCKS = {
     : "The lighthouse door is locked. VISITORS CLIMB BY THE KEEPER'S LEAVE. No keeper in sight."],
   spectral__0: [NEVER, "Spectral Tower. BY INVITATION, the sign says, and the concierge behind the glass looks as if he means it."],
   umbra__0: [NEVER, "Umbra House is a building site behind a steel fence: RESTORATION WORKS · NO UNAUTHORIZED ENTRY. On the old gate, the old notice: STRUCTURAL DAMAGE · NO ENTRY · BY ORDER."],
-  umbra__1: [NEVER, "The Old Observatory is padlocked. ASTRONOMY CLUB · CLEAR WEDNESDAYS."],
+  umbra__1: [NEVER, "The Old Observatory is padlocked. A card in the door: ASTRONOMY CLUB · OPEN NIGHT ON THE NOTICEBOARD."],
   radio__0: [NEVER, "A relay hut with a padlock and a warning sign. Nothing in there for me."],
   radio__1: [NEVER, "A store room, padlocked. Nothing in there for me."],
   ruins__0: [NEVER, "The gate in the rock doesn't open. It doesn't even look like it was meant to."],

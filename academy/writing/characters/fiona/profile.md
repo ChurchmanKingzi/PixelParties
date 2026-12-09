@@ -170,7 +170,7 @@ Fiona Blackwood ist die Tochter eines Bestattungshauses aus Hollowcliff, die aus
 - **Gideon (ab Tag 10, verdeckt):** Er ist unhöflich zu allen in ihrer Nähe und hat nie direkt mit ihr gesprochen. „They are usually wearing white.“ (`talk_fiona_day2`).
 - **Marit (ab Tag 5):** Rivalinnen im Auftreten. Fiona hält sie für „all footlights“ und geht trotzdem zu jeder Probe.
 - **Nathan:** Er hat sie am ersten Tag gefragt, ob sie krank sei oder „doing it on purpose“. Er findet sie urkomisch, sie traut ihm nicht – lacht aber über seinen Bauchklatscher (`talk_fiona_beach`).
-- **Später, mit Bibel-Startdatum:** Pippa ab Tag 8, Selene ab Tag 12, Oru ab Tag 13. Camille erst ab Tag 41, in Akt 1 nicht.
+- **Später, mit Bibel-Startdatum:** Pippa ab Tag 8, Selene ab Tag 12, Oru ab Tag 20 (zweiter Nachtmarkt). Camille erst ab Tag 41, in Akt 1 nicht.
 - **Kleine Bindungen:** Branden und Baylee (Brief und Babysitting, `tod_invite`), Georgie (der Absagebrief), Trixie (der perfekte Schrei).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->

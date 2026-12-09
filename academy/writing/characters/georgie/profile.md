@@ -38,7 +38,7 @@ Georgie ist vierzehn, weit weg von zu Hause und wird als Kind geschrieben: klug 
 
 ## Geheimnisse
 - **Mutter starb, als Georgie sieben war** (Bibel). Weiß auf der Insel vermutlich nur die Verwaltung; Pippa ahnt es. Nur Trusted, nur von ihr selbst, nie als Druckmittel oder Szene der Rührung; ein Satz, dann zurück zu etwas Kleinem.
-- **Der Vater am Funk** (`georgie_6`): Fernfähren-Ingenieur im Norden, ruft donnerstags an, wenn das Schiff nahe einem Mast ist (week2, AFFV 5). Er brachte ihr das Spiel über die Funkverbindung bei; es ist ihre gemeinsame Sprache. Dazu `georgie_x_anime` (eine Folge je Anruf, Drachen zählen doppelt; bisher nur über Bex gelernt) und `georgie_x_dad_says`.
+- **Der Vater am Funk** (`georgie_6`): Fernfähren-Ingenieur im Norden, ruft donnerstags an, wenn das Schiff nahe einem Mast ist (week2, ab Friend: `BONDV("georgie", 2)`; Bibel „once she is a Friend“). Er brachte ihr das Spiel über die Funkverbindung bei; es ist ihre gemeinsame Sprache. Dazu `georgie_x_anime` (eine Folge je Anruf, Drachen zählen doppelt; bisher nur über Bex gelernt) und `georgie_x_dad_says`.
 - **Siege = Anrufe** (`georgie_5`, offen). Das tiefste Geheimnis, das sie selbst nicht als solches erkennt. Erst Trusted und dann nur als Frage, die sie stellt, nicht als Erklärung. Niemand „löst“ es in Akt 1.
 - **Die Kiste mit geschenkten Karten** (`georgie_8`, offen). Sie spielt sie nie, damit sie nicht verloren gehen. Rowans Dragonegg-Fall (unten, Kontinuität) macht das brisant.
 - **Noch nie eine Geburtstagsfeier mit Gleichaltrigen** (`georgie_7`, offen). Pippa und Jessica wissen es; Georgie selbst sagt es nicht. Ab Tag 25 sichtbar (Kalender `bday_georgie`, Tag 32).
@@ -57,8 +57,8 @@ Georgie ist vierzehn, weit weg von zu Hause und wird als Kind geschrieben: klug 
 
 ## Haltung zu Rowan nach Stufe
 - **Stranger (≤25):** höflich, leise, fragt um Erlaubnis; redet über Lage und Uhrzeiten (Board, Clubs, wer wo ist). Gute Optionen: still dabeisitzen, nach einem Spielzug fragen, ihr eine Alternative zum „sorry“ geben. Fehlgriffe: Alter/Größe necken (−1), Maskottchen/Ruhm (−1), Ember ohne Fragen anfassen (−1), „genius“ (−1).
-- **Friendly (26–50):** sie hält ihm einen Platz frei, erzählt vom Vater (Donnerstag), fragt ihn Verben ab. Neue Optionen: sich von ihr ein verlorenes Spiel erklären lassen (Ereignis `georgie_e2`), sie nach Dunkelheit zum Spectral-Eingang begleiten (zählt zu `georgie_e2`), ihr bei Sprachen helfen ohne vorzusagen.
-- **Friend (51–75):** Ember bewertet seine Züge (Bibel `georgie_e2`), die Pudding-Skala, kleine eigene Witze. Sie fragt ihn um Rat, was man zu Pippas Geburtstag schenkt (Tag 28) und ob ihre Karte „babyish“ ist. Option: ihr ein Ernstspiel als Geschenk anbieten (Kalender Tag 32).
+- **Friendly (26–50):** sie hält ihm einen Platz frei, fragt ihn Verben ab. Neue Optionen: sich von ihr ein verlorenes Spiel erklären lassen (Ereignis `georgie_e2`), sie nach Dunkelheit zum Spectral-Eingang begleiten (zählt zu `georgie_e2`), ihr bei Sprachen helfen ohne vorzusagen.
+- **Friend (51–75):** sie erzählt vom Vater (Donnerstag, `georgie_6`); Ember bewertet seine Züge (Bibel `georgie_e2`), die Pudding-Skala, kleine eigene Witze. Sie fragt ihn um Rat, was man zu Pippas Geburtstag schenkt (Tag 28) und ob ihre Karte „babyish“ ist. Option: ihr ein Ernstspiel als Geschenk anbieten (Kalender Tag 32).
 - **Trusted (76–100):** sie sagt Dinge zuerst, auch Unangenehme; fragt, ob er bliebe, wenn sie verlöre. Rowan ist für sie „one of the people“ (Akt 2: `georgie_e3`). Keine Vertraulichkeit, die ein Erwachsener nicht auch sehen dürfte.
 
 ## Wissenstore

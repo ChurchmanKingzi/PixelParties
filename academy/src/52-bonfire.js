@@ -117,7 +117,7 @@ scene("bf_light", {
   background: "bonfire_pit",
   steps: [
     flagAll("bf_light_done"),
-    { text: (s) => (s.minutes <= HM(18, 50) ? "A quarter to seven." : "Nearly seven, and late, by Teobalt's face.") + " The sun has gone down behind the headland, and the cove has turned the color of a bruise." },
+    { text: (s) => (s.minutes <= HM(18, 50) ? "A quarter to seven." : "Nearly seven, and late, by Teobalt's face.") + " The sun has gone down behind the headland, and the cove has gone the gray-violet of a mussel shell." },
     { show: "odalys" },
     { text: "Mama Odalys comes down the row in her apron with a box of kitchen matches and a tea towel over one shoulder, as if lighting a fire the size of a bungalow were simply the next thing on a list after the rice." },
     SAY("odalys", "\"Twelve years I light this fire. Twelve years nobody burns down. You know why? Because I light it, and I say who stands where.\""),

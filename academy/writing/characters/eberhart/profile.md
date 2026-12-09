@@ -71,7 +71,7 @@ Eberhart ist der breite Junge mit der Narbe, der auf dem Vordeck fremde Koffer r
 - **Insel (`isle_eberhart`):** 610 Schritte zu den Domes; Mikoto „Ebi“; „One does not change the draw because the opponent talks“; „you may tell me which person“ (wer Mikoto verspottet).
 - **Placements:** 3–0: Park (R1), Miss Camara, die summte (R2, „not unpleasant“), Aldane (R3, „very nearly reached the wall first“). Die Stühle sind zu niedrig; der Floor Judge schrieb es auf.
 - **Freetime Woche 1:**
-  - evening1: prüft das Tor um zehn; Mikotos Kreidelinie, „I step over it with care“; „I sleep at nine“.
+  - evening1: prüft das Tor um zehn; Mikotos Kreidelinie, „I step over it with care“; „I sleep at a quarter past ten“ (nach der Torprüfung um zehn).
   - day2: „Near the top of the bottom“; heute niemand gefordert, nur beobachtet; „ask properly after the first week“.
   - classes: Delgado (Präsentation „should have been sixty“), Santángel ruft nach Rang auf, Ashdown/Lore schlecht.
   - club_fair: kein Fechtklub, „I declined presence“, Frühjahr.
