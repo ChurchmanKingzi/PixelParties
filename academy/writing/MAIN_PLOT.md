@@ -111,7 +111,7 @@ Erste Lore-Stunde: Professor Ashdown ruft die Namen auf Papier auf. Bei „Hale�
 Festgelegt:
 Auf jedem Pfad, wenn die Szene läuft:
 - Ashdown führt als Einzige ein Papierregister, jede Woche ("You'll find I'm the only one who does."); Feldweste, Bleistift im Haarknoten und ein zweiter hinterm Ohr. 38 Leute im Saal (Rowan schreibt als Einziger von Hand).
-- Reihenfolge im Register (kanonisch): Abernathy ("HERE!", Nathan), Al-Sayed (Noor, "Present" auf die halbe Sekunde), Bell, Blackwood, Fullington, Hale, Halvorsen (Baylee, antwortet eine Zeile zu spät und dann laut noch einmal), Helical …, Vance.
+- Reihenfolge im Register (kanonisch): Abernathy (Cas, "Present and accounted for" in Sendestimme, dann leise "…here."), Al-Sayed (Noor, "Present" auf die halbe Sekunde), Bell, Blackwood, Fullington, Hale, Halvorsen (Baylee, antwortet eine Zeile zu spät und dann laut noch einmal), Helical …, Vance.
 - Bei „Hale“ hält ihr Bleistift einen Fingerbreit über dem Papier an; „Hale, V.“; Viktor sitzt in der hintersten Ecke, sie sieht als Einzige bei ihm nicht auf und liest den nächsten Namen zu schnell. Nach der Stunde ist Viktors Platz leer, niemand hat ihn gehen sehen.
 - Vortragszitate: "Flavor text is evidence. Weigh it like evidence. The Founder's tales are evidence too. Of what the Founder believes." · "The surface mosaics are decorative. Probably. That's the published view, and it's the one in the exam." · "The island keeps its own counsel. So should a good historian, until she has two sources." Folie: Mosaik vom Ruinenfeld, eine Figur mit breitem Hut und Stab. Trixies Käfer entkommt, Hedda fragt nach dem Fisch.
 - Setzt `umb_lore_attended`, `umb_rollcall_done`; Ende 10:31 am Quad.
@@ -142,7 +142,7 @@ An einem späteren Werktag dieselbe Runde, dasselbe Schulterdrehen am Nordende, 
 
 Festgelegt:
 - Läuft frühestens am Tag nach `umb_vicar_walk`, einmal; setzt `umb_vw2`.
-- Gruß: "Mr. Vance. Twice in a week. … Keep it up." (die Zeile sagt „in a week“ unabhängig vom Abstand).
+- Gruß: "Mr. Vance. Twice in a week. … Keep it up." (höchstens sechs Tage nach dem ersten Rundgang, `umb_vw_day`; später "Mr. Vance. Again.").
 - Hat Rowan schon gefragt (`umb_vw_asked`): "Positions do not move, Mr. Vance. That is what makes them positions. … You asked me that already. I remember who asks me things." → vicar −1.
 - Hat er noch nicht gefragt (aber kennt das Haus): dieselbe Antwort wie beim ersten Mal, `umb_vw_asked`, `vicar_dislike_3`, vicar −1.
 - Die Kanzlerin merkt sich, wer sie nach Umbra House fragt.
@@ -401,8 +401,8 @@ Festgelegt:
 - Im Leuchtturm an eigenem Haken: ein Eisenring mit einem Dutzend alter Schlüssel, dazu ein Messingschlüssel mit Papieranhänger 9, blank gegriffen, und ein kurzer schwarzer Steinschlüssel, quadratisch im Querschnitt. "Them's for the house on the ridge. … The crew's got the outside. The inside's locked, and the locks are mine." → `silas_x_key_nine`.
 - Fragen: „What's the nine for?“ → "A room." · „And the black one?“ → "Found it." · nach dem Ring greifen → "No." `umb_reached_ring`, −1 · Ölkanne tragen und warten → +1 (Silas steckt den Ring in die Manteltasche).
 - Am Haus: Gerüst leer (Trupp ab 15 Uhr fort), Dach gerade, Wände lotrecht, die Arbeiter schleifen statt zu reparieren, Vorhang oben noch zurückgebunden. Silas prüft das neue Stahltor und ölt dann auf dem guten Knie das alte schwarze Vorhängeschloss und jedes Kettenglied, "the way you'd see to a horse"; er sieht nie zum Haus hinauf. → `silas_x_oils_umbra_locks`.
-- Mit `umb_rattled`: "Somebody had their hands on this gate a while back. Rattled it." – „That was me.“ → "Aye. … Don't." `umb_owned_rattle`, +1; „Not me.“ → `umb_lied_silas`, −1; Schweigen.
-- Mit `umb_rope_held`: "The boy in five. With the rope. You go out with him?" – „Once.“ → +1; „No.“ (Lüge) → lange Stille, "Tell him the north ridge is rotten after dark." `umb_ridge_said`, `umb_lied_silas`, −1. Ohne Seil: „No.“ (wahr) oder „Ask him.“ ("I might."), dann "Tell him the north ridge is rotten after dark. Tell anybody." (`silas_7`).
+- Mit `umb_rattled`: "Somebody had their hands on this gate a while back. Rattled it." – „That was me.“ → "Aye. … Don't." `umb_owned_rattle`, +1; „Not me.“ → `umb_lied_silas`, `umb_lied_silas_lock`, −1; Schweigen.
+- Mit `umb_rope_held`: "The boy in five. With the rope. You go out with him?" – „Once.“ → +1; „No.“ (Lüge) → lange Stille, "Tell him the north ridge is rotten after dark." `umb_ridge_said`, `umb_lied_silas`, `umb_lied_silas_boy`, −1. Ohne Seil: „No.“ (wahr) oder „Ask him.“ ("I might."), dann "Tell him the north ridge is rotten after dark. Tell anybody." (`silas_7`).
 - Silas weiß also, dass Viktor mit Seil nachts unterwegs ist.
 - Ohne Lüge und ohne Griff zum Ring, an der Sternwarte: "You carry a can without asking what's in it. … I row out to Gull Rock some Sundays, when the sea's flat. Seals. There's room in the boat." → `umb_silas_rows` (wird nirgends gelesen; Gull Rock läuft stattdessen über Saoirse, `umb_boat`).
 - Setzt `umb_locks_done`. Notiz: Silas verwahrt die Umbra-Schlüssel getrennt vom Gürtelring am Haken im Leuchtturm.
@@ -489,7 +489,7 @@ Teobalt ist neuerdings Delegierter und hat eine Box mit Akten bekommen. Im Counc
 
 Festgelegt:
 - Werktags Tag 12–23, 12:00–17:30 im Council Chamber bzw. ab 13:00 am Brunnen auf dem Quad; nur mit `met_teobalt` und wenn Rowan von Umbra House weiß. Einmal (`umb_teobalt_list`).
-- Teobalt ist Ratsdelegierter "Since Friday" (Box File, Schlüssel zu einem leeren Schrank). (Die Zeitangabe ist an Tag 12 und Tag 19 schief: Tag 12 ist selbst ein Freitag, an Tag 19 wäre „the Friday before last“ Tag 5.)
+- Teobalt ist Ratsdelegierter seit Freitag, Tag 12 (Box File, Schlüssel zu einem leeren Schrank): an Tag 12 "Since this morning", Tag 13–18 "Since Friday", Tag 19 "A week today", danach "Since the Friday before last". Er begrüßt Rowan mit "Rowan." (nicht „Vance“).
 - Der Rat führt eine Akte zu jedem Gebäude (Bootshaus, Fahrradschuppen …), zu Umbra House nichts, "As if it weren't on the campus". Haushalt der Grounds jährlich: "RIDGE PROPERTY — LOCKS AND PAINT", neun Jahre lang. Dieses Jahr darunter in anderer Tinte: "RESTORATION WORKS. No figure. Just: to be met by the Founder, personally." Das Gerüst hat auch keine Akte. → `teobalt_x_no_umbra_file`, `teobalt_x_unexplained_list` (die Liste ist lang, Umbra steht nicht oben).
 - Mit `vars.or_umbra_pick = "rarity"` (Rowans Frage bei der Tour, Dienstag Tag 2): "You asked the right question on Tuesday, on the tour."
 - „Who signs that line?“ → "The Chancellor's office. Initials only." teobalt +1. „Who does the painting?“ → dieses Jahr der Festlandtrupp, die acht Jahre davor niemand ("Not my ridge."); "Somebody is buying oil for the locks." „Leave it, Teobalt.“ → "It's on the list. Things on the list don't leave."
@@ -548,7 +548,7 @@ Festgelegt:
 Am Abend von Tag 15 (sonst Tag 17) sitzt Viktor mit Seil und Planrolle auf den Stufen von Bungalow 5: „Tonight. The ruins field. I need somebody to hold a lamp who won't talk to it.“ Rowan sagt zu, fragt erst, was man nachts sieht, oder lehnt ab.
 
 Festgelegt:
-- Nur mit `viktor_trust`, `umb_rope_held` oder `umb_covered_viktor`, ohne `viktor_cut_off`, Tag 15 oder 17, 17:30–21:30 in den Commons; einmal (`umb_ruins_asked`; wer an Tag 15 ablehnt, wird an Tag 17 nicht erneut gefragt).
+- Nur mit `viktor_trust`, `umb_rope_held` oder `umb_covered_viktor`, ohne `viktor_cut_off`, Tag 15 oder 17 (auf dem Handgelenk-Pfad, ohne `umb_rope_held`, nur Tag 17), 17:30–21:30 in den Commons; einmal (`umb_ruins_asked`; wer an Tag 15 ablehnt, wird an Tag 17 nicht erneut gefragt).
 - Im Handgelenk-Fall: "One hand for the pencil. One for the paper. None left for the light."
 - „What can you see at night that you can't see by day?“ → "Shadows. … Lamp on the ground, from the side, and every tile stands up out of the grass. In daylight they lie down flat and pretend to be gravel." (`umb_ruins_q`).
 - Zusage → "Ten. Behind five. … Boots. A sweater; it's cold up there by three. Nothing that rattles. Don't tell Ed." `umb_ruins_yes`, `vars.umb_ruins_day`. Absage → `umb_ruins_no`, ohne Kränkung.
@@ -662,9 +662,9 @@ Auf jedem Pfad (wenn die Szene läuft):
 Je nach Wahl:
 - J. Hart erkennen (mit `umb_mulligan_sign`): "She pours me doubles. She tears up my tab, every time. She's never once said why." → `josie_x_umbra_first_year`, `umb_sc_jhart`, +1. Sonst bleibt der Name für Rowan leer.
 - Duellraum mit Courier-Index: "'House cup: Umbra take the stone table.' … You're standing next to the stone table." Brett lesen: Gewinnzug im nächsten Zug, nie gespielt.
-- Jacke vom Haken nehmen → "Put it back. We don't take." Rowan hängt sie exakt zurück → `umb_took`, −2. (Achtung: `umb_door` behandelt `umb_took` dagegen so, als fehle die Jacke noch – Widerspruch im Code.)
+- Jacke vom Haken nehmen → "Put it back. We don't take." Rowan hängt sie exakt zurück → `umb_took`, −2. In `umb_door` hängt sie noch genau so, und Rowan kann es Silas gestehen.
 - Tür 9: Scharniere frisch geölt, staubfrei ("Oiled. Somebody counts them." `umb_hinges_oiled`); Schlüssel: "The keeper. On an old ring by his door at the light. Tag nine, worn bright. I've seen it through his window."; Hand auf den Fleck ("Somebody has stood here a great many times, deciding whether to go in.").
-- Schlussworte an Bungalow 5: drin und nichts genommen → "You didn't take anything. Good."; Jacke → "Next time. Nothing in them."; Wache → "Next time you come in."
+- Schlussworte an Bungalow 5: drin und nichts genommen → "You didn't take anything. Good."; Jacke → "You put it back. … Keep them in your pockets next time."; Wache → "Next time you come in."
 
 Nicht aufgeklärt: wer die Tür 9 berührt und die Scharniere ölt (Silas, `umb_door`), was dahinter ist. Kein Spuk: alles hat eine menschliche Erklärung (Viktor sucht, Silas ölt). Rowan betritt das Haus in Bewegung III nur dieses eine Mal (F1).
 
@@ -780,7 +780,7 @@ Vorher je nach Wahl (eine Station): Okular mit Noor und Georgie (Noor: "the ligh
 
 Mit `viktor_trust` (ohne `viktor_cut_off`):
 - Viktor packt die Reling: "That's not me. … I'm here." (`viktor_x_not_him`). Rowan denkt an den blanken Schlüssel 9 bzw. die geölten Scharniere (wenn bekannt).
-- „Tomorrow night. I'm coming.“ → war Rowan drin (`umbra_entered`): "Movie night's at eight. We go after. Half past ten. Behind here. … Bring nothing that rattles." `umb_door_pact`, +1. Sonst lehnt Viktor ab ("You've kept watch at a shutter. … Not your first time." bzw. "You've never been inside. The first time isn't going to be this."), `umb_door_declined`: "I'll tell you what's behind it. If anything is."
+- „Tomorrow night. I'm coming.“ → war Rowan drin (`umbra_entered`): "The row's quiet by ten. We go after. Half past ten. Behind here. … Bring nothing that rattles." `umb_door_pact`, +1. Sonst lehnt Viktor ab ("You've kept watch at a shutter. … Not your first time." bzw. "You've never been inside. The first time isn't going to be this."), `umb_door_declined`: "I'll tell you what's behind it. If anything is."
 - „Ask Mr. Grieve. In daylight.“ → "He'd say no. He'd say it in daylight." `umb_suggested_silas`.
 - „Tell Tavita.“ → "Then don't come." Zurücknehmen (−1) oder wirklich zu Tavita gehen: "Thank you for telling me, bro. … It's Mr. Grieve's lock. I'll tell Mr. Grieve. Go to bed." → `umb_told_tavita`, `viktor_cut_off` (Viktor sieht Rowan nicht mehr an, für den Rest des Arcs), tavita +1. Rowan liegt wach: "It was the right thing, and he isn't ever going to forgive me for it."
 - „Leave it, Viktor.“ → "Nine years I've left it." `umb_said_leave`. Schweigend daneben stehen → +1.
@@ -820,8 +820,8 @@ Auf jedem Pfad (wenn die Szene läuft):
 
 Je nach Wahl:
 - Vor der Tür: Hand auf die Schulter (+1); „Knock.“ → Viktor klopft zweimal höflich, `umb_knocked`, Silas: "You knocked. That counts."; „Use the bar.“ → Silas von drinnen: "Don't you mark that door." `umb_bar`, silas −1, dann "Put that down, lad. It's the boathouse's".
-- Silas über Rowan: mit `umb_lied_silas` "And you told me once you'd not been out with him. … I remember what I'm told."; mit `umb_reached_ring` "you're the one reached for my ring at the fence"; nach ehrlicher Arbeit "you polished my lens and didn't use your sleeve"; nach Fassung B "Monday last you had a lamp lit downstairs while half the Commons stood on the Quad with a frying pan. … I was on the stair. I counted them."
-- An der Schwelle: schweigend daneben stehen (viktor +2, silas +1); „he has a right to be in here“ → "Aye. And I've a right to be asked." (`umb_spoke_for_viktor`; mit Lüge zusätzlich "But he didn't lie to me. You did."); „We were only looking around.“ → Lüge, `umb_lied_silas`, `umb_door_lie`, silas −2 (Akt 2: kein Schlüssel 9 von Silas); „Give him the key.“ → "No." `umb_gave_key_demand`, −1; Jacke gestehen (nur mit `umb_took`) → "Sunday. … That was well done." `umb_jacket_promised`, silas +2.
+- Silas über Rowan: mit `umb_lied_silas` je nach Lüge (`umb_lied_silas_boy` / `umb_lied_silas_lock` / sonst Linse) "And you told me once you'd not been out with him." / "…the padlock wasn't you." / "…the lens was done, back and front." + "I remember what I'm told."; mit `umb_reached_ring` "you're the one reached for my ring at the fence"; nach ehrlicher Arbeit "you polished my lens and didn't use your sleeve"; nach Fassung B "Monday last you had a lamp lit downstairs while half the Commons stood on the Quad with a frying pan. … I was on the stair. I counted them."
+- An der Schwelle: schweigend daneben stehen (viktor +2, silas +1); „he has a right to be in here“ → "Aye. And I've a right to be asked." (`umb_spoke_for_viktor`; mit Lüge über den Jungen zusätzlich "By folk who don't say 'no' to me when they mean 'once'. … But he didn't lie to me. You did.", mit anderer Lüge "By folk who tell me straight. … He didn't lie to me. You did."); „We were only looking around.“ → Lüge, `umb_lied_silas`, `umb_door_lie`, silas −2 (Akt 2: kein Schlüssel 9 von Silas); „Give him the key.“ → "No." `umb_gave_key_demand`, −1; Jacke gestehen (nur mit `umb_took`: „I took a jacket down off its hook last time. … I put it back.“) → "I know. The dust on the shoulders was wrong. … That was well done, to say it." `umb_jacket_promised` (Name historisch: gestanden, nichts versprochen), silas +2. Im Flur hängt die Jacke, wie Rowan sie zurückgehängt hat.
 - Ohne Jacken-Geständnis: "Nine years. You've had the key nine years." – "I have. I've kept it nine years for somebody to ask me for it. In daylight, with a reason. Not through the scullery."
 - Mit `umb_suggested_silas`: "Your friend had the right of it."
 - Unten: „Now you know he'll talk.“ ("Sunday.") / „Are you all right?“ ("No. Yes. Mm.") / bis Bungalow 5 begleiten (Viktor stellt Ed wie jede Nacht eine zweite Flasche Wasser ans Bett, "Thanks.").
@@ -850,11 +850,11 @@ Festgelegt:
 
 ### Tag 26, 18:00 — Der letzte Freitagabend auf den Stufen von Fünf (`umb_last_evening`, überspringbar)
 
-Freitag, Tag 26: Auf den Stufen von Bungalow 5 steht eine umgedrehte Kiste als Kartentisch; Ed, Tomi (oder Ed allein, während Tomi beim Draft ist) und Viktor spielen. Viktor sagt „Sunday“, erzählt (falls noch nicht) vom Hüter, nickt nur, oder sieht im Bruch-Fall nicht auf. Rowan fordert Viktor zu einer Partie, sieht zu oder wünscht gute Nacht.
+Freitag, Tag 26: Auf den Stufen von Bungalow 5 steht eine umgedrehte Kiste als Kartentisch; Ed und Viktor spielen, Tomi führt Buch (oder ist beim Draft). Viktor sagt „Sunday“, erzählt (falls noch nicht) vom Hüter, nickt nur, oder sieht im Bruch-Fall nicht auf. Rowan fordert Viktor zu einer Partie, sieht zu oder wünscht gute Nacht.
 
 Festgelegt:
 - Tag 26, 18:00–22:30 auf dem Steg der Commons; einmal (`umb_last_done`). Nur ein Tupfer, kein Omen: nichts weist auf die Nacht von Tag 26 hin, niemand wird hervorgehoben oder beschützt.
-- Bewohner von Bungalow 5: Ed, Tomi, Viktor. Vor 18:20 und ab 21:40 alle drei (Viktor verliert eine Hand an Tomi und zahlt in Jerky); dazwischen ist Tomi beim Friday Night Draft in der Stadt, Ed verliert "with enormous dignity" ("It's called the long game.").
+- Bewohner von Bungalow 5: Ed, Tomi, Viktor. Vor 18:20 und ab 21:40 alle drei (Viktor verliert ausnahmsweise eine Hand an Ed und zahlt in Jerky; Tomi spielt nicht, er trägt es ins Buch ein); dazwischen ist Tomi beim Friday Night Draft in der Stadt, Ed verliert "with enormous dignity" ("It's called the long game.").
 - Viktor: mit `umb_sunday` nur "Sunday."; mit Vertrauen, ohne Türnacht und noch ohne Sonntag kommt er an die Reling: "The keeper was in there. Last night. … He wants us Sunday." → `umb_sunday`, `silas_x_sunday`, `silas_x_sits_in_room9`; sonst ein Nicken; mit `viktor_cut_off` sieht er nicht auf.
 - Partie mit Viktor (nicht im Bruch-Fall) → `duelw_viktor`, +1. Zusehen: "It is an entirely ordinary Friday, and very good." Gute Nacht: Ed sagt es dreimal zurück.
 <!-- GEN:END -->

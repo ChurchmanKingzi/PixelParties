@@ -49,8 +49,8 @@ Langsam aufgebaute Spannung, die in Menschlichkeit statt Schrecken auflöst; Sil
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1876 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_door` — 59-arc1-door.js:335 · ~1876 Wörter
+**Code-Szenen** (1, zusammen ~1962 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_door` — 59-arc1-door.js:335 · ~1962 Wörter
 
 **Auslöser:**
 - Platz `old_observatory` (viktor) → `umb_door`
@@ -60,6 +60,8 @@ Langsam aufgebaute Spannung, die in Menschlichkeit statt Schrecken auflöst; Sil
 - `umb_door_night` ← (Motor/Hülle oder nie gesetzt)
 - `umb_door_pact` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [wenn nicht !!(s.flags || {})[k] › wenn nicht !TRUST(s) && !viktor_cut…]
 - `umb_ghost_was_us` ← `umb_ghost_inside` (Tag 22, „Wache unter dem Baum, während der Quad zusieht“)
+- `umb_lied_silas_boy` ← `umb_locks` (Tag 9–26, „Die Schlösser auf dem Kamm“) [wenn !!(s.flags || {})[k] › Option „"No."“]
+- `umb_lied_silas_lock` ← `umb_locks` (Tag 9–26, „Die Schlösser auf dem Kamm“) [wenn !!(s.flags || {})[k] › Option „"Not me."“]
 - `umb_reached_ring` ← `umb_locks` (Tag 9–26, „Die Schlösser auf dem Kamm“) [Option „Reach for the ring.“]
 - `umb_said_leave` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [wenn nicht !!(s.flags || {})[k] › wenn nicht !TRUST(s) && !viktor_cut…]
 - `umb_suggested_silas` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [wenn nicht !!(s.flags || {})[k] › wenn nicht !TRUST(s) && !viktor_cut…]
@@ -75,7 +77,7 @@ Langsam aufgebaute Spannung, die in Menschlichkeit statt Schrecken auflöst; Sil
   - „"Mr. Grieve, he has a right to be in here."“ → +umb_spoke_for_viktor; Affection silas +1 (Spoke up for the boy); Affection viktor +1 (Spoke up for him)
   - „"We were only looking around."“ → +umb_lied_silas; +umb_door_lie; Affection silas -2 (Lied to him, at that door)
   - „"Give him the key."“ → +umb_gave_key_demand; Affection silas -1 (Told him to hand over the key)
-  - „"There's a jacket missing from the hall. I took it. I'll bring it back."“ (nur wenn !!(s.flags || {})[k]) → +umb_jacket_promised; Affection silas +2 (Owned up to the jacket)
+  - „"I took a jacket off its hook last time. I put it back."“ (nur wenn !!(s.flags || {})[k]) → +umb_jacket_promised; Affection silas +2 (Owned up to the jacket)
 - Auswahl
   - „"Now you know he'll talk."“ → Affection viktor +1 (Pointed him at Sunday)
   - „"Are you all right?"“ → Affection viktor +1 (Asked if he was all right)
@@ -95,7 +97,7 @@ Langsam aufgebaute Spannung, die in Menschlichkeit statt Schrecken auflöst; Sil
 - Notiz viktor: „A drawing he made at nine hangs over the desk in room 9.“
 - Rowan erfährt viktor_x_everyone_knew („After room 9: "He knew on the quay. Everyone on this island knew but me."“)
 
-**Figuren (Anzahl Redezeilen):** silas (24), viktor (15)
+**Figuren (Anzahl Redezeilen):** silas (27), viktor (15)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_knocked` → Logik in 59-arc1-door.js

@@ -58,11 +58,11 @@ Wortkarge Vertrauensprobe unter freiem Himmel; Silas spricht in Wetter und Handg
   - „Pick up the oil can and wait.“ → Affection silas +1 (Carried the can and didn't ask)
 - Auswahl [wenn !!(s.flags || {})[k]]
   - „"That was me."“ → +umb_owned_rattle; Affection silas +1 (Owned up to the padlock)
-  - „"Not me."“ → +umb_lied_silas; Affection silas -1 (Lied about the padlock)
+  - „"Not me."“ → +umb_lied_silas; +umb_lied_silas_lock; Affection silas -1 (Lied about the padlock)
   - „Say nothing.“
 - Auswahl [wenn !!(s.flags || {})[k]]
   - „"Once."“ → Affection silas +1 (Told me straight about the boy)
-  - „"No."“ → +umb_ridge_said; +umb_lied_silas; Affection silas -1 (Lied about the boy)
+  - „"No."“ → +umb_ridge_said; +umb_lied_silas; +umb_lied_silas_boy; Affection silas -1 (Lied about the boy)
 - Auswahl [wenn !(s.flags || {})[k]]
   - „"No."“
   - „"Ask him."“
@@ -81,5 +81,7 @@ Wortkarge Vertrauensprobe unter freiem Himmel; Silas spricht in Wetter und Handg
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_reached_ring` → `umb_door` (Tag 25, „Die Tür von Zimmer 9“), Logik in 59-arc1-door.js
 - `umb_lied_silas` → Logik in 59-arc1-door.js
+- `umb_lied_silas_lock` → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
+- `umb_lied_silas_boy` → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
 - `umb_locks_done` → Logik in 57-arc1-rope.js
 <!-- GEN:END -->

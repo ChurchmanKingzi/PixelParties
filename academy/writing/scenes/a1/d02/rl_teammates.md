@@ -52,13 +52,13 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (9, zusammen ~2249 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_tm_inya` — 97t-rally-teams.js:468 · ~372 Wörter
+**Code-Szenen** (9, zusammen ~2276 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `rl_tm_inya` — 97t-rally-teams.js:468 · ~374 Wörter
 - `rl_tm_gideon` — 97t-rally-teams.js:501 · ~537 Wörter
-- `rl_tm_magnus` — 97t-rally-teams.js:541 · ~420 Wörter
-- `rl_tm_georgie` — 97t-rally-teams.js:577 · ~352 Wörter
-- `rl_tm_jessica` — 97t-rally-teams.js:605 · ~304 Wörter
-- `rl_tm_branden` — 97t-rally-teams.js · ~60 Wörter
+- `rl_tm_magnus` — 97t-rally-teams.js:541 · ~444 Wörter
+- `rl_tm_georgie` — 97t-rally-teams.js:578 · ~352 Wörter
+- `rl_tm_jessica` — 97t-rally-teams.js:606 · ~304 Wörter
+- `rl_tm_branden` — 97t-rally-teams.js · ~61 Wörter
 - `rl_tm_fiona` — 97t-rally-teams.js · ~69 Wörter
 - `rl_tm_tobias` — 97t-rally-teams.js · ~49 Wörter
 - `rl_tm_sammy` — 97t-rally-teams.js · ~86 Wörter
@@ -119,7 +119,7 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 - +rl_tm_georgie (`rl_tm_georgie`)
 - +rl_tm_jessica (`rl_tm_jessica`)
 
-**Figuren (Anzahl Redezeilen):** inya (11), magnus (9), ashton (6), gideon (6), noor (6), livvie (5), freya (5), jessica (5), branden (5), fiona (5), tobias (5), sammy (5), baylee (4), sunny (4), victoria (4), georgie (4), anni (3), marit (3), nathan (3), eberhart (2), pippa (2), trixie (1), teobalt (1), hedda (1), leona (1)
+**Figuren (Anzahl Redezeilen):** inya (11), magnus (10), ashton (6), gideon (6), noor (6), livvie (5), freya (5), jessica (5), branden (5), fiona (5), tobias (5), sammy (5), baylee (4), sunny (4), victoria (4), georgie (4), anni (3), marit (3), nathan (3), eberhart (2), pippa (2), trixie (1), teobalt (1), hedda (1), leona (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

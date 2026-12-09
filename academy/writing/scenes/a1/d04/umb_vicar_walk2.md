@@ -32,8 +32,8 @@ Wiederholung als Pointe; kurz, kühl, ein Hauch Anerkennung für Frühaufsteher.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~163 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_vicar_walk2` — 56-arc1-closed.js:237 · ~163 Wörter
+**Code-Szenen** (1, zusammen ~165 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_vicar_walk2` — 56-arc1-closed.js:237 · ~165 Wörter
 
 **Auslöser:**
 - Ereignis `umb_vicar_walk2` → `umb_vicar_walk2` 07:00–07:40
@@ -51,7 +51,7 @@ Wiederholung als Pointe; kurz, kühl, ein Hauch Anerkennung für Frühaufsteher.
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +umb_vw2
 
-**Figuren (Anzahl Redezeilen):** vicar (3)
+**Figuren (Anzahl Redezeilen):** vicar (5)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_vw2` → Logik in 56-arc1-closed.js

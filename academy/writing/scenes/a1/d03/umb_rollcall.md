@@ -42,8 +42,8 @@ Trocken-komische Unterrichtsszene, die Ashdown trägt (knapp, klug, warm wider W
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1078 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_rollcall` — 56-arc1-closed.js:120 · ~1078 Wörter
+**Code-Szenen** (1, zusammen ~1093 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_rollcall` — 56-arc1-closed.js:120 · ~1093 Wörter
 
 **Auslöser:**
 - aufgerufen von `umb_lore_bell` in `umb_lore_bell` (Tag 3, „Glocke zur ersten Lore-Stunde“)

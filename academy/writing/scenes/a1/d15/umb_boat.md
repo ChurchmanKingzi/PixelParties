@@ -40,8 +40,8 @@ Sonnig, salzig, der sicherste Ort der Karte; der Fund an der Wand wird leise und
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~827 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_boat` — 59-arc1-door.js:624 · ~331 Wörter
-- `umb_islet` — 59-arc1-door.js:664 · ~496 Wörter
+- `umb_boat` — 59-arc1-door.js:627 · ~331 Wörter
+- `umb_islet` — 59-arc1-door.js:667 · ~496 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

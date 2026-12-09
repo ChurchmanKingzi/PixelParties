@@ -32,7 +32,7 @@ Ruhige Nachtkomik, Dmitri als freundlicher Chronist; Fakten statt Gerüchte.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~239 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_dmitri` — 59-arc1-door.js:585 · ~239 Wörter
+- `umb_dmitri` — 59-arc1-door.js:588 · ~239 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
