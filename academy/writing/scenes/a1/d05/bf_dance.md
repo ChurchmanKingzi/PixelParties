@@ -92,6 +92,7 @@ Der warme Höhepunkt des Abends: viel Ensemble, viel Komik, ein überraschend st
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `ed_9` („He signed Guitar No. 6 out of the music room for the Bonfire Mixer an…“) → `music_room_visit` (Tag 2–26, „Der Musikraum“)
+- `bf_danced_sunny` → Logik in 42c-sunny-route.js
 - `bf_freya_invite` → `bf_embers` (Tag 5, „Glut“)
 - `freya_invited` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `bf_freya_door` (Tag 5, „Mit Freya die Reihe hinauf“)
 - `freya_v2` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `bf_freya_door` (Tag 5, „Mit Freya die Reihe hinauf“)

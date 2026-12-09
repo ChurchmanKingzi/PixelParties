@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 309 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 1 · main/optional 24 · main/skippable 26 · side/branch 13 · side/mandatory 2 · side/optional 17 · side/skippable 3 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 313 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 1 · main/optional 24 · main/skippable 26 · side/branch 13 · side/mandatory 2 · side/optional 20 · side/skippable 4 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -501,6 +501,9 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung II „Rope“**
 
 - 19:30 [Riffgang unter dem Cliff Path](scenes/a1/d09/umb_second_walk.md) `main` `skippable` — Nach dem Abendessen kommt Viktor mit Stiefeln und ohne Seil auf den Steg und nickt nach Westen. Geht Rowan mit, wandern sie bei Ebbe im Mondlicht über das Riff unter dem Cliff Path; Viktor zeigt, dass die offizielle Karte das Riff hundert Meter falsch hat. Schweigen oder nach seiner Karte fragen bringt Vertrauen; „Who are you looking for?“ beendet den Gang früh.
+### Tag 9
+
+- [Sunny gibt Rat](scenes/a1/d09/talk_sunny_advice.md) `side` `optional` — Rowan fragt Sunny ernsthaft um Rat zu einem Matchup. Sie rät „Storm waits; go first, go hard“ – und merkt erst danach, dass sie jemand gefragt hat, was sie *denkt*.
 ### Tag 9–12 (frei im Zeitraum)
 
 **First Friday**
@@ -568,6 +571,9 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 21:15 [Nachtschwimmen im Leuchten](scenes/a1/d12/ff_swim.md) `spine` `skippable` — Um Viertel nach neun rennen alle ins schwarze, grün leuchtende Wasser. Geht Rowan hinein, hört er eine Stimme im Dunkeln (Freya, Saoirse oder Sunny) und rät, wem sie gehört; daraus wird ein kurzes, leises Gespräch im Wasser – oder ein leichtsinniger Schwimmzug zu den Felsen, den Sunny scharf abbricht. Wer trocken bleibt, sitzt bei Hedda, Cas und Trixie.
 - 22:00 [Freyas Toasts](scenes/a1/d12/ff_toasts.md) `spine` `skippable` — Um zehn steigt Freya auf den größten Treibholzstamm und bringt drei Toasts aus, jeder größer als der vorige; Rowan trinkt mit, kippt heimlich in den Sand oder wechselt zu Wasser. Dann das Lied vom Fischer und der Ziege, neunzehn Strophen, und um halb elf geht Hedda ins Bett.
 - 22:50 [Die späte Nacht und der Heimweg mit Freya](scenes/a1/d12/ff_late.md) `side` `skippable` — Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich erlischt. Rowan bringt sie selbst heim, überlässt es Sunny oder wird, wenn zu betrunken, selbst von Sunny heimgebracht. Auf dem Heimweg spricht Freya nüchtern-leise über ihren Vater im Stuhl; an ihrer Tür hält Rowan ihre Regel, bringt sie zu Wasser und Bett – oder lässt sich hineinziehen, und Hedda steht mit der Taschenlampe in der Tür (hat er schon mit Freya geschlafen, sieht es nur Hedda, und Rowan kann einsehen, helfen oder widersprechen). Mit Romance-Route bittet Freya ihn gar nicht erst herein.
+- [Das Gesicht für die Broschüre](scenes/a1/d12/talk_sunny_brochure.md) `side` `optional` — Rowan fragt, warum die Akademie Sunny wollte. Offizielle Antwort: Stipendium; echte: „a lifeguard and a face for the brochure“. Die zweite Frage – was *sie* wollte – hat ihr noch niemand gestellt.
+**First Friday**
+
 - [Freya eine Predigt halten](scenes/a1/d12/ff_lecture.md) `side` `branch` — Sagt Rowan Freya, sie habe genug getrunken (an der Cove, bei den Toasts oder am Morgen danach), lacht sie herzlich, küsst ihn fest auf den Scheitel „like a grandmother“ – „Darling. No.“ – und lädt ihn danach nicht mehr ein.
 ### Tag 12–26 (frei im Zeitraum)
 
@@ -641,6 +647,12 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 22:00 [Zehn Uhr: losgehen oder bleiben](scenes/a1/d18/umb_sc_leave.md) `main` `skippable` — Am vereinbarten Abend um zehn in den Commons: Wer um halb elf hinter der Sternwarte sein will, muss jetzt gehen. Rowan geht (`umb_scullery`) oder bleibt.
 - 22:30 [Durch die Spülküche ins Haus](scenes/a1/d18/umb_scullery.md) `main` `skippable` — Viktor führt Rowan nachts hinter der Sternwarte den Kamm hinauf, durch die von ihm geflickte Zaunlücke zu einem lockeren Laden an der Spülküche. Rowan hält draußen Wache oder geht mit hinein: ein angehaltener Oktober – Teller im Trockengestell, ein Küchenplan mit „J. HART“, ein Kalender mit eingekreistem THURSDAY 13, schwarze Kragen an den Haken, ein halb gespieltes Duell, oben acht offene Zimmer und die verschlossene Tür von Zimmer 9 mit einem abgegriffenen hellen Fleck. Nichts wird mitgenommen.
+### Tag 20
+
+- 17:45 [Where do I stand](scenes/a1/d20/sunny_stand.md) `side` `skippable` — Nach dem Freshman Cup fragt Sunny Rowan geradeheraus, wo sie bei ihm steht – und sagt zuerst selbst, dass sie ihn mag und warum. Rowan antwortet: dieselbe Art, vergeben, Freya, Freund oder ein Herumdrucksen.
+### Tag 20–25 (frei im Zeitraum)
+
+- [Nachtschwimmen an der Driftwood Cove](scenes/a1/d20/sunny_swim.md) `side` `optional` — Das erste Date der Sunny-Route: Nachtschwimmen innerhalb der Felsen, ein Wettrennen zur Boje oder gemeinsames Treiben, und am Ende ihr ehrliches „You right?“.
 ### Tag 22
 
 **Bewegung III „Inside“**

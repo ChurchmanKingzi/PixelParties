@@ -505,6 +505,15 @@
      "learner": "odalys,freya,hedda,trixie,inya,livvie,maisie,freddie,fiona,leona,ed,tomi,sammy,tobias,dmitri,nathan,baylee",
      "cond": "Vorstellung „Best_Tarleinn“",
      "note": "Rana nennt das Storm-Deck"
+    },
+    {
+     "scene": "talk_sunny_advice",
+     "file": "42c-sunny-route.js",
+     "day": 9,
+     "how": "seen",
+     "learner": "sunny",
+     "cond": "Rowan zeigt ihr sein Deck",
+     "note": "k65"
     }
    ]
   },
@@ -12229,7 +12238,17 @@
    "text": "Being asked her opinion and having it used",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_sunny_advice",
+     "file": "42c-sunny-route.js",
+     "day": 9,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „Can I ask your advice? A real matchup.“ in ihrer Gesprächshülle, ab Tag 9 und Stufe Friendly",
+     "note": "k65"
+    }
+   ]
   },
   "sunny_like_4": {
    "who": "sunny",
@@ -12386,6 +12405,15 @@
      "learner": "rowan",
      "cond": "Option „\"Lifeguard, though. So you're the fun one with the whistle.\"“",
      "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    },
+    {
+     "scene": "talk_sunny_advice",
+     "file": "42c-sunny-route.js",
+     "day": 9,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „Bit much deck theory for a lifeguard.“",
+     "note": "k65"
     }
    ]
   },
@@ -12416,6 +12444,15 @@
      "how": "inferred",
      "learner": "rowan",
      "cond": "option Sign the swim squad's sheet.; or day 4"
+    },
+    {
+     "scene": "sunny_stand",
+     "file": "42c-sunny-route.js",
+     "day": 20,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „I don't know. Maybe? I haven't really thought about it.“",
+     "note": "k65"
     }
    ]
   },
@@ -77315,6 +77352,15 @@
      "learner": "hedda",
      "cond": "when (s) => !!s.flags[\"freya_open_secret\"]",
      "note": "week2: day 8 or later"
+    },
+    {
+     "scene": "sunny_stand",
+     "file": "42c-sunny-route.js",
+     "day": 20,
+     "how": "told",
+     "learner": "sunny",
+     "cond": "Option „There's Freya. …“ (nur wenn Rowan aktuell mit Freya schläft und keine Route hat)",
+     "note": "k65"
     }
    ],
    "added_by": "k07"
@@ -109808,6 +109854,44 @@
     }
    ],
    "added_by": "k64-jessica-name"
+  },
+  "sunny_x_brochure": {
+   "who": "sunny",
+   "cat": "history",
+   "text": "She says the Academy wanted 'a lifeguard and a face for the brochure' when it gave her the sports scholarship; she is on page four, in the pool, laughing at nothing.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "talk_sunny_brochure",
+     "file": "42c-sunny-route.js",
+     "day": 12,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „Why did the Academy want you? The scholarship, I mean.“ in ihrer Gesprächshülle, ab Tag 12 und Stufe Friend",
+     "note": "k65: Spielgestalter 9.12.2026, Aufbau der späten Sunny-Route (O-015)"
+    }
+   ],
+   "added_by": "k65-sunny-route"
+  },
+  "sunny_x_likes_rowan": {
+   "who": "sunny",
+   "cat": "relation",
+   "text": "She told Rowan straight out that she likes him, 'the other kind', because he gets in and finishes, and asked him where she stood.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "sunny_stand",
+     "file": "42c-sunny-route.js",
+     "day": 20,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Ereignis pp_sunny_stand (Tag 20 ab 17:45, Tag 21 07:30–20:30), ab Stufe Friend",
+     "note": "k65: Bibel sunny_e3 „Where do I stand“"
+    }
+   ],
+   "added_by": "k65-sunny-route"
   },
   "ines_x_lisbon_card": {
    "who": "ines",

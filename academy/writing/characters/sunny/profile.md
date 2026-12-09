@@ -129,9 +129,9 @@ Sunny ist genau so fröhlich, wie sie wirkt, und das ist auch eine Disziplin: Si
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CP · rare R202 · Deck „Slip 'n Slide“ · nicht romanceable
+**Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CP · rare R202 · Deck „Slip 'n Slide“ · romanceable
 
-### Auftritte in erzählten Szenen (16)
+### Auftritte in erzählten Szenen (20)
 
 - Tag 1 08:00 · `meet_sunny` (character/optional, 120 Zeilen) — Auf der unteren Relingstange über dem Kielwasser sitzt Sunny Aldane barfuß, fängt einen halben Kartenstapel blind hinterm Rücken, macht Rowan ein Kompliment üb…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 12 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -140,9 +140,13 @@ Sunny ist genau so fröhlich, wie sie wirkt, und das ist auch eine Disziplin: Si
 - Tag 2 · `rl_teammates` (spine/optional, 4 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
 - Tag 5 20:05 · `bf_dance` (spine/skippable, 3 Zeilen) — Nach dem Singen tragen Rafa und Baylee ein Bankett auf ausgehängten Bungalowtüren heran, Ed spielt seine drei Akkorde, Jessica holt ihre Geige, Tobias erkennt …
 - Tag 5 20:15 · `bf_duels` (spine/skippable, 5 Zeilen) — Teobalt läutet die Feuerschein-Duelle ein: keine Hologramme, keine Uhr, keine Rangliste, „Winner stays“. Inya hält die große Planke sechs Spiele lang, bis Gide…
+- Tag 9 · `talk_sunny_advice` (side/optional, 7 Zeilen) — Rowan fragt Sunny ernsthaft um Rat zu einem Matchup. Sie rät „Storm waits; go first, go hard“ – und merkt erst danach, dass sie jemand gefragt hat, was sie *de…
 - Tag 12 20:25 · `ff_talks` (character/optional, 7 Zeilen) — An der Cove kann Rowan sieben Figuren ansprechen: Freya (vor dem Trinken oder schon laut), Trixie am leuchtenden Wasser, Hedda mit dem Wasserkrug, die Rettungs…
 - Tag 12 21:15 · `ff_swim` (spine/skippable, 5 Zeilen) — Um Viertel nach neun rennen alle ins schwarze, grün leuchtende Wasser. Geht Rowan hinein, hört er eine Stimme im Dunkeln (Freya, Saoirse oder Sunny) und rät, w…
 - Tag 12 22:50 · `ff_late` (side/skippable, 4 Zeilen) — Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich…
+- Tag 12 · `talk_sunny_brochure` (side/optional, 6 Zeilen) — Rowan fragt, warum die Akademie Sunny wollte. Offizielle Antwort: Stipendium; echte: „a lifeguard and a face for the brochure“. Die zweite Frage – was *sie* wo…
+- Tag 20 17:45 · `sunny_stand` (side/skippable, 31 Zeilen) — Nach dem Freshman Cup fragt Sunny Rowan geradeheraus, wo sie bei ihm steht – und sagt zuerst selbst, dass sie ihn mag und warum. Rowan antwortet: dieselbe Art,…
+- Tag 20–25 · `sunny_swim` (side/optional, 9 Zeilen) — Das erste Date der Sunny-Route: Nachtschwimmen innerhalb der Felsen, ein Wettrennen zur Boje oder gemeinsames Treiben, und am Ende ihr ehrliches „You right?“.
 - Kurzauftritte (1–2 Zeilen): `ferry_docks`, `pl_r2_watch`, `pl_r3_watch`, `or_lunch_tables`, `rl_finale`, `or_tour_rare_tower_talks`
 
 ### Kennenlernen (`met_sunny`)
@@ -150,18 +154,20 @@ Sunny ist genau so fröhlich, wie sie wirkt, und das ist auch eine Disziplin: Si
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_sunny` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
 - Möglich auch in: `meet_sunny` (Tag 1, „Sunny auf der Reling“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `ff_talks` (Tag 12, „Gespräche an der Cove“), Freetime sunny, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
-### Was Rowan über Sunniva "Sunny" Aldane erfahren kann (58 Fakten)
+### Was Rowan über Sunniva "Sunny" Aldane erfahren kann (60 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
 - `sunny_habit` [habit] 'No dramas' to wave off a problem — *möglich*: `meet_sunny` (Tag 1, „Sunny auf der Reling“) [Sieg]; Freetime sunny [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
 - `sunny_x_anime` [hobby] She only watches sports anime, and only to shout at the technique. — *möglich*: Freetime bex [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn !!s.vars && s…]
+- `sunny_x_brochure` [history] She says the Academy wanted 'a lifeguard and a face for the brochure' when it gave her the sports scholarship; she is on page four, in the pool, laughing at nothing. — *möglich*: `talk_sunny_brochure` (Tag 12, „Das Gesicht für die Broschüre“)
 - `sunny_x_card_tricks` [skill] She can flip half a deck into the air and catch every card behind her back without looking. — *möglich*: `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht met_sunny]
 - `sunny_x_counts_heads` [habit] At a night swim she stands in the shallows and counts heads out loud, off duty or not. — *möglich*: `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_sunny]; `ff_swim` (Tag 12, „Nachtschwimmen im Leuchten“) [wenn nicht s.vars.ff_voice === "freya" › wenn nicht s.vars.ff_voice === "saoirs…]
 - `sunny_x_dorm` [history] She lives in Rare Hall. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
 - `sunny_x_evening_swim` [habit] She swims five lengths of the Commons cove at six every evening, two hundred meters point to point. — *möglich*: Freetime sunny [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime sunny [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `sunny_x_eyes_ashton` [relation] She likes the look of Ashton ('great jaw, knows it') and means to tell him so by lunch. — *möglich*: `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht !!(chat_sunny_1 && chat_sunny_2 && chat_sunny_3 && chat_sunny_x) && …]; `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“)
 - `sunny_x_hands_visible` [habit] She keeps her hands flat where people can see them, as a lifeguard does with a swimmer. — *möglich*: `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_sunny]; Freetime sunny [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `sunny_x_likes_rowan` [relation] She told Rowan straight out that she likes him, 'the other kind', because he gets in and finishes, and asked him where she stood. — *möglich*: `sunny_stand` (Tag 20, „Where do I stand“)
 - `sunny_x_medal_table` [habit] She keeps a medal table of her roommate Noor's rare moments of rule-bending. — *möglich*: Freetime noor [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime noor [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime sunny [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime sunny [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `sunny_x_never_leaves_post` [habit] On shift she will not leave the lifeguard's chair, not even for five minutes: 'Nobody watches the water but me.' — *möglich*: `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [Option „[[sunny|The lifeguard]], who is still watching the water.“]; Freetime sunny [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
 - `sunny_x_outswims_baraka` [skill] She already out-swims Baraka, who holds the certificate she lifeguards under; he will not tell her so. — *möglich*: Freetime baraka [wenn nicht !s.flags["met_" + id] › wenn nicht !!s.flags[F] › wenn k.indexOf(WHE…]
@@ -196,7 +202,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `sunny_fear` [fear, tief] Being forty seconds late again. — **offen**
 - `sunny_like_1` [like] Directness — say it or do it — *möglich*: `ff_swim` (Tag 12, „Nachtschwimmen im Leuchten“) [wenn nicht s.vars.ff_voice === "freya" › wenn nicht s.vars.ff_voice === "saoirs…]
 - `sunny_like_2` [like] Any physical activity shared: swimming, running, carrying — *möglich*: `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_sunny › Option „"Want company? I'll count the left side."“]
-- `sunny_like_3` [like] Being asked her opinion and having it used — **offen**
+- `sunny_like_3` [like] Being asked her opinion and having it used — *möglich*: `talk_sunny_advice` (Tag 9, „Sunny gibt Rat“)
 - `sunny_like_4` [like] People who try something they are bad at — *möglich*: `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht met_sunny › Option „"Badly. Mostly sideways."“]; Freetime sunny [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `sunny_like_5` [like] Compliments returned without awkwardness — **offen**
 - `sunny_like_6` [like] Early mornings, cold water, big breakfasts — *möglich*: `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht !!(chat_sunny_1 && chat_sunny_2 && chat_sunny_3 && chat_sunny_x) && …]; Freetime sunny [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
@@ -204,8 +210,8 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `sunny_like_8` [like] Being raced — *möglich*: `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht met_sunny]; Freetime sunny [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `sunny_x_prefers_sea` [like] She would rather swim in the sea than in Rare Hall's fifty-meter pool, because the sea has weather. — *möglich*: `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht isle_sunny_done]; Freetime sunny [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `sunny_x_quiet_water` [like] She swims at six because the water is quiet then: just her and the line on the bottom of the pool. — *möglich*: `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht !!(chat_sunny_1 && chat_sunny_2 && chat_sunny_3 && chat_sunny_x) && …]; Freetime sunny [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-- `sunny_dislike_1` [dislike] Being called 'just' the lifeguard or the fun one — *möglich*: `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht !!(chat_sunny_1 && chat_sunny_2 && chat_sunny_3 && chat_sunny_x) && …]; `meet_sunny` (Tag 1, „Sunny auf der Reling“) [Option „"I love it. It's a really cute deck."“]; Freetime sunny [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-- `sunny_dislike_2` [dislike] Dithering and mixed signals — *möglich*: Freetime sunny [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `sunny_dislike_1` [dislike] Being called 'just' the lifeguard or the fun one — *möglich*: `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht !!(chat_sunny_1 && chat_sunny_2 && chat_sunny_3 && chat_sunny_x) && …]; `meet_sunny` (Tag 1, „Sunny auf der Reling“) [Option „"I love it. It's a really cute deck."“]; `talk_sunny_advice` (Tag 9, „Sunny gibt Rat“) [Option „"Bit much deck theory for a lifeguard."“]; Freetime sunny [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `sunny_dislike_2` [dislike] Dithering and mixed signals — *möglich*: `sunny_stand` (Tag 20, „Where do I stand“) [Option „"I don't know. Maybe? I haven't really thought about it."“]; Freetime sunny [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `sunny_dislike_3` [dislike] People who mock beginners — *möglich*: Freetime sunny [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `sunny_dislike_4` [dislike] Recklessness around water — *möglich*: `ff_swim` (Tag 12, „Nachtschwimmen im Leuchten“) [wenn nicht s.vars.ff_voice === "freya"]; Freetime sunny [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `sunny_dislike_5` [dislike] Being left out of the dangerous part — **offen**
@@ -225,9 +231,10 @@ Dark turn: she is the pool's trained first-aider, and it is Sunny, out on her da
 - `rowan_x_swims_badly` He swims badly, 'mostly sideways'. — `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht met_sunny › Option „"Badly. Mostly sideways."“]
 - `freddie_x_races_sunny` She is racing Sunny at dawn and means to let Sunny think she is winning for a bit. — `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht !!(chat_sunny_1 && chat_sunny_2 && chat_sunny_3 && chat_su…]
 - `rowan_x_reads_decks` Given a deck's name, he recites its whole plan and its weak point under his breath, as if reading it off a bo… — `meet_sunny` (Tag 1, „Sunny auf der Reling“)
-- `rowan_deck` Plays Gather That Storm!. — `meet_sunny` (Tag 1, „Sunny auf der Reling“)
+- `rowan_deck` Plays Gather That Storm!. — `meet_sunny` (Tag 1, „Sunny auf der Reling“); `talk_sunny_advice` (Tag 9, „Sunny gibt Rat“)
 - `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht isle_sunny_done › wenn placement_won]; `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht isle_sunny_done › wenn placement_lost]; Freetime sunny [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
 - `rowan_x_freddie_jump` He held Freddie's jacket and told her to go when she dived off the ferry. — `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]
+- `rowan_x_slept_with_freya` He sometimes spends the night with Freya in Bungalow 2; both say it is casual. — `sunny_stand` (Tag 20, „Where do I stand“) [Option „"There's Freya. It's not a love story, but it's not nothing."…]
 - `teobalt_x_fond_of_freddie` He has fallen for Freddie, visibly to everyone before himself. — `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) [wenn met_sunny]
 - `rowan_x_firelight_duel` He played a firelight duel on plank two at the Bonfire Mixer. — `bf_duels` (Tag 5, „Duelle im Feuerschein“) [Option „Take plank two against the girl still steaming from the sea.“]; `bf_duels` (Tag 5, „Duelle im Feuerschein“) [wenn !!(s.duels || {}).bf_nathan || !!(s.duels || {}).bf_sunny]
 - `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
@@ -245,9 +252,9 @@ Dark turn: she is the pool's trained first-aider, and it is Sunny, out on her da
 
 ### Affection zu Rowan
 
-- Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("sunny", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
+- Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("sunny", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (66):
+- Quellen (80):
   - +2 `meet_sunny` (Tag 1, „Sunny auf der Reling“) „Took the compliment“ [wenn nicht met_sunny › Option „"Thank you, I think. Nobody has ever complimente…]
   - +1 `meet_sunny` (Tag 1, „Sunny auf der Reling“) „Watched the trick“ [wenn nicht met_sunny › Option „"How did you catch all of those without looking?…]
   - +1 `meet_sunny` (Tag 1, „Sunny auf der Reling“) „Noticed the hair“ [wenn nicht met_sunny › Option „"Your hair is wet. It hasn't rained."“]
@@ -273,6 +280,10 @@ Dark turn: she is the pool's trained first-aider, and it is Sunny, out on her da
   - +1 `bf_duels` (Tag 5, „Duelle im Feuerschein“) „A good game by the fire“ [Option „Take plank two against the girl still steaming from the sea.“ › Sieg]
   - +1 `bf_duels` (Tag 5, „Duelle im Feuerschein“) „Did the push-ups without arguing“ [Option „Take plank two against the girl still steaming from the sea.“ › Niederl…]
   - +2 `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) „Raced me, badly“ [Option „Ask Sunny.“ › wenn !(s.flags || {})[k]]
+  - +1 `talk_sunny_advice` (Tag 9, „Sunny gibt Rat“) „Asked what I think, and used it“ [Option „"Then I'll play it your way."“]
+  - -1 `talk_sunny_advice` (Tag 9, „Sunny gibt Rat“) „Called me just the lifeguard“ [Option „"Bit much deck theory for a lifeguard."“]
+  - +2 `talk_sunny_brochure` (Tag 12, „Das Gesicht für die Broschüre“) „Asked what I wanted“ [Option „"And what did you want?"“]
+  - -1 `talk_sunny_brochure` (Tag 12, „Das Gesicht für die Broschüre“) „Talked about the face“ [Option „"Well, it's a good face for a brochure."“]
   - +1 `ff_talks` (Tag 12, „Gespräche an der Cove“) „Offered to watch the water with her“ [wenn nicht !!ff_t_sunny › Option „"Want company? I'll count the left side."“]
   - +1 `ff_swim` (Tag 12, „Nachtschwimmen im Leuchten“) „Knew her voice in the dark“ [wenn nicht s.vars.ff_voice === "freya" › wenn nicht s.vars.ff_voice === "saoirs…]
   - +1 `ff_swim` (Tag 12, „Nachtschwimmen im Leuchten“) „Stayed where she could see him“ [wenn nicht s.vars.ff_voice === "freya" › wenn nicht s.vars.ff_voice === "saoirs…]
@@ -280,6 +291,16 @@ Dark turn: she is the pool's trained first-aider, and it is Sunny, out on her da
   - +1 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Kept her company on watch“ [Option „[[sunny|The lifeguard]], who is still watching the water.“]
   - +1 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Trusted her with it“ [wenn nicht DR(s) >= 3 › Option „"Sunny, can you? I'll carry the cups."“]
   - +1 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Got walked home“ [wenn DR(s) >= 3]
+  - +2 `sunny_stand` (Tag 20, „Where do I stand“) „Said it straight back“ [Option „"The same kind. I like you too."“ › wenn R.lateOpen(s)]
+  - +1 `sunny_stand` (Tag 20, „Where do I stand“) „Told me straight“ [Option „"I'm with Inya. I should have said."“ › wenn R.route(s) === id]
+  - +1 `sunny_stand` (Tag 20, „Where do I stand“) „Told me straight“ [Option „"I'm with Pippa. I should have said."“ › wenn R.route(s) === id]
+  - +1 `sunny_stand` (Tag 20, „Where do I stand“) „Told me straight“ [Option „"I'm with Marit. I should have said."“ › wenn R.route(s) === id]
+  - +1 `sunny_stand` (Tag 20, „Where do I stand“) „Told me straight“ [Option „"I'm with Fiona. I should have said."“ › wenn R.route(s) === id]
+  - +1 `sunny_stand` (Tag 20, „Where do I stand“) „Told me straight“ [Option „"There's Freya. It's not a love story, but it's not nothing."“ › wenn !…]
+  - +2 `sunny_stand` (Tag 20, „Where do I stand“) „Gave me a straight answer“ [Option „"Friend. A real one."“]
+  - -1 `sunny_stand` (Tag 20, „Where do I stand“) „Mumbled“ [Option „"I don't know. Maybe? I haven't really thought about it."“]
+  - +1 `sunny_swim` (Tag 20–25, „Nachtschwimmen an der Driftwood Cove“) „Kissed me back“ [Option „"Yeah. I'm right."“]
+  - +1 `sunny_swim` (Tag 20–25, „Nachtschwimmen an der Driftwood Cove“) „Said what he wanted“ [Option „"Can we just swim tonight?"“]
   - +1 Freetime sunny „Stood in the water with her“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime sunny „Talked about nerves with her“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - -1 Freetime sunny „Called her the fun one“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
@@ -304,16 +325,7 @@ Dark turn: she is the pool's trained first-aider, and it is Sunny, out on her da
   - +1 Freetime sunny „Admitted he was slow“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime sunny „Got her to sit down“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +2 Freetime sunny „Raced her“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - -1 Freetime sunny „Said I nearly knocked a kid over“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - -1 Freetime sunny „Told me to relax about the sea“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime sunny „Respected her shift“ [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
-  - -1 Freetime sunny „Told her to relax on duty“ [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
-  - +1 Freetime sunny „Noticed she was happy“ [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
-  - +1 Freetime sunny „Asked to learn from her“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime sunny „Praised her teaching“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - -1 Freetime sunny „Took Noor's side“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 System 96-jobs.js „passed the swim test“ [wenn !(s.flags || {})[k]]
-  - +1 System 96-jobs.js „used the whistle“ [Option „Blow the whistle.“]
+  - … und 10 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -350,8 +362,8 @@ Dark turn: she is the pool's trained first-aider, and it is Sunny, out on her da
 
 ### Flags rund um Sunniva "Sunny" Aldane (gesetzt → gelesen)
 
-- `bf_danced_sunny` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) → nirgends gelesen
-- `bf_duel_sunny` ← `bf_duels` (Tag 5, „Duelle im Feuerschein“) → `bf_duels` (Tag 5, „Duelle im Feuerschein“)
+- `bf_danced_sunny` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) → Logik in 42c-sunny-route.js
+- `bf_duel_sunny` ← `bf_duels` (Tag 5, „Duelle im Feuerschein“) → `bf_duels` (Tag 5, „Duelle im Feuerschein“), Logik in 42c-sunny-route.js
 - `chal_sunny_no` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“) → nirgends gelesen
 - `deck_skipped_sunny` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“) → nirgends gelesen
 - `ff_sunny_walked` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) → `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
@@ -361,13 +373,16 @@ Dark turn: she is the pool's trained first-aider, and it is Sunny, out on her da
 - `pl2_sunny` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) → `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Logik in 47-placement-afternoon.js
 - `rel_ashton_sunny` ← Freetime ashton → nirgends gelesen
 - `rel_sunny_freddie` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“), `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → nirgends gelesen
+- `sunny_advice_taken` ← `talk_sunny_advice` (Tag 9, „Sunny gibt Rat“) → `sunny_stand` (Tag 20, „Where do I stand“), Logik in 93-talk-g3.js
+- `sunny_asked_want` ← `talk_sunny_brochure` (Tag 12, „Das Gesicht für die Broschüre“) → `sunny_stand` (Tag 20, „Where do I stand“)
 - `sunny_gave_pengu` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“) → nirgends gelesen
 - `sunny_gift_refused` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“) → nirgends gelesen
 - `sunny_go_game` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“) → `meet_sunny` (Tag 1, „Sunny auf der Reling“)
 - `sunny_invited_swim` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“) → `meet_sunny` (Tag 1, „Sunny auf der Reling“), Freetime sunny
 - `sunny_rowan_sideways` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“) → `meet_sunny` (Tag 1, „Sunny auf der Reling“)
-- `sunny_said_likes` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“) → `meet_sunny` (Tag 1, „Sunny auf der Reling“)
+- `sunny_said_likes` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“) → `meet_sunny` (Tag 1, „Sunny auf der Reling“), `sunny_stand` (Tag 20, „Where do I stand“)
 - `sunny_said_two_k` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“) → `meet_sunny` (Tag 1, „Sunny auf der Reling“)
+- `sunny_stand_asked` ← `sunny_stand` (Tag 20, „Where do I stand“) → Logik in 42c-sunny-route.js
 
 Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).
 <!-- GEN:END -->

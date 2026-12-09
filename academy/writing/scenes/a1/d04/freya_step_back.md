@@ -32,8 +32,8 @@ Ruhig, warm, kurz; Freya nüchtern und freundlich, ohne Kränkung, mit einer let
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~239 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `freya_step_back` — 42b-romance-route.js:153 · ~239 Wörter
+**Code-Szenen** (1, zusammen ~241 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `freya_step_back` — 42b-romance-route.js:157 · ~241 Wörter
 
 **Auslöser:**
 - aufgerufen von `freya_evening` in `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
@@ -48,9 +48,10 @@ Ruhig, warm, kurz; Freya nüchtern und freundlich, ohne Kränkung, mit einer let
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +freya_stepped_back
-- Notiz freya: „Once Rowan had a date for the mixer, she told him straight: she will go on flirting, beca…“
+- Notiz freya: „Once Rowan had a date for the mixer, she told him straight: she will go on flirting, beca…“ — wenn !!s.vars.mixer_date
+- Notiz freya: „Once Rowan was seeing somebody, she told him straight: she will go on flirting, because t…“ — wenn !s.vars.mixer_date
 
-**Figuren (Anzahl Redezeilen):** freya (9)
+**Figuren (Anzahl Redezeilen):** freya (10)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `freya_stepped_back` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)

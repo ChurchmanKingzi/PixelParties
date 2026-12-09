@@ -201,6 +201,7 @@ Laut, schnell, sonnig und völlig unverstellt; Sunny trägt die Szene mit Tempo 
 **Figuren (Anzahl Redezeilen):** sunny (120), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- `sunny_said_likes` → `sunny_stand` (Tag 20, „Where do I stand“)
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `flag_sunny_game` → Freetime sunny
 - `sunny_invited_swim` → Freetime sunny

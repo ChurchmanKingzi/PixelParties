@@ -34,7 +34,7 @@ Tischkomödie mit Pointe: neunzehn Leute hören auf zu kauen, Freya völlig unbe
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~342 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `freya_open` — 41-freya-evenings.js:1063 · ~342 Wörter
+- `freya_open` — 41-freya-evenings.js:1068 · ~342 Wörter
 
 **Auslöser:**
 - aufgerufen von `freya_public` in `freya_public` (Tag 7–26, „Freya flirtet beim Abendessen vor allen“)
@@ -69,5 +69,5 @@ Tischkomödie mit Pointe: neunzehn Leute hören auf zu kauen, Freya völlig unbe
 **Figuren (Anzahl Redezeilen):** freya (4), nathan (2), baylee (1), hedda (1), tomi (1), trixie (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `freya_open_secret` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `freya_public` (Tag 7–26, „Freya flirtet beim Abendessen vor allen“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `commons_supper` (täglich, „Abendessen in den Commons“), `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“), Freetime hedda, +3
+- `freya_open_secret` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `freya_public` (Tag 7–26, „Freya flirtet beim Abendessen vor allen“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sunny_stand` (Tag 20, „Where do I stand“), `commons_supper` (täglich, „Abendessen in den Commons“), `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“), +4
 <!-- GEN:END -->

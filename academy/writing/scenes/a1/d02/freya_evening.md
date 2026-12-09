@@ -43,13 +43,13 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 ## Aus dem Code
 
 **Code-Szenen** (7, zusammen ~4783 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `freya_evening` — 41-freya-evenings.js:119 · ~93 Wörter
-- `freya_visit1` — 41-freya-evenings.js:167 · ~1098 Wörter
-- `freya_visit2` — 41-freya-evenings.js:287 · ~579 Wörter
-- `freya_blink` — 41-freya-evenings.js:379 · ~436 Wörter
-- `freya_visit3` — 41-freya-evenings.js:451 · ~828 Wörter
-- `freya_again` — 41-freya-evenings.js:798 · ~1214 Wörter
-- `freya_night_again` — 41-freya-evenings.js:948 · ~535 Wörter
+- `freya_evening` — 41-freya-evenings.js:122 · ~93 Wörter
+- `freya_visit1` — 41-freya-evenings.js:170 · ~1098 Wörter
+- `freya_visit2` — 41-freya-evenings.js:290 · ~579 Wörter
+- `freya_blink` — 41-freya-evenings.js:382 · ~436 Wörter
+- `freya_visit3` — 41-freya-evenings.js:454 · ~828 Wörter
+- `freya_again` — 41-freya-evenings.js:802 · ~1214 Wörter
+- `freya_night_again` — 41-freya-evenings.js:952 · ~535 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` (freya) → `freya_evening`
@@ -74,6 +74,7 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 - `freya_nathan_done` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [über freya_morning › wenn !freya_nathan_done]
 - `freya_nathan_secret` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [über freya_morning › wenn !freya_nathan_done › Option „"That's the ri…]; `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [über freya_morning › wenn !freya_nathan_done › Option „"You'll last u…]
 - `freya_open_secret` ← `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“)
+- $freya_night_day ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
 - `freya_visit1` Auswahl [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1080 › wenn nicht $fr…]

@@ -61,5 +61,5 @@ Spielerischer Wettkampf mit Volksfest-Lärm; Gideons Auftritt bringt Kälte in d
 **Figuren (Anzahl Redezeilen):** tomi (7), nathan (5), sunny (5), inya (4), gideon (2), teobalt (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- nirgends (noch)
+- `bf_duel_sunny` → Logik in 42c-sunny-route.js
 <!-- GEN:END -->

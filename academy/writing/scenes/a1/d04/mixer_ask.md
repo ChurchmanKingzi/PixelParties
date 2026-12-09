@@ -36,11 +36,11 @@ Vier kleine Mutproben in der jeweiligen Stimme der Figur; jede legt ihre Rolle f
 ## Aus dem Code
 
 **Code-Szenen** (5, zusammen ~1011 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `mixer_ask` — 42b-romance-route.js:54 · ~0 Wörter
-- `mixer_ask_fiona` — 42b-romance-route.js:58 · ~280 Wörter
-- `mixer_ask_pippa` — 42b-romance-route.js:81 · ~239 Wörter
-- `mixer_ask_marit` — 42b-romance-route.js:105 · ~266 Wörter
-- `mixer_ask_inya` — 42b-romance-route.js:128 · ~226 Wörter
+- `mixer_ask` — 42b-romance-route.js:58 · ~0 Wörter
+- `mixer_ask_fiona` — 42b-romance-route.js:62 · ~280 Wörter
+- `mixer_ask_pippa` — 42b-romance-route.js:85 · ~239 Wörter
+- `mixer_ask_marit` — 42b-romance-route.js:109 · ~266 Wörter
+- `mixer_ask_inya` — 42b-romance-route.js:132 · ~226 Wörter
 
 **Auslöser:**
 - Ereignis `pp_mixer_ask` → `mixer_ask`, Tag 4 12:00–22:00

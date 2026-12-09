@@ -36,9 +36,9 @@ An der Tür und morgens zart, diskret und kühl-gelassen, Freya ganz unaufgeregt
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~1569 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `freya_night` — 41-freya-evenings.js:546 · ~182 Wörter
-- `freya_morning` — 41-freya-evenings.js:583 · ~536 Wörter
-- `freya_nathan` — 41-freya-evenings.js:663 · ~851 Wörter
+- `freya_night` — 41-freya-evenings.js:549 · ~182 Wörter
+- `freya_morning` — 41-freya-evenings.js:587 · ~536 Wörter
+- `freya_nathan` — 41-freya-evenings.js:667 · ~851 Wörter
 
 **Auslöser:**
 - aufgerufen von `freya_visit3` in `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
@@ -46,6 +46,7 @@ An der Tür und morgens zart, diskret und kühl-gelassen, Freya ganz unaufgeregt
 - aufgerufen von `bf_freya_door` in `bf_freya_door` (Tag 5, „Mit Freya die Reihe hinauf“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- $freya_night_day ← (Motor/Hülle oder nie gesetzt)
 - $freya_reask_last ← (Motor/Hülle oder nie gesetzt)
 - $freya_visits ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `nathan_inked` ← `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [wenn !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › Option …]
@@ -105,7 +106,7 @@ An der Tür und morgens zart, diskret und kühl-gelassen, Freya ganz unaufgeregt
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `freya_x_asks_first` („She asks before she kisses anyone, wants a yes out loud at the door, …“) → `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)
-- `freya_slept` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `freya_step_back` (Tag 4–26, „Freya tritt zurück“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), +3
+- `freya_slept` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `freya_step_back` (Tag 4–26, „Freya tritt zurück“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), +4
 - $freya_nights → Freetime freya
 - `freya_not_yet` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), Logik in 41-freya-evenings.js
 - weiß `hedda_5` („She counts the birds on the island every morning and keeps the figure…“) → Freetime hedda

@@ -101,7 +101,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:2097` (6 Zeilen):
+`93-talk-g4.js:2100` (6 Zeilen):
 
 - [immer] "Do you KNOW what's … + CAP(e.txt) + … + CAP(e.det) + … At full volume.
 - [immer] ), BR((s) => ` … + WHERE(s, "georgie") + … Quickly.

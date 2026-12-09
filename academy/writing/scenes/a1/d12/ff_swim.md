@@ -80,5 +80,5 @@ Magisch, kalt, still im Wasser gegen das Johlen am Strand; drei kleine Geständn
 **Figuren (Anzahl Redezeilen):** sunny (5), freya (3), saoirse (3), cas (1), hedda (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- nirgends (noch)
+- `ff_swam` → Logik in 42c-sunny-route.js
 <!-- GEN:END -->
