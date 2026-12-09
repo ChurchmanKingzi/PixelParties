@@ -122,12 +122,12 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | week2 | ab 8 | `Grund` | 20 | 3 | 1 | **0** | 2 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 23 | 6 | 0 | **0** | 3 Fakten |
 | ambient | — | `Grund` | 4 | 0 | 0 | **0** | 4 Fakten |
-| week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
-| week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | **keine eigenen** | | | | |
+| week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | 3 Vorrat-Zeilen | | | | |
+| week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | 3 Vorrat-Zeilen | | | | |
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:2253` (8 Zeilen):
+`93-talk-g1.js:2253` (11 Zeilen):
 
 - [UPK()] + CAP(UP(s).t) + … A short look. \"Be there. Don't be early. Early is showing off.\"
 - [LADDER] \"You're at … . Challenge up, never down. Down is for people who want to feel nice about themselves.\"
@@ -137,6 +137,9 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [AFTN] \"It's hot. Rabbits hate heat.\" A pause. \"I'm not a rabbit. I still hate it.\"
 - [(s) => WEEKDAY(s) && s.minutes >= 840 && s.minutes < 1080] \"The Battle Team's in the Great Arena till six. Nobody gets in. I've looked through the door twice.\" A pause. \"Three times.\"
 - [(s) => s.day >= 7 && !!s.flags["met_rana"]] met_rana … \"Rana re-sleeved her Cybugs black. Black on black. She thinks nobody notices.\" A short look. \"I noticed.\"
+- [(s) => s.day >= 20 && s.day <= 26 && !!s.flags["inya_name_out"] && !s.flags["inya_e2_done…] inya_name_out … inya_e2_done … cupwk_late_ok … \"Down six.\" She doesn't look up from the notebook. \"It's a dip. Dips end.\"
+- [(s) => s.day >= 20 && !!s.flags["inya_e2_done"]] inya_e2_done … \"Up four. Back where I was.\" A short look. \"That's not a comeback. It's housekeeping.\"
+- [(s) => s.day >= 20 && s.day <= 26 && !!(s.flags["inya_e2_done"] || s.flags["cupwk_late_ok…] inya_e2_done … cupwk_late_ok … \"Pastries on my step again. From the Tower.\" She eats one. \"I'm keeping the pastry. I'm not keeping the box. Those are differ…
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)
 
@@ -152,7 +155,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | beach | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
 | tod | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
 | Woche 2 (Tag 8–14) | week2 + Vorrat | week2 + Vorrat | week2 + Vorrat | week2 + Vorrat |
-| Woche 3 (Tag 15–21) | — | — | — | — |
+| Woche 3 (Tag 15–21) | 3 Tageszeilen | 3 Tageszeilen | 3 Tageszeilen | 3 Tageszeilen |
 | Woche 4 bis Aktende (Tag 22–26) | — | — | — | — |
 
 **Kein Gespräch dieser Figur prüft bisher die Affection**: Jede Stufe klingt gleich, egal wie nah Rowan ihr ist. Neue Zeilen mit `BONDV("inya", n)` bzw. `BOND(s, "inya")` (0 Stranger … 3 Trusted, `05-helpers.js`) staffeln.

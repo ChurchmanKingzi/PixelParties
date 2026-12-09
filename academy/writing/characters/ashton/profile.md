@@ -99,7 +99,7 @@ Ashton ist neunzehn, der zweite Sohn einer Lösungsmittel-Dynastie, und er führ
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CP · spectral S4 · Deck „Spell Industrialization (Pollution)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (34)
+### Auftritte in erzählten Szenen (35)
 
 - Tag 1 08:00 · `meet_ashton` (character/optional, 134 Zeilen) — An der Heckreling probiert Ashton Beaumont-Lyle mit einer Rose eine Zeile nach der anderen an Jessica aus, die aufs Meer schaut; Cas kommentiert vom Flaggensto…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 4 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -123,6 +123,7 @@ Ashton ist neunzehn, der zweite Sohn einer Lösungsmittel-Dynastie, und er führ
 - Tag 3 21:45 · `tod_night` (side/mandatory, 39 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Tag 9–14 18:00 · `as_season` (side/optional, 10 Zeilen) — Im Little Theater streiten Ashton und Sammy über die zweite Staffel ihrer Serie, wie in Truth or Dare angedroht. Rowan kann Partei ergreifen, ein Unentschieden…
 - Tag 10–15 18:00 · `as_entrance` (side/optional, 5 Zeilen) — Am Tag nach dem Streit über die zweite Staffel: Ashtons „Tomorrow at six“ wird eingelöst. Im Little Theater übt Sammy mit Ashton seinen Auftritt durch die Tür;…
+- Tag 16 19:00 · `cup_practice` (side/optional, 3 Zeilen) — Nach der Anmeldung testet die ganze Klasse auf den Terraces: Rowan spielt ein echtes Testduell gegen Inya, Baylee, Noor, Sunny oder Ashton und schaut danach je…
 - Tag 19 09:00 · `cup_r1` (main/optional, 3 Zeilen) — Einchecken bei Lucas und Anni am Richtertisch, Pilars Armbinden und Tomis Wettbuch (eine Wette, 5/10/20 SC; Georgie hat keine Linie). Dann Spielerbesprechung u…
 - Tag 19 11:50 · `cup_r2` (main/optional, 3 Zeilen) — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Ta…
 - Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
@@ -243,7 +244,7 @@ Once the collapses begin his real character shows: he is a physical coward and a
 
 - Start: **6** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("ashton", n)` prüft den Zuwachs ab Start (n = Zielwert − 6).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +2 → mindestens 8.
-- Quellen (76):
+- Quellen (77):
   - +1 `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) „Teased him, with wit“ [wenn nicht met_ashton › Option „"How many lines is that since the harbor?"“]
   - +1 `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) „Praised the line“ [wenn nicht met_ashton › Option „"It's a good line. It might be a better one ind…]
   - +1 `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) „Saw the courtesy“ [wenn nicht met_ashton › Option „"That's — actually quite nice."“]
@@ -286,6 +287,7 @@ Once the collapses begin his real character shows: he is a physical coward and a
   - +1 `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“) „Backed me against my own sister“ [Option „"Season one. You don't take a mask off in public."“]
   - +1 `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“) „Ended it with no loser“ [Option „"Season one for the mask. Season two for the ending. You're both right.…]
   - +1 `as_entrance` (Tag 10–15, „Sammy übt seinen Auftritt“) „Gave a note worth stealing“ [Option „"Once more, Sammy. Like you're late for something good."“]
+  - +1 `cup_practice` (Tag 16, „Practice Night“) „Tested with me at Practice Night“ [Option „Take the empty chair at Ashton's table.“ › wenn f.every(g => g(s))]
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
@@ -313,8 +315,7 @@ Once the collapses begin his real character shows: he is a physical coward and a
   - +1 Freetime ashton „Asked about my evening“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
   - +1 Freetime ashton „Asked properly“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
   - -1 Freetime ashton „Sneered at the tip“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
-  - +1 Freetime ashton „Got me barefoot“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht !(s.day…]
-  - … und 6 weitere
+  - … und 7 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

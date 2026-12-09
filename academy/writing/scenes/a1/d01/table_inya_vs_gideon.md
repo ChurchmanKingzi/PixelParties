@@ -44,7 +44,7 @@ Rowan als Zuschauer mit Herzklopfen; langsame, zählende Prosa (Zug drei, vier, 
 - aufgerufen von `table_rowan_vs_inya` in `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `deck_known_gideon` ← `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“)
+- `deck_known_gideon` ← `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“); `cup_practice` (Tag 16, „Practice Night“) [Option „Watch Gideon's appointment.“ › wenn !!(s.flags || {})["met_" …]
 - `inya_has_tip` ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn met_inya › wenn nicht table_resolved › Option…]
 - `rowan_lost_to_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Niederlage]
 - `saw_counter` ← `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“) [wenn !(table_resolved) › wenn !(saw_counter)]; `lounge_binder` (Tag 1, „Tomis Tauschordner und das Notizbuch“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"You write down every game at that table. What have you got o…]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"You said you lost at the lounge table. What happened down th…]

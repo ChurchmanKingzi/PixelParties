@@ -78,6 +78,7 @@ Sehr leise, scheu und rührend, mit plötzlicher klarer Schärfe, sobald es um K
 - `met_branden` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn nicht met_branden]; `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn nicht isle_branden_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); +4
 - `pg_from_pippa` ← (Motor/Hülle oder nie gesetzt)
 - `pg_met` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“)
+- `deck_known_georgie` ← `cup_practice` (Tag 16, „Practice Night“) [Option „Watch Gideon's appointment.“ › wenn !!(s.flags || {})["met_" …]
 - `georgie_egg_slip` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa › Option „"I wasn't looking at the rope. You…]
 - `branden_nemesis` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn nicht (chat_branden_1 || !branden_said_champion) && (chat_brande…]
 - `georgie_knows_online` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"I've never shuffled for a real game in my life. Online, the …]

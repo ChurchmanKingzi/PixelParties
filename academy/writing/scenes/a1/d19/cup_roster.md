@@ -25,13 +25,13 @@ Zeynep pinnt die Cup-Liste in Klarnamen an die Arenatüren: „KABOOM, Inya.“ 
 Gedränge, Flüstern, Ehrfurcht, die Inya hasst; Rowans Ruhe ist der Kern.
 
 ## Offene Fäden
-- `inya_e2` (Inya versteckt sich an der Bucht und spielt eine Woche schlechter) ist noch nicht geschrieben.
+- keine (`inya_e2`: `cupwk_row` und `cupwk_cove` in `55j-cup-week.js` lesen `vars.cup_inya` und `inya_told_rowan`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~817 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_roster` — 55h-freshman-cup.js:374 · ~817 Wörter
+- `cup_roster` — 55h-freshman-cup.js:384 · ~817 Wörter
 
 **Auslöser:**
 - Ereignis `cup_roster` → `cup_roster`, Tag 19 07:40–10:20
@@ -74,5 +74,5 @@ Gedränge, Flüstern, Ehrfurcht, die Inya hasst; Rowans Ruhe ist der Kern.
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `knows_inya_name` → Logik in 55g-victims-weave2.js, Logik in 55h-freshman-cup.js
-- `inya_name_out` → Logik in 55h-freshman-cup.js
+- `inya_name_out` → Logik in 55h-freshman-cup.js, Logik in 55j-cup-week.js, Logik in 93-talk-g1.js
 <!-- GEN:END -->

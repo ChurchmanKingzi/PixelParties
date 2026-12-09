@@ -135,7 +135,7 @@ Sunny ist genau so fröhlich, wie sie wirkt, und das ist auch eine Disziplin: Si
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CP · rare R202 · Deck „Slip 'n Slide“ · romanceable
 
-### Auftritte in erzählten Szenen (28)
+### Auftritte in erzählten Szenen (29)
 
 - Tag 1 08:00 · `meet_sunny` (character/optional, 120 Zeilen) — Auf der unteren Relingstange über dem Kielwasser sitzt Sunny Aldane barfuß, fängt einen halben Kartenstapel blind hinterm Rücken, macht Rowan ein Kompliment üb…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 12 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -150,6 +150,7 @@ Sunny ist genau so fröhlich, wie sie wirkt, und das ist auch eine Disziplin: Si
 - Tag 12 22:50 · `ff_late` (side/skippable, 4 Zeilen) — Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich…
 - Tag 12 · `talk_sunny_brochure` (side/optional, 6 Zeilen) — Rowan fragt, warum die Akademie Sunny wollte. Offizielle Antwort: Stipendium; echte: „a lifeguard and a face for the brochure“. Die zweite Frage – was *sie* wo…
 - Tag 13–19 17:00 · `sunfred_count` (side/optional, 11 Zeilen) — Vor Mamas Abendessen zählt Sunny in der Commons-Bucht laut Freddies Tauchgänge, seit der Fähre und immer abgerundet; Freddie bleibt jedes Mal länger unten. Row…
+- Tag 16 19:00 · `cup_practice` (side/optional, 3 Zeilen) — Nach der Anmeldung testet die ganze Klasse auf den Terraces: Rowan spielt ein echtes Testduell gegen Inya, Baylee, Noor, Sunny oder Ashton und schaut danach je…
 - Tag 20 17:45 · `sunny_stand` (side/skippable, 32 Zeilen) — Nach dem Freshman Cup fragt Sunny Rowan geradeheraus, wo sie bei ihm steht – und sagt zuerst selbst, dass sie ihn mag und warum. Rowan antwortet: dieselbe Art,…
 - Tag 20–25 · `sunny_swim` (side/optional, 9 Zeilen) — Das erste Date der Sunny-Route: Nachtschwimmen innerhalb der Felsen, ein Wettrennen zur Boje oder gemeinsames Treiben, und am Ende ihr ehrliches „You right?“.
 - Tag 21–25 05:45 · `sunny_dawn` (side/optional, 16 Zeilen) — Am Morgen nach dem Nachtschwimmen klopft Sunny um Viertel vor sechs an Bungalow 7 und holt Rowan zum Pool. Erste Tauchstunde am Beckenrand: Atemanhalten von 34…
@@ -268,7 +269,7 @@ She flirts first, fast and physically, enjoys it for its own sake, and is entire
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("sunny", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (110):
+- Quellen (111):
   - +2 `meet_sunny` (Tag 1, „Sunny auf der Reling“) „Took the compliment“ [wenn nicht met_sunny › Option „"Thank you, I think. Nobody has ever complimente…]
   - +1 `meet_sunny` (Tag 1, „Sunny auf der Reling“) „Watched the trick“ [wenn nicht met_sunny › Option „"How did you catch all of those without looking?…]
   - +1 `meet_sunny` (Tag 1, „Sunny auf der Reling“) „Noticed the hair“ [wenn nicht met_sunny › Option „"Your hair is wet. It hasn't rained."“]
@@ -307,6 +308,7 @@ She flirts first, fast and physically, enjoys it for its own sake, and is entire
   - +1 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Got walked home“ [wenn DR(s) >= 3]
   - +1 `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“) „Rounded down with me“ [Option „Count her, and round down with Sunny.“]
   - +1 `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“) „Got in the water“ [Option „Go down with her.“]
+  - +1 `cup_practice` (Tag 16, „Practice Night“) „Tested with me at Practice Night“ [Option „Wave Sunny over.“ › wenn f.every(g => g(s))]
   - +2 `sunny_stand` (Tag 20, „Where do I stand“) „Said it straight back“ [Option „"The same kind. I like you too."“ › wenn R.lateOpen(s)]
   - +1 `sunny_stand` (Tag 20, „Where do I stand“) „Told me straight“ [Option „"I'm with Inya. I should have said."“ › wenn R.route(s) === id]
   - +1 `sunny_stand` (Tag 20, „Where do I stand“) „Told me straight“ [Option „"I'm with Pippa. I should have said."“ › wenn R.route(s) === id]
@@ -338,8 +340,7 @@ She flirts first, fast and physically, enjoys it for its own sake, and is entire
   - +2 `sunny_hold` (Tag 23–25, „Zu viel“) „Gave me a real deal“ [Option „"Hold on, then. Just not so hard. I'm at the pool most mornings."“]
   - +1 `sunny_hold` (Tag 23–25, „Zu viel“) „Didn't push“ [Option „"Tell me the long story whenever you want."“]
   - +1 `sunny_reef` (Tag 23–25, „Die Riffkante“) „Said the rules back“ [Option „"Daylight, flat sea, the float, and you."“]
-  - +1 `sunny_reef` (Tag 23–25, „Die Riffkante“) „Noticed“ [Option „"I saw. Thank you."“]
-  - … und 40 weitere
+  - … und 41 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

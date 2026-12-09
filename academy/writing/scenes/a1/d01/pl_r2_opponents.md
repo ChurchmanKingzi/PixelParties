@@ -220,7 +220,7 @@ Wärmer und persönlicher als Pause 1; Ranas Verletzlichkeit steht im Zentrum.
 - `pl2_magnus` → Logik in 47-placement-afternoon.js
 - `pl2_ashton` → Logik in 47-placement-afternoon.js
 - `pl2_jessica` → Logik in 47-placement-afternoon.js
-- weiß `fiona_4` („Her deck throws its own demons away and brings them back, and it is f…“) → `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_watch` (Tag 19, „Cup von außen“)
+- weiß `fiona_4` („Her deck throws its own demons away and brings them back, and it is f…“) → `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_watch` (Tag 19, „Cup von außen“), `cup_practice` (Tag 16, „Practice Night“)
 - `pl2_fiona` → `placement_r2` (Tag 1, „Placement Runde 2“), Logik in 47-placement-afternoon.js
 - `pl2_freya` → Freetime freya, Logik in 47-placement-afternoon.js
 - `pl2_tobias` → Freetime tobias, Logik in 47-placement-afternoon.js

@@ -29,9 +29,9 @@ Nervös, laut, erste Turnierluft.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~2160 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_checkin` — 55h-freshman-cup.js:455 · ~394 Wörter
-- `cup_r1` — 55h-freshman-cup.js:474 · ~1766 Wörter
+**Code-Szenen** (2, zusammen ~2213 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `cup_checkin` — 55h-freshman-cup.js:465 · ~421 Wörter
+- `cup_r1` — 55h-freshman-cup.js:484 · ~1792 Wörter
 
 **Auslöser:**
 - Ereignis `cup_checkin` → `cup_checkin`, Tag 19 09:00–10:20
@@ -39,10 +39,12 @@ Nervös, laut, erste Turnierluft.
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - weiß `fiona_4` („Her deck throws its own demons away and brings them back, and it is f…“) ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id] › wenn X2(s) === "fiona" && R2W(s)]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id] › wenn X2(s) === "fiona" && !R2W(s)]; `cup_f8_a` (Tag 20, „Tunnel und Viertelfinale“) [wenn nicht !f(s) › wenn nicht !f(s)]; +1
+- weiß `baylee_x_hands_flat` („His one piece of table advice, at Practice Night: 'Hands. Flat. Betwe…“) ← `cup_practice` (Tag 16, „Practice Night“) [Option „Stay at your table.“ › wenn f.some(g => g(s)) › wenn nicht f.…]
 - weiß `hana_x_use_the_pause` („She thinks the pause a fast deck buys is for watching other games, no…“) ← `pl_hana` (Tag 1, „Bei Ms. Kirishima im Dome“) [wenn nicht PL_PH(s) === p › Option „"Why does everybody wait for the …]
+- weiß `inya_x_count_turns` („Her table advice: count turns, not life points. 'Life's a story. Coun…“) ← `cup_practice` (Tag 16, „Practice Night“) [Option „Stay at your table.“ › wenn f.some(g => g(s)) › wenn f.every(…]
 
 **Entscheidungen des Spielers:**
-- `cup_checkin` Auswahl
+- `cup_checkin` Auswahl [wenn nicht !!V(s).cup_stake]
   - „"Me. Top eight."“ (nur wenn !!(s.flags || {})[k])
   - „"Me. The whole Cup."“ (nur wenn !!(s.flags || {})[k])
   - „"Fiona Blackwood, top eight."“ (nur wenn KNOWS(s, "fiona_4"))
@@ -50,7 +52,7 @@ Nervös, laut, erste Turnierluft.
   - „"Inya, for the Cup."“ (nur wenn !!(s.flags || {})["met_" + id])
   - „"What about Georgie?"“ → Rowan erfährt tomi_x_no_minors („His book has no line on anyone under sixteen: 'Under sixteen. No line.' The Charter says …“); Affection tomi +1 (Asked, and took the answer)
   - „"Not today, Tomi."“
-- `cup_checkin` Auswahl [wenn !!V(s).cup_bet]
+- `cup_checkin` Auswahl [wenn nicht !!V(s).cup_stake › wenn !!V(s).cup_bet]
   - „Five Smug Coins.“ (nur wenn (s.coins || 0) >= 5)
   - „Ten Smug Coins.“ (nur wenn (s.coins || 0) >= 10)
   - „Twenty Smug Coins.“ (nur wenn (s.coins || 0) >= 20)
@@ -65,7 +67,7 @@ Nervös, laut, erste Turnierluft.
 - +inya_name_out — wenn !(s.flags || {})[k] (`cup_checkin`)
 - +knows_inya_name — wenn !(s.flags || {})[k] (`cup_checkin`)
 - lernt lucas kennen (Lucas Brennan) — wenn !(s.flags || {})["met_" + id] (`cup_checkin`)
-- Rowan erfährt tomi_x_honest_book („He keeps his book honest: written down, both sides, paid at the dock.“) — wenn !!V(s).cup_stake (`cup_checkin`)
+- Rowan erfährt tomi_x_honest_book („He keeps his book honest: written down, both sides, paid at the dock.“) — wenn nicht !!V(s).cup_stake › wenn !!V(s).cup_stake (`cup_checkin`)
 - Rowan erfährt inya_secret („Inya is Chuck's only grandchild. Her mother, Margit Bell-Kowalczyk, is Chuck's estranged …“), inya_8 („Chuck designed the Hero 'Card Game Player Inya' after her when she was fourteen: long blo…“), inya_x_roster („On the morning of the Freshman Cup the roster went up on the arena doors in legal names, …“) — wenn !(s.flags || {})[k] (`cup_r1`)
 - +inya_name_out — wenn !(s.flags || {})[k] (`cup_r1`)
 - +knows_inya_name — wenn !(s.flags || {})[k] (`cup_r1`)
@@ -123,9 +125,9 @@ Nervös, laut, erste Turnierluft.
 - lernt gideon kennen (Gideon Pryce) — wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === … (`cup_r1`)
 - … und 25 weitere
 
-**Figuren (Anzahl Redezeilen):** tomi (11), nathan (7), ashton (3), eberhart (3), gideon (3), hedda (3), leona (3), magnus (3), mikoto (3), noor (3), sammy (3), tobias (3), trixie (3), cas (2), victoria (2), anni (1), lucas (1), pilar (1), hana (1)
+**Figuren (Anzahl Redezeilen):** tomi (13), nathan (7), ashton (3), eberhart (3), gideon (3), hedda (3), leona (3), magnus (3), mikoto (3), noor (3), sammy (3), tobias (3), trixie (3), cas (2), victoria (2), anni (1), lucas (1), pilar (1), hana (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `inya_name_out` → Logik in 55h-freshman-cup.js
+- `inya_name_out` → Logik in 55h-freshman-cup.js, Logik in 55j-cup-week.js, Logik in 93-talk-g1.js
 - `knows_inya_name` → Logik in 55g-victims-weave2.js, Logik in 55h-freshman-cup.js
 <!-- GEN:END -->

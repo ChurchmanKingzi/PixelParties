@@ -30,8 +30,8 @@ Großes Finale, Bühne, Lichter.
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~833 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_f8_c` — 55h-freshman-cup.js:919 · ~748 Wörter
-- `cup_tomi_pays` — 55h-freshman-cup.js:969 · ~85 Wörter
+- `cup_f8_c` — 55h-freshman-cup.js:931 · ~748 Wörter
+- `cup_tomi_pays` — 55h-freshman-cup.js:981 · ~85 Wörter
 
 **Auslöser:**
 - Ereignis `cup_f8_c` → `cup_f8_c`, Tag 20 15:00–17:45

@@ -79,7 +79,7 @@ Langsam, warm, voller Pausen („a comfortable pause, deep and slow, with a gull
 - … und 2 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- nichts
+- `deck_known_baylee` ← `cup_practice` (Tag 16, „Practice Night“) [Option „Sit down across from Baylee.“ › wenn f.every(g => g(s))]
 
 **Entscheidungen des Spielers:**
 - `ferry_baylee` Auswahl [wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" › Option „"He's foun…]

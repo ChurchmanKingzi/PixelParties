@@ -42,7 +42,7 @@ Kurz, karg, fast lautlos; die Wärme liegt im Moment, in dem Ranas Abwehr beim K
 - aufgerufen von `deck_rana` in `meet_rana` (Tag 1, „Rana auf der Eisentreppe“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- nichts
+- `deck_known_rana` ← `cup_practice` (Tag 16, „Practice Night“) [Option „Sit at the end of the bench. Say nothing.“]; `cup_practice` (Tag 16, „Practice Night“)
 
 **Entscheidungen des Spielers:**
 - Auswahl

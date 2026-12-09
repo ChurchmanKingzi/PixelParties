@@ -29,7 +29,7 @@ Spannung, dann eine kurze Stille.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~607 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_f8_b` — 55h-freshman-cup.js:878 · ~607 Wörter
+- `cup_f8_b` — 55h-freshman-cup.js:890 · ~607 Wörter
 
 **Auslöser:**
 - Ereignis `cup_f8_b` → `cup_f8_b`, Tag 20 14:30–16:40

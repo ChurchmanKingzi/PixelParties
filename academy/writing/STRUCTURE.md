@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 368 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 13 · side/mandatory 7 · side/optional 53 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 371 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 13 · side/mandatory 7 · side/optional 56 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -703,6 +703,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 16–18 (frei im Zeitraum)
 
 - 18:25 [Anmeldung zum Freshman Cup](scenes/a1/d16/cup_signup.md) `main` `optional` — Practice Night auf den Duel Terraces: Zeynep nimmt neben ihrem Ladder-Stempel die Cup-Anmeldungen an. Rowan unterschreibt, fragt nach dem Preis, sagt „Not this year“ oder „Not yet“. Nachzügler können sich bis Donnerstag um sechs bei Zeynep auf dem Campus eintragen.
+### Tag 16
+
+- 19:00 [Practice Night](scenes/a1/d16/cup_practice.md) `side` `optional` — Nach der Anmeldung testet die ganze Klasse auf den Terraces: Rowan spielt ein echtes Testduell gegen Inya, Baylee, Noor, Sunny oder Ashton und schaut danach jemandem zu (Gideon gegen Georgie, Ashtons Galerie). Nathan nennt Rana fröhlich „Cup veteran“, sie geht allein auf die oberste Terrasse; Rowan kann ihr folgen (Haltespiel: fünf Züge überstehen) oder sich am Tisch etwas beibringen lassen. Tomis Wettbuch und seine geerbte Linie, wer die Kapitänin als Erster aus der Nähe sieht.
+### Tag 16–18 (frei im Zeitraum)
+
 **Abend**
 
 - 21:00 [Ein schwarzer Schal für einen Winter, den es nicht gibt](scenes/a1/d16/sf_friends.md) `side` `optional` — Spätabends auf den Stufen von Bungalow 4 strickt Fiona bei Kerzenlicht einen langen schwarzen Schal, und Sammy hält die Wolle. Die beiden vollenden einander die düsteren Sätze; jeder sagt Rowan leise, was der andere ihm bedeutet.
@@ -739,6 +744,9 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 11:50 [Cup, Runde 2 und Mittag](scenes/a1/d19/cup_r2.md) `main` `optional` — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Tabelle, Tisch-Wahl und einem Tipp zum nächsten Gegner.
 - 13:20 [Cup, Runde 3 und Rana](scenes/a1/d19/cup_r3.md) `main` `optional` — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Blick oder zwei Wörter halten sie; Coaching bringt „Hold.“
 - 14:10 [Cup, die Bubble und der Cut](scenes/a1/d19/cup_r4.md) `main` `optional` — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
+### Tag 19–24 (frei im Zeitraum)
+
+- 18:00 [Inya in der Bucht](scenes/a1/d19/cupwk_cove.md) `side` `optional` — Nach der Liste sitzt Inya abends in der Driftwood Cove und spielt schlechter. Rowan findet sie dort (ein Tower-Junge verbeugt sich gerade). Wer sie behandelt wie vorher, neckt sie oder spielt ein ganz normales Duell mit Tischpreis, wird ihr dauerhaft wichtig; Ehrfurcht, Fragen nach dem Großvater, ein Gefallen oder Mitleid schließen die Bucht.
 ### Tag 20
 
 - 10:00 [Auslosung und Wooden Spoon](scenes/a1/d20/cup_draw.md) `main` `optional` — Top 8: Auslosung in der Arena mit Hana; Gani führt über die Bühne, Georgie zählt Schritte. Wer draußen ist, spielt auf den Terraces in Nathans Wooden-Spoon-Klammer ein lockeres Duell.
@@ -752,6 +760,9 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 21–25 (frei im Zeitraum)
 
 - 05:45 [Pool um sechs: erste Tauchstunde](scenes/a1/d21/sunny_dawn.md) `side` `optional` — Am Morgen nach dem Nachtschwimmen klopft Sunny um Viertel vor sechs an Bungalow 7 und holt Rowan zum Pool. Erste Tauchstunde am Beckenrand: Atemanhalten von 34 auf 58 Sekunden, Regel „never alone“, dann „Same time tomorrow?“.
+### Tag 21–22 (frei im Zeitraum)
+
+- 09:00 [Die Reihe am Sonntag](scenes/a1/d21/cupwk_row.md) `side` `optional` — Am Sonntag nach dem Cup liegt Gebäck „FOR MISS KABOOM“ auf Inyas Stufe; Hedda und Tobias fühlen sich belogen, Nathan zählt ihre Ranked-Niederlagen. Rowan bezieht Stellung, und Rana verrät, wo Inya steckt: in der Bucht.
 ### Tag 21
 
 - 11:15 [Die Matinee](scenes/a1/d21/marit_matinee.md) `side` `mandatory` — Sonntagsvorstellung von „The Second Storm Cloud“ vor sieben Zuschauern. Marit überspielt Rowans zitternde Hände; er kann ihr die Jacke geben, sie gewinnen lassen oder die Kutsche absichtlich verpassen.

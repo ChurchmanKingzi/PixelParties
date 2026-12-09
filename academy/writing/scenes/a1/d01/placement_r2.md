@@ -122,5 +122,5 @@ Routinierter als Runde 1; die Hände zittern „more politely“. Die Gegner sin
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `pl_locust_zeynep` → `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
-- weiß `fiona_4` („Her deck throws its own demons away and brings them back, and it is f…“) → `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_watch` (Tag 19, „Cup von außen“)
+- weiß `fiona_4` („Her deck throws its own demons away and brings them back, and it is f…“) → `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_watch` (Tag 19, „Cup von außen“), `cup_practice` (Tag 16, „Practice Night“)
 <!-- GEN:END -->

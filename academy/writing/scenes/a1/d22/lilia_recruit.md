@@ -68,5 +68,5 @@ Ein Wetterumschwung: das Idol für die Reihe, für EINEN Satz das echte Gesicht 
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `lilia_e1_done` → `bt_induction` (Tag 23–26, „Aufnahme ins Battle Team“), Logik in 55e-captains-choice.js
-- `lilia_recruited` → Logik in 42c-sunny-route.js, Logik in 55e-captains-choice.js
+- `lilia_recruited` → Logik in 42c-sunny-route.js, Logik in 55e-captains-choice.js, Logik in 55j-cup-week.js
 <!-- GEN:END -->

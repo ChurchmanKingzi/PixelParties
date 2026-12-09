@@ -76,6 +76,8 @@ Tobias Crowe, 20, Competitive Player, Bungalow 6, ist ein Dieb mit Regeln und ei
 - **Ungelesene Flags als Anknüpfung:** `tobias_owes_favor` (er schuldet Rowan einen Gefallen, „Don't spend it like a mug“), `rowan_owes_tobias` (Rowan schuldet ihm einen: „Something you'd do anyway, for a mate“), `tobias_knows_laundromat`, `rel_freya_tobias`, `rel_sammy_tobias`, `rel_tobias_dmitri`, `chal_tobias_no`, `t8_mar_tobias`.
 - Gefallen aus der Verandapartie: erinnert am ersten Abend daran; Rowans Schuld löst er in der Stufe classes ein: mit Sammy beim Essen sitzen.
 
+**Nach der Cup-Liste (`cupwk_row`, Tag 21/22):** „Name's on every box of them cards. Mine never got on nothing but a list at the docks.“ (`tobias_x_felt_lied_to`).
+
 ## Beziehungen
 - **Sammy:** schützt ihn, ohne dass Sammy es merken soll; sieht auf, wenn Sammy reinkommt (`tobias_x_watches_for_sammy`). Sammys Mantel ist für ihn Mut, kein Witz.
 - **Dmitri:** der Mitbewohner, der sieht, wann und durch welches Fenster Tobias heimkommt, und nichts sagt. Gegenseitiger Respekt ohne Worte.
@@ -91,7 +93,7 @@ Tobias Crowe, 20, Competitive Player, Bungalow 6, ist ein Dieb mit Regeln und ei
 
 **Stammdaten (Bibel):** 20 J. · **männlich (he/him)** · CP · commons B6 · Deck „Smash and Grab (Andras, with Sid)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (22)
+### Auftritte in erzählten Szenen (23)
 
 - Tag 1 08:00 · `meet_tobias` (character/optional, 58 Zeilen) — Auf der mittleren Bank des Vordecks sitzt ein schwarzhaariger Junge mit gebrochener Nase, Hände in den Taschen, neben einer silbernen Deckbox, die nicht ihm ge…
 - Tag 1 11:20 · `row_b6` (character/optional, 29 Zeilen) — Auf der Veranda von Bungalow 6, gleich neben Rowans eigenem, halten drei Jungen sorgfältig Abstand voneinander: Sammy brütet im schwarzen Mantel am Rand des Sc…
@@ -105,6 +107,7 @@ Tobias Crowe, 20, Competitive Player, Bungalow 6, ist ein Dieb mit Regeln und ei
 - Tag 19 11:50 · `cup_r2` (main/optional, 3 Zeilen) — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Ta…
 - Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
 - Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
+- Tag 21–22 09:00 · `cupwk_row` (side/optional, 4 Zeilen) — Am Sonntag nach dem Cup liegt Gebäck „FOR MISS KABOOM“ auf Inyas Stufe; Hedda und Tobias fühlen sich belogen, Nathan zählt ihre Ranked-Niederlagen. Rowan bezie…
 - Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `supper_call`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_lunch_tables`, `or_tour_commons_talks`, `date_fiona`, `bf_embers`
 
 ### Kennenlernen (`met_tobias`)
@@ -112,7 +115,7 @@ Tobias Crowe, 20, Competitive Player, Bungalow 6, ist ein Dieb mit Regeln und ei
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Tobias Crowe **nie wieder vor**.
 - Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“), `row_b6` (Tag 1, „Die Veranda von Bungalow 6“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), Freetime tobias
 
-### Was Rowan über Tobias Crowe erfahren kann (62 Fakten)
+### Was Rowan über Tobias Crowe erfahren kann (63 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -155,6 +158,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `tobias_x_placement_r1` [event] He beat Ed in his first placement game. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_ed_seen › Option „"How did your game go?"“]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_tobias_seen › Option „"How did your first go?"“]
 - `tobias_x_week1_rise` [event] On the first weekly sheet he went up six, taking the place off a Spectral boy. — *möglich*: Freetime tobias [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s))]
 - `tobias_x_expects_suspicion` [opinion] He knows how rich students see a bungalow boy holding their silver, and plans around it. — *möglich*: `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) [wenn nicht met_tobias › Option „"Why not take it back to him?"“]; `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) [wenn nicht met_tobias › Option „"He counted them. In front of you."“]
+- `tobias_x_felt_lied_to` [opinion] He took the roster personally: 'Name's on every box of them cards. Mine never got on nothing but a list at the docks.' — *möglich*: `cupwk_row` (Tag 21–22, „Die Reihe am Sonntag“)
 - `tobias_x_keeps_reasons` [opinion] He believes you should never tell people your reasons, because they will learn how to use them. — *möglich*: `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [wenn !(chat_sammy_done && chat_tobias_done && chat_dmitri_done) || ["sammy", "t…]
 - `tobias_x_no_clubs` [opinion] He signed no clubs: clubs are for people with spare evenings, and there is no boxing club. — *möglich*: Freetime tobias [wenn nicht !!s.flags[k]]
 - `tobias_x_no_money_row` [opinion] He will not play the Commons for money; the Tower, he says, he would happily take a week of pocket money off. — *möglich*: `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › Option „"Ten a…]; `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › Option „"Nothi…]
@@ -228,7 +232,7 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("tobias", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (76):
+- Quellen (78):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn $placement_r2 === id › Sieg]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn $placement_r2 === id › Niederlage]
   - +1 `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) „Saw what he was doing“ [wenn nicht met_tobias › Option „"And you've been guarding it ever since."“]
@@ -270,6 +274,8 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
   - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cupwk_row` (Tag 21–22, „Die Reihe am Sonntag“) „Said it straight“ [Option „"She never lied. She just didn't put it on her jacket."“]
+  - +1 `cupwk_row` (Tag 21–22, „Die Reihe am Sonntag“) „Asked the right question“ [Option „"Would you have sat next to her on day one, if you'd known?"“]
   - -1 Freetime tobias „Said the Rare lot earned it“ [wenn nicht !!s.flags[k] › Option „"You're definitely looking."“ › Option „"Well…]
   - -1 Freetime tobias „Wanted staff to let me in“ [wenn nicht !!s.flags[k] › Option „"How'd you break your nose?"“ › wenn !f(s) › …]
   - +1 Freetime tobias „Understood about Dean“ [wenn nicht !!s.flags[k] › Option „"How'd you break your nose?"“ › wenn !f(s) › …]
@@ -297,9 +303,7 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
   - -1 Freetime tobias „Told me to relax“ [wenn nicht !!s.flags[k] › Option „"Come and sit by the fire."“ › wenn f.every(g…]
   - +1 Freetime tobias „Brought me a marshmallow“ [wenn nicht !!s.flags[k] › Option „"Want a marshmallow?"“ › wenn f.every(g => g(…]
   - -1 Freetime tobias „Sneered at the pawnshops“ [wenn nicht !!s.flags[k] › Option „"Going to town?"“ › wenn !f(s) › Option „"Paw…]
-  - +1 Freetime tobias „Asked about the watch“ [wenn nicht !!s.flags[k] › Option „"Are you going to buy it?"“]
-  - -2 Freetime tobias „Asked where I learned prices“ [wenn nicht !!s.flags[k] › Option „"Where'd you learn prices like that? Did you …]
-  - … und 6 weitere
+  - … und 8 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

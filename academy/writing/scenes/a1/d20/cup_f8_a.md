@@ -29,7 +29,7 @@ Erster großer Nerven-Test.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~979 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_f8_a` — 55h-freshman-cup.js:820 · ~979 Wörter
+- `cup_f8_a` — 55h-freshman-cup.js:832 · ~979 Wörter
 
 **Auslöser:**
 - Ereignis `cup_f8_a_in` → `cup_f8_a`, Tag 20 13:40–15:00
@@ -71,5 +71,5 @@ Erster großer Nerven-Test.
 **Figuren (Anzahl Redezeilen):** pippa (4), bex (3), fiona (3), georgie (3), maisie (3), nathan (3), vivienne (3), rox (0)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- weiß `fiona_4` („Her deck throws its own demons away and brings them back, and it is f…“) → `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_watch` (Tag 19, „Cup von außen“)
+- weiß `fiona_4` („Her deck throws its own demons away and brings them back, and it is f…“) → `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_watch` (Tag 19, „Cup von außen“), `cup_practice` (Tag 16, „Practice Night“)
 <!-- GEN:END -->

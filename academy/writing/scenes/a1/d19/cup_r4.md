@@ -30,8 +30,8 @@ Bang, dann Erlösung oder freundliche Enttäuschung.
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~1787 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_r4` — 55h-freshman-cup.js:611 · ~1366 Wörter
-- `cup_cut` — 55h-freshman-cup.js:652 · ~421 Wörter
+- `cup_r4` — 55h-freshman-cup.js:623 · ~1366 Wörter
+- `cup_cut` — 55h-freshman-cup.js:664 · ~421 Wörter
 
 **Auslöser:**
 - Ereignis `cup_r4` → `cup_r4`, Tag 19 13:00–16:00

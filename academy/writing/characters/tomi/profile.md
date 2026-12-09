@@ -92,6 +92,8 @@ Tomi ist der Buchmacher und Händler der Commons: Er sitzt auf der Stufe von Bun
 - **Gesetzt, aber nirgends gelesen (Anknüpfungspunkte):** `mn_tomi_tin`, `chal_tomi_no` (Rowan forderte ihn nicht heraus), `deck_remark_tomi`, `fullname_tomi`, `t8_wynn_tomi` (Wynn weiß von einem gemeinsamen Geschäft).
 - Movie Night: erinnert sich an Rowans Wette auf Inya an den Ringen („I adjust.“).
 
+**Practice Night (Tag 16, `cup_practice`):** Buch auf den Cup schon am Dienstag, dieselben Linien und Variablen wie am Cup-Morgen; eine Wette je Kunde (am Freitag nur noch „You're in the book already“). Geerbte stehende Linie auf der Rückseite des Binders: welche Erstsemester die Kapitänin als Erste aus der Nähe sieht, 10:1, 5 SC (`tomi_x_captain_line`, `vars.cup_cap_bet`); zahlt nach der Rekrutierung (`cup_cap_pays`, `cup_cap_paid`).
+
 ## Beziehungen
 - **Livvie:** Partnerin im Rechnen; sie prüft seine Bücher für eine Münze die Seite und macht ihm Preise, die er nie herunterhandelt ("Partner price is the same as the price"). Er würde jeden plattmachen, der sie betrügt; Rowans „Livvie gibt mir Freundespreis“ trifft ihn (`tomi_dislike_6`).
 - **Ed und Viktor (B5):** Ed bewundert ihn; Tomi führt ein Buch, welches Glied Ed zuerst bricht, und schämt sich für die kurzen Quoten. Viktor ist der Mitbewohner, bei dem er absichtlich nichts weiß; ihr Verhältnis ist Respekt in Münzen und Batterien.
@@ -106,7 +108,7 @@ Tomi ist der Buchmacher und Händler der Commons: Er sitzt auf der Stufe von Bun
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · CM · commons B5 · Deck „(does not play; he only trades)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (41)
+### Auftritte in erzählten Szenen (42)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 5 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:30 · `placement_call` (spine/mandatory, 6 Zeilen) — Um halb zwei werden alle 38 First-Years gleichzeitig zu den Placements gerufen: drei Runden Schweizer System an zwanzig Tischen in zwei Domes. Rowan spielt am …
@@ -124,8 +126,9 @@ Tomi ist der Buchmacher und Händler der Commons: Er sitzt auf der Stufe von Bun
 - Tag 11 19:05 · `mn_tomi` (character/branch, 19 Zeilen) — Tomi verkauft an der Tür Popcorn „friend price“ und macht ein Buch darauf, wann Marit zum Schweigen gebracht wird. Sitzt Rowan bei ihm, drückt Tomi ihm die Gel…
 - Tag 11 20:00 · `mn_film` (spine/skippable, 5 Zeilen) — Licht aus: ein schwarz-weißer Piratenfilm mit Modellschiff. Marit kommentiert, bis ein Kissen sie trifft (von Rowan oder von Inya), die Rolle springt und Bex b…
 - Tag 16–18 14:30 · `umb_ed_two` (main/skippable, 5 Zeilen) — Ed (mit geborgtem Seil), Tomi (neutral, aber mit Wettbuch) und Trixie (mit Einmachglas) ziehen mit Rowan bei Tag zu Umbra House. Ed findet die mit Gartendraht …
-- Tag 19 09:00 · `cup_r1` (main/optional, 11 Zeilen) — Einchecken bei Lucas und Anni am Richtertisch, Pilars Armbinden und Tomis Wettbuch (eine Wette, 5/10/20 SC; Georgie hat keine Linie). Dann Spielerbesprechung u…
-- Tag 19 10:40 · `cup_watch` (main/optional, 14 Zeilen) — Ohne Anmeldung sieht Rowan den Cup von außen: Pilars Läuferjob (20 SC), Tomis Buch, die zweite Desk, Rana am Geländer, der Cut.
+- Tag 16 19:00 · `cup_practice` (side/optional, 14 Zeilen) — Nach der Anmeldung testet die ganze Klasse auf den Terraces: Rowan spielt ein echtes Testduell gegen Inya, Baylee, Noor, Sunny oder Ashton und schaut danach je…
+- Tag 19 09:00 · `cup_r1` (main/optional, 13 Zeilen) — Einchecken bei Lucas und Anni am Richtertisch, Pilars Armbinden und Tomis Wettbuch (eine Wette, 5/10/20 SC; Georgie hat keine Linie). Dann Spielerbesprechung u…
+- Tag 19 10:40 · `cup_watch` (main/optional, 16 Zeilen) — Ohne Anmeldung sieht Rowan den Cup von außen: Pilars Läuferjob (20 SC), Tomis Buch, die zweite Desk, Rana am Geländer, der Cut.
 - Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
 - Tag 20 16:40 · `cup_f8_c` (main/optional, 7 Zeilen) — Finale: Spiel 1 in Zug sechs verloren, weil Rowan den Counter hielt; Spiel 2 gewonnen; das Duell ist Spiel 3. Preisverleihung um 17:30. Gideon zerbricht im Gan…
 - Tag 23–26 07:30 · `lilia_gossip` (main/skippable, 5 Zeilen) — Am Morgen nach der Rekrutierung redet die Insel von nichts anderem; Tomis Fassung ist an drei Stellen falsch. Daneben sendet Cas die Geschichte als Reportage f…
@@ -136,7 +139,7 @@ Tomi ist der Buchmacher und Händler der Commons: Er sitzt auf der Stufe von Bun
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Tomás "Tomi" Reyes **nie wieder vor**.
 - Möglich auch in: `meet_tomi` (Tag 1, „Tomi und sein Buch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `mn_tomi` (Tag 11, „Neben Tomi im Kino“), `mn_film` (Tag 11, „Der Piratenfilm“), Freetime tomi, `rl_start` (Tag 2, „Auslosung der Rallye-Teams auf dem Market Square“)
 
-### Was Rowan über Tomás "Tomi" Reyes erfahren kann (58 Fakten)
+### Was Rowan über Tomás "Tomi" Reyes erfahren kann (59 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -145,9 +148,10 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `tomi_x_backs_inya` [relation] He put two coins of his own on Inya against Gideon, off the book, because she is a gray collar. — *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"What's the book on the table?"“ › wenn !table_resolved › Option „"Who'…]
 - `tomi_x_bike_trade` [history] His best trade was a cereal-box promo for a bike; the bike became his first binder. — *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn !(chat_tomi_1 && chat_tomi_2 && chat_tomi_3 && chat_tomi_x && (deck_known_…]
 - `tomi_x_bungalow5` [history] He lives in Bungalow 5 of the Commons and trades from its step. — *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht isle_tomi_done]; `laundry_fold` (Tag 1, „Fremde Wäsche falten“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn !s.flags["met_" + id]]
+- `tomi_x_captain_line` [habit] He keeps a standing line he inherited from older students, written on the back of his binder: which first-year the captain stops for first, up close. Ten to one, five a ticket; no takers in two years. — *möglich*: `cup_practice` (Tag 16, „Practice Night“)
 - `tomi_x_dorm` [history] He lives in Bungalow 5 in the Commons, with Ed and Viktor. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: Freetime ed [wenn nicht !!s.flags[k]]; Freetime tomi [wenn nicht !!s.flags[k]]
 - `tomi_x_harbor_market` [plan] He says the harbor market on the thirteenth has tables of second-hand cards from people who don't know what they're selling. — *möglich*: Freetime tomi [wenn nicht !!s.flags[k] › Option „"Where's the good stuff?"“]
-- `tomi_x_no_minors` [habit] His book has no line on anyone under sixteen: 'Under sixteen. No line.' The Charter says no stakes on a minor, and he says it louder. — *möglich*: `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [Option „"What about Georgie?"“]; `cup_watch` (Tag 19, „Cup von außen“) [Option „"What about Georgie?"“]
+- `tomi_x_no_minors` [habit] His book has no line on anyone under sixteen: 'Under sixteen. No line.' The Charter says no stakes on a minor, and he says it louder. — *möglich*: `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn nicht !!V(s).cup_stake › Option „"What about Georgie?"“]; `cup_watch` (Tag 19, „Cup von außen“) [wenn nicht !!V(s).cup_stake › Option „"What about Georgie?"“]; `cup_practice` (Tag 16, „Practice Night“) [Option „"What's Georgie's price?"“]
 - `tomi_x_scouting_notes` [habit] He keeps a notebook in the back of his binder with every player's record and how they play. — *möglich*: `lounge_binder` (Tag 1, „Tomis Tauschordner und das Notizbuch“)
 - `tomi_1` [trait] He runs the unofficial Commons trade binder and knows every price on the island. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `lounge_binder` (Tag 1, „Tomis Tauschordner und das Notizbuch“); `row_boardwalk` (Tag 1, „Spaziergang über die Bungalow-Reihe“); `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › Option „"H…]; `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht met_tomi]; +10
 - `tomi_2` [trait] He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday. — **sicher**: `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); *möglich*: `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons as well, …]; `table_payout` (Tag 1, „Tomi zahlt die Wetten aus“) [wenn nicht !((bet_gideon&&(ferry_table_lost||ferry_inya_lost)))]; `table_payout` (Tag 1, „Tomi zahlt die Wetten aus“) [wenn !((bet_gideon&&(ferry_table_lost||ferry_inya_lost))) › wenn nicht !((bet_i…]; `table_payout` (Tag 1, „Tomi zahlt die Wetten aus“) [wenn !((bet_gideon&&(ferry_table_lost||ferry_inya_lost))) › wenn !((bet_inya&&(…]; +24
@@ -160,7 +164,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `tomi_9` [trait] On the event-staff track he is already the first-year Pilar sends when a tournament is short of sleeves, tables, prize support or ice: he gets it by Friday, at a fair price, with a receipt. — *möglich*: Freetime tomi [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s))]
 - `tomi_10` [trait] He keeps a third ledger now — prize pools, supplier prices, who on the island owns a folding table — and calls it 'procurement'. — **offen**
 - `tomi_11` [trait] He wants to run the prize table at a big tournament one day, because nobody takes things from the person who signs for them. — **offen**
-- `tomi_x_honest_book` [trait] He keeps his book honest: written down, both sides, paid at the dock. — *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht met_tomi › Option „"You opened a book on me before I'd reached the b…]; `mn_tomi` (Tag 11, „Neben Tomi im Kino“) [Option „"What are you running a book on tonight?"“ › wenn s.vars.mn_bet == null…]; `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn !!V(s).cup_stake]; `cup_watch` (Tag 19, „Cup von außen“) [wenn !!V(s).cup_stake]
+- `tomi_x_honest_book` [trait] He keeps his book honest: written down, both sides, paid at the dock. — *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht met_tomi › Option „"You opened a book on me before I'd reached the b…]; `mn_tomi` (Tag 11, „Neben Tomi im Kino“) [Option „"What are you running a book on tonight?"“ › wenn s.vars.mn_bet == null…]; `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn nicht !!V(s).cup_stake › wenn !!V(s).cup_stake]; `cup_watch` (Tag 19, „Cup von außen“) [wenn nicht !!V(s).cup_stake › wenn !!V(s).cup_stake]; `cup_practice` (Tag 16, „Practice Night“) [wenn !!V(s).cup_stake]; +1
 - `tomi_x_public_only` [trait] He only prices what is public; what you tell him yourself is inventory he will not trade for free. — *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht met_tomi › Option „"I'm not sure I'm ready to be a market."“]; `mn_tomi` (Tag 11, „Neben Tomi im Kino“) [wenn !!mn_tomi_gran]
 - `tomi_x_beach_cooler` [event] On Beach Day he sold iced cordial from a cooler, 'cheaper than drowning', at Commons price for Commons kids, and sold out twice. — *möglich*: Freetime tomi [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › wenn f.every(g => g(s…]; Freetime tomi [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › wenn !f(s)]
 - `tomi_x_billed_the_sea` [event] When Ed's blowhole soaked his receipts, he wrote the sea an invoice and threw it in at high tide. — *möglich*: Freetime ed [wenn nicht !!s.flags[k] › wenn s.day > 10 || (s.day === 10 && s.minutes >= 1005…]; Freetime tomi [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › wenn s.day > 10 || (s…]
@@ -242,7 +246,7 @@ Why the Auxiliary. He signed up for the event-staff track the day he read what i
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("tomi", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (58):
+- Quellen (59):
   - +1 `meet_tomi` (Tag 1, „Tomi und sein Buch“) „Asked who keeps it honest“ [wenn nicht met_tomi › Option „"You opened a book on me before I'd reached the b…]
   - +1 `meet_tomi` (Tag 1, „Tomi und sein Buch“) „Played along“ [wenn nicht met_tomi › Option „"What are the odds I sit down, out of curiosity?"…]
   - +2 `meet_tomi` (Tag 1, „Tomi und sein Buch“) „Was straight about it“ [wenn nicht met_tomi › Option „"I'm not sure I'm ready to be a market."“]
@@ -271,8 +275,9 @@ Why the Auxiliary. He signed up for the event-staff track the day he read what i
   - +1 `mn_tomi` (Tag 11, „Neben Tomi im Kino“) „Asked what it was really worth“ [Option „"What's it really worth, then?"“]
   - +2 `mn_tomi` (Tag 11, „Neben Tomi im Kino“) „Asked, and listened“ [Option „"Who's all this for, Tomi? The tin."“ › wenn AF(s, "tomi") >= 4 || KNOW…]
   - -1 `mn_tomi` (Tag 11, „Neben Tomi im Kino“) „Called him a crook“ [Option „"Friend price, crook price. Same thing?"“]
-  - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „Asked, and took the answer“ [Option „"What about Georgie?"“]
-  - +1 `cup_watch` (Tag 19, „Cup von außen“) „Asked, and took the answer“ [Option „"What about Georgie?"“]
+  - +1 `cup_practice` (Tag 16, „Practice Night“) „Asked, and took the answer“ [Option „"What's Georgie's price?"“]
+  - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „Asked, and took the answer“ [wenn nicht !!V(s).cup_stake › Option „"What about Georgie?"“]
+  - +1 `cup_watch` (Tag 19, „Cup von außen“) „Asked, and took the answer“ [wenn nicht !!V(s).cup_stake › Option „"What about Georgie?"“]
   - +1 `lilia_gossip` (Tag 23–26, „Die Insel redet über Lilia“) „Corrected me to my face, all three“ [Option „"She walked. It's a pick, not a jacket. And she didn't laugh."“]
   - -1 Freetime tomi „Pushed me back to the table“ [wenn nicht !!s.flags[k] › Option „"How did yours go?"“ › Option „"Retired from …]
   - +1 Freetime tomi „Noticed the sleeves“ [wenn nicht !!s.flags[k] › Option „"How did yours go?"“ › Option „"Fresh sleeves…]

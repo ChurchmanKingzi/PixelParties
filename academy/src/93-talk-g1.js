@@ -2258,7 +2258,13 @@ const P_INYA = [
   "\"A rabbit's teeth never stop growing.\" In the flat voice other people keep for tax law. \"That isn't relevant. I just thought you should know.\"",
   { when: AFTN, t: "\"It's hot. Rabbits hate heat.\" A pause. \"I'm not a rabbit. I still hate it.\"" },
   { when: (s) => WEEKDAY(s) && s.minutes >= 840 && s.minutes < 1080, t: "\"The Battle Team's in the Great Arena till six. Nobody gets in. I've looked through the door twice.\" A pause. \"Three times.\"" },
-  { when: (s) => s.day >= 7 && !!s.flags["met_rana"], t: "\"Rana re-sleeved her Cybugs black. Black on black. She thinks nobody notices.\" A short look. \"I noticed.\"" }
+  { when: (s) => s.day >= 7 && !!s.flags["met_rana"], t: "\"Rana re-sleeved her Cybugs black. Black on black. She thinks nobody notices.\" A short look. \"I noticed.\"" },
+  // Woche nach der Cup-Liste (55j-cup-week.js): ohne die Bucht ein Tief, mit ihr (inya_e2_done / cupwk_late_ok) wieder sie selbst
+  { when: (s) => s.day >= 20 && s.day <= 26 && !!s.flags["inya_name_out"] && !s.flags["inya_e2_done"] && !s.flags["cupwk_late_ok"],
+    t: "\"Down six.\" She doesn't look up from the notebook. \"It's a dip. Dips end.\"" },
+  { when: (s) => s.day >= 20 && !!s.flags["inya_e2_done"], t: "\"Up four. Back where I was.\" A short look. \"That's not a comeback. It's housekeeping.\"" },
+  { when: (s) => s.day >= 20 && s.day <= 26 && !!(s.flags["inya_e2_done"] || s.flags["cupwk_late_ok"]),
+    t: "\"Pastries on my step again. From the Tower.\" She eats one. \"I'm keeping the pastry. I'm not keeping the box. Those are different.\"" }
 ];
 scene("talk_inya_post_placement", {
   steps: [

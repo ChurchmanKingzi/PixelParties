@@ -20,6 +20,7 @@ Mittag in der Mensa. Gideon setzt sich dazu und spricht über Inyas Hand am Blei
 - Tag 23–25, 12:00–13:30, Campus, einmal; Inya-Route oder Bindung ≥ 2.
 - Wahl (`vars.inya_gid_l`): stehen bleiben (Radieschen statt Worte, Inya +1), Gideon nach ihr fragen (Inya −2) oder einfach essen (+1).
 - Mit `knows_inya_name` nur ein Gedanke Rowans (derzeit inaktiv, O-130). Flag `inya_gid_lunch_done`.
+- Mit `inya_e2_done` (Bucht, `55j-cup-week.js`) ein Gedanke zu „Miss Bell“; nach `vars.cupwk_cove` = `fail` kommt die Einladung nicht.
 
 ## Ton
 Gedämpft, unangenehm nah an Tag 26, aber ohne Vorzeichen.
@@ -30,14 +31,14 @@ Gedämpft, unangenehm nah an Tag 26, aber ohne Vorzeichen.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~519 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `inya_gid_lunch` — 55g-victims-weave2.js:389 · ~519 Wörter
+**Code-Szenen** (1, zusammen ~539 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `inya_gid_lunch` — 55g-victims-weave2.js:391 · ~539 Wörter
 
 **Auslöser:**
 - Ereignis `pp_inya_gid_lunch` → `inya_gid_lunch` 12:00–13:30
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- nichts
+- `inya_e2_done` ← `cupwk_cove` (Tag 19–24, „Inya in der Bucht“) [wenn nicht V(s)[k] === v › wenn nicht s.day > 22]
 
 **Entscheidungen des Spielers:**
 - Auswahl

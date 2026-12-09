@@ -34,7 +34,7 @@ Warm, still, Rotlicht; Georgie trägt die erste Hälfte mit ihrer Schiedsrichter
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1231 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pippa_darkroom` — 55g-victims-weave2.js:82 · ~1231 Wörter
+- `pippa_darkroom` — 55g-victims-weave2.js:84 · ~1231 Wörter
 
 **Auslöser:**
 - Ereignis `pp_pippa_darkroom` → `pippa_darkroom`, Tag 18 15:30–17:00

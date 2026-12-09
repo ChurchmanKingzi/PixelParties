@@ -28,14 +28,14 @@ Angespannt, still um Ranas Tisch.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1534 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_r3` — 55h-freshman-cup.js:598 · ~1534 Wörter
+**Code-Szenen** (1, zusammen ~1550 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `cup_r3` — 55h-freshman-cup.js:610 · ~1550 Wörter
 
 **Auslöser:**
 - Ereignis `cup_r3` → `cup_r3`, Tag 19 12:00–15:00
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- nichts
+- weiß `rana_x_finishes_alone` („When nothing counts her hand never stops: at Practice Night, on the t…“) ← `cup_practice` (Tag 16, „Practice Night“) [wenn V(s)[k] === v]
 
 **Entscheidungen des Spielers:**
 - Auswahl

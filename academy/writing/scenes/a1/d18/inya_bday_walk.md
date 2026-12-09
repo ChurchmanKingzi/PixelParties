@@ -69,5 +69,5 @@ Nachts, unruhig, leise; Inya trägt, Rowan hört zu.
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `inya_bday_walk_done` → Logik in 55i-inya-pippa.js
-- `inya_told_rowan` → Logik in 55g-victims-weave2.js, Logik in 55h-freshman-cup.js
+- `inya_told_rowan` → Logik in 55g-victims-weave2.js, Logik in 55h-freshman-cup.js, Logik in 55j-cup-week.js
 <!-- GEN:END -->

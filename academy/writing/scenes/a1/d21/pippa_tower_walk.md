@@ -31,7 +31,7 @@ Alltäglich, zärtlich-komisch; Georgie trägt die Szene.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~551 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pippa_tower_walk` — 55g-victims-weave2.js:197 · ~551 Wörter
+- `pippa_tower_walk` — 55g-victims-weave2.js:199 · ~551 Wörter
 
 **Auslöser:**
 - Ereignis `pp_pippa_tower_walk` → `pippa_tower_walk` 19:10–19:40

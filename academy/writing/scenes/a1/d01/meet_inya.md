@@ -104,7 +104,7 @@ Inya trägt: kurze, scharfe Sätze, Stolz als Panzer, darunter blitzartig Jünge
 - `stepped_past_inya` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves › Option „"Step aside. You're shaking. I…]
 - `table_resolved` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]; +3
 - `vouch_tried` ← `table_vouch` (Tag 1, „Rowan bürgt für Inya“) [wenn !(table_resolved)]
-- `deck_known_inya` ← `bf_duels` (Tag 5, „Duelle im Feuerschein“) [Option „Just watch the big plank.“]
+- `deck_known_inya` ← `bf_duels` (Tag 5, „Duelle im Feuerschein“) [Option „Just watch the big plank.“]; `cup_practice` (Tag 16, „Practice Night“) [Option „Find Inya.“ › wenn f.every(g => g(s))]
 - `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn !(inya_has_tip)]
 - `rowan_beat_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg]
 - `rowan_lost_to_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Niederlage]
@@ -232,9 +232,9 @@ Inya trägt: kurze, scharfe Sätze, Stolz als Panzer, darunter blitzartig Jünge
 - `inya_accepted_rowan` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“)
 - weiß `inya_dislike_1` („Being let win, or 'going easy'“) → `date_inya` (Tag 5, „Das Date mit Inya“)
 - `stepped_past_inya` → `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
-- `inya_shut_out` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), Logik in 00-world.js, Logik in 55g-victims-weave2.js, Logik in 55i-inya-pippa.js
+- `inya_shut_out` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), Logik in 00-world.js, Logik in 55g-victims-weave2.js, Logik in 55i-inya-pippa.js, Logik in 55j-cup-week.js
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
-- `inya_forgave` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), Logik in 55g-victims-weave2.js, Logik in 55i-inya-pippa.js
+- `inya_forgave` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), Logik in 55g-victims-weave2.js, Logik in 55i-inya-pippa.js, Logik in 55j-cup-week.js
 - `inya_has_tip` → `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
 - weiß `inya_3` („She keeps a tally of every loss in the back of a notebook, with one l…“) → `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), Freetime inya
 - weiß `inya_x_colonel` („She keeps nine rabbits at home; the biggest is Colonel, a fifteen-pou…“) → `date_inya` (Tag 5, „Das Date mit Inya“), Freetime inya

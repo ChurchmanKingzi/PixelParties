@@ -16,5 +16,3 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
 
 ## Ausbau: Entscheidungen ohne Folge, fehlende Szenen
 - **O-136** [ausbau] {sunny} bday_sunny (Tag 189, nach der Enthüllung) hat im Sunny-Lauf noch keinen Zweig (für später vorgemerkt, Spielgestalter 9.12.2026; liegt nach dem jetzt bearbeiteten Zeitraum)
-- **O-138** [ausbau] {cup_roster, inya} `inya_e2`: Nach der Cup-Liste versteckt sich Inya an der Bucht und spielt eine Woche schlechter; wer sie behandelt wie vorher, wird ihr dauerhaft wichtig (Bibel) – noch ohne Szene
-- **O-139** [ausbau] {cup_signup} Agenda 16 `cp_test`/`cp_book` (Decks testen mit Freunden, Tomis Wettbuch am Practice-Abend) noch ohne eigene Szene

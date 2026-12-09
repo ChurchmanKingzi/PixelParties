@@ -25,14 +25,14 @@ Practice Night auf den Duel Terraces: Zeynep nimmt neben ihrem Ladder-Stempel di
 Lebendig, Lampen über den Terraces, alle testen Decks.
 
 ## Offene Fäden
-- Agenda 16 `cp_test`/`cp_book` (Testen, Tomis Buch an diesem Abend) sind noch ohne eigene Szene.
+- keine (Testen, Tomis Buch, Rana und die Lehre an diesem Abend: `cup_practice` in `55j-cup-week.js`, läuft direkt nach dieser Szene; Anmeldung nur hier).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~527 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_signup` — 55h-freshman-cup.js:340 · ~362 Wörter
-- `cup_signup_late` — 55h-freshman-cup.js:360 · ~165 Wörter
+- `cup_signup` — 55h-freshman-cup.js:350 · ~362 Wörter
+- `cup_signup_late` — 55h-freshman-cup.js:370 · ~165 Wörter
 
 **Auslöser:**
 - Ereignis `cup_signup` → `cup_signup`, Tag 16 18:25–21:15
@@ -61,6 +61,6 @@ Lebendig, Lampen über den Terraces, alle testen Decks.
 **Figuren (Anzahl Redezeilen):** zeynep (17), rox (0)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `cup_registered` → Logik in 55h-freshman-cup.js
-- `cup_declined` → `cup_roster` (Tag 19, „KABOOM, Inya“), Logik in 55h-freshman-cup.js
+- `cup_registered` → Logik in 55h-freshman-cup.js, Logik in 55j-cup-week.js
+- `cup_declined` → `cup_roster` (Tag 19, „KABOOM, Inya“), `cup_practice` (Tag 16, „Practice Night“), Logik in 55h-freshman-cup.js, Logik in 55j-cup-week.js
 <!-- GEN:END -->

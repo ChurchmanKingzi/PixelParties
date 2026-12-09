@@ -27,6 +27,8 @@
 //       55i-inya-pippa.js); Gideon gratuliert über den Quad: „I read it.“
 //     · inya_gid_lunch (Ereignis pp_inya_gid_lunch, Tag 23–25, 12:00–13:30, Campus): Route oder Inya ab Friend. Mittag in der Mess;
 //       Gideon über ihre Hand am Bleistift und eine Organisatorin auf dem Festland. Fehlgriff: ihn danach fragen (Inya −2).
+//       Liest aus 55j-cup-week.js: inya_e2_done (Rowans Gedanke zu „Miss Bell“); nach einer verpatzten Bucht (vars.cupwk_cove = fail)
+//       holt sie ihn nicht zum Mittag.
 //     Flags: inya_gid_terraces_done, inya_gid_bday_done, inya_gid_lunch_done; Wahl in vars.inya_gid_t / inya_gid_b / inya_gid_l
 //       (step/stand/ask/quiet). Gelesen: knows_inya_name (Freshman-Cup-Liste Tag 19, gesetzt in 55h-freshman-cup.js cup_roster) und
 //       inya_told_rowan (sie hat es ihm am Abend ihres Geburtstags selbst gesagt, inya_bday_walk in 55i): nur Rowans Gedanke.
@@ -409,6 +411,7 @@ scene("inya_gid_lunch", { steps: [
   N("Inya puts the pencil down. She lines it up with the edge of the notebook, very straight, and does not look round."),
   SAY("inya", "\"Lots of people hold pencils, Pryce.\""),
   SAY("gideon", "\"So they do.\" He seems pleased with the answer, as if it had come out to the right sum."),
+  IF(F("inya_e2_done"), TH("'Miss Bell.' From him it sounds like a receipt. Down in the cove it was just Bell. Just her name.")),
   IF(NOT(KNOWN), TH("Whatever that was, it wasn't about pencils.")),
   IF(AND(KNOWN, NOT(TOLD)), TH("Kaboom, Inya. Printed on the arena doors. He's known for weeks, and he's been saying it to her a word at a time.")),
   IF(TOLD, TH("Kaboom. She told me herself, on the boardwalk, before the doors did. He's known for weeks, and he's been saying it to her a word at a time.")),
@@ -467,7 +470,7 @@ W.events.push(
     when: (s) => INYA_OK(s) && ROUTE("inya")(s) && !(s.flags || {}).inya_gid_bday_done && ON_CAMPUS(s) && QUIET(s) },
   { id: "pp_inya_gid_lunch", scene: "inya_gid_lunch", from: "12:00", to: "13:30",
     when: (s) => s.day >= 23 && s.day <= 25 && INYA_OK(s) && (ROUTE("inya")(s) || BOND(s, "inya") >= 2)
-      && !(s.flags || {}).inya_gid_lunch_done && ON_CAMPUS(s) && QUIET(s) }
+      && V(s).cupwk_cove !== "fail" && !(s.flags || {}).inya_gid_lunch_done && ON_CAMPUS(s) && QUIET(s) }
 );
 })(defineWorld, defineScene);
 </script>
