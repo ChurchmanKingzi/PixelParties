@@ -77,7 +77,7 @@ Dmitri ist der Junge unter der gestreiften Decke, der tagsüber nur halb anwesen
 - **Bonfire (`bf_dance`, `bf_embers`):** Tanzlänge auf die Sekunde; Feuer aus um 22:14; Spectral-Leute zu dritt heim.
 - **Beach Day:** verschlafen im tiefsten Schatten, „the best Beach Day of my life“, Krabbe seit halb drei.
 - **Town:** Night Market „This is my country“; die Wahrsagerin („which day“ – „She charged me again“).
-- **Woche 2:** Prototypen mit Minuten in der Ecke; „I could be awake at three“ → `talk_dmitri_playtest`; „Then I will leave the porch light on.“
+- **Woche 2:** Prototypen mit Minuten in der Ecke; „I could be awake at three“ → `talk_dmitri_playtest`; „Then I will put out a second cup.“ (das Licht brennt ohnehin jede Nacht, die zweite Tasse ist die Geste)
 - **`umb_dmitri` (Tag 6–26, 22:30):** Nachtlog, „Only the times. No names“, „five“ = Bungalow 5, „seven“ = Rowan („a very boring seven“). **`umb_star_tip` / `umb_stargazing` (Tag 24):** „I joined the club for the hours“, Beobachtungslog „Everybody writes the time. Nobody writes their name“, 22:40 Fenster am Nordgrat.
 - **Feste Details:**
   - Thermos aus Stahl, verbeult; der Deckel ist zugleich der Becher.
@@ -87,7 +87,7 @@ Dmitri ist der Junge unter der gestreiften Decke, der tagsüber nur halb anwesen
   - Tee „strong enough to stand a spoon in“; diese Formel ist schon mehrfach benutzt.
 - **Flags, auf die künftiger Text reagieren MUSS:** `dmitri_ferry_tea` (Teeschuld eingelöst: nicht wieder anbieten, als erledigt behandeln); `talk_dmitri_playtest` (Rowan hat zugesagt, um drei zu testen: ab Woche 2 mindestens eine Nachtszene oder Vorratszeile, die das einlöst); `talk_dmitri_astronomy` (Rowan steht auf der Klubliste: `umb_star_tip` sollte das kennen); `chal_dmitri_no`.
 - **Ungelesene Flags als Anknüpfung:** `chal_dmitri_no` (Nachtduell nachholen), `dmitri_ferry_saw` (Rowan hat bemerkt, dass er drei Freundlichkeiten ausgesucht hat: späterer Rückverweis „You were the one who noticed“), `umb_star_eye_dmitri` (Log geteilt: Woche-4-Zeile), `talk_dmitri_playtest`, `talk_dmitri_astronomy`, `rel_*_dmitri`.
-- **Widersprüche, nicht weiterführen:** Verandalicht (evening1 „Please don't“ gegen `dmitri_x_porch_light` und „I will leave the porch light on“). Lesart für neuen Text: Die kleine Lampe über **seiner** Stufe brennt ab Mitternacht, und er schaltet sie selbst ein; was er nicht mag, ist helles Deckenlicht (`dmitri_dislike_4`) und dass andere es für ihn anknipsen. Astronomie: „observatory padlocked … roof of the lab“ (Woche 1) gegen „opens the observatory at ten“ (Tag 24). Lesart: Ab Woche 3 hat der Klub den Schlüssel zur Kuppel (siehe freetime).
+- **Widersprüche, nicht weiterführen:** Verandalicht (evening1 „Please don't“ gegen `dmitri_x_porch_light`; das frühere „I will leave the porch light on“ aus Woche 2 ist jetzt „I will put out a second cup“). Lesart für neuen Text: Die kleine Lampe über **seiner** Stufe brennt ab Mitternacht, und er schaltet sie selbst ein; was er nicht mag, ist helles Deckenlicht (`dmitri_dislike_4`) und dass andere es für ihn anknipsen. Astronomie: „observatory padlocked … roof of the lab“ (Woche 1) gegen „opens the observatory at ten“ (Tag 24). Lesart: Ab Woche 3 hat der Klub den Schlüssel zur Kuppel (siehe freetime).
 
 ## Beziehungen
 - **Sammy:** Er tut so, als schliefe er, wenn Sammy hinter dem Tuch Gesichter übt. Sammy hat das Verandalicht bemerkt (`sf_friends`) und nichts gesagt. Dmitri rechnet ihm das hoch an.

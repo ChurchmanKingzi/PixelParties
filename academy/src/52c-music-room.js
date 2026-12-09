@@ -24,7 +24,8 @@ scene("music_room_visit", {
         { time: 10 }] },
       { text: "Take a guitar down and try a chord.", steps: [
         { text: "Guitar No. 2 has all six strings and a sticker of a palm tree. You know, roughly, one chord. You play it. It sounds like a question nobody has asked yet." },
-        { think: "Ed knows three. Maybe I'll ask him." },
+        { when: (s) => KNOWS(s, "ed_9"), think: "Ed knows three. Maybe I'll ask him." },
+        { when: (s) => !KNOWS(s, "ed_9"), think: "One chord. Somebody on this island must know two." },
         { time: 10 }] },
       { text: "Leave the instruments in peace.", steps: [
         { text: "You close the door softly behind you. Somewhere in the wings a sandbag creaks on its rope." }] }

@@ -223,8 +223,8 @@ scene("date_pippa", {
     { goto: "tide_pools", travel: 20 },
     // Golden Hour ist um sechs (Tag 3 in Truth or Dare, Freetime): wer früh kommt, wartet auf das Licht
     { when: (s) => s.minutes < HM(17, 30), text: "You are much too early, which she says is the only way to be for light: you find the place first, and let the light come to it. You wait on a warm rock, and she tells you what it is going to do." },
-    { run: (s) => { if (s.minutes < HM(17, 40)) s.minutes = HM(17, 40); } },
-    { text: "Then it does it. The rocks at the far end go the color of marmalade. Every pool holds a small sky. Pippa crouches over an anemone for a full minute without breathing." },
+    { run: (s) => { if (s.minutes < HM(17, 50)) s.minutes = HM(17, 50); } },
+    { text: (s) => (s.minutes < HM(18, 0) ? "A few minutes before six, it does it. " : "Then it does it. ") + "The rocks at the far end go the color of marmalade. Every pool holds a small sky. Pippa crouches over an anemone for a full minute without breathing." },
     { say: "pippa", text: "\"Hang on — don't move.\"" },
     { text: "The shutter goes. You were not near the anemone." },
     PHOTO("date_pippa_rowan_pools", "Rowan in the foreground at the tide pools, golden hour, the anemone out of focus behind him", { who: ["rowan"] }),
@@ -334,8 +334,8 @@ scene("date_dance_pippa", {
         { say: "pippa", text: "\"I'm not working. I'm dancing.\" Astonished at herself. \"Don't tell anybody I said that.\"" },
         AFF("pippa", 1, "Asked me to dance") ] }
     ] },
-    { text: "She is a terrible dancer and says sorry every time she treads on you. From under her parasol, Victoria calls out instructions like a riding mistress." },
-    SAY("victoria", "\"Pippa! Your FEET! Look at him, not at your feet!\""),
+    { text: "She is a terrible dancer and says sorry every time she treads on you. From under her parasol, Victoria gives instructions like a riding mistress, without once raising her voice. Somehow they carry." },
+    SAY("victoria", "\"Pippa. Your feet. Look at him, not at them.\""),
     { say: "pippa", text: "\"I don't do this. The middle.\" She looks round at the firelit sand. \"I do the edges.\" A pause. \"The middle's nice. Who knew.\"" },
     NOTE("pippa", "Danced in the middle of the mixer for once, instead of photographing it from the edge: 'The middle's nice. Who knew.'"),
     { time: 10 }

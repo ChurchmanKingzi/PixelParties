@@ -2584,7 +2584,7 @@ TALK("sammy", "bonfire", [
 TALK("sammy", "town", [
   SAY("sammy", `"The Night Market's tonight. Lanterns. Smoke. Stalls that might be antiques." Low and slow, as if reading it off a poster. "It's the most me place I've ever heard of."`, { when: AND(D(6), T(0, 1110)) }),
   SAY("sammy", `"Paper lanterns. Smoke from a dozen grills. Cards in languages nobody can read." He breathes it in. "I could live here. In the dark bit by the tent."`, { when: MARKET_ON }),
-  SAY("sammy", `"I bought a jar at the market. For a candle." A pause. "It's a coincidence."`, { when: AND(NOT(MARKET_ON), OR(NOT(D(6)), T(1290, 1440))) }),
+  SAY("sammy", `"I keep my candle in a jam jar. From the kitchen." A pause. "It's a coincidence."`, { when: AND(NOT(MARKET_ON), OR(NOT(D(6)), T(1290, 1440))) }),
   Object.assign(LEARN("sammy_x_fiona_jar"), { when: AND(NOT(MARKET_ON), OR(NOT(D(6)), T(1290, 1440))) }),
   { choice: [
     OPT(`"A coincidence with what?"`, { when: AND(NOT(MARKET_ON), OR(NOT(D(6)), T(1290, 1440))), steps: [
@@ -3519,7 +3519,7 @@ TALK("dmitri", "week2", [
   SAY("dmitri", (s) => `"${CAP(UP(s).t)}." Every word paid for. "I will be there. Probably upright."`, { when: UPK() }),
   { choice: [
     OPT(`"I could be awake at three."`, { when: NF("talk_dmitri_playtest"), steps: [
-      SAY("dmitri", `"…Could you." He looks at you for a long moment, as if checking for a joke. "Then I will leave the porch light on."`),
+      SAY("dmitri", `"…Could you." He looks at you for a long moment, as if checking for a joke. "Then I will put out a second cup."`),
       AFF("dmitri", 2, "Offered to playtest at night"),
       NOTE("dmitri", "Designs cards at night and numbers each hand-cut prototype with the minute he finished it."),
       { flag: "talk_dmitri_playtest" } ] }),

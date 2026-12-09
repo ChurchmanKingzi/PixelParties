@@ -51,12 +51,13 @@ W.events.push(
 
 scene("mixer_ask", { steps: CANDS.map(id => ({ when: IS(id), scene: "mixer_ask_" + id })) });
 
-// ── Fiona ──
+// ── Fiona ── (Frage Tag 4 12:00–22:00 oder Tag 5 07:00–17:30; Truth or Dare war Tag 3 am späten Abend)
+const FI_SPENT = (s) => s.day >= 5 ? "a day and a half" : s.minutes < 1080 ? "a night and a morning" : "a night and a day";
 scene("mixer_ask_fiona", { steps: [
   { show: "fiona" },
-  { text: "Fiona finds you in broad daylight, which is not her hour. She has brought the parasol, and the air of a person delivering news to the family." },
-  { when: NAMED("fiona"), say: "fiona", text: "\"You said my name at my own fire, Rowan Vance. In a truth round. I have spent a day and a half deciding what to do about it.\"" },
-  { when: KISSED("fiona"), say: "fiona", text: "\"You kissed my hand at my own fire, Rowan Vance, and correctly. I have spent a day and a half deciding what to do about it.\"" },
+  { text: (s) => s.minutes >= 1140 ? "Fiona finds you at dusk, which is her hour. She has brought the parasol anyway, and the air of a person delivering news to the family." : "Fiona finds you in broad daylight, which is not her hour. She has brought the parasol, and the air of a person delivering news to the family." },
+  { when: NAMED("fiona"), say: "fiona", text: (s) => "\"You said my name at my own fire, Rowan Vance. In a truth round. I have spent " + FI_SPENT(s) + " deciding what to do about it.\"" },
+  { when: KISSED("fiona"), say: "fiona", text: (s) => "\"You kissed my hand at my own fire, Rowan Vance, and correctly. I have spent " + FI_SPENT(s) + " deciding what to do about it.\"" },
   { say: "fiona", text: "\"The Commons has a bonfire on Friday. Mama Odalys calls it a mixer. I call it a wake for the first week.\" A pause. \"I should like to go with somebody. Not with everybody. With somebody.\"" },
   { say: "fiona", text: "\"With you. If you would. You may say no; I shall write you a very good letter about it.\"" },
   { choice: [
@@ -67,7 +68,7 @@ scene("mixer_ask_fiona", { steps: [
       AFF("fiona", 2, "Said yes to Friday"), YES("fiona") ] },
     { text: "\"I don't think so, Fiona. I'm sorry.\"", steps: [
       { say: "rowan", text: "\"I don't think so, Fiona. I'm sorry.\"" },
-      { say: "fiona", text: "\"An honest no, said to my face. You do keep doing that.\" She tilts the parasol, so that you cannot quite see her eyes. \"It is still the best kind. Good afternoon, Rowan Vance.\"" },
+      { say: "fiona", text: (s) => "\"An honest no, said to my face. You do keep doing that.\" She tilts the parasol, so that you cannot quite see her eyes. \"It is still the best kind. " + (s.minutes < 720 ? "Good morning" : s.minutes < 1080 ? "Good afternoon" : "Good evening") + ", Rowan Vance.\"" },
       NOTE("fiona", "Asked Rowan to the mixer. He said no, honestly, to her face."),
       NO("fiona") ] }
   ] },
@@ -125,7 +126,7 @@ scene("mixer_ask_marit", { steps: [
 scene("mixer_ask_inya", { steps: [
   { show: "inya" },
   { text: "Inya plants herself in front of you with her deck box under one arm and her chin up, like somebody calling a match." },
-  { when: (s) => !!s.flags["tod_inya_tomorrow"], say: "inya", text: "\"You said tomorrow. It's tomorrow. This counts.\"" },
+  { when: (s) => !!s.flags["tod_inya_tomorrow"], say: "inya", text: (s) => s.day <= 4 ? "\"You said tomorrow. It's tomorrow. This counts.\"" : "\"You said tomorrow. That was yesterday. I'm counting it anyway.\"" },
   { say: "inya", text: "\"Friday. The mixer. There's a plank by the fire, winner stays. I'm going to hold it all night.\"" },
   { say: "inya", text: "\"I want you there. Not just to play me. Well — to play me. And then sit with me after.\" Her ears go scarlet; her voice does not budge. \"That's a date. I'm asking you on a date. Don't make it weird. Answer.\"" },
   { when: (s) => !!s.flags["inya_cocoa_owed"], say: "inya", text: "\"And you can buy the cocoa there. Two birds.\"" },

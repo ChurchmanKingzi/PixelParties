@@ -80,7 +80,7 @@ scene("arrival_hub", {
     { clear: true },
     { when: (s)=>!((s.vars["arrival_visits"]===0)), jump: "next_4" },
     {
-      text: "Four knots of people have formed along the rails: the bow, the saloon stairs, the stern, and the knot of small commotion in the middle of the deck. The ship is turning in towards the pier, slowly, like a very large animal making up its mind."
+      text: "Four knots of people have formed along the rails: the bow, the saloon stairs, the stern, and the knot of small commotion in the middle of the deck. The ship is turning in toward the pier, slowly, like a very large animal making up its mind."
     },
     { text: "Between the knots the stragglers are still choosing. A black parasol crosses the deck at the pace of a procession. A long striped scarf goes aft, talking. Somebody you very nearly fail to see reads the muster notice one more time, and then follows the parasol." },
     { when: (s)=>!!s.flags["eloise_time_promise"]&&!s.flags["eloise_time_kept"]&&!s.flags["arr_stairs"]&&!!s.flags["lounge_seen"], think: "Nearly in. I told Eloise I'd come and say so. Not like a bell." },
@@ -412,9 +412,9 @@ scene("arrival_bow", {
     { label: "end_17" },
     { when: (s)=>!s.flags["met_sammy"], show: "sammy" },
     { when: (s)=>!s.flags["met_sammy"], text: "Behind the crowd, alone at the rail beyond the last bench, a slight boy in a long black coat is brooding at the island: chin down, one eye lost under a black fringe." },
-    { when: (s)=>!s.flags["met_sammy"], text: "The coat is flying straight out behind him like a flag, and one corner of it is feeling its way towards a deck cleat." },
+    { when: (s)=>!s.flags["met_sammy"], text: "The coat is flying straight out behind him like a flag, and one corner of it is feeling its way toward a deck cleat." },
     { when: (s)=>!!s.flags["met_sammy"], show: "sammy" },
-    { when: (s)=>!!s.flags["met_sammy"], text: "Behind the crowd, alone at the rail beyond the last bench, Sammy is brooding at the island, chin down. The coat is flying straight out behind him like a flag, and one corner of it is feeling its way back towards the deck cleat." },
+    { when: (s)=>!!s.flags["met_sammy"], text: "Behind the crowd, alone at the rail beyond the last bench, Sammy is brooding at the island, chin down. The coat is flying straight out behind him like a flag, and one corner of it is feeling its way back toward the deck cleat." },
     { when: (s)=>!s.flags["met_tobias"], show: "tobias" },
     { when: (s)=>!s.flags["met_tobias"], text: "On the middle bench a black-haired boy with a broken nose, hands in his pockets, puts out one boot without turning his head and moves the hem aside. It is done so smoothly that the coat's owner never knows." },
     { when: (s)=>!!s.flags["met_tobias"], show: "tobias" },
@@ -694,7 +694,7 @@ scene("arrival_stairs", {
     { when: (s)=>!!s.flags["met_anni"], text: "On the step above him Anni is standing, heels together, although there is room to sit. The booklet is open. The red pen has its cap off." },
     { say: "anni", alias: "Girl with a red pen", text: "\"Organized wagering among students. Section nine, paragraph two. I am entering it a second time, because it is happening a second time.\"" },
     LEARN("anni_2", "anni_habit"),
-    { text: "Tomi turns the binder a few degrees towards her, so that she can copy the odds down correctly." },
+    { text: "Tomi turns the binder a few degrees toward her, so that she can copy the odds down correctly." },
     { when: (s)=>!!s.flags["met_anni"], say: "anni", alias: "Girl with a red pen", text: "\"Mr. Vance.\" The gray eyes come up for exactly one second. \"Your hood is straight. I am not noting that, either.\"" },
     { when: (s)=>!(!!s.flags["met_noor"]), jump: "next_16" },
     { say: "noor", text: "\"Rowan.\"" },

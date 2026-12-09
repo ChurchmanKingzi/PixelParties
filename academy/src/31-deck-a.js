@@ -1049,7 +1049,7 @@ scene("chat_ed", {
           { text: "\"I wasn't going to.\"", steps: [
             { say: "rowan", text: "\"I wasn't going to.\"" },
             { say: "ed", text: "\"I know! You're a good guy! You can *look* at it, though.\"" },
-            { text: "He tilts the brim a quarter-inch towards you, with the air of a man unveiling a statue." }
+            { text: "He tilts the brim a quarter-inch toward you, with the air of a man unveiling a statue." }
           ] },
           { text: "Ask what happens if the wind takes it.", steps: [
             { when: ABOARD, say: "rowan", text: "\"And if the wind takes it, out here?\"" },
@@ -1320,7 +1320,7 @@ scene("ferry_viktor", {
       { text: "\"Is this the quiet end of the ship? I've been looking for one.\"", steps: [
         { say: "rowan", text: "\"Is this the quiet end of the ship? I've been looking for one.\"" },
         { say: "viktor", alias: "Man with a compass", text: "\"It was.\"" },
-        { text: "The pencil stops. You are about to apologize when the brim of the hat tips a fraction towards the other end of the coil." },
+        { text: "The pencil stops. You are about to apologize when the brim of the hat tips a fraction toward the other end of the coil." },
         { say: "viktor", alias: "Man with a compass", text: "\"Sit. It still is, if you don't count the gulls.\"" },
         AFF("viktor", 1, "Wanted quiet too")
       ] }

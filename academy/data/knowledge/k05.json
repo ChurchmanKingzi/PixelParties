@@ -1706,7 +1706,7 @@
    "to": "18:00",
    "how": "seen",
    "learner": "livvie",
-   "cond": "option \"You said you trade. Since when?\" > \"What's my deck worth, then?\" > \"Open the box and tilt it towards her.\"",
+   "cond": "option \"You said you trade. Since when?\" > \"What's my deck worth, then?\" > \"Open the box and tilt it toward her.\"",
    "note": "von der Fähre oder auf der Insel aufrufbar (geschätzt)"
   },
   {
@@ -1718,7 +1718,7 @@
    "to": "18:00",
    "how": "told",
    "learner": "rowan",
-   "cond": "option \"You said you trade. Since when?\" > \"What's my deck worth, then?\" > \"Open the box and tilt it towards her.\"",
+   "cond": "option \"You said you trade. Since when?\" > \"What's my deck worth, then?\" > \"Open the box and tilt it toward her.\"",
    "note": "von der Fähre oder auf der Insel aufrufbar (geschätzt)"
   },
   {

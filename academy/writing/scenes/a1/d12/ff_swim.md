@@ -23,7 +23,7 @@ Um Viertel nach neun rennen alle ins schwarze, grün leuchtende Wasser. Geht Row
 - Saoirse: lernte auf einem Rettungsstations-Tisch in Spindrift Bay spielen; beim Glockenläuten blieb das Spiel liegen, niemand rührte die Karten an (`saoirse_5`); „Out here's the only place I ever tell anybody that.“ Rücken an Rücken treiben → +1, `saoirse_like_1`.
 - Sunny: „I count. At the pool, in the sea, in the bath.“ (`sunny_x_counts_heads`, `sunny_x_never_looks_away`); „I'll stay inside your count.“ → +1, `sunny_like_1`.
 - Leichtsinn (Wettschwimmen mit Saoirse oder allein Richtung Spitze) → `ff_reckless`: Sunny holt ihn zurück, „Not in the dark. Not after drink. Not near me.“ Sunny −2, `sunny_dislike_4`; Sunny, Saoirse und Hedda sind Zeugen (`rowan_x_ff_swam_out`); Heddas Haltung zu Rowan −1.
-- Trocken bleiben: Hedda „Twenty-one in. … Thank you for being one fewer.“; Cas kommentiert vom Handtuch (`cas_x_towel_commentary`).
+- Trocken bleiben: Hedda „Sixteen in. … Thank you for being one fewer.“ (Kopfzahl an der Cove: 20 mit Rowan, Heddas 19 Becher und das Glas); Cas kommentiert vom Handtuch (`cas_x_towel_commentary`).
 
 ## Ton
 Magisch, kalt, still im Wasser gegen das Johlen am Strand; drei kleine Geständnisse im Dunkeln, ein scharfer Ernstmoment bei Sunny.

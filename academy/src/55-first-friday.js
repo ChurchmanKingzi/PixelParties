@@ -343,22 +343,24 @@ scene("ff_t_freya", {
     { say: "freya", text: "\"VANCE. Are you happy? Say yes. It's a rule. Not the rule. A different rule. I make them up as I go.\"" },
     { choice: [
       { text: "\"Yes.\"", steps: [ME("\"Yes.\""), { say: "freya", text: "\"Good. Correct answer.\" She toasts you with the bottle." }] },
-      { text: "\"Don't you think you've had enough?\"", hint: "Lecture her", when: (s) => !s.flags.ff_lectured, steps: [{ scene: "ff_lecture" }] }
+      { text: "\"Don't you think you've had enough?\"", hint: "Lecture her", when: (s) => !s.flags.ff_lectured, steps: [ME("\"Don't you think you've had enough, Freya?\""), { scene: "ff_lecture" }] }
     ] },
     { time: 2 }
   ]
 });
 // Vortrag über das Trinken: Fehlschlag laut Plot-Datei („she laughs, kisses the top of his head and stops inviting him“)
+// Rowans Satz steht an der Aufrufstelle; nach ff_dawn_done die nüchterne Morgenfassung am Strand (ohne Zeugen).
 scene("ff_lecture", {
   steps: [
-    ME("\"Don't you think you've had enough, Freya?\""),
-    { text: "She laughs: a big, warm, genuinely amused laugh. Then she leans over, takes your head in both hands and kisses the top of it, very firmly, like a grandmother." },
-    { say: "freya", text: "\"Darling. No.\" And she lets go and turns to someone else, still laughing, and that is the end of that." },
+    WH((s) => !s.flags.ff_dawn_done, { text: "She laughs: a big, warm, genuinely amused laugh. Then she leans over, takes your head in both hands and kisses the top of it, very firmly, like a grandmother." }),
+    WH((s) => !s.flags.ff_dawn_done, { say: "freya", text: "\"Darling. No.\" And she lets go and turns to someone else, still laughing, and that is the end of that." }),
+    WH((s) => !!s.flags.ff_dawn_done, { text: "She looks at you for a long, level moment. Then she laughs, sober and genuinely amused, leans over and kisses the top of your head, very firmly, like a grandmother." }),
+    WH((s) => !!s.flags.ff_dawn_done, { say: "freya", text: "\"Darling. No.\" She drops the towel on the step, walks back into the sea, and does not look back." }),
     { flag: "ff_lectured" }, { flag: "freya_no_invites" },
     AFF("freya", -2, "Lectured her about drinking at her own party"),
     LEARN("freya_dislike_1"),
     TELL("freya", "rowan_x_ff_lectured"),
-    WITNESS(["trixie", "hedda"], "rowan_x_ff_lectured")
+    WH((s) => !s.flags.ff_dawn_done, WITNESS(["trixie", "hedda"], "rowan_x_ff_lectured"))
   ]
 });
 
@@ -418,7 +420,7 @@ scene("ff_t_hedda", {
     { time: 3 },
     { end: true },
     { label: "again" },
-    { say: "hedda", text: (s) => "\"" + (s.minutes < 1290 ? "Twenty-one in the water at the last count. Twenty-one." : "Everybody's out. Everybody. I counted twice.") + "\"" },
+    { say: "hedda", text: (s) => "\"" + (s.minutes < 1275 ? "Twenty here, with you. I counted twice." : s.minutes < 1305 ? "Sixteen in the water at the last count. Sixteen." : "Everybody's out. Everybody. I counted twice.") + "\"" },
     { time: 1 }
   ]
 });
@@ -449,7 +451,7 @@ scene("ff_t_sunny", {
     { time: 3 },
     { end: true },
     { label: "again" },
-    SAY("sunny", "", { text: (s) => s.minutes >= 1320 ? "\"Everyone's out of the water. Fine. No dramas.\" She is still watching it anyway." : "\"Twenty-three. Twenty-four with you.\"" }),
+    SAY("sunny", "", { text: (s) => s.minutes >= 1305 ? "\"Everyone's out of the water. Fine. No dramas.\" She is still watching it anyway." : s.minutes >= 1275 ? "\"Sixteen in. Sixteen. Good.\"" : "\"Nineteen. Twenty with you.\"" }),
     { time: 1 }
   ]
 });
@@ -589,7 +591,7 @@ scene("ff_swim", {
         { run: (s) => { s.vars.ff_voice = VOICE(s); } },
         { when: (s) => s.vars.ff_voice === "freya", text: "Very close by, a voice, low, with a lilt from somewhere a long way north: \"Colder past the rocks. Ten strokes of it. The best thing on this island.\"" },
         { when: (s) => s.vars.ff_voice === "saoirse", text: "Very close by, a lazy voice from someone floating on her back: \"Don't fight it, so. Lie back. The sea holds you up if you let it.\"" },
-        { when: (s) => s.vars.ff_voice === "sunny", text: "Very close by, a voice, quick and certain: \"Nineteen. Twenty. And you. Twenty-one. Stay where I can hear you.\"" },
+        { when: (s) => s.vars.ff_voice === "sunny", text: "Very close by, a voice, quick and certain: \"Fifteen. Sixteen. And you. Seventeen. Stay where I can hear you.\"" },
         { prompt: "Whose voice is that?", choice: [
           { text: "[[freya|The girl from bungalow 2]]?", steps: [{ run: (s) => { s.vars.ff_guess = "freya"; } }] },
           { text: "[[saoirse|The girl from the boathouse]]?", when: MT("saoirse"), steps: [{ run: (s) => { s.vars.ff_guess = "saoirse"; } }] },
@@ -654,7 +656,7 @@ scene("ff_swim", {
     { label: "dry" },
     { text: "You stay by the fire with the people who stayed dry: the boy on the towel, Hedda with her notebook, Trixie with her jar at the water's edge." },
     { show: "hedda" },
-    { say: "hedda", text: "\"Twenty-one in. I'll count them out. Twice.\" She doesn't look up. \"Thank you for being one fewer.\"" },
+    { say: "hedda", text: "\"Sixteen in. I'll count them out. Twice.\" She doesn't look up. \"Thank you for being one fewer.\"" },
     LEARN("hedda_x_counts_twice"),
     { show: "cas" },
     SAY("cas", "\"And from the dry seats, folks, a fine view of the whole cove lighting up like a switchboard. The box recommends it.\""),
@@ -694,7 +696,7 @@ scene("ff_toasts", {
     { text: "Bottles go round faster than is wise. Somebody starts the song about the fisherman and the goat, and Freya takes it over, all nineteen verses." },
     { when: (s) => !s.flags.ff_lectured, choice: [
       { text: "Sing along.", steps: [{ text: "You don't know the words. Nobody knows the words except Freya. It doesn't matter at all." }, AFF("freya", 1, "Sang the goat song with her")] },
-      { text: "\"Freya, don't you think you've had enough?\"", hint: "Lecture her", steps: [{ scene: "ff_lecture" }] },
+      { text: "\"Freya, don't you think you've had enough?\"", hint: "Lecture her", steps: [ME("\"Freya, don't you think you've had enough?\""), { scene: "ff_lecture" }] },
       { text: "Just listen.", steps: [{ text: "You just listen. The sparks go up, the song goes on, the sea keeps time." }] }
     ] },
     { time: 20 }, TO(1350),
@@ -961,7 +963,7 @@ scene("ff_dawn", {
             TELL("freya", "rowan_x_stayed_morning"),
             { flag: "ff_dawn_truth" }
           ] },
-          { text: "\"You should cut down, Freya.\"", hint: "Lecture her", steps: [{ scene: "ff_lecture" }] }
+          { text: "\"You should cut down, Freya.\"", hint: "Lecture her", when: (s) => !s.flags.ff_lectured, steps: [ME("\"You should cut down, Freya.\""), { scene: "ff_lecture" }] }
         ] }
       ] },
       { text: "\"You sang. Mostly the goat.\"", steps: [
@@ -972,7 +974,7 @@ scene("ff_dawn", {
         AFF("freya", 1, "Spared her, and didn't talk about last night"),
         { flag: "ff_dawn_spared" }
       ] },
-      { text: "\"Freya, you can't keep drinking like that.\"", hint: "Lecture her", when: (s) => !s.flags.ff_lectured, steps: [{ scene: "ff_lecture" }] }
+      { text: "\"Freya, you can't keep drinking like that.\"", hint: "Lecture her", when: (s) => !s.flags.ff_lectured, steps: [ME("\"Freya, you can't keep drinking like that.\""), { scene: "ff_lecture" }] }
     ] },
     { time: 15 },
     { end: true },

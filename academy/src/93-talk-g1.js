@@ -1227,7 +1227,7 @@ scene("talk_hedda_bonfire", {
   steps: [
     ...IN("hedda", "bonfire"),
     { when: AT_FIRE, text: "Hedda stands guard over the far grill with a pair of tongs she has no intention of handing to anybody." },
-    { when: AT_FIRE, say: "hedda", text: "\"Corn, peppers, courgettes. This is the clean grill. It is the most popular grill at this fire, and nobody will admit it.\"" },
+    { when: AT_FIRE, say: "hedda", text: "\"Corn, peppers, zucchini. This is the clean grill. It is the most popular grill at this fire, and nobody will admit it.\"" },
     Object.assign(LEARN("hedda_x_clean_grill"), { when: AT_FIRE }),
     { when: (s) => !AT_FIRE(s) && !DAY6AM(s), say: "hedda", text: "\"The bonfire. The clean grill held. Nobody put a sausage on it. I watched it for three hours.\" She considers. \"Tonight was good. I'm allowed to say that.\"" },
     { when: DAY6AM, say: "hedda", text: "\"The clean grill held. Nobody put a sausage on it. I watched it for three hours.\"" },
@@ -1498,7 +1498,7 @@ scene("talk_trixie_post_placement", {
         { choice: [
           { text: "\"Tell me about the moths.\"", steps: [
             ME("\"Tell me about the moths.\""),
-            T("trixie", "\"They go towards the brightest thing, every time, even when it's a bad idea. So their cards get stronger the more light there is.\" She beams. \"And weaker in the dark. That's fair, isn't it? Everybody's weaker in the dark.\""),
+            T("trixie", "\"They go toward the brightest thing, every time, even when it's a bad idea. So their cards get stronger the more light there is.\" She beams. \"And weaker in the dark. That's fair, isn't it? Everybody's weaker in the dark.\""),
             LEARN("trixie_like_5"),
             AFF("trixie", 1, "Asked about the insect families") ] },
           { text: "\"Forty-one is a lot.\"", steps: [
@@ -1848,7 +1848,7 @@ scene("talk_trixie_club_fair", {
         T("trixie", "\"Something outdoors! Or the astronomy club, they meet on clear Wednesdays at night. Sheets close at five, so be quick and be slow at the same time.\"") ] },
       { text: "\"What do moths think of astronomy?\"", steps: [
         ME("\"What do moths think of astronomy?\""),
-        T("trixie", "\"They don't think, exactly. They sort of… vote. Towards whatever's brightest.\" A pause. \"Same as people at a fair, really.\""),
+        T("trixie", "\"They don't think, exactly. They sort of… vote. Toward whatever's brightest.\" A pause. \"Same as people at a fair, really.\""),
         { choice: [
           { text: "\"So who's the brightest thing here?\"", steps: [
             ME("\"So who's the brightest thing here?\""),
@@ -2571,7 +2571,7 @@ scene("talk_inya_beach", {
           { text: "Stay at the net and try to block her.", steps: [
             { text: "She is a head taller than you. The block is a formality; the ball goes over your fingertips and into the corner, twice." } ] }
         ] },
-        { text: "Match point. The sand has gone cold under your feet, and the ball is high over the Commons side, falling towards you." },
+        { text: "Match point. The sand has gone cold under your feet, and the ball is high over the Commons side, falling toward you." },
         { choice: [
           { text: "Set it up for Inya.", steps: [
             { flag: "vb_set" },
@@ -3094,7 +3094,7 @@ scene("talk_livvie_town", {
       { text: "\"Don't sell it. You'll regret it.\"", steps: [
         ME("\"Don't sell it. You'll regret it.\""),
         { text: "The man behind the counter hears the word 'regret' and brightens like a lamp." },
-        { text: "\"Fifteen,\" he says. It takes Livvie four minutes of flat, polite walking towards the door to get him back to sixteen." },
+        { text: "\"Fifteen,\" he says. It takes Livvie four minutes of flat, polite walking toward the door to get him back to sixteen." },
         T("livvie", "Outside, quietly: \"Never say that in front of a counter. He heard 'regret' and took a coin off me.\" A pause. \"I know you meant it nicely. Nicely cost a credit.\""),
         AFF("livvie", -2, "Undercut her price in front of the dealer") ] },
       { text: "\"Isn't that your one good card?\"", steps: [
@@ -3251,7 +3251,7 @@ scene("talk_rana_post_placement", {
       { text: "\"Why up here?\"", steps: [
         ME("\"Why up here?\""),
         T("rana", "\"Why are you?\" A pause, and then, grudging: \"Nobody comes up on the first day. I like the tables before anybody's played on them.\""), LEARN("rana_x_unplayed_tables"),
-        { text: "There is a steel flask on the step beside her and a paper twist of salted crackers. She pushes the crackers an inch towards you without looking." },
+        { text: "There is a steel flask on the step beside her and a paper twist of salted crackers. She pushes the crackers an inch toward you without looking." },
         T("rana", "\"Coffee's mine. Crackers aren't.\" Flat. \"I'm up late. Always.\""),
         LEARN("rana_like_5") ] },
       { text: "\"Show me that cut again.\"", steps: [

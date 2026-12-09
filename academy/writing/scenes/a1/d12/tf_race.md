@@ -18,9 +18,9 @@ Rowan ist Schiedsrichter bei einem Wettschwimmen über eine Bahn. Freddie gewinn
 
 ## Festgelegt
 - Läuft morgens 06:30–07:15 an der Wasserkante, wenn `tf_coda_done`, `!tf_race_done` und seit `tf_coda` mindestens zwei Tage vergangen sind (frühestens Tag 12).
-- Zwei Seile, Schild „LANES, VERSION 7. RACE CONDITIONS APPLY.“, Stoppuhr im Marmeladenglas auf einem Pfosten. Freddie: Er übt seit einer Woche, sie seit sie vier war.
+- Zwei Seile, Schild „LANES, VERSION 7. RACE CONDITIONS APPLY.“, Stoppuhr im Marmeladenglas auf einem Pfosten. Freddie: Er übt seit Tagen („for DAYS“), sie seit sie vier war.
 - Teobalt verliert um gut fünfzehn Sekunden und bestreitet: Seil vier Zentimeter durchhängend, Strömung auf der Ostseite, das Licht. Freddie: „THE SEA DOESN'T DO APPEALS!“ Er geht tropfend im Mantel; Freddie: Ihre Brüder waren genauso, „Mom always said, give it an hour.“
-- Rowans Wahl ohne Flag: ihm nachgehen („I am being unreasonable, and I should like to finish.“), nach der Zeit fragen (47 Sekunden, „four seconds better than Tuesday“) oder nach dem Seil (er hat es am Vorabend mit dem Lineal gemessen, es steht auf der Karte).
+- Rowans Wahl ohne Flag: ihm nachgehen („I am being unreasonable, and I should like to finish.“), nach der Zeit fragen (47 Sekunden, „four seconds better than his first one“: in `tf_coda` waren es 51) oder nach dem Seil (er hat es am Vorabend mit dem Lineal gemessen, es steht auf der Karte).
 - 07:35 auf der Stufe von Bungalow 4, Freddie isst eine Birne: Teobalt widerruft alle drei Einwände und nennt sich als Punkt vier einen schlechten Verlierer. Neue Regel: Wer verliert, sagt zuerst „well swum“; gestritten wird nach dem Frühstück. Teobalt schreibt sie in Gold auf.
 - Setzt `tf_race_done`, `vars.tf_race_day`.
 
@@ -28,8 +28,7 @@ Rowan ist Schiedsrichter bei einem Wettschwimmen über eine Bahn. Freddie gewinn
 Komödie über Stolz, laut und nass, dann versöhnlich. Freddie trägt das Rennen, Teobalt die Entschuldigung.
 
 ## Offene Fäden
-- Zeiten passen nicht zusammen: In `tf_coda` schwimmt Teobalt 41 Sekunden als Bestzeit, hier sind 47 Sekunden „his best time EVER“ und vier besser als „Tuesday“.
-- „Practicing for a WEEK“ und „Tuesday“ passen nicht auf die langsame Fassung, in der die erste Stunde erst am Tag nach `tf_coda` stattfindet (Rennen ab zwei Tagen danach möglich).
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

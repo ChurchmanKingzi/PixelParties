@@ -20,7 +20,7 @@ Hinter der rechten Bühnengasse des Little Theater findet Rowan den Übungsraum:
 - Stelle „The music room“ (campus_east__4, 15/3), immer da, an keinen Tag und keine Uhrzeit gebunden; wiederholbar. Beim ersten Mal ausführliche Beschreibung, danach Kurzfassung. Setzt `music_room_seen`.
 - Tür: „PRACTICE ROOM — PLEASE KNOCK“, darunter mit Bleistift „NOBODY WILL ANSWER“. Raum: Geruch nach Kolophonium und altem Teppich, ein Klavier mit drei klebenden Tasten, Gitarren an Haken mit weißen Nummern, ein „schlafendes“ Cello, Geigenkästen im Regal.
 - Ausleihbuch (Ehrensystem): „TAKE WHAT YOU NEED. WRITE YOUR NAME. BRING IT BACK TUNED.“, darunter „WE KNOW WHO YOU ARE.“ An Tag 5 steht ganz unten Eds Eintrag: „GUITAR NO. 6 — ED VENTURE — FOR THE BONFIRE!!! — WILL BRING IT BACK TUNED (PROBABLY).“ Ab Tag 6 daneben in Kupferstich-Schrift: „Returned. Retuned. J.M.“ (Jessica Montclair, laut Kopfkommentar). Vor Tag 5 steht dazu nichts.
-- Wahl ohne Flag: Klavier (10 Minuten), Gitarre Nr. 2 mit Palmen-Aufkleber und Rowans einzigem Akkord („a question nobody has asked yet“; Gedanke „Ed knows three. Maybe I'll ask him.“) oder leise wieder gehen.
+- Wahl ohne Flag: Klavier (10 Minuten), Gitarre Nr. 2 mit Palmen-Aufkleber und Rowans einzigem Akkord („a question nobody has asked yet“; Gedanke „Ed knows three. Maybe I'll ask him.“ nur, wenn Rowan Eds drei Akkorde kennt (`ed_9`, Bonfire `bf_dance`), sonst „One chord. Somebody on this island must know two.“) oder leise wieder gehen.
 - Rowan kann ungefähr einen Akkord. Laut Kopfkommentar soll hier später Rowans Gitarre herkommen.
 
 ## Ton
@@ -28,7 +28,6 @@ Still, staubig, freundlich: ein Ort zum Durchatmen. Kein Gegenüber, nur der Rau
 
 ## Offene Fäden
 - Rowans eigene Gitarre (für später geplant).
-- Der Gedanke „Ed knows three“ setzt Eds drei Akkorde vom Bonfire (`bf_dance`, Tag 5 abends) voraus, ist aber schon ab Tag 2 möglich.
 - Eigenes Hintergrundbild fehlt noch (Theaterbild als Ersatz).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->

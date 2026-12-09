@@ -1142,7 +1142,7 @@ scene("chat_freddie", {
           ] },
           { text: "\"And who held your hand?\"", steps: [
             { say: "rowan", text: "\"And who held your hand?\"" },
-            { when: ABOARD, text: "She thinks about it honestly, folded over the rail again, with her hair hanging down towards the wake." },
+            { when: ABOARD, text: "She thinks about it honestly, folded over the rail again, with her hair hanging down toward the wake." },
             { when: ASHORE, text: "She thinks about it honestly, upside down for a moment with her head between her knees." },
             { say: "freddie", text: "\"Nobody had to. I was the one who could swim.\" Then, quickly, the right way up again: \"That's not a sad thing! They had each other and I had the whole sea. I got the better half.\"" },
             AFF("freddie", 3, "Asked who looked after her")
@@ -1672,7 +1672,7 @@ scene("isle_freddie", {
     { label: "common" },
     { choice: [
       { text: "Hold out your hand.", steps: [
-        { text: "She tips something small, wet and offended into your palm. It is a shell. After a moment the shell puts out legs and walks firmly towards your wrist." },
+        { text: "She tips something small, wet and offended into your palm. It is a shell. After a moment the shell puts out legs and walks firmly toward your wrist." },
         { say: "freddie", text: "\"Hermit crab. Keep still, he's deciding about you.\"" },
         AFF("freddie", 2, "Held the crab")
       ] },

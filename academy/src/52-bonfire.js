@@ -88,7 +88,7 @@ scene("bf_wood", {
     LEARN("teobalt_x_rotas"),
     { show: "hedda" },
     { text: "At the far grill [[hedda|a small girl with moss-green hair]] is going over the bars with a scrubbing brush, like an inspector who has already found something." },
-    SAY("hedda", "\"This one is CLEAN. It stays clean. Corn, peppers, courgettes. If anybody puts a sausage on it, I will know, and I will know WHO.\""),
+    SAY("hedda", "\"This one is CLEAN. It stays clean. Corn, peppers, zucchini. If anybody puts a sausage on it, I will know, and I will know WHO.\""),
     LEARN("hedda_x_clean_grill"),
     { text: "[[rafa|A boy in a chef's bandana]] lays out skewers on a board in rows so straight you could file them. Baylee goes back up the path for more, not visibly hurrying." },
     { show: "nathan" },

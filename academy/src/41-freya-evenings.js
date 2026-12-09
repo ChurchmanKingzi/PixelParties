@@ -223,8 +223,8 @@ scene("freya_visit1", {
       { text: "Take the glass.", steps: [
         { text: "It smells of aniseed and goes down like a lit match." },
         { say: "rowan", text: "\"What *is* that?\"" },
-        { say: "freya", text: "\"Something from home. It tastes of liquorice and bad decisions. Only the liquorice is guaranteed.\"" },
-        NOTE("freya", "Drinks something clear from home that smells of aniseed: \"liquorice and bad decisions\", she says."),
+        { say: "freya", text: "\"Something from home. It tastes of licorice and bad decisions. Only the licorice is guaranteed.\"" },
+        NOTE("freya", "Drinks something clear from home that smells of aniseed: \"licorice and bad decisions\", she says."),
         LEARN("freya_x_aniseed_spirit"),
       ] },
       { text: "\"Water for me, if there's any going.\"", steps: [
@@ -464,7 +464,7 @@ scene("freya_visit3", {
     { say: "hedda", alias: FALIAS.hedda, text: "\"We're out till dawn. Freya's round the back.\" A narrow, assessing look, which has a long way to travel upwards. \"She's had one glass. I counted.\"" },
     NOTE("hedda", "Keeps count of how many glasses Freya has had."),
     LEARN("hedda_x_minds_freya"),
-    { say: "trixie", alias: FALIAS.trixie, text: "\"There's water by your bunk, Freya!\" she bellows at the bungalow, and off they go towards the Bonfire Pit, the sheet flapping between them like a flag of surrender." },
+    { say: "trixie", alias: FALIAS.trixie, text: "\"There's water by your bunk, Freya!\" she bellows at the bungalow, and off they go toward the Bonfire Pit, the sheet flapping between them like a flag of surrender." },
     NOTE("trixie", "Leaves a glass of water by Freya's bunk."),
     LEARN("trixie_x_minds_freya"),
     { bg: "commons_shore" },
@@ -861,7 +861,7 @@ scene("freya_again", {
     { when: (s)=>FREASK(s) && !!s.flags["freya_declined"] && !s.flags["freya_not_yet"], say: "freya", text: "\"Once, and then never again, I promise: are you still a no? It is allowed. It was a very good no.\" She is already reaching for the bottle." },
     { when: (s)=>FREASK(s) && !!s.flags["freya_not_yet"] && FRNO(s) === 0, say: "freya", text: "\"Weather report, Rowan. Is it still 'not tonight', or has the wind turned?\" Light and easy, already half turned back to the sea." },
     { when: (s)=>FREASK(s) && !!s.flags["freya_not_yet"] && FRNO(s) === 1, say: "freya", text: "\"I ask now and then, so that you never have to be the one who brings it up.\" A small shrug. \"Anything changed? No is still a perfectly good word.\"" },
-    { when: (s)=>FREASK(s) && !!s.flags["freya_not_yet"] && FRNO(s) >= 2, say: "freya", text: "She tips her glass towards the bungalow door, eyebrows up, a question with no weight on it at all. \"Hm? Or no?\"" },
+    { when: (s)=>FREASK(s) && !!s.flags["freya_not_yet"] && FRNO(s) >= 2, say: "freya", text: "She tips her glass toward the bungalow door, eyebrows up, a question with no weight on it at all. \"Hm? Or no?\"" },
     { when: FREASK, choice: [
       { text: "\"Not any more. Yes.\"", steps: [
         { say: "rowan", text: "\"Not any more. Yes.\"" },

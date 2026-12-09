@@ -19,7 +19,7 @@ An der Bonfire Pit sitzt Teobalt am Rand des Lichts und sieht über das Feuer zu
 ## Festgelegt
 - Teobalt sitzt Tag 7–9, 20:30–22:30 an der Bonfire Pit (`tf_stage` 3, frühestens am Tag nach `tf_beach`; nicht am ToD-Abend). Gewöhnlicher Abend am Feuer mit Gitarre und Marshmallows.
 - Nathan: „The clipboard guy is looking at Freddie like she's a *sunset*.“ Baylee: „Leave him be.“ Nathan weiß jetzt Bescheid.
-- Einstieg: mit `tf_sums` „It has been three days“ seit „some time“; mit `tf_left_towel` benutzt Freddie das Handtuch jeden Morgen.
+- Einstieg: mit `tf_sums` „It has been a day / two / three / four days“ seit „some time“ (Tage seit `tf_beach`); mit `tf_left_towel` benutzt Freddie das Handtuch jeden Morgen.
 - Kanon: Die Goldtinte ist genau das Gold von Freddies Jacke, er hat sie unbewusst gewählt. Hindernis eins: Das Wasser ist der eine Ort, der ganz ihr gehört („all hers, right to the edges“). Hindernis zwei: Teobalt schwimmt nur im Becken mit Bahnen; „The sea has no lanes.“
 - `tf_appointment` + `tf_together`: Rowan schlägt vor, dass sie ihm das Schwimmen beibringt und sie sich gegenseitig stoppen. Rowan begleitet ihn elf Schritte ums Feuer oder lässt ihn allein gehen (dann steigt er über eine Gitarre); Marit kommentiert halblaut und wird zum Schweigen gebracht. Teobalt sagt zum ersten Mal laut „Freddie“ und macht einen „logistischen“ Vorschlag. Freddie verspricht Bahnen aus Seil, neun Schwimmern und einer gestohlenen Boje und schreibt vor allen auf das Klemmbrett: „06:40. FREDDIE + TEOBALT. EVERY DAY. NO END DATE.“, dazu eine Krabbe mit Klemmbrett; er hakt es ab.
 - `tf_told_her` + `tf_together`: Rowan erzählt Freddie von den Bahnen und der goldenen Spalte (Freddie weiß beides). Freddie leise: Zu Hause hat nie jemand am Strand auf sie gewartet, „I'd quite like somebody to“. Sie schreibt: „06:40 TOMORROW. LANES. BRING THE WATCH. — F.“ – „She has written in my format.“
@@ -30,7 +30,6 @@ An der Bonfire Pit sitzt Teobalt am Rand des Lichts und sieht über das Feuer zu
 Warmer Feuerabend, leise Spannung, dann eine öffentliche, unbeholfene, sehr süße Einladung. Teobalt trägt die Szene, das Feuer und die Zuschauer liefern den Chor.
 
 ## Offene Fäden
-- „It has been three days“ ist fest, der Abstand zu `tf_beach` schwankt zwischen einem und vier Tagen.
 - Marits Alias „Girl with orange bows“ (siehe `tf_advice`).
 - Bei `tf_open` finden die beiden erst in der langsamen Fassung von `tf_coda` zusammen.
 

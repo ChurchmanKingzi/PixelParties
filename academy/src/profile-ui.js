@@ -132,7 +132,7 @@
     h += '<div class="hh">REPUTATION</div><div><b>' + esc(rep.name) + '</b> · ' + rep.score + '/100</div><div class="bar"><i style="width:' + rep.score + '%"></i></div><div class="note">' + esc(rep.text) + '</div>';
     h += rep.deeds.map(x => '<div class="pf-li">' + esc(sub(x.text)) + '</div>').join('');
     h += '<div class="note">You know ' + (rep.ids.length === 1 ? 'one person' : rep.ids.length + ' people') + ' by name' + (friends.length ? '; ' + friends.length + ' of them count you as a friend' : '') + '.'
-      + (warm.length && affection(warm[0]) > 25 ? ' Warmest towards you: ' + warm.filter(id => affection(id) > 25).map(id => esc(nm(id))).join(', ') + '.' : '') + '</div>';
+      + (warm.length && affection(warm[0]) > 25 ? ' Warmest toward you: ' + warm.filter(id => affection(id) > 25).map(id => esc(nm(id))).join(', ') + '.' : '') + '</div>';
     h += '<div class="hh">CARDS AND DUELS</div><div>Deck: <b>' + esc(d.name || 'Gather That Storm!') + '</b> · ' + d.heroes + ' Heroes, ' + d.main + ' in the main deck' + (d.potions ? ', ' + d.potions + ' Potions' : '') + (d.allCommon ? ' · Common throughout' : '') + '</div>';
     h += '<div>Collection: ' + uniq + ' different cards, ' + copies + ' copies</div>';
     h += '<div>' + (duels.length ? 'Games on a real table: ' + duels.length + ' (' + won + ' won, ' + lost + ' lost)' : 'You have never played on a real table. Not yet.') + '</div>';

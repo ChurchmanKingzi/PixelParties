@@ -232,7 +232,6 @@ scene("nm_missed", {
     SAY("tavita", "\"Have you eaten?\" He waits for a real answer. Then: \"Last cart is half past nine. You walked it. In the dark. On your own.\""),
     LEARN("tavita_x_have_you_eaten"),
     { when: F("nm_shore_path"), say: "tavita", text: "He looks down at your shoe. \"The shore path. At night. On your own.\" Very gently, which is worse. \"Don't.\"" },
-    { when: F("nm_shore_path"), ...LEARN("tavita_like_4") },
     { when: NF("met_tavita"), say: "tavita", alias: AL.tavita, text: "\"Tavita. Head proctor. Big gate shuts at ten, the small door is mine.\" He does not take out a pad. \"No slip for coming home late. You are grown. But that road alone at night? First one's free.\"" },
     { when: MT("tavita"), say: "tavita", text: "\"No slip for coming home late. You are grown.\" He does not take out a pad. \"That road alone at night, though. First one's free. I remember who has had theirs.\"" },
     MET("tavita", "Tavita Leota"),
@@ -241,7 +240,7 @@ scene("nm_missed", {
     { choice: [
       { text: "\"Thanks. It won't happen again.\"", steps: [ME("\"Thanks. It won't happen again.\""),
         SAY("tavita", "\"Good.\" He means it as an instruction rather than a compliment. \"Bed. Mama's kitchen is dark; she waited.\""),
-        AFF("tavita", 1, "Took the warning as a warning")] },
+        AFF("tavita", 1, "Took the warning as a warning"), LEARN("tavita_like_2")] },
       { text: "\"Could you make an exception and not count this one?\"", steps: [ME("\"Could you make an exception and not count this one?\""),
         { text: "The lantern does not move. Neither does he, for a long moment." },
         SAY("tavita", "\"This is the exception.\" Quietly. \"There is only ever one.\""),
@@ -301,7 +300,7 @@ function put(lid, map, id, spot, sc, open) {
   objs.push({ id: key + "_m", sprite: id, scene: sc, spot: [map, spot[0], spot[1]], free: true, label: name, when: (s) => !!open(s) && !!(s.flags || {})["met_" + id] });
 }
 scene("nm_fig_teobalt", { steps: [
-  { say: "teobalt", alias: AL.teobalt, text: (s) => s.flags.nm_cart_home ? "\"Forty-one out. Forty-one back, nearly.\" He looks down the road. \"I'll wait till ten. Somebody always runs.\"" : "\"You came back on foot.\" He writes it down. \"I'm only counting. Tavita's the one who minds.\"" },
+  { say: "teobalt", alias: AL.teobalt, text: (s) => (!s.flags.nm_cart_home && !s.flags.nm_town_day6 && !s.flags.nm_lanterns_done) ? "\"Forty-one out.\" He checks the page. \"You weren't one of them. Then you're already home, and I don't need to count you.\"" : s.flags.nm_cart_home ? "\"Forty-one out. Forty-one back, nearly.\" He looks down the road. \"I'll wait till ten. Somebody always runs.\"" : "\"You came back on foot.\" He writes it down. \"I'm only counting. Tavita's the one who minds.\"" },
   { time: 2 }] });
 scene("nm_fig_tavita", { steps: [
   { say: "tavita", alias: AL.tavita, text: "\"Bed.\" Not unkindly. The lantern swings on toward the Quad. \"Everyone on my list in their own bed by morning. You are on my list.\"" },

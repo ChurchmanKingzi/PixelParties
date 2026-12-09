@@ -22,7 +22,7 @@ Nach dem Abendessen kniet Teobalt an den Stelzen von Bungalow 4 und listet, was 
 - Goldene Spalte: Freddie schwimmt 19:02–19:11, „9 MIN 06 S“, grüne Brille, summt unter Wasser, lacht „VOLUME 4 (OF 4)“, eine Krabbe. Teal steht für Sorgen; Gold ist „not teal“, Teobalt weiß noch nicht, wofür Gold steht.
 - Rowans Wahl: darauf hinweisen (`tf_pointed`, „The humming is context“), necken (`tf_teased`, „I wrote it down. It is very nearly the same thing.“) oder schweigend zurückgeben (`tf_silent`, Teobalt verfehlt beim Zurückstecken sein eigenes Ohr).
 - Freddie ruft aus dem Wasser nach ihrer Zeit; Teobalt antwortet lauter als je zuvor. Ohne `met_freddie` lernt Rowan sie hier kennen: Freddie Camara, Spectral Tower, schwimmt vom Commons-Ende, heißt „Freddie“, nicht Winifred. Mit `freddie_jumped` hatte Teobalt ihr Pier-Schwimmen an Tag 1 auf 8:04 gestoppt.
-- Baylee geht vorbei: „Third night running.“ Er weiß von Teobalts Zuneigung (`teobalt_x_fond_of_freddie`).
+- Baylee geht vorbei: an Tag 2 „Second night running.“, sonst „Third night running.“ (Notiz entsprechend „two“/„three nights running“). Er weiß von Teobalts Zuneigung (`teobalt_x_fond_of_freddie`).
 - Setzt REL teobalt–freddie, `tf_stage` = 1, `vars.tf_day`.
 
 ## Ton
@@ -30,7 +30,6 @@ Leise Komödie über einen Mann, der Gefühle als Sicherheitsdaten führt. Teoba
 
 ## Offene Fäden
 - Wofür Gold steht (Auflösung in `tf_choice`).
-- Baylees „Third night running“ passt an Tag 2 nicht (Rowan ist erst seit Tag 1 auf der Insel, also höchstens zweiter Abend).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
