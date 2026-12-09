@@ -5,7 +5,12 @@
 // Daten: arcade-data.js (window.PPArcadeData = { sets: [[Automat × 4] …], corner }), Automat = { id, cab, title, tier, attract,
 // hint, solved, pro?, lore? }; die Puzzles selbst liegen verschlüsselt im Spiel unter data/academy-puzzles/<id>.json.
 // Gespielt wird über io.puzzle(id) (game-bridge.js → app-academy.jsx → Server start_academy_puzzle).
-// Spielstand: S.arcade = { set, solved: { id: Tag }, tries: { id: n }, fails: { id: n }, doneDay, met, corner }.
+// Spielstand: S.arcade = { set, solved: { id: Tag }, tries: { id: n }, fails: { id: n }, hs: { id: Tag }, doneDay, met, corner }.
+// Highscores (Spielgestalter 8.12.2026): Jeder Automat hat von Anfang an einen Rekordhalter (HS: obere Jahrgänge und Arcade-Stammgäste
+// laut Bibel: Bex hat Arcade-Münzen im Headset-Etui, Kenji spielt vierzehn Stunden am Tag, Ophelias Deck gewinnt in einem Zug, Imara
+// rechnet Kartenkosten nach, Dom löst Schachprobleme, Wynn steht an der Preistheke). Ab Tag 3 hält Inya drei davon (HS3; Wynns
+// Arcade-Rivalin). Wer einen Automaten mit der ERSTEN Münze löst, bekommt dort den Highscore (S.arcade.hs). Den Eck-Automaten hat
+// nie jemand gelöst: Er zeigt NOBODY, und sein erstes Lösen bringt den Highscore, mit welcher Münze auch immer.
 // Stellen auf der Karte: die vier Holo-Pods (Platz 1–4 des laufenden Sets) und der Eck-Automat.
 (function () {
   'use strict';
@@ -15,6 +20,17 @@
   const TRY_MIN = 10;                                               // ein Versuch dauert (Spielzeit)
   const PODS = [[6, 10], [9, 10], [13, 10], [16, 10]];               // Holo-Pods (Bodenplatten) auf harbour__2
   const CORNER = [18, 4];
+  const WHO = { bex: 'Bex', kenji: 'Kenji', shirin: 'Shirin', imara: 'Imara', wynn: 'Wynn', thandi: 'Thandi', willas: 'Willas', dom: 'Dom',
+    zeynep: 'Zeynep', saoirse: 'Saoirse', ophelia: 'Ophelia', octavia: 'Octavia', inya: 'Inya' };
+  const HS = { s1_1: 'bex', s1_2: 'kenji', s1_3: 'shirin', s1_4: 'imara', s2_1: 'bex', s2_2: 'wynn', s2_3: 'thandi', s2_4: 'willas',
+    s3_1: 'kenji', s3_2: 'bex', s3_3: 'dom', s3_4: 'imara', s4_1: 'wynn', s4_2: 'zeynep', s4_3: 'saoirse', s4_4: 'bex',
+    s5_1: 'ophelia', s5_2: 'kenji', s5_3: 'imara', s5_4: 'saoirse', s6_1: 'ophelia', s6_2: 'dom', s6_3: 'octavia', s6_4: 'ophelia' };
+  const HS3 = { s1_1: 'inya', s2_2: 'inya', s3_2: 'inya' };      // ab Tag 3
+  // Rekordhalter: { name, me } oder null (Eck-Automat ungelöst)
+  const holder = (c) => {
+    const a = st(); if (a.hs && a.hs[c.id]) return { name: (typeof PN === 'function' ? PN() : 'Rowan'), me: true };
+    const id = (S.day >= 3 && HS3[c.id]) || HS[c.id] || c.hs; return id ? { name: WHO[id] || id, me: false } : null;
+  };
   const TIER = { easy: 'EASY', medium: 'MEDIUM', hard: 'HARD', impossible: '???' };
   // Die Geschichte des Eck-Automaten (Profi: Vesna Fennimore, „Five-Word Vesna“), falls arcade-data.js keine eigene mitbringt
   const CORNER_LORE = "Vesna Fennimore built her the last summer she worked my counter, before anybody called her Five-Word Vesna. " +
@@ -57,6 +73,7 @@
     '  background:repeating-linear-gradient(#08060c 0 3px,#12101f 3px 4px);box-shadow:0 0 0 2px #000,0 0 0 4px var(--td);',
     '  color:var(--tc);font-family:var(--title);font-size:15px;line-height:1.35;white-space:pre-line;text-align:center}',
     '.arc-scr .hl{color:#fbe181;font-size:18px}',
+    '.arc-scr .hs{color:#9ba3ca;font-size:13px;letter-spacing:1px}.arc-scr .hs b{font-weight:400;color:#fbe181}.arc-scr .hs b.me{color:#5bbd7e}',
     '.arc-scr .blink{color:#f1e5fa;animation:arcBlink 1s steps(1) infinite}',
     '@keyframes arcBlink{50%{color:#08060c}}',
     '.arc-scr.off .hl{color:#9ba3ca}.arc-scr.off{color:#9ba3ca;background:repeating-conic-gradient(#12101f 0 25%,#1a1a2e 0 50%) 0 0/4px 4px}',
@@ -95,10 +112,10 @@
   const pips = (t) => { const n = TIER_N[t] || 0; let h = '<span class="arc-pips">'; for (let i = 1; i <= 4; i++) h += '<s' + (i <= n ? ' class="on"' : '') + '></s>'; return h + '</span>'; };
   const marquee = (name) => '<div class="arc-marq"><span class="arc-bulb"></span><span class="arc-name">' + esc(name) + '</span><span class="arc-bulb b2"></span></div>';
   // Bildschirm: erste Zeile groß, die übrigen in Stufenfarbe, dazu eine blinkende Aufforderung
-  const screen = (text, foot, cls) => {
+  const screen = (text, foot, cls, hs) => {
     const ln = String(text || '').split('\n').filter(Boolean);
     return '<div class="arc-bez"><div class="arc-scr' + (cls ? ' ' + cls : '') + '">' + (ln.length ? '<span class="hl">' + esc(ln[0]) + '</span>' : '') +
-      (ln.length > 1 ? '<span>' + esc(ln.slice(1).join('\n')) + '</span>' : '') + (foot ? '<span class="blink">' + esc(foot) + '</span>' : '') + '</div></div>';
+      (ln.length > 1 ? '<span>' + esc(ln.slice(1).join('\n')) + '</span>' : '') + (hs || '') + (foot ? '<span class="blink">' + esc(foot) + '</span>' : '') + '</div></div>';
   };
   function show(h, tier) {
     const o = $('overlay'); o.hidden = false;
@@ -110,7 +127,8 @@
     const a = st(), solved = !!a.solved[c.id], tries = a.tries[c.id] || 0, fails = a.fails[c.id] || 0;
     const set = c.id === 'corner' ? [] : current(), me = set.findIndex(x => x.id === c.id);
     let h = marquee(c.cab) + '<div class="arc-body">';
-    h += screen(c.attract, S.coins < 1 ? 'NO COINS' : solved ? 'CLEARED · PLAY AGAIN?' : 'INSERT COIN', solved ? 'won' : '');
+    const hd = holder(c), hs = '<span class="hs">HI-SCORE · ' + (hd ? '<b' + (hd.me ? ' class="me"' : '') + '>' + esc(String(hd.name).toUpperCase()) + '</b> · 1ST COIN' : '<b>NOBODY</b>') + '</span>';
+    h += screen(c.attract, S.coins < 1 ? 'NO COINS' : solved ? 'CLEARED · PLAY AGAIN?' : 'INSERT COIN', solved ? 'won' : '', hs);
     h += '<div class="arc-leds">' + led('PUZZLE', '"' + esc(c.title) + '"', '', true) + led('LEVEL', (TIER[c.tier] || esc(c.tier)) + pips(c.tier), 'c') +
       (solved ? led('CLEARED', 'DAY ' + a.solved[c.id], 'ok') : led('FIRST CLEAR PAYS', (PAY[c.tier] || 0) + ' SC', 'g')) + led('TRIES', String(tries) + (fails ? ' <small>· ' + fails + ' MISSED</small>' : '')) + '</div>';
     if (me >= 0) {
@@ -121,7 +139,7 @@
     if (opts && opts.say) h += gus(opts.say);
     else if (!a.met) h += gus("Every cabinet's a puzzle I built myself. One coin a go, one turn to win. Solve it and she pays. Don't solve it and she also pays. Me.");
     else if (!solved && fails >= 2 && c.hint) h += gus(c.hint);
-    h += '<div class="arc-rule">One turn. Defeat every enemy Hero before your turn ends. A try costs 1 SC and about ' + TRY_MIN + ' minutes.</div>';
+    h += '<div class="arc-rule">One turn. Defeat every enemy Hero before your turn ends. A try costs 1 SC and about ' + TRY_MIN + ' minutes.' + (hd && !hd.me ? ' Clear her with your first coin and the high score is yours.' : '') + '</div>';
     h += '<div class="arc-deck"><button class="arc-btn go" id="arcGo"' + (S.coins < 1 ? ' disabled' : '') + '>' + (S.coins < 1 ? 'No coins' : solved ? 'Play again · 1 SC' : 'Insert 1 SC') + '</button>' +
       '<button class="arc-btn" id="ovok">Step away</button><span class="wal">WALLET <b>' + (S.coins || 0) + ' SC</b></span></div></div>';
     show(h, c.tier in TIER_N ? c.tier : 'easy');
@@ -141,17 +159,20 @@
       return panel(c, { say: "She's not booting. Hang on — " + String(res.error).slice(0, 80) });
     }
     addTime(TRY_MIN);
-    const first = res.solved && !st().solved[c.id];
+    const first = res.solved && !st().solved[c.id], old = holder(c);
+    const record = first && (st().tries[c.id] === 1 || c.id === 'corner');
     mutate(s => {
       const a = st();
       if (res.solved) { if (!a.solved[c.id]) { a.solved[c.id] = s.day; s.coins += PAY[c.tier] || 0; } }
+      if (record) (a.hs = a.hs || {})[c.id] = s.day;
       else a.fails[c.id] = (a.fails[c.id] || 0) + 1;
       if (c.id === 'corner' && res.solved) { a.corner = s.day; s.flags.arcade_corner_solved = true; }
       advance();
     });
     const a = st(), fails = a.fails[c.id] || 0;
     let say;
-    if (first) say = c.solved || 'She pays!';
+    if (first) say = (c.solved || 'She pays!') + (record ? (old ? ' First coin, too. Your name goes up over ' + old.name + "'s. " + old.name + ' is going to come in here and stare at that.' : ' And your name goes up on her. First one ever.')
+      : old && !old.me ? ' High score stays with ' + old.name + ', though. That one is first coin only.' : '');
     else if (res.solved) say = "Cleared her again. She doesn't pay twice, kid. Sentimental, not stupid.";
     else if (fails === 2 && c.hint) say = c.hint;
     else say = ["Close. Probably. I didn't watch.", "She ate it. Another coin says you've got it now.", "Don't kick her. She remembers."][fails % 3];

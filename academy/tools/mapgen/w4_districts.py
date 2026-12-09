@@ -270,6 +270,22 @@ class Cv(object):
                 s.lock[cy][cx] = True
         return True
 
+    def unplug(s, items):
+        """Removes props that plug a lane: (name, x, y) as for prop() (left cell of the footprint, the row it stands on). The
+        strew check counts cells, but in the game a roof or gable reaching into the next row narrows the lane, so a tub or a
+        crate there can close it."""
+        for name, x, y in items:
+            fw = max(1, s.SM[name][4]) if name in s.SM else 1
+            hit = [o for o in s.objs if o[0] == name and o[1] == x * 16 + 8 * fw and o[2] == y * 16 + 16]
+            if not hit:
+                print('!! unplug: kein', name, 'auf', x, y)
+                continue
+            for o in hit:
+                s.objs.remove(o)
+            for cx in range(x, x + fw):
+                s.block[y][cx] = False
+                s.lock[y][cx] = False
+
     def line(s, name, x0, y0, x1, y1, skip=()):
         n_ = max(abs(x1 - x0), abs(y1 - y0))
         for i in range(n_ + 1):
@@ -903,9 +919,23 @@ def fishers_row(c):
     c.strew(('tuft0', 'tuft1', 'reeds', 'tallgrass'), 0, 9, W - 1, 44, 50, seed=15, on=['sand', 'grass'])
 
 
+# Spielgestalter 8.12.2026 (Passierbarkeit): verstreute Dinge, die im Spiel eine Gasse, einen Weg oder eine Haustür zusperren,
+# weil Dachüberstände die Nachbarreihe pixelgenau verengen (geprüft mit der Kollision der Engine, CMAP.hitIn)
+UNPLUG = {
+    'old_lanes': [('crate', 58, 18), ('st_tub_pink', 69, 28), ('st_bicycle_red', 48, 35), ('crate', 47, 36), ('st_gaslamp', 22, 28), ('planter_yellow', 45, 29)],
+    'market': [('barrel', 11, 19), ('pot', 25, 20), ('st_crates', 54, 50)],
+    'shipyard': [('barrel', 11, 16), ('bin', 19, 18), ('bin', 16, 7)],
+    'fishers_row': [('barrel', 20, 10)],
+    # am Kartenrand: das Gegenstück der geöffneten Randzellen von old_lanes (69, 28) und terraces (0, 36)
+    'church_hill': [('crate', 0, 28), ('bush', 69, 36)],
+    'terraces': [('planter_purple', 7, 16), ('pot', 23, 16), ('planter_pink', 45, 20), ('planter_yellow', 3, 31), ('pot', 0, 36), ('planter_pink', 28, 15)],
+}
+
+
 def build(A0, SM, D, PP):
     c = Cv(A0, SM, D, PP)
     LAYOUT[A0['id']](c)
+    c.unplug(UNPLUG.get(A0['id'], ()))
     return c.finish()
 
 

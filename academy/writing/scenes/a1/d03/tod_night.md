@@ -49,9 +49,9 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~14255 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tod_night` — 42-truth-or-dare.js:282 · ~8494 Wörter
-- `tod_turn` — 42-truth-or-dare.js:1232 · ~5648 Wörter
-- `tod_maisie_fix` — 42-truth-or-dare.js:2295 · ~113 Wörter
+- `tod_night` — 42-truth-or-dare.js:292 · ~8494 Wörter
+- `tod_turn` — 42-truth-or-dare.js:1242 · ~5648 Wörter
+- `tod_maisie_fix` — 42-truth-or-dare.js:2305 · ~113 Wörter
 
 **Auslöser:**
 - aufgerufen von `tod_night_hook` in `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“)
@@ -241,7 +241,7 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 **Figuren (Anzahl Redezeilen):** fiona (107), freya (81), inya (74), marit (45), ashton (39), maisie (37), pippa (31), hedda (29), tobias (26), jessica (24), leona (24), sammy (24), branden (4), baylee (3), dmitri (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `tod_attended` → `sleep` (täglich, „Schlafen und Aufwachen“), `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“), Logik in 06-talk.js, Logik in 45-days.js, Logik in 90-people.js, Logik in 93-talk-g5.js
+- `tod_attended` → `sleep` (täglich, „Schlafen und Aufwachen“), `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“), Logik in 06-talk.js, Logik in 42-truth-or-dare.js, Logik in 45-days.js, Logik in 90-people.js, +1
 - `tod_named_pippa` → `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Freetime pippa, Logik in 42-truth-or-dare.js
 - `tod_named_ashton` → Freetime ashton
 - `tod_named_marit` → `mn_marit` (Tag 11, „Neben Marit im Kino“), Freetime marit

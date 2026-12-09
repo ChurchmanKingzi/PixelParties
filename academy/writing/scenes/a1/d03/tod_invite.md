@@ -37,7 +37,7 @@ Gotisch-förmlich und trocken komisch: Fiona setzt jede Silbe wie eine Kerze, Br
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~978 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tod_invite` — 42-truth-or-dare.js:161 · ~978 Wörter
+- `tod_invite` — 42-truth-or-dare.js:171 · ~978 Wörter
 
 **Auslöser:**
 - aufgerufen von `tod_invite_hook` in `tod_invite_hook` (Tag 3, „Einladung zu Truth or Dare (Auslöser)“)
@@ -77,5 +77,5 @@ Gotisch-förmlich und trocken komisch: Fiona setzt jede Silbe wie eine Kerze, Br
 **Figuren (Anzahl Redezeilen):** fiona (20), branden (9), baylee (5)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `tod_invited` → `sleep` (täglich, „Schlafen und Aufwachen“), `tod_invite_hook` (Tag 3, „Einladung zu Truth or Dare (Auslöser)“), `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“), Logik in 45-days.js, Logik in 93-talk-g4.js
+- `tod_invited` → `sleep` (täglich, „Schlafen und Aufwachen“), `tod_invite_hook` (Tag 3, „Einladung zu Truth or Dare (Auslöser)“), `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“), Logik in 42-truth-or-dare.js, Logik in 45-days.js, Logik in 93-talk-g4.js
 <!-- GEN:END -->

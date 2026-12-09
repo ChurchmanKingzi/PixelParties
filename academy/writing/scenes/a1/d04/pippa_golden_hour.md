@@ -32,7 +32,7 @@ Warm und flüchtig; das Licht ist die Uhr.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~568 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pippa_golden_hour` — 42-truth-or-dare.js:2324 · ~568 Wörter
+- `pippa_golden_hour` — 42-truth-or-dare.js:2334 · ~568 Wörter
 
 **Auslöser:**
 - Ereignis `ev_pippa_golden_hour` → `pippa_golden_hour` 17:40–18:30

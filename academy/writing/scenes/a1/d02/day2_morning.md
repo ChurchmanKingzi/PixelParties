@@ -86,7 +86,7 @@ Ein warmer, lauter Morgen am langen Tisch, als Ensemble-Komödie: Jede Figur bek
 **Figuren (Anzahl Redezeilen):** odalys (11), nathan (8), tomi (4), dmitri (3), baylee (2), hedda (2), maisie (2), trixie (2), ed (1), fiona (1), freya (1), inya (1), leona (1), rana (1), sammy (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `pp_day2_note` → `sleep` (täglich, „Schlafen und Aufwachen“)
+- `pp_day2_note` → `sleep` (täglich, „Schlafen und Aufwachen“), Logik in 60-hookup-haunting.js
 - weiß `baylee_1` („He gets up at half past four every morning because he never learned h…“) → Freetime baylee
 - weiß `odalys_x_house_rules` („Her Commons rules: nobody eats alone, nobody skips breakfast, quiet f…“) → `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“)
 <!-- GEN:END -->

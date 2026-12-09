@@ -46,7 +46,18 @@ Alle Kampagnentexte stehen in amerikanischer Schreibweise (color, apologize, cen
 
 Spielernamen: Rowans Vor- und Nachname wählt der Spieler. Texte schreiben „Rowan“ und „Vance“ wörtlich (die Anzeige ersetzt sie); Ableitungen (Initiale „R.“, Buchstabieren, Namensraten, Spitznamen) nie fest verdrahten, sondern `PNAME`/`LNAME`/`INIT`/`NAMEGUESS` aus `academy/src/05-helpers.js`. `npm test` prüft das (`node academy/tools/names.js`).
 
-Die Ladder-Simulation (geheime Stärke, NPC-Ranked, Herausforderungen an Rowan) ist ein geschlossenes Modul: `academy/src/50l-ladder.js`, `50l-ladder-lines.js` (Figurenzeilen), `50l-ladder-refs.js` (Schiedsrichter-Rotation und ihre Zeilen), `99z-ladder-event.js`. Story-Dateien müssen es nicht lesen; sie nutzen nur `STORY.ladder.rank/line/my/board/booked`.
+**Geschlossene Systeme** (Spielgestalter 8.12.2026: „Die Regel ‚System soll abgekapselt sein‘ soll für jedes in sich geschlossene System gelten“): Jedes in sich geschlossene System lebt in eigenen Dateien, beginnt mit einem Kopfblock „GESCHLOSSENES MODUL“ und bietet eine kleine Schnittstelle `STORY.<name>`. Story-Dateien müssen solche Module nicht lesen und benutzen nur die Schnittstelle; was ein Modul intern speichert (Flags, Vars), ist für andere Dateien höchstens lesbar und nur über die dokumentierten Namen. Neue Systeme genauso anlegen und hier eintragen:
+
+* Ladder (geheime Stärke, NPC-Ranked, Herausforderungen, Schiedsrichter-Rotation): `50l-ladder.js`, `50l-ladder-lines.js` (Figurenzeilen), `50l-ladder-refs.js` (Schiedsrichter und ihre Zeilen), `99z-ladder-event.js` — `STORY.ladder.rank/line/my/board/booked`.
+* Freyas Abende: `41-freya-evenings.js` — `STORY.freya.visits/nights/tier/slept/openSecret/friendsOnly/tonight`.
+* Truth or Dare (Fionas Abend, Tag 3): `42-truth-or-dare.js` — `STORY.tod.day/invited/attended/skipped/tonight/route`; Routenwahl `STORY.romance` (`42b-romance-route.js`).
+* Rallye: `97-rally.js`, `97a…97t` — `STORY.rally.done/live/rank/marbles/tokens`.
+* Schlafenszeit (Heimweg, Nathan/Baylee, Tagesrückblick): `45b-bedtime.js` — Abende enden wie bisher mit `{ scene: "sleep" }`.
+* Hook-Up Haunting (erstes Rätsel): `60-hookup-haunting.js` — `STORY.haunting.due/morning`.
+* Abschied bei Zeitschwelle (Figur sagt tschüss und geht sichtbar weg, wenn ein Gespräch über ihre Zeit läuft): `92-farewell.js`, `92-farewell-lines.js` (Zeilen je Figur) — läuft von selbst; neue Figuren bekommen einen Eintrag in `92-farewell-lines.js`.
+* Wetter: `weather.js` — `STORY.weather`.
+
+Harte Schnitte räumen die Bühne: Tagesende, `fx: "daybreak"`, Ortswechsel bei Schwarzblende und Zeitsprünge ab vier Stunden entfernen alle Figuren (`clearStage` in `academy/src/_tail.html`); wer danach spricht oder per `show` auftritt, steht wieder da.
 
 Abgänge: Wer in einer Szene geht, verschwindet von der Bühne (Porträt weg) — die Engine erkennt das selbst am Erzähltext („Trixie skips off round the side“, „The door bangs behind Hedda“, „the porch empties of roommates: …“; `cmpDepartures` in `academy/src/_head.html`). Geht jemand mit Rowan mit („sets off for the Terraces“), kein Abgang; wird trotzdem einer erkannt: `stay: true` an die Zeile. Nicht erkannter Abgang: `{ exit: "id" }` danach. Prüfen: `node academy/tools/exits.js`.
 

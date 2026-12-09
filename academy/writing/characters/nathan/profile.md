@@ -125,7 +125,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CP · commons B7 · Deck „War Room (War Counselors)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (116)
+### Auftritte in erzählten Szenen (117)
 
 - Tag 1 08:00 · `ferry_prologue` (spine/mandatory, 22 Zeilen) — Rowan wacht um acht Uhr an der Bugreling der Fähre auf, sieht Caldera Key auftauchen und erinnert sich an Laundromat, Online-Ladder, Wildcard-Sieg, Preisdeck u…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 16 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -162,6 +162,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 - Tag 26 18:30 · `fd_sign` (spine/skippable, 3 Zeilen) — Am Freitagabend sind die hinteren Tische der Sleeve & Binder zu zwei langen Reihen geschoben. Dex lost die Pods aus einem Würfelbeutel aus, Mika sitzt als Judg…
 - Tag 26 21:15 · `fd_walk` (spine/skippable, 14 Zeilen) — Nach dem ersten Draft ist der letzte Karren weg; Rowan und Nathan gehen zu Fuß die Hafenstraße und den Hang hinauf. Nathan redet den ganzen Weg über Picks, Brü…
 - täglich · `sleep` (frame/mandatory, 4 Zeilen) — Die allgemeine Schlafszene: Rowan schläft in Bungalow 7 ein und wacht am nächsten Morgen auf, mit einer Nachtzeile, Tageshinweisen der Mitbewohner an bestimmte…
+- täglich · `bedtime` (frame/mandatory, 34 Zeilen) — Zwischen Abendende und „You sleep“ (ab der zweiten Nacht, von `sleep` gerufen): Rowan geht heim nach Bungalow 7, Baylee ist ab 22 Uhr „useless“, Nathan redet n…
 - Kurzauftritte (1–2 Zeilen): `meet_jessica`, `meet_ashton`, `meet_victoria`, `meet_cas`, `meet_sunny`, `meet_marit`, `ferry_freddie`, `meet_rafa`, `ferry_abel`, `meet_rana`, `meet_teobalt`, `meet_hedda`, `meet_freya`, `meet_trixie`, `meet_maisie`, `meet_fiona`, `meet_leona`, `meet_sammy`, `meet_tobias`, `meet_dmitri`, `pl_r1_watch`, `pl_r2_watch`, `pl_r3_watch`, `deck_rail`, `deck_collars`, `deck_lighthouse`, `deck_seasick`, `lounge_plate`, `lounge_watch`, `lounge_galley`, `lounge_benches`, `lounge_binder`, `inya_rematch`, `stern_wake`, `stern_cage`, `bridge_overlook`, `bridge_chart`, `bridge_binoculars`, `meet_ed`, `meet_viktor`, `meet_mikoto`, `meet_branden`, `meet_eberhart`, `meet_gideon`, `meet_tomi`, `meet_anni`, `table_challenge_gideon`, `inya_rolls`, `ferry_pippa_georgie`, `meet_magnus`, `meet_noor`, `meet_livvie`, `meet_junho`, `meet_eloise`, `day2_walk`, `or_season_pull`, `or_season`, `or_tour`, `bt_fetch`, `rl_start`, `freya_evening`, `or_tour_commons_talks`, `umb_lore_bell`, `date_pippa`, `bf_wood`, `bf_figures`, `bf_dance`, `bf_shell`, `bf_round`, `freya_public`, `tf_choice`, `freya_open`, `baylee_dawn`, `umb_tired`, `marit_matinee`, `umb_ghost_inside`, `umb_gw_fetch`, `sunny_hold`, `umb_storm`, `umb_after_door`, `fd_rail`
 
 ### Kennenlernen (`met_nathan`)
@@ -192,7 +193,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `nathan_x_roommate_rules` [habit] He is writing roommate rules for Bungalow 7 (rule four: not saying is allowed). — *möglich*: `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [über freya_morning › wenn !freya_nathan_done › Option „"I'd rather not say, Nat…]
 - `nathan_x_snores` [tic] He snores like a chainsaw, "a friendly chainsaw", as his mom puts it, and warns everyone in advance. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `first_night` (Tag 1, „Die erste Nacht in Bungalow 7“)
 - `nathan_1` [trait] He says whatever he is thinking, at full volume, and is honestly surprised when it lands badly. — **sicher**: `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); *möglich*: `placement_r3` (Tag 1, „Placement Runde 3“) [wenn $placement_r3 === id]; `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [wenn nicht !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › wenn ship_k…]; `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › wenn nicht gideon_first_done › wenn follow_nathan]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves › wenn nicht !(follow_nathan) › wenn nicht !ship_k…]; +7
-- `nathan_2` [trait] He snores, leaves wet towels on other people's beds and eats in his. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); *möglich*: `sleep` (täglich, „Schlafen und Aufwachen“) [wenn nicht s.day === TOD_DAY && !tod_attended && s.minutes >= 330 && s.minutes …]; Freetime nathan [wenn s.minutes >= 600 && EVEN(s)]; Freetime nathan [wenn nicht !!s.flags[k] › wenn !!s.flags[k] › wenn !row_knows_handle]; Freetime baylee [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Did you slee…]; +2
+- `nathan_2` [trait] He snores, leaves wet towels on other people's beds and eats in his. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); *möglich*: `sleep` (täglich, „Schlafen und Aufwachen“) [wenn nicht s.day === TOD_DAY && !tod_attended && s.minutes >= 330 && s.minutes …]; `bedtime` (täglich, „Schlafenszeit“) [wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) ===…]; Freetime nathan [wenn s.minutes >= 600 && EVEN(s)]; Freetime nathan [wenn nicht !!s.flags[k] › wenn !!s.flags[k] › wenn !row_knows_handle]; +3
 - `nathan_3` [trait] He is one of four brothers from Brinehaven, a harbor town, and grew up shouting to be heard at dinner. — *möglich*: `first_night` (Tag 1, „Die erste Nacht in Bungalow 7“) [Option „"Were you, Nathan? Scared, I mean?"“]; `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"Baylee says you've been like this since the harbor. What were you like…]; `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"How are you finding it so far?"“ › wenn !nathan_room_feel]; Freetime nathan [wenn nicht !!s.flags[k] › Option „"Well played today, Nathan."“]; Freetime nathan [wenn nicht !!s.flags[k] › wenn !f(s)]; +1
 - `nathan_4` [trait] He owes the Commons betting pool money and keeps betting on himself. — *möglich*: Freetime nathan [wenn nicht !!s.flags[k] › Option „"How much do you owe Tomi now?"“]; Freetime tomi [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s))]; Freetime tomi [wenn nicht !!s.flags[k] › wenn f.every(g => g(s))]
 - `nathan_5` [trait] He is loyal in a blunt way: he will insult you to your face and flatten anyone who does it behind your back. — *möglich*: `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [wenn nicht !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › wenn ship_k…]
@@ -230,7 +231,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `nathan_like_1` [like] Being argued with loudly — *möglich*: Freetime nathan [wenn nicht !!s.flags[k] › Option „"Which sock is me?"“ › Option „"Put him back …]
 - `nathan_like_2` [like] Food, any food, shared — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); *möglich*: `lounge_galley` (Tag 1, „An der Kombüsenluke“) [wenn nicht !(follow_nathan)]; `inya_rolls` (Tag 1, „Zimtschnecken mit Inya“) [wenn nicht !(follow_nathan)]; Freetime nathan [wenn nicht !!s.flags[k] › Option „"Supper's at six, right?"“]
 - `nathan_like_3` [like] People who say what they mean — *möglich*: Freetime nathan [wenn nicht !!s.flags[k] › Option „"Which sock is me?"“ › Option „"He'd take off…]
-- `nathan_like_4` [like] Anyone who listens to the evidence notebook — **offen**
+- `nathan_like_4` [like] Anyone who listens to the evidence notebook — *möglich*: `bedtime` (täglich, „Schlafenszeit“) [wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) ===…]
 - `nathan_like_5` [like] Rowan keeping his word — **offen**
 - `nathan_dislike_1` [dislike] Being called stupid — *möglich*: Freetime nathan [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Nobody's hid…]
 - `nathan_dislike_2` [dislike] Whispering, hints, sarcasm he does not get — *möglich*: Freetime nathan [wenn nicht !!s.flags[k] › wenn !!s.flags[k] › Option „"What would you tell it?"…]; Freetime nathan [wenn nicht !!s.flags[k] › wenn !!s.flags[k] › Option „"Oh, yes. Tell the spoon.…]
@@ -285,7 +286,7 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
 
 - Start: **14** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("nathan", n)` prüft den Zuwachs ab Start (n = Zielwert − 14).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 14.
-- Quellen (74):
+- Quellen (81):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn $placement_r3 === id › Sieg]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn $placement_r3 === id › Niederlage]
   - +2 `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) „Let him work it out“ [wenn !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › Option „"Nathan. …]
@@ -332,6 +333,13 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
   - +1 `umb_storm` (Tag 23, „Die Bö und das nasse Tagebuch“) „Co-commentated the storm“ [Option „Help Nathan narrate.“]
   - +1 `fd_walk` (Tag 26, „Heimweg mit Nathan“) „Told him it was your best month too“ [Option „"Mine too."“]
   - +1 `fd_walk` (Tag 26, „Heimweg mit Nathan“) „Bumped his shoulder on the walk home“ [Option „Say nothing. Bump his shoulder with yours.“]
+  - +1 `bedtime` (täglich, „Schlafenszeit“) „Told him the truth“ [wenn TOPIC(s) === k › Option „"That was me. On the step. With Freya."“]
+  - +1 `bedtime` (täglich, „Schlafenszeit“) „Let him be proud“ [wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) === k › wenn TOPIC(s) === k › O…]
+  - +1 `bedtime` (täglich, „Schlafenszeit“) „He let it be“ [wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) ===…]
+  - +1 `bedtime` (täglich, „Schlafenszeit“) „Listened to the notebook“ [wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) ===…]
+  - +1 `bedtime` (täglich, „Schlafenszeit“) „Towel fight“ [wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) ===…]
+  - +1 `bedtime` (täglich, „Schlafenszeit“) „Best thing: right now“ [wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) ===…]
+  - +1 `bedtime` (täglich, „Schlafenszeit“) „Kept his mom's saying“ [wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) ===…]
   - +1 Freetime nathan „Argued with me“ [wenn nicht !!s.flags[k] › Option „"Which sock is me?"“ › Option „"Put him back …]
   - +1 Freetime nathan „Said well played“ [wenn nicht !!s.flags[k] › Option „"Well played today, Nathan."“]
   - -1 Freetime nathan „Called my scoreboard childish“ [wenn nicht !!s.flags[k] › Option „"A sock scoreboard? Bit childish, isn't it?"“]
@@ -349,14 +357,7 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
   - -1 Freetime nathan „Explained the step away“ [wenn nicht !!s.flags[k] › Option „"Probably just the wood settling. Old steps d…]
   - +1 Freetime nathan „Played along about the step“ [wenn nicht !!s.flags[k] › Option „"Maybe it just likes you."“]
   - +1 Freetime nathan „Cheered Mama's supper with me“ [wenn nicht !!s.flags[k] › Option „Call down the table: "Mama, best supper of th…]
-  - -1 Freetime nathan „Told me to slow down“ [wenn nicht !!s.flags[k] › Option „"Slow down a bit. You'll give yourself hiccup…]
-  - -1 Freetime nathan „Drew himself at the top“ [wenn nicht !!s.flags[k] › Option „Take the stick and draw yourself a rung right…]
-  - +1 Freetime nathan „Drew my rung next to his“ [wenn nicht !!s.flags[k] › Option „Take the stick and draw your rung right next …]
-  - +2 Freetime nathan „Offered to study together“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Want to go o…]
-  - -1 Freetime nathan „Laughed at my notes“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"A crab? Did …]
-  - -1 Freetime nathan „Laughed at me“ [wenn nicht !!s.flags[k] › Option „"What else did you sign?"“ › Option „"Ha! Onl…]
-  - +1 Freetime nathan „Wanted the canoe story“ [wenn nicht !!s.flags[k] › Option „"Tell me the canoe story."“]
-  - … und 4 weitere
+  - … und 11 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -426,6 +427,7 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
 - `bf_duel_nathan` ← `bf_duels` (Tag 5, „Duelle im Feuerschein“) → `bf_duels` (Tag 5, „Duelle im Feuerschein“)
 - `bf_nathan_heard` ← `bf_shell` (Tag 5, „Die Muschel“) → `bf_ghost` (Tag 5, „Fionas Geistergeschichte“)
 - `bf_shell_nathan` ← `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) → Logik in 52-bonfire.js
+- `bt_nathan_porch_told` ← `bedtime` (täglich, „Schlafenszeit“) → nirgends gelesen
 - `chal_nathan_no` ← `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) → nirgends gelesen
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) → `deck_rail` (Tag 1, „An der Bugreling“), `deck_collars` (Tag 1, „Kragen zählen auf dem Vordeck“), `deck_lighthouse` (Tag 1, „Der Leuchtturm am Südkliff“), `deck_seasick` (Tag 1, „Seekrankheit spielen“), +52
 - `freya_nathan_secret` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `freya_public` (Tag 7–26, „Freya flirtet beim Abendessen vor allen“), `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“)

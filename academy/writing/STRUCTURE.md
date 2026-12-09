@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 353 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 24 · main/skippable 28 · side/branch 13 · side/mandatory 7 · side/optional 50 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 354 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 24 · main/skippable 28 · side/branch 13 · side/mandatory 7 · side/optional 50 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -848,3 +848,4 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 
 - 21:00 [Ins Bett gehen](scenes/rahmen/go_to_bed.md) `frame` `optional` — Ab Tag 2 kann Rowan abends ab 21:00 und nachts in Bungalow 7 selbst schlafen gehen.
 - [Schlafen und Aufwachen](scenes/rahmen/sleep.md) `frame` `mandatory` — Die allgemeine Schlafszene: Rowan schläft in Bungalow 7 ein und wacht am nächsten Morgen auf, mit einer Nachtzeile, Tageshinweisen der Mitbewohner an bestimmten Tagen und sonst einem wechselnden Morgenbild.
+- [Schlafenszeit](scenes/rahmen/bedtime.md) `frame` `mandatory` — Zwischen Abendende und „You sleep“ (ab der zweiten Nacht, von `sleep` gerufen): Rowan geht heim nach Bungalow 7, Baylee ist ab 22 Uhr „useless“, Nathan redet noch über höchstens ein Thema, ein, zwei Gedanken zum Tag, Licht aus. Geschlossenes Modul `45b-bedtime.js` (Spielgestalter 8.12.2026).

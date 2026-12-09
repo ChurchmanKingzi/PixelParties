@@ -29,8 +29,8 @@ Knapp, alltäglich.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~17 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `go_to_bed` — 45-days.js:147 · ~17 Wörter
+**Code-Szenen** (1, zusammen ~0 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `go_to_bed` — 45-days.js:155 · ~0 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

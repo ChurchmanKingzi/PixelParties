@@ -17,6 +17,7 @@ Die allgemeine Schlafszene: Rowan schläft in Bungalow 7 ein und wacht am nächs
 
 ## Festgelegt
 - Erste Nacht (ohne `pp_day2_note`): „a chainsaw, friendly, goes on“; danach weiter zu `day2_morning`.
+- Ab der zweiten Nacht läuft vor der Abblende `bedtime` (Heimweg, Mitbewohner, Rückblick). Der Aufwach-Tag wird beim Einschlafen festgehalten (`vars.sleep_wake`); in der Nacht von Tag 2 auf 3 läuft dazwischen die erste Spuknacht (`haunt_light`, Morgen `haunt_morning`, 60-hookup-haunting.js).
 - Ab Tag 2 wechseln drei Nachtzeilen (Nathans Schnarchen, die Brandung unter den Stelzen, eine zuschlagende Tür). Nach 12:00 zählt der Tag weiter; Aufwachen 07:00 (06:30 bei Frühsport-Morgen von Teobalt/Freddie). Hat Rowan den Wecker gestellt (`fd_alarm`), wacht er um 05:30 auf. Andere Dateien können über `STORY.earlyWake` früher wecken (Sunny-Route: 05:45 am Morgen nach dem Nachtschwimmen, `sunny_dawn`); vor 06:30 entfallen die allgemeinen Morgenbilder (Sprung zur Marke `dawn`), Post und Wetter laufen weiter.
 - Tag 3 ist Truth-or-Dare-Tag (`TOD_DAY` = 3): Vor 21:45 schläft Rowan nicht ein, sondern döst bis zum Abend (ohne Einladung zuerst `tod_invite_found`) und geht dann zu `tod_night_hook`.
 - Morgenhinweise: Tag 3 Nathan „First bell's at twenty to nine“ und Flyer zur Club Fair (14:30–16:30, Vorführungen um 15:30); vor der ToD-Einladung repariert Baylee den Verandastuhl. Tag 5 Nathan: Lagerfeuer in der Commons-Bucht, Holz um sechs, Anzünden 18:45. Tag 6: Stadttag (Karren ab Haupttor stündlich 9–12, letzter zurück 21:30, Night Market um sechs). Tag 7 Baylee: „Beach. Two o'clock. Volleyball.“ Tag 12 Nathan: Die Tafel klappert um 07:45, er hat einen Zweitjahresschüler geschlagen.
@@ -37,6 +38,7 @@ Ruhig, wiederkehrend, gemütlich; ein Ritual mit kleinen Variationen.
 **Auslöser:**
 - Ereignis `pp_day1_bed` → `sleep`, Tag 1
 - Ereignis `pp_late_sleep` → `sleep`, wiederholbar
+- aufgerufen von `freya_visit1` in `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
 - aufgerufen von `go_to_bed` in `go_to_bed` (täglich, „Ins Bett gehen“)
 - aufgerufen von `tod_night_hook` in `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“)
 - aufgerufen von `date_after_fiona` in `date_fiona` (Tag 5, „Das Date mit Fiona“)
@@ -58,6 +60,7 @@ Ruhig, wiederkehrend, gemütlich; ein Ritual mit kleinen Variationen.
 - `tod_invited` ← `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); `tod_invite_found` (Tag 3, „Fiona findet Rowan doch noch“)
 - `umb_rope_held` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
 - `umb_viktor_wrist` ← `umb_wrist` (Tag 9–14, „Viktor ist aus dem Bett gefallen“)
+- $sleep_wake ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
 - keine

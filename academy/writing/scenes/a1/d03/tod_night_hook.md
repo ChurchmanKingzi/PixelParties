@@ -32,7 +32,7 @@ Keine eigene Erzählung außer der Überleitungszeile; leise Erwartung.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~26 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tod_night_hook` — 45-days.js:194 · ~26 Wörter
+- `tod_night_hook` — 45-days.js:202 · ~26 Wörter
 
 **Auslöser:**
 - Ereignis `pp_tod_night` → `tod_night_hook` 21:45–23:59

@@ -88,6 +88,12 @@ Keine eigenen Szenen (Daten/Helfer).
 
 Szenen (200): `ladref_open_zeynep` `ladref_talk_zeynep` `ladref_open_lucas` `ladref_talk_lucas` `ladref_open_tavita` `ladref_talk_tavita` `ladref_open_sebastian` `ladref_talk_sebastian` `ladref_open_imara` `ladref_talk_imara` `ladref_open_thandi` `ladref_talk_thandi` `ladref_open_dom` `ladref_talk_dom` `ladref_open_tariq` `ladref_talk_tariq` `ladref_open_baraka` `ladref_talk_baraka` `ladref_open_pilar` `ladref_talk_pilar` `ladref_open_hana` `ladref_talk_hana` `lad_kiri` `ladr_play_saoirse` `ladr_saoirse` … +175
 
+## `60-hookup-haunting.js`
+
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ DER HOOK-UP HAUNTING (geschlossenes Modul; erstes Rätsel, Slow Burn). Story-Autoren müssen diese Datei NICHT lesen. Bibel: plot.ENTITIES.hookup_haunting (start, rules, victims), TIMELINE t_pink_light (Tag 2, Night, commons_room), MYSTERIES
+
+Szenen (2): `haunt_light` `haunt_morning`
+
 ## `60v-visitor-host.js`
 
 WER WIRD DER HOST? (Spielgestalter, 9.12.2026; Bibel plot.HOSTS._common.pick) Der Besucher übernimmt im Morgengrauen von Tag 27 Rowans Romance-Partnerin. Entschieden wird in der Nacht von Tag 26: 1) die feste Route (STORY.romance.route: pippa, inya, marit, fiona; sunny über die späte Route),
@@ -97,6 +103,18 @@ Keine eigenen Szenen (Daten/Helfer).
 ## `90-people.js`
 
 Wer wo steht. Diese Datei läuft als letzte Szenen-Datei: Figuren werden nur gesetzt, wenn es ihre Szene gibt. Fähre: die sechzehn First-Years, die bisher erst auf der Insel auftauchten (alle 38 sind an Bord). Insel, Tag 1 (Mittag bis zum Abendessen): alle First-Years an ihrem Platz; Szene isle_<id>, für die Bungalows 2, 4 und 6 die Gruppen-Szenen row_b2/4/6.
+
+Keine eigenen Szenen (Daten/Helfer).
+
+## `92-farewell-lines.js`
+
+Abschiedszeilen je Figur für das geschlossene Modul 92-farewell.js (Abschied bei Zeitschwelle). Story-Autoren müssen diese Datei NICHT lesen. Format: id: { to: [3 Zeilen mit {to} = Zielwendung samt Präposition: „home“, „to bed“, „to the Library“, „back to my room“ …], plain: [2 ohne Ziel], duel: [1 nach einem Duell im selben Gespräch] }. Neue Figuren: hier einen Eintrag in ihrer Stimme anlegen.
+
+Keine eigenen Szenen (Daten/Helfer).
+
+## `92-farewell.js`
+
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ ABSCHIED BEI ZEITSCHWELLE (geschlossenes Modul). Story-Autoren müssen diese Datei NICHT lesen. Spielgestalter 8.12.2026: „Wenn man mit einem NPC interagiert und durch diese Interaktion (inklusive durch ein Duell) ein
 
 Keine eigenen Szenen (Daten/Helfer).
 

@@ -44,15 +44,15 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (8, zusammen ~5866 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `freya_evening` — 41-freya-evenings.js:155 · ~93 Wörter
-- `freya_visit1` — 41-freya-evenings.js:204 · ~1098 Wörter
-- `freya_visit2` — 41-freya-evenings.js:324 · ~579 Wörter
-- `freya_blink` — 41-freya-evenings.js:416 · ~436 Wörter
-- `freya_visit3` — 41-freya-evenings.js:488 · ~828 Wörter
-- `freya_again` — 41-freya-evenings.js:836 · ~1350 Wörter
-- `freya_night_again` — 41-freya-evenings.js:1003 · ~535 Wörter
-- `freya_end` — 41-freya-evenings.js:1174 · ~947 Wörter
+**Code-Szenen** (8, zusammen ~5915 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `freya_evening` — 41-freya-evenings.js:166 · ~93 Wörter
+- `freya_visit1` — 41-freya-evenings.js:215 · ~1147 Wörter
+- `freya_visit2` — 41-freya-evenings.js:347 · ~579 Wörter
+- `freya_blink` — 41-freya-evenings.js:439 · ~436 Wörter
+- `freya_visit3` — 41-freya-evenings.js:511 · ~828 Wörter
+- `freya_again` — 41-freya-evenings.js:859 · ~1350 Wörter
+- `freya_night_again` — 41-freya-evenings.js:1026 · ~535 Wörter
+- `freya_end` — 41-freya-evenings.js:1197 · ~947 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` (freya) → `freya_evening`
@@ -96,6 +96,9 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
   - „"…Which one?"“ → Affection freya +1 (Played along)
   - „"Do you say that to everyone who sits on your step?"“ → Notiz freya: „Says she likes people out loud when it is true, because it saves everybody weeks.“
   - „"Honestly? I've no idea how to do this part."“ → Affection freya +2 (Said he didn't know how)
+- `freya_visit1` Auswahl [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1080 › wenn nicht $fr…]
+  - „Say goodnight and head home to bed.“
+  - „Not ready for bed yet. Walk on a little.“
 - `freya_visit2` Auswahl [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1080 › wenn nicht $fr…]
   - „"…One round. Go easy."“
   - „"Let's just look at the sea."“ → Affection freya +1 (Said what he could bear); +freya_sea
@@ -218,11 +221,11 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 - Notiz hedda: „Paints protest banners and dries them on the porch rail of bungalow 2.“ — über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1080 › wenn nicht $freya_day === s.day › … (`freya_again`)
 - … und 21 weitere
 
-**Figuren (Anzahl Redezeilen):** freya (154), hedda (14), trixie (11), nathan (1)
+**Figuren (Anzahl Redezeilen):** freya (156), hedda (14), trixie (11), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `hedda_5` („She counts the birds on the island every morning and keeps the figure…“) → Freetime hedda
-- `freya_water` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- `freya_water` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `bedtime` (täglich, „Schlafenszeit“)
 - `freya_v1` → `bf_freya_door` (Tag 5, „Mit Freya die Reihe hinauf“)
 - $freya_visits → `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - weiß `freya_x_asks_first` („She asks before she kisses anyone, wants a yes out loud at the door, …“) → `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)

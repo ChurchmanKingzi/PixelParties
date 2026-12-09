@@ -36,9 +36,9 @@ An der Tür und morgens zart, diskret und kühl-gelassen, Freya ganz unaufgeregt
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~1569 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `freya_night` — 41-freya-evenings.js:583 · ~182 Wörter
-- `freya_morning` — 41-freya-evenings.js:621 · ~536 Wörter
-- `freya_nathan` — 41-freya-evenings.js:701 · ~851 Wörter
+- `freya_night` — 41-freya-evenings.js:606 · ~182 Wörter
+- `freya_morning` — 41-freya-evenings.js:644 · ~536 Wörter
+- `freya_nathan` — 41-freya-evenings.js:724 · ~851 Wörter
 
 **Auslöser:**
 - aufgerufen von `freya_visit3` in `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)

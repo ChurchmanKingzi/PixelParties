@@ -34,7 +34,7 @@ Tischkomödie mit Pointe: neunzehn Leute hören auf zu kauen, Freya völlig unbe
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~342 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `freya_open` — 41-freya-evenings.js:1119 · ~342 Wörter
+- `freya_open` — 41-freya-evenings.js:1142 · ~342 Wörter
 
 **Auslöser:**
 - aufgerufen von `freya_public` in `freya_public` (Tag 7–26, „Freya flirtet beim Abendessen vor allen“)
