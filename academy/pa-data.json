@@ -2013,7 +2013,7 @@
      "bex",
      "vivienne"
     ],
-    "gm": "Canon, Days 89–91: single binding duels for player beds, with witnesses; Design Trials for Game Design beds; the Crew Assessment for Auxiliary beds (every Auxiliary first-year on shift is being graded). If Rowan qualified and filed, his duel is formal, binding and watched — winning means Rare Hall from Day 106. Defaults (plot timeline): Rowan does not qualify or does not win; {H=inya?|Inya wins hers and declines the Rare Hall bed; }'{H}' wins in six turns and declines too — 'I have a {H:mate}'; Rana does not enter. Results are posted on Day 92; moves take effect at the start of Term 2.",
+    "gm": "Canon, Days 89–91: single binding duels for player beds, with witnesses; Design Trials for Game Design beds; the Crew Assessment for Auxiliary beds (every Auxiliary first-year on shift is being graded). If Rowan qualified and filed, his duel is formal, binding and watched — winning means Rare Hall from Day 106. Defaults (plot timeline): Rowan does not qualify or does not win; {H=inya?|Inya wins hers and declines the Rare Hall bed; }'{H}' plays hers in a dome Rowan is not in (HOSTS._common.ladder; the result sheet says six turns, and people talk about it) and declines too — 'I have a {H:mate}'; Rana does not enter. Results are posted on Day 92; moves take effect at the start of Term 2.",
     "kind": "duel",
     "hostWho": "add"
    },
@@ -8435,7 +8435,7 @@
      "place": "gala_ballroom",
      "ev": "winter_gala",
      "title": "Dancing",
-     "gm": "The long middle of the evening: whom he dances with and is seen with — Jessica, Marit [marit], Inya [inya], Livvie [livvie], Noor [noor], {H=sunny?{O} [{O:id}]|Sunny [sunny]}, Rana [rana], Pippa [pippa] with her camera, Bex [bex]; Ms. Kirishima [hana] and Nurse Camille [camille] at the staff end; Chuck [chuck] dancing badly and gladly. The Visitor [{H:id}] watches the floor for four minutes and then dances every dance, flawlessly, with anyone who asks; its partners' hands are cold afterwards. @clock 15–25 per answer."
+     "gm": "The long middle of the evening: whom he dances with and is seen with — Jessica, {H=marit?|Marit [marit], }{H=inya?|Inya [inya], }Livvie [livvie], Noor [noor], {H=sunny?{O} [{O:id}]|Sunny [sunny]}, Rana [rana], {H=pippa?Victoria [victoria] with Pippa's camera, which '{H}' has lent her|Pippa [pippa] with her camera}, Bex [bex]; Ms. Kirishima [hana] and Nurse Camille [camille] at the staff end; Chuck [chuck] dancing badly and gladly. The Visitor [{H:id}] watches the floor for four minutes and then dances every dance, flawlessly, with anyone who asks; its partners' hands are cold afterwards. @clock 15–25 per answer."
     },
     {
      "id": "e103_ten",
