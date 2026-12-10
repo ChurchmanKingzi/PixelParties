@@ -1410,7 +1410,7 @@ function peoplePanel(sel, draw){
   }
   if (!ids.length) { body.innerHTML = '<div class="note">You have not met anyone yet.</div>'; return; }
   const g = document.createElement('div'); g.className = 'pgrid';
-  ids.forEach(id => { const p = DATA.people[id], v = affection(id), st = stageOf(id, v); const b = document.createElement('button'); b.className = 'pcard'; b.appendChild(headCanvas(id, 48)); const d = document.createElement('div'); d.style.minWidth = 0; d.innerHTML = met(id) ? ('<b>' + esc(callName(id)) + '</b><small>' + esc(st.name) + ' · ' + v + '</small><div class="bar"><i style="width:' + v + '%"></i></div>' + (S.flags['deck_known_' + id] && p.deck ? '<small>' + esc(p.deck.name) + '</small>' : '')) : ('<b>' + esc(aliasName(id)) + '</b><small>not introduced</small>'); b.appendChild(d); b.onclick = () => draw('people', id); g.appendChild(b); });
+  ids.forEach(id => { const p = DATA.people[id], v = affection(id), st = stageOf(id, v); const b = document.createElement('button'); b.className = 'pcard'; b.appendChild(headCanvas(id, 48)); const d = document.createElement('div'); d.style.minWidth = 0; d.innerHTML = met(id) ? ('<b>' + esc(callName(id)) + '</b><small>' + esc(st.name) + ' · ' + v + '</small><div class="bar"><i style="width:' + v + '%"></i></div>' + (S.flags['deck_known_' + id] && p.deck ? '<small>' + esc(p.deck.name) + '</small>' : '')) : ('<b>' + esc(aliasName(id)) + '</b><small>not introduced</small>'); b.appendChild(d); b.onclick = () => { if (window.ppPeopleClick && window.ppPeopleClick(id)) return; draw('people', id); }; g.appendChild(b); });   // ppPeopleClick: Quest-Testhilfe im Entwicklermodus (70-quests.js)
   body.innerHTML = ''; body.appendChild(g);
 }
 function deckPanel(coll){

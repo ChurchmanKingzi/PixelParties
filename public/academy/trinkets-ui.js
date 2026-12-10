@@ -219,7 +219,9 @@
       ['sleeves', 'Sleeves', ownSleeves().length],
       ['finds', 'Finds', FD.FINDS.filter(f => (S.flags || {})['find_' + f.id]).length],
     ];
-    const TABS = []; for (const t of TABS0) { TABS.push(t); for (const x of XS) if (x.after === t[0]) TABS.push(XTAB(x)); }   // z. B. Skill gleich hinter Sleeves (skills.js)
+    // Zusatzreiter hinter ihrem Reiter, auch hintereinander (Quests hinter Skill, 70-quests.js); fehlt der Vorgänger (nicht gezeigt), ans Ende
+    const TABS = [], placed = new Set(), add = (t) => { TABS.push(t); for (const x of XS) if (x.after === t[0] && !placed.has(x.id)) { placed.add(x.id); add(XTAB(x)); } };
+    for (const t of TABS0) add(t); for (const x of XS) if (x.after && !placed.has(x.id)) { placed.add(x.id); TABS.push(XTAB(x)); }   // z. B. Skill gleich hinter Sleeves (skills.js)
     let h = '<div><h2>Your pockets</h2><div class="pk-tabs">' + TABS.map(([k, l, n]) => '<button class="pk-tab' + (tab === k ? ' on' : '') + '" data-tab="' + k + '">' + l + (n != null ? '<small>' + n + '</small>' : '') + '</button>').join('') + '</div>';
     const XT = XS.find(x => x.id === tab);
     h += XT ? XT.html() : tab === 'trinkets' ? tabTrinkets(items) : tab === 'gifts' ? tabGifts(items) : tab === 'bag' ? tabBag(items) : tab === 'jobs' && window.PPJobs ? window.PPJobs.html() : DEX[tab] ? tabDex(tab) : tab === 'photos' ? tabPhotos() : tab === 'sleeves' ? tabSleeves() : tabFinds();

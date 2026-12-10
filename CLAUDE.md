@@ -56,6 +56,7 @@ Spielernamen: Rowans Vor- und Nachname wählt der Spieler. Texte schreiben „Ro
 * Hook-Up Haunting (erstes Rätsel): `60-hookup-haunting.js` — `STORY.haunting.due/morning`.
 * Abschied bei Zeitschwelle (Figur sagt tschüss und geht sichtbar weg, wenn ein Gespräch über ihre Zeit läuft): `92-farewell.js`, `92-farewell-lines.js` (Zeilen je Figur) — läuft von selbst; neue Figuren bekommen einen Eintrag in `92-farewell-lines.js`.
 * Wetter: `weather.js` — `STORY.weather`.
+* Figuren-Quests (Rahmen: Start bei 50 Zuneigung, eine zur Zeit, Warteschlange, Visitor-Sperre, Questlog in Pockets, Quest-Testhilfe im Entwicklermodus): `70-quests.js` — `STORY.quest.def/ready/active/running/done/stage/hosted/protects/blocked/list`, Schritte `QUEST.begin/log/stage/finish/fail`; Quests selbst in `71-q-<id>.js` (Bauregeln: `academy/writing/QUESTS.md`, „Bau einer Quest“).
 * Mondkalender (nur im Hintergrund, keine Anzeige): `moon.js` — `STORY.moon.phase/name/isFull/isNew/light/waxing/nextFull/nextNew/today/visible`.
 * Buddy Decks (Regal im Campus Store, Kauf der Figurendecks): `buddy-decks.js` — `STORY.buddy.list/slots/stock/sold/open/buy`.
 * Skills (ein ausgerüsteter Skill je Duell, Pockets › Skill): `skills.js` — `STORY.skills.grant/has/equipped/equip/duelFx/scout/list/open`; die Wirkungen rechnet der Server in `academy-skills.js` (Wurzelverzeichnis, `server.js` reicht `skillFx` durch).
