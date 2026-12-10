@@ -319,6 +319,11 @@ Hinweis; entscheidend ist, ob zwei Stellen auf demselben Weg liegen (`node tools
     „Row-Row“, „Vance, R.“). Nie Initialen, Buchstabieren, Namensraten oder Spitznamen aus dem Namen fest verdrahten; dafür
     `PNAME`/`LNAME`/`INIT`/`NAMEGUESS` (`05-helpers.js`) in Text-Funktionen. Antwort-Optionen sind feste Strings: dort keine Ableitung.
     Prüfen: `node academy/tools/names.js`.
+14. **Geld (Spielgestalter 10.12.2026):** Smug Coins (SC) gelten **nur auf der Insel** (Academy und Port Mulligan): „Mainland money is
+    wallpaper out here“ (Tomi), und umgekehrt sind SC draußen Spielgeld. Geld auf dem Festland heißt generisch **„Bucks“** („forty Bucks“,
+    „eight hundred Bucks for the rent“), nie SC, Dollar oder eine reale Währung. Wer Geld nach Hause schickt oder von dort bekommt, muss es
+    umtauschen; das ist mühsam und kostet (Umtauschregel: Bibel bzw. `docs`-Planung, sobald entschieden). Ausnahme: Dex' Hauptbuch der
+    Erstdruck-Verkäufe nennt Sammlerpreise der Welt draußen; dort ebenfalls „Bucks“ statt „dollars“.
 
 ## 7. Typische Drift-Fehler (belegt) und wie man sie vermeidet
 
