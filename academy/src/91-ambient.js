@@ -165,7 +165,7 @@ const PLAN = [
   ["teobalt", "lobby", "rare_lobby", ["gate__0", 10, 13], D2, "14:00", "18:00"],
   ["freddie", "tide", "tide_pools", ["tide", 26, 28], D2, "11:00", "17:00"],
   ["mikoto", "east", "design_lab", ["campus_east", 20, 16], D2, "11:00", "14:00"],
-  ["freddie", "store", "campus_store", ["gate__1", 6, 8], NOT(SUN), "17:00", "20:00"],
+  ["freddie", "store", "campus_store", ["gate__1", 6, 8], (s) => s.day >= 8 && NOT(SUN)(s), "17:00", "20:00"],   // Kassenjob erst nach den Job-Aushängen (Spielgestalter 10.12.2026)
   ["hedda", "sw", "pool", ["campus_sw", 39, 14], D2, "11:00", "14:00"],
   ["hedda", "jobs", "job_board", ["gate__2", 9, 4], D2, "14:00", "18:00"],
   ["hedda", "laundry", "commons_laundry", ["commons__7", 14, 9], D2, "18:30", "22:00"],
