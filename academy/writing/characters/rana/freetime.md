@@ -62,7 +62,7 @@ Rana steht in der Freetime immer am Rand: oberste Stufe der leeren Terraces, das
   - S: „Cup's on Saturday. Don't wish me anything.“
   - F: „Swiss rounds. If I'm ahead at three o'clock, don't stand where I can see you.“ (Tag 15–18) Option: „"Where should I stand?"“ → „Behind me. Not in the top row.“ +1.
   - Fr: nach dem Cup (Tag 20–21), ohne Ergebnis festzulegen (Cup ist nicht geschrieben): „Don't ask me about turn nine. I know about turn nine.“ Option: „Sit down beside her and say nothing.“ → +2 „Stayed, didn't fix it“, setzt `rana_cup_stayed` (neu; bereitet `rana_e3` vor). Fehlgriff: „"You were winning. What happened?"“ → −2.
-  - T: „Mum phoned. Nour put her on. I said I'm fine. I'm not lying, I'm rounding.“ (Telefonat, `rana_6`) Option: „"Who's Nour?"“ → „My sister. She's on my side. Someone has to be, in that house.“ +1, lernt `rana_6`.
+  - T: „Mum phoned. Silver put her on. I said I'm fine. I'm not lying, I'm rounding.“ (Telefonat, `rana_6`) Option: „"Who's Silver?"“ → „My sister. She's on my side. Someone has to be, in that house.“ +1, lernt `rana_6`.
 - **Woche 4 (Tag 22–26):** Arc 1 geht an ihr vorbei (keine Kenntnis von Umbra außer Gerüchten); sie trainiert, bleibt nachts in der Küche.
   - S: „Still here. Still not a tourist attraction.“
   - F: „Ghost watch. Nathan asked. I said I've seen enough things nobody believes.“ (Tag 22) Option: „"Like what?"“ → „Like me winning a final.“ +0 (ein Bissen Selbstironie, keine Tiefe).
