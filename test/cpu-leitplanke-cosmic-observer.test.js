@@ -176,3 +176,50 @@ test('Regel 2: Gerrymander wählt Abwurf, wenn der Schaden danach nicht kleiner 
   assert.equal(LP.wirksamerSchaden(f, 0, 1, 2, 0), 40, 'zweiter Treffer hat kein Ziel mehr');
   assert.equal(LP.besteAbwurfZahl(f, 0, 1, 2), 1, 'gleicher Schaden, dazu eine Karte weniger');
 });
+
+test('Nachtrag G: Gatherer zieht nur bei vollem Brett (und nie über das Handlimit)', () => {
+  const e = attrappe({ hand: ['Leadership', 'Leadership', 'Leadership', 'Leadership', 'Leadership'] });
+  const g = kreatur(e, GATHERER, { heroIdx: 1, counter: 3 });
+  kreatur(e, ANALYZER, { heroIdx: 0, counter: 0 });
+  assert.equal(LP.gathererZiehbar(e, 0, g), 0, 'freie Zonen + Analyzer liegt: Counter gehören dem Analyzer');
+  assert.ok(Leitplanken.veto(e, 0, { art: 'kreaturEffekt', cardName: GATHERER, inst: g }) || LP.umschichtPlan(e, 0, g),
+    'kein Ziehen ohne Grund');
+  for (const ps of e.gs.players) for (const zonen of ps.supportZones) for (let z = 0; z < 3; z++) if (!zonen[z].length) zonen[z] = ['Belegt'];
+  assert.equal(LP.gathererZiehbar(e, 0, g), 2, 'volles Brett: ziehen erlaubt, aber nur bis Handlimit 7 (5 auf der Hand)');
+});
+
+test('Nachtrag J: The Sacred Jewel nur im Zugschluss-Durchgang und nur mit Analyzer/Gatherer', () => {
+  const e = attrappe({ hand: ['The Sacred Jewel'], phase: 4 });
+  assert.ok(Leitplanken.veto(e, 0, { art: 'artefakt', cardName: 'The Sacred Jewel' }), 'ohne Empfänger nie');
+  kreatur(e, ANALYZER, { heroIdx: 0 });
+  assert.ok(Leitplanken.veto(e, 0, { art: 'artefakt', cardName: 'The Sacred Jewel' }), 'mitten im Zug: noch nicht');
+  e._cpuZugSchluss = e.gs.turn;
+  assert.ok(Leitplanken.veto(e, 0, { art: 'artefakt', cardName: 'The Sacred Jewel' }), 'nur ein Empfänger: warten');
+  kreatur(e, GATHERER, { heroIdx: 1 });
+  assert.ok(!Leitplanken.veto(e, 0, { art: 'artefakt', cardName: 'The Sacred Jewel' }), 'im Zugschluss mit 2 Empfängern: jetzt');
+  assert.ok(Leitplanken.vorrang(e, 0, { art: 'artefaktZugschluss', cardName: 'The Sacred Jewel' }) > 0);
+  assert.equal(Leitplanken.vorrang(e, 0, { art: 'artefaktZugschluss', cardName: 'Cute Cheese' }), 0);
+  e.gs.players[0].drawLocked = true;
+  assert.ok(Leitplanken.veto(e, 0, { art: 'artefakt', cardName: 'The Sacred Jewel' }), 'zweite Kopie unter der Ziehsperre: nie');
+});
+
+test('Nachtrag A: Alice trifft gegnerische Karten mit Change Countern zuerst', () => {
+  const e = attrappe();
+  const leer = kreatur(e, 'Gerrymander', { owner: 1, heroIdx: 0, zoneSlot: 0 });
+  const viel = kreatur(e, ANALYZER, { owner: 1, heroIdx: 1, zoneSlot: 0, counter: 4 });
+  const wenig = kreatur(e, GATHERER, { owner: 1, heroIdx: 2, zoneSlot: 0, counter: 1 });
+  const ziele = [
+    { id: 'h0', type: 'hero', owner: 1, heroIdx: 0 },
+    { id: 'k1', type: 'equip', owner: 1, heroIdx: 0, slotIdx: 0, cardInstance: leer },
+    { id: 'k2', type: 'equip', owner: 1, heroIdx: 1, slotIdx: 0, cardInstance: viel },
+    { id: 'k3', type: 'equip', owner: 1, heroIdx: 2, slotIdx: 0, cardInstance: wenig },
+  ];
+  const cfg = (dmg) => ({ title: ALICE, baseDamage: dmg });
+  assert.deepEqual(Leitplanken.ziel(e, 0, { validTargets: ziele, config: cfg(10) }), ['k2'], 'kein Kill möglich: die meisten Counter');
+  const gHp = getCardDB()[GATHERER].hp, aHp = getCardDB()[ANALYZER].hp;
+  if (gHp < aHp) {
+    assert.deepEqual(Leitplanken.ziel(e, 0, { validTargets: ziele, config: cfg(gHp) }), ['k3'], 'Kill vor Counterzahl');
+  }
+  viel.counters.changeCounter = 0; wenig.counters.changeCounter = 0;
+  assert.equal(Leitplanken.ziel(e, 0, { validTargets: ziele, config: cfg(10) }), undefined, 'ohne Counter: keine Meinung');
+});

@@ -33,6 +33,19 @@
 //      (Argos' Counter verfallen sonst zu Zugbeginn) auf einen Analyzer, der dann die Tokens legt;
 //      Gatherer zieht erst danach. Ziel: Zugende mit genau 1 Counter auf 1 Kreatur.
 //
+//  Nachträge des Deck-Designers (10.12.2026):
+//   J  The Sacred Jewel erst, wenn alle anderen Zieh- und Such-Effekte erschöpft sind, und so spät wie möglich
+//      (jede Analyzer/Gatherer-Kreatur bekommt +1 Counter, wenn der Gegner zieht): nur im Zugschluss-Durchgang
+//      der CPU (`engine._cpuZugSchluss`, nach Main Phase 2, vor Cooldin) und erst mit ≥ 2 solchen Kreaturen
+//      (Notfall: Token liegt, eigene Counter 0 → eine reicht).
+//   G  Gatherer zieht fast nie — er erzeugt Counter und schiebt sie auf den Analyzer (Invader Tokens sind die
+//      Hauptsiegbedingung). Ziehen nur bei vollem Brett (keine freie Zone, also keine Tokens möglich) oder auf der
+//      Suche nach dem ersten Analyzer (Regel 6); nie über das Handlimit (Abwurf vergrößert die Ablage und schaltet
+//      Graveyard of Limited Power ab).
+//   A  Alice: Hat der Gegner Karten mit Change Countern, trifft ihr Schaden immer eine davon (erst eine, die er
+//      tötet, dann die mit den meisten Countern).
+//   Cooldins Effekt (immer, ab Zug 1, als letzte Aktion) ist eine feste Regel des Piloten für jedes Deck (`_cpu.js`).
+//
 //  Andockstellen (Vertrag in `_cpu-leitplanken.js`): antwort/beansprucht (Mengen-, Modus-,
 //  Zonen- und Galerie-Prompts), ziel (Counter-Quellen/-Ziele, Token-Schaden), veto/vorrang
 //  (Reihenfolge, Gold, Summoning Magic, Life-Searcher), mulligan, gerryAntwort, abwurfWert.
@@ -59,6 +72,8 @@ const DIVINE = 'Divine Gift of the Guardian';
 const MALF = 'Cosmic Malfunction';
 
 const TOKEN_SCHADEN = 50;
+const JEWEL_MIN_EMPFAENGER = 2;
+const HANDLIMIT = 7;   // Grundwert der Engine (`enforceHandLimit`), abzüglich handLimitReduction auf eigenen Karten
 const IDOL_GOLD = 4;
 const SM_MAX_STUFE = 2;
 
@@ -147,13 +162,33 @@ function analyzerSpawnOffen(engine, pi) {
 }
 
 // ── Gatherer: Umschichten und Ziehen (Regel 9) ──────────────────────
+/**
+ * Nachtrag G: Gatherer ist ein Counter-Erzeuger, kein Zieher. Ziehen nur, wenn
+ *  (a) das Brett voll ist — ohne freie Zone kann kein Analyzer Tokens legen, oder
+ *  (b) kein Analyzer liegt, keiner auf der Hand ist und Argos keinen platzieren kann (Regel 6: ziehen und hoffen).
+ */
+function gathererZiehenErlaubt(engine, pi) {
+  if (freieZonen(engine) === 0) return true;
+  const ps = engine.gs.players[pi];
+  return eigeneKreaturen(engine, pi, ANALYZER).length === 0 && !(ps?.hand || []).includes(ANALYZER)
+    && !argosPlatzierungOffen(engine, pi);
+}
+function handPlatz(engine, pi) {
+  const ps = engine.gs.players[pi];
+  let limit = HANDLIMIT;
+  for (const c of engine.cardInstances || []) {
+    if (c && c.zone === 'support' && c.owner === pi) limit -= c.counters?.handLimitReduction || 0;
+  }
+  return Math.max(0, Math.max(1, limit) - (ps?.hand || []).length);
+}
 function gathererZiehbar(engine, pi, inst) {
   if (!bereit(engine, inst) || hopt(engine.gs, 'gatherer-draw', inst.id)) return 0;
   const hat = cs().getChangeCounters(inst);
   if (hat <= 0) return 0;
   try { if (require('./_draw-block-shared').drawBlockedFor(engine, pi)) return 0; } catch { /* keine Sperre bekannt */ }
   if (engine.gs.players[pi]?.drawLocked) return 0;
-  return Math.max(0, Math.min(3, hat, eigeneCounter(engine, pi) - reserve(engine)));
+  if (!gathererZiehenErlaubt(engine, pi)) return 0;
+  return Math.max(0, Math.min(3, hat, eigeneCounter(engine, pi) - reserve(engine), handPlatz(engine, pi)));
 }
 /**
  * Plan fürs Umschichten: { quelle, ziel } (Counter-Ziel-Deskriptoren / Instanzen) oder null.
@@ -410,12 +445,14 @@ function antwort(engine, pi, promptData) {
   if (title === GATHERER && typ === 'optionPicker') {
     const ids = (pd.options || []).map(o => o?.id);
     if (ids.includes('move') && ids.includes('draw')) {
-      return { optionId: gathererUmschichtenOffen(engine, pi) ? 'move' : 'draw' };
+      if (gathererUmschichtenOffen(engine, pi)) return { optionId: 'move' };
+      const g = eigeneKreaturen(engine, pi, GATHERER).find(x => gathererZiehbar(engine, pi, x) > 0);
+      return g ? { optionId: 'draw' } : { optionId: 'move' };
     }
     const lv = numerisch(pd);
     if (!lv) return undefined;
     if (mitText(pd, /to draw/i)) {
-      const n = Math.min(Math.max(...lv), eigeneCounter(engine, pi) - reserve(engine));
+      const n = Math.min(Math.max(...lv), eigeneCounter(engine, pi) - reserve(engine), handPlatz(engine, pi));
       return n >= 1 ? { optionId: String(n) } : abbruch();
     }
     return { optionId: String(Math.max(...lv)) };   // Umschichten: alles
@@ -427,7 +464,7 @@ function antwort(engine, pi, promptData) {
 
   // The Sacred Jewel: ja, wenn Analyzer/Gatherer liegen (der Gegner zieht → +1 Counter je Kreatur).
   if (title === JEWEL && typ === 'confirm') {
-    if (eigeneKreaturen(engine, pi, ANALYZER).length + eigeneKreaturen(engine, pi, GATHERER).length > 0) return { confirmed: true };
+    if (jewelEmpfaenger(engine, pi) > 0) return { confirmed: true };
   }
   return undefined;
 }
@@ -460,6 +497,28 @@ function eintragFuer(validTargets, t) {
   });
 }
 
+/**
+ * Nachtrag A: Alices Schaden auf eine gegnerische Karte mit Change Countern — zuerst eine, die er tötet
+ * (die Counter verschwinden mit ihr), dann die mit den meisten Countern; gleichauf die mit weniger HP.
+ * Ohne solche Karte: keine Meinung (die allgemeine Zielwahl entscheidet).
+ */
+function aliceZiel(engine, pi, validTargets, config) {
+  const dmg = Number(config?.baseDamage) || 0;
+  const kandidaten = [];
+  for (const t of cs().allChangeCounterTargets(engine)) {
+    if (!(t.count > 0)) continue;
+    const owner = t.kind === 'creature' ? kontrolle(t.ref) : t.owner;
+    if (owner === pi) continue;
+    if (t.kind === 'hero' && !(t.ref?.hp > 0)) continue;
+    const e = eintragFuer(validTargets, t);
+    if (!e) continue;
+    const hp = t.kind === 'hero' ? t.ref.hp : (t.ref.counters?.currentHp ?? cardDB(engine)[t.ref.name]?.hp ?? 0);
+    kandidaten.push({ e, count: t.count, hp, toetet: dmg > 0 && hp <= dmg });
+  }
+  kandidaten.sort((a, b) => (b.toetet - a.toetet) || (b.count - a.count) || (a.hp - b.hp));
+  return kandidaten[0]?.e;
+}
+
 function ziel(engine, pi, { validTargets, config } = {}) {
   if (!Array.isArray(validTargets) || validTargets.length === 0) return undefined;
   const title = config?.title;
@@ -480,6 +539,10 @@ function ziel(engine, pi, { validTargets, config } = {}) {
     // Nur wenn Tokens nicht gehen: auf den eigenen Gatherer (der zieht damit), sonst einen anderen eigenen Analyzer.
     const g = eigeneKreaturen(engine, pi, GATHERER)[0] || eigeneKreaturen(engine, pi, ANALYZER).find(a => validTargets.some(v => v.cardInstance?.id === a.id));
     const e = g && eintragFuer(validTargets, g);
+    return e ? [e.id] : undefined;
+  }
+  if (title === ALICE) {
+    const e = aliceZiel(engine, pi, validTargets, config);
     return e ? [e.id] : undefined;
   }
   if (title === TOKEN) {
@@ -557,11 +620,26 @@ function veto(engine, pi, aktion) {
   if (art === 'heldEffekt' && (name === ARGOS || aktion.heroName === ARGOS)) {
     return argosBestesLevel(engine, pi) === 0;
   }
-  if (art === 'artefakt' && name === JEWEL) {
-    // Jewel sperrt eigenes Ziehen: erst, wenn kein Gatherer mehr ziehen will.
-    if (eigeneKreaturen(engine, pi, GATHERER).some(g => gathererZiehbar(engine, pi, g) > 0)) return true;
-  }
+  // Nachtrag J: Jewel nur im Zugschluss-Durchgang (alle anderen Zieh-/Such-Effekte sind dann durch) und nur mit Empfängern.
+  if (art === 'artefakt' && name === JEWEL) return !jewelJetzt(engine, pi);
   return false;
+}
+
+/** Empfänger des Jewels: jede eigene Analyzer/Gatherer bekommt +1 Counter, wenn der Gegner zieht. */
+function jewelEmpfaenger(engine, pi) {
+  return eigeneKreaturen(engine, pi, ANALYZER).length + eigeneKreaturen(engine, pi, GATHERER).length;
+}
+/**
+ * Jewel jetzt? Nur im Zugschluss, nicht unter einer Ziehsperre (zweite Kopie im selben Zug) und erst mit ≥ 2 Empfängern
+ * („wenn möglichst viele Creatures draußen sind") — außer im Notfall: ein Invader Token liegt und die eigenen Counter
+ * stehen auf 0 (sonst straft er am Zugende), dann reicht einer.
+ */
+function jewelJetzt(engine, pi) {
+  if (engine._cpuZugSchluss !== engine.gs.turn) return false;
+  if (engine.gs.players[pi]?.drawLocked || engine.gs.players[pi]?.handLocked) return false;
+  const n = jewelEmpfaenger(engine, pi);
+  if (n >= JEWEL_MIN_EMPFAENGER) return true;
+  return n > 0 && tokensAufBrett(engine) > 0 && eigeneCounter(engine, pi) === 0;
 }
 
 const VORRANG_STARK = 3;
@@ -577,9 +655,8 @@ function vorrang(engine, pi, aktion) {
     && !gathererUmschichtenOffen(engine, pi) && !argosPlatzierungOffen(engine, pi)) return VORRANG;
   if (art === 'kreaturEffekt' && name === LIFE && aktion.inst
     && verfuegbarAufLevel(engine, pi, 4).includes(INVADER) && eigeneCounter(engine, pi) >= 3) return 1;
-  // Regel 1: Token liegt, eigene Counter auf 0 → Jewel holt welche (der Gegner zieht).
-  if (art === 'artefakt' && name === JEWEL && tokensAufBrett(engine) > 0 && eigeneCounter(engine, pi) === 0
-    && eigeneKreaturen(engine, pi, ANALYZER).length + eigeneKreaturen(engine, pi, GATHERER).length > 0) return VORRANG;
+  // Nachtrag J: im Zugschluss-Durchgang spielt die CPU nur Artefakte mit diesem Vorrang — das Jewel.
+  if (art === 'artefaktZugschluss' && name === JEWEL && jewelJetzt(engine, pi)) return VORRANG;
   // Regel 3 + 6: Beschwören nach Rangliste — Zug 1/2 immer Analyzer/Gatherer, danach, solange das Stück fehlt.
   if (art === 'karte' && (name === ANALYZER || name === GATHERER || name === GERRY)) {
     const fehlt = eigeneKreaturen(engine, pi, name).length === 0;
@@ -623,6 +700,9 @@ module.exports = {
   reserve,
   analyzerTokens,
   gathererZiehbar,
+  gathererZiehenErlaubt,
+  aliceZiel,
+  jewelJetzt,
   umschichtPlan,
   argosBestesLevel,
   zonenRang,
