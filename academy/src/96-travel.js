@@ -853,7 +853,7 @@ if (hasDOM) {
   window.ppSpotProviders.push(() => {
     const g = G(), s = g && g.S; if (!s || STORY.scenes.talk_dunstan_day2) return [];
     if (!DUN_T.opt.when(s)) return [];
-    return [{ id: "lw:dunstan", label: "Ask about a cart wheel", map: "shipyard__5", tx: 5, ty: 8, act: () => conversation(async () => { await playScene("lw_dunstan", true); }, ["dunstan"]) }];
+    return [{ id: "lw:dunstan", label: "Ask about a cart wheel", map: "shipyard__5", tx: 5, ty: 8, act: () => conversation(async () => { await (typeof playTalk === "function" ? playTalk("lw_dunstan") : playScene("lw_dunstan", true)); }, ["dunstan"]) }];
   });
 }
 

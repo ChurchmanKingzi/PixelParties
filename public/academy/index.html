@@ -278,6 +278,7 @@ function cmpMakeRunner(io) {
   // Sprungmarke oder dem nächsten Duell), wird schon zu Beginn des Duells gebucht. So steht die Uhr beim Verlassen des Duells
   // bereits auf der neuen Zeit, statt erst nach dem Gespräch danach weiterzuspringen. Der vorgezogene Schritt zählt dann nicht doppelt.
   const timeAhead = new Map(), timeDone = new Set();
+  let curKind = null;   // Art des Zeitschritts, der gerade läuft (timeKind)
   function duelTimeStep(steps, i) {
     for (let j = i + 1; j < steps.length; j++) {
       const s = steps[j]; if (!s) continue;
@@ -285,6 +286,23 @@ function cmpMakeRunner(io) {
       if (s.time) return s.when == null ? s : null;
     }
     return null;
+  }
+  // Zeitschritt: Gesprächszeit oder ausdrückliche Zeit? (Spielgestalter 10.12.2026: „Wenn eine Szene explizit Zeit vergehen lässt, auch wenn
+  // es nur 5 Minuten sind, soll diese explizite Zeit kosten.“) 'step' = pauschale Gesprächszeit, die _tail.html (playTalk) in angestoßenen
+  // Gesprächen nach Länge deckelt; 'explicit' = Zeit, die die Szene vergehen lässt, kostet immer voll. Pauschal sind: Schritte mit talk: true
+  // (die Gesprächsbausteine in 93-talk-*, 94-town-0 TOPIC …) und ein reiner Zeitschritt am Ende seines Zweigs (danach nur noch Flags,
+  // Sprünge, Ende), dem zuletzt Rede, Gedanke oder eine Wahl voranging. Ausdrücklich ist alles andere: Zeit mitten im Ablauf (danach geht es
+  // weiter: „{ time: 50 }, N("You weigh, knead …")“), Zeit nach einer Erzählzeile („You spend five minutes …“, { time: 5 }) und Zeit an
+  // einer Zeile selbst.
+  const CONTENT = (x) => !!(x && (x.text || x.say || x.think || x.choice || x.duel || x.scene || x.fx || x.bg !== undefined));
+  function timeKind(steps, i){
+    const st = steps[i];
+    if (st.talk) return 'step';
+    if (st.text || st.say || st.think) return 'explicit';
+    for (let j = i + 1; j < steps.length; j++) { const x = steps[j]; if (!x) continue; if (x.label || x.end || x.jump || x.goto) break; if (CONTENT(x)) return 'explicit'; }
+    for (let j = i - 1; j >= 0; j--) { const x = steps[j]; if (!x) continue; if (x.label) break;
+      if (x.choice || x.say || x.think) return 'step'; if (x.text) return 'explicit'; if (CONTENT(x)) return 'step'; }
+    return 'step';
   }
   async function runSteps(steps) {
     if (!Array.isArray(steps)) return null;
@@ -296,6 +314,7 @@ function cmpMakeRunner(io) {
       if (!step) { i++; continue; }
       if (step.when != null && !cmpCond(io.state(), step.when)) { if (io.skipped) io.skipped(step); i++; continue; }
       if (step.duel) { const ts = duelTimeStep(steps, i); if (ts) timeAhead.set(step, ts); else timeAhead.delete(step); }
+      curKind = step.time ? timeKind(steps, i) : null;
       const res = await runStep(step);
       if (ends(res)) return res;
       if (res && res.jump) {
@@ -381,7 +400,7 @@ function cmpMakeRunner(io) {
     if (step.run) io.mutate(s => { try { step.run(s, io); } catch (e) { console.error('[Kampagne] run() warf:', e); } });
 
     // ── Zeit ──
-    if (step.time) { if (timeDone.has(step)) timeDone.delete(step); else io.addTime(step.time); }
+    if (step.time) { const k = curKind || 'explicit'; if (timeDone.has(step)) timeDone.delete(step); else io.addTime(step.time, k); }
 
     // ── Ausgabe ──
     if (step.text || step.say || step.think) {
@@ -401,7 +420,8 @@ function cmpMakeRunner(io) {
         const chosen = opts[pick];
         if (io.skipped) step.choice.forEach(o => { if (o && o !== chosen) io.skipped(o); });   // nicht gewählte Zweige: ihre Zeilen fallen weg
         if (chosen) {
-          if (chosen.time) io.addTime(chosen.time);
+          if (io.ixChoice) io.ixChoice(chosen);   // Kleine Aktionen kosten keine Zeit (_tail.html, ix): Shop-Themen zählen nicht
+          if (chosen.time) io.addTime(chosen.time, chosen.talk ? 'step' : 'explicit');
           if (chosen.flag) io.mutate(s => { s.flags[chosen.flag] = true; });
           if (chosen.steps) { const r = await runSteps(chosen.steps); if (ends(r)) return r; }
           if (chosen.goto) return { jump: chosen.goto };
@@ -2135,10 +2155,10 @@ const CHAL = (id, c) => {
     if (!r.duel && !r.bet) out.push({ time: 2 });
     out.push({ end: true });
   });
-  out.push({ label: "again" }, ...many(c.again || ["\"Once is plenty before the domes. Ask me another day.\""]), { flag: P + "_no" }, { time: 2 }, { end: true });
-  out.push({ label: "late" }, ...many(c.late || ["\"Not now. They call all of us at half past one, and a proper game won't fit in before it.\""]), { time: 1 }, { end: true });
+  out.push({ label: "again" }, ...many(c.again || ["\"Once is plenty before the domes. Ask me another day.\""]), { flag: P + "_no" }, { talk: true, time: 2 }, { end: true });
+  out.push({ label: "late" }, ...many(c.late || ["\"Not now. They call all of us at half past one, and a proper game won't fit in before it.\""]), { talk: true, time: 1 }, { end: true });
   // Nach der Ansage des Tischpreises zurückgezogen (dprize_<id>, 49-card-gifts.js ZURÜCKZIEHEN: Malus, chal_<id>_no schon gesetzt)
-  out.push({ label: "back" }, { run: (s) => { delete s.vars.dp_back; delete s.vars[V]; delete s.flags[V]; } }, { time: 2 }, { end: true });
+  out.push({ label: "back" }, { run: (s) => { delete s.vars.dp_back; delete s.vars[V]; delete s.flags[V]; } }, { talk: true, time: 2 }, { end: true });
   return out;
 };
 </script>
@@ -35403,8 +35423,8 @@ const WATCHED = (a, b) => ({ run: (s) => { s.vars["pl_wt_" + a] = s.vars["pl_wt_
 const WATCH = (id, a, b, full, short, t) => scene(id, { steps: [
   { show: [a, b], for: 3 }, WATCHED(a, b),
   { when: (s) => !!s.flags[id], jump: "again" },
-  ...full.map(LN), { flag: id }, { time: t || 4 }, { end: true },
-  { label: "again" }, ...SHORTL(short).map(LN), { time: 1 } ] });
+  ...full.map(LN), { flag: id }, { talk: true, time: t || 4 }, { end: true },
+  { label: "again" }, ...SHORTL(short).map(LN), { talk: true, time: 1 } ] });
 // Rowans nächster Gegner (nach dem Aushang): diese Zeilen einmal je Pause vor dem übrigen Text
 const NK = (pid) => (s) => "pl_next_" + pid + "_" + PL_PH(s);
 const PAIRED = (pid, lines) => { const c = (s) => NEXT(pid)(s) && !s.flags[NK(pid)(s)];
@@ -35413,8 +35433,8 @@ const AFTER = (id, o) => scene(id, { steps: [
   PL_OUT, { show: o.show, for: 3 },
   ...[].concat(...Object.entries(o.next || {}).map(([pid, lines]) => PAIRED(pid, lines))),
   { when: (s) => !!s.flags[id], jump: "again" },
-  ...o.full.map(LN), { flag: id }, { time: o.time || 4 }, { end: true },
-  { label: "again" }, ...SHORTL(o.short).map(LN), { time: 1 } ] });
+  ...o.full.map(LN), { flag: id }, { talk: true, time: o.time || 4 }, { end: true },
+  { label: "again" }, ...SHORTL(o.short).map(LN), { talk: true, time: 1 } ] });
 
 // ══ PAUSE 1: die übrigen achtzehn Tische spielen Runde 1 ══
 // Tische (Dome, linke Kachel x, Zeile y) und Zuschau-Texte. Die Plätze der Figuren: STORY.plPeople unten.
@@ -36202,7 +36222,7 @@ scene("plw2_georgie-gideon", { steps: [
   N("{^gideon} looks at the board for a while, and then, very courteously, at the roof."),
   LEARN("georgie_x_table"),
   { flag: "plw2_georgie-gideon" }, { time: 6 }, { end: true },
-  { label: "again" }, ...BENCH, N("{^gideon} is still losing with exquisite manners."), { time: 1 } ] });
+  { label: "again" }, ...BENCH, N("{^gideon} is still losing with exquisite manners."), { talk: true, time: 1 } ] });
 
 AFTER("pla2_junho-rafa", { show: ["junho", "rafa"],
   full: ["At the back of Dome 2 {junho} is going over the game on his tablet, turn by turn, for {rafa}, who is listening with the patience of a man waiting for water to boil.",
@@ -36801,7 +36821,7 @@ scene("plw3_georgie-branden", { steps: [
   N("{^georgie} waits for him to finish, every time. Then she takes something else away from him, very gently, like somebody tidying a room."),
   LEARN("georgie_x_table"),
   { flag: "plw3_georgie-branden" }, { time: 5 }, { end: true },
-  { label: "again" }, ...BENCH, N("{^branden} has started another sentence with \"technically\". {^georgie} is waiting for the end of it."), { time: 1 } ] });
+  { label: "again" }, ...BENCH, N("{^branden} has started another sentence with \"technically\". {^georgie} is waiting for the end of it."), { talk: true, time: 1 } ] });
 
 AFTER("pla3_rafa-marit", { show: ["marit", "rafa"],
   full: ["At the back of Dome 2 {marit} is eating {rafa}'s biscuit with enormous dignity.",
@@ -37929,15 +37949,15 @@ function duelScene(id) {
       onLose: [...one("lose", get("lose")), ...(W ? W.lose : []), ...DP_PAY(id, false), book(false), NOTE(id, "Beat you in a game after the placements.")] },
     { time: 30 },
     { end: true },
-    { label: "walk" }, { run: (s) => { delete s.vars[V]; s.vars["duelw_no_" + id] = s.day; } }, { time: 2 }, { end: true },
+    { label: "walk" }, { run: (s) => { delete s.vars[V]; s.vars["duelw_no_" + id] = s.day; } }, { talk: true, time: 2 }, { end: true },
     // Zurückgezogen nach der Ansage (dprize_<id>, DP_BACKOUT): kein Duell, eine vereinbarte Wette entfällt
-    { label: "back" }, { run: (s) => { delete s.vars.dp_back; delete s.vars[V]; delete s.flags[V]; s.vars["duelw_no_" + id] = s.day; } }, { time: 2 }, { end: true },
+    { label: "back" }, { run: (s) => { delete s.vars.dp_back; delete s.vars[V]; delete s.flags[V]; s.vars["duelw_no_" + id] = s.day; } }, { talk: true, time: 2 }, { end: true },
   ];
   for (const k of codes) {
     steps.push({ label: k }, { run: (s) => { delete s.vars.dw_v; if (DW_NO_TODAY[k]) s.vars["duelw_no_" + id] = s.day; } });
     if (k === "rel") steps.push({ say: id, text: (s) => { const f = DW_FOLLOW(s, id); return c.rel ? c.rel : "\"Not with [[" + f + "|your friend there]] hanging about. Another time.\""; } });
     else steps.push(...one(k, get(k)));
-    steps.push({ time: 2 }, { end: true });
+    steps.push({ talk: true, time: 2 }, { end: true });
   }
   // Duell-Id je Tag ("dw_<id>_<Tag>"): der Getter liest den aktuellen Spielstand S (im Prüflauf ohne S: "dw_<id>_0")
   const dstep = steps.find(x => x && x.duel);
@@ -41827,7 +41847,7 @@ function playScene(id) {
     { time: 30 },
     { end: true },
     { label: "back" }, { run: (s) => { delete V(s).dp_back; } },
-    N((s) => RTX(s, "back")), { time: 2 }, { end: true }
+    N((s) => RTX(s, "back")), { talk: true, time: 2 }, { end: true }
   ];
   const dstep = ps.find(x => x && x.duel);
   Object.defineProperty(dstep, "duel", { configurable: true, enumerable: true, get() { const st = (typeof S !== "undefined" && S) || null; return K + "_" + ((st && st.day) || 0); } });
@@ -41852,7 +41872,7 @@ function rankedScene(id) {
     const t = (k === "stamp" ? own(id, k) || (RL()[id] && RL()[id].duty) : own(id, k)) || RULE[k];
     steps.push({ label: k }, { run: (s) => { delete V(s).lr_v; } }, { say: id, text: typeof t === "function" ? (s) => t(s, id) : t });
     if (k === "ledger") steps.push(N((s) => "You have " + WORDS(V(s).lad_w || 0) + " stamped " + ((V(s).lad_w || 0) === 1 ? "win" : "wins") + ". Line " + LINE(s, id) + " can ask for " + WORDS(NEED(LINE(s, id))) + "."));
-    steps.push({ time: 2 }, { end: true });
+    steps.push({ talk: true, time: 2 }, { end: true });
   }
   scene(name, { steps });
   return name;
@@ -41872,7 +41892,7 @@ const KIRI_CAN = (s) => !!s && OPEN(s) && RANKED_TIME(s) && ON_CAMPUS(s) && !REF
     { time: 2 }, { end: true },
     { label: "no" },
     ...(K.no || []).map((x, i, a) => ({ when: (s) => DICE(s, "kirin") % a.length === i, say: "hana", text: x })),
-    { run: (s) => { delete V(s).lr_k; } }, { time: 2 }, { end: true }
+    { run: (s) => { delete V(s).lr_k; } }, { talk: true, time: 2 }, { end: true }
   ] });
   STORY.talkExtra.push((id) => id === "hana" ? [{ text: "Ask Ms. Kirishima to referee a ranked game.", hint: "Ranked", when: KIRI_CAN, steps: [{ scene: "lad_kiri" }] }] : []);
 }
@@ -45576,11 +45596,11 @@ scene("mn_arrive", {
 
 // ───────────────────────── Vor dem Licht-aus: Gespräche und Platzwahl ─────────────────────────
 // Gemeinsame Abschlusswahl jeder Platz-Figur: hinsetzen, weiter umsehen, oder (mit Platz) auf das Licht warten
-const SIT = (id, text, steps) => ({ text, when: (s) => !SEAT(s), steps: [{ set: { mn_seat: id } }, ...(steps || []), { time: 2 },
+const SIT = (id, text, steps) => ({ text, when: (s) => !SEAT(s), steps: [{ set: { mn_seat: id } }, ...(steps || []), { talk: true, time: 2 },
   { choice: [{ text: "Settle in and wait for the lights.", steps: [{ scene: "mn_film" }] }, { text: "Stretch your legs till the lights go down.", steps: [] }] }] });
 const WAIT = { text: "Settle in and wait for the lights.", when: (s) => !!SEAT(s), steps: [{ scene: "mn_film" }] };
-const LOOK = { text: "Look around a bit first.", when: (s) => !SEAT(s), steps: [{ time: 1 }] };
-const STAY = { text: "\"See you after.\"", when: (s) => !!SEAT(s), steps: [ME("\"See you after.\""), { time: 1 }] };
+const LOOK = { text: "Look around a bit first.", when: (s) => !SEAT(s), steps: [{ talk: true, time: 1 }] };
+const STAY = { text: "\"See you after.\"", when: (s) => !!SEAT(s), steps: [ME("\"See you after.\""), { talk: true, time: 1 }] };
 const SEATED_ELSEWHERE = (id) => ({ when: (s) => !!SEAT(s) && SEAT(s) !== id && SEAT(s) !== "alone",
   text: (s) => "You've already got a place, next to " + (SEAT(s) === "bex" ? "the projector" : SEAT(s) === "tomi" ? "the popcorn box" : "[[" + SEAT(s) + "|somebody]]") + "." });
 
@@ -56293,7 +56313,7 @@ const NEW = (id) => (s) => !s.flags["met_" + id];
 const ODD = (s) => s.day % 2 === 1, EVEN = (s) => s.day % 2 === 0;
 // Verteiler: erst Kennenlernen (wenn noch nicht bekannt), dann der Abschnitt des aktuellen Ortes, sonst "any"
 const ROUTE = (id, keys) => [VIEW, { when: NEW(id), jump: "meet" }, { label: "go" }, ...keys.map(k => ({ when: AT(id, k), jump: k })), { jump: "any" }];
-const DONE = [{ label: "out" }, { time: 5 }];
+const DONE = [{ label: "out" }, { talk: true, time: 5 }];
 
 // ── Personal ──
 scene("amb_camille", {
@@ -58168,7 +58188,7 @@ const INTRO = {
 const SEEN = (id, e) => "talk_" + id + "_" + e + "_seen";
 // Anfang: Ansicht, Wiederholung → „again“, Kennenlernen (wenn Rowan die Figur noch nicht kennt)
 const IN = (id, e) => [VIEW, { when: (s) => !!s.flags[SEEN(id, e)], jump: "again" }, T(id, INTRO[id], { when: NEW(id) }), MET(id, FULL[id])];
-const OUT = (id, e, t) => [{ flag: SEEN(id, e) }, { time: t || 5 }, { end: true }, { label: "again" }];
+const OUT = (id, e, t) => [{ flag: SEEN(id, e) }, { talk: true, time: t || 5 }, { end: true }, { label: "again" }];
 // Ortsfassungen (talk_<id>_<stufe>@<lid>, 99-talk-route.js): wie IN, davor ein Satz, wo die Figur steht und was sie tut
 //   (known: Rowan kennt sie, stranger: Beschreibung ohne Namen); danach Kennenlernen wie in IN. Ende wie gewohnt mit OUT, nach „again“ eine Wiedersehenszeile.
 const HERE = (id, e, known, stranger) => [VIEW, { when: (s) => !!s.flags[SEEN(id, e)], jump: "again" },
@@ -63695,7 +63715,7 @@ const POOL = (id, lines) => [
 ];
 // Kurzer Vorspann, solange ein Ereignis der Stufe noch nicht begonnen hat (setzt KEIN _seen-Flag: das Gespräch kommt danach)
 const PREB = (cond, steps) => [{ when: cond, jump: "pre" }];
-const PRET = (steps) => [{ end: true }, { label: "pre" }, ...steps, { time: 2 }];
+const PRET = (steps) => [{ end: true }, { label: "pre" }, ...steps, { talk: true, time: 2 }];
 // Eine Gesprächsszene je Figur und Stufe: beim zweiten Mal nur die kurzen Zeilen aus again (ab Tag 2: POOL);
 // pre (optional): Schritte für die Zeit vor dem Ereignis der Stufe, über PREB(cond) am Anfang von main angesprungen
 function TALK(id, ep, main, again, pre) {
@@ -63703,8 +63723,8 @@ function TALK(id, ep, main, again, pre) {
   scene("talk_" + id + "_" + ep, { steps: [
     { when: F(seen), jump: "again" },
     ...main,
-    { flag: seen }, { time: 4 }, { end: true },
-    { label: "again" }, ...again, { time: 1 },
+    { flag: seen }, { talk: true, time: 4 }, { end: true },
+    { label: "again" }, ...again, { talk: true, time: 1 },
     ...(pre ? PRET(pre) : [])
   ] });
 }
@@ -67896,9 +67916,9 @@ const SMALL = (id, extra) => ({ say: id, text: (s) => { const xs = (extra || [])
 const MEETS = {}, DESC = {}, INTRO = {};
 const OPEN = (id, ep, intro) => { INTRO[id + "_" + ep] = intro || []; return [VIEW, { when: F("talk_" + id + "_" + ep + "_seen"), jump: "again" }, ...(intro || []), { when: NEW(id), jump: "meet" }, { label: "main" }]; };
 const SHOWN = (id, ep) => (s) => (INTRO[id + "_" + ep] || []).some(st => st && st.text && (typeof st.when !== "function" || st.when(s)));
-const CLOSE = (id, ep, o) => { o = o || {}; return [{ flag: "talk_" + id + "_" + ep + "_seen" }, { time: o.time || 5 }, { end: true },
+const CLOSE = (id, ep, o) => { o = o || {}; return [{ flag: "talk_" + id + "_" + ep + "_seen" }, { talk: true, time: o.time || 5 }, { end: true },
   { label: "meet" }, ...(o.desc && DESC[id] ? [{ when: NOT(SHOWN(id, ep)), text: DESC[id] }] : []), ...MEETS[id], { jump: "main" },
-  { label: "again" }, ...(o.again || [SMALL(id, o.lines)]), { time: 2 }]; };
+  { label: "again" }, ...(o.again || [SMALL(id, o.lines)]), { talk: true, time: 2 }]; };
 // Tag 1: Wiederholung in derselben Stufe (kein Vorrat, nur die Zeilen der Szene, abwechselnd)
 const AGAIN1 = (id, ...lines) => [SMALL1(id, lines)];
 const SMALL1 = (id, lines) => ({ say: id, text: (s) => { const xs = lines.map(x => typeof x === "string" ? { t: x } : x).filter(x => !x.w || x.w(s)); const x = xs[Math.floor(s.minutes / 15) % xs.length]; return typeof x.t === "function" ? x.t(s) : x.t; } });
@@ -71639,8 +71659,8 @@ const SMALLRUN = (id, wrap, pool) => {
   out.push({ run: (s) => { s.vars = s.vars || {}; const ok = []; P.forEach((e, i) => { try { if (!e.when || e.when(s)) ok.push(i); } catch (x) {} });
     const c = s.vars[v] || 0; s.vars[v] = c + 1; s.vars[v + "_i"] = ok.length ? ok[c % ok.length] : -1; } });
   P.forEach((e, i) => out.push({ when: (s) => !!s.vars && s.vars[v + "_i"] === i, jump: "sm" + i }));
-  out.push({ time: 1 }, { end: true });
-  P.forEach((e, i) => out.push({ label: "sm" + i }, ...wrap(e.steps), { time: 1 }, { end: true }));
+  out.push({ talk: true, time: 1 }, { end: true });
+  P.forEach((e, i) => out.push({ label: "sm" + i }, ...wrap(e.steps), { talk: true, time: 1 }, { end: true }));
   return out;
 };
 const SM = (when, ...steps) => ({ when, steps });
@@ -71653,12 +71673,12 @@ function TALK(id, ep, o) {
   // einleitende Erzählzeilen (ohne Sprecher) kommen vor dem Kennenlernen
   let k = 0; while (k < o.main.length && o.main[k].text && !o.main[k].say && !o.main[k].jump && !o.main[k].choice) k++;
   const st = [{ when: F(seen), jump: "again" }, ...o.main.slice(0, k), { when: (s) => !s.flags["met_" + id], jump: "meet" }];
-  st.push({ label: "main" }, ...o.main.slice(k), { flag: seen }, { time: o.time || 4 }, { end: true });
+  st.push({ label: "main" }, ...o.main.slice(k), { flag: seen }, { talk: true, time: o.time || 4 }, { end: true });
   st.push({ label: "meet" }, ...(o.meet || MEET[id]), MET(id, FULL[id]), { jump: "main" });
   st.push({ label: "again" });
   // ab Tag 2: beim ersten Wiedersehen die Zeile der Stufe (again), danach reihum Smalltalk und Tipps (SMALL[id], unten je Figur)
-  if (!DAY1EP[ep] && SMALL[id] && SMALL[id].length) st.push({ when: F(key + "_a1"), jump: "small" }, ...o.again, { flag: key + "_a1" }, { time: 1 }, { end: true }, { label: "small" }, ...SMALLRUN(id, (t) => t));
-  else st.push(...o.again, { time: 1 });
+  if (!DAY1EP[ep] && SMALL[id] && SMALL[id].length) st.push({ when: F(key + "_a1"), jump: "small" }, ...o.again, { flag: key + "_a1" }, { talk: true, time: 1 }, { end: true }, { label: "small" }, ...SMALLRUN(id, (t) => t));
+  else st.push(...o.again, { talk: true, time: 1 });
   scene(key, { steps: st });
 }
 // Truth-or-Dare-Stufe für Figuren, die nicht im Kreis saßen: einmal eine Zeile über den Abend (once), sonst die echte Stufe
@@ -71669,7 +71689,7 @@ function TODPASS(id, once) {
   eps.forEach((e) => st.push({ when: (s) => REAL(s) === e, jump: "r_" + e }));
   st.push({ end: true });
   eps.forEach((e) => { const k = "talk_" + id + "_" + e; if (STORY.scenes[k]) st.push({ label: "r_" + e }, { scene: k }, { end: true }); else st.push({ label: "r_" + e }, { end: true }); });
-  if (once) st.push({ label: "once" }, ...once, { flag: seen }, { time: 2 });
+  if (once) st.push({ label: "once" }, ...once, { flag: seen }, { talk: true, time: 2 });
   scene(key, { steps: st });
 }
 
@@ -74470,7 +74490,7 @@ TALK("willas", "week2", {
 { const sc = STORY.scenes["talk_willas_week2"]; if (sc && Array.isArray(sc.steps)) {
   const i = sc.steps.findIndex((x) => x && x.label === "again");
   sc.steps.splice(i + 1, 0, { when: (s) => TRYON(s) && !s.flags["talk_willas_tryouts"], jump: "tryouts" });
-  sc.steps.push({ end: true }, { label: "tryouts" }, ...WI_TRY, { time: 2 });
+  sc.steps.push({ end: true }, { label: "tryouts" }, ...WI_TRY, { talk: true, time: 2 });
 } }
 
 
@@ -75022,9 +75042,9 @@ function TALK(id, ep, o) {
     { label: "again" },
     // ab Tag 2: beim ersten Wiedersehen die Zeile der Stufe, danach reihum Smalltalk und Tipps (SMALL5[id], je Figur unten; Helfer aus 93-talk-g4.js)
     ...(ep !== "post_placement" && SMALL5[id] && SMALL5[id].length && G45.SMALLRUN
-      ? [{ when: (s) => !!s.flags[k + "_a1"], jump: "small" }, ...LN(id, o.again), { flag: k + "_a1" }, { time: 2 }, { end: true },
+      ? [{ when: (s) => !!s.flags[k + "_a1"], jump: "small" }, ...LN(id, o.again), { flag: k + "_a1" }, { talk: true, time: 2 }, { end: true },
          { label: "small" }, ...G45.SMALLRUN(id, (st) => LN(id, st), SMALL5[id])]
-      : [...LN(id, o.again), { time: 2 }])
+      : [...LN(id, o.again), { talk: true, time: 2 }])
   ] });
 }
 // Stufe ohne Truth or Dare: welche Szene die Figur ohne die Nacht am Feuer spielen würde
@@ -75035,7 +75055,7 @@ function TOD(id, eps, lines) {
   if (lines) steps.push({ when: (s) => !!s.flags["met_" + id] && !s.flags[seen], jump: "tod" });
   for (const e of eps) steps.push({ when: (s) => BASE(id, s) === "talk_" + id + "_" + e, scene: "talk_" + id + "_" + e });
   steps.push({ end: true });
-  if (lines) steps.push({ label: "tod" }, VIEW, ...LN(id, lines), { flag: seen }, { time: 3 });
+  if (lines) steps.push({ label: "tod" }, VIEW, ...LN(id, lines), { flag: seen }, { talk: true, time: 3 });
   scene(k, { steps });
 }
 const RANK = (s) => { const p = PLACEMENT(s); return p.rank ? String(p.rank) : "somewhere near the bottom"; };
@@ -79743,7 +79763,7 @@ for (const id of G6) {
     if (k) steps.push({ when: (s) => EP0(s) === e, scene: k });
   });
   steps.push({ end: true });
-  if (own) steps.push({ label: "own" }, ...own, { flag: F }, { time: 5 }, { end: true });
+  if (own) steps.push({ label: "own" }, ...own, { flag: F }, { talk: true, time: 5 }, { end: true });
   scene("talk_" + id + "_tod", { steps });
 }
 })(defineWorld, defineScene);
@@ -79879,7 +79899,7 @@ const ME = (text) => ({ say: "rowan", text });
 const WON = (s) => PLACEMENT(s).wins >= 2;
 // Kopf: Kennenlernen (falls nötig), dann bei schon gesehener Stufe zur kurzen Zeile; Ende: Flag setzen, kurze Zeile, Zeit
 const HEAD = (id, k, meet) => [VIEW, { when: F("met_" + id), jump: "known" }, ...meet, { label: "known" }, { when: F(k + "_seen"), jump: "again" }];
-const END = (k, again) => [{ flag: k + "_seen" }, { jump: "out" }, { label: "again" }, ...again, { label: "out" }, { time: 5 }];
+const END = (k, again) => [{ flag: k + "_seen" }, { jump: "out" }, { label: "again" }, ...again, { label: "out" }, { talk: true, time: 5 }];
 const MEET = {
   odalys: [
     { text: "A broad woman in a flowered apron, a wooden spoon riding in her apron string like a sidearm, looks you up and down." },
@@ -82469,10 +82489,10 @@ const echo = (text) => typeof text === "string" && text.charAt(0) === "\"" ? [ME
 const O = (text, steps, o) => Object.assign({ text, steps: [...echo(text), ...(steps || [])] }, o || {});
 // Lob (+1) und unbedachte Antwort (−1, LEARN der passenden Abneigung): wie 93-talk-g7.js
 const UP = (id, why) => AFF(id, 1, why), DOWN = (id, why) => AFF(id, -1, why);
-// TOPIC(key, text, steps, o): Thema im Menü. Einmalig (Flag t8_<key>), außer o.repeat; o.when Bedingung; o.time Minuten (Standard 4)
+// TOPIC(key, text, steps, o): Thema im Menü. Einmalig (Flag t8_<key>), außer o.repeat; o.when Bedingung; o.time Minuten (ausdrücklich: kostet voll; ohne Angabe 4 als pauschale Gesprächszeit, talk: true)
 const TOPIC = (key, text, steps, o) => { o = o || {}; const flag = "t8_" + key;
   return { text, hint: o.hint, when: (s) => (o.repeat || !(s.flags || {})[flag]) && (!o.when || !!o.when(s)),
-    steps: [...(o.noEcho ? [] : echo(text)), ...steps, ...(o.repeat ? [] : [{ flag }]), { time: o.time != null ? o.time : 4 }], goto: "menu" }; };
+    steps: [...(o.noEcho ? [] : echo(text)), ...steps, ...(o.repeat ? [] : [{ flag }]), (o.time != null ? { time: o.time } : { talk: true, time: 4 })], goto: "menu" }; };
 // TALK(id, spec): talk_<id>_day2. spec = { meet: [Schritte], hello: [{ w?, n?, t? }] (erste passende: n Erzählung, t Rede),
 //   head: [Schritte nach der Begrüßung], topics: [TOPIC …], chat: [ROT-Zeilen], bye: Text der Ausstiegsoption, prompt }
 const pick = (arr, s) => (arr || []).find(h => { try { return !h.w || !!h.w(s); } catch (e) { return false; } }) || null;
@@ -85448,7 +85468,7 @@ homes.finish = (api) => {
       defineScene("home_" + id + "_" + ep, { steps: [{ text: line(e) }, { jump: entry }, ...st] });
       scenes[ep] = wrapOf(id, "home_" + id + "_" + ep, "talkw_home_" + id + "_" + ep);
     }
-    defineScene("home_plain_" + id, { steps: [{ text: line(e) }, ...(e.plain || [{ think: "I'll let [[" + id + "|them]] have the evening." }]), { time: 2 }] });
+    defineScene("home_plain_" + id, { steps: [{ text: line(e) }, ...(e.plain || [{ think: "I'll let [[" + id + "|them]] have the evening." }]), { talk: true, time: 2 }] });
     const pick = (s) => {
       if (!MET(id, s)) return "home_unmet";
       const k = talkScene(id, s), ep = k && k.slice(("talk_" + id + "_").length);
@@ -87809,7 +87829,7 @@ const boardIntro = (where) => (s) => {
   if (where === "town") return (part.length ? "The town notice board by the Town Hall steps: lost cats, a choir rota, and among them " + part.join(", ") + " slip" + (list.length === 1 ? "" : "s") + " with tear-off tabs." : "The town notice board by the Town Hall steps: lost cats, a choir rota, nothing with tabs on it this week.") + fresh;
   return (part.length ? "The cork wall is bristling with paper: " + part.join(", ") + " slip" + (list.length === 1 ? "" : "s") + " with tabs this week, and the official glass cases beside them." : "The cork wall is bare between the glass cases. Whatever was up this week, somebody else has it.") + fresh;
 };
-scene("jobs_board", { steps: [
+scene("jobs_board", { free: true, steps: [
   { text: boardIntro("campus") },
   { when: NF("jb_seen"), text: "Yellow for campus jobs, green for town, red for trouble. A pencil on a string has been chewed by a decade of students doing sums." },
   { flag: "jb_seen" },
@@ -87817,7 +87837,7 @@ scene("jobs_board", { steps: [
   menuStep("campus"),
   { time: 2 }
 ] });
-scene("jobs_town", { steps: [
+scene("jobs_town", { free: true, steps: [
   { text: boardIntro("town") },
   { label: "menu" },
   menuStep("town"),
@@ -95561,7 +95581,7 @@ if (hasDOM) {
   window.ppSpotProviders.push(() => {
     const g = G(), s = g && g.S; if (!s || STORY.scenes.talk_dunstan_day2) return [];
     if (!DUN_T.opt.when(s)) return [];
-    return [{ id: "lw:dunstan", label: "Ask about a cart wheel", map: "shipyard__5", tx: 5, ty: 8, act: () => conversation(async () => { await playScene("lw_dunstan", true); }, ["dunstan"]) }];
+    return [{ id: "lw:dunstan", label: "Ask about a cart wheel", map: "shipyard__5", tx: 5, ty: 8, act: () => conversation(async () => { await (typeof playTalk === "function" ? playTalk("lw_dunstan") : playScene("lw_dunstan", true)); }, ["dunstan"]) }];
   });
 }
 
@@ -99963,6 +99983,7 @@ function advance(){
   else if (view === 'cut' && CMAP && CMAP.cutBusy) CMAP.cutHurry();   // Zwischenszene: Leertaste beschleunigt Gang und Kamera
 }
 function say(l){
+  if (ix && !ix.shop) ix.lines++;
   return new Promise(res => {
     affNow = {};
     $('choices').innerHTML = ''; $('choices').classList.remove('cardpick'); $('box').classList.remove('choosing', 'picklive', 'cardpick');
@@ -100002,7 +100023,31 @@ async function choose(c){
 }
 // Auf der Fähre (Tag 1 bis zum Anlegen um 10:40) kosten Gespräche nur gut die Hälfte der Zeit, damit man mehr Leute ansprechen kann.
 const FERRY_TIME = 0.55;
-function addTime(m){ if (!m) return; if (m > 0 && typeof window.ppTimeFrozen === 'function' && S && window.ppTimeFrozen(S)) return; if (S && S.day === 1 && S.minutes < 640 && /^ferry/.test(S.location || '') && m > 0) m = Math.max(1, Math.round(m * FERRY_TIME)); mutate(s => { s.minutes += m; while (s.minutes >= 1440) { s.minutes -= 1440; s.day++; } }); }
+// ───────── Kleine Aktionen kosten keine Zeit (Spielgestalter 10.12.2026) ─────────
+// „Jemanden anzusprechen soll keine Zeit mehr kosten. Nur, wenn man einen Dialogpfad durchspricht, soll das ein, zwei Minuten kosten …
+// Einen Shop oder das Schwarze Brett zu benutzen, soll ebenfalls nichts kosten, das Betreten oder Verlassen von Innenräumen auch nicht.
+// Was bleibt: Wege zwischen Außenkarten, längere Dialogpfade (z. B. Introductions auf der Fähre), Duelle, Drafts, Gameplay-Abschnitte,
+// Cutscenes und plot-gesteuertes Vergehen von Zeit.“
+// Umsetzung: Spielt eine Szene, die der Spieler selbst anstößt (Person ansprechen, Begleiter, Objekt/Stelle, Ortsaktion: playTalk), sammeln
+// sich ihre kleinen pauschalen Zeitschritte (unter IX_BIG Minuten, Art 'step', siehe timeKind in _head.html) in ix.buf, statt die Uhr zu stellen.
+// Ausdrückliche Zeit (Art 'explicit': die Szene lässt Zeit vergehen, auch nur 5 Minuten) kostet immer voll (Spielgestalter 10.12.2026). Am Ende zählt die
+// Länge des Gesprächs (gezeigte Zeilen ix.lines): bis 4 Zeilen nichts, bis 9 höchstens 1 Minute, bis 15 höchstens 2, ab 16 Zeilen (ein
+// langer Pfad wie die Vorstellungen auf der Fähre) die geschriebene Zeit. Größere Schritte (ab IX_BIG: „Ihr verbringt eine Stunde …“),
+// Duelle, Drafts, Puzzles, Wege und alles außerhalb solcher Szenen (Ereignisse, Ankunfts-Cutscenes, Tour) laufen unverändert.
+// Shop-Themen (Wahl mit hint "Shop") und Szenen mit free: true (Schwarzes Brett) zählen weder Zeilen noch Zeit. Türen: walkedInto.
+const IX_BIG = 10;
+let ix = null;
+function ixCost(){ if (!ix) return 0; const L = ix.lines, b = ix.buf; return L <= 4 ? 0 : L <= 9 ? Math.min(b, 1) : L <= 15 ? Math.min(b, 2) : b; }
+async function playTalk(id){
+  if (ix) return playScene(id, true);   // schon in einem angestoßenen Gespräch: dessen Abrechnung gilt
+  const sc = STORY.scenes[id]; ix = { buf: 0, lines: 0, shop: !!(sc && sc.free), free: !!(sc && sc.free) };
+  try { return await playScene(id, true); }
+  finally { const m = ixCost(); ix = null; if (m) addTime(m); }
+}
+function addTime(m, kind){ if (!m) return;
+  if (ix && ix.shop && kind && m > 0 && m < IX_BIG) return;   // Shop-Thema, Schwarzes Brett: keine Zeit
+  if (ix && kind === 'step' && m > 0 && m < IX_BIG) { ix.buf += m; return; }   // pauschale Gesprächszeit; 'explicit' läuft voll
+  if (m > 0 && typeof window.ppTimeFrozen === 'function' && S && window.ppTimeFrozen(S)) return; if (S && S.day === 1 && S.minutes < 640 && /^ferry/.test(S.location || '') && m > 0) m = Math.max(1, Math.round(m * FERRY_TIME)); mutate(s => { s.minutes += m; while (s.minutes >= 1440) { s.minutes -= 1440; s.day++; } }); }
 
 // ───────── Popups: kennengelernt, Zuneigung, Deck ─────────
 function toast(kind, head, sub, id){
@@ -100046,6 +100091,7 @@ function stageOf(id, v){ const bs = typeof STORY !== 'undefined' && STORY.bondSt
 
 const io = {
   state: () => S, mutate, sleep, say, choose, addTime, popup,
+  ixChoice: (o) => { if (ix && !ix.free) ix.shop = !!(o && (o.hint === 'Shop' || o.free)); },
   setBg(n){ if (hist.length === convStartHist) setBg(n); else sceneBg(n); },   // vor der ersten Zeile: nur das Bild, Figuren bleiben
   clearActors(){ actors = []; renderConv(); },
   enter(id){ stageCheck(); const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = hist.length + 3; addActor(sp); markSeen(sp); },
@@ -100095,7 +100141,7 @@ async function playScene(id, nested){
   try { res = await runner.runSteps(sc.steps || []); } catch (e) { console.error('Scene ' + id, e); await say({ text: '[Error in scene ' + id + ': ' + e.message + ']' }); }
   finally { const i = sceneLines.lastIndexOf(lines); if (i >= 0) sceneLines.splice(i, 1); }
   mutate(s => { s.scenesDone[id] = true; });
-  if (sc.time) addTime(sc.time);
+  if (sc.time) addTime(sc.time, 'step');
   return res;
 }
 // Länger wach (window.ppLateSources: Funktionen s → Minuten; drinks.js, snacks.js): das Tagesende rückt um die Summe nach hinten, höchstens bis
@@ -100242,16 +100288,16 @@ async function talkTo(o){
       const arr = arriveScene(); if (arr) { await playScene(arr, true); alone = !!(STORY.scenes[arr] && STORY.scenes[arr].alone); }
       if (!alone && sprite) { convKeep.add(sprite); addActor(sprite); }
     }
-    if (!alone && o.scene && cmpCond(S, o.when)) await playScene(o.scene, true);
+    if (!alone && o.scene && cmpCond(S, o.when)) await playTalk(o.scene);
   }, walk ? [] : [sprite], o.free || (o.at && nah(o.at, S.location)) ? S.location : (o.at || S.location), undefined,
      !walk && o.scene ? { scene: o.scene, preset: sprite ? [sprite] : [], keep: o.free || (o.at && nah(o.at, S.location)) ? S.location : (o.at || S.location), talk: sprite || null } : null);
 }
 async function talkFollower(id){
   if (busy) return; const sc = (S.flags.d2_walk && STORY.scenes['d2walk_' + id]) ? 'd2walk_' + id : DATA.followers[id]; if (!sc) return;   // Gang zum Quad an Tag 2 (46-day2-breakfast.js)
   convWith = id; talkConv = true;
-  await conversation(async () => { await playScene(sc, true); }, [id], S.location, undefined, { scene: sc, preset: [id], keep: S.location, talk: id });
+  await conversation(async () => { await playTalk(sc); }, [id], S.location, undefined, { scene: sc, preset: [id], keep: S.location, talk: id });
 }
-async function runAction(a){ if (busy || !a.scene) return; await conversation(async () => { await playScene(a.scene, true); }, [], S.location, undefined, { scene: a.scene, preset: [], keep: S.location }); }
+async function runAction(a){ if (busy || !a.scene) return; await conversation(async () => { await playTalk(a.scene); }, [], S.location, undefined, { scene: a.scene, preset: [], keep: S.location }); }
 // ───────── Wegezeit: Kartenränder kosten Zeit ─────────
 // Wunsch des Spielgestalters: „die Wege sollen beim Traversieren Zeit kosten, aber nicht viel. Pro Mapübergang 3, 4 Minuten.“
 // Jeder Schritt über einen Kartenrand von einer Außenkarte zur Nachbarkarte kostet eine Spielminute (edgeMinutes; mit Minz-Eis keine). Die Karte meldet den Schritt selbst (onArea, via.edge); Sprünge zählen nicht. Türen, Innenräume und die Fähre kosten dadurch nichts zusätzlich.
@@ -100458,7 +100504,7 @@ function walkedInto(A, from, via){
   if (!p || p.id === S.location) return;
   const id = p.id, loc = W.locations[id];
   if (S.locked[id] || !cmpCond(S, loc.when)) return;
-  const cost = arriveCost(id); S.walk = null;   // die schon gelaufenen Minuten sind angerechnet (siehe Wegezeit)
+  const cost = 0; S.walk = null;   // Türen: Betreten/Verlassen von Innenräumen kostet keine Zeit (Spielgestalter 10.12.2026; Wege draußen: edgeTime)
   mutate(s => { s.location = id; s.visited[id] = (s.visited[id] || 0) + 1; if (s.known.indexOf(id) < 0) s.known.push(id); });
   addTime(cost); lastMapLoc = id; musicOverride = false;
   const sc = arriveScene();
@@ -100701,7 +100747,7 @@ function updateBar(){
   const loc = W.locations[S.location] || {};
   const mk = (t, fn, cls, dis) => { const b = document.createElement('button'); b.textContent = t; if (cls) b.className = cls; b.disabled = !!dis; b.onclick = () => { unlockAudio(); fn(); }; return b; };
   const r1 = document.createElement('div'); r1.className = 'row'; r1.innerHTML = '<span class="lbl">HERE</span><span class="near">' + esc(loc.name || S.location) + '</span>';
-  for (const a of (loc.actions || []).filter(a => cmpCond(S, a.when))) r1.appendChild(mk(a.label + (a.time ? '  +' + a.time + ' min' : ''), () => runAction(a)));
+  for (const a of (loc.actions || []).filter(a => cmpCond(S, a.when))) r1.appendChild(mk(a.label + (a.time >= IX_BIG ? '  +' + a.time + ' min' : ''), () => runAction(a)));
   r1.appendChild(mk('Wait 15 minutes', wait15)); bar.appendChild(r1);
   const p = near && near.id, info = p && W.locations[p] ? placeInfo(p) : null;
   if (info && p !== S.location) { const r2 = document.createElement('div'); r2.className = 'row'; r2.innerHTML = '<span class="lbl">NEARBY</span><span class="near">' + esc(near.name) + '</span>'; r2.appendChild(mk(info.ok ? 'Go there  +' + info.cost + ' min' : info.why, () => goPlace(p), 'go', !info.ok)); bar.appendChild(r2); }

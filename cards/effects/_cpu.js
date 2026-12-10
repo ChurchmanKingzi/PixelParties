@@ -827,6 +827,10 @@ async function runCpuTurn(engine, helpers) {
     return marke(engine, `ok:aufstieg-skipEndPhase@ph${engine.gs.currentPhase}`);
   }
 
+  // Zugschluss: Artefakte fuers Zugende (Leitplanke), dann Cooldin als letzte Aktion (beendet den Zug selbst).
+  await zugSchluss(engine, helpers);
+  if (!stillCpuTurn(engine, cpuIdx)) return marke(engine, `ok:zugschluss-beendete-zug@ph${engine.gs.currentPhase}`);
+
   await pausePhase(engine);
   // ── Board-Erweiterungen des Zuges festhalten (Als Definition) ────
   // Gezählt wurde JE BESCHWÖRUNG im Wrapper unten; hier nur noch die
@@ -1975,6 +1979,12 @@ async function activateHeroEffects(engine, helpers) {
         cpuLog(`      hero-effect "${hero.name}": endsTurn — aufgeschoben auf Main Phase 2`);
         available = false;
       }
+      // Cooldin (Spielgestalter 10.12.2026, fuer jedes Deck): sein Effekt kommt IMMER, sobald moeglich, aber als
+      // LETZTE Aktion des Zuges — das uebernimmt `cooldinZumSchluss` nach Main Phase 2; hier nie.
+      if (available && hero.name === COOLDIN_NAME) {
+        cpuLog(`      hero-effect "${hero.name}": Cooldin — als letzte Aktion des Zuges`);
+        available = false;
+      }
       // ── Held-Vertrag: cpuShouldUseHeroEffect ─────────────────────────
       // CPU-seitiges Soft-Gate analog zu cpuShouldPlay: side-effect-freie
       // Probe, ob die Aktivierung strategisch Sinn ergibt. Erstnutzer:
@@ -2172,6 +2182,60 @@ async function activateHeroEffects(engine, helpers) {
     }
     await pauseAction(engine);
   }
+}
+
+// ─── Zugschluss: Cooldin als letzte Aktion (Spielgestalter 10.12.2026) ───
+// „Die CPU sollte generell immer den Effekt von Cooldin, King of Coolness turn 1 nutzen, wenn moeglich, allerdings
+// als letzte Aktion (dadurch wird der Zug beendet). Das gilt fuer JEDES Deck mit Cooldin." Feste Regel, kein Wert-Gate:
+// Hat die CPU Cooldin und kann er eine Area spielen, fuehrt sie den Effekt am Ende von Main Phase 2 aus (nach dem
+// Aufstieg und dem Zugschluss-Durchgang der Artefakte). Deck-Leitplanken behalten ihr Veto (Guardian Beasts).
+const COOLDIN_NAME = 'Cooldin, King of Coolness';
+async function cooldinZumSchluss(engine, helpers) {
+  const cpuIdx = engine._cpuPlayerIdx;
+  const gs = engine.gs;
+  const ps = gs.players[cpuIdx];
+  if (!ps || gs.currentPhase !== PHASES.MAIN2 || !stillCpuTurn(engine, cpuIdx)) return false;
+  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
+    const hero = ps.heroes[hi];
+    if (hero?.name !== COOLDIN_NAME || !(hero.hp > 0)) continue;
+    if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) continue;
+    const script = loadCardEffect(hero.name);
+    if (!script?.onHeroEffect) continue;
+    if (gs.hoptUsed?.[`hero-effect:${hero.name}:${cpuIdx}:${hi}`] === gs.turn) continue;
+    if (engine.heroEffectNutzlosErsteRunde(script, cpuIdx)) continue;
+    if (Leitplanken.veto(engine, cpuIdx, { art: 'heldEffekt', cardName: hero.name, heroIdx: hi })) continue;
+    const inst = engine.cardInstances.find(c => c.owner === cpuIdx && c.zone === 'hero' && c.heroIdx === hi);
+    if (!inst) continue;
+    try {
+      if (script.canActivateHeroEffect && !script.canActivateHeroEffect(engine._createContext(inst, { event: 'canHeroEffectCheck' }))) continue;
+    } catch { continue; }
+    cpuLog(`  → Zugschluss: Cooldin (Held ${hi}) — Area spielen, Zug endet`);
+    await mctsGatedActivation(engine, helpers, `hero-effect h${hi}`,
+      () => helpers.doActivateHeroEffect(helpers.room, cpuIdx, { heroIdx: hi }),
+      { alwaysCommit: true, commitWithoutRecon: true });
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Zugschluss-Durchgang: nach Main Phase 2 (und dem Aufstieg), vor Cooldin. Spielt nur Artefakte, die eine
+ * Deck-Leitplanke ausdruecklich ans Zugende legt (`vorrang` mit art 'artefaktZugschluss', z. B. The Sacred Jewel
+ * im Observer-Deck: erst wenn alle anderen Zieh-/Such-Effekte erschoepft sind). `engine._cpuZugSchluss` traegt
+ * waehrenddessen die Runde, damit die Leitplanke ihr Veto aufhebt.
+ */
+async function zugSchluss(engine, helpers) {
+  const cpuIdx = engine._cpuPlayerIdx;
+  const gs = engine.gs;
+  if (gs.currentPhase !== PHASES.MAIN2 || !stillCpuTurn(engine, cpuIdx)) return;
+  engine._cpuZugSchluss = gs.turn;
+  try {
+    await playArtifacts(engine, helpers, { nurZugschluss: true });
+  } finally {
+    engine._cpuZugSchluss = null;
+  }
+  if (!stillCpuTurn(engine, cpuIdx)) return;
+  await cooldinZumSchluss(engine, helpers);
 }
 
 async function activateEquipEffects(engine, helpers) {
@@ -2833,7 +2897,7 @@ async function playDiscardSensitiveCreatures(engine, helpers) {
 // on the highest-atk own Hero." Non-Equipment Artifacts that need targeting
 // are skipped in 2b — they come back in sub-phase 2i with the targeting brain.
 
-async function playArtifacts(engine, helpers) {
+async function playArtifacts(engine, helpers, opts = {}) {
   const cpuIdx = engine._cpuPlayerIdx;
   const gs = engine.gs;
   const ps = gs.players[cpuIdx];
@@ -2859,7 +2923,7 @@ async function playArtifacts(engine, helpers) {
     // mit festem Preis > 0 gibt, das die CPU MIT Nullpreis spielen
     // wuerde. Das teuerste gewinnt; die Planung darunter sieht dann
     // Kosten 0. Scheitert der Kauf, entschaerft der Ausgang.
-    if (!engine.freeArtifactArmed?.(cpuIdx) && typeof engine.armFreeArtifact === 'function') {
+    if (!opts.nurZugschluss && !engine.freeArtifactArmed?.(cpuIdx) && typeof engine.armFreeArtifact === 'function') {
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
         const hero = ps.heroes[hi];
         if (!hero?.name || hero.hp <= 0) continue;
@@ -2907,6 +2971,7 @@ async function playArtifacts(engine, helpers) {
       if (tried.has(cardName)) continue;
       const cd = cardDB[cardName];
       if (!cd || cd.cardType !== 'Artifact') continue;
+      if (opts.nurZugschluss && !(Leitplanken.vorrang(engine, cpuIdx, { art: 'artefaktZugschluss', cardName }) > 0)) continue;
       const _lpVeto = Leitplanken.veto(engine, cpuIdx, { art: 'artefakt', cardName });
       if (_lpVeto) { if (!engine._inMctsSim) cpuLog(`      ⏸ artifact "${cardName}" — Leitplanke ${_lpVeto}: jetzt nicht`); continue; }
       const plan = planArtifactPlay(engine, cpuIdx, cardName, handIdx, cd);

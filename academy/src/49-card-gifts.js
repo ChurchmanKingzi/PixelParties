@@ -386,15 +386,15 @@ function duelScene(id) {
       onLose: [...one("lose", get("lose")), ...(W ? W.lose : []), ...DP_PAY(id, false), book(false), NOTE(id, "Beat you in a game after the placements.")] },
     { time: 30 },
     { end: true },
-    { label: "walk" }, { run: (s) => { delete s.vars[V]; s.vars["duelw_no_" + id] = s.day; } }, { time: 2 }, { end: true },
+    { label: "walk" }, { run: (s) => { delete s.vars[V]; s.vars["duelw_no_" + id] = s.day; } }, { talk: true, time: 2 }, { end: true },
     // Zurückgezogen nach der Ansage (dprize_<id>, DP_BACKOUT): kein Duell, eine vereinbarte Wette entfällt
-    { label: "back" }, { run: (s) => { delete s.vars.dp_back; delete s.vars[V]; delete s.flags[V]; s.vars["duelw_no_" + id] = s.day; } }, { time: 2 }, { end: true },
+    { label: "back" }, { run: (s) => { delete s.vars.dp_back; delete s.vars[V]; delete s.flags[V]; s.vars["duelw_no_" + id] = s.day; } }, { talk: true, time: 2 }, { end: true },
   ];
   for (const k of codes) {
     steps.push({ label: k }, { run: (s) => { delete s.vars.dw_v; if (DW_NO_TODAY[k]) s.vars["duelw_no_" + id] = s.day; } });
     if (k === "rel") steps.push({ say: id, text: (s) => { const f = DW_FOLLOW(s, id); return c.rel ? c.rel : "\"Not with [[" + f + "|your friend there]] hanging about. Another time.\""; } });
     else steps.push(...one(k, get(k)));
-    steps.push({ time: 2 }, { end: true });
+    steps.push({ talk: true, time: 2 }, { end: true });
   }
   // Duell-Id je Tag ("dw_<id>_<Tag>"): der Getter liest den aktuellen Spielstand S (im Prüflauf ohne S: "dw_<id>_0")
   const dstep = steps.find(x => x && x.duel);

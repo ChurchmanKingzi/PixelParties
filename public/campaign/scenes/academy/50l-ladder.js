@@ -340,7 +340,7 @@ function playScene(id) {
     { time: 30 },
     { end: true },
     { label: "back" }, { run: (s) => { delete V(s).dp_back; } },
-    N((s) => RTX(s, "back")), { time: 2 }, { end: true }
+    N((s) => RTX(s, "back")), { talk: true, time: 2 }, { end: true }
   ];
   const dstep = ps.find(x => x && x.duel);
   Object.defineProperty(dstep, "duel", { configurable: true, enumerable: true, get() { const st = (typeof S !== "undefined" && S) || null; return K + "_" + ((st && st.day) || 0); } });
@@ -365,7 +365,7 @@ function rankedScene(id) {
     const t = (k === "stamp" ? own(id, k) || (RL()[id] && RL()[id].duty) : own(id, k)) || RULE[k];
     steps.push({ label: k }, { run: (s) => { delete V(s).lr_v; } }, { say: id, text: typeof t === "function" ? (s) => t(s, id) : t });
     if (k === "ledger") steps.push(N((s) => "You have " + WORDS(V(s).lad_w || 0) + " stamped " + ((V(s).lad_w || 0) === 1 ? "win" : "wins") + ". Line " + LINE(s, id) + " can ask for " + WORDS(NEED(LINE(s, id))) + "."));
-    steps.push({ time: 2 }, { end: true });
+    steps.push({ talk: true, time: 2 }, { end: true });
   }
   scene(name, { steps });
   return name;
@@ -385,7 +385,7 @@ const KIRI_CAN = (s) => !!s && OPEN(s) && RANKED_TIME(s) && ON_CAMPUS(s) && !REF
     { time: 2 }, { end: true },
     { label: "no" },
     ...(K.no || []).map((x, i, a) => ({ when: (s) => DICE(s, "kirin") % a.length === i, say: "hana", text: x })),
-    { run: (s) => { delete V(s).lr_k; } }, { time: 2 }, { end: true }
+    { run: (s) => { delete V(s).lr_k; } }, { talk: true, time: 2 }, { end: true }
   ] });
   STORY.talkExtra.push((id) => id === "hana" ? [{ text: "Ask Ms. Kirishima to referee a ranked game.", hint: "Ranked", when: KIRI_CAN, steps: [{ scene: "lad_kiri" }] }] : []);
 }

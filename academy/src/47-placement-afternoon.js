@@ -617,8 +617,8 @@ const WATCHED = (a, b) => ({ run: (s) => { s.vars["pl_wt_" + a] = s.vars["pl_wt_
 const WATCH = (id, a, b, full, short, t) => scene(id, { steps: [
   { show: [a, b], for: 3 }, WATCHED(a, b),
   { when: (s) => !!s.flags[id], jump: "again" },
-  ...full.map(LN), { flag: id }, { time: t || 4 }, { end: true },
-  { label: "again" }, ...SHORTL(short).map(LN), { time: 1 } ] });
+  ...full.map(LN), { flag: id }, { talk: true, time: t || 4 }, { end: true },
+  { label: "again" }, ...SHORTL(short).map(LN), { talk: true, time: 1 } ] });
 // Rowans nächster Gegner (nach dem Aushang): diese Zeilen einmal je Pause vor dem übrigen Text
 const NK = (pid) => (s) => "pl_next_" + pid + "_" + PL_PH(s);
 const PAIRED = (pid, lines) => { const c = (s) => NEXT(pid)(s) && !s.flags[NK(pid)(s)];
@@ -627,8 +627,8 @@ const AFTER = (id, o) => scene(id, { steps: [
   PL_OUT, { show: o.show, for: 3 },
   ...[].concat(...Object.entries(o.next || {}).map(([pid, lines]) => PAIRED(pid, lines))),
   { when: (s) => !!s.flags[id], jump: "again" },
-  ...o.full.map(LN), { flag: id }, { time: o.time || 4 }, { end: true },
-  { label: "again" }, ...SHORTL(o.short).map(LN), { time: 1 } ] });
+  ...o.full.map(LN), { flag: id }, { talk: true, time: o.time || 4 }, { end: true },
+  { label: "again" }, ...SHORTL(o.short).map(LN), { talk: true, time: 1 } ] });
 
 // ══ PAUSE 1: die übrigen achtzehn Tische spielen Runde 1 ══
 // Tische (Dome, linke Kachel x, Zeile y) und Zuschau-Texte. Die Plätze der Figuren: STORY.plPeople unten.
@@ -1416,7 +1416,7 @@ scene("plw2_georgie-gideon", { steps: [
   N("{^gideon} looks at the board for a while, and then, very courteously, at the roof."),
   LEARN("georgie_x_table"),
   { flag: "plw2_georgie-gideon" }, { time: 6 }, { end: true },
-  { label: "again" }, ...BENCH, N("{^gideon} is still losing with exquisite manners."), { time: 1 } ] });
+  { label: "again" }, ...BENCH, N("{^gideon} is still losing with exquisite manners."), { talk: true, time: 1 } ] });
 
 AFTER("pla2_junho-rafa", { show: ["junho", "rafa"],
   full: ["At the back of Dome 2 {junho} is going over the game on his tablet, turn by turn, for {rafa}, who is listening with the patience of a man waiting for water to boil.",
@@ -2015,7 +2015,7 @@ scene("plw3_georgie-branden", { steps: [
   N("{^georgie} waits for him to finish, every time. Then she takes something else away from him, very gently, like somebody tidying a room."),
   LEARN("georgie_x_table"),
   { flag: "plw3_georgie-branden" }, { time: 5 }, { end: true },
-  { label: "again" }, ...BENCH, N("{^branden} has started another sentence with \"technically\". {^georgie} is waiting for the end of it."), { time: 1 } ] });
+  { label: "again" }, ...BENCH, N("{^branden} has started another sentence with \"technically\". {^georgie} is waiting for the end of it."), { talk: true, time: 1 } ] });
 
 AFTER("pla3_rafa-marit", { show: ["marit", "rafa"],
   full: ["At the back of Dome 2 {marit} is eating {rafa}'s biscuit with enormous dignity.",

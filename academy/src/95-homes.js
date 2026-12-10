@@ -343,7 +343,7 @@ homes.finish = (api) => {
       defineScene("home_" + id + "_" + ep, { steps: [{ text: line(e) }, { jump: entry }, ...st] });
       scenes[ep] = wrapOf(id, "home_" + id + "_" + ep, "talkw_home_" + id + "_" + ep);
     }
-    defineScene("home_plain_" + id, { steps: [{ text: line(e) }, ...(e.plain || [{ think: "I'll let [[" + id + "|them]] have the evening." }]), { time: 2 }] });
+    defineScene("home_plain_" + id, { steps: [{ text: line(e) }, ...(e.plain || [{ think: "I'll let [[" + id + "|them]] have the evening." }]), { talk: true, time: 2 }] });
     const pick = (s) => {
       if (!MET(id, s)) return "home_unmet";
       const k = talkScene(id, s), ep = k && k.slice(("talk_" + id + "_").length);

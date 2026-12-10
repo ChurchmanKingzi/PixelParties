@@ -151,9 +151,9 @@ function TALK(id, ep, o) {
     { label: "again" },
     // ab Tag 2: beim ersten Wiedersehen die Zeile der Stufe, danach reihum Smalltalk und Tipps (SMALL5[id], je Figur unten; Helfer aus 93-talk-g4.js)
     ...(ep !== "post_placement" && SMALL5[id] && SMALL5[id].length && G45.SMALLRUN
-      ? [{ when: (s) => !!s.flags[k + "_a1"], jump: "small" }, ...LN(id, o.again), { flag: k + "_a1" }, { time: 2 }, { end: true },
+      ? [{ when: (s) => !!s.flags[k + "_a1"], jump: "small" }, ...LN(id, o.again), { flag: k + "_a1" }, { talk: true, time: 2 }, { end: true },
          { label: "small" }, ...G45.SMALLRUN(id, (st) => LN(id, st), SMALL5[id])]
-      : [...LN(id, o.again), { time: 2 }])
+      : [...LN(id, o.again), { talk: true, time: 2 }])
   ] });
 }
 // Stufe ohne Truth or Dare: welche Szene die Figur ohne die Nacht am Feuer spielen würde
@@ -164,7 +164,7 @@ function TOD(id, eps, lines) {
   if (lines) steps.push({ when: (s) => !!s.flags["met_" + id] && !s.flags[seen], jump: "tod" });
   for (const e of eps) steps.push({ when: (s) => BASE(id, s) === "talk_" + id + "_" + e, scene: "talk_" + id + "_" + e });
   steps.push({ end: true });
-  if (lines) steps.push({ label: "tod" }, VIEW, ...LN(id, lines), { flag: seen }, { time: 3 });
+  if (lines) steps.push({ label: "tod" }, VIEW, ...LN(id, lines), { flag: seen }, { talk: true, time: 3 });
   scene(k, { steps });
 }
 const RANK = (s) => { const p = PLACEMENT(s); return p.rank ? String(p.rank) : "somewhere near the bottom"; };

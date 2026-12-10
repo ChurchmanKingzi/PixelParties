@@ -278,6 +278,7 @@ function cmpMakeRunner(io) {
   // Sprungmarke oder dem nächsten Duell), wird schon zu Beginn des Duells gebucht. So steht die Uhr beim Verlassen des Duells
   // bereits auf der neuen Zeit, statt erst nach dem Gespräch danach weiterzuspringen. Der vorgezogene Schritt zählt dann nicht doppelt.
   const timeAhead = new Map(), timeDone = new Set();
+  let curKind = null;   // Art des Zeitschritts, der gerade läuft (timeKind)
   function duelTimeStep(steps, i) {
     for (let j = i + 1; j < steps.length; j++) {
       const s = steps[j]; if (!s) continue;
@@ -285,6 +286,23 @@ function cmpMakeRunner(io) {
       if (s.time) return s.when == null ? s : null;
     }
     return null;
+  }
+  // Zeitschritt: Gesprächszeit oder ausdrückliche Zeit? (Spielgestalter 10.12.2026: „Wenn eine Szene explizit Zeit vergehen lässt, auch wenn
+  // es nur 5 Minuten sind, soll diese explizite Zeit kosten.“) 'step' = pauschale Gesprächszeit, die _tail.html (playTalk) in angestoßenen
+  // Gesprächen nach Länge deckelt; 'explicit' = Zeit, die die Szene vergehen lässt, kostet immer voll. Pauschal sind: Schritte mit talk: true
+  // (die Gesprächsbausteine in 93-talk-*, 94-town-0 TOPIC …) und ein reiner Zeitschritt am Ende seines Zweigs (danach nur noch Flags,
+  // Sprünge, Ende), dem zuletzt Rede, Gedanke oder eine Wahl voranging. Ausdrücklich ist alles andere: Zeit mitten im Ablauf (danach geht es
+  // weiter: „{ time: 50 }, N("You weigh, knead …")“), Zeit nach einer Erzählzeile („You spend five minutes …“, { time: 5 }) und Zeit an
+  // einer Zeile selbst.
+  const CONTENT = (x) => !!(x && (x.text || x.say || x.think || x.choice || x.duel || x.scene || x.fx || x.bg !== undefined));
+  function timeKind(steps, i){
+    const st = steps[i];
+    if (st.talk) return 'step';
+    if (st.text || st.say || st.think) return 'explicit';
+    for (let j = i + 1; j < steps.length; j++) { const x = steps[j]; if (!x) continue; if (x.label || x.end || x.jump || x.goto) break; if (CONTENT(x)) return 'explicit'; }
+    for (let j = i - 1; j >= 0; j--) { const x = steps[j]; if (!x) continue; if (x.label) break;
+      if (x.choice || x.say || x.think) return 'step'; if (x.text) return 'explicit'; if (CONTENT(x)) return 'step'; }
+    return 'step';
   }
   async function runSteps(steps) {
     if (!Array.isArray(steps)) return null;
@@ -296,6 +314,7 @@ function cmpMakeRunner(io) {
       if (!step) { i++; continue; }
       if (step.when != null && !cmpCond(io.state(), step.when)) { if (io.skipped) io.skipped(step); i++; continue; }
       if (step.duel) { const ts = duelTimeStep(steps, i); if (ts) timeAhead.set(step, ts); else timeAhead.delete(step); }
+      curKind = step.time ? timeKind(steps, i) : null;
       const res = await runStep(step);
       if (ends(res)) return res;
       if (res && res.jump) {
@@ -381,7 +400,7 @@ function cmpMakeRunner(io) {
     if (step.run) io.mutate(s => { try { step.run(s, io); } catch (e) { console.error('[Kampagne] run() warf:', e); } });
 
     // ── Zeit ──
-    if (step.time) { if (timeDone.has(step)) timeDone.delete(step); else io.addTime(step.time); }
+    if (step.time) { const k = curKind || 'explicit'; if (timeDone.has(step)) timeDone.delete(step); else io.addTime(step.time, k); }
 
     // ── Ausgabe ──
     if (step.text || step.say || step.think) {
@@ -401,7 +420,8 @@ function cmpMakeRunner(io) {
         const chosen = opts[pick];
         if (io.skipped) step.choice.forEach(o => { if (o && o !== chosen) io.skipped(o); });   // nicht gewählte Zweige: ihre Zeilen fallen weg
         if (chosen) {
-          if (chosen.time) io.addTime(chosen.time);
+          if (io.ixChoice) io.ixChoice(chosen);   // Kleine Aktionen kosten keine Zeit (_tail.html, ix): Shop-Themen zählen nicht
+          if (chosen.time) io.addTime(chosen.time, chosen.talk ? 'step' : 'explicit');
           if (chosen.flag) io.mutate(s => { s.flags[chosen.flag] = true; });
           if (chosen.steps) { const r = await runSteps(chosen.steps); if (ends(r)) return r; }
           if (chosen.goto) return { jump: chosen.goto };

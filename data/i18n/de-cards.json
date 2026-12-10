@@ -5312,7 +5312,7 @@
 },
 "Terror": {
 "name": "Schrecken",
-"effect": "1) Hat ein Spieler während seines Zuges insgesamt 7 Karten oder Effekte mit verschiedenen Namen abgehandelt, geht sein Zug sofort in die Endphase über.\n2) Hat ein Spieler während seines Zuges insgesamt 6 Karten oder Effekte mit verschiedenen Namen abgehandelt, geht sein Zug sofort in die Endphase über.\n3) Hat ein Spieler während seines Zuges insgesamt 5 Karten oder Effekte mit verschiedenen Namen abgehandelt, geht sein Zug sofort in die Endphase über."
+"effect": "1) Hat ein Spieler während seines Zuges insgesamt 7 Karten oder Effekte mit verschiedenen Namen aktiviert und abgehandelt, geht sein Zug sofort in die Endphase über.\n2) Hat ein Spieler während seines Zuges insgesamt 6 Karten oder Effekte mit verschiedenen Namen aktiviert und abgehandelt, geht sein Zug sofort in die Endphase über.\n3) Hat ein Spieler während seines Zuges insgesamt 5 Karten oder Effekte mit verschiedenen Namen aktiviert und abgehandelt, geht sein Zug sofort in die Endphase über."
 },
 "Test Dummy": {
 "name": "Testpuppe",

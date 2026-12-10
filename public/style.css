@@ -7902,9 +7902,33 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   50% { opacity: 1; filter: drop-shadow(2px 0 0 #6d9bf8) drop-shadow(-2px 0 0 #6d9bf8) drop-shadow(0 2px 0 #6d9bf8) drop-shadow(0 -2px 0 #6d9bf8); }
 }
 
-@keyframes terrorPulse {
-  0%, 100% { transform: scale(1); opacity: 0.85; }
-  50% { transform: scale(1.25); opacity: 1; filter: brightness(1.3); }
+/* ── TERROR-PLAKETTE (app-fx-95.jsx, Spielgestalter 10.12.2026) ──────
+   Pixel-Tafel am unteren Rand der Terror-Karte: gezählte Namen / Schwelle
+   und eine Segmentleiste. Fehlt nur noch ein Name, blinken Rahmen und
+   nächstes Segment hart (steps), kein weiches Pulsieren. */
+.pp-terror-plakette {
+  position: absolute;
+  left: 50%;
+  bottom: 2%;
+  transform: translateX(-50%);
+  z-index: 6;
+  pointer-events: auto;
+  cursor: url("/cursor-arrow.png?v=4") 2 2, default;
+  line-height: 0;
+}
+.pp-terror-plakette .pp-terror-blink { animation: ppTerrorBlink .5s steps(1) infinite; }
+.pp-terror-plakette .pp-terror-neu { opacity: 0; animation: ppTerrorNeu .6s steps(1) 1; }
+@keyframes ppTerrorNeu {
+  0% { opacity: 1; }
+  17% { opacity: 0; }
+  33% { opacity: 1; }
+  50% { opacity: 0; }
+  67% { opacity: 1; }
+  83% { opacity: 0; }
+}
+@keyframes ppTerrorBlink {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
 }
 
 @keyframes nomuSparkle {

@@ -21858,7 +21858,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "1) After a player has resolved a total of 7 cards or effects with different names during their turn, their turn immediately moves to the End Phase.\n2) After a player has resolved a total of 6 cards or effects with different names during their turn, their turn immediately moves to the End Phase.\n3) After a player has resolved a total of 5 cards or effects with different names during their turn, their turn immediately moves to the End Phase.",
+    "effect": "1) After a player has activated and resolved a total of 7 cards or effects with different names during their turn, their turn immediately moves to the End Phase.\n2) After a player has activated and resolved a total of 6 cards or effects with different names during their turn, their turn immediately moves to the End Phase.\n3) After a player has activated and resolved a total of 5 cards or effects with different names during their turn, their turn immediately moves to the End Phase.",
     "archetype": "",
     "setID": "PP MBS1",
     "banned": "",

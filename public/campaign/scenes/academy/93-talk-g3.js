@@ -158,9 +158,9 @@ const SMALL = (id, extra) => ({ say: id, text: (s) => { const xs = (extra || [])
 const MEETS = {}, DESC = {}, INTRO = {};
 const OPEN = (id, ep, intro) => { INTRO[id + "_" + ep] = intro || []; return [VIEW, { when: F("talk_" + id + "_" + ep + "_seen"), jump: "again" }, ...(intro || []), { when: NEW(id), jump: "meet" }, { label: "main" }]; };
 const SHOWN = (id, ep) => (s) => (INTRO[id + "_" + ep] || []).some(st => st && st.text && (typeof st.when !== "function" || st.when(s)));
-const CLOSE = (id, ep, o) => { o = o || {}; return [{ flag: "talk_" + id + "_" + ep + "_seen" }, { time: o.time || 5 }, { end: true },
+const CLOSE = (id, ep, o) => { o = o || {}; return [{ flag: "talk_" + id + "_" + ep + "_seen" }, { talk: true, time: o.time || 5 }, { end: true },
   { label: "meet" }, ...(o.desc && DESC[id] ? [{ when: NOT(SHOWN(id, ep)), text: DESC[id] }] : []), ...MEETS[id], { jump: "main" },
-  { label: "again" }, ...(o.again || [SMALL(id, o.lines)]), { time: 2 }]; };
+  { label: "again" }, ...(o.again || [SMALL(id, o.lines)]), { talk: true, time: 2 }]; };
 // Tag 1: Wiederholung in derselben Stufe (kein Vorrat, nur die Zeilen der Szene, abwechselnd)
 const AGAIN1 = (id, ...lines) => [SMALL1(id, lines)];
 const SMALL1 = (id, lines) => ({ say: id, text: (s) => { const xs = lines.map(x => typeof x === "string" ? { t: x } : x).filter(x => !x.w || x.w(s)); const x = xs[Math.floor(s.minutes / 15) % xs.length]; return typeof x.t === "function" ? x.t(s) : x.t; } });
