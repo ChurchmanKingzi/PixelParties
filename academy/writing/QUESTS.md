@@ -89,7 +89,7 @@ Grundlage: jede Quest auf das geprüft, was sie braucht und im Code noch **nicht
 ### Grundlagen (vor allen Quests)
 1. ~~**Eigene Decks für Nebenfiguren** (Todo 1)~~ erledigt 10.12.2026; Augustin spielt „Town and Gown“, Vigo behält Arthor und Toras.
 2. **Skill-System** samt Skill-Menü, `skillFx` und den **Decks im Campus Store**.
-3. **Mondkalender** (klein): Mondphase je Tag neben dem Wetter, Vollmond Tag 62, Umlauf 29,5 Tage. Gebraucht von Dmitri und Trixie.
+3. ~~**Mondkalender**~~ erledigt 10.12.2026: `academy/src/moon.js`, `STORY.moon` (Phase je Tag, Vollmond Tag 62, Umlauf 29,5 Tage; Vollmonde 3, 33, 62, 92, 121, 151, 180, Neumonde 18, 47, 77, 106, 136, 165). **Keine Anzeige** (Spielgestalter 10.12.2026): nur im Hintergrund bekannt, Figuren können ihn nennen. Gebraucht von Dmitri und Trixie.
 
 ### Gruppe 1 – nur Szenen und quest-eigene kleine Mechaniken (20)
 Innerhalb der Gruppe zuerst, was ein **Zeitfenster** hat: Nathan (Start nur vor Tag 26, er ist in jedem Lauf Opfer), Mikoto (Start bis etwa Tag 70) und die **Wirte** Sunny und Inya (brauchen Visitor-Fassungen).
@@ -1026,7 +1026,7 @@ Innerhalb der Gruppe zuerst, was ein **Zeitfenster** hat: Nathan (Start nur vor 
     - In klaren Nächten leuchtet er im Mondlicht so hell, dass man ihn vom Campus aus am Vulkanhang sieht, wie eine Sturmlaterne in den **Whistling Pines** (Karte `pine_cliffs`, oberhalb der Pine Stair).
     - Er ist nur bei Mond und klarem Himmel zu sehen, nie bei Wolken oder Neumond. Das ergibt einen Wetter- und Mondplan.
   - **1. Das Licht (Auslöser).**
-    - **Kein festes Datum** (Spielgestalter 10.12.2026): sobald Rowan die nötige Zuneigung bei ihr hat (Friendly), in der **ersten passenden Nacht** (Mond und klarer Himmel; Trixie am Abend draußen: Lagerfeuer-Baumstämme oder Commons Beach). Der **Mondkalender läuft vom Spielbeginn an im Hintergrund** mit (Mondphase je Tag, mit dem Wetter zusammen). Anker: Die Bibel setzt den Vollmond schon auf Tag 62 (Harvest Moon Night Market); bei 29,5 Tagen je Umlauf liegen die Vollmonde also um Tag 3, 33, 62, 92, 121 … [NEU] Mondphase in `weather.js` (heute nur ein Mond-Symbol bei klarer Nacht); Selenes und Dmitris Mondphasen-Decks (Lunatic) können sich darauf beziehen (Selene „always knows what the real moon is doing“).
+    - **Kein festes Datum** (Spielgestalter 10.12.2026): sobald Rowan die nötige Zuneigung bei ihr hat (Friendly), in der **ersten passenden Nacht** (Mond und klarer Himmel; Trixie am Abend draußen: Lagerfeuer-Baumstämme oder Commons Beach). Der **Mondkalender läuft vom Spielbeginn an im Hintergrund** mit (Mondphase je Tag, mit dem Wetter zusammen). Anker: Die Bibel setzt den Vollmond schon auf Tag 62 (Harvest Moon Night Market); bei 29,5 Tagen je Umlauf liegen die Vollmonde also um Tag 3, 33, 62, 92, 121 … Mondphase: `STORY.moon` (`moon.js`, ohne Anzeige; `STORY.moon.visible(s)` = Nacht, kein Neumond, klarer Himmel); Selenes und Dmitris Mondphasen-Decks (Lunatic) können sich darauf beziehen (Selene „always knows what the real moon is doing“).
     - Trixie zeigt mitten im Satz den Hang hinauf: „That's not a lantern. It's *flapping*.“
     - Die anderen sehen nur einen Lichtpunkt. Hedda, ihre engste Vertraute und selbst eine Beobachterin mit Zählbuch, tut es als Quatsch ab: ein Insekt, das man von hier sieht, müsste so groß wie eine Tür sein; das ist die Laterne eines Wanderers. Freya macht einen trockenen Witz.
     - Trixie lacht mit und hört nicht auf hinzusehen.
