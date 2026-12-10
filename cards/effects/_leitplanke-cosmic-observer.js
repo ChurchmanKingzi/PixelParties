@@ -34,6 +34,8 @@
 //      Gatherer zieht erst danach. Ziel: Zugende mit genau 1 Counter auf 1 Kreatur.
 //
 //  Nachträge des Deck-Designers (10.12.2026):
+//   H  Token-Schaden am Rundenende (wir wählen das Ziel des Gegners): immer ein Held — erst ein Kill, sonst der mit
+//      den wenigsten HP; Kreaturen nur, wenn kein Held wählbar ist. Gilt auch für die Gerrymander-Rechnung (Regel 2).
 //   J  The Sacred Jewel erst, wenn alle anderen Zieh- und Such-Effekte erschöpft sind, und so spät wie möglich
 //      (jede Analyzer/Gatherer-Kreatur bekommt +1 Counter, wenn der Gegner zieht): nur im Zugschluss-Durchgang
 //      der CPU (`engine._cpuZugSchluss`, nach Main Phase 2, vor Cooldin) und erst mit ≥ 2 solchen Kreaturen
@@ -326,13 +328,19 @@ function schadensZiele(engine, t) {
   }
   return out.filter(z => z.hp > 0);
 }
-/** Ziel-Politik für einen Token-Treffer: Helden-Kill > Kreatur-Kill (wertvollste) > Held mit den wenigsten HP. */
+/**
+ * Ziel-Politik für einen Token-Treffer (Nachtrag H, Spielgestalter 10.12.2026: „Wenn du am Rundenende Schaden über
+ * Invader-Tokens zufügen kannst, priorisiere immer Heroes"): immer ein Held — erst einer, den der Treffer tötet,
+ * sonst der mit den wenigsten HP. Eine Kreatur nur, wenn kein Held wählbar ist (dann die wertvollste, die stirbt).
+ */
 function tokenZiel(ziele, dmg) {
-  const heldKill = ziele.filter(z => z.hero && z.hp <= dmg).sort((a, b) => b.hp - a.hp)[0];
-  if (heldKill) return heldKill;
-  const kreaturKill = ziele.filter(z => !z.hero && z.hp <= dmg).sort((a, b) => (b.wert - a.wert) || (b.hp - a.hp))[0];
-  if (kreaturKill) return kreaturKill;
-  return ziele.filter(z => z.hero).sort((a, b) => a.hp - b.hp)[0] || ziele.sort((a, b) => a.hp - b.hp)[0] || null;
+  const helden = ziele.filter(z => z.hero);
+  if (helden.length > 0) {
+    return helden.filter(z => z.hp <= dmg).sort((a, b) => b.hp - a.hp)[0]
+      || helden.sort((a, b) => a.hp - b.hp)[0];
+  }
+  return ziele.filter(z => z.hp <= dmg).sort((a, b) => (b.wert - a.wert) || (b.hp - a.hp))[0]
+    || ziele.sort((a, b) => a.hp - b.hp)[0] || null;
 }
 /**
  * Wirksamer Schaden (Überschuss zählt nicht) bei `r` Strafen, davon die ersten `d` als Abwurf.
@@ -551,11 +559,11 @@ function ziel(engine, pi, { validTargets, config } = {}) {
     if (t == null || t === pi) return undefined;
     const grave = areaAktiv(engine, GRAVEYARD);
     const mehr = (engine.gs.players[t]?.discardPile || []).length > (engine.gs.players[pi]?.discardPile || []).length;
-    const z = tokenZiel(schadensZiele(engine, t), TOKEN_SCHADEN + (grave && mehr ? 50 : 0));
-    if (!z) return undefined;
-    const e = z.hero
-      ? validTargets.find(v => v.type === 'hero' && v.heroIdx === z.hi)
-      : eintragFuer(validTargets, z.inst);
+    // Nur wählbare Ziele (ein immuner/unantastbarer Held fehlt in der Liste — dann der nächste Held).
+    const eintrag = (z) => (z.hero ? validTargets.find(v => v.type === 'hero' && v.heroIdx === z.hi) : eintragFuer(validTargets, z.inst));
+    const waehlbar = schadensZiele(engine, t).filter(z => eintrag(z));
+    const z = tokenZiel(waehlbar, TOKEN_SCHADEN + (grave && mehr ? 50 : 0));
+    const e = z && eintrag(z);
     return e ? [e.id] : undefined;
   }
   return undefined;

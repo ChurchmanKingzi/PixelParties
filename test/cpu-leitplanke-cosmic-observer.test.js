@@ -223,3 +223,21 @@ test('Nachtrag A: Alice trifft gegnerische Karten mit Change Countern zuerst', (
   viel.counters.changeCounter = 0; wenig.counters.changeCounter = 0;
   assert.equal(Leitplanken.ziel(e, 0, { validTargets: ziele, config: cfg(10) }), undefined, 'ohne Counter: keine Meinung');
 });
+
+test('Nachtrag H: Token-Schaden am Rundenende trifft immer einen Helden', () => {
+  const e = attrappe();
+  e.gs.players[1].heroes = [held('Gegner A', 300), held('Gegner B', 120), held('Gegner C', 0)];
+  const schwach = kreatur(e, GATHERER, { owner: 1, heroIdx: 0, zoneSlot: 0 });
+  schwach.counters.currentHp = 10;
+  const ziele = [
+    { id: 'h0', type: 'hero', owner: 1, heroIdx: 0 },
+    { id: 'h1', type: 'hero', owner: 1, heroIdx: 1 },
+    { id: 'k1', type: 'equip', owner: 1, heroIdx: 0, slotIdx: 0, cardInstance: schwach },
+  ];
+  const cfg = { title: TOKEN };
+  assert.deepEqual(Leitplanken.ziel(e, 0, { validTargets: ziele, config: cfg }), ['h1'], 'Kreatur-Kill möglich, trotzdem der Held');
+  e.gs.players[1].heroes[1].hp = 40;
+  assert.deepEqual(Leitplanken.ziel(e, 0, { validTargets: ziele, config: cfg }), ['h1'], 'Helden-Kill');
+  assert.deepEqual(Leitplanken.ziel(e, 0, { validTargets: ziele.filter(z => z.id !== 'h1'), config: cfg }), ['h0'],
+    'nicht wählbarer Held: der nächste Held, nicht die Kreatur');
+});
