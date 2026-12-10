@@ -16912,10 +16912,19 @@ function aktionAblehnen(room, pi, aktion, grund) {
 // offen ist (Jun-ho: Jiggles zwischen Garius' Galeriewahl und der Platzierung). Die Socket-Handler starten die Spielwege ohne zu warten;
 // nur hier ist ihr Ende sichtbar. Die CPU ruft dieselben Funktionen (Zaehler schadet ihr nicht, das Tor fragt nur Socket-Absender).
 // Am Ende des aeussersten Spielwegs zusaetzlich die Effektgrenze, falls noch Aufgeschobenes wartet (siehe `effektgrenzeNachAktion`).
-function mitAktionsMarke(fn) {
+function mitAktionsMarke(fn, { zugEndeSperre = true } = {}) {
   return async function aktionMitMarke(room, pi, ...rest) {
     const engine = room?.engine;
     if (!engine || typeof pi !== 'number' || engine._fastMode || engine._inMctsSim) return fn(room, pi, ...rest);
+    // ★ ZUGENDE STEHT AN (Tester-Befund 10.12.2026, Terror Lv1): Hat ein Effekt das sofortige Zugende verlangt (Terror-Schwelle, Doom Prophecy,
+    // Revenge … — Marke `_terrorForceEndTurn`), wartet der Server noch, bis die laufende Aufloesung ruht (sendGameState, +500 ms). In dieser
+    // Luecke durfte der Spieler eine NEUE Karte/Aktion beginnen — die CPU tat es sofort: nach dem 7. Namen loeste sie noch einen 8. auf.
+    // Neue Aktionen (aeusserste Ebene) werden deshalb abgewiesen; was schon laeuft, laeuft zu Ende.
+    const gs = room.gameState;
+    if (zugEndeSperre && !(engine._aktionsTiefe > 0) && gs && !gs.result
+        && (gs._terrorForceEndTurn === pi || (gs._terrorProcessing && gs.activePlayer === pi))) {
+      return aktionAblehnen(room, pi, fn.name || 'aktion', 'turn_end');
+    }
     const z = engine._laufendeAktionen || (engine._laufendeAktionen = {});
     z[pi] = (z[pi] || 0) + 1;
     engine._aktionsTiefe = (engine._aktionsTiefe || 0) + 1;
@@ -16965,7 +16974,7 @@ doPlaySpell = mitAktionsMarke(doPlaySpell);
 doPlayArtifact = mitAktionsMarke(doPlayArtifact);
 doUsePotion = mitAktionsMarke(doUsePotion);
 doUseArtifactEffect = mitAktionsMarke(doUseArtifactEffect);
-doConfirmPotion = mitAktionsMarke(doConfirmPotion);
+doConfirmPotion = mitAktionsMarke(doConfirmPotion, { zugEndeSperre: false });   // bestaetigt eine schon begonnene Potion
 /* eslint-enable no-func-assign */
 
 // ───────────────────────────────────────────────────────────────
