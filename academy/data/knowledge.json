@@ -21326,7 +21326,7 @@
   "camille_deck": {
    "who": "camille",
    "cat": "deck",
-   "text": "Plays Heal Burn (barely plays).",
+   "text": "Plays Night Shift (gentle heals, bandages and a Howitzer she forgets to fire).",
    "deep": false,
    "how": "Deck talk (flag deck_known_camille).",
    "sources": []
@@ -28104,7 +28104,7 @@
   "ophelia_deck": {
    "who": "ophelia",
    "cat": "deck",
-   "text": "Plays Last Day (Damus, Armageddon, Ifrit: one explosive turn).",
+   "text": "Plays Last Day (Damus, Ifrit and Armageddon: a few quiet turns, then one explosive turn).",
    "deep": false,
    "how": "Deck talk (flag deck_known_ophelia).",
    "sources": []
@@ -52978,7 +52978,7 @@
   "merrick_deck": {
    "who": "merrick",
    "cat": "deck",
-   "text": "Plays Unsorted (whatever came out of last week's best box: Guardian Beasts, Leadership and a lot of hope).",
+   "text": "Plays Unsorted (whatever came out of last month's best box: odd Guardian Beasts, Slippery Creatures, Steam Dwarves, junk Artifacts and a lot of hope).",
    "deep": false,
    "how": "Deck talk (flag deck_known_merrick).",
    "sources": []
@@ -53602,7 +53602,7 @@
   "dunstan_deck": {
    "who": "dunstan",
    "cat": "deck",
-   "text": "Plays Good Wood Takes Time (Steam Dwarf builders).",
+   "text": "Plays Good Wood Takes Time (Steam Dwarf builders under Layn: a pile of planks until it is a ship).",
    "deep": false,
    "how": "Deck talk (flag deck_known_dunstan).",
    "sources": []
@@ -53730,7 +53730,7 @@
   "kerensa_deck": {
    "who": "kerensa",
    "cat": "deck",
-   "text": "Plays All Goods Declared (Spell Industrialization).",
+   "text": "Plays All Goods Declared (Pollution Spells with Arthor and Nomu: every turn a levy, every Spell a card from your hand).",
    "deep": false,
    "how": "Deck talk (flag deck_known_kerensa).",
    "sources": []
@@ -53858,7 +53858,7 @@
   "jory_deck": {
    "who": "jory",
    "cat": "deck",
-   "text": "Plays Locked Shed (Guardians of the Treasure Cave).",
+   "text": "Plays Locked Shed (small guards and shields, and a Chancellor who bills you for every quiet turn).",
    "deep": false,
    "how": "Deck talk (flag deck_known_jory).",
    "sources": []
@@ -54234,7 +54234,7 @@
   "finnian_deck": {
    "who": "finnian",
    "cat": "deck",
-   "text": "Plays Good Boys (dogs, well away from any hive).",
+   "text": "Plays Good Boys (a loyal, wingless dog pack, well away from any hive).",
    "deep": false,
    "how": "Deck talk (flag deck_known_finnian).",
    "sources": []

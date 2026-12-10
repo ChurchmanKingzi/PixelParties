@@ -21312,7 +21312,7 @@
     "room": "A small room above the infirmary",
     "romance": false,
     "romanceLater": true,
-    "deck": "Heal Burn (barely plays)",
+    "deck": "Night Shift (gentle heals, bandages and a Howitzer she forgets to fire)",
     "look": "Long soft brown waves gathered in two loose bunches and escaping a small pink clip, a white nurse's uniform with a white cap marked with a small green cross, and warm amber-brown eyes with a night shift's shadows under them. She wears comfortable clogs and a fine chain at her throat. She smells faintly of antiseptic and lavender hand cream.",
     "voice": "Gentle, practical and unhurried, with a Port Solenne accent; she explains what she is doing as she does it and has a tired, kind, medical sense of humor. When she is worried she becomes very calm and very exact. RARE habit (once in a scene at most; most scenes go without it): asking when someone last ate — and not accepting the first answer.",
     "lines": [
@@ -24768,7 +24768,7 @@
     "room": "Rare Hall, third floor",
     "romance": false,
     "romanceLater": true,
-    "deck": "Last Day (Damus, Armageddon, Ifrit: one explosive turn)",
+    "deck": "Last Day (Damus, Ifrit and Armageddon: a few quiet turns, then one explosive turn)",
     "look": "Often taken for a boy at first glance: short choppy dark-blond hair she cuts with kitchen scissors, a sharp jaw, a red jacket with the sleeves shoved to the elbow and its blue collar unbuttoned, hands on her hips. She stands square, looks straight at people and frowns while she listens. There is nothing of her sister's ribbons about her except the same sky-blue eyes.",
     "voice": "Blunt, practical and flat: she says the necessary thing in the fewest words and expects it to be acted on. No irony at all — she takes every remark at face value, answers jokes as if they were statements, and gets visibly irritated when people laugh at what she thinks was a plain fact. Her temper is quick and short-lived. RARE habit (once in a scene at most; most scenes go without it): 'Meaning what?' when she suspects a joke has gone past her.",
     "lines": [
@@ -35644,7 +35644,7 @@
     "dorm": null,
     "room": "A narrow house on the north side of the Market Square, every room stacked with unopened crates (market__8)",
     "romance": false,
-    "deck": "Unsorted (whatever came out of last week's best box: Guardian Beasts, Leadership and a lot of hope)",
+    "deck": "Unsorted (whatever came out of last month's best box: odd Guardian Beasts, Slippery Creatures, Steam Dwarves, junk Artifacts and a lot of hope)",
     "look": "Barrel-chested and red-faced, in a red waistcoat with brass buttons, a flat cap and a brass speaking trumpet on a cord that he never once needs. A fat ledger bound with string lives under his arm.",
     "voice": "An auctioneer's patter that never quite stops: rhymes, prices, 'my friend' to everyone, every sentence pitched to reach the far side of the square. RARE habit (once in a scene at most; most scenes go without it): a sudden whisper, as if the whole square should not hear the next bit",
     "lines": [
@@ -36065,7 +36065,7 @@
     "dorm": null,
     "room": "Dunstan's house in the Shipyard (shipyard__4), next to his shop",
     "romance": false,
-    "deck": "Good Wood Takes Time (Steam Dwarf builders)",
+    "deck": "Good Wood Takes Time (Steam Dwarf builders under Layn: a pile of planks until it is a ship)",
     "look": "Broad and bandy-legged, with a gray stubble beard, a flat cap gone shiny at the peak, a navy jersey under a canvas apron full of wood shavings, and a carpenter's pencil behind one ear.",
     "voice": "Slow, Cornish and grudging; he talks about wood the way other men talk about the weather and answers personal questions with measurements. Under the grumbling he is soft about anything built by hand. RARE habit (once in a scene at most; most scenes go without it): knocking on a plank to hear what it says.",
     "lines": [
@@ -36122,7 +36122,7 @@
     ],
     "duel": {
      "skill": 4,
-     "style": "Builds slowly: Steam Dwarves, Leadership and Mystery Boxes, a board that looks like a pile of planks until it is a ship.",
+     "style": "Builds slowly: Steam Dwarves, Leadership and Mystery Boxes, a board that looks like a pile of planks until the Engineers set on the cannons and it is a ship.",
      "tilt": "Being reminded of the Harbor Cup. He plays too carefully afterward."
     },
     "bonds": {
@@ -36180,7 +36180,7 @@
     "dorm": null,
     "room": "Kerensa's house in the Shipyard (shipyard__12)",
     "romance": false,
-    "deck": "All Goods Declared (Spell Industrialization)",
+    "deck": "All Goods Declared (Pollution Spells with Arthor and Nomu: every turn a levy, every Spell a card from your hand)",
     "look": "Tall and straight-backed, black hair in a tight bun skewered with a pencil, a navy customs coat with brass buttons she polishes on Sundays, half-moon glasses on a chain and a brass spring balance clipped to her belt.",
     "voice": "Precise, unhurried and faintly amused; she gives weights to the gram and treats every object as a declaration. Her kindness arrives disguised as procedure. RARE habit (once in a scene at most; most scenes go without it): weighing something nobody asked her to weigh.",
     "lines": [
@@ -36236,7 +36236,7 @@
     ],
     "duel": {
      "skill": 6,
-     "style": "Everything accounted for: Alchemy and Mana Mining levy a tax every turn, the Clock Tower keeps time, and she always knows your hand size.",
+     "style": "Everything accounted for: Alchemy and Mana Mining levy a tax every turn, the Clock Tower keeps time, Pollution Spewers collect on every token she clears, and Arthor makes sure she always knows your hand size.",
      "tilt": "An opponent who will not say what they are playing."
     },
     "bonds": {
@@ -36294,7 +36294,7 @@
     "dorm": null,
     "room": "The Blue Boatshed on the Cove Path (cove_path__0): the loft over the locked boats",
     "romance": false,
-    "deck": "Locked Shed (Guardians of the Treasure Cave)",
+    "deck": "Locked Shed (small guards and shields, and a Chancellor who bills you for every quiet turn)",
     "look": "Long and stooped like a heron, clean-shaven but for a white mustache, in a blue fisherman's smock faded to the exact color of his shed, a red knitted cap, and an empty key hook on his belt.",
     "voice": "Dry, slow Cornish like his brother's but with none of the stories: he says less than he means and lets the silences do the rest. RARE habit (once in a scene at most; most scenes go without it): patting the empty hook where a key used to hang.",
     "lines": [
@@ -36351,7 +36351,7 @@
     ],
     "duel": {
      "skill": 3,
-     "style": "Everything guarded, nothing risked: Guardian Beasts around every Hero, and he never attacks first.",
+     "style": "Everything guarded, nothing risked: small guards and shields around every Hero, and he never deals damage on his own turn. The waiting does it for him.",
      "tilt": "Any card from the sea. He goes quiet and plays worse."
     },
     "bonds": {
@@ -36620,7 +36620,7 @@
     "dorm": null,
     "room": "The Beekeeper's House in Honey Hollow (honey_hollow__0), the box room under the eaves",
     "romance": false,
-    "deck": "Good Boys (dogs, well away from any hive)",
+    "deck": "Good Boys (a loyal, wingless dog pack, well away from any hive)",
     "look": "Lanky, with a shock of red curls, a face full of freckles, a mustard jumper with the sleeves pulled down over his hands and leather gloves he never takes off, even to eat.",
     "voice": "Eager, quick and Irish, with a laugh that arrives early; he changes the subject whenever the hives come up and covers it with jokes about honey. RARE habit (once in a scene at most; most scenes go without it): stepping back half a pace when a bee goes past.",
     "lines": [
@@ -63478,390 +63478,135 @@
     "name": "Last Day",
     "owner": "ophelia",
     "heroes": [
-     "Kazena, the Storming Rebel",
      "Damus, the Prophet of Apocalypse",
-     "Pseudonia, the Skill Devourer"
+     "Tazune, the Angry Hot-Blood",
+     "Tempeste, the Weather Fairy"
     ],
     "main": [
      [
       4,
-      "Angry Cheese"
-     ],
-     [
-      4,
-      "Armageddon"
-     ],
-     [
-      4,
-      "Book of Doom"
+      "Summoning Magic"
      ],
      [
       2,
-      "Cactus Creature"
-     ],
-     [
-      4,
-      "Cloud Pillow"
-     ],
-     [
-      4,
-      "Cute Cheese"
-     ],
-     [
-      1,
-      "Dark Gear"
-     ],
-     [
-      1,
       "Frolake"
      ],
      [
-      4,
-      "Golden Bananas"
+      6,
+      "Toughness"
      ],
      [
       4,
       "Ifrit"
      ],
      [
+      3,
+      "Scavenging Crane"
+     ],
+     [
+      3,
+      "Pinaxolotl"
+     ],
+     [
       2,
-      "Juice"
+      "Golden Ladybug"
+     ],
+     [
+      4,
+      "Armageddon"
+     ],
+     [
+      3,
+      "Skull Carpet Bombing"
      ],
      [
       4,
       "Magnetic Glove"
      ],
      [
-      2,
-      "Noble Mummy Guards"
+      4,
+      "Cute Cheese"
      ],
      [
       4,
-      "Pure Advantage Camel"
+      "Angry Cheese"
      ],
      [
-      6,
-      "Summoning Magic"
-     ],
-     [
-      2,
-      "The Yeeting"
+      3,
+      "Snake Race Boat"
      ],
      [
       4,
-      "Treasure Chest"
+      "Cloud Pillow"
      ],
      [
-      4,
-      "Wealth"
-     ]
-    ],
-    "potions": [
-     [
-      2,
-      "Cloud in a Bottle"
+      3,
+      "Idol of Crestina"
      ],
      [
       1,
-      "Elixir of Immortality"
+      "Smug Coin"
      ],
      [
       2,
-      "Magnetic Potion"
+      "Homerun!"
+     ],
+     [
+      1,
+      "Tool Freezer"
+     ],
+     [
+      2,
+      "Burning Finger"
+     ],
+     [
+      1,
+      "Treasure Chest"
      ]
     ],
+    "potions": [],
     "types": {
-     "Kazena, the Storming Rebel": "Hero",
      "Damus, the Prophet of Apocalypse": "Hero",
-     "Pseudonia, the Skill Devourer": "Hero",
-     "Angry Cheese": "Artifact",
-     "Armageddon": "Spell (Destruction Magic)",
-     "Book of Doom": "Artifact",
-     "Cactus Creature": "Creature L0 (Surprise)",
-     "Cloud Pillow": "Artifact",
-     "Cute Cheese": "Artifact",
-     "Dark Gear": "Artifact",
-     "Frolake": "Creature L1",
-     "Golden Bananas": "Artifact",
-     "Ifrit": "Creature L2",
-     "Juice": "Artifact (Reaction)",
-     "Magnetic Glove": "Artifact",
-     "Noble Mummy Guards": "Creature L0 (Surprise)",
-     "Pure Advantage Camel": "Creature L1 (Surprise)",
+     "Tazune, the Angry Hot-Blood": "Hero",
+     "Tempeste, the Weather Fairy": "Hero",
      "Summoning Magic": "Ability",
-     "The Yeeting": "Artifact",
-     "Treasure Chest": "Artifact",
-     "Wealth": "Ability",
-     "Cloud in a Bottle": "Potion (Reaction)",
-     "Elixir of Immortality": "Potion",
-     "Magnetic Potion": "Potion"
+     "Frolake": "Creature L1",
+     "Toughness": "Ability",
+     "Ifrit": "Creature L2",
+     "Scavenging Crane": "Creature L0",
+     "Pinaxolotl": "Creature L0",
+     "Golden Ladybug": "Creature L0",
+     "Armageddon": "Spell (Destruction Magic)",
+     "Skull Carpet Bombing": "Spell (Destruction Magic, Summoning Magic, Surprise)",
+     "Magnetic Glove": "Artifact",
+     "Cute Cheese": "Artifact",
+     "Angry Cheese": "Artifact",
+     "Snake Race Boat": "Artifact (Equipment)",
+     "Cloud Pillow": "Artifact",
+     "Idol of Crestina": "Artifact (Reaction)",
+     "Smug Coin": "Artifact (Equipment)",
+     "Homerun!": "Artifact (Reaction)",
+     "Tool Freezer": "Artifact (Reaction)",
+     "Burning Finger": "Spell (Destruction Magic)",
+     "Treasure Chest": "Artifact"
     },
     "gist": {
-     "Armageddon": "Hits every target on the board, its caster included, and ends the turn. If no Hero is left standing, the player with more Creatures wins.",
-     "Ifrit": "Each Ifrit makes every Armageddon hit much harder; Ifrits ignore it.",
-     "Damus, the Prophet of Apocalypse": "Places an Ifrit each turn for free; Ifrits take no damage from your cards; Armageddon gets cheaper per Ifrit and does not touch him while an Ifrit stands.",
-     "Kazena, the Storming Rebel": "Draws back to seven every turn.",
-     "Pseudonia, the Skill Devourer": "Very sturdy; inherits the effects of fallen Heroes.",
-     "Cloud Pillow": "Halves damage to one of her targets; played before her own blast.",
-     "Angry Cheese": "Searches Armageddon.",
-     "Magnetic Glove": "Searches any card.",
-     "Book of Doom": "Gold for light hits on many targets.",
-     "Pure Advantage Camel": "Trap Creature and a body for the tie-break.",
-     "Noble Mummy Guards": "Trap Creature that bounces one of your Abilities.",
-     "Cactus Creature": "Trap Creature that moves a status.",
-     "The Yeeting": "Removes any non-Hero card.",
-     "Wealth": "Extra gold each turn."
+     "Armageddon": "Hits every target on the board, its caster included, for 50 plus 100 per Ifrit, then ends her turn; Damus behind an Ifrit and the Ifrits themselves are untouched.",
+     "Ifrit": "Each one adds 100 to every Armageddon; Damus places one a turn for free, and your cards cannot damage them.",
+     "Damus, the Prophet of Apocalypse": "Places an Ifrit from her hand each turn, shields the Ifrits from your damage and lowers Armageddon's level by one per Ifrit.",
+     "Cute Cheese": "Searches a Creature from her deck: the next Ifrit.",
+     "Tazune, the Angry Hot-Blood": "Ignores the first two hits from her own cards each turn, so she walks through her own Armageddon and Angry Cheese; her Destruction Magic readies the blast one Ifrit early.",
+     "Tempeste, the Weather Fairy": "Every hit on Ophelia's other Heroes is 100 smaller; nothing reduces the damage Tempeste herself takes, so she usually goes down in Ophelia's own blast.",
+     "Magnetic Glove": "Searches any card, once a turn: Ifrit, Armageddon, whatever is missing.",
+     "Skull Carpet Bombing": "Surprise: at the end of any turn in which she dealt no damage, 100 to everything you control."
     },
-    "plan": "For five or six turns Ophelia appears to do nothing: an Ifrit a turn, a Cloud Pillow, a searched card. Then Armageddon, made enormous by three Ifrits, takes every Hero off the table except Damus, twice if needed, and if everything dies the player with Creatures wins. An opponent who does not know the combo watches it assemble and loses on the spot. It needs Damus alive and active, the Ifrits on the board, and time; she has almost no way to defend any of the three early.",
+    "plan": "For a few turns Ophelia appears to do nothing at all: an Ifrit beside Damus each turn, a Cute Cheese or Magnetic Glove that fetches the next one, Angry Cheese for Armageddon, a face-down Surprise, a Frolake refilling her hand. Every quiet turn her Skull Carpet Bombing takes 100 off everything you control, and Tempeste takes 100 off every hit on Damus and Tazune. Then Armageddon, three Ifrits strong, hits the whole table for 350: Damus stands behind his Ifrits, Tazune shrugs it off, the Ifrits ignore it, Tempeste usually falls with your side, and your side is gone. She waits for the third Ifrit; Tazune's Destruction Magic lets her fire at two, and that is the turn she goes early when someone laughs or Victoria needs her. A fast Attack deck is her bad matchup: Damus has ordinary health, and once he falls the Ifrits lose their protection and the blast its discount. Burning Finger is her only answer to a lone Hero that survives the blast.",
     "looks": {
-     "early": "Damus and one Ifrit; nothing else happens.",
-     "mid": "Three Ifrits, Cloud Pillows on her other Heroes, one card she keeps touching.",
-     "late": "An empty table, Damus and the Ifrits standing."
+     "early": "Damus, Tazune and Tempeste, a Scavenging Crane or a Frolake, one Ifrit and a face-down card under Tazune; nothing is attacked.",
+     "mid": "Two or three Ifrits beside Damus, searched one by one; your Heroes a hundred lighter after every quiet turn.",
+     "late": "An empty table: Damus, Tazune and the Ifrits standing, Tempeste gray beside them."
     },
-    "profile": {
-     "opening": {
-      "best": "RUSH",
-      "good": "DISRUPT",
-      "trap": "SETUP",
-      "tell": "She places one Ifrit a turn and does nothing else at all.",
-      "why": "The whole combo is Damus's text: he has ordinary health and no protection yet, and every quiet turn you give her is one Ifrit nearer the end."
-     },
-     "midgame": {
-      "best": "DISRUPT",
-      "good": "RUSH",
-      "trap": "SETUP",
-      "tell": "Two Ifrits stand beside Damus and she has searched a card.",
-      "why": "Ifrits ignore damage but not Dark Gear or The Yeeting; each one removed shrinks the blast and raises its level, and a stolen Ifrit is a Creature for the tie-break."
-     },
-     "crisis": {
-      "best": "BALANCE",
-      "good": "DISRUPT",
-      "trap": "SETUP",
-      "tell": "Three Ifrits, Cloud Pillows on her side: Armageddon is next turn.",
-      "why": "Only health and shields survive it: heal, set Cloud in a Bottle and Homerun! on the right Heroes; anything attached this turn does not matter if no Hero is left."
-     },
-     "endgame": {
-      "best": "DISRUPT",
-      "good": "RUSH",
-      "trap": "SETUP",
-      "tell": "Both sides are low; she has Creatures and you have none.",
-      "why": "A second blast that kills everyone wins for the side with Creatures: Damus must die first or you must hold a stolen one."
-     }
-    },
-    "situations": {
-     "opening": [
-      {
-       "board": "Ophelia sets an Ifrit beside Damus and passes, smiling.",
-       "options": [
-        {
-         "stance": "RUSH",
-         "text": "Burn Damus now"
-        },
-        {
-         "stance": "DISRUPT",
-         "text": "Snow Cannon Damus"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Enjoy the quiet and build"
-        }
-       ]
-      },
-      {
-       "board": "A second Ifrit; a Camel face-down.",
-       "options": [
-        {
-         "stance": "RUSH",
-         "text": "Everything at Damus"
-        },
-        {
-         "stance": "DISRUPT",
-         "text": "Dark Gear an Ifrit"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Level up"
-        }
-       ]
-      },
-      {
-       "board": "Angry Cheese searches her a Spell she does not show.",
-       "options": [
-        {
-         "stance": "RUSH",
-         "text": "Kill Damus before she casts it"
-        },
-        {
-         "stance": "DISRUPT",
-         "text": "White Eye it away"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Wait"
-        }
-       ]
-      }
-     ],
-     "midgame": [
-      {
-       "board": "Two Ifrits and a card she keeps touching.",
-       "options": [
-        {
-         "stance": "DISRUPT",
-         "text": "Yeet one Ifrit, steal the other"
-        },
-        {
-         "stance": "RUSH",
-         "text": "Race Damus"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Keep building"
-        }
-       ]
-      },
-      {
-       "board": "Mummy Guards bounce your Destruction Magic.",
-       "options": [
-        {
-         "stance": "DISRUPT",
-         "text": "Artifacts need no levels: take an Ifrit"
-        },
-        {
-         "stance": "RUSH",
-         "text": "Burn Damus"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Re-attach"
-        }
-       ]
-      },
-      {
-       "board": "Kazena draws her back to seven.",
-       "options": [
-        {
-         "stance": "DISRUPT",
-         "text": "Freeze Damus: no free Ifrit"
-        },
-        {
-         "stance": "RUSH",
-         "text": "Burn him"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Wait"
-        }
-       ]
-      }
-     ],
-     "crisis": [
-      {
-       "board": "Three Ifrits; Cloud Pillows go onto Kazena and Pseudonia.",
-       "options": [
-        {
-         "stance": "BALANCE",
-         "text": "Heal, Cloud in a Bottle, Homerun!"
-        },
-        {
-         "stance": "DISRUPT",
-         "text": "Remove an Ifrit"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Attach the Storm"
-        }
-       ]
-      },
-      {
-       "board": "Armageddon lands: only Damus and the Ifrits are untouched.",
-       "options": [
-        {
-         "stance": "BALANCE",
-         "text": "Heal before the second one"
-        },
-        {
-         "stance": "DISRUPT",
-         "text": "Kill Damus"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Rebuild"
-        }
-       ]
-      },
-      {
-       "board": "She searches another Armageddon.",
-       "options": [
-        {
-         "stance": "BALANCE",
-         "text": "Shields again"
-        },
-        {
-         "stance": "DISRUPT",
-         "text": "Steal an Ifrit"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Wait"
-        }
-       ]
-      }
-     ],
-     "endgame": [
-      {
-       "board": "One Hero each; she has two Ifrits.",
-       "options": [
-        {
-         "stance": "DISRUPT",
-         "text": "Steal one, or kill Damus first"
-        },
-        {
-         "stance": "RUSH",
-         "text": "Race the cast"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Wait"
-        }
-       ]
-      },
-      {
-       "board": "Damus has fallen; Armageddon would now hit her own side.",
-       "options": [
-        {
-         "stance": "DISRUPT",
-         "text": "Still take an Ifrit for the tie-break"
-        },
-        {
-         "stance": "RUSH",
-         "text": "Finish"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Wait"
-        }
-       ]
-      },
-      {
-       "board": "Pseudonia inherits Damus's effect.",
-       "options": [
-        {
-         "stance": "DISRUPT",
-         "text": "Freeze her"
-        },
-        {
-         "stance": "RUSH",
-         "text": "Burn her"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Wait"
-        }
-       ]
-      }
-     ]
-    }
+    "cover": "Armageddon"
    },
    "eberhart": {
     "name": "Iron Parade",
@@ -88207,41 +87952,25 @@
     }
    },
    "camille": {
-    "name": "Heal Burn",
+    "name": "Night Shift",
     "owner": "camille",
     "heroes": [
-     "Kazena, the Storming Rebel",
-     "Nao, the Barrier Priestess",
-     "Treasure Huntress Semi"
+     "Johanna, Crusader of Light",
+     "Saya, the Plant Princess",
+     "Tarleinn the Traveler"
     ],
     "main": [
      [
-      4,
-      "Brilliant Idea"
+      6,
+      "Support Magic"
      ],
      [
       3,
-      "Cure"
-     ],
-     [
-      2,
-      "Dark Gear"
-     ],
-     [
-      1,
-      "Divine Gift of The Light"
-     ],
-     [
-      4,
       "Friendship"
      ],
      [
       2,
-      "Golden Ankh"
-     ],
-     [
-      1,
-      "Guardian Angel"
+      "Toughness"
      ],
      [
       4,
@@ -88253,343 +87982,123 @@
      ],
      [
       4,
-      "Lifeforce Howitzer"
+      "Regeneration"
      ],
      [
       3,
-      "Magnetic Glove"
+      "Refreshing Night"
      ],
      [
       2,
-      "Martyry"
-     ],
-     [
-      4,
       "Overheal Shock"
      ],
      [
-      4,
-      "Performance"
-     ],
-     [
-      3,
-      "Shard of Chaos"
+      1,
+      "Guardian Angel"
      ],
      [
       2,
-      "Shield of Death"
+      "Cure"
+     ],
+     [
+      3,
+      "Energy Drain"
+     ],
+     [
+      2,
+      "Supply Chain"
+     ],
+     [
+      2,
+      "Haste"
+     ],
+     [
+      2,
+      "Spectral Armor"
+     ],
+     [
+      2,
+      "Stoneskin"
+     ],
+     [
+      1,
+      "Tarleinn's Floating Island"
+     ],
+     [
+      3,
+      "Lifeforce Howitzer"
      ],
      [
       2,
       "Shield of Life"
      ],
      [
+      1,
+      "Coffee"
+     ],
+     [
       4,
-      "Support Magic"
+      "Treasure Chest"
      ],
      [
       3,
-      "The Yeeting"
+      "Magic Cobalt"
      ],
      [
-      4,
-      "Wheels"
+      2,
+      "Holy Cheese"
+     ],
+     [
+      2,
+      "Golden Bananas"
      ]
     ],
     "potions": [],
     "types": {
-     "Kazena, the Storming Rebel": "Hero",
-     "Nao, the Barrier Priestess": "Hero",
-     "Treasure Huntress Semi": "Hero",
-     "Brilliant Idea": "Spell (Support Magic)",
-     "Cure": "Spell (Support Magic, Reaction)",
-     "Dark Gear": "Artifact",
-     "Divine Gift of The Light": "Spell (Support Magic)",
+     "Johanna, Crusader of Light": "Hero",
+     "Saya, the Plant Princess": "Hero",
+     "Tarleinn the Traveler": "Hero",
+     "Support Magic": "Ability",
      "Friendship": "Ability",
-     "Golden Ankh": "Artifact",
-     "Guardian Angel": "Spell (Support Magic, Attachment)",
+     "Toughness": "Ability",
      "Heal": "Spell (Support Magic)",
      "Healing Melody": "Spell (Support Magic)",
-     "Lifeforce Howitzer": "Artifact (Equipment)",
-     "Magnetic Glove": "Artifact",
-     "Martyry": "Spell (Support Magic, Reaction)",
+     "Regeneration": "Spell (Support Magic, Attachment)",
+     "Refreshing Night": "Spell (Support Magic)",
      "Overheal Shock": "Spell (Support Magic, Attachment)",
-     "Performance": "Ability",
-     "Shard of Chaos": "Artifact",
-     "Shield of Death": "Artifact (Equipment)",
+     "Guardian Angel": "Spell (Support Magic, Attachment)",
+     "Cure": "Spell (Support Magic, Reaction)",
+     "Energy Drain": "Spell (Destruction Magic, Support Magic)",
+     "Supply Chain": "Spell (Support Magic)",
+     "Haste": "Spell (Support Magic)",
+     "Spectral Armor": "Spell (Magic Arts, Support Magic, Reaction)",
+     "Stoneskin": "Spell (Support Magic, Attachment)",
+     "Tarleinn's Floating Island": "Spell (Support Magic, Area)",
+     "Lifeforce Howitzer": "Artifact (Equipment)",
      "Shield of Life": "Artifact (Equipment)",
-     "Support Magic": "Ability",
-     "The Yeeting": "Artifact",
-     "Wheels": "Artifact"
+     "Coffee": "Artifact",
+     "Treasure Chest": "Artifact",
+     "Magic Cobalt": "Artifact",
+     "Holy Cheese": "Artifact",
+     "Golden Bananas": "Artifact"
     },
     "gist": {
-     "Lifeforce Howitzer": "Equipment: once per turn, when its Hero is healed, the amount healed is fired at one of your targets.",
-     "Overheal Shock": "Attached to one of YOUR Heroes: any healing that Hero receives becomes damage instead.",
-     "Nao, the Barrier Priestess": "Her heals can push a target above its maximum health.",
-     "Kazena, the Storming Rebel": "Once per turn draws back up to seven cards.",
-     "Treasure Huntress Semi": "Extra gold every turn.",
-     "Friendship": "Ability: one Support Spell per turn is a free extra action.",
-     "Heal": "A large heal on one target.",
-     "Healing Melody": "Heals its whole side.",
-     "Cure": "Removes status effects, even during your turn.",
-     "Martyry": "Reaction: a hit aimed at one of its targets is taken by the caster instead.",
-     "Shield of Life": "Heals a team-mate the first time its Hero is hit each turn.",
-     "Shield of Death": "Hits back the first time its Hero is hit each turn.",
-     "Guardian Angel": "Once: full heal instead of defeat.",
-     "The Yeeting": "Hurts its own Hero to remove any non-Hero card; a wound it is glad to heal.",
-     "Brilliant Idea": "Searches any card.",
-     "Performance": "Raises an Ability a level."
+     "Regeneration": "Attachment: heals its Hero for 60/120/180 at the start of each of her turns, depending on her Support Magic.",
+     "Lifeforce Howitzer": "Equipment: once per turn, when its Hero is healed, the amount healed (at most 200) is fired at one of your targets.",
+     "Saya, the Plant Princess": "Casts a normal Support Spell a second time when its level is below her Support Magic.",
+     "Johanna, Crusader of Light": "Her other Heroes are immune to negative status effects; once a turn she takes half of a hit meant for one of them.",
+     "Healing Melody": "Heals everything on her side for 100/150/200.",
+     "Refreshing Night": "Heals a hurt Hero for 100 but Stuns it for a turn, without costing her Action; usually aimed at yours.",
+     "Overheal Shock": "Attached to one of YOUR Heroes: any healing it receives becomes damage.",
+     "Tarleinn the Traveler": "Once per turn, when one of her Heroes with two Spell Schools casts a Spell, heals one of her targets for 40/80/150."
     },
-    "plan": "A deck that wins by healing. Heroes carry Lifeforce Howitzers, and every Heal and Healing Melody fires the same amount at you, so it undoes your damage and deals its own with one card; it even wounds itself with The Yeeting and Performance to have something to heal. Overheal Shock goes onto one of your Heroes and turns your own healing into self-harm. Kazena keeps the hand full. Against chip damage it is close to unbeatable while the Howitzers stand; without them it is three healers with no attack at all.",
+    "plan": "A nurse's deck in every sense. Regeneration drips into her Heroes at the start of each turn, Saya casts every small heal twice, Tarleinn patches someone up whenever a Hero with two Spell Schools casts, Magic Cobalt is a bandage she keeps reusing, and Johanna keeps the others clear of every status and takes half of what hits them. The damage is an afterthought: Lifeforce Howitzers fire back what is healed, Energy Drain spreads a little, Overheal Shock turns healing against one of your Heroes, and Refreshing Night sends one of them to sleep. Camille plays it to keep a bored patient company, forgets the Howitzer when she heals and usually wins, if at all, because you run out of cards before she runs out of bandages. It has no real way to finish a game, and a steady, fast attacker gets through before the heals pile up.",
     "looks": {
-     "early": "Howitzers going onto Heroes, Friendship stacked, no damage dealt yet.",
-     "mid": "Every heal a cannon shot; an Overheal Shock stuck to one of your Heroes.",
-     "late": "Heroes above their maximum health, three Howitzers firing a turn."
+     "early": "Abilities going on, a Regeneration on Johanna, almost nothing else; no damage dealt.",
+     "mid": "A Howitzer on one Hero, Shields of Life, Magic Cobalt played again and again; your Heroes chipped, hers topped up.",
+     "late": "Her Heroes healed every turn, one of yours asleep under Refreshing Night, and both decks running thin."
     },
-    "profile": {
-     "opening": {
-      "best": "RUSH",
-      "good": "SETUP",
-      "trap": "CONTROL",
-      "tell": "It is equipping and has dealt no damage; nobody on its side is hurt, so there is nothing to heal.",
-      "why": "A Howitzer only fires when its Hero is actually healed, and healers cannot pressure you early; these are the cheapest turns to take one of them down."
-     },
-     "midgame": {
-      "best": "DISRUPT",
-      "good": "BALANCE",
-      "trap": "SETUP",
-      "tell": "Each of its Heroes wears a Lifeforce Howitzer.",
-      "why": "The Howitzers are the entire offense, and Fire Bomb takes all of them at once; after that every heal is only a heal."
-     },
-     "crisis": {
-      "best": "DISRUPT",
-      "good": "BALANCE",
-      "trap": "SETUP",
-      "tell": "An Overheal Shock is attached to one of your Heroes.",
-      "why": "While it is there Tarleinn's healing hurts that Hero: remove the attachment (The Yeeting) or point your heals elsewhere."
-     },
-     "endgame": {
-      "best": "RUSH",
-      "good": "DISRUPT",
-      "trap": "CONTROL",
-      "tell": "Its Heroes sit above their maximum health, with a Guardian Angel on one.",
-      "why": "Out-damaging steady healing takes everything at once on one Hero at a time: doubled Storm, Acid Vial, and the Angel sprung with a small hit first."
-     }
-    },
-    "situations": {
-     "opening": [
-      {
-       "board": "Two Howitzers are equipped; nobody on its side is hurt yet.",
-       "options": [
-        {
-         "stance": "RUSH",
-         "text": "Burn Nao"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Build, Fire Bomb in mind"
-        },
-        {
-         "stance": "CONTROL",
-         "text": "Nothing to sweep"
-        }
-       ]
-      },
-      {
-       "board": "It Yeets one of your cards, wounding its own Hero, then heals the wound into a shot.",
-       "options": [
-        {
-         "stance": "RUSH",
-         "text": "Keep burning one Hero only"
-        },
-        {
-         "stance": "BALANCE",
-         "text": "Set Firewall"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Level up"
-        }
-       ]
-      },
-      {
-       "board": "Martyry pulls your Spell from Nao onto Kazena.",
-       "options": [
-        {
-         "stance": "RUSH",
-         "text": "Then Kazena first"
-        },
-        {
-         "stance": "DISRUPT",
-         "text": "Snow Cannon Nao"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Wait"
-        }
-       ]
-      }
-     ],
-     "midgame": [
-      {
-       "board": "Healing Melody: all three heal, three Howitzers fire.",
-       "options": [
-        {
-         "stance": "DISRUPT",
-         "text": "Fire Bomb"
-        },
-        {
-         "stance": "BALANCE",
-         "text": "Cloud in a Bottle, focus one Hero"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Out-wait it"
-        }
-       ]
-      },
-      {
-       "board": "Kazena draws back to seven every turn.",
-       "options": [
-        {
-         "stance": "DISRUPT",
-         "text": "Howitzers first, then her"
-        },
-        {
-         "stance": "RUSH",
-         "text": "Burn Kazena"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Wait"
-        }
-       ]
-      },
-      {
-       "board": "Nao is healed far above her maximum.",
-       "options": [
-        {
-         "stance": "DISRUPT",
-         "text": "Howitzers first, health later"
-        },
-        {
-         "stance": "RUSH",
-         "text": "Pick a different Hero"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Give up on damage"
-        }
-       ]
-      }
-     ],
-     "crisis": [
-      {
-       "board": "Overheal Shock lands on your Storm caster; Tarleinn's next heal would hurt it.",
-       "options": [
-        {
-         "stance": "DISRUPT",
-         "text": "Yeet the Shock"
-        },
-        {
-         "stance": "BALANCE",
-         "text": "Heal your other Heroes only"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Carry on as usual"
-        }
-       ]
-      },
-      {
-       "board": "Cure removes your burn during your own turn.",
-       "options": [
-        {
-         "stance": "DISRUPT",
-         "text": "Fire Bomb what Howitzers remain"
-        },
-        {
-         "stance": "BALANCE",
-         "text": "Direct damage, not statuses"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Re-apply"
-        }
-       ]
-      },
-      {
-       "board": "Shield of Life heals a neighbor every time you hit its Hero.",
-       "options": [
-        {
-         "stance": "DISRUPT",
-         "text": "It is equipment too: Fire Bomb"
-        },
-        {
-         "stance": "RUSH",
-         "text": "Focus Kazena"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Wait"
-        }
-       ]
-      }
-     ],
-     "endgame": [
-      {
-       "board": "Guardian Angel on Nao, the last healer.",
-       "options": [
-        {
-         "stance": "RUSH",
-         "text": "Small hit to spring it, then everything"
-        },
-        {
-         "stance": "DISRUPT",
-         "text": "Yeet the Angel"
-        },
-        {
-         "stance": "CONTROL",
-         "text": "Nothing to sweep"
-        }
-       ]
-      },
-      {
-       "board": "Semi alone, with gold and nothing to buy.",
-       "options": [
-        {
-         "stance": "RUSH",
-         "text": "Finish"
-        },
-        {
-         "stance": "BALANCE",
-         "text": "Tick"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Wait"
-        }
-       ]
-      },
-      {
-       "board": "Its Howitzers are gone; it heals and passes.",
-       "options": [
-        {
-         "stance": "RUSH",
-         "text": "Doubled Storm"
-        },
-        {
-         "stance": "BALANCE",
-         "text": "Tick"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Rebuild"
-        }
-       ]
-      }
-     ]
-    }
+    "cover": "Healing Melody"
    },
    "bray": {
     "name": "Evensong",
@@ -88910,214 +88419,336 @@
     "name": "Unsorted",
     "owner": "merrick",
     "heroes": [
-     "Cooldin, King of Coolness",
-     "Mao, the Vengeful Guardian",
-     "Alice, the Puppeteer Girl"
+     "Willy, the Valiant Leprechaun",
+     "Garius, the Great Reformer",
+     "Codumbus, the Clueless Voyager"
     ],
     "main": [
      [
       6,
-      "Alchemy"
-     ],
-     [
-      4,
-      "Cute Cheese"
-     ],
-     [
-      4,
-      "Deepsea Idol"
-     ],
-     [
-      1,
-      "Divine Gift of the Guardian"
-     ],
-     [
-      2,
-      "Guardian Beast Gou"
+      "Summoning Magic"
      ],
      [
       3,
-      "Guardian Beast Hou"
-     ],
-     [
-      4,
-      "Guardian Beast Hu"
-     ],
-     [
-      2,
-      "Guardian Beast Ji"
-     ],
-     [
-      3,
-      "Guardian Beast Long"
-     ],
-     [
-      4,
-      "Guardian Beast Ma"
-     ],
-     [
-      3,
-      "Guardian Beast She"
-     ],
-     [
-      3,
-      "Guardian Beast Tu"
-     ],
-     [
-      2,
-      "Guardian Beast Yang"
-     ],
-     [
-      4,
-      "Guardian Beast Zhu"
-     ],
-     [
-      6,
       "Leadership"
      ],
      [
-      3,
-      "Magnetic Glove"
-     ],
-     [
-      4,
-      "Rain of Arrows"
+      2,
+      "Fighting"
      ],
      [
       2,
-      "The First Circle of Hell"
-     ]
-    ],
-    "potions": [
-     [
-      2,
-      "Elixir of Quickness"
-     ],
-     [
-      2,
-      "Magnetic Potion"
+      "Alchemy"
      ],
      [
       1,
-      "Resuscitation Potion"
+      "Wealth"
      ],
      [
       2,
-      "Tears of Creation"
-     ]
-    ],
-    "types": {
-     "Cooldin, King of Coolness": "Hero",
-     "Mao, the Vengeful Guardian": "Hero",
-     "Alice, the Puppeteer Girl": "Hero",
-     "Alchemy": "Ability",
-     "Cute Cheese": "Artifact",
-     "Deepsea Idol": "Artifact",
-     "Divine Gift of the Guardian": "Spell",
-     "Guardian Beast Gou": "Creature",
-     "Guardian Beast Hou": "Creature",
-     "Guardian Beast Hu": "Creature",
-     "Guardian Beast Ji": "Creature",
-     "Guardian Beast Long": "Creature",
-     "Guardian Beast Ma": "Creature",
-     "Guardian Beast She": "Creature",
-     "Guardian Beast Tu": "Creature",
-     "Guardian Beast Yang": "Creature",
-     "Guardian Beast Zhu": "Creature",
-     "Leadership": "Ability",
-     "Magnetic Glove": "Artifact",
-     "Rain of Arrows": "Spell",
-     "The First Circle of Hell": "Spell",
-     "Elixir of Quickness": "Potion",
-     "Magnetic Potion": "Potion",
-     "Resuscitation Potion": "Potion",
-     "Tears of Creation": "Potion"
-    },
-    "gist": {
-     "Guardian Beast Zhu": "Every Guardian Beast he lands came out of a box nobody opened first.",
-     "Leadership": "He stacks Leadership like a salesman stacks crates.",
-     "Alchemy": "Potions from the bottom of the box.",
-     "Rain of Arrows": "The closing offer: everything on the table at once."
-    },
-    "plan": "A pile of Guardian Beasts held together by Leadership and Alchemy, played loud and hopeful. Weak to a sweep, strong when the table is full.",
-    "cover": "Mao, the Vengeful Guardian"
-   },
-   "maeve": {
-    "name": "Wet Floor",
-    "owner": "maeve",
-    "heroes": [
-     "Cooldin, King of Coolness",
-     "Hel, the Bound Specter",
-     "Ingo, Investor of Evil"
-    ],
-    "main": [
-     [
-      4,
-      "Alchemic Journal"
+      "Attack"
      ],
      [
       2,
-      "Coffee"
+      "Amazing Finding"
+     ],
+     [
+      1,
+      "I Found You!"
+     ],
+     [
+      1,
+      "Quick Attack"
+     ],
+     [
+      1,
+      "Guardian Beast Zhu"
+     ],
+     [
+      1,
+      "Guardian Beast Hou"
+     ],
+     [
+      1,
+      "Guardian Beast Ji"
+     ],
+     [
+      1,
+      "Guardian Beast Ma"
+     ],
+     [
+      1,
+      "Guardian Beast Yang"
+     ],
+     [
+      1,
+      "Slippery Pengu"
+     ],
+     [
+      1,
+      "Slippery Spikeblock"
+     ],
+     [
+      1,
+      "Slippery Snobbit"
+     ],
+     [
+      1,
+      "Steam Dwarf Miner"
+     ],
+     [
+      1,
+      "Steam Dwarf Exterminator"
+     ],
+     [
+      1,
+      "Mimic"
      ],
      [
       2,
-      "Cute Cheese"
+      "Bird"
      ],
      [
-      2,
-      "Deepsea Idol"
+      1,
+      "Inconspicuous Lawn Gnome"
+     ],
+     [
+      1,
+      "The Oracle of Heaven"
+     ],
+     [
+      1,
+      "Scavenging Crane"
+     ],
+     [
+      1,
+      "Assault Eagle"
+     ],
+     [
+      1,
+      "Cheering Rabbit"
+     ],
+     [
+      1,
+      "Hell Fox"
+     ],
+     [
+      1,
+      "Pinaxolotl"
+     ],
+     [
+      1,
+      "Aggressive Town Guard"
+     ],
+     [
+      1,
+      "Barkeeper"
+     ],
+     [
+      1,
+      "Doomed Pirate"
+     ],
+     [
+      1,
+      "Cavalry"
+     ],
+     [
+      1,
+      "Lamenting Knight"
      ],
      [
       3,
-      "Defending the Gate"
+      "Treasure Chest"
+     ],
+     [
+      1,
+      "Golden Ankh"
+     ],
+     [
+      1,
+      "Pocket Catapult"
+     ],
+     [
+      1,
+      "Magic Cobalt"
+     ],
+     [
+      1,
+      "Teal Fishing Rod"
+     ],
+     [
+      1,
+      "Beer"
+     ],
+     [
+      1,
+      "Capture Net"
      ],
      [
       1,
       "Divine Gift of Balance"
      ],
      [
-      2,
-      "Golden Ankh"
+      1,
+      "Pyroblast"
      ],
      [
-      5,
+      1,
+      "Mystery Box"
+     ],
+     [
+      1,
+      "Glass of Marbles"
+     ],
+     [
+      1,
+      "Cute Cheese"
+     ],
+     [
+      1,
+      "Wheels"
+     ]
+    ],
+    "potions": [
+     [
+      1,
+      "Fire Bomb"
+     ],
+     [
+      1,
+      "Healing Potion"
+     ],
+     [
+      1,
+      "Liquid Luck"
+     ],
+     [
+      1,
+      "Potion of Greed"
+     ],
+     [
+      1,
+      "Bottled Flame"
+     ],
+     [
+      1,
+      "Experimental Potion"
+     ],
+     [
+      1,
+      "Sword in a Bottle"
+     ],
+     [
+      1,
+      "Magic Lamp"
+     ],
+     [
+      1,
+      "Monster in a Bottle"
+     ]
+    ],
+    "types": {
+     "Willy, the Valiant Leprechaun": "Hero",
+     "Garius, the Great Reformer": "Hero",
+     "Codumbus, the Clueless Voyager": "Hero",
+     "Summoning Magic": "Ability",
+     "Leadership": "Ability",
+     "Fighting": "Ability",
+     "Alchemy": "Ability",
+     "Wealth": "Ability",
+     "Attack": "Attack",
+     "Amazing Finding": "Attack",
+     "I Found You!": "Attack",
+     "Quick Attack": "Attack",
+     "Guardian Beast Zhu": "Creature L0",
+     "Guardian Beast Hou": "Creature L0",
+     "Guardian Beast Ji": "Creature L0",
+     "Guardian Beast Ma": "Creature L0",
+     "Guardian Beast Yang": "Creature L0",
+     "Slippery Pengu": "Creature L1",
+     "Slippery Spikeblock": "Creature L0",
+     "Slippery Snobbit": "Creature L1",
+     "Steam Dwarf Miner": "Creature L1",
+     "Steam Dwarf Exterminator": "Creature L1",
+     "Mimic": "Creature L0",
+     "Bird": "Creature L0",
+     "Inconspicuous Lawn Gnome": "Creature L0",
+     "The Oracle of Heaven": "Creature L0",
+     "Scavenging Crane": "Creature L0",
+     "Assault Eagle": "Creature L0",
+     "Cheering Rabbit": "Creature L0",
+     "Hell Fox": "Creature L1",
+     "Pinaxolotl": "Creature L0",
+     "Aggressive Town Guard": "Creature L0",
+     "Barkeeper": "Creature L0",
+     "Doomed Pirate": "Creature L0",
+     "Cavalry": "Creature L1",
+     "Lamenting Knight": "Creature L1",
+     "Treasure Chest": "Artifact",
+     "Golden Ankh": "Artifact",
+     "Pocket Catapult": "Artifact (Equipment)",
+     "Magic Cobalt": "Artifact",
+     "Teal Fishing Rod": "Artifact",
+     "Beer": "Artifact",
+     "Capture Net": "Artifact",
+     "Divine Gift of Balance": "Spell (Magic Arts)",
+     "Pyroblast": "Spell (Destruction Magic)",
+     "Mystery Box": "Artifact",
+     "Glass of Marbles": "Artifact",
+     "Cute Cheese": "Artifact",
+     "Wheels": "Artifact",
+     "Fire Bomb": "Potion",
+     "Healing Potion": "Potion",
+     "Liquid Luck": "Potion",
+     "Potion of Greed": "Potion",
+     "Bottled Flame": "Potion",
+     "Experimental Potion": "Potion",
+     "Sword in a Bottle": "Potion",
+     "Magic Lamp": "Potion",
+     "Monster in a Bottle": "Potion"
+    },
+    "gist": {
+     "Inconspicuous Lawn Gnome": "Once a turn it changes its own level to anything from 0 to 3, in his hand or on the board: whatever the box needs, the Gnome claims to be.",
+     "Amazing Finding": "Turns over the top of his deck until something other than an Artifact shows up (3 cards at most) and keeps every Artifact; as his first Attack of the turn it costs no Action.",
+     "Garius, the Great Reformer": "Once a turn trades in a Creature that has stood a turn for a different Creature of the same or lower level straight from the deck, which may act at once.",
+     "Leadership": "Once a turn shuffles junk from his hand back into the box and draws again.",
+     "Willy, the Valiant Leprechaun": "At the end of his first turn: draw 5 cards or take 30 Gold, with no hand size limit until his second turn.",
+     "Codumbus, the Clueless Voyager": "When he would draw exactly 1 card by an effect, he can make you call its type first: call it right and he takes it and draws 2 more, call it wrong and it is deleted and 4 cards go off the top of a deck.",
+     "Mystery Box": "Does nothing when played, but the first time each turn one is discarded or deleted from his deck, he draws 2 cards.",
+     "Magic Lamp": "Three cards from his deck on the counter: you take one, he takes the other two."
+    },
+    "plan": "Unsorted is exactly that: last month's best box, tipped out and shuffled. Five lonely Guardian Beasts without their partners, three Slippery Creatures, two Steam Dwarves, a Mimic, a Lawn Gnome that is whatever level it needs to be, Birds, a Hell Fox, a Doomed Pirate, an odd Capture Net, a Wheels, a Mystery Box, a Glass of Marbles and a Potion Deck where no two bottles match. What holds it together: Willy's jackpot first turn, Leadership and Amazing Finding to dig through the junk, Garius trading any Creature for a better one out of the deck, and Codumbus gambling on every single draw. For a human player: summon whatever is cheap, let Garius upgrade it next turn, and use Amazing Finding and the Treasure Chests for Gold and Artifacts. He plays it like a sales pitch, loud and optimistic, whatever turns up. Its weakness: there is no plan, half the hand rarely fits together, and the digging cards can run the deck dry.",
+    "looks": {
+     "early": "A jackpot from Willy, a Lawn Gnome and a Bird on the board, Merrick announcing every card like a bargain.",
+     "mid": "Garius trading the Gnome for a Guardian Beast, Amazing Finding turning up Artifacts, Codumbus making you guess.",
+     "late": "A board where nothing matches, a Potion nobody expected, and Merrick still selling."
+    },
+    "cover": "Inconspicuous Lawn Gnome"
+   },
+   "maeve": {
+    "name": "Wet Floor",
+    "owner": "maeve",
+    "heroes": [
+     "Stellan, the Calm Cat",
+     "Maya, the Nature Fairy",
+     "Silent Water Mizune"
+    ],
+    "main": [
+     [
+      7,
+      "Summoning Magic"
+     ],
+     [
+      3,
       "Leadership"
      ],
      [
       1,
-      "Magic Amethyst"
+      "Support Magic"
      ],
      [
       2,
-      "Magnetic Glove"
-     ],
-     [
-      2,
-      "Slippery Ice"
-     ],
-     [
-      2,
-      "Slippery Narw"
-     ],
-     [
-      4,
-      "Slippery Pengu"
-     ],
-     [
-      3,
-      "Slippery Polar"
-     ],
-     [
-      4,
-      "Slippery Skates"
-     ],
-     [
-      4,
-      "Slippery Snobbit"
-     ],
-     [
-      2,
-      "Slippery Snowman"
+      "Magic Arts"
      ],
      [
       4,
@@ -89125,87 +88756,122 @@
      ],
      [
       3,
+      "Slippery Snobbit"
+     ],
+     [
+      3,
+      "Slippery Pengu"
+     ],
+     [
+      3,
+      "Slippery Narw"
+     ],
+     [
+      3,
+      "Slippery Polar"
+     ],
+     [
+      2,
+      "Slippery Snowman"
+     ],
+     [
+      2,
       "Slippery Whoolmoth"
      ],
      [
-      4,
-      "Summoning Magic"
+      2,
+      "Slippery Skates"
+     ],
+     [
+      2,
+      "Slippery Ice"
      ],
      [
       4,
-      "Wheels"
-     ]
-    ],
-    "potions": [
+      "Guard Change"
+     ],
      [
-      2,
-      "Acid Vial"
+      3,
+      "Flooding"
      ],
      [
       2,
-      "Elixir of Quickness"
+      "Teal Fishing Rod"
      ],
      [
       2,
-      "Fire Bomb"
+      "Barkeeper"
+     ],
+     [
+      2,
+      "Waitress"
+     ],
+     [
+      2,
+      "Assault Eagle"
+     ],
+     [
+      3,
+      "Treasure Chest"
+     ],
+     [
+      2,
+      "Juice"
+     ],
+     [
+      2,
+      "Haste"
      ],
      [
       1,
-      "Magic Lamp"
-     ],
-     [
-      2,
-      "Magnetic Potion"
-     ],
-     [
-      2,
-      "Monster in a Bottle"
-     ],
-     [
-      1,
-      "Resuscitation Potion"
+      "Royal Corgi"
      ]
     ],
+    "potions": [],
     "types": {
-     "Cooldin, King of Coolness": "Hero",
-     "Hel, the Bound Specter": "Hero",
-     "Ingo, Investor of Evil": "Hero",
-     "Alchemic Journal": "Artifact",
-     "Coffee": "Artifact",
-     "Cute Cheese": "Artifact",
-     "Deepsea Idol": "Artifact",
-     "Defending the Gate": "Spell",
-     "Divine Gift of Balance": "Spell",
-     "Golden Ankh": "Artifact",
-     "Leadership": "Ability",
-     "Magic Amethyst": "Artifact",
-     "Magnetic Glove": "Artifact",
-     "Slippery Ice": "Spell",
-     "Slippery Narw": "Creature",
-     "Slippery Pengu": "Creature",
-     "Slippery Polar": "Creature",
-     "Slippery Skates": "Artifact",
-     "Slippery Snobbit": "Creature",
-     "Slippery Snowman": "Creature",
-     "Slippery Spikeblock": "Creature",
-     "Slippery Whoolmoth": "Creature",
+     "Stellan, the Calm Cat": "Hero",
+     "Maya, the Nature Fairy": "Hero",
+     "Silent Water Mizune": "Hero",
      "Summoning Magic": "Ability",
-     "Wheels": "Artifact",
-     "Acid Vial": "Potion",
-     "Elixir of Quickness": "Potion",
-     "Fire Bomb": "Potion",
-     "Magic Lamp": "Potion",
-     "Magnetic Potion": "Potion",
-     "Monster in a Bottle": "Potion",
-     "Resuscitation Potion": "Potion"
+     "Leadership": "Ability",
+     "Support Magic": "Ability",
+     "Magic Arts": "Ability",
+     "Slippery Spikeblock": "Creature L0",
+     "Slippery Snobbit": "Creature L1",
+     "Slippery Pengu": "Creature L1",
+     "Slippery Narw": "Creature L1",
+     "Slippery Polar": "Creature L2",
+     "Slippery Snowman": "Creature L1",
+     "Slippery Whoolmoth": "Creature L5",
+     "Slippery Skates": "Artifact (Equipment)",
+     "Slippery Ice": "Spell (Magic Arts, Area)",
+     "Guard Change": "Spell (Support Magic)",
+     "Flooding": "Spell (Magic Arts, Surprise)",
+     "Teal Fishing Rod": "Artifact",
+     "Barkeeper": "Creature L0",
+     "Waitress": "Creature L1",
+     "Assault Eagle": "Creature L0",
+     "Treasure Chest": "Artifact",
+     "Juice": "Artifact (Reaction)",
+     "Haste": "Spell (Support Magic)",
+     "Royal Corgi": "Creature L0"
     },
     "gist": {
-     "Slippery Pengu": "Slides into a zone and shoves whatever was there.",
-     "Slippery Skates": "Nothing stays where you put it.",
-     "Leadership": "Her Heroes level up while you mop.",
-     "Defending the Gate": "The door of the Ash and Ante, held shut."
+     "Slippery Pengu": "Slides to the next Hero at the start of each of her turns and can drag another of her Creatures along; you choose where that one lands.",
+     "Guard Change": "Reseats her Creatures between her Heroes, and every Slippery Creature that moves triggers on the way; with Support Magic 2 it is an additional Action.",
+     "Slippery Spikeblock": "Every time it slides into another Hero's Support Zone it deals 80 damage to your Hero in the same position.",
+     "Leadership": "Once a turn shuffles cards from her hand back into the deck for fresh ones: the house always reshuffles.",
+     "Stellan, the Calm Cat": "The pub cat: whenever your cards affect or damage him, up to 3 level 0 Creatures from her hand, or 1 from her deck, hop into his free Support Zones.",
+     "Maya, the Nature Fairy": "Whenever a Creature is placed into one of her Heroes' Support Zones, a target of hers gets +50 current and max HP.",
+     "Slippery Narw": "When it slides it may defeat any Creature on the board; if it takes one of hers, she fetches any Creature from her deck or discard pile.",
+     "Barkeeper": "Pours Beer into her hand until she holds 7 cards: the Ash and Ante never runs dry."
     },
-    "plan": "Slippery Creatures that push everything out of position, Leadership underneath. Fast, messy and funny until it is not.",
+    "plan": "Wet Floor: nothing stays where you put it. Maeve fills all three Heroes' Support Zones with cheap Slippery Creatures, and at the start of each of her turns they slide to the next Hero and go off: Spikeblocks hit for 80, Snobbits swap cards, a Snowman freezes a Hero, a Polar summons another Creature for free, a Narw defeats a Creature. Guard Change, Slippery Skates and Slippery Ice move them again in the same turn, Maya grows something every time a Creature lands, Stellan coughs up level 0 Creatures when he is hit, and Barkeeper and Leadership keep the hand full. Flooding stops the one Spell or Attack that matters. For a human player: get a Creature behind every Hero early, leave a free zone next to each one so they can slide, and spend the turn's moves on Spikeblocks and the Narw. She plays it fast and laughs when it backfires. Its weakness: every Creature is tiny, one sweep wipes the floor, a full board has nowhere to slide, and Pengu lets you decide where her Creatures end up.",
+    "looks": {
+     "early": "Spikeblocks and Snobbits behind every Hero, Barkeeper pouring Beer.",
+     "mid": "Everything changes seats at the start of her turns: Spikeblocks hit for 80, a Narw takes out a Creature, Guard Change moves them all again.",
+     "late": "A Whoolmoth for nothing, a Snowman freezing a Hero, and not one Creature where you left it."
+    },
     "cover": "Slippery Pengu"
    },
    "vigo": {
@@ -89357,54 +89023,30 @@
     "name": "Good Wood Takes Time",
     "owner": "dunstan",
     "heroes": [
-     "Cute Nerd Magenta",
      "Layn, Defender of Deri",
-     "Alice, the Puppeteer Girl"
+     "Kit, the Shark Researcher",
+     "Visionary Genius Heinz"
     ],
     "main": [
      [
-      4,
-      "Aggressive Town Guard"
+      8,
+      "Summoning Magic"
      ],
      [
       4,
-      "Cute Cheese"
-     ],
-     [
-      1,
-      "Divine Gift of Fire"
-     ],
-     [
-      4,
-      "Glass of Marbles"
-     ],
-     [
-      2,
-      "Golden Ankh"
-     ],
-     [
-      3,
-      "Juice"
-     ],
-     [
-      5,
       "Leadership"
      ],
      [
-      4,
-      "Mystery Box"
+      2,
+      "Toughness"
      ],
      [
-      4,
-      "Performance"
+      2,
+      "Steam Dwarf Miner"
      ],
      [
-      4,
-      "Ska Harpyformer"
-     ],
-     [
-      1,
-      "Steam Dwarf Brewer"
+      3,
+      "Steam Dwarf Exterminator"
      ],
      [
       4,
@@ -89412,369 +89054,497 @@
      ],
      [
       4,
+      "Steam Dwarf Engineer"
+     ],
+     [
+      3,
+      "Steam Dwarf Brewer"
+     ],
+     [
+      2,
       "Steam Dwarf Dragon Pilot"
      ],
      [
       2,
-      "Steam Dwarf Engineer"
-     ],
-     [
-      4,
-      "Steam Dwarf Exterminator"
-     ],
-     [
-      4,
-      "Steam Dwarf Miner"
-     ],
-     [
-      6,
-      "Summoning Magic"
-     ]
-    ],
-    "potions": [
-     [
-      2,
-      "Bottled Flame"
-     ],
-     [
-      2,
-      "Bottled Lightning"
+      "Field Cannon"
      ],
      [
       1,
-      "Resuscitation Potion"
+      "3-Headed Giant"
+     ],
+     [
+      3,
+      "Pyraga"
+     ],
+     [
+      2,
+      "Angler Angel"
+     ],
+     [
+      2,
+      "Scavenging Crane"
+     ],
+     [
+      2,
+      "Aggressive Town Guard"
+     ],
+     [
+      3,
+      "Cavalry"
+     ],
+     [
+      2,
+      "Magic Cobalt"
+     ],
+     [
+      3,
+      "Treasure Chest"
+     ],
+     [
+      2,
+      "Golden Ankh"
+     ],
+     [
+      2,
+      "Mystery Box"
+     ],
+     [
+      2,
+      "Pocket Catapult"
+     ],
+     [
+      1,
+      "Drill Sergeant"
+     ],
+     [
+      1,
+      "Assault Eagle"
      ]
     ],
+    "potions": [],
     "types": {
-     "Cute Nerd Magenta": "Hero",
      "Layn, Defender of Deri": "Hero",
-     "Alice, the Puppeteer Girl": "Hero",
-     "Aggressive Town Guard": "Creature",
-     "Cute Cheese": "Artifact",
-     "Divine Gift of Fire": "Spell",
-     "Glass of Marbles": "Artifact",
-     "Golden Ankh": "Artifact",
-     "Juice": "Artifact",
-     "Leadership": "Ability",
-     "Mystery Box": "Artifact",
-     "Performance": "Ability",
-     "Ska Harpyformer": "Creature",
-     "Steam Dwarf Brewer": "Creature",
-     "Steam Dwarf Diver": "Creature",
-     "Steam Dwarf Dragon Pilot": "Creature",
-     "Steam Dwarf Engineer": "Creature",
-     "Steam Dwarf Exterminator": "Creature",
-     "Steam Dwarf Miner": "Creature",
+     "Kit, the Shark Researcher": "Hero",
+     "Visionary Genius Heinz": "Hero",
      "Summoning Magic": "Ability",
-     "Bottled Flame": "Potion",
-     "Bottled Lightning": "Potion",
-     "Resuscitation Potion": "Potion"
+     "Leadership": "Ability",
+     "Toughness": "Ability",
+     "Steam Dwarf Miner": "Creature L1",
+     "Steam Dwarf Exterminator": "Creature L1",
+     "Steam Dwarf Diver": "Creature L1",
+     "Steam Dwarf Engineer": "Creature L1",
+     "Steam Dwarf Brewer": "Creature L1",
+     "Steam Dwarf Dragon Pilot": "Creature L1",
+     "Field Cannon": "Creature L3",
+     "3-Headed Giant": "Creature L3",
+     "Pyraga": "Creature L1",
+     "Angler Angel": "Creature L0",
+     "Scavenging Crane": "Creature L0",
+     "Aggressive Town Guard": "Creature L0",
+     "Cavalry": "Creature L1",
+     "Magic Cobalt": "Artifact",
+     "Treasure Chest": "Artifact",
+     "Golden Ankh": "Artifact",
+     "Mystery Box": "Artifact",
+     "Pocket Catapult": "Artifact (Equipment)",
+     "Drill Sergeant": "Creature L1",
+     "Assault Eagle": "Creature L0"
     },
     "gist": {
-     "Layn, Defender of Deri": "Protects the builders while the board fills up.",
-     "Steam Dwarf Engineer": "The deck's carpenter: every Engineer makes the next Dwarf cheaper.",
-     "Mystery Box": "A crate from the yard; you never know what is in it until it is too late.",
-     "Leadership": "Stacked high: his Creatures hit harder the longer he waits."
+     "Steam Dwarf Engineer": "The deck's carpenter: once it has stood a turn, it steps aside for any Creature from his deck with no more max HP than its current HP, a Field Cannon or a Dragon Pilot, and no sacrifices needed.",
+     "Layn, Defender of Deri": "Every Creature Dunstan summons comes onto the slip 100 HP heavier: seasoned wood.",
+     "Steam Dwarf Exterminator": "Hits for its own current HP, up to 200, so a seasoned Dwarf hits hard.",
+     "Mystery Box": "A crate that does nothing when played, but the first time each turn one is discarded or deleted from his deck, he draws 2 cards.",
+     "Steam Dwarf Dragon Pilot": "The figurehead: summoned by sacrificing two seasoned Creatures (or set straight on by an Engineer), it deals 100 damage up to three times a turn whenever he discards.",
+     "Visionary Genius Heinz": "Discards up to 4 copies of the same card for as many new ones once a turn, and every discard makes the Dwarves bigger and fires the Dragon Pilot.",
+     "Kit, the Shark Researcher": "Every Ability attached to her turns up a Creature from the deck: into Dunstan's hand, 50 damage to two of your targets, or a random discard from your hand.",
+     "Field Cannon": "The ship's gun: 300 damage once a turn, usually set on by an Engineer rather than summoned."
     },
-    "plan": "A builder's deck: Steam Dwarves arrive one by one under Leadership, Mystery Boxes fill the gaps, and for a long time it looks like a pile of planks. Then it is a ship. Its weakness is the start: a quick opponent can sink it on the slip.",
+    "plan": "A builder's deck. Steam Dwarves come onto the slip one at a time, each 100 HP heavier thanks to Layn, while Heinz discards for cards, every discard makes the Dwarves bigger still and every Mystery Box in the shavings is two more cards; Kit turns each new Ability into another Creature from the deck. For a long time it looks like a pile of planks: a Scavenging Crane, a Brewer, a Diver fetching parts, a Pocket Catapult plinking away. Then the Engineers step aside for Field Cannons and Dragon Pilots straight out of the deck, the Exterminators hit for their own weight, Pyraga fires every time one of them gets to work, and it is a ship. Dunstan plays it slowly and carefully and never hurries a turn. Its weakness is the start and its own patience: a quick opponent can sink it on the slip, a sweep before the Engineers have stood a turn sets him back a long way, and some games the launch simply never comes.",
     "looks": {
-     "early": "Dwarves and crates, nothing threatening, Dunstan knocking on the table.",
-     "mid": "Leadership stacked and every Dwarf a little stronger than it should be.",
-     "late": "A full board that hits like a launch."
+     "early": "Dwarves, a Scavenging Crane and a Mystery Box or two, nothing threatening, Dunstan knocking on the table.",
+     "mid": "Every Dwarf 100 HP heavier than it should be, Heinz discarding and the Exterminators starting to swing.",
+     "late": "An Engineer stepping aside for a Field Cannon or a Dragon Pilot, and a full board that hits like a launch."
     },
-    "cover": "Layn, Defender of Deri"
+    "cover": "Steam Dwarf Engineer"
    },
    "kerensa": {
     "name": "All Goods Declared",
     "owner": "kerensa",
     "heroes": [
-     "Cooldin, King of Coolness",
-     "Victorica, the Eternal Empress",
-     "Ingo, Investor of Evil"
+     "Arthor, the King of Blackport",
+     "Kerthwack, the Reality Breaker",
+     "Nomu, Wanderer of Worlds"
     ],
     "main": [
      [
-      6,
+      3,
       "Alchemy"
      ],
      [
-      2,
-      "Dark Gear"
-     ],
-     [
-      1,
-      "Divine Gift of Fire"
-     ],
-     [
-      2,
-      "Eraser Beam"
-     ],
-     [
       4,
-      "Golden Ankh"
-     ],
-     [
-      2,
-      "Golden Wings"
-     ],
-     [
-      1,
-      "Goldify"
-     ],
-     [
-      6,
-      "Leadership"
-     ],
-     [
-      2,
-      "Magic Mirror"
-     ],
-     [
-      2,
-      "Magnetic Glove"
-     ],
-     [
-      6,
       "Mana Mining"
      ],
      [
-      4,
-      "Pollution Piranha"
+      5,
+      "Destruction Magic"
      ],
      [
-      4,
-      "Pollution Spewer"
+      3,
+      "Decay Magic"
+     ],
+     [
+      1,
+      "Magic Arts"
+     ],
+     [
+      2,
+      "Wealth"
+     ],
+     [
+      2,
+      "Leadership"
      ],
      [
       4,
       "Pyroblast"
      ],
      [
-      2,
-      "Rain of Arrows"
+      4,
+      "Burning Finger"
+     ],
+     [
+      3,
+      "Fireball"
      ],
      [
       1,
-      "Rain of Death"
+      "Rockfall"
+     ],
+     [
+      2,
+      "Icebolt"
      ],
      [
       1,
-      "Reincarnation"
+      "Accusation"
+     ],
+     [
+      1,
+      "Gather Intel"
+     ],
+     [
+      1,
+      "Slow"
      ],
      [
       2,
-      "Shard of Chaos"
+      "Cold Coffin"
      ],
      [
-      2,
-      "Tea"
+      1,
+      "Sun Beam"
+     ],
+     [
+      3,
+      "Mana Beacon"
      ],
      [
       2,
       "The Great Clock Tower \"Big Gwen\""
      ],
      [
+      1,
+      "Control Monitors"
+     ],
+     [
       4,
-      "Wheels"
+      "Pollution Spewer"
+     ],
+     [
+      1,
+      "Royal Corgi"
+     ],
+     [
+      3,
+      "Treasure Chest"
+     ],
+     [
+      2,
+      "Golden Ankh"
+     ],
+     [
+      2,
+      "Tool Freezer"
+     ],
+     [
+      1,
+      "Divine Gift of Balance"
+     ],
+     [
+      1,
+      "Storm Ring"
      ]
     ],
     "potions": [
      [
       2,
-      "Elixir of Quickness"
+      "Acid Vial"
      ],
      [
       2,
-      "Magnetic Potion"
+      "Healing Potion"
+     ],
+     [
+      2,
+      "Elixir of Mana"
+     ],
+     [
+      2,
+      "Fire Bomb"
      ],
      [
       1,
-      "Resuscitation Potion"
+      "Cloud in a Bottle"
+     ],
+     [
+      1,
+      "Life Serum"
+     ],
+     [
+      1,
+      "Bottled Lightning"
+     ],
+     [
+      1,
+      "Horn in a Bottle"
+     ],
+     [
+      1,
+      "Poison Vial"
      ]
     ],
     "types": {
-     "Cooldin, King of Coolness": "Hero",
-     "Victorica, the Eternal Empress": "Hero",
-     "Ingo, Investor of Evil": "Hero",
+     "Arthor, the King of Blackport": "Hero",
+     "Kerthwack, the Reality Breaker": "Hero",
+     "Nomu, Wanderer of Worlds": "Hero",
      "Alchemy": "Ability",
-     "Dark Gear": "Artifact",
-     "Divine Gift of Fire": "Spell",
-     "Eraser Beam": "Spell",
-     "Golden Ankh": "Artifact",
-     "Golden Wings": "Spell",
-     "Goldify": "Spell",
-     "Leadership": "Ability",
-     "Magic Mirror": "Spell",
-     "Magnetic Glove": "Artifact",
      "Mana Mining": "Ability",
-     "Pollution Piranha": "Creature",
-     "Pollution Spewer": "Artifact",
-     "Pyroblast": "Spell",
-     "Rain of Arrows": "Spell",
-     "Rain of Death": "Spell",
-     "Reincarnation": "Spell",
-     "Shard of Chaos": "Artifact",
-     "Tea": "Artifact",
-     "The Great Clock Tower \"Big Gwen\"": "Spell",
-     "Wheels": "Artifact",
-     "Elixir of Quickness": "Potion",
-     "Magnetic Potion": "Potion",
-     "Resuscitation Potion": "Potion"
+     "Destruction Magic": "Ability",
+     "Decay Magic": "Ability",
+     "Magic Arts": "Ability",
+     "Wealth": "Ability",
+     "Leadership": "Ability",
+     "Pyroblast": "Spell (Destruction Magic)",
+     "Burning Finger": "Spell (Destruction Magic)",
+     "Fireball": "Spell (Destruction Magic)",
+     "Rockfall": "Spell (Destruction Magic)",
+     "Icebolt": "Spell (Decay Magic, Destruction Magic)",
+     "Accusation": "Spell (Decay Magic)",
+     "Gather Intel": "Spell (Decay Magic, Magic Arts)",
+     "Slow": "Spell (Decay Magic)",
+     "Cold Coffin": "Spell (Decay Magic)",
+     "Sun Beam": "Spell (Destruction Magic)",
+     "Mana Beacon": "Spell (Support Magic)",
+     "The Great Clock Tower \"Big Gwen\"": "Spell (Magic Arts, Area)",
+     "Control Monitors": "Spell (Decay Magic, Magic Arts, Reaction)",
+     "Pollution Spewer": "Artifact (Creature)",
+     "Royal Corgi": "Creature L0",
+     "Treasure Chest": "Artifact",
+     "Golden Ankh": "Artifact",
+     "Tool Freezer": "Artifact (Reaction)",
+     "Divine Gift of Balance": "Spell (Magic Arts)",
+     "Storm Ring": "Artifact (Reaction)",
+     "Acid Vial": "Potion",
+     "Healing Potion": "Potion",
+     "Elixir of Mana": "Potion",
+     "Fire Bomb": "Potion",
+     "Cloud in a Bottle": "Potion",
+     "Life Serum": "Potion",
+     "Bottled Lightning": "Potion",
+     "Horn in a Bottle": "Potion",
+     "Poison Vial": "Potion"
     },
     "gist": {
-     "Mana Mining": "Her tax: a little extra every turn, collected without fail.",
-     "Alchemy": "Turns what she has into what she needs, precisely.",
-     "The Great Clock Tower \"Big Gwen\"": "Keeps time for the whole table, and she always knows what time it is.",
-     "Pyroblast": "The finisher, cast once everything has been weighed."
+     "Pyroblast": "Any number of targets, 100 damage to each, and one Pollution Token per target: the levy is paid in her own Support Zones.",
+     "Mana Mining": "Lowers the level of every Spell that places Pollution Tokens, so Cold Coffin and Sun Beam clear customs early.",
+     "Arthor, the King of Blackport": "Every Spell he casts while you hold more than 1 card costs you a card of your choice: she always knows your hand size.",
+     "Pollution Spewer": "Once per turn, when a Pollution Token leaves her side of the board, each Spewer deals 80 damage to a target of her choice.",
+     "Nomu, Wanderer of Worlds": "Draws an extra card when she draws exactly 1, up to three times a turn, and lifts her hand size limit, so her own Pollution never empties her hand.",
+     "Mana Beacon": "Discards cards to remove the same number of Pollution Tokens, which sets the Spewers off, then lets her cast another Pollution Spell as an additional Action.",
+     "The Great Clock Tower \"Big Gwen\"": "Keeps time: while she controls Pollution Tokens she need not delete cards from her hand at once, even with Nomu gone.",
+     "Gather Intel": "Customs inspection: she looks at your hand, picks a card, and you either hand it over or let her draw 2."
     },
-    "plan": "Every turn is accounted for: Mana Mining and Alchemy collect their dues, Big Gwen keeps the clock, and the Pyroblasts arrive exactly when the ledger says they should. Its weakness is a sudden swarm before the paperwork is done.",
+    "plan": "A customs office in deck form. Every turn Kerensa collects: Wealth and Treasure Chests bring in Gold, Alchemy spends it on Potions from the Potion Deck, Mana Mining makes her Pollution Spells cheaper, and Arthor takes a card from your hand for every Spell he casts. Pyroblast, Burning Finger and Fireball do the damage, Cold Coffin and Icebolt freeze what she has not gotten around to, and the Pollution Tokens she pays with are not a loss: Nomu lifts her hand size limit, Mana Beacon clears the tokens, and every token cleared sets off a Pollution Spewer. Accusation and Gather Intel are the inspections. She plays it precisely, never hurries, and never loses count of your cards. Its weakness: if Nomu falls the Pollution starts eating her own hand and Big Gwen only buys time, the deck has almost no Creatures to block with, and a fast opponent can win before the levy adds up.",
     "looks": {
-     "early": "Abilities stacking quietly, a ledger-tidy board.",
-     "mid": "Spells cast at exactly the right weight, the clock ticking.",
-     "late": "A Pyroblast for every Hero, declared in advance."
+     "early": "Gold and paperwork: Wealth on Arthor, Mana Mining stacking up, a Treasure Chest opened and duly recorded.",
+     "mid": "Pollution Tokens filling her Support Zones, Pyroblast spread across your board, and your hand a card shorter every time Arthor casts.",
+     "late": "Mana Beacon clearing the tokens, every Spewer firing at once, and a Fireball for whatever is left."
     },
-    "cover": "Victorica, the Eternal Empress"
+    "cover": "Pyroblast"
    },
    "jory": {
     "name": "Locked Shed",
     "owner": "jory",
     "heroes": [
-     "Cooldin, King of Coolness",
-     "Mao, the Vengeful Guardian",
-     "Alice, the Puppeteer Girl"
+     "Von Pixmarck, the Iron Chancellor",
+     "Boris, the Guardian of Blackport",
+     "Stellan, the Calm Cat"
     ],
     "main": [
      [
-      6,
-      "Alchemy"
-     ],
-     [
-      4,
-      "Cute Cheese"
-     ],
-     [
-      4,
-      "Deepsea Idol"
-     ],
-     [
       1,
-      "Divine Gift of the Guardian"
+      "Anti-Magnetic Armor"
      ],
      [
       2,
-      "Guardian Beast Gou"
-     ],
-     [
-      3,
-      "Guardian Beast Hou"
-     ],
-     [
-      4,
-      "Guardian Beast Hu"
+      "Brilliant Idea"
      ],
      [
       2,
-      "Guardian Beast Ji"
-     ],
-     [
-      3,
-      "Guardian Beast Long"
-     ],
-     [
-      4,
-      "Guardian Beast Ma"
-     ],
-     [
-      3,
-      "Guardian Beast She"
-     ],
-     [
-      3,
-      "Guardian Beast Tu"
+      "Diplomacy"
      ],
      [
       2,
-      "Guardian Beast Yang"
+      "Doomed Town Guard"
      ],
      [
-      4,
-      "Guardian Beast Zhu"
+      2,
+      "Front Soldier"
      ],
      [
-      6,
+      3,
+      "Haste"
+     ],
+     [
+      2,
+      "Inconspicuous Lawn Gnome"
+     ],
+     [
+      2,
+      "Informant"
+     ],
+     [
+      2,
       "Leadership"
      ],
      [
       3,
-      "Magnetic Glove"
+      "Mimic"
+     ],
+     [
+      3,
+      "Pinaxolotl"
+     ],
+     [
+      3,
+      "Shield of Death"
+     ],
+     [
+      2,
+      "Shield of Life"
+     ],
+     [
+      2,
+      "Shroomasaur"
      ],
      [
       4,
-      "Rain of Arrows"
+      "Spearman"
      ],
      [
       2,
-      "The First Circle of Hell"
+      "Spider Silk Bridge"
+     ],
+     [
+      2,
+      "Spiky Armor"
+     ],
+     [
+      2,
+      "Stoneskin"
+     ],
+     [
+      2,
+      "Strong Shield"
+     ],
+     [
+      2,
+      "Summoning Circle"
+     ],
+     [
+      3,
+      "Support Magic"
+     ],
+     [
+      2,
+      "The Great Wall of Deri"
+     ],
+     [
+      3,
+      "Toughness"
+     ],
+     [
+      3,
+      "Treasure Chest"
+     ],
+     [
+      2,
+      "Wealth"
+     ],
+     [
+      2,
+      "Weapon Collecting Wight"
      ]
     ],
-    "potions": [
-     [
-      2,
-      "Elixir of Quickness"
-     ],
-     [
-      2,
-      "Magnetic Potion"
-     ],
-     [
-      1,
-      "Resuscitation Potion"
-     ],
-     [
-      2,
-      "Tears of Creation"
-     ]
-    ],
+    "potions": [],
     "types": {
-     "Cooldin, King of Coolness": "Hero",
-     "Mao, the Vengeful Guardian": "Hero",
-     "Alice, the Puppeteer Girl": "Hero",
-     "Alchemy": "Ability",
-     "Cute Cheese": "Artifact",
-     "Deepsea Idol": "Artifact",
-     "Divine Gift of the Guardian": "Spell",
-     "Guardian Beast Gou": "Creature",
-     "Guardian Beast Hou": "Creature",
-     "Guardian Beast Hu": "Creature",
-     "Guardian Beast Ji": "Creature",
-     "Guardian Beast Long": "Creature",
-     "Guardian Beast Ma": "Creature",
-     "Guardian Beast She": "Creature",
-     "Guardian Beast Tu": "Creature",
-     "Guardian Beast Yang": "Creature",
-     "Guardian Beast Zhu": "Creature",
+     "Von Pixmarck, the Iron Chancellor": "Hero",
+     "Boris, the Guardian of Blackport": "Hero",
+     "Stellan, the Calm Cat": "Hero",
+     "Anti-Magnetic Armor": "Artifact (Equipment)",
+     "Brilliant Idea": "Spell (Support Magic)",
+     "Diplomacy": "Ability",
+     "Doomed Town Guard": "Creature L0 (Reaction)",
+     "Front Soldier": "Creature L0 (Reaction)",
+     "Haste": "Spell (Support Magic)",
+     "Inconspicuous Lawn Gnome": "Creature L0",
+     "Informant": "Creature L0",
      "Leadership": "Ability",
-     "Magnetic Glove": "Artifact",
-     "Rain of Arrows": "Spell",
-     "The First Circle of Hell": "Spell",
-     "Elixir of Quickness": "Potion",
-     "Magnetic Potion": "Potion",
-     "Resuscitation Potion": "Potion",
-     "Tears of Creation": "Potion"
+     "Mimic": "Creature L0",
+     "Pinaxolotl": "Creature L0",
+     "Shield of Death": "Artifact (Equipment)",
+     "Shield of Life": "Artifact (Equipment)",
+     "Shroomasaur": "Creature L0",
+     "Spearman": "Creature L0",
+     "Spider Silk Bridge": "Spell (Support Magic, Surprise)",
+     "Spiky Armor": "Artifact (Reaction)",
+     "Stoneskin": "Spell (Support Magic, Attachment)",
+     "Strong Shield": "Artifact (Reaction)",
+     "Summoning Circle": "Artifact (Equipment)",
+     "Support Magic": "Ability",
+     "The Great Wall of Deri": "Artifact (Equipment)",
+     "Toughness": "Ability",
+     "Treasure Chest": "Artifact",
+     "Wealth": "Ability",
+     "Weapon Collecting Wight": "Creature L0"
     },
     "gist": {
-     "Mao, the Vengeful Guardian": "Strikes back at whatever touches what he guards.",
-     "Guardian Beast Long": "The biggest of the Beasts, parked in front of a Hero like a padlock.",
-     "Leadership": "His Beasts get sturdier the longer nobody attacks.",
-     "Rain of Arrows": "His one answer to a crowded board."
+     "Von Pixmarck, the Iron Chancellor": "At the end of each turn in which Jory dealt no damage, he deals 50 damage per Creature he controls to one target, or takes two of your Creatures for good.",
+     "Boris, the Guardian of Blackport": "Nothing of Jory's can be taken: you cannot take control of his Creatures or add his cards to your hand.",
+     "Stellan, the Calm Cat": "Hit or touch Stellan and up to three level 0 guards from Jory's hand (or one from his deck) step into its Support Zones.",
+     "Spearman": "Once per turn negates the active effect of one of your Creatures and deals 50 damage to it instead.",
+     "Shield of Death": "The first time each turn the equipped Hero survives your damage, it hits back for 100.",
+     "Spider Silk Bridge": "If you end your turn without damaging anything of his, he draws two cards and keeps drawing while you hold back.",
+     "Diplomacy": "Pixmarck buys your small Creatures over to his side, a few coins at a time."
     },
-    "plan": "Nothing gets in: Guardian Beasts stand in front of every Hero, Mao punishes every attack, and Jory waits for you to give up. It never attacks first, which is also its weakness: a patient opponent can simply outbuild it.",
+    "plan": "A wall of small guards and shields that never swings first. Level 0 Creatures (Spearmen, Mimics, Lawn Gnomes, Pinaxolotls, Informants) fill the Support Zones, Stellan drops more of them in whenever you hit him, Boris makes sure none of them can be stolen, and Shields of Death and Life, Spiky Armor, Strong Shield and Stoneskin answer whatever you throw. Jory deals no damage on his own turn; at its end Von Pixmarck turns the waiting into 50 damage per guard, or Diplomacy buys your Creatures over to his side. It is patient and hard to crack. Its weaknesses: a slow clock (in a long game he can run out of cards before you run out of Heroes), and Pixmarck himself, a 400-HP Chancellor; break him and the shed is only a shed. Mind your own quiet turns, too: if you end one without damaging him, Pixmarck offers you the same reward, though Boris keeps his Creatures where they are.",
     "looks": {
-     "early": "Beast after Beast, and Jory not attacking at all.",
-     "mid": "Every attack you make costs you something.",
-     "late": "A locked board, and you looking for the key."
+     "early": "Spearmen and Mimics along the fence, a Shield of Life on Boris, and not one hit from Jory.",
+     "mid": "Every quiet turn ends with Pixmarck's bill: 50 per guard, paid in damage.",
+     "late": "Your Creatures standing guard for him, and a ledger that never stops counting."
     },
-    "cover": "Mao, the Vengeful Guardian"
+    "cover": "Von Pixmarck, the Iron Chancellor"
    },
    "edda": {
     "name": "Royal Jelly",
@@ -89921,37 +89691,45 @@
     "name": "Good Boys",
     "owner": "finnian",
     "heroes": [
-     "Ingo, Investor of Evil",
-     "Orthos, the Loyal Guard Dog",
-     "Alice, the Puppeteer Girl"
+     "Alice, the Puppeteer Girl",
+     "Barker, the Monster Tamer",
+     "Nero Zira, the Mastermind"
     ],
     "main": [
      [
-      6,
-      "Alchemy"
-     ],
-     [
       3,
-      "Beer"
-     ],
-     [
-      4,
-      "Book of Doom"
+      "Attack"
      ],
      [
       4,
       "Cute Cheese"
      ],
      [
-      4,
-      "Dark Gear"
-     ],
-     [
       1,
       "Divine Gift of the Guardian"
      ],
      [
+      2,
+      "Drill Sergeant"
+     ],
+     [
+      1,
+      "Enhanced Guard Dog"
+     ],
+     [
+      5,
+      "Fighting"
+     ],
+     [
       4,
+      "Heavy Hit"
+     ],
+     [
+      2,
+      "Loyal Beagle"
+     ],
+     [
+      3,
       "Loyal Bone Dog"
      ],
      [
@@ -89959,7 +89737,7 @@
       "Loyal Hountriever"
      ],
      [
-      2,
+      3,
       "Loyal Labradoodle"
      ],
      [
@@ -89971,7 +89749,7 @@
       "Loyal Rottweiler"
      ],
      [
-      1,
+      3,
       "Loyal Shepherd"
      ],
      [
@@ -89979,84 +89757,63 @@
       "Loyal Terrier"
      ],
      [
-      4,
-      "Magnetic Glove"
+      2,
+      "Summoning Circle"
      ],
      [
-      4,
-      "Performance"
+      6,
+      "Summoning Magic"
      ],
      [
-      4,
-      "The Yeeting"
+      3,
+      "Treasure Chest"
      ],
      [
-      4,
+      3,
       "Wheels"
      ]
     ],
-    "potions": [
-     [
-      2,
-      "Elixir of Quickness"
-     ],
-     [
-      2,
-      "Magic Lamp"
-     ],
-     [
-      2,
-      "Magnetic Potion"
-     ],
-     [
-      2,
-      "Monster in a Bottle"
-     ],
-     [
-      1,
-      "Resuscitation Potion"
-     ]
-    ],
+    "potions": [],
     "types": {
-     "Ingo, Investor of Evil": "Hero",
-     "Orthos, the Loyal Guard Dog": "Hero",
      "Alice, the Puppeteer Girl": "Hero",
-     "Alchemy": "Ability",
-     "Beer": "Artifact",
-     "Book of Doom": "Artifact",
+     "Barker, the Monster Tamer": "Hero",
+     "Nero Zira, the Mastermind": "Hero",
+     "Attack": "Attack",
      "Cute Cheese": "Artifact",
-     "Dark Gear": "Artifact",
-     "Divine Gift of the Guardian": "Spell",
-     "Loyal Bone Dog": "Creature",
-     "Loyal Hountriever": "Creature",
-     "Loyal Labradoodle": "Creature",
-     "Loyal Pinpom": "Creature",
-     "Loyal Rottweiler": "Creature",
-     "Loyal Shepherd": "Creature",
-     "Loyal Terrier": "Creature",
-     "Magnetic Glove": "Artifact",
-     "Performance": "Ability",
-     "The Yeeting": "Artifact",
-     "Wheels": "Artifact",
-     "Elixir of Quickness": "Potion",
-     "Magic Lamp": "Potion",
-     "Magnetic Potion": "Potion",
-     "Monster in a Bottle": "Potion",
-     "Resuscitation Potion": "Potion"
+     "Divine Gift of the Guardian": "Spell (Summoning Magic, Reaction)",
+     "Drill Sergeant": "Creature L1",
+     "Enhanced Guard Dog": "Creature L1 (Reaction)",
+     "Fighting": "Ability",
+     "Heavy Hit": "Attack",
+     "Loyal Beagle": "Creature L1",
+     "Loyal Bone Dog": "Creature L1",
+     "Loyal Hountriever": "Creature L1",
+     "Loyal Labradoodle": "Creature L1",
+     "Loyal Pinpom": "Creature L1",
+     "Loyal Rottweiler": "Creature L1",
+     "Loyal Shepherd": "Creature L1",
+     "Loyal Terrier": "Creature L1",
+     "Summoning Circle": "Artifact (Equipment)",
+     "Summoning Magic": "Ability",
+     "Treasure Chest": "Artifact",
+     "Wheels": "Artifact"
     },
     "gist": {
-     "Orthos, the Loyal Guard Dog": "His favorite: loyal, slow and wingless.",
-     "Loyal Pinpom": "He laughs every time he plays it.",
-     "Loyal Hountriever": "Brings things back. Never leaves a Hero's side.",
-     "Cute Cheese": "Treats for the pack, which is how he gets them to sit."
+     "Loyal Pinpom": "Brings a second Loyal from his hand along with it, as an additional Action.",
+     "Barker, the Monster Tamer": "The first dog is already sitting: before Finnian's first turn Barker places a level 1 or lower Creature from hand or deck.",
+     "Nero Zira, the Mastermind": "Gains 30 Attack for good for every Creature that sits down on Finnian's side, up to five a turn; his Heavy Hits get very heavy.",
+     "Alice, the Puppeteer Girl": "Once a turn deals 50 damage per Creature that has stayed on the board since last turn: the pack's bite.",
+     "Loyal Hountriever": "Draws a card whenever another Loyal joins it, up to three a turn.",
+     "Loyal Shepherd": "When a Loyal falls to you, fetches a different Loyal from the deck into the same Support Zone.",
+     "Cute Cheese": "Treats: fetches any Creature from his deck, once a turn."
     },
-    "plan": "Dogs, loyal and wingless: Orthos at the front, Pinpoms and Hountrievers beside the Heroes, and Finnian talking to each of them. Friendly and sturdy. Its weakness is anything that flies over the fence.",
+    "plan": "A pack of Loyal dogs and not a wing among them. Barker puts the first dog down before the game starts, Pinpoms bring a friend, Hountrievers draw for every new arrival, Rottweilers and Shepherds replace themselves from the deck, Bone Dogs bring the fallen straight back and Terriers bite when one goes down. Every dog that sits down makes Nero Zira stronger for good, every dog that stays a turn adds 50 to Alice's bite, and Cute Cheese and Wheels keep his hand full. Finnian talks to every one of them. It is friendly and sticky but slow, and only as strong as the pack on the board: clear the dogs every turn and Alice and Nero have nothing to work with, and his Heroes are not sturdy.",
     "looks": {
-     "early": "Dogs on the board and Finnian naming them.",
-     "mid": "A loyal pack around every Hero.",
-     "late": "The pack all at once."
+     "early": "Barker's first dog already sitting, and Finnian naming it.",
+     "mid": "Pinpoms bringing friends, Nero Zira's Attack climbing with every new arrival.",
+     "late": "A full pack, Alice biting for 50 a dog, and Nero Zira swinging very hard."
     },
-    "cover": "Orthos, the Loyal Guard Dog"
+    "cover": "Loyal Pinpom"
    },
    "odhran": {
     "name": "The Long Wait",

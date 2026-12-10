@@ -32,6 +32,9 @@ if (!RL || !RL.station) return;
 //     Rallye-Deck selbst das schwerere alte Stapellauf-Deck (Werkstattdeck + Acid Vial/Elixir of Strength) 4 Züge in 83 % — die
 //     Regeln tragen die Überlegenheit, nicht die Deckstärke (Spielgestalter 7.12.2026). Die CPU nutzt die Zusatz-Action in jeder
 //     Action Phase (gemessen: 169 von 169), seit _cpu.js den zweiten Platz `_bonusMainActions` in der Combo-Schleife kennt.
+//   ACHTUNG 10.12.2026: Dunstan hat seitdem ein eigenes Werkstattdeck (Layn/Kit/Heinz statt der Kopie von „Steam Dwarf Mines“).
+//     Stichprobe danach (Zusatz-Action, Anzug, Siege Crew, beide CPU): Rowan überlebt 8 von 11 (alte Liste in derselben Messung 3 von 3);
+//     die 44 % oben sind damit überholt, eine Messung mit 48 Versuchen steht aus. HOLD_N = 4 bleibt bis dahin.
 const RACE_X = 5, HOLD_N = 4;
 const sst = (s, id) => RL.sst(s, id);
 const FL = (s) => s.flags || {};

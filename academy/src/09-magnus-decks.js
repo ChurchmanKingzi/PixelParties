@@ -4,7 +4,7 @@
 //
 // POOL: alle Starter- und Structure-Decks des Spiels (data/SampleDecks), die KEINE andere Figur der Academy spielt — Stadt-Herausforderer
 //   (Bibel group "town": Marisol, László, Edda/Mika, Hamish, Vigo, Ravi, Enzo, Constance, Juno, Dex/Dunstan, Inés …) zählen nicht, die
-//   dürfen dasselbe Deck haben. Belegt und darum NICHT im Pool: Heal Burn (Camille), Suicide Bombers (Willas), Bamboo Warrior (Lucas),
+//   dürfen dasselbe Deck haben. Belegt und darum NICHT im Pool: Heal Burn (bis 10.12.2026 Camille, seither frei; Pool noch nicht nachgezogen), Suicide Bombers (Willas), Bamboo Warrior (Lucas),
 //   Big Stomp (Baylee), Bone Rush (Isolde), Boom Boom Kaboom (Tobias), Burning Inferno (Branden), Cool Gang (Lilia), Crystal Gifts
 //   (Livvie), Cute Commando (Marit), Deepsea Terror (Saoirse), Elven Vanguard (Hedda), End of the World (Ophelia), Guardians of the
 //   Treasure Cave (Gideon), Lightning Caller (Rex), Man's Best Friends (Anni), Mawstruck (Marrow), Null and Void (Victoria), Parts of the

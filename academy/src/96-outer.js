@@ -95,24 +95,24 @@ WK.mark = (kind, id, extra) => ({ run: () => { try { if (typeof window !== "unde
 Object.assign(WK, { N, say, AFF_, DAYS, WX, WET, VIEW });
 
 // ═══════════ Figuren ═══════════
-WK.reg("jory", { name: "Jory Penhallow", first: "Jory", alias: "Old man by a BOAT HIRE sign", color: "#6cc0ff", deck: "Locked Shed", heroes: ["Cooldin, King of Coolness", "Mao, the Vengeful Guardian", "Alice, the Puppeteer Girl"] });
+WK.reg("jory", { name: "Jory Penhallow", first: "Jory", alias: "Old man by a BOAT HIRE sign", color: "#6cc0ff", deck: "Locked Shed", heroes: ["Von Pixmarck, the Iron Chancellor", "Boris, the Guardian of Blackport", "Stellan, the Calm Cat"] });
 WK.reg("maud", { name: "Maud Pengelly", first: "Maud", alias: "Whispering woman with binoculars", color: "#7ee081" });
 WK.reg("edda", { name: "Edda Vossberg", first: "Edda", alias: "Beekeeper in a veiled hat", color: "#ffe14d", deck: "Royal Jelly", heroes: ["Enigma, the Seller of Secrets", "Lilly, the Charming Infiltrator", "Alice, the Puppeteer Girl"] });
-WK.reg("finnian", { name: "Finnian Roe", first: "Finnian", alias: "Red-haired lad in leather gloves", color: "#f2a65a", deck: "Good Boys", heroes: ["Ingo, Investor of Evil", "Orthos, the Loyal Guard Dog", "Alice, the Puppeteer Girl"] });
+WK.reg("finnian", { name: "Finnian Roe", first: "Finnian", alias: "Red-haired lad in leather gloves", color: "#f2a65a", deck: "Good Boys", heroes: ["Alice, the Puppeteer Girl", "Barker, the Monster Tamer", "Nero Zira, the Mastermind"] });
 WK.reg("odhran", { name: "Odhran Vail", first: "Odhran", alias: "Old angler on the breakwater", color: "#8fe3d6", deck: "The Long Wait", heroes: ["Teppes, the Deepsea Vampire", "Siphem, the Deepsea Demon", "Barker, the Monster Tamer"] });
 
 // Duelldecks (Karten schenken, Herausfordern) und Spielstärke (Bibel duel.skill); Maud spielt nicht
 const CG = STORY.cardGift || {}, DP = STORY.duelPrize || {};
 const DECKS = {
-  jory: { h: ["Cooldin, King of Coolness", "Mao, the Vengeful Guardian", "Alice, the Puppeteer Girl"], a: ["Alchemy", "Leadership"],
-    m: ["Cute Cheese", "Deepsea Idol", "Divine Gift of the Guardian", "Guardian Beast Gou", "Guardian Beast Hou", "Guardian Beast Hu", "Guardian Beast Ji", "Guardian Beast Long", "Guardian Beast Ma", "Juice", "Rain of Arrows", "Summoning Circle", "Treasure Chest"],
-    p: ["Elixir of Quickness", "Magnetic Potion", "Resuscitation Potion", "Tears of Creation"], k: ["Mao, the Vengeful Guardian", "Guardian Beast Long", "Leadership", "Rain of Arrows"] },
+  jory: { h: ["Von Pixmarck, the Iron Chancellor", "Boris, the Guardian of Blackport", "Stellan, the Calm Cat"], a: ["Diplomacy", "Leadership", "Support Magic", "Toughness", "Wealth", "Fighting"],
+    m: ["Anti-Magnetic Armor", "Brilliant Idea", "Doomed Town Guard", "Front Soldier", "Haste", "Inconspicuous Lawn Gnome", "Informant", "Mimic", "Pinaxolotl", "Shield of Death", "Shield of Life", "Shroomasaur", "Spearman", "Spider Silk Bridge", "Spiky Armor", "Stoneskin", "Strong Shield", "Summoning Circle", "The Great Wall of Deri", "Treasure Chest", "Weapon Collecting Wight"],
+    p: [], k: ["Von Pixmarck, the Iron Chancellor", "Boris, the Guardian of Blackport", "Stellan, the Calm Cat", "Spearman"] },
   edda: { h: ["Enigma, the Seller of Secrets", "Lilly, the Charming Infiltrator", "Alice, the Puppeteer Girl"], a: ["Performance", "Summoning Magic"],
     m: ["Aggressive Town Guard", "Booby Trap", "Cute Cheese", "Dark Gear", "Deepsea Idol", "Divine Gift of Fire", "Fireshield", "Hive's Crown", "Initiation Ritual", "Juice", "Ska Harpyformer", "Sparkfly Queen", "Sparkfly Worker"],
     p: ["Elixir of Quickness", "Magnetic Potion", "Monster in a Bottle", "Resuscitation Potion"], k: ["Sparkfly Queen", "Hive's Crown", "Sparkfly Worker", "Booby Trap"] },
-  finnian: { h: ["Ingo, Investor of Evil", "Orthos, the Loyal Guard Dog", "Alice, the Puppeteer Girl"], a: ["Alchemy", "Performance"],
-    m: ["Beer", "Book of Doom", "Cute Cheese", "Dark Gear", "Divine Gift of the Guardian", "Loyal Bone Dog", "Loyal Hountriever", "Loyal Labradoodle", "Loyal Pinpom", "Loyal Rottweiler", "Loyal Shepherd", "Loyal Terrier", "Magnetic Glove", "The Yeeting", "Wheels"],
-    p: ["Elixir of Quickness", "Magic Lamp", "Magnetic Potion", "Monster in a Bottle", "Resuscitation Potion"], k: ["Orthos, the Loyal Guard Dog", "Loyal Pinpom", "Loyal Hountriever", "Cute Cheese"] },
+  finnian: { h: ["Alice, the Puppeteer Girl", "Barker, the Monster Tamer", "Nero Zira, the Mastermind"], a: ["Fighting", "Summoning Magic", "Destruction Magic", "Inventing", "Training"],
+    m: ["Attack", "Cute Cheese", "Divine Gift of the Guardian", "Drill Sergeant", "Enhanced Guard Dog", "Heavy Hit", "Loyal Beagle", "Loyal Bone Dog", "Loyal Hountriever", "Loyal Labradoodle", "Loyal Pinpom", "Loyal Rottweiler", "Loyal Shepherd", "Loyal Terrier", "Summoning Circle", "Treasure Chest", "Wheels"],
+    p: [], k: ["Loyal Pinpom", "Barker, the Monster Tamer", "Nero Zira, the Mastermind", "Alice, the Puppeteer Girl"] },
   odhran: { h: ["Teppes, the Deepsea Vampire", "Siphem, the Deepsea Demon", "Barker, the Monster Tamer"], a: ["Summoning Magic"],
     m: ["Coffee", "Cute Cheese", "Dark Deepsea God", "Deepsea Bats", "Deepsea Jack O' Lantern", "Deepsea Monstrosity", "Deepsea Mummy", "Deepsea Pirate", "Deepsea Primordium", "Deepsea Werewolf", "Deepsea Witch", "The Sacred Jewel"],
     p: [], k: ["Summoning Magic", "Dark Deepsea God", "Deepsea Witch", "The Sacred Jewel"] },
@@ -195,7 +195,7 @@ TALK("jory", {
       NOTE("jory", "Lost the wake game to 'Pinta, the Singing Ship' from Hob's deck and thought Hob palmed it. Their mother slipped it in as a joke.")],
       { when: (s) => !!(s.flags || {}).jw_key && !(s.flags || {}).jw_jory_read, noEcho: true }),
     TOPIC("jory_deck", "\"Do you play?\"", [
-      Jo("\"Guardians. Big beasts in front of every Hero. Nothing gets in.\" He closes the ledger. \"I never attack first. You'd be surprised how many people take that personally.\""),
+      Jo("\"Walls. Guards and shields in front of every Hero. Nothing gets in.\" He closes the ledger. \"I never attack first. You'd be surprised how many people take that personally.\""),
       DECK("jory"), LEARN("jory_deck")]),
     TOPIC("jory_hire_later", "\"Will you hire out your mother's boats now?\"", [
       Jo("\"The gig's sound. The dinghy's sprung a plank. Dunstan built them both.\" He considers. \"I'll have to ask him. He'll say good wood takes time. He'll be right.\""),
@@ -217,8 +217,8 @@ GIFT("jory", { love: {
 CARDS("jory", {
   tiers: { low: ["\"Noted.\" He writes it down. \"In the ledger. Under 'received'.\""], mid: ["\"That's a sound card. Sound as a good keel.\""],
     high: ["\"...That's too good for an old man on a crate.\" He puts it away very carefully all the same."], top: ["He looks at it for a long time. \"Mother would have liked you. She'd have cheated you at Snap, mind.\""] },
-  key: { "Guardian Beast Long": "\"Long. The big one. Parks in front of the door and that's that.\"", "Rain of Arrows": "\"The only thing I ever attack with. Weather, really.\"" },
-  hero: { "Mao, the Vengeful Guardian": "\"Mao. Touch what he guards and you'll be sorry. I like Mao.\"" },
+  key: { "Von Pixmarck, the Iron Chancellor": "\"The Chancellor. Never lifts a hand. Sends the bill at the end of the day.\" A pause. \"My sort of man.\"", "Spearman": "\"Spearman. Stands at the door. Something of yours stirs, and he's had it.\"", "Shield of Death": "\"Hits back when you hit me. I'll not start it, mind. I never start it.\"" },
+  hero: { "Boris, the Guardian of Blackport": "\"Boris. Nothing leaves his side of the table. Not a card. Not a boat.\"", "Stellan, the Calm Cat": "\"Stellan. Sits still. Knock him and three more come out of the shed.\"" },
 });
 DUEL("jory", { need: 1, yes: "\"Sit, then. I'll not attack first. Don't take it personally.\"", no: "\"Not now. I've three boats to write down.\"",
   win: "\"Beaten fair.\" He writes it in the ledger. \"Fair's the word that matters.\"", lose: "\"Nothing got in. Nothing ever does. That's the trouble with it.\"" });
@@ -573,7 +573,8 @@ GIFT("finnian", { love: {
 CARDS("finnian", {
   tiers: { low: ["\"For me? Ah, you're very good.\""], mid: ["\"That's a good card, that is. Look at the art on it!\""],
     high: ["\"I'll copy it into the sketchbook. Every line. Then I'll play it. Then I'll copy it again.\""], top: ["\"...I don't know what to say. I'll draw you. I'll draw you as a Hero.\""] },
-  key: { "Loyal Pinpom": "\"A Pinpom! Look at his little face!\"", "Orthos, the Loyal Guard Dog": "\"Orthos! Two heads, both of them good boys.\"" },
+  key: { "Loyal Pinpom": "\"A Pinpom! Look at his little face! He never comes on his own, either. Always brings a pal.\"", "Loyal Hountriever": "\"A Hountriever! Every time a friend turns up, he fetches me a card. Good lad.\"", "Loyal Shepherd": "\"A Shepherd! One of the pack goes down, and she's away to the deck for another. No dog left behind.\"" },
+  hero: { "Barker, the Monster Tamer": "\"Barker! He has a dog out before I've even sat down. I'll draw him tonight, so I will.\"", "Nero Zira, the Mastermind": "\"Nero Zira. Every dog that sits down, he gets that bit stronger. Thirty a dog. I counted.\"" }
 });
 DUEL("finnian", { need: 1, yes: "\"Go on, then! Dogs out!\"", no: "\"Ah, not now, the labels...\"",
   win: "\"Ah, you beat the good boys! They don't mind. They're very forgiving.\"", lose: "\"Good boys! GOOD boys!\"" });

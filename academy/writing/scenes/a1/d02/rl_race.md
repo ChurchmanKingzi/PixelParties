@@ -31,7 +31,7 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~649 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_race` — 97e-rally-harbor.js:93 · ~649 Wörter
+- `rl_race` — 97e-rally-harbor.js:96 · ~649 Wörter
 
 **Auslöser:**
 - Platz `harbor` (abel) → `rl_race`

@@ -1,33 +1,36 @@
 === PIXEL PARTIES DECK ===
-Name: Heal Burn
-Cover: Kazena, the Storming Rebel
+Name: Night Shift
+Cover: Healing Melody
 
 == HEROES ==
-Kazena, the Storming Rebel
-Nao, the Barrier Priestess
-Treasure Huntress Semi
+Johanna, Crusader of Light
+Saya, the Plant Princess
+Tarleinn the Traveler
 
 == MAIN DECK ==
-4x Brilliant Idea
-3x Cure
-2x Dark Gear
-1x Divine Gift of The Light
-4x Friendship
-2x Golden Ankh
+1x Coffee
+2x Cure
+3x Energy Drain
+3x Friendship
+2x Golden Bananas
 1x Guardian Angel
+2x Haste
 4x Heal
 4x Healing Melody
-4x Lifeforce Howitzer
-3x Magnetic Glove
-2x Martyry
-4x Overheal Shock
-4x Performance
-3x Shard of Chaos
-2x Shield of Death
+2x Holy Cheese
+3x Lifeforce Howitzer
+3x Magic Cobalt
+2x Overheal Shock
+3x Refreshing Night
+4x Regeneration
 2x Shield of Life
-4x Support Magic
-3x The Yeeting
-4x Wheels
+2x Spectral Armor
+2x Stoneskin
+2x Supply Chain
+6x Support Magic
+1x Tarleinn's Floating Island
+2x Toughness
+4x Treasure Chest
 
 == POTION DECK ==
 

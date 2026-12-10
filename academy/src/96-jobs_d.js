@@ -447,7 +447,7 @@ scene("job_d_shearing", { steps: [
 add({ id: "d_jory", title: "RAINY-DAY TABLE · THE BLUE BOATSHED", by: "jory", pay: 14, from: 43,
   place: "The Blue Boatshed, the Cove Path", hours: "Mon–Sat, 9 AM–4 PM",
   slip: "SECOND PLAYER WANTED FOR THE RAINY-DAY TABLE · WALKERS OFF THE FERRY · TEACH, DON'T WIN · 14 SC · J. PENHALLOW. Underneath, in the same hand but smaller: BOAT HIRE. NO BOATS.",
-  cards: ["Training", "Alex, Trainer of Heroes", "Leadership", "Rain of Arrows", "Guardian Beast Long"],
+  cards: ["Training", "Alex, Trainer of Heroes", "Leadership", "Strong Shield", "Spearman"],
   give: [{ pack: "signature" }],
   site: [{ map: "cove_path", tx: 23, ty: 39, lid: "w_cove_boatshed", label: "Sit in at Jory's rainy-day table", when: AND(MOSA, IN("09:00", "16:00")) }],
   scene: "job_d_jory", status: () => "The Blue Boatshed on the Cove Path, Monday to Saturday, 9 AM–4 PM." });

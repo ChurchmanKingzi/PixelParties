@@ -1,38 +1,50 @@
 === PIXEL PARTIES DECK ===
 Name: All Goods Declared
-Cover: Victorica, the Eternal Empress
+Cover: Pyroblast
 
 == HEROES ==
-Cooldin, King of Coolness
-Victorica, the Eternal Empress
-Ingo, Investor of Evil
+Arthor, the King of Blackport
+Kerthwack, the Reality Breaker
+Nomu, Wanderer of Worlds
 
 == MAIN DECK ==
-6x Alchemy
-2x Dark Gear
-1x Divine Gift of Fire
-2x Eraser Beam
-4x Golden Ankh
-2x Golden Wings
-1x Goldify
-6x Leadership
-2x Magic Mirror
-2x Magnetic Glove
-6x Mana Mining
-4x Pollution Piranha
+1x Accusation
+3x Alchemy
+4x Burning Finger
+2x Cold Coffin
+1x Control Monitors
+3x Decay Magic
+5x Destruction Magic
+1x Divine Gift of Balance
+3x Fireball
+1x Gather Intel
+2x Golden Ankh
+2x Icebolt
+2x Leadership
+1x Magic Arts
+3x Mana Beacon
+4x Mana Mining
 4x Pollution Spewer
 4x Pyroblast
-2x Rain of Arrows
-1x Rain of Death
-1x Reincarnation
-2x Shard of Chaos
-2x Tea
+1x Rockfall
+1x Royal Corgi
+1x Slow
+1x Storm Ring
+1x Sun Beam
 2x The Great Clock Tower "Big Gwen"
-4x Wheels
+2x Tool Freezer
+3x Treasure Chest
+2x Wealth
 
 == POTION DECK ==
-2x Elixir of Quickness
-2x Magnetic Potion
-1x Resuscitation Potion
+2x Acid Vial
+1x Bottled Lightning
+1x Cloud in a Bottle
+2x Elixir of Mana
+2x Fire Bomb
+2x Healing Potion
+1x Horn in a Bottle
+1x Life Serum
+1x Poison Vial
 
 == SIDE DECK ==
