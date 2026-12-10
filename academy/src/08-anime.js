@@ -57,7 +57,7 @@
       ["correct", `"I believe," Jessica says gently, "it was the other city." A small smile. "It's a lovely line regardless."`],
       ["catch", `"Anya." Jessica, very quietly, and very nearly smiling: "'Heh.'" She composes herself at once.`, ["spy_family"]]],
     georgie: [
-      ["catch", `"…I know that one." Very quietly. "I watch it with my dad. On the phone. One episode a call."`],
+      ["catch", `"…I know that one." Very quietly. "I watch it with my dad. Same episode, him on the ship. Then his telegram says one line about it."`],
       ["fan", `"There's a dragon in it." Georgie, suddenly certain. "A red one. They cook it." A pause. "…Sorry. I like that one."`, ["dungeon_meshi"]],
       ["catch", `"Sai plays the old opening." Clipped and exact, the table voice. "Hikaru doesn't understand it until the second year." Then, small again: "…Sorry."`, ["hikaru_no_go"]],
       ["catch", `"Frieren keeps the useless spells." Georgie, very softly. "I keep all the cards people give me. It's the same."`, ["frieren"]]],

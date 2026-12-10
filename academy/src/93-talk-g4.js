@@ -507,8 +507,8 @@ TALK("georgie", "week2", {
     LEARN("georgie_habit"),
     { choice: [
       OPT(`"Will you send the sheet home?"`, [
-        IF(BONDV("georgie", 2), GE(`"To my dad. He's an engineer on the long ferries up north. He calls on Thursdays, if the ship's near a mast." She smooths the little square on her knee. "I count the days."`)),
-        IF(BONDV("georgie", 2), NOTE("georgie", "Her father is an engineer on the long northern ferry routes. He calls on Thursdays; she counts the days.")),
+        IF(BONDV("georgie", 2), GE(`"To my dad. He's an engineer on the long ferries up north. He sends a telegram on Thursdays, if the ship's near a mast." She smooths the little square on her knee. "I count the days."`)),
+        IF(BONDV("georgie", 2), NOTE("georgie", "Her father is an engineer on the long northern ferry routes. He sends a telegram on Thursdays; she counts the days.")),
         Object.assign(LEARN("georgie_6"), { when: BONDV("georgie", 2) }),
         IF(BONDV("georgie", 2), AFF("georgie", 1, "Asked about home")),
         IF((s) => !BONDV("georgie", 2)(s), GE(`"Maybe." She folds it smaller still. "Somebody might like it."`)),

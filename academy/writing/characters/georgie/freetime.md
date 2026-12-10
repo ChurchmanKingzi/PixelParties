@@ -44,7 +44,7 @@ kind: freetime
   - S: wie heute (64, Sorrys).
   - F: Top Deck (Tag 9), „ones to watch“: "Bex said my name on the stream. I wasn't watching. Pippa was. She says I was 'the small one with the eggs'. That's accurate." Option: "Do you want me to tell Bex to leave you out?" → AFF +1 „Asked what I wanted“; "Wave next time!" −1.
   - Fr: Verlorenes Spiel erklären (Bibel `georgie_e2`): Option "Walk me through how I lost to you." → Ember bewertet Züge, neu (Vorschlag) Flag `georgie_ember_rates`, AFF +2.
-  - T: "Dad said sixty-four out loud twice on the phone. It was a Thursday." (nur mit `KNOWS georgie_6`).
+  - T: "Dad's telegram said SIXTY-FOUR twice. It was a Thursday. They cost by the word." (nur mit `KNOWS georgie_6`).
   - Dorm Inspection (Tag 14): "They looked under my bed. Ember was there. They said 'oh' and wrote something down."
 - **Woche 3 (Tag 15–21)**
   - Tag 15–18: Cup-Anmeldung, Tomis Wettpool, in dem niemand gegen sie wettet. S: "Tomi says nobody will take the odds. I don't know what that means, and I don't want to." F: Option "It means they think you'll win. You don't have to do anything with that." → AFF +1.

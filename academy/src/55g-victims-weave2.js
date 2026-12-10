@@ -148,7 +148,7 @@ scene("pippa_darkroom", { steps: [
   { time: 40 },
   N("Four prints later the drying line across the cupboard is pegged full, and the clock in Georgie's lap says half past four."),
   SAY("georgie", "\"Half past four.\" She gets down off the stool, the clock first and then herself."),
-  IF((s) => KNOWS(s, "georgie_6"), SAY("georgie", "\"It's Thursday. I'm not waiting for the phone.\" A pause. \"I'm just going to be near it.\"")),
+  IF((s) => KNOWS(s, "georgie_6"), SAY("georgie", "\"It's Thursday. I'm not waiting for the telegram.\" A pause. \"I'm just going to be near the mail window.\"")),
   IF((s) => !KNOWS(s, "georgie_6"), SAY("georgie", "\"Thandi's book says half past four. And homework.\" Darkly: \"Verbs.\"")),
   SAY("pippa", "\"Straight up the hill. Apple.\" An apple comes out of the shoebox. \"I know you had soup. Apple.\""),
   N("Georgie takes the apple. At the door she stops with her hand on the towel and looks at you, very straight, the way she looks at a board."),
