@@ -1,0 +1,35 @@
+=== PIXEL PARTIES DECK ===
+Name: Twice Nightly
+Cover: Omikron, the Faceless Illusionist
+
+== HEROES ==
+Omikron, the Faceless Illusionist
+Maya, the Nature Fairy
+Beato, the Butterfly Witch
+
+== MAIN DECK ==
+4x Bird
+3x Charme
+4x Cheering Rabbit
+2x Clone
+4x Create Illusion
+3x Creativity
+3x Creepy Clown in the Box
+2x Duigno, the Flaming Phoenix
+2x Fake Legendary Sword
+4x Living Illusion
+8x Magic Arts
+2x Mimic
+4x Moonlight Butterfly
+4x Staff of Illusions
+1x Sticky Wand
+6x Summoning Magic
+2x Super Fan
+2x Teleport
+
+== POTION DECK ==
+1x Magic Lamp
+3x Smoke Vial
+1x Teleportation Powder
+
+== SIDE DECK ==

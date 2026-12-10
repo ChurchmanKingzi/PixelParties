@@ -64640,6 +64640,149 @@
      ]
     }
    },
+   "marc": {
+    "name": "Twice Nightly",
+    "owner": "marc",
+    "heroes": [
+     "Omikron, the Faceless Illusionist",
+     "Maya, the Nature Fairy",
+     "Beato, the Butterfly Witch"
+    ],
+    "main": [
+     [
+      4,
+      "Create Illusion"
+     ],
+     [
+      4,
+      "Living Illusion"
+     ],
+     [
+      4,
+      "Staff of Illusions"
+     ],
+     [
+      2,
+      "Teleport"
+     ],
+     [
+      3,
+      "Creepy Clown in the Box"
+     ],
+     [
+      4,
+      "Bird"
+     ],
+     [
+      4,
+      "Cheering Rabbit"
+     ],
+     [
+      4,
+      "Moonlight Butterfly"
+     ],
+     [
+      2,
+      "Mimic"
+     ],
+     [
+      2,
+      "Clone"
+     ],
+     [
+      2,
+      "Duigno, the Flaming Phoenix"
+     ],
+     [
+      2,
+      "Super Fan"
+     ],
+     [
+      2,
+      "Fake Legendary Sword"
+     ],
+     [
+      1,
+      "Sticky Wand"
+     ],
+     [
+      8,
+      "Magic Arts"
+     ],
+     [
+      6,
+      "Summoning Magic"
+     ],
+     [
+      3,
+      "Creativity"
+     ],
+     [
+      3,
+      "Charme"
+     ]
+    ],
+    "potions": [
+     [
+      3,
+      "Smoke Vial"
+     ],
+     [
+      1,
+      "Magic Lamp"
+     ],
+     [
+      1,
+      "Teleportation Powder"
+     ]
+    ],
+    "types": {
+     "Omikron, the Faceless Illusionist": "Hero",
+     "Maya, the Nature Fairy": "Hero",
+     "Beato, the Butterfly Witch": "Hero",
+     "Create Illusion": "Spell (Magic Arts)",
+     "Living Illusion": "Spell (Summoning Magic)",
+     "Staff of Illusions": "Artifact",
+     "Teleport": "Spell (Magic Arts)",
+     "Creepy Clown in the Box": "Spell (Summoning Magic, Surprise)",
+     "Bird": "Creature L0",
+     "Cheering Rabbit": "Creature L0",
+     "Moonlight Butterfly": "Creature L0",
+     "Mimic": "Creature L0",
+     "Clone": "Creature L2",
+     "Duigno, the Flaming Phoenix": "Creature L2",
+     "Super Fan": "Creature L0",
+     "Fake Legendary Sword": "Artifact",
+     "Sticky Wand": "Artifact",
+     "Magic Arts": "Ability",
+     "Summoning Magic": "Ability",
+     "Creativity": "Ability",
+     "Charme": "Ability",
+     "Smoke Vial": "Potion",
+     "Magic Lamp": "Potion",
+     "Teleportation Powder": "Potion"
+    },
+    "gist": {
+     "Create Illusion": "Pulls a low Creature out of the deck and onto the stage as a free extra Action. It vanishes back into the deck after your next turn, and you draw a card per level for the trouble.",
+     "Living Illusion": "Another Creature out of thin air, but it leaves smoke behind: Pollution Tokens fill his own Support Zones.",
+     "Staff of Illusions": "A third way to make a Creature appear, from deck or hand, for Gold. It too is gone again after your next turn.",
+     "Omikron, the Faceless Illusionist": "Once a turn sets out a copy of any Creature with 1 health and no effects until his next turn. All look, no substance.",
+     "Maya, the Nature Fairy": "The assistant: every time a Creature appears in one of his Support Zones, one of his cards gains 50 health. Applause.",
+     "Beato, the Butterfly Witch": "Can use any level 1 Spell or Creature without the Abilities for it. Only 300 health.",
+     "Clone": "The sawing-in-half act: copies its Hero's Normal Attack or Spell once a turn, but the two share one pool of health.",
+     "Moonlight Butterfly": "The vanishing act: at the end of your turn it flies back to his hand and hits the Hero opposite for 150.",
+     "Duigno, the Flaming Phoenix": "The finale: while it is out, he may take a second Action each turn.",
+     "Mimic": "The coin from behind your ear: steals 10 of your Gold at the start of each of his turns.",
+     "Creepy Clown in the Box": "A Surprise: when his Hero is targeted, the effect is negated and a Creature of the same level jumps out of his hand into a Support Zone.",
+     "Magic Lamp": "Pick a card, any card: he shows you three from his deck, you choose one for your own hand, he keeps the other two."
+    },
+    "plan": "A stage act, not a strategy. Creatures appear out of nowhere through Create Illusion, Living Illusion, the Staff and Omikron's copies, Maya claps health onto the board each time, and a Phoenix closes the show if it ever arrives. Almost nothing stays: the illusions shuffle back into the deck after one round, Create Illusion hands you cards, Living Illusion chokes his own Support Zones with smoke, and his Creatures are small and thin. Kill the Heroes, not the props; Beato has 300 health.",
+    "looks": {
+     "early": "A rabbit, a dove and a Creature that was not there a moment ago; you draw a card when it leaves.",
+     "mid": "Omikron's 1-health copies beside the real thing, a Butterfly flitting back to his hand, his own Support Zones gray with smoke.",
+     "late": "A Phoenix on the stage and two Actions a turn, if the show lasts that long."
+    }
+   },
    "maisie": {
     "name": "Overdraft Mk. III",
     "owner": "maisie",
