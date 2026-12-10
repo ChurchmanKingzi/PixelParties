@@ -1800,7 +1800,7 @@ for (const id of G6) {
     if (k) steps.push({ when: (s) => EP0(s) === e, scene: k });
   });
   steps.push({ end: true });
-  if (own) steps.push({ label: "own" }, ...own, { flag: F }, { time: 5 }, { end: true });
+  if (own) steps.push({ label: "own" }, ...own, { flag: F }, { talk: true, time: 5 }, { end: true });
   scene("talk_" + id + "_tod", { steps });
 }
 })(defineWorld, defineScene);

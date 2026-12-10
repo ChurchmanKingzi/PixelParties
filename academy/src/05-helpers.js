@@ -601,10 +601,10 @@ const CHAL = (id, c) => {
     if (!r.duel && !r.bet) out.push({ time: 2 });
     out.push({ end: true });
   });
-  out.push({ label: "again" }, ...many(c.again || ["\"Once is plenty before the domes. Ask me another day.\""]), { flag: P + "_no" }, { time: 2 }, { end: true });
-  out.push({ label: "late" }, ...many(c.late || ["\"Not now. They call all of us at half past one, and a proper game won't fit in before it.\""]), { time: 1 }, { end: true });
+  out.push({ label: "again" }, ...many(c.again || ["\"Once is plenty before the domes. Ask me another day.\""]), { flag: P + "_no" }, { talk: true, time: 2 }, { end: true });
+  out.push({ label: "late" }, ...many(c.late || ["\"Not now. They call all of us at half past one, and a proper game won't fit in before it.\""]), { talk: true, time: 1 }, { end: true });
   // Nach der Ansage des Tischpreises zurückgezogen (dprize_<id>, 49-card-gifts.js ZURÜCKZIEHEN: Malus, chal_<id>_no schon gesetzt)
-  out.push({ label: "back" }, { run: (s) => { delete s.vars.dp_back; delete s.vars[V]; delete s.flags[V]; } }, { time: 2 }, { end: true });
+  out.push({ label: "back" }, { run: (s) => { delete s.vars.dp_back; delete s.vars[V]; delete s.flags[V]; } }, { talk: true, time: 2 }, { end: true });
   return out;
 };
 </script>

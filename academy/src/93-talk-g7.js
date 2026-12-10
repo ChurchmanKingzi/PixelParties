@@ -128,7 +128,7 @@ const ME = (text) => ({ say: "rowan", text });
 const WON = (s) => PLACEMENT(s).wins >= 2;
 // Kopf: Kennenlernen (falls nötig), dann bei schon gesehener Stufe zur kurzen Zeile; Ende: Flag setzen, kurze Zeile, Zeit
 const HEAD = (id, k, meet) => [VIEW, { when: F("met_" + id), jump: "known" }, ...meet, { label: "known" }, { when: F(k + "_seen"), jump: "again" }];
-const END = (k, again) => [{ flag: k + "_seen" }, { jump: "out" }, { label: "again" }, ...again, { label: "out" }, { time: 5 }];
+const END = (k, again) => [{ flag: k + "_seen" }, { jump: "out" }, { label: "again" }, ...again, { label: "out" }, { talk: true, time: 5 }];
 const MEET = {
   odalys: [
     { text: "A broad woman in a flowered apron, a wooden spoon riding in her apron string like a sidearm, looks you up and down." },
