@@ -34,7 +34,7 @@
 //       Tür (fragen +1 silas_like_3 / still sein / „We got lost“ −1; vars.pmr_silas). Silas duldet die Kammer zu seinen Bedingungen
 //       (silas_x_darkroom_terms). Georgie kommt NICHT mit hinunter (vierzehn, verboten). Flag pippa_own_darkroom (gelesen: Pippas
 //       Vorrat in 93-talk-g3.js). Fakten pippa_7, pippa_6, pippa_x_meter_room.
-//   Nichts Unheimliches in den Tunneln (Akt 1): keine zugemauerten Bögen, keine Anlage unter den Domes, keine übermalten Pfeile lesen.
+//   Nichts Unheimliches in den Tunneln (Akt 1): kein Gitter nach Umbra, keine Anlage unter den Domes, keine übermalten Pfeile lesen.
 // Alle Ereignisse warten, solange ein anderes fällig ist oder in der nächsten Stunde ansteht (QUIET, wie 55g).
 // Neue Fakten: data/knowledge/k69-inya-pippa.json.
 (function(world, scene){
