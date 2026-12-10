@@ -58,7 +58,7 @@ Von Hand gepflegt. Ergebnis der Durchsicht mit dem Spielgestalter (9.–10.12.20
      - Founder's Festival (180);
      - Maeves „Two to a Board“ (Doubles, siehe Punkt 4).
    - **Sonderregeln fehlen, abgesehen von Singleton und Swap.** Junos und Dex' Wochenwette („jede Woche eine Regel, die das Deck des anderen hasst“) ist nur ein Satz im Gespräch. Vorschlag: daraus eine wöchentliche Hausregel für Saturday Sanctioned machen, dann hat jeder Samstag eine eigene Sonderregel.
-9. Danach der Bau in der Reihenfolge, die der Spielgestalter festlegt (Skill-System, Campus-Store-Decks, Duellarten, Quests).
+9. Danach der Bau in der Reihenfolge des Abschnitts **„Bau-Reihenfolge und Abhängigkeiten“** (unten; Spielgestalter 10.12.2026: erst die Systeme, dann die Quests gruppenweise direkt nach ihren Systemen; Rafa ans Ende).
 10. **Werkzeuge und Hobbys – ganz zuletzt, nach allem anderen** (Spielgestalter 10.12.2026: „ein *großer* Brocken“). Vor dem Bau gemeinsam **weitere Werkzeuge brainstormen**.
    - **Verkauf: nur im Pfandhaus** (Second Draw Pawn & Loan, der Proprietor), und **nur ein oder zwei Werkzeuge je Woche** im Angebot. Die heutigen Ladenangaben in `sprites-items.js` (Hob, Hesper, Greta, Campus Store) werden dafür angepasst; **Verbrauchsware dauerhaft in den normalen Läden** (Spielgestalter 10.12.2026): Köder bei Hob, Film bei Greta, Vogelfutter sogar im Campus Store.
    - **Bestand (nur Daten):**
@@ -71,6 +71,101 @@ Von Hand gepflegt. Ergebnis der Durchsicht mit dem Spielgestalter (9.–10.12.20
        - Fotografieren mit Film und Entwickeln bei Greta.
        - Die Inselkarte als Minimap.
      - Die Reiter Käfer, Vögel, Fische und Fotos in Pockets und das Sammelbuch `PPDex` stehen bereit, werden aber nur von zwei Story-Stellen gefüllt (Eddas Königin, Mauds Löffler).
+
+## Bau-Reihenfolge und Abhängigkeiten (Stand 10.12.2026)
+
+Grundlage: jede Quest auf das geprüft, was sie braucht und im Code noch **nicht** gibt (geprüft gegen `academy/src` und den Server). Vorhanden und hier nicht aufgeführt:
+- Duell mit `winBy`/`survive`/`first`/`extraAction`, Deck-Tausch, `io.puzzle`, Friday Draft, Freshman Cup, Rallye, Jobs, Post mit Postanweisung, Handelszettel, Salon, Kleidung, Drinks, Snacks, Wetter, Ladder, Night Market, Kartenkasten, Werft.
+- Als Hintergrund: `rare_common_room` und `rare_room`. Als Karten: das Büro der Kanzlerin und das Broadcast Studio.
+
+**Befunde der Prüfung:**
+- `playAs` (Story-Duell als andere Figur) gibt es noch nicht.
+- Der Server meldet heute nach einem Duell nur `won/turns/goalMet/reason`, keine Ereignisse je Zug. Das brauchen Cas (Stichwortkarten) und Junho (Feedback-Bogen).
+- Keine Mondphase.
+- `curfew_active` steht nur in der Bibel.
+- Fotografieren gibt es nur als Pippas `PHOTO()`-Helfer. Wo Rowan in einer Quest fotografiert (Leona, Pippa), wird das als Story-Mittel gebaut, nicht über die Werkzeuge.
+
+### Grundlagen (vor allen Quests)
+1. **Eigene Decks für Nebenfiguren** (Todo 1). Darin auch Augustins Deck (`deck: null`), gebraucht bei Hedda. Vigos Schmiedewerk muss Arthor und Toras behalten (Noors Rätsel).
+2. **Skill-System** samt Skill-Menü, `skillFx` und den **Decks im Campus Store**.
+3. **Mondkalender** (klein): Mondphase je Tag neben dem Wetter, Vollmond Tag 62, Umlauf 29,5 Tage. Gebraucht von Dmitri und Trixie.
+
+### Gruppe 1 – nur Szenen und quest-eigene kleine Mechaniken (20)
+Innerhalb der Gruppe zuerst, was ein **Zeitfenster** hat: Nathan (Start nur vor Tag 26, er ist in jedem Lauf Opfer), Mikoto (Start bis etwa Tag 70) und die **Wirte** Sunny und Inya (brauchen Visitor-Fassungen).
+
+| Figur | Quest | Eigene Mechanik / neu | Hinweis |
+|---|---|---|---|
+| Nathan | The Evidence | Beweise sammeln, Heft ordnen | Fassung „Brant fällt“ hängt am Visitor-Plot |
+| Mikoto | Name a Set | Anzeigename des Sets (`community_name`), Befragungen | Abgabe bis Tag 80, Release Tag 85 |
+| Sunny | Forty Seconds | Begleitboot steuern, verdeckter Schulter-Zähler | Visitor-Fassung; Kreidetafel im Bootshaus neu |
+| Inya | Under the Bunk | Pflege über Tage, Zeitplan gegen Odalys' Runden | Visitor-Fassung; Kaninchen ab Woche 1 sichtbar |
+| Ashton | A Yellow Rose | Steckling mit Zeitsperre | Pfarrgarten auf Church Hill neu |
+| Baylee | Before the Storm | Fluchtlogik des Kalbs, Sturm-Entscheidungsraum | Sturm muss sich über `STORY.weather` festlegen lassen |
+| Branden | Under Sixteen | Schleich-Streich, drei `winBy`-Duelle | „Annis Runde“ erst, wenn Annis Quest steht, sonst ohne |
+| Dmitri | The Card at Three O'Clock | Prototyp-Karte in Fassungen, Nachtwache | braucht den Mondkalender (Grundlage 3) |
+| Eberhart | The Regimen | Sieben-Tage-Serie, `extraAction`-Duelle | – |
+| Ed | The Last Red Cross | vier Orte finden | Kletterstelle, Codys Messer neu |
+| Freddie | Every Creature in the Sea | Hinweisbuch, Kreuzpeilung, Anweg-Raster | Fischbuch per Story (wie Mauds Löffler), nicht über Angeln |
+| Georgie | Ember's Wing | Näh-Linienrätsel „Stichbahn“ | Tinkas Garnwand neu; kein Zimmer nötig |
+| Gideon | The File | Logikrätsel „Akte bauen“ | Folgen hängen an `marrow_e1–3`, `gideon_e2`, `leona_e2` (nur Bibel) |
+| Livvie | Two Columns | Postanweisungen unter fremden Namen, Spalten-Konto | Merricks Trödel (Rahmen) ist nur Beiwerk |
+| Maisie | Ordinary Light | Teile/Bewegung/Strom, Studiotisch-Stufen | die Rarity-O-Mat-Stufen folgen mit Gruppe 3 |
+| Noor | The Ruling | neue Rätsel-Lage (`io.puzzle`), Widersprüche | Regelgrundlage noch prüfen |
+| Teobalt | The Thing That Can't Be Scheduled | Aufgaben mit Uhrzeit, verdeckte Verlässlichkeit, Drei-Tage-Plan | Rare-Aufenthaltsraum als Hintergrund genügt |
+| Tobias | Keeley | Spur mit Uhrzeiten, Schloss am Zollhof, Schichten mit Summenziel | Netzloft hat keine Karte (Fundstelle oder Text) |
+| Victoria | The Whole Truth | Anhörung mit Fragenliste, Gerät zuordnen, Archiv-Rettung | Gemeinschaftsraum als Hintergrund genügt; Ophelias Liste dann im Text |
+| Viktor | A Face from Life | Modell-Sitzungen, Zeichnung in vier Stufen | Kenntnisstand Vater streng (siehe Abschnitt) |
+
+### Gruppe 2 – Duell-Bausteine (5)
+**Vorher bauen (in der Duell-Engine, zusammen getestet):**
+- Dialoge im Duell (Todo 5);
+- **Ereignismeldung je Zug** vom Server an die Academy;
+- Doubles (Todo 4), auch als Variante **2 gegen 1** mit einem Gegner-Deck und der Zugfolge Rowan, Gegner, Trixie, Gegner;
+- `playAs`;
+- Zuschauer-Duell CPU gegen CPU mit festem Seed (Hedda).
+
+| Figur | Quest | braucht | Hinweis |
+|---|---|---|---|
+| Cas | Off Air | Duell-Dialoge, Ereignismeldung | Stichwortkarten aus dem Action Log |
+| Marit | Opening Night | Duell-Dialoge | zwei Rollendecks neu (Matchup ~50 %); Visitor-Fassung |
+| Rana | Finish the Job | Doubles, Duell-Dialoge (KI-Lenkung am Matchball) | baut Maeves „Two to a Board“ als Monatsabend gleich mit; zwei Stammgäste aus dem Hafen benennen |
+| Trixie | The Lantern on the Hill | Doubles (2 gegen 1), Duell-Dialoge, Mondkalender | Mondlicht-Deck neu, Mini-Butterfly-Sprite |
+| Hedda | The Count | Zuschauer-Duell, Augustins Deck | Vogelzählung per Story (`PPDex.mark` wie Mauds Löffler), nicht über die Werkzeuge |
+
+### Gruppe 3 – Stadt (4)
+**Vorher bauen:**
+- Tauschbörse (Todo 6), Automaten (Todo 7) und die Lücken der Stadt (Todo 8): Geschenkläden, Turniere, Gacha, Sonderregeln;
+- dazu **Merrick als Trödelhändler** (Rahmen).
+
+| Figur | Quest | braucht | Hinweis |
+|---|---|---|---|
+| Tomi | The Prize Table | ein Turnier mit Preistisch (Night of Masks / Island Open / Founder's Festival), Tauschbörse, Automaten | Brants Steuer hängt am Visitor-Plot |
+| Eloise | Sitting | Geschenkläden (Kobalt, Lösungsmittel) | – |
+| Fiona | Something Not Black | Garnverkauf der Maison, Merricks Garnreste | Strick-Nonogramm, Pullover über `dyed()`; Visitor-Fassung |
+| Freya | A Full Room | Geschenkläden (Salzlakritz, Schwarztee) | Saunaraum im Spa neu; braucht Marits festen Probenplan; Visitor-Fassung |
+
+### Gruppe 4 – Räume und Tunnel (7)
+**Vorher bauen:**
+- Zimmer der Rare Hall und des Spectral Tower (WICHTIGES TODO im Rahmen), dazu der Spectral-Flur;
+- die Büros im Faculty Wing;
+- das Tunnelnetz (Todo 2).
+
+| Figur | Quest | braucht | Hinweis |
+|---|---|---|---|
+| Anni | The Ten O'Clock Round | Spectral-Flur, `playAs` (Gruppe 2) | neue Anni-Sleeve |
+| Jessica | Dressed for It | ihr Zimmer S2 (Schatullen) | Gartenfest im Rooftop Garden neu |
+| Junho | Version 1.0 | Zimmer (Tür R102), Ereignismeldung (Gruppe 2) | Kampagnenkarten außerhalb des Pools; Hero liefert der Spielgestalter |
+| Leona | The Velvet Stand | Büros im Faculty Wing | Rowans Kamera als Story-Mittel; verknüpft mit Gideon |
+| Magnus | The Assistant's Bow | Spectral-Suite (Schlussbild), Duell-Dialoge (Magnifico, optional) | Magnifico (`marc`) bekommt einen Cast-Eintrag |
+| Pippa | In the Picture | Dunkelkammer auf der Tunnelkarte | Fotografieren als Story-Mittel; Eintrag ist noch eine Skizze; Visitor-Fassung |
+| Sammy | The Night Everyone Talks About | Kern: nur Planungsheft und Raumkarte (`room-builder.js`) | **als Abschluss der Gruppe:** die Beiträge hängen an fast allen anderen Quests (Doubles-Tisch, Show-Duell, Bühnenluke der Tunnel) |
+
+### Gruppe 5 – Werkzeuge (1)
+- **Werkzeuge und Hobbys** (Todo 10, Brainstorming vorher), dann **Rafa** („Aunty Bisi's Table“; Angeln am Flusssteg; Spielgestalter 10.12.2026: ans Ende).
+
+### Querschnitt
+- **Visitor-Fassungen:** Für die Wirtsfiguren Sunny, Fiona, Pippa, Marit, Inya und Freya beim Bau der Quest gleich mitschreiben (Rahmen: „Nie zu offensichtlich“).
+- **Starts nur in der Bibel:** Einige Startereignisse (`sammy_e2`, `tobias_e2`, `tomi_e1`, `teobalt_e2`) und Folgen (`marrow_e1–3`) stehen bisher nur in der Bibel. Wo eine Quest daran hängt, entsteht die Startszene mit der Quest.
 
 ## Rahmen (für alle gleich)
 
