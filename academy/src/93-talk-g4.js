@@ -180,8 +180,8 @@ const SMALLRUN = (id, wrap, pool) => {
   out.push({ run: (s) => { s.vars = s.vars || {}; const ok = []; P.forEach((e, i) => { try { if (!e.when || e.when(s)) ok.push(i); } catch (x) {} });
     const c = s.vars[v] || 0; s.vars[v] = c + 1; s.vars[v + "_i"] = ok.length ? ok[c % ok.length] : -1; } });
   P.forEach((e, i) => out.push({ when: (s) => !!s.vars && s.vars[v + "_i"] === i, jump: "sm" + i }));
-  out.push({ time: 1 }, { end: true });
-  P.forEach((e, i) => out.push({ label: "sm" + i }, ...wrap(e.steps), { time: 1 }, { end: true }));
+  out.push({ talk: true, time: 1 }, { end: true });
+  P.forEach((e, i) => out.push({ label: "sm" + i }, ...wrap(e.steps), { talk: true, time: 1 }, { end: true }));
   return out;
 };
 const SM = (when, ...steps) => ({ when, steps });
@@ -194,12 +194,12 @@ function TALK(id, ep, o) {
   // einleitende Erzählzeilen (ohne Sprecher) kommen vor dem Kennenlernen
   let k = 0; while (k < o.main.length && o.main[k].text && !o.main[k].say && !o.main[k].jump && !o.main[k].choice) k++;
   const st = [{ when: F(seen), jump: "again" }, ...o.main.slice(0, k), { when: (s) => !s.flags["met_" + id], jump: "meet" }];
-  st.push({ label: "main" }, ...o.main.slice(k), { flag: seen }, { time: o.time || 4 }, { end: true });
+  st.push({ label: "main" }, ...o.main.slice(k), { flag: seen }, { talk: true, time: o.time || 4 }, { end: true });
   st.push({ label: "meet" }, ...(o.meet || MEET[id]), MET(id, FULL[id]), { jump: "main" });
   st.push({ label: "again" });
   // ab Tag 2: beim ersten Wiedersehen die Zeile der Stufe (again), danach reihum Smalltalk und Tipps (SMALL[id], unten je Figur)
-  if (!DAY1EP[ep] && SMALL[id] && SMALL[id].length) st.push({ when: F(key + "_a1"), jump: "small" }, ...o.again, { flag: key + "_a1" }, { time: 1 }, { end: true }, { label: "small" }, ...SMALLRUN(id, (t) => t));
-  else st.push(...o.again, { time: 1 });
+  if (!DAY1EP[ep] && SMALL[id] && SMALL[id].length) st.push({ when: F(key + "_a1"), jump: "small" }, ...o.again, { flag: key + "_a1" }, { talk: true, time: 1 }, { end: true }, { label: "small" }, ...SMALLRUN(id, (t) => t));
+  else st.push(...o.again, { talk: true, time: 1 });
   scene(key, { steps: st });
 }
 // Truth-or-Dare-Stufe für Figuren, die nicht im Kreis saßen: einmal eine Zeile über den Abend (once), sonst die echte Stufe
@@ -210,7 +210,7 @@ function TODPASS(id, once) {
   eps.forEach((e) => st.push({ when: (s) => REAL(s) === e, jump: "r_" + e }));
   st.push({ end: true });
   eps.forEach((e) => { const k = "talk_" + id + "_" + e; if (STORY.scenes[k]) st.push({ label: "r_" + e }, { scene: k }, { end: true }); else st.push({ label: "r_" + e }, { end: true }); });
-  if (once) st.push({ label: "once" }, ...once, { flag: seen }, { time: 2 });
+  if (once) st.push({ label: "once" }, ...once, { flag: seen }, { talk: true, time: 2 });
   scene(key, { steps: st });
 }
 
@@ -3011,7 +3011,7 @@ TALK("willas", "week2", {
 { const sc = STORY.scenes["talk_willas_week2"]; if (sc && Array.isArray(sc.steps)) {
   const i = sc.steps.findIndex((x) => x && x.label === "again");
   sc.steps.splice(i + 1, 0, { when: (s) => TRYON(s) && !s.flags["talk_willas_tryouts"], jump: "tryouts" });
-  sc.steps.push({ end: true }, { label: "tryouts" }, ...WI_TRY, { time: 2 });
+  sc.steps.push({ end: true }, { label: "tryouts" }, ...WI_TRY, { talk: true, time: 2 });
 } }
 
 

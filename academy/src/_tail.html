@@ -555,7 +555,8 @@ const FERRY_TIME = 0.55;
 // Was bleibt: Wege zwischen Außenkarten, längere Dialogpfade (z. B. Introductions auf der Fähre), Duelle, Drafts, Gameplay-Abschnitte,
 // Cutscenes und plot-gesteuertes Vergehen von Zeit.“
 // Umsetzung: Spielt eine Szene, die der Spieler selbst anstößt (Person ansprechen, Begleiter, Objekt/Stelle, Ortsaktion: playTalk), sammeln
-// sich ihre kleinen Zeitschritte (Szenenschritte unter IX_BIG Minuten, Art 'step') in ix.buf, statt die Uhr zu stellen. Am Ende zählt die
+// sich ihre kleinen pauschalen Zeitschritte (unter IX_BIG Minuten, Art 'step', siehe timeKind in _head.html) in ix.buf, statt die Uhr zu stellen.
+// Ausdrückliche Zeit (Art 'explicit': die Szene lässt Zeit vergehen, auch nur 5 Minuten) kostet immer voll (Spielgestalter 10.12.2026). Am Ende zählt die
 // Länge des Gesprächs (gezeigte Zeilen ix.lines): bis 4 Zeilen nichts, bis 9 höchstens 1 Minute, bis 15 höchstens 2, ab 16 Zeilen (ein
 // langer Pfad wie die Vorstellungen auf der Fähre) die geschriebene Zeit. Größere Schritte (ab IX_BIG: „Ihr verbringt eine Stunde …“),
 // Duelle, Drafts, Puzzles, Wege und alles außerhalb solcher Szenen (Ereignisse, Ankunfts-Cutscenes, Tour) laufen unverändert.
@@ -570,7 +571,9 @@ async function playTalk(id){
   finally { const m = ixCost(); ix = null; if (m) addTime(m); }
 }
 function addTime(m, kind){ if (!m) return;
-  if (ix && kind === 'step' && m > 0 && m < IX_BIG) { if (!ix.shop) ix.buf += m; return; } if (m > 0 && typeof window.ppTimeFrozen === 'function' && S && window.ppTimeFrozen(S)) return; if (S && S.day === 1 && S.minutes < 640 && /^ferry/.test(S.location || '') && m > 0) m = Math.max(1, Math.round(m * FERRY_TIME)); mutate(s => { s.minutes += m; while (s.minutes >= 1440) { s.minutes -= 1440; s.day++; } }); }
+  if (ix && ix.shop && kind && m > 0 && m < IX_BIG) return;   // Shop-Thema, Schwarzes Brett: keine Zeit
+  if (ix && kind === 'step' && m > 0 && m < IX_BIG) { ix.buf += m; return; }   // pauschale Gesprächszeit; 'explicit' läuft voll
+  if (m > 0 && typeof window.ppTimeFrozen === 'function' && S && window.ppTimeFrozen(S)) return; if (S && S.day === 1 && S.minutes < 640 && /^ferry/.test(S.location || '') && m > 0) m = Math.max(1, Math.round(m * FERRY_TIME)); mutate(s => { s.minutes += m; while (s.minutes >= 1440) { s.minutes -= 1440; s.day++; } }); }
 
 // ───────── Popups: kennengelernt, Zuneigung, Deck ─────────
 function toast(kind, head, sub, id){

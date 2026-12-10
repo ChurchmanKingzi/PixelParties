@@ -98,7 +98,7 @@ const POOL = (id, lines) => [
 ];
 // Kurzer Vorspann, solange ein Ereignis der Stufe noch nicht begonnen hat (setzt KEIN _seen-Flag: das Gespräch kommt danach)
 const PREB = (cond, steps) => [{ when: cond, jump: "pre" }];
-const PRET = (steps) => [{ end: true }, { label: "pre" }, ...steps, { time: 2 }];
+const PRET = (steps) => [{ end: true }, { label: "pre" }, ...steps, { talk: true, time: 2 }];
 // Eine Gesprächsszene je Figur und Stufe: beim zweiten Mal nur die kurzen Zeilen aus again (ab Tag 2: POOL);
 // pre (optional): Schritte für die Zeit vor dem Ereignis der Stufe, über PREB(cond) am Anfang von main angesprungen
 function TALK(id, ep, main, again, pre) {
@@ -106,8 +106,8 @@ function TALK(id, ep, main, again, pre) {
   scene("talk_" + id + "_" + ep, { steps: [
     { when: F(seen), jump: "again" },
     ...main,
-    { flag: seen }, { time: 4 }, { end: true },
-    { label: "again" }, ...again, { time: 1 },
+    { flag: seen }, { talk: true, time: 4 }, { end: true },
+    { label: "again" }, ...again, { talk: true, time: 1 },
     ...(pre ? PRET(pre) : [])
   ] });
 }

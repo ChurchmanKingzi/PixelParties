@@ -453,7 +453,7 @@ const NEW = (id) => (s) => !s.flags["met_" + id];
 const ODD = (s) => s.day % 2 === 1, EVEN = (s) => s.day % 2 === 0;
 // Verteiler: erst Kennenlernen (wenn noch nicht bekannt), dann der Abschnitt des aktuellen Ortes, sonst "any"
 const ROUTE = (id, keys) => [VIEW, { when: NEW(id), jump: "meet" }, { label: "go" }, ...keys.map(k => ({ when: AT(id, k), jump: k })), { jump: "any" }];
-const DONE = [{ label: "out" }, { time: 5 }];
+const DONE = [{ label: "out" }, { talk: true, time: 5 }];
 
 // ── Personal ──
 scene("amb_camille", {

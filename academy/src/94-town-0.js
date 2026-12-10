@@ -270,10 +270,10 @@ const echo = (text) => typeof text === "string" && text.charAt(0) === "\"" ? [ME
 const O = (text, steps, o) => Object.assign({ text, steps: [...echo(text), ...(steps || [])] }, o || {});
 // Lob (+1) und unbedachte Antwort (−1, LEARN der passenden Abneigung): wie 93-talk-g7.js
 const UP = (id, why) => AFF(id, 1, why), DOWN = (id, why) => AFF(id, -1, why);
-// TOPIC(key, text, steps, o): Thema im Menü. Einmalig (Flag t8_<key>), außer o.repeat; o.when Bedingung; o.time Minuten (Standard 4)
+// TOPIC(key, text, steps, o): Thema im Menü. Einmalig (Flag t8_<key>), außer o.repeat; o.when Bedingung; o.time Minuten (ausdrücklich: kostet voll; ohne Angabe 4 als pauschale Gesprächszeit, talk: true)
 const TOPIC = (key, text, steps, o) => { o = o || {}; const flag = "t8_" + key;
   return { text, hint: o.hint, when: (s) => (o.repeat || !(s.flags || {})[flag]) && (!o.when || !!o.when(s)),
-    steps: [...(o.noEcho ? [] : echo(text)), ...steps, ...(o.repeat ? [] : [{ flag }]), { time: o.time != null ? o.time : 4 }], goto: "menu" }; };
+    steps: [...(o.noEcho ? [] : echo(text)), ...steps, ...(o.repeat ? [] : [{ flag }]), (o.time != null ? { time: o.time } : { talk: true, time: 4 })], goto: "menu" }; };
 // TALK(id, spec): talk_<id>_day2. spec = { meet: [Schritte], hello: [{ w?, n?, t? }] (erste passende: n Erzählung, t Rede),
 //   head: [Schritte nach der Begrüßung], topics: [TOPIC …], chat: [ROT-Zeilen], bye: Text der Ausstiegsoption, prompt }
 const pick = (arr, s) => (arr || []).find(h => { try { return !h.w || !!h.w(s); } catch (e) { return false; } }) || null;

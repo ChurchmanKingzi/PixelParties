@@ -168,7 +168,7 @@ const INTRO = {
 const SEEN = (id, e) => "talk_" + id + "_" + e + "_seen";
 // Anfang: Ansicht, Wiederholung → „again“, Kennenlernen (wenn Rowan die Figur noch nicht kennt)
 const IN = (id, e) => [VIEW, { when: (s) => !!s.flags[SEEN(id, e)], jump: "again" }, T(id, INTRO[id], { when: NEW(id) }), MET(id, FULL[id])];
-const OUT = (id, e, t) => [{ flag: SEEN(id, e) }, { time: t || 5 }, { end: true }, { label: "again" }];
+const OUT = (id, e, t) => [{ flag: SEEN(id, e) }, { talk: true, time: t || 5 }, { end: true }, { label: "again" }];
 // Ortsfassungen (talk_<id>_<stufe>@<lid>, 99-talk-route.js): wie IN, davor ein Satz, wo die Figur steht und was sie tut
 //   (known: Rowan kennt sie, stranger: Beschreibung ohne Namen); danach Kennenlernen wie in IN. Ende wie gewohnt mit OUT, nach „again“ eine Wiedersehenszeile.
 const HERE = (id, e, known, stranger) => [VIEW, { when: (s) => !!s.flags[SEEN(id, e)], jump: "again" },

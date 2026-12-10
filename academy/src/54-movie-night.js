@@ -194,11 +194,11 @@ scene("mn_arrive", {
 
 // ───────────────────────── Vor dem Licht-aus: Gespräche und Platzwahl ─────────────────────────
 // Gemeinsame Abschlusswahl jeder Platz-Figur: hinsetzen, weiter umsehen, oder (mit Platz) auf das Licht warten
-const SIT = (id, text, steps) => ({ text, when: (s) => !SEAT(s), steps: [{ set: { mn_seat: id } }, ...(steps || []), { time: 2 },
+const SIT = (id, text, steps) => ({ text, when: (s) => !SEAT(s), steps: [{ set: { mn_seat: id } }, ...(steps || []), { talk: true, time: 2 },
   { choice: [{ text: "Settle in and wait for the lights.", steps: [{ scene: "mn_film" }] }, { text: "Stretch your legs till the lights go down.", steps: [] }] }] });
 const WAIT = { text: "Settle in and wait for the lights.", when: (s) => !!SEAT(s), steps: [{ scene: "mn_film" }] };
-const LOOK = { text: "Look around a bit first.", when: (s) => !SEAT(s), steps: [{ time: 1 }] };
-const STAY = { text: "\"See you after.\"", when: (s) => !!SEAT(s), steps: [ME("\"See you after.\""), { time: 1 }] };
+const LOOK = { text: "Look around a bit first.", when: (s) => !SEAT(s), steps: [{ talk: true, time: 1 }] };
+const STAY = { text: "\"See you after.\"", when: (s) => !!SEAT(s), steps: [ME("\"See you after.\""), { talk: true, time: 1 }] };
 const SEATED_ELSEWHERE = (id) => ({ when: (s) => !!SEAT(s) && SEAT(s) !== id && SEAT(s) !== "alone",
   text: (s) => "You've already got a place, next to " + (SEAT(s) === "bex" ? "the projector" : SEAT(s) === "tomi" ? "the popcorn box" : "[[" + SEAT(s) + "|somebody]]") + "." });
 
