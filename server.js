@@ -7216,6 +7216,7 @@ function sendGameState(room, playerIdx, extra) {
     // Fridge ghost-card race.
     _spellResolutionDepth: gs._spellResolutionDepth || 0,
     terrorCount: gs.activePlayer != null ? (gs._terrorTracking?.[gs.activePlayer] || []).length : 0,
+    terrorNames: gs.activePlayer != null ? (gs._terrorTracking?.[gs.activePlayer] || []).slice(0, 20) : [],   // Tooltip der Terror-Plakette (app-fx-95)
     // Dieselbe Schwelle wie die Engine (`terrorSchwelle`) — vorher eigene Formel (10 - Stufe).
     terrorThreshold: room.engine ? (() => {
       const { threshold } = room.engine.terrorSchwelle();
@@ -7983,6 +7984,7 @@ function sendSpectatorGameState(room) {
     awaitingFirstChoice: gs.awaitingFirstChoice || false,
     choosingPlayerName,
     terrorCount: 0,
+    terrorNames: [],
     terrorThreshold: null,
     bonusActions: null,
     bonusMainActions: 0,
