@@ -1,6 +1,6 @@
 // Menüpunkt „Calendar“: die Termine, die Rowan kennt, nach Tagen (heute hervorgehoben, Vergangenes gedämpft).
 // Läuft nach _tail.html (nutzt S, W, $, esc, cmpFmtTime, unlockAudio, sfx, showPanel, met).
-// Neue Termine: einen Eintrag in DATES ergänzen. day und at dürfen Funktionen des Spielstands sein; known(s) entscheidet,
+// Neue Termine: einen Eintrag in DATES ergänzen (Story-Dateien, die vorher laden: (window.ppDatesExtra = window.ppDatesExtra || []).push({ … })). day und at dürfen Funktionen des Spielstands sein; known(s) entscheidet,
 // ob Rowan davon weiß (ohne known: immer bekannt).
 (function () {
   'use strict';
@@ -40,6 +40,8 @@
       title: 'Friday Night Draft at the Sleeve & Binder (entry 150 SC)', short: 'Friday Night Draft', place: 'card_shop' },
     { day: 28, at: '09:30', title: "Mr. Grieve, at the light, after he has wound the clock ('Ask me then. Ask me straight.')", short: 'Mr. Grieve', place: 'lighthouse', known: (s) => !!s.flags.umb_sunday },
   ];
+  for (const d of (window.ppDatesExtra || [])) if (d && DATES.indexOf(d) < 0) DATES.push(d);   // Termine aus Story-Dateien (Quests, 70-quests.js): window.ppDatesExtra
+  window.ppDatesExtra = { push: (...ds) => { for (const d of ds) if (d && DATES.indexOf(d) < 0) DATES.push(d); return DATES.length; } };
   window.ppDates = DATES;   // weather.js: zu jedem Termin bleibt es trocken
   const val = (v, s) => (typeof v === 'function' ? v(s) : v);
   const mins = (t) => { const m = /^(\d+):(\d+)$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : 0; };
