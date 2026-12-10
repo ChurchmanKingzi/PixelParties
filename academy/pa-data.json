@@ -24182,14 +24182,14 @@
     "romanceLater": true,
     "deck": "Borrowed Brilliance (Enigma and Lilly: plays your cards)",
     "look": "Medium everything: long, straight mousy-brown hair parted in the middle, gray-blue eyes, a plain pleasant face you have to look at twice to remember, the gold Game Design jacket with its gray collar buttoned exactly as issued and sensible flat shoes. She carries a canvas satchel with a broken buckle she has not replaced; a steel rule and a pencil sharpened to a chisel point live in its side pocket. In a group photograph she is the one the eye slides past, and she stands as if she knows it.",
-    "voice": "Even, mild, unremarkable on purpose: short complete sentences, no slang, no emphasis. She asks more than she tells and has a way of ending a subject by agreeing with it. When something touches the thing she actually cares about, the mildness goes flat and exact, like a form being filled in. RARE habit (once in a scene at most; most scenes go without it): answering a personal question with a small factual one of her own. The one subject on which she volunteers anything is detective fiction: there the mildness warms by a single degree, and she quotes Knox's rules or a Christie plot exactly and briefly, like a timetable.",
+    "voice": "Even, mild, unremarkable on purpose: short complete sentences, no slang, no emphasis. She asks more than she tells and has a way of ending a subject by agreeing with it. When something touches the thing she actually cares about, the mildness goes flat and exact, like a form being filled in. RARE habit (once in a scene at most; most scenes go without it): answering a personal question with a small factual one of her own. The one subject on which she volunteers anything is detective fiction: there the mildness warms by a single degree, and she quotes Knox's rules or a Christie plot exactly and briefly, like a timetable. COMMON habit (whenever it fits, and it fits often): she applies Knox's ten rules for a fair detective story to ordinary life — a timetable, a menu, an excuse, a card's rules text, a rumor, a ferry delay — quoting the rule by number, exactly and briefly, and then judging the everyday thing as if it were a novel that had to play fair ('Rule eight. Every clue must be shown to the reader. This menu does not show the prices.'). It is the nearest she comes to a joke, and she does not smile at it.",
     "lines": [
      "I got in the same way everyone did. There was a form.",
      "That card was yours a minute ago. I'd apologize, but you'd only think I meant it.",
      "Which building holds the old staff records, do you know? Idle interest.",
      "People tell me things because they forget I'm in the room. It isn't a talent. It's a face.",
      "In a detective novel, the person who counts the lifeboats is either the detective or the first body. I prefer to be neither.",
-     "Knox's third rule: not more than one secret room or passage. It assumes there will be one. I find that very honest."
+     "Knox's third rule: not more than one secret room or passage. It assumes there will be one. I find that very honest.", "Rule four: no device that needs a long scientific explanation at the end. The coffee machine in the Commons breaks it every morning.", "Rule one. The culprit must be mentioned early. Whoever finished Mama's cake was at supper. That narrows it to everyone.", "Rule six: no accident may help the detective. I would like that applied to topdecks.", "Rule nine. The friend must not hide what he is thinking. You're doing it now."
     ],
     "intro": "A quiet, entirely ordinary-looking Game Design first-year from bungalow 4 whom nobody can quite remember meeting — and nobody can explain how she placed into the Academy. Her card layouts are the cleanest in the year and, somehow, the least memorable.",
     "traits": [
@@ -24200,7 +24200,7 @@
      },
      {
       "id": "leona_13",
-      "text": "She is devoted to classic detective novels (Agatha Christie, S. S. van Dine, Dorothy L. Sayers), rereads them to see how fair the author is, and can recite Father Ronald Knox's ten rules for a fair detective story, whole or one at a time; she leaves out the fifth, 'a prejudice, not a rule'.",
+      "text": "She is devoted to classic detective novels (Agatha Christie, S. S. van Dine, Dorothy L. Sayers), rereads them to see how fair the author is, and can recite Father Ronald Knox's ten rules for a fair detective story, whole or one at a time; she leaves out the fifth, 'a prejudice, not a rule'; and she applies them to everyday things all the time: late ferries, lunch queues, alibis for missed homework, badly worded cards.",
       "how": "Ask about the paperback in her satchel; or count something in front of her."
      },
      {

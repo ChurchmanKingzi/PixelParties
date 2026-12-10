@@ -25872,7 +25872,7 @@
   "leona_13": {
    "who": "leona",
    "cat": "trait",
-   "text": "She is devoted to classic detective novels (Agatha Christie, S. S. van Dine, Dorothy L. Sayers), rereads them to see how fair the author is, and can recite Father Ronald Knox's ten rules for a fair detective story, whole or one at a time; she leaves out the fifth, 'a prejudice, not a rule'.",
+   "text": "She is devoted to classic detective novels (Agatha Christie, S. S. van Dine, Dorothy L. Sayers), rereads them to see how fair the author is, and can recite Father Ronald Knox's ten rules for a fair detective story, whole or one at a time; she leaves out the fifth, 'a prejudice, not a rule'; and she applies them to everyday things all the time: late ferries, lunch queues, alibis for missed homework, badly worded cards.",
    "deep": false,
    "how": "Ask about the paperback in her satchel; or count something in front of her.",
    "sources": [
@@ -26717,7 +26717,7 @@
   "leona_habit": {
    "who": "leona",
    "cat": "habit",
-   "text": "answering a personal question with a small factual one of her own. The one subject on which she volunteers anything is detective fiction: there the mildness warms by a single degree, and she quotes Knox's rules or a Christie plot exactly and briefly, like a timetable",
+   "text": "answering a personal question with a small factual one of her own. The one subject on which she volunteers anything is detective fiction: there the mildness warms by a single degree, and she quotes Knox's rules or a Christie plot exactly and briefly, like a timetable. COMMON habit (whenever it fits, and it fits often): she applies Knox's ten rules for a fair detective story to ordinary life — a timetable, a menu, an excuse, a card's rules text, a rumor, a ferry delay — quoting the rule by number, exactly and briefly, and then judging the everyday thing as if it were a novel that had to play fair ('Rule eight. Every clue must be shown to the reader. This menu does not show the prices.'). It is the nearest she comes to a joke, and she does not smile at it",
    "deep": false,
    "how": "",
    "sources": [
