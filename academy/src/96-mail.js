@@ -1,6 +1,6 @@
 <script>/* 96-mail.js */
 // POST NACH HAUSE UND PAKETE (Runde 7, Agent „Post“). Rowan schreibt über Cati (Postschalter im Campus Store, Fährtage am Anleger)
-// an Tante Dee: Postkarte (2 SC oder eine Postcard Stamp) oder Brief (4 SC, auf Wunsch mit 10/20 SC für zu Hause). Das Thema hängt
+// an Tante Dee: Postkarte (2 SC oder eine Postcard Stamp) oder Brief (4 SC, auf Wunsch mit einer Postanweisung über 5/10 Bucks). Das Thema hängt
 // davon ab, was passiert ist (Duelle, Freunde, die Stadt, das Essen, Sorgen, Geld, Siege, Unterricht, Cati selbst, das Wetter).
 // Die Antwort kommt mit der Fähre ein paar Tage später (Abfahrt: nächste Fähre nach dem Absendetag; Antwort: erste Fähre ab
 // Abfahrt + 3 Tage) und liegt dann bei Cati: verschiedene Reaktionen, manchmal mit Geld, einer Karte, einem Pack, einem Rezept
@@ -22,7 +22,13 @@
 //   coins, card: [Name, Seltenheit], pack, recipe, thing (Gegenstandsname), sleeve, aff: { id: n }, flag, log: true (in Letters) }.
 //   STORY.post.nextFerry(tag), STORY.post.waiting(s) (abholbereit), STORY.post.roll(s) (Pakete würfeln, aus der Szene sleep).
 // ZUSTAND: s.post = { box: [eingehend], out: [{ topic, kind, sent, dep, at }], log: [{ d, t, l }], sent: { thema: n }, n, last,
-//   home (SC nach Hause geschickt), rolled (letzter Würfeltag), deeAt (nächster Dee-Brief), deeN, asks: [tag, n] }.
+//   home (Bucks nach Hause geschickt), rolled (letzter Würfeltag), deeAt (nächster Dee-Brief), deeN, asks: [tag, n] }.
+// GELD (Spielgestalter 10.12.2026; STYLE.md Regel 14): SC gelten nur auf der Insel, draußen heißt Geld „Bucks“. Umgetauscht wird nur
+//   per Postanweisung (Catis Schalter oder der Postschalter am Hafen, wo Tomi und Tobias ihre schicken). Herein: 1 Buck = 1 SC.
+//   Hinaus: 2 SC je Buck, bei Cati mit Zuneigung ≥ 40 1,75, ≥ 60 1,5 (sie rundet zu Rowans Gunsten); höchstens 100 Bucks je Person
+//   und Monat (Monat = 30-Tage-Block ab Tag 1). API: STORY.post.rate(s), cost(s, bucks), room(s), sendOut(s, bucks, an).
+//   Empfänger („an“): "dee" (bisher der einzige im Code); weitere (Livvies Familie, Tobias' Schwester, Tomis Großmutter) sind geplant
+//   (docs-Planung, Rahmen „Geld außerhalb der Insel“). s.post.home zählt Bucks, s.post.homeTo { an: Bucks }, s.post.outM { m, b }.
 // FLAGS: post_seen (einmal am Schalter), dee_pc1 (Postkarte Tag 10 abgeholt), dee_sent_40 (die 40 SC), post_cati_card (Karte
 //   über Cati geschrieben). VARS: post_force (Testschalter: nächstes Aufwachen bringt sicher ein Paket), pw_* (beim Schreiben).
 (function (world, scene) {
@@ -46,6 +52,13 @@ const canSend = (s) => onDuty(s) && RO(s).last !== s.day && outstanding(s) < 2;
 
 const P = STORY.post = STORY.post || {};
 Object.assign(P, { nextFerry, waiting, avail, ST, where });
+// ── Postanweisungen: Umtausch SC → Bucks (Regel oben) ──
+const MONTH = (d) => Math.floor((Math.max(1, d) - 1) / 30);
+P.rate = (s) => { const a = AFFNOW(s, "cati"); return a >= 60 ? 1.5 : a >= 40 ? 1.75 : 2; };
+P.cost = (s, bucks) => Math.ceil(bucks * P.rate(s));
+P.room = (s) => { const o = RO(s).outM; return Math.max(0, 100 - (o && o.m === MONTH(s.day) ? o.b : 0)); };
+P.sendOut = (s, bucks, to) => { const p = ST(s), m = MONTH(s.day); if (!p.outM || p.outM.m !== m) p.outM = { m, b: 0 };
+  p.outM.b += bucks; p.home += bucks; p.homeTo = p.homeTo || {}; p.homeTo[to || "dee"] = (p.homeTo[to || "dee"] || 0) + bucks; };
 P.send = (s, e) => { const p = ST(s); e = Object.assign({ id: (p.uid = (p.uid || 0) + 1) }, e); if (e.at == null) e.at = nextFerry(s.day + 1); p.box.push(e); return e; };
 
 // ── Statistik für die Themen ──
@@ -101,7 +114,7 @@ const TOPICS = [
   { id: "money", choice: "About money.", when: (s) => (s.coins || 0) < 60,
     write: () => "You write about money, carefully, the way you'd write about a cough: not much, nothing to worry about, it'll pass.",
     card: (s) => "\"'Dear Aunt Dee. Money is fine. Don't send any. " + INIT(s) + ".'\" Cati holds it up to the light. \"That's the most expensive postcard I've ever read.\"",
-    reply: (s) => { if (!s.flags.dee_sent_40) return { lines: [D("'Don't send any.' I've known you nineteen years, Rowan."), D("There are forty in here and I don't want to hear one word about it. The big machine had a good month.")], coins: 40, flag: "dee_sent_40", note: "Aunt Dee sent you forty she can't spare." };
+    reply: (s) => { if (!s.flags.dee_sent_40) return { lines: [D("'Don't send any.' I've known you nineteen years, Rowan."), D("There's a money order in here for forty Bucks and I don't want to hear one word about it. The big machine had a good month.")], coins: 40, flag: "dee_sent_40", note: "Aunt Dee sent you forty she can't spare." };
       return { lines: [D("Nothing in this one, love. The boiler is making the noise again and the man wants paying before he'll look at it."), D("Eat at that Mama's. Don't eat toast for dinner. I'll know.")] }; } },
   { id: "wins", choice: "About winning.", when: (s) => duels(s).w >= 3,
     write: (s) => "You write that you've won " + WORDS(duels(s).w) + " real games now, and then, because it looks like bragging, that you were lucky in most of them. You weren't.",
@@ -176,7 +189,7 @@ P.roll = (s) => {
   if (p.deeAt) while (p.deeAt + 14 < s.day) p.deeAt = nextFerry(p.deeAt + 14);   // alter Spielstand: nicht alle verpassten Briefe auf einmal
   if (p.deeAt && s.day >= p.deeAt - 3 && !(p.box || []).some(e => e.type === "deeL")) {
     const k = p.deeN = (p.deeN || 0) + 1, L = DEE_LETTERS[(k - 1) % DEE_LETTERS.length].slice(), e = { type: "deeL", kind: "letter", at: p.deeAt, title: "a letter from Aunt Dee", lines: L, log: true };
-    if (k === 2 && !s.flags.dee_sent_40) { L.push(D("There's forty in here. The big machine had a good month and I don't want to hear one word about it.")); e.coins = 40; e.flag = "dee_sent_40"; }
+    if (k === 2 && !s.flags.dee_sent_40) { L.push(D("There's a money order in here for forty Bucks. The big machine had a good month and I don't want to hear one word about it.")); e.coins = 40; e.flag = "dee_sent_40"; }
     p.box.push(Object.assign({ id: (p.uid = (p.uid || 0) + 1) }, e)); p.deeAt = nextFerry(p.deeAt + 14);
   }
   // Zettel unter der Tür: Post liegt seit gestern oder länger bereit
@@ -239,11 +252,16 @@ scene("post_write", { steps: [
   { when: (s) => s.vars.pw_kind === "card", text: "You hand it over. Cati doesn't stamp it. She turns it around and reads it out loud, the way she reads every postcard on the island." },
   { when: (s) => s.vars.pw_kind === "card", say: "cati", text: (s) => TOPIC[s.vars.pw_topic].card(s) },
   { when: (s) => s.vars.pw_kind === "card", ...LEARN("cati_2", "cati_habit") },
-  { when: (s) => s.vars.pw_kind === "letter" && (s.coins || 0) >= 14, prompt: "Put something in with it?", choice: [
-    { text: "Ten SC, folded inside. She'd never take it if you asked.", when: (s) => (s.coins || 0) >= 14, steps: [{ set: { pw_money: 10 } }] },
-    { text: "Twenty SC. The stipend can stretch.", when: (s) => (s.coins || 0) >= 24, steps: [{ set: { pw_money: 20 } }] },
+  { when: (s) => s.vars.pw_kind === "letter" && (s.coins || 0) >= 4 + P.cost(s, 5) && P.room(s) >= 5, prompt: "Put a money order in with it?", choice: [
+    // Auswahltexte sind feste Strings (die Engine wertet dort keine Funktionen aus): je Kurs eine Fassung.
+    ...[2, 1.75, 1.5].flatMap(r => [
+      { text: "Five Bucks by money order (" + Math.ceil(5 * r) + " SC). She'd never take it if you asked.", when: (s) => P.rate(s) === r && (s.coins || 0) >= 4 + P.cost(s, 5) && P.room(s) >= 5, steps: [{ set: { pw_money: 5 } }] },
+      { text: "Ten Bucks (" + Math.ceil(10 * r) + " SC). The stipend can stretch.", when: (s) => P.rate(s) === r && (s.coins || 0) >= 4 + P.cost(s, 10) && P.room(s) >= 10, steps: [{ set: { pw_money: 10 } }] }]),
     { text: "Just the letter." }
   ] },
+  { when: (s) => !!s.vars.pw_money && !s.flags.post_rate_seen, say: "cati", text: "\"Island coins are no good past the arch, so it goes as a money order. Two coins a Buck going out, a hundred Bucks a head a month. The Academy's rule, not mine.\" She fills in the green form without looking up. \"Coming in, it's one for one. Funny, that.\"" },
+  { when: (s) => !!s.vars.pw_money && !s.flags.post_rate_seen, flag: "post_rate_seen" },
+  { when: (s) => !!s.vars.pw_money && P.rate(s) < 2, say: "cati", text: "\"I round in your favor. Don't tell anybody. They'll all want to be my friend.\"" },
   { when: (s) => s.vars.pw_kind === "letter", text: "Cati lays the envelope on her brass scale without looking at the address, waits for the needle to settle, and writes a number in a small notebook nobody asked her to keep." },
   { when: (s) => s.vars.pw_kind === "letter", say: "cati", text: (s) => "\"" + (s.vars.pw_money ? "Twenty-six" : "Eighteen") + " grams.\" She doesn't ask what makes the difference. She never asks. \"Sealed things are none of my business. That's the whole job.\"" },
   { when: (s) => s.vars.pw_kind === "letter", ...LEARN("cati_7") },
@@ -252,17 +270,16 @@ scene("post_write", { steps: [
   { when: (s) => !!s.vars.pw_stamp, item: "Postcard Stamp", n: -1 },
   { when: (s) => s.vars.pw_kind === "card" && !s.vars.pw_stamp, coins: -2 },
   { when: (s) => s.vars.pw_kind === "letter", coins: -4 },
-  { when: (s) => s.vars.pw_money === 10, coins: -10 },
-  { when: (s) => s.vars.pw_money === 20, coins: -20 },
+  { when: (s) => !!s.vars.pw_money, run: (s) => { s.coins = (s.coins || 0) - P.cost(s, s.vars.pw_money); } },
   { run: (s, io) => {
     const p = ST(s), t = TOPIC[s.vars.pw_topic], n = p.sent[t.id] || 0, kind = s.vars.pw_kind;
     const dep = nextFerry(s.day + 1), at = nextFerry(dep + 3);
     p.out = p.out.filter(o => o.at >= s.day - 30); p.out.push({ topic: t.id, kind, sent: s.day, dep, at }); p.sent[t.id] = n + 1; p.n++; p.last = s.day;
-    if (s.vars.pw_money) p.home += s.vars.pw_money;
+    if (s.vars.pw_money) P.sendOut(s, s.vars.pw_money, "dee");
     let r = {}; try { r = t.reply(s, n, kind) || {}; } catch (e) { console.error("[Post] Antwort warf:", e); r = { lines: [D("Got your post. Write again soon. Love, D.")] }; }
     const back = Object.assign({ type: "reply", topic: t.id, kind: r.kind || kind, at, log: true, title: kind === "card" ? pick(["a gray harbor in the rain", "a laundromat with a striped awning", "the pier in fog", "a seagull on a lamppost"]) : "a letter from Aunt Dee" }, r);
     back.lines = (r.lines || []).slice();
-    if (s.vars.pw_money) back.lines.push(D("And I found the " + (s.vars.pw_money === 20 ? "twenty" : "ten") + " in the envelope. It's in the jar marked ROWAN on the shelf over the machines, where it will stay. Don't do it again. I mean it. (Thank you.)"));
+    if (s.vars.pw_money) back.lines.push(D("And the money order came, " + (s.vars.pw_money === 10 ? "ten" : "five") + " Bucks. It's in the jar marked ROWAN on the shelf over the machines, where it will stay. Don't do it again. I mean it. (Thank you.)"));
     if (back.kind === "card" && !back.cati) { back.cati = back.lines.map(l => "\"" + l.replace(/^\*|\*$/g, "'") + "\""); back.lines = []; }
     P.send(s, back);
     if (t.aff) for (const [id, k] of Object.entries(t.aff)) { s.vars["aff_" + id] = (s.vars["aff_" + id] || 0) + k; if (io && io.popup) io.popup({ type: "aff", id, n: k, why: "You wrote about her on a postcard" }); }
@@ -321,6 +338,7 @@ scene("post_pickup", { steps: [
   { when: lineAt("lines", 7), text: lineTx("lines", 7) },
   // Beilagen
   { when: (s) => !!(cur(s) && cur(s).coins), run: (s) => { s.coins = (s.coins || 0) + cur(s).coins; } },
+  { when: (s) => !!(cur(s) && cur(s).coins && cur(s).type !== "trade"), say: "cati", text: (s) => "\"Money order from the mainland. Coming in, it's one for one.\" She counts " + WORDS(cur(s).coins) + " Smug Coins onto the counter. \"Going out, it's another story.\"" },
   { when: (s) => !!(cur(s) && cur(s).coins && cur(s).type !== "trade"), think: "She doesn't have it to spare. She never has it to spare." },
   { when: (s) => !!(cur(s) && cur(s).card), cards: (s) => [[cur(s).card[0], 1, cur(s).card[1] || "common"]] },
   { when: (s) => !!(cur(s) && cur(s).pack), item: "Booster Pack" },
