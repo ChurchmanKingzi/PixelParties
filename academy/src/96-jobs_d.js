@@ -782,7 +782,7 @@ scene("job_d_water_sail", { steps: [
 add({ id: "d_watch", title: "MIND MY LINES", by: "odhran", pay: 12, from: 78,
   place: "The end of the breakwater, by the Commons", hours: "mornings, 6–10 AM",
   slip: "WANTED · A PATIENT PERSON TO MIND MY LINES FOR ONE HOUR WHILE I SEE THE DOCTOR ABOUT MY KNEE · THE FISH WILL NOT BOTHER YOU · AFTER, A GAME, AND TEA · 12 SC · O. VAIL, THE BREAKWATER. A small, hopeful fish is drawn at the bottom.",
-  cards: ["Teal Fishing Rod", "Angler Angel", "Deepsea Encounter", "Call of the Deepsea", "Deepsea Witch"],
+  cards: ["Teal Fishing Rod", "Angler Angel", "Deepsea Encounter", "Deepsea Siren", "Deepsea Witch"],
   give: [{ item: "Tin of Sardines" }, { pack: "signature" }, { clothes: "shoes_waders", name: "Odhran's old fishing waders" }],
   site: [{ map: "breakwater", tx: 43, ty: 29, lid: "w_breakwater_end", label: "Mind Odhran's lines", when: IN("06:00", "10:00") }],
   scene: "job_d_watch", status: () => "The end of the breakwater, any morning, 6–10 AM." });

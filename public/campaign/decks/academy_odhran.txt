@@ -1,29 +1,35 @@
 === PIXEL PARTIES DECK ===
 Name: The Long Wait
-Cover: Teppes, the Deepsea Vampire
+Cover: Dark Deepsea God
 
 == HEROES ==
 Teppes, the Deepsea Vampire
-Siphem, the Deepsea Demon
-Barker, the Monster Tamer
+Maya, the Nature Fairy
+Kit, the Shark Researcher
 
 == MAIN DECK ==
-3x Coffee
-5x Cute Cheese
-2x Dark Deepsea God
+2x Angler Angel
+3x Cute Cheese
+3x Dark Deepsea God
 2x Deepsea Bats
-3x Deepsea Jack O' Lantern
-3x Deepsea Monstrosity
-3x Deepsea Mummy
-4x Deepsea Pirate
-3x Deepsea Primordium
-4x Deepsea Werewolf
-4x Deepsea Witch
+2x Deepsea Encounter
+2x Deepsea Jack O' Lantern
+4x Deepsea Mummy
+2x Deepsea Primordium
+1x Deepsea Reaper
+4x Deepsea Siren
+4x Deepsea Stein
+2x Deepsea Werewolf
+3x Deepsea Witch
+2x Deepsea Zombie
 1x Divine Gift of the Guardian
-4x Golden Ankh
-3x Sandy Blob
-12x Summoning Magic
-4x The Sacred Jewel
+2x Infected Squirrel
+4x Lamenting Knight
+2x Summoning Circle
+8x Summoning Magic
+2x Teal Fishing Rod
+2x Toughness
+3x Treasure Chest
 
 == POTION DECK ==
 

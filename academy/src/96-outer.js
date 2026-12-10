@@ -97,9 +97,9 @@ Object.assign(WK, { N, say, AFF_, DAYS, WX, WET, VIEW });
 // ═══════════ Figuren ═══════════
 WK.reg("jory", { name: "Jory Penhallow", first: "Jory", alias: "Old man by a BOAT HIRE sign", color: "#6cc0ff", deck: "Locked Shed", heroes: ["Von Pixmarck, the Iron Chancellor", "Boris, the Guardian of Blackport", "Stellan, the Calm Cat"] });
 WK.reg("maud", { name: "Maud Pengelly", first: "Maud", alias: "Whispering woman with binoculars", color: "#7ee081" });
-WK.reg("edda", { name: "Edda Vossberg", first: "Edda", alias: "Beekeeper in a veiled hat", color: "#ffe14d", deck: "Royal Jelly", heroes: ["Enigma, the Seller of Secrets", "Lilly, the Charming Infiltrator", "Alice, the Puppeteer Girl"] });
+WK.reg("edda", { name: "Edda Vossberg", first: "Edda", alias: "Beekeeper in a veiled hat", color: "#ffe14d", deck: "Royal Jelly", heroes: ["Barker, the Monster Tamer", "Ingo, Investor of Evil", "Bubbles, the Bouncy Bunny"] });
 WK.reg("finnian", { name: "Finnian Roe", first: "Finnian", alias: "Red-haired lad in leather gloves", color: "#f2a65a", deck: "Good Boys", heroes: ["Alice, the Puppeteer Girl", "Barker, the Monster Tamer", "Nero Zira, the Mastermind"] });
-WK.reg("odhran", { name: "Odhran Vail", first: "Odhran", alias: "Old angler on the breakwater", color: "#8fe3d6", deck: "The Long Wait", heroes: ["Teppes, the Deepsea Vampire", "Siphem, the Deepsea Demon", "Barker, the Monster Tamer"] });
+WK.reg("odhran", { name: "Odhran Vail", first: "Odhran", alias: "Old angler on the breakwater", color: "#8fe3d6", deck: "The Long Wait", heroes: ["Teppes, the Deepsea Vampire", "Maya, the Nature Fairy", "Kit, the Shark Researcher"] });
 
 // Duelldecks (Karten schenken, Herausfordern) und Spielstärke (Bibel duel.skill); Maud spielt nicht
 const CG = STORY.cardGift || {}, DP = STORY.duelPrize || {};
@@ -107,15 +107,15 @@ const DECKS = {
   jory: { h: ["Von Pixmarck, the Iron Chancellor", "Boris, the Guardian of Blackport", "Stellan, the Calm Cat"], a: ["Diplomacy", "Leadership", "Support Magic", "Toughness", "Wealth", "Fighting"],
     m: ["Anti-Magnetic Armor", "Brilliant Idea", "Doomed Town Guard", "Front Soldier", "Haste", "Inconspicuous Lawn Gnome", "Informant", "Mimic", "Pinaxolotl", "Shield of Death", "Shield of Life", "Shroomasaur", "Spearman", "Spider Silk Bridge", "Spiky Armor", "Stoneskin", "Strong Shield", "Summoning Circle", "The Great Wall of Deri", "Treasure Chest", "Weapon Collecting Wight"],
     p: [], k: ["Von Pixmarck, the Iron Chancellor", "Boris, the Guardian of Blackport", "Stellan, the Calm Cat", "Spearman"] },
-  edda: { h: ["Enigma, the Seller of Secrets", "Lilly, the Charming Infiltrator", "Alice, the Puppeteer Girl"], a: ["Performance", "Summoning Magic"],
-    m: ["Aggressive Town Guard", "Booby Trap", "Cute Cheese", "Dark Gear", "Deepsea Idol", "Divine Gift of Fire", "Fireshield", "Hive's Crown", "Initiation Ritual", "Juice", "Ska Harpyformer", "Sparkfly Queen", "Sparkfly Worker"],
-    p: ["Elixir of Quickness", "Magnetic Potion", "Monster in a Bottle", "Resuscitation Potion"], k: ["Sparkfly Queen", "Hive's Crown", "Sparkfly Worker", "Booby Trap"] },
+  edda: { h: ["Barker, the Monster Tamer", "Ingo, Investor of Evil", "Bubbles, the Bouncy Bunny"], a: ["Summoning Magic", "Toughness", "Friendship", "Training", "Wealth"],
+    m: ["Bomblebee", "Book of Doom", "Cute Cheese", "Divine Gift of the Guardian", "Drill Sergeant", "Hive's Crown", "Lamenting Knight", "Magnetic Glove", "Moonlight Butterfly", "Psychic Scout", "Sparkfly Architect", "Sparkfly Attendant", "Sparkfly Queen", "Sparkfly Worker", "Summoning Circle", "Time Bomblebee", "Wheels", "Wise Village Elder"],
+    p: [], k: ["Sparkfly Queen", "Hive's Crown", "Bubbles, the Bouncy Bunny", "Barker, the Monster Tamer"] },
   finnian: { h: ["Alice, the Puppeteer Girl", "Barker, the Monster Tamer", "Nero Zira, the Mastermind"], a: ["Fighting", "Summoning Magic", "Destruction Magic", "Inventing", "Training"],
     m: ["Attack", "Cute Cheese", "Divine Gift of the Guardian", "Drill Sergeant", "Enhanced Guard Dog", "Heavy Hit", "Loyal Beagle", "Loyal Bone Dog", "Loyal Hountriever", "Loyal Labradoodle", "Loyal Pinpom", "Loyal Rottweiler", "Loyal Shepherd", "Loyal Terrier", "Summoning Circle", "Treasure Chest", "Wheels"],
     p: [], k: ["Loyal Pinpom", "Barker, the Monster Tamer", "Nero Zira, the Mastermind", "Alice, the Puppeteer Girl"] },
-  odhran: { h: ["Teppes, the Deepsea Vampire", "Siphem, the Deepsea Demon", "Barker, the Monster Tamer"], a: ["Summoning Magic"],
-    m: ["Coffee", "Cute Cheese", "Dark Deepsea God", "Deepsea Bats", "Deepsea Jack O' Lantern", "Deepsea Monstrosity", "Deepsea Mummy", "Deepsea Pirate", "Deepsea Primordium", "Deepsea Werewolf", "Deepsea Witch", "The Sacred Jewel"],
-    p: [], k: ["Summoning Magic", "Dark Deepsea God", "Deepsea Witch", "The Sacred Jewel"] },
+  odhran: { h: ["Teppes, the Deepsea Vampire", "Maya, the Nature Fairy", "Kit, the Shark Researcher"], a: ["Summoning Magic", "Toughness", "Creativity", "Friendship", "Necromancy"],
+    m: ["Angler Angel", "Cute Cheese", "Dark Deepsea God", "Deepsea Bats", "Deepsea Encounter", "Deepsea Jack O' Lantern", "Deepsea Mummy", "Deepsea Primordium", "Deepsea Reaper", "Deepsea Siren", "Deepsea Stein", "Deepsea Werewolf", "Deepsea Witch", "Deepsea Zombie", "Divine Gift of the Guardian", "Infected Squirrel", "Lamenting Knight", "Summoning Circle", "Teal Fishing Rod", "Treasure Chest"],
+    p: [], k: ["Dark Deepsea God", "Deepsea Siren", "Deepsea Stein", "Lamenting Knight"] },
 };
 WK.DECKS = DECKS;
 if (CG.addDeck) for (const [id, d] of Object.entries(DECKS)) CG.addDeck(id, d);
@@ -515,7 +515,8 @@ GIFT("edda", { love: {
 CARDS("edda", {
   tiers: { low: ["\"Thank you. Slowly. I will look at it later.\""], mid: ["\"A good card. Like a good frame: full.\""],
     high: ["\"This is too much.\" A long pause. \"I will keep it. I will name a hive after it, if it ever beats me.\""], top: ["She hums her one note at it. It sounds like approval."] },
-  key: { "Sparkfly Queen": "\"A queen. Thank you. She will be lent, of course.\"", "Hive's Crown": "\"The crown. Now the hive is hard to stop.\"" },
+  key: { "Sparkfly Queen": "\"A queen. Thank you. She will be lent, of course. And every turn, you will bring her something.\"", "Hive's Crown": "\"The crown. One bee gives herself up, and the queen comes. After that, the hive is hard to stop.\"", "Sparkfly Worker": "\"A worker. She carries things home. Your things, mostly.\"" },
+  hero: { "Bubbles, the Bouncy Bunny": "\"Bubbles. She takes the stings meant for the hive. Somebody has to.\"", "Barker, the Monster Tamer": "\"Barker. The first bee is out before the game begins. Bees do not wait to be asked.\"", "Ingo, Investor of Evil": "\"Ingo. Every bee that lands, he pays. A hive should pay for itself.\"" }
 });
 DUEL("edda", { need: 1, yes: "\"Sit. We play slowly here. The bees are listening.\"", no: "\"Not now. They are restless. Another day.\"",
   win: "\"Before the crown.\" She nods. \"You understood the difference. Good.\"", lose: "\"After the crown. Now you know.\"" });
@@ -665,7 +666,8 @@ GIFT("odhran", { love: {
 CARDS("odhran", {
   tiers: { low: ["\"A card! Lovely. I'll summon it slowly.\""], mid: ["\"That's a fine card. That's a two-hour card, that is.\""],
     high: ["\"Ah, you shouldn't have. You should. Thank you.\""], top: ["\"...Brigid would have liked you. She liked anybody who gave things away.\""] },
-  key: { "Dark Deepsea God": "\"The thing at the bottom! I've been waiting for him forty-one years.\"", "Deepsea Witch": "\"She pulls things back up. Slowly. Like me.\"" },
+  key: { "Dark Deepsea God": "\"The thing at the bottom! Two of mine have to wait a good long while and go home first, and then up he comes. I've been waiting for him forty-one years.\"", "Deepsea Siren": "\"A Siren. Whatever you do to her, you do to the thing she's looking at. She's very patient about it.\"", "Deepsea Stein": "\"Stein. Picks the old cards up off the floor and puts them back in the deck. Nothing's ever really gone, you see.\"" },
+  hero: { "Teppes, the Deepsea Vampire": "\"Teppes. Every time one of mine comes home, he reads another page. Lovely, that.\"", "Maya, the Nature Fairy": "\"Maya. Every Creature that turns up, a little more life for somebody. That's the way to do it. Slowly.\"", "Kit, the Shark Researcher": "\"Kit! Studies the big fish. Every Ability you give Kit, up comes a Creature. Lovely.\"" }
 });
 DUEL("odhran", { need: 1, yes: "\"A game! Sit. Tea first, then the game, then tea again.\"", no: "\"Ah, not now, the tide's turning. Not that it matters.\"",
   win: "\"Beaten, and the tea still warm. Grand. Grand.\"", lose: "\"Well now. Something came up from the deep after all.\"" });

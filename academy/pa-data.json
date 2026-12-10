@@ -89338,58 +89338,50 @@
     "name": "Royal Jelly",
     "owner": "edda",
     "heroes": [
-     "Enigma, the Seller of Secrets",
-     "Lilly, the Charming Infiltrator",
-     "Alice, the Puppeteer Girl"
+     "Barker, the Monster Tamer",
+     "Ingo, Investor of Evil",
+     "Bubbles, the Bouncy Bunny"
     ],
     "main": [
      [
-      2,
-      "Aggressive Town Guard"
+      3,
+      "Bomblebee"
      ],
      [
-      4,
-      "Booby Trap"
+      3,
+      "Book of Doom"
      ],
      [
       4,
       "Cute Cheese"
      ],
      [
-      2,
-      "Dark Gear"
-     ],
-     [
-      4,
-      "Deepsea Idol"
-     ],
-     [
       1,
-      "Divine Gift of Fire"
+      "Divine Gift of the Guardian"
      ],
      [
       2,
-      "Fireshield"
+      "Drill Sergeant"
      ],
      [
       4,
       "Hive's Crown"
      ],
      [
-      1,
-      "Initiation Ritual"
+      4,
+      "Lamenting Knight"
      ],
      [
-      3,
-      "Juice"
+      2,
+      "Magnetic Glove"
      ],
      [
       4,
-      "Performance"
+      "Moonlight Butterfly"
      ],
      [
-      4,
-      "Ska Harpyformer"
+      2,
+      "Psychic Scout"
      ],
      [
       4,
@@ -89400,7 +89392,7 @@
       "Sparkfly Attendant"
      ],
      [
-      4,
+      2,
       "Sparkfly Queen"
      ],
      [
@@ -89408,72 +89400,73 @@
       "Sparkfly Worker"
      ],
      [
-      5,
-      "Summoning Magic"
+      2,
+      "Summoning Circle"
      ],
      [
       4,
-      "Treasure Chest"
+      "Summoning Magic"
+     ],
+     [
+      2,
+      "Time Bomblebee"
+     ],
+     [
+      3,
+      "Toughness"
+     ],
+     [
+      3,
+      "Wheels"
+     ],
+     [
+      3,
+      "Wise Village Elder"
      ]
     ],
-    "potions": [
-     [
-      2,
-      "Elixir of Quickness"
-     ],
-     [
-      2,
-      "Magnetic Potion"
-     ],
-     [
-      2,
-      "Monster in a Bottle"
-     ],
-     [
-      1,
-      "Resuscitation Potion"
-     ]
-    ],
+    "potions": [],
     "types": {
-     "Enigma, the Seller of Secrets": "Hero",
-     "Lilly, the Charming Infiltrator": "Hero",
-     "Alice, the Puppeteer Girl": "Hero",
-     "Aggressive Town Guard": "Creature",
-     "Booby Trap": "Spell",
+     "Barker, the Monster Tamer": "Hero",
+     "Ingo, Investor of Evil": "Hero",
+     "Bubbles, the Bouncy Bunny": "Hero",
+     "Bomblebee": "Creature L1",
+     "Book of Doom": "Artifact",
      "Cute Cheese": "Artifact",
-     "Dark Gear": "Artifact",
-     "Deepsea Idol": "Artifact",
-     "Divine Gift of Fire": "Spell",
-     "Fireshield": "Spell",
+     "Divine Gift of the Guardian": "Spell (Summoning Magic, Reaction)",
+     "Drill Sergeant": "Creature L1",
      "Hive's Crown": "Artifact",
-     "Initiation Ritual": "Artifact",
-     "Juice": "Artifact",
-     "Performance": "Ability",
-     "Ska Harpyformer": "Creature",
-     "Sparkfly Architect": "Creature",
-     "Sparkfly Attendant": "Creature",
-     "Sparkfly Queen": "Creature",
-     "Sparkfly Worker": "Creature",
+     "Lamenting Knight": "Creature L1",
+     "Magnetic Glove": "Artifact",
+     "Moonlight Butterfly": "Creature L0",
+     "Psychic Scout": "Creature L1",
+     "Sparkfly Architect": "Creature L0",
+     "Sparkfly Attendant": "Creature L1",
+     "Sparkfly Queen": "Creature L3",
+     "Sparkfly Worker": "Creature L1",
+     "Summoning Circle": "Artifact (Equipment)",
      "Summoning Magic": "Ability",
-     "Treasure Chest": "Artifact",
-     "Elixir of Quickness": "Potion",
-     "Magnetic Potion": "Potion",
-     "Monster in a Bottle": "Potion",
-     "Resuscitation Potion": "Potion"
+     "Time Bomblebee": "Creature L1",
+     "Toughness": "Ability",
+     "Wheels": "Artifact",
+     "Wise Village Elder": "Creature L0"
     },
     "gist": {
-     "Sparkfly Queen": "The heart of the hive: everything else works for her.",
-     "Hive's Crown": "Crowns the queen; from then on the hive is hard to stop.",
-     "Sparkfly Worker": "The workers, many and patient.",
-     "Booby Trap": "The guard bees at the entrance."
+     "Sparkfly Queen": "Once a turn names a card type; you hand her that many cards of it from your own deck, one per Sparkfly she has, and she plays them three levels cheaper.",
+     "Hive's Crown": "Sacrifices a Sparkfly to crown a Queen in its place, straight from the deck if that bee had waited a turn.",
+     "Bubbles, the Bouncy Bunny": "Takes any damage meant for Edda's Creatures onto herself, so the hive stays standing; if that brings her down, Edda draws up to seven cards.",
+     "Barker, the Monster Tamer": "Before Edda's first turn, a small Creature from her deck is already sitting in Barker's Support Zone, so a bee has waited by her second turn.",
+     "Sparkfly Attendant": "While it lives, none of your cards can touch the Queen.",
+     "Sparkfly Worker": "Once there is a Queen, each Worker that arrives carries a card off the board into Edda's hand.",
+     "Lamenting Knight": "Once a turn heals one of her Heroes for half its max HP.",
+     "Ingo, Investor of Evil": "4 Gold every time a Creature lands in one of her Support Zones: enough for Crowns, Cute Cheese, Magnetic Gloves and Books of Doom."
     },
-    "plan": "A hive: Workers and Attendants first, then the Sparkfly Queen with Hive's Crown, and from then on every Sparkfly is hers. Slow and very hard to stop once crowned. Its weakness is the time before the crown.",
+    "plan": "A hive built to last. Barker starts the game with a bee already out, Architects fetch Hive's Crown, and the first bee that has waited a turn is crowned: the Sparkfly Queen comes straight from the deck. Bubbles takes every hit aimed at the hive onto herself, Toughness makes her bigger and the Lamenting Knights heal her by half, so the bees stay alive and the Queen keeps counting them. From then on the Queen makes you hand over cards from your own deck every turn, an Attendant keeps your cards off her, and each new Worker carries one of your cards off the board. Ingo pays 4 Gold for every Creature that lands, which buys Cute Cheese, Magnetic Gloves, Wheels and Books of Doom; Moonlight Butterflies fly home and hit for 150, Bomblebees punish every loss. She wins slowly: you run out of Heroes, or out of deck. Weak spots: little damage early, a fast burst before the Knights arrive, and Bubbles herself; bring the rabbit down and the bees are bare.",
     "looks": {
-     "early": "Workers buzzing, Edda humming one note.",
-     "mid": "The Queen arrives and is crowned.",
-     "late": "A hive that does not stop working."
+     "early": "A bee already in Barker's zone before her first turn, and Edda humming one note.",
+     "mid": "One bee gives herself up, the Queen is crowned, and every hit you aim at the hive lands on a rabbit.",
+     "late": "Your deck getting thin while hers is fed, and the Knights mending whatever you managed to break."
     },
-    "cover": "Enigma, the Seller of Secrets"
+    "cover": "Sparkfly Queen"
    },
    "finnian": {
     "name": "Good Boys",
@@ -89608,20 +89601,20 @@
     "owner": "odhran",
     "heroes": [
      "Teppes, the Deepsea Vampire",
-     "Siphem, the Deepsea Demon",
-     "Barker, the Monster Tamer"
+     "Maya, the Nature Fairy",
+     "Kit, the Shark Researcher"
     ],
     "main": [
      [
-      3,
-      "Coffee"
+      2,
+      "Angler Angel"
      ],
      [
-      5,
+      3,
       "Cute Cheese"
      ],
      [
-      2,
+      3,
       "Dark Deepsea God"
      ],
      [
@@ -89629,89 +89622,123 @@
       "Deepsea Bats"
      ],
      [
-      3,
+      2,
+      "Deepsea Encounter"
+     ],
+     [
+      2,
       "Deepsea Jack O' Lantern"
      ],
      [
-      3,
-      "Deepsea Monstrosity"
-     ],
-     [
-      3,
+      4,
       "Deepsea Mummy"
      ],
      [
-      4,
-      "Deepsea Pirate"
-     ],
-     [
-      3,
+      2,
       "Deepsea Primordium"
      ],
      [
-      4,
-      "Deepsea Werewolf"
+      1,
+      "Deepsea Reaper"
      ],
      [
       4,
+      "Deepsea Siren"
+     ],
+     [
+      4,
+      "Deepsea Stein"
+     ],
+     [
+      2,
+      "Deepsea Werewolf"
+     ],
+     [
+      3,
       "Deepsea Witch"
+     ],
+     [
+      2,
+      "Deepsea Zombie"
      ],
      [
       1,
       "Divine Gift of the Guardian"
      ],
      [
+      2,
+      "Infected Squirrel"
+     ],
+     [
       4,
-      "Golden Ankh"
+      "Lamenting Knight"
      ],
      [
-      3,
-      "Sandy Blob"
+      2,
+      "Summoning Circle"
      ],
      [
-      12,
+      8,
       "Summoning Magic"
      ],
      [
-      4,
-      "The Sacred Jewel"
+      2,
+      "Teal Fishing Rod"
+     ],
+     [
+      2,
+      "Toughness"
+     ],
+     [
+      3,
+      "Treasure Chest"
      ]
     ],
     "potions": [],
     "types": {
      "Teppes, the Deepsea Vampire": "Hero",
-     "Siphem, the Deepsea Demon": "Hero",
-     "Barker, the Monster Tamer": "Hero",
-     "Coffee": "Artifact",
+     "Maya, the Nature Fairy": "Hero",
+     "Kit, the Shark Researcher": "Hero",
+     "Angler Angel": "Creature L0",
      "Cute Cheese": "Artifact",
-     "Dark Deepsea God": "Creature",
-     "Deepsea Bats": "Creature",
-     "Deepsea Jack O' Lantern": "Creature",
-     "Deepsea Monstrosity": "Creature",
-     "Deepsea Mummy": "Creature",
-     "Deepsea Pirate": "Creature",
-     "Deepsea Primordium": "Creature",
-     "Deepsea Werewolf": "Creature",
-     "Deepsea Witch": "Creature",
-     "Divine Gift of the Guardian": "Spell",
-     "Golden Ankh": "Artifact",
-     "Sandy Blob": "Creature",
+     "Dark Deepsea God": "Creature L4",
+     "Deepsea Bats": "Creature L1",
+     "Deepsea Encounter": "Spell (Summoning Magic, Reaction)",
+     "Deepsea Jack O' Lantern": "Creature L1",
+     "Deepsea Mummy": "Creature L1",
+     "Deepsea Primordium": "Creature L0",
+     "Deepsea Reaper": "Creature L2",
+     "Deepsea Siren": "Creature L2",
+     "Deepsea Stein": "Creature L1",
+     "Deepsea Werewolf": "Creature L2",
+     "Deepsea Witch": "Creature L2",
+     "Deepsea Zombie": "Creature L1",
+     "Divine Gift of the Guardian": "Spell (Summoning Magic, Reaction)",
+     "Infected Squirrel": "Creature L0",
+     "Lamenting Knight": "Creature L1",
+     "Summoning Circle": "Artifact (Equipment)",
      "Summoning Magic": "Ability",
-     "The Sacred Jewel": "Artifact"
+     "Teal Fishing Rod": "Artifact",
+     "Toughness": "Ability",
+     "Treasure Chest": "Artifact"
     },
     "gist": {
-     "Summoning Magic": "Twelve copies. He likes to summon. He likes to wait.",
-     "Dark Deepsea God": "The thing in the deep he has been waiting forty-one years for.",
-     "Deepsea Witch": "Pulls things back from the deep, slowly.",
-     "The Sacred Jewel": "A treasure from the bottom of the sea, which is where he keeps his hopes."
+     "Dark Deepsea God": "Comes up when two Creatures that have waited long enough go back to his hand together, and hits every target you control for 150.",
+     "Deepsea Siren": "100 HP, and chained to one of your targets: whatever hits her hits it too, and if you defeat her, it goes down with her.",
+     "Deepsea Stein": "100 HP; when it surfaces, up to three different cards from his discard pile go back into his deck.",
+     "Lamenting Knight": "Once a turn heals one of his Heroes for half its max HP.",
+     "Maya, the Nature Fairy": "Every Creature that lands in his Support Zones gives one of his targets 50 more HP, and in a Deepsea deck something lands every turn.",
+     "Teppes, the Deepsea Vampire": "Every time Creatures go back from his Support Zones to his hand, he draws a card (up to five times a turn).",
+     "Deepsea Witch": "Pulls another Deepsea Creature up from his deck.",
+     "Teal Fishing Rod": "Fishes a level 0 Creature back out of his discard pile."
     },
-    "plan": "Mostly waiting: Summoning Magic, Deepsea Creatures that come up one at a time, and a long, long game with tea between the turns. Its weakness is that he never hurries, even when he should.",
+    "plan": "Summon, wait, swap, wait. Every Deepsea Creature can surface for free by sending one that has waited a turn back to his hand; Teppes draws a card each time, and Maya hands out 50 HP for every Creature that lands, so his side grows slowly and steadily bigger. Big, slow bodies hold the line (Mummies, Steins and Sirens at 100 HP, doubled under a Summoning Circle), Lamenting Knights heal a Hero by half every turn, and Steins shuffle his discard pile back into his deck so he never runs dry. Kit turns every Summoning Magic or Toughness attached to him into a Creature from the deck. Once two of the big ones have waited long enough, they go home together and the Dark Deepsea God comes up and hits everything you have for 150. He never hurries: a fast deck can still take his Heroes down before the tide comes in, and early on he hardly hits back at all.",
     "looks": {
-     "early": "One Creature. Then tea. Then another Creature.",
-     "mid": "The deep slowly filling up.",
-     "late": "The Dark Deepsea God, finally, at about the two-hour mark."
+     "early": "One Primordium. Then a long wait. Then a Deepsea Mummy where the Primordium was.",
+     "mid": "The deep swapping places all over his side, and his Heroes somehow bigger than when they started.",
+     "late": "Two old Creatures sinking and the Dark Deepsea God coming up, at about the two-hour mark."
     },
-    "cover": "Teppes, the Deepsea Vampire"
+    "cover": "Dark Deepsea God"
    },
    "petra": {
     "name": "Zoning Board",
