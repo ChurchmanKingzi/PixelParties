@@ -148,7 +148,7 @@ scene("pippa_darkroom", { steps: [
   { time: 40 },
   N("Four prints later the drying line across the cupboard is pegged full, and the clock in Georgie's lap says half past four."),
   SAY("georgie", "\"Half past four.\" She gets down off the stool, the clock first and then herself."),
-  IF((s) => KNOWS(s, "georgie_6"), SAY("georgie", "\"It's Thursday. I'm not waiting for the phone.\" A pause. \"I'm just going to be near it.\"")),
+  IF((s) => KNOWS(s, "georgie_6"), SAY("georgie", "\"It's Thursday. I'm not waiting for the telegram.\" A pause. \"I'm just going to be near the mail window.\"")),
   IF((s) => !KNOWS(s, "georgie_6"), SAY("georgie", "\"Thandi's book says half past four. And homework.\" Darkly: \"Verbs.\"")),
   SAY("pippa", "\"Straight up the hill. Apple.\" An apple comes out of the shoebox. \"I know you had soup. Apple.\""),
   N("Georgie takes the apple. At the door she stops with her hand on the towel and looks at you, very straight, the way she looks at a board."),
@@ -218,7 +218,7 @@ scene("pippa_tower_walk", { steps: [
   SAY("pippa", "\"Toothbrush?\""),
   SAY("georgie", "\"In the Tower. It lives in the Tower.\""),
   SAY("pippa", "\"Workbook. Pencil. Ember.\""),
-  SAY("georgie", "\"Ember isn't a thing you forget.\" Not cross; only exact. \"He's a dragon.\""),
+  SAY("georgie", "\"Ember isn't a thing you forget.\" Not cross; only exact. \"She's a dragon.\""),
   N("Somewhere around step two hundred Georgie stops counting and looks up at you instead."),
   SAY("georgie", "\"Rowan. Is it 'swam' or 'swum'?\" A small pause. \"The book says both. It can't be both.\""),
   { choice: [

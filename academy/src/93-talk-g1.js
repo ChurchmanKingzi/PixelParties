@@ -2975,7 +2975,6 @@ scene("talk_livvie_evening1", {
     { text: "Through the door Mama's voice carries, not quietly: \"Four plates, and still a coat hanger with a clipboard. Next week I want to see cheeks on that one.\"" },
     { text: "Livvie dries a plate. Then she dries the same plate again." },
     T("livvie", "\"Don't make it a thing.\""),
-    LEARN("livvie_dislike_1"),
     { when: (s) => !!s.flags["supper_with_inya"], say: "livvie", text: "\"And you got my plantain. Don't read anything into it. It was surplus.\" It was not surplus. \"It was a transaction.\"" },
     { choice: [
       { text: "Pick up a tea towel and help.", steps: [
@@ -3082,10 +3081,11 @@ scene("talk_livvie_day2@cafeteria", {
         ME("\"Who took three puddings?\""),
         T("livvie", "\"Can't say. Client confidentiality.\" A pause just long enough. \"Gray collar. Hat. Climbs things.\"") ] },
       { text: "Slide your untouched pudding across to her.", steps: [
-        { text: "She looks at the pudding. Then at you. Then, briefly, at the pudding again." },
-        T("livvie", "\"I'll pay you back.\" She won't let you say no. \"Not money. A favor. Favors keep better than pudding.\""),
-        AFF("livvie", 1, "Gave her my pudding"),
-        NOTE("livvie", "Won't take anything free from a person without turning it into a trade.") ] },
+        { text: "She looks at the pudding. Then at you. Then she takes it." },
+        T("livvie", "\"Thank you.\" She writes something down first. \"That's two and a half. Still reasonable.\""),
+        LEARN("livvie_like_2"),
+        AFF("livvie", 2, "Gave her my pudding"),
+        NOTE("livvie", "Takes what is offered, plainly, and says thank you. Writes it down anyway: not as a debt.") ] },
       { text: "\"You don't have to count everything, you know. It's free today.\"", steps: [
         ME("\"You don't have to count everything, you know. It's free today.\""),
         T("livvie", "\"Free is when somebody else does the counting.\" Eyes down. \"I'd rather know.\""),
@@ -3262,10 +3262,11 @@ scene("talk_livvie_bonfire", {
             T("livvie", "\"He's better than me.\" Eyes down, pleased. \"He's nine.\"") ] },
           { text: "\"Send him something back. I'll chip in for the postage.\"", steps: [
             ME("\"Send him something back. I'll chip in for the postage.\""),
-            T("livvie", "\"I pay my own postage.\" Quick, and not unkind. \"That's the whole joke.\""),
-            { text: "She looks at her one paper plate for a while, as if it had said something." },
-            LEARN("livvie_dislike_1"),
-            AFF("livvie", -1, "Offered to pay my postage") ] }
+            T("livvie", "\"…Would you?\" She does not pretend to think about it. \"Then yes. Thank you. He's never had a parcel. A proper one, with string.\""),
+            { text: "She looks at her one paper plate for a while, as if it had said something kind." },
+            LEARN("livvie_like_2"),
+            AFF("livvie", 2, "Offered to pay my postage"),
+            { flag: "livvie_danny_parcel" } ] }
         ] },
         LEARN("livvie_6"),
         NOTE("livvie", "Has a little brother, Danny, nine, who draws her cards and sends them; they are pinned over her bed.") ] },
@@ -3343,15 +3344,15 @@ scene("talk_livvie_beach", {
       { text: "Buy two. Hand her one.", when: (s) => AT_COVE(s) && (s.coins || 0) >= 2, steps: [
         { coins: -2, text: "You put down two SC and hold out the second can. She looks at it for a long moment." },
         T("livvie", "\"That's a gift.\""),
-        ME("\"It's a split.\""),
-        T("livvie", "\"…Fine. A split.\" She opens it. She drinks half of it at once, which tells you more than anything she has said."),
+        ME("\"It's a gift.\""),
+        T("livvie", "\"Thank you.\" She opens it. She drinks half of it at once, which tells you more than anything she has said."),
         LEARN("livvie_like_2"),
         AFF("livvie", 1, "Split a drink") ] },
       { text: "Hold out a credit. \"Here. Get yourself one.\"", when: (s) => AT_COVE(s) && (s.coins || 0) >= 1, steps: [
-        { text: "You hold out a credit. She looks at it the way you would look at a wasp on your sandwich." },
-        T("livvie", "\"No.\" Quick, quiet. \"Thank you. No.\" Eyes down. \"I don't take what I can't pay back. If you want one, buy one. That I can do.\""),
-        LEARN("livvie_dislike_1"),
-        AFF("livvie", -2, "Offered her money") ] },
+        { coins: -1, text: "You hold out a credit. She takes it at once, and says thank you, and does not buy a can with it: it goes into the tin under the clipboard, with the column." },
+        T("livvie", "\"That's next year. A very small bit of it.\" Eyes down. \"Thank you. I mean it.\""),
+        LEARN("livvie_like_2"),
+        AFF("livvie", 1, "Gave her a coin") ] },
       { text: "\"Did you swim?\"", steps: [
         ME("\"Did you swim?\""),
         T("livvie", "\"I paddled. Paddling's free.\" The small sideways look. \"Everything at a beach is free except the drinks. That's why I'm on the drinks.\"") ] },
@@ -3385,9 +3386,10 @@ scene("talk_livvie_week2", {
         { choice: [
           { text: "\"Keep my half. I don't really need the money.\"", steps: [
             ME("\"Keep my half. I don't really need the money.\""),
-            T("livvie", "\"Then don't come.\" Sharp, and then, more quietly: \"If you don't take your half, it isn't a shift. It's a favor. I don't do favors.\""),
-            LEARN("livvie_dislike_1"),
-            AFF("livvie", -1, "Tried to give me the split") ] },
+            T("livvie", "\"…You mean it.\" Not a question. The pencil stops over column D." ),
+            T("livvie", "\"Then thank you.\" She writes it down, the whole half, in a different column. \"You're still carrying the heavy boxes.\""),
+            LEARN("livvie_like_2"),
+            AFF("livvie", 2, "Gave her my half of the shift") ] },
           { text: "\"Show me the sums, then.\"", steps: [
             ME("\"Show me the sums, then.\""),
             T("livvie", "\"Page three. Column D.\" A sideways look. \"Don't touch column E.\"") ] }

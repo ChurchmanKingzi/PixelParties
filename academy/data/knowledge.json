@@ -88,7 +88,7 @@
   "rowan_secret": {
    "who": "rowan",
    "cat": "secret",
-   "text": "GM notes only. Rowan's mother left when he was six; nobody says where. Aunt Dee (Deirdre Vance, 51, smoker's laugh, bad knees) never made him feel like a burden, which is exactly why he feels like one. He sends part of his stipend home in an envelope she pretends not to need. He hides poverty by being early (no one sees the walk), by 'not being hungry', by knowing prices. The stage fright is physical: cold fingers, a shuffle that fans cards onto the floor, a voice that goes up half a tone. It eases with every public duel he survives (Nerve). Dee phones on Sundays from the laundromat's back office; the dryers are always audible. Other characters may ask about any of this; none of them know it unless he tells them. Never put words in his mouth.",
+   "text": "GM notes only. Rowan's mother left when he was six; nobody says where. Aunt Dee (Deirdre Vance, 51, smoker's laugh, bad knees) never made him feel like a burden, which is exactly why he feels like one. He sends part of his stipend home by money order at Cati's window, to an aunt who pretends not to need it. He hides poverty by being early (no one sees the walk), by 'not being hungry', by knowing prices. The stage fright is physical: cold fingers, a shuffle that fans cards onto the floor, a voice that goes up half a tone. It eases with every public duel he survives (Nerve). Dee phones on Sundays from the laundromat's back office; the dryers are always audible. Other characters may ask about any of this; none of them know it unless he tells them. Never put words in his mouth.",
    "deep": true,
    "how": "",
    "sources": []
@@ -4859,7 +4859,7 @@
   "georgie_5": {
    "who": "georgie",
    "cat": "trait",
-   "text": "She is only merciless at cards because she does not know any other way to be good at something.",
+   "text": "She is not trying to crush anyone: she cannot play worse than she sees, and how easily she wins embarrasses her.",
    "deep": false,
    "how": "Ask her, kindly, after a match.",
    "sources": []
@@ -4867,7 +4867,7 @@
   "georgie_6": {
    "who": "georgie",
    "cat": "trait",
-   "text": "Her father is a long-haul ferry engineer on the northern routes; she counts the days between his calls.",
+   "text": "Her father is a long-haul ferry engineer on the northern routes; she counts the days between his telegrams.",
    "deep": false,
    "how": "She mentions it once she is a Friend; Pippa knows.",
    "sources": [
@@ -5269,7 +5269,7 @@
   "georgie_secret": {
    "who": "georgie",
    "cat": "secret",
-   "text": "Georgie is a child and is written as one: she is fourteen, far from home, clever in one narrow blinding way and ordinary in every other. She is never flirted with, never sexualized, never put in revealing clothes, and the cast closes ranks around her (Pippa as self-appointed big sister, Jessica from the suite next door, who tries to brush her hair flat every morning and pins her feather straight, Lilia as distant protector, Hana as the teacher who was once this child, Ashton as an unexpectedly decent older-brother figure, Mama Odalys with biscuits). Her mother died when she was seven; her father, loving and mostly at sea, taught her the game over a ship's radio link and it became the language they share. She is merciless at the table because winning is how she earns his calls — nobody ever told her that; she worked it out, wrongly. Her wound is the belief that she is a card-playing machine people are kind to on account of the results. Her contradiction: she will dismantle a twenty-two-year-old without blinking and then cannot ask for the salt. Private joke: she rates the cafeteria puddings out of ten in Ember's voice.\nThe dark turn is hard on her. She is observant in the way prodigies are, and by Day 35 she has noticed from a single casual game that '{H:full} is playing like {H:he} can see my hand, but {H:he} isn't cheating — {H:he}'s just already there.' {H=pippa?She tells nobody: Pippa was the one she told things to.|She tells Pippa, who thinks she is being modest.} Once the collapses begin she has nightmares and stops going out after dark; the adults and older students arrange, without telling her, that she is never alone. The Visitor finds her interesting ('small, and very clear'), plays her casually, sometimes LOSES to her, pays its small stakes at once and is quietly proud of her. A school by-law bars students under sixteen from any stake, the Visitor knows the by-laws and obeys them as it obeys everything, and it would itself refuse — lawfully — if anyone tried to push her into an ante duel. In most runs that keeps her safe. In a Pippa run it does not (author, 9.12.2026; HOSTS.pippa.victims): she challenges it herself under the Charter, which is older than the by-laws, to get her sister back. The cast, and Rowan if he has earned her trust, still make sure she is never alone with it. Around Day 33 she may sign herself up for the Battle Team's reserve slot, with Pippa walking her to the arena. Her arc is small and important: she learns that people would keep her if she never won again, and when it counts she contributes the one thing she really has — she can read the Visitor's lines and call them, for someone else to play.",
+   "text": "Georgie is a child and is written as one: she is fourteen, far from home, clever in one narrow blinding way and ordinary in every other. She is never flirted with, never sexualized, never put in revealing clothes, and the cast closes ranks around her (Pippa as self-appointed big sister, Jessica from the suite next door, who tries to brush her hair flat every morning and pins her feather straight, Lilia as distant protector, Hana as the teacher who was once this child, Ashton as an unexpectedly decent older-brother figure, Mama Odalys with biscuits). Her mother died when she was seven; her father, loving and mostly at sea, taught her the game by ship's radio telegram, one move to a message, and it became the language they share. She is not hungry to win and never plays to crush anyone: the game is the language she shares with her father, and she cannot play it worse than she sees it any more than she could speak it badly. She wins because that is simply what happens when she sits down, it often embarrasses her, and the 'sorry' is meant. Her wound is the belief that she is a card-playing machine people are kind to on account of the results. Her contradiction: she will dismantle a twenty-two-year-old without blinking and then cannot ask for the salt. Private joke: she rates the cafeteria puddings out of ten in Ember's voice.\nThe dark turn is hard on her. She is observant in the way prodigies are, and by Day 35 she has noticed from a single casual game that '{H:full} is playing like {H:he} can see my hand, but {H:he} isn't cheating — {H:he}'s just already there.' {H=pippa?She tells nobody: Pippa was the one she told things to.|She tells Pippa, who thinks she is being modest.} Once the collapses begin she has nightmares and stops going out after dark; the adults and older students arrange, without telling her, that she is never alone. The Visitor finds her interesting ('small, and very clear'), plays her casually, sometimes LOSES to her, pays its small stakes at once and is quietly proud of her. A school by-law bars students under sixteen from any stake, the Visitor knows the by-laws and obeys them as it obeys everything, and it would itself refuse — lawfully — if anyone tried to push her into an ante duel. In most runs that keeps her safe. In a Pippa run it does not (author, 9.12.2026; HOSTS.pippa.victims): she challenges it herself under the Charter, which is older than the by-laws, to get her sister back. The cast, and Rowan if he has earned her trust, still make sure she is never alone with it. Around Day 33 she may sign herself up for the Battle Team's reserve slot, with Pippa walking her to the arena. Her arc is small and important: she learns that people would keep her if she never won again, and when it counts she contributes the one thing she really has — she can read the Visitor's lines and call them, for someone else to play.",
    "deep": true,
    "how": "",
    "sources": []
@@ -6036,7 +6036,7 @@
   "livvie_like_2": {
    "who": "livvie",
    "cat": "like",
-   "text": "Being offered paid work or a split, not charity",
+   "text": "Paid work, a fair split, or help given plainly without a speech; she takes all three and says thank you",
    "deep": false,
    "how": "",
    "sources": [
@@ -6170,7 +6170,7 @@
   "livvie_dislike_1": {
    "who": "livvie",
    "cat": "dislike",
-   "text": "Gifts of money or anything that smells of pity",
+   "text": "Gifts given with malice: to show her up, to buy her, or pity put on for an audience",
    "deep": false,
    "how": "",
    "sources": [
@@ -6341,7 +6341,7 @@
   "livvie_want": {
    "who": "livvie",
    "cat": "want",
-   "text": "To stay — to earn next year with her own hands and owe nobody.",
+   "text": "To stay — next year paid for, by any honest means: her own hands first, but she is long past being too proud to take help.",
    "deep": true,
    "how": "",
    "sources": []
@@ -6349,7 +6349,7 @@
   "livvie_secret": {
    "who": "livvie",
    "cat": "secret",
-   "text": "Livvie is from a damp terrace in Kilnworth, a pottery town: mom Carol does nights as a care assistant, dad left, brother Danny is nine and asthmatic. The scholarship (the 'Founder's Bursary', one year, non-renewable — a rule Vicar wrote and Chuck has never read) is the only door that ever opened, and she is going through it at a dead run: 9,000 SC by the end of Term 2 or the ferry home. She arrived with 1,150 SC saved and has a spreadsheet, on paper. She saves by not eating: stipend food vouchers traded for coins, the cheapest thing in the cafeteria once a day — bread rolls, instant noodles, toast.\nThe real condition: undiagnosed coeliac disease with the iron-deficiency anaemia it has caused. The cheap food she lives on (bread, noodles, pastry) is literally what is making her ill — damaged gut, poor absorption, hence the pallor, the shadows, the thinness, the mouth ulcers she hides, the bone-tiredness she thinks is laziness. Skipping meals on top of the anaemia gives her dizzy Spells and, twice in Term 1, a faint (first on Day 23 at her bench in the design lab unless someone has got her eating Mama Odalys's seconds by then — Camille logs 'undernourished, refuses meal vouchers'; and, if nothing changes, a far worse collapse in Term 2, Day 143, in the broadcast studio, with five days in the infirmary). Nurse Camille suspects within one conversation, runs the bloods the island can do (iron and blood count: very low), and starts her on iron and a strict gluten-free trial; confirmation needs a mainland lab. It is entirely manageable: a proper diet (Mama Odalys takes this as a personal crusade — rice, beans, fish, plantain, a separate pan with an L painted on it), iron, regular meals, and she is visibly a different person within six to eight weeks — color, energy, even a little weight. Left alone and starved, it gets steadily worse and she collapses out of the Design Contest. She resists treatment because gluten-free food costs more and because being ill feels like a luxury.\nWound: she believes she is a cost. Everything she does is to stop being one. Her lie: 'I'm fine, I've eaten.' Contradiction: she plays a deck about giving and cannot accept a sandwich. She hates charity with real anger — she will take a fair trade, a job, a loan with written terms, never a gift of money. Private joke: she keeps a column in the spreadsheet called 'miracles' with a running total of zero; if Rowan matters to her she one day pencils in a one.\nDark turn: the curfew (when the collapses multiply; no fixed day) kills her evening jobs and nearly breaks the plan; she takes riskier work — including, if not stopped, Marrow's offer: her full tuition, 9,000 SC, for information about the island and the people who walk it at night (what exactly he is after is OPEN) — or a quarrel with '{H}' that turns into a formal challenge (it needs no more than that, and it plays for memories). If Tomi is taken, she is the one who finds him in the morning when she opens the student lounge for her cleaning shift, and she does not really sleep after that. She is a prime target precisely because desperate people pick fights. She is also a designer who notices things: her contest entry (due Day 75) accidentally reinvents a rule of the other world's honor code that Chuck never put on any card or into the Charter, and Chuck goes white when he sees it.",
+   "text": "Livvie is from a damp terrace in Kilnworth, a pottery town: mom Carol does nights as a care assistant, dad left, brother Danny is nine and asthmatic. The scholarship (the 'Founder's Bursary', one year, non-renewable — a rule Vicar wrote and Chuck has never read) is the only door that ever opened, and she is going through it at a dead run: 9,000 SC by the end of Term 2 or the ferry home. She arrived with 1,150 SC saved and has a spreadsheet, on paper. She saves by not eating: stipend food vouchers traded for coins, the cheapest thing in the cafeteria once a day — bread rolls, instant noodles, toast.\nThe real condition: undiagnosed coeliac disease with the iron-deficiency anaemia it has caused. The cheap food she lives on (bread, noodles, pastry) is literally what is making her ill — damaged gut, poor absorption, hence the pallor, the shadows, the thinness, the mouth ulcers she hides, the bone-tiredness she thinks is laziness. Skipping meals on top of the anaemia gives her dizzy Spells and, twice in Term 1, a faint (first on Day 23 at her bench in the design lab unless someone has got her eating Mama Odalys's seconds by then — Camille logs 'undernourished, refuses meal vouchers'; and, if nothing changes, a far worse collapse in Term 2, Day 143, in the broadcast studio, with five days in the infirmary). Nurse Camille suspects within one conversation, runs the bloods the island can do (iron and blood count: very low), and starts her on iron and a strict gluten-free trial; confirmation needs a mainland lab. It is entirely manageable: a proper diet (Mama Odalys takes this as a personal crusade — rice, beans, fish, plantain, a separate pan with an L painted on it), iron, regular meals, and she is visibly a different person within six to eight weeks — color, energy, even a little weight. Left alone and starved, it gets steadily worse and she collapses out of the Design Contest. She resists treatment because gluten-free food costs more and because being ill feels like a luxury.\nWound: she believes she is a cost. Everything she does is to stop being one. Her lie: 'I'm fine, I've eaten.' Contradiction: she plays a deck about giving, and in life she is long past pride: she is truly desperate for money and takes any honest help — a sandwich, a coin, a paid stamp, the bigger half of a split — with a plain 'thank you', and writes it into a column of kindnesses (not debts); yet she never asks for anything but work. The one gift she refuses, flat and with real anger however badly she needs it, is one given with malice: to show her up, to buy her, or pity performed for an audience (author, 10.12.2026). Private joke: she keeps a column in the spreadsheet called 'miracles' with a running total of zero; if Rowan matters to her she one day pencils in a one.\nDark turn: the curfew (when the collapses multiply; no fixed day) kills her evening jobs and nearly breaks the plan; she takes riskier work — including, if not stopped, Marrow's offer: her full tuition, 9,000 SC, for information about the island and the people who walk it at night (what exactly he is after is OPEN) — or a quarrel with '{H}' that turns into a formal challenge (it needs no more than that, and it plays for memories). If Tomi is taken, she is the one who finds him in the morning when she opens the student lounge for her cleaning shift, and she does not really sleep after that. She is a prime target precisely because desperate people pick fights. She is also a designer who notices things: her contest entry (due Day 75) accidentally reinvents a rule of the other world's honor code that Chuck never put on any card or into the Charter, and Chuck goes white when he sees it.",
    "deep": true,
    "how": "",
    "sources": []
@@ -6357,7 +6357,7 @@
   "livvie_habit": {
    "who": "livvie",
    "cat": "habit",
-   "text": "opening with 'Quick thing —' when she wants a favor that pays",
+   "text": "opening with 'Quick thing —' when she wants a favor that pays. GIFTS (author, 10.12.2026): unlike Jessica she has no trouble accepting gifts; she is really desperate. Food, coins, a stamp, a shift's bigger half: she takes it at once, says 'Thank you' plainly, sometimes adds what it was worth, and writes it down in her kindness column, not as a debt. She never asks for gifts, only for work. She refuses only a gift given with malice (to show her up, to buy her, pity for an audience), and that one flat, even when it is exactly the sum she needs",
    "deep": false,
    "how": "",
    "sources": [
@@ -8231,7 +8231,7 @@
   "rana_6": {
    "who": "rana",
    "cat": "trait",
-   "text": "Her parents run a pharmacy back home and wanted a pharmacist; her little sister Nour is on her side.",
+   "text": "Her parents run a pharmacy back home and wanted a pharmacist; her little sister Silver is on her side.",
    "deep": false,
    "how": "A phone call overheard on the Commons beach.",
    "sources": []
@@ -9256,7 +9256,7 @@
   "teobalt_secret": {
    "who": "teobalt",
    "cat": "secret",
-   "text": "Teobalt is from a small hill town in the mountains, eldest of six in a loud, loving, permanently overstretched family; his mother has multiple sclerosis and he has been the family's project manager since he was ten. Organizing is how he loves people and how he keeps panic at arm's length: if there is a list, there is a future. Wound: when he was fifteen his mother had a relapse on a day he had 'everything under control', and he has never trusted a plan fully since — he just makes more of them. Contradiction: a natural leader who does not believe he is allowed to need anything. Over the first weeks he falls, visibly to everyone but himself, for Freddie Camara (Winifred), who swims everywhere and shouts her facts in capitals: she is the first person who has ever been delighted to have her times written down. Private joke: his rota colors are named after his siblings' temperaments; orange is his brother Luc.\nHe wins the first-year rep election over Gideon Pryce by eleven votes, joins Octavia Sterling's council and admires her efficiency until he notices who she dines with. When the school calls the first collapse a seizure he believes it — institutions are supposed to tell the truth. By the third, he has a private incident log (dates, places, who found them, what the official notice said) that is the best timeline anyone has; it is evidence. Curfew logistics, buddy systems, a sign-out sheet for the Commons: all his. His crisis comes when he realizes Octavia is suppressing what the council knows on Marrow's advice: he has to choose between the minutes and the truth, and the first time in his life he breaks procedure — leaks the log to Bex — is his arc. He is not a fighter; he is the reason forty other people are where they need to be on the night it matters.\nWORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it. A loss feels like the plan failing, which is the day his mother relapsed under 'everything under control', so he argues with the evidence: the excuses are always procedural (the light, the clock, the order of play, the table, a rule nobody else noticed), never personal, and he gets offended quickly. He hears himself doing it and cannot stop. An hour or a day later he comes back, sheepish, and apologizes at great length, in numbered parts; the apology is entirely sincere, and so was the sulk. FREDDIE helps him over the campaign: she grew up losing to five brothers at everything and loses loudly, cheerfully, and at once ('FACT: I LOST! It was BRILLIANT!'). Stages: (1) Day ~12 on, the cove: she beats him in a race between the lanes, he disputes the rope, she disputes his dispute at volume four, and he apologizes on the steps of bungalow 4 an hour later; she makes it a rule — whoever loses says 'well swum' first and argues after breakfast. (2) He loses something small in public and gets as far as 'well swum' before the excuses, and the excuses come out shorter. (3) He loses something that matters (a council vote, a Freshman Cup game, a ladder place he needed) and catches himself mid-excuse, in front of people. (4) Late, he loses something real and shakes the winner's hand first, and then goes to find Freddie. Never fully cured: he only gets faster at the apology.",
+   "text": "Teobalt is from a small hill town in the mountains, eldest of six in a loud, loving, permanently overstretched family; his mother has multiple sclerosis and he has been the family's project manager since he was ten. Organizing is how he loves people and how he keeps panic at arm's length: if there is a list, there is a future. Wound: when he was fifteen his mother had a relapse on a day he had 'everything under control', and he has never trusted a plan fully since — he just makes more of them. Contradiction: a natural leader who does not believe he is allowed to need anything. Over the first weeks he falls, visibly to everyone but himself, for Freddie Camara (Winifred), who swims everywhere and shouts her facts in capitals: she is the first person who has ever been delighted to have her times written down. Private joke: his rota colors are named after his siblings' temperaments; orange is his brother Luc. Teal is not a temperament: it is his sister Teal, the second of the six, who died young (how and when OPEN). He uses the color in her memory, for worries and for the people who do what they said they would, and almost nobody notices it; he tells it to very few people (his quest).\nHe wins the first-year rep election over Gideon Pryce by eleven votes, joins Octavia Sterling's council and admires her efficiency until he notices who she dines with. When the school calls the first collapse a seizure he believes it — institutions are supposed to tell the truth. By the third, he has a private incident log (dates, places, who found them, what the official notice said) that is the best timeline anyone has; it is evidence. Curfew logistics, buddy systems, a sign-out sheet for the Commons: all his. His crisis comes when he realizes Octavia is suppressing what the council knows on Marrow's advice: he has to choose between the minutes and the truth, and the first time in his life he breaks procedure — leaks the log to Bex — is his arc. He is not a fighter; he is the reason forty other people are where they need to be on the night it matters.\nWORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it. A loss feels like the plan failing, which is the day his mother relapsed under 'everything under control', so he argues with the evidence: the excuses are always procedural (the light, the clock, the order of play, the table, a rule nobody else noticed), never personal, and he gets offended quickly. He hears himself doing it and cannot stop. An hour or a day later he comes back, sheepish, and apologizes at great length, in numbered parts; the apology is entirely sincere, and so was the sulk. FREDDIE helps him over the campaign: she grew up losing to five brothers at everything and loses loudly, cheerfully, and at once ('FACT: I LOST! It was BRILLIANT!'). Stages: (1) Day ~12 on, the cove: she beats him in a race between the lanes, he disputes the rope, she disputes his dispute at volume four, and he apologizes on the steps of bungalow 4 an hour later; she makes it a rule — whoever loses says 'well swum' first and argues after breakfast. (2) He loses something small in public and gets as far as 'well swum' before the excuses, and the excuses come out shorter. (3) He loses something that matters (a council vote, a Freshman Cup game, a ladder place he needed) and catches himself mid-excuse, in front of people. (4) Late, he loses something real and shakes the winner's hand first, and then goes to find Freddie. Never fully cured: he only gets faster at the apology.",
    "deep": true,
    "how": "",
    "sources": []
@@ -9773,6 +9773,14 @@
      "note": "k48: Arc 1, Bewegung II Rope"
     }
    ]
+  },
+  "viktor_13": {
+   "who": "viktor",
+   "cat": "trait",
+   "text": "He cannot draw a face. Every GD140 piece he hands in is a perfect background, surveyed to the meter, with an empty oval where the face should be; Felix has given him a last deadline.",
+   "deep": false,
+   "how": "GD140 critique wall in the Design Lab; or watch him draw.",
+   "sources": []
   },
   "viktor_like_1": {
    "who": "viktor",
@@ -19545,7 +19553,7 @@
   "hana_secret": {
    "who": "hana",
    "cat": "secret",
-   "text": "Hana Kirishima was a child of the circuit: pro at fifteen, world number four at eighteen, a face on posters. At nineteen a repetitive-strain injury turned into nerve damage in her right wrist; two surgeries; she can shuffle for perhaps twenty minutes before her hand goes numb, and a best-of-five is beyond her. The sponsors were gone within a season. She spent three years judging small events and finishing a degree by correspondence; then the Academy offered a teaching post and she took it the way one takes a lifeboat. She is three to five years older than her students and has to be twice as strict to be taken seriously, so she is; the pencil skirt and the surnames are a uniform. Wound: she was a prodigy and then, overnight, an anecdote, and her parents — who managed her career — have not known what to say to her since. Contradiction: she teaches that a penalty is 'the game telling the truth' and cannot bear to hear the truth about her own hand, which is that with therapy she could probably play short formats again and is too afraid of being mediocre to try. She protects Georgie because she knows exactly what happens to girls like that when the results stop. Friday wine with Vivienne and Camille is her entire social life. Private joke: she keeps a penalty log on herself ('Kirishima, H. — Failure to maintain game state: ate cereal for dinner').\nRoute: slow, and against regulations. Teacher–student relationships are forbidden under staff code 7.2: discovery means her dismissal and a disciplinary mark (possibly expulsion hearing) for him. She knows this better than anyone and it is the rulebook she lives by. The route begins as mentorship (extra judging practice; she notices his stage fright because she recognizes the hands), becomes a friendship she tells herself is allowed, and she will not cross the line for a long time — he must be patient, discreet and must never pressure her. When she does cross it she is terrified and happier than she has been in five years. Secrecy is part of every scene: locked classroom, the long way round, no looks in class; Bex sniffing; Vivienne guessing first and covering for her; Santángel or Octavia as real threats; a possible formal hearing in Term 2 where what Rowan says matters. Consequences must be real.\nPlot: as the Academy's senior judge she is the one who signs the incident log the morning Brant is found in Trial Dome 2 (the Visitor's first victim; the day depends on play), and she sees what no report says: a legal Charter Duel between Kessler and {H:last} was booked and logged that night, and the stake stands in the log in plain words: 'memories'. Nobody who filed it took it literally. She shows the log only to a scorekeeper she trusts. She understands procedure better than anyone but Noor and realizes the Assimilated all LOST LEGALLY. That horrifies her precisely: the rules she serves are the weapon. Later she can be asked to do the thing she has avoided for five years — sit at a table again. (As a judge she can also formally require '{H}' to state for the record who {H:he} is, which it will not do, because it never lies for the record, and that exposes it (see GUEST.hostChange); and in an empty dome, left-handed, for one game, she is still frightening.)",
+   "text": "Hana Kirishima was a child of the circuit: pro at fifteen, world number four at eighteen, a face on posters. At nineteen a repetitive-strain injury turned into nerve damage in her right wrist; two surgeries; she can shuffle for perhaps twenty minutes before her hand goes numb, and a best-of-five is beyond her. The sponsors were gone within a season. She spent three years judging small events and finishing a degree by correspondence; then the Academy offered a teaching post and she took it the way one takes a lifeboat. She is three to five years older than her students and has to be twice as strict to be taken seriously, so she is; the pencil skirt and the surnames are a uniform. Wound: she was a prodigy and then, overnight, an anecdote, and her parents — who managed her career — have not known what to say to her since. Contradiction: she teaches that a penalty is 'the game telling the truth' and cannot bear to hear the truth about her own hand, which is that with therapy she could probably play short formats again and is too afraid of being mediocre to try. She protects Georgie because she knows exactly what happens to girls like that when the results stop. Friday wine with Vivienne and Camille is her entire social life. She and Santángel are two ended careers that recognize each other: she knows what it is to stand in front of the thing that finished you, and she looks out for him the way she looks out for Georgie, quietly and against procedure if she must. She could never say so, least of all to him; it is not romantic. Private joke: she keeps a penalty log on herself ('Kirishima, H. — Failure to maintain game state: ate cereal for dinner').\nRoute: slow, and against regulations. Teacher–student relationships are forbidden under staff code 7.2: discovery means her dismissal and a disciplinary mark (possibly expulsion hearing) for him. She knows this better than anyone and it is the rulebook she lives by. The route begins as mentorship (extra judging practice; she notices his stage fright because she recognizes the hands), becomes a friendship she tells herself is allowed, and she will not cross the line for a long time — he must be patient, discreet and must never pressure her. When she does cross it she is terrified and happier than she has been in five years. Secrecy is part of every scene: locked classroom, the long way round, no looks in class; Bex sniffing; Vivienne guessing first and covering for her; Santángel or Octavia as real threats; a possible formal hearing in Term 2 where what Rowan says matters. Consequences must be real.\nPlot: as the Academy's senior judge she is the one who signs the incident log the morning Brant is found in Trial Dome 2 (the Visitor's first victim; the day depends on play), and she sees what no report says: a legal Charter Duel between Kessler and {H:last} was booked and logged that night, and the stake stands in the log in plain words: 'memories'. Nobody who filed it took it literally. She shows the log only to a scorekeeper she trusts. She understands procedure better than anyone but Noor and realizes the Assimilated all LOST LEGALLY. That horrifies her precisely: the rules she serves are the weapon. Later she can be asked to do the thing she has avoided for five years — sit at a table again. (As a judge she can also formally require '{H}' to state for the record who {H:he} is, which it will not do, because it never lies for the record, and that exposes it (see GUEST.hostChange); and in an empty dome, left-handed, for one game, she is still frightening.)",
    "deep": true,
    "how": "",
    "sources": []
@@ -21318,7 +21326,7 @@
   "camille_deck": {
    "who": "camille",
    "cat": "deck",
-   "text": "Plays Heal Burn (barely plays).",
+   "text": "Plays Night Shift (gentle heals, bandages and a Howitzer she forgets to fire).",
    "deep": false,
    "how": "Deck talk (flag deck_known_camille).",
    "sources": []
@@ -22586,7 +22594,7 @@
   "dex_secret": {
    "who": "dex",
    "cat": "secret",
-   "text": "Dex Quill had ten years as a journeyman pro — good enough to travel, never good enough to matter — and a bad divorce behind him when he enrolled, at thirty-three, in the Academy's second intake: the oldest student the Commons has ever had. He washed out as a player inside a year, discovered he was the only person on the island who could tell near-mint from played, and Chuck gave him the lease on Main Street for a pound a year 'because a game needs a shop the way a village needs a pub'. He is an honest dealer in a trade that does not require it: he will not buy stolen cards (which is why Brant's hangers-on are thrown out, days after Brant falls, trying to sell 'his collection'). He keeps a ledger of every first-print sale he has heard of in twenty years — a common, forty thousand dollars; the last Hero that surfaced, a number with two commas — and one piece of trade knowledge nobody can explain: every Umbra Rare that surfaces anywhere in the world is bought within days, at any price, by a buyer nobody has met. He has one first-print common in the shop that is not for sale (whether it is more than a keepsake is OPEN; do not make it an Umbra Rare quest item without the designer); he will put it in the hand of a trusted Saturday worker, once, and will LEND it for half an hour against a real deposit. He knows about the old Treasure Chest under the cloth in the pawn shop's cabinet. He does not know why the cards are what they are and has decided not to. Wound: the cards on his arms are a ledger of things he let go for money, the first being his marriage. Contradiction: a salesman whose deepest loyalty is to things that are not for sale.\nFrom Day 61 Marrow's people come in with a blank check asking what old cards he has behind the counter (what Marrow is after: OPEN); Dex says he has nothing for them, and they know he is lying. He is the player's most reliable source for a rare card by honest means. He closed his book on the {H:last} {H:boy} after watching one game on the shop table: 'That's not reading the table. That's reading the box the table came in.'",
+   "text": "Dex Quill had ten years as a journeyman pro — good enough to travel, never good enough to matter — and a bad divorce behind him when he enrolled, at thirty-three, in the Academy's second intake: the oldest student the Commons has ever had. He washed out as a player inside a year, discovered he was the only person on the island who could tell near-mint from played, and Chuck gave him the lease on Main Street for a pound a year 'because a game needs a shop the way a village needs a pub'. He is an honest dealer in a trade that does not require it: he will not buy stolen cards (which is why Brant's hangers-on are thrown out, days after Brant falls, trying to sell 'his collection'). He keeps a ledger of every first-print sale he has heard of in twenty years — a common, forty thousand Bucks; the last Hero that surfaced, a number with two commas — and one piece of trade knowledge nobody can explain: every Umbra Rare that surfaces anywhere in the world is bought within days, at any price, by a buyer nobody has met. He has one first-print common in the shop that is not for sale (whether it is more than a keepsake is OPEN; do not make it an Umbra Rare quest item without the designer); he will put it in the hand of a trusted Saturday worker, once, and will LEND it for half an hour against a real deposit. He knows about the old Treasure Chest under the cloth in the pawn shop's cabinet. He does not know why the cards are what they are and has decided not to. Wound: the cards on his arms are a ledger of things he let go for money, the first being his marriage. Contradiction: a salesman whose deepest loyalty is to things that are not for sale.\nFrom Day 61 Marrow's people come in with a blank check asking what old cards he has behind the counter (what Marrow is after: OPEN); Dex says he has nothing for them, and they know he is lying. He is the player's most reliable source for a rare card by honest means. He closed his book on the {H:last} {H:boy} after watching one game on the shop table: 'That's not reading the table. That's reading the box the table came in.'",
    "deep": true,
    "how": "",
    "sources": []
@@ -25872,7 +25880,7 @@
   "leona_13": {
    "who": "leona",
    "cat": "trait",
-   "text": "She is devoted to classic detective novels (Agatha Christie, S. S. van Dine, Dorothy L. Sayers), rereads them to see how fair the author is, and can recite Father Ronald Knox's ten rules for a fair detective story, whole or one at a time; she leaves out the fifth, 'a prejudice, not a rule'.",
+   "text": "She is devoted to classic detective novels (Agatha Christie, S. S. van Dine, Dorothy L. Sayers), rereads them to see how fair the author is, and can recite Father Ronald Knox's ten rules for a fair detective story, whole or one at a time; she leaves out the fifth, 'a prejudice, not a rule'; and she applies them to everyday things all the time: late ferries, lunch queues, alibis for missed homework, badly worded cards.",
    "deep": false,
    "how": "Ask about the paperback in her satchel; or count something in front of her.",
    "sources": [
@@ -26717,7 +26725,7 @@
   "leona_habit": {
    "who": "leona",
    "cat": "habit",
-   "text": "answering a personal question with a small factual one of her own. The one subject on which she volunteers anything is detective fiction: there the mildness warms by a single degree, and she quotes Knox's rules or a Christie plot exactly and briefly, like a timetable",
+   "text": "answering a personal question with a small factual one of her own. The one subject on which she volunteers anything is detective fiction: there the mildness warms by a single degree, and she quotes Knox's rules or a Christie plot exactly and briefly, like a timetable. COMMON habit (whenever it fits, and it fits often): she applies Knox's ten rules for a fair detective story to ordinary life — a timetable, a menu, an excuse, a card's rules text, a rumor, a ferry delay — quoting the rule by number, exactly and briefly, and then judging the everyday thing as if it were a novel that had to play fair ('Rule eight. Every clue must be shown to the reader. This menu does not show the prices.'). It is the nearest she comes to a joke, and she does not smile at it",
    "deep": false,
    "how": "",
    "sources": [
@@ -27598,7 +27606,7 @@
   "victoria_secret": {
    "who": "victoria",
    "cat": "secret",
-   "text": "Victoria Capulet is autistic — diagnosed at six, profoundly so in the ways that show: she depends on routine, on written times, on other people to manage food, laundry, money and directions; she does not read faces, does not lie and cannot follow a conversation with more than two people in it. She is also exactly what she says she is, a lady: she has built herself, out of her late mother's novels and a trunk of inherited dresses, a complete code of conduct that tells her what to do in situations nobody ever explained, and she follows it with total seriousness. The staring is not emptiness. She has an exact, involuntary visual memory, and when she sits on the bench she is looking at pictures — card art, mostly, turning it over in detail. She loves the game for its paintings and regards the rules as an eccentric frame around them. The Capulets are a threadbare old family from Wellbourne, an old spa town (father Edmund, an antiquarian bookseller who loves his daughters and cannot manage a household; mother Rosalind died when Victoria was ten). When Ophelia won a place here, Victoria stopped eating until she was allowed to follow; she auditioned for commentary by describing the art of a whole match from memory, and Chuck, who was on the panel, admitted her on the spot. He has never said why. She has no interest in playing well and sits near the foot of the ladder, untroubled (the weakest player on the island is Marit, not her). But her patience is total: she plays every card exactly as written, never bluffs, never hurries, takes no bait and describes the art aloud while she does it, and against certain players (the impatient, the showy, anyone who needs the game to move) she is all but unbeatable; they break themselves on her. The end of the Town Rally shows it: Sunny plays at sprint pace and runs out of things to hit, and Victoria has not.\nThe cast protects her and the GM must too. Pippa (roommate, timetable, quiet advocate), Ophelia (from the background, fiercely), Jessica (who treats her as a fellow lady and is the only one who never talks down to her), Vivienne (who has realized her aesthetic commentary is oddly popular and guards her from being made a joke), Cas (who 'translates' on the desk), Georgie (they eat in the same quiet places). Nobody is to mock, trick or use her; a scene in which someone tries is a scene in which three people step in. She is not a child and resents being handled as one: the hard part of knowing her is telling help from management.\nWhat she notices (clues): the one Umbra Rare she has seen, behind glass, 'is painted with something that is not paint. The light sits on it wrongly.' The island's ordinary holograms 'have no brushwork'. And from Day 27, about a certain boy from the bungalows: 'He holds himself too still. There is no hurry in him anywhere. His shadow is late.' She says this aloud, in public, as an observation about lighting, and nobody listens. It finds her restful; she tells it its shadow is unpunctual and it apologizes. It can find no conflict with her — she offers none and wagers nothing — and as long as that holds, it never challenges her.\nRomance (slow, gentle, wholly on her terms; she must never be taken advantage of): she is eighteen, an adult, and has feelings she names precisely. It can only begin from her, in her own time, and proceeds by rules she states aloud; any pressure, haste or trading on her dependence ends the route at once and brings her sister down like weather. Being asked what she WANTS — and having the answer treated as decisive — is the whole of it.",
+   "text": "Victoria Capulet is autistic — diagnosed at six, profoundly so in the ways that show: she depends on routine, on written times, on other people to manage food, laundry, money and directions; she does not read faces, does not lie and cannot follow a conversation with more than two people in it. 'Does not lie' is literal (designer 10.12.2026): asked a question, she always answers with the whole truth and leaves nothing out, not even to spare someone or to keep a secret she was trusted with; 'I may not say' is not available to her, because a question is a question. This causes real trouble, and people who know her learn to be careful what they ask her in front of whom. She is also exactly what she says she is, a lady: she has built herself, out of her late mother's novels and a trunk of inherited dresses, a complete code of conduct that tells her what to do in situations nobody ever explained, and she follows it with total seriousness. The staring is not emptiness. She has an exact, involuntary visual memory, and when she sits on the bench she is looking at pictures — card art, mostly, turning it over in detail. She loves the game for its paintings and regards the rules as an eccentric frame around them. The Capulets are a threadbare old family from Wellbourne, an old spa town (father Edmund, an antiquarian bookseller who loves his daughters and cannot manage a household; mother Rosalind died when Victoria was ten). When Ophelia won a place here, Victoria stopped eating until she was allowed to follow; she auditioned for commentary by describing the art of a whole match from memory, and Chuck, who was on the panel, admitted her on the spot. He has never said why. She has no interest in playing well and sits near the foot of the ladder, untroubled (the weakest player on the island is Marit, not her). But her patience is total: she plays every card exactly as written, never bluffs, never hurries, takes no bait and describes the art aloud while she does it, and against certain players (the impatient, the showy, anyone who needs the game to move) she is all but unbeatable; they break themselves on her. The end of the Town Rally shows it: Sunny plays at sprint pace and runs out of things to hit, and Victoria has not.\nThe cast protects her and the GM must too. Pippa (roommate, timetable, quiet advocate), Ophelia (from the background, fiercely), Jessica (who treats her as a fellow lady and is the only one who never talks down to her), Vivienne (who has realized her aesthetic commentary is oddly popular and guards her from being made a joke), Cas (who 'translates' on the desk), Georgie (they eat in the same quiet places). Nobody is to mock, trick or use her; a scene in which someone tries is a scene in which three people step in. She is not a child and resents being handled as one: the hard part of knowing her is telling help from management.\nWhat she notices (clues): the one Umbra Rare she has seen, behind glass, 'is painted with something that is not paint. The light sits on it wrongly.' The island's ordinary holograms 'have no brushwork'. And from Day 27, about a certain boy from the bungalows: 'He holds himself too still. There is no hurry in him anywhere. His shadow is late.' She says this aloud, in public, as an observation about lighting, and nobody listens. It finds her restful; she tells it its shadow is unpunctual and it apologizes. It can find no conflict with her — she offers none and wagers nothing — and as long as that holds, it never challenges her.\nRomance (slow, gentle, wholly on her terms; she must never be taken advantage of): she is eighteen, an adult, and has feelings she names precisely. It can only begin from her, in her own time, and proceeds by rules she states aloud; any pressure, haste or trading on her dependence ends the route at once and brings her sister down like weather. Being asked what she WANTS — and having the answer treated as decisive — is the whole of it.",
    "deep": true,
    "how": "",
    "sources": []
@@ -28096,7 +28104,7 @@
   "ophelia_deck": {
    "who": "ophelia",
    "cat": "deck",
-   "text": "Plays Last Day (Damus, Armageddon, Ifrit: one explosive turn).",
+   "text": "Plays Last Day (Damus, Ifrit and Armageddon: a few quiet turns, then one explosive turn).",
    "deep": false,
    "how": "Deck talk (flag deck_known_ophelia).",
    "sources": []
@@ -29441,7 +29449,7 @@
   "magnus_secret": {
    "who": "magnus",
    "cat": "secret",
-   "text": "Magnus is the only son of Aurelio 'The Great' Prospero, a touring illusionist, and spent his childhood in a spangled waistcoat being sawn in half. His father's creed, delivered nightly: the audience remembers one name, and the other person on the stage is furniture. Magnus left the act at fourteen, found a ladder where position is a number nobody can take away with a flourish, and has been climbing it ever since with his father's work ethic and none of his joy. For two years he has sat one rank below Best_Tarleinn. He has built the whole thing into a rivalry — forty-one losses cataloged, a red circle on the window — and what he cannot forgive is not that Rowan beats him, but that Rowan does it from a cracked phone in a laundromat, on one deck he obviously loves, without knowing Magnus exists. It offends his entire theory of the world, which is that resources, preparation and the best list win. He has no deck of his own because he has never let himself love one: a favorite is a liability. Contradiction: the least sentimental player in the year is driven entirely by a feeling he will not name, and the name is 'look at me'.\nHis rivalry is one-sided and very aggressive: he challenges Rowan on the ladder whenever the rules allow, turns up at his matches to take notes, trash-talks on the stream, and will go on doing so. He is not malicious — he is honest about results, shakes hands, and is quietly fair to weaker players — and he is desperately easy to wound by indifference. The way to him is to remember one of the forty-one games. Ophelia Capulet, who beat him with a deck he had dismissed and did not even look pleased, has got under his skin as a rival.\nFrom Day 30 the ladder acquires a problem he cannot solve: a Commons nobody climbing faster than is arithmetically reasonable. He is the first to chart it and the first to be beaten by it in a ranked game (around Day 36), and it does not gloat, which he finds unbearable. In the weeks that follow he rotates decks at it like a man trying keys. Not in the default order, but he is a standing risk: he declares rivalries out loud, which is exactly the conflict it needs, and he would accept a formal rematch on any terms, even the stake it always names: his memories.\nTHE DECK OF THE WEEK (author, 8.12.2026: he really does it): he rotates through every Starter and Structure Deck nobody else at the Academy plays (deckPool), unmodified, a new one most Mondays and always the day after Rowan beats him. It is the creed in practice: a favorite is a liability, so nothing is allowed to become one. Under it, each new deck is another key tried in the same lock; the one list he will not touch is Rowan's own.",
+   "text": "Magnus is the only son of Marc Prospero, a touring illusionist who has billed himself as \"Magnifico\" for so long that nobody calls him Marc, and spent his childhood in a spangled waistcoat being sawn in half. His father's creed, delivered nightly: the audience remembers one name, and the other person on the stage is furniture. Magnus left the act at fourteen, found a ladder where position is a number nobody can take away with a flourish, and has been climbing it ever since with his father's work ethic and none of his joy. For two years he has sat one rank below Best_Tarleinn. He has built the whole thing into a rivalry — forty-one losses cataloged, a red circle on the window — and what he cannot forgive is not that Rowan beats him, but that Rowan does it from a cracked phone in a laundromat, on one deck he obviously loves, without knowing Magnus exists. It offends his entire theory of the world, which is that resources, preparation and the best list win. He has no deck of his own because he has never let himself love one: a favorite is a liability. Contradiction: the least sentimental player in the year is driven entirely by a feeling he will not name, and the name is 'look at me'.\nHis rivalry is one-sided and very aggressive: he challenges Rowan on the ladder whenever the rules allow, turns up at his matches to take notes, trash-talks on the stream, and will go on doing so. He is not malicious — he is honest about results, shakes hands, and is quietly fair to weaker players — and he is desperately easy to wound by indifference. The way to him is to remember one of the forty-one games. Ophelia Capulet, who beat him with a deck he had dismissed and did not even look pleased, has got under his skin as a rival.\nFrom Day 30 the ladder acquires a problem he cannot solve: a Commons nobody climbing faster than is arithmetically reasonable. He is the first to chart it and the first to be beaten by it in a ranked game (around Day 36), and it does not gloat, which he finds unbearable. In the weeks that follow he rotates decks at it like a man trying keys. Not in the default order, but he is a standing risk: he declares rivalries out loud, which is exactly the conflict it needs, and he would accept a formal rematch on any terms, even the stake it always names: his memories.\nTHE DECK OF THE WEEK (author, 8.12.2026: he really does it): he rotates through every Starter and Structure Deck nobody else at the Academy plays (deckPool), unmodified, a new one most Mondays and always the day after Rowan beats him. It is the creed in practice: a favorite is a liability, so nothing is allowed to become one. Under it, each new deck is another key tried in the same lock; the one list he will not touch is Rowan's own.",
    "deep": true,
    "how": "",
    "sources": []
@@ -47640,7 +47648,7 @@
   "cati_secret": {
    "who": "cati",
    "cat": "secret",
-   "text": "FUNCTION (use her instead of a nameless clerk or deckhand): the Academy's student POSTMISTRESS and ferry hand. She runs the mail window at the back of the Campus Store (Morning and Afternoon), meets the Second Chance on Wednesday and Saturday mornings, works its lines and gangway for Captain Stroud and carries the sack up the hill: letters, parcels, telegrams, Aunt Dee's fortnightly post for Rowan. She knows who received what, from where, and who came off the boat with which luggage — the island's best honest gossip. Her rule: she says who got a parcel, never what was in a letter; postcards she reads aloud.\nWHO SHE IS. Catarina Fagundes of the Halyard Isles; daughter of the ferry-ticket kiosk on the quay. She left after a screaming quarrel with her mother, who wanted her to keep the kiosk; no letter has come from home in fourteen months, and she sorts everyone's post with her own pigeonhole last. Wound: the girl who delivers everybody's news gets none. Contradiction: an incurable gossip who is, where it matters, the most discreet person on the island.\nSECRET. She weighs outgoing letters from habit and writes the grams down. After the first collapse the mail goes up to the Chancellor's office before the ferry, and she carries it up and down: letters that mention the incidents come back lighter. Her notebook of weights shows that the school reads and cuts its students' mail; she has told nobody. Asked the right way, she will say that the cupboard post office in town is not hers and not the Chancellor's. In a drawer she keeps what cannot be delivered — after the first collapse, letters for students on the ward; the youngest correspondents she answers herself, signed 'the Post'.\nPLAYER-CRUSH: likes the Wildcard openly from his first postcard, by teasing.",
+   "text": "FUNCTION (use her instead of a nameless clerk or deckhand): the Academy's student POSTMISTRESS and ferry hand. She runs the mail window at the back of the Campus Store (Morning and Afternoon), meets the Second Chance on Wednesday and Saturday mornings, works its lines and gangway for Captain Stroud and carries the sack up the hill: letters, parcels, telegrams, Aunt Dee's fortnightly post for Rowan. She knows who received what, from where, and who came off the boat with which luggage — the island's best honest gossip. Her rule: she says who got a parcel, never what was in a letter; postcards she reads aloud.\nWHO SHE IS. Catarina Fagundes of the Halyard Isles; daughter of the ferry-ticket kiosk on the quay. She left after a screaming quarrel with her mother, who wanted her to keep the kiosk; no letter has come from home in fourteen months, and she sorts everyone's post with her own pigeonhole last. Wound: the girl who delivers everybody's news gets none. Contradiction: an incurable gossip who is, where it matters, the most discreet person on the island.\nSECRET. She weighs outgoing letters from habit and writes the grams down. After the first collapse the mail goes up to the Chancellor's office before the ferry, and she carries it up and down: letters that mention the incidents come back lighter. Her notebook of weights shows that the school reads and cuts its students' mail; she has told nobody. Asked the right way, she will say that the cupboard post office in town is not hers and not the Chancellor's. In a drawer she keeps what cannot be delivered — after the first collapse, letters for students on the ward; the youngest correspondents she answers herself, signed 'the Post'.\nPLAYER-CRUSH: likes the Wildcard openly from his first postcard, by teasing. She also writes the island's money orders (plot.CANON.money): she knows exactly who sends money home, to whom and how often, and says only that they did; at her own window she rounds the levy in favor of people she likes.",
    "deep": true,
    "how": "",
    "sources": []
@@ -49554,7 +49562,7 @@
   "sal_deck": {
    "who": "sal",
    "cat": "deck",
-   "text": "Plays Sacrificial Demons (old-fashioned Creature board: summon, sacrifice, summon bigger).",
+   "text": "Plays The Window Table (old-fashioned Creature board: summon, sacrifice, summon bigger).",
    "deep": false,
    "how": "Deck talk (flag deck_known_sal).",
    "sources": []
@@ -50381,6 +50389,14 @@
    "text": "announcing a slogan",
    "deep": false,
    "how": "",
+   "sources": []
+  },
+  "augustin_deck": {
+   "who": "augustin",
+   "cat": "deck",
+   "text": "Plays Town and Gown (Leadership speeches, a parade of Town Guards and a starlet for the cameras).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_augustin).",
    "sources": []
   },
   "ezekiel_1": {
@@ -52970,7 +52986,7 @@
   "merrick_deck": {
    "who": "merrick",
    "cat": "deck",
-   "text": "Plays Unsorted (whatever came out of last week's best box: Guardian Beasts, Leadership and a lot of hope).",
+   "text": "Plays Unsorted (whatever came out of last month's best box: odd Guardian Beasts, Slippery Creatures, Steam Dwarves, junk Artifacts and a lot of hope).",
    "deep": false,
    "how": "Deck talk (flag deck_known_merrick).",
    "sources": []
@@ -53370,7 +53386,7 @@
   "vigo_deck": {
    "who": "vigo",
    "cat": "deck",
-   "text": "Plays Hammer and Tongs (Equipment on Toras: swords, hammers and shields).",
+   "text": "Plays Hammer and Tongs (Toras loaded with forged hammers, swords and shields; Arthor and Doq beside him).",
    "deep": false,
    "how": "Deck talk (flag deck_known_vigo).",
    "sources": []
@@ -53594,7 +53610,7 @@
   "dunstan_deck": {
    "who": "dunstan",
    "cat": "deck",
-   "text": "Plays Good Wood Takes Time (Steam Dwarf builders).",
+   "text": "Plays Good Wood Takes Time (Steam Dwarf builders under Layn: a pile of planks until it is a ship).",
    "deep": false,
    "how": "Deck talk (flag deck_known_dunstan).",
    "sources": []
@@ -53722,7 +53738,7 @@
   "kerensa_deck": {
    "who": "kerensa",
    "cat": "deck",
-   "text": "Plays All Goods Declared (Spell Industrialization).",
+   "text": "Plays All Goods Declared (Pollution Spells with Arthor and Nomu: every turn a levy, every Spell a card from your hand).",
    "deep": false,
    "how": "Deck talk (flag deck_known_kerensa).",
    "sources": []
@@ -53850,7 +53866,7 @@
   "jory_deck": {
    "who": "jory",
    "cat": "deck",
-   "text": "Plays Locked Shed (Guardians of the Treasure Cave).",
+   "text": "Plays Locked Shed (small guards and shields, and a Chancellor who bills you for every quiet turn).",
    "deep": false,
    "how": "Deck talk (flag deck_known_jory).",
    "sources": []
@@ -54226,7 +54242,7 @@
   "finnian_deck": {
    "who": "finnian",
    "cat": "deck",
-   "text": "Plays Good Boys (dogs, well away from any hive).",
+   "text": "Plays Good Boys (a loyal, wingless dog pack, well away from any hive).",
    "deep": false,
    "how": "Deck talk (flag deck_known_finnian).",
    "sources": []
@@ -71032,7 +71048,7 @@
   "livvie_x_pays_in_info": {
    "who": "livvie",
    "cat": "habit",
-   "text": "She pays every debt back, in information if need be: \"which is a currency.\"",
+   "text": "She writes every kindness down in a column of its own, not as a debt, and pays it back in information when she can: \"which is a currency.\"",
    "deep": false,
    "how": "",
    "sources": [
@@ -113407,14 +113423,14 @@
    "v": 1,
    "from": 2,
    "label": "owes",
-   "text": "Second helpings appear on her plate and she cannot work out how to refuse.",
+   "text": "Second helpings appear on her plate. She eats them and says thank you every time, and Mama pretends not to count.",
    "public": true
   },
   "livvie>tobias": {
    "v": 2,
    "from": 10,
    "label": "friends",
-   "text": "He means well and she will not take it. He carries her boxes instead, which she allows.",
+   "text": "He means well, and she takes what he offers with a plain thank-you. He carries her boxes as well, which she allows.",
    "public": true
   },
   "livvie>eloise": {
@@ -113428,7 +113444,7 @@
    "v": 2,
    "from": 7,
    "label": "friends",
-   "text": "He feeds her without it being charity — he says it is practice. She pays him in mending.",
+   "text": "He feeds her and says it is practice. She says thank you, eats, and mends his aprons because she wants to.",
    "public": true
   },
   "livvie>junho": {

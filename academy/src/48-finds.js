@@ -176,7 +176,7 @@ const GIFTS = {
   inya: { love: { pin: [5, ["\"A rabbit in a party hat. A RABBIT in a PARTY HAT.\"", "It is on her jacket before you have finished holding it out.", "\"Say it's cute and I'll beat you in four turns. It's cute.\""], LEARN("inya_x_rabbit_things")] },
     hate: { ribbon: [0, ["\"Is this for my hair? Rowan. Rowan, look at me. Do I look like a ribbon person?\""]] } },
   livvie: { love: { pencil: [4, ["\"Two inches left in it. Most people bin a pencil at four.\"", "She tucks it behind her ear.", "\"I'll get it down to one. Thanks.\""], LEARN("livvie_x_pencil_to_the_end")] },
-    hate: { token: [-1, ["\"An arcade token. That's money with a picture on it.\"", "She puts it back in your hand and closes your fingers over it.", "\"Spend it on yourself. I mean it.\""], LEARN("livvie_dislike_1")] } },
+    hate: { token: [-1, ["\"An arcade token. That's money that only works in one building.\"", "She turns it over, does the sum, and puts it back in your hand.", "\"And I'm never in that building. Thank you, though.\""]] } },
   rana: { love: { die: [4, ["She rolls it once on her palm. A five.", "\"Good. Dice don't go easy on anyone. Not once in their whole lives.\""], LEARN("rana_x_trusts_dice")] },
     hate: { pin: [-1, ["\"A pin. I've had enough of people's pins this week. Priya's, mostly. Keep it.\""], LEARN("rana_dislike_3")] } },
   maisie: { love: { bottlecap: [4, ["\"Ooh, crimped tin! They don't make 'em like that now, it's all ring-pulls and plastic. That's going on the switch panel, it's exactly the right size.\""], LEARN("maisie_like_3")],

@@ -35,8 +35,8 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~1839 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_trade` — 97h-rally-trade.js:59 · ~612 Wörter
+**Code-Szenen** (5, zusammen ~1844 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `rl_trade` — 97h-rally-trade.js:59 · ~617 Wörter
 - `rl_tr_ines` — 97h-rally-trade.js:106 · ~334 Wörter
 - `rl_tr_greta` — 97h-rally-trade.js:137 · ~229 Wörter
 - `rl_tr_hob` — 97h-rally-trade.js:166 · ~334 Wörter

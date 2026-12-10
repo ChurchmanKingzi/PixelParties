@@ -228,7 +228,7 @@ Szenen (11): `lw_terr` `lw_shift_ferry` `lw_shift_nets` `lw_shift_grounds` `lw_s
 
 ## `96-mail.js`
 
-POST NACH HAUSE UND PAKETE (Runde 7, Agent „Post“). Rowan schreibt über Cati (Postschalter im Campus Store, Fährtage am Anleger) an Tante Dee: Postkarte (2 SC oder eine Postcard Stamp) oder Brief (4 SC, auf Wunsch mit 10/20 SC für zu Hause). Das Thema hängt davon ab, was passiert ist (Duelle, Freunde, die Stadt, das Essen, Sorgen, Geld, Siege, Unterricht, Cati selbst, das Wetter).
+POST NACH HAUSE UND PAKETE (Runde 7, Agent „Post“). Rowan schreibt über Cati (Postschalter im Campus Store, Fährtage am Anleger) an Tante Dee: Postkarte (2 SC oder eine Postcard Stamp) oder Brief (4 SC, auf Wunsch mit einer Postanweisung über 5/10 Bucks). Das Thema hängt davon ab, was passiert ist (Duelle, Freunde, die Stadt, das Essen, Sorgen, Geld, Siege, Unterricht, Cati selbst, das Wetter).
 
 Szenen (5): `post_cati` `post_none` `post_cant` `post_write` `post_pickup`
 

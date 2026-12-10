@@ -165,7 +165,7 @@ const PLAN = [
   ["teobalt", "lobby", "rare_lobby", ["gate__0", 10, 13], D2, "14:00", "18:00"],
   ["freddie", "tide", "tide_pools", ["tide", 26, 28], D2, "11:00", "17:00"],
   ["mikoto", "east", "design_lab", ["campus_east", 20, 16], D2, "11:00", "14:00"],
-  ["freddie", "store", "campus_store", ["gate__1", 6, 8], NOT(SUN), "17:00", "20:00"],
+  ["freddie", "store", "campus_store", ["gate__1", 6, 8], (s) => s.day >= 8 && NOT(SUN)(s), "17:00", "20:00"],   // Kassenjob erst nach den Job-Aushängen (Spielgestalter 10.12.2026)
   ["hedda", "sw", "pool", ["campus_sw", 39, 14], D2, "11:00", "14:00"],
   ["hedda", "jobs", "job_board", ["gate__2", 9, 4], D2, "14:00", "18:00"],
   ["hedda", "laundry", "commons_laundry", ["commons__7", 14, 9], D2, "18:30", "22:00"],
@@ -320,7 +320,7 @@ const at = (id, s) => { for (const r of PLAN) if (r[0] === id && active(r, s)) r
 if (typeof DATA !== "undefined") {
   const P = (name, first, deck, heroes) => ({ name, first, romance: false, deck: { name: deck, heroes, key: [] }, bonds: [] });
   const add = {
-    camille: P("Camille Moreau", "Camille", "Heal Burn", []),
+    camille: P("Camille Moreau", "Camille", "Night Shift", ["Johanna, Crusader of Light", "Saya, the Plant Princess", "Tarleinn the Traveler"]),
     wren: P("Wren Ishikawa", "Wren", "Prototype Puppets", ["Tri Fecta, the Puppet Master", "Omikron, the Faceless Illusionist", "Kohta, the Silent Observer"]),
     bex: P("Bex Calloway", "Bex", "Snow Day", ["Klaus, the Cult Leader", "Silent Water Mizune", "Rafflesia, the Poison Princess"]),
     shirin: P("Shirin Daneshvar", "Shirin", "Pop Quiz", ["Great Detective Doq", "Timeless King Zi", "Friedhelm, the Misled Avenger"]),
@@ -329,7 +329,7 @@ if (typeof DATA !== "undefined") {
     willas: P("Willas Tann", "Willas", "Suicide Bombers", ["Ida, the Adept of Destruction", "Bomb Berserker Bartas", "Treasure Huntress Semi"]),
     imara: P("Imara Adeyemi", "Imara", "Double Entry", ["Krates, the Smartass", "Koperniko, the Stargazer", "Kassaran, Seer of Everything"]),
     pilar: P("Pilar Estévez", "Pilar", "Full House", ["Pinta, the Singing Ship", "Tempeste Moana, the Rain Singer", "Alice, the Transfer Student"]),
-    ophelia: P("Ophelia Capulet", "Ophelia", "Last Day", ["Kazena, the Storming Rebel", "Damus, the Prophet of Apocalypse", "Pseudonia, the Skill Devourer"]),
+    ophelia: P("Ophelia Capulet", "Ophelia", "Last Day", ["Damus, the Prophet of Apocalypse", "Tazune, the Angry Hot-Blood", "Tempeste, the Weather Fairy"]),
     thandi: P("Thandi Mokoena", "Thandi", "Five Signatures", ["Beato, the Butterfly Witch", "Archibald, the Archmage", "Tempeste, the Weather Fairy"]),
     ashdown: P("Prof. Imogen Ashdown", "Ashdown", "Field Collection", ["Legendary Explorer Dajan", "Xiong, the Bamboo Guardian", "Taio, the Sun Fencer"]),
     vivienne: P("Ms. Vivienne Laurent", "Laurent", "Encore", ["Cute Starlet Megu", "Lilly, the Charming Infiltrator", "Gabby, the Boarding Broad"]),
@@ -1083,7 +1083,7 @@ scene("amb_georgie", {
     { label: "lounge" },
     { text: "Georgie has the corner chair of the Student Lounge, a language workbook open on her knees and the plush dragon propped up beside her like a tutor." },
     LEARN("georgie_4"),
-    { say: "georgie", text: "\"Irregular verbs. They're the only things here that won't play fair.\" A small pause. \"Ember helps. He's very good at looking patient.\"" },
+    { say: "georgie", text: "\"Irregular verbs. They're the only things here that won't play fair.\" A small pause. \"Ember helps. She's very good at looking patient.\"" },
     LEARN("georgie_2"),
     { jump: "out" },
     { label: "spectral" },

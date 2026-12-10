@@ -119,13 +119,13 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 15 | 6 | 0 | **0** | 7 Fakten |
 | evening1 | 1 | `Grund` | 14 | 7 | 0 | **0** | 2 Fakten |
-| day2 | 2 | `Grund` `tide_pools` `campus_store` `spectral_terrace` | 31 | 12 | 0 | **0** | 2 Fakten |
+| day2 | 2 | `Grund` `tide_pools` `spectral_terrace` | 25 | 9 | 0 | **0** | 2 Fakten |
 | classes | 3, 5 | `Grund` | 15 | 6 | 0 | **0** | 2 Fakten |
 | club_fair | 3–4 | `Grund` | 14 | 6 | 0 | **0** | 3 Fakten |
 | bonfire | 5–6 | `Grund` | 14 | 5 | 0 | **0** | 2 Fakten |
 | town | 6–7 | `Grund` | 12 | 4 | 0 | **0** | 2 Fakten |
 | beach | 7 | `Grund` | 11 | 3 | 0 | **0** | 2 Fakten |
-| week2 | ab 8 | `Grund` | 14 | 5 | 0 | **0** | 3 Fakten |
+| week2 | ab 8 | `campus_store` `Grund` | 21 | 8 | 0 | **0** | 3 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 11 | 3 | 0 | **0** | 2 Fakten |
 | ambient | — | `Grund` | 4 | 0 | 0 | **0** | 3 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -138,7 +138,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [UPK()] "Ooh! …! Is there water involved? There should always be water involved."
 - [(s) => s.minutes >= 420 && s.minutes < 540] "Morning swim behind the Commons row, twenty to seven, out to the buoy and back! The water's warm and the fish are rude!"
 - [(s) => s.minutes >= 660 && s.minutes < 1020] "I'm at the tide pools till five, most days. There's a starfish called Gerald who's been ignoring me all week."
-- [(s) => DOW(s) !== 6 && s.minutes >= 1020 && s.minutes < 1200] "I'm on the till at the campus store from five! Come and buy something! Not sleeves. Tomi says they're overpriced, and Tomi's always right about sleeves."
+- [(s) => s.day >= 8 && DOW(s) !== 6 && s.minutes >= 1020 && s.minutes < 1200] "I'm on the till at the campus store from five! Come and buy something! Not sleeves. Tomi says they're overpriced, and Tomi's always right about sleeves."
 - [AFTN] "Isn't it GORGEOUS? Thirty degrees and the sea's like soup! Lovely soup! Soup with fish in it!"
 - [immer] "I'm in the hundred-and-thirties on the ladder! It's like being a very old lady. I'm enjoying it enormously."
 - [KN("freddie_x_mizune")] freddie_x_mizune … "Mizune won me a game on the Terraces yesterday. I just held the cards. He's very modest about it."
@@ -159,7 +159,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | town | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
 | beach | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
 | tod | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
-| Woche 2 (Tag 8–14) | week2 + Vorrat | week2 + Vorrat | week2 + Vorrat | week2 + Vorrat |
+| Woche 2 (Tag 8–14) | week2 + 1 Tageszeilen | week2 + 1 Tageszeilen | week2 + 1 Tageszeilen | week2 + 1 Tageszeilen |
 | Woche 3 (Tag 15–21) | — | — | — | — |
 | Woche 4 bis Aktende (Tag 22–26) | — | — | — | — |
 

@@ -21,16 +21,16 @@ An der Galley-Luke zählt Livvie auf ihrem Klemmbrett jede verkaufte Zimtschneck
 - Ist Nathan dabei: „is that girl counting US?“, Baylee: „Everyone gets counted.“
 - Zimtschnecken-Zählung: 34 seit dem Hafen, drei Smug Coins das Stück, „a hundred and two“, das Blech habe nicht mehr als zwölf gekostet; „I'm *studying* one.“ Ihr Magen knurrt; sie überhört es. Später 44.
 - Sie sucht Botengänge für zwei Münzen; Rowan hat nur einen Duffel – sie will den Jungen mit den Koffern fragen.
-- Wahl: halbe Schnecke („stopping the waste“, +3) oder ganze Schnecke spendieren (+2) – je drei Smug Coins, `livvie_fed`; sie nimmt keine Almosen und zahlt in Information zurück („Which is a currency“). Oder nach anderen Preisen fragen: Tomis Wette ist ein Ja-oder-Nein, bei dem er bestimmt, was „Ja“ heißt; auf Tomi selbst würde sie setzen; Rowan hat sie nicht bepreist („You keep changing“). Oder gehen – sie bietet Hüllen zum Selbstkostenpreis an.
+- Wahl: halbe Schnecke („stopping the waste“, +3) oder ganze Schnecke spendieren (+2) – je drei Smug Coins, `livvie_fed`; sie nimmt sofort und dankbar an, schreibt es als Freundlichkeit auf (nicht als Schuld) und will trotzdem in Information zurückzahlen („Which is a currency“). Oder nach anderen Preisen fragen: Tomis Wette ist ein Ja-oder-Nein, bei dem er bestimmt, was „Ja“ heißt; auf Tomi selbst würde sie setzen; Rowan hat sie nicht bepreist („You keep changing“). Oder gehen – sie bietet Hüllen zum Selbstkostenpreis an.
 - Bankspiel an Bord (zehn Münzen, einmal, `flag_livvie_played`): gewinnt Rowan, zahlt sie aus fast leerer Börse („…It's the nicest thing I own.“ über ihr Deck); verliert er, gibt sie ihm fünf zurück, wenn er nicht sagt, dass sie es tat. Nachbesprechung: Rowan nahm den ersten Kristall nicht bzw. brach mit ihrem Geschenk ihr eigenes Spell-Level.
 - Deck: Crystal Gifts – Cooldin öffnet in Zug eins den Crystal Well, jede Runde ein Geschenk, das offen in der Hand liegt und etwas bricht; Letter of Misinformations, Mary, Slow, Magic Amber, Spreading Rumor, Laser Volley; kein Brett, „Heroes like glass“. Rowan liest es vollständig („a gift economy. With teeth.“ – so nennt sie es selbst). Warum sie verschenkt: „If I've handed it to you, I know exactly where it is.“
-- Langes Gespräch (`chat_livvie`, auch später in der Freizeit): zeichnet Karten auf Kassenbon-Rückseiten; „Spare Change“ (kostet nichts, bringt beim Sterben eine Smug Coin) ist von ihr, ihr neunjähriger Bruder kopiert sie („His dragons are better“). Erzählt Rowan von den wertlosen Festlandscheinen in seiner Socke, weiß sie, dass er knapp ist. Game Design ist der eigentliche Grund; Handel finanziert das Entwerfen. Arbeitete in ihrer Stadt an der Kasse eines Kartenladens gegen Karten; behielt eine Box unverkäuflicher Karten und baute daraus ein Deck. Sieht sie Rowans Deck, erkennt sie den Qualifier-Druck aus Commons: „the best kind there is“; Hüllen zwei Münzen (`livvie_saw_print`, `rowan_commons_seen`). Budget: eine Woche 90 Smug Coins mit Commons-Frühstück, 110 ohne (Handbook Seite sechs); Ein-Jahres-Stipendium, das zweite Jahr muss sie selbst zahlen („It's a sum, not a sad story.“). Bietet Rowan Hilfe/Geld an, lehnt sie ab; bezahlt er die Auskunft mit einer Münze, freut sie sich (+3). „the best cards are designed by someone who's been hungry“ – „Hungry“ spielt sie als Fachbegriff herunter.
+- Langes Gespräch (`chat_livvie`, auch später in der Freizeit): zeichnet Karten auf Kassenbon-Rückseiten; „Spare Change“ (kostet nichts, bringt beim Sterben eine Smug Coin) ist von ihr, ihr neunjähriger Bruder kopiert sie („His dragons are better“). Erzählt Rowan von den wertlosen Festlandscheinen in seiner Socke, weiß sie, dass er knapp ist. Game Design ist der eigentliche Grund; Handel finanziert das Entwerfen. Arbeitete in ihrer Stadt an der Kasse eines Kartenladens gegen Karten; behielt eine Box unverkäuflicher Karten und baute daraus ein Deck. Sieht sie Rowans Deck, erkennt sie den Qualifier-Druck aus Commons: „the best kind there is“; Hüllen zwei Münzen (`livvie_saw_print`, `rowan_commons_seen`). Budget: eine Woche 90 Smug Coins mit Commons-Frühstück, 110 ohne (Handbook Seite sechs); Ein-Jahres-Stipendium, das zweite Jahr muss sie selbst zahlen („It's a sum, not a sad story.“). Bietet Rowan an, ihr auszuhelfen, nimmt sie an („I'm always short. I'll hold you to that. Thank you.“, +1); bezahlt er die Auskunft mit einer Münze, freut sie sich (+3). „the best cards are designed by someone who's been hungry“ – „Hungry“ spielt sie als Fachbegriff herunter.
 - Bungalow 3 mit Inya Bell und Rana Marika. Hat Rowan Inya schon getroffen, erzählt er es ihr; Livvie hört, Inya habe den Jungen mit Handschuhen den ganzen Morgen bedrängt, und plant Ohrstöpsel (`rel_livvie_inya`).
-- An Land (`isle_livvie`): Stufe von Bungalow 3, Radio im Fenster. Kennt sie Rowan nicht, weiß sie aus ihrer Liste „Vance. Bungalow seven.“ Die Mahlzeiten in Bungalow 1 (Frühstück und Abendessen) sind frei; Mama Odalys gab ihr einen zweiten Teller; die Woche kostet nun 70 statt 90. Inya hat das Radio, Rana „a face on“; man hat ihr das Bett am Fenster gelassen – „I've written it down as nice.“ Mit `livvie_fed`: „We're square for the roll.“ „I've eaten“ als Abwehr.
+- An Land (`isle_livvie`): Stufe von Bungalow 3, Radio im Fenster. Kennt sie Rowan nicht, weiß sie aus ihrer Liste „Vance. Bungalow seven.“ Die Mahlzeiten in Bungalow 1 (Frühstück und Abendessen) sind frei; Mama Odalys gab ihr einen zweiten Teller; die Woche kostet nun 70 statt 90. Inya hat das Radio, Rana „a face on“; man hat ihr das Bett am Fenster gelassen – „I've written it down as nice.“ Mit `livvie_fed`: Die Schnecke steht in der Spalte der Freundlichkeiten, „not the owing one“. „I've eaten“ als Abwehr.
 - `chal_livvie` (bis 13:00, einmal, nur mit mindestens zehn Münzen): zehn a side, verdoppelbar; mit genug Zuneigung bietet sie statt zwanzig an, bei Rowans Sieg sein Deck gratis zu hüllen (`livvie_owes_sleeves`).
 
 ## Ton
-Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“); Komik aus ihrer Buchhaltung über alles, darunter Hunger und Stolz, die nie ausgesprochen werden. Livvie trägt; Mitleid wird stets abgewehrt.
+Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“); Komik aus ihrer Buchhaltung über alles, darunter Hunger und Stolz, die nie ausgesprochen werden. Livvie trägt; ehrliche Hilfe nimmt sie dankbar an, nur Mitleid vor Publikum wehrt sie ab.
 
 ## Offene Fäden
 - Livvie schuldet Rowan ggf. eine Schnecke „in information“; ggf. Gratis-Hüllen (`livvie_owes_sleeves`).
@@ -41,13 +41,13 @@ Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (7, zusammen ~3656 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_livvie` — 34-lounge-b.js:887 · ~1101 Wörter
+**Code-Szenen** (7, zusammen ~3693 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_livvie` — 34-lounge-b.js:887 · ~1113 Wörter
 - `deck_livvie` — 34-lounge-b.js:1261 · ~52 Wörter
 - `mutter_livvie` — 34-lounge-b.js:1272 · ~108 Wörter
 - `post_livvie` — 34-lounge-b.js:1286 · ~190 Wörter
-- `chat_livvie` — 34-lounge-b.js:1054 · ~1232 Wörter
-- `isle_livvie` — 34-lounge-b.js:2064 · ~569 Wörter
+- `chat_livvie` — 34-lounge-b.js:1052 · ~1252 Wörter
+- `isle_livvie` — 34-lounge-b.js:2064 · ~574 Wörter
 - `chal_livvie` — 46-isle-challenge.js:262 · ~404 Wörter
 
 **Auslöser:**
@@ -100,8 +100,8 @@ Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“
   - „"What are the ticks for? You make one every time somebody leaves the hatch."“
   - „"What's on the list you're running now?"“
 - `ferry_livvie` Auswahl [wenn nicht met_livvie]
-  - „"I'm getting one, and I can't manage a whole one this early. Take half off my hands?"“ (nur wenn (s.coins||0)>=3) → Rowan erfährt livvie_dislike_3 („Waste and showing off wealth“); Rowan erfährt livvie_like_3 („Being asked to settle something, for a fee“); Rowan erfährt livvie_dislike_1 („Gifts of money or anything that smells of pity“), livvie_x_pays_in_info („She pays ev…
-  - „"Let me buy you one. It's three coins."“ (nur wenn (s.coins||0)>=3) → Rowan erfährt livvie_dislike_1 („Gifts of money or anything that smells of pity“), livvie_x_pays_in_info („She pays every debt back, in information if need be: "which is a currency."“); Affection livvie +2 (Bought her a roll); Notiz livvie: „Will not take cha…
+  - „"I'm getting one, and I can't manage a whole one this early. Take half off my hands?"“ (nur wenn (s.coins||0)>=3) → Rowan erfährt livvie_dislike_3 („Waste and showing off wealth“); Rowan erfährt livvie_like_3 („Being asked to settle something, for a fee“); Rowan erfährt livvie_like_2 („Paid work, a fair split, or help given plainly without a speech; she takes all three and…
+  - „"Let me buy you one. It's three coins."“ (nur wenn (s.coins||0)>=3) → Rowan erfährt livvie_like_2 („Paid work, a fair split, or help given plainly without a speech; she takes all three and …“), livvie_x_pays_in_info („She writes every kindness down in a column of its own, not as a debt, and pays it back in…“); Affection livvie …
   - „"So that's the rolls. What else on this boat have you priced?"“ → Affection livvie +2 (Didn't push)
   - „"Then I'll leave you to your column."“ → Rowan erfährt livvie_x_sells_sleeves („She sells card sleeves at cost and a bit, and will sleeve a deck for two coins.“)
 - `ferry_livvie` Auswahl
@@ -126,7 +126,7 @@ Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“
   - „"Did you ever keep any? Or was it all stock?"“ → Rowan erfährt livvie_x_unwanted_deck („Her deck began as the one box of cards nobody would buy.“); Affection livvie +2 (Asked what she kept)
 - `chat_livvie` Auswahl [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && !chat_livv…]
   - „"Why do you know it to the coin?"“ → Rowan erfährt livvie_2 („She is here on a one-year scholarship and has to find next year's tuition herself.“); Affection livvie +2 (Asked, no pity); Notiz livvie: „Here on a one-year scholarship. Next year's fees are hers to find.“
-  - „"If you're ever short, I can spot you a few coins. Honestly, it's no trouble."“ → Rowan erfährt livvie_dislike_1 („Gifts of money or anything that smells of pity“)
+  - „"If you're ever short, I can spot you a few coins. Honestly, it's no trouble."“ → Rowan erfährt livvie_like_2 („Paid work, a fair split, or help given plainly without a speech; she takes all three and …“); Affection livvie +1 (Offered to spot her coins)
   - „"That's worth something. What do I owe you for it?"“ (nur wenn (s.coins||0)>=1) → Rowan erfährt livvie_like_1 („Fair trades with the math shown“); Affection livvie +3 (Paid for the advice)
   - „"So a hundred and forty doesn't go far."“ → Affection livvie +1 (Did the sum with her)
 - `chat_livvie` Auswahl [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && !chat_livv…]
@@ -170,7 +170,7 @@ Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - Rowan erfährt livvie_x_pale_thin („She is very pale and thin.“) — wenn nicht met_livvie (`ferry_livvie`)
 - Rowan erfährt livvie_5 („She mends her own clothes and will mend yours if you leave them near her.“) — wenn nicht met_livvie (`ferry_livvie`)
-- Rowan erfährt livvie_habit („opening with 'Quick thing —' when she wants a favor that pays“) — wenn nicht met_livvie (`ferry_livvie`)
+- Rowan erfährt livvie_habit („opening with 'Quick thing —' when she wants a favor that pays. GIFTS (author, 10.12.2026)…“) — wenn nicht met_livvie (`ferry_livvie`)
 - livvie erfährt von Rowan rowan_x_checks_pocket („He keeps touching the deck in his pocket, as if checking it is still there.“) — wenn nicht met_livvie (`ferry_livvie`)
 - Rowan erfährt livvie_x_trader („She trades cards, runs lists and plays for five coins a side.“) — wenn nicht met_livvie (`ferry_livvie`)
 - lernt livvie kennen (Livvie Thana) — wenn nicht met_livvie (`ferry_livvie`)
@@ -191,7 +191,7 @@ Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“
 - +isle_livvie_done — wenn nicht isle_livvie_done (`isle_livvie`)
 - Notiz livvie: „Found out the Commons meals are free: a week now costs her seventy Smug Coins, not ninety.“ — wenn nicht isle_livvie_done (`isle_livvie`)
 
-**Figuren (Anzahl Redezeilen):** livvie (130), baylee (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** livvie (129), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)

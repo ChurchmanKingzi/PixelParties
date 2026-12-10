@@ -50,7 +50,7 @@ Sonnig, sprudelnd, körperlich und ganz ohne Scham; Freddie trägt die Szene mit
 - aufgerufen von `talkw_freddie_evening1` in Freetime freddie
 - aufgerufen von `talkw_freddie_day2` in Freetime freddie
 - aufgerufen von `talkw_freddie_day2@tide_pools` in Freetime freddie
-- aufgerufen von `talkw_freddie_day2@campus_store` in Freetime freddie
+- aufgerufen von `talkw_freddie_week2@campus_store` in Freetime freddie
 - aufgerufen von `talkw_freddie_day2@spectral_terrace` in Freetime freddie
 - aufgerufen von `talkw_freddie_classes` in Freetime freddie
 - aufgerufen von `talkw_freddie_club_fair` in Freetime freddie

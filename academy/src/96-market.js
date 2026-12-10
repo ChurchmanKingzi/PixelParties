@@ -39,9 +39,9 @@ const AT_STALL = (s) => present("merrick", s, "market");
 
 // ── Duelldeck, Spielstärke ──
 const CG = STORY.cardGift || {}, DP = STORY.duelPrize || {};
-if (CG.addDeck) CG.addDeck("merrick", { h: ["Cooldin, King of Coolness", "Mao, the Vengeful Guardian", "Alice, the Puppeteer Girl"], a: ["Alchemy", "Leadership"],
-  m: ["Cute Cheese", "Deepsea Idol", "Divine Gift of the Guardian", "Guardian Beast Gou", "Guardian Beast Hou", "Guardian Beast Hu", "Guardian Beast Ji", "Guardian Beast Long", "Guardian Beast Ma", "Guardian Beast She", "Guardian Beast Tu", "Guardian Beast Yang", "Guardian Beast Zhu", "Magnetic Glove", "Rain of Arrows", "The First Circle of Hell"],
-  p: ["Elixir of Quickness", "Magnetic Potion", "Resuscitation Potion", "Tears of Creation"], k: ["Guardian Beast Zhu", "Leadership", "Alchemy", "Rain of Arrows"] });
+if (CG.addDeck) CG.addDeck("merrick", { h: ["Willy, the Valiant Leprechaun", "Garius, the Great Reformer", "Codumbus, the Clueless Voyager"], a: ["Alchemy", "Fighting", "Leadership", "Summoning Magic", "Wealth", "Creativity", "Luck", "Pillage"],
+  m: ["Aggressive Town Guard", "Amazing Finding", "Assault Eagle", "Attack", "Barkeeper", "Beer", "Bird", "Capture Net", "Cavalry", "Cheering Rabbit", "Cute Cheese", "Divine Gift of Balance", "Doomed Pirate", "Glass of Marbles", "Golden Ankh", "Guardian Beast Hou", "Guardian Beast Ji", "Guardian Beast Ma", "Guardian Beast Yang", "Guardian Beast Zhu", "Hell Fox", "I Found You!", "Inconspicuous Lawn Gnome", "Lamenting Knight", "Magic Cobalt", "Mimic", "Mystery Box", "Pinaxolotl", "Pocket Catapult", "Pyroblast", "Quick Attack", "Scavenging Crane", "Slippery Pengu", "Slippery Snobbit", "Slippery Spikeblock", "Steam Dwarf Exterminator", "Steam Dwarf Miner", "Teal Fishing Rod", "The Oracle of Heaven", "Treasure Chest", "Wheels"],
+  p: ["Bottled Flame", "Experimental Potion", "Fire Bomb", "Healing Potion", "Liquid Luck", "Magic Lamp", "Monster in a Bottle", "Potion of Greed", "Sword in a Bottle"], k: ["Inconspicuous Lawn Gnome", "Amazing Finding", "Garius, the Great Reformer", "Leadership"] });
 if (DP.skill) DP.skill.merrick = 3;
 if (DP.backType) DP.backType.merrick = "friendly";
 if (DP.scene) for (const id of ["merrick", "farida"]) DP.scene(id);          // Tischpreis-Szenen dprize_<id> (49-card-gifts.js)
@@ -155,7 +155,7 @@ TALK("merrick", {
       Mk("\"Ox thinks one loud man on the waterfront is enough.\" He grins. \"I agree with him. That's why I moved up the hill.\""),
       REL("merrick", "tomasz")]),
     TOPIC("mk_deck", "\"Do you play your own boxes?\"", [
-      Mk("\"Every month! I keep the best box for myself and build whatever comes out of it. This month: Unsorted! Guardian Beasts, Leadership and a great deal of hope!\""),
+      Mk("\"Every month! I keep the best box for myself and build whatever comes out of it. This month: Unsorted! Five odd Guardian Beasts, a sliding penguin, two Steam Dwarves and a great deal of hope!\""),
       Mk("\"I talk through every turn. People say it's distracting. It's not distracting, my friend, it's commentary.\""),
       DECK("merrick"), LEARN("merrick_deck")]),
     TOPIC("mk_secret", "\"Have you ever looked inside a box? Even once?\"", [
@@ -178,8 +178,8 @@ TALK("merrick", {
 GIFT("merrick", { love: { pencil: [4, ["\"A pencil! A NEW pencil!\" He sharpens it with a pocketknife on the spot and writes your name in the ledger. \"Best customer. In pencil. Which means I can never rub it out, because I'll never want to.\""], LEARN("merrick_like_3")],
   token: [2, ["\"A token! An arcade token! Mystery currency! I'll sell it in a box one day and somebody will be very confused.\""]] } });
 CARDS("merrick", { tiers: { low: ["\"For me? My friend! It goes in next month's deck!\""], mid: ["\"Now THAT is a card I'd put on the top of a box. If I looked. Which I don't.\""], high: ["\"My friend, that's worth more than the whole stall!\""], top: ["\"I can't sell this.\" For once, quietly. \"I'm keeping this one. In the ledger. At the back.\""] },
-  key: { "Guardian Beast Zhu": "\"Zhu! The pig! The best beast! Don't tell the dragon.\"", "Leadership": "\"Leadership! Every good stall needs some.\"" },
-  hero: { "Mao, the Vengeful Guardian": "\"Mao! The cat who guards the treasure! Like me, but with claws.\"" } });
+  key: { "Inconspicuous Lawn Gnome": "\"The Lawn Gnome, my friend! Level zero, level three, whatever you need it to be!\"", "Amazing Finding": "\"Amazing Finding! Dig in the box, keep all the treasure, shuffle back the socks!\"", "Leadership": "\"Leadership! Back in the box, out comes fresh, never sold the same card twice, my friend!\"" },
+  hero: { "Garius, the Great Reformer": "\"Garius! Trade in your old Creature, take one off the shelf, same level or lower, no questions asked!\"", "Willy, the Valiant Leprechaun": "\"Willy the Leprechaun! First turn's a jackpot, my friend: five cards or thirty Gold, your choice!\"" } });
 DUEL("merrick", { need: 1, yes: "\"A game! At the stall! Between customers! I'll talk you through it!\"", no: "\"Not now, my friend, the ferry's in! Boxes to sell!\"",
   win: "\"Sold! To the young gentleman who beat me fair and square!\"", lose: "\"And the box wins again! Commentary: magnificent.\"" });
 SMALL("merrick", { card: ["\"Fell out of a box! I didn't look! It just fell!\""], coins: ["\"Your change, my friend! You overpaid last week. I keep a ledger.\""], thing: ["\"Odds and ends! For my best customer!\""] });

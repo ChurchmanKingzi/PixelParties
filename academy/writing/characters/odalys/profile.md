@@ -219,7 +219,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - willas>odalys +2 ab Tag 0 „friends“: He started in the Commons; her kitchen is still home on Sundays.
 - baylee>odalys +2 ab Tag 3 „friends“: Fixes her steps and shutters; she feeds him for three.
 - jessica>odalys +2 ab Tag 11 „protégé“: Secret cooking lessons on Thursdays. She has never been so bad at anything or enjoyed it so much.
-- livvie>odalys +1 ab Tag 2 „owes“: Second helpings appear on her plate and she cannot work out how to refuse.
+- livvie>odalys +1 ab Tag 2 „owes“: Second helpings appear on her plate. She eats them and says thank you every time, and Mama pretends not to count.
 - nathan>odalys +2 ab Tag 1 „friends“: The only person who can shut him up, usually with food.
 - teobalt>odalys +2 ab Tag 13 „friends“: Organizes repair Saturdays for her bungalows though it is not his dorm.
 - freddie>odalys +2 ab Tag 1 „friends“: Two helpings and nobody pours anything: the reason she comes down from the Tower for supper.

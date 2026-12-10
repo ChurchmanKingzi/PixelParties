@@ -1,36 +1,33 @@
 === PIXEL PARTIES DECK ===
 Name: Good Boys
-Cover: Orthos, the Loyal Guard Dog
+Cover: Loyal Pinpom
 
 == HEROES ==
-Ingo, Investor of Evil
-Orthos, the Loyal Guard Dog
 Alice, the Puppeteer Girl
+Barker, the Monster Tamer
+Nero Zira, the Mastermind
 
 == MAIN DECK ==
-6x Alchemy
-3x Beer
-4x Book of Doom
+3x Attack
 4x Cute Cheese
-4x Dark Gear
 1x Divine Gift of the Guardian
-4x Loyal Bone Dog
+2x Drill Sergeant
+1x Enhanced Guard Dog
+5x Fighting
+4x Heavy Hit
+2x Loyal Beagle
+3x Loyal Bone Dog
 4x Loyal Hountriever
-2x Loyal Labradoodle
+3x Loyal Labradoodle
 4x Loyal Pinpom
 3x Loyal Rottweiler
-1x Loyal Shepherd
+3x Loyal Shepherd
 4x Loyal Terrier
-4x Magnetic Glove
-4x Performance
-4x The Yeeting
-4x Wheels
+2x Summoning Circle
+6x Summoning Magic
+3x Treasure Chest
+3x Wheels
 
 == POTION DECK ==
-2x Elixir of Quickness
-2x Magic Lamp
-2x Magnetic Potion
-2x Monster in a Bottle
-1x Resuscitation Potion
 
 == SIDE DECK ==

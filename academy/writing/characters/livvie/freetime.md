@@ -107,14 +107,14 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | Stufe | Tage | Fassungen (Orte) | Zeilen der Figur | Optionen | mit Wissensbedingung | mit Affection-Bedingung | Lernt Rowan |
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 24 | 6 | 1 | **0** | 10 Fakten |
-| evening1 | 1 | `Grund` | 11 | 4 | 0 | **0** | 4 Fakten |
-| day2 | 2 | `Grund` `job_board` `cafeteria` `gym` `commons_beach` `commons_kitchen` | 50 | 19 | 0 | **0** | 6 Fakten |
+| evening1 | 1 | `Grund` | 11 | 4 | 0 | **0** | 3 Fakten |
+| day2 | 2 | `Grund` `job_board` `cafeteria` `gym` `commons_beach` `commons_kitchen` | 50 | 19 | 0 | **0** | 7 Fakten |
 | classes | 3, 5 | `Grund` | 14 | 5 | 0 | **0** | 2 Fakten |
 | club_fair | 3–4 | `Grund` | 12 | 4 | 0 | **0** | 2 Fakten |
 | bonfire | 5–6 | `Grund` | 14 | 5 | 0 | **0** | 6 Fakten |
 | town | 6–7 | `Grund` | 17 | 3 | 0 | **0** | 4 Fakten |
-| beach | 7 | `Grund` | 13 | 4 | 0 | **0** | 3 Fakten |
-| week2 | ab 8 | `Grund` | 16 | 5 | 1 | **0** | 4 Fakten |
+| beach | 7 | `Grund` | 13 | 4 | 0 | **0** | 2 Fakten |
+| week2 | ab 8 | `Grund` | 17 | 5 | 1 | **0** | 4 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 0 | 0 | 0 | **0** | — |
 | ambient | — | `Grund` | 4 | 0 | 0 | **0** | 2 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |

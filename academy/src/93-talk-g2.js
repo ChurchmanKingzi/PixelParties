@@ -3676,7 +3676,7 @@ const P_FREDDIE = [
   { when: UPK(), t: (s) => `"Ooh! ${CAP(UP(s).t)}! Is there water involved? There should always be water involved."` },
   { when: (s) => s.minutes >= 420 && s.minutes < 540, t: `"Morning swim behind the Commons row, twenty to seven, out to the buoy and back! The water's warm and the fish are rude!"` },
   { when: (s) => s.minutes >= 660 && s.minutes < 1020, t: `"I'm at the tide pools till five, most days. There's a starfish called Gerald who's been ignoring me all week."` },
-  { when: (s) => DOW(s) !== 6 && s.minutes >= 1020 && s.minutes < 1200, t: `"I'm on the till at the campus store from five! Come and buy something! Not sleeves. Tomi says they're overpriced, and Tomi's always right about sleeves."` },
+  { when: (s) => s.day >= 8 && DOW(s) !== 6 && s.minutes >= 1020 && s.minutes < 1200, t: `"I'm on the till at the campus store from five! Come and buy something! Not sleeves. Tomi says they're overpriced, and Tomi's always right about sleeves."` },
   { when: AFTN, t: `"Isn't it GORGEOUS? Thirty degrees and the sea's like soup! Lovely soup! Soup with fish in it!"` },
   `"I'm in the hundred-and-thirties on the ladder! It's like being a very old lady. I'm enjoying it enormously."`,
   { when: KN("freddie_x_mizune"), t: `"Mizune won me a game on the Terraces yesterday. I just held the cards. He's very modest about it."` },
@@ -3805,9 +3805,11 @@ TALK("freddie", "day2@tide_pools", [
 ], [
   SAY("freddie", `"Still thinking." She doesn't look up from the pool. "He's very thorough."`)
 ]);
-TALK("freddie", "day2@campus_store", [
+// Kassenjob im Campus Store: erst ab Woche 2, nach den Job-Aushängen (Spielgestalter 10.12.2026).
+TALK("freddie", "week2@campus_store", [
   HERE("freddie", `Behind the till of the Campus Store, {n} has her goggles pushed up into her hair and is building a pyramid of sunscreen bottles on the counter, for no reason anybody has given her.`),
   SAY("freddie", (s) => `"Welcome to the store, ${FR_NAME(s)}! We have sleeves, noodles, and sunscreen in three strengths: pink, less pink, and lobster."`),
+  SAY("freddie", `"I got the slip off the cork wall on Monday! First hand on it!" Happily: "The others on the rota are all upperclassmen. They look at me like I'm a weather event."`),
   SAY("freddie", `Lower: "I'm not supposed to say the sleeves are overpriced. Tomi told me the real number. I've memorized it so I can very carefully not say it."`),
   { choice: [
     OPT(`"Shouldn't those go back on the shelf before somebody sees?"`, [

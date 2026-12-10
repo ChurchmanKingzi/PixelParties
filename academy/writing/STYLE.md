@@ -284,6 +284,23 @@ Hinweis; entscheidend ist, ob zwei Stellen auf demselben Weg liegen (`node tools
    gespielt, ohne Hinweis darauf.
 7. **Keine Erfindungen ohne Not:** keine namenlosen First-Years (RULES 7), keine neuen Mysterien oder Omen (RULES 2), kein zweites
    Kennenlernen, kein Wiedererzählen (README).
+   **Keine erfundenen Randfiguren** (Spielgestalter 9.12.2026): Wer in einer Szene handelt oder gemeint ist, ist eine schon benannte
+   Figur (kein „ein Erstsemester“, „ein Fischer“, „der Bauträger“). Braucht eine Szene jemand Neues, wird eine neue Hintergrundfigur
+   angelegt: Name, feste Präsenz auf dem Campus oder in der Stadt, Deck und Dialoge (Geheimnisse und tiefe Szenen nicht nötig).
+   Erstsemester werden auch so nie erfunden; die gibt es nur im Main-Cast.
+   **Jedes Duell braucht eine Daseinsberechtigung** (Spielgestalter 9.12.2026): einen Grund in der Geschichte, warum genau hier
+   gespielt wird (Prüfung, Einsatz, Wette mit Folgen, Probe, Ritual) und was am Ergebnis hängt. Ohne Grund kein Duell, keine Sonderregel
+   nur der Abwechslung wegen. Story-Duelle, in denen der Spieler eine andere Figur spielt (`playAs`), vorher 10-mal CPU gegen CPU
+   testen; gewinnt die gespielte Seite 0 von 10, ist das Matchup zu schwer.
+   **Gameplay in längeren Szenen** (Spielgestalter 9.12.2026): Neben Duellen sind kleine Entscheidungsräume (mehr zu tun, als in
+   die Zeit passt, mit Folgen am nächsten Tag) und Logik-Puzzles auf der Karte erwünscht; kein hartes Scheitern, sondern andere Folgen.
+   **Suchen ist Knobeln, nicht Abholen** (Spielgestalter 10.12.2026): Muss etwas gefunden werden, gibt es keine „geh zu Punkt X“-
+   Hinweise. Spuren kommen bruchstückhaft, teils übertrieben oder widersprüchlich, von benannten Figuren; erst ihre Verbindung ergibt
+   Ort, Zeit und Bedingung, die der Spieler als Vermutung ansagt. Falsche Vermutungen kosten Zeit, nie die Quest.
+   **Neue Dinge und Orte gibt es rückwirkend** (Spielgestalter 10.12.2026): Erfindet eine Szene oder Quest einen Gegenstand, ein Buch,
+   eine Einrichtung oder einen Ort, wird er behandelt, als hätte es ihn immer gegeben: schon vorher erwähnt (Erzähltext, Freetime,
+   Ambient), für andere Szenen, Quests und Dialoge nutzbar und als Sprite an seinem Platz sichtbar (Pixelart, Palette). Beim Bau zuerst
+   Sprite, Platz und frühere Erwähnungen anlegen, dann die Szene, die ihn braucht.
 8. **Lilia Mann** ist Woche 1–3 nicht auf der Insel (Turnier im Ausland, dann Eröffnungstour der Pro League; zurück Sonntagnacht Tag 21)
    und tritt erst bei ihrer Pflicht-Rekrutierung Tag 22–24 auf (`55e-captains-choice.js`, größter Auftritt von Akt 1): vorher Gesprächsstoff
    ja, Zeilen, Gesicht in der Menge, Platz im Publikum nein; höchstens ein leerer Stuhl („L. MANN“, `or_hall`). Von Rowan hört sie durch
@@ -302,6 +319,11 @@ Hinweis; entscheidend ist, ob zwei Stellen auf demselben Weg liegen (`node tools
     „Row-Row“, „Vance, R.“). Nie Initialen, Buchstabieren, Namensraten oder Spitznamen aus dem Namen fest verdrahten; dafür
     `PNAME`/`LNAME`/`INIT`/`NAMEGUESS` (`05-helpers.js`) in Text-Funktionen. Antwort-Optionen sind feste Strings: dort keine Ableitung.
     Prüfen: `node academy/tools/names.js`.
+14. **Geld (Spielgestalter 10.12.2026):** Smug Coins (SC) gelten **nur auf der Insel** (Academy und Port Mulligan): „Mainland money is
+    wallpaper out here“ (Tomi), und umgekehrt sind SC draußen Spielgeld. Geld auf dem Festland heißt generisch **„Bucks“** („forty Bucks“,
+    „eight hundred Bucks for the rent“), nie SC, Dollar oder eine reale Währung. Wer Geld nach Hause schickt oder von dort bekommt, muss es
+    umtauschen; das ist mühsam und kostet (Umtauschregel: Bibel bzw. `docs`-Planung, sobald entschieden). Ausnahme: Dex' Hauptbuch der
+    Erstdruck-Verkäufe nennt Sammlerpreise der Welt draußen; dort ebenfalls „Bucks“ statt „dollars“.
 
 ## 7. Typische Drift-Fehler (belegt) und wie man sie vermeidet
 
