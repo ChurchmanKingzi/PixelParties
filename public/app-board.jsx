@@ -55656,6 +55656,19 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   }, []);
 
   /** Play a visual animation at a DOM element's position. */
+  // ★ Terror (app-fx-95.jsx, Spielgestalter 10.12.2026): steigt die Zahl der gezählten Namen IM SELBEN ZUG (gleicher Zug, gleicher aktiver Spieler),
+  // springt an jeder Ability-Zone mit Terror obenauf der Schreck (Zacken + neue Zahl, Klang). Rücksetzen beim Zugwechsel bleibt still.
+  const terrorVorher = useRef(null);
+  useEffect(() => {
+    const jetzt = { turn: gameState.turn, ap: gameState.activePlayer, n: gameState.terrorCount || 0 };
+    const vorher = terrorVorher.current;
+    terrorVorher.current = jetzt;
+    if (!vorher || gameState.terrorThreshold == null || !window.ppFx95Tick) return;
+    if (vorher.turn !== jetzt.turn || vorher.ap !== jetzt.ap || !(jetzt.n > vorher.n)) return;
+    const zonen = [...document.querySelectorAll('[data-ability-zone][data-card-name="Terror"]')];
+    if (zonen.length) window.ppFx95Tick({ zonen, count: jetzt.n, threshold: gameState.terrorThreshold });
+  }, [gameState.terrorCount, gameState.turn, gameState.activePlayer]);
+
   const playAnimation = (type, selector, options = {}) => {
     // Hard short-circuit when animations are disabled. The global CSS
     // rule already neuters every keyframe / transition, but skipping
@@ -59590,39 +59603,20 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                             >{lad.remaining}</div>
                           );
                         })()}
-                        {cards[0] === 'Terror' && gameState.terrorThreshold != null && (() => {
-                          const count = gameState.terrorCount || 0;
-                          const threshold = gameState.terrorThreshold;
-                          const progress = Math.min(count / threshold, 1);
-                          const isActive = gameState.activePlayer != null;
-                          const fontSize = 18 + progress * 12;
-                          const glowSize = 2 + progress * 10;
-                          const pulseSpeed = Math.max(0.3, 1.2 - progress * 0.9);
-                          const r = Math.round(180 + progress * 75);
-                          const g = Math.round(60 - progress * 60);
-                          const color = `rgb(${r},${g},0)`;
-                          const shadow = `0 0 ${glowSize}px ${color}, 0 0 ${glowSize * 2}px rgba(${r},${g},0,0.4)`;
-                          return isActive ? (
-                            <div style={{
-                              position: 'absolute', inset: 0, display: 'flex',
-                              alignItems: 'center', justifyContent: 'center',
-                              pointerEvents: 'none', zIndex: 5,
-                            }}>
-                              <div style={{
-                                fontSize, fontWeight: 900, color,
-                                textShadow: shadow + ', -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 -1px 0 #000, 0 1px 0 #000, -1px 0 0 #000, 1px 0 0 #000',
-                                WebkitTextStroke: '1.5px #000',
-                                animation: progress >= 0.7 ? `terrorPulse ${pulseSpeed}s ease-in-out infinite` : 'none',
-                                opacity: progress < 0.1 ? 0.5 : 0.95,
-                                letterSpacing: '-1px',
-                                fontFamily: 'monospace',
-                                lineHeight: 1,
-                              }}>
-                                {count}<span style={{ fontSize: fontSize * 0.6, opacity: 0.6 }}>/{threshold}</span>
-                              </div>
-                            </div>
-                          ) : null;
-                        })()}
+                        {/* Terror-Zähler (app-fx-95.jsx): Pixel-Plakette am unteren Kartenrand, zählt für den AKTIVEN Spieler; Tooltip: gezählte Namen */}
+                        {cards[0] === 'Terror' && gameState.terrorThreshold != null && gameState.activePlayer != null && window.PpFx95Plakette && (
+                          <window.PpFx95Plakette count={gameState.terrorCount || 0} threshold={gameState.terrorThreshold}
+                            onEnter={e => {
+                              const n = gameState.terrorCount || 0, T = gameState.terrorThreshold;
+                              const wer = gameState.activePlayer === myIdx ? 'You have' : 'Your opponent has';
+                              const namen = (gameState.terrorNames || []);
+                              const rest = Math.max(0, T - n);
+                              showGameTooltip(e, `Terror: ${wer} activated ${n} of ${T} differently named cards or effects this turn.`
+                                + (rest === 1 ? ' The next new one ends the turn!' : rest > 1 ? ` ${rest} more and the turn ends.` : '')
+                                + (namen.length ? `\nCounted: ${namen.join(', ')}` : ''));
+                            }}
+                            onLeave={hideGameTooltip} />
+                        )}
                         {isAbilityHandLockBlocked && <div className="hand-lock-indicator" style={{ fontSize: 32 }}>⦸</div>}
                       </>
                     ) : (

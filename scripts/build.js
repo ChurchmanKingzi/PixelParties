@@ -163,6 +163,7 @@ const ENTRIES = [
   'app-fx-92',
   'app-fx-93',
   'app-fx-94',
+  'app-fx-95',          // Terror: Zähler-Plakette + Schreck beim Zählen
   'app-campaign',
   'app-academy',          // Pixel Academy (Story-Kampagne im iframe, public/academy/)
   'app-skilltest',        // Modus „Skill Test" (Lobby, Vorbereitung, Kampfanzeige)
