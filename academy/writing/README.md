@@ -20,6 +20,7 @@ academy/writing/
   STRUCTURE.md     Makrostruktur: Akt → Tag → Block → Szene, mit Kurzfassung und Flags (erzeugt)
   SYSTEMS.md       Mechanik-Module ohne Erzählstrang (Jobs, Handel, Ladder …; erzeugt)
   OPEN.md          bekannte offene Punkte: Widersprüche, Gestalterfragen, Entscheidungen ohne Folge (von Hand)
+  QUESTS.md        geplante Figuren-Quests und Skills der 37 Klassenkameraden, Bau-Reihenfolge und Abhängigkeiten (von Hand; Plan, noch nicht im Spiel)
   scenes/a<Akt>/d<Tag>/<id>.md     eine Szenenkarte je Erzähleinheit
   scenes/rahmen/<id>.md            tägliche Rahmenszenen (Schlafen, Abendessen …)
   characters/<id>/profile.md       Figurenakte (Klassenkameraden): Stimme, Geheimnisse, Haltung, Wissen, Affection

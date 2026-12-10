@@ -15543,6 +15543,11 @@
       "id": "viktor_8",
       "text": "He came to the island to find out what happened to someone, and the card game is his cover.",
       "how": "Only at Friend or higher, away from campus."
+     },
+     {
+      "id": "viktor_13",
+      "text": "He cannot draw a face. Every GD140 piece he hands in is a perfect background, surveyed to the meter, with an empty oval where the face should be; Felix has given him a last deadline.",
+      "how": "GD140 critique wall in the Design Lab; or watch him draw."
      }
     ],
     "secret": "What Viktor knows, exactly (canon v2). He is the only child of Professor Aleksander Hale. He was twelve when his father 'died in a cave collapse during an authorized survey' on Caldera Key, with eight students, nine years ago; no bodies. Three years ago an anonymous parcel (from Ashdown) brought him his father's field jacket, compass and journal; twelve leaves are missing from the back. From the journal he knows that his father was housemaster of Umbra House, that he studied 'the tile-makers' and a gate on the volcano, and that the last lines speak of 'the crossing' and of 'keeping the time'. He does not believe the collapse. He enrolled under his own name as a cover to look for the truth, and he is in the wild more than anyone. He does not know about the portal or that his father is alive on the other side. He is the strongest driver of the expedition in Act 3: when he learns that his father may be alive, nothing will keep him from going. (The Act 1 Umbra scenes built around him were adapted to canon v2 on 8.12.2026: house under scaffolding outside, untouched inside; journal ends 'Tomorrow, the crossing. Imogen will keep the time and hold the line.'; no bodies, eight students.)",
@@ -91954,7 +91959,8 @@
      "Watch the big printer lay down a proof sheet line by line",
      "Ask Wren what she is working on and lose an hour",
      "Compare a first-print frame with a modern one under the magnifier lamp",
-     "Enter the Design Contest (from Day 61)"
+     "Enter the Design Contest (from Day 61)",
+     "Look at the GD140 critique wall: Viktor Hale's pieces are perfect, surveyed backgrounds with an empty oval where the face should be"
     ],
     "secret": "Home of Game Design; Card Design Basics meets here on Fridays. Junho rebalances things at the corner bench; Eloise's canvases lean against the print rack; from about Day 47 Maisie Voltage has a bench by the fuse box for her touchable-hologram rig (Teobalt arranged it after she blacked out the Commons). Its test figure stays as flat and flickering as every hologram on the island: nothing she owns can make solid light, and she has no idea that the medium exists (see maisie; plot.CANON.material). Wren's route, Livvie's contest storyline (Days 61–82) and Felix's dream drawings live here. CHUCK'S HABIT: on Wren's pinboard the same card often hangs twice, the version the design team approved and the version that came back from the founder's workshop, redrawn and renamed so that it 'belongs'; Game Design students know it as Chuck's famous habit of turning other people's ideas into his own (the truth: he makes every card fit the other world, plot.CANON.chuck). Under the magnifier lamp Wren keeps a single damaged Alpha common in a glassine sleeve: an ordinary first print, and her most treasured possession. ACCESS NOTE: Open to all students; the print rack and the wide-format printer need a Game Design student or staff to sign for them."
    },
@@ -91972,7 +91978,8 @@
      "Help Bex pull cable and learn which cameras actually record",
      "Record a thirty-second player profile for the ladder ticker",
      "Browse the tape wall: twelve years of Academy finals, labeled by hand",
-     "Take a paid crew shift on broadcast nights (25 SC)"
+     "Take a paid crew shift on broadcast nights (25 SC)",
+     "Glance at the Top Deck archive on the studio machine: every episode Bex has ever streamed, and the one clip she took down"
     ],
     "secret": "Bex's and Vivienne's ground. Job site (stream crew). The Top Deck is the island's news: Bex is first with the bang (special broadcast Day 27), the crater, and each incident — and the first to be told by the Chancellor's office to stop. The tape wall has a gap: the year nine years back runs only to its October. The studio records all arena and dome feeds for 30 days. If an assimilation duel was played under a dome or arena camera (Brant's, by default in Trial Dome 2), the recording exists: an ordinary-looking formal duel, the challenge made aloud, the stake named plainly as memories, and afterwards one player who does not get up. Whoever finds it (Bex, {H=pippa?Cas|Pippa} or Rowan on a crew shift) holds the first hard evidence. ACCESS NOTE: The archive booth is locked; Bex has a key, Vivienne has a key."
    },
@@ -92157,7 +92164,8 @@
      "Look at the founding photographs while you wait",
      "Notice the card in the lucite block and try to read it upside down",
      "Stand on the balcony, if invited, and see the whole school laid out like a board",
-     "Plead a case: a grade appeal, a probation hearing, permission to go north"
+     "Plead a case: a grade appeal, a probation hearing, permission to go north",
+     "Read the hearing rules at the secretary's desk: a witness may ask for written questions answered one at a time, one speaker at a time, and one person she trusts at her side"
     ],
     "secret": "Vicar knows the truth about Umbra House and paid the families. The founding photographs show four collars — plain gray, blue, white with a gold edge, and a black one cropped by the frame's mat in every picture but one. She has agreed, against her judgment, to the revival of Umbra House and to Chuck's next expedition (see vicar). Her locked lower drawer holds the Hale file: the nine names (Aleksander Hale and his eight Umbra students), the settlement letters, a statement by a first-year witness whose name is redacted (Josie). The card in the block is a modern reprint she was given at her appointment; it is not Alpha, and she knows the difference. From Day 61 Marrow uses the armchair by the window as if it were his. Probation hearings and the expulsion ending happen here. If Rowan brings her the truth in a form she cannot file (which evidence suffices is OPEN; a recorded formal duel with the stake named, plus one more piece, is the kind of thing), she stops stonewalling and becomes a cautious ally; brought too early or too thin, she confiscates it.",
     "access": "By summons or appointment only. The secretary leaves with the Evening slot."

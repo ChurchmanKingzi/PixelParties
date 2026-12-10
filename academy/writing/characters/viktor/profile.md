@@ -121,7 +121,7 @@ Viktor Hale, 21, ist der Mann mit dem Kompass. Er kam spät und unter eigenem Na
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Viktor Hale **nie wieder vor**.
 - Möglich auch in: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“), `umb_rope` (Tag 7–8, „Wer hält ein Seil?“), `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“), `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“), Freetime viktor
 
-### Was Rowan über Viktor Hale erfahren kann (88 Fakten)
+### Was Rowan über Viktor Hale erfahren kann (89 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -169,6 +169,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `viktor_10` [trait] Every landscape he draws for a card background is a real place on the island, accurate to the meter. — *möglich*: Freetime viktor [wenn nicht !!s.flags[k] › Option „"Is it for a class?"“]
 - `viktor_11` [trait] He and Eloise Lafayette sketch the island side by side at weekends: she paints whoever is in the view, he maps the ground under them. — **offen**
 - `viktor_12` [trait] He collects true crime: strange, unsolved murder cases that he tells flat, like a weather report, whenever a place or a plan strikes him as dangerous (the Saltwren crossing, the Kettlemoor Crater party, the Pennick Strand footprints, Thornrigg Edge). He remembers every name, place and year. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor › Option „"They're issuing it when we land. The letter sa…]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"Bungalow five. You're sharing with Ed, then. The hat, the rail, no fea…]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done]; `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; +4
+- `viktor_13` [trait] He cannot draw a face. Every GD140 piece he hands in is a perfect background, surveyed to the meter, with an empty oval where the face should be; Felix has given him a last deadline. — **offen**
 - `viktor_x_journal_twelve_pages` [trait] He carries his father's field journal in oilcloth inside his jacket; its last twelve pages were taken out carefully, and the last line left reads: 'Tomorrow, the crossing. Imogen will keep the time and hold the line. If I am right, they are not pictures.' — *möglich*: `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“)
 - `viktor_x_knows_better` [trait] He won't tell anyone their map is wrong: he likes knowing something they don't. — *möglich*: Freetime viktor [wenn nicht !!s.flags[k] › Option „"Will you tell them their map's wrong?"“]
 - `viktor_x_asked_ridge_path` [event] On the tour he asked where the ridge path goes; past the observatory it is keep-off. — **sicher**: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)

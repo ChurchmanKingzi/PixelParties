@@ -22,6 +22,10 @@ const cardBlock = (c, full) => {
   return o.join('\n');
 };
 
+// Geplante Figuren-Quests (academy/writing/QUESTS.md, von Hand): Abschnitt „### <Name> (…)“ je Klassenkamerad
+const QPLAN = (ids) => { const f = path.join(C.WR, 'QUESTS.md'); if (!fs.existsSync(f)) return []; const t = fs.readFileSync(f, 'utf8');
+  return ids.filter(w => M.mates.includes(w)).map(w => w[0].toUpperCase() + w.slice(1)).filter(n => new RegExp('^### ' + n + '\\b', 'm').test(t)); };
+const QLINE = (names) => names.length ? '`academy/writing/QUESTS.md`, Abschnitt' + (names.length > 1 ? 'e ' : ' ') + names.map(n => '„' + n + '“').join(', ') : '';
 let target = null, day, strand, thread = null, cast = [], timeStr = '';
 if (a.includes('--freetime')) {
   const id = opt('freetime'); day = +(opt('day') || 8);
@@ -31,7 +35,7 @@ if (a.includes('--freetime')) {
     '1. `academy/writing/README.md` (Regeln), `academy/writing/STYLE.md` (Ton und Prosa), `academy/writing/FREETIME.md` (Freetime-Regeln)',
     '2. `academy/writing/characters/' + id + '/profile.md` (ganz) und `academy/writing/characters/' + id + '/freetime.md` (ganz)',
     '3. Der vorhandene Freetime-Code der Figur (Fundstellen in freetime.md, Tabelle „Gesprächsstufen“ und „Zeilenvorrat“): `node academy/tools/dump.js talk_' + id + '_week2` usw.',
-    '4. `academy/writing/MAIN_PLOT.md` bis Tag ' + day + ' (was die Figur von großen Ereignissen mitbekommen hat)', '');
+    '4. `academy/writing/MAIN_PLOT.md` bis Tag ' + day + ' (was die Figur von großen Ereignissen mitbekommen hat)', ...(QPLAN([id]).length ? ['5. Geplante Quest der Figur (Plan, noch nicht im Spiel): ' + QLINE(QPLAN([id]))] : []), '');
   out.push('## 2. Zustand', '', ST.render(ST.stateOf(id, day, M), M, false), '');
   out.push('## 3. Was um Tag ' + day + ' herum passiert (Karten Tag ' + (day - 2) + '–' + day + ')', '');
   for (const c of cardsSorted) { const d = startDay(c); if (d >= day - 2 && d <= day && c.fm.strand !== 'frame') out.push('- ' + MD.dayStr(c.fm.day) + ' `' + c.id + '` ' + I.short((c.sec['Kurzfassung'] || '').split('\n')[0], 180)); }
@@ -62,6 +66,7 @@ out.push('2. ' + (strand === 'main' ? '`academy/writing/MAIN_PLOT.md` **ganz** (
 out.push('3. Unten Abschnitt 3–5 (Vorgeschichte, Zustand der Figuren, Regeln des Akts) – sie sind Teil dieses Briefings.');
 const HASPROF = (w) => M.mates.includes(w) || fs.existsSync(path.join(C.WR, 'characters', w, 'profile.md'));   // auch Personal mit Akte (Odalys)
 out.push('4. Profile der beteiligten Figuren: ' + (cast.filter(HASPROF).map(w => '`academy/writing/characters/' + w + '/profile.md`').join(', ') || '—') + (cast.some(w => !HASPROF(w)) ? '; ohne eigene Datei (Bibel `cast.CAST.<id>`: voice, lines, traits, secret): ' + cast.filter(w => !HASPROF(w)).map(w => '`' + w + '`').join(', ') : ''));
+{ const q = QPLAN(cast); if (q.length) out.push('4b. Geplante Figuren-Quests der Beteiligten (Plan, noch nicht im Spiel; Kanon geht vor): ' + QLINE(q)); }
 out.push('5. **Tonvorlage: den Code der letzten Szenen davor ganz lesen** (Prosa, Rhythmus, Humor übernehmen): ' + (tone2.map(c => '`node academy/tools/dump.js ' + c.covers.slice(0, 3).join(' ') + '` (' + c.id + ')').join(', ') || '—'));
 if (target.covers.length) out.push('6. Die Szene selbst: `node academy/tools/dump.js ' + target.covers.slice(0, 6).join(' ') + '` und ihre Karte `' + rel(target.path) + '`');
 out.push('');
