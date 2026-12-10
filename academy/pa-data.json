@@ -101314,7 +101314,7 @@
     "slot": "Afternoon",
     "place": "umbra_house",
     "title": "Black collars (days OPEN)",
-    "gm": "Act 2, days OPEN: Umbra House is filling up again. Chuck personally invites students with the strongest bond to the game to become Umbras (Lilia, Kenji, Bex, Wren; others OPEN); black collars begin to appear. Once Chuck has told them about the portal, every recruit is the Visitor's most valuable target (GUEST.portalDanger). Recruiting scenes: OPEN.",
+    "gm": "Act 2, days OPEN: Umbra House is filling up again. Chuck personally invites students with the strongest bond to the game to become Umbras (Lilia, Kenji, Bex, Wren; Maisie too, once she has built her moving-hologram table, which is her quest; others OPEN); black collars begin to appear. Once Chuck has told them about the portal, every recruit is the Visitor's most valuable target (GUEST.portalDanger). Recruiting scenes: OPEN.",
     "when": {},
     "effects": {
      "flags": []
