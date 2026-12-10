@@ -168,6 +168,19 @@ Innerhalb der Gruppe zuerst, was ein **Zeitfenster** hat: Nathan (Start nur vor 
 - **Visitor-Fassungen:** Für die Wirtsfiguren Sunny, Fiona, Pippa, Marit, Inya und Freya beim Bau der Quest gleich mitschreiben (Rahmen: „Nie zu offensichtlich“).
 - **Starts nur in der Bibel:** Einige Startereignisse (`sammy_e2`, `tobias_e2`, `tomi_e1`, `teobalt_e2`) und Folgen (`marrow_e1–3`) stehen bisher nur in der Bibel. Wo eine Quest daran hängt, entsteht die Startszene mit der Quest.
 
+## Bau einer Quest (Technik, für alle gleich; Stand 10.12.2026)
+
+Der Rahmen ist gebaut: `academy/src/70-quests.js` (geschlossenes Modul, `STORY.quest`, Schritte `QUEST.*`). Jede Quest nutzt nur diese Schnittstelle.
+
+- **Dateien:** `academy/src/71-q-<id>.js` (bei Bedarf weitere: `71-q-<id>-b.js` …). Szenen heißen `q_<id>_…`, Flags und Vars `q_<id>_…`. Eigene kleine Mechaniken (Rätsel, Boot, Zähler) als geschlossenes Modul in eigener Datei mit Kopfblock „GESCHLOSSENES MODUL“, Schnittstelle `STORY.<name>`, Eintrag in CLAUDE.md.
+- **Anmelden:** `STORY.quest.def("<id>", { title: "<Questname>", start: "q_<id>_start", window: (s) => …, cheat: (s) => … })`. `window` nur, wenn der Eintrag ein Zeitfenster nennt. `cheat` bereitet den Sofortstart der Testhilfe vor (Tag, Uhrzeit, Flags, die der Einstieg voraussetzt; nicht den Ort).
+- **Start:** ein Ereignis `STORY.world.events.push({ id: "ev_q_<id>_start", scene: "q_<id>_start", at, from, to, when: (s) => STORY.quest.ready(s, "<id>") && … })` mit den Bedingungen des Einstiegs (Ort, Tageszeit, Wetter). Erster Schritt der Einstiegsszene: `QUEST.begin("<id>")`. Fortsetzungen ebenso als Ereignisse oder als Gesprächsoptionen der Figur, jeweils mit `STORY.quest.running(s, "<id>")` und `STORY.quest.stage(s, "<id>")`.
+- **Questlog:** `QUEST.log("<id>", "…")` an jedem Wendepunkt, ein kurzer Satz aus Rowans Sicht (amerikanische Schreibweise, keine Spoiler für Späteres). `QUEST.stage("<id>", n)` für den Fortschritt.
+- **Ende:** `QUEST.finish("<id>")` gibt den Skill der Figur (schon gebaut: `academy/src/skills.js`, `academy-skills.js`); die Szene zeigt nur Andenken, Rat oder Geste, nie den Skill selbst. `QUEST.fail` nur, wo der Eintrag ein Scheitern vorsieht.
+- **Visitor:** Für Sunny, Fiona, Pippa, Marit, Inya, Freya die restlichen Schritte ab Tag 27 zusätzlich als Visitor-Fassung (`STORY.quest.hosted(s, "<id>")`; Rahmen „Nie zu offensichtlich“). Die Startsperre ab Tag 26 für Wirt und Opfer erledigt der Rahmen.
+- **Schreibsystem:** Briefing je Szene mit `node academy/tools/writing/brief.js --new --day <Tag> --strand side --thread quest-<id> --cast <ids>`, danach Szenenkarten und Figurenakten nachziehen und `node academy/tools/writing/sync.js`.
+- **Testhilfe:** Entwicklermodus (`?dev` oder Strg+Alt+D im Spiel); im People-Fenster startet ein Klick auf die Figur ihre Quest sofort, wenn keine läuft. Flags-Fenster: laufende Quest beenden, alle zurücksetzen.
+
 ## Rahmen (für alle gleich)
 
 - **Start (Spielgestalter 10.12.2026): organisch und automatisch.** Hat eine Figur 50 Zuneigung erreicht, beginnt ihre Quest von selbst: Die Einstiegsszene passiert einfach, als Ereignis in der Welt (die Figur verhält sich anders, jemand erzählt etwas, ein Brief kommt). Der Spieler wählt sie nicht aus. Es gibt keine Liste „verfügbarer“ oder „gesperrter“ Quests; im Questlog erscheint eine Quest erst, wenn sie begonnen hat. Startet eine Quest nicht, sieht der Spieler davon nichts.
