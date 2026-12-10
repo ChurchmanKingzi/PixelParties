@@ -4,7 +4,7 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 // JOBS AM SCHWARZEN BRETT, Teil 2: Sonderjobs aus der Rückmeldung des Spielgestalters (6.12.2026), Stadt-Jobs und rote Zettel.
 // System und Campus-Jobs: 96-jobs.js (STORY.jobs). Diese Datei lädt danach (Unterstrich sortiert nach dem Punkt).
 // EINMAL-REGEL (Kopf von 96-jobs.js): Aufträge sind nach dem Erledigen für immer weg. Wöchentlich wieder hängen nur die echten

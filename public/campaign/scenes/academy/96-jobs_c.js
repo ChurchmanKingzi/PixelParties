@@ -4,7 +4,7 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 // JOBS AM SCHWARZEN BRETT, Teil 3: der tiefe Fundus an EINMALIGEN Stadt-Aufträgen (Spielgestalter 6.12.2026: „einmal erledigte
 // Stadt-Quests nicht wiederholen … deutlich tieferer Fundus“, „Jobs sollten auch Packs, mehrere Karten, Kleidung, Sleeves, Geschenke
 // … als Belohnungen liefern“). System: 96-jobs.js (EINMAL-REGEL im Kopf). Diese Datei lädt nach 96-jobs_b.js; 96-jobs_d.js (Hafen,
@@ -158,7 +158,7 @@ J.add({ id: "c_sal_spar", color: "green", title: "SPARRING PARTNER WANTED · THE
   place: "Sal's barber shop, Main Street", hours: "Mon–Sat, 9 AM–5:30 PM",
   slip: "SPARRING PARTNER WANTED · ONE GAME AT THE WINDOW TABLE · BRING YOUR WORST DECK OR YOUR BEST, I DON'T CARE, I'LL INSULT BOTH · 15 SC AND A SHAVE IF YOU NEED ONE · SAL. A drawing of a pair of scissors conducting an orchestra.",
   need: F("met_sal"), needText: "\"Ask for Sal.\" I've never actually spoken to the barber.",
-  cards: ["Duel", "Challenge", "REVENGE!!!", "Clash of Champions", "Elana, the Rocky Rebel"],
+  cards: ["Duel", "Challenge", "REVENGE!!!", "Clash of Champions", "Garius, the Great Reformer"],
   give: [{ pack: "signature" }],
   site: [{ map: "town_north", tx: 54, ty: 39, lid: "main_street", label: "Sal's window table: the sparring game", when: MAIN }],
   scene: "c_sal_spar", status: () => "Sal's window table on Main Street, Monday to Saturday." });

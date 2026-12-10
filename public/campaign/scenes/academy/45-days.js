@@ -4,13 +4,13 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 // AB TAG 2: freies Spiel (Testfassung). Nach Tag 1 gibt es noch keinen Hauptplot, keinen Unterricht, keine Kurse; geschrieben
 // sind nur die Nebenstränge 41–44. Diese Datei hängt sie in den Tageslauf ein.
 //
 // Tageslauf:
 //   · Tag 1 endet nicht mehr mit gameOver: first_night setzt day1_complete, danach spielt sofort das Ereignis pp_day1_bed die
-//     Szene sleep (diese Datei ersetzt sleep aus 14-14-day1-commons.js). Rowan wacht an Tag 2 um 07:00 in Bungalow 7 auf und
+//     Szene sleep (die alte Fassung in 14-14-day1-commons.js mit gameOver ist entfernt). Rowan wacht an Tag 2 um 07:00 in Bungalow 7 auf und
 //     liest den Hinweis auf die Testfassung (day2_morning, zwei Textboxen).
 //   · Jede Nacht: um 23:30 greift W.dayEnd (sleep, Aufwachen 07:00, Bungalow 7). Wer über Mitternacht wach bleibt (+1 h,
 //     Truth or Dare bis ca. 00:30), schläft über das Ereignis pp_late_sleep (00:00–05:30), ohne einen Tag zu verlieren:
@@ -18,6 +18,7 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //   · In Bungalow 7 gibt es ab 21:00 bis 05:30 die Stelle „Go to bed“ (Rowans Bett; über window.ppSpotProviders, weil
 //     SPOT_POS in _tail.html steht).
 //   · Frühes Wecken (06:30 statt 07:00), wenn an diesem Morgen tf_beach, tf_coda oder tf_race fällig ist (STORY.days.tfMorning).
+//     Noch früher über STORY.earlyWake (Sunny-Route, 42c-sunny-route.js: 05:45); dann ohne allgemeinen Morgensatz.
 //   · Morgen-Hinweise: Tag 3 Nathan zum Unterrichtsbeginn (Glocke 08:40, Stundenpläne auf dem Quad) und Flugblatt zur Club
 //     Fair, dazu Baylee: er repariert vor der Veranda den Stuhl (gleich danach Fionas Truth-or-Dare-Einladung), Tag 5 Nathan
 //     zum Bonfire (18:00 Holz, 18:45 Feuer), Tag 6 Nathan zum Stadtsamstag (Karren ab Haupttor 9–12 Uhr, letzter zurück 21:30, Night Market 18:00),
@@ -48,6 +49,10 @@ const TOD_DAY = 3;
 const todTonight = (s)=>!!s.flags["tod_invited"] && s.day === TOD_DAY;
 // Morgen mit eigenem Tageshinweis (sleep): dann kein allgemeiner Morgensatz
 const DAYNOTE = (s)=>[3, 5, 6, 7, 12].indexOf(s.day) >= 0;
+// Frühes Wecken aus anderen Dateien (STORY.earlyWake: Funktionen s → Minute oder null, die erste gewinnt; 42c-sunny-route.js:
+//   Sunny klopft am Morgen nach dem Nachtschwimmen um Viertel vor sechs). Vor 06:30 entfallen die allgemeinen Morgensätze.
+STORY.earlyWake = STORY.earlyWake || [];
+const earlyWake = (s)=>{ for (const f of STORY.earlyWake) { try { const m = f(s); if (m != null) return m; } catch (e) {} } return null; };
 STORY.days = { COMMONS, tfMorning, todTonight, TOD_DAY };
 
 W.events.push(
@@ -73,17 +78,18 @@ W.events.push(
     when: (s)=>s.location === "quad" && !!s.flags["met_sammy"] && !!s.flags["met_fiona"] && !(s.vars["sf_stage"]||0) }
 );
 
-// „Go to bed“ in Bungalow 7 (Rowans Bett unter dem Fenster), abends und nachts ab Tag 2
+// „Go to bed“ in Bungalow 7 an Rowans Bett (ROWAN_BED in 05-helpers.js: Fensterbett oder Wandbett), abends und nachts ab Tag 2
 if (typeof window !== "undefined") {
   window.ppSpotProviders = window.ppSpotProviders || [];
   window.ppSpotProviders.push(() => {
     const st = (typeof S !== "undefined") ? S : null;
     if (!st || st.day < 2 || !(st.minutes >= 1260 || st.minutes < 330)) return [];
-    return [{ id: "commons_room:bed", label: "Go to bed", map: "commons__6", tx: 10, ty: 5, lid: "commons_room", action: { id: "bed", scene: "go_to_bed" } }];
+    const p = ROWAN_BED_SPOT(st);
+    return [{ id: "commons_room:bed", label: "Go to bed", map: "commons__6", tx: p[0], ty: p[1], lid: "commons_room", action: { id: "bed", scene: "go_to_bed" } }];
   });
 }
 
-// Ersetzt sleep aus 14-14-day1-commons.js (dort endete Tag 1 mit gameOver).
+// Schlafen: Tageswechsel (die alte Fassung in 14-14-day1-commons.js, die Tag 1 mit gameOver beendete, ist entfernt).
 scene("sleep", {
   background: "commons_room",   // Bungalow 7 (dayEnd schickt von überall hierher)
   steps: [
@@ -113,13 +119,14 @@ scene("sleep", {
     { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 2, text: "You sleep. Once, somewhere on the row, a door bangs; then there is nothing but the sea." },
     // Die erste Spuknacht (Hook-Up Haunting, Nacht von Tag 2 auf 3): geschlossenes Modul 60-hookup-haunting.js
     { when: (s)=>!!(STORY.haunting && STORY.haunting.due(s)), scene: "haunt_light" },
-    // Morgen: der festgehaltene Aufwach-Tag. Früh wach, wenn Teobalt am Strand ist.
-    { run: (s)=>{ if (s.vars["sleep_wake"]) s.day = s.vars["sleep_wake"]; delete s.vars["sleep_wake"]; s.minutes = tfMorning(s) ? 390 : 420; if (STORY.bedtime) STORY.bedtime.wake(s); } },
+    // Morgen: der festgehaltene Aufwach-Tag. Früh wach, wenn ein Modul es verlangt (STORY.earlyWake, z. B. Sunny-Route) oder Teobalt am Strand ist.
+    { run: (s)=>{ if (s.vars["sleep_wake"]) s.day = s.vars["sleep_wake"]; delete s.vars["sleep_wake"]; const e = earlyWake(s); s.minutes = e != null ? e : tfMorning(s) ? 390 : 420; if (STORY.bedtime) STORY.bedtime.wake(s); } },
     { goto: "commons_room", travel: 0 },
     // Tageswechsel als eigene Überblendung (_tail.html daybreak): Titelkarte „DAY N · Wochentag“, Nacht → Dämmerung → Morgen im Raster
     { fx: "daybreak" },
     { when: (s)=>!s.flags["pp_day2_note"], jump: "first" },
-    { when: (s)=>!!tfMorning(s), think: "Awake before seven, for no reason you can name. Through the shutters the cove is gray and glassy, and very nearly empty." },
+    { when: (s)=>s.minutes < 390, jump: "dawn" },
+    { when: (s)=>!!tfMorning(s), text: "Awake before seven, for no reason you can name. Through the shutters the cove is gray and glassy, and very nearly empty." },
     { when: (s)=>s.day === 3, say: "nathan", text: "\"Rowan! CLASSES! First bell's at twenty to nine, they hand the timetables out on the Quad! I've been up since six! I've been dressed since five past six!\"" },
     { when: (s)=>s.day === 3, text: "Somebody has pushed a flyer under the door in the night: CLUB FAIR — THE QUAD — THIS AFTERNOON, HALF PAST TWO TILL HALF PAST FOUR · DEMONSTRATIONS ON THE FOUNTAIN STEPS AT HALF PAST THREE. Nathan has circled it twice." },
     { when: (s)=>s.day === TOD_DAY && !s.flags["tod_invited"], say: "baylee", text: "\"Porch chair's broke.\" From the doorway, already dressed. \"Fixing it. Out front.\"" },
@@ -135,6 +142,7 @@ scene("sleep", {
     Object.assign(LEARN("baylee_x_leaves_coffee"), { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 1 }),
     { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 2, show: "nathan" },
     { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 2, text: "Gray light through the teal shutters, then gold. Nathan sleeps flat on his back with both arms out, like a starfish that has won something." },
+    { label: "dawn" },
     { when: (s)=>!!(STORY.haunting && STORY.haunting.morning(s)), scene: "haunt_morning" },
     // Post von zu Hause (96-mail.js): Pakete würfeln, Dees Briefe einplanen; Zettel unter der Tür, wenn Post bei Cati wartet
     { run: (s)=>{ if (STORY.post && STORY.post.roll) STORY.post.roll(s); } },
@@ -165,7 +173,7 @@ scene("commons_supper", {
     // Mama sagt den nächsten Tag an (Zeiten aus dem Bibel-Kalender: classes_begin, club_fair, bonfire_mixer, beach_day_1)
     { when: (s)=>s.day === 2, say: "odalys", text: "\"Tomorrow, classes! The bell goes at twenty to nine, and your timetables are on the Quad. In the afternoon the club fair, round the fountain from half past two, and every one of you joins one thing. One. I don't care what.\"" },
     { when: (s)=>s.day === 4, say: "odalys", text: "\"Tomorrow is Friday, so tomorrow is the bonfire, down at our cove. Wood at six, the fire at quarter to seven, and the other dorms come to us. Our cove, our fire. Everybody carries one log.\"" },
-    { when: (s)=>s.day === 6, say: "odalys", text: "\"Tomorrow, the beach, at two. The swimmers and the Commons ask the whole school, and the lifeguard is there till five. Hats! I am not nursing nineteen lobsters.\"" },
+    { when: (s)=>s.day === 6, say: "odalys", text: "\"Tomorrow, the beach, at two. The swimmers and the Commons ask the whole school, and the lifeguard is there till five. Hats! I am not nursing eighteen lobsters.\"" },
     { when: (s)=>s.day >= 4, scene: "freya_open" },
     { when: (s)=>s.day >= 3 && !(s.flags["freya_open_secret"] && !(s.vars["supper_mark"] & 1)), scene: "freya_public" },
     { when: (s)=>((s.flags["freya_open_secret"] ? 1 : 0) + (s.flags["freya_public_done"] ? 2 : 0)) === s.vars["supper_mark"], jump: "plain" },

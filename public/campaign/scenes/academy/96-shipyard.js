@@ -4,7 +4,7 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 // WERFT UND ZOLLHAUS (Runde 7, Agent „Werft“): Dunstan Keel (Bootsbauer, Shipwright's Shop shipyard__5 und die Helling „The Slip“)
 // und Kerensa Voss (Zöllnerin, Customs House shipyard__6). Bausteine aus 96-outer.js (STORY.werft, lädt vorher).
 // 1. BOOTSBAU (mehrere Wochen): Auf der Helling liegt seit zwölf Jahren ein halb beplankter Rumpf, eine Bestellung der Academy
@@ -36,16 +36,16 @@ const FL = (s) => s.flags || {}, V = (s) => s.vars || {};
 const MOSA = NOT(WDAYS(SUN));
 
 // ═══════════ Figuren ═══════════
-WK.reg("dunstan", { name: "Dunstan Keel", first: "Dunstan", alias: "Boatbuilder with a pencil behind his ear", color: "#c98b5a", deck: "Good Wood Takes Time", heroes: ["Cute Nerd Magenta", "Layn, Defender of Deri", "Alice, the Puppeteer Girl"] });
-WK.reg("kerensa", { name: "Kerensa Voss", first: "Kerensa", alias: "Customs officer with a brass scale", color: "#a9b4ff", deck: "All Goods Declared", heroes: ["Cooldin, King of Coolness", "Victorica, the Eternal Empress", "Ingo, Investor of Evil"] });
+WK.reg("dunstan", { name: "Dunstan Keel", first: "Dunstan", alias: "Boatbuilder with a pencil behind his ear", color: "#c98b5a", deck: "Good Wood Takes Time", heroes: ["Layn, Defender of Deri", "Kit, the Shark Researcher", "Visionary Genius Heinz"] });
+WK.reg("kerensa", { name: "Kerensa Voss", first: "Kerensa", alias: "Customs officer with a brass scale", color: "#a9b4ff", deck: "All Goods Declared", heroes: ["Arthor, the King of Blackport", "Kerthwack, the Reality Breaker", "Nomu, Wanderer of Worlds"] });
 const CG = STORY.cardGift || {}, DP = STORY.duelPrize || {};
 const DECKS = {
-  dunstan: { h: ["Cute Nerd Magenta", "Layn, Defender of Deri", "Alice, the Puppeteer Girl"], a: ["Leadership", "Performance", "Summoning Magic"],
-    m: ["Aggressive Town Guard", "Cute Cheese", "Divine Gift of Fire", "Glass of Marbles", "Golden Ankh", "Juice", "Mystery Box", "Ska Harpyformer", "Steam Dwarf Brewer", "Steam Dwarf Diver", "Steam Dwarf Engineer", "Steam Dwarf Miner", "Treasure Chest"],
-    p: ["Bottled Flame", "Bottled Lightning", "Resuscitation Potion"], k: ["Layn, Defender of Deri", "Steam Dwarf Engineer", "Mystery Box", "Leadership"] },
-  kerensa: { h: ["Cooldin, King of Coolness", "Victorica, the Eternal Empress", "Ingo, Investor of Evil"], a: ["Alchemy", "Leadership", "Mana Mining"],
-    m: ["Dark Gear", "Divine Gift of Fire", "Eraser Beam", "Golden Ankh", "Golden Wings", "Goldify", "Magic Mirror", "Magnetic Glove", "Pollution Piranha", "Pollution Spewer", "Pyroblast", "Rain of Arrows", "The Great Clock Tower \"Big Gwen\""],
-    p: ["Elixir of Quickness", "Magnetic Potion", "Resuscitation Potion"], k: ["Mana Mining", "Alchemy", "The Great Clock Tower \"Big Gwen\"", "Pyroblast"] },
+  dunstan: { h: ["Layn, Defender of Deri", "Kit, the Shark Researcher", "Visionary Genius Heinz"], a: ["Leadership", "Summoning Magic", "Toughness", "Creativity", "Inventing"],
+    m: ["3-Headed Giant", "Aggressive Town Guard", "Angler Angel", "Assault Eagle", "Cavalry", "Drill Sergeant", "Field Cannon", "Golden Ankh", "Magic Cobalt", "Mystery Box", "Pocket Catapult", "Pyraga", "Scavenging Crane", "Steam Dwarf Brewer", "Steam Dwarf Diver", "Steam Dwarf Dragon Pilot", "Steam Dwarf Engineer", "Steam Dwarf Exterminator", "Steam Dwarf Miner", "Treasure Chest"],
+    p: [], k: ["Steam Dwarf Engineer", "Layn, Defender of Deri", "Steam Dwarf Exterminator", "Mystery Box"] },
+  kerensa: { h: ["Arthor, the King of Blackport", "Kerthwack, the Reality Breaker", "Nomu, Wanderer of Worlds"], a: ["Alchemy", "Decay Magic", "Destruction Magic", "Leadership", "Magic Arts", "Mana Mining", "Wealth", "Training"],
+    m: ["Accusation", "Burning Finger", "Cold Coffin", "Control Monitors", "Divine Gift of Balance", "Fireball", "Gather Intel", "Golden Ankh", "Icebolt", "Mana Beacon", "Pollution Spewer", "Pyroblast", "Rockfall", "Royal Corgi", "Slow", "Storm Ring", "Sun Beam", "The Great Clock Tower \"Big Gwen\"", "Tool Freezer", "Treasure Chest"],
+    p: ["Acid Vial", "Bottled Lightning", "Cloud in a Bottle", "Elixir of Mana", "Fire Bomb", "Healing Potion", "Horn in a Bottle", "Life Serum", "Poison Vial"], k: ["Pyroblast", "Mana Mining", "Arthor, the King of Blackport", "Pollution Spewer"] },
 };
 if (CG.addDeck) for (const [id, d] of Object.entries(DECKS)) CG.addDeck(id, d);
 if (DP.skill) Object.assign(DP.skill, { dunstan: 4, kerensa: 6 });
@@ -158,8 +158,8 @@ GIFT("dunstan", { love: {
 CARDS("dunstan", {
   tiers: { low: ["\"Noted.\" He knocks on it. \"Bit thin.\""], mid: ["\"That's a sound card. Seasoned.\""],
     high: ["\"Too good.\" He slides it into his apron, next to the order slip. \"Thank you, apprentice.\""], top: ["He knocks on it twice and listens. \"Rings like a bell.\""] },
-  key: { "Steam Dwarf Engineer": "\"An Engineer. Every one makes the next Dwarf cheaper. Like an apprentice.\"", "Mystery Box": "\"A crate from the yard. Never know what's in it till it's too late.\"" },
-  hero: { "Layn, Defender of Deri": "\"Layn. Stands in front of the builders. Good man.\"" },
+  key: { "Steam Dwarf Engineer": "\"An Engineer. Stands a turn, then steps aside for something bigger out of the deck. Like an apprentice.\"", "Mystery Box": "\"A crate from the yard. Does nothing on the slip. Throw it out, though, and there's two cards in the bottom.\"", "Steam Dwarf Dragon Pilot": "\"Figurehead. Every time I throw out a card, she spits a hundred at you. Three times a turn, if the wood's good.\"", "Field Cannon": "\"A cannon. Every ship wants one. She gets hers when the Engineer's ready, not before.\"" },
+  hero: { "Layn, Defender of Deri": "\"Layn. Every Dwarf comes on a hundred heavier. Seasoned. Good man.\"", "Visionary Genius Heinz": "\"Heinz. Throws away a plan a day, and the Dwarves eat the shavings.\"" },
 });
 DUEL("dunstan", { need: 1, yes: "\"Sit. It'll look like a pile of planks for a while.\"", no: "\"Not now. She's drying.\"",
   win: "\"Sunk on the slip.\" He nods. \"Fair. It's the start that's weak.\"", lose: "\"See? A ship.\"" });
@@ -465,8 +465,8 @@ GIFT("kerensa", { love: {
 CARDS("kerensa", {
   tiers: { low: ["She weighs it. \"One point seven grams. Declared?\" You say 'a gift'. \"Correct.\""], mid: ["\"A good card. Correctly declared.\""],
     high: ["\"This is worth more than you think.\" She puts it in an envelope and labels it. \"Thank you.\""], top: ["She doesn't weigh it. That is the highest compliment she knows."] },
-  key: { "Mana Mining": "\"Mining. A tax, collected without fail.\"", "Pyroblast": "\"Declared in advance. Paid in full.\"" },
-  hero: { "Victorica, the Eternal Empress": "\"Victorica. Everything weighed, forever.\"" },
+  key: { "Mana Mining": "\"Mining. Every Spell that pollutes clears a level early. Somebody pays for that later. Usually you.\"", "Pyroblast": "\"Pyroblast. One hundred to each target, one token per target. Declared in advance, paid in full.\"", "Pollution Spewer": "\"A Spewer. Every token I clear is collected from you. Eighty, to the gram.\"" },
+  hero: { "Arthor, the King of Blackport": "\"Arthor. Each Spell he casts, you surrender a card of your choosing. One card in hand is duty-free. The second is not.\"", "Nomu, Wanderer of Worlds": "\"Nomu. One card drawn, two received, and no limit on what I carry. Wanderers always travel heavy.\"" },
 });
 DUEL("kerensa", { need: 2, yes: "\"Very well. Declare your deck.\" She means it.", no: "\"Not during office hours.\"",
   win: "\"Undeclared.\" She looks at your board with something like respect. \"Interesting.\"", lose: "\"All accounted for.\"" });

@@ -1,0 +1,617 @@
+[
+ {
+  "id": "chuck",
+  "deck": "Cute Biseria",
+  "cover": ""
+ },
+ {
+  "id": "inya",
+  "deck": "Hop & Pop",
+  "cover": "Bubbles, the Bouncy Bunny"
+ },
+ {
+  "id": "lilia",
+  "deck": "Cool Gang",
+  "cover": "Cooldin, King of Coolness"
+ },
+ {
+  "id": "willas",
+  "deck": "Suicide Bombers",
+  "cover": "Ida, the Adept of Destruction"
+ },
+ {
+  "id": "ashton",
+  "deck": "Spell Industrialization",
+  "cover": "Cooldin, King of Coolness"
+ },
+ {
+  "id": "baylee",
+  "deck": "Big Stomp!",
+  "cover": "Güldefaber, the King of Dwarfs"
+ },
+ {
+  "id": "jessica",
+  "deck": "Dowry",
+  "cover": "Teocuilatl, the Embodiment of Gods"
+ },
+ {
+  "id": "georgie",
+  "deck": "Hatchery",
+  "cover": "Rubin, the Dragoneer Champion"
+ },
+ {
+  "id": "livvie",
+  "deck": "Crystal Gifts",
+  "cover": "Cooldin, King of Coolness"
+ },
+ {
+  "id": "marit",
+  "deck": "Phoenix Encore",
+  "cover": "Visionary Genius Heinz"
+ },
+ {
+  "id": "nathan",
+  "deck": "War Room",
+  "cover": "Tharx, the Never-Losing General"
+ },
+ {
+  "id": "rana",
+  "deck": "Debug Mode",
+  "cover": "Bakhm, the Desert Digger"
+ },
+ {
+  "id": "teobalt",
+  "deck": "Order of Tusca",
+  "cover": "Hatusbal, the Leader of Tusca"
+ },
+ {
+  "id": "viktor",
+  "deck": "Shifting Sandlands",
+  "cover": "Nomu, Wanderer of Worlds"
+ },
+ {
+  "id": "noor",
+  "deck": "Countdown",
+  "cover": "Sabrina, the Psychic Witch"
+ },
+ {
+  "id": "pippa",
+  "deck": "Slimy Infestation",
+  "cover": "Alice, the Puppeteer Girl"
+ },
+ {
+  "id": "sunny",
+  "deck": "Slip 'n Slide",
+  "cover": "Cooldin, King of Coolness"
+ },
+ {
+  "id": "freddie",
+  "deck": "Aquatic",
+  "cover": "Silent Water Mizune"
+ },
+ {
+  "id": "gideon",
+  "deck": "Guardians of the Treasure Cave",
+  "cover": "Cooldin, King of Coolness"
+ },
+ {
+  "id": "brant",
+  "deck": "Pyre",
+  "cover": "Rakah, the Loan Shark"
+ },
+ {
+  "id": "dom",
+  "deck": "Endgame Study",
+  "cover": "Junshi, the Tactical Genius"
+ },
+ {
+  "id": "saoirse",
+  "deck": "Deepsea Terror",
+  "cover": "Teppes, the Deepsea Vampire"
+ },
+ {
+  "id": "kenji",
+  "deck": "Future Tech v9",
+  "cover": "Future Tech Gunslinger Riffel"
+ },
+ {
+  "id": "priya",
+  "deck": "Pew-Pew!",
+  "cover": "Kazena, the Storming Rebel"
+ },
+ {
+  "id": "octavia",
+  "deck": "Nine Circles",
+  "cover": "Dante, the Wanderer of Hell"
+ },
+ {
+  "id": "bex",
+  "deck": "Snow Day",
+  "cover": "Klaus, the Cult Leader"
+ },
+ {
+  "id": "wren",
+  "deck": "Prototype Puppets",
+  "cover": "Tri Fecta, the Puppet Master"
+ },
+ {
+  "id": "felix",
+  "deck": "Dream Journal",
+  "cover": "Beato, the Butterfly Witch"
+ },
+ {
+  "id": "vicar",
+  "deck": "Old Elven Order",
+  "cover": "Saya, the Plant Princess"
+ },
+ {
+  "id": "santangel",
+  "deck": "Tempo Lesson",
+  "cover": "Reiza, the Chief Tormentor"
+ },
+ {
+  "id": "hana",
+  "deck": "Rules Check",
+  "cover": "Alleria, the Queen of Spiders"
+ },
+ {
+  "id": "blum",
+  "deck": "Expected Value",
+  "cover": "Willy, the Valiant Leprechaun"
+ },
+ {
+  "id": "ashdown",
+  "deck": "Field Collection",
+  "cover": "Legendary Explorer Dajan"
+ },
+ {
+  "id": "rox",
+  "deck": "Leg Day",
+  "cover": "Alex, Trainer of Heroes"
+ },
+ {
+  "id": "vivienne",
+  "deck": "Encore",
+  "cover": "Cute Starlet Megu"
+ },
+ {
+  "id": "camille",
+  "deck": "Night Shift",
+  "cover": "Healing Melody"
+ },
+ {
+  "id": "silas",
+  "deck": "Chuck's Dwarfs",
+  "cover": "Güldefaber, the King of Dwarfs"
+ },
+ {
+  "id": "odalys",
+  "deck": "The Spoon",
+  "cover": "Zamorin, the Spice Rajah"
+ },
+ {
+  "id": "dex",
+  "deck": "Steam Dwarf Mines",
+  "cover": "Cute Nerd Magenta"
+ },
+ {
+  "id": "mika",
+  "deck": "Flying Sparks",
+  "cover": "Enigma, the Seller of Secrets"
+ },
+ {
+  "id": "josie",
+  "deck": "House Special",
+  "cover": "Sparrow, the Bumbling Buffoon"
+ },
+ {
+  "id": "selene",
+  "deck": "Lunatic Cycle",
+  "cover": "Stellan, the Calm Cat"
+ },
+ {
+  "id": "abel",
+  "deck": "Race Boats",
+  "cover": "Arnold, the Maximum Lotl"
+ },
+ {
+  "id": "marrow",
+  "deck": "Mawstruck",
+  "cover": "Infected Greatmaw"
+ },
+ {
+  "id": "isolde",
+  "deck": "Bone Rush",
+  "cover": "Cute Nerd Magenta"
+ },
+ {
+  "id": "rex",
+  "deck": "Lightning Caller",
+  "cover": "Fiona, the Princess of Blackport"
+ },
+ {
+  "id": "sammy",
+  "deck": "Denied",
+  "cover": "Natas, the Master of Hell"
+ },
+ {
+  "id": "leona",
+  "deck": "Borrowed Brilliance",
+  "cover": "Enigma, the Seller of Secrets"
+ },
+ {
+  "id": "victoria",
+  "deck": "Null and Void",
+  "cover": "Stranglehold"
+ },
+ {
+  "id": "ophelia",
+  "deck": "Last Day",
+  "cover": "Armageddon"
+ },
+ {
+  "id": "eberhart",
+  "deck": "Iron Parade",
+  "cover": "Toras, Master of all Weapons"
+ },
+ {
+  "id": "magnus",
+  "deck": "This Week: One-Two-Punch",
+  "cover": "Bill, the Angry Auctioneer"
+ },
+ {
+  "id": "maisie",
+  "deck": "Overdraft Mk. III",
+  "cover": "Debt-O-Tron Model Money Printer"
+ },
+ {
+  "id": "mikoto",
+  "deck": "Tiny Bone Friends",
+  "cover": "Rha'Bi, the Living Skeleton"
+ },
+ {
+  "id": "fiona",
+  "deck": "The Wheel",
+  "cover": "Elana, the Rocky Rebel"
+ },
+ {
+  "id": "freya",
+  "deck": "Glacier",
+  "cover": "Fiedel, the Mercenary Mage"
+ },
+ {
+  "id": "hedda",
+  "deck": "Elven Vanguard",
+  "cover": "Barker, the Monster Tamer"
+ },
+ {
+  "id": "tobias",
+  "deck": "Smash and Grab",
+  "cover": "Andras, the Human Weapon"
+ },
+ {
+  "id": "ed",
+  "deck": "Monkee Rodeo",
+  "cover": "Logan, the Investment Monkee"
+ },
+ {
+  "id": "eloise",
+  "deck": "Parts of the Soul",
+  "cover": "Soul Shard Sekhem"
+ },
+ {
+  "id": "helical",
+  "deck": "Bench Prototype",
+  "cover": "Future Tech Organnon"
+ },
+ {
+  "id": "trixie",
+  "deck": "Bzzz-BOOM",
+  "cover": "Kohta, the Silent Observer"
+ },
+ {
+  "id": "dmitri",
+  "deck": "Sleepless",
+  "cover": "Tsu'Ki, the Lunatic Princess"
+ },
+ {
+  "id": "rafa",
+  "deck": "Secret Recipe",
+  "cover": "Zamorin, the Spice Rajah"
+ },
+ {
+  "id": "cas",
+  "deck": "Regatta",
+  "cover": "Madaga, the Forsaken Seafarer"
+ },
+ {
+  "id": "junho",
+  "deck": "Patch Notes",
+  "cover": "Garius, the Great Reformer"
+ },
+ {
+  "id": "anni",
+  "deck": "Man's Best Friends",
+  "cover": "Ingo, Investor of Evil"
+ },
+ {
+  "id": "lucas",
+  "deck": "Bamboo Warrior",
+  "cover": "Cute Nerd Magenta"
+ },
+ {
+  "id": "tariq",
+  "deck": "Grand Rebellion!",
+  "cover": "Johanna, Crusader of Light"
+ },
+ {
+  "id": "sebastian",
+  "deck": "Realpolitik",
+  "cover": "Von Pixmarck, the Iron Chancellor"
+ },
+ {
+  "id": "imara",
+  "deck": "Double Entry",
+  "cover": "Krates, the Smartass"
+ },
+ {
+  "id": "tavita",
+  "deck": "Night Watch",
+  "cover": "Diamond, the Keeper of Peace"
+ },
+ {
+  "id": "pilar",
+  "deck": "Full House",
+  "cover": "Pinta, the Singing Ship"
+ },
+ {
+  "id": "thandi",
+  "deck": "Five Signatures",
+  "cover": "Beato, the Butterfly Witch"
+ },
+ {
+  "id": "keoni",
+  "deck": "Lost and Found",
+  "cover": "Darion, the Blood-Crazy Groundskeeper"
+ },
+ {
+  "id": "zeynep",
+  "deck": "Letter of the Law",
+  "cover": "Idej Lord Daiyo"
+ },
+ {
+  "id": "shirin",
+  "deck": "Pop Quiz",
+  "cover": "Great Detective Doq"
+ },
+ {
+  "id": "baraka",
+  "deck": "Deep End",
+  "cover": "Rakah, the Loan Shark"
+ },
+ {
+  "id": "cati",
+  "deck": "Signed For",
+  "cover": "Bloom, the Maniacal Botanist"
+ },
+ {
+  "id": "gani",
+  "deck": "Standing Ovation",
+  "cover": "Cute Starlet Megu"
+ },
+ {
+  "id": "branden",
+  "deck": "Hot Stuff",
+  "cover": "Luna Kiai"
+ },
+ {
+  "id": "ines",
+  "deck": "To Attain Divinity",
+  "cover": "Divinity"
+ },
+ {
+  "id": "ravi",
+  "deck": "Morph and Kill!",
+  "cover": "Stormkissed Waflav"
+ },
+ {
+  "id": "tinka",
+  "deck": "Safety Pins",
+  "cover": "Tazune, the Angry Hot-Blood"
+ },
+ {
+  "id": "hesper",
+  "deck": "Correspondence",
+  "cover": "Thep, the Court Scribe"
+ },
+ {
+  "id": "sal",
+  "deck": "The Window Table",
+  "cover": "Tharx, the Never-Losing General"
+ },
+ {
+  "id": "yusuf",
+  "deck": "Dispensary",
+  "cover": "Nicolas, the Hidden Alchemist"
+ },
+ {
+  "id": "dot",
+  "deck": "Beat Cop",
+  "cover": "Boris, the Guardian of Blackport"
+ },
+ {
+  "id": "nell",
+  "deck": "Finders Keepers",
+  "cover": "Zwei, the Lucky Thief"
+ },
+ {
+  "id": "leo",
+  "deck": "Biggest Monsters Ever",
+  "cover": "Peter Röll, the Protagonist"
+ },
+ {
+  "id": "luz",
+  "deck": "Shiny Things",
+  "cover": "Cute Angel Molinda"
+ },
+ {
+  "id": "ezekiel",
+  "deck": "Churchyard",
+  "cover": "Styx, the Gate to the Spirit World"
+ },
+ {
+  "id": "juno",
+  "deck": "Spellbound Chaos",
+  "cover": "Chaos-Diamond, the Cracked Keeper"
+ },
+ {
+  "id": "ola",
+  "deck": "Setlist",
+  "cover": "Tempeste Moana, the Rain Singer"
+ },
+ {
+  "id": "tomasz",
+  "deck": "Going Once",
+  "cover": "Bill, the Angry Auctioneer"
+ },
+ {
+  "id": "hob",
+  "deck": "Tall Tales",
+  "cover": "Kit, the Shark Researcher"
+ },
+ {
+  "id": "bess",
+  "deck": "Network",
+  "cover": "Alleria, the Queen of Spiders"
+ },
+ {
+  "id": "constance",
+  "deck": "Shadows over Blackport",
+  "cover": "Arthor, Inheritor of the Barbarian Sword"
+ },
+ {
+  "id": "imogen",
+  "deck": "Flags at Six",
+  "cover": "Tempeste, the Weather Fairy"
+ },
+ {
+  "id": "fergus",
+  "deck": "Last Orders",
+  "cover": "Sparrow, the Bumbling Buffoon"
+ },
+ {
+  "id": "gus",
+  "deck": "Day One",
+  "cover": "Chuck, the Crazy Veteran"
+ },
+ {
+  "id": "wynn",
+  "deck": "Prize Counter",
+  "cover": "Cute Annoyance Mini"
+ },
+ {
+  "id": "enzo",
+  "deck": "Poison Torture",
+  "cover": "Reiza, the Chief Tormentor"
+ },
+ {
+  "id": "hamish",
+  "deck": "Gates to Hell",
+  "cover": "Demon's Gate"
+ },
+ {
+  "id": "laszlo",
+  "deck": "Dance of the Butterflies",
+  "cover": "Beato, the Eternal Butterfly"
+ },
+ {
+  "id": "greta",
+  "deck": "Darkroom",
+  "cover": "Tryse, the Shadow Slayer"
+ },
+ {
+  "id": "marisol",
+  "deck": "Bloody King Zi",
+  "cover": "Blood Rock"
+ },
+ {
+  "id": "bray",
+  "deck": "Evensong",
+  "cover": "Nao, the Barrier Priestess"
+ },
+ {
+  "id": "dorrit",
+  "deck": "Lesson Plan",
+  "cover": "Jenny, the Class Fairy"
+ },
+ {
+  "id": "merrick",
+  "deck": "Unsorted",
+  "cover": "Inconspicuous Lawn Gnome"
+ },
+ {
+  "id": "maeve",
+  "deck": "Wet Floor",
+  "cover": "Slippery Pengu"
+ },
+ {
+  "id": "vigo",
+  "deck": "Hammer and Tongs",
+  "cover": "Toras, Master of all Weapons"
+ },
+ {
+  "id": "dunstan",
+  "deck": "Good Wood Takes Time",
+  "cover": "Steam Dwarf Engineer"
+ },
+ {
+  "id": "kerensa",
+  "deck": "All Goods Declared",
+  "cover": "Pyroblast"
+ },
+ {
+  "id": "jory",
+  "deck": "Locked Shed",
+  "cover": "Von Pixmarck, the Iron Chancellor"
+ },
+ {
+  "id": "edda",
+  "deck": "Royal Jelly",
+  "cover": "Sparkfly Queen"
+ },
+ {
+  "id": "finnian",
+  "deck": "Good Boys",
+  "cover": "Loyal Pinpom"
+ },
+ {
+  "id": "odhran",
+  "deck": "The Long Wait",
+  "cover": "Dark Deepsea God"
+ },
+ {
+  "id": "petra",
+  "deck": "Zoning Board",
+  "cover": "The Great Clock Tower \"Big Gwen\""
+ },
+ {
+  "id": "wilf",
+  "deck": "Long Haul",
+  "cover": "Tarleinn the Traveler"
+ },
+ {
+  "id": "xavi",
+  "deck": "Brain Freeze",
+  "cover": "Ice Sculpture Garden"
+ },
+ {
+  "id": "ansel",
+  "deck": "Millstone",
+  "cover": "Earth-Shattering Hammer, Relic of Deri"
+ },
+ {
+  "id": "hattie",
+  "deck": "Crow Patrol",
+  "cover": "Inconspicuous Lawn Gnome"
+ }
+]

@@ -3,7 +3,7 @@
 // Beim Übertragen: helpers.story (= { world, scenes }) und helpers.data (Personen, Bezeichnungen; siehe data.json) muss der Lader bereitstellen;
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 // ORT DES GESPRÄCHS: chat_*/deck_* laufen auf der Fähre und an Tag 1 auch auf der Insel (isle_*, Hülle talkw_* aus 99-talk-route.js,
 //   bungalow_*). Fährtexte (Motor, Deck, Reling, Mitreisende) nur mit ABOARD; Rückgriffe auf die erste Begegnung an Bord nur mit FMET(id).
 const ABOARD = (s) => ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0;
@@ -45,7 +45,7 @@ scene("ferry_sunny", {
       ] }
     ] },
     { say: "rowan", text: "\"I'm Rowan, by the way. Rowan Vance.\"" },
-    { say: "sunny", alias: "Girl on the rail", text: "\"Sunny Aldane. Sports scholarship. I'm the lifeguard, as of — what — Monday. Everything on the island's going to fall in the water, and I'm the one who fishes it out. It's literally the job.\"" },
+    { say: "sunny", alias: "Girl on the rail", text: "\"Sunny Aldane. Sports scholarship. I'm the lifeguard, as of — what — tomorrow. Everything on the island's going to fall in the water, and I'm the one who fishes it out. It's literally the job.\"" },
     LEARN("sunny_1"),
     { when: (s)=>!!s.flags["follow_nathan"], ...WITNESS(["nathan", "baylee"], "sunny_1") },
     MET("sunny", "Sunny Aldane"),
@@ -331,8 +331,8 @@ scene("chat_sunny", {
         ] },
         { when: ABOARD, text: "She looks down the deck at the red head hanging over the stern rail, and for a moment the breeziness goes out of her face and something short and practical looks out instead." },
         { when: ASHORE, text: "For a moment the breeziness goes out of her face, and something short and practical looks out instead." },
-        { when: ABOARD, say: "sunny", text: "\"Tell you what, though. She's been measuring the drop off this stern all morning. With her eyes. I know that look; I've *had* that look. I'm not on shift till Monday and I can already tell who's going in after her.\"" },
-        { when: ASHORE, say: "sunny", text: "\"Tell you what, though. She spent the whole crossing measuring the drop off that stern. With her eyes. I know that look; I've *had* that look. I'm not on shift till Monday and I can already tell who's going in after her.\"" },
+        { when: ABOARD, say: "sunny", text: "\"Tell you what, though. She's been measuring the drop off this stern all morning. With her eyes. I know that look; I've *had* that look. I'm not on shift till tomorrow and I can already tell who's going in after her.\"" },
+        { when: ASHORE, say: "sunny", text: "\"Tell you what, though. She spent the whole crossing measuring the drop off that stern. With her eyes. I know that look; I've *had* that look. I'm not on shift till tomorrow and I can already tell who's going in after her.\"" },
         LEARN("freddie_x_eyes_the_drop", "sunny_x_watches_freddie"),
         { flag: "chat_sunny_4" },
         REL("sunny", "freddie"),
@@ -344,12 +344,12 @@ scene("chat_sunny", {
       ] },
       { text: "\"I'd better see the rest of the ship.\"", when: ABOARD, steps: [
         { say: "rowan", text: "\"I'd better see the rest of the ship.\"" },
-        { say: "sunny", text: "\"Go! See you on land! Don't fall in. I'm not on shift till Monday, so if you must, make it Monday.\"" },
+        { say: "sunny", text: "\"Go! See you on land! Don't fall in. I'm not on shift till tomorrow, so if you must, make it tomorrow.\"" },
         { end: true }
       ] },
       { text: "\"I'd better get going.\"", when: ASHORE, steps: [
         { say: "rowan", text: "\"I'd better get going.\"" },
-        { say: "sunny", text: "\"Go! Don't fall in anything. I'm not on shift till Monday, so if you must, make it Monday.\"" },
+        { say: "sunny", text: "\"Go! Don't fall in anything. I'm not on shift till tomorrow, so if you must, make it tomorrow.\"" },
         { end: true }
       ] }
     ] },
@@ -738,23 +738,31 @@ scene("chat_marit", {
         { choice: [
           { text: "\"I've been cast already, haven't I?\"", steps: [
             { say: "rowan", text: "\"I've been cast already, haven't I?\"" },
-            { say: "marit", text: "\"As the **BROODING STRANGER**, naturally! It is a *lead!* You are *welcome!*\"" },
+            { say: "marit", text: "\"As the **BROODING STRANGER**, naturally! In *The Second Storm Cloud!* My own play! A doomed romance of the far north! It is a *lead!*\"" },
+            { flag: "marit_cast_rowan" },
             AFF("marit", 2, "Accepted the part")
           ] },
           { text: "\"I don't act. I can barely hold cards when people are looking.\"", steps: [
             { say: "rowan", text: "\"I don't act. I can barely hold cards when people are looking.\"" },
             TELL("marit", "rowan_x_stage_fright", "rowan_x_hands_shake"),
-            { say: "marit", text: "\"Then you shall play a man who can barely hold his cards! That is not a problem, that is **CASTING!** The **BROODING STRANGER!** It is a *lead!*\"" },
+            { say: "marit", text: "\"Then you shall play a man who can barely hold his cards! That is **CASTING!** The **BROODING STRANGER**, in *The Second Storm Cloud!* My own play! A *lead!*\"" },
             { say: "marit", text: "\"Everybody I have ever cast told me first that they don't act.\" Ordinary voice, and kind. \"Then I give them one line and a hat. It's mostly the hat.\"" },
             { flag: "marit_knows_stagefright" },
+            { flag: "marit_cast_rowan" },
             AFF("marit", 2, "Said no and got a hat")
+          ] },
+          { text: "\"Thank you, but no. I'd rather watch.\"", steps: [
+            { say: "rowan", text: "\"Thank you, but no. I'd rather watch.\"" },
+            { say: "marit", text: "\"An **AUDIENCE!** Equally vital! Rarer, frankly!\" Ordinary: \"That's a real no, and it's fine. The part will keep.\"" },
+            AFF("marit", 1, "Said no kindly")
           ] }
         ] },
-        { say: "rowan", text: "\"Does the stranger have any lines?\"" },
-        { say: "marit", text: "\"He has a *look*. Lines are for people who haven't got a look.\"" },
+        { when: (s)=>!!s.flags["marit_cast_rowan"], ...LEARN("marit_x_storm_cloud_play") },
+        { when: (s)=>!!s.flags["marit_cast_rowan"], say: "rowan", text: "\"Does the stranger have any lines?\"" },
+        { when: (s)=>!!s.flags["marit_cast_rowan"], say: "marit", text: "\"He has a *look*. Lines are for people who haven't got a look.\"" },
         { flag: "chat_marit_3" },
-        { flag: "marit_cast_rowan" },
-        NOTE("marit", "Founded a drama society this morning and cast you as the brooding stranger."),
+        { when: (s)=>!!s.flags["marit_cast_rowan"], ...NOTE("marit", "Founded a drama society this morning and cast you as the Brooding Stranger in her own play, The Second Storm Cloud.") },
+        { when: (s)=>!s.flags["marit_cast_rowan"], ...NOTE("marit", "Founded a drama society this morning and offered you a part. You said you'd rather watch; she said the part will keep.") },
         { time: 3 }
       ] },
       { text: "\"Every part in every play. Is there one you'd still do tomorrow?\"", when: (s)=>!!s.flags["chat_marit_1"] && !s.flags["chat_marit_x"], steps: [
@@ -1146,7 +1154,7 @@ scene("chat_freddie", {
           ] },
           { text: "\"And who held your hand?\"", steps: [
             { say: "rowan", text: "\"And who held your hand?\"" },
-            { when: ABOARD, text: "She thinks about it honestly, folded over the rail again, with her hair hanging down towards the wake." },
+            { when: ABOARD, text: "She thinks about it honestly, folded over the rail again, with her hair hanging down toward the wake." },
             { when: ASHORE, text: "She thinks about it honestly, upside down for a moment with her head between her knees." },
             { say: "freddie", text: "\"Nobody had to. I was the one who could swim.\" Then, quickly, the right way up again: \"That's not a sad thing! They had each other and I had the whole sea. I got the better half.\"" },
             AFF("freddie", 3, "Asked who looked after her")
@@ -1514,13 +1522,13 @@ scene("chat_rafa", {
             LEARN("rafa_x_homesick")
           ] }
         ] },
-        { say: "rafa", text: "\"Aunty's place is in a port city a long way from here. I grew up over it — born somewhere else again, raised on the smell coming up through the floor. You learn what time it is by what's frying.\"" },
+        { say: "rafa", text: "\"Aunty's place is in an oil town, hot and flat, a long way from here. I grew up over it. Born in a port city across the ocean, raised on the smell coming up through the floor. You learn what time it is by what's frying.\"" },
         LEARN("rafa_6"),
         { say: "rowan", text: "\"What time is it now?\"" },
         { when: ABOARD, say: "rafa", text: "\"On this boat?\" He sniffs. \"Diesel and yesterday's cinnamon rolls. That is no time at all. That's why I had to do something.\"" },
         { when: ASHORE, say: "rafa", text: "\"Here?\" He sniffs. \"Onions, and somebody's rice. That is a proper time. On the boat it was diesel and yesterday's cinnamon rolls, which is no time at all. That's why I had to do something.\"" },
         { flag: "chat_rafa_2" },
-        NOTE("rafa", "Born far from here, raised over his aunt's restaurant in a big port city. Always chewing something, and knows what it is good for."),
+        NOTE("rafa", "Born in a port city across the ocean, raised over his aunt's restaurant in a hot, flat oil town. Always chewing something, and knows what it is good for."),
         { time: 3 }
       ] },
       { text: "\"Black jacket. Auxiliary. And you spent the crossing in a galley.\"", when: (s)=>!s.flags["chat_rafa_3"], steps: [
@@ -1598,7 +1606,7 @@ scene("isle_sunny", {
     { say: "sunny", alias: "Girl with a towel", text: "\"You're the Wildcard! Vance, from the roll call. Nice shoulders, by the way. That's a compliment, don't make it weird.\"" },
     TELL("sunny", "rowan_x_wildcard"),
     { say: "rowan", text: "\"Rowan. Thank you. I think.\"" },
-    { say: "sunny", alias: "Girl with a towel", text: "\"Sunny Aldane. Sports scholarship, lifeguard from Monday. If it falls in the water, I'm the one who fishes it out.\"" },
+    { say: "sunny", alias: "Girl with a towel", text: "\"Sunny Aldane. Sports scholarship, lifeguard from tomorrow. If it falls in the water, I'm the one who fishes it out.\"" },
     LEARN("sunny_1"),
     MET("sunny", "Sunny Aldane"),
     NOTE("sunny", "Lifeguard on a sports scholarship. Says what she thinks the moment she thinks it."),
@@ -1676,7 +1684,7 @@ scene("isle_freddie", {
     { label: "common" },
     { choice: [
       { text: "Hold out your hand.", steps: [
-        { text: "She tips something small, wet and offended into your palm. It is a shell. After a moment the shell puts out legs and walks firmly towards your wrist." },
+        { text: "She tips something small, wet and offended into your palm. It is a shell. After a moment the shell puts out legs and walks firmly toward your wrist." },
         { say: "freddie", text: "\"Hermit crab. Keep still, he's deciding about you.\"" },
         AFF("freddie", 2, "Held the crab")
       ] },
@@ -1894,6 +1902,3 @@ scene("isle_rafa", {
     { end: true }
   ]
 });
-
-
-/* arrival_stern: unchanged from 19-19-ferry-arrival.js except Freddie's jacket (gold, Spectral collar) */

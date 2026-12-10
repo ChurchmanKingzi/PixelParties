@@ -4,7 +4,7 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 // TOWN RALLY: STATIONEN „race“ (Hafen, Captain Abel Stroud, Murmel blau) und „hold“ (Werft, Dunstan Keel, Murmel obsidian).
 // Kern und Schnittstelle: 97-rally.js (STORY.rally = RL). Beide Stationen sind Duelle mit ZIEL (game-bridge.js `step.goal`, server.js
 // academyGoalWrap); die Rundenanzeige im Duell zeigt es („WIN BY 3/5“ bzw. „HOLD 3/4“), der Server beendet die Partie am Zugbeginn:
@@ -38,6 +38,9 @@ if (!RL || !RL.station) return;
 //     Rallye-Deck selbst das schwerere alte Stapellauf-Deck (Werkstattdeck + Acid Vial/Elixir of Strength) 4 Züge in 83 % — die
 //     Regeln tragen die Überlegenheit, nicht die Deckstärke (Spielgestalter 7.12.2026). Die CPU nutzt die Zusatz-Action in jeder
 //     Action Phase (gemessen: 169 von 169), seit _cpu.js den zweiten Platz `_bonusMainActions` in der Combo-Schleife kennt.
+//   ACHTUNG 10.12.2026: Dunstan hat seitdem ein eigenes Werkstattdeck (Layn/Kit/Heinz statt der Kopie von „Steam Dwarf Mines“).
+//     Stichprobe danach (Zusatz-Action, Anzug, Siege Crew, beide CPU): Rowan überlebt 8 von 11 (alte Liste in derselben Messung 3 von 3);
+//     die 44 % oben sind damit überholt, eine Messung mit 48 Versuchen steht aus. HOLD_N = 4 bleibt bis dahin.
 const RACE_X = 5, HOLD_N = 4;
 const sst = (s, id) => RL.sst(s, id);
 const FL = (s) => s.flags || {};
@@ -103,7 +106,7 @@ scene("rl_race", { background: "harbor", steps: [
   // ── Erster Besuch ──
   { text: "At the very end of the jetty, where the planks smell of tar and old rope, a man in a bowler hat sits on a folding chair with a stopwatch on a string. Behind him a row of little painted boats bobs on the line: a whale, a crocodile, a frog, a snake." },
   { when: (s) => !FL(s).met_abel, text: "It takes you a second without the ship around him: the captain of the ferry that brought you over." },
-  { say: "abel", text: "\"Thirty-eight off my boat on Sunday, and here come three of them. Team sheet? Good. Hold it out of the spray.\"" },
+  { say: "abel", text: "\"Thirty-eight off my boat yesterday, and here come three of them. Team sheet? Good. Hold it out of the spray.\"" },
   { when: (s) => !FL(s).met_abel, say: "abel", alias: "The captain", text: "\"Captain Abel Stroud. Of the Second Chance. You won't remember; everybody's green on the crossing.\"" },
   { when: (s) => !FL(s).met_abel, ...MET("abel", "Captain Abel Stroud") },
   { say: "abel", text: "\"Harbor Race. I play one game a year with my race boats, and this is the day. Rally day.\"" },

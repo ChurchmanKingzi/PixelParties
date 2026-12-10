@@ -3,7 +3,7 @@
 // Beim Übertragen: helpers.story (= { world, scenes }) und helpers.data (Personen, Bezeichnungen; siehe data.json) muss der Lader bereitstellen;
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 scene("ferry_arrival", {
   background: "ferry_deck",
   steps: [
@@ -36,9 +36,9 @@ scene("ferry_arrival", {
     { when: (s)=>!!s.flags["met_maisie"], show: "maisie" },
     { when: (s)=>!!s.flags["met_maisie"], text: "Along the port walkway Maisie climbs down off her bucket, counts the screws in her palm, and seems satisfied with the number." },
     { when: (s)=>!s.flags["met_hedda"], show: "hedda" },
-    { when: (s)=>!s.flags["met_hedda"], text: "On the starboard side a tiny girl under a crown of wildflowers is working her way down the line of people with a pen on a string, faster than before, like somebody getting the washing in ahead of rain." },
+    { when: (s)=>!s.flags["met_hedda"], text: "On the starboard side a tiny girl under a crown of wildflowers is working her way down the line of people with a pen on a string, faster than before." },
     { when: (s)=>!!s.flags["met_hedda"], show: "hedda" },
-    { when: (s)=>!!s.flags["met_hedda"], text: "On the starboard side Hedda is working her way down the line of people with the pen on its string, faster than before, like somebody getting the washing in ahead of rain." },
+    { when: (s)=>!!s.flags["met_hedda"], text: "On the starboard side Hedda is working her way down the line of people with the pen on its string, faster than before." },
     LEARN("hedda_4"),
     { when: (s)=>!s.flags["met_freya"], show: "freya" },
     { when: (s)=>!s.flags["met_freya"], text: "On the bench bolted to the deckhouse behind her, a paperback lifts a quarter of an inch off a face. One pale eye considers the horn. The book comes down again." },
@@ -58,7 +58,7 @@ scene("ferry_arrival", {
     },
     { text: "The island has stopped being a picture. It has trees on it now." },
     { text: "A gray cone of volcano, a thread of smoke leaning off its top. Jungle pouring down the flanks to a ribbon of pale sand, and, on the sand, tiny and perfect, a long wooden pier with a blue arch at its end." },
-    { text: "A little red cable car crawls along a wire over the canopy like a bead on a string. The sea around it is so clear that you can see, where the ship's shadow falls, a line where the green turns to blue." },
+    { text: "A little red cable car crawls along a wire over the canopy. The sea around it is so clear that you can see, where the ship's shadow falls, a line where the green turns to blue." },
     { think: "That's it. That's where I live now." },
     { think: "Fifteen minutes. And then I won't be a person on a boat any more. I'll be a person on an island." },
     { text: "Behind you, the iron door of the saloon bangs open, and the whole ship starts to arrive." },
@@ -84,7 +84,7 @@ scene("arrival_hub", {
     { clear: true },
     { when: (s)=>!((s.vars["arrival_visits"]===0)), jump: "next_4" },
     {
-      text: "Four knots of people have formed along the rails: the bow, the saloon stairs, the stern, and the knot of small commotion in the middle of the deck. The ship is turning in towards the pier, slowly, like a very large animal making up its mind."
+      text: "Four knots of people have formed along the rails: the bow, the saloon stairs, the stern, and the knot of small commotion in the middle of the deck. The ship is turning in toward the pier, slowly, like a very large animal making up its mind."
     },
     { text: "Between the knots the stragglers are still choosing. A black parasol crosses the deck at the pace of a procession. A long striped scarf goes aft, talking. Somebody you very nearly fail to see reads the muster notice one more time, and then follows the parasol." },
     { when: (s)=>!!s.flags["eloise_time_promise"]&&!s.flags["eloise_time_kept"]&&!s.flags["arr_stairs"]&&!!s.flags["lounge_seen"], think: "Nearly in. I told Eloise I'd come and say so. Not like a bell." },
@@ -416,9 +416,9 @@ scene("arrival_bow", {
     { label: "end_17" },
     { when: (s)=>!s.flags["met_sammy"], show: "sammy" },
     { when: (s)=>!s.flags["met_sammy"], text: "Behind the crowd, alone at the rail beyond the last bench, a slight boy in a long black coat is brooding at the island: chin down, one eye lost under a black fringe." },
-    { when: (s)=>!s.flags["met_sammy"], text: "The coat is flying straight out behind him like a flag, and one corner of it is feeling its way towards a deck cleat." },
+    { when: (s)=>!s.flags["met_sammy"], text: "The coat is flying straight out behind him like a flag, and one corner of it is feeling its way toward a deck cleat." },
     { when: (s)=>!!s.flags["met_sammy"], show: "sammy" },
-    { when: (s)=>!!s.flags["met_sammy"], text: "Behind the crowd, alone at the rail beyond the last bench, Sammy is brooding at the island, chin down. The coat is flying straight out behind him like a flag, and one corner of it is feeling its way back towards the deck cleat." },
+    { when: (s)=>!!s.flags["met_sammy"], text: "Behind the crowd, alone at the rail beyond the last bench, Sammy is brooding at the island, chin down. The coat is flying straight out behind him like a flag, and one corner of it is feeling its way back toward the deck cleat." },
     { when: (s)=>!s.flags["met_tobias"], show: "tobias" },
     { when: (s)=>!s.flags["met_tobias"], text: "On the middle bench a black-haired boy with a broken nose, hands in his pockets, puts out one boot without turning his head and moves the hem aside. It is done so smoothly that the coat's owner never knows." },
     { when: (s)=>!!s.flags["met_tobias"], show: "tobias" },
@@ -426,7 +426,7 @@ scene("arrival_bow", {
     LEARN("tobias_2"),
     { say: "sammy", alias: "Boy in a long black coat", text: "\"The island —\" Low, slow, ominous. A long pause. \"…is actually quite big, isn't it.\"" },
     LEARN("sammy_habit"),
-    { say: "tobias", alias: "Boy with a broken nose", text: "\"Coat like that wants a minder.\" Quietly, to you and not to him. \"Don't tell him it's got one.\"" },
+    { say: "tobias", alias: "Boy with a broken nose", text: "\"Coat like that wants a bloke minding it.\" Quietly, to you and not to him. \"He ain't to know it's got one.\"" },
     {
       text: "A bell rings somewhere, thin and bright. The deck lurches an inch to starboard as the ship comes round."
     },
@@ -479,7 +479,7 @@ scene("arrival_stairs", {
     {
       text: "Gideon is standing on the bottom step with a single duffel at his feet. It is the first time you have seen him without all four of his cases within arm's reach. He is looking at the island with the controlled attention of a man re-reading a contract."
     },
-    { say: "gideon", alias: "Boy in white gloves", text: "\"Vance.\"" },
+    { say: "gideon", alias: "Boy in white gloves", text: "\"Mr. Vance.\"" },
     { say: "rowan", text: "\"Gideon.\"" },
     {
       say: "gideon",
@@ -502,7 +502,7 @@ scene("arrival_stairs", {
     {
       text: "Gideon is leaning against the rail, immaculate. Four dark leather cases stand at his heels like well-trained dogs."
     },
-    { say: "gideon", alias: "Boy in white gloves", text: "\"Vance. I trust you are rested. The hill is — considerable.\"" },
+    { say: "gideon", alias: "Boy in white gloves", text: "\"Mr. Vance. I trust you are rested. The hill is — considerable.\"" },
     { say: "rowan", text: "\"I'll manage.\"" },
     {
       say: "gideon",
@@ -522,7 +522,7 @@ scene("arrival_stairs", {
     { when: (s)=>!!s.flags["met_gideon"], text: "Gideon has two bruise-colored shadows under his eyes that were not there an hour ago. He stands apart from the others, gloved hands folded. Beside his feet there is a small rucksack, which is not his. It belongs to someone shorter." },
     { when: (s)=>!s.flags["met_gideon"], show: "gideon" },
     { when: (s)=>!s.flags["met_gideon"], text: "The pale boy in the white gloves has two bruise-colored shadows under his eyes that were not there an hour ago. He stands apart from the others, hands folded. Beside his feet there is a small rucksack, which is not his. It belongs to someone shorter." },
-    { say: "gideon", alias: "Boy in white gloves", text: "\"I am told you have an opinion of the outcome, Vance.\"" },
+    { say: "gideon", alias: "Boy in white gloves", text: "\"I am told you have an opinion of the outcome, Mr. Vance.\"" },
     { say: "rowan", text: "\"I think it was a very good game.\"" },
     { say: "gideon", alias: "Boy in white gloves", text: "\"It was a very good game.\"" },
     { text: "He says it like pulling a thread." },
@@ -537,7 +537,7 @@ scene("arrival_stairs", {
     { when: (s)=>!!s.flags["met_gideon"], text: "Gideon is standing on the bottom step with his gloves on and nothing at all in his hands. His four dark cases stand three steps higher, round the feet of a girl who is not looking at them." },
     { when: (s)=>!s.flags["met_gideon"], show: "gideon" },
     { when: (s)=>!s.flags["met_gideon"], text: "The pale boy in the white gloves is standing on the bottom step with nothing at all in his hands. Four dark leather cases stand three steps higher, round the feet of a girl who is not looking at them." },
-    { say: "gideon", alias: "Boy in white gloves", text: "\"Vance.\"" },
+    { say: "gideon", alias: "Boy in white gloves", text: "\"Mr. Vance.\"" },
     { say: "gideon", alias: "Boy in white gloves", text: "\"She attacked on turn one. People do.\" A glance up the stairs, and away again. \"I had rather hoped, this once, that somebody would not.\"" },
     LEARN("gideon_5"),
     { jump: "end_1" },
@@ -550,7 +550,7 @@ scene("arrival_stairs", {
     {
       say: "gideon",
       alias: "Boy in white gloves",
-      text: "\"The second table, Vance. I am told it will be called the Commons Table, and that Miss Al-Sayed has taken the precaution of writing it into the Charter.\" A beat. \"I did not know it was possible to be outflanked by an article.\""
+      text: "\"The second table, Mr. Vance. I am told it will be called the Commons Table, and that Miss Al-Sayed has taken the precaution of writing it into the Charter.\" A beat. \"I did not know it was possible to be outflanked by an article.\""
     },
     {
       add: { aff_gideon: 1 }
@@ -564,7 +564,7 @@ scene("arrival_stairs", {
     { when: (s)=>!!s.flags["met_gideon"], text: "Gideon is standing at the foot of the stairs exactly as he stood at the end of his table, gloves on, hands folded, although the table is now a deck below him. The habit seems to be stronger than the room." },
     { when: (s)=>!s.flags["met_gideon"], show: "gideon" },
     { when: (s)=>!s.flags["met_gideon"], text: "The pale boy in the white gloves is standing at the foot of the stairs exactly as he stood at the end of the card table, hands folded, although the table is now a deck below him. The habit seems to be stronger than the room." },
-    { say: "gideon", alias: "Boy in white gloves", text: "\"Vance.\"" },
+    { say: "gideon", alias: "Boy in white gloves", text: "\"Mr. Vance.\"" },
     { text: "A very small, very formal nod." },
     { say: "gideon", alias: "Boy in white gloves", text: "\"The table remains closed. I find that I am less pleased about it than I expected.\"" },
     { label: "end_1" },
@@ -698,14 +698,14 @@ scene("arrival_stairs", {
     { when: (s)=>!!s.flags["met_anni"], text: "On the step above him Anni is standing, heels together, although there is room to sit. The booklet is open. The red pen has its cap off." },
     { say: "anni", alias: "Girl with a red pen", text: "\"Organized wagering among students. Section nine, paragraph two. I am entering it a second time, because it is happening a second time.\"" },
     LEARN("anni_2", "anni_habit"),
-    { text: "Tomi turns the binder a few degrees towards her, so that she can copy the odds down correctly." },
-    { when: (s)=>!!s.flags["met_anni"], say: "anni", alias: "Girl with a red pen", text: "\"Mr Vance.\" The gray eyes come up for exactly one second. \"Your hood is straight. I am not noting that, either.\"" },
+    { text: "Tomi turns the binder a few degrees toward her, so that she can copy the odds down correctly." },
+    { when: (s)=>!!s.flags["met_anni"], say: "anni", alias: "Girl with a red pen", text: "\"Mr. Vance.\" The gray eyes come up for exactly one second. \"Your hood is straight. I am not noting that, either.\"" },
     { when: (s)=>!(!!s.flags["met_noor"]), jump: "next_16" },
     { say: "noor", text: "\"Rowan.\"" },
     { text: "She does not look up from the Charter, which she is reading as the ship slides in." },
     {
       say: "noor",
-      text: "\"I am on article seven again. Arrival. I find it comforting that there is a rule for it. Clause four: no one may disembark before the gangway. I thought you would like to know.\""
+      text: "\"I am on article twelve again. Arrival. I find it comforting that there is a rule for it. Clause four: no one may disembark before the gangway. I thought you would like to know.\""
     },
     LEARN("noor_1"),
     { say: "rowan", text: "\"Thank you, Noor.\"" },
@@ -1063,7 +1063,7 @@ scene("arrival_stern", {
     { jump: "choiceend_12" },
     { label: "choiceend_12" },
     { when: (s)=>!(!!s.flags["met_jessica"]), jump: "next_17" },
-    { say: "jessica", text: "\"Rowan.\"" },
+    { say: "jessica", text: "\"Mr. Vance.\"" },
     {
       text: "She is the only person on the stern who is not in motion. She stands a little apart, with one ringed hand on the smallest of her caskets, and the gold chain at her throat catching the morning light."
     },

@@ -4,7 +4,7 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 // TOWN RALLY: STATION „auction“ — DIE FISCHAUKTION (Spielgestalter 6./7.12.2026). Kern: 97-rally.js (STORY.rally = RL).
 //   · Festes Ereignis um 18:00 (rl_auction_call im Kern, nach der dritten Murmel): Rowan wird zur Fischhalle gerufen, wo auch er gerade ist.
 //     EINE Chance. Tomasz „Ox“ Wierzbicki versteigert zwei Lose gegen Rally Tokens: (1) eine Kiste mit Karten für die Rallye-Box,

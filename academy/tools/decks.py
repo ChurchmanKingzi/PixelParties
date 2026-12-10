@@ -48,4 +48,15 @@ for k, v in list(D.items()) + list(EXTRA.items()):
     lines += ['', '== SIDE DECK ==', '']
     open(os.path.join(out, 'academy_' + k + '.txt'), 'w', encoding='utf-8').write('\n'.join(lines))
     n += 1
-print(n, 'Decks geschrieben; übersprungen:', skipped)
+# Buddy Decks (Campus Store, buddy-decks.js): je Figur aus cast.CAST mit eigener Deckdatei ein Eintrag, in der Reihenfolge der Bibel.
+# Rowan, der Visitor (guest) und Figuren ohne Datei fehlen. Das Regal hat so viele Plätze, wie diese Liste Einträge hat.
+written = {f[len('academy_'):-4] for f in os.listdir(out) if f.startswith('academy_') and f.endswith('.txt')}
+buddies = []
+for cid in BIBEL['cast']['CAST']:
+    if cid in ('rowan', 'guest') or cid not in written: continue
+    v = D.get(cid) or {}
+    t = open(os.path.join(out, 'academy_' + cid + '.txt'), encoding='utf-8').read()
+    nm = re.search(r'^Name:\s*(.+)$', t, re.M); cv = re.search(r'^Cover:\s*(.+)$', t, re.M)
+    buddies.append({'id': cid, 'deck': nm.group(1).strip() if nm else v.get('name', cid), 'cover': cv.group(1).strip() if cv else ''})
+open(os.path.join(out, 'academy-buddies.json'), 'w', encoding='utf-8').write(json.dumps(buddies, ensure_ascii=False, indent=1) + '\n')
+print(n, 'Decks geschrieben; übersprungen:', skipped, '·', len(buddies), 'Buddy Decks')

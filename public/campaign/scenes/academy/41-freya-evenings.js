@@ -4,7 +4,7 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 // ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 // GESCHLOSSENES MODUL „Freyas Abende“. Story-Autoren müssen diese Datei NICHT lesen. Schnittstelle (nur lesen):
 //   STORY.freya.visits(s) Besuche · nights(s) Nächte · tier(s) Flirt-Stufe 1–3 · slept(s) mindestens eine Nacht · openSecret(s)
@@ -84,11 +84,13 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //   freya_reoffered (in freya_again einmal nach dem Angebot gefragt) · freya_morning_done · freya_said_t2 / freya_said_t3 ·
 //   freya_eased (einmal gebremst, Zuneigung nur beim ersten Mal) · freya_public_done · freya_porch_only ·
 //   freya_open_secret (es ist allgemein bekannt) · freya_nathan_* (siehe freya_nathan).
-//   freya_reask_final (hartes Nein: einmal nachgefragt) · Hilfsflags, die die Szenen selbst wieder löschen: freya_ask_now,
+//   freya_reask_final (hartes Nein: einmal nachgefragt) · freya_ended (Rowan hat es beendet; freya_end) · Hilfsflags, die die Szenen selbst wieder löschen: freya_ask_now,
 //   freya_tonight, freya_reask_yes, freya_open_pub.
 //   Variablen: freya_visits (Zahl aller Besuche), freya_nights (Zahl der Nächte), freya_cap (0 oder 1), freya_reask_no, freya_reask_last
 //   (siehe oben), freya_day (Tag des
-//   letzten Besuchs; ein Besuch pro Abend).
+//   letzten Besuchs; ein Besuch pro Abend), freya_night_day (Tag/Abend der letzten gemeinsamen Nacht; gelesen von
+//   STORY.romance.freyaNow in 42c-sunny-route.js: „schläft Rowan aktuell mit Freya?“, Abstand FREYA_GAP = 7 Tage), freya_ended_day
+//   (Tag, an dem Rowan es beendet hat; ebenfalls freyaNow), freya_ends (wie oft beendet; FE_BACK, siehe „ROWAN BEENDET ES“).
 // Ton: Abends ist Freya ausgesprochen flirty, aber nie drängend; jedes Nein wird sofort und freundlich angenommen und gibt
 //   eher Zuneigung. Sex nur angedeutet (Einwilligung ausdrücklich an der Tür, Abblende, Morgen danach). Casual, nicht
 //   romanceable: sie sagt es selbst (Besuch 1 Ende, Einladung, Morgen, Stufe 2/3). Nächte geben KEINE Zuneigung.
@@ -99,6 +101,30 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //   committed, sagt sie es einmal selbst (freya_step_back, Flag freya_stepped_back) und neckt danach mit Blick auf das Date
 //   (FBACK-Zeilen in freya_again). Ohne Route (romance_none) ist sie weiter casual spielbar; am Mixer kann der Strang mit
 //   einer ausdrücklichen Einladung richtig losgehen (bf_dance_freya in 52b-mixer-dance.js).
+//   Späte Route Sunny (42c-sunny-route.js, ab Tag 20): nur, wenn die letzte Nacht mit Freya mindestens eine Woche zurückliegt
+//   (freya_night_day); danach gilt FHOLD wie bei den anderen Routen, und freya_step_back spricht ohne Mixer.
+// ROWAN BEENDET ES (freya_end, O-067; Spielgestalter 9.12.2026: „Rowan sollte die Freya-Sache beenden können, mit unique Szenen je
+//   weiter man mit ihr ist“; ihre Szenen leichtfüßig und flirty, nicht tief und problematisch): Option „Tell her you want to end it.“
+//   in freya_again, nur wenn es etwas zu beenden gibt (FE_OK: Besuche/Flirt, Kuss oder Nächte; nicht nach freya_declined/_friends ohne
+//   Nacht, das ist schon Freundschaft). Auch mit Route oder offener Kandidatin (FHOLD): dann „I'm with somebody now“ (committed) bzw.
+//   „There's somebody I like“; mit freya_stepped_back verweist sie auf ihre eigenen Regeln von der Stufe. Rowan nennt den Grund
+//   (Route / jemand anderes / Freunde / kein Grund, je +1) oder zieht zurück („It'll keep“: nichts passiert). Fassungen nach Stand
+//   (FE_* wie FF_* in 55-first-friday.js): (a) nur Besuche/Flirt: Achselzucken, Toast „the shortest affair on the island“; (b) Kuss:
+//   „exactly the right size … the whole size“, gute Kurzgeschichte; (c) Nächte, heimlich: „the standing offer sits down“, Hedda zählt
+//   ihn nicht mehr zu den Möwen (nur wenn sie es weiß), der Kaffee um sechs bleibt; (d) Nächte, offen bekannt: durchs Fenster nimmt
+//   Trixie ihn vom Honig-Dienstplan („Can he stay on as a guest?“), Hedda darf wieder drinnen schlafen, die Reihe hört es beim
+//   Abendessen von Freya. Fehlgriff danach: „Are you sure you're all right?“ (−1, freya_dislike_3). Freya hat das letzte Wort
+//   („Goodnight, friend Rowan …“). Setzt freya_ended, vars.freya_ended_day (gelesen: R.freyaNow in 42c-sunny-route.js) und
+//   vars.freya_ends (Zahl der Enden).
+//   DANACH (FEND): Stufe 1 (FTIER), kein Nachfragen (FREASK), keine Nacht-Angebote, kein Kuss/keine Einladung (Besuch 2/3 entfallen),
+//   eigene Begrüßung als Freundin („Friend Rowan … You will notice I am not flirting“); freya_public/freya_open laufen nicht mehr
+//   (brauchen Stufe ≥ 2). Am First Friday (55) gilt sie als FF_FN (Freunde, an der Tür kein Hereinbitten); am Mixer (52b) nur ein
+//   Tanz; tagsüber eine Pool-Zeile in 93-talk-g1.js („Still friends, still fine, still far too hot“). Komplimente macht sie weiter
+//   (so sagt sie guten Abend), Hände, Küsse, Türen nicht.
+//   WIEDER AUFLEBEN (FE_BACK): Freya fragt nie danach. Rowan kann es EINMAL selbst zurücknehmen („About ending it. I think I've
+//   changed my mind.“), ab dem Abend nach dem Ende und ohne Route/Kandidatin; sie erlaubt es („I do not do thirds“), aber erst ab dem
+//   nächsten Abend. Das löscht freya_ended; der alte Stand (Kuss, Nächte, Stufe) gilt wieder. Ein zweites Ende ist endgültig
+//   (vars.freya_ends ≥ 2: kein FE_BACK mehr).
 // Offen für den Autor: Freyas „eine Regel“ (Bibel) bleibt unberührt; Dmitri/Josie/Tobias-Bezüge erst ab ihren Tagen.
 
 const FALIAS = { hedda: "Girl with a petition", trixie: "Girl in a striped shirt", odalys: "Woman with a wooden spoon" };
@@ -108,9 +134,19 @@ const FBACK = (s)=>!!(STORY.romance && STORY.romance.committed(s));
 // Ein anderes Mädchen ist im Spiel (Route committed oder Kandidatin noch offen): flirten ja, körperlich nie.
 const FHOLD = (s)=>FBACK(s) || !!(STORY.romance && STORY.romance.candidate(s) && !STORY.romance.none(s));
 const FDATE = (s)=>(STORY.romance && STORY.romance.NAME[STORY.romance.route(s)]) || "your date";
+// Rowan hat es beendet (freya_end, siehe Kopfkommentar „ROWAN BEENDET ES“); wieder aufgelebt heißt: Flag gelöscht.
+const FEND = (s)=>!!s.flags["freya_ended"];
+// Stand für die Abschiedsszene (wie FF_* in 55-first-friday.js): Nächte (offen bekannt) · Kuss · nur Besuche/Flirt · abgelehnt.
+const FE_S = (s)=>!!s.flags["freya_slept"], FE_O = (s)=>FE_S(s) && !!s.flags["freya_open_secret"];
+const FE_N = (s)=>!FE_S(s) && !!(s.flags["freya_declined"] || s.flags["freya_friends"]);
+const FE_K = (s)=>!FE_S(s) && !FE_N(s) && !!s.flags["freya_kissed"];
+const FE_V = (s)=>!FE_S(s) && !FE_N(s) && !FE_K(s) && FVIS(s) > 0;
+const FE_OK = (s)=>!FEND(s) && (FE_S(s) || FE_K(s) || FE_V(s));
+// Wieder aufleben: nur auf Rowans eigenes Wort, ab dem Abend nach dem Ende, ohne Route, und nur einmal (vars.freya_ends < 2).
+const FE_BACK = (s)=>FEND(s) && !FHOLD(s) && (s.vars["freya_ends"]||0) < 2 && (s.vars["freya_ended_day"]||0) < s.day;
 // Flirt-Stufe 1–3 (siehe Kopfkommentar).
 const FTIER = (s)=>{
-  if (FHOLD(s)) return 1;
+  if (FHOLD(s) || FEND(s)) return 1;
   if (!s.flags["freya_slept"] && (s.flags["freya_declined"] || s.flags["freya_friends"])) return 1;
   const p = FVIS(s) + 2 * FNIGHTS(s), t = p >= 11 ? 3 : p >= 6 ? 2 : 1, cap = s.vars["freya_cap"]||0;
   return cap ? Math.min(t, cap) : t;
@@ -125,7 +161,7 @@ const FOPEN = (s)=>!s.flags["freya_open_secret"] && !!s.flags["freya_slept"] && 
 // Fragt sie heute (unter Freunden) nach, ob er es sich anders überlegt hat? (siehe Kopfkommentar)
 const FRLAST = (s)=>(s.vars["freya_reask_last"] === undefined ? 3 : s.vars["freya_reask_last"]), FRNO = (s)=>s.vars["freya_reask_no"]||0;
 const FREASK = (s)=>{
-  if (FHOLD(s)) return false;
+  if (FHOLD(s) || FEND(s)) return false;
   if (s.flags["freya_slept"] || s.flags["freya_friends"] || FVIS(s) - FRLAST(s) < 3) return false;
   if (s.flags["freya_not_yet"]) return FRNO(s) < 3;
   if (s.flags["freya_declined"]) return !s.flags["freya_reask_final"] && FVIS(s) >= 9;
@@ -147,8 +183,9 @@ scene("freya_evening", {
     // Besuch 1 ist reines Gespräch und läuft auch bei einer Route; Kuss (2) und Einladung (3) nicht (FHOLD).
     { when: (s)=>!s.flags["freya_v1"], jump: "v1" },
     { when: (s)=>FBACK(s) && !s.flags["freya_stepped_back"], jump: "back" },
-    { when: (s)=>!FHOLD(s) && !s.flags["freya_v2"], jump: "v2" },
-    { when: (s)=>!FHOLD(s) && !s.flags["freya_invited"], jump: "v3" },
+    // nach freya_end (Rowan hat es beendet): kein Kuss, keine Einladung mehr
+    { when: (s)=>!FHOLD(s) && !FEND(s) && !s.flags["freya_v2"], jump: "v2" },
+    { when: (s)=>!FHOLD(s) && !FEND(s) && !s.flags["freya_invited"], jump: "v3" },
     { scene: "freya_again" },
     { end: true },
     { label: "back" },
@@ -239,8 +276,8 @@ scene("freya_visit1", {
       { text: "Take the glass.", steps: [
         { text: "It smells of aniseed and goes down like a lit match." },
         { say: "rowan", text: "\"What *is* that?\"" },
-        { say: "freya", text: "\"Something from home. It tastes of liquorice and bad decisions. Only the liquorice is guaranteed.\"" },
-        NOTE("freya", "Drinks something clear from home that smells of aniseed: \"liquorice and bad decisions\", she says."),
+        { say: "freya", text: "\"Something from home. It tastes of licorice and bad decisions. Only the licorice is guaranteed.\"" },
+        NOTE("freya", "Drinks something clear from home that smells of aniseed: \"licorice and bad decisions\", she says."),
         LEARN("freya_x_aniseed_spirit"),
       ] },
       { text: "\"Water for me, if there's any going.\"", steps: [
@@ -492,7 +529,7 @@ scene("freya_visit3", {
     { say: "hedda", alias: FALIAS.hedda, text: "\"We're out till dawn. Freya's round the back.\" A narrow, assessing look, which has a long way to travel upwards. \"She's had one glass. I counted.\"" },
     NOTE("hedda", "Keeps count of how many glasses Freya has had."),
     LEARN("hedda_x_minds_freya"),
-    { say: "trixie", alias: FALIAS.trixie, text: "\"There's water by your bunk, Freya!\" she bellows at the bungalow, and off they go towards the Bonfire Pit, the sheet flapping between them like a flag of surrender." },
+    { say: "trixie", alias: FALIAS.trixie, text: "\"There's water by your bunk, Freya!\" she bellows at the bungalow, and off they go toward the Bonfire Pit, the sheet flapping between them like a flag of surrender." },
     NOTE("trixie", "Leaves a glass of water by Freya's bunk."),
     LEARN("trixie_x_minds_freya"),
     { bg: "commons_shore" },
@@ -584,7 +621,8 @@ scene("freya_night", {
         { say: "rowan", text: "\"Yes.\"" },
         { say: "freya", text: "\"Good.\" And there is the grin, all of it, the whole cool arrangement melting at once. \"Then come in, and mind Trixie's boots.\"" },
         { flag: "freya_slept" },
-        { add: { freya_nights: 1 } }
+        { add: { freya_nights: 1 } },
+        { run: (s)=>{ s.vars["freya_night_day"] = s.day; } }
       ] },
       { text: "\"…Actually — not tonight. Sorry.\"", steps: [
         { say: "rowan", text: "\"…Actually — not tonight. Sorry.\"" },
@@ -791,7 +829,8 @@ scene("freya_nathan", {
       { text: "\"That's the right order. Thanks, Nathan.\"", steps: [
         { say: "rowan", text: "\"That's the right order. Thanks, Nathan.\"" },
         { when: (s)=>!!(s.flags["nathan_tell_beat"] && s.flags["nathan_read_list"]), say: "nathan", text: "\"This is a REAL one.\" Both hands over his mouth, muffled. \"Not like the Wildcard. That one lasted eleven people, and then it was just true.\"" },
-        { when: (s)=>!(s.flags["nathan_tell_beat"] && s.flags["nathan_read_list"]), say: "nathan", text: "\"This is a REAL secret.\" Both hands over his mouth, muffled. \"I've never had a real one. I've had a surprise party, once, and I told the person.\"" },
+        { when: (s)=>!(s.flags["nathan_tell_beat"] && s.flags["nathan_read_list"]) && !s.flags["nathan_inked"], say: "nathan", text: "\"This is a REAL secret.\" Both hands over his mouth, muffled. \"I've never had a real one. I've had a surprise party, once, and I told the person.\"" },
+        { when: (s)=>!(s.flags["nathan_tell_beat"] && s.flags["nathan_read_list"]) && !!s.flags["nathan_inked"], say: "nathan", text: "\"This is a REAL secret.\" Both hands over his mouth, muffled. \"The Wildcard was my first one, and I kept it the whole boat. This is my SECOND. I'm basically a vault now.\"" },
         NOTE("nathan", "Has never kept a real secret before; he once told somebody about their own surprise party."),
         LEARN("nathan_x_bad_with_secrets"),
         { say: "nathan", text: "\"This one stays in bungalow 7. Baylee, it stays in bungalow 7.\"" },
@@ -842,9 +881,14 @@ scene("freya_again", {
     { when: (s)=>FV(0)(s) && FT(3)(s), text: "Hedda is on the porch, eating a carrot with great moral force. Trixie is under the eaves, talking to the bee hotel. Freya sits up the moment she sees you." },
     { when: (s)=>FV(0)(s) && FT(3)(s), ...LEARN("hedda_2", "trixie_1") },
     // Begrüßung nach Stand
-    { when: (s)=>!!s.flags["freya_slept"] && FTIER(s) < 3, say: "freya", text: "\"Rowan.\" She makes room, easy as anything. \"Sit. Nothing to report. It is my favorite kind of evening.\"" },
-    { when: (s)=>!s.flags["freya_slept"] && !!(s.flags["freya_declined"] || s.flags["freya_friends"]), say: "freya", text: "\"Friend Rowan. Sit. I have saved you the end without the splinter.\"" },
-    { when: (s)=>!s.flags["freya_slept"] && !s.flags["freya_declined"] && !s.flags["freya_friends"] && FTIER(s) < 3, say: "freya", text: "\"Rowan. Sit. The step has missed you. I have mentioned this to nobody.\"" },
+    { when: (s)=>!FEND(s) && !!s.flags["freya_slept"] && FTIER(s) < 3, say: "freya", text: "\"Rowan.\" She makes room, easy as anything. \"Sit. Nothing to report. It is my favorite kind of evening.\"" },
+    { when: (s)=>!FEND(s) && !s.flags["freya_slept"] && !!(s.flags["freya_declined"] || s.flags["freya_friends"]), say: "freya", text: "\"Friend Rowan. Sit. I have saved you the end without the splinter.\"" },
+    { when: (s)=>!FEND(s) && !s.flags["freya_slept"] && !s.flags["freya_declined"] && !s.flags["freya_friends"] && FTIER(s) < 3, say: "freya", text: "\"Rowan. Sit. The step has missed you. I have mentioned this to nobody.\"" },
+    // nach freya_end: Freundschaft, und es ist alles gut (wechselt mit der Besuchszahl)
+    { when: (s)=>FEND(s) && FV(1)(s), say: "freya", text: "\"Friend Rowan.\" She shifts up without being asked. \"You will notice I am not flirting. I am finding it very easy, which is a little insulting.\"" },
+    { when: (s)=>FEND(s) && FV(2)(s), say: "freya", text: "\"There he is.\" The ordinary grin, the daytime one. \"Sit. We are fine. You have a face that keeps checking, and it can stop.\"" },
+    { when: (s)=>FEND(s) && FV(0)(s), say: "freya", text: "\"Friend Rowan. Water's in the jug, the step is warm, and Hedda has a new petition. Sit; you can sign it or argue.\"" },
+    { when: FEND, ...NOTE("freya", "Since he ended it, she greets him as a friend on the step, easily; nothing between them has gone sour.") },
     // Stufe 1: necken
     { when: (s)=>FT(1)(s) && FV(1)(s), say: "freya", text: "\"Hedda has a new petition. It is against me; apparently I sing on the back steps.\" She considers this. \"I signed it. It is a fair petition.\"" },
     { when: (s)=>FT(1)(s) && FV(1)(s), ...NOTE("hedda", "Started a petition against Freya singing on the back steps; Freya signed it.") },
@@ -888,7 +932,7 @@ scene("freya_again", {
     { when: (s)=>FREASK(s) && !!s.flags["freya_declined"] && !s.flags["freya_not_yet"], say: "freya", text: "\"Once, and then never again, I promise: are you still a no? It is allowed. It was a very good no.\" She is already reaching for the bottle." },
     { when: (s)=>FREASK(s) && !!s.flags["freya_not_yet"] && FRNO(s) === 0, say: "freya", text: "\"Weather report, Rowan. Is it still 'not tonight', or has the wind turned?\" Light and easy, already half turned back to the sea." },
     { when: (s)=>FREASK(s) && !!s.flags["freya_not_yet"] && FRNO(s) === 1, say: "freya", text: "\"I ask now and then, so that you never have to be the one who brings it up.\" A small shrug. \"Anything changed? No is still a perfectly good word.\"" },
-    { when: (s)=>FREASK(s) && !!s.flags["freya_not_yet"] && FRNO(s) >= 2, say: "freya", text: "She tips her glass towards the bungalow door, eyebrows up, a question with no weight on it at all. \"Hm? Or no?\"" },
+    { when: (s)=>FREASK(s) && !!s.flags["freya_not_yet"] && FRNO(s) >= 2, say: "freya", text: "She tips her glass toward the bungalow door, eyebrows up, a question with no weight on it at all. \"Hm? Or no?\"" },
     { when: FREASK, choice: [
       { text: "\"Not any more. Yes.\"", steps: [
         { say: "rowan", text: "\"Not any more. Yes.\"" },
@@ -913,17 +957,17 @@ scene("freya_again", {
         { text: "Somewhere in the middle of it you notice that this is one of the easier hours of your week." },
         { time: 30 }
       ] },
-      { text: "\"Is that standing offer still standing?\"", when: (s)=>!!s.flags["freya_slept"] && !FHOLD(s), steps: [
+      { text: "\"Is that standing offer still standing?\"", when: (s)=>!!s.flags["freya_slept"] && !FHOLD(s) && !FEND(s), steps: [
         { say: "rowan", text: "\"Is that standing offer still standing?\"" },
         { scene: "freya_night_again" }
       ] },
-      { text: "\"That offer of yours. Does it keep?\"", when: (s)=>!FHOLD(s) && !s.flags["freya_slept"] && !s.flags["freya_reoffered"] && FRLAST(s) !== FVIS(s) && !!(s.flags["freya_not_yet"] || s.flags["freya_declined"]), steps: [
+      { text: "\"That offer of yours. Does it keep?\"", when: (s)=>!FHOLD(s) && !FEND(s) && !s.flags["freya_slept"] && !s.flags["freya_reoffered"] && FRLAST(s) !== FVIS(s) && !!(s.flags["freya_not_yet"] || s.flags["freya_declined"]), steps: [
         { say: "rowan", text: "\"That offer of yours. Does it keep?\"" },
         { flag: "freya_reoffered" },
         { say: "freya", text: "\"It keeps.\" She looks at her glass, which is her first, and pushes it a little away along the step. \"Tonight? Or are you only asking?\"" },
         { flag: "freya_ask_now" }
       ] },
-      { text: "\"I said I might change my mind. I have.\"", when: (s)=>!FHOLD(s) && !s.flags["freya_slept"] && !s.flags["freya_reoffered"] && !!s.flags["freya_door_open"] && !s.flags["freya_not_yet"] && !s.flags["freya_declined"], steps: [
+      { text: "\"I said I might change my mind. I have.\"", when: (s)=>!FHOLD(s) && !FEND(s) && !s.flags["freya_slept"] && !s.flags["freya_reoffered"] && !!s.flags["freya_door_open"] && !s.flags["freya_not_yet"] && !s.flags["freya_declined"], steps: [
         { say: "rowan", text: "\"I said I might change my mind. I have.\"" },
         { flag: "freya_reoffered" },
         { say: "freya", text: "\"Have you.\" She sits up, interested, and not in the least surprised, and pushes her glass a little away along the step." },
@@ -941,11 +985,23 @@ scene("freya_again", {
         { text: "And she keeps her word, all evening, with the air of somebody enjoying a new and difficult sport." },
         { time: 30 }
       ] },
-      { text: "\"You've been very well-behaved lately. You don't have to be.\"", when: (s)=>(s.vars["freya_cap"]||0) > 0, steps: [
+      { text: "\"You've been very well-behaved lately. You don't have to be.\"", when: (s)=>!FEND(s) && (s.vars["freya_cap"]||0) > 0, steps: [
         { say: "rowan", text: "\"You've been very well-behaved lately. You don't have to be.\"" },
         { set: { freya_cap: 0 } },
         { say: "freya", text: "\"Oh, good.\" Enormous relief. \"It was very bad for my health.\" And the grin comes back, all of it, aimed straight at you." },
         { time: 30 }
+      ] },
+      // Rowan beendet es (freya_end); danach höchstens einmal: es wieder aufleben lassen (FE_BACK)
+      { text: "Tell her you want to end it.", when: FE_OK, steps: [
+        { scene: "freya_end" }
+      ] },
+      { text: "\"About ending it. I think I've changed my mind.\"", when: FE_BACK, steps: [
+        { say: "rowan", text: "\"About ending it. I think I've changed my mind.\"" },
+        { say: "freya", text: "\"Have you.\" She sits up, interested, and not in the least surprised. \"Sequels are usually worse. I shall allow this one, because you go red so well.\"" },
+        { say: "freya", text: "\"Once, Rowan. End it again and it stays ended; I do not do thirds.\" She corks the bottle. \"And not tonight. A sequel wants a fresh evening.\"" },
+        NOTE("freya", "When he took his ending back, she allowed it once, from the next evening on: \"I do not do thirds.\""),
+        { unflag: "freya_ended" },
+        { time: 20 }
       ] },
       { text: "\"Just passing. Goodnight, Freya.\"", steps: [
         { say: "rowan", text: "\"Just passing. Goodnight, Freya.\"" },
@@ -988,7 +1044,8 @@ scene("freya_night_again", {
       { text: "\"Yes.\"", steps: [
         { say: "rowan", text: "\"Yes.\"" },
         { flag: "freya_tonight" },
-        { add: { freya_nights: 1 } }
+        { add: { freya_nights: 1 } },
+        { run: (s)=>{ s.vars["freya_night_day"] = s.day; } }
       ] },
       { text: "\"Actually — just the step tonight.\"", steps: [
         { say: "rowan", text: "\"Actually — just the step tonight.\"" },
@@ -1132,5 +1189,123 @@ scene("freya_open", {
     { when: (s)=>!!s.flags["freya_nathan_secret"], say: "baylee", text: "\"It's a good book.\"" },
     { unflag: "freya_open_pub" },
     NOTE("freya", "Everyone on the Commons knows he sleeps over at bungalow 2 sometimes. Freya could not be less bothered.")
+  ]
+});
+
+
+// ───────────────────────── Rowan beendet es (O-067) ─────────────────────────
+// Aus freya_again (Option „Tell her you want to end it.“, nur mit FE_OK). Rowan nennt einen Grund (oder zieht zurück, dann bleibt
+// alles beim Alten); Freya antwortet auf den Grund, dann je nach Stand eine eigene Fassung: nur Flirt/Besuche (Achselzucken und
+// Toast), Kuss (Kurzgeschichte), heimliche Nächte (das stehende Angebot „setzt sich“, Kaffee bleibt), offen bekannte Nächte (Trixie
+// streicht ihn vom Honig-Dienstplan, Hedda darf wieder drinnen schlafen). Zum Schluss Rowans Nachsatz und Freyas letztes Wort.
+// Setzt freya_ended, vars.freya_ended_day (gelesen: R.freyaNow in 42c-sunny-route.js) und vars.freya_ends (Zahl der Enden; FE_BACK).
+scene("freya_end", {
+  steps: [
+    { text: "You turn round on the step to face her properly, which on this step is not easy. Freya notices. She notices anything that changes on her step." },
+    { when: (s)=>!(s.vars["freya_ends"]||0), say: "freya", text: "\"That is a face with an announcement in it.\" She leans back on her elbows. \"Go on. I take everything lying down; it saves time.\"" },
+    { when: (s)=>(s.vars["freya_ends"]||0) > 0, say: "freya", text: "\"I know that face. I have seen it once before, on this step.\" She leans back on her elbows. \"Go on. The second time is always shorter.\"" },
+    { choice: [
+      { text: "\"I'm with somebody now. This has to stop.\"", when: (s)=>FBACK(s), steps: [
+        { say: "rowan", text: "\"I'm with somebody now. This has to stop.\"" },
+        { when: (s)=>!!s.flags["freya_stepped_back"], say: "freya", text: (s)=>"\"" + FDATE(s) + ". I know; I said it first, on this step. But it is good manners to say it back, and you have them.\"" },
+        { when: (s)=>!s.flags["freya_stepped_back"], say: "freya", text: (s)=>"\"" + FDATE(s) + ".\" Not a question. \"Good. I like a man who shuts one door before he walks through the next.\"" },
+        { say: "freya", text: "\"Most people try to hold both doors open with their feet. It is very bad for the feet.\"" },
+        AFF("freya", 1, "Shut one door first")
+      ] },
+      { text: "\"There's somebody I like. I want to be free for that.\"", when: (s)=>!FBACK(s), steps: [
+        { say: "rowan", text: "\"There's somebody I like. I want to be free for that.\"" },
+        { say: "freya", text: "\"Then go and be free at them. Loudly. Being free quietly is a waste of a good evening.\"" },
+        { say: "freya", text: "\"And do not tell me who. Hedda will know by the weekend, and then so will I.\"" },
+        AFF("freya", 1, "Told me before, not after")
+      ] },
+      { text: "\"I'd like us to be friends. Just friends.\"", steps: [
+        { say: "rowan", text: "\"I'd like us to be friends. Just friends.\"" },
+        { say: "freya", text: "\"Friends.\" She tries the word out, and it seems to fit. \"I have a few. They are the people who see me at seven in the morning and stay anyway. You will do.\"" },
+        AFF("freya", 1, "Asked to stay friends")
+      ] },
+      { text: "\"No big reason. I just want to stop.\"", hint: "Honest", steps: [
+        { say: "rowan", text: "\"No big reason. I just want to stop.\"" },
+        { say: "freya", text: "\"No reason. Good.\" Level, and pleased. \"Reasons only make people argue with them, and I am far too comfortable to argue.\"" },
+        LEARN("freya_like_1"),
+        AFF("freya", 1, "Said it plainly")
+      ] },
+      { text: "\"…Never mind. It'll keep.\"", steps: [
+        { say: "rowan", text: "\"…Never mind. It'll keep.\"" },
+        { say: "freya", text: "\"Then it keeps.\"" },
+        { text: "She does not ask what it was. She never digs; she only waits, and she is very good at waiting." },
+        { time: 15 },
+        { end: true }
+      ] }
+    ] },
+    { flag: "freya_ended" },
+    { run: (s)=>{ s.vars["freya_ended_day"] = s.day; s.vars["freya_ends"] = (s.vars["freya_ends"]||0) + 1; } },
+    TELL("freya", "rowan_x_ended_freya"),
+    { when: FE_O, jump: "open" },
+    { when: FE_S, jump: "nights" },
+    { when: FE_K, jump: "kiss" },
+    // (a) nur Flirt und Besuche: ein Achselzucken und ein Toast
+    { say: "freya", text: "\"End what?\" Genuinely curious. \"I flirt, and you go red. That is not a thing, Rowan. That is weather, and you are allowed to come in out of it.\"" },
+    { text: "She shrugs, with one shoulder, which is all the matter needs. Then she lifts her glass at the cove." },
+    { say: "freya", text: "\"To the shortest affair on the island. It never started, so it cannot possibly go wrong.\"" },
+    NOTE("freya", "When he said he wanted to stop the flirting, she shrugged and drank to \"the shortest affair on the island\"."),
+    { jump: "after" },
+    // (b) geküsst
+    { label: "kiss" },
+    { say: "freya", text: "\"One kiss, on a step, by a jam jar.\" She holds up a single finger, like a tally. \"I said it was exactly the right size. I did not know it was the whole size.\"" },
+    { say: "freya", text: "\"That is fine. Where I am from, a good short story beats a bad long one. The winters are long enough already.\"" },
+    { text: "She tips her glass to you, an inch, the way you greet somebody across a crowded room." },
+    NOTE("freya", "When he ended it after one kiss, she called it a good short story: \"exactly the right size\" turned out to be the whole size."),
+    { jump: "after" },
+    // (c) gemeinsame Nächte, heimlich
+    { label: "nights" },
+    { text: "Freya considers this for exactly as long as it takes to finish her glass, which, for her, is not long." },
+    { say: "freya", text: "\"Then the standing offer sits down.\" The faintest gleam. \"It was a good offer. A short bunk, an excellent blanket, and nobody to tell, because nobody knew.\"" },
+    { when: (s)=>HEARD(s, "hedda", "rowan_x_slept_with_freya"), say: "freya", text: "\"Nearly nobody. Hedda will have to stop counting you with the gulls. She will miss it; it was her favorite number.\"" },
+    { say: "freya", text: "\"The coffee stays. If you pass at six, there is a cup in the flask for a friend. It is only the bunk that has retired.\"" },
+    NOTE("freya", "When he ended their nights, she retired the standing offer with a straight face and kept the morning coffee for him, as a friend."),
+    { jump: "after" },
+    // (d) gemeinsame Nächte, offen bekannt: die Reihe weiß es, also erfährt Bungalow 2 es sofort
+    { label: "open" },
+    { show: ["trixie", "hedda"] },
+    { text: "Above you, the window of bungalow 2 is open. It is always open; Hedda believes in air." },
+    { text: "Freya does not lower her voice by a single degree." },
+    { say: "freya", text: "\"Trixie. Take him off the honey rota.\"" },
+    { text: "Trixie's head appears at the sill, upside down, for reasons of her own." },
+    { say: "trixie", alias: FALIAS.trixie, text: "\"Aww! Can he stay on as a guest? Guests get honey too. It's in the rules. I wrote the rules.\"" },
+    { say: "hedda", alias: FALIAS.hedda, text: "\"I would like it MINUTED,\" says a voice behind her, \"that I may now sleep INSIDE.\"" },
+    { say: "freya", text: "\"Minuted, Hedda.\" Then, to you, entirely unbothered: \"The row hears it from me at supper. You will come out of it very handsome. I give excellent reviews.\"" },
+    WITNESS(["hedda", "trixie"], "rowan_x_ended_freya"),
+    { text: "The window bangs shut on Trixie asking whether anybody's heart is broken, and Hedda answering, firmly, that it is a ROTA." },
+    { exit: ["trixie", "hedda"] },
+    NOTE("freya", "When he ended it, she had Trixie take him off the honey rota through the window, and promised the row a flattering version at supper."),
+    // alle: wie es jetzt ist, Rowans Nachsatz, Freyas letztes Wort
+    { label: "after" },
+    { when: (s)=>!FE_V(s) && !!s.flags["freya_stepped_back"], say: "freya", text: "\"The rules are the ones I gave you on this step: no hands, no doors. Only now they are yours as well as mine.\"" },
+    { when: (s)=>!FE_V(s) && !s.flags["freya_stepped_back"], say: "freya", text: (s)=>"\"So that nobody has to wonder: compliments, yes. I give those to the fishmonger. " + (FE_S(s) ? "Hands, doors and my bunk" : "Hands and kisses") + ", no.\"" },
+    { choice: [
+      { text: "\"Still friends, then?\"", steps: [
+        { say: "rowan", text: "\"Still friends, then?\"" },
+        { say: "freya", text: "\"Obviously. Friends are the people who come up the step anyway. You will come up the step anyway; I know your feet.\"" }
+      ] },
+      { text: "\"Are you sure you're all right?\"", steps: [
+        { say: "rowan", text: "\"Are you sure you're all right?\"" },
+        { say: "freya", text: "\"Rowan.\" Level. \"Do not tuck me in. I have been let down gently before, by better men and one reindeer.\"" },
+        { say: "freya", text: "\"I was fine before you came up the path, and I shall be fine at breakfast. Ask me something interesting.\"" },
+        LEARN("freya_dislike_3"),
+        AFF("freya", -1, "Handled me like glass")
+      ] },
+      { text: "Say nothing. Sit with her a while.", steps: [
+        { text: "You sit. The cove breathes in and out. After a while she starts a long story about a goat she once owed money to, which is how you know it is fine." }
+      ] }
+    ] },
+    { when: (s)=>KNOWS(s, "freya_x_unread_ending") && (s.vars["freya_ends"]||0) < 2, say: "freya", text: "\"You know I never read the end of a thing.\" A glint, over the glass. \"I read this one all the way through. It was a good ending. I may even keep the book.\"" },
+    { when: (s)=>(s.vars["freya_ends"]||0) >= 2, say: "freya", text: "\"And this one stays ended. No thirds. I keep my own rules; it is the only tidy thing about me.\"" },
+    { when: FE_V, say: "freya", text: "\"Goodnight, friend Rowan. Come up the step when you like. I shall still say you have a good jaw; that is not flirting, it is a public service.\"" },
+    { when: FE_K, say: "freya", text: "\"Goodnight, friend Rowan. If anybody asks, it was a very good kiss and a very good ending. I shall say both. I only say true things.\"" },
+    { when: (s)=>FE_S(s) && !FE_O(s), say: "freya", text: "\"Goodnight, friend Rowan. You were very good company in a very short bunk. I say it once, plainly, so it counts, and then never again.\"" },
+    { when: FE_O, say: "freya", text: "\"Goodnight, friend Rowan. Tomorrow at supper I shall pass you the bread like a perfectly ordinary person, and the whole table will be disappointed.\"" },
+    LEARN("freya_x_takes_endings"),
+    NOTE("freya", "He ended it himself, to her face. She took it the way she takes a plain no: at once, with a joke, and kept him as a friend."),
+    { time: 30 }
   ]
 });

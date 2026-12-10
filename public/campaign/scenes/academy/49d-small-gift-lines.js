@@ -132,10 +132,10 @@ STORY.smallGift.lines["sammy"] = {
   thing: ["\"I got you something.\" In his ordinary voice: \"Thanks for saying hi, by the way. People don't, much.\""]
 };
 STORY.smallGift.lines["tobias"] = {
-  card:  ["\"Spare. Worth a few coins on the binder. Worth more to you.\" He hands it over without fuss."],
-  coins: ["\"Here. Coins go where they're needed. That's just economics.\"",
-          "\"Coins. I've priced what you're carrying, and you're carrying nothing. Take these.\""],
-  thing: ["\"This is for you.\" He weighs it in his hand first. \"Cheap. Good, though.\""]
+  card:  ["\"Spare. Ain't worth more than a few coins on the binder. Worth more to you.\" He hands it over without fuss."],
+  coins: ["\"Here. Coins go where they're needed. Ain't charity. Just economics.\"",
+          "\"Coins. I've priced what you're carrying, and you're skint. Take these.\""],
+  thing: ["\"This is for you.\" He weighs it in his hand first. \"Cheap. Dead good, though.\""]
 };
 STORY.smallGift.lines["dmitri"] = {
   card:  ["\"I have two. My deck needs one.\" He hands over the other. \"That is all the arithmetic required.\"",
@@ -205,7 +205,7 @@ STORY.smallGift.lines["eloise"] = {
   thing: ["\"I saw this and it was your color. I don't know what your color is yet.\" She tilts her head. \"This, I think.\""]
 };
 STORY.smallGift.lines["noor"] = {
-  card:  ["\"To be precise — I have one more copy than I need.\" She hands it over. \"Now you have exactly one.\"",
+  card:  ["\"I have one more copy than I need.\" She hands it over. \"Now you have exactly one.\"",
          "\"I have a spare copy. Giving it to you breaks no rule I know of.\" A dry look. \"I know most of them.\""],
   coins: ["\"These are yours. There is no condition attached; I checked my own wording.\""],
   thing: ["\"I bought this for you. I have decided the matter is settled.\""]
