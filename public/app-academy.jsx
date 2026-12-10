@@ -405,6 +405,7 @@ function AcademyScreen() {
           arena: typeof m.arena === 'string' ? m.arena : null,   // Kampffeld des Duells (Ort der Szene, academy/src/game-bridge.js)
           sleeve: typeof m.sleeve === 'string' ? m.sleeve : null,   // in der Academy gesammelte und gewählte Sleeve (Server prüft den Spielstand)
           drinkFx: (m.drinkFx && typeof m.drinkFx === 'object') ? { mulligans: Number(m.drinkFx.mulligans) || 0, peek: m.drinkFx.peek === true, first: m.drinkFx.first === true, second: m.drinkFx.second === true } : null,   // Café-Getränk (academy/src/drinks.js); first = Rowan beginnt (server.js academyFirstPlayer)
+          skillFx: (m.skillFx && typeof m.skillFx === 'object' && typeof m.skillFx.id === 'string') ? { id: m.skillFx.id, card: typeof m.skillFx.card === 'string' ? m.skillFx.card : null } : null,   // ausgerüsteter Skill (academy/src/skills.js), nur in Duellen nach normalen Regeln (game-bridge.js skillFor); Wirkung: academy-skills.js (Server, nur mit gs.academyDuel)
           opponentDeck: (m.opponentDeck && typeof m.opponentDeck === 'object') ? m.opponentDeck : null,   // Swap Night (academy/src/96-lanes.js): die Figur spielt Rowans Deck
           lines: (m.lines && typeof m.lines === 'object') ? m.lines : null,   // eigene Duell-Sprüche (Friday Night Draft: die Figur spielt ein Pool-Deck, academy/src/fnd.js)
           goal: (m.goal && typeof m.goal === 'object') ? m.goal : null,   // Ziel des Duells (Town Rally: { winBy } / { survive }, server.js academyGoalFromClient)

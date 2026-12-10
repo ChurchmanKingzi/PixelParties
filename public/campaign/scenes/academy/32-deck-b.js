@@ -3,13 +3,12 @@
 // Beim Übertragen: helpers.story (= { world, scenes }) und helpers.data (Personen, Bezeichnungen; siehe data.json) muss der Lader bereitstellen;
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 // ORT DES GESPRÄCHS: chat_*/deck_* laufen auf der Fähre und an Tag 1 auch auf der Insel (isle_*, Hülle talkw_* aus 99-talk-route.js,
 //   bungalow_*). Fährtexte (Motor, Deck, Reling, Mitreisende) nur mit ABOARD; Rückgriffe auf die erste Begegnung an Bord nur mit FMET(id).
 const ABOARD = (s) => ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0;
 const ASHORE = (s) => !ABOARD(s);
 const FMET = (id) => (s) => ABOARD(s) || !!(s.scenesDone && s.scenesDone["ferry_" + id]);   // auf der Fähre kennengelernt
-
 
 scene("deck_pippa", {
   steps: [
@@ -119,7 +118,7 @@ scene("ferry_mikoto", {
         AFF("mikoto", 1, "Stayed after the laugh")
       ] }
     ] },
-    { say: "mikoto", text: "\"Three, so far. The gull. I laughed at the man who took the tickets, and he hadn't even said anything. And a very tall person picked up my trunk on the quay and walked away with it.\"" },
+    { say: "mikoto", text: "\"Three, so far. The gull. I laughed at the man who took the tickets, and he hadn't even said anything. And a very square person picked up my trunk on the quay and walked away with it.\"" },
     { say: "rowan", text: "\"Somebody stole your trunk?\"" },
     { say: "mikoto", text: "\"That's what I thought! I ran after him. He carried it all the way up the gangway, put it down with the others, pushed it with his foot until it was exactly straight, and left before I could say thank you.\"" },
     TELL("mikoto", "eberhart_5"),
@@ -138,7 +137,7 @@ scene("ferry_mikoto", {
     { when: (s)=>!!s.flags["ship_knows_wildcard"], ...LEARN("mikoto_1", "mikoto_habit") },
     { when: (s)=>!s.flags["ship_knows_wildcard"], say: "mikoto", text: "\"Rowan. That's a nice name. It sounds like a bird. Would it be all right — would you mind if I called you Row-Row? I won't. I'll ask first. May I?\"" },
     { when: (s)=>!s.flags["ship_knows_wildcard"], ...LEARN("mikoto_1", "mikoto_habit") },
-    { when: (s)=>!s.flags["ship_knows_wildcard"], think: "It is a tree. You let it be a bird." },
+    { when: (s)=>!s.flags["ship_knows_wildcard"], think: "It's a tree. I let it be a bird." },
     { choice: [
       { text: "\"Sure. Row-Row is fine.\"", steps: [
         { say: "rowan", text: "\"Sure. Row-Row is fine.\"" },
@@ -232,8 +231,8 @@ scene("chat_mikoto", {
     // Die Themen r, 1 und 2 setzen die erste Begegnung an Bord voraus (Möwe, Koffer, „where we're allowed to stand“), 3 die Liste (Fähre oder isle_mikoto).
     { when: (s)=>(!!s.flags["chat_mikoto_1"] || !FMET("mikoto")(s)) && (!!s.flags["chat_mikoto_2"] || !FMET("mikoto")(s)) && !!s.flags["chat_mikoto_3"] && !!s.flags["chat_mikoto_x"] && (!!s.flags["chat_mikoto_r"] || !FMET("mikoto")(s) || !!s.flags["isle_mikoto_done"]) && (!!s.flags["deck_known_mikoto"] || !!s.flags["deck_skipped_mikoto"]) && !s.flags["chat_mikoto_done"], jump: "done" },
     { choice: [
-      { text: "\"The tall one who walked off with your trunk. Did you ever get to thank him?\"", when: (s)=>!s.flags["chat_mikoto_r"] && FMET("mikoto")(s) && !s.flags["isle_mikoto_done"], steps: [
-        { say: "rowan", text: "\"The tall one who walked off with your trunk. Did you ever get to thank him?\"" },
+      { text: "\"The square one who walked off with your trunk. Did you ever get to thank him?\"", when: (s)=>!s.flags["chat_mikoto_r"] && FMET("mikoto")(s) && !s.flags["isle_mikoto_done"], steps: [
+        { say: "rowan", text: "\"The square one who walked off with your trunk. Did you ever get to thank him?\"" },
         { say: "mikoto", text: "\"It's worse than that. I read my letter again, to calm down. Rare Hall, room 101, sharing with Eberhart von Düsterwald.\"" },
         LEARN("eberhart_x_rooms_with_mikoto", "mikoto_x_dorm"),
         { say: "mikoto", text: "\"And then I looked at the trunk he'd put next to mine. His own one. It's got 'E. v. Düsterwald' painted on the lid, in white.\"" },
@@ -1374,11 +1373,11 @@ scene("isle_mikoto", {
     { when: (s)=>!s.flags["met_mikoto"], say: "mikoto", alias: "Apologetic boy", text: "\"Sorry — was that yours? No. No, it was mine. He's taken mine. Sorry. You're Rowan Vance, they read it out, I wrote it down.\"" },
     { when: (s)=>!s.flags["met_mikoto"], ...TELL("mikoto", "rowan_x_wildcard") },
     { when: (s)=>!s.flags["met_mikoto"], text: "He laughs, high and helpless, and stops as though somebody had put a hand over it." },
-    { when: (s)=>!s.flags["met_mikoto"], say: "mikoto", alias: "Apologetic boy", text: "\"Mikoto Yamaguchi. I laugh when I'm frightened. It isn't funny. I've got a list of what could go wrong today, and 'tall person carries my trunk away' is on it. It's got two ticks now.\"" },
+    { when: (s)=>!s.flags["met_mikoto"], say: "mikoto", alias: "Apologetic boy", text: "\"Mikoto Yamaguchi. I laugh when I'm frightened. It isn't funny. I've got a list of what could go wrong today, and 'square person carries my trunk away' is on it. It's got two ticks now.\"" },
     { when: (s)=>!s.flags["met_mikoto"], ...LEARN("mikoto_2", "mikoto_3") },
     { when: (s)=>!!s.flags["met_mikoto"] && !!s.flags["mikoto_rowrow"], say: "mikoto", text: "\"Row-Row! He's done it again. The trunk. I was going to ask him this time, I had it written down, and he just — it went.\"" },
     { when: (s)=>!!s.flags["met_mikoto"] && !s.flags["mikoto_rowrow"] && !!s.flags["chat_mikoto_offered"], say: "mikoto", text: "\"Rowan! He's done it again. The trunk. I was going to ask him this time, I had it written down, and he just — it went.\"" },
-    { when: (s)=>!!s.flags["met_mikoto"] && !s.flags["mikoto_rowrow"] && !s.flags["chat_mikoto_offered"], say: "mikoto", text: "\"Rowan! Sorry. He's taken my trunk. The tall one. I was going to ask him, I had it written down, and he just — it went.\"" },
+    { when: (s)=>!!s.flags["met_mikoto"] && !s.flags["mikoto_rowrow"] && !s.flags["chat_mikoto_offered"], say: "mikoto", text: "\"Rowan! Sorry. He's taken my trunk. The square one. I was going to ask him, I had it written down, and he just — it went.\"" },
     MET("mikoto", "Mikoto Yamaguchi"),
     { when: (s)=>!!s.flags["mikoto_sandwich"] && (s.minutes || 0) >= 810, say: "mikoto", text: "\"They gave us lunch, by the way. At one, like the letter said. It wasn't as good as the cheese roll. I've noted that.\"" },
     { say: "mikoto", text: "\"That's my roommate. Eberhart. Room 101. I've been up once. His half is already finished: bed made, a sheet of paper pinned to the wall with times on it, absolutely square. My half has got me in it.\"" },
@@ -1412,9 +1411,10 @@ scene("isle_mikoto", {
       ] }
     ] },
     { text: "The thickset boy comes out again, empty-handed, passes within a yard of you both, and picks up somebody else's trunk without breaking step." },
-    { say: "mikoto", text: "\"And there are placement duels this afternoon. On a real table, in a dome, with people. That's number one on my list of things that could go wrong. I asked when we're called and they said 'half past one, all of you at once', which is a time, which is worse.\"" },
+    { when: (s)=>!!s.flags["placement_done"], say: "mikoto", text: "\"I had mine. On a real table, in a dome, with people. I've written it on both lists, because I can't decide which one it goes on.\"" },
+    { when: (s)=>!s.flags["placement_done"], say: "mikoto", text: "\"And there are placement duels this afternoon. On a real table, in a dome, with people. That's number one on my list of things that could go wrong. I asked when we're called and they said 'half past one, all of you at once', which is a time, which is worse.\"" },
     LEARN("mikoto_x_fears_real_table"),
-    { when: (s)=>!!s.flags["placement_done"], say: "mikoto", text: "\"You've had yours. You're still walking about. That helps, actually. I'm going to look at you and think: he's still walking about.\"" },
+    { when: (s)=>!!s.flags["placement_done"], say: "mikoto", text: "\"You're still walking about too. That helps, actually. Next time there's a table, I'm going to look at you and think: he's still walking about.\"" },
     { when: (s)=>!s.flags["placement_done"], say: "rowan", text: "\"I haven't had mine either. We can both not know.\"" },
     { when: (s)=>!s.flags["placement_done"], say: "mikoto", text: "\"Oh. Oh, good. It's much better with two.\"" },
     NOTE("mikoto", "Has drawn a private line down the middle of Rare Hall 101, because his roommate rises at five."),
@@ -1446,7 +1446,7 @@ scene("isle_eberhart", {
     { when: (s)=>!s.flags["met_eberhart"], ...LEARN("eberhart_habit") },
     { when: (s)=>!s.flags["met_eberhart"], say: "eberhart", alias: "Boy with a scar", text: "\"Düsterwald. Eberhart. Rare Hall. These are not my trunks. They were in the way of the door.\"" },
     { when: (s)=>!s.flags["met_eberhart"], ...LEARN("eberhart_x_dorm") },
-    { when: (s)=>!!s.flags["met_eberhart"], say: "eberhart", text: "\"Rowan. You have a jacket now. Good. That subject is closed.\"" },
+    { when: (s)=>!!s.flags["met_eberhart"], say: "eberhart", text: "\"Vance. You have a jacket now. Good. That subject is closed.\"" },
     { when: (s)=>!!s.flags["eberhart_shuffle_owed"], say: "eberhart", text: "\"You named a time. 'On the island, this week.' We are on the island. I mention it only so that you know I have kept count.\"" },
     { when: (s)=>!!s.flags["eberhart_saw_shuffle"], say: "eberhart", text: "\"Ten minutes each day, with somebody watching. Today is a day. I do not ask whether you have begun; I say only that it is not yet evening.\"" },
     MET("eberhart", "Eberhart von Düsterwald"),
@@ -1561,8 +1561,6 @@ scene("isle_branden", {
         AFF("branden", -1, "Offered to go easy on him")
       ] }
     ] },
-    { when: (s)=>!!s.flags["placement_won"], say: "branden", text: "\"You won yours, I heard. Don't make a face about it. I'm going to win mine *louder*.\"" },
-    { when: (s)=>!!s.flags["placement_won"], ...TELL("branden", "rowan_x_placement_record") },
     { when: (s)=>!!s.flags["placement_lost"], say: "branden", text: "\"You lost yours, I heard. That's fine. You're old, you were probably tired. I'll win one for both of us.\"" },
     { when: (s)=>!!s.flags["placement_lost"], ...TELL("branden", "rowan_x_placement_record") },
     { say: "branden", text: "\"Forty-two steps along the curb. I'm going to do it backwards now. Watch. No — don't watch, it's better if you just *happen* to see.\"" },

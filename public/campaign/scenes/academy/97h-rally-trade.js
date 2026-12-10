@@ -5,7 +5,7 @@
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
 // TOWN RALLY, Station „trade“ (Murmel green): Merrick Sloane an seiner roten Bude auf dem Market Square (96-market.js). Kern: 97-rally.js.
-//   · Tauschkette („trade up“): Merrick fehlt in seinem Guardian-Beast-Deck die Ratte, „Guardian Beast Shu“. Er gibt Rowan eine Karte
+//   · Tauschkette („trade up“): Merrick fehlt unter den Guardian Beasts in seinem Kisten-Deck die Ratte, „Guardian Beast Shu“. Er gibt Rowan eine Karte
 //     aus einer ungeöffneten Kiste, „Cute Cheese“, und ein Gerücht (Old Tamsins Möwe hat heute früh eine Karte mit einer Ratte gebracht).
 //     Die Tauschware liegt jeweils als Karte in der Rallye-Box (RL.addCard ±1); RL.sst(s, "trade").item ist die aktuelle Tauschkarte.
 //   · Kette (richtiger Weg):  Cute Cheese → Inês (Terrasse des Café Cantrip): Coffee  → Hob (vor Penhallow's Tackle): Crying Seagulls
@@ -62,7 +62,7 @@ RL.npc("tamsin", "harbor", ["harbour", 34, 30], "rl_tr_tamsin", ON, { tag: "trad
 
 // ═══════════ Merrick ═══════════
 scene("rl_trade", { steps: [
-  { when: (s) => RL.has(s, ID), say: "merrick", text: "\"My friend! The Rat is HOME!\" He pats his deck box like a dog. \"Twelve beasts! Well. Eleven and a Rat. I still won't play the Ox.\"" },
+  { when: (s) => RL.has(s, ID), say: "merrick", text: "\"My friend! The Rat is HOME!\" He pats his deck box like a dog. \"Six beasts! Well. Five and a Rat. I still won't play the Ox.\"" },
   { when: (s) => !RL.has(s, ID) && RL.on(s) && RL.marbles(s) >= RL.NEED, say: "merrick", text: "\"Five marbles! FIVE! What are you doing at my stall, my friend? Run! The Market Square is that way! It's this way! You're on it!\"" },
   { when: (s) => !RL.has(s, ID) && !RL.on(s), say: "merrick", text: "\"Trading's closed, my friend! The committee says so, and the committee has a whistle!\"" },
   { when: (s) => !OPEN(s), end: true },
@@ -71,7 +71,7 @@ scene("rl_trade", { steps: [
   { when: (s) => !SS(s).stage, say: "merrick", text: "\"A TEAM! A team at the red stall! My friends, I have a marble the green of a good bargain, and I want ONE card for it!\"", alias: AL("merrick") },
   { when: (s) => !SS(s).stage && !MET_(s, "merrick"), say: "merrick", text: "\"Merrick Sloane! Market crier, box merchant, honest man. On a Tuesday, also a rally station.\"" },
   { when: (s) => !SS(s).stage && !MET_(s, "merrick"), ...MEET("merrick", "Merrick Sloane") },
-  { when: (s) => !SS(s).stage, say: "merrick", text: "\"Guardian Beast Shu! The Rat! I've got eleven beasts in my deck, my friend, ELEVEN, and the Rat runs first in the great race, and I haven't got him!\"" },
+  { when: (s) => !SS(s).stage, say: "merrick", text: "\"Guardian Beast Shu! The Rat! I've got five beasts in my deck, my friend, FIVE, out of five different boxes, and the Rat runs first in the great race, and I haven't got him!\"" },
   { when: (s) => !SS(s).stage, say: "merrick", text: "\"The Ox I'll never play. On principle. You've heard Ox at the fish auction. But the Rat!\"" },
   { when: (s) => !SS(s).stage, say: "merrick", text: "\"Rules of the trade-up! I give you one card off the top of an unsorted box. You trade it in town for something better, and that for something better, until somebody hands you a Rat. Bring me the Rat, the marble's yours.\"" },
   { when: (s) => !SS(s).stage, text: "He slits the tape on a sealed box with his thumbnail, takes the top card without looking at it, and holds it up to the sky like a winning ticket." },
@@ -173,7 +173,7 @@ scene("rl_tr_hob", { steps: [
   { text: "In front of Penhallow's Tackle & Hardware, Hob is mending a lantern, cold pipe in his teeth. His glass eye watches the harbor. The other one watches you." },
   { when: (s) => !MET_(s, "hob"), say: "hob", text: "\"Rally! Ran the rally in '71. Found a whale. Not on the list. Didn't count.\" He taps the glass eye with the pipe stem. \"Hob Penhallow. This is Nelson.\"", alias: AL("hob") },
   { when: (s) => !MET_(s, "hob"), ...MEET("hob", "Hob Penhallow") },
-  { when: (s) => !!SS(s).hob, say: "hob", text: "\"Nelson says the gulls are in good hands. Nelson's glass, mind. Nelson'd say that about anybody.\"" },
+  { when: (s) => !!SS(s).hob, say: "hob", text: "\"Nelson says the gulls are in good hands. Nelson's glass, mark you. Nelson'd say that about anybody.\"" },
   { when: (s) => !!SS(s).hob, end: true },
   { when: (s) => !SS(s).hobSeen, say: "hob", text: "\"Something to trade, lad? I've a card of Crying Seagulls in the tin. Spare. Shows them to Tamsin's Admiral to make him jealous. Works every time.\"" },
   { when: (s) => !SS(s).hobSeen, say: "hob", text: "\"But I want something for it. Something I'm not allowed. Or two of those brass rally coins. My grandson collects them.\"" },

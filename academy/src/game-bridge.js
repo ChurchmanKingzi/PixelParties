@@ -273,6 +273,9 @@
       probs = check();
       if (probs.length) { await say({ text: 'You forfeit the duel.' }); return false; }
     }
+    // Skill: einmal vor dem Duell festgelegt; Scouting Report (Magnus) fragt hier nach der Karte, deren Kopien zur Hälfte gemillt werden
+    const skillFx = skillFor(step, hasOpp());
+    if (skillFx && skillFx.id === 'magnus' && STORY.skills.scout) { try { const c = await STORY.skills.scout(step.deckId || id, shownName(id, step)); if (c) skillFx.card = c; } catch (e) {} }
     $('spk').hidden = false; $('spk').textContent = 'DUEL'; $('txt').className = '';
     $('txt').innerHTML = 'Duel vs. <strong>' + esc(shownName(id, step)) + '</strong>…';
     $('choices').innerHTML = ''; $('more').hidden = true;
@@ -285,7 +288,7 @@
       // opponentUp: Karten, die Rowan der Figur in höherer Seltenheit geschenkt hat (S.npcDeckUp, 49-card-gifts.js); der Server ersetzt
       // damit im Gegnerdeck je eine niedrigere Kopie (server.js, academyOpponentRarities).
       const up = step.up || (S.npcDeckUp && S.npcDeckUp[id]) || null;
-      send({ type: 'duel', duelId: step.duel, opponent: step.deckId || id, lines: step.lines || null, goal: goalOf(step), opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(step.deckOverride), opponentDeck: hasOpp() ? deckForServer(step.opponentDeckOverride) : step.swap ? deckForServer() : null, playerName: pv + ' ' + pl, playerFirst: pv, playerLast: pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null, drinkFx: (window.PPDrinks && window.PPDrinks.duelFx()) || null });
+      send({ type: 'duel', duelId: step.duel, opponent: step.deckId || id, lines: step.lines || null, goal: goalOf(step), opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(step.deckOverride), opponentDeck: hasOpp() ? deckForServer(step.opponentDeckOverride) : step.swap ? deckForServer() : null, playerName: pv + ' ' + pl, playerFirst: pv, playerLast: pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null, drinkFx: (window.PPDrinks && window.PPDrinks.duelFx()) || null, skillFx });
     });
     duelEndedAt = Date.now(); window.ppDuelOn = false;
     resendMusic();
@@ -296,6 +299,16 @@
     const goalMet = !goal ? null : result.goalMet != null ? !!result.goalMet : (!!result.won && (!goal.winBy || turns == null || turns <= goal.winBy));
     io.lastDuel = { duel: step.duel, won: !!result.won, turns, goal, goalMet, reason: result.reason || null, error: result.error || null };
     return !!result.won;
+  };
+  // Skill (skills.js, STORY.skills): nur in Duellen nach den normalen Regeln (QUESTS.md „Wo Skills gelten“) — nicht mit eigenem Deck für Rowan
+  // (Friday Night Draft, Deck-Tausch: deckOverride/swap), nicht mit vorgegebenem Gegnerdeck aus Rowans Sammlung (opponentDeckOverride), nicht
+  // in Ziel-Duellen (goal), nicht während der Town Rally und nicht, wenn ein Duell es ausdrücklich ausschließt (step.noSkill: Sonderregeln).
+  const skillFor = (step, opp) => {
+    try {
+      if (!STORY.skills || step.noSkill || step.deckOverride || step.swap || opp || goalOf(step)) return null;
+      if (STORY.rally && STORY.rally.live && STORY.rally.live(S)) return null;
+      return STORY.skills.duelFx();
+    } catch (e) { return null; }
   };
   // Ziel eines Duell-Schritts: { winBy: X } oder { survive: N } (ganze Zahlen 1–40), optional mit foe { extraAction, first }, sonst null
   const goalOf = (step) => { const g = step && step.goal, n = (v) => { const k = Math.floor(Number(v)); return k >= 1 && k <= 40 ? k : null; };

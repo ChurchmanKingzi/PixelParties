@@ -4421,6 +4421,8 @@ function academyLinesNamed(lines, first, last) {
 //     first: true        → der Gegner beginnt die Partie, AUSSER Rowan hat einen Effekt, der ihn anfangen lässt (academyDrink.first)
 // Gezählt werden begonnene eigene Züge (gs._goalTurns, je Seite), nicht gs.turn; übersprungene Züge (Zhu) zählen nicht.
 // Unbekannt/ungültig → null (normales Duell).
+// Skills der Academy-Figuren (geschlossenes Modul academy-skills.js): skillFx prüfen, Ausgangswerte, Wirkungen über runHooks.
+const academySkills = require('./academy-skills');
 function academyGoalFromClient(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const n = (v) => { const k = Math.floor(Number(v)); return k >= 1 && k <= 40 ? k : null; };
@@ -4440,7 +4442,8 @@ function academyGoalFromClient(raw) {
 function academyFirstPlayer(campaign) {
   if (campaign && campaign.academy) {
     if (campaign.academyDrink && campaign.academyDrink.first) return 0;
-    if (campaign.academyDrink && campaign.academyDrink.second) return 1;   // Getränk „Chaser“: Rowan ist Zweiter
+    if (campaign.academyDrink && campaign.academyDrink.second) return 1;   // Getränk „Chaser“: Rowan ist Zweiter (die Wahl des Tages geht dem Skill vor)
+    if (academySkills.firstPlayer(campaign.academySkill) === 0) return 0;   // Skill „Head Start“ (Sunny)
     if (campaign.goal && campaign.goal.foe && campaign.goal.foe.first) return 1;
   }
   return Math.random() < 0.5 ? 0 : 1;
@@ -6514,6 +6517,8 @@ function sendGameState(room, playerIdx, extra) {
         }
         // Arcane Eyes (Welle 72): „must play with their hand revealed" — die GANZE Hand liegt offen vor dem Kontrolleur der Augen.
         if (room.engine?.handsRevealedTo(playerIdx, pi)) return ps.hand.map((name, index) => ({ index, name }));
+        // Academy-Skill „Commentary Box“ (Cas): Rowan sieht die Gegnerhand — nur Sicht, kein „aufgedeckt“ im Sinne der Karten (Arcane Eyes & Co.)
+        if (academySkills.seesHand(gs, playerIdx, pi)) return ps.hand.map((name, index) => ({ index, name }));
         // Puzzle mode reveals the CPU opponent's full hand to the
         // player — solving puzzles requires perfect information about
         // what the opponent can react with. Mark mechanically-revealed
@@ -6978,6 +6983,9 @@ function sendGameState(room, playerIdx, extra) {
           // Selbstrabatt der Karte (Laser Cannon) fuer die ANZEIGE
           // mitrechnen — sonst zeigt die Hand 60 an, der Server nimmt
           // aber 20, und die Oberflaeche graut die Karte faelschlich aus.
+          // Academy-Skill „Old Money“ (Jessica): Artifacts −2 — dieselbe Rechnung wie beim Spielen (academy-skills.js kostenSchnitt)
+          const _ak = academySkills.handCostCut(room.engine, pi, n);
+          if (_ak > 0) merged[i] = (merged[i] || 0) + _ak;
           const sk = loadCardEffect(n);
           if (typeof sk?.selfCostReduction === 'function') {
             const r = sk.selfCostReduction(gs, pi, db[n], room.engine) || 0;
@@ -16780,7 +16788,7 @@ async function startGameEngine(room, roomId, activePlayer, afterInit) {
   // Draw starting hands (5 cards per player)
   for (let pi = 0; pi < 2; pi++) {
     const ps = room.gameState.players[pi];
-    const drawn = ps.mainDeck.splice(0, 5);
+    const drawn = ps.mainDeck.splice(0, academySkills.openingHand(room.gameState, pi));   // 5; Academy-Skill „Mise en Place“: 7
     ps.hand.push(...drawn);
 
   }
@@ -20502,11 +20510,16 @@ io.on('connection', (socket) => {
         // Kartenrückseite: nur die in der Academy gesammelte und gewählte Sleeve (steht im gespeicherten Spielstand), sonst die
         // Standardrückseite — die Sleeve des Accounts gilt in der Academy nicht (Sammeln geht nur Academy → Hauptspiel).
         room.gameState.players[0].cardback = (await academySleeveUrl(currentUser.userId, campaign.academySleeve)) || null;
+        // Marke „Academy-Duell“: Skills und Getränke greifen NUR hier (Spielgestalter 10.12.2026), nie online oder in anderen Partien;
+        // academy-skills.js prüft sie in jeder Funktion.
+        room.gameState.academyDuel = true;
         // Getränk: zusätzliche Mulligans (mulligan_decision) und der Blick auf die oberste Karte (academyMulliganEnde)
         if (campaign.academyDrink) {
           if (campaign.academyDrink.mulligans) room.gameState.mulliganExtra = [campaign.academyDrink.mulligans, 0];
           if (campaign.academyDrink.peek) room.gameState.campaignPeek = true;
         }
+        // Skill (academy-skills.js): Ausgangswerte (Deep Roots, Dare Ya, Rehearsed …) und Zustand gs.academySkill — nach dem Getränk (Mulligans addieren sich)
+        if (campaign.academySkill) academySkills.setup(room.gameState, campaign.academySkill);
         const nm = String(campaign.playerName || '').replace(/[<>&"]/g, '').trim().slice(0, 30);
         if (nm) room.gameState.players[0].username = nm;
         const pa = String(campaign.playerAvatar || '');
@@ -20521,6 +20534,7 @@ io.on('connection', (socket) => {
         : endCpuBattle(r, winnerIdx, reason));
       engine._cpuPlayerIdx = 1;
       if (campaign && campaign.academy) academyGoalWrap(engine);
+      if (campaign && campaign.academy && room.gameState.academySkill) academySkills.install(engine);   // vor onBeforeHandDraw (Scouting Report)
       // Campaign-Gegner: ein eigenes, deck-gebundenes CPU-Profil (`campaign:<slug>`, trainiert mit
       // `node scripts/train-all-decks.js --campaign`) geht vor dem Profil gleicher Helden.
       if (campaign) (engine._profileDeckBySide ||= [])[1] = 'campaign:' + String(campaign.opponent || '').replace(/[^A-Za-z0-9 _-]/g, '');
@@ -20735,7 +20749,7 @@ io.on('connection', (socket) => {
   // createCpuBattle auch ausgewertet, fiel aber genau hier unter den
   // Tisch. Ergebnis: das Kampffeld fiel weiter auf den Zuschnitt des
   // mittleren Helden zurück.
-  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena, sleeve, drinkFx, lines, opponentDeck, goal, playerFirst, playerLast } = {}) => {
+  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena, sleeve, drinkFx, skillFx, lines, opponentDeck, goal, playerFirst, playerLast } = {}) => {
     if (!currentUser) return;
     // Academy: Sprüche mit Rowans gewähltem Namen (academyNameSwap) — die mitgeschickten oder die der Figur aus academy-lines.json
     const acadFirst = academyNameOf(playerFirst, 'Roman'), acadLast = academyNameOf(playerLast, 'Carter');
@@ -20756,6 +20770,8 @@ io.on('connection', (socket) => {
           // Renn-/Ausdauerduell (Town Rally 97e-rally-harbor.js): Ziel { winBy } / { survive }, optional foe { extraAction, first }
           // (academyGoalFromClient, academyGoalWrap, academyFirstPlayer)
           goal: academyGoalFromClient(goal),
+          // Skill der Figuren-Quests (academy/src/skills.js): { id, card } — nie in Ziel-Duellen oder mit fremdem Gegnerdeck (academy-skills.js fromClient)
+          academySkill: academySkills.fromClient(skillFx, { goal: academyGoalFromClient(goal), opponentDeck: (opponentDeck && typeof opponentDeck === 'object' && !Array.isArray(opponentDeck)) }),
           // Swap Night (academy/src/96-lanes.js): die Figur spielt Rowans Deck (gleiche Prüfung wie das Spielerdeck), Rowan spielt ihres.
           // Town Rally (academy/src/97a-rally-shop.js, step.opponentDeckOverride in game-bridge.js): ausdrücklich übergebenes Gegnerdeck
           // (Mikas Draft-Deck, Josie mit Rowans Rallye-Deck) — derselbe Weg, dieselbe Prüfung.

@@ -872,6 +872,7 @@ class Room:
         return out
 
 
+BUDDY_SHELF = (18, 3, 12)   # Campus Store: left foot cell, row and width of the Buddy Deck shelf (academy/src/buddy-decks.js SHELF_*)
 P4 = ['i_painting0', 'i_painting1', 'i_painting2', 'i_painting3']
 POST = ['i_poster0', 'i_poster1', 'i_poster2', 'i_poster3']
 # kind -> (wall material, floor)
@@ -1422,6 +1423,45 @@ def build_room(kind, name, SM, D, seed=0, rid=None):
             R.put('crate', 4, 11)                               # the crate the cards are played on
             R.put('i_stool', 3, 11, solid=False)
             R.put('i_stool', 5, 11, solid=False)
+        elif name == 'b_store':
+            # The Campus Store as before (box with a niche each side), and to the right through the right niche the aisle of the Buddy
+            # Decks (Spielgestalter 10.12.2026): one long shelf on its back wall. The shelf itself is drawn at runtime, so that it fills
+            # (academy/src/buddy-decks.js: SHELF_TX/SHELF_TY/SHELF_CELLS = BUDDY_SHELF); here its cells are only kept: blocked, nothing
+            # stood in front of it, nothing hung above it, no window behind it. The right end of the aisle stays free for the machines.
+            R = mk(33, 13)
+            R.carve(3, 3, 13, 11, 'main')
+            R.carve(1, 6, 2, 8, 'nl0')
+            R.carve(14, 6, 15, 8, 'nr0')
+            R.carve(16, 7, 16, 8)                               # the doorway into the aisle
+            R.carve(17, 3, 31, 8, 'aisle')
+            R.exit(8)
+            sx, sy, sw = BUDDY_SHELF
+            for x in range(sx, sx + sw):
+                R.used.add((x, sy)); R.B.add((x, sy)); R.top[(x, sy)] = sy * 16 + 16 - 47
+                R.hung.update({(x, sy - 1), (x, sy - 2)})
+                R.keep.add((x, sy + 1))
+            R.keep.update({(x, y) for x in range(17, 32) for y in (4, 5)})       # room to stand and look at the shelf
+            R.keep.update({(x, y) for x in range(28, 32) for y in range(4, 9)})  # the right end: kept for the machines (Copy-O-Mat …)
+            R.back('main', ['i_goods', 'i_boosters', 'i_mail', 'i_goods'])       # the mail window at the back
+            R.putl('i_counter', 3, 6)
+            R.putl('i_cardcase', 7, 6)                          # glass counter of dice
+            R.putl('i_display', 10, 6)
+            R.putl('i_display', 7, 9)
+            R.putl('i_display', 10, 9)
+            R.back('nl0', ['i_clothrack'])                      # uniform shirts
+            R.back('nr0', ['i_cardrack'])                       # postcards
+            R.put('i_lowshelf', 3, 11)
+            R.putl('i_clothrack', 12, 11)
+            R.rug('i_rug_teal', R.ex, 10)
+            R.put('i_display', 4, 8)                            # what rooms3.dense() set into the old store, now by hand (R.hand: dense()
+            R.put('i_xplant_snake', 1, 8)                       # would fill the aisle and stand a rack before the counter)
+            R.put('i_xmannequin_red', 17, 8)
+            R.hand = True
+            R.put('i_xplant_palm', 17, 3)                       # the aisle: a plant at each end of the shelf, a bench to look from
+            R.put('i_xplant_fern', 30, 3)
+            R.putl('i_bench_in', 23, 8)
+            R.rug('i_rug_red', 24, 6)
+            R.walls(POST, 2)
         else:
             R.splith(5, 13, 2, floor_back='f_stone') if False else R.niches(2, [(6, 8)])
             R.exit()
