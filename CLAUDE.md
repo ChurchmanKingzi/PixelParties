@@ -51,6 +51,8 @@ Alle Kampagnentexte stehen in amerikanischer Schreibweise (color, apologize, cen
 * Abschied bei Zeitschwelle (Figur sagt tschüss und geht sichtbar weg, wenn ein Gespräch über ihre Zeit läuft): `92-farewell.js`, `92-farewell-lines.js` (Zeilen je Figur) — läuft von selbst; neue Figuren bekommen einen Eintrag in `92-farewell-lines.js`.
 * Wetter: `weather.js` — `STORY.weather`.
 
+Zeit (Spielgestalter 10.12.2026): Kleine Aktionen kosten keine Zeit. Vom Spieler angestoßene Szenen (Ansprechen, Objekte, Ortsaktionen; `playTalk` in `academy/src/_tail.html`) sammeln ihre kleinen Zeitschritte (unter 10 Minuten) und rechnen am Ende nach Länge ab: bis 4 Zeilen nichts, bis 9 höchstens 1, bis 15 höchstens 2 Minuten, längere Pfade die geschriebene Zeit. Shop-Themen (`hint: "Shop"`) und Szenen mit `free: true` (Schwarzes Brett) kosten nichts, Türen auch nicht. Zeit kosten Wege zwischen Außenkarten, Duelle, Drafts, Gameplay, Cutscenes, Ereignisse und Zeitschritte ab 10 Minuten.
+
 Harte Schnitte räumen die Bühne: Tagesende, `fx: "daybreak"`, Ortswechsel bei Schwarzblende und Zeitsprünge ab vier Stunden entfernen alle Figuren (`clearStage` in `academy/src/_tail.html`); wer danach spricht oder per `show` auftritt, steht wieder da.
 
 Abgänge: Wer in einer Szene geht, verschwindet von der Bühne (Porträt weg) — die Engine erkennt das selbst am Erzähltext („Trixie skips off round the side“, „The door bangs behind Hedda“, „the porch empties of roommates: …“; `cmpDepartures` in `academy/src/_head.html`). Geht jemand mit Rowan mit („sets off for the Terraces“), kein Abgang; wird trotzdem einer erkannt: `stay: true` an die Zeile. Nicht erkannter Abgang: `{ exit: "id" }` danach. Prüfen: `node academy/tools/exits.js`.

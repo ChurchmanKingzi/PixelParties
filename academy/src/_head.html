@@ -381,7 +381,7 @@ function cmpMakeRunner(io) {
     if (step.run) io.mutate(s => { try { step.run(s, io); } catch (e) { console.error('[Kampagne] run() warf:', e); } });
 
     // ── Zeit ──
-    if (step.time) { if (timeDone.has(step)) timeDone.delete(step); else io.addTime(step.time); }
+    if (step.time) { if (timeDone.has(step)) timeDone.delete(step); else io.addTime(step.time, 'step'); }
 
     // ── Ausgabe ──
     if (step.text || step.say || step.think) {
@@ -401,7 +401,8 @@ function cmpMakeRunner(io) {
         const chosen = opts[pick];
         if (io.skipped) step.choice.forEach(o => { if (o && o !== chosen) io.skipped(o); });   // nicht gewählte Zweige: ihre Zeilen fallen weg
         if (chosen) {
-          if (chosen.time) io.addTime(chosen.time);
+          if (io.ixChoice) io.ixChoice(chosen);   // Kleine Aktionen kosten keine Zeit (_tail.html, ix): Shop-Themen zählen nicht
+          if (chosen.time) io.addTime(chosen.time, 'step');
           if (chosen.flag) io.mutate(s => { s.flags[chosen.flag] = true; });
           if (chosen.steps) { const r = await runSteps(chosen.steps); if (ends(r)) return r; }
           if (chosen.goto) return { jump: chosen.goto };
