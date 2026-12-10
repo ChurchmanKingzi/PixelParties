@@ -20510,6 +20510,9 @@ io.on('connection', (socket) => {
         // Kartenrückseite: nur die in der Academy gesammelte und gewählte Sleeve (steht im gespeicherten Spielstand), sonst die
         // Standardrückseite — die Sleeve des Accounts gilt in der Academy nicht (Sammeln geht nur Academy → Hauptspiel).
         room.gameState.players[0].cardback = (await academySleeveUrl(currentUser.userId, campaign.academySleeve)) || null;
+        // Marke „Academy-Duell“: Skills und Getränke greifen NUR hier (Spielgestalter 10.12.2026), nie online oder in anderen Partien;
+        // academy-skills.js prüft sie in jeder Funktion.
+        room.gameState.academyDuel = true;
         // Getränk: zusätzliche Mulligans (mulligan_decision) und der Blick auf die oberste Karte (academyMulliganEnde)
         if (campaign.academyDrink) {
           if (campaign.academyDrink.mulligans) room.gameState.mulliganExtra = [campaign.academyDrink.mulligans, 0];

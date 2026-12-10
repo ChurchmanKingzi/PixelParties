@@ -58,7 +58,7 @@
     ['tomi', 'Toll', 'B', 'Your opponent gains 2 less Gold in each of their Resource Phases.', 'Tomi’s IOU'],
     ['trixie', 'Chain Reaction', 'B', 'Whenever one of your Creatures is defeated, a random enemy Hero takes 50 damage.', 'Lantern, the butterfly'],
     ['victoria', 'All the Pretty Things', 'B', 'At the end of your turn, draw 2 cards if you played cards of at least four different card types this turn.', 'Victoria’s ribbon'],
-    ['viktor', 'Shifting Sands', 'B', 'At the start of each of your turns, look at the top 2 cards of your deck and put each on top or at the bottom.', 'Viktor’s contour study'],
+    ['viktor', 'Shifting Sands', 'B', 'In each of your Resource Phases, before your draw, look at the top 2 cards of your deck and put each on top or at the bottom.', 'Viktor’s contour study'],
   ].map(([id, name, kind, rule, keepsake]) => ({ id, name, kind, rule, keepsake }));
   const BY = {}; for (const k of SKILLS) BY[k.id] = k;
   const PICK = { teobalt: 'card' };   // Skills mit einer Wahl im Menü

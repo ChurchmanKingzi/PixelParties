@@ -19,6 +19,10 @@
 const { HOOKS } = require('./cards/effects/_hooks');
 
 const SIDE = 0, FOE = 1;
+// NUR IN DER KAMPAGNE (Spielgestalter 10.12.2026): Skills (und Getränke) greifen ausschließlich in Pixel-Academy-Duellen, nie online,
+// gegen andere Spieler oder in anderen CPU-Partien. Der Server setzt gs.academyDuel = true nur im Academy-Zweig von createCpuBattle
+// (start_campaign_duel mit academy); ohne diese Marke tut jede Funktion hier nichts, egal was in gs.academySkill steht.
+const aktiv = (gs) => !!(gs && gs.academyDuel === true && gs.academySkill && NAMES[gs.academySkill.id]);
 const NAMES = {
   anni: ['Good Dog', 'Anni’s red-pen warning'], ashton: ['Read the Replays', 'Ashton’s silver knife'], baylee: ['Plant Your Feet', 'Baylee’s advice'],
   branden: ['Too Much', 'Branden’s turn sheet'], cas: ['Commentary Box', 'Cas’s lapel mic'], dmitri: ['Waking Hour', 'Dmitri’s thermos'],
@@ -54,7 +58,7 @@ function magnusTop(deck) {
 
 /** Ausgangswerte vor dem Start der Engine (Deep Roots, Dare Ya, Rehearsed) und der Zustand des Moduls. */
 function setup(gs, skill) {
-  if (!gs || !skill || !NAMES[skill.id]) return;
+  if (!gs || gs.academyDuel !== true || !skill || !NAMES[skill.id]) return;
   gs.academySkill = { id: skill.id, card: skill.card || null, turns: [0, 0], used: {} };
   const me = gs.players && gs.players[SIDE];
   if (!me) return;
@@ -77,7 +81,7 @@ function firstPlayer(skill) { return skill && skill.id === 'sunny' ? SIDE : null
 
 /** Größe der Anfangshand. */
 function openingHand(gs, pi) {
-  const k = gs && gs.academySkill;
+  const k = aktiv(gs) && gs.academySkill;
   return (k && k.id === 'rafa' && pi === SIDE) ? 7 : 5;
 }
 
@@ -179,7 +183,7 @@ function kostenSchnitt(engine, pi, name, r, opts) {
 }
 /** Für die Anzeige der Handkosten (server.js handCostReductions): Rabatt, der nicht am Zielhelden hängt. */
 function handCostCut(engine, pi, name) {
-  const k = engine && engine.gs && engine.gs.academySkill;
+  const k = engine && aktiv(engine.gs) && engine.gs.academySkill;
   if (!k || pi !== SIDE || k.id !== 'jessica') return 0;
   const cd = db(engine)[name] || {};
   if (cd.cardType !== 'Artifact') return 0;
@@ -372,8 +376,10 @@ FX.tobias = { nach: { [HOOKS.ON_TURN_START]: async (engine, h, k) => {    // Lig
   ansage(engine);
   await engine.actionStealFromHand(SIDE, { count: 1, sourceName: 'Light Fingers', preselectedIndices: [Math.floor(Math.random() * hand.length)] });
 } } };
-FX.viktor = { nach: { [HOOKS.ON_TURN_START]: async (engine) => {          // Shifting Sands: zu Beginn jedes eigenen Zugs die obersten 2 Karten oben/unten
-  if (engine.gs.activePlayer !== SIDE) return;
+// Shifting Sands: in jeder eigenen Resource Phase VOR dem normalen Ziehen die obersten 2 Karten oben/unten (Spielgestalter 10.12.2026).
+// onPhaseStart läuft einmal je Phase vor dem Ziehen (auch wenn Fun-Fun Circus Director die Phase wiederholt).
+FX.viktor = { nach: { [HOOKS.ON_PHASE_START]: async (engine, h) => {
+  if (engine.gs.activePlayer !== SIDE || !h || h.phase !== 'RESOURCE') return;
   const ps = engine.gs.players[SIDE]; if (!(ps.mainDeck || []).length) return;
   const n = Math.min(2, ps.mainDeck.length);
   const karten = await engine.takeTop(ps, n, { source: 'Shifting Sands' });
@@ -464,12 +470,12 @@ FX.noor = {                                                                 // C
 };
 // Denied (Sammy): der erste Spell des Gegners wird annulliert — executeCardWithChain wird in install umwickelt.
 // Commentary Box (Cas): server.js zeigt Rowan die Gegnerhand (seesHand), ohne sie „aufzudecken“ (kein Arcane-Eyes-Zustand).
-function seesHand(gs, observer, owner) { const k = gs && gs.academySkill; return !!k && k.id === 'cas' && observer === SIDE && owner === FOE; }
+function seesHand(gs, observer, owner) { const k = aktiv(gs) && gs.academySkill; return !!k && k.id === 'cas' && observer === SIDE && owner === FOE; }
 
 function install(engine) {
   if (!engine || engine._academySkillsInstalled || typeof engine.runHooks !== 'function') return;
-  const k0 = engine.gs && engine.gs.academySkill;
-  if (!k0 || !NAMES[k0.id]) return;
+  if (!aktiv(engine.gs)) return;
+  const k0 = engine.gs.academySkill;
   engine._academySkillsInstalled = true;
   const echt = (e) => !e._inMctsSim && !e._fastMode && !(e.gs && e.gs.result);
   // Kosten (Old Money, On the Beat) gelten immer, auch in den Vorausrechnungen der CPU: sie sind eine Regel, kein Ereignis.
@@ -482,7 +488,7 @@ function install(engine) {
   if (k0.id === 'sammy') {
     const origKette = engine.executeCardWithChain;
     engine.executeCardWithChain = async function (info) {
-      const k = this.gs && this.gs.academySkill;
+      const k = aktiv(this.gs) && this.gs.academySkill;
       if (k && !k.used.sammy && info && info.cardType === 'Spell' && info.owner === FOE && !info.fromBoard && !info.isPlacement && echt(this)) {
         k.used.sammy = true;
         ansage(this, info.cardName + ' is negated');
@@ -497,7 +503,7 @@ function install(engine) {
   if (k0.id === 'marit') {
     const origWb = engine._wiederbelebungNachTod;
     engine._wiederbelebungNachTod = async function (wb) {
-      const k = this.gs && this.gs.academySkill;
+      const k = aktiv(this.gs) && this.gs.academySkill;
       if (!wb || wb.by !== ENCORE || !k) return origWb.call(this, wb);
       if (k.used.marit) return false;
       k.used.marit = true; encoreAb(this);
@@ -516,7 +522,7 @@ function install(engine) {
   const orig = engine.runHooks;
   const laufend = [];   // [hookName, hookCtx] in Arbeit: runHooks ruft sich für manche Hooks mit demselben Kontext selbst auf
   engine.runHooks = async function (name, hookCtx = {}) {
-    const k = this.gs && this.gs.academySkill, fx = k && FX[k.id];
+    const k = aktiv(this.gs) && this.gs.academySkill, fx = k && FX[k.id];
     const vor = fx && fx.vor && fx.vor[name], nach = fx && fx.nach && fx.nach[name];
     const zaehlen = name === HOOKS.ON_TURN_START;
     if ((!vor && !nach && !zaehlen) || !hookCtx || typeof hookCtx !== 'object' || this._inMctsSim || this._fastMode

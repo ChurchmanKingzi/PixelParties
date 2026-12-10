@@ -47,6 +47,19 @@
       const d = parseDeck(await r.text()); if (d.heroes.length !== 3) return null; return (DECKS[id] = d); } catch (e) { return null; }
   };
   const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
+  // Startfähigkeiten der Heroes (je zwei, aus cards.json): gehören zum Deck (3 Heroes + 6 Abilities + 60 Main Deck = mindestens 69 Karten)
+  // und kommen beim Kauf mit in die Sammlung. Heroes im Menü nur mit Vornamen (ohne Titel), damit jede Zeile einzeilig bleibt.
+  const abilitiesOf = (d) => { const out = []; for (const h of d.heroes) { const c = window.PPCards && window.PPCards.card ? window.PPCards.card(h) : null; if (c) { if (c.a1) out.push(c.a1); if (c.a2) out.push(c.a2); } } return out; };
+  const countOf = (d) => d.heroes.length + abilitiesOf(d).length + sum(d.main) + sum(d.potions);
+  // Name ohne Titel: dieselbe Regel wie beim Namen der CPU-Gegner im Duell (heroDisplayName, public/app-shared.jsx; die Academy läuft im
+  // iframe des Spiels und nimmt dessen Funktion). Ohne Spielseite (Playtest) dieselben Syntax-Regeln: vor dem Komma, vor „ the “, sonst das letzte Wort.
+  const firstName = (h) => {
+    try { const f = window.heroDisplayName || (window.parent && window.parent !== window && window.parent.heroDisplayName); if (typeof f === 'function') { const v = f(String(h)); if (v) return v; } } catch (e) {}
+    const n = String(h).trim(); if (n === 'Mary Crestmas') return n;
+    const c = n.indexOf(','); if (c > 0) return n.slice(0, c).trim();
+    const t = /^(.+?)\s+the\s+/i.exec(n); if (t) return t[1].trim();
+    const p = n.split(/\s+/); return p.length > 1 ? p[p.length - 1] : n;
+  };
 
   // ── Zustand ──
   const st = (s) => (s && s.buddy && Array.isArray(s.buddy.on)) ? s.buddy : { on: [], sold: {} };
@@ -165,6 +178,8 @@
   async function buy(id) {
     if (typeof S === 'undefined' || !S || sold(S, id) || stock(S).indexOf(id) < 0 || S.coins < PRICE) return false;
     const d = await deckOf(id); if (!d) { say('The box is empty. Somebody packed the cards somewhere else.'); return false; }
+    try { if (window.PPCards && window.PPCards.load) await window.PPCards.load(); } catch (e2) {}
+    const abil = abilitiesOf(d);
     if (sold(S, id) || S.coins < PRICE) return false;
     const e = LIST.find(x => x.id === id) || {};
     mutate(s => {
@@ -173,6 +188,7 @@
       s.owned = s.owned || {}; s.collection = s.collection || {};
       const add = (n, k) => { const o = (s.owned[n] = s.owned[n] || {}); o.common = (o.common || 0) + k; s.collection[n] = (s.collection[n] || 0) + k; };
       for (const h of d.heroes) add(h, 1);
+      for (const a of abil) add(a, 1);
       for (const [n, k] of Object.entries(d.main)) add(n, k);
       for (const [n, k] of Object.entries(d.potions)) add(n, k);
       if (!Array.isArray(s.decks)) s.decks = [];
@@ -181,7 +197,7 @@
       if (!s.decks.some(x => x.id === deck.id)) s.decks.push(deck);
     });
     try { sfx('shop_purchase', .5); } catch (e2) {}
-    try { if (typeof toast === 'function') toast('deck', 'Buddy Deck: ' + esc(d.name || e.deck || ''), esc(nameOf(id)) + '’s deck, ' + (3 + sum(d.main) + sum(d.potions)) + ' cards. It waits in your decks.'); } catch (e2) {}
+    try { if (typeof toast === 'function') toast('deck', 'Buddy Deck: ' + esc(d.name || e.deck || ''), esc(nameOf(id)) + '’s deck, ' + countOf(d) + ' cards. It waits in your decks.'); } catch (e2) {}
     redraw();
     return true;
   }
@@ -194,6 +210,7 @@
     try { sfx('ui_prompt_open', .35); } catch (e) {}
     const o = $('overlay'); o.hidden = false;
     const draw = async () => {
+      try { if (window.PPCards && window.PPCards.load) await window.PPCards.load(); } catch (e) {}
       const list = stock(S), decks = await Promise.all(list.map(deckOf));
       o.innerHTML = '<div><h2>Buddy Decks</h2><div class="note">The decks your friends play, boxed and ready. One of each, ' + PRICE + ' SC. You have <span class="ppc-coin">' + S.coins + ' SC</span></div><div id="ppbList"></div><p><button id="ovok">Leave the shelf</button></p></div>';
       $('ovok').onclick = () => { o.hidden = true; o.innerHTML = ''; };
@@ -204,7 +221,7 @@
         row.style.cssText = 'display:flex;gap:10px;align-items:center';
         row.append(boxPic(id));
         const t = document.createElement('span'); t.className = 'nm'; t.style.flex = '1 1 auto';
-        t.innerHTML = '<b>' + esc((d && d.name) || e.deck || id) + '</b> · ' + esc(nameOf(id)) + '’s deck' + (d ? '<br><small>' + esc(d.heroes.join(', ')) + ' · ' + (3 + sum(d.main) + sum(d.potions)) + ' cards</small>' : '');
+        t.innerHTML = '<b>' + esc((d && d.name) || e.deck || id) + '</b> · ' + esc(nameOf(id)) + '’s deck' + (d ? '<br><small>' + esc(d.heroes.map(firstName).join(', ')) + ' · ' + countOf(d) + ' cards</small>' : '');
         row.append(t);
         const b = document.createElement('button'); b.textContent = 'Buy for ' + PRICE + ' SC'; b.style.whiteSpace = 'nowrap'; b.style.flex = '0 0 auto'; b.disabled = !d || S.coins < PRICE;
         b.onclick = async () => { b.disabled = true; if (await buy(id)) { if (stock(S).length) draw(); else { o.hidden = true; o.innerHTML = ''; say('All sold out.'); } } else b.disabled = false; };

@@ -1206,7 +1206,7 @@ Innerhalb der Gruppe zuerst, was ein **Zeitfenster** hat: Nathan (Start nur vor 
   - **[NEU] Bilder:** die vier Stufen der Zeichnung, Rowans Gesicht als Pixelart in Viktors Stil. Sie berücksichtigen Rowans getragene Frisur und Haarfarbe (`clothes.js`, `salon.js`), damit es wirklich sein Gesicht ist.
   - **[NEU]** Viktors leeres Oval an der Kritikwand des Design Lab (Woche 15 „Critique wall“), schon vor der Quest sichtbar. Felix sagt in GD140-Szenen nie etwas dazu.
   - **[NEU]** Felix' Frist als Zettel in Viktors Mappe (lesbar, wenn Rowan mit ihm im Design Lab ist).
-- **Skill „Shifting Sands“** (B): Zu Beginn jedes deiner Züge siehst du die obersten 2 Karten deines Decks und legst sie **in beliebiger Reihenfolge oben oder unter das Deck** zurück (Spielgestalter 10.12.2026; jede einzeln: beide oben, beide unten oder eine oben und eine unten).
+- **Skill „Shifting Sands“** (B): In jeder deiner Resource Phases, **vor dem normalen Ziehen**, siehst du die obersten 2 Karten deines Decks und legst sie **in beliebiger Reihenfolge oben oder unter das Deck** zurück (Spielgestalter 10.12.2026, Zeitpunkt bestätigt 10.12.2026; jede einzeln: beide oben, beide unten oder eine oben und eine unten).
 - **Form:** die Höhenlinien-Studie (Stufe 2): Rowans Gesicht als Geländekarte, mit Gitterangabe, Datum und „surveyed by V. Hale“. Das fertige Bild geht an Felix; die Studie bekommt Rowan.
 
 ---

@@ -11,7 +11,7 @@ const KREATUR = 'Bird';            // Creature, Stufe 0, 120 HP, ohne Effekt
 const ARTEFAKT = 'Angry Cheese';   // Artifact (Normal), Kosten 4
 const AUSRUESTUNG = 'Crocodile Race Boat';   // Equipment, Kosten 12
 
-function neu(id, { card = null, hand = [], deck = null, gegnerHand = [], gegnerDeck = null, gold = 0 } = {}) {
+function neu(id, { card = null, hand = [], deck = null, gegnerHand = [], gegnerDeck = null, gold = 0, fremd = false } = {}) {
   const leer = () => [[], [], []];
   const hs = (pre) => [0, 1, 2].map(i => ({ name: `${pre}${i}`, hp: 400, maxHp: 400, atk: 40, baseAtk: 40, statuses: {} }));
   const spieler = (name, h, d, sock) => ({ username: name, socketId: sock, hand: [...h], heroes: hs(name[0]), abilityZones: [leer(), leer(), leer()], supportZones: [leer(), leer(), leer()],
@@ -20,6 +20,7 @@ function neu(id, { card = null, hand = [], deck = null, gegnerHand = [], gegnerD
     spieler('Rowan', hand, deck || ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8'], null),
     spieler('Gegner', gegnerHand, gegnerDeck || ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8'], 's1')] };
   gs.players[1].gold = 0;
+  if (!fremd) gs.academyDuel = true;   // Marke des Servers: nur Academy-Duelle
   SK.setup(gs, { id, card });
   const e = new GameEngine({ gameState: gs }, null, () => {});
   e.io = { to: () => ({ emit() {} }), emit() {} };
@@ -54,7 +55,7 @@ test('Ausgangswerte: Dare Ya 6 Gold, Deep Roots +60 HP, Rehearsed +1 Mulligan, M
   assert.equal(neu('ed').me.gold, 6);
   const h = neu('hedda'); assert.equal(h.me.heroes[0].hp, 460); assert.equal(h.me.heroes[0].maxHp, 460); assert.equal(h.op.heroes[0].hp, 400);
   const m = neu('mikoto'); assert.deepEqual(m.gs.mulliganExtra, [1, 0]);
-  const gs = { players: [{ heroes: [] }, { heroes: [] }], mulliganExtra: [2, 0] }; SK.setup(gs, { id: 'mikoto' }); assert.deepEqual(gs.mulliganExtra, [3, 0], 'zählt zum Getränk dazu');
+  const gs = { academyDuel: true, players: [{ heroes: [] }, { heroes: [] }], mulliganExtra: [2, 0] }; SK.setup(gs, { id: 'mikoto' }); assert.deepEqual(gs.mulliganExtra, [3, 0], 'zählt zum Getränk dazu');
   const r = neu('rafa'); assert.equal(SK.openingHand(r.gs, 0), 7); assert.equal(SK.openingHand(r.gs, 1), 5); assert.equal(SK.openingHand(neu('ed').gs, 0), 5);
   assert.equal(SK.firstPlayer({ id: 'sunny' }), 0); assert.equal(SK.firstPlayer({ id: 'ed' }), null); assert.equal(SK.firstPlayer(null), null);
 });
@@ -184,6 +185,8 @@ test('Read the Replays und Shifting Sands sortieren oben/unten', async () => {
   const v = neu('viktor');
   v.e.sortiere = (names) => ({ top: [names[1]], bottom: [names[0]] });
   await v.zug(0);
+  assert.deepEqual(v.me.mainDeck.slice(0, 2), ['D1', 'D2'], 'nicht schon zu Zugbeginn');
+  v.gs.activePlayer = 0; await v.e.runHooks(HOOKS.ON_PHASE_START, { phase: 'RESOURCE', phaseIndex: 1 });
   assert.deepEqual(v.me.mainDeck, ['D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D1']);
 });
 
@@ -252,4 +255,17 @@ test('Commentary Box: Rowan sieht die Gegnerhand (ohne „aufgedeckt“)', () =>
 test('In einer MCTS-Simulation wirkt kein Skill (nur die Kostenregel)', async () => {
   const l = neu('livvie'); l.e._inMctsSim = true;
   await l.e.actionGainGold(0, 4, { _isResourceGain: true }); assert.equal(l.me.gold, 4);
+});
+
+test('Nur in der Kampagne: ohne Academy-Marke (Online-Partie, andere CPU-Partie) wirkt kein Skill', async () => {
+  const t = neu('rafa', { fremd: true });
+  assert.equal(t.gs.academySkill, undefined, 'setup schreibt ohne Marke nichts');
+  // auch ein untergeschobener Zustand bleibt ohne Marke wirkungslos
+  const gs = { players: [{ heroes: [] }, { heroes: [] }], academySkill: { id: 'rafa', card: null, turns: [0, 0], used: {} } };
+  assert.equal(SK.openingHand(gs, 0), 5);
+  assert.equal(SK.seesHand(Object.assign({}, gs, { academySkill: { id: 'cas', used: {} } }), 0, 1), false);
+  const h = neu('jessica', { fremd: true, hand: [ARTEFAKT] }); h.gs.academySkill = { id: 'jessica', card: null, turns: [0, 0], used: {} };
+  SK.install(h.e);
+  assert.equal(SK.handCostCut(h.e, 0, ARTEFAKT), 0);
+  assert.equal(h.e._academySkillsInstalled, undefined, 'install hängt sich nicht ein');
 });
