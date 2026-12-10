@@ -297,6 +297,10 @@ Hinweis; entscheidend ist, ob zwei Stellen auf demselben Weg liegen (`node tools
    **Suchen ist Knobeln, nicht Abholen** (Spielgestalter 10.12.2026): Muss etwas gefunden werden, gibt es keine „geh zu Punkt X“-
    Hinweise. Spuren kommen bruchstückhaft, teils übertrieben oder widersprüchlich, von benannten Figuren; erst ihre Verbindung ergibt
    Ort, Zeit und Bedingung, die der Spieler als Vermutung ansagt. Falsche Vermutungen kosten Zeit, nie die Quest.
+   **Neue Dinge und Orte gibt es rückwirkend** (Spielgestalter 10.12.2026): Erfindet eine Szene oder Quest einen Gegenstand, ein Buch,
+   eine Einrichtung oder einen Ort, wird er behandelt, als hätte es ihn immer gegeben: schon vorher erwähnt (Erzähltext, Freetime,
+   Ambient), für andere Szenen, Quests und Dialoge nutzbar und als Sprite an seinem Platz sichtbar (Pixelart, Palette). Beim Bau zuerst
+   Sprite, Platz und frühere Erwähnungen anlegen, dann die Szene, die ihn braucht.
 8. **Lilia Mann** ist Woche 1–3 nicht auf der Insel (Turnier im Ausland, dann Eröffnungstour der Pro League; zurück Sonntagnacht Tag 21)
    und tritt erst bei ihrer Pflicht-Rekrutierung Tag 22–24 auf (`55e-captains-choice.js`, größter Auftritt von Akt 1): vorher Gesprächsstoff
    ja, Zeilen, Gesicht in der Menge, Platz im Publikum nein; höchstens ein leerer Stuhl („L. MANN“, `or_hall`). Von Rowan hört sie durch
