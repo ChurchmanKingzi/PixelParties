@@ -2091,8 +2091,8 @@ TALK("magnus", "town", {
     { label: "ch" },
     { choice: [
       OPT(`"Prospero. Like the magician?"`, [
-        MA(`"My father." Flat. "The Great Prospero. Saws people in half twice nightly. I was the one in the box until I was fourteen." He picks up the tablet again. "That's the last card trick you'll hear about from me."`),
-        NOTE("magnus", "His father is the stage magician 'The Great Prospero'; Magnus was his assistant until he was fourteen."), LEARN("magnus_6", "magnus_dislike_5"),
+        MA(`"My father." Flat. "Magnifico. Marc, really, but nobody's called him that since the posters. Saws people in half twice nightly. I was the one in the box until I was fourteen." He picks up the tablet again. "That's the last card trick you'll hear about from me."`),
+        NOTE("magnus", "His father is the stage magician 'Magnifico' (Marc Prospero); Magnus was his assistant until he was fourteen."), LEARN("magnus_6", "magnus_dislike_5"),
         { choice: [
         OPT("\"Then tell me about the quarterfinal.\"", [MA("\"Gladly.\" The tablet lights up. \"Two second-years. Both play too many dragons.\"")]),
         OPT("Cheer him up with the one card trick you know.", [N("You fan a few cards from your own deck, palm one, and produce it from behind the sugar bowl."), MA("\"Don't.\" Flat. \"It was under your thumb. It's always under the thumb.\""), AFF("magnus", -1, "Showed him a card trick"), LEARN("magnus_dislike_5")])] }]),
