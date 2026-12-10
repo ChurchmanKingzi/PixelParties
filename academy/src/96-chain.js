@@ -163,7 +163,7 @@ scene("chain_11", { steps: [
   SAY("sal", "\"She sailed the next morning, before the prize-giving. Signed on a tanker. The captain wouldn't wait. The old mayor gave me the prize to keep for her, sealed. Fifty years it's been in this drawer.\" He takes it out: yellowed paper, red wax, FOR THE CHAMPION, TO BE COLLECTED IN PERSON."),
   SAY("sal", "\"I'm seventy-one. My knees don't go to the harbor anymore. You take it. Find her.\" He looks at the photograph again, at the gull. \"Funny. Bird like that. You'd think there was only one on the island.\""),
   LEARN("sal_1"),
-  ...SWAP(11, "sal", ["Challenge", "Temple of Sacrifice", "Chaorc Ruin Mourner", "Harpyformer Choir"]),
+  ...SWAP(11, "sal", ["Challenge", "The Egg of God", "Suspicious Monster", "Harpyformer Choir"]),
   AFF("sal", 1, "Carried the photograph to him")
 ] });
 // 12 — Old Tamsin: das Ende

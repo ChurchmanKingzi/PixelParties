@@ -49562,7 +49562,7 @@
   "sal_deck": {
    "who": "sal",
    "cat": "deck",
-   "text": "Plays Sacrificial Demons (old-fashioned Creature board: summon, sacrifice, summon bigger).",
+   "text": "Plays The Window Table (old-fashioned Creature board: summon, sacrifice, summon bigger).",
    "deep": false,
    "how": "Deck talk (flag deck_known_sal).",
    "sources": []
@@ -50389,6 +50389,14 @@
    "text": "announcing a slogan",
    "deep": false,
    "how": "",
+   "sources": []
+  },
+  "augustin_deck": {
+   "who": "augustin",
+   "cat": "deck",
+   "text": "Plays Town and Gown (Leadership speeches, a parade of Town Guards and a starlet for the cameras).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_augustin).",
    "sources": []
   },
   "ezekiel_1": {
@@ -53378,7 +53386,7 @@
   "vigo_deck": {
    "who": "vigo",
    "cat": "deck",
-   "text": "Plays Hammer and Tongs (Equipment on Toras: swords, hammers and shields).",
+   "text": "Plays Hammer and Tongs (Toras loaded with forged hammers, swords and shields; Arthor and Doq beside him).",
    "deep": false,
    "how": "Deck talk (flag deck_known_vigo).",
    "sources": []

@@ -152,7 +152,7 @@ J.add({ id: "c_sal_spar", color: "green", title: "SPARRING PARTNER WANTED · THE
   place: "Sal's barber shop, Main Street", hours: "Mon–Sat, 9 AM–5:30 PM",
   slip: "SPARRING PARTNER WANTED · ONE GAME AT THE WINDOW TABLE · BRING YOUR WORST DECK OR YOUR BEST, I DON'T CARE, I'LL INSULT BOTH · 15 SC AND A SHAVE IF YOU NEED ONE · SAL. A drawing of a pair of scissors conducting an orchestra.",
   need: F("met_sal"), needText: "\"Ask for Sal.\" I've never actually spoken to the barber.",
-  cards: ["Duel", "Challenge", "REVENGE!!!", "Clash of Champions", "Elana, the Rocky Rebel"],
+  cards: ["Duel", "Challenge", "REVENGE!!!", "Clash of Champions", "Garius, the Great Reformer"],
   give: [{ pack: "signature" }],
   site: [{ map: "town_north", tx: 54, ty: 39, lid: "main_street", label: "Sal's window table: the sparring game", when: MAIN }],
   scene: "c_sal_spar", status: () => "Sal's window table on Main Street, Monday to Saturday." });

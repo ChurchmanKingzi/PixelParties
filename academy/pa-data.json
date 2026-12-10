@@ -33250,7 +33250,7 @@
     "dorm": null,
     "room": "His house on the Market Square, all doilies and opera programs (market__27)",
     "romance": false,
-    "deck": "Sacrificial Demons (old-fashioned Creature board: summon, sacrifice, summon bigger)",
+    "deck": "The Window Table (old-fashioned Creature board: summon, sacrifice, summon bigger)",
     "look": "Short and bald, with a magnificent white mustache, a white barber's coat, a comb behind one ear and a gold chain with a cross.",
     "voice": "Loud and singing, Neapolitan; he pays compliments and insults in the same breath and conducts his sentences with the scissors. RARE habit (once in a scene at most; most scenes go without it): a line of opera at full volume",
     "lines": [
@@ -33299,7 +33299,7 @@
     ],
     "duel": {
      "skill": 7,
-     "style": "Sacrificial Demons: an old-fashioned board deck, Creatures summoned, sacrificed and replaced by bigger ones, the way the game was played when he was young. Daily practice has made him terrifying.",
+     "style": "The Window Table: an old-fashioned board deck, Creatures summoned, sacrificed and replaced by bigger ones until the cannons come, the way the game was played when he was young. Daily practice has made him terrifying.",
      "tilt": "A draw. A game that will not end makes him reckless; he would rather lose than share."
     }
    },
@@ -33810,7 +33810,7 @@
     "dorm": null,
     "room": "The Mayor's house on the east side of the Market Square; his office is in the Town Hall on the same square (market__14; Town Hall market__19)",
     "romance": false,
-    "deck": null,
+    "deck": "Town and Gown (Leadership speeches, a parade of Town Guards and a starlet for the cameras)",
     "nodeck": "He hands out the trophies and has never risked being photographed losing for one.",
     "look": "Round, in a linen suit and a Panama hat, wearing the chain of office on every possible occasion and dabbing his forehead with a handkerchief.",
     "voice": "A speech-giver: every remark becomes an address, every address ends in a slogan. RARE habit (once in a scene at most; most scenes go without it): announcing a slogan",
@@ -33859,7 +33859,7 @@
     ],
     "duel": {
      "skill": 2,
-     "style": "He knows the rules well enough to explain them in a speech.",
+     "style": "Town and Gown: a Leadership deck that shuffles, redraws and fills the board with Town Guards, more ceremony than damage. He knows the rules well enough to explain them in a speech.",
      "tilt": "A camera pointed at him while he might lose."
     }
    },
@@ -35918,7 +35918,7 @@
     "dorm": null,
     "room": "The low house with the iron gate next to his smithy in the Old Lanes (old_lanes__35)",
     "romance": false,
-    "deck": "Hammer and Tongs (Equipment on Toras: swords, hammers and shields)",
+    "deck": "Hammer and Tongs (Toras loaded with forged hammers, swords and shields; Arthor and Doq beside him)",
     "look": "Bald and enormous, with a gray beard tucked into a scorched leather apron, burn scars up both forearms and wire spectacles with one arm welded back on.",
     "voice": "Slow and deliberate; he thinks in measurements and answers with 'hm' first. Never says 'just'. RARE habit (once in a scene at most; most scenes go without it): a terrible blacksmith's pun, delivered with a perfectly straight face",
     "lines": [
@@ -76325,389 +76325,153 @@
     "cover": "Stormkissed Waflav"
    },
    "sal": {
-    "name": "Sacrificial Demons",
+    "name": "The Window Table",
     "owner": "sal",
     "heroes": [
-     "Elana, the Rocky Rebel",
-     "Calamitusk, the Chaorc War Chief",
-     "Asriel, the Sapling Sacrificer"
+     "Garius, the Great Reformer",
+     "Tharx, the Never-Losing General",
+     "Teocuilatl, the Embodiment of Gods"
     ],
     "main": [
      [
-      2,
-      "Bouldor Demon"
-     ],
-     [
-      1,
-      "Chaorc Cannon Fodder"
+      7,
+      "Summoning Magic"
      ],
      [
       4,
-      "Chaorc Corpse Cannibal"
+      "Performance"
      ],
      [
       3,
-      "Chaorc Friendly Fireballer"
-     ],
-     [
-      1,
-      "Chaorc Pyre Grill Master"
-     ],
-     [
-      2,
-      "Chaorc Rider Warg"
+      "Wheels"
      ],
      [
       3,
-      "Chaorc Ruin Mourner"
+      "Magnetic Glove"
      ],
      [
       4,
-      "Chosen Sacrifice"
-     ],
-     [
-      4,
-      "Deepsea Idol"
-     ],
-     [
-      1,
-      "Divine Gift of the Deepsea"
-     ],
-     [
-      2,
-      "Fireball"
-     ],
-     [
-      2,
-      "Golden Ankh"
-     ],
-     [
-      3,
-      "Guardian of Teocuilatl"
+      "Cute Cheese"
      ],
      [
       4,
       "Harpyformer Choir"
      ],
      [
-      2,
-      "Herbithorn Demon"
-     ],
-     [
-      2,
-      "Hydrogen Demon"
-     ],
-     [
-      2,
-      "Infernous Demon"
-     ],
-     [
-      2,
-      "Occultism"
-     ],
-     [
-      2,
-      "Serpentous Demon"
-     ],
-     [
-      8,
-      "Summoning Magic"
-     ],
-     [
-      2,
-      "Suspicious Monster"
+      3,
+      "Steam Dwarf Engineer"
      ],
      [
       4,
-      "Temple of Sacrifice"
+      "Suspicious Monster"
+     ],
+     [
+      3,
+      "Archer of Teocuilatl"
+     ],
+     [
+      2,
+      "Ferocious Jaguar Warrior"
+     ],
+     [
+      2,
+      "The Egg of God"
+     ],
+     [
+      4,
+      "Field Cannon"
+     ],
+     [
+      3,
+      "Haressassin"
+     ],
+     [
+      2,
+      "Mr. Jiggles"
+     ],
+     [
+      2,
+      "Realmniversal Emperor"
+     ],
+     [
+      2,
+      "3-Headed Giant"
+     ],
+     [
+      1,
+      "Cannon Tower"
+     ],
+     [
+      1,
+      "Foresta, the Guard"
+     ],
+     [
+      1,
+      "The Spawn Mother"
+     ],
+     [
+      1,
+      "Golden Ankh"
+     ],
+     [
+      2,
+      "Deepsea Idol"
+     ],
+     [
+      1,
+      "Summoning Circle"
+     ],
+     [
+      1,
+      "Divine Gift of the Guardian"
      ]
     ],
     "potions": [],
     "types": {
-     "Elana, the Rocky Rebel": "Hero",
-     "Calamitusk, the Chaorc War Chief": "Hero",
-     "Asriel, the Sapling Sacrificer": "Hero",
-     "Bouldor Demon": "Creature L1",
-     "Chaorc Cannon Fodder": "Creature L1",
-     "Chaorc Corpse Cannibal": "Creature L1",
-     "Chaorc Friendly Fireballer": "Creature L1",
-     "Chaorc Pyre Grill Master": "Creature L1",
-     "Chaorc Rider Warg": "Creature L2 (Reaction)",
-     "Chaorc Ruin Mourner": "Creature L4",
-     "Chosen Sacrifice": "Creature L0",
-     "Deepsea Idol": "Artifact (Reaction)",
-     "Divine Gift of the Deepsea": "Spell (Summoning Magic)",
-     "Fireball": "Spell (Destruction Magic)",
-     "Golden Ankh": "Artifact",
-     "Guardian of Teocuilatl": "Creature L1",
-     "Harpyformer Choir": "Creature L0",
-     "Herbithorn Demon": "Creature L1",
-     "Hydrogen Demon": "Creature L1",
-     "Infernous Demon": "Creature L1",
-     "Occultism": "Ability",
-     "Serpentous Demon": "Creature L1",
+     "Garius, the Great Reformer": "Hero",
+     "Tharx, the Never-Losing General": "Hero",
+     "Teocuilatl, the Embodiment of Gods": "Hero",
      "Summoning Magic": "Ability",
+     "Performance": "Ability",
+     "Wheels": "Artifact",
+     "Magnetic Glove": "Artifact",
+     "Cute Cheese": "Artifact",
+     "Harpyformer Choir": "Creature L0",
+     "Steam Dwarf Engineer": "Creature L1",
      "Suspicious Monster": "Creature L1",
-     "Temple of Sacrifice": "Area (Summoning Magic)"
+     "Archer of Teocuilatl": "Creature L1",
+     "Ferocious Jaguar Warrior": "Creature L1",
+     "The Egg of God": "Creature L3",
+     "Field Cannon": "Creature L3",
+     "Haressassin": "Creature L2",
+     "Mr. Jiggles": "Creature L2",
+     "Realmniversal Emperor": "Creature L3",
+     "3-Headed Giant": "Creature L3",
+     "Cannon Tower": "Creature L3",
+     "Foresta, the Guard": "Creature L3",
+     "The Spawn Mother": "Creature L3",
+     "Golden Ankh": "Artifact",
+     "Deepsea Idol": "Artifact (Reaction)",
+     "Summoning Circle": "Artifact (Equipment)",
+     "Divine Gift of the Guardian": "Spell (Summoning Magic, Reaction)"
     },
-    "gist": {
-     "Temple of Sacrifice": "Area: every sacrifice draws a card.",
-     "Asriel, the Sapling Sacrificer": "May sacrifice Creatures the turn they arrive with his Occultism.",
-     "Calamitusk, the Chaorc War Chief": "Sacrifices one Creature to summon a different Chaorc for free.",
-     "Chaorc Ruin Mourner": "Gets cheaper with every sacrifice and hits for 80 on each one.",
-     "Serpentous Demon": "One of a ring of demons: each one that dies puts the next into its place."
-    },
-    "plan": "An old-fashioned board deck. Summoning Magic everywhere; Chaorcs, Guardians and demons pile into every zone, and every one of them is meant to die: Asriel and Calamitusk sacrifice them, the Temple draws for it, Corpse Cannibals step into the empty seats, the Ruin Mourner fires 80 at a time for every sacrifice, and the demon ring (Serpentous to Hydrogen to Herbithorn to Bouldor to Infernous) replaces itself when killed. Guardians of Teocuilatl throw themselves in front of the Temple. He never runs out of Creatures. The weakness is the Temple, an Area, and a board that a big sweep can empty only if it comes early.",
+    "gist": [
+     "The Egg of God",
+     "Suspicious Monster",
+     "Field Cannon",
+     "Cute Cheese",
+     "Harpyformer Choir",
+     "Archer of Teocuilatl",
+     "3-Headed Giant",
+     "Realmniversal Emperor"
+    ],
+    "plan": "An old-fashioned Creature board, played every morning for forty years. Harpyformer Choir comes down for free and fetches Summoning Magic; Cute Cheese finds whatever Creature the board needs. Every Creature that survived a turn is a down payment: Suspicious Monster, Archer of Teocuilatl and The Egg of God are summoned by sacrificing it, Garius trades it for a different Creature of the same level straight from the deck, and Teocuilatl turns it into gold. The Egg hatches into a level 3 Creature of his choice: Field Cannon, 3-Headed Giant, Realmniversal Emperor or The Spawn Mother. Tharx draws a card for every Creature that stayed on the board, so the table never runs dry. Summon, sacrifice, summon bigger, and the cannons do the rest.",
     "looks": {
-     "early": "Every zone full: Chaorcs, a Guardian of Teocuilatl, a demon, and the Temple of Sacrifice overhead.",
-     "mid": "Sacrifices in chains, a card drawn for each, the Ruin Mourner hitting for 80 every time.",
-     "late": "The demon ring turning over by itself and Sal singing along."
+     "early": "A free Harpyformer Choir, Cute Cheese for the next Creature, Summoning Magic and Performance stacked on one Hero; small Creatures fill the Support Zones.",
+     "mid": "The first sacrifices: Suspicious Monsters and Archers replace yesterday's Creatures, The Egg of God sits on the board and hatches into a Field Cannon; Tharx draws three or four cards a turn.",
+     "late": "Cannons, a 3-Headed Giant and Haressassins shoot every turn; when the opponent clears the board, the Realmniversal Emperor takes their Heroes down with it."
     },
-    "profile": {
-     "opening": {
-      "best": "DISRUPT",
-      "good": "CONTROL",
-      "trap": "SETUP",
-      "tell": "Temple of Sacrifice is in play.",
-      "why": "The Temple is the card engine and an Area: Yeet it or Cataclysm it (free while your own Island is up) before the chains start."
-     },
-     "midgame": {
-      "best": "CONTROL",
-      "good": "DISRUPT",
-      "trap": "RUSH",
-      "tell": "Four or more Creatures on his side and the demons have started.",
-      "why": "His Creatures absorb your Storm ticks and fuel his draw; only a full sweep resets the count."
-     },
-     "crisis": {
-      "best": "BALANCE",
-      "good": "CONTROL",
-      "trap": "SETUP",
-      "tell": "The Ruin Mourner is on the board and he sacrifices three times a turn.",
-      "why": "Each sacrifice is 80 at your Heroes; shield the caster and keep ticking, the Mourner runs out of fodder before you run out of Storm."
-     },
-     "endgame": {
-      "best": "RUSH",
-      "good": "BALANCE",
-      "trap": "CONTROL",
-      "tell": "His deck is thin and his zones are empty after a sweep.",
-      "why": "He rebuilds faster than anyone; use the empty turn to hit Heroes, not to wait for the next board."
-     }
-    },
-    "situations": {
-     "opening": [
-      {
-       "board": "Sal plays Temple of Sacrifice on turn two.",
-       "options": [
-        {
-         "stance": "DISRUPT",
-         "text": "Yeet the Temple"
-        },
-        {
-         "stance": "CONTROL",
-         "text": "Boiling Oil the Chaorcs"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Level up"
-        }
-       ]
-      },
-      {
-       "board": "Calamitusk sacrifices a Fodder for a free Chaorc.",
-       "options": [
-        {
-         "stance": "DISRUPT",
-         "text": "Cataclysm, free under the Island"
-        },
-        {
-         "stance": "CONTROL",
-         "text": "Sweep"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Ignore it"
-        }
-       ]
-      },
-      {
-       "board": "A Ruin Mourner sits in his hand, getting cheaper.",
-       "options": [
-        {
-         "stance": "DISRUPT",
-         "text": "White Eye his hand"
-        },
-        {
-         "stance": "CONTROL",
-         "text": "Sweep first"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Wait"
-        }
-       ]
-      }
-     ],
-     "midgame": [
-      {
-       "board": "The board is full and he draws for each sacrifice.",
-       "options": [
-        {
-         "stance": "CONTROL",
-         "text": "Cataclysm"
-        },
-        {
-         "stance": "DISRUPT",
-         "text": "Snow Cannon Asriel"
-        },
-        {
-         "stance": "RUSH",
-         "text": "Race the Heroes"
-        }
-       ]
-      },
-      {
-       "board": "Serpentous Demon dies and Hydrogen takes its place, Freezing your caster.",
-       "options": [
-        {
-         "stance": "CONTROL",
-         "text": "Tea the Freeze"
-        },
-        {
-         "stance": "DISRUPT",
-         "text": "Sweep"
-        },
-        {
-         "stance": "RUSH",
-         "text": "Hit Sal's Heroes"
-        }
-       ]
-      },
-      {
-       "board": "A Corpse Cannibal fills each empty seat.",
-       "options": [
-        {
-         "stance": "CONTROL",
-         "text": "Boiling Oil"
-        },
-        {
-         "stance": "DISRUPT",
-         "text": "Dark Gear one"
-        },
-        {
-         "stance": "RUSH",
-         "text": "Ignore it"
-        }
-       ]
-      }
-     ],
-     "crisis": [
-      {
-       "board": "Three sacrifices: 240 at Tarleinn.",
-       "options": [
-        {
-         "stance": "BALANCE",
-         "text": "Homerun! and Cloud in a Bottle"
-        },
-        {
-         "stance": "CONTROL",
-         "text": "Sweep"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Rebuild"
-        }
-       ]
-      },
-      {
-       "board": "Bouldor Demon makes you discard two.",
-       "options": [
-        {
-         "stance": "BALANCE",
-         "text": "Play out the hand"
-        },
-        {
-         "stance": "CONTROL",
-         "text": "Sweep"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Hold cards"
-        }
-       ]
-      },
-      {
-       "board": "Infernous Demon fires 50 three times.",
-       "options": [
-        {
-         "stance": "BALANCE",
-         "text": "Booby Trap"
-        },
-        {
-         "stance": "CONTROL",
-         "text": "Sweep"
-        },
-        {
-         "stance": "SETUP",
-         "text": "Wait"
-        }
-       ]
-      }
-     ],
-     "endgame": [
-      {
-       "board": "After Cataclysm his zones are empty.",
-       "options": [
-        {
-         "stance": "RUSH",
-         "text": "Burn Calamitusk"
-        },
-        {
-         "stance": "BALANCE",
-         "text": "Tick"
-        },
-        {
-         "stance": "CONTROL",
-         "text": "Hold the next sweeper"
-        }
-       ]
-      },
-      {
-       "board": "Asriel alone, Elana reshuffling.",
-       "options": [
-        {
-         "stance": "RUSH",
-         "text": "Finish Asriel"
-        },
-        {
-         "stance": "BALANCE",
-         "text": "Tick"
-        },
-        {
-         "stance": "CONTROL",
-         "text": "Wait"
-        }
-       ]
-      },
-      {
-       "board": "Sal sings and summons the last Demon.",
-       "options": [
-        {
-         "stance": "RUSH",
-         "text": "Hit the Heroes"
-        },
-        {
-         "stance": "BALANCE",
-         "text": "Snow Cannon"
-        },
-        {
-         "stance": "CONTROL",
-         "text": "Sweep it"
-        }
-       ]
-      }
-     ]
-    },
-    "cover": "Asriel, the Sapling Sacrificer"
+    "cover": "Tharx, the Never-Losing General"
    },
    "juno": {
     "name": "Spellbound Chaos",
@@ -88880,68 +88644,92 @@
     "heroes": [
      "Arthor, the King of Blackport",
      "Toras, Master of all Weapons",
-     "Fiona, the Princess of Blackport"
+     "Great Detective Doq"
     ],
     "main": [
      [
-      2,
-      "Blade of the Frostbringer"
+      6,
+      "Fighting"
      ],
      [
       2,
-      "Blade of the Swamp Witch"
+      "Decay Magic"
+     ],
+     [
+      2,
+      "Toughness"
+     ],
+     [
+      4,
+      "Thieving Strike"
+     ],
+     [
+      4,
+      "Hammer Throw"
+     ],
+     [
+      3,
+      "Quick Attack"
+     ],
+     [
+      4,
+      "Muscle Training"
+     ],
+     [
+      2,
+      "Heavy Hit"
+     ],
+     [
+      2,
+      "Loot the Princess"
+     ],
+     [
+      2,
+      "Strong Ox Headbutt"
      ],
      [
       1,
+      "Critical Strike"
+     ],
+     [
+      2,
       "Controlled Attack"
      ],
      [
       2,
-      "Cool Cheese"
-     ],
-     [
-      4,
-      "Critical Strike"
+      "Draw"
      ],
      [
       1,
-      "Divine Gift of Sacrifice"
+      "Disarm"
+     ],
+     [
+      3,
+      "Metal Harpyformer"
+     ],
+     [
+      3,
+      "Sacred Hammer of the Volcano"
+     ],
+     [
+      2,
+      "Club of Gobbo"
      ],
      [
       2,
       "Earth-Shattering Hammer, Relic of Deri"
      ],
      [
-      4,
-      "Fighting"
+      1,
+      "The Sun Sword"
      ],
      [
-      4,
-      "Golden Ankh"
-     ],
-     [
-      3,
-      "Hammer Throw"
+      1,
+      "The Master's Sword"
      ],
      [
       2,
-      "Loot the Leftovers"
-     ],
-     [
-      4,
-      "Magnetic Glove"
-     ],
-     [
-      4,
-      "Metal Harpyformer"
-     ],
-     [
-      4,
-      "Quick Attack"
-     ],
-     [
-      2,
-      "Sacred Hammer of the Volcano"
+      "Shield of Life"
      ],
      [
       1,
@@ -88949,74 +88737,74 @@
      ],
      [
       1,
-      "Shield of Life"
-     ],
-     [
-      4,
-      "Sickly Cheese"
-     ],
-     [
-      1,
-      "Smug Coin"
-     ],
-     [
-      2,
-      "The Master's Sword"
-     ],
-     [
-      2,
-      "The Sun Sword"
+      "Wanted Poster"
      ],
      [
       3,
-      "Thieving Strike"
+      "Cool Cheese"
      ],
      [
       1,
-      "Vampiric Sword"
+      "Cool Repair"
      ],
      [
-      4,
-      "Wheels"
+      1,
+      "Strong Shield"
+     ],
+     [
+      2,
+      "Magnetic Glove"
      ]
     ],
     "potions": [],
     "types": {
      "Arthor, the King of Blackport": "Hero",
      "Toras, Master of all Weapons": "Hero",
-     "Fiona, the Princess of Blackport": "Hero",
-     "Blade of the Frostbringer": "Artifact",
-     "Blade of the Swamp Witch": "Artifact",
-     "Controlled Attack": "Spell",
-     "Cool Cheese": "Artifact",
-     "Critical Strike": "Attack",
-     "Divine Gift of Sacrifice": "Spell",
-     "Earth-Shattering Hammer, Relic of Deri": "Artifact",
+     "Great Detective Doq": "Hero",
      "Fighting": "Ability",
-     "Golden Ankh": "Artifact",
-     "Hammer Throw": "Attack",
-     "Loot the Leftovers": "Spell",
-     "Magnetic Glove": "Artifact",
-     "Metal Harpyformer": "Creature",
-     "Quick Attack": "Attack",
-     "Sacred Hammer of the Volcano": "Artifact",
-     "Shield of Death": "Artifact",
-     "Shield of Life": "Artifact",
-     "Sickly Cheese": "Artifact",
-     "Smug Coin": "Artifact",
-     "The Master's Sword": "Artifact",
-     "The Sun Sword": "Artifact",
+     "Decay Magic": "Ability",
+     "Toughness": "Ability",
      "Thieving Strike": "Attack",
-     "Vampiric Sword": "Artifact",
-     "Wheels": "Artifact"
+     "Hammer Throw": "Attack",
+     "Quick Attack": "Attack",
+     "Muscle Training": "Attack",
+     "Heavy Hit": "Attack",
+     "Loot the Princess": "Attack",
+     "Strong Ox Headbutt": "Attack",
+     "Critical Strike": "Attack",
+     "Controlled Attack": "Spell (Decay Magic)",
+     "Draw": "Spell (Decay Magic)",
+     "Disarm": "Spell (Decay Magic, Magic Arts)",
+     "Metal Harpyformer": "Creature L0",
+     "Sacred Hammer of the Volcano": "Artifact (Equipment)",
+     "Club of Gobbo": "Artifact (Equipment)",
+     "Earth-Shattering Hammer, Relic of Deri": "Artifact (Equipment)",
+     "The Sun Sword": "Artifact (Equipment)",
+     "The Master's Sword": "Artifact (Equipment)",
+     "Shield of Life": "Artifact (Equipment)",
+     "Shield of Death": "Artifact (Equipment)",
+     "Wanted Poster": "Artifact (Equipment)",
+     "Cool Cheese": "Artifact",
+     "Cool Repair": "Artifact",
+     "Strong Shield": "Artifact (Reaction)",
+     "Magnetic Glove": "Artifact"
     },
-    "gist": {
-     "Sacred Hammer of the Volcano": "His favorite piece: he says the forge in it is real.",
-     "Earth-Shattering Hammer, Relic of Deri": "Heavy, slow, final.",
-     "The Master's Sword": "Forged once, never twice.",
-     "Magnetic Glove": "Pulls the opponent's Equipment off and onto his anvil."
+    "gist": [
+     "Sacred Hammer of the Volcano",
+     "Earth-Shattering Hammer, Relic of Deri",
+     "Thieving Strike",
+     "Controlled Attack",
+     "The Master's Sword",
+     "Shield of Life",
+     "Muscle Training",
+     "Metal Harpyformer"
+    ],
+    "plan": "Toras is the anvil piece: every differently named Artifact he carries adds 40 Attack, so the deck hangs hammers, a club, a sword or two and a shield on him one by one, cheap pieces first (Sacred Hammer, Club of Gobbo, Shield of Life) and the Relic of Deri when the gold is there. He hits one target, hard, with Thieving Strike, Hammer Throw and Loot the Princess, stealing cards and equipment as he goes, while Quick Attack and Muscle Training give him extra swings. Arthor stays home with Decay Magic and casts Controlled Attack and Disarm, so every Spell he casts also costs the opponent a card. Great Detective Doq is the second hitter: 100 Attack, a guess at the opponent's hand and two cards when he is right. Metal Harpyformer fetches Fighting for free; Cool Cheese and Magnetic Glove keep the forge supplied. It is slow to start and very hard to stop once Toras has four pieces on.",
+    "looks": {
+     "early": "Abilities go down, a Metal Harpyformer fetches Fighting, Toras picks up his first cheap hammer and Doq takes the first swings.",
+     "mid": "Toras carries three or four pieces and hits for 250 and more; Thieving Strike and Hammer Throw strip the opponent's hand, Arthor's Controlled Attack borrows their best Hero.",
+     "late": "One Hero at a time goes down under Toras, every swing precise; Shield of Life heals the smith's side back up after every blow it takes."
     },
-    "plan": "Toras with every weapon on the table: equip, hit, equip again. Slow and heavy; a fast deck can beat him before the anvil is warm.",
     "cover": "Toras, Master of all Weapons"
    },
    "dunstan": {
@@ -90677,6 +90465,145 @@
     },
     "plan": "A field full of little Creatures, each with a job: Birds and a Lawn Gnome in front, cattle that punish whoever knocks them over, Maya and Field Standard making the most of every one. Wide and cheerful; a board sweep hurts her badly.",
     "cover": "Inconspicuous Lawn Gnome"
+   },
+   "augustin": {
+    "name": "Town and Gown",
+    "owner": "augustin",
+    "heroes": [
+     "Don Quisto, the Gold Seeker",
+     "Layn, Defender of Deri",
+     "Cute Starlet Megu"
+    ],
+    "main": [
+     [
+      7,
+      "Leadership"
+     ],
+     [
+      6,
+      "Summoning Magic"
+     ],
+     [
+      1,
+      "Charme"
+     ],
+     [
+      3,
+      "Performance"
+     ],
+     [
+      4,
+      "Aggressive Town Guard"
+     ],
+     [
+      4,
+      "Chatty Town Guard"
+     ],
+     [
+      3,
+      "Royal Corgi"
+     ],
+     [
+      3,
+      "Cheering Rabbit"
+     ],
+     [
+      2,
+      "Wise Village Elder"
+     ],
+     [
+      1,
+      "Blackport Soldier #55"
+     ],
+     [
+      2,
+      "Barkeeper"
+     ],
+     [
+      2,
+      "Ancient Guardian Statue"
+     ],
+     [
+      2,
+      "Lamenting Knight"
+     ],
+     [
+      2,
+      "Doomed Town Guard"
+     ],
+     [
+      2,
+      "Live Show"
+     ],
+     [
+      4,
+      "Attack"
+     ],
+     [
+      1,
+      "Fans in High Positions"
+     ],
+     [
+      3,
+      "Cute Camera"
+     ],
+     [
+      2,
+      "Field Standard"
+     ],
+     [
+      3,
+      "Treasure Chest"
+     ],
+     [
+      3,
+      "Beer"
+     ]
+    ],
+    "potions": [],
+    "types": {
+     "Don Quisto, the Gold Seeker": "Hero",
+     "Layn, Defender of Deri": "Hero",
+     "Cute Starlet Megu": "Hero",
+     "Leadership": "Ability",
+     "Summoning Magic": "Ability",
+     "Charme": "Ability",
+     "Performance": "Ability",
+     "Aggressive Town Guard": "Creature L0",
+     "Chatty Town Guard": "Creature L0",
+     "Royal Corgi": "Creature L0",
+     "Cheering Rabbit": "Creature L0",
+     "Wise Village Elder": "Creature L0",
+     "Blackport Soldier #55": "Creature L0",
+     "Barkeeper": "Creature L0",
+     "Ancient Guardian Statue": "Creature L1",
+     "Lamenting Knight": "Creature L1",
+     "Doomed Town Guard": "Creature L0 (Reaction)",
+     "Live Show": "Spell (Magic Arts)",
+     "Attack": "Attack",
+     "Fans in High Positions": "Attack",
+     "Cute Camera": "Artifact (Reaction)",
+     "Field Standard": "Artifact",
+     "Treasure Chest": "Artifact",
+     "Beer": "Artifact"
+    },
+    "gist": [
+     "Leadership",
+     "Chatty Town Guard",
+     "Cute Camera",
+     "Live Show",
+     "Aggressive Town Guard",
+     "Cheering Rabbit",
+     "Royal Corgi",
+     "Field Standard"
+    ],
+    "plan": "A deck that makes speeches. Leadership goes on every Hero, so each turn he shuffles cards back into the deck and draws new ones, a little like a man who keeps rewording the same promise. The town turns out for him: Aggressive Town Guards, Cheering Rabbits and a Royal Corgi fill the Support Zones, Layn makes every one of them sturdier, and a Chatty Town Guard hands the opponent a card from his hand, a small civic gift. Cute Starlet Megu is there for the photographs: Cute Camera negates a reaction at the worst moment, Live Show swaps hands in public, Performance gets his Abilities one level higher on stage. Don Quisto, the Gold Seeker swings a plain Attack with the treasury behind it. There is a lot of ceremony and not much damage; it holds up for a while and then runs out of speech.",
+    "looks": {
+     "early": "Leadership everywhere, a parade of Town Guards and a Cheering Rabbit, a Treasure Chest for the budget; he shuffles and redraws a lot.",
+     "mid": "A full board of small Creatures pecking for 50 a turn, Don Quisto's occasional Attack, a Cute Camera held back for the opponent's best reaction, a Chatty Town Guard giving cards away.",
+     "late": "Lamenting Knights heal, Doomed Town Guards step in front; the board is wide but thin, and a deck that hits hard gets through."
+    },
+    "cover": "Cute Starlet Megu"
    }
   },
   "MATCHUPS": {
