@@ -39,7 +39,7 @@ kind: freetime
 - **town** (Tag 6–7)
   - S: wie heute. Ab F, Tag 6: "Thandi wrote you in the book too, by accident. She crossed you out very neatly." Kein Geld-Thema außer ihrem eigenen Preisgeld (sie bestimmt darüber).
 - **beach** (Tag 7)
-  - S: wie heute. Ab Fr: Ember-Kommentar (`georgie_e2`-Vorgriff nur mit erfüllter Bedingung): "Ember says your sandcastle has no second line of defense. He's being polite. It has no first one."
+  - S: wie heute. Ab Fr: Ember-Kommentar (`georgie_e2`-Vorgriff nur mit erfüllter Bedingung): "Ember says your sandcastle has no second line of defense. She's being polite. It has no first one."
 - **Woche 2 (Tag 8–14)**
   - S: wie heute (64, Sorrys).
   - F: Top Deck (Tag 9), „ones to watch“: "Bex said my name on the stream. I wasn't watching. Pippa was. She says I was 'the small one with the eggs'. That's accurate." Option: "Do you want me to tell Bex to leave you out?" → AFF +1 „Asked what I wanted“; "Wave next time!" −1.
@@ -70,7 +70,7 @@ kind: freetime
 
 **Vorratszeilen:**
 - `{ when: AND(DOW(3), EVE), t: "\"It's Thursday.\" She is sitting very near the lobby phone, not looking at it. \"I'm only reading.\"" }`
-- `{ when: AND(BONDV("georgie", 2), NOON), t: "\"Ember gives the pudding a six. He says the skin was rude. I gave it an eight; I'm less strict.\"" }`
+- `{ when: AND(BONDV("georgie", 2), NOON), t: "\"Ember gives the pudding a six. She says the skin was rude. I gave it an eight; I'm less strict.\"" }`
 - `{ when: FROM(15), t: "\"Tomi has a sheet with my name at the top and nobody's money next to it. I asked if that's bad. He said it's the opposite of bad, but for him it's bad.\"" }`
 - `{ when: FROM(21), t: "\"People say 'well done' in the corridor now. I say 'thank you' and walk faster. Jessica says that's correct for a lady. I didn't ask to be a lady.\"" }`
 - `{ when: AND(FROM(25), BONDV("georgie", 1)), t: "\"I've drawn Pippa a camera on the card. The lens came out like an egg. Ember says leave it.\"" }`
@@ -116,7 +116,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] "There's … + e.when + … She checks a small square of paper. … + CAP(e.det) +
 - [immer] ), GE((s) => ` … + WHERE(s, "jessica") + … A pause.
 - [immer] "Branden says anyone can sit in the stands when the Battle Team trains. Weekdays, in the Great Arena." She thinks about it. " … . I might go. At the very top, …
-- [immer] "It gets cold after six." She tucks Ember a little further under her arm. "He doesn't mind. He's a fire type."
+- [immer] "It gets cold after six." She tucks Ember a little further under her arm. "She doesn't mind. She's a fire type."
 - [immer] "People keep challenging me. Mostly upper-years." Very quietly. "They're very nice about it until the end."
 - [immer] "Gideon says I'm climbing like damp." She considers it with great seriousness. "I don't think it's a compliment. I've decided it is one anyway."
 - [immer] georgie_x_astronomy … "Astronomy Club is on clear Wednesday nights. Thandi has written it in the green book in pencil, in case of clouds."

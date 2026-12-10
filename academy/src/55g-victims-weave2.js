@@ -218,7 +218,7 @@ scene("pippa_tower_walk", { steps: [
   SAY("pippa", "\"Toothbrush?\""),
   SAY("georgie", "\"In the Tower. It lives in the Tower.\""),
   SAY("pippa", "\"Workbook. Pencil. Ember.\""),
-  SAY("georgie", "\"Ember isn't a thing you forget.\" Not cross; only exact. \"He's a dragon.\""),
+  SAY("georgie", "\"Ember isn't a thing you forget.\" Not cross; only exact. \"She's a dragon.\""),
   N("Somewhere around step two hundred Georgie stops counting and looks up at you instead."),
   SAY("georgie", "\"Rowan. Is it 'swam' or 'swum'?\" A small pause. \"The book says both. It can't be both.\""),
   { choice: [

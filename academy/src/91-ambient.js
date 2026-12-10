@@ -1083,7 +1083,7 @@ scene("amb_georgie", {
     { label: "lounge" },
     { text: "Georgie has the corner chair of the Student Lounge, a language workbook open on her knees and the plush dragon propped up beside her like a tutor." },
     LEARN("georgie_4"),
-    { say: "georgie", text: "\"Irregular verbs. They're the only things here that won't play fair.\" A small pause. \"Ember helps. He's very good at looking patient.\"" },
+    { say: "georgie", text: "\"Irregular verbs. They're the only things here that won't play fair.\" A small pause. \"Ember helps. She's very good at looking patient.\"" },
     LEARN("georgie_2"),
     { jump: "out" },
     { label: "spectral" },

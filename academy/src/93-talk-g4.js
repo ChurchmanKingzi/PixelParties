@@ -229,7 +229,7 @@ SMALL.georgie = [
   SM(EVN_, GE((s) => { const e = EVNEXT(s); return `"There's ` + e.txt + ` ` + e.when + `." She checks a small square of paper. "` + CAP(e.det) + `. I wrote it down so I wouldn't have to ask anybody."`; })),
   SM(AT_("jessica"), GE((s) => `"If you're looking for Jessica, she's ` + WHERE(s, "jessica") + `." A pause. "She always tells me where she'll be. In case."`)),
   SM(PRE_, GE((s) => `"Branden says anyone can sit in the stands when the Battle Team trains. Weekdays, in the Great Arena." She thinks about it. "` + BTNEXT(s) + `. I might go. At the very top, where nobody looks."`)),
-  SM((s) => s.minutes >= 1080, GE(`"It gets cold after six." She tucks Ember a little further under her arm. "He doesn't mind. He's a fire type."`)),
+  SM((s) => s.minutes >= 1080, GE(`"It gets cold after six." She tucks Ember a little further under her arm. "She doesn't mind. She's a fire type."`)),
   SM((s) => s.day < 8, GE(`"People keep challenging me. Mostly upper-years." Very quietly. "They're very nice about it until the end."`)),
   SM((s) => s.day >= 8, GE(`"Gideon says I'm climbing like damp." She considers it with great seriousness. "I don't think it's a compliment. I've decided it is one anyway."`)),
   SM((s) => s.day >= 3 && KNOWS(s, "georgie_x_astronomy"), GE(`"Astronomy Club is on clear Wednesday nights. Thandi has written it in the green book in pencil, in case of clouds."`)),
@@ -266,18 +266,18 @@ TALK("georgie", "evening1", {
         N("Ember, propped against the cabana, has no comment either.")], { when: MET_("gideon") }),
       OPT(`"Three wins today. Feeling proud yet?"`, [
         GE(`"Ms. Kirishima said proud is for after." She considers the dark windows. "It's quite after now. Maybe a little bit."`),
-        N("She holds Ember up so he can see the chandelier through the glass, as if he had earned it too."),
+        N("She holds Ember up so she can see the chandelier through the glass, as if she had earned it too."),
         GE(`"Don't tell Branden. He'd want a turn being proud, and he's had a long day."`)]),
-      OPT("Pick Ember up and quiz him on the verbs.", [
-        N("You lift Ember off the step by his middle. Georgie's hands are out before you have finished, quick and careful at once."),
-        GE(`"Please — ask first." She takes him back and smooths his crest down, the way you would straighten somebody's collar. "He doesn't know you yet. He's only polite to people he knows."`),
+      OPT("Pick Ember up and quiz her on the verbs.", [
+        N("You lift Ember off the step by her middle. Georgie's hands are out before you have finished, quick and careful at once."),
+        GE(`"Please — ask first." She takes Ember back and smooths her crest down, the way you would straighten somebody's collar. "She doesn't know you yet. She's only polite to people she knows."`),
         LEARN("georgie_dislike_6"),
         AFF("georgie", -1, "Picked up Ember without asking")]),
       OPT("Leave her to her verbs.", [N("She has opened the workbook again before you reach the stairs. Her lips move very slightly over every word.")])
     ] },
-    N("Somewhere inside the Tower a door closes, softly, at the end of a long corridor. Georgie glances at it, then back at her page, and turns Ember a little so that he can see the sea.")
+    N("Somewhere inside the Tower a door closes, softly, at the end of a long corridor. Georgie glances at it, then back at her page, and turns Ember a little so that she can see the sea.")
   ],
-  again: [GE(`"I've done eleven verbs." A pause. "Ember's done none. He's a dragon."`)]
+  again: [GE(`"I've done eleven verbs." A pause. "Ember's done none. She's a dragon."`)]
 });
 
 TALK("georgie", "day2", {
@@ -330,13 +330,13 @@ TALK("georgie", "day2@library", {
   main: [
     N("In a quiet corner of the library, Georgie has a table to herself, a workbook, and Ember sitting up on the chair opposite like somebody waiting to be served."),
     GE(`"Sebastian gave us a little while before the next part." In a whisper, because it is a library. "Everybody else went to look at the Arena again. I came here. It doesn't clatter."`),
-    GE(`"The librarian asked whether Ember needed a chair. I said he could share mine. She said 'nonsense' and brought him his own." She looks at the chair with enormous respect. "I'm going to come here a lot."`),
+    GE(`"The librarian asked whether Ember needed a chair. I said she could share mine. The librarian said 'nonsense' and brought Ember a chair of her own." She looks at the chair with enormous respect. "I'm going to come here a lot."`),
     { choice: [
       OPT("Take a book off the shelf and sit down to read, quietly.", [
         N("You take the nearest book and sit. For a while there is only the sound of her pencil and the turning of your pages."),
         GE(`"…You can stay." Barely audible, without looking up. "You're good at libraries."`),
         AFF("georgie", 2, "Read quietly with me"),
-        NOTE("georgie", "Spent her free time on orientation day in the library, where it doesn't clatter. The librarian gave Ember his own chair.")]),
+        NOTE("georgie", "Spent her free time on orientation day in the library, where it doesn't clatter. The librarian gave Ember her own chair.")]),
       OPT(`"Want to come and find the others? It's a bit lonely in here."`, [
         GE(`"It isn't lonely. It's quiet." Not cross; only exact. "They're different. Everybody thinks they're the same."`),
         AFF("georgie", -1, "Thought I was lonely")]),
@@ -344,7 +344,7 @@ TALK("georgie", "day2@library", {
         GE(`"Verbs. The ones that change in the middle." She turns the workbook so you can see a column of crossed-out words. "They don't warn you. They just change."`)])
     ] }
   ],
-  again: [GE(`"Ember's on the chair still." A pause. "He doesn't read. He looks at the shelves. It's nearly the same."`)]
+  again: [GE(`"Ember's on the chair still." A pause. "She doesn't read. She looks at the shelves. It's nearly the same."`)]
 });
 TALK("georgie", "day2@spectral_terrace", {
   main: [
@@ -365,7 +365,7 @@ TALK("georgie", "day2@spectral_terrace", {
         GE(`"The second one was." Very small; then, honestly: "He had a Spell I didn't know about. I liked that part best."`)])
     ] }
   ],
-  again: [GE(`"I've done two pages." A pause. "Ember has done the pool. He likes looking at it."`)]
+  again: [GE(`"I've done two pages." A pause. "Ember has done the pool. She likes looking at it."`)]
 });
 
 TALK("georgie", "classes", {
@@ -447,7 +447,7 @@ TALK("georgie", "town", {
         GE(`"Please don't." Barely audible, and already pink. "Now they're looking."`),
         AFF("georgie", -1, "Made people look")], { when: (s) => s.day === 6 }),
       OPT(`"Have you been to the card shop yet?"`, [
-        GE(`"The Sleeve & Binder. Yes." Her eyes go bright. "They have sleeves with dragons on. Green ones. I bought two packets with my own money, and one is for Ember, even though he can't play."`),
+        GE(`"The Sleeve & Binder. Yes." Her eyes go bright. "They have sleeves with dragons on. Green ones. I bought two packets with my own money, and one is for Ember, even though she can't play."`),
         LEARN("georgie_like_7"),
         NOTE("georgie", "Bought green dragon sleeves at the Sleeve & Binder; one packet is for Ember."),
         { choice: [
@@ -487,7 +487,7 @@ TALK("georgie", "beach", {
         LEARN("georgie_like_5", "georgie_dislike_1"),
         AFF("georgie", 2, "Asked her to explain a line of play")]),
       OPT(`"Your nose is going pink."`, [
-        GE(`"Pippa put the cream on. Ember's fine; he's in the shade." She pulls the hat down a little further, solemn. "Dragons don't burn. It's a known fact."`),
+        GE(`"Pippa put the cream on. Ember's fine; she's in the shade." She pulls the hat down a little further, solemn. "Dragons don't burn. It's a known fact."`),
         { choice: [
         OPT("\"I'll take your word for it.\"", [GE("\"You should. I've read about it.\"")]),
         OPT("\"Want me to ask the next one to go easy on you? You look tired.\"", [GE("\"Please don't.\" Quick and very quiet. \"Then they'd all know I was tired.\""), AFF("georgie", -1, "Offered to ask her opponents to go easy")])] }]),
@@ -642,7 +642,7 @@ TALK("jessica", "day2@spectral_lobby", {
         AFF("jessica", -1, "Offered to save us a spot")])
     ] }
   ],
-  again: [JE(`"Nineteen minutes past. Georgie has checked on Ember twice. He has been under her arm the whole time."`)]
+  again: [JE(`"Nineteen minutes past. Georgie has checked on Ember twice. Ember has been under her arm the whole time."`)]
 });
 TALK("jessica", "day2@boutique", {
   main: [

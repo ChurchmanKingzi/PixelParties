@@ -17,7 +17,7 @@ Georgie ist vierzehn, weit weg von zu Hause und wird als Kind geschrieben: klug 
 - **Zusammenziehungen erlaubt** (Kindersprache, anders als Victoria): „it's“, „I'd“, „doesn't“. Keine Kraftwörter, kein Slang, kein Sarkasmus.
 - **„Not cross; only exact.“** Wenn sie widerspricht, dann sachlich wie eine Regelauskunft („I'm fourteen. Small fry is for fish.“, „It isn't lonely. It's quiet.“). Der Erzähltext darf die Formel benutzen, aber nicht in jeder Szene.
 - **Sie denkt laut über Wörter nach** (Verben, „halfway“, „good game“) und probiert sie leise aus, „the way she tries verbs“.
-- **Ember spricht nicht selbst**, aber sie spricht für ihn und über ihn: „He's a fire type.“, „He's only polite to people he knows.“ Ember ist „he“. Privater Witz (Bibel, ab Friend): sie bewertet Puddings mit Embers Stimme auf einer Zehnerskala.
+- **Ember spricht nicht selbst**, aber sie spricht für sie und über sie: „She's a fire type.“, „She's only polite to people she knows.“ Ember ist „she“ (Spielgestalter 10.12.2026). Privater Witz (Bibel, ab Friend): sie bewertet Puddings mit Embers Stimme auf einer Zehnerskala.
 - **Tic (RARE, höchstens einmal je Szene, meist gar nicht):** „Sorry.“ nach einem Sieg, oft an den Rücken des Gegners.
 - **Anrede:** „Rowan“ (beim ersten Mal „Rowan Vance“, aus dem Vorlesen auf dem Quad). Andere: „Jessica“, „Pippa“, „Branden“, „Thandi“/„Miss Thandi“, „Ms. Kirishima“, „Coach Delgado“, „Professor Ashdown“; die Kapitänin nur „the captain“.
 - **Sie sagt nie:** etwas Prahlerisches ohne sofortige Einschränkung („That wasn't boasting.“), „I'm the best“, Schimpfwörter, etwas Gemeines über Gegner; sie fragt nie zuerst nach Hilfe, eher um Erlaubnis.
