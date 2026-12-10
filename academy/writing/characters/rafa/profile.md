@@ -268,7 +268,7 @@ Why the Auxiliary. The bargain was one year at the Academy; nobody said which ma
 
 - willas>rafa -1 ab Tag 12 „rivals“: A first-year from RARE HALL telling him about rice. In Mama's kitchen. They cook side by side like two cats.
 - baylee>rafa +2 ab Tag 5 „friends“: The cook from up the hill. Good worker. Makes a proper breakfast.
-- livvie>rafa +2 ab Tag 7 „friends“: He feeds her without it being charity — he says it is practice. She pays him in mending.
+- livvie>rafa +2 ab Tag 7 „friends“: He feeds her and says it is practice. She says thank you, eats, and mends his aprons because she wants to.
 - nathan>rafa +2 ab Tag 5 „friends“: The food guy. Nathan told him the empanadas needed salt and he fixed it. Legend.
 - wren>rafa +2 ab Tag 20 „friends“: Food appears. She worked out who it was in the third week and drew him a wren on the lid.
 - camille>rafa +2 ab Tag 24 „friends“: He feeds her staff of one. She has cried over his soup, once, and he pretended not to see.

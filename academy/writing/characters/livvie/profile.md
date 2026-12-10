@@ -8,9 +8,10 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.livvie` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten kann, etwas nicht zu wissen: Zimtschnecken, Schichten, Plätze auf der Tafel, die eigenen Münzen. Sie ist mit einem Ein-Jahres-Stipendium aus Kilnworth gekommen und muss das nächste Jahr selbst verdienen; jede Schicht, jede Schiedsrichtermünze und jeder Handel geht in die Spalte. Unter dem Klemmbrett ist sie eine echte Designerin (Kassenbon-Karten wie „Spare Change“), deren Witz so trocken ist, dass sie nachsieht, ob er gelandet ist. Ihr Widerspruch: Ihr Deck verschenkt Karten, sie selbst nimmt nichts an, was nicht als Tausch durchgeht. Sie isst zu wenig und sagt, sie habe gegessen.
+Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten kann, etwas nicht zu wissen: Zimtschnecken, Schichten, Plätze auf der Tafel, die eigenen Münzen. Sie ist mit einem Ein-Jahres-Stipendium aus Kilnworth gekommen und muss das nächste Jahr selbst verdienen; jede Schicht, jede Schiedsrichtermünze und jeder Handel geht in die Spalte. Unter dem Klemmbrett ist sie eine echte Designerin (Kassenbon-Karten wie „Spare Change“), deren Witz so trocken ist, dass sie nachsieht, ob er gelandet ist. Sie ist finanziell wirklich verzweifelt und darum, anders als Jessica, über jeden Stolz hinaus: Ein ehrliches Geschenk nimmt sie sofort an, sagt schlicht „Thank you“ und schreibt es in eine eigene Spalte, nicht als Schuld (Spielgestalter 10.12.2026). Ihr Widerspruch: Sie fragt jeden nach Arbeit, aber nie jemanden um Hilfe. Ablehnen tut sie nur ein Geschenk mit Bosheit (um sie bloßzustellen, sie zu kaufen, Mitleid vor Publikum), und das flach, auch wenn es genau die Summe ist, die sie braucht. Sie isst zu wenig und sagt, sie habe gegessen.
 
 ## Stimme
+- **Geschenke (Spielgestalter 10.12.2026):** Sie nimmt sie sofort an, ohne Zieren: „Yes. Thank you.“ Kein „I couldn't“, kein Umdeuten zum Tausch. Ehrlich gegebenes Geld geht in die Dose zur Spalte. Ein Geschenk mit Bosheit lehnt sie flach ab: „No.“ Mehr nicht.
 - **Weich, schnell, praktisch; entschuldigend in der Form, stur in der Sache.** „Sorry. That's not a price, that's just what they are.“ (`chat_livvie`), danach bleibt der Preis.
 - **Persönliches wird Preis oder Plan.** „Next year. … The other three I buy.“ (`talk_livvie_post_placement`); „Two hundred and eleven, at island rates.“ Gefühl erscheint als Kalkulation: „I've written it down as kind.“ (`meet_livvie`).
 - **Trockener Witz mit Kontrollblick.** Pointe flach, Blick nach unten, dann „a small sideways look“ (im Code oft; als Begleitsatz sparsam verwenden, sonst wird es zum Etikett). „Fourteen percent. … That was a joke. Ten.“ (`talk_livvie_day2`).
@@ -19,7 +20,7 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 - **Anrede:** „Rowan“ (`isle_livvie`, Rückkehr-Zeilen); vor dem Kennenlernen „Vance. Bungalow seven.“ aus ihrer Liste. Kein Spitzname.
 - **Essen:** „I've eaten.“ (zwei Wörter) und sofort ein anderes Thema, meist Arbeit. Sie macht **nie** einen Witz über das Nicht-Essen (Autor, 8.12.2026); dünn und blass sind Dinge, die **andere** sagen (Mama: „skinny as a fork“), sie antwortet mit Schweigen oder einer Frage nach etwas anderem.
 - **Tic (selten):** „Quick thing —“ vor einer bezahlten Bitte; höchstens einmal je Szene. Im Code schon sehr häufig, in neuen Zeilen eher weglassen.
-- **Sagt NIE:** „I'm hungry“, „I'm tired“, „I'm poor“, „charity“ über sich ohne Zorn, „keep the change“, „it's free“ über etwas, das sie bezahlt; nie Mitleid mit sich selbst. Sie bedankt sich, aber immer mit Preis („That was worth about six SC. I'll owe you in kind.“).
+- **Sagt NIE:** „I'm hungry“, „I'm tired“, „I'm poor“, „charity“ über sich ohne Zorn, „keep the change“, „it's free“ über etwas, das sie bezahlt; nie Mitleid mit sich selbst. Sie bedankt sich schlicht und sofort („Thank you.“), manchmal mit dem Wert dazu („That was worth about six SC. Thank you.“), aber nie als Schuld; dann schreibt sie es in ihre Spalte der Freundlichkeiten.
 
 ## Dialogproben
 1. Begrüßung Stranger: "Rowan. If you're after a slip, the good ones went at five past eight. I'm only telling you because it's free."
@@ -46,18 +47,18 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 
 ## Wünsche und Ängste
 - **Will:** bleiben und das nächste Jahr mit eigenen Händen verdienen, niemandem etwas schulden; ein Level-1-Ticket als Schiedsrichterin („One day the ticket.“); den Design Contest gegen Junho um genau einen Platz gewinnen (Bibel, Akt 3). Klein: Ruhe, ein fairer Handel mit gezeigter Rechnung, jemand, der sie nach einer späten Schicht nach Hause bringt.
-- **Fürchtet:** als Beweis heimgeschickt zu werden, dass Leute wie sie nichts behalten dürfen; eine Kostenstelle zu sein; Mitleid. Kleiner: unpünktliche Handelspartner, verschwendete Dinge, angefasste Tabellen.
+- **Fürchtet:** als Beweis heimgeschickt zu werden, dass Leute wie sie nichts behalten dürfen; eine Kostenstelle zu sein; Mitleid vor Publikum (ehrliche Hilfe nimmt sie gern). Kleiner: unpünktliche Handelspartner, verschwendete Dinge, angefasste Tabellen.
 - **Wie es sich zeigt:** Angst wird bei ihr zur Rechnung. Je enger es wird, desto genauer die Zahlen und desto kürzer die Sätze.
 
 ## Stärken und Schwächen
 - **Stärken:** rechnet schneller als jeder auf der Insel (sagte die erste Tafel „to the place“ voraus), Designtalent, neutrale Schlichterin, verlässlich (immer zehn Minuten vor der Zeit), flickt Kleidung, ehrliche Händlerin; ihr Deck ist billig und klug (Crystal Gifts, „a gift economy. With teeth.“).
-- **Schwächen:** isst nicht, schläft zu wenig und nennt Müdigkeit Faulheit; lehnt jede Hilfe ab, die nicht als Tausch verkleidet ist; wird scharf, wenn jemand in ihre Spalten sieht; im Duell bricht ihr Spiel nach dem Mittelspiel ein, wenn sie hungrig ist (Bibel `duel.tilt`, in Akt 1 nur als Beobachtung Dritter); wer ihre „Geschenke“ wütend ablehnt, bringt sie aus dem Takt.
+- **Schwächen:** isst nicht, schläft zu wenig und nennt Müdigkeit Faulheit; bittet nie um Hilfe, nur um Arbeit (nimmt angebotene aber sofort an); wird scharf, wenn jemand in ihre Spalten sieht; im Duell bricht ihr Spiel nach dem Mittelspiel ein, wenn sie hungrig ist (Bibel `duel.tilt`, in Akt 1 nur als Beobachtung Dritter); wer ihre „Geschenke“ wütend ablehnt, bringt sie aus dem Takt.
 
 ## Haltung zu Rowan nach Stufe
-- **Stranger (≤25):** Er ist eine Zeile in ihrer Liste. Höflich, knapp, nach unten sprechend; Lage, Jobs, Preise, Uhrzeiten. Optionen: nach Arbeit fragen, nach dem Board, einen Handel anbieten; Fehlgriffe: Geld anbieten, „You should rest“, über die Schulter lesen.
+- **Stranger (≤25):** Er ist eine Zeile in ihrer Liste. Höflich, knapp, nach unten sprechend; Lage, Jobs, Preise, Uhrzeiten. Optionen: nach Arbeit fragen, nach dem Board, einen Handel anbieten; Geld oder Essen anbieten ist **kein** Fehlgriff, sie nimmt es dankbar (Spielgestalter 10.12.2026); Fehlgriffe: „You should rest“, über die Schulter lesen, Hilfe vor Publikum ausstellen.
 - **Friendly (26–50):** Er ist ein Geschäftspartner mit Namen. Sie bietet ihm Schichten zum Teilen an, erzählt von Tomi, Lucas, Mama, schimpft über Kartenpreise und spricht über Entwürfe, wenn er fragt. Neue Optionen: eine Schicht mit ihr teilen und sauber halbieren (Bibel `livvie_e1`), ihr einen Entwurf zeigen lassen, einen Streit von ihr schlichten lassen (eine Münze), ihre Spalte „nächstes Jahr“ erfragen (nur mit `livvie_2`).
 - **Friend (51–75):** Sie macht Zeit, die sie nicht hat: ein freigehaltener Platz, ein Handel, der um eine Münze in seine Richtung kippt und den sie abstreitet, ein geflickter Ärmel (Bibel flirt). Persönliches tröpfelt: Danny und seine Zeichnungen, Kilnworth, der Kartenladen, der in Karten zahlte, der Brief an die Mutter. Optionen: „I made too much“ (Essen teilen, das sie annehmen kann, Bibel `livvie_e2`), sie nach einer späten Schicht nach Hause bringen, ihre Designs ehrlich kritisieren.
-- **Trusted (76–100):** In Akt 1 nach heutigem Code nicht erreichbar (`state.js`: Spanne bis Tag 21 höchstens 70). Wenn neue Quellen es öffnen: sie zeigt ihm eine Seite der Tabelle (nicht alle; alle erst Bibel `livvie_e4`), sagt die 9.000 laut, lässt sich einmal etwas schenken, das kein Geld ist.
+- **Trusted (76–100):** In Akt 1 nach heutigem Code nicht erreichbar (`state.js`: Spanne bis Tag 21 höchstens 70). Wenn neue Quellen es öffnen: sie zeigt ihm eine Seite der Tabelle (nicht alle; alle erst Bibel `livvie_e4`), sagt die 9.000 laut, nimmt Geschenke wie immer an, sagt aber zum ersten Mal, wie viel sie ihr bedeuten.
 - **Romanze:** `romanceLater`; in Akt 1 keine Flirtzeilen. Nähe nur als Logistik.
 
 ## Wissenstore
@@ -102,7 +103,7 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 - **Tomi:** Partner und öffentlicher Sparringspartner; sie prüft seine Quoten, er schickt ihr Arbeit; Streit über Preise als Sport („We're not speaking till Thursday.“).
 - **Mama Odalys:** füttert sie heimlich und laut; Livvie weiß nicht, wie sie ablehnen soll, und trocknet stattdessen Teller.
 - **Lucas Brennan:** ihr Arbeitgeber auf den Terraces; sie gab ihm die erste Rechnung seines Lebens, er zahlte sie zweimal, sie gab eine zurück.
-- **Rafa (ab Tag 7), Baylee und Tobias (ab Tag 10):** Rafa „kocht zu viel“, sie zahlt in Flickarbeit; Tobias darf ihre Kisten tragen, nicht ihr Geld geben; Baylees Fensterbrett-Frühstück hält sie für Zufall.
+- **Rafa (ab Tag 7), Baylee und Tobias (ab Tag 10):** Rafa „kocht zu viel“, sie isst, bedankt sich und flickt seine Schürzen, weil sie will; Tobias darf ihre Kisten tragen und ihr etwas geben, sie bedankt sich; Baylees Fensterbrett-Frühstück hält sie für Zufall.
 - **Teobalt, Eloise, Junho, Wren (Design):** Teobalt hat sie ohne ihr Wissen auf einen Plan gesetzt; Eloise schreibt sie Abgabetermine auf die Hand; Junho korrigiert ihre Kosten und hat meist recht; Wren (ab Tag 8) sagte über einen Kassenbon „this one is real“.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
@@ -116,7 +117,7 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 - Tag 1 13:56 · `pl_r1_watch` (spine/optional, 4 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 7 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
 - Tag 1 · `meet_tomi` (character/optional, 4 Zeilen) — Auf der Lehne einer Lounge-Bank führt Tomi das Wettbuch des Schiffs – auch auf Rowan. Rowan kann auf den Tisch wetten, für drei Smug Coins Gideons Spielweise k…
-- Tag 1 · `meet_livvie` (character/optional, 130 Zeilen) — An der Galley-Luke zählt Livvie auf ihrem Klemmbrett jede verkaufte Zimtschnecke, ohne selbst eine zu kaufen, und bemerkt Rowans Griff an die linke Tasche. Row…
+- Tag 1 · `meet_livvie` (character/optional, 129 Zeilen) — An der Galley-Luke zählt Livvie auf ihrem Klemmbrett jede verkaufte Zimtschnecke, ohne selbst eine zu kaufen, und bemerkt Rowans Griff an die linke Tasche. Row…
 - Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
 - Kurzauftritte (1–2 Zeilen): `supper_call`, `table_settle`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `rl_auction`, `or_tour_commons_talks`, `bf_round`, `nm_lanterns`, `nm_last_cart`, `inya_bday_cake`
 
@@ -129,7 +130,7 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
-- `livvie_habit` [habit] opening with 'Quick thing —' when she wants a favor that pays — *möglich*: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „At the end by the mint-green hair.“]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the foot of th…]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Anything on there for two?"“]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
+- `livvie_habit` [habit] opening with 'Quick thing —' when she wants a favor that pays. GIFTS (author, 10.12.2026): unlike Jessica she has no trouble accepting gifts; she is really desperate. Food, coins, a stamp, a shift's bigger half: she takes it at once, says 'Thank you' plainly, sometimes adds what it was worth, and writes it down in her kindness column, not as a debt. She never asks for gifts, only for work. She refuses only a gift given with malice (to show her up, to buy her, pity for an audience), and that one flat, even when it is exactly the sum she needs — *möglich*: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „At the end by the mint-green hair.“]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the foot of th…]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Anything on there for two?"“]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
 - `livvie_x_anime` [hobby] She knows the anime her little brother Danny watches, Pokémon, and Dr. Stone, which she secretly liked. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 - `livvie_x_budget_week` [habit] She has costed a week on the island to the coin. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht isle_livvie_done]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [über isle_livvie › wenn nicht isle_livvie_done › Option „Challenge Livvie to a …]
 - `livvie_x_card_shop_till` [history] Back home she worked the till at a card shop that paid her in cards. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
@@ -142,7 +143,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `livvie_x_money_column` [habit] She plays only for ten a side, never for money people have not got, and writes every game into her column in pencil before it starts. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [über isle_livvie › wenn nicht isle_livvie_done › Option „Challenge Livvie to a …]
 - `livvie_x_one_small_bag` [history] She came to the island with one small bag, tied twice. — *möglich*: `stern_cage` (Tag 1, „Der Gepäckkäfig am Heck“)
 - `livvie_x_pale_thin` [body] She is very pale and thin. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie]
-- `livvie_x_pays_in_info` [habit] She pays every debt back, in information if need be: "which is a currency." — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"I'm getting one, and I can't manage a whole on…]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"Let me buy you one. It's three coins."“ › wenn…]
+- `livvie_x_pays_in_info` [habit] She writes every kindness down in a column of its own, not as a debt, and pays it back in information when she can: "which is a currency." — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"I'm getting one, and I can't manage a whole on…]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"Let me buy you one. It's three coins."“ › wenn…]
 - `livvie_x_pencil_to_the_end` [habit] She uses a pencil down to the last inch; throwing one away at four inches strikes her as waste. — **offen**
 - `livvie_x_predicted_board` [skill] She predicted the first ladder board in pencil, to the place. — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.minutes < 465]
 - `livvie_x_sells_sleeves` [skill] She sells card sleeves at cost and a bit, and will sleeve a deck for two coins. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"Then I'll leave you to your column."“]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
@@ -174,10 +175,10 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `livvie_x_shell_story` [event] At the Bonfire Mixer she told the shell story of her little brother pricing his drawings at a coin each and selling out on their street. — *möglich*: `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“); Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn !AT_FIRE(s)]
 - `livvie_x_week1_same` [event] On the first weekly sheet she stayed in the same place, which she says doesn't cost anything. — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465]
 - `livvie_x_hungry_design` [opinion] She believes the best cheap cards are designed by people who have had to count. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
-- `livvie_want` [want, tief] To stay — to earn next year with her own hands and owe nobody. — **offen**
+- `livvie_want` [want, tief] To stay — next year paid for, by any honest means: her own hands first, but she is long past being too proud to take help. — **offen**
 - `livvie_fear` [fear, tief] Being sent home as proof that people like her do not get to keep things. — **offen**
 - `livvie_like_1` [like] Fair trades with the math shown — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
-- `livvie_like_2` [like] Being offered paid work or a split, not charity — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 840 ›…]
+- `livvie_like_2` [like] Paid work, a fair split, or help given plainly without a speech; she takes all three and says thank you — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"I'm getting one, and I can't manage a whole on…]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"Let me buy you one. It's three coins."“ › wenn…]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „Slide your untouched pudding across…]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You've got a brother?"“ › Option „…]; +2
 - `livvie_like_3` [like] Being asked to settle something, for a fee — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"I'm getting one, and I can't manage a whole on…]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Did you eat anything?"“]
 - `livvie_like_4` [like] Food shared casually ('I made too much') rather than given — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540 ›…]
 - `livvie_like_5` [like] Praise for her designs — **offen**
@@ -185,7 +186,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `livvie_like_7` [like] Being walked home after a late shift — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Anything on there for two?"“]
 - `livvie_like_8` [like] Honesty about money — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s) › Option „"How's bung…]
 - `livvie_like_9` [like] Quiet — **offen**
-- `livvie_dislike_1` [dislike] Gifts of money or anything that smells of pity — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"I'm getting one, and I can't manage a whole on…]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"Let me buy you one. It's three coins."“ › wenn…]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [über isle_livvie › wenn nicht isle_livvie_done › Option „Challenge Livvie to a …]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s)]; +3
+- `livvie_dislike_1` [dislike] Gifts given with malice: to show her up, to buy her, or pity put on for an audience — **offen**
 - `livvie_dislike_2` [dislike] Being told to rest — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You should rest. It's your first d…]
 - `livvie_dislike_3` [dislike] Waste and showing off wealth — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"I'm getting one, and I can't manage a whole on…]
 - `livvie_dislike_4` [dislike] Being lied to 'for her own good' — **offen**
@@ -194,7 +195,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `livvie_dislike_7` [dislike] Unpunctual trade partners — **offen**
 - `livvie_secret` [secret, tief] Livvie is from a damp terrace in Kilnworth, a pottery town: mom Carol does nights as a care assistant, dad left, brother Danny is nine and asthmatic. The scholarship (the 'Founder's Bursary', one year, non-renewable — a rule Vicar wrote and Chuck has never read) is the only door that ever opened, and she is going through it at a dead run: 9,000 SC by the end of Term 2 or the ferry home. She arrived with 1,150 SC saved and has a spreadsheet, on paper. She saves by not eating: stipend food vouchers traded for coins, the cheapest thing in the cafeteria once a day — bread rolls, instant noodles, toast.
 The real condition: undiagnosed coeliac disease with the iron-deficiency anaemia it has caused. The cheap food she lives on (bread, noodles, pastry) is literally what is making her ill — damaged gut, poor absorption, hence the pallor, the shadows, the thinness, the mouth ulcers she hides, the bone-tiredness she thinks is laziness. Skipping meals on top of the anaemia gives her dizzy Spells and, twice in Term 1, a faint (first on Day 23 at her bench in the design lab unless someone has got her eating Mama Odalys's seconds by then — Camille logs 'undernourished, refuses meal vouchers'; and, if nothing changes, a far worse collapse in Term 2, Day 143, in the broadcast studio, with five days in the infirmary). Nurse Camille suspects within one conversation, runs the bloods the island can do (iron and blood count: very low), and starts her on iron and a strict gluten-free trial; confirmation needs a mainland lab. It is entirely manageable: a proper diet (Mama Odalys takes this as a personal crusade — rice, beans, fish, plantain, a separate pan with an L painted on it), iron, regular meals, and she is visibly a different person within six to eight weeks — color, energy, even a little weight. Left alone and starved, it gets steadily worse and she collapses out of the Design Contest. She resists treatment because gluten-free food costs more and because being ill feels like a luxury.
-Wound: she believes she is a cost. Everything she does is to stop being one. Her lie: 'I'm fine, I've eaten.' Contradiction: she plays a deck about giving and cannot accept a sandwich. She hates charity with real anger — she will take a fair trade, a job, a loan with written terms, never a gift of money. Private joke: she keeps a column in the spreadsheet called 'miracles' with a running total of zero; if Rowan matters to her she one day pencils in a one.
+Wound: she believes she is a cost. Everything she does is to stop being one. Her lie: 'I'm fine, I've eaten.' Contradiction: she plays a deck about giving, and in life she is long past pride: she is truly desperate for money and takes any honest help — a sandwich, a coin, a paid stamp, the bigger half of a split — with a plain 'thank you', and writes it into a column of kindnesses (not debts); yet she never asks for anything but work. The one gift she refuses, flat and with real anger however badly she needs it, is one given with malice: to show her up, to buy her, or pity performed for an audience (author, 10.12.2026). Private joke: she keeps a column in the spreadsheet called 'miracles' with a running total of zero; if Rowan matters to her she one day pencils in a one.
 Dark turn: the curfew (when the collapses multiply; no fixed day) kills her evening jobs and nearly breaks the plan; she takes riskier work — including, if not stopped, Marrow's offer: her full tuition, 9,000 SC, for information about the island and the people who walk it at night (what exactly he is after is OPEN) — or a quarrel with '{H}' that turns into a formal challenge (it needs no more than that, and it plays for memories). If Tomi is taken, she is the one who finds him in the morning when she opens the student lounge for her cleaning shift, and she does not really sleep after that. She is a prime target precisely because desperate people pick fights. She is also a designer who notices things: her contest entry (due Day 75) accidentally reinvents a rule of the other world's honor code that Chuck never put on any card or into the Charter, and Chuck goes white when he sees it. — **offen**
 - `livvie_deck` [deck] Plays Crystal Gifts (Crystals). — **offen**
 - `livvie_x_unwanted_deck` [deck] Her deck began as the one box of cards nobody would buy. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
@@ -230,10 +231,10 @@ Dark turn: the curfew (when the collapses multiply; no fixed day) kills her even
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("livvie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (61):
+- Quellen (62):
   - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Told her straight“ [wenn nicht met_livvie › Option „"It's my deck. All of it. I keep making sure it…]
-  - +3 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Shared, didn't give“ [wenn nicht met_livvie › Option „"I'm getting one, and I can't manage a whole on…]
-  - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Bought her a roll“ [wenn nicht met_livvie › Option „"Let me buy you one. It's three coins."“ › wenn…]
+  - +3 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Shared my roll“ [wenn nicht met_livvie › Option „"I'm getting one, and I can't manage a whole on…]
+  - +3 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Bought her a roll“ [wenn nicht met_livvie › Option „"Let me buy you one. It's three coins."“ › wenn…]
   - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Didn't push“ [wenn nicht met_livvie › Option „"So that's the rolls. What else on this boat ha…]
   - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Fair game“ [Option „"Ten a side. Go on."“ › wenn (s.coins||0)>=10 && !flag_livvie_played › …]
   - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Generous“ [Option „"Ten a side. Go on."“ › wenn (s.coins||0)>=10 && !flag_livvie_played › …]
@@ -245,6 +246,7 @@ Dark turn: the curfew (when the collapses multiply; no fixed day) kills her even
   - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Asked her price“ [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
   - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Asked what she kept“ [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
   - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Asked, no pity“ [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
+  - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Offered to spot her coins“ [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
   - +3 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Paid for the advice“ [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
   - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Did the sum with her“ [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
   - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Heard her say 'good'“ [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
@@ -264,7 +266,7 @@ Dark turn: the curfew (when the collapses multiply; no fixed day) kills her even
   - -2 Freetime livvie „Read over her shoulder“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.minutes < 465 › Option „Lean o…]
   - -1 Freetime livvie „Worried she was taking on too much“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Do you really need that many jobs?…]
   - +2 Freetime livvie „Held the doorway while she copied slips“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Plant yourself in the doorway so th…]
-  - +1 Freetime livvie „Gave her my pudding“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Slide your untouched pudding across…]
+  - +2 Freetime livvie „Gave her my pudding“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Slide your untouched pudding across…]
   - -1 Freetime livvie „Told her to stop counting“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You don't have to count everything…]
   - +2 Freetime livvie „Understood the crossed-out line“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Good. One less thing to carry."“]
   - -1 Freetime livvie „Asked if she'd been worried“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Were you really that worried about…]
@@ -275,13 +277,13 @@ Dark turn: the curfew (when the collapses multiply; no fixed day) kills her even
   - +2 Freetime livvie „Praised her design“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540 ›…]
   - -1 Freetime livvie „Said she'd fall over“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Five clubs? You'll fall over by Fr…]
   - +1 Freetime livvie „Asked why“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Why gardening, then?"“]
-  - -1 Freetime livvie „Offered to pay my postage“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You've got a brother?"“ › Option „…]
+  - +2 Freetime livvie „Offered to pay my postage“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You've got a brother?"“ › Option „…]
   - +2 Freetime livvie „Backed my price“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 6 && s.minutes >= 1080…]
   - -2 Freetime livvie „Undercut her price in front of the dealer“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 6 && s.minutes >= 1080…]
   - +1 Freetime livvie „Split a drink“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 840 ›…]
-  - -2 Freetime livvie „Offered her money“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 840 ›…]
+  - +1 Freetime livvie „Gave her a coin“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 840 ›…]
   - +1 Freetime livvie „Offered to share a shift“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
-  - -1 Freetime livvie „Tried to give me the split“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
+  - +2 Freetime livvie „Gave her my half of the shift“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
   - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
   - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
   - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
@@ -304,10 +306,10 @@ Dark turn: the curfew (when the collapses multiply; no fixed day) kills her even
 - livvie>wren +2 ab Tag 8 „protégé“: The third-year who looked at her receipt-back sketches and said 'this one is real'.
 - livvie>teobalt +1 ab Tag 6 „teammates“: Design-class project partners; his schedules keep her afloat.
 - livvie>camille +1 ab Tag 23 „owes“: The nurse keeps asking when she last ate. Livvie avoids the infirmary because of what it might cost.
-- livvie>odalys +1 ab Tag 2 „owes“: Second helpings appear on her plate and she cannot work out how to refuse.
-- livvie>tobias +2 ab Tag 10 „friends“: He means well and she will not take it. He carries her boxes instead, which she allows.
+- livvie>odalys +1 ab Tag 2 „owes“: Second helpings appear on her plate. She eats them and says thank you every time, and Mama pretends not to count.
+- livvie>tobias +2 ab Tag 10 „friends“: He means well, and she takes what he offers with a plain thank-you. He carries her boxes as well, which she allows.
 - livvie>eloise +1 ab Tag 5 „teammates“: Brilliant, vague, and breathing things she shouldn't. Livvie writes the due dates on her hand for her.
-- livvie>rafa +2 ab Tag 7 „friends“: He feeds her without it being charity — he says it is practice. She pays him in mending.
+- livvie>rafa +2 ab Tag 7 „friends“: He feeds her and says it is practice. She says thank you, eats, and mends his aprons because she wants to.
 - livvie>junho -1 ab Tag 5 „rivals“: He corrects her costs and is usually right. She would like to beat him in the Design Contest by exactly one place.
 - livvie>imara +2 ab Tag 6 „protégé“: The treasurer counts the money into her hand and never comments on how often she is there. Livvie would work for her for nothing, and Imara…
 - livvie>lucas 0 ab Tag 3 „employer“: He pays her by the hour from the floor tin to keep the unranked Terrace tables honest. She is the first person who has ever handed him an i…
@@ -345,6 +347,7 @@ Dark turn: the curfew (when the collapses multiply; no fixed day) kills her even
 - `deck_remark_livvie` ← `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) → nirgends gelesen
 - `flag_livvie_played` ← `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) → `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“)
 - `fullname_livvie` ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
+- `livvie_danny_parcel` ← Freetime livvie → nirgends gelesen
 - `livvie_fed` ← `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) → `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), Freetime livvie
 - `livvie_owes_sleeves` ← `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) → nirgends gelesen
 - `livvie_said_design` ← `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) → `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“)

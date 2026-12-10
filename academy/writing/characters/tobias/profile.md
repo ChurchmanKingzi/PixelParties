@@ -309,7 +309,7 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
 
 - ashton>tobias -2 ab Tag 3 „distrusts“: The fellow from the bungalows looks at one's cravat pin as though reading its hallmark. Ashton now counts them.
 - jessica>tobias -2 ab Tag 14 „distrusts“: He looks at her jewelry as a valuer would. She does not know that he knows, or that he is the reason nobody else does.
-- livvie>tobias +2 ab Tag 10 „friends“: He means well and she will not take it. He carries her boxes instead, which she allows.
+- livvie>tobias +2 ab Tag 10 „friends“: He means well, and she takes what he offers with a plain thank-you. He carries her boxes as well, which she allows.
 - tomi>tobias +1 ab Tag 4 „teammates“: Never asks where Tobias was. Never buys what he would not want traced. They understand each other.
 - gideon>tobias -3 ab Tag 6 „enemies“: A thug in a hood who has been seen on the Spectral stairs. Gideon has reported it and been ignored.
 - brant>tobias -3 ab Tag 9 „enemies“: Someone is getting into his room. He suspects the Commons kid with the nose and cannot prove it.

@@ -275,7 +275,7 @@ scene("chal_livvie", { steps: CHAL("livvie", {
         { when: AFFV("livvie", 6), steps: [
           "\"Twenty's two weeks of breakfasts.\" The pencil stops over the line. \"No. Ten, like I wrote.\"",
           LEARN("livvie_x_budget_week"),
-          "\"But if you win, I'll sleeve your deck. Free. That's not a present. It's advertising.\"", LEARN("livvie_x_sleeving", "livvie_dislike_1") ],
+          "\"But if you win, I'll sleeve your deck. Free. That's not a present. It's advertising.\"", LEARN("livvie_x_sleeving") ],
           counter: { take: "\"Ten and the sleeves. Deal.\"", leave: "\"Just the ten, then.\"", back: true,
             prize: { coins: 10, flag: "livvie_owes_sleeves", text: "She counts ten Smug Coins into your hand, then writes SLEEVES, VANCE under the line, and underlines it twice.",
               note: "Lost a game to you on her step: owes you a set of sleeves for your deck, free, as advertising." },
