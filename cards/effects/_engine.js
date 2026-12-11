@@ -21602,6 +21602,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         // falling back to the gallery container's center (which
         // produced "card flies from middle of the hand" visuals).
         let resolvedHandIdx = -1;
+        // ★ Befund 11.12.2026 (Crystal Well → Arthor): Stapel-Besitzer der abgeworfenen Karte. Eine fremde Karte (geschenkt, gestohlen)
+        // fliegt NUR zur Ablage ihres Besitzers — vorher gingen zwei Flüge raus (einer zur fremden, der allgemeine zur eigenen Ablage).
+        let resolvedPileOwner = playerIdx;
 
         if (!result || result.cardName == null) {
           // Safety fallback: auto-pop the LAST hand slot. Index of the
@@ -21626,12 +21629,8 @@ this._deathWatch = (this._deathWatchStack || []).length
               // Gestohlene Karten zurück ins Ursprungs-Deck (1.8.).
               const _po = this._handCardPileOwner(playerIdx, cardName);
               (this.gs.players[_po] || ps)[pileKey].push(cardName);
+              resolvedPileOwner = _po;   // Flug unten (EIN Broadcast, zur Ablage des Besitzers)
               if (_po !== playerIdx) {
-                this._broadcastEvent('play_pile_transfer', {
-                  cardName: cardName, from: 'hand',
-                  to: deleteMode ? 'deleted' : 'discard',
-                  fromOwner: playerIdx, toOwner: _po,
-                });
                 this.log('stolen_card_returned', {
                   card: cardName, from: ps.username,
                   to: this.gs.players[_po]?.username,
@@ -21666,12 +21665,8 @@ this._deathWatch = (this._deathWatchStack || []).length
             // Gestohlene Karten zurück ins Ursprungs-Deck (1.8.).
             const _po = this._handCardPileOwner(playerIdx, result.cardName);
             (this.gs.players[_po] || ps)[pileKey].push(result.cardName);
+            resolvedPileOwner = _po;   // Flug unten (EIN Broadcast, zur Ablage des Besitzers)
             if (_po !== playerIdx) {
-              this._broadcastEvent('play_pile_transfer', {
-                cardName: result.cardName, from: 'hand',
-                to: deleteMode ? 'deleted' : 'discard',
-                fromOwner: playerIdx, toOwner: _po,
-              });
               this.log('stolen_card_returned', {
                 card: result.cardName, from: ps.username,
                 to: this.gs.players[_po]?.username,
@@ -21742,6 +21737,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             // the handler runs.
             fromHandIdx: resolvedHandIdx,
             flightStyle: opts.flightStyle,
+            ...(resolvedPileOwner !== playerIdx ? { fromOwner: playerIdx, toOwner: resolvedPileOwner } : {}),
           });
           this._stampHandDiscard();   // v696: gemeinsame Taktmarke
         }
