@@ -4077,7 +4077,11 @@ const ZONE_ANIM_SFX = {
   barrier_of_faith:        { name: 'elem_holy', opts: { rate: 1.0, delay: 120 } },
   weapon_unleashing:       { name: 'buff', opts: { rate: 1.1, delay: 200 } },
   // Fire
-  fireball:                { name: 'elem_fire' },
+  // Feuerball: Abschuss beim Start, Einschlag (Blitz + Druckringe) nach dem Flug bei 280 ms (`ppFx3Fireball`) — Befund 11.12.2026: der Einschlag war ohne Schaden stumm.
+  fireball: [
+    { name: 'elem_fire' },
+    { name: 'heavy_impact', opts: { rate: 1.1, volume: 0.6, delay: 280, category: null, dedupe: 0 } },
+  ],
   // Flame Avalanche (app-fx-60, 60 Bilder = 2,0 s): tiefes Anrollen, Kreaturen bei 470 ms (Bild 14), Helden bei 870 / 990 / 1110 ms (Bild 26 / 31 / 35), Knistern der Glut danach.
   // Zeiten animationsrelativ (der Mount-Vorlauf kommt von `playSFXForZoneAnim` dazu); spaetere Lagen ohne Kategorie und mit eigenem Dedupe, sonst schluckt die erste Lage sie (CARD_API ⑤).
   flame_avalanche: [
@@ -4577,7 +4581,11 @@ const ZONE_ANIM_SFX = {
   ],
   ox_impact:               { name: 'heavy_impact' },
   snake_impact:            { name: 'heavy_impact' },
-  dumbbell_pump:           { name: 'heavy_impact' },
+  // Hantel: zwei Stöße bei 32 % und 62 % von 960 ms (`ppFx11Dumbbell`) — Befund 11.12.2026: der Klang lief beim Ausholen.
+  dumbbell_pump: [
+    { name: 'heavy_impact', opts: { delay: 307, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.1, delay: 595, category: null, dedupe: 0 } },
+  ],
   // Projectile
   arrow_rain:              { name: 'projectile' },
   // Utility / misc

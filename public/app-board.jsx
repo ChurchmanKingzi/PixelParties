@@ -47775,7 +47775,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // Nur so bleiben Netz und Karte aneinander.
       const _fang = catchMs || 420;
       const _flug = flyMs || 800;
-      if (window.playSFX) window.playSFX('whoosh', { category: 'effect' });
+      // Klang am Bildzeitpunkt (Befund 11.12.2026, Sweep „Aufprall nur mit Schaden hörbar“): 'whoosh' gibt es nicht (stumm) — Wurf als Windstoß, das Zuziehen des Netzes am Ende des Fangens.
+      if (window.playSFX) {
+        window.playSFX('elem_wind', { rate: 1.3, volume: 0.6, dedupe: 0, category: null });
+        window.playSFX('slash', { rate: 0.7, volume: 0.6, delay: _fang, dedupe: 0, category: null });
+      }
       const sel = (owner, hi, slot) => {
         const lab = ownerLbl(owner, myIdx);
         return slot >= 0
@@ -48036,6 +48040,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // re-renders that happen mid-flight (damage application etc.).
     const onPusherFling = ({ owner, heroIdx, zoneSlot, cardName, duration, rarity }) => {
       if (window.playSFXForZoneAnim) window.playSFXForZoneAnim('ev_pusher_fling');   // Als Befund 10.10.: war stumm (Sweep, ZONE_ANIM_SFX)
+      // Klang am Bildzeitpunkt (Befund 11.12.2026, Sweep „Aufprall nur mit Schaden hörbar“): die Karte plumpst bei 82 % des Flugs zurück — eigener Aufprall, nicht nur über den ATK-Schaden.
+      if (window.playSFX) window.playSFX('heavy_impact', { rate: 0.9, volume: 0.75, delay: Math.round((duration || 720) * 0.82), dedupe: 0, category: null });
       const ownerLabel = ownerLbl(owner, myIdx);
       const sel = `[data-support-zone][data-support-owner="${ownerLabel}"][data-support-hero="${heroIdx}"][data-support-slot="${zoneSlot}"]`;
       const el = document.querySelector(sel);
@@ -48400,6 +48406,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       setTimeout(() => {
         const el = tgtEl.isConnected ? tgtEl : document.querySelector(zonenSel);
         if (el) playAnimation('area_impact', el, { duration: 1000 });
+        // Klang am Bildzeitpunkt (Befund 11.12.2026, Sweep „Aufprall nur mit Schaden hörbar“): der direkte playAnimation-Aufruf umgeht die Klangtabelle — die Landung jeder Area war stumm (nur `placement` beim Abwurf).
+        if (window.playSFXForZoneAnim) window.playSFXForZoneAnim('area_impact');
       }, 820);
     };
     socket.on('area_descend', onAreaDescend);
@@ -49349,7 +49357,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     socket.on('betrayal_gold_hold', onBetrayalHold);
     socket.on('betrayal_gold_release', onBetrayalRelease);
     const onJumpscareBox = ({ owner, heroIdx }) => {
-      if (window.playSFX) window.playSFX('jumpscare', { category: 'effect' });
+      // Klang am Bildzeitpunkt (Befund 11.12.2026, Sweep „Aufprall nur mit Schaden hörbar“): die Kiste rüttelt zuerst, der Clown springt erst nach 450 ms heraus — dort sitzt der Schreck-Klang.
+      if (window.playSFX) {
+        window.playSFX('footstep', { rate: 1.6, volume: 0.5, dedupe: 0, category: null });
+        window.playSFX('footstep', { rate: 1.4, volume: 0.5, delay: 180, dedupe: 0, category: null });
+        window.playSFX('jumpscare', { delay: 450, dedupe: 0, category: null });
+      }
       const ownerLabel = ownerLbl(owner, myIdx);
       const el = document.querySelector(`[data-hero-zone][data-hero-owner="${ownerLabel}"][data-hero-idx="${heroIdx}"]`);
       if (!el) return;
@@ -50220,7 +50233,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // visual + dust trail + impact splash — distinct from the
     // generic `play_ram_animation` which renders the card itself.
     const onTharxianCharge = ({ sourceOwner, sourceHeroIdx, targetOwner, targetHeroIdx, targetZoneSlot, duration }) => {
-      if (window.playSFX) window.playSFX('attack_ram', { category: 'effect' });
+      // Klang am Bildzeitpunkt (Befund 11.12.2026, Sweep „Aufprall nur mit Schaden hörbar“): Anlauf beim Start, Aufprall bei 78 % der Dauer (Ring/Blitz, `PpFx41Pferd` t0 = dur·0,78).
+      if (window.playSFX) {
+        window.playSFX('attack_ram', { dedupe: 0, category: null });
+        window.playSFX('heavy_impact', { delay: Math.round((duration || 1100) * 0.78), dedupe: 0, category: null });
+      }
       const srcLabel = ownerLbl(sourceOwner, myIdx);
       const tgtLabel = ownerLbl(targetOwner, myIdx);
       const srcEl = document.querySelector(`[data-surprise-zone][data-surprise-owner="${srcLabel}"][data-surprise-hero="${sourceHeroIdx}"]`);
@@ -54373,7 +54390,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     socket.on('deck_to_ability_animation', onDeckToAbility);
     const onPunchBox = ({ targetOwner, targetHeroIdx, targetZoneSlot }) => {
-      if (window.playSFX) window.playSFX('heavy_impact', { category: 'effect' });
+      // Klang am Bildzeitpunkt (Befund 11.12.2026, Sweep „Aufprall nur mit Schaden hörbar“): der Handschuh trifft bei ~330 ms (POW + Wackeln bei 350 ms), nicht beim Ausholen.
+      if (window.playSFX) {
+        window.playSFX('elem_wind', { rate: 1.5, volume: 0.4, dedupe: 0, category: null });
+        window.playSFX('heavy_impact', { delay: 330, dedupe: 0, category: null });
+      }
       const tgtLabel = ownerLbl(targetOwner, myIdx);
       let tgtEl;
       if (targetZoneSlot >= 0) {
