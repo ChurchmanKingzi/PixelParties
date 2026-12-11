@@ -17,8 +17,8 @@ status: neu
 Werktags am späten Vormittag im Design Lab bringt Wren Mikoto einen Zettel von Chuck: „THE BOY WITH THE NAMES. TEN DAYS. DON'T MAKE IT SOUND LIKE A CEREAL.“ Mikoto lacht, entschuldigt sich fast zwei Minuten lang und bittet Rowan, „only for the first bit“ dabei zu sein; er meint alle zehn Tage. Er zeigt die drei Spalten seines Notizbuchs, legt eine vierte an (NAMES OTHER PEOPLE GAVE ME, zehn Zeilen) und bittet Rowan, für ihn zu fragen.
 
 ## Festgelegt
-- Start der Quest (Rahmen 70-quests.js): 50 Zuneigung, Tag 8–70 (`window`), Ereignis werktags 11:00–12:15 im Design Lab. `QUEST.begin`, Stufe 1.
-- Vortrag zehn Tage später, höchstens Tag 79 (Kaboom braucht den Namen bis Tag 80), Wochenende auf Freitag vorgezogen (`vars.q_mikoto_pitch`, Kalender 10:30 Design Lab). Wren nennt den Tag relativ („next Thursday“).
+- Start der Quest (Rahmen 70-quests.js): 50 Zuneigung, Tag 8–70 (`window`), Ereignis werktags 11:00–12:15 im Design Lab, wenn Mikoto und Wren laut Tagesplan dort stehen, nicht an Tag 19 (Freshman Cup) und 47 (Zwischenprüfungen). `QUEST.begin`, Stufe 1.
+- Vortrag zehn Tage später, höchstens Tag 79 (Kaboom braucht den Namen bis Tag 80), Wochenende und die Tage 19/47 auf den Werktag davor vorgezogen (`vars.q_mikoto_pitch`, Kalender 10:30 Design Lab). Wren nennt den Tag relativ („next Thursday“).
 - Wren: Die Hälfte der Arbeitstitel an den Pinnwänden ist in Mikotos Handschrift (`mikoto_10`). Chuck hasst den Arbeitstitel „Community Pack“ und will „three sentences and a name“.
 - Mikotos Notizbuch: drei Spalten (people, cards, NAMES NOBODY HAS USED YET über drei Seiten; `mikoto_11`), neu die vierte, zehn Zeilen („That's where the page turns“). Fakt `mikoto_x_names_the_set`.
 - „All of it“ +2, „Why me?“ +1 („when I laughed just now, you didn't go anywhere“), „I'll ask them for you“ +1.
@@ -34,13 +34,13 @@ Mikotos Freude und Angst in einem Atemzug; Wren nebenbei genau und sanft. Ein ei
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~635 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_mikoto_start` — 71-q-mikoto.js:198 · ~635 Wörter
+- `q_mikoto_start` — 71-q-mikoto.js:209 · ~635 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_mikoto_start` → `q_mikoto_start` 11:00–12:15
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `mikoto_rowrow` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht met_mikoto › Option „"Sure. Row-Row is fine."“]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht met_mikoto › Option „"What happens if I say no?"“]; `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“) [wenn f.every(g => g(s)) › Option „"Row-Row. Write it."“]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
+- `mikoto_rowrow` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht met_mikoto › Option „"Sure. Row-Row is fine."“]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht met_mikoto › Option „"What happens if I say no?"“]; `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“) [wenn !(s.flags || {})[k] › Option „"Row-Row. Write it."“]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
 
 **Entscheidungen des Spielers:**
 - Auswahl

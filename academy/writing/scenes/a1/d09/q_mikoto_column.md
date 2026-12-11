@@ -17,7 +17,7 @@ status: neu
 Mikoto vergleicht die Kartenspalte mit der vierten Spalte: Jede genannte Karte steckt im Set, niemand wusste es, und auch sein eigener Skeleton Necromancer ist darin. Er weiß jetzt den Namen und sagt ihn nicht, weil er ihn sonst zweimal sagen müsste. Er bittet Rowan, ihm in 2B beim Proben zuzuhören. Dazu, solange die Quest läuft und Rowan Friend ist: „Why the nicknames? Really?“ – Mikoto erzählt von seiner Gesichtsblindheit.
 
 ## Festgelegt
-- Auslöser: zehnte Zeile beim Bringen, „enough“ ab fünf Zeilen, oder von selbst ab Tag Start+6 an Mikotos Orten (Design Lab 11–14, Tor 14–18, Quad 18–21, Wochenende Sleeve & Binder mittags). Offene Antworten werden dabei eingetragen; hat er weniger als drei, hat er Trixie und Eberhart selbst gefragt („I laughed at both of them. They stayed.“).
+- Auslöser: zehnte Zeile beim Bringen, „enough“ ab fünf Zeilen, oder von selbst ab Tag Start+6, wo Mikoto laut Tagesplan der Karte gerade steht (STORY.talkHelp.place; werktags Design Lab 11–14, Tor 14–18, Quad 18–21). Offene Antworten werden dabei eingetragen; hat er weniger als drei, hat er selbst gefragt, die zwei, bei denen er sich traut: Bee-chan und Ebi, sonst Nate-kun (Gefallene und der Wirt nicht; „I laughed at both of them. They stayed.“).
 - Fakt `mikoto_x_everyone_plays_it`. Mit `mikoto_gave_dog` fragt er, ob der Loyal Bone Dog „has been good“ (er ist auch im Set).
 - Stufe 2; Proben über „Want to run it? I'll listen.“ (q_mikoto_rehearse).
 - q_mikoto_why (Bibel `mikoto_e2`, hier im Rahmen der Quest gebaut, OPEN O-144): Rowan erfährt `mikoto_x_faceblind`. Versprechen „I won't. And I'll say my name when I walk up.“ (+3) oder „Not even her.“ (+2) setzt `q_mikoto_secret_kept`; nur damit gibt es in der Probe das Stift-Signal.
@@ -31,9 +31,9 @@ Ein leiser Fund. Mikoto staunt mehr, als er sich fürchtet; das Geheimnis kommt 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~487 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_mikoto_column` — 71-q-mikoto.js:280 · ~305 Wörter
-- `q_mikoto_why` — 71-q-mikoto.js:317 · ~182 Wörter
+**Code-Szenen** (2, zusammen ~491 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_mikoto_column` — 71-q-mikoto.js:291 · ~309 Wörter
+- `q_mikoto_why` — 71-q-mikoto.js:327 · ~182 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_mikoto_column` → `q_mikoto_column` 11:00–21:00, wiederholbar
@@ -63,7 +63,7 @@ Ein leiser Fund. Mikoto staunt mehr, als er sich fürchtet; das Geheimnis kommt 
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `mikoto_gave_dog` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [über ferry_mikoto › wenn met_mikoto › Option „"Sure, let's play. I'd …]
-- `mikoto_rowrow` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht met_mikoto › Option „"Sure. Row-Row is fine."“]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht met_mikoto › Option „"What happens if I say no?"“]; `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“) [wenn f.every(g => g(s)) › Option „"Row-Row. Write it."“]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
+- `mikoto_rowrow` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht met_mikoto › Option „"Sure. Row-Row is fine."“]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht met_mikoto › Option „"What happens if I say no?"“]; `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“) [wenn !(s.flags || {})[k] › Option „"Row-Row. Write it."“]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
 
 **Entscheidungen des Spielers:**
 - `q_mikoto_column` Auswahl
@@ -81,13 +81,13 @@ Ein leiser Fund. Mikoto staunt mehr, als er sich fürchtet; das Geheimnis kommt 
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - setname_bring  (`q_mikoto_column`)
-- setname_self trixie eberhart — wenn SN.count(s) < 3 (`q_mikoto_column`)
+- setname_self_pick  — wenn SN.count(s) < 3 (`q_mikoto_column`)
 - Rowan erfährt mikoto_x_everyone_plays_it („From the answers Rowan brought him he worked out that nearly everyone already plays cards…“) (`q_mikoto_column`)
 - Notiz mikoto: „Worked out from the answers Rowan brought that nearly everyone already plays cards from t…“ (`q_mikoto_column`)
 - Rowan erfährt mikoto_x_faceblind („He is mildly face-blind: he knows people by their voices, the way they walk and their sho…“) (`q_mikoto_why`)
 - Notiz mikoto: „Told Rowan why the nicknames: he doesn't see faces properly, and a name he made is the pe…“ (`q_mikoto_why`)
 
-**Figuren (Anzahl Redezeilen):** mikoto (20)
+**Figuren (Anzahl Redezeilen):** mikoto (23)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_mikoto_secret_kept` → `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“)

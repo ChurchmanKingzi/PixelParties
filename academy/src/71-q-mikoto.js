@@ -26,17 +26,17 @@
 //      Erster Satz, Lachen, Stille; Marrow geht („Another meeting.“). Rowan bleibt sitzen (mit Stift: klopft) oder steht auf und setzt sich
 //      wieder (−2). Name „All on One Table“, Chuck: „Good name. I'll tell everyone I thought of it.“ – „That's allowed.“ STORY.setname.name().
 //      Andenken auf dem Gang: Seite aus der netten Liste, THINGS THAT WENT RIGHT TODAY („Nobody left.“ durchgestrichen, „One person left.
-//      Rowan stayed.“; ohne Marrow nur „Nobody left.“), Spitzname Row-Row (mikoto_rowrow; mit mikoto_no_nickname nicht). QUEST.finish:
+//      Rowan stayed.“; ohne Marrow nur „Nobody left.“), Spitzname Row-Row (mikoto_rowrow; ohne ihn fragt Mikoto noch einmal, „Just Rowan“ → q_mikoto_just_rowan). QUEST.finish:
 //      Skill „Rehearsed“.
 //      KEINE SACKGASSE: Verpasst Rowan den Vortrag, erzählt Mikoto es danach (q_mikoto_pitch_missed, −2, ohne Liste); der Name kommt trotzdem.
 //   Danach: Tag 85 in der Sleeve & Binder (q_mikoto_release, nur mit Namen): Dex an der Tafel, Junho erkennt seine Karte, Livvie verkauft
 //      Einzelkarten mit neuem Rand, „Set name: M. Yamaguchi“, Mikoto hält ein Pack mit beiden Händen und gibt Rowan eins. Echos als
 //      Gesprächsoption bei Trixie, Nathan, Magnus, Eberhart; bei Mikoto ab der Mittwochsfähre (Tag 87) Isoldes Postkarte (mit met_isolde).
 //   Chucks Aushang im Design Lab (q_mikoto_poster; Sprite und Stelle im Modul) ist immer lesbar, mit oder ohne Quest.
-// GELESEN: mikoto_rowrow, mikoto_no_nickname, mikoto_owed_nickname, mikoto_sandwich, mikoto_gave_dog, met_*, Wissen mikoto_x_faceblind.
+// GELESEN: mikoto_rowrow, mikoto_sandwich, mikoto_gave_dog, met_*, Wissen mikoto_x_faceblind.
 // NEUE FLAGS: q_mikoto_rules, q_mikoto_rules_noor, q_mikoto_rules_hana, q_mikoto_breath, q_mikoto_secret_kept, q_mikoto_pen,
 //   q_mikoto_h_rules, q_mikoto_h_breath, q_mikoto_said_calm, q_mikoto_calm_stayed, q_mikoto_calm_left, q_mikoto_stayed, q_mikoto_rose,
-//   q_mikoto_missed, q_mikoto_roll_paid, q_mikoto_echo_<id>, q_mikoto_postcard; Vars q_mikoto_pitch, q_mikoto_d0, q_mikoto_reh,
+//   q_mikoto_missed, q_mikoto_roll_paid, q_mikoto_just_rowan, q_mikoto_echo_<id>, q_mikoto_postcard; Vars q_mikoto_pitch, q_mikoto_d0, q_mikoto_reh,
 //   q_mikoto_reh_day; (Modul) community_name, setname.
 // NEUE FAKTEN: data/knowledge/k73-q-mikoto.json.
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
@@ -66,19 +66,22 @@ const STG = (s) => Q.stage(s, ID);
 const AT_STAGE = (...n) => (s) => RUN(s) && n.indexOf(STG(s)) >= 0;
 const FRIEND = (s) => BOND(s, ID) >= 2;
 const PITCH = (s) => V(s, "q_mikoto_pitch") || 999;
-const MARROW = (s) => PITCH(s) >= 61;                                  // Marrow landet an Tag 61 (Bibel marrow_1) und sitzt ab dann dabei
+const MARROW = (s) => PITCH(s) > 61;                                   // „nach Tag 61“ (QUESTS.md): Marrow landet an Tag 61 erst um 11:20 (Kalender board_visit)
 const NAMED = (s) => !!SN.named(s);
 const LABEL = (s) => SN.label(s);
 const NOT_HOST = (id) => (s) => { try { return !(s.day >= 27 && typeof STORY.visitorHost === "function" && STORY.visitorHost(s) === id); } catch (e) { return true; } };
 const FACEBLIND = (s) => KNOWS(s, "mikoto_x_faceblind");
-// Vortrag: zehn Tage nach dem Start, höchstens Tag 79 (Kaboom braucht den Namen bis Tag 80), Wochenende auf Freitag vorgezogen
-const PITCH_DAY = (s) => { let t = Math.min(s.day + 10, 79); while (DOWOF(t) >= 5) t--; return t; };
+// Tage, an denen vormittags nichts im Design Lab geht (Bibel calendar: Freshman Cup Tag 19, Zwischenprüfungen Tag 47; CLASS_RULE.off)
+const NO_LAB = [19, 47];
+// Vortrag: zehn Tage nach dem Start, höchstens Tag 79 (Kaboom braucht den Namen bis Tag 80), Wochenende und NO_LAB vorgezogen
+const PITCH_DAY = (s) => { let t = Math.min(s.day + 10, 79); while (DOWOF(t) >= 5 || NO_LAB.indexOf(t) >= 0) t--; return t; };
 const WHEN = (s, d) => d === s.day ? "today" : d === s.day + 1 ? "tomorrow" : WK(d) === WK(s.day) ? "on " + WDAY[DOWOF(d)]
   : WK(d) === WK(s.day) + 1 ? "next " + WDAY[DOWOF(d)] : "the " + WDAY[DOWOF(d)] + " after next";
-// Wo Mikoto werktags steht (talkplaces: Design Lab 11–14, Tor 14–18, Quad 18–21; am Wochenende mittags in der Sleeve & Binder)
-const MIKOTO_HERE = (s) => (DOW(s) <= 4 && ((s.location === "design_lab" && s.minutes >= HM(11) && s.minutes < HM(14))
-  || (s.location === "main_gate" && s.minutes >= HM(14) && s.minutes < HM(18)) || (s.location === "quad" && s.minutes >= HM(18) && s.minutes < HM(21))))
-  || (DOW(s) >= 5 && s.location === "card_shop" && s.minutes >= HM(11) && s.minutes < HM(15));
+// Steht die Figur gerade hier? (Tagesplan der Karte, 06-talk.js STORY.talkHelp.place; werktags Mikoto: Design Lab 11–14, Tor 14–18, Quad 18–21)
+const HERE = (id) => (s) => { try { const P = STORY.talkHelp && STORY.talkHelp.place; return !!P && P(id, s) === s.location; } catch (e) { return false; } };
+const MIKOTO_HERE = HERE(ID);
+// Gefallene (Akt 2, Bibel-Flags <id>_hollowed) fragt Rowan nicht und sprechen ihn nicht an; der Wirt des Laufs auch nicht (NOT_HOST)
+const UP = (id) => (s) => !(s.flags || {})[id + "_hollowed"] && NOT_HOST(id)(s);
 const PUBLIC = ["design_lab", "main_gate", "quad", "classroom", "rare_common_room", "student_lounge", "card_shop", "cafeteria", "library"];
 
 // ═══════════════ Anmelden ═══════════════
@@ -193,6 +196,14 @@ for (const id of ASK_IDS) scene("q_mikoto_a_" + id, { steps: [
 // Erste Karten in der Spalte, für Mikotos Entdeckung (höchstens drei verschiedene)
 const CARDS_OF = (s) => { const out = []; for (const id of SN.col(s)) { const c = ASK[id] && ASK[id].card; if (c && out.indexOf(c) < 0) out.push(c); } return out.slice(0, 3); };
 const AND_LIST = (a) => a.length <= 1 ? (a[0] || "") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+// Hat Rowan zu wenig gebracht (unter drei Zeilen), fragt Mikoto selbst: die zwei, bei denen er sich traut (Bibel-Bindungen)
+const SELF_NICK = { trixie: "Bee-chan", eberhart: "Ebi", nathan: "Nate-kun" };
+const SELF_IDS = (s) => Object.keys(SELF_NICK).filter(id => !SN.inCol(s, id) && UP(id)(s)).slice(0, 2);
+const SELF_LINE = () => SAY("mikoto", (s) => { const ids = SELF_IDS(s), n = ids.map(id => SELF_NICK[id]);
+  return "\"I asked " + n[0] + " myself." + (n[1] ? " And " + n[1] + "." : "") + " I laughed at " + (n.length > 1 ? "both of them" : ids[0] === "trixie" ? "her" : "him")
+    + ". " + (n.length > 1 ? "They" : ids[0] === "trixie" ? "She" : "He") + " stayed.\""; },
+  { when: (s) => SN.count(s) < 3 && SELF_IDS(s).length > 0 });
+const SELF = () => IF((s) => SN.count(s) < 3, { run: (s) => { const ids = SELF_IDS(s); if (ids.length) SN.self(...ids).run(s); }, _h: ["setname_self_pick"] });
 
 // ═══════════════ 1 · Chucks Zettel (Design Lab, Vormittag) ═══════════════
 scene("q_mikoto_start", {
@@ -260,7 +271,7 @@ scene("q_mikoto_bring", { steps: [
   { time: 10 },
   { when: (s) => SN.count(s) >= SN.MAX && AT_STAGE(1)(s), scene: "q_mikoto_column" }
 ] });
-const HINTS = (s) => ASK_IDS.filter(id => !SN.asked(s, id) && MT(id)(s) && NOT_HOST(id)(s));
+const HINTS = (s) => ASK_IDS.filter(id => !SN.asked(s, id) && MT(id)(s) && UP(id)(s));
 scene("q_mikoto_check", { steps: [
   { show: "mikoto" },
   SAY("mikoto", (s) => { const n = SN.count(s); return n === 0 ? "\"Nothing yet! That's all right. The column's very clean. I keep looking at it.\""
@@ -283,8 +294,7 @@ scene("q_mikoto_column", {
     { show: "mikoto" },
     { when: (s) => !AT_STAGE(1)(s), end: true },
     SN.bring(),
-    SAY("mikoto", "\"I asked Bee-chan myself. And Ebi. I laughed at both of them. They stayed.\"", { when: (s) => SN.count(s) < 3 }),
-    IF((s) => SN.count(s) < 3, SN.self("trixie", "eberhart")),
+    SELF_LINE(), SELF(),
     N("Mikoto has the notebook open on his knees at the fourth column. He isn't reading it. He's looking from the second column, the cards one, to the fourth and back."),
     SAY("mikoto", "\"Rowan. Look at the cards they picked.\"", { when: NF("mikoto_rowrow") }),
     SAY("mikoto", "\"Row-Row. Look at the cards they picked.\"", { when: F("mikoto_rowrow") }),
@@ -300,7 +310,7 @@ scene("q_mikoto_column", {
         SAY("mikoto", "\"None of them.\" He looks at the column, line by line. \"All of them, a bit. I'm not saying it yet. Saying it is the hard part.\"") ])
     ] },
     SAY("mikoto", "\"Three sentences and a name. I've written them. I laugh in them. Not on purpose. It's never in the same place.\""),
-    SAY("mikoto", "\"Would you listen? In 2B, after classes, when it's empty. If I laugh in the wrong place, you'll know where the wrong place is. Then two of us know.\""),
+    SAY("mikoto", "\"Would you listen? In 2B, when it's empty. If I laugh in the wrong place, you'll know where the wrong place is. Then two of us know.\""),
     { choice: [
       OPT("\"Whenever you want. Just ask.\"", [
         SAY("mikoto", "\"I'll ask. I'll ask every day. Sorry. Not every day. Most days.\""), AFF(ID, 1, "Said he'd listen whenever") ]),
@@ -361,7 +371,7 @@ scene("q_mikoto_h_camille", { steps: [
   { show: "camille" },
   SAY("camille", "\"A pitch. Poor lamb.\" She's rolling bandages while she talks and doesn't stop. \"Four in, hold for four, four out. He knows it. I taught him in his second week.\""),
   SAY("camille", "\"He forgets it at exactly the moment it would help. That's not him, that's everybody. Count it with him, out loud, the first time. After that he can hear you count without you.\""),
-  SAY("camille", "\"And make sure he's had breakfast. He'll say he has. He'll mean a biscuit.\""),
+  SAY("camille", "\"And make sure he's had breakfast. He'll say he has. He'll mean a cookie.\""),
   { flag: "q_mikoto_breath" }, AFF("camille", 1, "Asked for Mikoto's breathing"),
   LEARN("camille_x_count_four"),
   { time: 10 }
@@ -374,7 +384,7 @@ scene("q_mikoto_rehearse", {
   steps: [
     { show: "mikoto" },
     SET("q_mikoto_reh", (s) => REH(s) + 1), SET("q_mikoto_reh_day", (s) => s.day),
-    N("Seminar Room 2B after classes: forty empty chairs, a whiteboard nobody has wiped, and the smell of somebody's orange. He puts you in the second row and goes to stand at the front.", { when: (s) => REH(s) === 1 }),
+    N("Seminar Room 2B, empty for once: forty chairs, a whiteboard nobody has wiped, and the smell of somebody's orange. He puts you in the second row and goes to stand at the front.", { when: (s) => REH(s) === 1 }),
     N("2B again. He puts you in the second row again, because that's where you sit now.", { when: (s) => REH(s) > 1 }),
     SAY("mikoto", "\"It isn't new. That's the first…\"", { when: (s) => REH(s) === 1 }),
     N("The laugh arrives before the end of the first sentence, high and bright, and takes the rest of it with it.", { when: (s) => REH(s) === 1 }),
@@ -432,8 +442,8 @@ scene("q_mikoto_pitch", {
     { run: (s) => { if (s.minutes < HM(10, 30)) s.minutes = HM(10, 30); } },
     { show: ["chuck", "wren", "hana", "mikoto"] },
     SN.bring(),
-    IF((s) => SN.count(s) < 3, SN.self("trixie", "eberhart")),
-    N("Half past ten. Wren has cleared one of the long tables under the glass roof and set chairs along one side of it, and a single chair on the other, by itself."),
+    SELF(),
+    N("Wren has cleared one of the long tables under the glass roof and set chairs along one side of it, and a single chair on the other, by itself."),
     N("Chuck is in a floral shirt, which means it's an occasion, with a mug in his fist. Ms. Kirishima sits at the end with a pen and a blank card, upright as a judge."),
     N("Mikoto stands beside the single chair with his deck box in both hands and doesn't sit in it. You take the second row: the stools behind the table, where Wren put one for you."),
     { show: "marrow", when: MARROW },
@@ -487,15 +497,13 @@ scene("q_mikoto_list", {
     { show: "mikoto" },
     N("Afterwards, in the corridor, Mikoto sits down on the floor against the wall, as if his legs have finished before the rest of him. He opens the notebook from the back, the nice end."),
     N("He writes for a long time. Then he tears the page out, which you have never once seen him do, and holds it out to you."),
-    N("THINGS THAT WENT RIGHT TODAY. One line underneath: Nobody left.", { when: AND(NOT(MARROW), STAYED) }),
+    N("THINGS THAT WENT RIGHT TODAY. One line underneath: Nobody left.", { when: NOT(MARROW) }),
     N("THINGS THAT WENT RIGHT TODAY. Under it, Nobody left. is crossed out, one neat line. Under that: One person left. Rowan stayed.", { when: AND(MARROW, STAYED) }),
     N("THINGS THAT WENT RIGHT TODAY. Under it, Nobody left. is crossed out, one neat line. Under that: One person left. Rowan came back.", { when: AND(MARROW, NOT(STAYED)) }),
-    N("THINGS THAT WENT RIGHT TODAY. Under it, Nobody left. is crossed out, one neat line. Under that: Rowan got up. Rowan sat down again.", { when: AND(NOT(MARROW), NOT(STAYED)) }),
     SAY("mikoto", "\"It's for you. It says Row-Row at the top, look. In ink. That's for keeps.\"", { when: F("mikoto_rowrow") }),
-    SAY("mikoto", "\"It says Rowan at the top. Your real one. You said, and I wrote that down too.\"", { when: AND(NF("mikoto_rowrow"), F("mikoto_no_nickname")) }),
-    N("There's a gap at the top of the page, above the first line, where a name would go.", { when: AND(NF("mikoto_rowrow"), NF("mikoto_no_nickname")) }),
-    SAY("mikoto", "\"I left it. I wanted to ask first.\" He holds the pencil just above the paper. \"Can I put one I made? I've had it ready a long time. Row-Row.\"", { when: AND(NF("mikoto_rowrow"), NF("mikoto_no_nickname")) }),
-    { when: AND(NF("mikoto_rowrow"), NF("mikoto_no_nickname")), choice: [
+    N("There's a gap at the top of the page, above the first line, where a name would go.", { when: NF("mikoto_rowrow") }),
+    SAY("mikoto", "\"I left it. I wanted to ask first.\" He holds the pencil just above the paper. \"Can I put one I made? I've had it ready a long time. Row-Row.\"", { when: NF("mikoto_rowrow") }),
+    { when: NF("mikoto_rowrow"), choice: [
       OPT("\"Row-Row. Write it.\"", [
         N("He writes it at the top in ink, and goes over it twice, so it's darker than everything else on the page."),
         SAY("mikoto", "\"For keeps. I'll check it's still there in the mornings.\""),
@@ -503,7 +511,7 @@ scene("q_mikoto_list", {
       OPT("\"Just Rowan. If that's all right.\"", [
         N("He writes your name at the top, the real one, carefully, the way you write a name you mean to get right."),
         SAY("mikoto", "\"That's all right. That's a good one too. It was yours first.\""),
-        { flag: "mikoto_no_nickname" } ])
+        { flag: "q_mikoto_just_rowan" } ])
     ] },
     { choice: [
       OPT("\"You said it. The whole thing.\"", [
@@ -513,7 +521,7 @@ scene("q_mikoto_list", {
         N("You sit down on the floor next to him. He doesn't say anything. After a while he leans about an inch, which for Mikoto is a great deal."),
         AFF(ID, 1, "Sat on the floor with me") ])
     ] },
-    N("Then he digs in his jacket and gives you a cheese roll in a paper bag, slightly squashed."),
+    N("Then he digs in his jacket and gives you a cheese roll in a paper bag, slightly squashed.", { when: F("mikoto_sandwich") }),
     SAY("mikoto", "\"From the ferry. You gave me one. I had it on a list. It's paid now.\"", { when: F("mikoto_sandwich") }),
     IF(F("mikoto_sandwich"), { flag: "q_mikoto_roll_paid" }),
     N("He doesn't say what the name means. You can hear it anyway. One table, and people glad he sat down at it."),
@@ -530,13 +538,13 @@ scene("q_mikoto_pitch_missed", {
   steps: [
     { show: "mikoto" },
     SN.bring(),
-    IF((s) => SN.count(s) < 3, SN.self("trixie", "eberhart")),
+    SELF(),
     { flag: "q_mikoto_missed" },
     N("Mikoto finds you. He has the notebook shut, which is how you know before he says a word."),
     SAY("mikoto", "\"I did it. The pitch. I laughed after the first sentence, and then it went quiet, and I said the rest anyway. And then the name.\""),
-    SAY("mikoto", "\"The man from the board left. Mr. Marrow. I knew him by his voice. He said 'another meeting' and he went. It was exactly the thing. The top of the list.\"", { when: MARROW }),
+    SAY("mikoto", "\"The man from the board left. Mr. Marrow. He's got a voice you have to lean in for. He said 'another meeting' and he went. It was exactly the thing. The top of the list.\"", { when: MARROW }),
     SAY("mikoto", "\"I listened for the pen. In the second row. It didn't come.\"", { when: F("q_mikoto_pen") }),
-    SAY("mikoto", "\"I kept looking for you. Not your face. Just the place you'd be.\"", { when: NF("q_mikoto_pen") }),
+    SAY("mikoto", "\"I kept listening for the door. In case it was you.\"", { when: NF("q_mikoto_pen") }),
     SAY("mikoto", "\"Chuck said yes. 'Good name, I'll tell everyone I thought of it.' And I said that's allowed. All on One Table. That's what it's called now.\""),
     { choice: [
       OPT("\"I'm sorry I wasn't there.\"", [
@@ -557,15 +565,15 @@ scene("q_mikoto_pitch_missed", {
 scene("q_mikoto_release", {
   background: "card_shop",
   steps: [
-    { show: ["dex", "junho", "livvie", "mikoto"] },
+    { show: ["dex", "junho", "mikoto"] }, { show: "livvie", when: UP("livvie") },
     N("The chalkboard behind Dex's counter usually says what's in and what's sold out. Today he has wiped it clean, and he's writing one thing on it, slowly, with the chalk turned to keep the line sharp."),
     N((s) => LABEL(s).toUpperCase() + ". OUT TODAY.", { when: (s) => s.day === 85 }),
     N((s) => LABEL(s).toUpperCase() + ". IN STOCK.", { when: (s) => s.day !== 85 }),
-    SAY("dex", "\"Ten a pack. Same as always.\" He doesn't turn round. \"No limit, but I'm watching.\""),
+    SAY("dex", "\"Forty-five a pack. Same as always.\" He doesn't turn round. \"No limit, but I'm watching.\""),
     N("Jun-ho has a pack open on the counter already. He holds one card up, not to anybody in particular."),
     SAY("junho", "\"That's mine. I've played that since September.\" Inconspicuous Lawn Gnome, in a frame you haven't seen before. \"It was mine before it was in a set. It is still mine.\""),
-    N("Livvie has a tray of singles at the end of the counter, each one in the new border."),
-    SAY("livvie", "\"Singles, new border. Two each, three for five. Somebody's going to want their own card in the new frame. That's a whole market.\""),
+    N("Livvie has a tray of singles at the end of the counter, each one in the new border.", { when: UP("livvie") }),
+    IF(UP("livvie"), SAY("livvie", "\"Singles, new border. Two each, three for five. Somebody's going to want their own card in the new frame. That's a whole market.\"")),
     N("On the back of every pack, under the bar code, very small: Set name: M. Yamaguchi."),
     N("Mikoto is standing in front of the shelf, holding one pack in both hands, the way he holds his deck."),
     SAY("mikoto", "\"Row-Row. It's on the back.\" Not loud. \"It's very small. That's the right size.\"", { when: F("mikoto_rowrow") }),
@@ -622,7 +630,7 @@ scene("q_mikoto_poster", { steps: [
   N("A sheet pinned to the wall between the noticeboards and the window. Chuck's capitals, in pencil pressed hard enough to come through the back."),
   N("COMMUNITY PACK. Then, smaller: (working title. I hate it. C.)", { when: NOT(NAMED) }),
   N((s) => "COMMUNITY PACK has a line through it. Above it, in a different pen and a much neater hand: " + LABEL(s).toUpperCase() + ".", { when: NAMED }),
-  N("\"A new set celebrating every last thing the community has given this wonderful game of ours. You'll know half of it already. That's the point. Bring the cards you love and tell me who made them.\""),
+  N("\"" + SN.BLURB + "\""),
   N("At the bottom: Out the Monday of week thirteen. Name wanted. Not by committee.", { when: (s) => s.day < 85 }),
   N("Across the bottom, in white marker: OUT NOW. SLEEVE & BINDER.", { when: (s) => s.day >= 85 }),
   N("Squeezed in underneath, at an angle: Name by M. Yamaguchi. I'm telling everyone I thought of it. C.", { when: NAMED }),
@@ -635,7 +643,8 @@ const D0 = (s) => V(s, "q_mikoto_d0") || 999;
 const MISSED = (s) => RUN(s) && STG(s) <= 2 && (s.day > PITCH(s) || (s.day === PITCH(s) && s.minutes > HM(11, 15)));
 W.events.push(
   // Einstieg: werktags im Design Lab, späterer Vormittag (Mikoto ist ab elf dort, Wren immer)
-  { id: "ev_q_mikoto_start", scene: "q_mikoto_start", at: "design_lab", from: "11:00", to: "12:15", when: (s) => Q.ready(s, ID) && DOW(s) <= 4 },
+  { id: "ev_q_mikoto_start", scene: "q_mikoto_start", at: "design_lab", from: "11:00", to: "12:15",
+    when: (s) => Q.ready(s, ID) && DOW(s) <= 4 && NO_LAB.indexOf(s.day) < 0 && MIKOTO_HERE(s) && HERE("wren")(s) },
   // Spalte: ab dem sechsten Tag nach dem Start kommt Mikoto von selbst darauf, an seinen Orten
   { id: "ev_q_mikoto_column", scene: "q_mikoto_column", once: false, from: "11:00", to: "21:00",
     when: (s) => AT_STAGE(1)(s) && s.day >= D0(s) + 6 && s.day < PITCH(s) && MIKOTO_HERE(s) },
@@ -653,10 +662,10 @@ W.events.push(
 // ═══════════════ Gesprächsoptionen (99-talk-route.js, STORY.talkExtra) ═══════════════
 STORY.talkExtra = STORY.talkExtra || [];
 const ASK_OPT = (id) => ({ text: "\"Two questions, for Mikoto. Have you got a minute?\"", hint: "Ask",
-  when: (s) => AT_STAGE(1)(s) && !SN.asked(s, id) && !SN.full(s) && NOT_HOST(id)(s),
+  when: (s) => AT_STAGE(1)(s) && !SN.asked(s, id) && !SN.full(s) && UP(id)(s),
   steps: [ME("\"Two questions, for Mikoto. Have you got a minute?\""), { scene: "q_mikoto_a_" + id }] });
 const AFTER = (s) => NAMED(s) && Q.done(s, ID) && s.day >= SN.RELEASE;
-const ECHO = (id, text) => ({ text, when: (s) => AFTER(s) && NF("q_mikoto_echo_" + id)(s) && NOT_HOST(id)(s), steps: [ME(text), { scene: "q_mikoto_e_" + id }] });
+const ECHO = (id, text) => ({ text, when: (s) => AFTER(s) && NF("q_mikoto_echo_" + id)(s) && UP(id)(s), steps: [ME(text), { scene: "q_mikoto_e_" + id }] });
 const OPTS = {};
 for (const id of ASK_IDS) OPTS[id] = [ASK_OPT(id)];
 OPTS.mikoto = [

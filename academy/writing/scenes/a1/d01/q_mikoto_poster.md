@@ -31,7 +31,7 @@ Chucks Handschrift: laut, warm, ungeduldig.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~132 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_mikoto_poster` — 71-q-mikoto.js:621 · ~132 Wörter
+- `q_mikoto_poster` — 71-q-mikoto.js:629 · ~132 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

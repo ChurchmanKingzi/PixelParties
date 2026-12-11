@@ -22,7 +22,7 @@ Solange Stufe 1 läuft, kann Rowan dreizehn Leute fragen, jeweils als Gesprächs
   - Noor: Doom Clock, Regel „höchstens drei Wörter, kein Doppelpunkt“ (`noor_x_set_rules`). Trixie: Golden Ankh, „Hive“ (`trixie_x_set_hive`). Nathan: Harpyformer Choir, hält sie fälschlich für Karten aus dem ersten Set, „CARDS TWO“ (`nathan_x_set_choir`).
   - Eberhart: ein Satz, Shield of Death, „true, and short enough to say before one sits down“ (`eberhart_x_set_shield`). Livvie: Potion of Greed, Preis, „People buy 'all'“ (`livvie_x_set_greed`). Wren: Create Illusion, Gegenfrage „Where are they sitting?“ (`wren_x_set_question`).
   - Hedda: Elven Druid, „after the people, not the product“ auf einem Klemmbrett-Streifen (`hedda_x_set_druid`). Junho: Inconspicuous Lawn Gnome, „the specification is: everyone's“ (`junho_x_set_gnome`). Georgie: Shimmering Dragonegg, kein Name, Ember will Feuer (`georgie_x_set_egg`). Baylee: Gigantisaur Triceras, „Herd“ (`baylee_x_set_herd`). Dex: Steam Dwarf Miner, „kitchen table“ (`dex_x_set_kitchen`).
-- Jede Befragte +1 Zuneigung. Der Wirt des Laufs wird nicht gefragt (ab Tag 27).
+- Jede Befragte +1 Zuneigung. Der Wirt des Laufs (ab Tag 27) und Gefallene (`<id>_hollowed`) werden nicht gefragt (`UP`).
 - Beim Bringen erfährt Mikoto die Antworten (`TELL`); mit der zehnten Zeile folgt sofort q_mikoto_column. Ab fünf Zeilen bietet „How's the column?“ an, aufzuhören.
 
 ## Ton
@@ -48,8 +48,8 @@ Kleine Porträts: jede Figur in ihrer eigenen Stimme, kurz. Mikotos Reaktionen z
 - `q_mikoto_a_georgie` — 71-q-mikoto.js · ~89 Wörter
 - `q_mikoto_a_baylee` — 71-q-mikoto.js · ~62 Wörter
 - `q_mikoto_a_dex` — 71-q-mikoto.js · ~89 Wörter
-- `q_mikoto_bring` — 71-q-mikoto.js:251 · ~423 Wörter
-- `q_mikoto_check` — 71-q-mikoto.js:264 · ~81 Wörter
+- `q_mikoto_bring` — 71-q-mikoto.js:262 · ~423 Wörter
+- `q_mikoto_check` — 71-q-mikoto.js:275 · ~81 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_marit_post_placement` in Freetime marit

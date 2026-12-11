@@ -5,7 +5,7 @@
 // Release Tag 85) den Namen, den Mikoto gewählt hat: „All on One Table“ (fest). Ohne Quest heißt es weiter „Community Pack“
 // (Arbeitstitel), ohne Ereignis. Der Gegenstandsschlüssel in s.items bleibt IMMER „Community Pack“, sonst gingen gekaufte Packs
 // verloren: Der Name ist nur ein Anzeigename. Alle Anzeigestellen lesen ihn über diese Schnittstelle (cards-ui.js PPCards.label /
-// packLabel: Laden, Release-Hinweis, Öffnen; trinkets-ui.js: Pockets; _tail.html: „Item found“; game-bridge.js → app-academy.jsx: Öffnung
+// packLabel: Laden samt Werbetext BLURB, Release-Hinweis, Öffnen; trinkets-ui.js: Pockets; _tail.html: „Item found“, „Things you carry“; game-bridge.js → app-academy.jsx: Öffnung
 // im Spiel). Story-Dateien müssen diese Datei NICHT lesen. Nie „new cards“ für dieses Set: Es ehrt Karten, die längst gespielt werden.
 //
 // Dazu, sichtbar im Design Lab: Chucks Aushang mit dem Arbeitstitel (Laufzeit-Sprite an der Wand zwischen dem dritten Brett und dem
@@ -14,6 +14,7 @@
 //
 // SCHNITTSTELLE (STORY.setname)
 //   NAME, WORKING, ITEM, RELEASE   "All on One Table" / "Community Pack" / Gegenstandsschlüssel "Community Pack" / Tag 85
+//   BLURB                    Chucks Satz (Aushang und Werbetext im Laden, cards-ui.js shop)
 //   label(s?)                Anzeigename des Sets: der gewählte Name oder der Arbeitstitel (ohne s: der laufende Spielstand S)
 //   item(key, s?)            Anzeigename eines Gegenstandsschlüssels: nur „Community Pack“ wird umbenannt, alles andere bleibt
 //   named(s)                 Tag, an dem Kaboom den Namen angenommen hat, sonst 0
@@ -29,6 +30,7 @@
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
 (function () {
   const NAME = "All on One Table", WORKING = "Community Pack", ITEM = "Community Pack", RELEASE = 85, MAX = 10;
+  const BLURB = "A new set celebrating every last thing the community has given this wonderful game of ours. You'll know half of it already. That's the point. Bring the cards you love and tell me who made them.";
   const cur = (s) => s || (typeof S !== "undefined" ? S : null);
   const st = (s) => { s.vars = s.vars || {}; const x = s.vars.setname || (s.vars.setname = {}); x.asked = x.asked || {}; x.col = x.col || []; x.last = x.last || []; return x; };
   const peek = (s) => (s && s.vars && s.vars.setname) || {};
@@ -42,7 +44,7 @@
   const total = (s) => count(s) + pending(s).length;
 
   STORY.setname = {
-    NAME, WORKING, ITEM, RELEASE, MAX,
+    NAME, WORKING, ITEM, RELEASE, MAX, BLURB,
     label, named, asked, inCol, pending, count, total, col,
     item: (key, s) => key === ITEM ? label(s) : key,
     full: (s) => total(s) >= MAX,

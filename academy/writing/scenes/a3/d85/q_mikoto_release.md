@@ -17,7 +17,7 @@ status: neu
 Am ersten Besuch in der Sleeve & Binder ab Tag 85 (nur, wenn die Quest durch ist): Dex schreibt den Namen an die Tafel, Junho erkennt seine eigene Karte im Set, Livvie verkauft Einzelkarten im neuen Rahmen, und auf der Rückseite jedes Packs steht klein „Set name: M. Yamaguchi“. Mikoto hält ein Pack mit beiden Händen und schenkt Rowan das zweite. Danach sprechen Trixie, Nathan, Magnus und Eberhart Rowan darauf an; ab der Mittwochsfähre zeigt Mikoto Isoldes Postkarte.
 
 ## Festgelegt
-- Tafel: „ALL ON ONE TABLE. OUT TODAY.“ (an Tag 85) bzw. „IN STOCK.“ Dex: „Ten a pack. Same as always.“ Junho: „That's mine. I've played that since September.“ (`junho_x_since_september`). Livvie: Einzelkarten zwei, drei für fünf.
+- Tafel: „ALL ON ONE TABLE. OUT TODAY.“ (an Tag 85) bzw. „IN STOCK.“ Dex: „Forty-five a pack. Same as always.“ (PACK_PRICE 45) Junho: „That's mine. I've played that since September.“ (`junho_x_since_september`). Livvie (nicht, wenn gefallen): Einzelkarten zwei, drei für fünf.
 - Rowan bekommt ein Pack (Gegenstand „Community Pack“, angezeigt als „All on One Table“). Fakt `mikoto_x_set_back`. Ohne Quest erscheint das Pack ohne dieses Ereignis und heißt „Community Pack“.
 - Echos (Gesprächsoptionen, je einmal): Trixie hat dem Set einen Namen zurückgegeben („Big Table“); Nathan hat es seiner Mama erzählt und versteht jetzt, dass seine Choirs aus der Community kommen; Magnus: Verkaufszahl, „The sheet was wrong.“; Eberhart, ein Satz: „Yamaguchi has named a set, and it is the correct name.“
 - Isolde (nur mit `met_isolde`, ab Tag 87): Postkarte aus North Crown, ein Wort: „Acceptable.“ (`isolde_x_postcard_mikoto`).
@@ -33,12 +33,12 @@ Laden-Alltag mit einem stillen Mittelpunkt. Stolz ohne große Worte.
 ## Aus dem Code
 
 **Code-Szenen** (6, zusammen ~536 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_mikoto_release` — 71-q-mikoto.js:557 · ~274 Wörter
-- `q_mikoto_e_trixie` — 71-q-mikoto.js:588 · ~54 Wörter
-- `q_mikoto_e_nathan` — 71-q-mikoto.js:594 · ~58 Wörter
-- `q_mikoto_e_magnus` — 71-q-mikoto.js:600 · ~47 Wörter
-- `q_mikoto_e_eberhart` — 71-q-mikoto.js:606 · ~11 Wörter
-- `q_mikoto_e_mikoto` — 71-q-mikoto.js:611 · ~92 Wörter
+- `q_mikoto_release` — 71-q-mikoto.js:565 · ~274 Wörter
+- `q_mikoto_e_trixie` — 71-q-mikoto.js:596 · ~54 Wörter
+- `q_mikoto_e_nathan` — 71-q-mikoto.js:602 · ~58 Wörter
+- `q_mikoto_e_magnus` — 71-q-mikoto.js:608 · ~47 Wörter
+- `q_mikoto_e_eberhart` — 71-q-mikoto.js:614 · ~11 Wörter
+- `q_mikoto_e_mikoto` — 71-q-mikoto.js:619 · ~92 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_mikoto_release` → `q_mikoto_release` 09:00–19:30
@@ -69,7 +69,7 @@ Laden-Alltag mit einem stillen Mittelpunkt. Stolz ohne große Worte.
 - … und 89 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `mikoto_rowrow` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht met_mikoto › Option „"Sure. Row-Row is fine."“]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht met_mikoto › Option „"What happens if I say no?"“]; `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“) [wenn f.every(g => g(s)) › Option „"Row-Row. Write it."“]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
+- `mikoto_rowrow` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht met_mikoto › Option „"Sure. Row-Row is fine."“]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht met_mikoto › Option „"What happens if I say no?"“]; `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“) [wenn !(s.flags || {})[k] › Option „"Row-Row. Write it."“]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
 
 **Entscheidungen des Spielers:**
 - `q_mikoto_release` Auswahl

@@ -32,10 +32,10 @@ Komisch und zärtlich; das Lachen als Wetter, das man aushält. Die Hilfen sind 
 ## Aus dem Code
 
 **Code-Szenen** (4, zusammen ~850 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_mikoto_rehearse` — 71-q-mikoto.js:372 · ~602 Wörter
-- `q_mikoto_h_noor` — 71-q-mikoto.js:340 · ~102 Wörter
-- `q_mikoto_h_hana` — 71-q-mikoto.js:351 · ~69 Wörter
-- `q_mikoto_h_camille` — 71-q-mikoto.js:360 · ~77 Wörter
+- `q_mikoto_rehearse` — 71-q-mikoto.js:382 · ~602 Wörter
+- `q_mikoto_h_noor` — 71-q-mikoto.js:350 · ~102 Wörter
+- `q_mikoto_h_hana` — 71-q-mikoto.js:361 · ~69 Wörter
+- `q_mikoto_h_camille` — 71-q-mikoto.js:370 · ~77 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_mikoto_post_placement` in Freetime mikoto
@@ -89,7 +89,7 @@ Komisch und zärtlich; das Lachen als Wetter, das man aushält. Die Hilfen sind 
 - +q_mikoto_rules (`q_mikoto_h_hana`)
 - +q_mikoto_rules_hana (`q_mikoto_h_hana`)
 - Affection hana +1 (Asked how the pitch would run, for Mikoto) (`q_mikoto_h_hana`)
-- Rowan erfährt hana_x_pitch_order („She sat in on Mikoto's pitch and told him beforehand exactly how it would run, ending: 'A…“) (`q_mikoto_h_hana`)
+- Rowan erfährt hana_x_pitch_order („She is sitting in on Mikoto's pitch and told Rowan, for him, exactly how it will run: whe…“) (`q_mikoto_h_hana`)
 - +q_mikoto_breath (`q_mikoto_h_camille`)
 - Affection camille +1 (Asked for Mikoto's breathing) (`q_mikoto_h_camille`)
 - Rowan erfährt camille_x_count_four („Her breathing drill for panic: four in, hold for four, four out. People forget it exactly…“) (`q_mikoto_h_camille`)

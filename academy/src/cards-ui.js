@@ -434,12 +434,14 @@
     const t = [].concat(fresh.map(p => comm(p) ? 'Out this week: ' + nm(p) + '.' : 'New this week: ' + p.name + '!'),
       nx ? ['Next set: ' + nm(nx.pack) + (comm(nx.pack) && !(n && n.named(S)) ? ', working title' : '') + ', out on day ' + nx.day + '.'] : []);
     return t.length ? '<div class="note">' + esc(t.join(' ')) + '</div>' : ''; };
+  // Werbetext des Community-Sets: Chucks Satz von seinem Aushang (QUESTS.md › Mikoto; STORY.setname.BLURB), solange es im Regal liegt
+  const blurb = (list) => { const n = setName(); return n && n.BLURB && list.some(p => p.id === 'community') ? '<div class="note">' + esc(packLabel(PACK_BY_ID.community) + ': "' + n.BLURB + '" (Chuck Kaboom)') + '</div>' : ''; };
   async function shop(id) {
     unlockAudio(); sfx('ui_prompt_open', .35); ensure(); await load();
     const s = SHOPS[id], o = $('overlay'); o.hidden = false;
     const draw = () => {
       o.innerHTML = '<div><h2>' + esc(s.name) + '</h2><div class="note">' + esc(s.note) + ' · You have <span class="ppc-coin">' + S.coins + ' SC</span></div>'
-        + (s.packs ? '<div class="hh">BOOSTERS</div>' + relNote() + '<div class="ppc-packs">' + shopPacks(id).map(p => '<button data-buy="' + p.id + '"' + (S.coins < PACK_PRICE ? ' disabled' : '') + '>' + esc(packLabel(p)) + ' — ' + PACK_PRICE + ' SC</button>').join('') + '</div>' : '')
+        + (s.packs ? '<div class="hh">BOOSTERS</div>' + relNote() + blurb(shopPacks(id)) + '<div class="ppc-packs">' + shopPacks(id).map(p => '<button data-buy="' + p.id + '"' + (S.coins < PACK_PRICE ? ' disabled' : '') + '>' + esc(packLabel(p)) + ' — ' + PACK_PRICE + ' SC</button>').join('') + '</div>' : '')
         + (s.singles ? '<div class="hh">SINGLES TODAY</div><div class="ppc-grid" id="ppcS"></div>' : '')
         + (s.buys ? '<div class="hh">SELL</div><div class="note">Only copies your deck does not use. They pay ' + Math.round(s.buys * 100) + ' % of a card\'s value.</div><div id="ppcSell"></div>' : '')
         + '<div class="ppc-detail" id="ppcDet" hidden></div><p><button id="ovok">Leave the shop</button></p></div>';
