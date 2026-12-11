@@ -23,6 +23,7 @@ An den drei Tagen vor dem Sturm (T−2, T−1, T) weckt Baylee Rowan um halb fü
 - „Five more minutes.“ = Schicht verpasst: Baylee macht sie allein, Hattie sagt es beim nächsten Mal; jede verpasste Schicht kostet in der Sturmnacht zehn Minuten mehr beim Heu und acht SC Lohn.
 - Fakten: `hattie_x_baylee_gate` (Baylee stand in Rowans erster Woche um fünf an ihrem Tor und bot Hilfe beim Heu an: „That was the interview.“; einmalige Geschichte, keine Samstagsroutine), `hattie_x_lyta` (Lyta, Mayas Kalb, nach „Little Lyta, the Amazon Princess“ benannt vom Enkel; der Enkel ist Kanon aus 96-jobs_d.js), `ansel_x_shutters`.
 - Schicht 3 am Sturmmorgen: „Back here for six. Then we fight the sky.“ „I'll be here.“ setzt `q_baylee_promised`.
+- Baylee und Hattie stehen 05:30–08:00 an Schichttagen als Figuren auf Mulligan Fields (Bühnenplätze `stage: true`, 99-talk-route.js); ein Klick auf eine der beiden beginnt die Schicht wie die Stelle „Hattie's hay“. Baylees Freizeitzeile `fw_bay_dawn` (93-talk-g2.js, Stufe vor dem Morgengrauen) ruht, solange die Quest läuft.
 - Heu auf der Karte: Schwaden, acht Haufen nach Schicht 2, drei Haufen nach Schicht 3 (`STORY.herd.HAY`).
 
 ## Ton
@@ -35,9 +36,9 @@ Körperarbeit im Morgenlicht, warm und müde. Hattie laut, kurz angebunden, Nach
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~981 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_baylee_dawn` — 71-q-baylee.js:194 · ~232 Wörter
-- `q_baylee_arrive` — 71-q-baylee.js:220 · ~11 Wörter
-- `q_baylee_shift` — 71-q-baylee.js:232 · ~738 Wörter
+- `q_baylee_dawn` — 71-q-baylee.js:200 · ~232 Wörter
+- `q_baylee_arrive` — 71-q-baylee.js:226 · ~11 Wörter
+- `q_baylee_shift` — 71-q-baylee.js:238 · ~738 Wörter
 
 **Auslöser:**
 - aufgerufen von `sleep` in `sleep` (täglich, „Schlafen und Aufwachen“)

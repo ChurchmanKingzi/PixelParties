@@ -67,7 +67,10 @@ const F = (k) => (s) => !!(s.flags || {})[k], NF = (k) => (s) => !(s.flags || {}
 const AND = (...f) => (s) => f.every(g => g(s)), OR = (...f) => (s) => f.some(g => g(s)), NOT = (f) => (s) => !f(s);
 const V = (s, k) => (s.vars || {})[k];
 const AL = (id) => (typeof DATA !== "undefined" && DATA.alias && DATA.alias[id]) || undefined;
-const SAY = (id, text, o) => Object.assign({ say: id, alias: AL(id), text }, o || {});
+// alias erst beim Abspielen lesen: Hattie, Ansel und Edda bekommen ihre Beschreibung erst in 96-food.js / 96-outer.js (laden später);
+// sonst stünde vor der Vorstellung schon ihr Name über der Rede
+const SAY = (id, text, o) => { const st = Object.assign({ say: id, text }, o || {});
+  if (!("alias" in st)) Object.defineProperty(st, "alias", { enumerable: true, configurable: true, get: () => AL(id) }); return st; };
 const ME = (t) => ({ say: "rowan", text: t });
 const N = (t, o) => Object.assign({ text: t }, o || {});
 const OPT = (t, steps, o) => Object.assign({ text: t, steps: (t.charAt(0) === "\"" ? [ME(t)] : []).concat(steps || []) }, o || {});
@@ -80,6 +83,9 @@ const AT_STAGE = (...n) => (s) => RUN(s) && n.indexOf(STG(s)) >= 0;
 const MIN = (h, m) => h * 60 + (m || 0);
 const DOWOF = (d) => ((d - 1) % 7 + 7) % 7;                                  // 0 = Montag (Tag 1 ist ein Montag)
 const DAYNAME = (d) => ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][DOWOF(d)];
+// Sturmtag eine Woche oder mehr voraus (Start an Tag 21–23 → T 30): der Wochentag allein meinte den nächsten, darum der Zusatz
+const FAR = (s) => T_(s) - s.day >= 7;
+const STORMDAY = (s) => "\"" + DAYNAME(T_(s)) + ".\"" + (FAR(s) ? " A pause. \"Not this one.\"" : "");
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const bits = (n) => { let c = 0; n = n || 0; while (n) { c += n & 1; n >>= 1; } return c; };
 const HERD = (k, ...a) => (H && H[k]) ? H[k](...a) : { run: () => {} };   // Modul-Schritt (ohne Modul: nichts)
@@ -158,7 +164,7 @@ scene("q_baylee_start", {
     N("Out on the porch of seven, Baylee is standing at the rail with a mug of coffee he isn't drinking. He's looking past the reef, where the morning sky is combed with long white streaks, thin as hair."),
     BA("\"Mares' tails.\""),
     N("Around the sun, faint as breath on a window, there's a ring."),
-    BA((s) => "\"Storm.\" A pause. \"" + DAYNAME(T_(s)) + ".\""),
+    BA((s) => "\"Storm.\" A pause. " + STORMDAY(s)),
     { choice: [
       OPT("\"How can you tell?\"", [
         BA("\"Sky says.\""),
@@ -357,7 +363,7 @@ scene("q_baylee_storm", {
 
 // ── Phase 1: die Aufgaben (Stellen auf der Karte) ──
 const WORSE = [
-  N("Lightning, close: for a heartbeat the whole yard is white and flat as a photograph.", { when: (s) => GALE(s) === 1 }),
+  N("Lightning, close: for a heartbeat everything is white and flat as a photograph.", { when: (s) => GALE(s) === 1 }),
   N("The wind has changed its voice. It doesn't gust anymore; it leans, all of it, all the time.", { when: (s) => GALE(s) === 2 })
 ];
 scene("q_baylee_t_hay", {
@@ -379,6 +385,7 @@ scene("q_baylee_t_hay", {
 scene("q_baylee_t_shut", {
   background: "@view",
   steps: [
+    { show: "ansel" },
     N("At the foot of the mill, [[ansel|a tall, stooped man in a flat cap]] is holding a ladder against the tower with both hands, and the ladder is trying to leave."),
     AN("\"Ansel. The mill.\" He jerks his chin up at the cap.", { when: NF("met_ansel") }),
     MET("ansel", "Ansel Pruitt"),
@@ -418,6 +425,7 @@ scene("q_baylee_t_hives", {
   background: "@view",
   steps: [
     N("The path to Honey Hollow is a stream in the dark. On the slope behind the thatched farmhouse a lantern is moving between the straw hives: a tall woman in an oilskin, stooping, straightening, stooping."),
+    { show: "edda" },
     // edda_1: Fremden antwortet sie erst, wenn sie zweimal langsam um die Stöcke gegangen sind; heute Nacht mit Steinen im Arm
     N("She looks at you over the lantern for a long moment, the way she looks at strangers. Then she lifts a stone off the wall and puts it in your arms.", { when: NF("met_edda") }),
     ED("\"Walk round. Twice.\" A pause, in the wind. \"Carrying.\"", { when: NF("met_edda") }),
@@ -461,6 +469,19 @@ scene("q_baylee_t_ask", {
     { label: "shut" }, BA("\"Ansel's got rope.\" A pause. \"Hives?\""), { end: true },
     { label: "hives" }, BA("\"Bees'll keep.\""), { end: true },
     { label: "trough" }, BA("\"Trough?\"", { when: (s) => !FELL("flood")(s) }), BA("\"Calf.\"", { when: FELL("flood") })
+  ]
+});
+
+// Hattie am Pferch (Figur auf der Karte): keine Reihenfolge, nur Lärm; sie hat ihre eigene Sorge
+scene("q_baylee_t_hattie", {
+  background: "@view",
+  steps: [
+    { show: "hattie" },
+    N("Hattie is leaning on the calf pen with both arms, holding the hurdles together against the wind. Lyta bawls behind her.", { when: (s) => GALE(s) < 2 }),
+    N("Hattie has her whole weight on the front hurdle of the calf pen now, hat jammed down, lantern hooked on a post.", { when: (s) => GALE(s) === 2 }),
+    HA("\"Don't ask ME, Vance! I've got the calf! You've got the rest!\"", { when: (s) => GALE(s) === 0 }),
+    HA("\"This pen's held together with my arms and my language! GO ON!\"", { when: (s) => GALE(s) === 1 }),
+    HA("\"If this hurdle goes, you'll hear me! EVERYBODY will hear me!\"", { when: (s) => GALE(s) === 2 })
   ]
 });
 
@@ -628,6 +649,7 @@ scene("q_baylee_steps_farm", {
     IF(DONE("hives"), AFF("edda", 2, "Saved my hives in the storm")),
     ED("\"Two of my hives lost their hats in the night. Bomblebee and Pyroblast.\" A long pause. \"They are alive. They are very angry. I shall be stung a great deal this week.\"", { when: NOT(DONE("hives")) }),
     N("She puts one jar down for Hattie and takes the other home again, without looking at you.", { when: AND(NOT(DONE("hives")), NF("met_edda")) }),
+    HA("\"Edda Vossberg, Honey Hollow. She'll look at you when she's ready.\"", { when: AND(NOT(DONE("hives")), NF("met_edda")) }),
     MET("edda", "Edda Vossberg"),
     { exit: "edda" },
     // Lohn (OPEN O-172): 8 SC je Schicht, 12 SC für die Nacht, eine Karte, wenn Rowan überhaupt gearbeitet hat
@@ -776,12 +798,40 @@ if (typeof window !== "undefined") (window.ppSpotProviders = window.ppSpotProvid
     if (!DONE("hens")(s)) add("hens", "Hattie's hens", "q_baylee_t_hens");
     if (!DONE("trough")(s) && !FELL("flood")(s)) add("trough", "The big trough", "q_baylee_t_trough");
     if (!DONE("hives")(s)) add("hives", "Edda's hives", "q_baylee_t_hives");
-    add("barn", "Baylee, at the barn", "q_baylee_t_ask");
+    // Baylee an der Scheune ist keine Stelle mehr, sondern er selbst (Figur unten)
   }
   if (FELL("branch")(s)) { add("edge", "Through the fallen branch", "q_baylee_t_climb"); add("edgeF", "Through the fallen branch", "q_baylee_t_climb"); }
   if (V(s, "q_baylee_herded") === s.day && V(s, "q_baylee_wrap") !== s.day) add("kitchen", "Hattie's kitchen", "q_baylee_wrap");
   return out;
 });
+
+// ═══════════════ Baylee und Hattie auf der Karte ═══════════════
+// Bühnenplätze über STORY.talkAt mit stage: true (06-talk.js, 99-talk-route.js; die Orte w_* entstehen erst in 95-places.js): Vor
+// ihnen weichen Tagesplan (91-ambient.js), Gesprächsplätze (93-talk-*.js, 94-town-0.js), Wohnsitze (95-homes.js) und Abendregel;
+// sie enden mit ihrer eigenen Bedingung. Die beiden stehen dort, wo die Szenen sie zeigen: an den Schichtmorgen in der Wiese, am
+// Sturmabend Baylee an der Scheune (Ansprechen = sein Rat, q_baylee_t_ask) und Hattie am Pferch, nach dem Kalb beide in Hatties
+// Küche, an den Leseabenden Baylee auf der Veranda von sieben.
+{
+  STORY.stageAt = STORY.stageAt || [];   // Bühnenplätze (06-talk.js), nicht direkt in STORY.talkAt (verschöbe dessen laufende Nummern)
+  const fig = (lid, id, tag, spot, sc, open) => STORY.stageAt.push({ id, lid, spot, tag: "q_baylee_" + tag, own: true, scene: sc,
+    when: (s) => { try { return !!s && !!open(s); } catch (e) { return false; } } });
+  const SHIFT_FIG = (s) => SHIFT_OPEN(s) && s.minutes >= MIN(5, 30) && s.minutes < MIN(8);
+  // Sturmabend: ab dem Abholen (oder ab fünf, wenn Rowan abgewinkt hat) bis zum Kalb; danach die Küche bis zum Heimweg
+  const STORM_EVE = (s) => s.day === T_(s) && (AT_STAGE(1)(s) || AT_STAGE(2)(s)) && s.minutes < MIN(22) && V(s, "q_baylee_herded") !== s.day;
+  const BARN = (s) => STORM_EVE(s) && (AT_STAGE(2)(s) ? !FELL("fence")(s)
+    : s.minutes >= MIN(17, 50) || ((F("q_baylee_later")(s) || F("q_baylee_refused")(s)) && s.minutes >= MIN(17)));
+  const PEN = (s) => STORM_EVE(s) && s.minutes >= MIN(17, 30);
+  const KITCHEN = (s) => AT_STAGE(2)(s) && V(s, "q_baylee_herded") === s.day && V(s, "q_baylee_wrap") !== s.day && s.minutes < MIN(22, 30);
+  const READ_EVE = (s) => AT_STAGE(4)(s) && s.day >= T_(s) + 1 && s.day <= T_(s) + 8 && s.minutes >= MIN(19) && s.minutes < MIN(21, 30)
+    && V(s, "q_baylee_after") !== undefined;
+  fig("w_windmill", "baylee", "shift", ["fields", 40, 30], "q_baylee_shift", SHIFT_FIG);
+  fig("w_windmill", "hattie", "shift", ["fields", 41, 32], "q_baylee_shift", SHIFT_FIG);
+  fig("w_windmill", "baylee", "night", ["fields", 28, 18], "q_baylee_t_ask", BARN);
+  fig("w_windmill", "hattie", "night", ["fields", 32, 22], "q_baylee_t_hattie", PEN);
+  fig("w_windmill", "baylee", "kitchen", ["fields__1", 11, 11], "q_baylee_wrap", KITCHEN);
+  fig("w_windmill", "hattie", "kitchen", ["fields__1", 9, 11], "q_baylee_wrap", KITCHEN);
+  fig("commons_beach", "baylee", "read", ["commons", 49, 25], "q_baylee_read", READ_EVE);
+}
 
 // ═══════════════ Gesprächsoptionen (99-talk-route.js, STORY.talkExtra) ═══════════════
 STORY.talkExtra = STORY.talkExtra || [];
@@ -789,7 +839,7 @@ const OPTS = {};
 OPTS.baylee = [
   { text: "\"Is the storm still coming?\"", when: (s) => AT_STAGE(1)(s) && s.day < T_(s),
     steps: [ME("\"Is the storm still coming?\""),
-      BA((s) => s.day === T_(s) - 1 ? "\"Tomorrow.\" A pause. \"Evening.\"" : "\"" + DAYNAME(T_(s)) + ".\""),
+      BA((s) => s.day === T_(s) - 1 ? "\"Tomorrow.\" A pause. \"Evening.\"" : STORMDAY(s)),
       BA("\"Half four.\"", { when: (s) => !!T_(s) && KOF(s, s.day + 1) >= 1 && KOF(s, s.day + 1) <= 3 }),
       { talk: true, time: 1 }] },
   { text: "\"Tonight, then?\"", when: (s) => AT_STAGE(1)(s) && s.day === T_(s) && s.minutes < MIN(17),
@@ -810,7 +860,7 @@ OPTS.hattie = [
       LEARN("hattie_x_lyta"), { flag: "q_baylee_lyta_asked" }, { talk: true, time: 1 }] },
   { text: "\"How's the hay?\"", when: (s) => AT_STAGE(1)(s),
     steps: [ME("\"How's the hay?\""),
-      HA((s) => "\"Lying in the meadow waiting for " + DAYNAME(T_(s)) + ", like the rest of us. Half past five, Vance. Bring your arms.\""),
+      HA((s) => "\"Lying in the meadow waiting for " + (FAR(s) ? "Baylee's storm" : DAYNAME(T_(s))) + ", like the rest of us. Half past five, Vance. Bring your arms.\""),
       { talk: true, time: 1 }] },
   { text: "\"How's Lyta?\"", when: (s) => Q.done(s, ID) && s.day <= (V(s, "q_baylee_after") || 0) + 7,
     steps: [ME("\"How's Lyta?\""),

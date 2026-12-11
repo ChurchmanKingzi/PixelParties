@@ -18,7 +18,7 @@ Morgens auf der Veranda von Bungalow 7 liest Baylee den Himmel: Federwolken, ein
 
 ## Festgelegt
 - Start der Quest „Before the Storm“ (70-quests.js): 50 Zuneigung, Tag 8–60, nie an Tag 12, 19, 20, 26, 27, 47 und nicht am Morgen von `baylee_dawn` (OPEN O-166); Ereignis 06:30–08:00 im Zimmer oder auf der Veranda der Commons, nur bei klarem oder bewölktem Himmel (Federwolken lesen geht nur dann; `STORY.weather.is`). `QUEST.begin`, Stufe 1.
-- Der Sturmtag T wird hier festgelegt und über `STORY.weather.book` in den Wetterplan geschrieben (OPEN O-167); ab jetzt zeigt auch die Vorhersage ihn an. Baylee nennt nur den Wochentag.
+- Der Sturmtag T wird hier festgelegt und über `STORY.weather.book` in den Wetterplan geschrieben (OPEN O-167); ab jetzt zeigt auch die Vorhersage ihn an. Baylee nennt nur den Wochentag; liegt T eine Woche oder mehr voraus (Start an Tag 21–23 → T 30), setzt er „Not this one.“ dazu, und Hattie sagt dann „waiting for Baylee's storm“ statt des Wochentags.
 - Hatties Heu liegt ab heute in Schwaden auf der Wiese östlich des Grabens (`STORY.herd.HAY(1)`).
 - Fakt `baylee_x_storm_nose`; Notiz zu Baylee (liest den Himmel, drei Morgen um halb fünf).
 - „Stand at the rail with him and look.“ +1, „I'll be up.“ +1.
@@ -33,7 +33,7 @@ Still, früh, fast ohne Worte. Baylee sagt in der ganzen Szene höchstens dreize
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~253 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_baylee_start` — 71-q-baylee.js:150 · ~253 Wörter
+- `q_baylee_start` — 71-q-baylee.js:156 · ~253 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_baylee_start` → `q_baylee_start` 06:30–08:00

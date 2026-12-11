@@ -433,9 +433,9 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `flag_baylee_chat` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
 - `flag_baylee_game` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
 - `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) → `deck_rail` (Tag 1, „An der Bugreling“), `deck_collars` (Tag 1, „Kragen zählen auf dem Vordeck“), `deck_lighthouse` (Tag 1, „Der Leuchtturm am Südkliff“), `deck_seasick` (Tag 1, „Seekrankheit spielen“), +51
-- `q_baylee_later` ← `q_baylee_storm` (Tag 11–69, „Before the Storm III – Fünf Aufgaben, drei Paar Hände“) → nirgends gelesen
+- `q_baylee_later` ← `q_baylee_storm` (Tag 11–69, „Before the Storm III – Fünf Aufgaben, drei Paar Hände“) → Logik in 71-q-baylee.js
 - `q_baylee_promised` ← `q_baylee_dawn` (Tag 9–69, „Before the Storm II – Drei Morgen im Heu“) → nirgends gelesen
-- `q_baylee_refused` ← `q_baylee_storm` (Tag 11–69, „Before the Storm III – Fünf Aufgaben, drei Paar Hände“) → nirgends gelesen
+- `q_baylee_refused` ← `q_baylee_storm` (Tag 11–69, „Before the Storm III – Fünf Aufgaben, drei Paar Hände“) → Logik in 71-q-baylee.js
 - `rc_ask_baylee` ← System 95-recipes.js → nirgends gelesen
 - `rel_nathan_baylee` ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) → nirgends gelesen
 - `told_baylee_nerves` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → nirgends gelesen

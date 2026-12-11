@@ -7,7 +7,7 @@ block: Abend / Mulligan Fields im Gewitter
 strand: side
 duty: skippable
 thread: quest-baylee
-covers: [q_baylee_fetch, q_baylee_storm, q_baylee_t_hay, q_baylee_t_shut, q_baylee_t_hens, q_baylee_t_trough, q_baylee_t_hives, q_baylee_t_climb, q_baylee_t_ask, q_baylee_tick]
+covers: [q_baylee_fetch, q_baylee_storm, q_baylee_t_hay, q_baylee_t_shut, q_baylee_t_hens, q_baylee_t_trough, q_baylee_t_hives, q_baylee_t_climb, q_baylee_t_ask, q_baylee_t_hattie, q_baylee_tick]
 status: neu
 ---
 
@@ -23,6 +23,7 @@ Am Sturmabend holt Baylee Rowan mit zwei Ölzeugen an den Commons ab („Time.�
 - Sperren mit Ton (71-q-baylee-herd.js): 19:10 Ast (Westrand des Hofs; hinüber nur über die Stelle am Ast, 10 Min.), 19:50/20:10 Flut (Wiese gesperrt, Heu weg, wenn nicht drin), 20:20 der Pferch (q_baylee_calf). Rowan anderswo: dieselben Sperren ohne Text; auf dem Hof sieht er hinterher, was passiert ist.
 - Wer Hattie, Ansel oder Edda noch nicht kennt, sieht sie zuerst als „a short woman in a wide straw hat“ / „a tall, stooped man in a flat cap“ und hört die Vorstellung („You'll be Baylee's! Tuttle! Hattie!“, „Ansel. The mill.“); Edda lässt Rowan wie bei edda_1 zweimal mit dem Stein um den Stock gehen, bevor sie ihren Namen sagt.
 - „I'm not coming, Baylee.“ −2 (`q_baylee_refused`); Läden +1 Ansel, Stöcke +1 Edda.
+- Figuren auf der Karte (Bühnenplätze `stage: true` in `STORY.talkAt`, 99-talk-route.js; Tagesplan und Wohnsitze weichen): Baylee an der Scheune ab 17:50 (bzw. 17:00 nach „Go on ahead“/Absage), Hattie am Kälberpferch ab 17:30, beide bis zum Kalb oder 22:00; danach beide in Hatties Küche (`fields__1`) bis zur Küchenszene. Ein Klick auf Baylee fragt ihn (`q_baylee_t_ask`), auf Hattie hört man nur sie am Pferch (`q_baylee_t_hattie`, drei Zeilen nach Sturmstärke, kein Rat).
 
 ## Ton
 Laut, nass, gehetzt; Hattie als Leuchtturm mit Hut. Die Entscheidung soll wehtun: es passt nicht alles in den Abend. Baylee arbeitet die ganze Zeit für sich und sagt nur ein Wort, wenn man ihn fragt.
@@ -33,17 +34,18 @@ Laut, nass, gehetzt; Hattie als Leuchtturm mit Hut. Die Entscheidung soll wehtun
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (10, zusammen ~1274 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_baylee_fetch` — 71-q-baylee.js:306 · ~114 Wörter
-- `q_baylee_storm` — 71-q-baylee.js:331 · ~205 Wörter
-- `q_baylee_t_hay` — 71-q-baylee.js:363 · ~104 Wörter
-- `q_baylee_t_shut` — 71-q-baylee.js:379 · ~176 Wörter
-- `q_baylee_t_hens` — 71-q-baylee.js:396 · ~109 Wörter
-- `q_baylee_t_trough` — 71-q-baylee.js:407 · ~67 Wörter
-- `q_baylee_t_hives` — 71-q-baylee.js:417 · ~230 Wörter
-- `q_baylee_t_climb` — 71-q-baylee.js:436 · ~49 Wörter
-- `q_baylee_t_ask` — 71-q-baylee.js:447 · ~16 Wörter
-- `q_baylee_tick` — 71-q-baylee.js:469 · ~204 Wörter
+**Code-Szenen** (11, zusammen ~1344 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_baylee_fetch` — 71-q-baylee.js:312 · ~114 Wörter
+- `q_baylee_storm` — 71-q-baylee.js:337 · ~205 Wörter
+- `q_baylee_t_hay` — 71-q-baylee.js:369 · ~102 Wörter
+- `q_baylee_t_shut` — 71-q-baylee.js:385 · ~174 Wörter
+- `q_baylee_t_hens` — 71-q-baylee.js:403 · ~107 Wörter
+- `q_baylee_t_trough` — 71-q-baylee.js:414 · ~67 Wörter
+- `q_baylee_t_hives` — 71-q-baylee.js:424 · ~228 Wörter
+- `q_baylee_t_climb` — 71-q-baylee.js:444 · ~49 Wörter
+- `q_baylee_t_ask` — 71-q-baylee.js:455 · ~16 Wörter
+- `q_baylee_t_hattie` — 71-q-baylee.js:476 · ~78 Wörter
+- `q_baylee_tick` — 71-q-baylee.js:490 · ~204 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_baylee_fetch` → `q_baylee_fetch` 17:00–17:50
@@ -86,8 +88,9 @@ Laut, nass, gehetzt; Hattie als Leuchtturm mit Hut. Die Entscheidung soll wehtun
 - herd lyta barn (`q_baylee_tick`)
 - set q_baylee_calf (`q_baylee_tick`)
 
-**Figuren (Anzahl Redezeilen):** baylee (10), hattie (8), edda (4), ansel (3)
+**Figuren (Anzahl Redezeilen):** hattie (11), baylee (10), edda (4), ansel (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- nirgends (noch)
+- `q_baylee_later` → Logik in 71-q-baylee.js
+- `q_baylee_refused` → Logik in 71-q-baylee.js
 <!-- GEN:END -->

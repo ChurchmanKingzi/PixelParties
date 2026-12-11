@@ -102,7 +102,7 @@ Vorratszeilen:
 
 **Bibel-Tagesplan** (`cast.CAST.baylee.schedule`): weekday: Morning lecture_hall, Midday classroom, Afternoon greenhouse, Evening commons_kitchen, Night commons_room · weekend: Morning commons_beach, Midday orchard, Afternoon job_board, Evening bonfire_pit, Night commons_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 9): `commons_beach` (g2_baylee_eve), `quad` (g2_baylee_fair), `bonfire_pit` (g2_baylee_bonf), `harbor` (g2_baylee_town), `beach_cove` (g2_baylee_beach), `commons_beach` (g2_baylee_steps), `commons_beach` (g2_baylee_shutters), `commons_kitchen` (g2_baylee_kitchen), `commons_beach` (g2_baylee_porch)
+**Plätze im Spiel** (`STORY.talkAt`, 13): `commons_beach` (g2_baylee_eve), `quad` (g2_baylee_fair), `bonfire_pit` (g2_baylee_bonf), `harbor` (g2_baylee_town), `beach_cove` (g2_baylee_beach), `commons_beach` (g2_baylee_steps), `commons_beach` (g2_baylee_shutters), `commons_kitchen` (g2_baylee_kitchen), `commons_beach` (g2_baylee_porch), `w_windmill` (q_baylee_shift), `w_windmill` (q_baylee_night), `w_windmill` (q_baylee_kitchen), `commons_beach` (q_baylee_read)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js baylee --day N`.
 

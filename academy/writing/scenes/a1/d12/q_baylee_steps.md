@@ -33,9 +33,9 @@ Rein gewaschene Stille nach dem Sturm, Arbeit mit den Händen, ein einziger Satz
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~601 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_baylee_steps` — 71-q-baylee.js:567 · ~107 Wörter
-- `q_baylee_steps_farm` — 71-q-baylee.js:586 · ~494 Wörter
+**Code-Szenen** (2, zusammen ~612 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_baylee_steps` — 71-q-baylee.js:588 · ~107 Wörter
+- `q_baylee_steps_farm` — 71-q-baylee.js:607 · ~505 Wörter
 
 **Auslöser:**
 - aufgerufen von `sleep` in `sleep` (täglich, „Schlafen und Aufwachen“)
@@ -64,7 +64,7 @@ Rein gewaschene Stille nach dem Sturm, Arbeit mit den Händen, ein einziger Satz
 - set q_baylee_after (`q_baylee_steps_farm`)
 - Affection hattie +2 (Came through the storm with us) — wenn DONE_N(s) > 0 || V(s, "q_baylee_calf") !== 3 (`q_baylee_steps_farm`)
 
-**Figuren (Anzahl Redezeilen):** hattie (13), ansel (2), edda (2), baylee (1)
+**Figuren (Anzahl Redezeilen):** hattie (14), ansel (2), edda (2), baylee (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

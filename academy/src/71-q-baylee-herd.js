@@ -359,7 +359,9 @@ const setBlock = (m, cells) => {
   addObj(D, m, "hd_shut", MW, MH, 817, 321);
   addObj(D, m, "hd_branch", BW, BH, 0, 31 * T, true, 0);
   addObj(D, m, "hd_hurdle", 56, 20, 25 * T - 4, 19 * T + 2, true, 0);
-  if (hh && Array.isArray(hh.objs)) { addObj(D, hh, "hd_skep0", 20, 12, 45 * T + 10, 17 * T + 4); addObj(D, hh, "hd_skep1", 20, 12, 51 * T + 6, 20 * T + 4); }
+  if (hh && Array.isArray(hh.objs)) { addObj(D, hh, "hd_skep0", 20, 12, 45 * T + 10, 17 * T + 4); addObj(D, hh, "hd_skep1", 20, 12, 51 * T + 6, 20 * T + 4);
+    // derselbe Ast von Honey Hollow aus gesehen: am Ostrand über der Sperre (rects(), nur in der Sturmnacht)
+    addObj(D, hh, "hd_branch_hh", BW, BH, (hh.w - 4) * T, 31 * T, true, 0); }
   // Graben (bis auf den Steg), Pferch und Stall sperren
   const ditch = []; for (let y = 22; y <= 30; y++) if (y !== 26) ditch.push([36, y]);
   const B = setBlock(m, ditch.concat(PEN, COOP));
@@ -405,6 +407,7 @@ function redraw(force) {
   const swing = st.shut === 1 ? (((f30 >> 1) + (hsh(f30 >> 3, 1, 1) % 2)) % 4 < 2 ? 1 : 0) : 0;
   each(OBJ.hd_shut, (c, C) => paintShut(c, C, st.shut, swing));
   each(OBJ.hd_branch, (c, C) => paintBranch(c, C, !!st.branch));
+  each(OBJ.hd_branch_hh, (c, C) => paintBranch(c, C, !!st.branch && st.night));
   each(OBJ.hd_hurdle, (c, C) => paintHurdle(c, C, !!st.hurdle));
   each(OBJ.hd_skep0, (c, C) => paintSkep(c, C, !!st.skeps)); each(OBJ.hd_skep1, (c, C) => paintSkep(c, C, !!st.skeps));
   // Läden schlagen: Ton in Hörweite (Rowan auf fields, höchstens etwa zwölf Kacheln vom Turm)
@@ -444,7 +447,8 @@ function panel() {
     b.onclick = () => el.onMove && el.onMove(dx, dy); pad.append(b); };
   btn(0, -1, 0, 2, 1, "up"); btn(-1, 0, 270, 1, 2, "left"); btn(0, 1, 180, 2, 2, "down"); btn(1, 0, 90, 3, 2, "right");
   el.append(pad);
-  el.say = (who, t) => { txt.innerHTML = (who ? '<b style="color:#fbc86a">' + who + '</b> ' : '') + t; };
+  // wie die Textbox: Spielername (sub in _tail.html) statt „Vance“ wörtlich
+  el.say = (who, t) => { try { if (typeof sub === "function") t = sub(t); } catch (e) {} txt.innerHTML = (who ? '<b style="color:#fbc86a">' + who + '</b> ' : '') + t; };
   return el;
 }
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
@@ -468,7 +472,7 @@ async function play(CUT, s, o) {
     if (box) box.style.visibility = "hidden";
     const ui = panel(); document.body.append(ui);
     const SAY = (who, t) => ui.say(who, t);
-    SAY("HATTIE", "\"Round her, " + (typeof LNAME === "function" ? LNAME(s) : "Vance") + "! Not AT her! She'll go in along the wall or not at all!\"");
+    SAY("HATTIE", "\"Round her, Vance! Not AT her! She'll go in along the wall or not at all!\"");
     const walkTo = async (id, to, speed) => { await CMAP.cutWalk([{ id, to }], { speed: speed || 2, stagger: 0 }); };
     const reset = async (why) => {
       falls++;

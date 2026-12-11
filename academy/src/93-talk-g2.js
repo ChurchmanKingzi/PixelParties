@@ -630,7 +630,7 @@ FWP.baylee = P_BAYLEE;
 FWL.baylee = [
   ["fw_bay_chim", F("baylee_gave_chimera"), [SAY("baylee", `"That Chimera." A pause. "Let him out yet?"`)]],
   ["fw_bay_chimno", F("baylee_gift_refused"), [SAY("baylee", `"Still got five." A pause. "Deck still takes four." He seems to find this restful.`)]],
-  ["fw_bay_dawn", AND(FROM(8), (s) => s.day <= 13, NF("baylee_dawn_done")), [
+  ["fw_bay_dawn", AND(FROM(8), (s) => s.day <= 13, NF("baylee_dawn_done"), (s) => !(STORY.quest && STORY.quest.running && STORY.quest.running(s, "baylee"))), [   // nicht während „Before the Storm“ (71-q-baylee.js weckt dann selbst)
     SAY("baylee", `"Porch step's loose." A pause. "Fixing it in the morning. Half four."`),
     SAY("baylee", `A longer pause. "Don't have to come."`),
     { choice: [

@@ -80,6 +80,9 @@
     // 2. Plätze von vor den Placements gelten nur bis dahin
     if (pre) { const w = o.when; o.when = (s) => (typeof w === 'function' ? w(s) : true) && epoch(s) === 'arrival'; }
   }
+  // Bühnenplätze aus STORY.stageAt (06-talk.js) erst hier anhängen: früh geladene Dateien (71-q-*) würden sonst die laufenden Nummern
+  // verschieben, nach denen 93-talk-g1.js seine Plätze kennzeichnet (tag „g1_“ + STORY.talkAt.length)
+  if (Array.isArray(STORY.stageAt)) { STORY.talkAt = STORY.talkAt || []; for (const t of STORY.stageAt.splice(0)) if (t) STORY.talkAt.push(Object.assign(t, { stage: true })); }
   // Abendregel (91-ambient.js, STORY.evening): ab der Aufbruchszeit der Figur weichen ihre Plätze aus STORY.talkAt (außer im eigenen
   // Wohnbereich, bei Abendereignissen und an Abendorten). Eingewickelt wird t.when selbst, damit auch WHERE-Abfragen der
   // Gesprächsdateien (93-talk-g4.js) die Figur nicht mehr dort sehen.
@@ -91,7 +94,7 @@
     const c = r[5]; r._eve = true; r[5] = (s) => (!c || !!c(s)) && !EVE.off(r[0], r[2], s);
   }
   if (EVE) for (const t of STORY.talkAt || []) {
-    if (!t || typeof t.when !== 'function' || t._eve) continue;
+    if (!t || typeof t.when !== 'function' || t._eve || t.stage) continue;
     const w = t.when; t._eve = true; t.when = (s) => !!w(s) && !EVE.off(t.id, t.lid, s);
   }
   // Wohnsitze (95-homes.js): erst jetzt, da auch die Figuren aus 96-*.js ihren Wohnsitz eingetragen haben, die Abend- und
@@ -101,7 +104,9 @@
   for (const t of STORY.talkAt || []) {
     if (!L[t.lid] || !t.id || !t.spot) continue;
     const id = t.id, name = (W.cast[id] && W.cast[id].name) || id, alias = (DATA.alias && DATA.alias[id]) || 'Somebody';
-    const objs = (L[t.lid].objects = L[t.lid].objects || []), key = 'talk_' + id + '@' + t.lid + (t.tag ? '#' + t.tag : '#' + objs.length);
+    // stage: true (Bühnenplatz einer Szene, z. B. Quest-Termine): Kennung ohne „talk_“, damit Tagesplan, Gesprächsplätze und Wohnsitze
+    // der Figur weichen (sie prüfen andere Plätze nur ohne dieses Präfix); die Abendregel gilt dafür nicht (eigenes Ende im when)
+    const objs = (L[t.lid].objects = L[t.lid].objects || []), key = (t.stage ? 'stage_' : 'talk_') + id + '@' + t.lid + (t.tag ? '#' + t.tag : '#' + objs.length);
     const base = { sprite: id, spot: t.spot, free: t.free !== false };
     const sceneOf = { configurable: true, enumerable: true, get() { const s = cur(); const k = s && !t.own && talkScene(id, s, t.lid); return k ? wrapOf(id, k) : (t.scene || ('amb_' + id)); } };
     const a = Object.assign({}, base, { id: key, label: alias, when: (s) => !!t.when(s) && !(s.flags || {})['met_' + id] });

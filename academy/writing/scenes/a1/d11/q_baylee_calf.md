@@ -32,9 +32,9 @@ Das Rätsel ist still und konzentriert mitten im Lärm; Hattie brüllt Anweisung
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~493 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_baylee_calf` — 71-q-baylee.js:493 · ~295 Wörter
-- `q_baylee_calf_late` — 71-q-baylee.js:534 · ~81 Wörter
-- `q_baylee_wrap` — 71-q-baylee.js:546 · ~117 Wörter
+- `q_baylee_calf` — 71-q-baylee.js:514 · ~295 Wörter
+- `q_baylee_calf_late` — 71-q-baylee.js:555 · ~81 Wörter
+- `q_baylee_wrap` — 71-q-baylee.js:567 · ~117 Wörter
 
 **Auslöser:**
 - aufgerufen von `q_baylee_tick` in `q_baylee_storm` (Tag 11–69, „Before the Storm III – Fünf Aufgaben, drei Paar Hände“)
