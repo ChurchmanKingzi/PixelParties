@@ -31,7 +31,7 @@ Trocken, kurz, Inya tut, als wäre nichts. Die Komik liegt im Radio, das immer l
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~227 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_start` — 71-q-inya.js:147 · ~227 Wörter
+- `q_inya_start` — 71-q-inya.js:158 · ~227 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_inya_start` → `q_inya_start` 19:00–21:30

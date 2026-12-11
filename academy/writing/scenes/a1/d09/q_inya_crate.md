@@ -30,8 +30,8 @@ Leise, nah am Boden. Inyas Härte schützt das Tier.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~501 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_crate` — 71-q-inya.js:274 · ~501 Wörter
+**Code-Szenen** (1, zusammen ~493 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_inya_crate` — 71-q-inya.js:289 · ~493 Wörter
 
 **Auslöser:**
 - aufgerufen von `q_inya_window` in `q_inya_window` (Tag 9–63, „Under the Bunk – Unter dem Fenster“)
@@ -59,7 +59,7 @@ Leise, nah am Boden. Inyas Härte schützt das Tier.
 - hutch_forage true
 - Notiz inya: „Is keeping a hurt wild rabbit in an apple crate under her bunk. You said the wrong thing …“
 
-**Figuren (Anzahl Redezeilen):** inya (20)
+**Figuren (Anzahl Redezeilen):** inya (21)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

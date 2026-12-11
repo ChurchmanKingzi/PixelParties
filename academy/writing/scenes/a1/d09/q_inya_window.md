@@ -18,7 +18,7 @@ Spot „Under bungalow three's window“ (ab vier Spuren oder zwei Tage nach dem
 
 ## Festgelegt
 - Angezeigt wird nichts; die Spuren stehen nur im Text. Falsche Vermutungen kosten nie die Quest.
-- Weg „guess“: Inya ertappt Rowan vom Fenster aus („Four minutes under my window. I timed it.“).
+- Weg „guess“: Inya ertappt Rowan vom Fenster aus („Four minutes under my window. I timed it.“); die Minuten zählen die Fehlversuche mit (`vars.q_inya_wg`: 4, 14, 24).
 
 ## Ton
 Rowans Gedanken, knapp; kleine Komik mit der Commons-Katze.
@@ -30,7 +30,7 @@ Rowans Gedanken, knapp; kleine Komik mit der Commons-Katze.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~116 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_window` — 71-q-inya.js:217 · ~116 Wörter
+- `q_inya_window` — 71-q-inya.js:229 · ~116 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
@@ -40,12 +40,13 @@ Rowans Gedanken, knapp; kleine Komik mit der Commons-Katze.
 
 **Entscheidungen des Spielers:**
 - Auswahl
-  - „A cat. Half the row feeds the Commons cat.“ (nur wenn !(s.flags || {})[k]) → +q_inya_g_cat
-  - „Nothing. She's just nervous about the Ladder.“ (nur wenn !(s.flags || {})[k]) → +q_inya_g_nerves
+  - „A cat. Half the row feeds the Commons cat.“ (nur wenn !(s.flags || {})[k]) → +q_inya_g_cat; set q_inya_wg
+  - „Nothing. She's just nervous about the Ladder.“ (nur wenn !(s.flags || {})[k]) → +q_inya_g_nerves; set q_inya_wg
   - „Something small, and hurt. She's nursing it. A rabbit.“
   - „Leave it. It's her window.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
+- set q_inya_wg
 - set q_inya_how
 
 **Figuren (Anzahl Redezeilen):** —

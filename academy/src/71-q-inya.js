@@ -39,6 +39,8 @@
 //   3→4 q_inya_leg: das Bein heilt nicht ganz (Bussard), zurück kann er nicht, auf die Fähre will Inya ihn nicht. Gemeinsam zu Mama
 //      Odalys (in ihrer Küche laut Tagesplan); Inya fragt, Rowan steht daneben. „I cook for thirty. I count the greens.“ (OPEN O-158)
 //      Der alte Kaninchenauslauf hinter der Küche (von vor dem Fuchs), Baylee deckt das Dach.
+//      Bein und Stall kommen am Abend, an dem Inya laut Tagesplan Zeit hat (Kalender und Ansage nennen diesen Tag); spätestens zwei
+//      (Bein) bzw. drei Tage (Stall) danach abends ohne Rücksicht auf ihren Plan, ab fünf Tagen auch tagsüber (ev_q_inya_leg2/hutch2).
 //   4  q_inya_hutch (am Abend danach): Stall fertig, Nathan schlägt Namen vor, Livvie hängt die Rota auf, Rana hat dienstags; Inya nennt
 //      ihn zuletzt „Commodore. He hasn't earned Admiral yet.“ Auf den Stufen: „I don't do thank-you notes. I do best of three.“ Ein echtes
 //      Duell ohne Einsatz (die ersten beiden Spiele erzählt, eins zu eins), danach auf der Route ein abrupter Kuss und „Rematch
@@ -52,7 +54,7 @@
 //
 // GELESEN: met_*, <id>_hollowed, memories_back_inya, vars.baylee_dawn, Wissen inya_4, inya_6, inya_x_colonel; STORY.romance.route.
 // NEUE FLAGS: q_inya_g_cat, q_inya_g_nerves, q_inya_bag_asked, q_inya_roomies_seen, q_inya_hay, q_inya_rounds_done, q_inya_sheets_alone,
-//   q_inya_sheets_told, q_inya_dawn_asked, q_inya_dawn_done, q_inya_v_done, q_inya_dream; Vars q_inya_d0, q_inya_clue, q_inya_how,
+//   q_inya_sheets_told, q_inya_dawn_asked, q_inya_dawn_done, q_inya_v_done, q_inya_dream, q_inya_knocked; Vars q_inya_d0, q_inya_wg, q_inya_clue, q_inya_how,
 //   q_inya_cool, q_inya_amend, q_inya_amend_by, q_inya_c0, q_inya_good, q_inya_vis, q_inya_miss, q_inya_newmiss, q_inya_chk,
 //   q_inya_dusk_last, q_inya_due, q_inya_sheets_day, q_inya_dawn_day, q_inya_leg_day, q_inya_odd, q_inya_stall_fed; (Modul) hutch.
 // NEUE FAKTEN: data/knowledge/k75-q-inya.json.
@@ -94,6 +96,10 @@ const AT_STAGE = (...n) => (s) => RUN(s) && n.indexOf(STG(s)) >= 0;
 const HOSTED = (s) => Q.hosted(s, ID) && !(s.flags || {}).memories_back_inya;   // Q.hosted kennt die Rückkehr nicht
 const ROUTE = (s) => { try { return !!(STORY.romance && STORY.romance.route && STORY.romance.route(s) === "inya"); } catch (e) { return false; } };
 const BLOCKED = (d) => d === 19 || d === 27 || d === 47;
+// Hat Inya an Tag d um m Uhr laut Tagesplan Zeit (Kalender und Ansagen: z. B. Bucht-Woche nach der Cup-Liste)?
+const FREE_ON = (s, d, m) => INYA_FREE(Object.assign({}, s, { day: d, minutes: m }));
+// Abend, an dem die Schiene abkommt (ev_q_inya_leg, sonst ev_q_inya_leg2 ab zwei Tagen nach der Ansage, auch wenn Inya anderswo wäre)
+const LEG_FROM = (s, d) => { const lim = DUE_DAY(s) + 2; while (d < 400 && (BLOCKED(d) || (d < lim && !FREE_ON(s, d, 18 * 60 + 30)))) d++; return d; };
 const START_OK = (s) => s.day >= 8 && s.day <= 60 && !(s.day >= 19 && s.day <= 24) && !BLOCKED(s.day);
 const FREE_MORN = (s) => s.day !== 12 && !BLOCKED(s.day) && V(s, "baylee_dawn") !== s.day;
 // Spuren (Bits) und Zähler
@@ -106,6 +112,11 @@ const HAY = F("q_inya_hay");
 const HERBS = (s) => HU.herbs(s) > 0;
 const DUE = (s) => AT_STAGE(3)(s) && (GOOD(s) >= 4 || VIS(s) >= 6 || s.day >= C0(s) + 9);
 const DUE_DAY = (s) => V(s, "q_inya_due") || s.day;
+// Ansage am Abend, an dem das Bein fällig wird: „Tomorrow …“ oder der Wochentag (Bucht-Woche, Sperrtage)
+// „Dusk.“ (heute), „Tomorrow, dusk.“ oder „Saturday, dusk.“ (Gesprächsoption „How's he doing?“ bei fälligem Bein)
+const LEG_AT = (s) => { const d = LEG_FROM(s, s.day + (V(s, "q_inya_dusk_last") === s.day || s.minutes >= 21 * 60 + 30 ? 1 : 0)); return d === s.day ? "Dusk." : (d === s.day + 1 ? "Tomorrow, dusk." : WDAY[DOWOF(d)] + ", dusk."); };
+const LEG_AT_V = (s) => { const t = LEG_AT(s); return t === "Dusk." ? "At dusk" : (t === "Tomorrow, dusk." ? "Tomorrow at dusk" : "On " + t.replace(", dusk.", "") + " at dusk"); };
+const LEG_WHEN = (s) => { const d = LEG_FROM(s, s.day + 1); return d === s.day + 1 ? "Tomorrow" : WDAY[DOWOF(d)]; };
 const GUESS_OPEN = (s) => AT_STAGE(1)(s) && s.day > D0(s) && (CLUES(s) >= 4 || s.day >= D0(s) + 2);
 // Mamas Runde: Vorabend eines Bettwäsche-Tags, solange die Knobelei noch aussteht
 const ROUNDS_EVE = (s) => NF("q_inya_rounds_done")(s) && !!HU.round(s.day + 1) && !BLOCKED(s.day + 1) && !DUE(s);
@@ -162,6 +173,7 @@ scene("q_inya_start", {
       OPT("\"What happened to your hand?\"", [
         IN("\"Bramble.\" She turns the hand over so the scratches face her knee. \"Brambles fight dirty.\"")]),
       OPT("Sit on the step below and listen to the forecast.", [
+        { show: "inya", for: 3 },
         N("You sit on the step below. Wind southwest, four or five. Sea state moderate. Visibility good. Inya writes something down, crosses it out and writes it again."),
         N("The rustle comes again under the window. The radio goes up another notch."),
         AFF("inya", 1, "Sat through the forecast")])
@@ -200,7 +212,7 @@ scene("q_inya_roomies", {
 
 // ═══════════════ Spur: die Papiertüte vom Old Orchard (Gesprächsoption bei Inya) ═══════════════
 scene("q_inya_bag", { steps: [
-  N("She has a brown paper bag folded over twice at the top, the kind the Old Orchard stall puts things in. It isn't her carrots. Green leaves are trying to get out of it."),
+  N("A brown paper bag, folded over twice at the top, the kind the Old Orchard stall puts things in. Not her carrots: green leaves are trying to get out of it."),
   IN("\"Greens. Old Orchard. I go every day after class.\""),
   { choice: [
     OPT("\"Swapped the carrots for salad?\"", [
@@ -219,15 +231,16 @@ scene("q_inya_window", {
   steps: [
     N("Under the side window of bungalow three the grass is pressed flat, and the window is shut, in this heat. Behind the glass something shifts on wood, and stops."),
     { think: "Hay. A bag of greens every day that she doesn't eat. Up at five. Scratches on her hand. So what is she keeping in there?" },
+    SET("q_inya_wg", 0),
     { label: "guess" },
     { choice: [
       OPT("A cat. Half the row feeds the Commons cat.", [
         N("You wait by the window. The Commons cat comes round the stilts, looks at the window, looks at you, and lies down in the shade, bored."),
         { think: "Whatever's in there, the cat isn't interested. And no cat ever ate hay." },
-        { flag: "q_inya_g_cat" }, { time: 10 }], { when: NF("q_inya_g_cat"), hint: "Guess", goto: "guess" }),
+        { flag: "q_inya_g_cat" }, SET("q_inya_wg", (s) => (V(s, "q_inya_wg") || 0) + 1), { time: 10 }], { when: NF("q_inya_g_cat"), hint: "Guess", goto: "guess" }),
       OPT("Nothing. She's just nervous about the Ladder.", [
         N("You sit on the boardwalk and turn it over for a while. It doesn't hold. Nerves don't eat greens, and nerves don't scratch."),
-        { flag: "q_inya_g_nerves" }, { time: 10 }], { when: NF("q_inya_g_nerves"), hint: "Guess", goto: "guess" }),
+        { flag: "q_inya_g_nerves" }, SET("q_inya_wg", (s) => (V(s, "q_inya_wg") || 0) + 1), { time: 10 }], { when: NF("q_inya_g_nerves"), hint: "Guess", goto: "guess" }),
       OPT("Something small, and hurt. She's nursing it. A rabbit.", [], { hint: "Guess", goto: "caught" }),
       OPT("Leave it. It's her window.", [{ end: true }])
     ] },
@@ -269,6 +282,8 @@ scene("q_inya_caught", {
 
 // ═══════════════ 1→3 · Die Kiste (Kern: kein Tam-Tam) ═══════════════
 // Ein Fehlgriff merkt sich die Szene (Sprünge aus einer Wahl heraus gibt es nicht); nach der Wahl geht es nach „cold“
+// Wie lange Rowan unter dem Fenster stand: vier Minuten für die richtige Vermutung, zehn je falscher bei diesem Besuch
+const WMIN = (s) => WORDS(4 + 10 * (V(s, "q_inya_wg") || 0));
 const COLD = (why, n) => [IF(NOT(HOSTED), AFF("inya", n, why)), IF(NOT(HOSTED), SET("q_inya_bad", 1))];
 const TO_COLD = { when: (s) => V(s, "q_inya_bad") === 1, jump: "cold" };
 scene("q_inya_crate", {
@@ -279,14 +294,14 @@ scene("q_inya_crate", {
     { show: "inya" },
     // wie er ertappt wird
     N("The window opens above your head. Inya leans out on her elbows and looks down at you for a long moment.", { when: (s) => V(s, "q_inya_how") === "guess" }),
-    IN("\"Four minutes under my window. I timed it. Rude. The door's round the front.\"", { when: (s) => V(s, "q_inya_how") === "guess" && !HOSTED(s) }),
-    IN("\"You've been under my window for four minutes, Rowan. The door's round the front.\"", { when: (s) => V(s, "q_inya_how") === "guess" && HOSTED(s) }),
+    IN((s) => "\"" + cap(WMIN(s)) + " minutes under my window. I timed it. Rude. The door's round the front.\"", { when: (s) => V(s, "q_inya_how") === "guess" && !HOSTED(s) }),
+    IN((s) => "\"You've been under my window for " + WMIN(s) + " minutes, Rowan. The door's round the front.\"", { when: (s) => V(s, "q_inya_how") === "guess" && HOSTED(s) }),
     N("Behind you, the door. Inya stands in it with a paper bag of greens in one hand.", { when: (s) => V(s, "q_inya_how") === "crate" }),
     IN("\"That's my room you're in, Vance.\" A pause you could stand a spoon in. \"Don't lift the towel. Kneel down. Slowly.\"", { when: (s) => V(s, "q_inya_how") === "crate" && !HOSTED(s) }),
     IN("\"Rowan. Don't lift the towel. Kneel down with me. Slowly.\"", { when: (s) => V(s, "q_inya_how") === "crate" && HOSTED(s) }),
     N("Inside, she shuts the door behind you and kneels by her bunk without a word.", { when: (s) => V(s, "q_inya_how") === "late" }),
     // die Kiste
-    { bg: "commons_room" },
+    { bg: "commons_room" }, { show: "inya", for: 40 },
     N("She draws the crate out from under the bunk an inch at a time and folds the towel back. Hay, a saucer of water, and in the far corner a rabbit, pressed flat to the boards."),
     N("A wild one. Brown going gray at the tips, a white scut, ears laid back. One hind leg sticks out sideways, splinted between two popsicle sticks and a great deal of tape."),
     IN((s) => "\"Dunes behind the row. " + cap(WORDS(Math.min(12, s.day - D0(s) + 2))) + " evenings ago. A buzzard had him and dropped him. I heard the buzzard. Then I heard him.\""),
@@ -334,6 +349,7 @@ scene("q_inya_crate", {
     { end: true },
     // falsch: ein paar kühle Tage
     { label: "cold" },
+    { bg: "commons_beach" }, { run: (s) => { s.location = "commons_beach"; }, mapTo: ["commons", 22, 22] },
     N("You're back out on the row before you've quite decided to go. Behind you the radio goes up two notches."),
     LEARN("inya_x_rabbit_crate"),
     QUEST.stage(ID, 2), SET("q_inya_cool", (s) => s.day), HU.forage(true),
@@ -372,7 +388,7 @@ scene("q_inya_amends", {
         N("You set the sack down against the door frame where it won't tip, and walk back down the row without knocking. You don't look back. It feels important not to."),
         SET("q_inya_amend", (s) => s.day), SET("q_inya_amend_by", "hay")], { when: AND(HAY, (s) => V(s, "q_inya_amend_by") !== "hay") }),
       OPT("Knock, and explain.", [
-        N("You knock. The radio goes quiet, then louder."),
+        N("You knock. The radio goes quiet, then louder."), { flag: "q_inya_knocked" },
         IN("\"Not now, Vance.\""),
         { time: 5 }], { hint: "Talk" }),
       OPT("Leave it for today.", [])
@@ -385,13 +401,14 @@ scene("q_inya_back", {
     { show: "inya" },
     N("At dusk Inya is sitting on her step with your greens in her lap, sorting them into the good ones and the rest. The good pile is bigger.", { when: (s) => V(s, "q_inya_amend") && V(s, "q_inya_amend_by") === "greens" }),
     N("At dusk Inya is sitting on her step next to a feed sack of hay with MULLIGAN stamped on it, one hand resting on top of it like it's a dog.", { when: (s) => V(s, "q_inya_amend") && V(s, "q_inya_amend_by") === "hay" }),
-    IN("\"You didn't knock.\" It isn't a question. \"Good.\"", { when: (s) => !!V(s, "q_inya_amend") && !HOSTED(s) }),
+    IN("\"You didn't knock.\" It isn't a question. \"Good.\"", { when: (s) => !!V(s, "q_inya_amend") && !HOSTED(s) && NF("q_inya_knocked")(s) }),
+    IN("\"You knocked. Then you didn't.\" It isn't a question. \"The second one was better.\"", { when: (s) => !!V(s, "q_inya_amend") && !HOSTED(s) && F("q_inya_knocked")(s) }),
     IN("\"You left these for me, Rowan. Come in. He'll want to see you.\"", { when: (s) => !!V(s, "q_inya_amend") && HOSTED(s) }),
     N("At dusk Inya comes down the row and stops in front of you with her hands in her hoodie pocket.", { when: (s) => !V(s, "q_inya_amend") }),
     IN("\"Three days. You walked past three days and you didn't tell anyone. Livvie checked. She's thorough.\"", { when: (s) => !V(s, "q_inya_amend") && !HOSTED(s) }),
     IN("\"Rowan. You haven't told anyone. Thank you. Will you help me with him tonight?\"", { when: (s) => !V(s, "q_inya_amend") && HOSTED(s) }),
     IN("\"Fine. Get in. I need hands.\"", { when: NOT(HOSTED) }),
-    { bg: "commons_room" },
+    { bg: "commons_room" }, { show: "inya", for: 3 },
     N("The crate's on the floor between the beds. The rabbit is sitting up in it now, which he wasn't before."),
     AFF("inya", 1, "Came back without making a speech"),
     { scene: "q_inya_rules" }
@@ -419,7 +436,14 @@ const MISSED = [
 ];
 // Ohne Hatties Heu ab dem zweiten Besuch: halbe Ration, zählt nicht
 const COUNT = { run: (s) => { if (VIS(s) === 1 || F("q_inya_hay")(s)) s.vars.q_inya_good = GOOD(s) + 1; }, _h: ["set", "q_inya_good"] };
-const FEED_OPEN = [{ bg: "commons_room" }, { show: "inya" }];
+const FEED_OPEN = [{ bg: "commons_room" }, { show: "inya", for: 30 }];   // sie ist die ganze Fütterung über im Zimmer
+// Visitor: Dank fürs Grünzeug, je Abend anders (reihum nach Besuchen)
+const V_GREENS = [
+  () => "\"Thank you, Rowan. He likes the ones you bring.\"",
+  (s) => "\"" + cap(HU.kind(s)) + ". You picked the young leaves. He can tell, you know.\"",
+  () => "\"He waits for yours now, Rowan. He sniffs the hay first, to see if you've been.\"",
+  () => "\"Look how he goes for them. You're spoiling him, Rowan, and I don't mind at all.\""
+];
 const GREENS = (thanks) => OPT("Put your greens on top of the hay.", [HU.use(1), IN(thanks), AFF("inya", 1, "Brought greens from the meadow")], { when: HERBS });
 
 scene("q_inya_dusk1", { steps: [
@@ -432,7 +456,8 @@ scene("q_inya_dusk1", { steps: [
     OPT("Offer him the crust from breakfast in your pocket.", [
       IN("\"Bread.\" She takes it off you between finger and thumb, like evidence. \"Bread is glue with a marketing department.\""),
       N("She puts it on the windowsill for the gulls and hands you the hay.")], { hint: "Snack" }),
-    GREENS("\"Dandelion. Good. And you left the roots, so it'll grow back. Good again.\"")
+    GREENS((s) => HU.kind(s) === "plantain" ? "\"Plantain. The ribbed one. Good. And you left the flower spikes, so the bees get theirs. Good again.\""
+      : "\"Dandelion. Good. And you left the roots, so it'll grow back. Good again.\"")
   ] },
   N("He eats. He eats the way rabbits do, sideways, chewing faster than seems possible, with the splinted leg held out to one side like he's forgotten it's his."),
   IN("\"That's the last of my hay. I pulled it out of the bottom of a stack at Mulligan Fields. Mrs. Tuttle doesn't know.\"", { when: NF("q_inya_hay") }),
@@ -474,7 +499,8 @@ scene("q_inya_dusk3", { steps: [
       N("She eats the carrot herself, in four bites, while looking at you.")], { hint: "Snack" }),
     OPT("Leave the carrot where it is and hold the crate.", [
       N("You hold the crate. He eats with his back to you, which Inya says later is a compliment.")]),
-    GREENS("\"Plantain. You found the ribbed one.\" She holds a leaf up to the lamp. \"Good. That's a rabbit's medicine cabinet, that.\"")
+    GREENS((s) => HU.kind(s) === "plantain" ? "\"Plantain. You found the ribbed one.\" She holds a leaf up to the lamp. \"Good. That's a rabbit's medicine cabinet, that.\""
+      : "\"Dandelion.\" She holds a leaf up to the lamp. \"Good. Find him the ribbed plantain one of these days. That's a rabbit's medicine cabinet, that.\"")
   ] },
   N("The door opens. Livvie comes in with her bag on one shoulder and stops halfway through taking it off.", { when: UP("livvie") }),
   { show: ["inya", "livvie"], when: UP("livvie") },
@@ -528,10 +554,11 @@ scene("q_inya_dusk6", { steps: [
   COUNT, { time: 20 }
 ] });
 // Kräuter, wo der Text nur eine Zeile ist (ohne Wahl): eigene kleine Szenen, je Fütterung eine
-for (const [n, line] of [[1, "\"Good. Plantain tomorrow, if you see it. He's bored of dandelion. He's never said so. I can tell.\""],
+for (const [n, line] of [[1, (s) => HU.kind(s) === "plantain" ? "\"Good. Dandelion tomorrow, if you see it. He likes a change. He's never said so. I can tell.\""
+    : "\"Good. Plantain tomorrow, if you see it. He's bored of dandelion. He's never said so. I can tell.\""],
   [2, "\"He came out for that.\" She doesn't sound surprised. She sounds pleased and is trying not to."],
   [3, "\"He's started eating the stalks as well. That's showing off.\""],
-  [4, "\"Dandelion.\" She puts it in for you. \"He likes it from you. Don't let it go to your head.\""]]) {
+  [4, (s) => "\"" + cap(HU.kind(s)) + ".\" She puts it in for you. \"He likes it from you. Don't let it go to your head.\""]]) {
   scene("q_inya_greens_" + n, { steps: [N("You put your greens on top of the hay."), HU.use(1), IN(line), AFF("inya", 1, "Brought greens from the meadow")] });
 }
 
@@ -559,7 +586,7 @@ scene("q_inya_vdusk", { steps: [
   IN("\"You weren't here yesterday. He waited for you. So did I.\"", { when: (s) => NEWMISS(s) > 0 }), SET("q_inya_newmiss", 0),
   ...[0, 1, 2, 3, 4, 5].map(k => ({ when: (s) => Math.min(VIS(s), 6) - 1 === k, scene: "q_inya_vdusk" + (k + 1) })),
   { when: HERBS, choice: [
-    OPT("Put your greens on top of the hay.", [HU.use(1), IN("\"Thank you, Rowan. He likes the ones you bring.\""), AFF("inya", 1, "Brought greens from the meadow")]),
+    OPT("Put your greens on top of the hay.", [HU.use(1), IN((s) => V_GREENS[(Math.max(VIS(s), 1) - 1) % V_GREENS.length](s)), AFF("inya", 1, "Brought greens from the meadow")]),
     OPT("Keep them for tomorrow.", [])
   ] },
   COUNT, { time: 20 }
@@ -588,6 +615,8 @@ scene("q_inya_dusk", { steps: [
   N("On the kitchen door the chalk says SHEETS again, backward this time. Inya taps the seven, then the nine on her watch: after twenty to nine, and not before.",
     { when: (s) => F("q_inya_rounds_done")(s) && !DUE(s) && !!HU.round(s.day + 1) && HU.round(s.day + 1).dir < 0 && V(s, "q_inya_sheets_day") !== s.day + 1 }),
   { when: ROUNDS_EVE, scene: "q_inya_rounds" },
+  IN((s) => "\"" + LEG_WHEN(s) + " the splint comes off. Then we know what the leg does. Dusk. Be here.\"", { when: (s) => DUE(s) && !V(s, "q_inya_due") && !HOSTED(s) }),
+  IN((s) => "\"" + LEG_WHEN(s) + " we take the splint off, Rowan. At dusk. I'd like you to be here.\"", { when: (s) => DUE(s) && !V(s, "q_inya_due") && HOSTED(s) }),
   { run: (s) => { if (DUE(s) && !s.vars.q_inya_due) s.vars.q_inya_due = s.day; } }
 ] });
 
@@ -597,7 +626,7 @@ const MON = (s) => !!TOMORROW(s) && TOMORROW(s).dir > 0;
 const R_A = "\"Under my bed in seven. First thing, before she starts. Back to three as soon as she's done three.\"";
 const R_B = "\"Under my bed in seven, once she's done seven. He stays there till she's finished.\"";
 scene("q_inya_rounds", { steps: [
-  N("On your way out you pass Mama's kitchen. On the door, in her big round chalk:"),
+  N("Inya walks you out. Passing Mama's kitchen, she stops you with two fingers on your sleeve and points at the door. In Mama's big round chalk:"),
   N((s) => HU.roundText(s.day + 1)),
   IN("\"Sheets. Tomorrow. She strips every bed on the row and she looks under every single one. She finds socks from three years ago and posts them home.\"", { when: NOT(HOSTED) }),
   IN("\"Sheets, tomorrow. Mama strips every bed on the row, and she looks under every one.\"", { when: HOSTED }),
@@ -638,7 +667,7 @@ scene("q_inya_sheets", {
     N("Ten past eight. Inya comes along the row with your hoodie bundled in her arms like washing. The washing is breathing.", { when: SH_MON }),
     N("Twenty to nine. Down the row, Mama Odalys's cart squeaks out of bungalow six and into five. Inya comes the other way with your hoodie bundled in her arms. The hoodie is breathing.", { when: NOT(SH_MON) }),
     { bg: "commons_room" },
-    { show: ["inya", "baylee"], when: UP("baylee") },
+    { show: "inya", for: 20 }, { show: "baylee", when: UP("baylee") },
     N("Baylee is sitting on his bed with a seed catalog. He looks at the hoodie. The hoodie twitches.", { when: UP("baylee") }),
     BA("\"Rabbit.\"", { when: UP("baylee") }),
     IN("\"Yes.\"", { when: UP("baylee") }),
@@ -663,7 +692,7 @@ scene("q_inya_dawn", {
     N("Half past five, and the row is gray and cold and smells of the sea. Inya is already on her step in two hoodies, with the saucer in her hands."),
     IN("\"You came.\" She says it like a result she's writing down. \"Shoes off. He hates shoes.\"", { when: NOT(HOSTED) }),
     IN("\"You came, Rowan. Take your shoes off, please. He doesn't like shoes.\"", { when: HOSTED }),
-    { bg: "commons_room" },
+    { bg: "commons_room" }, { show: "inya", for: 4 },
     N("Livvie and Rana are two shapes under blankets. The radio is on so low it's just a voice somewhere. You feed him in the half-dark, on your knees, without a word between you."),
     N("Out on the step afterward the sun comes up over the point, and Inya watches it as if she's checking it's done properly."),
     IN("\"Every day. Five o'clock. Now you know why I've been rude before lunch.\"", { when: NOT(HOSTED) }),
@@ -678,8 +707,8 @@ scene("q_inya_dawn", {
 scene("q_inya_leg", {
   background: "commons_room",
   steps: [
-    { show: "inya" },
-    N("Dusk, and the crate's on the floor between the beds with the front open. Inya sits back on her heels and waits."),
+    { show: "inya", for: 20 },
+    N((s) => (s.minutes < 12 * 60 ? "Morning" : s.minutes < 17 * 60 ? "Afternoon" : s.minutes < 20 * 60 + 45 ? "Dusk" : "Late evening") + ", and the crate's on the floor between the beds with the front open. Inya sits back on her heels and waits."),
     N("He comes out on his own. Two hops on the floorboards, three. The bad leg swings out and doesn't push. He sits up, and it stays out to the side like an oar somebody shipped."),
     IN("\"That's it. That's as good as it gets. I've had the tape off twice, and it's set like that. Talons, here and here. A buzzard doesn't let go nicely.\"", { when: NOT(HOSTED) }),
     IN("\"That's as good as it'll get. It's set like that. Talons, here and here.\"", { when: HOSTED }),
@@ -702,7 +731,7 @@ scene("q_inya_leg", {
     { clear: true },
     { goto: "commons_kitchen", travel: 1 },
     { show: ["odalys", "inya"] },
-    N("Mama's kitchen at the end of supper: the long table wiped, the radio on boleros, the left burner ticking as it cools. Mama Odalys has her back to the door."),
+    N((s) => "Mama's kitchen " + (s.minutes < 12 * 60 ? "after breakfast" : s.minutes < 17 * 60 ? "after lunch" : "at the end of supper") + ": the long table wiped, the radio on boleros, the left burner ticking as it cools. Mama Odalys has her back to the door."),
     IN("\"Mama. I've got a rabbit.\""),
     OD("\"I know.\""),
     N("She doesn't turn round."),
@@ -735,22 +764,22 @@ scene("q_inya_hutch", {
   background: "commons_beach",
   steps: [
     HU.put("stall"), HU.forage(false),
-    { show: "inya" },
+    { show: "inya", for: 40 },
     N("Behind Mama's kitchen, under the rock, the old run has a new roof: planks laid tight, a strip of tar along the ridge that you can still smell."),
-    { show: "baylee", when: UP("baylee") },
+    { show: "baylee", for: 30, when: UP("baylee") },
     N("Baylee is putting the hammer back through the loop on his belt.", { when: UP("baylee") }),
     BA("\"Roof.\" He looks at it. \"Good roof.\"", { when: UP("baylee") }),
     N("Somebody has fixed the roof while you were out: tight planks, fresh tar. Nobody owns up to it.", { when: NOT(UP("baylee")) }),
-    { show: "nathan", when: UP("nathan") },
+    { show: "nathan", for: 30, when: UP("nathan") },
     NA("\"OKAY. Names. I've got a list. Sir Hops-a-Lot. General Carrot. Nathan Junior, no offense to me.\"", { when: UP("nathan") }),
     IN("\"No. Carrots are sugar.\"", { when: AND(UP("nathan"), NOT(HOSTED)) }),
     NA("\"GENERAL SALAD, then. Lord Wobbles. Kevin.\"", { when: UP("nathan") }),
-    { show: "livvie", when: UP("livvie") },
+    { show: "livvie", for: 30, when: UP("livvie") },
     LV("\"Quick thing.\" She pins a sheet of squared paper to the post: a rota, seven days, everybody's initials in a column. \"No charge. Write down that there was no charge.\"", { when: UP("livvie") }),
     N((s) => "Your initial is on it, in Saturday's square: " + INIT(s) + ".", { when: UP("livvie") }),
-    { show: "rana", when: UP("rana") },
+    { show: "rana", for: 30, when: UP("rana") },
     RA("\"Whatever. I've got Tuesdays.\" She's holding the water saucer as if she's been holding it for some time.", { when: UP("rana") }),
-    { show: "inya" },
+    { show: "inya", for: 40 },
     N("Inya sets the crate down inside the run and opens the front. Nobody lifts him. He comes out on his own, sits down in the hay and looks round at all of you."),
     { choice: [
       OPT("Crouch down by the wire and say nothing.", [
@@ -800,7 +829,7 @@ scene("q_inya_hutch", {
     { label: "visitor" },
     N("Later, on the steps of bungalow three, the radio on low inside. You take your deck out, the way you always do with Inya on this step."),
     IN("\"Not till I'm top fifty, Rowan. Then it counts.\""),
-    N("She sits down cross-legged on the step beside you, close, her knee against your arm, and watches the row go dark."),
+    N((s) => "She sits down cross-legged on the step beside you, close, her knee against your arm, and watches the row" + (s.minutes >= 17 * 60 ? " go dark." : ".")),
     N("She turns and kisses you, slowly, and then rests her forehead against your shoulder for a while, and that's all.", { when: ROUTE }),
     { flag: "q_inya_v_done" },
     // ── Andenken ──
@@ -836,7 +865,8 @@ scene("q_inya_stall", {
     N("Commodore's run, behind Mama's kitchen. He's flat out in the hay with his ears down, the way rabbits lie when they are sure nothing is coming.",
       { when: (s) => ((s.day + (V(s, "q_inya_stall_fed") || 0)) % 2) === 1 }),
     N((s) => ROTA_TXT[FEEDER(s)] || ROTA_TXT.odalys, { when: (s) => FEEDER(s) !== "rowan" }),
-    N((s) => "Today's square on the rota says " + INIT(s) + ". It's your day.", { when: (s) => FEEDER(s) === "rowan" }),
+    N((s) => "Today's square on the rota says " + INIT(s) + ". It's your day.", { when: (s) => FEEDER(s) === "rowan" && V(s, "q_inya_stall_fed") !== s.day }),
+    N((s) => "Today's square on the rota says " + INIT(s) + ", ticked in your own hand. He's had his hay.", { when: (s) => FEEDER(s) === "rowan" && V(s, "q_inya_stall_fed") === s.day }),
     { choice: [
       OPT("Feed him: hay first, then greens, then the saucer.", [
         N("Hay first. A handful of greens on top. Fresh water in the saucer. He waits until you've stepped back before he comes out, and then he eats sideways, very fast."),
@@ -879,13 +909,15 @@ W.events.push(
     when: (s) => AT_STAGE(3)(s) && V(s, "q_inya_dawn_day") === s.day && NF("q_inya_dawn_done")(s) && AT_COMMONS(s) },
   { id: "ev_q_inya_leg", scene: "q_inya_leg", once: false, from: "18:30", to: "21:30",
     when: (s) => INYA_FREE(s) && DUE(s) && OK_DAY(s) && AT_COMMONS(s) && ODALYS_IN(s) && V(s, "q_inya_dusk_last") !== s.day },
-  // spätestens zwei Tage danach: wann immer Rowan tagsüber in den Commons ist und Mama in ihrer Küche steht
-  { id: "ev_q_inya_leg2", scene: "q_inya_leg", once: false, from: "08:00", to: "22:00",
-    when: (s) => DUE(s) && OK_DAY(s) && AT_COMMONS(s) && ODALYS_IN(s) && s.day >= DUE_DAY(s) + 2 },
+  // spätestens zwei Tage danach: wann immer Rowan am Abend in den Commons ist (auch spät, auch wenn Inya laut Plan anderswo wäre);
+  // kommt er nie abends heim (Tagesende 23:30 legt ihn nach Hause, morgens ist er dort), ab fünf Tagen auch tagsüber, damit nichts hängt
+  { id: "ev_q_inya_leg2", scene: "q_inya_leg", once: false, from: "08:00", to: "23:00",
+    when: (s) => DUE(s) && OK_DAY(s) && AT_COMMONS(s) && ODALYS_IN(s) && s.day >= DUE_DAY(s) + 2 && (s.minutes >= 17 * 60 || s.day >= DUE_DAY(s) + 5) },
   { id: "ev_q_inya_hutch", scene: "q_inya_hutch", once: false, from: "18:00", to: "21:30",
     when: (s) => INYA_FREE(s) && AT_STAGE(4)(s) && OK_DAY(s) && AT_COMMONS(s) && s.day > (V(s, "q_inya_leg_day") || 0) },
-  { id: "ev_q_inya_hutch2", scene: "q_inya_hutch", once: false, from: "08:00", to: "22:00",
-    when: (s) => AT_STAGE(4)(s) && OK_DAY(s) && AT_COMMONS(s) && s.day >= (V(s, "q_inya_leg_day") || 0) + 3 }
+  // ab drei Tagen nach dem Bein abends auch ohne Inyas Plan, ab fünf Tagen auch tagsüber (wie ev_q_inya_leg2)
+  { id: "ev_q_inya_hutch2", scene: "q_inya_hutch", once: false, from: "08:00", to: "23:00",
+    when: (s) => AT_STAGE(4)(s) && OK_DAY(s) && AT_COMMONS(s) && s.day >= (V(s, "q_inya_leg_day") || 0) + 3 && (s.minutes >= 17 * 60 || s.day >= (V(s, "q_inya_leg_day") || 0) + 5) }
 );
 
 // ═══════════════ Spots: unter dem Fenster, die Kiste, die Stufe, der Stall ═══════════════
@@ -912,9 +944,9 @@ STORY.talkExtra = STORY.talkExtra || [];
 const OPTS = {};
 const HOW_LINES = [
   "\"He's eating. That's all I'll say before he's done it four days running.\"",
-  "\"Two good dusks. He sat up today. Don't tell him I said so.\"",
-  "\"He went three hops for a sock. My sock. He has taste.\"",
-  "\"Four. That's four good ones. Ask me tomorrow about the leg. Not today.\""
+  "\"One good dusk. He sat up today. Don't tell him I said so.\"",
+  "\"Two good ones. He let me check the splint without kicking. That's new.\"",
+  "\"Three. One more like that, and the splint comes off and we see what the leg does.\""
 ];
 OPTS.inya = [
   { text: "\"What's in the paper bag?\"", when: AND(AT_STAGE(1), NF("q_inya_bag_asked")),
@@ -924,6 +956,11 @@ OPTS.inya = [
       IN("\"Not now, Vance.\" She turns a page in the notebook she isn't reading.", { when: (s) => s.day % 2 === 0 }),
       IN("\"Not now, Vance.\" She looks at the row instead of at you.", { when: (s) => s.day % 2 === 1 }),
       { talk: true, time: 1 }] },
+  { text: "\"How's he doing?\"", when: AND(AT_STAGE(3), DUE),
+    steps: [ME("\"How's he doing?\""),
+      IN((s) => "\"Done healing. Whatever it is now, it is.\" A short look. \"" + LEG_AT(s) + " The splint comes off. Be there.\"", { when: NOT(HOSTED) }),
+      IN((s) => "\"He's as well as he'll get, Rowan. " + LEG_AT_V(s) + " the splint comes off. Will you be there?\"", { when: HOSTED }),
+      { talk: true, time: 2 }] },
   { text: "\"How's he doing?\"", when: AND(AT_STAGE(3), NOT(DUE)),
     steps: [ME("\"How's he doing?\""),
       IN((s) => HOSTED(s) ? "\"He's eating well, Rowan. He's a little braver every day.\"" : HOW_LINES[Math.min(GOOD(s), 3)]),
@@ -933,7 +970,7 @@ OPTS.inya = [
       { talk: true, time: 2 }] },
   { text: "\"Wake me at five. I'll do a dawn with you.\"", when: AND(AT_STAGE(3), NOT(DUE), NF("q_inya_dawn_done"), (s) => !((V(s, "q_inya_dawn_day") || 0) >= s.day)),
     steps: [ME("\"Wake me at five. I'll do a dawn with you.\""),
-      IN("\"Half past. Five's mine.\" A pause. \"Tomorrow. Don't be early. Early's showing off.\"", { when: NOT(HOSTED) }),
+      IN("\"Half past. Five's mine.\" A pause. \"Tomorrow. Knock once. Twice wakes Livvie, and Livvie writes it down.\"", { when: NOT(HOSTED) }),
       IN("\"Half past five, tomorrow. I'd like that.\"", { when: HOSTED }),
       { flag: "q_inya_dawn_asked" },
       SET("q_inya_dawn_day", (s) => { let d = s.day + 1; while (d === 12 || BLOCKED(d)) d++; return d; }),
@@ -961,7 +998,12 @@ STORY.talkExtra.push((id) => OPTS[id] || null);
 // ═══════════════ Kalender (nur feste Termine, die Rowan kennt) ═══════════════
 const DX = (window.ppDatesExtra = window.ppDatesExtra || []);
 const NEXT_DUSK = (s) => { if (!AT_STAGE(3)(s) || DUE(s)) return null; let d = s.day + ((V(s, "q_inya_dusk_last") === s.day || s.minutes >= 20 * 60 + 30) ? 1 : 0);
-  if (d <= C0(s)) d = C0(s) + 1; while (BLOCKED(d)) d++; return d; };
+  if (d <= C0(s)) d = C0(s) + 1; while (d < 400 && (BLOCKED(d) || !FREE_ON(s, d, 18 * 60 + 30))) d++; return d; };
+// das Bein: am nächsten Abend nach der Ansage (ev_q_inya_leg), solange es noch aussteht
+const LEG_DAY = (s) => { if (!AT_STAGE(3)(s) || !DUE(s)) return null; return LEG_FROM(s, s.day + ((V(s, "q_inya_dusk_last") === s.day || s.minutes >= 21 * 60 + 30) ? 1 : 0)); };
+// der Stall: ev_q_inya_hutch am Abend, wenn Inya Zeit hat; ab drei Tagen nach dem Bein ev_q_inya_hutch2 ohne Rücksicht auf ihren Plan
+const RUN_DAY = (s) => { if (!AT_STAGE(4)(s)) return null; const leg = V(s, "q_inya_leg_day") || 0; let d = Math.max(s.day + (s.minutes >= 21 * 60 + 30 ? 1 : 0), leg + 1);
+  while (d < 400 && (BLOCKED(d) || (d < leg + 3 && !FREE_ON(s, d, 18 * 60)))) d++; return d; };
 DX.push(
   { day: NEXT_DUSK, at: "18:30", short: "Dusk feeding", title: "Bungalow three: the dusk feeding, with Inya", place: "commons_beach", known: (s) => !!NEXT_DUSK(s) },
   { day: (s) => (AT_STAGE(3, 4)(s) && (V(s, "q_inya_sheets_day") || 0) >= s.day) ? V(s, "q_inya_sheets_day") : null,
@@ -970,7 +1012,8 @@ DX.push(
   { day: (s) => (AT_STAGE(3)(s) && NF("q_inya_dawn_done")(s) && (V(s, "q_inya_dawn_day") || 0) >= s.day) ? V(s, "q_inya_dawn_day") : null,
     at: "05:30", short: "Dawn feeding", title: "Bungalow three: the dawn feeding, with Inya", place: "commons_beach",
     known: (s) => AT_STAGE(3)(s) && NF("q_inya_dawn_done")(s) && (V(s, "q_inya_dawn_day") || 0) >= s.day },
-  { day: (s) => AT_STAGE(4)(s) ? Math.max(s.day, (V(s, "q_inya_leg_day") || 0) + 1) : null, at: "18:00", short: "The run", title: "Behind Mama's kitchen: the rabbit moves into the old run",
+  { day: LEG_DAY, at: "18:30", short: "The splint", title: "Bungalow three: the splint comes off, with Inya", place: "commons_beach", known: (s) => !!LEG_DAY(s) },
+  { day: RUN_DAY, at: "18:00", short: "The run", title: "Behind Mama's kitchen: the rabbit moves into the old run",
     place: "commons_beach", known: AT_STAGE(4) }
 );
 })(defineWorld, defineScene);

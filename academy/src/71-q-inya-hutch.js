@@ -27,11 +27,11 @@
 // SCHNITTSTELLE (STORY.hutch)
 //   at(s)                     "bunk" | "stall" | null        put(where)   Schritt: Kiste/Stall setzen (null = nichts)
 //   forage(on)                Schritt: Kräuterstellen an/aus herbs(s)      Vorrat (Bündel)        use(n)   Schritt: n Bündel verfüttern
-//   picked(s)                 Bündel, die Rowan je gepflückt hat
+//   picked(s)                 Bündel, die Rowan je gepflückt hat      kind(s)  "dandelion" | "plantain": was er zuletzt gepflückt hat
 //   round(day)                Mamas Runde an diesem Tag oder null: { dir: 1 | -1, order: [Bungalows], at(b) → Minute, end }
 //   roundText(day)            die Kreideliste an der Küchentür (Großbuchstaben, Zahlen in Worten)
 //   CRATE, STALL              { map, tx, ty } der Kiste bzw. des Stalls (für Spots der Story-Datei)
-// SPIELSTAND (nur hier geschrieben): s.vars.hutch = { at, forage, herbs, picked, took: { "<Tag>:<Stelle>": 1 } }.
+// SPIELSTAND (nur hier geschrieben): s.vars.hutch = { at, forage, herbs, picked, kind, took: { "<Tag>:<Stelle>": 1 } }.
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════
 (function(world, scene){
 const cur = (s) => s || (typeof S !== "undefined" ? S : null);
@@ -57,11 +57,12 @@ STORY.hutch = {
   herbs: (s) => peek(s).herbs || 0,
   use: (n) => ({ run: (s) => { const h = HV(s); h.herbs = Math.max(0, (h.herbs || 0) - (n || 1)); }, _h: ["hutch_use", n || 1] }),
   picked: (s) => peek(s).picked || 0,
+  kind: (s) => peek(s).kind || "dandelion",
   round, roundText, CRATE, STALL
 };
 
 // ═══════════════ Kräuter pflücken (Fundstellen auf der Wiese hinter der Reihe) ═══════════════
-// Vier Stellen, täglich zwei davon (wechselnd); je Stelle einmal am Tag. Texte je Stelle und Tag im Wechsel, damit sich nichts
+// Vier Stellen, täglich zwei davon (wechselnd; gerade Stellen Löwenzahn, ungerade Spitzwegerich, also von Tag zu Tag abwechselnd); je Stelle einmal am Tag. Texte je Stelle und Tag im Wechsel, damit sich nichts
 // wortgleich wiederholt, wenn Rowan mehrere Tage sammelt.
 const HERB_AT = [[40, 11], [46, 13], [52, 11], [50, 8]];
 const TODAY = (d) => { const k = d % 4; return [k, (k + 2) % 4]; };
@@ -83,7 +84,7 @@ for (let k = 0; k < HERB_AT.length; k++) {
     { run: (s) => { const h = HV(s); h.took = h.took || {};
       for (const key of Object.keys(h.took)) if (+key.split(":")[0] < s.day - 1) delete h.took[key];   // alte Tage aufräumen
       h.took[s.day + ":" + k] = 1;
-      if ((h.herbs || 0) < MAXH) { h.herbs = (h.herbs || 0) + 1; h.picked = (h.picked || 0) + 1; } } }
+      if ((h.herbs || 0) < MAXH) { h.herbs = (h.herbs || 0) + 1; h.picked = (h.picked || 0) + 1; h.kind = k % 2 ? "plantain" : "dandelion"; } } }
   ] });
 }
 

@@ -29,9 +29,9 @@ Kleines Rätsel mit Uhrzeiten, dann Heimlichkeits-Komik am Morgen; Baylee einsil
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~521 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_rounds` — 71-q-inya.js:599 · ~298 Wörter
-- `q_inya_sheets` — 71-q-inya.js:633 · ~223 Wörter
+**Code-Szenen** (2, zusammen ~531 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_inya_rounds` — 71-q-inya.js:628 · ~308 Wörter
+- `q_inya_sheets` — 71-q-inya.js:662 · ~223 Wörter
 
 **Auslöser:**
 - aufgerufen von `q_inya_dusk` in `q_inya_dusk` (Tag 10–70, „Under the Bunk III – Die Fütterungen in der Dämmerung“)

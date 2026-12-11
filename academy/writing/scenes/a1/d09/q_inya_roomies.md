@@ -30,7 +30,7 @@ Livvies Protokollton, Ranas Einsilbigkeit; leise Sorge unter Mitbewohnerinnen.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~233 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_roomies` — 71-q-inya.js:175 · ~233 Wörter
+- `q_inya_roomies` — 71-q-inya.js:187 · ~233 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_inya_roomies` → `q_inya_roomies` 20:00–21:15

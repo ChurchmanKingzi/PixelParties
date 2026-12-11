@@ -30,7 +30,7 @@ Grau, kalt, still; ein seltener weicher Moment.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~138 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_dawn` — 71-q-inya.js:659 · ~138 Wörter
+- `q_inya_dawn` — 71-q-inya.js:688 · ~138 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_inya_dawn` → `q_inya_dawn` 05:30–06:30, wiederholbar

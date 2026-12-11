@@ -20,6 +20,7 @@ Das Bein ist verheilt, aber schief: Es schiebt nicht mehr. Draußen wäre er ein
 - Stufe 4. Fakten `odalys_x_counts_greens`, `odalys_x_old_run`. Wortlaut aus QUESTS.md: „I cook for thirty.“ (OPEN O-158: achtzehn Erstsemester auf der Reihe, aber Mama kocht für die ganzen Commons; Livvie spült „thirty-eight plates“).
 - Rowan, der lügt („It was my idea“), bekommt „Don't lie in my kitchen, mijo. It curdles things.“
 - Inya beißt das „please“ ab, wenn Rowan sie ansieht.
+- Am Abend, an dem Inya laut Tagesplan Zeit hat (Kalender „The splint“ und ihre Ansage nennen diesen Tag, in der Bucht-Woche z. B. „Saturday“); spätestens zwei Tage nach der Ansage abends auch ohne Rücksicht auf ihren Plan (`ev_q_inya_leg2`, 17:00–23:00), ab fünf Tagen auch tagsüber (Text dann „Morning“/„after breakfast“), damit nichts hängt.
 
 ## Ton
 Ernst ohne Pathos; Mamas Wärme kommt über Befehle.
@@ -30,12 +31,12 @@ Ernst ohne Pathos; Mamas Wärme kommt über Befehle.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~510 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_leg` — 71-q-inya.js:678 · ~510 Wörter
+**Code-Szenen** (1, zusammen ~536 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_inya_leg` — 71-q-inya.js:707 · ~536 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_inya_leg` → `q_inya_leg` 18:30–21:30, wiederholbar
-- Ereignis `ev_q_inya_leg2` → `q_inya_leg` 08:00–22:00, wiederholbar
+- Ereignis `ev_q_inya_leg2` → `q_inya_leg` 08:00–23:00, wiederholbar
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `q_inya_hay` ← `q_inya_hay` (Tag 10–63, „Under the Bunk – Heu von Hattie“)

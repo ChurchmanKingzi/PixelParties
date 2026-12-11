@@ -20,6 +20,7 @@ Am Abend danach hat der Auslauf hinter Mamas Küche ein neues Dach (Baylee: „G
 - `QUEST.finish` (Skill „Hop Wide“, Andenken „Inya's bunny charm“ über den Rahmen). Der Stall steht ab jetzt auf der Commons-Karte (STORY.hutch "stall").
 - Fakten `inya_x_commodore`, `livvie_x_rabbit_rota`, `nathan_x_rabbit_names`, `baylee_x_roofed_run`, bei Nachfrage `inya_6`.
 - Visitor: kein Best-of-Three („Not till I'm top fifty, Rowan. Then it counts.“), sie setzt sich im Schneidersitz an seinen Arm; auf der Route ein langsamer Kuss ohne Spiel. Flag `q_inya_v_done`; nach memories_back_inya Option „Do you remember naming Commodore?“.
+- Termin: der erste Abend nach dem Bein, an dem Inya laut Tagesplan Zeit hat (Kalender „The run“); spätestens drei Tage nach dem Bein abends auch ohne ihren Plan (`ev_q_inya_hutch2`), ab fünf Tagen auch tagsüber.
 - Der Zweig „I won't play with you anymore“ ist nicht gebaut.
 
 ## Ton
@@ -31,12 +32,12 @@ Gemeinschaft ohne Rede; Inyas Dank als Duell.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~603 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_hutch` — 71-q-inya.js:734 · ~603 Wörter
+**Code-Szenen** (1, zusammen ~601 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_inya_hutch` — 71-q-inya.js:763 · ~601 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_inya_hutch` → `q_inya_hutch` 18:00–21:30, wiederholbar
-- Ereignis `ev_q_inya_hutch2` → `q_inya_hutch` 08:00–22:00, wiederholbar
+- Ereignis `ev_q_inya_hutch2` → `q_inya_hutch` 08:00–23:00, wiederholbar
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - weiß `inya_6` („Her first rabbit was called Admiral Buttons; the bunny hairclip was b…“) ← (Motor/Hülle oder nie gesetzt)

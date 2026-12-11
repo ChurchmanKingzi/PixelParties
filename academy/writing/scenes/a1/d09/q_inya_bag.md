@@ -28,8 +28,8 @@ Steuerrecht-Ton für Kaninchenfakten.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~112 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_bag` — 71-q-inya.js:202 · ~112 Wörter
+**Code-Szenen** (1, zusammen ~109 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_inya_bag` — 71-q-inya.js:214 · ~109 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_inya_post_placement` in Freetime inya

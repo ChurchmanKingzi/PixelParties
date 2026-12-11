@@ -30,8 +30,8 @@ Kurz, freundlich, Alltag.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~100 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_stall` — 71-q-inya.js:831 · ~100 Wörter
+**Code-Szenen** (1, zusammen ~117 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_inya_stall` — 71-q-inya.js:860 · ~117 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

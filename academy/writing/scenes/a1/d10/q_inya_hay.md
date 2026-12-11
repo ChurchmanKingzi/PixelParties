@@ -30,7 +30,7 @@ Hattie laut und kurz angebunden, Großbuchstaben für die Krähe.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~98 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_hay` — 71-q-inya.js:402 · ~98 Wörter
+- `q_inya_hay` — 71-q-inya.js:419 · ~98 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_hattie_day2` in Freetime hattie
