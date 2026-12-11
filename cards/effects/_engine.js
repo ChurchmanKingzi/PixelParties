@@ -38723,6 +38723,21 @@ this._deathWatch = (this._deathWatchStack || []).length
     return `This ${was} cannot be ${liste}.`;
   }
 
+  /**
+   * Schützt diese Reaktion ihr Ziel NUR, indem sie Wirkungen auf es negiert bzw. es unberührt macht (Accidental Dodge, Test Flight, Barrier of Faith, Divine Gift of Rain,
+   * Reverse Prism, Future Tech Escape Device) oder Schaden senkt (Vor-Schaden-Reaktionen)? Dann ist sie gegen Schaden, der laut Kartentext weder verringert noch negiert werden
+   * kann (`damageCannotBeReducedOrNegated`: Rockfall, Acid Vial …; er läuft über `actionDealTrueDamage`, das Immunitäten übergeht), wirkungslos — die CPU spielt sie dann nicht
+   * (`_nutzlos`). Ganz negierende Karten (`negatesWholeCard`) und Umleiter zählen nicht dazu. Skript-Flag `uselessVsUnstoppableDamage`: `true` erzwingt, `false` verbietet die Einstufung;
+   * ohne Flag entscheidet der Kartentext („negate any/all effects", „unaffected by").
+   */
+  _reaktionVerhindertNurWirkung(script, cardName) {
+    if (!script || script.negatesWholeCard) return false;
+    if (script.uselessVsUnstoppableDamage === false) return false;
+    if (script.uselessVsUnstoppableDamage === true || script.isPreDamageReaction === true) return true;
+    const text = String(this._getCardDB()[cardName]?.effect || '');
+    return /\bnegate (?:any|all) effects\b|\bunaffected by\b/i.test(text);
+  }
+
   /** Bestätigungsfrage "… Activate X?" bzw. mit Hinweis "… <Hinweis> Activate X anyway?" (siehe `_nutzlosHinweis`). */
   _nutzlosFrage(vorne, hinweis, aktion) {
     return hinweis ? `${vorne} ${hinweis} ${aktion} anyway?` : `${vorne} ${aktion}?`;
@@ -47303,8 +47318,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         const _ptSchadenFlag = dealsDamage && !script.negatesWholeCard && !!(sourceCard?.name && loadCardEffect(sourceCard.name)?.damageCannotBeReducedOrNegated === true);
         const _ptHinweis = opts.cannotBeNegated ? this._nutzlosHinweis({ cannotBeNegated: true }, 'effect')
           : (_ptSchadenFlag ? this._nutzlosHinweis({ cannotBeNegated: true, cannotBeReduced: true }, 'damage') : '');
-        // CPU-Sperre: reine Schadens-Schutzkarten (Vor-Schaden-Reaktionen, Future Tech Escape Device: `uselessVsUnstoppableDamage`) gegen unaufhaltsamen Schaden verbrennt die CPU nicht.
-        const _ptNutzlos = _ptGanzNeg || (_ptSchadenFlag && (script.isPreDamageReaction === true || script.uselessVsUnstoppableDamage === true));
+        // CPU-Sperre: reine Schadens-Schutzkarten gegen unaufhaltsamen Schaden verbrennt die CPU nicht (Spielgestalter 11.12.2026: „Karten, die Schaden verhindern, nie gegen
+        // Effekte einsetzen, die nicht verhindert werden können" — Accidental Dodge gegen Rockfall). Siehe `_reaktionVerhindertNurWirkung`.
+        const _ptNutzlos = _ptGanzNeg || (_ptSchadenFlag && this._reaktionVerhindertNurWirkung(script, cardName));
 
         const confirmed = await this.promptGeneric(pi, {
           type: 'confirm',

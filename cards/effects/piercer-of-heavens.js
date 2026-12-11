@@ -43,6 +43,8 @@ const DAMAGE = 250;
 const ANIM = 'lightning_rain';
 
 module.exports = {
+  // Kartentext: „This damage cannot be reduced or negated" (True Damage, `actionDealTrueDamage`). Metadatum wie bei Rockfall: Schutzkarten der Reaktionsfenster tragen den Hinweis, die CPU spielt sie nicht.
+  damageCannotBeReducedOrNegated: true,
   // ★ Als Ruling (Al 26.10., Flame Avalanche: „Wenn du andere Schadenskarten unspielbar machst, müssen das Vial und Rockfall auch sein!"): die Karte richtet NUR Schaden an Zielen an —
   // unter der Schadenssperre (`ps.damageLocked`) unspielbar (Karte bleibt auf der Hand, keine Aktion/Kosten; Sperr-Stutzen `engine._cardBlockedBySearchLock`).
   blockedByDamageLock: true,
