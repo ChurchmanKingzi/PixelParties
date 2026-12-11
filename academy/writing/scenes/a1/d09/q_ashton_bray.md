@@ -22,6 +22,9 @@ Ab zwei Spuren fragt Rowan Reverend Bray, wo es gelbe Rosen gibt, und sagt seine
 - Erlaubnis: „Leave the gate as you found it, which is tied up with string and a prayer.“ Fragt Rowan ausdrücklich nach dem Trieb mit Wurzeln: Bray +1.
 - „Is it for a girl?“ – „It's for somebody who gives everyone roses.“ → „That's the way with the givers.“ Stufe 2, Flag `q_ashton_bray_ok`.
 
+- Der Tipp mit der Kirchhofmauer nennt Tinka nur, wenn Rowan sie gefragt hat (sonst „The churchyard wall? People bring flowers up there.“).
+- Auf Stufe 2 (Erlaubnis, noch nicht im Garten) erinnert Bray mit „About your garden…“ daran, dass das Tor offen ist.
+
 ## Ton
 Bray macht einen Witz vor der eigentlichen Antwort; warm, Dubliner Satzbau ohne Schreibweise.
 
@@ -31,8 +34,8 @@ Bray macht einen Witz vor der eigentlichen Antwort; warm, Dubliner Satzbau ohne 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~325 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_ashton_bray` — 71-q-ashton.js:209 · ~325 Wörter
+**Code-Szenen** (1, zusammen ~376 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_ashton_bray` — 71-q-ashton.js:213 · ~376 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_bray_day2` in Freetime bray
@@ -43,7 +46,8 @@ Bray macht einen Witz vor der eigentlichen Antwort; warm, Dubliner Satzbau ohne 
 
 **Entscheidungen des Spielers:**
 - Auswahl
-  - „"The churchyard wall. Tinka said people bring flowers up."“ (nur wenn !(s.flags || {})[k]) → +q_ashton_g_yard
+  - „"The churchyard wall. Tinka said people bring flowers up."“ (nur wenn f.every(g => g(s))) → +q_ashton_g_yard
+  - „"The churchyard wall? People bring flowers up there."“ (nur wenn f.every(g => g(s))) → +q_ashton_g_yard
   - „"The window boxes on Main Street."“ (nur wenn !(s.flags || {})[k]) → +q_ashton_g_boxes
   - „"Your garden. Behind the vicarage."“
   - „"Never mind. I'll keep looking."“
@@ -58,7 +62,7 @@ Bray macht einen Witz vor der eigentlichen Antwort; warm, Dubliner Satzbau ohne 
 - +q_ashton_bray_ok
 - Rowan erfährt bray_x_vicarage_garden („The walled garden behind the vicarage came with the house; he calls it a wall with ambiti…“)
 
-**Figuren (Anzahl Redezeilen):** bray (12)
+**Figuren (Anzahl Redezeilen):** bray (13)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

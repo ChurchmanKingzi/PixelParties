@@ -31,7 +31,7 @@ Kurz, leicht ungeduldig; Hedda im Hinterkopf („Staring doesn't count“).
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~107 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_ashton_pot` — 71-q-ashton.js:279 · ~107 Wörter
+- `q_ashton_pot` — 71-q-ashton.js:282 · ~107 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

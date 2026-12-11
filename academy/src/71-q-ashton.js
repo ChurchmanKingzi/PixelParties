@@ -206,15 +206,18 @@ scene("q_ashton_hedda", { steps: [
 ] });
 
 // ═══════════════ Knobeln bei Bray: wo? (Gesprächsoption ab zwei Spuren) ═══════════════
+const YARD = () => [
+      BR("\"Ezekiel's briar? Pink, if it's anything, and it bites. He'd sooner you took a tooth.\""),
+      N("He walks you round to the wall anyway, to be sure, and points at it with his glasses. Hips and hooked thorns. Not a yellow thing on it."),
+      { flag: "q_ashton_g_yard" }, { time: 10 }];
 scene("q_ashton_bray", { steps: [
   BR("\"Yellow roses?\" He takes off his half-moon glasses and polishes them on his cassock, which makes them worse. \"You've the wrong man. Ask me about a Swell to Great coupler.\""),
   BR("\"Where were you thinking of looking?\""),
   { label: "guess" },
   { choice: [
-    OPT("\"The churchyard wall. Tinka said people bring flowers up.\"", [
-      BR("\"Ezekiel's briar? Pink, if it's anything, and it bites. He'd sooner you took a tooth.\""),
-      N("He walks you round to the wall anyway, to be sure, and points at it with his glasses. Hips and hooked thorns. Not a yellow thing on it."),
-      { flag: "q_ashton_g_yard" }, { time: 10 }], { when: NF("q_ashton_g_yard"), hint: "Guess", goto: "guess" }),
+// Tinkas Rat nur, wenn Rowan ihn gehört hat
+    OPT("\"The churchyard wall. Tinka said people bring flowers up.\"", YARD(), { when: AND(NF("q_ashton_g_yard"), HASCLUE(2)), hint: "Guess", goto: "guess" }),
+    OPT("\"The churchyard wall? People bring flowers up there.\"", YARD(), { when: AND(NF("q_ashton_g_yard"), NOT(HASCLUE(2))), hint: "Guess", goto: "guess" }),
     OPT("\"The window boxes on Main Street.\"", [
       BR("\"The council's geraniums? Red as a fire engine, and they'd want a form filled in.\""),
       N("You walk down the hill to check anyway. Geraniums, red, and a form-shaped silence from the window above. You walk back up."),
@@ -326,8 +329,9 @@ scene("q_ashton_dare", { steps: [
   { when: (s) => (V(s, "q_ashton_dare_no") || 0) > 0, jump: "again" },
   AS("\"Vance. Tinka tells me, and Tinka tells me everything, it's included in the account, that you've been in the Maison asking after yellow roses.\"", { when: (s) => V(s, "q_ashton_src") === "boutique" }),
   IF((s) => V(s, "q_ashton_src") === "boutique", LEARN("tinka_x_ashton_account")),
-  AS("\"Vance. A small barefoot person sold me a piece of news this morning, for a lemon sherbet. You, in the vicar's garden, on your knees, with a trowel and a rose.\"", { when: (s) => V(s, "q_ashton_src") !== "boutique" }),
+  AS("\"Vance. A small barefoot person sold me a piece of news, for a lemon sherbet. You, in the vicar's garden, on your knees, with a trowel and a rose.\"", { when: (s) => V(s, "q_ashton_src") !== "boutique" }),
   AS("\"Yellow. Somebody on this island is about to be given a yellow rose, and it isn't me who's giving it, which has never happened before.\""),
+  AS("\"Charm is the only currency I've ever had, Vance, and on this island I print it in roses. If somebody else has started minting their own, I'd like to see whose face is on the coin.\""),
   AS("\"Who is it for?\""),
   { choice: [
     OPT("\"None of your business.\"", [AS("\"Everything is my business. I simply don't charge for it.\"")]),
@@ -384,7 +388,9 @@ scene("q_ashton_rose", {
     N("The Little Theater, empty, the house lights half up. Ashton is alone on the stage with the week's last rose, walking through a scene nobody has cast him in.", { when: (s) => V(s, "q_ashton_alone") === 1 }),
     N("The Little Theater isn't empty; somebody's moving about in the wings. Ashton sees the paper in your hand and takes you out through the stage door onto the back steps, where there's nobody but a gull.", { when: (s) => V(s, "q_ashton_alone") !== 1 }),
     { when: TOLD, jump: "told" },
-    AS("\"Vance! Is that a rose? You've finally done it. Who's the lucky—\""),
+    AS("\"Vance! Is that a rose? You've finally done it. Who's the lucky—\"", { when: NOT(OR(F("q_ashton_dare_won"), F("q_ashton_dare_off"))) }),
+    AS("\"Vance! Is that the rose? I've been enormously dignified about it for days, and you've no idea what it's cost me. Who's the lucky—\"", { when: F("q_ashton_dare_won") }),
+    AS("\"Vance! Is that the rose? I've been dying of curiosity in public for days, and nobody came. Who's the lucky—\"", { when: AND(F("q_ashton_dare_off"), NF("q_ashton_dare_won")) }),
     N("You hold it out to him."),
     N("He looks at it. He looks at you. The rest of the line doesn't come."),
     AS("\"…Me?\""),
@@ -525,10 +531,15 @@ OPTS.hedda = [
 OPTS.bray = [
   { text: "\"Do you know where I'd find yellow roses up here?\"", when: AND(AT_STAGE(1), (s) => CLUES(s) >= 2),
     steps: [ME("\"Do you know where I'd find yellow roses up here?\""), { scene: "q_ashton_bray" }] },
+  { text: "\"About your garden…\"", when: AT_STAGE(2),
+    steps: [ME("\"About your garden…\""),
+      BR("\"Still there. So's the gate, and the string, and the prayer. Go on in whenever you like; the roses won't mind, and I won't notice.\""),
+      { talk: true, time: 1 }] },
   { text: "\"How's my rose doing?\"", when: AT_STAGE(3),
     steps: [ME("\"How's my rose doing?\""),
       BR("\"It's out! Go on, before the cat has opinions about it.\"", { when: (s) => VG.open(s) }),
-      BR("\"Sitting on the wall like a choirboy waiting for his solo. I gave it the dregs of my tea; I hope that was allowed.\"", { when: (s) => !VG.open(s) && VG.bud(s) === 1 }),
+      BR("\"Sitting on the wall like a choirboy waiting for his solo. I gave it the dregs of my tea; I hope that was allowed.\"", { when: (s) => !VG.open(s) && VG.bud(s) === 1 && s.day % 2 === 0 }),
+      BR("\"Still green. I told it it's on in six minutes, which is what I tell the choir, and it's had about the same effect.\"", { when: (s) => !VG.open(s) && VG.bud(s) === 1 && s.day % 2 === 1 }),
       BR("\"There's a bit of color in it now. Yellow, I'd say, if you made me say.\"", { when: (s) => !VG.open(s) && VG.bud(s) === 2 }),
       { talk: true, time: 1 }] }
 ];

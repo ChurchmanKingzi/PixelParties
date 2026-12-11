@@ -1298,8 +1298,8 @@ scene("amb_ashton", {
     { say: "ashton", text: "\"Ashton Beaumont-Lyle, at your service, and at nobody else's until noon.\"" },
     { jump: "go" },
     { label: "town" },
-    { text: "Ashton has the café's outside table and a paper cone of roses, and he's taking the thorns off them one at a time with a little silver knife. They go into his saucer.", when: (s) => s.day % 2 === 0 },
-    Object.assign(LEARN("ashton_2"), { when: (s) => s.day % 2 === 0 }),
+    { text: "Ashton has the café's outside table and a paper cone of roses, and he's taking the thorns off them one at a time with a little silver knife. They go into his saucer.", when: (s) => s.day % 2 === 0 && !STORY.quest.done(s, "ashton") },
+    Object.assign(LEARN("ashton_2"), { when: (s) => s.day % 2 === 0 && !STORY.quest.done(s, "ashton") }),   // nach „A Yellow Rose“ hat Rowan das Messer (71-q-ashton.js)
     { say: "ashton", text: "\"The café does a coffee that makes you forgive the island for having no proper tailor. Two of them, and you forgive the sea.\"" },
     { jump: "out" },
     { label: "theater" },

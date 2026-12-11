@@ -30,7 +30,7 @@ Nell als Botin mit eigenem Vorteil; schnell, barfuß, weg.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~76 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_ashton_nell_news` — 71-q-ashton.js:305 · ~76 Wörter
+- `q_ashton_nell_news` — 71-q-ashton.js:308 · ~76 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_ashton_nell_harbor` → `q_ashton_nell_news` 08:00–17:45

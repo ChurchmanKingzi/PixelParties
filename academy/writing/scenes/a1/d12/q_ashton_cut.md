@@ -31,7 +31,7 @@ Ein kleiner stiller Höhepunkt; keine Musik, nur Handgriffe.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~136 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_ashton_cut` — 71-q-ashton.js:290 · ~136 Wörter
+- `q_ashton_cut` — 71-q-ashton.js:293 · ~136 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

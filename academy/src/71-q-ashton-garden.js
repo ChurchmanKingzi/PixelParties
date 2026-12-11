@@ -7,9 +7,10 @@
 // Gesprächsoption bei Reverend Bray („Is that your garden, behind the vicarage?“). Story-Dateien müssen diese Datei NICHT lesen.
 //
 // WAS HIER LEBT
-//   · Der Garten (Außenkarte „Church Hill“, nördlich hinter dem Pfarrhaus, Tor bei Kachel 63/13): hinten die Mauer nach Süden mit
-//     dem alten gelben Kletterer (fast ohne Dornen), in der Mitte ein Eisenbogen mit einem verwilderten roten Rambler, am Tor ein
-//     Hundsrosen-Gestrüpp mit Hagebutten, vorn die niedrige Mauer mit dem Holztor, mit Gartenschnur zugebunden.
+//   · Der Garten (Außenkarte „Church Hill“, nördlich hinter dem Pfarrhaus, Kacheln 63–68 × 8–11, gesperrt; Tor links vorn bei Kachel
+//     64/12, der Baum hinter dem Pfarrhaus steht davor): hinten die Mauer nach Süden mit dem alten gelben Kletterer (fast ohne Dornen),
+//     in der Mitte ein Eisenbogen mit einem verwilderten roten Rambler, gleich innen am Tor ein Hundsrosen-Gestrüpp mit Hagebutten,
+//     vorn die niedrige Mauer mit dem Holztor, mit Gartenschnur zugebunden.
 //   · Der Topf (nur in und nach der Quest): ein Tontopf auf der Mauerkrone hinten, darin ein bewurzelter Absenker mit einer Knospe.
 //     Blüte nach Sonne: jeden Morgen zählt das Modul, ob der Vortag mittags klar war (STORY.weather.at(Tag, 12:00) === "clear");
 //     nach drei solchen Tagen ist die Knospe am Morgen offen, spätestens am sechsten Tag nach dem Eintopfen (Annahme, OPEN O-163).
@@ -31,7 +32,7 @@
 const cur = (s) => s || (typeof S !== "undefined" ? S : null);
 const peek = (s) => { s = cur(s); return (s && s.vars && s.vars.vg) || {}; };
 const VG = (s) => { s.vars = s.vars || {}; return s.vars.vg || (s.vars.vg = {}); };
-const GATE = { map: "church_hill", tx: 63, ty: 13, lid: "w_church" };
+const GATE = { map: "church_hill", tx: 64, ty: 12, lid: "w_church" };
 const NEED_SUN = 3, MAX_WAIT = 6, FLOWER_DAYS = 21;
 const CLAIMS = [];
 // War Tag d mittags klar? (ohne Wetter-Baustein, z. B. in den Prüfwerkzeugen: ja)
@@ -108,9 +109,8 @@ const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; 
 const DAY = { k: "#141414", c: "#b9b9b9", s: "#7f7f7f", S: "#a8a8a8", m: "#535353", g: "#2f4e1d", G: "#3a5a25", L: "#5b9438",
   b: "#80bf59", y: "#f8ca21", Y: "#ffe469", r: "#a60f39", R: "#6a1c14", h: "#c80000", i: "#3e3e51", w: "#784437", W: "#b06746", t: "#e0c085",
   p: "#8e503a", P: "#c7855b", d: "#6b4a2a", n: "#5b9438", N: "#80bf59" };
-const DUSK = { k: "#08060c", c: "#7f7f7f", s: "#535353", S: "#686868", m: "#3e3e51", g: "#18300a", G: "#2f4e1d", L: "#3a5a25",
-  b: "#5b9438", y: "#c79e05", Y: "#d1a148", r: "#710122", R: "#3a2412", h: "#8b0d0d", i: "#282834", w: "#5a341a", W: "#784437", t: "#a89370",
-  p: "#68332a", P: "#8e503a", d: "#4a2a10", n: "#3a5a25", N: "#5b9438" };
+// Dämmerung: die Karte malt Laub und Wiese in der Dämmerung fast wie am Tag (Bäume daneben); nur Steine und Holz eine Stufe dunkler
+const DUSK = Object.assign({}, DAY, { c: "#a8a8a8", S: "#7f7f7f", s: "#686868", w: "#5a341a", W: "#784437", t: "#a89370" });
 const NIGHT = { k: "#08060c", c: "#3e3e51", s: "#282834", S: "#323232", m: "#12101f", g: "#0a1a04", G: "#18300a", L: "#1a4128",
   b: "#2f4e1d", y: "#72541d", Y: "#8b5b04", r: "#4b1021", R: "#27180c", h: "#4b1021", i: "#12101f", w: "#311402", W: "#3a2412", t: "#535353",
   p: "#4a2a10", P: "#68332a", d: "#27180c", n: "#18300a", N: "#2f4e1d" };
@@ -132,14 +132,15 @@ function blob(f, E, x0, y0, x1, y1, k) {
 }
 const CLIMB = [[13, 10, 9, 7], [27, 9, 9, 7], [41, 11, 8, 6], [55, 9, 9, 7], [66, 12, 6, 5]];
 const ARCH = [[40, 21, 8, 4], [34, 27, 3, 6], [46, 27, 3, 6]];
-const BRIAR = [[16, 40, 9, 6], [22, 35, 5, 4], [10, 36, 4, 3]];
+const BRIAR = [[66, 39, 8, 6], [60, 34, 4, 3], [71, 34, 3, 3]];
 function paint(c, C, bloom, bud) {
   const g = c.getContext("2d"); g.clearRect(0, 0, GW, GH);
-  const f = (x, y, w, h, k) => { if (!C[k]) return; g.fillStyle = C[k]; g.fillRect(x, y, w, h); };
+  // gespiegelt gezeichnet (Tor links vorn, Topf links hinten): die Koordinaten unten zählen von rechts
+  const f = (x, y, w, h, k) => { if (!C[k]) return; g.fillStyle = C[k]; g.fillRect(GW - x - w, y, w, h); };
   // Boden im Garten: Gras, vereinzelt hellere Halme, ein paar Erdflecken
   f(3, 19, GW - 6, 29, "n");
   for (let y = 19; y < 48; y++) for (let x = 3; x < 77; x++) if (hsh(x, y, 1) % 13 === 0) { f(x, y, 1, 1, "N"); f(x, y - 1, 1, 1, "N"); }
-  for (const [x, y, w] of [[29, 42, 6], [50, 25, 5], [60, 38, 7], [68, 30, 4]]) { f(x, y, w, 2, "d"); f(x + 1, y + 2, w - 2, 1, "d"); }
+  for (const [x, y, w] of [[29, 42, 6], [50, 25, 5], [12, 38, 7], [20, 30, 4]]) { f(x, y, w, 2, "d"); f(x + 1, y + 2, w - 2, 1, "d"); }
   // Hintere Mauer (nach Süden): Krone und Steinlagen
   f(0, 5, GW, 15, "k"); f(1, 6, GW - 2, 3, "c");
   for (let row = 0; row < 3; row++) {
@@ -160,9 +161,9 @@ function paint(c, C, bloom, bud) {
   f(35, 24, 1, 17, "i"); f(45, 24, 1, 17, "i"); f(34, 40, 3, 1, "k"); f(44, 40, 3, 1, "k");
   blob(f, ARCH, 28, 15, 52, 36, 7);
   f(41, 19, 2, 2, "r"); f(41, 19, 1, 1, "h"); f(33, 25, 2, 2, "R");
-  // Hundsrose am Tor: Klumpen mit Hagebutten
-  blob(f, BRIAR, 3, 28, 28, 48, 11);
-  for (const [x, y] of [[10, 37], [14, 36], [19, 37], [22, 40], [12, 42], [17, 43], [24, 34]]) { f(x, y, 1, 2, "h"); }
+  // Hundsrose gleich innen am Tor: Klumpen mit Hagebutten
+  blob(f, BRIAR, 54, 28, 76, 47, 11);
+  for (const [x, y] of [[61, 34], [64, 37], [68, 36], [71, 33], [62, 41], [67, 42], [72, 39]]) { f(x, y, 1, 2, "h"); }
   // Vordere Mauer mit dem Holztor (zugebunden)
   f(0, 47, GW, 13, "k"); f(1, 48, GW - 2, 3, "c");
   for (let row = 0; row < 2; row++) {
@@ -174,7 +175,7 @@ function paint(c, C, bloom, bud) {
   for (let x = 53; x < 65; x += 3) { f(x, 46, 2, 13, "w"); f(x, 46, 1, 13, "W"); }
   f(53, 49, 12, 1, "w"); f(53, 55, 12, 1, "w");
   f(65, 50, 1, 3, "t"); f(66, 51, 1, 1, "t");
-  // Der Topf auf der Mauerkrone (rechts hinten)
+  // Der Topf auf der Mauerkrone (im Bild links hinten)
   if (bud) {
     const px = 66, py = 2;
     f(px - 1, py + 3, 9, 6, "k"); f(px, py + 4, 7, 4, "p"); f(px, py + 4, 7, 1, "P"); f(px + 1, py + 8, 5, 1, "k");
@@ -202,8 +203,15 @@ const redraw = () => {
   const meta = (c) => [0, 0, GW, GH, 0, 0, 0, 0, GW >> 1, null, null, c];
   const i = D.names.length; D.names.push("vicarage_garden"); D.ometa.push(meta(cv.day));
   if (D.ometaP) for (const [p, c] of [[0, cv.day], [1, cv.day], [3, cv.dusk], [4, cv.night]]) if (D.ometaP[p]) D.ometaP[p][i] = meta(c);
-  // Wiese hinter dem Pfarrhaus: das Tor (Bildspalte 59) genau über der Stelle (Kachel 63/13), Fuß der Vordermauer auf Zeile 12
-  m.objs.push([i, GATE.tx * 16 + 8 - 59 + (GW >> 1), 13 * 16 - 4]);
+  // Wiese hinter dem Pfarrhaus: das Tor (Bildspalte 20, gespiegelt) genau über der Stelle (Kachel 64/12), Fuß der Vordermauer unten
+  // in Zeile 11 (der Baum hinter dem Pfarrhaus, Fuß 1080/240, Krone ab y 184, steht davor und deckt nichts zu)
+  const left = GATE.tx * 16 + 8 - 20, base = GATE.ty * 16 - 8;
+  m.objs.push([i, left + (GW >> 1), base]);
+  // Mauern und Garten sperren (Kacheln unter dem Bild ab der Hinterkante, Zeilen 8–11): Rowan geht nur durchs Tor, in den Szenen
+  const str = typeof m.block === "string", B = str ? Uint8Array.from(atob(m.block), (ch) => ch.charCodeAt(0)) : Uint8Array.from(m.block);
+  for (let ty = Math.floor((base - GH + 8) / 16); ty <= Math.floor((base - 1) / 16); ty++)
+    for (let tx = Math.floor(left / 16); tx <= Math.floor((left + GW - 1) / 16); tx++) B[ty * m.w + tx] = 1;
+  if (str) { let t = ""; for (let k = 0; k < B.length; k++) t += String.fromCharCode(B[k]); m.block = btoa(t); } else m.block = B;
   return D;
 });
 setInterval(() => { try { redraw(); } catch (e) {} }, 1000);
