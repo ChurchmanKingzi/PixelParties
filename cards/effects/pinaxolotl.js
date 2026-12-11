@@ -31,7 +31,7 @@
 const { hasCardType, baseCardName, isArtifactCreature, hasNumericCreatureLevel } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { eligibleSummonZones, sofortAusHandBeschwoeren } = require('./_summon-eligibility');
-const { skipIfSearchBlocked } = require('./_search-shared');
+const { skipIfSearchBlocked, searchBlocked } = require('./_search-shared');
 
 const CARD_NAME = 'Pinaxolotl';
 const BLASEN_MS = 700;      // Länge von `pinaxolotl_bubbles` im Client
@@ -78,7 +78,18 @@ module.exports = {
 
   activeIn: ['support'],
 
-  cpuMeta: { onDeathBenefit: 14 },
+  cpuMeta: {
+    onDeathBenefit: 14,
+    preferDead: true,   // will sterben: der Tod holt eine Creature (Spielgestalter 11.12.2026)
+    /** Tod nützt (`_cpu-eigenschaden.js`): eine Creature außer Pinaxolotl liegt im Deck und die Suche ist frei. */
+    todNuetzt(engine, inst) {
+      if (!inst || inst.counters?.negated || inst.counters?.nulled) return false;
+      const pi = inst.controller ?? inst.owner;
+      const ps = engine.gs.players[pi];
+      if (!ps || ps.handLocked || searchBlocked(engine, pi)) return false;
+      return deckCreatures(engine, pi).length > 0;
+    },
+  },
 
   hooks: {
     onCreatureDeath: async (ctx) => {

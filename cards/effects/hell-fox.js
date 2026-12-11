@@ -35,6 +35,8 @@
 
 const CARD_NAME = 'Hell Fox';
 
+const { searchBlocked } = require('./_search-shared');
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -59,6 +61,16 @@ module.exports = {
   // and the CPU brain picks them up automatically.
   cpuMeta: {
     onDeathBenefit: 12,
+    // Der Fuchs WILL sterben — sein Tod ist sein ganzer Inhalt (Spielgestalter 11.12.2026). Keine Heilung/Rettung.
+    preferDead: true,
+    /** Tod nützt (CPU verteilt Schaden auf eigene Ziele, `_cpu-eigenschaden.js`): eine freie Suche, solange das Deck etwas hergibt. */
+    todNuetzt(engine, inst) {
+      if (!inst || inst.counters?.negated || inst.counters?.nulled) return false;
+      const pi = inst.controller ?? inst.owner;
+      const ps = engine.gs.players[pi];
+      if (!ps || ps.handLocked || (ps.mainDeck || []).length === 0) return false;
+      return !searchBlocked(engine, pi);
+    },
   },
 
   // ★★ v1134: „delete it" — die Karte loescht sich bei ihrem Tod

@@ -62,6 +62,21 @@ module.exports = {
   // Der Tod erwischt oft Undurdle UND seinen Helden im selben Schlag.
   bypassDeadHeroFilter: true,
 
+  cpuMeta: {
+    preferDead: true,   // will sterben: der Tod holt eine Creature aus der Ablage auf den Platz (Spielgestalter 11.12.2026)
+    /** Tod nützt (CPU verteilt Schaden auf eigene Ziele, `_cpu-eigenschaden.js`): eine passende Creature liegt in der Ablage. */
+    todNuetzt(engine, inst) {
+      if (!inst || inst.counters?.negated || inst.counters?.nulled) return false;
+      const pi = inst.controller ?? inst.owner;
+      const ps = engine.gs.players[pi];
+      if (!ps || ps.summonLocked) return false;
+      try {
+        const feld = engine.physicalSide(inst);
+        return kandidaten(engine, pi, feld, inst.heroIdx, levelDeckel(engine, feld, inst.heroIdx)).length > 0;
+      } catch { return false; }
+    },
+  },
+
   // CPU: eine kostenlose Wiederbelebung — Bestaetigungen immer bejahen.
   cpuResponse(engine, kind, promptData) {
     if (kind === 'generic' && promptData?.type === 'confirm') return { confirmed: true };

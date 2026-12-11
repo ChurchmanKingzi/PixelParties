@@ -133,3 +133,33 @@ test('Phoenix-Leitplanke überlässt erzwungene Schadenswahlen der allgemeinen R
   const ziele = [...heldenZiele(e), ph];
   assert.equal(Leitplanken.zielAnpassen(e, 0, { validTargets: ziele, config: sturm(1) }, [ph.id]), undefined);
 });
+
+test('Kreaturen, die sterben WOLLEN, wählt Gathering Storm zuerst (Hell Fox, Exploding Skull, Pinaxolotl, Ghoul Guard …)', () => {
+  // Spielgestalter 11.12.2026: Hell Fox wurde nie gewählt — sein kleiner Todesnutzen (12) lag unter seinem Brettwert.
+  for (const name of ['Hell Fox', 'Exploding Skull', 'Pinaxolotl', 'Ghoul Guard', 'Explosive Drone']) {
+    const e = attrappe({ deck: ['Frolake', DOG] });
+    const hund = kreatur(e, DOG, 1, 0);
+    const k = kreatur(e, name, 0, 0);
+    assert.deepEqual(EigenSchaden.wahl(e, 0, [...heldenZiele(e), hund, k], sturm(1)), [k.id], name);
+  }
+  // Ohne Nutzen kein Vorrang: leeres Deck (Hell Fox), keine Creature im Deck (Pinaxolotl), eigene Quelle (Explosive Drone).
+  const leer = attrappe({ deck: [] });
+  const fuchs = kreatur(leer, 'Hell Fox', 0, 0);
+  assert.equal(EigenSchaden.bewerteZiel(leer, 0, fuchs, 70, EigenSchaden.quelleAus(leer, 0, sturm())).stufe, 3);
+  const ohne = attrappe({ deck: ['Leadership'] });
+  const axo = kreatur(ohne, 'Pinaxolotl', 0, 0);
+  assert.equal(EigenSchaden.bewerteZiel(ohne, 0, axo, 70, EigenSchaden.quelleAus(ohne, 0, sturm())).stufe, 3);
+  const d = attrappe();
+  const drohne = kreatur(d, 'Explosive Drone', 0, 0);
+  assert.equal(EigenSchaden.bewerteZiel(d, 0, drohne, 70, EigenSchaden.quelleAus(d, 0, { title: 'Fire Bolts — Recoil', damage: 70, selfDamage: true })).stufe, 3);
+});
+
+test('Dragonegg will nur in der eigenen Runde sterben', () => {
+  const e = attrappe();
+  const ei = kreatur(e, 'Shimmering Dragonegg', 0, 0);
+  const q = EigenSchaden.quelleAus(e, 0, sturm());
+  e.gs.activePlayer = 0;
+  assert.equal(EigenSchaden.bewerteZiel(e, 0, ei, 70, q).stufe, 0);
+  e.gs.activePlayer = 1;
+  assert.equal(EigenSchaden.bewerteZiel(e, 0, ei, 70, q).stufe, 3);
+});
