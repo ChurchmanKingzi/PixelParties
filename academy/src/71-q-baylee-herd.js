@@ -22,7 +22,8 @@
 //          drinnen). Ins Wasser und neben Baylee (drei Kacheln breit, er hält die Arme aus) geht sie nicht.
 //       3. Kommt Rowan auf eine Kachel heran (zu direkt), bricht sie aus: sie rennt geradeaus von ihm weg, bis etwas sie aufhält.
 //       4. Wird sie von Süden genau auf das dunkle Tor getrieben, scheut sie und rennt mit dem Wind (West) nach Osten.
-//       5. Ins Tor geht sie nur längs der Scheunenwand (von der Seite). Rennt sie in den Graben, holt Baylee sie heraus; läuft sie aus
+//       5. Ins Tor geht sie nur längs der Scheunenwand (von der Seite); in der Tür steht Hattie mit der Laterne (Rowan kann nicht hinein)
+//          und tritt zur Seite, wenn Lyta kommt. Rennt sie in den Graben, holt Baylee sie heraus; läuft sie aus
 //          dem Hof, trottet sie nach einer Weile zurück. Nach drei solchen Fällen oder 60 Schritten trägt Baylee sie selbst hinein,
 //          und er war schon im Graben, bevor Rowan da war (kein hartes Scheitern).
 //       Gatter (Baylee steht, wohin Rowan ihn schickt): "well" (Lücke beim Brunnen, 22/17), "cart" (Lücke beim Karren, 34/17; fängt
@@ -30,8 +31,9 @@
 //       (Steg unter Wasser, Spalte 35 von Zeile 22 bis 28 wird Graben), ab Schritt 24 liegt ein umgewehtes Gatter vor der Scheune
 //       (25–27/18). Lösbar mit jedem Gatter (kürzester Weg 20 Schritte, im Bogen); geradeaus von Süden geht es nur mit "cart".
 //   · Ton (CLAUDE.md, Ton-Regel): Ast (heavy_impact + weather_thunder), Flut/Überlaufen (elem_water, tief), Pferch und Gatter
-//     (pull_crack + placement), schlagende Läden (placement, nur in Hörweite auf der Karte, höchstens alle 0,9 s), im Treiben Lytas
-//     Galopp (footstep, hoch; einfache Schritte beider spielt die Engine in cutWalk), Ausbrechen (elem_wind), Graben (elem_water), Tor zu (heavy_impact, tief).
+//     (pull_crack + placement), schlagende Läden (placement, nur in Hörweite auf der Karte, höchstens alle 0,9 s), im Treiben: Schritte
+//     von Rowan, Lyta (auch im Galopp), Hattie und Baylee spielt die Engine in cutWalk (kein zweiter Ton darüber), Ausbrechen (elem_wind),
+//     Graben (elem_water), Tor zu (heavy_impact, tief), Anstoßen an Wand/Wasser/Kalb (ui_error, leise).
 //     Bewusst stumm: picken­de Hühner, Lytas Schwanz und das stehende Flutwasser (kleine Leerlauf-Bewegungen ohne Ortswechsel).
 //
 // SCHNITTSTELLE (STORY.herd)
@@ -47,7 +49,8 @@
 //                              fehlen drei Tage, Ast liegt bis zum Mittag, Pferch ab morgen geflickt)
 //   night(s) · done(s, k) · fell(s, k) · hay(s) · lyta(s) · missing(s) (fehlende Hühner) · result(s) (letztes Treiben:
 //                              { won, ditch, out, moves, late, gate })
-//   play(CUT, s, { gate })     im fx-Schritt: das Treiben; Promise mit dem Ergebnis (auch in result)
+//   play(CUT, s, { gate })     im fx-Schritt: das Treiben; Promise mit dem Ergebnis (auch in result). Steuerung: Pfeiltasten/WASD,
+//                              die Pfeile im Kasten unten oder Tippen/Klicken auf die Karte (ein Feld in Richtung des Tippens)
 //   setGate(s, id)             Schritt-Hilfe: Gatter vormerken (vars.hd.gate)
 // SPIELSTAND (nur hier geschrieben): s.vars.hd = { night, done, fell, hay, lyta, after, gate, res }.
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -164,7 +167,8 @@ function calfMove(R, C, G, t) {
 }
 function rowanOk(n, C, G, t) {
   const w = worldAt(t);
-  return !(w.wall(n[0], n[1]) || w.ditch(n[0], n[1]) || (n[0] === G[0] && n[1] === G[1]) || (n[0] === C[0] && n[1] === C[1]))
+  // Rowan nicht aufs Kalb, nicht auf Baylees Platz und nicht in die Tür (dort hält Hattie mit der Laterne)
+  return !(w.wall(n[0], n[1]) || w.ditch(n[0], n[1]) || (n[0] === G[0] && n[1] === G[1]) || (n[0] === C[0] && n[1] === C[1]) || (n[0] === DOOR[0] && n[1] === DOOR[1]))
     && n[0] >= 19 && n[0] <= 37 && n[1] >= 17 && n[1] <= 30;
 }
 STORY.herd.rules = { calfMove, rowanOk, worldAt, DOOR, C0, R0, REG, GATES, setBase: (b) => { BASE = b; } };
@@ -456,10 +460,11 @@ async function play(CUT, s, o) {
   let calfMoving = false;
   const calfSprite = () => calfMoving ? calfSprites[1 + ((performance.now() / 120) | 0) % 2] : calfSprites[0];
   try {
-    await CUT.start({ map: "fields", at: R, actors: [{ id: "baylee", at: G }, { id: "hattie", at: [28, 16] }], cam: [29, 20] });
+    // Hattie hält die Scheunentür (in der Tür, vor dem Scheunenbild, damit man sie sieht); Kamera so, dass Tür und Hof ganz im Bild sind
+    await CUT.start({ map: "fields", at: R, actors: [{ id: "baylee", at: G }, { id: "hattie", at: DOOR }], cam: [29, 19] });
     CMAP.cutAdd([{ id: "lyta", name: "", sprite: calfSprite, at: C, map: "fields" }]);
-    CMAP.cutPlace([{ id: "lyta", at: C, face: -1 }, { id: "hattie", at: [28, 16], face: 1 }]);
-    CMAP.cutAnchor("rowan"); await CMAP.cutCam([29, 20], { snap: true });
+    CMAP.cutPlace([{ id: "lyta", at: C, face: -1 }, { id: "hattie", at: DOOR, face: 1 }]);
+    CMAP.cutAnchor("rowan"); await CMAP.cutCam([29, 19], { snap: true });
     if (box) box.style.visibility = "hidden";
     const ui = panel(); document.body.append(ui);
     const SAY = (who, t) => ui.say(who, t);
@@ -489,16 +494,19 @@ async function play(CUT, s, o) {
           const r = calfMove(R, C, G, res.moves);
           if (r.res !== "stay") {
             const path = r.path || [r.C], fast = r.res === "bolt" || r.res === "ditch" || r.why === "balk" || r.why === "close" || r.res === "out" && path.length > 1;
-            if (fast) { snd("elem_wind", 0.3, 1.4); if (r.why === "balk") { res.balk++; SAY("", "Straight at the black doorway she won't go. She shies, and runs with the wind."); } else if (r.why === "close") SAY("BAYLEE", "\"Slow.\""); }
+            if (fast) { snd("elem_wind", 0.3, 1.4); if (r.why === "balk") { res.balk++; SAY("", "Straight at the black doorway she won't go. She shies, and runs with the wind. From his gap, Baylee: \"Easy.\""); } else if (r.why === "close") SAY("BAYLEE", "\"Slow.\""); }
+            // ins Tor: Hattie tritt mit der Laterne zur anderen Seite, dann geht Lyta an ihr vorbei hinein
+            if (r.res === "win") { const side = C[0] < DOOR[0] ? [DOOR[0] + 1, DOOR[1]] : [DOOR[0] - 1, DOOR[1]]; await walkTo("hattie", side, 2); CMAP.cutFace("hattie", C[0] < DOOR[0] ? -1 : 1); }
             calfMoving = true;
-            for (const p of path) { if (fast) snd("footstep", 0.22, 1.9); CMAP.cutFace("lyta", p[0] < C[0] ? -1 : p[0] > C[0] ? 1 : 0); await walkTo("lyta", p, fast ? 4 : 2); C = p; }
+            // Lytas Schritte (auch im Galopp) spielt die Engine in cutWalk; der Ausbruch selbst hat oben seinen Ton (elem_wind)
+            for (const p of path) { CMAP.cutFace("lyta", p[0] < C[0] ? -1 : p[0] > C[0] ? 1 : 0); await walkTo("lyta", p, fast ? 4 : 2); C = p; }
             calfMoving = false; C = r.C;
             if (r.res === "win") {
-              snd("heavy_impact", 0.4, 0.6, 350); await walkTo("lyta", [28, 16], 2); CMAP.cutRemove(["lyta"]);
+              await walkTo("lyta", [DOOR[0], DOOR[1] - 1], 2); CMAP.cutRemove(["lyta"]);
+              await walkTo("hattie", DOOR, 2); snd("heavy_impact", 0.4, 0.6);
               SAY("", "Along the wall, past the lantern, and in. Hattie gets the door to behind her."); res.won = true; finished = true; await wait(900); resolve(); return;
             }
             if (r.res === "ditch" || r.res === "out") { if (await reset(r.res)) { res.late = true; finished = true; resolve(); return; } }
-            else if (r.why === "balk" && r.res === "bolt") SAY("BAYLEE", "\"Easy.\"");
           }
           if (res.moves >= MAX_MOVES) { res.late = true; finished = true; resolve(); return; }
         } catch (e) { console.error("[herd]", e); }
@@ -508,7 +516,21 @@ async function play(CUT, s, o) {
       const key = (e) => { const k = e.key; const m = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0], W: [0, -1], S: [0, 1], A: [-1, 0], D: [1, 0] }[k];
         if (!m) return; e.preventDefault(); e.stopPropagation(); go(m[0], m[1]); };
       document.addEventListener("keydown", key, true);
-      ui.cleanup = () => document.removeEventListener("keydown", key, true);
+      // Maus und Touch: Tippen auf die Karte macht einen Schritt in die Richtung des angetippten Felds (die längere Achse zuerst);
+      // die Pfeile im Kasten unten gehen ebenso
+      const tap = (e) => {
+        try {
+          if (ui.contains(e.target) || (e.target.closest && e.target.closest("button, a, input, select, textarea"))) return;
+          const root = document.getElementById("mapRoot"), cv = root && root.querySelector(".cm-view"); if (!cv || !CMAP.camNow) return;
+          const r = cv.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+          const sc = r.width / cv.width, cam = CMAP.camNow, tx = Math.floor(((e.clientX - r.left) / sc + cam.x) / T), ty = Math.floor(((e.clientY - r.top) / sc + cam.y) / T);
+          const dx = tx - R[0], dy = ty - R[1]; if (!dx && !dy) return;
+          e.preventDefault(); e.stopPropagation();
+          if (Math.abs(dx) >= Math.abs(dy)) go(Math.sign(dx), 0); else go(0, Math.sign(dy));
+        } catch (err) {}
+      };
+      document.addEventListener("pointerdown", tap, true);
+      ui.cleanup = () => { document.removeEventListener("keydown", key, true); document.removeEventListener("pointerdown", tap, true); };
       window.__ppHerd = { go, state: () => ({ R: R.slice(), C: C.slice(), moves: res.moves, falls, gate: gate.id }) };
     });
     await endP;

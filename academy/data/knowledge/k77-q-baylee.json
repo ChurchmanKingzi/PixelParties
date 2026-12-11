@@ -6,11 +6,11 @@
    "deep": false,
    "text": "He reads the weather off the sky like a newspaper (mares' tails, a ring round the sun) and names the day a storm will come, days ahead. Hattie Tuttle would bet her farm on his nose."
   },
-  "hattie_x_baylee_saturdays": {
+  "hattie_x_baylee_gate": {
    "who": "hattie",
    "cat": "relation",
    "deep": false,
-   "text": "Baylee turned up at her gate one Saturday at five in the morning and asked if she wanted the milking done. 'Who's asking?' 'Baylee.' That was the whole interview; he has come up on Saturdays ever since."
+   "text": "Baylee turned up at her gate at five in the morning in his first week on the island and asked if she wanted any help with the hay. 'Who's asking?' 'Baylee.' That was the whole interview."
   },
   "hattie_x_lyta": {
    "who": "hattie",
@@ -34,7 +34,7 @@
    "who": "baylee",
    "cat": "event",
    "deep": false,
-   "text": "On the night of the storm he went into Hattie's flooded ditch alone, in the dark, after her calf Lyta, before Rowan got there. 'Water was fast. Next time, come sooner.'"
+   "text": "On the night of the storm he went into Hattie's flooded ditch alone, in the dark, after her calf Lyta, before Rowan got there. He never said a word about it; the look said next time, come sooner."
   },
   "baylee_x_plant_your_feet": {
    "who": "baylee",

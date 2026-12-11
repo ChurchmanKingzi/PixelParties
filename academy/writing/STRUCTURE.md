@@ -501,7 +501,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Morgen**
 
-- 06:30 [Before the Storm I – Mares' tails](scenes/a1/d08/q_baylee_start.md) `side` `skippable` — Morgens auf der Veranda von Bungalow 7 liest Baylee den Himmel: Federwolken, ein Ring um die Sonne. „Storm.“ – der Wochentag. Hattie Tuttles Heu liegt gemäht auf der Wiese; drei Morgen braucht es, halb fünf. Er fragt nicht, er sieht Rowan an, und Rowan sagt zu.
+- 06:30 [Before the Storm I – Mares' tails](scenes/a1/d08/q_baylee_start.md) `side` `skippable` — Morgens auf der Veranda von Bungalow 7 liest Baylee den Himmel: Federwolken, ein Ring um die Sonne. „Storm.“ – der Wochentag. Hattie Tuttles (oder, wenn Rowan sie nicht kennt: „Hattie's“) Heu liegt gemäht auf der Wiese; drei Morgen braucht es, halb fünf. Er fragt nicht, er sieht Rowan an, und Rowan sagt zu.
 ### Tag 8–26 (frei im Zeitraum)
 
 **Bewegung II „Rope“**
@@ -566,7 +566,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Morgengrauen / Mulligan Fields**
 
-- 04:30 [Before the Storm II – Drei Morgen im Heu](scenes/a1/d09/q_baylee_dawn.md) `side` `skippable` — An den drei Tagen vor dem Sturm (T−2, T−1, T) weckt Baylee Rowan um halb fünf; eine Stunde Weg bis zum Hof. Auf der Wiese hinter dem Graben die Schicht (Job „HATTIE TUTTLE'S HAY“, Stelle auf der Wiese): Schwaden wenden („Gold side up.“), Heuhaufen setzen, am Sturmmorgen einfahren. Hattie stellt sich vor, erzählt, wie Baylee an ihr Tor kam, und zeigt das Kalb Lyta; Ansel sagt am Zaun den Wind an und erwähnt die Läden an der Mühlenkappe.
+- 04:30 [Before the Storm II – Drei Morgen im Heu](scenes/a1/d09/q_baylee_dawn.md) `side` `skippable` — An den drei Tagen vor dem Sturm (T−2, T−1, T) weckt Baylee Rowan um halb fünf; eine Stunde Weg bis zum Hof (erzählt im Zimmer, danach bringt das Ereignis `ev_q_baylee_arrive` Rowan um 05:30 an die Windmühle und auf Mulligan Fields). Auf der Wiese hinter dem Graben die Schicht (Job „HATTIE TUTTLE'S HAY“, Stelle auf der Wiese): Schwaden wenden („Gold side up.“), Heuhaufen setzen, am Sturmmorgen einfahren. Hattie stellt sich vor, erzählt, wie Baylee in Rowans erster Woche an ihr Tor kam, und zeigt das Kalb Lyta; Ansel sagt am Zaun den Wind an und erwähnt die Läden an der Mühlenkappe.
 ### Tag 9–66 (frei im Zeitraum)
 
 **Morgen**
@@ -798,7 +798,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Abend / Veranda von Bungalow 7**
 
-- 19:00 [Before the Storm VI – Gigantisaur Chimera, Satz für Satz](scenes/a1/d12/q_baylee_read.md) `side` `skippable` — Abends auf der Veranda von sieben hält Baylee eine Gigantisaur Chimera unter die Lampe: „Long one.“ – „Read it with me?“ Rowan liest den Text Satz für Satz vor, ohne zu drängen; Baylee zählt die drei verschiedenen Gigantisaurs an den Fingern ab und rechnet den Schaden selbst aus. Dann liest er die Karte allein von vorn, jedes Wort.
+- 19:00 [Before the Storm VI – Gigantisaur Chimera, Satz für Satz](scenes/a1/d12/q_baylee_read.md) `side` `skippable` — Abends auf der Veranda von sieben hält Baylee eine Gigantisaur Chimera unter die Lampe: „Long one.“ Er rückt auf der Stufe, die Karte zwischen beiden. Rowan liest den Text Satz für Satz vor, ohne zu drängen; Baylee zählt die drei verschiedenen Gigantisaurs an den Fingern ab und rechnet den Schaden selbst aus. Dann liest er die Karte allein von vorn, jedes Wort.
 ### Tag 12
 
 **First Friday**

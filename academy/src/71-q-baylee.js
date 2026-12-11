@@ -7,7 +7,8 @@
 // um halb fünf, der Morgen danach), sonst erinnern Baylee, Hattie, Ansel und Edda im Gespräch. Der Sturmabend steht NICHT im Kalender:
 // ein Kalendertermin macht in weather.js das Wetter um ihn herum trocken (dryWindows).
 //
-// ZEITFENSTER (OPEN O-166): Start an Tag 8–60 morgens auf der Veranda von Bungalow 7 (06:30–09:30), nie an Tag 12, 19, 20, 26, 27, 47
+// ZEITFENSTER (OPEN O-166): Start an Tag 8–60 morgens auf der Veranda von Bungalow 7 (06:30–08:00, danach steht Baylee im
+//   Gewächshaus, 91-ambient.js; nur bei klarem oder bewölktem Himmel: die Federwolken), nie an Tag 12, 19, 20, 26, 27, 47
 //   und nicht am Morgen von baylee_dawn. Baylee ist weder Wirt noch Opfer eines Wirts (70-quests.js): keine Visitor-Fassung. Nathan
 //   kommt nicht vor.
 // DER STURMTAG T (OPEN O-167): frühester Tag ab Start+3 (bis Start+9), an dem T−2, T−1, T Schichttage sein dürfen (nicht 12, 19, 20, 26,
@@ -17,9 +18,11 @@
 //
 // FRÜH AUFSTEHEN: STORY.earlyWake (vorn eingereiht) weckt an T−2, T−1, T um 04:30 (270) und am Morgen danach (T+1, bei „Five more
 //   minutes“ noch bis T+4). Früher als 05:30 geht nur mit eigener Szene im Schlaf (pp_late_sleep): wie baylee_dawn (55d) hängt sich
-//   diese Datei hinter die Tagesüberblendung von sleep (45-days.js) und spielt q_baylee_dawn bzw. q_baylee_steps statt der Morgenzeilen;
-//   beide enden um 05:30 (330) auf dem Hof oder um 07:00 im Zimmer. Damit die Engine Rowan nach sleep nicht zurück nach Bungalow 7
-//   setzt (W.dayEnd.location), hält ein Getter (keepFarm, wie 96-terraces.js) den Hof, wenn vars.q_baylee_going == heute ist.
+//   diese Datei hinter die Tagesüberblendung von sleep (45-days.js) und spielt q_baylee_dawn bzw. q_baylee_steps statt der Morgenzeilen.
+//   Beide bleiben in Bungalow 7 (Weckruf, Wahl, Weg) und enden um 05:30 (330) oder, bei „Five more minutes“, um 07:00. Den Ortswechsel
+//   auf den Hof macht erst das Ereignis ev_q_baylee_arrive (vorn eingereiht, 05:30–06:00, vars.q_baylee_going == heute) NACH sleep:
+//   so setzt die Engine Rowan zuerst wie immer nach Bungalow 7 (W.dayEnd.location bleibt unberührt) und die Szene q_baylee_arrive
+//   bringt ihn dann auf den Hof (am Morgen danach gleich weiter in q_baylee_steps_farm).
 //
 // ABLAUF (Stufen über QUEST.stage, intern):
 //   1  q_baylee_start (Veranda, morgens): „Mares' tails.“ – „Storm. <Wochentag>.“ Hatties Heu liegt gemäht auf der Wiese östlich des
@@ -40,7 +43,7 @@
 //      wenn nicht drin), 20:20 bricht der Pferch. PHASE 2 (q_baylee_calf, nur auf dem Hof): Rowan weist Baylee ein Gatter zu (Baylee rät
 //      „Bridge.“), dann das Treiben (STORY.herd.play). Ist Rowan um 20:20 nicht auf dem Hof (oder kommt erst danach), hat Baylee das Kalb
 //      allein aus dem Graben geholt (q_baylee_calf_late). q_baylee_wrap: Hatties Küche, Heimweg, Schlaf. Stufe 3.
-//   3  q_baylee_steps (T+1, 04:30): Die Stufen vor der Scheunentür hat das Wasser gehoben. Beim Nageln rutscht Rowan; Baylee: „Plant your
+//   3  q_baylee_steps (T+1, 04:30) / q_baylee_steps_farm: Die Stufen vor der Scheunentür hat das Wasser gehoben. Beim Nageln rutscht Rowan; Baylee: „Plant your
 //      feet first. Then let the weather come.“ (der Rat, neun Wörter). Frühstück, Folgen: Hattie (Heu, Hühner, Lyta; ernste Zeile, wenn
 //      Baylee allein im Graben war), Ansel (Läden), Edda (Stöcke), Lohn (Job erledigt, SC, Karte). STORY.herd.AFTER. Stufe 4.
 //   4  q_baylee_read (abends an den Commons, T+1 … T+8): Rowan liest mit Baylee geduldig den langen Text von Gigantisaur Chimera,
@@ -50,7 +53,7 @@
 //   Graben); verpasster Morgen danach → noch bis T+4, danach endet die Quest still (QUEST.fail, q_baylee_lapsed = 3); keine Leseszene bis
 //   T+8 → still abgeschlossen (q_baylee_read_lapsed, der Skill kommt trotzdem). Sicherung: 25 Tage nach dem Start endet alles still.
 //
-// GELESEN: met_*, baylee_dawn (Var), baylee_gave_chimera, STORY.herd.*, STORY.weather.plan.
+// GELESEN: met_*, baylee_dawn (Var), baylee_gave_chimera, STORY.herd.*, STORY.weather.plan/is.
 // NEUE FLAGS: q_baylee_promised, q_baylee_refused, q_baylee_later, q_baylee_lapsed, q_baylee_lapsed_told, q_baylee_read_lapsed,
 //   q_baylee_lyta_asked; Vars q_baylee_d0, q_baylee_T, q_baylee_sh (Bits erledigter Schichten), q_baylee_no (Bits abgelehnter Weckrufe),
 //   q_baylee_woke, q_baylee_calf (1 gewonnen · 2 Baylee allein · 3 nicht da), q_baylee_ditch, q_baylee_wrap, q_baylee_after,
@@ -118,6 +121,7 @@ const WOKE = (s) => V(s, "q_baylee_woke") === s.day;
 const AT_FARM = (s) => s.location === "w_windmill";
 const AT_HOLLOW = (s) => s.location === "w_beekeeper";
 const AT_COMMONS = (s) => ["commons_room", "commons_beach", "commons_kitchen"].indexOf(s.location) >= 0;
+const SKY_OK = (s) => { try { return !STORY.weather || STORY.weather.is(s, "clear", "cloudy"); } catch (e) { return true; } };   // Federwolken sieht nur, wer Himmel hat
 // Sturmnacht
 const NIGHT = (s) => AT_STAGE(2)(s) && s.day === T_(s) && !!HQ("night", s);
 const DONE = (k) => (s) => !!HQ("done", s, k);
@@ -150,15 +154,17 @@ scene("q_baylee_start", {
     SET("q_baylee_T", (s) => pickT(s, false) || s.day + 3),
     HERD("HAY", 1),
     { show: "baylee" },
+    // Baylee sagt „about nine words a day“ (Bibel): hier höchstens 13 Wörter, der Rest ist Blick und Pause
     N("Out on the porch of seven, Baylee is standing at the rail with a mug of coffee he isn't drinking. He's looking past the reef, where the morning sky is combed with long white streaks, thin as hair."),
     BA("\"Mares' tails.\""),
     N("Around the sun, faint as breath on a window, there's a ring."),
     BA((s) => "\"Storm.\" A pause. \"" + DAYNAME(T_(s)) + ".\""),
     { choice: [
       OPT("\"How can you tell?\"", [
-        BA("\"Sky says.\" He thinks about it. \"Cows'd say too. If we had any.\""),
+        BA("\"Sky says.\""),
+        N("He seems to feel that covers it. The streaks, the ring, the way the gulls are sitting on the water instead of over it: he reads them the way other people read a headline."),
         LEARN("baylee_x_storm_nose")]),
-      OPT("\"It's perfect out. There isn't a cloud.\"", [
+      OPT("\"It's perfect out. Not a rain cloud anywhere.\"", [
         BA("\"Today.\""),
         LEARN("baylee_x_storm_nose")]),
       OPT("Stand at the rail with him and look.", [
@@ -167,16 +173,16 @@ scene("q_baylee_start", {
         AFF("baylee", 1, "Looked at the sky with me")])
     ] },
     BA("\"Hattie's hay's down.\""),
-    N("You wait. With Baylee there's usually more, if you wait."),
-    BA("\"Tuttle's. Up past the mill.\" A pause. \"Three mornings to get it in.\""),
-    BA("\"Half four.\""),
+    N("You wait. With Baylee there's usually more, if you wait. He tips his head up the island instead, past the roofs of the town, toward the fields where a windmill stands with its sails tied."),
+    N("Hattie, you gather, is whoever farms up there.", { when: NF("met_hattie") }),
+    BA("\"Three mornings.\" A pause. \"Half four.\""),
     N("He doesn't ask. He looks at you, and that's the asking."),
     { choice: [
       OPT("\"I'll be up.\"", [
         N("A nod. He drinks his coffee, finally, all of it at once."),
         AFF("baylee", 1, "Said yes to the hay without asking why")]),
       OPT("\"Half past FOUR?\"", [
-        BA("\"Cows don't sleep in.\""),
+        N("He looks at you as if half past four were simply what the morning is called."),
         N("It seems you're going. You'd have gone anyway; it's just nice to have complained.")])
     ] },
     NOTE("baylee", "Reads the sky like a newspaper. Asked you up to Hattie Tuttle's farm for three mornings at half past four, to get her hay in before the storm."),
@@ -191,13 +197,13 @@ scene("q_baylee_dawn", {
     { show: "baylee" },
     N("Half past four, and dark. Baylee is a shape at the foot of your bunk, already in his boots. He doesn't shake you. He waits until you've seen him.", { when: (s) => KOF(s) === 1 }),
     N("Half past four again. Your boots are already on the floor by the bunk, side by side, the laces loosened for you. Baylee is in the doorway against the gray.", { when: (s) => KOF(s) === 2 }),
-    N("Half past four. No stars at all this morning. The air at the shutters is warm and thick, like breath, and Baylee is looking at it instead of at you.", { when: (s) => KOF(s) === 3 }),
+    // am Sturmtag ist der Morgen noch klar (der Kalendertermin hält ihn trocken, weather.js); das Falsche ist die Luft
+    N("Half past four. The stars are out, too many of them and too bright, and the air at the shutters is warm and thick, like breath. Baylee is looking at it instead of at you.", { when: (s) => KOF(s) === 3 }),
     { choice: [
       OPT("Get up.", [SET("q_baylee_going", (s) => s.day)]),
       OPT("\"Five more minutes.\"", [
         N("He nods, as if that were a reasonable thing to want, and goes. The door doesn't make a sound behind him."), { exit: "baylee" },
         { run: (s) => { s.vars.q_baylee_no = (s.vars.q_baylee_no || 0) | (1 << KOF(s)); } },
-        { goto: "commons_room", travel: 0 },
         { run: (s) => { s.minutes = MIN(7); } },
         { end: true }])
     ] },
@@ -205,8 +211,18 @@ scene("q_baylee_dawn", {
       { when: (s) => KOF(s) === 1 }),
     N("The same hour's walk, and it's shorter the second time. A milk cart passes you on the toll bridge going the other way, and the driver lifts two fingers off the reins to Baylee, as if he were a local.", { when: (s) => KOF(s) === 2 }),
     N("You walk up fast. The palms along the lane are restless in a wind you can't feel down on the road yet, and Baylee keeps looking up.", { when: (s) => KOF(s) === 3 }),
+    // Weg bis halb sechs; auf den Hof bringt Rowan erst ev_q_baylee_arrive nach sleep (Kopf: FRÜH AUFSTEHEN)
+    { run: (s) => { s.minutes = MIN(5, 30); } }
+  ]
+});
+
+// Ankunft auf dem Hof (Ereignis nach sleep, 05:30): Schicht-Morgen auf die Karte, am Morgen danach gleich die Stufen
+scene("q_baylee_arrive", {
+  steps: [
+    SET("q_baylee_arrived", (s) => s.day),
     { goto: "w_windmill", travel: 0 },
-    { run: (s) => { s.minutes = MIN(5, 30); } },
+    { when: (s) => STG(s) === 3, scene: "q_baylee_steps_farm" },
+    { when: (s) => STG(s) === 3, end: true },
     { mapTo: ["fields", 33, 23] },
     { think: "Hattie's meadow is over the plank bridge, east of the barn.", when: (s) => KOF(s) === 1 }
   ]
@@ -217,7 +233,8 @@ scene("q_baylee_shift", {
   background: "@view",
   steps: [
     { show: ["hattie", "baylee"] },
-    HA((s) => "\"" + LNAME(s).toUpperCase() + "! Hay doesn't turn itself!\"", { when: (s) => s.minutes >= MIN(6, 15) }),
+    HA((s) => "\"" + LNAME(s).toUpperCase() + "! Hay doesn't turn itself!\"", { when: (s) => s.minutes >= MIN(6, 15) && F("met_hattie")(s) }),
+    HA("\"YOU! Baylee's one! Hay doesn't turn itself!\"", { when: (s) => s.minutes >= MIN(6, 15) && NF("met_hattie")(s) && KOF(s) !== 1 }),
     { when: (s) => KOF(s) !== 1, jump: "k23" },
     // ── 1: Schwaden wenden ──
     N("The meadow east of the ditch lies under long rows of cut grass, gray with dew. A woman in a wide straw hat and green rubber boots is already out in it, with three wooden rakes over her shoulder."),
@@ -229,8 +246,8 @@ scene("q_baylee_shift", {
     N("Baylee takes the row beside yours. He doesn't show you anything. When your swath comes over in a lump, he reaches across without stopping, turns it the rest of the way, and goes on."),
     BA("\"Gold side up.\""),
     N("By six the sun is over the caldera and the meadow steams. The rows behind you have gone from gray to green-gold."),
-    HA("\"He turned up at my gate one Saturday at five in the morning and asked did I want the milking done. I said, who's asking? He said, Baylee. That was the interview.\""),
-    LEARN("hattie_x_baylee_saturdays"),
+    HA("\"He turned up at my gate at five in the morning, your first week, and asked did I want any help with the hay. I said, who's asking? He said, Baylee. That was the interview.\""),
+    LEARN("hattie_x_baylee_gate"),
     N("On the way back over the plank bridge there's a bawl from the pen by the barn: a brown-and-white calf with her nose through the hurdles, furious about breakfast."),
     HA("\"That's Lyta. Maya's calf. My grandson named her after his best card: Little Lyta, the Amazon Princess.\" She sniffs. \"She isn't little and she isn't a princess.\"", { when: NF("q_baylee_lyta_asked") }),
     HA("\"Lyta's shouting for her breakfast. You've met Lyta.\"", { when: F("q_baylee_lyta_asked") }),
@@ -243,6 +260,8 @@ scene("q_baylee_shift", {
     { label: "k23" },
     { when: (s) => KOF(s) !== 2, jump: "k3" },
     // ── 2: Heuhaufen setzen ──
+    N("A short, sun-browned woman in a wide straw hat and green rubber boots is waiting at the plank bridge with two pitchforks.", { when: NF("met_hattie") }),
+    HA("\"Tuttle. Hattie. My hay, my meadow, my crows. You'll be Baylee's.\"", { when: NF("met_hattie") }),
     MET("hattie", "Hattie Tuttle"),
     HA("\"Baylee did your row yesterday as well as his own. Didn't say a word about it. I'm saying it.\"", { when: MISS_PREV(2) }),
     N("Today the hay is dry enough to stand. Hattie shows you how to build a haycock: fork it up round, tread the middle, pull the sides down smooth so the rain runs off the outside and the inside keeps dry."),
@@ -260,13 +279,15 @@ scene("q_baylee_shift", {
     { jump: "paid" },
     { label: "k3" },
     // ── 3: einfahren am Sturmmorgen ──
+    N("A short, sun-browned woman in a wide straw hat and green rubber boots is backing a hay cart up to the plank bridge, alone, and swearing at it.", { when: NF("met_hattie") }),
+    HA("\"Tuttle. Hattie. You'll be Baylee's. Take a shaft.\"", { when: NF("met_hattie") }),
     MET("hattie", "Hattie Tuttle"),
-    HA("\"No Vance yesterday, so he did yours. Don't do that to him twice.\"", { when: MISS_PREV(3) }),
-    N("No sun at all this morning. The sky over the caldera is the color of a bruise, the air is warm and wrong, and the crows sit in a row along the barn ridge, all facing the same way."),
+    HA("\"No Vance yesterday, so he did yours. Don't do that to him twice.\"", { when: AND(MISS_PREV(3), F("met_hattie")) }),
+    N("The sun comes up red over the caldera into a sky that is clear and much too still. The air is warm and wrong, and the crows sit in a row along the barn ridge, all facing the same way."),
     N("You and Baylee pull the hay cart between you, load after load, over the plank bridge and into the barn. Hattie stands on the bridge and shouts at the planks to hold."),
     N("By half past seven the barn is half full, and the far end of the meadow is still standing in haycocks."),
     HA("\"That's what we've got hands for. The rest comes in tonight, before the rain, or it comes in rotten.\""),
-    HA("\"Supper's at six. Then we fight the sky.\""),
+    HA("\"Back here for six. Then we fight the sky.\""),
     BA("\"Coming?\""),
     { choice: [
       OPT("\"I'll be here.\"", [{ flag: "q_baylee_promised" }, N("A nod. That's a contract, with Baylee.")]),
@@ -313,7 +334,8 @@ scene("q_baylee_storm", {
     QUEST.stage(ID, 2), HERD("NIGHT", true),
     { when: (s) => s.minutes >= MIN(20, 20), jump: "late" },
     { show: ["hattie", "baylee"] },
-    N("The storm is already over the farm. Rain comes across the yard in sheets, the barn doors bang on their chains, and Hattie stands in the middle of it all with a storm lantern, like a lighthouse in a hat."),
+    N("The storm is already over the farm. Rain comes across the yard in sheets, the barn doors bang on their chains, and [[hattie|a short woman in a wide straw hat]] stands in the middle of it all with a storm lantern, like a lighthouse in a hat."),
+    HA("\"You'll be Baylee's! Tuttle! Hattie!\"", { when: NF("met_hattie") }),
     MET("hattie", "Hattie Tuttle"),
     HA("\"Right! Listen, because I'm saying it once and the wind's having half of it!\""),
     HA("\"The last of the hay is standing in the meadow. Into the barn before the ditch comes over, or it's gone.\""),
@@ -357,7 +379,8 @@ scene("q_baylee_t_hay", {
 scene("q_baylee_t_shut", {
   background: "@view",
   steps: [
-    N("At the foot of the mill, Ansel Pruitt is holding a ladder against the tower with both hands, and the ladder is trying to leave."),
+    N("At the foot of the mill, [[ansel|a tall, stooped man in a flat cap]] is holding a ladder against the tower with both hands, and the ladder is trying to leave."),
+    AN("\"Ansel. The mill.\" He jerks his chin up at the cap.", { when: NF("met_ansel") }),
     MET("ansel", "Ansel Pruitt"),
     AN("\"Rope's in my pocket.\" A long pause, in a gale. \"Left one first. It's the angry one.\""),
     N("You go up. Halfway the wind finds you and pins you flat against the rungs. Up at the cap the shutters are slamming like two doors in an argument."),
@@ -395,12 +418,16 @@ scene("q_baylee_t_hives", {
   background: "@view",
   steps: [
     N("The path to Honey Hollow is a stream in the dark. On the slope behind the thatched farmhouse a lantern is moving between the straw hives: a tall woman in an oilskin, stooping, straightening, stooping."),
-    ED("\"Stones. From the wall.\" She doesn't ask who you are. \"Two on each. The wind lifts one.\"", { when: NF("met_edda") }),
+    // edda_1: Fremden antwortet sie erst, wenn sie zweimal langsam um die Stöcke gegangen sind; heute Nacht mit Steinen im Arm
+    N("She looks at you over the lantern for a long moment, the way she looks at strangers. Then she lifts a stone off the wall and puts it in your arms.", { when: NF("met_edda") }),
+    ED("\"Walk round. Twice.\" A pause, in the wind. \"Carrying.\"", { when: NF("met_edda") }),
     ED("\"Stones. From the wall. Two on each.\" She doesn't ask why you're here. \"The wind lifts one.\"", { when: F("met_edda") }),
-    MET("edda", "Edda Vossberg"),
     N("You carry stones. The hives hum under your hands, low and furious, as you settle two on each straw hat. Sixteen hives. Thirty-two stones. Somewhere around the twentieth you stop counting and just carry."),
+    N("Twice round the hives, and then some, slowly, because there's no other way to walk on that slope tonight.", { when: NF("met_edda") }),
     ...WORSE,
-    ED("\"Good.\" She lifts the lantern to look at you once. \"Now go back to Hattie. Slowly. The path is not the path tonight.\""),
+    ED("\"Good. That is twice round.\" She lifts the lantern to look at you properly. \"Edda Vossberg. Now go back to Hattie. Slowly. The path is not the path tonight.\"", { when: NF("met_edda") }),
+    ED("\"Good.\" She lifts the lantern to look at you once. \"Now go back to Hattie. Slowly. The path is not the path tonight.\"", { when: F("met_edda") }),
+    MET("edda", "Edda Vossberg"),
     HERD("DO", "hives"),
     AFF("edda", 1, "Weighted my hives in the storm"),
     { time: 45 }
@@ -472,6 +499,7 @@ scene("q_baylee_calf", {
     HA("\"LYTA! The calf's out! Vance! Baylee!\""),
     N("Lyta stops in the middle of the yard, splay-legged, bawling, white-eyed at the lightning. Behind her the barn door stands open on the dark, and inside it Maya is calling for her."),
     HA("\"I'll hold the door. You two get her in!\""),
+    N("Lyta watches you with one white-rimmed eye. Come within a couple of steps of her and she edges away from you; come right up to her and she bolts, straight, at whatever is in the way."),
     N("Baylee is at your shoulder, waiting. Which gap he blocks is up to you: the gap by the well, the gap by the cart, or the plank bridge over the ditch."),
     BA("\"Bridge.\""),
     { choice: [
@@ -547,63 +575,76 @@ scene("q_baylee_steps", {
       OPT("\"Five more minutes.\"", [
         N("He nods and goes, and takes the hammer with him."), { exit: "baylee" },
         SET("q_baylee_after_no", (s) => s.day),
-        { goto: "commons_room", travel: 0 },
         { run: (s) => { s.minutes = MIN(7); } },
         { end: true }])
     ] },
     N("The lane up to the farm is a stream. Half the hedges are lying down, and by the toll bridge a whole palm is across the road. You climb over it behind Baylee in the gray light."),
-    { goto: "w_windmill", travel: 0 },
-    { run: (s) => { s.minutes = MIN(5, 30); } },
-    { bg: "@view" },
+    // Weg bis halb sechs; auf den Hof (und weiter in q_baylee_steps_farm) bringt Rowan ev_q_baylee_arrive nach sleep
+    { run: (s) => { s.minutes = MIN(5, 30); } }
+  ]
+});
+scene("q_baylee_steps_farm", {
+  background: "@view",
+  steps: [
+    SET("q_baylee_hm", (s) => (s.flags || {}).met_hattie ? 1 : 0),
+    { show: "baylee" },
     N("The water has been at the barn. The two wooden steps up to the door have lifted clean off their stringers and lie crooked in the mud, like teeth knocked loose."),
     N("Baylee sets the first step back, kneels on it, and holds the hammer out to you, handle first."),
     N("You swing. The nail goes in crooked, the step rocks, your boots skate in the mud, and the next blow goes wide."),
+    // der Rat: Baylees neun Wörter an diesem Morgen (QUESTS.md: „in etwa neun Worten“); sonst sagt er nichts
     BA("\"Plant your feet first. Then let the weather come.\""),
     N("You set your boots square in the mud, wide apart, and wait until you're not moving. The next nail goes in straight in four strokes."),
     LEARN("baylee_x_plant_your_feet"),
     NOTE("baylee", "Fixed Hattie's barn steps with you the morning after the storm. \"Plant your feet first. Then let the weather come.\""),
     N("By the time both steps are down and solid, the sun is up over the caldera and the whole farm is shining wet."),
     { show: ["hattie", "baylee"] },
+    HA("\"Tuttle. Hattie. You'll be Baylee's. You missed a night of it.\"", { when: NF("met_hattie") }),
     MET("hattie", "Hattie Tuttle"),
     HA("\"Breakfast! Then the damage.\""),
     // die Folgen
-    HA("\"We missed you last night, Vance.\" Just that, and flat.", { when: (s) => V(s, "q_baylee_calf") === 3 }),
+    HA("\"We missed you last night, Vance.\" Just that, and flat.", { when: (s) => V(s, "q_baylee_calf") === 3 && V(s, "q_baylee_hm") === 1 }),
     HA("\"Every stalk of hay in and dry. I counted.\"", { when: DONE("hay") }),
     HA("\"Lost the last of the hay to the ditch. The bottom of the meadow, gone brown. The barn's full enough; the cows won't starve.\"", { when: NOT(DONE("hay")) }),
     HA("\"Hens in, all four, and laying, the ungrateful things.\"", { when: DONE("hens") }),
     HA("\"Two hens gone. They'll be under somebody's hedge, sulking. They'll come home when they're hungry.\"", { when: NOT(DONE("hens")) }),
     HA("\"And Lyta's in with her mother, eating like a lord.\"", { when: (s) => V(s, "q_baylee_calf") === 1 }),
+    // die ernstere Zeile (QUESTS.md: Baylee war allein im Graben); Baylee selbst schweigt dazu
     HA("\"That boy went in my ditch in the dark, on his own. Don't you let him do that again.\"", { when: (s) => V(s, "q_baylee_calf") >= 2 }),
-    BA("\"Water was fast.\" A pause. \"Next time, come sooner.\"", { when: (s) => V(s, "q_baylee_calf") >= 2 }),
+    N("Baylee says nothing about the ditch. He looks at you once across the table, steadily, the way he looks at the sky, and you understand that next time you're to come sooner.", { when: (s) => V(s, "q_baylee_calf") >= 2 }),
     // Ansel
     { show: ["hattie", "ansel"] },
-    N("Ansel Pruitt comes down the lane from the mill, slowly, with a paper bag.", { when: DONE("shutters") }),
+    N("[[ansel|A tall, stooped man in a flat cap]] comes down the lane from the mill, slowly, with a paper bag.", { when: DONE("shutters") }),
     AN("\"Cap held.\" A long pause. \"Fig rolls.\"", { when: DONE("shutters") }),
     IF(DONE("shutters"), AFF("ansel", 2, "Saved the cap of my mill")),
-    N("Ansel Pruitt comes down the lane from the mill and stands at the fence, looking back up at the tower. One of the cap shutters is gone. The other hangs by a single hinge.", { when: NOT(DONE("shutters")) }),
+    N("[[ansel|A tall, stooped man in a flat cap]] comes down the lane from the mill and stands at the fence, looking back up at the tower. One of the cap shutters is gone. The other hangs by a single hinge.", { when: NOT(DONE("shutters")) }),
     AN("\"Wind got in a bit.\" A long pause. \"Cap held. Just.\"", { when: NOT(DONE("shutters")) }),
+    HA("\"Ansel Pruitt, the mill. He'll have that cap fixed before he'll have the bearing.\"", { when: NF("met_ansel") }),
     MET("ansel", "Ansel Pruitt"),
     { exit: "ansel" },
     // Edda
     { show: ["hattie", "edda"] },
-    N("A tall woman in a white smock comes over the stile from Honey Hollow with a jar in each hand."),
+    N("[[edda|A tall woman in a white veiled hat]] comes over the stile from Honey Hollow with a jar in each hand."),
     ED("\"Every hive kept its hat. The bees are angry and alive.\" She puts a jar in front of you. \"Lime blossom. For the stones.\"", { when: DONE("hives") }),
     IF(DONE("hives"), AFF("edda", 2, "Saved my hives in the storm")),
     ED("\"Two of my hives lost their hats in the night. Bomblebee and Pyroblast.\" A long pause. \"They are alive. They are very angry. I shall be stung a great deal this week.\"", { when: NOT(DONE("hives")) }),
+    N("She puts one jar down for Hattie and takes the other home again, without looking at you.", { when: AND(NOT(DONE("hives")), NF("met_edda")) }),
     MET("edda", "Edda Vossberg"),
     { exit: "edda" },
-    // Lohn
+    // Lohn (OPEN O-172): 8 SC je Schicht, 12 SC für die Nacht, eine Karte, wenn Rowan überhaupt gearbeitet hat
     { show: ["hattie", "baylee"] },
-    HA("\"And this is for your mornings and your night. Don't argue; I've had a long one.\"", { when: (s) => DONE_N(s) > 0 || V(s, "q_baylee_calf") !== 3 }),
+    HA("\"And this is for your mornings and your night. Don't argue; I've had a long one.\"", { when: (s) => DONE_N(s) > 0 && V(s, "q_baylee_calf") !== 3 }),
+    HA("\"And this is for your mornings. Don't argue.\"", { when: (s) => DONE_N(s) > 0 && V(s, "q_baylee_calf") === 3 }),
+    HA("\"And this is for your night. Don't argue; I've had a long one.\"", { when: (s) => DONE_N(s) === 0 && V(s, "q_baylee_calf") !== 3 }),
     { run: (s) => { try { if (STORY.jobs && STORY.jobs.finish) STORY.jobs.finish(s, "q_baylee_hay"); } catch (e) {} } },
     { when: (s) => DONE_N(s) >= 1, coins: 8 }, { when: (s) => DONE_N(s) >= 2, coins: 8 }, { when: (s) => DONE_N(s) >= 3, coins: 8 },
     { when: (s) => V(s, "q_baylee_calf") !== 3, coins: 12 },
-    { cards: (s) => [[["Sacred Cattle", "Gathering Storm", "Divine Gift of Rain", "Animal Training"][s.day % 4], 1,
-      (STORY.reward && STORY.reward.roll) ? STORY.reward.roll("JOB") : "common"]], from: "hattie" },
+    // Karte wie am Brett (95-rewards.js lädt erst später: träge)
+    { when: (s) => DONE_N(s) > 0 || V(s, "q_baylee_calf") !== 3, from: "hattie",
+      cards: () => [[STORY.reward.one(["Sacred Cattle", "Gathering Storm", "Divine Gift of Rain", "Animal Training"]), 1, STORY.reward.roll("JOB")]] },
     HERD("AFTER"),
     SET("q_baylee_after", (s) => s.day),
     QUEST.stage(ID, 4),
-    AFF("hattie", 2, "Came through the storm with us"),
+    IF((s) => DONE_N(s) > 0 || V(s, "q_baylee_calf") !== 3, AFF("hattie", 2, "Came through the storm with us")),
     { run: (s) => { s.minutes = Math.max(s.minutes, MIN(7, 30)); } },
     { mapTo: ["fields", 27, 19] }
   ]
@@ -616,11 +657,12 @@ scene("q_baylee_read", {
     { show: "baylee" },
     N("On the porch of seven, after supper, Baylee is sitting on the top step with one card held out at arm's length under the lamp. Three heads, a lot of teeth, and a great deal of small print: Gigantisaur Chimera."),
     N("The same card he gave you on the ferry. He kept its twin.", { when: F("baylee_gave_chimera") }),
+    // Baylees Wörter an diesem Abend: höchstens zwölf; das Vorlesen ist Rowans
     BA("\"Long one.\""),
-    BA("\"Read it with me?\""),
+    N("He shifts over on the step to make room, and holds the card out between you, so that it's both of yours."),
     { choice: [
       OPT("Sit down beside him.", []),
-      OPT("\"Want me to just tell you what it does?\"", [BA("\"No.\" A pause. \"Read it.\"")])
+      OPT("\"Want me to just tell you what it does?\"", [BA("\"No.\""), N("A pause. He taps the small print, once.")])
     ] },
     N("You read it out one sentence at a time, slowly, and he follows the words with his thumb."),
     N("\"A Hero can only have one Gigantisaur Creature in its Support Zones at a time.\""),
@@ -628,10 +670,11 @@ scene("q_baylee_read", {
     N("\"You can only summon this Creature by sending three Gigantisaur Creatures with different names from your hand to the discard pile.\""),
     N("A long pause. He counts them off on his fingers, three different ones, and you can see him picking which three, out of the deck in his head."),
     N("\"Summoning this Creature counts as an additional Action, but immediately ends your turn.\""),
-    BA("\"Ends the turn.\" He says it twice under his breath, like writing it down."),
+    N("His lips move on the last four words, twice, like writing them down."),
     N("\"You may once per turn choose a target and deal damage equal to one hundred times the number of different Gigantisaur Creatures in your discard pile to it.\""),
     N("That one takes a while. You don't hurry it. Out on the cove a boat light goes by and is gone."),
-    BA("\"The three I threw away.\" A pause. \"Three hundred.\""),
+    N("He holds up the three fingers from before, the three he'd send to the discard pile, and looks at them for a long time."),
+    BA("\"Three hundred.\""),
     { choice: [
       OPT("\"At least.\"", [N("He looks at the card with real respect, as if it had done something clever on purpose.")]),
       OPT("Wait.", [N("He gets there on his own: three hundred, at least, and more every time another one goes on the pile. He nods at the card, slowly.")])
@@ -648,21 +691,10 @@ scene("q_baylee_read", {
 });
 
 // ═══════════════ Wecken und Verfall ═══════════════
-// Nach sleep setzt die Engine s.location = W.dayEnd.location (_tail.html). Wer um halb fünf mit Baylee zum Hof gegangen ist, soll dort
-// bleiben: wie 96-terraces.js (Getter auf W.dayEnd.location), aber erst zur Laufzeit umhüllt, damit der Getter der Terraces erhalten bleibt.
-let dayEndWrapped = false;
-const FARM_MORNING = () => { try { return typeof S !== "undefined" && !!S && V(S, "q_baylee_going") === S.day && S.location === "w_windmill" && S.minutes < MIN(10); } catch (e) { return false; } };
-function keepFarm() {
-  const de = W.dayEnd; if (dayEndWrapped || !de) return; dayEndWrapped = true;
-  const d = Object.getOwnPropertyDescriptor(de, "location") || { value: "commons_room" }; let val = d.value;
-  Object.defineProperty(de, "location", { enumerable: true, configurable: true,
-    get: () => FARM_MORNING() ? "w_windmill" : (d.get ? d.get.call(de) : val), set: (v) => { if (d.set) d.set.call(de, v); else val = v; } });
-}
 STORY.earlyWake = STORY.earlyWake || [];
 STORY.earlyWake.unshift((s) => {
   try {
     if (!RUN(s)) return null;
-    keepFarm();
     const v = s.vars, T = T_(s); if (!T) return null;
     if (s.day - (v.q_baylee_d0 || s.day) > 25) { v.q_baylee_lapsed = STG(s); s.flags.q_baylee_lapsed = true; QUEST.fail(ID).run(s); return null; }
     if (STG(s) === 1 && s.day > T) { v.q_baylee_calf = 3; QUEST.stage(ID, 3).run(s); }           // die Nacht verpasst: der Morgen danach trotzdem
@@ -683,6 +715,8 @@ STORY.earlyWake.unshift((s) => {
   const j = st.findIndex(x => x && x.fx === "daybreak");
   const k = st.findIndex(x => x && typeof x.run === "function" && /STORY\.post/.test(String(x.run)));
   if (j < 0 || k < 0 || k < j) return;
+  // nach dem Würfeln der Post: wer mit Baylee los ist, hört weder den Post-Zettel unter der Tür noch den Wettersatz des Zimmers
+  st.splice(k + 1, 0, { when: (s) => WOKE(s) && V(s, "q_baylee_going") === s.day, end: true });
   st.splice(k, 0, { label: "qbaylee_after" });
   st.splice(j + 1, 0,
     { when: (s) => DUE(s) && STG(s) === 1, scene: "q_baylee_dawn" },
@@ -692,10 +726,13 @@ STORY.earlyWake.unshift((s) => {
 
 // ═══════════════ Ereignisse ═══════════════
 W.events = W.events || [];
+// Nach sleep (Rowan steht wieder in Bungalow 7, 05:30): mit Baylee auf den Hof. Vorn eingereiht, damit nichts anderes dazwischenkommt.
+W.events.unshift({ id: "ev_q_baylee_arrive", scene: "q_baylee_arrive", once: false, from: "05:30", to: "06:00",
+  when: (s) => RUN(s) && V(s, "q_baylee_going") === s.day && V(s, "q_baylee_arrived") !== s.day && s.location === "commons_room" });
 W.events.push(
   // Einstieg: morgens auf der Veranda von Bungalow 7
-  { id: "ev_q_baylee_start", scene: "q_baylee_start", from: "06:30", to: "09:30",
-    when: (s) => START_OK(s) && AT_COMMONS(s) && s.location !== "commons_kitchen" && Q.ready(s, ID) },
+  { id: "ev_q_baylee_start", scene: "q_baylee_start", from: "06:30", to: "08:00",
+    when: (s) => START_OK(s) && AT_COMMONS(s) && s.location !== "commons_kitchen" && SKY_OK(s) && Q.ready(s, ID) },
   // Schicht: Hattie ruft, wenn Rowan auf dem Hof ist und die Stelle nicht angeklickt hat
   { id: "ev_q_baylee_shift_call", scene: "q_baylee_shift", once: false, from: "06:15", to: "07:59",
     when: (s) => SHIFT_NOW(s) && AT_FARM(s) },
@@ -712,7 +749,8 @@ W.events.push(
   { id: "ev_q_baylee_calf_late", scene: "q_baylee_calf_late", from: "20:20", to: "23:00",
     when: (s) => NIGHT(s) && FELL("fence")(s) && V(s, "q_baylee_calf") === 2 && V(s, "q_baylee_herded") !== s.day && AT_FARM(s) },
   // der lange Kartentext: abends an den Commons
-  { id: "ev_q_baylee_read", scene: "q_baylee_read", once: false, from: "19:00", to: "22:45",
+  // bis halb zehn: dann geht Baylee schlafen (91-ambient.js, er steht um halb fünf auf)
+  { id: "ev_q_baylee_read", scene: "q_baylee_read", once: false, from: "19:00", to: "21:30",
     when: (s) => AT_STAGE(4)(s) && s.day >= T_(s) + 1 && s.day <= T_(s) + 8 && AT_COMMONS(s) && s.location !== "commons_kitchen"
       && V(s, "q_baylee_after") !== undefined }
 );
