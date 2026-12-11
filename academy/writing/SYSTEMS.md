@@ -118,6 +118,12 @@ Szenen (2): `vg_look` `vg_bray`
 
 Keine eigenen Szenen (Daten/Helfer).
 
+## `71-q-branden-ding.js`
+
+═══════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: „The Six O'Clock Ding“ — Brandens Streich in der Rare Hall und Annis Werktagsrunde (Quest „Under Sixteen“, 71-q-branden.js; QUESTS.md › Branden: „zu festen Zeiten an Fundstellen Dinge ablegen, ohne Annis Runde zu begegnen“). Story-Dateien
+
+Szenen (9): `ding_s_karaoke` `ding_s_tin` `ding_s_shield` `ding_s_mail` `ding_caught` `ding_lone` `ding_wait_sofa` `ding_wait_window` `ding_anni`
+
 ## `71-q-inya-hutch.js`
 
 ═════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Kiste, Stall, Kräuter, Wildkaninchen und Mamas Bettwäsche-Runde (Quest „Under the Bunk“, 71-q-inya.js; QUESTS.md › Inya, [NEU]). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Wildkaninchen grasen schon immer in der

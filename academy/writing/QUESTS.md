@@ -273,6 +273,7 @@ Der Rahmen ist gebaut: `academy/src/70-quests.js` (geschlossenes Modul, `STORY.q
 - **Neu / sichtbar machen (rückwirkend):** **[NEU]** der Zettel mit den Zugnummern.
 - **Skill „Too Much“** (B): Burn auf gegnerischen Zielen macht 10 Schaden mehr je Tick. (Der Name nimmt auf, was er am häufigsten genannt wird; hier ist es eine Stärke.)
 - **Form:** sein Zettel mit den Zugnummern aus den drei Partien, auf der Rückseite in Kinderschrift „TRAINING PARTNER“. Andenken.
+- **Gebaut (11.12.2026):** `academy/src/71-q-branden.js` (Ablauf im Kopfblock) und das geschlossene Modul `71-q-branden-ding.js` (`STORY.ding`: „The Six O'Clock Ding“, vier Küchenwecker, Annis Werktagsrunde 17:00–17:45 als Fahrplan-Knobelei; Erwischtwerden ist kein Scheitern); Szenenkarten `scenes/a1/d08/q_branden_start.md`, `d09/q_branden_game2.md`, `d10/q_branden_plan.md`, `d11/q_branden_game3.md`, `d12/q_branden_fire.md`; Rückgriffe: Smalltalk (Küchenwecker, Zugnummern, Annis Runde) in `93-talk-g4.js`. Annis Runde ist hier eine eigene Werktagsrunde, unabhängig von Annis Quest. Annahmen: OPEN O-178 bis O-183.
 
 ### Cas (Regatta)
 - **Quest „Off Air“:** Cas darf für The Top Deck (Bex) ein echtes Spiel live kommentieren. Geht die Sendung schief, gibt Bex ihm höchstens noch eine Chance.

@@ -1,0 +1,64 @@
+{
+ "facts": {
+  "branden_x_u16_letter": {
+   "who": "branden",
+   "cat": "event",
+   "deep": false,
+   "text": "A letter from the federation came for him on the ferry: next season he plays in CATEGORY: UNDER SIXTEEN, Georgie's category. He has gone over that line in pencil until the paper shines."
+  },
+  "branden_x_u16_fast": {
+   "who": "branden",
+   "cat": "trait",
+   "deep": false,
+   "text": "He has never been beaten by turn eight since he was seven. The under-sixteens he watched at nationals did not play, they hit, and he does not know what a fast loss looks like coming."
+  },
+  "branden_x_turn_sheet": {
+   "who": "branden",
+   "cat": "habit",
+   "deep": false,
+   "text": "For his training against the under-sixteens he keeps a turn sheet: the turn he was beaten on, game after game, written in capitals hard enough to come through on the back."
+  },
+  "branden_x_turn_notes": {
+   "who": "branden",
+   "cat": "habit",
+   "deep": false,
+   "text": "He writes down the turn he wins on, every game, in capitals, and keeps the folded slips up his sleeve. If the number goes down, that is improving."
+  },
+  "branden_x_timers": {
+   "who": "branden",
+   "cat": "habit",
+   "deep": false,
+   "text": "He owns four kitchen timers, a china hen (an hour), a red tomato (forty-five minutes), a tin rocket (half an hour) and a white egg (fifteen minutes), and times everything with them. Thandi is the hardest."
+  },
+  "branden_x_six_oclock_ding": {
+   "who": "branden",
+   "cat": "event",
+   "deep": false,
+   "text": "The Six O'Clock Ding: his plan to hide his four kitchen timers round the Rare Hall so that all of them ring at six at once, when everyone comes down for supper. He did the research; Rowan was the timekeeper."
+  },
+  "branden_x_saw_it_coming": {
+   "who": "branden",
+   "cat": "skill",
+   "deep": false,
+   "text": "After training with Rowan he saw a fast loss coming for the first time, turns before it landed. Before, it just came."
+  },
+  "branden_x_training_partner": {
+   "who": "branden",
+   "cat": "relation",
+   "deep": false,
+   "text": "He gave Rowan his turn sheet at the fire in the Commons. On the back, in capitals: TRAINING PARTNER. He has never had one before, only opponents and Georgie."
+  },
+  "anni_x_noticeboard_round": {
+   "who": "anni",
+   "cat": "habit",
+   "deep": false,
+   "text": "On weekdays at five she reads every noticeboard in the Rare Hall in the same order: the lobby board at five, upstairs at quarter past, the inter-dorm shield at half past, then out to the Commons at quarter to six."
+  },
+  "anni_x_checks_branden_door": {
+   "who": "anni",
+   "cat": "relation",
+   "deep": false,
+   "text": "She checks Branden's corridor in the Spectral Tower at ten every night, whether anybody asked her to or not. She said so once, taking one of his kitchen timers back to him: not noted, only told."
+  }
+ }
+}

@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 427 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 71 · side/skippable 44 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 432 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 71 · side/skippable 49 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -522,6 +522,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Vormittag**
 
 - 11:00 [Name a Set I – Chucks Zettel](scenes/a1/d08/q_mikoto_start.md) `side` `skippable` — Werktags am späten Vormittag im Design Lab bringt Wren Mikoto einen Zettel von Chuck: „THE BOY WITH THE NAMES. TEN DAYS. DON'T MAKE IT SOUND LIKE A CEREAL.“ Mikoto lacht, entschuldigt sich fast zwei Minuten lang und bittet Rowan, „only for the first bit“ dabei zu sein; er meint alle zehn Tage. Er zeigt die drei Spalten seines Notizbuchs, legt eine vierte an (NAMES OTHER PEOPLE GAVE ME, zehn Zeilen) und bittet Rowan, für ihn zu fragen.
+### Tag 8–60 (frei im Zeitraum)
+
+**Nachmittag / Student Lounge**
+
+- 14:00 [Under Sixteen I – Der Brief (bis Zug acht)](scenes/a1/d08/q_branden_start.md) `side` `skippable` — Nachmittags an seinem Duelltisch in der Student Lounge sitzt Branden über einem Brief vom Verband, eine Zeile so oft nachgezogen, dass das Papier glänzt: CATEGORY: UNDER SIXTEEN, Georgies Klasse. Die Großen rollen einen dort in wenigen Zügen über. „Do it like they do. Beat me by turn eight.“ Drei Partien, acht, sieben, sechs; er zählt laut mit und schreibt danach auf, wo er falsch lag.
 ### Tag 8
 
 - 15:00 [Nathan gegen Brant](scenes/a1/d08/w2_brant.md) `side` `optional` — Auf den Terraces luchst Brant Kessler Mikoto eine Rare ab. Nathan stellt sich ihm, spielt Brant, verliert zwei eigene Rares und gewinnt Mikotos zurück. Rowan kann ihn unterstützen, warnen, sich heraushalten oder es abtun.
@@ -590,6 +595,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 9–10 (frei im Zeitraum)
 
 - 12:00 [Flugblätter am Uhrturm](scenes/a1/d09/rep_leaflets.md) `side` `optional` — Mittags am Uhrturm verteilt Teobalt seine Wahl-Flugblätter (FULLINGTON · 1. THE COMMONS BOILER …) und bietet Rowan Flugblatt und Helferliste an. Hilft Rowan eine Stunde, schreibt Teobalt ihn in Türkis in die Liste: „You are teal.“ (Bibel `teobalt_e1`). Der Tippfehler „BOLIER“ fällt entweder Rowan auf oder, peinlicher, Gideon, der ein Flugblatt mitnimmt.
+### Tag 9–74 (frei im Zeitraum)
+
+**Nachmittag / Student Lounge**
+
+- 14:00 [Under Sixteen II – Sieben, und „It's TIMING.“](scenes/a1/d09/q_branden_game2.md) `side` `skippable` — Frühestens am Tag nach Partie 1, an seinem Tisch: Partie 2, bis Zug sieben. Danach beugt sich Branden über den Tisch: Training sind nicht nur Partien. Die Großen wissen, wann man sein Ding macht, und sind dann woanders. Er will das Wissen üben, an Anni, mit einem netten Streich in der Rare Hall.
 ### Tag 9–13 (frei im Zeitraum)
 
 - 15:00 [Offene Probe der Drama Society](scenes/a1/d09/marit_open_rehearsal.md) `side` `optional` — Die erste Probe von „The Second Storm Cloud“ ohne Romance-Route (Bibel marit_e1). Hat Rowan die Rolle angenommen, spielt er den Stranger; sonst sitzt er in der letzten Reihe und springt einmal für den Auftritt ein.
@@ -675,6 +685,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 07:00 [Viktors Bett ist wieder leer](scenes/a1/d10/umb_lore_hint.md) `main` `skippable` — Morgen von Tag 10: Ed steht vor Bungalow 5, zwei Bleistifte hinter jedem Ohr, und meldet fröhlich, Viktors Bett sei schon wieder leer. Wenn Professor Ashdown in Lore fragt, will er „something GOOD“ sagen.
 - 08:40 [Lore, zweite Woche: Rowan deckt Viktor](scenes/a1/d10/umb_lore10_bell.md) `main` `skippable` — Tag 10, zweite Lore-Stunde. Auf der Leseliste steht „compiled by Imogen Ashdown“. Beim Namensaufruf bleibt Viktors Platz leer: Rowan deckt ihn (halb wahr: Ruinenfeld; oder wahr: Krankenstation wegen des Handgelenks) oder schweigt, und Ed verplappert sich vor dem ganzen Saal.
 - 15:00 [Eds erste Blowhole-Expedition](scenes/a1/d10/ed_exped1.md) `side` `mandatory` — An den Tide Pools wagt Ed seine erste Expedition zum Blowhole. Rowan hält seinen Gürtel, zählt die Wellen, lässt ihn gehen (Ed schürft sich das Knie, Viktor zieht ihn raus) oder hält ihn ab.
+### Tag 10–90 (frei im Zeitraum)
+
+**Nachmittag / Rare Hall**
+
+- 16:15 [Under Sixteen III – The Six O'Clock Ding](scenes/a1/d10/q_branden_plan.md) `side` `skippable` — Am Streichtag sitzt Branden auf der Bank unter der Laterne vor der Rare Hall und kippt einen Socken aus: vier Küchenwecker (Henne eine Stunde, Tomate 45, Rakete 30, Ei 15 Minuten), vier Verstecke in der Halle und ein Heftblatt mit Annis Fahrplan. Um Punkt sechs sollen alle vier klingeln, wenn alle zum Abendessen herunterkommen. Rowan ist der Zeitnehmer; Branden darf nicht hinein, Anni kennt sein Gesicht. Um sechs die Auswertung und die Lehre: „You knew when Anni does her thing, so you were where she WASN'T. That's what the big kids do to ME.“
 ### Tag 10–26 (frei im Zeitraum)
 
 **Bewegung II „Rope“**
@@ -727,6 +742,13 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 11
 
 - 11:00 [Wahl des First-Year-Rep](scenes/a1/d11/rep_ballot.md) `side` `mandatory` — Im Council Room wählen die First-Years ihren Delegierten: Teobalt gegen Gideon. Rowan wählt einen der beiden oder macht den Zettel ungültig.
+### Tag 11–104 (frei im Zeitraum)
+
+**Nachmittag / Student Lounge**
+
+- 14:00 [Under Sixteen IV – Sechs, und er sieht es kommen](scenes/a1/d11/q_branden_game3.md) `side` `skippable` — Partie 3, bis Zug sechs. Branden passt auf: Zum ersten Mal sieht er die schnelle Niederlage kommen, Züge bevor sie da ist („Before, it just CAME.“), oder er hält sogar durch. Danach schreibt er etwas hinten auf den Zettel, das Rowan nicht sehen darf, und lädt ihn zum Freitagsfeuer ein.
+### Tag 11
+
 **Nachmittag**
 
 - 15:30 [Tee mit Mama](scenes/a1/d11/umb_tea.md) `side` `skippable` — Tavita löst sein „Two's a cup of tea with Mama“ ein: In Odalys' Küche gibt es Kekse statt Strafe und die Frage „Where were you, bro?“, auf die Rowan auf drei Arten antworten kann.
@@ -789,6 +811,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **First Friday**
 
 - 17:00 [Der Blechbecher](scenes/a1/d12/ff_cup.md) `spine` `optional` — Am Freitag ab 17:00 kann Rowan in Bungalow 7 seinen Blechbecher von der Fähre vom Regal nehmen.
+### Tag 12–128 (frei im Zeitraum)
+
+**Abend / Bonfire Pit**
+
+- 17:15 [Under Sixteen V – Marshmallows, zuerst angesehen](scenes/a1/d12/q_branden_fire.md) `side` `skippable` — Am Freitagsfeuer der Commons röstet Branden Rowan einen Marshmallow (schwarz bis innen). Zwei Zweitsemester setzen sich dazu und fragen mit einem Nicken, wer das ist. Rowans Antwort entscheidet, wen alle zuerst ansehen. Dann gibt Branden ihm den Zettel: vorn die drei Partien, hinten in großen, zweimal nachgezogenen Buchstaben TRAINING PARTNER.
 ### Tag 12–75 (frei im Zeitraum)
 
 **Abend**

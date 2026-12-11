@@ -78,7 +78,8 @@ Anni ist neunzehn, Auxiliary auf dem Richterweg und hat sich selbst zur Aufsicht
   - `talk_anni_beach`: „restful“; „I have noted that I could.“
   - `talk_anni_week2`: erste Judge Circle Tag 8, Kirishima 1¾ Stunden still; „A judge who has never been wrong …“.
   - `talk_anni_tod`: Ashton und Miss Montclair 00:40, „smaller than usual“.
-- **Feste Details:** Suite 3, Spectral Tower; Lights-out 22:30, Rundgang um zehn; Judge Circle montags 19 Uhr, Seminar Room 2B; Rang 129 vorläufig (Tag 2), danach vier Plätze hoch; Ferry-Liste 19 Einträge (lag unter einem Becher); Deck Man's Best Friends (Loyals): Terrier, ein Rottweiler, ein Shepherd.
+  - Brandens Streich (`71-q-branden-ding.js`): erwischt Rowan mit einem Küchenwecker; „There is no rule against a kitchen timer. I have looked, once, for a different reason.“; „I check his corridor at ten in any case.“; „I am not noting this. I am telling you.“; an den Brettern: „A notice must carry a date.“, „Somebody has to read to the bottom.“
+- **Feste Details:** Suite 3, Spectral Tower; Lights-out 22:30, Rundgang um zehn; werktags ab Tag 8 liest sie die Schwarzen Bretter der Rare Hall (17:00 Lobby, 17:15 oben, 17:30 Dorm-Schild, 17:45 weiter in die Commons; OPEN O-178; dort steht sie dann auf der Karte und spricht ihr gewöhnliches Gespräch, nur an Brandens Streichtag die kurze Szene `ding_anni`); Judge Circle montags 19 Uhr, Seminar Room 2B; Rang 129 vorläufig (Tag 2), danach vier Plätze hoch; Ferry-Liste 19 Einträge (lag unter einem Becher); Deck Man's Best Friends (Loyals): Terrier, ein Rottweiler, ein Shepherd.
 - **Hundenamen (Bibel `anni_11`):** auf den Hüllen in Rotstift: der Shepherd Blackstone, der Rottweiler Grotius, die zwei Terrier Ulpian und Gaius, der Beagle Savigny, Orthos (Guard Dog) heißt Solon. Im Code noch nicht genannt.
 - **Flags, auf die künftiger Text reagieren MUSS:** `pl2_anni` (Placement-Runde 2 gegen Anni); `tomi_anni_odds` (Tomi setzt Quoten auf ihre Verstöße); `anni_list_asked` (Rowan fragte nach ihrer Liste).
 - **Flags ohne Leser (Haken):**
@@ -89,6 +90,7 @@ Anni ist neunzehn, Auxiliary auf dem Richterweg und hat sich selbst zur Aufsicht
 ## Beziehungen
 - **Noor:** Sie prüfen gegenseitig ihre Entscheidungen. Respekt ohne Wärme. Anni gönnt Noor den Vorsitz nicht, sagt aber, er sei „correctly chaired“.
 - **Georgie:** Sie prüft jede Nacht die Tür von Suite 1 und spricht es nie an. Ihre einzige echte Weichheit in Woche 1.
+- **Branden:** prüft auch seinen Flur (Suite 8) um zehn, bringt ihm abgenommene Küchenwecker zurück und notiert nichts davon.
 - **Ashton:** sechs Einträge, Rosen im Lift. Sie liest ihn als „the cad from chapter three“. Gerade deshalb ist er für sie gefährlich.
 - **Gideon:** Seine Höflichkeit ist ihr kälter als Charme; sie führt die Stunden, die in keinem Stundenplan stehen. Sie hat recht, ohne es zu wissen.
 - **Saoirse:** 41 Einträge, barfuß. Ein Krieg, den beide genießen und keine zugibt.
@@ -114,9 +116,9 @@ Anni ist neunzehn, Auxiliary auf dem Richterweg und hat sich selbst zur Aufsicht
 ### Kennenlernen (`met_anni`)
 
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_anni` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
-- Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `meet_anni` (Tag 1, „Anni und das rote Register“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), Freetime anni, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
+- Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `meet_anni` (Tag 1, „Anni und das rote Register“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), System 71-q-branden-ding.js, Freetime anni, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
-### Was Rowan über Anneliese "Anni" Brandt erfahren kann (58 Fakten)
+### Was Rowan über Anneliese "Anni" Brandt erfahren kann (60 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -124,6 +126,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `anni_x_anime` [hobby] She watches Detective Conan to note procedural errors, and Spy x Family for the dog. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 - `anni_x_blushes` [tic] When she is flustered a flush climbs out of her collar and she speaks faster. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht met_anni › Option „"I know the uniform guide by heart. It says nothi…]; `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht met_anni › Option „"He's offering four to one on which paragraph he …]; `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn !(chat_anni_1 && chat_anni_2 && chat_anni_3) › Option „"What is that bookl…]; `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht isle_anni_done › Option „"You could ask her how it's done."“]
 - `anni_x_cart_register` [habit] On town Saturdays she keeps the Tower's cart register, and does not accept 'elsewhere' as a destination. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn !(s.day === 6…]
+- `anni_x_checks_branden_door` [relation] She checks Branden's corridor in the Spectral Tower at ten every night, whether anybody asked her to or not. She said so once, taking one of his kitchen timers back to him: not noted, only told. — *möglich*: System 71-q-branden-ding.js; `q_branden_plan` (Tag 10–90, „Under Sixteen III – The Six O'Clock Ding“) [wenn nicht !f(s) › wenn OF("caught")(s).length > 0]
 - `anni_x_dorm` [history] She lives in the Spectral Tower. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
 - `anni_x_head_judge` [plan] She means to become a head judge whom nobody can charm. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn !(chat_anni_1 && chat_anni_2 && chat_anni_3) › Option „"What is that bookl…]
 - `anni_x_hesitation` [tic] She hates hesitating over a ruling and writes it down whenever she does. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_anni_seen]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id] › wenn !R2W(s)]
@@ -132,6 +135,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `anni_x_keeps_count` [habit] On nights out she keeps count of the Tower's residents, in case they need collecting, and finds it restful to know where everyone is. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]; Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht !(s.day…]; Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Do you ev…]
 - `anni_x_knows_nobody` [history] She came to the Academy knowing nobody and finds it simpler when she knows what she is for. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn !(chat_anni_1 && chat_anni_2 && chat_anni_3) › Option „"What is that bookl…]
 - `anni_x_noor_calls` [relation] She and Noor Al-Sayed, the year's other judge, have agreed to check each other's calls: Noor asks what a rule is for, Anni where it is written. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
+- `anni_x_noticeboard_round` [habit] On weekdays at five she reads every noticeboard in the Rare Hall in the same order: the lobby board at five, upstairs at quarter past, the inter-dorm shield at half past, then out to the Commons at quarter to six. — *möglich*: System 71-q-branden-ding.js; Freetime anni [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 - `anni_x_prompter` [plan] The theater asked her to be its prompter, someone who knows every line and says nothing until it is needed; she is considering it. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Joining a…]
 - `anni_x_suite_three` [history] She has suite three in the Spectral Tower. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht isle_anni_done]
 - `anni_x_very_thin` [body] She is extremely thin; her jacket hangs from her shoulders as if from a hanger. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht met_anni]
@@ -300,6 +304,7 @@ And she barely eats. Anni is extremely thin and lives on almost nothing: black t
 
 - `anni_list_asked` ← `meet_anni` (Tag 1, „Anni und das rote Register“) → `meet_anni` (Tag 1, „Anni und das rote Register“)
 - `chal_anni_no` ← `meet_anni` (Tag 1, „Anni und das rote Register“) → nirgends gelesen
+- `ding_anni_round` ← System 71-q-branden-ding.js → nirgends gelesen
 - `pl2_anni` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) → Logik in 47-placement-afternoon.js
 - `rel_anni_noor` ← Freetime anni → nirgends gelesen
 - `tomi_anni_odds` ← `meet_tomi` (Tag 1, „Tomi und sein Buch“) → `meet_anni` (Tag 1, „Anni und das rote Register“)
