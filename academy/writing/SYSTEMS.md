@@ -112,6 +112,12 @@ Keine eigenen Szenen (Daten/Helfer).
 
 Szenen (2): `vg_look` `vg_bray`
 
+## `71-q-baylee-herd.js`
+
+═════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Tuttles Hof im Sturm und das Kalb (Quest „Before the Storm“, 71-q-baylee.js; QUESTS.md › Baylee, [NEU]). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Auf Mulligan Fields gibt es von Tag 1 an Hatties Hühner mit Stall
+
+Keine eigenen Szenen (Daten/Helfer).
+
 ## `71-q-inya-hutch.js`
 
 ═════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Kiste, Stall, Kräuter, Wildkaninchen und Mamas Bettwäsche-Runde (Quest „Under the Bunk“, 71-q-inya.js; QUESTS.md › Inya, [NEU]). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Wildkaninchen grasen schon immer in der

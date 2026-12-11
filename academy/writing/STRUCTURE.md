@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 421 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 71 · side/skippable 38 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 427 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 71 · side/skippable 44 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -497,6 +497,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Abend**
 
 - 20:30 [Am Feuer: Teobalts Entscheidung](scenes/a1/d07/tf_choice.md) `side` `optional` — An der Bonfire Pit sitzt Teobalt am Rand des Lichts und sieht über das Feuer zu Freddie. Er hat erkannt, dass sein Gold die Farbe ihrer Jacke ist, und nennt zwei Hindernisse. Rowan bringt die beiden zusammen, richtet Freddie ein Wort aus oder überlässt es ihm.
+### Tag 8–60 (frei im Zeitraum)
+
+**Morgen**
+
+- 06:30 [Before the Storm I – Mares' tails](scenes/a1/d08/q_baylee_start.md) `side` `skippable` — Morgens auf der Veranda von Bungalow 7 liest Baylee den Himmel: Federwolken, ein Ring um die Sonne. „Storm.“ – der Wochentag. Hattie Tuttles (oder, wenn Rowan sie nicht kennt: „Hattie's“) Heu liegt gemäht auf der Wiese; drei Morgen braucht es, halb fünf. Er fragt nicht, er sieht Rowan an, und Rowan sagt zu.
 ### Tag 8–26 (frei im Zeitraum)
 
 **Bewegung II „Rope“**
@@ -557,6 +562,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 9
 
 - 04:30 [Baylee um halb fünf](scenes/a1/d09/baylee_dawn.md) `side` `optional` — Am Morgen, nachdem Rowan in Baylees Freetime „Wake me.“ gesagt hat, weckt Baylee ihn um halb fünf. Auf der Veranda von Bungalow 7 reparieren sie eine lose Stufe, oder Rowan sitzt einfach dabei.
+### Tag 9–69 (frei im Zeitraum)
+
+**Morgengrauen / Mulligan Fields**
+
+- 04:30 [Before the Storm II – Drei Morgen im Heu](scenes/a1/d09/q_baylee_dawn.md) `side` `skippable` — An den drei Tagen vor dem Sturm (T−2, T−1, T) weckt Baylee Rowan um halb fünf; eine Stunde Weg bis zum Hof (erzählt im Zimmer, danach bringt das Ereignis `ev_q_baylee_arrive` Rowan um 05:30 an die Windmühle und auf Mulligan Fields). Auf der Wiese hinter dem Graben die Schicht (Job „HATTIE TUTTLE'S HAY“, Stelle auf der Wiese): Schwaden wenden („Gold side up.“), Heuhaufen setzen, am Sturmmorgen einfahren. Hattie stellt sich vor, erzählt, wie Baylee in Rowans erster Woche an ihr Tor kam, und zeigt das Kalb Lyta; Ansel sagt am Zaun den Wind an und erwähnt die Läden an der Mühlenkappe.
 ### Tag 9–66 (frei im Zeitraum)
 
 **Morgen**
@@ -720,6 +730,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Nachmittag**
 
 - 15:30 [Tee mit Mama](scenes/a1/d11/umb_tea.md) `side` `skippable` — Tavita löst sein „Two's a cup of tea with Mama“ ein: In Odalys' Küche gibt es Kekse statt Strafe und die Frage „Where were you, bro?“, auf die Rowan auf drei Arten antworten kann.
+### Tag 11–69 (frei im Zeitraum)
+
+**Abend / Mulligan Fields im Gewitter**
+
+- 17:00 [Before the Storm III – Fünf Aufgaben, drei Paar Hände](scenes/a1/d11/q_baylee_storm.md) `side` `skippable` — Am Sturmabend holt Baylee Rowan mit zwei Ölzeugen an den Commons ab („Time.“), oder Rowan kommt selbst. Auf dem Hof zählt Hattie im Regen fünf Aufgaben auf: das letzte Heu, Ansels Läden, die Hühner, der Trog, Eddas Stöcke in Honey Hollow. Rowan entscheidet, was er tut; jede Aufgabe ist eine Stelle auf der Karte und kostet Zeit, und der Sturm nimmt sich Wege: ein Ast über dem Weg nach Honey Hollow, die Flut auf der Wiese.
 ### Tag 11–63 (frei im Zeitraum)
 
 **Abend**
@@ -737,6 +752,16 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 19:30 [Neben Pippa im Kino](scenes/a1/d11/mn_pippa.md) `character` `branch` — Pippa sitzt an der Wand, weil man von dort im Licht der Leinwand die Gesichter sieht. Im Dunkeln fragt sie, ob sie Rowan mit vier Sekunden Belichtung fotografieren darf; er sagt ja, dreht den Spieß um und fotografiert sie mit ihrer eigenen Kamera, lehnt ab oder fragt nach ihrer Mitbewohnerin Victoria.
 - 19:30 [Jun-ho, Mikoto, Fiona und Sammy im Publikum](scenes/a1/d11/mn_background.md) `character` `optional` — Vor dem Film kann Rowan die Randfiguren im Publikum ansprechen: Jun-ho auf dem roten Sofa, der die Brettspiele sortiert hat, den entschuldigenden Mikoto daneben und, ab sf_stage 2, Fiona und Sammy in Schwarz auf dem hinteren Sofa.
 - 20:00 [Der Piratenfilm](scenes/a1/d11/mn_film.md) `spine` `skippable` — Licht aus: ein schwarz-weißer Piratenfilm mit Modellschiff. Marit kommentiert, bis ein Kissen sie trifft (von Rowan oder von Inya), die Rolle springt und Bex braucht eine Taschenlampe, dann folgt die stille Szene neben dem gewählten Sitznachbarn. Zum Schluss Tomis Wette, der Streit um den Papagei und der Heimweg; wer allein hinten saß, genießt es, dass niemand etwas von ihm will.
+### Tag 11–69 (frei im Zeitraum)
+
+**Nacht / Mulligan Fields im Gewitter**
+
+- 20:20 [Before the Storm IV – Rund und langsam](scenes/a1/d11/q_baylee_calf.md) `side` `skippable` — Um zwanzig nach acht reißt eine Bö die Vorderhürde vom Pferch, und Lyta steht bockend im Hof. Rowan schickt Baylee an ein Gatter (Brunnen, Karren oder Steg; Baylee rät „Bridge.“) und treibt das Kalb Kachel für Kachel im Bogen zur Scheune, während der Graben überläuft und eine Hürde vor die Scheune weht. Danach Kakao in Hatties Küche und der Heimweg durch die Pfützen.
+### Tag 12–73 (frei im Zeitraum)
+
+**Morgengrauen / Mulligan Fields**
+
+- 04:30 [Before the Storm V – Die Stufen im Morgengrauen](scenes/a1/d12/q_baylee_steps.md) `side` `skippable` — Am Morgen nach dem Sturm sitzt Baylee um halb fünf mit dem Hammer auf Rowans Bett. Oben am Hof hat das Wasser die zwei Holzstufen vor der Scheunentür gehoben. Rowan nagelt, rutscht im Schlamm ab, und Baylee gibt ihm den Rat: „Plant your feet first. Then let the weather come.“ Beim Frühstück die Folgen der Nacht.
 ### Tag 12–26 (frei im Zeitraum)
 
 **Morgen**
@@ -769,6 +794,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Abend**
 
 - 18:30 [Under the Bunk IV – Das Bein, und Mama Odalys](scenes/a1/d12/q_inya_leg.md) `side` `skippable` — Das Bein ist verheilt, aber schief: Es schiebt nicht mehr. Draußen wäre er ein langsames Kaninchen unter einem Bussard, auf die Fähre will Inya ihn nicht geben. Sie gehen zu Mama in die Küche; diesmal fragt Inya, Rowan steht daneben. Mama hat es längst gewusst: „I cook for thirty. I count the greens.“ (die Petersilie, die Inya in einer Serviette vom Tisch trägt) Hinter ihrer Küche steht der alte Auslauf „from before the fox“, Baylee deckt morgen das Dach, und es gibt eine fünfte Hausregel: „Five! Everybody feeds the rabbit!“
+### Tag 12–77 (frei im Zeitraum)
+
+**Abend / Veranda von Bungalow 7**
+
+- 19:00 [Before the Storm VI – Gigantisaur Chimera, Satz für Satz](scenes/a1/d12/q_baylee_read.md) `side` `skippable` — Abends auf der Veranda von sieben hält Baylee eine Gigantisaur Chimera unter die Lampe: „Long one.“ Er rückt auf der Stufe, die Karte zwischen beiden. Rowan liest den Text Satz für Satz vor, ohne zu drängen; Baylee zählt die drei verschiedenen Gigantisaurs an den Fingern ab und rechnet den Schaden selbst aus. Dann liest er die Karte allein von vorn, jedes Wort.
 ### Tag 12
 
 **First Friday**

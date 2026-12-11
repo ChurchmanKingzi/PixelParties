@@ -17,6 +17,9 @@
 // Fehlt die Szene einer Stufe, gilt die jüngste frühere vorhandene Stufe derselben Figur (außer vor den Placements).
 // Plätze: STORY.talkAt.push({ id, lid, spot: [kartenId, x, y], when: (s) => …, tag }) – die Figur steht dort, solange when gilt
 // (lid = Ort der Geschichte, an dem das Gespräch spielt; when sollte die Stufe und ein Zeitfenster prüfen). 99-talk-route.js setzt das um.
+// Bühnenplatz einer Szene (Quest-Termin, 71-q-baylee.js): derselbe Eintrag mit own: true und scene in STORY.stageAt (99-talk-route.js
+// hängt ihn mit stage: true an STORY.talkAt an). Vor ihm weichen die übrigen Plätze der Figur (Tagesplan, Gesprächsplätze, Wohnsitz,
+// Abendregel), er selbst endet nur mit seinem when.
 // Abends gilt darüber die Abendregel (91-ambient.js, STORY.evening): ab der Aufbruchszeit der Figur (20:00–22:00, je Figur fest)
 // weichen ihre Plätze außerhalb des eigenen Wohnbereichs (außer bei Abendereignissen und an Abendorten), sie steht dann an ihrem
 // Wohnort (Veranda/Bungalow, Rare-Hall-Lobby, Tower-Terrasse) und spricht dort ihre Stufen-Szene ab dem Wiedersehens-Teil

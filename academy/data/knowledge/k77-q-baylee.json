@@ -1,0 +1,52 @@
+{
+ "facts": {
+  "baylee_x_storm_nose": {
+   "who": "baylee",
+   "cat": "skill",
+   "deep": false,
+   "text": "He reads the weather off the sky like a newspaper (mares' tails, a ring round the sun) and names the day a storm will come, days ahead. Hattie Tuttle would bet her farm on his nose."
+  },
+  "hattie_x_baylee_gate": {
+   "who": "hattie",
+   "cat": "relation",
+   "deep": false,
+   "text": "Baylee turned up at her gate at five in the morning in his first week on the island and asked if she wanted any help with the hay. 'Who's asking?' 'Baylee.' That was the whole interview."
+  },
+  "hattie_x_lyta": {
+   "who": "hattie",
+   "cat": "family",
+   "deep": false,
+   "text": "The calf in the pen by her barn is Lyta, Maya's calf, named by Hattie's grandson after his best card, Little Lyta, the Amazon Princess. She isn't little and she isn't a princess."
+  },
+  "ansel_x_shutters": {
+   "who": "ansel",
+   "cat": "habit",
+   "deep": false,
+   "text": "The little window in the cap of his mill has two blue shutters, hooked back for the air. In a gale they bang, and if the wind gets in under the cap it can lift it; his knee won't take the ladder anymore."
+  },
+  "edda_x_hive_stones": {
+   "who": "edda",
+   "cat": "habit",
+   "deep": false,
+   "text": "In a storm the bees sit tight; the trouble is the straw hats of the hives, which the wind lifts. One stone on each, two if it is a bad one."
+  },
+  "baylee_x_ditch": {
+   "who": "baylee",
+   "cat": "event",
+   "deep": false,
+   "text": "On the night of the storm he went into Hattie's flooded ditch alone, in the dark, after her calf Lyta, before Rowan got there. He never said a word about it; the look said next time, come sooner."
+  },
+  "baylee_x_plant_your_feet": {
+   "who": "baylee",
+   "cat": "about_rowan",
+   "deep": false,
+   "text": "Mending Hattie's barn steps at dawn after the storm, he told Rowan: 'Plant your feet first. Then let the weather come.'"
+  },
+  "baylee_x_chimera_read": {
+   "who": "baylee",
+   "cat": "event",
+   "deep": false,
+   "text": "On the porch of seven Rowan read the whole of Gigantisaur Chimera with him, one sentence at a time; then he read it back by himself, every word, and put it in his buttoned shirt pocket."
+  }
+ }
+}

@@ -87,6 +87,7 @@ Baylee ist das mittlere von fünf Kindern auf einer Milchfarm „north of everyt
   - Knietiefe Linie, Sonnenbrand und Aloe (beach)
   - Vier Plätze hoch, „To who?“ (week2)
   - Branden zweimal fair verloren (tod)
+  - „Mares' tails.“ und der Ring um die Sonne, „Storm. <Wochentag>.“ (q_baylee_start); „Gold side up.“ (q_baylee_shift); „Plant your feet first. Then let the weather come.“ (q_baylee_steps); die Chimera Satz für Satz vorgelesen (q_baylee_read)
 - **Feste Details:**
   - Größter Erstsemester, anderthalb Köpfe.
   - Bungalow 7, Tasche auf dem Schiff zurückgeschoben.
@@ -108,6 +109,7 @@ Baylee ist das mittlere von fünf Kindern auf einer Milchfarm „north of everyt
 **Practice Night (Tag 16, `cup_practice`):** entschuldigt sich im Testspiel für jeden guten Zug; seine eine Lehre „Hands. Flat. Between turns.“ (`baylee_x_hands_flat`, gelesen in `cup_r1`).
 - **Quest „Name a Set“ (Mikoto):** Lieblingskarte Gigantisaur Triceras („Frill's wrong on the art“); nach langer Pause Vorschlag „Herd“ (`baylee_x_set_herd`).
 - **Sunnys Quest „Forty Seconds“ (`71-q-sunny.js`):** Neu: Er brät um sechs in Mamas Küche Eier für alle, die im Wasser waren; Sunny kommt seit den Schwimmstunden jeden Morgen. Schwimmstunde mit Rowan (`q_sunny_lesson`): erste Breite mit dem Brett allein („Width.“ / „Did a width.“). Beim Frühstück verrät er Sunnys Lüge („Sea.“ Pause. „Smelled it.“). Am vierten Trainingsmorgen steht er mit dem Handtuch am Slip und sagt „Fast.“, ihre beste Einheit; beim Rennen hält er das Handtuch.
+- **Eigene Quest „Before the Storm“ (`71-q-baylee.js`, `71-q-baylee-herd.js`):** Liest den Himmel und sagt einen Sturm Tage vorher auf den Wochentag (`baylee_x_storm_nose`). Stand in Rowans erster Woche um fünf an Hattie Tuttles Tor und bot Hilfe beim Heu an („That was the interview.“, `hattie_x_baylee_gate`; keine feste Samstagsroutine). Drei Morgen um halb fünf im Heu, die Sturmnacht (er rät ehrlich, aber nicht immer richtig: unterschätzt Ansels Knie und Eddas Stöcke), das Kalb Lyta (ging allein in den Graben, wenn Rowan zu lange brauchte: `q_baylee_calf` = 2, `baylee_x_ditch`; er sagt nichts dazu, sein Blick sagt „next time, come sooner“), der Rat an der Scheunentreppe (`baylee_x_plant_your_feet`, seine einzigen neun Wörter an dem Morgen), danach Gigantisaur Chimera auf der Veranda gelesen (`baylee_x_chimera_read`; die Chimera steckt seitdem in seiner Hemdtasche). Den Betrag seines Lohns nennt er nie; Hattie zahlt Rowan.
 - **Quest „Under the Bunk“ (Inya):** Sieht die Kiste unter Rowans Bett am Bettwäsche-Morgen: „Rabbit.“ – „Yes.“ – „Hm.“; stellt seine Stiefel weg und schweigt (`baylee_x_kept_rabbit`). Deckt das Dach des alten Auslaufs hinter Mamas Küche („Roof. Good roof.“, `baylee_x_roofed_run`), flickt später ungefragt den Riegel. Mittwoch auf der Rota.
 
 ## Beziehungen
@@ -125,7 +127,7 @@ Baylee ist das mittlere von fünf Kindern auf einer Milchfarm „north of everyt
 
 **Stammdaten (Bibel):** 20 J. · **männlich (he/him)** · CP · commons B7 · Deck „Big Stomp! (Gigantisaurs)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (101)
+### Auftritte in erzählten Szenen (107)
 
 - Tag 1 08:00 · `ferry_prologue` (spine/mandatory, 11 Zeilen) — Rowan wacht um acht Uhr an der Bugreling der Fähre auf, sieht Caldera Key auftauchen und erinnert sich an Laundromat, Online-Ladder, Wildcard-Sieg, Preisdeck u…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 13 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -142,16 +144,21 @@ Baylee ist das mittlere von fünf Kindern auf einer Milchfarm „north of everyt
 - Tag 3 21:45 · `tod_night` (side/mandatory, 3 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Tag 5 18:00 · `bf_wood` (spine/skippable, 3 Zeilen) — Um sechs ist das Ostende der Bucht eine Baustelle: Der Holzstoß wächst, Baylee schleppt Kisten, Teobalt verteilt Holz nach seiner FIRE ROTA, Hedda schrubbt ihr…
 - Tag 5–26 22:00 · `freya_night` (side/optional, 11 Zeilen) — Freya führt Rowan zur Tür von Bungalow 2 und verlangt dort ein lautes Ja; er kann noch abbrechen. Sagt er Ja, folgen Abblende und Morgen danach mit Kaffee aus …
+- Tag 8–60 06:30 · `q_baylee_start` (side/skippable, 6 Zeilen) — Morgens auf der Veranda von Bungalow 7 liest Baylee den Himmel: Federwolken, ein Ring um die Sonne. „Storm.“ – der Wochentag. Hattie Tuttles (oder, wenn Rowan …
 - Tag 9 04:30 · `baylee_dawn` (side/optional, 5 Zeilen) — Am Morgen, nachdem Rowan in Baylees Freetime „Wake me.“ gesagt hat, weckt Baylee ihn um halb fünf. Auf der Veranda von Bungalow 7 reparieren sie eine lose Stuf…
+- Tag 9–69 04:30 · `q_baylee_dawn` (side/skippable, 3 Zeilen) — An den drei Tagen vor dem Sturm (T−2, T−1, T) weckt Baylee Rowan um halb fünf; eine Stunde Weg bis zum Hof (erzählt im Zimmer, danach bringt das Ereignis `ev_q…
+- Tag 11–69 17:00 · `q_baylee_storm` (side/skippable, 10 Zeilen) — Am Sturmabend holt Baylee Rowan mit zwei Ölzeugen an den Commons ab („Time.“), oder Rowan kommt selbst. Auf dem Hof zählt Hattie im Regen fünf Aufgaben auf: da…
+- Tag 11–69 20:20 · `q_baylee_calf` (side/skippable, 4 Zeilen) — Um zwanzig nach acht reißt eine Bö die Vorderhürde vom Pferch, und Lyta steht bockend im Hof. Rowan schickt Baylee an ein Gatter (Brunnen, Karren oder Steg; Ba…
+- Tag 12–77 19:00 · `q_baylee_read` (side/skippable, 5 Zeilen) — Abends auf der Veranda von sieben hält Baylee eine Gigantisaur Chimera unter die Lampe: „Long one.“ Er rückt auf der Stufe, die Karte zwischen beiden. Rowan li…
 - Tag 16 19:00 · `cup_practice` (side/optional, 4 Zeilen) — Nach der Anmeldung testet die ganze Klasse auf den Terraces: Rowan spielt ein echtes Testduell gegen Inya, Baylee, Noor, Sunny oder Ashton und schaut danach je…
-- Kurzauftritte (1–2 Zeilen): `meet_jessica`, `meet_ashton`, `meet_victoria`, `meet_cas`, `meet_sunny`, `meet_marit`, `ferry_freddie`, `meet_rafa`, `ferry_abel`, `meet_rana`, `meet_teobalt`, `meet_hedda`, `meet_freya`, `meet_trixie`, `meet_maisie`, `meet_fiona`, `meet_leona`, `meet_sammy`, `meet_tobias`, `meet_dmitri`, `pl_r1_watch`, `pl_r2_watch`, `pl_r3_opponents`, `deck_rail`, `deck_collars`, `deck_lighthouse`, `deck_seasick`, `lounge_plate`, `lounge_watch`, `lounge_galley`, `lounge_benches`, `lounge_binder`, `inya_rematch`, `stern_wake`, `stern_cage`, `bridge_overlook`, `bridge_chart`, `bridge_binoculars`, `bridge_list`, `meet_ed`, `meet_viktor`, `meet_mikoto`, `meet_branden`, `meet_eberhart`, `meet_gideon`, `meet_tomi`, `meet_anni`, `table_challenge_gideon`, `inya_rolls`, `ferry_pippa_georgie`, `meet_magnus`, `meet_noor`, `meet_livvie`, `meet_junho`, `meet_eloise`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_umbra`, `or_lunch_tables`, `tf_notice`, `or_tour_commons_talks`, `umb_rollcall`, `bf_figures`, `bf_light`, `bf_dance`, `bf_shell`, `bf_round`, `tf_choice`, `q_mikoto_asks`, `freya_open`, `q_sunny_start`, `q_sunny_lesson`, `q_inya_rounds`, `q_inya_hutch`, `q_sunny_train`, `cup_watch`, `cup_r2`, `sunny_cove`, `lilia_recruit`, `umb_storm`, `sleep`, `bedtime`
+- Kurzauftritte (1–2 Zeilen): `meet_jessica`, `meet_ashton`, `meet_victoria`, `meet_cas`, `meet_sunny`, `meet_marit`, `ferry_freddie`, `meet_rafa`, `ferry_abel`, `meet_rana`, `meet_teobalt`, `meet_hedda`, `meet_freya`, `meet_trixie`, `meet_maisie`, `meet_fiona`, `meet_leona`, `meet_sammy`, `meet_tobias`, `meet_dmitri`, `pl_r1_watch`, `pl_r2_watch`, `pl_r3_opponents`, `deck_rail`, `deck_collars`, `deck_lighthouse`, `deck_seasick`, `lounge_plate`, `lounge_watch`, `lounge_galley`, `lounge_benches`, `lounge_binder`, `inya_rematch`, `stern_wake`, `stern_cage`, `bridge_overlook`, `bridge_chart`, `bridge_binoculars`, `bridge_list`, `meet_ed`, `meet_viktor`, `meet_mikoto`, `meet_branden`, `meet_eberhart`, `meet_gideon`, `meet_tomi`, `meet_anni`, `table_challenge_gideon`, `inya_rolls`, `ferry_pippa_georgie`, `meet_magnus`, `meet_noor`, `meet_livvie`, `meet_junho`, `meet_eloise`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_umbra`, `or_lunch_tables`, `tf_notice`, `or_tour_commons_talks`, `umb_rollcall`, `bf_figures`, `bf_light`, `bf_dance`, `bf_shell`, `bf_round`, `tf_choice`, `q_mikoto_asks`, `freya_open`, `q_sunny_start`, `q_sunny_lesson`, `q_inya_rounds`, `q_baylee_steps`, `q_inya_hutch`, `q_sunny_train`, `cup_watch`, `cup_r2`, `sunny_cove`, `lilia_recruit`, `umb_storm`, `sleep`, `bedtime`
 
 ### Kennenlernen (`met_baylee`)
 
 - **Sicher** kennengelernt in: `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“). Ab dann stellt sich Baylee Halvorsen **nie wieder vor**.
 - Möglich auch in: `placement_r3` (Tag 1, „Placement Runde 3“), `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“)
 
-### Was Rowan über Baylee Halvorsen erfahren kann (66 Fakten)
+### Was Rowan über Baylee Halvorsen erfahren kann (70 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -170,9 +177,11 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `baylee_x_holds_small` [body] He is the tallest first-year by a head and a half and holds his shoulders in so that people can get past. — **sicher**: `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"You stand with your shoulders pulled in. I noticed it first thing this…]
 - `baylee_x_leaves_coffee` [habit] Some mornings he leaves a mug of coffee on Rowan's trunk, never by accident. — **sicher**: `day2_morning` (Tag 2, „Aufwachen und Pflichtfrühstück bei Mama“); *möglich*: `sleep` (täglich, „Schlafen und Aufwachen“) [wenn nicht s.day === TOD_DAY && !tod_attended && s.minutes >= 330 && s.minutes …]
 - `baylee_x_met_nathan_bus` [relation] He met Nathan at the harbor; Nathan sat next to him on the bus and told him his whole family before the first stop. — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" › Option „…]
+- `baylee_x_plant_your_feet` [about_rowan] Mending Hattie's barn steps at dawn after the storm, he told Rowan: 'Plant your feet first. Then let the weather come.' — *möglich*: `q_baylee_steps` (Tag 12–73, „Before the Storm V – Die Stufen im Morgengrauen“)
 - `baylee_x_roofed_run` [skill] He put a new roof on the old run behind Mama's kitchen in one afternoon, without being asked. — *möglich*: `q_inya_hutch` (Tag 13–75, „Under the Bunk V – Commodore“) [wenn !(s.flags || {})[id + "_hollowed"] && NOT_HOST(id)(s)]
 - `baylee_x_slow_player` [skill] He plays cards slowly and says so himself: 'Slow.' — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [über ferry_baylee › wenn nicht flag_baylee_chat › wenn nicht s.location==="ferr…]; `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [über bungalow_baylee › Option „Challenge Baylee to a duel.“ › wenn CHAL_PRE(s) …]
 - `baylee_x_still_listening` [tic] When he goes completely still, he is listening. — **sicher**: `first_night` (Tag 1, „Die erste Nacht in Bungalow 7“)
+- `baylee_x_storm_nose` [skill] He reads the weather off the sky like a newspaper (mares' tails, a ring round the sun) and names the day a storm will come, days ahead. Hattie Tuttle would bet her farm on his nose. — *möglich*: `q_baylee_start` (Tag 8–60, „Before the Storm I – Mares' tails“) [Option „"How can you tell?"“]; `q_baylee_start` (Tag 8–60, „Before the Storm I – Mares' tails“) [Option „"It's perfect out. Not a rain cloud anywhere."“]; `q_baylee_start` (Tag 8–60, „Before the Storm I – Mares' tails“) [Option „Stand at the rail with him and look.“]
 - `baylee_x_very_strong` [body] He picks up a heavy leather case one-handed, like a loaf of bread. — *möglich*: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [über dock_consequences › wenn nicht !(ferry_table_lost) › Option „Accept Baylee…]
 - `baylee_x_yup` [tic] He answers most things with a single 'yup'. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id]]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn Y3(s) === "baylee"]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn nicht Y3(s) === "nathan"]; +2
 - `baylee_1` [trait] He gets up at half past four every morning because he never learned how not to. — **sicher**: `day2_morning` (Tag 2, „Aufwachen und Pflichtfrühstück bei Mama“); *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"What's a morning like, on the farm?"“ › wenn !chat_baylee_x]; `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); `sleep` (täglich, „Schlafen und Aufwachen“) [wenn nicht s.day === TOD_DAY && !tod_attended && s.minutes >= 330 && s.minutes …]; `baylee_dawn` (Tag 9, „Baylee um halb fünf“); +2
@@ -187,6 +196,8 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `baylee_x_folks_wait` [trait] Most people wait to see whether he is friendly before they speak to him; Nathan didn't wait. — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" › Option „…]
 - `baylee_x_looks_calm` [trait] He gets nervous too, but learned to look calm, because a big fellow on a small ship gets stared at. — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" › Option „…]
 - `baylee_x_no_clock` [trait] He does not own a clock. — *möglich*: `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [über freya_morning › wenn !freya_nathan_done › Option „"You'll last until lunch…]
+- `baylee_x_chimera_read` [event] On the porch of seven Rowan read the whole of Gigantisaur Chimera with him, one sentence at a time; then he read it back by himself, every word, and put it in his buttoned shirt pocket. — *möglich*: `q_baylee_read` (Tag 12–77, „Before the Storm VI – Gigantisaur Chimera, Satz für Satz“)
+- `baylee_x_ditch` [event] On the night of the storm he went into Hattie's flooded ditch alone, in the dark, after her calf Lyta, before Rowan got there. He never said a word about it; the look said next time, come sooner. — *möglich*: `q_baylee_calf` (Tag 11–69, „Before the Storm IV – Rund und langsam“) [wenn V(s, "q_baylee_calf") === 2]; `q_baylee_calf` (Tag 11–69, „Before the Storm IV – Rund und langsam“)
 - `baylee_x_nine_words` [event] When he won his Freshman Cup round with Gigantisaur King Trex he saw a friend on the rail and said nine words in a row: 'King Trex. Real one was thirteen meters long. Mine's bigger.' — *möglich*: `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) [Option „Go and stand at the rail by Baylee's table.“]; `cup_watch` (Tag 19, „Cup von außen“) [Option „Go and stand at Baylee's rail.“]
 - `baylee_x_placement` [event] He beat Trixie and Eloise in the placements and finished 2–1 or 3–0, depending on his last game. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn Y3(s) === "baylee"]; Freetime baylee [wenn nicht !!s.flags[k] › wenn f.every(g => g(s))]; Freetime baylee [wenn nicht !!s.flags[k] › wenn !f(s)]
 - `baylee_x_placement_r1` [event] He beat Trixie in his first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]
@@ -268,7 +279,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - Start: **12** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("baylee", n)` prüft den Zuwachs ab Start (n = Zielwert − 12).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 12.
-- Quellen (75):
+- Quellen (83):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn $placement_r3 === id › Sieg]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn $placement_r3 === id › Niederlage]
   - +1 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Asked about Nathan“ [wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" › Option „…]
@@ -299,10 +310,18 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +1 `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) „Cold coffee, no questions“ [über freya_morning › wenn !freya_nathan_done]
   - +2 `bf_wood` (Tag 5, „Holz für das Feuer“) „Carried a crate with him“ [Option „Take two logs, then go back up with Baylee for a crate.“]
   - -1 `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) „Told Nathan's thing instead of his own“ [Option „Tell them about Nathan's socks instead.“]
+  - +1 `q_baylee_start` (Tag 8–60, „Before the Storm I – Mares' tails“) „Looked at the sky with me“ [Option „Stand at the rail with him and look.“]
+  - +1 `q_baylee_start` (Tag 8–60, „Before the Storm I – Mares' tails“) „Said yes to the hay without asking why“ [Option „"I'll be up."“]
   - +1 `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) „Waited for the answer“
   - +2 `baylee_dawn` (Tag 9, „Baylee um halb fünf“) „Got up at half past four with me“
+  - +1 `q_baylee_dawn` (Tag 9–69, „Before the Storm II – Drei Morgen im Heu“) „Came up at half past four for Hattie's hay“
   - +1 `q_sunny_lesson` (Tag 9–66, „Forty Seconds 0 – Baylees Schwimmstunde“) „Stood where I could see him“ [Option „Stand at the far wall where he can see you, and say nothing.“]
   - +1 `q_sunny_lesson` (Tag 9–66, „Forty Seconds 0 – Baylees Schwimmstunde“) „Walked the width in front of me“ [Option „Walk backward in front of him, a step ahead the whole way.“]
+  - -2 `q_baylee_storm` (Tag 11–69, „Before the Storm III – Fünf Aufgaben, drei Paar Hände“) „Didn't come to Hattie's in the storm“ [Option „"I'm not coming, Baylee."“]
+  - +3 `q_baylee_calf` (Tag 11–69, „Before the Storm IV – Rund und langsam“) „Got Lyta in round and slow“ [wenn nicht V(s, "q_baylee_calf") === 2 › wenn !V(s, "q_baylee_ditch")]
+  - +2 `q_baylee_calf` (Tag 11–69, „Before the Storm IV – Rund und langsam“) „Got Lyta in, in the end“ [wenn nicht V(s, "q_baylee_calf") === 2 › wenn V(s, "q_baylee_ditch") > 0]
+  - +1 `q_baylee_calf` (Tag 11–69, „Before the Storm IV – Rund und langsam“) „Was out in the storm for Lyta“ [wenn V(s, "q_baylee_calf") === 2]
+  - +3 `q_baylee_read` (Tag 12–77, „Before the Storm VI – Gigantisaur Chimera, Satz für Satz“) „Read the whole Chimera with me, slow“
   - +1 `cup_practice` (Tag 16, „Practice Night“) „Tested with me at Practice Night“ [Option „Sit down across from Baylee.“ › wenn f.every(g => g(s))]
   - +1 `cup_practice` (Tag 16, „Practice Night“) „Listened to the one thing I said“ [Option „Stay at your table.“ › wenn f.some(g => g(s)) › wenn nicht f.every(g =>…]
   - +2 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „Was on the rail for my round“ [Option „Go and stand at the rail by Baylee's table.“]
@@ -331,15 +350,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - -1 Freetime baylee „Hurried me“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Can we hurry…]
   - -1 Freetime baylee „Joked about my size“ [wenn nicht !!s.flags[k] › Option „"A man your size? You'd float like a barn doo…]
   - -1 Freetime baylee „Wanted to bring a crowd to my lesson“ [wenn nicht !!s.flags[k] › Option „"Sunny will teach you."“ › Option „"I'll come…]
-  - +2 Freetime baylee „Asked for my story“ [wenn nicht !!s.flags[k] › Option „"Tell me about the calf."“ › wenn f.some(g =>…]
-  - -1 Freetime baylee „Wanted me to tell it at supper“ [wenn nicht !!s.flags[k] › Option „"Tell me about the calf."“ › wenn f.some(g =>…]
-  - +1 Freetime baylee „Carried wood with me“ [wenn nicht !!s.flags[k] › Option „"Need a hand with the wood?"“ › wenn f.every(…]
-  - -1 Freetime baylee „Wanted to burn the spare wood“ [wenn nicht !!s.flags[k] › Option „"Need a hand with the wood?"“ › wenn f.every(…]
-  - -1 Freetime baylee „Talked about throwing rope out“ [wenn nicht !!s.flags[k] › Option „"Did you buy anything?"“ › Option „"Rope's ch…]
-  - +1 Freetime baylee „Got me into the shade“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „Get him into …]
-  - -2 Freetime baylee „Made a show of my sunburn“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „Shout down th…]
-  - -1 Freetime baylee „Wanted to throw me a party“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Four's good …]
-  - … und 5 weitere
+  - … und 13 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -409,7 +420,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `baylee_dawn_sat` ← `baylee_dawn` (Tag 9, „Baylee um halb fünf“) → Logik in 93-talk-g2.js
 - `baylee_from_farm` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
 - `baylee_game_offered` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
-- `baylee_gave_chimera` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → Logik in 93-talk-g2.js
+- `baylee_gave_chimera` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `q_baylee_read` (Tag 12–77, „Before the Storm VI – Gigantisaur Chimera, Satz für Satz“), Logik in 93-talk-g2.js
 - `baylee_gift_refused` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → Logik in 93-talk-g2.js
 - `baylee_room_feel` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
 - `baylee_room_talked` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
@@ -422,6 +433,9 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `flag_baylee_chat` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
 - `flag_baylee_game` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
 - `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) → `deck_rail` (Tag 1, „An der Bugreling“), `deck_collars` (Tag 1, „Kragen zählen auf dem Vordeck“), `deck_lighthouse` (Tag 1, „Der Leuchtturm am Südkliff“), `deck_seasick` (Tag 1, „Seekrankheit spielen“), +51
+- `q_baylee_later` ← `q_baylee_storm` (Tag 11–69, „Before the Storm III – Fünf Aufgaben, drei Paar Hände“) → Logik in 71-q-baylee.js
+- `q_baylee_promised` ← `q_baylee_dawn` (Tag 9–69, „Before the Storm II – Drei Morgen im Heu“) → nirgends gelesen
+- `q_baylee_refused` ← `q_baylee_storm` (Tag 11–69, „Before the Storm III – Fünf Aufgaben, drei Paar Hände“) → Logik in 71-q-baylee.js
 - `rc_ask_baylee` ← System 95-recipes.js → nirgends gelesen
 - `rel_nathan_baylee` ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) → nirgends gelesen
 - `told_baylee_nerves` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → nirgends gelesen
