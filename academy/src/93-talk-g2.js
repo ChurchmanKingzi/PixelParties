@@ -152,7 +152,7 @@ const P_NATHAN = [
   { when: (s) => s.day >= 3 && s.day <= 21, t: `"Tomi says a whole class VANISHED up at Umbra House." Hushed, which for Nathan is a normal voice. "He charged me for the second half. I didn't buy it. I'm SCARED of the second half."` },
   { when: (s) => s.day === 23 && !s.flags["umb_ghost_seen"] && !s.flags["umb_ghost_was_us"], t: `"You MISSED it! Ghost watch, last night, on the Quad! A light in Umbra House, window to window! Tavita came with a flask and said ghosts don't need matches." A pause. "I brought a pan. I didn't need the pan. TOTAL success."` },
   // Verschwundene Karten in den Commons, bevor Nathans Fall beginnt (Quest „The Evidence“, 71-q-nathan.js)
-  { when: (s) => s.day >= 11 && !(STORY.quest && STORY.quest.started(s, "nathan")), t: `"Ed's got a green neck. Trixie's lost a Moth. Tomi's binder's got a HOLE in it." He counts on his fingers. "That's three things. Three things is a PATTERN, Rowan."` },
+  { when: (s) => s.day >= 11 && s.day <= 25 && !(STORY.quest && STORY.quest.started(s, "nathan")), t: `"Ed's got a green neck. Trixie's lost a Moth. Tomi's binder's got a HOLE in it." He counts on his fingers. "That's three things. Three things is a PATTERN, Rowan."` },
   // Brant (55d-week2-events.js, w2_brant)
   { when: F("nathan_brant_backed"), t: `"Brant looked at me in the Mess today. I looked BACK." A pause. "Then I looked at my soup. But first I looked BACK."` }
 ];
@@ -1530,7 +1530,7 @@ const P_TOMI = [
   { when: (s) => s.day >= 8, t: `"Rumor of the week, half price: my quiet roommate's a treasure hunter. Mud to the knee, maps in the pack, gold in the ruins." A shrug. "I don't believe it. I'm still selling it."` },
   `"Rule of the binder: nobody cheats a Commons kid." Flat and quick, no patter in it. "That's not policy. That's me."`,
   // Brant nimmt freitags eine Binderseite (Bibel brant.secret; Nathans Quest „The Evidence“, 71-q-nathan.js): vorher als Andeutung, danach zurück
-  { when: (s) => s.day >= 8 && !(STORY.casebook && STORY.casebook.isReturned(s) && STORY.casebook.has(s, "tomi")), t: `"Binder's a page lighter again. Fridays are expensive, Wildcard." He doesn't say why. He taps the back of the binder, where the rings are, and changes the subject.` },
+  { when: (s) => s.day >= 8 && !s.flags["brant_hollowed"] && !(STORY.casebook && STORY.casebook.isReturned(s) && STORY.casebook.has(s, "tomi")), t: `"Binder's a page lighter again. Fridays are expensive, Wildcard." He doesn't say why. He taps the back of the binder, where the rings are, and changes the subject.` },
   { when: (s) => !!(STORY.casebook && STORY.casebook.isReturned(s) && STORY.casebook.has(s, "tomi")), t: `"The binder's got its pages back. All of them. I keep counting." He pats it. "It's a sickness. A nice one."` }
 ];
 

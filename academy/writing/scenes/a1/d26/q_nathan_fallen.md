@@ -31,10 +31,10 @@ Leer und leise, ohne Grusel und ohne Hinweis auf den Visitor. Nathan ist zum dri
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~460 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_nathan_fallen` — 71-q-nathan.js:745 · ~287 Wörter
-- `q_nathan_ward` — 71-q-nathan.js:773 · ~105 Wörter
-- `q_nathan_closed_sad` — 71-q-nathan.js:785 · ~68 Wörter
+**Code-Szenen** (3, zusammen ~472 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_nathan_fallen` — 71-q-nathan.js:789 · ~287 Wörter
+- `q_nathan_ward` — 71-q-nathan.js:817 · ~117 Wörter
+- `q_nathan_closed_sad` — 71-q-nathan.js:830 · ~68 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_nathan_fallen` → `q_nathan_fallen` 07:30–22:00
@@ -50,7 +50,7 @@ Leer und leise, ohne Grusel und ohne Hinweis auf den Visitor. Nathan ist zum dri
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +q_nathan_fallen (`q_nathan_fallen`)
 
-**Figuren (Anzahl Redezeilen):** nathan (9)
+**Figuren (Anzahl Redezeilen):** nathan (13)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_nathan_fallen` → Logik in 71-q-nathan.js

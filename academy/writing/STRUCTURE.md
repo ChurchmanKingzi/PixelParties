@@ -655,7 +655,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **frei**
 
-- 08:00 [The Evidence II – Wer was verloren hat](scenes/a1/d13/q_nathan_leads.md) `side` `optional` — Solange der Fall offen ist, kann Rowan acht Leute fragen, jeweils als Gesprächsoption bei der Figur, wo immer sie gerade steht. Wer leise und mit Respekt fragt, bekommt die ganze Geschichte; wer drängt, nur einen Teil. Die Spuren widersprechen sich teilweise (Sammys „Dunkelheit“ gegen Tomis Wettbuch, Eds zurückgekehrte Karte), erst zusammen ergeben sie das Muster: Terraces, mittags, Goldkette, „a loan“.
+- 08:00 [The Evidence II – Wer was verloren hat](scenes/a1/d13/q_nathan_leads.md) `side` `optional` — Solange der Fall offen ist, kann Rowan acht Leute fragen, jeweils als Gesprächsoption bei der Figur, wo immer sie gerade steht. Wer leise und mit Respekt fragt, bekommt die ganze Geschichte; wer drängt, nur einen Teil. Die Spuren widersprechen sich teilweise (Trixies „Leihgabe“ gegen Dex' Verkaufsversuch, Sammys „Dunkelheit“ ohne Tag und Ort, Eds zurückgekehrte Karte), erst zusammen ergeben sie das Muster: Terraces, mittags, Goldkette, „a loan“.
 ### Tag 13
 
 **Bewegung II „Rope“**

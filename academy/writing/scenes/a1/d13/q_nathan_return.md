@@ -17,7 +17,8 @@ status: neu
 Brant gibt die Karten zurück, eine nach der anderen, und Nathan liest zu jeder die Zeile aus dem Heft. Mit Mamas Satz im Ohr kann Rowan ihn bitten, es leise zu machen; dann spielt Brant zum ersten Mal nicht. Danach schreibt Nathan auf den Stufen von Bungalow 7 „CASE CLOSED. I WAS RIGHT.“ und trägt Rowan ganz hinten ins Heft ein: THE ONE WITNESS I TRUST.
 
 ## Festgelegt
-- Ort: Row nach dem Abendessen (Tavita- und Bex-Weg, auch nach verlorener Charter) oder direkt auf den Terraces nach dem Charter-Sieg.
+- Ort: Row nach dem Abendessen (Tavita- und Bex-Weg, auch nach verlorener Charter oder wenn Nathan das Heft selbst zu Tavita brachte) oder direkt auf den Terraces nach dem Charter-Sieg. Der Auslöser greift überall in den Commons 17:30–23:00; ist Rowan im Bungalow, klopft Nathan („He's HERE. On the Row.“).
+- Vorgelesen werden die stehenden Karten-Zeilen (höchstens zwei in der Szene): Trixie, Tomi, ein berichtigter Sammy nur als SOMEBODY, Ed („came back by itself, still counts“).
 - Tavita-Weg: Tavita kommt mit der Laterne und Brant die Row herunter: „Nobody's going to make a song about it. Are they, Whisper.“ Bex-Weg: halb Commons auf den Veranden; Brant: „Heard I was on the radio.“
 - Leise (nur mit `q_nathan_mama`; `q_nathan_quiet`): Nathan liest mit halber Stimme, niemand jubelt; Brants Witz bleibt stecken. Brant: „…Somebody took mine. Third week. Fourth-year. Nobody wrote it down either.“ (Rowan und Nathan lernen `brant_5`.) Er legt die Rares, die er Nathan fair abgewonnen hat, dazu und geht. Brant +2, Nathan +2.
 - Laut (`q_nathan_loud`): Jubel je Zeile, Brant geht mit „Relax. It's a joke.“, niemand lacht. Brant −1.
@@ -34,11 +35,11 @@ Erleichterung mit Nathans Lautstärke; im leisen Fall ein kurzer, unbehaglicher 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~671 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_nathan_return` — 71-q-nathan.js:668 · ~671 Wörter
+**Code-Szenen** (1, zusammen ~644 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_nathan_return` — 71-q-nathan.js:707 · ~644 Wörter
 
 **Auslöser:**
-- Ereignis `ev_q_nathan_return` → `q_nathan_return` 17:30–22:00, wiederholbar
+- Ereignis `ev_q_nathan_return` → `q_nathan_return` 17:30–23:00, wiederholbar
 - aufgerufen von `q_nathan_charter` in `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
@@ -73,7 +74,7 @@ Erleichterung mit Nathans Lautstärke; im leisen Fall ein kurzer, unbehaglicher 
 - Notiz brant: „Gave the Commons first-years their cards back on the Row while Nathan read the names quie…“ — wenn !!(s.flags || {})[k]
 - Notiz brant: „Gave the Commons first-years their cards back on the Row while Nathan read the names out …“ — wenn !!(s.flags || {})[k]
 
-**Figuren (Anzahl Redezeilen):** nathan (11), brant (6), tavita (1)
+**Figuren (Anzahl Redezeilen):** nathan (9), brant (6), tavita (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

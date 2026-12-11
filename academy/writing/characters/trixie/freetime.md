@@ -143,7 +143,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [(s) => !!s.flags["met_hedda"] && s.minutes >= 840 && s.minutes < 1080] met_hedda … \"Hedda's usually at the job board in the afternoons, pinning petitions over other petitions. She says that's a dialogue.\"
 - [(s) => EVEN(s) && s.minutes < 1140] \"Supper's at six! I help Mama with the plates if I'm early. She lets me as long as I don't bring anything alive.\"
 - [immer] \"Somebody on the Terraces was playing spiders today. I said hello to every one of them.\" A pause. \"He didn't like that. They did.\"
-- [(s) => s.day >= 11 && !(STORY.casebook && STORY.casebook.isReturned(s) && STORY.casebook.…] \"Sir Dusty's on loan. He's my best Moth. A boy's looking after him.\" A small pause. \"It's been ever such a long day, for a loan.\"
+- [(s) => s.day >= 11 && !s.flags["brant_hollowed"] && !(STORY.casebook && STORY.casebook.is…] brant_hollowed … \"Sir Dusty's on loan. He's my best Moth. A boy's looking after him.\" A small pause. \"It's been ever such a long day, for a loan.\"
 - [(s) => !!(STORY.casebook && STORY.casebook.isReturned(s) && STORY.casebook.has(s, "moth"))] \"Sir Dusty's home! He's had a bath. Well. A new sleeve. It's the same thing, for a Moth.\"
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)

@@ -150,7 +150,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [(s) => s.minutes >= 1260] "Bed! Not yet! In a minute! Tell me one thing first! Anything! I'll tell the spoon!"
 - [(s) => s.day >= 3 && s.day <= 21] "Tomi says a whole class VANISHED up at Umbra House." Hushed, which for Nathan is a normal voice. "He charged me for the second half. I didn't buy it. I'm SCAR…
 - [(s) => s.day === 23 && !s.flags["umb_ghost_seen"] && !s.flags["umb_ghost_was_us"]] umb_ghost_seen … umb_ghost_was_us … "You MISSED it! Ghost watch, last night, on the Quad! A light in Umbra House, window to window! Tavita came with a flask an…
-- [(s) => s.day >= 11 && !(STORY.quest && STORY.quest.started(s, "nathan"))] )), t: ` … He counts on his fingers.
+- [(s) => s.day >= 11 && s.day <= 25 && !(STORY.quest && STORY.quest.started(s, "nathan"))] )), t: ` … He counts on his fingers.
 - [F("nathan_brant_backed")] nathan_brant_backed … "Brant looked at me in the Mess today. I looked BACK." A pause. "Then I looked at my soup. But first I looked BACK."
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)

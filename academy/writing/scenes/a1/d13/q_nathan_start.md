@@ -33,9 +33,9 @@ Leise für Nathan, was immer noch laut ist. Ernst unter der Lautstärke; die Ali
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~961 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_nathan_start` — 71-q-nathan.js:117 · ~622 Wörter
-- `q_nathan_check` — 71-q-nathan.js:336 · ~339 Wörter
+**Code-Szenen** (2, zusammen ~963 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_nathan_start` — 71-q-nathan.js:125 · ~634 Wörter
+- `q_nathan_check` — 71-q-nathan.js:352 · ~329 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_nathan_start` → `q_nathan_start` 21:00–23:00
@@ -66,6 +66,7 @@ Leise für Nathan, was immer noch laut ist. Ernst unter der Lautstärke; die Ali
 - … und 3 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- weiß `nathan_6` („He believes in aliens, bigfoot and a secret fourth major, and has a n…“) ← `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"That notebook. Evidence of what?"“ › wenn !chat_nathan_3]; Freetime nathan [wenn s.minutes >= 600 && ODD(s)]; Freetime nathan [wenn nicht !!s.flags[k] › wenn !!s.flags[k] › Option „"What's in the …]; Freetime nathan [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Sh…]; +2
 - `q_nathan_aired` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
 - `q_nathan_bex_booked` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
 - `q_nathan_challenged` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
@@ -74,14 +75,14 @@ Leise für Nathan, was immer noch laut ist. Ernst unter der Lautstärke; die Ali
 **Entscheidungen des Spielers:**
 - `q_nathan_start` Auswahl
   - „"Go on. I'm listening."“ → Affection nathan +1 (Listened to the notebook)
-  - „"Is this the fourth major again?"“
+  - „"Is this the fourth major again?"“ (nur wenn KNOWS(s, "nathan_6"))
   - „Wait for him to get there on his own.“
 - `q_nathan_start` Auswahl
   - „"Then we write it down. All of it."“ → Affection nathan +2 (Said 'we' about the case)
   - „"Why not just tell Tavita?"“
   - „"Nathan, nobody's going to read that."“ → Affection nathan -1 (Said nobody would read it)
 - `q_nathan_check` Auswahl [wenn RUN(s) && n.indexOf(STG(s)) >= 0]
-  - „"Let's sit down and put it in order. Tonight."“
+  - „"Let's sit down and put it in order."“
   - „"Not yet. A bit more first."“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**

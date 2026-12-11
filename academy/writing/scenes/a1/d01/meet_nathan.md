@@ -155,5 +155,5 @@ Laut, überdreht, in Großbuchstaben, aber mit plötzlichen leisen Stellen (der 
 - `nathan_inked` → `bridge_list` (Tag 1, „Die Passagierliste am Ruderhaus“), `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“)
 - `nathan_tell_beat` → `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“)
 - weiß `nathan_3` („He is one of four brothers from Brinehaven, a harbor town, and grew u…“) → Freetime nathan
-- weiß `nathan_6` („He believes in aliens, bigfoot and a secret fourth major, and has a n…“) → Freetime nathan
+- weiß `nathan_6` („He believes in aliens, bigfoot and a secret fourth major, and has a n…“) → `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“), Freetime nathan
 <!-- GEN:END -->

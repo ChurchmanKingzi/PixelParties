@@ -13,21 +13,25 @@
 //   1  q_nathan_start (Bungalow 7 oder seine Veranda, 21:00–23:00, Nathan wach): neue Seite „CARDS“. Der Fall ist offen bis zum nächsten
 //      Freitag, an dem Brant Tomis nächste Seite holt (vars.q_nathan_due; mindestens zwei Tage). Spuren als Gesprächsoptionen bei den
 //      Figuren selbst (Entscheidungsraum, mehr Wege als Zeit; jede kostet ausdrücklich Zeit):
-//        Trixie (moth), Ed (ed; Karte kam aufs Kissen zurück: tobias_6), Sammy (sammy; „the dark“, in Wahrheit Tomis Wettbuch),
-//        Hedda (hedda; Petition), Tomi (tomi; Binderlücken, gegen Nathans neun Münzen oder einen Tipp; sein Buch widerlegt Sammys
-//        Zeile), Dex (dex; braucht einen ehrlichen Grund), Mama Odalys (Flag q_nathan_mama: der Satz, der das Ende ändert),
+//        Trixie (moth), Ed (ed; Karte kam aufs Kissen zurück: tobias_6), Sammy (sammy; „the dark“, in Wahrheit Brants „Tausch“ in
+//        Woche zwei, Bibel AGENDA Tag 8/12), Hedda (hedda; Petition), Tomi (tomi; Binderlücken, gegen Nathans Schuld oder einen Tipp;
+//        hat Sammys Tausch gesehen), Dex (dex; braucht einen ehrlichen Grund), Mama Odalys (Flag q_nathan_mama: der Satz, der das Ende ändert),
 //        Gideon (gideon; erst nach einem Hinweis von Tomi oder Dex, ab Tag 15; Rowan kann Diskretion versprechen: q_nathan_gid_promise).
 //      Bei Nathan: „How's the case?“ (q_nathan_check) erinnert an offene Spuren und öffnet ab zwei Spuren das Ordnen.
 //   2  q_nathan_order (über Nathan, sonst von selbst am Vorabend des Freitags oder später in den Commons, 19:00–23:00): Rowan liest
 //      Nathan seine Seiten vor und ordnet sie (eine Zeile je Karte, Blockbuchstaben, Farben statt Wörter); Nathan nimmt an oder wirft um.
-//      Schwache Zeilen: Sammys (falls nicht berichtigt), Nathans eigene Rares (er hat „DEAL“ gesagt) – Nathan streicht sie selbst, wenn
-//      Rowan es anspricht. Gideon: rein oder raus. nathan_8 als einziger leiser Satz (ab Stufe Friend). Dann der Weg (vars.q_nathan_route):
+//      Schwache Zeilen: Sammys (falls nicht berichtigt: „the dark“, kein Tag, kein Ort), Nathans eigene Rares (er hat „DEAL“ gesagt) –
+//      Nathan streicht sie selbst, wenn Rowan es anspricht. Berichtigt: Sammys Zeile bleibt als SOMEBODY oder fliegt auf seinen Wunsch
+//      raus. Hat Rowan keine Karten-Spur, trägt Nathan Tomis Freitagsseite selbst ein (er hat sie gesehen; q_nathan_thin). Gideon: rein oder raus. nathan_8 als einziger leiser Satz (ab Stufe Friend). Dann der Weg (vars.q_nathan_route):
 //        tavita  → Rowan bringt Tavita das Heft (Gesprächsoption bei Tavita; q_nathan_tavita), Rückgabe zwei Tage später auf der Row.
-//        bex     → Rowan fragt Bex (q_nathan_bex), Sendung am nächsten Di/Fr (q_nathan_air, Kalender), Rückgabe am Tag danach auf der Row.
+//        bex     → Rowan fragt Bex (q_nathan_bex), Sendung am nächsten Di/Fr (q_nathan_air, Kalender), Rückgabe am Tag danach auf der Row;
+//                  verpasst Rowan den Abend, war Nathan allein auf Sendung und erzählt es (q_nathan_air_heard).
 //        charter → Herausforderung mittags auf den Terraces (q_nathan_challenge), Brant verschiebt auf den nächsten Werktag (Kalender);
 //                  q_nathan_charter: Rowan spielt (Einsatz: seine beste Karte gegen alle Karten im Heft) ODER Nathan spielt und Rowan sieht
 //                  von der Bank zu (Ergebnis nach Rowans Rat: q_nathan_coached). Sieg → Rückgabe sofort; Niederlage → Heft an Tavita.
 //   3  Weg läuft (Heft bei Tavita / Sendung gebucht / Herausforderung gesprochen).
+//      KEINE SACKGASSE (die Quest hält sonst alle anderen Quests und Nathans Fall auf): Tut Rowan drei Tage nach der Wahl nichts, oder
+//      kommt er nicht zum Charter-Termin (ein Tag Luft), bringt Nathan das Heft selbst zu Tavita (q_nathan_stall, Weg tavita).
 //   4  q_nathan_return (Row 17:30–22:00 ab vars.q_nathan_ret_day, oder direkt nach dem Charter-Sieg): Brant gibt die Karten einzeln zurück,
 //      Nathan liest jeden Namen aus dem Heft. Leise (nur mit q_nathan_mama): Brant spielt zum ersten Mal nicht (brant_5), legt Nathans Rares
 //      dazu. Nathan schreibt „CASE CLOSED. I WAS RIGHT.“ und trägt Rowan hinten ein: „THE ONE WITNESS I TRUST“ (Andenken). QUEST.finish.
@@ -38,8 +42,9 @@
 // NEUE FLAGS: q_nathan_mama, q_nathan_gid_lead, q_nathan_gid_promise, q_nathan_gid_broke, q_nathan_dex_shut, q_nathan_tomi_paid,
 //   q_nathan_hedda_signed, q_nathan_page_lost, q_nathan_read_fast, q_nathan_rowan_plays, q_nathan_nathan_plays, q_nathan_coached,
 //   q_nathan_challenged, q_nathan_tavita_given, q_nathan_bex_booked, q_nathan_aired, q_nathan_won, q_nathan_lost, q_nathan_quiet,
-//   q_nathan_loud, q_nathan_rematch, q_nathan_fallen, q_nathan_ward_with; Vars q_nathan_due, q_nathan_route, q_nathan_air_day,
-//   q_nathan_duel_day, q_nathan_ret_day, q_nathan_ante_card, q_nathan_ante_rar.
+//   q_nathan_loud, q_nathan_rematch, q_nathan_fallen, q_nathan_ward_with, q_nathan_thin, q_nathan_stalled; Vars q_nathan_due,
+//   q_nathan_route, q_nathan_route_day, q_nathan_air_day, q_nathan_duel_day, q_nathan_ret_day, q_nathan_ante_card, q_nathan_ante_rar,
+//   q_nathan_chal_skip.
 // NEUE FAKTEN: data/knowledge/k72-q-nathan.json.
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
 (function(world, scene){
@@ -86,16 +91,19 @@ const NEXT_SHOW = (s) => { for (let d = s.day + 1; d <= s.day + 7; d++) if (DOWO
 // Nächster Werktag (Brant sitzt werktags mittags auf den Terraces)
 const NEXT_WD = (s) => { for (let d = s.day + 1; d <= s.day + 4; d++) if (DOWOF(d) <= 4) return d; return s.day + 1; };
 const ON_DAY = (s, d) => d === s.day ? "today" : d === s.day + 1 ? "tomorrow" : WDAY[DOWOF(d)];
-// Rowans beste Karte (höchste gesammelte Seltenheit, nie Common) für den Charter-Einsatz
+// Rowans beste Karte für den Charter-Einsatz: höchste Seltenheit (nie Common) unter den ÜBRIGEN Kopien, nie eine, die in einem seiner
+// Decks steckt (wie beim Tausch, 96-trade.js STORY.trade.spare); ohne solche Karte fünfzehn Smug Coins
 const RORD = ["common", "uncommon", "rare", "prismatic", "super", "storm", "spectral", "stained", "umbra"];
 const RLAB = { uncommon: "Uncommon", rare: "Rare", prismatic: "Prismatic", super: "Super Rare", storm: "Storm Rare", spectral: "Spectral", stained: "Stained Rare", umbra: "Umbra" };
+const SPARE = (s, c) => { try { return (STORY.trade && STORY.trade.spare) ? STORY.trade.spare(s, c).by || {} : {}; } catch (e) { return {}; } };
 const BEST = (s) => { let b = null;
-  for (const [c, o] of Object.entries(s.owned || {})) for (const [r, n] of Object.entries(o || {})) {
+  for (const c of Object.keys(s.owned || {})) for (const [r, n] of Object.entries(SPARE(s, c))) {
     const k = RORD.indexOf(r); if (!n || k < 1) continue; if (!b || k > b[2] || (k === b[2] && c < b[0])) b = [c, r, k]; }
   return b; };
 const ANTE = (s) => { const c = V(s, "q_nathan_ante_card"), r = V(s, "q_nathan_ante_rar"); return c ? "your " + (RLAB[r] || "Rare") + " " + c : "fifteen Smug Coins"; };
 const PAY_ANTE = { run: (s) => { const c = V(s, "q_nathan_ante_card"), r = V(s, "q_nathan_ante_rar");
-  if (c && s.owned && s.owned[c] && (s.owned[c][r] || 0) > 0) { s.owned[c][r]--; s.collection = s.collection || {};
+  if (c && s.owned && s.owned[c] && (SPARE(s, c)[r] || 0) > 0) { const o = s.owned[c]; o[r] = Math.max(0, (o[r] || 0) - 1); if (!o[r]) delete o[r];
+    if (!Object.keys(o).length) delete s.owned[c]; s.collection = s.collection || {};
     s.collection[c] = Math.max(0, (s.collection[c] || 0) - 1); if (!s.collection[c]) delete s.collection[c]; }
   else s.coins = Math.max(0, (s.coins || 0) - 15); }, _h: ["q_nathan_ante"] };
 const BL = (k) => CB.LINE[k];
@@ -121,17 +129,17 @@ scene("q_nathan_start", {
     SET("q_nathan_due", DUE),
     CB.add("rares"),
     { show: "nathan" },
-    N("Bungalow 7, after dark. Nathan is sitting cross-legged on his bunk with the green notebook open on his knees and four pens in his teeth, and he has not said a word for nearly a minute, which has never happened.", { when: (s) => s.location === "commons_room" }),
-    N("The porch light of Bungalow 7 is on. Nathan is on the top step with the green notebook open on his knees and four pens in his teeth, and he has not said a word for nearly a minute, which has never happened.", { when: (s) => s.location !== "commons_room" }),
+    N("Bungalow 7, after dark. Nathan is sitting cross-legged on his bunk with the EVIDENCE notebook open on his knees, the rubber band round his wrist and a pen in his teeth, and he has not said a word for nearly a minute, which has never happened.", { when: (s) => s.location === "commons_room" }),
+    N("The porch light of Bungalow 7 is on. Nathan is on the top step with the EVIDENCE notebook open on his knees, the rubber band round his wrist and a pen in his teeth, and he has not said a word for nearly a minute, which has never happened.", { when: (s) => s.location !== "commons_room" }),
     N("Baylee is a long shape under a straw hat on the middle bunk, already somewhere else.", { when: (s) => s.location === "commons_room" && s.minutes >= 1320 }),
-    SAY("nathan", "\"ROWAN.\" The pens come out. \"New page. Look. LOOK.\" He turns the notebook around. There is one word on the page, in letters an inch high: CRADS."),
+    SAY("nathan", "\"ROWAN.\" The pen comes out. \"New page. Look. LOOK.\" He turns the notebook around. There is one word on the page, in letters an inch high: CRADS."),
     SAY("nathan", "\"Cards. It says cards.\" He doesn't look at it again. \"I'm not saying it's aliens. I'm saying it's not NOT aliens.\""),
     { choice: [
       OPT("\"Go on. I'm listening.\"", [
         SAY("nathan", "\"You're doing the listening face! The real one! Okay. OKAY.\""),
         AFF(ID, 1, "Listened to the notebook") ]),
       OPT("\"Is this the fourth major again?\"", [
-        SAY("nathan", "\"No! The fourth major is page nine and it's ONGOING.\" He flips back to make sure. \"This is different. This one's real.\"") ]),
+        SAY("nathan", "\"No! The fourth major is page ONE and it's ONGOING.\" He flips back to make sure. \"This is different. This one's real.\"") ], { when: (s) => KNOWS(s, "nathan_6") }),
       OPT("Wait for him to get there on his own.", [
         N("You sit down on the end of the bunk and don't say anything. He takes a breath, and another one, and lets them both out.") ])
     ] },
@@ -202,18 +210,20 @@ scene("q_nathan_l_ed", { steps: [
   { time: 15 }
 ] });
 
-// Sammy: „taken by the dark“; mit Respekt gefragt sagt er es in seiner eigenen Stimme (Tomis Wettbuch)
+// Sammy: „taken by the dark“; mit Respekt gefragt sagt er es in seiner eigenen Stimme: Brant hat ihn in Woche zwei auf den Terraces um
+// seine Rare „getauscht“ (Bibel AGENDA Tag 8/12: „trading first-years — Sammy, Trixie, Mikoto — out of their rares“)
 scene("q_nathan_l_sammy", { steps: [
   { show: "sammy" },
   SAY("sammy", "\"My best card?\" Low and ominous. \"It was taken. By the dark.\" He lets it hang there."),
   { choice: [
     OPT("\"That's a good line. What happened, though? Really.\"", [
-      SAY("sammy", "In his ordinary voice: \"…You remembered it was a line.\" He looks at the floor. \"I bet it. In Tomi's book. On myself, to climb ten places in a week. I climbed four.\""),
+      SAY("sammy", "\"…You remembered it was a line.\" Ordinary voice, ordinary speed. He looks at the floor. \"The Terraces. The second week. He gave me three commons for my Rare.\""),
+      SAY("sammy", "\"He had his hand on my shoulder the whole time. And when it was done, I said thank you.\" He winces. \"I said *thank you*.\""),
       SAY("sammy", "\"Please don't let Nathan read that out anywhere. I'd rather it was the dark.\""),
-      CB.add("sammy"), CB.fix("sammy"), LEARN("sammy_x_lost_bet"), AFF("sammy", 2, "Asked for the real voice"),
-      NOTE("sammy", "Lost his best card on a bet in Tomi's book (on himself, to climb ten places in a week) and told people the dark took it.") ]),
+      CB.add("sammy"), CB.fix("sammy"), LEARN("sammy_x_traded_out"), AFF("sammy", 2, "Asked for the real voice"),
+      NOTE("sammy", "Brant 'traded' him out of his best card on the Terraces in the second week: three commons for his Rare, a hand on his shoulder. Sammy said thank you. He tells people the dark took it.") ]),
     OPT("\"The dark. Right. When was this?\"", [
-      SAY("sammy", "\"Last week. The dark keeps no calendar.\" Lower still. \"Write that down, if you like. Nathan did.\""),
+      SAY("sammy", "\"The dark keeps no calendar.\" Lower still. \"Write that down, if you like. Nathan did.\""),
       CB.add("sammy") ]),
     OPT("\"Okay, Samuel.\"", [
       SAY("sammy", "He flinches, all the way down the coat. \"Don't.\" In his ordinary voice, which is worse. \"Just don't.\""),
@@ -249,10 +259,12 @@ scene("q_nathan_l_tomi", { steps: [
   { show: "tomi" },
   SAY("tomi", "\"The binder.\" He puts a hand flat on it. \"I know what you want, my friend. You want to look at the holes. Holes are information. Information is inventory.\""),
   { choice: [
-    OPT("\"Nathan owes you nine. I'll pay it.\"", [
+    { text: "\"I'll pay off Nathan's tab.\" (9 Smug Coins)", when: COINS(9), steps: [
+      ME("\"I'll pay off Nathan's tab.\""),
       { coins: -9 }, { flag: "q_nathan_tomi_paid" },
-      SAY("tomi", "\"Paid in full.\" He crosses a line out in a small book, very neatly. \"Don't tell him it was you. No. Tell him. I want to see his face.\""),
-      { flag: "q_nathan_tomi_open" } ], { when: COINS(9) }),
+      SAY("tomi", "\"Nine. It was six, and then he bet on himself again.\" He crosses a line out in a small book, very neatly. \"Paid in full.\""),
+      SAY("tomi", "\"Don't tell him it was you. No. Tell him. I want to see his face.\""),
+      { flag: "q_nathan_tomi_open" } ] },
     OPT("\"Here's one for free: Hedda's petition has three signatures now.\"", [
       SAY("tomi", "\"Three? Up from two?\" He writes it down. \"That's not nothing. That's a trend.\" He weighs it. \"All right. A look. Not a long look.\""),
       { flag: "q_nathan_tomi_open" } ], { when: F("q_nathan_hedda_signed") }),
@@ -266,16 +278,20 @@ scene("q_nathan_l_tomi", { steps: [
   SAY("tomi", "\"I'm not saying a name. I'm saying a chain.\" He shuts the binder. \"And the chain is broke. Owes money up the hill. Tower money. You didn't get that from me.\""),
   CB.add("tomi"), { flag: "q_nathan_gid_lead" }, LEARN("tomi_x_binder_gaps"),
   NOTE("tomi", "Brant takes one page from his trade binder every Friday at lunch. Tomi won't say the name. He says the 'chain' owes money 'up the hill'."),
-  IF(AND(HAS("sammy"), (s) => !CB.fixed(s, "sammy")), SAY("tomi", "\"Sammy's card? The coat?\" He flips the small book. \"Not the chain. That's mine. A bet, fair and square, on himself, ten places in a week. It's in the book.\"")),
-  IF(AND(HAS("sammy"), (s) => !CB.fixed(s, "sammy")), CB.fix("sammy")),
+  { when: AND(HAS("sammy"), (s) => !CB.fixed(s, "sammy")), flag: "q_nathan_tomi_saw" },
+  IF(F("q_nathan_tomi_saw"), SAY("tomi", "\"Sammy's card? The coat?\" The patter stops. \"Second week, middle terrace. Three commons for his Rare, and a hand on his shoulder. I was two tables away.\"")),
+  IF(F("q_nathan_tomi_saw"), SAY("tomi", "\"I didn't say anything.\" Quiet and level. \"Put that in the book too, if you want.\"")),
+  IF(F("q_nathan_tomi_saw"), CB.fix("sammy")),
   IF(F("q_nathan_tomi_paid"), AFF("tomi", 1, "Paid Nathan's tab")),
   { time: 15 }
 ] });
 
 // Dex: sagt nichts ohne Grund; ein ehrlicher Grund öffnet ihn, Spekulieren schließt ihn
 scene("q_nathan_l_dex", { steps: [
-  N("Dex doesn't look up from the sleeve he is fitting. \"Depends who's asking.\"", { when: NF("q_nathan_dex_once") }),
-  N("Dex looks at you over his glasses. \"You again. Still depends.\"", { when: F("q_nathan_dex_once") }),
+  { show: "dex" },
+  N("Dex doesn't look up from the sleeve he is fitting.", { when: NF("q_nathan_dex_once") }),
+  SAY("dex", "\"Depends who's asking.\"", { when: NF("q_nathan_dex_once") }),
+  SAY("dex", "\"You again.\" Over the top of his glasses. \"Still depends.\"", { when: F("q_nathan_dex_once") }),
   { flag: "q_nathan_dex_once" },
   { choice: [
     OPT("\"Commons first-years are losing their cards. I'm trying to get them back to them.\"", [
@@ -315,7 +331,7 @@ scene("q_nathan_l_gideon", { steps: [
       SAY("gideon", "\"Discretion. How rare in the cove.\" He inclines his head a precise inch. \"I'll remember that you offered it.\""),
       { flag: "q_nathan_gid_promise" }, AFF("gideon", 1, "Offered discretion") ]),
     OPT("\"Useful for what?\"", [
-      SAY("gideon", "\"For being owed.\" Pleasantly. \"Good afternoon, Mr. Vance.\"") ]),
+      SAY("gideon", "\"For being owed.\" Pleasantly. \"Good day, Mr. Vance.\"") ]),
     OPT("Thank him and leave it there.", [N("He watches you go the way he watches a game he has already won.")])
   ] },
   NOTE("gideon", "Holds two of Brant Kessler's IOUs. Wouldn't say what for."),
@@ -329,7 +345,7 @@ const MISSING = (s) => {
   if (!CB.has(s, "ed")) out.push("Ed went red. Red is evidence, Rowan.");
   if (!CB.has(s, "hedda")) out.push("Hedda's petition. She keeps it on a clipboard. She keeps everything on a clipboard.");
   if (!CB.has(s, "tomi")) out.push("Tomi's binder. He'll want paying. He always wants paying. I owe him nine, so don't say my name.");
-  if (!CB.has(s, "sammy")) out.push("Sammy. The poem. I wrote the poem down, it didn't help.");
+  if (!CB.has(s, "sammy")) out.push("Sammy. He said a poem at me. I wrote the poem down, it didn't help.");
   if (!CB.has(s, "dex") && !(s.flags || {}).q_nathan_dex_shut && MT("dex")(s)) out.push("Dex, down in town. You need a REASON with Dex. A good one.");
   return out;
 };
@@ -339,20 +355,20 @@ scene("q_nathan_check", { steps: [
   { when: AT_STAGE(2, 3, 4), jump: "after" },
   { end: true },
   { label: "open" },
-  SAY("nathan", (s) => { const n = LEADS(s); return n === 0 ? "\"Nothing yet! That's FINE. Day one of a case is always nothing. On telly it's nothing for twenty minutes.\""
+  SAY("nathan", (s) => { const n = LEADS(s); return n === 0 ? "\"Nothing yet! That's FINE. Day one of a case is always nothing. On TV it's nothing for twenty minutes.\""
     : "\"" + cap(WORDS(n)) + "! " + (n === 1 ? "One thing" : cap(WORDS(n)) + " things") + " in the notebook that weren't there before! I've read them back to myself. Slowly. They're GREAT.\""; }),
   SAY("nathan", (s) => { const m = MISSING(s); return m.length ? "\"" + m[(s.day + s.minutes) % m.length] + "\"" : "\"I can't think of anybody else. I've thought of EVERYBODY. I thought of Baylee. Baylee said 'nope'.\""; }),
   SAY("nathan", (s) => { const d = V(s, "q_nathan_due"); return d > s.day ? "\"And Friday. " + (d - s.day === 1 ? "Tomorrow." : cap(WORDS(d - s.day)) + " days.") + " Brant gets Tomi's next page Friday lunch.\"" : "\"It's Friday. He's had the page. I'm not even upset. I'm VERY upset.\""; }),
   { when: (s) => LEADS(s) < 2, end: true },
   { choice: [
-    OPT("\"Let's sit down and put it in order. Tonight.\"", [{ scene: "q_nathan_order" }]),
+    OPT("\"Let's sit down and put it in order.\"", [{ scene: "q_nathan_order" }]),
     OPT("\"Not yet. A bit more first.\"", [SAY("nathan", "\"A bit more! Good! More is MORE!\"")])
   ] },
   { end: true },
   { label: "after" },
   SAY("nathan", (s) => {
     const r = V(s, "q_nathan_route");
-    if (r === "tavita" && !(s.flags || {}).q_nathan_tavita_given) return "\"Have you given it to Tavita yet? He's on the Quad at night with the lantern. And the gym, mornings. Council, Mondays and Thursdays. I know his WHOLE week.\"";
+    if (r === "tavita" && !(s.flags || {}).q_nathan_tavita_given) return "\"Have you given it to Tavita yet? He does the Quad at night, with the lantern. Every night. I've WATCHED.\"";
     if (r === "tavita") return "\"Tavita's got it.\" He looks at his empty hands. \"It feels weird not having it. Like a sock's missing. Do you think he's reading it RIGHT?\"";
     if (r === "bex" && !(s.flags || {}).q_nathan_bex_booked) return "\"Have you asked Bex yet? She's in the studio, east side. Tuesdays and Fridays she's on air. She doesn't know who I am. That's normal. Nobody knows who I am on the radio.\"";
     if (r === "bex" && !(s.flags || {}).q_nathan_aired) return "\"I'm going on THE TOP DECK.\" He has clearly said this to several people already. \"I practiced in the mirror. Baylee said 'mm'. That's a good mm.\"";
@@ -369,7 +385,7 @@ scene("q_nathan_order", {
     { show: "nathan" },
     { when: (s) => s.day > V(s, "q_nathan_due") || (s.day === V(s, "q_nathan_due") && s.minutes >= 840), flag: "q_nathan_page_lost" },
     SAY("nathan", "\"He took it. Tomi's page. Friday, lunch, in front of the whole Terraces.\" He puts the notebook down between you. \"So that's another line. And we're doing it NOW.\"", { when: (s) => !!(s.flags || {}).q_nathan_page_lost }),
-    N("Nathan sits down next to you, puts the green notebook down between you and sits on his hands, which is how he stops himself grabbing it back.", { when: (s) => !(s.flags || {}).q_nathan_page_lost }),
+    N("Nathan sits down next to you, puts the notebook down between you and sits on his hands, which is how he stops himself grabbing it back.", { when: (s) => !(s.flags || {}).q_nathan_page_lost }),
     SAY("nathan", "\"You read. Out loud. I'll tell you if you get it wrong.\" A pause. \"You won't get it wrong. I'll just say it anyway.\""),
     N("It is mostly arrows. Names in a big uneven hand, half of them crossed through and written again beside themselves; arrows from names to other names; a drawing of a chain; three pages that say BRANT and then go somewhere else entirely."),
     N("You read it to him, page by page. He knows what comes next before you get there, every time, word for word, and every time he waits for you to say it anyway."),
@@ -387,13 +403,18 @@ scene("q_nathan_order", {
     SAY("nathan", "\"And BIG. Capitals. Small letters move about.\" Fast, like it doesn't matter. \"Capitals stay where you put them.\""),
     { choice: [
       OPT("\"Colors instead of words. Red for the Terraces, blue for Fridays.\"", [
-        N("He gets all four pens out of the fourth pocket at once. Red. Blue. Green. A black one that is mostly chewed."),
-        SAY("nathan", "\"Red's the Terraces. Blue's Fridays. Green is —\" He looks at Ed's line. \"Green is NECK. I'm keeping that.\""),
+        N("He empties his jacket onto the bunk until he finds them: a red pen, a blue one, a green one and a black one that is mostly chewed."),
+        SAY("nathan", "\"Red's the Terraces. Blue's Fridays. Green is —\" He looks at Ed's line. \"Green is NECK. I'm keeping that.\"", { when: HAS("ed") }),
+        SAY("nathan", "\"Red's the Terraces. Blue's Fridays. Green is for when we find out what green is for.\"", { when: HASNT("ed") }),
         AFF(ID, 1, "Colors instead of words") ]),
       OPT("\"Just capitals. Nice and plain.\"", [
         SAY("nathan", "\"Plain.\" He nods slowly. \"Plain, and then I'm doing the Terraces in RED, because it's the scene of the crime and I've got a red pen.\"") ])
     ] },
     CB.order(),
+    // Hat Rowan keine Karten-Spur gebracht, ist Nathan selbst der Zeuge: Er hat Brant freitags Tomis Seite nehmen sehen (Start-Szene)
+    { when: (s) => !CB.has(s, "moth") && !CB.has(s, "ed") && !CB.has(s, "tomi") && !(CB.has(s, "sammy") && CB.fixed(s, "sammy")), flag: "q_nathan_thin" },
+    IF(F("q_nathan_thin"), SAY("nathan", "\"It's thin. I know it's thin.\" He chews the black pen. \"But I SAW the Friday one. Tomi's page, at lunch. I was on the Terraces. That's a witness. I'm the witness.\"")),
+    IF(F("q_nathan_thin"), CB.add("tomi")),
     // Die Zeilen
     N("You write it out fresh, a clean page, one line a card, while he watches every letter go down."),
     N((s) => BL("moth"), { when: HAS("moth") }),
@@ -405,13 +426,16 @@ scene("q_nathan_order", {
     { when: HAS("sammy"), jump: "sammy_dark" },
     { jump: "rares" },
     { label: "sammy_fixed" },
-    SAY("nathan", "\"Sammy. 'The dark.'\" He winces. \"It wasn't the dark, was it. It was a bet. It doesn't go on the page.\""),
+    N(BL("sammyFixed")),
+    SAY("nathan", "\"Sammy. Not the dark. Brant, and a hand on his shoulder.\" Quieter. \"He doesn't want it read out. He'd rather be haunted.\""),
     { choice: [
-      OPT("\"It doesn't. Cross it out. And it never gets read out anywhere.\"", [
-        CB.cross("sammy"), N("He crosses it out with one long careful line, so you can still read it underneath. Then he goes back and blacks it out completely."),
-        SAY("nathan", "\"That one I'm keeping SECRET. I can keep secrets now. I've been practicing.\""), AFF(ID, 1, "Kept Sammy's bet quiet") ]),
-      OPT("\"Leave it. It's still a card he hasn't got.\"", [
-        CB.keep("sammy"), SAY("nathan", "\"…Okay.\" He doesn't sound sure. \"It's true he hasn't got it. It's just not true the way the other ones are true.\"") ])
+      OPT("\"Keep the card. Lose the name.\"", [
+        CB.keep("sammy"), N("He crosses out SAMMY, carefully, and writes over it in capitals: SOMEBODY."),
+        SAY("nathan", "\"Somebody's a name. Somebody gets his Rare back, and nobody ever knows it was him.\" He looks at it. \"I'm a GENIUS. Don't tell anyone.\""),
+        AFF(ID, 1, "Kept the card and lost the name") ]),
+      OPT("\"Leave him out. He asked.\"", [
+        CB.cross("sammy"), N("He crosses it out with one long careful line. Then he goes back and blacks it out completely."),
+        SAY("nathan", "\"That one I'm keeping SECRET. I can keep secrets now. I've been practicing.\"") ])
     ] },
     { jump: "rares" },
     { label: "sammy_dark" },
@@ -445,7 +469,7 @@ scene("q_nathan_order", {
         CB.keep("gideon"),
         SAY("nathan", "\"It IS true.\" He underlines it. \"True things go in. That's the whole rule.\""),
         IF(F("q_nathan_gid_promise"), { flag: "q_nathan_gid_broke" }),
-        IF(F("q_nathan_gid_promise"), { think: "I gave Gideon my word. Now it's in green ink." }) ])
+        IF(F("q_nathan_gid_promise"), { think: "I gave Gideon my word. Now it's in ink." }) ])
     ] },
     // Bestätigungen
     { label: "conf" },
@@ -497,6 +521,7 @@ scene("q_nathan_order", {
             AFF(ID, 1, "Let it be my challenge") ])
         ] } ])
     ] },
+    SET("q_nathan_route_day", (s) => s.day),
     NOTE(ID, "Rowan read him his own notebook and they put it in order: one line a card, capitals, colors for places. For the first time he could read it back fast himself."),
     { time: 40 }
   ]
@@ -507,7 +532,7 @@ scene("q_nathan_tavita", { steps: [
   { show: "tavita" },
   N("Tavita takes the notebook in one big hand and reads the clean page all the way down, then turns back and reads the arrows too, slowly, as if they had a right to be read."),
   SAY("tavita", "\"Who wrote this out?\" He doesn't wait for an answer. \"Good. This I can use. This I can take into a room.\""),
-  IF((s) => CB.weak(s).indexOf("sammy") >= 0, SAY("tavita", "\"This one.\" A thick finger on Sammy's line. \"I know the coat. I know Tomi's book. That's a bet, bro. Bets stand. It comes off, or the whole page looks like it's padding.\"")),
+  IF((s) => CB.weak(s).indexOf("sammy") >= 0, SAY("tavita", "\"This one.\" A thick finger on Sammy's line. \"'The dark.' No day, no place. I can't take the dark into a room, bro. It comes off, or the whole page looks like padding.\"")),
   IF((s) => CB.weak(s).indexOf("rares") >= 0, SAY("tavita", "\"And Nathan's two. I was on the Terraces that week. He took the game. Loud, but he took it.\" He sighs. \"I'll leave it on. He'll argue. I'll lose, probably.\"")),
   IF(AND(HAS("gideon"), (s) => !CB.crossed(s, "gideon")), SAY("tavita", "\"Pryce holding paper isn't against any rule I've got.\" He shuts his mouth on the rest of it. \"I'll ask him. Politely. He'll hate that.\"")),
   IF(AND(HAS("gideon"), (s) => !CB.crossed(s, "gideon"), F("q_nathan_gid_broke")), AFF("gideon", -3, "Gave my name to the proctor after promising discretion")),
@@ -525,10 +550,10 @@ scene("q_nathan_bex", { steps: [
   { show: "bex" },
   SAY("bex", "\"Storm. You've got a face like a pitch.\" She holds out a hand without looking. \"Give.\""),
   N("She reads Nathan's clean page twice, the second time with a pencil, the way she reads anything somebody wants on air."),
-  IF((s) => CB.weak(s).length > 0, SAY("bex", (s) => "\"I don't air a line I can't stand behind.\" Two quick pencil strokes. \"" + (CB.weak(s).indexOf("sammy") >= 0 ? "The dark one's a bet; everybody in Tomi's book knows it. " : "") + (CB.weak(s).indexOf("rares") >= 0 ? "Your friend's own two, he played for. " : "") + "Off. The rest stands up on its own.\"")),
+  IF((s) => CB.weak(s).length > 0, SAY("bex", (s) => "\"I don't air a line I can't stand behind.\" Two quick pencil strokes. \"" + (CB.weak(s).indexOf("sammy") >= 0 ? "The dark one's got no day and no place. " : "") + (CB.weak(s).indexOf("rares") >= 0 ? "Your friend's own two, he played for. " : "") + "Off. The rest stands up on its own.\"")),
   IF(AND(HAS("gideon"), (s) => !CB.crossed(s, "gideon")), SAY("bex", "\"And I don't read a name out for owning paper. Ever.\" A third stroke.")),
   SAY("bex", "\"I don't out people, Storm. Nobody's name goes out who didn't say yes, except the one with the chain, and I won't need to say his.\""),
-  SAY("bex", "\"Who's the loud kid? The handwriting's the loud kid. I can hear it.\" She doesn't know Nathan. She's grinning. \"He reads it himself. Live. If he can't read it, he doesn't go on.\""),
+  SAY("bex", "\"Who's the loud kid? The handwriting's the loud kid. I can hear it.\" She's grinning. \"He reads it himself. Live. If he can't read it, he doesn't go on.\""),
   SAY("bex", (s) => "\"" + cap(ON_DAY(s, NEXT_SHOW(s))) + ", seven, the studio. ON AIR light means you knock and wait.\" She hands the page back. \"BREAKING: the Terraces tax. I've been waiting a year for somebody to write it down.\""),
   { flag: "q_nathan_bex_booked" }, SET("q_nathan_air_day", NEXT_SHOW), QUEST.stage(ID, 3),
   AFF("bex", 1, "Brought me a sourced story"),
@@ -549,8 +574,8 @@ scene("q_nathan_air", {
     N("The lamp goes red again. Bex does thirty seconds of the week in her own voice, fast and funny, and then turns the second microphone toward Nathan and doesn't say anything at all, which is the most generous thing you have ever seen her do."),
     SAY("nathan", (s) => "\"This is Nathan Whisper, Commons, Bungalow seven, and this is evidence.\" He doesn't look up from the page. He doesn't need his finger. \"" + (CB.has(s, "moth") ? "One Motharch Squire, foil. Terraces. Lunch. A loan. " : "") + (CB.has(s, "tomi") ? cap(WORDS(CB.pages(s))) + " binder pages. Fridays. Terraces. Lunch. " : "") + (CB.has(s, "ed") ? "One best card, for a brass chain. " : "") + "Every line's got a day.\""),
     N("He reads every line, in capitals you can hear. He doesn't stumble once. Somewhere halfway through Bex stops writing and just listens."),
-    IF(HAS("hedda"), SAY("nathan", "\"And there's a petition. It's got three signatures, if you count the bee. Hedda counts the bee.\"")),
-    SAY("bex", "\"No names but one, and you didn't need it.\" To the room, the island, everyone: \"BREAKING, folks: somebody on the Terraces has been taxing first-years, and the first-years wrote it down. You know where the Row is. So does he.\""),
+    IF(HAS("hedda"), SAY("nathan", (s) => "\"And there's a petition. It's got " + (F("q_nathan_hedda_signed")(s) ? "three" : "two") + " signatures, if you count the bee. Hedda counts the bee.\"")),
+    SAY("bex", "\"Not one name, and nobody needed one.\" To the room, the island, everyone: \"BREAKING, folks: somebody on the Terraces has been taxing first-years, and the first-years wrote it down. You know where the Row is. So does he.\""),
     { time: 30 },
     N("Outside, after, the lamp goes off. Nathan sits on the studio step with the notebook on his knees and doesn't say anything for nearly a minute, which may be a record."),
     SAY("bex", "\"Loud kid.\" She has come out with two cans of something fizzy. She gives him one. \"You read that like it was yours. Come back. I mean it, I don't say that.\""),
@@ -582,16 +607,17 @@ scene("q_nathan_challenge", {
       OPT("Not today. Get Nathan off the Terraces.", [
         N("You take Nathan by the elbow. He comes, still talking, all the way up the steps."),
         SAY("nathan", "\"Tomorrow, then. TOMORROW. I'm not scared. I'm just doing it tomorrow.\""),
+        SET("q_nathan_chal_skip", (s) => s.day), { exit: ID },
         { time: 10 }, { end: true } ])
     ] },
-    SAY("brant", (s) => "\"" + RANKNAME(s) + ", making speeches.\" He looks at you properly for the first time, the way you'd look at a price. \"The Charter. Fine. I can push it a day, and I'm pushing it. Tomorrow. Here. One o'clock. Bring a crowd.\""),
+    SAY("brant", (s) => "\"" + RANKNAME(s) + ", making speeches.\" He looks at you properly for the first time, the way you'd look at a price. \"The Charter. Fine. I get to name the day. " + cap(ON_DAY(s, NEXT_WD(s))) + ". Here. One o'clock. Bring a crowd.\""),
     { jump: "booked" },
     // Nathan fordert
     { label: "nathan" },
     SAY("nathan", "\"Brant Kessler, I challenge you under the Charter!\" Very fast, so he can't stop himself. \"My three Rares against every card in this notebook! Rowan's the witness! Everybody's the witness!\""),
-    SAY("brant", "\"Your LUCKY ones?\" He grins. \"The Charter. Fine. I push it a day. Tomorrow. Here. One o'clock. Bring your bench.\""),
+    SAY("brant", (s) => "\"Your LUCKY ones?\" He grins. \"The Charter. Fine. I get to name the day. " + cap(ON_DAY(s, NEXT_WD(s))) + ". Here. One o'clock. Bring your bench.\""),
     N("Afterwards, on the top step, Nathan shakes. Not his voice. His hands."),
-    SAY("nathan", "\"Tell me something. Anything. For tomorrow. You've played him in your head. I KNOW you have.\""),
+    SAY("nathan", "\"Tell me something. Anything. For the game. You've played him in your head. I KNOW you have.\""),
     { choice: [
       OPT("\"Don't talk your hand through. Not one card. Make him guess.\"", [
         { flag: "q_nathan_coached" },
@@ -615,10 +641,11 @@ scene("q_nathan_charter", {
   steps: [
     { show: ["nathan", "brant"] },
     ...BRANT_IN,
-    N("One o'clock, and the Terraces are full in a way they are only full for a fight. Somebody has chalked CHARTER on the step. Zeynep has brought the stamp book down from the ladder table, because a Charter result has to be written somewhere official."),
+    N("One o'clock, and the Terraces are full in a way they are only full for a fight. Somebody has chalked CHARTER on the step."),
+    N((s) => (MT("zeynep")(s) ? "Zeynep" : "The ladder registrar") + " has brought the stamp book down from the ladder table, because a Charter result has to be written somewhere official."),
     { when: F("q_nathan_nathan_plays"), jump: "bench" },
     SAY("brant", (s) => "\"" + RANKNAME(s) + ". " + cap(ANTE(s)) + " against Whisper's homework. That's the ante, said out loud.\" The early laugh. \"Relax. It's a joke. The ante isn't.\""),
-    IF((s) => CB.weak(s).indexOf("sammy") >= 0, SAY("brant", "\"Coat kid's card? Never had it. Ask your bookie.\" He flicks the page. \"Your homework's got holes, Whisper.\"")),
+    IF((s) => CB.weak(s).indexOf("sammy") >= 0, SAY("brant", "\"'The dark'?\" The early laugh. \"Which day was that, Whisper? Where?\" He flicks the page. \"Your homework's got holes.\"")),
     IF((s) => CB.weak(s).indexOf("sammy") >= 0, CB.cross("sammy")),
     { duel: "q_nathan_charter", arena: "holoarena", opponent: "brant", opponentName: "Brant Kessler", mustWin: false,
       onWin: [{ flag: "q_nathan_won" }, AFF(ID, 3, "Won them back"),
@@ -646,7 +673,8 @@ scene("q_nathan_charter", {
     { label: "bench_win" },
     N("On the fourth turn you can see him want to explain. His mouth opens. He shuts it so hard you hear his teeth."),
     N("He plays the rest of it in total silence, which no one on the Terraces has ever heard him do. Brant keeps looking up at him, waiting for the tell, and it never comes. Nathan's old men grind the orcs down one argument at a time."),
-    SAY("nathan", "When it's over he turns around to you on the bench, still silent, and then all at once: \"I DIDN'T SAY ANYTHING. For TWENTY MINUTES. Rowan. That's a RECORD.\""),
+    N("When it's over he turns around to you on the bench, still silent. Then all at once:"),
+    SAY("nathan", "\"I DIDN'T SAY ANYTHING. For TWENTY MINUTES. Rowan. That's a RECORD.\""),
     { flag: "q_nathan_won" }, AFF(ID, 3, "Taught me silence and watched me win"),
     { time: 30 },
     { label: "back" },
@@ -664,10 +692,24 @@ scene("q_nathan_charter", {
 // ═══════════════ 4 · Rückgabe und Abschluss ═══════════════
 // Ort der Rückgabe im Text: nach dem Charter-Sieg gleich auf den Terraces, sonst auf dem Row
 const PLACE = (s) => (F("q_nathan_won")(s) ? "Terraces" : "Row");
+// Was Nathan vorliest: die stehenden Karten-Zeilen, höchstens zwei (Boxlänge); Sammy nur berichtigt und nur als SOMEBODY
+const STANDS = (s, k) => CB.has(s, k) && !CB.crossed(s, k);
+const READ = (s, loud) => { const out = [];
+  if (STANDS(s, "moth")) out.push(loud ? "TRIXIE. MOTHARCH SQUIRE, FOIL. TERRACES. A LOAN!" : "Trixie. Motharch Squire. Terraces.");
+  if (STANDS(s, "tomi")) out.push(loud ? "TOMI. " + WORDS(CB.pages(s)).toUpperCase() + " BINDER PAGES. FRIDAYS!" : "Tomi. " + cap(WORDS(CB.pages(s))) + " pages. Fridays.");
+  if (STANDS(s, "sammy") && CB.fixed(s, "sammy")) out.push(loud ? "SOMEBODY. ONE RARE. TERRACES, WEEK TWO!" : "Somebody. One Rare. Week two.");
+  if (STANDS(s, "ed")) out.push(loud ? "ED. BEST CARD. CAME BACK BY ITSELF. STILL COUNTS!" : "Ed. Best card. Came back by itself.");
+  return out.slice(0, 2); };
+// was beim lauten Vorlesen über den Tisch geht (Schlüssel: erstes Wort der Zeile)
+const ASIDE = { TRIXIE: "The card goes into his hand.", TOMI: "A wad of sleeved pages.", SOMEBODY: "A card, face down. Nobody asks.",
+  ED: "Nothing to hand over. He reads it anyway." };
 
 scene("q_nathan_return", {
   background: "@view",
   steps: [
+    { when: NOT(F("q_nathan_won")), bg: "commons_beach" },
+    N("A fist on the door of Bungalow 7.", { when: (s) => NF("q_nathan_won")(s) && s.location === "commons_room" }),
+    SAY("nathan", "\"ROWAN. He's HERE. On the Row. Come ON.\"", { when: (s) => NF("q_nathan_won")(s) && s.location === "commons_room" }),
     { show: ["nathan", "brant"] },
     ...BRANT_IN,
     { when: AND(ROUTE("tavita"), NOT(F("q_nathan_won"))), jump: "tav" },
@@ -694,7 +736,7 @@ scene("q_nathan_return", {
     ] },
     { when: F("q_nathan_quiet"), jump: "quiet" },
     // laut
-    SAY("nathan", (s) => "\"" + (CB.has(s, "moth") ? "TRIXIE. MOTHARCH SQUIRE, FOIL. TERRACES. A LOAN!\" The card goes into his hand. \"" : "") + (CB.has(s, "tomi") ? "TOMI. " + WORDS(CB.pages(s)).toUpperCase() + " BINDER PAGES. FRIDAYS!\" A wad of sleeved pages. \"" : "") + "NEXT LINE! There's MORE!\""),
+    SAY("nathan", (s) => READ(s, true).map(x => "\"" + x + "\" " + ASIDE[x.split(".")[0]]).join(" ") + " \"NEXT LINE! There's MORE!\""),
     N((s) => "Every line gets a cheer from somewhere on the " + PLACE(s) + ". Brant hands over each card a little more slowly than the last, and smiles a little harder, and by the end the smile is doing all of the work on his face by itself."),
     SAY("brant", (s) => F("q_nathan_won")(s)
       ? "\"Relax.\" To the Terraces, the crowd, the stamp book. \"It's a joke.\" Nobody laughs, and he walks away up the steps like a man walking into weather."
@@ -703,9 +745,10 @@ scene("q_nathan_return", {
     { jump: "after" },
     // leise
     { label: "quiet" },
-    N((s) => "Nathan reads each line at about half his usual volume, which on the " + PLACE(s) + " is almost private. " + (CB.has(s, "moth") ? "\"Trixie. Motharch Squire. Terraces.\" " : "") + (CB.has(s, "tomi") ? "\"Tomi. " + cap(WORDS(CB.pages(s))) + " pages. Fridays.\" " : "") + "Brant puts each card in his hand without looking at him."),
+    N((s) => "Nathan reads each line at about half his usual volume, which on the " + PLACE(s) + " is almost private. " + READ(s, false).map(x => "\"" + x + "\" ").join("") + "Brant puts each card in his hand without looking at him."),
     N("No one cheers. There's nothing to cheer at. Halfway down the page, Brant's mouth opens for the joke, and stays open, and then shuts again on nothing at all."),
-    SAY("brant", "When the last line is read he stays where he is. \"…Somebody took mine.\" Flat, nearly too low to hear. \"Third week. Fourth-year. Nobody wrote it down either.\""),
+    N("When the last line is read, he stays where he is."),
+    SAY("brant", "\"…Somebody took mine.\" Flat, nearly too low to hear. \"Third week. Fourth-year. Nobody wrote it down either.\""),
     N("Then he takes the Rares he won off Nathan out of the box, the ones he won fair, and puts them on top of the pile without a word, and goes."),
     LEARN("brant_5"), WITNESS(["nathan"], "brant_5"),
     AFF("brant", 2, "Didn't make me perform it"), AFF(ID, 2, "Asked me to do it quiet"),
@@ -714,7 +757,8 @@ scene("q_nathan_return", {
     { when: F("q_nathan_won"), choice: [
       OPT("\"Brant. Rematch sometime. No ante.\"", [
         { flag: "q_nathan_rematch" },
-        SAY("brant", "He stops. For half a second he looks almost surprised. \"…Yeah. Sometime.\" He doesn't laugh."),
+        N("He stops. For half a second he looks almost surprised."),
+        SAY("brant", "\"…Yeah. Sometime.\" He doesn't laugh."),
         AFF("brant", 2, "Offered a rematch without the mockery"), LEARN("brant_like_6") ]),
       OPT("Let him go.", [])
     ] },
@@ -775,8 +819,9 @@ scene("q_nathan_ward", {
   steps: [
     { show: "nathan" },
     N("Ward B is quiet enough to hear the drip stands. Brant is sitting up in a bed by the window with his eyes open, breathing, and nobody there. His chain is in a dish on the locker."),
-    SAY("nathan", "\"Brant.\" Nothing. Not a flicker. Nathan opens the notebook anyway, and reads, at about half his usual volume. \"Trixie. Motharch Squire. Terraces.\""),
-    SAY("nathan", "\"Tomi. Binder pages. Fri —\" He stops. He shuts the notebook on his thumb. \"He doesn't know whose they are. He doesn't know whose HE is.\""),
+    SAY("nathan", "\"Brant.\" Nothing. Not a flicker."),
+    SAY("nathan", (s) => "\"" + (READ(s, false)[0] || "Nathan. Two Rares. Terraces.") + "\" He reads it at about half his usual volume, from the open notebook, and watches the bed."),
+    SAY("nathan", (s) => "\"" + (READ(s, false)[1] || "Tomi. Binder pages. Fridays.").split(" ").slice(0, 2).join(" ") + " —\" He stops. He shuts the notebook on his thumb. \"He doesn't know whose they are. He doesn't know whose HE is.\""),
     N("You walk back down the hill together. He doesn't say anything the whole way, which is the third time ever."),
     { time: 60 },
     { scene: "q_nathan_closed_sad" }
@@ -792,6 +837,65 @@ scene("q_nathan_closed_sad", { steps: [
   QUEST.stage(ID, 5), QUEST.finish(ID)
 ] });
 
+// ═══════════════ Keine Sackgasse: Rowan tut nichts ═══════════════
+// Die Quest hält, solange sie läuft, alle anderen Quests und Nathans Fall auf (70-quests.js). Darum: Hat Rowan drei Tage nach der Wahl des
+// Wegs nichts getan, oder kommt er nicht zum Charter-Termin (ein Tag Luft), bringt Nathan das Heft selbst zu Tavita (wie nach einer
+// verlorenen Charter). Kein Fehlschlag: Die Rückgabe auf der Row und das Ende laufen wie im Tavita-Weg.
+const STALLED = (s) => RUN(s) && !FALLEN(s) && (
+  (STG(s) === 2 && s.day >= (V(s, "q_nathan_route_day") || 99) + 3) ||
+  (STG(s) === 3 && ROUTE("charter")(s) && F("q_nathan_challenged")(s) && NF("q_nathan_won")(s) && NF("q_nathan_lost")(s)
+    && s.day > (V(s, "q_nathan_duel_day") || 99) + 1));
+scene("q_nathan_stall", {
+  background: "@view",
+  steps: [
+    { show: "nathan" },
+    { flag: "q_nathan_stalled" },
+    N("Nathan is waiting for you with the notebook nowhere in sight, which is how you know."),
+    SAY("nathan", "\"I took it off your shelf. Sorry. It's my notebook.\" He takes a breath. \"And I gave it to Tavita. Myself. On the Quad, with the lantern and everything.\"", { when: ROUTE("tavita") }),
+    SAY("nathan", "\"I went to the studio. I stood outside the door for an HOUR.\" A pause. \"The light never went off. So I took it to Tavita instead. Myself.\"", { when: ROUTE("bex") }),
+    SAY("nathan", "\"The bench was empty.\" Not loud. \"You can't do a Charter without your witness. I checked. So I took it to Tavita. Myself.\"", { when: AND(ROUTE("charter"), F("q_nathan_challenged")) }),
+    SAY("nathan", "\"I sat on the Terraces at lunch. Brant sat there too. He WAVED.\" A pause. \"So I took it to Tavita. Myself.\"", { when: AND(ROUTE("charter"), NF("q_nathan_challenged")) }),
+    SAY("nathan", "\"He read the WHOLE thing. Even the arrows. He said 'Who wrote this out?' and I said 'my roommate', and he said 'good'.\""),
+    { choice: [
+      OPT("\"Sorry. I should have been there.\"", [
+        SAY("nathan", "\"Yeah.\" Then, because he can't help it: \"It's fine. It's FINE. You did the reading. The reading was the hard bit.\"") ]),
+      OPT("\"You did it on your own. That's good, Nathan.\"", [
+        SAY("nathan", "\"I DID do it on my own.\" He thinks about this, and cheers up all at once. \"I did, didn't I. I walked right up to him.\""),
+        AFF(ID, 1, "Said I did it right on my own") ]),
+      OPT("Say nothing.", [
+        N("He waits a second, in case you are going to. Then he shrugs, which on Nathan takes his whole body.") ])
+    ] },
+    SAY("nathan", "\"Two days, he said. After supper, on the Row. He's going to make Brant bring them down himself.\""),
+    AFF(ID, -1, "Left me to do it alone"),
+    SET("q_nathan_route", "tavita"), { flag: "q_nathan_tavita_given" }, SET("q_nathan_ret_day", (s) => s.day + 2), QUEST.stage(ID, 3),
+    NOTE(ID, "Took the notebook to Tavita himself when Rowan didn't come through. Tavita read all of it, the arrows too."),
+    { time: 10 }
+  ]
+});
+// Bex-Weg: Rowan war am Sendeabend nicht im Studio. Bex hatte Nathan gebucht; er war allein auf Sendung und erzählt es.
+const AIR_MISSED = (s) => RUN(s) && STG(s) === 3 && ROUTE("bex")(s) && F("q_nathan_bex_booked")(s) && NF("q_nathan_aired")(s) && !FALLEN(s)
+  && (s.day > (V(s, "q_nathan_air_day") || 99) || (s.day === V(s, "q_nathan_air_day") && s.minutes >= 21 * 60));
+scene("q_nathan_air_heard", {
+  background: "@view",
+  steps: [
+    { show: "nathan" },
+    SAY("nathan", "\"You MISSED it!\" Not cross. There isn't room in him for cross. \"I was ON. On the TOP DECK. She's got a FACE, Rowan. And cat ears. Headset ones.\""),
+    SAY("nathan", "\"I read the whole page and I didn't stop once. She didn't say anything the whole time. She just turned the other microphone round at me and LISTENED.\""),
+    SAY("nathan", "\"She said come back.\" He hugs the notebook. \"She said she doesn't say that. I've heard every episode. She DOESN'T.\""),
+    { choice: [
+      OPT("\"I'm sorry I wasn't there.\"", [
+        SAY("nathan", "\"You'd have been on the step. That's where I'd have put you.\" A pause. \"Next time. There's going to be a next time. She SAID.\"") ]),
+      OPT("\"Tell me all of it.\"", [
+        N("He tells you all of it, twice, the second time with the voices."),
+        AFF(ID, 1, "Wanted to hear all of it"), { time: 15 } ])
+    ] },
+    { flag: "q_nathan_aired" }, SET("q_nathan_ret_day", (s) => s.day + 1), QUEST.stage(ID, 4),
+    LEARN("nathan_x_on_air"), WITNESS(["bex"], "nathan_x_case_cards"),
+    NOTE(ID, "Read his case live on The Top Deck from the reordered notebook, on his own. Bex told him to come back."),
+    { time: 5 }
+  ]
+});
+
 // ═══════════════ Ereignisse ═══════════════
 W.events = W.events || [];
 const START_OK = (s) => Q.ready(s, ID) && NATHAN_HOME(s) && !FALLEN(s);
@@ -804,16 +908,20 @@ W.events.push(
     when: (s) => OPEN_CASE(s) && IN_COMMONS(s) && s.day >= (V(s, "q_nathan_due") || 99) - 1 },
   // Charter: Herausforderung werktags mittags auf den Terraces; Duell am gebuchten Tag (Brant wartet bis zu zwei Tage)
   { id: "ev_q_nathan_challenge", scene: "q_nathan_challenge", once: false, at: "duel_terraces", from: "11:30", to: "14:00",
-    when: (s) => AT_STAGE(2)(s) && ROUTE("charter")(s) && !FALLEN(s) && DOW(s) <= 4 && NF("q_nathan_challenged")(s) },
+    when: (s) => AT_STAGE(2)(s) && ROUTE("charter")(s) && !FALLEN(s) && DOW(s) <= 4 && NF("q_nathan_challenged")(s) && V(s, "q_nathan_chal_skip") !== s.day },
   { id: "ev_q_nathan_charter", scene: "q_nathan_charter", once: false, at: "duel_terraces", from: "12:00", to: "14:00",
     when: (s) => AT_STAGE(3)(s) && ROUTE("charter")(s) && !FALLEN(s) && F("q_nathan_challenged")(s) && s.day >= (V(s, "q_nathan_duel_day") || 99) },
-  // Bex: am gebuchten Sendeabend (verpasst: am nächsten Sendeabend)
+  // Bex: am gebuchten Sendeabend (verpasst: Nathan war allein dort, q_nathan_air_heard)
   { id: "ev_q_nathan_air", scene: "q_nathan_air", once: false, at: "broadcast_studio", from: "18:30", to: "21:00",
-    when: (s) => AT_STAGE(3)(s) && ROUTE("bex")(s) && !FALLEN(s) && s.day >= (V(s, "q_nathan_air_day") || 99) && (DOW(s) === 1 || DOW(s) === 4) },
-  // Rückgabe auf der Row (Tavita- und Bex-Weg, auch nach verlorenem Charter-Duell)
-  { id: "ev_q_nathan_return", scene: "q_nathan_return", once: false, at: "commons_beach", from: "17:30", to: "22:00",
-    when: (s) => RUN(s) && (STG(s) === 3 || STG(s) === 4) && !FALLEN(s) && (ROUTE("tavita")(s) && F("q_nathan_tavita_given")(s) || ROUTE("bex")(s) && F("q_nathan_aired")(s))
+    when: (s) => AT_STAGE(3)(s) && ROUTE("bex")(s) && !FALLEN(s) && s.day === V(s, "q_nathan_air_day") },
+  // Rückgabe auf der Row (Tavita- und Bex-Weg, auch nach verlorenem Charter-Duell); überall in den Commons, damit sie nicht ausbleibt
+  // (die Szene stellt die Row als Bühne; im Bungalow klopft Nathan)
+  { id: "ev_q_nathan_return", scene: "q_nathan_return", once: false, from: "17:30", to: "23:00",
+    when: (s) => RUN(s) && IN_COMMONS(s) && (STG(s) === 3 || STG(s) === 4) && !FALLEN(s) && (ROUTE("tavita")(s) && F("q_nathan_tavita_given")(s) || ROUTE("bex")(s) && F("q_nathan_aired")(s))
       && s.day >= (V(s, "q_nathan_ret_day") || 99) },
+  // Keine Sackgasse: Nathan bringt das Heft selbst zu Tavita / erzählt von der Sendung, die Rowan verpasst hat
+  { id: "ev_q_nathan_stall", scene: "q_nathan_stall", once: false, from: "19:00", to: "23:00", when: (s) => STALLED(s) && IN_COMMONS(s) },
+  { id: "ev_q_nathan_air_heard", scene: "q_nathan_air_heard", once: false, from: "07:00", to: "23:00", when: (s) => AIR_MISSED(s) && IN_COMMONS(s) },
   // Brant fällt (Akt 2, Bibel-Flag brant_hollowed), solange die Quest läuft und nichts zurückgegeben ist
   { id: "ev_q_nathan_fallen", scene: "q_nathan_fallen", from: "07:30", to: "22:00",
     when: (s) => RUN(s) && FALLEN(s) && !CB.isReturned(s) && IN_COMMONS(s) && NF("q_nathan_fallen")(s) }

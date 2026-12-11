@@ -145,7 +145,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [(s) => s.day >= 4] "Free sample: a real Alpha common went on the mainland last year for more than a Commons kid's whole tuition." He lets that land. "The rest of the story costs …
 - [(s) => s.day >= 8] "Rumor of the week, half price: my quiet roommate's a treasure hunter. Mud to the knee, maps in the pack, gold in the ruins." A shrug. "I don't believe it. I'm…
 - [immer] "Rule of the binder: nobody cheats a Commons kid." Flat and quick, no patter in it. "That's not policy. That's me."
-- [(s) => s.day >= 8 && !(STORY.casebook && STORY.casebook.isReturned(s) && STORY.casebook.h…] )), t: `
+- [(s) => s.day >= 8 && !s.flags["brant_hollowed"] && !(STORY.casebook && STORY.casebook.isR…] brant_hollowed … )), t: `
 - [(s) => !!(STORY.casebook && STORY.casebook.isReturned(s) && STORY.casebook.has(s, "tomi"))] )), t: ` … He pats it.
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)

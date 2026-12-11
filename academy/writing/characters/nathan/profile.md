@@ -154,9 +154,9 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 - Tag 5 20:15 · `bf_duels` (spine/skippable, 5 Zeilen) — Teobalt läutet die Feuerschein-Duelle ein: keine Hologramme, keine Uhr, keine Rangliste, „Winner stays“. Inya hält die große Planke sechs Spiele lang, bis Gide…
 - Tag 5–26 22:00 · `freya_night` (side/optional, 26 Zeilen) — Freya führt Rowan zur Tür von Bungalow 2 und verlangt dort ein lautes Ja; er kann noch abbrechen. Sagt er Ja, folgen Abblende und Morgen danach mit Kaffee aus …
 - Tag 8 15:00 · `w2_brant` (side/optional, 6 Zeilen) — Auf den Terraces luchst Brant Kessler Mikoto eine Rare ab. Nathan stellt sich ihm, spielt Brant, verliert zwei eigene Rares und gewinnt Mikotos zurück. Rowan k…
-- Tag 13–25 12:00 · `q_nathan_ways` (side/branch, 24 Zeilen) — Je nach Wahl bringt Rowan Tavita das geordnete Heft (leise, ordentlich, enttäuschend für Nathan), bucht bei Bex einen Sendeplatz, auf dem Nathan live liest, od…
-- Tag 13–25 17:30 · `q_nathan_return` (side/skippable, 11 Zeilen) — Brant gibt die Karten zurück, eine nach der anderen, und Nathan liest zu jeder die Zeile aus dem Heft. Mit Mamas Satz im Ohr kann Rowan ihn bitten, es leise zu…
-- Tag 13–25 19:00 · `q_nathan_order` (side/skippable, 30 Zeilen) — Rowan liest Nathan seine eigenen Seiten vor und schreibt sie neu: eine Zeile je Karte, Großbuchstaben, Farben statt Wörter. Nathan nimmt an oder wirft um. Schw…
+- Tag 13–25 12:00 · `q_nathan_ways` (side/branch, 38 Zeilen) — Je nach Wahl bringt Rowan Tavita das geordnete Heft (leise, ordentlich, enttäuschend für Nathan), bucht bei Bex einen Sendeplatz, auf dem Nathan live liest, od…
+- Tag 13–25 17:30 · `q_nathan_return` (side/skippable, 9 Zeilen) — Brant gibt die Karten zurück, eine nach der anderen, und Nathan liest zu jeder die Zeile aus dem Heft. Mit Mamas Satz im Ohr kann Rowan ihn bitten, es leise zu…
+- Tag 13–25 19:00 · `q_nathan_order` (side/skippable, 32 Zeilen) — Rowan liest Nathan seine eigenen Seiten vor und schreibt sie neu: eine Zeile je Karte, Großbuchstaben, Farben statt Wörter. Nathan nimmt an oder wirft um. Schw…
 - Tag 13–25 21:00 · `q_nathan_start` (side/skippable, 45 Zeilen) — Abends in Bungalow 7 oder auf seiner Veranda schlägt Nathan eine neue Seite auf: „CRADS“ (gemeint: CARDS). Bei den Commons-Erstsemestern verschwinden Karten, e…
 - Tag 16 19:00 · `cup_practice` (side/optional, 5 Zeilen) — Nach der Anmeldung testet die ganze Klasse auf den Terraces: Rowan spielt ein echtes Testduell gegen Inya, Baylee, Noor, Sunny oder Ashton und schaut danach je…
 - Tag 18 19:00 · `inya_bday_cake` (side/optional, 3 Zeilen) — Inyas Geburtstag in Mamas Küche: Tres leches mit einem streng blickenden Spritzhasen, Livvie schenkt Batterien fürs Radio, Rana einen Bleistift an einer Schnur…
@@ -174,7 +174,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 - Tag 22 22:15 · `umb_ghost_watch` (main/branch, 6 Zeilen) — Fassung A: Auf den Nordstufen des Quads sitzt ein kleines Publikum in Decken und starrt zum Kamm. Um 22:40 wandert ein Lichtschlitz durch das Erdgeschoss von U…
 - Tag 23 07:00 · `umb_gw_tell` (main/branch, 3 Zeilen) — Wer die Geisterwache verpasst hat, bekommt sie am Morgen von Nathan nachgespielt: das Licht, Sammys Satz, Tavitas tiefe Stimme („Ghosts don't need matches.“) u…
 - Tag 25 19:00 · `fd_eve_nathan` (spine/skippable, 7 Zeilen) — Am Donnerstagabend sitzt Nathan in Bungalow 7 mit allen seinen Karten im Fächer auf dem Bett und erinnert Rowan an den Draft morgen. Er fragt, etwas zu spät fü…
-- Tag 26–60 07:30 · `q_nathan_fallen` (side/branch, 9 Zeilen) — Fällt Brant im Akt 2, während Nathans Quest noch läuft und die Karten nicht zurück sind, hat jemand den Fall über Nacht zu Ende ermittelt: Auf Brants Tisch lag…
+- Tag 26–60 07:30 · `q_nathan_fallen` (side/branch, 13 Zeilen) — Fällt Brant im Akt 2, während Nathans Quest noch läuft und die Karten nicht zurück sind, hat jemand den Fall über Nacht zu Ende ermittelt: Auf Brants Tisch lag…
 - Tag 26 18:30 · `fd_sign` (spine/skippable, 3 Zeilen) — Am Freitagabend sind die hinteren Tische der Sleeve & Binder zu zwei langen Reihen geschoben. Dex lost die Pods aus einem Würfelbeutel aus, Mika sitzt als Judg…
 - Tag 26 21:15 · `fd_walk` (spine/skippable, 14 Zeilen) — Nach dem ersten Draft ist der letzte Karren weg; Rowan und Nathan gehen zu Fuß die Hafenstraße und den Hang hinauf. Nathan redet den ganzen Weg über Picks, Brü…
 - täglich · `sleep` (frame/mandatory, 4 Zeilen) — Die allgemeine Schlafszene: Rowan schläft in Bungalow 7 ein und wacht am nächsten Morgen auf, mit einer Nachtzeile, Tageshinweisen der Mitbewohner an bestimmte…
@@ -313,7 +313,7 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
 
 - Start: **14** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("nathan", n)` prüft den Zuwachs ab Start (n = Zielwert − 14).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 14.
-- Quellen (115):
+- Quellen (118):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn $placement_r3 === id › Sieg]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn $placement_r3 === id › Niederlage]
   - +2 `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) „Let him work it out“ [wenn !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › Option „"Nathan. …]
@@ -360,7 +360,7 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
   - -1 `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“) „Said nobody would read it“ [Option „"Nathan, nobody's going to read that."“]
   - +1 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Made it one line a card“ [Option „"One line for each card. Whose, what, where, which day."“]
   - +1 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Colors instead of words“ [Option „"Colors instead of words. Red for the Terraces, blue for Fridays."“]
-  - +1 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Kept Sammy's bet quiet“ [wenn f.every(g => g(s)) › Option „"It doesn't. Cross it out. And it never gets …]
+  - +1 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Kept the card and lost the name“ [wenn f.every(g => g(s)) › Option „"Keep the card. Lose the name."“]
   - +2 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Made me honest about my own line“ [Option „"Nathan. You said 'deal' first. Everyone saw that too."“]
   - +1 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Kept his word to somebody else“ [wenn CB.has(s, k) › Option „"Leave Gideon out. He's not who took the cards."“ ›…]
   - +2 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Said I'm not“ [wenn f.every(g => g(s)) › Option „"You're not."“]
@@ -375,16 +375,16 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
   - +3 `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) „Taught me silence and watched me win“ [wenn !!(s.flags || {})[k] › wenn !!(s.flags || {})[k]]
   - +2 `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“) „Asked me to do it quiet“ [wenn !!(s.flags || {})[k]]
   - +2 `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“) „Closed the case with me“
+  - +1 `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) „Said I did it right on my own“ [Option „"You did it on your own. That's good, Nathan."“]
+  - -1 `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) „Left me to do it alone“
+  - +1 `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) „Wanted to hear all of it“ [Option „"Tell me all of it."“]
   - +1 `cup_practice` (Tag 16, „Practice Night“) „Told me straight, without making me feel stupid“ [Option „"Nathan. Not that. Never that."“]
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „Told me the truth“ [Option „"Nathan. You told him your whole hand."“]
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „Told me I was on the stream“ [Option „"You were on the stream. The chat loved you."“]
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „Patted my shoulder“ [Option „Just pat him on the shoulder.“]
-  - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
-  - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
-  - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
-  - … und 45 weitere
+  - … und 48 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -485,7 +485,7 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
 - `pl_nathan_rana` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) → nirgends gelesen
 - `q_nathan_aired` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) → `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“), Logik in 71-q-nathan.js
 - `q_nathan_bex_booked` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) → `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“), Logik in 71-q-nathan.js
-- `q_nathan_challenged` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) → `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“), Logik in 71-q-nathan.js
+- `q_nathan_challenged` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) → `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“), `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“), Logik in 71-q-nathan.js
 - `q_nathan_coached` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) → `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
 - `q_nathan_dex_once` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → nirgends gelesen
 - `q_nathan_dex_shut` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“), Logik in 71-q-nathan.js
@@ -493,7 +493,7 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
 - `q_nathan_gid_broke` ← `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) → `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
 - `q_nathan_gid_lead` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“)
 - `q_nathan_gid_promise` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“)
-- `q_nathan_hedda_signed` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“)
+- `q_nathan_hedda_signed` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“), `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
 - `q_nathan_lost` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) → Logik in 71-q-nathan.js
 - `q_nathan_loud` ← `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“) → nirgends gelesen
 - `q_nathan_mama` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“), Logik in 71-q-nathan.js
@@ -503,14 +503,15 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
 - `q_nathan_read_fast` ← `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) → nirgends gelesen
 - `q_nathan_rematch` ← `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“) → nirgends gelesen
 - `q_nathan_rowan_plays` ← `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) → nirgends gelesen
+- `q_nathan_stalled` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) → nirgends gelesen
 - `q_nathan_tavita_given` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) → `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“), Logik in 71-q-nathan.js
+- `q_nathan_thin` ← `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) → nirgends gelesen
 - `q_nathan_tomi_open` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → nirgends gelesen
 - `q_nathan_tomi_paid` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → nirgends gelesen
+- `q_nathan_tomi_saw` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → nirgends gelesen
 - `q_nathan_ward_with` ← `q_nathan_fallen` (Tag 26–60, „The Evidence – Fassung Brant fällt“) → nirgends gelesen
 - `q_nathan_won` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) → `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“), Logik in 71-q-nathan.js
-- `rel_nathan_baylee` ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) → nirgends gelesen
-- `t8_leo_nathan` ← System 94-town-b.js → nirgends gelesen
-- `t8_luz_nathan` ← System 94-town-b.js → nirgends gelesen
+- … +3
 
 Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).
 <!-- GEN:END -->
