@@ -107,6 +107,7 @@ Baylee ist das mittlere von fünf Kindern auf einer Milchfarm „north of everyt
 
 **Practice Night (Tag 16, `cup_practice`):** entschuldigt sich im Testspiel für jeden guten Zug; seine eine Lehre „Hands. Flat. Between turns.“ (`baylee_x_hands_flat`, gelesen in `cup_r1`).
 - **Quest „Name a Set“ (Mikoto):** Lieblingskarte Gigantisaur Triceras („Frill's wrong on the art“); nach langer Pause Vorschlag „Herd“ (`baylee_x_set_herd`).
+- **Sunnys Quest „Forty Seconds“ (`71-q-sunny.js`):** Neu: Er brät um sechs in Mamas Küche Eier für alle, die im Wasser waren; Sunny kommt seit den Schwimmstunden jeden Morgen. Schwimmstunde mit Rowan (`q_sunny_lesson`): erste Breite mit dem Brett allein („Width.“ / „Did a width.“). Beim Frühstück verrät er Sunnys Lüge („Sea.“ Pause. „Smelled it.“). Am vierten Trainingsmorgen steht er mit dem Handtuch am Slip und sagt „Fast.“, ihre beste Einheit; beim Rennen hält er das Handtuch.
 
 ## Beziehungen
 - **Nathan:** „He talks. I listen. It evens out.“ Laute Färse, „good animal, though“. Vorschlag: Bei Nathans Streit mit Brant (Woche 2) steht Baylee hinter ihm und sagt nichts; das reicht.
@@ -123,7 +124,7 @@ Baylee ist das mittlere von fünf Kindern auf einer Milchfarm „north of everyt
 
 **Stammdaten (Bibel):** 20 J. · **männlich (he/him)** · CP · commons B7 · Deck „Big Stomp! (Gigantisaurs)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (96)
+### Auftritte in erzählten Szenen (99)
 
 - Tag 1 08:00 · `ferry_prologue` (spine/mandatory, 11 Zeilen) — Rowan wacht um acht Uhr an der Bugreling der Fähre auf, sieht Caldera Key auftauchen und erinnert sich an Laundromat, Online-Ladder, Wildcard-Sieg, Preisdeck u…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 13 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -142,7 +143,7 @@ Baylee ist das mittlere von fünf Kindern auf einer Milchfarm „north of everyt
 - Tag 5–26 22:00 · `freya_night` (side/optional, 11 Zeilen) — Freya führt Rowan zur Tür von Bungalow 2 und verlangt dort ein lautes Ja; er kann noch abbrechen. Sagt er Ja, folgen Abblende und Morgen danach mit Kaffee aus …
 - Tag 9 04:30 · `baylee_dawn` (side/optional, 5 Zeilen) — Am Morgen, nachdem Rowan in Baylees Freetime „Wake me.“ gesagt hat, weckt Baylee ihn um halb fünf. Auf der Veranda von Bungalow 7 reparieren sie eine lose Stuf…
 - Tag 16 19:00 · `cup_practice` (side/optional, 4 Zeilen) — Nach der Anmeldung testet die ganze Klasse auf den Terraces: Rowan spielt ein echtes Testduell gegen Inya, Baylee, Noor, Sunny oder Ashton und schaut danach je…
-- Kurzauftritte (1–2 Zeilen): `meet_jessica`, `meet_ashton`, `meet_victoria`, `meet_cas`, `meet_sunny`, `meet_marit`, `ferry_freddie`, `meet_rafa`, `ferry_abel`, `meet_rana`, `meet_teobalt`, `meet_hedda`, `meet_freya`, `meet_trixie`, `meet_maisie`, `meet_fiona`, `meet_leona`, `meet_sammy`, `meet_tobias`, `meet_dmitri`, `pl_r1_watch`, `pl_r2_watch`, `pl_r3_opponents`, `deck_rail`, `deck_collars`, `deck_lighthouse`, `deck_seasick`, `lounge_plate`, `lounge_watch`, `lounge_galley`, `lounge_benches`, `lounge_binder`, `inya_rematch`, `stern_wake`, `stern_cage`, `bridge_overlook`, `bridge_chart`, `bridge_binoculars`, `bridge_list`, `meet_ed`, `meet_viktor`, `meet_mikoto`, `meet_branden`, `meet_eberhart`, `meet_gideon`, `meet_tomi`, `meet_anni`, `table_challenge_gideon`, `inya_rolls`, `ferry_pippa_georgie`, `meet_magnus`, `meet_noor`, `meet_livvie`, `meet_junho`, `meet_eloise`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_umbra`, `or_lunch_tables`, `tf_notice`, `or_tour_commons_talks`, `umb_rollcall`, `bf_figures`, `bf_light`, `bf_dance`, `bf_shell`, `bf_round`, `tf_choice`, `q_mikoto_asks`, `freya_open`, `cup_watch`, `cup_r2`, `sunny_cove`, `lilia_recruit`, `umb_storm`, `sleep`, `bedtime`
+- Kurzauftritte (1–2 Zeilen): `meet_jessica`, `meet_ashton`, `meet_victoria`, `meet_cas`, `meet_sunny`, `meet_marit`, `ferry_freddie`, `meet_rafa`, `ferry_abel`, `meet_rana`, `meet_teobalt`, `meet_hedda`, `meet_freya`, `meet_trixie`, `meet_maisie`, `meet_fiona`, `meet_leona`, `meet_sammy`, `meet_tobias`, `meet_dmitri`, `pl_r1_watch`, `pl_r2_watch`, `pl_r3_opponents`, `deck_rail`, `deck_collars`, `deck_lighthouse`, `deck_seasick`, `lounge_plate`, `lounge_watch`, `lounge_galley`, `lounge_benches`, `lounge_binder`, `inya_rematch`, `stern_wake`, `stern_cage`, `bridge_overlook`, `bridge_chart`, `bridge_binoculars`, `bridge_list`, `meet_ed`, `meet_viktor`, `meet_mikoto`, `meet_branden`, `meet_eberhart`, `meet_gideon`, `meet_tomi`, `meet_anni`, `table_challenge_gideon`, `inya_rolls`, `ferry_pippa_georgie`, `meet_magnus`, `meet_noor`, `meet_livvie`, `meet_junho`, `meet_eloise`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_umbra`, `or_lunch_tables`, `tf_notice`, `or_tour_commons_talks`, `umb_rollcall`, `bf_figures`, `bf_light`, `bf_dance`, `bf_shell`, `bf_round`, `tf_choice`, `q_mikoto_asks`, `freya_open`, `q_sunny_start`, `q_sunny_lesson`, `q_sunny_train`, `cup_watch`, `cup_r2`, `sunny_cove`, `lilia_recruit`, `umb_storm`, `sleep`, `bedtime`
 
 ### Kennenlernen (`met_baylee`)
 
@@ -264,7 +265,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - Start: **12** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("baylee", n)` prüft den Zuwachs ab Start (n = Zielwert − 12).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 12.
-- Quellen (73):
+- Quellen (75):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn $placement_r3 === id › Sieg]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn $placement_r3 === id › Niederlage]
   - +1 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Asked about Nathan“ [wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" › Option „…]
@@ -297,6 +298,8 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - -1 `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) „Told Nathan's thing instead of his own“ [Option „Tell them about Nathan's socks instead.“]
   - +1 `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) „Waited for the answer“
   - +2 `baylee_dawn` (Tag 9, „Baylee um halb fünf“) „Got up at half past four with me“
+  - +1 `q_sunny_lesson` (Tag 9–66, „Forty Seconds 0 – Baylees Schwimmstunde“) „Stood where I could see him“ [Option „Stand at the far wall where he can see you, and say nothing.“]
+  - +1 `q_sunny_lesson` (Tag 9–66, „Forty Seconds 0 – Baylees Schwimmstunde“) „Walked the width in front of me“ [Option „Walk backward in front of him, a step ahead the whole way.“]
   - +1 `cup_practice` (Tag 16, „Practice Night“) „Tested with me at Practice Night“ [Option „Sit down across from Baylee.“ › wenn f.every(g => g(s))]
   - +1 `cup_practice` (Tag 16, „Practice Night“) „Listened to the one thing I said“ [Option „Stay at your table.“ › wenn f.some(g => g(s)) › wenn nicht f.every(g =>…]
   - +2 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „Was on the rail for my round“ [Option „Go and stand at the rail by Baylee's table.“]
@@ -333,9 +336,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +1 Freetime baylee „Got me into the shade“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „Get him into …]
   - -2 Freetime baylee „Made a show of my sunburn“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „Shout down th…]
   - -1 Freetime baylee „Wanted to throw me a party“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Four's good …]
-  - +1 Freetime baylee „Thanked me“ [wenn nicht !!s.flags[k] › Option „"Thanks for looking after Branden."“]
-  - -1 Freetime baylee „Wanted to bring Branden along“ [wenn nicht !!s.flags[k] › Option „"Thanks for looking after Branden."“ › Option…]
-  - … und 3 weitere
+  - … und 5 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -390,6 +391,8 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - Haltung branden→baylee +1 (Spent the evening at cards with him) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - Haltung baylee→rowan +1 (Held him up in the water) — `sunny_cove` (Tag 22–25, „Driftwood Cove: Baylee schwimmt, zweite Tauchstunde“)
 - Haltung eloise→baylee +1 (He agreed with every color she named) — `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id]]
+- Haltung baylee→rowan +1 (Stood in the water at my lesson) — `q_sunny_lesson` (Tag 9–66, „Forty Seconds 0 – Baylees Schwimmstunde“)
+- Haltung sunny→baylee +1 (Came to the slip and said fast) — `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) [wenn nicht Q.hosted(s, ID) › wenn nicht TN(s) === 0 › wenn …]
 - Haltung baylee→sunny +1 (Offered to teach him to swim and didn't laugh) — Freetime baylee [wenn nicht !!s.flags[k] › Option „"Sunny will teach you."“]
 - Haltung baylee→branden +1 (Spent the evening playing cards with him) — Freetime baylee [wenn nicht !!s.flags[k]]
 

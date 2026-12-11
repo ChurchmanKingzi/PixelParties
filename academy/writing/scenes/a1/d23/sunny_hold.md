@@ -37,7 +37,7 @@ Ehrlich und zart, ohne Drama; Sunny ohne Grinsen, kurz.
 - Ereignis `pp_sunny_hold` → `sunny_hold` 11:00–19:30
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- weiß `sunny_x_shoulder` („Her shoulder went at seventeen: a torn labrum, two surgeries, and her…“) ← `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht !!(chat_sunny_1 && chat_sunny_2 && chat_sunny_3 && chat_su…]
+- weiß `sunny_x_shoulder` („Her shoulder went at seventeen: a torn labrum, two surgeries, and her…“) ← `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht !!(chat_sunny_1 && chat_sunny_2 && chat_sunny_3 && chat_su…]; `q_sunny_start` (Tag 9–66, „Forty Seconds I – Nass beim Frühstück“) [wenn !KNOWS(s, "sunny_x_shoulder")]
 
 **Entscheidungen des Spielers:**
 - Auswahl

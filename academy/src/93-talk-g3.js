@@ -2796,6 +2796,8 @@ POOL.sunny = [
   { w: FROM(3), t: (s) => "\"Saw your line on the board. " + (RW(s) ? "Up there with the quick ones. Don't get comfy; comfy's slow." : "Plenty of board above you. That's not bad news. That's a lane.") + "\"" },
   // Aufbau der späten Route (42c-sunny-route.js): kleine Zeichen, dass sie ihn mag, gestaffelt nach Tag und Stufe
   { w: AND(FROM(10), BONDV("sunny", 2), (s) => !(STORY.romance && STORY.romance.route(s))), t: "\"Rowan! Lane four's yours. I don't save lanes. So.\"" },
+  // Die Kreidetafel im Bootshaus (71-q-sunny-board.js), vor Sunnys Quest „Forty Seconds“ (71-q-sunny.js)
+  { w: AND(FROM(9), (s) => !((s.quest || {}).started || {}).sunny), t: "\"There's a chalkboard in the boathouse. Lighthouse Rock to the slip, names going back to before goggles. I've read it four times. That's not a plan. That's reading.\"" },
   { w: F("sunny_advice_taken"), t: "\"Did you go first and go hard? Don't answer, I'll see it on the sheet. My way works.\" She looks far too pleased about it." },
   { w: AND(BONDV("sunny", 2), (s) => s.day >= 15 && (s.day < 17 || (s.day === 17 && s.minutes < 900))), t: (s) => "\"Swim meet, " + (s.day === 17 ? "today" : "Wednesday") + "! Come and shout. Shout my name, specifically. The others have people.\"" },
   { w: (s) => !!(STORY.romance && STORY.romance.route(s) === "sunny") && !!(s.flags || {}).sunny_swim_done, t: "\"Rowan! Come here. No, closer. That's the right distance now. I've measured.\"" },

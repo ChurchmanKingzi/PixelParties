@@ -54,5 +54,5 @@ Salzig, albern, körperlich-sportlich und warm; leiser Moment nach dem Kuss.
 **Figuren (Anzahl Redezeilen):** sunny (9)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `sunny_swim_done` → Logik in 42c-sunny-route.js, Logik in 93-talk-g3.js
+- `sunny_swim_done` → Logik in 42c-sunny-route.js, Logik in 71-q-sunny.js, Logik in 93-talk-g3.js
 <!-- GEN:END -->

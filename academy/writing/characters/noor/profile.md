@@ -127,6 +127,7 @@ Noor ist die Person der Insel, die einen Satz zu Ende liest, bevor sie antwortet
   - `chal_noor_no`, `fd_rev_noor`, `rc_ask_noor`, `rel_anni_noor`.
   - `umb_noor_read`, `umb_noor_year`, `umb_star_eye_noor`.
 - **Quest „Name a Set“ (Mikoto):** Regeln für einen Setnamen: höchstens drei Wörter, kein Doppelpunkt; Lieblingskarte Doom Clock (`noor_x_set_rules`). Schreibt Mikoto auf Bitte den Ablauf des Vortrags nummeriert und unterschrieben auf (`noor_x_pitch_order`, `q_mikoto_rules_noor`).
+- **Sunnys Quest „Forty Seconds“ (`71-q-sunny.js`):** Auf Rowans Frage rechnet sie aus der Gezeitentafel, die Sunny „zufällig“ auf ihrem Tisch liegen ließ, das Stillwasser an der Landzunge (06:04, die Landzunge acht Minuten später: 06:12; `q_sunny_tide`). „A time without a witness is a rumor.“ Beim Rennen steht sie mit Startliste und eigener Stoppuhr am Slip; schafft Sunny ihre alte Zeit, schreibt Noor sie an die Tafel und zeichnet „WITNESS: N. AL-SAYED“ (`noor_x_crossing_witness`). Nach einem Gewitter rechnet sie im Bett neu, mit Füller.
 
 ## Beziehungen
 - **Sunny** (R202): anderer Takt, andere Lautstärke, „absurdly well“. Sunny legt Berufung bei „whoever“ ein, führt die Medaillentabelle der Regelbiegungen (drei Einträge, angefochten) und pfeift sie am Strand an.
@@ -146,7 +147,7 @@ Noor ist die Person der Insel, die einen Satz zu Ende liest, bevor sie antwortet
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CM · rare R202 · Deck „Countdown (Doom Clock)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (23)
+### Auftritte in erzählten Szenen (25)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 5 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_watch` (spine/optional, 3 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
@@ -158,20 +159,22 @@ Noor ist die Person der Insel, die einen Satz zu Ende liest, bevor sie antwortet
 - Tag 2 · `rl_teammates` (spine/optional, 6 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
 - Tag 8–78 08:00 · `q_mikoto_asks` (side/optional, 3 Zeilen) — Solange Stufe 1 läuft, kann Rowan dreizehn Leute fragen, jeweils als Gesprächsoption bei der Figur („Two questions, for Mikoto“): welche Karte sie lieben und w…
 - Tag 9–78 16:00 · `q_mikoto_rehearse` (side/optional, 3 Zeilen) — Im leeren Seminarraum 2B probt Mikoto drei Sätze und einen Namen, mit Rowan in der zweiten Reihe. Er lacht jedes Mal an einer anderen Stelle: im ersten Satz, a…
+- Tag 9–80 · `q_sunny_noor` (side/skippable, 7 Zeilen) — Auf Rowans Frage rechnet Noor aus der Gezeitentafel, die ihre Mitbewohnerin „zufällig“ auf ihrem Tisch liegen ließ, wann die Strömung an der Landzunge am schwä…
 - Tag 16 19:00 · `cup_practice` (side/optional, 3 Zeilen) — Nach der Anmeldung testet die ganze Klasse auf den Terraces: Rowan spielt ein echtes Testduell gegen Inya, Baylee, Noor, Sunny oder Ashton und schaut danach je…
 - Tag 18 19:00 · `umb_noor_note` (main/optional, 12 Zeilen) — Donnerstagabend in der Bibliothek: Noor und Jun-ho bilden mit Rowan die Charter Reading Group. Bevor sie Artikel eins lesen, zeigt Noor in einer alten Ausgabe …
 - Tag 19 09:00 · `cup_r1` (main/optional, 3 Zeilen) — Einchecken bei Lucas und Anni am Richtertisch, Pilars Armbinden und Tomis Wettbuch (eine Wette, 5/10/20 SC; Georgie hat keine Linie). Dann Spielerbesprechung u…
 - Tag 19 11:50 · `cup_r2` (main/optional, 3 Zeilen) — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Ta…
 - Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
 - Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
+- Tag 34–80 05:30 · `q_sunny_race` (side/skippable, 6 Zeilen) — Samstag früh: Noor mit der Startliste am Slip, Baylee mit dem Handtuch, Saoirse barfuß auf dem Dachfirst. Rowan rudert Sunny zum Lighthouse Rock; sie schwimmt …
 - Kurzauftritte (1–2 Zeilen): `pl_r3_watch`, `or_umbra`, `or_tour_rare_tower_talks`, `bf_dance`, `umb_field`, `cup_watch`, `umb_star_fig`
 
 ### Kennenlernen (`met_noor`)
 
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_noor` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
-- Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `meet_noor` (Tag 1, „Noor und Artikel sieben“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), `cup_watch` (Tag 19, „Cup von außen“), `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“), `umb_noor_note` (Tag 18, „Charter Reading Group: Artikel 4, Anmerkung 2“), Freetime noor, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
+- Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `meet_noor` (Tag 1, „Noor und Artikel sieben“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), `cup_watch` (Tag 19, „Cup von außen“), `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“), `umb_noor_note` (Tag 18, „Charter Reading Group: Artikel 4, Anmerkung 2“), `q_sunny_race` (Tag 34–80, „Forty Seconds IV – Die Bay Crossing“), Freetime noor, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
-### Was Rowan über Noor Al-Sayed erfahren kann (70 Fakten)
+### Was Rowan über Noor Al-Sayed erfahren kann (71 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -179,6 +182,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `noor_x_anime` [hobby] She has read the rules written inside the Death Note and has opinions about how badly they were drafted. — **offen**
 - `noor_x_charter_early` [history] She wrote to the registrar in March for her own copy of the Charter. — *möglich*: `meet_noor` (Tag 1, „Noor und Artikel sieben“) [wenn nicht met_noor › Option „"Is that the rulebook for the whole Academy? I'm …]; `meet_noor` (Tag 1, „Noor und Artikel sieben“) [wenn nicht isle_noor_done › wenn nicht met_noor]
 - `noor_x_counts_whistles` [habit] She counts the whistles Sunny blows at her on the beach, and may start a table of her own. — *möglich*: Freetime noor [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `noor_x_crossing_witness` [relation] She worked out from the tide table when the current off the headland is weakest for her roommate's crossing, and insists on timing it herself: 'A time without a witness is a rumor.' — *möglich*: `q_sunny_noor` (Tag 9–80, „Forty Seconds – Noor rechnet die Strömung“)
 - `noor_x_dorm` [history] She lives in Rare Hall. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); *möglich*: `meet_noor` (Tag 1, „Noor und Artikel sieben“) [wenn nicht met_noor]; `meet_noor` (Tag 1, „Noor und Artikel sieben“) [wenn nicht isle_noor_done › wenn nicht met_noor]; `meet_noor` (Tag 1, „Noor und Artikel sieben“) [wenn nicht isle_noor_done]
 - `noor_x_ferry_ruling` [history] The ruling she got wrong: on the ferry she told a boy he could not shuffle his discard pile in a casual game; she apologized at the docks. — *möglich*: Freetime noor [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `noor_x_full_stops` [tic] She finishes every sentence on purpose; corrected in three languages, she learned to arrive at the full stop. — *möglich*: `meet_noor` (Tag 1, „Noor und Artikel sieben“) [wenn nicht chat_noor_1 && chat_noor_2 && chat_noor_3 && (chat_noor_x || !(s.day…]
@@ -276,7 +280,7 @@ Why the Auxiliary. She chose the judging and refereeing track over Competitive P
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("noor", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (73):
+- Quellen (76):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +2 `meet_noor` (Tag 1, „Noor und Artikel sieben“) „Admitted it plainly“ [wenn nicht met_noor › Option „"I haven't read a line of it. I should probably s…]
@@ -307,6 +311,9 @@ Why the Auxiliary. She chose the judging and refereeing track over Competitive P
   - +1 `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“) „Read page nine himself“ [wenn F(s, "or_saw_misprint") › Option „"'Shall' for 'may'. I saw it too."“]
   - +1 `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) „Asked for the rules“
   - +1 `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“) „Asked her to write down the order of the pitch“
+  - +1 `q_sunny_noor` (Tag 9–80, „Forty Seconds – Noor rechnet die Strömung“) „Took the ruling“ [Option „"Sunny said you'd say that."“]
+  - +1 `q_sunny_noor` (Tag 9–80, „Forty Seconds – Noor rechnet die Strömung“) „Took the ruling“ [Option „"Thank you. I'll tell her six twelve."“]
+  - -1 `q_sunny_noor` (Tag 9–80, „Forty Seconds – Noor rechnet die Strömung“) „Argued with the arithmetic“ [Option „"Couldn't she just go at first light?"“]
   - +1 `cup_practice` (Tag 16, „Practice Night“) „Tested with me at Practice Night“ [Option „Ask Noor for a game.“ › wenn f.every(g => g(s))]
   - +1 `umb_noor_note` (Tag 18, „Charter Reading Group: Artikel 4, Anmerkung 2“) „Did the arithmetic“ [Option „"The third year. That's nine years ago."“]
   - +1 `umb_noor_note` (Tag 18, „Charter Reading Group: Artikel 4, Anmerkung 2“) „Came for the reading“ [Option „"Shall we start on Article One?"“]
@@ -344,10 +351,7 @@ Why the Auxiliary. She chose the judging and refereeing track over Competitive P
   - -1 Freetime noor „Brought me gossip“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
   - +1 Freetime noor „Liked the idea of the library“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - -1 Freetime noor „Wanted to bring company“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - -1 Freetime noor „Asked what judges do“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +2 Freetime noor „Walked with her“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - -1 Freetime noor „Said I was allowed to stop her“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - … und 3 weitere
+  - … und 6 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -395,6 +399,7 @@ Why the Auxiliary. She chose the judging and refereeing track over Competitive P
 - `noor_ruled` ← `meet_noor` (Tag 1, „Noor und Artikel sieben“) → `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_noor` (Tag 1, „Noor und Artikel sieben“)
 - `pl2_noor` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) → Logik in 47-placement-afternoon.js
 - `q_mikoto_rules_noor` ← `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“) → `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“)
+- `q_sunny_noor_asked` ← `q_sunny_noor` (Tag 9–80, „Forty Seconds – Noor rechnet die Strömung“) → Logik in 71-q-sunny.js
 - `rc_ask_noor` ← System 95-recipes.js → nirgends gelesen
 - `rel_anni_noor` ← Freetime anni → nirgends gelesen
 - `umb_noor_note` ← `umb_noor_note` (Tag 18, „Charter Reading Group: Artikel 4, Anmerkung 2“) → Logik in 58-arc1-inside.js

@@ -133,7 +133,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:2789` (18 Zeilen):
+`93-talk-g3.js:2789` (19 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … Heads up: … + e.when + … + e.where +
 - [immer] \"Two k done before breakfast! Pool was empty. Just me and the line on the bottom. Best conversation I've had all day.\"
@@ -143,6 +143,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] \"Six o'clock, five lengths of your cove! Two hundred meters point to point. Come and count. If you lose count, I'm adding two.\"
 - [immer] \"Saw your line on the board. … Up there with the quick ones. Don't get comfy; comfy's slow. … Plenty of board above you. That's not bad news. That's a lane.
 - [immer] , 2), (s) => !(STORY.romance && STORY.romance.route(s))), t: … Rowan! Lane four's yours. I don't save lanes. So.\"
+- [immer] \"There's a chalkboard in the boathouse. Lighthouse Rock to the slip, names going back to before goggles. I've read it four times. That's not a plan. That's re…
 - [immer] sunny_advice_taken … \"Did you go first and go hard? Don't answer, I'll see it on the sheet. My way works.\" She looks far too pleased about it.
 - [immer] , 2), (s) => s.day >= 15 && (s.day < 17 || (s.day === 17 && s.minutes < 900))), t: (s) => … Swim meet, … Wednesday … ! Come and shout. Shout my name, specifica…
 - [immer] ) && !!(s.flags || {}).sunny_swim_done, t: … Rowan! Come here. No, closer. That's the right distance now. I've measured.\"

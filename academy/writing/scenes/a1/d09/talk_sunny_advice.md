@@ -70,5 +70,5 @@ Leicht und sportlich; ein kurzer ernster Moment, den sie sofort weglacht.
 **Figuren (Anzahl Redezeilen):** sunny (7)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `sunny_advice_taken` → `sunny_stand` (Tag 20, „Where do I stand“), Logik in 93-talk-g3.js
+- `sunny_advice_taken` → `sunny_stand` (Tag 20, „Where do I stand“), `q_sunny_lesson` (Tag 9–66, „Forty Seconds 0 – Baylees Schwimmstunde“), Logik in 71-q-sunny.js, Logik in 93-talk-g3.js
 <!-- GEN:END -->
