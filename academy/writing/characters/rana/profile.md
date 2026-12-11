@@ -93,6 +93,7 @@ Rana ist die Einzige ihres Jahrgangs, die zurückgestellt wurde, und trägt das 
 **Gesetzt, aber von niemandem gelesen (Anknüpfungspunkte):** `placement_rana_won`, `rana_apologised`, `pl_rana_hands`, `pl_rana_build`, `pl_rana_santangel`, `pl_nathan_rana` (Rowan brachte Nathan bei, ihren Namen zu sagen), `rana_deck_talk`, `chal_rana_no`, `deck_skipped_rana`, `fd_rev_rana`, `rel_inya_rana`, `rel_livvie_rana`.
 
 **Practice Night (Tag 16, `cup_practice`):** Nathan nennt den Cup fröhlich ihren zweiten („Say it again.“), sie testet allein auf der obersten Terrasse (`rana_x_second_cup_snap`). `vars.cp_rana`: duel (Haltespiel, fünf Züge), sit (Cracker), cup (−1). Allein schließt ihre Hand ohne Stocken (`rana_x_finishes_alone`, gelesen in RANA am Cup-Tag). Am Sonntag danach sagt sie Rowan, wo Bell ist (`cupwk_row`).
+- **Quest „Under the Bunk“ (Inya):** Bestätigt in Mamas Küche nur „And she's up at five.“; beim Einzug in den Auslauf „Whatever. I've got Tuesdays.“ mit dem Wassernapf in der Hand. Dienstag auf der Rota, Haken in schwarzem Filzstift.
 
 ## Beziehungen
 - **Inya („Bell“):** redet durch das Laken; Rana antwortet ab etwa Woche 3 (Bibel). Rana kauft ihr die halbe Einkaufsliste, damit Inya sich beschweren kann, und zieht Inyas Pfeil auf dem Wochenzettel absichtlich schief zurück. Sie mag Inya, weil Inya nicht absichtlich verlieren kann.
@@ -111,7 +112,7 @@ Rana ist die Einzige ihres Jahrgangs, die zurückgestellt wurde, und trägt das 
 
 **Stammdaten (Bibel):** 20 J. · **weiblich (she/her)** · CP · commons B3 · Deck „Debug Mode (Cybugs)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (20)
+### Auftritte in erzählten Szenen (22)
 
 - Tag 1 08:00 · `meet_rana` (character/optional, 109 Zeilen) — Oben an der Eisentreppe vor dem Steuerhaus sitzt eine Blonde mit zwei Zöpfen und roten Schleifen, sagt „No.“ bevor Rowan etwas fragt, und lässt ihn – wenn er n…
 - Tag 1 08:00 · `answer_rana` (character/optional, 13 Zeilen) — Unterszene von `meet_rana`: Fragt Rowan Rana vorsichtig, was sie spielt („I'm not asking for a game“), nennt sie widerwillig Debug Mode. Rowan zählt die Cybugs…
@@ -122,7 +123,7 @@ Rana ist die Einzige ihres Jahrgangs, die zurückgestellt wurde, und trägt das 
 - Tag 1 18:00 · `supper_call` (spine/mandatory, 6 Zeilen) — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, …
 - Tag 16 19:00 · `cup_practice` (side/optional, 9 Zeilen) — Nach der Anmeldung testet die ganze Klasse auf den Terraces: Rowan spielt ein echtes Testduell gegen Inya, Baylee, Noor, Sunny oder Ashton und schaut danach je…
 - Tag 21–22 09:00 · `cupwk_row` (side/optional, 4 Zeilen) — Am Sonntag nach dem Cup liegt Gebäck „FOR MISS KABOOM“ auf Inyas Stufe; Hedda und Tobias fühlen sich belogen, Nathan zählt ihre Ranked-Niederlagen. Rowan bezie…
-- Kurzauftritte (1–2 Zeilen): `pl_r3_watch`, `pl_r3_opponents`, `day2_morning`, `or_tour_stations`, `or_lunch_tables`, `or_tour_commons_talks`, `bf_round`, `inya_bday_cake`, `cup_watch`, `cup_r2`, `cup_r3`
+- Kurzauftritte (1–2 Zeilen): `pl_r3_watch`, `pl_r3_opponents`, `day2_morning`, `or_tour_stations`, `or_lunch_tables`, `or_tour_commons_talks`, `bf_round`, `q_inya_roomies`, `q_inya_hutch`, `inya_bday_cake`, `cup_watch`, `cup_r2`, `cup_r3`
 
 ### Kennenlernen (`met_rana`)
 

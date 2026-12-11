@@ -2261,6 +2261,8 @@ const P_INYA = [
   { when: (s) => s.minutes >= 1140, t: "\"Steps of bungalow three after supper. Bring a deck if you want to lose properly.\"" },
   "\"A rabbit's teeth never stop growing.\" In the flat voice other people keep for tax law. \"That isn't relevant. I just thought you should know.\"",
   { when: AFTN, t: "\"It's hot. Rabbits hate heat.\" A pause. \"I'm not a rabbit. I still hate it.\"" },
+  // Wildkaninchen in der Dämmerung (71-q-inya-hutch.js, rückwirkend ab Woche 1; Quest „Under the Bunk“)
+  { when: (s) => s.day >= 4 && s.day <= 60, t: "\"There are wild ones in the dunes behind the row. Dusk, and first thing. Brown, white scut.\" A short look. \"Don't go and look at them. There's a buzzard that looks at them enough.\"" },
   { when: (s) => WEEKDAY(s) && s.minutes >= 840 && s.minutes < 1080, t: "\"The Battle Team's in the Great Arena till six. Nobody gets in. I've looked through the door twice.\" A pause. \"Three times.\"" },
   { when: (s) => s.day >= 7 && !!s.flags["met_rana"], t: "\"Rana re-sleeved her Cybugs black. Black on black. She thinks nobody notices.\" A short look. \"I noticed.\"" },
   // Woche nach der Cup-Liste (55j-cup-week.js): ohne die Bucht ein Tief, mit ihr (inya_e2_done / cupwk_late_ok) wieder sie selbst.

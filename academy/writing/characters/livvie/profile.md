@@ -97,6 +97,7 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 
 **Gesetzt, aber von niemandem gelesen (Anknüpfungspunkte):** `livvie_owes_sleeves`, `livvie_saw_print` (sie hat sein Commons-Deck gesehen und den Druck erkannt), `livvie_tip_odalys` (sie gab ihm einen Tipp über Mama), `wager_isle_livvie_*`, `chal_livvie_no`, `deck_remark_livvie`, `fullname_livvie` (er kennt „Olivia“), `rel_livvie_inya`, `rel_livvie_rana`.
 - **Quest „Name a Set“ (Mikoto):** Lieblingskarte Potion of Greed, etwa vier SC bei Dex; ein Name muss sich am Tresen sagen lassen (`livvie_x_set_greed`).
+- **Quest „Under the Bunk“ (Inya):** Sie merkt das geschlossene Fenster und das Fünf-Uhr-Aufstehen („I've put it down as a no.“); platzt in eine Fütterung („Quick thing. Is that a rabbit.“ – „No.“ – „Okay. I'm putting it down as no.“) und hält dicht. Zeichnet die Fütterungs-Rota für Commodore (Montag sie, Samstag Rowan mit Initiale; „No charge. Write down that there was no charge.“, `livvie_x_rabbit_rota`).
 
 ## Beziehungen
 - **Inya:** das Radio stört sie weniger, als sie sagt; sie hat Inya das Donnerstags-Ranked verboten, bis sie einen ganzen Film gesehen hat (`mn_inya`) – sie bemuttert, als Regel verkleidet. Inya teilt Karotten und merkt nichts.
@@ -112,7 +113,7 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · GD · commons B3 · Deck „Crystal Gifts (Crystals)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (19)
+### Auftritte in erzählten Szenen (22)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 10 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_watch` (spine/optional, 4 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
@@ -120,14 +121,15 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 - Tag 1 · `meet_tomi` (character/optional, 4 Zeilen) — Auf der Lehne einer Lounge-Bank führt Tomi das Wettbuch des Schiffs – auch auf Rowan. Rowan kann auf den Tisch wetten, für drei Smug Coins Gideons Spielweise k…
 - Tag 1 · `meet_livvie` (character/optional, 129 Zeilen) — An der Galley-Luke zählt Livvie auf ihrem Klemmbrett jede verkaufte Zimtschnecke, ohne selbst eine zu kaufen, und bemerkt Rowans Griff an die linke Tasche. Row…
 - Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
-- Kurzauftritte (1–2 Zeilen): `supper_call`, `table_settle`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `rl_auction`, `or_tour_commons_talks`, `bf_round`, `nm_lanterns`, `nm_last_cart`, `q_mikoto_asks`, `inya_bday_cake`, `q_mikoto_release`
+- Tag 9–63 20:00 · `q_inya_roomies` (side/skippable, 6 Zeilen) — Nach dem Abendessen in Mamas Küche fragt Livvie Rowan, ob Inya etwas gesagt habe: Sie hält das Fenster bei dieser Hitze geschlossen und steht um fünf auf. Ist …
+- Kurzauftritte (1–2 Zeilen): `supper_call`, `table_settle`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `rl_auction`, `or_tour_commons_talks`, `bf_round`, `nm_lanterns`, `nm_last_cart`, `q_mikoto_asks`, `q_inya_dusk`, `q_inya_hutch`, `inya_bday_cake`, `q_mikoto_release`
 
 ### Kennenlernen (`met_livvie`)
 
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Olivia "Livvie" Thana **nie wieder vor**.
 - Möglich auch in: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Freetime livvie, System 96-livvie-work.js, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
-### Was Rowan über Olivia "Livvie" Thana erfahren kann (67 Fakten)
+### Was Rowan über Olivia "Livvie" Thana erfahren kann (68 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -147,6 +149,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `livvie_x_pays_in_info` [habit] She writes every kindness down in a column of its own, not as a debt, and pays it back in information when she can: "which is a currency." — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"I'm getting one, and I can't manage a whole on…]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"Let me buy you one. It's three coins."“ › wenn…]
 - `livvie_x_pencil_to_the_end` [habit] She uses a pencil down to the last inch; throwing one away at four inches strikes her as waste. — **offen**
 - `livvie_x_predicted_board` [skill] She predicted the first ladder board in pencil, to the place. — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.minutes < 465]
+- `livvie_x_rabbit_rota` [habit] She drew up the feeding rota for the rabbit behind the row: one name a day, laminated, pinned to the run. — *möglich*: `q_inya_hutch` (Tag 13–75, „Under the Bunk V – Commodore“)
 - `livvie_x_sells_sleeves` [skill] She sells card sleeves at cost and a bit, and will sleeve a deck for two coins. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"Then I'll leave you to your column."“]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
 - `livvie_x_sleeving` [skill] She sleeves decks for people, as a business: 'not a present, advertising'. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [über isle_livvie › wenn nicht isle_livvie_done › Option „Challenge Livvie to a …]
 - `livvie_x_spreadsheet` [habit] She keeps a spreadsheet, on paper, pinned inside her wardrobe. — *möglich*: `row_boardwalk` (Tag 1, „Spaziergang über die Bungalow-Reihe“)

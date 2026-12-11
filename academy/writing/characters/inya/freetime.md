@@ -127,7 +127,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:2257` (12 Zeilen):
+`93-talk-g1.js:2257` (13 Zeilen):
 
 - [UPK()] + CAP(UP(s).t) + … A short look. \"Be there. Don't be early. Early is showing off.\"
 - [LADDER] \"You're at … . Challenge up, never down. Down is for people who want to feel nice about themselves.\"
@@ -135,6 +135,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [(s) => s.minutes >= 1140] \"Steps of bungalow three after supper. Bring a deck if you want to lose properly.\"
 - [immer] \"A rabbit's teeth never stop growing.\" In the flat voice other people keep for tax law. \"That isn't relevant. I just thought you should know.\"
 - [AFTN] \"It's hot. Rabbits hate heat.\" A pause. \"I'm not a rabbit. I still hate it.\"
+- [(s) => s.day >= 4 && s.day <= 60] \"There are wild ones in the dunes behind the row. Dusk, and first thing. Brown, white scut.\" A short look. \"Don't go and look at them. There's a buzzard tha…
 - [(s) => WEEKDAY(s) && s.minutes >= 840 && s.minutes < 1080] \"The Battle Team's in the Great Arena till six. Nobody gets in. I've looked through the door twice.\" A pause. \"Three times.\"
 - [(s) => s.day >= 7 && !!s.flags["met_rana"]] met_rana … \"Rana re-sleeved her Cybugs black. Black on black. She thinks nobody notices.\" A short look. \"I noticed.\"
 - [(s) => s.day >= 21 && s.day <= 26 && !!s.flags["inya_name_out"] && !s.flags["inya_e2_done…] inya_name_out … inya_e2_done … cupwk_late_ok … ) >= 1, t: (s) => … + WORDS(INYA_DIP(s, … .\" She doesn't look up from the notebook. \"It's a dip. Dips end.\"

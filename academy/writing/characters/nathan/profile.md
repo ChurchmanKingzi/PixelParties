@@ -111,6 +111,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 - Friday Draft: Nathan kommentiert auf dem Heimweg Rowans Ergebnis und ein Duell gegeneinander (fd_walk); er weiß, ob Rowan dem Feuer fernblieb (bf_stayed_away).
 - **Nachklänge (Freetime, einmal):** Moms Booster genommen („She asks in CAPITALS.“) oder abgelehnt („a LUCKY booster now“); Brant mit Rowan („It's mostly arrows. The arrows are MAD.“) oder ohne („Mikoto got his card back, though.“).
 - **Quest „Name a Set“ (Mikoto):** Vier Harpyformer Choirs, die er für Erstauflage hielt; sie kommen aus der Community. Vorschlag „CARDS TWO“ (`nathan_x_set_choir`). Echo nach dem Release (`q_mikoto_echo_nathan`).
+- **Quest „Under the Bunk“ (Inya):** Gibt Rowan mittags eine halbe Karotte. Namensliste fürs Kaninchen, alle abgelehnt: Sir Hops-a-Lot, General Carrot, Nathan Junior („no offense to me“), General Salad, Lord Wobbles, Kevin (`nathan_x_rabbit_names`); „COMMODORE?“ Donnerstag auf der Rota (drei Ausrufezeichen, Zeichnung). Beim Bettwäsche-Tag liegen seine Socken auf jeder Fläche von Bungalow 7.
 
 ## Beziehungen
 - **Baylee:** „Nathan talks; Baylee listens.“ Nathan übersetzt Baylee für alle anderen und liegt dabei oft falsch („I THINK that's Baylee for 'I love you'“). Bei der Kalbgeschichte hat Nathan geweint; er erzählt das selbst, laut.
@@ -127,7 +128,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CP · commons B7 · Deck „War Room (War Counselors)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (136)
+### Auftritte in erzählten Szenen (137)
 
 - Tag 1 08:00 · `ferry_prologue` (spine/mandatory, 22 Zeilen) — Rowan wacht um acht Uhr an der Bugreling der Fähre auf, sieht Caldera Key auftauchen und erinnert sich an Laundromat, Online-Ladder, Wildcard-Sieg, Preisdeck u…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 16 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -157,6 +158,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 - Tag 8–78 08:00 · `q_mikoto_asks` (side/optional, 3 Zeilen) — Solange Stufe 1 läuft, kann Rowan dreizehn Leute fragen, jeweils als Gesprächsoption bei der Figur („Two questions, for Mikoto“): welche Karte sie lieben und w…
 - Tag 8 15:00 · `w2_brant` (side/optional, 6 Zeilen) — Auf den Terraces luchst Brant Kessler Mikoto eine Rare ab. Nathan stellt sich ihm, spielt Brant, verliert zwei eigene Rares und gewinnt Mikotos zurück. Rowan k…
 - Tag 13–25 12:00 · `q_nathan_ways` (side/branch, 39 Zeilen) — Je nach Wahl bringt Rowan Tavita das geordnete Heft (leise, ordentlich, enttäuschend für Nathan), bucht bei Bex einen Sendeplatz, auf dem Nathan live liest, od…
+- Tag 13–75 18:00 · `q_inya_hutch` (side/skippable, 3 Zeilen) — Am Abend danach hat der Auslauf hinter Mamas Küche ein neues Dach (Baylee: „Good roof.“), Nathan hat eine Namensliste (General Carrot, Lord Wobbles, Kevin), Li…
 - Tag 13–25 18:30 · `q_nathan_return` (side/skippable, 9 Zeilen) — Brant gibt die Karten zurück, eine nach der anderen, und Nathan liest zu jeder die Zeile aus dem Heft. Mit Mamas Satz im Ohr kann Rowan ihn bitten, es leise zu…
 - Tag 13–25 19:00 · `q_nathan_order` (side/skippable, 32 Zeilen) — Rowan liest Nathan seine eigenen Seiten vor und schreibt sie neu: eine Zeile je Karte, Großbuchstaben, Farben statt Wörter. Nathan nimmt an oder wirft um. Schw…
 - Tag 13–25 21:00 · `q_nathan_start` (side/skippable, 45 Zeilen) — Abends in Bungalow 7 oder auf seiner Veranda schlägt Nathan eine neue Seite auf: „CRADS“ (gemeint: CARDS). Bei den Commons-Erstsemestern verschwinden Karten, e…
@@ -188,7 +190,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 - **Sicher** kennengelernt in: `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“). Ab dann stellt sich Nathan Whisper **nie wieder vor**.
 - Möglich auch in: `placement_r3` (Tag 1, „Placement Runde 3“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“)
 
-### Was Rowan über Nathan Whisper erfahren kann (73 Fakten)
+### Was Rowan über Nathan Whisper erfahren kann (74 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -248,6 +250,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `nathan_x_haunted_theory` [opinion] He believes the story that a whole class went up to Umbra House one night and never came down; Tomi sold it to him at breakfast. — **sicher**: `or_umbra` (Tag 2, „Der Blick auf Umbra House am Ende der Quad-Runde“)
 - `nathan_x_likes_sammy` [opinion] He thinks Sammy is all right: Sammy holds the door for him even when he isn't near the door. — *möglich*: Freetime nathan [wenn nicht !!s.flags[k] › Option „"Sammy fell over a log."“]
 - `nathan_x_loves_gray` [opinion] He has decided gray is the best color because it goes with everything. — **sicher**: `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); *möglich*: `deck_collars` (Tag 1, „Kragen zählen auf dem Vordeck“) [wenn nicht !(follow_nathan)]
+- `nathan_x_rabbit_names` [opinion] He had a list of names ready for the rabbit behind the row. All of them were vetoed. — *möglich*: `q_inya_hutch` (Tag 13–75, „Under the Bunk V – Commodore“) [wenn !(s.flags || {})[id + "_hollowed"] && NOT_HOST(id)(s)]
 - `nathan_x_set_choir` [opinion] He has four Harpyformer Choirs and was sure they came from the very first boxed set; they came from the community. His name for the set: CARDS TWO. — *möglich*: `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“)
 - `nathan_x_witness_trust` [opinion] At the very back of the evidence notebook, in block letters inside a box, he wrote Rowan's name and underneath: THE ONE WITNESS I TRUST. — *möglich*: `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“); `q_nathan_fallen` (Tag 26–60, „The Evidence – Fassung Brant fällt“) [über q_nathan_fallen › Option „"You don't owe him anything, Nathan."“]
 - `nathan_want` [want, tief] To prove he is not the dumb one. — **offen**

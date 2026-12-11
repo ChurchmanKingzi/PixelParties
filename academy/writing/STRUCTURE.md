@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 392 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 61 · side/skippable 19 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 408 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 63 · side/skippable 33 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -523,6 +523,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Abendessen**
 
 - 18:00 [Das offene Geheimnis am Commons-Tisch](scenes/a1/d08/freya_open.md) `side` `optional` — Beim Abendessen fragt Trixie vor dem ganzen Tisch, ob Rowan jetzt bei ihnen wohnt, "for the honey rota"; Freya bestätigt seelenruhig, dass er manchmal übernachtet, und lenkt auf Heddas Krabbe ab. Rowan steht dazu, zuckt die Schultern oder wird rot.
+### Tag 8–60 (frei im Zeitraum)
+
+**Abend**
+
+- 19:00 [Under the Bunk I – Rascheln unter dem Fenster](scenes/a1/d08/q_inya_start.md) `side` `skippable` — Abends auf den Stufen von Bungalow 3: Inya hört Festlandwetter, unter dem Fenster raschelt es, und jedes Mal dreht sie das Radio lauter. Heu hinter dem Ohr, drei frische Kratzer auf dem Handrücken. Sie erklärt nichts; Rowan bemerkt nur, dass das Radio zweimal genau nach dem Geräusch lauter wird.
 ### Tag 8–20 (frei im Zeitraum)
 
 - 20:00 [Saoirse am Telefon mit Lilia](scenes/a1/d08/sfan_phone.md) `side` `optional` — Abends am Ende der Slipanlage (oder am Strand der Commons) hört Rowan Saoirses Seite eines Telefonats mit Lilia auf dem Festland: Sie erzählt von ihm, von Kenjis Tape, von der Tour.
@@ -581,6 +586,13 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung II „Rope“**
 
 - 19:30 [Riffgang unter dem Cliff Path](scenes/a1/d09/umb_second_walk.md) `main` `skippable` — Nach dem Abendessen kommt Viktor mit Stiefeln und ohne Seil auf den Steg und nickt nach Westen. Geht Rowan mit, wandern sie bei Ebbe im Mondlicht über das Riff unter dem Cliff Path; Viktor zeigt, dass die offizielle Karte das Riff hundert Meter falsch hat. Schweigen oder nach seiner Karte fragen bringt Vertrauen; „Who are you looking for?“ beendet den Gang früh.
+### Tag 9–63 (frei im Zeitraum)
+
+**Abend**
+
+- 20:00 [Under the Bunk – Fenster zu, um fünf auf](scenes/a1/d09/q_inya_roomies.md) `side` `skippable` — Nach dem Abendessen in Mamas Küche fragt Livvie Rowan, ob Inya etwas gesagt habe: Sie hält das Fenster bei dieser Hitze geschlossen und steht um fünf auf. Ist Rana da, bestätigt sie es knapp. Mama summt am Spülbecken und sagt nichts, was nicht zu ihr passt.
+### Tag 9–14 (frei im Zeitraum)
+
 - 21:00 [Maisie baut den Dunkel-Toaster](scenes/a1/d09/mf_toaster_bench.md) `side` `optional` — Abends auf der Veranda von Bungalow 4 baut Maisie den Toaster, den sie Fiona am Truth-or-Dare-Feuer versprochen hat: einer, der nur im Dunkeln toastet. Fiona „spezifiziert“. Rowan findet die beiden zusammen.
 ### Tag 9
 
@@ -590,6 +602,21 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **First Friday**
 
 - [Eine Karte unter der Tür](scenes/a1/d09/ff_card.md) `spine` `optional` — Zwischen Tag 9 und 12 liegt in Bungalow 7 eine Einladungskarte auf dem Boden (Stelle „A card on the floor“): Freyas First Friday an der Driftwood Cove, mit Hedda-Nachsatz in Bleistift.
+### Tag 9–63 (frei im Zeitraum)
+
+**Gespräch**
+
+- [Under the Bunk – Die Papiertüte](scenes/a1/d09/q_inya_bag.md) `side` `skippable` — Gesprächsoption bei Inya in Stufe 1: eine braune Tüte vom Old Orchard voller Grünzeug, das sie selbst nicht isst. Ihre Karotten (Kanon seit `meet_inya`) stecken in der anderen Hoodie-Tasche: „The carrots are mine. These aren't.“
+**Knobeln**
+
+- [Under the Bunk – Unter dem Fenster](scenes/a1/d09/q_inya_window.md) `side` `skippable` — Spot „Under bungalow three's window“ (ab vier Spuren oder zwei Tage nach dem Start, nur wenn Inya auf der Reihe ist): Rowan setzt die Spuren zusammen und sagt eine Vermutung an. Katze oder Nerven kosten je zehn Minuten; „a rabbit“ führt in q_inya_crate.
+**Erkunden**
+
+- [Under the Bunk – Die Apfelkiste](scenes/a1/d09/q_inya_crate_look.md) `side` `skippable` — Spot in Bungalow 3: halb unter Inyas Bett eine Apfelkiste mit OLD ORCHARD-Schablone und einem Handtuch darüber; etwas darin wird sehr still. Ist Inya auf der Reihe, steht sie gleich in der Tür (q_inya_crate, Weg „crate“), sonst geht Rowan wieder.
+**Abend**
+
+- [Under the Bunk II – Die Kiste (kein Tam-Tam)](scenes/a1/d09/q_inya_crate.md) `side` `skippable` — Inya zeigt Rowan die Kiste: ein junges Wildkaninchen, braun mit weißer Blume, ein Hinterlauf zwischen zwei Eisstielen geschient. Ein Bussard hatte es fallen lassen, vor fünf Abenden in den Dünen hinter der Reihe. Richtig ist, anzupacken und praktisch zu fragen (Kiste halten, Wasser); „cute“, Belehren, Kirchenstimme oder „we should tell Mama“ schicken Rowan hinaus.
+- [Under the Bunk – Sechs Regeln](scenes/a1/d09/q_inya_rules.md) `side` `skippable` — Sechs Regeln im Steuerrecht-Ton: Dämmerung und Morgen, achtzig Prozent Heu, eine Handvoll Grünzeug (Löwenzahn, Spitzwegerich, kein Salat: „Lettuce is water with ambitions.“), Wasser im Unterteller, Ruhe und nie hochheben, das Radio bleibt an. Inya macht den Morgen, Rowan die Dämmerung.
 ### Tag 9–80 (frei im Zeitraum)
 
 **frei**
@@ -615,14 +642,37 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 10–15 (frei im Zeitraum)
 
 - 18:00 [Sammy übt seinen Auftritt](scenes/a1/d10/as_entrance.md) `side` `optional` — Am Tag nach dem Streit über die zweite Staffel: Ashtons „Tomorrow at six“ wird eingelöst. Im Little Theater übt Sammy mit Ashton seinen Auftritt durch die Tür; das Mentoring beginnt.
+### Tag 10–70 (frei im Zeitraum)
+
+**Dämmerung**
+
+- 18:30 [Under the Bunk III – Die Fütterungen in der Dämmerung](scenes/a1/d10/q_inya_dusk.md) `side` `optional` — Jeden Abend zwischen 18:30 und 20:30, wenn Rowan in den Commons ist, füttern er und Inya in Bungalow 3: Heu, Grünzeug, Wasser, dann still dasitzen. Jeder Besuch hat seinen eigenen Text (die Brotkruste, „What's eighty percent?“, Nathans halbe Karotte, Livvie platzt herein und „puts it down as no“, das Radio und die Hotelzimmer, die neun Kaninchen daheim, am sechsten Abend der Rücken an ihrem Bett). Verpasste Abende erzählt Inya beim nächsten Mal knapp („I'm not cross. I'm counting.“).
 ### Tag 10
 
 - 19:00 [Trixies Geburtstagskuchen](scenes/a1/d10/trixie_cake.md) `side` `optional` — Trixies Geburtstag als kleine Familienszene in Mamas Küche, mit Trixie, Mama Odalys und Hedda. Rowan hat es versprochen und kommt (oder nicht).
+### Tag 10–70 (frei im Zeitraum)
+
+**Dämmerung**
+
+- 19:30 [Under the Bunk – Mamas Bettwäsche-Runde](scenes/a1/d10/q_inya_rounds.md) `side` `skippable` — Am Vorabend eines Bettwäsche-Tags steht an Mamas Küchentür in Kreide die Runde (montags von Bungalow 2 aufwärts ab acht, donnerstags von 7 abwärts, zwanzig Minuten je Haus). Mama schaut unter jedes Bett. Rowan muss sagen, wann die Kiste wohin wandert: unter sein Bett in Bungalow 7, montags gleich früh und zurück, sobald Mama in drei fertig ist, donnerstags erst, wenn sie aus sieben heraus ist. Falsche Pläne (auch „the laundry“) kosten fünf Minuten. Am Morgen trägt Inya das Kaninchen unter Rowans Hoodie hinüber; Baylee sieht es: „Rabbit.“ – „Yes.“ – „Hm.“
 ### Tag 10–26 (frei im Zeitraum)
 
 **Bewegung II „Rope“**
 
 - [Thursday. Dusk. The falls.](scenes/a1/d10/umb_invite.md) `main` `skippable` — Sobald Viktor Rowan vertraut, bleibt er neben ihm stehen wie vor einer Aussicht und nennt einen Tag: Dämmerung, die Fälle, der Felssims über dem Wasser. An Tag 10 passiert das an Eds Blowhole (Expedition Nr. 1), sonst abends in den Commons.
+### Tag 10–63 (frei im Zeitraum)
+
+**Stufe 2**
+
+- [Under the Bunk – Schweigend wiedergutmachen](scenes/a1/d10/q_inya_amends.md) `side` `skippable` — Nach einem Fehlgriff ist Inya ein paar Tage kühl („Not now, Vance.“). Wiedergutmachen geht nur schweigend: Kräuter von der Wiese oder Hatties Heusack auf ihre Stufe legen und gehen, ohne zu klopfen. Am Abend danach, spätestens am dritten Tag, holt sie Rowan selbst wieder herein: „Fine. Get in. I need hands.“, und es folgen die sechs Regeln.
+**Mulligan Fields**
+
+- [Under the Bunk – Heu von Hattie](scenes/a1/d10/q_inya_hay.md) `side` `skippable` — Gesprächsoption bei Hattie in Mulligan Fields (Stufe 2–3): „Hay? For a RABBIT?“ Sie hat zwei Scheunen Heu und kein einziges Kaninchen, schreit Pecksniff an und lässt Rowan einen Futtersack füllen, den er zurückbringen soll.
+### Tag 11–70 (frei im Zeitraum)
+
+**Morgen**
+
+- 05:30 [Under the Bunk – Eine Morgendämmerung](scenes/a1/d11/q_inya_dawn.md) `side` `skippable` — Auf Rowans Bitte („Wake me at five.“ – „Half past. Five's mine.“) wird er am nächsten Morgen um halb sechs geweckt; sie füttern im Halbdunkel zwischen den schlafenden Mitbewohnerinnen, danach geht auf der Stufe die Sonne über der Landzunge auf.
 ### Tag 11–26 (frei im Zeitraum)
 
 **Bewegung II „Rope“**
@@ -634,6 +684,13 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Nachmittag**
 
 - 15:30 [Tee mit Mama](scenes/a1/d11/umb_tea.md) `side` `skippable` — Tavita löst sein „Two's a cup of tea with Mama“ ein: In Odalys' Küche gibt es Kekse statt Strafe und die Frage „Where were you, bro?“, auf die Rowan auf drei Arten antworten kann.
+### Tag 11–63 (frei im Zeitraum)
+
+**Abend**
+
+- 18:30 [Under the Bunk – Am dritten Abend](scenes/a1/d11/q_inya_caught.md) `side` `skippable` — Hat Rowan nichts unternommen, reißt Inya am dritten Abend nach dem Start das Fenster auf: „You've walked past this window nine times since <Wochentag>. I counted.“ und holt ihn herein.
+### Tag 11
+
 **Movie Night**
 
 - 19:00 [Ankunft in der Lounge](scenes/a1/d11/mn_arrive.md) `spine` `skippable` — Rowan betritt am Donnerstagabend die umgeräumte Student Lounge. Je nach Uhrzeit hilft er Bex mit der störrischen Leinwand (vor 19:30), sieht sich bei der Platzwahl um (19:30–19:59), schleicht in den laufenden Film und setzt sich hinten hin (ab 20:00) oder erwischt nur noch das Ende (ab 21:30).
@@ -666,6 +723,15 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **First Friday**
 
 - 17:00 [Der Blechbecher](scenes/a1/d12/ff_cup.md) `spine` `optional` — Am Freitag ab 17:00 kann Rowan in Bungalow 7 seinen Blechbecher von der Fähre vom Regal nehmen.
+### Tag 12–75 (frei im Zeitraum)
+
+**Abend**
+
+- 18:30 [Under the Bunk IV – Das Bein, und Mama Odalys](scenes/a1/d12/q_inya_leg.md) `side` `skippable` — Das Bein ist verheilt, aber schief: Es schiebt nicht mehr. Draußen wäre er ein langsames Kaninchen unter einem Bussard, auf die Fähre will Inya ihn nicht geben. Sie gehen zu Mama in die Küche; diesmal fragt Inya, Rowan steht daneben. Mama hat es längst gewusst: „I cook for eighteen. I count the greens.“ Hinter ihrer Küche steht der alte Auslauf „from before the fox“, Baylee deckt morgen das Dach, und es gibt eine fünfte Hausregel: „Five! Everybody feeds the rabbit!“
+### Tag 12
+
+**First Friday**
+
 - 19:30 [Am kleinen Feuer der Commons](scenes/a1/d12/ff_pit.md) `character` `optional` — Am gewöhnlichen Freitagsfeuer der Commons-Pit (19:30–20:25) stehen Freyas „Staff“: Freya hakt mit Heddas Klemmbrett Becher ab (und nennt, nüchtern, auf Nachfrage ihre Regel), Hedda zählt Köpfe, Trixie trägt Laternen und ein Glas für Rettungsbedürftiges.
 - 20:15 [Über die Landzunge](scenes/a1/d12/ff_procession.md) `spine` `skippable` — Das Freitagsfeuer ist heruntergebrannt; Freya pfeift von einem Baumstamm alle zusammen und führt die Reihe über die Landzunge zur Driftwood Cove. Rowan geht mit, kommt später nach oder bleibt bewusst weg.
 - 20:25 [Ankunft am Treibholzfeuer](scenes/a1/d12/ff_arrive.md) `spine` `skippable` — An der Cove empfängt Freya jeden Gast „like a head of state“ und prüft den Becher; ohne Becher gibt es das Ziegen-Glas. Sie schenkt Aquavit ein, Rowan trinkt oder nimmt Wasser und kann, solange sie nüchtern ist, nach ihrer Regel fragen. Wer später kommt, platzt ins Schwimmen oder in die schon dünner werdende Party.
@@ -711,6 +777,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 13–19 (frei im Zeitraum)
 
 - 17:00 [Sunny zählt Freddie](scenes/a1/d13/sunfred_count.md) `side` `optional` — Vor Mamas Abendessen zählt Sunny in der Commons-Bucht laut Freddies Tauchgänge, seit der Fähre und immer abgerundet; Freddie bleibt jedes Mal länger unten. Rowan soll als Neutraler mitzählen. Am Ende steht die Abmachung: Wer bei der Zahl falsch liegt, sagt zuerst „well swum“.
+### Tag 13–75 (frei im Zeitraum)
+
+**Abend**
+
+- 18:00 [Under the Bunk V – Commodore](scenes/a1/d13/q_inya_hutch.md) `side` `skippable` — Am Abend danach hat der Auslauf hinter Mamas Küche ein neues Dach (Baylee: „Good roof.“), Nathan hat eine Namensliste (General Carrot, Lord Wobbles, Kevin), Livvie hängt eine Rota an den Pfosten (Rowans Initiale am Samstag), Rana hat dienstags. Niemand hebt ihn hoch; er kommt selbst heraus. Inya nennt ihn „Commodore. He hasn't earned Admiral yet.“ (auf Nachfrage Admiral Buttons, ihr erstes Kaninchen, und die Haarspange). Danach auf der Stufe: „I don't do thank-you notes. I do best of three.“, ein echtes drittes Duell nach eins zu eins, auf der Route ein schneller Kuss und „Rematch tomorrow.“ Immer: ein genähter Filzhase für Rowans Schlüssel.
 ### Tag 13–25 (frei im Zeitraum)
 
 **Abend**
@@ -731,6 +802,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 14–18 (frei im Zeitraum)
 
 - 15:00 [Probe: The Second Storm Cloud](scenes/a1/d14/marit_rehearsal.md) `side` `optional` — Marit holt Rowan zur Probe ins Little Theater: Er ist der Brooding Stranger in ihrem Stück „The Second Storm Cloud“. Cas spielt den Herold, Sammy „berät“, Rowan probt Auftritt, Stellung („closer“) und seine eine Zeile.
+### Tag 14–91 (frei im Zeitraum)
+
+**Ortsaktion**
+
+- [Commodore's run](scenes/a1/d14/q_inya_stall.md) `side` `optional` — Spot nach der Quest: Commodore im Auslauf, am Tag der Rota erkennbar (Livvies Bleistift, Ranas Filzstift, Baylees Großbuchstaben, Nathans Ausrufezeichen, Inyas „4 hops“, Mamas Löffelfleck). Am Samstag ist Rowan dran und kann füttern.
 ### Tag 15–80 (frei im Zeitraum)
 
 **Morgen**
