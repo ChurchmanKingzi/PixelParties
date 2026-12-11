@@ -101,7 +101,7 @@ Innerhalb der Gruppe zuerst, was ein **Zeitfenster** hat: Nathan (Start nur vor 
 | Sunny | Forty Seconds | Begleitboot steuern, verdeckter Schulter-Zähler | Visitor-Fassung; Kreidetafel im Bootshaus neu |
 | Inya | Under the Bunk | Pflege über Tage, Zeitplan gegen Odalys' Runden | Visitor-Fassung; Kaninchen ab Woche 1 sichtbar |
 | Ashton | A Yellow Rose | Steckling mit Zeitsperre | Pfarrgarten auf Church Hill neu |
-| Baylee | Before the Storm | Fluchtlogik des Kalbs, Sturm-Entscheidungsraum | Sturm muss sich über `STORY.weather` festlegen lassen |
+| Baylee | Before the Storm | Fluchtlogik des Kalbs, Sturm-Entscheidungsraum | gebaut; Sturm über `STORY.weather.book` gebucht |
 | Branden | Under Sixteen | Schleich-Streich, drei `winBy`-Duelle | „Annis Runde“ erst, wenn Annis Quest steht, sonst ohne |
 | Dmitri | The Card at Three O'Clock | Prototyp-Karte in Fassungen, Nachtwache | braucht den Mondkalender (Grundlage 3) |
 | Eberhart | The Regimen | Sieben-Tage-Serie, `extraAction`-Duelle | – |
@@ -263,6 +263,7 @@ Der Rahmen ist gebaut: `academy/src/70-quests.js` (geschlossenes Modul, `STORY.q
 - **Neu / sichtbar machen (rückwirkend):** **[NEU]** Ansels Mühlenläden (die Mühle `fields__0` gibt es), das Kalb (bisher nur Schafe als Sprites), der Graben, Hühner als Sprites (nur im Text, `96-jobs_b.js:256`). Achtung: Eddas Stöcke stehen in Honey Hollow, nicht auf Hatties Hof. Entweder streichen oder als weiten Gang lassen (kostet viel Sturmzeit, gerade das macht die Entscheidung schwer).
 - **Skill „Plant Your Feet“** (B): Die erste Creature, die du in jeder Partie beschwörst, bekommt +100 HP.
 - **Form:** ein Rat, beim Reparieren der Stufen im Morgengrauen in etwa neun Worten gesagt.
+- **Gebaut (11.12.2026):** `academy/src/71-q-baylee.js` (Ablauf im Kopfblock) und das geschlossene Modul `71-q-baylee-herd.js` (`STORY.herd`: Hof-Sprites, Sperren, Treib-Rätsel); Szenenkarten `scenes/a1/d08/q_baylee_start.md`, `d09/q_baylee_dawn.md`, `d11/q_baylee_storm.md`, `d11/q_baylee_calf.md`, `d12/q_baylee_steps.md`, `d12/q_baylee_read.md`; der Rat: „Plant your feet first. Then let the weather come.“ Annahmen: OPEN O-166 bis O-175.
 
 ### Branden (Hot Stuff) – Kind, Inhalte entsprechend
 - **Quest „Under Sixteen“:** Branden hat Angst vor dem Aufstieg in die Altersklasse, in der Georgie alles gewinnt. Er will dafür trainieren, und Rowan soll ihm dabei helfen.

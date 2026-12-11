@@ -113239,6 +113239,78 @@
    "sources": [],
    "added_by": "k76-q-ashton"
   },
+  "baylee_x_storm_nose": {
+   "who": "baylee",
+   "cat": "skill",
+   "text": "He reads the weather off the sky like a newspaper (mares' tails, a ring round the sun) and names the day a storm will come, days ahead. Hattie Tuttle would bet her farm on his nose.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k77-q-baylee"
+  },
+  "hattie_x_baylee_saturdays": {
+   "who": "hattie",
+   "cat": "relation",
+   "text": "Baylee turned up at her gate one Saturday at five in the morning and asked if she wanted the milking done. 'Who's asking?' 'Baylee.' That was the whole interview; he has come up on Saturdays ever since.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k77-q-baylee"
+  },
+  "hattie_x_lyta": {
+   "who": "hattie",
+   "cat": "family",
+   "text": "The calf in the pen by her barn is Lyta, Maya's calf, named by Hattie's grandson after his best card, Little Lyta, the Amazon Princess. She isn't little and she isn't a princess.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k77-q-baylee"
+  },
+  "ansel_x_shutters": {
+   "who": "ansel",
+   "cat": "habit",
+   "text": "The little window in the cap of his mill has two blue shutters, hooked back for the air. In a gale they bang, and if the wind gets in under the cap it can lift it; his knee won't take the ladder anymore.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k77-q-baylee"
+  },
+  "edda_x_hive_stones": {
+   "who": "edda",
+   "cat": "habit",
+   "text": "In a storm the bees sit tight; the trouble is the straw hats of the hives, which the wind lifts. One stone on each, two if it is a bad one.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k77-q-baylee"
+  },
+  "baylee_x_ditch": {
+   "who": "baylee",
+   "cat": "event",
+   "text": "On the night of the storm he went into Hattie's flooded ditch alone, in the dark, after her calf Lyta, before Rowan got there. 'Water was fast. Next time, come sooner.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k77-q-baylee"
+  },
+  "baylee_x_plant_your_feet": {
+   "who": "baylee",
+   "cat": "about_rowan",
+   "text": "Mending Hattie's barn steps at dawn after the storm, he told Rowan: 'Plant your feet first. Then let the weather come.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k77-q-baylee"
+  },
+  "baylee_x_chimera_read": {
+   "who": "baylee",
+   "cat": "event",
+   "text": "On the porch of seven Rowan read the whole of Gigantisaur Chimera with him, one sentence at a time; then he read it back by himself, every word, and put it in his buttoned shirt pocket.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k77-q-baylee"
+  },
   "bram_x_card_bread": {
    "who": "bram",
    "cat": "trait",

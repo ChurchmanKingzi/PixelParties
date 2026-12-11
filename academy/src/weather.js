@@ -10,6 +10,10 @@
 // Übernatürlich: Schnee ('snow') und Hagel ('hail') würfelt der Plan nie. Szenen lösen sie aus: STORY.weather.force(s, 'snow', von, bis)
 // (Minuten des laufenden Tages; bis > 1440 reicht in die Nacht; auch andere Typen lassen sich so erzwingen), .unforce(s) hebt alles auf.
 // Gespeichert in s.vars.wx_force = [[absVon, absBis, Typ], …] (abs = Tag·1440 + Minute). Die Vorhersage kennt es nicht.
+// Gebucht (natürliches Wetter, das eine Szene Tage vorher festlegt, z. B. der Sturm in Baylees Quest 71-q-baylee.js):
+// STORY.weather.book(s, Tag, vonStunde, bisStunde, Typ) schreibt die Stunden [von, bis) dieses Tages in den Plan, nach dem Würfeln und
+// vor den trockenen Fenstern (ein Termin mit festem Tag gewinnt also weiter); Vorhersage, Kopfleiste und wake() kennen es.
+// .unbook(s, Tag) nimmt alle Buchungen des Tages zurück. Gespeichert in s.vars.wx_book = [[Tag, von, bis, Typ], …].
 // Szenen: STORY.weather.now(s) → 'clear' | 'cloudy' | 'rain' | 'storm' | 'fog' | 'snow' | 'hail'; .is(s, 'rain', …); .wet(s);
 // .supernatural(s); .at(day, minutes); .plan(day) (24 Stunden, ohne Erzwungenes); .forecast(s) (Text); .wake(s) (Satz beim Aufwachen oder null).
 // Immer mit typeof-Schutz abfragen.
@@ -63,9 +67,17 @@
     return out;
   }
   const seedOf = () => (S && S.vars && S.vars.wx_seed) || 1;
+  const booked = (day) => ((S && S.vars && Array.isArray(S.vars.wx_book)) ? S.vars.wx_book : []).filter(w => w[0] === day && TYPES.indexOf(w[3]) >= 0);
+  function book(s, day, from, to, type) {
+    s = s || S; if (!s || TYPES.indexOf(type) < 0 || !(day > 0)) return;
+    s.vars = s.vars || {}; const cur = Array.isArray(s.vars.wx_book) ? s.vars.wx_book : [];
+    s.vars.wx_book = cur.filter(w => w[0] >= s.day - 1).concat([[day, from | 0, to | 0, type]]);
+  }
+  function unbook(s, day) { s = s || S; if (s && s.vars && Array.isArray(s.vars.wx_book)) s.vars.wx_book = s.vars.wx_book.filter(w => w[0] !== day); }
   const cache = new Map();
   function plan(day) {
-    const seed = seedOf(), win = dryWindows(day), key = seed + '|' + day + '|' + win.map(w => w.join('-')).join(',');
+    const seed = seedOf(), win = dryWindows(day), bk = booked(day);
+    const key = seed + '|' + day + '|' + win.map(w => w.join('-')).join(',') + '|' + bk.map(w => w.join('-')).join(',');
     let p = cache.get(key); if (p) return p;
     p = new Array(24).fill('clear');
     if (!CLEAR_DAYS.has(day) && day > 0) {
@@ -84,6 +96,7 @@
       }
       if (r() < 0.22 && p[6] !== 'rain' && p[6] !== 'storm') set(4, 7 + Math.floor(r() * 3), 'fog');  // Morgennebel
     }
+    for (const [, a, b, ty] of bk) for (let h = Math.max(0, a); h < Math.min(24, b); h++) p[h] = ty;
     for (const [a, b] of win) for (let h = Math.floor(Math.max(0, a - 60) / 60); h <= Math.floor(Math.min(1439, b) / 60); h++) p[h] = 'clear';
     if (cache.size > 64) cache.clear();
     cache.set(key, p); return p;
@@ -151,7 +164,7 @@
   STORY.weather = {
     TYPES, now: (s) => state(s || S).type, strength: (s) => state(s || S).k, at, plan, forecast, hud, wake,
     is: (s, ...types) => types.includes(state(s || S).type), wet: (s) => !!WET[state(s || S).type],
-    supernatural: (s) => !!SUPER[state(s || S).type], force, unforce
+    supernatural: (s) => !!SUPER[state(s || S).type], force, unforce, book, unbook
   };
 
   // ───────── Drinnen oder draußen ─────────
