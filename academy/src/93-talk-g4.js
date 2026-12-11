@@ -2170,7 +2170,9 @@ SMALL.branden = [
   SM(D2_, BR(`"I challenged a FOURTH-YEAR. He said 'aren't you a bit small?' and then he LOST." Glowing. "Small is a STRATEGY."`)),
   // Rückwirkend zur Quest „Under Sixteen“ (71-q-branden.js): Küchenwecker, Zugzettel
   SM((s) => s.day >= 8, BR(`"I've got FOUR kitchen timers. A hen, a tomato, a rocket and an egg." Proudly. "I time EVERYTHING. Breakfast. Teeth. Thandi. Thandi's the hardest."`), LEARN("branden_x_timers")),
-  SM((s) => s.day >= 8, BR(`"I write down the turn I win on. Every game. In capitals." He shows you a sleeve full of folded paper. "If it goes DOWN, that's improving. If it goes up, that's a bad day."`), LEARN("branden_x_turn_notes"))
+  SM((s) => s.day >= 8, BR(`"I write down the turn I win on. Every game. In capitals." He shows you a sleeve full of folded paper. "If it goes DOWN, that's improving. If it goes up, that's a bad day."`), LEARN("branden_x_turn_notes")),
+  // nach der Quest „Under Sixteen“, wenn Rowan ihn am Feuer seinen Trainingspartner nannte (q_branden_partner, 71-q-branden.js)
+  SM((s) => !!(s.flags || {}).q_branden_partner, BR(`"PARTNER." He tries the word out at an ordinary volume and seems to like it there. "I started a new sheet. GAME FOUR is EMPTY. Just so you KNOW."`))
 ];
 TALK("branden", "evening1", {
   main: [

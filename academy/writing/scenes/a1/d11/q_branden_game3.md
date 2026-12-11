@@ -18,7 +18,7 @@ Partie 3, bis Zug sechs. Branden passt auf: Zum ersten Mal sieht er die schnelle
 
 ## Festgelegt
 - Gesprächsoption „"Six, then?"“ (14:00–17:00, frühestens am Tag nach dem Streich), Ziel-Duell `q_branden_game3`, `goal: { winBy: 6 }`, danach 30 Minuten; +2 (Played me properly, three times). Fakt `branden_x_saw_it_coming`, außer Rowan hat verloren.
-- Termin F = nächster Freitag außer Tag 19, 26, 47 (OPEN O-181), 17:30 am Freitagsfeuer der Bonfire Pit; Thandi hat ihn bis sieben „with Rowan Vance“ ausgetragen. Kalender „Marshmallows“. Liegt F zwei Wochen oder mehr entfernt, erklärt er es (Cup, Draft).
+- Termin F = derselbe Freitag (Partie bis 16:45) oder der nächste Freitag außer Tag 19 (Cup) und 47 (Zwischenprüfungen) (OPEN O-181), 17:30 am Freitagsfeuer der Bonfire Pit; Thandi hat ihn bis sieben „with Rowan Vance“ ausgetragen. Kalender „Marshmallows“. Überspringt F einen Freitag, sagt er es („Not this one, the one AFTER“) und warum (Cup: „ancient people CRYING“, Exams).
 - „"Ancient?"“ – „You're NINETEEN.“
 
 ## Ton
@@ -30,8 +30,8 @@ Atemlos stolz. Der Zettel verschwindet sehr schnell im Ärmel.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~399 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_branden_game3` — 71-q-branden.js:402 · ~399 Wörter
+**Code-Szenen** (1, zusammen ~408 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_branden_game3` — 71-q-branden.js:422 · ~408 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_branden_evening1` in Freetime branden
@@ -68,7 +68,7 @@ Atemlos stolz. Der Zettel verschwindet sehr schnell im Ärmel.
 - set q_branden_fmiss
 - Notiz branden: „Asked you to the Friday fire at the Commons Bonfire Pit, half past five, for marshmallows…“
 
-**Figuren (Anzahl Redezeilen):** branden (25)
+**Figuren (Anzahl Redezeilen):** branden (26)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

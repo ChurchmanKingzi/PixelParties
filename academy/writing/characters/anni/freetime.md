@@ -89,7 +89,7 @@ kind: freetime
 
 **Bibel-Tagesplan** (`cast.CAST.anni.schedule`): weekday: Morning classroom, Midday classroom, Afternoon library, Evening spectral_lobby, Night spectral_suite · weekend: Morning spectral_suite, Midday library, Afternoon card_shop, Evening spectral_lobby, Night spectral_suite
 
-**Plätze im Spiel** (`STORY.talkAt`, 8): `library` (g4_14), `spectral_lobby` (g4_15), `library` (g4_16), `quad` (g4_17), `night_market` (g4_18), `rare_lobby` (ding_round0), `rare_common_room` (ding_round1), `rare_lobby` (ding_round2)
+**Plätze im Spiel** (`STORY.talkAt`, 11): `library` (g4_14), `spectral_lobby` (g4_15), `library` (g4_16), `quad` (g4_17), `night_market` (g4_18), `rare_lobby` (ding_round0), `rare_lobby` (ding_prank0), `rare_common_room` (ding_round1), `rare_common_room` (ding_prank1), `rare_lobby` (ding_round2), `rare_lobby` (ding_prank2)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js anni --day N`.
 

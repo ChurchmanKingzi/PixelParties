@@ -15,28 +15,33 @@
 //      Klasse (OPEN O-179). Dort rollen die Großen einen in wenigen Zügen über. „Do it like they do. Beat me by turn eight.“ Drei Partien,
 //      acht, sieben, sechs; er zählt laut mit und schreibt danach auf, in welchem Zug er anders hätte spielen müssen ([NEU] der Zettel mit
 //      den Zugnummern, „turn sheet“; rückwirkend: Smalltalk in 93-talk-g4.js, Zugnummern auf der Hand). Partie 1 gleich oder später
-//      („"Eight, then?"“). Ziel-Duell goal: { winBy: 8 } gegen sein Deck Hot Stuff; io.lastDuel: met | late | lost, Züge (OPEN O-180:
-//      nicht kalibriert). Verfehlt Rowan das Ziel, hat Branden etwas richtig gemacht (oder Rowan gesteht, geschont zu haben: −1).
+//      („"Eight, then?"“). Ziel-Duell goal: { winBy: 8 } gegen sein Deck Hot Stuff; io.lastDuel → met (Ziel erreicht) | late (Server-Grund
+//      goal_missed: Zeit um) | lost (alles andere: Branden gewinnt, Aufgabe, verwirkt, Startfehler); Züge (OPEN O-180). Verfehlt Rowan
+//      das Ziel, hat Branden etwas richtig gemacht, oder Rowan gesteht, geschont zu haben (q_branden_soft, −1): Schonen erkennt das Spiel
+//      nicht, Rowan sagt es selbst.
 //   2  Partie 2 (winBy 7), frühestens am Tag danach. Danach der Streich: „Training's not just GAMES. It's TIMING.“ Termin P = nächster
 //      Werktag (Annis Runde gibt es nur werktags), 16:30 an der Bank unter der Laterne vor der Rare Hall (gate 17/23).
-//   3  P: q_branden_plan an der Bank (Branden ruft, oder Ansprechen): vier Wecker im Socken, Annis Fahrplan auf einem Heftblatt, vier
+//   3  P: q_branden_plan an der Bank (Branden ruft bis 17:44, oder Ansprechen; ab Viertel vor sechs ist es zu spät: „Even the EGG can't
+//      make six from here.“, gilt als verpasst): vier Wecker im Socken, Annis Fahrplan auf einem Heftblatt, vier
 //      Fundstellen; Knobelei in der Halle (Modul). Um sechs q_branden_six (in der Halle, vor ihr, oder später an der Bank: Branden
 //      erzählt, q_branden_told). Auswertung je Zahl der pünktlichen Wecker; die Lehre: „You knew when Anni does her thing, so you were
 //      where she WASN'T. That's what the big kids do to ME.“ Um Viertel vor sieben läuft er zum Tower. Stufe 4.
 //   4  Partie 3 (winBy 6): „I'm going to be WATCHING for it.“ Er sieht es kommen (oder hält durch). Hinten auf den Zettel schreibt er
-//      etwas, das Rowan nicht sehen darf. Das Feuer: nächster Freitag F (nicht 19, 26, 47), 17:30 am Freitagsfeuer der Bonfire Pit (Thandi hat ihn bis sieben „with Rowan
+//      etwas, das Rowan nicht sehen darf. Das Feuer: nächster Freitag F (heute, wenn die Partie an einem Freitag bis 16:45 endet; nicht 19
+//      und 47), 17:30 am Freitagsfeuer der Bonfire Pit (Thandi hat ihn bis sieben „with Rowan
 //      Vance“ ausgetragen). Stufe 5.
 //   5  q_branden_fire: Marshmallows; zwei Zweitsemester setzen sich dazu und fragen mit einem Nicken, wer das ist. Rowans Antwort lässt
 //      ihn „zuerst angesehen“ werden (Bibel branden_want: ohne Rettungsring; „My training partner.“ am besten). Er gibt Rowan den Zettel
 //      (Andenken): vorn die drei Partien, hinten in Kinderschrift „TRAINING PARTNER“. Baylee (wenn da und gekannt) bringt ihn um sieben
 //      langsam den Hügel hinauf (Rückgriff auf baylee_x_walked_branden), sonst holt ihn Thandi. QUEST.finish (Skill „Too Much“).
+//      Andenken: der Zettel als Gegenstand „Branden's Turn Sheet“ (sprites-items.js, Pockets › Bag) und als Form des Skills.
 // VERFALL UND NACHHOLEN (OPEN O-182): Streich verpasst (keine Wecker abgeholt) → einmal auf den nächsten Werktag verlegt (Branden: „You
 //   didn't COME.“), beim zweiten Mal fällt er aus (q_branden_ding_off, Stufe 4). Feuer verpasst → einmal auf den nächsten Freitag, beim
 //   zweiten Mal endet die Quest still (QUEST.fail, q_branden_lapsed). Ohne Fortschritt (Stufe/Partie) 14 Tage → still beendet (wie Ashton); die Frist ruht, solange Streich oder Feuer noch bevorstehen.
 //
 // GELESEN: met_branden, met_anni, met_baylee, met_thandi, branden_prank_buddy, branden_scolded, branden_marshmallow_pact, beat_branden,
 //   <id>_hollowed, Wissen branden_5, baylee_x_walked_branden; STORY.ding.*.
-// NEUE FLAGS: q_branden_soft, q_branden_told, q_branden_ding_off, q_branden_ding_off_heard, q_branden_pmiss_told, q_branden_fmiss_told, q_branden_partner,
+// NEUE FLAGS: q_branden_soft, (Var q_branden_slow: kam am Streichtag erst nach 17:45), q_branden_told, q_branden_ding_off, q_branden_ding_off_heard, q_branden_pmiss_told, q_branden_fmiss_told, q_branden_partner,
 //   q_branden_lapsed, q_branden_lapsed_told; Vars q_branden_d0, q_branden_gday, q_branden_r1..3 (met|late|lost), q_branden_t1..3 (Züge),
 //   q_branden_P, q_branden_pmiss, q_branden_F, q_branden_fmiss, q_branden_heard, q_branden_where, q_branden_sig, q_branden_sigday,
 //   q_branden_lapsed; (Modul) Var ding, Flags ding_caught, ding_anni_round.
@@ -78,14 +83,18 @@ const BLOCK = new Set([12, 19, 20, 23, 26, 27, 47]);                       // La
 const START_OK = (s) => s.day >= 8 && s.day <= 60 && !BLOCK.has(s.day) && UP(ID)(s);
 const WEEKDAY = (d) => DOWOF(d) <= 4;
 const nextPrank = (d) => { let x = d + 1; while (x < d + 20 && (!WEEKDAY(x) || BLOCK.has(x))) x++; return x; };
-// Das Feuer ist das Freitagsfeuer der Commons (55-first-friday.js); am First Friday (Tag 12) brennt es auch, nur nicht am Cup (19),
-// am Draft-Freitag (26) und an Tag 47
-const FIRE_BLOCK = new Set([19, 26, 47]);
-const nextFire = (d) => { let x = d + 1; while (x < d + 30 && (DOWOF(x) !== 4 || FIRE_BLOCK.has(x))) x++; return x; };
-// „Friday. Not this one, …“: wie weit das Feuer weg ist, in Brandens Worten
+// Das Feuer ist das Freitagsfeuer der Commons (55-first-friday.js); am First Friday (Tag 12) brennt es auch, nur nicht am Cup (19) und an
+// Tag 47 (Zwischenprüfungen), wie die Sperrtage der anderen Quests. Tag 26 geht (umb_last_evening beginnt erst 18:00 an Bungalow 5, der
+// erste Friday Night Draft um 18:30 in der Stadt: Rowan wählt). Die Partie 3 an einem Freitag bis Viertel vor fünf: dann noch heute.
+// Längste Wartezeit so zwei Wochen (Partie 3 an Tag 13–18 → 26), die Verfallsfrist ruht so lange (OPEN O-181).
+const FIRE_BLOCK = new Set([19, 47]);
+const nextFire = (d, today) => { let x = today ? d : d + 1; while (x < d + 30 && (DOWOF(x) !== 4 || FIRE_BLOCK.has(x))) x++; return x; };
+// „Friday. Not this one, …“: wie weit das Feuer weg ist, in Brandens Worten (gezählt werden die Freitage dazwischen)
 const FWHEN = (s, up) => { const f = F_(s), n = f - s.day;
   if (n <= 0) return up ? "TODAY" : "Today"; if (n === 1) return "Tomorrow";
-  return DAYNAME(f) + (n >= 14 ? ". Not this one, and not the next one either" : n >= 7 ? ". Not this one, the next one" : ""); };
+  let skip = 0; for (let x = s.day + 1; x < f; x++) if (DOWOF(x) === 4) skip++;
+  if (!skip) return DOWOF(s.day) === 4 ? "Next Friday" : DAYNAME(f);
+  return DAYNAME(f) + (skip >= 2 ? ". Not this one, and not the next one either" : ". Not this one, the one AFTER"); };
 const P_ = (s) => V(s, "q_branden_P") || 0, F_ = (s) => V(s, "q_branden_F") || 0;
 const WHEN = (s, d) => d === s.day ? "Today" : d === s.day + 1 ? "Tomorrow" : DAYNAME(d) + (d - s.day >= 7 ? ", not this one, the next one" : "");
 // Brandens Tisch in der Lounge (Tagesplan), nachmittags; höchstens eine Partie am Tag
@@ -133,7 +142,8 @@ const K_ = (n) => (s) => { const t = T_(n)(s); return n === 3 ? Math.max(2, t - 
 const RESULT = (n) => ({ run: (s, io) => {
   const d = io && io.lastDuel, ok = !!d && d.duel === "q_branden_game" + n, X = X_OF[n];
   const t = ok && typeof d.turns === "number" && d.turns > 0 ? d.turns : X;
-  const r = ok && d.goalMet ? "met" : ok && !d.error && !d.won && !/goal/.test(String(d.reason || "")) ? "lost" : "late";
+  // Ziel erreicht → met; Zeit abgelaufen (Server: goal_missed) → late; alles andere (Branden gewinnt, Aufgabe, verwirkt, Startfehler) → lost
+  const r = ok && d.goalMet ? "met" : ok && !d.error && /goal_missed/.test(String(d.reason || "")) ? "late" : "lost";
   s.vars["q_branden_r" + n] = r; s.vars["q_branden_t" + n] = r === "late" ? X : t; s.vars.q_branden_gday = s.day;
 }, _h: ["set", "q_branden_r" + n] });
 // eine Zeile des Zettels (Großbuchstaben, Zahlen in Worten)
@@ -291,7 +301,7 @@ scene("q_branden_plan", { background: "main_gate", steps: [
   LEARN("branden_x_timers"),
   BR("\"At six o'clock, all four go DING. At ONCE.\" He holds up four fingers, then closes them into a fist. \"One ding is a timer. Four dings at once is an EVENT.\""),
   BR("\"Four places. I picked them. I've been in nine times as a GUEST and I signed my name BIG.\""),
-  N("He counts them off on his fingers: under the karaoke machine's dust cover, in the biscuit tin by the kettle, behind the inter-dorm shield, and in the empty brass mailbox at the bottom of the wall."),
+  N("He counts them off on his fingers: under the karaoke machine's dust cover, in the cookie tin by the kettle, behind the inter-dorm shield, and in the empty brass mailbox at the bottom of the wall."),
   BR("\"And ANNI.\" He hands you a folded sheet."),
   TIMETABLE_STEP,
   BR("\"Five o'clock she reads the lobby board. Quarter past she goes UP. Half past she comes DOWN and reads the shield. Quarter to, she's GONE.\" A pause. \"If she sees you hiding a timer, she'll do a FACE.\"",
@@ -306,13 +316,19 @@ scene("q_branden_plan", { background: "main_gate", steps: [
   DG ? DG.arm() : { run: () => {} },
   LEARN("branden_x_six_oclock_ding"),
   NOTE("branden", "The Six O'Clock Ding: four kitchen timers hidden round the Rare Hall, all to ring at six at once. Only full winds ring. Anni reads the noticeboards there at five."),
+  { show: "branden", for: 2 },
   N((s) => "It's " + (DG ? DG.CLOCK(s.minutes) : "half past four") + ". Branden sits down on his hands, to keep them still, and looks at the door of the Rare Hall as if it owed him money."),
   { talk: true, time: 1 },
   { mapTo: ["gate", 17, 22] }
 ] });
 // Ansprechen an der Bank: vor dem Plan der Plan, nach sechs die Auswertung, sonst Anfeuern
+const LATE_CALL = MIN(17, 45);                                                 // danach klingelt um sechs nichts mehr pünktlich
 scene("q_branden_bench", { background: "main_gate", steps: [
-  { when: NOT(ARMED), scene: "q_branden_plan" }, { when: NOT(ARMED), end: true },
+  { when: AND(NOT(ARMED), (s) => s.minutes < LATE_CALL), scene: "q_branden_plan" }, { when: AND(NOT(ARMED), (s) => s.minutes < LATE_CALL), end: true },
+  { when: NOT(ARMED), show: "branden" },
+  BR((s) => "\"It's " + (DG ? DG.CLOCK(s.minutes) : "nearly six") + ".\" He holds the sock against his chest. \"Even the EGG can't make six from here. Ancient people are SLOW.\"", { when: NOT(ARMED) }),
+  IF(NOT(ARMED), SET("q_branden_slow", (s) => s.day)),
+  { when: NOT(ARMED), talk: true, time: 1 }, { when: NOT(ARMED), end: true },
   { when: (s) => s.minutes >= MIN(18), scene: "q_branden_six" }, { when: (s) => s.minutes >= MIN(18), end: true },
   { show: "branden" },
   BR((s) => s.minutes < MIN(17) ? "\"GO! It's " + DG.CLOCK(s.minutes) + "! Anni's at FIVE!\"" : "\"She's IN there! I SAW her go in!\" In a whisper that carries. \"GO!\""),
@@ -340,6 +356,8 @@ scene("q_branden_six", { background: "@view", steps: [
   SET("q_branden_heard", (s) => !DG || DG.settled(s) ? 0 : (s.minutes <= DG.last(s) + 2 ? 1 : 0)),
   SET("q_branden_where", (s) => (DG && DG.inside(s)) ? "in" : "out"),
   DG ? DG.settle() : { run: () => {} },
+  { when: AND(NOT(HEARD), INH), text: "Outside, Branden is still on the bench under the lamp. You go out to him." },
+  { when: AND(NOT(HEARD), INH), goto: "main_gate", travel: 0 }, { when: AND(NOT(HEARD), INH), mapTo: ["gate", 17, 22] },
   { when: NOT(HEARD), scene: "q_branden_told" }, { when: NOT(HEARD), jump: "bye" },
   // ── was Rowan hört ──
   N((s) => "Six o'clock. And from " + LIST(OF("on")(s).map(PL)) + ", all at once: *DING*.", { sfx: "ping", when: (s) => INH(s) && ON(s) >= 1 }),
@@ -369,10 +387,11 @@ scene("q_branden_six", { background: "@view", steps: [
   IF((s) => OF("caught")(s).length > 0, LEARN("anni_x_checks_branden_door")),
   BR((s) => "\"And " + LIST(OF("early")(s).map(x => TN(x.t))) + " went off EARLY. On its own. I heard it from HERE.\" He shakes his head like an old man. \"An early ding's just a timer going off.\"",
     { when: (s) => OF("early")(s).length > 0 }),
+  BR("\"They'll bring them BACK. They've all got my name on the bottom.\" Smugly. \"That's not getting CAUGHT. That's called SIGNING it.\"", { when: (s) => ON(s) >= 2 }),
   BR("\"But SEE?\" He grabs your sleeve. \"You knew when Anni does her thing, so you were where she WASN'T.\" He thinks about it with his whole face. \"That's what the big kids do to ME.\""),
   BR("\"Six. Next game.\" He points at you. \"And I'm going to be WATCHING for it.\""),
   { label: "bye" },
-  N((s) => "It's " + (DG ? DG.CLOCK(s.minutes) : "after six") + ", and he has to be in by seven. He scoops the sock off the bench and sets off up the path to the Tower at a run, ticking."),
+  N((s) => "It's " + (DG ? DG.CLOCK(s.minutes) : "after six") + ", and he has to be in by seven. He takes his sock back, and whatever is still in it, and sets off up the path to the Tower at a run."),
   { exit: "branden" },
   { flag: "q_branden_told" }, QUEST.stage(ID, 4),
   NOTE("branden", "After the Six O'Clock Ding: 'You knew when Anni does her thing, so you were where she wasn't. That's what the big kids do to me.' Next game: by turn six."),
@@ -382,6 +401,7 @@ scene("q_branden_six", { background: "@view", steps: [
 scene("q_branden_told", { background: "@view", steps: [
   { show: "branden" },
   DG ? DG.settle() : { run: () => {} },
+  N("He holds out his hand for the sock before anything else. You give it back. He looks inside, counts, and nods.", { when: (s) => s.day > P_(s) && ARMED(s) }),
   BR("\"Nothing DINGED.\" Small and quick. \"I sat on the bench till quarter to seven. You didn't hide ANY of them.\"", { when: (s) => !DG || !DG.any(s) }),
   BR("\"Don't say later. Later doesn't EXIST.\"", { when: (s) => !DG || !DG.any(s) }),
   IF((s) => !DG || !DG.any(s), AFF("branden", -1, "Didn't hide the timers")),
@@ -407,13 +427,14 @@ scene("q_branden_game3", { background: "student_lounge", steps: [
   AFF("branden", 2, "Played me properly, three times"),
   N("Then he turns the sheet over and writes something on the back with his arm curled round it, so you can't see, and puts it up his sleeve very fast."),
   BR("\"Don't LOOK.\""),
-  SET("q_branden_F", (s) => nextFire(s.day)), SET("q_branden_fmiss", 0),
+  SET("q_branden_F", (s) => nextFire(s.day, DOWOF(s.day) === 4 && s.minutes <= MIN(16, 45))), SET("q_branden_fmiss", 0),
   QUEST.stage(ID, 5),
   BR((s) => "\"" + FWHEN(s) + ". The fire at the Commons, half past five. Marshmallows.\" A breath. \"Thandi says I can, till SEVEN, if somebody ancient is there. You're ancient.\""),
-  BR("\"The CUP's on the next Friday, and then the Draft. Thandi says not on THOSE.\"", { when: (s) => s.day < 19 && F_(s) - s.day >= 14 }),
+  BR("\"Not on CUP day. Thandi says the Commons will be full of ancient people CRYING.\"", { when: (s) => s.day < 19 && F_(s) > 19 }),
+  BR("\"Not in EXAMS week. Thandi says. It's HER rule.\"", { when: (s) => s.day < 47 && F_(s) > 47 }),
   { choice: [
     OPT("\"I'll be there.\"", [BR("\"With a FORK. A long one. Not a STICK.\""), AFF("branden", 1, "Said yes to the fire")]),
-    OPT("\"Ancient?\"", [BR("\"You're NINETEEN.\" With great patience. \"That's practically a GRANDAD.\"")])
+    OPT("\"Ancient?\"", [BR("\"You're NINETEEN.\" With great patience. \"That's practically a GRANDDAD.\"")])
   ] },
   NOTE("branden", "Asked you to the Friday fire at the Commons Bonfire Pit, half past five, for marshmallows. Thandi lets him stay till seven if somebody older is there."),
   { talk: true, time: 1 }
@@ -425,7 +446,7 @@ scene("q_branden_fire", { background: "bonfire_pit", steps: [
   N("Somebody has lit the Friday fire early, for the cooking crowd. Branden is already there, on a log, with a bag of marshmallows the size of a pillow and a toasting fork longer than he is."),
   BR("\"Thandi signed me out till SEVEN. In the BOOK. 'With Rowan Vance.'\" He says it like a title."),
   BR("\"It's not the volcano. The volcano's still OWED.\" Darkly. \"But it's fire. Fire counts.\"", { when: F("branden_marshmallow_pact") }),
-  IF(BAY, { show: "baylee" }),
+  IF(BAY, { show: "baylee", for: 9 }),
   N("Baylee is on the next log with his elbows on his knees, watching the marshmallows the way he watches weather.", { when: BAY }),
   BA("\"Evening.\"", { when: BAY }),
   N("Branden toasts one for you. It catches; he blows it out; it is black right through. He hands it over with ceremony, on the end of the fork."),
@@ -445,6 +466,7 @@ scene("q_branden_fire", { background: "bonfire_pit", steps: [
       BR("\"Branden Sunflower! National champion! Ten and under! Two years—\""),
       N("The second-years laugh, not unkindly, and go back to their marshmallows. Branden sits down again, a bit smaller, and toasts one very carefully.")])
   ] },
+  IF(BAY, { show: "baylee", for: 7 }),
   N("Later, when the second-years have gone to find more sticks, he takes the turn sheet out of his sleeve. It has gone soft as cloth from folding."),
   N((s) => "On the front, in pencil gone shiny: " + SHEET(s)),
   BR("\"You keep it. I know it by HEART.\""),
@@ -453,13 +475,14 @@ scene("q_branden_fire", { background: "bonfire_pit", steps: [
   BR("\"That's you.\" Fiercely. \"Don't argue. I wrote it in PENCIL, and pencil's official.\"", { when: NF("q_branden_partner") }),
   { choice: [
     OPT("Fold it up and put it away carefully.", [N("You fold it along its old folds and put it in your inside pocket. He watches it all the way in.")]),
-    OPT("\"Thank you, Branden.\"", [BR("\"Don't write that down.\" But he's grinning so hard his freckles move.")])
+    OPT("\"Thank you, Branden.\"", [BR("\"Partners don't SAY thank you.\" But he's grinning so hard his freckles move."), N("You fold it along its old folds and put it in your inside pocket.")])
   ] },
+  { item: "Branden's Turn Sheet" },
   LEARN("branden_x_training_partner"),
   NOTE("branden", "At the Friday fire he gave you his turn sheet from your three training games. On the back, in his capitals: TRAINING PARTNER."),
   { run: (s) => { s.minutes = Math.max(s.minutes, MIN(18, 45)); }, _h: ["time_set"] },
   // ── um sieben hinauf zum Tower ──
-  BA("\"Seven.\"", { when: BAY }),
+  BA("\"Nearly seven.\"", { when: BAY }),
   N("Baylee stands up and holds out a hand, and Branden takes it without arguing, which is a first. They set off up the path to the Tower at Baylee's pace, which is very slow, on purpose.", { when: BAY }),
   BR("\"He walks REALLY slowly!\" Then, from further up the path: \"SIX! NEXT TIME, FIVE!\"", { when: BAY }),
   { when: BAY, exit: "baylee" },
@@ -512,7 +535,7 @@ W.events.push(
   { id: "ev_q_branden_start", scene: "q_branden_start", from: "14:00", to: "16:30",
     when: (s) => START_OK(s) && s.location === "student_lounge" && PLACE(ID, s) === "student_lounge" && Q.ready(s, ID) },
   // Streichtag: Branden ruft von der Bank, wenn Rowan am Tor ist
-  { id: "ev_q_branden_call", scene: "q_branden_plan", once: false, from: "16:15", to: "17:50",
+  { id: "ev_q_branden_call", scene: "q_branden_plan", once: false, from: "16:15", to: "17:44",
     when: (s) => PRANK_DAY(s) && !ARMED(s) && s.location === "main_gate" },
   // sechs Uhr: in der Halle oder davor
   { id: "ev_q_branden_six", scene: "q_branden_six", once: false, from: "18:00", to: "18:44",
@@ -559,9 +582,10 @@ OPTS.branden = [
       { talk: true, time: 1 }] },
   { text: "\"About the… thing.\"", when: (s) => AT_STAGE(3)(s) && (V(s, "q_branden_pmiss") || 0) === 1 && (s.flags || {}).q_branden_pmiss_told === false,
     steps: [ME("\"About the… thing.\""),
-      BR("\"You didn't COME.\" Small and quick. Then, louder, because he's decided to be: \"It's okay. Ancient people forget. I've MOVED it.\""),
+      BR("\"You didn't COME.\" Small and quick. Then, louder, because he's decided to be: \"It's okay. Ancient people forget. I've MOVED it.\"", { when: (s) => !V(s, "q_branden_slow") }),
+      BR("\"You came at nearly SIX.\" Small and quick. Then, louder: \"It's okay. Ancient people are slow. I've MOVED it.\"", { when: (s) => !!V(s, "q_branden_slow") }),
       BR((s) => "\"" + WHEN(s, P_(s)) + ". Half past four. The bench. And if you don't come THEN, it's off.\""),
-      AFF("branden", -1, "Didn't come to the bench"),
+      AFF("branden", -1, "Didn't come to the bench"), SET("q_branden_slow", 0),
       { flag: "q_branden_pmiss_told" }, { talk: true, time: 1 }] },
   { text: "\"So? The ding?\"", when: AND(AT_STAGE(4), NF("q_branden_told"), NF("q_branden_ding_off")),
     steps: [ME("\"So? The ding?\""), { scene: "q_branden_told" }] },

@@ -17,10 +17,10 @@ status: neu
 Am Streichtag sitzt Branden auf der Bank unter der Laterne vor der Rare Hall und kippt einen Socken aus: vier Küchenwecker (Henne eine Stunde, Tomate 45, Rakete 30, Ei 15 Minuten), vier Verstecke in der Halle und ein Heftblatt mit Annis Fahrplan. Um Punkt sechs sollen alle vier klingeln, wenn alle zum Abendessen herunterkommen. Rowan ist der Zeitnehmer; Branden darf nicht hinein, Anni kennt sein Gesicht. Um sechs die Auswertung und die Lehre: „You knew when Anni does her thing, so you were where she WASN'T. That's what the big kids do to ME.“
 
 ## Festgelegt
-- Branden ruft, sobald Rowan am Tor ist (16:15–17:50), oder man spricht ihn an der Bank an. Knobelei als geschlossenes Modul `71-q-branden-ding.js` (`STORY.ding`): Wecker klingeln nur voll aufgezogen; nicht jeder passt überall hin (Henne nur unter die Karaoke-Abdeckung); ein Versteck je Wecker. Pünktlich heißt 17:58–18:02. Einzige Lösung: Henne 17:00 Karaoke, Tomate 17:15 Schild, Rakete 17:30 Keksdose, Ei 17:45 Briefkasten.
-- Annis Werktagsrunde (OPEN O-178): 17:00 Lobby-Brett, 17:15 oben (Brett und Ligatafel), 17:30 unten am Dorm-Schild, 17:45 weg. Wer im selben Raum wie Anni einen Wecker aufzieht, wird erwischt (`ding_caught`): Anni nimmt ihn mit, notiert nichts („I am not noting this. I am telling you.“), Fakt `anni_x_checks_branden_door`. Erwischt werden ist kein Scheitern.
-- Warten bis zur nächsten Viertelstunde auf dem Lobby-Sofa oder am Fenster des Gemeinschaftsraums; ein zu früh gezogener Wecker klingelt allein (`ding_lone`).
-- Um sechs (`q_branden_six`, 18:00–18:44 in oder vor der Halle): Anzahl pünktlicher Wecker 4 → +2 („TIMEKEEPER!“ nach `branden_prank_buddy`), 2–3 → +1, 1 und 0 tröstet er sich selbst („That's DATA.“). Wer um sechs nicht da war, hört es an der Bank oder am nächsten Tag (`q_branden_told`). Um Viertel vor sieben läuft er zum Tower. Stufe 4.
+- Branden ruft, sobald Rowan am Tor ist (16:15–17:44), oder man spricht ihn an der Bank an; ab 17:45 ist es zu spät („Even the EGG can't make six from here. Ancient people are SLOW.“, gilt als verpasst, Erinnerung dann „You came at nearly SIX.“). Knobelei als geschlossenes Modul `71-q-branden-ding.js` (`STORY.ding`): Wecker klingeln nur voll aufgezogen; nicht jeder passt überall hin (Henne nur unter die Karaoke-Abdeckung); ein Versteck je Wecker. Pünktlich heißt 17:58–18:02. Einzige Lösung: Henne 17:00 Karaoke, Tomate 17:15 Schild, Rakete 17:30 Keksdose („cookie tin“, ONE EACH auf dem Deckel), Ei 17:45 Briefkasten. Die Fundstellen sind Stellen auf der Karte `gate__0` (per Mausklick erreichbar, im Gegenlesen geprüft); die Wecker selbst haben kein Sprite (versteckt ist versteckt).
+- Annis Werktagsrunde (OPEN O-178): 17:00 Lobby-Brett, 17:15 oben (Brett und Ligatafel), 17:30 unten am Dorm-Schild, 17:45 weg. Wer im selben Raum wie Anni einen Wecker aufzieht, wird erwischt (`ding_caught`, ihre Vorstellung nur, wenn Rowan sie noch nicht kennt): Anni nimmt ihn mit, notiert nichts („I am not noting this. I am telling you.“), Fakt `anni_x_checks_branden_door`. Erwischt werden ist kein Scheitern.
+- Warten bis zur nächsten Viertelstunde auf dem Lobby-Sofa oder am Fenster des Gemeinschaftsraums; ein zu früh gezogener Wecker klingelt allein (`ding_lone`, nur wenn Rowan in der Halle ist, bis drei Minuten danach). Anni auf ihrer Runde spricht außerhalb des Streichs ihr gewöhnliches Gespräch, am Streichtag die kurze Szene `ding_anni`.
+- Um sechs (`q_branden_six`, 18:00–18:44 in oder vor der Halle): Anzahl pünktlicher Wecker 4 → +2 („TIMEKEEPER!“ nach `branden_prank_buddy`), 2–3 → +1, 1 und 0 tröstet er sich selbst („That's DATA.“). Ab zwei pünktlichen: „That's called SIGNING it.“ (B. SUNFLOWER steht unten auf jedem Wecker; die Rare Hall bringt sie zurück). Wer um sechs nicht da war, hört es an der Bank (aus der Halle geht Rowan erst hinaus) oder am nächsten Tag (`q_branden_told`, dann bekommt Branden zuerst seine Socke zurück). Danach läuft er mit der Socke zum Tower. Stufe 4.
 - Verpasster Streich (gar nichts aufgezogen): einmal auf den nächsten Werktag verlegt („"When's the… thing?"“), beim zweiten Mal fällt er aus (`q_branden_ding_off`), die Quest läuft weiter (OPEN O-182).
 
 ## Ton
@@ -32,14 +32,14 @@ Kinderstreich mit Stoppuhr-Ernst. In der Halle Zeitdruck und Annis Korrektheit, 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~1014 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_branden_plan` — 71-q-branden.js:285 · ~364 Wörter
-- `q_branden_bench` — 71-q-branden.js:314 · ~32 Wörter
-- `q_branden_six` — 71-q-branden.js:339 · ~478 Wörter
-- `q_branden_told` — 71-q-branden.js:382 · ~140 Wörter
+**Code-Szenen** (4, zusammen ~1101 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_branden_plan` — 71-q-branden.js:295 · ~364 Wörter
+- `q_branden_bench` — 71-q-branden.js:326 · ~59 Wörter
+- `q_branden_six` — 71-q-branden.js:355 · ~517 Wörter
+- `q_branden_told` — 71-q-branden.js:401 · ~161 Wörter
 
 **Auslöser:**
-- Ereignis `ev_q_branden_call` → `q_branden_plan` 16:15–17:50, wiederholbar
+- Ereignis `ev_q_branden_call` → `q_branden_plan` 16:15–17:44, wiederholbar
 - Ereignis `ev_q_branden_six` → `q_branden_six` 18:00–18:44, wiederholbar
 - aufgerufen von `talkw_branden_evening1` in Freetime branden
 - aufgerufen von `talkw_branden_day2` in Freetime branden
@@ -70,6 +70,7 @@ Kinderstreich mit Stoppuhr-Ernst. In der Halle Zeitdruck und Annis Korrektheit, 
 - ding_arm  (`q_branden_plan`)
 - Rowan erfährt branden_x_six_oclock_ding („The Six O'Clock Ding: his plan to hide his four kitchen timers round the Rare Hall so tha…“) (`q_branden_plan`)
 - Notiz branden: „The Six O'Clock Ding: four kitchen timers hidden round the Rare Hall, all to ring at six …“ (`q_branden_plan`)
+- set q_branden_slow — wenn !f(s) (`q_branden_bench`)
 - set q_branden_heard (`q_branden_six`)
 - set q_branden_where (`q_branden_six`)
 - ding_settle  (`q_branden_six`)
@@ -84,7 +85,7 @@ Kinderstreich mit Stoppuhr-Ernst. In der Halle Zeitdruck und Annis Korrektheit, 
 - Affection branden +1 (The Six O'Clock Ding) — wenn ON(s) >= 2 (`q_branden_told`)
 - +q_branden_told (`q_branden_told`)
 
-**Figuren (Anzahl Redezeilen):** branden (37)
+**Figuren (Anzahl Redezeilen):** branden (40)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_branden_told` → `q_branden_game3` (Tag 11–104, „Under Sixteen IV – Sechs, und er sieht es kommen“), Logik in 71-q-branden.js

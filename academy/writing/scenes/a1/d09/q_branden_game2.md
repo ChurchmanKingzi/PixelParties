@@ -31,7 +31,7 @@ Verschwörerisch, so leise wie Branden eben kann (nicht sehr). Der Streich ist h
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~423 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_branden_game2` — 71-q-branden.js:261 · ~423 Wörter
+- `q_branden_game2` — 71-q-branden.js:271 · ~423 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_branden_evening1` in Freetime branden

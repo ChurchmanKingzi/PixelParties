@@ -9,19 +9,21 @@
 //     zu denen der Commons („A notice must carry a date“). 17:00–17:14 Lobby (Gästebuch am Empfang, das Brett unter Glas, bis ganz
 //     unten), 17:15–17:29 oben im Common Room (das Brett und die Ligatafel der Etagen), 17:30–17:44 wieder unten (die Jahre auf dem
 //     Schild der Wohnheime, jedes Jahr), um Viertel vor sechs hinaus. Nicht an Tag 19, 26, 27, 47 und nicht, wenn sie gefallen ist.
-//     Sie steht dann als Figur in der Rare Hall (Bühnenplatz, STORY.stageAt); Ansprechen spielt ding_anni (kurz, ohne Zeit).
+//     Sie steht dann als Figur in der Rare Hall (Bühnenplatz, STORY.stageAt); Ansprechen spielt ihr gewöhnliches Gespräch, nur am Tag
+//     des Streichs (solange er läuft) die kurze Szene ding_anni.
 //   · Brandens vier Küchenwecker (rückwirkend erwähnt in seinem Smalltalk, 93-talk-g4.js): nur ganz aufgezogen klingeln sie.
 //       hen     „the Hen“     sechzig Minuten   groß (Größe 3)       tomato  „the Tomato“  fünfundvierzig   mittel (2)
 //       rocket  „the Rocket“  dreißig           mittel (2)           egg     „the Egg“     fünfzehn         klein (1)
 //   · Vier Fundstellen in der Rare Hall (gate__0), je mit Höchstgröße:
-//       karaoke  Common Room, unter der Staubhülle der Karaokemaschine (3)    tin     Common Room, Keksdose an der Teeküche (2)
+//       karaoke  Common Room, unter der Staubhülle der Karaokemaschine (3)    tin     Common Room, Keksdose („cookie tin“) an der Teeküche (2)
 //       shield   Lobby, hinter dem Wohnheimschild auf dem Pokalregal (2)      mail    Lobby, ein leeres Messingpostfach, nur durch den Schlitz (1)
 //     und zwei Stellen zum Warten bis zur nächsten Viertelstunde (Lobbysofa, Fenster im Common Room; dort auch Brandens Zettel lesen).
 //   · DIE KNOBELEI: Alle vier sollen um sechs zugleich klingeln (17:58–18:02 zählt), also Hen um fünf, Tomato um Viertel nach, Rocket
 //     um halb, Egg um Viertel vor sechs; Größen und Annis Runde lassen genau eine Lösung zu (Hen Karaoke, Tomato Schild, Rocket Dose,
 //     Egg Postfach). Wer im Raum versteckt, in dem Anni gerade ist, wird erwischt (ding_caught): sie nimmt diesen Wecker mit, trägt
 //     nichts ein und bringt ihn abends an Brandens Tür. Kein Scheitern der Quest. Wer zu früh aufzieht, hört ihn allein klingeln
-//     (Ereignis ev_ding_lone, wenn Rowan in der Halle ist; jemand stellt ihn ab), wer zu spät aufzieht, klingelt nach den anderen.
+//     (Ereignis ev_ding_lone, wenn Rowan in der Halle ist, bis drei Minuten danach; jemand stellt ihn ab), wer zu spät aufzieht, klingelt
+//     nach den anderen. Sichtbar auf der Karte sind nur die Fundstellen (Stellen), nicht die Wecker: versteckt ist versteckt.
 //   · Ton: Aufziehen „doom_tick“, jedes Klingeln „ping“ (die Story-Datei spielt das Sechs-Uhr-Klingeln).
 //
 // SCHNITTSTELLE (STORY.ding)
@@ -59,7 +61,7 @@ const TIMERS = {
 const ORDER = ["hen", "tomato", "rocket", "egg"];
 const SPOTS = {
   karaoke: { label: "The karaoke machine", lid: "rare_common_room", room: "C", tx: 9, ty: 4, max: 3, place: "under the karaoke machine's dust cover", from: "under the karaoke machine's dust cover" },
-  tin: { label: "The biscuit tin", lid: "rare_common_room", room: "C", tx: 2, ty: 4, max: 2, place: "in the biscuit tin by the kettle", from: "the biscuit tin by the kettle" },
+  tin: { label: "The cookie tin", lid: "rare_common_room", room: "C", tx: 2, ty: 4, max: 2, place: "in the cookie tin by the kettle", from: "the cookie tin by the kettle" },
   shield: { label: "The trophy shelf", lid: "rare_lobby", room: "L", tx: 18, ty: 12, max: 2, place: "behind the inter-dorm shield", from: "behind the inter-dorm shield" },
   mail: { label: "The brass mailboxes", lid: "rare_lobby", room: "L", tx: 3, ty: 12, max: 1, place: "in an empty brass mailbox", from: "an empty brass mailbox" }
 };
@@ -110,7 +112,7 @@ function result(s) {
 const last = (s) => { let m = MIN(18); for (const x of result(s).list) if (x.kind === "late" && x.ring > m) m = x.ring; return m; };
 // erstes zu früh klingelndes Ding, das Rowan noch nicht gehört hat (nur in der Halle)
 const loneDue = (s) => { if (!live(s)) return null; const v = peek(s);
-  for (const t of ORDER) { const r = ring(s, t); if (r != null && r < MIN(17, 58) && r <= s.minutes && !caughtT(s, t) && (v.lone || []).indexOf(t) < 0) return t; }
+  for (const t of ORDER) { const r = ring(s, t); if (r != null && r < MIN(17, 58) && r <= s.minutes && s.minutes - r <= 3 && !caughtT(s, t) && (v.lone || []).indexOf(t) < 0) return t; }
   return null; };
 const INSIDE = (s) => { try { if (typeof CMAP !== "undefined" && CMAP && CMAP.A) return CMAP.A.id === "gate__0"; } catch (e) {}
   return ["rare_lobby", "rare_common_room"].indexOf(s.location) >= 0; };
@@ -130,7 +132,7 @@ const PEND = (t, sp) => ({ run: (s) => { DV(s).pend = { t, sp }; }, _h: ["ding_p
 const tooBig = (t, sp) => TIMERS[t].size > SPOTS[sp].max;
 const NOFIT = {
   karaoke: "",
-  tin: (t) => cap(TIMERS[t].name) + " won't go in the biscuit tin. Not with the lid on, and not with any of the biscuits either.",
+  tin: (t) => cap(TIMERS[t].name) + " won't go in the cookie tin. Not with the lid on, and not with any of the cookies either.",
   shield: (t) => cap(TIMERS[t].name) + " sits up behind the shield like a spectator. Anybody reading the engravings would be looking straight at her.",
   mail: (t) => cap(TIMERS[t].name) + " won't go through a mailbox slot. You try it two ways. The slot wins both times."
 };
@@ -154,7 +156,7 @@ for (const sp of Object.keys(SPOTS)) {
   scene("ding_s_" + sp, { steps: [
     N((s) => {
       const u = spotUsed(s, sp), what = sp === "karaoke" ? "The karaoke machine sits in the corner under its dust cover, like a parrot put to bed."
-        : sp === "tin" ? "By the kettle: the biscuit tin, with LEAVE A CREDIT on the lid in marker."
+        : sp === "tin" ? "By the kettle: the cookie tin. Somebody has written ONE EACH on the lid in marker, and somebody else has added a question mark."
         : sp === "shield" ? "The trophy shelf, and on it the inter-dorm shield, with a little brass plate for every year."
         : "The wall of brass mailboxes. In the bottom row, one has no name card and an empty slot.";
       return what + " " + (u ? cap(TIMERS[u].name) + " is already in there, ticking." : "It's " + CLOCK(s.minutes) + ".");
@@ -170,11 +172,12 @@ const PT = (s) => { const p = peek(s).pend || {}; return p.t ? TIMERS[p.t] : TIM
 const PS = (s) => { const p = peek(s).pend || {}; return p.sp ? SPOTS[p.sp] : SPOTS.karaoke; };
 scene("ding_caught", { steps: [
   { show: "anni" },
+  { run: (s) => { DV(s).fresh = !(s.flags || {}).met_anni; }, _h: ["ding_fresh"] },
   N((s) => "You've got " + PT(s).name + " half wound when somebody behind you clears her throat, once, precisely."),
   N("It's the girl with the red pen and the little book. She has a pencil behind her ear, and she's been reading the noticeboard all the way down.", { when: NF("met_anni") }),
   AN("\"Anneliese Brandt. Anni. I am on the noticeboards.\" A glance at your hands. \"You are on something else.\"", { when: NF("met_anni") }),
   Object.assign(MET("anni", "Anneliese Brandt"), { when: NF("met_anni") }),
-  AN("\"Mr. Vance.\" A glance at your hands. \"That is a kitchen timer.\"", { when: (s) => !!(s.flags || {}).met_anni && !(s.flags || {}).ding_caught }),
+  AN("\"Mr. Vance.\" A glance at your hands. \"That is a kitchen timer.\"", { when: (s) => !peek(s).fresh && !(s.flags || {}).ding_caught }),
   AN("\"Mr. Vance. That is another kitchen timer.\"", { when: F("ding_caught") }),
   AN((s) => "\"It is ticking. It is shaped like " + PT(s).shape + ".\" She turns it over. \"It says B. SUNFLOWER on the bottom, in capitals.\""),
   { choice: [
@@ -227,22 +230,27 @@ const ALINE = {
 };
 scene("ding_anni", { steps: [
   { show: "anni" },
-  AN("\"Anneliese Brandt. Anni. I am on the noticeboards, so I will be brief. I have been brief.\"", { when: NF("met_anni") }),
+  { run: (s) => { DV(s).fresh = !(s.flags || {}).met_anni; }, _h: ["ding_fresh"] },
+  AN("\"Anneliese Brandt. Anni. I am on the noticeboards.\" The pen goes behind her ear. \"A notice must carry a date. Somebody has to read to the bottom.\"", { when: NF("met_anni") }),
   Object.assign(MET("anni", "Anneliese Brandt"), { when: NF("met_anni") }),
-  AN((s) => { const r = room(s.minutes) || "L", a = ALINE[r]; return a[s.day % a.length]; }, { when: F("met_anni") }),
+  AN((s) => { const r = room(s.minutes) || "L", a = ALINE[r]; return a[s.day % a.length]; }, { when: (s) => !peek(s).fresh }),
   AN("\"A notice must carry a date. On weekdays at five I read the Rare Hall's, then the Commons'.\" The pen goes behind her ear. \"Somebody has to read to the bottom.\"",
-    { when: NF("ding_anni_round") }),
+    { when: (s) => !peek(s).fresh && !(s.flags || {}).ding_anni_round }),
   { flag: "ding_anni_round" }, LEARN("anni_x_noticeboard_round"),
   { talk: true, time: 1 }
 ] });
 
 // ═══════════════ Auf der Karte (nur im Browser) ═══════════════
-// Anni: Bühnenplätze (06-talk.js); vor ihnen weichen Tagesplan und Gesprächsplätze. Werktags 17:00–17:44, solange die Rare Hall offen ist.
+// Anni: Bühnenplätze (06-talk.js); vor ihnen weichen Tagesplan und Gesprächsplätze. Werktags 17:00–17:44. Ansprechen spielt ihr
+// gewöhnliches Gespräch (Stufen-Szene); nur am Tag des Streichs, solange er läuft, die kurze Szene ding_anni (zwei Einträge je Platz).
 {
   STORY.stageAt = STORY.stageAt || [];
-  ROUND.forEach(([a, b, r, xy], i) => STORY.stageAt.push({ id: "anni", lid: r === "C" ? "rare_common_room" : "rare_lobby", spot: ["gate__0", xy[0], xy[1]],
-    tag: "ding_round" + i, own: true, scene: "ding_anni",
-    when: (s) => { try { return !!s && roundOn(s) && s.minutes >= a && s.minutes < b; } catch (e) { return false; } } }));
+  const AT = (a, b) => (s) => { try { return !!s && roundOn(s) && s.minutes >= a && s.minutes < b; } catch (e) { return false; } };
+  ROUND.forEach(([a, b, r, xy], i) => {
+    const lid = r === "C" ? "rare_common_room" : "rare_lobby", spot = ["gate__0", xy[0], xy[1]], on = AT(a, b);
+    STORY.stageAt.push({ id: "anni", lid, spot, tag: "ding_round" + i, when: (s) => on(s) && !live(s) });
+    STORY.stageAt.push({ id: "anni", lid, spot, tag: "ding_prank" + i, own: true, scene: "ding_anni", when: (s) => on(s) && live(s) });
+  });
 }
 if (typeof window === "undefined") return;
 (window.ppSpotProviders = window.ppSpotProviders || []).push(() => {

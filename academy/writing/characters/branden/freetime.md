@@ -87,13 +87,13 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | **fehlt** | | | | | |
 | evening1 | 1 | `Grund` | 12 | 4 | 1 | **0** | 8 Fakten |
-| day2 | 2 | `Grund` `student_lounge` `spectral_lobby` | 67 | 9 | 0 | **0** | 5 Fakten |
-| classes | 3, 5 | `Grund` | 22 | 3 | 0 | **0** | 7 Fakten |
-| club_fair | 3–4 | `Grund` | 21 | 2 | 0 | **0** | 6 Fakten |
-| bonfire | 5–6 | `Grund` | 23 | 3 | 0 | **0** | 4 Fakten |
-| town | 6–7 | `Grund` | 26 | 4 | 0 | **0** | 7 Fakten |
-| beach | 7 | `Grund` | 25 | 7 | 0 | **0** | 8 Fakten |
-| week2 | ab 8 | `Grund` | 22 | 3 | 0 | **0** | 5 Fakten |
+| day2 | 2 | `Grund` `student_lounge` `spectral_lobby` | 70 | 9 | 0 | **0** | 5 Fakten |
+| classes | 3, 5 | `Grund` | 23 | 3 | 0 | **0** | 7 Fakten |
+| club_fair | 3–4 | `Grund` | 22 | 2 | 0 | **0** | 6 Fakten |
+| bonfire | 5–6 | `Grund` | 24 | 3 | 0 | **0** | 4 Fakten |
+| town | 6–7 | `Grund` | 27 | 4 | 0 | **0** | 7 Fakten |
+| beach | 7 | `Grund` | 26 | 7 | 0 | **0** | 8 Fakten |
+| week2 | ab 8 | `Grund` | 23 | 3 | 0 | **0** | 5 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 2 | 0 | 0 | **0** | 2 Fakten |
 | ambient | — | `Grund` | 4 | 0 | 0 | **0** | 5 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -101,7 +101,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:2161` (10 Zeilen):
+`93-talk-g4.js:2161` (11 Zeilen):
 
 - [immer] branden_boost_echo … "Did you open my booster? Was there a fire one?" Narrowly. "If there was a fire one, it's still mine. That's the rule. It's MY rule."
 - [immer] branden_boost_echo … "I've still got the booster. Up my sleeve." He pats it. "I haven't opened it. It's a champion's booster. You don't open those. You HAVE th…
@@ -113,6 +113,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] "I challenged a FOURTH-YEAR. He said 'aren't you a bit small?' and then he LOST." Glowing. "Small is a STRATEGY."
 - [immer] "I've got FOUR kitchen timers. A hen, a tomato, a rocket and an egg." Proudly. "I time EVERYTHING. Breakfast. Teeth. Thandi. Thandi's the hardest." … branden_x…
 - [immer] "I write down the turn I win on. Every game. In capitals." He shows you a sleeve full of folded paper. "If it goes DOWN, that's improving. If it goes up, that'…
+- [immer] "PARTNER." He tries the word out at an ordinary volume and seems to like it there. "I started a new sheet. GAME FOUR is EMPTY. Just so you KNOW."
 
 `93-talk-g4.js:87` (2 Zeilen):
 

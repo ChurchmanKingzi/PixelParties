@@ -18,22 +18,23 @@ Am Freitagsfeuer der Commons röstet Branden Rowan einen Marshmallow (schwarz bi
 
 ## Festgelegt
 - 17:15–18:30 an der Bonfire Pit am Tag F. „"This is Branden. My training partner."“ +3, setzt `q_branden_partner` (alle sehen Branden zuerst an, er sagt nichts als „…Yeah.“); „National champion …“ +2 („I didn't even have to SAY it.“); ihn selbst vorstellen lassen: die Zweitsemester lachen, er wird kleiner. Bibel `branden_want`: ohne Rettungsring zuerst angesehen werden.
-- Das Andenken: der Zugzettel (Fakt `branden_x_training_partner`), Form des Skills „Too Much“ (`QUEST.finish`); kein Gegenstand in den Pockets (OPEN O-183).
+- Das Andenken: der Zugzettel (Fakt `branden_x_training_partner`), Gegenstand „Branden's Turn Sheet“ (16×16-Sprite in `sprites-items.js`, Pockets › Bag) und Form des Skills „Too Much“ (`QUEST.finish`). „"Thank you, Branden."“ → „Partners don't SAY thank you.“ (nicht sein Schmerzsatz „Don't write that down.“).
 - Nach `branden_marshmallow_pact`: „The volcano's still OWED.“
-- Baylee (bekannt, nicht ausgehöhlt) sitzt auf dem nächsten Stamm und bringt ihn um sieben langsam den Hügel hinauf (Rückgriff auf `baylee_x_walked_branden`); sonst holt ihn Thandi mit dem grünen Buch. Szene endet 18:45.
+- Termin: am selben Freitag, wenn Partie 3 bis 16:45 endet, sonst der nächste Freitag außer Tag 19 (Cup) und 47 (Zwischenprüfungen); Tag 12 und 26 gehen. Branden sagt es mit den Freitagen dazwischen an („Not this one, the one AFTER“) und nennt den Grund (Cup, Exams).
+- Baylee (bekannt, nicht ausgehöhlt) sitzt auf dem nächsten Stamm (bleibt sichtbar) und bringt ihn kurz vor sieben („Nearly seven.“) langsam den Hügel hinauf (Rückgriff auf `baylee_x_walked_branden`); sonst holt ihn Thandi mit dem grünen Buch. Szene endet 18:45.
 - Verpasstes Feuer: einmal auf den nächsten Freitag („I toasted YOURS as well. Baylee ate it.“, −1), beim zweiten Mal endet die Quest still (`QUEST.fail`, `q_branden_lapsed`; OPEN O-182).
 
 ## Ton
 Warm, klein, ein Feuer, ein Kind, das ernst genommen wird. Rowans Satz ist der Höhepunkt der Quest; danach nur noch Zettel und Heimweg.
 
 ## Offene Fäden
-- `q_branden_partner` hat noch keine Folge (OPEN O-183).
+- `q_branden_partner`: bisher nur eine Smalltalk-Zeile („PARTNER.“, `93-talk-g4.js`; OPEN O-183).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~517 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_branden_fire` — 71-q-branden.js:423 · ~517 Wörter
+**Code-Szenen** (1, zusammen ~533 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_branden_fire` — 71-q-branden.js:444 · ~533 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_branden_fire` → `q_branden_fire` 17:15–18:30, wiederholbar
@@ -58,5 +59,5 @@ Warm, klein, ein Feuer, ein Kind, das ernst genommen wird. Rowans Satz ist der H
 **Figuren (Anzahl Redezeilen):** branden (11), baylee (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- nirgends (noch)
+- `q_branden_partner` → Logik in 93-talk-g4.js
 <!-- GEN:END -->

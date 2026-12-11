@@ -19,7 +19,7 @@ Nachmittags an seinem Duelltisch in der Student Lounge sitzt Branden über einem
 ## Festgelegt
 - Start der Quest „Under Sixteen“ (70-quests.js): 50 Zuneigung, Tag 8–60, nie an Tag 12, 19, 20, 23, 26, 27, 47 (OPEN O-181); Ereignis 14:00–16:30 in der Student Lounge, wenn Branden laut Tagesplan dort ist. Branden ist weder Wirt noch Opfer: keine Visitor-Fassung.
 - Der Brief kam mit der Fähre (OPEN O-179); Fakten `branden_5` (falls noch nicht bekannt), `branden_x_u16_letter`, `branden_x_u16_fast` („I've never been beaten by turn eight. Not since I was SEVEN.“). Nach `beat_branden` ist es auch seine Revanche von der Fähre.
-- Kein Schonen: „That's a rule. It's MY rule.“ Ziel-Duell `q_branden_game1` gegen Hot Stuff, `goal: { winBy: 8 }` (OPEN O-180, nicht kalibriert), danach 30 Minuten. Ausgang in `q_branden_r1` (met | late | lost) und `q_branden_t1`. „Did you go EASY?“: „…Maybe a bit.“ setzt `q_branden_soft`, −1.
+- Kein Schonen: „That's a rule. It's MY rule.“ Ziel-Duell `q_branden_game1` gegen Hot Stuff, `goal: { winBy: 8 }` (OPEN O-180: Anhalt aus den CPU-Profilen, nicht im Simulator gemessen), danach 30 Minuten. Ausgang in `q_branden_r1` (met = Ziel erreicht | late = Server-Grund `goal_missed`, Zeit um | lost = alles andere: Branden gewinnt, Aufgabe, verwirkt, Startfehler) und `q_branden_t1`. Schonen erkennt das Spiel nicht; Rowan gibt es auf Brandens Frage selbst zu. „Did you go EASY?“: „…Maybe a bit.“ setzt `q_branden_soft`, −1.
 - Der Zugzettel ([NEU], `branden_x_turn_sheet`): Zug, in dem es gekippt ist, in Großbuchstaben, ausgeschrieben. Rückwirkend: Smalltalk über Zugnummern und Küchenwecker in `93-talk-g4.js`.
 - „Not today.“: Partie 1 später an seinem Tisch („"Eight, then?"“, 14:00–17:00, eine Partie je Tag).
 - „"What do you need?"“ +1, „"You'll be fine. You're a champion."“ −1; nach der Partie +2 (Beat me fast, like they do).
@@ -34,8 +34,8 @@ Laut, schnell, in Großbuchstaben, und darunter die kleine, schnelle Angst („G
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~965 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_branden_start` — 71-q-branden.js:210 · ~634 Wörter
-- `q_branden_game1` — 71-q-branden.js:251 · ~331 Wörter
+- `q_branden_start` — 71-q-branden.js:220 · ~634 Wörter
+- `q_branden_game1` — 71-q-branden.js:261 · ~331 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_branden_start` → `q_branden_start` 14:00–16:30
@@ -84,7 +84,7 @@ Laut, schnell, in Großbuchstaben, und darunter die kleine, schnelle Angst („G
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - set q_branden_d0 (`q_branden_start`)
-- Rowan erfährt branden_5 („Next year he is too old for the ten-and-under category and has to play the under-sixteens…“), branden_x_u16_letter („In week two a letter came from the federation: next season he plays in CATEGORY: UNDER SI…“) (`q_branden_start`)
+- Rowan erfährt branden_5 („Next year he is too old for the ten-and-under category and has to play the under-sixteens…“), branden_x_u16_letter („A letter from the federation came for him on the ferry: next season he plays in CATEGORY:…“) (`q_branden_start`)
 - Rowan erfährt branden_x_u16_fast („He has never been beaten by turn eight since he was seven. The under-sixteens he watched …“) (`q_branden_start`)
 - Notiz branden: „Next year he has to play the under-sixteens, Georgie's category, where the big kids win f…“ (`q_branden_start`)
 - set q_branden_r1 (`q_branden_start`)
