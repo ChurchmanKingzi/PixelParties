@@ -106,6 +106,12 @@ Keine eigenen Szenen (Daten/Helfer).
 
 Keine eigenen Szenen (Daten/Helfer).
 
+## `71-q-ashton-garden.js`
+
+═════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Der Pfarrgarten auf Church Hill (Quest „A Yellow Rose“, 71-q-ashton.js; QUESTS.md › Ashton, [NEU]). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Den ummauerten Garten hinter dem Pfarrhaus (church_hill__11, „The
+
+Szenen (2): `vg_look` `vg_bray`
+
 ## `71-q-inya-hutch.js`
 
 ═════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Kiste, Stall, Kräuter, Wildkaninchen und Mamas Bettwäsche-Runde (Quest „Under the Bunk“, 71-q-inya.js; QUESTS.md › Inya, [NEU]). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Wildkaninchen grasen schon immer in der

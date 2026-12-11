@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 408 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 63 · side/skippable 33 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 421 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 71 · side/skippable 38 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -502,6 +502,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung II „Rope“**
 
 - 08:00 [Gelber Zettel am Job Board](scenes/a1/d08/umb_slip.md) `main` `optional` — Am Job Board hängt ein gelber Zettel in eckigen Bleistift-Großbuchstaben: Lampenöl und Linse, bei Mr. Grieve am Leuchtturm, Barzahlung am selben Tag. Rowan reißt einen Abschnitt ab oder merkt es sich.
+### Tag 8–60 (frei im Zeitraum)
+
+**Vormittag**
+
+- 08:00 [A Yellow Rose I – Zwölf Rosen, keine zurück](scenes/a1/d08/q_ashton_start.md) `side` `skippable` — Vormittags auf der Terrasse vor dem Café Cantrip entdornt Ashton die zwölf Rosen der Woche mit seinem kleinen Silbermesser. Inês fragt, wer ihm je eine geschenkt hat: „Nobody.“ Ashton erklärt die Farben; Gelb ist für Freunde, und die Maison führt kein Gelb. Rowan hat die Idee, nur als Gedanke.
 ### Tag 8–78 (frei im Zeitraum)
 
 **frei**
@@ -536,6 +541,19 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung II „Rope“**
 
 - 21:00 [Nacht an der Hängebrücke](scenes/a1/d08/umb_gorge.md) `main` `skippable` — Montag (Tag 8), neun Uhr: Viktor und Rowan gehen ohne Lampen den Jungle Trail hinauf zur Hängebrücke über den Split. Rowan hält das Seil am Ankerbaum; in der Mitte bricht ein Brett, und das Seil reißt durch Rowans Hände – er hält (stemmt sich, ruft, gibt geschickt Lose). Viktor dankt, geht allein weiter nach Norden und schickt Rowan zurück; auf dem Quad wartet Tavita mit der Laterne, oder Rowan nimmt den langen Weg.
+### Tag 8–60 (frei im Zeitraum)
+
+**Gespräch**
+
+- [A Yellow Rose – Aurèle: nur Rot](scenes/a1/d08/q_ashton_aurele.md) `side` `optional` — Gesprächsoption bei Aurèle in der Maison (Stufe 1): Gelb führt er nicht, der Züchter vom Festland schickt nur Rot. Einmal, in seinem ersten Frühling auf der Insel, sah er kleine gelbe Rosen über einer Mauer, auf dem Weg den Hügel hinauf zur Orgel.
+- [A Yellow Rose – Tinka: die Gräber](scenes/a1/d08/q_ashton_tinka.md) `side` `optional` — Gesprächsoption bei Tinka in der Maison (Stufe 1): Sie will nicht wissen, für wen („I'll know before you do“) und schickt Rowan auf eine falsche Spur, zum Kirchhof, wo Leute Blumen auf Gräber legen.
+- [A Yellow Rose – Ezekiel: Hundsrosen](scenes/a1/d08/q_ashton_ezekiel.md) `side` `optional` — Gesprächsoption bei Ezekiel im Kirchhof (Stufe 1): An der Mauer beim Seemannsstein wachsen Hundsrosen, rosa mit Hakendornen; Gelb legt niemand auf ein Grab. Früher gab es hier oben einen Garten, der Dinge mit Absicht wachsen ließ, hinter einer Mauer, aus dem Wind; hinein gehen nur die Katze und Nell.
+- [A Yellow Rose – Nells Blütenblatt](scenes/a1/d08/q_ashton_nell.md) `side` `optional` — Gesprächsoption bei Nell (Stufe 1): In ihrer Dose liegt ein gepresstes gelbes Blütenblatt, „from the moon“. Dann doch: „A garden you're not allowed in. Up the top.“ Sie fragt nie; Fragen ist, woran man merkt, dass man da war.
+### Tag 8–63 (frei im Zeitraum)
+
+**Gespräch**
+
+- [A Yellow Rose – Hedda über Rosen](scenes/a1/d08/q_ashton_hedda.md) `side` `optional` — Gesprächsoption bei Hedda (Stufe 1–3): Alte gelbe Kletterer haben kaum Dornen und wollen eine Südmauer. Statt eines Stecklings einen Trieb nehmen, der sich selbst bewurzelt hat; mit einer Knospe und drei Tagen echter Sonne geht sie auf.
 ### Tag 9
 
 - 04:30 [Baylee um halb fünf](scenes/a1/d09/baylee_dawn.md) `side` `optional` — Am Morgen, nachdem Rowan in Baylees Freetime „Wake me.“ gesagt hat, weckt Baylee ihn um halb fünf. Auf der Veranda von Bungalow 7 reparieren sie eine lose Stufe, oder Rowan sitzt einfach dabei.
@@ -602,6 +620,19 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **First Friday**
 
 - [Eine Karte unter der Tür](scenes/a1/d09/ff_card.md) `spine` `optional` — Zwischen Tag 9 und 12 liegt in Bungalow 7 eine Einladungskarte auf dem Boden (Stelle „A card on the floor“): Freyas First Friday an der Driftwood Cove, mit Hedda-Nachsatz in Bleistift.
+### Tag 9–60 (frei im Zeitraum)
+
+**Gespräch**
+
+- [A Yellow Rose II – Wo wächst Gelb? (Bray)](scenes/a1/d09/q_ashton_bray.md) `side` `skippable` — Ab zwei Spuren fragt Rowan Reverend Bray, wo es gelbe Rosen gibt, und sagt seine Vermutung an. Kirchhofmauer und Blumenkästen der Main Street sind falsch und kosten je zehn Minuten; „Your garden. Behind the vicarage.“ ist richtig. Bray erlaubt Rowan, sich einen bewurzelten Trieb zu nehmen.
+**Ort**
+
+- [A Yellow Rose III – Im Pfarrgarten](scenes/a1/d09/q_ashton_garden.md) `side` `skippable` — Rowan bindet das Tor des Pfarrgartens auf. Drei Rosen, keine blüht: die Hundsrose am Tor, ein roter Rambler über dem Eisenbogen, ein fast dornenloser Kletterer an der Südmauer. Falsche Wahl kostet zehn Minuten. Am Kletterer findet er einen bewurzelten Absenker mit einer dicken Knospe, topft ihn ein und stellt ihn auf die Mauerkrone in die Sonne.
+### Tag 9–66 (frei im Zeitraum)
+
+**Gespräch**
+
+- [A Yellow Rose – „Who is it for?“ (Duell)](scenes/a1/d09/q_ashton_dare.md) `side` `optional` — Ashton hat gehört, dass Rowan eine gelbe Rose für jemanden besorgt, und will wissen, für wen. Er fordert ein Duell: Gewinnt er, muss Rowan den Namen sagen; gewinnt Rowan, fragt Ashton nie wieder. Verliert Rowan, sagt er es („It's for you, you idiot.“); Ashton ist sprachlos und wird rosa.
 ### Tag 9–63 (frei im Zeitraum)
 
 **Gespräch**
@@ -660,6 +691,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung II „Rope“**
 
 - [Thursday. Dusk. The falls.](scenes/a1/d10/umb_invite.md) `main` `skippable` — Sobald Viktor Rowan vertraut, bleibt er neben ihm stehen wie vor einer Aussicht und nennt einen Tag: Dämmerung, die Fälle, der Felssims über dem Wasser. An Tag 10 passiert das an Eds Blowhole (Expedition Nr. 1), sonst abends in den Commons.
+### Tag 10–66 (frei im Zeitraum)
+
+**Ort**
+
+- [A Yellow Rose – Die Knospe auf der Mauer](scenes/a1/d10/q_ashton_pot.md) `side` `optional` — Zeitsperre: Rowan sieht über die Mauer nach dem Topf. Die Knospe ist grün, später zeigt sie eine Naht Gelb; bei Regen ist sie fest zu.
 ### Tag 10–63 (frei im Zeitraum)
 
 **Stufe 2**
@@ -718,6 +754,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung III „Inside“**
 
 - 12:00 [Keine Akte für Umbra House](scenes/a1/d12/umb_teobalt_list.md) `main` `optional` — Teobalt ist neuerdings Delegierter und hat eine Box mit Akten bekommen. Im Council Chamber oder am Brunnen erzählt er Rowan drei Dinge: der Boiler der Commons ist nicht „adequate“, jedes Gebäude hat eine Akte – nur Umbra House nicht –, und im Haushalt steht seit neun Jahren „LOCKS AND PAINT“ und dieses Jahr eine Zeile, die der Gründer persönlich bezahlt.
+### Tag 12–70 (frei im Zeitraum)
+
+**Nachmittag**
+
+- 15:00 [A Yellow Rose V – Ohne Publikum](scenes/a1/d12/q_ashton_rose.md) `side` `skippable` — Im leeren Little Theater (sind Leute im Haus, auf den Hinterstufen der Bühnentür) gibt Rowan Ashton die gelbe Rose. Ohne Duell-Niederlage ist es eine Überraschung („…Me?“), sonst hat Ashton seine Rede verloren. Er sucht aus Gewohnheit nach Dornen, findet keine und gibt Rowan sein kleines Silbermesser.
 ### Tag 12
 
 **First Friday**
@@ -753,6 +794,14 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Friday Night Draft**
 
 - [Dex zeigt das Draft-Plakat](scenes/a1/d12/fd_notice.md) `spine` `skippable` — Beim ersten Besuch in der Sleeve & Binder zwischen Tag 12 und 25 klebt Dex gerade das Plakat zum ersten Friday Night Draft des Terms an den Glastresen und rät Rowan, die 150 SC Eintritt zusammenzusparen; Mika erklärt notfalls, was ein Pod ist.
+### Tag 12–66 (frei im Zeitraum)
+
+**Ort**
+
+- [A Yellow Rose IV – Die Rose](scenes/a1/d12/q_ashton_cut.md) `side` `skippable` — Die Knospe ist offen: eine gelbe Rose, nicht groß, die leicht nach Zitrone riecht; am Tag des Aufblühens blüht auch der alte Kletterer an der Mauer. Rowan schneidet sie mit Brays Gartenschere vom Nagel am Tor und wickelt den Stiel an der Pumpe vor dem Pfarrhaus in ein nasses Blatt des Gemeindebriefs.
+**Stadt**
+
+- [A Yellow Rose – Nell: „Your rose is out.“](scenes/a1/d12/q_ashton_nell_news.md) `side` `optional` — Sobald die Knospe offen ist, zupft Nell Rowan in der Stadt am Ärmel (tagsüber am Hafen, abends auf der Main Street): Die gelbe Rose im Topf auf der Mauer ist offen. Sie hat sie nicht angefasst, nur sehr genau angesehen.
 ### Tag 13
 
 **First Friday**
