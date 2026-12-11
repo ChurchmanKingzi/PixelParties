@@ -63,6 +63,7 @@ Sammy Counts, 18, Auxiliary (CM), Bungalow 6, ist ein schüchterner Junge, der b
 - **`sammy_x_coat_reason`:** Mit: „You know why the coat.“ als Kürzel, ohne Erklärung. Ohne: der Mantel ist „deliberate“.
 
 ## Kontinuität
+- **Quest „The Evidence“ (Nathan):** Seine beste Karte hat er in Tomis Buch verwettet und „the dark“ genannt (`sammy_x_lost_bet`). Wer ihn respektvoll nach der Wahrheit fragt, hört sie in seiner eigenen Stimme; Nathan hält sie danach geheim („SECRET“).
 - **Tag 1:** Klampe am Bug (`sammy_ferry_cleat`), „The sea keeps what it is given“ (`sammy_ferry_line`), Nathans „WET UMBRELLA“ (`sammy_ferry_umbrella`), Bungalow 6 (`sammy_said_six`), Mantel seit Februar, Talkum, Blockflöte/Schwimmen/Zeitungsrunde aufgegeben; „Samuel, properly, but — Sammy“; lieber „Counts“ als „Sam“ (`sammy_x_not_sam`); Placements: gegen Fiona („how fitting“) und Ed verloren; „The domes remember“ (Nr. 12).
 - **Woche 1:** Abendessen mit Eintopf am Ärmel („Did that sound deliberate?“ vor neunzehn Leuten); Lehrerin Laurent („fire code“, zweimal); Theater und Bühnencrew; zehn Schritte hinter Fiona auf der Club Fair (`sf_shadow`: `sf_shadow_went`/`_teased`/`_told`, „creditable“); Truth or Dare: Stamm, Knöchel lila (`sammy_x_fell_over_log`), Marmeladenglas mit Kerze; Nachtmarkt: schwarze Kerze, gewöhnliche Socken; Strand: Stiefel aus, „Don't tell anyone about the toes.“
 - **Fiona-Strang:** `sf_lesson` (Tag 6–8: Pause, Kerze, Mantel, „look glad“; `sf_lesson_matches`, `sf_lesson_kind`, `sf_lesson_glad`), `sf_defend` (Tag 12, Gideon; `sf_defend_rowan`/`_room`/`_hushed`, `sf_sammy_spoke`), `ff_talks` (Tag 12, „practice looking glad“), `sf_friends` (Tag 16–18, schwarzer Schal, „Three, if you'd like to be counted“, Dmitris Licht). Stufen in `s.vars.sf_stage` (2/3/4).
@@ -84,7 +85,7 @@ Sammy Counts, 18, Auxiliary (CM), Bungalow 6, ist ein schüchterner Junge, der b
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · CM · commons B6 · Deck „Denied (counter control, Natas)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (36)
+### Auftritte in erzählten Szenen (37)
 
 - Tag 1 08:00 · `meet_sammy` (character/optional, 60 Zeilen) — Am Vordeck brütet ein schmächtiger Junge im langen schwarzen Mantel düster auf den Horizont – nur hat sich ein Mantelzipfel an einer Klampe verfangen. Rowan ha…
 - Tag 1 11:20 · `row_b6` (character/optional, 24 Zeilen) — Auf der Veranda von Bungalow 6, gleich neben Rowans eigenem, halten drei Jungen sorgfältig Abstand voneinander: Sammy brütet im schwarzen Mantel am Rand des Sc…
@@ -99,6 +100,7 @@ Sammy Counts, 18, Auxiliary (CM), Bungalow 6, ist ein schüchterner Junge, der b
 - Tag 9–14 18:00 · `as_season` (side/optional, 8 Zeilen) — Im Little Theater streiten Ashton und Sammy über die zweite Staffel ihrer Serie, wie in Truth or Dare angedroht. Rowan kann Partei ergreifen, ein Unentschieden…
 - Tag 12 07:45 · `sf_defend` (side/optional, 14 Zeilen) — Vor dem Ladder Board auf dem Quad spottet Gideon Pryce über „the cove's witch“ und ihren „apprentice“. Je nachdem, ob Rowan einschreitet, Sammy Raum lässt oder…
 - Tag 12 20:25 · `ff_talks` (character/optional, 5 Zeilen) — An der Cove kann Rowan sieben Figuren ansprechen: Freya (vor dem Trinken oder schon laut), Trixie am leuchtenden Wasser, Hedda mit dem Wasserkrug, die Rettungs…
+- Tag 13–25 08:00 · `q_nathan_leads` (side/optional, 5 Zeilen) — Solange der Fall offen ist, kann Rowan acht Leute fragen, jeweils als Gesprächsoption bei der Figur, wo immer sie gerade steht. Wer leise und mit Respekt fragt…
 - Tag 14–18 15:00 · `marit_rehearsal` (side/optional, 3 Zeilen) — Marit holt Rowan zur Probe ins Little Theater: Er ist der Brooding Stranger in ihrem Stück „The Second Storm Cloud“. Cas spielt den Herold, Sammy „berät“, Rowa…
 - Tag 16–18 21:00 · `sf_friends` (side/optional, 17 Zeilen) — Spätabends auf den Stufen von Bungalow 4 strickt Fiona bei Kerzenlicht einen langen schwarzen Schal, und Sammy hält die Wolle. Die beiden vollenden einander di…
 - Tag 19 09:00 · `cup_r1` (main/optional, 3 Zeilen) — Einchecken bei Lucas und Anni am Richtertisch, Pilars Armbinden und Tomis Wettbuch (eine Wette, 5/10/20 SC; Georgie hat keine Linie). Dann Spielerbesprechung u…
@@ -112,7 +114,7 @@ Sammy Counts, 18, Auxiliary (CM), Bungalow 6, ist ein schüchterner Junge, der b
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Sammy Counts **nie wieder vor**.
 - Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `placement_r3` (Tag 1, „Placement Runde 3“), `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“), `row_b6` (Tag 1, „Die Veranda von Bungalow 6“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), Freetime sammy
 
-### Was Rowan über Sammy Counts erfahren kann (62 Fakten)
+### Was Rowan über Sammy Counts erfahren kann (63 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -150,6 +152,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `sammy_10` [trait] He is excellent at the unglamorous part of a crew — chair plans, cable runs, the timing of a door — and hides it, because it is not mysterious. — *möglich*: Freetime sammy [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › wenn !f(s)]; Freetime sammy [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"You're good …]; Freetime sammy [wenn nicht !!s.flags[k] › Option „"You'd be good on the crew, too."“]
 - `sammy_x_talc` [trait] He brought talc so he can keep the coat on in the island heat. — *möglich*: `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [über ferry_sammy › wenn nicht met_sammy › wenn !(chat_sammy_ferry_1 && chat_sam…]; Freetime sammy [wenn nicht !!s.flags[k] › Option „"Isn't it hot in that coat?"“]
 - `sammy_x_fell_over_log` [event] At Fiona's Truth or Dare he fell over a log; he says it was planned. It wasn't, and his ankle is purple. — *möglich*: Freetime sammy [wenn nicht !!s.flags[k]]
+- `sammy_x_lost_bet` [event] He lost his best card on a bet in Tomi's book, on himself, to climb ten places in a week (he climbed four), and told people 'the dark' took it. — *möglich*: `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) [Option „"That's a good line. What happened, though? Really."“]
 - `sammy_x_placement` [event] He won at most one of his three placement games. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn Y3(s) === "sammy"]; Freetime fiona [wenn nicht !!s.flags[SEEN(id, e)] › wenn !WON(id)(s) && !LOST(id)(s)]; Freetime sammy [wenn nicht !!s.flags[k] › wenn f.every(g => g(s))]
 - `sammy_x_placement_r1` [event] He lost to Fiona in his first placement game. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_fiona_seen]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_sammy_seen › wenn !s.flags["met_" + id]]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_sammy_seen › wenn met_sammy]
 - `sammy_x_placement_r2` [event] He lost to Ed in his second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) !== "sammy"]
@@ -230,7 +233,7 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("sammy", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (101):
+- Quellen (103):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
@@ -286,6 +289,8 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
   - +1 `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) „Went first for me“ [wenn nicht sf_defend_hushed › wenn sf_defend_rowan]
   - +1 `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) „Owned it“ [wenn sf_defend_hushed › Option „"That's on me, Sammy. I told you to leave it."“]
   - +1 `ff_talks` (Tag 12, „Gespräche an der Cove“) „Got him into the light“ [wenn nicht !!ff_t_sammy › Option „"Stop trying. Come and stand by the fire. It …]
+  - +2 `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) „Asked for the real voice“ [Option „"That's a good line. What happened, though? Really."“]
+  - -2 `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) „Called me Samuel“ [Option „"Okay, Samuel."“]
   - +2 `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“) „Asked to be counted“ [Option „"Count me."“]
   - +2 `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“) „Found me another one“ [Option „"Count Dmitri as well. He's awake for every one of them."“ › wenn met_d…]
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn V(s)["cup_o" + r] === id › Sieg]
@@ -299,9 +304,7 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
   - +2 Freetime sammy „Let me use the line“ [wenn nicht !!s.flags[k] › Option „"Use it on me."“]
   - -2 Freetime sammy „Laughed at my line“ [wenn nicht !!s.flags[k] › Option „Laugh. "'The domes remember'? Seriously?"“]
   - +1 Freetime sammy „Didn't laugh at the coat“ [wenn nicht !!s.flags[k] › Option „"Isn't it hot in that coat?"“]
-  - +1 Freetime sammy „Said it worked“ [wenn nicht !!s.flags[k] › wenn !!s.flags[k] › Option „"It sounded deliberate."“]
-  - -1 Freetime sammy „Called my brooding cute“ [wenn nicht !!s.flags[k] › wenn !!s.flags[k] › Option „"You're quite cute when y…]
-  - … und 31 weitere
+  - … und 33 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

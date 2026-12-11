@@ -17405,7 +17405,7 @@
       "label": "enemies",
       "text": "Stripy shirt. Easy.",
       "public": true,
-      "from": 20
+      "from": 10
      }
     },
     "schedule": {
@@ -27999,7 +27999,7 @@
       "label": "enemies",
       "text": "He takes her cards and calls it a loan. She gave them to him because she did not know what else to do.",
       "public": true,
-      "from": 20
+      "from": 10
      },
      "sunny": {
       "label": "friends",

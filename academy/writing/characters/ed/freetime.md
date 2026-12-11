@@ -126,7 +126,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:1064` (9 Zeilen):
+`93-talk-g2.js:1066` (9 Zeilen):
 
 - [UPK()] "Did you hear? …! Is it dangerous? It's probably not dangerous. I'm going anyway!"
 - [(s) => s.minutes >= 420 && s.minutes < 660] "Morning! I'm on our steps till eleven, working on my list. It's got nineteen things on it now! Four are ticked!"

@@ -148,7 +148,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `tobias_3` [trait] His deck batters you with one fighter while a thief lifts the best card out of your deck. — *möglich*: `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn $placement_r2 === id]
 - `tobias_4` [trait] He calls the Academy 'a club for fat cats' and says so in class. — *möglich*: `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [wenn !(chat_sammy_done && chat_tobias_done && chat_dmitri_done) || ["sammy", "t…]; Freetime tobias [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"What do you …]
 - `tobias_5` [trait] There is a floorboard by his bed that does not sit flat. — **offen**
-- `tobias_6` [trait] Things that went missing from the bully of Rare Hall have a way of turning up back on their owners' pillows. — **offen**
+- `tobias_6` [trait] Things that went missing from the bully of Rare Hall have a way of turning up back on their owners' pillows. — *möglich*: `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) [Option „"Nathan says you went red. Is it dangerous?"“]
 - `tobias_7` [trait] He grew up in care in Saltgate and learned to box at a church club. — **offen**
 - `tobias_8` [trait] He sends money every month to a younger sister who is still in the system. — **offen**
 - `tobias_9` [trait] He has brought a crowbar to a card school, and has a list of doors. — **offen**

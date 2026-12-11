@@ -1,0 +1,100 @@
+{
+ "facts": {
+  "nathan_x_case_cards": {
+   "who": "nathan",
+   "cat": "event",
+   "deep": false,
+   "text": "In his third week or later he opened a case in the evidence notebook, one word on a new page: CARDS. Commons first-years were losing cards, he was sure it was Brant Kessler, and he wanted it written down, not just known."
+  },
+  "nathan_x_reads_fast": {
+   "who": "nathan",
+   "cat": "habit",
+   "deep": false,
+   "text": "Since Rowan read him his own notebook aloud and they reordered it (one line a card, capitals, colors for places), he can read his case pages back fast himself; usually reading his own notebook is 'like wading'."
+  },
+  "nathan_x_crossed_own_rares": {
+   "who": "nathan",
+   "cat": "event",
+   "deep": false,
+   "text": "He crossed his own two Rares out of the case himself, because he had said 'deal' first: a bet, not a mugging. He left the line readable 'so people can see I was HONEST about it'."
+  },
+  "nathan_x_on_air": {
+   "who": "nathan",
+   "cat": "event",
+   "deep": false,
+   "text": "He read his case live on The Top Deck from the reordered notebook without stumbling. It was the first time he saw Bex's face; she told him to come back, and meant it."
+  },
+  "nathan_x_case_closed": {
+   "who": "nathan",
+   "cat": "event",
+   "deep": false,
+   "text": "His case closed when Brant handed the cards back one by one while Nathan read the owners' names from the notebook. Last line, in his own capitals: CASE CLOSED. I WAS RIGHT."
+  },
+  "nathan_x_nobody_won": {
+   "who": "nathan",
+   "cat": "event",
+   "deep": false,
+   "text": "Brant fell before the case was closed. Nathan read him two names in Ward B and stopped, then wrote CASE CLOSED and, where I WAS RIGHT should have gone, NOBODY WON."
+  },
+  "nathan_x_witness_trust": {
+   "who": "nathan",
+   "cat": "opinion",
+   "deep": false,
+   "text": "At the very back of the evidence notebook, in block letters inside a box, he wrote Rowan's name and underneath: THE ONE WITNESS I TRUST."
+  },
+  "trixie_x_moth_loan": {
+   "who": "trixie",
+   "cat": "event",
+   "deep": false,
+   "text": "Her best card, a foil Motharch Squire she calls Sir Dusty, went 'on loan' to a boy with a gold chain on the Terraces one Wednesday lunchtime. She believed him, and didn't tell Nathan because Nathan would shout."
+  },
+  "ed_x_chain_trade": {
+   "who": "ed",
+   "cat": "event",
+   "deep": false,
+   "text": "He traded his best card to Brant for a 'real gold' chain that turned out to be brass and turned his neck green. Four days later the card was back on his pillow, sleeved, and nobody owns up to it."
+  },
+  "sammy_x_lost_bet": {
+   "who": "sammy",
+   "cat": "event",
+   "deep": false,
+   "text": "He lost his best card on a bet in Tomi's book, on himself, to climb ten places in a week (he climbed four), and told people 'the dark' took it."
+  },
+  "hedda_x_terraces_petition": {
+   "who": "hedda",
+   "cat": "event",
+   "deep": false,
+   "text": "Her petition 'End the Terraces Tax' is a page of dates and names of every card-taking she saw or was told about. Before Rowan it had two signatures: hers and Trixie's, which is a bee."
+  },
+  "tomi_x_binder_gaps": {
+   "who": "tomi",
+   "cat": "event",
+   "deep": false,
+   "text": "Brant takes one page out of his trade binder every Friday at lunch on the Terraces, always that week's best. The torn stubs are still on the rings. Tomi won't say the name: 'I'm saying a chain.'"
+  },
+  "dex_x_refused_moth": {
+   "who": "dex",
+   "cat": "event",
+   "deep": false,
+   "text": "A kid with a gold chain tried to sell him a foil Motharch Squire with TRIXIE and a bee on the sleeve, 'a friend of the owner'. Dex doesn't buy cards with somebody else's name on, and doesn't do accounts."
+  },
+  "odalys_x_brant_scared": {
+   "who": "odalys",
+   "cat": "opinion",
+   "deep": false,
+   "text": "She won't say a word against Brant Kessler in her kitchen, only: 'He was a scared boy once. Mind how you go.'"
+  },
+  "gideon_x_brant_iou": {
+   "who": "gideon",
+   "cat": "relation",
+   "deep": false,
+   "text": "He holds two of Brant Kessler's IOUs: 'I find it useful to be owed.' What for, he does not say."
+  },
+  "brant_x_returned_cards": {
+   "who": "brant",
+   "cat": "event",
+   "deep": false,
+   "text": "He handed the Commons first-years' cards back one by one while Nathan read the owners' names out of the evidence notebook."
+  }
+ }
+}

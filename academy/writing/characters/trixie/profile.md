@@ -66,6 +66,7 @@ Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am R
 - **`ws_trixie_swarm` / `ws_queen_lent` / `ws_queen_back`:** *Läuft die Quest,* fragt sie bei jeder Begegnung nach Lenora bzw. nach Honey Hollow. *Ist sie abgeschlossen,* zählt Rowan als „somebody who walks round hives“ (ihr höchstes Lob). *Nie begonnen,* sagt sie nach Tag 8 höchstens: „The hive's a bit quiet. It's all right. It's being thought about.“
 
 ## Kontinuität
+- **Quest „The Evidence“ (Nathan):** Ihr Foil Motharch Squire heißt Sir Dusty und ist seit einem Mittwoch „on loan“ bei Brant (`trixie_x_moth_loan`); sie hat Heddas Petition mit einer Biene unterschrieben. Pool-Zeile „Sir Dusty's on loan“ ab Tag 11, nach der Rückgabe „Sir Dusty's home!“ (93-talk-g1.js). Bibel-Bond Brant↔Trixie gilt jetzt ab Tag 10 (vorher 20), passend zur Quest.
 - **Tag 1, `meet_trixie`:** Belinda, die Biene, kam auf Heddas Haar an Bord. „Who, not what“. „Are you sad, or just thinking?“ „Am I a lot?“ mit Rowans Antworten (`trixie_like_9`, „a week“, Belinda als Zeugin). Deck „Buzz, buzz, bang“; sie entschuldigt sich bei jeder Biene. „Hold your finger out. Flat. Like a twig, not like a question.“ Rowans Deck „weather“, „ever such good enemies“.
 - **Tag 1, `row_b2`, `talk_trixie_post_placement`/`evening1`:** Belinda in einer Streichholzschachtel mit Klee, dann ins Bienenhotel. Der Stock unter dem Laken im Gewächshaus („moved house and can't find the kettle“). Bienenhotel mit gemalter Tür, Honig auf Toast für jeden, der übernachtet. Käfer in einer Streichholzschachtel mit Salat. „Night, bees.“
 - **Tag 2:** Ecke im Gewächshaus. Die Königin heißt Silas, obwohl Silas Grieve das verboten hat (`trixie_x_queen_silas`). Sie sitzt auf den Händen, Hedda soll sie anstoßen. „Slow face“.
@@ -95,7 +96,7 @@ Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am R
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · GD · commons B2 · Deck „Bzzz-BOOM (Bomblebees)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (29)
+### Auftritte in erzählten Szenen (30)
 
 - Tag 1 08:00 · `meet_trixie` (character/optional, 54 Zeilen) — Rowan will an der Steuerbordreling vorbei und wird von einem wippenden Mädchen gestoppt: Direkt unter seiner Hand läuft eine erschöpfte Honigbiene. Trixie Holl…
 - Tag 1 11:00 · `row_b2` (character/optional, 16 Zeilen) — Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Prote…
@@ -108,6 +109,7 @@ Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am R
 - Tag 12 19:30 · `ff_pit` (character/optional, 4 Zeilen) — Am gewöhnlichen Freitagsfeuer der Commons-Pit (19:30–20:25) stehen Freyas „Staff“: Freya hakt mit Heddas Klemmbrett Becher ab (und nennt, nüchtern, auf Nachfra…
 - Tag 12 20:25 · `ff_talks` (character/optional, 5 Zeilen) — An der Cove kann Rowan sieben Figuren ansprechen: Freya (vor dem Trinken oder schon laut), Trixie am leuchtenden Wasser, Hedda mit dem Wasserkrug, die Rettungs…
 - Tag 12 22:50 · `ff_late` (side/skippable, 3 Zeilen) — Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich…
+- Tag 13–25 08:00 · `q_nathan_leads` (side/optional, 6 Zeilen) — Solange der Fall offen ist, kann Rowan acht Leute fragen, jeweils als Gesprächsoption bei der Figur, wo immer sie gerade steht. Wer leise und mit Respekt fragt…
 - Tag 19 09:00 · `cup_r1` (main/optional, 3 Zeilen) — Einchecken bei Lucas und Anni am Richtertisch, Pilars Armbinden und Tomis Wettbuch (eine Wette, 5/10/20 SC; Georgie hat keine Linie). Dann Spielerbesprechung u…
 - Tag 19 11:50 · `cup_r2` (main/optional, 3 Zeilen) — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Ta…
 - Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
@@ -119,7 +121,7 @@ Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am R
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Beatrix "Trixie" Hollis **nie wieder vor**.
 - Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `placement_r3` (Tag 1, „Placement Runde 3“), `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“), `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), Freetime trixie
 
-### Was Rowan über Beatrix "Trixie" Hollis erfahren kann (58 Fakten)
+### Was Rowan über Beatrix "Trixie" Hollis erfahren kann (59 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -151,6 +153,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `trixie_12` [trait] She designs swarms the way bees build: lots of small, cheap cards that each do one job and only matter together. Dr. Blum's cost curves made her cry once and then made her better. — **offen**
 - `trixie_x_belinda` [event] She adopted Belinda, a stowaway honeybee who rode aboard the ferry on Hedda's hair, and is finding her a home. — *möglich*: `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) [wenn nicht met_trixie]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen › wenn trixie_ferry_belinda]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn nicht chat_hedda_done && chat_freya_done && chat_trixie_done && !["hedda",…]
 - `trixie_x_birthday` [event] Her birthday is on day 10, the second Wednesday; Mama bakes her a cake after supper. — *möglich*: Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <= 16 && FF…]
+- `trixie_x_moth_loan` [event] Her best card, a foil Motharch Squire she calls Sir Dusty, went 'on loan' to a boy with a gold chain on the Terraces one Wednesday lunchtime. She believed him, and didn't tell Nathan because Nathan would shout. — *möglich*: `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“)
 - `trixie_x_placement` [event] She won at most one of her three placement games. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn Y3(s) === "trixie"]; Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn !WON(id)(s) && !LOST(id)(s)]
 - `trixie_x_placement_r1` [event] She lost to Baylee in her first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]
 - `trixie_x_placement_r2` [event] She lost her second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) !== "trixie"]
@@ -220,7 +223,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("trixie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (79):
+- Quellen (80):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
@@ -250,6 +253,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
   - +1 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Clapped along“ [Option „Clap along with Trixie.“]
   - +1 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Listened all the way to the end“ [Option „Trixie, with her jar.“]
   - -2 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Went in with Freya when she couldn't get up the headland“ [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › über ff_walk…]
+  - +1 `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) „Asked after Sir Dusty“ [Option „"You don't have to tell me. I'd just like to know he's all right. Your …]
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
@@ -290,15 +294,14 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
   - -1 Freetime trixie „Called her lonely“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 810 ›…]
   - -1 Freetime trixie „Wanted to take the starfish“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 810 ›…]
   - +1 Freetime trixie „Promised to come to the cake“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <= 16 && FF…]
-  - -1 Freetime trixie „Might have something better than her cake“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <= 16 && FF…]
-  - … und 9 weitere
+  - … und 10 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
 - baylee>trixie +2 ab Tag 4 „friends“: She talks a good deal and he doesn't mind. Bees are livestock, near enough.
 - georgie>trixie +2 ab Tag 9 „friends“: Trixie showed her a queen and said she could hold a drone because they don't sting. She did.
 - sunny>trixie +2 ab Tag 6 „friends“: Finally somebody with the same engine. They do the cliff path flat out and argue about bees the whole way.
-- brant>trixie -3 ab Tag 20 „enemies“: Stripy shirt. Easy.
+- brant>trixie -3 ab Tag 10 „enemies“: Stripy shirt. Easy.
 - vicar>trixie +2 ab Tag 12 „mentor“: Miss Hollis asked for a beehive in writing, with a risk assessment in crayon. It was granted. The orchids have never done better.
 - silas>trixie +2 ab Tag 10 „friends“: The lass reads bees the way he reads gulls. When hers went quiet she came to him first.
 - odalys>trixie +2 ab Tag 2 „friends“: The bee child knows who was crying before Odalys does. Between them nobody on the row gets away with being sad.
@@ -313,7 +316,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
 - trixie>odalys +2 ab Tag 2 „friends“: Mama gets the first jar. Mama also gets told, every morning, how everyone on the row is feeling.
 - trixie>georgie +2 ab Tag 9 „friends“: Georgie's dragon and Trixie's bees have been formally introduced.
 - trixie>silas +2 ab Tag 10 „friends“: Mr. Grieve knows where the wild hives are and what his grandmother said about them.
-- trixie>brant -3 ab Tag 20 „enemies“: He takes her cards and calls it a loan. She gave them to him because she did not know what else to do.
+- trixie>brant -3 ab Tag 10 „enemies“: He takes her cards and calls it a loan. She gave them to him because she did not know what else to do.
 - trixie>sunny +2 ab Tag 6 „friends“: Sunny runs with her in the mornings and never tells her to slow down.
 - trixie>edda +2 ab Tag 0 „mentor“: The beekeeper in Honey Hollow, who lends queens and expects them home. Trixie thinks she is the most sensible grown-up on the island.
 - trixie>finnian +2 ab Tag 0 „friends“: Edda's nephew, who draws her bees beautifully and will not come within ten feet of a hive. Trixie has noticed. She has not said.

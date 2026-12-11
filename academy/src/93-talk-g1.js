@@ -1586,7 +1586,10 @@ const P_TRIXIE = [
   "\"Are you climbing the ladder? Dad says the trick is not looking down.\" A beat. \"I always look down. There's beetles down there.\"",
   { when: (s) => !!s.flags["met_hedda"] && s.minutes >= 840 && s.minutes < 1080, t: "\"Hedda's usually at the job board in the afternoons, pinning petitions over other petitions. She says that's a dialogue.\"" },
   { when: (s) => EVEN(s) && s.minutes < 1140, t: "\"Supper's at six! I help Mama with the plates if I'm early. She lets me as long as I don't bring anything alive.\"" },
-  "\"Somebody on the Terraces was playing spiders today. I said hello to every one of them.\" A pause. \"He didn't like that. They did.\""
+  "\"Somebody on the Terraces was playing spiders today. I said hello to every one of them.\" A pause. \"He didn't like that. They did.\"",
+  // Ihr Moth „Sir Dusty“ ist bei Brant „on loan“ (Nathans Quest „The Evidence“, 71-q-nathan.js), bis er zurückkommt
+  { when: (s) => s.day >= 11 && !(STORY.casebook && STORY.casebook.isReturned(s) && STORY.casebook.has(s, "moth")), t: "\"Sir Dusty's on loan. He's my best Moth. A boy's looking after him.\" A small pause. \"It's been ever such a long day, for a loan.\"" },
+  { when: (s) => !!(STORY.casebook && STORY.casebook.isReturned(s) && STORY.casebook.has(s, "moth")), t: "\"Sir Dusty's home! He's had a bath. Well. A new sleeve. It's the same thing, for a Moth.\"" }
 ];
 // Rowan hat Trixies Satz zum gemeinsamen Spiel schon gleich danach gehört (pl2_trixie nach Runde 2, pl3_opp nach Runde 3)
 const TR_SEEN = (s) => { const k = KEY("trixie", s), d = s.scenesDone || {}; return (k === "placement_r2" && !!d.pl2_trixie) || (k === "placement_r3" && !!d.pl3_opp); };

@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 372 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 13 · side/mandatory 7 · side/optional 57 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 378 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 58 · side/skippable 8 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -651,12 +651,31 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 06:00 [Morgen danach in Bungalow 7](scenes/a1/d13/ff_wake.md) `side` `branch` — Wer Freya heimgebracht hat, wacht am Samstagmorgen auf und sieht durch den Fensterladen Freya hinter der Reihe schwimmen – oder erinnert sich, nach der Tür, peinlich genau an Heddas Taschenlampe, Trixies Stimme und die Verandalampen.
 - 06:30 [Freya im Morgenwasser](scenes/a1/d13/ff_dawn.md) `side` `optional` — Freya kommt klar und nüchtern aus dem Meer und fragt Rowan, was sie letzte Nacht gesagt hat. Er sagt die Wahrheit über den Vater und den Stuhl und bleibt, schont sie mit „Mostly the goat“ oder hält ihr einen Vortrag. Nach dem Fehlschlag an der Tür ist sie kühl: Er hätte beinahe ihre Regel gebrochen, und er soll eine Weile nicht auf ihren Pfad kommen. Ist sie nach gemeinsamen Nächten mitten im Satz auf der Schwelle eingeschlafen (`ff_door_hedda`), neckt sie ihn („I hear I tried to carry you off and lost to a torch.“), rätselt über das Ende ihres Satzes, zwinkert zu ihrer Regel und erzählt von Heddas neuer Regel am Wasserkessel; danach geht das Gespräch weiter wie sonst.
+### Tag 13–25 (frei im Zeitraum)
+
+**frei**
+
+- 08:00 [The Evidence II – Wer was verloren hat](scenes/a1/d13/q_nathan_leads.md) `side` `optional` — Solange der Fall offen ist, kann Rowan acht Leute fragen, jeweils als Gesprächsoption bei der Figur, wo immer sie gerade steht. Wer leise und mit Respekt fragt, bekommt die ganze Geschichte; wer drängt, nur einen Teil. Die Spuren widersprechen sich teilweise (Sammys „Dunkelheit“ gegen Tomis Wettbuch, Eds zurückgekehrte Karte), erst zusammen ergeben sie das Muster: Terraces, mittags, Goldkette, „a loan“.
+### Tag 13
+
 **Bewegung II „Rope“**
 
 - 11:00 [Field Section I: das Ruinenfeld](scenes/a1/d13/umb_field.md) `main` `optional` — Samstag, Tag 13: Professor Ashdown führt fünf Studenten (Felix, Noor, Pippa, Rowan, Viktor) über die Hängebrücke zum Ruinenfeld der „tile-makers“. Rowan sieht das Reisenden-Mosaik, Ashdowns Narbe und die Allee aus Baumstümpfen, die „to a rock face“ führt. In der Mittagspause bleibt er bei Viktor, bei Pippa und Noor, geht zum abgedeckten Graben oder steckt einen Fliesensplitter ein; beim Abreiben kann er Ashdown nach Hale fragen; am Tor kann er ihr eine echte Frage über die Ränder stellen.
+### Tag 13–25 (frei im Zeitraum)
+
+**frei**
+
+- 12:00 [The Evidence IV – Tavita, Bex oder die Charter](scenes/a1/d13/q_nathan_ways.md) `side` `branch` — Je nach Wahl bringt Rowan Tavita das geordnete Heft (leise, ordentlich, enttäuschend für Nathan), bucht bei Bex einen Sendeplatz, auf dem Nathan live liest, oder stellt Brant mittags auf den Terraces nach der Charter. Im dritten Weg spielt Rowan selbst um alle Karten im Heft oder sieht von der Bank zu, wie Nathan spielt.
 ### Tag 13–19 (frei im Zeitraum)
 
 - 17:00 [Sunny zählt Freddie](scenes/a1/d13/sunfred_count.md) `side` `optional` — Vor Mamas Abendessen zählt Sunny in der Commons-Bucht laut Freddies Tauchgänge, seit der Fähre und immer abgerundet; Freddie bleibt jedes Mal länger unten. Rowan soll als Neutraler mitzählen. Am Ende steht die Abmachung: Wer bei der Zahl falsch liegt, sagt zuerst „well swum“.
+### Tag 13–25 (frei im Zeitraum)
+
+**Abend**
+
+- 17:30 [The Evidence V – Case closed](scenes/a1/d13/q_nathan_return.md) `side` `skippable` — Brant gibt die Karten zurück, eine nach der anderen, und Nathan liest zu jeder die Zeile aus dem Heft. Mit Mamas Satz im Ohr kann Rowan ihn bitten, es leise zu machen; dann spielt Brant zum ersten Mal nicht. Danach schreibt Nathan auf den Stufen von Bungalow 7 „CASE CLOSED. I WAS RIGHT.“ und trägt Rowan ganz hinten ins Heft ein: THE ONE WITNESS I TRUST.
+- 19:00 [The Evidence III – Das Heft lesbar machen](scenes/a1/d13/q_nathan_order.md) `side` `skippable` — Rowan liest Nathan seine eigenen Seiten vor und schreibt sie neu: eine Zeile je Karte, Großbuchstaben, Farben statt Wörter. Nathan nimmt an oder wirft um. Schwache Zeilen kommen auf den Tisch, darunter seine eigenen Rares. Zum ersten Mal liest Nathan sein Heft selbst schnell; ab Stufe Friend sagt er den einen leisen Satz über die Schule. Dann wählen sie, wohin der Beweis geht: Tavita, Bex' Sendung oder Brant selbst nach der Charter.
+- 21:00 [The Evidence I – Eine Seite mit einem Wort](scenes/a1/d13/q_nathan_start.md) `side` `skippable` — Abends in Bungalow 7 oder auf seiner Veranda schlägt Nathan eine neue Seite auf: „CRADS“ (gemeint: CARDS). Bei den Commons-Erstsemestern verschwinden Karten, er weiß, dass es Brant Kessler ist, und will es endlich aufgeschrieben haben statt nur gewusst. Er nennt, wen er schon vergeblich gefragt hat, und bittet Rowan zu fragen, weil ihm die Leute etwas erzählen; er selbst merkt sich alles. Später erinnert „How's the case?“ an offene Spuren und an den Freitag.
 ### Tag 13–105 (frei im Zeitraum)
 
 **Freyas Veranda**
@@ -854,6 +873,15 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 06:30 [Der Morgen nach der Tür](scenes/a1/d26/umb_after_door.md) `main` `branch` — Nach der Nacht an Zimmer 9 steht auf Rowans Truhe ein sehr großer Becher Kaffee von Baylee, der sagt nichts und weiß die Uhrzeit auf die Minute.
 - 07:00 [The keeper was in there](scenes/a1/d26/umb_viktor_sunday.md) `main` `branch` — War Rowan nicht mit an der Tür, geht Viktor am Morgen von Tag 26 auf dem Steg neben ihm her – nach Kiefern und altem Staub riechend – und meldet in zwei Sätzen: Der Hüter war drin, er will sie am Sonntag sehen, und an seiner Wand hängt eine Zeichnung von Viktor. Hat Rowan es Tavita erzählt, geht Viktor nur vorbei, ohne ihn anzusehen.
+### Tag 26–60 (frei im Zeitraum)
+
+**frei**
+
+- 07:30 [The Evidence – Fassung Brant fällt](scenes/a1/d26/q_nathan_fallen.md) `side` `branch` — Fällt Brant im Akt 2, während Nathans Quest noch läuft und die Karten nicht zurück sind, hat jemand den Fall über Nacht zu Ende ermittelt: Auf Brants Tisch lagen die Karten, gestapelt und nach Besitzer beschriftet. Die Karten gehen über Tavita zurück, nach Nathans Heft. Nathan geht nach Ward B, um Brant die Namen vorzulesen, und hört nach der zweiten Zeile auf. „CASE CLOSED“ – „NOBODY WON“.
+### Tag 26
+
+**Bewegung IV „The Door“**
+
 - 18:00 [Der letzte Freitagabend auf den Stufen von Fünf](scenes/a1/d26/umb_last_evening.md) `main` `skippable` — Freitag, Tag 26: Auf den Stufen von Bungalow 5 steht eine umgedrehte Kiste als Kartentisch; Ed und Viktor spielen, Tomi führt Buch (oder ist beim Draft). Viktor sagt „Sunday“, erzählt (falls noch nicht) vom Hüter, nickt nur, oder sieht im Bruch-Fall nicht auf. Rowan fordert Viktor zu einer Partie, sieht zu oder wünscht gute Nacht.
 **Friday Night Draft**
 

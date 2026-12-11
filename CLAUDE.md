@@ -56,6 +56,7 @@ Spielernamen: Rowans Vor- und Nachname wählt der Spieler. Texte schreiben „Ro
 * Hook-Up Haunting (erstes Rätsel): `60-hookup-haunting.js` — `STORY.haunting.due/morning`.
 * Abschied bei Zeitschwelle (Figur sagt tschüss und geht sichtbar weg, wenn ein Gespräch über ihre Zeit läuft): `92-farewell.js`, `92-farewell-lines.js` (Zeilen je Figur) — läuft von selbst; neue Figuren bekommen einen Eintrag in `92-farewell-lines.js`.
 * Wetter: `weather.js` — `STORY.weather`.
+* Nathans Beweisheft (Quest „The Evidence“: Zeilen sammeln, streichen, ordnen; zurückgegeben für Akt 2): `71-q-nathan-case.js` — `STORY.casebook.add/fix/cross/keep/order/returned`, `has/crossed/ordered/isReturned/cards/weak/strength/pages`.
 * Figuren-Quests (Rahmen: Start bei 50 Zuneigung, eine zur Zeit, Warteschlange, Visitor-Sperre, KEIN Questlog oder sonstige Anzeige, Quest-Testhilfe im Entwicklermodus): `70-quests.js` — `STORY.quest.def/ready/active/running/done/stage/hosted/protects/blocked/list`, Schritte `QUEST.begin/stage/finish/fail`; Kalendertermine aus Story-Dateien über `window.ppDatesExtra`; Quests selbst in `71-q-<id>.js` (Bauregeln: `academy/writing/QUESTS.md`, „Bau einer Quest“).
 * Mondkalender (nur im Hintergrund, keine Anzeige): `moon.js` — `STORY.moon.phase/name/isFull/isNew/light/waxing/nextFull/nextNew/today/visible`.
 * Buddy Decks (Regal im Campus Store, Kauf der Figurendecks): `buddy-decks.js` — `STORY.buddy.list/slots/stock/sold/open/buy`.

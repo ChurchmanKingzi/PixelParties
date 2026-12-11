@@ -75,6 +75,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 - `nathan_x_bet_no_wildcard` → **weiß er:** „I bet you weren't on the boat. I lost four coins. Best four coins I ever lost.“ **Weiß er nicht:** nicht erwähnen (Nathan schämt sich nicht, aber er vergisst es).
 
 ## Kontinuität
+- **Quest „The Evidence“ (`71-q-nathan.js`, Tag 13–25):** Fall „CRADS“ (CARDS) gegen Brant; Rowan fragt, Nathan merkt sich alles. Beim Ordnen liest er sein Heft zum ersten Mal schnell (`nathan_x_reads_fast`) und sagt dort, ab Stufe Friend, den einen leisen Satz zu `nathan_8` – danach nicht wiederholen. Er hat (wenn Rowan es ansprach) seine eigenen Rares selbst gestrichen (`nathan_x_crossed_own_rares`). Ende: „CASE CLOSED. I WAS RIGHT.“ und hinten im Heft Rowan als THE ONE WITNESS I TRUST (`nathan_x_witness_trust`); Fassung Brant fällt: „NOBODY WON“. Bex-Weg: Er war auf der Top Deck (`nathan_x_on_air`). Späteres Material darf das Heft in der neuen Ordnung zeigen (eine Zeile je Ding, Großbuchstaben, rot/blau/grün).
 - **Nicht wiederholen:**
   - „friendly chainsaw“ (supper_call, first_night)
   - Die Angst-Beichte der ersten Nacht (first_night: „always scared“, „far from home“)
@@ -125,7 +126,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CP · commons B7 · Deck „War Room (War Counselors)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (129)
+### Auftritte in erzählten Szenen (134)
 
 - Tag 1 08:00 · `ferry_prologue` (spine/mandatory, 22 Zeilen) — Rowan wacht um acht Uhr an der Bugreling der Fähre auf, sieht Caldera Key auftauchen und erinnert sich an Laundromat, Online-Ladder, Wildcard-Sieg, Preisdeck u…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 16 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -153,6 +154,10 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 - Tag 5 20:15 · `bf_duels` (spine/skippable, 5 Zeilen) — Teobalt läutet die Feuerschein-Duelle ein: keine Hologramme, keine Uhr, keine Rangliste, „Winner stays“. Inya hält die große Planke sechs Spiele lang, bis Gide…
 - Tag 5–26 22:00 · `freya_night` (side/optional, 26 Zeilen) — Freya führt Rowan zur Tür von Bungalow 2 und verlangt dort ein lautes Ja; er kann noch abbrechen. Sagt er Ja, folgen Abblende und Morgen danach mit Kaffee aus …
 - Tag 8 15:00 · `w2_brant` (side/optional, 6 Zeilen) — Auf den Terraces luchst Brant Kessler Mikoto eine Rare ab. Nathan stellt sich ihm, spielt Brant, verliert zwei eigene Rares und gewinnt Mikotos zurück. Rowan k…
+- Tag 13–25 12:00 · `q_nathan_ways` (side/branch, 24 Zeilen) — Je nach Wahl bringt Rowan Tavita das geordnete Heft (leise, ordentlich, enttäuschend für Nathan), bucht bei Bex einen Sendeplatz, auf dem Nathan live liest, od…
+- Tag 13–25 17:30 · `q_nathan_return` (side/skippable, 11 Zeilen) — Brant gibt die Karten zurück, eine nach der anderen, und Nathan liest zu jeder die Zeile aus dem Heft. Mit Mamas Satz im Ohr kann Rowan ihn bitten, es leise zu…
+- Tag 13–25 19:00 · `q_nathan_order` (side/skippable, 30 Zeilen) — Rowan liest Nathan seine eigenen Seiten vor und schreibt sie neu: eine Zeile je Karte, Großbuchstaben, Farben statt Wörter. Nathan nimmt an oder wirft um. Schw…
+- Tag 13–25 21:00 · `q_nathan_start` (side/skippable, 45 Zeilen) — Abends in Bungalow 7 oder auf seiner Veranda schlägt Nathan eine neue Seite auf: „CRADS“ (gemeint: CARDS). Bei den Commons-Erstsemestern verschwinden Karten, e…
 - Tag 16 19:00 · `cup_practice` (side/optional, 5 Zeilen) — Nach der Anmeldung testet die ganze Klasse auf den Terraces: Rowan spielt ein echtes Testduell gegen Inya, Baylee, Noor, Sunny oder Ashton und schaut danach je…
 - Tag 18 19:00 · `inya_bday_cake` (side/optional, 3 Zeilen) — Inyas Geburtstag in Mamas Küche: Tres leches mit einem streng blickenden Spritzhasen, Livvie schenkt Batterien fürs Radio, Rana einen Bleistift an einer Schnur…
 - Tag 19 07:40 · `cup_roster` (main/optional, 7 Zeilen) — Zeynep pinnt die Cup-Liste in Klarnamen an die Arenatüren: „KABOOM, Inya.“ Eine Menge bildet sich, Magnus hält die Heldenkarte neben ihr Gesicht, Gideon sagt „…
@@ -169,6 +174,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 - Tag 22 22:15 · `umb_ghost_watch` (main/branch, 6 Zeilen) — Fassung A: Auf den Nordstufen des Quads sitzt ein kleines Publikum in Decken und starrt zum Kamm. Um 22:40 wandert ein Lichtschlitz durch das Erdgeschoss von U…
 - Tag 23 07:00 · `umb_gw_tell` (main/branch, 3 Zeilen) — Wer die Geisterwache verpasst hat, bekommt sie am Morgen von Nathan nachgespielt: das Licht, Sammys Satz, Tavitas tiefe Stimme („Ghosts don't need matches.“) u…
 - Tag 25 19:00 · `fd_eve_nathan` (spine/skippable, 7 Zeilen) — Am Donnerstagabend sitzt Nathan in Bungalow 7 mit allen seinen Karten im Fächer auf dem Bett und erinnert Rowan an den Draft morgen. Er fragt, etwas zu spät fü…
+- Tag 26–60 07:30 · `q_nathan_fallen` (side/branch, 9 Zeilen) — Fällt Brant im Akt 2, während Nathans Quest noch läuft und die Karten nicht zurück sind, hat jemand den Fall über Nacht zu Ende ermittelt: Auf Brants Tisch lag…
 - Tag 26 18:30 · `fd_sign` (spine/skippable, 3 Zeilen) — Am Freitagabend sind die hinteren Tische der Sleeve & Binder zu zwei langen Reihen geschoben. Dex lost die Pods aus einem Würfelbeutel aus, Mika sitzt als Judg…
 - Tag 26 21:15 · `fd_walk` (spine/skippable, 14 Zeilen) — Nach dem ersten Draft ist der letzte Karren weg; Rowan und Nathan gehen zu Fuß die Hafenstraße und den Hang hinauf. Nathan redet den ganzen Weg über Picks, Brü…
 - täglich · `sleep` (frame/mandatory, 4 Zeilen) — Die allgemeine Schlafszene: Rowan schläft in Bungalow 7 ein und wacht am nächsten Morgen auf, mit einer Nachtzeile, Tageshinweisen der Mitbewohner an bestimmte…
@@ -180,7 +186,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 - **Sicher** kennengelernt in: `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“). Ab dann stellt sich Nathan Whisper **nie wieder vor**.
 - Möglich auch in: `placement_r3` (Tag 1, „Placement Runde 3“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“)
 
-### Was Rowan über Nathan Whisper erfahren kann (65 Fakten)
+### Was Rowan über Nathan Whisper erfahren kann (72 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -200,6 +206,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `nathan_x_mom_cries` [family] His mom cried when he got in, but she cries at soup commercials too; his brothers asked 'for CARDS?' — *möglich*: `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"And what did four boys and one bathroom say when you got in here?"“ › …]
 - `nathan_x_narrates_hand` [habit] Under pressure at a table he explains his own hand out loud, card by card, to his opponent, and only notices afterwards. — *möglich*: `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“); `cup_watch` (Tag 19, „Cup von außen“)
 - `nathan_x_porch_light` [habit] He has started leaving Bungalow 7's porch light on, 'for moths'. — *möglich*: `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [über freya_morning › wenn !freya_nathan_done]
+- `nathan_x_reads_fast` [habit] Since Rowan read him his own notebook aloud and they reordered it (one line a card, capitals, colors for places), he can read his case pages back fast himself; usually reading his own notebook is 'like wading'. — *möglich*: `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“)
 - `nathan_x_reads_walls` [habit] He reads everything posted on a wall, down to the ferry's passenger list that nobody else reads. — *möglich*: `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [wenn !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat]
 - `nathan_x_roommate_rules` [habit] He is writing roommate rules for Bungalow 7 (rule four: not saying is allowed). — *möglich*: `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [über freya_morning › wenn !freya_nathan_done › Option „"I'd rather not say, Nat…]
 - `nathan_x_snores` [tic] He snores like a chainsaw, "a friendly chainsaw", as his mom puts it, and warns everyone in advance. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `first_night` (Tag 1, „Die erste Nacht in Bungalow 7“)
@@ -210,7 +217,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `nathan_5` [trait] He is loyal in a blunt way: he will insult you to your face and flatten anyone who does it behind your back. — *möglich*: `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [wenn nicht !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › wenn ship_k…]
 - `nathan_6` [trait] He believes in aliens, bigfoot and a secret fourth major, and has a notebook of evidence. — *möglich*: `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"That notebook. Evidence of what?"“ › wenn !chat_nathan_3]; Freetime nathan [wenn s.minutes >= 600 && ODD(s)]; Freetime nathan [wenn nicht !!s.flags[k] › wenn !!s.flags[k] › Option „"What's in the notebook?"…]; Freetime nathan [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"She's real, …]; Freetime nathan [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"What did Ash…]; +1
 - `nathan_7` [trait] He calls his mother every Sunday and holds the phone away from his ear. — **offen**
-- `nathan_8` [trait] He was told all through school that he was stupid and decided that being honest was the one thing he could be best at. — **offen**
+- `nathan_8` [trait] He was told all through school that he was stupid and decided that being honest was the one thing he could be best at. — *möglich*: `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) [wenn f.every(g => g(s))]
 - `nathan_x_bad_with_secrets` [trait] He had never kept a real secret; he once told somebody about their own surprise party. — *möglich*: `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [über freya_morning › wenn !freya_nathan_done › Option „"That's the right order.…]
 - `nathan_x_loud_cover` [trait, tief] When people avoid him he gets louder, so that nobody notices it hurts. — *möglich*: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Join the crowd at th…]
 - `nathan_x_no_coins` [trait] He never seems to have coins on him and offers a button instead. — *möglich*: `lounge_galley` (Tag 1, „An der Kombüsenluke“) [wenn nicht !(follow_nathan)]
@@ -220,10 +227,15 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `nathan_x_asked_lilia` [event] When Prof. Santángel opened Season 1 on the Quad, Nathan asked him, loudly, whether Lilia Mann actually exists. ('She exists, Mr. Whisper. She is training.') — **sicher**: `or_season` (Tag 2, „Santángel eröffnet Season 1“)
 - `nathan_x_bet_no_wildcard` [event] He bet four Smug Coins in the lounge pool that the Wildcard was not on the boat at all. — *möglich*: `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [wenn !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › Option „"Who's yo…]
 - `nathan_x_cannonball` [event] On Beach Day he cannonballed between every point and landed on a Rare Hall playmat; Bex filmed it from two angles for the premiere. — *möglich*: Freetime nathan [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › wenn f.every(g => g(s…]; Freetime bex [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
+- `nathan_x_case_cards` [event] In his third week or later he opened a case in the evidence notebook, one word on a new page: CARDS. Commons first-years were losing cards, he was sure it was Brant Kessler, and he wanted it written down, not just known. — *möglich*: `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“)
+- `nathan_x_case_closed` [event] His case closed when Brant handed the cards back one by one while Nathan read the owners' names from the notebook. Last line, in his own capitals: CASE CLOSED. I WAS RIGHT. — *möglich*: `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“)
 - `nathan_x_checked_bunk` [event] He noticed Rowan's empty bunk and checked it twice in the night, at two and at four. — *möglich*: `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [über freya_morning › wenn !freya_nathan_done]
+- `nathan_x_crossed_own_rares` [event] He crossed his own two Rares out of the case himself, because he had said 'deal' first: a bet, not a mugging. He left the line readable 'so people can see I was HONEST about it'. — *möglich*: `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) [Option „"Nathan. You said 'deal' first. Everyone saw that too."“]
 - `nathan_x_ghost_watch` [event] He held a ghost watch on the Quad with a frying pan, 'in case', and called it a total success because he never needed the pan. — *möglich*: `umb_ghost_watch` (Tag 22, „Geisterwache auf dem Quad“); `umb_ghost_inside` (Tag 22, „Wache unter dem Baum, während der Quad zusieht“); `umb_gw_tell` (Tag 23, „Nathan erzählt von der Geisterwache“)
 - `nathan_x_moth_book` [event] While keeping the Freya secret he had to pretend to like moths, and bought a book about them. — *möglich*: `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“) [wenn freya_nathan_secret]
+- `nathan_x_nobody_won` [event] Brant fell before the case was closed. Nathan read him two names in Ward B and stopped, then wrote CASE CLOSED and, where I WAS RIGHT should have gone, NOBODY WON. — *möglich*: `q_nathan_fallen` (Tag 26–60, „The Evidence – Fassung Brant fällt“) [über q_nathan_fallen › Option „"You don't owe him anything, Nathan."“]
 - `nathan_x_not_invited_tod` [event] Fiona didn't invite him to her Truth or Dare: 'not your kind of evening, Nathan.' He agrees he'd have told everybody everything by breakfast. — *möglich*: Freetime nathan [wenn nicht !!s.flags[k]]
+- `nathan_x_on_air` [event] He read his case live on The Top Deck from the reordered notebook without stumbling. It was the first time he saw Bex's face; she told him to come back, and meant it. — *möglich*: `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
 - `nathan_x_placement` [event] He beat Hedda and Pippa in the placements and finished 2–1 or 3–0, depending on his last game. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn Y3(s) === "nathan"]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn nicht Y3(s) === "nathan"]; Freetime nathan [wenn nicht !!s.flags[k] › wenn f.every(g => g(s))]; Freetime nathan [wenn nicht !!s.flags[k] › wenn !f(s)]
 - `nathan_x_placement_r1` [event] He beat Hedda in his first placement game. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl_enc_nathan]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_hedda_seen]
 - `nathan_x_placement_r2` [event] He beat Pippa in his second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht pl2_nathan_done]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht pl_enc_pippa]
@@ -234,6 +246,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `nathan_x_haunted_theory` [opinion] He believes the story that a whole class went up to Umbra House one night and never came down; Tomi sold it to him at breakfast. — **sicher**: `or_umbra` (Tag 2, „Der Blick auf Umbra House am Ende der Quad-Runde“)
 - `nathan_x_likes_sammy` [opinion] He thinks Sammy is all right: Sammy holds the door for him even when he isn't near the door. — *möglich*: Freetime nathan [wenn nicht !!s.flags[k] › Option „"Sammy fell over a log."“]
 - `nathan_x_loves_gray` [opinion] He has decided gray is the best color because it goes with everything. — **sicher**: `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); *möglich*: `deck_collars` (Tag 1, „Kragen zählen auf dem Vordeck“) [wenn nicht !(follow_nathan)]
+- `nathan_x_witness_trust` [opinion] At the very back of the evidence notebook, in block letters inside a box, he wrote Rowan's name and underneath: THE ONE WITNESS I TRUST. — *möglich*: `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“); `q_nathan_fallen` (Tag 26–60, „The Evidence – Fassung Brant fällt“) [über q_nathan_fallen › Option „"You don't owe him anything, Nathan."“]
 - `nathan_want` [want, tief] To prove he is not the dumb one. — **offen**
 - `nathan_x_shut_up` [want, tief] At home he is 'Nathan, SHUT UP'; he came to the island to become a different word. — *möglich*: `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"And what did four boys and one bathroom say when you got in here?"“ › …]
 - `nathan_fear` [fear, tief] Being laughed at for something he cannot help. — **offen**
@@ -300,7 +313,7 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
 
 - Start: **14** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("nathan", n)` prüft den Zuwachs ab Start (n = Zielwert − 14).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 14.
-- Quellen (95):
+- Quellen (115):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn $placement_r3 === id › Sieg]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn $placement_r3 === id › Niederlage]
   - +2 `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) „Let him work it out“ [wenn !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › Option „"Nathan. …]
@@ -342,6 +355,26 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
   - +2 `w2_brant` (Tag 8, „Nathan gegen Brant“) „Stood next to me against Brant“ [Option „Stand at his shoulder while he plays.“]
   - +1 `w2_brant` (Tag 8, „Nathan gegen Brant“) „Stayed, even though I didn't listen“ [Option „"Nathan. Don't take the bet."“]
   - -2 `w2_brant` (Tag 8, „Nathan gegen Brant“) „Called it just a trade“ [Option „"Come on, Nathan. It's just a trade."“]
+  - +1 `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“) „Listened to the notebook“ [Option „"Go on. I'm listening."“]
+  - +2 `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“) „Said 'we' about the case“ [Option „"Then we write it down. All of it."“]
+  - -1 `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“) „Said nobody would read it“ [Option „"Nathan, nobody's going to read that."“]
+  - +1 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Made it one line a card“ [Option „"One line for each card. Whose, what, where, which day."“]
+  - +1 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Colors instead of words“ [Option „"Colors instead of words. Red for the Terraces, blue for Fridays."“]
+  - +1 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Kept Sammy's bet quiet“ [wenn f.every(g => g(s)) › Option „"It doesn't. Cross it out. And it never gets …]
+  - +2 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Made me honest about my own line“ [Option „"Nathan. You said 'deal' first. Everyone saw that too."“]
+  - +1 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Kept his word to somebody else“ [wenn CB.has(s, k) › Option „"Leave Gideon out. He's not who took the cards."“ ›…]
+  - +2 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Said I'm not“ [wenn f.every(g => g(s)) › Option „"You're not."“]
+  - +2 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Didn't make the face“ [wenn f.every(g => g(s)) › Option „Don't make a face. Just nod.“]
+  - +1 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Offered to play Brant for us“ [Option „"Brant himself. Under the Charter."“ › Option „"Let me play him. You re…]
+  - +1 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Let it be my challenge“ [Option „"Brant himself. Under the Charter."“ › Option „"Your case. Your challen…]
+  - +2 `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) „Got me on The Top Deck“
+  - +1 `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) „Told me the real thing“ [wenn !!(s.flags || {})[k] › Option „"Don't talk your hand through. Not one card…]
+  - +3 `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) „Won them back“ [wenn nicht !!(s.flags || {})[k] › Sieg]
+  - +2 `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) „Played for us anyway“ [wenn nicht !!(s.flags || {})[k] › Niederlage]
+  - +1 `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) „Sat on the bench for me“ [wenn !!(s.flags || {})[k] › wenn nicht !!(s.flags || {})[k]]
+  - +3 `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) „Taught me silence and watched me win“ [wenn !!(s.flags || {})[k] › wenn !!(s.flags || {})[k]]
+  - +2 `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“) „Asked me to do it quiet“ [wenn !!(s.flags || {})[k]]
+  - +2 `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“) „Closed the case with me“
   - +1 `cup_practice` (Tag 16, „Practice Night“) „Told me straight, without making me feel stupid“ [Option „"Nathan. Not that. Never that."“]
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
@@ -351,27 +384,7 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
   - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
-  - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
-  - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
-  - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
-  - +1 `cup_draw` (Tag 20, „Auslosung und Wooden Spoon“) „Played the spoon with me“ [Option „"Sit down, Nathan. One game."“ › Sieg]
-  - +1 `cup_draw` (Tag 20, „Auslosung und Wooden Spoon“) „Played the spoon with me“ [Option „"Sit down, Nathan. One game."“ › Niederlage]
-  - +2 `umb_ghost_watch` (Tag 22, „Geisterwache auf dem Quad“) „Built a ghost with him“ [Option „Join the theories.“ › Option „"He's still marking it. Nine years of ess…]
-  - +1 `umb_ghost_watch` (Tag 22, „Geisterwache auf dem Quad“) „Kept it friendly“ [Option „Join the theories.“ › Option „"Or it's somebody with a flashlight."“]
-  - +1 `umb_storm` (Tag 23, „Die Bö und das nasse Tagebuch“) „Co-commentated the storm“ [Option „Help Nathan narrate.“]
-  - +1 `fd_walk` (Tag 26, „Heimweg mit Nathan“) „Told him it was your best month too“ [Option „"Mine too."“]
-  - +1 `fd_walk` (Tag 26, „Heimweg mit Nathan“) „Bumped his shoulder on the walk home“ [Option „Say nothing. Bump his shoulder with yours.“]
-  - +1 `bedtime` (täglich, „Schlafenszeit“) „Told him the truth“ [wenn TOPIC(s) === k › Option „"That was me. On the step. With Freya."“]
-  - +1 `bedtime` (täglich, „Schlafenszeit“) „Let him be proud“ [wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) === k › wenn TOPIC(s) === k › O…]
-  - +1 `bedtime` (täglich, „Schlafenszeit“) „He let it be“ [wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) ===…]
-  - +1 `bedtime` (täglich, „Schlafenszeit“) „Listened to the notebook“ [wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) ===…]
-  - +1 `bedtime` (täglich, „Schlafenszeit“) „Towel fight“ [wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) ===…]
-  - +1 `bedtime` (täglich, „Schlafenszeit“) „Best thing: right now“ [wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) ===…]
-  - +1 `bedtime` (täglich, „Schlafenszeit“) „Kept his mom's saying“ [wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) ===…]
-  - +1 Freetime nathan „Argued with me“ [wenn nicht !!s.flags[k] › Option „"Which sock is me?"“ › Option „"Put him back …]
-  - +1 Freetime nathan „Said well played“ [wenn nicht !!s.flags[k] › Option „"Well played today, Nathan."“]
-  - -1 Freetime nathan „Called my scoreboard childish“ [wenn nicht !!s.flags[k] › Option „"A sock scoreboard? Bit childish, isn't it?"“]
-  - … und 25 weitere
+  - … und 45 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -470,6 +483,31 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
 - `or_after_nathan` ← `or_bell` (Tag 2, „Die Glocke ruft zur Orientation“) → `or_bell` (Tag 2, „Die Glocke ruft zur Orientation“)
 - `pl_enc_nathan` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) → `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
 - `pl_nathan_rana` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) → nirgends gelesen
+- `q_nathan_aired` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) → `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“), Logik in 71-q-nathan.js
+- `q_nathan_bex_booked` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) → `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“), Logik in 71-q-nathan.js
+- `q_nathan_challenged` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) → `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“), Logik in 71-q-nathan.js
+- `q_nathan_coached` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) → `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
+- `q_nathan_dex_once` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → nirgends gelesen
+- `q_nathan_dex_shut` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“), Logik in 71-q-nathan.js
+- `q_nathan_fallen` ← `q_nathan_fallen` (Tag 26–60, „The Evidence – Fassung Brant fällt“) → Logik in 71-q-nathan.js
+- `q_nathan_gid_broke` ← `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) → `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
+- `q_nathan_gid_lead` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“)
+- `q_nathan_gid_promise` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“)
+- `q_nathan_hedda_signed` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“)
+- `q_nathan_lost` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) → Logik in 71-q-nathan.js
+- `q_nathan_loud` ← `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“) → nirgends gelesen
+- `q_nathan_mama` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“), Logik in 71-q-nathan.js
+- `q_nathan_nathan_plays` ← `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) → `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
+- `q_nathan_page_lost` ← `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) → nirgends gelesen
+- `q_nathan_quiet` ← `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“) → nirgends gelesen
+- `q_nathan_read_fast` ← `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) → nirgends gelesen
+- `q_nathan_rematch` ← `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“) → nirgends gelesen
+- `q_nathan_rowan_plays` ← `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) → nirgends gelesen
+- `q_nathan_tavita_given` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) → `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“), Logik in 71-q-nathan.js
+- `q_nathan_tomi_open` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → nirgends gelesen
+- `q_nathan_tomi_paid` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → nirgends gelesen
+- `q_nathan_ward_with` ← `q_nathan_fallen` (Tag 26–60, „The Evidence – Fassung Brant fällt“) → nirgends gelesen
+- `q_nathan_won` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) → `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“), Logik in 71-q-nathan.js
 - `rel_nathan_baylee` ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) → nirgends gelesen
 - `t8_leo_nathan` ← System 94-town-b.js → nirgends gelesen
 - `t8_luz_nathan` ← System 94-town-b.js → nirgends gelesen
