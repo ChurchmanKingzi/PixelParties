@@ -74,6 +74,7 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
 - `ed_x_slept_through_tod` → **weiß er:** Rowan kann ihn zum nächsten Abend wecken (`Next time I'll knock` gesetzt). **Weiß er nicht:** keine Erwähnung. Das Motiv „verschlafen“ nicht weiter ausbauen; es reimt auf `ed_6` (Tag 26) und wäre ein Vorzeichen.
 
 ## Kontinuität
+- **Quest „The Evidence“ (Nathan):** Hat seine beste Karte gegen Brants Messingkette getauscht (grüner Hals); die Karte lag vier Tage später auf seinem Kissen (`ed_x_chain_trade`; Rowan lernt dabei `tobias_6`, nie, dass es Tobias war).
 - **Nicht wiederholen:**
   - Vorstellung „ED VENTURE! Five! Lazy V Ranch“ (supper_call)
   - Krater-Plan, Wall of Fame, Möwen-Verband (meet_ed)
@@ -125,7 +126,7 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · CP · commons B5 · Deck „Monkee Rodeo (Monkees)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (26)
+### Auftritte in erzählten Szenen (27)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 8 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_opponents` (spine/optional, 8 Zeilen) — Zwischen Runde 1 und 2 stehen die fertigen Spielerinnen und Spieler vor und in den Domes. Rowan spricht mit Rox, Rana, Tomi, Hedda, Inya, Ed und anderen; Natha…
@@ -136,6 +137,7 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
 - Tag 2 12:30 · `or_lunch_tables` (spine/branch, 4 Zeilen) — Je nach Tischwahl erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan geht es um Tavita und Eds Umbra-Plan. Bei den Bungalows legt Hedda eine Petition gegen…
 - Tag 4–26 08:00 · `umb_fence` (main/optional, 9 Zeilen) — Rowan steigt den Kammweg hinauf zum Bauzaun um Umbra House: Gerüst an der Südfront, Bautrupp, vernagelte Fenster, ein zurückgebundener Vorhang, ein frisch geöl…
 - Tag 10 15:00 · `ed_exped1` (side/mandatory, 8 Zeilen) — An den Tide Pools wagt Ed seine erste Expedition zum Blowhole. Rowan hält seinen Gürtel, zählt die Wellen, lässt ihn gehen (Ed schürft sich das Knie, Viktor zi…
+- Tag 13–25 08:00 · `q_nathan_leads` (side/optional, 5 Zeilen) — Solange der Fall offen ist, kann Rowan acht Leute fragen, jeweils als Gesprächsoption bei der Figur, wo immer sie gerade steht. Wer leise und mit Respekt fragt…
 - Tag 16–18 07:00 · `umb_ed_two_ask` (main/skippable, 5 Zeilen) — Ed stürmt morgens die Stufen von Bungalow 7 hinauf: Expedition Nummer zwei geht nach Umbra House, bei Tageslicht, um drei hinter der Sternwarte, „We just LOOK“…
 - Tag 16–18 14:30 · `umb_ed_two` (main/skippable, 9 Zeilen) — Ed (mit geborgtem Seil), Tomi (neutral, aber mit Wettbuch) und Trixie (mit Einmachglas) ziehen mit Rowan bei Tag zu Umbra House. Ed findet die mit Gartendraht …
 - Kurzauftritte (1–2 Zeilen): `ferry_docks`, `pl_r1_watch`, `supper_call`, `day2_morning`, `day2_walk`, `or_tour_commons_talks`, `umb_rollcall`, `bf_dance`, `nm_far_end`, `umb_wrist`, `umb_lore_hint`, `umb_lore10_bell`, `cup_r2`, `umb_ghost_watch`, `umb_last_evening`
@@ -145,7 +147,7 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Ed Venture **nie wieder vor**.
 - Möglich auch in: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), Freetime ed
 
-### Was Rowan über Ed Venture erfahren kann (63 Fakten)
+### Was Rowan über Ed Venture erfahren kann (64 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -184,6 +186,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `ed_x_would_chase_hat` [trait, tief] If the wind took the hat he would go after it, into the sea or anywhere; it is the one thing he says without a grin. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Does the hat ever come off?"“ › wenn !chat_ed_3 › Option „Ask what hap…]
 - `ed_x_arena_ledge` [event] On the orientation tour he climbed onto the ledge under the Great Arena banners to see the sea; Tavita lifted him down by the belt. — **sicher**: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
 - `ed_x_beach_day` [event] On Beach Day he did the rope swing 'nineteen times' (Sunny counts six) and was whistled off the rocks twice. — *möglich*: Freetime ed [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › wenn f.every(g => g(s…]; Freetime ed [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › wenn !f(s)]
+- `ed_x_chain_trade` [event] He traded his best card to Brant for a 'real gold' chain that turned out to be brass and turned his neck green. Four days later the card was back on his pillow, sleeved, and nobody owns up to it. — *möglich*: `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) [Option „"Nathan says you went red. Is it dangerous?"“]; `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) [Option „"Did Brant con you?"“]
 - `ed_x_dome_bird` [event] He spent the placements watching for a small brown bird in the roof of the domes. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_ed_seen]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_tobias_seen › Option „"How did your first go?"“]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) !== "sammy"]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; +1
 - `ed_x_expedition_two` [event] His Expedition Number Two was Umbra House by daylight; he found the mended gap in the north fence: 'Somebody's been IN.' — *möglich*: `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“)
 - `ed_x_fortune` [event] At the Night Market a fortune-teller read his deck: 'You'll go further than you should.' He calls it the best fortune ever. — *möglich*: `nm_far_end` (Tag 6, „Madame Orus violettes Zelt“); Freetime ed [wenn nicht !!s.flags[k] › wenn f.some(g => g(s))]
@@ -247,7 +250,7 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("ed", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (66):
+- Quellen (67):
   - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Worried about him“ [wenn nicht met_ed › Option „"I can see it. Would you mind coming back over the …]
   - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Asked a practical question“ [wenn nicht met_ed › Option „"That's a very long drop. Does that hand ever get t…]
   - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Argued about fences“ [wenn nicht met_ed › Option „"A hole you can walk down into. Are they going to l…]
@@ -276,6 +279,7 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
   - +2 `ed_exped1` (Tag 10, „Eds erste Blowhole-Expedition“) „Held my belt at the blowhole“ [Option „Brace yourself and hold his belt.“]
   - +2 `ed_exped1` (Tag 10, „Eds erste Blowhole-Expedition“) „Counted the waves for me“ [Option „Count the waves out loud for him.“]
   - -1 `ed_exped1` (Tag 10, „Eds erste Blowhole-Expedition“) „Laughed at me from the dry rocks“ [Option „"Go on then, Ed. We'll watch from up here."“]
+  - +1 `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) „Asked like it was an adventure“ [Option „"Nathan says you went red. Is it dangerous?"“]
   - +1 `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) „Signed up for Expedition Number Two“ [Option „"I'm in."“]
   - +1 `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) „Found him a better expedition“ [Option „"Forget the fence. I know a ledge over a waterfall."“ › wenn !!(s.flags…]
   - -1 Freetime ed „Wanted to fence off the swing“ [wenn nicht !!s.flags[k] › Option „"Don't."“ › Option „"Next time we ask Mama to…]

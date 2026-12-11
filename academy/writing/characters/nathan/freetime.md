@@ -138,7 +138,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:142` (11 Zeilen):
+`93-talk-g2.js:142` (12 Zeilen):
 
 - [UPK()] "ROWAN! …! I'm telling EVERYONE! I've told four people already and one of them was a gull!"
 - [(s) => MORN(s) && KNOWS(s, "baylee_1")] baylee_1 … "Baylee's been up since four-thirty. He fixed something. He won't say what." Suspicious. "I think it was me."
@@ -150,6 +150,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [(s) => s.minutes >= 1260] "Bed! Not yet! In a minute! Tell me one thing first! Anything! I'll tell the spoon!"
 - [(s) => s.day >= 3 && s.day <= 21] "Tomi says a whole class VANISHED up at Umbra House." Hushed, which for Nathan is a normal voice. "He charged me for the second half. I didn't buy it. I'm SCAR…
 - [(s) => s.day === 23 && !s.flags["umb_ghost_seen"] && !s.flags["umb_ghost_was_us"]] umb_ghost_seen … umb_ghost_was_us … "You MISSED it! Ghost watch, last night, on the Quad! A light in Umbra House, window to window! Tavita came with a flask an…
+- [(s) => s.day >= 11 && s.day <= 25 && !(STORY.quest && STORY.quest.started(s, "nathan"))] )), t: ` … He counts on his fingers.
 - [F("nathan_brant_backed")] nathan_brant_backed … "Brant looked at me in the Mess today. I looked BACK." A pause. "Then I looked at my soup. But first I looked BACK."
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)
@@ -165,7 +166,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | town | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
 | beach | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
 | tod | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
-| Woche 2 (Tag 8–14) | week2 + Vorrat | week2 + Vorrat | week2 + Vorrat | week2 + Vorrat |
+| Woche 2 (Tag 8–14) | week2 + 1 Tageszeilen | week2 + 1 Tageszeilen | week2 + 1 Tageszeilen | week2 + 1 Tageszeilen |
 | Woche 3 (Tag 15–21) | — | — | — | — |
 | Woche 4 bis Aktende (Tag 22–26) | 1 Tageszeilen | 1 Tageszeilen | 1 Tageszeilen | 1 Tageszeilen |
 

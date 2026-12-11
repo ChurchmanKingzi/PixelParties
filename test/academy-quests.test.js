@@ -22,7 +22,7 @@ test('Start erst ab 50 Zuneigung, nur eine Quest zur Zeit, die zuerst erreichte 
   assert.equal(Q.ready(s, 'zz_a'), false, 'zz_b hat die 50 zuerst erreicht');
   run(QUEST.begin('zz_b'), s);
   assert.equal(Q.active(s), 'zz_b'); assert.equal(Q.ready(s, 'zz_a'), false, 'eine läuft schon');
-  run(QUEST.log('zz_b', 'Something happened.'), s); run(QUEST.stage('zz_b', 2), s); assert.equal(Q.stage(s, 'zz_b'), 2);
+  assert.equal(QUEST.log, undefined, 'kein Questlog'); run(QUEST.stage('zz_b', 2), s); assert.equal(Q.stage(s, 'zz_b'), 2);
   run(QUEST.finish('zz_b'), s);
   assert.equal(Q.done(s, 'zz_b'), true); assert.equal(Q.active(s), null);
   assert.equal(Q.ready(s, 'zz_a'), false, 'frühestens am nächsten Tag'); s.day = 6;

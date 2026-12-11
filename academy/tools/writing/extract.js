@@ -16,6 +16,9 @@ const KIND = (f) => {
   if (/^99-talk-route/.test(f)) return 'wrap';
   if (/^93-talk|^91-ambient/.test(f)) return 'talk';
   if (/^(1\d|3\d|4[0-7]|5[0-9]|97)/.test(f) && !/^50l/.test(f)) return 'story';
+  // Figuren-Quests (QUESTS.md „Bau einer Quest“): 71-q-<id>.js und Folgedateien 71-q-<id>-b.js … sind erzählt (Szenenkarten);
+  // ihre geschlossenen Module mit längerem Zusatz (71-q-<id>-case.js o. ä.) bleiben Systeme
+  if (/^71-q-[a-z]+(-[a-z])?\.js$/.test(f)) return 'story';
   return 'system';
 };
 

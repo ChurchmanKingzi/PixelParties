@@ -65,6 +65,7 @@ Gideon ist neunzehn, trägt weiße Handschuhe und den Namen einer Firma, die es 
 - `gideon_secret`: **weiß er es** (Akt 2) → er versucht, Rowan zu kaufen, und versteht nicht, warum es nicht geht (`gideon_e2`). **Nicht** → Akt 1 immer.
 
 ## Kontinuität
+- **Quest „The Evidence“ (Nathan):** Hält zwei Schuldscheine von Brant („useful to be owed“, `gideon_x_brant_iou`); wofür, bleibt verborgen. Rowan kann ihm Diskretion versprochen (`q_nathan_gid_promise`) und das Versprechen gebrochen haben (`q_nathan_gid_broke`: Tavita fragt ihn danach, −3).
 - **Schon erzählt, nicht wiederholen:**
   - `meet_gideon` / Fähre: der Tisch mit dem Messingrand, Inya abgewiesen; „There are no casual questions…“; nie Händeschütteln vor einer Partie; Tischregel; die Cove; Handschuhe = Manieren; aus einem Buch gelernt, dann vom Verlieren; „the moment just before“; Einladung in die Cove („People do not invite me to things.“); Geldbündel vom Festland.
   - `isle_gideon`: liest Rowans Zeile vor der eigenen; „nobody in it whom I know“.
@@ -97,7 +98,7 @@ Gideon ist neunzehn, trägt weiße Handschuhe und den Namen einer Firma, die es 
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CP · spectral S5 · Deck „Guardians of the Treasure Cave (Guardian Beasts)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (38)
+### Auftritte in erzählten Szenen (40)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 14 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 10:40 · `ferry_docks` (spine/mandatory, 8 Zeilen) — Kapitän Stroud zählt alle von Bord, Rowan betritt den Steg und lernt Cati von der Post kennen. Auf dem Quad begrüßt Kanzlerin Vicar den Jahrgang, Octavia Sterl…
@@ -117,6 +118,7 @@ Gideon ist neunzehn, trägt weiße Handschuhe und den Namen einer Firma, die es 
 - Tag 9–10 12:00 · `rep_leaflets` (side/optional, 4 Zeilen) — Mittags am Uhrturm verteilt Teobalt seine Wahl-Flugblätter (FULLINGTON · 1. THE COMMONS BOILER …) und bietet Rowan Flugblatt und Helferliste an. Hilft Rowan ei…
 - Tag 12 07:45 · `sf_defend` (side/optional, 7 Zeilen) — Vor dem Ladder Board auf dem Quad spottet Gideon Pryce über „the cove's witch“ und ihren „apprentice“. Je nachdem, ob Rowan einschreitet, Sammy Raum lässt oder…
 - Tag 12 08:00 · `rep_result` (side/mandatory, 6 Zeilen) — Auf dem Quad wird das Ergebnis ausgehängt: Teobalt gewinnt 24 zu 13 (elf Stimmen Vorsprung, Bibel gideon_3). Gideon gratuliert; kennt Rowan Gideons Kandidatur,…
+- Tag 13–25 08:00 · `q_nathan_leads` (side/optional, 4 Zeilen) — Solange der Fall offen ist, kann Rowan acht Leute fragen, jeweils als Gesprächsoption bei der Figur, wo immer sie gerade steht. Wer leise und mit Respekt fragt…
 - Tag 15–17 16:00 · `inya_gid_terraces` (side/optional, 8 Zeilen) — Inya holt Rowan zu einem Übungsspiel auf die Duel Terraces. Gideon kommt vorbei und sagt höflich Dinge, die stimmen und sie treffen: der Pfad hinter dem Leucht…
 - Tag 18 16:00 · `inya_gid_bday` (side/optional, 4 Zeilen) — Auf Inyas Route flieht Inya vor ihrem Geburtstag über den Quad. Gideon gratuliert ihr laut: „Registrars keep such interesting files.“ Rowan kann sagen, der Geb…
 - Tag 19 09:00 · `cup_r1` (main/optional, 3 Zeilen) — Einchecken bei Lucas und Anni am Richtertisch, Pilars Armbinden und Tomis Wettbuch (eine Wette, 5/10/20 SC; Georgie hat keine Linie). Dann Spielerbesprechung u…
@@ -126,20 +128,21 @@ Gideon ist neunzehn, trägt weiße Handschuhe und den Namen einer Firma, die es 
 - Tag 20 15:30 · `cup_f8_b` (main/optional, 3 Zeilen) — Halbfinale (1–1, das Duell entscheidet). In der Pause der leere Stuhl mit „L. MANN“; Inya setzt sich nach ihrem Halbfinale neben Rowan, wenn er sie an der Tür …
 - Tag 20 16:40 · `cup_f8_c` (main/optional, 3 Zeilen) — Finale: Spiel 1 in Zug sechs verloren, weil Rowan den Counter hielt; Spiel 2 gewonnen; das Duell ist Spiel 3. Preisverleihung um 17:30. Gideon zerbricht im Gan…
 - Tag 23–25 12:00 · `inya_gid_lunch` (side/optional, 5 Zeilen) — Mittag in der Mensa. Gideon setzt sich dazu und spricht über Inyas Hand am Bleistift und eine Organisatorin auf dem Festland mit denselben Händen. Wer ihn dana…
-- Kurzauftritte (1–2 Zeilen): `table_default`, `pl_r1_watch`, `pl_r3_watch`, `or_lunch_tables`, `bt_fetch`, `or_tour_rare_tower_talks`, `bf_figures`, `bf_duels`, `cup_practice`, `cup_roster`, `cup_watch`
+- Kurzauftritte (1–2 Zeilen): `table_default`, `pl_r1_watch`, `pl_r3_watch`, `or_lunch_tables`, `bt_fetch`, `or_tour_rare_tower_talks`, `bf_figures`, `bf_duels`, `q_nathan_ways`, `cup_practice`, `cup_roster`, `cup_watch`
 
 ### Kennenlernen (`met_gideon`)
 
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_gideon` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
 - Möglich auch in: `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), `inya_gid_terraces` (Tag 15–17, „Gideon misst“), `inya_gid_bday` (Tag 18, „Inyas Geburtstag“), `inya_gid_lunch` (Tag 23–25, „Gideon über Hände“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), `cup_watch` (Tag 19, „Cup von außen“), `cup_f8_b` (Tag 20, „Halbfinale“), `cup_f8_c` (Tag 20, „Finale und Preis“), Freetime gideon, `rl_finale` (Tag 2, „Gauntlet und Siegerehrung der Town Rally“), `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
-### Was Rowan über Gideon Pryce erfahren kann (68 Fakten)
+### Was Rowan über Gideon Pryce erfahren kann (69 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
 - `gideon_habit` [habit] a silken 'How resourceful.' — *möglich*: `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“) [wenn !(table_resolved) › wenn !(saw_counter) › Option „"Very. You build well."“]; `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]; `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“); `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [über isle_gideon › wenn nicht isle_gideon_done › wenn CHAL_PRE(s) && !!s.flags[…]; +1
 - `gideon_x_anime` [hobby] He has seen the clever anime, where somebody wins by thinking three moves ahead, and would prefer nobody knew. — **offen**
 - `gideon_x_beaten_by_georgie` [relation] Losing to Georgie Santa, who apologized, stung him more than an ordinary loss. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
+- `gideon_x_brant_iou` [relation] He holds two of Brant Kessler's IOUs: 'I find it useful to be owed.' What for, he does not say. — *möglich*: `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“)
 - `gideon_x_broke_pen` [habit, tief] After he lost on the Freshman Cup stage he was word-perfect on camera, then broke a pen in his fist in the empty corridor under the stands and folded the inked glove inside out. — *möglich*: `cup_f8_c` (Tag 20, „Finale und Preis“) [Option „Follow him into the corridor.“ › wenn CHAMP(s) !== "gideon"]
 - `gideon_x_by_appointment` [habit] At Practice Night he played only by appointment, and his appointment was Georgie; he wrote in his black notebook after every game she won. — *möglich*: `cup_practice` (Tag 16, „Practice Night“) [Option „Ask Gideon for a game.“ › wenn f.every(g => g(s))]; `cup_practice` (Tag 16, „Practice Night“) [Option „Watch Gideon's appointment.“ › wenn !!(s.flags || {})["met_" + id]]
 - `gideon_x_dorm` [history] He lives in the Spectral Tower. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); *möglich*: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [über dock_consequences › wenn nicht !(ferry_table_lost)]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn !s.flags["met_" + id]]; Freetime gideon [wenn nicht !s.flags["met_" + id] › wenn nicht at(id, s) === k › wenn nicht at(i…]
@@ -240,7 +243,7 @@ Canon v2: he still spies for Marrow (on Inya, Viktor, Chuck, the Umbra recruitme
 
 - Start: **3** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("gideon", n)` prüft den Zuwachs ab Start (n = Zielwert − 3).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 3.
-- Quellen (74):
+- Quellen (77):
   - +1 `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) „Answered plainly“ [wenn lounge_seen › wenn nicht gideon_first_done › Option „"They never sent one.…]
   - +2 `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) „Heard the real question“ [wenn lounge_seen › wenn nicht gideon_first_done › Option „"Is that a casual que…]
   - +1 `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) „Saw the arrangement“ [wenn lounge_seen › wenn nicht gideon_first_done › wenn nicht table_resolved › O…]
@@ -269,6 +272,9 @@ Canon v2: he still spies for Marrow (on Inya, Viktor, Chuck, the Umbra recruitme
   - -1 `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“) „Sat at the Tower end“
   - +1 `rep_result` (Tag 12, „Teobalt gewinnt die Wahl“) „Noticed that I meant it“ [wenn KNOWS(s, "gideon_x_runs_for_rep") › Option „"You shook his hand like you m…]
   - -1 `rep_result` (Tag 12, „Teobalt gewinnt die Wahl“) „Rubbed it in“ [wenn KNOWS(s, "gideon_x_runs_for_rep") › Option „"Eleven's a lot. Maybe they ju…]
+  - +1 `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) „Offered discretion“ [Option „"It stays out of Nathan's notebook. You have my word."“]
+  - -3 `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) „Gave my name to the proctor after promising discretion“ [wenn f.every(g => g(s))]
+  - -1 `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) „My name in a first-year's notebook“ [wenn f.every(g => g(s))]
   - +1 `inya_gid_terraces` (Tag 15–17, „Gideon misst“) „Answered my question with a question“ [Option „"Which gardener?"“]
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
@@ -308,10 +314,7 @@ Canon v2: he still spies for Marrow (on Inya, Viktor, Chuck, the Umbra recruitme
   - +1 Freetime gideon „Was discreet“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „Say nothin…]
   - -1 Freetime gideon „Asked how the family business was doing“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Who wins …]
   - +1 Freetime gideon „Paid the debt honestly“ [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
-  - +1 Freetime gideon „Asked kindly“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Who do yo…]
-  - -1 Freetime gideon „Felt sorry for him“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Who's win…]
-  - +1 Freetime gideon „Paid the debt honestly“ [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
-  - … und 4 weitere
+  - … und 7 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

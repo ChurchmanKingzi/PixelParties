@@ -132,7 +132,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:1517` (11 Zeilen):
+`93-talk-g2.js:1519` (13 Zeilen):
 
 - [UPK()] "Inside information, Wildcard: …. Free of charge." A wink. "First one's always free."
 - [(s) => s.minutes >= 660 && s.minutes < 840] "Lounge, eleven till two. That's where the binder lives. Bring your spares and your patience."
@@ -145,6 +145,8 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [(s) => s.day >= 4] "Free sample: a real Alpha common went on the mainland last year for more than a Commons kid's whole tuition." He lets that land. "The rest of the story costs …
 - [(s) => s.day >= 8] "Rumor of the week, half price: my quiet roommate's a treasure hunter. Mud to the knee, maps in the pack, gold in the ruins." A shrug. "I don't believe it. I'm…
 - [immer] "Rule of the binder: nobody cheats a Commons kid." Flat and quick, no patter in it. "That's not policy. That's me."
+- [(s) => s.day >= 8 && !s.flags["brant_hollowed"] && !(STORY.casebook && STORY.casebook.isR…] brant_hollowed … )), t: `
+- [(s) => !!(STORY.casebook && STORY.casebook.isReturned(s) && STORY.casebook.has(s, "tomi"))] )), t: ` … He pats it.
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)
 
@@ -159,7 +161,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | town | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
 | beach | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
 | tod | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
-| Woche 2 (Tag 8–14) | week2 + 2 Tageszeilen | week2 + 2 Tageszeilen | week2 + 2 Tageszeilen | week2 + 2 Tageszeilen |
+| Woche 2 (Tag 8–14) | week2 + 3 Tageszeilen | week2 + 3 Tageszeilen | week2 + 3 Tageszeilen | week2 + 3 Tageszeilen |
 | Woche 3 (Tag 15–21) | — | — | — | — |
 | Woche 4 bis Aktende (Tag 22–26) | — | — | — | — |
 

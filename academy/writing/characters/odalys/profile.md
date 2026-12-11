@@ -62,6 +62,7 @@ Odalys Fuentes, 55, Köchin und Hausmutter der Commons (Bungalow 1: Küche und i
 - `odalys_8` (Sohn) → **weiß es (Trusted):** Sie redet über Rafa in der Gegenwartsform seiner Gewohnheiten. **Nicht:** Rowan sieht nur, dass ein Platz mehr gedeckt ist.
 
 ## Kontinuität
+- **Quest „The Evidence“ (Nathan):** Über Brant sagt sie in ihrer Küche nur „He was a scared boy once. Mind how you go.“ (`odalys_x_brant_scared`, Flag `q_nathan_mama`); dieser Satz macht die leise Rückgabe möglich.
 - **Tag 1 (`meet_odalys`, `row_lunch`, `row_mama`, `supper_call`, `14-14-day1-commons.js`):** „Gray collar. You're one of mine.“; Bohnen, Reis, frittierte Kochbanane; „Twelve years with this stove. The left burner and I are not on speaking terms.“ (`odalys_x_left_burner`); die Regeln mit „TELL THE SPOON“; Vorstellungsrunde „your bungalow, your name and one true thing“; „Stand up, mijo.“ für den Wildcard; „Eighteen. Eight roofs' worth. Every one of them mine.“ (`odalys_x_loud_one`: Nathan ist nicht der meiste Ärger, nur der meiste Lärm).
 - **Tag 2 (`day2_morning`, `46-day2-breakfast.js`):** Frühstück von sechs; „Sit! Eat! Today they put your names on a board, and nobody goes up on a board hungry!“; sie zählt die Teller und nennt Dmitri „always coming“.
 - **Freetime (`talk_odalys_*`, `93-talk-g7.js`):** Schälen helfen (`talk_odalys_helped`), Pfannen, Grill, Kühlbox, Limetten vom grünen Stand am Kai (`odalys_x_limes`); week2 „The honeymoon is over; now I learn who you all really are“; nach Truth or Dare „I don't ask. I make eggs.“
@@ -86,7 +87,7 @@ Odalys Fuentes, 55, Köchin und Hausmutter der Commons (Bungalow 1: Küche und i
 
 **Stammdaten (Bibel):** 55 J. · **weiblich (she/her)** · null B1 (kitchen and quarters) · Deck „The Spoon (her late son Rafael's Spice deck around Zamorin)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (22)
+### Auftritte in erzählten Szenen (23)
 
 - Tag 1 08:00 · `meet_rafa` (character/optional, 4 Zeilen) — Neben dem Gepäckkäfig steht Rafa Okonjo vor der Kombüsentür und schenkt aus dem größten Kessel des Schiffs Ingwer-Zitronen-Honig mit Pfeffer aus – aber nur an …
 - Tag 1 10:40 · `ferry_docks` (spine/mandatory, 7 Zeilen) — Kapitän Stroud zählt alle von Bord, Rowan betritt den Steg und lernt Cati von der Post kennen. Auf dem Quad begrüßt Kanzlerin Vicar den Jahrgang, Octavia Sterl…
@@ -102,14 +103,14 @@ Odalys Fuentes, 55, Köchin und Hausmutter der Commons (Bungalow 1: Küche und i
 - Tag 11 15:30 · `umb_tea` (side/skippable, 5 Zeilen) — Tavita löst sein „Two's a cup of tea with Mama“ ein: In Odalys' Küche gibt es Kekse statt Strafe und die Frage „Where were you, bro?“, auf die Rowan auf drei A…
 - Tag 18 19:00 · `inya_bday_cake` (side/optional, 4 Zeilen) — Inyas Geburtstag in Mamas Küche: Tres leches mit einem streng blickenden Spritzhasen, Livvie schenkt Batterien fürs Radio, Rana einen Bleistift an einer Schnur…
 - täglich 18:00 · `commons_supper` (frame/optional, 4 Zeilen) — Ab Tag 2 steht Mama Odalys von 18:00 bis 19:30 in der Küche und gibt Abendessen aus. An bestimmten Abenden kündigt sie den nächsten Tag an; sonst gibt es eines…
-- Kurzauftritte (1–2 Zeilen): `bf_figures`, `bf_song`, `bf_shell`, `bf_embers`, `freya_public`, `trixie_cake`, `lilia_recruit`, `umb_storm`
+- Kurzauftritte (1–2 Zeilen): `bf_figures`, `bf_song`, `bf_shell`, `bf_embers`, `freya_public`, `trixie_cake`, `q_nathan_leads`, `lilia_recruit`, `umb_storm`
 
 ### Kennenlernen (`met_odalys`)
 
 - **Sicher** kennengelernt in: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich "Mama" Odalys Fuentes **nie wieder vor**.
 - Möglich auch in: Freetime odalys
 
-### Was Rowan über "Mama" Odalys Fuentes erfahren kann (44 Fakten)
+### Was Rowan über "Mama" Odalys Fuentes erfahren kann (45 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -135,6 +136,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `odalys_8` [trait] She had a son. — **offen**
 - `odalys_x_house_rules` [trait] Her Commons rules: nobody eats alone, nobody skips breakfast, quiet from ten, and if you are sad, tell somebody. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `day2_morning` (Tag 2, „Aufwachen und Pflichtfrühstück bei Mama“); *möglich*: `row_lunch` (Tag 1, „Mittagessen bei Mama Odalys“); `bf_light` (Tag 5, „Mama Odalys zündet das Feuer an“)
 - `odalys_x_kitchen` [trait] Mama Odalys lets students bake in the Commons kitchen outside her cooking hours, as long as they clean up after themselves. — *möglich*: System 96-food.js
+- `odalys_x_brant_scared` [opinion] She won't say a word against Brant Kessler in her kitchen, only: 'He was a scared boy once. Mind how you go.' — *möglich*: `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“)
 - `odalys_x_loud_one` [opinion] She says Nathan is not the most trouble on the row, only the most noise. — *möglich*: `row_mama` (Tag 1, „Gespräch mit Mama Odalys am Herd“) [Option „"Who is on the row? I'd like to know whose bungalow is whose."“]
 - `odalys_x_on_chancellor` [opinion] She says the Chancellor eats like a bird and talks like a ship's captain; she framed the Chancellor's memo on portion control and hung it in the bathroom. — *möglich*: Freetime odalys [wenn nicht !!s.flags[k] › Option „"What's the Chancellor like?"“]
 - `odalys_want` [want, tief] Every one of her babies fed, grown and gone home safe. — **offen**

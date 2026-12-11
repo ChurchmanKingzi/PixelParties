@@ -133,7 +133,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:1581` (8 Zeilen):
+`93-talk-g1.js:1581` (10 Zeilen):
 
 - [UPK()] \"Ooh, and … ! I've written it on my hand.\" She shows you. It is written on a leaf. \"Same thing.\"
 - [(s) => MORN(s) && KNOWS(s, "trixie_2")] trixie_2 … \"Good morning! The bee hotel's got a new guest. She checked in at six and she's ever so particular about the end room.\"
@@ -143,6 +143,8 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [(s) => !!s.flags["met_hedda"] && s.minutes >= 840 && s.minutes < 1080] met_hedda … \"Hedda's usually at the job board in the afternoons, pinning petitions over other petitions. She says that's a dialogue.\"
 - [(s) => EVEN(s) && s.minutes < 1140] \"Supper's at six! I help Mama with the plates if I'm early. She lets me as long as I don't bring anything alive.\"
 - [immer] \"Somebody on the Terraces was playing spiders today. I said hello to every one of them.\" A pause. \"He didn't like that. They did.\"
+- [(s) => s.day >= 11 && !s.flags["brant_hollowed"] && !(STORY.casebook && STORY.casebook.is…] brant_hollowed … \"Sir Dusty's on loan. He's my best Moth. A boy's looking after him.\" A small pause. \"It's been ever such a long day, for a loan.\"
+- [(s) => !!(STORY.casebook && STORY.casebook.isReturned(s) && STORY.casebook.has(s, "moth"))] \"Sir Dusty's home! He's had a bath. Well. A new sleeve. It's the same thing, for a Moth.\"
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)
 
@@ -157,7 +159,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | town | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
 | beach | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
 | tod | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
-| Woche 2 (Tag 8–14) | week2 + Vorrat | week2 + Vorrat | week2 + Vorrat | week2 + Vorrat |
+| Woche 2 (Tag 8–14) | week2 + 1 Tageszeilen | week2 + 1 Tageszeilen | week2 + 1 Tageszeilen | week2 + 1 Tageszeilen |
 | Woche 3 (Tag 15–21) | — | — | — | — |
 | Woche 4 bis Aktende (Tag 22–26) | — | — | — | — |
 
