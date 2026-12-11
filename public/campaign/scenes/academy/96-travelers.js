@@ -4,7 +4,7 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 // DURCHREISENDE (Runde 7, Spielgestalter 6.12.2026): „Statt einen festen Platz zu haben, wo ein Gegner sitzt, wäre eine Reihe von Plätzen,
 // wo täglich insgesamt *mindestens ein Gegner* sitzt, besser. Der Pool muss dann natürlich relativ groß sein.“
 //   · POOL: 32 Reisende (je einer pro Deck der Freitags-Drafts, public/campaign/decks/academy_fnd_*.txt; Stärke = Stufe des Decks:

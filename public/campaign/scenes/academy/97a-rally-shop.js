@@ -4,7 +4,7 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 // ERSTSEMESTER-RALLYE, Stationen „draft“ (Sleeve & Binder) und „swap“ (vor der Mulligan). Kern: 97-rally.js (STORY.rally = RL).
 // Spielgestalter 6.12.2026:
 //   · DRAFT (violett, once): Dex und Mika, hintere Tische der Sleeve & Binder (card_shop). Mini-Draft mit der Technik des Friday Night
@@ -24,7 +24,8 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //     NEULADEN (Spielgestalter 7.12.2026: „cheesy, aber Draft kostet sowieso Zeit“): Wer während Draft, Deckbau oder Duell neu lädt (oder
 //     das Spiel verlässt), steht wieder VOR dem Draft: Station offen, kein RL.FAIL, keine Karten, der angefangene Draft samt Würfelsamen
 //     verworfen (Dex mischt neu, Szene „redeal“). Erkannt an der Kennung der Seitenladung (SID): ein laufender Zustand aus einer anderen
-//     Ladung ist verwaist. Der echte Timer s.rally.ms läuft weiter (97-rally.js sichert ihn beim Verlassen der Seite) — die Zeit ist der Preis.
+//     Ladung ist verwaist. Wer so aus dem laufenden Duell gegen Mika aussteigt, bekommt einen Fehlversuch (RL.miss, +15 min im Register);
+//     Neuladen während Draft oder Deckbau kostet nichts (Spielgestalter 8.12.2026: es zählen nur Versuche).
 //     Zustand RL.sst(s, "draft"): { seen, seed, sid, stage: ""|"draft"|"build"|"ready"|"duel"|"won"|"lost", cur (laufender Draft:
 //     key, cube, round, pick, packs, pools, rar, talk; nach dem Draft pool, box, deck, mika), kept, redeal (Zahl), told }.
 //   · SWAP (orange, wiederholbar): Josie. Tag 2 ist ein Dienstag, und dienstags hat die Mulligan zu (94-town-0.js OPEN_MUL; Josie:
@@ -68,7 +69,7 @@ const dst = (s) => RL.sst(s, "draft");
 // beim Szenenstart ebenso (ein Duell, auf das keine Szene mehr wartet). Dann: alles zurück auf VOR den Draft (redeal), Timer bleibt.
 const SID = Math.random().toString(36).slice(2, 10), LIVE = ["draft", "build", "ready", "duel"];
 DR.stale = (s) => { const d = (s && s.rally && s.rally.st && s.rally.st.draft) || null; return !!d && LIVE.indexOf(d.stage || "") >= 0 && (d.stage === "duel" || d.sid !== SID); };
-DR.redeal = (s) => { const d = dst(s); delete d.cur; delete d.seed; delete d.sid; d.stage = ""; d.redeal = (d.redeal || 0) + 1; d.told = 0; };
+DR.redeal = (s) => { const d = dst(s); if (d.stage === "duel") RL.miss(s, "draft"); delete d.cur; delete d.seed; delete d.sid; d.stage = ""; d.redeal = (d.redeal || 0) + 1; d.told = 0; };
 // Gleich nach dem Laden aufräumen und speichern (auch am Account), damit Laufzettel und Zustand überall stimmen
 if (typeof window !== "undefined" && window.setInterval) { const iv = setInterval(() => { try { if (typeof S === "undefined" || !S) return; clearInterval(iv); if (DR.stale(S)) { DR.redeal(S); save(); } } catch (e) {} }, 300); }
 // NUR KARTEN OHNE ARCHETYP (Spielgestalter 8.12.2026: „viele Karten, die einfach nichts bewirken, weil sie Archetype-abhängig sind“):
@@ -470,6 +471,7 @@ scene("rl_swap", { background: "harbor", steps: [
   ], [
     WH(() => !!dErr(), { say: "josie", text: "\"That never got started. Doesn't count. Crate's still here.\"" }),
     WH(() => !!dErr(), { end: true }),
+    RL.MISS("swap"),
     { say: "josie", text: "\"Your deck beat my deck. Congratulations, sort of.\" She squares both stacks. \"Look at what it did to you. Then sit back down.\"" },
     { show: "ashton" },
     { say: "ashton", text: "\"Beaten by your own cards, old thing. There's a sermon in that somewhere. I shan't give it.\" He gives it." },

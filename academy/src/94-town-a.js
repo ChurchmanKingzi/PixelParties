@@ -621,7 +621,7 @@ TALK("sal", {
       LEARN("sal_3"),
       Sl("\"You want to try? Courage, my friend. Courage I respect. Even when it loses.\""), LEARN("sal_like_2")]),
     TOPIC("sal_deck", "\"What's in your deck?\"", [
-      Sl("\"Sacrificial Demons. The old way. You summon, you sacrifice, you summon something bigger. Like a good sauce.\""),
+      Sl("\"The Window Table. Named for this one. The old way. You summon, you sacrifice, you summon something bigger. Like a good sauce.\""),
       Sl("\"The only thing I cannot stand is a draw. A game that will not end? Madonna. I would rather lose than share.\""),
       DECK("sal"), LEARN("sal_deck", "sal_dislike_2")]),
     TOPIC("sal_beard", "\"Would you give me a trim?\"", [
@@ -657,8 +657,8 @@ GIFT("sal", { love: {
 CARDS("sal", {
   tiers: { low: ["\"For me? Grazie! It goes in, it gets sacrificed, it is honored.\""], mid: ["\"Bello! A beautiful card for an ugly deck. Grazie.\""],
     high: ["\"Madonna. You give this to a barber? Your mother raised you with a big heart and no sense. Grazie!\""], top: ["\"I...\" Sal Benedetti, speechless, for the first time in forty years. \"...Grazie. Grazie.\""] },
-  key: { "Temple of Sacrifice": "\"The Temple! Every sacrifice, a card. Like church, but useful.\"", "Chaorc Ruin Mourner": "\"The Mourner! He weeps for every sacrifice and gets cheaper. Very Italian.\"" },
-  hero: { "Calamitusk, the Chaorc War Chief": "\"Calamitusk. A chief with a big mustache. I approve.\"" },
+  key: { "The Egg of God": "\"The Egg! You sacrifice a little one, you wait one night, and out comes a cannon. Like a good sauce. Patience, then glory.\"", "Suspicious Monster": "\"Suspicious! Like my customers when I take out the razor. Bravo, a beautiful little beast.\"", "Field Cannon": "\"Three hundred damage, every turn! This is not a card, this is an aria. Grazie!\"", "Cute Cheese": "\"Cheese! Every good table has cheese. You find the Creature, you put it down, basta.\"", "Archer of Teocuilatl": "\"The Archer! One goes in the fire, one comes out with a bow. And he pays for himself! A Neapolitan archer.\"" },
+  hero: { "Tharx, the Never-Losing General": "\"Tharx! Never losing. Like me, almost. Nine times in forty years, but who counts?\"", "Garius, the Great Reformer": "\"Garius! A reformer! He takes the old one and gives you a new one, same size. Like a good barber.\"", "Teocuilatl, the Embodiment of Gods": "\"Teocuilatl. A god who takes your sacrifice and pays you in gold. Finally, a god who understands business.\"" },
 });
 DUEL("sal", { need: 0, busy: 10, affEach: true, yes: "\"SIT! If you win, the shave is free. You will not win.\"", no: "\"Not now, I have a beard in the chair. A terrible beard. It needs me.\"",
   win: "\"Bravo! BRAVO!\" He stands and applauds you. \"Again? Revenge is the only good reason to lose twice!\"", lose: "\"Ha! Summon, sacrifice, summon bigger. Like a good sauce. Again tomorrow?\"" });
@@ -700,13 +700,13 @@ TALK("bram", {
       B("\"Quiet is good for dough. And for people.\""),
       LEARN("bram_2", "bram_like_1"), UP("bram", "Kept the morning quiet with him")], { when: EARLY, noEcho: true, time: 10 }),
     TOPIC("bram_hedda", "\"Does a girl called Hedda come by? She knows a lot about birds.\"", [
-      B("\"Hedda.\" Something in his face warms. \"Comes at half six. Tells me about the birds on the roof. Rock pipits. Jackdaws.\""),
+      B("\"Hedda.\" Something in his face warms. \"Comes at six-thirty. Tells me about the birds on the roof. Rock pipits. Jackdaws.\""),
       B("\"I listen. Then she gets a roll.\""),
       LEARN("bram_3", "bram_like_2")]),
     TOPIC("bram_job", "\"The notice says you need a helper at half past four in the morning.\"", [
-      B("\"Yes. Half four. Every day.\" He looks at you, measuring. \"Students don't come. Students sleep.\""),
+      B("\"Yes. Four-thirty. Every day.\" He looks at you, measuring. \"Students don't come. Students sleep.\""),
       { choice: [
-        O("\"Half four's brutal. I'd be late.\"", [B("\"Then don't come.\" Not unkind. Just a fact, like the time."), LEARN("bram_dislike_3")]),
+        O("\"Four-thirty's brutal. I'd be late.\"", [B("\"Then don't come.\" Not unkind. Just a fact, like the time."), LEARN("bram_dislike_3")]),
         O("\"I'm up early anyway.\"", [B("\"Hm.\" He puts a ginger biscuit in your hand. \"Then you know the best hour.\""), LEARN("bram_like_3"), UP("bram", "An early riser, like him")])] }]),
     TOPIC("bram_bench", "\"Who's the extra loaf for? You've put one aside.\"", [
       N("One loaf, wrapped in a cloth, sits apart from the rest on the shelf. Every morning, the same."),

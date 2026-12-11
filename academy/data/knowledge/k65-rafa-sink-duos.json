@@ -1,0 +1,146 @@
+{
+ "facts": {
+  "rafa_x_kitchen_offer": {
+   "who": "rafa",
+   "cat": "relation",
+   "deep": false,
+   "text": "After the first Commons supper he washed up without being asked; Mama Odalys asked him three questions about knives, scraps and the stove and gave him her sink, any night he wants it."
+  },
+  "maisie_x_dark_toaster": {
+   "who": "maisie",
+   "cat": "event",
+   "deep": false,
+   "text": "She kept her promise from the Truth or Dare fire and built Fiona a black toaster with a bicycle bell that only toasts in the dark; it sparked on its first night, and Fiona knitted her fireproof sleeves."
+  },
+  "sammy_x_second_season": {
+   "who": "sammy",
+   "cat": "opinion",
+   "deep": false,
+   "text": "He thinks the second season of the cartoon with the masked prince is the better one and argued it out with Ashton in the Little Theater; Ashton's sister Clemmie agrees with him and drew him a crown."
+  }
+ },
+ "sources": [
+  {
+   "key": "rafa_x_kitchen_offer",
+   "scene": "supper_dishes",
+   "file": "14-14-day1-commons.js",
+   "day": 1,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Pflicht, am Ende von welcome_supper",
+   "note": "k65: Spielgestalter 9.12.2026 (O-018), Rafa in Mamas Küche ab Tag 1"
+  },
+  {
+   "key": "rafa_x_kitchen_offer",
+   "scene": "supper_dishes",
+   "file": "14-14-day1-commons.js",
+   "day": 1,
+   "how": "seen",
+   "learner": "odalys",
+   "cond": "Pflicht, am Ende von welcome_supper",
+   "note": "k65"
+  },
+  {
+   "key": "maisie_like_3",
+   "scene": "mf_toaster_bench",
+   "file": "43c-freetime-duos.js",
+   "day": 9,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zweier-Begegnung an Bungalow 4, Tag 9–14, 21:00–22:00, nach tod_night",
+   "note": "k65: der Toaster stammt aus einem Skip am Hafen"
+  },
+  {
+   "key": "maisie_x_dark_toaster",
+   "scene": "mf_toaster_gift",
+   "file": "43c-freetime-duos.js",
+   "day": 15,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Zweier-Begegnung an Bungalow 4, Tag 15–22, 21:00–22:00, nach tod_night",
+   "note": "k65: O-064, Maisies Versprechen aus tod_night eingelöst"
+  },
+  {
+   "key": "maisie_x_dark_toaster",
+   "scene": "mf_toaster_gift",
+   "file": "43c-freetime-duos.js",
+   "day": 15,
+   "how": "seen",
+   "learner": "fiona",
+   "cond": "wie oben",
+   "note": "k65"
+  },
+  {
+   "key": "sammy_x_second_season",
+   "scene": "as_season",
+   "file": "43c-freetime-duos.js",
+   "day": 9,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Zweier-Begegnung im Little Theater, Tag 9–14, 18:00–21:00, nur mit ashton_x_anime (tod_turn)",
+   "note": "k65: O-065"
+  },
+  {
+   "key": "sammy_x_second_season",
+   "scene": "as_season",
+   "file": "43c-freetime-duos.js",
+   "day": 9,
+   "how": "seen",
+   "learner": "ashton",
+   "cond": "wie oben",
+   "note": "k65"
+  }
+ ],
+ "rel": [
+  {
+   "a": "rafa",
+   "b": "odalys",
+   "delta": 1,
+   "why": "Gave him her sink",
+   "scene": "supper_dishes",
+   "file": "14-14-day1-commons.js",
+   "day": 1,
+   "cond": "Pflicht"
+  },
+  {
+   "a": "odalys",
+   "b": "rafa",
+   "delta": 1,
+   "why": "Washed up as if he meant it",
+   "scene": "supper_dishes",
+   "file": "14-14-day1-commons.js",
+   "day": 1,
+   "cond": "Pflicht"
+  },
+  {
+   "a": "fiona",
+   "b": "maisie",
+   "delta": 1,
+   "why": "Kept her promise from the fire",
+   "scene": "mf_toaster_gift",
+   "file": "43c-freetime-duos.js",
+   "day": 15,
+   "cond": "Zweier-Begegnung"
+  },
+  {
+   "a": "maisie",
+   "b": "fiona",
+   "delta": 1,
+   "why": "Knitted her fireproof sleeves",
+   "scene": "mf_toaster_gift",
+   "file": "43c-freetime-duos.js",
+   "day": 15,
+   "cond": "Zweier-Begegnung"
+  },
+  {
+   "a": "sammy",
+   "b": "ashton",
+   "delta": 1,
+   "why": "Argued with me as if I counted",
+   "scene": "as_season",
+   "file": "43c-freetime-duos.js",
+   "day": 9,
+   "cond": "Zweier-Begegnung, nicht beim Rückzug"
+  }
+ ]
+}

@@ -3,7 +3,7 @@
 // Beim Übertragen: helpers.story (= { world, scenes }) und helpers.data (Personen, Bezeichnungen; siehe data.json) muss der Lader bereitstellen;
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 scene("stern_first", {
   once: true,
   background: "ferry_stern",
@@ -31,9 +31,11 @@ scene("stern_wake", {
       text: "The wake is a long white seam, stitched behind the ship and closing as it goes. Gulls ride the air above it with their wings fixed, barely moving. They watch the water like accountants."
     },
     {
+      when: (s)=>!s.flags["follow_nathan"],
       text: "You stand at the rail with the wind behind you and say nothing to anyone. It is, you realize, the longest you have been quiet since you got on the boat."
     },
-    { think: "Nobody is looking at me. Nobody is waiting for me to do anything." },
+    { when: (s)=>!s.flags["follow_nathan"], think: "Nobody is looking at me. Nobody is waiting for me to do anything." },
+    { when: (s)=>!!s.flags["follow_nathan"], text: "You stand at the rail with the wind behind you. Nathan does the talking for all three of you, which leaves you free to watch the water." },
     { text: "It feels, for a moment, like a gift." },
     { when: (s)=>!(!!!s.flags["found_lenscap"]), jump: "next_2" },
     {
@@ -88,11 +90,6 @@ scene("stern_cage", {
   ]
 });
 
-
-
-
-
-
 scene("bridge_first", {
   once: true,
   background: "ferry_bridge",
@@ -113,7 +110,8 @@ scene("bridge_overlook", {
   steps: [
     { text: "You step back out onto the wing. From up here you can see who is where. A knot of people at the lounge stair. A girl on the stern rail with her feet over the wake." },
     { show: ["nathan", "baylee"] },
-    { text: "A small crowd round a bollard where somebody is waving an arm at the gulls. Nathan, a spiky dot, in motion on the fore deck, talking at a very tall dot." },
+    { text: "A small crowd round a bollard where somebody is waving an arm at the gulls." },
+    { when: (s)=>!s.flags["follow_nathan"], text: "Nathan, a spiky dot, in motion on the fore deck, talking at a very tall dot." },
     { when: (s)=>!(!!s.flags["table_resolved"]), jump: "next_2" },
     {
       text: "The lounge door lets out a ripple of noise, and then another. Whatever was going to happen at the table has happened."
@@ -121,7 +119,7 @@ scene("bridge_overlook", {
     { jump: "end_1" },
     { label: "next_2" },
     {
-      text: "A small dot with a deck box stands at the end of a table. The deck has gone quiet, in the way decks do before something happens."
+      text: "Through the lounge windows, a small figure with a deck box stands at the end of a table. The deck has gone quiet, in the way decks do before something happens."
     },
     { label: "end_1" },
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_5" },
@@ -169,9 +167,9 @@ scene("bridge_binoculars", {
   steps: [
     { text: "The binoculars hang from a hook inside the door. Nobody stops you from borrowing them." },
     {
-      text: "Through the lenses the island becomes sharp and brilliant: the black rim of the crater, the green flanks, a white tower on the south cliff that must be the lighthouse. And, clear as a sketch, a long curve of pale beach with a row of tiny roofs along it. Seven of them. You count."
+      text: "Through the lenses the island becomes sharp and brilliant: the black rim of the crater, the green flanks, a white tower on the south cliff that must be the lighthouse. And, clear as a sketch, a long curve of pale beach with a row of tiny roofs along it. Eight of them. You count."
     },
-    { think: "Bungalow row. Seven roofs. Mine's the last one, probably. Late admission, last bungalow." },
+    { think: "Bungalow row. Eight roofs. One of them's mine, probably the worst one. Late admission." },
     { flag: "saw_commons_roofs" },
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_2" },
     { say: "nathan", text: "\"Me next! Me next!\"", mood: "happy" },
@@ -192,13 +190,22 @@ scene("bridge_list", {
       text: "Thirty-seven names in a tidy column, and then, at the bottom, a thirty-eighth, in ink, squeezed in at a slight angle as if added in a hurry:"
     },
     { text: "*Vance, R. — Wildcard.*" },
-    { think: "Everyone who reads this list knows who the Wildcard is." },
+    { when: (s)=>!!s.flags["ship_knows_wildcard"], think: "Everyone who reads this list knows who the Wildcard is." },
+    { when: (s)=>!s.flags["ship_knows_wildcard"], think: "Everyone who reads this list knows the Wildcard's name. Not many of them know his face. Yet." },
     { flag: "read_passenger_list" },
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_2" },
+    // Nathan weiß es nur, wenn er die Liste schon mit Rowan zusammengebracht hat (Prolog), es ihm gesagt wurde (ferry_nathan) oder es herum ist.
+    { when: (s)=>!(s.flags["nathan_read_list"] || s.flags["ship_knows_wildcard"]), jump: "nathan_unknowing" },
     { say: "nathan", text: "\"That's the list! The one with the ink name! That's YOU!\"", mood: "happy" },
     { when: (s)=>!(!!s.flags["follow_baylee"]), jump: "next_4" },
     { say: "baylee", text: "\"We know.\"" },
     { label: "next_4" },
+    { jump: "end_3" },
+    { label: "nathan_unknowing" },
+    { when: (s)=>!!s.flags["nathan_inked"], say: "nathan", text: "\"That's the list! The one with the ink name! That's —\" He claps both hands over his own mouth. Through the fingers: \"…a very nice list.\"", mood: "happy" },
+    { when: (s)=>!!s.flags["nathan_inked"] && !!s.flags["follow_baylee"], say: "baylee", text: "\"He's holding it.\"" },
+    { when: (s)=>!s.flags["nathan_inked"], say: "nathan", text: "\"That's the list! I've read it four times. The ink one at the bottom, nobody knows who it is! I've got theories. Ask me later, it's a whole thing.\"", mood: "happy" },
+    { when: (s)=>!s.flags["nathan_inked"], think: "He is standing a foot away from Vance, R., and it has not crossed his mind." },
     { label: "end_3" },
     { label: "next_2" },
     { label: "end_1" },

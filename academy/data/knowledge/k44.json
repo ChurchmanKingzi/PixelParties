@@ -178,7 +178,13 @@
    "who": "rowan",
    "cat": "event",
    "deep": false,
-   "text": "After Freya's First Friday he let her pull him into bungalow 2 while she was blind drunk; Hedda stopped him at the door."
+   "text": "After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her torch stopped them, and Trixie said so loudly enough for the whole row to hear."
+  },
+  "rowan_x_ff_door_hedda": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "After Freya's First Friday, Freya (very drunk, and no stranger to him) tried to carry him off into bungalow 2; Hedda met them at the door with a torch and declared the evening over by rota, and Freya fell asleep on the threshold mid-sentence."
   },
   "rowan_x_ff_lectured": {
    "who": "rowan",
@@ -2061,6 +2067,42 @@
    "note": "k44: First Friday, spät (bis etwa 01:30)"
   },
   {
+   "key": "rowan_x_ff_door_hedda",
+   "scene": "ff_door_fail",
+   "file": "55-first-friday.js",
+   "day": 12,
+   "from": "22:50",
+   "to": "01:30",
+   "how": "seen",
+   "learner": "hedda,trixie",
+   "cond": "optional, nur mit freya_slept (Option: sich an der Tür hineinziehen lassen); Trixie kommt mit den Bechern dazu",
+   "note": "k44: First Friday, spät (bis etwa 01:30)"
+  },
+  {
+   "key": "rowan_x_ff_door_hedda",
+   "scene": "ff_door_fail",
+   "file": "55-first-friday.js",
+   "day": 12,
+   "from": "22:50",
+   "to": "01:30",
+   "how": "told",
+   "learner": "freya",
+   "cond": "optional, nur mit freya_slept; Hedda liest ihr am Morgen das Protokoll vor",
+   "note": "k44: First Friday, spät (bis etwa 01:30)"
+  },
+  {
+   "key": "freya_x_the_rule",
+   "scene": "ff_dawn",
+   "file": "55-first-friday.js",
+   "day": 13,
+   "from": "06:30",
+   "to": "08:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "optional, nach ff_door_hedda (Augenzwinkern zur Regel) oder ff_door_fail",
+   "note": "k44: Morgen nach dem First Friday, hinter der Reihe"
+  },
+  {
    "key": "freya_x_make_it_summer",
    "scene": "ff_dawn",
    "file": "55-first-friday.js",
@@ -2131,6 +2173,18 @@
    "learner": "rowan",
    "cond": "optional, je nach Wahl und Stand (siehe Szene)",
    "note": "k44: Morgen nach dem First Friday, hinter der Reihe"
+  },
+  {
+   "key": "freya_x_the_rule",
+   "scene": "talk_freya_week2",
+   "file": "93-talk-g1.js",
+   "day": 13,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "einmal Tag 13–16, nur nach ff_door_fail und ohne ff_dawn",
+   "note": "week2: Folgezeile zur Nacht an der Tür"
   }
  ],
  "rel": [
@@ -2158,7 +2212,7 @@
    "a": "hedda",
    "b": "rowan",
    "delta": -3,
-   "why": "Tried to go in with Freya when she was blind drunk",
+   "why": "Let Freya pull him in when she was too drunk to keep her rule",
    "scene": "ff_door_fail",
    "file": "55-first-friday.js",
    "day": 12,
@@ -2168,11 +2222,21 @@
    "a": "trixie",
    "b": "rowan",
    "delta": -2,
-   "why": "Tried to go in with Freya when she was blind drunk",
+   "why": "Went in with Freya when she couldn't get up the headland",
    "scene": "ff_door_fail",
    "file": "55-first-friday.js",
    "day": 12,
    "cond": "Option: sich an der Tür hineinziehen lassen"
+  },
+  {
+   "a": "hedda",
+   "b": "rowan",
+   "delta": 1,
+   "why": "Called Friday stupid, without a speech",
+   "scene": "talk_hedda_week2",
+   "file": "93-talk-g1.js",
+   "day": 13,
+   "cond": "einmal Tag 13–16, nur nach ff_door_fail, Option: sich knapp entschuldigen"
   }
  ]
 }

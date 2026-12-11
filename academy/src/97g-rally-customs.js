@@ -153,7 +153,7 @@ const OPEN = (s) => RL.open(s, ID);
 const NOT_OPEN = (s) => !OPEN(s);
 scene("rl_customs", { steps: [
   // nicht (mehr) spielbar
-  { when: (s) => RL.has(s, ID), say: "kerensa", text: "\"Pearl marble, issued. Two crates, cleared.\" She does not look up from the scale. \"The ferry has gone. So should you. Pleasantly.\"" },
+  { when: (s) => RL.has(s, ID), say: "kerensa", text: "\"Pearl marble, issued. Two crates, cleared.\" She does not look up from the scale. \"There is no ferry until Wednesday. You, however, may go now. Pleasantly.\"" },
   { when: (s) => !RL.has(s, ID) && RL.on(s) && RL.marbles(s) >= RL.NEED, say: "kerensa", text: "\"Five marbles. Declared and accounted for. The Market Square is expecting you, and I am expecting a parcel.\"" },
   { when: (s) => !RL.has(s, ID) && !RL.on(s), say: "kerensa", text: "\"The cart is locked for the evening. Customs closes on the minute, rally or no rally.\"" },
   { when: NOT_OPEN, end: true },
@@ -179,6 +179,7 @@ scene("rl_customs", { steps: [
   RL.CLOCK(true),
   { fx: "rl:customs" },
   RL.CLOCK(false),
+  { when: Z(z => z.res === "no"), ...RL.MISS(ID) },
   // richtig
   { when: Z(z => z.res === "ok"), say: "kerensa", text: "\"Correct.\" She stamps the ticket once, firmly, like a judge." },
   { when: Z(z => z.res === "ok" && !!z.why), say: "kerensa", text: (s) => SS(s).why },

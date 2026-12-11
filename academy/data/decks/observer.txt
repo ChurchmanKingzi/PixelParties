@@ -1,0 +1,34 @@
+=== PIXEL PARTIES DECK ===
+Name: OP Cosmic Depths
+Cover: Argos, the Eye of the Cosmos
+
+== HEROES ==
+Alice, the Puppeteer Girl
+Argos, the Eye of the Cosmos
+Cooldin, King of Coolness
+
+== MAIN DECK ==
+6x Alchemy
+4x Analyzer from the Cosmic Depths
+4x Cosmic Malfunction
+3x Cute Cheese
+3x Deepsea Idol
+2x Divine Gift of the Guardian
+4x Gatherer from the Cosmic Depths
+2x Gerrymander
+2x Graveyard of Limited Power
+4x Invader from the Cosmic Depths
+6x Leadership
+2x Life-Searcher from the Cosmic Depths
+3x Rain of Arrows
+10x Summoning Magic
+5x The Sacred Jewel
+
+== POTION DECK ==
+2x Acid Vial
+1x Elixir of Immortality
+2x Elixir of Quickness
+2x Magnetic Potion
+1x Resuscitation Potion
+
+== SIDE DECK ==

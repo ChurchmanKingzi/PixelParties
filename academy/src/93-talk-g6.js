@@ -881,7 +881,7 @@ TALK("felix", "classes", [
   TXT("In the Design Lab Felix is inking a card frame with a brush the width of an eyelash, while a girl in pajamas sleeps upright at the next desk, over a cutting mat.", AT6("felix", "lab")),
   SAY("felix", "\"Wren. My designer. She hasn't slept since Sunday. I'm the only one she listens to about it, and only after midnight.\" He lowers his voice. \"First week of classes. The Lab smells of ink and panic. It's my favorite smell.\"", AT6("felix", "lab")),
   { when: AT6("felix", "lab"), ...LEARN("felix_5", "wren_1") },
-  TXT("Felix is on his knees on a backdrop the size of a sail, painting a volcano the color of a bruise. The paint is wet. It will be wet for days.", AT6("felix", "stage")),
+  TXT("Felix is on his knees on a backdrop the size of a sail, painting a volcano in a red he mixed himself and will not name. The paint is wet. It will be wet for days.", AT6("felix", "stage")),
   SAY("felix", "\"The theater club wanted 'dramatic'. I gave them a sunset nobody's ever seen. Gani will light it so it looks deliberate.\"", AT6("felix", "stage")),
   { when: AT6("felix", "stage"), ...LEARN("felix_2", "gani_1") },
   SAY("felix", "\"Lectures, yes. I sit at the back and draw the professor. It's the only way I remember what they said. Prof. Ashdown has the best profile for it. You can draw a whole argument in her eyebrows.\""),
@@ -944,7 +944,7 @@ TALK("gani", "day2", [
   TXT("Gani is flat on his back under a holo-table in the first Trial Dome with a torch between his teeth, counting projector lenses under his breath.", AT6("gani", "domes")),
   TXT("High on the rigging platform at the arena's edge, Gani is running a cue sheet into his headset while Heroes three stories tall flicker on and off over the practice table.", AT6("gani", "arena")),
   TXT("In the Little Theater's booth Gani sits in the dark with the dimmer board glowing in front of him like a small city.", AT6("gani", "booth")),
-  SAY("gani", "\"Yesterday's placements: two domes, twenty tables, all live at once, and not one table dropped. Nobody noticed.\" He sounds deeply satisfied. \"Best show is the one where nobody knows I exist.\""),
+  SAY("gani", "\"Yesterday's placements: two domes, nineteen tables live at once, and not one table dropped. Nobody noticed.\" He sounds deeply satisfied. \"Best show is the one where nobody knows I exist.\""),
   LEARN("gani_want"),
   SAY("gani", "\"Today the domes are open for ranked. Book a table, or play on the Terraces. The Terraces have no holograms, so nobody blames me.\""),
   { choice: [
@@ -1800,7 +1800,7 @@ for (const id of G6) {
     if (k) steps.push({ when: (s) => EP0(s) === e, scene: k });
   });
   steps.push({ end: true });
-  if (own) steps.push({ label: "own" }, ...own, { flag: F }, { time: 5 }, { end: true });
+  if (own) steps.push({ label: "own" }, ...own, { flag: F }, { talk: true, time: 5 }, { end: true });
   scene("talk_" + id + "_tod", { steps });
 }
 })(defineWorld, defineScene);

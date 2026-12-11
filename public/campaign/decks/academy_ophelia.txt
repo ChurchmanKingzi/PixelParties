@@ -1,35 +1,34 @@
 === PIXEL PARTIES DECK ===
 Name: Last Day
-Cover: Kazena, the Storming Rebel
+Cover: Armageddon
 
 == HEROES ==
-Kazena, the Storming Rebel
 Damus, the Prophet of Apocalypse
-Pseudonia, the Skill Devourer
+Tazune, the Angry Hot-Blood
+Tempeste, the Weather Fairy
 
 == MAIN DECK ==
 4x Angry Cheese
 4x Armageddon
-4x Book of Doom
-2x Cactus Creature
+2x Burning Finger
 4x Cloud Pillow
 4x Cute Cheese
-1x Dark Gear
-1x Frolake
-4x Golden Bananas
+2x Frolake
+2x Golden Ladybug
+2x Homerun!
+3x Idol of Crestina
 4x Ifrit
-2x Juice
 4x Magnetic Glove
-2x Noble Mummy Guards
-4x Pure Advantage Camel
-6x Summoning Magic
-2x The Yeeting
-4x Treasure Chest
-4x Wealth
+3x Pinaxolotl
+3x Scavenging Crane
+3x Skull Carpet Bombing
+1x Smug Coin
+3x Snake Race Boat
+4x Summoning Magic
+1x Tool Freezer
+6x Toughness
+1x Treasure Chest
 
 == POTION DECK ==
-2x Cloud in a Bottle
-1x Elixir of Immortality
-2x Magnetic Potion
 
 == SIDE DECK ==

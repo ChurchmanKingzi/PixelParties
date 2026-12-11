@@ -57,7 +57,7 @@
       ["correct", `"I believe," Jessica says gently, "it was the other city." A small smile. "It's a lovely line regardless."`],
       ["catch", `"Anya." Jessica, very quietly, and very nearly smiling: "'Heh.'" She composes herself at once.`, ["spy_family"]]],
     georgie: [
-      ["catch", `"…I know that one." Very quietly. "I watch it with my dad. On the phone. One episode a call."`],
+      ["catch", `"…I know that one." Very quietly. "I watch it with my dad. Same episode, him on the ship. Then his telegram says one line about it."`],
       ["fan", `"There's a dragon in it." Georgie, suddenly certain. "A red one. They cook it." A pause. "…Sorry. I like that one."`, ["dungeon_meshi"]],
       ["catch", `"Sai plays the old opening." Clipped and exact, the table voice. "Hikaru doesn't understand it until the second year." Then, small again: "…Sorry."`, ["hikaru_no_go"]],
       ["catch", `"Frieren keeps the useless spells." Georgie, very softly. "I keep all the cards people give me. It's the same."`, ["frieren"]]],
@@ -169,8 +169,8 @@
       ["groan", `"Do NOT." Hedda, at volume. "That show is a crime against monsters. They have families. Probably."`, ["dungeon_meshi"]],
       ["catch", `"The Ohmu were RIGHT," Hedda says fiercely. "The insects were right the whole time. Nobody ever listens to Nausicaä."`, ["nausicaa"]]],
     tobias: [
-      ["catch", `"Joe." Tobias, quietly. "Ends on a white ash. Only thing I've ever called beautiful." He says nothing else.`, ["ashita_no_joe"]],
-      ["catch", `"Dempsey Roll," Tobias says, dry. "Looks good. Gets you knocked out in real life." A pause. "Still."`, ["hajime_no_ippo"]]],
+      ["catch", `"Joe." Tobias, quietly. "Ends on a white ash. Ain't nothing else I've ever called beautiful." He says nothing else.`, ["ashita_no_joe"]],
+      ["catch", `"Dempsey Roll," Tobias says, dry. "Looks dead good. Gets you knocked out in real life." A pause. "Still."`, ["hajime_no_ippo"]]],
     ed: [
       ["catch", `"Love and peace!" Ed, grinning, two fingers up. "Vash the Stampede, ma'am. Role model."`, ["trigun"]],
       ["fan", `"%S! Oh, I LOVE that one!" Ed leans right in. "Is there a map? There's always a map."`],

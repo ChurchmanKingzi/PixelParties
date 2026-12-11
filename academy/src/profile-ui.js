@@ -106,11 +106,11 @@
     ['georgie_bench_promise', null, () => 'You will sit at the side for ' + nm('georgie') + "'s placement duel, not at the front."],
     ['mikoto_owed_nickname', null, () => 'You owe ' + nm('mikoto') + ' a nickname. He has a page for it.'],
     ['pippa_owes_portrait', null, () => nm('pippa', 1) + ' owes you a portrait of herself, on the island. You said you would hold her to it.'],
-    ['pippa_photo_promised', null, () => nm('pippa', 1) + ' promised you a good photograph by the end of the week.'],
+    ['pippa_photo_promised', 'pippa_photo_given', () => nm('pippa', 1) + ' promised you a good photograph by the end of the week.'],
     ['eberhart_shuffle_owed', null, () => nm('eberhart', 1) + ' will ask you about the shuffle: tomorrow, after supper.'],
     ['jessica_game_promised', null, () => nm('jessica', 1) + ' will send you a time and a place for a game, in writing. Be punctual.'],
     ['gideon_invited', null, () => 'You invited ' + nm('gideon') + ' to the cove. He is considering it.'],
-    ['hana_checked_print', null, () => 'Sleeves by Friday, Ms Kirishima says. It is not a penalty. It is a forecast.'],
+    ['hana_checked_print', null, () => 'Sleeves by Friday, Ms. Kirishima says. It is not a penalty. It is a forecast.'],
   ];
   // ── Was heute noch ansteht (Ereignisse mit Uhrzeit) ──
   const COMING = { ferry_arrival: 'The ferry ties up at the pier (10:40).', placement_call: 'Placement duels for the Commons, three rounds, Trial Domes (13:30).', supper_call: 'Supper with the whole Commons, bungalow 1 (18:00).' };
@@ -132,7 +132,7 @@
     h += '<div class="hh">REPUTATION</div><div><b>' + esc(rep.name) + '</b> · ' + rep.score + '/100</div><div class="bar"><i style="width:' + rep.score + '%"></i></div><div class="note">' + esc(rep.text) + '</div>';
     h += rep.deeds.map(x => '<div class="pf-li">' + esc(sub(x.text)) + '</div>').join('');
     h += '<div class="note">You know ' + (rep.ids.length === 1 ? 'one person' : rep.ids.length + ' people') + ' by name' + (friends.length ? '; ' + friends.length + ' of them count you as a friend' : '') + '.'
-      + (warm.length && affection(warm[0]) > 25 ? ' Warmest towards you: ' + warm.filter(id => affection(id) > 25).map(id => esc(nm(id))).join(', ') + '.' : '') + '</div>';
+      + (warm.length && affection(warm[0]) > 25 ? ' Warmest toward you: ' + warm.filter(id => affection(id) > 25).map(id => esc(nm(id))).join(', ') + '.' : '') + '</div>';
     h += '<div class="hh">CARDS AND DUELS</div><div>Deck: <b>' + esc(d.name || 'Gather That Storm!') + '</b> · ' + d.heroes + ' Heroes, ' + d.main + ' in the main deck' + (d.potions ? ', ' + d.potions + ' Potions' : '') + (d.allCommon ? ' · Common throughout' : '') + '</div>';
     h += '<div>Collection: ' + uniq + ' different cards, ' + copies + ' copies</div>';
     h += '<div>' + (duels.length ? 'Games on a real table: ' + duels.length + ' (' + won + ' won, ' + lost + ' lost)' : 'You have never played on a real table. Not yet.') + '</div>';
@@ -156,7 +156,7 @@
   document.head.append(st);
   const btn = document.createElement('button'); btn.className = 'sm'; btn.id = 'bMe'; btn.onclick = openProfile;
   const people = $('bPeople'); people.parentNode.insertBefore(btn, people);
-  const label = () => { btn.textContent = (S && PN()) || 'Rowan'; };
+  const label = () => { btn.textContent = (S && PN()) || 'Roman'; };
   // der Knopf trägt den Vornamen: bei jedem Neuzeichnen der Kopfleiste nachziehen (auch gleich nach dem Brief mit der Namenswahl)
   const baseTop = window.renderTop;
   window.renderTop = function () { const r = baseTop.apply(this, arguments); label(); return r; };

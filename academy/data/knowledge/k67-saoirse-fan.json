@@ -1,0 +1,100 @@
+{
+ "facts": {
+  "saoirse_x_rowan_fan": {
+   "who": "saoirse",
+   "cat": "opinion",
+   "deep": false,
+   "text": "Since the first game she played against the Wildcard she has rated him out loud to anyone who will listen, the team first: she praises the line he played, never the result, never pretends to be impartial and never flatters."
+  },
+  "saoirse_x_phones_lilia": {
+   "who": "saoirse",
+   "cat": "habit",
+   "deep": false,
+   "text": "Every evening of the captain's tour she phones Lilia on the mainland from the end of the boathouse slip, where there is one bar of signal, and tells her about the Wildcard's games."
+  },
+  "rowan_x_played_saoirse": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He played Saoirse Flynn, the school's number two, in his first weeks on the island; she has talked about his game ever since."
+  },
+  "kenji_x_tapes_rowan": {
+   "who": "kenji",
+   "cat": "event",
+   "deep": false,
+   "text": "Kenji tapes the domes as a matter of course; at Saoirse's asking he cut the Wildcard's games and sent them to the mainland with the captain's post."
+  }
+ },
+ "sources": [
+  {
+   "key": "saoirse_x_rowan_fan",
+   "scene": "sfan_verdict",
+   "file": "55f-saoirse-fan.js",
+   "day": 2,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Nach dem ersten Spiel gegen sie (sfan_spark: Bootshaus ab Tag 2, Arena ab Tag 3, Ersatz in den Commons ab Tag 4; oder sfan_after nach einem Freetime-Duell); Flag saoirse_fan",
+   "note": "k67: Saoirse als Rowans Fan (Spielgestalter 9.12.2026, Bibel saoirse.rowanFan)"
+  },
+  {
+   "key": "saoirse_x_rowan_fan",
+   "scene": "sfan_team",
+   "file": "55f-saoirse-fan.js",
+   "day": 3,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Training, Rowan auf den Rängen, ab dem Tag nach dem Funken bis Tag 18 werktags: sie schwärmt vor dem Team; Dom, Kenji, Willas, Priya und Rox hören es (WITNESS)",
+   "note": "k67: Saoirse als Rowans Fan (Spielgestalter 9.12.2026, Bibel saoirse.rowanFan)"
+  },
+  {
+   "key": "rowan_x_played_saoirse",
+   "scene": "sfan_verdict",
+   "file": "55f-saoirse-fan.js",
+   "day": 2,
+   "how": "seen",
+   "learner": "rowan,saoirse",
+   "cond": "Funke (WITNESS saoirse, rowan); in der Arena-Fassung sehen es Rox, Dom, Kenji, Willas und Priya; Text je nach Ausgang (STORY.factText)",
+   "note": "k67: Saoirse als Rowans Fan (Spielgestalter 9.12.2026, Bibel saoirse.rowanFan)"
+  },
+  {
+   "key": "saoirse_x_phones_lilia",
+   "scene": "sfan_phone",
+   "file": "55f-saoirse-fan.js",
+   "day": 8,
+   "how": "overheard",
+   "learner": "rowan",
+   "cond": "Bootshaus Tag 8–20, 20:00–22:45, mit saoirse_fan: Ende der Slipanlage, nur ihre Seite hörbar",
+   "note": "k67: Saoirse als Rowans Fan (Spielgestalter 9.12.2026, Bibel saoirse.rowanFan)"
+  },
+  {
+   "key": "saoirse_x_phones_lilia",
+   "scene": "sfan_phone_shore",
+   "file": "55f-saoirse-fan.js",
+   "day": 13,
+   "how": "overheard",
+   "learner": "rowan",
+   "cond": "Ersatz am Strand der Commons, Tag 13–18, 21:00–22:40, wenn sfan_phone fehlt",
+   "note": "k67: Saoirse als Rowans Fan (Spielgestalter 9.12.2026, Bibel saoirse.rowanFan)"
+  },
+  {
+   "key": "kenji_x_tapes_rowan",
+   "scene": "sfan_team",
+   "file": "55f-saoirse-fan.js",
+   "day": 3,
+   "how": "overheard",
+   "learner": "rowan",
+   "cond": "Kenji: \"Already cut. It goes over with the captain's post.\"",
+   "note": "k67: Saoirse als Rowans Fan (Spielgestalter 9.12.2026, Bibel saoirse.rowanFan)"
+  },
+  {
+   "key": "kenji_x_tapes_rowan",
+   "scene": "talk_kenji_week2",
+   "file": "93-talk-g5.js",
+   "day": 3,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Smalltalk SMALL5.kenji mit saoirse_fan",
+   "note": "k67: Saoirse als Rowans Fan (Spielgestalter 9.12.2026, Bibel saoirse.rowanFan)"
+  }
+ ]
+}

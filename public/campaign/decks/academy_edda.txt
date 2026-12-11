@@ -1,36 +1,34 @@
 === PIXEL PARTIES DECK ===
 Name: Royal Jelly
-Cover: Enigma, the Seller of Secrets
+Cover: Sparkfly Queen
 
 == HEROES ==
-Enigma, the Seller of Secrets
-Lilly, the Charming Infiltrator
-Alice, the Puppeteer Girl
+Barker, the Monster Tamer
+Ingo, Investor of Evil
+Bubbles, the Bouncy Bunny
 
 == MAIN DECK ==
-2x Aggressive Town Guard
-4x Booby Trap
+3x Bomblebee
+3x Book of Doom
 4x Cute Cheese
-2x Dark Gear
-4x Deepsea Idol
-1x Divine Gift of Fire
-2x Fireshield
+1x Divine Gift of the Guardian
+2x Drill Sergeant
 4x Hive's Crown
-1x Initiation Ritual
-3x Juice
-4x Performance
-4x Ska Harpyformer
+4x Lamenting Knight
+2x Magnetic Glove
+4x Moonlight Butterfly
+2x Psychic Scout
 4x Sparkfly Architect
 4x Sparkfly Attendant
-4x Sparkfly Queen
+2x Sparkfly Queen
 4x Sparkfly Worker
-5x Summoning Magic
-4x Treasure Chest
+2x Summoning Circle
+4x Summoning Magic
+2x Time Bomblebee
+3x Toughness
+3x Wheels
+3x Wise Village Elder
 
 == POTION DECK ==
-2x Elixir of Quickness
-2x Magnetic Potion
-2x Monster in a Bottle
-1x Resuscitation Potion
 
 == SIDE DECK ==

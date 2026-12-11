@@ -32,6 +32,9 @@ if (!RL || !RL.station) return;
 //     Rallye-Deck selbst das schwerere alte Stapellauf-Deck (Werkstattdeck + Acid Vial/Elixir of Strength) 4 Züge in 83 % — die
 //     Regeln tragen die Überlegenheit, nicht die Deckstärke (Spielgestalter 7.12.2026). Die CPU nutzt die Zusatz-Action in jeder
 //     Action Phase (gemessen: 169 von 169), seit _cpu.js den zweiten Platz `_bonusMainActions` in der Combo-Schleife kennt.
+//   ACHTUNG 10.12.2026: Dunstan hat seitdem ein eigenes Werkstattdeck (Layn/Kit/Heinz statt der Kopie von „Steam Dwarf Mines“).
+//     Stichprobe danach (Zusatz-Action, Anzug, Siege Crew, beide CPU): Rowan überlebt 8 von 11 (alte Liste in derselben Messung 3 von 3);
+//     die 44 % oben sind damit überholt, eine Messung mit 48 Versuchen steht aus. HOLD_N = 4 bleibt bis dahin.
 const RACE_X = 5, HOLD_N = 4;
 const sst = (s, id) => RL.sst(s, id);
 const FL = (s) => s.flags || {};
@@ -77,7 +80,7 @@ const raceDuel = () => RL.DUEL({ duel: "rl_race", opponent: "abel", deckId: "rl_
     ...RL.PICK({ prompt: "Captain Stroud fans three cards out like a winning hand of cribbage." }),
     RL.TOKENS(2, "Captain Stroud's race purse"),
     { say: "abel", text: "\"Off you go. And mind the step!\"" }],
-  onLose: [LAST("race"),
+  onLose: [LAST("race"), { when: (s) => !last(s, "race").err, ...RL.MISS("race") },
     { when: (s) => last(s, "race").won, text: (s) => "You win. Captain Stroud looks at the stopwatch, then at you, then at the stopwatch. Your " + ord(last(s, "race").turns || RACE_X + 1) + " turn." },
     { when: (s) => last(s, "race").won, say: "abel", text: "\"Won, yes. Won late. A race boat that gets there tomorrow is a fishing boat.\"" },
     { when: (s) => last(s, "race").won, say: "ashton", text: "\"Victorious and tardy. Charming, Vance, but the sheet doesn't take charm.\"" },
@@ -97,7 +100,7 @@ scene("rl_race", { background: "harbor", steps: [
   // ── Erster Besuch ──
   { text: "At the very end of the jetty, where the planks smell of tar and old rope, a man in a bowler hat sits on a folding chair with a stopwatch on a string. Behind him a row of little painted boats bobs on the line: a whale, a crocodile, a frog, a snake." },
   { when: (s) => !FL(s).met_abel, text: "It takes you a second without the ship around him: the captain of the ferry that brought you over." },
-  { say: "abel", text: "\"Thirty-eight off my boat on Sunday, and here come three of them. Team sheet? Good. Hold it out of the spray.\"" },
+  { say: "abel", text: "\"Thirty-eight off my boat yesterday, and here come three of them. Team sheet? Good. Hold it out of the spray.\"" },
   { when: (s) => !FL(s).met_abel, say: "abel", alias: "The captain", text: "\"Captain Abel Stroud. Of the Second Chance. You won't remember; everybody's green on the crossing.\"" },
   { when: (s) => !FL(s).met_abel, ...MET("abel", "Captain Abel Stroud") },
   { say: "abel", text: "\"Harbor Race. I play one game a year with my race boats, and this is the day. Rally day.\"" },
@@ -153,7 +156,7 @@ const holdDuel = () => RL.DUEL({ duel: "rl_hold", opponent: "dunstan", opponentN
     ...RL.PICK({ prompt: "Dunstan lays three cards on the trestle, squared up like planks." }),
     RL.TOKENS(3, "Dunstan's launch money, in a tin that smells of linseed"),
     { say: "dunstan", text: "\"Go on. She's got twelve years of waiting in her. She can wait for you as well.\"" }],
-  onLose: [LAST("hold"),
+  onLose: [LAST("hold"), { when: (s) => !last(s, "hold").err, ...RL.MISS("hold") },
     { when: (s) => !last(s, "hold").err, text: (s) => "Your last Hero goes under on your " + ord(Math.max(1, last(s, "hold").turns || 1)) + " turn. Dunstan does not gloat. He sweeps the cards together and taps them square on the trestle." },
     { say: "dunstan", text: (s) => (last(s, "hold").turns || 0) >= HOLD_N - 1 ? "\"Close. Wet in the heart still. Come back when you're dry.\"" : "\"Sank like a sandwich pretending to be a tree.\" He doesn't explain that. \"Again, when you're ready.\"" },
     { when: (s) => (sst(s, "hold").tries || 0) === 1, say: "ashton", text: "\"Defending was never your strength, Vance. Or was it? I wasn't watching closely. I was watching me in the window.\"" },

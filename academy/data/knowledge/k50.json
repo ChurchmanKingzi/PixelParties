@@ -373,18 +373,6 @@
    "learner": "rowan",
    "cond": "mit viktor_trust, Viktor rudert mit",
    "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
-  },
-  {
-   "key": "vicar_x_wont_say_hale",
-   "scene": "umb_hearing",
-   "file": "59-arc1-door.js",
-   "day": 9,
-   "from": "08:30",
-   "to": "12:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "Anhörung nach umb_caught",
-   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
   }
  ],
  "rel": []

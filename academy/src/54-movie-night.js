@@ -42,6 +42,10 @@ const WH = (cond, step) => Object.assign({}, step, { when: cond });
 const ME = (t) => ({ say: "rowan", text: t });
 const AND = (...f) => (s) => f.every(g => g(s));
 const NOT = (f) => (s) => !f(s);
+// Romanze aus Akt 1 (42b-romance-route.js, Mixer-Date Tag 5): mit wem Rowan geht
+const ROUTE = (id) => (s) => !!(STORY.romance && STORY.romance.route(s) === id);
+// Hat Rowan Pippa schon mit ihrer eigenen Kamera fotografiert (Ankunft/Freetime, Truth or Dare, Mixer-Date)?
+const PIPPA_SHOT = (s) => !!s.flags.pippa_photographed || !!s.flags.tod_pippa_photo || !!s.flags.date_pippa_photo;
 const SEATS = ["marit", "inya", "pippa", "tomi", "bex"];
 const TO = (m) => ({ run: (s) => { if (s.minutes < m) s.minutes = m; } });   // Uhr mindestens auf m (Film läuft nach Plan, auch bei spätem Kommen)
 const NAME = { marit: "Marit", inya: "Inya", pippa: "Pippa", tomi: "Tomi", bex: "Bex" };
@@ -190,11 +194,11 @@ scene("mn_arrive", {
 
 // ───────────────────────── Vor dem Licht-aus: Gespräche und Platzwahl ─────────────────────────
 // Gemeinsame Abschlusswahl jeder Platz-Figur: hinsetzen, weiter umsehen, oder (mit Platz) auf das Licht warten
-const SIT = (id, text, steps) => ({ text, when: (s) => !SEAT(s), steps: [{ set: { mn_seat: id } }, ...(steps || []), { time: 2 },
+const SIT = (id, text, steps) => ({ text, when: (s) => !SEAT(s), steps: [{ set: { mn_seat: id } }, ...(steps || []), { talk: true, time: 2 },
   { choice: [{ text: "Settle in and wait for the lights.", steps: [{ scene: "mn_film" }] }, { text: "Stretch your legs till the lights go down.", steps: [] }] }] });
 const WAIT = { text: "Settle in and wait for the lights.", when: (s) => !!SEAT(s), steps: [{ scene: "mn_film" }] };
-const LOOK = { text: "Look around a bit first.", when: (s) => !SEAT(s), steps: [{ time: 1 }] };
-const STAY = { text: "\"See you after.\"", when: (s) => !!SEAT(s), steps: [ME("\"See you after.\""), { time: 1 }] };
+const LOOK = { text: "Look around a bit first.", when: (s) => !SEAT(s), steps: [{ talk: true, time: 1 }] };
+const STAY = { text: "\"See you after.\"", when: (s) => !!SEAT(s), steps: [ME("\"See you after.\""), { talk: true, time: 1 }] };
 const SEATED_ELSEWHERE = (id) => ({ when: (s) => !!SEAT(s) && SEAT(s) !== id && SEAT(s) !== "alone",
   text: (s) => "You've already got a place, next to " + (SEAT(s) === "bex" ? "the projector" : SEAT(s) === "tomi" ? "the popcorn box" : "[[" + SEAT(s) + "|somebody]]") + "." });
 
@@ -214,6 +218,7 @@ scene("mn_p_marit", {
     { when: (s) => !!SEAT(s), ...SAY("marit", "\"Wave if anything good happens! I'll be facing the wrong way half the time, for the *room*.\"") },
     { when: (s) => !SEAT(s), ...SAY("marit", "\"The front is where the *weather* is. The light comes down over your head like a lighthouse. Sit with me and you'll hear every line twice.\"") },
     { when: (s) => !SEAT(s), text: "She pats the floor on her other side, not the empty cushion." },
+    { when: (s) => !SEAT(s) && ROUTE("marit")(s), ...SAY("marit", "\"I didn't save you the cushion.\" Ordinary, and quick. \"I saved you the floor. It's the better seat. Ask anyone who came down a dune with me.\"") },
     { choice: [
       SIT("marit", "Sit at the front with Marit.", [{ text: "You sit down on her other side. The empty cushion stays empty; she straightens it once, without looking at it." }]),
       { text: "\"Whose is the other cushion?\"", when: (s) => !s.flags.mn_marit_cushion_asked, steps: [
@@ -241,7 +246,10 @@ scene("mn_p_inya", {
     WH(MT("inya"), SAY("inya", "\"I haven't saved anything for anybody, before you ask.\"")),
     WH(UN("inya"), SAY("inya", "\"Inya. Bungalow three. I haven't saved anything for anybody, before you ask.\"")),
     MET("inya", "Inya Bell"),
+    WH(ROUTE("inya"), { text: "She has. On the cushion beside her lies her notebook, and on the notebook, in capitals, it says TAKEN." }),
+    WH((s) => KNOWS(s, "inya_x_plush_rabbit"), { text: "The plush rabbit from the Night Market is wedged into the corner of the sofa, ears up, keeping watch. Nobody mentions it." }),
     SAY("inya", "\"Livvie says I'm not allowed to play ranked on a Thursday until I've watched one whole film. So.\" She looks at the screen as if it owes her money. \"One whole film.\""),
+    WH((s) => !!s.flags.nm_bet_inya, SAY("inya", "\"Tomi says you made ten off me at the rings.\" A beat. \"Good. I'd have backed me too.\"")),
     { label: "again" },
     { when: (s) => SEAT(s) === "inya", jump: "mine" },
     SEATED_ELSEWHERE("inya"),
@@ -266,9 +274,12 @@ scene("mn_p_pippa", {
     WH(MT("pippa"), SAY("pippa", "\"Oh, hello.\" She goes faintly pink and then pretends that is the light.")),
     WH(UN("pippa"), SAY("pippa", "\"Pippa. Rare Hall. Photo club. Hello.\" She lifts the camera an inch, as if introducing it too.")),
     MET("pippa", "Pippa Lund"),
-    WH((s) => !!s.flags.tod_named_pippa || !!s.flags.tod_kissed_pippa, { text: "Since Fiona's fire, she has been completely normal about you. Completely. She checks the lens cap twice." }),
+    WH((s) => !ROUTE("pippa")(s) && (!!s.flags.tod_named_pippa || !!s.flags.tod_kissed_pippa), { text: "Since Fiona's fire, she has been completely normal about you. Completely. She checks the lens cap twice." }),
+    WH(ROUTE("pippa"), { text: "Six days since the mixer, and she still goes pink when you come over. She checks the lens cap twice, and moves along to make room before you have asked." }),
     SAY("pippa", "\"I sit by the wall at films. You can see everybody's faces in the light off the screen. Nobody poses in the dark.\""),
     LEARN("pippa_dislike_2"),
+    // Georgie (Spielgestalter 9.12.2026, Bibel HOSTS.pippa.victims): Pippa sorgt auch an diesem Abend für sie
+    WH(MT("georgie"), SAY("pippa", "\"Georgie wanted to come. It's lights-out at eight in the Tower, so I've promised her the whole plot tomorrow. In order. She'll check.\"")),
     { label: "again" },
     { when: (s) => SEAT(s) === "pippa", jump: "mine" },
     SEATED_ELSEWHERE("pippa"),
@@ -306,6 +317,7 @@ scene("mn_p_tomi", {
       { text: "\"What are you running a book on tonight?\"", when: (s) => s.vars.mn_bet == null && !s.flags.mn_film_done, steps: [
         ME("\"What are you running a book on tonight?\""),
         SAY("tomi", "\"One market. The girl with the bows narrates. Somebody throws a cushion. Question is when.\" He shows you a page in pencil. \"Before the ship clears the harbor: two to one. After: you put ten, you get fifteen back. Short odds. Everybody knows how this goes.\""),
+        WH((s) => !!s.flags.nm_bet_inya, SAY("tomi", "\"You took Bell at evens at the rings and walked off with twenty. I remember who's lucky.\" He licks the pencil. \"I adjust.\"")),
         LEARN("tomi_2"),
         { choice: [
           { text: "Ten on \"before\".", when: (s) => (s.coins || 0) >= 10, steps: [ME("\"Ten on before.\""), { coins: -10 }, { set: { mn_bet: 1 } },
@@ -367,7 +379,8 @@ scene("mn_bg_sf", {
     { text: "On the back sofa, in the darkest corner of a dark room, Fiona and Sammy sit side by side in black, like two crows that have come to see a play." },
     SAY("fiona", "\"Sammy is here to study the villain.\" Low and slow. \"Every pirate film has a man in a long coat who is far more interesting than the hero.\""),
     SAY("sammy", "\"I'm studying the coat.\" Then, quickly, in his ordinary voice: \"And the villain.\""),
-    { when: (s) => SFS(s) >= 3, ...SAY("fiona", "\"He defended mine at the board this morning. The coat. The least I can do is find him a better one to admire.\"") },
+    { when: (s) => !!s.flags.sf_lesson_glad, ...SAY("fiona", "\"He has also learned to look glad.\" A pause. \"It is his best trick. Do not tell him I said so.\"") },
+    { when: ROUTE("fiona"), text: "Then she inclines her head to you, a quarter of an inch. Sammy sees it, and studies the blank screen very hard." },
     { time: 1 }
   ]
 });
@@ -452,6 +465,7 @@ scene("mn_film", {
     { when: (s) => !s.flags.mn_cushion_rowan, text: (s) => (s.flags.mn_fed_line ? "[[marit|The girl with the bows]] is on to the parrot's backstory" : "[[marit|The girl with the bows]] is on to the heroine's hat") + " when a cushion comes out of the dark from the direction of the green sofa and hits her squarely in the back of the head." },
     { when: (s) => !s.flags.mn_cushion_rowan, ...SAY("marit", "\"*Slain,*\" she says, muffled, from the floor. \"By my own *public.*\" And, as promised by the flyer and the calendar, she is silenced.") },
     WH((s) => !s.flags.mn_cushion_rowan && ON("inya")(s), { text: "Beside you Inya lowers her throwing arm and looks at the screen as if nothing has happened." }),
+    WH((s) => !s.flags.mn_cushion_rowan && ON("inya")(s) && !!s.flags.nm_rings, SAY("inya", "\"Wrist.\" Without looking at you. \"Not shoulder. I told you at the rings.\"")),
     WH((s) => !s.flags.mn_cushion_rowan, LEARN("inya_x_cushion_thrower")),
     // Tomis Buch: Ergebnis steht fest (wird bei den Lichtern ausgezahlt)
     { when: (s) => s.vars.mn_bet === 1 && !!s.flags.mn_cushion_rowan, run: (s) => { s.flags.mn_bet_void = true; } },
@@ -474,7 +488,9 @@ scene("mn_film", {
     SAY("bex", "\"Pattern blue. Everybody stay in your seats.\""),
     // Die Einzige im Raum, die Bex' Evangelion-Anspielung erkennt: Inya (Bibel inya_7, aufgewachsen in Hotels bei Turnieren und Conventions)
     { show: "inya" },
-    SAY("inya", "\"Pattern blue's an Angel.\" Flat, from the green sofa. \"That's worse.\" And, to nobody: \"Grew up in convention hotels. Nothing else on.\""),
+    WH((s) => !KNOWS(s, "inya_7"), SAY("inya", "\"Pattern blue's an Angel.\" Flat, from the green sofa. \"That's worse.\" And, to nobody: \"Grew up in convention hotels. Nothing else on.\"")),
+    WH((s) => KNOWS(s, "inya_7"), SAY("inya", "\"Pattern blue's an Angel.\" Flat, from the green sofa. \"That's worse.\"")),
+    WH((s) => KNOWS(s, "inya_7"), { text: "Hotels near conventions, she said at Fiona's fire, a tutor and a suitcase. You suspect there was not much else on the television." }),
     LEARN("inya_7"),
     { show: "bex" },
     SAY("bex", "\"Somebody in this room was raised RIGHT.\" Delighted, into the dark. \"Green sofa, see me after. You've got a segment.\""),
@@ -553,10 +569,11 @@ scene("mn_dark_marit", {
     { text: "After the cushion, Marit is quiet. It is the loudest quiet you have ever sat next to." },
     { text: "She lasts four minutes. You can see her lips move in the light from the screen, saying the lines a half-second before the actors, and her hands are restless on her knees, as if the silence were something she had to hold up." },
     LEARN("marit_x_cant_stand_quiet"),
-    { when: (s) => KNOWS(s, "marit_x_shared_quiet") || AF(s, "marit") >= 4, jump: "close" },
+    { when: (s) => KNOWS(s, "marit_x_shared_quiet") || AF(s, "marit") >= 4 || ROUTE("marit")(s), jump: "close" },
     { choice: [
       { text: "Whisper commentary with her, very low.", steps: [
-        ME("\"The captain's going to betray the cook,\" you whisper. \"Look at his eyebrows.\""),
+        { text: "You lean over and whisper." },
+        ME("\"The captain's going to betray the cook. Look at his eyebrows.\""),
         { text: "She turns her head. In the gray light her grin is enormous." },
         SAY("marit", "\"His eyebrows have been *plotting* since the first reel.\" A whisper, but a stage whisper, and then, catching herself, a real one: \"Thank you. I was going to burst.\""),
         AFF("marit", 1, "Whispered along with her in the dark"),
@@ -585,7 +602,8 @@ scene("mn_dark_marit", {
     { label: "close" },
     { text: "You don't say anything; you just lean a little, so that your shoulder is there. Her hands stop moving." },
     WH((s) => KNOWS(s, "marit_x_shared_quiet"), SAY("marit", "\"You remembered,\" she whispers, in the ordinary voice. \"Quiet's easier with people in it.\"")),
-    WH((s) => !KNOWS(s, "marit_x_shared_quiet"), SAY("marit", "\"Quiet's easier with people in it,\" she whispers, in a voice you've hardly heard her use: quick, dry, ordinary. \"Don't tell anyone. I've a reputation.\"")),
+    WH((s) => !KNOWS(s, "marit_x_shared_quiet") && ROUTE("marit")(s), SAY("marit", "\"Like the mixer,\" she whispers, in the ordinary voice. \"When it went quiet. It's easier with you in it. I'm keeping that.\"")),
+    WH((s) => !KNOWS(s, "marit_x_shared_quiet") && !ROUTE("marit")(s), SAY("marit", "\"Quiet's easier with people in it,\" she whispers, in a voice you've hardly heard her use: quick, dry, ordinary. \"Don't tell anyone. I've a reputation.\"")),
     LEARN("marit_x_shared_quiet", "marit_x_real_voice"),
     AFF("marit", 2, "Shared the quiet with her"),
     { flag: "mn_marit_quiet" },
@@ -613,7 +631,7 @@ scene("mn_dark_marit", {
     ] },
     { label: "end" },
     // nur, wenn es schon Nähe gibt: der Kopf auf der Schulter (nichts wird erzwungen)
-    { when: (s) => !s.flags.mn_marit_toomuch && (AF(s, "marit") >= 6 || !!s.flags.tod_kissed_marit || !!s.flags.tod_named_marit), jump: "shoulder" },
+    { when: (s) => !s.flags.mn_marit_toomuch && (AF(s, "marit") >= 6 || !!s.flags.tod_kissed_marit || !!s.flags.tod_named_marit || ROUTE("marit")(s)), jump: "shoulder" },
     { end: true },
     { label: "shoulder" },
     { text: "At the sad part, where the old cook goes down with the galley, she leans sideways until her head is on your shoulder. The orange bows tickle your ear. She does not say anything at all." },
@@ -638,7 +656,14 @@ scene("mn_dark_inya", {
     { text: "On screen it is night. The cook's boy goes over the side in a storm and the camera goes down with him: black water, bubbles, a hand reaching up toward a light that is moving away." },
     { text: "The room laughs, because the storm is a man with a hose. Inya doesn't. She has stopped chewing. Both hands have closed on the deck box in her lap, and she is looking at the arm of the sofa instead of the screen." },
     LEARN("inya_x_grips_deckbox"),
+    // Weiß Rowan schon von ihrer Angst vor tiefem Wasser (inya_5, meist aus Truth or Dare: tod_inya_sea), erzählt sie es nicht neu.
+    WH((s) => KNOWS(s, "inya_5"), { think: "Deep water. She told me. It doesn't stop being true because it's a man with a hose." }),
     { choice: [
+      { text: "Put your sleeve where she can reach it.", when: (s) => !!s.flags.tod_inya_sea, steps: [
+        { text: "You do not look at her. You just put your arm along the sofa between you, sleeve first, the way it was at the black water past the rocks." },
+        { text: "After a second a hand finds the cuff and takes a fistful of it, exactly as it did then." },
+        SAY("inya", "\"Is he out yet?\" Very low, to the sofa arm.")
+      ], goto: "out" },
       { text: "Say nothing. Stay where she can feel you're there.", steps: [
         { text: "You don't look at her. You keep watching, and you don't move away." },
         SAY("inya", "\"Is he out yet?\" Very low, to the sofa arm.")
@@ -646,10 +671,10 @@ scene("mn_dark_inya", {
       { text: "\"Want me to tell you when it's over?\"", steps: [
         ME("\"Want me to tell you when it's over?\""),
         { text: "For a second she bristles. Then she sees you asked, and didn't decide for her." },
-        SAY("inya", "\"...Yes.\""),
+        SAY("inya", "\"…Yes.\""),
         LEARN("inya_x_be_asked")
       ], goto: "out" },
-      { text: "\"Scared of a man with a hose?\"", hint: "Tease", steps: [
+      { text: "\"Scared of a man with a hose?\"", hint: "Tease", when: (s) => !KNOWS(s, "inya_5"), steps: [
         ME("\"Scared of a man with a hose?\""),
         { text: "She looks at the screen again at once, chin up, deck box white-knuckled." },
         SAY("inya", "\"Rude.\" Then nothing for ten minutes."),
@@ -672,9 +697,16 @@ scene("mn_dark_inya", {
     { end: true },
     { label: "tell" },
     { text: "A minute later, eyes on the screen:" },
+    { when: (s) => KNOWS(s, "inya_5"), jump: "known" },
     SAY("inya", "\"I don't do deep water. That's the whole sentence.\" A beat. \"If you put it on a list, I'll know.\""),
     LEARN("inya_5"),
     NOTE("inya", "Doesn't do deep water. 'That's the whole sentence.' Told you in the dark at movie night."),
+    AFF("inya", 2, "Didn't make a thing of it"),
+    { flag: "mn_inya_overboard" },
+    { end: true },
+    { label: "known" },
+    WH((s) => !!s.flags.tod_inya_sea, SAY("inya", "\"You knew. From the rocks.\" A beat. \"You didn't say. Rule one counts in the dark too.\"")),
+    WH((s) => !s.flags.tod_inya_sea, SAY("inya", "\"You knew already.\" A beat. \"You didn't say. Good. Keep not saying.\"")),
     AFF("inya", 2, "Didn't make a thing of it"),
     { flag: "mn_inya_overboard" }
   ]
@@ -705,10 +737,12 @@ scene("mn_dark_pippa", {
       { text: "\"Only if I get to take one of you.\"", when: (s) => AF(s, "pippa") >= 5 || !!s.flags.tod_named_pippa || !!s.flags.tod_kissed_pippa || KNOWS(s, "pippa_x_golden_hour_date") || !!s.flags.tod_pippa_photo, steps: [
         ME("\"Only if I get to take one of you.\""),
         { text: "She goes completely still, which for Pippa is a very loud thing to do." },
-        SAY("pippa", "\"Of me?\" A whisper. \"Nobody ever —\" She stops. Then, before she can change her mind, she lifts the strap over her head and puts the camera in your hands. It is heavier than it looks, and warm."),
+        WH(NOT(PIPPA_SHOT), SAY("pippa", "\"Of me?\" A whisper. \"Nobody ever —\" She stops. Then, before she can change her mind, she lifts the strap over her head and puts the camera in your hands. It is heavier than it looks, and warm.")),
+        WH(PIPPA_SHOT, SAY("pippa", "\"Of me? Again?\" A whisper. \"You're making a habit of it.\" Then, before she can change her mind, she lifts the strap over her head and puts the camera in your hands.")),
         SAY("pippa", "\"Breathe out. Hold it. Count four. Don't look at me while you count, look at the picture.\""),
         { text: "You breathe out. In the viewfinder she is gray and silver, looking at the screen, freckles gone to shadow, trying very hard not to look at you. One. Two. Three. Four. Click." },
-        SAY("pippa", "\"Oh,\" she says, and takes the camera back and holds it in both hands. \"I'm never in them. I'm never in my own pictures.\""),
+        WH(NOT(PIPPA_SHOT), SAY("pippa", "\"Oh,\" she says, and takes the camera back and holds it in both hands. \"I'm never in them. I'm never in my own pictures.\"")),
+        WH(PIPPA_SHOT, SAY("pippa", "\"Oh,\" she says, and takes the camera back and holds it in both hands. \"That's another one. I'm going to have to start a box for them.\"")),
         PHOTO("mn_pippa_screen", "Pippa in the light of the screen at movie night, taken by Rowan with her own camera", { who: ["pippa"] }),
         LEARN("pippa_3", "pippa_like_2"),
         AFF("pippa", 3, "Took her picture, for once"),
@@ -725,7 +759,9 @@ scene("mn_dark_pippa", {
         ME("\"Is your roommate seeing anyone, by the way?\""),
         { text: "The camera goes down. In the gray light her face does something small and practiced, like a door being closed quietly so as not to wake anybody." },
         SAY("pippa", "\"Victoria? I don't think so. I can ask, if you like.\" Brightly. \"I'm good at asking things for people.\""),
-        AFF("pippa", -2, "Asked her about her roommate"),
+        WH((s) => ROUTE("pippa")(s) && !!s.flags.date_after_done, { text: "It is the question she told you on the dune she had been waiting for all day. She does not say so. She does not have to." }),
+        WH(ROUTE("pippa"), AFF("pippa", -5, "Asked about Victoria after all")),
+        WH(NOT(ROUTE("pippa")), AFF("pippa", -2, "Asked her about her roommate")),
         LEARN("pippa_dislike_1"),
         TELL("pippa", "rowan_x_asked_about_victoria"),
         { flag: "mn_pippa_victoria" }

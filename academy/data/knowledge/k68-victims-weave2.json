@@ -1,0 +1,102 @@
+{
+ "facts": {
+  "inya_x_birthday": {
+   "who": "inya",
+   "cat": "event",
+   "deep": false,
+   "text": "Her birthday is on day 18, the third Thursday; she cannot stand having it said at her, and Mama keeps a cake for seven o'clock in her kitchen."
+  },
+  "gideon_x_measures_inya": {
+   "who": "gideon",
+   "cat": "relation",
+   "deep": false,
+   "text": "Whenever he passes Miss Bell he stops long enough to say something courteous about her that she never told him (the island paths, a date on her file, her hands), and watches her bristle."
+  },
+  "pippa_x_darkroom_georgie": {
+   "who": "pippa",
+   "cat": "relation",
+   "deep": false,
+   "text": "On Thursday afternoons Georgie keeps the clock for her in the photo club's darkroom; Pippa checks first that she has eaten and sends her off with an apple at half past four."
+  },
+  "pippa_x_signs_georgie_in": {
+   "who": "pippa",
+   "cat": "habit",
+   "deep": false,
+   "text": "Before lights-out at eight she walks Georgie up the hill to the Tower herself and signs her in at the door, in Thandi's green book."
+  }
+ },
+ "sources": [
+  {
+   "key": "inya_x_birthday",
+   "scene": "inya_gid_bday",
+   "file": "55g-victims-weave2.js",
+   "day": 18,
+   "from": "16:00",
+   "to": "18:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Nur Inya-Route, Tag 18 nachmittags auf dem Campus (Quad); Inya flieht vor ihrem Geburtstag",
+   "note": "k68: Inyas Geburtstag (Tag 18) mit Gideons Glückwunsch aus der Akte"
+  },
+  {
+   "key": "gideon_x_measures_inya",
+   "scene": "inya_gid_terraces",
+   "file": "55g-victims-weave2.js",
+   "day": 15,
+   "from": "16:00",
+   "to": "18:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Inya-Route oder Bindung Inya >= 1, Tage 15-17 an den Terrassen; Flag inya_gid_terraces_done",
+   "note": "k68: Gideon misst Inya (Inselwissen)"
+  },
+  {
+   "key": "gideon_x_measures_inya",
+   "scene": "inya_gid_bday",
+   "file": "55g-victims-weave2.js",
+   "day": 18,
+   "from": "16:00",
+   "to": "18:30",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Nur Inya-Route, Tag 18; Flag inya_gid_bday_done",
+   "note": "k68: Gideon misst Inya (Geburtstag aus der Akte)"
+  },
+  {
+   "key": "gideon_x_measures_inya",
+   "scene": "inya_gid_lunch",
+   "file": "55g-victims-weave2.js",
+   "day": 23,
+   "from": "12:00",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Inya-Route oder Bindung Inya >= 2, Tage 23-25 in der Cafeteria; Flag inya_gid_lunch_done",
+   "note": "k68: Gideon misst Inya (Hände einer Organisatorin)"
+  },
+  {
+   "key": "pippa_x_darkroom_georgie",
+   "scene": "pippa_darkroom",
+   "file": "55g-victims-weave2.js",
+   "day": 18,
+   "from": "15:30",
+   "to": "17:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Pippa-Route oder talk_pippa_darkroom, met_pippa; Tag 18 (Donnerstag) Dunkelkammer hinter der Pinnwand der Student Lounge; Flag pippa_darkroom_done",
+   "note": "k68: Georgie als Uhr in Pippas Dunkelkammer"
+  },
+  {
+   "key": "pippa_x_signs_georgie_in",
+   "scene": "pippa_tower_walk",
+   "file": "55g-victims-weave2.js",
+   "day": 21,
+   "from": "19:10",
+   "to": "19:40",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Pippa-Route oder Bindung Pippa >= 2, Tage 21-22 abends; Flag pippa_tower_walk_done",
+   "note": "k68: Pippa bringt Georgie in den Tower"
+  }
+ ]
+}

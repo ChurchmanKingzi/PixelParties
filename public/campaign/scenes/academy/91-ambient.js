@@ -4,7 +4,7 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 // LEBEN AUF DER INSEL (Wunsch des Autors): Begehbare Orte sind bevölkert, ungenutzte sind zu.
 //   · Große, wichtige Orte und die Außenkarten des Campus sind nie leer, solange man sie betreten kann. Wer wann wo steht,
 //     steht in PLAN (unten): Tag 1 nur Personal und obere Jahrgänge (die First-Years stehen bis 18:00 an ihren Plätzen aus
@@ -103,7 +103,7 @@ const PLAN = [
   ["willas", "gate", "main_gate", ["gate", 40, 12], ON(TUE), "18:00", "22:00"],
   ["zeynep", "harbor", "harbor", ["harbour", 38, 36], D2, "07:00", "11:00"],
   ["zeynep", "arena", "great_arena", ["campus_west__0", 21, 8], WD, "15:00", "18:00"],
-  ["zeynep", "terraces", "duel_terraces", ["campus_west", 54, 46], D2, "18:00", "22:00"],
+  ["zeynep", "terraces", "duel_terraces", ["campus_west", 54, 46], (s) => D2(s) && !(STORY.ladder && STORY.ladder.zeynepOff && STORY.ladder.zeynepOff(s)), "18:00", "22:00"],   // freie Abende: Dienstplan im Ladder-Modul
   ["bex", "studio", "broadcast_studio", ["campus_east__1", 10, 9], WD, "11:00", "14:00"],
   ["bex", "east", "broadcast_studio", ["campus_east", 34, 17], WD, "14:00", "18:00"],
   ["bex", "studio", "broadcast_studio", ["campus_east__1", 10, 9], ON(TUE, FRI), "18:30", "21:00"],
@@ -171,7 +171,7 @@ const PLAN = [
   ["teobalt", "lobby", "rare_lobby", ["gate__0", 10, 13], D2, "14:00", "18:00"],
   ["freddie", "tide", "tide_pools", ["tide", 26, 28], D2, "11:00", "17:00"],
   ["mikoto", "east", "design_lab", ["campus_east", 20, 16], D2, "11:00", "14:00"],
-  ["freddie", "store", "campus_store", ["gate__1", 6, 8], NOT(SUN), "17:00", "20:00"],
+  ["freddie", "store", "campus_store", ["gate__1", 6, 8], (s) => s.day >= 8 && NOT(SUN)(s), "17:00", "20:00"],   // Kassenjob erst nach den Job-Aushängen (Spielgestalter 10.12.2026)
   ["hedda", "sw", "pool", ["campus_sw", 39, 14], D2, "11:00", "14:00"],
   ["hedda", "jobs", "job_board", ["gate__2", 9, 4], D2, "14:00", "18:00"],
   ["hedda", "laundry", "commons_laundry", ["commons__7", 14, 9], D2, "18:30", "22:00"],
@@ -181,7 +181,8 @@ const PLAN = [
   ["maisie", "harbor", "harbor", ["harbour", 30, 30], D2, "14:00", "18:00"],
   ["fiona", "lib", "library", ["campus_core__0", 8, 6], D2, "18:00", "21:00"],
   ["leona", "cafe", "cafe", ["town_north__0", 4, 8], D2, "08:00", "14:00"],
-  ["leona", "light", "lighthouse", ["lighthouse", 48, 26], D2, "14:00", "18:00"],
+  ["leona", "light", "lighthouse", ["lighthouse", 48, 26], NOT(SAT, SUN), "14:00", "18:00"],
+  ["leona", "arch", "card_archive", ["campus_core__0", 12, 9], ON(SAT, SUN), "14:00", "18:00"],
   ["leona", "lib", "library", ["campus_core__0", 26, 6], D2, "18:00", "22:00"],
   ["sammy", "theater", "theatre", ["campus_east__4", 9, 9], D2, "18:00", "21:00"],
   ["tobias", "laundry", "commons_laundry", ["commons__7", 6, 5], D2, "07:00", "11:00"],
@@ -260,10 +261,11 @@ const EVE = (function () {
     willas: [17, 40], octavia: [34, 39], dom: [35, 40], sebastian: [32, 40], baraka: [18, 39], branden: null, thandi: null };
   const AWAY = new Set(["cati", "keoni", "tavita"]);                          // Commons ohne Bungalow (Steward, Proctor, Botin): nur Wohnbereich
   const OWN = { wren: ["design_lab"], saoirse: ["boathouse", "beach_cove"] };   // wohnen, wo sie arbeiten (Bibel schedule Night)
+  const DUTY = { zeynep: ["duel_terraces"] };                                   // Dienstplätze: bleiben bis zum Ende ihrer Zeile (Zeyneps Stempeltisch bis 22:00)
   const STAFF = new Set(["camille", "odalys", "rox", "hana", "ashdown", "vivienne", "santangel", "helical", "blum", "vicar", "chuck", "silas",
     "dex", "mika", "josie", "selene", "oru", "abel", "marrow", "isolde", "rex"]);
   const NIGHT = { camille: 1440, josie: 1440, tavita: 1410 };                    // Nachtdienst: Krankenstation, Tresen, Laternenrunde
-  const KIDS = { branden: [1140, 1140], georgie: [1200, 1230] };               // Branden (10) und Georgie (14) gehen früh hinein
+  const KIDS = { branden: [1140, 1140], georgie: [1140, 1170] };               // Branden (10) und Georgie (14) gehen früh hinein (Thandi: Georgie „in bed by eight“)
   const COMMONS = ["commons_beach", "commons_room", "commons_kitchen", "commons_laundry", "commons_shore", "bonfire_pit"];
   const HOMEZONE = { c: COMMONS, a: COMMONS, r: ["rare_lobby", "rare_common_room"], s: ["spectral_lobby", "spectral_terrace", "cliff_path"] };
   const EVENING_PLACES = ["bar", "night_market", "cafe", "main_street", "harbor", "festival_grounds", "boutique", "inn", "spectral_terrace", "rooftop_garden"];
@@ -289,6 +291,7 @@ const EVE = (function () {
     if (NIGHT[id] && m < NIGHT[id]) return false;
     if (m < dep(id)) return false;
     if (m >= 1380) return true;                                                    // ab 23:00 schlafen alle
+    if ((DUTY[id] && DUTY[id].indexOf(lid) >= 0) || (lid === "duel_terraces" && STORY.ladder && STORY.ladder.onDuty && STORY.ladder.onDuty(s, id))) return false;   // Stempeltisch-Dienst (Ladder-Modul)
     if ((k === "o" ? OWN[id] : HOMEZONE[k]).indexOf(lid) >= 0) return k === "o" ? false : m >= (k === "r" ? Math.min(bed(id), 1320) : bed(id));
     for (const [l, f] of EVX) if (l === lid && f(s)) return false;
     if (EVENING_PLACES.indexOf(lid) >= 0) return m >= Math.max(dep(id), 1320 + (hash(id) % 3) * 10);
@@ -323,7 +326,7 @@ const at = (id, s) => { for (const r of PLAN) if (r[0] === id && active(r, s)) r
 if (typeof DATA !== "undefined") {
   const P = (name, first, deck, heroes) => ({ name, first, romance: false, deck: { name: deck, heroes, key: [] }, bonds: [] });
   const add = {
-    camille: P("Camille Moreau", "Camille", "Heal Burn", []),
+    camille: P("Camille Moreau", "Camille", "Night Shift", ["Johanna, Crusader of Light", "Saya, the Plant Princess", "Tarleinn the Traveler"]),
     wren: P("Wren Ishikawa", "Wren", "Prototype Puppets", ["Tri Fecta, the Puppet Master", "Omikron, the Faceless Illusionist", "Kohta, the Silent Observer"]),
     bex: P("Bex Calloway", "Bex", "Snow Day", ["Klaus, the Cult Leader", "Silent Water Mizune", "Rafflesia, the Poison Princess"]),
     shirin: P("Shirin Daneshvar", "Shirin", "Pop Quiz", ["Great Detective Doq", "Timeless King Zi", "Friedhelm, the Misled Avenger"]),
@@ -332,7 +335,7 @@ if (typeof DATA !== "undefined") {
     willas: P("Willas Tann", "Willas", "Suicide Bombers", ["Ida, the Adept of Destruction", "Bomb Berserker Bartas", "Treasure Huntress Semi"]),
     imara: P("Imara Adeyemi", "Imara", "Double Entry", ["Krates, the Smartass", "Koperniko, the Stargazer", "Kassaran, Seer of Everything"]),
     pilar: P("Pilar Estévez", "Pilar", "Full House", ["Pinta, the Singing Ship", "Tempeste Moana, the Rain Singer", "Alice, the Transfer Student"]),
-    ophelia: P("Ophelia Capulet", "Ophelia", "Last Day", ["Kazena, the Storming Rebel", "Damus, the Prophet of Apocalypse", "Pseudonia, the Skill Devourer"]),
+    ophelia: P("Ophelia Capulet", "Ophelia", "Last Day", ["Damus, the Prophet of Apocalypse", "Tazune, the Angry Hot-Blood", "Tempeste, the Weather Fairy"]),
     thandi: P("Thandi Mokoena", "Thandi", "Five Signatures", ["Beato, the Butterfly Witch", "Archibald, the Archmage", "Tempeste, the Weather Fairy"]),
     ashdown: P("Prof. Imogen Ashdown", "Ashdown", "Field Collection", ["Legendary Explorer Dajan", "Xiong, the Bamboo Guardian", "Taio, the Sun Fencer"]),
     vivienne: P("Ms. Vivienne Laurent", "Laurent", "Encore", ["Cute Starlet Megu", "Lilly, the Charming Infiltrator", "Gabby, the Boarding Broad"]),
@@ -403,7 +406,7 @@ const LOCKS = {
     : "The lighthouse door is locked. VISITORS CLIMB BY THE KEEPER'S LEAVE. No keeper in sight."],
   spectral__0: [NEVER, "Spectral Tower. BY INVITATION, the sign says, and the concierge behind the glass looks as if he means it."],
   umbra__0: [NEVER, "Umbra House is a building site behind a steel fence: RESTORATION WORKS · NO UNAUTHORIZED ENTRY. On the old gate, the old notice: STRUCTURAL DAMAGE · NO ENTRY · BY ORDER."],
-  umbra__1: [NEVER, "The Old Observatory is padlocked. ASTRONOMY CLUB · CLEAR WEDNESDAYS."],
+  umbra__1: [NEVER, "The Old Observatory is padlocked. A card in the door: ASTRONOMY CLUB · OPEN NIGHT ON THE NOTICEBOARD."],
   radio__0: [NEVER, "A relay hut with a padlock and a warning sign. Nothing in there for me."],
   radio__1: [NEVER, "A store room, padlocked. Nothing in there for me."],
   ruins__0: [NEVER, "The gate in the rock doesn't open. It doesn't even look like it was meant to."],
@@ -421,7 +424,7 @@ const blocked = (to, from) => {
   const st = (typeof S !== "undefined") ? S : null, txt = lockText(to, st); if (!txt) return false;
   const now = Date.now();
   if (lastLock.to !== to || now - lastLock.t > 2500) {
-    const who = (typeof PN === "function") ? PN() : "Rowan", say = (typeof sub === "function") ? sub(txt) : txt;
+    const who = (typeof PN === "function") ? PN() : "Roman", say = (typeof sub === "function") ? sub(txt) : txt;
     try { if (typeof CMAP !== "undefined" && CMAP && CMAP.say) CMAP.say(who, say, true); } catch (e) {}
   }
   lastLock = { to, t: now };
@@ -456,7 +459,7 @@ const NEW = (id) => (s) => !s.flags["met_" + id];
 const ODD = (s) => s.day % 2 === 1, EVEN = (s) => s.day % 2 === 0;
 // Verteiler: erst Kennenlernen (wenn noch nicht bekannt), dann der Abschnitt des aktuellen Ortes, sonst "any"
 const ROUTE = (id, keys) => [VIEW, { when: NEW(id), jump: "meet" }, { label: "go" }, ...keys.map(k => ({ when: AT(id, k), jump: k })), { jump: "any" }];
-const DONE = [{ label: "out" }, { time: 5 }];
+const DONE = [{ label: "out" }, { talk: true, time: 5 }];
 
 // ── Personal ──
 scene("amb_camille", {
@@ -756,7 +759,7 @@ scene("amb_willas", {
   steps: [
     ...ROUTE("willas", ["gate", "caf", "arena", "bar"]),
     { label: "meet" },
-    { when: (s)=>s.day === 1, text: "A stocky upper-year with bright red spiky hair and a scar through one eyebrow is hauling a steamer trunk up the path towards Rare Hall. It is plastered with concert-hall stickers, and it is very obviously not his." },
+    { when: (s)=>s.day === 1, text: "A stocky upper-year with bright red spiky hair and a scar through one eyebrow is hauling a steamer trunk up the path toward Rare Hall. It is plastered with concert-hall stickers, and it is very obviously not his." },
     { when: (s)=>s.day === 1, say: "willas", alias: "Red-haired boy with rolled sleeves", text: "\"It's the singer's. Tall one, at the arch, clapping to hear the walls answer. This has been sitting on the path since the ferry, and she keeps walking past it to sing.\"" },
     Object.assign(LEARN("willas_x_trunk"), { when: (s)=>s.day === 1 }),
     { when: (s)=>s.day === 1, say: "willas", text: "\"Willas. Battle Team. I carry things, mostly other people's. That sounded rude. It wasn't meant rude. Most things aren't.\"" },
@@ -776,7 +779,7 @@ scene("amb_willas", {
     LEARN("willas_like_5", "willas_1"),
     { jump: "out" },
     { label: "arena" },
-    { when: ODD, say: "willas", text: "\"Captain's not in. She hardly ever is. She knows what we'll do before we do it.\" He shrugs, too hard. \"Don't look at the chair. Everybody looks at the chair.\"" },
+    { when: ODD, say: "willas", text: "\"Captain's not in. Mainland, and even when she's back she hardly comes. She knows what we'll do before we do it.\" He shrugs, too hard. \"Don't look at the chair. Everybody looks at the chair.\"" },
     Object.assign(LEARN("lilia_x_skips_practice"), { when: ODD }),
     { when: EVEN, say: "willas", text: "\"I know what they say about me. Average player on a team of monsters. I can read. I'm standing right here.\" He bangs a card down. \"Again.\"" },
     Object.assign(LEARN("willas_4"), { when: EVEN }),
@@ -1086,7 +1089,7 @@ scene("amb_georgie", {
     { label: "lounge" },
     { text: "Georgie has the corner chair of the Student Lounge, a language workbook open on her knees and the plush dragon propped up beside her like a tutor." },
     LEARN("georgie_4"),
-    { say: "georgie", text: "\"Irregular verbs. They're the only things here that won't play fair.\" A small pause. \"Ember helps. He's very good at looking patient.\"" },
+    { say: "georgie", text: "\"Irregular verbs. They're the only things here that won't play fair.\" A small pause. \"Ember helps. She's very good at looking patient.\"" },
     LEARN("georgie_2"),
     { jump: "out" },
     { label: "spectral" },
@@ -1217,7 +1220,8 @@ scene("amb_magnus", {
     { say: "magnus", text: "\"Draft night on Fridays. Expected value of a booster here is lower than on the mainland by six percent. I come anyway. Don't tell anyone.\"" },
     { jump: "out" },
     { label: "any" },
-    { say: "magnus", text: "\"Vance. Still ranked below me.\" He doesn't check." },
+    { when: (s)=>STORY.ladder.rank(s, "magnus") < STORY.ladder.rank(s, "rowan"), say: "magnus", text: "\"Vance. Still ranked below me.\" He doesn't check." },
+    { when: (s)=>!(STORY.ladder.rank(s, "magnus") < STORY.ladder.rank(s, "rowan")), say: "magnus", text: "\"Vance. Above me on the sheet.\" He doesn't check. \"Temporarily.\"" },
     TELL("magnus", "rowan_x_placement_record"),
     LEARN("magnus_habit"),
     ...DONE
@@ -1273,7 +1277,8 @@ scene("amb_jessica", {
     ...ROUTE("jessica", ["boutique", "town", "caf"]),
     { label: "meet" },
     MET("jessica", "Jessica Montclair"),
-    { say: "jessica", text: "\"Rowan. Jessica Montclair. We've been near each other twice and introduced never. Let's mend that.\"" },
+    // Anrede „Mr. Vance“, bis Rowan sie um den Vornamen bittet (JV, 05-helpers.js; talk_jessica_name)
+    { say: "jessica", text: "\"Mr. Vance. Jessica Montclair. We've been near each other twice and introduced never. Let's mend that.\"" },
     { jump: "go" },
     { label: "boutique" },
     { say: "jessica", text: "\"Madame lets me sit while she pins. I don't buy anything. I find it restful to watch someone be very good at a small thing.\"" },
@@ -1286,7 +1291,7 @@ scene("amb_jessica", {
     { say: "jessica", text: "\"The Mess at dinner is a theater in the round. Everyone performs; nobody admits to the audience.\" She lets the silence sit. \"You're performing too. Not badly.\"" },
     { jump: "out" },
     { label: "any" },
-    { say: "jessica", text: "\"Rowan.\" Unhurried, warm, finished." },
+    { say: "jessica", text: (s) => "\"" + JV(s) + ".\" Unhurried, warm, finished." },
     ...DONE
   ]
 });
@@ -1504,7 +1509,7 @@ scene("amb_maisie", {
     { jump: "go" },
     { label: "east" },
     { text: "Maisie is sitting on an upturned crate behind the workshops, goggles pushed up, with half a projector lamp in her lap and the other half in a puddle." },
-    { say: "maisie", text: "\"Found it in the skip behind the theater. Perfectly good, this, just sulking. Like me dad's van. You hit it in the right place and it remembers itself.\"" },
+    { say: "maisie", text: "\"Found it in the skip behind the theatre. Perfectly good, this, just sulking. Like me dad's van. You hit it in the right place and it remembers itself.\"" },
     LEARN("maisie_2"),
     { jump: "out" },
     { label: "harbor" },
@@ -1522,21 +1527,21 @@ scene("amb_fiona", {
     { label: "meet" },
     { label: "lib" },
     { text: "In the darkest alcove of the Library, under a reading lamp turned low, Fiona sits with a book of old sea ballads and an expression of deep, professional gloom." },
-    { when: ODD, say: "fiona", text: "\"Rowan. You've found me in my natural habitat.\" A slow pause. \"The fog's due at nine. I'm waiting for it.\"" },
+    { when: ODD, say: "fiona", text: "\"Rowan Vance. You have found me in my natural habitat.\" A slow pause. \"The fog is due at nine. I am waiting for it.\"" },
     Object.assign(LEARN("fiona_like_4"), { when: ODD }),
-    { when: EVEN, say: "fiona", text: "\"Every ballad in this book ends with somebody walking into the sea.\" Her mouth twitches. \"I'm on page forty. Nobody's walked in yet. I'm getting impatient.\"" },
+    { when: EVEN, say: "fiona", text: "\"Every ballad in this book ends with somebody walking into the sea.\" Her mouth twitches. \"I am on page forty. Nobody has walked in yet. I am getting impatient.\"" },
     Object.assign(LEARN("fiona_habit"), { when: EVEN }),
     MET("fiona", "Fiona Blackwood"),
     { jump: "out" },
     { label: "any" },
-    { say: "fiona", text: "\"Rowan.\" Placed like a candle." },
+    { say: "fiona", text: "\"Rowan Vance.\" She does not look up from the ballads." },
     ...DONE
   ]
 });
 
 scene("amb_leona", {
   steps: [
-    ...ROUTE("leona", ["cafe", "light", "lib"]),
+    ...ROUTE("leona", ["cafe", "light", "arch", "lib"]),
     { label: "meet" },
     MET("leona", "Leona"),
     { say: "leona", text: "\"Hello, Rowan. Leona. Bungalow 4. The satchel.\"" },
@@ -1552,6 +1557,10 @@ scene("amb_leona", {
     { label: "light" },
     { say: "leona", text: "\"A lighthouse is a locked-room mystery with a view. Agatha Christie would have liked it here, I think.\"" },
     LEARN("leona_13"),
+    { jump: "out" },
+    { label: "arch" },
+    { text: "Leona has the corner table in the archive's reading room, a binder of old purchase ledgers open in front of her and her Design Lab reading pass laid square beside it, where anyone can see it." },
+    { say: "leona", text: "\"Card frames, for Templating. Very dull.\" She turns a page without looking at it. \"You'd hate it. Everyone does. That's why it's quiet.\"" },
     { jump: "out" },
     { label: "lib" },
     { say: "leona", text: "\"The crime shelf is in the far corner, behind atlases nobody reads. I think that's deliberate. I think the librarian is a sensible person.\"" },
@@ -1588,22 +1597,22 @@ scene("amb_tobias", {
     ...ROUTE("tobias", ["laundry", "boat", "harbor"]),
     { label: "meet" },
     MET("tobias", "Tobias Crowe"),
-    { say: "tobias", text: "\"Tobias. Crowe. We've crossed paths.\" A level look. \"That's all right with me.\"" },
+    { say: "tobias", text: "\"Tobias. Crowe. We've crossed paths.\" A level look. \"Ain't no harm in it.\"" },
     { jump: "go" },
     { label: "laundry" },
     { text: "In the laundry Tobias is folding a basket of somebody else's shirts into squares you could build a wall with." },
-    { say: "tobias", text: "\"Bungalow 5 left them in the drum overnight. They'd have soured. Nobody's paying me.\" A level look. \"Don't tell them it was me. They'll start leaving more.\"" },
+    { say: "tobias", text: "\"Bungalow 5 left them in the drum overnight. They'd have soured. Ain't nobody paying me.\" A level look. \"Don't grass me up to them. They'll start leaving more.\"" },
     LEARN("tobias_x_quiet_favors"),
     { jump: "out" },
     { label: "boat" },
-    { say: "tobias", text: "\"Saoirse's at practice. She said I could fix the latch if I left her the screws.\" He holds one up. \"It's a good lock. Somebody gave up on it.\"" },
+    { say: "tobias", text: "\"Saoirse's at practice. She said I could fix the latch if I left her them screws.\" He holds one up. \"It's a dead good lock. Somebody gave up on it.\"" },
     LEARN("tobias_like_3"),
     { jump: "out" },
     { label: "harbor" },
-    { say: "tobias", text: "\"Harbor at night's the same everywhere. Somebody's always walking home who shouldn't be.\" He watches the water. \"Not you. You're fine.\"" },
+    { say: "tobias", text: "\"Harbour at night's the same everywhere. There's always some kid walking home who ain't meant to be.\" He watches the water. \"Not you. You're fine.\"" },
     { jump: "out" },
     { label: "any" },
-    { say: "tobias", text: "\"Rowan.\"" },
+    { say: "tobias", text: "\"Vance.\"" },
     ...DONE
   ]
 });
@@ -1696,7 +1705,7 @@ scene("amb_anni", {
     { say: "anni", text: "\"The spa is free for Tower residents. It would be wasteful not to come. I am being thrifty.\" She closes her eyes with great correctness." },
     { jump: "out" },
     { label: "any" },
-    { say: "anni", text: "\"Good day, Rowan.\"" },
+    { say: "anni", text: "\"Good day, Mr. Vance.\"" },
     ...DONE
   ]
 });

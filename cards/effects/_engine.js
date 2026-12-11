@@ -6200,7 +6200,7 @@ class GameEngine {
           );
           if (surpriseResult?.effectNegated) {
             // Effect fully negated by surprise — don't set _spellCancelled (spell is consumed)
-            gs._spellNegatedByEffect = true;
+            engine._negiereLaufendeKarte(reactionSource, { immer: true });   // Befund 11.12.2026: Creature-Effekt mitten in einer Attack negiert nur sich selbst
             await engine.negationsBilder(reactionSource, [selected], surpriseResult);   // v1180
             // Remove the target from damage log — spell never connected
             if (gs._spellDamageLog) {
@@ -6242,7 +6242,7 @@ class GameEngine {
 
           // Effect fully negated (Invisibility Cloak)
           if (ptResult?.effectNegated) {
-            gs._spellNegatedByEffect = true;
+            engine._negiereLaufendeKarte(reactionSource, { immer: true });   // Befund 11.12.2026
             await engine.negationsBilder(reactionSource, [selected], ptResult);   // v1180
             // Remove the target from damage log — spell never connected
             if (gs._spellDamageLog) {
@@ -6789,7 +6789,7 @@ class GameEngine {
           if (heroTargets.length > 0) {
             const surpriseResult = await engine._checkSurpriseWindow(heroTargets, config.attackerSourceOverride || cardInstance, { damageType: config.damageType });   // R-12: Quelle = der Held (`attackerSourceOverride`), wie `promptDamageTarget`
             if (surpriseResult?.effectNegated) {
-              gs._spellNegatedByEffect = true;
+              engine._negiereLaufendeKarte(config.attackerSourceOverride || cardInstance, { immer: true });   // Befund 11.12.2026
               await engine.negationsBilder(config.attackerSourceOverride || cardInstance, heroTargets, surpriseResult);   // v1180
               // Clear damage log entries for negated targets
               if (gs._spellDamageLog) {
@@ -6833,7 +6833,7 @@ class GameEngine {
             result, config.attackerSourceOverride || cardInstance, { damageType: config.damageType, dealsDamage: _ptDealsDamage, heroChoiceIsCost: config.heroChoiceIsCost === true, ...(_ptSchaden > 0 ? { schaden: _ptSchaden } : {}) },   // R-12: Quelle = der Held (`attackerSourceOverride`)
           );
           if (ptResult?.effectNegated) {
-            gs._spellNegatedByEffect = true;
+            engine._negiereLaufendeKarte(config.attackerSourceOverride || cardInstance, { immer: true });   // Befund 11.12.2026
             await engine.negationsBilder(config.attackerSourceOverride || cardInstance, result, ptResult);   // v1180
             // Clear damage log entries for negated targets
             if (gs._spellDamageLog) {
@@ -10394,7 +10394,7 @@ class GameEngine {
             // Marke lief ein Mehrfach-Treffer (Chain Lightning …) an den
             // naechsten Zielen einfach weiter; mit ihr blockt die zentrale
             // Sperre oben jeden weiteren Schaden dieser Aufloesung.
-            if ((this.gs._spellResolutionDepth || 0) > 0) this.gs._spellNegatedByEffect = true;
+            this._negiereLaufendeKarte(source);   // Befund 11.12.2026: Creature-Effekt mitten in einer Attack (Archer) negiert nur sich selbst
             return { dealt: 0, cancelled: true, surpriseNegated: true };
           }
           // ★ Welle 6b (Man-Eater Birds): die Surprise hat nur DIESEN Helden gegen die Quelle immun gemacht (kein `effectNegated`) — der Treffer entfällt, andere Ziele bleiben.
@@ -37420,7 +37420,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             // Negation ≠ Abbruch (wie in `promptDamageTarget`/`promptMultiTarget`): der Zauber ist gespielt und geht in die Ablage — ohne die Marke wertete `doPlaySpell` die
             // leere Rueckgabe als Abbruch (Karte zurueck auf die Hand, Aktion erstattet, die Abwehrkarte trotzdem verbraucht). Nur waehrend einer Zauberaufloesung (Tiefe > 0,
             // sonst bliebe die Marke stehen).
-            if ((this.gs._spellResolutionDepth || 0) > 0) this.gs._spellNegatedByEffect = true;
+            this._negiereLaufendeKarte(quelle);   // Befund 11.12.2026
             // ★★ v1179/v1180: Bilder des abgewehrten Zaubers, dann der
             // Nachlauf der Abwehrkarte.
             await this.negationsBilder(quelle, helden.length ? helden : kreaturen, pt);
@@ -37485,7 +37485,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             damageType: config.damageType,
           });
           if (_sr?.effectNegated) {
-            if ((this.gs._spellResolutionDepth || 0) > 0) this.gs._spellNegatedByEffect = true;   // Negation ≠ Abbruch (siehe Post-Target-Fenster oben)
+            this._negiereLaufendeKarte(_quelle);   // Negation ≠ Abbruch (siehe Post-Target-Fenster oben); Befund 11.12.2026
             await this.negationsBilder(_quelle, _helden, _sr);   // v1179/v1180
             return [];
           }
@@ -37501,7 +37501,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             damageType: config.damageType,
           });
           if (_srK?.effectNegated) {
-            if ((this.gs._spellResolutionDepth || 0) > 0) this.gs._spellNegatedByEffect = true;   // Negation ≠ Abbruch (siehe Post-Target-Fenster oben)
+            this._negiereLaufendeKarte(_quelleK);   // Negation ≠ Abbruch (siehe Post-Target-Fenster oben); Befund 11.12.2026
             await this.negationsBilder(_quelleK, _kreatSr, _srK);
             return [];
           }
@@ -46862,9 +46862,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Mother, Bomblebee, Kit, Explosivo's Sword, Rocket Sneeze)
     // without per-card bail boilerplate.
     if (ptResult?.effectNegated) {
-      if ((this.gs._spellResolutionDepth || 0) > 0) {
-        this.gs._spellNegatedByEffect = true;
-      }
+      this._negiereLaufendeKarte(source);   // Befund 11.12.2026: fremde Creature-Quelle mitten in einer Auflösung negiert nur sich selbst
       const key = this._effectNegationKey(source);
       if (key != null) {
         if (!this.gs._negatedEffectSources) this.gs._negatedEffectSources = new Set();
@@ -46935,7 +46933,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         keys.push(heroKey);
       }
       if (result?.effectNegated) {
-        if ((gs._spellResolutionDepth || 0) > 0) gs._spellNegatedByEffect = true;
+        this._negiereLaufendeKarte(source);   // Befund 11.12.2026
         const nkey = this._effectNegationKey(source);
         if (nkey != null) {
           if (!gs._negatedEffectSources) gs._negatedEffectSources = new Set();
@@ -47020,6 +47018,46 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!set || set.size === 0) return false;
     const key = this._effectNegationKey(source);
     return key != null && set.has(key);
+  }
+
+  /**
+   * ★ Befund 11.12.2026 (Heavy Hit mit angeketteten Arrows, dazu Archer; Booby Trap tötet Archer): wehrt eine Surprise/Reaktion die QUELLE
+   * eines Treffers ab (`effectNegated`), negiert das nur dann die gerade aufgelöste Karte (`gs._spellNegatedByEffect` = „der ganze laufende
+   * Zauber"), wenn die Quelle diese Karte IST. Ein Creature-Effekt, der MITTEN in der Auflösung einer Attack/eines Spells feuert (Archer
+   * schießt beim Anketten eines Arrows), ist eine eigene Quelle: negiert wird nur sein Effekt (Quellen-Register `_negatedEffectSources`
+   * wie bei Tiefe 0), die Attack läuft weiter. Vorher verlor Heavy Hit dadurch Pfeil-Animation und jeden Schaden.
+   * Eine Kreatur, die den laufenden Spell selbst wirkt (`gs._spellCasterCreature`, Demon's Gate), ist dagegen die laufende Karte.
+   * `immer`: die Aufrufstelle setzte die Marke bisher auch ohne Aufloesungstiefe (Zielwahl im Karten-Kontext) — das bleibt so.
+   */
+  _negiereLaufendeKarte(quelle, { immer = false } = {}) {
+    if (this._fremdeKreaturQuelle(quelle)) {
+      const key = this._effectNegationKey(quelle);
+      if (key != null) {
+        if (!this.gs._negatedEffectSources) this.gs._negatedEffectSources = new Set();
+        this.gs._negatedEffectSources.add(key);
+      }
+      return false;
+    }
+    if (!immer && (this.gs._spellResolutionDepth || 0) === 0) return false;
+    this.gs._spellNegatedByEffect = true;
+    return true;
+  }
+
+  /** Ist `quelle` eine Creature, die NICHT die gerade aufgelöste Spell-/Attack-Karte ist (und sie auch nicht wirkt)? Ohne laufende Karte: nein. */
+  _fremdeKreaturQuelle(quelle) {
+    if (!quelle || (this.gs._spellResolutionDepth || 0) === 0) return false;
+    const laufend = this._currentResolvingPlayName();
+    if (!laufend) return false;
+    const name = quelle.name ?? quelle.cardName;
+    if (!name || name === laufend) return false;
+    const cd = this._getCardDB()[name];
+    if (!cd || !hasCardType(cd, 'Creature')) return false;
+    const cc = this.gs._spellCasterCreature;
+    if (cc) {
+      const id = quelle.cardInstance?.id ?? quelle.inst?.id ?? quelle.id;
+      if ((id != null && id === cc.id) || quelle._creatureCasterForSource?.id === cc.id) return false;
+    }
+    return true;
   }
 
   /** „Affected"-Fenster: Geltungsbereich = die laufende Auflösung (nur gespielte Spells/Attacks und aktive Kreatureneffekte), sonst `null`. */
@@ -61104,7 +61142,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!gs._surpriseCheckedHeroes.has(k)) { gs._surpriseCheckedHeroes.add(k); merkKeys.push(k); }
       }
       if (surpriseResult?.effectNegated) {
-        if ((gs._spellResolutionDepth || 0) > 0) gs._spellNegatedByEffect = true;
+        this._negiereLaufendeKarte(reaktionsQuelle);   // Befund 11.12.2026
         const nkey = this._effectNegationKey(reaktionsQuelle);
         if (nkey != null) {
           if (!gs._negatedEffectSources) gs._negatedEffectSources = new Set();
@@ -61140,7 +61178,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (ptResult?.effectNegated) {
         // Wie in `preDamageMultiTargetWindow`: die Quelle gilt als negiert (Karte wandert als negiert
         // in die Ablage, kein weiterer Schaden dieser Aufloesung), Vormerkungen werden geraeumt.
-        if ((gs._spellResolutionDepth || 0) > 0) gs._spellNegatedByEffect = true;
+        this._negiereLaufendeKarte(reaktionsQuelle);   // Befund 11.12.2026
         const nkey2 = this._effectNegationKey(reaktionsQuelle);
         if (nkey2 != null) {
           if (!gs._negatedEffectSources) gs._negatedEffectSources = new Set();

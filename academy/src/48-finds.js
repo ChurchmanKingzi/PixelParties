@@ -176,7 +176,7 @@ const GIFTS = {
   inya: { love: { pin: [5, ["\"A rabbit in a party hat. A RABBIT in a PARTY HAT.\"", "It is on her jacket before you have finished holding it out.", "\"Say it's cute and I'll beat you in four turns. It's cute.\""], LEARN("inya_x_rabbit_things")] },
     hate: { ribbon: [0, ["\"Is this for my hair? Rowan. Rowan, look at me. Do I look like a ribbon person?\""]] } },
   livvie: { love: { pencil: [4, ["\"Two inches left in it. Most people bin a pencil at four.\"", "She tucks it behind her ear.", "\"I'll get it down to one. Thanks.\""], LEARN("livvie_x_pencil_to_the_end")] },
-    hate: { token: [-1, ["\"An arcade token. That's money with a picture on it.\"", "She puts it back in your hand and closes your fingers over it.", "\"Spend it on yourself. I mean it.\""], LEARN("livvie_dislike_1")] } },
+    hate: { token: [-1, ["\"An arcade token. That's money that only works in one building.\"", "She turns it over, does the sum, and puts it back in your hand.", "\"And I'm never in that building. Thank you, though.\""]] } },
   rana: { love: { die: [4, ["She rolls it once on her palm. A five.", "\"Good. Dice don't go easy on anyone. Not once in their whole lives.\""], LEARN("rana_x_trusts_dice")] },
     hate: { pin: [-1, ["\"A pin. I've had enough of people's pins this week. Priya's, mostly. Keep it.\""], LEARN("rana_dislike_3")] } },
   maisie: { love: { bottlecap: [4, ["\"Ooh, crimped tin! They don't make 'em like that now, it's all ring-pulls and plastic. That's going on the switch panel, it's exactly the right size.\""], LEARN("maisie_like_3")],
@@ -195,8 +195,8 @@ const GIFTS = {
     hate: { candle: [-1, ["\"A candle. For sitting still with.\" He turns it over, puzzled. \"Rowan. Have you met me?\""], LEARN("ed_dislike_6")] } },
   sammy: { love: { candle: [4, ["\"A black candle. Burned down to exactly the right length for an entrance.\"", "He bows, very slightly.", "\"You understand me better than most, Rowan. Don't let it go to your head.\""], LEARN("sammy_like_5")] },
     hate: { star: [-1, ["\"A glow star.\" His eyes narrow. \"If you say it's cute, or that I look cute holding it, I will leave this conversation through the nearest window.\""], LEARN("sammy_dislike_6")] } },
-  tobias: { love: { key: [4, ["\"Warded lock, old iron, somebody's back door.\" He turns it over twice.", "\"I'll keep it till we find the lock. Then it's half yours.\""], LEARN("tobias_like_3")] },
-    hate: { ribbon: [-1, ["He holds the silk like it might bite.", "\"Somebody paid good money for a thing that doesn't do anything. Give it to someone who likes that.\""], LEARN("tobias_dislike_1")] } },
+  tobias: { love: { key: [4, ["\"Warded lock, old iron, some bloke's back door.\" He turns it over twice.", "\"Ain't letting it go till we find the lock. Then it's half yours.\""], LEARN("tobias_like_3")] },
+    hate: { ribbon: [-1, ["He holds the silk like it might bite.", "\"Some mug paid good money for a thing that doesn't do anything. Give it to someone who likes that.\""], LEARN("tobias_dislike_1")] } },
   dmitri: { love: { star: [4, ["\"A star. For the ceiling.\" He cups it in his sleeve to see it glow.", "\"The real ones are better. But they're not on my ceiling. Thank you. Really.\""], LEARN("dmitri_like_6")] },
     hate: { token: [0, ["\"Coin-Op Cove. All the lights in there are on at once.\" A slow shake of the head. \"Give it to someone who can stand the noise.\""]] } },
   nathan: { love: { key: [4, ["\"A KEY. That's EVIDENCE.\"", "His notebook is out before you can say anything.", "\"Where'd you find it? Exact spot. What time? Was anybody watching? This goes in the book.\""], LEARN("nathan_like_4")] },
@@ -230,8 +230,9 @@ const GIFTS = {
   georgie: { love: { star: [5, ["\"Oh. A glow star. I had a whole ceiling of them. At home.\"", "She holds it very carefully.", "\"Ember can sleep under it. Thank you.\""], LEARN("georgie_x_star_ceiling")],
       pebble: [4, ["\"It's like a dragon egg. A real one, from a volcano.\" A pause. \"Can I really keep it?\""], LEARN("georgie_like_7")] },
     hate: { token: [-1, ["\"The arcade's very loud. I went in once and had to wait outside.\" She gives it back. \"You keep it. You'd have more fun.\""], LEARN("georgie_dislike_2")] } },
-  jessica: { love: { flower: [5, ["\"An island orchid. Pressed. By hand.\"", "She lets the silence sit a moment.", "\"One does not buy this, Mr. Vance. One finds it and thinks of someone. Thank you.\""], LEARN("jessica_like_2")] },
-    hate: { token: [-1, ["\"An arcade token.\" A slight cooling. \"Money with a picture on it is still money, Mr. Vance. I'd rather you didn't.\""], LEARN("jessica_dislike_7")] } },
+  // Jessica: „Mr. Vance“, bis Rowan sie um den Vornamen bittet (JV, 05-helpers.js); Zeilen als Funktion, lines() reicht sie durch
+  jessica: { love: { flower: [5, ["\"An island orchid. Pressed. By hand.\"", "She lets the silence sit a moment.", (s) => "\"One does not buy this, " + JV(s) + ". One finds it and thinks of someone. Thank you.\""], LEARN("jessica_like_2")] },
+    hate: { token: [-1, [(s) => "\"An arcade token.\" A slight cooling. \"Money with a picture on it is still money, " + JV(s) + ". I'd rather you didn't.\""], LEARN("jessica_dislike_7")] } },
   anni: { love: { flower: [4, ["\"Pressed properly. Flat, dry, no brown at the edges.\"", "She opens the book she is carrying and lays it between two pages, very straight.", "\"Thank you. Don't mention the book.\""]] },
     hate: { bottlecap: [-1, ["\"Litter.\" She holds it out at arm's length. \"Where did you find it? I'll need the exact bin, so I can report it.\""], LEARN("anni_dislike_3")] } },
   ashton: { love: { pin: [4, ["\"A lapel pin! A rabbit in a party hat! On a Beaumont-Lyle lapel!\"", "He pins it on at once and admires it in a window.", "\"My mother would be appalled. Thank you, Vance, truly.\""], LEARN("ashton_like_3")] },
@@ -304,7 +305,7 @@ const NEUTRAL = {
 };
 const NO_GIFT = new Set(["rowan", "marrow", "lilia"]);
 const canGive = (s, id) => !!s && !NO_GIFT.has(id) && hasAny(s) && (s.vars || {})["gift_day_" + id] !== s.day && !(s.flags || {})["follow_" + id];
-const lines = (id, arr) => arr.map(l => l.charAt(0) === "\"" ? { say: id, text: l } : { text: l });
+const lines = (id, arr) => arr.map(l => typeof l === "function" ? { say: id, text: l } : l.charAt(0) === "\"" ? { say: id, text: ADDRFIX(id, l) } : { text: l });
 function reaction(id, t) {
   const T = TRINKETS[t], g = GIFTS[id] || {}, love = (g.love || {})[t], hate = (g.hate || {})[t], any = LOVE_ANY[id] && LOVE_ANY[id][0] === t ? LOVE_ANY[id] : null;
   const kind = love || any ? "love" : hate ? "hate" : "ok";
@@ -317,7 +318,7 @@ function reaction(id, t) {
   if (love) { steps.push(...lines(id, love[1]), AFF(id, love[0], "Loved the " + T.name.toLowerCase() + " you gave"), NOTE(id, "Lit up at the " + T.name.toLowerCase() + " you gave.")); if (love[2]) steps.push(love[2]); }
   else if (any) steps.push({ say: id, text: LOVE_LINE }, AFF(id, any[1], "Loved the " + T.name.toLowerCase() + " you gave"), NOTE(id, "Lit up at the " + T.name.toLowerCase() + " you gave."));
   else if (hate) { steps.push(...lines(id, hate[1])); if (hate[0]) steps.push(AFF(id, hate[0], "Did not care for the " + T.name.toLowerCase())); steps.push(NOTE(id, "Was not taken with the " + T.name.toLowerCase() + " you gave.")); if (hate[2]) steps.push(hate[2]); }
-  else steps.push({ say: id, text: NEUTRAL[t] }, AFF(id, 1, "A little present"));
+  else steps.push({ say: id, text: ADDRFIX(id, NEUTRAL[t]) }, AFF(id, 1, "A little present"));
   return steps;
 }
 // give_<id>: wird von 99-talk-route.js für jede Figur mit Gesprächsstufen angelegt (Option „Give something.“ in talkw_*)

@@ -4,7 +4,7 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 // REZEPTE FÜR RAFA (Runde 7, Agent „Post“): Rezepte sind Sammelobjekte. Rowan bekommt sie von zu Hause (Tante Dee, Briefe und
 // Pakete, 96-mail.js), von Cati und von Leuten in der Stadt und im Wohnheim (Gesprächsoption „Ask for a recipe“, sobald Rafa ihm von
 // seinem Rezeptheft erzählt hat). Jedes NEUE Rezept, das Rowan zu Rafa bringt, bringt immer mindestens eine Karte (Essen/Gewürze,

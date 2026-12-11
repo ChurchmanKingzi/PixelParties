@@ -41,7 +41,7 @@ scene("ferry_sunny", {
       ] }
     ] },
     { say: "rowan", text: "\"I'm Rowan, by the way. Rowan Vance.\"" },
-    { say: "sunny", alias: "Girl on the rail", text: "\"Sunny Aldane. Sports scholarship. I'm the lifeguard, as of — what — Monday. Everything on the island's going to fall in the water, and I'm the one who fishes it out. It's literally the job.\"" },
+    { say: "sunny", alias: "Girl on the rail", text: "\"Sunny Aldane. Sports scholarship. I'm the lifeguard, as of — what — tomorrow. Everything on the island's going to fall in the water, and I'm the one who fishes it out. It's literally the job.\"" },
     LEARN("sunny_1"),
     { when: (s)=>!!s.flags["follow_nathan"], ...WITNESS(["nathan", "baylee"], "sunny_1") },
     MET("sunny", "Sunny Aldane"),
@@ -327,8 +327,8 @@ scene("chat_sunny", {
         ] },
         { when: ABOARD, text: "She looks down the deck at the red head hanging over the stern rail, and for a moment the breeziness goes out of her face and something short and practical looks out instead." },
         { when: ASHORE, text: "For a moment the breeziness goes out of her face, and something short and practical looks out instead." },
-        { when: ABOARD, say: "sunny", text: "\"Tell you what, though. She's been measuring the drop off this stern all morning. With her eyes. I know that look; I've *had* that look. I'm not on shift till Monday and I can already tell who's going in after her.\"" },
-        { when: ASHORE, say: "sunny", text: "\"Tell you what, though. She spent the whole crossing measuring the drop off that stern. With her eyes. I know that look; I've *had* that look. I'm not on shift till Monday and I can already tell who's going in after her.\"" },
+        { when: ABOARD, say: "sunny", text: "\"Tell you what, though. She's been measuring the drop off this stern all morning. With her eyes. I know that look; I've *had* that look. I'm not on shift till tomorrow and I can already tell who's going in after her.\"" },
+        { when: ASHORE, say: "sunny", text: "\"Tell you what, though. She spent the whole crossing measuring the drop off that stern. With her eyes. I know that look; I've *had* that look. I'm not on shift till tomorrow and I can already tell who's going in after her.\"" },
         LEARN("freddie_x_eyes_the_drop", "sunny_x_watches_freddie"),
         { flag: "chat_sunny_4" },
         REL("sunny", "freddie"),
@@ -340,12 +340,12 @@ scene("chat_sunny", {
       ] },
       { text: "\"I'd better see the rest of the ship.\"", when: ABOARD, steps: [
         { say: "rowan", text: "\"I'd better see the rest of the ship.\"" },
-        { say: "sunny", text: "\"Go! See you on land! Don't fall in. I'm not on shift till Monday, so if you must, make it Monday.\"" },
+        { say: "sunny", text: "\"Go! See you on land! Don't fall in. I'm not on shift till tomorrow, so if you must, make it tomorrow.\"" },
         { end: true }
       ] },
       { text: "\"I'd better get going.\"", when: ASHORE, steps: [
         { say: "rowan", text: "\"I'd better get going.\"" },
-        { say: "sunny", text: "\"Go! Don't fall in anything. I'm not on shift till Monday, so if you must, make it Monday.\"" },
+        { say: "sunny", text: "\"Go! Don't fall in anything. I'm not on shift till tomorrow, so if you must, make it tomorrow.\"" },
         { end: true }
       ] }
     ] },
@@ -734,23 +734,31 @@ scene("chat_marit", {
         { choice: [
           { text: "\"I've been cast already, haven't I?\"", steps: [
             { say: "rowan", text: "\"I've been cast already, haven't I?\"" },
-            { say: "marit", text: "\"As the **BROODING STRANGER**, naturally! It is a *lead!* You are *welcome!*\"" },
+            { say: "marit", text: "\"As the **BROODING STRANGER**, naturally! In *The Second Storm Cloud!* My own play! A doomed romance of the far north! It is a *lead!*\"" },
+            { flag: "marit_cast_rowan" },
             AFF("marit", 2, "Accepted the part")
           ] },
           { text: "\"I don't act. I can barely hold cards when people are looking.\"", steps: [
             { say: "rowan", text: "\"I don't act. I can barely hold cards when people are looking.\"" },
             TELL("marit", "rowan_x_stage_fright", "rowan_x_hands_shake"),
-            { say: "marit", text: "\"Then you shall play a man who can barely hold his cards! That is not a problem, that is **CASTING!** The **BROODING STRANGER!** It is a *lead!*\"" },
+            { say: "marit", text: "\"Then you shall play a man who can barely hold his cards! That is **CASTING!** The **BROODING STRANGER**, in *The Second Storm Cloud!* My own play! A *lead!*\"" },
             { say: "marit", text: "\"Everybody I have ever cast told me first that they don't act.\" Ordinary voice, and kind. \"Then I give them one line and a hat. It's mostly the hat.\"" },
             { flag: "marit_knows_stagefright" },
+            { flag: "marit_cast_rowan" },
             AFF("marit", 2, "Said no and got a hat")
+          ] },
+          { text: "\"Thank you, but no. I'd rather watch.\"", steps: [
+            { say: "rowan", text: "\"Thank you, but no. I'd rather watch.\"" },
+            { say: "marit", text: "\"An **AUDIENCE!** Equally vital! Rarer, frankly!\" Ordinary: \"That's a real no, and it's fine. The part will keep.\"" },
+            AFF("marit", 1, "Said no kindly")
           ] }
         ] },
-        { say: "rowan", text: "\"Does the stranger have any lines?\"" },
-        { say: "marit", text: "\"He has a *look*. Lines are for people who haven't got a look.\"" },
+        { when: (s)=>!!s.flags["marit_cast_rowan"], ...LEARN("marit_x_storm_cloud_play") },
+        { when: (s)=>!!s.flags["marit_cast_rowan"], say: "rowan", text: "\"Does the stranger have any lines?\"" },
+        { when: (s)=>!!s.flags["marit_cast_rowan"], say: "marit", text: "\"He has a *look*. Lines are for people who haven't got a look.\"" },
         { flag: "chat_marit_3" },
-        { flag: "marit_cast_rowan" },
-        NOTE("marit", "Founded a drama society this morning and cast you as the brooding stranger."),
+        { when: (s)=>!!s.flags["marit_cast_rowan"], ...NOTE("marit", "Founded a drama society this morning and cast you as the Brooding Stranger in her own play, The Second Storm Cloud.") },
+        { when: (s)=>!s.flags["marit_cast_rowan"], ...NOTE("marit", "Founded a drama society this morning and offered you a part. You said you'd rather watch; she said the part will keep.") },
         { time: 3 }
       ] },
       { text: "\"Every part in every play. Is there one you'd still do tomorrow?\"", when: (s)=>!!s.flags["chat_marit_1"] && !s.flags["chat_marit_x"], steps: [
@@ -1142,7 +1150,7 @@ scene("chat_freddie", {
           ] },
           { text: "\"And who held your hand?\"", steps: [
             { say: "rowan", text: "\"And who held your hand?\"" },
-            { when: ABOARD, text: "She thinks about it honestly, folded over the rail again, with her hair hanging down towards the wake." },
+            { when: ABOARD, text: "She thinks about it honestly, folded over the rail again, with her hair hanging down toward the wake." },
             { when: ASHORE, text: "She thinks about it honestly, upside down for a moment with her head between her knees." },
             { say: "freddie", text: "\"Nobody had to. I was the one who could swim.\" Then, quickly, the right way up again: \"That's not a sad thing! They had each other and I had the whole sea. I got the better half.\"" },
             AFF("freddie", 3, "Asked who looked after her")
@@ -1510,13 +1518,13 @@ scene("chat_rafa", {
             LEARN("rafa_x_homesick")
           ] }
         ] },
-        { say: "rafa", text: "\"Aunty's place is in a port city a long way from here. I grew up over it — born somewhere else again, raised on the smell coming up through the floor. You learn what time it is by what's frying.\"" },
+        { say: "rafa", text: "\"Aunty's place is in an oil town, hot and flat, a long way from here. I grew up over it. Born in a port city across the ocean, raised on the smell coming up through the floor. You learn what time it is by what's frying.\"" },
         LEARN("rafa_6"),
         { say: "rowan", text: "\"What time is it now?\"" },
         { when: ABOARD, say: "rafa", text: "\"On this boat?\" He sniffs. \"Diesel and yesterday's cinnamon rolls. That is no time at all. That's why I had to do something.\"" },
         { when: ASHORE, say: "rafa", text: "\"Here?\" He sniffs. \"Onions, and somebody's rice. That is a proper time. On the boat it was diesel and yesterday's cinnamon rolls, which is no time at all. That's why I had to do something.\"" },
         { flag: "chat_rafa_2" },
-        NOTE("rafa", "Born far from here, raised over his aunt's restaurant in a big port city. Always chewing something, and knows what it is good for."),
+        NOTE("rafa", "Born in a port city across the ocean, raised over his aunt's restaurant in a hot, flat oil town. Always chewing something, and knows what it is good for."),
         { time: 3 }
       ] },
       { text: "\"Black jacket. Auxiliary. And you spent the crossing in a galley.\"", when: (s)=>!s.flags["chat_rafa_3"], steps: [
@@ -1594,7 +1602,7 @@ scene("isle_sunny", {
     { say: "sunny", alias: "Girl with a towel", text: "\"You're the Wildcard! Vance, from the roll call. Nice shoulders, by the way. That's a compliment, don't make it weird.\"" },
     TELL("sunny", "rowan_x_wildcard"),
     { say: "rowan", text: "\"Rowan. Thank you. I think.\"" },
-    { say: "sunny", alias: "Girl with a towel", text: "\"Sunny Aldane. Sports scholarship, lifeguard from Monday. If it falls in the water, I'm the one who fishes it out.\"" },
+    { say: "sunny", alias: "Girl with a towel", text: "\"Sunny Aldane. Sports scholarship, lifeguard from tomorrow. If it falls in the water, I'm the one who fishes it out.\"" },
     LEARN("sunny_1"),
     MET("sunny", "Sunny Aldane"),
     NOTE("sunny", "Lifeguard on a sports scholarship. Says what she thinks the moment she thinks it."),
@@ -1672,7 +1680,7 @@ scene("isle_freddie", {
     { label: "common" },
     { choice: [
       { text: "Hold out your hand.", steps: [
-        { text: "She tips something small, wet and offended into your palm. It is a shell. After a moment the shell puts out legs and walks firmly towards your wrist." },
+        { text: "She tips something small, wet and offended into your palm. It is a shell. After a moment the shell puts out legs and walks firmly toward your wrist." },
         { say: "freddie", text: "\"Hermit crab. Keep still, he's deciding about you.\"" },
         AFF("freddie", 2, "Held the crab")
       ] },
@@ -1890,332 +1898,5 @@ scene("isle_rafa", {
     { end: true }
   ]
 });
-
-
-/* arrival_stern: unchanged from 19-19-ferry-arrival.js except Freddie's jacket (gold, Spectral collar) */
-scene("arrival_stern", {
-  steps: [
-    { clear: true },
-    { enter: "jessica" },
-    { enter: "ashton" },
-    { enter: "sunny" },
-    { enter: "freddie" },
-    { enter: "marit" },
-    {
-      text: "The stern is where the ship has put its grand gestures. The wake is long and white, the awning snaps in the breeze, and the stern rail is crowded with people who have each decided to be in a different film."
-    },
-    { when: (s)=>!(!!s.flags["met_marit"]), jump: "next_2" },
-    {
-      say: "marit",
-      text: "\"**FRIENDS!** *ROMANS!* **COUNTRYMEN!** Lend me your ears — and your jackets, collars UP, like *cloaks* —\"",
-      shake: true
-    },
-    {
-      say: "marit",
-      text: "\"**ACT ONE, SCENE LAST!** The *voyage ends!* The *island rises!* The *hero* — that is **YOU**, Rowan Vance — **steps ashore!**\"",
-      shake: true
-    },
-    { say: "rowan", text: "\"Marit, please sit down. You're on a bollard.\"" },
-    { say: "marit", text: "\"A bollard is a **PLINTH!**\"", shake: true },
-    { when: (s)=>!(((s.vars["aff_marit"]||0)>=13)), jump: "next_4" },
-    { text: "She drops, abruptly, out of the big voice, into the quick wry one." },
-    {
-      say: "marit",
-      text: "\"I'm really glad you came to find me. I wasn't going to say that, there's a whole speech. It's got a pause in it. But you're here, and — it'd be silly not to say it.\""
-    },
-    {
-      add: { aff_marit: 2 }
-    },
-    {
-      run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "marit", n: 2, why: "Dropped the act for him" }); }
-    },
-    { label: "next_4" },
-    { label: "end_3" },
-    { jump: "end_1" },
-    { label: "next_2" },
-    {
-      text: "A girl with two tall tufts of flame-orange hair, each tied up with an orange bow, is standing on a mooring bollard with her arms flung out, reciting at the island."
-    },
-    {
-      say: "marit",
-      alias: "Girl on a bollard",
-      text: "\"**ACT ONE, SCENE LAST!** The voyage ends! The island RISES! And there — look! — a **STRANGER** on the stern deck, in a rain jacket, who has no idea what comes *next!*\"",
-      shake: true
-    },
-    {
-      say: "marit",
-      alias: "Girl on a bollard",
-      text: "\"Marit Solberg! Theater kid **EXTRAORDINAIRE!** We have not met, and I already love you, I have *decided* you are the lead!\"",
-      shake: true
-    },
-    {
-      run: (s,io)=>{ s.names = s.names || {}; if (!s.names["marit"]) s.names["marit"] = "Marit Solberg"; if (io && io.popup && !s.flags["met_marit"]) io.popup({ type: 'met', id: "marit", name: "Marit Solberg" }); }
-    },
-    { flag: "met_marit" },
-    {
-      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["marit"] = s.notes["marit"] || []); if (a.indexOf("Treats everything as a stage. Narrates, loudly.") < 0) a.push("Treats everything as a stage. Narrates, loudly."); }
-    },
-    { say: "rowan", text: "\"Rowan. I'm not sure I'd know what to do with a lead.\"" },
-    { say: "marit", text: "\"Nobody does! That's what *rehearsals* are for!\"", shake: true },
-    { label: "end_1" },
-    { when: (s)=>!(!!s.flags["met_sunny"]), jump: "next_7" },
-    { say: "sunny", text: "\"Wildcard! Come and look at THIS, I'm going to have a heart attack.\"" },
-    {
-      text: "She has her feet up on the lowest rail bar and is pointing at the shallows, which are the color of a swimming-pool advert."
-    },
-    {
-      say: "sunny",
-      text: "\"I can see the sand. From here. I can see the individual SHELLS. Do you know how long it's been since I was in water over a meter deep? Two days.\""
-    },
-    { say: "rowan", text: "\"Two days isn't that long.\"" },
-    { say: "sunny", text: "\"It's an *eternity.*\"" },
-    { jump: "end_6" },
-    { label: "next_7" },
-    {
-      text: "A tall girl is sitting on the lowest bar of the rail with her bare feet dangling, a towel round her neck, grinning at the shallows as if they were an old friend."
-    },
-    {
-      say: "sunny",
-      alias: "Girl on the rail",
-      text: "\"Hey, Wildcard! Hey! You see this? I can see the SAND from here. I can see individual SHELLS!\""
-    },
-    { say: "rowan", text: "\"Rowan. Hello.\"" },
-    {
-      say: "sunny",
-      alias: "Girl on the rail",
-      text: "\"Sunny Aldane. Lifeguard. Sports scholarship. I've been looking forward to a swim for two *days*, which I understand is not long, but it is to *me!*\""
-    },
-    {
-      run: (s,io)=>{ s.names = s.names || {}; if (!s.names["sunny"]) s.names["sunny"] = "Sunny Aldane"; if (io && io.popup && !s.flags["met_sunny"]) io.popup({ type: 'met', id: "sunny", name: "Sunny Aldane" }); }
-    },
-    { flag: "met_sunny" },
-    {
-      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["sunny"] = s.notes["sunny"] || []); if (a.indexOf("Lifeguard on a sports scholarship. Says exactly what she thinks.") < 0) a.push("Lifeguard on a sports scholarship. Says exactly what she thinks."); }
-    },
-    { label: "end_6" },
-    {
-      text: "A girl with wet red hair and diving goggles pushed up on her forehead, a gold jacket with a white, gold-edged collar worn open over a swimsuit, is climbing the stern rail."
-    },
-    { when: (s)=>!(!!s.flags["met_freddie"]), jump: "next_10" },
-    { say: "freddie", text: "\"Rowan! Jacketless! Hold this!\"" },
-    { text: "She hands you the jacket without looking round, which is, you realize, an instruction." },
-    {
-      say: "freddie",
-      text: "\"I've been timing it! Four hundred meters to the pier, a bit of a current, I can do it in eight minutes, easily. Eight and a half if the shark's about.\""
-    },
-    { say: "sunny", text: "\"Freddie. FREDDIE. Get down.\"" },
-    { say: "freddie", text: "\"I've done the math!\"" },
-    { say: "sunny", text: "\"It's a *regulation*.\"" },
-    { say: "freddie", text: "\"It's a very *short* regulation!\"" },
-    { jump: "end_9" },
-    { label: "next_10" },
-    { say: "freddie", alias: "Girl with goggles on her head", text: "\"Hey! Jacketless! Hold this!\"" },
-    { text: "She hands you the jacket without looking round, which is, you realize, an instruction." },
-    {
-      say: "freddie",
-      alias: "Girl with goggles on her head",
-      text: "\"I've been timing it! Four hundred meters to the pier, a bit of a current, eight minutes, easily. Eight and a half if the shark's about. Winifred Camara. Freddie. Hello!\""
-    },
-    {
-      run: (s,io)=>{ s.names = s.names || {}; if (!s.names["freddie"]) s.names["freddie"] = "Winifred Camara"; if (io && io.popup && !s.flags["met_freddie"]) io.popup({ type: 'met', id: "freddie", name: "Winifred Camara" }); }
-    },
-    { flag: "met_freddie" },
-    {
-      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["freddie"] = s.notes["freddie"] || []); if (a.indexOf("Swimmer and diver. Wants to jump off the ship.") < 0) a.push("Swimmer and diver. Wants to jump off the ship."); }
-    },
-    { say: "sunny", alias: "Girl on the rail", text: "\"FREDDIE. Get *down*.\"" },
-    { say: "freddie", alias: "Girl with goggles on her head", text: "\"It's a very short regulation!\"" },
-    { label: "end_9" },
-    {
-      text: "The jacket is warm from the sun. The girl in it is already halfway over the rail with one foot on the outer bar, and the sea is a long way down."
-    },
-    {
-      prompt: "What do you do?",
-      choice: [
-        { text: "\"Freddie, the captain will have your head. Come back over.\"", goto: "opt_13" },
-        { text: "\"Go on, then. I'll hold the jacket.\"", goto: "opt_14" },
-        { text: "Say nothing and hold out your hand for the mask.", goto: "opt_15" }
-      ]
-    },
-    { jump: "choiceend_12" },
-    { label: "opt_13" },
-    { say: "rowan", text: "\"Freddie, the captain will have your head. Come back over.\"" },
-    { say: "freddie", text: "\"Oh, *you're* no fun. Neither of you is any fun. I've got *five brothers.*\"" },
-    {
-      text: "She comes back over the rail like a cat from a garden wall and lands on her feet beside Sunny, who is gripping the back of her swimsuit strap with an expression of pure loving violence."
-    },
-    { say: "sunny", text: "\"Thank you. I'd have caught her. I just didn't want to have to.\"" },
-    {
-      add: { aff_sunny: 2 }
-    },
-    {
-      run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "sunny", n: 2, why: "Helped her stop Freddie" }); }
-    },
-    {
-      add: { aff_freddie: 1 }
-    },
-    {
-      run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "freddie", n: 1, why: "Talked her down, kindly" }); }
-    },
-    { flag: "freddie_talked_down" },
-    { jump: "choiceend_12" },
-    { label: "opt_14" },
-    { say: "rowan", text: "\"Go on, then. I'll hold the jacket.\"" },
-    { say: "freddie", text: "\"YES! A *friend!*\"" },
-    {
-      text: "She is gone before the word has finished. A long, clean, glittering arc over the stern rail and a very small white splash a long way down."
-    },
-    {
-      text: "From somewhere over the bridge wing comes the captain's voice, not on the loudspeaker this time, just a man at the end of his patience: \"THAT'S THIRTY-SEVEN. THAT'S THIRTY-SEVEN, AND NOT THIRTY-EIGHT, AND I WILL HAVE A WORD.\""
-    },
-    { say: "sunny", text: "\"I'm going in after her. Hold my towel.\"" },
-    { text: "She is already on the rail." },
-    { say: "sunny", text: "\"You — you're a *terrible* influence!\"" },
-    { say: "rowan", text: "\"I'm very sorry.\"" },
-    { say: "sunny", text: "\"Don't be! It's the *best* thing anyone's done all day!\"" },
-    {
-      text: "A whoop, a splash, and then two figures in the white water, one cheering, one swearing, both laughing."
-    },
-    {
-      add: { aff_freddie: 4 }
-    },
-    { run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "freddie", n: 4, why: "Held the jacket" }); } },
-    {
-      add: { aff_sunny: 1 }
-    },
-    {
-      run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "sunny", n: 1, why: "Was a bad influence, in the best way" }); }
-    },
-    { flag: "freddie_jumped" },
-    { exit: "freddie" },
-    { exit: "sunny" },
-    { jump: "choiceend_12" },
-    { label: "opt_15" },
-    { say: "freddie", text: "\"…Wait.\"" },
-    { text: "She looks down at your outstretched hand, and then at you." },
-    { say: "freddie", text: "\"That's not — you're taking my *mask*?\"" },
-    { say: "rowan", text: "\"I'm holding it. So that it doesn't fall in.\"" },
-    { say: "freddie", text: "\"…That's actually the most responsible thing anyone's ever said to me.\"" },
-    { text: "She comes back over the rail slowly, as if stepping out of a hot bath." },
-    { say: "freddie", text: "\"I'm leaving you with a very strong opinion of me.\"" },
-    {
-      add: { aff_freddie: 2 }
-    },
-    {
-      run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "freddie", n: 2, why: "Held the mask, not the argument" }); }
-    },
-    { flag: "freddie_talked_down" },
-    { jump: "choiceend_12" },
-    { label: "choiceend_12" },
-    { when: (s)=>!(!!s.flags["met_jessica"]), jump: "next_17" },
-    { say: "jessica", text: "\"Rowan.\"" },
-    {
-      text: "She is the only person on the stern who is not in motion. She stands a little apart, with one ringed hand on the smallest of her caskets, and the gold chain at her throat catching the morning light."
-    },
-    { say: "jessica", text: "\"I wished to say, before we land, that it was a pleasure to have been crossed to.\"" },
-    { say: "rowan", text: "\"The pleasure was mine, Jessica.\"" },
-    { say: "jessica", text: "\"I shall hold you to that.\" A small, genuine smile. \"In writing, if necessary.\"" },
-    {
-      add: { aff_jessica: 1 }
-    },
-    { run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "jessica", n: 1, why: "Answered in kind" }); } },
-    { jump: "end_16" },
-    { label: "next_17" },
-    {
-      text: "A girl with a gold chain at her throat is standing a little apart from the commotion with one ringed hand on a small leather casket. A small swallow charm hangs from the chain and a look of patient serenity, like a lamp that has not yet been told it is the only light in the room."
-    },
-    {
-      say: "jessica",
-      alias: "Girl with the caskets",
-      text: "\"You are watching the water. So am I. It is a pleasant thing to share.\""
-    },
-    { text: "She does not turn her head." },
-    {
-      say: "jessica",
-      alias: "Girl with the caskets",
-      text: "\"Jessica Montclair. I should offer my hand, but it is busy, and the casket does not like to be left.\""
-    },
-    {
-      run: (s,io)=>{ s.names = s.names || {}; if (!s.names["jessica"]) s.names["jessica"] = "Jessica Montclair"; if (io && io.popup && !s.flags["met_jessica"]) io.popup({ type: 'met', id: "jessica", name: "Jessica Montclair" }); }
-    },
-    { flag: "met_jessica" },
-    {
-      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["jessica"] = s.notes["jessica"] || []); if (a.indexOf("Formal, gracious. Travels with three caskets of jewelry.") < 0) a.push("Formal, gracious. Travels with three caskets of jewelry."); }
-    },
-    { label: "end_16" },
-    { when: (s)=>!(!!s.flags["met_ashton"]), jump: "next_20" },
-    { say: "ashton", text: "\"Vance! Rescue me.\"" },
-    {
-      text: "He is, as before, at the rail with a rose in one hand, and a look of tender intent aimed squarely at Jessica's profile."
-    },
-    {
-      say: "ashton",
-      text: "\"I have prepared a speech. It has four paragraphs and a joke about gulls. She has looked at the sea for fourteen minutes. I think I'm making progress.\""
-    },
-    { say: "rowan", text: "\"You're not.\"" },
-    { say: "ashton", text: "\"I am, old thing! I'm ten per cent less ignored than I was at breakfast.\"" },
-    { jump: "end_19" },
-    { label: "next_20" },
-    {
-      text: "A tall boy with violet hair swept into a smooth dome is standing at the rail with a single red rose, and the thorn of it pinched between finger and thumb of his other hand. His whole attention is directed at the girl with the gold chain."
-    },
-    {
-      say: "ashton",
-      alias: "Boy with a rose",
-      text: "\"Ashton Beaumont-Lyle. You'll know the name. If you don't, nobody does.\" He does not look round. \"I'm told you are the entrant in ink. I have prepared a speech for the lady. It has four paragraphs and a joke about gulls.\""
-    },
-    {
-      run: (s,io)=>{ s.names = s.names || {}; if (!s.names["ashton"]) s.names["ashton"] = "Ashton Beaumont-Lyle"; if (io && io.popup && !s.flags["met_ashton"]) io.popup({ type: 'met', id: "ashton", name: "Ashton Beaumont-Lyle" }); }
-    },
-    { flag: "met_ashton" },
-    {
-      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["ashton"] = s.notes["ashton"] || []); if (a.indexOf("Hands out roses and talks like a novel. Says the lady has looked at the sea for fourteen minutes.") < 0) a.push("Hands out roses and talks like a novel. Says the lady has looked at the sea for fourteen minutes."); }
-    },
-    { label: "end_19" },
-    { when: (s)=>!(!!s.flags["met_victoria"]), jump: "next_23" },
-    { say: "victoria", text: "\"Rowan.\"" },
-    {
-      text: "She is sitting on the dry bench under the striped awning with her parasol open, in the full sun, which does not seem to trouble her."
-    },
-    {
-      say: "victoria",
-      text: "\"I have finished looking at the wake. It has become the sea. I should like to look at the island now.\""
-    },
-    { say: "rowan", text: "\"Would you like me to stand somewhere?\"" },
-    {
-      say: "victoria",
-      text: "\"No. Sit, if you wish.\" A pause. \"It is a very large island. I should like company in looking at it.\""
-    },
-    {
-      text: "You sit. Neither of you says anything for most of a minute, and it is, to your surprise, the best conversation you have had all morning."
-    },
-    {
-      add: { aff_victoria: 2 }
-    },
-    { run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "victoria", n: 2, why: "Sat with her" }); } },
-    { jump: "end_22" },
-    { label: "next_23" },
-    {
-      text: "On the dry bench under the awning a girl in a ruffled dress is sitting with a lace parasol open over her head, although she is already in the shade. Her wide sky-blue eyes are on the island, and her lips are moving very slightly, as if she were counting."
-    },
-    {
-      say: "victoria",
-      alias: "Girl with a parasol",
-      text: "\"Forty-one.\" She turns her head, slowly. \"I was counting the palm trees on the nearest slope. There are forty-one. I wished to know. Victoria Capulet.\""
-    },
-    {
-      run: (s,io)=>{ s.names = s.names || {}; if (!s.names["victoria"]) s.names["victoria"] = "Victoria Capulet"; if (io && io.popup && !s.flags["met_victoria"]) io.popup({ type: 'met', id: "victoria", name: "Victoria Capulet" }); }
-    },
-    { flag: "met_victoria" },
-    {
-      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["victoria"] = s.notes["victoria"] || []); if (a.indexOf("Speaks slowly and exactly. Sits under a parasol even in the shade.") < 0) a.push("Speaks slowly and exactly. Sits under a parasol even in the shade."); }
-    },
-    { say: "rowan", text: "\"Rowan. That's a good number.\"" },
-    { say: "victoria", text: "\"Thank you. I think so as well.\"" },
-    { label: "end_22" },
-    { time: 3 }
-  ]
-});
-
 
 })(defineWorld,defineScene);</script>

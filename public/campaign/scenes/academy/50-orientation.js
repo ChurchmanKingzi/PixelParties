@@ -4,7 +4,7 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 // TAG 2, DER MORGEN (Dienstag): Ladder Season 1 öffnet (Quad, 07:45–08:50) und Orientation Teil 1 (Kowalczyk Lecture Hall, 09:00–10:54).
 // Bibel: calendar.EVENTS ladder_s1_opens / orientation, calendar.AGENDA[2] (ls_board, ls_rules, ls_first, o_welcome, o_staff, o_majors,
 // o_rules, o_chuck), plot.TIMELINE t_ladder1 / t_orientation, plot.CHARTER (neun Artikel). Touren ab 11:00: 51-orientation-tours.js (Agent B),
@@ -142,7 +142,7 @@ const FULL = (s) => (STORY.ladder && STORY.ladder.board) ? STORY.ladder.board(s)
 const rankOf = (s, id) => { const b = FULL(s); if (b) for (const [r, x] of Object.entries(b.slot)) if (x === id) return +r;
   return id === "rowan" ? ((s.vars || {}).ladder || null) : null; };
 const lineOf = (s, id) => {
-  if (id === "rowan") { const v = s.vars || {}; return String(v.pl || "Vance").toUpperCase() + ", " + String(v.pn || "Rowan").charAt(0).toUpperCase() + "."; }
+  if (id === "rowan") { const v = s.vars || {}; return String(v.pl || "Carter").toUpperCase() + ", " + String(v.pn || "Roman").charAt(0).toUpperCase() + "."; }
   return (SUR[id] || (STORY.ladder && STORY.ladder.surname(id)) || id).toUpperCase() + ", " + (INI[id] || id.charAt(0).toUpperCase()) + ".";
 };
 const REC = (b, id) => b.Wn[id] == null ? "" : b.Wn[id] + "–" + (3 - b.Wn[id]);
@@ -612,7 +612,7 @@ scene("or_hall", {
     { label: "late" },
     { flag: "or_hall_partial" },
     { set: { or_seat: "back" } },
-    N("Mr. Grieve opens the back door a hand's width, looks at you for exactly as long as it takes to be sure you know you're late, and lets you in. The strip lights hum. Thirty-seven first-years in the front rows; nobody turns around except the people who always do."),
+    N("Mr. Grieve opens the back door a hand's width, looks at you for exactly as long as it takes to be sure you know you're late, and lets you in. The strip lights hum. Thirty-six first-years in the front rows; nobody turns around except the people who always do."),
     N("You stand against the back wall beside [[sunny|a tall, sun-browned girl]], who is taking notes standing up, and wait for a gap to sit down in."),
     LEARN("sunny_7"),
     { when: (s) => s.minutes < T_SIGN, text: "Down in the pit the Chancellor is reading something aloud from a small book, steadily, article after article." },
@@ -796,7 +796,7 @@ scene("or_hall", {
     { when: SEAT("back"), say: "tobias", text: "\"He looks very engaged.\"" },
     IF(SEAT("back"), LEARN("dmitri_2")),
     { when: SEAT("back"), choice: [
-      { text: "\"Should we wake him?\"", steps: [ME("\"Should we wake him?\""), SAY("tobias", "\"Never wake a man who's winning.\""), AFF("tobias", 1, "Let Dmitri sleep")] },
+      { text: "\"Should we wake him?\"", steps: [ME("\"Should we wake him?\""), SAY("tobias", "\"Never wake a bloke who's winning.\""), AFF("tobias", 1, "Let Dmitri sleep")] },
       { text: "Leave him be.", steps: [] }
     ] },
     { when: SEAT("front"), text: "At the other end of the front row Trixie is back in her seat, sitting on her hands again. Hedda's elbow is ready, just in case." },
@@ -808,7 +808,7 @@ scene("or_hall", {
     SAY("vicar", "\"The three majors.\""),
     N("Prof. Santángel again. Beside the pit, next to his chair, stands a second chair, empty, with a folded card on the seat: L. MANN."),
     SAY("santangel", "\"Competitive Play. The red jackets, and the largest of the three. Hours at a real table, in front of real people, and a life on the Ladder. It decides your events, your name and in the end your career.\""),
-    SAY("santangel", "\"The Ladder forgives everything except not playing.\" He lets that sit. \"The captain apologizes. She is abroad this week, playing a tournament, and sends the hall her regards.\""),
+    SAY("santangel", "\"The Ladder forgives everything except not playing.\" He lets that sit. \"The captain apologizes. She is abroad, playing a tournament and then the league's opening tour, and will be back in three weeks. She sends the hall her regards.\""),
     LEARN("santangel_x_forgives", "lilia_x_empty_chair", "lilia_x_abroad_orientation"),
     N("[[dom|A neat boy in an ironed red jacket]] stands up, takes an index card from his breast pocket and reads it off, word for word, with no inflection at all."),
     MET("dom", "Dominic Achterberg"),

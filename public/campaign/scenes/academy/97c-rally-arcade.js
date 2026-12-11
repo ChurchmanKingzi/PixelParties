@@ -4,7 +4,7 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 // ERSTSEMESTER-RALLYE, STATION „arcade“ (Murmel teal): Coin-Op Cove (harbour__2), Gastgeber Gus Pallino (Automaten-Bauer, 94-town-d.js),
 // Wynn Achterberg führt an der Preistheke Buch (Tabelle). Spielgestalter 6.12.2026 (Rallye-Planung):
 //   · Gus hat für die Rallye einen eigenen Automaten gebaut: „MARBLE RUN“ (Stelle „The rally cabinet“, Kachel 4/4 vor dem Automaten
@@ -134,6 +134,7 @@ scene("rl_arcade", { steps: [
   // ── Verloren: nur diese Stufe noch einmal ──
   { label: "lost" },
   RL.CLOCK(false),
+  RL.MISS(ID),
   { when: (s) => (A(s).failAt || 0) === 0, text: "A low, sad bloop. The screen shows one word, GAME, and then, after a cruel pause, OVER." },
   { when: (s) => (A(s).failAt || 0) > 0, text: (s) => "STAGE " + ((A(s).failAt || 0) + 1) + " FAILED. The cabinet thinks about it, rattles, and lights the same stage up again. Everything before it stays lit." },
   { when: (s) => (A(s).failAt || 0) === 0, say: "gus", text: ROT(["\"Stage one ate you. It happens. It happens less, usually.\"", "\"Don't kick her. She remembers.\"", "\"Close. Probably. I wasn't watching. I was watching.\""], "fails") },

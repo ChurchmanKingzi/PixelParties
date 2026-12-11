@@ -151,9 +151,9 @@ function TALK(id, ep, o) {
     { label: "again" },
     // ab Tag 2: beim ersten Wiedersehen die Zeile der Stufe, danach reihum Smalltalk und Tipps (SMALL5[id], je Figur unten; Helfer aus 93-talk-g4.js)
     ...(ep !== "post_placement" && SMALL5[id] && SMALL5[id].length && G45.SMALLRUN
-      ? [{ when: (s) => !!s.flags[k + "_a1"], jump: "small" }, ...LN(id, o.again), { flag: k + "_a1" }, { time: 2 }, { end: true },
+      ? [{ when: (s) => !!s.flags[k + "_a1"], jump: "small" }, ...LN(id, o.again), { flag: k + "_a1" }, { talk: true, time: 2 }, { end: true },
          { label: "small" }, ...G45.SMALLRUN(id, (st) => LN(id, st), SMALL5[id])]
-      : [...LN(id, o.again), { time: 2 }])
+      : [...LN(id, o.again), { talk: true, time: 2 }])
   ] });
 }
 // Stufe ohne Truth or Dare: welche Szene die Figur ohne die Nacht am Feuer spielen würde
@@ -164,7 +164,7 @@ function TOD(id, eps, lines) {
   if (lines) steps.push({ when: (s) => !!s.flags["met_" + id] && !s.flags[seen], jump: "tod" });
   for (const e of eps) steps.push({ when: (s) => BASE(id, s) === "talk_" + id + "_" + e, scene: "talk_" + id + "_" + e });
   steps.push({ end: true });
-  if (lines) steps.push({ label: "tod" }, VIEW, ...LN(id, lines), { flag: seen }, { time: 3 });
+  if (lines) steps.push({ label: "tod" }, VIEW, ...LN(id, lines), { flag: seen }, { talk: true, time: 3 });
   scene(k, { steps });
 }
 const RANK = (s) => { const p = PLACEMENT(s); return p.rank ? String(p.rank) : "somewhere near the bottom"; };
@@ -184,12 +184,19 @@ const ORDONE = (s) => G45.ORDONE ? G45.ORDONE(s) : (s.day > 2 || s.minutes >= 60
 const TRYON = (s) => !!(G45.TRYON && G45.TRYON(s)), TRYWHEN = (s) => G45.TRYWHEN ? G45.TRYWHEN(s) : "on the thirty-third";
 const SNAPDONE = (s) => !!(G45.SNAPDONE && G45.SNAPDONE(s));
 const NOTED = (id, re) => (s) => !!(s.notes && s.notes[id] && s.notes[id].some((x) => re.test(x)));
+// Saoirse als Rowans Fan (55f-saoirse-fan.js): Flag, Rowans Ladder-Zeile, Zahl in Worten
+const SFAN = (s) => !!(s && s.flags && s.flags.saoirse_fan);
+const SFAN1 = (s) => SFAN(s) && s.day > ((s.vars || {}).sfan_day || 99);   // frühestens am Tag nach dem ersten Spiel
+const SFLINE = (s) => { try { return (STORY.ladder && STORY.ladder.my) ? STORY.ladder.my(s) : 143; } catch (e) { return 143; } };
+const SFLW = (n) => n === 100 ? "a hundred" : n > 100 ? "a hundred and " + WORDS(n - 100) : WORDS(n);
 // Ungeschlagene der Placements (ohne Rowan), mit Beschreibungen je Sprecher: UNBW(s, { georgie: "…", … })
 const UNB = (s) => { const pre = ["georgie", "inya", "eberhart"]; return PL_IDS.filter((id) => id !== "rowan" && PL_WINS(s, id, 3) === 3).sort((a, b) => (pre.indexOf(a) + 1 || 9) - (pre.indexOf(b) + 1 || 9)); };
 const UNBW = (s, names, tail) => { const a = UNB(s).map((id) => names[id] || id); if (tail) a.push(tail); return a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a.join(""); };
 
 // ═══════════ OPHELIA ═══════════ (Rare Hall, 2. Jahr; Victorias Schwester; nimmt alles wörtlich)
 // Smalltalk ab Tag 2 (reihum, nach Zustand): Termine, Board, wo Victoria ist, Mess, Battle Team, Kessler
+// PRE_: Einladung zum Zuschauen beim Training, nur solange Rowan nicht selbst im Team ist (team_pick, 55e-captains-choice.js)
+const PRE_ = (s) => s.day >= 2 && !s.flags.team_pick;
 const D2_ = (s) => s.day >= 2, WEEKEND_ = (s) => DOWI(s.day) >= 5 || (DOWI(s.day) === 4 && s.minutes >= 1080);
 const DOWN = G45.DOWN || ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const EVL = (f) => (s) => { const e = EVNEXT(s); return e ? f(e, s) : ""; };
@@ -197,8 +204,8 @@ SMALL5.ophelia = [
   SM(EVN_, EVL((e) => "\"" + CAP(e.txt) + ", " + e.when + ". " + CAP(e.det) + ".\" She says it like a weather report. \"Go or don't. Decide before, not on the way.\"")),
   SM(D2_, "\"I read the board this morning. All of it. You moved or you didn't. I'm not telling you which; go and look.\""),
   SM(AT_("victoria"), (s) => "\"Victoria's " + WHERE(s, "victoria") + ".\" Flat. \"I'm not saying it so you'll go. I'm saying it so you won't be surprised.\""),
-  SM(null, "\"The Mess: breakfast seven till half nine, lunch half eleven till two, dinner half five till half eight. Your lot eat at Mama's anyway. Eat somewhere.\""),
-  SM(D2_, (s) => "\"The Battle Team trains at three on weekdays. " + BTNEXT(s) + ".\" A shrug. \"Victoria says the Arena's lighting is ugly. She's right.\""),
+  SM(null, "\"The Mess: breakfast seven till nine-thirty, lunch eleven-thirty till two, dinner five-thirty till eight-thirty. Your lot eat at Mama's anyway. Eat somewhere.\""),
+  SM(PRE_, (s) => "\"The Battle Team trains at three on weekdays. " + BTNEXT(s) + ".\" A shrug. \"Victoria says the Arena's lighting is ugly. She's right.\""),
   SM((s) => s.day >= 8 && KNOWS(s, "brant_x_bad_trades"), "\"Kessler's been trading on the Terraces again at lunch. Gold chain, hand on the shoulder.\" Her jaw sets. \"Don't.\""),
 ];
 MEET.ophelia = [
@@ -299,7 +306,7 @@ TALK("ophelia", "day2@cafeteria", {
   main: [
     N("In the Mess at dinner Ophelia eats alone at the end of a long table, sleeves shoved up, working through her plate in a fixed order: the vegetables first, then the rest."),
     "\"You're Commons. Your lot eat at Mama Odalys's.\" She doesn't stop eating. \"So either you're lost, or you've come to look at us. We're not much to look at. We chew.\"",
-    "\"Dinner's till half eight. The soup's the only thing they never get wrong.\"",
+    "\"Dinner's till eight-thirty. The soup's the only thing they never get wrong.\"",
     { choice: [
       { text: "Get a bowl of the soup and sit down across from her.", steps: [
         N("You come back with a bowl of soup and sit down opposite. She looks at the bowl, then at you, then pushes the bread basket an inch in your direction."),
@@ -520,7 +527,7 @@ TALK("cati", "post_placement", {
       { text: "\"Who would I write to?\"", steps: [
         N("She tilts her head. For a second the grin isn't quite there. Then it is."),
         "\"Somebody. There's always somebody. Even if it's only to say the food's good.\"",
-        "\"Mine goes to the Halyard Isles. Nine days by post if the sea's in a good mood. My mam keeps the ticket kiosk on the quay, so she reads it out to the whole queue.\"",
+        "\"Mine goes to the Halyard Isles. Nine days by post if the sea's in a good mood. My mom keeps the ticket kiosk on the quay, so she reads it out to the whole queue.\"",
         LEARN("cati_5"),
         NOTE("cati", "Comes from the Halyard Isles, nine days by post; her family keeps the ferry-ticket kiosk on the quay."),
       ] },
@@ -756,12 +763,18 @@ TOD("cati", ["post_placement", "day2", "classes", "club_fair", "bonfire", "town"
 
 // ═══════════ SAOIRSE ═══════════ (3. Jahr, Battle Team Nr. 2, wohnt im Bootshaus, barfuß)
 SMALL5.saoirse = [
-  SM(D2_, (s) => "\"Practice at three, pet. " + BTNEXT(s, true) + ". Come and watch me lose a game to Kenji. I make it look very convincing.\""),
+  SM(PRE_, (s) => "\"Practice at three, pet. " + BTNEXT(s, true) + ". Come and watch me lose a game to Kenji. I make it look very convincing.\""),
   SM((s) => s.minutes < 600, "\"Water's lovely at seven. I'm out there most mornings, if you want to fall off a board before breakfast.\""),
   SM(EVN_, EVL((e) => "\"There's " + e.txt + " " + e.when + ", so I'm told. " + CAP(e.det) + ". I'll turn up late and barefoot, as is traditional.\"")),
   SM(WEEKEND_, "\"Captain's off on the mainland for the weekend, playing the pros. Back Sunday night.\" She stretches. \"You can always tell. Coach shouts less, and the island sounds bigger.\""),
   SM(D2_, "\"Rank's an accident, pet. Mine is. Play people you like and you'll play better. That's my whole method, and I'm two.\""),
   SM((s) => s.minutes >= 1080, "\"Tide's coming in under the boathouse floor about now. You can hear it from the loft.\" Contented. \"Best sound on the island.\""),
+  // Rowans lautester Fan (55f-saoirse-fan.js, Flag saoirse_fan; sie nennt seine Linie aus dem ersten Spiel, STORY.saoirseFan.how)
+  SM(SFAN1, (s) => "\"I told Priya at breakfast how you " + STORY.saoirseFan.how(s) + ". She said 'Fair.'\" Delighted. \"From Priya that's a brass band.\""),
+  SM(SFAN, (s) => "\"There's a board on the slip with your name on it. The good one, fresh wax. Don't tell " + (s.flags.met_sunny ? "Sunny" : "the lifeguard") + "; she thinks it's hers.\""),
+  SM((s) => SFAN(s) && SFLINE(s) > 22, (s) => "\"I'd challenge you ranked tomorrow, only Zeynep won't stamp line two against line " + SFLW(SFLINE(s)) + ".\" A lazy stretch. \"Climb inside twenty of me. I'll sit where you're going to be.\""),
+  SM((s) => SFAN(s) && (s.vars || {}).sfan_won === 1, "\"I've told the whole team you beat me. Willas threw a bread roll at me.\" Content. \"Worth it.\""),
+  SM((s) => SFAN(s) && !!s.flags.sfan_phone && s.day <= 20, "\"Told the captain about you again last night. She says I'm boring.\" A grin. \"Then she says, go on.\""),
 ];
 MEET.saoirse = [
   N("Copper curls stiff with salt, a red jacket open over a rash vest, a Battle Team pin, and no shoes at all."),
@@ -994,7 +1007,7 @@ TALK("saoirse", "town", {
     { when: HERE("saoirse", "bar"), ...NOTE("saoirse", "Calls Josie, who runs The Mulligan, the nearest thing she has to a big sister.") },
     { when: HERE("saoirse", "bar"), ...LEARN("saoirse_x_josie_big_sister", "josie_1") },
     { when: (s) => !HERE("saoirse", "bar")(s), say: "saoirse", text: "\"Town Saturday. Go up Main Street, look at the card shop, weep at the prices, come down to the harbor and look at the sea. The sea's free.\"" },
-    "\"Last cart's half nine. Miss it and you're walking. I've walked it barefoot. I don't recommend the bit with the gravel.\"",
+    "\"Last cart's nine-thirty. Miss it and you're walking. I've walked it barefoot. I don't recommend the bit with the gravel.\"",
   ],
   again: ["\"Mind the gravel.\""],
 });
@@ -1050,7 +1063,13 @@ TOD("saoirse", ["post_placement", "day2", "classes", "club_fair", "bonfire", "to
 
 // ═══════════ PRIYA ═══════════ (Rare Hall, 2. Jahr, erste Reserve des Battle Teams, Bogenschützin; „Fair.“)
 SMALL5.priya = [
-  SM(D2_, (s) => "\"Training's at three. " + BTNEXT(s, true) + ". Sit where Coach can see you. She remembers who comes twice.\""),
+  // Aufbau der späten Sunny-Route (42c-sunny-route.js): Priya trainiert morgens mit Sunny und bemerkt es
+  SM((s) => s.day >= 13 && !!s.flags["met_sunny"] && BOND(s, "sunny") >= 2 && !(STORY.romance && STORY.romance.route(s)),
+    "\"Sunny asked me at the gym this morning whether you ever train. Then she asked again, differently.\" A breath. \"She doesn't ask about people. I thought you'd want the data.\""),
+  // Sunny-Route nach dem Date (42c-sunny-route.js): Sunny schaut beim Training zur Tür
+  SM((s) => !!s.flags["met_sunny"] && !!(STORY.romance && STORY.romance.route(s) === "sunny") && ((s.vars || {}).sunny_step || 0) >= 1,
+    "\"Sunny's split times got worse this week. She keeps looking at the gym door.\" A breath. \"I told her the door doesn't open faster if you watch it. Fair.\""),
+  SM(PRE_, (s) => "\"Training's at three. " + BTNEXT(s, true) + ". Sit where Coach can see you. She remembers who comes twice.\""),
   SM(EVN_, EVL((e) => "\"" + CAP(e.txt) + ", " + e.when + ". " + CAP(e.det) + ".\" A level look. \"I'll be there for an hour. Then I'll train.\"")),
   SM(D2_, "\"Play up your window. You learn from losing to better players, not from beating worse ones.\" A breath. \"Fair.\""),
   SM(AT_("rana"), (s) => "\"Rana's " + WHERE(s, "rana") + ". If you want a real game, ask her. She'll say no first. Ask again.\""),
@@ -2130,7 +2149,7 @@ TALK("thandi", "beach", {
         LEARN("thandi_6", "thandi_like_5"),
         AFF("thandi", 1, "You asked about her terrible book."),
       ] },
-      { text: "\"Let them stay till half six. Five more minutes won't hurt.\"", steps: [
+      { text: "\"Let them stay till six-thirty. Five more minutes won't hurt.\"", steps: [
         "\"Five more minutes.\" She turns a page without reading it. \"Every empty line I've ever had in this book started with five more minutes. Back by six.\"",
         LEARN("thandi_dislike_1"),
         AFF("thandi", -1, "You asked for five more minutes."),
@@ -2272,7 +2291,7 @@ TALK("pilar", "day2@council_room", {
 });
 TALK("pilar", "classes", {
   main: [
-    { when: AND(DAY(3), H(13.5, 14.5)), say: "pilar", text: (s) => "\"An hour to go. Fourteen stalls, three missing tables, and a first-year rep holding my clipboard who has already found two of them." + (s.flags["met_teobalt"] ? " Teobalt. I love him." : " I love him.") + "\"" },
+    { when: AND(DAY(3), H(13.5, 14.5)), say: "pilar", text: (s) => "\"An hour to go. Fourteen stalls, three missing tables, and a first-year who isn't even on the council yet holding my clipboard. He's already found two of them." + (s.flags["met_teobalt"] ? " Teobalt. I love him." : " I love him.") + "\"" },
     { when: AND(DAY(3), H(13.5, 14.5), MET_("teobalt")), ...LEARN("teobalt_x_ran_club_fair") },
     { when: (s) => !(s.day === 3 && s.minutes >= 810), say: "pilar", text: (s) => s.day === 3 ? "\"Club Fair this afternoon! If you can carry a table, you can carry two. Don't tell your back I said that.\"" : "\"Tonight's your Commons bonfire! It isn't mine, it's Mama Odalys's, but it's in my bulletin, so it's a little bit mine.\"" },
     "\"Petitions at noon, every weekday. Write it down, sign it, and I promise somebody reads it. Usually me. Sometimes twice.\"",
@@ -2551,12 +2570,14 @@ TOD("octavia", ["post_placement", "day2", "classes", "club_fair", "town", "week2
 
 // ═══════════ DOM ═══════════ (3. Jahr, Spectral, Vize-Kapitän; Statistik; „Objectively“)
 SMALL5.dom = [
-  SM(D2_, (s) => "\"Practice: weekdays, fifteen hundred to eighteen hundred, Great Arena. " + BTNEXT(s, true) + ". Watch the reserves' mulligans.\""),
+  SM(PRE_, (s) => "\"Practice: weekdays, fifteen hundred to eighteen hundred, Great Arena. " + BTNEXT(s, true) + ". Watch the reserves' mulligans.\""),
   SM(D2_, (s) => "\"You're " + RANK(s) + ". Window: twenty either way.\" He adjusts his glasses. \"Pick from the bottom of it until your games on the draw stop leaking.\""),
   SM(WEEKEND_, "\"The captain is on the mainland until Sunday night. The team practices about seven percent better when she isn't watching.\" A pause. \"I have not told her.\""),
   SM(EVN_, EVL((e) => "\"" + CAP(e.txt) + ", " + e.when + ". Expected attendance: high. Expected value: unclear.\"")),
   SM((s) => s.day >= 3, "\"Kenji played thirty-one games yesterday, win rate eighty-one percent.\" He doesn't look up. \"He's not satisfied. Neither am I. That's why it's eighty-one.\""),
   SM(AT_("saoirse"), (s) => "\"Flynn is " + WHERE(s, "saoirse") + ". If you mean to ask her for a game, ask before noon. Her win rate rises after lunch.\""),
+  // 55f-saoirse-fan.js: Saoirse schwärmt; Dom führt Buch
+  SM(SFAN1, "\"Flynn has said your name eleven times at breakfast alone. I keep a tally.\" He adjusts his glasses. \"Objectively, she is not a reliable witness. I have opened a page on you anyway.\""),
   // Open Tryouts (Bibel battle_team_tryouts, Tag 33; Dom leitet die Tische; Snapshot Tag 31 setzt die Top 8 außerhalb des Teams)
   SM(TRYON, (s) => "\"Open tryouts, " + TRYWHEN(s) + ". One reserve seat. The coach presides; I run the tables.\" He adjusts his glasses. \"The team takes no one it hasn't invited. This year the members could not agree on one name for the last seat, so the table will decide who is worthy.\"",
     "\"Objectively, it was the only fair method left to us. I disagree with it less than I expected to.\"",
@@ -2811,10 +2832,12 @@ TOD("dom", ["post_placement", "day2", "classes", "club_fair", "bonfire", "town",
 SMALL5.kenji = [
   SM(D2_, "\"Queue's long today. Everybody's testing.\" Click. \"Good. More data.\""),
   SM(D2_, "\"Terraces in the evening. That's where the real games are.\" Click. \"I tell everybody. Nobody listens.\""),
-  SM(D2_, (s) => "\"Practice at three. " + BTNEXT(s, true) + ". I play eleven games. You can watch. Don't talk to me between games.\""),
+  SM(PRE_, (s) => "\"Practice at three. " + BTNEXT(s, true) + ". I play eleven games. You can watch. Don't talk to me between games.\""),
   SM(AT_("rana"), (s) => "\"Rana's " + WHERE(s, "rana") + ". Watch her. Nobody's watching her.\""),
   SM(null, "\"Same five decks at the top all week. Somebody break the meta, please.\" He doesn't look up. \"Not you. Yet.\""),
   SM((s) => s.day >= 8, "\"Sixty-three games last week. Fifty-one wins.\" A click. \"Not enough. GG.\""),
+  // 55f-saoirse-fan.js: Kenji schneidet Tapes von Rowan für die Kapitänin (Fakt kenji_x_tapes_rowan)
+  SM(SFAN1, "\"Flynn wanted tape of you. I had your placements already; I tape the domes.\" Click. \"Cut it. Went over with the captain's post. Whether anybody watched it isn't my department.\"", LEARN("kenji_x_tapes_rowan")),
 ];
 MEET.kenji = [
   N("A second-year with an undercut and big headphones round his neck is playing two games at once against nobody, an energy drink at each elbow, tapping a rhythm on the table edge."),

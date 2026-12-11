@@ -25,7 +25,7 @@
 //      Rowans Sammlung, nur Kampagnen-Decks); jede Speicherung → { type:'deck_saved', keep:true, decks, activeId, deck }, jede
 //      Rarity-Wahl in der Galerie → { type:'rar_pref', prefs } (Spielstand der Academy, getrennt vom Konto), Schließen →
 //      { type:'deck_closed' }. Ohne decks/owned (ältere Academy): der schlichte CampaignDeckEditor.
-//    • BOOSTER: { type:'booster', packId, cards } zeigt die Öffnung des Shops mit genau diesem Pack → { type:'booster_done' }.
+//    • BOOSTER: { type:'booster', packId, cards, packName? } zeigt die Öffnung des Shops mit genau diesem Pack → { type:'booster_done' }.
 //    • SKILL TEST (Kartenclub, academy/src/96-church.js): { type:'skilltest', stId, seats:[{id,name}…], playerName, playerAvatar,
 //      sleeve } startet über start_campaign_skilltest eine echte Partie im Modus „Skill Test“: Rowan + CPU-Sitze mit den Namen
 //      der Kinder, ohne Lobby, ohne Wertung (keine SC/Elo, server.js). Hier laufen Vorbereitung (SkillTestPrepScreen) und Brett
@@ -330,11 +330,13 @@ function AcademyScreen() {
         // hat die Academy aus dessen Pool gewürfelt). Cover: eine der regulären Varianten (Gold/Umbra gibt es nur am Glücksrad).
         const cards = Array.isArray(m.cards) ? m.cards.filter(c => c && typeof c.name === 'string').slice(0, 12) : [];
         const show = (bl) => {
-          const packs = (bl && bl.packs) || [];
+          // Anzeigename aus der Academy (m.packName, z. B. der Name, den Mikoto dem Community-Set gegeben hat): nur in dieser Kopie der Liste
+          const nm = typeof m.packName === 'string' && m.packName.trim() ? m.packName.trim().slice(0, 60) : null;
+          const packs = ((bl && bl.packs) || []).map(p => (nm && p.id === m.packId ? { ...p, name: nm } : p));
           const pk = packs.find(p => p.id === m.packId) || packs[0] || null;
           const reg = pk ? (pk.variants || []).filter(v => !v.special) : [];
           const v = reg.length ? reg[Math.floor(Math.random() * reg.length)] : (pk && (pk.variants || [])[0]);
-          setBooster({ boosters: bl || { packs: [] }, packs: [{ id: 'academy-' + Date.now(), packId: pk ? pk.id : 'academy', variantId: v ? v.id : null, cards, sold: -1, source: 'academy' }] });
+          setBooster({ boosters: bl ? { ...bl, packs } : { packs: [] }, packs: [{ id: 'academy-' + Date.now(), packId: pk ? pk.id : 'academy', variantId: v ? v.id : null, cards, sold: -1, source: 'academy' }] });
         };
         if (window.ppBoosterApi) window.ppBoosterApi.list().then(r => show(r.ok ? r.data : null)).catch(() => show(null)); else show(null);
       } else if (m.type === 'deck_key' && m.key === 'Escape') {
@@ -405,6 +407,7 @@ function AcademyScreen() {
           arena: typeof m.arena === 'string' ? m.arena : null,   // Kampffeld des Duells (Ort der Szene, academy/src/game-bridge.js)
           sleeve: typeof m.sleeve === 'string' ? m.sleeve : null,   // in der Academy gesammelte und gewählte Sleeve (Server prüft den Spielstand)
           drinkFx: (m.drinkFx && typeof m.drinkFx === 'object') ? { mulligans: Number(m.drinkFx.mulligans) || 0, peek: m.drinkFx.peek === true, first: m.drinkFx.first === true, second: m.drinkFx.second === true } : null,   // Café-Getränk (academy/src/drinks.js); first = Rowan beginnt (server.js academyFirstPlayer)
+          skillFx: (m.skillFx && typeof m.skillFx === 'object' && typeof m.skillFx.id === 'string') ? { id: m.skillFx.id, card: typeof m.skillFx.card === 'string' ? m.skillFx.card : null } : null,   // ausgerüsteter Skill (academy/src/skills.js), nur in Duellen nach normalen Regeln (game-bridge.js skillFor); Wirkung: academy-skills.js (Server, nur mit gs.academyDuel)
           opponentDeck: (m.opponentDeck && typeof m.opponentDeck === 'object') ? m.opponentDeck : null,   // Swap Night (academy/src/96-lanes.js): die Figur spielt Rowans Deck
           lines: (m.lines && typeof m.lines === 'object') ? m.lines : null,   // eigene Duell-Sprüche (Friday Night Draft: die Figur spielt ein Pool-Deck, academy/src/fnd.js)
           goal: (m.goal && typeof m.goal === 'object') ? m.goal : null,   // Ziel des Duells (Town Rally: { winBy } / { survive }, server.js academyGoalFromClient)

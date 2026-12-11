@@ -12,20 +12,11 @@ L.commons_laundry = {
   actions: [ { id: "fold", label: "Fold somebody's washing", scene: "laundry_fold", time: 10, when: (s)=>(s.day===1&&!s.flags["laundry_folded"]) } ]
 };
 
-scene("laundry_first", {
-  steps: [
-    { text: "Bungalow 8 has no beds in it. It has four washing machines, three dryers, a folding table worn pale down the middle, and the warm, clean, slightly scorched smell that you have known all your life." },
-    { text: "A rota is chalked on a slate by the door. BUNGALOW 2: MON. BUNGALOW 3: TUE. Somebody has added, in a different hand, BUNGALOW 5: WHENEVER TOMI SAYS, and somebody else has crossed that out twice." },
-    LEARN("tomi_x_bungalow5"),
-    { think: "Detergent, hot lint, a dryer thumping like a slow heart. Two weeks and an ocean away from Aunt Dee's, and here it is again." },
-    { think: "…I know how every machine in this room works. That is more than I can say for the rest of the island." },
-    { run: (s)=>{ if (s.known.indexOf("commons_laundry") < 0) s.known.push("commons_laundry"); } }
-  ]
-});
-
 scene("laundry_fold", {
   steps: [
     { text: "A basket of somebody's dry washing has been left on the folding table with a note pinned to it: BACK IN FIVE. The ink is old enough to have faded." },
+    { text: "A rota is chalked on a slate by the door. BUNGALOW 2: MON. BUNGALOW 3: TUE. Somebody has added, in a different hand, BUNGALOW 5: WHENEVER TOMI SAYS, and somebody else has crossed that out twice." },
+    LEARN("tomi_x_bungalow5"),
     { text: "Your hands are folding before you have decided anything. Shirts in thirds. Towels in halves and halves again. A fitted sheet, which defeats most people and has never once defeated you." },
     { think: "Nobody is watching my hands. They don't shake at all." },
     { text: "You leave the stack squared on the table, the note on top, and feel, for the first time since the harbor, entirely competent." },

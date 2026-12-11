@@ -33,7 +33,7 @@ if (typeof DATA !== "undefined") {
     tinka: P("Tinka Horvath", "Tinka", "Safety Pins", ["Tazune, the Angry Hot-Blood", "Mirjam, the Fallen Cute Angel", "Nieht, the Blitz Blade"]),
     proprietor: P("The Proprietor", "The Proprietor", null),
     hesper: P("Hesper Quigley", "Hesper", "Correspondence", ["Thep, the Court Scribe", "Yukana, the Scholar on the Run", "Tushu, the Knowledge Keeper"]),
-    sal: P("Salvatore \"Sal\" Benedetti", "Sal", "Sacrificial Demons", ["Elana, the Rocky Rebel", "Calamitusk, the Chaorc War Chief", "Asriel, the Sapling Sacrificer"]),
+    sal: P("Salvatore \"Sal\" Benedetti", "Sal", "The Window Table", ["Garius, the Great Reformer", "Tharx, the Never-Losing General", "Teocuilatl, the Embodiment of Gods"]),
     bram: P("Bram de Wit", "Bram", null),
     yusuf: P("Dr. Yusuf Aydın", "Dr. Aydın", "Dispensary", ["Nicolas, the Hidden Alchemist", "Kassaran, Seer of Everything", "Fiedel, the Mercenary Mage"]),
     clementine: P("Clementine Arbuckle", "Clementine", null),
@@ -41,7 +41,7 @@ if (typeof DATA !== "undefined") {
     nell: P("Nell Fairweather", "Nell", "Finders Keepers", ["Zwei, the Lucky Thief", "Key, the Cursed Thief", "Patty, the Ninja of Revenge"]),
     leo: P("Leo Ruiz", "Leo", "Biggest Monsters Ever", ["Peter Röll, the Protagonist", "Gobbo, Chief of Goblin", "Card Game Player Inya"]),
     luz: P("Luz Ruiz", "Luz", "Shiny Things", ["Cute Angel Molinda", "Maho, the Cute Magical Girl", "Thalia, the Fun Fairy"]),
-    augustin: P("Augustin Pelletier", "Mayor Pelletier", null),
+    augustin: P("Augustin Pelletier", "Mayor Pelletier", "Town and Gown", ["Don Quisto, the Gold Seeker", "Layn, Defender of Deri", "Cute Starlet Megu"]),
     ezekiel: P("Ezekiel Marsh", "Ezekiel", "Churchyard", ["Styx, the Gate to the Spirit World", "Rick, the Trigger Happy Undertaker", "Hel, the Bound Specter"]),
     juno: P("Juno Castellanos", "Juno", "Spellbound Chaos", ["Victorica, the Eternal Empress", "Chaos-Diamond, the Cracked Keeper", "Tryse, the Shadow Slayer"]),
     ola: P("Ola Bergsland", "Ola", "Setlist", ["Tempeste Moana, the Rain Singer", "Elana, the Rocky Rebel", "Jenny, the Class Fairy"]),
@@ -178,9 +178,9 @@ const DECKS = {
   hesper: { h: ["Thep, the Court Scribe", "Yukana, the Scholar on the Run", "Tushu, the Knowledge Keeper"], a: ["Learning", "Creativity"],
     m: ["Magic Arts", "Letter of Misinformations", "Heart of Cards", "Wanted Poster", "Secret Spell Book", "Masterpiece", "Rewrite History", "Lesson in the Arts", "Glimpse of the Future", "Detection", "Telekinesis", "Teleport", "Leafagami Snake", "Summoning Magic", "Reflection", "Glass Wall", "Treasure Chest", "Brainstorming", "Pillar of Light", "Create Illusion", "Wisdom", "Aurora Borealis", "Trial of Knowledge", "Time Distortion", "Anti Magic Shield"],
     k: ["Letter of Misinformations", "Heart of Cards", "Wanted Poster", "Glass Wall"] },
-  sal: { h: ["Elana, the Rocky Rebel", "Calamitusk, the Chaorc War Chief", "Asriel, the Sapling Sacrificer"], a: ["Creativity", "Cannibalism", "Leadership"],
-    m: ["Bouldor Demon", "Chaorc Cannon Fodder", "Chaorc Corpse Cannibal", "Chaorc Friendly Fireballer", "Chaorc Pyre Grill Master", "Chaorc Rider Warg", "Chaorc Ruin Mourner", "Chosen Sacrifice", "Deepsea Idol", "Divine Gift of the Deepsea", "Fireball", "Golden Ankh", "Guardian of Teocuilatl", "Harpyformer Choir", "Herbithorn Demon", "Hydrogen Demon", "Infernous Demon", "Occultism", "Serpentous Demon", "Summoning Magic", "Suspicious Monster", "Temple of Sacrifice"],
-    k: ["Temple of Sacrifice", "Asriel, the Sapling Sacrificer", "Calamitusk, the Chaorc War Chief", "Chaorc Ruin Mourner"] },
+  sal: { h: ["Garius, the Great Reformer", "Tharx, the Never-Losing General", "Teocuilatl, the Embodiment of Gods"], a: ["Performance", "Summoning Magic", "Creativity", "Leadership", "Wealth"],
+    m: ["3-Headed Giant", "Archer of Teocuilatl", "Cannon Tower", "Cute Cheese", "Deepsea Idol", "Divine Gift of the Guardian", "Ferocious Jaguar Warrior", "Field Cannon", "Foresta, the Guard", "Golden Ankh", "Haressassin", "Harpyformer Choir", "Magnetic Glove", "Mr. Jiggles", "Realmniversal Emperor", "Steam Dwarf Engineer", "Summoning Circle", "Suspicious Monster", "The Egg of God", "The Spawn Mother", "Wheels"],
+    p: [], k: ["The Egg of God", "Suspicious Monster", "Field Cannon", "Cute Cheese"] },
   yusuf: { h: ["Nicolas, the Hidden Alchemist", "Kassaran, Seer of Everything", "Fiedel, the Mercenary Mage"], a: ["Premonition", "Magic Arts"],
     m: ["Healing Potion", "Elixir of Recovery", "Life Serum", "Experimental Potion", "Elixir of Cold", "Smoke Vial", "Alchemy", "Support Magic", "Heal", "Cure", "Regeneration", "Meditation", "Barrier of Faith", "Philosopher's Stone", "Alchemic Journal", "Stoneskin", "Decay Magic", "Brilliant Idea", "Golden Ankh", "Treasure Chest", "Healing Melody", "Detection", "Lamenting Knight", "Summoning Magic", "Anti Magic Shield", "Wise Village Elder", "Cloud Pillow", "Beer"],
     p: ["Elixir of Strength", "Elixir of Quickness", "Magnetic Potion"], k: ["Nicolas, the Hidden Alchemist", "Philosopher's Stone", "Experimental Potion", "Anti Magic Shield"] },
@@ -245,12 +245,15 @@ const DECKS = {
   marisol: { h: ["Cooldin, King of Coolness", "Timeless King Zi", "Kazena, the Storming Rebel"], a: ["Alchemy", "Magic Arts", "Trade", "Adventurousness", "Support Magic"],
     m: ["Alchemic Journal", "Blood Rock", "Chain Lightning", "Chaos Magic", "Disruption Ray", "Diver Helmet", "Fireball", "Flame Avalanche", "Gathering Storm", "Giga Steroids", "Leadership", "Magnetic Glove", "Performance", "Play Money", "Pyroblast", "Tea", "Treasure Chest", "Trial of Dominance"],
     p: ["Elixir of Immortality", "Elixir of Quickness", "Magnetic Potion", "Resuscitation Potion"], k: ["Blood Rock", "Diver Helmet", "Timeless King Zi", "Gathering Storm"] },
+  augustin: { h: ["Don Quisto, the Gold Seeker", "Layn, Defender of Deri", "Cute Starlet Megu"], a: ["Charme", "Leadership", "Performance", "Summoning Magic", "Inventing", "Singing", "Toughness"],
+    m: ["Aggressive Town Guard", "Ancient Guardian Statue", "Attack", "Barkeeper", "Beer", "Blackport Soldier #55", "Chatty Town Guard", "Cheering Rabbit", "Cute Camera", "Doomed Town Guard", "Fans in High Positions", "Field Standard", "Lamenting Knight", "Live Show", "Royal Corgi", "Treasure Chest", "Wise Village Elder"],
+    p: [], k: ["Leadership", "Chatty Town Guard", "Cute Camera", "Live Show"] },
 };
 T.DECKS = DECKS;
 if (CG.addDeck) for (const [id, d] of Object.entries(DECKS)) CG.addDeck(id, d);
 // Spielstärke (Bibel cast.CAST.<id>.duel.skill), Kinder ohne Geldeinsatz, Malus beim Zurückziehen nach der Ansage
 const SKILL = { ines: 7, ravi: 5, tinka: 3, hesper: 2, sal: 7, yusuf: 4, dot: 3, nell: 3, leo: 1, luz: 1, ezekiel: 3, juno: 7, ola: 4, tomasz: 3, hob: 2,
-  bess: 3, constance: 6, imogen: 4, fergus: 2, gus: 6, wynn: 4, enzo: 6, hamish: 5, laszlo: 5, greta: 4, marisol: 7 };
+  bess: 3, constance: 6, imogen: 4, fergus: 2, gus: 6, wynn: 4, enzo: 6, hamish: 5, laszlo: 5, greta: 4, marisol: 7, augustin: 2 };
 if (DP.skill) Object.assign(DP.skill, SKILL);
 if (DP.kids) for (const id of ["leo", "luz", "nell"]) DP.kids.add(id);
 if (DP.backType) Object.assign(DP.backType, { leo: "kid", luz: "kid", nell: "kid", sal: "keen", juno: "keen", constance: "proud", marisol: "keen",
@@ -270,10 +273,10 @@ const echo = (text) => typeof text === "string" && text.charAt(0) === "\"" ? [ME
 const O = (text, steps, o) => Object.assign({ text, steps: [...echo(text), ...(steps || [])] }, o || {});
 // Lob (+1) und unbedachte Antwort (−1, LEARN der passenden Abneigung): wie 93-talk-g7.js
 const UP = (id, why) => AFF(id, 1, why), DOWN = (id, why) => AFF(id, -1, why);
-// TOPIC(key, text, steps, o): Thema im Menü. Einmalig (Flag t8_<key>), außer o.repeat; o.when Bedingung; o.time Minuten (Standard 4)
+// TOPIC(key, text, steps, o): Thema im Menü. Einmalig (Flag t8_<key>), außer o.repeat; o.when Bedingung; o.time Minuten (ausdrücklich: kostet voll; ohne Angabe 4 als pauschale Gesprächszeit, talk: true)
 const TOPIC = (key, text, steps, o) => { o = o || {}; const flag = "t8_" + key;
   return { text, hint: o.hint, when: (s) => (o.repeat || !(s.flags || {})[flag]) && (!o.when || !!o.when(s)),
-    steps: [...(o.noEcho ? [] : echo(text)), ...steps, ...(o.repeat ? [] : [{ flag }]), { time: o.time != null ? o.time : 4 }], goto: "menu" }; };
+    steps: [...(o.noEcho ? [] : echo(text)), ...steps, ...(o.repeat ? [] : [{ flag }]), (o.time != null ? { time: o.time } : { talk: true, time: 4 })], goto: "menu" }; };
 // TALK(id, spec): talk_<id>_day2. spec = { meet: [Schritte], hello: [{ w?, n?, t? }] (erste passende: n Erzählung, t Rede),
 //   head: [Schritte nach der Begrüßung], topics: [TOPIC …], chat: [ROT-Zeilen], bye: Text der Ausstiegsoption, prompt }
 const pick = (arr, s) => (arr || []).find(h => { try { return !h.w || !!h.w(s); } catch (e) { return false; } }) || null;

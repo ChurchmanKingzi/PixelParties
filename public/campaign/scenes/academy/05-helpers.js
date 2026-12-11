@@ -5,7 +5,9 @@
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
 // SCHREIBWEISE (Autor): Alle Texte in amerikanischer Schreibweise (color, apologize, center, gray, traveling, defense …),
-// außer in der Rede von Figuren mit ausdrücklich britischem Akzent – derzeit nur Maisie („broad and northern“, „Me dad“).
+// außer in der Rede der zwei britischen Ausnahmen Maisie („broad and northern“, „Me dad“) und Tobias (Saltgate: „you was“, „ain't“,
+// „graft“; nie Maisies Wörter). Dritte Ausnahme: Inselmundart (Silas, Abel, Hob, Jory, Finnian) nur in Satzbau und Wortwahl
+// („I'll not“, „I've a …“), Schreibweise amerikanisch. Mundart prüfen: python3 tools/dialect.py tobias|maisie|insel.
 // Nachziehen bzw. prüfen: python3 tools/us_spelling.py --dry (Kartennamen bleiben wörtlich).
 // Kurzformen für Schritte, die in fast jeder Szene vorkommen. Jede liefert EINEN Schritt (ein Objekt für die steps-Liste).
 // AFF(id, n, why)     Zuneigung ändern + Popup          MET(id, fullName)  kennengelernt: Name merken, Popup, Flag met_<id>
@@ -64,14 +66,15 @@ const STORY = helpers.story, DATA = helpers.data;
 //     Stelle: The Founder's Story Hour in seiner Werkstatt (Tag 15, danach fast jeden Montag 15:00–16:45, „games against the
 //     Founder“), später auch auf Einladung (chuck_e2). Nur zum Spaß oder um einen albernen Einsatz, nie um etwas Echtes.
 //     Deck „Cute Biseria“ (decks.DECKS.chuck; Gist, Typen, Profil und Situationen dort beschreiben noch den alten Alpha-Stapel).
-//   BRANDEN & GEORGIE — einseitige Rivalität (späterer Nebenstrang, noch nicht ausgeschrieben): Branden (zehn, Spectral) war zweimal
+//   BRANDEN & GEORGIE — einseitige Rivalität (Nebenstrang vom Autor freigegeben; NUR mit Georgie, nie mit Rowan — Rowans Rivale
+//     ist Magnus; Rowan ist Zeuge und Freund in Brandens Ecke): Branden (zehn, Spectral) war zweimal
 //     nationaler Meister „ten and under“; ab nächstem Jahr muss er in der U16 spielen, der Kategorie, die Georgie (vierzehn) komplett
 //     dominiert. Er fordert sie bei jedem Turnier heraus (bisher neun „friendlies“, „friendlies don't count“), und sie besiegt ihn IMMER.
 //     Er nennt sie seine Nemesis. Georgie ist schüchtern und merkt die Rivalität kaum: Sie glaubt, er mag ihre Drachen, freut sich, ihn
 //     nächstes Jahr in ihrer Kategorie zu haben, und sagt nach jedem Sieg „sorry“, was ihn rasend macht. Tag 1: chat_branden (Themen 1
 //     und 4), chat_georgie (Thema 4), Anspielungen in ferry_branden/ferry_georgie (Wiedersehen) und beim Appell auf dem Quad. Flaggen:
 //     branden_said_u16, branden_nemesis, branden_asked_georgie, georgie_said_after. Bibel: CAST.branden, Bonds beider, plot.HOOKS
-//     h_branden_rival. Branden gewinnt nie gegen sie, solange der Autor es nicht anders entscheidet.
+//     h_branden_rival. Branden gewinnt nie gegen sie; niemand schenkt ihm einen Sieg.
 //   FIONA trägt als einzige Figur den Namen eines Heroes: „Fiona, the Princess of Blackport“ und die aufgestiegene, besessene
 //     „Fiona, the Empty Vessel of a Forgotten Sorceress“. Das ist ein Thema: auf der Fähre (Hub,
 //     Flag fiona_blackport), in Truth or Dare, und es berührt ihre Angst, nur noch die Rolle zu sein (das leere Gefäß).
@@ -89,7 +92,9 @@ const STORY = helpers.story, DATA = helpers.data;
 //     (Münzen, Karte, Gegenstand, Pack) verspricht; „nur um die Ehre“ gibt es nicht mehr. Einsätze bleiben klein und charaktertypisch,
 //     keine Glücksspiel-Exzesse: höchstens etwa zwanzig Münzen; Rowan zahlt nie, was er nicht hat (Münzen nie unter 0), und
 //     verliert eine Karte nur, wenn er diese Kopie besitzt UND es ausdrücklich so vereinbart hat. Mit Georgie und Branden
-//     (minderjährig) wird nie um Münzen oder Karten gespielt; Tomi hält Wetten, spielt aber selbst nicht. Technik: CHAL-Felder
+//     (minderjährig) nie Einsätze und nie Geld; Georgie darf um einen Kartenpreis spielen, den sie selbst festlegt, mit ausdrücklicher
+//     Begründung im Text (DP_ANNOUNCE, Spielgestalter 9.12.2026). Tomi hält Wetten, spielt aber selbst nicht — außer beim Friday
+//     Night Draft (er draftet für den Wiederverkauf, schnappt Rares statt ein starkes Deck zu bauen). Technik: CHAL-Felder
 //     prize/stake/haggle (unten), außerhalb von CHAL WAGER(id, key, …). Bisher: Inselduelle 46-isle-challenge.js (Livvie,
 //     Gideon, Tobias, Leona, Ashton, Ed, Trixie, Fiona, Rafa; Hedda um die Unterschrift), Fähre ferry_magnus. Ältere Fähren-
 //     Einsätze ohne Helfer: Livvie (zehn a side), Inya (Zimtschnecken), Sunny (Liegestütze), Gideons Tisch (Koffer).
@@ -105,7 +110,7 @@ const STORY = helpers.story, DATA = helpers.data;
 //     alle Wohnheime hinweg (jeder kann jeden bekommen). Rowans Deck ist schnell: Er ist jede Runde früh fertig und wartet, bis alle Tische
 //     fertig sind (daher die Pausen). Runde 1 gegen Rana, dann gegen Gegner gleicher Bilanz (Tabelle PL_TABLE unten, Kopf von
 //     47-placement-afternoon.js). Daraus ein VORLÄUFIGER Rang im Block 107–144 auf einer Karte
-//     („PROVISIONAL — RANK n OF 144“, 3–0 oben, 0–3 unten), dazu eine Belohnung je Bilanz. Ms Kirishima registriert dabei das
+//     („PROVISIONAL — RANK n OF 144“, 3–0 oben, 0–3 unten), dazu eine Belohnung je Bilanz. Ms. Kirishima registriert dabei das
 //     gespielte Deck als Ladder-Liste; Änderungen am Council-Schalter (nachmittags), gültig ab dem nächsten Morgen.
 //     AB TAG 2, 07:45: Die First-Years stehen auf der Tafel (144 Namen), Ranked zählt (±20 Plätze, Sieg = Platztausch).
 //     Die Tafel klappert bei jedem gestempelten Ergebnis und morgens um 07:45 einmal ganz durch (neue Listen, Strafen).
@@ -129,7 +134,8 @@ const STORY = helpers.story, DATA = helpers.data;
 //   SAMMYS TURNIER (Woche 2 oder später, längerer Nebenstrang): Sammy plant ein großes Turnier mit Sonderregeln und besonderen
 //     Preisen. Rowan kann ihm auf verschiedene Weise helfen und Leute für ihn gewinnen: Teobalt für die Regeln, Tomi für die
 //     Preise, Rafa fürs Catering usw., dazu interessierte Spieler. Wen Rowan gewinnt und wie, prägt das Turnier.
-//   ROMANZEN: Vorerst sind NUR Inya, Marit, Fiona und Pippa romanceable (data: romance true). Alle anderen stehen auf
+//   ROMANZEN: Vorerst sind NUR Inya, Marit, Fiona und Pippa romanceable (data: romance true), dazu Sunny als späte fünfte Option
+//     (Tag 20/21, nicht in Truth or Dare; 42c-sunny-route.js). Alle anderen stehen auf
 //     romance false (Bibel: romanceLater true, falls sie früher als Kandidatinnen geführt waren) und können später dazukommen.
 //     Die Akt-1-Route entscheidet sich bei Truth or Dare (42-truth-or-dare.js, 42b-romance-route.js). Marit (Rare Hall, Kommentatorin, spricht für die letzte
 //     Reihe, die echte leise Stimme rutscht nur selten durch; Angst: Stille) ist auf ihre bombastische Art gern dabei und soll in
@@ -262,10 +268,29 @@ helpers.ALPHA = (s) => {
   const others = ['Whisper', 'Halvorsen', 'Venture', 'Santa', 'Hale', 'Lund', 'Yamaguchi', 'Sunflower', 'Düsterwald', 'Pryce', 'Bell', 'Reyes', 'Brandt',
     'Prospero', 'Al-Sayed', 'Thana', 'Park', 'Lafayette', 'Montclair', 'Beaumont-Lyle', 'Capulet', 'Abernathy', 'Aldane', 'Solberg', 'Camara', 'Okonjo',
     'Marika', 'Fullington', 'Njord', 'Nordlicht', 'Hollis', 'Voltage', 'Blackwood', 'Helical', 'Counts', 'Crowe', 'Volkov'];
-  const me = String((s && s.vars && s.vars.pl) || 'Vance').trim() || 'Vance';
+  const me = String((s && s.vars && s.vars.pl) || 'Carter').trim() || 'Carter';
   const pos = 1 + others.filter(n => n.localeCompare(me, 'en', { sensitivity: 'base' }) < 0).length, of = others.length + 1;
   const where = pos === 1 ? 'first' : pos === of ? 'last' : pos <= 10 ? 'front' : pos <= 28 ? 'middle' : 'end';
   return { pos, of, letter: me.charAt(0).toUpperCase(), where };
+};
+// SPIELERNAME (Spielgestalter 9.12.2026): Vor- und Nachname wählt der Spieler (s.vars.pn / s.vars.pl). Texte schreiben „Rowan“ und
+//   „Vance“ wörtlich — die Anzeige ersetzt genau diese Wörter (auch ROWAN/VANCE, „Row-Row“, „Vance, R.“; sub() in _tail.html).
+//   NIE fest verdrahten: Initialen, Buchstabieren, Namensraten, Reime oder Spitznamen aus dem Namen. Dafür diese Helfer:
+//   PNAME(s) / LNAME(s) Vor-/Nachname, INIT(s) Initiale des Vornamens ("R"), NAMEGUESS(s) drei Vornamen mit derselben Initiale.
+//   Antwort-Optionen sind feste Strings: dort keine Ableitung. Prüfen: node tools/names.js
+const PNAME = (s) => String((s && s.vars && s.vars.pn) || 'Rowan').trim() || 'Rowan';
+const LNAME = (s) => String((s && s.vars && s.vars.pl) || 'Vance').trim() || 'Vance';
+const INIT = (s) => PNAME(s).charAt(0).toUpperCase();
+const NAMEGUESS = (s) => {
+  const t = { A: ['Arthur', 'Alice', 'Ambrose'], B: ['Bernard', 'Bella', 'Barnaby'], C: ['Charles', 'Clara', 'Cuthbert'], D: ['David', 'Dora', 'Desmond'],
+    E: ['Edward', 'Edith', 'Ebenezer'], F: ['Frank', 'Fiona', 'Fitzgerald'], G: ['George', 'Grace', 'Gilbert'], H: ['Henry', 'Hannah', 'Horace'],
+    I: ['Ian', 'Iris', 'Ignatius'], J: ['James', 'Julia', 'Jedediah'], K: ['Kevin', 'Kate', 'Kingsley'], L: ['Luke', 'Lucy', 'Leopold'],
+    M: ['Michael', 'Mary', 'Mortimer'], N: ['Neil', 'Nora', 'Nathaniel'], O: ['Oscar', 'Olive', 'Octavius'], P: ['Peter', 'Polly', 'Percival'],
+    Q: ['Quentin', 'Queenie', 'Quincy'], R: ['Robert', 'Rachel', 'Reginald'], S: ['Simon', 'Sarah', 'Sebastian'], T: ['Thomas', 'Tessa', 'Thaddeus'],
+    U: ['Ulysses', 'Una', 'Upton'], V: ['Victor', 'Vera', 'Valentine'], W: ['William', 'Wendy', 'Wilberforce'], X: ['Xavier', 'Xena', 'Xerxes'],
+    Y: ['Yusuf', 'Yvonne', 'Yorick'], Z: ['Zachary', 'Zoe', 'Zebedee'] };
+  const own = PNAME(s).toLowerCase();
+  return (t[INIT(s)] || ['Somebody', 'Anybody', 'Nobody']).filter(n => n.toLowerCase() !== own).concat(['Anybody']).slice(0, 3);
 };
 helpers.WORDS = (n) => { const a = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'], t = ['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety']; if (n < 20) return a[n]; if (n < 100) return t[Math.floor(n / 10)] + (n % 10 ? '-' + a[n % 10] : ''); return String(n); };
 helpers.PHOTO = (id, subject, o) => ({ run: (s) => { o = o || {}; s.photos = s.photos || []; if (s.photos.some(p => p.id === id)) return; s.photos.push({ id, subject, who: o.who || [], off: !!o.off, day: s.day, minutes: s.minutes, place: s.location, developed: false }); }, _h: ['photo', id, subject, (o && o.off) ? 'off' : 'seen'] });
@@ -283,7 +308,7 @@ const PLACEMENT = (s) => {
 };
 // ── Placement-Nachmittag (Tag 1): Etappen, Aufrufe, Pausen ── Szenen: placement_call/_duel/_r2/_r3 (14-14), Pausen und Schluss
 //   47-placement-afternoon.js, Figuren 90-people.js (Abschnitt „Placement-Nachmittag“). Um 13:30 werden ALLE 38 First-Years aufgerufen;
-//   jede Runde spielen alle 19 Paare gleichzeitig an den zwanzig Tischen der Domes (Dome 2, Tisch (15,7) auf dem Teppich: Rowans
+//   jede Runde spielen alle 19 Paare gleichzeitig an 19 der zwanzig Tische der Domes (einer bleibt frei, Spielgestalter 9.12.2026) (Dome 2, Tisch (15,7) auf dem Teppich: Rowans
 //   Feature-Tisch). Rowans Deck ist kanonisch sehr schnell: Er ist jede Runde als Erster fertig (pl_end<r>), die übrigen Tische werden
 //   nach und nach frei (PL_FIN: Minuten nach Rowans Ende), der letzte nach PL_LAST Minuten. Erst dann stehen alle Ergebnisse fest:
 //   Zeynep hängt die neuen Paarungen aus (PL_POSTED), fünf Minuten später läutet sie zur nächsten Runde (PL_CALL). Nach Runde 3 wartet
@@ -398,7 +423,7 @@ const PL_OVER = (s, id, r) => { const e = PL_E(s, r); if (!e) return false; cons
 // Zeit: ein Duell kostet 30 Minuten; ab 13:01 reicht es nicht mehr bis zum Aufruf, dann sagt die Figur aus Zeitgründen ab.
 // cfg: { name: "Voller Name" (Duell-Anzeige), ask: Rowans Frage, table: Erzählzeile vor dem Duell,
 //        rules: [ { when, steps, duel: true | {table, win, lose, noteWin, noteLose, prize}, bet: {take, leave, yes, no, win, lose,
-//                   table, noteWin, noteLose, prize, stake, plain, plainYes}, haggle: [...], plain, plainYes,
+//                   table, noteWin, noteLose, prize, stake, plain, plainYes, terms}, haggle: [...], plain, plainYes,
 //                   no: true (endgültig) } ],  — Strings in steps/win/lose/again/late sind Zeilen der Figur
 //        win/lose: Reaktion auf Rowans Sieg bzw. Niederlage, affWin/affLose: [n, "why"], noteWin/noteLose, again, late,
 //        stakes: Tischpreis-Einstellung (siehe TISCHPREIS unten; auch je Regel als r.stakes) }
@@ -408,7 +433,9 @@ const PL_OVER = (s, id, r) => { const e = PL_E(s, r); if (!e) return false; cons
 //   duel.prize        Angebot der Figur, EINSEITIG zu Rowans Gunsten (sie nennt es in steps); gilt ohne Rückfrage.
 //                     Einen Einsatz Rowans gibt es so nie: der braucht seine ausdrückliche Zusage (bet, haggle, counter).
 //   bet.prize/.stake  Die Figur spielt nur um diesen Einsatz: take (spielen) / leave (kein Spiel); bet.plain + plainYes
-//                     erlauben zusätzlich „ohne Einsatz“. Ohne prize/stake bleibt bet eine bloße Bedingung (Maisie, Rafa).
+//                     erlauben zusätzlich „ohne Einsatz“. Ohne prize/stake bleibt bet eine bloße Bedingung (Maisie).
+//                     bet.terms: Bedingung, die zur Wette gehört, ganz gleich um wie viel (Rafa: erst schnippeln); läuft
+//                     nach take UND nach „Make that double!“. yes läuft nur nach take (darf den Einsatz nennen).
 //   haggle: [ask…]    Rowan schlägt selbst etwas vor. ask = { text: Rowans Option, when: sichtbar wenn …, answers: [ … ] }
 //                     (ohne answers ist ask selbst die einzige Antwort). Die erste Antwort, deren when gilt, entscheidet:
 //                       { steps, prize, stake }  → angenommen (steps = Zeilen der Figur)
@@ -471,6 +498,27 @@ const CHAL_ME = helpers.CHAL_ME = (t) => (t && t.charAt(0) === "\"") ? [{ say: "
 const COINS = (n) => (s) => (s.coins || 0) >= n;
 const OWNS = (s, card, rar) => { rar = rar || "uncommon"; const o = (s.owned || {})[card] || {}; return (o[rar] || 0) > 0; };
 const AFFV = (id, n) => (s) => ((s.vars && s.vars["aff_" + id]) || 0) >= n;
+// Affection-STUFE einer Figur (wie das People-Fenster, _tail.html stageOf): 0 Stranger (≤25), 1 Friendly (≤50), 2 Friend (≤75), 3 Trusted.
+// Für Freetime-Zeilen je Stufe (academy/writing/FREETIME.md): { when: BONDV("nathan", 2), t: "…" } oder text: (s) => BOND(s, "nathan") >= 2 ? … : ….
+helpers.BOND = (s, id) => { const A = (typeof DATA !== "undefined" && DATA && DATA.startAff) || {}; const v = (A[id] != null ? A[id] : A["default"] != null ? A["default"] : 8) + ((s && s.vars || {})["aff_" + id] || 0); return v <= 25 ? 0 : v <= 50 ? 1 : v <= 75 ? 2 : 3; };
+helpers.BONDV = (id, n) => (s) => BOND(s, id) >= n;
+// JESSICAS ANREDE (Spielgestalter 9.12.2026): Jessica nennt Rowan KONSTANT „Mr. Vance“ (ihre Erziehung, ihr Abstand). Erst wenn er sie
+// bittet, ihn beim Vornamen zu nennen (talk_jessica_name in 93-talk-g4.js: ab Tag 10 und Stufe Friend), sagt sie „Rowan“ (Flag
+// jessica_calls_rowan). Zeilen, die danach noch laufen können: text: (s) => `"… ` + JV(s) + ` …"`. JVFIX(id, t) macht allgemeine
+// Zeilen, die jede Figur sprechen kann (Geschenk-Reaktionen mit „Thanks, Rowan.“), in Jessicas Mund passend.
+const JV = (s) => (s && s.flags && s.flags.jessica_calls_rowan) ? "Rowan" : "Mr. Vance";
+// ADDRFIX(id, t): allgemeine Zeilen, die jede Figur sprechen kann (Geschenk-Reaktionen mit „Thanks, Rowan.“), bekommen die feste
+// Anrede der Figur: Gideon, Anni und Ms. Kirishima immer „Mr. Vance“, Jessica JV(s). Weitere Figuren mit fester Anrede hier eintragen.
+const ADDR = { gideon: () => "Mr. Vance", anni: () => "Mr. Vance", hana: () => "Mr. Vance", jessica: JV };
+const ADDRFIX = (id, t) => (ADDR[id] && typeof t === "string" && /\bRowan\b/.test(t)) ? (s) => t.replace(/\bRowan\b/g, ADDR[id](s)) : t;
+const JVFIX = ADDRFIX;
+// Rowans Bett in Bungalow 7, gewählt beim Auspacken (room_unpack, 13-13-ferry-docks.js) und danach FEST: "window" = das Bett unter dem
+// Fenster an der rechten Wand (teal, Meerblick, Schreibtisch daneben), "wall" = das Bett an der linken Wand neben Baylees, unter dem
+// Poster mit dem goldenen Pokal (brick-red). Nathan hat jeweils das andere, Baylee das mittlere. Texte über Rowans Bett, „Go to bed“
+// und Gegenstände an seinem Bett richten sich danach: { when: (s) => ROWAN_BED(s) === "window", … }. Alte Spielstände: "left" = Fenster.
+helpers.ROWAN_BED = (s) => { const v = ((s && s.vars) || {}).bed_rowan; return v === "window" || v === "left" ? "window" : "wall"; };
+// Feld neben Rowans Bett auf der Zimmerkarte commons__6 (beide Felder sind in tools/mapgen/data/room_cells.json frei gehalten)
+helpers.ROWAN_BED_SPOT = (s) => ROWAN_BED(s) === "window" ? [10, 5] : [3, 4];
 const WAGER_OK = (w) => (s) => { const k = w && w.stake; if (!k) return true;
   if (k.coins && (s.coins || 0) < k.coins) return false;
   if (k.card && !OWNS(s, k.card, k.rarity)) return false;
@@ -531,13 +579,13 @@ const WAGER_TALK = (id, key, o, L) => {
   const out = [{ run: (s) => { delete s.vars[V]; } }];
   if (o.prize) { const pi = reg({ prize: o.prize }); out.push(Object.assign(set(pi), o.prize.when ? { when: o.prize.when } : {})); }
   const b = o.bet, bi = (b && (b.prize || b.stake)) ? reg(b) : -2;
-  const take = () => ({ text: b.take, when: WAGER_OK(b), steps: [...me(b.take), ...many(b.yes), ...(bi >= 0 ? [set(bi)] : [])] });
+  const take = () => ({ text: b.take, when: WAGER_OK(b), steps: [...me(b.take), ...many(b.yes), ...many(b.terms), ...(bi >= 0 ? [set(bi)] : [])] });
   // Double or Nothing (Getränk, drinks.js): „Make that double!“ verdoppelt Preis und Einsatz; ob die Figur mitgeht, entscheidet
   // ihre Art (DOUBLE_TAKES). Lehnt sie ab, gilt die ursprüngliche Wette. Nicht bei Karten oder Gefallen als Einsatz.
   const dbl = () => { const d = WAGER_DOUBLE(b); if (!d || bi < 0) return null; const di = reg(d), nm = CHAL_NAME(id), acc = (s) => DOUBLE_TAKES(s, id);
     return { text: "\"Make that double!\"", when: WAGER_AND((s) => DRINK(s, "double_or_nothing"), WAGER_OK(d)), steps: [...me("\"Make that double!\""),
       { when: acc, text: nm + " looks at you, then at the stakes, and the corner of a smile arrives. \"Double it is.\"" }, Object.assign(set(di), { when: acc }),
-      { when: (s) => !acc(s), text: nm + " does not even blink. \"No. Same stakes, or none.\" The original bet stands." }, Object.assign(set(bi), { when: (s) => !acc(s) })] }; };
+      { when: (s) => !acc(s), text: nm + " does not even blink. \"No. Same stakes, or none.\" The original bet stands." }, Object.assign(set(bi), { when: (s) => !acc(s) }), ...many(b.terms)] }; };
   const plain = () => ({ text: b.plain, steps: [...me(b.plain), ...many(b.plainYes), { run: (s) => { delete s.vars[V]; } }] });
   const leave = () => ({ text: b.leave, steps: [...me(b.leave), ...many(b.no), set(-1)] });
   const fallback = () => b ? [{ choice: [take(), ...(b.plain ? [plain()] : []), leave()] }] : [];
@@ -607,9 +655,9 @@ const CHAL = helpers.CHAL = (id, c) => {
     if (!r.duel && !r.bet) out.push({ time: 2 });
     out.push({ end: true });
   });
-  out.push({ label: "again" }, ...many(c.again || ["\"Once is plenty before the domes. Ask me another day.\""]), { flag: P + "_no" }, { time: 2 }, { end: true });
-  out.push({ label: "late" }, ...many(c.late || ["\"Not now. They call all of us at half past one, and a proper game won't fit in before it.\""]), { time: 1 }, { end: true });
+  out.push({ label: "again" }, ...many(c.again || ["\"Once is plenty before the domes. Ask me another day.\""]), { flag: P + "_no" }, { talk: true, time: 2 }, { end: true });
+  out.push({ label: "late" }, ...many(c.late || ["\"Not now. They call all of us at half past one, and a proper game won't fit in before it.\""]), { talk: true, time: 1 }, { end: true });
   // Nach der Ansage des Tischpreises zurückgezogen (dprize_<id>, 49-card-gifts.js ZURÜCKZIEHEN: Malus, chal_<id>_no schon gesetzt)
-  out.push({ label: "back" }, { run: (s) => { delete s.vars.dp_back; delete s.vars[V]; delete s.flags[V]; } }, { time: 2 }, { end: true });
+  out.push({ label: "back" }, { run: (s) => { delete s.vars.dp_back; delete s.vars[V]; delete s.flags[V]; } }, { talk: true, time: 2 }, { end: true });
   return out;
 };

@@ -46,7 +46,7 @@
 //   cutArea(map, { ids, from: 'N'|'S'|'W'|'E', toward, at, cam, dark }) Gebietswechsel mit Bayer-Blende, die Gruppe steht am Eingang;
 //   cutLook(map, from, to) zeigt ein anderes Gebiet ohne Helden (Kamerafahrt from -> to), cutLookBack() kehrt zurück; cutFade(bool);
 //   cutAnchor(id) Figur, der die Kamera standardmäßig folgt (sonst Rowan; spricht jemand außerhalb des Bildes, fährt sie zu ihm);
-//   cutSpeaker(id) Pfeil über der sprechenden Figur; cutFace(id, ±1); cutWhere(id) -> [map, tx, ty]; cutHurry() vierfaches Tempo;
+//   cutSpeaker(id) Pfeil über der sprechenden Figur; cutFace(id, ±1); cutWhere(id) -> [map, tx, ty]; cutSeen(id) -> noch im Bild?; cutHurry() vierfaches Tempo;
 //   cutFinish() alles sofort ans Ziel; cutActive, cutBusy.
 (function () {
   'use strict';
@@ -78,7 +78,7 @@
     '': 'A notice board: club sign-ups, a lost deck box and a timetable nobody has updated.',
     great_arena: 'Fixtures for the Arena: exhibition nights, the Battle Team\'s tryout dates, and a sign-up sheet for line judges with one name on it.',
     quad: 'Ladder notices, club sign-ups, a lost deck box ("REWARD: gratitude") and a campus map with YOU ARE HERE rubbed off by fingers.',
-    design_lab: 'A call for playtesters, the print room schedule, and a sketch of a card nobody has claimed.',
+    design_lab: 'A call for playtesters, the print room schedule, a copy of Chuck\'s sheet about the community set (working title, he hates it), and a sketch of a card nobody has claimed.',
     commons_beach: 'The Commons board: a chore rota in Mama\'s handwriting, one lost sandal, and a reminder in red that supper is at six.',
     job_board: 'Club posters, and an arrow pointing inside: JOB BOARD. Slips on the cork wall.',
     w_bandstand: 'Concert dates for the bandstand, mostly in the past, and a poster for a choir that badly wants basses.',
@@ -594,7 +594,7 @@
       const out = [];
       for (const p of people) if (p.map === A.id) out.push({ npc: p, x: p.x, y: p.y - 8, r: 12 });
       for (const f of followers) if (Math.abs(f.x - P.x) + Math.abs(f.y - P.y) > 6) out.push({ npc: f, x: f.x, y: f.y - 8, r: 12 });   // who walks along can be spoken to as well
-      for (const sp of spots) if (sp.map === A.id) out.push({ spot: sp, x: sp.x, y: sp.y - 4, r: 10, top: sp.y - 14 });
+      for (const sp of spots) if (sp.map === A.id) out.push({ spot: sp, x: sp.x, y: sp.y - 4, r: sp.wpx ? sp.wpx / 2 : 10, top: sp.y - (sp.hpx || 14) });
       const r0 = Math.max(0, Math.floor(P.y / T) - 4), r1 = Math.min(A.h, Math.floor(P.y / T) + 6);
       for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) {
         if (Math.abs(o[1] - P.x) > 70) continue;
@@ -608,7 +608,7 @@
       let best = null, bd = 1e9;
       for (const t of targets()) {
         const m = t.obj ? OMf(t.obj[0]) : null;
-        const inBox = t.spot ? Math.abs(wx - t.x) < 12 && Math.abs(wy - t.y) < 12 : t.npc ? Math.abs(wx - t.x) < 10 && wy > t.npc.y - 22 && wy < t.npc.y + 2 : wx > t.obj[1] - m[8] && wx < t.obj[1] - m[8] + m[2] && wy > t.obj[2] - m[3] && wy < t.obj[2];
+        const inBox = t.spot ? (t.spot.wpx ? Math.abs(wx - t.x) < t.spot.wpx / 2 && wy > t.spot.y - (t.spot.hpx || 24) && wy < t.spot.y + 4 : Math.abs(wx - t.x) < 12 && Math.abs(wy - t.y) < 12) : t.npc ? Math.abs(wx - t.x) < 10 && wy > t.npc.y - 22 && wy < t.npc.y + 2 : wx > t.obj[1] - m[8] && wx < t.obj[1] - m[8] + m[2] && wy > t.obj[2] - m[3] && wy < t.obj[2];
         if (!inBox) continue;
         const d = (t.x - wx) ** 2 + (t.y - wy) ** 2; if (d < bd) { bd = d; best = t; }
       }
@@ -956,6 +956,8 @@
       },
       cutDir(id) { const o = cutObj(id); return o ? o.dir || 0 : null; },   // Blickrichtung 0–7 (S SE E NE N NW W SW)
       cutWhere(id) { const o = cutObj(id); return o ? [objMap(o), Math.round((o.x - 8) / T), Math.round((o.y - 12) / T)] : null; },
+      // steht die Figur der Zwischenszene noch im Bild? (Abschied bei Zeitschwelle, _tail.html farewellWalk: gehen, bis sie draußen ist)
+      cutSeen(id) { const o = cutObj(id); if (!o || objMap(o) !== A.id) return false; const x = o.x - cam.x, y = o.y - cam.y; return x > -10 && x < VW + 10 && y > -2 && y - 34 < VH; },
       // Leertaste während einer Fahrt: alles läuft viermal so schnell (nicht die Blenden)
       cutHurry() { if (cut && (cutMovers() || !cut.camStill)) cut.hurry = true; },
       // alles sofort ans Ziel (bevor die Karte verborgen wird, sonst warten die Versprechen auf Takte, die nicht kommen)
@@ -1068,8 +1070,29 @@
     // Farbton der Animationen: 0 Tag oder heller Raum, 1 Dämmerung, 2 Nacht oder dunkler Raum; Wind nur im Freien und an Deck
     const animTone = () => litRoom() ? (roomDark ? 2 : 0) : shownPhase >= 4 ? 2 : shownPhase === 3 ? 1 : 0;
     const animWindy = () => !A.inside || !litRoom();
+    // Laufzeit-Sprites (eigene Leinwand in m[11], z. B. das Buddy-Deck-Regal) in Räumen ohne Licht: Farbe für Farbe dieselbe Umfärbung wie
+    // die Raumblätter (tools/mapgen/indoor.py shade, ohne Glas/Feuer). Zwischengespeichert je Leinwand und Fassung; zeichnet der Wirt die
+    // Leinwand neu, zählt er canvas.ppVer hoch.
+    const darkCache = new WeakMap();
+    function darkCv(cv) {
+      if (!roomDark || !cv || !cv.getContext || (oVar !== 'in_dusk' && oVar !== 'in_night')) return cv;
+      let c = darkCache.get(cv); if (!c) darkCache.set(cv, c = {});
+      const ver = cv.ppVer || 0, e = c[oVar]; if (e && e.ver === ver) return e.cv;
+      const out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height;
+      const ox = out.getContext('2d'); ox.drawImage(cv, 0, 0);
+      try {
+        const d = ox.getImageData(0, 0, out.width, out.height), a = d.data, dusk = oVar === 'in_dusk', cl = v => Math.max(0, Math.min(255, v | 0));
+        for (let i = 0; i < a.length; i += 4) {
+          if (!a[i + 3]) continue; const r = a[i], gg = a[i + 1], b = a[i + 2];
+          if (dusk) { a[i] = cl(r * 0.78 + 14); a[i + 1] = cl(gg * 0.66 + 8); a[i + 2] = cl(b * 0.66 + 22); }
+          else { a[i] = cl(r * 0.30 + 5); a[i + 1] = cl(gg * 0.36 + 9); a[i + 2] = cl(b * 0.52 + 26); }
+        }
+        ox.putImageData(d, 0, 0);
+      } catch (x) { return cv; }
+      c[oVar] = { ver, cv: out }; return out;
+    }
     function drawObj(o) {
-      const m = OMf(o[0]), s = m[11], img = typeof s === 'number' ? (OMp && !OMp[o[0]] ? oDay : oCur)[s] : s;   // m[11]: number of the sprite's sheet, or its own picture (things added at runtime)
+      const m = OMf(o[0]), s = m[11], img = typeof s === 'number' ? (OMp && !OMp[o[0]] ? oDay : oCur)[s] : darkCv(s);   // m[11]: number of the sprite's sheet, or its own picture (things added at runtime)
       if (!img) return;
       g.drawImage(img, m[0], m[1], m[2], m[3], o[1] - m[8] - cam.x, o[2] - m[3] - cam.y, m[2], m[3]);
       if (AN && AN.has(o[0])) AN.obj(g, o, m, img, cam, animT, animTone(), animWindy());   // Uhrzeiger, Rauch und Dampf des Objekts in seiner Tiefenordnung
@@ -1297,8 +1320,9 @@
       get A() { return A; }, get people() { return people; },
       setHero(c) { hero = c; }, inner, route, setTime, get phase() { return phase; }, relight: () => applySheets(),
       // people who walk behind the player ({ id, name, sprite }); they follow his trail and block nothing
-      // anklickbare Stellen: [{ id, label, map, tx, ty }] (Zelle); onSpot(spot) beim Ansprechen
-      setSpots(list) { spots = (list || []).map(s => Object.assign({}, s, { x: s.tx * T + 8, y: s.ty * T + 12 })); },
+      // anklickbare Stellen: [{ id, label, map, tx, ty }] (Zelle); onSpot(spot) beim Ansprechen. Breite Stellen (ein ganzes Möbel, z. B. das
+      // Buddy-Deck-Regal, buddy-decks.js): px = Mitte in Kartenpixeln statt der Zellmitte, wpx/hpx = anklickbare Breite und Höhe über dem Fuß.
+      setSpots(list) { spots = (list || []).map(s => Object.assign({}, s, { x: s.px != null ? s.px : s.tx * T + 8, y: s.ty * T + 12 })); },
       setFollowers(list) { const old = followers; followers = (list || []).map(f => old.find(o => o.id === f.id && o.sprite === f.sprite) || { id: f.id, name: f.name, sprite: f.sprite, x: P.x, y: P.y, face: 1 }); if (!followers.length) trail = []; },
       get followers() { return followers; },
       // Prüfhilfe: wer gerade wo steht (Kachelkoordinaten)

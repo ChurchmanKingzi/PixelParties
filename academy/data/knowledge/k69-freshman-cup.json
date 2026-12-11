@@ -1,0 +1,204 @@
+{
+ "facts": {
+  "inya_x_roster": {
+   "who": "inya",
+   "cat": "event",
+   "deep": false,
+   "text": "On the morning of the Freshman Cup the roster went up on the arena doors in legal names, and hers read 'KABOOM, Inya.' She stood in front of it holding her deck box in both hands."
+  },
+  "tomi_x_no_minors": {
+   "who": "tomi",
+   "cat": "habit",
+   "deep": false,
+   "text": "His book has no line on anyone under sixteen: 'Under sixteen. No line.' The Charter says no stakes on a minor, and he says it louder."
+  },
+  "victoria_x_second_desk": {
+   "who": "victoria",
+   "cat": "event",
+   "deep": false,
+   "text": "On the Freshman Cup's second desk she said nothing about the game and described the cards instead, borders, palettes, a sorrowful Creature, in complete sentences; the chat asked for more of her."
+  },
+  "nathan_x_narrates_hand": {
+   "who": "nathan",
+   "cat": "habit",
+   "deep": false,
+   "text": "Under pressure at a table he explains his own hand out loud, card by card, to his opponent, and only notices afterwards."
+  },
+  "baylee_x_nine_words": {
+   "who": "baylee",
+   "cat": "event",
+   "deep": false,
+   "text": "When he won his Freshman Cup round with Gigantisaur King Trex he saw a friend on the rail and said nine words in a row: 'King Trex. Real one was thirteen meters long. Mine's bigger.'"
+  },
+  "cup_x_scouts": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "Two strangers in linen jackets with notebooks watched the Freshman Cup from the gallery and wrote when Georgie, Gideon and a few others played; nobody introduced them."
+  },
+  "rana_x_cup_match_point": {
+   "who": "rana",
+   "cat": "event",
+   "deep": false,
+   "text": "In round three of the Freshman Cup she had Freya at match point with lethal in hand, and her hand stalled over the card in front of the whole rail."
+  },
+  "gideon_x_broke_pen": {
+   "who": "gideon",
+   "cat": "habit",
+   "deep": true,
+   "text": "After he lost on the Freshman Cup stage he was word-perfect on camera, then broke a pen in his fist in the empty corridor under the stands and folded the inked glove inside out."
+  },
+  "rowan_x_cup_top8": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "Rowan made the Freshman Cup's top eight and played on the arena stage."
+  },
+  "rowan_x_cup_final": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "Rowan reached the final of the Freshman Cup."
+  },
+  "rowan_x_cup_won": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "Rowan won the Freshman Cup; his name is to be painted on the arena wall."
+  }
+ },
+ "sources": [
+  {
+   "key": "inya_x_roster",
+   "scene": "cup_roster",
+   "file": "55h-freshman-cup.js",
+   "day": 19,
+   "from": "07:40",
+   "to": "10:20",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Tag 19 morgens, Liste an den Arenatüren (auch Nachtrag in cup_checkin/cup_r1/cup_watch)",
+   "note": "k69: Klarname auf der Cup-Liste"
+  },
+  {
+   "key": "tomi_x_no_minors",
+   "scene": "cup_checkin",
+   "file": "55h-freshman-cup.js",
+   "day": 19,
+   "from": "09:00",
+   "to": "10:20",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Tomis Wettbuch, Frage nach Georgie (auch cup_watch)",
+   "note": "k69: keine Linie unter sechzehn"
+  },
+  {
+   "key": "victoria_x_second_desk",
+   "scene": "cup_r1",
+   "file": "55h-freshman-cup.js",
+   "day": 19,
+   "from": "10:20",
+   "to": "12:30",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Bildschirm nach Runde 1 (ohne Anmeldung: cup_watch)",
+   "note": "k69: Victorias erste Sendung mit Cas"
+  },
+  {
+   "key": "nathan_x_narrates_hand",
+   "scene": "cup_r1",
+   "file": "55h-freshman-cup.js",
+   "day": 19,
+   "from": "10:20",
+   "to": "12:30",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Bildschirm nach Runde 1 (ohne Anmeldung: cup_watch)",
+   "note": "k69: Nathan sagt seine Hand an"
+  },
+  {
+   "key": "baylee_x_nine_words",
+   "scene": "cup_r2",
+   "file": "55h-freshman-cup.js",
+   "day": 19,
+   "from": "11:50",
+   "to": "12:35",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Wahl nach Runde 2: Baylees Geländer (auch cup_watch)",
+   "note": "k69: q_baylee_harvest Schritt 4"
+  },
+  {
+   "key": "cup_x_scouts",
+   "scene": "cup_r2",
+   "file": "55h-freshman-cup.js",
+   "day": 19,
+   "from": "11:50",
+   "to": "12:35",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Wahl nach Runde 2: die Scouts beobachten",
+   "note": "k69: Scouts aus dem Gasthaus"
+  },
+  {
+   "key": "rana_x_cup_match_point",
+   "scene": "cup_r3",
+   "file": "55h-freshman-cup.js",
+   "day": 19,
+   "from": "13:20",
+   "to": "14:05",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Am Geländer nach Runde 3 (auch cup_watch)",
+   "note": "k69: Ranas Matchball"
+  },
+  {
+   "key": "gideon_x_broke_pen",
+   "scene": "cup_f8_c",
+   "file": "55h-freshman-cup.js",
+   "day": 20,
+   "from": "17:30",
+   "to": "17:45",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Nach der Preisverleihung Gideon in den Gang folgen; nur wenn er nicht gewonnen hat",
+   "note": "k69: der Stift"
+  },
+  {
+   "key": "rowan_x_cup_top8",
+   "scene": "cup_cut",
+   "file": "55h-freshman-cup.js",
+   "day": 19,
+   "from": "15:00",
+   "to": "15:20",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Rowan unter den Top 8 (Zeugen)",
+   "note": "k69: Top 8"
+  },
+  {
+   "key": "rowan_x_cup_final",
+   "scene": "cup_f8_b",
+   "file": "55h-freshman-cup.js",
+   "day": 20,
+   "from": "15:30",
+   "to": "16:40",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Rowan gewinnt das Halbfinale (Zeugen)",
+   "note": "k69: Finale"
+  },
+  {
+   "key": "rowan_x_cup_won",
+   "scene": "cup_f8_c",
+   "file": "55h-freshman-cup.js",
+   "day": 20,
+   "from": "16:40",
+   "to": "17:45",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Rowan gewinnt das Finale (Zeugen)",
+   "note": "k69: Cup-Sieg"
+  }
+ ]
+}

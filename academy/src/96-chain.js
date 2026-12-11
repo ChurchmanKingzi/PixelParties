@@ -110,7 +110,13 @@ scene("chain_6", { steps: [
 scene("chain_7", { steps: [
   ME("\"Dr. Aydın sent these. For your voice.\""),
   SAY("cas", "\"And... Vance... comes... through... in the final minute.\" It is a whisper, but it is still a broadcast. He takes two drops at once. \"Thank... you.\""),
-  N("He waits. Without the microphone voice, every word costs him something, and he pays it carefully: \"I... talked... through... the whole... Friday draft. All six... tables. At once.\""),
+  // Was Cas heiser geredet hat, richtet sich nach dem Kalender (Tauschkette ab Tag 5; Practice Night Tag 16, Freshman Cup Tag 19–20,
+  // erste Friday Night Draft Tag 26 abends).
+  N((s) => "He waits. Without the microphone voice, every word costs him something, and he pays it carefully: \"I... " + (
+    s.day >= 27 ? "talked... through... the whole... Friday draft. All six... tables. At once."
+    : s.day >= 20 ? "talked... through... the whole... Freshman Cup. Every... table. At once."
+    : s.day >= 17 ? "talked... through... the whole... practice night. Every... table. At once."
+    : "read out... the whole... ladder board. All hundred... and forty-four... names. Twice.") + "\""),
   { prompt: "", choice: [
     { text: "Wait for him to finish.", steps: [N("You wait. He finishes. It takes a while, and it is worth it."), LEARN("cas_like_5"), AFF("cas", 2, "Let him finish his words")] },
     { text: "\"Don't talk. Write it down.\"", steps: [ME("\"Don't talk. Write it down.\""), N("He nods, grateful, and writes it down."), AFF("cas", 1, "Brought him his cough drops")] }
@@ -157,7 +163,7 @@ scene("chain_11", { steps: [
   SAY("sal", "\"She sailed the next morning, before the prize-giving. Signed on a tanker. The captain wouldn't wait. The old mayor gave me the prize to keep for her, sealed. Fifty years it's been in this drawer.\" He takes it out: yellowed paper, red wax, FOR THE CHAMPION, TO BE COLLECTED IN PERSON."),
   SAY("sal", "\"I'm seventy-one. My knees don't go to the harbor anymore. You take it. Find her.\" He looks at the photograph again, at the gull. \"Funny. Bird like that. You'd think there was only one on the island.\""),
   LEARN("sal_1"),
-  ...SWAP(11, "sal", ["Challenge", "Temple of Sacrifice", "Chaorc Ruin Mourner", "Harpyformer Choir"]),
+  ...SWAP(11, "sal", ["Challenge", "The Egg of God", "Suspicious Monster", "Harpyformer Choir"]),
   AFF("sal", 1, "Carried the photograph to him")
 ] });
 // 12 — Old Tamsin: das Ende

@@ -369,17 +369,8 @@ G("ophelia", {
     high: [ "\"That's worth a lot.\" She frowns at it like a leaking pipe. \"I don't know what I'm supposed to do now. Say thank you. Thank you. Is that it?\"" ],
     top: [ "\"Nobody gives me things.\" She says it as a plain fact, and then doesn't say anything for a while. \"I'm keeping it. It's mine. ...Thank you.\"" ]
   },
-  key: {
-    "Armageddon": "\"Armageddon. Nothing happens for six turns and then you're dead.\" She waits. \"That wasn't a joke.\"",
-    "Ifrit": "\"Ifrit. Each one makes the blast bigger. You need three. Now I've got one over.\"",
-    "Book of Doom": "\"Book of Doom. Gold for a lot of light hits. Nobody notices it. It pays the bills.\"",
-    "Cloud Pillow": "\"Cloud Pillow. Played before my own blast, or I take my own blast. People laugh at that. It isn't funny.\""
-  },
-  hero: {
-    "Damus, the Prophet of Apocalypse": "\"Damus. He sets it up, and then it ends. That's the deck. Thank you.\"",
-    "Kazena, the Storming Rebel": "\"Kazena. Draws back up to seven. Practical.\"",
-    "Pseudonia, the Skill Devourer": "\"Pseudonia. Very sturdy. Takes what the fallen leave behind. Somebody has to.\""
-  }
+  key: { "Armageddon": "\"Armageddon. Nothing happens for six turns and then you're dead.\" She waits. \"That wasn't a joke.\"", "Ifrit": "\"Ifrit. Each one makes the blast bigger. You need three. Now I've got one over.\"", "Skull Carpet Bombing": "\"Skull Carpet Bombing. If I hit nothing all turn, it hits everything of yours. People say I'm doing nothing. I am. That's how it works.\"", "Cute Cheese": "\"Cute Cheese. Stupid name. Finds me the next Ifrit. That's all I need from it.\"", "Magnetic Glove": "\"Magnetic Glove. Whatever's missing, it fetches. Like a good list for the shop.\"" },
+  hero: { "Damus, the Prophet of Apocalypse": "\"Damus. He sets it up, and then it ends. That's the deck. Thank you.\"", "Tazune, the Angry Hot-Blood": "\"Tazune. Short temper. Doesn't feel her own side hit her.\" A pause. \"Somebody said she's like me. I don't see it.\"", "Tempeste, the Weather Fairy": "\"Tempeste. Takes a hundred off every hit on the others. Nothing comes off hers.\" She looks at it a while. \"Somebody has to stand in front.\"" }
 });
 
 G("lucas", {

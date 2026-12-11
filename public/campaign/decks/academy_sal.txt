@@ -1,35 +1,36 @@
 === PIXEL PARTIES DECK ===
-Name: Sacrificial Demons
-Cover: Asriel, the Sapling Sacrificer
+Name: The Window Table
+Cover: Tharx, the Never-Losing General
 
 == HEROES ==
-Elana, the Rocky Rebel
-Calamitusk, the Chaorc War Chief
-Asriel, the Sapling Sacrificer
+Garius, the Great Reformer
+Tharx, the Never-Losing General
+Teocuilatl, the Embodiment of Gods
 
 == MAIN DECK ==
-2x Bouldor Demon
-1x Chaorc Cannon Fodder
-4x Chaorc Corpse Cannibal
-3x Chaorc Friendly Fireballer
-1x Chaorc Pyre Grill Master
-2x Chaorc Rider Warg
-3x Chaorc Ruin Mourner
-4x Chosen Sacrifice
-4x Deepsea Idol
-1x Divine Gift of the Deepsea
-2x Fireball
-2x Golden Ankh
-3x Guardian of Teocuilatl
+2x 3-Headed Giant
+3x Archer of Teocuilatl
+1x Cannon Tower
+4x Cute Cheese
+2x Deepsea Idol
+1x Divine Gift of the Guardian
+2x Ferocious Jaguar Warrior
+4x Field Cannon
+1x Foresta, the Guard
+1x Golden Ankh
+3x Haressassin
 4x Harpyformer Choir
-2x Herbithorn Demon
-2x Hydrogen Demon
-2x Infernous Demon
-2x Occultism
-2x Serpentous Demon
-8x Summoning Magic
-2x Suspicious Monster
-4x Temple of Sacrifice
+3x Magnetic Glove
+2x Mr. Jiggles
+4x Performance
+2x Realmniversal Emperor
+3x Steam Dwarf Engineer
+1x Summoning Circle
+7x Summoning Magic
+4x Suspicious Monster
+2x The Egg of God
+1x The Spawn Mother
+3x Wheels
 
 == POTION DECK ==
 

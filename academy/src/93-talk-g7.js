@@ -128,7 +128,7 @@ const ME = (text) => ({ say: "rowan", text });
 const WON = (s) => PLACEMENT(s).wins >= 2;
 // Kopf: Kennenlernen (falls nötig), dann bei schon gesehener Stufe zur kurzen Zeile; Ende: Flag setzen, kurze Zeile, Zeit
 const HEAD = (id, k, meet) => [VIEW, { when: F("met_" + id), jump: "known" }, ...meet, { label: "known" }, { when: F(k + "_seen"), jump: "again" }];
-const END = (k, again) => [{ flag: k + "_seen" }, { jump: "out" }, { label: "again" }, ...again, { label: "out" }, { time: 5 }];
+const END = (k, again) => [{ flag: k + "_seen" }, { jump: "out" }, { label: "again" }, ...again, { label: "out" }, { talk: true, time: 5 }];
 const MEET = {
   odalys: [
     { text: "A broad woman in a flowered apron, a wooden spoon riding in her apron string like a sidearm, looks you up and down." },
@@ -1319,6 +1319,8 @@ scene("talk_santangel_classes", {
   steps: [
     ...HEAD("santangel", "talk_santangel_classes", MEET.santangel),
     { say: "santangel", text: (s) => s.day === 3 ? "\"Your first classes: Lore and Practicum. Ashdown will teach you where the cards came from and Delgado how to hold them. I teach what to do with them. Thursday.\"" : "\"Yesterday I asked for ledgers kept in pencil. Ink is for people who think they will not be wrong.\"" },
+    // Rowans Frage auf dem Quad an Tag 2 (or_asked_santangel, 50-orientation.js)
+    { when: F("or_asked_santangel"), say: "santangel", text: (s) => "\"Said, or played.\" He quotes you as if he had written it down. \"Nobody had asked me that before. It has bothered me since " + (s.day === 3 ? "yesterday" : "Tuesday") + ".\" For a moment he sounds almost young. \"Good.\"" },
     { choice: [
       { text: "\"I've started my ledger.\"", when: NF("talk_santangel_ledger"), steps: [
         { say: "santangel", text: "\"Show me in a month. If it is still being kept in a month, it will be the most valuable thing you own.\"" },
@@ -1528,7 +1530,7 @@ scene("talk_blum_week2", {
 scene("talk_helical_post_placement", {
   steps: [
     ...HEAD("helical", "talk_helical_post_placement", MEET.helical),
-    { say: "helical", text: "\"Thirty-eight first-years, three rounds each, twenty tables, and one emitter in this dome flickered in round two. I do apologize, if it was yours. It was not the player. It was the lens.\"" },
+    { say: "helical", text: "\"Thirty-eight first-years, three rounds each, nineteen tables, and one emitter in this dome flickered in round two. I do apologize, if it was yours. It was not the player. It was the lens.\"" },
     { say: "helical", text: "\"What you see on that table is a magic lantern with good manners. Please don't expect more of it. I have asked, and it declined.\"" },
     LEARN("helical_2"),
     { say: "helical", text: "\"From tomorrow the Domes are open for ranked games, after the board goes up at a quarter to eight. You may book a table here, or play on the Terraces, which have no holograms and therefore no apologies. Orientation is at nine; I'm introduced as the man who keeps the lights on.\"" },
@@ -1594,7 +1596,7 @@ scene("talk_helical_club_fair", {
 scene("talk_helical_week2", {
   steps: [
     ...HEAD("helical", "talk_helical_week2", MEET.helical),
-    { say: "helical", text: "\"The table in Dome 3 has developed opinions about blue. Every blue card arrives a moment late. I'm told the players have started calling it 'the slow sea'.\"" },
+    { say: "helical", text: "\"The table in Dome 2 has developed opinions about blue. Every blue card arrives a moment late. I'm told the players have started calling it 'the slow sea'.\"" },
     { say: "helical", text: "\"I shall fix it tonight. Or tomorrow. The night is longer than it looks from out there.\"" },
     { choice: [
       { text: "\"Can I hold the light for you?\"", when: NF("talk_helical_lamp"), steps: [
@@ -1611,10 +1613,10 @@ scene("talk_helical_week2", {
         { say: "helical", text: "\"It is lovely. I'm told I ought to be offended. Do you think I ought to be?\"" },
         { choice: [
           { text: "\"No. It sounds almost like a compliment.\"", steps: [ME("\"No. It sounds almost like a compliment.\""), { say: "helical", text: "\"That's what I decided. Thank you.\"" }] },
-          { text: "\"Maybe a little. They are laughing at your table.\"", steps: [ME("\"Maybe a little. They are laughing at your table.\""), { say: "helical", text: "\"At the table.\" Quietly. \"Yes. I suppose they are.\"" }, { text: "He looks toward Dome 3 for a long moment." }, AFF("helical", -1, "Agreed they were laughing at it")] }] }]},
+          { text: "\"Maybe a little. They are laughing at your table.\"", steps: [ME("\"Maybe a little. They are laughing at your table.\""), { say: "helical", text: "\"At the table.\" Quietly. \"Yes. I suppose they are.\"" }, { text: "He looks toward Dome 2 for a long moment." }, AFF("helical", -1, "Agreed they were laughing at it")] }] }]},
       { text: "Leave him to it." }] },
     TIPSTEP("helical", "c", TPL.helical),
-    ...ENDR("helical", "talk_helical_week2", ["\"Dome 3 sends its regards. It is still late with the blues.\""])
+    ...ENDR("helical", "talk_helical_week2", ["\"Dome 2 sends its regards. It is still late with the blues.\""])
   ]
 });
 

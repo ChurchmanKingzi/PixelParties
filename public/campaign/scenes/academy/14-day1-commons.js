@@ -4,7 +4,7 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 scene("row_boardwalk", {
   steps: [
     {
@@ -112,20 +112,20 @@ scene("row_mama", {
     { text: "Mama Odalys is stirring a pot that could comfortably contain a person." },
     {
       choice: [
-        { text: "\"How long have you been running this kitchen, Mrs Fuentes?\"", goto: "opt_2" },
+        { text: "\"How long have you been running this kitchen, Mrs. Fuentes?\"", goto: "opt_2" },
         { text: "\"Can I help? I'm no cook, but I can wash anything you hand me.\"", goto: "opt_3" },
         { text: "\"Who is on the row? I'd like to know whose bungalow is whose.\"", goto: "opt_4" }
       ]
     },
     { jump: "choiceend_1" },
     { label: "opt_2" },
-    { say: "rowan", text: "\"How long have you been running this kitchen, Mrs Fuentes?\"" },
+    { say: "rowan", text: "\"How long have you been running this kitchen, Mrs. Fuentes?\"" },
     { say: "odalys", text: "\"Twelve years with this stove. The left burner and I are not on speaking terms.\"" },
     LEARN("odalys_5"),
     { text: "She says it with great affection." },
     {
       say: "odalys",
-      text: "\"Before that, the coast-road kitchens. Before that, the old country, but I do not talk about that before supper.\""
+      text: "\"Before that, twenty years at a lunch counter across the water. Hot city, loud kitchen. Before that, the old country, but I do not talk about that before supper.\""
     },
     LEARN("odalys_x_coast_kitchens", "odalys_x_old_country"),
     {
@@ -157,7 +157,7 @@ scene("row_mama", {
     { say: "rowan", text: "\"Who is on the row? I'd like to know whose bungalow is whose.\"" },
     {
       say: "odalys",
-      text: "\"Eighteen. Six bungalows' worth. Every one of them mine.\" A heavy, fond pause. \"Do not let the loud one tell you he is the most trouble. He is the most noise. It is different.\""
+      text: "\"Eighteen. Eight roofs' worth. Every one of them mine.\" A heavy, fond pause. \"Do not let the loud one tell you he is the most trouble. He is the most noise. It is different.\""
     },
     LEARN("odalys_x_loud_one", "odalys_5"),
     { jump: "choiceend_1" },
@@ -170,7 +170,7 @@ scene("room_unpack", {
   steps: [
     { text: "You unpack the duffel, slowly, on the thin mattress. It is a short job. There is not much in it." },
     {
-      text: "A rain jacket, which you are wearing. A second pair of jeans. Three T-shirts, one of which says LAUNDRY KING in Aunt Dee's hand-painted iron-on letters."
+      text: "The old rain jacket, still on under the new red one until now. You peel it off and hang it on the hook behind the door. A second pair of jeans. Three T-shirts, one of which says LAUNDRY KING in Aunt Dee's hand-painted iron-on letters."
     },
     { text: "One good shirt, folded in tissue. A wire-bound notebook in which you have, over four years, kept a handwritten record of every deck you have faced on the ladder." },
     { text: "The cracked phone, face-down, wrapped in a sock. And, at the bottom, tied with a ribbon, a small plastic tub of cinnamon sweets from Aunt Dee, which she must have slipped in when you were not looking." },
@@ -230,9 +230,6 @@ scene("room_letter", {
   ]
 });
 
-
-
-
 // ── Placements (Tag 1): drei Runden im Schweizer System, ALLE 38 First-Years gleichzeitig an den zwanzig Tischen der Domes ──
 // Etappen: placement_call (Ereignis 13:30, alle werden aufgerufen) → placement_duel (Runde 1) → Pause 1 → placement_r2 → Pause 2 →
 // placement_r3 → Pause 3 (die übrigen spielen Runde 3 zu Ende) → pl_final (Rangkarten, Belohnung, Ausklang; 47-placement-afternoon.js).
@@ -266,9 +263,9 @@ const PL_OPP = {
   tobias: { full: "Tobias Crowe",
     look: "A black-haired boy with a broken nose and a hoodie under his jacket sits down opposite and looks at your shoes, your watch and your deck box, in that order.",
     lookMet: "Tobias sits down opposite, hood up under his jacket, and gives your deck box the look of a man pricing it.",
-    pre: ["\"No offense.\" Low and unhurried. \"Sid'll have your best card off you. Only for the length of the game, mind.\"", LEARN("tobias_1", "tobias_3", "tobias_deck")],
+    pre: ["\"No harm meant.\" Low and unhurried. \"Sid'll have your best card off you. Only for the length of the game, yeah?\"", LEARN("tobias_1", "tobias_3", "tobias_deck")],
     win: ["\"Fair's fair.\" He stands and gives you one short nod, the kind you give a man who has paid for his round."],
-    lose: ["\"Nothing personal.\" He squares his deck. \"Sid just likes shiny things. Yours aren't even shiny. That's the funny part.\""] },
+    lose: ["\"Nothing personal.\" He squares his deck. \"Sid just likes shiny things. Yours ain't even shiny. That's the funny part.\""] },
   fiona: { full: "Fiona Blackwood",
     look: "A pale girl in black lace sits down opposite with the slowness of a funeral arriving. Her lipstick is black. So, you suspect, is her deck.",
     lookMet: "Fiona sits down opposite with the slowness of a funeral arriving.",
@@ -298,7 +295,7 @@ const PL_OPP = {
     lookMet: "Nathan comes in through the dome door at a trot and stops dead when he sees who is sitting at the table.",
     pre: ["\"ROWAN! It's ME! Bungalow seven, table one! My six old guys hate you already!\"", { say: "hana", text: "\"Mr. Whisper. Indoor voice.\"" }, LEARN("nathan_deck", "nathan_1")],
     win: ["\"Okay. OKAY. That's fine.\" He shakes your hand far too hard. \"I'm telling everybody my roommate's a monster, though. In a good way.\""],
-    lose: ["\"I BEAT THE —\" Ms Kirishima looks at him. He finishes in a very loud whisper: \"I beat the Wildcard.\""] },
+    lose: ["\"I BEAT THE —\" Ms. Kirishima looks at him. He finishes in a very loud whisper: \"I beat the Wildcard.\""] },
   baylee: { full: "Baylee Halvorsen",
     look: "The dome door opens and fills up entirely. Baylee ducks under the frame, comes to the table and sits. The chair has something to say about it.",
     lookMet: "The dome door opens and fills up entirely. Baylee ducks under the frame, comes to the table and sits. The chair has something to say about it.",
@@ -377,12 +374,12 @@ scene("placement_call", {
     { show: "tomi" },
     { when: (s)=>!s.flags["met_tomi"], text: "A boy in a yellow bandana is hammering up the boardwalk at a dead run." },
     { when: (s)=>!!s.flags["met_tomi"], text: "Tomi is hammering up the boardwalk at a dead run." },
-    { say: "tomi", text: "\"WILDCARD! Placements! They're calling the whole first year, it's half one! All thirty-eight at once, twenty tables, three rounds, Swiss!\"" },
+    { say: "tomi", text: "\"WILDCARD! Placements! They're calling the whole first year, it's one-thirty! All thirty-eight at once, nineteen tables, three rounds, Swiss!\"" },
     { jump: "called" },
     { label: "talking" },
     { show: "tomi" },
     { text: "Tomi's phone buzzes in his pocket. He glances at it mid-sentence, then at you, and his eyes go very wide." },
-    { say: "tomi", text: "\"It's half one. Wildcard, it's HALF ONE. Placements! They're calling the whole first year, all thirty-eight at once, twenty tables, three rounds, Swiss!\"" },
+    { say: "tomi", text: "\"It's one-thirty. Wildcard, it's ONE-THIRTY. Placements! They're calling the whole first year, all thirty-eight at once, nineteen tables, three rounds, Swiss!\"" },
     { label: "called" },
     { say: "tomi", text: "\"Every hall in together: Commons, Rare Hall, the Tower, no favorites. And you're Dome two, the feature table, where the judge can see you. Lucky you.\"" },
     { say: "tomi", text: "\"Come ON. I've got ten Smug Coins on you not throwing up.\"" },
@@ -623,7 +620,7 @@ scene("placement_r2", {
     { when: (s)=>!!s.flags["pl_has_locust"] && !s.flags["pl_locust_back"], show: "zeynep" },
     { when: (s)=>!!s.flags["pl_has_locust"] && !s.flags["pl_locust_back"], text: "On the way to your chair you leave the sleeved Locust on the console by Zeynep's ledger. \"Marika's,\" you tell her. She writes that down too." },
     { when: (s)=>!!s.flags["pl_has_locust"] && !s.flags["pl_locust_back"], flag: "pl_locust_zeynep" },
-    { text: "Dome 2 again. Every table in both domes is full for the second time, thirty-eight people in new pairs, and the benches are filling too: some of the same faces, and some who have heard there might be something to see." },
+    { text: "Dome 2 again. Every table but the spare in Dome 1 is full for the second time, thirty-eight people in new pairs, and the benches are filling too: some of the same faces, and some who have heard there might be something to see." },
     { when: (s)=>!!s.flags["pl_r2_late"], say: "hana", text: "\"Mr. Vance. Round two was called twelve minutes ago. Thirty-six people sat down on time. I have written down twelve.\"" },
     Object.assign(LEARN("hana_dislike_7"), { when: (s)=>!!s.flags["pl_r2_late"] }),
     Object.assign(WITNESS(["hana", "zeynep"], "rowan_x_late_placement"), { when: (s)=>!!s.flags["pl_r2_late"] }),
@@ -661,7 +658,7 @@ scene("placement_r3", {
   steps: [
     { run: (s) => { s.vars["pl_phase"] = "r3"; } },
     { text: "The third time, the walk from the door to the chair is eleven steps. You know, because you counted them, because your hands needed something to do." },
-    { text: "Twenty tables, thirty-eight people, the last round. Both domes are quieter than they were at half past one; everybody in them now knows exactly what one game is worth." },
+    { text: "Nineteen tables, thirty-eight people, the last round. Both domes are quieter than they were at half past one; everybody in them now knows exactly what one game is worth." },
     { when: (s)=>!!s.flags["pl_r3_late"] && !!s.flags["pl_r2_late"], say: "hana", text: "\"Mr. Vance. Late twice is a habit, and a habit is a matter for this office. I have written it down.\"" },
     { when: (s)=>!!s.flags["pl_r3_late"] && !s.flags["pl_r2_late"], say: "hana", text: "\"Mr. Vance. The last round was called some time ago. I have written down how long.\"" },
     Object.assign(AFF("hana", -1, "Late to the table"), { when: (s)=>!!s.flags["pl_r3_late"] }),
@@ -684,7 +681,7 @@ scene("placement_r3", {
     { say: "zeynep", text: (s) => "\"Vance, " + ["no wins in three", "one win in three", "two wins in three", "three in three"][PL_W(s, 3)] + ". Recorded.\" She looks up for once. \"Your rank, when every table is done. Not before.\"" },
     WITNESS(["zeynep", "hana"], "rowan_x_placement_record"),
     { say: "hana", text: "\"A rank is a comparison, Mr. Vance, and a comparison needs everyone in it. Tiebreaks are your opponents' results. Some of your opponents are still playing.\"" },
-    { text: "For the third time your table is the first to go dark. Around it the rest of the year plays on, nineteen games for one last result each." },
+    { text: "For the third time your table is the first to go dark. Around it the rest of the year plays on, eighteen games for one last result each." },
     { think: "Three games. Fast ones. It's done, and it isn't, because a number has to wait for eighteen other tables." },
     { time: 3 },
     { run: (s) => { s.vars["pl_end3"] = s.minutes; s.vars["pl_phase"] = "p3"; } },
@@ -978,7 +975,7 @@ scene("welcome_supper", {
     { say: "inya", text: "\"…Fine.\" A beat. \"That's better.\"" },
     { show: "livvie" },
     {
-      text: "Next to her, a pale girl with a violet-black bob is eating very fast and very neatly, as if each forkful is a transaction. She looks at your plate, looks at hers, and with a very slight movement pushes the last piece of plantain towards you."
+      text: "Next to her, a pale girl with a violet-black bob is eating very fast and very neatly, as if each forkful is a transaction. She looks at your plate, looks at hers, and with a very slight movement pushes the last piece of plantain toward you."
     },
     { say: "livvie", text: "\"Quick thing. You can have that. I've had enough.\"" },
     LEARN("livvie_habit", "livvie_7"),
@@ -1058,7 +1055,7 @@ scene("welcome_supper", {
       text: "From bungalow 6: Sammy, silent at people. Tobias, eating like someone who counts meals. Dmitri, wide awake when everyone else is fading."
     },
     LEARN("tobias_x_counts_meals", "dmitri_1"),
-    { think: "Eighteen of us, and a swimmer from the tower. Nineteen names. I'm going to be here for two hundred days." },
+    { think: "Eighteen of us, and a swimmer from the tower. Nineteen names. I'm going to be here for two hundred and ten days." },
     { say: "odalys", text: "\"House rules!\"" },
     { text: "The spoon hits a pan. The whole table goes silent." },
     {
@@ -1141,13 +1138,58 @@ scene("welcome_supper", {
     { say: "ed", text: "\"And the forbidden part?\"" },
     { say: "odalys", text: "\"Is still not being answered.\" She points the spoon at him until he puts the notebook away." },
     { flag: "heard_zone_rule" },
+    // Rafa am Abwasch, Mama prüft ihn und gibt ihm ihre Spüle (O-018, Spielgestalter 9.12.2026)
+    { scene: "supper_dishes" },
     {
-      text: "By the time the last plate is dry the stars have come out over the cove and the radio has gone to a slow song that Mama hums, quietly, over the sink."
+      text: "By the time the last plate is dry the stars have come out over the cove and the radio has gone to a slow song that Mama hums, quietly, to the drying rack."
     },
     { flag: "supper_done" },
     { time: 120 },
     // Danach ist der Abend frei (Gesprächsstufe evening1); die erste Nacht beginnt, wenn Rowan Bungalow 7 betritt, spätestens um 23:00 (45-days.js).
     { text: "Mama Odalys shoos the last of you out of her kitchen with a tea towel. The row is lit, the night is young, and bungalow 7 will keep until you want it." }
+  ]
+});
+
+// SUPPER_DISHES (O-018, Spielgestalter 9.12.2026): Rafa (Rare Hall) wäscht nach dem ersten Abendessen ab und zeigt, dass er Ahnung
+// hat (Reihenfolge, Messer nie in der Lauge, Gusseisen nicht einweichen, Reste werden Fond, „behind“ am Herd). Mama Odalys stellt ihm
+// drei prüfende Fragen und gibt ihm ihre Spüle, „any night you want it“: ab hier hilft er in ihrer Küche aus (Bibel: Bindung
+// rafa–odalys ab Tag 1). Gerufen am Ende von welcome_supper (Pflicht); Rowan bringt die abgekratzten Teller oder sieht zu.
+// Rückbezüge: talk_rafa_evening1 (danach an der Spüle), talk_rafa_day2 („Today I wash.“), talk_rafa_week2 (Schäler am Donnerstag).
+// Rafas Namen nennt hier niemand (Mama sagt „the tall one“); ohne met_rafa bleibt er der Junge mit dem Kopftuch.
+scene("supper_dishes", {
+  background: "commons_kitchen",
+  steps: [
+    { text: "Plates come back up the table in towers. At the big sink [[rafa|a boy in a chef's bandana]], who spent the whole of supper at the range behind Mama and never once gave his name and one true thing, has his sleeves rolled to the elbow." },
+    { text: "He works in an order. Glasses first, while the water is clean. Plates scraped into a bowl, not the bin. The knives go on a board beside him, out of the suds, all their blades one way." },
+    { text: "Mama's big black skillet never goes in the water at all. A hot rinse, a fistful of salt, a rag; then back on the flame to dry, and a spoon of oil wiped round it while it ticks." },
+    { choice: [
+      { text: "Scrape the next stack and carry it over.", steps: [
+        { text: "You scrape the stack into the top plate and bring it over, the forks bunched in your fist. He takes the plates without looking round. Then he does look round, at the forks." },
+        { say: "rafa", alias: "Boy in a chef's bandana", text: "\"Forks on the board, by the knives. Handles to me.\" A nod at the bowl. \"Scraps in there, not the bin. Those are tomorrow.\"" },
+        AFF("rafa", 1, "Brought the plates scraped")
+      ] },
+      { text: "Stay at the table and watch.", steps: [
+        { text: "You stay where you are with the last of the bread. From here you can see the whole of it: him at the sink, and Mama by the radio, watching him." }
+      ] }
+    ] },
+    { text: "Mama Odalys has stopped humming." },
+    { say: "odalys", text: "\"You. The tall one from up the hill.\" She does not come any closer. \"Why are my knives on a board and not in my water?\"" },
+    { say: "rafa", alias: "Boy in a chef's bandana", text: "\"Nobody puts a hand in water they can't see the bottom of.\" The plate in his hands keeps moving. \"A knife in the suds is a finger in the soup.\"" },
+    { say: "odalys", text: "\"Hm.\" The spoon finds the bowl of scrapings. \"And that? That is for the pig I do not have?\"" },
+    { say: "rafa", alias: "Boy in a chef's bandana", text: "\"Bones and onion ends, ma'am. In the big pot tonight with cold water, back ring, low. Stock by breakfast.\"" },
+    { say: "odalys", text: "\"And at six o'clock, when I am at the stove with both hands full, and you are behind me with a hot tray?\"" },
+    { say: "rafa", alias: "Boy in a chef's bandana", text: "\"I say 'behind'. Loud. Every time.\" A beat. \"Even when you've seen me.\"" },
+    { text: "Mama crosses the kitchen, lifts the skillet off the flame, turns it over under the bulb, and sets it down again exactly where it was." },
+    { say: "odalys", text: "\"Six o'clock is supper. After supper is my sink.\" She drops a clean dishcloth over his shoulder. \"Any night you want it, it is yours. You wash. When I have watched you wash, we see what else.\"" },
+    { say: "rafa", alias: "Boy in a chef's bandana", text: "\"Every night.\" Too fast; he hears it, and does not take it back. \"Yes, ma'am.\"" },
+    { say: "odalys", text: "\"Not ma'am. In my kitchen, everybody says Mama.\"" },
+    { say: "rafa", alias: "Boy in a chef's bandana", text: "\"…Yes, Mama.\"" },
+    { text: "He goes back to the plates. He is not humming, exactly. The radio is doing it for him." },
+    WITNESS(["rowan", "odalys"], "rafa_x_kitchen_offer"),
+    FEEL("rafa", "odalys", 1, "Gave him her sink"),
+    FEEL("odalys", "rafa", 1, "Washed up as if he meant it"),
+    NOTE("rafa", "Washed up after the first Commons supper. Mama Odalys asked him three questions and gave him her sink, any night he wants it."),
+    NOTE("odalys", "Watched the boy from Rare Hall wash up on the first night, asked him three questions, and gave him her sink.")
   ]
 });
 
@@ -1181,14 +1223,14 @@ scene("first_night", {
     LEARN("baylee_x_still_listening"),
     {
       choice: [
-        { text: "\"They did, honestly. My hands shook the whole time.\"", goto: "opt_2" },
+        { text: "\"I was, honestly. My hands shook the whole time.\"", goto: "opt_2" },
         { text: "\"It was fine, really. I've done harder things.\"", goto: "opt_3" },
         { text: "\"Were you, Nathan? Scared, I mean?\"", goto: "opt_4" }
       ]
     },
     { jump: "choiceend_1" },
     { label: "opt_2" },
-    { say: "rowan", text: "\"They did, honestly. My hands shook the whole time.\"" },
+    { say: "rowan", text: "\"I was, honestly. My hands shook the whole time.\"" },
     WITNESS(["nathan", "baylee"], "rowan_x_hands_shake"),
     { say: "nathan", text: "\"…Huh.\" A pause. \"I would've said they didn't. I was watching. Honest.\"" },
     { say: "baylee", text: "\"Yup. Didn't see it.\"" },

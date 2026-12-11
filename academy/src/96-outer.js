@@ -95,27 +95,27 @@ WK.mark = (kind, id, extra) => ({ run: () => { try { if (typeof window !== "unde
 Object.assign(WK, { N, say, AFF_, DAYS, WX, WET, VIEW });
 
 // ═══════════ Figuren ═══════════
-WK.reg("jory", { name: "Jory Penhallow", first: "Jory", alias: "Old man by a BOAT HIRE sign", color: "#6cc0ff", deck: "Locked Shed", heroes: ["Cooldin, King of Coolness", "Mao, the Vengeful Guardian", "Alice, the Puppeteer Girl"] });
+WK.reg("jory", { name: "Jory Penhallow", first: "Jory", alias: "Old man by a BOAT HIRE sign", color: "#6cc0ff", deck: "Locked Shed", heroes: ["Von Pixmarck, the Iron Chancellor", "Boris, the Guardian of Blackport", "Stellan, the Calm Cat"] });
 WK.reg("maud", { name: "Maud Pengelly", first: "Maud", alias: "Whispering woman with binoculars", color: "#7ee081" });
-WK.reg("edda", { name: "Edda Vossberg", first: "Edda", alias: "Beekeeper in a veiled hat", color: "#ffe14d", deck: "Royal Jelly", heroes: ["Enigma, the Seller of Secrets", "Lilly, the Charming Infiltrator", "Alice, the Puppeteer Girl"] });
-WK.reg("finnian", { name: "Finnian Roe", first: "Finnian", alias: "Red-haired lad in leather gloves", color: "#f2a65a", deck: "Good Boys", heroes: ["Ingo, Investor of Evil", "Orthos, the Loyal Guard Dog", "Alice, the Puppeteer Girl"] });
-WK.reg("odhran", { name: "Odhran Vail", first: "Odhran", alias: "Old angler on the breakwater", color: "#8fe3d6", deck: "The Long Wait", heroes: ["Teppes, the Deepsea Vampire", "Siphem, the Deepsea Demon", "Barker, the Monster Tamer"] });
+WK.reg("edda", { name: "Edda Vossberg", first: "Edda", alias: "Beekeeper in a veiled hat", color: "#ffe14d", deck: "Royal Jelly", heroes: ["Barker, the Monster Tamer", "Ingo, Investor of Evil", "Bubbles, the Bouncy Bunny"] });
+WK.reg("finnian", { name: "Finnian Roe", first: "Finnian", alias: "Red-haired lad in leather gloves", color: "#f2a65a", deck: "Good Boys", heroes: ["Alice, the Puppeteer Girl", "Barker, the Monster Tamer", "Nero Zira, the Mastermind"] });
+WK.reg("odhran", { name: "Odhran Vail", first: "Odhran", alias: "Old angler on the breakwater", color: "#8fe3d6", deck: "The Long Wait", heroes: ["Teppes, the Deepsea Vampire", "Maya, the Nature Fairy", "Kit, the Shark Researcher"] });
 
 // Duelldecks (Karten schenken, Herausfordern) und Spielstärke (Bibel duel.skill); Maud spielt nicht
 const CG = STORY.cardGift || {}, DP = STORY.duelPrize || {};
 const DECKS = {
-  jory: { h: ["Cooldin, King of Coolness", "Mao, the Vengeful Guardian", "Alice, the Puppeteer Girl"], a: ["Alchemy", "Leadership"],
-    m: ["Cute Cheese", "Deepsea Idol", "Divine Gift of the Guardian", "Guardian Beast Gou", "Guardian Beast Hou", "Guardian Beast Hu", "Guardian Beast Ji", "Guardian Beast Long", "Guardian Beast Ma", "Juice", "Rain of Arrows", "Summoning Circle", "Treasure Chest"],
-    p: ["Elixir of Quickness", "Magnetic Potion", "Resuscitation Potion", "Tears of Creation"], k: ["Mao, the Vengeful Guardian", "Guardian Beast Long", "Leadership", "Rain of Arrows"] },
-  edda: { h: ["Enigma, the Seller of Secrets", "Lilly, the Charming Infiltrator", "Alice, the Puppeteer Girl"], a: ["Performance", "Summoning Magic"],
-    m: ["Aggressive Town Guard", "Booby Trap", "Cute Cheese", "Dark Gear", "Deepsea Idol", "Divine Gift of Fire", "Fireshield", "Hive's Crown", "Initiation Ritual", "Juice", "Ska Harpyformer", "Sparkfly Queen", "Sparkfly Worker"],
-    p: ["Elixir of Quickness", "Magnetic Potion", "Monster in a Bottle", "Resuscitation Potion"], k: ["Sparkfly Queen", "Hive's Crown", "Sparkfly Worker", "Booby Trap"] },
-  finnian: { h: ["Ingo, Investor of Evil", "Orthos, the Loyal Guard Dog", "Alice, the Puppeteer Girl"], a: ["Alchemy", "Performance"],
-    m: ["Beer", "Book of Doom", "Cute Cheese", "Dark Gear", "Divine Gift of the Guardian", "Loyal Bone Dog", "Loyal Hountriever", "Loyal Labradoodle", "Loyal Pinpom", "Loyal Rottweiler", "Loyal Shepherd", "Loyal Terrier", "Magnetic Glove", "The Yeeting", "Wheels"],
-    p: ["Elixir of Quickness", "Magic Lamp", "Magnetic Potion", "Monster in a Bottle", "Resuscitation Potion"], k: ["Orthos, the Loyal Guard Dog", "Loyal Pinpom", "Loyal Hountriever", "Cute Cheese"] },
-  odhran: { h: ["Teppes, the Deepsea Vampire", "Siphem, the Deepsea Demon", "Barker, the Monster Tamer"], a: ["Summoning Magic"],
-    m: ["Coffee", "Cute Cheese", "Dark Deepsea God", "Deepsea Bats", "Deepsea Jack O' Lantern", "Deepsea Monstrosity", "Deepsea Mummy", "Deepsea Pirate", "Deepsea Primordium", "Deepsea Werewolf", "Deepsea Witch", "The Sacred Jewel"],
-    p: [], k: ["Summoning Magic", "Dark Deepsea God", "Deepsea Witch", "The Sacred Jewel"] },
+  jory: { h: ["Von Pixmarck, the Iron Chancellor", "Boris, the Guardian of Blackport", "Stellan, the Calm Cat"], a: ["Diplomacy", "Leadership", "Support Magic", "Toughness", "Wealth", "Fighting"],
+    m: ["Anti-Magnetic Armor", "Brilliant Idea", "Doomed Town Guard", "Front Soldier", "Haste", "Inconspicuous Lawn Gnome", "Informant", "Mimic", "Pinaxolotl", "Shield of Death", "Shield of Life", "Shroomasaur", "Spearman", "Spider Silk Bridge", "Spiky Armor", "Stoneskin", "Strong Shield", "Summoning Circle", "The Great Wall of Deri", "Treasure Chest", "Weapon Collecting Wight"],
+    p: [], k: ["Von Pixmarck, the Iron Chancellor", "Boris, the Guardian of Blackport", "Stellan, the Calm Cat", "Spearman"] },
+  edda: { h: ["Barker, the Monster Tamer", "Ingo, Investor of Evil", "Bubbles, the Bouncy Bunny"], a: ["Summoning Magic", "Toughness", "Friendship", "Training", "Wealth"],
+    m: ["Bomblebee", "Book of Doom", "Cute Cheese", "Divine Gift of the Guardian", "Drill Sergeant", "Hive's Crown", "Lamenting Knight", "Magnetic Glove", "Moonlight Butterfly", "Psychic Scout", "Sparkfly Architect", "Sparkfly Attendant", "Sparkfly Queen", "Sparkfly Worker", "Summoning Circle", "Time Bomblebee", "Wheels", "Wise Village Elder"],
+    p: [], k: ["Sparkfly Queen", "Hive's Crown", "Bubbles, the Bouncy Bunny", "Barker, the Monster Tamer"] },
+  finnian: { h: ["Alice, the Puppeteer Girl", "Barker, the Monster Tamer", "Nero Zira, the Mastermind"], a: ["Fighting", "Summoning Magic", "Destruction Magic", "Inventing", "Training"],
+    m: ["Attack", "Cute Cheese", "Divine Gift of the Guardian", "Drill Sergeant", "Enhanced Guard Dog", "Heavy Hit", "Loyal Beagle", "Loyal Bone Dog", "Loyal Hountriever", "Loyal Labradoodle", "Loyal Pinpom", "Loyal Rottweiler", "Loyal Shepherd", "Loyal Terrier", "Summoning Circle", "Treasure Chest", "Wheels"],
+    p: [], k: ["Loyal Pinpom", "Barker, the Monster Tamer", "Nero Zira, the Mastermind", "Alice, the Puppeteer Girl"] },
+  odhran: { h: ["Teppes, the Deepsea Vampire", "Maya, the Nature Fairy", "Kit, the Shark Researcher"], a: ["Summoning Magic", "Toughness", "Creativity", "Friendship", "Necromancy"],
+    m: ["Angler Angel", "Cute Cheese", "Dark Deepsea God", "Deepsea Bats", "Deepsea Encounter", "Deepsea Jack O' Lantern", "Deepsea Mummy", "Deepsea Primordium", "Deepsea Reaper", "Deepsea Siren", "Deepsea Stein", "Deepsea Werewolf", "Deepsea Witch", "Deepsea Zombie", "Divine Gift of the Guardian", "Infected Squirrel", "Lamenting Knight", "Summoning Circle", "Teal Fishing Rod", "Treasure Chest"],
+    p: [], k: ["Dark Deepsea God", "Deepsea Siren", "Deepsea Stein", "Lamenting Knight"] },
 };
 WK.DECKS = DECKS;
 if (CG.addDeck) for (const [id, d] of Object.entries(DECKS)) CG.addDeck(id, d);
@@ -195,7 +195,7 @@ TALK("jory", {
       NOTE("jory", "Lost the wake game to 'Pinta, the Singing Ship' from Hob's deck and thought Hob palmed it. Their mother slipped it in as a joke.")],
       { when: (s) => !!(s.flags || {}).jw_key && !(s.flags || {}).jw_jory_read, noEcho: true }),
     TOPIC("jory_deck", "\"Do you play?\"", [
-      Jo("\"Guardians. Big beasts in front of every Hero. Nothing gets in.\" He closes the ledger. \"I never attack first. You'd be surprised how many people take that personally.\""),
+      Jo("\"Walls. Guards and shields in front of every Hero. Nothing gets in.\" He closes the ledger. \"I never attack first. You'd be surprised how many people take that personally.\""),
       DECK("jory"), LEARN("jory_deck")]),
     TOPIC("jory_hire_later", "\"Will you hire out your mother's boats now?\"", [
       Jo("\"The gig's sound. The dinghy's sprung a plank. Dunstan built them both.\" He considers. \"I'll have to ask him. He'll say good wood takes time. He'll be right.\""),
@@ -217,8 +217,8 @@ GIFT("jory", { love: {
 CARDS("jory", {
   tiers: { low: ["\"Noted.\" He writes it down. \"In the ledger. Under 'received'.\""], mid: ["\"That's a sound card. Sound as a good keel.\""],
     high: ["\"...That's too good for an old man on a crate.\" He puts it away very carefully all the same."], top: ["He looks at it for a long time. \"Mother would have liked you. She'd have cheated you at Snap, mind.\""] },
-  key: { "Guardian Beast Long": "\"Long. The big one. Parks in front of the door and that's that.\"", "Rain of Arrows": "\"The only thing I ever attack with. Weather, really.\"" },
-  hero: { "Mao, the Vengeful Guardian": "\"Mao. Touch what he guards and you'll be sorry. I like Mao.\"" },
+  key: { "Von Pixmarck, the Iron Chancellor": "\"The Chancellor. Never lifts a hand. Sends the bill at the end of the day.\" A pause. \"My sort of man.\"", "Spearman": "\"Spearman. Stands at the door. Something of yours stirs, and he's had it.\"", "Shield of Death": "\"Hits back when you hit me. I'll not start it, mind. I never start it.\"" },
+  hero: { "Boris, the Guardian of Blackport": "\"Boris. Nothing leaves his side of the table. Not a card. Not a boat.\"", "Stellan, the Calm Cat": "\"Stellan. Sits still. Knock him and three more come out of the shed.\"" },
 });
 DUEL("jory", { need: 1, yes: "\"Sit, then. I'll not attack first. Don't take it personally.\"", no: "\"Not now. I've three boats to write down.\"",
   win: "\"Beaten fair.\" He writes it in the ledger. \"Fair's the word that matters.\"", lose: "\"Nothing got in. Nothing ever does. That's the trouble with it.\"" });
@@ -515,7 +515,8 @@ GIFT("edda", { love: {
 CARDS("edda", {
   tiers: { low: ["\"Thank you. Slowly. I will look at it later.\""], mid: ["\"A good card. Like a good frame: full.\""],
     high: ["\"This is too much.\" A long pause. \"I will keep it. I will name a hive after it, if it ever beats me.\""], top: ["She hums her one note at it. It sounds like approval."] },
-  key: { "Sparkfly Queen": "\"A queen. Thank you. She will be lent, of course.\"", "Hive's Crown": "\"The crown. Now the hive is hard to stop.\"" },
+  key: { "Sparkfly Queen": "\"A queen. Thank you. She will be lent, of course. And every turn, you will bring her something.\"", "Hive's Crown": "\"The crown. One bee gives herself up, and the queen comes. After that, the hive is hard to stop.\"", "Sparkfly Worker": "\"A worker. She carries things home. Your things, mostly.\"" },
+  hero: { "Bubbles, the Bouncy Bunny": "\"Bubbles. She takes the stings meant for the hive. Somebody has to.\"", "Barker, the Monster Tamer": "\"Barker. The first bee is out before the game begins. Bees do not wait to be asked.\"", "Ingo, Investor of Evil": "\"Ingo. Every bee that lands, he pays. A hive should pay for itself.\"" }
 });
 DUEL("edda", { need: 1, yes: "\"Sit. We play slowly here. The bees are listening.\"", no: "\"Not now. They are restless. Another day.\"",
   win: "\"Before the crown.\" She nods. \"You understood the difference. Good.\"", lose: "\"After the crown. Now you know.\"" });
@@ -546,14 +547,14 @@ TALK("finnian", {
     TOPIC("finn_secret", "\"What's the pen in your jumper pocket?\"", [
       N("Finnian's hand goes to the pocket before he can stop it. For a while he doesn't answer. Then he takes it out and puts it on the table between you: an injector pen with Dr. Aydın's label on it."),
       Fi("\"I'm allergic.\" Very quiet. No laugh at all. \"To bees. Badly. One sting and I'd need that, and then the doctor, and then the ferry home.\""),
-      Fi("\"She took me in when nobody else would. Mam couldn't. Da wouldn't. Aunt Edda said 'send him', just that, two words. I'll not let her down by being the nephew who can't go near the bees.\""),
+      Fi("\"She took me in when nobody else would. Mom couldn't. Dad wouldn't. Aunt Edda said 'send him', just that, two words. I'll not let her down by being the nephew who can't go near the bees.\""),
       { choice: [
         O("\"You should tell her. I'll come with you, if you want.\"", [Fi("\"...Would you?\" He turns the pen over and over. \"Not today. Soon. When I've the words. Would you really come?\""), ME("\"Really.\""), { flag: "ws_finn_told" }, AFF("finnian", 2, "Offered to come with me")]),
         O("\"Your secret's safe with me.\"", [Fi("\"Thanks.\" He puts the pen back. \"Thanks. That's... yeah.\""), AFF("finnian", 1, "Kept my secret")])] },
       { flag: "ws_finn_secret" }, LEARN("finnian_secret", "finnian_5"),
       NOTE("finnian", "Badly allergic to bee stings; carries a pen from Dr. Aydın's. Hasn't told his aunt.")], { when: AFF_("finnian", 4), noEcho: true }),
     TOPIC("finn_tell_now", "\"Are you ready to tell Edda?\"", [
-      Fi("\"...Aye. Aye, I think I am. Will you come out with me? She'll be at the hives. I'll stand on the path.\""), { flag: "ws_finn_told" }],
+      Fi("\"...I am. I think I am. Will you come out with me? She'll be at the hives. I'll stand on the path.\""), { flag: "ws_finn_told" }],
       { when: (s) => !!(s.flags || {}).ws_finn_secret && !(s.flags || {}).ws_finn_told }),
     TOPIC("finn_deck", "\"Do you play?\"", [
       Fi("\"Dogs! Good boys, the lot of them. Loyal and slow and, and this is the important bit, no wings.\" He grins. \"I talk to them while I play. They listen better than the bees.\""),
@@ -573,7 +574,8 @@ GIFT("finnian", { love: {
 CARDS("finnian", {
   tiers: { low: ["\"For me? Ah, you're very good.\""], mid: ["\"That's a good card, that is. Look at the art on it!\""],
     high: ["\"I'll copy it into the sketchbook. Every line. Then I'll play it. Then I'll copy it again.\""], top: ["\"...I don't know what to say. I'll draw you. I'll draw you as a Hero.\""] },
-  key: { "Loyal Pinpom": "\"A Pinpom! Look at his little face!\"", "Orthos, the Loyal Guard Dog": "\"Orthos! Two heads, both of them good boys.\"" },
+  key: { "Loyal Pinpom": "\"A Pinpom! Look at his little face! He never comes on his own, either. Always brings a pal.\"", "Loyal Hountriever": "\"A Hountriever! Every time a friend turns up, he fetches me a card. Good lad.\"", "Loyal Shepherd": "\"A Shepherd! One of the pack goes down, and she's away to the deck for another. No dog left behind.\"" },
+  hero: { "Barker, the Monster Tamer": "\"Barker! He has a dog out before I've even sat down. I'll draw him tonight, so I will.\"", "Nero Zira, the Mastermind": "\"Nero Zira. Every dog that sits down, he gets that bit stronger. Thirty a dog. I counted.\"" }
 });
 DUEL("finnian", { need: 1, yes: "\"Go on, then! Dogs out!\"", no: "\"Ah, not now, the labels...\"",
   win: "\"Ah, you beat the good boys! They don't mind. They're very forgiving.\"", lose: "\"Good boys! GOOD boys!\"" });
@@ -664,7 +666,8 @@ GIFT("odhran", { love: {
 CARDS("odhran", {
   tiers: { low: ["\"A card! Lovely. I'll summon it slowly.\""], mid: ["\"That's a fine card. That's a two-hour card, that is.\""],
     high: ["\"Ah, you shouldn't have. You should. Thank you.\""], top: ["\"...Brigid would have liked you. She liked anybody who gave things away.\""] },
-  key: { "Dark Deepsea God": "\"The thing at the bottom! I've been waiting for him forty-one years.\"", "Deepsea Witch": "\"She pulls things back up. Slowly. Like me.\"" },
+  key: { "Dark Deepsea God": "\"The thing at the bottom! Two of mine have to wait a good long while and go home first, and then up he comes. I've been waiting for him forty-one years.\"", "Deepsea Siren": "\"A Siren. Whatever you do to her, you do to the thing she's looking at. She's very patient about it.\"", "Deepsea Stein": "\"Stein. Picks the old cards up off the floor and puts them back in the deck. Nothing's ever really gone, you see.\"" },
+  hero: { "Teppes, the Deepsea Vampire": "\"Teppes. Every time one of mine comes home, he reads another page. Lovely, that.\"", "Maya, the Nature Fairy": "\"Maya. Every Creature that turns up, a little more life for somebody. That's the way to do it. Slowly.\"", "Kit, the Shark Researcher": "\"Kit! Studies the big fish. Every Ability you give Kit, up comes a Creature. Lovely.\"" }
 });
 DUEL("odhran", { need: 1, yes: "\"A game! Sit. Tea first, then the game, then tea again.\"", no: "\"Ah, not now, the tide's turning. Not that it matters.\"",
   win: "\"Beaten, and the tea still warm. Grand. Grand.\"", lose: "\"Well now. Something came up from the deep after all.\"" });
@@ -705,11 +708,13 @@ if (STORY.homes && STORY.homes.add) {
     sleep: "Odhran's house is dark. First light on the breakwater comes early.",
     away: "Nobody answers at Odhran's. Mornings he's at the end of the breakwater." });
   // Inselfiguren, die bisher nur in der Bibel stehen (Plan Runde 7): Wohnsitz vermerkt, noch kein Heimplatz und keine Szenen;
-  // open: Haus bleibt offen (die Räume nutzen andere Dateien, z. B. Ranger's Lodge, Gatehouse)
+  // open: Raum bleibt offen, nur wo andere Dateien ihn nutzen (Ranger's Lodge, Gatehouse); die Wohnhäuser und Hütten sind zu,
+  // solange niemand drin ist (95-homes.js, Spielgestalter 8.12.2026)
   const NOTEONLY = [["senna", "point_road__0", "Senna's House"], ["morwenna", "toll_bridge__2", "Morwenna's House"], ["ilse", "terraces__5", "Ilse's House"],
     ["halvard", "terraces__17", "Halvard's House"], ["greer", "pine_stair__1", "Greer's Hut"], ["runa", "church_hill__17", "Dr. Albrecht's House"],
     ["cormac", "foothills__0", "The Ranger's Lodge"], ["linnea", "river_run__0", "Linnea's Hut"], ["barnaby", "works_road__0", "The Gatehouse"]];
-  for (const [id, room, label] of NOTEONLY) HA(id, room, label, { nohome: true, open: true, name: false });
+  const USED = { cormac: 1, barnaby: 1 };
+  for (const [id, room, label] of NOTEONLY) HA(id, room, label, { nohome: true, open: !!USED[id], name: false });
 }
 })(defineWorld, defineScene);
 </script>

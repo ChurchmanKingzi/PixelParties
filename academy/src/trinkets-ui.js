@@ -155,7 +155,7 @@
     const other = Object.entries(items).filter(([k, n]) => n > 0 && !names.has(k) && !giftIdOf(k));
     const D = window.PPDrinks, top = (drankMsg ? '<div class="pk-det">' + esc(drankMsg) + '</div>' : '') + (D && D.note ? '<div class="note">' + esc(D.note()) + '</div>' : '') + (window.PPSnacks && window.PPSnacks.note() ? '<div class="note">' + esc(window.PPSnacks.note()) + '</div>' : '');
     if (!other.length) return top + '<div class="note">Nothing but what you came with.</div>';
-    return top + other.map(([k, n]) => { const x = P().byName ? P().byName(k) : null; return '<div class="pk-row"><span class="n">' + n + '</span>' + sprOf(k) + '<span>' + esc(k) + (x && x.text ? '<span class="note"> — ' + esc(x.text) + '</span>' : '') + (x && x.use ? '<span style="display:block;color:var(--gold)">' + esc(x.use) + '</span>' : '') + '</span>' + (window.PPCards && (window.PPCards.isPack ? window.PPCards.isPack(k) : k === 'Booster Pack') ? ' <button data-pkopen="' + esc(k) + '">Open one</button>' : '') + (D && D.isDrink && D.isDrink(k) ? ' <button data-pkdrink="' + esc(k) + '">Drink</button>' : '') + (EAT(k) ? ' <button data-pkeat="' + esc(k) + '">Eat</button>' : '') + '</div>'; }).join('');
+    return top + other.map(([k, n]) => { const x = P().byName ? P().byName(k) : null; return '<div class="pk-row"><span class="n">' + n + '</span>' + sprOf(k) + '<span>' + esc(window.PPCards && window.PPCards.label ? window.PPCards.label(k) : k) + (x && x.text ? '<span class="note"> — ' + esc(x.text) + '</span>' : '') + (x && x.use ? '<span style="display:block;color:var(--gold)">' + esc(x.use) + '</span>' : '') + '</span>' + (window.PPCards && (window.PPCards.isPack ? window.PPCards.isPack(k) : k === 'Booster Pack') ? ' <button data-pkopen="' + esc(k) + '">Open one</button>' : '') + (D && D.isDrink && D.isDrink(k) ? ' <button data-pkdrink="' + esc(k) + '">Drink</button>' : '') + (EAT(k) ? ' <button data-pkeat="' + esc(k) + '">Eat</button>' : '') + '</div>'; }).join('');
   }
   function tabDex(kind) {
     const D = DEX[kind], list = Object.entries(D.list()), have = dexOf(kind), got = list.filter(([id]) => have[id]).length;
@@ -205,19 +205,25 @@
   function draw(o) {
     const items = S.items || {};
     const cnt = (kind) => Object.keys(dexOf(kind)).filter(id => DEX[kind].list()[id]).length;
-    const TABS = [
+    const XS = (window.PPPocketsExtra || []).filter(x => !x.show || x.show());   // Zusatzreiter; show() = nur zeigen, wenn es etwas gibt (Skill)
+    if (!XS.some(x => x.id === tab) && (window.PPPocketsExtra || []).some(x => x.id === tab)) tab = 'trinkets';
+    const XTAB = (x) => [x.id, x.label, x.count ? x.count() : null];
+    const TABS0 = [
       ['trinkets', 'Trinkets', FD.TIDS.filter(t => (items[T[t].name] || 0) > 0).length],
       ['gifts', 'Gifts', Object.entries(items).filter(([k, n]) => n > 0 && giftIdOf(k)).length],
       ['bag', 'Bag', null],
       ...(window.PPJobs ? [['jobs', 'Jobs', window.PPJobs.count()]] : []),   // Aushänge (96-jobs.js)
-      ...(window.PPPocketsExtra || []).map(x => [x.id, x.label, x.count ? x.count() : null]),   // Zusatzreiter anderer Dateien (95-recipes.js, 96-mail.js): { id, label, count(), html(), bind(o, redraw) }
+      ...XS.filter(x => !x.after).map(XTAB),   // Zusatzreiter anderer Dateien (95-recipes.js, 96-mail.js): { id, label, count(), html(), bind(o, redraw), show?(), after? (Reiter, hinter dem er steht) }
       ['bug', 'Bugs', cnt('bug')], ['bird', 'Birds', cnt('bird')], ['fish', 'Fish', cnt('fish')],
       ['photos', 'Photos', (S.snaps || []).length],
       ['sleeves', 'Sleeves', ownSleeves().length],
       ['finds', 'Finds', FD.FINDS.filter(f => (S.flags || {})['find_' + f.id]).length],
     ];
+    // Zusatzreiter hinter ihrem Reiter, auch hintereinander (Quests hinter Skill, 70-quests.js); fehlt der Vorgänger (nicht gezeigt), ans Ende
+    const TABS = [], placed = new Set(), add = (t) => { TABS.push(t); for (const x of XS) if (x.after === t[0] && !placed.has(x.id)) { placed.add(x.id); add(XTAB(x)); } };
+    for (const t of TABS0) add(t); for (const x of XS) if (x.after && !placed.has(x.id)) { placed.add(x.id); TABS.push(XTAB(x)); }   // z. B. Skill gleich hinter Sleeves (skills.js)
     let h = '<div><h2>Your pockets</h2><div class="pk-tabs">' + TABS.map(([k, l, n]) => '<button class="pk-tab' + (tab === k ? ' on' : '') + '" data-tab="' + k + '">' + l + (n != null ? '<small>' + n + '</small>' : '') + '</button>').join('') + '</div>';
-    const XT = (window.PPPocketsExtra || []).find(x => x.id === tab);
+    const XT = XS.find(x => x.id === tab);
     h += XT ? XT.html() : tab === 'trinkets' ? tabTrinkets(items) : tab === 'gifts' ? tabGifts(items) : tab === 'bag' ? tabBag(items) : tab === 'jobs' && window.PPJobs ? window.PPJobs.html() : DEX[tab] ? tabDex(tab) : tab === 'photos' ? tabPhotos() : tab === 'sleeves' ? tabSleeves() : tabFinds();
     h += '<p><button id="ovok">Close</button></p></div>';
     o.innerHTML = h; fillFaces(o);

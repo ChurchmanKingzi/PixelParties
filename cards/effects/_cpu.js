@@ -302,6 +302,10 @@ async function _runWithCardHardcap(engine, label, fn) {
   // aktionsdichten Inferno-Zugs, überschritt gelegentlich 30s →
   // Komplett-Abbruch des Plays + Timeout-Ties.)
   engine._cpuCardDeadline = Date.now() + Math.floor(CARD_HANDLING_HARDCAP_MS * 0.6);
+  // Zu welchem Zug gehört diese Frist? `runCpuTurn` verwirft eine Frist aus einem FRÜHEREN Zug (siehe dort).
+  const fristVon = { turn: engine.gs?.turn, active: engine.gs?.activePlayer, verlassen: false };
+  const prevFristVon = engine._cpuCardDeadlineVon;
+  engine._cpuCardDeadlineVon = fristVon;
   let timerId;
   let abandoned = false;
   // Zustands-Snapshot für den Timer-Guard: Zug-beendende Effekte
@@ -392,8 +396,10 @@ async function _runWithCardHardcap(engine, label, fn) {
     // direkt nach einem 30s-Hänger — akzeptabel).
     if (abandoned) {
       engine._cpuCardDeadline = Date.now() - 1;
+      fristVon.verlassen = true;
     } else {
       engine._cpuCardDeadline = prevCardDeadline;
+      engine._cpuCardDeadlineVon = prevFristVon;
     }
   }
 }
@@ -558,6 +564,18 @@ async function runCpuTurn(engine, helpers) {
   // cost cap inside rollouts.
   if (!engine._inMctsSim) {
     engine._cpuTurnDeadline = turnStartT + MAX_CPU_TURN_MS;
+    // ── KARTENFRIST EINES FRÜHEREN ZUGES VERWERFEN (8.12.2026) ──────────
+    // Zug-beendende Effekte (Cooldins Area-Play, Gigantisaur …) treiben den Folgezug im selben await-Strang wie
+    // `_runWithCardHardcap` — dessen `finally` (Frist zurücksetzen) läuft erst, wenn die Partie dort zu Ende ist. In
+    // CPU-gegen-CPU-Partien lief damit der ganze Rest der Partie unter der Kartenfrist des Cooldin-Zuges: 18 s später
+    // meldete `cpuPastDeadline` für BEIDE Seiten dauerhaft „abgelaufen", jede Main Phase brach sofort ab (gemessen:
+    // Zug 10 bis 50+ ohne eine einzige Aktion). Der Timer des Wrappers ist in diesem Fall längst entschärft („Spiel ist
+    // weitergezogen"), die Frist also bedeutungslos. Eine VERLASSENE Frist (echter Hänger, Zombie) bleibt stehen.
+    const fristVon = engine._cpuCardDeadlineVon;
+    if (typeof engine._cpuCardDeadline === 'number' && fristVon && !fristVon.verlassen
+      && (fristVon.turn !== gs.turn || fristVon.active !== gs.activePlayer)) {
+      engine._cpuCardDeadline = null;
+    }
     // ── Standing-Stempel (Comeback-Kanal) ────────────────────────────
     // Einmal pro LIVE-Zug: eigene Lage per evaluateState-Differenz
     // bucketen (behind/even/ahead, Schwelle aus dem Profil — dieselbe
@@ -808,6 +826,10 @@ async function runCpuTurn(engine, helpers) {
     }
     return marke(engine, `ok:aufstieg-skipEndPhase@ph${engine.gs.currentPhase}`);
   }
+
+  // Zugschluss: Artefakte fuers Zugende (Leitplanke), dann Cooldin als letzte Aktion (beendet den Zug selbst).
+  await zugSchluss(engine, helpers);
+  if (!stillCpuTurn(engine, cpuIdx)) return marke(engine, `ok:zugschluss-beendete-zug@ph${engine.gs.currentPhase}`);
 
   await pausePhase(engine);
   // ── Board-Erweiterungen des Zuges festhalten (Als Definition) ────
@@ -1957,6 +1979,12 @@ async function activateHeroEffects(engine, helpers) {
         cpuLog(`      hero-effect "${hero.name}": endsTurn — aufgeschoben auf Main Phase 2`);
         available = false;
       }
+      // Cooldin (Spielgestalter 10.12.2026, fuer jedes Deck): sein Effekt kommt IMMER, sobald moeglich, aber als
+      // LETZTE Aktion des Zuges — das uebernimmt `cooldinZumSchluss` nach Main Phase 2; hier nie.
+      if (available && hero.name === COOLDIN_NAME) {
+        cpuLog(`      hero-effect "${hero.name}": Cooldin — als letzte Aktion des Zuges`);
+        available = false;
+      }
       // ── Held-Vertrag: cpuShouldUseHeroEffect ─────────────────────────
       // CPU-seitiges Soft-Gate analog zu cpuShouldPlay: side-effect-freie
       // Probe, ob die Aktivierung strategisch Sinn ergibt. Erstnutzer:
@@ -2154,6 +2182,60 @@ async function activateHeroEffects(engine, helpers) {
     }
     await pauseAction(engine);
   }
+}
+
+// ─── Zugschluss: Cooldin als letzte Aktion (Spielgestalter 10.12.2026) ───
+// „Die CPU sollte generell immer den Effekt von Cooldin, King of Coolness turn 1 nutzen, wenn moeglich, allerdings
+// als letzte Aktion (dadurch wird der Zug beendet). Das gilt fuer JEDES Deck mit Cooldin." Feste Regel, kein Wert-Gate:
+// Hat die CPU Cooldin und kann er eine Area spielen, fuehrt sie den Effekt am Ende von Main Phase 2 aus (nach dem
+// Aufstieg und dem Zugschluss-Durchgang der Artefakte). Deck-Leitplanken behalten ihr Veto (Guardian Beasts).
+const COOLDIN_NAME = 'Cooldin, King of Coolness';
+async function cooldinZumSchluss(engine, helpers) {
+  const cpuIdx = engine._cpuPlayerIdx;
+  const gs = engine.gs;
+  const ps = gs.players[cpuIdx];
+  if (!ps || gs.currentPhase !== PHASES.MAIN2 || !stillCpuTurn(engine, cpuIdx)) return false;
+  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
+    const hero = ps.heroes[hi];
+    if (hero?.name !== COOLDIN_NAME || !(hero.hp > 0)) continue;
+    if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) continue;
+    const script = loadCardEffect(hero.name);
+    if (!script?.onHeroEffect) continue;
+    if (gs.hoptUsed?.[`hero-effect:${hero.name}:${cpuIdx}:${hi}`] === gs.turn) continue;
+    if (engine.heroEffectNutzlosErsteRunde(script, cpuIdx)) continue;
+    if (Leitplanken.veto(engine, cpuIdx, { art: 'heldEffekt', cardName: hero.name, heroIdx: hi })) continue;
+    const inst = engine.cardInstances.find(c => c.owner === cpuIdx && c.zone === 'hero' && c.heroIdx === hi);
+    if (!inst) continue;
+    try {
+      if (script.canActivateHeroEffect && !script.canActivateHeroEffect(engine._createContext(inst, { event: 'canHeroEffectCheck' }))) continue;
+    } catch { continue; }
+    cpuLog(`  → Zugschluss: Cooldin (Held ${hi}) — Area spielen, Zug endet`);
+    await mctsGatedActivation(engine, helpers, `hero-effect h${hi}`,
+      () => helpers.doActivateHeroEffect(helpers.room, cpuIdx, { heroIdx: hi }),
+      { alwaysCommit: true, commitWithoutRecon: true });
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Zugschluss-Durchgang: nach Main Phase 2 (und dem Aufstieg), vor Cooldin. Spielt nur Artefakte, die eine
+ * Deck-Leitplanke ausdruecklich ans Zugende legt (`vorrang` mit art 'artefaktZugschluss', z. B. The Sacred Jewel
+ * im Observer-Deck: erst wenn alle anderen Zieh-/Such-Effekte erschoepft sind). `engine._cpuZugSchluss` traegt
+ * waehrenddessen die Runde, damit die Leitplanke ihr Veto aufhebt.
+ */
+async function zugSchluss(engine, helpers) {
+  const cpuIdx = engine._cpuPlayerIdx;
+  const gs = engine.gs;
+  if (gs.currentPhase !== PHASES.MAIN2 || !stillCpuTurn(engine, cpuIdx)) return;
+  engine._cpuZugSchluss = gs.turn;
+  try {
+    await playArtifacts(engine, helpers, { nurZugschluss: true });
+  } finally {
+    engine._cpuZugSchluss = null;
+  }
+  if (!stillCpuTurn(engine, cpuIdx)) return;
+  await cooldinZumSchluss(engine, helpers);
 }
 
 async function activateEquipEffects(engine, helpers) {
@@ -2815,7 +2897,7 @@ async function playDiscardSensitiveCreatures(engine, helpers) {
 // on the highest-atk own Hero." Non-Equipment Artifacts that need targeting
 // are skipped in 2b — they come back in sub-phase 2i with the targeting brain.
 
-async function playArtifacts(engine, helpers) {
+async function playArtifacts(engine, helpers, opts = {}) {
   const cpuIdx = engine._cpuPlayerIdx;
   const gs = engine.gs;
   const ps = gs.players[cpuIdx];
@@ -2841,7 +2923,7 @@ async function playArtifacts(engine, helpers) {
     // mit festem Preis > 0 gibt, das die CPU MIT Nullpreis spielen
     // wuerde. Das teuerste gewinnt; die Planung darunter sieht dann
     // Kosten 0. Scheitert der Kauf, entschaerft der Ausgang.
-    if (!engine.freeArtifactArmed?.(cpuIdx) && typeof engine.armFreeArtifact === 'function') {
+    if (!opts.nurZugschluss && !engine.freeArtifactArmed?.(cpuIdx) && typeof engine.armFreeArtifact === 'function') {
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
         const hero = ps.heroes[hi];
         if (!hero?.name || hero.hp <= 0) continue;
@@ -2889,6 +2971,7 @@ async function playArtifacts(engine, helpers) {
       if (tried.has(cardName)) continue;
       const cd = cardDB[cardName];
       if (!cd || cd.cardType !== 'Artifact') continue;
+      if (opts.nurZugschluss && !(Leitplanken.vorrang(engine, cpuIdx, { art: 'artefaktZugschluss', cardName }) > 0)) continue;
       const _lpVeto = Leitplanken.veto(engine, cpuIdx, { art: 'artefakt', cardName });
       if (_lpVeto) { if (!engine._inMctsSim) cpuLog(`      ⏸ artifact "${cardName}" — Leitplanke ${_lpVeto}: jetzt nicht`); continue; }
       const plan = planArtifactPlay(engine, cpuIdx, cardName, handIdx, cd);
@@ -5711,6 +5794,8 @@ async function attachAbilities(engine, helpers) {
         // School abilities — she's already at effective level 9 in every
         // school, so the copy is always better placed elsewhere).
         if (heroRejectsAbility(engine, cpuIdx, hi, cardName, cd)) continue;
+        // Deck-Leitplanke: „diese Ability nicht an diesen Helden" (z. B. Summoning Magic nie Stufe 3).
+        if (Leitplanken.veto(engine, cpuIdx, { art: 'faehigkeitAnlegen', cardName, heroIdx: hi })) continue;
 
         // ── Anlegeschaden (`cpuMeta.attachDamage`, Performance: 50 an den Träger) ──
         // Tödlich (HP <= Schaden) ist nie erlaubt: die CPU legte Performance an einen eigenen Helden mit 50 HP an und verlor ihn.
@@ -8129,6 +8214,9 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
   // the option that's worst for opp; if missing, fall back to safe
   // defaults below.
   if (promptData._gerryRewritten) {
+    // Deck-Leitplanke (z. B. Invader Token: erst Abwürfe, wenn der Schaden danach nicht kleiner wird) vor der Karte.
+    const lpG = Leitplanken.gerryAntwort(engine, cpuIdx, promptData);
+    if (lpG !== undefined) return lpG;
     const origTitle = promptData._gerryOriginalTitle || '';
     const script = origTitle ? loadCardEffect(origTitle) : null;
     if (script?.cpuGerrymanderResponse) {
@@ -14829,8 +14917,10 @@ function shouldMulliganStartingHand(engine, pi) {
   // Schulen-Diversität), 'keep' schlägt den generischen Mulligan
   // (plan-taugliche Hände nicht wegen der Spielbarkeits-Zählung
   // wegwerfen), null → generische Regel.
-  let advice = null;
-  for (let hi = 0; hi < (ps.heroes?.length || 0); hi++) {
+  // Deck-Leitplanke (harte Starthand-Regel des Decks) vor dem Helden-Rat.
+  const lpMull = Leitplanken.mulligan(engine, pi, ps.hand);
+  let advice = lpMull || null;
+  for (let hi = 0; hi < (ps.heroes?.length || 0) && !lpMull; hi++) {
     const heroName = ps.heroes[hi]?.baseName || ps.heroes[hi]?.name;
     if (!heroName) continue;
     let script = null;

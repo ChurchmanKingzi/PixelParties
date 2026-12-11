@@ -284,7 +284,7 @@ TALK("enzo", {
     TOPIC("enzo_from", "\"Where do your cards come from?\"", [
       En("\"Where's it from? From my table. Before that, history.\" The sunglasses come down an inch. \"Next question, my friend.\""),
       LEARN("enzo_dislike_2")]),
-    TOPIC("enzo_mika", "\"Mika at the campus store says your prices are robbery.\"", [
+    TOPIC("enzo_mika", "\"Mika at the Sleeve & Binder says your prices are robbery.\"", [
       En("\"Mika!\" Delight. \"She knows her prices. She knows MY prices. Respect. One day I buy her store. One day she buys my table. We'll see.\""),
       LEARN("enzo_4", "enzo_like_2")], { when: F("met_mika") }),
     TOPIC("enzo_dot", "\"Constable Pryor's coming down the market.\"", [

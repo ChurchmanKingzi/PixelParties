@@ -28,6 +28,7 @@
   const PT = 4 / 3;                       // MSE: Punkt -> Pixel
   const UPM = 2048, ASC = 1900, DESC = 500;   // Pixel Intv (hhea)
   const LINE_U = ASC + DESC;
+  const INK_TOP_U = 1400, INK_DESC_U = 400;   // Tinte der Schrift (glyphs.json): Grossbuchstaben bis 1400 ueber, Unterlaengen bis 400 unter der Grundlinie
   const OVER_GREEN = 'rgb(76,235,112)', OVER_RED = 'rgb(255,72,72)', OVER_OUTLINE = 'rgb(8,6,12)';   // aktuelle Werte: verringert / erhoeht, Kontur
   let TEXT_MASK = false;                      // waehrend `textLayer` gesetzt: aller Text weiss (Maske), siehe `draw(…, textOnly)`
   const INK_TRAIL_U = 200;                    // Vorschub minus Tintenbreite: 1 Schrift-Pixel Abstand hinter jedem Zeichen
@@ -533,7 +534,10 @@
   function drawLine(ctx, text, o) {
     const lines = String(text == null ? '' : text).split('\n').map(l => l.trim()).filter(Boolean).map(l => o.costX ? l.replace(/X/g, COST_X) : l);
     if (!lines.length) return;
-    const fitsH = pt => lines.length * pt * PT * LINE_U / UPM <= o.height + 1e-6;
+    // `inkV`: Hoehe und Mitte nach der TINTE (Oberkante Grossbuchstaben bis Unterlaenge), nicht nach der vollen Zeilenhoehe
+    // (Ober-/Unterraum ASC + DESC) — sonst ragen bei mehreren Zeilen die Unterlaengen der letzten Zeile ueber das Feld hinaus.
+    const inkU = lines.length > 0 ? (lines.length - 1) * LINE_U + INK_TOP_U + INK_DESC_U : 0;
+    const fitsH = o.inkV ? (pt => inkU * pt * PT / UPM <= o.height + 1e-6) : (pt => lines.length * pt * PT * LINE_U / UPM <= o.height + 1e-6);
     let pt = o.size;
     if (!fitsH(pt)) {
       let lo = o.min, hi = o.size;
@@ -542,7 +546,8 @@
     }
     const em = pt * PT, k = em / UPM, pitch = em * LINE_U / UPM;
     const total = (lines.length - 1) * pitch + em * LINE_U / UPM;
-    const top = o.vAlign === 'middle' ? o.top + (o.height - total) / 2 : o.top;
+    const top = o.inkV ? o.top + (o.height - inkU * k) / 2 + (INK_TOP_U - ASC) * k
+      : o.vAlign === 'middle' ? o.top + (o.height - total) / 2 : o.top;
     ctx.fillStyle = TEXT_MASK ? '#fff' : o.color;
     lines.forEach((line, li) => {
       // `ink`: nur die sichtbare Tinte zaehlt, nicht der Abstand hinter dem letzten Zeichen (1 Schrift-Pixel,
@@ -813,7 +818,9 @@
     // 4) Faehigkeiten-Felder der Helden
     if (isHero3(t) || sup) {
       drawLine(ctx, spec.skillBox, {
-        left: 90, top: isHero3(t) ? 600 : 585, width: sup ? 560 : 260, height: isHero3(t) ? 65 : 100,
+        // Ascended: das Bonusfeld im Rahmen ist innen y 600–660 (60 px); gesetzt wird nach der Tinte, damit auch zweizeilige Boni
+        // (Beato, Dajan …) samt Unterlaengen ins Feld passen (Als Befund 10.12.2026: unten angeschnitten).
+        left: 90, top: 600, width: sup ? 560 : 260, height: isHero3(t) ? 65 : 60, inkV: sup,
         size: sup ? 20 : 22, min: 1, align: 'center', vAlign: 'middle', color: skillColor(spec),
       });
       if (isHero3(t)) drawLine(ctx, spec.skillBox2, {

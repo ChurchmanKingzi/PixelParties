@@ -77,7 +77,11 @@
   // ── Pick-Profile der Mitspieler (nachgebaut aus der Draft-Simulation; die Bots des Hauptspiels picken zufällig) ──
   const POL = { strong: { noise: 4, lane: 1, shiny: 0, big: 0, heroNeed: 1, body: 8, drawPen: 6 },
     mid: { noise: 10, lane: 0.45, shiny: 2, big: 0, heroNeed: 0.8, body: 4, drawPen: 3 },
-    weak: { noise: 18, lane: 0, shiny: 14, big: 4, heroNeed: 0.6, body: 0, drawPen: 0 } };
+    weak: { noise: 18, lane: 0, shiny: 14, big: 4, heroNeed: 0.6, body: 0, drawPen: 0 },
+    // Tomi (Spielgestalter 9.12.2026): spielt sonst nie, beim Draft schon — aber er draftet für den Wiederverkauf: schnappt Rares,
+    // statt ein starkes Deck zu bauen (kaum Linie, kaum Heroes nötig)
+    resale: { noise: 12, lane: 0, shiny: 30, big: 2, heroNeed: 0.4, body: 0, drawPen: 0 } };
+  const POLID = { tomi: 'resale' };
   function lanes(pool) {
     const w = {};
     for (const n of pool) {
@@ -189,7 +193,7 @@
     if (W.cast && W.cast[id]) return known ? tagName(id) : aliasName(id);
     return known || !UNMET[id] ? (p ? p[0] : id) : UNMET[id];
   };
-  const PN = () => (S.vars && S.vars.pn) || 'Rowan';
+  const PN = () => (S.vars && S.vars.pn) || 'Roman';
 
   function seat(day) {
     const r = rng(day + ':seats');
@@ -240,7 +244,7 @@
       const rar = rarCached(cur);
       const chosen = cur.seats.map((id, s) => {
         if (s === cur.seats.indexOf('rowan')) return name;
-        const pol = POL[TIER[id] || 'mid'], r = rng(cur.day + ':' + cur.round + ':' + cur.pick + ':' + s);
+        const pol = POL[POLID[id] || TIER[id] || 'mid'], r = rng(cur.day + ':' + cur.round + ':' + cur.pick + ':' + s);
         let best = null, bv = -Infinity;
         for (const n of cur.packs[s]) { const v = pickValue(n, cur.pools[s], pol, rar, r); if (v > bv) { bv = v; best = n; } }
         return best;

@@ -4,7 +4,7 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 // JOB-SYSTEM: Schwarzes Brett am Campus (Raum gate__2, „The Job Board“) und Aushang am Markt (Karte market, Stelle town_notices).
 // Spielgestalter 6.12.2026: „die allermeisten Mini-Quests im Dorf eignen sich eher als Jobs fürs Schwarze Brett“, und „JEDE Miniquest
 // und Aufgabe am Schwarzen Brett soll IMMER auch mindestens eine appropriate Karte einbringen“. Bibel: places.PLACES.job_board (gelb =
@@ -219,7 +219,7 @@ const boardIntro = (where) => (s) => {
   if (where === "town") return (part.length ? "The town notice board by the Town Hall steps: lost cats, a choir rota, and among them " + part.join(", ") + " slip" + (list.length === 1 ? "" : "s") + " with tear-off tabs." : "The town notice board by the Town Hall steps: lost cats, a choir rota, nothing with tabs on it this week.") + fresh;
   return (part.length ? "The cork wall is bristling with paper: " + part.join(", ") + " slip" + (list.length === 1 ? "" : "s") + " with tabs this week, and the official glass cases beside them." : "The cork wall is bare between the glass cases. Whatever was up this week, somebody else has it.") + fresh;
 };
-scene("jobs_board", { steps: [
+scene("jobs_board", { free: true, steps: [
   { text: boardIntro("campus") },
   { when: NF("jb_seen"), text: "Yellow for campus jobs, green for town, red for trouble. A pencil on a string has been chewed by a decade of students doing sums." },
   { flag: "jb_seen" },
@@ -227,7 +227,7 @@ scene("jobs_board", { steps: [
   menuStep("campus"),
   { time: 2 }
 ] });
-scene("jobs_town", { steps: [
+scene("jobs_town", { free: true, steps: [
   { text: boardIntro("town") },
   { label: "menu" },
   menuStep("town"),

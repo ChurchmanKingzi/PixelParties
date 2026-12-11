@@ -4,7 +4,7 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 // Der Placement-Nachmittag (Tag 1) in Etappen: Aufruf ALLER 38 First-Years (placement_call, 13:30) → Runde 1 (placement_duel) → PAUSE 1 →
 // Runde 2 (placement_r2) → PAUSE 2 → Runde 3 (placement_r3) → PAUSE 3 → Rangkarten (pl_final) → Ausklang IN Dome 2. Rundenszenen:
 // 14-14-day1-commons.js; Etappen, Aufrufzeiten, PL_IN und die Paarungstabelle PL_TABLE: 05-helpers.js; die Figuren auf der Karte liefert
@@ -547,7 +547,7 @@ scene("pl_hana", {
     { say: "hana", text: "\"The cleaning staff do this at six. I prefer it done.\"" },
     { choice: [
       { text: "Help her stack them.", when: (s)=>!s.flags["pl_hana_chairs"], steps: [
-        { text: "You take the other end of the row. Neither of you says anything. Twenty chairs, one for every table. She counts them under her breath in a language that is not English, and then again in English, as if to be sure." },
+        { text: "You take the other end of the row. Neither of you says anything. Twenty chairs, two for every table. She counts them under her breath in a language that is not English, and then again in English, as if to be sure." },
         LEARN("hana_x_counts_other_language"),
         { say: "hana", text: "\"…You stayed to stack the chairs.\"" },
         { text: "She looks at you as if you were a ruling she had not expected to have to make." },
@@ -622,8 +622,8 @@ const WATCHED = (a, b) => ({ run: (s) => { s.vars["pl_wt_" + a] = s.vars["pl_wt_
 const WATCH = (id, a, b, full, short, t) => scene(id, { steps: [
   { show: [a, b], for: 3 }, WATCHED(a, b),
   { when: (s) => !!s.flags[id], jump: "again" },
-  ...full.map(LN), { flag: id }, { time: t || 4 }, { end: true },
-  { label: "again" }, ...SHORTL(short).map(LN), { time: 1 } ] });
+  ...full.map(LN), { flag: id }, { talk: true, time: t || 4 }, { end: true },
+  { label: "again" }, ...SHORTL(short).map(LN), { talk: true, time: 1 } ] });
 // Rowans nächster Gegner (nach dem Aushang): diese Zeilen einmal je Pause vor dem übrigen Text
 const NK = (pid) => (s) => "pl_next_" + pid + "_" + PL_PH(s);
 const PAIRED = (pid, lines) => { const c = (s) => NEXT(pid)(s) && !s.flags[NK(pid)(s)];
@@ -632,8 +632,8 @@ const AFTER = (id, o) => scene(id, { steps: [
   PL_OUT, { show: o.show, for: 3 },
   ...[].concat(...Object.entries(o.next || {}).map(([pid, lines]) => PAIRED(pid, lines))),
   { when: (s) => !!s.flags[id], jump: "again" },
-  ...o.full.map(LN), { flag: id }, { time: o.time || 4 }, { end: true },
-  { label: "again" }, ...SHORTL(o.short).map(LN), { time: 1 } ] });
+  ...o.full.map(LN), { flag: id }, { talk: true, time: o.time || 4 }, { end: true },
+  { label: "again" }, ...SHORTL(o.short).map(LN), { talk: true, time: 1 } ] });
 
 // ══ PAUSE 1: die übrigen achtzehn Tische spielen Runde 1 ══
 // Tische (Dome, linke Kachel x, Zeile y) und Zuschau-Texte. Die Plätze der Figuren: STORY.plPeople unten.
@@ -1182,28 +1182,28 @@ scene("pl1_tobias", {
   steps: [
     PL_OUT,
     { show: "tobias" },
-    ...PAIRED("tobias", [MET("tobias", "Tobias Crowe"), ["tobias", "\"Crowe. Tobias. We're on the board together.\" He does not get up. \"Round two. Sid's looking forward to it.\""], LEARN("tobias_deck")]),
+    ...PAIRED("tobias", [MET("tobias", "Tobias Crowe"), ["tobias", "\"Crowe. Tobias. Board's got us together, yeah?\" He does not get up. \"Round two. Sid's dead keen.\""], LEARN("tobias_deck")]),
     { when: (s)=>!!s.flags["pl1_tobias_seen"], jump: "again" },
     N("{^tobias} sits on the low wall beside a heap of other people's bags, hood up under his jacket, watching them the way a dog watches a gate."),
     LEARN("tobias_x_back_to_wall"),
     { when: UN("tobias"), say: "tobias", alias: AL.tobias, text: "\"Crowe. Tobias. Bungalow six.\"" },
     Object.assign(LEARN("tobias_x_dorm"), { when: UN("tobias") }),
     MET("tobias", "Tobias Crowe"),
-    { say: "tobias", text: "\"Watching the bags.\" He does not get up. \"Rare lot and the Tower leave them on the grass like nobody's ever been poor.\"" },
+    { say: "tobias", text: "\"Watching the bags.\" He does not get up. \"Rare lot and the Tower leave them on the grass like nobody's ever been skint.\"" },
     LEARN("tobias_x_watches_bags", "tobias_dislike_1"),
     { choice: [
       { text: "\"Watching them for whom?\"", steps: [
         ME("\"Watching them for whom?\""),
-        { say: "tobias", text: "\"For them.\" A long look. \"Somebody should. Wasn't going to be them.\"" } ] },
+        { say: "tobias", text: "\"For them.\" A long look. \"Somebody should. Ain't going to be them.\"" } ] },
       { text: "\"How did your first go?\"", steps: [
         ME("\"How did your first go?\""),
-        { say: "tobias", text: "\"Beat a lad in a cowboy hat. He was looking at the ceiling half the game.\" A shrug. \"Felt like robbing a church.\"" }, LEARN("tobias_x_placement_r1", "ed_x_placement_r1", "ed_x_dome_bird") ] }
+        { say: "tobias", text: "\"Beat a bloke in a cowboy hat. He was looking at the ceiling half the game.\" A shrug. \"Felt like robbing a church.\"" }, LEARN("tobias_x_placement_r1", "ed_x_placement_r1", "ed_x_dome_bird") ] }
     ] },
     { flag: "pl1_tobias_seen" },
     { time: 3 },
     { end: true },
     { label: "again" },
-    { say: "tobias", text: "\"Still watching. Nobody's nicked anything. Yet.\"" },
+    { say: "tobias", text: "\"Still watching. Ain't nobody nicked anything. Yet.\"" },
     { time: 1 }
   ]
 });
@@ -1258,9 +1258,14 @@ scene("pl1_jessica", {
     { say: "jessica", text: "\"You will hear that I enjoyed it. I did not. Not very much.\"" },
     LEARN("jessica_x_ashton"),
     { choice: [
-      { text: "\"How's the loudspeaker?\"", steps: [
+      { text: "\"How's the loudspeaker?\"", when: (s)=>!!s.flags["isle_jessica_done"], steps: [
         ME("\"How's the loudspeaker?\""),
         { say: "jessica", text: "\"Unrepentant.\"" },
+        { text: "Inside a dome somebody plays a card, and the loudspeaker, in the voice of a very happy second-year, shouts: \"UN-BELIEVABLE!\"" },
+        { say: "jessica", text: "\"You see.\"" } ] },
+      { text: "\"Is it always this loud out here?\"", when: (s)=>!s.flags["isle_jessica_done"], steps: [
+        ME("\"Is it always this loud out here?\""),
+        { say: "jessica", text: "\"There is a loudspeaker on every dome, and it is unrepentant.\"" },
         { text: "Inside a dome somebody plays a card, and the loudspeaker, in the voice of a very happy second-year, shouts: \"UN-BELIEVABLE!\"" },
         { say: "jessica", text: "\"You see.\"" } ] },
       { text: "\"Good luck in round two.\"", steps: [
@@ -1416,7 +1421,7 @@ scene("plw2_georgie-gideon", { steps: [
   N("{^gideon} looks at the board for a while, and then, very courteously, at the roof."),
   LEARN("georgie_x_table"),
   { flag: "plw2_georgie-gideon" }, { time: 6 }, { end: true },
-  { label: "again" }, ...BENCH, N("{^gideon} is still losing with exquisite manners."), { time: 1 } ] });
+  { label: "again" }, ...BENCH, N("{^gideon} is still losing with exquisite manners."), { talk: true, time: 1 } ] });
 
 AFTER("pla2_junho-rafa", { show: ["junho", "rafa"],
   full: ["At the back of Dome 2 {junho} is going over the game on his tablet, turn by turn, for {rafa}, who is listening with the patience of a man waiting for water to boil.",
@@ -1821,8 +1826,8 @@ AFTER("pl2_freya", { show: ["freya"],
 AFTER("pl2_tobias", { show: ["tobias"],
   full: [N("{^tobias} is back on the low wall by the bags, hood up.", { when: (s) => !!s.flags["pl1_tobias_seen"] }),
     N("{^tobias} sits on the low wall beside a heap of other people's bags, hood up, watching them the way a dog watches a gate.", { when: (s) => !(s.flags["pl1_tobias_seen"]) }),
-    { when: R2W, say: "tobias", alias: AL.tobias, text: "\"Fair's fair.\" One short nod, the kind you give a man who has paid for his round. \"You stop shaking once you've drawn. Most don't.\"" }, Object.assign(TELL("tobias", "rowan_x_hands_shake"), { when: R2W }),
-    { when: (s)=>!R2W(s), say: "tobias", alias: AL.tobias, text: "\"Nothing personal.\" He does not get up. \"Sid just likes shiny things. Yours aren't even shiny. That's the funny part.\"" }, Object.assign(LEARN("tobias_deck"), { when: (s)=>!R2W(s) }), Object.assign(TELL("tobias", "rowan_x_prize_deck"), { when: (s)=>!R2W(s) })],
+    { when: R2W, say: "tobias", alias: AL.tobias, text: "\"Fair's fair.\" One short nod, the kind you give a man who has paid for his round. \"You stop shaking once you've drawn. Ain't many do.\"" }, Object.assign(TELL("tobias", "rowan_x_hands_shake"), { when: R2W }),
+    { when: (s)=>!R2W(s), say: "tobias", alias: AL.tobias, text: "\"Nothing personal.\" He does not get up. \"Sid just likes shiny things. Yours ain't even shiny. That's the funny part.\"" }, Object.assign(LEARN("tobias_deck"), { when: (s)=>!R2W(s) }), Object.assign(TELL("tobias", "rowan_x_prize_deck"), { when: (s)=>!R2W(s) })],
   short: ["tobias", "\"Still watching the bags.\""] });
 AFTER("pl2_noor", { show: ["noor"],
   full: ["{^noor} stands at the back of Dome 2 with her rulebook under her arm, reading the room the way she reads a page: to the end before reacting.", LEARN("noor_x_reads_twice"),
@@ -2015,7 +2020,7 @@ scene("plw3_georgie-branden", { steps: [
   N("{^georgie} waits for him to finish, every time. Then she takes something else away from him, very gently, like somebody tidying a room."),
   LEARN("georgie_x_table"),
   { flag: "plw3_georgie-branden" }, { time: 5 }, { end: true },
-  { label: "again" }, ...BENCH, N("{^branden} has started another sentence with \"technically\". {^georgie} is waiting for the end of it."), { time: 1 } ] });
+  { label: "again" }, ...BENCH, N("{^branden} has started another sentence with \"technically\". {^georgie} is waiting for the end of it."), { talk: true, time: 1 } ] });
 
 AFTER("pla3_rafa-marit", { show: ["marit", "rafa"],
   full: ["At the back of Dome 2 {marit} is eating {rafa}'s biscuit with enormous dignity.",
@@ -2299,7 +2304,7 @@ scene("pl3_ashton", {
     { say: "ashton", text: "\"One and two, Vance. I lost the two best-dressed games on the island and won the dullest one.\"" },
     LEARN("ashton_x_placement"),
     { say: "ashton", text: "\"The last one I looked at the cards the whole time.\" He considers his rose. \"It was very dull, and I loved it.\"" },
-    { when: (s)=>!!s.flags["placement_won"], say: "ashton", text: "\"And you won yours. Of course you did. I shall want it turn by turn, at supper time, with the hesitations left in.\"" },
+    { when: (s)=>!!s.flags["placement_won"], say: "ashton", text: "\"And you won yours. Of course you did. I shall want it turn by turn, the next time I catch you, with the hesitations left in.\"" },
     { when: (s)=>!!s.flags["placement_lost"], say: "ashton", text: "\"And yours went against you. It will have been the room, not the cards. Rooms pass, Vance. I have lost in some excellent ones.\"" },
     TELL("ashton", "rowan_x_placement_record"),
     { time: 2 }

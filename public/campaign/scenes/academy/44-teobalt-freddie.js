@@ -4,7 +4,7 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 // Strang „Teobalt & Freddie“ — eingehängt (Testfassung ab Tag 2, siehe 45-days.js und 90-people.js).
 //
 // SO IST ES EINGEHÄNGT (Teobalt steht jeweils als anklickbare Figur da; Bedingung immer: tf_stage passt und day > tf_day):
@@ -60,7 +60,7 @@ const TFDAY = { run: (s)=>{ s.vars.tf_day = s.day; } };
 scene("tf_notice", {
   background: "commons_shore",   // hinter der Bungalow-Reihe, an den Stelzen von Bungalow 4
   steps: [
-    { text: "Supper is over and the light has gone the color of weak tea. Behind the bungalow row, at the stilts of bungalow 4, somebody in a long red coat buttoned to the collar is kneeling in the sand." },
+    { text: "Supper is over and the light has gone thin and amber. Behind the bungalow row, at the stilts of bungalow 4, somebody in a long red coat buttoned to the collar is kneeling in the sand." },
     { when: (s)=>!!s.flags["met_teobalt"], text: "Teobalt. He has a clipboard, a torch, a folding ruler and a pen behind one ear, and he is following an orange extension cord down off the porch of bungalow 4 and in under the boards, with the air of a man taking a pulse." },
     { when: (s)=>!s.flags["met_teobalt"], text: "A boy with dark-blue hair in neat spikes. He has a clipboard, a torch, a folding ruler and a pen behind one ear, and he is following an orange extension cord down off the porch of bungalow 4 and in under the boards, like a man taking a pulse." },
     LEARN("teobalt_x_clipboard"),
@@ -150,12 +150,13 @@ scene("tf_notice", {
     { when: (s)=>!!s.flags["freddie_jumped"], ...NOTE("teobalt", "Timed Freddie's swim to the pier on the first morning: eight minutes and four seconds.") },
     { show: "baylee" },
     { text: "Baylee goes past on the boardwalk behind you with a mug in each hand. He looks at the coat, then at the water, then at you." },
-    { say: "baylee", text: "\"Third night running.\"" },
+    { say: "baylee", text: (s)=> s.day <= 2 ? "\"Second night running.\"" : "\"Third night running.\"" },
     TELL("baylee", "teobalt_x_fond_of_freddie"),
     { say: "teobalt", text: "\"The survey is thorough,\" Teobalt agrees, and Baylee nods slowly, as if that were one way of putting it, and walks on." },
-    NOTE("baylee", "Has noticed Teobalt at bungalow 4 three nights running."),
+    Object.assign(NOTE("baylee", "Has noticed Teobalt at bungalow 4 two nights running."), { when: (s)=>s.day <= 2 }),
+    Object.assign(NOTE("baylee", "Has noticed Teobalt at bungalow 4 three nights running."), { when: (s)=>s.day > 2 }),
     { say: "teobalt", text: "\"Bungalow five,\" he says. \"Tomorrow.\"" },
-    { text: "He makes no move towards it. The water under bungalow 4 has gone still, and he is watching the place where it went still." },
+    { text: "He makes no move toward it. The water under bungalow 4 has gone still, and he is watching the place where it went still." },
     { think: "Everyone on this beach can see it except the man holding the clipboard." },
     LEARN("teobalt_x_fond_of_freddie"),
     REL("teobalt", "freddie"),
@@ -173,7 +174,7 @@ scene("tf_advice", {
     { text: "Midday on the Quad. Teobalt is crossing it with his clipboard held level and the pen behind his ear." },
     { text: "He is not crossing it in a straight line, which in Teobalt looks almost alarming. He is walking in a slight, worried curve, and the curve ends at you." },
     { say: "teobalt", text: "\"Rowan. Have you four minutes? I have a problem, and it is a question of logistics.\"" },
-    { when: (s)=>!!s.flags["tf_pointed"], say: "teobalt", text: "\"You asked me what the gold was for. I have spent two evenings on the question. I have an answer, and I do not care for it.\"" },
+    { when: (s)=>!!s.flags["tf_pointed"], say: "teobalt", text: (s)=>{ const n = s.day - (s.vars.tf_day || s.day - 2); return "\"You asked me what the gold was for. I have spent " + (n <= 1 ? "an evening" : n === 2 ? "two evenings" : "three evenings") + " on the question. I have an answer, and I do not care for it.\""; } },
     { when: (s)=>!!s.flags["tf_teased"], say: "teobalt", text: "\"You asked whether I had asked her. I had not. It has since become apparent that writing a thing down is not very nearly the same.\"" },
     { when: (s)=>!!s.flags["tf_silent"] && !!s.flags["rel_junho_teobalt"], say: "teobalt", text: "\"Jun-ho read my bungalow survey last night. He returned it with one comment. It said: 'Column G?' With a question mark. He never uses them.\"" },
     { when: (s)=>!!s.flags["tf_silent"] && !s.flags["rel_junho_teobalt"], say: "teobalt", text: "\"My roommate, Park Jun-ho, read my bungalow survey last night. He returned it with one comment. It said: 'Column G?' With a question mark. He never uses them.\"" },
@@ -447,7 +448,7 @@ scene("tf_choice", {
     NOTE("nathan", "Has noticed how Teobalt looks at Freddie."),
     { say: "baylee", text: "\"Leave him be.\"" },
     { text: "You sit down on the log beside him. He moves the clipboard an inch to make room, which is as near to a welcome as the clipboard gets." },
-    { when: (s)=>!!s.flags["tf_sums"], say: "teobalt", text: "\"She asked me to do the numbers for her crab. 'Some time.' It has been three days. I do not know when some time is, and I find I cannot ask.\"" },
+    { when: (s)=>!!s.flags["tf_sums"], say: "teobalt", text: (s)=>{ const n = Math.max(1, Math.min(4, s.day - (s.vars.tf_day || s.day - 3))); return "\"She asked me to do the numbers for her crab. 'Some time.' " + (n === 1 ? "It has been a day." : "It has been " + ["", "", "two", "three", "four"][n] + " days.") + " I do not know when some time is, and I find I cannot ask.\""; } },
     { when: (s)=>!!s.flags["tf_left_towel"], say: "teobalt", text: "\"She has used the towel every morning since. I have watched from the boardwalk. I have not gone down to the water to ask for it back.\"" },
     { when: (s)=>!!s.flags["tf_left_towel"], ...NOTE("freddie", "Has used the towel Teobalt left her every morning since.") },
     { say: "teobalt", text: "\"I have identified the color, by the way. Of the column.\"" },
@@ -622,7 +623,7 @@ scene("tf_coda", {
     { show: "freddie" },
     { text: "Freddie is wading alongside him, waist-deep, with his stopwatch held up out of the splash." },
     LEARN("freddie_x_teaching_teobalt"),
-    { say: "freddie", text: "\"FORTY-ONE SECONDS! That's a PERSONAL BEST! It's your *only* best, but it COUNTS!\"" },
+    { say: "freddie", text: "\"FIFTY-ONE SECONDS! That's a PERSONAL BEST! It's your *only* best, but it COUNTS!\"" },
     { say: "teobalt", text: "\"It counts,\" Teobalt agrees, out of breath, and touches the rope at the end of the lane as if signing for it." },
     { when: (s)=>!!s.flags["met_marit"], show: "marit" },
     { when: (s)=>!!s.flags["met_marit"], text: "On the boardwalk above the cove Marit is sitting on the rail with a mug, collar turned up against the early wind, and an audience of two gulls, broadcasting." },
@@ -677,7 +678,7 @@ scene("tf_race", {
     { text: "Twenty to seven. The rope of floats across the cove has a second rope beside it now, and at the shallow end a laminated card on a stick: LANES, VERSION 7. RACE CONDITIONS APPLY." },
     { show: "freddie" },
     { text: "Teobalt and Freddie stand waist-deep at the start, one in a white swimming cap, one with diving goggles pushed up into her hair. Between them, on a post, the stopwatch sits in a jam jar where it can see them both." },
-    { say: "freddie", text: "\"ROWAN! You're the JUDGE! One length, rope to rope, first hand on the far float wins! He's been practicing for a WEEK! I've been practicing since I was FOUR!\"" },
+    { say: "freddie", text: "\"ROWAN! You're the JUDGE! One length, rope to rope, first hand on the far float wins! He's been practicing for DAYS! I've been practicing since I was FOUR!\"" },
     { say: "teobalt", text: "\"I have read the conditions. I drafted the conditions.\" He moves the cap a millimeter. \"We go on three. I shall say three.\"" },
     { text: "He says three. Freddie goes in like something let off a leash. Teobalt goes in like a man lowering himself into a decision." },
     { text: "It isn't close. It isn't anywhere near close. Freddie touches the far float, turns, treads water and has a good fifteen seconds of shouting encouragement before a white cap arrives at the rope, very upright and very determined." },
@@ -699,7 +700,7 @@ scene("tf_race", {
       ] },
       { text: "\"How fast was he, actually?\"", steps: [
         { say: "rowan", text: "\"How fast was he, actually?\"" },
-        { say: "freddie", text: "\"Forty-seven seconds for a length!\" Then, fairly: \"That's not good. It's good for HIM. It's four seconds better than Tuesday, and he KNOWS it, and he's still cross.\"" }
+        { say: "freddie", text: "\"Forty-seven seconds for a length!\" Then, fairly: \"That's not good. It's good for HIM. It's four seconds better than his first one, and he KNOWS it, and he's still cross.\"" }
       ] },
       { text: "\"Was the rope slack?\"", steps: [
         { say: "rowan", text: "\"Was the rope slack?\"" },

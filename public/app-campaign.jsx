@@ -421,16 +421,18 @@ function cmpApplyAnte(s, card, youWon) {
 //                 duelWon:'ethan_1', visited:'dock', var:{name:wert} }
 //   Array       alle Bedingungen müssen zutreffen
 // Frei wählbarer Spielername: Eine Kampagne kann in der Welt einen Platzhalter-Namen festlegen,
-//   world.player = { first: 'Rowan', last: 'Vance', firstVar: 'pn', lastVar: 'pl' }.
+//   world.player = { first: 'Rowan', last: 'Vance', def: ['Roman', 'Carter'], firstVar: 'pn', lastVar: 'pl' } (def: Name, wenn der Spieler keinen einträgt).
 // Die Szenen schreiben den Platzhalter; angezeigt wird der Name aus state.vars (auch GROSS geschrieben und als „Vance, R.“).
 function cmpPlayerName(world, state, text) {
   const p = world && world.player;
   if (!p || typeof text !== 'string' || !state || !state.vars) return text;
-  const f = state.vars[p.firstVar || 'pn'] || p.first, l = state.vars[p.lastVar || 'pl'] || p.last;
+  const d = p.def || [], f = state.vars[p.firstVar || 'pn'] || d[0] || p.first, l = state.vars[p.lastVar || 'pl'] || d[1] || p.last;
   if (f === p.first && l === p.last) return text;
   const esc = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   let t = text;
-  if (p.first && p.last) t = t.replace(new RegExp(esc(p.last) + ', ' + esc(p.first.charAt(0)) + '\\.', 'g'), l + ', ' + f.charAt(0).toUpperCase() + '.');
+  // Initiale hinter dem Nachnamen („Vance, R.“, „VANCE, R.“) und hinter Livvies Notiz „SLEEVES, R.“
+  if (p.first && p.last) t = t.replace(new RegExp('\\b(' + esc(p.last) + '|' + esc(p.last.toUpperCase()) + '|SLEEVES), ' + esc(p.first.charAt(0)) + '\\.', 'g'),
+    (m, w) => (w === p.last ? l : w === p.last.toUpperCase() ? l.toUpperCase() : w) + ', ' + f.charAt(0).toUpperCase() + '.');
   if (p.first) t = t.replace(new RegExp('\\b' + esc(p.first.toUpperCase()) + '\\b', 'g'), f.toUpperCase()).replace(new RegExp('\\b' + esc(p.first) + '\\b', 'g'), f);
   if (p.last) t = t.replace(new RegExp('\\b' + esc(p.last.toUpperCase()) + '\\b', 'g'), l.toUpperCase()).replace(new RegExp('\\b' + esc(p.last) + '\\b', 'g'), l);
   return t;

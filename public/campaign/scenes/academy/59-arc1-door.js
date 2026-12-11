@@ -4,7 +4,7 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 // ARC 1 „KEEP OFF“, BEWEGUNG IV „THE DOOR“ (Tag 24–26) und Nebenszenen. Planung: scratchpad/arc1_umbra.md, Abschnitt 4
 // (S28–S35), Abschnitt 5 (Viktor), 7 (Fakten/Flags), 8/9 (K1–K20, F1–F6). Akt-1-Grenzen: nichts Kosmisches, nichts fällt vom
 // Himmel, niemandem geschieht etwas; das Licht in Zimmer 9 ist Mr. Grieve. Host-Regel: Ed bleibt komisch und auf Augenhöhe.
@@ -26,9 +26,10 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //   umb_dmitri       S32 · Tag 6–26, 22:30–23:29, Veranda von Bungalow 6 (Stelle „The lit porch of bungalow 6“). Log mit Uhrzeiten,
 //                    ohne Namen; je Nacht ein, zwei Einträge, die Rowan noch nicht gehört hat. AFF dmitri +1 in den ersten drei Nächten.
 //   umb_boat         S34 · ab Tag 15, Bootshaus (Stelle „The dinghy on its trolley“): UMBRA II. Viktor flickt abends dort Netze.
-//   umb_islet        S33 · ab Tag 20, nach umb_boat: Saoirse rudert nach Gull Rock (bei Tag). Akt-1-Fassung der Hütte: vier
-//                    neun Initialenpaare (darunter „D.O.“ und „A.H.“) und zwei Striche (K8). Mit viktor_trust kann Viktor mitkommen.
-//   umb_hearing      S35 · erster Morgen nach umb_caught (08:30–12:00), Chancellor's Office. Danach umb_hearing_after am Abend.
+//   umb_islet        S33 · ab Tag 20, nach umb_boat: Saoirse rudert nach Gull Rock (bei Tag), oder (umb_silas_rows aus umb_locks)
+//                    Mr. Grieve im eigenen Ruderboot, sonntags 10:30–14:00 an der Slipanlage (vars.islet_rower; Bibel q_islet). Akt-1-
+//                    Fassung der Hütte: neun Initialenpaare (darunter „D.O.“ und „A.H.“) und zwei Striche (K8). Mit Saoirse und
+//                    viktor_trust kann Viktor mitkommen; Mr. Grieve sieht einen Atemzug zu lang auf die Initialen und sagt nichts.
 //
 // FLAGS (gesetzt): umb_star_heard, umb_star_done, umb_star_late, umb_lamp_seen, umb_door_pact, umb_door_declined,
 //   umb_suggested_silas, umb_said_leave, umb_told_tavita (dann viktor_cut_off), umb_star_eye_<noor|dmitri|pippa|viktor>,
@@ -36,10 +37,11 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //   umb_door_night (Rowan war dabei), umb_door_done, umb_knocked, umb_bar, umb_spoke_for_viktor, umb_lied_silas (Akt 2: kein
 //   Schlüssel 9 von Silas), umb_gave_key_demand, umb_jacket_promised, umb_sunday (Termin Tag 28, Leuchtturm, nach 09:30),
 //   umb_tired (Tag 26), umb_last_done, umb_dmitri_n (Var: Nächte), umb_boat_seen, umb_boat_viktor, umb_islet_initials, islet_seen,
-//   umb_islet_viktor, umb_hearing_done, umb_warned, viktor_warned (vorgezogen, nur Fail-Ast), viktor_cut_off.
+//   umb_islet_viktor, viktor_cut_off. (Die Anhörung S35 nach umb_caught ist entfallen, Spielgestalter 8.12.2026: Rest des alten Umbra-Plots.)
 // FLAGS (gelesen, aus anderen Szenen des Arcs): viktor_trust, viktor_journal_seen, umbra_entered, umb_lookout, umb_saw_room9_door,
-//   umb_hinges_oiled, umb_took, umb_fence_seen, umb_ghost_seen, umb_ghost_was_us, umb_lied_silas, umb_reached_ring, umb_rope_held,
-//   umb_ruins_night, umb_caught (Var umb_caught_day/umb_caught_with optional), or_umbra_seen, or_viktor_ridgepath.
+//   umb_hinges_oiled, umb_took, umb_fence_seen, umb_ghost_seen, umb_ghost_was_us, umb_lied_silas (+ umb_lied_silas_boy / umb_lied_silas_lock: welche Lüge), umb_reached_ring, umb_rope_held,
+//   umb_ruins_night, or_umbra_seen, or_viktor_ridgepath (umb_door, Gedanke am Vermessungsstein), or_viktor_keeper (umb_door, Viktor
+//   nach „Sunday.“), umb_lied_tavita (umb_stargazing, „Tell Tavita“), umb_silas_rows (umb_boat/umb_islet).
 //   Wissen anderer Fragmente (S14/S17) liest RK() nur als Zusatz (fehlt der Fakt, fällt die Variante weg): silas_x_key_nine,
 //   silas_x_oils_umbra_locks.
 // Neue Fakten: data/knowledge/k50.json.
@@ -119,7 +121,7 @@ scene("umb_stargazing", {
     { show: ["noor", "georgie"] },
     { text: "Inside, by the eyepiece, [[georgie|a small girl with a plush dragon under one arm]] is counting stars under her breath, and [[noor|a girl with a rulebook]] is correcting her." },
     SAY("georgie", "\"Four hundred and six. Four hundred and seven —\""),
-    SAY("noor", "\"That one is a planet.\" Exactly. A pause. \"You may keep it. It's a very good planet.\""),
+    SAY("noor", "\"That one is a planet.\" Exactly. A pause. \"You may keep it. It is a very good planet.\""),
     { text: "Georgie laughs first, and then Noor, behind her hand, as if a laugh were something you were supposed to file." },
     { show: "dmitri" },
     { when: MT("dmitri"), text: "Dmitri sits on an upturned crate by the door with the club's observing log on his knee, a blanket round him and the thermos between his boots. At night he looks like somebody who has just woken up properly." },
@@ -148,7 +150,7 @@ scene("umb_stargazing", {
         { text: "So the two of you don't touch it, together, for a while, and it is surprisingly good company." },
         { flag: "umb_star_eye_pippa" }, AFF("pippa", 1, "Kept still beside her camera"), { time: 15 }] },
       { text: "Go round the catwalk and stand at the rail by Viktor.", steps: [
-        { when: TRUST, text: "You lean on the cold rail beside him. He moves the cocoa flask an inch towards you without looking, which with Viktor is a whole conversation." },
+        { when: TRUST, text: "You lean on the cold rail beside him. He moves the cocoa flask an inch toward you without looking, which with Viktor is a whole conversation." },
         { when: NOTRUST, text: "You lean on the cold rail a little way along from him. He doesn't move away, which with Viktor is a sort of welcome." },
         { when: CUT, text: "You lean on the cold rail a little way along from him. He lets the distance stay exactly as it is." },
         WH(NOT(CUT), SAY("viktor", "\"North ridge.\" Flat. \"Three hundred and ten meters. The path goes up past here. Past here, it's keep-off.\"")),
@@ -167,7 +169,7 @@ scene("umb_stargazing", {
     { when: AND(F("umb_saw_room9_door"), F("umb_fence_seen")), text: "And you have stood in the corridor under that roof: the open doors, the pale patch on the paint, the one door at the end with its own lock." },
     { when: AND(F("umb_ghost_seen"), NF("umb_ghost_was_us")), text: "On Monday the whole Quad watched a light wander from window to window down there. This one doesn't go anywhere. It sits." },
     { when: F("umb_ghost_was_us"), text: "On Monday the light in that house was yours and Viktor's, and half the Commons stood on the Quad with a pan. Tonight Viktor is standing three feet from you." },
-    { when: AND(NF("umb_fence_seen"), NF("umb_saw_room9_door"), NF("umb_ghost_seen"), NF("umb_ghost_was_us"), F("or_umbra_seen")), text: "The house with the scaffolding. The one Tavita pointed at from the fountain on the first day: shut nine years, building site, keep off." },
+    { when: AND(NF("umb_fence_seen"), NF("umb_saw_room9_door"), NF("umb_ghost_seen"), NF("umb_ghost_was_us"), F("or_umbra_seen")), text: "The house with the scaffolding. The one Tavita pointed at from the fountain on the tour: shut nine years, building site, keep off." },
     LEARN("rowan_x_saw_room9_light"),
     // Viktor
     { when: TRUST, text: "Viktor's hands close on the rail. You hear it before you see it: the iron gives a small, cold creak." },
@@ -186,7 +188,7 @@ scene("umb_stargazing", {
     { when: NOTRUST, jump: "notrust" },
     { choice: [
       { text: "\"Tomorrow night. I'm coming.\"", steps: [ME("\"Tomorrow night. I'm coming.\""),
-        { when: F("umbra_entered"), say: "viktor", text: "\"Movie night's at eight.\" He doesn't look away from the window. \"We go after. Half past ten. Behind here.\"" },
+        { when: F("umbra_entered"), say: "viktor", text: "\"The row's quiet by ten.\" He doesn't look away from the window. \"We go after. Half past ten. Behind here.\"" },
         { when: F("umbra_entered"), say: "viktor", text: "\"Bring nothing that rattles.\"" },
         WH(F("umbra_entered"), { flag: "umb_door_pact" }),
         WH(F("umbra_entered"), AFF("viktor", 1, "Didn't ask, said 'I'm coming'")),
@@ -208,6 +210,8 @@ scene("umb_stargazing", {
             { text: "You say nothing more to Viktor. You go down the pine path with your hands in your pockets, and on the Quad, as everyone always says, there is a lantern." },
             { show: "tavita" },
             { text: "[[tavita|The huge boy with the lantern badge]] is doing his round with a thermos and a book. He listens to the whole thing without interrupting: the window, the ridge, tomorrow night." },
+            // Rowan hat Tavita nach der Hängebrücke belogen (umb_lied_tavita, 57-arc1-rope.js): er weiß es noch
+            WH(F("umb_lied_tavita"), SAY("tavita", "\"Straight, this time.\" He doesn't say it unkindly. He only says it.")),
             SAY("tavita", "\"Thank you for telling me, bro.\" Quietly, and he means it, which somehow makes it worse. \"It's Mr. Grieve's lock. I'll tell Mr. Grieve. Go to bed.\""),
             AFF("tavita", 1, "Told him straight"),
             { flag: "umb_told_tavita" }, { flag: "viktor_cut_off" },
@@ -348,6 +352,8 @@ scene("umb_door", {
     // 1. Hinauf
     { show: "viktor" },
     { text: "Behind the observatory the pines stop and the dark starts. Viktor is sitting on the old survey stone with his rucksack between his boots, exactly where the path goes on being keep-off." },
+    // Beat G der Tour (or_viktor_ridgepath, 51-orientation-tours.js): Viktor fragte am Haupttor nach dem Kammweg
+    { when: F("or_viktor_ridgepath"), think: "Our second day, at the gate, he asked Tavita about this path. Keep-off, Tavita said. Mm, said Viktor." },
     WH(F("umb_door_pact"), SAY("viktor", "\"You came.\" As if checking a figure against a map. \"Good.\"")),
     WH(AND(NF("umb_door_pact"), F("umb_suggested_silas")), SAY("viktor", "\"You said daylight.\"")),
     WH(AND(NF("umb_door_pact"), F("umb_suggested_silas")), ME("\"I did.\"")),
@@ -364,7 +370,7 @@ scene("umb_door", {
     { bg: "umbra_scullery" },
     { text: "Round the back, the scullery shutter; over the sill; the kitchen, where nine years of dust have kept everything exactly where somebody left it on a Thursday." },
     { bg: "umbra_hall" },
-    { when: F("umb_took"), text: "In the hall, the coats on their hooks. You know which hook is empty. You don't look at it, and Viktor doesn't look at you not looking." },
+    { when: F("umb_took"), text: "In the hall, the coats on their hooks. You know which one you took down. It hangs exactly as you left it, and you don't look at it, and Viktor doesn't look at you not looking." },
     { when: NF("umb_took"), text: "In the hall, the coats on their hooks, the black collars darker than the dark. Your own gray collar feels very thin." },
     { bg: "umbra_stairs" },
     { text: "Then the stairs, with Viktor's torch on the treads, the half with no tape on it pointed at the floor." },
@@ -409,7 +415,9 @@ scene("umb_door", {
     LEARN("silas_x_knew_hale"),
     WITNESS(["viktor"], "silas_x_knew_hale", "silas_x_sits_in_room9"),
     { when: F("umb_lied_silas"), text: "Then his eyes come round to you, and stay a beat too long." },
-    { when: F("umb_lied_silas"), say: "silas", text: "\"And you told me once you'd not been out with him.\" No heat in it at all. \"I remember what I'm told. It's a habit.\"" },
+    { when: F("umb_lied_silas_boy"), say: "silas", text: "\"And you told me once you'd not been out with him.\" No heat in it at all. \"I remember what I'm told. It's a habit.\"" },
+    { when: AND(F("umb_lied_silas_lock"), NF("umb_lied_silas_boy")), say: "silas", text: "\"And you told me once the padlock wasn't you.\" No heat in it at all. \"I remember what I'm told. It's a habit.\"" },
+    { when: AND(F("umb_lied_silas"), NF("umb_lied_silas_lock"), NF("umb_lied_silas_boy")), say: "silas", text: "\"And you told me once the lens was done, back and front.\" No heat in it at all. \"I remember what I'm told. It's a habit.\"" },
     { when: AND(F("umb_reached_ring"), NF("umb_lied_silas")), say: "silas", text: "\"And you're the one reached for my ring at the fence.\" A small nod, as if filing it. \"Well. You're here now.\"" },
     { when: AND(S14, NF("umb_lied_silas"), NF("umb_reached_ring")), say: "silas", text: "\"And you polished my lens and didn't use your sleeve.\" To you, briefly. \"Hm.\"" },
     { when: F("umb_ghost_was_us"), say: "silas", text: "\"Monday last you had a lamp lit downstairs while half the Commons stood on the Quad with a frying pan.\" Something that might be a smile goes into the beard and doesn't come out. \"I was on the stair. I counted them.\"" },
@@ -435,8 +443,9 @@ scene("umb_door", {
         { text: "Mr. Grieve looks at you once, briefly, the way he looks at the sky to see if it will hold." },
         AFF("viktor", 2, "Stood beside him at the door"), AFF("silas", 1, "Knows when to hold his tongue")] },
       { text: "\"Mr. Grieve, he has a right to be in here.\"", steps: [ME("\"Mr. Grieve, he has a right to be in here.\""),
-        SAY("silas", "\"Aye.\" Not arguing. \"And I've a right to be asked.\""),
-        { when: F("umb_lied_silas"), say: "silas", text: "\"By folk who don't say 'no' to me when they mean 'once'.\" He lets that sit. \"But he didn't lie to me. You did.\"" },
+        SAY("silas", "\"Yes.\" Not arguing. \"And I've a right to be asked.\""),
+        { when: F("umb_lied_silas_boy"), say: "silas", text: "\"By folk who don't say 'no' to me when they mean 'once'.\" He lets that sit. \"But he didn't lie to me. You did.\"" },
+        { when: AND(F("umb_lied_silas"), NF("umb_lied_silas_boy")), say: "silas", text: "\"By folk who tell me straight.\" He lets that sit. \"He didn't lie to me. You did.\"" },
         { flag: "umb_spoke_for_viktor" }, AFF("silas", 1, "Spoke up for the boy"), AFF("viktor", 1, "Spoke up for him")] },
       { text: "\"We were only looking around.\"", steps: [ME("\"We were only looking around. We didn't come for this room.\""),
         SAY("silas", "\"Were you.\""),
@@ -446,10 +455,10 @@ scene("umb_door", {
         SAY("silas", "\"No.\""),
         { text: "That's all. He doesn't explain it or soften it. It sits in the room like the second lamp." },
         { flag: "umb_gave_key_demand" }, AFF("silas", -1, "Told him to hand over the key")] },
-      { text: "\"There's a jacket missing from the hall. I took it. I'll bring it back.\"", when: F("umb_took"), steps: [
-        ME("\"There's a jacket missing from the hall. Third row. I took it. I'll bring it back.\""),
+      { text: "\"I took a jacket off its hook last time. I put it back.\"", when: F("umb_took"), steps: [
+        ME("\"I took a jacket down off its hook last time. In the hall. I put it back.\""),
         { text: "Mr. Grieve looks at you a long while. Viktor looks at the floor." },
-        SAY("silas", "\"Sunday.\" Just that. Then: \"That was well done. It's harder to say than to do.\""),
+        SAY("silas", "\"I know. The dust on the shoulders was wrong.\" A pause. \"That was well done, to say it. It's harder to say than to do.\""),
         { flag: "umb_jacket_promised" }, AFF("silas", 2, "Owned up to the jacket")] }
     ] },
     // 9. Viktors Ausbruch (nur nach der Lüge oder „Give him the key.“)
@@ -477,7 +486,9 @@ scene("umb_door", {
     { text: "He doesn't take you back to the scullery. He takes you down the main stair, past the coats, past the duel still waiting on its stone table, to the front door, and unlocks it." },
     SAY("silas", "\"Front door.\" He holds it open. \"You came in like thieves. You can go out like guests.\""),
     { text: "Outside the night smells of pine and the sea. He locks the door again behind the three of you, and the padlock on the gate after that, and it doesn't rattle in his hands." },
-    SAY("silas", "\"Go down by the observatory. The big lad's on the Quad with his lantern.\" He turns away along the fence, the other way, towards the trail. \"Sunday.\""),
+    SAY("silas", "\"Go down by the observatory. The big lad's on the Quad with his lantern.\" He turns away along the fence, the other way, toward the trail. \"Sunday.\""),
+    // Beat A der Tour (or_viktor_keeper): Rowan hatte an der Arena erkannt, dass Viktor ging, wenn der Keeper auf dem Quad war
+    WH(F("or_viktor_keeper"), SAY("viktor", "\"After the clock. He's on the Quad till then.\" Under his breath, watching the lantern go. \"You had his mornings worked out at the Arena.\"")),
     { time: 50 },
     // 12. Abstieg
     { bg: "old_observatory" },
@@ -549,8 +560,8 @@ scene("umb_last_evening", {
     { flag: "umb_last_done" },
     { show: ["viktor", "ed"] },
     { when: (s) => s.minutes < HM(18, 20) || s.minutes >= HM(21, 40), text: "On the steps of bungalow 5 there is a card table made of an upturned crate, and round it, for once, all three of its residents: Ed in his hat, Tomi with his ledger, and Viktor, playing." },
-    { when: (s) => s.minutes >= HM(18, 20) && s.minutes < HM(21, 40), text: "On the steps of bungalow 5 there is a card table made of an upturned crate. Tomi has gone to the Friday draft in town; Ed and Viktor are playing without him, and Ed is losing with enormous dignity." },
-    { when: (s) => s.minutes < HM(18, 20) || s.minutes >= HM(21, 40), text: "Viktor loses a hand to Tomi, cheerfully, and pays up in jerky. Tomi enters it in the ledger as if it were a currency." },
+    { when: (s) => s.minutes >= HM(18, 20) && s.minutes < HM(21, 40), text: "On the steps of bungalow 5 there is a card table made of an upturned crate. Tomi has gone to the Friday draft in town; Ed and Viktor are playing with nobody to keep the book, and Ed is losing with enormous dignity." },
+    { when: (s) => s.minutes < HM(18, 20) || s.minutes >= HM(21, 40), text: "Viktor loses a hand to Ed, for once, and pays up in jerky. Tomi, who only keeps the book, enters it in the ledger as if it were a currency." },
     { when: (s) => s.minutes >= HM(18, 20) && s.minutes < HM(21, 40), say: "ed", text: "\"I'm letting him win. It's a strategy. It's called the long game.\" He loses again. \"It's a VERY long game.\"" },
     { when: AND(F("umb_sunday"), NOT(CUT)), text: "Viktor looks up when you come along the boardwalk." },
     WH(AND(F("umb_sunday"), NOT(CUT)), SAY("viktor", "\"Sunday.\"")),
@@ -628,6 +639,14 @@ scene("umb_dmitri", {
 // ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 const SAO_HERE = (s) => { const a = STORY.ambient; return !!(a && a.at && a.at("saoirse", s) === "boat"); };
 const VIK_NETS = (s) => s.minutes >= HM(18) && s.minutes < HM(20) && !s.flags.viktor_cut_off;
+// Wer rudert nach Gull Rock (O-044 entschieden nach Bibel QUESTS q_islet: „Saoirse's dinghy … or Silas rowing for a favor“):
+//   Saoirse in UMBRA II (vormittags, wenn sie am Bootshaus ist) oder, mit seinem Angebot aus umb_locks (umb_silas_rows), Mr. Grieve
+//   im eigenen Ruderboot an einem Sonntag nach dem Aufziehen der Uhr (10:30–14:00). vars.islet_rower: "saoirse" | "silas".
+const SAO_ROW = (s) => SAO_HERE(s) && s.day >= 20 && !s.flags.islet_seen && s.minutes < HM(15);
+const SILAS_BOAT = (s) => s.day >= 20 && DOW(s) === 6 && s.minutes >= HM(10, 30) && s.minutes < HM(14) && !!s.flags.umb_silas_rows
+  && !s.flags.umb_lied_silas && !s.flags.islet_seen;
+const BY_SILAS = (s) => ((s.vars || {}).islet_rower) === "silas";
+const BY_SAO = NOT(BY_SILAS);
 scene("umb_boat", {
   background: "boathouse",
   steps: [
@@ -660,8 +679,14 @@ scene("umb_boat", {
     { end: true },
     { label: "again" },
     { text: "UMBRA II sits on her trolley at the top of the slipway, half white and half not." },
-    { when: AND(SAO_HERE, (s) => s.day >= 20, NF("islet_seen"), (s) => s.minutes < HM(15)), choice: [
-      { text: "Ask Saoirse to take you out to Gull Rock.", steps: [ME("\"Would you take me out to Gull Rock?\""), { scene: "umb_islet" }] },
+    // Mr. Grieves Angebot aus umb_locks (umb_silas_rows): sonntags nach dem Aufziehen der Uhr rudert er selbst nach Gull Rock
+    { when: SILAS_BOAT, show: "silas" },
+    { when: SILAS_BOAT, text: "At the foot of the slipway [[silas|the old keeper]] is shipping a pair of oars into a heavy tarred rowing boat, his own. He looks at the sky before he looks at you." },
+    { when: OR(SAO_ROW, SILAS_BOAT), choice: [
+      { text: "Ask Saoirse to take you out to Gull Rock.", when: SAO_ROW, steps: [ME("\"Would you take me out to Gull Rock?\""), { run: (s) => { s.vars.islet_rower = "saoirse"; } }, { scene: "umb_islet" }] },
+      { text: "\"Is there still room in the boat?\"", when: SILAS_BOAT, steps: [ME("\"Is there still room in the boat?\""),
+        SAY("silas", "\"Sea's flat.\" As if that settled it. \"Sit in the middle, lad. She's steadier for it.\""),
+        { run: (s) => { s.vars.islet_rower = "silas"; } }, { scene: "umb_islet" }] },
       { text: "Just look at the boat.", steps: [{ text: "You look at the boat. The boat, in her way, looks back." }] }
     ] },
     { time: 5 }
@@ -671,9 +696,10 @@ scene("umb_boat", {
 scene("umb_islet", {
   background: "boathouse",   // Aufbruch an der Slipanlage; goto islet wechselt nach Gull Rock
   steps: [
-    { show: "saoirse" },
-    SAY("saoirse", "\"Gull Rock.\" She is already swinging her legs over the side. \"There's nothing out there but seals and a hut, and the seals have better manners. Grab the bow.\""),
-    { when: AND(TRUST, NF("umb_islet_asked_v")), choice: [
+    { when: BY_SAO, show: "saoirse" },
+    WH(BY_SAO, SAY("saoirse", "\"Gull Rock.\" She is already swinging her legs over the side. \"There's nothing out there but seals and a hut, and the seals have better manners. Grab the bow.\"")),
+    WH(BY_SILAS, SAY("silas", "\"Gull Rock.\" He pushes off from the slip with one oar. \"I'll not talk on the way. Sound carries on flat water, and the seals don't care for it.\"")),
+    { when: AND(TRUST, NF("umb_islet_asked_v"), BY_SAO), choice: [
       { text: "\"Can Viktor come? He'd want to see the boat go.\"", steps: [ME("\"Can Viktor come?\""), { flag: "umb_islet_asked_v" },
         SAY("saoirse", "\"The quiet one with the compass?\" A slow, lazy grin. \"He can row. I'm not rowing a man who owns a compass.\""),
         { text: "Viktor, fetched from wherever Viktor goes, turns up at the slipway with wet boots and no questions. He takes the oars without being asked and rows as if he had been born doing it." },
@@ -682,6 +708,7 @@ scene("umb_islet", {
     ] },
     { goto: "islet", travel: 0 },
     { text: "A quarter of a mile of water so clear the boat seems to hang in the air over its own shadow. Then a hump of rock and salt grass, one wind-bent tree, a beach of crushed white shell." },
+    { when: BY_SILAS, text: "He rows slow and even, and keeps his word. Not one word, all the way out." },
     { text: "Seals haul out on the seaward ledges and regard you with enormous, polite eyes. From here the whole island looks small and whole: the tower, the roofs, the mountain with its cap of cloud." },
     { run: (s) => { s.flags.islet_seen = true; } },
     { text: "Up from the shell beach stands a hut of old stone with no roof to speak of. Inside: a bed frame with no bed in it, most of the plaster gone, a square of sky for a ceiling." },
@@ -696,83 +723,33 @@ scene("umb_islet", {
     WH(F("umb_islet_viktor"), LEARN("viktor_x_counted_initials")),
     { when: F("umb_islet_viktor"), text: "He stands up, and goes out, and sits on the shell beach with the seals for a while. Saoirse doesn't ask him anything, which is why he came." },
     { when: AND(F("umb_islet_viktor"), F("umb_yearbook_seen")), think: "Nine initials on a wall: the eight from the yearbook, and the man at the top of the staff page. Two strokes, for two days of weather. Then whatever came after." },
+    // Mit Mr. Grieve: er steht in der Tür der Hütte und sieht einen Atemzug zu lang auf die Initialen (Akt 1: keine Antwort)
+    { when: BY_SILAS, show: "silas" },
+    { when: BY_SILAS, text: "When you turn round, [[silas|the old keeper]] is in the doorway behind you. He looks at the wall, at the top of the block, a breath longer than anybody looks at plaster." },
     { when: NF("umb_islet_viktor"), choice: [
-      { text: "\"Who's D.O.?\"", steps: [ME("\"Saoirse. Who's D.O.?\""),
+      { text: "\"Who's D.O.?\"", when: BY_SAO, steps: [ME("\"Saoirse. Who's D.O.?\""),
         SAY("saoirse", "\"No idea. Some lot who got stuck out here waiting on weather.\" She lies back on the warm rock. \"The seals know. They're not saying.\"")] },
+      { text: "\"Who's D.O.?\"", when: BY_SILAS, steps: [ME("\"Who's D.O.?\""),
+        SAY("silas", "\"Folk who sat out a blow here, once.\" A long pause, not unfriendly. \"Not my business to say which.\"")] },
       { text: "Count the strokes again.", steps: [{ think: "Two. Two days. Nine people sat out here waiting for something, and wanted to remember exactly how long." }] }
     ] },
+    { when: BY_SILAS, text: "Then he looks at the sky, the way he does, and goes back down to the boat." },
+    { when: BY_SILAS, exit: "silas" },
     { text: "It is, of all the places on the map, the one that feels safest: sun on stone, the seals, nobody wanting anything. You stay till the tide turns." },
-    AFF("saoirse", 1, "Came out to Gull Rock"),
+    WH(BY_SAO, AFF("saoirse", 1, "Came out to Gull Rock")),
+    WH(BY_SILAS, AFF("silas", 1, "Came out to the seals and kept quiet")),
     { time: 180 },
     { goto: "boathouse", travel: 0 },
-    { text: "The dinghy grounds on the slipway with a long, soft hiss. Saoirse hops out barefoot into the shallows and pulls her up, UMBRA II and all." }
-  ]
-});
-
-// ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-// S35 · DIE ANHÖRUNG (Folgetag nach umb_caught)
-// ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-// War Viktor in jener Nacht mit draußen? (Var umb_caught_with: "alone" | "viktor"; sonst aus den Nachtgängen geschlossen)
-const WITH_V = (s) => { const w = (s.vars || {}).umb_caught_with; if (w) return w === "viktor";
-  return !!(s.flags.umbra_entered || s.flags.umb_lookout || s.flags.umb_rope_held || s.flags.umb_ruins_night); };
-scene("umb_hearing", {
-  steps: [   // ohne Szenenbild: der Bote findet Rowan dort, wo er gerade ist; goto bringt ins Büro
-    { flag: "umb_hearing_done" },
-    { text: "A council runner with a sash finds you before you have got anywhere. \"The Chancellor's office,\" she says. \"Now, please.\" She doesn't say please as if it were a question." },
-    { goto: "chancellor_office", travel: 0 },
-    { show: "vicar" },
-    { text: "A tall room at the top of the main building, dark wood and navy leather, one wall of windows over the Quad. The desk is bare except for a blotter, a brass ship's clock and a single card in a block of clear resin." },
-    { text: "The Chancellor's chair is turned a little to one side, so that she faces the Quad and not the north windows. She doesn't look up until you have sat down. The chair is lower than hers." },
-    LEARN("vicar_7"),
-    SAY("vicar", "\"Sit down, Mr. Vance. You are in trouble.\" A pause, measured. \"That is commoner in this room than I would like.\""),
-    SAY("vicar", "\"The proctor's book says you were on the north ridge after dark. You told him so yourself, which I note.\" She closes the book. \"Umbra House is under works and closed to students. That is the whole of the position.\""),
-    LEARN("vicar_dislike_3"),
-    SAY("vicar", "\"Who was with you?\""),
-    { choice: [
-      { text: "\"Nobody.\"", steps: [ME("\"Nobody.\""),
-        { when: WITH_V, text: "She looks at you over the reading glasses for exactly as long as it takes you to understand that she knows. She writes something on the blotter, and doesn't ask again." },
-        { when: NOT(WITH_V), text: "She looks at you over the reading glasses for a long moment, and seems, on the whole, to believe you." },
-        SAY("vicar", "\"A formal warning, then. It goes on your file. A second one is a different conversation, in a less comfortable chair.\""),
-        { flag: "umb_warned" },
-        WH(WITH_V, { flag: "umb_hearing_nobody" }),
-        WH(WITH_V, AFF("vicar", -1, "Lied to her about the ridge"))] },
-      { text: "\"Viktor Hale.\"", when: WITH_V, steps: [ME("\"Viktor Hale.\""),
-        { text: "Her face does not change. Not one line of it. But her pen stops on the blotter." },
-        SAY("vicar", "\"Mr. —\" She stops. She doesn't finish the name. She puts the pen down, very precisely, parallel to the edge of the blotter."),
-        SAY("vicar", "\"You may go.\""),
-        { flag: "viktor_warned" }, { flag: "viktor_cut_off" }, { flag: "umb_hearing_named" },
-        NOTE("viktor", "You gave his name to the Chancellor. He knows.")] },
-      { text: "\"I'd rather not say.\"", steps: [ME("\"I'd rather not say.\""),
-        SAY("vicar", "\"Noted.\" She writes, briefly. \"Honesty about your silence is still honesty, Mr. Vance. It earns you a warning, and not a worse one.\""),
-        { flag: "umb_warned" }] }
-    ] },
-    { when: NF("umb_hearing_named"), text: "She does not stand up when you do. As you reach the door she speaks again, to the window rather than to you." },
-    WH(NF("umb_hearing_named"), SAY("vicar", "\"Keep off the ridge. There is scaffolding up; it is unsafe.\" A pause, very slightly too long. \"That is the position.\"")),
-    { text: "It is only on the stairs, going down, that you notice: in the whole of that conversation she never once said the name. Not when she asked. Not when she could have." },
-    LEARN("vicar_x_wont_say_hale"),
-    NOTE("vicar", "Will not say the name Hale aloud."),
-    { when: F("umb_warned"), ...NOTE("vicar", "Gave you a formal warning over the north ridge.") },
-    { time: 30 },
-    { goto: "quad", travel: 0 }
-  ]
-});
-
-// Abends danach in den Commons: Viktor hat es erfahren (Ed erzählt alles zweimal)
-scene("umb_hearing_after", {
-  steps: [
-    { flag: "umb_hearing_after_done" },
-    { show: "viktor" },
-    { when: F("umb_hearing_nobody"), text: "By supper Ed has told the whole row that you were called up to the Chancellor, twice, the second time in order. Viktor sits down opposite you at Mama's table for the first time ever, and sets a mug down in front of you." },
-    WH(F("umb_hearing_nobody"), SAY("viktor", "\"Didn't give me up.\" Not a question. He drinks his own tea and looks at the wall, and that is the end of it.")),
-    WH(F("umb_hearing_nobody"), AFF("viktor", 2, "Didn't give me up")),
-    { when: F("umb_hearing_named"), text: "By supper the row knows two things: that you were called up to the Chancellor, and that Viktor was called up after you. He comes in, takes a plate, and sits at the far end of Mama's table, where he can look at the door and not at you." }
+    { when: BY_SAO, text: "The dinghy grounds on the slipway with a long, soft hiss. Saoirse hops out barefoot into the shallows and pulls her up, UMBRA II and all." },
+    { when: BY_SILAS, show: "silas" },
+    { when: BY_SILAS, text: "The rowing boat grounds on the slipway with a long, soft hiss. [[silas|The old keeper]] ships the oars and sits a moment with his hands on them, looking back at the rock." },
+    WH(BY_SILAS, SAY("silas", "\"Seals were out.\" That seems to be the whole report."))
   ]
 });
 
 // ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 // EREIGNISSE, FIGUREN, STELLEN
 // ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-const HEAR_OK = (s) => s.day >= 2 && !!s.flags.umb_caught && !s.flags.umb_hearing_done && (s.vars.umb_caught_day == null || s.day > s.vars.umb_caught_day);
 const PIPPA_LID = { quad: "quad", town: "main_street", lobby: "rare_lobby" };
 W.events.push(
   { id: "umb_star_tip", scene: "umb_star_tip", day: 24, from: "07:00", to: "10:00", when: (s) => s.location === "commons_beach" && !s.flags.umb_star_heard },
@@ -781,10 +758,7 @@ W.events.push(
   { id: "umb_after_door", scene: "umb_after_door", day: 26, from: "06:30", to: "11:00", when: (s) => !!s.flags.umb_door_night && INC(s) },
   { id: "umb_viktor_sunday", scene: "umb_viktor_sunday", day: 26, from: "07:00", to: "12:00",
     when: (s) => s.location === "commons_beach" && !s.flags.umb_door_night && (TRUST(s) || !!s.flags.umb_told_tavita) },
-  { id: "umb_last_evening", scene: "umb_last_evening", day: 26, from: "18:00", to: "22:30", when: (s) => s.location === "commons_beach" && !s.flags.umb_last_done },
-  { id: "umb_hearing", scene: "umb_hearing", from: "08:30", to: "12:00", once: false, when: HEAR_OK },
-  { id: "umb_hearing_after", scene: "umb_hearing_after", from: "17:30", to: "22:00", once: false,
-    when: (s) => !!s.flags.umb_hearing_done && !s.flags.umb_hearing_after_done && (!!s.flags.umb_hearing_nobody || !!s.flags.umb_hearing_named) && s.location === "commons_kitchen" }
+  { id: "umb_last_evening", scene: "umb_last_evening", day: 26, from: "18:00", to: "22:30", when: (s) => s.location === "commons_beach" && !s.flags.umb_last_done }
 );
 // Ohne Vertrauen und ohne Tür: der Abend von Tag 26 nennt umb_sunday nicht; die Standardfassung bleibt im Off (Dmitris Log).
 

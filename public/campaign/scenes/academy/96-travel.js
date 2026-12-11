@@ -4,7 +4,7 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 // REISEN AUF DER INSEL (Runde 7, Spielgestalter 6.12.2026): „Quick Travel … an eine kleine Quest und einen NPC samt Ort binden“;
 // „Das Stempelheft … für alle Orte auf der Insel, dafür wird die Default-Schnellreise rausgenommen … nur draußen, nur außerhalb von
 // Cutscenes/wichtigen Ereignissen, und nur, wenn der Karren verfügbar ist.“ Die Inselkarte ist nur noch Ansicht (_tail.html openMap,
@@ -553,6 +553,8 @@ const stampCanvas = (r) => { const [c, g] = canvasOf(16, 16); px(g, 2, 1, 12, 14
 // BOOTH: Ort → [Karte, Zelle x, Zelle y] der Fußzelle. Häuschen stehen NUR auf Außenkarten (Vorgabe des Spielgestalters, nie in
 // Innenräumen): Orte mit eigenem Raum haben ihres draußen neben der Haustür, Orte im Freien am Ortspunkt. Jede Zelle per Skript geprüft: begehbar, nicht
 // auf/vor Türen, nicht auf Stellen oder Figurenplätzen anderer Dateien, Zelle davor frei und erreichbar, zerschneidet keinen Weg.
+// Pixelgenau nachgeprüft (8.12.2026, Kollision der Engine): w_church stand auf dem einreihigen Weg vor der Kirche und schnitt ihn
+// durch; jetzt am Fuß der Kirchentreppe.
 // Neuer Stempelort → hier eine Zelle eintragen (ohne Eintrag gibt es kein Häuschen und damit keinen Stempel).
 const BOOTH = {
   spectral_lobby: ["spectral", 35, 30], cliff_path: ["spectral", 20, 10], spectral_terrace: ["spectral", 21, 36],
@@ -570,7 +572,7 @@ const BOOTH = {
   cafe: ["town_north", 20, 11], boutique: ["town_north", 48, 14], card_shop: ["town_north", 21, 30], pawn_shop: ["town_north", 42, 28],
   main_street: ["town_north", 34, 26], fish_market: ["harbour", 15, 21], bar: ["harbour", 53, 14], arcade: ["harbour", 61, 25],
   inn: ["harbour", 51, 30], harbor: ["harbour", 40, 33], night_market: ["harbour", 35, 19], w_toll_bridge: ["toll_bridge", 44, 19],
-  w_well_court: ["old_lanes", 24, 35], w_graveyard: ["church_hill", 19, 17], w_church: ["church_hill", 41, 22], w_terrace_view: ["terraces", 60, 16],
+  w_well_court: ["old_lanes", 24, 35], w_graveyard: ["church_hill", 19, 17], w_church: ["church_hill", 42, 26], w_terrace_view: ["terraces", 60, 16],
   w_market: ["market", 36, 25], w_townhall: ["market", 26, 20], w_slip: ["shipyard", 15, 39], w_customs: ["shipyard", 54, 12],
   w_net_green: ["fishers_row", 25, 35], w_smokehouse: ["fishers_row", 47, 21],
   tide_pools: ["tide", 27, 25], beach_cove: ["tide", 45, 29], lighthouse: ["lighthouse", 40, 23], w_cove_boatshed: ["cove_path", 18, 37],
@@ -857,7 +859,7 @@ if (hasDOM) {
   window.ppSpotProviders.push(() => {
     const g = G(), s = g && g.S; if (!s || STORY.scenes.talk_dunstan_day2) return [];
     if (!DUN_T.opt.when(s)) return [];
-    return [{ id: "lw:dunstan", label: "Ask about a cart wheel", map: "shipyard__5", tx: 5, ty: 8, act: () => conversation(async () => { await playScene("lw_dunstan", true); }, ["dunstan"]) }];
+    return [{ id: "lw:dunstan", label: "Ask about a cart wheel", map: "shipyard__5", tx: 5, ty: 8, act: () => conversation(async () => { await (typeof playTalk === "function" ? playTalk("lw_dunstan") : playScene("lw_dunstan", true)); }, ["dunstan"]) }];
   });
 }
 

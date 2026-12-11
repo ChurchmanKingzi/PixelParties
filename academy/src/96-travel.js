@@ -567,13 +567,15 @@ const stampCanvas = (r) => { const [c, g] = canvasOf(16, 16); px(g, 2, 1, 12, 14
 // BOOTH: Ort → [Karte, Zelle x, Zelle y] der Fußzelle. Häuschen stehen NUR auf Außenkarten (Vorgabe des Spielgestalters, nie in
 // Innenräumen): Orte mit eigenem Raum haben ihres draußen neben der Haustür, Orte im Freien am Ortspunkt. Jede Zelle per Skript geprüft: begehbar, nicht
 // auf/vor Türen, nicht auf Stellen oder Figurenplätzen anderer Dateien, Zelle davor frei und erreichbar, zerschneidet keinen Weg.
+// Pixelgenau nachgeprüft (8.12.2026, Kollision der Engine): w_church stand auf dem einreihigen Weg vor der Kirche und schnitt ihn
+// durch; jetzt am Fuß der Kirchentreppe.
 // Neuer Stempelort → hier eine Zelle eintragen (ohne Eintrag gibt es kein Häuschen und damit keinen Stempel).
 const BOOTH = {
   spectral_lobby: ["spectral", 35, 30], great_arena: ["campus_west", 37, 40], quad: ["campus_core", 30, 29], theatre: ["campus_east", 33, 36],
   pool: ["campus_sw", 41, 11], commons_beach: ["commons", 51, 26], main_gate: ["gate", 37, 14], w_bandstand: ["south_walk", 28, 20],
   w_cliff_lookout: ["cliff_walk", 20, 8], w_headland_light: ["headland", 31, 18], w_breakwater_end: ["breakwater", 37, 27],
   main_street: ["town_north", 34, 26], harbor: ["harbour", 40, 33], w_toll_bridge: ["toll_bridge", 44, 19], w_well_court: ["old_lanes", 24, 35],
-  w_church: ["church_hill", 41, 22], w_terrace_view: ["terraces", 60, 16], w_market: ["market", 36, 25], w_slip: ["shipyard", 15, 39],
+  w_church: ["church_hill", 42, 26], w_terrace_view: ["terraces", 60, 16], w_market: ["market", 36, 25], w_slip: ["shipyard", 15, 39],
   w_net_green: ["fishers_row", 25, 35], beach_cove: ["tide", 45, 29], lighthouse: ["lighthouse", 40, 23], w_cove_boatshed: ["cove_path", 18, 37],
   w_spit_wreck: ["spit", 25, 33], w_gate_hill: ["harbor_road", 31, 23], w_bay_chapel: ["ferry_bay", 24, 22], w_bird_hide: ["saltings", 52, 37],
   w_windmill: ["fields", 52, 20], w_point_wreck: ["point_road", 24, 23], umbra_house: ["umbra", 18, 21], jungle_trail: ["jungle", 18, 35],
@@ -856,7 +858,7 @@ if (hasDOM) {
   window.ppSpotProviders.push(() => {
     const g = G(), s = g && g.S; if (!s || STORY.scenes.talk_dunstan_day2) return [];
     if (!DUN_T.opt.when(s)) return [];
-    return [{ id: "lw:dunstan", label: "Ask about a cart wheel", map: "shipyard__5", tx: 5, ty: 8, act: () => conversation(async () => { await playScene("lw_dunstan", true); }, ["dunstan"]) }];
+    return [{ id: "lw:dunstan", label: "Ask about a cart wheel", map: "shipyard__5", tx: 5, ty: 8, act: () => conversation(async () => { await (typeof playTalk === "function" ? playTalk("lw_dunstan") : playScene("lw_dunstan", true)); }, ["dunstan"]) }];
   });
 }
 

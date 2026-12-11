@@ -19,14 +19,14 @@
 //   Eine Station: GO(k) (hingehen; nach einem Neuladen dort aufstellen), ARRIVE(k) (Uhr, Ort, Flags), Inhalt, DONE(k).
 // PFLICHT (Spielgestalter 6.12.2026): Die Tour ist Pflicht, auch nach geschwänztem Saal. Wer um 11:10 nicht auf dem Quad-Gelände ist
 //   oder in einer Pause den Treffpunkt verpasst, wird geholt (or_fetch / FETCH: auf dem Campus von Nathan, außerhalb vom Wagen der
-//   Academy). Aussteigen (or_leave) und Verpassen (or_missed) gibt es nicht mehr; die Szenen und Flags bleiben nur für alte Spielstände.
+//   Academy). Aussteigen (or_leave) und Verpassen (or_missed) gibt es nicht mehr; die Szenen und Flags bleiben nur für alte Spielstände (bis zum nächsten Save-Versionssprung; Spielgestalter 9.12.2026).
 // FRÜHERE REGEL FÜR ZU SPÄT KOMMENDE (gilt nur noch für das Einsammeln bis 11:10): Tavita zählt EINMAL, am Brunnen. Er wartet zehn Minuten (11:00–11:10, Ereignis or_start). Steht
 //   Rowan in dieser Zeit irgendwo auf dem Gelände des Quad (Karte campus_core, auch in einem seiner Gebäude), sammelt Tavita ihn ein
 //   (wer nicht am Brunnen steht, wird von Nathan geholt) und die Tour beginnt. Danach ist sie verpasst (or_tour_missed, Ereignis
 //   or_missed): Unterwegs nimmt Tavita niemanden mehr auf. Begründung: eine Liste, eine Zählung, ein Weg (so steht es in der Bibel:
 //   „counts heads at every stop“, „meeting at the fountain at eleven sharp“); und die Tour ist eine Zwischenszene, in die man nicht
 //   mitten hinein springen kann. Zehn Minuten sind die Zeit, die der Saal (Ende 10:54) und der Weg vom Commons-Strand brauchen.
-//   Viktor (Hale) ist die eine bekannte Ausnahme: Er hat den Saal geschwänzt und stößt um 11:45 an der Arena dazu (Bibel, k42);
+//   Viktor (Hale) ist die eine bekannte Ausnahme: Er hat den Saal geschwänzt und stößt um 12:05 (Beginn E2) an der Arena dazu (Bibel, k42);
 //   Tavita nimmt es hin, weil Hale auf seiner Liste steht und gezählt wurde („Seventeen of eighteen“).
 // ETAPPEN (4.12.2026, Testerwunsch: „eine lange Szene, nirgends speichern“): Die Tour läuft in vier Etappen, dazwischen hat Rowan
 //   frei (Karte, Speichern, Gespräche, eine Herausforderung: kostet 30 Minuten). Tavita entlässt die Gruppe mit Treffpunkt und Uhrzeit
@@ -47,9 +47,11 @@
 //   (Booster Pack). Außerdem or_s_<station> (Station erlebt) und Var or_lunch_table (nathan|bungalows|b4|rare|tower).
 //   Umbra-Teaser (scratchpad arc1_umbra.md, Abschnitt 3): or_umbra_seen, Var or_umbra_pick (ask|fence|rarity|watch), or_inya_green_door
 //   (Beat N am Brunnen, or_umbra), or_viktor_keeper (Beat A an der Arena), or_viktor_ridgepath (Beat G am Haupttor).
+//   Arena/Terraces: or_arena_answered (Rowan hat Gideon für Inya geantwortet; liest bt_fetch und rl_finale), or_inya_after_two
+//   (Rowan hat Inya auf den Terraces „after two“ zugesagt; liest rl_start).
 //   Intern: ort_* (ort_st aktuelle Station, ort_done letzte fertige, ort_viktor, ort_rh_wait, ort_bet, ort_quiz, ort_free_used).
 // VERPASST: Die drei Gruppen stehen dann nach Zeitplan an ihren Stationen (Szenenfiguren, je eine Zeile); Mittag in der Mess geht auch
-//   allein (or_lunch). Um 15:00 endet die Tour für alle (or_three).
+//   allein (or_lunch). Um 14:00 endet die Tour für alle (Ereignis or_three, Name historisch).
 // UMBRA HOUSE (Akt 1: eine verbarrikadierte Kuriosität, nichts Kosmisches, kein Schaden an Personen): Die Kamera fährt im Gebiet
 //   Umbra Heights den Hang hinauf auf das Haus (cutLook), ohne Details am Haus und ohne den Namen Hale in Verbindung damit. Die Frage,
 //   die bleibt: ein unbeschädigtes Haus (Baylee: „Damage sags.“) mit dem Namen der höchsten Seltenheit, geschlossen (Teobalt), auf der
@@ -332,7 +334,7 @@ const LINES = {
   nathan: { pre: `"Eleven! Fountain! Tavita's got a LIST, Rowan, an actual list, with our names on it!"`, t1: `"Every building here has a NAME. Back home the buildings are called 'the chippy' and 'the other chippy'."`, t2: `"My legs are FINE. My legs are GREAT. How big is this island? Don't tell me."` },
   baylee: { pre: { n: "[[baylee|The very tall boy in the straw hat]] studies the fountain for some time. \"Bronze,\" he says at last, as if that settled something." }, t1: { n: "[[baylee|The very tall boy in the straw hat]] walks at the back, matching his stride to the slowest without seeming to." }, t2: `"Long walk." He considers it. "Good one."` },
   ed: { pre: `"Is it true there's a jungle? An actual one? Behind the campus?"`, t1: `"I'm keeping a list of things to climb. It's getting long."`, t2: `"Does the gym have a rope? Every good gym has a rope."` },
-  tobias: { pre: `"Eleven." Nothing else follows.`, t1: `"Long way round, this."`, t2: `"Nobody's said where they keep the punch bags."` },
+  tobias: { pre: `"Eleven." Nothing else follows.`, t1: `"Long way round, this."`, t2: `"Ain't nobody said where they keep the punch bags."` },
   inya: { pre: `"Fountain at eleven, tour till two, Terraces at two-oh-one."`, t1: `"They should put the Terraces first. Everything else is furniture."`, t2: `"Halfway. Then ranked."` },
   rana: { pre: `"What."`, t1: `"I've seen it." She walks on anyway.`, t2: `"Same tour as last year. Same jokes, too."` },
   livvie: { pre: `"Tour's free. Lunch is free. Best day of the year so far."`, t1: `"I've written down every opening time. Ask me anything. Later."`, t2: `"Thirty-one slips on that job board. I read all of them. Four are worth it."` },
@@ -518,10 +520,10 @@ scene("or_s_fountain", { steps: [
   WHEN((s) => s.minutes > 662 && !F(s, "or_fetched"), N("Nathan finds you before you have finished deciding where to go. \"THERE you are! He's counting! He won't START!\" He tows you across the Quad by the sleeve, and the gray collars part to let you in.")),
   WHEN((s) => !F(s, "or_fetched"), N("Eleven. The clock tower bell rings it out over the Quad, and the fountain keeps throwing its water up through a spray of bronze cards.")),
   WHEN((s) => F(s, "or_fetched"), N("Eleven is long gone. The fountain keeps throwing its water up through a spray of bronze cards, and around it the first-years have been standing in the sun for longer than any of them wanted.")),
-  N("Bronze Chuck Kaboom, mustache and all, flings them over the heads of thirty-eight first-years, three guides, and a gull that has decided to come too."),
+  N("Bronze Chuck Kaboom, mustache and all, flings them over the heads of thirty-seven first-years, three guides, and a gull that has decided to come too."),
   T("pilar", `"Rare Hall! With me! Blue collars, find the red ribbon!" [[pilar|The girl with the red-ribboned ponytail]] holds her clipboard over her head like a flag.`),
   CAM("pilar"),
-  T("pilar", `"Library first, then the council chamber, then the Workshops, and lunch at half twelve! We are going to be ON TIME!" A gust takes one of the stickers off her clipboard. "Ish!"`),
+  T("pilar", `"Library first, then the council chamber, then the Workshops, and lunch at twelve-thirty! We are going to be ON TIME!" A gust takes one of the stickers off her clipboard. "Ish!"`),
   T("sebastian", `"Tower, if you'd follow me." [[sebastian|A tall boy with a silver star pin on his sash]] doesn't raise his voice. He doesn't need to; the white collars are already there.`),
   CAM("sebastian"),
   // Rare Hall geht auf die andere Seite des Beckens (dort zählt Pilar, bis sie beim Nordblick zur Bibliothek aufbricht)
@@ -591,7 +593,7 @@ scene("or_s_fountain", { steps: [
   VISIT([48, 45], [45, 46]),
   N("Round the bottom of the Quad, toward a chimney and a smell of onions."),
   ARRIVED(),
-  T("tavita", `"The Mess. You'll find it on your own at half twelve. Everybody does."`),
+  T("tavita", `"The Mess. You'll find it on your own at twelve-thirty. Everybody does."`),
   VISIT([18, 43], [21, 43]),
   N("West along the south path, to the little building with the red roof in the far corner."),
   ARRIVED(),
@@ -647,7 +649,8 @@ scene("or_umbra", { steps: [
   LEARN("baylee_x_roof_straight"),
   WHEN(RHW, CAM("noor")),
   WHEN(RHW, N("[[noor|A girl with a rulebook]] at the rim of the basin has her own blue Charter booklet open at the back, at a little map.")),
-  WHEN(RHW, T("noor", `"To be precise..." She tilts it to the light. "Umbra House has a line through it here. Every other change in these notes has a date beside it." A pause. "That line doesn't."`)),
+  WHEN(RHW, N("She tilts it to the light.")),
+  WHEN(RHW, T("noor", `"Umbra House has a line through it here. Every other change in these notes has a date beside it." A pause. "That line does not."`)),
   WHEN(RHW, LEARN("noor_x_undated_line")),
   WHEN(RHW, T("pilar", `From behind the fountain, a clipboard waving: "NOOR! Teobalt! Rare Hall! Lovely! We're LEAVING!"`)),
   WHEN(RHW, GOING((c) => CROWD_GO(c, ["pilar"].concat(RARE), [35, 15], [35, 17]))),
@@ -807,13 +810,13 @@ scene("or_s_arena", { steps: [
   { choice: [
     { text: "\"Best view of the stage is from the top. Ask anyone who's paid for a ticket.\"", steps: [ME(`"Best view of the stage is from the top. Ask anyone who's ever paid for a ticket."`),
       T("inya", `"Ha." Short, delighted. "He's right, you know."`), AFF("inya", 1, "Stood up for her"), LEARN("inya_like_7"),
-      T("gideon", `"How lovely for you both." He doesn't look at you again. That, it turns out, is what he does instead of losing.`), AFF("gideon", -1, "Answered for her")] },
+      T("gideon", `"How lovely for you both." He doesn't look at you again. That, it turns out, is what he does instead of losing.`), AFF("gideon", -1, "Answered for her"), { flag: "or_arena_answered" }] },
     { text: "Leave it to Inya.", steps: [T("inya", `"Come down to the Terraces after two and say it at a table." Bright, quick, not angry yet. "Or don't. Then I'll know."`), LEARN("inya_x_never_backs_down"),
       T("gideon", `"Ranked counts from today, I'm told. Within twenty places." A small smile. "I'm not within twenty places of you."`)] },
     { text: "Glance at Tobias.", steps: [N("[[tobias|The black-haired boy with the broken nose]] hasn't moved, but he has somehow become slightly bigger."),
-      T("tobias", `Level: "Top tier's where you can see who's lying."`), N("[[gideon|The boy in white gloves]] decides the tour is moving on, and moves with it."), AFF("tobias", 1, "Let him say it")] } ] },
+      T("tobias", `Level: "Top tier's where you can see who's bent."`), N("[[gideon|The boy in white gloves]] decides the tour is moving on, and moves with it."), AFF("tobias", 1, "Let him say it")] } ] },
   T("branden", `"Is Lilia Mann in there? Does she practice today? Does she come?" [[branden|The flame-haired kid]] has his face against the glass case.`),
-  T("tavita", `"Not this week, little man. She's off the island, playing a tournament."`), T("sebastian", `"Her chair is kept," says Sebastian, and takes his white collars away along the front of the arena.`), LEARN("lilia_x_abroad_orientation"),
+  T("tavita", `"Not for three weeks, little man. She's off the island. A tournament, then the league tour."`), T("sebastian", `"Her chair is kept," says Sebastian, and takes his white collars away along the front of the arena.`), LEARN("lilia_x_abroad_orientation"),
   GOING((c) => CROWD_GO(c, ["sebastian"].concat(TOWER), [62, 43], [62, 45])),
   // Ed auf dem Sims
   FX((c) => c.walk([{ id: "ed", to: [31, 40] }])),
@@ -864,7 +867,7 @@ scene("or_s_domes", { steps: [
       T("zeynep", `"Name, opponent, time. Twenty places either way on the ladder. I write it in, I stamp it out." A pause. "You asked before you needed to. Good."`), LEARN("zeynep_x_booking"), AFF("zeynep", 1, "Asked properly")] },
     { text: "Ask the professor what's down there.", steps: [ME(`"What's down there, sir?"`),
       T("helical", `"Projectors, cable, cooling, and a great deal of patience, mostly mine." A tired half-smile. "Magic lanterns with good manners. Thank you for asking instead of looking."`), LEARN("helical_2"), AFF("helical", 1, "Asked instead of looking")] } ] },
-  T("tavita", `"Table Practicum's in here from tomorrow. Some of you have it Wednesday at half eleven. Check your sheet."`),
+  T("tavita", `"Table Practicum's in here from tomorrow. Some of you have it Wednesday at eleven-thirty. Check your sheet."`),
   T("freya", "[[freya|The tall girl with the pale braid]] has sat down on the witness bench and stretched out her legs. \"Comfortable,\" she says, like a verdict."),
   { time: 4 },
   T("tavita", `"Terraces. Then food. I can hear some of you thinking about food."`),
@@ -889,10 +892,10 @@ scene("or_s_terraces", { steps: [
   { choice: [
     { text: "Go and sit across from Rana, and say nothing.", steps: [FX((c) => c.walk([{ id: "rowan", to: [58, 48] }])), N("You sit. She looks at you. \"Don't,\" she says."), N("You don't. The awning snaps in the wind. After a while her hands come off the table."),
       T("rana", `"These are better before anybody's played on them." Barely audible. Then, normal: "Go away now."`), AFF("rana", 1, "Sat and said nothing"), LEARN("rana_x_unplayed_tables")] },
-    { text: "\"I'll find you after two, Inya.\"", steps: [ME(`"I'll find you after two, Inya."`), T("inya", `"Find me? I'll be first in the queue."`), AFF("inya", 1, "Up for it")] },
+    { text: "\"I'll find you after two, Inya.\"", steps: [ME(`"I'll find you after two, Inya."`), T("inya", `"Find me? I'll be first in the queue."`), AFF("inya", 1, "Up for it"), { flag: "or_inya_after_two" }] },
     { text: "Look at the sea.", steps: [CAM([57, 51]), TH("Below the tables, the sea. Above, the white domes. Somewhere in between, a hundred people about to find out where they stand."), BACK()] } ] },
   { time: 4 },
-  T("tavita", `"Food. The Mess. Half twelve. Walk, don't run; it's free, it'll still be there."`),
+  T("tavita", `"Food. The Mess. Twelve-thirty. Walk, don't run; it's free, it'll still be there."`),
   DONE(IX.terraces)
 ] });
 
@@ -943,7 +946,7 @@ scene("or_lt_nathan", { steps: [
     { text: "\"He's a door I'd want on my side.\"", steps: [ME(`"He's a door I'd want on my side."`), T("nathan", `"RIGHT? I'm going to get a slip off him one day, just to say I did."`), AFF("nathan", 1, "Agreed about Tavita")] },
     { text: "\"Keep it down, he's right there.\"", steps: [ME(`"Keep it down, he's right there."`), T("nathan", `"Where?" He turns all the way round. Tavita, three tables off, raises a fork in greeting. "Oh no. OH NO. He heard."`), N("[[baylee|Baylee]] laughs, once, deep, into his water.")] } ] },
   WHEN((s) => F(s, "or_tour_started"), T("ed", `"I climbed the arena. Did you see? The SEA, Rowan."`)),
-  WHEN((s) => F(s, "or_tour_started"), T("tobias", `"He got lifted down by his belt." Level. "Like luggage."`)), WHEN((s) => F(s, "or_tour_started"), T("ed", `"Like VALUABLE luggage."`)),
+  WHEN((s) => F(s, "or_tour_started"), T("tobias", `"He never came down on his own. Got lifted by his belt." Level. "Like luggage."`)), WHEN((s) => F(s, "or_tour_started"), T("ed", `"Like VALUABLE luggage."`)),
   T("ed", `Lower, a forkful of fish halfway: "That house on the ridge, though. You could get up there in an hour. I'm just saying it's an hour."`),
   T("tobias", `"He said keep off."`), T("ed", `"He said it like he meant it. That's different from a reason."`),
   T("baylee", `[[baylee|The tall boy]] has finished his plate and is looking at yours. "Eating that?"`),
@@ -986,6 +989,12 @@ scene("or_lt_rare", { steps: [
   N("The blue collars shift along without being asked. [[teobalt|The boy in the long red coat]] slides a sheet of paper over to your side before you've sat down."),
   T("teobalt", `"Lunch rota. For people who forget lunch." He taps a line. "You're on it. I added you this morning. It seemed likely."`), LEARN("teobalt_x_rotas"), AFF("teobalt", 1, "Sat at his table"),
   T("noor", (s) => `[[noor|A quiet girl in a blue hijab]], very precise: "There is a misprint on page nine of the Charter. Anni found it; she has informed the council in writing. You may wish to know` + (s.flags.or_charter_signed ? `, as a signatory."` : ` before you sign it."`)),
+  // Wer im Saal Seite neun selbst gelesen hat (or_saw_misprint, 50-orientation.js), kann es sagen
+  WHEN((s) => F(s, "or_saw_misprint"), { choice: [
+    { text: "\"'Shall' for 'may'. I saw it too.\"", steps: [ME(`"'Shall' for 'may'. I saw it too."`),
+      T("noor", `She closes the booklet over her pencil and looks at you properly. "Then there are three of us." A small pause. "Anni will be glad. She does not expect anybody to read page nine."`),
+      AFF("noor", 1, "Read page nine himself")] },
+    { text: "Keep it to yourself.", steps: [] } ] }),
   // Wer Marit schon kennt (Tag 1), bekommt keine Vorstellung mehr (Spielgestalter 8.12.2026)
   T("marit", (s) => s.flags.met_marit
     ? `"NOOR! It's LUNCH!" Marit beams down the table, spots you and waves with her whole arm. Ordinary voice: "Hi again. Still loud. Sit, sit."`
@@ -1065,7 +1074,7 @@ scene("or_s_studio", { steps: [
   N("At the window [[bex|a girl with purple hair and a cat-eared headset]] spots eighteen gray collars at the glass. She waves with both hands, then holds up a card in marker: HELLO COMMONS."),
   N("She flips the card over. On the back, underlined three times: PLUS ULTRA!"),
   T("tavita", `"No idea," says Tavita, before anybody can ask. "She does it every year."`),
-  T("tavita", `"Broadcast Studio. Auxiliary classes at midday. When the ON AIR lamp's lit, nobody knocks. Nobody. The Top Deck goes out from here, Tuesdays and Fridays at half six, when the season's running. That's tonight."`),
+  T("tavita", `"Broadcast Studio. Auxiliary classes at midday. When the ON AIR lamp's lit, nobody knocks. Nobody. The Top Deck goes out from here, Tuesdays and Fridays at seven, when the season's running. Starts next Tuesday."`),
   LEARN("bex_x_on_air_lamp"),
   BACK(),
   T("sammy", `[[sammy|The boy in the long black coat]], to the glass, slowly: "I could stage something in there. In the dark." Then, ordinary: "Sorry. I just mean it would look good."`),
@@ -1084,7 +1093,7 @@ scene("or_s_studio", { steps: [
 scene("or_s_gym", { steps: [
   GO(IX.gym),
   N("South, out of the Workshops and down through the trees to the far end of campus, where a high timber hall stands at one end of a terrace and the pool glitters behind its own white walls."),
-  T("ed", `"Does the gym have a rope? Every good gym has a rope."`), T("tobias", `"Nobody's said where they keep the punch bags."`),
+  T("ed", `"Does the gym have a rope? Every good gym has a rope."`), T("tobias", `"Ain't nobody said where they keep the punch bags."`),
   ARRIVED(), ARRIVE(IX.gym),
   VISIT([45, 14], [47, 17]),
   N("The Rare Hall group is lined up along the pool rail. Through the open gate: hard blue water, flags snapping, lane ropes in dorm colors. White and gold, blue, gray. The gray rope is on the outside lane, nearest the sea."),
@@ -1094,10 +1103,10 @@ scene("or_s_gym", { steps: [
   T("tavita", `"Pool. Lane swimming in the mornings, open swim from midday to evening, a lifeguard on whenever it's open. Closed at night. Gray rope's ours."`),
   ADD([["rox", ["campus_sw", 59, 15]]]),
   WALK((c, s) => Promise.all([GROUP(c, s, [51, 15], [50, 18]), c.walk([{ id: "rox", to: [53, 17] }], { speed: 3 })])),
-  T("rox", `[[rox|A tall woman with a whistle and a stopwatch]] comes out of the gym doors at a jog. "Commons! Line! Plank! Twenty seconds! Go!"`),
+  T("rox", `[[rox|Coach Delgado]] comes out of the gym doors at a jog, stopwatch already running. "Commons! Line! Plank! Twenty seconds! Go!"`),
   ARRIVED(), BACK(),
   N("Eighteen gray collars hit the warm concrete. So does Tavita, without being asked. [[tobias|The black-haired boy]] and [[ed|Ed]] are flat and steady; [[nathan|Nathan]] is talking."),
-  T("rox", `"Delgado. Coach. Physical Conditioning, Tuesday mornings, from next week. And the Battle Team." She clicks the stopwatch. "Gym's open seven till ten. Open training. Up!"`), MET("rox", "Coach Delgado"),
+  T("rox", `"Tuesday mornings, from next week, you're mine." She clicks the stopwatch. "Gym's open seven till ten. Open training. Up!"`), MET("rox", "Coach Delgado"),
   T("tavita", `Getting up, not even breathing hard: "Gym: weights, bags, ropes, a climbing wall, and a ring of duel tables in the corner for people who like to play with their pulse up."`),
   N("[[inya|The girl with the bunny clip]] stays well back from the pool gate, arms folded. [[baylee|Baylee]] doesn't go near it at all."),
   { choice: [

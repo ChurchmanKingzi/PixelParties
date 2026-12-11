@@ -1,36 +1,69 @@
 === PIXEL PARTIES DECK ===
 Name: Unsorted
-Cover: Mao, the Vengeful Guardian
+Cover: Inconspicuous Lawn Gnome
 
 == HEROES ==
-Cooldin, King of Coolness
-Mao, the Vengeful Guardian
-Alice, the Puppeteer Girl
+Willy, the Valiant Leprechaun
+Garius, the Great Reformer
+Codumbus, the Clueless Voyager
 
 == MAIN DECK ==
-6x Alchemy
-4x Cute Cheese
-4x Deepsea Idol
-1x Divine Gift of the Guardian
-2x Guardian Beast Gou
-3x Guardian Beast Hou
-4x Guardian Beast Hu
-2x Guardian Beast Ji
-3x Guardian Beast Long
-4x Guardian Beast Ma
-3x Guardian Beast She
-3x Guardian Beast Tu
-2x Guardian Beast Yang
-4x Guardian Beast Zhu
-6x Leadership
-3x Magnetic Glove
-4x Rain of Arrows
-2x The First Circle of Hell
+1x Aggressive Town Guard
+2x Alchemy
+2x Amazing Finding
+1x Assault Eagle
+2x Attack
+1x Barkeeper
+1x Beer
+2x Bird
+1x Capture Net
+1x Cavalry
+1x Cheering Rabbit
+1x Cute Cheese
+1x Divine Gift of Balance
+1x Doomed Pirate
+2x Fighting
+1x Glass of Marbles
+1x Golden Ankh
+1x Guardian Beast Hou
+1x Guardian Beast Ji
+1x Guardian Beast Ma
+1x Guardian Beast Yang
+1x Guardian Beast Zhu
+1x Hell Fox
+1x I Found You!
+1x Inconspicuous Lawn Gnome
+1x Lamenting Knight
+3x Leadership
+1x Magic Cobalt
+1x Mimic
+1x Mystery Box
+1x Pinaxolotl
+1x Pocket Catapult
+1x Pyroblast
+1x Quick Attack
+1x Scavenging Crane
+1x Slippery Pengu
+1x Slippery Snobbit
+1x Slippery Spikeblock
+1x Steam Dwarf Exterminator
+1x Steam Dwarf Miner
+6x Summoning Magic
+1x Teal Fishing Rod
+1x The Oracle of Heaven
+3x Treasure Chest
+1x Wealth
+1x Wheels
 
 == POTION DECK ==
-2x Elixir of Quickness
-2x Magnetic Potion
-1x Resuscitation Potion
-2x Tears of Creation
+1x Bottled Flame
+1x Experimental Potion
+1x Fire Bomb
+1x Healing Potion
+1x Liquid Luck
+1x Magic Lamp
+1x Monster in a Bottle
+1x Potion of Greed
+1x Sword in a Bottle
 
 == SIDE DECK ==

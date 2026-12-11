@@ -3,6 +3,7 @@
 // Beim Übertragen: helpers.story (= { world, scenes }) und helpers.data (Personen, Bezeichnungen; siehe data.json) muss der Lader bereitstellen;
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION, BOND, BONDV, ROWAN_BED, ROWAN_BED_SPOT } = helpers;
 // DER MUSIKRAUM (Spielgestalter 7.12.2026): Übungsraum hinter der rechten Bühnengasse des Little Theater (Karte campus_east__4,
 // Platz music_room bei 15,3; Ort music_room in 00-world.js, Bibel places.PLACES.music_room). Klavier, eine Wand voller Gitarren
 // (weiß nummeriert), ein Cello, Geigen in Kästen, das Ausleihbuch (Ehrensystem). Ed leiht hier an Tag 5 Gitarre Nr. 6 für den
@@ -28,7 +29,8 @@ scene("music_room_visit", {
         { time: 10 }] },
       { text: "Take a guitar down and try a chord.", steps: [
         { text: "Guitar No. 2 has all six strings and a sticker of a palm tree. You know, roughly, one chord. You play it. It sounds like a question nobody has asked yet." },
-        { think: "Ed knows three. Maybe I'll ask him." },
+        { when: (s) => KNOWS(s, "ed_9"), think: "Ed knows three. Maybe I'll ask him." },
+        { when: (s) => !KNOWS(s, "ed_9"), think: "One chord. Somebody on this island must know two." },
         { time: 10 }] },
       { text: "Leave the instruments in peace.", steps: [
         { text: "You close the door softly behind you. Somewhere in the wings a sandbag creaks on its rope." }] }

@@ -51,10 +51,10 @@ if (typeof DATA !== "undefined") {
     bonds: (bonds || []).map(([w, label]) => ({ w, label, pub: true, from: 2 })) });
   DATA.people = DATA.people || {};
   const add = {
-    merrick: P("Merrick Sloane", "Merrick", "Unsorted", ["Cooldin, King of Coolness", "Mao, the Vengeful Guardian", "Alice, the Puppeteer Girl"], [["farida", "friends"], ["tomasz", "rivals"]]),
+    merrick: P("Merrick Sloane", "Merrick", "Unsorted", ["Willy, the Valiant Leprechaun", "Garius, the Great Reformer", "Codumbus, the Clueless Voyager"], [["farida", "friends"], ["tomasz", "rivals"]]),
     farida: P("Farida Haddad", "Farida", null, null, [["merrick", "friends"], ["yusuf", "friends"], ["marisol", "friends"]]),
-    maeve: P("Maeve Tolland", "Maeve", "Wet Floor", ["Cooldin, King of Coolness", "Hel, the Bound Specter", "Ingo, Investor of Evil"], [["vigo", "friends"], ["dex", "friends"], ["tinka", "friends"]]),
-    vigo: P("Vigo Stahl", "Vigo", "Hammer and Tongs", ["Arthor, the King of Blackport", "Toras, Master of all Weapons", "Fiona, the Princess of Blackport"], [["maeve", "friends"]]),
+    maeve: P("Maeve Tolland", "Maeve", "Wet Floor", ["Stellan, the Calm Cat", "Maya, the Nature Fairy", "Silent Water Mizune"], [["vigo", "friends"], ["dex", "friends"], ["tinka", "friends"]]),
+    vigo: P("Vigo Stahl", "Vigo", "Hammer and Tongs", ["Arthor, the King of Blackport", "Toras, Master of all Weapons", "Great Detective Doq"], [["maeve", "friends"]]),
     mabon: P("Mabon", "Mabon", null),
   };
   for (const [k, v] of Object.entries(add)) if (!DATA.people[k]) DATA.people[k] = v;
@@ -139,12 +139,12 @@ VISIT("ola", TAV, ["old_lanes__15", 8, 11], AND(WDAYS(THU, SUN), H("19:30", "22:
 // ── Duelldecks (Herausfordern, Karten schenken): public/campaign/decks/academy_<id>.txt ──
 const CG = STORY.cardGift || {}, DP = STORY.duelPrize || {};
 if (CG.addDeck) {
-  CG.addDeck("maeve", { h: ["Cooldin, King of Coolness", "Hel, the Bound Specter", "Ingo, Investor of Evil"], a: ["Leadership", "Summoning Magic"],
-    m: ["Alchemic Journal", "Coffee", "Cute Cheese", "Deepsea Idol", "Defending the Gate", "Divine Gift of Balance", "Golden Ankh", "Magic Amethyst", "Magnetic Glove", "Slippery Ice", "Slippery Narw", "Slippery Pengu", "Slippery Polar", "Slippery Skates", "Slippery Snobbit", "Slippery Snowman", "Slippery Spikeblock", "Slippery Whoolmoth", "Wheels"],
-    p: ["Acid Vial", "Elixir of Quickness", "Fire Bomb", "Magic Lamp", "Magnetic Potion", "Monster in a Bottle", "Resuscitation Potion"], k: ["Slippery Pengu", "Slippery Skates", "Leadership", "Defending the Gate"] });
-  CG.addDeck("vigo", { h: ["Arthor, the King of Blackport", "Toras, Master of all Weapons", "Fiona, the Princess of Blackport"], a: ["Fighting"],
-    m: ["Blade of the Frostbringer", "Blade of the Swamp Witch", "Controlled Attack", "Cool Cheese", "Critical Strike", "Divine Gift of Sacrifice", "Earth-Shattering Hammer, Relic of Deri", "Golden Ankh", "Hammer Throw", "Loot the Leftovers", "Magnetic Glove", "Metal Harpyformer", "Quick Attack", "Sacred Hammer of the Volcano", "Shield of Death", "Shield of Life", "Sickly Cheese", "Smug Coin", "The Master's Sword", "The Sun Sword", "Thieving Strike", "Vampiric Sword", "Wheels"],
-    p: [], k: ["Sacred Hammer of the Volcano", "Earth-Shattering Hammer, Relic of Deri", "The Master's Sword", "Magnetic Glove"] });
+  CG.addDeck("maeve", { h: ["Stellan, the Calm Cat", "Maya, the Nature Fairy", "Silent Water Mizune"], a: ["Leadership", "Magic Arts", "Summoning Magic", "Support Magic", "Friendship"],
+    m: ["Assault Eagle", "Barkeeper", "Flooding", "Guard Change", "Haste", "Juice", "Royal Corgi", "Slippery Ice", "Slippery Narw", "Slippery Pengu", "Slippery Polar", "Slippery Skates", "Slippery Snobbit", "Slippery Snowman", "Slippery Spikeblock", "Slippery Whoolmoth", "Teal Fishing Rod", "Treasure Chest", "Waitress"],
+    p: [], k: ["Slippery Pengu", "Guard Change", "Slippery Spikeblock", "Leadership"] });
+  CG.addDeck("vigo", { h: ["Arthor, the King of Blackport", "Toras, Master of all Weapons", "Great Detective Doq"], a: ["Decay Magic", "Fighting", "Toughness", "Premonition", "Wealth"],
+    m: ["Club of Gobbo", "Controlled Attack", "Cool Cheese", "Cool Repair", "Critical Strike", "Disarm", "Draw", "Earth-Shattering Hammer, Relic of Deri", "Hammer Throw", "Heavy Hit", "Loot the Princess", "Magnetic Glove", "Metal Harpyformer", "Muscle Training", "Quick Attack", "Sacred Hammer of the Volcano", "Shield of Death", "Shield of Life", "Strong Ox Headbutt", "Strong Shield", "The Master's Sword", "The Sun Sword", "Thieving Strike", "Wanted Poster"],
+    p: [], k: ["Sacred Hammer of the Volcano", "Earth-Shattering Hammer, Relic of Deri", "Thieving Strike", "Controlled Attack"] });
 }
 if (DP.skill) Object.assign(DP.skill, { maeve: 5, vigo: 6 });
 if (DP.backType) Object.assign(DP.backType, { maeve: "keen", vigo: "proud" });
@@ -152,15 +152,15 @@ if (DP.scene) for (const id of ["maeve", "vigo"]) DP.scene(id);              // 
 
 // Swap Night: die Decks der Gastgeber im Format von S.deck (Rowan spielt sie; Abilities zählen zum Hauptdeck)
 const SWAP = {
-  maeve: { name: "Wet Floor", heroes: ["Cooldin, King of Coolness", "Hel, the Bound Specter", "Ingo, Investor of Evil"],
-    main: { "Alchemic Journal": 4, "Coffee": 2, "Cute Cheese": 2, "Deepsea Idol": 2, "Defending the Gate": 3, "Divine Gift of Balance": 1, "Golden Ankh": 2, "Leadership": 5, "Magic Amethyst": 1, "Magnetic Glove": 2, "Slippery Ice": 2, "Slippery Narw": 2, "Slippery Pengu": 4, "Slippery Polar": 3, "Slippery Skates": 4, "Slippery Snobbit": 4, "Slippery Snowman": 2, "Slippery Spikeblock": 4, "Slippery Whoolmoth": 3, "Summoning Magic": 4, "Wheels": 4 },
-    potions: { "Acid Vial": 2, "Elixir of Quickness": 2, "Fire Bomb": 2, "Magic Lamp": 1, "Magnetic Potion": 2, "Monster in a Bottle": 2, "Resuscitation Potion": 1 } },
-  vigo: { name: "Hammer and Tongs", heroes: ["Arthor, the King of Blackport", "Toras, Master of all Weapons", "Fiona, the Princess of Blackport"],
-    main: { "Blade of the Frostbringer": 2, "Blade of the Swamp Witch": 2, "Controlled Attack": 1, "Cool Cheese": 2, "Critical Strike": 4, "Divine Gift of Sacrifice": 1, "Earth-Shattering Hammer, Relic of Deri": 2, "Fighting": 4, "Golden Ankh": 4, "Hammer Throw": 3, "Loot the Leftovers": 2, "Magnetic Glove": 4, "Metal Harpyformer": 4, "Quick Attack": 4, "Sacred Hammer of the Volcano": 2, "Shield of Death": 1, "Shield of Life": 1, "Sickly Cheese": 4, "Smug Coin": 1, "The Master's Sword": 2, "The Sun Sword": 2, "Thieving Strike": 3, "Vampiric Sword": 1, "Wheels": 4 },
+  maeve: { name: "Wet Floor", heroes: ["Stellan, the Calm Cat", "Maya, the Nature Fairy", "Silent Water Mizune"],
+    main: {"Assault Eagle": 2, "Barkeeper": 2, "Flooding": 3, "Guard Change": 4, "Haste": 2, "Juice": 2, "Leadership": 3, "Magic Arts": 2, "Royal Corgi": 1, "Slippery Ice": 2, "Slippery Narw": 3, "Slippery Pengu": 3, "Slippery Polar": 3, "Slippery Skates": 2, "Slippery Snobbit": 3, "Slippery Snowman": 2, "Slippery Spikeblock": 4, "Slippery Whoolmoth": 2, "Summoning Magic": 7, "Support Magic": 1, "Teal Fishing Rod": 2, "Treasure Chest": 3, "Waitress": 2},
     potions: {} },
-  merrick: { name: "Unsorted", heroes: ["Cooldin, King of Coolness", "Mao, the Vengeful Guardian", "Alice, the Puppeteer Girl"],
-    main: { "Alchemy": 6, "Cute Cheese": 4, "Deepsea Idol": 4, "Divine Gift of the Guardian": 1, "Guardian Beast Gou": 2, "Guardian Beast Hou": 3, "Guardian Beast Hu": 4, "Guardian Beast Ji": 2, "Guardian Beast Long": 3, "Guardian Beast Ma": 4, "Guardian Beast She": 3, "Guardian Beast Tu": 3, "Guardian Beast Yang": 2, "Guardian Beast Zhu": 4, "Leadership": 6, "Magnetic Glove": 3, "Rain of Arrows": 4, "The First Circle of Hell": 2 },
-    potions: { "Elixir of Quickness": 2, "Magnetic Potion": 2, "Resuscitation Potion": 1, "Tears of Creation": 2 } },
+  vigo: { name: "Hammer and Tongs", heroes: ["Arthor, the King of Blackport", "Toras, Master of all Weapons", "Great Detective Doq"],
+    main: {"Club of Gobbo": 2, "Controlled Attack": 2, "Cool Cheese": 3, "Cool Repair": 1, "Critical Strike": 1, "Decay Magic": 2, "Disarm": 1, "Draw": 2, "Earth-Shattering Hammer, Relic of Deri": 2, "Fighting": 6, "Hammer Throw": 4, "Heavy Hit": 2, "Loot the Princess": 2, "Magnetic Glove": 2, "Metal Harpyformer": 3, "Muscle Training": 4, "Quick Attack": 3, "Sacred Hammer of the Volcano": 3, "Shield of Death": 1, "Shield of Life": 2, "Strong Ox Headbutt": 2, "Strong Shield": 1, "The Master's Sword": 1, "The Sun Sword": 1, "Thieving Strike": 4, "Toughness": 2, "Wanted Poster": 1},
+    potions: {} },
+  merrick: { name: "Unsorted", heroes: ["Willy, the Valiant Leprechaun", "Garius, the Great Reformer", "Codumbus, the Clueless Voyager"],
+    main: {"Aggressive Town Guard": 1, "Alchemy": 2, "Amazing Finding": 2, "Assault Eagle": 1, "Attack": 2, "Barkeeper": 1, "Beer": 1, "Bird": 2, "Capture Net": 1, "Cavalry": 1, "Cheering Rabbit": 1, "Cute Cheese": 1, "Divine Gift of Balance": 1, "Doomed Pirate": 1, "Fighting": 2, "Glass of Marbles": 1, "Golden Ankh": 1, "Guardian Beast Hou": 1, "Guardian Beast Ji": 1, "Guardian Beast Ma": 1, "Guardian Beast Yang": 1, "Guardian Beast Zhu": 1, "Hell Fox": 1, "I Found You!": 1, "Inconspicuous Lawn Gnome": 1, "Lamenting Knight": 1, "Leadership": 3, "Magic Cobalt": 1, "Mimic": 1, "Mystery Box": 1, "Pinaxolotl": 1, "Pocket Catapult": 1, "Pyroblast": 1, "Quick Attack": 1, "Scavenging Crane": 1, "Slippery Pengu": 1, "Slippery Snobbit": 1, "Slippery Spikeblock": 1, "Steam Dwarf Exterminator": 1, "Steam Dwarf Miner": 1, "Summoning Magic": 6, "Teal Fishing Rod": 1, "The Oracle of Heaven": 1, "Treasure Chest": 3, "Wealth": 1, "Wheels": 1},
+    potions: {"Bottled Flame": 1, "Experimental Potion": 1, "Fire Bomb": 1, "Healing Potion": 1, "Liquid Luck": 1, "Magic Lamp": 1, "Monster in a Bottle": 1, "Potion of Greed": 1, "Sword in a Bottle": 1} },
 };
 MK.SWAP = SWAP;
 
@@ -275,8 +275,9 @@ GIFT("maeve", { love: { die: [4, ["\"A die.\" She rolls it once down the bar and
   candle: [2, ["\"A candle stub. For the slate on power-cut nights. You'd be amazed how many power-cut nights we have.\""]] },
   hate: { feather: [0, ["\"A feather.\" She holds it at arm's length. \"Gulls. Gulls in my pub. No. I'll put it in the stove.\""]] } });
 CARDS("maeve", { tiers: { low: ["\"Hm. Goes on the slate under 'gifts'. Short list.\""], mid: ["\"Now that's a card. Thank you. I'll find it a deck.\""], high: ["\"That's too good for a pub. I'm keeping it anyway.\""], top: ["\"Nobody gives that away.\" She chalks your name on the slate and draws a box round it. \"There. Permanent.\""] },
-  key: { "Slippery Pengu": "\"A Pengu! Another one for the floor. It never stays where you put it either.\"", "Leadership": "\"Leadership. You can't have too much. Ask any landlady.\"" },
-  hero: { "Cooldin, King of Coolness": "\"Cooldin. My father's favorite. Don't tell anybody I said that.\"" } });
+  key: { "Slippery Pengu": "\"Pengu. Start of my turn it slides one seat over and takes a friend along. House rule: you pick where the friend lands.\"", "Guard Change": "\"Guard Change. Everybody up, everybody move. Every slide counts. One, two, three.\"", "Slippery Spikeblock": "\"Spikeblock. Every time it slides, eighty to whoever's sitting across. Goes on the slate.\"", "Leadership": "\"Leadership. Shuffle back, draw fresh. The house always reshuffles.\"" },
+  hero: { "Cooldin, King of Coolness": "\"Cooldin. My father's favorite. Don't tell anybody I said that.\"", "Stellan, the Calm Cat": "\"Stellan. The pub cat. Poke him and up to three little ones come out from behind the bar.\"", "Silent Water Mizune": "\"Mizune. Tosses a Surprise and draws for it. Nothing goes to waste in my house.\"" },
+  extra: ["Cooldin, King of Coolness"] });
 DUEL("maeve", { need: 2, yes: "\"One game. My table, my rules. Loser wipes it down.\"", no: "\"Bar's three deep, love. Thursday. Come on a Thursday.\"",
   win: "\"Well played.\" She chalks it on the slate under your name. \"Don't make a habit of it.\"", lose: "\"Wet floor! I did put up a sign.\"" });
 SMALL("maeve", { card: ["\"Somebody left this on the corner table. Finders.\""], coins: ["\"Your change from last time. You forgot it. I don't forget.\""], thing: ["\"Lost property. Nobody's claimed it in a month. It's yours now. House rule.\""] });
@@ -538,8 +539,8 @@ GIFT("vigo", { love: { key: [4, ["\"Hm. An old iron key.\" He turns it to the li
   pebble: [3, ["\"Lava rock. From the caldera.\" He weighs it on his palm, nods slowly. \"Honest stone. Thank you.\""]] },
   hate: { bottlecap: [-1, ["\"Hm.\" He looks at the bottle cap for a long time. \"Tin. Pretending.\" He puts it on the anvil and does not touch it again."], LEARN("vigo_dislike_1")] } });
 CARDS("vigo", { tiers: { low: ["\"Hm. A card. Thank you.\""], mid: ["\"Hm. Good card. Well made.\""], high: ["\"Hm.\" A long pause. \"That is a very good card.\""], top: ["\"Hm.\" He puts it in his apron pocket, over his heart, and says nothing at all for a minute. \"I will not forget this.\""] },
-  key: { "Sacred Hammer of the Volcano": "\"A hammer from a volcano. Hm. That is a forge's dream.\"", "The Master's Sword": "\"Hm. The Master's Sword. Every smith wants to make one.\"" },
-  hero: { "Toras, Master of all Weapons": "\"Toras! Hm. A man who carries everything. Good shoulders.\"" } });
+  key: { "Sacred Hammer of the Volcano": "\"A hammer from a volcano. Hm. That is a forge's dream.\"", "Earth-Shattering Hammer, Relic of Deri": "\"Hm. The Relic of Deri. Old work. You can feel where the smith was patient.\"", "Thieving Strike": "\"Hm. A strike that takes something back with it. Like tongs.\"", "Controlled Attack": "\"Hm. Control. Most people swing. The good ones hold the iron still first.\"", "The Master's Sword": "\"Hm. The Master's Sword. Every smith wants to make one.\"", "Shield of Life": "\"Hm. A shield that mends. I could not make that. I tried.\"" },
+  hero: { "Toras, Master of all Weapons": "\"Toras! Hm. A man who carries everything. Good shoulders.\"", "Arthor, the King of Blackport": "\"Hm. The King. He does not swing. He decides where the swinging goes.\"", "Great Detective Doq": "\"Hm. The detective. He looks at your hand before he hits. I look at the grain before I strike. Same thing.\"" } });
 DUEL("vigo", { need: 3, yes: "\"Hm. One game. Then I go back to the anvil.\"", no: "\"Hm. Iron is hot. Later.\"", win: "\"Hm. Well struck.\"", lose: "\"Hm. The anvil does not move.\"" });
 SMALL("vigo", { card: ["\"Hm. This was in a crate of scrap. It is not scrap.\""], coins: ["\"Hm. You swept the floor last time. That is worth something.\""], thing: ["\"Hm. Found it in the coal. For you.\""] });
 
