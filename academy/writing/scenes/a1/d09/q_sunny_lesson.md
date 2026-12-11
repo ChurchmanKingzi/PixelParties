@@ -19,7 +19,7 @@ Dienstags oder donnerstags um vier im flachen Becken: Rowan hilft bei Baylees Sc
 ## Festgelegt
 - Voraussetzung für Sunnys Quest (Bibel sunny_e2, Teil 2): Flag `q_sunny_lesson_done`. Auf der Sunny-Route zählt stattdessen `sunny_cove` (`vars.sunny_step` ≥ 2), dann fällt diese Szene weg.
 - Gesprächsoption bei Sunny ab Tag 9 (Bond ≥ 1) „Can I help with Baylee's lesson?“ → „Tuesdays and Thursdays at four, shallow end. Bring nothing, say nothing, cheer at the end. That's the whole method.“ (Freetime-Plan Woche 2), Flag `q_sunny_lesson_asked`, Kalendereintrag.
-- Ereignis am Becken 15:55–16:40 (Di/Do), wenn Sunny laut Plan dort ist. Wahl: an der fernen Wand stehen oder rückwärts vor ihm her gehen (Baylee +1); „Just let go…“ → Sunny „Nobody says 'just' in my water.“ (−1). Danach Sunny +2, `sunny_like_7`, Baylee mag Rowan (+1).
+- Ereignis am Becken 15:55–16:20 (Di/Do; der Text sagt „Four o'clock“), wenn Sunny laut Plan dort ist. Wahl: an der fernen Wand stehen oder rückwärts vor ihm her gehen (Baylee +1); „Just let go…“ → Sunny „Nobody says 'just' in my water.“ (−1). Danach Sunny +2, `sunny_like_7`, Baylee mag Rowan (+1).
 - Baylee: „Width.“ / „Did a width.“
 
 ## Ton
@@ -32,10 +32,10 @@ Leise Ernsthaftigkeit im Lärm des Beckens. Baylee trägt die Szene mit drei Wö
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~308 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_sunny_lesson` — 71-q-sunny.js:177 · ~308 Wörter
+- `q_sunny_lesson` — 71-q-sunny.js:185 · ~308 Wörter
 
 **Auslöser:**
-- Ereignis `ev_q_sunny_lesson` → `q_sunny_lesson` 15:55–16:40, wiederholbar
+- Ereignis `ev_q_sunny_lesson` → `q_sunny_lesson` 15:55–16:20, wiederholbar
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `sunny_advice_taken` ← `talk_sunny_advice` (Tag 9, „Sunny gibt Rat“) [Option „"Then I'll play it your way."“]

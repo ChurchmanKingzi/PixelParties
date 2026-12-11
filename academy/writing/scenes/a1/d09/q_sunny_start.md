@@ -18,7 +18,7 @@ Rowan wacht um Viertel vor sechs auf und folgt Sunnys Lachen in Mamas Küche, wo
 
 ## Festgelegt
 - Start der Quest (70-quests.js): 50 Zuneigung, Tag 9–66, nie Tag 27, Bibel sunny_e2 erfüllt (`sunny_advice_taken` und Schwimmstunde bzw. Route). Rowan wird über `STORY.earlyWake` um 05:45 geweckt, nur an Morgen ohne Sunny-Route-Termin, ohne Baylees Weckruf (`vars.baylee_dawn`) und nicht Tag 13 nach dem Fun-Fair-Abend. `QUEST.begin`, Stufe 1.
-- Neu: Baylee macht um sechs Eier für alle, die im Wasser waren; Sunny kommt seit den Stunden jeden Morgen.
+- Neu: Baylee macht um sechs Eier für alle, die im Wasser waren; Baylee hat damit am Tag seiner ersten Stunde angefangen.
 - Ihre alte Zeit ist umgerechnet (aus einer Bestzeit vor der Schulter), 23:40; allein 24:20. Fakten `sunny_x_swam_crossing_alone`, `sunny_x_forty_seconds`. Der ertrunkene Junge (sunny_e4) wird NICHT erwähnt.
 - Termine: Bootsstunde am nächsten Sonntag um sechs im Hafen (`vars.q_sunny_L`), Rennen am Samstag rund zwei Wochen danach (`vars.q_sunny_R`, nie Tag 20 oder 27).
 - „Why me?“ → „you'd say five twenty-one when it's five twenty-one“.
@@ -32,8 +32,8 @@ Sunnys Tempo, das an einer einzigen Zahl stockt. Komik der Lüge, dann Ernst ohn
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~590 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_sunny_start` — 71-q-sunny.js:212 · ~590 Wörter
+**Code-Szenen** (1, zusammen ~592 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_sunny_start` — 71-q-sunny.js:220 · ~592 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_sunny_start` → `q_sunny_start` 05:45–06:30

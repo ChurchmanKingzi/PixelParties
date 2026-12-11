@@ -23,7 +23,7 @@ Bis zu sechs Morgen (Mo/Di/Do/Fr zwischen Bootsstunde und Rennen) um halb sechs 
 - Verdeckt `vars.q_sunny_gain` (ehrliche, genaue Zahlen, höchstens 24 Sekunden). Schulter: zwei „weiter“ = deutlich langsamer, drei = sie gibt im Rennen auf.
 - `vars.q_sunny_train_day` merkt den Tag (Querverbindung e52_dawn, Akt 2).
 - Der sechste Morgen („Can I do it?“, Taper) liegt immer auf dem letzten Trainingstag vor dem Rennen; vorher höchstens fünf Morgen (bei Lücken übernimmt der Taper).
-- Visitor-Fassung (Sunny ist Wirt, bis `memories_back_sunny`): gute, menschliche Zeiten, der Haken höchstens einmal; je Morgen genau eine Kleinigkeit (wartet, bis Rowan die Zeit sagt / lacht erst am Satzende / will das Boot näher). Nichts Übernatürliches: kein Wort über ihr Haar, kein Laufschritt-Vergleich. Rundet Rowan ab, sagt sie nur „The watch says something else.“ und wartet auf die echte Zahl.
+- Visitor-Fassung (Sunny ist Wirt, bis `memories_back_sunny`): gute, menschliche Zeiten, der Haken höchstens einmal; je Morgen genau eine Kleinigkeit (wartet, bis Rowan die Zeit sagt / lacht erst am Satzende / will das Boot näher); Begrüßung, Länge, Dank und Abschluss wechseln von Morgen zu Morgen (sechs Fassungen, die letzte am Morgen vor dem Rennen: „Two easy ones.“, „Neither of you says the word Saturday.“). Nichts Übernatürliches: kein Wort über ihr Haar, kein Laufschritt-Vergleich. Rundet Rowan ab, sagt sie nur „The watch says something else.“ und wartet auf die echte Zahl.
 
 ## Ton
 Graue Morgen, kaltes Wasser, kurze Sätze. Die Ehrlichkeit ist die Spannung, nicht das Wetter.
@@ -34,8 +34,8 @@ Graue Morgen, kaltes Wasser, kurze Sätze. Die Ehrlichkeit ist die Spannung, nic
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1938 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_sunny_train` — 71-q-sunny.js:374 · ~1938 Wörter
+**Code-Szenen** (1, zusammen ~1873 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_sunny_train` — 71-q-sunny.js:408 · ~1873 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_sunny_train` → `q_sunny_train` 05:30–06:30, wiederholbar
@@ -91,7 +91,7 @@ Graue Morgen, kaltes Wasser, kurze Sätze. Die Ehrlichkeit ist die Spannung, nic
 - set q_sunny_t_prev
 - Notiz sunny: „Morning training from the boathouse slip at half past five, you in the tender with her st…“
 
-**Figuren (Anzahl Redezeilen):** sunny (40), baylee (2)
+**Figuren (Anzahl Redezeilen):** sunny (44), baylee (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

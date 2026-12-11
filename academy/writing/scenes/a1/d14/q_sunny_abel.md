@@ -20,7 +20,7 @@ Sonntag um sechs im Hafen: Captain Stroud leiht an seinem freien Tag das Beiboot
 - Abels Regeln (Fakt `abel_x_escort_rules`): 1. auf ihrer Atemseite bleiben (rechts); 2. nie vor ihr (Kielwasser); 3. beim Ebbstrom läuft es vor Mulligan Point seewärts, innen an der Boje vorbei zielen; 4. Armzeichen: Arm hoch = auf Kurs, Arm zur Seite = dorthin, Arme über dem Kopf gekreuzt = stopp, zum Boot.
 - „Eyes on the stern“ / „Show me first?“ → `q_sunny_line_good`, Abel +1; neben ihr auf Schulterhöhe → `q_sunny_side_good` (hilft im Rennen).
 - Abel rät, die Strömung aus einer Gezeitentafel zu holen („somebody up at that school will have a tide table and the patience for it“); Sunny nennt Noor (wenn Rowan sie kennt). Das ist der einzige Wink auf `q_sunny_noor`.
-- Das Beiboot bleibt bis zum Rennen am Bootshaus-Slip. Verpasst Rowan den Sonntag, rücken Stunde und Rennen eine Woche weiter; der zweite verpasste Termin (Sonntag oder Rennen) beendet die Quest ohne ihn (`q_sunny_lapsed`, `QUEST.fail`; Sunny erzählt es auf „About the crossing…“). Danach Stufe 2.
+- Das Beiboot bleibt bis zum Rennen am Bootshaus-Slip. Verpasst Rowan den Sonntag, rücken Stunde und Rennen eine Woche weiter; der zweite verpasste Termin (Sonntag oder Rennen) beendet die Quest ohne ihn (`q_sunny_lapsed`, `QUEST.fail`; Sunny erzählt es auf „About the crossing…“). Nach dem ersten verpassten Sonntag (`q_sunny_l_missed`) bietet Sunny „Sorry about Sunday.“ an: Abel stand bis halb sieben am Kai, der neue Termin („he'll say it the once“; Visitor: „There is time.“). Danach Stufe 2.
 - Visitor-Fassung: Sunny wartet, bis Abel fertig gezählt hat (die eine Kleinigkeit), und geht danach ohne Eile, nicht im Laufschritt.
 
 ## Ton
@@ -33,7 +33,7 @@ Abels ruhige Inselmundart, Zählen, Geduld; ein Ruderunterricht ohne Drama.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~704 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_sunny_abel` — 71-q-sunny.js:274 · ~704 Wörter
+- `q_sunny_abel` — 71-q-sunny.js:282 · ~704 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_sunny_abel` → `q_sunny_abel` 05:30–06:30, wiederholbar

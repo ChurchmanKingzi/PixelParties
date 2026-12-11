@@ -31,7 +31,7 @@ Leise, morgendlich, ein Nachklang. Kein Rennen.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~148 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_sunny_feel` — 71-q-sunny.js:841 · ~148 Wörter
+- `q_sunny_feel` — 71-q-sunny.js:877 · ~148 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_sunny_feel` → `q_sunny_feel` 05:30–06:30
