@@ -113050,6 +113050,105 @@
    "sources": [],
    "added_by": "k74-q-sunny"
   },
+  "inya_x_rabbit_crate": {
+   "who": "inya",
+   "cat": "secret",
+   "text": "She kept a young wild rabbit with a hurt hind leg in an apple crate under her bunk in bungalow three, fed on hay and greens she carried home every day, and told nobody.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k75-q-inya"
+  },
+  "inya_x_rabbit_rules": {
+   "who": "inya",
+   "cat": "habit",
+   "text": "She has six rules for the rabbit under her bunk: dawn and dusk feeding, mostly hay, a handful of wild greens and no lettuce, fresh water twice, quiet and no lifting, and the radio stays on.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k75-q-inya"
+  },
+  "inya_x_commodore": {
+   "who": "inya",
+   "cat": "hobby",
+   "text": "The rabbit from under her bunk lives in the old run behind Mama's kitchen now. She named him Commodore, because he hasn't earned Admiral yet.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k75-q-inya"
+  },
+  "odalys_x_counts_greens": {
+   "who": "odalys",
+   "cat": "habit",
+   "text": "She counts the greens in her kitchen as well as the plates, and noticed within a week when the parsley started leaving the table in a napkin.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k75-q-inya"
+  },
+  "odalys_x_old_run": {
+   "who": "odalys",
+   "cat": "history",
+   "text": "There is an old rabbit run behind the kitchen bungalow from years ago, empty since a fox got in; she gave it to Inya's rabbit and made a fifth house rule: everybody feeds the rabbit.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k75-q-inya"
+  },
+  "odalys_x_sheets_round": {
+   "who": "odalys",
+   "cat": "habit",
+   "text": "She changes the sheets on the row twice a week, twenty minutes a house: Mondays from bungalow two upward from eight, Thursdays from seven downward.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k75-q-inya"
+  },
+  "hattie_x_hay_sack": {
+   "who": "hattie",
+   "cat": "habit",
+   "text": "She has two barns of hay at Mulligan Fields and not one rabbit on the place; she'll let you fill a feed sack for one, as long as the sack comes back.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k75-q-inya"
+  },
+  "baylee_x_kept_rabbit": {
+   "who": "baylee",
+   "cat": "secret",
+   "text": "He knew about the rabbit under Inya's bunk and kept quiet about it.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k75-q-inya"
+  },
+  "baylee_x_roofed_run": {
+   "who": "baylee",
+   "cat": "skill",
+   "text": "He put a new roof on the old run behind Mama's kitchen in one afternoon, without being asked.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k75-q-inya"
+  },
+  "nathan_x_rabbit_names": {
+   "who": "nathan",
+   "cat": "opinion",
+   "text": "He had a list of names ready for the rabbit behind Mama's kitchen. All of them were vetoed.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k75-q-inya"
+  },
+  "livvie_x_rabbit_rota": {
+   "who": "livvie",
+   "cat": "habit",
+   "text": "She drew up the feeding rota for the rabbit behind Mama's kitchen: one name a day, on squared paper, pinned to the post of the run.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k75-q-inya"
+  },
   "bram_x_card_bread": {
    "who": "bram",
    "cat": "trait",

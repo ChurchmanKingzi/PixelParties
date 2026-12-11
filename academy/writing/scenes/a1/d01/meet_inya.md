@@ -237,7 +237,7 @@ Inya trägt: kurze, scharfe Sätze, Stolz als Panzer, darunter blitzartig Jünge
 - `inya_forgave` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), Logik in 55g-victims-weave2.js, Logik in 55i-inya-pippa.js, Logik in 55j-cup-week.js
 - `inya_has_tip` → `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
 - weiß `inya_3` („She keeps a tally of every loss in the back of a notebook, with one l…“) → `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), Freetime inya
-- weiß `inya_x_colonel` („She keeps nine rabbits at home; the biggest is Colonel, a fifteen-pou…“) → `date_inya` (Tag 5, „Das Date mit Inya“), Freetime inya
+- weiß `inya_x_colonel` („She keeps nine rabbits at home; the biggest is Colonel, a fifteen-pou…“) → `date_inya` (Tag 5, „Das Date mit Inya“), `q_inya_dusk` (Tag 10–70, „Under the Bunk III – Die Fütterungen in der Dämmerung“), Freetime inya
 - weiß `inya_x_rabbit_neighbor` („While she is away a neighbor looks after her rabbits from a laminated…“) → Freetime inya
 - weiß `inya_x_likes_loud` („She likes loud: hearing the whole row from her bed is part of why the…“) → `inya_just_bell` (Tag 21–26, „Just Bell: Inya an der Feuerstelle“), Freetime inya
 <!-- GEN:END -->

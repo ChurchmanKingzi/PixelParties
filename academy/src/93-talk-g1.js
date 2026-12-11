@@ -2255,12 +2255,16 @@ scene("talk_trixie_tod", {
 // damit die Fragerunde (chat_inya, 33-lounge-a.js) nicht noch einmal fragt, was Inya nach einer Niederlage tut.
 const INYA_DIP = (s, k) => { const D = STORY.cupWeek && STORY.cupWeek.inyaDip ? STORY.cupWeek.inyaDip(s) : null; return D ? D[k] : 0; };
 const P_INYA = [
+  // Commodore im alten Auslauf hinter Mamas Küche (Quest „Under the Bunk“, 71-q-inya.js; nicht der Visitor)
+  { when: (s) => !!(STORY.quest && STORY.quest.done(s, "inya")) && !(STORY.quest.hosted(s, "inya") && !(s.flags || {}).memories_back_inya), t: "\"Commodore did six hops this morning. Six. I wrote it down.\" A short look. \"Don't tell him. He'll get ideas.\"" },
   { when: UPK(), t: (s) => "\"" + CAP(UP(s).t) + ".\" A short look. \"Be there. Don't be early. Early is showing off.\"" },
   { when: LADDER, t: (s) => "\"You're at " + LADDER(s) + ". Challenge up, never down. Down is for people who want to feel nice about themselves.\"" },
   { when: (s) => s.minutes >= 840 && s.minutes < 1080, t: "\"I'm usually at the arcade in town in the afternoons. There's a cabinet nobody's beaten.\" A beat. \"Yet.\"" },
   { when: (s) => s.minutes >= 1140, t: "\"Steps of bungalow three after supper. Bring a deck if you want to lose properly.\"" },
   "\"A rabbit's teeth never stop growing.\" In the flat voice other people keep for tax law. \"That isn't relevant. I just thought you should know.\"",
   { when: AFTN, t: "\"It's hot. Rabbits hate heat.\" A pause. \"I'm not a rabbit. I still hate it.\"" },
+  // Wildkaninchen in der Dämmerung (71-q-inya-hutch.js, rückwirkend ab Woche 1; Quest „Under the Bunk“)
+  { when: (s) => s.day >= 4 && s.day <= 60, t: "\"There are wild ones in the dunes behind the row. Dusk, and first thing. Brown, white scut.\" A short look. \"Don't go and look at them. There's a buzzard that looks at them enough.\"" },
   { when: (s) => WEEKDAY(s) && s.minutes >= 840 && s.minutes < 1080, t: "\"The Battle Team's in the Great Arena till six. Nobody gets in. I've looked through the door twice.\" A pause. \"Three times.\"" },
   { when: (s) => s.day >= 7 && !!s.flags["met_rana"], t: "\"Rana re-sleeved her Cybugs black. Black on black. She thinks nobody notices.\" A short look. \"I noticed.\"" },
   // Woche nach der Cup-Liste (55j-cup-week.js): ohne die Bucht ein Tief, mit ihr (inya_e2_done / cupwk_late_ok) wieder sie selbst.
@@ -2900,6 +2904,8 @@ scene("talk_inya_tod", {
 
 // ════════ LIVVIE (Bungalow 3) ════════
 const P_LIVVIE = [
+  // Livvies Rota für Commodore (Quest „Under the Bunk“, 71-q-inya.js)
+  { when: (s) => !!(STORY.quest && STORY.quest.done(s, "inya")), t: "\"Quick thing. The rota behind Mama's. Somebody swapped Wednesday and Thursday in pencil and didn't initial it.\" A small sideways look. \"I've initialed it for them.\"" },
   { when: UPK(), t: (s) => "\"Quick thing — " + UP(s).t + ".\" Eyes down. \"I'm only telling you because telling's free.\"" },
   { when: (s) => s.minutes >= 420 && s.minutes < 660, t: "\"Job board's open eight till eleven. The good slips go in the first ten minutes. After that it's glass-washing.\"" },
   "\"A rank's worth nothing on its own. A rank with the Freshman Cup on the end of it is worth four hundred SC.\" A small sideways look. \"I've done the sums.\"",
@@ -3437,6 +3443,8 @@ const TUTOR = [
 const NIGHT = (s) => s.minutes >= 1200 && s.day >= 3;
 const INN = (id, e) => [VIEW, { when: NIGHT, jump: "tutor" }, ...IN(id, e).slice(1)];   // abends zuerst die Nachhilfe
 const P_RANA = [
+  // Dienstags füttert Rana Commodore (Quest „Under the Bunk“, 71-q-inya.js)
+  { when: (s) => !!(STORY.quest && STORY.quest.done(s, "inya")), t: "\"Tuesday's mine. The rabbit. He doesn't talk, and he doesn't ask for deck advice.\" A pause. \"Best one on the row.\"" },
   { when: UPK(), t: (s) => "\"" + CAP(UP(s).t) + ".\" Flat. \"Don't make me say it twice.\"" },
   { when: (s) => s.minutes >= 420 && s.minutes < 660, t: "\"Terraces before eleven. Nobody's up there. Best tables on the island are the ones nobody's sitting at.\"" },
   "\"Twenty places up from you there's somebody coasting. Find him. Beat him. Don't tell me about it.\"",

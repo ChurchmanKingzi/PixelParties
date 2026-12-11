@@ -140,6 +140,8 @@ const HERE = (id, t, o) => NAR((s) => CAP(t.split("{n}").join(MT(id)(s) ? NM2[id
 const N_DERBY = R3("nathan"), N_LOST_ROWAN = AND(R3("nathan"), WON("placement_r3")), N_BEAT_ROWAN = AND(R3("nathan"), NOT(WON("placement_r3")));
 const N_RANK = (s) => N_BEAT_ROWAN(s) ? 110 : ((STORY.orBoard && STORY.orBoard.rank(s, "nathan")) || (s.vars["ladder"] === 120 ? 121 : 120));   // Tafel von Tag 2 (50-orientation.js)
 const P_NATHAN = [
+  // Commodore (Quest „Under the Bunk“, 71-q-inya.js): Nathan hat donnerstags
+  { when: (s) => !!(STORY.quest && STORY.quest.done(s, "inya")), t: `"Thursday's MY Commodore day! I'm teaching him a trick. So far the trick is sitting. He's AMAZING at sitting, Rowan!"` },
   { when: UPK(), t: (s) => `"ROWAN! ${CAP(UP(s).t)}! I'm telling EVERYONE! I've told four people already and one of them was a gull!"` },
   { when: (s) => MORN(s) && KNOWS(s, "baylee_1"), t: `"Baylee's been up since four-thirty. He fixed something. He won't say what." Suspicious. "I think it was me."` },
   { when: LADDER, t: (s) => `"You're at ${LADDER(s)}! Ranked counts! Every game! I played four yesterday and lost three, but the fourth was AMAZING!"` },
@@ -608,6 +610,8 @@ TALK("nathan", "tod", [
 // Bilanz: 2–1 (Runde 3 gegen Freya, „girl with a book“), gegen Rowan in Runde 3: 2–1 bzw. 3–0.
 const B_DERBY = R3("baylee"), B_LOST_ROWAN = AND(R3("baylee"), WON("placement_r3")), B_BEAT_ROWAN = AND(R3("baylee"), NOT(WON("placement_r3")));
 const P_BAYLEE = [
+  // Das Dach über Commodores Auslauf (Quest „Under the Bunk“, 71-q-inya.js)
+  { when: (s) => !!(STORY.quest && STORY.quest.done(s, "inya")), t: `"Roof's dry." A pause. "Rabbit's dry."` },
   { when: UPK(), t: (s) => `"${CAP(UP(s).t)}." A long pause. "Thought you'd want to know."` },
   { when: (s) => s.minutes >= 480 && s.minutes < 840, t: `"Greenhouse, mornings. Seedlings want pricking out." A pause. "Trixie talks to 'em. I don't. They grow either way."` },
   { when: AFTN, t: `"Hot." A long look at the sky. "Rain'd be nice." Another look. "Won't, though. Sky's wrong for it."` },

@@ -122,8 +122,9 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:2902` (11 Zeilen):
+`93-talk-g1.js:2906` (12 Zeilen):
 
+- [(s) => !!(STORY.quest && STORY.quest.done(s, "inya"))] \"Quick thing. The rota behind Mama's. Somebody swapped Wednesday and Thursday in pencil and didn't initial it.\" A small sideways look. \"I've initialed it fo…
 - [UPK()] \"Quick thing — … .\" Eyes down. \"I'm only telling you because telling's free.\"
 - [(s) => s.minutes >= 420 && s.minutes < 660] \"Job board's open eight till eleven. The good slips go in the first ten minutes. After that it's glass-washing.\"
 - [immer] \"A rank's worth nothing on its own. A rank with the Freshman Cup on the end of it is worth four hundred SC.\" A small sideways look. \"I've done the sums.\"

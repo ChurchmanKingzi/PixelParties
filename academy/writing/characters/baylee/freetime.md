@@ -126,8 +126,9 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:610` (10 Zeilen):
+`93-talk-g2.js:612` (11 Zeilen):
 
+- [(s) => !!(STORY.quest && STORY.quest.done(s, "inya"))] )), t: ` … A pause.
 - [UPK()] "…." A long pause. "Thought you'd want to know."
 - [(s) => s.minutes >= 480 && s.minutes < 840] "Greenhouse, mornings. Seedlings want pricking out." A pause. "Trixie talks to 'em. I don't. They grow either way."
 - [AFTN] "Hot." A long look at the sky. "Rain'd be nice." Another look. "Won't, though. Sky's wrong for it."

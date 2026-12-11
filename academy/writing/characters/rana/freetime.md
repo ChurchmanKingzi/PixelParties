@@ -121,8 +121,9 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:3439` (8 Zeilen):
+`93-talk-g1.js:3445` (9 Zeilen):
 
+- [(s) => !!(STORY.quest && STORY.quest.done(s, "inya"))] \"Tuesday's mine. The rabbit. He doesn't talk, and he doesn't ask for deck advice.\" A pause. \"Best one on the row.\"
 - [UPK()] + CAP(UP(s).t) + … Flat. \"Don't make me say it twice.\"
 - [(s) => s.minutes >= 420 && s.minutes < 660] \"Terraces before eleven. Nobody's up there. Best tables on the island are the ones nobody's sitting at.\"
 - [immer] \"Twenty places up from you there's somebody coasting. Find him. Beat him. Don't tell me about it.\"
