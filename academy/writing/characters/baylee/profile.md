@@ -119,7 +119,7 @@ Baylee ist das mittlere von fünf Kindern auf einer Milchfarm „north of everyt
 - **Mama Odalys:** Er repariert ihre Stufen und Läden, sie füttert ihn für drei.
 - **Silas:** Grundstücksjobs; ein Vormittag ohne Wort ist für beide ein guter.
 - **Hedda:** war wegen der Kühe verärgert, dann nannte er ihr die Namen. Sie zählen manchmal morgens Vögel.
-- **Branden:** hat ihn zweimal fair geschlagen; Baylee nimmt das ernst.
+- **Branden:** hat ihn zweimal fair geschlagen; Baylee nimmt das ernst. Am Freitagsfeuer (Brandens Quest, `q_branden_fire`) sitzt er auf dem nächsten Stamm und bringt ihn um sieben langsam den Hügel hinauf; Branden nimmt seine Hand, ohne zu widersprechen.
 - **Trixie, Maisie, Sammy, Keoni, Rafa:** kleine, wortlose Arbeitsfreundschaften (s. GEN-Block).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
@@ -127,7 +127,7 @@ Baylee ist das mittlere von fünf Kindern auf einer Milchfarm „north of everyt
 
 **Stammdaten (Bibel):** 20 J. · **männlich (he/him)** · CP · commons B7 · Deck „Big Stomp! (Gigantisaurs)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (107)
+### Auftritte in erzählten Szenen (108)
 
 - Tag 1 08:00 · `ferry_prologue` (spine/mandatory, 11 Zeilen) — Rowan wacht um acht Uhr an der Bugreling der Fähre auf, sieht Caldera Key auftauchen und erinnert sich an Laundromat, Online-Ladder, Wildcard-Sieg, Preisdeck u…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 13 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -151,7 +151,7 @@ Baylee ist das mittlere von fünf Kindern auf einer Milchfarm „north of everyt
 - Tag 11–69 20:20 · `q_baylee_calf` (side/skippable, 4 Zeilen) — Um zwanzig nach acht reißt eine Bö die Vorderhürde vom Pferch, und Lyta steht bockend im Hof. Rowan schickt Baylee an ein Gatter (Brunnen, Karren oder Steg; Ba…
 - Tag 12–77 19:00 · `q_baylee_read` (side/skippable, 5 Zeilen) — Abends auf der Veranda von sieben hält Baylee eine Gigantisaur Chimera unter die Lampe: „Long one.“ Er rückt auf der Stufe, die Karte zwischen beiden. Rowan li…
 - Tag 16 19:00 · `cup_practice` (side/optional, 4 Zeilen) — Nach der Anmeldung testet die ganze Klasse auf den Terraces: Rowan spielt ein echtes Testduell gegen Inya, Baylee, Noor, Sunny oder Ashton und schaut danach je…
-- Kurzauftritte (1–2 Zeilen): `meet_jessica`, `meet_ashton`, `meet_victoria`, `meet_cas`, `meet_sunny`, `meet_marit`, `ferry_freddie`, `meet_rafa`, `ferry_abel`, `meet_rana`, `meet_teobalt`, `meet_hedda`, `meet_freya`, `meet_trixie`, `meet_maisie`, `meet_fiona`, `meet_leona`, `meet_sammy`, `meet_tobias`, `meet_dmitri`, `pl_r1_watch`, `pl_r2_watch`, `pl_r3_opponents`, `deck_rail`, `deck_collars`, `deck_lighthouse`, `deck_seasick`, `lounge_plate`, `lounge_watch`, `lounge_galley`, `lounge_benches`, `lounge_binder`, `inya_rematch`, `stern_wake`, `stern_cage`, `bridge_overlook`, `bridge_chart`, `bridge_binoculars`, `bridge_list`, `meet_ed`, `meet_viktor`, `meet_mikoto`, `meet_branden`, `meet_eberhart`, `meet_gideon`, `meet_tomi`, `meet_anni`, `table_challenge_gideon`, `inya_rolls`, `ferry_pippa_georgie`, `meet_magnus`, `meet_noor`, `meet_livvie`, `meet_junho`, `meet_eloise`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_umbra`, `or_lunch_tables`, `tf_notice`, `or_tour_commons_talks`, `umb_rollcall`, `bf_figures`, `bf_light`, `bf_dance`, `bf_shell`, `bf_round`, `tf_choice`, `q_mikoto_asks`, `freya_open`, `q_sunny_start`, `q_sunny_lesson`, `q_inya_rounds`, `q_baylee_steps`, `q_inya_hutch`, `q_sunny_train`, `cup_watch`, `cup_r2`, `sunny_cove`, `lilia_recruit`, `umb_storm`, `sleep`, `bedtime`
+- Kurzauftritte (1–2 Zeilen): `meet_jessica`, `meet_ashton`, `meet_victoria`, `meet_cas`, `meet_sunny`, `meet_marit`, `ferry_freddie`, `meet_rafa`, `ferry_abel`, `meet_rana`, `meet_teobalt`, `meet_hedda`, `meet_freya`, `meet_trixie`, `meet_maisie`, `meet_fiona`, `meet_leona`, `meet_sammy`, `meet_tobias`, `meet_dmitri`, `pl_r1_watch`, `pl_r2_watch`, `pl_r3_opponents`, `deck_rail`, `deck_collars`, `deck_lighthouse`, `deck_seasick`, `lounge_plate`, `lounge_watch`, `lounge_galley`, `lounge_benches`, `lounge_binder`, `inya_rematch`, `stern_wake`, `stern_cage`, `bridge_overlook`, `bridge_chart`, `bridge_binoculars`, `bridge_list`, `meet_ed`, `meet_viktor`, `meet_mikoto`, `meet_branden`, `meet_eberhart`, `meet_gideon`, `meet_tomi`, `meet_anni`, `table_challenge_gideon`, `inya_rolls`, `ferry_pippa_georgie`, `meet_magnus`, `meet_noor`, `meet_livvie`, `meet_junho`, `meet_eloise`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_umbra`, `or_lunch_tables`, `tf_notice`, `or_tour_commons_talks`, `umb_rollcall`, `bf_figures`, `bf_light`, `bf_dance`, `bf_shell`, `bf_round`, `tf_choice`, `q_mikoto_asks`, `freya_open`, `q_sunny_start`, `q_sunny_lesson`, `q_inya_rounds`, `q_baylee_steps`, `q_branden_fire`, `q_inya_hutch`, `q_sunny_train`, `cup_watch`, `cup_r2`, `sunny_cove`, `lilia_recruit`, `umb_storm`, `sleep`, `bedtime`
 
 ### Kennenlernen (`met_baylee`)
 

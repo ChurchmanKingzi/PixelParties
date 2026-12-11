@@ -175,11 +175,14 @@ Hektisch, frech und laut, voller kursiver Betonungen und „technically“; unte
 **Figuren (Anzahl Redezeilen):** branden (133), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `branden_prank_buddy` → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `branden_scolded` → `q_branden_game2` (Tag 9–74, „Under Sixteen II – Sieben, und „It's TIMING.““)
+- `branden_prank_buddy` → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `q_branden_plan` (Tag 10–90, „Under Sixteen III – The Six O'Clock Ding“), Logik in 71-q-branden.js
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - weiß `branden_4` („He has asked Georgie for a game at every nationals since he was eight…“) → `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), Freetime branden
+- `beat_branden` → `q_branden_start` (Tag 8–60, „Under Sixteen I – Der Brief (bis Zug acht)“)
 - `branden_gave_booster` → Logik in 93-talk-g4.js
 - `branden_gift_refused` → Logik in 93-talk-g4.js
-- `branden_marshmallow_pact` → Freetime branden
+- weiß `branden_5` („Next year he is too old for the ten-and-under category and has to pla…“) → `q_branden_start` (Tag 8–60, „Under Sixteen I – Der Brief (bis Zug acht)“)
+- `branden_marshmallow_pact` → `q_branden_fire` (Tag 12–128, „Under Sixteen V – Marshmallows, zuerst angesehen“), Freetime branden
 - `branden_nemesis` → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), Freetime branden
 <!-- GEN:END -->

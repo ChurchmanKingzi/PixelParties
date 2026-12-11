@@ -931,6 +931,8 @@ SMALL.anni = [
   SM((s) => s.day < 8, AN(`"Twenty places either way. I have drawn both lines in my book." The pen clicks. "I have not yet stepped over either of them. Nobody has asked me to."`)),
   SM((s) => s.day >= 8, AN(`"Four places up on the printed sheet. I have underlined it once." A pause. "Twice would be vanity."`)),
   SM(AT_("georgie"), AN((s) => `"Miss Santa is ` + WHERE(s, "georgie") + `, if you were looking for her. She usually is, at this hour."`)),
+  // Rückwirkend zur Quest „Under Sixteen“ (71-q-branden-ding.js): Annis Werktagsrunde durch die Rare Hall
+  SM((s) => s.day >= 8 && (s.day - 1) % 7 < 5, AN(`"On weekdays at five I read the noticeboards in the Rare Hall. All of them, in order." The pen clicks. "Somebody pins a notice upside down at least once a week. It is never the same somebody."`), LEARN("anni_x_noticeboard_round")),
   SM(D2_, AN(`"The Battle Team practices in the Great Arena on weekdays, from three until six. The stands are open." Precisely. "Spectators may not use flash. It is on the notice by the doors. I have read the notice."`))
 ];
 TALK("anni", "post_placement", {
@@ -2165,7 +2167,10 @@ SMALL.branden = [
   SM(PRE_, BR((s) => `"The Battle Team trains in the big arena with the BANNERS. The stands are just OPEN. Anybody can go in!" ` + `"` + BTNEXT(s) + `. I'm going to be on it when I'm eleven."`)),
   SM((s) => s.day >= 3 && KNOWS(s, "branden_x_outdoor_club"), BR(`"The Outdoor Club STILL hasn't said if you can toast a marshmallow on the volcano." Darkly. "That means yes. If it meant no they'd say."`)),
   SM((s) => s.minutes < 720, BR(`"New rule: no talking to me before breakfast. It's MY rule. I made it this morning." A beat. "You can talk to me. It's a rule with exceptions."`)),
-  SM(D2_, BR(`"I challenged a FOURTH-YEAR. He said 'aren't you a bit small?' and then he LOST." Glowing. "Small is a STRATEGY."`))
+  SM(D2_, BR(`"I challenged a FOURTH-YEAR. He said 'aren't you a bit small?' and then he LOST." Glowing. "Small is a STRATEGY."`)),
+  // Rückwirkend zur Quest „Under Sixteen“ (71-q-branden.js): Küchenwecker, Zugzettel
+  SM((s) => s.day >= 8, BR(`"I've got FOUR kitchen timers. A hen, a tomato, a rocket and an egg." Proudly. "I time EVERYTHING. Breakfast. Teeth. Thandi. Thandi's the hardest."`), LEARN("branden_x_timers")),
+  SM((s) => s.day >= 8, BR(`"I write down the turn I win on. Every game. In capitals." He shows you a sleeve full of folded paper. "If it goes DOWN, that's improving. If it goes up, that's a bad day."`), LEARN("branden_x_turn_notes"))
 ];
 TALK("branden", "evening1", {
   main: [
