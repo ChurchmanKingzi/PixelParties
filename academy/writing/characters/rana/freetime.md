@@ -121,7 +121,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:3445` (9 Zeilen):
+`93-talk-g1.js:3446` (9 Zeilen):
 
 - [(s) => !!(STORY.quest && STORY.quest.done(s, "inya"))] \"Tuesday's mine. The rabbit. He doesn't talk, and he doesn't ask for deck advice.\" A pause. \"Best one on the row.\"
 - [UPK()] + CAP(UP(s).t) + … Flat. \"Don't make me say it twice.\"

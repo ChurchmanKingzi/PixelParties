@@ -755,7 +755,7 @@ scene("rl_finale", { steps: [
   SHOW("petra", 1),
   N((s) => (met(s, "petra") ? "Petra" : "The clerk with the braid crown") + " closes the register, squares it, and takes a flat cardboard box from under the board."),
   { when: (s) => !s.flags.pass_got, say: "petra", alias: DA().petra, text: "\"And from the council, for every first-year who came home: an Island Pass. It is free, it is official, and it is the only document on Caldera Key that anyone enjoys carrying.\"" },
-  { when: (s) => !s.flags.pass_got && !met(s, "petra"), say: "petra", alias: DA().petra, text: "\"Petra Nyqvist, town clerk. I keep the register of every place on this island. Every place has a stamp, and every stamp has a booth.\"" },
+  { when: (s) => !s.flags.pass_got && !met(s, "petra"), say: "petra", alias: DA().petra, text: "\"Petra Nyqvist, town clerk. I keep the register of every place on this island. Every corner of it has a stamp, and every stamp has a booth.\"" },
   X((s) => !s.flags.pass_got, MET("petra", "Petra Nyqvist")),
   { when: (s) => !s.flags.pass_got, text: "She hands you a slim booklet folded from a misprinted card sheet, rows of Treasure Chest cut clean through the middle. Your name is already on it, in ink, spelled right." },
   { when: (s) => !s.flags.pass_got, say: "petra", alias: DA().petra, text: "\"The cover gets a Hero. Every pass has one. Which Hero goes on yours?\"" },

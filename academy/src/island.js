@@ -25,15 +25,23 @@
     // Namen; eigene Farben aus der Spielpalette (ART_PAL), keine Verläufe
     i_pairscreen: ['kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk', 'kLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLk', 'kFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFk', 'kFFkkkkkkkkkkkkkkkkkkkkkkkkkkFFk', 'kFFksssssssssssssssssssssssskFFk', 'kFFkSyyyySyyySSySyySSYYSSSSSkFFk', 'kFFksyyyysyyssyssyyssYsssssskFFk', 'kFFkSSSSSSSSSSSSSSSSSSSSSSSSkFFk', 'kFFksrsccssscsssCCCCCssssssskFFk', 'kFFkSSSccSSScSvSSCCCCSSSSSSSkFFk', 'kFFksssssssssssssssssssssssskFFk', 'kFFkSgScSccccSSSSCCCSSSSSSSSkFFk', 'kFFksssssssccsvsCCsCsssssssskFFk', 'kFFkSSSSSSSSSSSSSSSSSSSSSSSSkFFk', 'kFFksgscccccsssCCCCCsssssssskFFk', 'kFFkSSScScScSvSSCSCCSSSSSSSSkFFk', 'kFFksssssssssssssssssssssssskFFk', 'kFFkSrScccScSSSCCCSCSSSSSSSSkFFk', 'kFFksssccccssvssCssCsssssssskFFk', 'kFFkkkkkkkkkkkkkkkkkkkkkkkkkkFFk', 'kFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFk', 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk', '..DDDDkkDDDDDDDDDDDDDDDDkkDDDD..', '......kk................kk......', '................................'],
     i_cratetarp: ['.kkkkkkkkkkkkkk.', 'ktttttctttnnNnnk', 'ktttttctttnnNnnk', 'kttBttctttnnNnnk', 'ktttBtctttnnNnnk', 'ktttttctttnnNnnk', 'ktttttcttttttttk', 'ktttttcttBtttttk', 'ktttttctttttBttk', 'kcccccccccccccck', 'ktttttcttttttttk', 'kttBttcttttBtttk', 'ktttttcttttttttk', 'kBBBBBBBBBBBBBBk', '.kkkkkkkkkkkkkk.'],
+    // Bungalow 7 nach dem Kanon (13-13-ferry-docks.js): Fenster mit türkisen Läden über Rowans/Nathans Bett, das zurückgelassene
+    // Surfbrett am Schrank, ein paar Spielkarten auf den Dielen
+    i_win_teal: ["kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", "kllllkknnnnnnnnnnnnnnnnnnnnkkllllk", "kttttkknBBBBBBBBNNBBBBBBBBnkkttttk", "kttttkknBbbbbbbbNNBbbbbbblnkkttttk", "kllllkknBbbbbbblNNBbbbbbllnkkllllk", "kttttkknBbbbbbllNNBbbbbllbnkkttttk", "kttttkknBbbbbllbNNBbbbllbbnkkttttk", "kllllkknBbbbllbbNNBbbllbbbnkkllllk", "kttttkknBbbllbbbNNBbllbbbbnkkttttk", "kttttkknBbllbbbbNNBllbbbbbnkkttttk", "kllllkknBllbbbbbNNBlbbbbbbnkkllllk", "kttttkknBlbbbbbbNNBbbbbbbbnkkttttk", "kttttkknBbbbbbbbNNBbbbbbblnkkttttk", "kllllkknNNNNNNNNNNNNNNNNNNnkkllllk", "kttttkknBbbbbbllNNBbbbbllbnkkttttk", "kttttkknBbbbbllbNNBbbbllbbnkkttttk", "kllllkknBbbbllbbNNBbbllbbbnkkllllk", "kttttkknBbbllbbbNNBbllbbbbnkkttttk", "kttttkknBbllbbbbNNBllbbbbbnkkttttk", "kllllkknBllbbbbbNNBlbbbbbbnkkllllk", "kttttkknBlbbbbbbNNBbbbbbbbnkkttttk", "kttttkknBbbbbbbbNNBbbbbbblnkkttttk", "kllllkknBbbbbbblNNBbbbbbllnkkllllk", "kttttkknBbbbbbllNNBbbbbllbnkkttttk", "kttttkknBbbbbllbNNBbbbllbbnkkttttk", "kllllkknnnnnnnnnnnnnnnnnnnnkkllllk", "kttttkknNNNNNNNNNNNNNNNNNNnkkttttk", "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"],
+    i_surfboard: ["...kkkk...", "..kwwwwk..", ".kwwwwwgk.", ".kwwrrwgk.", "kwwwrrwwgk", "kwwwrrwwgk", "kwwwrrwwgk", "kwwwrrwwgk", "kwwwrrwwgk", "kwwwrrwwgk", "kwwwrrwwgk", "kwwwrrwwgk", "kwwwrrwwgk", "kwwwrrwwgk", "kwwwrrwwgk", "kwwwrrwwgk", "kwwwrrwwgk", "kwwwrrwwgk", "kwwwrrwwgk", "kwwwrrwwgk", "kwwwrrwwgk", ".kwwrrwgk.", ".kwwrrwgk.", ".kwwwwwgk.", "..kwwwgk..", "..kwwwgk..", "...kkkk...", "....kk...."],
+    i_cards_floor: ["......kkkkk.......", "......kwwwk..kkkkk", "kkkkk.kwkwk..kwwwk", "kwwwk.kwwwk..kwwwk", "kwwwk.kwkwk..kwrwk", "kwrwk.kwwwk..kwwwk", "kwwwk.kkkkk..kwwwk", "kwwwk........kkkkk", "kkkkk............."],
   };
   // Sprites mit eigener Farbtabelle (sonst PAL). i_pairscreen: nur Farben aus data/palette.json des Spiels.
   const ART_PAL = { i_pairscreen: { k: '#12101f', L: '#59606e', F: '#3e3e51', D: '#282834', S: '#00213f', s: '#14285a', y: '#ffd066', Y: '#c79e05',
     c: '#b3e8f9', C: '#399edf', r: '#e94e53', g: '#4bcd7c', v: '#7e7d9b' } };
   // name -> [Zellen breit, Zellen tief, flach?]   (Fußabdruck wie in world.json: ometa[4], ometa[5]; flach = ometa[6], wie die Punktetafel)
-  const FOOT = { i_pairscreen: [0, 0, 1], i_washer: [1, 1], i_dryer: [1, 1], i_basket: [1, 1], i_ironing: [2, 1], i_pans: [0, 0], i_garlic: [0, 0], i_helm: [1, 1], i_charttable: [2, 1], i_cratetarp: [1, 1] };
+  const FOOT = { i_pairscreen: [0, 0, 1], i_washer: [1, 1], i_dryer: [1, 1], i_basket: [1, 1], i_ironing: [2, 1], i_pans: [0, 0], i_garlic: [0, 0], i_helm: [1, 1], i_charttable: [2, 1], i_cratetarp: [1, 1], i_win_teal: [0, 0], i_surfboard: [1, 1], i_cards_floor: [1, 1, 1] };
   const LOOK = {
     i_washer: 'A washing machine with a chalked rota on its lid. Somebody has written BUNGALOW 5: YOUR SOCKS ARE STILL IN HERE.',
     i_dryer: 'A tumble dryer, warm to the touch. It thumps like a slow heart.',
+    i_surfboard: 'A surfboard with somebody else\'s wax on it. It was here before any of you, and nobody has claimed it.',
+    i_cards_floor: 'A few playing cards on the floorboards, face up. Nobody in this bungalow admits to them.',
+    i_win_teal: 'Teal shutters, and the sea in the window.',
     i_basket: 'A basket of somebody else\'s washing, folded better than you would have expected.',
     i_ironing: 'An ironing board. The iron is cold. Your hands know exactly what to do with it.',
     i_pans: 'Dented pans on a rail, each one blacker than the last.',
@@ -106,17 +114,19 @@
   // Fenster mit Läden, darunter Schreibtisch und Hocker.
   function bungalow7(D) {
     return room(D, 17, 11, 'wood', 'f_wood', 7, R => {
-      // Möbel in Figurengröße (Betten 24 px breit, Kopfende an der Wand); die Zellen der Betten sind dieselben wie zuvor.
-      R.hang('i_poster2', 2, 2); R.hang('i_poster1', 4, 2); R.hang('i_painting1', 15, 2);
-      R.putl('i_bed_blue', 1, 5); R.putl('i_nightstand', 2, 4); R.putl('i_bed_red', 3, 5);
+      // NUR was der Kanon nennt (Spielgestalter 8.12.2026: „nur Gegenstände, die kanonisch Rowan, Nathan und Baylee gehören“;
+      // 13-13-ferry-docks.js, Ankunft): zwei Eisenbetten nebeneinander an der linken Wand (blau Baylee, rot daneben), je eine Truhe
+      // davor, das Plakat mit dem goldenen Pokal über den linken Betten; das dritte Bett (türkis) allein an der rechten Wand unter dem
+      // Fenster mit türkisen Läden, Schreibtisch und Hocker darunter; Schrank und hoher Spiegel an der Rückwand, das zurückgelassene
+      // Surfbrett daran gelehnt, ein paar Spielkarten auf den Dielen. Keine Pflanzen, Teppiche, Lampen, Sitzsäcke, Instrumente oder
+      // Koffer: Wer etwas hereinbringt, tut es mit Dialog, und erst dann kommt es hierher.
+      R.hang('i_poster2', 2, 2);
+      R.putl('i_bed_blue', 1, 5); R.putl('i_bed_red', 3, 5);
       R.putl('i_chest', 1, 6); R.putl('i_chest', 3, 6);
-      R.putl('i_xbookpile_red', 5, 3); R.putl('i_wardrobe', 6, 3); R.putl('i_mirror', 8, 3); R.putl('i_xguitar_red', 9, 3);
-      R.hang('i_window_curtain', 11, 2); R.putl('i_desk', 10, 3); R.putl('i_ychair_n', 11, 4, false);
-      R.putl('i_xplant_ficus', 12, 3); R.putl('i_nightstand', 13, 4);
-      R.putl('i_bed_teal', 14, 5); R.putl('i_chest', 14, 6); R.putl('i_xlampt_cream', 15, 4);
-      // die Mitte: ein Läufer, Sitzsack und Wäschekorb, Schuhe neben der Tür
-      R.putl('i_rug_blue', 5, 8, false);
-      R.putl('i_xlaundry_blue', 1, 9); R.putl('i_xsuitcase_red', 15, 9); R.putl('i_ybean_teal', 12, 7); R.putl('i_xbookpile_blue', 13, 7); R.putl('i_ybean_blue', 14, 8); R.putl('i_shoes', 10, 9, false);
+      R.putl('i_surfboard', 5, 3); R.putl('i_wardrobe', 6, 3); R.putl('i_mirror', 8, 3);
+      R.hang('i_win_teal', 13, 2); R.putl('i_desk', 11, 3); R.putl('i_ystool_wood', 12, 4, false);
+      R.putl('i_bed_teal', 14, 5); R.putl('i_chest', 14, 6);
+      R.putl('i_cards_floor', 8, 7, false);
     });
   }
   // Das Steuerhaus der Fähre (hinter der Tür auf dem Deckshaus): Fenster nach vorn, das Rad in der Mitte auf dem roten Läufer,
@@ -186,6 +196,67 @@
       if (changed) m.terr = TR;
     }
   }
+  // Möbel nie in der Seitenwand (Spielgestalter 8.12.2026: „Hier steht ein Bett teilweise in der Wand … kommt wohl auch auf anderen
+  // Maps vor“). Die Raumbauer (tools/mapgen/rooms.py, room-builder.js) setzen jedes Stück mittig auf seine Zelle; was breiter ist als
+  // die Zelle (Betten 24 px, Sofas, Scheinwerfer …) ragt an der Seitenwand mit seinen deckenden Spalten über den Boden hinaus, und die
+  // Wandkrone ist eine glatte Fläche, auf der jedes Pixel auffällt (vorher 947 Stücke in 259 Räumen, meist 3–5 px). Hier rückt jedes
+  // stehende Stück in Innenräumen um ganze Pixel zurück auf den Boden seiner Reihen (gemessen an den Seitenprofilen world.json › side,
+  // je Höhenband die deckenden Spalten; ohne Profil das Bildrechteck), höchstens 16 px; wo es breiter ist als der Boden, mittig.
+  // Was unmittelbar davor auf derselben Achse steht (Truhe am Fußende), rückt um dasselbe Stück mit. Nachbarn auf derselben
+  // Grundlinie, die es dadurch stärker überdeckt als vorher, rücken in dieselbe Richtung mit, soweit ihre
+  // eigenen Wände es erlauben. Gesperrte Zellen bleiben, wie sie sind (nur das Bild rückt). Karten mit Zuständen (map-states.js,
+  // Objekte werden dort über ihre Lage erkannt) bleiben unberührt. Abschalten zum Vergleich: window.__ppNoWallFit = true.
+  function fitWalls(D) {
+    if (window.__ppNoWallFit || !D.decoIdx) return;
+    const inv = {}; for (const [k, v] of Object.entries(D.decoIdx)) inv[v] = k;
+    const SIDE = D.side || {}, T = 16, MAX = 16;
+    const deco16 = (m) => {
+      if (typeof m.deco !== 'string') return m.deco;
+      const u = bytes(m.deco); if (u.length !== m.w * m.h * 2) return null;
+      const dv = new DataView(u.buffer, u.byteOffset, u.length), a = new Uint16Array(m.w * m.h); for (let i = 0; i < a.length; i++) a[i] = dv.getUint16(i * 2, true); return a;
+    };
+    const bands = (n, md) => { const s = SIDE[n], out = []; for (let i = 0; i < 6; i++) { const y0 = Math.floor(i * md[3] / 6), y1 = Math.floor((i + 1) * md[3] / 6) - 1; if (y1 < y0) continue;
+      if (s) { if (s[i * 2] >= 0) out.push([y0, y1, s[i * 2], s[i * 2 + 1]]); } else out.push([y0, y1, 0, md[2] - 1]); } return out; };
+    for (const m of Object.values(D.maps)) {
+      if (!m || !m.inside || !Array.isArray(m.objs) || !m.deco || m.states) continue;
+      const dc = deco16(m); if (!dc || dc.length < m.w * m.h) continue;
+      const W = m.w, H = m.h, fl = (x, y) => x >= 0 && y >= 0 && x < W && y < H && /^f_/.test(inv[dc[y * W + x]] || '');
+      // Spielraum eines Stücks an seiner Lage x: [wie weit nach links, wie weit nach rechts] ohne Wand; null = es steht nicht auf Boden
+      const room = (P, x) => { const ax = Math.floor(x / T), fy = Math.floor((P.o[2] - 1) / T); if (!fl(ax, fy)) return null;
+        let lo = -1e9, hi = 1e9;
+        for (const [y0, y1, l, r] of P.b) for (let cy = Math.floor((P.o[2] - P.md[3] + y0) / T); cy <= Math.floor((P.o[2] - P.md[3] + y1) / T); cy++) {
+          if (!fl(ax, cy)) continue;
+          let lx = ax; while (fl(lx - 1, cy)) lx--; let rx = ax; while (fl(rx + 1, cy)) rx++;
+          const left = x - P.md[8]; lo = Math.max(lo, lx * T - (left + l)); hi = Math.min(hi, (rx * T + T - 1) - (left + r));
+        }
+        return [lo, hi]; };   // lo > 0: ragt links in die Wand (so weit nach rechts muss es); hi < 0: rechts
+      const P = [];
+      for (const o of m.objs) { const n = D.names[o[0]], md = D.ometa[o[0]]; if (!n || !md || md[6] || /^i_rug|^i_mat/.test(n)) continue; P.push({ o, n, md, b: bands(n, md), x0: o[1], k: P.length }); }
+      const ov = (a, b) => { const ta = a.o[2] - a.md[3], tb = b.o[2] - b.md[3]; let c = 0;
+        for (const [ay0, ay1, al, ar] of a.b) for (const [by0, by1, bl, br] of b.b) { if (Math.min(ta + ay1, tb + by1) < Math.max(ta + ay0, tb + by0)) continue;
+          c = Math.max(c, Math.min(a.o[1] - a.md[8] + ar, b.o[1] - b.md[8] + br) - Math.max(a.o[1] - a.md[8] + al, b.o[1] - b.md[8] + bl) + 1); } return c; };
+      const base = new Map(); for (const q of P) { if (!base.has(q.o[2])) base.set(q.o[2], []); base.get(q.o[2]).push(q); }
+      const before = new Map(); for (const g of base.values()) for (const a of g) for (const b of g) if (a !== b) before.set(a.k + '|' + b.k, ov(a, b));
+      const lim = (q) => { const r = room(q, q.o[1]); if (!r) return null; return [Math.max(-MAX, q.x0 - q.o[1] - MAX, Math.min(0, r[0])), Math.min(MAX, q.x0 - q.o[1] + MAX, Math.max(0, r[1]))]; };
+      for (const q of P) { const r = room(q, q.o[1]); if (!r) continue; const [lo, hi] = r; let d = 0;
+        if (lo > 0 && hi < 0) d = Math.round((lo + hi) / 2); else if (lo > 0) d = lo; else if (hi < 0) d = hi; else continue;
+        q.o[1] += Math.max(-MAX, Math.min(MAX, d)); }
+      // was unmittelbar davor auf derselben Achse steht (Truhe am Fußende des Betts, Stuhl vor dem Pult), rückt mit
+      for (const q of P) { const d = q.o[1] - q.x0; if (!d) continue;
+        for (const p of P) { if (p === q || p.o[1] !== p.x0 || p.x0 !== q.x0 || p.o[2] <= q.o[2] || p.o[2] - q.o[2] > 2 * T) continue;
+          const L = lim(p); if (L) p.o[1] += Math.max(L[0], Math.min(L[1], d)); } }
+      // Nachbarn mitnehmen (je Grundlinie, nach x sortiert, einige Durchgänge)
+      for (const g of base.values()) {
+        if (g.length < 2) continue;
+        for (let pass = 0; pass < 6; pass++) { let moved = false; g.sort((a, b) => a.o[1] - b.o[1]);
+          for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) {
+            const a = g[i], b = g[j], was = before.get(a.k + '|' + b.k); const need = ov(a, b) - Math.max(1, was == null ? 0 : was); if (need <= 0) continue;
+            const mover = a.o[1] !== a.x0 && b.o[1] === b.x0 ? b : b.o[1] !== b.x0 && a.o[1] === a.x0 ? a : null; if (!mover) continue;
+            const L = lim(mover); if (!L) continue; const d = mover === b ? Math.min(need, L[1]) : -Math.min(need, -L[0]); if (d) { mover.o[1] += d; moved = true; } }
+          if (!moved) break; }
+      }
+    }
+  }
   // Dinge, die das Gelände nicht selbst sperrt, durch die man aber nicht laufen soll (Volleyballnetz, Schild, Bänke, Boote an Land):
   // ihre Fußzeile wird gesperrt.
   function blockObjs(D) {
@@ -251,6 +322,7 @@
     try { fixEdges(D); } catch (e) { console.warn('fixEdges', e); }
     try { removeObjs(D); } catch (e) { console.warn('removeObjs', e); }
     try { blockObjs(D); } catch (e) { console.warn('blockObjs', e); }
+    try { fitWalls(D); } catch (e) { console.warn('fitWalls', e); }
     const md = D.ometa[iDH], ms = D.ometa[iST], img = imgOf(md), imgS = imgOf(ms); if (!img || !imgS) return D;
     const dl = dhO[1] - md[8], dt = dhO[2] - md[3], sl = stO[1] - ms[8], st = stO[2] - ms[3];
     const RAIL = 213, G0 = 43, G1 = 65;            // Zeile der Dachreling (Bildzeile), Spalten des Treppenschachts in der Front

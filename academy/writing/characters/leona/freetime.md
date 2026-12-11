@@ -127,7 +127,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:5046` (9 Zeilen):
+`93-talk-g1.js:5047` (9 Zeilen):
 
 - [(s) => !!s.flags["leona_e1_done"]] leona_e1_done … \"Rowan.\" She says it first this time, before you can. That seems to be the point.
 - [UPK()] + CAP(UP(s).t) + … Mild. \"I thought you'd want to know. People usually do, afterwards.\"

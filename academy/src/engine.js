@@ -1058,6 +1058,13 @@
         g.drawImage(gCur, (k % COLS) * T, Math.floor(k / COLS) * T, T, T, x * T - cam.x, y * T - cam.y, T, T);
       }
     }
+    // Neben einem Möbelstück in Innenräumen (Spielgestalter 8.12.2026, Sitzsack: „schlechtes Layering“): Viele Stücke sind breiter
+    // als ihre Stellfläche (Sitzsack 24 px auf einer Zelle, Betten, Sofas) und ragen ein paar Pixel in die Nachbarzelle. Wer dort steht,
+    // in einer Zeile der Stellfläche, steht NEBEN dem Stück, nicht dahinter: Die Figur wird nach ihm gemalt. Draußen (Bäume, Häuser mit
+    // schräger Front, Trommel) bleibt alles bei frontY.
+    const beside = (o, m, f) => { if (!A.inside || m[9] != null || DRUM[o[0]]) return false;
+      const fw = Math.max(1, m[4]), fd = Math.max(1, m[5]), xl = Math.floor(o[1] / T) - ((fw - 1) >> 1), row = Math.floor((o[2] - 1) / T), fx = Math.floor(f.x / T), fy = Math.floor(f.y / T);
+      return fy <= row && fy > row - fd && (fx < xl || fx >= xl + fw); };
     const frontY = (o, px) => { const d = DRUM[o[0]]; if (d) { const u = (px - o[1]) / d[1]; return Math.abs(u) >= 1 ? -1e9 : o[2] - OMf(o[0])[3] + d[0] + d[3] + d[2] * Math.sqrt(1 - u * u); }   // Trommel: vordere Ellipse
       const m = OMf(o[0]); return m[9] == null ? o[2] : o[2] - Math.min(m[10], Math.abs(px - (o[1] + m[9]))); };
     // Farbton der Animationen: 0 Tag oder heller Raum, 1 Dämmerung, 2 Nacht oder dunkler Raum; Wind nur im Freien und an Deck
@@ -1144,6 +1151,7 @@
         for (let i = 0; i < list.length; i++) {
           const o = list[i], m = OMf(o[0]), ox = o[1] - m[8], oy = o[2] - m[3];
           if (ox >= f.bx + f.bw || ox + m[2] <= f.bx || oy >= f.by + f.bh || oy + m[3] <= f.by) continue;   // does not touch the figure
+          if (beside(o, m, f)) { f.at = Math.max(f.at, i + 1); continue; }
           if (frontY(o, f.x) > f.y) f.again.push(i); else f.at = Math.max(f.at, i + 1);
         }
         floor = f.at;
