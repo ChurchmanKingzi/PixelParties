@@ -392,7 +392,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - Haltung baylee→rowan +1 (Held him up in the water) — `sunny_cove` (Tag 22–25, „Driftwood Cove: Baylee schwimmt, zweite Tauchstunde“)
 - Haltung eloise→baylee +1 (He agreed with every color she named) — `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id]]
 - Haltung baylee→rowan +1 (Stood in the water at my lesson) — `q_sunny_lesson` (Tag 9–66, „Forty Seconds 0 – Baylees Schwimmstunde“)
-- Haltung sunny→baylee +1 (Came to the slip and said fast) — `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) [wenn nicht Q.hosted(s, ID) › wenn nicht TN(s) === 0 › wenn …]
+- Haltung sunny→baylee +1 (Came to the slip and said fast) — `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) [wenn nicht Q.hosted(s, ID) && !(s.flags || {}).memories_bac…]
 - Haltung baylee→sunny +1 (Offered to teach him to swim and didn't laugh) — Freetime baylee [wenn nicht !!s.flags[k] › Option „"Sunny will teach you."“]
 - Haltung baylee→branden +1 (Spent the evening playing cards with him) — Freetime baylee [wenn nicht !!s.flags[k]]
 

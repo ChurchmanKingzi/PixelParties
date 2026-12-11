@@ -32,7 +32,7 @@ Leise Ernsthaftigkeit im Lärm des Beckens. Baylee trägt die Szene mit drei Wö
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~308 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_sunny_lesson` — 71-q-sunny.js:158 · ~308 Wörter
+- `q_sunny_lesson` — 71-q-sunny.js:177 · ~308 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_sunny_lesson` → `q_sunny_lesson` 15:55–16:40, wiederholbar

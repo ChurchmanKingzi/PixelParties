@@ -22,7 +22,9 @@ Samstag früh: Noor mit der Startliste am Slip, Baylee mit dem Handtuch, Saoirse
 - „Time?“: Wahrheit → letztes Drittel wie nie (−10 s, `q_sunny_truth`); „You're on it.“ (nur, wenn sie mehr als zwei Sekunden zurückliegt) → Lüge, sie liest am Ziel den Split ab, sagt nichts mehr dazu, nimmt die Uhr zurück, schreibt allein an, −3, keine Form, `QUEST.fail`; „Swim.“ neutral.
 - Zeit = 24:20 − Training (höchstens 24 s) + Schulter (4/10 s) − 8 s (Noors Zeit) + Steuern − 10 s (Wahrheit). Bis 23:40 → Noor schreibt an und zeichnet als Zeugin (ohne Noor Saoirse, sonst Baylee); darüber → Sunny schreibt selbst mit „+ R.“ (Initiale): „N seconds. Ask me again in spring.“ Beides mit Form: nasser Kuss auf die Wange an der Boje (auf der Sunny-Route ein richtiger), die Stoppuhr („Keep it. You're better at it than me.“), `QUEST.finish` (Skill Head Start).
 - Schulter kaputt (drei Fehler): sie hört im letzten Drittel auf, Rowan zieht sie ins Boot, kein Tafeleintrag, Schlinge für zwei Wochen, Uhr bleibt bei Rowan, `q_sunny_ruin` (für sunny_e4), `QUEST.finish`.
-- Visitor-Fassung: dieselbe Rechnung ohne Schulter-Ende, fragt nicht, sieht ihn nur an; am Slip erst ihn, dann die Tafel; Noor zeichnet; der Kuss eine Spur zu lang; `q_sunny_v_race`.
+- Lüge: Sunny schreibt die Zeit klein und ohne Zeugin an, auch wenn sie unter der alten Zeit liegt.
+- Visitor-Fassung: dieselbe Rechnung ohne Schulter-Ende, fragt nicht, sieht ihn nur an; am Slip erst ihn, dann die Tafel; Noor zeichnet (ohne Noor Saoirse, die auch hier auf dem Dach sitzt); der Kuss eine Spur zu lang (auf der Sunny-Route ein richtiger Kuss, eine Spur zu lang); `q_sunny_v_race`.
+- Zweimal verpasst (Sonntag oder Rennen): die Quest endet ohne Rowan (`q_sunny_lapsed`); Abel rudert sie, 24:03, nicht angeschrieben, sie nimmt die Uhr zurück.
 
 ## Ton
 Weite, stille Bucht, wenige Worte, Rowans Arm als einzige Sprache. Das Ende bleibt klein: eine Zahl an der Tafel.
@@ -33,8 +35,8 @@ Weite, stille Bucht, wenige Worte, Rowans Arm als einzige Sprache. Das Ende blei
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1972 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_sunny_race` — 71-q-sunny.js:593 · ~1972 Wörter
+**Code-Szenen** (1, zusammen ~2074 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_sunny_race` — 71-q-sunny.js:623 · ~2074 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_sunny_race` → `q_sunny_race` 05:30–06:30, wiederholbar
@@ -56,7 +58,7 @@ Weite, stille Bucht, wenige Worte, Rowans Arm als einzige Sprache. Das Ende blei
   - „Tell her the number on the watch.“ → +q_sunny_truth
   - „"You're on it."“ (nur wenn DIFF(s) > 2) → +q_sunny_lied
   - „"Swim."“ (nur wenn !f(s)) → +q_sunny_swim
-  - „Point at the buoy and say nothing.“ (nur wenn Q.hosted(s, ID)) → +q_sunny_swim
+  - „Point at the buoy and say nothing.“ (nur wenn Q.hosted(s, ID) && !(s.flags || {}).memories_back_sunny) → +q_sunny_swim
 - Auswahl [wenn nicht { try { if (s.day >= 80 || typeof STORY.weather !== "object") return false; re…]
   - „Arm out to the right.“ → $q_sunny_st += -6
   - „Arm straight up.“ → $q_sunny_st += 9
@@ -70,7 +72,9 @@ Weite, stille Bucht, wenige Worte, Rowans Arm als einzige Sprache. Das Ende blei
 - crossing_write  — wenn nicht { try { if (s.day >= 80 || typeof STORY.weather !== "object") return false; return STORY.weather.p…
 - +q_sunny_under — wenn nicht { try { if (s.day >= 80 || typeof STORY.weather !== "object") return false; return STORY.weather.p…
 - Affection sunny +2 (Told me the truth on the watch) — wenn nicht { try { if (s.day >= 80 || typeof STORY.weather !== "object") return false; return STORY.weather.p…
+- Affection sunny +2 (Was in the boat) — wenn nicht { try { if (s.day >= 80 || typeof STORY.weather !== "object") return false; return STORY.weather.p…
 - +q_sunny_over — wenn nicht { try { if (s.day >= 80 || typeof STORY.weather !== "object") return false; return STORY.weather.p…
+- Affection sunny +1 (Was in the boat) — wenn nicht { try { if (s.day >= 80 || typeof STORY.weather !== "object") return false; return STORY.weather.p…
 - Affection sunny -3 (Told me I was on it) — wenn nicht { try { if (s.day >= 80 || typeof STORY.weather !== "object") return false; return STORY.weather.p…
 - Haltung sunny→rowan -1 (Lied to me on the watch) — wenn nicht { try { if (s.day >= 80 || typeof STORY.weather !== "object") return false; return STORY.weather.p…
 - Notiz sunny: „Swam the bay crossing. At two-thirds she asked for the time, and you told her she was on …“ — wenn nicht { try { if (s.day >= 80 || typeof STORY.weather !== "object") return false; return STORY.weather.p…

@@ -32,8 +32,8 @@ Sunnys Tempo, das an einer einzigen Zahl stockt. Komik der Lüge, dann Ernst ohn
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~579 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_sunny_start` — 71-q-sunny.js:193 · ~579 Wörter
+**Code-Szenen** (1, zusammen ~590 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_sunny_start` — 71-q-sunny.js:212 · ~590 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_sunny_start` → `q_sunny_start` 05:45–06:30

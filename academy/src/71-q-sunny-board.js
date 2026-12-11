@@ -66,7 +66,7 @@ scene("crossing_board", {
     N("1931, W. HOCKING, 31:14. 1947, M. TREVELYAN, 26:31. 1979, R. PASCOE, 25:48, half flaked away, as if the slate were trying to forget him."),
     N("One row is painted in gold and has never been touched up, because it has never needed to be: 1956, TAMSIN (17), 23:02. RECORD."),
     N("At the bottom, in chalk that somebody keeps going over: S. FLYNN, 26:09. Beside it, smaller and very pleased with itself: ON A DARE."),
-    N((s) => "Under that, newer than everything, in chalk: S. ALDANE, " + fmt(E(s).t) + (E(s).r ? ", and in another hand, + " + INIT(s) + "." : "") + (E(s).w ? ". WITNESS: " + (WIT[E(s).w] || "") + ", in capitals that could be printed." : "."),
+    N((s) => "Under that, newer than everything, in chalk: S. ALDANE, " + fmt(E(s).t) + (E(s).r ? ", and in another hand, + " + INIT(s) + "." : "") + (E(s).w ? ". WITNESS: " + (WIT[E(s).w] || "") + (E(s).w === "noor" ? ", in capitals that could be printed." : ".") : "."),
       { when: (s) => !!E(s) }),
     { when: NF("crossing_read"), think: "Lighthouse Rock is out past the point. That's a long way to swim for a line of chalk." },
     { flag: "crossing_read" },

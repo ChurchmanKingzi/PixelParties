@@ -125,7 +125,8 @@ Sunny ist genau so fröhlich, wie sie wirkt, und das ist auch eine Disziplin: Si
   - Start um 05:45 in Mamas Küche: Baylee brät um sechs Eier für alle, die im Wasser waren. Sunny nass, Salz auf der Schulter: „Pool. Two k.“ Sie ist die Bay Crossing (Lighthouse Rock zum Bootshaus-Slip) allein geschwommen, gegen ihre eigene Regel; alte Zeit umgerechnet 23:40, allein 24:20. „Forty seconds. That's all it is. Forty seconds.“
   - Sonntag um sechs im Hafen: Abels Beiboot und seine vier Regeln. Danach bis zu sechs Trainingsmorgen um halb sechs am Slip (Mo/Di/Do/Fr), Rowan mit ihrer Stoppuhr („Mine since I was twelve.“). Der Haken in der rechten Schulter: sagt Rowan, was er sieht, steigt sie wütend aus und ist am nächsten Morgen „Clean.“; „weiter“ und bloße Sorge machen es schlimmer. Baylee am Slip: „Fast.“ (4:58, „First time since the shoulder.“).
   - Rennen an einem Samstag rund zwei Wochen nach der Bootsstunde (frühestens Tag 34, Gewitter am Vorabend: eine Woche später). Bei zwei Dritteln „Time?“. Unter 23:40: Noor schreibt an und zeichnet als Zeugin; darüber: Sunny schreibt selbst „S. ALDANE, Zeit, + R.“, „N seconds. Ask me again in spring.“ Form: nasser Kuss auf die Wange an der Boje, die Stoppuhr für Rowan („Keep it. You're better at it than me.“). Lüge: sie merkt es am Ziel, sagt nichts, nimmt die Uhr zurück. Schulter kaputt: sie hört auf, Rowan zieht sie ins Boot, Schlinge für zwei Wochen.
-  - Visitor-Fassung und danach: die echte Sunny erinnert sich wie an einen Traum, ohne Kälte; „just to feel it“ schwimmt sie die Strecke noch einmal (23:51, `q_sunny_feel`).
+  - Visitor-Fassung (Sunny ist Wirt, ab Tag 27 bis `memories_back_sunny`): gute, menschliche Zeiten, je Morgen höchstens eine Kleinigkeit (wartet auf die Zeit / lacht erst am Satzende / will das Boot näher); im Rennen fragt sie nicht, sieht ihn erst an, dann die Tafel; der Kuss eine Spur zu lang. Nichts Übernatürliches (kein trockenes Haar, keine gleichen Zeiten). Danach: die echte Sunny erinnert sich wie an einen Traum, ohne Kälte; „just to feel it“ schwimmt sie die Strecke noch einmal (23:51, `q_sunny_feel`).
+  - Verpasst Rowan zweimal einen festen Termin (Bootsstunde oder Rennen), endet die Quest ohne ihn (`q_sunny_lapsed`): Abel rudert sie vor der Fähre, 24:03, „It didn't feel like mine.“, sie nimmt die Uhr zurück (O-156).
 
 ## Beziehungen
 - **Noor** (R202): anderer Takt, andere Lautstärke, „absurdly well“. Sunny führt die Medaillentabelle, legt Berufung bei „Dear Whoever“ ein, pfeift Noor am Strand an und schickt alle Swim-Squad-Leute an den Judge-Circle-Tisch.
@@ -161,8 +162,8 @@ Sunny ist genau so fröhlich, wie sie wirkt, und das ist auch eine Disziplin: Si
 - Tag 12 22:50 · `ff_late` (side/skippable, 4 Zeilen) — Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich…
 - Tag 12 · `talk_sunny_brochure` (side/optional, 6 Zeilen) — Rowan fragt, warum die Akademie Sunny wollte. Offizielle Antwort: Stipendium; echte: „a lifeguard and a face for the brochure“. Die zweite Frage – was *sie* wo…
 - Tag 13–19 17:00 · `sunfred_count` (side/optional, 11 Zeilen) — Vor Mamas Abendessen zählt Sunny in der Commons-Bucht laut Freddies Tauchgänge, seit der Fähre und immer abgerundet; Freddie bleibt jedes Mal länger unten. Row…
-- Tag 14–73 06:00 · `q_sunny_abel` (side/skippable, 5 Zeilen) — Sonntag um sechs im Hafen: Captain Stroud leiht an seinem freien Tag das Beiboot der Second Chance („I'll not lend her to a man who can't hold a line.“), lässt…
-- Tag 15–80 05:30 · `q_sunny_train` (side/skippable, 38 Zeilen) — Bis zu sechs Morgen (Mo/Di/Do/Fr zwischen Bootsstunde und Rennen) um halb sechs am Bootshaus-Slip: Sunny schwimmt Längen (Slip-Boje zu den Moorings und zurück)…
+- Tag 14–73 06:00 · `q_sunny_abel` (side/skippable, 6 Zeilen) — Sonntag um sechs im Hafen: Captain Stroud leiht an seinem freien Tag das Beiboot der Second Chance („I'll not lend her to a man who can't hold a line.“), lässt…
+- Tag 15–80 05:30 · `q_sunny_train` (side/skippable, 40 Zeilen) — Bis zu sechs Morgen (Mo/Di/Do/Fr zwischen Bootsstunde und Rennen) um halb sechs am Bootshaus-Slip: Sunny schwimmt Längen (Slip-Boje zu den Moorings und zurück)…
 - Tag 16 19:00 · `cup_practice` (side/optional, 3 Zeilen) — Nach der Anmeldung testet die ganze Klasse auf den Terraces: Rowan spielt ein echtes Testduell gegen Inya, Baylee, Noor, Sunny oder Ashton und schaut danach je…
 - Tag 20 17:45 · `sunny_stand` (side/skippable, 32 Zeilen) — Nach dem Freshman Cup fragt Sunny Rowan geradeheraus, wo sie bei ihm steht – und sagt zuerst selbst, dass sie ihn mag und warum. Rowan antwortet: dieselbe Art,…
 - Tag 20–25 · `sunny_swim` (side/optional, 9 Zeilen) — Das erste Date der Sunny-Route: Nachtschwimmen innerhalb der Felsen, ein Wettrennen zur Boje oder gemeinsames Treiben, und am Ende ihr ehrliches „You right?“.
@@ -288,7 +289,7 @@ She flirts first, fast and physically, enjoys it for its own sake, and is entire
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("sunny", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (135):
+- Quellen (138):
   - +2 `meet_sunny` (Tag 1, „Sunny auf der Reling“) „Took the compliment“ [wenn nicht met_sunny › Option „"Thank you, I think. Nobody has ever complimente…]
   - +1 `meet_sunny` (Tag 1, „Sunny auf der Reling“) „Watched the trick“ [wenn nicht met_sunny › Option „"How did you catch all of those without looking?…]
   - +1 `meet_sunny` (Tag 1, „Sunny auf der Reling“) „Noticed the hair“ [wenn nicht met_sunny › Option „"Your hair is wet. It hasn't rained."“]
@@ -333,19 +334,20 @@ She flirts first, fast and physically, enjoys it for its own sake, and is entire
   - +1 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Got walked home“ [wenn DR(s) >= 3]
   - +1 `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“) „Rounded down with me“ [Option „Count her, and round down with Sunny.“]
   - +1 `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“) „Got in the water“ [Option „Go down with her.“]
-  - +1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Told me the real number“ [wenn nicht Q.hosted(s, ID) › wenn TN(s) === 0 › Option „"Five twenty-one."“]
-  - -1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Rounded me down“ [wenn nicht Q.hosted(s, ID) › wenn TN(s) === 0 › Option „"About five ten."“]
-  - -1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Took me out of the water“ [wenn nicht Q.hosted(s, ID) › wenn nicht TN(s) === 0 › wenn TN(s) === 1 › Option…]
-  - +2 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Said what he saw“ [wenn nicht Q.hosted(s, ID) › wenn nicht TN(s) === 0 › wenn nicht TN(s) === 1 › …]
-  - +1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Showed me the numbers“ [wenn nicht Q.hosted(s, ID) › wenn nicht TN(s) === 0 › wenn nicht TN(s) === 1 › …]
-  - +1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Said it plain“ [wenn nicht Q.hosted(s, ID) › wenn nicht TN(s) === 0 › wenn nicht TN(s) === 1 › …]
-  - +1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Let me read it“ [wenn nicht Q.hosted(s, ID) › wenn nicht TN(s) === 0 › wenn nicht TN(s) === 1 › …]
-  - +1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Said it plain“ [wenn nicht Q.hosted(s, ID) › wenn nicht TN(s) === 0 › wenn nicht TN(s) === 1 › …]
-  - +1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Let me read it“ [wenn nicht Q.hosted(s, ID) › wenn nicht TN(s) === 0 › wenn nicht TN(s) === 1 › …]
-  - +1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Noticed the breathing“ [wenn nicht Q.hosted(s, ID) › wenn nicht TN(s) === 0 › wenn nicht TN(s) === 1 › …]
-  - +1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Gave me a real answer“ [wenn nicht Q.hosted(s, ID) › wenn nicht TN(s) === 0 › wenn nicht TN(s) === 1 › …]
-  - +1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Gave me a real answer“ [wenn nicht Q.hosted(s, ID) › wenn nicht TN(s) === 0 › wenn nicht TN(s) === 1 › …]
-  - -1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Told me it was easy“ [wenn nicht Q.hosted(s, ID) › wenn nicht TN(s) === 0 › wenn nicht TN(s) === 1 › …]
+  - +1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Told me the real number“ [wenn nicht Q.hosted(s, ID) && !(s.flags || {}).memories_back_sunny › wenn nicht…]
+  - -1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Rounded me down“ [wenn nicht Q.hosted(s, ID) && !(s.flags || {}).memories_back_sunny › wenn nicht…]
+  - -1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Took me out of the water“ [wenn nicht Q.hosted(s, ID) && !(s.flags || {}).memories_back_sunny › wenn nicht…]
+  - +2 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Said what he saw“ [wenn nicht Q.hosted(s, ID) && !(s.flags || {}).memories_back_sunny › wenn nicht…]
+  - +1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Showed me the numbers“ [wenn nicht Q.hosted(s, ID) && !(s.flags || {}).memories_back_sunny › wenn nicht…]
+  - +1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Said it plain“ [wenn nicht Q.hosted(s, ID) && !(s.flags || {}).memories_back_sunny › wenn nicht…]
+  - +1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Let me read it“ [wenn nicht Q.hosted(s, ID) && !(s.flags || {}).memories_back_sunny › wenn nicht…]
+  - +1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Said it plain“ [wenn nicht Q.hosted(s, ID) && !(s.flags || {}).memories_back_sunny › wenn nicht…]
+  - +1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Let me read it“ [wenn nicht Q.hosted(s, ID) && !(s.flags || {}).memories_back_sunny › wenn nicht…]
+  - +1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Noticed the breathing“ [wenn nicht Q.hosted(s, ID) && !(s.flags || {}).memories_back_sunny › wenn nicht…]
+  - +1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Gave me a real answer“ [wenn nicht Q.hosted(s, ID) && !(s.flags || {}).memories_back_sunny › Option „"Y…]
+  - +1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Gave me a real answer“ [wenn nicht Q.hosted(s, ID) && !(s.flags || {}).memories_back_sunny › Option „"Y…]
+  - +1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Gave me a real answer“ [wenn nicht Q.hosted(s, ID) && !(s.flags || {}).memories_back_sunny › Option „"N…]
+  - -1 `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) „Told me it was easy“ [wenn nicht Q.hosted(s, ID) && !(s.flags || {}).memories_back_sunny › Option „"E…]
   - +1 `cup_practice` (Tag 16, „Practice Night“) „Tested with me at Practice Night“ [Option „Wave Sunny over.“ › wenn f.every(g => g(s))]
   - +2 `sunny_stand` (Tag 20, „Where do I stand“) „Said it straight back“ [Option „"The same kind. I like you too."“ › wenn R.lateOpen(s)]
   - +1 `sunny_stand` (Tag 20, „Where do I stand“) „Told me straight“ [Option „"I'm with Inya. I should have said."“ › wenn R.route(s) === id]
@@ -358,8 +360,7 @@ She flirts first, fast and physically, enjoys it for its own sake, and is entire
   - +1 `sunny_swim` (Tag 20–25, „Nachtschwimmen an der Driftwood Cove“) „Kissed me back“ [Option „"Yeah. I'm right."“]
   - +1 `sunny_swim` (Tag 20–25, „Nachtschwimmen an der Driftwood Cove“) „Said what he wanted“ [Option „"Can we just swim tonight?"“]
   - +1 `sunny_dawn` (Tag 21–25, „Pool um sechs: erste Tauchstunde“) „Came straight out“ [Option „"Give me two minutes."“]
-  - +1 `sunny_dawn` (Tag 21–25, „Pool um sechs: erste Tauchstunde“) „Told me straight“ [Option „"Not every morning, Sunny. Some mornings I sleep."“]
-  - … und 65 weitere
+  - … und 68 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -393,7 +394,7 @@ She flirts first, fast and physically, enjoys it for its own sake, and is entire
 - Haltung freddie→sunny +1 (Jumped in after her) — `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „…]
 - Haltung sunny→freddie +1 (Stays down longer every time I count) — `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“)
 - Haltung freddie→sunny +1 (Counts me every day, nearly properly) — `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“)
-- Haltung sunny→baylee +1 (Came to the slip and said fast) — `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) [wenn nicht Q.hosted(s, ID) › wenn nicht TN(s) === 0 › wenn …]
+- Haltung sunny→baylee +1 (Came to the slip and said fast) — `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) [wenn nicht Q.hosted(s, ID) && !(s.flags || {}).memories_bac…]
 - Haltung sunny→rowan -1 (Lied to me on the watch) — `q_sunny_race` (Tag 34–80, „Forty Seconds IV – Die Bay Crossing“) [wenn nicht { try { if (s.day >= 80 || typeof STORY.weather …]
 - Haltung baylee→sunny +1 (Offered to teach him to swim and didn't laugh) — Freetime baylee [wenn nicht !!s.flags[k] › Option „"Sunny will teach you."“]
 - Haltung bex→sunny +1 (Caught one of her references) — Freetime bex [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] …]

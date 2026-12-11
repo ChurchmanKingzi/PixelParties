@@ -19,6 +19,7 @@ Nach der Rückkehr der echten Sunny (Visitor-Lauf, Sunny war Wirt) fragt Rowan, 
 ## Festgelegt
 - Option „Do you remember the crossing?“ bei Sunny, wenn `memories_back_sunny` und `q_sunny_v_race`; Termin am nächsten Morgen (Kalender), Ereignis 05:30, `q_sunny_felt`, Sunny +2.
 - Die echte Sunny friert immer; die Erinnerung an die Visitor-Überquerung hat keine Kälte.
+- Verpasst Rowan den verabredeten Morgen, kann er wieder fragen; sie verabredet den nächsten („I sat on that slip for an hour last time“).
 
 ## Ton
 Leise, morgendlich, ein Nachklang. Kein Rennen.
@@ -30,7 +31,7 @@ Leise, morgendlich, ein Nachklang. Kein Rennen.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~148 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_sunny_feel` — 71-q-sunny.js:810 · ~148 Wörter
+- `q_sunny_feel` — 71-q-sunny.js:841 · ~148 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_sunny_feel` → `q_sunny_feel` 05:30–06:30

@@ -30,7 +30,7 @@ Noor genau, trocken und heimlich gerührt, dass Sunny ihr zuhört.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~227 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_sunny_noor` — 71-q-sunny.js:320 · ~227 Wörter
+- `q_sunny_noor` — 71-q-sunny.js:343 · ~227 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_noor_post_placement` in Freetime noor

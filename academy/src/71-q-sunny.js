@@ -15,7 +15,9 @@
 // FRÜH AUFSTEHEN: alles mit Sunny liegt vor ihrem Dienst am Becken (07:00, 91-ambient.js). STORY.earlyWake (45-days.js) weckt Rowan
 //   an Quest-Morgen um 05:30 (330, früher geht nicht: pp_late_sleep), am Starttag um 05:45; vars.q_sunny_woke = Tag. Die Ereignisse
 //   laufen nur an so geweckten Morgen. Nie an Tagen, an denen die Sunny-Route morgens fällig ist (sunny_dawn/sunny_reef, nur gelesen)
-//   oder Baylee um halb fünf weckt (vars.baylee_dawn, 55d-week2-events.js).
+//   oder Baylee um halb fünf weckt (vars.baylee_dawn, 55d-week2-events.js), nie an Tag 12 (Nathans Morgenansage, 45-days.js DAYNOTE)
+//   und Tag 27. VERPASST (Schlaf bei Freya u. ä.): Sonntag/Samstag rücken eine Woche; beim zweiten verpassten Termin endet die Quest
+//   ohne Rowan (fix(): QUEST.fail, q_sunny_lapsed; Option „About the crossing…“ bei Sunny), damit sie andere Quests nicht ewig sperrt.
 //
 // ABLAUF (Stufen über QUEST.stage, intern):
 //   1  q_sunny_start (Morgen 05:45, Commons-Küche): Sunny nass beim Frühstück, Baylees Eier, „Pool.“ Rowan durchschaut es (oder Baylee:
@@ -30,7 +32,8 @@
 //      Entscheidung. Verdeckt: vars.q_sunny_gain (Sekunden aus ehrlichem, genauem Training, höchstens 24 zählen) und vars.q_sunny_sh
 //      (Schulter). „Weiter“ oder bloße Sorge beim Haken → sh +1; sagt Rowan, WAS er sieht, und holt sie raus → wütend, aber am nächsten
 //      Morgen sauber (+2). Morgen 1 Stoppuhr und echte Zwischenzeit, 2 der Haken, 3 zu viel gewollt, 4 Baylee am Slip („Fast.“, beste
-//      Einheit), 5 der Haken wieder (sie atmet nur noch links), 6 „Can I do it?“. Noor rechnet auf Bitte die Strömung (Option bei Noor,
+//      Einheit), 5 der Haken wieder (sie atmet nur noch links), 6 „Can I do it?“ (Taper; immer am letzten Trainingstag vor dem
+//      Rennen, LAST_SLOT, auch wenn bis dahin weniger Morgen waren; vorher höchstens fünf). Noor rechnet auf Bitte die Strömung (Option bei Noor,
 //      q_sunny_noor: Stillwasser 06:12, Flag q_sunny_tide) und will Zeitnehmerin sein.
 //   2→3 q_sunny_race (Samstag R, 05:30): Gewitter am Vorabend (STORY.weather.plan) → Dünung, Sunny verschiebt um eine Woche (q_sunny_postponed).
 //      Sonst: Noor mit der Startliste, Baylee, Saoirse auf dem Dach; Lighthouse Rock → Boje vor dem Slip. Drei Abschnitte steuern
@@ -41,7 +44,7 @@
 //      better at it than me.“) und QUEST.finish. Lüge → sie merkt es am Ziel, sagt nichts mehr dazu, −3, keine Form, sie nimmt die Uhr
 //      zurück, schreibt allein an: QUEST.fail. Schulter kaputt (sh ≥ 3) → sie muss im letzten Drittel aufhören, Rowan zieht sie ins Boot:
 //      stilles Ende (q_sunny_ruin, für sunny_e4), Uhr bleibt bei ihm, QUEST.finish.
-// VISITOR-FASSUNG (Sunny ist Wirt, ab Tag 27, STORY.quest.hosted): Training wie verabredet, gute, menschliche Zeiten, der Haken selten
+// VISITOR-FASSUNG (Sunny ist Wirt, ab Tag 27 bis memories_back_sunny; HOSTED unten, STORY.quest.hosted allein kennt die Rückkehr nicht): Training wie verabredet, gute, menschliche Zeiten, der Haken selten
 //   (höchstens eine Zeile). Je Morgen höchstens EINE Kleinigkeit: wartet nach einer Bahn, bis Rowan die Zeit sagt / lacht nur am Satzende /
 //   will das Boot näher als nötig. Rennen: dieselbe Rechnung ohne Schulter-Ende; bei zwei Dritteln fragt sie nicht, sieht ihn nur an; am
 //   Slip erst ihn, dann die Tafel; Noor schreibt an und zeichnet; der Kuss eine Spur zu lang; die Uhr wie geplant; QUEST.finish.
@@ -54,7 +57,8 @@
 //   <id>_hollowed, memories_back_sunny, Wissen sunny_x_shoulder, sunny_x_times_freddie.
 // NEUE FLAGS: q_sunny_lesson_asked, q_sunny_lesson_done, q_sunny_line_good, q_sunny_side_good, q_sunny_tide, q_sunny_noor_asked,
 //   q_sunny_clean, q_sunny_clean2, q_sunny_postponed, q_sunny_r_missed, q_sunny_truth, q_sunny_lied, q_sunny_swim, q_sunny_ruin,
-//   q_sunny_under, q_sunny_over, q_sunny_v_race, q_sunny_felt, q_sunny_feel_asked; Vars q_sunny_d0, q_sunny_L, q_sunny_R, q_sunny_n,
+//   q_sunny_under, q_sunny_over, q_sunny_v_race, q_sunny_felt, q_sunny_feel_asked, q_sunny_lapsed, q_sunny_lapsed_told; Vars q_sunny_miss,
+//   q_sunny_lapsed, q_sunny_d0, q_sunny_L, q_sunny_R, q_sunny_n,
 //   q_sunny_gain, q_sunny_sh, q_sunny_st, q_sunny_at, q_sunny_t_day, q_sunny_t_prev, q_sunny_train_day, q_sunny_woke, q_sunny_feel_day,
 //   q_sunny_time; (Modul) crossing.
 // NEUE FAKTEN: data/knowledge/k74-q-sunny.json.
@@ -84,14 +88,16 @@ const WHEN = (s, d) => d === s.day ? "today" : d === s.day + 1 ? "tomorrow" : WK
   : WK(d) === WK(s.day) + 1 ? "next " + WDAY[DOWOF(d)] : WK(d) === WK(s.day) + 2 ? "the " + WDAY[DOWOF(d)] + " after next"
   : WDAY[DOWOF(d)] + ", " + WORDS(d - s.day) + " days from now";
 const HERE = (id) => (s) => { try { const P = STORY.talkHelp && STORY.talkHelp.place; return !!P && P(id, s) === s.location; } catch (e) { return false; } };
-const NOT_HOST = (id) => (s) => { try { return !(s.day >= 27 && typeof STORY.visitorHost === "function" && STORY.visitorHost(s) === id); } catch (e) { return true; } };
+// Wirt nur bis zur Rückkehr (Rahmen: memories_back_<id>); danach ist die Figur wieder sie selbst
+const NOT_HOST = (id) => (s) => { try { return !!(s.flags || {})["memories_back_" + id]
+  || !(s.day >= 27 && typeof STORY.visitorHost === "function" && STORY.visitorHost(s) === id); } catch (e) { return true; } };
 // Gefallene (Akt 2, Bibel-Flags <id>_hollowed) treten nicht auf; Noor, Baylee und Saoirse sind nie Wirt (nur Sunny und fünf andere)
 const UP = (id) => (s) => !(s.flags || {})[id + "_hollowed"] && NOT_HOST(id)(s);
 // Zustand der Quest
 const RUN = (s) => Q.running(s, ID);
 const STG = (s) => Q.stage(s, ID);
 const AT_STAGE = (...n) => (s) => RUN(s) && n.indexOf(STG(s)) >= 0;
-const HOSTED = (s) => Q.hosted(s, ID);
+const HOSTED = (s) => Q.hosted(s, ID) && !(s.flags || {}).memories_back_sunny;   // Q.hosted kennt die Rückkehr nicht
 const L = (s) => V(s, "q_sunny_L") || 0, R = (s) => V(s, "q_sunny_R") || 0, TN = (s) => V(s, "q_sunny_n") || 0;
 const SH = (s) => V(s, "q_sunny_sh") || 0, GAIN = (s) => V(s, "q_sunny_gain") || 0;
 const WOKE = (s) => V(s, "q_sunny_woke") === s.day;
@@ -101,18 +107,24 @@ const ROUTE_MORN = (s) => ROUTE(s) && F("sunny_swim_done")(s) && [0, 3].indexOf(
   && s.day > (V(s, "sunny_r_day") || 0) && s.day <= 25;
 const LESSON_OK = (s) => F("q_sunny_lesson_done")(s) || (V(s, "sunny_step") || 0) >= 2;
 const E2 = (s) => F("sunny_advice_taken")(s) && LESSON_OK(s);
-const FREE_MORN = (s) => !ROUTE_MORN(s) && V(s, "baylee_dawn") !== s.day && s.day !== 27;
+// Tag 12: Nathans Morgenansage zum Ladder Board (45-days.js, DAYNOTE) fiele beim frühen Wecken weg
+const FREE_MORN = (s) => !ROUTE_MORN(s) && V(s, "baylee_dawn") !== s.day && s.day !== 27 && s.day !== 12;
 const START_OK = (s) => s.day >= 9 && s.day <= 66 && FREE_MORN(s) && !(s.day === 13 && F("ff_walked")(s));
 // Termine: Sonntag der Bootsstunde, Samstag des Rennens (nie Tag 20: Cup-Finale; nie Tag 27: der Morgen nach der Nacht von Tag 26)
 const NEXT_SUN = (d) => { let x = d + 1; while (DOWOF(x) !== 6) x++; return x; };
 const SAT_FROM = (d) => { let x = d; while (DOWOF(x) !== 5 || x === 20 || x === 27) x++; return x; };
 const RACE_FROM_L = (l) => SAT_FROM(l + 13);
 const TRAIN_DOW = [0, 1, 3, 4];                                       // Mo, Di, Do, Fr (mittwochs fährt die Fähre, samstags auch)
-const SLOTDAY = (s, d) => d > L(s) && d < R(s) && TRAIN_DOW.indexOf(DOWOF(d)) >= 0 && d !== 27;
-const FIRST_SLOT = (s) => { let d = s.day + 1; while (TRAIN_DOW.indexOf(DOWOF(d)) < 0 || d === 27) d++; return d; };
-const SLOT = (s) => AT_STAGE(2)(s) && TN(s) < 6 && SLOTDAY(s, s.day) && FREE_MORN(s);
+const NO_TRAIN = (d) => d === 12 || d === 27;                        // FREE_MORN: Nathans Ansage / der Morgen nach der Nacht von Tag 26
+const SLOTDAY = (s, d) => d > L(s) && d < R(s) && TRAIN_DOW.indexOf(DOWOF(d)) >= 0 && !NO_TRAIN(d);
+const FIRST_SLOT = (s) => { let d = s.day + 1; while (TRAIN_DOW.indexOf(DOWOF(d)) < 0 || NO_TRAIN(d)) d++; return d; };
+// Der sechste Morgen („Can I do it?“, Taper) ist immer der letzte Trainingstag vor dem Rennen (meist der Freitag davor); vorher höchstens
+// fünf. Wer ihn mit weniger Morgen erreicht, bekommt dort trotzdem den Taper (t6 übernimmt).
+const LAST_SLOT = (s) => { for (let d = R(s) - 1; d > L(s); d--) if (SLOTDAY(s, d)) return d; return null; };
+const SLOT_OK = (s, d) => SLOTDAY(s, d) && (TN(s) < 5 || d === LAST_SLOT(s));
+const SLOT = (s) => AT_STAGE(2)(s) && TN(s) < 6 && SLOT_OK(s, s.day) && FREE_MORN(s);
 const NEXT_SLOT = (s) => { if (!AT_STAGE(2)(s) || TN(s) >= 6) return null; let d = s.day + (s.minutes >= 390 || V(s, "q_sunny_t_day") === s.day ? 1 : 0);
-  for (; d < R(s); d++) if (SLOTDAY(s, d)) return d; return null; };
+  for (; d < R(s); d++) if (SLOT_OK(s, d)) return d; return null; };
 // Zeiten (Sekunden): ihre alte Zeit (umgerechnet), der Alleingang, Start (Minuten: mit Noors Stillwasser 06:12, sonst 06:05)
 const OLD = 1420, SOLO = 1460;
 const AT = (s) => V(s, "q_sunny_at") || (F("q_sunny_tide")(s) ? 372 : 365);
@@ -127,12 +139,19 @@ const SAY_SPLIT = (s) => { const d = DIFF(s); return d > 2 ? "\"" + cap(WORDS(d)
 const RUIN = (s) => !HOSTED(s) && SH(s) >= 3;
 const WIT = (s) => UP("noor")(s) ? "noor" : UP("saoirse")(s) ? "saoirse" : "baylee";
 const NOOR_KNOWN = MT("noor");
-// Normalisieren beim Aufwachen: verpasste Bootsstunde → nächster Sonntag, Rennen mit; verpasstes Rennen → nächster freier Samstag
+// Normalisieren beim Aufwachen: verpasste Bootsstunde → nächster Sonntag, Rennen mit; verpasstes Rennen → nächster freier Samstag.
+// Die Quest darf nicht hängen bleiben (sie sperrt alle anderen): Beim zweiten verpassten Termin (Sonntag oder Samstag, zusammen gezählt,
+// vars.q_sunny_miss) endet sie ohne Rowan (QUEST.fail, Flag q_sunny_lapsed, vars.q_sunny_lapsed = Stufe); Sunny erzählt es, wenn er fragt.
 function fix(s) {
   if (!RUN(s)) return;
   const v = s.vars;
-  if (STG(s) === 1 && s.day > L(s)) { v.q_sunny_L = DOWOF(s.day) === 6 ? s.day : NEXT_SUN(s.day); v.q_sunny_R = RACE_FROM_L(v.q_sunny_L); }
-  if (STG(s) === 2 && s.day > R(s)) { v.q_sunny_R = SAT_FROM(s.day); s.flags.q_sunny_r_missed = true; }
+  let missed = false;
+  if (STG(s) === 1 && s.day > L(s)) { missed = true; v.q_sunny_L = DOWOF(s.day) === 6 ? s.day : NEXT_SUN(s.day); v.q_sunny_R = RACE_FROM_L(v.q_sunny_L); }
+  if (STG(s) === 2 && s.day > R(s)) { missed = true; v.q_sunny_R = SAT_FROM(s.day); s.flags.q_sunny_r_missed = true; }
+  if (missed && (v.q_sunny_miss = (v.q_sunny_miss || 0) + 1) >= 2) {
+    v.q_sunny_lapsed = STG(s); s.flags.q_sunny_lapsed = true; delete s.flags.q_sunny_r_missed;
+    QUEST.fail(ID).run(s);
+  }
 }
 // Gewitter am Vorabend → Dünung am Morgen (der Morgen selbst bleibt trocken: Kalendertermine halten das Wetter klar, weather.js)
 const STORMY = (s) => { try { if (s.day >= 80 || typeof STORY.weather !== "object") return false;
@@ -204,6 +223,7 @@ scene("q_sunny_start", {
     N("In Mama Odalys's kitchen there's a pan of eggs on the stove and nobody minding it. At the end of the long bench sits Sunny, with a plate and a towel round her neck like a scarf.", { when: NOT(UP("baylee")) }),
     N("Her ponytail is dripping on the bench. There's a crust of white salt on one shoulder of the red blazer, and sand on both ankles."),
     SU("\"Rowan! You're UP. Sit, sit. Baylee does eggs at six for anybody who's been in the water. I've come every morning since the lessons.\"", { when: UP("baylee") }),
+    N("You look at the ponytail. She sees you look at it."),
     SU("\"Pool. Two k. Flat as a table.\""),
     { choice: [
       OPT("\"The pool doesn't have sand in it.\"", [
@@ -287,6 +307,8 @@ scene("q_sunny_abel", {
     SU("\"Right side. I breathe right when I'm racing.\""),
     AB("\"Two: never in front of her. A swimmer follows a boat like a gull follows a trawler, and you'll lead her straight into your own wash.\""),
     AB("\"Three: the headland. On the ebb the water off Mulligan Point runs out to sea, harder than it looks. Aim her inside the buoy, not at it, and let the tide carry her on.\""),
+    AB("\"Better yet, start her when the ebb's done. Somebody up at that school will have a tide table and the patience for it. I've the one and not the other.\""),
+    SU("\"Noor's got a tide table. Noor's got a table for everything.\"", { when: AND(NOT(HOSTED), MT("noor"), UP("noor")) }),
     AB("\"Four: your arm. Straight up, she's on line. Out to a side, she goes that way. Both arms crossed over your head, she stops and comes to the boat. She can't hear a word you shout. Nobody ever can.\""),
     N("Sunny goes in off the quay steps and swims a slow length of the harbor, and you row beside her for practice."),
     { choice: [
@@ -308,7 +330,8 @@ scene("q_sunny_abel", {
     { show: "sunny" },
     N("You row the tender round to the boathouse slip with Sunny swimming the last of it beside you, on your right, where she can see you."),
     SU((s) => "\"First training " + WHEN(s, FIRST_SLOT(s)) + ". Half past five, from the slip, four lengths. Bring your eyes.\""),
-    N("Then she's off up the shingle toward the campus at a run. The chair's hers at seven."),
+    N("Then she's off up the shingle toward the campus at a run. The chair's hers at seven.", { when: NOT(HOSTED) }),
+    N("Then she goes up the shingle toward the campus. The chair's hers at seven, and there's time.", { when: HOSTED }),
     { exit: "sunny" },
     SET("q_sunny_L", (s) => s.day), SET("q_sunny_R", (s) => RACE_FROM_L(s.day)), SET("q_sunny_t_prev", (s) => s.day),
     QUEST.stage(ID, 2),
@@ -346,14 +369,16 @@ const ADD = (k, n) => ({ add: { [k]: n } });
 const SHUP = ADD("q_sunny_sh", 1);
 // Visitor-Fassung: Zwischenzeiten gut und menschlich (4:56 bis 5:06, je Tag verschieden)
 const VSPLIT = (s) => 296 + ((s.day * 7) % 11);
-const SPLITW = (sec) => WORDS(Math.floor(sec / 60)) + " " + (sec % 60 < 10 ? "oh-" + WORDS(sec % 60) : WORDS(sec % 60));
+const SPLITW = (sec) => CR.words(sec);                                // „five flat“, „four fifty-six“
 const ODD = (s) => TN(s) % 3;                                         // 0 wartet auf die Zeit · 1 lacht am Satzende · 2 Boot näher
 scene("q_sunny_train", {
   background: "commons_room",
   steps: [
     SET("q_sunny_t_day", (s) => s.day), SET("q_sunny_train_day", (s) => s.day),
-    { goto: "boathouse", travel: 15 },
+    // Verabredet ist halb sechs; geweckt wird um halb sechs (früher geht nicht, pp_late_sleep): der Weg ist mit drin, Ende 06:50
+    { goto: "boathouse", travel: 0 },
     { when: HOSTED, jump: "v" },
+    { when: (s) => s.day === LAST_SLOT(s), jump: "t6" },
     { when: (s) => TN(s) === 0, jump: "t1" },
     { when: (s) => TN(s) === 1, jump: "t2" },
     { when: (s) => TN(s) === 2, jump: "t3" },
@@ -363,7 +388,7 @@ scene("q_sunny_train", {
 
     // ── 1 · Die Stoppuhr, die echte Zwischenzeit ──
     { label: "t1" },
-    N("A quarter to six at the boathouse slip. The bay is gray glass, and the tender sits at the foot of the slip where you left her, beaded with dew."),
+    N("Half past five at the boathouse slip. The bay is gray glass, and the tender sits at the foot of the slip where you left her, beaded with dew."),
     { show: "sunny" },
     N("Sunny is already in the water to her waist, goggles up on her forehead. She wades out when she sees you and hangs something round your neck by its cord."),
     N("A stopwatch: old steel, scratched silver at the edges, on a lanyard that has been knotted back together twice."),
@@ -524,7 +549,10 @@ scene("q_sunny_train", {
     { choice: [
       OPT("\"Yes. If you swim it the way you swam that four fifty-eight.\"", [
         SU("\"That's a yes with a condition.\" She thinks about it. \"I like a yes with a condition. You can hold one.\""),
-        ADD("q_sunny_gain", 2), AFF("sunny", 1, "Gave me a real answer")], { when: (s) => BASE(s) - 8 <= OLD && SH(s) < 2 }),
+        ADD("q_sunny_gain", 2), AFF("sunny", 1, "Gave me a real answer")], { when: (s) => BASE(s) - 8 <= OLD && SH(s) < 2 && TN(s) >= 4 }),
+      OPT("\"Yes. If you swim it like the good lengths, not the angry ones.\"", [
+        SU("\"That's a yes with a condition.\" She thinks about it. \"I like a yes with a condition. You can hold one.\""),
+        ADD("q_sunny_gain", 2), AFF("sunny", 1, "Gave me a real answer")], { when: (s) => BASE(s) - 8 <= OLD && SH(s) < 2 && TN(s) < 4 }),
       OPT("\"Not yet. You're closer than forty. You're not under.\"", [
         SU("\"Closer than forty.\" She holds it in her mouth like a boiled sweet. \"Okay. That's true. I can swim at true.\""),
         ADD("q_sunny_gain", 2), AFF("sunny", 1, "Gave me a real answer")], { when: (s) => !(BASE(s) - 8 <= OLD && SH(s) < 2) }),
@@ -546,44 +574,46 @@ scene("q_sunny_train", {
     N("She hangs her stopwatch round your neck by its cord: old steel, scratched silver at the edges, a lanyard knotted back together twice.", { when: (s) => TN(s) === 0 }),
     SU("\"It is yours till Saturday. Do not drop it in. Do not round.\"", { when: (s) => TN(s) === 0 }),
     SU("\"Morning. Right side, boat's length. Four lengths.\"", { when: (s) => TN(s) > 0 && ODD(s) !== 1 }),
+    SU("\"Morning. Right side, boat's length, four lengths. Don't let me cheat on the turns.\" Then she laughs.", { when: (s) => ODD(s) === 1 }),
     IF((s) => TN(s) === 3 && UP("baylee")(s), { show: "baylee" }),
-    N("Baylee has come down behind you with a towel over his arm. He watches the first length from the top of the slip, and says one word to the water, not to her.", { when: (s) => TN(s) === 3 && UP("baylee")(s) }),
+    N("Baylee has come down behind you with a towel over his arm. He watches the first length from the top of the slip, and when she comes in to fix her goggles he says one word.", { when: (s) => TN(s) === 3 && UP("baylee")(s) }),
     BA("\"Fast.\"", { when: (s) => TN(s) === 3 && UP("baylee")(s) }),
     { exit: "baylee", when: (s) => TN(s) === 3 && UP("baylee")(s) },
     N("She swims well and steadily. From a boat's length off her stroke looks easy, and today, for once, it might be."),
     N("Her right hand comes in short once, on the last length, and then not again.", { when: (s) => SH(s) >= 2 && TN(s) === 1 }),
     N((s) => "After the second length she comes to the gunwale and pushes up her goggles. The watch says " + SPLITW(VSPLIT(s)) + ". She waits, looking at you, until you say it.", { when: (s) => ODD(s) === 0 }),
-    SU((s) => "\"Time? Good. Good morning for it.\" She laughs, after the full stop."
-      , { when: (s) => ODD(s) === 1 }),
-    N((s) => "The watch says " + SPLITW(VSPLIT(s)) + " for the second length.", { when: (s) => ODD(s) === 1 }),
+    N((s) => "After the second length she comes to the gunwale and pushes up her goggles. The watch says " + SPLITW(VSPLIT(s)) + ".", { when: (s) => ODD(s) === 1 }),
+    SU("\"Time?\"", { when: (s) => ODD(s) === 1 }),
     SU("\"Closer. Bring the boat closer.\" Then, after the next length: \"Closer than that.\"", { when: (s) => ODD(s) === 2 }),
     N((s) => "You row in until the oar nearly touches her. The second length is " + SPLITW(VSPLIT(s)) + ".", { when: (s) => ODD(s) === 2 }),
     { choice: [
       OPT("Tell her the split, exactly.", [
-        ME("\"That's the real number. Not rounded.\""),
+        ME((s) => "\"" + cap(SPLITW(VSPLIT(s))) + ". Not rounded.\""),
         SU("\"Thank you. That is the one I want.\""),
         ADD("q_sunny_gain", 3)]),
       OPT("Knock a few seconds off it.", [
-        SU("\"About. Don't round me.\"")]),
+        ME((s) => "\"" + cap(SPLITW(VSPLIT(s) - 7)) + ".\""),
+        SU("\"The watch says something else.\" She isn't cross. She waits for the real one, and you give it to her.")]),
       OPT("Say nothing, and let her swim.", [
         N("She swims. The next length is a second quicker, and then a second slower, the way lengths are.")])
     ] },
-    N("At ten to seven she climbs out and goes up the shingle toward the pool. She doesn't run. It's a good morning; there's no hurry."),
+    N("At ten to seven she climbs out, picks up her towel and goes up the shingle toward the pool."),
     { exit: "sunny" },
 
     { label: "end" },
     ADD("q_sunny_n", 1), SET("q_sunny_t_prev", (s) => s.day),
     NOTE("sunny", "Morning training from the boathouse slip at half past five, you in the tender with her stopwatch: the real split, every time."),
-    { time: 65 }
+    { time: 80 }
   ]
 });
 
 // ═══════════════ 2→3 · Der Morgen der Überquerung (Samstag, 05:30) ═══════════════
 const STEER = (n) => ADD("q_sunny_st", n);
 const FORM_KISS = [
-  N("She hangs on the buoy, breathing hard. Then she hauls herself up the side of the tender and kisses you on the cheek, wet and salty and quick, and drops back into the water.", { when: (s) => !ROUTE(s) && !HOSTED(s) }),
-  N("She hangs on the buoy, breathing hard. Then she hauls herself up the side of the tender and kisses you properly, salt and all, and drops back into the water laughing.", { when: (s) => ROUTE(s) && !HOSTED(s) }),
-  N("She holds on to the side of the tender and kisses you on the cheek, wet and salty. It goes on a beat longer than a kiss on the cheek usually does. Then she lets go.", { when: HOSTED })
+  N("Then she lets go of the buoy, hauls herself up the side of the tender and kisses you on the cheek, wet and salty and quick, and drops back into the water.", { when: (s) => !ROUTE(s) && !HOSTED(s) }),
+  N("Then she lets go of the buoy, hauls herself up the side of the tender and kisses you properly, salt and all, and drops back into the water laughing.", { when: (s) => ROUTE(s) && !HOSTED(s) }),
+  N("She holds on to the side of the tender and kisses you on the cheek, wet and salty. It goes on a beat longer than a kiss on the cheek usually does. Then she lets go.", { when: (s) => HOSTED(s) && !ROUTE(s) }),
+  N("She holds on to the side of the tender and kisses you, salt and all, and stays there with her forehead against yours a beat longer than anybody hanging off a boat needs to. Then she lets go.", { when: (s) => HOSTED(s) && ROUTE(s) })
 ];
 const FORM_WATCH = [
   N("You lift the stopwatch off your neck to give it back."),
@@ -609,10 +639,10 @@ scene("q_sunny_race", {
     { show: "baylee", when: UP("baylee") },
     N("Baylee has the towel over his arm already. He nods at you once, which is a great deal.", { when: UP("baylee") }),
     // Saoirse auf dem Dach
-    { show: "saoirse", when: AND(UP("saoirse"), NOT(HOSTED)) },
-    N("On the ridge of the boathouse roof, barefoot, with a mug, sits Saoirse.", { when: AND(UP("saoirse"), MT("saoirse"), NOT(HOSTED)) }),
-    N("On the ridge of the boathouse roof, barefoot, with a mug, sits a red-haired girl you've seen about the harbor.", { when: AND(UP("saoirse"), NOT(MT("saoirse")), NOT(HOSTED)) }),
-    SAO("\"Go on, so! I've the best seat in the house and I want a show, pet.\"", { when: AND(UP("saoirse"), NOT(HOSTED)) }),
+    { show: "saoirse", when: UP("saoirse") },
+    N("On the ridge of the boathouse roof, barefoot, with a mug, sits Saoirse.", { when: AND(UP("saoirse"), MT("saoirse")) }),
+    N("On the ridge of the boathouse roof, barefoot, with a mug, sits a red-haired girl you've seen about the harbor.", { when: AND(UP("saoirse"), NOT(MT("saoirse"))) }),
+    SAO("\"Go on, so! I've the best seat in the house and I want a show, pet.\"", { when: UP("saoirse") }),
     // Hinausrudern
     N("You row Sunny out round the point. She sits in the bow with her goggles round her neck and says nothing at all, which is how you know."),
     { bg: "lighthouse" },
@@ -688,6 +718,7 @@ scene("q_sunny_race", {
         N("She stops dead and comes to the boat, wild-eyed. You point at the red buoy. She goes. It's the right buoy and the wrong way to say so."),
         STEER(6)])
     ] },
+    { bg: "boathouse" },
     { time: 24 },
     { run: (s) => { s.vars.q_sunny_time = FINAL(s); } },
     N((s) => "She touches the red buoy off the boathouse slip. You stop the watch: " + CR.words(V(s, "q_sunny_time")) + "."),
@@ -707,7 +738,7 @@ scene("q_sunny_race", {
     N((s) => WIT(s) === "noor" ? "Then, in capitals that could be printed: WITNESS: N. AL-SAYED. She signs it as if it were a ruling." : "Then the word WITNESS, and a name, signed slowly."),
     CR.write((s) => V(s, "q_sunny_time"), WIT, false),
     ...FORM_WATCH,
-    { flag: "q_sunny_under" }, AFF("sunny", 2, "Told me the truth on the watch"),
+    { flag: "q_sunny_under" }, IF(F("q_sunny_truth"), AFF("sunny", 2, "Told me the truth on the watch")), IF(NF("q_sunny_truth"), AFF("sunny", 2, "Was in the boat")),
     { jump: "done" },
 
     // ── Darüber: Sunny schreibt selbst an, mit „+ R.“ ──
@@ -720,7 +751,7 @@ scene("q_sunny_race", {
     SU((s) => { const n = V(s, "q_sunny_time") - OLD; return "\"For the man in the boat.\" She steps back from the board. \"" + cap(WORDS(n)) + (n === 1 ? " second" : " seconds") + ". Ask me again in spring.\""; }),
     CR.write((s) => V(s, "q_sunny_time"), "", true),
     ...FORM_WATCH,
-    { flag: "q_sunny_over" }, AFF("sunny", 2, "Told me the truth on the watch"),
+    { flag: "q_sunny_over" }, IF(F("q_sunny_truth"), AFF("sunny", 2, "Told me the truth on the watch")), IF(NF("q_sunny_truth"), AFF("sunny", 1, "Was in the boat")),
     { jump: "done" },
 
     // ── Gelogen: sie merkt es am Ziel und sagt nichts mehr dazu ──
@@ -730,7 +761,7 @@ scene("q_sunny_race", {
     { bg: "boathouse" },
     { show: "sunny" },
     N((s) => "Inside the boathouse she writes it on the board herself, small: S. ALDANE, " + CR.fmt(V(s, "q_sunny_time")) + ". Nothing after it."),
-    CR.write((s) => V(s, "q_sunny_time"), (s) => V(s, "q_sunny_time") <= OLD ? WIT(s) : "", false),
+    CR.write((s) => V(s, "q_sunny_time"), "", false),
     SU("\"Thanks for the boat.\""),
     N("She hangs the stopwatch round her own neck and goes up the shingle at a walk."),
     { exit: "sunny" },
@@ -811,7 +842,7 @@ scene("q_sunny_feel", {
   background: "commons_room",
   steps: [
     { flag: "q_sunny_felt" },
-    { goto: "boathouse", travel: 15 },
+    { goto: "boathouse", travel: 0 },
     { show: "sunny" },
     N("Half past five at the boathouse slip. Sunny is sitting at the foot of it with her feet in the water, and when she hears you on the shingle she stands up too fast and laughs at herself for it."),
     SU("\"Right side. Boat's length. You know.\""),
@@ -831,7 +862,7 @@ scene("q_sunny_feel", {
     ] },
     AFF("sunny", 2, "Rowed me across again"),
     NOTE("sunny", "Swam the crossing again, just to feel it, with you in the boat. Twenty-three fifty-one, and cold the whole way."),
-    { time: 70 }
+    { time: 85 }
   ]
 });
 
@@ -899,13 +930,31 @@ OPTS.sunny = [
     steps: [ME("\"Sorry about Saturday.\""),
       SU((s) => "\"I sat on Lighthouse Rock till half past six. No boat, no swim. " + cap(WHEN(s, R(s))) + ". Be in the boat.\""),
       { unflag: "q_sunny_r_missed" }, { talk: true, time: 2 }] },
-  { text: "\"Do you remember the crossing?\"", when: (s) => F("memories_back_sunny")(s) && F("q_sunny_v_race")(s) && NF("q_sunny_feel_asked")(s),
+  // Verpasst Rowan den Morgen danach, kann er wieder fragen (q_sunny_feel_day liegt dann zurück)
+  { text: "\"Do you remember the crossing?\"", when: (s) => F("memories_back_sunny")(s) && F("q_sunny_v_race")(s) && NF("q_sunny_felt")(s)
+      && !(V(s, "q_sunny_feel_day") >= s.day),
     steps: [ME("\"Do you remember the crossing?\""),
       SU("\"…Like something I dreamed.\" She frowns at it. \"I remember the water. I don't remember being cold. I'm always cold. I remember you in the boat.\""),
       SU("\"Row me across again? Not for the board. Just to feel it.\""),
-      SU((s) => "\"Tomorrow. Half past five, the slip.\""),
+      SU("\"Tomorrow. Half past five, the slip.\"", { when: NF("q_sunny_feel_asked") }),
+      SU("\"Tomorrow, then. Half past five. I sat on that slip for an hour last time, and I'm not doing it twice.\"", { when: F("q_sunny_feel_asked") }),
       { flag: "q_sunny_feel_asked" }, SET("q_sunny_feel_day", (s) => s.day + 1), { talk: true, time: 3 }] }
 ];
+OPTS.sunny.push(
+  { text: "\"About the crossing…\"", when: AND(F("q_sunny_lapsed"), NF("q_sunny_lapsed_told")),
+    steps: [ME("\"About the crossing…\""),
+      SU("\"Captain Stroud's given up on you, and I've given up on Sundays.\" She says it lightly. It isn't. \"Spring, then. With a boat. Not alone; I promised.\"",
+        { when: (s) => !HOSTED(s) && V(s, "q_sunny_lapsed") === 1 }),
+      SU("\"I swam it. The captain rowed me, before the ferry.\" She doesn't look at you while she says it. \"Twenty-four oh-three. I didn't put it on the board. It didn't feel like mine.\"",
+        { when: (s) => !HOSTED(s) && V(s, "q_sunny_lapsed") === 2 }),
+      N("She holds out her hand. You lift the stopwatch off your neck and give it back, and she hangs it round her own without a word.",
+        { when: (s) => !HOSTED(s) && V(s, "q_sunny_lapsed") === 2 && TN(s) >= 1 }),
+      SU("\"No boat, then. There is time. There is always spring.\"", { when: (s) => HOSTED(s) && V(s, "q_sunny_lapsed") === 1 }),
+      SU("\"The captain rowed me. It went well.\" She waits, exactly long enough. \"You were not in the boat. We had agreed that you would be.\"",
+        { when: (s) => HOSTED(s) && V(s, "q_sunny_lapsed") === 2 }),
+      IF((s) => V(s, "q_sunny_lapsed") === 2, AFF("sunny", -2, "Wasn't in the boat")),
+      IF((s) => V(s, "q_sunny_lapsed") === 1, AFF("sunny", -1, "Never turned up for the boat")),
+      { flag: "q_sunny_lapsed_told" }, { talk: true, time: 2 }] });
 OPTS.noor = [
   { text: "\"Could you work out the tide at the headland for Sunny's crossing?\"", when: (s) => AT_STAGE(1, 2)(s) && NF("q_sunny_noor_asked")(s) && s.day < R(s) && UP("noor")(s),
     steps: [ME("\"Could you work out the tide at the headland for Sunny's crossing?\""), { scene: "q_sunny_noor" }] }
