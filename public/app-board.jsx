@@ -47974,7 +47974,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // punchStrike keyframes put the fist AT the target at 30% of 350ms
       // (~105ms in). Delay the hit so the sound lands on the impact frame
       // instead of during the wind-up.
-      if (window.playSFX) window.playSFX('heavy_impact', { delay: 110, category: 'effect' });
+      // Eigener Aufprall-Klang, NICHT in der Sammelkategorie 'effect': dort verschluckte ihn jeder Effekt-Klang der 400 ms davor
+      // (Aktivierung, Abwehr wie Divine Gift of the Guardian) — der Schlag von Aggressive Town Guard blieb oft stumm.
+      if (window.playSFX) window.playSFX('heavy_impact', { delay: 110, dedupe: 0, category: null });
       const ownerLabel = ownerLbl(owner, myIdx);
       // Support zones use `data-support-*` (Creatures and Equipment
       // both render there); legacy `data-equip-*` selectors never
