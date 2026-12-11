@@ -1,0 +1,64 @@
+{
+ "facts": {
+  "ashton_x_never_given_rose": {
+   "who": "ashton",
+   "cat": "history",
+   "deep": false,
+   "text": "He hands out twelve roses a week and has never once been given one; yellow is for friends, he says, and one can't very well buy oneself one of those."
+  },
+  "ashton_x_yellow_rose": {
+   "who": "ashton",
+   "cat": "relation",
+   "deep": false,
+   "text": "Rowan gave him a yellow rose from the vicarage garden, the first rose anybody ever gave him. It had no thorns to take off, so he gave Rowan his little silver knife."
+  },
+  "aurele_x_no_yellow": {
+   "who": "aurele",
+   "cat": "history",
+   "deep": false,
+   "text": "Maison Topdeck's roses come from a mainland grower and are always red; yellow bruises on the crossing. In his first spring on the island he saw small yellow roses over a wall on the way up to the organ, and never looked for the wall again."
+  },
+  "tinka_x_ashton_account": {
+   "who": "tinka",
+   "cat": "habit",
+   "deep": false,
+   "text": "She keeps Ashton's rose account at the Maison and tells him everything that's said about roses; he says it's included in the account."
+  },
+  "ezekiel_x_dog_roses": {
+   "who": "ezekiel",
+   "cat": "opinion",
+   "deep": false,
+   "text": "The roses on the churchyard wall are dog roses, pink with hooked thorns. Nobody plants yellow on a grave, he says: yellow is for the living, and the dead get white."
+  },
+  "nell_x_yellow_petal": {
+   "who": "nell",
+   "cat": "habit",
+   "deep": false,
+   "text": "She keeps a pressed yellow rose petal in her tin, from 'a garden you're not allowed in'. She never asks; asking is how they know you were there."
+  },
+  "hedda_x_rose_lore": {
+   "who": "hedda",
+   "cat": "skill",
+   "deep": false,
+   "text": "She knows that old yellow climbing roses hardly have thorns and want a south wall, and that a shoot which has rooted where it touches the soil will open its bud after about three days of real sun."
+  },
+  "bray_x_vicarage_garden": {
+   "who": "bray",
+   "cat": "history",
+   "deep": false,
+   "text": "The walled garden behind the vicarage came with the house; he calls it a wall with ambitions and can't tell one rose from another until it flowers. Only the cat and Nell go in."
+  },
+  "rowan_x_rose_for_ashton": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He lost a game to Ashton and had to tell him who the yellow rose was for: Ashton himself."
+  },
+  "rowan_x_gave_ashton_rose": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He gave Ashton a yellow rose from the vicarage garden, without an audience, and has Ashton's little silver knife now."
+  }
+ }
+}

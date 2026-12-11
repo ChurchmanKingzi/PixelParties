@@ -86,6 +86,7 @@ Ashton ist neunzehn, der zweite Sohn einer Lösungsmittel-Dynastie, und er führ
 - **Tag 3, `tod_turn` (Ausbau 9.12.2026):** Truth „never make it into a speech“: Cartoons, japanische; Clemmie (elf) schickt mit jedem Brief eine Liste, er schaut alles und schreibt Notizen zurück (`ashton_x_anime` damit erzählt). Die Serie mit dem maskierten Prinzen „fell apart in its second season“; Sammy widerspricht, Ashton will „words“ mit ihm.
 - **Woche 2, Zweier-Begegnung `as_season` (Tag 9–14, 18:00–21:00 im Little Theater, nur mit `ashton_x_anime`, einmal):** Die „words“: Bühnenrand gegen Gang, Clemmies Brief gibt Sammy recht und malt ihm eine Krone („already a traitor … never been so proud“). Rowan entscheidet (Sammy +1/Ashton −1 „Et tu, Vance“; Ashton +1/Sammy −1; Unentschieden beide +1, „the most cowardly thing … It is also correct. I hate it.“). Danach der erste Mentor-Satz: Sammy kam herein „like a man returning a library book“; „Tomorrow at six … So that they're glad.“ – „Heavens, no. I'm improving the theater.“ Bindung Ashton–Sammy damit erzählt (`rel_ashton_sammy`); eine Folge-Szene zu „six“ gibt es noch nicht.
 - „Nothing is what she says when she has heard something.“ (Jessicas „nothing“ von der Fähre); Jessica hat sein „beautifully“ „received“. Ab dem Tag nach `as_season` übt er mit Sammy um sechs das Betreten eines Raums (`as_entrance`).
+- **Quest „A Yellow Rose“ (71-q-ashton.js, ab 50 Zuneigung, Tag 8–60):** Vormittags auf der Café-Terrasse entdornt er die zwölf Rosen der Woche („Thumb, blade, flick“); auf Inês' „And who gives you one, filho?“: „Nobody, Inês. That's the beauty of being the one with the knife.“ Farbenlehre: Rot zum Werben, Weiß für Entschuldigungen („which I don't make“), Rosa für die Schüchternen, Gelb für Freunde („one can't very well buy oneself one of those“); die Maison führt kein Gelb (`ashton_x_never_given_rose`). Tinka erzählt ihm alles über das Rosenkonto (`tinka_x_ashton_account`); Nell verkauft ihm Neuigkeiten für ein Zitronenbonbon. Duell um den Namen (`q_ashton_name`): Er hat Rowans Replays gesehen („You hold your hand a turn too long.“). Verliert Rowan: „It's for you, you idiot.“ → sprachlos, rosa, „It's the sun.“/„It's the lights.“, Manschetten (`q_ashton_told`); gewinnt Rowan: „enormously dignified“, rät später (Jessica, Gideon; `q_ashton_dare_won`); zweimal abgelehnt: „die of curiosity in public“ (`q_ashton_dare_off`). Übergabe ohne Publikum im Little Theater: „There's nothing to take off.“; „Nobody's ever thrown one back.“; „In my family one sends flowers. One doesn't get them.“ Er gibt Rowan sein Silbermesser („Use it on somebody else's roses.“), trägt die Rose ein paar Tage im Knopfloch, hat ein Blütenblatt aufgehoben, Clemmie findet das „the most romantic thing“ (`ashton_x_yellow_rose`). Danach besitzt er das Messer NICHT mehr; neue Szenen entdornen nicht mehr mit ihm (er zupft die Dornen, oder Tinka macht es).
 
 ## Beziehungen
 - **Gideon:** sein nächster männlicher Freund, und Ashton weiß nichts über ihn. Er bewundert die Handschuhe. Dass er an Gideon in der Lounge verloren hat, erzählt er als Kompliment an Gideon.
@@ -99,7 +100,7 @@ Ashton ist neunzehn, der zweite Sohn einer Lösungsmittel-Dynastie, und er führ
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CP · spectral S4 · Deck „Spell Industrialization (Pollution)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (35)
+### Auftritte in erzählten Szenen (38)
 
 - Tag 1 08:00 · `meet_ashton` (character/optional, 134 Zeilen) — An der Heckreling probiert Ashton Beaumont-Lyle mit einer Rose eine Zeile nach der anderen an Jessica aus, die aufs Meer schaut; Cas kommentiert vom Flaggensto…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 4 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -121,8 +122,11 @@ Ashton ist neunzehn, der zweite Sohn einer Lösungsmittel-Dynastie, und er führ
 - Tag 2 · `rl_nell` (spine/optional, 14 Zeilen) — Am Well Court hält die barfüßige Nell Fairweather die goldene Murmel. Sie versteckt sich an einem von sechs Orten und wechselt, wenn Rowan falsch sucht. Die Na…
 - Tag 2 · `rl_teammates` (spine/optional, 6 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 39 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
+- Tag 8–60 08:00 · `q_ashton_start` (side/skippable, 7 Zeilen) — Vormittags auf der Terrasse vor dem Café Cantrip entdornt Ashton die zwölf Rosen der Woche mit seinem kleinen Silbermesser. Inês fragt, wer ihm je eine geschen…
 - Tag 9–14 18:00 · `as_season` (side/optional, 10 Zeilen) — Im Little Theater streiten Ashton und Sammy über die zweite Staffel ihrer Serie, wie in Truth or Dare angedroht. Rowan kann Partei ergreifen, ein Unentschieden…
+- Tag 9–66 · `q_ashton_dare` (side/optional, 18 Zeilen) — Ashton hat gehört, dass Rowan eine gelbe Rose für jemanden besorgt, und will wissen, für wen. Er fordert ein Duell: Gewinnt er, muss Rowan den Namen sagen; gew…
 - Tag 10–15 18:00 · `as_entrance` (side/optional, 5 Zeilen) — Am Tag nach dem Streit über die zweite Staffel: Ashtons „Tomorrow at six“ wird eingelöst. Im Little Theater übt Sammy mit Ashton seinen Auftritt durch die Tür;…
+- Tag 12–70 15:00 · `q_ashton_rose` (side/skippable, 15 Zeilen) — Im leeren Little Theater (sind Leute im Haus, auf den Hinterstufen der Bühnentür) gibt Rowan Ashton die gelbe Rose. Ohne Duell-Niederlage ist es eine Überrasch…
 - Tag 16 19:00 · `cup_practice` (side/optional, 3 Zeilen) — Nach der Anmeldung testet die ganze Klasse auf den Terraces: Rowan spielt ein echtes Testduell gegen Inya, Baylee, Noor, Sunny oder Ashton und schaut danach je…
 - Tag 19 09:00 · `cup_r1` (main/optional, 3 Zeilen) — Einchecken bei Lucas und Anni am Richtertisch, Pilars Armbinden und Tomis Wettbuch (eine Wette, 5/10/20 SC; Georgie hat keine Linie). Dann Spielerbesprechung u…
 - Tag 19 11:50 · `cup_r2` (main/optional, 3 Zeilen) — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Ta…
@@ -135,7 +139,7 @@ Ashton ist neunzehn, der zweite Sohn einer Lösungsmittel-Dynastie, und er führ
 - **Sicher** kennengelernt in: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Ashton Beaumont-Lyle **nie wieder vor**.
 - Möglich auch in: `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), Freetime ashton, `rl_start` (Tag 2, „Auslosung der Rallye-Teams auf dem Market Square“)
 
-### Was Rowan über Ashton Beaumont-Lyle erfahren kann (57 Fakten)
+### Was Rowan über Ashton Beaumont-Lyle erfahren kann (59 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -144,21 +148,23 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `ashton_x_asked_sunny` [relation] On day 2 he asked Sunny, the Rare Hall lifeguard who laughed at his rose, to dinner. — *möglich*: Freetime ashton [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]; `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“) [wenn !T_(k)(s)]
 - `ashton_x_clubs` [hobby] He joined the Little Theater, 'purely for the lighting'; someone there says he is 'structurally a villain'. — *möglich*: Freetime ashton [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
 - `ashton_x_courting_jessica` [relation] He is courting Jessica Montclair with a rose and a four-paragraph speech, so far without success. — *möglich*: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to the stern…]
-- `ashton_x_cuffs_nervous` [tic] He straightens his cuffs when he is nervous. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done › wenn jessica_ex_known]
+- `ashton_x_cuffs_nervous` [tic] He straightens his cuffs when he is nervous. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done › wenn jessica_ex_known]; `q_ashton_dare` (Tag 9–66, „A Yellow Rose – „Who is it for?“ (Duell)“) [Niederlage]
 - `ashton_x_dorm` [history] He lives in the Spectral Tower. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); *möglich*: `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_ashton_x && …]
 - `ashton_x_eleven_words` [plan] He has written Jessica a sentence of eleven words with no rose in it, and has not yet said it. — *möglich*: `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht isle_ashton_done › Option „"Did you ever finish that sentence? The o…]
 - `ashton_x_eyes_jessica` [relation] He still watches Jessica Montclair when he thinks nobody notices. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › wenn nicht…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Ashton.“ › wenn !tod_asked_ashton && !tod_dared_ashton › wenn $t…]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [über isle_ashton › wenn nicht isle_ashton_done › wenn CHAL_PRE(s) && !!s.flags[…]; `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_ashton_seen]; +1
 - `ashton_x_goes_pink` [tic] He goes pink when somebody picks him, and blames the fire. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"Ashton. Somebody ought to."“ › wenn TOD_AFF(s, id)…]
 - `ashton_x_jessica_well_played` [relation] Jessica told him 'well played'; he has been living on the two words since breakfast. — *möglich*: Freetime ashton [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Did Jessi…]
 - `ashton_x_lines_at_jessica` [relation] He is still courting Jessica, with roses and rehearsed lines delivered at her from the ferry rail. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht met_ashton]; `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht met_cas]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht isle_ashton_done › Option „"Play it as if she weren't there."“]
+- `ashton_x_never_given_rose` [history] He hands out twelve roses a week and has never once been given one; yellow is for friends, he says, and one can't very well buy oneself one of those. — *möglich*: `q_ashton_start` (Tag 8–60, „A Yellow Rose I – Zwölf Rosen, keine zurück“)
 - `ashton_x_received` [relation] Jessica 'received' the compliment he sent her through Rowan after their lawn game. Not liked, not believed: received. He has decided to take it. — *möglich*: `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht isle_ashton_done › Option „"I told her you played beautifully. She s…]; Freetime ashton [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"I told he…]
 - `ashton_x_says_he_ended` [relation] He claims that he was the one who ended it with Jessica. — *möglich*: `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht met_ashton › Option „"She told me about the season in the city. And …]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_ashton_x && …]
 - `ashton_x_sunny_ended` [relation] Sunny ended it with him on the town Saturday at a quarter past nine, mid-swim, with a laugh; he says they parted as equals. — *möglich*: Freetime ashton [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]; Freetime bex [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
 - `ashton_x_theater` [hobby] He rehearses death scenes at the Little Theater for parts nobody has cast him in. — *möglich*: Freetime ashton [wenn nicht !s.flags["met_" + id] › wenn nicht at(id, s) === k › wenn at(id, s) …]
+- `ashton_x_yellow_rose` [relation] Rowan gave him a yellow rose from the vicarage garden, the first rose anybody ever gave him. It had no thorns to take off, so he gave Rowan his little silver knife. — *möglich*: `q_ashton_rose` (Tag 12–70, „A Yellow Rose V – Ohne Publikum“)
 - `ashton_1` [trait] He buys roses at the town boutique on account and has given one to every woman in the year. — **sicher**: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); *möglich*: `stern_first` (Tag 1, „Erster Gang zum Achterdeck“); `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn !(chat_anni_1 && chat_anni_2 && chat_anni_3) › Option „"Why write it all d…]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_ashton_x && …]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [über isle_ashton › wenn nicht isle_ashton_done › wenn CHAL_PRE(s) && !!s.flags[…]; +4
-- `ashton_2` [trait] He removes the thorns himself with a small silver knife and is weirdly good at it. — *möglich*: `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht met_ashton]; Freetime ashton [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
+- `ashton_2` [trait] He removes the thorns himself with a small silver knife and is weirdly good at it. — *möglich*: `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht met_ashton]; `q_ashton_start` (Tag 8–60, „A Yellow Rose I – Zwölf Rosen, keine zurück“); Freetime ashton [wenn nicht !s.flags["met_" + id] › wenn at(id, s) === k › wenn s.day % 2 === 0]; Freetime ashton [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
 - `ashton_3` [trait] He has a long list of ex-girlfriends, some of them on this island, and stays on speaking terms with nearly all. — **offen**
-- `ashton_4` [trait] He has watched replays of almost everyone in the year and remembers their openers. — *möglich*: `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_ashton_x && …]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Ashton.“ › wenn !tod_asked_ashton && !tod_dared_ashton › wenn $t…]; Freetime ashton [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
+- `ashton_4` [trait] He has watched replays of almost everyone in the year and remembers their openers. — *möglich*: `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_ashton_x && …]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Ashton.“ › wenn !tod_asked_ashton && !tod_dared_ashton › wenn $t…]; `q_ashton_dare` (Tag 9–66, „A Yellow Rose – „Who is it for?“ (Duell)“) [wenn !(V(s, "q_ashton_dare_no") || 0)]; Freetime ashton [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
 - `ashton_5` [trait] He is terrible with money he did not have to earn and tips absurdly. — *möglich*: `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_ashton_x && …]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [über ferry_ashton › Option „"Would you fancy a casual game, Ashton? No stake, j…]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [über isle_ashton › wenn nicht isle_ashton_done › wenn CHAL_PRE(s) && !!s.flags[…]; Freetime ashton [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
 - `ashton_6` [trait] He writes to his little sister Clemmie every single day, by hand. — *möglich*: `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_ashton_x && …]; Freetime ashton [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn s.day !== 6]
 - `ashton_7` [trait] He has never once been the one who was left without pretending he arranged it. — *möglich*: `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht met_ashton › Option „"And if the lady doesn't want the rose at all?"“]; Freetime ashton [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn s.day !== 5]
@@ -238,13 +244,15 @@ Once the collapses begin his real character shows: he is a physical coward and a
 - `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
 - `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
 - `rowan_deck` Plays Gather That Storm!. — `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]; `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]; `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]; `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]
+- `rowan_x_rose_for_ashton` He lost a game to Ashton and had to tell him who the yellow rose was for: Ashton himself. — `q_ashton_dare` (Tag 9–66, „A Yellow Rose – „Who is it for?“ (Duell)“) [Niederlage]
+- `rowan_x_gave_ashton_rose` He gave Ashton a yellow rose from the vicarage garden, without an audience, and has Ashton's little silver kn… — `q_ashton_rose` (Tag 12–70, „A Yellow Rose V – Ohne Publikum“)
 - `rowan_x_online_handle` Online he plays as Best_Tarleinn and sits in the top ten of the ladder. — Freetime ashton [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
 
 ### Affection zu Rowan
 
 - Start: **6** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("ashton", n)` prüft den Zuwachs ab Start (n = Zielwert − 6).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +2 → mindestens 8.
-- Quellen (77):
+- Quellen (80):
   - +1 `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) „Teased him, with wit“ [wenn nicht met_ashton › Option „"How many lines is that since the harbor?"“]
   - +1 `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) „Praised the line“ [wenn nicht met_ashton › Option „"It's a good line. It might be a better one ind…]
   - +1 `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) „Saw the courtesy“ [wenn nicht met_ashton › Option „"That's — actually quite nice."“]
@@ -283,10 +291,13 @@ Once the collapses begin his real character shows: he is a physical coward and a
   - -3 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Told her about my words“ [Option „Toward Ashton.“ › wenn !tod_asked_ashton && !tod_dared_ashton › wenn $t…]
   - +1 `bf_crowd` (Tag 5, „Die anderen Wohnheime kommen“) „Asked for a rose, and wore it“ [Option „Hold out a hand when Ashton comes past with the bucket.“]
   - +1 `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) „Didn't laugh at the shell“ [Option „Don't laugh.“]
+  - +1 `q_ashton_start` (Tag 8–60, „A Yellow Rose I – Zwölf Rosen, keine zurück“) „Sat with me while I did the roses“ [Option „Sit and watch him work.“]
   - -1 `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“) „Sided with the crown“ [Option „"Season two. The mask has to come off sometime."“]
   - +1 `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“) „Backed me against my own sister“ [Option „"Season one. You don't take a mask off in public."“]
   - +1 `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“) „Ended it with no loser“ [Option „"Season one for the mask. Season two for the ending. You're both right.…]
+  - +1 `q_ashton_dare` (Tag 9–66, „A Yellow Rose – „Who is it for?“ (Duell)“) „Played me for it“
   - +1 `as_entrance` (Tag 10–15, „Sammy übt seinen Auftritt“) „Gave a note worth stealing“ [Option „"Once more, Sammy. Like you're late for something good."“]
+  - +3 `q_ashton_rose` (Tag 12–70, „A Yellow Rose V – Ohne Publikum“) „Gave me a yellow rose“
   - +1 `cup_practice` (Tag 16, „Practice Night“) „Tested with me at Practice Night“ [Option „Take the empty chair at Ashton's table.“ › wenn f.every(g => g(s))]
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
@@ -312,10 +323,7 @@ Once the collapses begin his real character shows: he is a physical coward and a
   - -1 Freetime ashton „Walked off mid-line“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
   - +1 Freetime ashton „Dared me to be honest“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
   - +1 Freetime ashton „Teased me with wit“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
-  - +1 Freetime ashton „Asked about my evening“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
-  - +1 Freetime ashton „Asked properly“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
-  - -1 Freetime ashton „Sneered at the tip“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
-  - … und 7 weitere
+  - … und 10 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -382,6 +390,15 @@ Once the collapses begin his real character shows: he is a physical coward and a
 - `deck_skipped_ashton` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) → nirgends gelesen
 - `flag_ashton_game` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) → `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“)
 - `pl2_ashton` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) → Logik in 47-placement-afternoon.js
+- `q_ashton_bray_ok` ← `q_ashton_bray` (Tag 9–60, „A Yellow Rose II – Wo wächst Gelb? (Bray)“) → nirgends gelesen
+- `q_ashton_dare_off` ← `q_ashton_dare` (Tag 9–66, „A Yellow Rose – „Who is it for?“ (Duell)“) → Logik in 71-q-ashton.js
+- `q_ashton_dare_won` ← `q_ashton_dare` (Tag 9–66, „A Yellow Rose – „Who is it for?“ (Duell)“) → Logik in 71-q-ashton.js
+- `q_ashton_g_boxes` ← `q_ashton_bray` (Tag 9–60, „A Yellow Rose II – Wo wächst Gelb? (Bray)“) → nirgends gelesen
+- `q_ashton_g_yard` ← `q_ashton_bray` (Tag 9–60, „A Yellow Rose II – Wo wächst Gelb? (Bray)“) → nirgends gelesen
+- `q_ashton_nell_news` ← `q_ashton_nell_news` (Tag 12–66, „A Yellow Rose – Nell: „Your rose is out.““) → Logik in 71-q-ashton.js
+- `q_ashton_p_arch` ← `q_ashton_garden` (Tag 9–60, „A Yellow Rose III – Im Pfarrgarten“) → nirgends gelesen
+- `q_ashton_p_briar` ← `q_ashton_garden` (Tag 9–60, „A Yellow Rose III – Im Pfarrgarten“) → nirgends gelesen
+- `q_ashton_told` ← `q_ashton_dare` (Tag 9–66, „A Yellow Rose – „Who is it for?“ (Duell)“) → Logik in 71-q-ashton.js
 - `rel_ashton_bex` ← Freetime bex → nirgends gelesen
 - `rel_ashton_freya` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → nirgends gelesen
 - `rel_ashton_jessica` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), +1 → nirgends gelesen
