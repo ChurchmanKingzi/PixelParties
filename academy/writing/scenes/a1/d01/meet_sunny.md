@@ -205,7 +205,7 @@ Laut, schnell, sonnig und völlig unverstellt; Sunny trägt die Szene mit Tempo 
 - `sunny_said_likes` → `sunny_stand` (Tag 20, „Where do I stand“)
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `flag_sunny_game` → Freetime sunny
-- weiß `sunny_x_shoulder` („Her shoulder went at seventeen: a torn labrum, two surgeries, and her…“) → `sunny_hold` (Tag 23–25, „Zu viel“)
+- weiß `sunny_x_shoulder` („Her shoulder went at seventeen: a torn labrum, two surgeries, and her…“) → `sunny_hold` (Tag 23–25, „Zu viel“), `q_sunny_start` (Tag 9–66, „Forty Seconds I – Nass beim Frühstück“)
 - `sunny_invited_swim` → Freetime sunny
 - `chat_sunny_4` → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)
 - weiß `sunny_x_prefers_sea` („She would rather swim in the sea than in Rare Hall's fifty-meter pool…“) → Freetime sunny

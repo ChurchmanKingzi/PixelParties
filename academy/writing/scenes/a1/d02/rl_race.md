@@ -37,7 +37,7 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 - Platz `harbor` (abel) → `rl_race`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_abel` ← `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“) [wenn nicht met_abel]
+- `met_abel` ← `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“) [wenn nicht met_abel]; `q_sunny_abel` (Tag 14–73, „Forty Seconds II – Abels Beiboot“) [wenn !f(s)]
 
 **Entscheidungen des Spielers:**
 - „Captain Stroud fans three cards out like a winning hand of cribbage.“ [wenn nicht RL.has(s, "race") › wenn nicht !RL.open(s, "race") › Option „"Start the clock.…]

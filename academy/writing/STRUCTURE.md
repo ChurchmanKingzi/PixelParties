@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 385 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 61 · side/skippable 12 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 392 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 61 · side/skippable 19 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -534,6 +534,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 9
 
 - 04:30 [Baylee um halb fünf](scenes/a1/d09/baylee_dawn.md) `side` `optional` — Am Morgen, nachdem Rowan in Baylees Freetime „Wake me.“ gesagt hat, weckt Baylee ihn um halb fünf. Auf der Veranda von Bungalow 7 reparieren sie eine lose Stufe, oder Rowan sitzt einfach dabei.
+### Tag 9–66 (frei im Zeitraum)
+
+**Morgen**
+
+- 05:45 [Forty Seconds I – Nass beim Frühstück](scenes/a1/d09/q_sunny_start.md) `side` `skippable` — Rowan wacht um Viertel vor sechs auf und folgt Sunnys Lachen in Mamas Küche, wo Baylee für alle, die im Wasser waren, Eier brät. Sunny sitzt tropfnass mit Salz auf der Schulter und Sand an den Knöcheln da und lügt „Pool. Two k.“. Sie ist die Bay Crossing allein und ohne Boot geschwommen, gegen ihre eigene Regel: 24:20 gegen ihre umgerechnete alte Zeit 23:40. „Forty seconds. That's all it is. Forty seconds.“ Rowan soll im Boot sitzen, mit ihrer Uhr: „You'll tell me the truth on the watch. Everyone else rounds down.“
 ### Tag 9–14 (frei im Zeitraum)
 
 **Bewegung II „Rope“**
@@ -565,6 +570,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **frei**
 
 - 16:00 [Name a Set IV – Proben in 2B](scenes/a1/d09/q_mikoto_rehearse.md) `side` `optional` — Im leeren Seminarraum 2B probt Mikoto drei Sätze und einen Namen, mit Rowan in der zweiten Reihe. Er lacht jedes Mal an einer anderen Stelle: im ersten Satz, auf „ten“, vor dem Namen. Rowan kann helfen, mit dem, was er sich besorgt hat: die Regeln der Lage (Noor oder Ms. Kirishima), Atmen auf vier (Camille), das Stift-Klopfen (nur mit dem Wissen um die Gesichtsblindheit), oder den falschen Satz „Calm down.“
+### Tag 9–66 (frei im Zeitraum)
+
+**Nachmittag**
+
+- 16:00 [Forty Seconds 0 – Baylees Schwimmstunde](scenes/a1/d09/q_sunny_lesson.md) `side` `skippable` — Dienstags oder donnerstags um vier im flachen Becken: Rowan hilft bei Baylees Schwimmstunde, wie Sunny es will („Stand in the shallow end and be boring“). Mit dem Brett, Sunnys Hand darunter; auf halber Strecke lässt sie los, ohne es ihm zu sagen. Baylee schafft seine erste Breite allein. Sunny weint fast („Nobody tell him I'm crying.“).
 ### Tag 9–14 (frei im Zeitraum)
 
 - 18:00 [Ashton und Sammy über die zweite Staffel](scenes/a1/d09/as_season.md) `side` `optional` — Im Little Theater streiten Ashton und Sammy über die zweite Staffel ihrer Serie, wie in Truth or Dare angedroht. Rowan kann Partei ergreifen, ein Unentschieden ausrufen oder gehen; am Ende gibt Ashton Sammy den ersten Rat als Mentor.
@@ -580,6 +590,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **First Friday**
 
 - [Eine Karte unter der Tür](scenes/a1/d09/ff_card.md) `spine` `optional` — Zwischen Tag 9 und 12 liegt in Bungalow 7 eine Einladungskarte auf dem Boden (Stelle „A card on the floor“): Freyas First Friday an der Driftwood Cove, mit Hedda-Nachsatz in Bleistift.
+### Tag 9–80 (frei im Zeitraum)
+
+**frei**
+
+- [Forty Seconds – Noor rechnet die Strömung](scenes/a1/d09/q_sunny_noor.md) `side` `skippable` — Auf Rowans Frage rechnet Noor aus der Gezeitentafel, die ihre Mitbewohnerin „zufällig“ auf ihrem Tisch liegen ließ, wann die Strömung an der Landzunge am schwächsten ist: Stillwasser 06:04, die Landzunge acht Minuten später, also 06:12. Sie will selbst Zeitnehmerin sein: „A time without a witness is a rumor.“
 ### Tag 10–26 (frei im Zeitraum)
 
 **Morgen**
@@ -708,9 +723,19 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Freyas Veranda**
 
 - 22:00 [Kalte Veranda nach der Tür](scenes/a1/d13/ff_porch_cold.md) `side` `branch` — Nach dem Fehlschlag an der Tür spielt jeder Abendbesuch auf Freyas Veranda zuerst diese Szene: Freya legt das Buch weg und lässt Rowan sagen, was er zu sagen hat. Eine Entschuldigung ohne Ausreden heilt den Bruch, eine mit Ausrede verlängert ihn.
+### Tag 14–73 (frei im Zeitraum)
+
+**Morgen**
+
+- 06:00 [Forty Seconds II – Abels Beiboot](scenes/a1/d14/q_sunny_abel.md) `side` `skippable` — Sonntag um sechs im Hafen: Captain Stroud leiht an seinem freien Tag das Beiboot der Second Chance („I'll not lend her to a man who can't hold a line.“), lässt Rowan zur grünen Boje rudern und erklärt vier Regeln. Sunny schwimmt eine Länge zur Probe, Rowan rudert sie zum Bootshaus-Slip.
 ### Tag 14–18 (frei im Zeitraum)
 
 - 15:00 [Probe: The Second Storm Cloud](scenes/a1/d14/marit_rehearsal.md) `side` `optional` — Marit holt Rowan zur Probe ins Little Theater: Er ist der Brooding Stranger in ihrem Stück „The Second Storm Cloud“. Cas spielt den Herold, Sammy „berät“, Rowan probt Auftritt, Stellung („closer“) und seine eine Zeile.
+### Tag 15–80 (frei im Zeitraum)
+
+**Morgen**
+
+- 05:30 [Forty Seconds III – Trainingsmorgen](scenes/a1/d15/q_sunny_train.md) `side` `skippable` — Bis zu sechs Morgen (Mo/Di/Do/Fr zwischen Bootsstunde und Rennen) um halb sechs am Bootshaus-Slip: Sunny schwimmt Längen (Slip-Boje zu den Moorings und zurück), Rowan rudert auf ihrer rechten Seite und stoppt die Zeit. Jeden Morgen sieht er etwas und entscheidet, was er sagt.
 ### Tag 15–26 (frei im Zeitraum)
 
 **Arc 1 Nebenszenen**
@@ -930,6 +955,16 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 **Friday Night Draft**
 
 - 19:00 [Zusehen an späteren Freitagen](scenes/a2/d33/fd_rail_any.md) `spine` `optional` — An jedem späteren Draft-Freitag (ab Tag 33, außer an Sonderabenden) kann Rowan statt mitzuspielen vom Geländer zusehen: Folienrascheln, Tomi preist Packs aus, Mika entscheidet vom Hocker; drei Runden später leert sich der Laden.
+### Tag 34–80 (frei im Zeitraum)
+
+**Morgen**
+
+- 05:30 [Forty Seconds IV – Die Bay Crossing](scenes/a2/d34/q_sunny_race.md) `side` `skippable` — Samstag früh: Noor mit der Startliste am Slip, Baylee mit dem Handtuch, Saoirse barfuß auf dem Dachfirst. Rowan rudert Sunny zum Lighthouse Rock; sie schwimmt zur roten Boje vor dem Bootshaus-Slip. Rowan steuert drei Abschnitte mit dem Arm; bei zwei Dritteln fragt sie „Time?“.
+### Tag 35–90 (frei im Zeitraum)
+
+**Morgen**
+
+- 05:30 [Forty Seconds V – Nur um es zu fühlen](scenes/a2/d35/q_sunny_feel.md) `side` `skippable` — Nach der Rückkehr der echten Sunny (Visitor-Lauf, Sunny war Wirt) fragt Rowan, ob sie sich an die Überquerung erinnert. „Like something I dreamed.“ Am nächsten Morgen schwimmt sie sie noch einmal, ohne Zwischenzeiten, „just to feel it“: 23:51, und kalt den ganzen Weg.
 
 ## Akt 3: The Other Side (Tag 61–105)
 

@@ -118,6 +118,12 @@ Keine eigenen Szenen (Daten/Helfer).
 
 Keine eigenen Szenen (Daten/Helfer).
 
+## `71-q-sunny-board.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Die Kreidetafel „Bay Crossing“ im Bootshaus (Quest „Forty Seconds“, 71-q-sunny.js; QUESTS.md › Sunny, [NEU]) Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Die Tafel hing schon immer an der Wand des Bootshauses (Karte
+
+Szenen (2): `crossing_board` `crossing_saoirse`
+
 ## `90-people.js`
 
 Wer wo steht. Diese Datei läuft als letzte Szenen-Datei: Figuren werden nur gesetzt, wenn es ihre Szene gibt. Fähre: die sechzehn First-Years, die bisher erst auf der Insel auftauchten (alle 38 sind an Bord). Insel, Tag 1 (Mittag bis zum Abendessen): alle First-Years an ihrem Platz; Szene isle_<id>, für die Bungalows 2, 4 und 6 die Gruppen-Szenen row_b2/4/6.

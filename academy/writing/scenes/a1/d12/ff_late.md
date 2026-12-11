@@ -113,7 +113,7 @@ Langsam ausklingend, zärtlich und melancholisch; Freya trägt die Nacht vom Üb
 **Figuren (Anzahl Redezeilen):** freya (20), hedda (10), sunny (4), trixie (3), saoirse (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `ff_walked` → `ff_dawn` (Tag 13, „Freya im Morgenwasser“), Logik in 55-first-friday.js
+- `ff_walked` → `ff_dawn` (Tag 13, „Freya im Morgenwasser“), Logik in 55-first-friday.js, Logik in 71-q-sunny.js
 - `ff_kept_rule` → `ff_dawn` (Tag 13, „Freya im Morgenwasser“), Freetime freya, Freetime hedda, Freetime trixie, Logik in 93-talk-g1.js
 - `ff_freya_home` → Logik in 55-first-friday.js
 - `ff_door_fail` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `ff_wake` (Tag 13, „Morgen danach in Bungalow 7“), `ff_dawn` (Tag 13, „Freya im Morgenwasser“), Freetime freya, Freetime hedda, Freetime trixie, +1

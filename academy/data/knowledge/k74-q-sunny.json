@@ -1,0 +1,64 @@
+{
+ "facts": {
+  "tamsin_x_crossing_record": {
+   "who": "tamsin",
+   "cat": "history",
+   "deep": false,
+   "text": "She holds the record on the Bay Crossing board in the boathouse, Lighthouse Rock to the boathouse slip: 23:02, swum in 1956 at seventeen. Nobody has been near it since."
+  },
+  "tamsin_x_crossing_mother": {
+   "who": "tamsin",
+   "cat": "family",
+   "deep": false,
+   "text": "Her mother rowed alongside her on the crossing and swore at every stroke. Half the town says she must have held on to the boat; she says she never touched it once."
+  },
+  "tamsin_x_grandmother": {
+   "who": "tamsin",
+   "cat": "family",
+   "deep": false,
+   "text": "She has four grandchildren on the mainland, and not one of them can swim a width."
+  },
+  "saoirse_x_crossing_dare": {
+   "who": "saoirse",
+   "cat": "history",
+   "deep": false,
+   "text": "She swam the Bay Crossing the year before last because somebody said she wouldn't, and chalked her own time on the board: 26:09, ON A DARE."
+  },
+  "sunny_x_swam_crossing_alone": {
+   "who": "sunny",
+   "cat": "secret",
+   "deep": false,
+   "text": "She swam the Bay Crossing alone at first light, with no boat and nobody watching, against her own rule never to swim alone, and told everyone at breakfast she had been in the pool."
+  },
+  "sunny_x_forty_seconds": {
+   "who": "sunny",
+   "cat": "want",
+   "deep": false,
+   "text": "She converted her best time from before the shoulder to the crossing: 23:40. Alone she swam 24:20. 'Forty seconds. That's all it is.' She wants it back, with Rowan in the boat and her stopwatch, because he does not round down."
+  },
+  "abel_x_escort_rules": {
+   "who": "abel",
+   "cat": "skill",
+   "deep": false,
+   "text": "He lent the ferry's tender for Sunny's crossing on his day off and taught Rowan to escort a swimmer: stay on her breathing side, never in front of her, aim inside the buoy on the ebb off Mulligan Point, and talk with your arm."
+  },
+  "noor_x_crossing_witness": {
+   "who": "noor",
+   "cat": "relation",
+   "deep": false,
+   "text": "She worked out from the tide table when the current off the headland is weakest for her roommate's crossing, and insists on timing it herself: 'A time without a witness is a rumor.'"
+  },
+  "sunny_x_crossing_swum": {
+   "who": "sunny",
+   "cat": "event",
+   "deep": false,
+   "text": "She swam the Bay Crossing from Lighthouse Rock to the boathouse slip with Rowan rowing beside her, and gave him her stopwatch: 'Keep it. You're better at it than me.'"
+  },
+  "sunny_x_crossing_shoulder": {
+   "who": "sunny",
+   "cat": "event",
+   "deep": false,
+   "text": "Her shoulder went in the last third of the crossing; Rowan pulled her into the boat. A sling for a fortnight, no pool, and her name not on the board."
+  }
+ }
+}

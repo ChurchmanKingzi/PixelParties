@@ -414,6 +414,12 @@ TALK("tamsin", {
     TOPIC("tam_deck", "\"Do you play cards?\"", [
       Tm("\"Played my last game on a ship's deck sixty years ago. Against a man with a ring on every finger. Won the ring off his little finger.\" She holds up her hand. There's a ring on it. \"Better stories than any deck, me.\""),
       LEARN("tamsin_x_last_game")]),
+    // Die Kreidetafel „Bay Crossing“ im Bootshaus (71-q-sunny-board.js, STORY.crossing): ihr Rekord, 1956, mit siebzehn
+    TOPIC("tam_crossing", "\"Is that you on the board in the boathouse? Twenty-three oh-two?\"", [
+      Tm("\"Seventeen, and a spring ebb under me.\" She puffs. \"My mother rowed alongside and swore at every stroke. I never touched that boat. Not once. Let them say what they like.\""),
+      Tm("\"Four grandchildren on the mainland, and not one of them can swim a width. The Admiral finds it very funny.\"", { when: (s) => !KNOWS(s, "tamsin_x_grandmother") }),
+      Tm("\"The Admiral thinks he ought to be on that board. He's never swum a stroke in his life.\"", { when: (s) => KNOWS(s, "tamsin_x_grandmother") }),
+      LEARN("tamsin_x_crossing_mother", "tamsin_x_grandmother")], { when: (s) => KNOWS(s, "tamsin_x_crossing_record") }),
     TOPIC("tam_secret", "\"Tamsin, are ALL your stories true?\"", [
       N("She takes the pipe out. The Admiral wakes up. For a second she looks very much younger and very much more dangerous."),
       Tm("\"The light in the north? True. The captain who won a ship? True. The one about the thing under Gull Rock that sings at low tide?\""),
