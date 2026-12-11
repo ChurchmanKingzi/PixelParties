@@ -19,7 +19,19 @@
 const CARD_NAME = 'Rockfall';
 const DAMAGE    = 200;
 
+// Felssturz-Bilder (`boulder_fall`, Klang am Client). Auch der Weg der Engine bei einer NEGATION der Karte (`spellVisual`, CARD_API v1182):
+// ohne sie spielte die Engine dann das allgemeine Destruction-Geschoss statt des Felsens.
+async function felsBilder(engine, ziele) {
+  for (const t of ziele || []) {
+    if (!t) continue;
+    engine._broadcastEvent('boulder_fall', { owner: t.owner, heroIdx: t.heroIdx, zoneSlot: t.type === 'hero' ? -1 : (t.slotIdx ?? -1) });
+  }
+  await engine._delay(550); // Let the boulder reach the target before damage numbers
+}
+
 module.exports = {
+  spellVisual: async (engine, info) => { await felsBilder(engine, info.targets); },
+
   // ★ Als Ruling (Al 26.10., Flame Avalanche: „Wenn du andere Schadenskarten unspielbar machst, müssen das Vial und Rockfall auch sein!"): die Karte richtet NUR Schaden an Zielen an —
   // unter der Schadenssperre (`ps.damageLocked`) unspielbar (Karte bleibt auf der Hand, keine Aktion/Kosten; Sperr-Stutzen `engine._cardBlockedBySearchLock`).
   blockedByDamageLock: true,
@@ -53,13 +65,9 @@ module.exports = {
 
       const tgtOwner   = target.owner;
       const tgtHeroIdx = target.heroIdx;
-      const tgtSlot    = target.type === 'hero' ? -1 : target.slotIdx;
 
       // Boulder falls and crashes on the target
-      engine._broadcastEvent('boulder_fall', {
-        owner: tgtOwner, heroIdx: tgtHeroIdx, zoneSlot: tgtSlot,
-      });
-      await engine._delay(550); // Let the boulder reach the target before damage numbers
+      await felsBilder(engine, [target]);
 
       if (target.type === 'hero') {
         const tgtHero = gs.players[tgtOwner]?.heroes?.[tgtHeroIdx];
