@@ -2390,8 +2390,16 @@ const SFX_MASTER_MULTIPLIER = 0.33;
  *   opts.category — cross-name dedupe bucket, e.g. 'effect' collapses all
  *                   spell_cast / zone-animation / status-apply sounds into the
  *                   first one that fires within opts.categoryDedupe ms
- *   opts.categoryDedupe — window for opts.category (default 400ms)
+ *   opts.categoryDedupe — window for opts.category (default SFX_KATEGORIE_FENSTER_MS = 120 ms, nur GLEICHZEITIGE Klänge)
  */
+// ★ Befund 11.12.2026 (Al: „Der Impact-Sound von Rockfall scheint nur zu passieren, wenn ein Ziel wirklich getroffen und geschädigt wird
+// — kannst du diese Problemklasse allgemein fixen?"). Die Sammelkategorie 'effect' sperrte 400 ms lang JEDEN weiteren Effekt-Klang. Damit
+// verschluckte ein früher Klang (Aktivierung, Abwehr, Status, Beschwörung …) den Klang eines späteren BILDZEITPUNKTS — Aufprall, Einschlag,
+// Landung —, und hörbar blieb dort nur der Schadensklang. Dieselbe Klasse wurde vorher Karte für Karte umgangen (Magic Hammer, Doom-Counter,
+// Opfer-Messer, Elixir, Burning Finger, Aggressive Town Guard …). Ton-Regel (CLAUDE.md): jeder Bildzeitpunkt trägt seinen Klang. Die
+// Kategorie faltet deshalb nur noch, was im SELBEN Augenblick kommt (Angriff + Status + Zonen-Bild aus einem Zustands-Takt); ein Klang
+// mehr als 120 ms danach ist ein eigener Moment und klingt.
+const SFX_KATEGORIE_FENSTER_MS = 120;
 // Sounds that are virtually always called from multiple overlapping
 // handlers (Escape keypress fires both the global ui_cancel handler
 // and any per-screen Escape handler that closes its own overlay; cancel
@@ -2444,7 +2452,7 @@ function playSFX(name, opts = {}) {
   // and suppresses the rest for the dedupe window.
   if (opts.category) {
     const last = _sfxCategoryPlays[opts.category] || 0;
-    if (now - last < (opts.categoryDedupe || 400)) return;
+    if (now - last < (opts.categoryDedupe || SFX_KATEGORIE_FENSTER_MS)) return;
     _sfxCategoryPlays[opts.category] = now;
   }
   if (dedupe) _sfxRecentPlays[name] = now;

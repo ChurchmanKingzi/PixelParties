@@ -49023,7 +49023,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     socket.on('big_gwen_clock_activation', onBigGwenClockActivation);
     const onBoulderFall = ({ owner, heroIdx, zoneSlot }) => {
-      if (window.playSFX) window.playSFX('heavy_impact', { category: 'effect' });
+      // Klang an den Bildzeitpunkten (Befund 11.12.2026): der Aufprall-Klang lief beim ERSCHEINEN des Felsens, der Einschlag (Ring, Splitter)
+      // kommt erst nach 450 ms — dort war nur der Schadensklang zu hören, ohne Schaden gar nichts. Jetzt: Fall-Rauschen beim Start, Aufprall beim Einschlag.
+      if (window.playSFX) {
+        window.playSFX('elem_wind', { rate: 0.7, volume: 0.5, dedupe: 0, category: null });
+        window.playSFX('heavy_impact', { delay: 450, dedupe: 0, category: null });
+      }
       const ownerLabel = ownerLbl(owner, myIdx);
       const sel = zoneSlot >= 0
         ? `[data-support-zone][data-support-owner="${ownerLabel}"][data-support-hero="${heroIdx}"][data-support-slot="${zoneSlot}"]`
