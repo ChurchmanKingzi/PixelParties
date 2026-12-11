@@ -75,9 +75,10 @@ Zart, komisch und rührend; Mikoto in Gedankenstrichen, Entschuldigungen und unt
 - `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `met_mikoto` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Join the c…]; `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“); `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]; `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]; +6
-- `mikoto_rowrow` ← Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
+- `mikoto_rowrow` ← `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“) [wenn f.every(g => g(s)) › Option „"Row-Row. Write it."“]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
 - `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
 - `met_eberhart` ← `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) [wenn nicht met_eberhart]; `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) [wenn nicht isle_eberhart_done]; `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]; `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]; +7
+- `mikoto_no_nickname` ← `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“) [wenn f.every(g => g(s)) › Option „"Just Rowan. If that's all right."“]
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
 
 **Entscheidungen des Spielers:**
@@ -200,9 +201,10 @@ Zart, komisch und rührend; Mikoto in Gedankenstrichen, Entschuldigungen und unt
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - weiß `mikoto_x_gull_pemberton` („A gull took his sandwich on the ferry and has followed him ever since…“) → Freetime mikoto
-- `mikoto_rowrow` → Freetime mikoto, Logik in 93-talk-g3.js
-- `mikoto_sandwich` → Freetime mikoto
+- `mikoto_rowrow` → `q_mikoto_start` (Tag 8–68, „Name a Set I – Chucks Zettel“), `q_mikoto_column` (Tag 9–78, „Name a Set III – Alle spielen sie schon“), `q_mikoto_release` (Tag 85–210, „Name a Set VI – Set name: M. Yamaguchi“), Freetime mikoto, Logik in 93-talk-g3.js
+- `mikoto_sandwich` → `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“), Freetime mikoto
 - `chat_mikoto_offered` → `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“)
+- `mikoto_gave_dog` → `q_mikoto_column` (Tag 9–78, „Name a Set III – Alle spielen sie schon“)
 - `mikoto_said_ebi` → `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“)
 - `mikoto_owed_nickname` → Freetime mikoto
 - weiß `mikoto_x_fears_real_table` („Top of his list of what could go wrong: his first duel on a real tabl…“) → Freetime mikoto

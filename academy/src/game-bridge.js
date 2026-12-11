@@ -417,7 +417,9 @@
     const o = $('overlay'); if (o) { o.hidden = true; o.innerHTML = ''; }
     // Danach zurück ins Fenster, aus dem geöffnet wurde (Pockets); die Karten stehen schon in der Sammlung.
     boosterWaiter = () => { if (typeof after === 'function') { const ov = $('overlay'); if (ov) ov.hidden = false; after(); } };
-    send({ type: 'booster', cards: pack, packId: packId || null });
+    // Anzeigename des Packs (das Community-Set kann nach Mikotos Quest anders heißen, 71-q-mikoto-set.js); das Spiel zeigt ihn statt pack.name
+    let packName = null; try { const C = window.PPCards, p = C && C.PACKS && C.PACKS.find(x => x.id === packId); if (p && C.packLabel) packName = C.packLabel(p); } catch (e) {}
+    send({ type: 'booster', cards: pack, packId: packId || null, packName });
   };
   window.addEventListener('message', (e) => {
     if (e.origin !== ORIGIN || !e.data || e.data.pp !== 'academy' || e.data.type !== 'booster_done') return;

@@ -80,6 +80,7 @@ Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am R
 - **Ungelesene Flags:** `bf_danced_trixie`, `chal_trixie_no`, `wager_isle_trixie_won`, `trixie_moth_court`, `fullname_trixie`, `rel_freya_trixie`, `rel_hedda_trixie`; das Geburtstagsversprechen hat kein Flag und keine Szene.
 - **Akt-1-Grenzen:** Der Stock darf nicht seltsam klingen, kein Schwänzeltanz ins Nichts, keine Richtung „north-north-west“. Das alles ist Akt 2 (Tag 27).
 - Geburtstag Tag 10: Kuchen mit Mandelbiene in Mamas Küche (`trixie_cake`); Pinky-Versprechen `trixie_cake_promised`; nicht gekommen → „I saved you the stinger. It's almond too.“
+- **Quest „Name a Set“ (Mikoto):** Lieblingskarte Golden Ankh („like a bee coming home last thing“), Vorschlag „Hive“ (`trixie_x_set_hive`). Echo nach dem Release (`q_mikoto_echo_trixie`). Mit `q_mikoto_secret_kept` erfährt sie von Rowan nichts über Mikotos Gesichtsblindheit.
 
 ## Beziehungen
 - **Freya:** Mitbewohnerin. „Funny and sad and smells of aniseed“; Trixie fragt sie geradeheraus, welches von beidem heute gilt. Wasser am Bett bei jeder Party, Honig für jeden Übernachtungsgast. Sie spricht über Freya und Rowan arglos laut („He's gone pink!“).
@@ -96,7 +97,7 @@ Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am R
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · GD · commons B2 · Deck „Bzzz-BOOM (Bomblebees)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (30)
+### Auftritte in erzählten Szenen (32)
 
 - Tag 1 08:00 · `meet_trixie` (character/optional, 54 Zeilen) — Rowan will an der Steuerbordreling vorbei und wird von einem wippenden Mädchen gestoppt: Direkt unter seiner Hand läuft eine erschöpfte Honigbiene. Trixie Holl…
 - Tag 1 11:00 · `row_b2` (character/optional, 16 Zeilen) — Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Prote…
@@ -105,6 +106,7 @@ Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am R
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 6 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
 - Tag 1 15:13 · `placement_r3` (spine/mandatory, 3 Zeilen) — Die letzte Runde: elf Schritte von der Tür zum Stuhl. Rowans Gegnerin oder Gegner kommt aus der Commons-Reihe oder deren Umfeld (Nathan, Baylee, Leona, Dmitri,…
 - Tag 2–26 22:00 · `freya_evening` (side/optional, 11 Zeilen) — Ab Tag 2 kann Rowan Freya jeden Abend ab 22:00 auf der Veranda bzw. den Hinterstufen von Bungalow 2 besuchen (ein Besuch pro Abend; am Truth-or-Dare-Abend, Tag…
+- Tag 8–78 08:00 · `q_mikoto_asks` (side/optional, 3 Zeilen) — Solange Stufe 1 läuft, kann Rowan dreizehn Leute fragen, jeweils als Gesprächsoption bei der Figur („Two questions, for Mikoto“): welche Karte sie lieben und w…
 - Tag 10 19:00 · `trixie_cake` (side/optional, 5 Zeilen) — Trixies Geburtstag als kleine Familienszene in Mamas Küche, mit Trixie, Mama Odalys und Hedda. Rowan hat es versprochen und kommt (oder nicht).
 - Tag 12 19:30 · `ff_pit` (character/optional, 4 Zeilen) — Am gewöhnlichen Freitagsfeuer der Commons-Pit (19:30–20:25) stehen Freyas „Staff“: Freya hakt mit Heddas Klemmbrett Becher ab (und nennt, nüchtern, auf Nachfra…
 - Tag 12 20:25 · `ff_talks` (character/optional, 5 Zeilen) — An der Cove kann Rowan sieben Figuren ansprechen: Freya (vor dem Trinken oder schon laut), Trixie am leuchtenden Wasser, Hedda mit dem Wasserkrug, die Rettungs…
@@ -114,6 +116,7 @@ Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am R
 - Tag 19 11:50 · `cup_r2` (main/optional, 3 Zeilen) — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Ta…
 - Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
 - Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
+- Tag 85–210 09:00 · `q_mikoto_release` (side/skippable, 3 Zeilen) — Am ersten Besuch in der Sleeve & Binder ab Tag 85 (nur, wenn die Quest durch ist): Dex schreibt den Namen an die Tafel, Junho erkennt seine eigene Karte im Set…
 - Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_tour_stations`, `or_tour_commons_talks`, `rl_teammates`, `bf_dance`, `bf_embers`, `freya_public`, `freya_open`, `umb_ed_two`, `umb_ghost_watch`
 
 ### Kennenlernen (`met_trixie`)
@@ -121,7 +124,7 @@ Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am R
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Beatrix "Trixie" Hollis **nie wieder vor**.
 - Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `placement_r3` (Tag 1, „Placement Runde 3“), `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“), `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), Freetime trixie
 
-### Was Rowan über Beatrix "Trixie" Hollis erfahren kann (59 Fakten)
+### Was Rowan über Beatrix "Trixie" Hollis erfahren kann (60 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -161,6 +164,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `trixie_x_shrieked` [event] At the Bonfire Mixer she shrieked at exactly the worst moment of Fiona's ghost story, and Sammy fell off his log. — *möglich*: `bf_ghost` (Tag 5, „Fionas Geistergeschichte“); Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 && s.minutes >= 1140…]; Freetime fiona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 && s.minutes >= 1140…]
 - `trixie_x_tide_pools` [event] On Beach Day she skipped the volleyball to lie by the tide pools, watching two hermit crabs argue over a shell. — *möglich*: Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 810]
 - `trixie_x_week1_rise` [event] On the first weekly sheet she went up three places. — *möglich*: Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <= 16 && FF…]
+- `trixie_x_set_hive` [opinion] Favorite card: Golden Ankh ('like a bee coming home last thing'). Her name for a set that thanks everybody: Hive. — *möglich*: `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“)
 - `trixie_want` [want, tief] A hive of her own, friends who like how much she is, the bees flying south again — and a whole family of new insects in the game, starting with a court for the lonely moth. — **offen**
 - `trixie_fear` [fear, tief] A silent hive. — **offen**
 - `trixie_like_1` [like] Being listened to all the way to the end of the sentence — *möglich*: `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn nicht chat_hedda_done && chat_freya_done && chat_trixie_done && !["hedda",…]
@@ -223,7 +227,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("trixie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (80):
+- Quellen (81):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
@@ -246,6 +250,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
   - +1 `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) „Found her a bee“ [Option „Help Trixie look for a bee.“]
   - +1 `bf_embers` (Tag 5, „Glut“) „Helped with Freya“ [Option „Help Hedda and Trixie get Freya home.“ › wenn !(s.flags || {})[k]]
   - +2 `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) „Danced slow for Florence“ [Option „Ask Trixie.“ › wenn !(s.flags || {})[k]]
+  - +1 `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) „Asked about her card for Mikoto“
   - +2 `trixie_cake` (Tag 10, „Trixies Geburtstagskuchen“) „Came to my birthday cake“
   - +1 `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) „Carried the lanterns“ [Option „Carry two of the lanterns.“]
   - +1 `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) „Asked how she was“ [Option „"How are you, Trixie?"“]
@@ -293,8 +298,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
   - +1 Freetime trixie „Said it was all right“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 810 ›…]
   - -1 Freetime trixie „Called her lonely“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 810 ›…]
   - -1 Freetime trixie „Wanted to take the starfish“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 810 ›…]
-  - +1 Freetime trixie „Promised to come to the cake“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <= 16 && FF…]
-  - … und 10 weitere
+  - … und 11 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -338,6 +342,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
 - `ff_react_trixie` ← Freetime trixie → nirgends gelesen
 - `ff_t_trixie` ← `ff_talks` (Tag 12, „Gespräche an der Cove“) → `ff_talks` (Tag 12, „Gespräche an der Cove“), Logik in 55-first-friday.js
 - `fullname_trixie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
+- `q_mikoto_echo_trixie` ← `q_mikoto_release` (Tag 85–210, „Name a Set VI – Set name: M. Yamaguchi“) → nirgends gelesen
 - `rel_freya_trixie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
 - `rel_hedda_trixie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
 - `trixie_cake_came` ← `trixie_cake` (Tag 10, „Trixies Geburtstagskuchen“) → Freetime trixie

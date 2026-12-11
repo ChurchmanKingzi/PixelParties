@@ -87,6 +87,7 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 - Verlorene Wette (`hedda_bet_lost`): fragt bis zum Abendessen nicht nach der Unterschrift, danach wieder („My word has just run out.“). Zählt an Trixies Geburtstag die Kerzen zweimal.
 
 **Nach der Cup-Liste (`cupwk_row`, Tag 21/22):** fühlt sich von Inya belogen („Inya Bell, bungalow three“ – auf der Commons-Mannschaftsliste, in Tinte; `hedda_x_felt_lied_to`); „She never lied. She just didn't put it on her jacket.“ ist für sie eine echte DISTINCTION.
+- **Quest „Name a Set“ (Mikoto):** Lieblingskarte Elven Druid („nobody gets left in the box“); das Set soll nach den Leuten heißen, nicht nach dem Produkt (`hedda_x_set_druid`).
 
 ## Beziehungen
 - **Freya:** Mitbewohnerin. Hedda liest ihr die Zutaten jeder Flasche vor, hält Wasser bereit und zählt die Gläser. Sie ist die Einzige, die ihr gegenüber nachsichtig ist, und nennt das „a good roommate“, nicht Freundschaft (`ff_talks`). Wer Freya betrunken an ihrer eigenen Regel vorbeiziehen lässt, bekommt die Taschenlampe ins Gesicht und einen Platz in den Protokollen; nach einer knappen Entschuldigung ist es für sie erledigt.
@@ -107,7 +108,7 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · GD · commons B2 · Deck „Elven Vanguard (Elven)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (40)
+### Auftritte in erzählten Szenen (41)
 
 - Tag 1 08:00 · `meet_hedda` (character/optional, 67 Zeilen) — Auf dem schmalen Steuerbord-Seitendeck versperrt eine winzige Grünhaarige mit Blumenkranz, Megafon und Lavendeltopf Rowan den Weg und hält ihm ihre Petition hi…
 - Tag 1 11:00 · `row_b2` (character/optional, 43 Zeilen) — Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Prote…
@@ -120,6 +121,7 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 - Tag 2–26 22:00 · `freya_evening` (side/optional, 14 Zeilen) — Ab Tag 2 kann Rowan Freya jeden Abend ab 22:00 auf der Veranda bzw. den Hinterstufen von Bungalow 2 besuchen (ein Besuch pro Abend; am Truth-or-Dare-Abend, Tag…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 29 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Tag 7–26 18:00 · `freya_public` (side/optional, 3 Zeilen) — Beim Commons-Abendessen an Mamas langem Tisch sitzt Freya Rowan gegenüber und lobt vor allen seine Handgelenke. Rowan spielt mit, lenkt auf Mamas Eintopf ab od…
+- Tag 8–78 08:00 · `q_mikoto_asks` (side/optional, 3 Zeilen) — Solange Stufe 1 läuft, kann Rowan dreizehn Leute fragen, jeweils als Gesprächsoption bei der Figur („Two questions, for Mikoto“): welche Karte sie lieben und w…
 - Tag 12 19:30 · `ff_pit` (character/optional, 4 Zeilen) — Am gewöhnlichen Freitagsfeuer der Commons-Pit (19:30–20:25) stehen Freyas „Staff“: Freya hakt mit Heddas Klemmbrett Becher ab (und nennt, nüchtern, auf Nachfra…
 - Tag 12 20:25 · `ff_talks` (character/optional, 7 Zeilen) — An der Cove kann Rowan sieben Figuren ansprechen: Freya (vor dem Trinken oder schon laut), Trixie am leuchtenden Wasser, Hedda mit dem Wasserkrug, die Rettungs…
 - Tag 12 22:50 · `ff_late` (side/skippable, 10 Zeilen) — Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich…
@@ -136,7 +138,7 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Hedda Njord **nie wieder vor**.
 - Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `placement_r3` (Tag 1, „Placement Runde 3“), `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“), `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), Freetime hedda
 
-### Was Rowan über Hedda Njord erfahren kann (60 Fakten)
+### Was Rowan über Hedda Njord erfahren kann (61 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -179,6 +181,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `hedda_x_week1` [event] On the first weekly sheet she was up four places and down three: a net of one, which she calls a trend. — *möglich*: Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <= 16 && FF…]
 - `hedda_x_felt_lied_to` [opinion] After the roster she felt lied to: Inya had said 'Inya Bell, bungalow three' to her face on the first day, and Hedda had put it on the Commons team sheet in ink. — *möglich*: `cupwk_row` (Tag 21–22, „Die Reihe am Sonntag“)
 - `hedda_x_lamp_moths` [opinion] She has counted the moths the Bungalow 2 porch lamp kills, forty a night, and wants it off. — *möglich*: `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1080 › wenn…]
+- `hedda_x_set_druid` [opinion] Favorite card: Elven Druid ('nobody gets left in the box'). The set should be named after the people, not the product. — *möglich*: `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“)
 - `hedda_x_sorting` [opinion] She is not against sorting players; she is against pretending it isn't sorting. — *möglich*: Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What's wrong with round three?"“]
 - `hedda_want` [want, tief] A world where nothing has to be hurt — and to be able to go home without betraying that. — **offen**
 - `hedda_fear` [fear, tief] That she is the cruel one: that the anger is all she is. — **offen**
@@ -263,7 +266,7 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("hedda", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (104):
+- Quellen (105):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
@@ -307,6 +310,7 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Let me shout something nice“ [Option „Toward Hedda.“ › wenn !tod_asked_hedda && !tod_dared_hedda › wenn $tod_…]
   - -1 `bf_song` (Tag 5, „Singen am Feuer“) „Egged Freya on“ [Option „Shout for an encore until Freya does a second song.“]
   - -1 `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) „Lied to the shell“ [Option „Tell them a tall story, and swear it's true.“]
+  - +1 `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) „Asked who the set is for“
   - +1 `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) „Offered to count the swimmers“ [Option „"Want me to count with you?"“]
   - +1 `ff_talks` (Tag 12, „Gespräche an der Cove“) „Saw what she does for Freya“ [wenn nicht !!ff_t_hedda › Option „"You're a good friend to her."“]
   - -1 `ff_talks` (Tag 12, „Gespräche an der Cove“) „Told her to lighten up“ [wenn nicht !!ff_t_hedda › Option „"Lighten up, it's Friday."“]
@@ -333,8 +337,7 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
   - -1 Freetime hedda „Called the gulls rats with wings“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.minutes < 465 › Option „"Gulls…]
   - -1 Freetime hedda „Offered to scare the gulls up“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Want me to get them up in the air?…]
   - +2 Freetime hedda „Counted the gulls on the rocks with her“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Take the rocks and count the gulls …]
-  - +2 Freetime hedda „Walked her petition up to the white end“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"I'll walk up to the white end with…]
-  - … und 34 weitere
+  - … und 35 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

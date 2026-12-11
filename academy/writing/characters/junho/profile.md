@@ -85,6 +85,7 @@ Kennenlernen ist **nicht sicher** (`met_junho` prüfen). Affection reicht in Akt
 **Bisher von niemandem gelesen (Anknüpfungspunkte):** `chal_junho_no` („I would like a second sample, but not today.“) → Revanche ab Woche 2; Rowans Gestaltungsprinzip „Big letters and no decisions“ (ohne Flag); die Plakette in Kapitän Strouds Tasche; der Binder „for later“ im Sleeve & Binder; das ungeöffnete Booster.
 
 **Widerspruch, bis zur Klärung umgehen:** Teobalt sagt, Jun-ho habe *sein* Zimmerdokument mit elf Kommentaren zurückgegeben (`isle_teobalt`); Jun-ho sagt das Umgekehrte (`isle_junho`). Vorschlag: Beide hatten ein Dokument, beide gaben das des anderen mit elf Kommentaren zurück; bis dahin die Richtung nicht nennen.
+- **Quest „Name a Set“ (Mikoto):** Lieblingskarte Inconspicuous Lawn Gnome; ein Setname ist eine Spezifikation, seine: „everyone's“ (`junho_x_set_gnome`). Am Release-Tag findet er seinen Gnom im Set: „I've played that since September.“ (`junho_x_since_september`).
 
 ## Beziehungen
 - **Teobalt:** Mitbewohner, Kontrollgruppe für Patches („He gets the old version, so I can compare.“). Jun-ho hat die goldene Spalte als „Column G?“ kommentiert (`tf_advice`, Weg `tf_silent`) und weiß von Freddie. Er kann Teobalt Dinge sagen, die Teobalt sonst übelnimmt.
@@ -98,19 +99,20 @@ Kennenlernen ist **nicht sicher** (`met_junho` prüfen). Affection reicht in Akt
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · GD · rare R102 · Deck „Patch Notes (Creature toolbox; Garius trades placeholders for finished cards)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (10)
+### Auftritte in erzählten Szenen (12)
 
 - Tag 1 13:56 · `pl_r1_watch` (spine/optional, 3 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
 - Tag 1 · `meet_junho` (character/optional, 94 Zeilen) — Am Fenster der Lounge nennt Jun-ho Rowan „the edge case“: die Plakette „WINNER STAYS“ sei an diesem Morgen auf vier Arten gelesen worden, und er schreibt sie u…
 - Tag 2 09:00 · `or_hall` (spine/mandatory, 7 Zeilen) — Rowan wählt einen Platz (bei den Commons, vorn an der Grube, am Gang bei Fiona oder hinten) und erlebt die Orientation in fünf Teilen:
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r2_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `mn_background`, `mn_film`, `umb_noor_note`
+- Tag 8–78 08:00 · `q_mikoto_asks` (side/optional, 3 Zeilen) — Solange Stufe 1 läuft, kann Rowan dreizehn Leute fragen, jeweils als Gesprächsoption bei der Figur („Two questions, for Mikoto“): welche Karte sie lieben und w…
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r2_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `mn_background`, `mn_film`, `umb_noor_note`, `q_mikoto_release`
 
 ### Kennenlernen (`met_junho`)
 
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_junho` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
 - Möglich auch in: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“), `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“), `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“), Freetime junho
 
-### Was Rowan über Park Jun-ho erfahren kann (55 Fakten)
+### Was Rowan über Park Jun-ho erfahren kann (57 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -151,7 +153,9 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `junho_x_placement_r2` [event] He beat Rafa in his second placement game. — *möglich*: `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime junho [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `junho_x_rewrote_plate` [event] On the ferry he rewrote the card table's "winner stays" plate, unasked. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht met_junho]
 - `junho_x_room_doc` [event] Before meeting his roommate he drafted a shared document for their room, headings only. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht (chat_junho_1 || !(FMET("junho")(s) || isle_junho_done)) && (chat_ju…]; `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht isle_junho_done]
+- `junho_x_since_september` [event] On release day he found his own Inconspicuous Lawn Gnome in the community set: 'That's mine. I've played that since September. It was mine before it was in a set.' — *möglich*: `q_mikoto_release` (Tag 85–210, „Name a Set VI – Set name: M. Yamaguchi“)
 - `junho_x_legible_unkind` [opinion] He is beginning to think a perfectly legible ladder board might be an unkind one. — *möglich*: Freetime junho [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `junho_x_set_gnome` [opinion] Favorite card: Inconspicuous Lawn Gnome, 'a very small card that fits every gap'. A set name is a specification; his: everyone's. — *möglich*: `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“)
 - `junho_want` [want, tief] To make one card he can call finished — and to be liked in his current version. — **offen**
 - `junho_fear` [fear, tief] That 'good enough' is something other people are allowed to be and he is not. — **offen**
 - `junho_like_1` [like] Being asked for feedback — **offen**
@@ -192,7 +196,7 @@ Plot use: he reads rules text the way Noor reads the Charter. Shown one of the u
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("junho", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (58):
+- Quellen (59):
   - +1 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Counted with him“ [wenn nicht met_junho › Option „"Four ways? I only counted two."“ › wenn rowan_s…]
   - +3 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Gave a specific note“ [wenn nicht met_junho › Option „"'Whoever has waited longest.' Who decides that?…]
   - +1 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Read it properly“ [wenn nicht met_junho › Option „"It's clear. I'd have known where I stood."“]
@@ -215,6 +219,7 @@ Plot use: he reads rules text the way Noor reads the Charter. Shown one of the u
   - +1 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Took a note well“ [über isle_junho › wenn nicht isle_junho_done › wenn CHAL_PRE(s) && !!s.flags["m…]
   - +1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Noticed the same thing he did“ [wenn s.vars.or_seat === k › Option „"So did I."“]
   - +1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Finished his thought better than he had“ [wenn s.vars.or_seat === k › Option „"If you already understand it."“]
+  - +1 `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) „Asked for the specification“
   - -2 Freetime junho „Called him a robot“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime junho „Asked after the index“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +2 Freetime junho „Asked him for feedback“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]

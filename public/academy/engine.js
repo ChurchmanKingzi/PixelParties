@@ -78,7 +78,7 @@
     '': 'A notice board: club sign-ups, a lost deck box and a timetable nobody has updated.',
     great_arena: 'Fixtures for the Arena: exhibition nights, the Battle Team\'s tryout dates, and a sign-up sheet for line judges with one name on it.',
     quad: 'Ladder notices, club sign-ups, a lost deck box ("REWARD: gratitude") and a campus map with YOU ARE HERE rubbed off by fingers.',
-    design_lab: 'A call for playtesters, the print room schedule, and a sketch of a card nobody has claimed.',
+    design_lab: 'A call for playtesters, the print room schedule, a copy of Chuck\'s sheet about the community set (working title, he hates it), and a sketch of a card nobody has claimed.',
     commons_beach: 'The Commons board: a chore rota in Mama\'s handwriting, one lost sandal, and a reminder in red that supper is at six.',
     job_board: 'Club posters, and an arrow pointing inside: JOB BOARD. Slips on the cork wall.',
     w_bandstand: 'Concert dates for the bandstand, mostly in the past, and a poster for a choir that badly wants basses.',

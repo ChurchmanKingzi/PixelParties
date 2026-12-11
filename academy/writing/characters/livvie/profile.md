@@ -96,6 +96,7 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 - `lw_q_pay`, `lw_q_ranked`, `lw_tip_aff`, `lw_aff_help` (Terrassen-Gespräche, Trinkgeld, Hilfe bei einer Schicht).
 
 **Gesetzt, aber von niemandem gelesen (Anknüpfungspunkte):** `livvie_owes_sleeves`, `livvie_saw_print` (sie hat sein Commons-Deck gesehen und den Druck erkannt), `livvie_tip_odalys` (sie gab ihm einen Tipp über Mama), `wager_isle_livvie_*`, `chal_livvie_no`, `deck_remark_livvie`, `fullname_livvie` (er kennt „Olivia“), `rel_livvie_inya`, `rel_livvie_rana`.
+- **Quest „Name a Set“ (Mikoto):** Lieblingskarte Potion of Greed, etwa vier SC bei Dex; ein Name muss sich am Tresen sagen lassen (`livvie_x_set_greed`).
 
 ## Beziehungen
 - **Inya:** das Radio stört sie weniger, als sie sagt; sie hat Inya das Donnerstags-Ranked verboten, bis sie einen ganzen Film gesehen hat (`mn_inya`) – sie bemuttert, als Regel verkleidet. Inya teilt Karotten und merkt nichts.
@@ -111,7 +112,7 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · GD · commons B3 · Deck „Crystal Gifts (Crystals)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (17)
+### Auftritte in erzählten Szenen (19)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 10 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_watch` (spine/optional, 4 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
@@ -119,14 +120,14 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 - Tag 1 · `meet_tomi` (character/optional, 4 Zeilen) — Auf der Lehne einer Lounge-Bank führt Tomi das Wettbuch des Schiffs – auch auf Rowan. Rowan kann auf den Tisch wetten, für drei Smug Coins Gideons Spielweise k…
 - Tag 1 · `meet_livvie` (character/optional, 129 Zeilen) — An der Galley-Luke zählt Livvie auf ihrem Klemmbrett jede verkaufte Zimtschnecke, ohne selbst eine zu kaufen, und bemerkt Rowans Griff an die linke Tasche. Row…
 - Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
-- Kurzauftritte (1–2 Zeilen): `supper_call`, `table_settle`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `rl_auction`, `or_tour_commons_talks`, `bf_round`, `nm_lanterns`, `nm_last_cart`, `inya_bday_cake`
+- Kurzauftritte (1–2 Zeilen): `supper_call`, `table_settle`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `rl_auction`, `or_tour_commons_talks`, `bf_round`, `nm_lanterns`, `nm_last_cart`, `q_mikoto_asks`, `inya_bday_cake`, `q_mikoto_release`
 
 ### Kennenlernen (`met_livvie`)
 
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Olivia "Livvie" Thana **nie wieder vor**.
 - Möglich auch in: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Freetime livvie, System 96-livvie-work.js, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
-### Was Rowan über Olivia "Livvie" Thana erfahren kann (66 Fakten)
+### Was Rowan über Olivia "Livvie" Thana erfahren kann (67 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -175,6 +176,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `livvie_x_shell_story` [event] At the Bonfire Mixer she told the shell story of her little brother pricing his drawings at a coin each and selling out on their street. — *möglich*: `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“); Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn !AT_FIRE(s)]
 - `livvie_x_week1_same` [event] On the first weekly sheet she stayed in the same place, which she says doesn't cost anything. — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465]
 - `livvie_x_hungry_design` [opinion] She believes the best cheap cards are designed by people who have had to count. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
+- `livvie_x_set_greed` [opinion] Favorite card: Potion of Greed, about four SC a copy at Dex's. On set names: easy to say at a counter, and 'people buy all'. — *möglich*: `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“)
 - `livvie_want` [want, tief] To stay — next year paid for, by any honest means: her own hands first, but she is long past being too proud to take help. — **offen**
 - `livvie_fear` [fear, tief] Being sent home as proof that people like her do not get to keep things. — **offen**
 - `livvie_like_1` [like] Fair trades with the math shown — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
@@ -231,7 +233,7 @@ Dark turn: the curfew (when the collapses multiply; no fixed day) kills her even
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("livvie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (62):
+- Quellen (63):
   - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Told her straight“ [wenn nicht met_livvie › Option „"It's my deck. All of it. I keep making sure it…]
   - +3 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Shared my roll“ [wenn nicht met_livvie › Option „"I'm getting one, and I can't manage a whole on…]
   - +3 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Bought her a roll“ [wenn nicht met_livvie › Option „"Let me buy you one. It's three coins."“ › wenn…]
@@ -257,6 +259,7 @@ Dark turn: the curfew (when the collapses multiply; no fixed day) kills her even
   - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Paid fair“ [über isle_livvie › wenn nicht isle_livvie_done › Option „Challenge Livvie to a …]
   - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Paid without fuss“ [über isle_livvie › wenn nicht isle_livvie_done › Option „Challenge Livvie to a …]
   - +1 `nm_lanterns` (Tag 6, „Laternen auf dem alten Zollhof“) „Bought a skewer at my stall“ [Option „Buy a skewer from Livvie. (2 Smug Coins)“ › wenn (s.coins || 0) >= 2]
+  - +1 `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) „Asked her the price of it“
   - +1 Freetime livvie „Asked to share the work“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Anything on there for two?"“]
   - +1 Freetime livvie „Offered, didn't push“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What's it all for?"“ › Option „"Ca…]
   - -1 Freetime livvie „Told her to rest“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You should rest. It's your first d…]

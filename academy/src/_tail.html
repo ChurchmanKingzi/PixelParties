@@ -32,8 +32,9 @@ function foundToasts(b){
       // dann keinen zweiten (vor oder kurz nach dieser Änderung gespielt)
       const t0 = performance.now(), last = () => window.ppLastSfx ? window.ppLastSfx() : 0;
       if (last() < t0 - 250) setTimeout(() => { if (last() < t0 - 250) sfx('shop_purchase', .4); }, 80); } }
-    for (const k of Object.keys(S.items)) if ((S.items[k] || 0) > (b.it[k] || 0)) { toast('deck', 'Item found', esc(k)); snd = 'shop_purchase'; }
-    for (const k of Object.keys(b.it)) if ((S.items[k] || 0) < b.it[k]) toast('', 'Item handed over', esc(k));
+    // Anzeigename über PPCards.label (Community-Set: 71-q-mikoto-set.js)
+    for (const k of Object.keys(S.items)) if ((S.items[k] || 0) > (b.it[k] || 0)) { toast('deck', 'Item found', esc(window.PPCards && window.PPCards.label ? window.PPCards.label(k) : k)); snd = 'shop_purchase'; }
+    for (const k of Object.keys(b.it)) if ((S.items[k] || 0) < b.it[k]) toast('', 'Item handed over', esc(window.PPCards && window.PPCards.label ? window.PPCards.label(k) : k));
     let cards = 0;
     // Karten meldet der card-Schritt selbst (io.revealCards: „Card received“ mit Bild); hier nur zählen (Klang), sonst doppelt
     for (const k of Object.keys(S.collection)) if ((S.collection[k] || 0) > (b.co[k] || 0)) { if (!io.revealCards) toast('up', 'Card found', esc(k)); cards++; }

@@ -33,6 +33,11 @@
     { id: 'trials', name: 'Trials and Tribulations', w: 12 }, { id: 'hero', name: 'Hero Pack', w: 7 }, { id: 'ability', name: 'Ability Pack', w: 7 },
   ];
   const packItem = (p) => /Pack$/.test(p.name) ? p.name : p.name + ' Booster';
+  // Anzeigename (QUESTS.md › Mikoto, 71-q-mikoto-set.js STORY.setname): Das Community-Set heißt nach Mikotos Quest anders; der
+  // Gegenstandsschlüssel packItem(p) bleibt dabei immer gleich (gekaufte Packs). Alle Anzeigen nehmen packLabel / label, nie p.name direkt.
+  const setName = () => { try { return typeof STORY !== 'undefined' && STORY.setname ? STORY.setname : null; } catch (e) { return null; } };
+  const packLabel = (p) => { const n = setName(); return p && p.id === 'community' && n ? n.label(S) : packItem(p); };
+  const label = (key) => { const p = PACK_BY_ITEM[key]; return p ? packLabel(p) : key; };
   const PACK_BY_ITEM = {}, PACK_BY_ID = {};
   for (const p of PACKS) { PACK_BY_ITEM[packItem(p)] = p; PACK_BY_ID[p.id] = p; }
   const isPack = (k) => k === BOOSTER || !!PACK_BY_ITEM[k];
@@ -386,7 +391,7 @@
     if (window.ppAcademyBooster) { window.ppAcademyBooster(pack, after, pk.id); return; }   // im Spiel: Öffnung wie im Shop (game-bridge.js)
     sfx('reveal', .5);
     const o = $('overlay'); o.hidden = false;
-    o.innerHTML = '<div><h2>' + esc(packItem(pk)) + '</h2><div class="note">Click a card to turn it over.</div><div class="ppc-grid ppc-pack" id="ppcP"></div><div class="ppc-detail" id="ppcDet" hidden></div><p><button id="ppcAll">Turn them all</button> <button id="ovok">Back</button></p></div>';
+    o.innerHTML = '<div><h2>' + esc(packLabel(pk)) + '</h2><div class="note">Click a card to turn it over.</div><div class="ppc-grid ppc-pack" id="ppcP"></div><div class="ppc-detail" id="ppcDet" hidden></div><p><button id="ppcAll">Turn them all</button> <button id="ovok">Back</button></p></div>';
     const P = $('ppcP'), det = $('ppcDet');
     pack.forEach((c) => {
       const b = document.createElement('button'); b.className = 'ppc-card'; b.innerHTML = '<div class="art none"></div><div>?</div>';
@@ -424,14 +429,17 @@
   }
   // Hinweis im Laden: frisch erschienenes Set (die ersten sieben Tage) und das nächste mit Erscheinungstag
   const relNote = () => { const d = (S && S.day) || 1, fresh = PACKS.filter(p => RELEASE[p.id] > 1 && unlocked(p) && d - RELEASE[p.id] < 7), nx = nextRelease();
-    const t = [].concat(fresh.map(p => 'New this week: ' + p.name + '!'), nx ? ['Next set: ' + nx.pack.name + ', out on day ' + nx.day + '.'] : []);
+    // Das Community-Set ist kein Set neuer Karten (QUESTS.md › Mikoto): „Out this week“ statt „New“, unbenannt mit Arbeitstitel
+    const comm = (p) => p.id === 'community', nm = (p) => comm(p) ? packLabel(p) : p.name, n = setName();
+    const t = [].concat(fresh.map(p => comm(p) ? 'Out this week: ' + nm(p) + '.' : 'New this week: ' + p.name + '!'),
+      nx ? ['Next set: ' + nm(nx.pack) + (comm(nx.pack) && !(n && n.named(S)) ? ', working title' : '') + ', out on day ' + nx.day + '.'] : []);
     return t.length ? '<div class="note">' + esc(t.join(' ')) + '</div>' : ''; };
   async function shop(id) {
     unlockAudio(); sfx('ui_prompt_open', .35); ensure(); await load();
     const s = SHOPS[id], o = $('overlay'); o.hidden = false;
     const draw = () => {
       o.innerHTML = '<div><h2>' + esc(s.name) + '</h2><div class="note">' + esc(s.note) + ' · You have <span class="ppc-coin">' + S.coins + ' SC</span></div>'
-        + (s.packs ? '<div class="hh">BOOSTERS</div>' + relNote() + '<div class="ppc-packs">' + shopPacks(id).map(p => '<button data-buy="' + p.id + '"' + (S.coins < PACK_PRICE ? ' disabled' : '') + '>' + esc(packItem(p)) + ' — ' + PACK_PRICE + ' SC</button>').join('') + '</div>' : '')
+        + (s.packs ? '<div class="hh">BOOSTERS</div>' + relNote() + '<div class="ppc-packs">' + shopPacks(id).map(p => '<button data-buy="' + p.id + '"' + (S.coins < PACK_PRICE ? ' disabled' : '') + '>' + esc(packLabel(p)) + ' — ' + PACK_PRICE + ' SC</button>').join('') + '</div>' : '')
         + (s.singles ? '<div class="hh">SINGLES TODAY</div><div class="ppc-grid" id="ppcS"></div>' : '')
         + (s.buys ? '<div class="hh">SELL</div><div class="note">Only copies your deck does not use. They pay ' + Math.round(s.buys * 100) + ' % of a card\'s value.</div><div id="ppcSell"></div>' : '')
         + '<div class="ppc-detail" id="ppcDet" hidden></div><p><button id="ovok">Leave the shop</button></p></div>';
@@ -540,7 +548,7 @@
   const t0 = setInterval(() => { if (S) { ensure(); save(); clearInterval(t0); } }, 200);
   load();
   window.PPCards = { ensure, problems, open, shop, openBooster, load, SHOPS, decks, setDecks, syncDecks: () => syncDecks(S), artCss, artInto,
-    PACKS, packItem, packFor, isPack, packKeys, packCount, poolOf, unlocked, openPacks, nextRelease, RELEASE, weighted,
+    PACKS, packItem, packLabel, label, packFor, isPack, packKeys, packCount, poolOf, unlocked, openPacks, nextRelease, RELEASE, weighted,
     card, artDiv, rtag, showDetail, cardTile, LABEL, maskFn,
     poolNow: () => POOL || null, banned, shopOpen };   // poolNow: alle Kartennamen mit Motiv, sobald load() fertig ist (sonst null)   // Kartenanzeige für andere Fenster (Friday Night Draft, fnd.js)
 })();
