@@ -55,8 +55,8 @@ Ein triumphaler, warmer Abend auf dem Marktplatz, der vom Kupfer- ins Blaulicht 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1670 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_finale` — 97t-rally-teams.js:675 · ~1670 Wörter
+**Code-Szenen** (1, zusammen ~1672 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `rl_finale` — 97t-rally-teams.js:675 · ~1672 Wörter
 
 **Auslöser:**
 - Ereignis `rl_finale_call` → `rl_finale`, Tag 2
@@ -88,7 +88,7 @@ Ein triumphaler, warmer Abend auf dem Marktplatz, der vom Kupfer- ins Blaulicht 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - lernt gideon kennen (Gideon Pryce) — wenn !MT(s, id)
 - lernt petra kennen (Petra Nyqvist) — wenn !pass_got
-- Rowan erfährt petra_1 („She issues the Island Pass: a stamp book printed on the backs of misprinted card sheets f…“), petra_2 („She cut every stamp in the pass herself from linoleum, one for each place on the island, …“), petra_7 („She had a little roofed stamp booth put up at every place in her register (a violet ink p…“)
+- Rowan erfährt petra_1 („She issues the Island Pass: a stamp book printed on the backs of misprinted card sheets f…“), petra_2 („She cut every stamp in the pass herself from linoleum, one for each place on the island, …“), petra_7 („She had little roofed stamp booths put up across the island, one to each corner of it (a …“)
 - Notiz petra: „Gave every rally finisher an Island Pass. Full pages pay a card at the Town Hall; the who…“
 - Affection victoria +2 (Won the Town Rally's Gauntlet board beside you)
 - Affection ashton +2 (Herrings together)

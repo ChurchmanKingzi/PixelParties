@@ -9134,6 +9134,8 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
       }
     }
     if (!eligible.length) return null;
+    // Karten tauschen (Slippery Snobbit): nur nutzlose Karten und solche, für die das Deck zu 80 % Upgrades hätte (`kartenTauschWahl`).
+    if (type === 'forceDiscardCancellable' && promptData.kartenTausch) return kartenTauschWahl(engine, cpuIdx, promptData, eligible);
     const cardDB = engine._getCardDB();
     // ★ Abwurfwahl in drei Schritten, Ergebnis wie vorher Karte für Karte durchgerechnet (Bewertung je Handkarte = ein voller Evaluator-Lauf,
     //   in der Netz-Suche rund 10 Prozent der Spielzeit):
@@ -9259,6 +9261,124 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
     return { cardName: pick.name, handIndex: pick.idx };
   }
   return undefined; // Defer to default
+}
+
+// ─── Karten tauschen („discard any number of cards and draw the same number": Slippery Snobbit) ───────────────────────────
+// Spielgestalter 11.12.2026: die CPU warf mit Snobbit fast die ganze Hand ab (allgemeiner Abwurf-Zweig: weiter, solange die billigste Karte
+// unter 150 lag). Abgeworfen wird jetzt NUR, was
+//   (a) in der aktuellen Spielsituation nutzlos ist — kein lebender Held kann die Karte wirken und keine passende Schul-Ability liegt auf der
+//       Hand; „You can only control 1" und schon kontrolliert; Wiederbelebung ohne besiegten Helden; Ability, die kein Held mehr sinnvoll
+//       aufnimmt; Handwert ≤ 0 (Leitplanke); eine Deck-Leitplanke will sie ausdrücklich loswerden (Abwurfwert < 0); die Bewertung des Spielstands
+//       steigt durch den Abwurf (Phoenix-Futter …) — oder
+//   (b) eine Karte, für die mindestens 80 % der noch im Deck liegenden Karten ein Upgrade wären (höherer Handwert in der aktuellen Lage).
+// Gibt der Tausch eine Zusatzkarte für bestimmte Karten (Snobbit: eine „Slippery"-Karte → +1), wird die erste solche Karte gegen den halben
+// Wert verglichen (sie wird durch zwei Karten ersetzt). Ohne Nachziehen (Hand-/Zieh-Sperre, leeres Deck) wird nichts abgeworfen.
+// Prompt-Vertrag: `promptData.kartenTausch = { bisher: <schon abgeworfen>, bonusNamen: [<Namen, die die Zusatzkarte bringen>] }`.
+const TAUSCH_UPGRADE_ANTEIL = 0.8;
+const TAUSCH_SCHUTZ = 150;
+
+function tauschKarteNutzlos(engine, pi, name, eigeneWert) {
+  const ps = engine.gs.players[pi];
+  const cd = engine._getCardDB()[name];
+  if (!cd || !ps) return null;
+  if (eigeneWert <= 0) return 'wertlos';
+  const text = cd.effect || '';
+  const istKreatur = hasCardType(cd, 'Creature');
+  if (istKreatur && text.includes(`You can only control 1 "${name}"`)
+      && (engine.cardInstances || []).some(c => c.zone === 'support' && !c.faceDown && c.name === name && (c.controller ?? c.owner) === pi)) return 'einzigartig';
+  const sit = reviveCardSituation(engine, pi, name);
+  if (sit && !sit.hasDead) return 'keine Wiederbelebung nötig';
+  if (cd.cardType === 'Spell' || cd.cardType === 'Attack' || istKreatur) {
+    const schulen = [cd.spellSchool1, cd.spellSchool2].filter(Boolean);
+    if (schulen.length > 0 && listEligibleHeroesForActionCard(engine, pi, cd).length === 0) {
+      const enabler = schulen.some(sc => (ps.hand || []).includes(sc));
+      if (!enabler && !deadHeroCouldCastWithReviveInHand(engine, pi, cd)) return 'kein Held kann sie wirken';
+    }
+  }
+  if (cd.cardType === 'Ability') {
+    let platz = false;
+    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
+      const h = ps.heroes[hi];
+      if (!h?.name || !(h.hp > 0)) continue;
+      const zonen = ps.abilityZones?.[hi] || [];
+      const frei = zonen.some(z => !z || z.length === 0) || zonen.length < 3;
+      const stapel = zonen.some(z => z && z[0] === name && z.length < 3);
+      if ((frei || stapel) && !isAbilityStackSaturated(engine, pi, hi, name)) { platz = true; break; }
+    }
+    if (!platz) return 'kein Held nimmt sie sinnvoll auf';
+  }
+  return null;
+}
+
+function kartenTauschWahl(engine, pi, promptData, eligible) {
+  const ps = engine.gs.players[pi];
+  if (!ps?.hand?.length) return null;
+  const kt = promptData.kartenTausch || {};
+  const deck = ps.mainDeck || [];
+  const bisher = Number(kt.bisher) || 0;
+  if (deck.length - bisher <= 0) return null;
+  if (drawBlockedFor(engine, pi, 1)) return null;
+  const db = engine._getCardDB();
+  // Werte der Deckkarten (je Name einmal, als erste und als weitere Kopie): bleibt nach dem Abwurf eine Kopie desselben Namens auf der Hand,
+  // zählt die gezogene halb — wie im Handwert.
+  const deckWert = new Map();
+  for (const n of deck) {
+    if (deckWert.has(n)) continue;
+    deckWert.set(n, [estimateHandCardValueFor(engine, pi, n, 0), estimateHandCardValueFor(engine, pi, n, 1)]);
+  }
+  const handZahl = (n) => (ps.hand || []).reduce((a, c) => a + (c === n ? 1 : 0), 0);
+  const anteilBesser = (v, weg) => deck.reduce((a, n) => {
+    const bleibt = handZahl(n) - (n === weg ? 1 : 0);
+    return a + (deckWert.get(n)[bleibt >= 1 ? 1 : 0] > v ? 1 : 0);
+  }, 0) / deck.length;
+  let baseScore = null;
+  const bewertungSteigt = (idx) => {
+    try {
+      if (baseScore == null) baseScore = evaluateState(engine, pi);
+      const weg = ps.hand[idx];
+      ps.hand.splice(idx, 1);   // engine-direkt-ok: CPU-Bewertung — Was-wäre-wenn, sofort zurückgesetzt
+      ps.discardPile.push(weg);   // engine-direkt-ok: CPU-Bewertung — Was-wäre-wenn, sofort zurückgesetzt
+      let ohne = baseScore;
+      try { ohne = evaluateState(engine, pi); } finally {
+        ps.discardPile.pop();   // engine-direkt-ok: CPU-Bewertung — Was-wäre-wenn, sofort zurückgesetzt
+        ps.hand.splice(idx, 0, weg);   // engine-direkt-ok: CPU-Bewertung — Was-wäre-wenn, sofort zurückgesetzt
+      }
+      return ohne - baseScore > 1;
+    } catch { return false; }
+  };
+  const bonus = new Set(Array.isArray(kt.bonusNamen) ? kt.bonusNamen : []);
+  const gesehen = new Map();
+  const kandidaten = [];
+  let bonusGenutzt = false;
+  for (const idx of eligible) {
+    const name = ps.hand[idx];
+    const cd = db[name];
+    const kopie = gesehen.get(name) || 0;
+    gesehen.set(name, kopie + 1);
+    if (!cd) continue;
+    const v = estimateHandCardValueFor(engine, pi, name, kopie >= 1 ? 1 : 0);
+    const lp = Leitplanken.abwurfWert(engine, pi, name, promptData);
+    if (lp >= TAUSCH_SCHUTZ) continue;   // Deck-Leitplanke schützt die Karte (z. B. der einzige beschwörbare Phoenix)
+    let grund = tauschKarteNutzlos(engine, pi, name, v);
+    if (!grund && lp < 0) grund = 'Leitplanke: lieber abwerfen';
+    if (!grund && cd.cardType === 'Ascended Hero') continue;
+    let vergleich = v;
+    if (!grund && bonus.has(name) && !bonusGenutzt) { vergleich = v / 2; }
+    const anteil = anteilBesser(vergleich, name);
+    if (!grund && anteil >= TAUSCH_UPGRADE_ANTEIL) grund = `${Math.round(anteil * 100)} % des Decks besser`;
+    if (!grund && bewertungSteigt(idx)) grund = 'Abwurf verbessert die Lage';
+    if (!grund) continue;
+    if (bonus.has(name)) bonusGenutzt = true;
+    kandidaten.push({ idx, name, v, grund, nutzlos: !/% des Decks/.test(grund) });
+  }
+  if (kandidaten.length === 0) {
+    cpuLog(`  [Kartentausch] ${promptData.title || ''}: nichts abzuwerfen (${bisher} abgeworfen)`);
+    return null;
+  }
+  kandidaten.sort((a, b) => (b.nutzlos - a.nutzlos) || (a.v - b.v));
+  const k = kandidaten[0];
+  cpuLog(`  [Kartentausch] ${promptData.title || ''}: wirft ${k.name} ab (${k.grund}, Wert ${Math.round(k.v)})`);
+  return { cardName: k.name, handIndex: k.idx };
 }
 
 // ─── Reaction decisions ────────────────────────────────────────────────
@@ -15271,4 +15391,4 @@ function cpuHeroWert(engine, pi, hi) {
 }
 
 module.exports = { cpuHeroWert, CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
-  _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert } };
+  _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos } };

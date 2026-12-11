@@ -10,7 +10,7 @@
 //   László: spielt um Münzen (Wette über DUEL.bet); nach Marisols Geheimnis gibt er Rowan seine alten Hüllen für sie (94-town-c.js).
 (function (world, scene) {
 const T = STORY.town8;
-const { F, NF, ME, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, HAS, GET, TAKE, AFFD, DOW, FRI, SAT } = T;
+const { F, NF, ME, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, HAS, GET, TAKE, AFFD, DOW, FRI, SAT, AND } = T;
 const say = (id) => (text, o) => Object.assign({ say: id, text }, o || {});
 const N = (text, o) => Object.assign({ text }, o || {});
 const AFF_ = (id, n) => (s) => AFFD(s, id) >= n;
@@ -224,10 +224,10 @@ TALK("wynn", {
     TOPIC("wynn_inya", "\"Do you know Inya?\"", [
       Wy("\"Inya.\" He pushes his glasses up. \"My arcade rival. She beat my high score on Gutter Run by eleven points. Eleven. I have it in a spreadsheet. I've made a graph.\""),
       Wy("\"She's brilliant. I'm going to beat her. Those are both true.\""),
-      LEARN("wynn_4", "wynn_like_1")], { when: F("met_inya") }),
+      LEARN("wynn_4", "wynn_like_1")], { when: AND(F("met_inya"), (s) => KNOWS(s, "inya_x_arcade")) }),   // erst, wenn Rowan weiß, dass Inya in der Arcade spielt
     TOPIC("wynn_tomi", "\"Tomi said you two have a business going.\"", [
       Wy("\"Tomi! My business partner. We're working on a, um. Venture. It involves plush. That's all I can say under the agreement.\""),
-      LEARN("wynn_like_2")], { when: F("met_tomi") }),
+      LEARN("wynn_like_2")], { when: AND(F("met_tomi"), (s) => KNOWS(s, "tomi_x_wynn_venture")) }),   // erst, wenn Tomi es erzählt hat (amb_tomi, Arcade)
     TOPIC("wynn_deck", "\"What do you play?\"", [
       Wy("\"Prize Counter. Plush, dolls and dummies. It looks harmless. It's statistically optimized to look harmless.\""),
       DECK("wynn"), LEARN("wynn_deck")]),

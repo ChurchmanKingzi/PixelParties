@@ -76,6 +76,9 @@ module.exports = {
             instruction: 'Click a card in your hand to discard it.',
             cancellable: true,
             cancelLabel: 'Done',
+            // CPU: Karten tauschen — nur nutzlose Karten und solche, für die das Deck zu 80 % Upgrades hätte (`kartenTauschWahl`, `_cpu.js`);
+            // die erste Slippery-Karte bringt eine Zusatzkarte.
+            kartenTausch: { bisher: n, bonusNamen: slipperyTouched ? [] : (ps.hand || []).filter(c => isSlipperyAnyCard(c, engine)) },
           });
           if (!result || result.cancelled || result.cardName == null) break;
           const cardName = result.cardName;

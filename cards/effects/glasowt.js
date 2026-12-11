@@ -60,6 +60,8 @@ function hatVerbranntesZiel(engine) {
 }
 
 module.exports = {
+  // Kartentext: „This damage cannot be reduced, negated or redirected" (True Damage, `actionDealTrueDamage`). Metadatum wie bei Rockfall: Schutzkarten der Reaktionsfenster tragen den Hinweis, die CPU spielt sie nicht.
+  damageCannotBeReducedOrNegated: true,
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['support'],

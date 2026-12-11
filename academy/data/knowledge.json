@@ -51685,7 +51685,19 @@
    "text": "Inya is his arcade rival.",
    "deep": false,
    "how": "Watch them at the cabinets.",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_wynn_day2",
+     "file": "94-town-d.js",
+     "day": 2,
+     "from": "15:00",
+     "to": "21:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Thema wynn_inya (braucht inya_x_arcade)",
+     "note": "Stadtfiguren (94-town)"
+    }
+   ]
   },
   "wynn_like_1": {
    "who": "wynn",
@@ -55418,7 +55430,7 @@
   "petra_7": {
    "who": "petra",
    "cat": "trait",
-   "text": "She had a little roofed stamp booth put up at every place in her register (a violet ink pad, the stamp on a chain), so visitors stamp their own passes; Wilf Kettering tops up the ink on his rounds.",
+   "text": "She had little roofed stamp booths put up across the island, one to each corner of it (a violet ink pad, the stamp on a chain), so visitors stamp their own passes; Wilf Kettering tops up the ink on his rounds.",
    "deep": false,
    "how": "Ask for the Island Pass.",
    "sources": []
@@ -112545,6 +112557,70 @@
     }
    ],
    "added_by": "k70-town"
+  },
+  "inya_x_arcade": {
+   "who": "inya",
+   "cat": "hobby",
+   "text": "She spends her afternoons in the harbor arcade, at the cabinets, and always plays the rematch.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "amb_tomi",
+     "file": "91-ambient.js",
+     "day": 2,
+     "from": "11:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Arcade",
+     "note": "Tomi erwähnt Inyas Münzen am Greifautomaten"
+    },
+    {
+     "scene": "amb_inya",
+     "file": "91-ambient.js",
+     "day": 2,
+     "from": "14:00",
+     "to": "18:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Arcade",
+     "note": "ab Tag 2: Arcade 14–18"
+    },
+    {
+     "scene": "talk_inya_day2@arcade",
+     "file": "93-talk-g1.js",
+     "day": 2,
+     "from": "16:30",
+     "to": "18:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Arcade",
+     "note": "Gespräch an der Arcade"
+    }
+   ],
+   "added_by": "k71-arcade"
+  },
+  "tomi_x_wynn_venture": {
+   "who": "tomi",
+   "cat": "plan",
+   "text": "He and Wynn from the arcade prize counter have a 'venture' going. It involves plush; there is an agreement, in a spreadsheet.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "amb_tomi",
+     "file": "91-ambient.js",
+     "day": 2,
+     "from": "11:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Arcade",
+     "note": "Voraussetzung für Wynns Thema wynn_tomi (94-town-d.js)"
+    }
+   ],
+   "added_by": "k71-arcade"
   },
   "inya_x_commons_name": {
    "who": "inya",
