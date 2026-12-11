@@ -6,7 +6,22 @@
 //  per turn: deal 50 damage to any target.
 // ═══════════════════════════════════════════
 
+// Schlag-Bilder (Faust + Klang am Client, `punch_impact`). Auch der Weg der Engine bei einer NEGATION (`spellVisual`, CARD_API v1182):
+// wehrt z.B. Divine Gift of the Guardian den Schlag ab, laeuft der Effekt-Rumpf nie — ohne `spellVisual` spielte die Engine dann das
+// allgemeine Summoning-Geschoss statt des Schlags (und keinen Schlagklang).
+async function schlagBilder(engine, ziele) {
+  for (const t of ziele || []) {
+    if (!t) continue;
+    engine._broadcastEvent('punch_impact', {
+      owner: t.owner, heroIdx: t.heroIdx, zoneSlot: t.type === 'hero' ? -1 : (t.slotIdx ?? -1),
+    });
+  }
+  await engine._delay(400);
+}
+
 module.exports = {
+  spellVisual: async (engine, info) => { await schlagBilder(engine, info.targets); },
+
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   // Inherent additional action ONLY if no creatures have been summoned this turn
@@ -45,11 +60,7 @@ module.exports = {
     if (!target) return false;
 
     // Punch impact animation
-    const slot = target.type === 'hero' ? -1 : target.slotIdx;
-    engine._broadcastEvent('punch_impact', {
-      owner: target.owner, heroIdx: target.heroIdx, zoneSlot: slot,
-    });
-    await engine._delay(400);
+    await schlagBilder(engine, [target]);
 
     // Deal damage
     if (target.type === 'hero') {
