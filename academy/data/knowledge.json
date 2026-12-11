@@ -112708,6 +112708,258 @@
    "sources": [],
    "added_by": "k72-q-nathan"
   },
+  "mikoto_x_names_the_set": {
+   "who": "mikoto",
+   "cat": "event",
+   "text": "Chuck sent him a note through Wren: name the community set ('Community Pack' is only the working title) within ten days. He ruled a fourth column in his notebook for it: NAMES OTHER PEOPLE GAVE ME, ten lines, and Rowan asked people for him.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "mikoto_x_everyone_plays_it": {
+   "who": "mikoto",
+   "cat": "event",
+   "text": "From the answers Rowan brought him he worked out that nearly everyone already plays cards from the community set without knowing it; his own Skeleton Necromancer, which he has had since he was twelve, is in it too.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "mikoto_x_faceblind": {
+   "who": "mikoto",
+   "cat": "secret",
+   "text": "He is mildly face-blind: he knows people by their voices, the way they walk and their shoes, and a nickname he made is the peg he hangs all of it on. He asked Rowan not to tell anyone, because people test it.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "mikoto_x_pen_signal": {
+   "who": "mikoto",
+   "cat": "event",
+   "text": "Rowan's signal for him in a full room: second row, tapping a pen. He doesn't have to find a face, only the sound.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "mikoto_x_set_named": {
+   "who": "mikoto",
+   "cat": "event",
+   "text": "He named the community set in the Design Lab, in front of Chuck: All on One Table. He laughed after the first sentence and said the rest anyway; Chuck said yes.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "mikoto_x_list_for_rowan": {
+   "who": "mikoto",
+   "cat": "about_rowan",
+   "text": "After the pitch he tore a page from the nice end of his notebook, which he never does, and gave it to Rowan: THINGS THAT WENT RIGHT TODAY.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "mikoto_x_set_back": {
+   "who": "mikoto",
+   "cat": "event",
+   "text": "On the back of every pack of the community set, under the bar code, very small: Set name: M. Yamaguchi. He keeps one pack shut on his windowsill with the skeletons.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "chuck_x_thought_of_it": {
+   "who": "chuck",
+   "cat": "event",
+   "text": "When Mikoto pitched the name of the community set, Chuck laughed with him, not at him, and said: 'Good name. I'll tell everyone I thought of it.' Mikoto said: 'That's allowed.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "chuck_x_community_set": {
+   "who": "chuck",
+   "cat": "event",
+   "text": "His sheet in the Design Lab announces the community set, working title Community Pack ('I hate it'): 'A new set celebrating every last thing the community has given this wonderful game of ours. You'll know half of it already. That's the point.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "marrow_x_left_pitch": {
+   "who": "marrow",
+   "cat": "event",
+   "text": "He sat in on Mikoto's pitch for the board and left after the first sentence, politely: 'Forgive me. Another meeting.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "junho_x_since_september": {
+   "who": "junho",
+   "cat": "event",
+   "text": "On release day he found his own Inconspicuous Lawn Gnome in the community set: 'That's mine. I've played that since September. It was mine before it was in a set.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "isolde_x_postcard_mikoto": {
+   "who": "isolde",
+   "cat": "event",
+   "text": "After the community set came out she sent Mikoto a postcard from North Crown with one word on it: 'Acceptable.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "noor_x_pitch_order": {
+   "who": "noor",
+   "cat": "event",
+   "text": "For Mikoto's pitch she wrote down the order of the meeting in full sentences, numbered and signed: where everyone sits, who speaks first and for how long, and what happens afterwards.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "hana_x_pitch_order": {
+   "who": "hana",
+   "cat": "event",
+   "text": "She is sitting in on Mikoto's pitch and told Rowan, for him, exactly how it will run: where he stands, who speaks first, that she takes the questions. Ending: 'And nobody is tired.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "camille_x_count_four": {
+   "who": "camille",
+   "cat": "habit",
+   "text": "Her breathing drill for panic: four in, hold for four, four out. People forget it exactly when it would help, so count it with them out loud the first time.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "marit_x_set_choir": {
+   "who": "marit",
+   "cat": "opinion",
+   "text": "Her favorite card is Harpyformer Choir, 'a chorus: nobody in it is the lead'. Her name for a set that thanks everybody: 'Behold: Everyone.' (colon optional).",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "magnus_x_set_hammer": {
+   "who": "magnus",
+   "cat": "opinion",
+   "text": "Favorite card: Sacred Hammer of the Volcano. He has a sheet on set names: three words or fewer sell better, and a thing beats a feeling. 'Name a noun people can stand next to.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "noor_x_set_rules": {
+   "who": "noor",
+   "cat": "opinion",
+   "text": "Her rules for a set name: three words at most and no colon ('a colon is a name that could not decide'). Favorite card: Doom Clock, because everyone at the table agrees on the time.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "trixie_x_set_hive": {
+   "who": "trixie",
+   "cat": "opinion",
+   "text": "Favorite card: Golden Ankh ('like a bee coming home last thing'). Her name for a set that thanks everybody: Hive.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "nathan_x_set_choir": {
+   "who": "nathan",
+   "cat": "opinion",
+   "text": "He has four Harpyformer Choirs and was sure they came from the very first boxed set; they came from the community. His name for the set: CARDS TWO.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "eberhart_x_set_shield": {
+   "who": "eberhart",
+   "cat": "opinion",
+   "text": "Favorite card: Shield of Death. In one sentence: the set name should be true, and short enough to say before one sits down.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "livvie_x_set_greed": {
+   "who": "livvie",
+   "cat": "opinion",
+   "text": "Favorite card: Potion of Greed, about four SC a copy at Dex's. On set names: easy to say at a counter, and 'people buy all'.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "wren_x_set_question": {
+   "who": "wren",
+   "cat": "opinion",
+   "text": "Favorite card: Create Illusion ('honest about being borrowed'). Her advice on the set name is a question: who opens it, and where are they sitting? Name it for where they're sitting.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "hedda_x_set_druid": {
+   "who": "hedda",
+   "cat": "opinion",
+   "text": "Favorite card: Elven Druid ('nobody gets left in the box'). The set should be named after the people, not the product.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "junho_x_set_gnome": {
+   "who": "junho",
+   "cat": "opinion",
+   "text": "Favorite card: Inconspicuous Lawn Gnome, 'a very small card that fits every gap'. A set name is a specification; his: everyone's.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "georgie_x_set_egg": {
+   "who": "georgie",
+   "cat": "opinion",
+   "text": "Favorite card: Shimmering Dragonegg, 'what you play when you have nothing. Then you have something.' She had no name; Ember would want a fire in it.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "baylee_x_set_herd": {
+   "who": "baylee",
+   "cat": "opinion",
+   "text": "Favorite card: Gigantisaur Triceras ('Frill's wrong on the art. Good animal, though.'). His name for the set, after a long pause: Herd.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
+  "dex_x_set_kitchen": {
+   "who": "dex",
+   "cat": "opinion",
+   "text": "Favorite card: Steam Dwarf Miner ('nothing goes to waste'). Half the cards in his glass case started on somebody's kitchen table.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k73-q-mikoto"
+  },
   "bram_x_card_bread": {
    "who": "bram",
    "cat": "trait",

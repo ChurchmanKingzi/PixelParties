@@ -84,6 +84,7 @@ Eberhart ist der breite Junge mit der Narbe, der auf dem Vordeck fremde Koffer r
 - **Ungelesene Flags als Anknüpfung:** `chal_eberhart_no` (Rowan hat die Fährforderung abgelehnt: ab Woche 2 „You declined on the ferry. Correctly.“), `eberhart_knows_screen` (er weiß, dass Rowan jahrelang am Bildschirm spielte: „That is training. The table is only a different floor.“ → Friendly-Zeile, die Rowans Bildschirmjahre als Training behandelt), `eberhart_von_asked`, `rel_mikoto_eberhart`.
 - **Widersprüche, nicht weiterführen:** Größe (Bibel „short and thickset“, Fähre „not tall“) gegen Mikotos „a very tall person“ / „The tall one“ (`meet_mikoto`, `isle_mikoto`). Lesart: Für Mikoto ist jeder groß, der breit steht; in neuem Text nie „tall“. Schlafenszeit „nine“ gegen Torprüfung „ten“: Lesart: Er prüft das Tor um zehn vor zehn auf dem Weg zurück und liegt um zehn; „nine“ nicht wiederholen. Regime: Bibel fünf Uhr, ab Woche 2 halb fünf, Schwimmen um sechs, Halle vor sieben belegt.
 - **Hedda ab Tag 3 (Freetime):** „I carried Miss Njord's crate to the kitchen. She had not asked. She said so, twice.“; „I check the gate at ten. Then the end of the Commons row … It is not in the regimen.“; ab Tag 5 die ungelesen unterschriebene Petition. week2: „I lost count.“ A pause. „I do not lose count.“ Beim Picket (Tag 22) ist noch nichts geschrieben.
+- **Quest „Name a Set“ (Mikoto):** Lieblingskarte Shield of Death; der Name soll wahr sein und kurz genug, um ihn vor dem Hinsetzen zu sagen (`eberhart_x_set_shield`). Echo nach dem Release (`q_mikoto_echo_eberhart`).
 
 ## Beziehungen
 - **Mikoto:** Er hat ihn nicht gewählt und würde nie umziehen. Er tritt mit Sorgfalt über die Kreidelinie, legt Münzen zurück, schreibt ihm einen Stundenplan und will den Namen jedes Spötters. Er sagt nie ein freundliches Wort über ihn, nur freundliche Taten.
@@ -99,7 +100,7 @@ Eberhart ist der breite Junge mit der Narbe, der auf dem Vordeck fremde Koffer r
 
 **Stammdaten (Bibel):** 20 J. · **männlich (he/him)** · CP · rare R101 · Deck „Iron Parade (Fighting, Toras)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (13)
+### Auftritte in erzählten Szenen (15)
 
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 4 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
 - Tag 1 · `meet_eberhart` (character/optional, 88 Zeilen) — Auf dem Vordeck schichtet ein breiter Junge mit Narbe fremde Koffer rechtwinklig, ohne darum gebeten worden zu sein: Eberhart von Düsterwald, der nur auf Frage…
@@ -107,14 +108,14 @@ Eberhart ist der breite Junge mit der Narbe, der auf dem Vordeck fremde Koffer r
 - Tag 19 11:50 · `cup_r2` (main/optional, 3 Zeilen) — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Ta…
 - Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
 - Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
-- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `rl_teammates`, `bf_figures`, `mn_bex`, `cup_watch`
+- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `rl_teammates`, `bf_figures`, `q_mikoto_asks`, `mn_bex`, `cup_watch`, `q_mikoto_release`
 
 ### Kennenlernen (`met_eberhart`)
 
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_eberhart` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
 - Möglich auch in: `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), `cup_watch` (Tag 19, „Cup von außen“), Freetime eberhart, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
-### Was Rowan über Eberhart von Düsterwald erfahren kann (60 Fakten)
+### Was Rowan über Eberhart von Düsterwald erfahren kann (61 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -160,6 +161,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `eberhart_x_placement_r2` [event] He beat Freddie in his second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht pl_enc_freddie]; Freetime eberhart [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `eberhart_x_chairs_low` [opinion] He thinks the chairs in the domes are too low, and told the floor judge so. — *möglich*: `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) [wenn nicht isle_eberhart_done]; Freetime eberhart [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime sunny [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `eberhart_x_not_a_game` [opinion] Cards are not a game to him but a discipline to train, like footwork. — *möglich*: `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) [wenn nicht chat_eberhart_1 && chat_eberhart_2 && (!chat_mikoto_offered || chat_…]
+- `eberhart_x_set_shield` [opinion] Favorite card: Shield of Death. In one sentence: the set name should be true, and short enough to say before one sits down. — *möglich*: `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“)
 - `eberhart_want` [want, tief] To be better tomorrow than today, and to be let alone to do it. — **offen**
 - `eberhart_fear` [fear, tief] Becoming his brother: gifted, admired and finished at twenty-five. — **offen**
 - `eberhart_like_1` [like] Training partners who arrive on time and do not chatter — **offen**
@@ -202,7 +204,7 @@ After the first collapse he draws the soldier's conclusion: there is an opponent
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("eberhart", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (58):
+- Quellen (59):
   - +2 `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) „Caught the case“ [wenn nicht met_eberhart › Option „Catch the case before it goes.“]
   - +1 `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) „Gave a useful warning“ [wenn nicht met_eberhart › Option „"That one at the top is about to go."“]
   - -1 `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) „Asked about the 'von'“ [wenn nicht met_eberhart › Option „"What's the 'v' for, on your trunk?"“]
@@ -217,6 +219,7 @@ After the first collapse he draws the soldier's conclusion: there is an opponent
   - +1 `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) „Noticed the cat“ [wenn nicht isle_eberhart_done › Option „"Whose cat is that?"“]
   - +2 `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) „A clean bout“ [über isle_eberhart › wenn nicht isle_eberhart_done › Option „Challenge Eberhart…]
   - +1 `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) „Stood to the end“ [über isle_eberhart › wenn nicht isle_eberhart_done › Option „Challenge Eberhart…]
+  - +1 `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) „Asked one exact question“
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
@@ -311,6 +314,7 @@ After the first collapse he draws the soldier's conclusion: there is an opponent
 - `eberhart_shuffle_owed` ← `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) → `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“), Freetime eberhart
 - `eberhart_von_asked` ← `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) → nirgends gelesen
 - `pl2_eberhart` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) → `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Freetime eberhart, Logik in 47-placement-afternoon.js
+- `q_mikoto_echo_eberhart` ← `q_mikoto_release` (Tag 86–210, „Name a Set VI – Set name: M. Yamaguchi“) → nirgends gelesen
 - `rel_mikoto_eberhart` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) → nirgends gelesen
 
 Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).

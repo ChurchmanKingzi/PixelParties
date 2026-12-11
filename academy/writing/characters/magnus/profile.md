@@ -83,6 +83,7 @@ Magnus ist neunzehn, online Prospero_GG, zwei Jahre lang Nummer sechs direkt unt
   - `magnus_recalled`: Rowan erinnerte sich an Nightfall Spiel drei (+3). Sollte in Woche 2 nachklingen.
   - `magnus_told_hand`: Rowan kennt den Zwei-Sekunden-Tell.
   - `magnus_saw_print`, `or_magnus_now`, `chal_magnus_no`, `deck_remark_magnus`, `rl_tm_magnus`, `wager_ferry_magnus_*`.
+- **Quest „Name a Set“ (Mikoto):** Lieblingskarte Sacred Hammer of the Volcano; sein Blatt zu Setnamen: höchstens drei Wörter, ein Ding schlägt ein Gefühl (`magnus_x_set_hammer`). Echo nach dem Release (`q_mikoto_echo_magnus`).
 
 ## Beziehungen
 - **Gideon:** Nachbarsuite, Freunde im Sinne von „someone else who thinks the Commons qualifier was a mistake“. Magnus hält Gideons Notizbuch für ein Modell ohne Zahlen.
@@ -97,7 +98,7 @@ Magnus ist neunzehn, online Prospero_GG, zwei Jahre lang Nummer sechs direkt unt
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CP · spectral S6 · Deck „This Week: … (a different Starter or Structure Deck every week or two, from the lists nobody else on campus plays; see deckPool)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (17)
+### Auftritte in erzählten Szenen (19)
 
 - Tag 1 · `meet_magnus` (character/optional, 128 Zeilen) — Zwei Bänke hinter dem Kartentisch führt ein blonder Junge auf dem Tablet Buch über die Spiele – und über Rowan: Magnus Prospero, Prospero_GG, seit zwei Jahren …
 - Tag 2 07:30 · `or_board` (spine/mandatory, 5 Zeilen) — Rowan kommt mit den Commons auf den vollen Quad, wo die Fallblatt-Tafel unter dem Uhrturm um 07:45 alle 144 Namen durchklappert. Ganz oben steht MANN, L. mit e…
@@ -105,10 +106,12 @@ Magnus ist neunzehn, online Prospero_GG, zwei Jahre lang Nummer sechs direkt unt
 - Tag 2 14:50 · `bt_fetch` (spine/skippable, 5 Zeilen) — Um zehn vor drei holt einer der bekannten First-Years Rowan zum ersten Training des Battle Teams in der Great Arena ab: Nathan, Inya, Magnus oder Gideon, je na…
 - Tag 2 15:00 · `bt_practice` (spine/skippable, 4 Zeilen) — In der Great Arena stellt Gani über die Lautsprecher das Battle Team vor, jedes Mitglied mit Deck und Hologramm. Lilia Mann ist nur ein leerer Scheinwerfer mit…
 - Tag 2 · `rl_teammates` (spine/optional, 10 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
+- Tag 8–78 08:00 · `q_mikoto_asks` (side/optional, 3 Zeilen) — Solange Stufe 1 läuft, kann Rowan dreizehn Leute fragen, jeweils als Gesprächsoption bei der Figur („Two questions, for Mikoto“): welche Karte sie lieben und w…
 - Tag 19 09:00 · `cup_r1` (main/optional, 3 Zeilen) — Einchecken bei Lucas und Anni am Richtertisch, Pilars Armbinden und Tomis Wettbuch (eine Wette, 5/10/20 SC; Georgie hat keine Linie). Dann Spielerbesprechung u…
 - Tag 19 11:50 · `cup_r2` (main/optional, 3 Zeilen) — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Ta…
 - Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
 - Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
+- Tag 86–210 09:00 · `q_mikoto_release` (side/skippable, 3 Zeilen) — Am ersten Besuch in der Sleeve & Binder ab Tag 86 (das Set erscheint am Montag, Tag 85, aber der Laden ist montags zu; nur, wenn die Quest durch ist): Dex schr…
 - Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `rl_auction`, `or_tour_rare_tower_talks`, `cup_roster`, `cup_watch`
 
 ### Kennenlernen (`met_magnus`)
@@ -116,7 +119,7 @@ Magnus ist neunzehn, online Prospero_GG, zwei Jahre lang Nummer sechs direkt unt
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_magnus` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
 - Möglich auch in: `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), `cup_watch` (Tag 19, „Cup von außen“), Freetime magnus, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
-### Was Rowan über Magnus Prospero erfahren kann (53 Fakten)
+### Was Rowan über Magnus Prospero erfahren kann (54 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -155,6 +158,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `magnus_x_week1` [event] In the first ladder week he won seven ranked games, all within his model; he finds being right very boring. — *möglich*: Freetime magnus [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Show me y…]
 - `magnus_x_never_gg` [opinion] What he resented most was that Rowan never once typed "gg" to him in two years. — *möglich*: `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [wenn nicht chat_magnus_1 && chat_magnus_2 && chat_magnus_3 && chat_magnus_x && …]; `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [wenn nicht isle_magnus_done › wenn nicht met_magnus]
 - `magnus_x_no_loved_deck` [opinion] He plays the best list of the week, never a deck he loves: "love has a win rate, and it is poor." — *möglich*: `meet_magnus` (Tag 1, „Magnus, Nummer sechs“); `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+- `magnus_x_set_hammer` [opinion] Favorite card: Sacred Hammer of the Volcano. He has a sheet on set names: three words or fewer sell better, and a thing beats a feeling. 'Name a noun people can stand next to.' — *möglich*: `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“)
 - `magnus_want` [want, tief] To be ranked above Rowan Vance, once, with everyone watching. — *möglich*: Freetime magnus [wenn nicht !s.flags["met_" + id] › wenn nicht at(id, s) === k › wenn at(id, s) …]; Freetime magnus [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn RANK(s) > 121]; Freetime magnus [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Why is mi…]
 - `magnus_x_make_noise` [want, tief] Online a rank only blinks; on the island board it clatters, and he wants to be the reason it makes the noise. — *möglich*: Freetime magnus [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
 - `magnus_fear` [fear, tief] Being the assistant — second, and unnoticed — for the rest of his life. — *möglich*: `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [wenn nicht chat_magnus_1 && chat_magnus_2 && chat_magnus_3 && chat_magnus_x && …]
@@ -201,7 +205,7 @@ THE DECK OF THE WEEK (author, 8.12.2026: he really does it): he rotates through 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("magnus", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (60):
+- Quellen (61):
   - +1 `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) „Knew his own row“ [wenn nicht met_magnus › Option „Look at what is on the tablet.“]
   - +3 `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) „Remembered the game“ [wenn nicht met_magnus › Option „"The Nightfall Open, game three. You were on th…]
   - -1 `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) „Was only a decklist“ [wenn nicht met_magnus › Option „"I don't. I'm sorry. I play with the names swit…]
@@ -228,6 +232,7 @@ THE DECK OF THE WEEK (author, 8.12.2026: he really does it): he rotates through 
   - +1 `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) „Said it beforehand“ [wenn nicht isle_magnus_done › Option „"You will be. Probably the morning it ope…]
   - +2 `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) „Saw it and stayed“ [wenn nicht isle_magnus_done › Option „"You're nervous."“]
   - -1 `or_magnus` (Tag 2, „Magnus fordert das erste Ranked-Duell“) „Turned down his first ranked challenge“ [wenn nicht !f(s) › wenn nicht !INRANGE(s) › Option „"Not today, Magnus."“]
+  - +1 `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) „Asked for the sheet“
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
@@ -317,6 +322,7 @@ THE DECK OF THE WEEK (author, 8.12.2026: he really does it): he rotates through 
 - `or_magnus_now` ← `or_magnus` (Tag 2, „Magnus fordert das erste Ranked-Duell“) → nirgends gelesen
 - `or_magnus_ranked` ← `or_magnus` (Tag 2, „Magnus fordert das erste Ranked-Duell“) → `bt_fetch` (Tag 2, „Abholung zum ersten Battle-Team-Training“), Freetime magnus, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 - `pl2_magnus` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) → Logik in 47-placement-afternoon.js
+- `q_mikoto_echo_magnus` ← `q_mikoto_release` (Tag 86–210, „Name a Set VI – Set name: M. Yamaguchi“) → nirgends gelesen
 - `rl_tm_magnus` ← `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“) → nirgends gelesen
 - `wager_ferry_magnus_lost` ← `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) → nirgends gelesen
 - `wager_ferry_magnus_won` ← `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) → nirgends gelesen

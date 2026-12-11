@@ -106,6 +106,12 @@ Keine eigenen Szenen (Daten/Helfer).
 
 Keine eigenen Szenen (Daten/Helfer).
 
+## `71-q-mikoto-set.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Der Name des Community-Sets und Mikotos vierte Spalte (Quest „Name a Set“, 71-q-mikoto.js) Spielgestalter 10.12.2026, QUESTS.md › Mikoto: Ist die Quest durch, trägt das letzte Set des Jahres (cards-ui.js PACKS „community“,
+
+Keine eigenen Szenen (Daten/Helfer).
+
 ## `71-q-nathan-case.js`
 
 ═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Nathans Beweisheft (Fall „CARDS“ der Quest „The Evidence“, 71-q-nathan.js) Spielgestalter 10.12.2026, QUESTS.md › Nathan: „Beweise sammeln, Heft ordnen“. Story-Dateien müssen diese Datei NICHT lesen;

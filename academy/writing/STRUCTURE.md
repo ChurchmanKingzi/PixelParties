@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 378 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 58 · side/skippable 8 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 385 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 61 · side/skippable 12 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -46,6 +46,13 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 08:00 [Sammy am Bug, festgehakt](scenes/a1/d01/meet_sammy.md) `character` `optional` — Am Vordeck brütet ein schmächtiger Junge im langen schwarzen Mantel düster auf den Horizont – nur hat sich ein Mantelzipfel an einer Klampe verfangen. Rowan hakt ihn los, wortlos oder auf Bitte, oder lässt sich erst den einstudierten Satz über das Meer vorsprechen; Sammy Counts wechselt dabei ständig zwischen tiefer Grabesstimme und seiner eigentlichen, freundlichen Stimme. Im Gespräch geht es um die zwei Stimmen, den Mantel in der Inselhitze, die beiden Jungen auf den Bänken und Fiona; auf der Insel kann Rowan ihn vor den Placements herausfordern.
 - 08:00 [Tobias und die silberne Deckbox](scenes/a1/d01/meet_tobias.md) `character` `optional` — Auf der mittleren Bank des Vordecks sitzt ein schwarzhaariger Junge mit gebrochener Nase, Hände in den Taschen, neben einer silbernen Deckbox, die nicht ihm gehört – ein Junge mit blauem Kragen hat sie liegen lassen. Als der Besitzer zurückkommt und vor Tobias' Augen den Inhalt nachzählt, sieht Rowan, wie Tobias das wegsteckt. Im Gespräch geht es um seine Nase, Saltgate, seine eine Reisetasche und den Jungen im schwarzen Mantel; auf der Insel kann Rowan ihn vor den Placements herausfordern.
 - 08:00 [Dmitri unter der gestreiften Decke](scenes/a1/d01/meet_dmitri.md) `character` `optional` — Auf der vordersten Bank liegt ein langer Junge unter einer gestreiften Decke, die Augen offen, und rührt sich nicht. Rowan grüßt, fragt, ob alles in Ordnung ist, oder geht leise um die Thermoskanne herum; Dmitri Volkov hat ihn um 6:19 Uhr auf dem Kai zögern sehen und weiß es noch. Im Gespräch geht es um uralten Tee, seine schlaflosen Nächte im hohen Norden und das, was er beim Einsteigen beobachtet hat; eine Partie lehnt er tagsüber ab.
+### Tag 1–91 (frei im Zeitraum)
+
+**frei**
+
+- 08:00 [Chucks Aushang zum Community-Set](scenes/a1/d01/q_mikoto_poster.md) `side` `optional` — An der Wand im Design Lab, zwischen den Brettern und dem ersten Fenster, hängt Chucks Bogen zum letzten Set des Jahres: „COMMUNITY PACK (working title. I hate it. C.)“ und sein Satz über das, was die Community dem Spiel gegeben hat. Ist das Set benannt, ist der Arbeitstitel durchgestrichen und „ALL ON ONE TABLE“ steht darüber; ab Tag 85 „OUT NOW. SLEEVE & BINDER.“
+### Tag 1
+
 **Fähre (Lounge)**
 
 - 09:30 [Inya holt sich ihren Gegner](scenes/a1/d01/inya_finds_rowan.md) `spine` `skippable` — Um halb zehn hat Inya alle anderen gefragt und von allen „after docking“ gehört; sie marschiert zu Rowan, wo immer er an Bord ist, und verlangt, dass er sich setzt. Rowan kann sofort zusagen, auf einem echten Spiel bestehen, erst mit Gideon reden wollen oder gestehen, dass er noch nie an einem echten Tisch gespielt hat.
@@ -495,6 +502,16 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung II „Rope“**
 
 - 08:00 [Gelber Zettel am Job Board](scenes/a1/d08/umb_slip.md) `main` `optional` — Am Job Board hängt ein gelber Zettel in eckigen Bleistift-Großbuchstaben: Lampenöl und Linse, bei Mr. Grieve am Leuchtturm, Barzahlung am selben Tag. Rowan reißt einen Abschnitt ab oder merkt es sich.
+### Tag 8–78 (frei im Zeitraum)
+
+**frei**
+
+- 08:00 [Name a Set II – Zehn Antworten](scenes/a1/d08/q_mikoto_asks.md) `side` `optional` — Solange Stufe 1 läuft, kann Rowan dreizehn Leute fragen, jeweils als Gesprächsoption bei der Figur („Two questions, for Mikoto“): welche Karte sie lieben und wie ein Set heißen soll, das allen dankt. Die Spalte hat nur zehn Zeilen, und jedes Gespräch kostet ausdrücklich 15 Minuten: Rowan wählt. Bei Mikoto bringt er die Antworten („I've got answers for you.“), Mikoto schreibt sie ein und reagiert auf die ersten drei; sonst erinnert „How's the column?“ an den Stand, schlägt jemanden vor (mit Ort) und nennt den Vortragstag.
+### Tag 8–68 (frei im Zeitraum)
+
+**Vormittag**
+
+- 11:00 [Name a Set I – Chucks Zettel](scenes/a1/d08/q_mikoto_start.md) `side` `skippable` — Werktags am späten Vormittag im Design Lab bringt Wren Mikoto einen Zettel von Chuck: „THE BOY WITH THE NAMES. TEN DAYS. DON'T MAKE IT SOUND LIKE A CEREAL.“ Mikoto lacht, entschuldigt sich fast zwei Minuten lang und bittet Rowan, „only for the first bit“ dabei zu sein; er meint alle zehn Tage. Er zeigt die drei Spalten seines Notizbuchs, legt eine vierte an (NAMES OTHER PEOPLE GAVE ME, zehn Zeilen) und bittet Rowan, für ihn zu fragen.
 ### Tag 8
 
 - 15:00 [Nathan gegen Brant](scenes/a1/d08/w2_brant.md) `side` `optional` — Auf den Terraces luchst Brant Kessler Mikoto eine Rare ab. Nathan stellt sich ihm, spielt Brant, verliert zwei eigene Rares und gewinnt Mikotos zurück. Rowan kann ihn unterstützen, warnen, sich heraushalten oder es abtun.
@@ -527,6 +544,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung II „Rope“**
 
 - 07:00 [Wie eine gebrauchte Socke](scenes/a1/d09/umb_tired.md) `main` `skippable` — Am Morgen nach einer langen Nacht eine Zeile Müdigkeit. Nach der Seilnacht: Nathan in der Tür findet, Rowan sehe aus wie eine Socke, „A used one. Did you sleep on the BEACH?“ Nach den anderen Nächten (Ruinen, Spülküche, Geisterwache) im Wechsel nach Tag: Nathan „A sock somebody WORE“ oder Baylee stellt wortlos zwei Becher Kaffee hin.
+### Tag 9–78 (frei im Zeitraum)
+
+**frei**
+
+- 11:00 [Name a Set III – Alle spielen sie schon](scenes/a1/d09/q_mikoto_column.md) `side` `skippable` — Mikoto vergleicht die Kartenspalte mit der vierten Spalte: Jede genannte Karte steckt im Set, niemand wusste es, und auch sein eigener Skeleton Necromancer ist darin. Er weiß jetzt den Namen und sagt ihn nicht, weil er ihn sonst zweimal sagen müsste. Er bittet Rowan, ihm in 2B beim Proben zuzuhören. Dazu, solange die Quest läuft und Rowan Friend ist: „Why the nicknames? Really?“ – Mikoto erzählt von seiner Gesichtsblindheit.
 ### Tag 9–10 (frei im Zeitraum)
 
 - 12:00 [Flugblätter am Uhrturm](scenes/a1/d09/rep_leaflets.md) `side` `optional` — Mittags am Uhrturm verteilt Teobalt seine Wahl-Flugblätter (FULLINGTON · 1. THE COMMONS BOILER …) und bietet Rowan Flugblatt und Helferliste an. Hilft Rowan eine Stunde, schreibt Teobalt ihn in Türkis in die Liste: „You are teal.“ (Bibel `teobalt_e1`). Der Tippfehler „BOLIER“ fällt entweder Rowan auf oder, peinlicher, Gideon, der ein Flugblatt mitnimmt.
@@ -538,6 +560,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung II „Rope“**
 
 - 16:00 [Die Schlösser auf dem Kamm](scenes/a1/d09/umb_locks.md) `main` `optional` — An einem späteren Nachmittag geht Rowan mit Silas zu Umbra House. Im Leuchtturm sieht er den alten Eisenring mit den Schlüsseln des Hauses, darunter einen blanken Messingschlüssel mit Anhänger 9 und einen schwarzen Steinschlüssel; Silas stellt sich dazwischen. Oben ölt Silas Schloss und Kette, ohne das Haus anzusehen, und prüft Rowan mit zwei Fragen: das gerüttelte Schloss und „the boy in five, with the rope“.
+### Tag 9–78 (frei im Zeitraum)
+
+**frei**
+
+- 16:00 [Name a Set IV – Proben in 2B](scenes/a1/d09/q_mikoto_rehearse.md) `side` `optional` — Im leeren Seminarraum 2B probt Mikoto drei Sätze und einen Namen, mit Rowan in der zweiten Reihe. Er lacht jedes Mal an einer anderen Stelle: im ersten Satz, auf „ten“, vor dem Namen. Rowan kann helfen, mit dem, was er sich besorgt hat: die Regeln der Lage (Noor oder Ms. Kirishima), Atmen auf vier (Camille), das Stift-Klopfen (nur mit dem Wissen um die Gesichtsblindheit), oder den falschen Satz „Calm down.“
 ### Tag 9–14 (frei im Zeitraum)
 
 - 18:00 [Ashton und Sammy über die zweite Staffel](scenes/a1/d09/as_season.md) `side` `optional` — Im Little Theater streiten Ashton und Sammy über die zweite Staffel ihrer Serie, wie in Truth or Dare angedroht. Rowan kann Partei ergreifen, ein Unentschieden ausrufen oder gehen; am Ende gibt Ashton Sammy den ersten Rat als Mentor.
@@ -735,6 +762,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung III „Inside“**
 
 - 10:30 [Was in Konservierung liegt](scenes/a1/d17/umb_ashdown_after.md) `main` `skippable` — Weil Rowan nach Hales Bericht gefragt (Tariq hat es gemeldet) oder sie auf dem Feld nach Hale gefragt hat, hält Ashdown ihn an – nach Lore auf dem Quad an Tag 17 oder in ihrer Sprechstunde. Sie sagt den ehrlichsten Satz ihrer Woche: manches liege in Konservierung, weil es zerbrechlich sei, manches, weil die Menschen es sind. Rowan fragt sanft nach, lässt es, oder nennt Viktors Namen.
+### Tag 18–79 (frei im Zeitraum)
+
+**Vormittag**
+
+- 10:30 [Name a Set V – All on One Table](scenes/a1/d18/q_mikoto_pitch.md) `side` `skippable` — Halb elf im Design Lab: Chuck im Blumenhemd, Wren, Ms. Kirishima, nach Tag 61 Lucian Marrow vom Board. Mikoto sagt den ersten Satz, lacht, es wird still; Marrow steht auf und geht („Another meeting.“). Rowan bleibt sitzen (mit Stift: er klopft) oder steht auf und setzt sich wieder. Mikoto sagt den Rest und den Namen: „All on One Table.“ Chuck lacht mit ihm: „Good name. I'll tell everyone I thought of it.“ – „That's allowed.“ Danach, auf dem Gang, reißt Mikoto eine Seite aus seiner netten Liste für Rowan.
 ### Tag 18
 
 - 15:30 [Die Dunkelkammer](scenes/a1/d18/pippa_darkroom.md) `side` `optional` — Donnerstag, Pippas zwei Stunden in der Dunkelkammer des Fotoklubs (Schrank hinter der Pinnwand der Student Lounge). Georgie ist „die Uhr“ und sagt Belichtung, Entwickler, Stopp und Fixierer in ihrer Spieltisch-Sprache an; Pippa prüft vorher, ob sie gegessen hat. Um halb fünf geht Georgie und sagt Rowan an der Tür, was Pippa über ihn sagt. Danach sind die beiden allein im Rotlicht.
@@ -898,6 +930,16 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 **Friday Night Draft**
 
 - 19:00 [Zusehen an späteren Freitagen](scenes/a2/d33/fd_rail_any.md) `spine` `optional` — An jedem späteren Draft-Freitag (ab Tag 33, außer an Sonderabenden) kann Rowan statt mitzuspielen vom Geländer zusehen: Folienrascheln, Tomi preist Packs aus, Mika entscheidet vom Hocker; drei Runden später leert sich der Laden.
+
+## Akt 3: The Other Side (Tag 61–105)
+
+_Stimmung:_ The door opens. The school keeps smiling while a handful of people prepare to walk into a world they have only seen on cards. Wonder and fear in equal measure.
+
+### Tag 86–210 (frei im Zeitraum)
+
+**frei**
+
+- 09:00 [Name a Set VI – Set name: M. Yamaguchi](scenes/a3/d86/q_mikoto_release.md) `side` `skippable` — Am ersten Besuch in der Sleeve & Binder ab Tag 86 (das Set erscheint am Montag, Tag 85, aber der Laden ist montags zu; nur, wenn die Quest durch ist): Dex schreibt den Namen an die Tafel, Junho erkennt seine eigene Karte im Set, Livvie verkauft Einzelkarten im neuen Rahmen, und auf der Rückseite jedes Packs steht klein „Set name: M. Yamaguchi“. Mikoto hält ein Pack mit beiden Händen und schenkt Rowan das zweite. Danach sprechen Trixie, Nathan, Magnus und Eberhart Rowan darauf an; ab der Mittwochsfähre zeigt Mikoto Isoldes Postkarte.
 
 ## Rahmen (täglich)
 

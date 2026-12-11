@@ -86,6 +86,15 @@ Mikoto ist der dünne Junge mit der runden Brille, der sich bei einer Möwe ents
 - **Flags, auf die künftiger Text reagieren MUSS:** `mikoto_rowrow` / `mikoto_no_nickname` / `mikoto_owed_nickname` (Anrede), `mikoto_sandwich` (er schuldet Rowan etwas und vergisst es nicht: einlösen, z. B. Milchtee), `mikoto_gave_dog` (Rowan hat Loyal Bone Dog: Mikoto fragt, ob „he's been good“).
 - **Ungelesene Flags als Anknüpfung:** `mikoto_gave_dog`, `mikoto_gift_refused`, `chal_mikoto_no`, `mikoto_said_ebi`, `deck_skipped_mikoto`, `rel_mikoto_eberhart`.
 - **Hinweis Größe:** Mikoto nennt Eberhart „a very tall person“ / „The tall one“; die Bibel sagt „short and thickset“. Lesart: Mikoto ist sehr dünn und sieht nur Breite. In neuem Text Eberhart nicht mehr „tall“ nennen.
+- **Quest „Name a Set“ (`71-q-mikoto.js`, Modul `71-q-mikoto-set.js`, Start Tag 8–70, Vortrag zehn Tage danach, spätestens Tag 79; Release Tag 85):**
+  - Chuck lässt ihm über Wren ausrichten: das Community-Set benennen („Community Pack“ ist nur Arbeitstitel). Vierte Spalte im Notizbuch: Lieblingskarte und Namensvorschlag der Leute, höchstens zehn Einträge (`STORY.setname`).
+  - Rowan fragt für ihn (13 Figuren), Mikoto erkennt: Fast alle spielen Karten aus dem Community-Set, ohne es zu wissen, auch sein Skeleton Necromancer (`mikoto_x_everyone_plays_it`).
+  - `mikoto_x_faceblind` (Bibel `mikoto_e2`, nur in der Quest, `q_mikoto_why`): leicht gesichtsblind, Spitznamen sind der Haken für Stimme, Gang, Schuhe. Versprochen, nichts zu sagen → `q_mikoto_secret_kept`; nur dann das Stift-Signal (zweite Reihe, Stift klopfen, `q_mikoto_pen`).
+  - Probe im Klassenzimmer: er lacht an drei Stellen; „Calm down“ ist falsch (`q_mikoto_said_calm`, dann `q_mikoto_calm_stayed`/`q_mikoto_calm_left`). Hilft: Ablauf (Noor oder Ms. Kirishima, `q_mikoto_rules`), Atmen vier–vier–vier (Camille, `q_mikoto_breath`).
+  - Vortrag im Design Lab vor Chuck, Wren, Ms. Kirishima, nach Tag 61 Marrow (geht nach dem ersten Satz): Name **All on One Table** (`community_name`, Anzeige nur über `STORY.setname.label`). Er lacht nach dem ersten Satz und sagt den Rest trotzdem. Chuck: „I'll tell everyone I thought of it.“
+  - Danach reißt er eine Seite aus der netten Hälfte: THINGS THAT WENT RIGHT TODAY (`mikoto_x_list_for_rowan`); Käsebrötchen eingelöst, nur mit `mikoto_sandwich` (`q_mikoto_roll_paid`); ohne `mikoto_rowrow` fragt er ein letztes Mal nach Row-Row (ja → `mikoto_rowrow`, „Just Rowan“ → `q_mikoto_just_rowan`). Skill „Rehearsed“.
+  - Verpasst Rowan den Vortrag: `q_mikoto_missed` (−2, keine Liste), der Name kommt trotzdem. Release Tag 85 (in der Sleeve & Binder ab Tag 86, montags ist sie zu): „Set name: M. Yamaguchi“ klein unter dem Strichcode, ein Pack ungeöffnet auf dem Fensterbrett (`mikoto_x_set_back`). Isoldes (North Crown, Skelett-Spielerin, Besuch Tag 68–70) Postkarte „Acceptable.“ ab Tag 87 (`q_mikoto_postcard`).
+  - **Danach MUSS Text** das Set „All on One Table“ nennen (nie „new cards“), ohne Quest „Community Pack“.
 
 ## Beziehungen
 - **Eberhart (Ebi):** in zwei Tagen als ungefährlich erkannt. Mikoto überschreitet die Mitte des Zimmers vor sechs nie (Bibel-Bond). Er weiß nicht, dass Ebi die Münzen zurücklegt, und sammelt sie trotzdem weiter. Ab Tag 3 merkt er als Erster, dass Ebi wegen Hedda Njord stehen bleibt; er sagt es nur Rowan, flüsternd.
@@ -101,15 +110,21 @@ Mikoto ist der dünne Junge mit der runden Brille, der sich bei einer Möwe ents
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · GD · rare R101 · Deck „Tiny Bone Friends (Skeletons: healers and mages)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (13)
+### Auftritte in erzählten Szenen (19)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 7 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_watch` (spine/optional, 3 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
 - Tag 1 · `meet_mikoto` (character/optional, 141 Zeilen) — Auf dem Vordeck entschuldigt sich ein dünner Junge mit runder Brille bei einer Möwe, die sein Sandwich frisst: Mikoto Yamaguchi, der lacht, wenn er Angst hat, …
+- Tag 8–78 08:00 · `q_mikoto_asks` (side/optional, 23 Zeilen) — Solange Stufe 1 läuft, kann Rowan dreizehn Leute fragen, jeweils als Gesprächsoption bei der Figur („Two questions, for Mikoto“): welche Karte sie lieben und w…
+- Tag 8–68 11:00 · `q_mikoto_start` (side/skippable, 13 Zeilen) — Werktags am späten Vormittag im Design Lab bringt Wren Mikoto einen Zettel von Chuck: „THE BOY WITH THE NAMES. TEN DAYS. DON'T MAKE IT SOUND LIKE A CEREAL.“ Mi…
+- Tag 9–78 11:00 · `q_mikoto_column` (side/skippable, 23 Zeilen) — Mikoto vergleicht die Kartenspalte mit der vierten Spalte: Jede genannte Karte steckt im Set, niemand wusste es, und auch sein eigener Skeleton Necromancer ist…
+- Tag 9–78 16:00 · `q_mikoto_rehearse` (side/optional, 13 Zeilen) — Im leeren Seminarraum 2B probt Mikoto drei Sätze und einen Namen, mit Rowan in der zweiten Reihe. Er lacht jedes Mal an einer anderen Stelle: im ersten Satz, a…
+- Tag 18–79 10:30 · `q_mikoto_pitch` (side/skippable, 21 Zeilen) — Halb elf im Design Lab: Chuck im Blumenhemd, Wren, Ms. Kirishima, nach Tag 61 Lucian Marrow vom Board. Mikoto sagt den ersten Satz, lacht, es wird still; Marro…
 - Tag 19 09:00 · `cup_r1` (main/optional, 3 Zeilen) — Einchecken bei Lucas und Anni am Richtertisch, Pilars Armbinden und Tomis Wettbuch (eine Wette, 5/10/20 SC; Georgie hat keine Linie). Dann Spielerbesprechung u…
 - Tag 19 11:50 · `cup_r2` (main/optional, 3 Zeilen) — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Ta…
 - Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
 - Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
+- Tag 86–210 09:00 · `q_mikoto_release` (side/skippable, 6 Zeilen) — Am ersten Besuch in der Sleeve & Binder ab Tag 86 (das Set erscheint am Montag, Tag 85, aber der Laden ist montags zu; nur, wenn die Quest durch ist): Dex schr…
 - Kurzauftritte (1–2 Zeilen): `pl_r2_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `w2_brant`, `mn_bex`, `mn_background`
 
 ### Kennenlernen (`met_mikoto`)
@@ -117,7 +132,7 @@ Mikoto ist der dünne Junge mit der runden Brille, der sich bei einer Möwe ents
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_mikoto` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
 - Möglich auch in: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), Freetime mikoto
 
-### Was Rowan über Mikoto Yamaguchi erfahren kann (53 Fakten)
+### Was Rowan über Mikoto Yamaguchi erfahren kann (60 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -129,6 +144,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `mikoto_x_dorm` [history] He lives in Rare Hall. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht (chat_mikoto_1 || !FMET("mikoto")(s)) && (chat_mikoto_2 || !FMET("mi…]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht isle_mikoto_done]
 - `mikoto_x_gull` [habit] A large gull follows him about; people call him 'the gull boy'. — *möglich*: Freetime mikoto [wenn !s.flags["met_" + id]]; Freetime mikoto [wenn nicht !s.flags["met_" + id] › wenn at(id, s) === k]
 - `mikoto_x_gull_pemberton` [history] A gull took his sandwich on the ferry and has followed him ever since; he calls her Mrs. Pemberton. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht met_mikoto]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime rafa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+- `mikoto_x_list_for_rowan` [about_rowan] After the pitch he tore a page from the nice end of his notebook, which he never does, and gave it to Rowan: THINGS THAT WENT RIGHT TODAY. — *möglich*: `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“)
 - `mikoto_x_mother_rules` [family] His mother chose the Academy for him, thinking a place with a lot of rules would suit him; the handbook was only eleven pages. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht (chat_mikoto_1 || !FMET("mikoto")(s)) && (chat_mikoto_2 || !FMET("mi…]
 - `mikoto_x_nice_list` [habit] He keeps a 'nice list' of things that went well, in ink. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht (chat_mikoto_1 || !FMET("mikoto")(s)) && (chat_mikoto_2 || !FMET("mi…]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht isle_mikoto_done › Option „"He carried your trunk before you could a…]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [über isle_mikoto › wenn nicht isle_mikoto_done › wenn CHAL_PRE(s) && !!s.flags[…]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `mikoto_x_private_line` [habit] He has decided there is a line down the middle of Rare Hall 101, for Eberhart's sake; Eberhart doesn't know about it. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht isle_mikoto_done]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
@@ -142,13 +158,18 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `mikoto_7` [trait] He was brought up in a cold northern city by a grandmother who expected a disaster every day and was occasionally right. — **offen**
 - `mikoto_8` [trait] He is cleverer at the game than anyone who has heard him giggle would guess. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [über isle_mikoto › wenn nicht isle_mikoto_done › wenn CHAL_PRE(s) && !!s.flags[…]
 - `mikoto_9` [trait] He would like, very much, to be someone other people are not embarrassed to sit with. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht (chat_mikoto_1 || !FMET("mikoto")(s)) && (chat_mikoto_2 || !FMET("mi…]
-- `mikoto_10` [trait] He names cards the way he names people — on the spot, sweetly and somehow right; half the working titles on the first-year pinboards are his. — *möglich*: Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-- `mikoto_11` [trait] His notebook on its pencil string has three columns: people, cards, and 'names nobody has used yet'. — **offen**
+- `mikoto_10` [trait] He names cards the way he names people — on the spot, sweetly and somehow right; half the working titles on the first-year pinboards are his. — *möglich*: `q_mikoto_start` (Tag 8–68, „Name a Set I – Chucks Zettel“); Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `mikoto_11` [trait] His notebook on its pencil string has three columns: people, cards, and 'names nobody has used yet'. — *möglich*: `q_mikoto_start` (Tag 8–68, „Name a Set I – Chucks Zettel“)
 - `mikoto_12` [trait] In Templating & Rules Text he is the one who asks 'but what if the judge is tired?', and Ms. Kirishima has started answering him first. — **offen**
 - `mikoto_x_calm_at_table` [trait] He does not laugh while he plays: a card table is the one place where he knows where all the edges are. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [über ferry_mikoto › wenn met_mikoto › Option „"Sure, let's play. I'd like that.…]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `mikoto_x_everyone_plays_it` [event] From the answers Rowan brought him he worked out that nearly everyone already plays cards from the community set without knowing it; his own Skeleton Necromancer, which he has had since he was twelve, is in it too. — *möglich*: `q_mikoto_column` (Tag 9–78, „Name a Set III – Alle spielen sie schon“)
+- `mikoto_x_names_the_set` [event] Chuck sent him a note through Wren: name the community set ('Community Pack' is only the working title) within ten days. He ruled a fourth column in his notebook for it: NAMES OTHER PEOPLE GAVE ME, ten lines, and Rowan asked people for him. — *möglich*: `q_mikoto_start` (Tag 8–68, „Name a Set I – Chucks Zettel“)
+- `mikoto_x_pen_signal` [event] Rowan's signal for him in a full room: second row, tapping a pen. He doesn't have to find a face, only the sound. — *möglich*: `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“) [Option „"Second row. I'll be the one tapping the pen."“ › wenn f.every(g => g(s…]
 - `mikoto_x_placement` [event] He went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime marit [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `mikoto_x_placement_r1` [event] He lost to Eloise in his first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `mikoto_x_placement_r2` [event] He beat Marit in his second placement game. — *möglich*: `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `mikoto_x_set_back` [event] On the back of every pack of the community set, under the bar code, very small: Set name: M. Yamaguchi. He keeps one pack shut on his windowsill with the skeletons. — *möglich*: `q_mikoto_release` (Tag 86–210, „Name a Set VI – Set name: M. Yamaguchi“)
+- `mikoto_x_set_named` [event] He named the community set in the Design Lab, in front of Chuck: All on One Table. He laughed after the first sentence and said the rest anyway; Chuck said yes. — *möglich*: `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“)
 - `mikoto_x_skeleton_sleeves` [event] He bought sleeves with skeletons on them in town and asked three times whether they were tournament-legal. — *möglich*: Freetime junho [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `mikoto_x_two_clubs` [event] He signed six sheets at the Club Fair and kept two: the Design Guild and, unexpectedly, the gardening club. — *möglich*: Freetime eberhart [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `mikoto_x_why_nicknames` [opinion] He gives nicknames because a name he made himself is one he cannot get wrong. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht (chat_mikoto_1 || !FMET("mikoto")(s)) && (chat_mikoto_2 || !FMET("mi…]
@@ -175,6 +196,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `mikoto_secret` [secret, tief] Mikoto was raised in a cold northern city by his grandmother Yamaguchi Setsuko after his parents' divorce: a loving woman convinced that the gas would leak, the roof would fall and the boy would catch something, who taught him to rehearse every possible calamity before breakfast. He arrived at school already braced, and other children did the rest. The laugh is not amusement; it is what his body does with fear, and it has cost him every friendship he nearly had. The nicknames have a reason he has never told anyone: he is mildly face-blind. He knows people by voice, by walk, by the sound of their shoes, and a silly name is the peg he hangs all that on. He is not stupid and not weak — a sharp, patient Skeleton player whose minions keep getting up, which is the only philosophy that has ever comforted him — and he is entirely without malice, which is why being disliked bewilders him afresh each time. Contradiction: the most frightened boy in the year shares a room with the most forbidding one and is not in the least afraid of him; he worked out in two days that 'Ebi' is safe, and trails him like a small boat behind a ship. His best friend on the row is Trixie Hollis, the one person who laughs WITH him and gives nicknames back.
 The face-blindness makes him a witness. From Day 27 he says, in passing and to general irritation, {H=nathan?'Nate-kun walks wrong now. He used to stamp. Now every step is the same size.'|'{H} walks wrong now. Every step is the same size.'} He hears it before anyone sees it. After the first collapse his lists get very long and, for once, everyone else's are just as long; frightened people turn out to like having someone around who has always been frightened and gets up every morning anyway. He is at risk only by accident — he might laugh at the wrong moment in front of the wrong person — and the thing in question, puzzled, would ask him what was funny and accept 'nothing, I'm scared' as a complete answer.
 Why the makers' major. He is not there for mechanics; he is there because the name is half the card. Nobody knows it better: he cannot hold a face, so he holds a name, and a player who cannot remember what a card is called cannot ask a judge about it, call for it across a table or love it. He names cards as he names people — on sight, sweetly, and right — and writes the small line of flavor under the rules text that makes a stranger smile ('They get up again. Nothing is ever properly finished.' is on three skeleton prototypes already). Within a fortnight half the working titles on the first-year pinboards are his, and the playtest table in the design lab is the first table of his life where people are glad when he sits down: they slide their nameless prototypes across to him. In Templating & Rules Text the worry turns out to be a talent: he imagines every way a sentence can go wrong, which is the whole job. He would like, one day, to be the person at Kaboom who names a set. He would not dare say so aloud. — **offen**
+- `mikoto_x_faceblind` [secret, tief] He is mildly face-blind: he knows people by their voices, the way they walk and their shoes, and a nickname he made is the peg he hangs all of it on. He asked Rowan not to tell anyone, because people test it. — *möglich*: `q_mikoto_column` (Tag 9–78, „Name a Set III – Alle spielen sie schon“)
 - `mikoto_deck` [deck] Plays Tiny Bone Friends (Skeletons: healers and mages). — *möglich*: `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 
 ### Was Mikoto Yamaguchi über Rowan erfahren kann
@@ -194,6 +216,19 @@ Why the makers' major. He is not there for mechanics; he is there because the na
 - `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
 - `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
 - `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
+- `marit_x_set_choir` Her favorite card is Harpyformer Choir, 'a chorus: nobody in it is the lead'. Her name for a set that thanks … — `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) [wenn SN.brought(s).indexOf(id) >= 0]
+- `magnus_x_set_hammer` Favorite card: Sacred Hammer of the Volcano. He has a sheet on set names: three words or fewer sell better, a… — `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) [wenn SN.brought(s).indexOf(id) >= 0]
+- `noor_x_set_rules` Her rules for a set name: three words at most and no colon ('a colon is a name that could not decide'). Favor… — `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) [wenn SN.brought(s).indexOf(id) >= 0]
+- `trixie_x_set_hive` Favorite card: Golden Ankh ('like a bee coming home last thing'). Her name for a set that thanks everybody: H… — `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) [wenn SN.brought(s).indexOf(id) >= 0]
+- `nathan_x_set_choir` He has four Harpyformer Choirs and was sure they came from the very first boxed set; they came from the commu… — `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) [wenn SN.brought(s).indexOf(id) >= 0]
+- `eberhart_x_set_shield` Favorite card: Shield of Death. In one sentence: the set name should be true, and short enough to say before … — `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) [wenn SN.brought(s).indexOf(id) >= 0]
+- `livvie_x_set_greed` Favorite card: Potion of Greed, about four SC a copy at Dex's. On set names: easy to say at a counter, and 'p… — `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) [wenn SN.brought(s).indexOf(id) >= 0]
+- `wren_x_set_question` Favorite card: Create Illusion ('honest about being borrowed'). Her advice on the set name is a question: who… — `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) [wenn SN.brought(s).indexOf(id) >= 0]
+- `hedda_x_set_druid` Favorite card: Elven Druid ('nobody gets left in the box'). The set should be named after the people, not the… — `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) [wenn SN.brought(s).indexOf(id) >= 0]
+- `junho_x_set_gnome` Favorite card: Inconspicuous Lawn Gnome, 'a very small card that fits every gap'. A set name is a specificati… — `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) [wenn SN.brought(s).indexOf(id) >= 0]
+- `georgie_x_set_egg` Favorite card: Shimmering Dragonegg, 'what you play when you have nothing. Then you have something.' She had … — `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) [wenn SN.brought(s).indexOf(id) >= 0]
+- `baylee_x_set_herd` Favorite card: Gigantisaur Triceras ('Frill's wrong on the art. Good animal, though.'). His name for the set,… — `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) [wenn SN.brought(s).indexOf(id) >= 0]
+- `dex_x_set_kitchen` Favorite card: Steam Dwarf Miner ('nothing goes to waste'). Half the cards in his glass case started on someb… — `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) [wenn SN.brought(s).indexOf(id) >= 0]
 - `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
 - `marit_x_deck_reading` She had her deck read at the Night Market and was delighted that it was 'tragically vague'. — Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
 
@@ -201,7 +236,7 @@ Why the makers' major. He is not there for mechanics; he is there because the na
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("mikoto", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (82):
+- Quellen (101):
   - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Laughed with him“ [wenn nicht met_mikoto › Option „"It's a little bit funny. I'm Rowan. And the gu…]
   - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Asked if he was all right“ [wenn nicht met_mikoto › Option „"Don't apologize to the gull. I'm Rowan. Are yo…]
   - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Stayed after the laugh“ [wenn nicht met_mikoto › Option „"Am I on it?"“]
@@ -232,6 +267,24 @@ Why the makers' major. He is not there for mechanics; he is there because the na
   - +2 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Made the room sound safe“ [wenn nicht isle_mikoto_done › Option „"He carried your trunk before you could a…]
   - +2 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Practiced with him“ [über isle_mikoto › wenn nicht isle_mikoto_done › wenn CHAL_PRE(s) && !!s.flags[…]
   - +2 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Practiced with him“ [über isle_mikoto › wenn nicht isle_mikoto_done › wenn CHAL_PRE(s) && !!s.flags[…]
+  - +2 `q_mikoto_start` (Tag 8–68, „Name a Set I – Chucks Zettel“) „Said all of it, not just the first bit“ [Option „"All of it, Mikoto. Not just the first bit."“]
+  - +1 `q_mikoto_start` (Tag 8–68, „Name a Set I – Chucks Zettel“) „Didn't go anywhere when he laughed“ [Option „"Why me?"“]
+  - +1 `q_mikoto_start` (Tag 8–68, „Name a Set I – Chucks Zettel“) „Offered to ask for him“ [Option „"Then I'll ask them for you."“]
+  - +1 `q_mikoto_column` (Tag 9–78, „Name a Set III – Alle spielen sie schon“) „Said he'd listen whenever“ [Option „"Whenever you want. Just ask."“]
+  - +1 `q_mikoto_column` (Tag 9–78, „Name a Set III – Alle spielen sie schon“) „Said which seat“ [Option „"Second row. I'll be there."“]
+  - +3 `q_mikoto_column` (Tag 9–78, „Name a Set III – Alle spielen sie schon“) „Kept the face thing to myself“ [Option „"I won't. And I'll say my name when I walk up."“]
+  - +2 `q_mikoto_column` (Tag 9–78, „Name a Set III – Alle spielen sie schon“) „Promised not to tell, not even Trixie“ [Option „"Not even Trixie knows?"“ › Option „"Not even her."“]
+  - +1 `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“) „Told him how it would go“ [Option „"Here's how it'll go. Exactly."“ › wenn f.every(g => g(s))]
+  - +1 `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“) „Counted four with me“ [Option „Count four with him, out loud.“ › wenn f.every(g => g(s))]
+  - +2 `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“) „Gave me something to listen for“ [Option „"Second row. I'll be the one tapping the pen."“ › wenn f.every(g => g(s…]
+  - +1 `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“) „Stayed until it was over“ [Option „"Mikoto. Calm down."“ › Option „Stay in your chair until it's over.“]
+  - -2 `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“) „Left when I couldn't stop“ [Option „"Mikoto. Calm down."“ › Option „"I'll give you a minute."“]
+  - +2 `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“) „Stayed in my seat“ [Option „Stay in your seat.“]
+  - -2 `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“) „Got up from the second row“ [Option „Get up and go after him.“ › wenn PITCH(s) > 61]
+  - -2 `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“) „Got up from the second row“ [Option „Get up. Give him some room.“ › wenn !f(s)]
+  - +1 `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“) „Took the nickname“ [wenn !(s.flags || {})[k] › Option „"Row-Row. Write it."“]
+  - +1 `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“) „Sat on the floor with me“ [Option „Sit down on the floor next to him.“]
+  - -2 `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“) „Wasn't there for the pitch“
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
@@ -240,6 +293,7 @@ Why the makers' major. He is not there for mechanics; he is there because the na
   - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `q_mikoto_release` (Tag 86–210, „Name a Set VI – Set name: M. Yamaguchi“) „Stood with me at the shelf“ [Option „Stand next to him and say nothing.“]
   - -1 Freetime mikoto „Told him to calm down“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime mikoto „Asked about the gull“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +2 Freetime mikoto „Called him a worthy foe“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
@@ -253,26 +307,7 @@ Why the makers' major. He is not there for mechanics; he is there because the na
   - +2 Freetime mikoto „Offered to walk to Orientation with him“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - -1 Freetime mikoto „Left him behind“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime mikoto „Asked if he had looked“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - -1 Freetime mikoto „Did my wave“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime mikoto „Liked his nine minutes“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - -1 Freetime mikoto „Offered to find me first“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - -1 Freetime mikoto „Hurried me away from the machine“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime mikoto „Asked about the machine“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +2 Freetime mikoto „Asked to see my drawing“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +2 Freetime mikoto „Sat on the step with me“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - -1 Freetime mikoto „Offered to shoo Mrs. Pemberton“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime mikoto „Asked about Mrs. Pemberton“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime mikoto „Asked about the coins“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +2 Freetime mikoto „Said fourteen is not many“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - -1 Freetime mikoto „Told me to just call him Ebi“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - -2 Freetime mikoto „Read his list aloud“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +2 Freetime mikoto „Asked to see his skeletons“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - -1 Freetime mikoto „Asked to borrow the notebook“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - -1 Freetime mikoto „Said Jun-ho takes things too seriously“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime mikoto „Offered to stand next to him at the fair“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - -1 Freetime mikoto „Teased me about the girl“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime mikoto „Said two was a good choice“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - … und 12 weitere
+  - … und 31 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -306,6 +341,7 @@ Why the makers' major. He is not there for mechanics; he is there because the na
 - Haltung mikoto→marit +1 (She threw an arm round him after he beat her, and called it…) — `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]
 - Haltung marit→mikoto +1 (He apologized her to death and she found him lovely) — `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]
 - Haltung bex→mikoto +1 (Caught one of her references) — `mn_bex` (Tag 11, „Neben Bex am Projektor“) [Option „Trade lines about the film, fast.“ › wenn me(s) && …]
+- Haltung mikoto→marrow -1 (Left after the first sentence of his pitch) — `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“) [wenn PITCH(s) > 61]
 - Haltung mikoto→marit +1 (She called him a worthy foe after he beat her) — Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {…]
 - Haltung mikoto→eberhart +1 (Eberhart quietly put back the eleven coins) — Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {…]
 - Haltung mikoto→eberhart +1 (Eberhart made him his own timetable) — Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {…]
@@ -326,8 +362,7 @@ Why the makers' major. He is not there for mechanics; he is there because the na
 - Haltung bex→mikoto +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
 - Haltung bex→mikoto +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
 - Haltung bex→mikoto +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→mikoto +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- … +13
+- … +14
 
 ### Flags rund um Mikoto Yamaguchi (gesetzt → gelesen)
 
@@ -335,15 +370,36 @@ Why the makers' major. He is not there for mechanics; he is there because the na
 - `deck_skipped_mikoto` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“)
 - `flag_mikoto_game` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“)
 - `mikoto_asked_no` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“)
-- `mikoto_gave_dog` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → nirgends gelesen
+- `mikoto_gave_dog` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → `q_mikoto_column` (Tag 9–78, „Name a Set III – Alle spielen sie schon“)
 - `mikoto_gift_refused` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → nirgends gelesen
 - `mikoto_nice_list_snub` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“)
 - `mikoto_no_nickname` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“)
 - `mikoto_owed_nickname` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → Freetime mikoto
-- `mikoto_rowrow` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), Freetime mikoto → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), Freetime mikoto, Logik in 93-talk-g3.js
+- `mikoto_rowrow` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“), Freetime mikoto → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `q_mikoto_start` (Tag 8–68, „Name a Set I – Chucks Zettel“), `q_mikoto_column` (Tag 9–78, „Name a Set III – Alle spielen sie schon“), `q_mikoto_release` (Tag 86–210, „Name a Set VI – Set name: M. Yamaguchi“), +2
 - `mikoto_rules_snub` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“)
 - `mikoto_said_ebi` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“), `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“)
-- `mikoto_sandwich` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), Freetime mikoto
+- `mikoto_sandwich` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“), Freetime mikoto
+- `q_mikoto_breath` ← `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“) → `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“), Logik in 71-q-mikoto.js
+- `q_mikoto_calm_left` ← `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“) → nirgends gelesen
+- `q_mikoto_calm_stayed` ← `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“) → nirgends gelesen
+- `q_mikoto_echo_eberhart` ← `q_mikoto_release` (Tag 86–210, „Name a Set VI – Set name: M. Yamaguchi“) → nirgends gelesen
+- `q_mikoto_echo_magnus` ← `q_mikoto_release` (Tag 86–210, „Name a Set VI – Set name: M. Yamaguchi“) → nirgends gelesen
+- `q_mikoto_echo_nathan` ← `q_mikoto_release` (Tag 86–210, „Name a Set VI – Set name: M. Yamaguchi“) → nirgends gelesen
+- `q_mikoto_echo_trixie` ← `q_mikoto_release` (Tag 86–210, „Name a Set VI – Set name: M. Yamaguchi“) → nirgends gelesen
+- `q_mikoto_h_breath` ← `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“) → `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“)
+- `q_mikoto_h_rules` ← `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“) → `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“)
+- `q_mikoto_just_rowan` ← `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“) → nirgends gelesen
+- `q_mikoto_missed` ← `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“) → nirgends gelesen
+- `q_mikoto_pen` ← `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“) → `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“)
+- `q_mikoto_postcard` ← `q_mikoto_release` (Tag 86–210, „Name a Set VI – Set name: M. Yamaguchi“) → Logik in 71-q-mikoto.js
+- `q_mikoto_roll_paid` ← `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“) → nirgends gelesen
+- `q_mikoto_rose` ← `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“) → nirgends gelesen
+- `q_mikoto_rules` ← `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“) → `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“), Logik in 71-q-mikoto.js
+- `q_mikoto_rules_hana` ← `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“) → nirgends gelesen
+- `q_mikoto_rules_noor` ← `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“) → `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“)
+- `q_mikoto_said_calm` ← `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“) → nirgends gelesen
+- `q_mikoto_secret_kept` ← `q_mikoto_column` (Tag 9–78, „Name a Set III – Alle spielen sie schon“) → `q_mikoto_rehearse` (Tag 9–78, „Name a Set IV – Proben in 2B“)
+- `q_mikoto_stayed` ← `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“) → Logik in 71-q-mikoto.js
 - `rel_mikoto_eberhart` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) → nirgends gelesen
 
 Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).

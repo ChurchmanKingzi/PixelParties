@@ -79,6 +79,7 @@ Georgie ist vierzehn, weit weg von zu Hause und wird als Kind geschrieben: klug 
   - `georgie_bench_promise` mit `pl_georgie_bench` (gehalten, +2 je Runde) bzw. `rowan_x_missed_georgie_bench` (nicht da gewesen; von ihr nie wieder erwähnt).
   - `georgie_rope_message` (Botschaft an Inya „the rope is free“), `chat_georgie_cold_1` (Rowans Verkaufsvorschlag im Feder-Gespräch kränkte sie).
 - **Ungelesene Flags (Anknüpfung):** `chal_georgie_no`, `deck_remark_georgie`, `deck_skipped_georgie`, `georgie_game_asked`, `georgie_rope_message`, `pippa_georgie_sister`, `rel_branden_georgie`, `rel_georgie_inya`, `rel_pippa_georgie`, `rl_tm_georgie`.
+- **Quest „Name a Set“ (Mikoto):** Lieblingskarte Shimmering Dragonegg; kein eigener Name, Ember würde Feuer darin wollen (`georgie_x_set_egg`).
 
 ## Beziehungen
 - **Pippa:** selbsternannte große Schwester seit der Taurolle (Brötchen, Sonnencreme, „allowed to win at the beach“); plant Georgies Geburtstag seit Wochen. Georgie macht Pippa die Karte zum 28. und hält sie für zu kindisch.
@@ -93,7 +94,7 @@ Georgie ist vierzehn, weit weg von zu Hause und wird als Kind geschrieben: klug 
 
 **Stammdaten (Bibel):** 14 J. · **weiblich (she/her)** · CP · spectral S1 · Deck „Hatchery (Drago: dragons and eggs)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (25)
+### Auftritte in erzählten Szenen (26)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 6 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 15:24 · `pl_r3_opponents` (spine/optional, 8 Zeilen) — Nach Runde 3 warten alle auf die Karten. Rowans letzter Gegner kommentiert das Spiel, Rana und Nathan nennen ihre Bilanzen, Inya kommt auf ihn zu. Nach den Ran…
@@ -107,14 +108,14 @@ Georgie ist vierzehn, weit weg von zu Hause und wird als Kind geschrieben: klug 
 - Tag 20 14:00 · `cup_f8_a` (main/optional, 3 Zeilen) — Türen um 14:00, Rowan wartet im Tunnel, wo der Lärm am schlimmsten ist; Viertelfinale auf der Arena-Bühne (Duell = Spiel 1, Spiel 2 erzählt). Zuschauer wählen …
 - Tag 20 16:40 · `cup_f8_c` (main/optional, 4 Zeilen) — Finale: Spiel 1 in Zug sechs verloren, weil Rowan den Counter hielt; Spiel 2 gewonnen; das Duell ist Spiel 3. Preisverleihung um 17:30. Gideon zerbricht im Gan…
 - Tag 21–22 19:10 · `pippa_tower_walk` (side/optional, 9 Zeilen) — Pippa und Rowan bringen Georgie vor acht zum Spectral Tower. Unterwegs fragt Georgie ein Verb ab, an der Tür trägt Pippa sie selbst in Thandis grünes Buch ein,…
-- Kurzauftritte (1–2 Zeilen): `ferry_docks`, `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `pl_r3_watch`, `rl_finale`, `or_tour_rare_tower_talks`, `pippa_golden_hour`, `cup_practice`, `cup_watch`, `cup_r2`, `cup_r4`, `umb_star_fig`
+- Kurzauftritte (1–2 Zeilen): `ferry_docks`, `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `pl_r3_watch`, `rl_finale`, `or_tour_rare_tower_talks`, `pippa_golden_hour`, `q_mikoto_asks`, `cup_practice`, `cup_watch`, `cup_r2`, `cup_r4`, `umb_star_fig`
 
 ### Kennenlernen (`met_georgie`)
 
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_georgie` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
 - Möglich auch in: `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“), `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), `pippa_darkroom` (Tag 18, „Die Dunkelkammer“), `pippa_tower_walk` (Tag 21–22, „Georgie heimbringen“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), `cup_watch` (Tag 19, „Cup von außen“), `cup_f8_a` (Tag 20, „Tunnel und Viertelfinale“), `cup_f8_c` (Tag 20, „Finale und Preis“), Freetime georgie, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
-### Was Rowan über Georgie Santa erfahren kann (70 Fakten)
+### Was Rowan über Georgie Santa erfahren kann (71 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -165,6 +166,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `georgie_x_placement_r2` [event] She beat Gideon in her second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
 - `georgie_x_week1` [event] On the first printed sheet she was sixty-four. — *möglich*: Freetime georgie [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]; Freetime gideon [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
 - `georgie_x_next_year` [opinion] She says Branden is very good and that she is looking forward to playing him next year. — **offen**
+- `georgie_x_set_egg` [opinion] Favorite card: Shimmering Dragonegg, 'what you play when you have nothing. Then you have something.' She had no name; Ember would want a fire in it. — *möglich*: `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“)
 - `georgie_x_tell_me` [opinion] She would rather be told what she missed than be told she missed nothing. — *möglich*: Freetime georgie [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"You didn'…]
 - `georgie_x_thinks_branden_dragons` [opinion] She thinks Branden keeps asking her for games because he likes her dragons. — **offen**
 - `georgie_want` [want, tief] To be good enough that her father is proud, and — she does not know this yet — to have friends who do not care if she is. — **offen**
@@ -216,7 +218,7 @@ The dark turn is hard on her. She is observant in the way prodigies are, and by 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("georgie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (94):
+- Quellen (95):
   - +3 `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) „Noticed Ember“ [Option „"That dragon of yours. Is the deck dragons?"“ › wenn georgie_ember]
   - +2 `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) „Guessed by accident“ [Option „"You went very quiet when I said 'eggs'. Was I close?"“ › wenn georgie_…]
   - +2 `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) „Asked gently“ [Option „"Would it be all right if I asked what you play? You can say no."“]
@@ -262,6 +264,7 @@ The dark turn is hard on her. She is observant in the way prodigies are, and by 
   - +1 `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) „Noticed without making a fuss“ [Option „"You look like somebody who's just been let out of somewhere."“ › wenn …]
   - +1 `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“) „Told her she needn't ask“ [Option „"You don't need to ask. Sit wherever you like."“]
   - +1 `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“) „Talked sandwiches“ [Option „Ask her what she's eating.“]
+  - +1 `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) „Asked about her card“
   - +1 `pippa_darkroom` (Tag 18, „Die Dunkelkammer“) „Counted with me“ [Option „"Can I do the next one?"“]
   - +1 `pippa_darkroom` (Tag 18, „Die Dunkelkammer“) „Asked me, not her“ [Option „"Georgie, how does she know which ones are good?"“]
   - +1 `cup_f8_a` (Tag 20, „Tunnel und Viertelfinale“) „A real match on the stage“ [wenn nicht !f(s) › wenn nicht !f(s) › Sieg]
@@ -286,8 +289,7 @@ The dark turn is hard on her. She is observant in the way prodigies are, and by 
   - -1 Freetime georgie „Thought I was lonely“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Want to c…]
   - -2 Freetime georgie „Lost my egg“ [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
   - -1 Freetime georgie „Talked about a queue of challengers“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Two chall…]
-  - +1 Freetime georgie „Gave me something to say instead“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Next time…]
-  - … und 24 weitere
+  - … und 25 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

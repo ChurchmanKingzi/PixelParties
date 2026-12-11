@@ -108,6 +108,7 @@ Marit ist die lauteste Person der Insel, und zwar mit Absicht: Sie macht aus jed
 - **Flags, auf die Text reagieren MUSS:** `marit_cast_rowan` (Rolle), `flag_marit_game` (Storm-Bringer), `marit_knows_stagefright`, `tod_named_marit`/`tod_kissed_marit`/`tod_marit_turn_warm`, `tod_marit_hushed`, `romance_marit` bzw. `romance_declined_marit`, `date_kiss_marit`, `date_marit_quiet`, `mn_marit_toomuch`, `mn_marit_shoulder`, `marit_reh_done`, `marit_matinee_done` bzw. `marit_matinee_missed`.
 - **Gesetzt, aber nirgends gelesen (Anknüpfungspunkte):** `talk_marit_maybe` (Club Fair „maybe“: eine spätere Probe kann den „maybe in very large letters“ einlösen), `marit_gave_coins`/`marit_collection_returned`, `chal_marit_no`, `deck_skipped_marit`, `bf_danced_marit`, `mn_marit_shoulder`, `rel_ashton_marit`, `rel_eloise_marit`, `romance_marit`, `romance_declined_marit`.
 - Ohne Route: erste Probe der Society (`marit_open_rehearsal`, Tag 9–13) mit Rowan als Stranger oder Publikum (hintere Reihe, nie Reihe C). Nach dem Mixer: „Act Three got a standing ovation … From me. Sitting down.“; Route: „LEADING MAN“; abgelehnt: „The critics were divided!“
+- **Quest „Name a Set“ (Mikoto):** Lieblingskarte Harpyformer Choir („nobody in it is the lead“), Vorschlag „Behold: Everyone.“ (`marit_x_set_choir`).
 
 ## Beziehungen
 - **Eloise** (Zimmer 201): Marit bringt ihr Suppe, schließt nie das Fenster, hat sie als „Tragic Artist“ besetzt; Eloise hat Marit neunmal gemalt und malte statt Mitgliedschaft das Theater-Banner. Marit spricht über sie immer zärtlich, nie über ihre Vergesslichkeit als Witz.
@@ -120,7 +121,7 @@ Marit ist die lauteste Person der Insel, und zwar mit Absicht: Sie macht aus jed
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CM · rare R201 · Deck „Phoenix Encore (Cute, Cute Phoenix)“ · romanceable
 
-### Auftritte in erzählten Szenen (29)
+### Auftritte in erzählten Szenen (30)
 
 - Tag 1 08:00 · `meet_marit` (character/optional, 117 Zeilen) — Auf einem Poller am Heck rezitiert Marit Solberg mit unsichtbarem Schwert für die Möwen, begrüßt Rowan als „AUDIENCE!“ und „BROODING STRANGER“, gründet für ihn…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 8 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -134,6 +135,7 @@ Marit ist die lauteste Person der Insel, und zwar mit Absicht: Sie macht aus jed
 - Tag 4–5 12:00 · `tf_advice` (side/optional, 3 Zeilen) — Mittags auf dem Quad bittet Teobalt Rowan um vier Minuten für ein „logistisches Problem“: Er hat gemerkt, dass er Freddie mag, und einen Plan für ein zufällige…
 - Tag 5 14:30 · `date_marit` (side/branch, 23 Zeilen) — Marit holt Rowan zur Probe ins leere Little Theater: Ihr gemeinsamer Auftritt die Düne hinunter wird elfmal geprobt, Rowan bekommt eine Zeile. Beim ersten Tanz…
 - Tag 5 19:10 · `date_marit_dune` (side/branch, 3 Zeilen) — In der Dämmerung kommt Marit mit Laterne und Umhang zu Rowan – einen Augenblick lang sieht sie verängstigt aus, weil sie nicht sicher war, ob er kommt. Dann st…
+- Tag 8–78 08:00 · `q_mikoto_asks` (side/optional, 3 Zeilen) — Solange Stufe 1 läuft, kann Rowan dreizehn Leute fragen, jeweils als Gesprächsoption bei der Figur („Two questions, for Mikoto“): welche Karte sie lieben und w…
 - Tag 9–13 15:00 · `marit_open_rehearsal` (side/optional, 14 Zeilen) — Die erste Probe von „The Second Storm Cloud“ ohne Romance-Route (Bibel marit_e1). Hat Rowan die Rolle angenommen, spielt er den Stranger; sonst sitzt er in der…
 - Tag 11 19:30 · `mn_marit` (character/branch, 20 Zeilen) — Marit hat vorn unter der Leinwand zwei Kissen ausgelegt und hält eines leer. Sitzt Rowan neben ihr, erträgt sie nach dem Kissentreffer die Stille kaum: Er flüs…
 - Tag 11 20:00 · `mn_film` (spine/skippable, 5 Zeilen) — Licht aus: ein schwarz-weißer Piratenfilm mit Modellschiff. Marit kommentiert, bis ein Kissen sie trifft (von Rowan oder von Inya), die Rolle springt und Bex b…
@@ -148,7 +150,7 @@ Marit ist die lauteste Person der Insel, und zwar mit Absicht: Sie macht aus jed
 - **Sicher** kennengelernt in: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Marit Solberg **nie wieder vor**.
 - Möglich auch in: `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“), `mn_marit` (Tag 11, „Neben Marit im Kino“), `mn_film` (Tag 11, „Der Piratenfilm“), Freetime marit, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
-### Was Rowan über Marit Solberg erfahren kann (69 Fakten)
+### Was Rowan über Marit Solberg erfahren kann (70 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -196,6 +198,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `marit_x_top_deck_react` [event] Bex let her sit in the audience of The Top Deck's season premiere on the ninth to 'react'; they put a camera on her twice. — *möglich*: Freetime marit [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
 - `marit_x_ashton_villain` [opinion] She casts Ashton as the villain of her shows and has written him a death scene. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Marit.“ › wenn !tod_asked_marit && !tod_dared_marit › wenn nicht…]
 - `marit_x_casts_rowan_lead` [opinion] She would cast Rowan as her leading man. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Marit.“ › wenn !tod_asked_marit && !tod_dared_marit › wenn nicht…]
+- `marit_x_set_choir` [opinion] Her favorite card is Harpyformer Choir, 'a chorus: nobody in it is the lead'. Her name for a set that thanks everybody: 'Behold: Everyone.' (colon optional). — *möglich*: `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“)
 - `marit_want` [want, tief] A full house, and one person who will also sit with her when the house is empty. — **offen**
 - `marit_x_commons_supper` [want] She would love to be invited to Mama Odalys's table in the Commons. — *möglich*: Freetime marit [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `marit_fear` [fear, tief] Silence — the kind that came into the house after Jonas. — **offen**
@@ -269,7 +272,7 @@ She flirts first, fast and as a production — declarations, nicknames, a staged
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("marit", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (129):
+- Quellen (130):
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Stopped to listen“ [wenn nicht met_marit › Option „"Too much for whom? The gulls were following it.…]
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Gave an honest note“ [wenn nicht met_marit › Option „"A bit. Promises aren't gray."“]
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Asked what happens next“ [wenn nicht met_marit › Option „"What happens in that hour? You stopped before t…]
@@ -320,6 +323,7 @@ She flirts first, fast and as a production — declarations, nicknames, a staged
   - +3 `date_marit` (Tag 5, „Das Date mit Marit“) „The second kiss“ [Option „Kiss her again, without a script.“]
   - +2 `date_marit` (Tag 5, „Das Date mit Marit“) „Sat in the quiet with me“ [Option „Take her hand, and let it be quiet.“]
   - +1 `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) „Played my scene partner“ [Option „Ask Marit.“ › wenn f.every(g => g(s))]
+  - +1 `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) „Played along with the set name“
   - +1 `marit_open_rehearsal` (Tag 9–13, „Offene Probe der Drama Society“) „Played the Stranger at the first rehearsal“ [wenn !!(s.flags || {})[k] › Option „Brood. Chin down, collar up.“]
   - +1 `marit_open_rehearsal` (Tag 9–13, „Offene Probe der Drama Society“) „Played the Stranger at the first rehearsal“ [wenn !!(s.flags || {})[k] › Option „Just walk on, as yourself.“]
   - +1 `marit_open_rehearsal` (Tag 9–13, „Offene Probe der Drama Society“) „Stood in for the Stranger“ [wenn !f(s) › Option „Go up and do the entrance.“]
@@ -339,8 +343,7 @@ She flirts first, fast and as a production — declarations, nicknames, a staged
   - +2 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Took the last step“ [Option „Take the last step yourself.“]
   - +1 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Flirted back“ [Option „"Is the back row allowed to have notes?"“]
   - +2 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Offered me the win“ [Option „"Stack them so she wins. It's her play."“]
-  - +1 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Said yes to the kiss“ [Option „"A kiss is all right."“]
-  - … und 59 weitere
+  - … und 60 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
