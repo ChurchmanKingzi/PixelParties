@@ -113,7 +113,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 28 | 9 | 4 | **0** | 9 Fakten |
 | evening1 | 1 | `Grund` | 16 | 5 | 2 | **0** | 5 Fakten |
-| day2 | 2 | `Grund` `duel_terraces` `cafeteria` `arcade` `commons_beach` | 47 | 16 | 0 | **0** | 3 Fakten |
+| day2 | 2 | `Grund` `duel_terraces` `cafeteria` `arcade` `commons_beach` | 47 | 16 | 0 | **0** | 4 Fakten |
 | classes | 3, 5 | `Grund` | 22 | 10 | 0 | **0** | 2 Fakten |
 | club_fair | 3–4 | `Grund` | 15 | 8 | 0 | **0** | 3 Fakten |
 | bonfire | 5–6 | `Grund` | 14 | 2 | 0 | **0** | 4 Fakten |
@@ -121,7 +121,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | beach | 7 | `Grund` | 17 | 11 | 0 | **0** | 2 Fakten |
 | week2 | ab 8 | `Grund` | 20 | 3 | 1 | **0** | 2 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 23 | 6 | 0 | **0** | 3 Fakten |
-| ambient | — | `Grund` | 4 | 0 | 0 | **0** | 4 Fakten |
+| ambient | — | `Grund` | 4 | 0 | 0 | **0** | 5 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | 3 Vorrat-Zeilen | | | | |
 | week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | 3 Vorrat-Zeilen | | | | |
 

@@ -126,7 +126,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | beach | 7 | `Grund` | 14 | 4 | 0 | **0** | 3 Fakten |
 | week2 | ab 8 | `Grund` | 15 | 3 | 0 | **0** | 5 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 11 | 3 | 0 | **0** | 1 Fakten |
-| ambient | — | `Grund` | 5 | 0 | 0 | **0** | 4 Fakten |
+| ambient | — | `Grund` | 6 | 0 | 0 | **0** | 6 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
 | week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | **keine eigenen** | | | | |
 
