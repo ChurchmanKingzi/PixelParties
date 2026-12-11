@@ -12704,6 +12704,18 @@ Harpyformer) schreibt Zeilen der Form
 tags:['handFull','late','boardWide']}`.
 
 
+## ★ CPU: Karten tauschen (`kartenTausch` am `forceDiscardCancellable`, 11.12.2026)
+
+Für „wirf beliebig viele ab, zieh ebenso viele" (Slippery Snobbit) trägt der Prompt
+`kartenTausch: { bisher, bonusNamen }` (`bisher` = schon getauschte Karten, `bonusNamen` = Handkarten, deren
+erster Abwurf eine Zusatzkarte bringt). Die CPU (`kartenTauschWahl` in `_cpu.js`) wirft dann NUR ab, was
+① in der Lage nutzlos ist (`tauschKarteNutzlos`: wertlos, „only control 1" schon da, Wiederbelebung ohne toten
+Helden, kein Held kann sie je wirken, Ability ohne sinnvollen Platz) oder ② für die zu ≥ 80 % des restlichen Decks
+ein Upgrade wäre (Deckwert je Karte über `estimateHandCardValueFor`; eine Bonuskarte vergleicht mit halbem Wert),
+oder ③ deren Abwurf die Lagebewertung hebt. Leitplanken-Schutz (`abwurfWert` ≥ 150) und Ascended Hero bleiben;
+leeres/gesperrtes Deck → kein Tausch. Andere Tausch-Karten können denselben Vertrag setzen.
+
+
 ## ★ Kosten-Lernkanal: die Lage hängt vom EFFEKT ab (v1038, Als Präzisierung 12.9.)
 
 „Die Kriterien sind je nach Effekt unterschiedlich — es ist wirklich
