@@ -55887,10 +55887,14 @@ const LOOK_EVE = "The vicarage garden is a black square behind the house. Someth
 scene("vg_look", { steps: [
   { text: (s) => LOOK[s.day % LOOK.length], when: (s) => s.minutes >= 6 * 60 && s.minutes < 20 * 60 + 30 && !STORY.vicarage.potted(s) },
   { text: LOOK_EVE, when: (s) => (s.minutes < 6 * 60 || s.minutes >= 20 * 60 + 30) && !STORY.vicarage.potted(s) },
+  { text: "The vicarage garden is a black square behind the house. On the far wall you can just make out the pot on the coping, a darker shape against the dark.",
+    when: (s) => STORY.vicarage.potted(s) && (s.minutes < 6 * 60 || s.minutes >= 20 * 60 + 30) },
+  { text: "Over the wall of the vicarage garden, on the coping of the far wall: the clay pot, and the bud in it, waiting.",
+    when: (s) => STORY.vicarage.potted(s) && s.minutes >= 6 * 60 && s.minutes < 20 * 60 + 30 && !STORY.vicarage.openDay(s) },
   { text: "Over the wall of the vicarage garden the old climber on the far wall is starred all over with small yellow roses. On the coping, in its clay pot, your rooted shoot has leaves and no flower.",
-    when: (s) => STORY.vicarage.potted(s) && (s.day - (STORY.vicarage.openDay(s) || -99)) < FLOWER_DAYS },
+    when: (s) => STORY.vicarage.potted(s) && s.minutes >= 6 * 60 && s.minutes < 20 * 60 + 30 && !!STORY.vicarage.openDay(s) && s.day - STORY.vicarage.openDay(s) < FLOWER_DAYS },
   { text: "The vicarage garden has gone back to green. On the coping of the far wall there's still a clay pot with a shoot in it, and somebody has been giving it the dregs of their tea.",
-    when: (s) => STORY.vicarage.potted(s) && (s.day - (STORY.vicarage.openDay(s) || -99)) >= FLOWER_DAYS },
+    when: (s) => STORY.vicarage.potted(s) && s.minutes >= 6 * 60 && s.minutes < 20 * 60 + 30 && !!STORY.vicarage.openDay(s) && s.day - STORY.vicarage.openDay(s) >= FLOWER_DAYS },
   { think: "It's the vicar's garden. Not mine to walk into.", when: (s) => !STORY.vicarage.potted(s) && !(s.flags || {}).vg_looked },
   { flag: "vg_looked" },
   { talk: true, time: 1 }
@@ -56187,8 +56191,8 @@ scene("q_ashton_aurele", { steps: [
   AU("\"The grower on the mainland sends red. Only red. Yellow bruises on the crossing. It arrives looking like a pear.\""),
   AU("\"Once.\" He sets the iron down on its heel. \"My first spring on the island. Small ones, a great many of them, over the top of a wall. I was walking up the hill to hear the organ, and I was out of breath, and they were my excuse to stop.\""),
   AU("\"I never found the wall again. I never looked.\""),
-  TK("\"He's never looked for anything. He waits for it to come in a box.\"", { when: (s) => PLACE("tinka", s) === "boutique" }),
-  CLUE(1), RUMOR("boutique"), LEARN("aurele_x_no_yellow"),
+  TK("\"He's never looked for anything. He waits for it to come in a box.\"", { when: (s) => PLACE("tinka", s) === s.location }),
+  CLUE(1), IF((s) => PLACE("tinka", s) === s.location, RUMOR("boutique")), LEARN("aurele_x_no_yellow"),
   { talk: true, time: 3 }
 ] });
 // Tinka: falsche Spur (Gräber); sie führt Ashtons Rosenkonto und erzählt ihm alles
@@ -56316,7 +56320,7 @@ scene("q_ashton_garden", { steps: [
 // ═══════════════ 3 · Die Knospe (Stelle am Tor) ═══════════════
 const WET = (s) => { try { return !!(STORY.weather && STORY.weather.wet && STORY.weather.wet(s)); } catch (e) { return false; } };
 scene("q_ashton_pot", { steps: [
-  N("The pot on the wall of the vicarage garden. The bud is still tight and green, standing straight up like a child waiting to be called on.",
+  N("The pot on the wall of the vicarage garden. The bud is still tight and green, a hard little fist at the end of the stem.",
     { when: (s) => VG.bud(s) === 1 && s.day % 2 === 0 }),
   N("You look over the wall at the pot. One bud, tight and green, not a day further on than it looks. Somebody has tipped the dregs of a cup of tea into the soil.",
     { when: (s) => VG.bud(s) === 1 && s.day % 2 === 1 }),
@@ -56350,7 +56354,7 @@ scene("q_ashton_nell_news", { steps: [
     OPT("\"Thanks, Nell.\"", [NE("\"Thanks is free. A sweet's a sweet.\"")]),
     OPT("\"You were in the vicar's garden again.\"", [NE("\"Prove it.\"")])
   ] },
-  N("She's gone down the street at a run before you can say anything else, her bare feet slapping on the cobbles."),
+  N("She's off at a run before you can say anything else, her bare feet slapping on the cobbles."),
   { exit: "nell" },
   { flag: "q_ashton_nell_news" },
   { time: 3 }
@@ -56363,7 +56367,7 @@ scene("q_ashton_dare", { steps: [
   N("On the café terrace Ashton hails you over with a folded newspaper, the way other people hail a cab.", { when: (s) => s.location !== "theatre" }),
   N("On the stage of the Little Theater Ashton is lying flat on his back with a rose on his chest, rehearsing a death. He opens one eye when the door bangs.", { when: (s) => s.location === "theatre" }),
   { when: (s) => (V(s, "q_ashton_dare_no") || 0) > 0, jump: "again" },
-  AS("\"Vance. Tinka tells me, and Tinka tells me everything, it's included in the account, that you've been in the Maison asking after yellow roses.\"", { when: (s) => V(s, "q_ashton_src") === "boutique" }),
+  AS("\"Vance. Tinka tells me, and Tinka tells me everything, it's included in the account, that you've been going round asking after yellow roses.\"", { when: (s) => V(s, "q_ashton_src") === "boutique" }),
   IF((s) => V(s, "q_ashton_src") === "boutique", LEARN("tinka_x_ashton_account")),
   AS("\"Vance. A small barefoot person sold me a piece of news, for a lemon sherbet. You, in the vicar's garden, on your knees, with a trowel and a rose.\"", { when: (s) => V(s, "q_ashton_src") !== "boutique" }),
   AS("\"Yellow. Somebody on this island is about to be given a yellow rose, and it isn't me who's giving it, which has never happened before.\""),
@@ -56432,7 +56436,8 @@ scene("q_ashton_rose", {
     AS("\"…Me?\""),
     N("He goes pink, from the collar up."),
     AS("\"It's the lights.\"", { when: (s) => V(s, "q_ashton_alone") === 1 }),
-    AS("\"It's the sun.\"", { when: (s) => V(s, "q_ashton_alone") !== 1 }),
+    AS("\"It's the sun.\"", { when: (s) => V(s, "q_ashton_alone") !== 1 && s.minutes < 17 * 60 + 30 }),
+    AS("\"It's the sunset. It does this to everybody.\"", { when: (s) => V(s, "q_ashton_alone") !== 1 && s.minutes >= 17 * 60 + 30 }),
     { jump: "knife" },
     { label: "told" },
     N("He sees the wet newspaper in your hand and stops. He doesn't perform anything at all."),
@@ -56445,7 +56450,7 @@ scene("q_ashton_rose", {
     AS("\"There's nothing to take off.\""),
     { choice: [
       OPT("\"It came like that. From the vicar's garden.\"", [
-        AS("\"You went into a vicar's garden. For me.\" He looks down at your knees. \"In the mud, I see. You did.\"")]),
+        AS("\"You went into a vicar's garden. For me.\" He looks you up and down for evidence: soil, thorns, a vicar. \"You did.\"")]),
       OPT("\"Somebody ought to give you one.\"", [
         AS("\"Somebody has, apparently.\"")]),
       OPT("Say nothing.", [
@@ -56494,6 +56499,25 @@ W.events.push(
     when: (s) => AT_STAGE(4)(s) && HAS_ROSE(s) && AT_THEATRE(s) && OK_DAY(s) && !STORM(s) }
 );
 
+// ═══════════════ Verfall (OPEN O-165) ═══════════════
+// Die Quest hat keinen festen Termin, sperrt aber alle anderen. Gibt es 14 Tage lang keinen Fortschritt (Stufe oder neue Spur), endet sie
+// still ohne Rowan (QUEST.fail, Flag q_ashton_lapsed): Spuren verlaufen, die Knospe verblüht im Topf, eine geschnittene Rose welkt
+// (Gegenstand weg). Geprüft beim Aufwachen (STORY.earlyWake, liefert nie eine Weckzeit; vorn eingereiht, damit es jeden Morgen läuft).
+const LAPSE_DAYS = 14;
+STORY.earlyWake = STORY.earlyWake || [];
+STORY.earlyWake.unshift((s) => {
+  try {
+    if (!RUN(s)) return null;
+    const v = s.vars, sig = STG(s) * 1000 + (v.q_ashton_clue || 0);
+    if (v.q_ashton_sig !== sig) { v.q_ashton_sig = sig; v.q_ashton_sigday = s.day; return null; }
+    if (s.day - (v.q_ashton_sigday || s.day) < LAPSE_DAYS) return null;
+    v.q_ashton_lapsed = STG(s); s.flags.q_ashton_lapsed = true;
+    if (HAS_ROSE(s)) { s.items["Yellow Rose"] -= 1; if (s.items["Yellow Rose"] <= 0) delete s.items["Yellow Rose"]; }
+    QUEST.fail(ID).run(s);
+  } catch (e) {}
+  return null;
+});
+
 // ═══════════════ Stelle am Tor des Pfarrgartens (ab der Erlaubnis; vorher die Standardstelle des Moduls) ═══════════════
 if (typeof window !== "undefined") (window.ppSpotProviders = window.ppSpotProviders || []).push(() => {
   const s = (typeof S !== "undefined" && S) || null; if (!s || !AT_STAGE(2, 3, 4)(s)) return [];
@@ -56517,8 +56541,8 @@ const CURIOUS = [
 ];
 const SHY = [
   "\"Don't. I haven't decided what my face does yet.\"",
-  "\"I'm not asking. I'm being extremely patient. Notice it.\"",
-  "\"Is it— no. Don't tell me anything. It's better as a rumor.\""
+  "\"I'm not asking when. I'm being extremely patient about it. Notice it.\"",
+  "\"Is it— no. Don't tell me anything else. I'd like to be surprised by at least one part of this.\""
 ];
 const WORN = [
   "\"Still in the buttonhole, yes. It's going brown at the edges. So am I; nobody minds.\"",
@@ -56537,7 +56561,7 @@ OPTS.ashton = [
       AS("\"Have you? Not with half the island watching. The Little Theater, after three. Nobody's cast me in anything, so it's very quiet.\"",
         { when: (s) => !(AT_THEATRE(s) && !STORM(s)) && !TOLD(s) }),
       { talk: true, time: 1, when: (s) => !(AT_THEATRE(s) && !STORM(s)) }] },
-  { text: "\"Still wearing it?\"", when: (s) => Q.done(s, ID) && NF("q_ashton_buttonhole")(s) && s.day <= ((s.quest || {}).done || {})[ID] + 5,
+  { text: "\"Still wearing it?\"", when: (s) => Q.done(s, ID) && NF("q_ashton_buttonhole")(s) && s.day > ((s.quest || {}).done || {})[ID] && s.day <= ((s.quest || {}).done || {})[ID] + 5,
     steps: [ME("\"Still wearing it?\""), AS((s) => WORN[s.day % WORN.length]), { flag: "q_ashton_buttonhole" }, { talk: true, time: 1 }] }
 ];
 OPTS.aurele = [

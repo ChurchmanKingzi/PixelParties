@@ -33,8 +33,8 @@ Ashton im Plauderton bis zum Einsatz; nach der Niederlage Rowans kippt die Komik
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~398 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_ashton_dare` — 71-q-ashton.js:324 · ~398 Wörter
+**Code-Szenen** (1, zusammen ~397 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_ashton_dare` — 71-q-ashton.js:324 · ~397 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_ashton_dare_cafe` → `q_ashton_dare` 08:30–13:30, wiederholbar

@@ -18,7 +18,7 @@ Gesprächsoption bei Aurèle in der Maison (Stufe 1): Gelb führt er nicht, der 
 
 ## Festgelegt
 - Spur 1 (`vars.q_ashton_clue`): „uphill, over a wall, on the way to the organ“. Fakt `aurele_x_no_yellow`.
-- Wer in der Maison fragt, setzt das Gerücht (`vars.q_ashton_rumor`, Quelle „boutique“): Tinka führt Ashtons Rosenkonto und erzählt ihm alles; am nächsten Tag fordert Ashton Rowan heraus.
+- Hört Tinka zu (sie steht im selben Raum, also im Laden), setzt die Frage das Gerücht (`vars.q_ashton_rumor`, Quelle „boutique“): Tinka führt Ashtons Rosenkonto und erzählt ihm alles; am nächsten Tag fordert Ashton Rowan heraus. Fragt Rowan Aurèle vor neun bei ihm zu Hause, erfährt Tinka nichts (Spiel-QA 11.12.2026).
 - Steht Tinka im Laden: „He's never looked for anything. He waits for it to come in a box.“
 
 ## Ton
@@ -45,7 +45,7 @@ Aurèle still und genau, die lange Pause vor dem Satz; Erinnerung ohne Sentiment
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - set q_ashton_clue
-- set q_ashton_rumor
+- set q_ashton_rumor — wenn PLACE("tinka", s) === s.location
 - Rowan erfährt aurele_x_no_yellow („Maison Topdeck's roses come from a mainland grower and are always red; yellow bruises on …“)
 
 **Figuren (Anzahl Redezeilen):** aurele (4), tinka (1)

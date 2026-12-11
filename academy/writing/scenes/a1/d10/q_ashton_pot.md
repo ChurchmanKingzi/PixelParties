@@ -30,8 +30,8 @@ Kurz, leicht ungeduldig; Hedda im Hinterkopf („Staring doesn't count“).
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~107 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_ashton_pot` — 71-q-ashton.js:282 · ~107 Wörter
+**Code-Szenen** (1, zusammen ~106 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_ashton_pot` — 71-q-ashton.js:282 · ~106 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

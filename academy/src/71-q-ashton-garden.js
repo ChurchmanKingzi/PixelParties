@@ -71,10 +71,14 @@ const LOOK_EVE = "The vicarage garden is a black square behind the house. Someth
 scene("vg_look", { steps: [
   { text: (s) => LOOK[s.day % LOOK.length], when: (s) => s.minutes >= 6 * 60 && s.minutes < 20 * 60 + 30 && !STORY.vicarage.potted(s) },
   { text: LOOK_EVE, when: (s) => (s.minutes < 6 * 60 || s.minutes >= 20 * 60 + 30) && !STORY.vicarage.potted(s) },
+  { text: "The vicarage garden is a black square behind the house. On the far wall you can just make out the pot on the coping, a darker shape against the dark.",
+    when: (s) => STORY.vicarage.potted(s) && (s.minutes < 6 * 60 || s.minutes >= 20 * 60 + 30) },
+  { text: "Over the wall of the vicarage garden, on the coping of the far wall: the clay pot, and the bud in it, waiting.",
+    when: (s) => STORY.vicarage.potted(s) && s.minutes >= 6 * 60 && s.minutes < 20 * 60 + 30 && !STORY.vicarage.openDay(s) },
   { text: "Over the wall of the vicarage garden the old climber on the far wall is starred all over with small yellow roses. On the coping, in its clay pot, your rooted shoot has leaves and no flower.",
-    when: (s) => STORY.vicarage.potted(s) && (s.day - (STORY.vicarage.openDay(s) || -99)) < FLOWER_DAYS },
+    when: (s) => STORY.vicarage.potted(s) && s.minutes >= 6 * 60 && s.minutes < 20 * 60 + 30 && !!STORY.vicarage.openDay(s) && s.day - STORY.vicarage.openDay(s) < FLOWER_DAYS },
   { text: "The vicarage garden has gone back to green. On the coping of the far wall there's still a clay pot with a shoot in it, and somebody has been giving it the dregs of their tea.",
-    when: (s) => STORY.vicarage.potted(s) && (s.day - (STORY.vicarage.openDay(s) || -99)) >= FLOWER_DAYS },
+    when: (s) => STORY.vicarage.potted(s) && s.minutes >= 6 * 60 && s.minutes < 20 * 60 + 30 && !!STORY.vicarage.openDay(s) && s.day - STORY.vicarage.openDay(s) >= FLOWER_DAYS },
   { think: "It's the vicar's garden. Not mine to walk into.", when: (s) => !STORY.vicarage.potted(s) && !(s.flags || {}).vg_looked },
   { flag: "vg_looked" },
   { talk: true, time: 1 }

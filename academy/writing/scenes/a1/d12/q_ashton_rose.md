@@ -32,8 +32,8 @@ Leise; Ashton ohne Rolle, ein einziger klarer Dank. Keine Entschuldigung (sein B
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~454 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_ashton_rose` — 71-q-ashton.js:383 · ~454 Wörter
+**Code-Szenen** (1, zusammen ~463 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_ashton_rose` — 71-q-ashton.js:383 · ~463 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_ashton_rose` → `q_ashton_rose` 15:00–20:45, wiederholbar
@@ -77,7 +77,7 @@ Leise; Ashton ohne Rolle, ein einziger klarer Dank. Keine Entschuldigung (sein B
 - Affection ashton +3 (Gave me a yellow rose)
 - Notiz ashton: „Nobody had ever given him a rose. You gave him a yellow one from the vicarage garden; it …“
 
-**Figuren (Anzahl Redezeilen):** ashton (17)
+**Figuren (Anzahl Redezeilen):** ashton (18)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

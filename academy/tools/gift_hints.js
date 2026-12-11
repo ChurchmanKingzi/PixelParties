@@ -25,7 +25,8 @@ const WEG = new Set(['lilia_x_camera', 'baylee_3', 'willas_7', 'jessica_x_guards
   'inya_x_bungalow3', 'lilia_x_abroad_orientation', 'ashton_6', 'ashton_x_hides_card_sense', 'georgie_x_table', 'nathan_x_alien_tooth', 'nathan_x_clubs',
   'rana_habit', 'rana_x_announced_repeating', 'noor_x_undated_line', 'gideon_x_beat_inya_plank', 'camille_x_infirmary_word', 'ed_x_beach_day',
   'mikoto_x_placement', 'mikoto_x_bone_die', 'leona_8', 'leona_like_2', 'victoria_x_pigeon_coat', 'trixie_x_queen_silas', 'junho_x_rota_joke',
-  'imara_x_credits_talk', 'freya_want']);
+  'imara_x_credits_talk', 'freya_want',
+  'inya_x_rabbit_rules', 'inya_x_commons_name', 'gideon_x_broke_pen', 'freya_x_mixer_invite', 'tobias_x_names_bach', 'livvie_14', 'magnus_2']);
 const wort = (t) => new Set((t || '').toLowerCase().replace(/[^a-z ]/g, ' ').split(/\s+/).filter(w => w.length > 3 && !ALLGEMEIN.has(w))
   .map(w => w.replace(/ies$/, 'y').replace(/s$/, '')).filter(w => !ALLGEMEIN.has(w)));
 const jeFigur = {};
