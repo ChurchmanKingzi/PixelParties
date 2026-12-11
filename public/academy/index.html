@@ -55932,9 +55932,10 @@ STORY.visitorHost = (s) => {
 //                  q_nathan_charter: Rowan spielt (Einsatz: seine beste Karte gegen alle Karten im Heft) ODER Nathan spielt und Rowan sieht
 //                  von der Bank zu (Ergebnis nach Rowans Rat: q_nathan_coached). Sieg → Rückgabe sofort; Niederlage → Heft an Tavita.
 //   3  Weg läuft (Heft bei Tavita / Sendung gebucht / Herausforderung gesprochen).
-//      KEINE SACKGASSE (die Quest hält sonst alle anderen Quests und Nathans Fall auf): Tut Rowan drei Tage nach der Wahl nichts, oder
+//      KEINE SACKGASSE (die Quest hält sonst alle anderen Quests und Nathans Fall auf): Tut Rowan drei Tage nach der Wahl nichts (Charter:
+//      dazu mindestens zwei Werktags-Mittage ohne Cup, LUNCHES), oder
 //      kommt er nicht zum Charter-Termin (ein Tag Luft), bringt Nathan das Heft selbst zu Tavita (q_nathan_stall, Weg tavita).
-//   4  q_nathan_return (Row 17:30–22:00 ab vars.q_nathan_ret_day, oder direkt nach dem Charter-Sieg): Brant gibt die Karten einzeln zurück,
+//   4  q_nathan_return (Row nach dem Abendessen, 18:30–23:00, ab vars.q_nathan_ret_day, oder direkt nach dem Charter-Sieg): Brant gibt die Karten einzeln zurück,
 //      Nathan liest jeden Namen aus dem Heft. Leise (nur mit q_nathan_mama): Brant spielt zum ersten Mal nicht (brant_5), legt Nathans Rares
 //      dazu. Nathan schreibt „CASE CLOSED. I WAS RIGHT.“ und trägt Rowan hinten ein: „THE ONE WITNESS I TRUST“ (Andenken). QUEST.finish.
 //   FASSUNG „BRANT FÄLLT“ (QUESTS.md): Setzt die Akt-2-Logik das Bibel-Flag brant_hollowed, solange die Quest läuft und die Karten noch
@@ -55990,8 +55991,11 @@ const FRIEND = (s) => BOND(s, ID) >= 2;
 const DUE = (s) => { let d = (4 - DOW(s) + 7) % 7; if (d < 2) d += 7; return s.day + d; };
 // Nächster Sendeabend der Top Deck (Di/Fr, 91-ambient.js), frühestens morgen
 const NEXT_SHOW = (s) => { for (let d = s.day + 1; d <= s.day + 7; d++) if (DOWOF(d) === 1 || DOWOF(d) === 4) return d; return s.day + 1; };
-// Nächster Werktag (Brant sitzt werktags mittags auf den Terraces)
-const NEXT_WD = (s) => { for (let d = s.day + 1; d <= s.day + 4; d++) if (DOWOF(d) <= 4) return d; return s.day + 1; };
+// Freshman Cup (55h-freshman-cup.js, Bibel-Kalender freshman_cup: Tag 19–20): an diesen Tagen spielen Nathan und die Erstsemester in den
+// Domes; keine Herausforderung und kein Charter-Termin
+const CUP = (d) => d === 19 || d === 20;
+// Nächster Werktag (Brant sitzt werktags mittags auf den Terraces), nicht am Cup-Tag
+const NEXT_WD = (s) => { for (let d = s.day + 1; d <= s.day + 5; d++) if (DOWOF(d) <= 4 && !CUP(d)) return d; return s.day + 1; };
 const ON_DAY = (s, d) => d === s.day ? "today" : d === s.day + 1 ? "tomorrow" : WDAY[DOWOF(d)];
 // Rowans beste Karte für den Charter-Einsatz: höchste Seltenheit (nie Common) unter den ÜBRIGEN Kopien, nie eine, die in einem seiner
 // Decks steckt (wie beim Tausch, 96-trade.js STORY.trade.spare); ohne solche Karte fünfzehn Smug Coins
@@ -56257,7 +56261,7 @@ scene("q_nathan_check", { steps: [
   { when: AT_STAGE(2, 3, 4), jump: "after" },
   { end: true },
   { label: "open" },
-  SAY("nathan", (s) => { const n = LEADS(s); return n === 0 ? "\"Nothing yet! That's FINE. Day one of a case is always nothing. On TV it's nothing for twenty minutes.\""
+  SAY("nathan", (s) => { const n = LEADS(s) - ((s.flags || {}).q_nathan_mama ? 1 : 0); return n === 0 ? "\"Nothing yet! That's FINE. Day one of a case is always nothing. On TV it's nothing for twenty minutes.\""
     : "\"" + cap(WORDS(n)) + "! " + (n === 1 ? "One thing" : cap(WORDS(n)) + " things") + " in the notebook that weren't there before! I've read them back to myself. Slowly. They're GREAT.\""; }),
   SAY("nathan", (s) => { const m = MISSING(s); return m.length ? "\"" + m[(s.day + s.minutes) % m.length] + "\"" : "\"I can't think of anybody else. I've thought of EVERYBODY. I thought of Baylee. Baylee said 'nope'.\""; }),
   SAY("nathan", (s) => { const d = V(s, "q_nathan_due"); return d > s.day ? "\"And Friday. " + (d - s.day === 1 ? "Tomorrow." : cap(WORDS(d - s.day)) + " days.") + " Brant gets Tomi's next page Friday lunch.\"" : "\"It's Friday. He's had the page. I'm not even upset. I'm VERY upset.\""; }),
@@ -56305,7 +56309,7 @@ scene("q_nathan_order", {
     SAY("nathan", "\"And BIG. Capitals. Small letters move about.\" Fast, like it doesn't matter. \"Capitals stay where you put them.\""),
     { choice: [
       OPT("\"Colors instead of words. Red for the Terraces, blue for Fridays.\"", [
-        N("He empties his jacket onto the bunk until he finds them: a red pen, a blue one, a green one and a black one that is mostly chewed."),
+        N("He empties his jacket pockets until he finds them: a red pen, a blue one, a green one and a black one that is mostly chewed."),
         SAY("nathan", "\"Red's the Terraces. Blue's Fridays. Green is —\" He looks at Ed's line. \"Green is NECK. I'm keeping that.\"", { when: HAS("ed") }),
         SAY("nathan", "\"Red's the Terraces. Blue's Fridays. Green is for when we find out what green is for.\"", { when: HASNT("ed") }),
         AFF(ID, 1, "Colors instead of words") ]),
@@ -56375,7 +56379,7 @@ scene("q_nathan_order", {
     ] },
     // Bestätigungen
     { label: "conf" },
-    N(BL("hedda"), { when: HAS("hedda") }),
+    N((s) => F("q_nathan_hedda_signed")(s) ? BL("hedda").replace("2 SIGNATURES", "3 SIGNATURES") : BL("hedda"), { when: HAS("hedda") }),
     N(BL("dex"), { when: HAS("dex") }),
     // Nathan liest selbst, schnell
     N("When you are done he takes the notebook back and reads the page. Out loud, all of it, top to bottom, without stopping once and without his finger under the line."),
@@ -56618,7 +56622,7 @@ scene("q_nathan_return", {
     { when: AND(ROUTE("bex"), NOT(F("q_nathan_won"))), jump: "pub" },
     { jump: "go" },
     { label: "tav" },
-    { show: "tavita" },
+    { show: "tavita", for: 16 },   // Tavita bleibt bei der Rückgabe stehen („I'll be standing there being large“), bis zum exit unten
     N("After supper the Row is ordinary: porch lights, somebody's radio, Hedda's banners drying. Then Tavita comes down it with his lantern, not hurrying, and Brant Kessler walks beside him with his hands in his jacket and his face shut."),
     SAY("tavita", "\"Kessler's got some things that belong down here.\" Mild as milk. \"He's going to give them back now. Nobody's going to make a song about it.\" A look at Nathan. \"Are they, Whisper.\""),
     { jump: "go" },
@@ -56743,8 +56747,10 @@ scene("q_nathan_closed_sad", { steps: [
 // Die Quest hält, solange sie läuft, alle anderen Quests und Nathans Fall auf (70-quests.js). Darum: Hat Rowan drei Tage nach der Wahl des
 // Wegs nichts getan, oder kommt er nicht zum Charter-Termin (ein Tag Luft), bringt Nathan das Heft selbst zu Tavita (wie nach einer
 // verlorenen Charter). Kein Fehlschlag: Die Rückgabe auf der Row und das Ende laufen wie im Tavita-Weg.
+// Charter-Weg: gezählt werden nur Mittage, an denen Rowan Brant wirklich herausfordern konnte (Werktag, kein Cup-Tag), mindestens zwei
+const LUNCHES = (s) => { let n = 0; for (let d = (V(s, "q_nathan_route_day") || 99) + 1; d <= s.day; d++) if (DOWOF(d) <= 4 && !CUP(d)) n++; return n; };
 const STALLED = (s) => RUN(s) && !FALLEN(s) && (
-  (STG(s) === 2 && s.day >= (V(s, "q_nathan_route_day") || 99) + 3) ||
+  (STG(s) === 2 && s.day >= (V(s, "q_nathan_route_day") || 99) + 3 && (!ROUTE("charter")(s) || LUNCHES(s) >= 2)) ||
   (STG(s) === 3 && ROUTE("charter")(s) && F("q_nathan_challenged")(s) && NF("q_nathan_won")(s) && NF("q_nathan_lost")(s)
     && s.day > (V(s, "q_nathan_duel_day") || 99) + 1));
 scene("q_nathan_stall", {
@@ -56755,7 +56761,8 @@ scene("q_nathan_stall", {
     N("Nathan is waiting for you with the notebook nowhere in sight, which is how you know."),
     SAY("nathan", "\"I took it off your shelf. Sorry. It's my notebook.\" He takes a breath. \"And I gave it to Tavita. Myself. On the Quad, with the lantern and everything.\"", { when: ROUTE("tavita") }),
     SAY("nathan", "\"I went to the studio. I stood outside the door for an HOUR.\" A pause. \"The light never went off. So I took it to Tavita instead. Myself.\"", { when: ROUTE("bex") }),
-    SAY("nathan", "\"The bench was empty.\" Not loud. \"You can't do a Charter without your witness. I checked. So I took it to Tavita. Myself.\"", { when: AND(ROUTE("charter"), F("q_nathan_challenged")) }),
+    SAY("nathan", "\"The bench was empty.\" Not loud. \"You can't do a Charter without your witness. I checked. So I took it to Tavita. Myself.\"", { when: AND(ROUTE("charter"), F("q_nathan_challenged"), F("q_nathan_nathan_plays")) }),
+    SAY("nathan", "\"You didn't come.\" Not loud. \"Brant sat there a whole lunch with his feet up, and then he started laughing again. I didn't wait for another lunch. I took it to Tavita. Myself.\"", { when: AND(ROUTE("charter"), F("q_nathan_challenged"), NF("q_nathan_nathan_plays")) }),
     SAY("nathan", "\"I sat on the Terraces at lunch. Brant sat there too. He WAVED.\" A pause. \"So I took it to Tavita. Myself.\"", { when: AND(ROUTE("charter"), NF("q_nathan_challenged")) }),
     SAY("nathan", "\"He read the WHOLE thing. Even the arrows. He said 'Who wrote this out?' and I said 'my roommate', and he said 'good'.\""),
     { choice: [
@@ -56791,7 +56798,8 @@ scene("q_nathan_air_heard", {
         N("He tells you all of it, twice, the second time with the voices."),
         AFF(ID, 1, "Wanted to hear all of it"), { time: 15 } ])
     ] },
-    { flag: "q_nathan_aired" }, SET("q_nathan_ret_day", (s) => s.day + 1), QUEST.stage(ID, 4),
+    // Rückgabe am Abend nach der Sendung („The evening after the show“); erfährt Rowan es erst an diesem Abend, am nächsten
+    { flag: "q_nathan_aired" }, SET("q_nathan_ret_day", (s) => Math.max(s.day + (s.minutes >= 17 * 60 ? 1 : 0), (V(s, "q_nathan_air_day") || s.day) + 1)), QUEST.stage(ID, 4),
     LEARN("nathan_x_on_air"), WITNESS(["bex"], "nathan_x_case_cards"),
     NOTE(ID, "Read his case live on The Top Deck from the reordered notebook, on his own. Bex told him to come back."),
     { time: 5 }
@@ -56810,15 +56818,15 @@ W.events.push(
     when: (s) => OPEN_CASE(s) && IN_COMMONS(s) && s.day >= (V(s, "q_nathan_due") || 99) - 1 },
   // Charter: Herausforderung werktags mittags auf den Terraces; Duell am gebuchten Tag (Brant wartet bis zu zwei Tage)
   { id: "ev_q_nathan_challenge", scene: "q_nathan_challenge", once: false, at: "duel_terraces", from: "11:30", to: "14:00",
-    when: (s) => AT_STAGE(2)(s) && ROUTE("charter")(s) && !FALLEN(s) && DOW(s) <= 4 && NF("q_nathan_challenged")(s) && V(s, "q_nathan_chal_skip") !== s.day },
-  { id: "ev_q_nathan_charter", scene: "q_nathan_charter", once: false, at: "duel_terraces", from: "12:00", to: "14:00",
+    when: (s) => AT_STAGE(2)(s) && ROUTE("charter")(s) && !FALLEN(s) && DOW(s) <= 4 && !CUP(s.day) && NF("q_nathan_challenged")(s) && V(s, "q_nathan_chal_skip") !== s.day },
+  { id: "ev_q_nathan_charter", scene: "q_nathan_charter", once: false, at: "duel_terraces", from: "12:45", to: "14:00",
     when: (s) => AT_STAGE(3)(s) && ROUTE("charter")(s) && !FALLEN(s) && F("q_nathan_challenged")(s) && s.day >= (V(s, "q_nathan_duel_day") || 99) },
   // Bex: am gebuchten Sendeabend (verpasst: Nathan war allein dort, q_nathan_air_heard)
   { id: "ev_q_nathan_air", scene: "q_nathan_air", once: false, at: "broadcast_studio", from: "18:30", to: "21:00",
     when: (s) => AT_STAGE(3)(s) && ROUTE("bex")(s) && !FALLEN(s) && s.day === V(s, "q_nathan_air_day") },
   // Rückgabe auf der Row (Tavita- und Bex-Weg, auch nach verlorenem Charter-Duell); überall in den Commons, damit sie nicht ausbleibt
   // (die Szene stellt die Row als Bühne; im Bungalow klopft Nathan)
-  { id: "ev_q_nathan_return", scene: "q_nathan_return", once: false, from: "17:30", to: "23:00",
+  { id: "ev_q_nathan_return", scene: "q_nathan_return", once: false, from: "18:30", to: "23:00",
     when: (s) => RUN(s) && IN_COMMONS(s) && (STG(s) === 3 || STG(s) === 4) && !FALLEN(s) && (ROUTE("tavita")(s) && F("q_nathan_tavita_given")(s) || ROUTE("bex")(s) && F("q_nathan_aired")(s))
       && s.day >= (V(s, "q_nathan_ret_day") || 99) },
   // Keine Sackgasse: Nathan bringt das Heft selbst zu Tavita / erzählt von der Sendung, die Rowan verpasst hat

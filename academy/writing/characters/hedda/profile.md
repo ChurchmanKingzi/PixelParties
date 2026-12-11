@@ -404,7 +404,7 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
 - `hedda_signed_bet` ← `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), Logik in 37-bridge.js
 - `pl_hedda_signed` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) → nirgends gelesen
 - `pl_hedda_signed2` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) → `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
-- `q_nathan_hedda_signed` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“), `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
+- `q_nathan_hedda_signed` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“), `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“), `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
 - `rc_ask_hedda` ← System 95-recipes.js → nirgends gelesen
 - `rel_freya_hedda` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → nirgends gelesen
 - `rel_hedda_trixie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen

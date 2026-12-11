@@ -34,8 +34,8 @@ Leise für Nathan, was immer noch laut ist. Ernst unter der Lautstärke; die Ali
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~963 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_nathan_start` — 71-q-nathan.js:125 · ~634 Wörter
-- `q_nathan_check` — 71-q-nathan.js:352 · ~329 Wörter
+- `q_nathan_start` — 71-q-nathan.js:129 · ~634 Wörter
+- `q_nathan_check` — 71-q-nathan.js:356 · ~329 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_nathan_start` → `q_nathan_start` 21:00–23:00
@@ -70,6 +70,7 @@ Leise für Nathan, was immer noch laut ist. Ernst unter der Lautstärke; die Ali
 - `q_nathan_aired` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
 - `q_nathan_bex_booked` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
 - `q_nathan_challenged` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
+- `q_nathan_mama` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“)
 - `q_nathan_tavita_given` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
 
 **Entscheidungen des Spielers:**

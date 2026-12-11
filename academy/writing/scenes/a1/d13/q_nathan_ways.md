@@ -19,12 +19,12 @@ Je nach Wahl bringt Rowan Tavita das geordnete Heft (leise, ordentlich, enttäus
 ## Festgelegt
 - **Tavita** (Option bei Tavita): liest auch die Pfeile; streicht nichts, sagt aber, was schwach ist (Sammys „the dark“: kein Tag, kein Ort, „I can't take the dark into a room“; Nathans eigene Partie). Gideon im Heft: Tavita fragt ihn höflich; Gideon −1, mit gebrochenem Versprechen −3. Brant bekommt die eine Verwarnung; Rückgabe zwei Tage später nach dem Abendessen auf der Row (`vars.q_nathan_ret_day`, Kalender „The Row“). Stufe 3.
 - **Bex** (Option bei Bex): streicht, was sie nicht vertreten kann (schwache Zeilen, Gideons Namen: „I don't read a name out for owning paper“). Sie outet niemanden; Brants Namen braucht sie nicht. Sendung am nächsten Dienstag oder Freitag um sieben (`vars.q_nathan_air_day`, Kalender). `q_nathan_air`: Nathan sieht Bex' Gesicht zum ersten Mal, liest ohne Stocken; „BREAKING: the Terraces tax“. Bex: „Come back. I mean it, I don't say that.“ Fakt `nathan_x_on_air`. Rückgabe am Abend danach auf der Row. Stufe 4. Verpasst Rowan den Sendeabend, war Nathan allein auf Sendung und erzählt es am nächsten Morgen oder Abend in den Commons (`q_nathan_air_heard`, „You MISSED it!“; ebenfalls `nathan_x_on_air`).
-- **Charter**: Nathan: „Give them BACK.“ Brant: „You want them back, win them back.“ Die Herausforderung muss laut, mit Namen, vor Zeugen und mit Einsatz gesprochen werden; Brant nennt den Tag: den nächsten Werktag, 13 Uhr, Terraces (`vars.q_nathan_duel_day`, Kalender). Rowan kann die Herausforderung noch abbrechen („Not today“); dann kommt die Szene frühestens am nächsten Werktag mittags wieder (`vars.q_nathan_chal_skip`).
+- **Charter**: Nathan: „Give them BACK.“ Brant: „You want them back, win them back.“ Die Herausforderung muss laut, mit Namen, vor Zeugen und mit Einsatz gesprochen werden; Brant nennt den Tag: den nächsten Werktag, 13 Uhr, Terraces (`vars.q_nathan_duel_day`, Kalender); nie die Cup-Tage 19/20 (Freshman Cup, `55h-freshman-cup.js`), an denen auch keine Herausforderung kommt. Rowan kann die Herausforderung noch abbrechen („Not today“); dann kommt die Szene frühestens am nächsten Werktag mittags wieder (`vars.q_nathan_chal_skip`).
   - Rowan spielt: Einsatz ist seine seltenste übrige Karte, nie eine aus einem seiner Decks (`vars.q_nathan_ante_card/rar`, wie beim Tausch `STORY.trade.spare`; ohne solche Karte fünfzehn Smug Coins) gegen alle Karten im Heft. Warum dieses Duell: Brant gibt nur zurück, was man ihm abgewinnt, und die Charter macht den Einsatz bindend. Sieg → Rückgabe sofort. Niederlage → Rowan zahlt, der Beweis bleibt wahr, Nathan bringt das Heft am selben Abend selbst zu Tavita (Weg `tavita`).
   - Nathan spielt, Rowan auf der Bank: Ergebnis nach Rowans Rat am Vortag: „Don't talk your hand through“ (`q_nathan_coached`, Kanon `nathan_x_narrates_hand`) → Nathan spielt schweigend und gewinnt; sonst erklärt er im vierten Zug seine Hand und verliert seine drei Rares. Danach wie oben.
   - Sammys unberichtigte Zeile: Brant fragt nach Tag und Ort („Which day was that, Whisper? Where?“); sie wird gestrichen.
 - Zeynep (ohne `met_zeynep`: „the ladder registrar“) bringt das Stempelbuch der Ladder herunter, weil ein Charter-Ergebnis irgendwo amtlich stehen muss.
-- **Keine Sackgasse** (`q_nathan_stall`): Tut Rowan drei Tage nach der Wahl des Wegs nichts (Heft nicht bei Tavita, Bex nicht gefragt, Brant nicht herausgefordert) oder kommt er einen Tag nach dem Charter-Termin noch nicht, bringt Nathan das Heft selbst zu Tavita und erzählt es abends in den Commons; danach wie der Tavita-Weg (Rückgabe zwei Tage später). Nathan −1 („Left me to do it alone“), Rowan kann es mit „You did it on your own“ (+1) auffangen. Flag `q_nathan_stalled`.
+- **Keine Sackgasse** (`q_nathan_stall`): Tut Rowan drei Tage nach der Wahl des Wegs nichts (Heft nicht bei Tavita, Bex nicht gefragt, Brant nicht herausgefordert; beim Charter-Weg zusätzlich mindestens zwei Werktags-Mittage ohne Cup verstrichen) oder kommt er einen Tag nach dem Charter-Termin noch nicht, bringt Nathan das Heft selbst zu Tavita und erzählt es abends in den Commons (eigene Zeile je nachdem, ob Rowan oder Nathan spielen sollte); danach wie der Tavita-Weg (Rückgabe zwei Tage später). Nathan −1 („Left me to do it alone“), Rowan kann es mit „You did it on your own“ (+1) auffangen. Flag `q_nathan_stalled`.
 
 ## Ton
 Drei Temperaturen: Tavita ruhig und groß, Bex schnell und großzügig (sie schaltet das zweite Mikrofon zu Nathan und sagt nichts), die Terraces laut und voll.
@@ -35,14 +35,14 @@ Drei Temperaturen: Tavita ruhig und groß, Bex schnell und großzügig (sie scha
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (7, zusammen ~1962 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_nathan_tavita` — 71-q-nathan.js:531 · ~198 Wörter
-- `q_nathan_bex` — 71-q-nathan.js:549 · ~176 Wörter
-- `q_nathan_air` — 71-q-nathan.js:564 · ~410 Wörter
-- `q_nathan_air_heard` — 71-q-nathan.js:878 · ~125 Wörter
-- `q_nathan_challenge` — 71-q-nathan.js:593 · ~358 Wörter
-- `q_nathan_charter` — 71-q-nathan.js:639 · ~453 Wörter
-- `q_nathan_stall` — 71-q-nathan.js:848 · ~242 Wörter
+**Code-Szenen** (7, zusammen ~1995 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_nathan_tavita` — 71-q-nathan.js:535 · ~198 Wörter
+- `q_nathan_bex` — 71-q-nathan.js:553 · ~176 Wörter
+- `q_nathan_air` — 71-q-nathan.js:568 · ~410 Wörter
+- `q_nathan_air_heard` — 71-q-nathan.js:885 · ~125 Wörter
+- `q_nathan_challenge` — 71-q-nathan.js:597 · ~358 Wörter
+- `q_nathan_charter` — 71-q-nathan.js:643 · ~453 Wörter
+- `q_nathan_stall` — 71-q-nathan.js:854 · ~275 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_tavita_evening1` in Freetime tavita
@@ -142,7 +142,7 @@ Drei Temperaturen: Tavita ruhig und groß, Bex schnell und großzügig (sie scha
 - set q_nathan_ret_day (`q_nathan_stall`)
 - Notiz nathan: „Took the notebook to Tavita himself when Rowan didn't come through. Tavita read all of it…“ (`q_nathan_stall`)
 
-**Figuren (Anzahl Redezeilen):** nathan (38), bex (14), brant (12), tavita (6), gideon (0)
+**Figuren (Anzahl Redezeilen):** nathan (39), bex (14), brant (12), tavita (6), gideon (0)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_nathan_tavita_given` → `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“), Logik in 71-q-nathan.js

@@ -2,7 +2,7 @@
 id: q_nathan_return
 title: The Evidence V – Case closed
 day: 13-25
-time: "17:30"
+time: "18:30"
 block: Abend
 strand: side
 duty: skippable
@@ -36,10 +36,10 @@ Erleichterung mit Nathans Lautstärke; im leisen Fall ein kurzer, unbehaglicher 
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~644 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_nathan_return` — 71-q-nathan.js:707 · ~644 Wörter
+- `q_nathan_return` — 71-q-nathan.js:711 · ~644 Wörter
 
 **Auslöser:**
-- Ereignis `ev_q_nathan_return` → `q_nathan_return` 17:30–23:00, wiederholbar
+- Ereignis `ev_q_nathan_return` → `q_nathan_return` 18:30–23:00, wiederholbar
 - aufgerufen von `q_nathan_charter` in `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**

@@ -32,9 +32,9 @@ Leer und leise, ohne Grusel und ohne Hinweis auf den Visitor. Nathan ist zum dri
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~472 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_nathan_fallen` — 71-q-nathan.js:789 · ~287 Wörter
-- `q_nathan_ward` — 71-q-nathan.js:817 · ~117 Wörter
-- `q_nathan_closed_sad` — 71-q-nathan.js:830 · ~68 Wörter
+- `q_nathan_fallen` — 71-q-nathan.js:793 · ~287 Wörter
+- `q_nathan_ward` — 71-q-nathan.js:821 · ~117 Wörter
+- `q_nathan_closed_sad` — 71-q-nathan.js:834 · ~68 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_nathan_fallen` → `q_nathan_fallen` 07:30–22:00

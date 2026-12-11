@@ -37,14 +37,14 @@ Klein und menschlich: Jeder hat einen eigenen Grund, sich zu schämen oder zu sc
 ## Aus dem Code
 
 **Code-Szenen** (8, zusammen ~1223 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_nathan_l_trixie` — 71-q-nathan.js:173 · ~189 Wörter
-- `q_nathan_l_ed` — 71-q-nathan.js:195 · ~144 Wörter
-- `q_nathan_l_sammy` — 71-q-nathan.js:215 · ~133 Wörter
-- `q_nathan_l_hedda` — 71-q-nathan.js:236 · ~185 Wörter
-- `q_nathan_l_tomi` — 71-q-nathan.js:258 · ~243 Wörter
-- `q_nathan_l_dex` — 71-q-nathan.js:290 · ~153 Wörter
-- `q_nathan_l_mama` — 71-q-nathan.js:312 · ~73 Wörter
-- `q_nathan_l_gideon` — 71-q-nathan.js:324 · ~103 Wörter
+- `q_nathan_l_trixie` — 71-q-nathan.js:177 · ~189 Wörter
+- `q_nathan_l_ed` — 71-q-nathan.js:199 · ~144 Wörter
+- `q_nathan_l_sammy` — 71-q-nathan.js:219 · ~133 Wörter
+- `q_nathan_l_hedda` — 71-q-nathan.js:240 · ~185 Wörter
+- `q_nathan_l_tomi` — 71-q-nathan.js:262 · ~243 Wörter
+- `q_nathan_l_dex` — 71-q-nathan.js:294 · ~153 Wörter
+- `q_nathan_l_mama` — 71-q-nathan.js:316 · ~73 Wörter
+- `q_nathan_l_gideon` — 71-q-nathan.js:328 · ~103 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_trixie_post_placement` in Freetime trixie
@@ -129,8 +129,8 @@ Klein und menschlich: Jeder hat einen eigenen Grund, sich zu schämen oder zu sc
 **Figuren (Anzahl Redezeilen):** tomi (10), dex (7), trixie (6), sammy (6), ed (5), hedda (5), gideon (4), odalys (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `q_nathan_hedda_signed` → `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
+- `q_nathan_hedda_signed` → `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“), `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
 - `q_nathan_dex_shut` → Logik in 71-q-nathan.js
-- `q_nathan_mama` → `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“), Logik in 71-q-nathan.js
+- `q_nathan_mama` → `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“), `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“), Logik in 71-q-nathan.js
 - `q_nathan_gid_promise` → `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“)
 <!-- GEN:END -->

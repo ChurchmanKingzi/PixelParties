@@ -36,8 +36,8 @@ Die stillste Szene der Quest. Nathan sitzt auf seinen Händen; Rowan liest, Nath
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1193 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_nathan_order` — 71-q-nathan.js:382 · ~1193 Wörter
+**Code-Szenen** (1, zusammen ~1184 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_nathan_order` — 71-q-nathan.js:386 · ~1184 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_nathan_order` → `q_nathan_order` 19:00–23:00, wiederholbar
@@ -45,6 +45,7 @@ Die stillste Szene der Quest. Nathan sitzt auf seinen Händen; Rowan liest, Nath
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `q_nathan_gid_promise` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) [Option „"It stays out of Nathan's notebook. You have my word."“]
+- `q_nathan_hedda_signed` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) [Option „Sign it, properly.“]
 
 **Entscheidungen des Spielers:**
 - Auswahl
