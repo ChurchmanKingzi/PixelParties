@@ -29,7 +29,7 @@ Still, ein wenig ertappt.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~66 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_crate_look` — 71-q-inya.js:235 · ~66 Wörter
+- `q_inya_crate_look` — 71-q-inya.js:241 · ~66 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

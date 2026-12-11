@@ -29,8 +29,8 @@ Aufzählung, trocken, ein Hauch Wärme bei „Dusk is when you're here.“
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~123 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_rules` — 71-q-inya.js:340 · ~123 Wörter
+**Code-Szenen** (1, zusammen ~122 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_inya_rules` — 71-q-inya.js:346 · ~122 Wörter
 
 **Auslöser:**
 - aufgerufen von `q_inya_crate` in `q_inya_crate` (Tag 9–63, „Under the Bunk II – Die Kiste (kein Tam-Tam)“)

@@ -18,6 +18,8 @@ Spot nach der Quest: Commodore im Auslauf, am Tag der Rota erkennbar (Livvies Bl
 
 ## Festgelegt
 - Rota Mo Livvie, Di Rana, Mi Baylee, Do Nathan, Fr Inya, Sa Rowan, So Mama; Gefallene und der Wirt fallen stumm an Mama (OPEN O-160).
+- Rückwirkend steht der alte Auslauf schon vor der Quest auf der Karte: leer, ohne Dach (Sparren, ein loses Brett, Löcher im Draht; `71-q-inya-hutch.js`).
+- Ambient nach der Quest (Freetime-Pools in 93-talk-g1/g2): Inya zählt Commodores Hopser, Livvie hat die Rota nachinitialisiert, Rana hat dienstags („Best one on the row.“), Nathan bringt ihm donnerstags Sitzen bei, Baylee: „Roof's dry. Rabbit's dry.“
 
 ## Ton
 Kurz, freundlich, Alltag.
@@ -29,7 +31,7 @@ Kurz, freundlich, Alltag.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~100 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_stall` — 71-q-inya.js:818 · ~100 Wörter
+- `q_inya_stall` — 71-q-inya.js:831 · ~100 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

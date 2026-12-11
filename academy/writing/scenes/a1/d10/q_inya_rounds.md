@@ -29,9 +29,9 @@ Kleines Rätsel mit Uhrzeiten, dann Heimlichkeits-Komik am Morgen; Baylee einsil
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~525 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_rounds` — 71-q-inya.js:586 · ~302 Wörter
-- `q_inya_sheets` — 71-q-inya.js:620 · ~223 Wörter
+**Code-Szenen** (2, zusammen ~521 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_inya_rounds` — 71-q-inya.js:599 · ~298 Wörter
+- `q_inya_sheets` — 71-q-inya.js:633 · ~223 Wörter
 
 **Auslöser:**
 - aufgerufen von `q_inya_dusk` in `q_inya_dusk` (Tag 10–70, „Under the Bunk III – Die Fütterungen in der Dämmerung“)
@@ -55,7 +55,7 @@ Kleines Rätsel mit Uhrzeiten, dann Heimlichkeits-Komik am Morgen; Baylee einsil
 - Rowan erfährt odalys_x_sheets_round („She changes the sheets on the row twice a week, twenty minutes a house: Mondays from bung…“) (`q_inya_rounds`)
 - Affection inya +1 (Did the sums with me) (`q_inya_rounds`)
 - Haltung baylee→inya +1 (Kept quiet about the rabbit) (`q_inya_sheets`)
-- Rowan erfährt baylee_x_kept_rabbit („She knew about the rabbit under Inya's bunk and kept quiet about it.“) — wenn !(s.flags || {})[id + "_hollowed"] && NOT_HOST(id)(s) (`q_inya_sheets`)
+- Rowan erfährt baylee_x_kept_rabbit („He knew about the rabbit under Inya's bunk and kept quiet about it.“) — wenn !(s.flags || {})[id + "_hollowed"] && NOT_HOST(id)(s) (`q_inya_sheets`)
 
 **Figuren (Anzahl Redezeilen):** inya (11), baylee (2)
 

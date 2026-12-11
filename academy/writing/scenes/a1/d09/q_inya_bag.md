@@ -17,19 +17,19 @@ status: neu
 Gesprächsoption bei Inya in Stufe 1: eine braune Tüte vom Old Orchard voller Grünzeug, das sie selbst nicht isst. Ihre Karotten (Kanon seit `meet_inya`) stecken in der anderen Hoodie-Tasche: „The carrots are mine. These aren't.“
 
 ## Festgelegt
-- Spur 16. Inya holt täglich Grünzeug am Old-Orchard-Stand (nur erzählt, OPEN O-159). Karotten bleiben Inyas eigener Snack; für Kaninchen sind sie „a treat“ (wie `52b-mixer-dance.js`), nie Futter.
+- Spur 16. Inya holt täglich Grünzeug am Old-Orchard-Stand (nur erzählt, OPEN O-159). Karotten bleiben Inyas eigener Snack; für Kaninchen gilt der Wortlaut des Spielgestalters „Carrots are sugar.“ (passt zu „Carrots are a treat.“ in `52b-mixer-dance.js`), nie Futter.
 
 ## Ton
 Steuerrecht-Ton für Kaninchenfakten.
 
 ## Offene Fäden
-- „Carrots are a treat.“ kehrt in q_inya_dusk3 (Nathans halbe Karotte) und bei Nathans Namensliste (General Carrot) wieder.
+- „Carrots are sugar.“ kehrt in q_inya_dusk3 (Nathans halbe Karotte) und bei Nathans Namensliste (General Carrot) wieder.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~109 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_bag` — 71-q-inya.js:196 · ~109 Wörter
+**Code-Szenen** (1, zusammen ~112 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_inya_bag` — 71-q-inya.js:202 · ~112 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_inya_post_placement` in Freetime inya

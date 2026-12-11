@@ -137,7 +137,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:1941` (8 Zeilen):
+`93-talk-g2.js:1945` (8 Zeilen):
 
 - [UPK()] "…." He checks the compass. "In case."
 - [(s) => s.minutes >= 420 && s.minutes < 840] "Mornings I'm out at the lighthouse on the point. At low water you can see the reef from the rocks under it."

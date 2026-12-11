@@ -9,8 +9,9 @@
 // WAS HIER LEBT
 //   · Die Apfelkiste (Karte „Bungalow 3“, commons__2): halb unter Inyas Bett (dem roten, links), solange STORY.hutch.at(s) === "bunk".
 //   · Der Stall (Außenkarte „The Commons“, hinter Bungalow 1, Mamas Küche, links an der Rückwand unter dem Felsen): der alte
-//     Hühnerauslauf „from before the fox“ mit Baylees neuem Plankendach, solange STORY.hutch.at(s) === "stall". Drinnen sitzt Commodore
-//     (bei Tag und in der Dämmerung; nachts ist er im Kasten).
+//     Auslauf „from before the fox“. Rückwirkend steht er immer da, leer, ohne Dach (nur Sparren, ein loses Brett, Löcher im Draht);
+//     solange STORY.hutch.at(s) === "stall" mit Baylees neuem Plankendach, Heu und Napf. Drinnen sitzt Commodore (bei Tag und in der
+//     Dämmerung; nachts ist er im Kasten).
 //   · Wildkaninchen: kleine Gruppen an Dünen und Wiesen (Commons: Wiese hinter der Reihe, Dünenwiese am Strand, Dünenrand im Osten;
 //     Sandpiper Spit, Shepherd's Rest, Mulligan Fields). Nur in der Dämmerung sichtbar (Kartenphase 3: 05:00–07:00 und 17:30–21:00,
 //     map-anim.js tone 1), sonst leer. Animation über ppMapAnim.hook in ganzen Kartenpixeln (eine Zelle = ein Kartenpixel, wie die
@@ -119,17 +120,27 @@ const ST_DUSK = { k: "#08060c", w: "#311402", W: "#5a341a", l: "#784437", m: "#6
 const ST_NIGHT = { k: "#08060c", w: "#1f0f04", W: "#222222", l: "#393123", m: "#3e3e51", M: "#282834", s: "#12101f", r: "#27180c", R: "#393123",
   h: "#535353", H: "#68332a", D: "#222222", F: "#393123", L: "#3e3e51", E: "#08060c", X: "#59606e", a: "#12101f" };
 const SW = 28, SH = 22;
-function paintStall(c, C, inside) {
+// ruin = der alte Auslauf vor der Quest: kein Dach (Sparren, ein loses Brett), kein Heu, kein Napf, Löcher im Draht
+function paintStall(c, C, inside, ruin) {
   const f = pen(c, C); c.getContext("2d").clearRect(0, 0, SW, SH);
+  if (ruin) {
+    f(0, 4, SW, 2, "k"); f(1, 4, SW - 2, 1, "w");                       // Firstbalken
+    for (let x = 3; x < SW - 2; x += 6) { f(x, 1, 1, 3, "k"); f(x, 2, 1, 2, "w"); }   // Sparrenstümpfe
+    f(14, 2, 8, 2, "k"); f(15, 2, 6, 1, "R");                           // ein loses Brett, schief liegengeblieben
+    f(21, 3, 1, 1, "k");
+  } else {
   // Dach: zwei Plankenreihen, vorn überstehend, ein Teerstreifen
   f(0, 0, SW, 6, "k"); f(1, 1, SW - 2, 2, "R"); f(1, 3, SW - 2, 2, "r"); f(1, 1, SW - 2, 1, "l");
   for (let x = 4; x < SW - 2; x += 6) f(x, 1, 1, 4, "w");
+  }
   f(1, 5, SW - 2, 1, "s");
   // Kasten: Rahmen, links der Schlafkasten aus Holz, rechts der Drahtauslauf
   f(1, 6, SW - 2, SH - 7, "k"); f(2, 6, SW - 4, SH - 9, "s");
   f(2, 6, 9, SH - 9, "W"); f(2, 6, 9, 1, "l"); f(10, 6, 1, SH - 9, "w"); f(5, 10, 4, 5, "s");   // Schlafkasten mit Schlupfloch
-  f(11, 16, SW - 13, 3, "h"); f(13, 15, 3, 1, "h"); f(20, 15, 2, 1, "H"); f(24, 17, 2, 1, "H");    // Heu im Auslauf
-  f(22, 17, 3, 1, "a");                                                // Wassernapf
+  if (!ruin) {
+    f(11, 16, SW - 13, 3, "h"); f(13, 15, 3, 1, "h"); f(20, 15, 2, 1, "H"); f(24, 17, 2, 1, "H");  // Heu im Auslauf
+    f(22, 17, 3, 1, "a");                                              // Wassernapf
+  }
   if (inside) {                                                        // Commodore, sitzend, nach links (zum Kasten hin)
     f(14, 10, 1, 2, "D"); f(15, 10, 1, 2, "D");                         // Ohren
     f(13, 12, 3, 2, "F"); f(13, 12, 1, 1, "E");                         // Kopf mit Auge
@@ -137,7 +148,10 @@ function paintStall(c, C, inside) {
     f(14, 16, 2, 1, "D"); f(18, 16, 2, 1, "D");                         // Läufe (der hintere steht schief)
   }
   // Maschendraht vor dem Auslauf: 2×2-Raster, keine Transparenz
-  for (let y = 7; y < SH - 3; y++) for (let x = 11 + (y & 1); x < SW - 2; x += 2) f(x, y, 1, 1, (x + y) % 4 === 1 ? "m" : "M");
+  for (let y = 7; y < SH - 3; y++) for (let x = 11 + (y & 1); x < SW - 2; x += 2) {
+    if (ruin && ((x >= 18 && x <= 22 && y >= 9 && y <= 13) || (x >= 13 && x <= 15 && y >= 14))) continue;   // Löcher im Draht
+    f(x, y, 1, 1, (x + y) % 4 === 1 ? "m" : "M");
+  }
   // Pfosten und Bodenbrett
   f(1, 6, 1, SH - 7, "w"); f(SW - 2, 6, 1, SH - 7, "w"); f(11, 6, 1, SH - 7, "W"); f(1, SH - 3, SW - 2, 2, "W"); f(1, SH - 3, SW - 2, 1, "l");
   f(2, SH - 1, 2, 1, "k"); f(SW - 4, SH - 1, 2, 1, "k");               // Füße
@@ -194,7 +208,7 @@ const redraw = () => {
   if (k === sig) return; sig = k;
   if (at === "bunk") paintCrate(cv.crate); else cv.crate.getContext("2d").clearRect(0, 0, CW, CH);
   for (const [c, C, inside] of [[cv.sDay, ST_DAY, true], [cv.sDusk, ST_DUSK, true], [cv.sNight, ST_NIGHT, false]]) {
-    if (at === "stall") paintStall(c, C, inside); else c.getContext("2d").clearRect(0, 0, SW, SH);
+    paintStall(c, C, at === "stall" && inside, at !== "stall");
     c.ppVer = (c.ppVer || 0) + 1;
   }
   cv.crate.ppVer = (cv.crate.ppVer || 0) + 1;

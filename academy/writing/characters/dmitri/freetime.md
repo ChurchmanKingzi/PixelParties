@@ -131,7 +131,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:3247` (8 Zeilen):
+`93-talk-g2.js:3251` (8 Zeilen):
 
 - [UPK()] "…." Every word paid for. "I mention it. Then I sleep."
 - [(s) => s.minutes >= 660 && s.minutes < 900] "Hammock. Behind the row. Eleven till three." A pause. "Wake me if the island sinks."

@@ -19,6 +19,7 @@ Nach einem Fehlgriff ist Inya ein paar Tage kühl („Not now, Vance.“). Wiede
 ## Festgelegt
 - Klopfen und Erklären hilft nicht (fünf Minuten, „Not now, Vance.“). Die Quest kann hier nicht scheitern.
 - q_inya_back erzählt, was Rowan hingelegt hat, oder dass er drei Tage niemandem etwas gesagt hat („Livvie checked.“).
+- Visitor-Fassung (Fehlgriff vor Tag 27, Kühle läuft über den Morgen von Tag 27): Der Visitor schmollt nicht. q_inya_back kommt am ersten Abend, freundlich und mit „Rowan“; der Spot an der Stufe und die Option „About the crate…“ entfallen.
 
 ## Ton
 Kein Gespräch über Gefühle; Taten statt Entschuldigung.
@@ -29,9 +30,9 @@ Kein Gespräch über Gefühle; Taten statt Entschuldigung.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~214 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_amends` — 71-q-inya.js:356 · ~85 Wörter
-- `q_inya_back` — 71-q-inya.js:376 · ~129 Wörter
+**Code-Szenen** (2, zusammen ~241 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_inya_amends` — 71-q-inya.js:362 · ~85 Wörter
+- `q_inya_back` — 71-q-inya.js:382 · ~156 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_inya_back` → `q_inya_back` 18:30–21:30, wiederholbar
@@ -49,7 +50,7 @@ Kein Gespräch über Gefühle; Taten statt Entschuldigung.
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - Affection inya +1 (Came back without making a speech) (`q_inya_back`)
 
-**Figuren (Anzahl Redezeilen):** inya (4)
+**Figuren (Anzahl Redezeilen):** inya (6)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

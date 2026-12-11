@@ -127,8 +127,9 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:2257` (13 Zeilen):
+`93-talk-g1.js:2257` (14 Zeilen):
 
+- [(s) => !!(STORY.quest && STORY.quest.done(s, "inya")) && !(STORY.quest.hosted(s, "inya") …] )) && !(STORY.quest.hosted(s, … ) && !(s.flags || {}).memories_back_inya), t: … Commodore did six hops this morning. Six. I wrote it down.\" A short look. \"Do…
 - [UPK()] + CAP(UP(s).t) + … A short look. \"Be there. Don't be early. Early is showing off.\"
 - [LADDER] \"You're at … . Challenge up, never down. Down is for people who want to feel nice about themselves.\"
 - [(s) => s.minutes >= 840 && s.minutes < 1080] \"I'm usually at the arcade in town in the afternoons. There's a cabinet nobody's beaten.\" A beat. \"Yet.\"

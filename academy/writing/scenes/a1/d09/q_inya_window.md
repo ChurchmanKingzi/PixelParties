@@ -30,7 +30,7 @@ Rowans Gedanken, knapp; kleine Komik mit der Commons-Katze.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~116 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_window` — 71-q-inya.js:211 · ~116 Wörter
+- `q_inya_window` — 71-q-inya.js:217 · ~116 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

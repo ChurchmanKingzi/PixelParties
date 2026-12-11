@@ -138,8 +138,9 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:142` (12 Zeilen):
+`93-talk-g2.js:142` (13 Zeilen):
 
+- [(s) => !!(STORY.quest && STORY.quest.done(s, "inya"))] )), t: `
 - [UPK()] "ROWAN! …! I'm telling EVERYONE! I've told four people already and one of them was a gull!"
 - [(s) => MORN(s) && KNOWS(s, "baylee_1")] baylee_1 … "Baylee's been up since four-thirty. He fixed something. He won't say what." Suspicious. "I think it was me."
 - [LADDER] "You're at …! Ranked counts! Every game! I played four yesterday and lost three, but the fourth was AMAZING!"

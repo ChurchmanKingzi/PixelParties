@@ -87,7 +87,7 @@ Zuschauer mit Aufgabe, nicht ausgesperrt.
 **Figuren (Anzahl Redezeilen):** tomi (16), pilar (4), cas (2), hana (2), victoria (2), baylee (1), rana (1), eberhart (0), fiona (0), georgie (0), gideon (0), magnus (0), noor (0)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `inya_name_out` → Logik in 55h-freshman-cup.js, Logik in 55j-cup-week.js, Logik in 93-talk-g1.js
+- `inya_name_out` → `q_inya_dusk` (Tag 10–70, „Under the Bunk III – Die Fütterungen in der Dämmerung“), Logik in 55h-freshman-cup.js, Logik in 55j-cup-week.js, Logik in 93-talk-g1.js
 - `knows_inya_name` → Logik in 55g-victims-weave2.js, Logik in 55h-freshman-cup.js
 - weiß `nathan_x_narrates_hand` („Under pressure at a table he explains his own hand out loud, card by …“) → `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
 - `cup_rana_seen` → `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“)

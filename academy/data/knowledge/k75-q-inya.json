@@ -4,7 +4,7 @@
    "who": "inya",
    "cat": "secret",
    "deep": false,
-   "text": "She kept a young wild rabbit with a hurt hind leg in a vegetable crate under her bunk in bungalow three, fed on hay and stolen kitchen greens, and told nobody."
+   "text": "She kept a young wild rabbit with a hurt hind leg in an apple crate under her bunk in bungalow three, fed on hay and greens she carried home every day, and told nobody."
   },
   "inya_x_rabbit_rules": {
    "who": "inya",
@@ -16,13 +16,13 @@
    "who": "inya",
    "cat": "hobby",
    "deep": false,
-   "text": "The rabbit from under her bunk lives in a roofed run behind the row now. She named him Commodore, because he hasn't earned Admiral yet."
+   "text": "The rabbit from under her bunk lives in the old run behind Mama's kitchen now. She named him Commodore, because he hasn't earned Admiral yet."
   },
   "odalys_x_counts_greens": {
    "who": "odalys",
    "cat": "habit",
    "deep": false,
-   "text": "She counts the greens in Mama's Kitchen as well as the plates, and knew within a day when lettuce started going missing."
+   "text": "She counts the greens in her kitchen as well as the plates, and noticed within a week when the parsley started leaving the table in a napkin."
   },
   "odalys_x_old_run": {
    "who": "odalys",
@@ -46,25 +46,25 @@
    "who": "baylee",
    "cat": "secret",
    "deep": false,
-   "text": "She knew about the rabbit under Inya's bunk and kept quiet about it."
+   "text": "He knew about the rabbit under Inya's bunk and kept quiet about it."
   },
   "baylee_x_roofed_run": {
    "who": "baylee",
    "cat": "skill",
    "deep": false,
-   "text": "She put a new roof and a latch on the old rabbit run behind the row in one afternoon, without being asked."
+   "text": "He put a new roof on the old run behind Mama's kitchen in one afternoon, without being asked."
   },
   "nathan_x_rabbit_names": {
    "who": "nathan",
    "cat": "opinion",
    "deep": false,
-   "text": "He had a list of names ready for the rabbit behind the row. All of them were vetoed."
+   "text": "He had a list of names ready for the rabbit behind Mama's kitchen. All of them were vetoed."
   },
   "livvie_x_rabbit_rota": {
    "who": "livvie",
    "cat": "habit",
    "deep": false,
-   "text": "She drew up the feeding rota for the rabbit behind the row: one name a day, laminated, pinned to the run."
+   "text": "She drew up the feeding rota for the rabbit behind Mama's kitchen: one name a day, on squared paper, pinned to the post of the run."
   }
  }
 }

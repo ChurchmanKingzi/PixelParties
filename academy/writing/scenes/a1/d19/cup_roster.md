@@ -74,5 +74,5 @@ Gedränge, Flüstern, Ehrfurcht, die Inya hasst; Rowans Ruhe ist der Kern.
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `knows_inya_name` → Logik in 55g-victims-weave2.js, Logik in 55h-freshman-cup.js
-- `inya_name_out` → Logik in 55h-freshman-cup.js, Logik in 55j-cup-week.js, Logik in 93-talk-g1.js
+- `inya_name_out` → `q_inya_dusk` (Tag 10–70, „Under the Bunk III – Die Fütterungen in der Dämmerung“), Logik in 55h-freshman-cup.js, Logik in 55j-cup-week.js, Logik in 93-talk-g1.js
 <!-- GEN:END -->

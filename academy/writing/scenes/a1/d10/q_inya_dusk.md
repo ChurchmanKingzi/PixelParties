@@ -17,7 +17,7 @@ status: neu
 Jeden Abend zwischen 18:30 und 20:30, wenn Rowan in den Commons ist, füttern er und Inya in Bungalow 3: Heu, Grünzeug, Wasser, dann still dasitzen. Jeder Besuch hat seinen eigenen Text (die Brotkruste, „What's eighty percent?“, Nathans halbe Karotte, Livvie platzt herein und „puts it down as no“, das Radio und die Hotelzimmer, die neun Kaninchen daheim, am sechsten Abend der Rücken an ihrem Bett). Verpasste Abende erzählt Inya beim nächsten Mal knapp („I'm not cross. I'm counting.“).
 
 ## Festgelegt
-- Verheilt ist das Bein nach vier guten Fütterungen (ab der zweiten nur mit Hatties Heu); jede verpasste Dämmerung (fix() beim Aufwachen, nicht an Sperrtagen) kostet einen Tag. Gegen Hängen: spätestens nach sechs Besuchen oder neun Tagen ist das Bein fällig (`vars.q_inya_due`).
+- Verheilt ist das Bein nach vier guten Fütterungen (ab der zweiten nur mit Hatties Heu); jede verpasste Dämmerung (fix() beim Aufwachen) kostet einen Tag; nicht gezählt werden Sperrtage, Tag 23 (Sturm über der Reihe, `umb_storm`) und Abende, an denen Inya laut Tagesplan nicht frei ist (Bucht-Woche nach der Cup-Liste). Läuft die Quest in diese Woche, sagt Inya bei der ersten Fütterung danach „He doesn't bow. That's why he's my favorite.“ (`q_inya_name_line`). Inyas Heu bis dahin hat sie unten aus einem Schober in Mulligan Fields gezogen, ohne zu fragen („Tomorrow you're asking her.“). Ohne Nathan (gefallen) ist die halbe Karotte einfach vom Mittag übrig. Gegen Hängen: spätestens nach sechs Besuchen oder neun Tagen ist das Bein fällig (`vars.q_inya_due`).
 - Mitgebrachte Kräuter (STORY.hutch.use) bringen +1 und eine eigene Zeile (q_inya_greens_1–4).
 - Livvie ahnt seit dem dritten Abend etwas und hält dicht.
 - Visitor (q_inya_vdusk1–6): dieselbe Pflege ohne Kanten, „Rowan“, je Abend genau eine Eigenheit (tief über der Kiste, Radio auf Rauschen, wartet, bis Rowan spricht, lehnt sich an ihn).
@@ -31,25 +31,25 @@ Ruhig, wiederholend wie ein Ritual; Inyas Trockenheit wird von Abend zu Abend we
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (18, zusammen ~1709 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_dusk1` — 71-q-inya.js:417 · ~192 Wörter
-- `q_inya_dusk2` — 71-q-inya.js:436 · ~225 Wörter
-- `q_inya_dusk3` — 71-q-inya.js:457 · ~246 Wörter
-- `q_inya_dusk4` — 71-q-inya.js:479 · ~187 Wörter
-- `q_inya_dusk5` — 71-q-inya.js:495 · ~206 Wörter
-- `q_inya_dusk6` — 71-q-inya.js:513 · ~147 Wörter
+**Code-Szenen** (18, zusammen ~1748 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_inya_dusk1` — 71-q-inya.js:425 · ~194 Wörter
+- `q_inya_dusk2` — 71-q-inya.js:444 · ~226 Wörter
+- `q_inya_dusk3` — 71-q-inya.js:465 · ~257 Wörter
+- `q_inya_dusk4` — 71-q-inya.js:488 · ~187 Wörter
+- `q_inya_dusk5` — 71-q-inya.js:504 · ~206 Wörter
+- `q_inya_dusk6` — 71-q-inya.js:522 · ~147 Wörter
 - `q_inya_greens_1` — 71-q-inya.js · ~27 Wörter
 - `q_inya_greens_2` — 71-q-inya.js · ~26 Wörter
 - `q_inya_greens_3` — 71-q-inya.js · ~19 Wörter
 - `q_inya_greens_4` — 71-q-inya.js · ~28 Wörter
-- `q_inya_vdusk` — 71-q-inya.js:548 · ~21 Wörter
+- `q_inya_vdusk` — 71-q-inya.js:557 · ~20 Wörter
 - `q_inya_vdusk1` — 71-q-inya.js · ~55 Wörter
 - `q_inya_vdusk2` — 71-q-inya.js · ~52 Wörter
 - `q_inya_vdusk3` — 71-q-inya.js · ~59 Wörter
 - `q_inya_vdusk4` — 71-q-inya.js · ~35 Wörter
-- `q_inya_vdusk5` — 71-q-inya.js · ~43 Wörter
+- `q_inya_vdusk5` — 71-q-inya.js · ~41 Wörter
 - `q_inya_vdusk6` — 71-q-inya.js · ~44 Wörter
-- `q_inya_dusk` — 71-q-inya.js:564 · ~97 Wörter
+- `q_inya_dusk` — 71-q-inya.js:573 · ~125 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_inya_dusk` → `q_inya_dusk` 18:30–20:30, wiederholbar
@@ -57,6 +57,7 @@ Ruhig, wiederholend wie ein Ritual; Inyas Trockenheit wird von Abend zu Abend we
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `q_inya_hay` ← `q_inya_hay` (Tag 10–63, „Under the Bunk – Heu von Hattie“)
 - weiß `inya_x_colonel` („She keeps nine rabbits at home; the biggest is Colonel, a fifteen-pou…“) ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn !(chat_inya_1 && chat_inya_2 && chat_inya_3 && chat_inya_x && (d…]; `date_inya` (Tag 5, „Das Date mit Inya“) [Option „"What are your rabbits called?"“ › wenn !KNOWS(s, "inya_x_col…]; Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Rabbits really turn nine…]; Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Which one's your favorit…]
+- `inya_name_out` ← `cup_roster` (Tag 19, „KABOOM, Inya“); `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn !(s.flags || {})[k]]; `cup_watch` (Tag 19, „Cup von außen“) [wenn !(s.flags || {})[k]]
 - `q_inya_rounds_done` ← `q_inya_rounds` (Tag 10–70, „Under the Bunk – Mamas Bettwäsche-Runde“)
 
 **Entscheidungen des Spielers:**
@@ -106,10 +107,11 @@ Ruhig, wiederholend wie ein Ritual; Inyas Trockenheit wird von Abend zu Abend we
 - set q_inya_good — über q_inya_dusk › wenn Q.hosted(s, ID) && !(s.flags || {}).memories_back_inya (`q_inya_vdusk`)
 - set q_inya_vis (`q_inya_dusk`)
 - set q_inya_dusk_last (`q_inya_dusk`)
+- +q_inya_name_line — wenn !HOSTED(s) && F("inya_name_out")(s) && s.day <= 26 (`q_inya_dusk`)
 - +q_inya_sheets_alone — wenn { const d = V(s, "q_inya_sheets_day"); return !!d && d <= s.day && !(s.flags || {})["q_inya_sheets_done_… (`q_inya_dusk`)
 - +q_inya_sheets_told — wenn { const d = V(s, "q_inya_sheets_day"); return !!d && d <= s.day && !(s.flags || {})["q_inya_sheets_done_… (`q_inya_dusk`)
 
-**Figuren (Anzahl Redezeilen):** inya (44), livvie (2)
+**Figuren (Anzahl Redezeilen):** inya (45), livvie (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `inya_x_colonel` („She keeps nine rabbits at home; the biggest is Colonel, a fifteen-pou…“) → `date_inya` (Tag 5, „Das Date mit Inya“), Freetime inya

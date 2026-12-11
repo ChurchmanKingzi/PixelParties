@@ -128,7 +128,7 @@ Nervös, laut, erste Turnierluft.
 **Figuren (Anzahl Redezeilen):** tomi (13), nathan (7), ashton (3), eberhart (3), gideon (3), hedda (3), leona (3), magnus (3), mikoto (3), noor (3), sammy (3), tobias (3), trixie (3), cas (2), victoria (2), anni (1), lucas (1), pilar (1), hana (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `inya_name_out` → Logik in 55h-freshman-cup.js, Logik in 55j-cup-week.js, Logik in 93-talk-g1.js
+- `inya_name_out` → `q_inya_dusk` (Tag 10–70, „Under the Bunk III – Die Fütterungen in der Dämmerung“), Logik in 55h-freshman-cup.js, Logik in 55j-cup-week.js, Logik in 93-talk-g1.js
 - `knows_inya_name` → Logik in 55g-victims-weave2.js, Logik in 55h-freshman-cup.js
 - weiß `nathan_x_narrates_hand` („Under pressure at a table he explains his own hand out loud, card by …“) → `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
 <!-- GEN:END -->

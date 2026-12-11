@@ -29,8 +29,8 @@ Grau, kalt, still; ein seltener weicher Moment.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~140 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_dawn` — 71-q-inya.js:646 · ~140 Wörter
+**Code-Szenen** (1, zusammen ~138 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_inya_dawn` — 71-q-inya.js:659 · ~138 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_inya_dawn` → `q_inya_dawn` 05:30–06:30, wiederholbar

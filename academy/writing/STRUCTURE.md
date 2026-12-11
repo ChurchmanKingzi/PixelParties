@@ -615,7 +615,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - [Under the Bunk – Die Apfelkiste](scenes/a1/d09/q_inya_crate_look.md) `side` `skippable` — Spot in Bungalow 3: halb unter Inyas Bett eine Apfelkiste mit OLD ORCHARD-Schablone und einem Handtuch darüber; etwas darin wird sehr still. Ist Inya auf der Reihe, steht sie gleich in der Tür (q_inya_crate, Weg „crate“), sonst geht Rowan wieder.
 **Abend**
 
-- [Under the Bunk II – Die Kiste (kein Tam-Tam)](scenes/a1/d09/q_inya_crate.md) `side` `skippable` — Inya zeigt Rowan die Kiste: ein junges Wildkaninchen, braun mit weißer Blume, ein Hinterlauf zwischen zwei Eisstielen geschient. Ein Bussard hatte es fallen lassen, vor fünf Abenden in den Dünen hinter der Reihe. Richtig ist, anzupacken und praktisch zu fragen (Kiste halten, Wasser); „cute“, Belehren, Kirchenstimme oder „we should tell Mama“ schicken Rowan hinaus.
+- [Under the Bunk II – Die Kiste (kein Tam-Tam)](scenes/a1/d09/q_inya_crate.md) `side` `skippable` — Inya zeigt Rowan die Kiste: ein junges Wildkaninchen, braun mit weißer Blume, ein Hinterlauf zwischen zwei Eisstielen geschient. Ein Bussard hatte es fallen lassen, vor ein paar Abenden in den Dünen hinter der Reihe (zwei Abende vor dem Start, im Text mitgezählt). Richtig ist, anzupacken und praktisch zu fragen (Kiste halten, Wasser); „cute“, Belehren, Kirchenstimme oder „we should tell Mama“ schicken Rowan hinaus.
 - [Under the Bunk – Sechs Regeln](scenes/a1/d09/q_inya_rules.md) `side` `skippable` — Sechs Regeln im Steuerrecht-Ton: Dämmerung und Morgen, achtzig Prozent Heu, eine Handvoll Grünzeug (Löwenzahn, Spitzwegerich, kein Salat: „Lettuce is water with ambitions.“), Wasser im Unterteller, Ruhe und nie hochheben, das Radio bleibt an. Inya macht den Morgen, Rowan die Dämmerung.
 ### Tag 9–80 (frei im Zeitraum)
 
@@ -727,7 +727,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Abend**
 
-- 18:30 [Under the Bunk IV – Das Bein, und Mama Odalys](scenes/a1/d12/q_inya_leg.md) `side` `skippable` — Das Bein ist verheilt, aber schief: Es schiebt nicht mehr. Draußen wäre er ein langsames Kaninchen unter einem Bussard, auf die Fähre will Inya ihn nicht geben. Sie gehen zu Mama in die Küche; diesmal fragt Inya, Rowan steht daneben. Mama hat es längst gewusst: „I cook for eighteen. I count the greens.“ Hinter ihrer Küche steht der alte Auslauf „from before the fox“, Baylee deckt morgen das Dach, und es gibt eine fünfte Hausregel: „Five! Everybody feeds the rabbit!“
+- 18:30 [Under the Bunk IV – Das Bein, und Mama Odalys](scenes/a1/d12/q_inya_leg.md) `side` `skippable` — Das Bein ist verheilt, aber schief: Es schiebt nicht mehr. Draußen wäre er ein langsames Kaninchen unter einem Bussard, auf die Fähre will Inya ihn nicht geben. Sie gehen zu Mama in die Küche; diesmal fragt Inya, Rowan steht daneben. Mama hat es längst gewusst: „I cook for thirty. I count the greens.“ (die Petersilie, die Inya in einer Serviette vom Tisch trägt) Hinter ihrer Küche steht der alte Auslauf „from before the fox“, Baylee deckt morgen das Dach, und es gibt eine fünfte Hausregel: „Five! Everybody feeds the rabbit!“
 ### Tag 12
 
 **First Friday**
@@ -781,7 +781,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Abend**
 
-- 18:00 [Under the Bunk V – Commodore](scenes/a1/d13/q_inya_hutch.md) `side` `skippable` — Am Abend danach hat der Auslauf hinter Mamas Küche ein neues Dach (Baylee: „Good roof.“), Nathan hat eine Namensliste (General Carrot, Lord Wobbles, Kevin), Livvie hängt eine Rota an den Pfosten (Rowans Initiale am Samstag), Rana hat dienstags. Niemand hebt ihn hoch; er kommt selbst heraus. Inya nennt ihn „Commodore. He hasn't earned Admiral yet.“ (auf Nachfrage Admiral Buttons, ihr erstes Kaninchen, und die Haarspange). Danach auf der Stufe: „I don't do thank-you notes. I do best of three.“, ein echtes drittes Duell nach eins zu eins, auf der Route ein schneller Kuss und „Rematch tomorrow.“ Immer: ein genähter Filzhase für Rowans Schlüssel.
+- 18:00 [Under the Bunk V – Commodore](scenes/a1/d13/q_inya_hutch.md) `side` `skippable` — Am Abend danach hat der Auslauf hinter Mamas Küche ein neues Dach (Baylee: „Good roof.“), Nathan hat eine Namensliste (General Carrot – Inya: „Carrots are sugar.“ –, Lord Wobbles, Kevin), Livvie hängt eine Rota an den Pfosten (Rowans Initiale am Samstag), Rana hat dienstags. Niemand hebt ihn hoch; er kommt selbst heraus. Inya nennt ihn „Commodore. He hasn't earned Admiral yet.“ (auf Nachfrage Admiral Buttons, ihr erstes Kaninchen, und die Haarspange). Danach auf der Stufe: „I don't do thank-you notes. I do best of three.“, ein echtes drittes Duell nach eins zu eins, auf der Route ein schneller Kuss und „Rematch tomorrow.“ Immer: ein genähter Filzhase für Rowans Schlüssel.
 ### Tag 13–25 (frei im Zeitraum)
 
 **Abend**

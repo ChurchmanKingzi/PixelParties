@@ -29,8 +29,8 @@ Inya ungeduldig, nicht böse.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~45 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_caught` — 71-q-inya.js:251 · ~45 Wörter
+**Code-Szenen** (1, zusammen ~43 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_inya_caught` — 71-q-inya.js:257 · ~43 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_inya_caught` → `q_inya_caught` 18:30–21:30
