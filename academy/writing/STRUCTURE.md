@@ -935,11 +935,11 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 
 _Stimmung:_ The door opens. The school keeps smiling while a handful of people prepare to walk into a world they have only seen on cards. Wonder and fear in equal measure.
 
-### Tag 85–210 (frei im Zeitraum)
+### Tag 86–210 (frei im Zeitraum)
 
 **frei**
 
-- 09:00 [Name a Set VI – Set name: M. Yamaguchi](scenes/a3/d85/q_mikoto_release.md) `side` `skippable` — Am ersten Besuch in der Sleeve & Binder ab Tag 85 (nur, wenn die Quest durch ist): Dex schreibt den Namen an die Tafel, Junho erkennt seine eigene Karte im Set, Livvie verkauft Einzelkarten im neuen Rahmen, und auf der Rückseite jedes Packs steht klein „Set name: M. Yamaguchi“. Mikoto hält ein Pack mit beiden Händen und schenkt Rowan das zweite. Danach sprechen Trixie, Nathan, Magnus und Eberhart Rowan darauf an; ab der Mittwochsfähre zeigt Mikoto Isoldes Postkarte.
+- 09:00 [Name a Set VI – Set name: M. Yamaguchi](scenes/a3/d86/q_mikoto_release.md) `side` `skippable` — Am ersten Besuch in der Sleeve & Binder ab Tag 86 (das Set erscheint am Montag, Tag 85, aber der Laden ist montags zu; nur, wenn die Quest durch ist): Dex schreibt den Namen an die Tafel, Junho erkennt seine eigene Karte im Set, Livvie verkauft Einzelkarten im neuen Rahmen, und auf der Rückseite jedes Packs steht klein „Set name: M. Yamaguchi“. Mikoto hält ein Pack mit beiden Händen und schenkt Rowan das zweite. Danach sprechen Trixie, Nathan, Magnus und Eberhart Rowan darauf an; ab der Mittwochsfähre zeigt Mikoto Isoldes Postkarte.
 
 ## Rahmen (täglich)
 

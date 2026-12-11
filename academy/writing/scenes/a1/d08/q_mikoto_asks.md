@@ -34,7 +34,7 @@ Kleine Porträts: jede Figur in ihrer eigenen Stimme, kurz. Mikotos Reaktionen z
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (15, zusammen ~1642 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (15, zusammen ~1638 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_mikoto_a_marit` — 71-q-mikoto.js · ~88 Wörter
 - `q_mikoto_a_magnus` — 71-q-mikoto.js · ~104 Wörter
 - `q_mikoto_a_noor` — 71-q-mikoto.js · ~104 Wörter
@@ -48,8 +48,8 @@ Kleine Porträts: jede Figur in ihrer eigenen Stimme, kurz. Mikotos Reaktionen z
 - `q_mikoto_a_georgie` — 71-q-mikoto.js · ~89 Wörter
 - `q_mikoto_a_baylee` — 71-q-mikoto.js · ~62 Wörter
 - `q_mikoto_a_dex` — 71-q-mikoto.js · ~89 Wörter
-- `q_mikoto_bring` — 71-q-mikoto.js:262 · ~423 Wörter
-- `q_mikoto_check` — 71-q-mikoto.js:275 · ~81 Wörter
+- `q_mikoto_bring` — 71-q-mikoto.js:265 · ~423 Wörter
+- `q_mikoto_check` — 71-q-mikoto.js:278 · ~77 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_marit_post_placement` in Freetime marit

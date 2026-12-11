@@ -117,7 +117,7 @@ const EVX = [
   [6, "21:30", "the last cart back from town", "on Main Street"],
   [7, "14:00", "the Beach Day", "at Driftwood Cove"],
   [8, "07:45", "the first printed ladder sheet", "by the board"], [8, "19:00", "the Judge Circle", "in Seminar Room 2B"],
-  [9, "16:00", "[[teobalt|a Rare Hall boy]]'s birthday cake", "in the council chamber", "teobalt"], [9, "18:30", "The Top Deck's season premiere, doors open,", "at the broadcast studio"],
+  [9, "16:00", "[[teobalt|a Rare Hall boy]]'s birthday cake", "in the council chamber", "teobalt"], [9, "18:30", "the doors for The Top Deck's season premiere", "at the broadcast studio"],
   [10, "15:00", "[[ed|a Commons boy]]'s expedition to the blowhole", "from the tide pools", "ed"],
   [10, "19:00", "[[trixie|a Commons girl]]'s birthday cake", "in Mama's kitchen", "trixie"],
   [11, "19:30", "Movie Night", "in the student lounge"], [12, "20:30", "[[freya|a Commons girl]]'s beach party", "at Driftwood Cove", "freya"],

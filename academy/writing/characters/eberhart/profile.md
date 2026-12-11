@@ -314,7 +314,7 @@ After the first collapse he draws the soldier's conclusion: there is an opponent
 - `eberhart_shuffle_owed` ← `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) → `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“), Freetime eberhart
 - `eberhart_von_asked` ← `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) → nirgends gelesen
 - `pl2_eberhart` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) → `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Freetime eberhart, Logik in 47-placement-afternoon.js
-- `q_mikoto_echo_eberhart` ← `q_mikoto_release` (Tag 85–210, „Name a Set VI – Set name: M. Yamaguchi“) → nirgends gelesen
+- `q_mikoto_echo_eberhart` ← `q_mikoto_release` (Tag 86–210, „Name a Set VI – Set name: M. Yamaguchi“) → nirgends gelesen
 - `rel_mikoto_eberhart` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) → nirgends gelesen
 
 Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).

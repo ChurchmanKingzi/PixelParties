@@ -31,11 +31,11 @@ Komisch und zärtlich; das Lachen als Wetter, das man aushält. Die Hilfen sind 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~850 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_mikoto_rehearse` — 71-q-mikoto.js:382 · ~602 Wörter
-- `q_mikoto_h_noor` — 71-q-mikoto.js:350 · ~102 Wörter
-- `q_mikoto_h_hana` — 71-q-mikoto.js:361 · ~69 Wörter
-- `q_mikoto_h_camille` — 71-q-mikoto.js:370 · ~77 Wörter
+**Code-Szenen** (4, zusammen ~858 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_mikoto_rehearse` — 71-q-mikoto.js:385 · ~610 Wörter
+- `q_mikoto_h_noor` — 71-q-mikoto.js:353 · ~102 Wörter
+- `q_mikoto_h_hana` — 71-q-mikoto.js:364 · ~69 Wörter
+- `q_mikoto_h_camille` — 71-q-mikoto.js:373 · ~77 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_mikoto_post_placement` in Freetime mikoto
@@ -94,7 +94,7 @@ Komisch und zärtlich; das Lachen als Wetter, das man aushält. Die Hilfen sind 
 - Affection camille +1 (Asked for Mikoto's breathing) (`q_mikoto_h_camille`)
 - Rowan erfährt camille_x_count_four („Her breathing drill for panic: four in, hold for four, four out. People forget it exactly…“) (`q_mikoto_h_camille`)
 
-**Figuren (Anzahl Redezeilen):** mikoto (11), noor (3), hana (3), camille (3)
+**Figuren (Anzahl Redezeilen):** mikoto (13), noor (3), hana (3), camille (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_mikoto_h_rules` → `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“)

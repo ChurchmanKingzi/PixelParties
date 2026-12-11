@@ -32,8 +32,8 @@ Ein leiser Fund. Mikoto staunt mehr, als er sich fürchtet; das Geheimnis kommt 
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~491 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_mikoto_column` — 71-q-mikoto.js:291 · ~309 Wörter
-- `q_mikoto_why` — 71-q-mikoto.js:327 · ~182 Wörter
+- `q_mikoto_column` — 71-q-mikoto.js:294 · ~309 Wörter
+- `q_mikoto_why` — 71-q-mikoto.js:330 · ~182 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_mikoto_column` → `q_mikoto_column` 11:00–21:00, wiederholbar

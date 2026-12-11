@@ -34,9 +34,9 @@ Die Stille nach dem Lachen ist das Zentrum. Chucks Ja ist warm und beiläufig; M
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~1127 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_mikoto_pitch` — 71-q-mikoto.js:439 · ~541 Wörter
-- `q_mikoto_list` — 71-q-mikoto.js:493 · ~393 Wörter
-- `q_mikoto_pitch_missed` — 71-q-mikoto.js:536 · ~193 Wörter
+- `q_mikoto_pitch` — 71-q-mikoto.js:442 · ~541 Wörter
+- `q_mikoto_list` — 71-q-mikoto.js:496 · ~393 Wörter
+- `q_mikoto_pitch_missed` — 71-q-mikoto.js:540 · ~193 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_mikoto_pitch` → `q_mikoto_pitch` 09:30–11:15, wiederholbar
@@ -89,5 +89,5 @@ Die Stille nach dem Lachen ist das Zentrum. Chucks Ja ist warm und beiläufig; M
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_mikoto_stayed` → Logik in 71-q-mikoto.js
-- `mikoto_rowrow` → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `q_mikoto_start` (Tag 8–68, „Name a Set I – Chucks Zettel“), `q_mikoto_column` (Tag 9–78, „Name a Set III – Alle spielen sie schon“), `q_mikoto_release` (Tag 85–210, „Name a Set VI – Set name: M. Yamaguchi“), Freetime mikoto, Logik in 93-talk-g3.js
+- `mikoto_rowrow` → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `q_mikoto_start` (Tag 8–68, „Name a Set I – Chucks Zettel“), `q_mikoto_column` (Tag 9–78, „Name a Set III – Alle spielen sie schon“), `q_mikoto_release` (Tag 86–210, „Name a Set VI – Set name: M. Yamaguchi“), Freetime mikoto, Logik in 93-talk-g3.js
 <!-- GEN:END -->

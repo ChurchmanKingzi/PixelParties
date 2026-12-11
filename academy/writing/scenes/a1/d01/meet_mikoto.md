@@ -200,7 +200,7 @@ Zart, komisch und rührend; Mikoto in Gedankenstrichen, Entschuldigungen und unt
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - weiß `mikoto_x_gull_pemberton` („A gull took his sandwich on the ferry and has followed him ever since…“) → Freetime mikoto
-- `mikoto_rowrow` → `q_mikoto_start` (Tag 8–68, „Name a Set I – Chucks Zettel“), `q_mikoto_column` (Tag 9–78, „Name a Set III – Alle spielen sie schon“), `q_mikoto_release` (Tag 85–210, „Name a Set VI – Set name: M. Yamaguchi“), Freetime mikoto, Logik in 93-talk-g3.js
+- `mikoto_rowrow` → `q_mikoto_start` (Tag 8–68, „Name a Set I – Chucks Zettel“), `q_mikoto_column` (Tag 9–78, „Name a Set III – Alle spielen sie schon“), `q_mikoto_release` (Tag 86–210, „Name a Set VI – Set name: M. Yamaguchi“), Freetime mikoto, Logik in 93-talk-g3.js
 - `mikoto_sandwich` → `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“), Freetime mikoto
 - `chat_mikoto_offered` → `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“)
 - `mikoto_gave_dog` → `q_mikoto_column` (Tag 9–78, „Name a Set III – Alle spielen sie schon“)

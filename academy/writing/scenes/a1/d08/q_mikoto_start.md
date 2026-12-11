@@ -34,7 +34,7 @@ Mikotos Freude und Angst in einem Atemzug; Wren nebenbei genau und sanft. Ein ei
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~635 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_mikoto_start` — 71-q-mikoto.js:209 · ~635 Wörter
+- `q_mikoto_start` — 71-q-mikoto.js:212 · ~635 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_mikoto_start` → `q_mikoto_start` 11:00–12:15
