@@ -22,12 +22,24 @@
 // ═══════════════════════════════════════════
 
 const { isAttackSpellOrCreatureSource } = require('./_hooks');
-const { bleedTarget, collectPlayerTargets } = require('./_bleed-shared');
+const { bleedTarget, collectPlayerTargets, isTargetBleeding } = require('./_bleed-shared');
 
 const CARD_NAME = 'Ghoul Guard';
 
 module.exports = {
   activeIn: ['support'],
+
+  cpuMeta: {
+    preferDead: true,   // will sterben: sein Tod lässt den Gegner bluten (Spielgestalter 11.12.2026)
+    /** Tod nützt (CPU verteilt Schaden auf eigene Ziele, `_cpu-eigenschaden.js`): der Gegner hat ein Ziel, das noch nicht blutet. */
+    todNuetzt(engine, inst) {
+      if (!inst || inst.counters?.negated || inst.counters?.nulled) return false;
+      const pi = inst.controller ?? inst.owner;
+      const gegner = typeof engine.opponentOf === 'function' ? engine.opponentOf(pi) : (pi === 0 ? 1 : 0);
+      try { return collectPlayerTargets(engine, gegner).some(t => !isTargetBleeding(engine, t)); }
+      catch { return (engine.gs.players[gegner]?.heroes || []).some(h => h?.name && h.hp > 0 && !h.statuses?.bleeding); }
+    },
+  },
 
   cpuResponse(engine, kind, promptData) {
     if (kind === 'effectTarget' && promptData?.source === CARD_NAME) {

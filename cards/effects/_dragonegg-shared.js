@@ -177,7 +177,17 @@ function eiCpuResponse(engine, kind, promptData) {
   return undefined;
 }
 
+/**
+ * CPU (`cpuMeta.todNuetzt`, `_cpu-eigenschaden.js`): ein Ei will in der EIGENEN Runde sterben — dann feuert sein Todeseffekt
+ * (Gathering Storm trifft zu Beginn der eigenen Runde).
+ */
+function eiTodNuetzt(engine, inst) {
+  if (!inst || inst.counters?.negated || inst.counters?.nulled) return false;
+  return engine.gs.activePlayer === (inst.controller ?? inst.owner);
+}
+
 module.exports = {
+  eiTodNuetzt,
   EI_STATUS,
   controlsAnyCreature,
   eiInherentAction,

@@ -34,7 +34,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, baseCardName } = require('./_hooks');
-const { skipIfSearchBlocked } = require('./_search-shared');
+const { skipIfSearchBlocked, searchBlocked } = require('./_search-shared');
 const { shuffleIntoDeckBlocked } = require('./_crystals-shared');
 
 const CARD_NAME = 'Motharch Squire';
@@ -80,7 +80,19 @@ module.exports = {
 
   activeIn: ['support'],
 
-  cpuMeta: { onDeathBenefit: 10 },
+  cpuMeta: {
+    onDeathBenefit: 10,
+    preferDead: true,   // nach dem Einsatz will der Squire sterben: der Tod holt ein Artifact (Spielgestalter 11.12.2026)
+    /** Tod nützt (`_cpu-eigenschaden.js`): ein Artifact im Deck, Suche frei, die Einmal-pro-Zug-Sperre noch offen. */
+    todNuetzt(engine, inst) {
+      if (!inst || inst.counters?.negated || inst.counters?.nulled) return false;
+      const pi = inst.controller ?? inst.owner;
+      const ps = engine.gs.players[pi];
+      if (!ps || ps.handLocked || searchBlocked(engine, pi)) return false;
+      if (engine.gs.hoptUsed?.[`${HOPT_KEY}:${pi}`] === engine.gs.turn) return false;
+      return deckArtifacts(engine, pi).length > 0;
+    },
+  },
 
   hooks: {
     /** „When you summon this Creature, choose up to 2 Artifacts with different names from your discard pile and shuffle them back into your deck." */

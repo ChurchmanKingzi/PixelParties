@@ -190,6 +190,13 @@ module.exports = {
     // Die Beschwoerung laeuft ueber den Hook und kostet die Zug-Aktion
     // nicht — die Aktionsplanung soll das nicht als Aktion zaehlen.
     usesAction: false,
+    /** Tod nützt (CPU verteilt Schaden auf eigene Ziele, `_cpu-eigenschaden.js`): nur durch eine GEGNER-Quelle — dann feuern 150 Schaden. */
+    todNuetzt(engine, inst, { quelle } = {}) {
+      if (!inst || inst.counters?.negated || inst.counters?.nulled) return false;
+      const pi = inst.controller ?? inst.owner;
+      const von = quelle?.owner ?? quelle?.controller;
+      return von != null && von !== pi;
+    },
   },
 
   hooks: {

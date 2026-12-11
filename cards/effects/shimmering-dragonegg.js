@@ -23,7 +23,7 @@
 //  wie bei Icy/Flaming Dragonegg).
 // ═══════════════════════════════════════════
 
-const { eiInherentAction, eiCpuResponse, starbInEigenerRunde } = require('./_dragonegg-shared');
+const { eiInherentAction, eiCpuResponse, starbInEigenerRunde, eiTodNuetzt } = require('./_dragonegg-shared');
 
 const CARD_NAME = 'Shimmering Dragonegg';
 const GOLD = 8;
@@ -52,6 +52,7 @@ module.exports = {
 
   inherentAction: eiInherentAction,
   cpuResponse: eiCpuResponse,
+  cpuMeta: { todNuetzt: eiTodNuetzt },   // stirbt gern in der eigenen Runde (`_dragonegg-shared.js`)
 
   hooks: {
     onCreatureDeath: goldEffekt,

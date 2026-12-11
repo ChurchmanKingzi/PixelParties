@@ -14,7 +14,7 @@
 //  werden nicht angeboten.
 // ═══════════════════════════════════════════
 
-const { eiInherentAction, eiTodesEffekt, eiCpuResponse } = require('./_dragonegg-shared');
+const { eiInherentAction, eiTodesEffekt, eiCpuResponse, eiTodNuetzt } = require('./_dragonegg-shared');
 
 const CARD_NAME = 'Flaming Dragonegg';
 
@@ -28,6 +28,7 @@ module.exports = {
 
   inherentAction: eiInherentAction,
   cpuResponse: eiCpuResponse,
+  cpuMeta: { todNuetzt: eiTodNuetzt },   // stirbt gern in der eigenen Runde (`_dragonegg-shared.js`)
 
   hooks: {
     onCreatureDeath: (ctx) => eiTodesEffekt(ctx, CARD_NAME, 'burned'),
