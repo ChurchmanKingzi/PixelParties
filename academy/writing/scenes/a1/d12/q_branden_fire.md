@@ -22,7 +22,7 @@ Am Freitagsfeuer der Commons röstet Branden Rowan einen Marshmallow (schwarz bi
 - Nach `branden_marshmallow_pact`: „The volcano's still OWED.“
 - Termin: am selben Freitag, wenn Partie 3 bis 16:45 endet, sonst der nächste Freitag außer Tag 19 (Cup) und 47 (Zwischenprüfungen); Tag 12 und 26 gehen. Branden sagt es mit den Freitagen dazwischen an („Not this one, the one AFTER“) und nennt den Grund (Cup, Exams).
 - Baylee (bekannt, nicht ausgehöhlt) sitzt auf dem nächsten Stamm (bleibt sichtbar) und bringt ihn kurz vor sieben („Nearly seven.“) langsam den Hügel hinauf (Rückgriff auf `baylee_x_walked_branden`); sonst holt ihn Thandi mit dem grünen Buch. Szene endet 18:45.
-- Verpasstes Feuer: einmal auf den nächsten Freitag („I toasted YOURS as well. Baylee ate it.“, −1), beim zweiten Mal endet die Quest still (`QUEST.fail`, `q_branden_lapsed`; OPEN O-182).
+- Verpasstes Feuer: einmal auf den nächsten Freitag („I toasted YOURS as well. Baylee ate it.“, ohne Baylee „A second-year ate it.“, −1; der Kalender zeigt den neuen Freitag erst, wenn Branden ihn genannt hat), beim zweiten Mal endet die Quest still (`QUEST.fail`, `q_branden_lapsed`; OPEN O-182).
 
 ## Ton
 Warm, klein, ein Feuer, ein Kind, das ernst genommen wird. Rowans Satz ist der Höhepunkt der Quest; danach nur noch Zettel und Heimweg.
@@ -34,7 +34,7 @@ Warm, klein, ein Feuer, ein Kind, das ernst genommen wird. Rowans Satz ist der H
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~533 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_branden_fire` — 71-q-branden.js:444 · ~533 Wörter
+- `q_branden_fire` — 71-q-branden.js:454 · ~533 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_branden_fire` → `q_branden_fire` 17:15–18:30, wiederholbar

@@ -30,8 +30,8 @@ Verschwörerisch, so leise wie Branden eben kann (nicht sehr). Der Streich ist h
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~423 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_branden_game2` — 71-q-branden.js:271 · ~423 Wörter
+**Code-Szenen** (1, zusammen ~439 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_branden_game2` — 71-q-branden.js:278 · ~439 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_branden_evening1` in Freetime branden
@@ -68,7 +68,7 @@ Verschwörerisch, so leise wie Branden eben kann (nicht sehr). Der Streich ist h
 - set q_branden_pmiss
 - Notiz branden: „Has a prank planned for the Rare Hall, 'a nice one': meet him on the bench under the lamp…“
 
-**Figuren (Anzahl Redezeilen):** branden (25)
+**Figuren (Anzahl Redezeilen):** branden (29)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

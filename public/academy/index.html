@@ -58421,6 +58421,7 @@ const FWHEN = (s, up) => { const f = F_(s), n = f - s.day;
   if (n <= 0) return up ? "TODAY" : "Today"; if (n === 1) return "Tomorrow";
   let skip = 0; for (let x = s.day + 1; x < f; x++) if (DOWOF(x) === 4) skip++;
   if (!skip) return DOWOF(s.day) === 4 ? "Next Friday" : DAYNAME(f);
+  if (DOWOF(s.day) === 4) return DAYNAME(f) + (skip >= 2 ? ". Not next Friday, and not the one after either" : ". Not next Friday, the one AFTER");
   return DAYNAME(f) + (skip >= 2 ? ". Not this one, and not the next one either" : ". Not this one, the one AFTER"); };
 const P_ = (s) => V(s, "q_branden_P") || 0, F_ = (s) => V(s, "q_branden_F") || 0;
 const WHEN = (s, d) => d === s.day ? "Today" : d === s.day + 1 ? "Tomorrow" : DAYNAME(d) + (d - s.day >= 7 ? ", not this one, the next one" : "");
@@ -58501,10 +58502,12 @@ function AFTER(n) {
     IF(NOT(IS(3, "lost")), LEARN("branden_x_saw_it_coming")));
   // ── verfehlt: er hat gehalten ──
   steps.push(
-    BR("\"" + cap(XW) + " turns and I'm still HERE!\" He's on his feet. Then, narrowly: \"Did you go EASY?\"", { when: IS(n, "late") }),
+    BR(n === 1 ? "\"" + cap(XW) + " turns and I'm still HERE!\" He's on his feet. Then, narrowly: \"Did you go EASY?\""
+      : n === 2 ? "\"SEVEN! And I'm still HERE!\" He climbs onto his chair to say it, then climbs down again, slowly, and narrows his eyes. \"You didn't go EASY. Did you?\""
+      : "\"Six, and still HERE.\" He doesn't jump up this time. He looks at you very hard instead. \"Did you go EASY? Tell the TRUTH.\"", { when: IS(n, "late") }),
     { when: IS(n, "late"), choice: [
       OPT("\"No. You stopped me.\"", [
-        BR((s) => "\"I STOPPED you.\" He says it like a law. \"Turn " + WORDS(K_(n)(s)) + ". " + (n === 1 ? "I kept a blocker back. I'm doing that FOREVER." : n === 2 ? "I burned your big one first. FIRST." : "I saw it coming and I was somewhere ELSE.") + "\""),
+        BR((s) => "\"I STOPPED you.\" " + (n === 1 ? "He says it like a law." : n === 2 ? "Loud enough for the whole lounge." : "Quietly, which is worse.") + " \"Turn " + WORDS(K_(n)(s)) + ". " + (n === 1 ? "I kept a blocker back. I'm doing that FOREVER." : n === 2 ? "I burned your big one first. FIRST." : "I saw it coming and I was somewhere ELSE.") + "\""),
         AFF("branden", 1, "Told me I'd stopped him")]),
       OPT("\"…Maybe a bit.\"", [
         BR("\"Don't write that down.\" Small and very quick. Then: \"Don't go easy. Not EVER. If you go easy, I don't learn anything. I just win, and winning's not the POINT today.\""),
@@ -58512,7 +58515,9 @@ function AFTER(n) {
     ] });
   // ── verloren: er hat gewonnen ──
   steps.push(
-    BR("\"I WON.\" He doesn't look pleased. He looks suspicious. \"That's not what they DO. They don't lose to me. That's the whole POINT of them.\"", { when: IS(n, "lost") }),
+    BR(n === 1 ? "\"I WON.\" He doesn't look pleased. He looks suspicious. \"That's not what they DO. They don't lose to me. That's the whole POINT of them.\""
+      : n === 2 ? "\"I won. AGAIN.\" He says it like bad news. \"You're supposed to be the big kids. Big kids don't LOSE to me.\""
+      : "\"I won.\" Not even loud. \"That's no good. I wanted to SEE it coming, and nothing CAME.\"", { when: IS(n, "lost") }),
     { when: IS(n, "lost"), choice: [
       OPT("\"You played well.\"", [BR("\"I ALWAYS play well.\" Fiercely. \"Do it like THEM.\"")]),
       OPT("\"Next time I'll be faster.\"", [BR("\"You'd BETTER.\" A grin, at last. \"I'll be READY.\""), AFF("branden", 1, "Promised to be faster")])
@@ -58531,8 +58536,10 @@ function AFTER(n) {
     ] },
     LEARN("branden_x_turn_sheet"));
   else steps.push(
-    N((s) => "Out comes the turn sheet from his sleeve, softer already from folding. He writes GAME " + UPW(n) + " under " + (n === 3 ? "the two lines already there" : "the first line") + ", in capitals, and pauses over it.", { when: NOT(IS(n, "lost")) }),
-    N("Out comes the turn sheet. He writes GAME " + UPW(n) + ", then I WON, then, after a fight with himself, DOESN'T COUNT.", { when: IS(n, "lost") }),
+    N(n === 2 ? "Out comes the turn sheet from his sleeve, softer already from folding. He writes GAME TWO under the first line, in capitals, and pauses over it."
+      : "The turn sheet again, soft as a hanky by now. GAME THREE goes under the two lines already there, and he holds the pencil over it for a long time.", { when: NOT(IS(n, "lost")) }),
+    N(n === 2 ? "Out comes the turn sheet. He writes GAME TWO, then I WON, then, after a fight with himself, DOESN'T COUNT."
+      : "The turn sheet again. GAME THREE, I WON, and this time DOESN'T COUNT goes down without a fight.", { when: IS(n, "lost") }),
     BR((s) => "\"Turn " + WORDS(K_(n)(s)) + ".\" He taps the pencil on it. \"" + (n === 2 ? "Burn the big one FIRST. Not the little ones. The little ones are a TRAP." : "One turn late. Next time I see it two turns early.") + "\"", { when: IS(n, "met") }));
   return steps;
 }
@@ -58634,7 +58641,7 @@ scene("q_branden_plan", { background: "main_gate", steps: [
   BR("\"Five o'clock she reads the lobby board. Quarter past she goes UP. Half past she comes DOWN and reads the shield. Quarter to, she's GONE.\" A pause. \"If she sees you hiding a timer, she'll do a FACE.\"",
     { when: (s) => !DG || DG.roundOn(s) }),
   BR("\"Only Anni's not doing her round this week. Thandi says she's poorly.\" Quickly: \"So it's EASY mode. It still has to be SIX.\"", { when: (s) => !!DG && !DG.roundOn(s) }),
-  BR("\"I can't go in. Anni knows my FACE.\" He points straight up at the first-floor windows. \"I'll be HERE. Under the window. Watching.\""),
+  BR("\"I can't go in. Anni knows my FACE.\" He points straight up at the upstairs windows. \"I'll be HERE. Under the window. Watching.\""),
   { choice: [
     OPT("\"Why six?\"", [BR("\"Because at six EVERYBODY comes down for supper. Maximum AUDIENCE.\"")]),
     OPT("\"Which one goes where?\"", [BR("\"That's YOUR job.\" Delighted. \"You're the timekeeper. I did the RESEARCH.\"")]),
@@ -58671,7 +58678,8 @@ const RES = (s) => (DG ? DG.result(s) : { on: 0, early: 0, late: 0, caught: 0, n
 const TN = (t) => (DG && DG.TIMERS[t] ? DG.TIMERS[t].name : t);
 const PL = (x) => (DG && x && x.spot && DG.SPOTS[x.spot] ? DG.SPOTS[x.spot].from : "somewhere inside");
 const LIST = (a) => a.length < 2 ? (a[0] || "") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
-const OF = (kind) => (s) => RES(s).list.filter(x => x.kind === kind);
+const LATECAP = MIN(18, 43);                                                   // Branden wartet höchstens bis Viertel vor sieben
+const OF = (kind) => (s) => RES(s).list.filter(x => x.kind === kind && (kind !== "late" || x.ring <= LATECAP));
 const ON = (s) => RES(s).on;
 const WHERE = (s) => V(s, "q_branden_where") || "out";
 const INH = (s) => WHERE(s) === "in";
@@ -58680,7 +58688,7 @@ const HEARD = (s) => !!V(s, "q_branden_heard");
 const LATE = (k) => N((s) => { const x = OF("late")(s)[k]; return x ? "Then, at " + DG.CLOCK(x.ring) + ", " + (INH(s) ? "from " + PL(x) : "from somewhere inside") + ": " + TN(x.t) + ". On its own. Late." : ""; },
   { sfx: "ping", when: (s) => HEARD(s) && OF("late")(s).length > k });
 scene("q_branden_six", { background: "@view", steps: [
-  SET("q_branden_heard", (s) => !DG || DG.settled(s) ? 0 : (s.minutes <= DG.last(s) + 2 ? 1 : 0)),
+  SET("q_branden_heard", (s) => !DG || DG.settled(s) ? 0 : (s.minutes <= MIN(18, 2) ? 1 : 0)),   // gehört hat Rowan es nur, wenn er um sechs da war
   SET("q_branden_where", (s) => (DG && DG.inside(s)) ? "in" : "out"),
   DG ? DG.settle() : { run: () => {} },
   { when: AND(NOT(HEARD), INH), text: "Outside, Branden is still on the bench under the lamp. You go out to him." },
@@ -58688,15 +58696,16 @@ scene("q_branden_six", { background: "@view", steps: [
   { when: NOT(HEARD), scene: "q_branden_told" }, { when: NOT(HEARD), jump: "bye" },
   // ── was Rowan hört ──
   N((s) => "Six o'clock. And from " + LIST(OF("on")(s).map(PL)) + ", all at once: *DING*.", { sfx: "ping", when: (s) => INH(s) && ON(s) >= 1 }),
-  N((s) => "Six o'clock. Through the open first-floor windows, from " + (ON(s) > 1 ? WORDS(ON(s)) + " places at once" : "somewhere inside") + ": *DING*.", { sfx: "ping", when: (s) => !INH(s) && ON(s) >= 1 }),
+  N((s) => "Six o'clock. Through the open windows of the Rare Hall, from " + (ON(s) > 1 ? WORDS(ON(s)) + " places at once" : "somewhere inside") + ": *DING*.", { sfx: "ping", when: (s) => !INH(s) && ON(s) >= 1 }),
   N("The whole Rare Hall stops. Somebody on the stairs shouts, \"WHO'S GOT AN EGG TIMER?\" and somebody else shouts back, \"WHO'S GOT FOUR?\"", { when: (s) => ON(s) === 4 }),
   N("Blue collars come out of doors on two floors at once, looking for the joke. One of them finds it and holds it up, still ringing, to general applause.", { when: (s) => ON(s) === 3 }),
-  N("Two at once, from two different rooms, which might be a coincidence. Somebody laughs, then somebody else does, which settles it.", { when: (s) => ON(s) === 2 }),
+  N((s) => "Two at once, " + (new Set(OF("on")(s).map(x => DG && DG.SPOTS[x.spot] ? DG.SPOTS[x.spot].room : x.spot)).size > 1 ? "from two different rooms" : "from two corners of the same room")
+    + ", which might be a coincidence. Somebody laughs, then somebody else does, which settles it.", { when: (s) => ON(s) === 2 }),
   N("One ding. A girl in a blue collar looks round, finds nothing, shrugs and goes in to supper.", { when: (s) => ON(s) === 1 }),
   N("Six o'clock comes, and goes. Nothing dings.", { when: (s) => ON(s) === 0 && !OF("late")(s).length }),
   N("Six o'clock comes. Nothing dings, yet.", { when: (s) => ON(s) === 0 && OF("late")(s).length > 0 }),
   LATE(0), LATE(1), LATE(2), LATE(3),
-  { run: (s) => { if (DG) s.minutes = Math.max(s.minutes, DG.last(s) + 2); }, _h: ["time_set"] },
+  { run: (s) => { s.minutes = Math.max(s.minutes, OF("late")(s).reduce((m, x) => Math.max(m, x.ring), MIN(18)) + 2); }, _h: ["time_set"] },
   { when: INH, text: "You go out to the bench, at the speed of somebody with nowhere particular to be." },
   { when: INH, goto: "main_gate", travel: 0 }, { when: INH, mapTo: ["gate", 17, 22] },
   { show: "branden" },
@@ -58718,7 +58727,8 @@ scene("q_branden_six", { background: "@view", steps: [
   BR("\"But SEE?\" He grabs your sleeve. \"You knew when Anni does her thing, so you were where she WASN'T.\" He thinks about it with his whole face. \"That's what the big kids do to ME.\""),
   BR("\"Six. Next game.\" He points at you. \"And I'm going to be WATCHING for it.\""),
   { label: "bye" },
-  N((s) => "It's " + (DG ? DG.CLOCK(s.minutes) : "after six") + ", and he has to be in by seven. He takes his sock back, and whatever is still in it, and sets off up the path to the Tower at a run."),
+  N((s) => "It's " + (DG ? DG.CLOCK(s.minutes) : "after six") + ", and he has to be in by seven. He takes his sock back, "
+    + (RES(s).none > 0 ? "and whatever is still in it" : "empty now, and flaps it like a flag") + ", and sets off up the path to the Tower at a run."),
   { exit: "branden" },
   { flag: "q_branden_told" }, QUEST.stage(ID, 4),
   NOTE("branden", "After the Six O'Clock Ding: 'You knew when Anni does her thing, so you were where she wasn't. That's what the big kids do to me.' Next game: by turn six."),
@@ -58729,8 +58739,8 @@ scene("q_branden_told", { background: "@view", steps: [
   { show: "branden" },
   DG ? DG.settle() : { run: () => {} },
   N("He holds out his hand for the sock before anything else. You give it back. He looks inside, counts, and nods.", { when: (s) => s.day > P_(s) && ARMED(s) }),
-  BR("\"Nothing DINGED.\" Small and quick. \"I sat on the bench till quarter to seven. You didn't hide ANY of them.\"", { when: (s) => !DG || !DG.any(s) }),
-  BR("\"Don't say later. Later doesn't EXIST.\"", { when: (s) => !DG || !DG.any(s) }),
+  BR((s) => "\"Nothing DINGED.\" Small and quick. \"" + (s.day > P_(s) ? "I sat on the bench till quarter to seven." : "I've been on this bench since HALF PAST FOUR.") + " You didn't hide ANY of them.\"", { when: (s) => !DG || !DG.any(s) }),
+  BR("\"You took the SOCK. Taking the sock is a PROMISE.\"", { when: (s) => !DG || !DG.any(s) }),
   IF((s) => !DG || !DG.any(s), AFF("branden", -1, "Didn't hide the timers")),
   BR("\"You MISSED it!\" At once, at full volume. \"ALL FOUR! At SIX! The Rare Hall went MAD!\"", { when: (s) => ON(s) === 4 }),
   BR((s) => "\"You MISSED it! A " + WORDS(ON(s)).toUpperCase() + "-DING! At six!\" Fairly: \"Four would've counted more.\"", { when: (s) => ON(s) === 2 || ON(s) === 3 }),
@@ -58927,7 +58937,7 @@ OPTS.branden = [
       { talk: true, time: 1 }] },
   { text: "\"About the fire…\"", when: (s) => AT_STAGE(5)(s) && (V(s, "q_branden_fmiss") || 0) === 1 && (s.flags || {}).q_branden_fmiss_told === false,
     steps: [ME("\"About the fire…\""),
-      BR("\"I toasted YOURS as well.\" Small and quick. \"Baylee ate it.\""),
+      BR((s) => "\"I toasted YOURS as well.\" Small and quick. \"" + (BAY(s) ? "Baylee" : "A second-year") + " ate it.\""),
       BR((s) => "\"" + FWHEN(s) + ". Half past five. Again. Same fire. It's a different fire, but it's the SAME fire.\""),
       AFF("branden", -1, "Didn't come to the fire"),
       { flag: "q_branden_fmiss_told" }, { talk: true, time: 1 }] },
@@ -58944,9 +58954,9 @@ STORY.talkExtra.push((id) => OPTS[id] || null);
 const DX = (window.ppDatesExtra = window.ppDatesExtra || []);
 DX.push(
   { day: (s) => AT_STAGE(3)(s) && P_(s) >= s.day ? P_(s) : null, at: "16:30", short: "Branden's bench",
-    title: "Branden: the bench under the lamp outside the Rare Hall. Bring a watch.", place: "main_gate", known: (s) => AT_STAGE(3)(s) && !!P_(s) },
+    title: "Branden: the bench under the lamp outside the Rare Hall. Bring a watch.", place: "main_gate", known: (s) => AT_STAGE(3)(s) && !!P_(s) && (s.flags || {}).q_branden_pmiss_told !== false },
   { day: (s) => AT_STAGE(5)(s) && F_(s) >= s.day ? F_(s) : null, at: "17:30", short: "Marshmallows",
-    title: "Marshmallows with Branden at the Friday fire, Bonfire Pit", place: "bonfire_pit", known: (s) => AT_STAGE(5)(s) && !!F_(s) }
+    title: "Marshmallows with Branden at the Friday fire, Bonfire Pit", place: "bonfire_pit", known: (s) => AT_STAGE(5)(s) && !!F_(s) && (s.flags || {}).q_branden_fmiss_told !== false }
 );
 })(defineWorld, defineScene);
 </script>

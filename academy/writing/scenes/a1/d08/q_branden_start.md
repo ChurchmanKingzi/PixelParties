@@ -33,9 +33,9 @@ Laut, schnell, in Großbuchstaben, und darunter die kleine, schnelle Angst („G
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~965 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_branden_start` — 71-q-branden.js:220 · ~634 Wörter
-- `q_branden_game1` — 71-q-branden.js:261 · ~331 Wörter
+**Code-Szenen** (2, zusammen ~993 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_branden_start` — 71-q-branden.js:227 · ~648 Wörter
+- `q_branden_game1` — 71-q-branden.js:268 · ~345 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_branden_start` → `q_branden_start` 14:00–16:30
@@ -94,7 +94,7 @@ Laut, schnell, in Großbuchstaben, und darunter die kleine, schnelle Angst („G
 - Rowan erfährt branden_x_turn_sheet („For his training against the under-sixteens he keeps a turn sheet: the turn he was beaten…“) (`q_branden_game1`)
 - Affection branden +2 (Beat me fast, like they do) (`q_branden_game1`)
 
-**Figuren (Anzahl Redezeilen):** branden (49)
+**Figuren (Anzahl Redezeilen):** branden (57)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)
