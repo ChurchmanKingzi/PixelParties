@@ -9965,7 +9965,8 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   }
   const heroIdxPub = heroless ? -1 : heroIdx;
 
-  const v = room.engine.validateActionPlay(pi, cardName, handIndex, heroIdx, ['Spell', 'Attack'], { charmedOwner, fromCreation });
+  // ★ 14.12.2026 (Spielgestalter: Kreaturen als Wirker ignorieren Einschränkungen am Helden ihrer Spalte): die gewählte Kreatur (Wolflesia) geht mit in die Prüfung (`kreaturWirkerId`).
+  const v = room.engine.validateActionPlay(pi, cardName, handIndex, heroIdx, ['Spell', 'Attack'], { charmedOwner, fromCreation, ...(viaCreatureInstId != null ? { kreaturWirkerId: viaCreatureInstId } : {}) });
   if (!v) {
     if (room.engine._validateGrund === 'level') aktionAblehnen(room, pi, 'play_spell', 'level');   // 1.12.2026: wie beim Kreaturweg (Trixie)
     return _bail('validateActionPlay: nein (Level/Schule, Sperre, Handindex oder spellPlayCondition)');

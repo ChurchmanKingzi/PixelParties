@@ -36,6 +36,8 @@
 //  `_playerActionLockedTurn`, `ps.actionLocked`) blockiert. Die Kopie des Clone („may perform an exact copy of it") ist so eine zweite Instanz: ist der Kontrolleur des Klons
 //  aktionsgesperrt, entfällt die Kopie KOMPLETT — kein Angebot, keine Kosten, kein Einmal-Stempel „once per turn", kein Kettenfenster; das Original läuft normal weiter (wie Magic Mirror).
 //  Ohne Sperre unverändert.
+//  ★ Spielgestalter 14.12.2026 („Ja"): ebenso entfällt die Kopie unter der Attack-/Spell-Sperre von Trial of Coolness & Co. und unter Rioting Village
+//  („no more than 1 Attack per turn"; die noch ungezählte Attack des Helden zählt dafür mit). Die Kopie bleibt dabei nicht klonbar und ungezählt.
 //
 //  ── Bild und Klang ──────────────────────────────────────────────────────
 //  Keine eigene Zonen-Animation (das Echo-Abbild am Helden ist entfallen, Al 24.10.): nur der Auftritt der Karte (`showTriggeredEffect`) und das Glühen am Klon beim Auslösen — danach die Kopie selbst.
@@ -143,6 +145,13 @@ module.exports = {
       // Einschränkungen der Karte gelten für die Kopie (Al, 24.10.): die Voraussetzungen des SPIELENS (`spellPlayCondition`) müssen jetzt noch erfüllt sein.
       try { if (script.spellPlayCondition && !script.spellPlayCondition(gs, pi, engine)) { dbg('spellPlayCondition false'); return; } }
       catch (err) { console.error('[Clone] spellPlayCondition', name, err.message); return; }
+      // ★ Spielgestalter 14.12.2026 („Ja"): Rundensperren für Attacks/Spells gelten auch für die Kopie — Trial of Coolness & Co. („You cannot play other Attacks or Spells the turn
+      // you play this card", `_attackSpellLockedTurn`) und Rioting Village („no player can use more than 1 Attack per turn", `blocksCardPlay`). Die Kopie zählt selbst weiterhin
+      // NICHT (siehe Kopf); für Rioting Village zählt aber die Attack des Helden schon mit, die der Server erst nach diesem Hook zählt (außer Nieht/Kunagi haben sie vorgezählt).
+      if (gs.players[pi]?._attackSpellLockedTurn === gs.turn) { dbg('Trial-Sperre'); return; }
+      const _vz = gs._attackVorgezaehlt;
+      const _originalUngezaehlt = cd.cardType === 'Attack' && !(_vz && _vz.pi === pi && _vz.heroIdx === wirkSpalte && _vz.name === name) ? 1 : 0;
+      if (engine.brettSperrtKarte(pi, cd, { weitereAttacks: _originalUngezaehlt })) { dbg('brettweite Sperre (Rioting Village)'); return; }
 
       // ── Aktionssperre (Spielgestalter-Entscheidung 18.11.2026): die Kopie ist eine zweite Instanz = neue Aktion → entfällt komplett (siehe Kopf) ──
       if (engine.areActionsBlocked(pi)) {

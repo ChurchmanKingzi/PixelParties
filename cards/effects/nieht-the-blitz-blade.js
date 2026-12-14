@@ -71,8 +71,10 @@ function eligibleAttacks(engine, pi, heroIdx, feld = pi, { ohneTore = false } = 
     if (cd.spellSchool2
         && engine.effectiveSchoolLevelForCaster(cd.spellSchool2, feld, heroIdx) < lvl) continue;
     // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): die Bonus-Attack ist eine eigene gespielte Attack als Zusatzaktion — ihre Tore gelten wie beim Handspiel
-    // (Rioting Village „no more than 1 Attack per turn", Knife Throw, Mirjam/Muras, Berserk-Limit, Trial of Coolness, Nasty Prank, Divine Gift of Creation, Duigno/Mission …).
-    if (!ohneTore && !engine.kannSofortWirken(pi, heroIdx, cardName, feld, { alsZusatzaktion: true, zugUnabhaengig: true })) continue;
+    // (Rioting Village „no more than 1 Attack per turn", Knife Throw, Mirjam/Muras, Berserk-Limit, Trial of Coolness, Nasty Prank, Divine Gift of Creation, Duigno …).
+    // ★ Spielgestalter 14.12.2026: die Bonus-Attack ist GRATIS und wird vor allen anderen Zusatzaktions-Quellen verrechnet — Nieht bezahlt sie selbst, Mission of the Light Brigade
+    // ist dafür nicht gefragt (`ohneMission`: weder gesperrt noch eine Ladung, s. `meldeGussAlsAktion` unten). Duignos Sperre gilt weiter.
+    if (!ohneTore && !engine.kannSofortWirken(pi, heroIdx, cardName, feld, { alsZusatzaktion: true, zugUnabhaengig: true, ohneMission: true })) continue;
     seen.add(cardName);
     out.push({ name: cardName, source: 'hand' });
   }
@@ -145,6 +147,9 @@ module.exports = {
       // Nieht must still be able to act.
       if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
 
+      // ★ Spielgestalter 14.12.2026: „Niehts erste Attack ist nicht frei, wenn diese eine zweite Attack ankettet, ist die gratis, und diese zweite Gratis-Attack soll vor allen anderen
+      // additional-Quellen verrechnet werden." Die erste Attack bleibt eine normale Attack (ihre Aktion bucht der Server wie immer) und zählt VOR der Bonus-Attack; die Bonus-Attack
+      // kostet nichts und verbraucht keine fremde Zusatzaktion (keine Mission-Ladung, kein Berserk-/Muras-/Friendship-Geber).
       // ★ 14.12.2026: wie Idej Sword - Kunagi (W41a) — die ORIGINAL-Attack-KARTE ist beim Eintreffen dieses Hooks noch NICHT gezählt (der Server zählt nach `afterSpellResolved`).
       // Damit die Limits der Bonus-Attack (Rioting Village, Mirjam, Berserk …) sie sehen, wird sie vor der Prüfung gezählt; `gs._attackVorgezaehlt` macht den späteren
       // regulären Zählschritt zum No-op (`engine.zaehleAlsArt`). Ein Effekt, der als Attack zählt (`_alsEffekt`), ist schon gezählt.
@@ -256,7 +261,7 @@ module.exports = {
         // v1364: „as an additional Action" — als ausgefuehrte Aktion melden.
         if (!gs._spellCancelled) {
           await engine.zaehleAlsArt('attack', { pi, heroIdx, heroOwner: feld, name: bonusName, karte: true });   // W35a (Al, Frage 4): die Bonus-Attack zaehlt als gespielte Attack
-          await engine.meldeGussAlsAktion(pi, heroIdx, bonusName, { heroOwner: feld });
+          await engine.meldeGussAlsAktion(pi, heroIdx, bonusName, { heroOwner: feld, ohneMissionLadung: true });   // 14.12.2026: gratis, Niehts eigene Quelle zuerst — keine Mission-Ladung
         }
       } catch (err) {
         console.error(`[Engine] Nieht bonus Attack error for "${bonusName}":`, err.message);

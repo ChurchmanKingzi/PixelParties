@@ -216,6 +216,8 @@ module.exports = {
     if (kopieMoeglich) {
       // Eigenes „once per game"-Limit des Spiegel-Besitzers verbrauchen (★ 14.12.2026: über `effektGussVerbuchen`, damit auch Thalia die Kopie sieht).
       engine.effektGussVerbuchen(ownerIdx, sourceCard);
+      // ★ Spielgestalter 14.12.2026: die Kopie ist „an additional Action" — unter Mission of the Light Brigade (nur im eigenen Zug) verbraucht sie eine Ladung (`zusatzaktionVerbuchen`).
+      engine.zusatzaktionVerbuchen(ownerIdx);
     }
     if (kopieMoeglich) {
       // Synthesize the card as if it were in the user's hand attached to
