@@ -12410,6 +12410,8 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       const placeResult = room.engine.summonCreature(cardName, heroOwner, heroIdx, zoneSlot,
         charmedOwner != null ? { controller: pi } : {});
       if (!placeResult) {
+        // Tribut-Stempel dieser Beschwörung verwerfen — sie findet nicht statt (sonst läge er bis zur nächsten gleichnamigen Beschwörung).
+        room.engine.takeTributeSummonExtras(cardName, pi);
         // Place fizzled (full zone, etc.) — refund Hero pre-action cost.
         await room.engine.refundHeroActionCost(pi, heroIdx);
         _heroCostFinalized = true;
@@ -19629,6 +19631,8 @@ io.on('connection', (socket) => {
             c.owner === pi && c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === slot
           );
           if (!inst) continue;
+          // Helden-eigene Deutung einer im Editor gesetzten Support-Karte (Tushu: Normal Spell → Scroll Token).
+          { const _hs = loadCardEffect(gs.players[pi]?.heroes?.[hi]?.name); if (typeof _hs?.puzzleSupportKarte === 'function') _hs.puzzleSupportKarte(room.engine, inst); }
           // Explicitly stamp max HP from cards.json on every preset
           // creature so downstream readers (sacrifice thresholds, Alice's
           // damage, UI displays) see a populated value instead of

@@ -559,7 +559,8 @@ function PpFx63Leinwand({ geo, zoneEl }) {
     const BAY = window.PpFx57.BAY, C = FX.C;
     const ruhig = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     const shakeAn = !phone && !ruhig && !window.__ppFx63KeinShake;
-    const board = shakeAn ? document.querySelector('.board-center') : null;
+    const _bc = shakeAn ? document.querySelector('.board-center') : null;
+    const board = (_bc && window.ppFxBrettStil) ? { style: window.ppFxBrettStil(_bc) } : null;   // Kinder statt Kasten (app-fx-60 `ppFxBrettStil`, Befund 14.12.2026: Heldenfiguren sprangen beim Schütteln zur Seite)
     const wurzel = wurzelRef.current;
     const platz = tFig ? tFig.hp.platz : null;
     // ── Figur im Raster (Nächster-Nachbar, eine Zelle je Sprite-Pixel-Anteil), um die Fußlinie gestaucht und um (dx, dy) Zellen verschoben (wie app-fx-59/60/61) ──

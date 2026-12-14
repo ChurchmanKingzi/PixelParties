@@ -164,6 +164,7 @@ const ENTRIES = [
   'app-fx-93',
   'app-fx-94',
   'app-fx-95',          // Terror: Zähler-Plakette + Schreck beim Zählen
+  'app-fx-96',          // Zähler-Plaketten auf Brettkarten (Bunny Bombs, Pythia, Carris …) + Anstieg/Verbrauch
   'app-campaign',
   'app-academy',          // Pixel Academy (Story-Kampagne im iframe, public/academy/)
   'app-skilltest',        // Modus „Skill Test" (Lobby, Vorbereitung, Kampfanzeige)

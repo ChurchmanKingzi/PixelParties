@@ -62,11 +62,17 @@
 //  kein Fall entstehen, in dem die Kreatur schon tot
 //  ist und der Spieler die Zielwahl abbricht.
 //
-//  Sich selbst kann Green Dragoneer nicht opfern —
-//  `resolveSacrificeCost` nimmt die aktivierende Karte
-//  generell aus dem Kandidatenfeld (`selfId`). Die
-//  Aktivierungspruefung benutzt denselben Ausschluss,
-//  damit Gate und Bezahlung nie auseinanderlaufen.
+//  Spielgestalter 14.12.2026: Green Dragoneer DARF sich
+//  selbst opfern („a Creature you control" schliesst ihn
+//  ein) — nur nicht in dem Zug, in dem er beschworen
+//  wurde (dieselbe `turnPlayed`-Klausel wie fuer jedes
+//  andere Opfer). `resolveSacrificeCost` nimmt die
+//  aktivierende Karte sonst generell aus dem
+//  Kandidatenfeld (`selfId`); `selbstErlaubt` im Spec
+//  hebt das auf. Die Aktivierungspruefung fragt mit
+//  `selfId = null`, damit Gate und Bezahlung nie
+//  auseinanderlaufen. Opfert er sich selbst, trifft der
+//  Schaden trotzdem (Kosten bezahlt → Effekt loest auf).
 // ═══════════════════════════════════════════
 
 const { isDragoDeath, isDragoCreatureName } = require('./_drago-shared');
@@ -83,6 +89,7 @@ function makeSacrificeSpec(engine) {
     minCount: 1,
     maxCount: 1,
     filter: (c) => c?.inst?.turnPlayed !== turn,
+    selbstErlaubt: true,   // 14.12.2026: auch sich selbst (siehe Kopfkommentar)
     showFilteredAsIneligible: true,
     title: CARD_NAME,
     description: 'Sacrifice 1 of your Creatures that was not summoned this turn.',
@@ -152,7 +159,7 @@ module.exports = {
 
   canActivateCreatureEffect(ctx) {
     const engine = ctx._engine;
-    return engine.canSatisfySacrifice(ctx.cardOwner, makeSacrificeSpec(engine), ctx.card?.id);
+    return engine.canSatisfySacrifice(ctx.cardOwner, makeSacrificeSpec(engine), null);   // sich selbst eingeschlossen (14.12.2026)
   },
 
   async onCreatureEffect(ctx) {

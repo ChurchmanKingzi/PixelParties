@@ -56,6 +56,7 @@
 //  `aktion` = { art, cardName, heroIdx?, inst? } mit `art`:
 //    'karte'          Spell/Attack/Creature aus der Hand (Action Phase und
 //                     Zusatzaktionen), zusätzlich `cardType`, `zusatz` (bool)
+//                     und bei Zusatz-Beschwörungen `zoneSlot` (Zielplatz; besetzt = Tausch)
 //    'artefakt'       Artefakt aus der Hand (Main Phase)
 //    'kreaturEffekt'  aktiver Effekt einer eigenen Kreatur (`inst`)
 //    'heldEffekt'     Helden-Effekt (`heroIdx`)
@@ -77,6 +78,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-cute-phoenix'),
   require('./_leitplanke-elven-leader'),
   require('./_leitplanke-cosmic-observer'),
+  require('./_leitplanke-dark-deepsea-god'),
 ];
 
 let _abschalter = null;
