@@ -55,6 +55,6 @@ Still, fast wortlos; Baylee spricht mit den Händen.
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `baylee_dawn_fixed` → Logik in 93-talk-g2.js
 - `baylee_dawn_sat` → Logik in 93-talk-g2.js
-- `baylee_dawn_done` → `sleep` (täglich, „Schlafen und Aufwachen“), Logik in 93-talk-g2.js
+- `baylee_dawn_done` → `sleep` (täglich, „Schlafen und Aufwachen“), Logik in 71-q-eberhart.js, Logik in 93-talk-g2.js
 - weiß `baylee_1` („He gets up at half past four every morning because he never learned h…“) → Freetime baylee
 <!-- GEN:END -->
