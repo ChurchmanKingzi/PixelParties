@@ -3617,7 +3617,7 @@ class GameEngine {
       // Stempel erst NACH `beforeSummon`, und Karten, die sich dort selbst
       // platzieren, hatten ihre Eintritts-Hooks da laengst gefeuert.
       const _bsf = this._beforeSummonInFlight;
-      if (_bsf) this._pendingTributeSummon = { ..._bsf };
+      if (_bsf) this._tributStempeln(_bsf);
     }
     // Inline heap check every 50 hook invocations (was 500 — tightened
     // after overnight OOMs kept slipping through). setInterval-based
@@ -19486,14 +19486,50 @@ this._deathWatch = (this._deathWatchStack || []).length
    *   dann separat beschwoeren).
    */
   takeTributeSummonExtras(cardName, playerIdx, hookExtras = null) {
-    const pend = this._pendingTributeSummon;
-    // Immer verbrauchen, damit der Stempel nicht auf eine spaetere,
-    // unbeteiligte Beschwoerung durchschlaegt.
-    if (pend) delete this._pendingTributeSummon;
-    const paid = !!(hookExtras && hookExtras._tributePaid)
-      || !!(pend && pend.cardName === cardName
-            && pend.playerIdx === playerIdx && pend.turn === this.gs?.turn);
+    // ★ Fix 14.12.2026 (Rubin + Green Dragoneer): die Stempel liegen als
+    // LISTE vor, je Beschwoerung (Karte + Beschwoerer) einer. Frueher gab es
+    // nur EINEN Stempel, und JEDE Einloesung loeschte ihn — auch die einer
+    // ganz anderen Karte. Eine Beschwoerung, die WAEHREND der Kostenzahlung
+    // dazwischenkommt (das Opfer stirbt → Green Dragoneer setzt sich aus der
+    // Hand aufs Feld, `summonCreatureWithHooks` loest ein), fraß so den
+    // Stempel der Opfer-Beschwoerung (Black-Thorn Dragon), und Rubin feuerte
+    // nicht. Jetzt verbraucht eine Einloesung nur den eigenen Stempel;
+    // fremde bleiben fuer ihre Beschwoerung liegen.
+    const turn = this.gs?.turn;
+    const liste = (this._pendingTributeSummons || []).filter(s => s.turn === turn);
+    let paid = !!(hookExtras && hookExtras._tributePaid);
+    for (let i = liste.length - 1; i >= 0; i--) {
+      if (liste[i].cardName === cardName && liste[i].playerIdx === playerIdx) {
+        liste.splice(i, 1);
+        paid = true;
+        break;
+      }
+    }
+    if (liste.length > 0) this._pendingTributeSummons = liste;
+    else delete this._pendingTributeSummons;
     return paid ? { _tributePaid: true } : {};
+  }
+
+  /**
+   * Tribut-Stempel setzen (aus `runHooks` beim echten Opfer, solange eine
+   * Beschwoerung ihre Kosten zahlt). Ein Stempel je Karte + Beschwoerer:
+   * ein aelterer derselben Beschwoerung (Rest einer abgebrochenen) wird
+   * ersetzt, Stempel anderer Zuege verfallen.
+   */
+  _tributStempeln(frame) {
+    const turn = this.gs?.turn;
+    const liste = (this._pendingTributeSummons || [])
+      .filter(s => s.turn === turn && !(s.cardName === frame.cardName && s.playerIdx === frame.playerIdx));
+    liste.push({ cardName: frame.cardName, playerIdx: frame.playerIdx, turn: frame.turn });
+    this._pendingTributeSummons = liste;
+  }
+
+  /** Tribut-Stempel EINER Beschwoerung verwerfen (Kostenzahlung abgebrochen / Beschwoerung verworfen). */
+  _tributStempelVerwerfen(cardName, playerIdx) {
+    const liste = (this._pendingTributeSummons || [])
+      .filter(s => !(s.cardName === cardName && s.playerIdx === playerIdx));
+    if (liste.length > 0) this._pendingTributeSummons = liste;
+    else delete this._pendingTributeSummons;
   }
 
   /**
@@ -19589,8 +19625,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const res = await _pay.call(script, ctx);
         if (res === false) {
           delete this._tauschPlatz;
-          if (this._pendingTributeSummon && this._pendingTributeSummon.cardName === cardName
-              && this._pendingTributeSummon.playerIdx === playerIdx) delete this._pendingTributeSummon;
+          this._tributStempelVerwerfen(cardName, playerIdx);
           return false;
         }
         this._summonKostenBezahlt = { cardName, playerIdx, turn: this.gs?.turn, data: (res && typeof res === 'object') ? res : {}, tribut: this._tributLog?.n || 0 };
@@ -19732,8 +19767,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!k) return;
     delete this._summonKostenBezahlt;
     delete this._tauschPlatz;
-    const p = this._pendingTributeSummon;
-    if (p && p.cardName === k.cardName && p.playerIdx === k.playerIdx) delete this._pendingTributeSummon;
+    this._tributStempelVerwerfen(k.cardName, k.playerIdx);
   }
 
   async _runBeforeSummon(cardName, playerIdx, heroIdx, hookExtras = {}, reservedSlot = -1) {
@@ -19782,11 +19816,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const res = await script.beforeSummon(ctx);
       // Der Stempel wird beim OPFER gesetzt (siehe runHooks); wurde die
       // Beschwoerung anschliessend doch abgeblasen, gehoert er weg.
-      if (res === false && this._pendingTributeSummon
-          && this._pendingTributeSummon.cardName === cardName
-          && this._pendingTributeSummon.playerIdx === playerIdx) {
-        delete this._pendingTributeSummon;
-      }
+      if (res === false) this._tributStempelVerwerfen(cardName, playerIdx);
       return res !== false;
     } catch (err) {
       console.error(`[beforeSummon] ${cardName} threw:`, err.message);
