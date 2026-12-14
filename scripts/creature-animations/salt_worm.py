@@ -199,6 +199,11 @@ if __name__ == '__main__':
     assert (frames[0][PT:PT + sh, PL:PL + sw] == spr).all(), 'Frame 0 ist nicht das Original'
     L.pruefe(frames, quelle=spr)
     prev = sys.argv[sys.argv.index('--preview') + 1] if '--preview' in sys.argv else None
-    L.speichern(SLUG, KARTE, frames, MS, prev)
+    # Platzierung im Spiel: Mitte des Körpers unten am Boden (Zeilen 70–78, x 47–95 → Mitte 71,5), nicht die Bildmitte —
+    # sonst steht der Wurm zu weit rechts. anchorX gewinnt im Client vor faceX.
+    ys = range(70, 79)
+    fuss = [np.nonzero(spr[y, :, 3])[0] for y in ys]
+    mitte = (min(int(f.min()) for f in fuss) + max(int(f.max()) for f in fuss) + 1) / 2 + PL
+    L.speichern(SLUG, KARTE, frames, MS, prev, face_x=mitte, extra={'anchorX': mitte})
     if prev:
         L.streifen(prev + '/' + SLUG + '-strip.png', frames, spalten=8, scale=3)
