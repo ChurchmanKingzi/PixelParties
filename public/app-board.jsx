@@ -7035,6 +7035,10 @@ function GatheringStormOverlay() {
 // lightning flicker every few seconds. Lighter on the atmospheric tint
 // than Acid Rain since Tempeste isn't supposed to be a hostile area
 // effect — it's the host's chosen burden, ambient and ominous.
+//
+// Seit 14.12.2026 nur noch Rückfall (`window.__ppFxAlt`): gezeichnet wird `PpFx41Regen` (app-fx-41, Pixelart-Leinwand). Der Vollflächen-Schleier
+// und das radiale Wetterleuchten sind hier entfernt — als Inline-Verlauf an einem `inset: 0`-Element ohne px-Maß machte pixel-hart.js
+// (`setzen` → `pxHintergrund`) daraus ein 32 × 32-Pixelbild, gestreckt aufs ganze Brett: ein grobes dunkles Schachbrett über allem.
 function TempesteRainOverlay() {
   const drops = useMemo(() => Array.from({ length: ppFxN(130) }, () => ({
     left: Math.random() * 100,
@@ -7051,31 +7055,11 @@ function TempesteRainOverlay() {
     dur: 0.5 + Math.random() * 0.4,
     size: 5 + Math.random() * 9,
   })), []);
-  // Sporadic lightning flickers behind the rain — re-keyed via interval.
-  const [flickerSerial, setFlickerSerial] = useState(0);
-  useEffect(() => {
-    let cancelled = false;
-    const fire = () => {
-      if (cancelled) return;
-      setFlickerSerial(s => s + 1);
-      setTimeout(fire, 3500 + Math.random() * 4500);
-    };
-    const initial = setTimeout(fire, 1200 + Math.random() * 2000);
-    return () => { cancelled = true; clearTimeout(initial); };
-  }, []);
   return (
     <div className="tempeste-rain-overlay" style={{
       position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 178,
       overflow: 'hidden',
-      background: 'linear-gradient(180deg, rgba(26,26,46,0.18) 0%, rgba(26,26,46,0.30) 100%)',
     }}>
-      {/* Background lightning flicker — full-overlay desaturated flash. */}
-      <div key={'tflk' + flickerSerial} style={{
-        position: 'absolute', inset: 0,
-        background: 'radial-gradient(ellipse at 50% 30%, rgba(229,237,250,0.45) 0%, rgba(155,163,202,0.18) 35%, transparent 70%)',
-        opacity: 0,
-        animation: 'tempesteFlicker 700ms ease-out forwards',
-      }} />
       {drops.map((d, i) => (
         <span key={'td'+i} style={{
           position: 'absolute',
@@ -7108,13 +7092,6 @@ function TempesteRainOverlay() {
           0%   { opacity: 0; transform: scale(0.3); }
           35%  { opacity: 1; transform: scale(1); }
           100% { opacity: 0; transform: scale(1.6); }
-        }
-        @keyframes tempesteFlicker {
-          0%   { opacity: 0; }
-          15%  { opacity: 0.85; }
-          30%  { opacity: 0.4;  }
-          45%  { opacity: 0.95; }
-          100% { opacity: 0; }
         }
       `}</style>
     </div>
@@ -61762,7 +61739,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 }
                 return false;
               });
-              return hasTempeste ? <TempesteRainOverlay /> : null;
+              // Pixelart-Leinwand (app-fx-41, `PpFx41Regen`); die alte DOM-Fassung bleibt Rückfall für `__ppFxAlt`.
+              return hasTempeste ? (window.PpFx41Regen && !window.__ppFxAlt ? <window.PpFx41Regen /> : <TempesteRainOverlay />) : null;
             })()}
             <div className="board-plane">
             <FoilBrettContext.Provider value={true}>
