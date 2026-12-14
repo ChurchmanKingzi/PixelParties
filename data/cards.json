@@ -18268,6 +18268,24 @@
     "startingAbility2": ""
   },
   {
+    "name": "Salt Ray",
+    "cardType": "Creature",
+    "subtype": "Normal",
+    "level": 1,
+    "hp": 50,
+    "atk": null,
+    "cost": null,
+    "effect": "Whenever this Creature takes damage and is not defeated by it, you may immediately summon a Creature from your hand as an additional Action, but deal 80 damage to it and negate any effects that would trigger when that Creature is defeated.",
+    "archetype": "Salt",
+    "setID": "PP MBS1",
+    "banned": "",
+    "skilltestLegal": true,
+    "spellSchool1": "Decay Magic",
+    "spellSchool2": "Summoning Magic",
+    "startingAbility1": "",
+    "startingAbility2": ""
+  },
+  {
     "name": "Salt Shark",
     "cardType": "Creature",
     "subtype": "Normal",

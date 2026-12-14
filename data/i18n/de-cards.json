@@ -4852,6 +4852,10 @@
 "name": "Salzgreifer",
 "effect": "Immer wenn diese Kreatur Schaden erleidet und dadurch nicht besiegt wird, darfst du ein Ziel wählen und es für einen Zug betäuben."
 },
+"Salt Ray": {
+"name": "Salzrochen",
+"effect": "Immer wenn diese Kreatur Schaden erleidet und dadurch nicht besiegt wird, darfst du sofort eine Kreatur aus deiner Hand als zusätzliche Aktion beschwören, fügst ihr aber 80 Schaden zu und negierst alle Effekte, die ausgelöst würden, wenn diese Kreatur besiegt wird."
+},
 "Salt Shark": {
 "name": "Salzhai",
 "effect": "Immer wenn diese Kreatur Schaden erleidet und dadurch nicht besiegt wird, wähle ein beliebiges Ziel auf dem Brett. Ist es ein Held, füge ihm 100 Schaden zu. Ist es eine Kreatur, füge ihr Schaden in Höhe ihrer aktuellen HP minus 1 zu."
@@ -6354,6 +6358,7 @@
 "Sacred Cattle": "n",
 "Saint Nicolas": "m",
 "Salt Grappler": "m",
+"Salt Ray": "m",
 "Salt Shark": "m",
 "Salt Worm": "m",
 "Sandy Blob": "m",

@@ -60,6 +60,7 @@ function istDauerwirkung(c) {
 /** Wall: Soll der EIGENE Todes-Zuhörer dieser Creature entfallen? (`tod` = `hookCtx.creature` des `onCreatureDeath`.) */
 function wallSperrtTod(engine, c, tod) {
   if (!tod || tod.instId == null || tod.instId !== c.id) return false;
+  if (c._todEffekteGesperrt) return true;   // Salt Ray: „negate any effects that would trigger when that Creature is defeated"
   return aktiv(engine, WALL, tod.controller ?? kontrolleur(c));
 }
 
@@ -77,6 +78,7 @@ async function moatTodEinsatz(engine, tod) {
   if (!aktiv(engine, MOAT, pi)) return;
   const inst = engine.cardInstances.find(c => c.id === tod.instId);
   if (!inst || !engine._istKreaturenInstanz(inst) || typeof inst.getHook !== 'function' || !inst.getHook('onPlay') || istDauerwirkung(inst)) return;
+  if (inst._todEffekteGesperrt) return;   // Salt Ray: Todes-Effekte negiert (auch der verschobene Einsatz)
   if (aktiv(engine, WALL, pi)) {
     engine.log('jungle_wall_negated', { card: inst.name, player: engine.gs.players[pi]?.username });
     return;
