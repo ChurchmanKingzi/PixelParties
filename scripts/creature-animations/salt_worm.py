@@ -13,12 +13,13 @@ Was ist was (x/y im Sprite):
   A1 (19–40, 4–14) und A2 (42–63, 14–24) liegen quer, A3 (62–73, 28–49) und A4 (71–82, 56–77) stehen hochkant.
 * Körper: hellgraue Salzkruste (176…219 grau) mit dunklem Rand; der Fuß unten (ab y ≈ 70) steckt im Boden.
 
-Ablauf (48 Frames à 90 ms; Frame 0 = Original):
-* Körper bewegt sich: der vordere, waagerechte Teil (Spalten links von x 42) hebt und senkt sich, je weiter vorn desto mehr (Maul bis 3 px,
+Ablauf (64 Frames à 90 ms = 5,8 s; Frame 0 = Original):
+* Körper bewegt sich langsam und schwer (eine einzige Welle je Loop, 5,8 s): der vordere, waagerechte Teil (Spalten links von x 42) hebt und senkt sich, je weiter vorn desto mehr (Maul bis 3 px,
   L.spalten_welle mit Wellenlauf); der aufrechte Rumpf wiegt sich seitlich (Zeilenversatz, am Boden 0, oben bis 2 px, benachbarte
   Zeilen höchstens 1 px Unterschied), der obere Bogen schwingt dabei als Ganzes mit.
-* Maul geht zu und auf (unabhängig von den Augen): obere und untere Maulhälfte schieben sich wie Kiefer bis 4 px aufeinander zu,
-  die Zahnreihen greifen in der Mitte ineinander; frei werdende Stellen am Rand füllt die dunkle Lippe. Danach öffnet es sich wieder.
+* Maul geht zu und auf (unabhängig von den Augen): es schließt sich von allen vier Seiten — die vier Maulviertel (diagonal getrennt)
+  rücken wie vier Kiefer bis 3 px zur Mitte, die Zähne greifen ineinander; frei werdende Stellen am Rand füllt die dunkle Lippe.
+  Danach öffnet es sich wieder.
 * Augen schließen sich unabhängig voneinander: die Lider (Hautfarbe der Umgebung) schieben sich quer zur Längsachse der Raute zu,
   ihre Kante ist eine dunkle Linie; geschlossen bleibt ein 1-px-Schlitz in der Längsachse, der Rautenumriss bleibt stehen.
 """
@@ -29,7 +30,7 @@ import numpy as np
 
 import anim_lib as L
 
-N, MS = 48, 90
+N, MS = 64, 90
 SLUG, KARTE = 'salt-worm', 'Salt Worm'
 spr = L.lade(SLUG)
 spr[spr[..., 3] > 0, 3] = 255                        # ein Pixel (14,27) hat Alpha 127 → voll deckend (nur 0/255)
@@ -103,7 +104,7 @@ class Auge:
 
 AUGEN = {k: Auge(b) for k, b in AUGEN_BOX.items()}
 LID = [0.5, 1, 1, 1, 0.5]                              # Zuklappen in 5 Frames (Lid halb, zu, zu, zu, halb)
-BLINZELN = {'A1': [6, 30], 'A2': [17], 'A3': [24, 41], 'A4': [11, 35]}
+BLINZELN = {'A1': [8, 40], 'A2': [22], 'A3': [32, 55], 'A4': [14, 47]}
 
 
 def lid(name, i):
@@ -124,25 +125,34 @@ MR = max(math.hypot(x - MC[0], y - MC[1]) for y, x in zip(*np.nonzero(maul))) + 
 LIPPE = (38, 38, 38)
 
 
+def sektor(x, y):
+    """Viertel des Mauls (diagonal getrennt): Richtung, in die dieses Viertel beim Schließen rückt."""
+    dx, dy = x - MC[0], y - MC[1]
+    if abs(dy) >= abs(dx):
+        return (0, 1) if dy < 0 else (0, -1)
+    return (1, 0) if dx < 0 else (-1, 0)
+
+
 def maul_zu(a, k):
-    """k = 0 offen; k px: obere Maulhälfte rückt k px nach unten, untere k px nach oben (die Zähne greifen in der Mitte ineinander).
-    Was oben/unten frei wird, füllt die dunkle Lippe (38,38,38); was über die Mitte hinausgeschoben würde, verschwindet dahinter."""
+    """k = 0 offen; k px: alle vier Maulviertel (oben, unten, links, rechts) rücken k px zur Mitte, die Zähne greifen ineinander
+    (Nähte entlang der Diagonalen). Was am Rand frei wird, füllt die dunkle Lippe (38,38,38); was über die Naht ins Nachbarviertel
+    geschoben würde, verschwindet dahinter."""
     if k <= 0:
         return
     src = a.copy()
     for y, x in zip(*np.nonzero(maul)):
-        sy = y - k if y < MC[1] else y + k
-        oben = y < MC[1]
-        if 0 <= sy < sh and maul[sy, x] and ((sy < MC[1]) == oben):
-            a[y, x] = src[sy, x]
+        r = sektor(x, y)
+        sx, sy = x - k * r[0], y - k * r[1]
+        if 0 <= sx < sw and 0 <= sy < sh and maul[sy, sx] and sektor(sx, sy) == r:
+            a[y, x] = src[sy, sx]
         else:
             a[y, x] = (*LIPPE, 255)
 
 
 def maul_g(i):
-    """Maul schließt sich langsam (ab Frame 26), bleibt kurz zu und geht wieder auf (bis Frame 40)."""
-    t = (i - 26) % N
-    kurve = [1, 1, 2, 2, 3, 4, 4, 4, 4, 3, 2, 2, 1, 1]
+    """Maul schließt sich langsam (ab Frame 30), bleibt kurz zu und geht wieder auf (bis Frame 48)."""
+    t = (i - 30) % N
+    kurve = [1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 1, 1]
     return kurve[t] if t < len(kurve) else 0
 
 
@@ -156,7 +166,7 @@ def rumpf_dx(i, y):
         return 0.0
     yb = max(y, Y_BOGEN)
     f = (Y_BODEN - yb) / (Y_BODEN - Y_BOGEN)
-    return 2.2 * f ** 1.4 * math.sin(L.sinus(i, N / 2, -0.06 * (Y_BODEN - yb)))
+    return 2.2 * f ** 1.4 * math.sin(L.sinus(i, N, -0.06 * (Y_BODEN - yb)))
 
 
 def frame(i):
@@ -168,7 +178,7 @@ def frame(i):
     if i:
         arm = f.copy(); arm[:, PL + ARM_X:] = 0
         rest = f.copy(); rest[:, :PL + ARM_X] = 0
-        arm = L.spalten_welle(arm, PL + ARM_X, 3.0, L.sinus(i, N / 2, 0.8), potenz=1.3, nur_rechts=False, lauf=1.0)
+        arm = L.spalten_welle(arm, PL + ARM_X, 3.0, L.sinus(i, N, 0.8), potenz=1.3, nur_rechts=False, lauf=1.0)
         f = L.zusammen(H, W, [(rest, 0, 0), (arm, 0, 0)])
         g = L.leer(H, W)
         prev = None
