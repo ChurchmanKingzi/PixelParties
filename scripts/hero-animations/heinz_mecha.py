@@ -26,9 +26,10 @@ Ablauf (48 Frames à 70 ms = 3,4 s; Frame 0 = Original):
 * Bohrer dreht sich: die Streifen jeder Bohrerzeile laufen 1 px je Frame zur Seite (Drehung).
 * Brust: die roten Elemente leuchten pulsierend auf (dunkel → rot → hell); über das Gold läuft zweimal je Loop ein schräger Glanz.
 * Laserkanone: zweimal je Loop lädt sie auf (Mündung glüht von innen rot, die Lichter am Lauf blinken) und feuert einen dicken roten
-  Laserstrahl (weißlicher Kern, rote Ränder) schräg nach unten aus der Mündung, dazu viele Funken-Partikel; der Strahl wird danach dünner
+  Laserstrahl (weißlicher Kern, rote Ränder) schräg nach unten — er beginnt IN der Mündungsscheibe (Strahl und Rohr hängen zusammen), dazu viele Funken-Partikel; der Strahl wird danach dünner
   und verlischt, die Funken fliegen weiter und vergehen.
-* Armwaffe: zweimal je Loop (zeitversetzt zum Laser) eine Salve aus drei Kugeln mit Mündungsfeuer nach rechts.
+* Armwaffe: zweimal je Loop (zeitversetzt zum Laser) eine Salve aus drei Kugeln mit Mündungsfeuer, schräg nach rechts oben —
+  genau in Laufrichtung der Waffe (1 : −0,36, aus ihrem Umriss gemessen).
 Partikel/Kugeln/Strahl liegen nie auf der Figur (dort werden sie nicht gezeichnet).
 """
 import math
@@ -195,9 +196,14 @@ def flammen(i, steigt):
     return f
 
 
-def setze(out, x, y, c):
-    if 1 <= x < W - 1 and 1 <= y < H - 1 and not out[y, x, 3]:
-        out[y, x] = c
+def setze(out, x, y, c, ueber=None):
+    """Pixel nur auf freien Hintergrund setzen; `ueber` = (x0, y0, x1, y1) Leinwand-Rechteck, in dem auch die Figur übermalt wird
+    (Mündung: der Strahl kommt AUS dem Rohr)."""
+    if not (1 <= x < W - 1 and 1 <= y < H - 1):
+        return
+    if out[y, x, 3] and not (ueber and ueber[0] <= x <= ueber[2] and ueber[1] <= y <= ueber[3]):
+        return
+    out[y, x] = c
 
 
 def laser(out, i, oy):
@@ -205,7 +211,8 @@ def laser(out, i, oy):
     if t is None or t < 4:
         return
     t -= 4                                                 # 0 … 13
-    ox, oyy = PL + 12.5, PT + oy + 60.5                    # unter der Mündung
+    ox, oyy = PL + 12.5, PT + oy + 57.0                    # Mitte der Mündungsscheibe: Strahl kommt aus dem Rohr
+    muendung = (PL + 8, PT + oy + 54, PL + 17, PT + oy + 61)
     dxv, dyv = -0.27, 1.0
     nrm = math.hypot(dxv, dyv)
     dxv, dyv = dxv / nrm, dyv / nrm
@@ -219,7 +226,7 @@ def laser(out, i, oy):
                 vx, vy = xx - ox, yy - oyy
                 s = vx * dxv + vy * dyv
                 q = abs(vx * nx + vy * ny)
-                if -0.5 <= s <= laenge and q <= breite:
+                if -0.5 <= s <= laenge + 3 and q <= breite:
                     # dicker ROTER Strahl: schmaler heller Kern, breiter roter Leib, dunkelroter Rand
                     if q <= 0.6 and breite > 2:
                         c = WEISS
@@ -229,9 +236,9 @@ def laser(out, i, oy):
                         c = ROT_H
                     else:
                         c = F_ROT
-                    if s > laenge - 2 and q > breite - 1.2:
+                    if s > laenge + 1 and q > breite - 1.2:
                         c = F_ROT
-                    setze(out, xx, yy, c)
+                    setze(out, xx, yy, c, ueber=muendung if q <= min(breite, 3.6) else None)
     # Funken: entstehen am Strahl und an der Mündung, fliegen quer weg, vergehen
     for k in range(60):
         geburt = k % 10
@@ -247,21 +254,26 @@ def laser(out, i, oy):
         setze(out, int(round(px)), int(round(py)), c)
 
 
+KUGEL_DIR = (1.0, -0.36)                                 # Richtung der Armwaffe (schräg rechts oben, aus ihrem Umriss gemessen)
+
+
 def kugeln(out, i, oy):
+    n = math.hypot(*KUGEL_DIR)
+    dx_, dy_ = KUGEL_DIR[0] / n, KUGEL_DIR[1] / n
+    mx, my = PL + 79.0, PT + oy + 15.0                     # vor der Mündung
     for s in BULLETS:
-        for k, start in enumerate((s, s + 3, s + 6)):
+        for start in (s, s + 3, s + 6):
             t = i - start
             if t < 0 or t > 5:
                 continue
-            mx, my = PL + 79, PT + oy + 15
-            if t == 0:                                     # Mündungsfeuer
-                for dx, dy, c in ((0, 0, WEISS), (1, 0, F_KERN), (2, 0, F_GELB), (0, -1, F_GELB), (0, 1, F_GELB), (1, -1, F_ORANGE), (1, 1, F_ORANGE)):
-                    setze(out, mx + dx, my + dy, c)
+            if t == 0:                                     # Mündungsfeuer, entlang der Laufrichtung
+                for a, q, c in ((0, 0, WEISS), (1, 0, F_KERN), (2, 0, F_GELB), (3, 0, F_ORANGE), (0.5, 1, F_GELB), (0.5, -1, F_GELB),
+                                (1.5, 1, F_ORANGE), (1.5, -1, F_ORANGE)):
+                    setze(out, int(round(mx + dx_ * a - dy_ * q)), int(round(my + dy_ * a + dx_ * q)), c)
             else:
-                x = mx + 2 + 4 * (t - 1)
-                y = my + (k - 1) * 0                       # gerade Bahn
-                for dx, c in ((-1, F_ROT), (0, F_ORANGE), (1, F_GELB), (2, F_KERN), (3, WEISS)):
-                    setze(out, x + dx, y, c)
+                a0 = 2 + 5 * (t - 1)                       # 5 px je Frame
+                for a, c in ((-1, F_ROT), (0, F_ORANGE), (1, F_GELB), (2, F_KERN), (3, WEISS)):
+                    setze(out, int(round(mx + dx_ * (a0 + a))), int(round(my + dy_ * (a0 + a))), c)
 
 
 def frame(i):
