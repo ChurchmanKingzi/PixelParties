@@ -32,8 +32,8 @@ D2("gideon",  "bonfire_pit", ["commons", 55, 32], null, "Sieger der Wertung, Ruh
 D2("eberhart","bonfire_pit", ["commons", 57, 31], loop([[57, 31], [57, 34], [53, 34], [53, 31]], { speed: 20 }), "Inyas Team, Spaziergang am Feuer");
 D2("noor",    "bonfire_pit", ["commons", 53, 34], null, "Gideons Team");
 // Strand der Commons
-D2("victoria","commons_beach", ["commons", 28, 24], null, "Rowans Team, nüchterne Nachbesprechung");
-D2("ashton",  "commons_beach", ["commons", 31, 24], null, "Rowans Team, Brief an Clemmie");
+D2("victoria","commons_beach", ["commons", 28, 24], null, "Team der Herrings, nüchterne Nachbesprechung");
+D2("ashton",  "commons_beach", ["commons", 31, 24], null, "Team der Herrings, Brief an Clemmie");
 D2("maisie",  "commons_beach", ["commons", 30, 25], null, "Werkbank, Dmitri und Junho");
 D2("junho",   "commons_beach", ["commons", 32, 26], null, "Maisies Team");
 D2("branden", "commons_beach", ["commons", 37, 27], null, "zählt Fehlversuche anders");
