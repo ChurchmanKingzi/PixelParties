@@ -11305,6 +11305,28 @@ Action ausgelöst wird. […] Ist die erste oder zweite Action der Action Phase 
   erklärt `freiwilligeZusatzaktion: true` und setzt bei „Ja" `gs._spellFreeAction`; `engine.freiwilligeZusatzaktionGewaehlt(cardName)` lässt dann das Spiel als Zusatzaktion
   zählen und die Hauptaktion unverbraucht (doPlaySpell, `_castSpellImmediately`, `_resolveImmediateActionPick`); bei „Nein" zahlt die Hauptaktion. Heute nur Fire Bolts —
   Archer, Archer of Teocuilatl, Board of Kings, Blue-Ice Dragon & Co. überspringen ihre Wahl noch (`spielNimmtHauptaktion` bzw. „nicht inhärent"), Rückfrage beim Spielgestalter.
+  **★ Wann das Angebot erscheinen darf: `engine.zusatzaktionAngebotOffen(pi, heroIdx, cardName, opts?)`** (Spielgestalter 14.12.2026, Fire Bolts: „In beiden Fällen darf
+  der 200er-Weg nicht möglich sein und der 50-Recoil-Weg wird angeboten — Fire Bolts kann sich dort nicht selbst als additional casten, es wird von einem anderen Effekt
+  gecastet."). Das EINE Prädikat für jede Karte mit so einer freiwilligen Wahl — Zauber und Kreaturen, Hand-, Sofort- und Effektweg gleich; im `onPlay`/`beforeSummon`:
+  ```js
+  if (engine.zusatzaktionAngebotOffen(pi, heroIdx, CARD_NAME)) { /* Frage; bei „Ja": gs._spellFreeAction = true (Spell) bzw. gs._summonModeUpgradedToInherent = pi (Creature) */ }
+  else { /* nur der normale Weg, keine Frage */ }
+  ```
+  true nur, wenn (1) die normale Hauptaktion des Helden das laufende Spiel bezahlt — der Stempel `engine.spielBezahlung(pi, cardName)` hat `quelle: 'haupt'` (nicht
+  `'gewaehrung'`: enge Gewährung, Mission-Ladung, Zweitaktions-Zuschlag von Zhigao/Duigno …; nicht `'bonus'`: Torchure/Clausss/Karian; nicht `'inhaerent'`, `'platzieren'`,
+  `'reaktion'`, `'effekt'`: Coffee, Chaos Magic, jeder `_castSpellImmediately`/`summonCreatureWithHooks`), (2) keine passende enge Gewährung zuerst zahlt, (3) weder Duigno
+  (`additionalActionsLocked`, auch vorläufig) noch Mission of the Light Brigade sperrt (`zusatzaktionAngebotGesperrt` — Mission auch mit Ladungen: die Karte würde sich
+  sonst selbst eine Zusatzaktion schenken). Ohne Stempel für die Karte: false; `{ vorschau: true }` fragt vor dem Spiel („stünde jetzt die Hauptaktion offen?").
+  Den Stempel setzen server.js (`doPlaySpell`, `doPlayCreature`) und die Effektwege mit `engine.spielBezahlungSetzen(pi, cardName, quelle, { mission })` (gibt die
+  Rücknahme zurück, im `finally` rufen). Eine eigene Bedingung der Karte, unter der sie OHNE Wahl eine Zusatzaktion ist (Fire Bolts in der Main Phase mit Bedingung:
+  `spielBezahlung(…).quelle === 'inhaerent' && !….mission`), prüft das Skript davor selbst.
+* **★ Gewährungen zuerst** (Spielgestalter 14.12.2026: „Zusatzaktionen sind oft beschränkt — nimm die spezifischste zuerst"): steht in der Action Phase die Hauptaktion
+  noch offen und passt eine ENGE Gewährung (nur bestimmte Karten, Kartentypen oder Helden), zahlt sie VOR der Hauptaktion; unter mehreren die engste.
+  `engine.zusatzaktionEnge(typeId|config)`: Kartenfilter 2, je fehlendem Kartentyp (Creature/Spell/Attack) 1, Heldenbindung 1; 0 = nicht enger (Mission,
+  Zweitaktions-Zuschläge, Typen für alle Kategorien ohne Filter; ausdrücklich: `engerAlsHauptaktion: false` bzw. eine Zahl in `registerAdditionalActionType`).
+  `engine.engeZusatzaktionFuer(pi, cardName, heroIdx, heroOwner?, { anbieterId? })` → `{ typeId, anbieterId, enge }` (server.js `doPlaySpell`/`doPlayCreature`);
+  `findAdditionalActionForCard` liefert jetzt den engsten Geber. `getAdditionalActions` sortiert nach Enge und markiert `vorHauptaktion` — der Client bietet bei offener
+  Hauptaktion nur diese an (Wahl bleibt beim Spieler: gewählter Geber `additionalActionProvider`). Weite Quellen zahlen nie vor der Hauptaktion.
 * **★ „place" ist keine Aktion** (Spielgestalter 14.12.2026: „Nur Effekte, die ausdrücklich "place" sagen, gelten NICHT als verbrauchte Action."):
   Effekt-Platzierungen (`actionPlaceCreature`, `placeFromPile` …) laufen ohnehin an allen Toren vorbei. Für ein HANDSPIEL, das ein Place ist, markiert
   das Skript `inherentIstPlatzieren: true` (500 Piranhas) bzw. die gemeinsame `inherentAction`-Funktion `fn.platzieren = true` (Deepsea-Tauschplatz);
@@ -11316,6 +11338,12 @@ Action ausgelöst wird. […] Ist die erste oder zweite Action der Action Phase 
   kein `_actionsPlayedThisTurn` (The Master's Key, Mission of the Light Brigade), kein Bleed (`_bleedTriggersForAction`), keine Aktionsfolge; doPlayCreature zählt auch
   `hero._actionsThisTurn` (Friedhelm, Sol Rym) nicht. Stattdessen meldet die Engine `onCreaturePlaceResolved` (gleiche Nutzlast ohne Aktionsfelder) für Karten, die auf
   „places a Creature" hören (Madame Guillotine).
+  **Keine Helden-Aktion** (Spielgestalter 14.12.2026): ein Place wird von keinem Hero ausgeführt — kein Tor und keine Steuer, die an einer Helden-Aktion hängt, gilt dafür.
+  Erkannt an EINER Stelle, `engine.spielIstPlatzieren(pi, heroIdx, cardData, { zoneSlot })`; alle Helden-Tore an EINER Stelle, `engine.heldAktionGesperrt(pi, heroOwner,
+  heroIdx)` (Kent/Chalice, Ghuanjuns Kombo, Sol Rym/Friedhelm, Treasure Hunter's Backpack, Divine Gift of Skill, Plant Golem, Saint Nicolas) — eine neue Helden-Sperre
+  gehört dorthin. `validateActionPlay` überspringt sie (und Berserk) für einen Place und meldet `istPlatzieren`; `doPlayCreature` verlangt dann keine
+  `payHeroActionCost` (Saint Nicolas' Potion). `canPlayCard` von Held/Ausrüstung bekommt `herkunft.platzieren`; `canHeroSummon(…, { platzieren: true })` übergeht
+  Frost/Betäubung/Netz/Fessel und Berserk.
 * **Wächter:** `test/zusatzaktion-tore.test.js` (Engine-Prüfungen + statischer Scan der Kartenskripte mit kommentierter Ausnahmeliste).
 
 

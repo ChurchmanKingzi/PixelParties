@@ -259,6 +259,83 @@ test('„place" ist keine Aktion: 500 Piranhas und Deepsea-Tauschplatz', async (
   assert.ok(eligibleSummonZones(g.e, 0, 'Nimble Monkee', { platzieren: true }).length > 0, 'als Place angeboten');
 });
 
+test('„place" ist nie eine Helden-Aktion: jedes Helden-Tor lässt den Place durch, eine normale Beschwörung nicht', () => {
+  // Spielgestalter 14.12.2026: alle Tore und Steuern, die an „ein Hero führt eine Action aus" hängen, gelten für ein Place nicht (eine Stelle: `heldAktionGesperrt`).
+  const sperren = {
+    'Saint Nicolas ohne Potion': (t) => { t.ps.heroes[1].name = 'Saint Nicolas'; },
+    'Plant Golem': (t) => { t.ps.supportZones[1][2] = ['Plant Golem']; t.e._trackCard('Plant Golem', 0, 'support', 1, 2); },
+    'Divine Gift of Skill': (t) => { t.ps.heroes[1]._skillLockTurn = t.gs.turn; },
+    'Friedhelm/Sol Rym': (t) => { t.ps.heroes[1]._maxActionsPerTurn = 1; t.ps.heroes[1]._actionsThisTurn = 1; },
+    "Treasure Hunter's Backpack": (t) => { t.ps.heroes[1]._actionLockedTurn = t.gs.turn; },
+    'Kent/Chalice': (t) => { t.ps._playerActionLockedTurn = t.gs.turn; },
+    'Berserk': (t) => { t.ps.heroes[1].statuses.berserked = { duration: 1 }; },
+  };
+  for (const [name, setzen] of Object.entries(sperren)) {
+    const t = neu();
+    t.ps.hand = ['500 Piranhas in a Monster Suit', 'Nimble Monkee'];
+    t.ps.abilityZones[1] = [['Summoning Magic'], [], []];
+    t.gs.players[1].supportZones[0][0] = ['Nimble Monkee'];
+    t.e._trackCard('Nimble Monkee', 1, 'support', 0, 0);
+    assert.ok(t.e.validateActionPlay(0, 'Nimble Monkee', 1, 1, ['Creature'], { zoneSlot: 0 }), `${name}: ohne Sperre beschwörbar`);
+    setzen(t);
+    const platz = t.e.validateActionPlay(0, '500 Piranhas in a Monster Suit', 0, 1, ['Creature'], { zoneSlot: 0 });
+    assert.equal(platz?.istPlatzieren, true, `${name}: der Place geht durch`);
+    assert.equal(t.e.validateActionPlay(0, 'Nimble Monkee', 1, 1, ['Creature'], { zoneSlot: 0 }), null, `${name}: die Beschwörung bleibt gesperrt`);
+    if (name !== 'Berserk') assert.equal(t.e.heldAktionGesperrt(0, 0, 1), true, `${name}: Helden-Tor`);
+    const liste = t.e.getHeroPlayableCards(0)?.own?.[1] || [];
+    assert.ok(liste.includes('500 Piranhas in a Monster Suit') && !liste.includes('Nimble Monkee'), `${name}: Spielbarkeitsliste ${JSON.stringify(liste)}`);
+  }
+  assert.equal(require('../cards/effects/saint-nicolas').canPlayCard({ players: [{ hand: [], heroes: [{ name: 'Saint Nicolas' }] }] }, 0, 0, {}, null, { platzieren: true }), true, 'Saint Nicolas: kein Potion-Tor für einen Place');
+});
+
+test('Gewährungen zuerst: Enge der Geber und Reihenfolge', () => {
+  // Spielgestalter 14.12.2026: in der Action Phase zahlt eine passende enge Gewährung VOR der Hauptaktion, unter mehreren die engste.
+  const t = neu();
+  t.e.registerAdditionalActionType('zt_weit', { allowedCategories: ['creature', 'spell', 'attack'] });
+  t.e.registerAdditionalActionType('zt_kreatur', { allowedCategories: ['creature'] });
+  t.e.registerAdditionalActionType('zt_monkee', { allowedCategories: ['creature'], heroRestricted: true, filter: (cd) => cd?.name === 'Nimble Monkee' });
+  t.e.registerAdditionalActionType('zt_zweite', { isSecondActionGrant: true, allowedCategories: ['creature', 'spell', 'attack'], filter: () => true });
+  assert.equal(t.e.zusatzaktionEnge('zt_weit'), 0, 'kein Typ ausgeschlossen');
+  assert.equal(t.e.zusatzaktionEnge('zt_kreatur'), 2);
+  assert.equal(t.e.zusatzaktionEnge('zt_monkee'), 5);
+  assert.equal(t.e.zusatzaktionEnge('zt_zweite'), 0, 'Zweitaktions-Zuschlag ist nie enger');
+  assert.equal(t.e.zusatzaktionEnge('mission_light_brigade'), 0, 'Mission ist nie enger');
+  assert.equal(t.e.zusatzaktionEnge({ engerAlsHauptaktion: false, filter: () => true }), 0, 'ausdrücklich');
+  const geber = {};
+  for (const [typ, zone] of [['zt_weit', 0], ['zt_kreatur', 1], ['zt_monkee', 2]]) {
+    geber[typ] = t.e._trackCard('Nimble Monkee', 0, 'support', 1, zone);
+    t.e.grantAdditionalAction(geber[typ], typ);
+  }
+  assert.equal(t.e.findAdditionalActionForCard(0, 'Nimble Monkee', 1), 'zt_monkee', 'die engste zuerst');
+  assert.deepEqual(t.e.engeZusatzaktionFuer(0, 'Nimble Monkee', 1), { typeId: 'zt_monkee', anbieterId: geber.zt_monkee.id, enge: 5 });
+  assert.equal(t.e.engeZusatzaktionFuer(0, 'Nimble Monkee', 0)?.typeId, 'zt_kreatur', 'heldengebunden: anderer Held → nächstengste');
+  assert.equal(t.e.engeZusatzaktionFuer(0, 'Nimble Monkee', 1, 0, { anbieterId: geber.zt_weit.id }), null, 'die weite Gewährung zahlt nie vor der Hauptaktion');
+  assert.equal(t.e.findAdditionalActionForCard(0, 'Nimble Monkee', 1, 0, { anbieterId: geber.zt_weit.id }), 'zt_weit', 'Wahl des Spielers bleibt');
+  const liste = t.e.getAdditionalActions(0);
+  assert.deepEqual(liste.map(a => a.typeId), ['zt_monkee', 'zt_kreatur', 'zt_weit'], 'Anzeige: engste zuerst');
+  assert.deepEqual(liste.map(a => a.vorHauptaktion), [true, true, false]);
+});
+
+test('Freiwillige Zusatzaktion („zahle X, dann additional"): `zusatzaktionAngebotOffen` nur, wenn die Hauptaktion zahlt', () => {
+  // Spielgestalter 14.12.2026 (Fire Bolts): kein 200er-Angebot, wenn ein anderer Effekt den Guss bezahlt oder Zusatzaktionen gesperrt sind.
+  const t = neu();
+  const mit = (quelle, extra) => { const z = t.e.spielBezahlungSetzen(0, 'Fire Bolts', quelle, extra); try { return t.e.zusatzaktionAngebotOffen(0, 0, 'Fire Bolts'); } finally { z(); } };
+  assert.equal(mit('haupt'), true);
+  for (const q of ['gewaehrung', 'bonus', 'inhaerent', 'platzieren', 'reaktion', 'effekt']) assert.equal(mit(q), false, q);
+  assert.equal(t.e.zusatzaktionAngebotOffen(0, 0, 'Fire Bolts'), false, 'ohne laufendes Spiel');
+  assert.equal(t.e.zusatzaktionAngebotOffen(0, 0, 'Fire Bolts', { vorschau: true }), true, 'Vorschau: Hauptaktion offen');
+  const z = t.e.spielBezahlungSetzen(0, 'Cool Rescue', 'haupt');
+  assert.equal(t.e.spielBezahlung(0, 'Fire Bolts'), null, 'Stempel gilt nur für seine Karte');
+  z();
+  assert.equal(t.gs._spielBezahlung, undefined, 'Rücknahme');
+  t.ps._additionalActionsLockedTurn = t.gs.turn;
+  assert.equal(mit('haupt'), false, 'Duigno');
+  const u = neu(); u.ps._missionLockTurn = u.gs.turn; u.ps._missionCharges = 2;
+  const zu = u.e.spielBezahlungSetzen(0, 'Fire Bolts', 'haupt');
+  assert.equal(u.e.zusatzaktionAngebotOffen(0, 0, 'Fire Bolts'), false, 'Mission, auch mit Ladungen');
+  zu();
+});
+
 test('Furious Anger: einzige Wirkung ist die Zusatzaktion — unter Sperre nicht spielbar', () => {
   const fa = require('../cards/effects/furious-anger');
   const info = { ownerIdx: 0, sourceOwner: 1, fromZone: 'surprise' };
@@ -271,7 +348,7 @@ test('Furious Anger: einzige Wirkung ist die Zusatzaktion — unter Sperre nicht
 });
 
 // Spielweg (server.js): Hand-Spiele über die echten Handler, in einem eigenen Prozess (der Server bleibt sonst am Leben).
-test('Spielweg: Quick Attack nimmt zuerst die Hauptaktion, 500 Piranhas (place) verschwendet die zweite Aktion nicht', () => {
+test('Spielweg: Quick Attack nimmt zuerst die Hauptaktion, Gewährungen zahlen davor, 500 Piranhas (place) ist keine Helden-Aktion, Fire Bolts nur über die Hauptaktion', () => {
   const { spawnSync } = require('child_process');
   const r = spawnSync(process.execPath, [path.join(__dirname, 'zusatzaktion-tore.spielweg.js')], { encoding: 'utf8', timeout: 120000, env: { ...process.env, PP_ST_SIM: '1' } });
   const zeile = (r.stdout || '').split('\n').find(z => z.startsWith('ERGEBNIS '));
@@ -279,7 +356,18 @@ test('Spielweg: Quick Attack nimmt zuerst die Hauptaktion, 500 Piranhas (place) 
   const e = JSON.parse(zeile.slice(9));
   assert.deepEqual(e.quickAttack, { gespielt: true, folge: [true], gehandelt: [0], phase: 3, zuschlagOffen: true });
   assert.deepEqual(e.piranhas, { gespielt: true, aufBrett: true, folge: [true], phase: 3, zweiteOffen: true, missionLadungen: 1 });
-  assert.deepEqual(e.geber, { gespielt: true, folge: [true], phase: 4, geberLadung: 1 });
+  // ★ Gewährungen zuerst (Spielgestalter 14.12.2026): ein enger Geber (nur Kreaturen) zahlt VOR der Hauptaktion — frei, Phase bleibt, Ladung verbraucht.
+  assert.deepEqual(e.geber, { gespielt: true, folge: [false], phase: 3, geberLadung: 0 });
+  // Fire Bolts: der 200er-Weg nur über die Hauptaktion — über eine enge Gewährung, als zweite Aktion über einen Zuschlag, unter Mission oder Duigno: keine Frage, 50 Rückstoß.
+  assert.deepEqual(e.fbGewaehrung, { gespielt: true, fragen: [], folge: [false], phase: 3, hpHeld0: 550, ladung: 0 });
+  assert.deepEqual(e.fbMission, { gespielt: true, fragen: [], folge: [true], phase: 4, hpHeld0: 550, missionLadungen: 2 });
+  assert.deepEqual(e.fbDuigno, { gespielt: true, fragen: [], folge: [true], phase: 4, hpHeld0: 550 });
+  assert.deepEqual(e.fbZweite, { gespielt: true, fragen: [], folge: [true, false], phase: 3, hpHeld0: 550, zuschlag: 0 });
+  // „place" ist keine Helden-Aktion: Saint Nicolas ohne Potion und Plant Golem lassen den Place durch, Saint Nicolas nimmt keine Potion dafür; eine normale
+  // Beschwörung desselben Helden bleibt gesperrt (mit Potion: erlaubt, dann mit Steuer).
+  assert.deepEqual(e.platz_nicolas, { piranhas: true, aufBrett: true, steuer: 0, hand: ['Nimble Monkee'], folge: [], monkeeErlaubt: false });
+  assert.deepEqual(e.platz_nicolasPotion, { piranhas: true, aufBrett: true, steuer: 0, hand: ['Nimble Monkee', 'Acid Vial'], folge: [], monkeeErlaubt: true });
+  assert.deepEqual(e.platz_golem, { piranhas: true, aufBrett: true, steuer: 0, hand: ['Nimble Monkee'], folge: [], monkeeErlaubt: false });
   // „place" löst nichts aus, was auf Aktionen hört (Spielgestalter 14.12.2026): kein Bleed, kein Flashbang, kein Zugzähler, kein `onActionUsed`.
   assert.deepEqual(e.piranhasAusloeser, { hpHeld0: 400, zugZaehler: 0, flashbangScharf: true, aktionsMeldungen: 0 });
   // Fire Bolts als erste Aktion: Wahl angeboten (Gerrymander kann umleiten); „Ja" lässt die Hauptaktion offen, „Nein" zahlt sie.
