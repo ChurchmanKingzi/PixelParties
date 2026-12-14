@@ -169,7 +169,9 @@ import os
 if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'obj_natur.png')) or os.path.exists(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'objects.png')):
     import verify_figures
     fbad, fnum = verify_figures.check(sys.argv[1])
-    print('figure cells: %(cells)d on %(maps)d maps and rooms; too hidden %(hidden)d, head hidden %(head)d, closed %(closed)d, unreachable %(unreachable)d (seated: %(seated)d)' % fnum)
+    print('figure cells: %(cells)d on %(maps)d maps and rooms; too hidden %(hidden)d, head hidden %(head)d, closed %(closed)d, unreachable %(unreachable)d (seated: %(seated)d, OPEN: %(open)d)' % fnum)
+    for b_ in verify_figures.OPENED:
+        print('  OPEN: %s (%d,%d) %s: %s' % b_)
     for b_ in fbad:
         print('  ERROR: %s (%d,%d) %s: %s' % b_)
     bad += fbad

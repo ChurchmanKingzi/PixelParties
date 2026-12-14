@@ -17,7 +17,7 @@ import w9_duel as _w9
 POOL_W, POOL_H = 18, 6                 # water cells of the basin (the sprite adds one cell of coping all round)
 FLAGS = ('red', 'blue', 'yellow', 'teal', 'purple')
 NAMES = {'ter_board', 'pool_basin', 'pool_block', 'pool_ladder', 'pool_guard', 'pool_tower', 'pool_shower', 'pool_ring',
-         'swim_ring', 'beach_ball', 'pool_bag', 'wet_steps', 'lawn_a', 'lawn_b', 'lawn_shade', 'lawn_tuft'} \
+         'swim_ring', 'beach_ball', 'pool_bag', 'wet_steps', 'lawn_a', 'lawn_b', 'lawn_shade', 'lawn_tuft', 'lawn_ab', 'lawn_ba', 'quad_place'} \
     | set('pool_flag_' + c for c in FLAGS) | _w9.NAMES
 
 
@@ -360,10 +360,14 @@ def wet_steps():
 def lawn(kind):
     """Flat decals laid on plain grass, mostly holes so the ground's own texture shows through: 'a' and 'b' are the light
     and the dark stripe a mower leaves (they alternate in bands), 'shade' the shade of something tall in dither, 'tuft'
-    a few tufts the mower missed."""
+    a few tufts the mower missed. 'ab' and 'ba' are the cells a stripe's edge runs through: the one stripe above the
+    diagonal of the cell, the other below it, so the edge of a stripe is a straight diagonal line, not a stair of cells."""
     im = Img(16, 16)
+    k0 = kind
     for y in range(16):
         for x in range(16):
+            if k0 in ('ab', 'ba'):
+                kind = k0[0] if x + y < 16 else k0[1]
             if kind == 'a':
                 if (x + y) % 2 == 0 and (x - y) % 4 == 0:
                     im.p(x, y, C('grass', 3))
@@ -384,6 +388,61 @@ def lawn(kind):
     return im
 
 
+# ───────────────────────── the round place of the Quad ─────────────────────────
+QUAD_KERB = 12                         # the kerb of the round place, in pixels
+QUAD_GAP = 24                          # the kerb opens for the four ways: so many pixels to either side of an axis
+
+
+def quad_place():
+    """The round place round the founder's fountain as ONE flat sprite (w4_districts.campus_quad lays it over the ground):
+    an ellipse of paving in rings of slabs that follow its outline, and round it a kerb of cut stones one cell wide - a
+    clean curve where the ground's own cells would make steps. The kerb opens the same way at all four ways (QUAD_GAP)
+    and ends there in a head stone."""
+    import w4_districts as W4
+    a, b = W4.QUAD_RING[0] * 16, W4.QUAD_RING[1] * 16
+    W, H = int(a) * 2 + 2, int(b) * 2 + 2
+    cx, cy = W / 2.0, H / 2.0
+    im = Img(W, H)
+    ai, bi = a - QUAD_KERB, b - QUAD_KERB * 0.8
+    RINGS = 7
+    TAU = 2 * math.pi
+
+    def at(x, y):
+        """-> None outside, ('k', stone, q) on the kerb, ('p', ring, slab) on the paving"""
+        dx, dy = x + 0.5 - cx, y + 0.5 - cy
+        r = math.hypot(dx / a, dy / b)
+        if r > 1:
+            return None
+        ri = math.hypot(dx / ai, dy / bi)
+        t = (math.atan2(dy / b, dx / a) + TAU) % TAU
+        if ri > 1 and abs(dx) >= QUAD_GAP and abs(dy) >= QUAD_GAP:
+            return ('k', int(t / TAU * 72), (ri - 1) / ((ri - 1) + (1 - r) + 1e-9))
+        k = min(RINGS, int(ri * RINGS))
+        n = 6 + 6 * k
+        return ('p', k, int((t / TAU + (0.5 / n if k % 2 else 0)) * n) % n)
+    for y in range(H):
+        for x in range(W):
+            c = at(x, y)
+            if c is None:
+                continue
+            e, s = at(x + 1, y), at(x, y + 1)
+            if c[0] == 'k':
+                edge = any(o is None or o[0] != 'k' for o in (e, s, at(x - 1, y), at(x, y - 1)))
+                if edge:
+                    col = C('cobble', 0)
+                elif (e is not None and e[0] == 'k' and e[1] != c[1]) or (s is not None and s[0] == 'k' and s[1] != c[1]):
+                    col = C('cobble', 1)                       # the joint between two kerb stones
+                elif c[2] < 0.45 and y + 0.5 < cy or c[2] > 0.55 and y + 0.5 >= cy:
+                    col = C('cobble', 3)                       # the lit upper edge of a stone
+                else:
+                    col = C('cobble', 2)
+            else:
+                joint = any(o is not None and o[0] == 'p' and o[1:] != c[1:] for o in (e, s))
+                col = C('plaza', 1) if joint else C('plaza', 3 if (c[1] * 7 + c[2] * 13) % 5 == 0 else 2)
+            im.p(x, y, col)
+    return im
+
+
 def sprites():
     """[(name, Img, foot, flat)]"""
     out = [('ter_board', ter_board(), (2, 1), False)] + _w9.sprites()
@@ -394,6 +453,7 @@ def sprites():
     for c in FLAGS:
         out.append(('pool_flag_' + c, pool_flag(c), (1, 1), False))
     out += [('lawn_a', lawn('a'), (0, 0), True), ('lawn_b', lawn('b'), (0, 0), True), ('lawn_shade', lawn('shade'), (0, 0), True), ('lawn_tuft', lawn('tuft'), (0, 0), True)]
+    out += [('lawn_ab', lawn('ab'), (0, 0), True), ('lawn_ba', lawn('ba'), (0, 0), True), ('quad_place', quad_place(), (0, 0), True)]
     return out
 
 

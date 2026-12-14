@@ -418,11 +418,10 @@ def arena_lawn(M, SM, skip=()):
     g = TI['grass']
     taken = set((o[1] // T, (o[2] - 1) // T) for o in objs)
     lawn = [(x, y) for y in range(2, H - 2) for x in range(2, W - 2)
-            if terr[y][x] == g and not block[y][x] and (x, y) not in skip and any((x + dx, y + dy) in arena for dx in range(-7, 8) for dy in range(-7, 8))]
+            if terr[y][x] == g and not block[y][x] and (x, y) not in skip and any((x + dx, y + dy) in arena for dx in range(-7, 8) for dy in range(-7, 8) if dx * dx + dy * dy <= 56)]
     new = []
     for x, y in lawn:
-        band = ((x + y) // 2) % 2
-        new.append(('lawn_a' if band else 'lawn_b', x * T + 8, y * T + T))
+        new.append((('lawn_b', 'lawn_ba', 'lawn_a', 'lawn_ab')[(x + y) % 4] if 'lawn_ab' in SM else ('lawn_a' if ((x + y) // 2) % 2 else 'lawn_b'), x * T + 8, y * T + T))   # stripes two cells wide, their edges straight diagonals
         if any((x + dx, y + dy) in arena for dx, dy in ((-1, 0), (-1, -1), (0, -1), (-2, -1), (-2, 0), (-1, -2))):
             new.append(('lawn_shade', x * T + 8, y * T + T))
         hsh = (x * 73 + y * 151) % 37

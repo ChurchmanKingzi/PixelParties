@@ -281,7 +281,7 @@ def spa(mk):
     H.p('i_counter_w', 13, 12); H.opt('i_xplant_snake', 14, 4); H.p('i_xstool_wood', 10, 10)
     # the quiet room
     H.w('i_hang_mirror1', 18)
-    H.p('i_xplant_palm', 16, 3); H.p('i_xtowels_leaf', 19, 3)
+    H.p('i_xplant_palm', 16, 3); H.p('i_xtowels_leaf', 17, 3)     # clear of the head of the cot by the wall
     H.p('i_ybedcot_cream', 16, 6); H.p('i_ybedcot_cream', 20, 6); H.p('i_ybedcot_cream', 20, 10)
     H.p('i_xlampt_cream', 18, 5); H.p('i_xlampf_cream', 16, 12); H.p('i_xplant_bonsai', 20, 12)
     for x, y in ((18, 5), (18, 11)):

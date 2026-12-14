@@ -413,7 +413,8 @@ def rivers(mid):
 
 
 # ───────────────────────── edges ─────────────────────────
-SEAL = {'cobble': ('crate', 'barrel', 'rim_bin0', 'planter_pink'), 'plaza': ('planter_white', 'hedge', 'planter_pink'), 'gravel': ('hedge', 'bush'), 'sand': ('rock', 'log', 'rock'),
+SEAL = {'cobble': ('lowwall',),          # one low wall along a closed stretch of street (a row of mixed crates and bins reads as filler)
+         'plaza': ('planter_white', 'hedge', 'planter_pink'), 'gravel': ('hedge', 'bush'), 'sand': ('rock', 'log', 'rock'),
         'rock': ('rock', 'rock_big', 'rock2'), 'bank': ('rock', 'rock2'), 'ash': ('lava_rock', 'rock', 'shard'), 'jungle': ('fern', 'bush', 'jtree0'), 'plank': ('crate', 'barrel')}
 OPPD = {'N': 'S', 'S': 'N', 'W': 'E', 'E': 'W'}
 

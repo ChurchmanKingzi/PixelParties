@@ -8,7 +8,8 @@ Every thing gets the room its picture needs: wherever verify_clip.py would name 
   2. a loose made thing (a planter, a crate, a lamp, a deck chair, a parasol, a bench without a named spot) moves to the
      nearest cell within three where it clips nothing, stands on open ground, keeps doors, steps, kept cells and the
      figures of the story clear and cuts no walk; a strewn thing (w10_walk.DROP) that finds no such cell goes;
-  3. a tree goes if the thing it grows into cannot move (a duel table, a house).
+  3. a tree goes if the thing it grows into cannot move (a duel table, a house), and whenever it stands before a made
+     thing and hides it (a stall, a lamp, a fountain, a bench: verify_clip `hide`).
 What a place is known by (w10_walk.STAY), buildings, fences and walls, the rim of the map and what a state of the map
 swaps never move; a pair of those is left and printed - verify_clip.py fails the build on it, the plan has to change.
 A thing over a door or on the cell before it, and a small thing half under the corner of a house, give way the same way."""
@@ -20,6 +21,34 @@ T = 16
 LEFT = []                                                    # (map, kind, thing, thing): what unclip could not part, all maps of this run
 NATURE = ('bush', 'fern', 'flowers_', 'tallgrass', 'junglegrass', 'mushrooms', 'tuft', 'reeds', 'lily', 'rock', 'basalt', 'shard', 'lava_rock', 'boulder', 'stump', 'log')
 MOVES = ('parasol_', 'torch', 'bollard', 'p4_wagon')                                       # set by a layout, yet free to move a cell: a parasol stands where there is room for its foot
+
+
+def ponds(mp, SP):
+    """An inland pond keeps a cell of bank between itself and every house: its cells under the picture of a house or next to
+    it turn into the ground around them (verify_clip `pond`). -> cells given back"""
+    P = vc.ponds(mp.terr, mp.w, mp.h)
+    if not P:
+        return 0
+    take = set()
+    for o in mp.objs:
+        sp = SP(o[0])
+        if sp is not None and sp['build'] and sp['m'][2] >= 48:
+            take |= vc.house_cells(sp, (o[0], o[1], o[2]), mp.w, mp.h) & P
+    todo = set(take)
+    while todo:                                              # from the bank inwards, so every cell finds ground beside it
+        step = {}
+        for x, y in todo:
+            near = [mp.terr[y + dy][x + dx] for dx in (-1, 0, 1) for dy in (-1, 0, 1) if mp.inb(x + dx, y + dy) and mp.terr[y + dy][x + dx] >= 2]
+            if near:
+                step[(x, y)] = max(set(near), key=near.count)
+        if not step:
+            break
+        for (x, y), t in step.items():
+            mp.terr[y][x] = t
+            mp.block[y][x] = False
+        todo -= set(step)
+    mp.objs[:] = [o for o in mp.objs if not (o[0].startswith(('lily', 'reeds', 'p4_lily', 'duck')) and (o[1] // T, (o[2] - 1) // T) in take)]
+    return len(take)
 
 
 def unclip(mp, points=(), late=False):
@@ -130,6 +159,8 @@ def unclip(mp, points=(), late=False):
                 return True
         return False
 
+    if not late:
+        n['pond'] = ponds(mp, SP)
     stuck = set()
     for _ in range(6):
         L = vc.order(lambda i: SM[i], lambda i: i, mp.h, sorted(mp.objs, key=lambda o: (o[0] == 'lamp_glow', o[2], o[1])))
@@ -146,9 +177,16 @@ def unclip(mp, points=(), late=False):
                 k = kind(a)
                 ok = k in (1, 3, 4) and (gone(a) or True) or (k == 2 and move(a))
             else:
-                if not vc.clip(SP, a, b):                     # already parted by an earlier move
+                c = vc.clip(SP, a, b)
+                if not c:                                     # already parted by an earlier move
                     continue
-                ok = giveway(a, b)
+                if c[0] == 'hide' and (kind(b) in (1, 3) or kind(a) in (1, 3)):   # the tree before a stall, over or behind a lamp: it goes
+                    gone(b if kind(b) in (1, 3) else a)
+                    ok = True
+                elif c[0] == 'cross' and kind(b) == 2:        # the lamp across a parasol: it moves
+                    ok = move(b) or giveway(a, b)
+                else:
+                    ok = giveway(a, b)
             if ok:
                 did += 1
             else:

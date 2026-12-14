@@ -143,7 +143,7 @@ AREAS = [
         ('board_rack', 18, 32), ('bed_pink', 10, 21), ('bed_yellow', 18, 21), ('planter_pink', 46, 16), ('planter_pink', 50, 16), ('anchor', 30, 31)],
         extras=[('jetty', 32, 9, 'ferry'), ('patch', 'plaza', 32, 28, 8, 3), ('hedge', 22, 8, 8), ('hedge', 36, 8, 8), ('scatter', 'flowers_white', 22, 14, 6, 8)]),
     dict(id='harbour', name='Port Mulligan: The Harbor', grid=(4, 4), theme='town', beach='sand', sea_depth=12, items=[
-        ('b_fish', 12, 18, 'fish_market'), ('b_bar', 46, 12, 'bar'), ('b_arcade', 54, 22, 'arcade'), ('b_inn', 50, 32, 'inn'), ('sign', 34, 30, 'harbor'), ('sign', 30, 12, 'night_market'),
+        ('b_fish', 12, 18, 'fish_market'), ('b_bar', 46, 12, 'bar'), ('b_arcade', 56, 22, 'arcade'), ('b_inn', 50, 32, 'inn'), ('sign', 34, 30, 'harbor'), ('sign', 30, 12, 'night_market'),
         ('stall_red', 20, 10), ('stall_blue', 24, 12), ('stall_teal', 28, 10), ('stall_purple', 36, 10), ('stall_yellow', 40, 12), ('net_rack', 20, 28), ('net_rack', 26, 30), ('pot', 22, 31), ('pot', 23, 30), ('pot', 18, 30),
         ('anchor', 40, 30), ('stack', 42, 28), ('barrel', 44, 30), ('barrel', 45, 29), ('crate', 16, 22), ('cart', 10, 24), ('lamp', 28, 20), ('lamp', 36, 20), ('lamp', 20, 20), ('lamp', 44, 20), ('bench', 30, 26), ('house2', 8, 10), ('house4', 56, 10)],
         extras=[('street', 32, 3), ('jetty', 32, 8, 'boats'), ('patch', 'cobble', 32, 28, 20, 3), ('patch', 'cobble', 30, 12, 13, 3)]),
@@ -571,9 +571,10 @@ def build_area(A0, SM, D, places_pub):
                     keep[y][x] = True
             A['_jetty'] = (jx, y0 - 3)
             if what == 'ferry':
-                objs.append(('ferry', (jx - 12) * 16, (y0 + ln + 3) * 16))
+                fy = min(H - 2, y0 + ln)                     # alongside the jetty, the whole ship in view
+                objs.append(('ferry', (jx - 12) * 16, fy * 16))
                 for x in range(jx - 23, jx - 1):
-                    for y in range(y0 + ln - 5, y0 + ln + 3):
+                    for y in range(fy - 9, fy):
                         if inb(x, y):
                             keep[y][x] = True
             else:

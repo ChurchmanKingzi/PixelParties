@@ -19,11 +19,22 @@ What a thing is made of, for this check:
          one sees it from above (a bed, a table, a chest, a bench, a basin), its whole body is ground it takes.
 
 Rules, for a thing R and a thing F painted after it (F stands before or beside R):
-  in     the bases of the two share pixels.
+  in     the bases of the two share pixels; two houses: their plans (footprint cells) share a cell; a thing and a house:
+         the thing stands inside the plan behind the front line and shows.
   touch  the bases of the two lie side by side with less than GAP pixels of ground between them.
-  on     R is low and the lower body of F (its base and the OVER rows above it) lies over the body of R: the chest in
+  on     R is low and the lower body of F (its base and the OVER rows above it; all of F if F is low too) lies over the body of R: the chest in
          the foot of the bed, the back of a chair over a bed's footboard, a lamp post across the bench behind it.
   foot   R is low and the base of F ends on the body of R with less than GAP pixels of ground between them.
+  hide   F is a tree and covers a quarter or more of a made thing behind it that a place is known by (a lamp, a stall, a
+         sign, a parasol, a fountain, a bench ...): a tree does not grow before a stall or over a lamp. Cloth (a parasol,
+         a stall, a flag): CANOPY pixels under the tree are enough. A post (lamp,
+         flagpole, signpost): CROWN pixels of it under a tree are enough, and it does not stand before a tree with
+         two fifths of itself either (a fifth where it stands right before the trunk).
+  cross  F is a post (a lamp, a flagpole, a signpost) and stands across cloth behind it (a parasol, a stall's awning, a banner);
+         a post and a parasol keep CLEAR pixels of air between their pictures, whichever stands in front.
+  before R is upright furniture (a stove, a wardrobe, a shelf, a machine) or a parasol (FOOTED pixels of its foot) and F, standing on a line before it, hides BEFORE of its base.
+  pond   outdoors: a cell of an inland pond lies under the picture of a house or on a cell next to it.
+  front  F and R are buildings and F hides FRONT pixels or more of the lowest FACE rows of R (a roof before a door).
   edge   F is a building and covers between a fifth and all of a small low thing behind it (a crate under a gable).
   door   a thing stands with its picture over a door, or on the cell one steps out of it.
   wall   in a room: the base of a thing reaches into the wall beside it.
@@ -44,6 +55,12 @@ UP = 24                          # rows a sprite must rise above its base to cou
 FOOT = 4                         # the lowest rows of a sprite: the columns they take are the foot
 OVER = 12                        # rows above its base in which a thing is still body, not overhead
 EDGE = (0.20, 0.98)
+HIDE = 0.25                      # share of a lamp, stall, sign ... a tree before it may cover
+CROWN, BEFORE, FOOTED, CLEAR = 4, 0.15, 6, 3   # (FOOTED: pixels of a parasol's foot a table may hide; CLEAR: pixels of air between a post and cloth)
+# CROWN, BEFORE:     # a tree over so many pixels of a post; a thing hiding this share of the base of an upright one behind it
+CANOPY = 40                   # a tree over so many pixels of a parasol, a stall or a flag behind it
+POND = 220                    # an inland pond: so many cells of water at most, none on the rim of the map
+FACE, FRONT = 40, 300        # a house in front of another: so many pixels of the rear one's lowest FACE rows hidden
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 BUILD = ('b_', 'house', 'bungalow', 'tw_', 'dome', 'trial_dome', 'tower', 'arena', 'lighthouse', 'greenhouse', 'clock_tower', 'works', 'spectral', 'chapel', 'observatory',
@@ -61,6 +78,9 @@ TABLE = re.compile(r'table|round|ylong|ycloth|desk|duel|teacher|counter|piano|or
 STACK = re.compile(r'^(i_x(crate|barrel|sack|basket|bucket|waterbarrel)|i_keg|i_sacks|i_coil|crate|barrel|stack|hay|woodpile|planks|p4_fishcrates|p4_drums|p4_timber|p4_buoys|p4_nets|ship_(bag|box|trunk))')
 UNIT = re.compile(r'i_ystove|i_ysink|i_ykcount|i_yfridge|i_yicebox|i_kitchen|i_xkcount|i_xrange|i_cupboard|i_xpantry|i_sink|i_cooler')
 BED = re.compile(r'bed|cot$')
+MARK = re.compile(r'^(lamp|st_gaslamp|stall_|sign|notice|parasol_|flag|c5_|k5_|fount|well|fountain|statue|bench|scope|duel_|p4_kiosk|tent|shrine|milestone|torch|obelisk)')   # what a tree must not grow over
+POST = re.compile(r'^(lamp|st_gaslamp|flagpole|signpost|torch)')
+CLOTH = re.compile(r'^(parasol_|stall_|c5_flag|c5_banner|flag|tent|p4_kiosk)')
 ONTOP = re.compile(r'^i_(stage|dais|tier)')
 SICKBED = re.compile(r'i_y?hbed')
 BEDSIDE = re.compile(r'i_yside|i_nightstand|i_xlampt|i_xlantern')
@@ -70,6 +90,8 @@ BEDSIDE = re.compile(r'i_yside|i_nightstand|i_xlampt|i_xlantern')
 ENSEMBLE = (
     ('seat + table',         'everything',                         'a chair, stool or bench is pushed up to (and under) the table, desk or counter it belongs to'),
     ('seats of one row',     'everything, on one base line or in one column', 'chairs, stools and pews of one row stand shoulder to shoulder (along a long table: one behind the other)'),
+    ('seats in file',        'everything, in one column',          'identical seats one behind the other are the rows of a lounge or a hall (the ferry lounge)'),
+    ('tables set together',  'everything',                         'plain tables pushed together make one long or U-shaped conference table'),
     ('stack',                'everything',                         'crates, barrels, sacks, baskets, nets and buoys are piled against and on each other'),
     ('kitchen units',        'everything, on one base line',       'stove, sink, counter, fridge and cupboard form one fitted run'),
     ('wall run',             'touch; one shared column of outline', 'upright furniture on one base line (shelves, cupboards, lockers) forms a wall of furniture'),
@@ -82,7 +104,6 @@ ENSEMBLE = (
     ('ferry deck',           'everything',                         'the deck fittings of the ferry are one hand-laid picture (ship_art.py)'),
     ('fence, wall, hedge',   'everything',                         'the segments of a fence, wall, hedge, bank or pool rim form one run; a house may close it'),
     ('wild growth',          'everything',                         'plants and stones grow and lie in thickets and fields, and up to fences, walls and banks'),
-    ('row of houses',        'everything',                         'houses of a row or yard stand wall to wall as the district plan sets them'),
     ('relief',               'all but `in`',                       'a terrace edge or bank is a step in the ground: things stand right at it'),
 )
 WHY = {e[0]: e[2] for e in ENSEMBLE}
@@ -102,8 +123,6 @@ def allowed(r, f, kind, cols, same, line=False):
         return 'gull'
     if a.startswith('ship_') and b.startswith('ship_'):
         return 'ferry deck'
-    if r['build'] and f['build']:
-        return 'row of houses'
     if (r['wallish'] and (f['wallish'] or f['build'])) or (f['wallish'] and r['build']):
         return 'fence, wall, hedge'
     if (na and nb) or (na and f['wallish']) or (nb and r['wallish']):
@@ -114,6 +133,10 @@ def allowed(r, f, kind, cols, same, line=False):
         return 'seat + table'
     if (same or line) and both(ROWSEAT):
         return 'seats of one row'
+    if line and a == b and SEAT.search(a):
+        return 'seats in file'
+    if a.startswith('i_ytable') and b.startswith('i_ytable'):
+        return 'tables set together'
     if both(STACK):
         return 'stack'
     if ONTOP.search(a) or ONTOP.search(b):
@@ -251,6 +274,34 @@ def pair(SP, R, F, gap=GAP):
     fx, fy = F[1] - f['m'][8], F[2] - f['m'][3]
     if fx >= rx + r['S'].shape[1] + gap or fx + f['S'].shape[1] + gap <= rx or fy >= ry + r['S'].shape[0] + gap or fy + f['S'].shape[0] + gap <= ry:
         return None
+    if r['build'] and f['build']:                              # two houses: their plans share no cell (wall to wall is a row of houses)
+        a, b = _plan(r, R), _plan(f, F)
+        w, h = min(a[2], b[2]) - max(a[0], b[0]) + 1, min(a[3], b[3]) - max(a[1], b[1]) + 1
+        if w > 0 and h > 0:
+            return ('in', w * h * T * T, w * T)
+        face = r['S'].copy()                                   # the face of the house behind: its lowest FACE rows (doors, windows)
+        face[:max(0, r['bot'] - FACE)] = False
+        n = _and(f['S'], fx, fy, face, rx, ry)
+        return ('front',) + n if n[0] >= FRONT else None
+    if r['plant'] != f['plant'] and (f if f['plant'] else r)['up']:   # a tree and a made thing
+        t, o, tx, ty, ox, oy = (f, r, fx, fy, rx, ry) if f['plant'] else (r, f, rx, ry, fx, fy)
+        if t is f and not o['build'] and not o['wallish'] and not STONE.search(o['n']) and MARK.search(o['n']):
+            n = _and(f['S'], fx, fy, r['S'], rx, ry)
+            if n[0] >= (CANOPY if CLOTH.search(o['n']) else HIDE * r['area']):
+                return ('hide',) + n
+    if r['plant'] != f['plant'] and (f if f['plant'] else r)['up'] and POST.search((r if f['plant'] else f)['n']):   # a lamp in a crown
+        n = _and(f['S'], fx, fy, r['S'], rx, ry)
+        if n[0] >= (CROWN if f['plant'] else (0.2 if abs(F[1] - R[1]) <= 20 else 0.4) * f['area']):   # (right before the trunk: a fifth)
+            return ('hide',) + n
+    if POST.search(f['n']) and CLOTH.search(r['n']):
+        n = _and(f['S'], fx, fy, r['S'], rx, ry)
+        if n[0] >= 12:
+            return ('cross',) + n
+    if (POST.search(f['n']) and r['n'].startswith('parasol_')) or (POST.search(r['n']) and f['n'].startswith('parasol_')):   # a lamp at the rim of a parasol
+        for d in range(-CLEAR, CLEAR + 1):
+            n = _and(f['S'], fx, fy, r['S'], rx, ry, d, 0)
+            if n[0]:
+                return ('cross',) + n
     if r['build'] != f['build']:                               # a thing and a house: by the plan of the house and its front line
         (b, B, bx, by), (t, Tt, tx, ty) = ((r, R, rx, ry), (f, F, fx, fy)) if r['build'] else ((f, F, fx, fy), (r, R, rx, ry))
         if t['wallish']:
@@ -275,6 +326,14 @@ def pair(SP, R, F, gap=GAP):
         n = _and(f['L'], fx, fy, r['S'], rx, ry)
         if n[0]:
             return ('on',) + n
+    if not r['up'] and not f['up'] and not r['plant'] and not f['plant']:   # two low things: the back of a chair over the foot of a bed
+        n = _and(f['S'], fx, fy, r['S'], rx, ry)
+        if n[0] >= 4:
+            return ('on',) + n
+    if r['up'] and r['n'].startswith(('i_', 'parasol_')) and not r['wallish'] and not r['plant'] and not f['plant'] and F[2] > R[2]:   # an armchair before the stove
+        n = _and(f['S'], fx, fy, r['G'], rx, ry)
+        if n[0] >= (FOOTED if r['n'].startswith('parasol_') else BEFORE * r['G'].sum()):
+            return ('before',) + n
     if not f['up'] and R[2] == F[2]:                           # two low things on one base line: body against body
         n = _and(f['S'], fx, fy, r['G'], rx, ry)
         if n[0]:
@@ -348,6 +407,40 @@ def floor_cells(W, M):
     return set((x, y) for y in range(h) for x in range(w) if (d[2 * (y * w + x)] | d[2 * (y * w + x) + 1] << 8) in ids)
 
 
+def ponds(terr, w, h):
+    """terr[y][x] (water < 2) -> the cells of the inland ponds: water that does not reach the rim, POND cells at most"""
+    seen, out = set(), set()
+    for y0 in range(h):
+        for x0 in range(w):
+            if terr[y0][x0] >= 2 or (x0, y0) in seen:
+                continue
+            comp, todo, rim = [], [(x0, y0)], False
+            seen.add((x0, y0))
+            while todo:
+                x, y = todo.pop()
+                comp.append((x, y))
+                rim = rim or min(x, y, w - 1 - x, h - 1 - y) == 0
+                for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if 0 <= c[0] < w and 0 <= c[1] < h and c not in seen and terr[c[1]][c[0]] < 2:
+                        seen.add(c); todo.append(c)
+            if not rim and len(comp) <= POND:
+                out.update(comp)
+    return out
+
+
+def house_cells(sp, o, w, h):
+    """The cells the picture of a house lies on, and the cells next to them"""
+    m = sp['m']
+    x0, y0 = o[1] - m[8], o[2] - m[3]
+    S = sp['S']
+    out = set()
+    for cy in range(max(0, y0 // T), min(h, (y0 + S.shape[0] - 1) // T + 1)):
+        for cx in range(max(0, x0 // T), min(w, (x0 + S.shape[1] - 1) // T + 1)):
+            if S[max(0, cy * T - y0):(cy + 1) * T - y0, max(0, cx * T - x0):(cx + 1) * T - x0].sum() >= 24:
+                out.update((cx + dx, cy + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+    return out
+
+
 def scan(W, SP, k, M, objs, tag=''):
     out = []
     N = W['names']
@@ -373,6 +466,20 @@ def scan(W, SP, k, M, objs, tag=''):
             n = _and(sp['S'], o[1] - m[8], o[2] - m[3], door, bx, by)[0]
             if n >= 20 or (m[4] > 0 and (o[1] // T, (o[2] - 1) // T) == (x, y)):
                 out.append((k + tag, 'door', 'door', N[o[0]], (x, y), (o[1] // T, (o[2] - 1) // T), n, (px, py), (o[1], o[2])))
+    if not M.get('inside') and not tag:
+        w, h = M['w'], M['h']
+        t = M['terr']
+        if isinstance(t, str):
+            import base64
+            b = base64.b64decode(t)
+            t = [b[y * w:(y + 1) * w] for y in range(h)]
+        P = ponds(t, w, h)
+        for o in L if P else ():
+            sp = SP(o[0])
+            if sp is not None and sp['build'] and sp['m'][2] >= 48:
+                c = sorted(house_cells(sp, o, w, h) & P)
+                if c:
+                    out.append((k, 'pond', 'pond', N[o[0]], c[0], (o[1] // T, (o[2] - 1) // T), len(c) * T * T, (c[0][0] * T + 8, c[0][1] * T + 16), (o[1], o[2])))
     if M.get('inside') and not M.get('ship'):
         Fl = floor_cells(W, M)
         for o in L if Fl else ():

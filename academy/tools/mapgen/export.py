@@ -47,6 +47,8 @@ names += sorted(n for n in ometa if n in _w8.NAMES)
 names += sorted(n for n in ometa if n in _w7a.NAMES2)             # the arena before a full house: numbered last
 import w4_buildings as _w4b; _b5 = {_w4b.CLOCK_TOWER}; names = [n for n in names if n not in _b5] + sorted(n for n in ometa if n in _b5)   # the clock tower at the figure's scale: numbered last
 import c5_atlas as _c5, c5_plan; names = [n for n in names if n not in _c5.NAMES] + sorted(n for n in ometa if n in _c5.NAMES)   # round 5, package C (fountain, flags, holo tables, landmarks): numbered last
+_r6 = ('lawn_ab', 'lawn_ba', 'quad_place')                     # round 6 (straight lawn stripes, the Quad's round place): numbered last
+names = [n for n in names if n not in _r6] + [n for n in _r6 if n in ometa]
 ni = {n: i for i, n in enumerate(names)}
 b64 = lambda rows: base64.b64encode(bytes(v for r in rows for v in r)).decode()
 osort = lambda objs: sorted(objs, key=lambda o: (o[0] == 'lamp_glow', o[2], o[1]))      # pools of light last, as in the first export

@@ -59,6 +59,17 @@ def _alpha(sheet, SM, name):
     return _AL[name]
 
 
+_PT = {}
+
+
+def _paint(sheet, SM, name):
+    """Every painted pixel of the sprite, its shadow included."""
+    if name not in _PT:
+        m = SM[name]
+        _PT[name] = np.array(sheet.im.crop((m[0], m[1], m[0] + m[2], m[1] + m[3])).convert('RGBA'))[:, :, 3] > 0
+    return _PT[name]
+
+
 def _hash(a, b, c=0):
     n = (a * 73856093) ^ (b * 19349663) ^ (c * 83492791)
     n = (n ^ (n >> 13)) * 1274126177 & 0xffffffff
@@ -272,7 +283,7 @@ def _rehome(mp, o, zones, builds, why):
     name, x, y = o
     cs0 = mp.take(o)
     before = mp.parts()
-    for dx, dy in [(d, 0) for d in (1, -1, 2, -2, 3, -3)] + [(d, 1) for d in (1, -1, 2, -2, 3, -3)]:   # along its row, else a row nearer
+    for dx, dy in ([(0, 1), (0, 2)] if why == 'view' else []) + [(d, 0) for d in (1, -1, 2, -2, 3, -3)] + [(d, 1) for d in (1, -1, 2, -2, 3, -3)]:   # along its row, else a row nearer (before a figure: first a row or two nearer, so that the seller shows over the stall)
         cand = (name, x + dx * T, y + dy * T)
         cs = mp.foot(cand) or [(cand[1] // T, (cand[2] - 1) // T)]
         if not all(mp.free(cx, cy) and (cx, cy) not in mp.keep and mp.deco[cy][cx] not in mp.stairs for cx, cy in cs):
@@ -390,6 +401,7 @@ def fig_hidden(mp, cx, cy, extra=None, skip=None):
     wx, wy = cx * T + 8, cy * T + 12
     bx, by = wx - FW // 2, wy - FH + 1
     g = np.zeros((FH, FW), dtype=bool)
+    gs = np.zeros((FH, FW), dtype=bool)
     who = []
     for o in (mp.objs if extra is None else list(mp.objs) + [extra]):
         m = mp.SM[o[0]]
@@ -406,12 +418,14 @@ def fig_hidden(mp, cx, cy, extra=None, skip=None):
         if not front > wy:
             continue
         ix0, iy0, ix1, iy1 = max(bx, ox), max(by, oy), min(bx + FW, ox + m[2]), min(by + FH, oy + m[3])
-        part = mp.al(o[0])[iy0 - oy:iy1 - oy, ix0 - ox:ix1 - ox]
+        part = _paint(mp.sheet, mp.SM, o[0])[iy0 - oy:iy1 - oy, ix0 - ox:ix1 - ox]   # with the shadow it casts: that is painted over the figure too
         if part.any():
             who.append((int((part & ~g[iy0 - by:iy1 - by, ix0 - bx:ix1 - bx]).sum()), o))
             g[iy0 - by:iy1 - by, ix0 - bx:ix1 - bx] |= part
+            gs[iy0 - by:iy1 - by, ix0 - bx:ix1 - bx] |= mp.al(o[0])[iy0 - oy:iy1 - oy, ix0 - ox:ix1 - ox]
     who.sort(key=lambda t: -t[0])
-    return float(g.mean()), float(g[:UP].mean()), [t for t in who if t[0]]
+    a, u = vf.shares(vf.veil(gs, g))
+    return a, u, [t for t in who if t[0]]
 
 
 def fig_ok(a, u):
