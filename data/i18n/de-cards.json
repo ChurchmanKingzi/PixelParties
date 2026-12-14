@@ -1291,6 +1291,10 @@
 "name": "Der vierte Kreis der Hölle",
 "effect": "Wenn diese Karte durch einen Effekt gelöscht wird und du in diesem Zug noch kein gelöschtes Gebiet gespielt hast, darfst du sofort alle Gebiete löschen, die du kontrollierst, und diesen gelöschten Zauber als zusätzliche Aktion spielen. Wenn diese Karte auf deiner Seite des Spielfelds auf den Ablagestapel gelegt oder gelöscht wird, erhalte Gold in Höhe der Anzahl deiner gelöschten Karten."
 },
+"The Salt Dunes": {
+"name": "Die Salzdünen",
+"effect": "Solange du keine Area kontrollierst, darfst du allen Zielen, die du kontrollierst, 50 Schaden zufügen, um diesen Zauber als zusätzliche Aktion zu verwenden. Am Ende jedes Zuges füge allen Zielen auf dem Brett 40 Schaden zu, außer Kreaturen, die in diesem Zug beschworen wurden. Beide Spieler dürfen beliebig viele Karten aus ihrer Hand abwerfen und wählen, wenn sie das tun, ebenso viele Ziele. Die gewählten Ziele erleiden in diesem Zug keinen Schaden durch diesen Effekt. Der Zugspieler wirft zuerst ab und wählt zuerst Ziele."
+},
 "The Second Circle of Hell": {
 "name": "Der zweite Kreis der Hölle",
 "effect": "Wenn diese Karte durch einen Effekt gelöscht wird und du in diesem Zug noch kein gelöschtes Gebiet gespielt hast, darfst du sofort alle Gebiete löschen, die du kontrollierst, und diesen gelöschten Zauber als zusätzliche Aktion spielen. Wenn diese Karte auf deiner Seite des Spielfelds auf den Ablagestapel gelegt oder gelöscht wird, darfst du eine deiner gelöschten Karten wählen und sie deiner Hand hinzufügen."

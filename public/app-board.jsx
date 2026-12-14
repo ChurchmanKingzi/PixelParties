@@ -53543,6 +53543,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       } catch (e) { /* nur Optik */ }
     };
     socket.on('play_salt_ray_summon', onSaltRaySummon);
+    // The Salt Dunes: Salzsturm fegt über das Brett (app-fx-99); `hit` nehmen Schaden, `spared` sind verschont (Salzkuppel)
+    const onSaltDunesStorm = (d) => {
+      try {
+        if (!d || !window.ppFx99Sturm) return;
+        const lies = (arr) => (arr || []).map(saltZone).filter((z) => z.el);
+        window.ppFx99Sturm({ mode: d.mode, hit: lies(d.hit), spared: lies(d.spared) });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_salt_dunes_storm', onSaltDunesStorm);
 
     // ── Chaorc Interception: der Wurf (Als Vorgabe 26.9.) ──────────────
     // „Der geopferte Chaorc wird STATT DER GENERISCHEN SACRIFICE-ANIMATION
@@ -55374,6 +55383,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_salt_shark_bite', onSaltSharkBite);
       socket.off('play_salt_worm_heal', onSaltWormHeal);
       socket.off('play_salt_ray_summon', onSaltRaySummon);
+      socket.off('play_salt_dunes_storm', onSaltDunesStorm);
       socket.off('play_chaorc_wurf', onChaorcWurf);
       socket.off('birthday_present_reveal_start', onBdayPresentStart);
       socket.off('birthday_present_pick_resolved', onBdayPresentResolved);
