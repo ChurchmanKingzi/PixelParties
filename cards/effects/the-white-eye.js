@@ -28,10 +28,14 @@
 //      `onCreatureWouldBeDiscarded` vor dem Ablegen.
 //    • Mill aus dem Deck: `actionMillCards` liest den Vertrag selbst.
 //    Ausnahme „von der Hand": Kosten, Zwangsabwurf, Handlimit, Hand-Effekte,
-//    auch eine verpuffte/negierte Ausspielung — die Engine merkt sich den
+//    auch eine NEGIERTE Ausspielung — die Engine merkt sich den
 //    Hand-Abgang (`_rueckkehrBuch`), der folgende Push bleibt liegen. Ebenso
 //    eine Rücklage nach geplatztem Griff in die Ablage. Kein Rückweg bei
 //    Löschen (`deleteMode`, Forsaken, Gelöscht-Stapel): das ist keine Ablage.
+//    VERPUFFT die Ausspielung ohne Negation (kein legales Ziel mehr, Zone
+//    belegt): sie kehrt zurück (`rueckkehrVerpufftAblegen` vor dem Ablegen,
+//    server.js doPlayArtifact). Negierte Ausspielung: `rueckkehrNegiertAblegen`
+//    (`routeNegatedInitialCard`, Dajan aus dem Deck) — bleibt liegen.
 //    NEGIERT (Spielgestalter 14.12.2026: „Ist die Karte negiert, ist auch ihr
 //    Return-Effekt negiert und sie landet im Discard"): verlässt sie das Brett
 //    negiert (`isCreatureEffectSuppressed`), bleibt sie in der Ablage — die

@@ -166,6 +166,7 @@ const ENTRIES = [
   'app-fx-95',          // Terror: Zähler-Plakette + Schreck beim Zählen
   'app-fx-96',          // Zähler-Plaketten auf Brettkarten (Bunny Bombs, Pythia, Carris …) + Anstieg/Verbrauch
   'app-fx-97',          // Salt Grappler: Knochenhand greift von oben nach dem Ziel (Stun)
+  'app-fx-98',          // Salt Shark: Flosse + Haimaul beißt zu · Salt Worm: Salzregen + Heilblitz
   'app-campaign',
   'app-academy',          // Pixel Academy (Story-Kampagne im iframe, public/academy/)
   'app-skilltest',        // Modus „Skill Test" (Lobby, Vorbereitung, Kampfanzeige)

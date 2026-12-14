@@ -16584,6 +16584,23 @@ class GameEngine {
     try { return !!loadCardEffect(name)?.returnsToHandWhenSentToDiscard; } catch { return false; }
   }
 
+  /**
+   * Spielgestalter 14.12.2026: „Wenn die Karte NEGIERT wird, dann ist damit auch ihr Rückkehr-Effekt negiert. Aber wenn sie aus anderem Grund
+   * verpufft, z. B. weil es plötzlich kein legales Ziel gibt, dann kehrt sie auf die Hand zurück."
+   * `rueckkehrNegiertAblegen(name)` vor dem Ablegen einer NEGIERTEN Ausspielung: genau eine Vormerkung, der folgende Push bleibt liegen
+   * (auch bei Karten, die nicht von der Hand kamen, z. B. aus dem Deck gespielt).
+   * `rueckkehrVerpufftAblegen(name)` vor dem Ablegen einer VERPUFFTEN (nicht negierten) Ausspielung: die Hand-Vormerkung austragen — die Karte
+   * kehrt dann wie bei jedem anderen Weg in die Ablage auf die Hand zurück.
+   */
+  rueckkehrNegiertAblegen(name) {
+    if (!this._hatRueckkehrVertrag(name)) return;
+    const t = this.gs?.turn || 0;
+    if (!(this._rueckkehrBuch || []).some(e => e.n === name && e.t === t)) this._rueckkehrBuchen(name);
+  }
+  rueckkehrVerpufftAblegen(name) {
+    if (this._hatRueckkehrVertrag(name)) this._rueckkehrAustragen(name);
+  }
+
   /** Vertragskarte verlässt Hand oder Ablage: vormerken. */
   _rueckkehrBuchen(name) {
     if (!this._hatRueckkehrVertrag(name)) return;
@@ -51925,6 +51942,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     // Normal discard negation — unchanged, immediate, no flight.
     if (!pilePs[pile]) pilePs[pile] = [];
+    this.rueckkehrNegiertAblegen(cardName);   // The White Eye: negiert → Rückkehr-Effekt mit negiert, bleibt in der Ablage
     pilePs[pile].push(cardName);
   }
 

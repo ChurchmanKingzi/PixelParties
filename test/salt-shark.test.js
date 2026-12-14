@@ -115,3 +115,29 @@ test('Kein Once-per-turn: jeder überlebte Treffer löst erneut aus', async () =
   await t.schaden(20);
   assert.equal(t.zielfragen.length, 2);
 });
+
+test('Biss: Ereignis play_salt_shark_bite (von Hai zu Ziel), der Schaden fällt erst beim Zuschnappen (860 ms)', async () => {
+  const t = neu();
+  const ereignisse = []; const pausen = [];
+  t.e._broadcastEvent = (n, d) => ereignisse.push([n, d]);
+  t.e._delay = async (ms) => { pausen.push([ms, t.e.creatureCurrentHp(t.feind)]); };
+  const vorher = t.e.creatureCurrentHp(t.feind);
+  await t.schaden(50);
+  const ev = ereignisse.find(([n]) => n === 'play_salt_shark_bite');
+  assert.ok(ev, 'Ereignis gesendet');
+  assert.deepEqual(ev[1].from, { owner: 0, heroIdx: 0, zoneSlot: 0 });
+  assert.deepEqual(ev[1].to, { owner: 1, heroIdx: 0, zoneSlot: 0 });
+  const vor = pausen.find(([ms]) => ms === 860);
+  assert.ok(vor && vor[1] === vorher, 'erst die Flosse, Schaden noch nicht');
+  assert.equal(t.e.creatureCurrentHp(t.feind), 1);
+  assert.ok(pausen.some(([ms]) => ms === 440), 'Rest der Animation wird abgewartet');
+});
+
+test('Biss auf einen Helden: zoneSlot −1', async () => {
+  const t = neu();
+  t.wahl.ziel = 'hero';
+  const ereignisse = [];
+  t.e._broadcastEvent = (n, d) => ereignisse.push([n, d]);
+  await t.schaden(50);
+  assert.equal(ereignisse.find(([n]) => n === 'play_salt_shark_bite')[1].to.zoneSlot, -1);
+});

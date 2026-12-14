@@ -18,10 +18,14 @@
 //  erst NACH der Zielwahl gelesen; bei 1 HP bleibt es bei 0 Schaden.
 //  Normaler Schaden (Typ „creature"): Schutz, Negation und Boni greifen wie
 //  ueblich.
+//  Animation: `play_salt_shark_bite` → `public/app-fx-98.jsx` (Flosse gleitet vom Hai zum Ziel, taucht ab, ein Haimaul
+//  steigt auf und schnappt zu). Der Schaden faellt nach BISS_NACH_MS (= BISS_MS dort), danach wartet der Server den Rest von ANIM_MS.
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Salt Shark';
 const HELD_SCHADEN = 100;
+const ANIM_MS = 1300;        // = GESAMT_MS_BISS in public/app-fx-98.jsx (Flosse, Haimaul)
+const BISS_NACH_MS = 860;    // = BISS_MS dort: der Schaden fällt, wenn die Kiefer zuschnappen
 
 async function loeseAus(ctx, inst) {
   const engine = ctx._engine;
@@ -43,6 +47,12 @@ async function loeseAus(ctx, inst) {
   if (!target) return;
 
   await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
+  engine._broadcastEvent('play_salt_shark_bite', {
+    from: { owner: inst.owner, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot },
+    to: { owner: target.owner, heroIdx: target.heroIdx, zoneSlot: target.type === 'hero' ? -1 : target.slotIdx },
+    ms: ANIM_MS,
+  });
+  await engine._delay(BISS_NACH_MS);
   const quelle = { name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx };
 
   if (target.type === 'hero') {
@@ -57,6 +67,8 @@ async function loeseAus(ctx, inst) {
       }
     }
   }
+  engine.sync();
+  await engine._delay(Math.max(0, ANIM_MS - BISS_NACH_MS));
   engine.log('salt_shark_bite', { player: gs.players[pi]?.username, target: target.cardName || target.type });
   engine.sync();
 }
