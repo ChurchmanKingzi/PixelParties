@@ -23,8 +23,8 @@ Auf jedem Pfad (auch zu spät, dann ohne Namensaufruf):
 - Ebene 2: erstes organisiertes Turnier vor 30 Jahren (dieses Frühjahr), erste Weltmeisterschaft, Kaboom Entertainment (organized-play division), Kaboom Pro League („Saturday evenings, streamed“; die Top Deck ist voll; kein Wort über Lilia); Academy gebaut vom Founder auf der Insel, auf der die Legende beginnt; Charter, Häuser, Ladder („a matter for Professor Santángel“). Warum hier: „outside the syllabus … for the quiet“ (nie das Portal, nie Umbra, nie Hale).
 - Ebene 3 (Überblick): Pixel Planet ist quadratisch, „like one gigantic pixel“ (offizielle Lore); Mr. Kaboom wollte es als Geschichte der Welt gelehrt, „as if somebody might check“. Chuck, the Crazy Veteran: von der Marketingabteilung gedruckt, während er auf See war; seitdem prüft er jede Karte selbst. Keine „Fußnoten“: König-mit-Deck und Fischereikrieg waren Erfindungen eines früheren Agenten und sind gestrichen (Spielgestalter 14.12.2026).
 - Die vier Episoden, wörtlich als Titel gelesen und jeweils nur mit einem vagen Satz kommentiert:
-  1. „The Cuteness Wars high above the clouds“ (Marit: „that is my deck. That is my deck's autobiography!“; Hedda fragt „What did they eat? Up there, above the clouds?“ und bekommt eine Antwort mit Quelle und Seitenzahl, danach steht Ashdown bei ihr auf der Liste vernünftiger Erwachsener)
-  2. „The heist that confronted the greatest thieves in the world with a cruel mage's schemes and traps“ (Tobias: „Smash and grab. That's my deck, that is.“; Ashdown: „The plan did not last long.“)
+  1. „The Cuteness Wars high above the clouds“ (Marit: „that is my deck. That is my deck's autobiography!“; Hedda fragt „What did they eat? Up there, above the clouds?“ und bekommt von Ashdown die Antwort „Love and admiration“: Cute-Wesen leben von Bewunderung, sind deshalb so niedlich, und der „Krieg“ ist der ewige Popularitätswettkampf, wer am niedlichsten und damit am mächtigsten ist; Hedda: „Nobody has to die for it“; Marit: „that is a TUESDAY“; danach steht Ashdown bei Hedda auf der Liste vernünftiger Erwachsener)
+  2. „The heist that confronted the greatest thieves in the world with a cruel mage's schemes and traps“ (Tobias: „Smash and grab. That's my deck, that is.“; Ashdown: „The plan did not last long.“; **Fiona** verliert die Fassung: Ashdown bestätigt, dass die Princess of Blackport darin vorkommt (Geschichte des Heroes Fiona); Stimme springt eine Oktave hoch; die Frage nach der Vessel wird auf eine spätere Woche vertagt)
   3. „The awakening of something in the deepest parts of the oceans“ (Freddie: „SOMETHING?! … Is it bigger than a whale?“; Ashdown: „I find that restful.“)
   4. „The scientific genius that started the greatest Hero's journey of all“ (Maisie: „What did they build, love?“). Die Reise selbst ist die von **Monia**: „The coolest girl Pixel Planet ever saw“; „cool“ elfmal pro Seite. Rowan kennt den Namen von den Karten.
 - Ausblick: „That is level three: a map with four marks on it … Next week we begin properly. Not with slides. With the people in them.“ Schluss: „The island keeps its own counsel. So should a good historian, until she has two sources.“
@@ -41,13 +41,14 @@ Trocken-komisch und knapp: Ashdown trägt die Stunde, mit warmer Schärfe; bei E
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1892 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lore1_frame` — 56a-lore-class.js:39 · ~1892 Wörter
+**Code-Szenen** (1, zusammen ~2250 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `lore1_frame` — 56a-lore-class.js:40 · ~2250 Wörter
 
 **Auslöser:**
 - aufgerufen von `umb_rollcall` in `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `fiona_blackport` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [über ferry_fiona › wenn nicht met_fiona › wenn !(chat_fiona_ferry_1 &…]
 - `umb_rc_ashdown` ← `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“) [wenn nicht s.minutes > HM("09:03") › Option „Watch Professor Ashdown.“]; `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“) [wenn s.minutes > HM("09:03") › Option „Watch Professor Ashdown.“]
 - `umb_rc_notes` ← `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“) [wenn nicht s.minutes > HM("09:03") › Option „Get your pencil out. Tak…]; `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“) [wenn s.minutes > HM("09:03") › Option „Get your pencil out. Take note…]
 
@@ -63,7 +64,7 @@ Trocken-komisch und knapp: Ashdown trägt die Stunde, mit warmer Schärfe; bei E
 - Rowan erfährt ashdown_8 („She avoids one first-year in particular and watches him when he is not looking.“) — wenn !!(s.flags || {})[k]
 - Rowan erfährt chuck_7 („There is a Hero card called 'Chuck, the Crazy Veteran' and he is embarrassed by it: marke…“)
 
-**Figuren (Anzahl Redezeilen):** ashdown (34), freddie (1), hedda (1), maisie (1), marit (1), tobias (1)
+**Figuren (Anzahl Redezeilen):** ashdown (37), fiona (3), hedda (2), marit (2), freddie (1), maisie (1), tobias (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

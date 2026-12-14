@@ -1217,7 +1217,8 @@ scene("talk_hedda_classes", {
     { when: (s) => s.day === 5 && s.minutes >= 1080, jump: "grill" },
     { when: (s) => s.day === 3 && s.minutes < 540, jump: "pre" },
     T("hedda", "\"Lore and History. Professor Ashdown told us about wars above the clouds, and not one person asked what anybody ate.\" Her eyes narrow. \"So I asked.\""),
-    T("hedda", "\"She answered it. Properly, with a source and a page number.\" Grudging. \"I've put her on my list of reasonable adults. It's a short list. Mama's on it, under protest.\""),
+    T("hedda", "\"She answered it. Properly.\" Grudging. \"Love and admiration. They live on being adored. Nobody has to die for it.\""),
+    T("hedda", "\"I've put her on my list of reasonable adults. It's a short list. Mama's on it, under protest.\""),
     LEARN("hedda_x_reasonable_adults"),
     { choice: [
       { text: "\"Who else is on the list?\"", steps: [
@@ -4733,7 +4734,8 @@ scene("talk_fiona_classes", {
   steps: [
     ...IN("fiona", "classes"),
     { when: (s) => s.day === 3 && s.minutes < 540, jump: "pre" },
-    T("fiona", "\"Lore and History. Professor Ashdown told us about a heist against a cruel mage's schemes and traps.\" Deep approval. \"A house that wants you dead, and a plan. I should like that. Without the plan.\""),
+    T("fiona", "\"Lore and History. There is a heist. The greatest thieves in the world, a cruel mage, and traps.\" Very quiet, and then not quiet at all. \"The Princess of Blackport is IN it.\""),
+    T("fiona", "\"Four years I have been called after her, Rowan Vance, and nobody ever told me she had a STORY.\" The voice goes up an octave, and she clears her throat. \"I shall be attending the next one in the front row.\""),
     T("fiona", "\"Then Coach Delgado asked me to stop making the room go quiet. I said I would try.\" A pause. \"I did not try.\""),
     // Gewonnene Wette (chal_fiona, 46-isle-challenge.js: fiona_burial_card, Harpyformer Choir) (O-035)
     { when: (s) => !!s.flags.fiona_burial_card, say: "fiona", text: "\"You already know mine, Rowan Vance. The Harpyformer Choir. I have decided it goes face up. It is no use singing face down.\"" },
@@ -4743,8 +4745,8 @@ scene("talk_fiona_classes", {
         T("fiona", "\"My deck, my knitting, and a very good pair of boots, in case it is a long walk.\""),
         LEARN("fiona_7"),
         AFF("fiona", 1, "Unfazed by death talk") ] },
-      { text: "\"Can we talk about something less grim than houses full of traps?\"", steps: [
-        ME("\"Can we talk about something less grim than houses full of traps?\""),
+      { text: "\"Can we talk about something less grim than cruel mages?\"", steps: [
+        ME("\"Can we talk about something less grim than cruel mages?\""),
         T("fiona", "\"We can.\" A pause, placed with care. \"Most people prefer to. It all happens anyway, Rowan Vance, whether we talk about the weather instead or not.\""),
         LEARN("fiona_dislike_3"),
         AFF("fiona", -1, "Squeamish about death talk") ] },
