@@ -201,6 +201,8 @@
     }, 500);
   }
   function blinkAbmelden(el) { BLINKER.delete(el); }
+  // Auch die Terror-Plakette (app-fx-95.jsx) blinkt über diesen Takt statt über eine endlose CSS-Animation
+  root.ppPlakettenBlink = { an: blinkAnmelden, ab: blinkAbmelden };
   // Breite der Zone beobachten (EIN gemeinsamer ResizeObserver): beim ersten Einhängen steht das Brett oft noch nicht in seiner Endgröße
   const BEOB = new Map();
   let ro = null;
@@ -277,10 +279,13 @@
       return () => blinkAbmelden(g);
     }, [st === 3]);
 
-    const S0 = heldZelle();
+    // Spielgestalter 14.12.2026: „Sie sind *zu* groß." — Zähler sind Abzeichen, keine Effekt-Animation: Rasterzelle = halbes Hero-Pixel
+    // (mind. 2 px, ganzzahlig), und eine Plakette nimmt höchstens gut die halbe Kartenbreite ein (mehrere teilen sich höchstens die
+    // ganze). Reicht der Platz nicht, greift wie bisher die nächst kleinere Variante (schmale Ziffern, ohne Innenrand, ohne Symbol).
+    const S0 = Math.max(2, rd(heldZelle() / 2));
     // Platz: Kartenbreite, geteilt durch die Zahl der Plaketten in derselben Reihe (`anzahl`) — sonst bräche die zweite nach oben unter die Figur
     const k = Math.max(1, anzahl | 0);
-    const platz = zoneB > 0 ? (zoneB * 0.97 - (k - 1) * luecke) / k : 0;
+    const platz = zoneB > 0 ? Math.min(zoneB * 0.55, (zoneB * 0.97 - (k - 1) * luecke) / k) : 0;
     const passt = (va) => platz <= 0 || aufbau(n, T, va).B * Math.min(S0, 2) <= platz;
     // Schmale Karte (Handy, unter ~24 Zellen): nur MINI — sonst reichte die Plakette unter die Creature-Figur, die über der Karte steht
     const eng = zoneB > 0 && zoneB / Math.min(S0, 2) < 24;

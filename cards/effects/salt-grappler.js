@@ -12,9 +12,13 @@
 //  erst nach dem ganzen Treffer. „you may" → abbrechbare Zielwahl; jedes
 //  Ziel (Held oder Creature, beide Seiten, auch die eigene). Stun fuer
 //  1 Zug wie bei Firework Cannon (`addHeroStatus` / `applyCreatureStatus`).
+//  Animation: `play_salt_grappler_grab` → `public/app-fx-97.jsx` (Knochenhand — der Idle-Sprite des
+//  Salt Grappler — greift von oben nach dem Ziel, die Finger schliessen sich, dann liegt der Stun).
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Salt Grappler';
+const ANIM_MS = 1900;         // = GESAMT_MS in public/app-fx-97.jsx (Knochenhand greift von oben)
+const STUN_NACH_MS = 1050;    // = GREIF_MS dort: der Stun liegt, wenn die Faust zudrueckt
 
 async function loeseAus(ctx, inst) {
   const engine = ctx._engine;
@@ -36,17 +40,21 @@ async function loeseAus(ctx, inst) {
   if (!target) return;
 
   await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
+  engine._broadcastEvent('card_effect_flash', { owner: inst.owner, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
+  const zoneSlot = target.type === 'hero' ? -1 : target.slotIdx;
+  engine._broadcastEvent('play_salt_grappler_grab', {
+    to: { owner: target.owner, heroIdx: target.heroIdx, zoneSlot },
+    ms: ANIM_MS,
+  });
+  await engine._delay(STUN_NACH_MS);
+
   if (target.type === 'hero') {
     await engine.addHeroStatus(target.owner, target.heroIdx, 'stunned', {
-      duration: 1, appliedBy: pi, sourceOwner: pi, source: CARD_NAME, animationType: 'electric_strike',
+      duration: 1, appliedBy: pi, sourceOwner: pi, source: CARD_NAME,
     });
   } else {
     const ziel = target.cardInstance || engine.kreaturAnBrett(target.owner, target.heroIdx, target.slotIdx);
     if (ziel) {
-      // Animation laeuft unabhaengig davon, ob der Status haftet (immune Ziele): der Schlag soll sichtbar sein.
-      engine._broadcastEvent('play_zone_animation', {
-        type: 'electric_strike', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: ziel.zoneSlot,
-      });
       const applied = await engine.applyCreatureStatus(ziel, 'stunned', {
         sourceOwner: pi, duration: 1, source: CARD_NAME,
       });
@@ -55,6 +63,7 @@ async function loeseAus(ctx, inst) {
   }
   engine.log('salt_grappler_stun', { player: engine.gs.players[pi]?.username, target: target.cardName || target.type });
   engine.sync();
+  await engine._delay(Math.max(0, ANIM_MS - STUN_NACH_MS));
 }
 
 module.exports = {
