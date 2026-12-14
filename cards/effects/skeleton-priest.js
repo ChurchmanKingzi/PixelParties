@@ -31,7 +31,7 @@ const CARD_NAME = 'Skeleton Priest';
  * Lv1-or-lower Normal Destruction Magic Spells in this player's
  * discard pile. Returns a deduped {name, count} list.
  */
-function eligibleSpells(ps, engine, pi) {
+function eligibleSpells(ps, engine, pi, wirker = null) {
   if (!ps) return [];
   const cardDB = engine._getCardDB();
   const counts = new Map();
@@ -42,6 +42,9 @@ function eligibleSpells(ps, engine, pi) {
     if ((cd.subtype || '').toLowerCase() !== 'normal') continue;
     if (cd.spellSchool1 !== 'Destruction Magic' && cd.spellSchool2 !== 'Destruction Magic') continue;
     if (engine.effectiveCardLevel(cd, pi) > 1) continue;
+    // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): nur die Schulstufe ersetzt der Priester — Einmal pro Spiel, Spielbedingung (`spellPlayCondition`), Namenssperren,
+    // Rioting Village, Silence … und Duigno/Mission („as an additional Action") gelten wie beim Handspiel (`effektGussErlaubt`, Kreatur als Wirker).
+    if (wirker && !engine.effektGussErlaubt(pi, wirker.heroIdx, name, { heroOwner: wirker.feld, kreatur: true, alsZusatzaktion: true })) continue;
     counts.set(name, (counts.get(name) || 0) + 1);
   }
   return [...counts.entries()].map(([name, count]) => ({ name, count }))
@@ -57,7 +60,8 @@ module.exports = {
     const ps = engine.gs.players[ctx.cardOwner];
     // Spielgestalter-Entscheidung 17.11.2026 (G-01): "as an additional Action" ist eine Aktion — unter der Aktionssperre (Overflowing Chalice, Kents Negativ-Gold-Sperre: `areActionsBlocked`) nicht wirkbar.
     if (engine.areActionsBlocked(ctx.cardOwner)) return false;
-    return eligibleSpells(ps, engine, ctx.cardOwner).length > 0;
+    const wirker = ctx.card ? { heroIdx: ctx.card.heroIdx, feld: engine.physicalSide(ctx.card) } : null;
+    return eligibleSpells(ps, engine, ctx.cardOwner, wirker).length > 0;
   },
 
   async onCreatureEffect(ctx) {
@@ -76,7 +80,7 @@ module.exports = {
     // `heroOwner` (→ `ctx.cardHeroOwner`/`attachedHero`).
     const feld = engine.physicalSide(priestInst);
 
-    const candidates = eligibleSpells(ps, engine, pi);
+    const candidates = eligibleSpells(ps, engine, pi, { heroIdx, feld });
     if (candidates.length === 0) return false;
 
     const picked = await engine.promptGeneric(pi, {
@@ -219,6 +223,11 @@ module.exports = {
       });
       engine.log('skeleton_priest_delete', { player: ps.username, spell: spellName });
     }
+
+    // ★ 14.12.2026: der Spell ist ein benutzter Spell als Zusatzaktion (wie Chaorc Friendly Fireballer, W36a): Einmal pro Spiel/Thalia verbraucht, gezaehlt und als Aktion gemeldet.
+    engine.effektGussVerbuchen(pi, spellName);
+    await engine.zaehleAlsArt('spell', { pi, heroIdx, heroOwner: feld, name: spellName, karte: true });
+    await engine.meldeGussAlsAktion(pi, heroIdx, spellName, feld !== pi ? { heroOwner: feld } : {});
 
     engine.log('skeleton_priest_cast', { player: ps.username, spell: spellName });
     engine.sync();

@@ -8,7 +8,7 @@
 #   w Klangfarbe (sq50/sq25/sq12 Rechteck mit Tastgrad, tri Dreieck, saw Sägezahn, nz Rauschen = Flüstern) · g Gleiten in Halbtönen
 #   während des Blips (negativ = fällt ab, Drawl) · v Lautstärke · m Blip-Takt (0 = je Silbe, n = jeder n-te Buchstabe) ·
 #   p Pausen-Faktor an Satzzeichen.
-import json, re, zlib, os
+import json, re, zlib, os, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 CAST = json.load(open(os.path.join(ROOT, 'pa-data.json'), encoding='utf-8'))['cast']['CAST']
@@ -130,6 +130,7 @@ lines = ['// ERZEUGT von tools/voices.py aus pa-data.json (cast.CAST) — nicht 
 for pid in sorted(out):
     lines.append('  ' + json.dumps(pid) + ': ' + json.dumps(out[pid], ensure_ascii=False) + ',')
 lines.append('};')
-with open(os.path.join(ROOT, 'src', 'voices-data.js'), 'w', encoding='utf-8') as fh:
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import srcpath
+with open(srcpath.find('voices-data.js'), 'w', encoding='utf-8') as fh:
     fh.write('\n'.join(lines) + '\n')
 print('voices-data.js:', len(out), 'Stimmen')

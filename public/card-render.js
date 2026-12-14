@@ -1016,7 +1016,7 @@
   // ═════════════ Kunst ═════════════
   // art-chunks.json: { chunks: ['<hash>.png', …], a: { Schluessel: [Chunk, x, y, w, h] }, b: { Schluessel: 'id.webp' } }
   //   a = natives Pixelraster in einem kleinen Teil-Atlas (cardgen/chunks/, ~16 Bilder nach Archetyp, gebaut von
-  //   scripts/build-card-art.py) — geladen wird nur der Chunk der Karte, die gerade gezeichnet wird, nicht mehr der ganze
+  //   scripts/grafik/build-card-art.py) — geladen wird nur der Chunk der Karte, die gerade gezeichnet wird, nicht mehr der ganze
   //   13-MB-Atlas vor der ersten Karte; b = Vollaufloesung als Einzeldatei (nur bei Bedarf geladen).
   //   Fehlt art-chunks.json (alter Stand), gilt art.json: { atlas, a: { Schluessel: [x,y,w,h] }, b } mit EINEM Atlas.
   let artIndex = null, artIndexP = null, artBase = '/cardgen/';

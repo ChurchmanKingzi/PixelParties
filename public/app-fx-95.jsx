@@ -115,6 +115,15 @@
       if (voll) { r(lx + i * 3, ly, 2, 2, AKZENT[st], 'v' + i); r(lx + i * 3, ly, 2, 1, AKZENT_HELL[st], 'vh' + i); }
       else r(lx + i * 3, ly, 2, 2, naechstes ? F.dunkelrot : F.leer, 'l' + i);
     }
+    // Blinken beim letzten fehlenden Namen: gemeinsamer 2-Hz-Takt der Zähler-Plaketten (`ppPlakettenBlink`, app-fx-96.jsx) schaltet nur
+    // `visibility` der Blink-Gruppe — keine endlose CSS-Animation (jede kostet im Takt einen Style-Neuaufbau, CLAUDE.md „Offene Baustellen").
+    const blinkRef = React.useRef(null);
+    React.useEffect(() => {
+      const g = blinkRef.current, B = window.ppPlakettenBlink;
+      if (!g || !B) return undefined;
+      B.an(g);
+      return () => B.ab(g);
+    }, [st === 3]);
     const blink = st === 3 ? ' pp-terror-letzter' : st === 4 ? ' pp-terror-voll' : '';
     return (
       <div ref={ref} className={'pp-terror-plakette' + blink} data-pp-px="aus" onMouseEnter={onEnter} onMouseLeave={onLeave}
@@ -123,8 +132,8 @@
           {rects}
           {/* Neu gezähltes Segment blitzt dreimal weiß auf (CSS steps(1), einmalig; Schlüssel je Stand → läuft bei jedem Anstieg neu) */}
           {n > 0 && n <= T && <rect key={'neu' + n} className="pp-terror-neu" x={lx + (n - 1) * 3 - 1} y={ly - 1} width={4} height={4} fill={F.weiss} />}
-          {/* Blink-Ebene (CSS steps(1)): beim letzten fehlenden Namen leuchten Rahmen und nächstes Segment hellrot auf */}
-          {st === 3 && <g className="pp-terror-blink">
+          {/* Blink-Ebene (gemeinsamer 2-Hz-Takt): beim letzten fehlenden Namen leuchten Rahmen und nächstes Segment hellrot auf */}
+          {st === 3 && <g ref={blinkRef} className="pp-terror-blink">
             <rect x={1} y={1} width={B - 2} height={1} fill={F.rot} /><rect x={1} y={H - 2} width={B - 2} height={1} fill={F.rot} />
             <rect x={1} y={1} width={1} height={H - 2} fill={F.rot} /><rect x={B - 2} y={1} width={1} height={H - 2} fill={F.rot} />
             <rect x={lx + n * 3} y={ly} width={2} height={2} fill={F.rot} />

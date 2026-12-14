@@ -161,6 +161,13 @@ module.exports = {
         // und Stempel liegen in `_castSpellImmediately`, hier fällt die verbrauchte Karte nur aus dem Angebot.
         const _opg = loadCardEffect(cardName);
         if ((_opg?.oncePerGame || _opg?.oncePerGameKey) && ps._oncePerGameUsed?.has(_opg.oncePerGameKey || cardName)) continue;
+        // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): auch die übrigen Tore des Folgezaubers wie bei jedem Effekt-Guss (ohne Hand/Stufe/Wisdom, die prüft die Schleife oben):
+        // `spellPlayCondition` (Flame Avalanche …), Divine Gift of Creation, Silence/Eraser Beam, Kogarasu „1 Spell per turn", Nasty Prank, Duigno („as an additional Action") …
+        // Wirkt eine KREATUR die Kanone (Demon's Gate), ist sie „the user": ohne die Tore am Helden der Spalte (`kreatur`).
+        const _erlaubt = gs._spellCasterCreature
+          ? engine.effektGussErlaubt(pi, heroIdx, cardName, { heroOwner: _hs, kreatur: true, alsZusatzaktion: true })
+          : engine.kannSofortWirken(pi, heroIdx, cardName, _hs, { alsZusatzaktion: true });
+        if (!_erlaubt) continue;
         seen.add(cardName);
         eligibleSpells.push({ name: cardName, source: 'hand' });
       }

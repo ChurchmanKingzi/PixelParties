@@ -513,7 +513,7 @@ function instrumentiere(engine) {
         || (sc && (sc.name || sc.cardName)) || (typeof sc === 'string' ? sc : null)
         || (promptData && (promptData.title || promptData.source)) || null;
       // Eigene Lage-Tags der Frage (z. B. Kosten-Tags): der Trainer haengt sie
-      // an die Zustands-Tags der Zeile (`scripts/decision-channels.js`).
+      // an die Zustands-Tags der Zeile (`scripts/training/decision-channels.js`).
       if (promptData && Array.isArray(promptData.lernTags) && promptData.lernTags.length) lernTags = promptData.lernTags.slice(0, 16);
       art = artAusTyp(promptData && promptData.type, promptData);
       const roh = promptData && (promptData.options || promptData.cards || promptData.zones);

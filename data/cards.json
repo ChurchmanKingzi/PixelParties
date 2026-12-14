@@ -18268,6 +18268,24 @@
     "startingAbility2": ""
   },
   {
+    "name": "Salt Shark",
+    "cardType": "Creature",
+    "subtype": "Normal",
+    "level": 3,
+    "hp": 130,
+    "atk": null,
+    "cost": null,
+    "effect": "Whenever this Creature takes damage and is not defeated by it, choose any target on the board. If it is a Hero, deal 100 damage to it. If it is a Creature, deal damage to it equal to its current HP minus 1.",
+    "archetype": "Salt",
+    "setID": "PP MBS1",
+    "banned": "",
+    "skilltestLegal": true,
+    "spellSchool1": "Decay Magic",
+    "spellSchool2": "Summoning Magic",
+    "startingAbility1": "",
+    "startingAbility2": ""
+  },
+  {
     "name": "Salt Worm",
     "cardType": "Creature",
     "subtype": "Normal",

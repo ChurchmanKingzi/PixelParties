@@ -111,8 +111,12 @@ function _installRedirect(engine, pi) {
   const ps = engine.gs.players[pi];
   if (!ps || ps[INSTALLED_FLAG]) return;
   ps[INSTALLED_FLAG] = true;
-  const originalPush = Array.prototype.push;
   const pile = ps.discardPile;
+  // Befund 14.12.2026: die Ablage traegt schon die Ueberlagerung der Engine (`_ablageUmleitungVerfolgen`: Forsaken, The Root of all Evil,
+  // „sent to the discard pile"-Meldung, The White Eyes Rueckkehr auf die Hand). Frueher ging alles, was Wildur NICHT umleitet, roh ueber
+  // `Array.prototype.push` an ihr vorbei — und `_uninstallRedirect` loeschte sie mit (bis zum Spielende). Jetzt: durchreichen und zuruecksetzen.
+  const originalPush = (typeof pile.push === 'function' && pile.push !== Array.prototype.push) ? pile.push : Array.prototype.push;
+  Object.defineProperty(pile, '_wildurVorherPush', { value: originalPush, enumerable: false, configurable: true, writable: true });
   pile.push = function (...cards) {
     if (cards.length === 0) return this.length;
     // Only redirect when (a) the per-turn slot is open, AND (b) the
@@ -170,7 +174,14 @@ function _uninstallRedirect(engine, pi) {
   );
   if (stillActive) return;
   delete ps[INSTALLED_FLAG];
-  delete ps.discardPile.push; // engine-direkt-ok: eigene Ablage-Überlagerung abbauen (keine Kartenbewegung). Remove instance override → restores Array.prototype.push.
+  // engine-direkt-ok: eigene Ablage-Überlagerung abbauen (keine Kartenbewegung) — die vorige (Engine-)Überlagerung kommt zurück.
+  const vorher = ps.discardPile._wildurVorherPush;
+  delete ps.discardPile._wildurVorherPush;
+  if (typeof vorher === 'function' && vorher !== Array.prototype.push) {
+    Object.defineProperty(ps.discardPile, 'push', { value: vorher, enumerable: false, configurable: true, writable: true });
+  } else {
+    delete ps.discardPile.push; // engine-direkt-ok: eigene Ablage-Überlagerung abbauen (keine Kartenbewegung). Remove instance override → restores Array.prototype.push.
+  }
 }
 
 module.exports = {

@@ -6011,7 +6011,7 @@ window.UNLOCKABLE_SKINS = new Set(); // Skins, die nur ueber Ereignisse frei wer
  *
  * Gleiche Bauform wie `CARD_HAND_LIMIT_MODIFIERS` daneben — ein
  * Namens-Register. ★ Damit die Kopie nicht still auseinanderlaeuft,
- * vergleicht `scripts/check-area-limits.js` sie bei jedem Lauf gegen die
+ * vergleicht `scripts/checks/check-area-limits.js` sie bei jedem Lauf gegen die
  * `areaLimit`-Exporte der Kartenskripte.
  *
  * Im LIVE-Spiel wird das Register nicht gebraucht: dort schickt der
@@ -10322,7 +10322,7 @@ function TTCallout({ color, title, children }) {
 // Darunter steht fuer jeden erwaehnten Status ein Remindertext (`TTStatusReminders`).
 const TT_STATUS_BOX = '#9aa3b6';
 // Die Remindertexte sind die Definitionen aus den Regeln des Spiels (`RulesScreen`, Abschnitt „Status Effects“ in app-screens.jsx), Wort
-// fuer Wort — `scripts/check-status-terms.js` haelt sie gleich. Negate hat dort keinen eigenen Eintrag; der Text steht nur hier.
+// fuer Wort — `scripts/checks/check-status-terms.js` haelt sie gleich. Negate hat dort keinen eigenen Eintrag; der Text steht nur hier.
 const TT_STATUS_REMINDER = {
   poison: 'The target takes 30 damage during each of its owner\'s Start Phases. Poisoning effects usually revolve around stacking multiple instances, increasing its damage.',
   burn:   'The target takes 60 damage during each of its owner\'s Start Phases.',

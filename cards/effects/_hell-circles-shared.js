@@ -67,6 +67,8 @@ async function alleEigenenAreasLoeschen(engine, pi, quelle) {
 function moeglicheWirker(engine, pi, name) {
   const ps = engine.gs.players[pi];
   if (!ps) return [];
+  // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): „as an additional Action" — Duigno/Mission sperren sie (`getHeroEligibleActionCards` prüft das nicht).
+  if (engine.zusatzaktionGesperrt(pi)) return [];
   const alteLaenge = ps.hand.length;
   ps.hand[alteLaenge] = name;   // engine-direkt-ok: reine Probe (Wirkerliste), im finally sofort zurückgesetzt, kein Versand
   const out = [];
@@ -74,6 +76,7 @@ function moeglicheWirker(engine, pi, name) {
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
       const h = ps.heroes[hi];
       if (!h?.name || h.hp <= 0) continue;
+      if (engine.isHeroIncapacitated(pi, hi)) continue;   // ★ 14.12.2026: ein eingefrorener/betäubter/gebundener Held führt keine Aktion aus (die Liste unten prüft das nicht)
       if (engine.getHeroEligibleActionCards(pi, hi, null, { ohneAreaKapazitaet: true }).includes(name)) {   // Als Fix (Al 27.10.): die Circles loeschen ihre Areas erst NACH der Wirkerwahl — kein Fassungsvermoegen-Tor davor
         out.push({ id: `hero-${pi}-${hi}`, type: 'hero', owner: pi, heroIdx: hi, cardName: h.name });
       }

@@ -77,7 +77,7 @@ module.exports = {
    * war das einzige fertige Ascended mit „X 3"-Bonus, das ihn nicht
    * hatte. Bauform wie Riffel/Arthor: bis zu drei Kopien aus Deck, dann
    * Hand, in denselben bzw. den ersten freien Ability-Slot, je Ability
-   * mit Ja/Nein-Abfrage. Seitdem prueft `scripts/check-ascension-bonus.js`
+   * mit Ja/Nein-Abfrage. Seitdem prueft `scripts/checks/check-ascension-bonus.js`
    * diesen Vertrag fuer alle Ascended Heroes.
    */
   async onAscensionBonus(engine, pi, heroIdx, heroOwner) {

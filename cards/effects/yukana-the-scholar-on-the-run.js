@@ -44,6 +44,8 @@ function wirkbar(engine, pi, hi, feld = pi) {
   if (!hero?.name || hero.hp <= 0 || hero.statuses?.negated) return [];
   if (spellSchoolAbilitiesOn(gs.players[feld]?.abilityZones?.[hi]).length > 0) return [];
   if (engine.isHeroIncapacitated(feld, hi)) return [];
+  // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): „as an additional Action" — Duigno/Mission sperren sie (`getHeroEligibleActionCards` prüft das nicht).
+  if (engine.zusatzaktionGesperrt(pi)) return [];
   const db = engine._getCardDB();
   const erlaubt = new Set(engine.getHeroEligibleActionCards(pi, hi, feld));
   const hand = gs.players[pi]?.hand || [];

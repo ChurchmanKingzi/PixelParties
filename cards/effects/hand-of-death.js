@@ -234,7 +234,7 @@ module.exports = {
   // ist der Nutzer BEIM AUFLOESEN geblendet, bietet die Zielwahl (`ctx.promptDamageTarget`, Quelle = die Karte) nur eigene Ziele an (Picker-Filter der Engine).
 
   nachholenOhneKarte,
-  neverMultiTarget: true,   // W75b: „This effect can never affect more than 1 target." — Bartas bietet keinen Zweitwurf an (Text-Waechter `scripts/check-never-multi-target.js`)
+  neverMultiTarget: true,   // W75b: „This effect can never affect more than 1 target." — Bartas bietet keinen Zweitwurf an (Text-Waechter `scripts/checks/check-never-multi-target.js`)
   // ★ FIZZELT die Karte (Wirker beim Auflösen handlungsunfähig, v1328) oder wird sie NEGIERT (Kette), war sie GESPIELT → Stempel (Engine: `_noteFizzledPlay`;
   // Spielgestalter-Entscheidung 16.11.2026: ein Einmal-Limit ist mit dem Beginn der Aktivierung verbraucht).
   onFizzledPlay: ({ engine, gs, pi }) => { engine.claimHOPT(HOPT_KEY, pi); },

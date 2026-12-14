@@ -123,7 +123,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | bonfire | 5–6 | `Grund` | 13 | 6 | 0 | **0** | 5 Fakten |
 | town | 6–7 | `Grund` | 11 | 3 | 0 | **0** | 1 Fakten |
 | beach | 7 | `Grund` | 14 | 7 | 0 | **0** | 4 Fakten |
-| week2 | ab 8 | `Grund` | 14 | 5 | 0 | **0** | 3 Fakten |
+| week2 | ab 8 | `Grund` | 15 | 6 | 0 | **0** | 4 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 14 | 6 | 0 | **0** | 3 Fakten |
 | ambient | — | `Grund` | 5 | 0 | 0 | **0** | 3 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
