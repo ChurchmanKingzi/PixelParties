@@ -15895,7 +15895,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "Play this card immediately when a Creature you control is defeated. Choose a \"Pawn of Kings\" from your hand or deck and place it into the same Support Zone as the defeated Creature as an additional Action. You can only play 1 \"Pawn Chain\" per turn.",
+    "effect": "Play this card immediately when a Creature you control is defeated. Choose a \"Pawn of Kings\" from your hand or deck and place it into the same Support Zone as the defeated Creature. You can only play 1 \"Pawn Chain\" per turn.",
     "archetype": "Chess",
     "setID": "PP MBS1",
     "banned": "",
