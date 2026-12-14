@@ -26427,10 +26427,13 @@ this._deathWatch = (this._deathWatchStack || []).length
    * die dort bisher fehlten. Bewusst OHNE Zug-, Phasen- und Aktions-Buchhaltung, Hand, Stufe und Wisdom — die regelt jeder Effekt nach seinem Text.
    * Einmal pro Spiel, `spellPlayCondition`, Eraser Beam, Thalia, Areas und `canPlayWithHero` prüft `getHeroEligibleActionCards` schon selbst.
    * Wer diese Tore in `validateActionPlay` ändert, zieht sie hier nach.
-   * @param {object} o  { heroOwner (Brettseite des Wirkers), ohneStatus (eine Kreatur wirkt, nicht der Held: Wolflesia — keine Heldenstatus-Tore) }
+   * @param {object} o  { heroOwner (Brettseite des Wirkers), ohneStatus (eine Kreatur wirkt, nicht der Held: Wolflesia — keine Heldenstatus-Tore),
+   *   kreatur (14.12.2026: eine KREATUR wirkt — Skeleton Wizard/Priest, Demon's Gate, Chaorc Friendly Fireballer; wie `ohneStatus` und zusaetzlich ohne die Sperren, die am HELDEN haengen:
+   *   Nasty Prank, `canPlayCard` von Heldenskript und Ausruestung — Kogarasu „the equipped Hero can only use 1 Spell" betrifft die Kreatur daneben nicht) }
    * @returns {boolean} true = gesperrt
    */
-  effektGussKartenSperre(playerIdx, heroIdx, cardName, { heroOwner = playerIdx, ohneStatus = false } = {}) {
+  effektGussKartenSperre(playerIdx, heroIdx, cardName, { heroOwner = playerIdx, ohneStatus = false, kreatur = false } = {}) {
+    if (kreatur) ohneStatus = true;
     const gs = this.gs;
     const ps = gs.players[playerIdx];
     const cd = this._getCardDB()[cardName];
@@ -26445,7 +26448,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!istZauber && !istAngriff) return false;
     const hero = gs.players[heroOwner]?.heroes?.[heroIdx];
     if (!hero?.name) return true;
-    if (this.heroPranked(hero, cd.name)) return true;   // Nasty Prank
+    if (!kreatur && this.heroPranked(hero, cd.name)) return true;   // Nasty Prank
     if (istAngriff && ps._soleAttackTurn === gs.turn) return true;   // Knife Throw: „the only Attack you play this turn"
     if (ps._attackSpellLockedTurn === gs.turn) return true;   // Trial of Coolness
     if (istZauber && ps.supportSpellLocked && hasSpellSchool(cd, 'Support Magic')) return true;   // Friendship Lv1
@@ -26477,6 +26480,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       catch (err) { console.error(`[blocksCardPlay] ${inst.name}:`, err.message); }
     }
     // Heldenbeschränkungen (Heldenskript und Ausrüstung mit `canPlayCard`) — die Karte kommt aus der Hand.
+    if (kreatur) return false;
     const herkunft = { handIndex: (ps.hand || []).indexOf(cardName), fromHand: (ps.hand || []).includes(cardName), fromCreation: false };
     const heroScript = this.heroScript(hero);
     if (heroScript?.canPlayCard && !this.isHeroPassiveDormant(heroOwner, heroIdx)
@@ -28806,27 +28810,66 @@ this._deathWatch = (this._deathWatchStack || []).length
    * wie Laser Volleys „1 pro Zug", Namenssperren von Divine Gift of Creation, Eraser Beam, Thalia, Friendship, Trial of Coolness, Areas, Heldenbeschränkungen, Nulled/Silenced …),
    * aber ohne Hand-, Stufen- und Wisdom-Prüfung — die richten sich nach dem Kartentext des Effekts („regardless of its level") und prüft der Aufrufer selbst.
    * `zugUnabhaengig`: der Effekt läuft laut Text auch außerhalb des eigenen Zuges bzw. der Main/Action Phase.
+   * ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): auch für ATTACKS (Nieht, Taio) — dieselben Tore wie `validateActionPlay` für eine Attack-Karte
+   * (Knife Throw, Rioting Village, Mirjam/Ghuanjun `canPlayCard`, Berserk-Limit, Trial of Coolness, Nasty Prank …), wieder ohne Hand und Stufe.
    */
   kannSofortWirken(playerIdx, heroIdx, cardName, wirkerSeite = playerIdx, { alsZusatzaktion = false, zugUnabhaengig = false } = {}) {
     try {
       // Der Guss ist eine ZUSATZAKTION (Chaos-Diamond): Duigno („cannot perform
       // any other additional Actions") und Mission of the Light Brigade sperren sie.
-      if (alsZusatzaktion && (this.additionalActionsLocked(playerIdx) || this.missionLockActive(playerIdx))) return false;
-      // Die Aktivierung selbst war Duignos zweite Aktion: dessen Sperre
-      // („if you do, no other additional Actions") greift schon jetzt.
-      if (alsZusatzaktion) {
-        const zi = this.gs._heroEffectZusatzInst;
-        const zs = zi ? loadCardEffect(zi.counters?._effectOverride || zi.name) : null;
-        if (zs?.sperrtZusatzaktionenNachVerbrauch
-            && !Object.values(zi.counters?.aaGrants || {}).some(n => n > 0)) return false;
-      }
-      return !!this.validateActionPlay(playerIdx, cardName, -1, heroIdx, ['Spell'], {
+      if (alsZusatzaktion && this.zusatzaktionGesperrt(playerIdx)) return false;
+      return !!this.validateActionPlay(playerIdx, cardName, -1, heroIdx, ['Spell', 'Attack'], {
         sofortGuss: true,
         ...(zugUnabhaengig ? { zugUnabhaengig: true } : {}),
         ...(wirkerSeite !== playerIdx ? { charmedOwner: wirkerSeite } : {}),
       });
     } catch (err) {
       console.error('[kannSofortWirken]', cardName, err.message);
+      return false;
+    }
+  }
+
+  /**
+   * ★ 14.12.2026: darf `playerIdx` JETZT eine Zusatzaktion aus einem Effekt ausführen? Duigno („you cannot perform any other additional Actions during your turn"),
+   * Mission of the Light Brigade („You cannot perform any other additional Actions this turn") und Duignos Sperre, sobald seine zweite Aktion gerade verbraucht wird.
+   * Gelesen von `kannSofortWirken` und `effektGussErlaubt` (mit `alsZusatzaktion`). true = gesperrt.
+   */
+  zusatzaktionGesperrt(playerIdx) {
+    if (this.additionalActionsLocked(playerIdx) || this.missionLockActive(playerIdx)) return true;
+    // Die Aktivierung selbst war Duignos zweite Aktion: dessen Sperre („if you do, no other additional Actions") greift schon jetzt.
+    const zi = this.gs._heroEffectZusatzInst;
+    const zs = zi ? loadCardEffect(zi.counters?._effectOverride || zi.name) : null;
+    return !!(zs?.sperrtZusatzaktionenNachVerbrauch && !Object.values(zi.counters?.aaGrants || {}).some(n => n > 0));
+  }
+
+  /**
+   * ★ 14.12.2026 (Spielgestalter: „Prüf einmal alle separaten Spellcasting-Wege!") — die KARTEN-Tore eines Effekt-Gusses (Spell oder Attack) ohne Zug-/Phasen-, Hand-, Stufen- und Wisdom-Prüfung
+   * und ohne die Aktions-Tore des Helden (Frost, Aktionsdeckel, Combo …). Für Wege, deren Wirker eine KREATUR ist (Skeleton Wizard/Priest, Demon's Gate, Chaorc Friendly Fireballer: `kreatur`),
+   * deren Aktion schon bezahlt ist (Friedhelm: „spend your Action") oder deren Held schon anderweitig geprüft ist (Love Shot: geliehener Held, Liste `getHeroPlayableCards`).
+   * Dieselben Tore wie die Kartenschleife von `getHeroEligibleActionCards`: Einmal pro Spiel (Divine Gift …), `spellPlayCondition`, Eraser Beam („only Spell"), Thalia, Area-Sperren/-Platz,
+   * `canPlayWithHero` und `effektGussKartenSperre` (Divine Gift of Creation, Friendship, Trial of Coolness, Knife Throw, Rioting Village, Nasty Prank, Heldenbeschränkungen, Nulled …).
+   * `alsZusatzaktion`: der Guss ist „an additional Action" — zusätzlich die Aktionssperre (`areActionsBlocked`) und Duigno/Mission (`zusatzaktionGesperrt`).
+   * @returns {boolean} true = erlaubt
+   */
+  effektGussErlaubt(playerIdx, heroIdx, cardName, { heroOwner = playerIdx, ohneStatus = false, kreatur = false, alsZusatzaktion = false, ohneAreaKapazitaet = false } = {}) {
+    try {
+      const gs = this.gs;
+      const ps = gs.players[playerIdx];
+      const cd = this._getCardDB()[cardName];
+      if (!ps || !cd || (cd.cardType !== 'Spell' && cd.cardType !== 'Attack')) return false;
+      if (alsZusatzaktion && (this.areActionsBlocked(playerIdx) || this.zusatzaktionGesperrt(playerIdx))) return false;
+      const script = loadCardEffect(cardName);
+      if (script?.oncePerGame && !script.isSurprise && ps._oncePerGameUsed?.has(script.oncePerGameKey || cardName)) return false;
+      if (script?.spellPlayCondition && !script.spellPlayCondition(gs, playerIdx, this)) return false;
+      if (cd.cardType === 'Spell' && ps._spellLockTurn === gs.turn && ps._silenceBonusSpell !== gs.turn) return false;   // Eraser Beam (Silence-Bonus ausgenommen)
+      if (cd.cardType === 'Spell' && this.thaliaSupportSperre(playerIdx, cd)) return false;
+      if (this.areaKarteGesperrt(cd, playerIdx, { kapazitaet: !ohneAreaKapazitaet })) return false;
+      const fremd = heroOwner !== playerIdx;
+      if (script?.canPlayWithHero && !this._mitWirker(playerIdx, heroIdx, fremd ? heroOwner : null,
+          () => script.canPlayWithHero(gs, playerIdx, heroIdx, cd, this))) return false;
+      return !this.effektGussKartenSperre(playerIdx, heroIdx, cardName, { heroOwner, ohneStatus, kreatur });
+    } catch (err) {
+      console.error('[effektGussErlaubt]', cardName, err.message);
       return false;
     }
   }

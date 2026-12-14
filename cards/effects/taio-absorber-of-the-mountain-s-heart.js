@@ -190,6 +190,9 @@ function _collectCandidates(engine, pi, heroIdx, kind, feld = pi) {
     if (seen.has(name)) continue;
     const cd = cardDB[name];
     if (!_matchesKind(cd, kind)) continue;
+    // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): dieselben Tore wie ein Effekt-Guss (`kannSofortWirken`): Frost/Betäubung, Duigno/Mission („as an additional Action"),
+    // Rioting Village, Nasty Prank, Divine Gift of Creation, Thalia … — ohne Hand, Stufe und Wisdom (die prüft dieser Sammler selbst).
+    if (!engine.kannSofortWirken(pi, heroIdx, name, feld, { alsZusatzaktion: true })) continue;
     seen.add(name);
     out.push({ name, source: 'hand' });
   }
@@ -223,6 +226,7 @@ function _collectCandidates(engine, pi, heroIdx, kind, feld = pi) {
     }
     if (script?.spellPlayCondition
         && !script.spellPlayCondition(engine.gs, pi, engine)) continue;
+    if (!engine.kannSofortWirken(pi, heroIdx, name, feld, { alsZusatzaktion: true })) continue;   // ★ 14.12.2026: s. o. — vorher fehlten hier alle Karten-/Spielersperren (Creation, Rioting Village, Silence …)
     seen.add(name);
     out.push({ name, source: 'deck' });
   }
@@ -335,6 +339,7 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
     if (!abgebrochen && (cardData.cardType === 'Attack' || cardData.cardType === 'Spell')) {
       await engine.zaehleAlsArt(cardData.cardType === 'Attack' ? 'attack' : 'spell', { pi, heroIdx, heroOwner: feld, name: cardName, karte: true });
     }
+    if (!abgebrochen) engine.effektGussVerbuchen(pi, cardName);   // ★ 14.12.2026: Einmal pro Spiel (Divine Gift) und Thalia verbraucht
     if (!abgebrochen) { commit(); await engine.meldeGussAlsAktion(pi, heroIdx, cardName, feld !== pi ? { heroOwner: feld } : {}); }
     delete gs._spellNegatedByEffect;
   } finally {

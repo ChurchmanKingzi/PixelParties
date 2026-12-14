@@ -31,7 +31,7 @@
 //    spellPlayCondition des Spells), gelten weiter.
 // ═══════════════════════════════════════════
 
-const { hasCardType, hasSpellSchool } = require('./_hooks');
+const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Call for Help';
@@ -55,7 +55,8 @@ module.exports = {
       if (!hero?.name || hero.hp <= 0) return;
       const db = engine._getCardDB();
 
-      const kannWirken = engine.canHeroPerformAction(pi, heroIdx) && !engine.areActionsBlocked(pi);
+      const feld = ctx.cardHeroOwner ?? pi;   // Brettseite des Wirkers (geliehener Held)
+      const kannWirken = engine.canHeroPerformAction(feld, heroIdx) && !engine.areActionsBlocked(pi);
       const eligible = (name) => {
         const cd = db[name];
         if (!cd || !hasCardType(cd, 'Spell') || name === CARD_NAME) return false;
@@ -68,11 +69,9 @@ module.exports = {
         // der Wahl still zum Abbruch fuehrten (Call for Help verpuffte, Zauber blieb im Deck): Wirker/Aktionssperre, Friendship-
         // Support-Lock, `spellPlayCondition`/`canPlayWithHero` des Zaubers (Level/Schule bleiben „regardless of its level“ frei).
         if (!kannWirken) return false;
-        if (ps.supportSpellLocked && hasSpellSchool(cd, 'Support Magic')) return false;
-        try {
-          if (sc?.spellPlayCondition && !sc.spellPlayCondition(gs, pi, engine)) return false;
-          if (sc?.canPlayWithHero && !sc.canPlayWithHero(gs, pi, heroIdx, cd, engine)) return false;
-        } catch { return false; }
+        // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): alle Tore eines Effekt-Gusses (`kannSofortWirken`, ohne Hand/Stufe/Wisdom) statt der Auswahl oben —
+        // zusätzlich Divine Gift of Creation, Silence/Eraser Beam, Thalia, Nulled/Silenced, Nasty Prank, Heldenbeschränkungen, Duigno/Mission („as an additional Action") …
+        if (!engine.kannSofortWirken(pi, heroIdx, name, feld, { alsZusatzaktion: true })) return false;
         return gs.hoptUsed?.[usedKey(pi, name)] !== gs.turn;
       };
       const cards = [];
@@ -95,15 +94,7 @@ module.exports = {
       // Der Zusatz-Guss braucht einen handlungsfaehigen Helden und darf
       // keine Sperre umgehen, die auch die normale Aktion traefe (Friendship-
       // Support-Lock, Aktionsblock). Level/Schule sind per Text egal.
-      const cd = db[name];
-      if (!engine.canHeroPerformAction(pi, heroIdx) || engine.areActionsBlocked(pi)) return;
-      // v800: beide Schulen pruefen (`hasSpellSchool`), nicht nur
-      // `spellSchool1` — Support Magic steht bei Doppelschul-Karten
-      // (Energy Drain, Holy Selection, Sacrifice to Divinity) alphabetisch
-      // an ZWEITER Stelle und lief an der Friendship-Sperre vorbei.
-      if (ps.supportSpellLocked && hasSpellSchool(cd, 'Support Magic')) return;
-      const spellScript = loadCardEffect(name);
-      if (spellScript?.spellPlayCondition && !spellScript.spellPlayCondition(gs, pi, engine)) return;
+      if (!eligible(name)) return;   // ★ 14.12.2026: dieselben Tore wie die Auswahl (kann sich durch die Abfrage nicht geändert haben, aber sicher ist sicher)
 
       // v646 (Al): direkt aus Hand ODER Deck giessen, „als waere sie Teil
       // der Hand" — kein Umweg ueber die Hand. Der Guss laeuft ueber den
@@ -112,15 +103,13 @@ module.exports = {
       // Schule prueft er nicht — „regardless of its level".
       const result = await engine._castSpellImmediately(pi, heroIdx, name, {
         fromZone: source, pool, poolIndex, by: CARD_NAME,
-        alsZusatzaktion: true,   // v1352
+        alsZusatzaktion: true,   // v1352 — meldet die Zusatzaktion selbst (`meldeGussAlsAktion`)
+        ...(feld !== pi ? { heroOwner: feld } : {}),
       });
       if (!result.cancelled) {
         if (!gs.hoptUsed) gs.hoptUsed = {};
         gs.hoptUsed[usedKey(pi, name)] = gs.turn;
-        await engine.runHooks('onAnyActionResolved', {
-          actionType: 'spell', playerIdx: pi, cardName: name, playedCardName: name, heroIdx,
-          isAdditional: true, isInherent: false, isFree: false, _skipReactionCheck: true,
-        });
+        // ★ 14.12.2026: hier lief bisher ein ZWEITES `onAnyActionResolved` — `alsZusatzaktion` meldet die Aktion schon (Madame Guillotine, Bleeding zählten sie doppelt).
       }
       engine.log('call_for_help', { player: ps.username, spell: name, from: source, played: !result.cancelled });
       engine.sync();
