@@ -547,7 +547,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "This card's level in your hand is reduced by the number of defeated Heroes (yours and your opponent's). Play this card immediately when a Hero takes damage from an Attack or Spell or the effect of a Hero or Ability. Attach this card to the damaged Hero. While this card is attached to a Hero, it cannot target other Heroes with Attacks, Spells or effects. This counts as a negative status effect.",
+    "effect": "This card's level in your hand is reduced by the number of defeated Heroes (yours and your opponent's). Play this card immediately when a Hero takes damage from an Attack, Spell, or the effect of a Hero or Ability. Attach this card to the damaged Hero as an Attachment. While this card is attached to a Hero, that Hero cannot target other Heroes with Attacks, Spells, effects or Abilities. This counts as a negative status effect.",
     "archetype": "",
     "setID": "PP MSHW",
     "banned": "",

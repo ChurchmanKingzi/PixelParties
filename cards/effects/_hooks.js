@@ -433,6 +433,9 @@ const STATUS_EFFECTS = {
   // `shrunk` (24.10., „Shrink"): Schaden, den der Held mit Attacks macht, wird 1; Schaden, den er von Attacks erleidet, wird verdoppelt (Haken in shrink.js). Der Kartentext sagt ausdruecklich „This is treated
   // as a negative status effect" — negativ und heilbar: geheilt (Juice, Beer, Cure …) faellt Shrink in die Ablage seines Besitzers (`anhaengselStatusHooks`, `heilenWirftAb`).
   shrunk: { negative: true, cleansable: true, label: 'Shrunk', icon: '🤏', immuneKey: 'shrink_immune' },
+  // `androphobia` ("Androphobia"): der Held kann keine ANDEREN Helden mit Attacks, Spells, Effekten oder Abilities als Ziel waehlen (Picker-Filter `engine.markiereAndroGesperrte`, wie Blinded). Der Kartentext sagt
+  // ausdruecklich „This counts as a negative status effect" — negativ und heilbar: geheilt (Juice, Beer, Cure …) faellt die Karte in die Ablage ihres Besitzers (`anhaengselStatusHooks`, `heilenWirftAb`).
+  androphobia: { negative: true, cleansable: true, label: 'Androphobia', icon: '🚫', immuneKey: 'androphobia_immune' },
   // `pranked` (24.10., „Nasty Prank"): der Held darf einzelne Attacks/Spells NAMENTLICH nicht mehr ausführen. Ein Statuseintrag je Held; `names` = { [Kartenname]: { expiresAtTurn, expiresForPlayer,
   // permanent, by } } — jeder Name läuft für sich ab (bis zum Ende des nächsten Zuges des Gegners bzw. für den Rest des Spiels, wenn der Nutzer Magic Arts ≥ 1 hat). Sperren: `engine.heroPranked(hero, name)`
   // in `validateActionPlay`, den Hand-Grau-Schleifen und im Reaktions-/Surprise-Gate. Negativ und heilbar („This counts as a negative status effect"): geheilt fallen alle Namen weg.

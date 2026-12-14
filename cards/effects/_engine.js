@@ -7721,8 +7721,9 @@ class GameEngine {
    * `playerIdx` = der Waehlende: nur der KONTROLLEUR des Wirkers waehlt „fuer" ihn (Chain Lightning, Big Oopsie, Ricochet-Gegenzug: der Gegner waehlt SEINE Ziele → frei).
    * Quelle der Zielwahl: `config._quellObjekt` (Engine-Picker) → ausdrueckliche Quelle → aufloesende Surprise → Titelkarte → wirkende Karte (`_tauntQuelleFuer`); Akteur: `_blindAkteurVon`.
    */
-  _blindWirkerFuer(playerIdx, config = {}) {
-    if (!this._irgendeinGeblendet()) return null;
+  _blindWirkerFuer(playerIdx, config = {}, art = 'blind') {
+    // `art === 'andro'` (Androphobia): derselbe Wirkerfinder, aber der Status ist `androphobia` und nur ein HELD wirkt (kein Kreaturen-Akteur — „that Hero cannot target other Heroes").
+    if (art === 'andro' ? !this._irgendeinAndro() : !this._irgendeinGeblendet()) return null;
     let q = config._quellObjekt || (config.sourceCard && typeof config.sourceCard === 'object' ? config.sourceCard : null);
     if (!q) q = this._tauntQuelleFuer(playerIdx, config);
     if (!q || typeof q !== 'object') return null;
@@ -7748,7 +7749,9 @@ class GameEngine {
       }
     }
     if (!a || a.controller !== playerIdx) return null;
-    if (!(this._isHeroBlinded(a.seite, a.heroIdx) || (a.kreatur && this._isCreatureBlinded(a.kreatur)))) return null;
+    if (art === 'andro') {
+      if (a.kreatur || !this.gs.players[a.seite]?.heroes?.[a.heroIdx]?.statuses?.androphobia) return null;
+    } else if (!(this._isHeroBlinded(a.seite, a.heroIdx) || (a.kreatur && this._isCreatureBlinded(a.kreatur)))) return null;
     if (this._blindAusgenommen(a.controller, a.seite, a.heroIdx, cd)) return null;
     return { seite: a.seite, heroIdx: a.heroIdx, controller: a.controller };
   }
@@ -7770,6 +7773,31 @@ class GameEngine {
     if (!w) return targets;
     for (const t of targets) {
       if (t && !t.ineligible && this._blindZielGegnerisch(t, w.controller)) t.ineligible = true;
+    }
+    return targets;
+  }
+
+  /** Androphobia: traegt IRGENDEIN Held den Status? (billiger Vorab-Test, damit der Picker-Filter im Normalfall nichts kostet) */
+  _irgendeinAndro() {
+    for (const ps of this.gs?.players || []) {
+      for (const h of ps?.heroes || []) if (h?.statuses?.androphobia) return true;
+    }
+    return false;
+  }
+
+  /**
+   * ★ Androphobia („that Hero cannot target other Heroes with Attacks, Spells, effects or Abilities"): Picker-Filter am selben Flaschenhals wie Blinded (`promptEffectTarget`, CPU-Huelle).
+   * Markiert (`ineligible`) jeden HELDEN, der nicht der wirkende Held selbst ist — Kreaturen, Ausruestung, Zonen und der eigene Held bleiben waehlbar. Quelle/Akteur wie bei Blinded
+   * (`_blindWirkerFuer(…, 'andro')`); `config.ignoreBlinded` ist auch hier der Opt-out (Platzieren ist kein Waehlen).
+   */
+  markiereAndroGesperrte(targets, playerIdx, config = {}) {
+    if (!Array.isArray(targets) || targets.length === 0 || config.ignoreBlinded) return targets;
+    const w = this._blindWirkerFuer(playerIdx, config, 'andro');
+    if (!w) return targets;
+    for (const t of targets) {
+      if (!t || t.ineligible || t.type !== 'hero') continue;
+      if (t.owner === w.seite && t.heroIdx === w.heroIdx) continue;   // der Held selbst ist kein „anderer" Held (t.owner = Brettseite)
+      t.ineligible = true;
     }
     return targets;
   }
@@ -37552,6 +37580,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ BLINDED (Spielgestalter-Entscheidung 16.11.2026): wirkt ein GEBLENDETER Held die Attack/den Spell hinter dieser Zielwahl, ist alles gegnerisch Kontrollierte nicht waehlbar —
     // markiert (ausgegraut), nicht entfernt, wie die Schutzmarkierungen darunter. Eigene Ziele bleiben waehlbar. Siehe `_blindWirkerFuer`; Opt-out `config.ignoreBlinded`.
     this.markiereBlindGesperrte(validTargets, playerIdx, config);
+    this.markiereAndroGesperrte(validTargets, playerIdx, config);   // Androphobia: keine ANDEREN Helden als Ziel
     // Erzwungene Aufloesung (v741) — s. `promptGeneric`.
     if (this._forceNonCancellable > 0 && config?.cancellable) {
       config = { ...config, cancellable: false };
@@ -45276,8 +45305,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     //    HUMAN. CPUs are deliberately never offered the opponent-defeat
     //    trigger (they would just self-damage — see Corpse Explosion).
     const _adOppIdx = this.opponentOf(targetOwner);
+    // Androphobia (`firesForOpponentHeroDamage` + `cpuOpponentPass`): auch der CPU-Gegner bekommt den Gegnerdurchgang, aber NUR fuer Karten, die ihn ausdruecklich anfordern (s. unten).
     const _adCheckOrder = [targetOwner];
-    if (!this.isCpuPlayer(_adOppIdx)) _adCheckOrder.push(_adOppIdx);
+    _adCheckOrder.push(_adOppIdx);
 
     for (const reactorIdx of _adCheckOrder) {
       const isOpponentPass = reactorIdx !== targetOwner;
@@ -45299,7 +45329,10 @@ this._deathWatch = (this._deathWatchStack || []).length
         const script = loadCardEffect(cardName);
         if (!script?.isAfterDamageReaction) continue;
         // The opponent-of-owner pass only ever sees opt-in cards.
-        if (isOpponentPass && !script.firesForOpponentDefeat) continue;
+        // `firesForOpponentHeroDamage` (Androphobia): „when a Hero takes damage" — auch der Gegner des Getroffenen darf reagieren, nicht nur bei Niederlage.
+        if (isOpponentPass && !script.firesForOpponentDefeat && !script.firesForOpponentHeroDamage) continue;
+        // CPUs are deliberately never offered the opponent trigger — except cards that opt in (`cpuOpponentPass`) and veto themselves via `afterDamageCondition`.
+        if (isOpponentPass && this.isCpuPlayer(reactorIdx) && !script.cpuOpponentPass) continue;
         if (_defeated && !script.firesOnLethalDamage) continue;
 
         const cardData = allCards[cardName];
@@ -45350,8 +45383,10 @@ this._deathWatch = (this._deathWatchStack || []).length
         const _q = this._rxQuelleFuer(ps, cardName);
         if (!_q) continue;
         const actualIdx = _q.idx;
+        // `attachesToTarget` (Androphobia): die Karte wird vom Skript als ANHAENGSEL am getroffenen Helden abgelegt (`afterDamageResolve` → `true`), nicht in die Ablage geschoben.
+        const _haengtAn = !!script?.attachesToTarget;
         // Hand → discard/deleted flight animation (broadcast before splice).
-        {
+        if (!_haengtAn) {
           const destPile = (cardData?.cardType === 'Potion' || script?.deleteOnUse)
             ? 'deleted' : 'discard';
           this._broadcastEvent('play_pile_transfer', {
@@ -45363,7 +45398,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         }
         this._rxAbgang(ps, _q);
         // Route to destination pile alongside the splice.
-        if (cardData?.cardType === 'Potion' || script?.deleteOnUse) {
+        if (_haengtAn) {
+          // nichts: die Karte liegt zunaechst nirgends; sie landet am Helden oder (Anlegen scheitert) unten in der Ablage
+        } else if (cardData?.cardType === 'Potion' || script?.deleteOnUse) {
           this._rxAblagePs(ps, cardName, _q).deletedPile.push(cardName);
         } else {
           this._rxAblagePs(ps, cardName, _q).discardPile.push(cardName);
@@ -45385,12 +45422,21 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (await this._reaktionGespielt(reactorIdx, cardName, cardData?.cardType, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite, sourceOwner: this._rxQuellBesitzer(source) })) { this.sync(); break; }
 
         this._inAfterDamageReaction = true;
+        let _angelegt = false;
         try {
           if (script.afterDamageResolve) {
-            await script.afterDamageResolve(this, reactorIdx, target, targetHeroIdx, source, amount, type, opts);
+            _angelegt = await script.afterDamageResolve(this, reactorIdx, target, targetHeroIdx, source, amount, type, opts);
           }
         } finally {
           this._inAfterDamageReaction = false;
+        }
+        // Anhaengsel-Reaktion, die nicht angelegt werden konnte (Anti Magic, Resistance, keine freie Support Zone …): wie jede Reaktion → Ablage.
+        if (_haengtAn && _angelegt !== true) {
+          this._broadcastEvent('play_pile_transfer', {
+            owner: reactorIdx, cardName, from: 'hand', to: 'discard', asPlay: true,
+          });
+          this._rxAblagePs(ps, cardName, _q).discardPile.push(cardName);
+          this.sync();
         }
 
         // Fire afterSpellResolved for Spell-type after-damage reactions
