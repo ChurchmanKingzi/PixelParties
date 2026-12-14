@@ -1,5 +1,5 @@
 'use strict';
-// Androphobia (Spell/Reaction, Decay Magic Lv4) — Reaktion, die als Anhängsel mit Status `androphobia` am getroffenen Helden liegt; der Wirt darf keine ANDEREN Helden als Ziel wählen.
+// Androphobia (Spell/Reaction, Decay Magic Lv4) — Reaktion, die als Anhängsel mit Status `androphobia` an einem FREI gewählten Helden liegt; der Wirt darf keine ANDEREN Helden als Ziel wählen.
 // Echte Engine: Kartendaten, Stufensenkung, Auslöser-Bedingung, Anlegen/Ablage, Nach-Schaden-Fenster (Mensch und CPU), Zielsperre.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -34,7 +34,10 @@ function neu({ hand = [CARD], cpu = false, gegnerHeld2Tot = false, volleZonen = 
   const fragen = [];
   e.promptGeneric = async (pi, cfg) => { fragen.push([pi, cfg]); return { confirmed: true, value: true }; };
   e._confirmSaidYes = () => true;
-  return { e, gs, ereignisse, verzoegert, fragen, handInst };
+  // Zielwahl des Spielers (Wirt): `t.wahl` = Id des gewählten Helden (Standard: gegnerischer Held 0), `null` = abgebrochen; `t.zielfragen` merkt Auswahlmenge und Konfiguration.
+  const t = { e, gs, ereignisse, verzoegert, fragen, handInst, wahl: 'hero-1-0', zielfragen: [] };
+  e.promptEffectTarget = async (pi, ziele, cfg) => { t.zielfragen.push([pi, ziele, cfg]); return t.wahl ? [t.wahl] : []; };
+  return t;
 }
 
 const quelle = (extra = {}) => ({ name: 'Fireball', owner: 0, heroIdx: 0, ...extra });
@@ -42,11 +45,11 @@ const quelle = (extra = {}) => ({ name: 'Fireball', owner: 0, heroIdx: 0, ...ext
 test('Kartendaten: neuer Text, Karte im Atlas, Deutsch und Academy-Kopien gleich', () => {
   const k = karte(CARD);
   assert.equal(k.cardType, 'Spell'); assert.equal(k.subtype, 'Reaction'); assert.equal(k.level, 4); assert.equal(k.spellSchool1, 'Decay Magic');
-  assert.equal(k.effect, 'This card\'s level in your hand is reduced by the number of defeated Heroes (yours and your opponent\'s). Play this card immediately when a Hero takes damage from an Attack, Spell, or the effect of a Hero or Ability. Attach this card to the damaged Hero as an Attachment. While this card is attached to a Hero, that Hero cannot target other Heroes with Attacks, Spells, effects or Abilities. This counts as a negative status effect.');
+  assert.equal(k.effect, 'This card\'s level in your hand is reduced by the number of defeated Heroes (yours and your opponent\'s). Play this card immediately when a Hero takes damage from an Attack, Spell, or the effect of a Hero or Ability. Attach this card to any Hero as an Attachment. While this card is attached to a Hero, that Hero cannot target other Heroes with Attacks, Spells, effects or Abilities. This counts as a negative status effect.');
   const de = require('../data/i18n/de-cards.json')[CARD];
-  assert.match(de.effect, /Lege diese Karte als Anhängsel an den geschädigten Helden an\./);
+  assert.match(de.effect, /Lege diese Karte als Anhängsel an einen beliebigen Helden an\./);
   assert.match(de.effect, /Fähigkeiten als Ziel wählen\. Dies zählt als negativer Statuseffekt\.$/);
-  for (const p of ['academy/src/generated/cards.json', 'public/academy/cards.json']) assert.ok(lies(p).includes('Attach this card to the damaged Hero as an Attachment.'), p);
+  for (const p of ['academy/src/generated/cards.json', 'public/academy/cards.json']) assert.ok(lies(p).includes('Attach this card to any Hero as an Attachment.'), p);
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'data/card-art/native/Androphobia.png')));
   assert.equal(require('../data/card-art/index.json')[CARD].id, 'Androphobia');
 });
@@ -54,6 +57,7 @@ test('Kartendaten: neuer Text, Karte im Atlas, Deutsch und Academy-Kopien gleich
 test('Skript-Verträge: Reaktion, Anhängsel mit heilbarem Status, Engine-Flags', () => {
   assert.equal(S.isAfterDamageReaction, true);
   assert.equal(S.attachesToTarget, true); assert.equal(S.firesForOpponentHeroDamage, true); assert.equal(S.cpuOpponentPass, true);
+  assert.equal(S.firesOnLethalDamage, true); assert.equal(typeof S.afterDamageChoose, 'function'); assert.equal(typeof S.cpuResponse, 'function');
   assert.equal(S.attachmentStatus, 'androphobia'); assert.equal(S.countsAsNegativeStatus, true);
   assert.deepEqual(S.activeIn, ['hand', 'support']);
   const st = require('../cards/effects/_hooks').STATUS_EFFECTS.androphobia;
@@ -78,29 +82,33 @@ test('Stufe über die Engine: Lv4 − 2 besiegte Helden = Lv2 (Hand), gedruckte 
   assert.equal(t.e.effectiveCardLevel(karte(CARD), 0, { heroIdx: 0, pileSide: 'discard' }), 4);
 });
 
-test('Auslöser-Bedingung: gegnerischer Held, Attack/Spell/Heldeneffekt/Ability — nicht Kreatur, Statusschaden, eigene Helden, doppelt, ohne Platz', () => {
+test('Auslöser-Bedingung: Attack/Spell/Heldeneffekt/Ability auf JEDEN Helden — nicht Kreatur, Statusschaden, ohne Wirt; CPU nur mit gegnerischem Wirt', () => {
   const t = neu();
   const feind = t.gs.players[1].heroes[0], eigen = t.gs.players[0].heroes[0];
   const bed = (ziel, hi, q, typ, pi = 0) => S.afterDamageCondition(t.gs, pi, t.e, ziel, hi, q, 100, typ);
   assert.equal(bed(feind, 0, quelle(), 'destruction_spell'), true, 'Spell');
   assert.equal(bed(feind, 0, quelle({ name: 'Cheap Shot' }), 'attack'), true, 'Attack');
   assert.equal(bed(feind, 0, { name: 'Siphem', owner: 0, heroIdx: 0 }, 'hero'), true, 'Heldeneffekt');
+  assert.equal(bed(eigen, 0, { name: 'Fireball', owner: 1, heroIdx: 0 }, 'attack'), true, 'auch Treffer auf einen EIGENEN Helden bieten die Karte an (freie Wahl)');
   assert.equal(bed(feind, 0, { name: 'Burn', owner: 0 }, 'other'), false, 'Statusschaden');
   assert.equal(bed(feind, 0, quelle({ name: 'Loyal Rottweiler' }), 'creature'), false, 'Kreatur');
-  assert.equal(bed(eigen, 0, quelle(), 'attack'), false, 'eigener Held: nie');
   feind.statuses.androphobia = { permanent: true };
-  assert.equal(bed(feind, 0, quelle(), 'attack'), false, 'trägt Androphobia schon');
-  delete feind.statuses.androphobia;
-  t.gs.players[1].supportZones[0] = [['Shield A'], ['Shield B'], ['Shield C']];
-  assert.equal(bed(feind, 0, quelle(), 'attack'), false, 'keine freie Support Zone');
-  const tot = { ...feind, hp: 0 };
-  assert.equal(S.afterDamageCondition(t.gs, 0, t.e, tot, 0, quelle(), 100, 'attack'), false);
+  assert.equal(bed(feind, 0, quelle(), 'attack'), true, 'andere Wirte bleiben');
+  for (const ps of t.gs.players) for (const h of ps.heroes) if (h.name) h.statuses.androphobia = { permanent: true };
+  assert.equal(bed(feind, 0, quelle(), 'attack'), false, 'jeder Held trägt sie schon');
+  for (const ps of t.gs.players) for (const h of ps.heroes) if (h.name) delete h.statuses.androphobia;
+  for (const ps of t.gs.players) ps.supportZones = ps.supportZones.map(() => [['X'], ['Y'], ['Z']]);
+  assert.equal(bed(feind, 0, quelle(), 'attack'), false, 'keine freie Support Zone bei irgendeinem Helden');
+  const c = neu(); c.e.isCpuPlayer = (i) => i === 0;
+  assert.equal(S.afterDamageCondition(c.gs, 0, c.e, c.gs.players[0].heroes[0], 0, { name: 'Fireball', owner: 1, heroIdx: 0 }, 100, 'attack'), true, 'CPU: gegnerische Wirte da');
+  c.gs.players[1].supportZones = c.gs.players[1].supportZones.map(() => [['X'], ['Y'], ['Z']]);
+  assert.equal(S.afterDamageCondition(c.gs, 0, c.e, c.gs.players[0].heroes[0], 0, { name: 'Fireball', owner: 1, heroIdx: 0 }, 100, 'attack'), false, 'CPU: nur eigene Wirte → nie');
 });
 
 test('Anlegen: liegt als Anhängsel am Helden, Status gesetzt, Ereignis, keine Ablage, Rückgabe true', async () => {
   const t = neu({ hand: [] });
   const feind = t.gs.players[1].heroes[0];
-  const r = await S.afterDamageResolve(t.e, 0, feind, 0);
+  const r = await S.afterDamageResolve(t.e, 0, feind, 0, quelle(), 100, 'attack', { _wahl: { owner: 1, heroIdx: 0, slotIdx: 0 } });
   assert.equal(r, true);
   assert.ok(feind.statuses.androphobia, 'Status liegt');
   assert.equal(feind.statuses.androphobia._fromAttachment, CARD);
@@ -113,14 +121,15 @@ test('Anlegen: liegt als Anhängsel am Helden, Status gesetzt, Ereignis, keine A
 test('Anlegen scheitert (keine freie Zone): Rückgabe false, nichts am Helden', async () => {
   const t = neu({ hand: [], volleZonen: true });
   const feind = t.gs.players[1].heroes[0];
-  assert.equal(await S.afterDamageResolve(t.e, 0, feind, 0), false);
+  assert.equal(await S.afterDamageResolve(t.e, 0, feind, 0, quelle(), 100, 'attack', { _wahl: { owner: 1, heroIdx: 0, slotIdx: 0 } }), false);
+  assert.equal(await S.afterDamageResolve(t.e, 0, feind, 0, quelle(), 100, 'attack', {}), false, 'ohne Wahl: nichts');
   assert.ok(!feind.statuses.androphobia);
 });
 
 test('Heilen: Status entfernt → Karte fällt in die Ablage ihres Besitzers', async () => {
   const t = neu({ hand: [] });
   const feind = t.gs.players[1].heroes[0];
-  await S.afterDamageResolve(t.e, 0, feind, 0);
+  await S.afterDamageResolve(t.e, 0, feind, 0, quelle(), 100, 'attack', { _wahl: { owner: 1, heroIdx: 0, slotIdx: 0 } });
   await t.e.removeHeroStatus(1, 0, 'androphobia');
   assert.ok(!feind.statuses.androphobia);
   assert.equal(t.gs.players[1].supportZones[0][0].length, 0, 'Karte ist weg vom Helden');
@@ -140,14 +149,50 @@ test('Nach-Schaden-Fenster (Mensch): Gegner des Getroffenen darf die Karte von d
   assert.equal(t.ereignisse.filter(([n]) => n === 'play_pile_transfer').length, 0, 'kein Ablage-Flug');
 });
 
-test('Nach-Schaden-Fenster: Treffer auf EIGENEN Helden und auf Besiegte fragen nie', async () => {
+test('Freie Wahl: der Wirt muss NICHT der getroffene Held sein — auch ein dritter Held oder ein eigener Held', async () => {
+  const t = neu();
+  const getroffen = t.gs.players[1].heroes[0]; getroffen.hp = 500;
+  t.wahl = 'hero-1-1';
+  await t.e._checkAfterDamageHandReactions(getroffen, quelle(), 100, 'destruction_spell', { defeated: false });
+  const wirt = t.gs.players[1].heroes[1];
+  assert.ok(wirt.statuses.androphobia, 'Androphobia am gewählten Helden');
+  assert.ok(!getroffen.statuses.androphobia, 'der getroffene Held bleibt frei');
+  assert.equal(t.gs.players[1].supportZones[1][0][0], CARD);
+  assert.deepEqual(t.ereignisse.find(([n]) => n === 'play_androphobia_dread')[1], { owner: 1, heroIdx: 1 }, 'Animation am Wirt');
+  assert.deepEqual(t.gs.players[0].hand, []);
+  const [pi, ziele, cfg] = t.zielfragen[0];
+  assert.equal(pi, 0); assert.equal(cfg.title, CARD);
+  assert.deepEqual(ziele.filter(z => z.type === 'hero').map(z => z.id).sort(), ['hero-0-0', 'hero-0-1', 'hero-1-0', 'hero-1-1']);
+  const t2 = neu(); t2.wahl = 'hero-0-0';
+  const g2 = t2.gs.players[1].heroes[0]; g2.hp = 500;
+  await t2.e._checkAfterDamageHandReactions(g2, quelle(), 100, 'attack', { defeated: false });
+  assert.ok(t2.gs.players[0].heroes[0].statuses.androphobia, 'auch der eigene Held darf Wirt sein');
+});
+
+test('Abbruch der Wirtswahl: keine Reaktion — Karte bleibt auf der Hand, nichts bezahlt, keine Ablage', async () => {
+  const t = neu(); t.wahl = null;
+  const feind = t.gs.players[1].heroes[0]; feind.hp = 500;
+  await t.e._checkAfterDamageHandReactions(feind, quelle(), 100, 'destruction_spell', { defeated: false });
+  assert.deepEqual(t.gs.players[0].hand, [CARD]);
+  assert.deepEqual(t.gs.players[0].discardPile, []);
+  assert.ok(!feind.statuses.androphobia);
+  assert.equal(t.ereignisse.filter(([n]) => n === 'play_androphobia_dread').length, 0);
+  assert.ok(!t.gs._spellCancelled, 'kein Spell-Abbruch-Zustand zurückgelassen');
+});
+
+test('Nach-Schaden-Fenster: Treffer auf EIGENEN Helden bietet die Karte an (Besitzer des Getroffenen fragt zuerst), Treffer auf Besiegte ebenso (anderer Wirt)', async () => {
   const t = neu();
   const eigen = t.gs.players[0].heroes[0];
   await t.e._checkAfterDamageHandReactions(eigen, { name: 'Fireball', owner: 1, heroIdx: 0 }, 100, 'destruction_spell', { defeated: false });
-  assert.equal(t.fragen.length, 0);
-  const feind = t.gs.players[1].heroes[0]; feind.hp = 0;
-  await t.e._checkAfterDamageHandReactions(feind, quelle(), 100, 'destruction_spell', { defeated: true });
-  assert.equal(t.fragen.length, 0, 'tödlicher Treffer: keine Reaktion (kein firesOnLethalDamage)');
+  assert.ok(t.fragen.some(([pi, c]) => pi === 0 && c.title === CARD), 'Spieler 0 wird auch beim Treffer auf den EIGENEN Helden gefragt');
+  const t2 = neu();
+  const feind = t2.gs.players[1].heroes[0]; feind.hp = 0; t2.wahl = 'hero-1-1';
+  await t2.e._checkAfterDamageHandReactions(feind, quelle(), 100, 'destruction_spell', { defeated: true });
+  assert.ok(t2.fragen.some(([pi, c]) => pi === 0 && c.title === CARD), 'tödlicher Treffer löst aus (firesOnLethalDamage)');
+  assert.ok(!feind.statuses.androphobia, 'besiegter Held kann nicht Wirt sein');
+  assert.ok(t2.gs.players[1].heroes[1].statuses.androphobia, 'der andere Held trägt sie');
+  const ziele = t2.zielfragen[0][1].filter(z => z.type === 'hero').map(z => z.id);
+  assert.ok(!ziele.includes('hero-1-0'), 'der Besiegte ist nicht wählbar');
 });
 
 test('Anlegen scheitert im Fenster: Karte geht wie jede Reaktion in die Ablage', async () => {
@@ -162,16 +207,21 @@ test('Anlegen scheitert im Fenster: Karte geht wie jede Reaktion in die Ablage',
   assert.equal(t.ereignisse.filter(([n]) => n === 'play_pile_transfer').length, 1, 'Ablage-Flug beim Scheitern');
 });
 
-test('CPU-Reagierender: bekommt den Gegnerdurchgang für diese Karte, aber nie für den eigenen Helden', async () => {
+test('CPU-Reagierender: bekommt den Gegnerdurchgang, legt sie nur an GEGNERISCHE Helden (stärkster zuerst), nie an eigene', async () => {
   const t = neu({ cpu: false });
   t.e.isCpuPlayer = (i) => i === 0;                                           // Spieler 0 (Karteninhaber) ist die CPU
   const feind = t.gs.players[1].heroes[0]; feind.hp = 500;
   await t.e._checkAfterDamageHandReactions(feind, quelle(), 100, 'attack', { defeated: false });
   assert.ok(feind.statuses.androphobia, 'CPU legt Androphobia an den feindlichen Helden');
-  const t2 = neu();
-  t2.e.isCpuPlayer = (i) => i === 0;
-  await t2.e._checkAfterDamageHandReactions(t2.gs.players[0].heroes[0], { name: 'Fireball', owner: 1, heroIdx: 0 }, 100, 'attack', { defeated: false });
-  assert.ok(!t2.gs.players[0].heroes[0].statuses.androphobia, 'nie an den eigenen Helden');
+  const t2 = neu(); t2.e.isCpuPlayer = (i) => i === 0;
+  t2.gs.players[1].heroes[1].atk = 200;
+  const ziele = [0, 1].flatMap(o => [0, 1].map(h => ({ id: `hero-${o}-${h}`, type: 'hero', owner: o, heroIdx: h })));
+  assert.deepEqual(S.cpuResponse(t2.e, 'effectTarget', { validTargets: ziele, config: { title: CARD }, playerIdx: 0 }), ['hero-1-1']);
+  assert.deepEqual(S.cpuResponse(t2.e, 'effectTarget', { validTargets: ziele.filter(z => z.owner === 0), config: { title: CARD }, playerIdx: 0 }), [], 'nur eigene Helden → keine Wahl');
+  assert.equal(S.cpuResponse(t2.e, 'effectTarget', { validTargets: ziele, config: { title: 'Shrink' }, playerIdx: 0 }), undefined, 'fremde Karte: nicht zuständig');
+  const t3 = neu(); t3.e.isCpuPlayer = (i) => i === 0; t3.wahl = 'hero-1-0';
+  await t3.e._checkAfterDamageHandReactions(t3.gs.players[0].heroes[0], { name: 'Fireball', owner: 1, heroIdx: 0 }, 100, 'attack', { defeated: false });
+  assert.ok(!t3.gs.players[0].heroes[0].statuses.androphobia && !t3.gs.players[0].heroes[1].statuses.androphobia, 'nie an eigene Helden');
 });
 
 test('Zielsperre: der Wirt kann keine ANDEREN Helden wählen — sich selbst, Kreaturen und Ausrüstung schon', () => {
