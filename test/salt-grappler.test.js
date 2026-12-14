@@ -94,3 +94,28 @@ test('Kein Once-per-turn: jeder überlebte Treffer löst erneut aus', async () =
   await t.schaden(20);
   assert.equal(t.zielfragen.length, 2);
 });
+
+test('Knochenhand: das Ziel wird als play_salt_grappler_grab gemeldet, der Stun liegt erst nach dem Zugriff', async () => {
+  const t = neu();
+  const ereignisse = []; const pausen = [];
+  t.e._broadcastEvent = (n, d) => ereignisse.push([n, d]);
+  t.e._delay = async (ms) => { pausen.push([ms, !!t.feind.counters?.stunned]); };
+  await t.schaden(50);
+  const grab = ereignisse.find(([n]) => n === 'play_salt_grappler_grab');
+  assert.ok(grab, 'Ereignis gesendet');
+  assert.deepEqual(grab[1].to, { owner: 1, heroIdx: 0, zoneSlot: 0 });
+  assert.equal(ereignisse.some(([n, d]) => n === 'play_zone_animation' && d.type === 'electric_strike'), false, 'kein Blitz mehr');
+  const vor = pausen.find(([ms]) => ms === 1050);
+  assert.ok(vor && vor[1] === false, 'erst warten (Hand greift), dann Stun');
+  assert.ok(t.feind.counters?.stunned);
+  assert.ok(pausen.some(([ms]) => ms === 850), 'Rest der Animation wird abgewartet');
+});
+
+test('Knochenhand (Held als Ziel): zoneSlot -1', async () => {
+  const t = neu();
+  t.wahl.ziel = 'hero';
+  const ereignisse = [];
+  t.e._broadcastEvent = (n, d) => ereignisse.push([n, d]);
+  await t.schaden(50);
+  assert.equal(ereignisse.find(([n]) => n === 'play_salt_grappler_grab')[1].to.zoneSlot, -1);
+});

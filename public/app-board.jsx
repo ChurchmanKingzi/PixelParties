@@ -53492,6 +53492,20 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     socket.on('play_firework_cannon', onFireworkCannon);
 
+    // ── Salt Grappler: Knochenhand greift von oben nach dem Ziel (app-fx-97) ──
+    const onSaltGrapplerGrab = (d) => {
+      try {
+        if (!d || !window.ppFx97Start || !d.to) return;
+        const z = d.to;
+        const sel = z.zoneSlot < 0
+          ? `[data-hero-zone][data-hero-owner="${ownerLbl(z.owner, myIdx)}"][data-hero-idx="${z.heroIdx}"]`
+          : `[data-support-zone][data-support-owner="${ownerLbl(z.owner, myIdx)}"][data-support-hero="${z.heroIdx}"][data-support-slot="${z.zoneSlot}"]`;
+        const to = { sel, el: document.querySelector(sel) };
+        if (to.el) window.ppFx97Start({ to });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_salt_grappler_grab', onSaltGrapplerGrab);
+
     // ── Chaorc Interception: der Wurf (Als Vorgabe 26.9.) ──────────────
     // „Der geopferte Chaorc wird STATT DER GENERISCHEN SACRIFICE-ANIMATION
     //  auf das urspruengliche Ziel geworfen, klatscht dagegen, wird von
@@ -55318,6 +55332,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_stampede', onStampede);
       socket.off('play_reverse_prism', onReversePrism);
       socket.off('play_firework_cannon', onFireworkCannon);
+      socket.off('play_salt_grappler_grab', onSaltGrapplerGrab);
       socket.off('play_chaorc_wurf', onChaorcWurf);
       socket.off('birthday_present_reveal_start', onBdayPresentStart);
       socket.off('birthday_present_pick_resolved', onBdayPresentResolved);
