@@ -37349,7 +37349,7 @@ const FINDS = [
   ["town_cardshop", "town", "town_north", 24, 32, "card", ["Cool Presents", "rare"], "In the gutter outside The Sleeve & Binder, a card lies face down in a perfect sleeve. You turn it over. Somebody is having a very bad day.", DAY(2)],
   ["town_pawn", "town", "town_north", 44, 32, "coins", 11, "In a crack of the step below the pawn shop's grille: eleven Smug Coins. Second Draw doesn't lend on coins. Somebody dropped them in protest.", DAY(2)],
   // Die wilde Seite der Insel
-  ["orchard_coin", "wild", "orchard", 16, 10, "coins", 7, "At the foot of a dead tree in the orchard, in a ring of mushrooms: seven Smug Coins in a rotten leather purse. The purse stays. The coins don't.", DAY(2)],
+  ["orchard_coin", "wild", "orchard", 17, 10, "coins", 7, "At the foot of a dead tree in the orchard, in a ring of mushrooms: seven Smug Coins in a rotten leather purse. The purse stays. The coins don't.", DAY(2)],
   ["orchard_apple", "wild", "orchard", 16, 7, "card", ["Golden Apple", "common"], "In the long grass between the orchard rows, a card has been left like an offering, with a real apple core beside it. Somebody here has a sense of humor.", DAY(2)],
   ["camp_chest", "wild", "orchard", 53, 44, "chest", { coins: 7, card: ["Treasure Hunter's Backpack", "common"] }, "By the campsite's fire log, half buried: a tin box painted with a skull, the kind every camp has. Somebody's treasure hunt. It has waited a long time for you.", DAY(2)],
   ["jungle_flower", "wild", "jungle", 18, 38, "trinket", "flower", "Pressed in the pages of a field guide somebody dropped on the jungle trail: a flower. The book is ruined. The flower isn't.", DAY(2, "07:00", "19:30")],
@@ -42275,14 +42275,14 @@ ST.forEach((x, k) => {
   put(x.lid, "tavita", "tavita_" + x.k, [x.map, x.tav[0], x.tav[1]], (s) => G(s) === k, "or_tavita");
   COMMONS.forEach((id, i) => { const o = OFF[i % OFF.length]; put(x.lid, id, id + "_" + x.k, [x.map, sp[0] + o[0], sp[1] + 1 + o[1]], (s) => G(s) === k, "or_m_" + id); });
 });
-const RH_ROUTE = [["library", ["campus_core", 22, 16], 670, 688], ["council_room", ["campus_core", 18, 44], 688, 705],
+const RH_ROUTE = [["library", ["campus_core", 22, 16], 670, 688], ["council_room", ["campus_core", 15, 44], 688, 705],
   ["broadcast_studio", ["campus_east", 37, 18], 705, 720], ["design_lab", ["campus_east", 20, 14], 720, 735], ["theatre", ["campus_east", 26, 41], 735, 746],
   ["trial_dome", ["campus_west", 25, 46], 788, 798], ["duel_terraces", ["campus_west", 57, 44], 798, 806],
   ["pool", ["campus_sw", 41, 15], 806, 816], ["great_arena", ["campus_west", 38, 43], 816, 824], ["main_gate", ["gate", 39, 13], 824, 832],
   ["rare_lobby", ["gate", 21, 19], 832, 840]];
 const TW_ROUTE = [["chancellor_office", ["campus_core", 57, 35], 670, 688], ["great_arena", ["campus_west", 41, 43], 688, 712],
   ["duel_terraces", ["campus_west", 60, 44], 712, 728], ["trial_dome", ["campus_west", 26, 45], 728, 746],
-  ["library", ["campus_core", 30, 16], 788, 800], ["council_room", ["campus_core", 20, 44], 800, 812], ["student_lounge", ["campus_east", 11, 33], 812, 824],
+  ["library", ["campus_core", 30, 16], 788, 800], ["council_room", ["campus_core", 20, 44], 800, 812], ["student_lounge", ["campus_east", 8, 33], 812, 824],
   ["spectral_terrace", ["spectral", 28, 40], 824, 840]];
 const onRoute = (r) => (s) => MISSED(s) && s.minutes >= r[2] && s.minutes < r[3];
 RH_ROUTE.forEach((r, j) => { const [mp, cx, cy] = r[1];
@@ -42810,7 +42810,7 @@ scene("or_s_arena", { steps: [
     { text: "Say nothing.", steps: [T("ed", `Answering for everybody: "He NEVER takes me."`), T("viktor", `"That's the idea."`)] } ] },
 
   // die Tower-Gruppe kommt um die Rundung
-  CROWD("sebastian", TOWER, "campus_west", [8, 43]),
+  CROWD("sebastian", TOWER, "campus_west", [8, 46]),
   GOING((c) => CROWD_GO(c, ["sebastian"].concat(TOWER), [29, 42], [28, 44])),
   N("Round the curve of the arena comes a knot of white collars behind the silver star pin."),
   ARRIVED(),
@@ -63387,7 +63387,7 @@ const LATER = [
   ["sf1", "quad", "sammy", "sf_shadow", { spot: ["campus_core", 29, 32] }, 3, 3, 870, 990, (s) => !SFS(s) && !!s.flags["met_sammy"] && !!s.flags["met_fiona"]],
   ["sf2", ROW, "fiona", "sf_lesson", { spot: ["commons", 30, 25] }, 6, 8, 1170, 1260, (s) => SFS(s) === 1],
   ["sf2", ROW, "sammy", "sf_lesson", { spot: ["commons", 28, 25] }, 6, 8, 1170, 1260, (s) => SFS(s) === 1],
-  ["sf3", "quad", "fiona", "sf_defend_hook", { spot: ["campus_core", 39, 31] }, 12, 12, 420, 510, (s) => SFS(s) === 2],
+  ["sf3", "quad", "fiona", "sf_defend_hook", { spot: ["campus_core", 39, 32] }, 12, 12, 420, 510, (s) => SFS(s) === 2],
   ["sf3", "quad", "sammy", "sf_defend_hook", { spot: ["campus_core", 40, 32] }, 12, 12, 420, 510, (s) => SFS(s) === 2],
   ["sf4", ROW, "fiona", "sf_friends", { spot: ["commons", 30, 25] }, 16, 18, 1260, 1350, (s) => SFS(s) === 3],
   ["sf4", ROW, "sammy", "sf_friends", { spot: ["commons", 29, 26] }, 16, 18, 1260, 1350, (s) => SFS(s) === 3],
@@ -82460,7 +82460,7 @@ const BOARD2 = DAY(2), BOARD8 = DAY(8), FAIR = ALL(DAY(3), H(14.5, 17));
 const Q = "campus_core";
 // Das Atrium (spectral__0) ist für Rowan immer zu (91-ambient.js, LOCKS); alle Tower-Plätze stehen draußen: vor dem Eingang oder auf der Terrasse.
 // Georgie: abends auf der Terrasse (zählt laut Thandi nicht als „draußen“), morgens mit Jessica vor dem Eingang, mittags in der Bibliothek
-SPOT("georgie", "spectral_terrace", ["spectral", 20, 43], EP("evening1"), H(18, 19.5));   // Thandi: „in bed by eight“
+SPOT("georgie", "spectral_terrace", ["spectral", 19, 43], EP("evening1"), H(18, 19.5));   // Thandi: „in bed by eight“
 SPOT("georgie", "spectral_lobby", ["spectral", 35, 32], FROM(2), H(7, 8), (s) => !((s.day === 2 || s.day === 8) && s.minutes >= 450));
 SPOT("georgie", "quad", [Q, 44, 33], DAY(2, 8), H(7.5, 9));
 SPOT("georgie", "library", ["campus_core__0", 27, 12], FROM(2), H(11.5, 14), NOT(DAY(6)));
@@ -82469,7 +82469,7 @@ SPOT("georgie", "quad", [Q, 21, 28], FAIR);
 SPOT("georgie", "cafe", ["town_north__0", 2, 11], DAY(6), H(10.5, 13.5));
 SPOT("georgie", "beach_cove", ["tide", 45, 31], DAY(7), H(14, 17.5));
 // Jessica
-SPOT("jessica", "spectral_terrace", ["spectral", 21, 42], EP("evening1"), H(18, 21.5));
+SPOT("jessica", "spectral_terrace", ["spectral", 21, 40], EP("evening1"), H(18, 21.5));
 SPOT("jessica", "spectral_lobby", ["spectral", 34, 32], FROM(2), (s) => H(7, 8)(s) && !(s.day === 2 && s.minutes >= 450));   // Tag 2 ab 07:30 an der Tafel (50-orientation.js)
 SPOT("jessica", "quad", [Q, 43, 25], FAIR);
 SPOT("jessica", "bonfire_pit", ["commons", 43, 32], DAY(5), H(19, 22));
@@ -82482,7 +82482,7 @@ SPOT("anni", "library", ["campus_core__0", 11, 12], FROM(2), H(12, 14), NOT(DAY(
 SPOT("anni", "quad", [Q, 23, 33], FAIR);
 SPOT("anni", "night_market", ["harbour", 30, 17], DAY(6), H(19, 21.5));
 // Ashton
-SPOT("ashton", "spectral_terrace", ["spectral", 26, 42], EP("evening1"), H(18, 23));
+SPOT("ashton", "spectral_terrace", ["spectral", 26, 40], EP("evening1"), H(18, 23));
 SPOT("ashton", "quad", [Q, 27, 35], FAIR);
 SPOT("ashton", "bonfire_pit", ["commons", 48, 32], DAY(5), H(19, 22));
 SPOT("ashton", "main_street", ["town_north", 44, 16], DAY(6), H(13, 17));
@@ -103608,7 +103608,7 @@ for (const t of POOL) {
 const SEATS = [
   ["mainst_bench", "town_north", 40, 21, "main_street", true], ["mainst_bench_low", "town_north", 47, 32, "main_street", true],
   ["mainst_table", "town_north", 53, 38, "main_street", true], ["harbor_bench", "harbour", 30, 14, "harbor", true],
-  ["harbor_bench_east", "harbour", 43, 24, "harbor", true], ["harbor_table", "harbour", 60, 19, "harbor", true],
+  ["harbor_bench_east", "harbour", 43, 24, "harbor", true], ["harbor_table", "harbour", 61, 16, "harbor", true],
   ["church_square", "church_hill", 36, 26, "w_church", true], ["terrace_top", "terraces", 53, 15, "w_terrace_view", true],
   ["town_beach", "terraces", 31, 42, "w_terrace_view", true], ["sea_wall", "old_lanes", 27, 13, "w_well_court", true],
   ["row_bench", "fishers_row", 42, 28, "w_net_green", true],
