@@ -110,7 +110,7 @@ test('Abbruch der Zielwahl: kein Schaden, kein Ereignis, Rückgabe false (Sperre
 test('Animation app-fx-102: Klänge vorhanden, Anbindung, Zeiten wie im Server, Pixelart-Regeln', () => {
   const fx = lies('public/app-fx-102.jsx');
   const skript = lies('cards/effects/future-tech-laser-cannon.js');
-  for (const m of fx.matchAll(/'((?:ability_activate|laser|damage))'/g)) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'sounds', m[1] + '.ogg')), m[1]);
+  for (const m of fx.matchAll(/'((?:ability_activate|elem_lightning|laser|orbital_laser|heavy_impact|damage|burn))'/g)) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'sounds', m[1] + '.ogg')), m[1]);
   const treffer = Number(/const SCHUSS_MS = \d+, LADEN_MS = \d+, TREFFER_MS = (\d+)/.exec(fx)[1]);
   const gesamt = Number(/const SCHUSS_MS = (\d+)/.exec(fx)[1]);
   assert.equal(treffer, Number(/const SCHUSS_TREFFER_MS = (\d+)/.exec(skript)[1]), 'Treffer-Zeit gleich im Server');
@@ -122,4 +122,13 @@ test('Animation app-fx-102: Klänge vorhanden, Anbindung, Zeiten wie im Server, 
   const code = fx.replace(/^\s*\/\/.*$/gm, '');
   assert.ok(!/rotate\(|\.rotate|createLinearGradient|createRadialGradient|globalAlpha|shadowBlur|filter\s*=|blur\(/.test(code), 'keine Drehung, Verläufe, Alpha, Weichzeichner');
   assert.ok(!/rgba\(|hsl\(/.test(code), 'nur Palettenfarben');
+  // tiefrot wie der Laser im Idle-Sprite von Heinz: nur Rottöne aus der Palette, keine Fremdfarben; mehrere Klangschichten
+  const farben = [...code.matchAll(/'(#[0-9a-f]{6})'/gi)].map(m => m[1].toLowerCase());
+  assert.ok(farben.length >= 6);
+  const paletteHex = new Set(require('../data/palette.json').farben.map(f => f.hex.toLowerCase()));
+  for (const f of farben) {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(f.slice(i, i + 2), 16));
+    assert.ok(r > g * 2 && r > b * 2 && paletteHex.has(f), `${f} ist kein Palette-Rotton`);
+  }
+  assert.ok([...fx.matchAll(/\[(?:\d+|LADEN_MS|TREFFER_MS(?: \+ \d+)?), '/g)].length >= 7, 'Aufladen, Schuss und Einschlag sind mehrschichtig vertont');
 });

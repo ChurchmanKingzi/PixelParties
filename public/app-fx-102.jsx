@@ -4,12 +4,13 @@
 //  Ereignis (Server → Client, siehe app-board.jsx): `play_laser_cannon_shot` `{ from, to, ms }`; Zone = `{ owner, heroIdx, zoneSlot }` (−1 = Heldenzone).
 //  SCHUSS_MS = 680, TREFFER_MS = 420 (Strahl erreicht das Ziel; der Server wartet TREFFER_MS = `SCHUSS_TREFFER_MS` in future-tech-laser-cannon.js, dann Schaden,
 //  danach noch SCHUSS_MS − TREFFER_MS bis zum Ende des Einschlags):
-//       0–240     Aufladen an der Kanone: ein Kern wächst (weiß/cyan), vier Funken laufen von außen nach innen
-//     240–420     Strahl: eine Pixelzeile (Zellen, Bresenham) von der Kanone zum Ziel wächst bis zum Ziel; Kern weiß, Rand cyan, Außenrand rot/orange gedithert
-//     420–680     Einschlag: weißer Blitz (gedithert), zwei Ringe (orange, gelb), Funken; Strahl flackert aus
+//       0–240     Aufladen an der Kanone: ein Kern wächst (rot), vier Funken laufen von außen nach innen
+//     240–420     Strahl: eine Pixelzeile (Zellen, Bresenham) von der Kanone zum Ziel wächst bis zum Ziel; Kern grellrot, Mantel rot, Außenrand dunkelrot gedithert
+//     420–680     Einschlag: roter Blitz (gedithert), zwei Ringe (grellrot, rot), Funken; Strahl flackert aus
 //  PIXELGRÖSSE: Rasterzelle S = Hero-Pixel der Zielzone (`ppFxHeldPixel`, gerundet, mind. 2); alles rastet auf S, kein Drehen, kein Alpha (Mischen nur als Bayer-Dither),
 //  harte Kanten, Farben aus der Palette. Rückfall (Animationen aus, Retro, `__ppFx102Aus`, fehlende Zonen): Start gibt false zurück — der Server wartet gleich lang.
-//  Klänge: Aufladen `ability_activate` (0 ms), Schuss `laser` (240 ms), Einschlag `damage` (420 ms).
+//  Farben: tiefrot wie der Laser im Idle-Sprite von Mecha Pilot Heinz (Kern #ff1a1a, Mantel #c80000, Rand #780000), keine Fremdfarben.
+//  Klänge: Aufladen `ability_activate` (0 ms, tief) + `elem_lightning` (40 ms, tiefes Summen), Schuss `laser` + `orbital_laser` (240 ms), Einschlag `heavy_impact` + `damage` + `burn` (420/450 ms).
 // ═══════════════════════════════════════════════════════════════════
 (function (root) {
   const TAKT = 1000 / 30;
@@ -18,7 +19,8 @@
   const k01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
   const rd = Math.round;
   // Palettenfarben (data/palette.json; `anwenden.js` rastet Abweichungen ein)
-  const F = { weiss: '#ffffff', hell: '#6be9fa', cyan: '#1aedff', gelb: '#ffdd00', orange: '#ff7d00', rot: '#ff1a1a' };
+  // Tiefrot wie der Laser im Idle-Sprite von Mecha Pilot Heinz (#ff1a1a / #c0141c): Kern grellrot, Mantel dunkler, Rand fast schwarzrot
+  const F = { kern: '#ff1a1a', hell: '#ef2929', mantel: '#c80000', tief: '#be0e0e', dunkel: '#8f0000', rand: '#780000', schatten: '#5b0102' };
   let SH = null;
 
   function klang(name, opts) { try { if (root.playSFX) root.playSFX(name, { dedupe: 0, category: null, ...opts }); } catch (e) { /* stumm */ } }
@@ -87,12 +89,12 @@
       const r = 2 + rd(p * 3);
       for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
         if (Math.abs(x) + Math.abs(y) > r + 1) continue;
-        zelle(s, ax + x, ay + y, (x === 0 && y === 0) || p > 0.7 ? F.weiss : F.cyan);
+        zelle(s, ax + x, ay + y, (x === 0 && y === 0) || p > 0.7 ? F.kern : Math.abs(x) + Math.abs(y) > r ? F.dunkel : F.mantel);
       }
       for (let j = 0; j < 4; j++) {
         const ang = (j / 4) * Math.PI * 2 + 0.6, ab = (1 - p) * 9 + 2;
         const x = ax + rd(Math.cos(ang) * ab * 1.6), y = ay + rd(Math.sin(ang) * ab * 0.9);
-        zelle(s, x, y, j & 1 ? F.gelb : F.hell);
+        zelle(s, x, y, j & 1 ? F.kern : F.tief);
       }
       return true;
     }
@@ -105,14 +107,14 @@
       const pts = zeile(ax, ay, bx, by, wachs);
       const steil = Math.abs(by - ay) > Math.abs(bx - ax);
       pts.forEach(([x, y], i) => {
-        // quer zur Hauptrichtung: Kern weiß (3 Zellen), Mantel cyan (±3), Außenrand rot/orange gedithert (±5)
+        // quer zur Hauptrichtung: Kern grellrot (3 Zellen), Mantel rot (±3), Außenrand dunkelrot gedithert (±5)
         const qx = steil ? 1 : 0, qy = steil ? 0 : 1;
-        for (let k = -1; k <= 1; k++) zelle(s, x + k * qx, y + k * qy, F.weiss);
-        for (const k of [-3, -2, 2, 3]) zelle(s, x + k * qx, y + k * qy, Math.abs(k) === 2 ? F.hell : F.cyan);
-        for (const k of [-5, -4, 4, 5]) if (dichtOk(x + i * 2 + k, y, Math.abs(k) === 4 ? 0.75 : 0.45)) zelle(s, x + k * qx, y + k * qy, (i + k) & 1 ? F.orange : F.rot);
+        for (let k = -1; k <= 1; k++) zelle(s, x + k * qx, y + k * qy, F.kern);
+        for (const k of [-3, -2, 2, 3]) zelle(s, x + k * qx, y + k * qy, Math.abs(k) === 2 ? F.hell : F.mantel);
+        for (const k of [-5, -4, 4, 5]) if (dichtOk(x + i * 2 + k, y, Math.abs(k) === 4 ? 0.75 : 0.45)) zelle(s, x + k * qx, y + k * qy, (i + k) & 1 ? F.dunkel : F.rand);
       });
       // Mündungsglut bleibt, solange der Strahl steht
-      zelle(s, ax, ay, F.weiss); zelle(s, ax + 1, ay, F.hell); zelle(s, ax - 1, ay, F.hell);
+      zelle(s, ax, ay, F.kern); zelle(s, ax + 1, ay, F.hell); zelle(s, ax - 1, ay, F.hell);
     }
 
     // 3) Einschlag
@@ -122,10 +124,10 @@
         const l = rd(nach.l / S), tt = rd(nach.t / S), w = Math.max(2, rd(nach.w / S)), h = Math.max(2, rd(nach.h / S));
         for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
           if (!dichtOk(l + x, tt + y, 0.85 * (1 - a / 110))) continue;
-          zelle(s, l + x, tt + y, a < 55 ? F.weiss : F.hell);
+          zelle(s, l + x, tt + y, a < 55 ? F.kern : F.mantel);
         }
       }
-      [[0, F.orange], [60, F.gelb]].forEach(([start, farbe]) => {
+      [[0, F.kern], [60, F.tief]].forEach(([start, farbe]) => {
         const b = a - start;
         if (b < 0 || b > 200) return;
         ring(s, bx, by, 4 + rd(b / 10), b < 80 ? 3 : 2, farbe, 1 - b / 200);
@@ -133,7 +135,7 @@
       for (let j = 0; j < 14; j++) {
         const ang = (j / 14) * Math.PI * 2 + 0.2, v = 0.08 + (j % 3) * 0.03;
         if (a > 160 && ((j + (a >> 5)) & 1)) continue;
-        zelle(s, bx + rd(Math.cos(ang) * v * a * 1.6), by + rd(Math.sin(ang) * v * a * 0.9), j % 3 === 0 ? F.weiss : j % 3 === 1 ? F.gelb : F.rot);
+        zelle(s, bx + rd(Math.cos(ang) * v * a * 1.6), by + rd(Math.sin(ang) * v * a * 0.9), j % 3 === 0 ? F.kern : j % 3 === 1 ? F.mantel : F.dunkel);
       }
     }
     return true;
@@ -155,7 +157,9 @@
       const g = cvs.getContext('2d'); g.imageSmoothingEnabled = false;
       const s = { tot: false, o, cvs, g, W, Hh, S, t0: performance.now(), zeitgeber: [] };
       SH = s;
-      [[0, 'ability_activate', { rate: 1.4, volume: 0.3 }], [LADEN_MS, 'laser', { volume: 0.45 }], [TREFFER_MS, 'damage', { volume: 0.4 }]]
+      [[0, 'ability_activate', { rate: 0.8, volume: 0.35 }], [40, 'elem_lightning', { rate: 0.55, volume: 0.28 }],              // Aufladen: tiefes Summen
+        [LADEN_MS, 'laser', { volume: 0.6 }], [LADEN_MS, 'orbital_laser', { rate: 1.5, volume: 0.3 }],                              // Schuss
+        [TREFFER_MS, 'heavy_impact', { volume: 0.5 }], [TREFFER_MS, 'damage', { volume: 0.45 }], [TREFFER_MS + 30, 'burn', { rate: 1.6, volume: 0.25 }]]   // Einschlag
         .forEach(([ms, name, opts]) => { if (ms <= 0) klang(name, opts); else s.zeitgeber.push(setTimeout(() => klang(name, opts), ms)); });
       s.sicher = setTimeout(() => aufraeumen(s), SCHUSS_MS + 1500);
       const raf = root.ppTaktRaf || root.requestAnimationFrame;
