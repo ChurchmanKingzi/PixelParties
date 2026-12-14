@@ -659,7 +659,7 @@
    "note": "she says openly that her card should look back at you"
   },
   {
-   "key": "eloise_x_artless_card",
+   "key": "eloise_x_mosaic_walker",
    "scene": "talk_eloise_classes",
    "file": "93-talk-g3.js",
    "day": 3,
@@ -670,7 +670,7 @@
    "cond": "when D3"
   },
   {
-   "key": "eloise_x_artless_card",
+   "key": "eloise_x_mosaic_walker",
    "scene": "talk_eloise_classes",
    "file": "93-talk-g3.js",
    "day": 3,

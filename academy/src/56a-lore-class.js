@@ -16,7 +16,7 @@
 // BLEIBT AUS DER ALTEN VORLESUNG (andere Szenen und Figuren beziehen sich darauf; nicht streichen):
 //   der Satz „Flavor text is evidence …“, der König, der mit seinem Deck begraben wurde („Forty cards and a crown“, Fiona),
 //   der Krieg um ein Fischereirecht (zwanzig Minuten; Hedda fragt nach dem Fisch und bekommt eine Antwort mit Datum, g1),
-//   die alte Karte ganz ohne Bild („Somebody meant to paint it later“, Eloise, g3), Trixies Käfer, die Folie vom Ruinenfeld
+//   Trixies Käfer, die Folie vom Ruinenfeld
 //   („The surface mosaics are decorative. Probably.“, 46g-lunch), „The island keeps its own counsel“ und die Flag-Zweige
 //   umb_rc_notes (der eine Bleistift; TELL ashdown) und umb_rc_ashdown (sie sieht zweimal zur Rückreihe; ashdown_8).
 // FLAGS: lore1_why (fragte nach dem Warum der Insel), lore1_checks (fragte, ob Mr. Kaboom den Lehrplan kontrolliert), lore1_quiet (schwieg),
@@ -62,8 +62,6 @@ scene("lore1_frame", {
     WH(F("umb_rc_notes"), N("You write it down word for word, including the 'probably', and put a small box round the 'probably'. Down at the front, as she clicks to the next slide, Professor Ashdown's glance passes over the one moving pencil in a hall full of phones.")),
     WH(F("umb_rc_notes"), TELL("ashdown", "rowan_x_handwritten_notes")),
     SAY("ashdown", "\"Thirty years ago the notebook became a printing: the Kaboom Alpha set, run here on this island, on a press you can still walk round. It is the first iteration of the game and, in every way that matters to collectors, a mistake. We will spend a whole week on it.\""),
-    N("The next slide is a card from that very first set, with no art at all: a frame, a name, and nothing where the picture ought to be."),
-    SAY("ashdown", "\"Somebody meant to paint it later,\" says Professor Ashdown. \"Or never. History is mostly people meaning to do things later.\""),
     SAY("ashdown", "\"After that, the cards did what everything on this coast does: they traveled. On ships, in pockets, losing their corners. Within a few years there were tables in every harbor that took the ferry, and then there were tournaments, which is where a game turns into a history.\""),
     TO(HM("09:38")),
 
@@ -119,17 +117,19 @@ scene("lore1_frame", {
     SAY("marit", "\"Love and admiration! That is not a diet, that is a TUESDAY.\" She turns to the row behind her with both hands out, as if for applause. \"I knew it. I have been taking bows at breakfast for years.\""),
 
     N("Click. The second title: \"The heist that confronted the greatest thieves in the world with a cruel mage's schemes and traps.\""),
-    SAY("ashdown", "\"Episode two. A heist. The greatest thieves in the world, a cruel mage, and a house full of his schemes and traps. I will say only that both sides cheated, and that the sources, privately, root for the thieves.\""),
+    SAY("ashdown", "\"Episode two. A heist. The greatest thieves in the world, a cruel mage, and a house full of his schemes and traps. I will say only that both sides cheated, and that the thieves, in the end, did not come out of it as thieves.\""),
     SAY("tobias", "\"Greatest thieves in the world, yeah?\" From the back, low, with no hand raised. \"Smash and grab. That's my deck, that is. Never heard it put so grand.\""),
     SAY("ashdown", "\"Mr. Crowe, the thieves had a plan. The plan did not last long. What came after is for another week.\""),
     WH(MT("fiona"), N("Two rows ahead of you the stillest person in the hall has stopped being still. Fiona's pen is down, her chin is up, and the silver coffin at her collar is trembling.")),
     WH(UN("fiona"), N("Two rows ahead of you the stillest person in the hall has stopped being still. A girl in black lace has put her pen down, and her chin is up, and the silver coffin at her collar is trembling.")),
-    SAY("fiona", "\"Professor.\" The deep voice is a shade too deep, and cracks at the edge. \"A heist. The greatest thieves in the world, and a cruel mage's traps. Is the Princess of Blackport in that one? She is. Tell me she is.\""),
-    SAY("ashdown", "\"She is, Miss Blackwood. I wondered who would ask.\" A fraction of a pause. \"I will say only that she was the one person in that house who profited from every trap.\""),
-    SAY("fiona", "\"Profited.\" She says it the way other people say a name. Then, much higher and much faster, in a voice you have never heard from her: \"Oh, that is SO —\" She clears her throat. The deep voice comes back. \"How very instructive.\""),
-    SAY("fiona", "\"And the other one. The Vessel.\""),
-    SAY("ashdown", "\"That is a question for a later week, Miss Blackwood.\" The way she says 'later' sounds like a promise and a warning at once."),
-    WH(F("fiona_blackport"), TH("She told me on the ferry which of the two she chose to be. I don't think anyone ever told her the Princess had a story.")),
+    SAY("fiona", "\"Professor.\" The deep voice is level, and very quiet. \"They went in for the White Eye. Sid's crew.\""),
+    SAY("ashdown", "\"They did, Miss Blackwood.\" A fraction of a pause; she has not expected anybody to know the name of the stone. \"You know your notebooks.\""),
+    SAY("fiona", "\"I know this one.\" Nothing more, for a moment. \"By heart.\""),
+    SAY("ashdown", "\"Then you also know that it is not a story which ends in this room. We shall come to the girl they sent in first. Properly, and in order.\""),
+    N("Fiona nods once, and picks the pen up again. For the rest of the hour she writes nothing, and her hands do not move from the desk."),
+    LEARN("fiona_x_hero_story"),
+    WH(F("fiona_blackport"), TH("On the ferry she told me which of the two Fionas she'd rather be. I took it for a joke about a card. It wasn't a joke about a card.")),
+    WH((s) => !(s.flags || {}).fiona_blackport, TH("Fiona, the Princess of Blackport. I've seen the card. I never thought about what must have happened to somebody before she got printed on it.")),
     TO(HM("10:16")),
 
     N("Click. The third: \"The awakening of something in the deepest parts of the oceans.\""),

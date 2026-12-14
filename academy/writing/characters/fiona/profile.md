@@ -41,6 +41,7 @@ Fiona Blackwood ist die Tochter eines Bestattungshauses aus Hollowcliff, die aus
 - **Sie ist viel stärker, als ihr Rang sagt** (`fiona_4`): Das merkt man nur am Tisch. Ab Woche 2 darf ein Ranked-Spiel es zeigen (Bibel `fiona_e1`).
 - **Die Blumen:** Sie ahnt seit `tod_night`, dass Tobias davon weiß (sie sieht zum Felsen). Sie wartet, dass er es selbst sagt. Sie stellt ihn nicht bloß.
 - **Princess oder Vessel** (Flag `fiona_blackport_vessel`, `chat_fiona_ferry`): „Ask me again at the end of term.“ Das bleibt offen. In Akt 1 darf sie nur in Richtung der Prinzessin antworten. Bilder vom Geleert- und Gefülltwerden („filled with somebody else“) bleiben in Akt 1 tabu, weil die Figur ein möglicher Wirt des Besuchers ist (Bibel `guest`, Akt 1 `mustNotHint`, „nobody may be singled out“).
+- **Die Geschichte des Heroes Fiona kennt sie auswendig** (`fiona_x_hero_story`, Bibel `CANON.fionaHero`: Lilly, Sids Bande, der Magier Arthor, „The White Eye“, Gehirnwäsche, Fake-Tochter, Ritual, Empty Vessel). In Akt 1 darf sie Sids Bande und den Stein nennen und „I know this one. By heart.“ sagen, mehr nicht; Lore-Stunde 1 (`lore1_frame`): sie wird still und sehr ruhig, nicht laut. Kein Wort über Gehirnwäsche, Ritual oder Leerwerden.
 - **Akt 2 und später, in Akt 1 nicht andeuten:** alles ab Tag 27 (`fiona_e4`), der Krankensaal und Camille (ab Tag 41), das Ungeschminkt-Sein (`fiona_e5`).
 
 ## Wünsche und Ängste
@@ -193,7 +194,6 @@ Fiona Blackwood ist die Tochter eines Bestattungshauses aus Hollowcliff, die aus
 - Tag 2 11:00 · `or_tour_stations` (spine/mandatory, 3 Zeilen) — Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, der jeden Namen aufruft („Seventeen of eighteen“, Hale fehlt). Die Quad-Runde en…
 - Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
 - Tag 3 07:00 · `tod_invite` (side/branch, 20 Zeilen) — Fiona verteilt unter dem schwarzen Schirm schwarz geränderte Einladungen auf der Bungalow-Reihe und bringt Rowan seine an die Stufen von Bungalow 7, wo Baylee …
-- Tag 3 09:12 · `lore1_frame` (spine/skippable, 3 Zeilen) — Nach dem Namensaufruf erklärt Professor Ashdown, dass das Modul die Geschichte des Spiels auf drei Ebenen erzählt: das Spiel selbst, das organisierte Spiel (Tu…
 - Tag 3 14:30 · `sf_shadow` (side/skippable, 5 Zeilen) — Auf der Club Fair schreitet Fiona durch die Stände, und Sammy folgt ihr zehn Schritte dahinter und ahmt jede Pause nach. Er versteckt sich neben Rowan hinter d…
 - Tag 3 18:00 · `tod_invite_found` (side/branch, 4 Zeilen) — Wer Fionas Runde an Bungalow 7 verpasst hat, wird von ihr aufgespürt, wo er gerade ist: Sie hält ihm die schwarz geränderte Einladung hin, sichtlich verstimmt,…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 107 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
@@ -210,14 +210,14 @@ Fiona Blackwood ist die Tochter eines Bestattungshauses aus Hollowcliff, die aus
 - Tag 16–18 21:00 · `sf_friends` (side/optional, 22 Zeilen) — Spätabends auf den Stufen von Bungalow 4 strickt Fiona bei Kerzenlicht einen langen schwarzen Schal, und Sammy hält die Wolle. Die beiden vollenden einander di…
 - Tag 18–23 19:30 · `fiona_porch_supper` (side/optional, 9 Zeilen) — Auf Fionas Route lädt sie Rowan zum Abendessen auf die Veranda von Bungalow 4 ein; Maisie ist „the staff“, mit Geschirrtuch über dem Arm und Mamas Eintopf. Ein…
 - Tag 20 14:00 · `cup_f8_a` (main/optional, 3 Zeilen) — Türen um 14:00, Rowan wartet im Tunnel, wo der Lärm am schlimmsten ist; Viertelfinale auf der Arena-Bühne (Duell = Spiel 1, Spiel 2 erzählt). Zuschauer wählen …
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r2_watch`, `day2_morning`, `day2_walk`, `or_lunch_tables`, `or_tour_commons_talks`, `bf_3`, `bf_5`, `pick_5`, `end_5`, `bf_dance`, `mn_background`, `cup_watch`, `cup_r4`, `umb_ghost_watch`
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r2_watch`, `day2_morning`, `day2_walk`, `or_lunch_tables`, `or_tour_commons_talks`, `bf_3`, `lore1_frame`, `bf_5`, `pick_5`, `end_5`, `bf_dance`, `mn_background`, `cup_watch`, `cup_r4`, `umb_ghost_watch`
 
 ### Kennenlernen (`met_fiona`)
 
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Fiona Blackwood **nie wieder vor**.
 - Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“), `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“), `tod_invite_found` (Tag 3, „Fiona findet Rowan doch noch“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), `cup_watch` (Tag 19, „Cup von außen“), `cup_f8_a` (Tag 20, „Tunnel und Viertelfinale“), Freetime fiona
 
-### Was Rowan über Fiona Blackwood erfahren kann (78 Fakten)
+### Was Rowan über Fiona Blackwood erfahren kann (79 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -232,6 +232,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `fiona_x_dorm` [history] She lives in Bungalow 4 in the Commons, with Maisie and Leona. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); *möglich*: `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [über ferry_fiona › wenn nicht met_fiona › wenn !(chat_fiona_ferry_1 && chat_fio…]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen]; `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) [Option „"Is who looking?"“]; Freetime maisie [wenn nicht !!s.flags[SEEN(id, e)]]; +2
 - `fiona_x_first_crossing` [history] The ferry crossing was the first time she ever left the mainland. — *möglich*: `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn nicht met_fiona › Option „"It's broad daylight. What's the candle for?"“]
 - `fiona_x_ghost_light` [hobby] She knows why theaters leave a ghost light burning on the empty stage, and prefers the version with ghosts. — **sicher**: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
+- `fiona_x_hero_story` [history] She knows the whole story of the Hero Fiona by heart, and went still and level when Professor Ashdown named the heist in Lore & History. — *möglich*: `lore1_frame` (Tag 3, „Lore & History, Stunde 1 – Überblick: Spiel, Liga, Academy, Pixel Planet“)
 - `fiona_x_mother_stationery` [family] Her mother sends her the funeral home's black-edged stationery by the ream. — *möglich*: `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“) [wenn fiona_funeral_home]
 - `fiona_x_never_defended` [history, tief] People defend her from herself, but nobody had ever defended her from somebody else until Sammy did. — *möglich*: `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) [wenn nicht sf_defend_hushed]
 - `fiona_x_nineteen` [body] She is nineteen. — **sicher**: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)

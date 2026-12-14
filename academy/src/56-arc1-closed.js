@@ -533,7 +533,7 @@ scene("umb_design_class", {
         SAY("chuck", "\"Ah.\" Over your shoulder, delighted. \"A promise nobody will ever be in a position to collect on. Very honest. Ten out of ten for ambition, and I'll talk to you about the rest.\"") ] },
       { text: "Watch everybody else instead.", steps: [
         N("You draw a frame and then nothing in it, and watch thirty-seven people make promises."),
-        TH("Lore was a card with no art. This is a room full of art with no cards yet.") ] }
+        TH("Lore was a mosaic with the ending missing. This is a room full of art with no cards yet.") ] }
     ] },
     N("Then he goes round the room. At the crab he stops: \"Ah, a squatter!\" And [[freddie|the girl with the goggles]] looks as if somebody has finally understood her."),
     N("[[junho|A boy from Rare Hall]] volunteers his card, and Mr. Kaboom redesigns it on the napkin in front of everybody in four strokes. It's better, and the boy says so, stiffly."),

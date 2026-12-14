@@ -4734,8 +4734,8 @@ scene("talk_fiona_classes", {
   steps: [
     ...IN("fiona", "classes"),
     { when: (s) => s.day === 3 && s.minutes < 540, jump: "pre" },
-    T("fiona", "\"Lore and History. There is a heist. The greatest thieves in the world, a cruel mage, and traps.\" Very quiet, and then not quiet at all. \"The Princess of Blackport is IN it.\""),
-    T("fiona", "\"Four years I have been called after her, Rowan Vance, and nobody ever told me she had a STORY.\" The voice goes up an octave, and she clears her throat. \"I shall be attending the next one in the front row.\""),
+    T("fiona", "\"Lore and History. A heist, Rowan Vance. Sid's crew, a stone called the White Eye, and a cruel mage with a house full of traps.\" Very level. \"I know that story very well.\""),
+    T("fiona", "\"I did not know it would be taught. Out loud, in a room, with a slide.\" She folds her hands. \"I shall be attending the next one in the front row. I would like to hear how they tell it.\""),
     T("fiona", "\"Then Coach Delgado asked me to stop making the room go quiet. I said I would try.\" A pause. \"I did not try.\""),
     // Gewonnene Wette (chal_fiona, 46-isle-challenge.js: fiona_burial_card, Harpyformer Choir) (O-035)
     { when: (s) => !!s.flags.fiona_burial_card, say: "fiona", text: "\"You already know mine, Rowan Vance. The Harpyformer Choir. I have decided it goes face up. It is no use singing face down.\"" },

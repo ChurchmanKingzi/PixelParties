@@ -2393,8 +2393,8 @@ scene("talk_eloise_day2@rare_lobby", {
 scene("talk_eloise_classes", {
   steps: [
     ...OPEN("eloise", "classes"),
-    { when: D3, say: "eloise", text: "\"Lore and History. Professor Ashdown showed us an old card with no art at all. Just a frame and a name.\" She has gone quiet. \"Somebody painted it later. Or never. I can't stop thinking about the never.\"" },
-    Object.assign({}, LEARN("eloise_x_artless_card"), { when: D3 }),
+    { when: D3, say: "eloise", text: "\"Lore and History. Professor Ashdown showed us a broken mosaic. Somebody in a broad hat, walking, with a staff.\" She has gone quiet. \"The piece with where they were walking to is gone. I can't stop thinking about the missing piece.\"" },
+    Object.assign({}, LEARN("eloise_x_mosaic_walker"), { when: D3 }),
     { when: D5, say: "eloise", text: "\"Card Design. Chuck asked what my card wants. I said, to look back at you. He said, 'Good. Now make it cost three.'\" A slow frown. \"I don't know what three costs. In color.\"" },
     Object.assign({}, LEARN("eloise_x_first_card", "eloise_want"), { when: D5 }),
     { when: D5, say: "eloise", text: "\"And Jun-ho tidied my brushes while I was talking. Every one, by size. He didn't ask.\" A pause. \"It was wrong, but it was tidy. I put them back the way they were afterward.\"" },
@@ -2402,7 +2402,7 @@ scene("talk_eloise_classes", {
     { when: D3, say: "eloise", text: "\"This afternoon there's a fair, Marit says. Half past two. She wants a banner. I've got a sheet and three pots of red.\"" },
     { when: D5, say: "eloise", text: "\"Tonight there's a fire on your beach. I'm going to try to paint it. Fire is the hardest. It never holds still long enough to be the same color twice.\"" },
     { choice: [
-      { text: "\"What do you think was meant to be there?\"", when: D3, steps: [{ say: "rowan", text: "\"What do you think was meant to be there?\"" }, { say: "eloise", text: "\"Whatever looked at it longest.\" As if it were obvious. \"That's what's on every card, really. Whoever looked longest.\"" }, LEARN("eloise_x_artless_card"), AFF("eloise", 1, "Asked about the empty card"), NOTE("eloise", "Was shaken by an old card in Lore & History with a frame, a name and no art at all."),
+      { text: "\"Where do you think they were walking?\"", when: D3, steps: [{ say: "rowan", text: "\"Where do you think they were walking?\"" }, { say: "eloise", text: "\"Toward whoever was looking.\" As if it were obvious. \"That's where everybody on a wall is walking, really. Toward whoever is looking.\"" }, LEARN("eloise_x_mosaic_walker"), AFF("eloise", 1, "Asked about the mosaic"), NOTE("eloise", "Was shaken by a slide in Lore & History: a broken mosaic of somebody in a broad hat, walking, with the destination missing."),
         { choice: [
           { text: "\"Then I'll look longer.\"", steps: [{ say: "rowan", text: "\"Then I'll look longer.\"" }, { say: "eloise", text: "\"Good. It notices.\"" }] },
           { text: "\"So — basically nothing? It's just a blank card?\"", steps: [{ say: "rowan", text: "\"So — basically nothing? It's just a blank card?\"" }, { say: "eloise", text: "\"Basically.\" She looks at you as though you had walked past a window without seeing it. \"Yes. Just a blank card.\"" }, AFF("eloise", -1, "Called it a blank card")] }] }] },
@@ -2518,7 +2518,7 @@ scene("talk_eloise_week2", {
         LEARN("eloise_dislike_6"), AFF("eloise", -1, "Reminded her in a tone")] },
       { text: "\"What does it look like, so far?\"", steps: [{ say: "rowan", text: "\"What does it look like, so far?\"" }, { say: "eloise", text: "\"Like a room with the lamp still on.\" She looks away. \"That's all I'll say. If I say more, it goes.\"" }, LEARN("eloise_x_painting_for_felix"), AFF("eloise", 1, "Asked about the painting"), NOTE("eloise", "Is painting something for Felix, the second-year who drew \"the inside\" of her. So far it looks \"like a room with the lamp still on\".")] },
       { text: "\"He'll love it.\"", steps: [{ say: "rowan", text: "\"He'll love it.\"" }, { say: "eloise", text: "\"You can't know that.\" Then, softly: \"But thank you for saying it like weather.\"" }, LEARN("eloise_like_5"), AFF("eloise", 1, "Said it like weather")] },
-      { text: "\"What else are you painting this week?\"", steps: [{ say: "rowan", text: "\"What else are you painting this week?\"" }, { say: "eloise", text: "\"Card frames. Empty ones. Professor Ashdown's card with no art got into me.\" She shows you a page of frames, each with a different weather inside. \"None of them are finished. That's the point of them.\"" },
+      { text: "\"What else are you painting this week?\"", steps: [{ say: "rowan", text: "\"What else are you painting this week?\"" }, { say: "eloise", text: "\"Mosaics. Broken ones, in watercolor. Professor Ashdown's slide got into me.\" She shows you a page of tiles, each with a different piece missing. \"None of them are finished. That's the point of them.\"" },
         { choice: [
           { text: "\"These would look great as holograms. Moving weather!\"", steps: [{ say: "rowan", text: "\"These would look great as holograms. Moving weather!\"" }, { say: "eloise", text: "\"Holograms.\" She closes the sketchbook, gently. \"They flicker. Everything inside them is always a little bit gone.\"" }, LEARN("eloise_dislike_7"), AFF("eloise", -1, "Wanted them as holograms")] },
           { text: "\"Which one's today?\"", steps: [{ say: "rowan", text: "\"Which one's today?\"" }, { text: "She points to a frame with a fine drizzle inside it." }, { say: "eloise", text: "\"That one. It's honest.\"" }] }] }] },
