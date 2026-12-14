@@ -37,7 +37,8 @@ if (!/<\/html>\s*$/.test(html)) html += '\n</body></html>\n';
   html = html.replace(/<style>([\s\S]*?)<\/style>/g, (all, css) => '<style>' + css.replace(/#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g, (h) => { const s2 = snapHex(hex3(h)); if (s2.toLowerCase() !== hex3(h).toLowerCase()) n++; return s2; }) + '</style>');
   console.log('Palette: ' + n + ' CSS-Farben eingerastet'); }
 fs.writeFileSync(path.join(dst, 'index.html'), html, 'utf8');
-for (const f of support(src)) fs.copyFileSync(path.join(src, f), path.join(dst, path.basename(f)));
+for (const f of support(src).filter(f => f.includes('/'))) fs.copyFileSync(path.join(src, f), path.join(dst, path.basename(f)));   // Beidateien in Unterordnern (flach ausgeliefert)
+for (const f of fs.readdirSync(src).filter(f => /\.(js|json)$/.test(f) && !/^\d/.test(f))) fs.copyFileSync(path.join(src, f), path.join(dst, f));
 // Assets: aus files/assets (Arbeitskopie mit allen Originalen). Fehlt der Ordner (Quelle im Repo unter academy/), bleiben die
 // schon ausgelieferten Dateien in public/academy/assets und public/academy/fonts unverändert.
 const A = path.join(root, 'files', 'assets'), AD = path.join(dst, 'assets');
