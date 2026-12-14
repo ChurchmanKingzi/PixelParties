@@ -166,6 +166,9 @@ for A in areas.AREAS + WIDE:
     for u_ in M.pop('unseen', ()):                         # a figure cell behind a house or a landmark: the plan has to change (verify_figures.py fails the build)
         print('figure not in view:', M['id'], u_)
 print('walk:', _tidy)
+import w11_clip
+for l_ in w11_clip.LEFT:
+    print('clip left:', *l_)
 _rel = 0
 for A in areas.AREAS + WIDE:                               # ... and still no house without a way to its door: tidy closes the cells behind a roof where
     M = built(A)                                           # a figure would vanish, and a path that ran there no longer reaches its door
@@ -268,6 +271,12 @@ FR = rooms.build_room('ferrylounge', 'ferry', ometa, meta['deco'], seed=901)
 maps['ferry__0'] = dict(pack(FR, FR['objs']), name=PP['ferry_lounge']['n'], places=[{'id': 'ferry_lounge', 'name': PP['ferry_lounge']['n'], 'x': FR['w'] // 2, 'y': FR['h'] // 2}],
                         exits={}, inside=True, out=['ferry', fdoor[0], fdoor[1]], spawn=list(FR['spawn']))
 print(nrooms, 'interiors')
+print('rooms unclipped: nudged %d, stood elsewhere %d, taken out %d, left %d' % tuple(rooms.UNCLIP))
+for l_ in rooms.LEFT:
+    print('room clip left:', *l_)
+if os.environ.get('MAPGEN_CLIP'):                         # every piece Room.unclip stood elsewhere or took out
+    for l_ in rooms.UNLOG:
+        print('room clip:', *l_)
 for v_ in rooms.VIEWED:                                    # a piece that stood in front of a figure's cell (rooms.Room.view)
     print('room view:', *v_)
 j = maps['gate']['jetty']

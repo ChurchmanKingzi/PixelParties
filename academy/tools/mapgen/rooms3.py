@@ -99,7 +99,7 @@ def mess(mk):
         H.row('i_ychair_' + c_, [(x - 1, y) for y in (13, 14, 15)], 'e')
         H.row('i_ychair_' + c_, [(x + 1, y) for y in (13, 14, 15)], 'w')
     # the middle: the tray trolley and the water by the pillar of the door
-    H.p('i_plant', 1, 16); H.p('i_plant', 22, 16)
+    # (the two plants of the lower corners are gone: they stood in the end chairs and in the wall - verify_clip.py)
     H.p('i_xbarrel3', 13, 16); H.p('i_xplant_palm', 10, 16)
     H.close()
     return R
@@ -283,7 +283,7 @@ def spa(mk):
     H.w('i_hang_mirror1', 18)
     H.p('i_xplant_palm', 16, 3); H.p('i_xtowels_leaf', 19, 3)
     H.p('i_ybedcot_cream', 16, 6); H.p('i_ybedcot_cream', 20, 6); H.p('i_ybedcot_cream', 20, 10)
-    H.p('i_xlampt_cream', 20, 7); H.p('i_xlampf_cream', 16, 12); H.p('i_xplant_bonsai', 20, 12)
+    H.p('i_xlampt_cream', 18, 5); H.p('i_xlampf_cream', 16, 12); H.p('i_xplant_bonsai', 20, 12)
     for x, y in ((18, 5), (18, 11)):
         R.rug('i_mat', x, y)
     H.close()

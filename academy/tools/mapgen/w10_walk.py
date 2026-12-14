@@ -15,6 +15,8 @@ The rules, in the order they are applied (each keeps every cell in `keep` open a
                   hides more of the figure than verify_figures.py allows - a tree or shrub in front goes, a lamp, a parasol, a
                   planter or a stall moves a cell or two along its row. No rule above or below moves a thing to where it
                   would hide such a cell (_rehome). What is left (a house, a fountain) is printed: the plan has to change.
+  2d. clip        no two things stand in each other, by the rule and the pixels of verify_clip.py: growth and stones go, a
+                  loose made thing moves to the nearest cell where it has the room its picture needs (w11_clip.py).
   3. masses       a cell on which the figure would vanish behind a thing that is not a tree (the body of a tower, the
                   space under a stall's awning, the basin of a fountain) is closed. Things named in BASIN (low and
                   massive: fountains, wells, basins) close every cell their picture covers by half - a NEW big low
@@ -825,9 +827,14 @@ def tidy(M, SM, sheet, keep, terrains, states=None, deco=None, points=(), figs=(
     figures(mp, terrains)
     if mp.left:
         M['unseen'] = mp.left
+    import w11_clip                                            # 2d. no two things stand in each other (verify_clip.py)
+    for k_, v_ in w11_clip.unclip(mp, points).items():
+        mp.n['clip_' + k_] = v_
     masses(mp, lanes)
     R = rects(mp, lanes)
     if R:
         M['rects'] = R
     ghosts(mp, terrains)
+    for k_, v_ in w11_clip.unclip(mp, points, late=True).items():   # a rock or shrub the thicket rule has just set into a thing: it goes again
+        mp.n['clip_' + k_] = mp.n.get('clip_' + k_, 0) + v_
     return mp.n
