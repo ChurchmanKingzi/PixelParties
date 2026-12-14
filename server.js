@@ -19629,6 +19629,8 @@ io.on('connection', (socket) => {
             c.owner === pi && c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === slot
           );
           if (!inst) continue;
+          // Helden-eigene Deutung einer im Editor gesetzten Support-Karte (Tushu: Normal Spell → Scroll Token).
+          { const _hs = loadCardEffect(gs.players[pi]?.heroes?.[hi]?.name); if (typeof _hs?.puzzleSupportKarte === 'function') _hs.puzzleSupportKarte(room.engine, inst); }
           // Explicitly stamp max HP from cards.json on every preset
           // creature so downstream readers (sacrifice thresholds, Alice's
           // damage, UI displays) see a populated value instead of
