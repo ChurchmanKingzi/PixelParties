@@ -18,9 +18,9 @@ Rowan holt Hinweise bei denen, von denen Ed die Kreuze hat (Hob, Tomi, Mr. Griev
 
 ## Festgelegt
 - Hinweise (Gesprächsoptionen, einmal, solange das Kreuz offen ist): Hob → `hob_x_margaret_bell` („That's the forty percent. Here's the sixty.“), Tomi → `tomi_x_warm_rock` (Viktor hat es ihm gezeigt; „he never looks UNDER anything“), Silas → `silas_x_cave_organ` („I've heard it four times in forty years“). Seil bei Hob (12 SC), Set bei Dr. Aydın (8 SC), Hinweis „Shop“ ohne Zeit (OPEN O-198).
-- Ansagen bei Ed (Option „About the crosses with question marks…“): falscher Ort → Ed war dort („Been.“, eigene Zeile je Ort); richtiger Ort ohne Hinweis → „Somebody'd have to tell me where to LOOK.“; mit Hinweis → Ausflug ab morgen, jeden Nachmittag 13:00–17:30 (Bühnenplatz). Wetter (Gegenlesen 14.12.2026): Ed entscheidet um eins; regnet es dann, kommt er den ganzen Nachmittag nicht (vorher verschwand er bei jedem Schauer), sonst bleibt er auch im Schauer. Kommt Rowan an einem solchen Nachmittag an den Ort, denkt er einmal „No Ed. It was raining at one, and that was the deal.“ (q_ed_rained_off); „Where are we meeting?“ sagt dann „Not today, though. It was raining at one.“ Drei Wracks (North Shore, Spit, Point), drei Wasser und ein Sonnenfels, drei singende Dinge und die Höhle.
-- Ohne Seil oder Set schickt Ed Rowan heim („Your rule. I'm keeping it.“). Die Fundstellen erscheinen erst nach Eds „You take that side“ und nur, solange er wartet.
-- Jeder Fund: Haken auf der Karte über der Koje (`STORY.dangermap.tick`), +2. Wärme: Ed legt ein Ei hin, es gart nicht („Tomi owes me five“, steht auch auf der Karte).
+- Ansagen bei Ed (Option „About the crosses with question marks…“): falscher Ort → Ed war dort („Been.“, eigene Zeile je Ort); richtiger Ort ohne Hinweis → „Somebody'd have to tell me where to LOOK.“; mit Hinweis → Ausflug ab morgen, jeden Nachmittag 13:00–17:30 (Bühnenplatz); die Zusage hat je Ausflug eine eigene Fassung (Spiel-QA 14.12.2026), fiele der erste Tag auf einen Sperrtag (Zwischenprüfungen, Tag 47), sagt Ed „Not on exam day, though.“ und kommt am Tag danach. Wetter (Gegenlesen 14.12.2026): Ed entscheidet um eins; regnet es dann, kommt er den ganzen Nachmittag nicht (vorher verschwand er bei jedem Schauer), sonst bleibt er auch im Schauer. Kommt Rowan an einem solchen Nachmittag an den Ort, denkt er einmal „No Ed. It was raining at one, and that was the deal.“ (q_ed_rained_off); „Where are we meeting?“ sagt dann „Not today, though. It was raining at one.“ (an den Stacks „Not with rain about.“) Drei Wracks (North Shore, Spit, Point), drei Wasser und ein Sonnenfels, drei singende Dinge und die Höhle.
+- Ohne Seil oder Set schickt Ed Rowan heim („Your rule. I'm keeping it.“); vor 16:30 wartet er bis halb sechs, Rowan kann es noch am selben Nachmittag holen. Die Fundstellen erscheinen erst nach Eds „You take that side“ und nur, solange er wartet.
+- Jeder Fund: Haken auf der Karte über der Koje (`STORY.dangermap.tick`), +2; der Kartentext nennt danach die noch offenen Fragezeichen. Wärme: Ed legt ein Ei hin, es gart nicht („Tomi owes me five“, steht auch auf der Karte).
 - Nach dem dritten Haken: Ed nennt die Kletterstelle (Ring, Kamin, Sims mit Möwen, vierzig Fuß) und zum ersten Mal Cody, nur „my brother“ (`ed_x_q_brother`). Treffen übermorgen an den Stacks (Stufe 2).
 
 ## Ton
@@ -32,15 +32,15 @@ Expeditionen mit Ed, hell und komisch, und jedes Mal ein Moment, in dem er still
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (8, zusammen ~2084 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_ed_guess` — 71-q-ed.js:191 · ~498 Wörter
-- `q_ed_rained_off` — 71-q-ed.js:568 · ~40 Wörter
-- `q_ed_at_bell` — 71-q-ed.js:274 · ~137 Wörter
-- `q_ed_at_warm` — 71-q-ed.js:289 · ~167 Wörter
-- `q_ed_at_organ` — 71-q-ed.js:305 · ~163 Wörter
-- `q_ed_find_bell` — 71-q-ed.js:348 · ~362 Wörter
-- `q_ed_find_warm` — 71-q-ed.js:364 · ~336 Wörter
-- `q_ed_find_organ` — 71-q-ed.js:378 · ~381 Wörter
+**Code-Szenen** (8, zusammen ~2199 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_ed_guess` — 71-q-ed.js:196 · ~487 Wörter
+- `q_ed_rained_off` — 71-q-ed.js:584 · ~40 Wörter
+- `q_ed_at_bell` — 71-q-ed.js:286 · ~162 Wörter
+- `q_ed_at_warm` — 71-q-ed.js:301 · ~192 Wörter
+- `q_ed_at_organ` — 71-q-ed.js:317 · ~188 Wörter
+- `q_ed_find_bell` — 71-q-ed.js:361 · ~379 Wörter
+- `q_ed_find_warm` — 71-q-ed.js:377 · ~353 Wörter
+- `q_ed_find_organ` — 71-q-ed.js:391 · ~398 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_ed_post_placement` in Freetime ed
@@ -152,7 +152,7 @@ Expeditionen mit Ed, hell und komisch, und jedes Mal ein Moment, in dem er still
 - set q_ed_look — wenn nicht COUNT3(s) < 3 (`q_ed_find_organ`)
 - Rowan erfährt ed_x_q_brother („He has an older brother called Cody, who 'would have gone down' the chimney at the Gull S…“) — wenn nicht COUNT3(s) < 3 (`q_ed_find_organ`)
 
-**Figuren (Anzahl Redezeilen):** ed (70)
+**Figuren (Anzahl Redezeilen):** ed (79)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_ed_cody_asked` → Logik in 71-q-ed.js

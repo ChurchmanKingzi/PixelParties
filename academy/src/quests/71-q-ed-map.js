@@ -69,6 +69,10 @@ scene("dangermap_look", {
     N("THE ORGAN? has a tick, and a little drawing of a note, which Ed has done very carefully and still got wrong.", { when: T("organ") }),
     N("The cross at the Gull Stacks has no words and no tick. It has been gone over so many times the paper there has gone soft.",
       { when: (s) => !!count(s) && NT("stacks")(s) && ALL3(s) }),
+    // QA 14.12.2026: nach einem oder zwei Haken fehlten die noch offenen Fragezeichen im Text
+    N((s) => { const o = CROSSES.filter(c => c.label && !ticked(s, c.k)).map(c => c.label);
+      return (o.length === 1 ? o[0] + " still has only its question mark." : o.join(" and ") + " still have only their question marks."); },
+      { when: (s) => !!count(s) && !ALL3(s) }),
     N("One cross on the west coast, at the Gull Stacks, still has no words and no tick.", { when: (s) => !!count(s) && NT("stacks")(s) && !ALL3(s) }),
     N("The cross at the Gull Stacks has a tick too. Not a big one. It is the neatest mark on the whole map.", { when: T("stacks") }),
     { when: (s) => !count(s) && !((s.flags || {}).dangermap_seen), think: "Every cross on the island, and he's ticked nearly all of them. Of course he has." },

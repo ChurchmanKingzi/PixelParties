@@ -105,6 +105,11 @@ const HOURS = (s) => s.minutes >= MIN(13) && s.minutes < MIN(17, 30);
 const DRY_DAY = (k) => (s) => { if (WET_AT(s, MIN(13))) return false; if (k !== "stacks") return true;
   for (let m = MIN(13); m < MIN(17, 30); m += 30) if (WET_AT(s, m) || WX(s, m) === "fog") return false; return true; };
 const DUE = (k) => (s) => TRIP(s) === k && s.day > (V(s, "q_ed_tday") || 0) && HOURS(s) && !BLOCK.has(s.day) && UP(ID)(s);
+// Erster Ausflugstag n Tage nach heute, aber nie an einem Sperrtag (QA 14.12.2026: am Tag 45/46 verabredet fiel er auf die
+// Zwischenprüfungen, Tag 47, und Ed kam ohne ein Wort nicht); tday = Tag davor. Ed sagt es dazu (EXAMS).
+const NEXT_OK = (d) => { while (BLOCK.has(d)) d++; return d; };
+const TDAY = (n) => SET("q_ed_tday", (s) => NEXT_OK(s.day + n) - 1);
+const EXAMS = (n) => SAY("ed", `"Not on exam day, though. Nobody climbs anything on exam day, not even me. The day after."`, { when: (s) => NEXT_OK(s.day + n) !== s.day + n });
 // Ed wartet am Ort: ab dem Tag nach der Verabredung, nachmittags, wenn es um eins trocken war (Stacks: der ganze Nachmittag)
 const WAITING = (k) => (s) => DUE(k)(s) && DRY_DAY(k)(s);
 const SITE = {
@@ -135,7 +140,7 @@ const GEAR_LINE = [
   ED(`"And the kit. The chemist on Main Street's got kits. The nurse has one too, but hers is screwed to the wall."`, { when: NOT(HAS(KIT)) })
 ];
 // Ausflug verabreden
-const PLAN = (k) => [SET("q_ed_trip", k), SET("q_ed_tday", (s) => s.day), SET("q_ed_look", null)];
+const PLAN = (k) => [SET("q_ed_trip", k), TDAY(1), SET("q_ed_look", null)];
 
 // ═══════════════ Start (Driftwood Cove, nachmittags) ═══════════════
 scene("q_ed_start", {
@@ -253,7 +258,12 @@ scene("q_ed_guess", {
     ...PLAN("organ"), { jump: "plan" },
     // ── Verabredet ──
     { label: "plan" },
-    ED((s) => `"Tomorrow, then! Afternoon. I'll be at ${WHERE[TRIP(s)] || "the place"} from one o'clock, and every afternoon after that till you come. Not if it's raining when I set off. That's your rule, I'm just keeping it for you."`),
+    // je Verabredung eine eigene Fassung (QA 14.12.2026: dreimal derselbe Satz); COUNT3 = Haken vor diesem Ausflug
+    ED((s) => { const w = WHERE[TRIP(s)] || "the place";
+      return [`"Tomorrow, then! Afternoon. From one o'clock I'll be at ${w}, and every afternoon after that till you come. Not if it's raining when I set off. That's your rule, I'm just keeping it for you."`,
+        `"Tomorrow! Same as last time: ${w}, from one, every afternoon till you turn up. If it's raining at one, I stay home. Your rule. I'm getting GOOD at your rule."`,
+        `"Last question mark, Rowan. Tomorrow afternoon, ${w}, from one o'clock, and every day after till you come. Rain at one means no. I know. I KNOW."`][Math.min(2, COUNT3(s))]; }),
+    EXAMS(1),
     ...GEAR_LINE,
     AFF(ID, 1, "Worked out where a cross was"),
     { talk: true, time: 2 },
@@ -266,7 +276,9 @@ const NOGEAR = (k) => [
   ED(`"Rowan." He looks at your hands. "Where's the rope? Where's the kit?"`, { when: AND(NOT(HAS(ROPE)), NOT(HAS(KIT))) }),
   ED(`"Rowan." He looks at your hands, and then at the kit. "Where's the rope?"`, { when: AND(NOT(HAS(ROPE)), HAS(KIT)) }),
   ED(`"Rowan." He looks at the rope, and then at your other hand. "Where's the kit?"`, { when: AND(HAS(ROPE), NOT(HAS(KIT))) }),
-  ED(`"Your rule. I'm keeping it. I'll be here tomorrow too."`, { when: NOT(GEAR) }),
+  // QA 14.12.2026: vorher nur „tomorrow“, obwohl Ed bis halb sechs wartet und Rowan es heute noch holen kann
+  ED(`"Your rule. I'm keeping it. Go get it, I'll be right here till half past five. And tomorrow, if you're slow."`, { when: AND(NOT(GEAR), (s) => s.minutes < MIN(16, 30)) }),
+  ED(`"Your rule. I'm keeping it. Not enough afternoon left now, anyway. Tomorrow. Same rock."`, { when: AND(NOT(GEAR), (s) => s.minutes >= MIN(16, 30)) }),
   { when: NOT(GEAR), talk: true, time: 1 },
   { when: NOT(GEAR), end: true }
 ];
@@ -337,7 +349,8 @@ const AFTER3 = [
     OPT(`Wait.`, [N("He doesn't say anything else for a while. You walk. Somewhere behind you a gull laughs at something."), ED(`"My brother," he says eventually. "Cody's my brother. Was. Older."`), { flag: "q_ed_cody_asked" }])
   ] },
   ED(`"Day after tomorrow. Afternoon. I'll be at the Stacks." He tries the grin and gets most of it. "Bring the rope. Bring the kit. Bring all of it."`),
-  QUEST.stage(ID, 2), SET("q_ed_trip", "stacks"), SET("q_ed_tday", (s) => s.day + 1), SET("q_ed_look", null),
+  EXAMS(2),
+  QUEST.stage(ID, 2), SET("q_ed_trip", "stacks"), TDAY(2), SET("q_ed_look", null),
   LEARN("ed_x_q_brother"),
   { time: 15 }, { end: true },
   { label: "home" },
@@ -419,7 +432,7 @@ const CLIMB = [
   ED(`"No lecture?" he asks, watching you do it.`),
   ME(`"No lecture."`),
   N("He laughs at the sky until it turns into something else, and then back into laughing."),
-  N("When he can sit up he takes a pocketknife out of his jeans: an old bone-handled thing, worn smooth as a creek stone. He opens it and cuts the stub of gray rope off the iron ring, close and clean."),
+  N("When he can sit up he takes a pocketknife out of his jacket: an old bone-handled thing, worn smooth as a creek stone. He opens it and cuts the stub of gray rope off the iron ring, close and clean."),
   DM && DM.cut ? DM.cut() : { run: () => {} },
   ED(`"Nobody should find that and think it's an invitation."`),
   ED(`"This was Cody's." He closes the knife and looks at it. "He gave it to me when I was eight. He said, 'Dare ya to keep it sharp.' That's how he gave you anything. Dare ya."`),
@@ -521,7 +534,7 @@ scene("q_ed_rift", {
     ED(`"You made Cody a card game. You put him on a rock and dealt."`),
     { choice: [
       OPT(`"I was trying to help."`, [ED(`"I know. That's the bit that's hard."`)]),
-      OPT(`"You'd have climbed if I'd won."`, [ED(`"Maybe." He looks at his hands. "But you didn't. And now it's a thing I lost at cards."`)]),
+      OPT(`"You'd have climbed if I'd won."`, [ED(`"Maybe." He looks at his hands. "But you didn't. And now it's a thing I won at cards. That's worse."`)]),
       OPT(`Say nothing.`, [N("You say nothing. It doesn't help, and it doesn't make it worse.")])
     ] },
     ED(`"Nobody dares me about Cody. Not my mom. Not my dad. Not Tomi, not Viktor, not anybody. That's the one line. I didn't even know it was there till you were standing on it."`),
@@ -541,7 +554,9 @@ scene("q_ed_rift", {
 // Kante gesagt hat: Er sitzt auf seinem Bett „like a normal person“ (Bungalow 5, Bühnenplatz unten). Ein Klick auf ihn spielt diese
 // Szene statt seiner Freetime; am Tag der Koje-Szene schickt sie Rowan nur weg. Vormittags (Unterricht) bleibt die Gesprächsoption.
 const RIFT_TODAY = (s) => V(s, "q_ed_riftday") === s.day;
-const COLD = (n) => (s) => !RIFT_TODAY(s) && V(s, "q_ed_cmore") !== 1 && Math.min(3, V(s, "q_ed_cold_n") || 0) === n;
+const COLD = (n) => (s) => !RIFT_TODAY(s) && V(s, "q_ed_cmore") !== 1 && Math.min(4, V(s, "q_ed_cold_n") || 0) === n;
+// ab dem vierten stillen Tag (Spiel-QA 14.12.2026: vorher wiederholte sich bis zum Verfall Tag für Tag die dritte Fassung)
+const NUMW = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen"];
 scene("q_ed_cold", {
   steps: [
     { show: "ed" },
@@ -550,9 +565,10 @@ scene("q_ed_cold", {
     { run: (s) => { s.vars = s.vars || {}; const again = s.vars.q_ed_cday === s.day; s.vars.q_ed_cmore = again ? 1 : 0;
       if (!again) { s.vars.q_ed_cday = s.day; s.vars.q_ed_cold_n = (s.vars.q_ed_cold_n || 0) + 1; } }, _h: ["set", "q_ed_cday"] },
     N("Ed is sitting on the edge of his bunk with his hands between his knees. He sees you, and his hand comes up to wave, stops halfway, and goes to the brim of his hat instead.", { when: COLD(1) }),
-    N("He doesn't shout your name. He waits, politely, to see what you'll do. Ed has never once waited for anything.", { when: COLD(1) }),
-    N("Ed is on his bunk again, at an hour when he has never once been indoors, with his boots on the floor and the map on the wall behind him. It doesn't suit him, and from the way he keeps his eyes on his boots, he knows it doesn't.", { when: COLD(2) }),
+    N("He doesn't shout your name. He waits, politely, to see what you'll do. You have never seen Ed wait for anything.", { when: COLD(1) }),
+    N("Ed is on his bunk again, at an hour when he is never indoors, with his boots on the floor and the map on the wall behind him. It doesn't suit him, and from the way he keeps his eyes on his boots, he knows it doesn't.", { when: COLD(2) }),
     N("Ed looks up from his bunk and gives you a nod, a perfectly friendly nod, the kind you'd give somebody from another dorm. It's the worst thing he has ever done to you.", { when: COLD(3) }),
+    N((s) => `Ed is on his bunk, where he has been every afternoon for ${NUMW[Math.min(15, s.day - (V(s, "q_ed_riftday") || s.day) + 1)] || "a lot of"} days now. The map is on the wall behind him. He looks up, and nods, and waits, the way he has learned to.`, { when: COLD(4) }),
     N("Ed is still sitting where he was. He looks up when you come back, and waits.", { when: (s) => V(s, "q_ed_cmore") === 1 }),
     { choice: [
       OPT(`"Ed. I'm sorry about the Gull Stacks."`, [{ scene: "q_ed_sorry" }]),
@@ -588,8 +604,13 @@ scene("q_ed_sorry", {
       OPT(`"Come back to the Gull Stacks with me."`, [ED(`"Okay." Like a man stepping off something high. "Day after tomorrow. Afternoon. Same rope, same kit."`)]),
       OPT(`"Will you come back to the Stacks? With me holding the rope?"`, [ED(`"Yeah. Day after tomorrow. Afternoon." A ghost of the grin. "Bring the kit. I'm going to need the kit."`)])
     ] },
+    EXAMS(2),
     { flag: "q_ed_sorry" }, { flag: "q_ed_second" },
-    QUEST.stage(ID, 2), SET("q_ed_trip", "stacks"), SET("q_ed_tday", (s) => s.day + 1),
+    QUEST.stage(ID, 2), SET("q_ed_trip", "stacks"), TDAY(2),
+    // auf der Koje (q_ed_cold; 13–22 Uhr sitzt er nur dort, own-Bühnenplatz): danach steht er auf und geht (QA 14.12.2026: vorher verschwand er wortlos vom Bett)
+    N("He stands up, stamps into his boots, and goes out. The door bangs behind him, and somewhere down the row you hear him say hello to somebody, loudly.",
+      { when: (s) => s.minutes >= MIN(13) && s.minutes < MIN(22) }),
+    { when: (s) => s.minutes >= MIN(13) && s.minutes < MIN(22), exit: "ed" },
     { talk: true, time: 3 }
   ]
 });
@@ -601,8 +622,9 @@ scene("q_ed_again", {
       OPT(`"Then we'll go back. Rope, kit, me."`, [ED(`"Day after tomorrow. Afternoon." He nods hard, as if that settles something. "Don't let me be clever about it."`)]),
       OPT(`"Only if you want to. Not for the map."`, [ED(`"Not for the map." He thinks about it honestly, which takes a while. "For the ledge. And for me. Day after tomorrow."`), AFF(ID, 1, "Asked what I wanted")])
     ] },
+    EXAMS(2),
     { flag: "q_ed_second" },
-    QUEST.stage(ID, 2), SET("q_ed_trip", "stacks"), SET("q_ed_tday", (s) => s.day + 1),
+    QUEST.stage(ID, 2), SET("q_ed_trip", "stacks"), TDAY(2),
     { talk: true, time: 2 }
   ]
 });
@@ -673,9 +695,9 @@ OPTS.ed = [
   { text: "\"Where are we meeting?\"", when: (s) => !!TRIP(s) && AT_STAGE(1, 2)(s),
     steps: [ME("\"Where are we meeting?\""),
       ED((s) => { const td = V(s, "q_ed_tday") || 0, k = TRIP(s), st = k === "stacks";
-        const from = s.day < td ? "Starting the day after tomorrow. " : s.day === td ? "Starting tomorrow. " : "";
+        const gap = td + 1 - s.day, from = gap === 1 ? "Starting tomorrow. " : gap === 2 ? "Starting the day after tomorrow. " : gap > 2 ? "Starting after exam day. " : "";
         const rule = st ? "Not if there's any rain about, and not in fog. I'm not stupid." : "Not if it's raining when I set off.";
-        const today = s.day > td && s.minutes >= MIN(13) && !BLOCK.has(s.day) && !DRY_DAY(k)(s) ? (st ? " Not today, though. Wet rock. Tomorrow, if it's dry." : " Not today, though. It was raining at one. Tomorrow!") : "";
+        const today = s.day > td && s.minutes >= MIN(13) && !BLOCK.has(s.day) && !DRY_DAY(k)(s) ? (st ? " Not today, though. Not with rain about. Tomorrow, if it's dry." : " Not today, though. It was raining at one. Tomorrow!") : "";
         const w = WHERE[k] || "the place";
         return `"${w.charAt(0).toUpperCase() + w.slice(1)}! Any afternoon from one till half past five. ${from}${rule}${today}"`; }),
       ED(`"You still need the rope. Hob, at the harbor. Real rope."`, { when: NOT(HAS(ROPE)) }),
@@ -759,5 +781,26 @@ OPTS.silas = [
       { talk: true, time: 2 }] }
 ];
 STORY.talkExtra.push((id) => OPTS[id] || null);
+
+// Stimmung beim gewöhnlichen Ansprechen (STORY.talkMood, 99-talk-route.js; QA 14.12.2026: vorher kam vor „I'm sorry …“ seine fröhliche
+// Alltagszeile). Stufe 3 = nach dem Bruch bis zur Entschuldigung (13–22 Uhr sitzt er ohnehin auf der Koje, q_ed_cold), Stufe 4 = nach
+// „Let's go home“ bis zum zweiten Versuch. Danach wieder die gewohnte Stufen-Szene.
+scene("q_ed_mood", {
+  steps: [
+    { show: "ed" },
+    { when: AT_STAGE(3), jump: "rift" },
+    N("Ed has his deck out and isn't playing it. He looks up when you come over, and says hi at a normal volume, which from Ed is about as loud as somebody else saying nothing at all.", { when: (s) => s.day % 2 === 0 }),
+    N("Ed is shuffling the same deck he shuffled yesterday, slowly, and he waves, a small wave, wrist only. \"Hey.\" Then, because it's him: \"I'm fine. Like, FINE fine.\" He doesn't sound it.", { when: (s) => s.day % 2 === 1 }),
+    { time: 1, talk: true },
+    { jump: "end" },
+    { label: "rift" },
+    N("Ed sees you before you're close and finds something very interesting about his boots. When you say his name he says, \"Hey,\" to the boots, and that's all.", { when: (s) => (V(s, "q_ed_cold_n") || 0) < 2 }),
+    N("Ed gives you the nod again, the one for people from other dorms. Then he goes back to his cards, and you notice he isn't sorting them, he's just holding them.", { when: (s) => (V(s, "q_ed_cold_n") || 0) >= 2 }),
+    { time: 1, talk: true },
+    { label: "end" }
+  ]
+});
+STORY.talkMood = STORY.talkMood || [];
+STORY.talkMood.push({ id: ID, when: (s) => AT_STAGE(3, 4)(s) && UP(ID)(s), scene: "q_ed_mood" });
 })(defineWorld, defineScene);
 </script>
