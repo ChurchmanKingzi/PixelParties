@@ -156,8 +156,11 @@ module.exports = {
    * his rule doesn't project — the player acts normally without the
    * Potion requirement, same as if he weren't on the board.
    */
-  canPlayCard(gs, pi, hi, cd, engine) {
+  canPlayCard(gs, pi, hi, cd, engine, herkunft) {
     if (!cd) return true;
+    // ★ Spielgestalter 14.12.2026: „place" ist keine Action dieses Helden (Deepsea-Tauschplatz, 500 Piranhas) — keine Potion-Steuer, keine Sperre
+    // (`herkunft.platzieren` aus `engine.validateActionPlay`; die Steuer selbst überspringt server.js `doPlayCreature`).
+    if (herkunft?.platzieren) return true;
     const t = cd.cardType;
     if (t !== 'Spell' && t !== 'Attack' && t !== 'Creature') return true;
     const { hero, ps } = heldUndHand(gs, pi, hi);

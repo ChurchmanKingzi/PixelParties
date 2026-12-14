@@ -1,7 +1,8 @@
 'use strict';
 // Hilfsprozess zu `zusatzaktion-tore.test.js` (kein eigener Test): spielt Handkarten über die echten Handler aus server.js (`skillTestHandlers`, Simulationsmodus
 // ohne Serverstart) und gibt den Stand als eine Zeile `ERGEBNIS {…}` aus. Eigener Prozess, weil der geladene Server Zeitgeber offen hält.
-// Spielgestalter 14.12.2026: „Hauptaktion zuerst" (Quick Attack, Geber, Fire Bolts' freiwillige Zusatzaktion) und „place ist keine Aktion" (500 Piranhas: kein Bleed, kein Flashbang, kein Zähler).
+// Spielgestalter 14.12.2026: „Hauptaktion zuerst" (Quick Attack, Fire Bolts' freiwillige Zusatzaktion), „Gewährungen zuerst" (enge Geber zahlen vor der Hauptaktion),
+// „place ist keine Aktion" (500 Piranhas: kein Bleed, kein Flashbang, kein Zähler, keine Helden-Tore/-Steuern) und Fire Bolts' 200er-Weg nur, wenn die Hauptaktion zahlt.
 const path = require('path');
 process.env.PP_ST_SIM = '1';
 if (!process.env.NODE_ENV) process.env.NODE_ENV = 'production';
@@ -10,11 +11,11 @@ console.log = () => {};
 const H = require(path.join(__dirname, '..', 'server.js')).skillTestHandlers;
 const { GameEngine } = require(path.join(__dirname, '..', 'cards', 'effects', '_engine.js'));
 
-function neu({ hand = [], dm3 = false } = {}) {
+function neu({ hand = [], dm3 = false, helden = ['Andras, the Human Weapon', 'Alex, Trainer of Heroes', 'Arnold, the Maximum Lotl'] } = {}) {
   const leer = () => [[], [], []];
   const held = (name) => ({ name, hp: 400, maxHp: 400, atk: 50, baseAtk: 50, statuses: {} });
   const spieler = (username, h) => ({
-    username, socketId: null, hand: [...h], heroes: ['Andras, the Human Weapon', 'Alex, Trainer of Heroes', 'Arnold, the Maximum Lotl'].map(held), heroesActedThisTurn: [],
+    username, socketId: null, hand: [...h], heroes: helden.map(held), heroesActedThisTurn: [],
     abilityZones: [dm3 ? [['Destruction Magic', 'Destruction Magic', 'Destruction Magic'], [], []] : [['Fighting'], [], []], [['Summoning Magic'], ['Summoning Magic'], ['Summoning Magic']], [['Fighting'], [], []]],
     supportZones: [leer(), leer(), leer()], surpriseZones: [[], [], []], mainDeck: ['Quick Attack', 'Quick Attack'], discardPile: [], deletedPile: [], potionDeck: [], gold: 10,
   });
@@ -91,6 +92,53 @@ const folge = (t) => t.e.aktionsfolge(0).map(x => x.bezahlt);
     const gespielt = await H.doPlayCreature(t.room, 0, { cardName: 'Nimble Monkee', handIndex: 0, heroIdx: 1, zoneSlot: 0 });
     await t.e._runPostChainActions();
     out.geber = { gespielt, folge: folge(t), phase: t.gs.currentPhase, geberLadung: g.counters?.aaGrants?.zt_frei };
+  }
+  // ★ Spielgestalter 14.12.2026 (Fire Bolts): der 200er-Weg nur, wenn die normale Hauptaktion den Guss bezahlt — nicht über eine Gewährung, nicht als zweite Aktion über einen
+  // Zuschlag, nicht unter Duigno oder Mission. Dann keine Frage, 50 Rückstoß.
+  const fireBolts = async (name, vorher) => {
+    const t = neu({ hand: ['Fire Bolts'], dm3: true });
+    t.ps.heroes.forEach(h => { h.hp = 600; h.maxHp = 600; });
+    const extra = (await vorher(t)) || {};
+    const fragen = [];
+    const _pg = t.e.promptGeneric.bind(t.e);
+    t.e.promptGeneric = async (pi, data) => { if (data?.title !== 'Fire Bolts — Enhanced Mode') return _pg(pi, data); fragen.push(pi); return { confirmed: true }; };
+    const gespielt = await H.doPlaySpell(t.room, 0, { cardName: 'Fire Bolts', handIndex: 0, heroIdx: 0 });
+    await t.e._runPostChainActions();
+    out[name] = { gespielt, fragen, folge: folge(t), phase: t.gs.currentPhase, hpHeld0: t.ps.heroes[0].hp, ...Object.fromEntries(Object.entries(extra).map(([k, f]) => [k, f()])) };
+  };
+  await fireBolts('fbGewaehrung', (t) => {
+    t.e.registerAdditionalActionType('zt_zauber', { allowedCategories: ['spell'], heroRestricted: true, filter: (cd) => cd?.name === 'Fire Bolts' });
+    const g = t.e._trackCard('Nimble Monkee', 0, 'support', 0, 0); t.ps.supportZones[0][0] = ['Nimble Monkee'];
+    t.e.grantAdditionalAction(g, 'zt_zauber');
+    return { ladung: () => g.counters?.aaGrants?.zt_zauber };
+  });
+  await fireBolts('fbMission', (t) => { t.ps._missionLockTurn = t.gs.turn; t.ps._missionCharges = 2; return { missionLadungen: () => t.ps._missionCharges }; });
+  await fireBolts('fbDuigno', (t) => { t.ps._additionalActionsLockedTurn = t.gs.turn; });
+  await fireBolts('fbZweite', async (t) => {
+    t.e.registerAdditionalActionType('zt_zweite', { isSecondActionGrant: true, allowedCategories: ['spell', 'attack', 'creature'], heroRestricted: false, filter: () => true });
+    const z = t.e._trackCard('Zhigao, the Heavenly Emperor', 0, 'hero', 2);
+    t.e.grantAdditionalAction(z, 'zt_zweite');
+    t.ps._actionsPlayedThisPhase = 1; t.ps.heroesActedThisTurn.push(1);   // die bezahlte Hauptaktion lief schon (Held 1)
+    await t.e.runHooks('onAnyActionResolved', { actionType: 'spell', playerIdx: 0, heroIdx: 1, cardName: 'X', isAdditional: false, isInherent: false, isFree: false, _skipReactionCheck: true, _missionGebucht: true });
+    return { zuschlag: () => z.counters?.aaGrants?.zt_zweite };
+  });
+  // ★ Spielgestalter 14.12.2026: „place" ist nie „ein Hero führt eine Action aus" — Saint Nicolas (ohne Potion) und Plant Golem sperren den Place nicht, Saint Nicolas
+  // verlangt keine Potion dafür; eine normale Beschwörung desselben Helden bleibt gesperrt.
+  for (const sperre of ['nicolas', 'nicolasPotion', 'golem']) {
+    const t = neu({ hand: ['500 Piranhas in a Monster Suit', 'Nimble Monkee', ...(sperre === 'nicolasPotion' ? ['Acid Vial'] : [])],
+      helden: ['Andras, the Human Weapon', sperre === 'golem' ? 'Alex, Trainer of Heroes' : 'Saint Nicolas', 'Arnold, the Maximum Lotl'] });
+    t.gs.players[1].supportZones[0][0] = ['Nimble Monkee'];
+    t.e._trackCard('Nimble Monkee', 1, 'support', 0, 0).turnPlayed = 1;
+    if (sperre === 'golem') { t.ps.supportZones[1][2] = ['Plant Golem']; t.e._trackCard('Plant Golem', 0, 'support', 1, 2).turnPlayed = 1; }
+    let steuer = 0;
+    const _pay = t.e.payHeroActionCost.bind(t.e);
+    t.e.payHeroActionCost = async (...a) => { steuer++; return _pay(...a); };
+    const piranhas = !!(await H.doPlayCreature(t.room, 0, { cardName: '500 Piranhas in a Monster Suit', handIndex: 0, heroIdx: 1, zoneSlot: 0 }));
+    await t.e._runPostChainActions();
+    const nachPlace = { steuer, hand: [...t.ps.hand], folge: folge(t) };
+    // Gegenprobe: dieselbe Hand beschwört normal (eine Helden-Aktion) — gesperrt bzw. besteuert.
+    const monkeeErlaubt = !!t.e.validateActionPlay(0, 'Nimble Monkee', t.ps.hand.indexOf('Nimble Monkee'), 1, ['Creature'], { zoneSlot: 2 });
+    out['platz_' + sperre] = { piranhas, aufBrett: t.e.cardInstances.some(i => i.name === '500 Piranhas in a Monster Suit' && i.zone === 'support'), ...nachPlace, monkeeErlaubt };
   }
   log('ERGEBNIS ' + JSON.stringify(out));
   process.exit(0);
