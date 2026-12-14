@@ -247,7 +247,7 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("teobalt", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (65):
+- Quellen (68):
   - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Apologized for not knowing“ [wenn nicht met_teobalt › Option „"No, I'm sorry. I came aboard late, and I don'…]
   - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Saw the difficulty“ [wenn nicht met_teobalt › Option „"Does it come off in an order?"“]
   - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Asked why it matters“ [wenn nicht met_teobalt › Option „"Why does it matter which bag comes off first?…]
@@ -285,6 +285,9 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
   - +1 `rep_leaflets` (Tag 9–10, „Flugblätter am Uhrturm“) „Caught my typo before anyone else did“ [wenn nicht !V(s, "rep_lf") › wenn nicht V(s, "rep_lf") === "pencil" › Option „"…]
   - +2 `rep_leaflets` (Tag 9–10, „Flugblätter am Uhrturm“) „Turned up and handed out leaflets“ [wenn nicht !V(s, "rep_lf") › wenn nicht V(s, "rep_lf") === "pencil"]
   - +1 `umb_teobalt_list` (Tag 12–23, „Keine Akte für Umbra House“) „Asked the useful question“ [Option „"Who signs that line?"“]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - -2 Freetime teobalt „Called him bossy“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime teobalt „Asked why he would not report it“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime teobalt „Stood up for Maisie's bench“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]

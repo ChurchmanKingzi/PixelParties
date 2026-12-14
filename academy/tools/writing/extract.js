@@ -13,6 +13,7 @@ const C = require('./cards');
 // system: Mechanik-Module (Jobs, Handel, Ladder, Geschenke …) – nur als Modul-Übersicht in writing/SYSTEMS.md
 // wrap:   automatisch erzeugte Hüllen (99-talk-route.js) – unsichtbar für Schreibende
 const KIND = (f) => {
+  f = path.basename(f);
   if (/^99-talk-route/.test(f)) return 'wrap';
   if (/^93-talk|^91-ambient/.test(f)) return 'talk';
   if (/^(1\d|3\d|4[0-7]|5[0-9]|97)/.test(f) && !/^50l/.test(f)) return 'story';
@@ -216,7 +217,7 @@ function index() {
   const tok = /["'`.]([a-z][a-z0-9_]{3,})(?=["'`\]\s,;)&|!=<>?:])/g;
   const defRe = /^(?:scene\("([^"]+)"|TALK\("([a-z]+)",\s*"([a-z0-9_@]+)")/gm;
   const noSet = (x) => x.replace(/\b(LEARN|TELL|WITNESS|FEEL|NOTE)\((?:[^()]|\([^()]*\))*\)/g, '');
-  for (const f of fs.readdirSync(SRC).filter(f => /^\d.*\.js$/.test(f))) {
+  for (const f of require('../lib').files(SRC)) {
     const text = fs.readFileSync(path.join(SRC, f), 'utf8'), ranges = [];
     for (const m of text.matchAll(defRe)) {
       const id = m[1] || ('talk_' + m[2] + '_' + m[3]), open = m.index + m[0].indexOf('(');
@@ -235,7 +236,7 @@ function index() {
       const sets = /flag:\s*["'`]|flags\[[^\]]+\]\s*=(?!=)|flags\.\w+\s*=(?!=)/.test(line);
       if (sets && !/(when|if|\?|&&|\|\|)/.test(line.replace(/flag:\s*["'`][^"'`]+["'`]/, ''))) continue;
       if (sc.length) for (const x of sc) scenes[x].reads.push(...fl.map(v => 'flag:' + v));
-      else (fileReads[f] = fileReads[f] || new Set()), fl.forEach(v => fileReads[f].add(v));
+      else (fileReads[path.basename(f)] = fileReads[path.basename(f)] || new Set()), fl.forEach(v => fileReads[path.basename(f)].add(v));
     }
   }
   for (const s of Object.values(scenes)) s.reads = [...new Set(s.reads)].sort();

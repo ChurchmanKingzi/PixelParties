@@ -57,6 +57,9 @@
 //                            und kein Bird-Vorrang, Mini ruht, solange sie nur mit dem Phoenix bezahlen könnte, ihre
 //                            Sofort-Beschwörung des Birds unterbleibt in dem Fall, und der Phoenix ist als Abwurf tabu
 //                            (ABWURF_PHOENIX_HAND), außer es liegt eine zweite Kopie auf der Hand
+//    Phoenix bald beschwörbar (Spielgestalter 14.12.2026) derselbe Abwurf-Schutz, wenn Summoning Magic 3 noch fehlt, aber bald
+//                            erreichbar ist (`phoenixStufeBald`: Lücke mit SM/Performance der Hand schließbar, oder nur 1 Stufe
+//                            fehlt und eine SM liegt im Deck); die Vorrang-Regeln (Mini/Bird) bleiben beim „jetzt beschwörbar"
 //    Phoenix-Reserve         Liegt schon ein Phoenix in der Ablage, zählt ein weiterer dort nicht mehr: die letzte
 //                            Kopie der Hand bleibt als Reserve (ABWURF_PHOENIX_RESERVE), falls der auf dem Brett fällt
 //    handwert                Elixir of Quickness bei dünnem Deck: ruht ohnehin (veto) — dann nur noch Futter (8)
@@ -217,13 +220,45 @@ function phoenixAufHand(engine, pi) {
   const hand = engine.gs.players[pi]?.hand || [];
   return hand.includes(PHOENIX) && !phoenixDraussen(engine, pi) && phoenixStufeErreichbar(engine, pi);
 }
+/**
+ * Spielgestalter 14.12.2026: auch ein Phoenix, dessen Stufe (Summoning Magic 3) noch FEHLT, aber BALD erreichbar ist, bleibt auf der Hand.
+ * Bald = ein lebender Held schließt die Lücke mit den Summoning-Magic-/Performance-Karten der Hand, oder ihm fehlt nur noch EINE Stufe und
+ * eine Summoning Magic liegt noch im Deck.
+ */
+function phoenixStufeBald(engine, pi) {
+  const ps = engine.gs.players[pi];
+  const cd = cardDB(engine)[PHOENIX];
+  if (!ps || !cd) return false;
+  const schule = cd.spellSchool1 || 'Summoning Magic';
+  const ziel = Number(cd.level) || 3;
+  const hand = ps.hand || [];
+  const aufHand = hand.filter(n => n === schule || n === 'Performance').length;
+  const imDeck = (ps.mainDeck || []).includes(schule);
+  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
+    const h = ps.heroes[hi];
+    if (!h?.name || !(h.hp > 0)) continue;
+    let lvl = 0;
+    try { lvl = Number(engine.heroSchoolLevel(schule, pi, hi)) || 0; } catch { lvl = 0; }
+    const luecke = ziel - lvl;
+    if (luecke <= 0) return true;
+    const zonen = ps.abilityZones?.[hi] || [];
+    if (lvl === 0 && !zonen.some(z => !z || z.length === 0) && zonen.length >= 3) continue;   // kein Platz für den ersten Stapel
+    if (luecke <= aufHand || (luecke === 1 && imDeck)) return true;
+  }
+  return false;
+}
+/** Phoenix der Hand als Abwurf tabu: beschwörbar oder bald beschwörbar (`phoenixStufeBald`), solange keiner draußen ist. */
+function phoenixHandBehalten(engine, pi) {
+  const hand = engine.gs.players[pi]?.hand || [];
+  return hand.includes(PHOENIX) && !phoenixDraussen(engine, pi) && (phoenixStufeErreichbar(engine, pi) || phoenixStufeBald(engine, pi));
+}
 /** Liegt schon ein Phoenix in der Ablage? Dann füttert ein weiterer nichts mehr — eine Kopie der Hand bleibt als Reserve. */
 function reserveNoetig(engine, pi) { return (engine.gs.players[pi]?.discardPile || []).includes(PHOENIX); }
 
 // ── Schutz der Hand ───────────────────────────────────────────────
 /** Soll diese Handkarte nicht als Kosten gehen? Der einzige beschwörbare Phoenix; Quickness, solange er getrunken werden darf. */
 function geschuetzt(engine, pi, name, { nurPhoenix = false } = {}) {
-  if (name === PHOENIX) return anzahl(engine.gs.players[pi]?.hand, PHOENIX) === 1 && (phoenixAufHand(engine, pi) || reserveNoetig(engine, pi));
+  if (name === PHOENIX) return anzahl(engine.gs.players[pi]?.hand, PHOENIX) === 1 && (phoenixHandBehalten(engine, pi) || reserveNoetig(engine, pi));
   if (!nurPhoenix && ZIEH_TRAENKE.has(name)) return !deckDuenn(engine, pi);
   return false;
 }
@@ -490,7 +525,7 @@ function abwurfWert(engine, pi, name, pd) {
   if (name === PHOENIX) {
     // Kopien unter den WÄHLBAREN zählen: Monia wählt ihre 2 Kosten nacheinander, die erste Kopie liegt dann noch auf der Hand.
     const waehlbar = Array.isArray(pd?.eligibleIndices) ? pd.eligibleIndices.map(i => ps.hand[i]) : ps.hand;
-    if (phoenixAufHand(engine, pi) && anzahl(waehlbar, PHOENIX) <= 1) return ABWURF_PHOENIX_HAND;
+    if (phoenixHandBehalten(engine, pi) && anzahl(waehlbar, PHOENIX) <= 1) return ABWURF_PHOENIX_HAND;
     // Spielgestalter 8.12.2026: liegt schon ein Phoenix in der Ablage, füttert ein weiterer dort nichts mehr (Phoenix zählt NAMEN) —
     // die letzte Kopie bleibt als Reserve auf der Hand, falls der auf dem Brett verloren geht. Weitere Kopien sind totes Gewicht.
     if (reserveNoetig(engine, pi) && anzahl(waehlbar, PHOENIX) <= 1) return ABWURF_PHOENIX_RESERVE;
@@ -665,7 +700,7 @@ function istZonenDieb(pd) { return pd?.type === 'confirm' && (pd.title === DOG |
 function moniaVerzicht(engine, pi, pd) {
   const info = pd?._moniaInfo;
   if (pd?.type !== 'optionPicker' || !info || info.pi !== pi) return false;
-  if (!phoenixAufHand(engine, pi) && !reserveNoetig(engine, pi)) return false;
+  if (!phoenixHandBehalten(engine, pi) && !reserveNoetig(engine, pi)) return false;
   let plaetze = [];
   try { plaetze = require('./_monia-shared').kostenPlaetze(engine, pi) || []; } catch { return false; }
   const hand = engine.gs.players[pi]?.hand || [];

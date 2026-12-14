@@ -272,7 +272,7 @@ She flirts first, fast and as a production — declarations, nicknames, a staged
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("marit", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (130):
+- Quellen (133):
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Stopped to listen“ [wenn nicht met_marit › Option „"Too much for whom? The gulls were following it.…]
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Gave an honest note“ [wenn nicht met_marit › Option „"A bit. Promises aren't gray."“]
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Asked what happens next“ [wenn nicht met_marit › Option „"What happens in that hour? You stopped before t…]
@@ -343,7 +343,7 @@ She flirts first, fast and as a production — declarations, nicknames, a staged
   - +2 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Took the last step“ [Option „Take the last step yourself.“]
   - +1 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Flirted back“ [Option „"Is the back row allowed to have notes?"“]
   - +2 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Offered me the win“ [Option „"Stack them so she wins. It's her play."“]
-  - … und 60 weitere
+  - … und 63 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

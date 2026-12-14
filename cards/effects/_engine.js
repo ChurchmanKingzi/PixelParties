@@ -1679,6 +1679,8 @@ class GameEngine {
       _switchTurnInFlightKey: this._switchTurnInFlightKey ?? null,
       _switchTurnInFlightInfo: this._switchTurnInFlightInfo ?? null,
       _switchTurnInFlight: this._switchTurnInFlight || false,
+      // The White Eye: Abgangsbuch (`_rueckkehrBuch`) — eine Vormerkung aus einem Rollout (Hand-Abgang, der nie ankam) darf das echte Spiel nicht täuschen.
+      _rueckkehrBuch: (this._rueckkehrBuch || []).map(e => ({ ...e })),
     };
     // Periodic snapshot-size sample for diagnostics. Once every 200
     // snapshots, JSON-serialize the snap and trail-write its size.
@@ -1837,6 +1839,7 @@ class GameEngine {
     // die Simulation und blockiert den echten als vermeintliches
     // Duplikat.
     this._switchTurnInFlightKey = snap._switchTurnInFlightKey ?? null;
+    this._rueckkehrBuch = Array.isArray(snap._rueckkehrBuch) ? snap._rueckkehrBuch.map(e => ({ ...e })) : [];
     this._switchTurnInFlightInfo = snap._switchTurnInFlightInfo ?? null;
     this._switchTurnInFlight = snap._switchTurnInFlight || false;
     // External refs (room, io, sendGameState, onGameOver, _cpuDriver,
@@ -2681,6 +2684,9 @@ class GameEngine {
         }
         if ((delCount ?? 0) > 0) engine._rarityTake(pi, 'hand', start, delCount);   // Rarity-Identitaet: die entfernte Kopie nimmt ihre Rarity mit
         const result = origSplice.call(this, start, delCount, ...items);
+        // The White Eye (`returnsToHandWhenSentToDiscard`): Hand-Abgang vormerken, Rückkehr in eine Hand austragen (`_rueckkehrBuch`).
+        for (const n of result) engine._rueckkehrBuchen(n);
+        for (const n of items) engine._rueckkehrAustragen(n);
         // Rebase every registered field's map on `ps`.
         for (const [fieldName] of engine._handIndexedFields) {
           if (ps[fieldName]) {
@@ -2688,6 +2694,15 @@ class GameEngine {
           }
         }
         return result;
+      },
+    });
+    // The White Eye: kommt eine vorgemerkte Karte per `push` in eine Hand (Diebstahl, Rückholung aus der Ablage …), ist ihr Weg zu Ende.
+    Object.defineProperty(ps.hand, 'push', {
+      configurable: true, writable: true, enumerable: false,
+      value: function(...items) {
+        const r = Array.prototype.push.apply(this, items);
+        if (!engine._rueckkehrEigen && engine._rueckkehrBuch?.length) for (const n of items) engine._rueckkehrAustragen(n);
+        return r;
       },
     });
     Object.defineProperty(ps.hand, '_hasRevealInterceptor', {
@@ -2702,6 +2717,7 @@ class GameEngine {
     }
     const inst = new CardInstance(name, owner, zone, heroIdx, zoneSlot);
     inst.turnPlayed = this.gs.turn || 0;
+    if (zone !== ZONES.HAND && zone !== ZONES.DISCARD && this._rueckkehrBuch?.length) this._rueckkehrAustragen(name);   // The White Eye: aufs Brett gekommen (`_rueckkehrBuch`)
     this._stempleStapelNr(inst);   // Darion: Legereihenfolge im Platz (Namen-Array und Instanzen bleiben so einander zuordenbar)
     this.cardInstances.push(inst);
     // W63c: eine fremde Handkarte (Charme Lv 2, Diebstahl, Geschenk …) betritt das Brett — die Instanz gehoert weiter ihrem BESITZER.
@@ -3617,7 +3633,7 @@ class GameEngine {
       // Stempel erst NACH `beforeSummon`, und Karten, die sich dort selbst
       // platzieren, hatten ihre Eintritts-Hooks da laengst gefeuert.
       const _bsf = this._beforeSummonInFlight;
-      if (_bsf) this._pendingTributeSummon = { ..._bsf };
+      if (_bsf) this._tributStempeln(_bsf);
     }
     // Inline heap check every 50 hook invocations (was 500 — tightened
     // after overnight OOMs kept slipping through). setInterval-based
@@ -16236,8 +16252,8 @@ class GameEngine {
     const jetzt = () => engine.gs.turn;
     const def = (name, fn) => Object.defineProperty(arr, name, { value: fn, enumerable: false, configurable: true, writable: true });
     def('_stempelVerfolgt', true);
-    def('push', function (...items) { stamps().push(...items.map(jetzt)); const r = Array.prototype.push.apply(this, items); engine._geloeschtMeldung(pi, items); return r; });
-    def('unshift', function (...items) { stamps().unshift(...items.map(jetzt)); const r = Array.prototype.unshift.apply(this, items); engine._geloeschtMeldung(pi, items); return r; });
+    def('push', function (...items) { stamps().push(...items.map(jetzt)); const r = Array.prototype.push.apply(this, items); for (const n of items) engine._rueckkehrAustragen(n); engine._geloeschtMeldung(pi, items); return r; });
+    def('unshift', function (...items) { stamps().unshift(...items.map(jetzt)); const r = Array.prototype.unshift.apply(this, items); for (const n of items) engine._rueckkehrAustragen(n); engine._geloeschtMeldung(pi, items); return r; });
     def('pop', function () { engine._rarityTake(pi, 'xp', this.length - 1, 1); stamps().pop(); return Array.prototype.pop.call(this); });
     def('shift', function () { engine._rarityTake(pi, 'xp', 0, 1); stamps().shift(); return Array.prototype.shift.call(this); });
     def('splice', function (...args) {
@@ -16526,8 +16542,96 @@ class GameEngine {
       return rest;
     };
     // ★ W14b (Q150): jede Karte, die WIRKLICH in die Ablage gelangt (nach der Root-Umleitung), wird gemeldet (`_ablageMeldung`).
-    def('push', function (...items) { const rest = filtern(items); const r = Array.prototype.push.apply(this, rest); engine._ablageMeldung(pi, rest); return r; });
-    def('unshift', function (...items) { const rest = filtern(items); const r = Array.prototype.unshift.apply(this, rest); engine._ablageMeldung(pi, rest); return r; });
+    def('push', function (...items) { const rest = filtern(items); const r = Array.prototype.push.apply(this, rest); engine._ablageRueckkehrPruefen(pi, this, rest); engine._ablageMeldung(pi, rest); return r; });
+    def('unshift', function (...items) { const rest = filtern(items); const r = Array.prototype.unshift.apply(this, rest); engine._ablageRueckkehrPruefen(pi, this, rest); engine._ablageMeldung(pi, rest); return r; });
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  „SENT TO YOUR DISCARD PILE … EXCEPT FROM YOUR HAND" (Spielgestalter 14.12.2026, The White Eye:
+  //  „jede Bewegung zum Discard Pile, außer von der Hand, holt White Eye zurück")
+  //
+  //  Skript-Vertrag `returnsToHandWhenSentToDiscard: true`. Zentral an der EINEN Stelle, die jeder Weg in die
+  //  Ablage passiert (`push`/`unshift` des Stapels, `_ablageUmleitungVerfolgen`): landet eine solche Karte in der
+  //  Ablage von `pi`, kommt sie gleich danach (Microtask: der Aufrufer bucht seinen Abgang zu Ende — Instanz,
+  //  Log, Flug) wieder auf die Hand von `pi` (Ablage = Besitzer). Vorab umgeleitete Wege bleiben, wie sie sind
+  //  (sie erreichen den Stapel gar nicht): Brett-Abgang `actionMoveCard` (`_returnToHand` aus `onCardLeaveZone`),
+  //  Schadenstod (`onCreatureWouldBeDiscarded`), Mill (`actionMillCards`). Gelöscht/Forsaken/Root: kein Ablegen.
+  //
+  //  Ausnahme „von der Hand": die Hand hat keinen eigenen Ablage-Weg (Kosten, Zwangsabwurf, Hand-Effekte,
+  //  verpuffte/negierte Ausspielung laufen über `hand.splice`/`takeFromPile` + Stapel-Push, teils mit `await`
+  //  dazwischen). Darum das Abgangsbuch `_rueckkehrBuch`: verlässt eine Vertragskarte die Hand (Splice-Abfang der
+  //  Hand) oder die Ablage (`_takeFromPileCore`), wird sie vorgemerkt; ihr nächster Push in eine Ablage verbraucht
+  //  die Vormerkung und bleibt liegen (Handabwurf; Rücklage nach geplatztem Griff in die Ablage). Kommt sie
+  //  woanders an (Hand, Deck, Gelöscht, Brett: `_trackCard`), wird ausgetragen. Vormerkungen gelten nur im
+  //  laufenden Zug. CPU-Was-wäre-wenn (Push, Bewertung, Pop) bleibt unberührt: der Microtask prüft, ob die Karte
+  //  noch daliegt.
+  // ═══════════════════════════════════════════════════════════════
+
+  _hatRueckkehrVertrag(name) {
+    if (typeof name !== 'string' || !name) return false;
+    try { return !!loadCardEffect(name)?.returnsToHandWhenSentToDiscard; } catch { return false; }
+  }
+
+  /** Vertragskarte verlässt Hand oder Ablage: vormerken. */
+  _rueckkehrBuchen(name) {
+    if (!this._hatRueckkehrVertrag(name)) return;
+    const t = this.gs?.turn || 0;
+    this._rueckkehrBuch = (this._rueckkehrBuch || []).filter(e => e.t === t);
+    this._rueckkehrBuch.push({ n: name, t });
+  }
+
+  /** Eine Vormerkung dieses Namens entfernen (aus dem laufenden Zug); true, wenn es eine gab. */
+  _rueckkehrAustragen(name) {
+    const buch = this._rueckkehrBuch;
+    if (!buch || !buch.length || !this._hatRueckkehrVertrag(name)) return false;
+    const t = this.gs?.turn || 0;
+    const i = buch.findIndex(e => e.n === name && e.t === t);
+    if (i >= 0) buch.splice(i, 1);
+    if (buch.some(e => e.t !== t)) this._rueckkehrBuch = buch.filter(e => e.t === t);
+    return i >= 0;
+  }
+
+  /** Aus `push`/`unshift` der Ablage von `pi` (nach den Lösch-Umleitungen): Vertragskarten zurück auf die Hand, außer vom Handabwurf. */
+  _ablageRueckkehrPruefen(pi, arr, items) {
+    if (!items?.length) return;
+    let zurueck = null;
+    for (const n of items) {
+      if (!this._hatRueckkehrVertrag(n)) continue;
+      if (this._rueckkehrAustragen(n)) continue;   // kam von der Hand (bzw. war schon in der Ablage): bleibt liegen
+      (zurueck || (zurueck = new Map())).set(n, (zurueck.get(n) || 0) + 1);
+    }
+    if (!zurueck) return;
+    for (const [name, anzahl] of zurueck) {
+      const soll = arr.reduce((a, x) => a + (x === name ? 1 : 0), 0);   // Bestand gleich nach dem Push
+      queueMicrotask(() => this._ablageRueckkehrEinloesen(pi, arr, name, anzahl, soll));
+    }
+  }
+
+  _ablageRueckkehrEinloesen(pi, arr, name, anzahl, soll) {
+    const ps = this.gs?.players?.[pi];
+    if (!ps || ps.discardPile !== arr) return;   // Zustand inzwischen ersetzt (Zurückspulen, Probe)
+    const ist = arr.reduce((a, x) => a + (x === name ? 1 : 0), 0);
+    // Was der Aufrufer schon wieder herausgenommen hat (Was-wäre-wenn mit `pop`, eigene Rückholung), zählt nicht mit.
+    let n = Math.min(anzahl, ist - (soll - anzahl));
+    if (!(n > 0)) return;
+    if (!ps.hand) ps.hand = [];
+    for (; n > 0; n--) {
+      const idx = arr.lastIndexOf(name);
+      if (idx < 0) break;
+      arr.splice(idx, 1);
+      const waise = this.cardInstances.find(c => c.zone === ZONES.DISCARD && c.name === name && (c.originalOwner ?? c.owner) === pi);
+      if (waise) this._untrackCard(waise.id);
+      this._rueckkehrEigen = true;
+      try { ps.hand.push(name); } finally { this._rueckkehrEigen = false; }
+      this._trackCard(name, pi, ZONES.HAND);
+      this._autoRevealOnEnterHand(pi, ps.hand.length - 1, name);
+      this._broadcastEvent('play_pile_transfer', {
+        owner: pi, cardName: name, from: 'discard', to: 'hand',
+        toHandIdx: ps.hand.length - 1, finalHandSize: ps.hand.length,
+      });
+      this.log('card_added_to_hand', { player: ps.username, card: name, by: 'Rückkehr statt Ablage' });
+    }
+    this.sync();
   }
 
   /**
@@ -17438,6 +17542,13 @@ class GameEngine {
     // jedes Ziel — Deleted Pile, Deck, Ablage.
     if (cardInstance._returnToHand && toZone !== ZONES.HAND) {
       delete cardInstance._returnToHand;
+      // The White Eye (`_returnToHandBesitzer`, 14.12.2026): „sent to YOUR discard pile … add it to your hand" — die Ablage wäre die des
+      // BESITZERS gewesen (W63c), also auch seine Hand; wie Heldentod- und Schadenstod-Weg. Ohne Marke bleibt es beim Bounce an den Kontrolleur (W64c).
+      if (cardInstance._returnToHandBesitzer) {
+        delete cardInstance._returnToHandBesitzer;
+        const _besitzer = this.kartenBesitzerVon(cardInstance);
+        if (Number.isInteger(_besitzer) && _besitzer >= 0 && this.gs.players[_besitzer]) opts = { ...opts, toPlayer: _besitzer };
+      }
       toZone    = ZONES.HAND;
       toHeroIdx = -1;
       toSlot    = -1;
@@ -18387,6 +18498,19 @@ this._deathWatch = (this._deathWatchStack || []).length
     //   pushOrRescue — beides hintereinander (Ziel-Mills, Flug ohne
     //     Mitten-Auftritt).
     const klassifiziere = async (cardName) => {
+      // Befund 14.12.2026 (The White Eye: „When this card is sent to your discard pile, except because you discarded it from your hand, add it to your
+      // hand immediately"): ein Mill schickt die Karte in die EIGENE Ablage (Deck des Besitzers) — sie kommt stattdessen sofort auf die Hand, wie die
+      // Umleitung `_returnToHand` vom Brett. Skript-Vertrag `returnsToHandWhenSentToDiscard` (CARD_API). Kein Ablegen, kein Flug zur Ablage, nicht unter
+      // den gemillten Karten; gelöschte Karten (`deleteMode`) gehen nicht in die Ablage und bleiben unberührt.
+      if (!opts.deleteMode && loadCardEffect(cardName)?.returnsToHandWhenSentToDiscard) {
+        ps.hand.push(cardName);
+        this._trackCard(cardName, playerIdx, ZONES.HAND);
+        this._autoRevealOnEnterHand(playerIdx, ps.hand.length - 1, cardName);
+        this._broadcastEvent('deck_search_add', { cardName, playerIdx });
+        this.log('card_added_to_hand', { player: ps.username, card: cardName, by: 'Rückkehr statt Ablage (Mill)' });
+        this.sync();
+        return { redirected: false, rescued: true };
+      }
       let wasRedirected = false;
       if (!opts.deleteMode) {
         const _selfDelScript = loadCardEffect(cardName);
@@ -19473,14 +19597,50 @@ this._deathWatch = (this._deathWatchStack || []).length
    *   dann separat beschwoeren).
    */
   takeTributeSummonExtras(cardName, playerIdx, hookExtras = null) {
-    const pend = this._pendingTributeSummon;
-    // Immer verbrauchen, damit der Stempel nicht auf eine spaetere,
-    // unbeteiligte Beschwoerung durchschlaegt.
-    if (pend) delete this._pendingTributeSummon;
-    const paid = !!(hookExtras && hookExtras._tributePaid)
-      || !!(pend && pend.cardName === cardName
-            && pend.playerIdx === playerIdx && pend.turn === this.gs?.turn);
+    // ★ Fix 14.12.2026 (Rubin + Green Dragoneer): die Stempel liegen als
+    // LISTE vor, je Beschwoerung (Karte + Beschwoerer) einer. Frueher gab es
+    // nur EINEN Stempel, und JEDE Einloesung loeschte ihn — auch die einer
+    // ganz anderen Karte. Eine Beschwoerung, die WAEHREND der Kostenzahlung
+    // dazwischenkommt (das Opfer stirbt → Green Dragoneer setzt sich aus der
+    // Hand aufs Feld, `summonCreatureWithHooks` loest ein), fraß so den
+    // Stempel der Opfer-Beschwoerung (Black-Thorn Dragon), und Rubin feuerte
+    // nicht. Jetzt verbraucht eine Einloesung nur den eigenen Stempel;
+    // fremde bleiben fuer ihre Beschwoerung liegen.
+    const turn = this.gs?.turn;
+    const liste = (this._pendingTributeSummons || []).filter(s => s.turn === turn);
+    let paid = !!(hookExtras && hookExtras._tributePaid);
+    for (let i = liste.length - 1; i >= 0; i--) {
+      if (liste[i].cardName === cardName && liste[i].playerIdx === playerIdx) {
+        liste.splice(i, 1);
+        paid = true;
+        break;
+      }
+    }
+    if (liste.length > 0) this._pendingTributeSummons = liste;
+    else delete this._pendingTributeSummons;
     return paid ? { _tributePaid: true } : {};
+  }
+
+  /**
+   * Tribut-Stempel setzen (aus `runHooks` beim echten Opfer, solange eine
+   * Beschwoerung ihre Kosten zahlt). Ein Stempel je Karte + Beschwoerer:
+   * ein aelterer derselben Beschwoerung (Rest einer abgebrochenen) wird
+   * ersetzt, Stempel anderer Zuege verfallen.
+   */
+  _tributStempeln(frame) {
+    const turn = this.gs?.turn;
+    const liste = (this._pendingTributeSummons || [])
+      .filter(s => s.turn === turn && !(s.cardName === frame.cardName && s.playerIdx === frame.playerIdx));
+    liste.push({ cardName: frame.cardName, playerIdx: frame.playerIdx, turn: frame.turn });
+    this._pendingTributeSummons = liste;
+  }
+
+  /** Tribut-Stempel EINER Beschwoerung verwerfen (Kostenzahlung abgebrochen / Beschwoerung verworfen). */
+  _tributStempelVerwerfen(cardName, playerIdx) {
+    const liste = (this._pendingTributeSummons || [])
+      .filter(s => !(s.cardName === cardName && s.playerIdx === playerIdx));
+    if (liste.length > 0) this._pendingTributeSummons = liste;
+    else delete this._pendingTributeSummons;
   }
 
   /**
@@ -19576,8 +19736,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const res = await _pay.call(script, ctx);
         if (res === false) {
           delete this._tauschPlatz;
-          if (this._pendingTributeSummon && this._pendingTributeSummon.cardName === cardName
-              && this._pendingTributeSummon.playerIdx === playerIdx) delete this._pendingTributeSummon;
+          this._tributStempelVerwerfen(cardName, playerIdx);
           return false;
         }
         this._summonKostenBezahlt = { cardName, playerIdx, turn: this.gs?.turn, data: (res && typeof res === 'object') ? res : {}, tribut: this._tributLog?.n || 0 };
@@ -19719,8 +19878,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!k) return;
     delete this._summonKostenBezahlt;
     delete this._tauschPlatz;
-    const p = this._pendingTributeSummon;
-    if (p && p.cardName === k.cardName && p.playerIdx === k.playerIdx) delete this._pendingTributeSummon;
+    this._tributStempelVerwerfen(k.cardName, k.playerIdx);
   }
 
   async _runBeforeSummon(cardName, playerIdx, heroIdx, hookExtras = {}, reservedSlot = -1) {
@@ -19769,11 +19927,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const res = await script.beforeSummon(ctx);
       // Der Stempel wird beim OPFER gesetzt (siehe runHooks); wurde die
       // Beschwoerung anschliessend doch abgeblasen, gehoert er weg.
-      if (res === false && this._pendingTributeSummon
-          && this._pendingTributeSummon.cardName === cardName
-          && this._pendingTributeSummon.playerIdx === playerIdx) {
-        delete this._pendingTributeSummon;
-      }
+      if (res === false) this._tributStempelVerwerfen(cardName, playerIdx);
       return res !== false;
     } catch (err) {
       console.error(`[beforeSummon] ${cardName} threw:`, err.message);
@@ -24962,6 +25116,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   _takeFromPileCore(pi, ps, arr, pile, idx, name, opts) {
     this._letheTakeAt(ps, pile, idx);   // v1443: Stempel GENAU dieses Platzes
     arr.splice(idx, 1);
+    if (pile === 'discard') this._rueckkehrBuchen(name);   // The White Eye: zurück in die Ablage (geplatzter Griff) ist kein neues Ablegen (`_rueckkehrBuch`)
     // ★★ v1222: Verlaesst eine Karte die HAND, wird sofort abgeglichen.
     // Der Client verdeckt den Startplatz einer abfliegenden Handkarte
     // nur, solange die Hand noch so gross ist wie beim Abflug; bleibt
@@ -25027,6 +25182,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     const arr = this._pileArray(ps, pile);
     if (!arr || !name) return false;
     this._vergissHandZugangUnterwegs(pi, name, pile);   // W72a: die Karte geht doch nicht auf die Hand
+    // The White Eye (`_rueckkehrBuch`): zurück an den alten Platz ist kein neues Ablegen — mit Index (Splice, ohne Stapel-Überlagerung) hier austragen;
+    // ohne Index verbraucht der Push der Ablage die Vormerkung selbst. Hand: ihr Abfang trägt aus.
+    if (pile !== 'hand' && !(pile === 'discard' && !(idx != null && idx >= 0 && idx <= arr.length))) this._rueckkehrAustragen(name);
     // Mit Index: exakt dorthin zurueck (Zustand wie vor der Entnahme,
     // kein Mischen). Ohne Index: ans Ende, Deck wird gemischt.
     if (idx != null && idx >= 0 && idx <= arr.length) { arr.splice(idx, 0, name); return true; }
@@ -25526,6 +25684,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     else if (pi >= 0 && pile === 'deleted') this._geloeschtVerfolgen(pi);
     const arr = this._pileArray(ps, pile);
     if (!arr || pile === 'hand') return 0;   // Hand: `handZugang(Sync)` / `returnToPile(pi, 'hand', …)`
+    if (pile !== 'discard' && pile !== 'deleted') for (const n of liste) this._rueckkehrAustragen(n);   // The White Eye: angekommen (Ablage/Gelöscht: ihre Überlagerung)
     if (Number.isInteger(opts.index) && opts.index >= 0 && opts.index <= arr.length) arr.splice(opts.index, 0, ...liste);
     else if (opts.oben && (pile === 'deck' || pile === 'potionDeck' || pile === 'sideDeck')) arr.unshift(...liste);
     else arr.push(...liste);
@@ -26252,10 +26411,87 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Per-Hero-Gate der KARTE (Lesson in the Arts, Living Illusion) gilt auch fuer geschenkte Zusatzaktionen.
       if (script?.canPlayWithHero && !this._mitWirker(playerIdx, heroIdx, fremd ? hs : null,
           () => script.canPlayWithHero(this.gs, playerIdx, heroIdx, cd, this))) continue;
+      // ★ 14.12.2026: die übrigen Karten-/Spielersperren von `validateActionPlay` (Divine Gift of Creation, Friendship, Trial of Coolness, Knife Throw, Nasty Prank,
+      // Rioting Village, Heldenbeschränkungen, Nulled/Silenced …) — EINE Stelle für alle Zusatzaktions-Güsse, siehe `effektGussKartenSperre`.
+      if (this.effektGussKartenSperre(playerIdx, heroIdx, cardName, { heroOwner: hs,
+          ohneStatus: this.canBypassCasterRequirementForSpell(playerIdx, heroIdx, cd, cardName) })) continue;
       seen.add(cardName);
       eligible.push(cardName);
     }
     return eligible;
+  }
+
+  /**
+   * ★ 14.12.2026 (Spielgestalter: „Effekte, die einen Spell benutzen/performen, prüfen dessen Beschränkungen nicht") — Spiegel der Karten- und Spielersperren aus
+   * `validateActionPlay` für Effekt-Güsse und geschenkte Zusatzaktionen (`getHeroEligibleActionCards`: Coffee, Junshi, Yukana, Ellie, Furious Anger, Taio, Tushu …),
+   * die dort bisher fehlten. Bewusst OHNE Zug-, Phasen- und Aktions-Buchhaltung, Hand, Stufe und Wisdom — die regelt jeder Effekt nach seinem Text.
+   * Einmal pro Spiel, `spellPlayCondition`, Eraser Beam, Thalia, Areas und `canPlayWithHero` prüft `getHeroEligibleActionCards` schon selbst.
+   * Wer diese Tore in `validateActionPlay` ändert, zieht sie hier nach.
+   * @param {object} o  { heroOwner (Brettseite des Wirkers), ohneStatus (eine Kreatur wirkt, nicht der Held: Wolflesia — keine Heldenstatus-Tore),
+   *   kreatur (14.12.2026: eine KREATUR wirkt — Skeleton Wizard/Priest, Demon's Gate, Chaorc Friendly Fireballer; wie `ohneStatus` und zusaetzlich ohne die Sperren, die am HELDEN haengen:
+   *   Nasty Prank, `canPlayCard` von Heldenskript und Ausruestung — Kogarasu „the equipped Hero can only use 1 Spell" betrifft die Kreatur daneben nicht) }
+   * @returns {boolean} true = gesperrt
+   */
+  effektGussKartenSperre(playerIdx, heroIdx, cardName, { heroOwner = playerIdx, ohneStatus = false, kreatur = false } = {}) {
+    if (kreatur) ohneStatus = true;
+    const gs = this.gs;
+    const ps = gs.players[playerIdx];
+    const cd = this._getCardDB()[cardName];
+    if (!ps || !cd) return true;
+    const script = loadCardEffect(cardName);
+    if (script?.neverPlayable) return true;
+    if (this.isBorisBlocked(cardName, playerIdx)) return true;
+    // Divine Gift of Creation: „you cannot use those cards … for the rest of the turn"
+    if (ps._creationLockedNames?.has(baseCardName(cardName))) return true;
+    const istZauber = cd.cardType === 'Spell';
+    const istAngriff = cd.cardType === 'Attack';
+    if (!istZauber && !istAngriff) return false;
+    const hero = gs.players[heroOwner]?.heroes?.[heroIdx];
+    if (!hero?.name) return true;
+    if (!kreatur && this.heroPranked(hero, cd.name)) return true;   // Nasty Prank
+    if (istAngriff && ps._soleAttackTurn === gs.turn) return true;   // Knife Throw: „the only Attack you play this turn"
+    if (ps._attackSpellLockedTurn === gs.turn) return true;   // Trial of Coolness
+    if (istZauber && ps.supportSpellLocked && hasSpellSchool(cd, 'Support Magic')) return true;   // Friendship Lv1
+    if (script?.requiresTargetKind && !this.hasRequiredTargetKind(playerIdx, script.requiresTargetKind)) return true;
+    if (script?.blockedByHandLock && ps.handLocked) return true;
+    if (script?.blockedByDrawLock && ps.drawLocked) return true;
+    if (this._cardBlockedBySearchLock(script, cd, ps, playerIdx)) return true;
+    if (script?.blockedByPileLock && this.isPileLockedFor(playerIdx)) return true;
+    // Heldenstatus, die Spells/Attacks verbieten (wie `validateActionPlay`, mit derselben Ausnahme `canPlayDespiteStatuses`).
+    if (!ohneStatus) {
+      const st = hero.statuses || {};
+      const sperrt = (istZauber && (st.nulled || st.magic_silenced || st.frightened || st.polymorphed || st.berserked));
+      if (sperrt) {
+        let trotz = false;
+        if (typeof script?.canPlayDespiteStatuses === 'function') {
+          try { trotz = !!this._mitWirker(playerIdx, heroIdx, heroOwner !== playerIdx ? heroOwner : null, () => script.canPlayDespiteStatuses(gs, playerIdx, heroIdx, cd, this)); }
+          catch { trotz = false; }
+        }
+        if (!trotz) return true;
+      }
+      if (istAngriff && st.berserked && (hero._attacksThisTurn || 0) >= 2) return true;
+    }
+    // Brettweite Spielsperren (Rioting Village …).
+    for (const inst of this.cardInstances) {
+      if (inst.faceDown || !inst.isActiveIn()) continue;
+      const sperre = loadCardEffect(inst.name)?.blocksCardPlay;
+      if (typeof sperre !== 'function') continue;
+      try { if (sperre(gs, playerIdx, cd, this, inst)) return true; }
+      catch (err) { console.error(`[blocksCardPlay] ${inst.name}:`, err.message); }
+    }
+    // Heldenbeschränkungen (Heldenskript und Ausrüstung mit `canPlayCard`) — die Karte kommt aus der Hand.
+    if (kreatur) return false;
+    const herkunft = { handIndex: (ps.hand || []).indexOf(cardName), fromHand: (ps.hand || []).includes(cardName), fromCreation: false };
+    const heroScript = this.heroScript(hero);
+    if (heroScript?.canPlayCard && !this.isHeroPassiveDormant(heroOwner, heroIdx)
+        && !heroScript.canPlayCard(gs, heroOwner, heroIdx, cd, this, herkunft)) return true;
+    for (const inst of this.cardInstances) {
+      if (inst.owner !== heroOwner || inst.zone !== 'support' || inst.heroIdx !== heroIdx) continue;
+      if (!inst.counters?.treatAsEquip) continue;
+      const equipScript = loadCardEffect(inst.name);
+      if (equipScript?.canPlayCard && !equipScript.canPlayCard(gs, heroOwner, heroIdx, cd, this, herkunft)) return true;
+    }
+    return false;
   }
 
   /**
@@ -27367,7 +27603,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     const gs = this.gs;
     // ★ W85c: ein VERZÖGERTER Zauber (Ghostly Warning, Atta) wirkt am Ende eines Zuges, in dem sein Wirker NICHT am Zug ist (Atta: Ende des GEGNERZUGES) und in der End-Phase. Ein Sofort-Guss
     // innerhalb davon (Chaos Magic prüft den gefundenen Spell mit `kannSofortWirken`) darf daran nicht scheitern: `gs._verzoegertWirkt` = Sitz des Wirkers, nur während des Gusses gesetzt.
-    const _verzWirkt = !!opts.sofortGuss && gs._verzoegertWirkt === pi;
+    // ★ 14.12.2026: `opts.zugUnabhaengig` (nur mit `sofortGuss`) — der Effekt-Guss darf laut Kartentext in JEDEM Zug laufen („during either player's turn": Rubin). Dann entfallen nur
+    // die Tore „am Zug" und „Main/Action Phase"; alle Karten-, Sperr-, Status- und Bedingungstore bleiben.
+    const _verzWirkt = !!opts.sofortGuss && (gs._verzoegertWirkt === pi || !!opts.zugUnabhaengig);
     this._validateGrund = null;   // Ablehnungsgrund dieser Pruefung (nur einzelne Gruende werden benannt, s. Level-Pruefung)
     if (pi < 0 || (pi !== gs.activePlayer && !_verzWirkt)) return null;
 
@@ -28566,25 +28804,72 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /** Darf dieser Held diesen Spell JETZT wirken (ohne Hand, ohne Stufen)? */
-  kannSofortWirken(playerIdx, heroIdx, cardName, wirkerSeite = playerIdx, { alsZusatzaktion = false } = {}) {
+  /**
+   * ★ 14.12.2026 (Spielgestalter: „Rubin castet Spells ohne ihre Bedingungen zu prüfen") — das ist die EINE Antwort auf „darf dieser Held diesen Spell als EFFEKT-Guss benutzen?"
+   * für jeden Effekt, der einen Spell „performen/benutzen … as an additional Action" lässt: dieselben Tore wie `validateActionPlay` (Einmal pro Spiel/Divine Gift, `spellPlayCondition`
+   * wie Laser Volleys „1 pro Zug", Namenssperren von Divine Gift of Creation, Eraser Beam, Thalia, Friendship, Trial of Coolness, Areas, Heldenbeschränkungen, Nulled/Silenced …),
+   * aber ohne Hand-, Stufen- und Wisdom-Prüfung — die richten sich nach dem Kartentext des Effekts („regardless of its level") und prüft der Aufrufer selbst.
+   * `zugUnabhaengig`: der Effekt läuft laut Text auch außerhalb des eigenen Zuges bzw. der Main/Action Phase.
+   * ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): auch für ATTACKS (Nieht, Taio) — dieselben Tore wie `validateActionPlay` für eine Attack-Karte
+   * (Knife Throw, Rioting Village, Mirjam/Ghuanjun `canPlayCard`, Berserk-Limit, Trial of Coolness, Nasty Prank …), wieder ohne Hand und Stufe.
+   */
+  kannSofortWirken(playerIdx, heroIdx, cardName, wirkerSeite = playerIdx, { alsZusatzaktion = false, zugUnabhaengig = false } = {}) {
     try {
       // Der Guss ist eine ZUSATZAKTION (Chaos-Diamond): Duigno („cannot perform
       // any other additional Actions") und Mission of the Light Brigade sperren sie.
-      if (alsZusatzaktion && (this.additionalActionsLocked(playerIdx) || this.missionLockActive(playerIdx))) return false;
-      // Die Aktivierung selbst war Duignos zweite Aktion: dessen Sperre
-      // („if you do, no other additional Actions") greift schon jetzt.
-      if (alsZusatzaktion) {
-        const zi = this.gs._heroEffectZusatzInst;
-        const zs = zi ? loadCardEffect(zi.counters?._effectOverride || zi.name) : null;
-        if (zs?.sperrtZusatzaktionenNachVerbrauch
-            && !Object.values(zi.counters?.aaGrants || {}).some(n => n > 0)) return false;
-      }
-      return !!this.validateActionPlay(playerIdx, cardName, -1, heroIdx, ['Spell'], {
+      if (alsZusatzaktion && this.zusatzaktionGesperrt(playerIdx)) return false;
+      return !!this.validateActionPlay(playerIdx, cardName, -1, heroIdx, ['Spell', 'Attack'], {
         sofortGuss: true,
+        ...(zugUnabhaengig ? { zugUnabhaengig: true } : {}),
         ...(wirkerSeite !== playerIdx ? { charmedOwner: wirkerSeite } : {}),
       });
     } catch (err) {
       console.error('[kannSofortWirken]', cardName, err.message);
+      return false;
+    }
+  }
+
+  /**
+   * ★ 14.12.2026: darf `playerIdx` JETZT eine Zusatzaktion aus einem Effekt ausführen? Duigno („you cannot perform any other additional Actions during your turn"),
+   * Mission of the Light Brigade („You cannot perform any other additional Actions this turn") und Duignos Sperre, sobald seine zweite Aktion gerade verbraucht wird.
+   * Gelesen von `kannSofortWirken` und `effektGussErlaubt` (mit `alsZusatzaktion`). true = gesperrt.
+   */
+  zusatzaktionGesperrt(playerIdx) {
+    if (this.additionalActionsLocked(playerIdx) || this.missionLockActive(playerIdx)) return true;
+    // Die Aktivierung selbst war Duignos zweite Aktion: dessen Sperre („if you do, no other additional Actions") greift schon jetzt.
+    const zi = this.gs._heroEffectZusatzInst;
+    const zs = zi ? loadCardEffect(zi.counters?._effectOverride || zi.name) : null;
+    return !!(zs?.sperrtZusatzaktionenNachVerbrauch && !Object.values(zi.counters?.aaGrants || {}).some(n => n > 0));
+  }
+
+  /**
+   * ★ 14.12.2026 (Spielgestalter: „Prüf einmal alle separaten Spellcasting-Wege!") — die KARTEN-Tore eines Effekt-Gusses (Spell oder Attack) ohne Zug-/Phasen-, Hand-, Stufen- und Wisdom-Prüfung
+   * und ohne die Aktions-Tore des Helden (Frost, Aktionsdeckel, Combo …). Für Wege, deren Wirker eine KREATUR ist (Skeleton Wizard/Priest, Demon's Gate, Chaorc Friendly Fireballer: `kreatur`),
+   * deren Aktion schon bezahlt ist (Friedhelm: „spend your Action") oder deren Held schon anderweitig geprüft ist (Love Shot: geliehener Held, Liste `getHeroPlayableCards`).
+   * Dieselben Tore wie die Kartenschleife von `getHeroEligibleActionCards`: Einmal pro Spiel (Divine Gift …), `spellPlayCondition`, Eraser Beam („only Spell"), Thalia, Area-Sperren/-Platz,
+   * `canPlayWithHero` und `effektGussKartenSperre` (Divine Gift of Creation, Friendship, Trial of Coolness, Knife Throw, Rioting Village, Nasty Prank, Heldenbeschränkungen, Nulled …).
+   * `alsZusatzaktion`: der Guss ist „an additional Action" — zusätzlich die Aktionssperre (`areActionsBlocked`) und Duigno/Mission (`zusatzaktionGesperrt`).
+   * @returns {boolean} true = erlaubt
+   */
+  effektGussErlaubt(playerIdx, heroIdx, cardName, { heroOwner = playerIdx, ohneStatus = false, kreatur = false, alsZusatzaktion = false, ohneAreaKapazitaet = false } = {}) {
+    try {
+      const gs = this.gs;
+      const ps = gs.players[playerIdx];
+      const cd = this._getCardDB()[cardName];
+      if (!ps || !cd || (cd.cardType !== 'Spell' && cd.cardType !== 'Attack')) return false;
+      if (alsZusatzaktion && (this.areActionsBlocked(playerIdx) || this.zusatzaktionGesperrt(playerIdx))) return false;
+      const script = loadCardEffect(cardName);
+      if (script?.oncePerGame && !script.isSurprise && ps._oncePerGameUsed?.has(script.oncePerGameKey || cardName)) return false;
+      if (script?.spellPlayCondition && !script.spellPlayCondition(gs, playerIdx, this)) return false;
+      if (cd.cardType === 'Spell' && ps._spellLockTurn === gs.turn && ps._silenceBonusSpell !== gs.turn) return false;   // Eraser Beam (Silence-Bonus ausgenommen)
+      if (cd.cardType === 'Spell' && this.thaliaSupportSperre(playerIdx, cd)) return false;
+      if (this.areaKarteGesperrt(cd, playerIdx, { kapazitaet: !ohneAreaKapazitaet })) return false;
+      const fremd = heroOwner !== playerIdx;
+      if (script?.canPlayWithHero && !this._mitWirker(playerIdx, heroIdx, fremd ? heroOwner : null,
+          () => script.canPlayWithHero(gs, playerIdx, heroIdx, cd, this))) return false;
+      return !this.effektGussKartenSperre(playerIdx, heroIdx, cardName, { heroOwner, ohneStatus, kreatur });
+    } catch (err) {
+      console.error('[effektGussErlaubt]', cardName, err.message);
       return false;
     }
   }
@@ -28657,7 +28942,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Moment des Wirkens geprueft — Status (Nulled, Silenced, Frozen, tot),
     // Spell-Sperren (Eraser Beam), Spielbedingungen und Einmal-pro-Spiel.
     // Faellt eine Pruefung durch, fizzelt der Spell: er wird nicht gewirkt.
-    if (opts.pruefen && cardData.cardType === 'Spell' && !this.kannSofortWirken(playerIdx, heroIdx, cardName, wirkerSeite, { alsZusatzaktion: !!opts.pruefenZusatz })) {
+    if (opts.pruefen && cardData.cardType === 'Spell' && !this.kannSofortWirken(playerIdx, heroIdx, cardName, wirkerSeite, { alsZusatzaktion: !!opts.pruefenZusatz, zugUnabhaengig: !!opts.pruefenZugUnabhaengig })) {
       this.log('immediate_cast_fizzled', { player: ps.username, hero: hero.name, card: cardName, by: opts.by || null });
       await this.zeigeFizzle(cardName, { playerIdx, grund: 'cannot_cast_now' });
       return { cancelled: true, fizzled: true };
@@ -28876,14 +29161,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     this.gs._spellCancelled = _cancelVorher;
     // „Only 1 per game" (Hymn of Rebirth, Divine Gift …): auch der Sofort-Guss
     // verbraucht das Einmal-Limit — der regulaere Weg stempelt in server.js.
-    if (!abgebrochen && cardData.cardType === 'Spell') {
-      this.thaliaNotiereSupportZauber(playerIdx, cardName);   // W49a (Thalia): 1 Kopie je Support Spell pro Zug
-      const _opgScript = loadCardEffect(cardName);
-      if (_opgScript?.oncePerGame || _opgScript?.oncePerGameKey) {
-        if (!ps._oncePerGameUsed) ps._oncePerGameUsed = new Set();
-        ps._oncePerGameUsed.add(_opgScript.oncePerGameKey || cardName);
-      }
-    }
+    if (!abgebrochen && cardData.cardType === 'Spell') this.effektGussVerbuchen(playerIdx, cardName);
     if (abgebrochen) {
       // ★ v979: Aus der HAND ist nichts zurueckzulegen — die Karte hat
       // sie nie verlassen, und es ist auch nichts geflogen. Nur der
@@ -29026,6 +29304,23 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     }
     return { cancelled: false };
+  }
+
+  /**
+   * ★ 14.12.2026: die Einmal-Limits eines Effekt-Gusses verbuchen — „Only 1 per game" (Divine Gift, Hymn of Rebirth …: `ps._oncePerGameUsed`) und Thalias „1 Kopie je Support Spell
+   * pro Zug". Der regulaere Weg stempelt in server.js (`doPlaySpell`); jeder Effekt, der einen Spell selbst auffuehrt (`_castSpellImmediately`, Learning, Rubin …), ruft DIESE Stelle,
+   * sobald der Guss nicht abgebrochen wurde (auch negiert: die Aktivierung hat begonnen).
+   */
+  effektGussVerbuchen(playerIdx, cardName) {
+    const ps = this.gs.players[playerIdx];
+    if (!ps) return;
+    if (this._getCardDB()[cardName]?.cardType !== 'Spell') return;
+    this.thaliaNotiereSupportZauber(playerIdx, cardName);   // W49a (Thalia): 1 Kopie je Support Spell pro Zug
+    const sc = loadCardEffect(cardName);
+    if (sc?.oncePerGame || sc?.oncePerGameKey) {
+      if (!ps._oncePerGameUsed) ps._oncePerGameUsed = new Set();
+      ps._oncePerGameUsed.add(sc.oncePerGameKey || cardName);
+    }
   }
 
   /**
@@ -35371,7 +35666,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       spec = { ...spec, requiredInstIds: [...new Set([...(spec.requiredInstIds || []), ...ctx._requiredSacrificeInstIds])] };
     }
     const pi = ctx.cardOwner;
-    const selfId = ctx.card?.id;
+    // `spec.selbstErlaubt`: die zahlende Karte darf sich selbst opfern („sacrifice a Creature you control" eines
+    // Aktiv-Effekts, Green Dragoneer). Sonst wie immer ausgenommen (eine Beschwörung kann sich nicht selbst bezahlen).
+    const selfId = spec?.selbstErlaubt ? null : ctx.card?.id;
     const candidates = this._collectSacrificeCandidates(pi, spec, selfId);
     // ★ v972: Mit Fremdzielen (`spec.extraTargets`) ist „kein gueltiges
     // Opfer vorhanden" KEIN Grund zu verpuffen — der Waehler oeffnet
@@ -61577,6 +61874,18 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // Filter out face-down surprise creatures — they cannot be damaged
     entries = entries.filter(e => !e.inst?.faceDown);
+    // Befund 14.12.2026 (Thebinxan War Counselor): Kreaturenschaden trifft nur, was JETZT als Creature zählt (wirksame Kartendaten — ein Equip unter
+    // Tempeste Moana ist dann „Artifact/Creature"; Tokens, Puppets, Held als Kreatur). Ein gewöhnliches Equip/Attachment hat keine HP: Schaden darauf
+    // las 0 HP und schickte es sofort in die Ablage, als wäre Moana im Spiel. Sicherheitsnetz für Aufrufer, die ihre Ziele nicht filtern;
+    // unbekannte Namen (keine Kartendaten) laufen wie bisher durch.
+    entries = entries.filter(e => {
+      const inst = e.inst;
+      if (!inst?.name || inst.counters?._heldKreatur) return true;
+      const cd = this.getEffectiveCardData(inst) || this._getCardDB()[inst.name];
+      if (!cd || this._istKreaturenInstanz(inst) || this.isChoosableAsCreature(inst, cd)) return true;
+      this.log('creature_damage_skipped', { card: inst.name, reason: 'not_a_creature', source: e.source?.name || null });
+      return false;
+    });
     if (entries.length === 0) return;
 
     // Experimental Potion: Giftschaden an einer markierten Kreatur heilt
@@ -62731,6 +63040,15 @@ this._deathWatch = (this._deathWatchStack || []).length
         const _tokenZiel = _selbstLoeschend ? 'deleted' : this.tokenStapelZiel(e.inst);
         if (!this.tokenAbgang(e.inst, { geloescht: _tokenZiel === 'deleted' })) creatureDiscardPs.deletedPile.push(e.inst.name);
         _creatureDest = _tokenZiel;
+      } else if (e.inst._returnToHand) {
+        // Befund 14.12.2026 (The White Eye: „When this card is sent to your discard pile …, add it to your hand immediately"): die Umleitung
+        // „zurück auf die Hand", die `actionMoveCard` und das Heldentod-Aufräumen schon einlösen, kannte der Schadenstod nicht — ein unter
+        // Tempeste Moana als Creature auf 0 HP gebrachtes Equip blieb in der Ablage. Gesetzt im Haken `onCreatureWouldBeDiscarded` oben.
+        delete e.inst._returnToHand;
+        creatureDiscardPs.hand.push(e.inst.name);
+        this._trackCard(e.inst.name, e.inst.originalOwner, ZONES.HAND);
+        _creatureDest = 'hand';
+        this.log('card_added_to_hand', { player: creatureDiscardPs.username, card: e.inst.name, by: 'Rückkehr statt Ablage' });
       } else {
         creatureDiscardPs.discardPile.push(e.inst.name);
         _creatureDest = 'discard';
@@ -62801,6 +63119,24 @@ this._deathWatch = (this._deathWatchStack || []).length
     // losfliegen — Als „kurzes Aufblitzen in der Zone".
     this.sync();
     await this.runHooks('onCardLeaveZone', { _onlyCard: e.inst, leavingCard: e.inst, fromZone: 'support', fromOwner: e.inst.owner, fromHeroIdx: e.inst.heroIdx, fromZoneSlot: e.inst.zoneSlot, _skipReactionCheck: true });
+    // Befund 14.12.2026: eine Rückkehr-Marke aus dem Austritts-Haken (`_returnToHand`) gilt auch hier. Ist die Karte schon auf der Hand gelandet (Marke aus
+    // `onCreatureWouldBeDiscarded`, s. o.), nur aufräumen; sonst die eben abgelegte Karte aus der Ablage zurück auf die Hand holen.
+    if (e.inst._returnToHand) {
+      delete e.inst._returnToHand;
+      if (_creatureDest === 'discard' && creatureDiscardPs) {
+        const _ri = creatureDiscardPs.discardPile.lastIndexOf(e.inst.name);
+        if (_ri >= 0) {
+          creatureDiscardPs.discardPile.splice(_ri, 1);
+          creatureDiscardPs.hand.push(e.inst.name);
+          this._trackCard(e.inst.name, e.inst.originalOwner, ZONES.HAND);
+          _creatureDest = 'hand';
+          deathInfo.ziel = 'hand';
+          this._broadcastEvent('play_pile_transfer', { owner: e.inst.originalOwner, cardName: e.inst.name, from: 'discard', to: 'hand' });
+          this.log('card_added_to_hand', { player: creatureDiscardPs.username, card: e.inst.name, by: 'Rückkehr statt Ablage' });
+          this.sync();
+        }
+      }
+    }
     // ★ Welle 10 (Al, Q38 / A06-rebelliokai-03: „Ja, Bone Dog feuert zuerst“): eine „immediately"-Wiederbelebung (`_reviveAfterDeath.sofort`,
     // Loyal Bone Dog) wird VOR den Todes-Triggern anderer Karten (Loyal Shepherd, Terrier …) aufgelöst; sie sehen den Platz dann belegt.
     if (e.inst._reviveAfterDeath?.sofort) {

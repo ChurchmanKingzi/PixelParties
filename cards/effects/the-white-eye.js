@@ -10,13 +10,28 @@
 //  ② When this card is sent to your discard
 //    pile for any reason EXCEPT being discarded
 //    from your hand, it immediately returns to
-//    your hand.
-//    The exception is handled automatically:
-//    activeIn: ['support'] means this hook only
-//    fires while the card is in a Support Zone.
-//    Discards from hand don't fire the hook.
-//    toZone === 'hand' guard blocks the rare
-//    case where a support card moves to hand.
+//    your (the owner's) hand.
+//
+//  ── Wege in die Ablage (Spielgestalter 14.12.2026: „jede Bewegung zum
+//     Discard Pile, außer von der Hand, holt White Eye zurück") ──
+//    Zentral: Skript-Vertrag `returnsToHandWhenSentToDiscard`. JEDER Push
+//    in eine Ablage (`_ablageUmleitungVerfolgen` → `_ablageRueckkehrPruefen`)
+//    holt die Karte gleich danach auf die Hand des Ablage-Besitzers zurück —
+//    Deck (Aufdecken/Suchen und Ablegen), Coolness Stack, Inselzonen, Wege
+//    ohne `actionMoveCard`, Karten, deren Austritts-Haken nicht lief. Vorab
+//    umgeleitet (erreichen die Ablage gar nicht):
+//    • Zerstören/Verschieben vom Brett (`actionMoveCard`): `onCardLeaveZone`
+//      setzt `_returnToHand` + `_returnToHandBesitzer` (Hand des BESITZERS,
+//      auch wenn der Gegner sie kontrollierte).
+//    • Heldentod (Ausrüstung fällt mit): `onCardLeaveZone` ohne `toZone`.
+//    • Schadenstod (unter Tempeste Moana als Creature, 50 HP):
+//      `onCreatureWouldBeDiscarded` vor dem Ablegen.
+//    • Mill aus dem Deck: `actionMillCards` liest den Vertrag selbst.
+//    Ausnahme „von der Hand": Kosten, Zwangsabwurf, Handlimit, Hand-Effekte,
+//    auch eine verpuffte/negierte Ausspielung — die Engine merkt sich den
+//    Hand-Abgang (`_rueckkehrBuch`), der folgende Push bleibt liegen. Ebenso
+//    eine Rücklage nach geplatztem Griff in die Ablage. Kein Rückweg bei
+//    Löschen (`deleteMode`, Forsaken, Gelöscht-Stapel): das ist keine Ablage.
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'The White Eye';
@@ -30,6 +45,8 @@ module.exports = {
    * Kartentext ist bindend).
    */
   equipOwnSideOnly: true,
+  // ② jeder Weg in die Ablage außer dem Handabwurf: die Engine holt die Karte auf die Hand zurück (`_ablageRueckkehrPruefen`, Mill: `actionMillCards`; CARD_API).
+  returnsToHandWhenSentToDiscard: true,
   // CPU: confirm this card's beneficial "you may" prompt — the default brain
   // declines cancellable confirms raised outside a card-cast (afterSpell
   // trigger), which would otherwise make this discard a no-op for the CPU.
@@ -138,11 +155,27 @@ module.exports = {
       );
       if (!leavingInst || leavingInst.id !== ctx.card.id) return;
 
-      // Signal actionMoveCard to route to hand instead of discard
+      // Signal actionMoveCard to route to hand instead of discard — the OWNER's hand (their discard pile was the target), even if
+      // the opponent controlled it.
       leavingInst._returnToHand = true;
+      leavingInst._returnToHandBesitzer = true;
 
       engine.log('white_eye_return', {
         player: engine.gs.players[ctx.cardOwner]?.username,
+      });
+    },
+
+    /**
+     * ② Schadenstod: unter Tempeste Moana zählt die Karte als Creature (50 HP); fällt sie auf 0, legt der Schadens-Batch sie ab, OHNE
+     * `actionMoveCard` — dort meldet er vorher `onCreatureWouldBeDiscarded` und löst `_returnToHand` ein (Karte fliegt direkt auf die Hand).
+     */
+    onCreatureWouldBeDiscarded: (ctx) => {
+      const weg = ctx.leavingCard;
+      if (!weg || weg.id !== ctx.card.id) return;
+      if (ctx.toZone !== 'discard') return;
+      weg._returnToHand = true;
+      ctx._engine.log('white_eye_return', {
+        player: ctx._engine.gs.players[ctx.cardOwner]?.username,
       });
     },
   },

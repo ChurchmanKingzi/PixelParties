@@ -1144,7 +1144,7 @@ function cmpMakeRunner(io) {
     if (step.choice) {
       const opts = step.choice.filter(o => o && cmpCond(io.state(), o.when));
       if (opts.length) {
-        const pick = await io.choose({ prompt: step.prompt, options: opts });
+        const pick = await io.choose({ prompt: step.prompt, options: opts.map(o => typeof o.hint === 'function' ? Object.assign({}, o, { hint: o.hint(io.state()) }) : o) });
         const chosen = opts[pick];
         if (chosen) {
           if (chosen.time) io.addTime(chosen.time);

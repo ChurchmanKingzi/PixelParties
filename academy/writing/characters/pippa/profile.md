@@ -266,7 +266,7 @@ PLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("pippa", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (112):
+- Quellen (115):
   - +1 `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) „Asked about her deck“ [Option „"I've been wondering what a photographer plays. What's yours?"“]
   - +2 `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) „Knew her deck“
   - +1 `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) „Asked what she saw“ [wenn nicht isle_pippa_done › Option „"What did we look like?"“]
@@ -337,7 +337,7 @@ PLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry 
   - +1 `pippa_meter_room` (Tag 23–25, „Der alte Zählerraum“) „Said the room suits me“ [wenn !f(s) › Option „"It suits you."“]
   - +1 `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) „Kept still beside her camera“ [über umb_star_fig › wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})[k] …]
   - +1 `umb_plate` (Tag 25, „Pippas Abzug mit dem Fensterstrich“) „Bought a print“ [Option „"Can I have a print?"“ › wenn !umb_plate_print && !s.vars.umb_plate_q2 …]
-  - … und 42 weitere
+  - … und 45 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

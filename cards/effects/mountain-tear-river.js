@@ -49,7 +49,7 @@
 //    the player's pick on a no-op.
 // ═══════════════════════════════════════════
 
-const { isAttackSpellOrCreatureSource, istUngelegteCreatureSurprise } = require('./_hooks');
+const { isAttackSpellOrCreatureSource, istUngelegteCreatureSurprise, resolveAttacker } = require('./_hooks');
 
 const CARD_NAME = 'Mountain Tear River';
 const REQUIRED_DM_LEVEL = 3;
@@ -131,15 +131,9 @@ module.exports = {
     if (!isAttackSpellOrCreatureSource(engine, sourceInfo)) return false;
     if (istUngelegteCreatureSurprise(engine, sourceInfo)) return false;   // W46a: Creature-Surprise noch nicht auf dem Brett: kein Angreifer da (nicht ersatzweise ihr Träger-Held)
 
-    // Source must be alive — burning a corpse is meaningless.
-    const srcInst = sourceInfo.cardInstance;
-    if (srcInst?.zone === 'support') {
-      const cd = engine._getCardDB()[srcInst.name];
-      const hp = srcInst.counters?.currentHp ?? cd?.hp ?? 1;
-      return hp > 0;
-    }
-    const attacker = gs.players[sourceInfo.owner]?.heroes?.[sourceInfo.heroIdx];
-    return attacker && attacker.hp > 0;
+    // Source must be alive — burning a corpse is meaningless. Befund 14.12.2026: zentral über `resolveAttacker` — eine Creature im
+    // Abgang (Todeseffekt von Flaming Dragonegg) oder schon abgelegt ist kein Angreifer, ihr Träger-Held springt nicht ein.
+    return !!resolveAttacker(engine, sourceInfo);
   },
 
   /**
@@ -177,8 +171,10 @@ module.exports = {
       sourceInfo = { ...sourceInfo, owner: -1, heroIdx: -1, cardInstance: null };   // der Angreifer-Teil unten entfaellt
     }
 
-    const srcInst = sourceInfo.cardInstance;
-    const isCreatureSource = srcInst?.zone === 'support';
+    // Angreifer zentral auflösen (`resolveAttacker`): lebende Creature, lebender Held oder keiner (Telekinesis: owner -1 → keiner).
+    const angreifer = resolveAttacker(engine, sourceInfo);
+    const srcInst = angreifer?.kreatur || null;
+    const isCreatureSource = !!srcInst;
 
     // Steam-like overlay on the attacker — re-using existing fire
     // visual is fine, the burn itself plays its own status icon.
@@ -186,13 +182,15 @@ module.exports = {
     const attackerHeroIdx  = sourceInfo.heroIdx;
     const attackerSlot     = isCreatureSource ? srcInst.zoneSlot : -1;
 
-    engine._broadcastEvent('play_zone_animation', {
-      type: 'flame_strike',
-      owner: attackerOwner,
-      heroIdx: attackerHeroIdx,
-      zoneSlot: attackerSlot,
-    });
-    await engine._delay(500);
+    if (angreifer) {
+      engine._broadcastEvent('play_zone_animation', {
+        type: 'flame_strike',
+        owner: isCreatureSource ? srcInst.owner : attackerOwner,
+        heroIdx: isCreatureSource ? srcInst.heroIdx : attackerHeroIdx,
+        zoneSlot: attackerSlot,
+      });
+      await engine._delay(500);
+    }
 
     // ── Burn the attacker ──
     if (isCreatureSource) {
@@ -205,7 +203,7 @@ module.exports = {
           player: ps.username,
         });
       }
-    } else {
+    } else if (angreifer?.held) {   // Kreaturen-Quelle ohne lebende Creature: kein Angreifer, NICHT ihr Träger-Held
       const attacker = gs.players[attackerOwner]?.heroes?.[attackerHeroIdx];
       if (attacker?.name && attacker.hp > 0) {
         // `festesZiel`: der Angreifer ist das einzige Ziel dieses Teils (die zwei

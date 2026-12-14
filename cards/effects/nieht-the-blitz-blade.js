@@ -49,7 +49,7 @@ function targetSurvived(engine, target) {
 }
 
 /** Build the list of Attack cards in hand that pass the Lv1-or-lower gate. */
-function eligibleAttacks(engine, pi, heroIdx, feld = pi) {   // Styx 28.9.: `feld` = Brettseite des Helden
+function eligibleAttacks(engine, pi, heroIdx, feld = pi, { ohneTore = false } = {}) {   // Styx 28.9.: `feld` = Brettseite des Helden
   const ps = engine.gs.players[pi];
   const cardDB = engine._getCardDB();
   const out = [];
@@ -70,6 +70,9 @@ function eligibleAttacks(engine, pi, heroIdx, feld = pi) {   // Styx 28.9.: `fel
         && engine.effectiveSchoolLevelForCaster(cd.spellSchool1, feld, heroIdx) < lvl) continue;
     if (cd.spellSchool2
         && engine.effectiveSchoolLevelForCaster(cd.spellSchool2, feld, heroIdx) < lvl) continue;
+    // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): die Bonus-Attack ist eine eigene gespielte Attack als Zusatzaktion — ihre Tore gelten wie beim Handspiel
+    // (Rioting Village „no more than 1 Attack per turn", Knife Throw, Mirjam/Muras, Berserk-Limit, Trial of Coolness, Nasty Prank, Divine Gift of Creation, Duigno/Mission …).
+    if (!ohneTore && !engine.kannSofortWirken(pi, heroIdx, cardName, feld, { alsZusatzaktion: true, zugUnabhaengig: true })) continue;
     seen.add(cardName);
     out.push({ name: cardName, source: 'hand' });
   }
@@ -142,6 +145,20 @@ module.exports = {
       // Nieht must still be able to act.
       if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
 
+      // ★ 14.12.2026: wie Idej Sword - Kunagi (W41a) — die ORIGINAL-Attack-KARTE ist beim Eintreffen dieses Hooks noch NICHT gezählt (der Server zählt nach `afterSpellResolved`).
+      // Damit die Limits der Bonus-Attack (Rioting Village, Mirjam, Berserk …) sie sehen, wird sie vor der Prüfung gezählt; `gs._attackVorgezaehlt` macht den späteren
+      // regulären Zählschritt zum No-op (`engine.zaehleAlsArt`). Ein Effekt, der als Attack zählt (`_alsEffekt`), ist schon gezählt.
+      let vorgezaehlt = false;
+      if (!ctx._alsEffekt && ctx.spellName && eligibleAttacks(engine, pi, heroIdx, feld, { ohneTore: true }).length > 0) {
+        await engine.zaehleAlsArt('attack', { pi, heroIdx, heroOwner: feld, name: ctx.spellName, karte: true });
+        vorgezaehlt = true;
+      }
+      try {
+        await bonusAttack();
+      } finally {
+        if (vorgezaehlt) gs._attackVorgezaehlt = { pi, heroIdx, name: ctx.spellName };
+      }
+      async function bonusAttack() {
       const eligible = eligibleAttacks(engine, pi, heroIdx, feld);
       if (eligible.length === 0) return;
 
@@ -265,6 +282,7 @@ module.exports = {
         attack: bonusName, target: target.cardName,
       });
       engine.sync();
+      }
     },
   },
 };

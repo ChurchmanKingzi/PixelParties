@@ -247,7 +247,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("viktor", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (125):
+- Quellen (128):
   - +2 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Asked about the bearing“ [wenn nicht met_viktor › Option „"What does the compass say?"“]
   - +2 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Kept quiet first“ [wenn nicht met_viktor › Option „Stand at the rail near him and say nothing for …]
   - +1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Wanted quiet too“ [wenn nicht met_viktor › Option „"Is this the quiet end of the ship? I've been l…]
@@ -318,7 +318,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +1 `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“) „A second night out with him“ [wenn !(s.flags || {})[k]]
   - +1 `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“) „Left him alone with the name“ [wenn nicht !!(s.flags || {})[k] › Option „Leave Viktor to it.“ › wenn s.minutes…]
   - +1 `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) „Kept Ed off the fence“ [Option „"Probably Mr. Grieve. He looks after the place."“ › wenn !!(s.flags || …]
-  - … und 55 weitere
+  - … und 58 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

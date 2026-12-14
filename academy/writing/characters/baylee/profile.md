@@ -280,7 +280,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - Start: **12** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("baylee", n)` prüft den Zuwachs ab Start (n = Zielwert − 12).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 12.
-- Quellen (83):
+- Quellen (86):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn $placement_r3 === id › Sieg]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn $placement_r3 === id › Niederlage]
   - +1 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Asked about Nathan“ [wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" › Option „…]
@@ -328,6 +328,9 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +2 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „Was on the rail for my round“ [Option „Go and stand at the rail by Baylee's table.“]
   - +2 `cup_watch` (Tag 19, „Cup von außen“) „Was on the rail for my round“ [Option „Go and stand at Baylee's rail.“]
   - +1 `umb_storm` (Tag 23, „Die Bö und das nasse Tagebuch“) „Found the hammer“ [Option „Find the hammer.“]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 Freetime baylee „Remembered how he started“ [wenn nicht !!s.flags[k] › Option „"Still glad somebody left that starter deck?"…]
   - +1 Freetime baylee „Asked how he started“ [wenn nicht !!s.flags[k] › Option „"Where did you learn to play?"“ › wenn !f(s)]
   - -1 Freetime baylee „Pushed me to talk“ [wenn nicht !!s.flags[k] › Option „"Come on, say more than three words. What's y…]
@@ -348,10 +351,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +1 Freetime baylee „Offered to help with the window“ [wenn nicht !!s.flags[k] › Option „"Fix it tomorrow? I'll hold the lamp."“]
   - -1 Freetime baylee „Wanted somebody else to fix it“ [wenn nicht !!s.flags[k] › Option „"I'll ask the proctor to send somebody to fix…]
   - +2 Freetime baylee „Read it with me“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Want to read…]
-  - -1 Freetime baylee „Hurried me“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Can we hurry…]
-  - -1 Freetime baylee „Joked about my size“ [wenn nicht !!s.flags[k] › Option „"A man your size? You'd float like a barn doo…]
-  - -1 Freetime baylee „Wanted to bring a crowd to my lesson“ [wenn nicht !!s.flags[k] › Option „"Sunny will teach you."“ › Option „"I'll come…]
-  - … und 13 weitere
+  - … und 16 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

@@ -188,6 +188,10 @@ function isNameEligibleForLearning(engine, ps, pi, heroIdx, name, requireMagicAr
       return false;
     }
   }
+  // ★ Fix 14.12.2026 (Spielgestalter: Effekt-Güsse prüften die Spielvoraussetzungen nur teilweise): alle übrigen Tore der Engine — Einmal pro Spiel (Divine Gift),
+  // Namenssperren (Divine Gift of Creation), Eraser Beam, Thalia, Friendship, Nulled/Silenced, Duignos Zusatzaktions-Sperre … („use it as an additional Action").
+  // Stufe und Wisdom prüft Learning oben selbst (eigener Wisdom-Pool, der auslösende Zauber liegt noch in der Hand).
+  if (!engine.kannSofortWirken(pi, heroIdx, name, hs, { alsZusatzaktion: true })) return false;
   return true;
 }
 
@@ -289,6 +293,13 @@ function wisdomPayableIndices(ps, triggeringName) {
  * away from the outer handler that owns its lifecycle.
  */
 async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZoneSlot, triggeringName, hs = pi, abilityZoneKind = 'ability', ausVorrat = false) {
+  // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): der Nachguss ist ein GESPIELTER Spell als Zusatzaktion wie jeder Sofort-Guss (W36a) — er zählt
+  // (`spellsPlayedThisTurn`: Teleportal „first Spell", Eraser Beam „only Spell", Trial of …; `onEffectCountedAsArt`) und wird als Aktion gemeldet (Madame Guillotine, Bleeding).
+  // Bisher sah ihn keiner dieser Zähler. Ein Abbruch zählt nicht.
+  const zaehleUndMelde = async () => {
+    await engine.zaehleAlsArt('spell', { pi, heroIdx, heroOwner: hs, name: cardName, karte: true });
+    await engine.meldeGussAlsAktion(pi, heroIdx, cardName, hs !== pi ? { heroOwner: hs } : {});
+  };
   const gs = engine.gs;
   const ps = gs.players[pi];
   const cardDB = engine._getCardDB();
@@ -422,6 +433,8 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
     if (i >= 0) engine.takeFromPileSync(ps, 'hand', i);
     engine.legeInStapel(engine.handKartenBesitzerPs(ps, cardName), 'discard', cardName);   // W3/W5a: Stapel des permanenten Besitzers
     if (handInst) engine._untrackCard(handInst.id);
+    engine.effektGussVerbuchen(pi, cardName);   // 14.12.2026: negiert = Aktivierung begonnen → Einmal-Limits verbraucht (wie `_castSpellImmediately`)
+    await zaehleUndMelde();   // ★ 14.12.2026: auch ein negierter Nachguss ist ein gespielter Spell (W36a)
     // v1323: negierte Aktivierung → keine Wisdom-Kosten.
     if (chainResult.negated) {
       engine.log('learning_spell_negated', {
@@ -526,6 +539,11 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
     engine.legeInStapel(engine.handKartenBesitzerPs(ps, cardName), 'discard', cardName);   // W63c: Ablage des permanenten Besitzers
     if (handInst) engine._untrackCard(handInst.id);
   }
+
+  // ★ Fix 14.12.2026: Einmal-Limits verbuchen (Divine Gift „1 per game", Thalia) — wie jeder Effekt-Guss (`effektGussVerbuchen`). Vorher blieb ein über Learning
+  // gewirktes Divine Gift „unbenutzt", und ein zweites ließ sich danach noch aus der Hand spielen. (Ein Abbruch ohne Brettplatz ist oben schon ausgestiegen.)
+  engine.effektGussVerbuchen(pi, cardName);
+  await zaehleUndMelde();
 
   await paySearchedWisdom();
 

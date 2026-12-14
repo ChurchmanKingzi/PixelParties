@@ -76,7 +76,7 @@ const MAX_SPELL_LEVEL = 1;
  * Handplaetzen, und zwei Kopien derselben Karte koennen dank
  * Handplatz-Rabatten unterschiedliche effektive Stufen haben.
  */
-function eligibleHandIndices(engine, ps, pi, vorrat = false) {
+function eligibleHandIndices(engine, ps, pi, vorrat = false, wirker = null) {
   const cardDB = engine._getCardDB();
   const out = [];
   // ★ 12.11. (Vorgabe: Effekte, die Karten aus der Hand BENUTZEN, greifen auch auf Crestinas Extra-Hand zu): `vorrat` = dieselbe Pruefung fuer die Plaetze in Crestinas Vorrat (Stufe dort ohne Handplatz-Rabatt).
@@ -101,6 +101,9 @@ function eligibleHandIndices(engine, ps, pi, vorrat = false) {
     }
     // Ohne onPlay gaebe es nichts zu wirken.
     if (typeof script?.hooks?.onPlay !== 'function') continue;
+    // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): nur die Stufe faellt weg — Einmal pro Spiel (Divine Gift), Namenssperren (Divine Gift of
+    // Creation), Eraser Beam, Thalia, Friendship, Rioting Village … und Duigno/Mission („as an additional Action") gelten wie beim Handspiel (`effektGussErlaubt`, Kreatur als Wirker).
+    if (wirker && !engine.effektGussErlaubt(pi, wirker.heroIdx, name, { heroOwner: wirker.feld, kreatur: true, alsZusatzaktion: true })) continue;
     out.push(i);
   }
   return out;
@@ -116,8 +119,9 @@ module.exports = {
     if (!ps) return false;
     // Spielgestalter-Entscheidung 17.11.2026 (G-01): "as an additional Action" ist eine Aktion — unter der Aktionssperre (Overflowing Chalice, Kents Negativ-Gold-Sperre: `areActionsBlocked`) nicht wirkbar.
     if (engine.areActionsBlocked(ctx.cardOwner)) return false;
-    return eligibleHandIndices(engine, ps, ctx.cardOwner).length > 0
-      || eligibleHandIndices(engine, ps, ctx.cardOwner, true).length > 0;
+    const wirker = ctx.card ? { heroIdx: ctx.card.heroIdx, feld: engine.physicalSide(ctx.card) } : null;
+    return eligibleHandIndices(engine, ps, ctx.cardOwner, false, wirker).length > 0
+      || eligibleHandIndices(engine, ps, ctx.cardOwner, true, wirker).length > 0;
   },
 
   async onCreatureEffect(ctx) {
@@ -137,8 +141,8 @@ module.exports = {
     const feld = engine.physicalSide(wizInst);
     const castingHero = gs.players[feld]?.heroes?.[heroIdx] || null;
 
-    const eligibleIdx = eligibleHandIndices(engine, ps, pi);
-    const eligibleVorrat = eligibleHandIndices(engine, ps, pi, true);
+    const eligibleIdx = eligibleHandIndices(engine, ps, pi, false, { heroIdx, feld });
+    const eligibleVorrat = eligibleHandIndices(engine, ps, pi, true, { heroIdx, feld });
     if (eligibleIdx.length === 0 && eligibleVorrat.length === 0) return false;
 
     // ── Schritt 1: Auswahl auf der Hand ──
@@ -299,6 +303,12 @@ module.exports = {
         engine.legeInStapel(engine.handKartenBesitzerPs(ps, spellName), 'discard', spellName);   // W3/W5a: Stapel des permanenten Besitzers
       }
     }
+
+    // ★ 14.12.2026: der performte Spell ist ein GESPIELTER Spell als Zusatzaktion (wie Chaorc Friendly Fireballer, W36a): Einmal pro Spiel/Thalia verbraucht, gezaehlt
+    // (`spellsPlayedThisTurn`, Teleportal, Eraser Beam …) und als Aktion gemeldet (Madame Guillotine, Bleeding). Vorher blieb ein so gewirktes Divine Gift wiederholbar.
+    engine.effektGussVerbuchen(pi, spellName);
+    await engine.zaehleAlsArt('spell', { pi, heroIdx, heroOwner: feld, name: spellName, karte: true });
+    await engine.meldeGussAlsAktion(pi, heroIdx, spellName, feld !== pi ? { heroOwner: feld } : {});
 
     engine.log('skeleton_wizard_cast', { player: ps.username, spell: spellName });
     engine.sync();

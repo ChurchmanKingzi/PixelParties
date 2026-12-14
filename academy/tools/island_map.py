@@ -25,7 +25,8 @@ import base64, json, math, os, re, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 WORLD = os.path.join(REPO, 'public', 'academy', 'assets', 'map', 'world.json')
-OUT = os.path.join(REPO, 'academy', 'src', 'map-geo.js')
+sys.path.insert(0, HERE); import srcpath
+OUT = srcpath.find('map-geo.js')
 
 CELL = 2                      # tiles per cell
 MX, MY = 36, 30               # rim of open sea around the maps, in tiles (left/right, top/bottom)
@@ -212,7 +213,7 @@ def build():
     # places that share a tile (rooms of one house) fan out around it so that each can be picked
     by = {}
     for pid in sorted(where): by.setdefault(where[pid], []).append(pid)
-    src = open(os.path.join(REPO, 'academy', 'src', 'map-panel.js'), encoding='utf-8').read()
+    src = open(srcpath.find('map-panel.js'), encoding='utf-8').read()
     pm = re.search(r'var PaMapPlaces = (\{.*?\});\n', src, re.S)
     places = json.loads(pm.group(1)) if pm else {}
     coords = {}

@@ -196,7 +196,7 @@ Plot use: he reads rules text the way Noor reads the Charter. Shown one of the u
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("junho", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (59):
+- Quellen (62):
   - +1 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Counted with him“ [wenn nicht met_junho › Option „"Four ways? I only counted two."“ › wenn rowan_s…]
   - +3 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Gave a specific note“ [wenn nicht met_junho › Option „"'Whoever has waited longest.' Who decides that?…]
   - +1 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Read it properly“ [wenn nicht met_junho › Option „"It's clear. I'd have known where I stood."“]
@@ -220,6 +220,9 @@ Plot use: he reads rules text the way Noor reads the Charter. Shown one of the u
   - +1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Noticed the same thing he did“ [wenn s.vars.or_seat === k › Option „"So did I."“]
   - +1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Finished his thought better than he had“ [wenn s.vars.or_seat === k › Option „"If you already understand it."“]
   - +1 `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) „Asked for the specification“
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - -2 Freetime junho „Called him a robot“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime junho „Asked after the index“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +2 Freetime junho „Asked him for feedback“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]

@@ -4,7 +4,8 @@ import json, re, sys, glob, os
 os.chdir(os.path.dirname(os.path.abspath(__file__)) + '/..')
 sys.path.insert(0, 'tools'); import knowledge as K
 facts, rel = K.base(); K.merge(facts, rel)
-files = sys.argv[1:] or sorted(glob.glob('src/[0-9]*.js'))
+import srcpath
+files = sys.argv[1:] or [os.path.relpath(p) for p in srcpath.scene_files()]
 bad, n = [], 0
 for f in files:
     t = open(f, encoding='utf-8').read()

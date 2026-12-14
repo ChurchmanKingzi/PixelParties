@@ -149,7 +149,7 @@ module.exports = {
         // tradeoff of resetting the spell-tracking globals).
         // Die Stufe ist egal, alles andere (Nulled, Sperren, Spielbedingung
         // der Karte) gilt: kann der Held den Spell jetzt nicht wirken, fizzelt er.
-        if (!engine.kannSofortWirken(pi, heroIdx, found)) {
+        if (!engine.kannSofortWirken(pi, heroIdx, found, ctx.cardHeroOwner ?? pi)) {   // ★ 14.12.2026: Wirker auf seiner Brettseite (geliehener Held, wie das Kettenfenster unten)
           engine.log('chaos_magic_fizzle', { player: ps.username, reason: 'cannot_cast_found_spell', spell: found });
           await engine.zeigeFizzle(found, { playerIdx: pi, grund: 'cannot_cast_now' });
           engine.sync();

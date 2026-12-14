@@ -79,9 +79,8 @@ Dmitri ist der Junge unter der gestreiften Decke, der tagsüber nur halb anwesen
 - **Town:** Night Market „This is my country“; die Wahrsagerin („which day“ – „She charged me again“).
 - **Woche 2:** Prototypen mit Minuten in der Ecke; „I could be awake at three“ → `talk_dmitri_playtest`; „Then I will put out a second cup.“ (das Licht brennt ohnehin jede Nacht, die zweite Tasse ist die Geste)
 - **`umb_dmitri` (Tag 6–26, 22:30):** Nachtlog, „Only the times. No names“, „five“ = Bungalow 5, „seven“ = Rowan („a very boring seven“). **`umb_star_tip` / `umb_stargazing` (Tag 24):** „I joined the club for the hours“, Beobachtungslog „Everybody writes the time. Nobody writes their name“, 22:40 Fenster am Nordgrat.
-- **Eigene Quest „The Card at Three O'Clock“ (`71-q-dmitri.js`, ab Tag 39):** „The last one“, die Karte mit 3:00 in der Ecke (`dmitri_x_one_card`; nachts in Woche 2 ab Friendly schon erwähnbar). Drei Nächte um drei auf seiner Veranda: ohne Mond (Fassung 1 „DEFEAT ONE THING THAT IS TIRED. NO ANSWER.“, Rowan hält gegen zwei Actions je Runde), halber Mond (Rowan spielt sie selbst, Ziel zwölf Züge; danach die Einsicht „AT THREE O'CLOCK THE WATCHER SLEEPS.“, `dmitri_x_watcher_sleeps`), Vollmond (er schläft mitten im Satz ein). Er klopft nicht („A man who is asleep has earned it“), erst beim zweiten Versuch einmal. Die letzte Zeile „WHEN IT WAKES, DRAW A CARD.“ (`dmitri_x_last_line`). Hat Rowan Wache gehalten: drei Stunden zehn, der längste Schlaf seit er sechzehn war (`dmitri_x_slept_while_watched`); Rowan schrieb nur Uhrzeiten in sein Log. **Nach `Q.done("dmitri")` hat Rowan seine Thermoskanne** (`dmitri_x_gave_thermos`, Gegenstand „Dmitri's Thermos“); Er sagte, er behelfe sich mit dem Lounge-Kessel („a bad character“), trägt aber bald eine neue, absichtlich verbeulte vom Nachtmarkt (Option „How's the last one?“). Nicht wiederholen: „Morning … So it is not a rumor“ am Wachmorgen, „Names are for things that might be forgotten.“, „I do not get tired. I get later.“, „It looked like a stranger.“ Verfallen: `q_dmitri_lapsed` („The moon does not wait“).
 - **Feste Details:**
-  - Thermos aus Stahl, verbeult; der Deckel ist zugleich der Becher. Nach seiner Quest gehört sie Rowan (siehe oben); Dmitri trägt danach eine neue vom Nachtmarkt, die er absichtlich gleich verbeult hat („It looked like a stranger.“), darum bleiben alle Thermoskannen-Zeilen gültig.
+  - Thermos aus Stahl, verbeult; der Deckel ist zugleich der Becher.
   - Decke cremefarben mit violetten Streifen, graue Mütze, goldene GD-Jacke darunter.
   - Ein Ziegel handgeschnittener Karteikarten mit Gummiband steckt in der Deckenfalte.
   - Abends sitzt er in der Lounge im guten Sessel („the good chair“), später auf der Veranda; mittags in der Hängematte.
@@ -221,7 +220,7 @@ Why the makers' major. Since the three nights by the radio he has been designing
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("dmitri", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (64):
+- Quellen (67):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
   - +1 `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) „Checked on him“ [wenn nicht met_dmitri › Option „"Are you all right?"“]
@@ -252,6 +251,9 @@ Why the makers' major. Since the three nights by the radio he has been designing
   - +3 `q_dmitri_full` (Tag 63–105, „The Card at Three O'Clock IV – Vollmond und Wache“) „Woke me after twenty minutes“ [wenn !!(s.flags || {})[k]]
   - +4 `q_dmitri_full` (Tag 63–105, „The Card at Three O'Clock IV – Vollmond und Wache“) „Kept watch while I slept“
   - +2 `q_dmitri_full` (Tag 63–105, „The Card at Three O'Clock IV – Vollmond und Wache“) „Put the blanket over me“
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 Freetime dmitri „Remembered the tea“ [wenn nicht !!s.flags[k] › Option „"Thanks for the tea on the boat."“ › wenn !!s…]
   - -1 Freetime dmitri „Called me lazy“ [wenn nicht !!s.flags[k] › Option „"Lazy afternoon, then?"“]
   - +2 Freetime dmitri „Shared the tea“ [wenn nicht !!s.flags[k] › wenn !!s.flags[k] › Option „Take the tea.“]

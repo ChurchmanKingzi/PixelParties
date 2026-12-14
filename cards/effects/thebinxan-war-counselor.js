@@ -234,9 +234,12 @@ module.exports = {
     // ★ v1043 („Interference"): ein Schlag auf die ganze Gegnerseite —
     // Helden UND Kreaturen. Gezaehlt wird, was WIRKLICH getroffen wird.
     const _lebendeHelden = _oppHelden().length;
-    const _oppKreaturen = (engine.cardInstances || []).filter(
-      (i) => i && i.zone === 'support' && (i.controller ?? i.owner) === oppIdx,
-    );
+    // Befund 14.12.2026: „all targets" sind Helden und KREATUREN — nicht jede Karte in einer Support Zone. Die alte Liste nahm alles, was der
+    // Gegner dort kontrolliert (Equips, Attachments, verdeckte Bakhm-Surprises …); ein Equip ohne HP ging am Schaden sofort in die Ablage, als
+    // zählte es per Tempeste Moana als Creature. Zentraler Sammler der Flächenschläge (`collectAoeCreatureTargets`): Kontrolle, offen, wirksame
+    // Kartendaten (ein Moana-Equip IST dann Creature), Tokens/Puppets wie bei „any target".
+    const _kreaturenDesGegners = () => engine.collectAoeCreatureTargets([oppIdx], {}, ['hero', 'creature']).map(({ inst: k }) => k);
+    const _oppKreaturen = _kreaturenDesGegners();
     let oppCreatures = [];
     // ★★ v1185: Klammer meldet zusaetzlich die Kreaturen an das
     // Anti-AoE-Fenster (Deepsea Idol).
@@ -251,9 +254,7 @@ module.exports = {
       if (!hero?.name || !(hero.hp > 0)) continue;
       await ctx.dealDamage(hero, DAMAGE, 'creature');
     }
-    oppCreatures = (engine.cardInstances || []).filter(
-      (i) => i && i.zone === 'support' && (i.controller ?? i.owner) === oppIdx,
-    );
+    oppCreatures = _kreaturenDesGegners();
     for (const victim of oppCreatures) {
       if (victim.zone !== 'support') continue;        // zwischenzeitlich weg
       await engine.actionDealCreatureDamage(
