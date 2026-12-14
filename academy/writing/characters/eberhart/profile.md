@@ -204,7 +204,7 @@ After the first collapse he draws the soldier's conclusion: there is an opponent
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("eberhart", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (59):
+- Quellen (62):
   - +2 `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) „Caught the case“ [wenn nicht met_eberhart › Option „Catch the case before it goes.“]
   - +1 `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) „Gave a useful warning“ [wenn nicht met_eberhart › Option „"That one at the top is about to go."“]
   - -1 `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) „Asked about the 'von'“ [wenn nicht met_eberhart › Option „"What's the 'v' for, on your trunk?"“]
@@ -228,6 +228,9 @@ After the first collapse he draws the soldier's conclusion: there is an opponent
   - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - -1 System 50l-ladder.js „Turned down their ranked challenge“ [Option „"Not today."“]
   - -1 Freetime eberhart „Gave him a nickname“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime eberhart „Said he would come at five“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]

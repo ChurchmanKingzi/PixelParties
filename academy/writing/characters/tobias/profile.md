@@ -232,7 +232,7 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("tobias", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (78):
+- Quellen (81):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn $placement_r2 === id › Sieg]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn $placement_r2 === id › Niederlage]
   - +1 `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) „Saw what he was doing“ [wenn nicht met_tobias › Option „"And you've been guarding it ever since."“]
@@ -276,6 +276,9 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cupwk_row` (Tag 21–22, „Die Reihe am Sonntag“) „Said it straight“ [Option „"She never lied. She just didn't put it on her jacket."“]
   - +1 `cupwk_row` (Tag 21–22, „Die Reihe am Sonntag“) „Asked the right question“ [Option „"Would you have sat next to her on day one, if you'd known?"“]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - -1 Freetime tobias „Said the Rare lot earned it“ [wenn nicht !!s.flags[k] › Option „"You're definitely looking."“ › Option „"Well…]
   - -1 Freetime tobias „Wanted staff to let me in“ [wenn nicht !!s.flags[k] › Option „"How'd you break your nose?"“ › wenn !f(s) › …]
   - +1 Freetime tobias „Understood about Dean“ [wenn nicht !!s.flags[k] › Option „"How'd you break your nose?"“ › wenn !f(s) › …]
@@ -300,10 +303,7 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
   - +1 Freetime tobias „Let me keep the favor in hand“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"About that f…]
   - -1 Freetime tobias „Asked where my deck came from“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"The talking'…]
   - +1 Freetime tobias „Suggested a boxing club“ [wenn nicht !!s.flags[k] › Option „"You should start a boxing club."“]
-  - -1 Freetime tobias „Told me to relax“ [wenn nicht !!s.flags[k] › Option „"Come and sit by the fire."“ › wenn f.every(g…]
-  - +1 Freetime tobias „Brought me a marshmallow“ [wenn nicht !!s.flags[k] › Option „"Want a marshmallow?"“ › wenn f.every(g => g(…]
-  - -1 Freetime tobias „Sneered at the pawnshops“ [wenn nicht !!s.flags[k] › Option „"Going to town?"“ › wenn !f(s) › Option „"Paw…]
-  - … und 8 weitere
+  - … und 11 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

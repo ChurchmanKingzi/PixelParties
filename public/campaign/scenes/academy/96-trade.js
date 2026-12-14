@@ -233,6 +233,9 @@ const ensure = (s) => { const t = TR(s); t.seen = t.seen || {};
 const offers = (s, place) => (ensure(s).off[place] || []).filter(o => !TR(s).done[o.id] && (o.day || 0) <= (s.day || 1));
 // Zettel, den Rowan gelesen hat und den die Figur noch offen hat
 const boardOffer = (s, id) => { const t = ensure(s); for (const pl of ["campus", "town"]) for (const o of offers(s, pl)) if (o.npc === id && t.seen[o.id]) return o; return null; };
+// Anbieten nur, wenn Rowan die gesuchte Karte gerade frei besitzt (außerhalb seiner Decks) — Spielgestalter 14.12.2026: sonst fängt
+// man den Tausch an, hört „steckt in einem Deck“ und fliegt wieder raus. Gilt für Mitschüler, Zettel-Schreiber und das Swap Sheet.
+const canGive = (s, o) => !!o && spare(s, o.want).total > 0;
 const clsOffer = (s, id) => { const t = ensure(s); if (!(id in t.cls)) t.cls[id] = genClass(s, id); const o = t.cls[id]; return o && !t.done[o.id] ? o : null; };
 const find = (s, oid) => { const t = ensure(s); for (const L of Object.values(t.off)) for (const o of L || []) if (o.id === oid) return o; for (const o of Object.values(t.cls || {})) if (o && o.id === oid) return o; return null; };
 const curO = (s) => find(s, (s.vars || {}).tr_offer);
@@ -282,7 +285,7 @@ scene("trade_do", { steps: [
 
 // ── Post: das Swap Sheet bei Cati ──
 const cur = () => (typeof S !== "undefined" && S ? S : null);
-const optOf = (o, back) => ({ text: o.want + " for " + o.give + " (" + (o.place === "post" ? o.who + ", " + o.town : o.who) + ")", hint: "Trade",
+const optOf = (o, back) => ({ when: (s) => canGive(s, o), text: o.want + " for " + o.give + " (" + (o.place === "post" ? o.who + ", " + o.town : o.who) + ")", hint: "Trade",
   steps: [{ run: (s) => { s.vars.tr_offer = o.id; } }, { scene: "trade_do" }], goto: back });
 scene("trade_post", { steps: [
   { when: (s) => !s.flags.trade_sheet_seen, say: "cati", text: "\"The Mainland Swap Sheet.\" She unhooks a mimeographed page from a nail behind the counter. \"Comes with the Saturday boat. Collectors on the mainland who'd give a kidney for a card from Caldera Key. You send yours, they send theirs, I weigh both.\"" },
@@ -405,10 +408,10 @@ for (const id of Object.keys(SIGN)) {
   ] });
 }
 STORY.talkExtra.push((id) => !SIGN[id] ? null : [
-  { text: "\"I saw your note on the board.\"", hint: "Trade", when: (s) => !!boardOffer(s, id), steps: [{ scene: "trade_b_" + id }] }
+  { text: "\"I saw your note on the board.\"", hint: "Trade", when: (s) => canGive(s, boardOffer(s, id)), steps: [{ scene: "trade_b_" + id }] }
 ]);
 STORY.talkExtra.push((id) => !STUDENTS.has(id) ? null : [
-  { text: "\"Want to trade cards?\"", hint: "Trade", when: (s) => !!(s.flags || {})["deck_known_" + id] && (s.day || 1) >= 2 && !!clsOffer(s, id), steps: [{ scene: "trade_k_" + id }] }
+  { text: "\"Want to trade cards?\"", hint: "Trade", when: (s) => !!(s.flags || {})["deck_known_" + id] && (s.day || 1) >= 2 && canGive(s, clsOffer(s, id)), steps: [{ scene: "trade_k_" + id }] }
 ]);
 
 // ── Fenster: welche Kopie (io.fx("trade")) ──

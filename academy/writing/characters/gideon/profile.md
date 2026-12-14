@@ -243,7 +243,7 @@ Canon v2: he still spies for Marrow (on Inya, Viktor, Chuck, the Umbra recruitme
 
 - Start: **3** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("gideon", n)` prüft den Zuwachs ab Start (n = Zielwert − 3).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 3.
-- Quellen (77):
+- Quellen (80):
   - +1 `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) „Answered plainly“ [wenn lounge_seen › wenn nicht gideon_first_done › Option „"They never sent one.…]
   - +2 `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) „Heard the real question“ [wenn lounge_seen › wenn nicht gideon_first_done › Option „"Is that a casual que…]
   - +1 `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) „Saw the arrangement“ [wenn lounge_seen › wenn nicht gideon_first_done › wenn nicht table_resolved › O…]
@@ -288,6 +288,9 @@ Canon v2: he still spies for Marrow (on Inya, Viktor, Chuck, the Umbra recruitme
   - +1 `cup_f8_b` (Tag 20, „Halbfinale“) „A real match on the stage“ [wenn nicht !f(s) › wenn nicht !f(s) › Niederlage]
   - +1 `cup_f8_c` (Tag 20, „Finale und Preis“) „A real match on the stage“ [wenn nicht !f(s) › wenn nicht !f(s) › Sieg]
   - +1 `cup_f8_c` (Tag 20, „Finale und Preis“) „A real match on the stage“ [wenn nicht !f(s) › wenn nicht !f(s) › Niederlage]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - -1 System 50l-ladder.js „Turned down their ranked challenge“ [Option „"Not today."“]
   - -1 Freetime gideon „Was careless about it“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Two and o…]
   - -2 Freetime gideon „Reached for my notebook“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „Flip his n…]
@@ -311,10 +314,7 @@ Canon v2: he still spies for Marrow (on Inya, Viktor, Chuck, the Umbra recruitme
   - -1 Freetime gideon „Read over his shoulder“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „Tell him: …]
   - -1 Freetime gideon „Was loudly glad of him“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Come and …]
   - +1 Freetime gideon „Paid the debt honestly“ [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
-  - +1 Freetime gideon „Was discreet“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „Say nothin…]
-  - -1 Freetime gideon „Asked how the family business was doing“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Who wins …]
-  - +1 Freetime gideon „Paid the debt honestly“ [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
-  - … und 7 weitere
+  - … und 10 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

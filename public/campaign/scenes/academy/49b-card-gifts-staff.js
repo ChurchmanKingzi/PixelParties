@@ -313,7 +313,7 @@ G("bex", {
   },
   hero: {
     "Klaus, the Cult Leader": "\"Klaus! Every Decay Spell, he drops a little friend in for free. Cult leader. Total sweetheart.\"",
-    "Silent Water Mizune": "\"Mizune. The quiet one. Every deck needs a quiet one, and mine's her.\"",
+    "Silent Water Mizune": "\"Mizune. The quiet one. Every deck needs a quiet one, and mine's him.\"",
     "Rafflesia, the Poison Princess": "\"Rafflesia! People think she's in there for the looks. She's in there for the looks AND the poison.\""
   }
 });
