@@ -130,6 +130,12 @@ Szenen (9): `ding_s_karaoke` `ding_s_tin` `ding_s_shield` `ding_s_mail` `ding_ca
 
 Szenen (1): `regimen_wall`
 
+## `71-q-ed-map.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Eds Gefahrenkarte über seiner Koje und der Eisenring an den Gull Stacks (Quest „The Last Red Cross“, 71-q-ed.js; QUESTS.md › Ed, [NEU] und „Nur Text, braucht Sprite“). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“):
+
+Szenen (2): `dangermap_look` `dangermap_ring`
+
 ## `71-q-inya-hutch.js`
 
 ═════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Kiste, Stall, Kräuter, Wildkaninchen und Mamas Bettwäsche-Runde (Quest „Under the Bunk“, 71-q-inya.js; QUESTS.md › Inya, [NEU]). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Wildkaninchen grasen schon immer in der

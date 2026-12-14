@@ -1,0 +1,64 @@
+{
+ "facts": {
+  "ed_x_q_four_crosses": {
+   "who": "ed",
+   "cat": "plan",
+   "deep": false,
+   "text": "Four crosses on his map had no tick: three places he had only heard of (a bell under the sea, something still warm, an organ), and one at the Gull Stacks he would not talk about."
+  },
+  "ed_x_q_brother": {
+   "who": "ed",
+   "cat": "family",
+   "deep": false,
+   "text": "He has an older brother called Cody, who 'would have gone down' the chimney at the Gull Stacks on the first day."
+  },
+  "ed_x_q_cody": {
+   "who": "ed",
+   "cat": "history",
+   "deep": true,
+   "text": "His older brother Cody went first at everything and never got hurt, until a bull fell on him at a county fair. Cody was nineteen; Ed was thirteen and holding his jacket."
+  },
+  "ed_x_q_never_scared": {
+   "who": "ed",
+   "cat": "trait",
+   "deep": true,
+   "text": "After Cody died he decided the worst thing had already happened and nothing else could, so for five years he was never properly frightened of anything."
+  },
+  "ed_x_q_scared": {
+   "who": "ed",
+   "cat": "event",
+   "deep": false,
+   "text": "At the Gull Stacks he climbed down the chimney on your rope, properly frightened for the first time in five years, and did it anyway. 'It was AWFUL. I'd do it again.'"
+  },
+  "ed_x_q_knife": {
+   "who": "ed",
+   "cat": "event",
+   "deep": false,
+   "text": "His bone-handled pocketknife was Cody's, given to him at eight with 'Dare ya to keep it sharp.' He cut the old rope off the ring at the Gull Stacks with it and gave it to you: 'Dare ya.'"
+  },
+  "ed_x_q_line": {
+   "who": "ed",
+   "cat": "opinion",
+   "deep": false,
+   "text": "Nobody dares him about Cody: not his parents, not his friends. He did not know the line was there until you were standing on it."
+  },
+  "hob_x_margaret_bell": {
+   "who": "hob",
+   "cat": "lore",
+   "deep": false,
+   "text": "The trawler Margaret lies on Mulligan Point, hard against the causeway to the light; her bell is still under the stern and rings when a big swell goes through her."
+  },
+  "tomi_x_warm_rock": {
+   "who": "tomi",
+   "cat": "lore",
+   "deep": false,
+   "text": "The Black Flow has two warm places: the glowing crack behind the DANGER sign, and one that doesn't glow, under the overhang on the far side, warm as a radiator. Viktor showed him."
+  },
+  "silas_x_cave_organ": {
+   "who": "silas",
+   "cat": "lore",
+   "deep": false,
+   "text": "At the back of the Singing Cave the roof is split; when a westerly drives a big sea into the mouth, the air goes up the split and the cave plays two or three notes, 'the organ'."
+  }
+ }
+}
