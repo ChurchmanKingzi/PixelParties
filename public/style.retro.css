@@ -12278,6 +12278,69 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   .first-choice-panel { width: max-content; }
 }
 
+/* ── EFFEKTWAHL-KNÖPFE (`optionPicker`, Komponente `OptionPickerListe` in app-board.jsx) ───────────────────────────────────────────────
+   Spielgestalter 14.12.2026: „Die Knöpfe zur Effektauswahl sind nicht sehr hübsch — bitte komplett überarbeiten." Vorher: ein flacher `.btn`
+   je Option, alles in Versalien (lange Zeilen schwer lesbar). Jetzt eine Pixel-Taste je Option: links eine Tastenkappe mit der Nummer
+   (Tasten 1–9), daneben Titel in normaler Schreibung und die Erklärung darunter, rechts ein Pixelpfeil. Die Optionsfarbe kommt als `--wf`
+   (inline aus `opt.color`, sonst Akzent). Alles harte Kanten: Rahmen + Konturring + Sockelkante als gestapelte `box-shadow`-Ringe ohne
+   Unschärfe, deckende Mischfarben (keine Alpha-Flächen), Dither-Reihe als Lichtkante, Zustandswechsel ohne Übergang, Blinken per steps(1). */
+.pp-wahl-liste { display: flex; flex-direction: column; gap: 12px; }
+.pp-wahl { --wf: var(--accent); --wf-rand: color-mix(in srgb, var(--wf) 58%, var(--pp-kontur)); --wf-sockel: color-mix(in srgb, var(--wf) 36%, var(--pp-kontur)); --wf-flaeche: color-mix(in srgb, var(--wf) 11%, var(--menu-surface)); --wf-kopf: color-mix(in srgb, var(--wf) 22%, var(--menu-surface)); --wf-titel: color-mix(in srgb, var(--wf) 78%, #ffffff); --wf-info: color-mix(in srgb, var(--text) 72%, var(--menu-surface)); --wf-hub: 0px; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 12px; width: 100%; min-height: 42px; margin: 0; padding: 7px 12px 7px 8px; font-family: var(--font-body), monospace; font-weight: 400; text-align: left; text-transform: none; letter-spacing: 0; color: var(--text); cursor: pointer; border: 2px solid var(--wf-rand); border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2'%3E%3Crect width='1' height='1' fill='%23ffffff' fill-opacity='0.14'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23ffffff' fill-opacity='0.14'/%3E%3C/svg%3E") 0 4px / 4px 2px repeat-x,
+    linear-gradient(180deg, var(--wf-kopf) 0 4px, var(--wf-flaeche) 4px); --wf-sockel-h: 4px; box-shadow: 0 calc(var(--wf-sockel-h)) 0 0 var(--wf-sockel),
+    0 0 0 2px var(--pp-kontur),
+    0 calc(var(--wf-sockel-h)) 0 2px var(--pp-kontur); transform: translateY(calc(-1 * var(--wf-hub))); transition: none; -webkit-tap-highlight-color: transparent; }
+/* Eingekerbte Ecken wie bei `.btn`: die Eckpixel des Rahmens in Konturfarbe */
+.pp-wahl::after { content: ''; position: absolute; inset: -2px; pointer-events: none; background: linear-gradient(var(--pp-kontur) 0 0) left top / 2px 2px no-repeat,
+    linear-gradient(var(--pp-kontur) 0 0) right top / 2px 2px no-repeat,
+    linear-gradient(var(--pp-kontur) 0 0) left bottom / 2px 2px no-repeat,
+    linear-gradient(var(--pp-kontur) 0 0) right bottom / 2px 2px no-repeat; }
+/* Tastenkappe: helle Kopfkante, Farbfläche, dunkle Fußkante, Konturring */
+.pp-wahl-taste { display: grid; place-items: center; width: 24px; height: 26px; padding-bottom: 3px; box-sizing: border-box; font-size: 12px; line-height: 1; font-weight: 700; color: var(--pp-kontur); background: linear-gradient(180deg,
+    color-mix(in srgb, var(--wf) 55%, #ffffff) 0 2px,
+    var(--wf) 2px calc(100% - 4px),
+    color-mix(in srgb, var(--wf) 50%, var(--pp-kontur)) calc(100% - 4px)); box-shadow: 0 0 0 2px var(--pp-kontur); }
+.pp-wahl-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pp-wahl-titel { font-size: 12px; line-height: 16px; color: var(--wf-titel); overflow-wrap: anywhere; }
+.pp-wahl-info { font-size: 10px; line-height: 14px; color: var(--wf-info); overflow-wrap: anywhere; }
+/* Pixelpfeil rechts (Sprite 4×7 als Maske, dreifach vergrößert) */
+.pp-wahl-pfeil { width: 8px; height: 14px; background: var(--wf-rand); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h4v1h-4zM0 4h3v1h-3zM0 5h2v1h-2zM0 6h1v1h-1z'/%3E%3C/svg%3E") center / 8px 14px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h4v1h-4zM0 4h3v1h-3zM0 5h2v1h-2zM0 6h1v1h-1z'/%3E%3C/svg%3E") center / 8px 14px no-repeat; }
+
+/* Überfahren / Tastaturfokus: Taste hebt sich 2 px (höherer Sockel), Rahmen in voller Farbe, hellere Fläche, Pfeil blinkt nach rechts */
+.pp-wahl:hover:not(:disabled),
+.pp-wahl:focus-visible { --wf-hub: 2px; --wf-rand: var(--wf); --wf-flaeche: color-mix(in srgb, var(--wf) 22%, var(--menu-surface)); --wf-kopf: color-mix(in srgb, var(--wf) 38%, var(--menu-surface)); --wf-titel: color-mix(in srgb, var(--wf) 55%, #ffffff); --wf-info: var(--text); --wf-sockel-h: 6px; box-shadow: 0 calc(var(--wf-sockel-h)) 0 0 var(--wf-sockel),
+    0 0 0 2px var(--pp-kontur),
+    0 calc(var(--wf-sockel-h)) 0 2px var(--pp-kontur); }
+.pp-wahl:hover:not(:disabled) .pp-wahl-pfeil,
+.pp-wahl:focus-visible .pp-wahl-pfeil { animation: ppWahlPfeil .5s steps(1, end) infinite; }
+.pp-wahl:hover:not(:disabled) .pp-wahl-taste,
+.pp-wahl:focus-visible .pp-wahl-taste { box-shadow: 0 0 0 2px var(--pp-kontur), 0 0 0 4px color-mix(in srgb, var(--wf) 45%, #ffffff); }
+@keyframes ppWahlPfeil {
+  0%   { transform: translateX(0); }
+  50%  { transform: translateX(3px); }
+}
+/* Tastatur: zusätzlich ein harter Fokusring um die ganze Taste */
+.pp-wahl:focus-visible { outline: 2px solid var(--wf-titel); outline-offset: 5px; }
+/* Gedrückt: Taste sitzt auf, Sockel weg */
+.pp-wahl:active:not(:disabled) { --wf-hub: -3px; --wf-sockel-h: 1px; }
+/* Gewählt (bis der Server den Prompt schließt): gefüllte Fläche, blinkt dreimal hart; die übrigen Tasten treten grau zurück */
+.pp-wahl.ist-gewaehlt { --wf-hub: 0px; --wf-rand: color-mix(in srgb, var(--wf) 45%, #ffffff); --wf-flaeche: color-mix(in srgb, var(--wf) 34%, var(--menu-surface)); --wf-kopf: color-mix(in srgb, var(--wf) 50%, var(--menu-surface)); --wf-titel: #ffffff; --wf-info: var(--text); animation: ppWahlGewaehlt .36s steps(1, end) 3; }
+@keyframes ppWahlGewaehlt {
+  0%  { --wf-flaeche: color-mix(in srgb, var(--wf) 34%, var(--menu-surface)); }
+  50% { --wf-flaeche: color-mix(in srgb, var(--wf) 58%, var(--menu-surface)); }
+}
+.pp-wahl-liste.hat-wahl .pp-wahl:not(.ist-gewaehlt) { --wf: var(--text2) !important; pointer-events: none; }
+/* Gesperrt (`opt.disabled`): grau, Dither-Raster über der Fläche, keine Hebung */
+.pp-wahl:disabled { --wf: var(--text2) !important; --wf-titel: var(--text2); --wf-info: color-mix(in srgb, var(--text2) 80%, var(--menu-surface)); cursor: not-allowed; opacity: 1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2'%3E%3Crect width='1' height='1' fill='%2308060c'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%2308060c'/%3E%3C/svg%3E") 0 0 / 4px 4px,
+    var(--wf-flaeche); box-shadow: 0 0 0 2px var(--pp-kontur); }
+.pp-wahl:disabled .pp-wahl-pfeil { visibility: hidden; }
+/* Handy (Daumen): etwas höhere Tasten, gleiche Schriftgrößen */
+@media (pointer: coarse) {
+  .pp-wahl { min-height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-wahl:hover .pp-wahl-pfeil, .pp-wahl:focus-visible .pp-wahl-pfeil, .pp-wahl.ist-gewaehlt { animation: none; }
+}
+
 /* ════════════════════════════════════════════════════════════════════
    EIGENE KARTENANIMATIONEN (Als Auswahl 26.9.)
    Accusation, Baby Spider, Chaorc Interception, Crimson Web, Divine
