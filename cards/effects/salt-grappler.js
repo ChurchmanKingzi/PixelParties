@@ -17,8 +17,8 @@
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Salt Grappler';
-const ANIM_MS = 1900;         // = GESAMT_MS in public/app-fx-97.jsx (Knochenhand greift von oben)
-const STUN_NACH_MS = 1050;    // = GREIF_MS dort: der Stun liegt, wenn die Faust zudrueckt
+const ANIM_MS = 1200;         // = GESAMT_MS in public/app-fx-97.jsx (Knochenhand greift von oben)
+const STUN_NACH_MS = 640;     // = GREIF_MS dort: der Stun liegt, wenn die Faust zudrueckt
 
 async function loeseAus(ctx, inst) {
   const engine = ctx._engine;
