@@ -121,3 +121,28 @@ test('Kein Treffer (0 Schaden) löst nichts aus', async () => {
   await t.schaden(0);
   assert.equal(t.fragen.length, 0);
 });
+
+test('Heilen: Animation play_salt_worm_heal am Wurm, die HP springen erst nach HEIL_NACH_MS (520) auf voll', async () => {
+  const t = neu();
+  t.antw.option = 'heal';
+  const ereignisse = []; const pausen = [];
+  t.e._broadcastEvent = (n, d) => ereignisse.push([n, d]);
+  t.e._delay = async (ms) => { pausen.push([ms, t.hp()]); };
+  await t.schaden(60);
+  const ev = ereignisse.find(([n]) => n === 'play_salt_worm_heal');
+  assert.ok(ev, 'Ereignis gesendet');
+  assert.deepEqual(ev[1].to, { owner: 0, heroIdx: 0, zoneSlot: 0 });
+  const vor = pausen.find(([ms]) => ms === 520);
+  assert.ok(vor && vor[1] === 40, 'erst Salzregen (HP noch verletzt) …');
+  assert.equal(t.hp(), 100, '… dann volle Heilung');
+  assert.ok(pausen.some(([ms]) => ms === 680), 'Rest der Animation wird abgewartet');
+});
+
+test('Klauen: keine Heil-Animation', async () => {
+  const t = neu();
+  t.antw.option = 'steal';
+  const ereignisse = [];
+  t.e._broadcastEvent = (n) => ereignisse.push(n);
+  await t.schaden(30);
+  assert.equal(ereignisse.includes('play_salt_worm_heal'), false);
+});

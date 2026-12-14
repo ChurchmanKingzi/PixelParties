@@ -22,12 +22,15 @@
 //   · Klauen: zufaellige stehlbare Gegnerkarte (`preselectedIndices`
 //     an `actionStealFromHand` — Erstrunden-Schutz, Hand-Sperre,
 //     Ambush-Fenster und Flug liegen dort).
-//   · Abwerfen: eine eigene Handkarte (`handPick`), dann volle Heilung.
+//   · Abwerfen: eine eigene Handkarte (`handPick`), dann volle Heilung — mit Animation `play_salt_worm_heal`
+//     (`public/app-fx-98.jsx`: Salzkristalle regnen, Heilblitz); die HP springen nach HEIL_NACH_MS (= HEIL_MS dort).
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Salt Worm';
 const OPT_STEAL = 'steal';
 const OPT_HEAL = 'heal';
+const ANIM_MS = 1200;       // = GESAMT_MS_SALZ in public/app-fx-98.jsx (Salzregen, Heilblitz)
+const HEIL_NACH_MS = 520;   // = HEIL_MS dort: die HP springen auf voll, wenn der Blitz aufleuchtet
 
 function maxHpVon(engine, inst) {
   const c = inst.counters || {};
@@ -76,8 +79,15 @@ async function abwerfenUndHeilen(engine, pi, inst, heroIdx) {
   if (!ok) return false;
   if (inst.zone === 'support' && engine.creatureCurrentHp(inst) > 0) {
     const maxHp = maxHpVon(engine, inst);
+    engine._broadcastEvent('play_salt_worm_heal', {
+      to: { owner: inst.owner, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot },
+      ms: ANIM_MS,
+    });
+    await engine._delay(HEIL_NACH_MS);
     await engine.actionHealCreature({ name: CARD_NAME, owner: pi, controller: pi, heroIdx }, inst, maxHp);
     engine.log('salt_worm_heal', { player: ps.username, hp: maxHp });
+    engine.sync();
+    await engine._delay(Math.max(0, ANIM_MS - HEIL_NACH_MS));
   }
   engine.sync();
   return true;

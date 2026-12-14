@@ -53512,6 +53512,30 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     socket.on('play_salt_grappler_grab', onSaltGrapplerGrab);
 
+    // ── Salt Shark: Flosse + Haimaul (Biss) · Salt Worm: Salzregen + Heilblitz (app-fx-98) ──
+    const saltZone = (z) => {
+      const sel = z.zoneSlot < 0
+        ? `[data-hero-zone][data-hero-owner="${ownerLbl(z.owner, myIdx)}"][data-hero-idx="${z.heroIdx}"]`
+        : `[data-support-zone][data-support-owner="${ownerLbl(z.owner, myIdx)}"][data-support-hero="${z.heroIdx}"][data-support-slot="${z.zoneSlot}"]`;
+      return { sel, el: document.querySelector(sel) };
+    };
+    const onSaltSharkBite = (d) => {
+      try {
+        if (!d || !window.ppFx98Biss || !d.to) return;
+        const to = saltZone(d.to), from = d.from ? saltZone(d.from) : null;
+        if (to.el) window.ppFx98Biss({ from: from && from.el ? from : null, to });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_salt_shark_bite', onSaltSharkBite);
+    const onSaltWormHeal = (d) => {
+      try {
+        if (!d || !window.ppFx98Salz || !d.to) return;
+        const to = saltZone(d.to);
+        if (to.el) window.ppFx98Salz({ to });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_salt_worm_heal', onSaltWormHeal);
+
     // ── Chaorc Interception: der Wurf (Als Vorgabe 26.9.) ──────────────
     // „Der geopferte Chaorc wird STATT DER GENERISCHEN SACRIFICE-ANIMATION
     //  auf das urspruengliche Ziel geworfen, klatscht dagegen, wird von
@@ -55339,6 +55363,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_reverse_prism', onReversePrism);
       socket.off('play_firework_cannon', onFireworkCannon);
       socket.off('play_salt_grappler_grab', onSaltGrapplerGrab);
+      socket.off('play_salt_shark_bite', onSaltSharkBite);
+      socket.off('play_salt_worm_heal', onSaltWormHeal);
       socket.off('play_chaorc_wurf', onChaorcWurf);
       socket.off('birthday_present_reveal_start', onBdayPresentStart);
       socket.off('birthday_present_pick_resolved', onBdayPresentResolved);
