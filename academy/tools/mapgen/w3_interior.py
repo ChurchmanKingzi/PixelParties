@@ -3107,9 +3107,12 @@ def rug(kind, col, size=1):
                         t += 1.0 if (x + y) % 2 else -1.0                           # tufts
                     if r2 > lim - 0.15:
                         t -= 0.5
-                    c = T(col, t, x, y)
+                    # round 8: the straw-coloured pelt read as a heap of hay on the bedroom floor - it is a cream hide with brown patches now
+                    c = T('cream' if col == 'thatch' else col, t, x, y)
                     if col == 'white' and ((x // 7) * 3 + (y // 6)) % 4 == 0 and r2 < 0.7:
                         c = T(SOOT, 2.5, x, y)
+                    if col == 'thatch' and (((x + 2) // 8) * 3 + ((y + 1) // 6)) % 3 == 0 and r2 < 0.8:
+                        c = T('wood', t, x, y)
             elif kind == 'mat':
                 if x < 1 or x > w - 2:
                     c = CR[2] if y % 2 else None

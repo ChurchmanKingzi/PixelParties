@@ -886,6 +886,8 @@ class Room:
                 return True
         return False
 
+    LOWMAX = 48   # (view) taller pieces are not drawn lower: they would stand in the floor
+
     def view(s, flip):
         """No piece hides a figure the game stands on one of the room's cells (data/room_cells.json; measured as
         verify_figures.py measures the built room, mirrored as the room will be). A piece standing in front of such a
@@ -928,44 +930,155 @@ class Room:
             who.sort(reverse=True)
             return vf.passes(*vf.shares(g)), [i for k, i in who if k]
 
+        def lower(idx, cx, cy):
+            """Round 8: a low piece that has to stay where it is (a counter, a duel table, a shop's shelf of goods) is drawn up to
+            half a cell lower, until the whole head of the figure behind it shows. Its cell stays the same."""
+            name, x, yb = s.objs[idx]
+            if s.SM[name][3] > s.LOWMAX:
+                return False
+            for d in range(1, 9):
+                s.objs[idx] = (name, x, yb + d)
+                if (hidden(cx, cy)[0] or idx not in hidden(cx, cy)[1]) and not s._clips(idx, flip):
+                    VIEWED.append((CUR['rid'], name, 'drawn %d px lower' % d, (cx, cy)))
+                    return True
+            s.objs[idx] = (name, x, yb)
+            return False
+
+        for round_ in range(2):                              # (twice: what moved for a later cell may stand before an earlier one)
+            for c in RESERVED.get(CUR['rid'], ()):
+                cx, cy = c[0], c[1]
+                for _ in range(6):
+                    ok, who = hidden(cx, cy)
+                    if ok or not who:
+                        break
+                    for idx in who:
+                        ent = next(e for e in s.stood if e[0] == idx)
+                        name, x, yb = s.objs[idx]
+                        cs, solid = ent[1], ent[2]
+                        if set(cs) & s.fixed:
+                            if lower(idx, cx, cy):
+                                break
+                            continue
+                        was = (name, x, yb, cs, solid, set(c_ for c_ in cs if c_ in s.B), {c_: s.top[c_] for c_ in cs if c_ in s.top})
+                        tx, ty = min(c_[0] for c_ in cs) + (max(1, s.SM[name][4]) - 1) // 2, max(c_[1] for c_ in cs)
+                        s._drop({idx})
+                        strict, s.strict = s.strict, False
+                        moved = False
+                        spots_ = [(tx, ty + 1), (tx, cy - 1)]      # a row nearer; else behind the figure, who then stands before it
+                        if len(cs) <= 2 and CUR.get('kind') != 'bungalow':   # (round 8) a small piece: any free place up to three cells off
+                            spots_ += sorted(((fx_, fy_) for fx_, fy_ in s.F if (fx_, fy_) not in spots_ and abs(fx_ - tx) + abs(fy_ - ty) <= 3), key=lambda c_: (abs(c_[0] - tx) + abs(c_[1] - ty), c_))
+                        if CUR.get('kind') == 'bungalow':          # the residents' things are never taken out: any free place in the room will do
+                            spots_ += sorted(((fx_, fy_) for fx_, fy_ in s.F if (fx_, fy_) not in spots_), key=lambda c_: (abs(c_[0] - tx) + abs(c_[1] - ty), c_))
+                        if len(cs) >= 3 and sum(1 for o_ in s.objs if o_[0] == name) >= 2 and CUR.get('kind') != 'bungalow':
+                            spots_ = []                            # one of several rows of seats: moved, it would stand in the next row - it goes
+                        for nx_, ny in spots_:
+                            moved = s.put(name, nx_, ny, solid=solid, loose=True)
+                            if moved and (len(s.objs) - 1 in hidden(cx, cy)[1] or len(s._reach(set())) != len(s.F) - len(s.B) or s._clips(len(s.objs) - 1, flip)):   # it hides the figure from there as well, shuts floor off or stands in another piece
+                                s._drop({len(s.objs) - 1})
+                                moved = False
+                            if moved:
+                                break
+                        s.strict = strict
+                        many = sum(1 for o_ in s.objs if o_[0] == name) >= (2 if len(cs) >= 3 else 3)          # (round 8) one of a row of the same pieces may go
+                        if moved or (CUR.get('kind') != 'bungalow' and (_VIEW_DROP.search(name) or many or (len(cs) <= 2 and CUR.get('kind') in __import__('rooms2').KINDS))):   # in a house of the island a table gives way as well
+                            VIEWED.append((CUR['rid'], name, 'moved' if moved else 'taken out', (cx, cy)))
+                            break
+                        s.objs.append((name, x, yb))             # a piece the room is known by: it stays; the cell has to move
+                        s.stood.append([len(s.objs) - 1, cs, solid])
+                        s.used.update(cs)
+                        s.O.update(cs)
+                        s.B.update(was[5])
+                        s.top.update(was[6])
+                        if lower(len(s.objs) - 1, cx, cy):
+                            break
+                    else:
+                        break
+                else:
+                    ok, who = hidden(cx, cy)                     # moved about and still hidden: what hides it now is drawn lower
+                    for idx in ([] if ok else who):
+                        if lower(idx, cx, cy):
+                            break
+        # round 8, last: a cell still hidden after all that - what hides it is drawn lower; one of a row of the same pieces goes
         for c in RESERVED.get(CUR['rid'], ()):
             cx, cy = c[0], c[1]
-            for _ in range(6):
+            for _ in range(4):
                 ok, who = hidden(cx, cy)
                 if ok or not who:
                     break
                 for idx in who:
-                    ent = next(e for e in s.stood if e[0] == idx)
-                    name, x, yb = s.objs[idx]
-                    cs, solid = ent[1], ent[2]
-                    if set(cs) & s.fixed:
-                        continue
-                    was = (name, x, yb, cs, solid, set(c_ for c_ in cs if c_ in s.B), {c_: s.top[c_] for c_ in cs if c_ in s.top})
-                    tx, ty = min(c_[0] for c_ in cs) + (max(1, s.SM[name][4]) - 1) // 2, max(c_[1] for c_ in cs)
-                    s._drop({idx})
-                    strict, s.strict = s.strict, False
-                    moved = False
-                    spots_ = [(tx, ty + 1), (tx, cy - 1)]      # a row nearer; else behind the figure, who then stands before it
-                    if CUR.get('kind') == 'bungalow':          # the residents' things are never taken out: any free place in the room will do
-                        spots_ += sorted(((fx_, fy_) for fx_, fy_ in s.F if (fx_, fy_) not in spots_), key=lambda c_: (abs(c_[0] - tx) + abs(c_[1] - ty), c_))
-                    for nx_, ny in spots_:
-                        moved = s.put(name, nx_, ny, solid=solid, loose=True)
-                        if moved and (len(s.objs) - 1 in hidden(cx, cy)[1] or len(s._reach(set())) != len(s.F) - len(s.B) or s._clips(len(s.objs) - 1, flip)):   # it hides the figure from there as well, shuts floor off or stands in another piece
-                            s._drop({len(s.objs) - 1})
-                            moved = False
-                        if moved:
-                            break
-                    s.strict = strict
-                    if moved or (CUR.get('kind') != 'bungalow' and (_VIEW_DROP.search(name) or (len(cs) <= 2 and CUR.get('kind') in __import__('rooms2').KINDS))):   # in a house of the island a table gives way as well
-                        VIEWED.append((CUR['rid'], name, 'moved' if moved else 'taken out', (cx, cy)))
+                    name = s.objs[idx][0]
+                    cs = next(e for e in s.stood if e[0] == idx)[1]
+                    if lower(idx, cx, cy):
                         break
-                    s.objs.append((name, x, yb))             # a piece the room is known by: it stays; the cell has to move
-                    s.stood.append([len(s.objs) - 1, cs, solid])
-                    s.used.update(cs)
-                    s.O.update(cs)
-                    s.B.update(was[5])
-                    s.top.update(was[6])
+                    if sum(1 for o_ in s.objs if o_[0] == name) >= 3 and not (set(cs) & s.fixed) and CUR.get('kind') != 'bungalow':
+                        s._drop({idx})
+                        VIEWED.append((CUR['rid'], name, 'taken out (one of a row)', (cx, cy)))
+                        break
                 else:
+                    VIEWED.append((CUR['rid'], s.objs[who[0]][0], 'LEFT in front', (cx, cy)))
+                    if _os.environ.get('ROOMVIEW_DEBUG'):
+                        print('room view left:', CUR['rid'], (cx, cy), [(s.objs[i_], s.SM[s.objs[i_][0]][2:6], bool(set(next(e for e in s.stood if e[0] == i_)[1]) & s.fixed)) for i_ in who])
+                    break
+
+    def under(s):
+        """Round 8: no piece rises over the upper edge of the wall it stands against (verify_clip 'top': above the wall's
+        face is its cap and the black outside). A piece a few pixels too tall is drawn that much lower - it stands a hand
+        off the wall; its cell stays the same. Taller ones are a fault of the sprite (w6_home: pipes, towers)."""
+        if _ALPHA is None:
+            return
+        for idx, cs, solid in s.stood:
+            name, x, yb = s.objs[idx]
+            m = s.SM[name]
+            if m[6] or _re.search(r'hang_|win_|^i_painting|^i_notice', name):
+                continue
+            lim = None
+            for cx, cy in cs:
+                y = cy
+                while (cx, y) in s.F:
+                    y -= 1
+                if y == cy or (cx, y - 1) in s.F or (cx, y - 2) in s.F:      # (a wall with a face of two rows: y - 1, y)
+                    continue
+                lim = (y - 1) * 16 if lim is None else max(lim, (y - 1) * 16)
+            if lim is None:
+                continue
+            a = _ALPHA[m[1]:m[1] + m[3], m[0]:m[0] + m[2]]
+            rows = a.any(axis=1)
+            blank = int(rows.argmax()) if rows.any() else 0
+            over = lim - (yb - m[3] + blank)
+            if 0 < over <= 10:
+                s.objs[idx] = (name, x, yb + over)
+
+    def seat_round(s, flip):
+        """Round 8: a round table never stands without a seat (verify_clip 'bare'). One the rules above left alone gets a
+        stool of its wood before it, else beside or behind it - where that is free floor, closes no way and clips nothing.
+        Where there is no room for a seat the table goes (unless the game uses its cells)."""
+        import verify_clip as vc
+        again = True
+        while again:
+            again = False
+            for idx, cs, solid in list(s.stood):
+                name = s.objs[idx][0]
+                if not vc.ROUND.search(name):
+                    continue
+                near = set((c[0] + dx, c[1] + dy) for c in cs for dx in (-1, 0, 1) for dy in (-1, 0, 1)) - set(cs)
+                if any(vc.SEAT.search(s.objs[i][0]) and set(c_) & near for i, c_, _s in s.stood):
+                    continue
+                wood = name.rsplit('_', 1)[-1]
+                stool = next((n for n in ('i_ystool_' + wood, 'i_ystool_wood', 'i_stool') if n in s.SM), None)
+                tx, ty = min(c[0] for c in cs), max(c[1] for c in cs)
+                x1 = max(c[0] for c in cs)
+                done = False
+                for nx_, ny in ((tx, ty + 1), (x1, ty + 1), (tx - 1, ty), (x1 + 1, ty), (tx, ty - 1), (x1, ty - 1)) if stool else ():
+                    if (nx_, ny) not in s.F or (nx_, ny) in s.used or not s.put(stool, nx_, ny, solid=False, loose=True):
+                        continue
+                    if len(s._reach(set())) != len(s.F) - len(s.B) or s._clips(len(s.objs) - 1, flip) or not vc.SEAT.search(s.objs[-1][0]):
+                        s._drop({len(s.objs) - 1})
+                        continue
+                    done = True
+                    break
+                if not done and not (set(cs) & s.fixed) and not (near & s.resv):
+                    s._drop({idx})
+                    again = True
                     break
 
     def lone_out(s, flip):
@@ -1247,10 +1360,12 @@ class Room:
             lonely()
         s.unclip(flip)
         s.view(flip)
+        s.under()
         s.unclip(flip, move=False)
         if getattr(s, 'lonely', False):                      # ... nor one whose table has just been taken out
             lonely()
         s.lone_out(flip)
+        s.seat_round(flip)
         if CUR.get('kind') == 'bungalow':                    # every resident keeps a footlocker: one the rules above took out (it stood in the
             beds = sum(1 for o in s.objs if BED_.search(o[0]))   # way, or against a bed) comes back on the nearest free floor where it clips nothing
             have = sum(1 for o in s.objs if o[0] == s.nm('i_chest'))
@@ -1710,10 +1825,11 @@ def build_room(kind, name, SM, D, seed=0, rid=None):
             R.putl('i_table', x, 7)
         R.put(R.v('i_table', 'e'), 7, 9)
         R.put(R.v('i_table', 'w'), 12, 9)
-        R.seat('i_chair', [(x, 6) for x in range(8, 12)])
-        R.seat('i_chair', [(6, 8), (6, 9)], 'e')
-        R.seat('i_chair', [(13, 8), (13, 9)], 'w')
-        R.seat('i_chair', [(x, 11) for x in (4, 5, 6, 7, 11, 12, 13, 14)], 'n')
+        # round 8: fewer chairs - four behind the table, two a side and eight before it stood in one another
+        R.seat('i_chair', [(8, 6), (10, 6)])
+        R.seat('i_chair', [(6, 9)], 'e')
+        R.seat('i_chair', [(13, 9)], 'w')
+        R.seat('i_chair', [(x, 11) for x in (4, 6, 13, 15)], 'n')
         R.put('i_plant', 1, 12)
         R.put('i_plant', 17, 12)
     elif kind == 'offices':

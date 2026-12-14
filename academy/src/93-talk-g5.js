@@ -101,7 +101,7 @@ SCHED("shirin", [
 ]);
 SCHED("imara", [
   ["fair", "quad", ["campus_core", 39, 27], FAIR],
-  ["bank", "main_street", ["town_north", 28, 20], AND(ON(5), H(10, 13))],
+  ["bank", "main_street", ["town_north", 28, 19], AND(ON(5), H(10, 13))],
 ]);
 SCHED("thandi", [
   ["fair", "quad", ["campus_core", 41, 24], FAIR],

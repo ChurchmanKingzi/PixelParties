@@ -753,7 +753,7 @@ def old_lanes(c):
     # R3: south of it, around the well court
     c.seq(39, 3, ('o4_row_a', [43, 44, 14, 45, 46]), 4, ('o4_kate', [47]), 8, ('o4_kate', [48]), ('o4_tall', [49]), 6, ('o4_row_c', [51, 52, 53]), 3, ('y', 40), ('o4_row_e', [54, 55, 56, 57]))
     # R4: the last row, where the backs of the next quarter's houses stood
-    c.seq(49, 1, ('o4_row_d', [58, 59, 60, 61]), 3, ('o4_row_b', [31, 10, 32]), ('o4_tall', [50]), 14, ('o4_row_e', [9, 28, 29, 30]), 3, ('o4_tall', [27]), ('o4_row_d', [39, 12, 40, 41]))
+    c.seq(49, 1, ('o4_row_d', [58, 59, 60, 61]), 3, ('o4_row_b', [31, 10, 32]), ('o4_tall', [50]), 14, ('o4_row_e', [9, 28, 29, 30]), 3, ('o4_tall', [27]), ('y', 50), ('o4_row_d', [39, 12, 40, 41]))   # (a row lower: its roof stood over the head of whoever steps out of the door behind it)
     # the well court
     c.pave('pv_fan', 23, 31, 30, 38)
     c.bld('o4_well', 26, 35, yard=0)
@@ -778,15 +778,14 @@ def old_lanes(c):
         c.prop('bollard', x, 12)
     c.prop('anchor', 22, 13)
     c.spot('sea_wall', 27, 13)
-    c.sign(1, 28, 13)
+    c.sign(1, 24, 13)
     for x, y in ((12, 17), (8, 41)):                                           # (the two behind roofs are gone)
         c.prop('clothesline', x, y, block=False)
     c.spot('washing_lane', 13, 18)
     c.spot('back_lane', 44, 17)
     c.sign(0, 34, 31)
-    for x0, y0 in ((44, 18), (31, 28), (50, 29)):                              # short flights where a lane drops
-        c.tile('rws_lo', x0, y0); c.tile('rws_ro', x0 + 1, y0)
-        c.keep(x0 - 1, y0 - 1, x0 + 2, y0 + 1)                                 # (and nothing beside them leans into them)
+    # (round 8: the three short flights 'where a lane drops' are gone - step tiles in the middle of the cobbles, with no wall
+    # and no drop beside them, read as a fault. A flight stands only in a wall or a bank: verify_clip `flight`.)
     for x, y in ((40, 32), (20, 29), (60, 31), (34, 44), (10, 18), (52, 20), (53, 44), (30, 51), (62, 51)):
         c.prop('lamp', x, y)
     # gardens in the gaps of the rows and behind them, trees on the greens
@@ -857,7 +856,7 @@ def market(c):
     c.prop('p4_kiosk', 54, 27); c.prop('p4_kiosk', 24, 24)
     for x, y, col in ((32, 31, 'red'), (35, 32, 'blue'), (32, 34, 'leaf'), (60, 38, 'red'), (63, 38, 'blue'), (31, 9, 'leaf'), (61, 9, 'red'), (23, 21, 'blue')):
         c.prop('p4_cafe_' + col, x, y)
-    for x in (22, 46, 55):                                  # none at 31: it stood in the notice board
+    for x in (28, 37, 55):                                  # none at 31: it stood in the notice board; three cells clear of every door of the row (verify_clip porch)
         c.prop('flagpole', x, 20)
     for x, y in ((14, 21), (33, 21), (41, 21), (56, 21), (14, 38), (26, 38), (36, 38), (46, 38), (56, 38), (9, 29), (5, 21), (64, 21), (20, 9), (50, 9), (10, 49), (55, 49)):
         c.prop('lamp', x, y)
@@ -898,15 +897,18 @@ def terraces(c):
     for x in (17, 30, 47):                                                     # from the upper steps down to the road
         B(x, 20, x, 26); B(x, 20, x + 1, 21)                                   # (a landing as wide as the flight at its foot)
     for x in (5, 22, 40, 53):                                                  # from the lower steps down to the beach walk
-        B(x, 31, x, 37); B(x, 31, x + (x != 5), 32)                          # (the first flight is one cell wide: a house stands by it)
+        B(x, 31, x, 37); B(x - (x == 5), 31, x + (x != 5), 32)                 # (the first flight lies a cell to the west: a house stands by it)
     c.fill('sand', 0, 39, 69, 52)
     # the top terrace: the tall houses, the sea behind them
     c.seq(15, 2, ('t4_tower', [0]), 1, ('y', 14), ('t4_step', [13, 1, 14]), 1, ('y', 15), ('t4_cube_b', [2]), 2, ('t4_cube_a', [15]), 3, ('y', 14), ('t4_villa', [7]), 1, ('y', 15), ('t4_tower', [3]),
           ('t4_step2', [16, 4, 17]), 3, ('y', 14), ('t4_cube_c', [5]))
-    c.rwall(18, 0, 57, steps=(17, 18, 30, 31, 47, 48))
+    # round 8: both walls run from the west edge to the sea in the east. They used to stop in the grass, and one walked round
+    # their ends - a wall that holds a terrace has no end one can walk round. The green towards the point keeps a flight.
+    c.rwall(18, 0, 69, steps=(17, 18, 30, 31, 47, 48, 60, 61))
     c.seq(25, 4, ('t4_cube_c', [6]), 2, ('t4_cube_a', [8]), ('t4_cube_b', [18]), 3, ('t4_villa', [9]), 2, ('t4_cube_a', [19]), 5, ('t4_cube_b', [10]), ('t4_cube_c', [20]), 3, ('t4_cube_a', [21]), 2,
           ('t4_villa', [22]))
-    c.rwall(29, 3, 57, steps=(5, 22, 23, 40, 41, 53, 54))
+    c.rwall(30, 0, 2)                                                    # (the road in from the west is a cell wider: the wall steps round it)
+    c.rwall(29, 3, 69, steps=(4, 5, 22, 23, 40, 41, 53, 54))             # (the first flight was one cell wide, with the signpost on it)
     c.seq(36, 1, ('t4_cube_a', [11]), 2, ('y', 35), ('t4_villa', [23]), 3, ('y', 36), ('t4_cube_a', [12]), ('t4_cube_a', [24]), 6, ('y', 35), ('t4_villa', [25]), 2, ('y', 36), ('t4_cube_a', [26]),
           ('t4_cube_a', [27]), 9, ('y', 35), ('t4_villa', [28]), 2, ('y', 36), ('t4_cube_a', [29]))
     # the belvedere at the end of the top terrace
@@ -921,11 +923,11 @@ def terraces(c):
     c.prop('clothesline', 25, 26, block=False); c.spot('washing_line', 26, 27)
     c.prop('clothesline', 20, 16, block=False)             # the line at (45, 37) hung in the roof of the beach pavilion
     c.prop('pump', 8, 26)
-    c.sign(0, 4, 29)
+    c.sign(0, 1, 24)                                        # at the head of the first flight, on the green beside the road
     # gardens in the gaps and on the green towards the point, trees between the houses
-    garden(c, 59, 21, 63, 23, 'crop_vine'); garden(c, 60, 32, 63, 34, 'crop_cabbage'); garden(c, 11, 32, 13, 33, 'crop_cabbage'); garden(c, 23, 32, 25, 34, ('crop_vine', 'crop_cabbage'))
+    garden(c, 59, 22, 63, 24, 'crop_vine'); garden(c, 60, 32, 63, 34, 'crop_cabbage'); garden(c, 11, 32, 13, 33, 'crop_cabbage'); garden(c, 23, 32, 25, 34, ('crop_vine', 'crop_cabbage'))
     garden(c, 42, 21, 45, 22, 'crop_cabbage'); garden(c, 20, 11, 22, 12, 'crop_vine')
-    trees(c, ((1, 12), (10, 10), (21, 15), (28, 12), (40, 12), (41, 15), (48, 12), (49, 15), (60, 19), (62, 26), (65, 22), (59, 28), (61, 30), (64, 36), (59, 36), (8, 22), (16, 22), (24, 21), (32, 22),
+    trees(c, ((1, 12), (10, 10), (21, 15), (28, 12), (40, 12), (41, 15), (48, 12), (49, 15), (62, 27), (65, 23), (59, 27), (64, 36), (59, 36), (8, 22), (16, 22), (24, 21), (32, 22),
               (54, 22), (56, 25), (12, 35), (20, 33), (31, 33), (37, 34), (46, 33), (54, 35), (58, 33), (66, 30), (1, 21), (1, 33), (33, 12), (12, 12), (57, 22), (36, 37), (21, 37)),
           names=('palm0', 'tree0', 'p4_lime', 'fruit', 'palm1', 'tree1'))
     trees(c, ((9, 16), (22, 16), (40, 16), (10, 26), (33, 26), (48, 26), (13, 37), (31, 37), (54, 37)), names=('p4_lemon',))
@@ -964,7 +966,7 @@ def church_hill(c):
     c.prop('p4_cypress', 33, 22); c.prop('p4_cypress', 47, 22)
     c.seq(21, 51, ('c4_parsonage', [5]))
     c.line('hedge', 49, 23, 57, 23, skip=(53,))
-    c.line('hedge', 57, 14, 57, 22)
+    # (round 8: no hedge up the east side - the column ran through the picture of the parsonage and past its roof)
     G(53, 22, 53, 25)
     # the walled churchyard
     c.fill('meadow', 5, 13, 30, 24)
@@ -1036,7 +1038,7 @@ def church_hill(c):
         c.prop('lamp', x, y)
     c.strew(('tree0', 'tree1', 'bigtree0', 'bush', 'bush_f', 'fruit', 'pine', 'hedge', 'tree0', 'bigtree1'), 0, 12, W - 1, H - 1, 70, seed=2, on=['grass'])
     c.strew(('flowers_white', 'flowers_yellow', 'tallgrass', 'tuft0', 'tuft1', 'flowers_purple'), 0, 12, W - 1, H - 1, 120, seed=6, on=['grass', 'meadow'])
-    c.strew(('bench', 'planter_white', 'pot', 'st_bicycle_leaf', 'pump'), 0, 12, W - 1, H - 1, 12, seed=7, on=['gravel'], wall=True)
+    c.strew(('bench', 'planter_white', 'pot', 'st_bicycle_leaf', 'planter_white'), 0, 12, W - 1, H - 1, 12, seed=7, on=['gravel'], wall=True)
 
 
 def shipyard(c):
@@ -1150,7 +1152,7 @@ def fishers_row(c):
     # stilt houses on the north beach
     c.seq(20, 1, ('f4_stilt_a', [0]), 2, ('f4_stilt_c', [6]), 5, ('f4_stilt_b', [1]), 2, ('f4_stilt_d', [7]), 9, ('f4_stilt_e', [8]), 1, ('f4_stilt_a', [9]), 2, ('f4_stilt_c', [10]), 3,
           ('f4_smoke', [4]), 5, ('f4_stilt_b', [11]))
-    c.seq(14, 35, ('f4_stilt_a', [5]))                         # clear of the tall house in the row below (verify_clip: front)
+    c.seq(20, 26, ('f4_stilt_a', [5]))                         # (round 8: it stood behind the row, its steps ending on the roof of the hut below; now in the row's gap)
     c.spot('smokehouse_door', c.doors[4][0], c.doors[4][1])
     c.prop('fishrack', 50, 22); c.prop('fishrack', 59, 22); c.spot('drying_racks', 52, 22)
     # huts and sheds on the south beach

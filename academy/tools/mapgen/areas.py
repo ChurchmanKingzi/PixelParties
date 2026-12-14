@@ -1290,6 +1290,7 @@ def build_area(A0, SM, D, places_pub):
                 elif WF['cliff'][y][x] and 0 <= f_ < 2.3 and hv < 0.4 and not path[y][x] and fits('rock', x, y):
                     put(('rock_big', 'rock2', 'rock', 'rock3', 'rock_moss')[int(hv * 5000) % 5], x, y)
     # ── 5c. outcrops: raised ground with rock walls on all eight sides, in dead corners away from the trails
+    OUTCROPS = []
     rr = random.Random(idx * 131 + 7)
     nm = {'ash': 7, 'coast': 5, 'jungle': 4, 'grove': 3}.get(theme, 2)
     tries = 0
@@ -1302,10 +1303,14 @@ def build_area(A0, SM, D, places_pub):
             continue
         nm -= 1
         topt = TI['rock'] if theme in ('ash', 'coast') else TI['meadow']
+        oc_ = {'box': (x0_ - 1, y0_ - 1, x0_ + w_, y0_ + h_ + 3), 'n0': len(objs),      # (round 8, see deepen: an outcrop a deepened house grows over goes again)
+               'was': {(x, y): (terr[y][x], deco[y][x], block[y][x], keep[y][x]) for y in range(y0_ - 1, y0_ + h_ + 4) for x in range(x0_ - 1, x0_ + w_ + 1) if inb(x, y)}}
         mesa(x0_, y0_, w_, h_, d_, topt)
         for _ in range(rr.randint(1, 3) if topt != TI['rock'] else 0):
             ox_, oy_ = x0_ + rr.randint(min(d_ + 1, w_ // 2), max(w_ - d_ - 2, w_ // 2)), y0_ + rr.randint(1, h_ - 2)
             objs.append((rr.choice(('rock_big', 'pine', 'rock', 'bush') if topt == TI['rock'] else ('tree0', 'bush', 'tree1', 'rock_big', 'bush_f')), ox_ * 16 + 8, oy_ * 16 + 16))
+        oc_['objs'] = list(objs[oc_['n0']:])
+        OUTCROPS.append(oc_)
 
     # ── 6. woods with a natural outline: a forest of uneven depth along every land edge, and in the wild areas
     #       everything away from the trails is dense forest, so the trails become real paths between the trees
@@ -1864,6 +1869,26 @@ def build_area(A0, SM, D, places_pub):
                 objs[:] = [(now_ if o == was_ else o) for o in objs if id(o) not in gone]
                 break
             DEEP.append((A['id'], name, tx, ty, full, first, tried))
+        # round 8: an outcrop was set into a dead corner of the map as first laid out. A house that has grown deeper since
+        # may paint its roof over the outcrop's wall (the plateau ran into the roof). Such an outcrop is taken back: the
+        # ground as it was, its tree and stones gone.
+        for oc_ in OUTCROPS:
+            bx0, by0, bx1, by1 = oc_['box']
+            hit = False
+            for o in objs:
+                m_ = SM[o[0]]
+                if m_[4] >= 3 and m_[3] >= 80 and not m_[6] and (m_[7] or m_[9] is not None) and o[2] > by1 * 16:   # a house standing before it
+                    px0, py0 = o[1] - m_[8], o[2] - m_[3]
+                    if px0 + 16 < bx1 * 16 and px0 + m_[2] - 16 > (bx0 + 1) * 16 and py0 + 16 < by1 * 16:
+                        hit = True
+                        break
+            if hit:
+                for (x, y), v in oc_['was'].items():
+                    terr[y][x], deco[y][x], block[y][x], keep[y][x] = v
+                gone_ = set(oc_['objs'])
+                objs[:] = [o for o in objs if o not in gone_]
+                print('outcrop under a house taken back:', A['id'], oc_['box'])
+        del OUTCROPS[:]
     M_ = {'id': A['id'], 'name': A['name'], 'grid': A['grid'], 'w': W, 'h': H, 'terr': terr, 'deco': deco, 'block': block, 'objs': objs, 'places': places, 'exits': exits,
             'spots': spots_out, 'signs': signs_out, 'jetty': A.get('_jetty'), 'doors': [(nm_, None) + door_of(nm_, x, y) for nm_, x, y in auto_doors] + [(it[0], it[3] if len(it) > 3 else None) + (door_of(it[0], it[1], it[2]) if it[0] not in special else (it[1], it[2] + 1, 0, -1, it[1] * 16 + 8, it[2] * 16 + 16)) for it in A['items'] if SM[it[0]][7]]}
     if wide:

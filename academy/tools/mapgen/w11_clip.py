@@ -20,7 +20,7 @@ import w10_walk as w10
 T = 16
 LEFT = []                                                    # (map, kind, thing, thing): what unclip could not part, all maps of this run
 NATURE = ('bush', 'fern', 'flowers_', 'tallgrass', 'junglegrass', 'mushrooms', 'tuft', 'reeds', 'lily', 'rock', 'basalt', 'shard', 'lava_rock', 'boulder', 'stump', 'log')
-MOVES = ('parasol_', 'torch', 'bollard', 'p4_wagon')                                       # set by a layout, yet free to move a cell: a parasol stands where there is room for its foot
+MOVES = ('parasol_', 'torch', 'bollard', 'p4_wagon', 'rim_car', 'rim_van', 'rim_truck', 'rim_skip', 'rim_bin', 'rim_boat')   # (round 8: a parked car or a skip is no wall - it moves out of a doorway or from behind a roof)                                       # set by a layout, yet free to move a cell: a parasol stands where there is room for its foot
 
 
 def ponds(mp, SP):
@@ -57,6 +57,7 @@ def unclip(mp, points=(), late=False):
     SM = mp.SM
     pts = set(tuple(c) for c in points)
     zones = w10._door_zones(mp)
+    PZ, PB = vc.porch([(d[2], d[3], d[4], d[5]) for d in mp.M.get('doors') or ()])   # the cells before every door and beside them (verify_clip `porch`)
     builds = [o for o in mp.objs if mp.is_build(o) and SM[o[0]][2] >= 48]
     key = lambda o: (o[2], o[1])
     rim = lambda o: min(o[1] // T, (o[2] - 1) // T, mp.w - 1 - o[1] // T, mp.h - 1 - (o[2] - 1) // T) <= 1
@@ -103,7 +104,7 @@ def unclip(mp, points=(), late=False):
         sp = SP(o[0])
         if sp is None or sp['build'] or sp['wallish'] or (sp['plant'] and sp['up']):
             return False
-        return w10._in_zone(mp, o, zones)
+        return w10._in_zone(mp, o, zones) or bool(vc.at_porch(sp, o, PZ, PB))
 
     def gone(o):
         cs = mp.take(o)
@@ -123,7 +124,7 @@ def unclip(mp, points=(), late=False):
             if not all(mp.free(cx, cy) and (cx, cy) not in mp.keep and (cx, cy) not in pts and (cx, cy) not in mp.reserved and mp.deco[cy][cx] not in mp.stairs and (cx, cy) not in nostair
                        and min(cx, cy, mp.w - 1 - cx, mp.h - 1 - cy) > 1 for cx, cy in cs):
                 continue
-            if w10._in_zone(mp, cand, zones) or w10._hidden_share(mp, cand, builds) > 0.05 or w10._hides(mp, cand):
+            if w10._in_zone(mp, cand, zones) or vc.at_porch(SP(name), cand, PZ, PB) or w10._hidden_share(mp, cand, builds) > 0.05 or w10._hides(mp, cand):
                 continue
             if hits(cand) or (nostair and vc.on_stairs(SP(name), cand, *vc.stair_cells(mp.deco, mp.stairs, [o_ for o_ in mp.objs if o_[0].startswith('ter_steps')], SM))):
                 continue
@@ -238,6 +239,47 @@ def unclip(mp, points=(), late=False):
                 LEFT.append((mp.M.get('id'), b_[1], b_[2], b_[3], b_[4]))
                 n['left'] += 1
             break
+    # no single piece of hedge or fence is left standing (verify_clip `stub`): thinning a run for a door, a path or a figure's
+    # cell leaves ends behind - a cube of hedge alone on a lawn reads as a fault
+    if not late:
+        for _ in range(4):
+            L = [o for o in mp.objs if SP(o[0]) is not None]
+            bad = vc.stubs(SP, {o[0]: o[0] for o in L}, mp.M.get('id'), {'w': mp.w, 'h': mp.h}, L)
+            did = False
+            for b_ in bad:
+                o = next((o for o in mp.objs if o[0] == b_[3] and (o[1], o[2]) == b_[7]), None)
+                if o is not None and tuple(o) not in mp.fixed:
+                    gone(o)
+                    did = True
+            if not did:
+                break
+    # nothing stands or lies on a beach towel (verify_clip `towel`, round 8): the towel is laid a cell or two aside on the same
+    # ground, clear of every thing and of the other towels - or it is taken in
+    for t in [o for o in mp.objs if vc.TOWEL.search(o[0])]:
+        if tuple(t) in mp.fixed:
+            continue
+        near = lambda c: [o for o in mp.objs if o is not t and abs(o[1] - c[1]) < 80 and abs(o[2] - c[2]) < 120]
+        dirty = lambda c: any(vc.on_towel(SP, c, o) for o in near(c) if SP(o[0]) is not None) or any(
+            vc.TOWEL.search(o[0]) and abs(o[1] - c[1]) < 20 and abs(o[2] - c[2]) < 32 for o in near(c))
+        if not any(vc.on_towel(SP, t, o) for o in near(t) if SP(o[0]) is not None):
+            continue
+        tx, ty = t[1] // T, (t[2] - 1) // T
+        g0 = mp.terr[ty][tx] if mp.inb(tx, ty) else None
+        mp.objs[:] = [p for p in mp.objs if p is not t]
+        for _, dx, dy in sorted((abs(dx) + abs(dy), dx, dy) for dx in range(-2, 3) for dy in range(-2, 3) if dx or dy):
+            x, y = tx + dx, ty + dy
+            if not mp.inb(x, y) or not mp.inb(x, y - 1) or mp.terr[y][x] != g0 or mp.terr[y - 1][x] != g0 or mp.block[y][x] or mp.block[y - 1][x] or mp.deco[y][x] or mp.deco[y - 1][x]:
+                continue
+            if (x, y) in mp.keep or (x, y - 1) in mp.keep or min(x, y, mp.w - 1 - x, mp.h - 1 - y) <= 1:
+                continue
+            cand = (t[0], t[1] + dx * T, t[2] + dy * T)
+            if dirty(cand):
+                continue
+            mp.objs.append(cand)
+            n['moved'] += 1
+            break
+        else:
+            n['gone'] += 1
     for a, b in sorted(stuck, key=str):
         if b is None or (a in [tuple(o) for o in mp.objs] and b in [tuple(o) for o in mp.objs]):
             LEFT.append((mp.M.get('id'), a, b, [(tuple(o) in mp.fixed, rim(o), kind(o), bool(set(mp.foot(o)) & pts)) for o in (a, b) if o]))

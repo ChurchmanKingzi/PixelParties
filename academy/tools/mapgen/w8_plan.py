@@ -234,17 +234,19 @@ def duel_tables(M, SM, keep=(), spots=()):
 # the lowest open to the south over a border of shrubs. The map is ten rows longer to the south for them (extend_south).
 TER_ROWS = 10
 #           wall: [(row, x from, x to), ...] sections west to east            its flights of steps: [(x from, x to), ...]
-WALLS = [([(42, 42, 66)], [(54, 59)]),
+# Round 8: nothing stands in the row right above a wall - the wall's picture rises ten pixels over its row and was painted
+# over the feet of tables, stools, players and onlookers (verify_clip `crest`). The top wall starts east of the statue.
+WALLS = [([(42, 44, 66)], [(54, 59)]),
          ([(49, 35, 46), (48, 47, 59), (49, 60, 68)], [(39, 41), (55, 59)]),
          ([(54, 36, 43), (55, 44, 60), (54, 61, 68)], [(50, 53), (61, 63)])]
 TER = dict(court=(53, 43, 63, 47), x0=34, x1=68, top=42)
 #          table (left cell, front row, free for the player?)
-TABLES = [(44, 44, 0), (49, 47, 1), (64, 44, 0), (65, 47, 0),
-          (35, 52, 0), (43, 52, 1), (55, 53, 0), (60, 51, 0), (65, 53, 0),
+TABLES = [(44, 44, 0), (49, 46, 1), (64, 44, 0), (65, 47, 0),
+          (35, 52, 0), (43, 52, 1), (55, 53, 0), (60, 51, 0),
           (36, 57, 0), (41, 60, 0), (46, 58, 0), (52, 60, 1), (57, 58, 0), (63, 57, 1), (64, 60, 0)]
-SHADES = [('parasol_red', 50, 45), ('parasol_blue', 45, 50), ('parasol_teal', 61, 49), ('parasol_yellow', 48, 56), ('parasol_red', 65, 55)]
-FANS = [('duel_fan_3', 45, 45), ('duel_fan_3', 67, 45), ('duel_fan_4', 36, 53), ('duel_fan_1', 57, 51), ('duel_fan_2', 59, 56), ('duel_fan_4', 42, 61),
-        ('duel_fan_1', 38, 55), ('duel_fan_3', 66, 61)]
+SHADES = [('parasol_red', 50, 44), ('parasol_blue', 45, 50), ('parasol_teal', 66, 52), ('parasol_yellow', 48, 56), ('parasol_red', 65, 55)]
+FANS = [('duel_fan_3', 45, 45), ('duel_fan_3', 67, 45), ('duel_fan_1', 57, 51), ('duel_fan_2', 58, 59), ('duel_fan_4', 42, 61),
+        ('duel_fan_1', 37, 58), ('duel_fan_3', 66, 61)]
 
 
 def extend_south(M, SM, n=TER_ROWS):
@@ -345,11 +347,11 @@ def terraces(M, SM, keep=()):
                                        ('planter_yellow', 49, 56), ('planter_yellow', 54, 56), ('bush', 43, 55), ('bed_yellow', 35, 50)]:
         if inz(x, y) and (x, y) not in walls and (x, y) not in stairs:
             Z.tryput(name, x, y)
-    for x, y in ((51, 45), (63, 43), (48, 43), (54, 50), (67, 50), (40, 56), (55, 56), (68, 58), (49, 61)):
+    for x, y in ((51, 45), (48, 43), (67, 50), (40, 56), (55, 56), (68, 58), (49, 61)):   # (none before the results board, none at the foot of a flight)
         if (x, y) not in walls and (x, y) not in stairs:
             Z.trylamp(x, y)
     for o in loose:                                           # the bench and the bicycle stand that stood here move to the edge of the court
-        for x, y in (((61, 47), (58, 43), (50, 44)) if o[0] == 'bench' else ((47, 41), (46, 41), (49, 41), (48, 40))):
+        for x, y in (((61, 47), (58, 44), (50, 44)) if o[0] == 'bench' else ((46, 39), (50, 39), (45, 40), (49, 40))):   # (the bicycle stand: clear of the wall's crest)
             if Z.tryput(o[0], x, y):
                 break
         else:
@@ -386,8 +388,8 @@ def pool(M, SM, keep=()):
     Z.objs.append(('pool_ladder', (wx0 + ww - 4) * T + 8, (wy0 + wh) * T + 8))
     Z.put('pool_tower', wx0 + ww + 1, wy0 + 3)                # the deep end
     Z.put('pool_guard', wx0 + 12, wy0 - 2)
-    Z.put('pool_ring', wx0 + ww + 1, wy0 - 1)
-    for i, x in enumerate((wx0 + 1, wx0 + 4, wx0 + 7, wx0 + 15, wx0 + 18)):
+    Z.put('pool_ring', wx0 - 1, wy0 - 2)                      # (round 8: it hung behind the diving tower; the fifth pennant stood in the tower too)
+    for i, x in enumerate((wx0 + 1, wx0 + 4, wx0 + 7, wx0 + 15)):
         Z.put('pool_flag_' + ('red', 'blue', 'yellow', 'teal', 'purple')[i], x, wy0 - 2)
     Z.put('pool_shower', dx1 - 1, wy0); Z.put('pool_shower', dx1, wy0)
     cols = ('blue', 'yellow', 'red', 'teal')
@@ -438,3 +440,30 @@ def arena_lawn(M, SM, skip=()):
             new.append(('lawn_tuft' if hsh % 3 else ('flowers_white', 'flowers_yellow')[hsh % 2], x * T + 8, y * T + T))
     objs[:0] = new                                            # under every other flat thing
     return len(lawn)
+
+
+# ───────────────────────── round 8: the harbour's lower quay ─────────────────────────
+# The cobbled quay above the beach lay empty. Dock things stand on it now, spaced: a crane, fish crates, buoys, nets along
+# its land side, bollards along the water side - the lane down its middle and the road to the jetty stay free. Set once the
+# map is laid out (export.py), so nothing else on the map shifts; a thing whose cells are taken or kept is left out.
+QUAY = {'harbour': (('crane', 17, 31), ('p4_fishcrates', 26, 31), ('p4_buoys', 29, 31), ('crate_ne', 32, 31), ('p4_nets', 42, 31), ('st_crates', 33, 33),
+                    ('bollard', 16, 34), ('bollard', 21, 34), ('bollard', 31, 34), ('bollard', 43, 34), ('bollard', 47, 34))}
+
+
+def quay(M, SM, keep):
+    out = []
+    for name, x, y in QUAY.get(M['id'], ()):
+        if name not in SM:
+            continue
+        fw = max(1, SM[name][4])
+        cs = [(x + i, y) for i in range(fw)]
+        if any(not (0 <= cx < M['w'] and 0 <= cy < M['h']) or M['block'][cy][cx] or M['deco'][cy][cx] or (cx, cy) in keep or M['terr'][cy][cx] != M['terr'][y][x] for cx, cy in cs):
+            out.append((name, x, y))
+            continue
+        if any((cx + dx, cy + dy) in keep for cx, cy in cs for dx, dy in ((0, 1), (0, -1))):
+            out.append((name, x, y))
+            continue
+        M['objs'].append((name, x * T + 8 * fw, (y + 1) * T))
+        for cx, cy in cs:
+            M['block'][cy][cx] = True
+    return out

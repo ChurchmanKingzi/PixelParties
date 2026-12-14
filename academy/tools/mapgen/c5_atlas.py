@@ -21,7 +21,6 @@ import c5_marks, c5_flags, c5_holo
 NAMES = set()
 ANIM = {}
 FOUNT = {}
-OLA_N = 8                                                     # pictures of one wave through a stretch of the crowd
 WIPE = []                                                     # pixels of the sheet that extend() clears (cloths lifted off their masts)
 
 
@@ -129,12 +128,7 @@ def collect(sheet, meta):
                 sticks = c5_flags.fan_sticks(crop)
                 assert 20 <= len(sticks) <= 40, 'the sticks of the crowd\'s flags were not found (%d)' % len(sticks)
                 anim[n] += [['flag', 'arena~fan_' + c, x, y - fan[c][2], fan[c][0], fan[c][1], c5_flags.FRAMES] for x, y, c in sticks]
-                # the crowd itself moves now and then: a wave runs through a stretch of the ranks (c5_flags.ola)
-                people = [(x + ox, y + oy) for x, y in w7_arena.people()]
-                for i, (bx, by, bw, bh) in enumerate(w7_arena.ola_boxes(8, 96, 28)):   # round 7: whole blocks of the ranks, not a patch of them
-                    st = c5_flags.ola(crop, people, bx + ox, by + oy, bw, bh, OLA_N)
-                    S.append(('%s~o%d' % (n, i), st, (0, 0), False, False))
-                    anim[n].insert(i, ['ola', '%s~o%d' % (n, i), bx + ox, by + oy, bw, bh, OLA_N, 40 + (i * 13) % 24])   # first in the list: flags and cloths are drawn over them
+                # (the wave that ran through the ranks is gone: at the size of the game it read as a fault in the picture)
     hs, ha = c5_holo.sprites()
     S += [(n, im, foot, False, False) for n, im, foot in hs]
     anim.update(ha)

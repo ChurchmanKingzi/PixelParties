@@ -557,23 +557,6 @@ def people():
     return list(PEOPLE)
 
 
-def ola_boxes(n=14, w=46, h=15):
-    """The stretches of the crowd that do the wave now and then (c5_flags.ola, map-anim.js): boxes (x, y, w, h) in the arena's
-    own picture, each full of spectators, spread round the bowl."""
-    P = people()
-    out = []
-    for i in range(400):
-        if len(out) >= n:
-            break
-        x, y = P[int(hsh(i, 3, 131) * len(P))]
-        bx, by = x - w // 2, y - h // 2
-        if any(abs(bx - ox) < w + 30 and abs(by - oy) < h + 14 for ox, oy, _, _ in out):
-            continue
-        if sum(1 for px_, py_ in P if bx + 3 <= px_ < bx + w - 3 and by + 3 <= py_ < by + h - 3) >= 9:
-            out.append((bx, by, w, h))
-    return out
-
-
 def cloths(cx=None, cy=None, rx=None, ry=None):
     """The cloths spread over the top rows of the stands (bowl() paints them: the striped banners of the fan blocks, the
     block flags of the blue ranks), each as the list of its pixels in the arena's own picture.

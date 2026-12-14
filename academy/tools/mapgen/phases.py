@@ -14,6 +14,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 PAL = ['day', 'day', 'day', 'dusk', 'night']
 EMIT = set(tuple(c) for k in ('lava', 'yellow') for c in RAMP[k]) | set(tuple(c) for c in RAMP['gold'][2:]) | {tuple(RAMP['orange'][3])}
 GLASS = [tuple(c) for c in RAMP['glass']]
+PLANKS = set(tuple(c) for c in RAMP['plank'])
 LIT = {'night': [(122, 90, 28), (220, 176, 64), (246, 220, 120), (255, 242, 176)], 'dusk': [None, None, (246, 200, 110), (255, 236, 170)]}
 import w7_arena as _w7a
 import c5_marks as _c5m
@@ -93,6 +94,8 @@ def shade(c, pal, soft=True, damp=False):
     else:
         blue = b - (r + min(r, g)) / 2.0 if damp else 0    # round 7: the night tint keeps most of the blue channel, so blue paint and
         r, g, b = r * 0.34 + 6, g * 0.42 + 12, b * 0.58 + 30   # cloth (awnings, blue roofs, parasols) stayed as loud as by day while
+        if not damp and c in PLANKS:                       # round 8: the ground's planks (jetties, boardwalks) sank to a grey darker
+            r, g, b = r * 1.3 + 8, g * 1.22 + 2, b * 1.12      # than the quay beside them and read as a black hole: they keep a warm rest
         if blue > 45:                                      # every other colour sank: a strongly blue or teal colour loses up to 36 % of
             k = min(1.0, (blue - 45) / 55.0)               # its blue and a little green - still blue, as dark as its neighbours
             g, b = g * (1 - 0.16 * k), b * (1 - 0.36 * k)
@@ -188,6 +191,49 @@ for p in range(5):
 g = Image.open(os.path.join(out, 'ground.png'))
 for pal in ('day', 'dusk', 'night'):
     recolour(g, pal).save(os.path.join(out, 'ground_%s.png' % pal))
+
+
+def soft_shade(gim, pal):
+    """Round 8: a cast shadow is a 1:1 dither of one dark colour. On grass it reads as shade; on light paving and sand it is
+    a hard checkerboard that flickers when the picture moves. The game paints the dither on a light ground tile in a darker
+    tone of that tile instead (engine.js draw: softShade) - same raster, a third of the contrast. -> {'t': [tone or 0 per
+    terrain], 'd': {deco index: tone or 0}}: a tone only for light tiles; a deco tile that covers its cell and is dark says 0.
+    The tones are colours of the palette (RAMP), at dusk their dusk colour."""
+    a = np.array(gim.convert('RGBA')).astype(np.float32)
+    Tt, COLS = W['tile'], W['cols']
+    ramp = sorted(set(tuple(c) for k in RAMP for c in RAMP[k]))
+    tones = np.array([shade(c, pal) for c in ramp], dtype=np.float32)
+
+    def tone(x0, y0):
+        t = a[y0:y0 + Tt, x0:x0 + Tt]
+        if t.shape[0] < Tt or t.shape[1] < Tt:
+            return None
+        op = t[:, :, 3] > 0
+        if op.mean() < 0.9:
+            return None                                       # it shows the ground under it: that ground decides
+        c = t[:, :, :3][op].mean(axis=0)
+        if 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] < SOFT_FROM:
+            return 0
+        want = c * SOFT_TONE
+        d = ((tones - want) ** 2 * np.array([0.3, 0.59, 0.11], dtype=np.float32)).sum(axis=1)
+        r, g_, b = tones[int(d.argmin())]
+        return '#%02x%02x%02x' % (int(r), int(g_), int(b))
+
+    out = {'t': [], 'd': {}}
+    for n in W['terrains']:
+        v = tone(16 * Tt, W['rows'][n][0] * Tt)
+        out['t'].append(v or 0)
+    rows_t = max(max(r) for r in W['rows'].values()) + 1
+    for k in range(rows_t * COLS, (a.shape[0] // Tt) * COLS):
+        v = tone((k % COLS) * Tt, (k // COLS) * Tt)
+        if v is not None:
+            out['d'][str(k)] = v
+    return out
+
+
+SOFT_FROM, SOFT_TONE = 150, 0.66      # a ground tile lighter than this is "light"; its shadow tone: so much of its mean colour
+W['softShade'] = [soft_shade(g, 'day'), soft_shade(Image.open(os.path.join(out, 'ground_dusk.png')), 'dusk')]
+print('soft shade: light terrains', [n for n, v in zip(W['terrains'], W['softShade'][0]['t']) if v], 'light deco tiles', sum(1 for v in W['softShade'][0]['d'].values() if v))
 W['ometaP'] = metas
 W['palOf'] = PAL
 W['sunshade'] = {v: list(shade(SUNSHADE, PAL[p])) for p, v in enumerate(['p0', 'p1', '', 'p3'])}   # colour of the cast shadows' dither per sheet version: sheets.py lifts them off the sprites

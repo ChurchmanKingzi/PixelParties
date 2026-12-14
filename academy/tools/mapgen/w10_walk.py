@@ -465,6 +465,26 @@ def figures(mp, terrains):
                     mp.block[y][x] = True
         mp.n['view'] += 1
 
+    def respot(cx, cy):
+        """Round 8: a named spot (not a cell a script names by its numbers) that a landmark or a table hides, and nothing may
+        move: the spot steps to the nearest open cell beside it where the whole figure shows. The game finds it by its name."""
+        sp = [s_ for s_ in getattr(mp, 'spots', ()) if (s_['x'], s_['y']) == (cx, cy)]
+        if not sp or (cx, cy) in getattr(mp, 'cells', ()):
+            return False
+        rch = mp.reach()
+        for d, x, y in sorted((abs(dx) + abs(dy) + (0.5 if dy < 0 else 0), cx + dx, cy + dy) for dx in (-2, -1, 0, 1, 2) for dy in (-1, 0, 1, 2)):
+            if (x, y) == (cx, cy) or not mp.inb(x, y) or mp.block[y][x] or mp.terr[y][x] < 2 or (x, y) in mp.figs or (x, y) not in rch:
+                continue
+            if fig_ok(*fig_hidden(mp, x, y)[:2]):
+                for s_ in sp:
+                    s_['x'], s_['y'] = x, y
+                mp.figs.discard((cx, cy)); mp.figs.add((x, y))
+                mp.keep.add((x, y))
+                mp.moved_spots.append((sp[0].get('id'), (cx, cy), (x, y)))
+                return True
+        return False
+
+    mp.moved_spots = []
     for cx, cy in sorted(mp.figs):
         if not mp.inb(cx, cy) or (cx, cy) in mp.reserved:
             continue
@@ -506,11 +526,13 @@ def figures(mp, terrains):
                 if _rehome(mp, o, zones, builds, 'view'):
                     break
             else:
-                mp.left.append((cx, cy, round(1 - a, 2), round(1 - u, 2), [o[0] for px, o in who[:3]]))
+                if not respot(cx, cy):
+                    mp.left.append((cx, cy, round(1 - a, 2), round(1 - u, 2), [o[0] for px, o in who[:3]]))
                 break
         else:
             a, u, who = fig_hidden(mp, cx, cy)
-            mp.left.append((cx, cy, round(1 - a, 2), round(1 - u, 2), [o[0] for px, o in who[:3]]))
+            if not respot(cx, cy):
+                mp.left.append((cx, cy, round(1 - a, 2), round(1 - u, 2), [o[0] for px, o in who[:3]]))
 
 
 # ───────────────────────── 3. masses ─────────────────────────
@@ -825,7 +847,7 @@ def unhide_spots(M, SM, sheet, keep, spots, log=None):
     return out
 
 
-def tidy(M, SM, sheet, keep, terrains, states=None, deco=None, points=(), figs=()):
+def tidy(M, SM, sheet, keep, terrains, states=None, deco=None, points=(), figs=(), spots=(), cells=()):
     fixed, reserved = [], set()
     for st in (states or {}).values():                         # what a state of the map (map-states.js) swaps: hands off
         fixed += [tuple(o) for o in st['drop']]
@@ -837,12 +859,16 @@ def tidy(M, SM, sheet, keep, terrains, states=None, deco=None, points=(), figs=(
     mp.stairs = set(v for k, v in (deco or {}).items() if k.startswith(STAIRS))
     mp.terrains = list(terrains)   # steps stay clear; other ground pictures (paving) carry things
     mp.figs = set(tuple(c) for c in figs)                      # where a figure stands: the story's cells and the named spots
+    mp.cells = set(tuple(c) for c in cells or ())
+    mp.spots = [s_ for s_ in spots or () if isinstance(s_, dict)]   # the named spots themselves: one a landmark hides may step aside (figures)
     lanes = passages(mp)
     doors_and_edges(mp, lanes)
     apart(mp, points)
     figures(mp, terrains)
     if mp.left:
         M['unseen'] = mp.left
+    if mp.moved_spots:
+        M['respot'] = mp.moved_spots
     import w11_clip                                            # 2d. no two things stand in each other (verify_clip.py)
     for k_, v_ in w11_clip.unclip(mp, points).items():
         mp.n['clip_' + k_] = v_

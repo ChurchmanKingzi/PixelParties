@@ -14,7 +14,10 @@ The figure: the charsets are 14-22 wide and 21-39 tall. Measured are three bodie
 (21 tall), a middle one (30) and the tallest (39) - a place has to show whoever the story stands there. Rules, per figure
 cell and for every one of the three:
   * at least SEEN of the body shows,
-  * at least HEAD of the head shows (its top rows, without the two outer columns): the head is what one knows a figure by,
+  * the WHOLE head shows, face and all: the top FACE rows of the figure, over the full width of the head (the box without
+    its two outer columns), with no solid pixel painted over them - of the smallest figure as of the tallest. A tuft of
+    hair over a hedge, a counter or a rack is no figure one can make out (the game designer: "it may be partly hidden,
+    never wholly" - and a place has to show THAT somebody stands there),
   * the dithered shadow of a thing painted over the figure counts as half hiding it, pixel by pixel (SHADE): a figure in
     the shade of a house shows, a head in the shade AND behind a branch may not,
   * a seat on the figure's own cell (a chair, a stool, a bench) does not hide it: the game paints the figure over the
@@ -37,7 +40,8 @@ T = 16
 FW, FH, UP = 14, 39, 12          # the box measured: 14 wide, as tall as the tallest charset (39) over the foot line; UP: head rows of that one
 SHAPES = ((21, 9), (30, 11), (39, 12))   # (height, head rows) of the figures measured: the smallest charset, a middle one, the tallest
 SHADE = 0.5                      # what a pixel of cast shadow hides of the figure under it
-SEEN, HEAD = 0.40, 0.60          # share of the body, of the head, that has to show - for EVERY one of the shapes
+SEEN, HEAD = 0.40, 0.60          # share of the body, of the head (in shade), that has to show - for EVERY one of the shapes
+FACE = 12                        # the top rows of every figure that show whole: the head with its face
 SHADOW = (26, 22, 38)
 DRUM = (196, 316, 188, 64)       # engine.js DRUM: the arena's drum (top offset, rx, ry, wall)
 AT_THING = {                     # (map, x, y): the thing standing on that cell
@@ -45,13 +49,15 @@ AT_THING = {                     # (map, x, y): the thing standing on that cell
 }
 
 
-def shares(g):
+def shares(g, face=True):
     """g: what is painted over the box (FH x FW, True = hidden) -> (largest share of a body hidden, largest share of a head
     hidden) over the SHAPES. The head is what one knows a figure by."""
     a = u = 0.0
     for h, hd in SHAPES:
         b = g[FH - h:]
         a, u = max(a, float(b.mean())), max(u, float(b[:hd, 2:FW - 2].mean()))
+        if face and (b[:FACE, 2:FW - 2] >= 1).any():                  # a solid pixel over the head of this figure: the face does not show whole
+            u = max(u, 0.5 + 0.5 * float((b[:FACE, 2:FW - 2] >= 1).mean()))
     return a, u
 
 
@@ -84,6 +90,11 @@ def _load(wj):
         p = np.pad(op, 1)
         nb = p[1:-1, :-2] | p[1:-1, 2:] | p[:-2, 1:-1] | p[2:, 1:-1]
         return op & ~(sh & ~nb)
+    def rgba(i):
+        m = W['ometa'][i]
+        W['_alpha'](i)
+        return sheets[m[11] if 'sheets' in W else 'objects'][m[1]:m[1] + m[3], m[0]:m[0] + m[2]]
+    W['_rgba'] = rgba                                        # the sprite's picture (verify_clip.py: the glass of a house's windows)
     cache, full = {}, {}
     W['_alpha'] = lambda i: cache[i] if i in cache else cache.setdefault(i, alpha(i))   # the solid sprite (verify_clip.py)
     W['_paint'] = lambda i: (W['_alpha'](i), full[i])[1]
@@ -113,7 +124,7 @@ def _flood(B, starts):
     return seen
 
 
-def hidden(W, M, objs, cx, cy, names=None):
+def hidden(W, M, objs, cx, cy, names=None, face=True):
     """-> (share of the body hidden, share of the upper part hidden, [names of what hides it, biggest first], seated)"""
     OM, al = W['ometa'], W['_paint']
     inside = bool(M.get('inside'))
@@ -159,8 +170,32 @@ def hidden(W, M, objs, cx, cy, names=None):
             g[iy0 - by:iy1 - by, ix0 - bx:ix1 - bx] |= part
             gs[iy0 - by:iy1 - by, ix0 - bx:ix1 - bx] |= W['_alpha'](o[0])[iy0 - oy:iy1 - oy, ix0 - ox:ix1 - ox]
     who.sort(reverse=True)
-    a, u = shares(veil(gs, g))
+    a, u = shares(veil(gs, g), face)
     return a, u, [n for k, n in who if k], seated
+
+
+_FINDS = None
+
+
+def find_cells():
+    """Cells where a thing lies to be found, not a figure (the FINDS table of academy/src/48-finds.js: "map", x, y) and that
+    no other script names: what lies on the ground has no head - the rule of the whole head (FACE) does not hold there,
+    the rest does. Only the triples are read, by pattern."""
+    global _FINDS
+    if _FINDS is None:
+        import re, glob
+        src = os.path.join(HERE, '..', '..', 'src')
+        pat = re.compile(r'"([a-z_0-9]+)", ?(\d+), ?(\d+)\b')
+        seen = {}
+        for f in sorted(glob.glob(os.path.join(src, '*.js'))):
+            try:
+                txt = open(f, encoding='utf-8').read()
+            except IOError:
+                continue
+            for m in pat.finditer(txt):
+                seen.setdefault((m.group(1), int(m.group(2)), int(m.group(3))), set()).add(os.path.basename(f))
+        _FINDS = set(c for c, fs in seen.items() if fs == {'48-finds.js'})
+    return _FINDS
 
 
 def passes(a, u, seated=False):
@@ -176,6 +211,9 @@ def figure_cells(W, keep, rooms):
             cs[(c[0], c[1])] = 'cell'
         for s in M.get('spots') or ():
             cs.setdefault((s['x'], s['y']), 'spot ' + str(s.get('id', '')))
+        for d in M.get('doors') or ():                         # the cell before a door: whoever comes out of the house stands there
+            if not M.get('inside') and d[4] == -1:              # (a door in the side of a house: one stands beside its wall, half behind it)
+                cs.setdefault((d[0], d[1]), 'door')
         cs = {c: v for c, v in cs.items() if 0 <= c[0] < M['w'] and 0 <= c[1] < M['h']}
         if cs:
             out[k] = cs
@@ -221,7 +259,7 @@ def check(wj, keep=None, rooms=None):
                 num['unreachable'] += 1
                 bad.append((k, x, y, kind, 'cannot be walked to'))
             for tag, objs in looks:
-                a, u, who, seated = hidden(W, M, objs, x, y)
+                a, u, who, seated = hidden(W, M, objs, x, y, face=(k, x, y) not in find_cells())
                 num['worst'] = max(num['worst'], a)
                 num['seated'] += 1 if seated and not tag else 0
                 if 1 - a < SEEN:

@@ -443,42 +443,6 @@ def waved(crop, pts, upright, k=0.55):
     return out, fw, fh, x0, y0
 
 
-def ola(crop, people, x0, y0, w, h, n=8):
-    """A stretch of the crowd doing the wave: n pictures of the box (x0, y0, w, h) of crop. Round 7: it could not be seen
-    (two pixels of skin by a head, for half a second). Now a band a sixth of the box wide runs through it from left to
-    right, and everybody in it is ON HIS FEET: the whole figure stands up to three pixels higher, highest in the middle of
-    the band, both arms thrown up above the head. people: [(x, y)] the middle of each head's top row, in crop.
-    map-anim.js shows the pictures every few seconds (kind 'ola'); between two waves the still picture stands."""
-    px = crop.load()
-    out = Img(w * n, h)
-    out.im.paste(crop.crop((x0, y0, x0 + w, y0 + h)), (0, 0))
-    for f in range(1, n):
-        out.im.paste(out.im.crop((0, 0, w, h)), (f * w, 0))
-    out.px = out.im.load()
-    band = w / float(n) * 1.3
-    mine = sorted((p for p in people if x0 + 4 <= p[0] < x0 + w - 4 and y0 + 5 <= p[1] < y0 + h - 6), key=lambda p: p[1])
-    for f in range(n):
-        xc = x0 + (f + 0.5) * w / float(n)
-        for (x, y) in mine:                                   # back rows first: who stands in front covers who stands behind
-            if abs(x - xc) >= band or not px[x, y + 1][3]:
-                continue
-            up = int(round(3 * math.cos((x - xc) / band * math.pi / 2)))
-            if up < 1:
-                continue
-            for dy in range(-1, 6):                           # the figure (head, shoulders, lap) that much higher
-                for dx in (-2, -1, 0, 1, 2):
-                    c = px[x + dx, y + dy]
-                    if c[3]:
-                        out.px[f * w + x - x0 + dx, y - y0 + dy - up] = c
-            if up >= 2:                                       # the arms up, in his own skin
-                skin = px[x, y + 1]
-                for dx in (-2, 2):
-                    for dy in (-3, -2, -1):
-                        if 0 <= y - y0 + dy - up < h:
-                            out.px[f * w + x - x0 + dx, y - y0 + dy - up] = skin
-    return out
-
-
 def arena_offset(crop):
     """How far the arena's own picture lies inside its sprite (found by the masts of the rim). -> (ox, oy) or None"""
     mast = tuple(RAMP['slate'][2])[:3]

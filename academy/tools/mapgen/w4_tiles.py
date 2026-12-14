@@ -1188,7 +1188,9 @@ def _pier(im, x0, v):
 
 def rw_stair(h, v):
     im = Img(T, T)
-    RI, SH = RAMP['cream'][1], RAMP['sand'][0]            # riser, and the line of shadow under it
+    # round 8: the steps read as a banded wall (riser and shadow one tone under the tread). Every step now ends in a dark
+    # riser and a line of deep shadow under its nosing, so that the flight shows as steps at the size of the game
+    RI, SH = RAMP['cream'][0], RAMP['wood'][2]            # riser, and the line of shadow under it
     rows, tread = [], {}
     if v in ('t', 'o'):
         rows += [_SZ[5], _SZ[4], RI, SH]                  # the landing slab on the line of the coping, and its riser
@@ -1206,7 +1208,7 @@ def rw_stair(h, v):
             if y in tread and (x + tread[y] * 5 + (3 if h == 'm' else 0)) % 8 == 6:
                 c = _SZ[3]                                # joints between the slabs of a tread, staggered step by step
             if lc and x in (4, 5):                        # the left pier's shadow on the steps (light from the top left)
-                c = {_SZ[5]: _SZ[3] if x == 4 else _SZ[4], _SZ[4]: _SZ[3], _SZ[3]: _SZ[2], RI: SH if x == 4 else RI}.get(c, c)
+                c = {_SZ[5]: _SZ[3] if x == 4 else _SZ[4], _SZ[4]: _SZ[3], _SZ[3]: _SZ[2], RI: RAMP['sand'][0] if x == 4 else RI}.get(c, c)
             im.p(x, y, c)
     if lc:
         _pier(im, 0, v)
