@@ -38,7 +38,12 @@
     // z. B. Post bei Cati (96-mail.js), Rezepte bei Rafa (95-recipes.js), Tausch und Tauschkette (96-trade.js, 96-chain.js)
     const extra = [].concat(...(STORY.talkExtra || []).map(f => { try { return f(id) || []; } catch (e) { return []; } }));
     const extraOpen = (s) => extra.some(o => { try { return !o.when || !!o.when(s); } catch (e) { return false; } });
-    if (!chat && !deck && !give && !duel && !cgift && !extra.length) { wrapped[sc] = null; return sc; }
+    // Stimmungs-Weiche (STORY.talkMood, Liste { id, when(s), scene }): Solange when(s) gilt, spielt die Hülle statt der Stufen-Szene
+    // diese Szene (z. B. eine Figur nach einem Streit, die nicht wie sonst fröhlich grüßen soll); das Menü danach bleibt. Der erste
+    // passende Eintrag gewinnt. Einträge müssen vor dieser Datei stehen (Quest-Dateien 71-q-*.js).
+    const moods = (STORY.talkMood || []).filter(m => m && m.id === id && m.scene);
+    const moodOf = (s) => moods.find(m => { try { return !!m.when(s); } catch (e) { return false; } }) || null;
+    if (!chat && !deck && !give && !duel && !cgift && !extra.length && !moods.length) { wrapped[sc] = null; return sc; }
     const chatOpen = (s) => !!chat && s.day === 1 && !s.flags['chat_' + id + '_done'];   // die Fragerunden handeln von Fähre und Ankunft: nur an Tag 1
     const deckOpen = (s) => !!deck && !s.flags['deck_known_' + id] && !s.flags['shop_' + id + '_done'];
     const giveOpen = (s) => !!give && STORY.finds.canGive(s, id);
@@ -49,7 +54,8 @@
     const name = nm || ('talkw_' + sc.slice(5));
     defineScene(name, { steps: [
       ...(sgift ? [{ run: (s) => SG.mark(s, id) }] : []),
-      { scene: sc },
+      ...moods.map(m => ({ when: (s) => moodOf(s) === m, scene: m.scene })),
+      { when: (s) => !moodOf(s), scene: sc },
       ...(sgift ? [{ when: (s) => SG.due(s, id), scene: sgift }] : []),
       { when: (s) => !!s.flags['met_' + id] && (chatOpen(s) || deckOpen(s) || giveOpen(s) || duelOpen(s) || cgiftOpen(s) || extraOpen(s)), choice: [
         ...extra,

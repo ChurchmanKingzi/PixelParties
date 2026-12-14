@@ -251,15 +251,14 @@ async function forceActivateSurprise(engine, playerIdx, heroIdx, surpriseCardNam
 // ═══════════════════════════════════════════
 
 /** Is the Action-Phase Action slot still available right now? */
-function _actionSlotAvailable(gs, pi, heroIdx) {
+function _actionSlotAvailable(gs, pi, heroIdx, engine) {
   if (gs.currentPhase !== 3) return false;
   const ps = gs.players[pi];
   if (!ps) return false;
   const actedAny = (ps.heroesActedThisTurn || []).length > 0;
   if (!actedAny) return true;
-  const hasBonus = (ps.bonusActions?.heroIdx === heroIdx && (ps.bonusActions.heroOwner ?? pi) === pi /* Styx 28.9.: Seite */ && ps.bonusActions.remaining > 0)
-    || ((ps._bonusMainActions || 0) > 0);
-  return !!hasBonus;
+  // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
+  return !!engine?.bonusPlatzFuer?.(pi, heroIdx, pi);
 }
 
 /** Hero satisfies Lv1 Summoning Magic without any bypass. */
@@ -313,7 +312,7 @@ function makeSurpriseCostSummon(surpriseCost, cardName) {
   function isForcedSpecial(gs, engine, pi, heroIdx) {
     const isMain = gs.currentPhase === 2 || gs.currentPhase === 4;
     if (isMain) return true;
-    if (!_actionSlotAvailable(gs, pi, heroIdx)) return true;
+    if (!_actionSlotAvailable(gs, pi, heroIdx, engine)) return true;
     return false;
   }
   return {

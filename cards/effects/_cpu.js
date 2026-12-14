@@ -696,7 +696,7 @@ async function runCpuTurn(engine, helpers) {
   while (stillCpuTurn(engine, cpuIdx)
          && engine.gs.currentPhase === 3
          && comboSafety-- > 0
-         && (((gs.players[cpuIdx]?.bonusActions?.remaining || 0) > 0)
+         && (hasBonusHeroAction(engine, cpuIdx)
              || hasSpendableSecondActionGrant(engine, cpuIdx)
              || hasBonusMainAction(engine, cpuIdx)
              || engine._cpuAPFreePlay === true)) {
@@ -909,9 +909,16 @@ function hasSpendableSecondActionGrant(engine, pi) {
 }
 
 // Offener zweiter Platz der Action Phase (`_bonusMainActions`): die erste Action ist gespielt, die Zusatz-Action noch frei.
+// ★ Spielgestalter 14.12.2026 („second Action"): dasselbe Prädikat wie der Spielweg (`engine.bonusHauptaktionFrei` — Aktionsfolge, Duigno/Mission).
 function hasBonusMainAction(engine, pi) {
-  const ps = engine.gs?.players?.[pi];
-  return !!ps && (ps._bonusMainActions || 0) > 0 && (ps._actionsPlayedThisPhase || 0) >= 1;
+  return !!engine.bonusHauptaktionFrei?.(pi);
+}
+
+// Helden-gebundene Bonusaktion (Ghuanjun-Kombo, Karians zweite Aktion), die der Spielweg JETZT annimmt (`engine.bonusAktionFuer`).
+function hasBonusHeroAction(engine, pi) {
+  const b = engine.gs?.players?.[pi]?.bonusActions;
+  if (!b || !(b.remaining > 0)) return false;
+  return !!engine.bonusAktionFuer?.(pi, b.heroIdx, b.heroOwner ?? pi);
 }
 
 /**
@@ -2276,6 +2283,14 @@ async function zugSchluss(engine, helpers) {
   engine._cpuZugSchluss = gs.turn;
   try {
     await playArtifacts(engine, helpers, { nurZugschluss: true });
+    // Helden-Effekte, die eine Deck-Leitplanke bis zuletzt zurückhält (Siphem: erst nach allen Tauschen) — hier noch einmal, mit aufgehobenem Veto.
+    const ps = gs.players[cpuIdx];
+    if (stillCpuTurn(engine, cpuIdx) && gs.currentPhase === PHASES.MAIN2
+        && (ps?.heroes || []).some((h, i) => h?.name && h.hp > 0 && gs.hoptUsed?.[`hero-effect:${h.name}:${cpuIdx}:${i}`] !== gs.turn
+          && Leitplanken.vorrang(engine, cpuIdx, { art: 'heldEffektZugschluss', cardName: h.name, heroIdx: i }) > 0)) {
+      cpuLog('  → Zugschluss: zurückgehaltene Helden-Effekte');
+      await activateHeroEffects(engine, helpers);
+    }
   } finally {
     engine._cpuZugSchluss = null;
   }
@@ -4890,8 +4905,8 @@ function findSpendableSummonGrantPlay(engine, cpuIdx) {
   // Reguläre Aktion muss weg sein, sonst würde doPlayCreature sie
   // statt des Grants verbrauchen und wir kämen dem Planner zuvor.
   if ((ps.heroesActedThisTurn || []).length === 0) return null;
-  if ((ps._bonusMainActions || 0) > 0) return null;
-  if ((ps.bonusActions?.remaining || 0) > 0) return null;
+  if (hasBonusMainAction(engine, cpuIdx)) return null;   // 14.12.2026: nur ein NUTZBARER Bonus-Platz hält zurück
+  if (hasBonusHeroAction(engine, cpuIdx)) return null;
   const cardDB = engine._getCardDB();
   let best = null;
   // Als Ruling (Al 26.10.): Heldenstufen-Tor je KOPIE — nicht mehr nur die ERSTE Kopie eines Namens prüfen — sonst bliebe eine spielbare (durch Rocky Slime gesenkte) zweite Kopie unentdeckt,

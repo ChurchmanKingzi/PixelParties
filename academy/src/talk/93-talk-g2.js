@@ -1297,7 +1297,7 @@ TALK("ed", "day2@beach_cove", [
   SAY("ed", `"Nine minutes!" He has no watch. He holds up his hand anyway, like a clock.`)
 ]);
 TALK("ed", "day2@main_street", [
-  HERE("ed", `Halfway up Main Street, outside a shop with coils of rope stacked in its window, {n} has a length of line in his hands and is tying a knot with his tongue between his teeth.`),
+  HERE("ed", `Halfway up Main Street, outside a shop with coils of rope stacked in its window, {n} has a length of line in his hands and is tying a knot with his tongue between his teeth. An old bone-handled pocketknife lies open on the window ledge beside him, worn smooth as a creek stone.`),
   SAY("ed", `"Rowan! The man here lets you TRY them! Bowline, sheet bend, and one called a monkey's fist. I want a monkey's fist more than I've ever wanted anything."`),
   SAY("ed", `"I can't afford a whole yard. I can afford about a foot." He looks at the line. "What do you climb with a foot?"`),
   { choice: [

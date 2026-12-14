@@ -43,6 +43,9 @@ module.exports = {
 
   /** Angeboten fuer den Kontrolleur des wiederbelebten (lebenden) Helden. */
   heroRevivedCondition(gs, pi, engine, info) {
+    // ★ Spielgestalter 14.12.2026 („Besser gar nicht spielbar."): die Karte IST nur die Zusatzaktion — unter Duignos Sperre bzw. Mission of the Light Brigade
+    // ohne Ladung (`zusatzaktionGesperrt`) wird sie gar nicht erst angeboten (vorher gespielt und verpufft).
+    if (engine?.zusatzaktionGesperrt?.(pi)) return false;
     return !!info && info.controller === pi && info.hero?.hp > 0;
   },
 

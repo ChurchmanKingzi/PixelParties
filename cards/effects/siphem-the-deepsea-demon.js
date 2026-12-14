@@ -83,10 +83,10 @@ module.exports = {
         if (h && h.hp > 0) targets.push({ kind: 'hero', hp: h.hp });
       }
       for (const inst of (engine.cardInstances || [])) {
-        if (inst.controller !== opp || inst.zone !== 'support' || inst.faceDown) continue;
+        if ((inst.controller ?? inst.owner) !== opp || inst.zone !== 'support' || inst.faceDown) continue;
         const cd = engine.getEffectiveCardData(inst) || DB[inst.name];   // wirksame Daten (Als Sweep 9.10.)
         if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;
-        const hp = inst.counters?.hp ?? cd.hp ?? 0;
+        const hp = inst.counters?.currentHp ?? cd.hp ?? 0;   // aktuelle HP (vorher `counters.hp`, das es nicht gibt: angeschlagene Creatures galten nie als tötbar)
         if (hp > 0) targets.push({ kind: 'creature', hp });
       }
       const killable = targets.filter(t => Math.ceil(t.hp / 50) <= count);

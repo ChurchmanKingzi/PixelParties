@@ -98,21 +98,20 @@ function makeSacrificeSpec(engine) {
 }
 
 /** Steht in der Action Phase noch ein Aktionsplatz zur Verfügung? */
-function actionSlotAvailable(gs, pi, heroIdx) {
+function actionSlotAvailable(gs, pi, heroIdx, engine) {
   if (gs.currentPhase !== 3) return false;
   const ps = gs.players[pi];
   if (!ps) return false;
   if ((ps.heroesActedThisTurn || []).length === 0) return true;
-  const hasBonus = (ps.bonusActions?.heroIdx === heroIdx && (ps.bonusActions.heroOwner ?? pi) === pi /* Styx 28.9.: Seite */ && ps.bonusActions.remaining > 0)
-    || ((ps._bonusMainActions || 0) > 0);
-  return !!hasBonus;
+  // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
+  return !!engine?.bonusPlatzFuer?.(pi, heroIdx, pi);
 }
 
 /** Ist der GRATIS-Weg der einzig mögliche? Dann entfällt die Rückfrage. */
-function freeSummonForced(gs, pi, heroIdx) {
+function freeSummonForced(gs, pi, heroIdx, engine) {
   const isMainPhase = gs.currentPhase === 2 || gs.currentPhase === 4;
   if (isMainPhase) return true;
-  return !actionSlotAvailable(gs, pi, heroIdx);
+  return !actionSlotAvailable(gs, pi, heroIdx, engine);
 }
 
 /** Kann dieser Held Blue-Ice Dragon überhaupt beschwören (lebt,
@@ -236,7 +235,7 @@ module.exports = {
   inherentAction(gs, pi, heroIdx, engine) {
     if (!engine) return false;
     if (!engine.canSatisfySacrifice(pi, makeSacrificeSpec(engine))) return false;
-    return freeSummonForced(gs, pi, heroIdx);
+    return freeSummonForced(gs, pi, heroIdx, engine);
   },
 
   // Volle Zonen: die beiden Opfer machen ja gerade Platz. Ein Held mit
