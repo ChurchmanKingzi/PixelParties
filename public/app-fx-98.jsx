@@ -4,11 +4,12 @@
 //  Ereignisse (Server → Client, siehe app-board.jsx):
 //   • `play_salt_shark_bite` `{ from, to }` — `{ owner, heroIdx, zoneSlot }` (zoneSlot −1 = Heldenzone). Die Flosse des Hais (Idle-Sheet
 //     `data/creature-animations/salt-shark.png`) schneidet vom Hai zum Ziel, taucht ab, ein Haimaul steigt auf, öffnet sich und SCHNAPPT zu.
-//  Ablauf Biss (GESAMT_MS_BISS = 1300):
+//  Ablauf Biss (GESAMT_MS_BISS = 1960; der Server wartet nur WARTE_MS_BISS = 1280, der Heimweg läuft nebenher):
 //    0–560     Flosse gleitet in ganzen Zellen vom Hai zum Ziel, hinter ihr Kielwasser (gestrichelt, per Dither verblassend)
 //    560–680   Flosse taucht ab (Wasserring); 640–780 Ober-/Unterkiefer steigen auf und öffnen sich
 //    780–860   weit offen, zittert; 860 = BISS_MS: ZUSCHNAPPEN (Zähne greifen ineinander) — hier fällt der Schaden (= BISS_NACH_MS im Skript)
-//    860–1040  Kiefer halten zu, Blut-/Wassertropfen spritzen; 1040–1300 Kiefer sinken ab und lösen sich per Dither auf
+//    860–1040  Kiefer halten zu, Blut-/Wassertropfen spritzen; 1040–1240 Kiefer sinken ab und lösen sich per Dither auf
+//    1200–1280 Flosse taucht am Ziel wieder auf; 1280–1840 sie schwimmt zurück zur eigenen Zone (Kielwasser); –1960 taucht dort ab
 //   • `play_salt_worm_heal` `{ to }` — Salzkristalle regnen auf den Wurm, die Heilung blitzt auf (Salz-Ring, grüne Plus-Zeichen, Eckmarken).
 //  Ablauf Heilung (GESAMT_MS_SALZ = 1200): 0–500 Kristalle fallen und zerstieben beim Aufprall; 520 = HEIL_MS: Blitz + Plus-Zeichen steigen; bis 1200 Ausklang.
 //  Der Server wartet dieselben Zeiten (ANIM_MS / BISS_NACH_MS / HEIL_NACH_MS in salt-shark.js bzw. salt-worm.js) — bei Änderung gemeinsam anpassen.
@@ -19,7 +20,9 @@
 // ═══════════════════════════════════════════════════════════════════
 (function (root) {
   const TAKT = 1000 / 30;
-  const GESAMT_MS_BISS = 1300, FLOSSE_MS = 560, TAUCH_MS = 680, OFFEN_MS = 780, BISS_MS = 860, HALT_MS = 1040;
+  const GESAMT_MS_BISS = 1960, FLOSSE_MS = 560, TAUCH_MS = 680, OFFEN_MS = 780, BISS_MS = 860, HALT_MS = 1040, SINK_MS = 1240;
+  const AUF_MS = 1200, RUECK_MS = 1280, HEIM_MS = 1840;   // Heimweg: Flosse taucht auf (1200–1280), schwimmt zurück (–1840), taucht am Hai ab (–1960)
+  const WARTE_MS_BISS = RUECK_MS;                          // so lange blockiert der Server das Spiel; der Heimweg läuft danach „nebenher"
   const GESAMT_MS_SALZ = 1200, HEIL_MS = 520;
   const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
   const k01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -106,33 +109,88 @@
   }
 
   // ───────────────────────── Biss ─────────────────────────
+  // Tonleiter des Hai-Kopfes (hell → dunkel); Übergänge zwischen zwei Tönen per Bayer-Dither
+  const TON = ['#e6e6e6', '#b9b9b9', '#929292', '#686868', '#535353'];
+  const KOPF_H = 9;                                   // Zeilen des Kopfes über dem Zahnfleisch
+  /** Halbbreite des Kopfes in Zeile r (0 = am Maul, KOPF_H−1 = Scheitel): Viertelkreis → runde Schnauze. */
+  const kopfBreit = (r) => rd(16 * Math.sqrt(1 - Math.pow((r + 1) / (KOPF_H + 1.6), 2)));
+  /** Zahn-Zeilenbreiten von der Spitze (y0 = 0) zur Wurzel (y0 = 4): spitz zulaufend. */
+  const ZAHN_B = [1, 1, 2, 3, 4];
+
   /** Ein Kiefer: oben = true → Zähne zeigen nach unten; `cy` ist die Zeile der Zahnspitzen, der Kiefer wächst von dort vom Maul weg. Maße in Zellen. */
   function maleKiefer(g, S, cx, cy, oben, sicht) {
     const d = oben ? -1 : 1;
-    const zelle = (x, y0, w, h, c) => {           // y0 = Abstand von der Zahnspitzen-Zeile (wächst vom Maul weg)
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-        const gx = cx + x + i, gy = cy + d * (y0 + j);
-        if (!dichtOk(gx, gy, sicht)) continue;
-        g.fillStyle = c; g.fillRect(gx * S, gy * S, S, S);
-      }
+    const px = (x, y0, c) => {                        // y0 = Abstand von der Zahnspitzen-Zeile (wächst vom Maul weg)
+      const gx = cx + x, gy = cy + d * y0;
+      if (!dichtOk(gx, gy, sicht)) return;
+      g.fillStyle = c; g.fillRect(gx * S, gy * S, S, S);
     };
-    // Zähne (Spitze bei y0 = 0), vier Zeilen hoch, Fangzahn-Form: 1-1-3-3 von der Spitze zur Wurzel; unten gegen die oberen versetzt
-    const zentren = oben ? [-12, -8, -4, 0, 4, 8, 12] : [-10, -6, -2, 2, 6, 10];
-    zentren.forEach((zx) => {
-      zelle(zx - 1, 3, 3, 1, F.weiss); zelle(zx - 1, 2, 3, 1, F.weiss); zelle(zx, 1, 1, 1, F.hell); zelle(zx, 0, 1, 1, F.weiss);
+    // 1) Kopf (hinten): Zeilen mit Halbbreite aus dem Viertelkreis; Tonwert = Gegenschattierung (Bauch hell am Maul, Rücken dunkel am Scheitel,
+    //    Ränder dunkler) → Zwischenwerte per Bayer-Dither zweier Töne; unten (Unterkiefer) insgesamt heller
+    for (let r = 0; r < KOPF_H; r++) {
+      const hw = kopfBreit(r), y0 = 8 + r;
+      for (let x = -hw; x <= hw; x++) {
+        const rand = Math.pow(Math.abs(x) / Math.max(1, hw), 3);
+        let v = 0.2 + 3.1 * (r / (KOPF_H - 1)) + 1.3 * rand - (oben ? 0 : 0.9);
+        v = Math.max(0, Math.min(4, v));
+        const i0 = Math.floor(v), fr = v - i0;
+        const c = (BAYER[(r + 8) & 3][(x + 64) & 3] + 0.5) / 16 < fr ? TON[Math.min(4, i0 + 1)] : TON[i0];
+        px(x, y0, c);
+      }
+      // schwarzer Rand, auch zwischen Zeilen mit großem Breitensprung
+      const vorher = r === 0 ? 16 : kopfBreit(r - 1);
+      for (let x = hw + 1; x <= Math.max(hw + 1, vorher + (r === 0 ? 1 : 0)); x++) { px(x, y0, F.schwarz); px(-x, y0, F.schwarz); }
+    }
+    for (let x = -kopfBreit(KOPF_H - 1); x <= kopfBreit(KOPF_H - 1); x++) px(x, 8 + KOPF_H, F.schwarz);
+    // Rückenglanz (Zeilen 6–7, links) und Narben
+    for (let x = -9; x <= -4; x++) if ((x + 9) % 2 === 0) { px(x, 8 + KOPF_H - 3, TON[0]); px(x + 1, 8 + KOPF_H - 2, TON[1]); }
+    px(6, 11, TON[4]); px(7, 12, TON[4]); px(8, 13, TON[4]);             // Narbe
+    // Kiemenspalten an beiden Seiten (nur Oberkiefer): je drei kurze dunkle Striche
+    if (oben) [-1, 1].forEach((sg) => [0, 2, 4].forEach((o) => { for (let k = 0; k < 4; k++) px(sg * (kopfBreit(3 + k) - 3 - o), 11 + k, TON[4]); }));
+    // 2) Zahnfleisch: oben dunkelrot gedithert in Rot, unten rosa-hell gegen die Zähne; schwarze Unterkante gegen den Kopf
+    for (let x = -14; x <= 14; x++) {
+      const rund = Math.abs(x) >= 13 ? 1 : 0;
+      px(x, 7, F.schwarz);
+      for (let r = 0; r < 3; r++) {
+        if (rund && r === 2) continue;
+        const dunkel = r === 0 ? 0.75 : r === 1 ? 0.3 : 0.0;
+        px(x, 6 - r, (BAYER[(x + 64) & 3][(r + 5) & 3] + 0.5) / 16 < dunkel ? F.rotDunkel : F.rot);
+      }
+    }
+    // 3) Zähne: spitz zulaufend (Spitze weiß, Wurzel mit Schatten rechts), oben Zentren −10…10, unten gegen sie versetzt
+    const zentren = oben ? [-10, -5, 0, 5, 10] : [-8, -3, 2, 7];
+    zentren.forEach((c) => {
+      for (let y0 = 0; y0 <= 4; y0++) {
+        const w = ZAHN_B[y0], x0 = c - (w >> 1) - (w === 4 ? 0 : 0);
+        for (let i = 0; i < w; i++) {
+          const x = x0 + i, rechts = i === w - 1 && w > 1;
+          px(x, y0, y0 === 0 ? F.weiss : rechts ? TON[0] : (y0 >= 3 && i === 0 ? F.hell : F.weiss));
+        }
+        if (w > 1) px(x0 + w, y0, F.rotDunkel);                          // dünne dunkle Kante zwischen den Zähnen
+      }
     });
-    // Zahnfleisch (rot, dunkle Kante zum Kopf)
-    zelle(-14, 4, 29, 3, F.rot); zelle(-14, 4, 29, 1, F.rotDunkel);
-    // Kopf: Zeilen werden nach außen schmaler (runde Schnauze), schwarzer Rand, Licht oben / Schatten unten
-    zelle(-15, 7, 31, 1, F.schwarz);
-    [31, 29, 27, 23].forEach((w, r) => {
-      const x0 = -((w - 1) >> 1) - 0, y0 = 8 + r;
-      zelle(x0 - 1, y0, 1, 1, F.schwarz); zelle(x0 + w, y0, 1, 1, F.schwarz);
-      zelle(x0, y0, w, 1, r === 0 ? F.grauHell : r === 3 ? F.grauDunkel : F.grau);
-    });
-    zelle(-12, 12, 25, 1, F.schwarz);
-    // Auge im Oberkiefer: roter Rhombus wie auf dem Kartenbild
-    if (oben) { zelle(9, 8, 3, 3, F.schwarz); zelle(10, 9, 1, 1, F.rot); }
+    // 4) Auge (Oberkiefer): schwarzer Rand, roter Rhombus, schwarze Pupille, weißer Lichtpunkt — wie auf dem Kartenbild
+    if (oben) {
+      const ex = 9, ey = 11;
+      [[0, -2], [-1, -1], [0, -1], [1, -1], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [-1, 1], [0, 1], [1, 1], [0, 2]].forEach(([dx, dy]) => px(ex + dx, ey + dy, F.rot));
+      [[0, -3], [-1, -2], [1, -2], [-2, -1], [2, -1], [-3, 0], [3, 0], [-2, 1], [2, 1], [-1, 2], [1, 2], [0, 3]].forEach(([dx, dy]) => px(ex + dx, ey + dy, F.schwarz));
+      px(ex, ey, F.schwarz); px(ex - 1, ey - 1, F.weiss);
+    }
+  }
+
+  /** Mundhöhle zwischen den Kiefern (nur offen): schwarz mit dunkelroter Dither-Tönung, unten eine Zunge. */
+  function maleRachen(g, S, cx, oz, gap, sicht) {
+    if (gap < 2) return;
+    for (let y = 1; y <= gap; y++) {
+      const hw = 13 - (y === 1 || y === gap ? 1 : 0);
+      for (let x = -hw; x <= hw; x++) {
+        const tief = y / gap, zunge = gap >= 7 && y >= gap - 2 && Math.abs(x) <= 7 - (gap - y);
+        if (!dichtOk(cx + x, oz + y, sicht)) continue;
+        g.fillStyle = zunge ? ((BAYER[(y + 8) & 3][(x + 64) & 3] + 0.5) / 16 < 0.4 ? F.rotDunkel : F.rot)
+          : ((BAYER[(y + 8) & 3][(x + 64) & 3] + 0.5) / 16 < 0.35 * (1 - Math.abs(tief - 0.5)) ? F.rotDunkel : F.schwarz);
+        g.fillRect((cx + x) * S, (oz + y) * S, S, S);
+      }
+    }
   }
 
   function maleWasserRing(g, S, cx, cy, a, sicht) {
@@ -168,54 +226,74 @@
     const von = lage(s, s.o.from);
     const cx = rd(bm.x / S), cy = rd(bm.y / S);
     const sx = von ? rd(von.x / S) : cx - 60, sy = von ? rd(von.y / S) : cy;
-    const links = cx <= sx;                       // Sprite schwimmt von Haus aus nach links (Flosse vorn, Kielwasser rechts)
     const frame = Math.floor(t / FRAME_MS) % FRAMES;
-    // n = sichtbare Zeilen von oben; voll: ganzer Frame auf der Wasserlinie, sonst taucht die Flosse ab (Wasserlinie bleibt, die Spitze sinkt)
-    const flosse = (px, py, n) => {
+    // n = sichtbare Zeilen von oben; voll: ganzer Frame auf der Wasserlinie, sonst taucht die Flosse ab/auf (Wasserlinie bleibt, die Spitze sinkt)
+    // `links`: Sprite schwimmt von Haus aus nach links (Flosse vorn, Kielwasser rechts); sonst gespiegelt
+    const flosse = (px, py, n, links) => {
       const vis = n >= FH ? FH : Math.max(1, n), bx = px - rd(FW / 2), by = n >= FH ? py - WASSER_Y : py - vis;
       g.save();
       if (!links) { g.translate((2 * bx + FW) * S, 0); g.scale(-1, 1); }
       g.drawImage(bild, frame * FW, 0, FW, vis, bx * S, by * S, FW * S, vis * S);
       g.restore();
     };
-    const pos = (u) => { const e = u * u * (3 - 2 * u); return { x: rd(sx + (cx - sx) * e), y: rd(sy + (cy - sy) * e) }; };
-
-    if (t < TAUCH_MS) {
-      const u = k01(t / FLOSSE_MS), p = pos(u);
-      // Kielwasser: kurze helle Striche an früheren Positionen (älter = dünner per Dither)
+    const lauf = (u, ax, ay, bx, by) => { const e = u * u * (3 - 2 * u); return { x: rd(ax + (bx - ax) * e), y: rd(ay + (by - ay) * e) }; };
+    // Schwimmstrecke mit Kielwasser (kurze helle Striche an früheren Positionen, ältere dünner per Dither)
+    const schwimme = (u, ax, ay, bx, by, links) => {
       for (let k = 1; k <= 9; k++) {
         const uk = u - k * 0.045; if (uk < 0) break;
-        const q = pos(uk), alt = k / 9;
+        const q = lauf(uk, ax, ay, bx, by), alt = k / 9, ri = links ? 1 : -1;
         for (let i = 0; i < 3; i++) {
-          const gx = q.x + (links ? 1 : -1) * (rd(FW / 2) - 6) + (links ? i : -i), gy = q.y + 1;
+          const gx = q.x + ri * (rd(FW / 2) - 6) + ri * i, gy = q.y + 1;
           if (!dichtOk(gx, gy, 1 - alt * 0.9)) continue;
           g.fillStyle = k < 4 ? F.hell : F.wasser; g.fillRect(gx * S, gy * S, S, S);
         }
         if (k % 2 === 0) {
-          const gx2 = q.x + (links ? 1 : -1) * (rd(FW / 2) - 9) , gy2 = q.y - 1 + (k & 2 ? 0 : 3);
+          const gx2 = q.x + ri * (rd(FW / 2) - 9), gy2 = q.y - 1 + (k & 2 ? 0 : 3);
           if (dichtOk(gx2, gy2, 1 - alt)) { g.fillStyle = F.wasser; g.fillRect(gx2 * S, gy2 * S, 2 * S, S); }
         }
       }
-      if (t < FLOSSE_MS) flosse(p.x, p.y, FH);
-      else { const n = rd(WASSER_Y * (1 - k01((t - FLOSSE_MS) / (TAUCH_MS - FLOSSE_MS)))); if (n > 0) flosse(cx, cy, n); }
+      const p = lauf(u, ax, ay, bx, by);
+      flosse(p.x, p.y, FH, links);
+    };
+    const hin = cx <= sx;                         // Hinweg: nach links, wenn das Ziel links vom Hai liegt
+    const heim = sx <= cx;                        // Rückweg: nach links, wenn der Hai links vom Ziel liegt
+
+    // 1) Hinweg, Abtauchen am Ziel
+    if (t < TAUCH_MS) {
+      if (t < FLOSSE_MS) schwimme(k01(t / FLOSSE_MS), sx, sy, cx, cy, hin);
+      else { const n = rd(WASSER_Y * (1 - k01((t - FLOSSE_MS) / (TAUCH_MS - FLOSSE_MS)))); if (n > 0) flosse(cx, cy, n, hin); }
     }
     maleWasserRing(g, S, cx, cy + 1, t - FLOSSE_MS, 1);
 
-    // Maul
-    if (t >= 640) {
+    // 2) Maul
+    if (t >= 640 && t < SINK_MS) {
       let gap, shift = 0, sicht = 1, zittern = 0;
       if (t < OFFEN_MS) gap = 3 + rd(((t - 640) / (OFFEN_MS - 640)) * 11);
       else if (t < BISS_MS - 33) { gap = 14; zittern = ((Math.floor(t / (TAKT * 2)) & 1) ? 1 : -1); }
       else if (t < BISS_MS) gap = 6;
       else { gap = -2; }
-      if (t >= HALT_MS) { const u = k01((t - HALT_MS) / (GESAMT_MS_BISS - HALT_MS)); shift = rd(u * 14); sicht = 1 - u * 0.95; }
+      if (t >= HALT_MS) { const u = k01((t - HALT_MS) / (SINK_MS - HALT_MS)); shift = rd(u * 14); sicht = 1 - u * 0.95; }
       if (t >= BISS_MS && t < BISS_MS + 120) zittern = (Math.floor(t / TAKT) & 1) ? 2 : -2;
       const mx = cx + zittern;
       const oz = cy + shift - rd(gap / 2);        // Zeile der oberen Zahnspitzen
-      maleKiefer(g, S, mx, oz, true, sicht);
+      maleRachen(g, S, mx, oz, gap, sicht);
       maleKiefer(g, S, mx, oz + gap + 1, false, sicht);   // gap = −2: untere Spitzen eine Zeile ÜBER den oberen → die Zähne greifen ineinander
+      maleKiefer(g, S, mx, oz, true, sicht);
     }
     maleSpritzer(g, S, cx, cy, t - BISS_MS);
+
+    // 3) Heimweg: die Flosse taucht am Ziel wieder auf, schwimmt zur eigenen Zone und taucht dort ab
+    if (von && t >= AUF_MS) {
+      if (t < RUECK_MS) {
+        maleWasserRing(g, S, cx, cy + 1, t - AUF_MS, 0.8);
+        flosse(cx, cy, Math.max(1, rd(WASSER_Y * k01((t - AUF_MS) / (RUECK_MS - AUF_MS)))), heim);
+      } else if (t < HEIM_MS) schwimme(k01((t - RUECK_MS) / (HEIM_MS - RUECK_MS)), cx, cy, sx, sy, heim);
+      else {
+        maleWasserRing(g, S, sx, sy + 1, t - HEIM_MS, 0.8);
+        const n = rd(WASSER_Y * (1 - k01((t - HEIM_MS) / (GESAMT_MS_BISS - 140 - HEIM_MS))));
+        if (n > 0) flosse(sx, sy, n, heim);
+      }
+    }
     return true;
   }
 
@@ -320,6 +398,9 @@
       zt(BISS_MS + 40, 'pull_crack', { rate: 1.9, volume: 0.35 });
       zt(BISS_MS + 60, 'damage', { rate: 0.9, volume: 0.35 });
       zt(HALT_MS, 'elem_water', { rate: 0.9, volume: 0.25 });
+      zt(AUF_MS, 'elem_water', { rate: 1.1, volume: 0.25 });
+      zt(RUECK_MS, 'booster_card_whoosh', { rate: 0.55, volume: 0.25 });
+      zt(HEIM_MS, 'elem_water', { rate: 1.4, volume: 0.2 });
     }, zeichneBiss);
   };
   /** `o`: { to: { el, sel } } */

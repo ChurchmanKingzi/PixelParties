@@ -130,7 +130,7 @@ test('Biss: Ereignis play_salt_shark_bite (von Hai zu Ziel), der Schaden fällt 
   const vor = pausen.find(([ms]) => ms === 860);
   assert.ok(vor && vor[1] === vorher, 'erst die Flosse, Schaden noch nicht');
   assert.equal(t.e.creatureCurrentHp(t.feind), 1);
-  assert.ok(pausen.some(([ms]) => ms === 440), 'Rest der Animation wird abgewartet');
+  assert.ok(pausen.some(([ms]) => ms === 420), 'Rest der Animation wird abgewartet');
 });
 
 test('Biss auf einen Helden: zoneSlot −1', async () => {

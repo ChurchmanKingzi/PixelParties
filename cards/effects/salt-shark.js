@@ -19,12 +19,12 @@
 //  Normaler Schaden (Typ „creature"): Schutz, Negation und Boni greifen wie
 //  ueblich.
 //  Animation: `play_salt_shark_bite` → `public/app-fx-98.jsx` (Flosse gleitet vom Hai zum Ziel, taucht ab, ein Haimaul
-//  steigt auf und schnappt zu). Der Schaden faellt nach BISS_NACH_MS (= BISS_MS dort), danach wartet der Server den Rest von ANIM_MS.
+//  steigt auf und schnappt zu, die Flosse schwimmt danach zur eigenen Zone zurueck). Der Schaden faellt nach BISS_NACH_MS (= BISS_MS dort), danach wartet der Server den Rest von ANIM_MS.
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Salt Shark';
 const HELD_SCHADEN = 100;
-const ANIM_MS = 1300;        // = GESAMT_MS_BISS in public/app-fx-98.jsx (Flosse, Haimaul)
+const ANIM_MS = 1280;        // = WARTE_MS_BISS in public/app-fx-98.jsx (Flosse, Haimaul; der Heimweg der Flosse läuft danach nebenher)
 const BISS_NACH_MS = 860;    // = BISS_MS dort: der Schaden fällt, wenn die Kiefer zuschnappen
 
 async function loeseAus(ctx, inst) {

@@ -28,7 +28,7 @@ test('app-fx-98: gebaut, eingebunden, an beide Socket-Ereignisse angeschlossen',
 test('app-fx-98: Zeiten stimmen mit salt-shark.js und salt-worm.js überein', () => {
   const zahl = (re, text) => +text.match(re)[1];
   const hai = lies('cards', 'effects', 'salt-shark.js'), wurm = lies('cards', 'effects', 'salt-worm.js');
-  assert.equal(zahl(/ANIM_MS\s*=\s*(\d+)/, hai), zahl(/GESAMT_MS_BISS\s*=\s*(\d+)/, quelle));
+  assert.equal(zahl(/ANIM_MS\s*=\s*(\d+)/, hai), zahl(/\bRUECK_MS\s*=\s*(\d+)/, quelle));   // der Server wartet bis zum Start des Heimwegs; er läuft danach nebenher
   assert.equal(zahl(/BISS_NACH_MS\s*=\s*(\d+)/, hai), zahl(/\bBISS_MS\s*=\s*(\d+)/, quelle));
   assert.equal(zahl(/ANIM_MS\s*=\s*(\d+)/, wurm), zahl(/GESAMT_MS_SALZ\s*=\s*(\d+)/, quelle));
   assert.equal(zahl(/HEIL_NACH_MS\s*=\s*(\d+)/, wurm), zahl(/\bHEIL_MS\s*=\s*(\d+)/, quelle));
