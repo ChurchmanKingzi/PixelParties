@@ -1,8 +1,8 @@
 'use strict';
-// W75b: Text-Wächter „can never hit more than 1 target" ⇒ `neverMultiTarget: true` (scripts/check-never-multi-target.js).
+// W75b: Text-Wächter „can never hit more than 1 target" ⇒ `neverMultiTarget: true` (scripts/checks/check-never-multi-target.js).
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { pruefe, hatWendung } = require('../scripts/check-never-multi-target');
+const { pruefe, hatWendung } = require('../scripts/checks/check-never-multi-target');
 const CARDS = require('../data/cards.json');
 
 test('jede Spell-/Attack-Karte mit „can never hit more than 1 target" trägt neverMultiTarget (Bartas bietet dann keinen Zweitwurf an)', () => {

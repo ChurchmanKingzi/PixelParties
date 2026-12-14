@@ -32,6 +32,11 @@
 //    Hand-Abgang (`_rueckkehrBuch`), der folgende Push bleibt liegen. Ebenso
 //    eine Rücklage nach geplatztem Griff in die Ablage. Kein Rückweg bei
 //    Löschen (`deleteMode`, Forsaken, Gelöscht-Stapel): das ist keine Ablage.
+//    NEGIERT (Spielgestalter 14.12.2026: „Ist die Karte negiert, ist auch ihr
+//    Return-Effekt negiert und sie landet im Discard"): verlässt sie das Brett
+//    negiert (`isCreatureEffectSuppressed`), bleibt sie in der Ablage — die
+//    Austritts-Haken unten laufen dann nicht, und die Engine merkt den Abgang vor
+//    (`_actionMoveCardKern`, `_untrackCard`, Prüfung beim Push).
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'The White Eye';

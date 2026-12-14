@@ -1918,7 +1918,7 @@ class GameEngine {
   // ─── GEGNER / SPIELERZAHL (N Spieler, Skill Test) ───────────────────
   // Dünne Hüllen um `_opp.js`. Normalspiel: `pi === 0 ? 1 : 0` bit-genau.
   // Statt dieses Idioms nur noch diese Methoden benutzen (Lint:
-  // scripts/check-n-player.js).
+  // scripts/checks/check-n-player.js).
   // Spielstand-Felder des Skill Tests (setzt skilltest/*): `gs.skillTest`
   // (true = Skill-Test-Partie, bis 8 Spieler) und `gs.stFocus[pi]` (der
   // Fokus-Gegner von Spieler pi).
@@ -2889,7 +2889,19 @@ class GameEngine {
 
   /** Remove a CardInstance from tracking. */
   _untrackCard(instanceId) {
+    // The White Eye (Spielgestalter 14.12.2026: „Ist die Karte negiert, ist auch ihr Return-Effekt negiert und sie landet im Discard"):
+    // verlässt eine Vertragskarte (`returnsToHandWhenSentToDiscard`) NEGIERT das Brett, wird sie wie ein Hand-Abgang vorgemerkt — ihr nächster
+    // Push in eine Ablage bleibt liegen (`_rueckkehrBuch`). Ihre Austritts-Haken laufen dann ohnehin nicht (Hook-Filter `isCreatureEffectSuppressed`).
+    const weg = this.cardInstances.find(c => c.id === instanceId);
+    if (weg && !weg._rueckkehrAbgelegt && this._rueckkehrNegiertAmBrett(weg)) this._rueckkehrBuchen(weg.name);
     this.cardInstances = this.cardInstances.filter(c => c.id !== instanceId);
+  }
+
+  /** Vertragskarte (`returnsToHandWhenSentToDiscard`) liegt am Brett und ist negiert — ihr Rückweg auf die Hand ist dann mit negiert. */
+  _rueckkehrNegiertAmBrett(inst) {
+    if (!inst || inst.zone === ZONES.HAND || inst.zone === ZONES.DISCARD || inst.zone === ZONES.DECK || inst.zone === 'deleted') return false;
+    if (!this._hatRueckkehrVertrag(inst.name)) return false;
+    try { return !!this.isCreatureEffectSuppressed(inst, { honorNegStatusImmune: false }) && !inst.faceDown; } catch { return false; }
   }
 
   /**
@@ -16597,7 +16609,10 @@ class GameEngine {
     let zurueck = null;
     for (const n of items) {
       if (!this._hatRueckkehrVertrag(n)) continue;
-      if (this._rueckkehrAustragen(n)) continue;   // kam von der Hand (bzw. war schon in der Ablage): bleibt liegen
+      if (this._rueckkehrAustragen(n)) continue;   // kam von der Hand (bzw. war schon in der Ablage) oder verließ negiert das Brett: bleibt liegen
+      // Negiert am Brett und noch nicht ausgetragen (der Aufrufer legt ab, bevor er die Instanz entfernt): bleibt liegen
+      const negiertNochDa = this.cardInstances.find(c => c.name === n && (c.originalOwner ?? c.owner) === pi && !c._rueckkehrAbgelegt && this._rueckkehrNegiertAmBrett(c));
+      if (negiertNochDa) { negiertNochDa._rueckkehrAbgelegt = true; continue; }   // `_untrackCard` merkt sie danach nicht noch einmal vor
       (zurueck || (zurueck = new Map())).set(n, (zurueck.get(n) || 0) + 1);
     }
     if (!zurueck) return;
@@ -17342,6 +17357,12 @@ class GameEngine {
     // ★ HELD ALS KREATUR (Hulijing, 24.10.): die aufgelegte Kreatur verlässt ihren Helden nie über eine Zonenbewegung — Zerstören/Ablegen/Löschen besiegt den HELDEN
     // (die Karte bleibt bis zum Zugende), jedes andere Ziel läuft ins Leere.
     if (cardInstance?.counters?._heldKreatur) return await require('./_hero-creature-shared').bewegungAbfangen(this, cardInstance, toZone, opts);
+    // The White Eye (14.12.2026, „Ist die Karte negiert, ist auch ihr Return-Effekt negiert"): eine NEGIERTE Vertragskarte auf dem Weg in die Ablage
+    // wird vorgemerkt — ihr Push in die Ablage bleibt liegen (`_rueckkehrBuch`); landet sie doch woanders (Umleitung Gelöscht/Hand/Deck), wird ausgetragen.
+    if (toZone === ZONES.DISCARD && cardInstance && !cardInstance._rueckkehrAbgelegt && this._rueckkehrNegiertAmBrett(cardInstance)) {
+      cardInstance._rueckkehrAbgelegt = true;
+      this._rueckkehrBuchen(cardInstance.name);
+    }
     // ★ „Fern, the Liberated Fairy": „When this equipped Artifact would be sent to the discard pile, place this Hero back into its original Hero Zone."
     // Gilt für jeden Weg in die Ablage (Zerstören, Ablegen, Kosten …); ist der Heimplatz nicht mehr frei, läuft die Ablage wie gewohnt.
     if (cardInstance?.counters?._fernAusgeruestet && cardInstance.zone === ZONES.SUPPORT && toZone === ZONES.DISCARD
@@ -24993,7 +25014,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   //  skripte bisher von Hand nachgebaut haben: `summonFromPile`,
   //  `placeFromPile`, `addFromPileToHand`, `deleteFromPile`, `takeTop`,
   //  `revealTop`, `reorderDeck`. Kartenskripte splicen NIE selbst
-  //  (CARD_API.md ★-Regel 7.9., Waechter `scripts/check-no-splice.js`).
+  //  (CARD_API.md ★-Regel 7.9., Waechter `scripts/checks/check-no-splice.js`).
   //
   //  Rueckgabe-Konvention: `takeFromPile` gibt `{ name, idx }` oder null
   //  (nicht da / gesperrt); Komposita geben die Instanz bzw. true/false
@@ -44449,7 +44470,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   // die einzige Form OHNE Beschwoerungs-Signal — gesperrt wird sie aber
   // genauso („cannot be revived by any effects").
   //
-  // Waechter: scripts/check-discard-summon.js.
+  // Waechter: scripts/checks/check-discard-summon.js.
 
   // ═══════════════════════════════════════════════════════════════
   //  AUS DEM DECK AUFS FELD — EINE Stelle (v1393, Als Auftrag 25.9.)
@@ -44461,7 +44482,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   // haengt. Mischen, Flug und Rueckgabe liefen je Karte verschieden.
   // Analog zum Ablage-Ruling 25.9. gilt auch PLATZIEREN aus dem Deck als
   // Beschwoerung aus dem Deck.
-  // Waechter: scripts/check-deck-summon.js.
+  // Waechter: scripts/checks/check-deck-summon.js.
 
   /** Hook-Extras jeder Beschwoerung/Platzierung aus dem Deck. */
   deckHookExtras(extra = {}) {
@@ -53177,7 +53198,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    *
    * ★ W74a (Al): NUR fuer echte ABWUERFE. Wer Karten von der Hand LOESCHT (Kosten oder Wirkung), ruft das nicht auf — und wer es
    * doch tut, bekommt mit `opts.deleteMode` / `opts.delete` / `opts.loeschen` ein `false` ohne Frage und ohne HOPT-Verbrauch.
-   * (Wächter: scripts/check-boris-delete.js.)
+   * (Wächter: scripts/checks/check-boris-delete.js.)
    */
   async borisVerzicht(pi, count, opts = {}) {
     if (opts.deleteMode || opts.delete || opts.loeschen) return false;
@@ -61280,7 +61301,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   //   • Welle / Einsaugen / Zonen-Animation,
   //   • Interference-Klammer UND Idol-Fenster (`beginAoeStrike`) ab zwei
   //     Zielen, Kreaturen in EINEM Stapel.
-  // Waechter: scripts/check-aoe-central.js.
+  // Waechter: scripts/checks/check-aoe-central.js.
 
   /**
    * @param {object} quelle  CardInstance der wirkenden Karte ODER

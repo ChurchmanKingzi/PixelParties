@@ -4,6 +4,20 @@
 
 Ins Git-Projekt gehört **nur, was zum Spiel selbst gehört** (Server, Client, `cards/`, `data/`, Bau-/Prüfskripte, `test/` für `npm test`, `bot/`, `skilltest/`, `deploy/`, `electron/`). **Niemals** committen: Niche-/Repro-Tests samt Harness (`docs/niche-tests/**`), alles unter `docs/`, Audit-Tabellen, Nacht-/Skilltest-Berichte, Markdown-Dokus/Briefs/Notizen (außer `CLAUDE.md`, `README.md`, `cards/effects/CARD_API.md` und dem Schreibsystem der Kampagne `academy/writing/**`), Berichtsdateien (`*.trail.json`, `*_report.csv`). Sie bleiben lokal beim Arbeitenden und sind per `.gitignore` ausgeschlossen — auch Subagenten und Worktrees halten sich daran (Ergebnisse in den Bericht, nicht ins Repo). Was für andere wichtig ist, gehört als Kommentar ins betroffene Kartenskript oder knapp in `cards/effects/CARD_API.md`.
 
+## Werkzeug-Skripte (`scripts/`): Ordnerstruktur
+
+Direkt in `scripts/` liegt nur `build.js` (Bundles) mit `vendor/`. Alles andere hat einen Ordner — neue Skripte kommen in den passenden:
+
+* `checks/` — Wächter und Audits (`check-*.js`, `audit-*.js`) samt ihren Grundlinien (`*-baseline.json`, `n-player-allow.json`) und `globale-namen.js`.
+* `codemods/` — Umschreib-Werkzeuge für Kartenskripte (`codemod-*.js`, `n-player-todo.js`, `add-requires-target.js`).
+* `training/` — CPU-Training und -Auswertung (`train-*.js`, `retrain-all.js`, `ab-all.js`, `decision-channels.js`, Demo-Partien).
+* `skilltest/` — Skill-Test-Lernen und -Auswertung (`skilltest-*.js`, `*-skilltest-legal.js`); End-to-End-Tests in `skilltest-e2e/`.
+* `grafik/` — Kartenkunst, Kartengenerator-Sprites, Masken, Shop-Bretter, Cursor, Logo.
+* `diagnose/` — `netbench.js`, `heapsnap-report.js`, `mail-test.js`.
+* Themenordner wie bisher: `hart/`, `retro/`, `palette/`, `pixel-emoji/`, `title-pixel/`, `value/`, `booster/`, `music/`, `sfx/`, `i18n/`, `creature-animations/`, `hero-animations/` …
+
+`test/scripts-verweise.test.js` prüft, dass jeder Verweis `scripts/<pfad>` (auch in Kommentaren und `CARD_API.md`) und jedes relative `require` in `scripts/` auf eine vorhandene Datei zeigt; nach einem Merge mit alten Pfaden nennt die Meldung den neuen Ort.
+
 ## Bugfixes: Fehlerbeschreibung für den Discord-Kanal (MoniaBot)
 
 Der Bot postet nach jedem Deploy automatisch die Karten, deren Effekt-Skript (`cards/effects/*.js`) korrigiert wurde, in den Bugfix-Kanal.

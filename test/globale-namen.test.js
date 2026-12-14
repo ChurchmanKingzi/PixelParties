@@ -1,10 +1,10 @@
 'use strict';
 // Die Client-Bundles (public/app-*.jsx) laufen als klassische Skripte im selben globalen Raum; der Build macht aus `const` ein `var`. Eine zweite Datei mit demselben Namen auf oberster Ebene
 // ÜBERSCHREIBT dann den Wert der ersten stillschweigend. So zerstörte `const PP_BAYER4` in app-academy.jsx (flaches Array) das Bayer-Raster aus app-shared.jsx: `ppBayer` lieferte NaN,
-// und jedes „gedithertes“ Pixel in allen Effekten wurde deckend (opake Ovale auf den Karten). Neue doppelte Namen schlagen hier fehl (Logik: scripts/globale-namen.js, auch im Build).
+// und jedes „gedithertes“ Pixel in allen Effekten wurde deckend (opake Ovale auf den Karten). Neue doppelte Namen schlagen hier fehl (Logik: scripts/checks/globale-namen.js, auch im Build).
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { doppelteNamen } = require('../scripts/globale-namen');
+const { doppelteNamen } = require('../scripts/checks/globale-namen');
 
 test('Namen auf oberster Ebene sind über die app-*.jsx-Dateien eindeutig', () => {
   const doppelt = doppelteNamen();
