@@ -26946,10 +26946,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Filtered per-card inside the handCards loop below.
       if (!hero?.name) { own[hi] = playable; continue; }
       const heroParalyzed = !!(hero.hp <= 0 || hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.bound);
-      // ★ Spielgestalter 14.12.2026: die SPIELER-Sperre (Kent, Overflowing Chalice, Gather Intel, Crocodile Race Boat, The Master's Key, Difficulty Lever:
-      // „you cannot perform Actions") gilt auch für ein „place" — keine Handkarte (Spiegel von `validateActionPlay`).
-      if (this.areActionsBlocked(playerIdx)) { own[hi] = playable; continue; }
-      // Helden-Aktionssperren (Kombo, Aktionsgrenze Sol Rym/Friedhelm, Backpack, Divine Gift of Skill, Plant Golem, Saint Nicolas) — EIN Tor,
+      // Helden-Aktionssperren (Kombo, Aktionsgrenze Sol Rym/Friedhelm, Backpack, Kent/Chalice & Co., Divine Gift of Skill, Plant Golem, Saint Nicolas) — EIN Tor,
       // Spiegel von `validateActionPlay` (`heldAktionGesperrt`; Frost/Betäubung steht oben in `heroParalyzed`, W13/Q137). v641: so ein Held bietet keine Handkarte
       // an — ★ außer einem „place" (Spielgestalter 14.12.2026: keine Helden-Aktion; Deepsea-Tauschplatz, 500 Piranhas), wie bei handlungsunfähigen Helden unten.
       const nurPlatzieren = this.heldAktionGesperrt(playerIdx, playerIdx, hi);
@@ -27811,11 +27808,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     // dieselbe Frage. Jetzt nur noch die eine, und weil sie hier oben
     // steht, deckt sie auch die Wege ab, die frueher nur eine der
     // beiden sahen.
-    // ★ Spielgestalter 14.12.2026 (Nachtrag zu „place ist keine Helden-Aktion"): Kent/Overflowing Chalice & Co. sperren den SPIELER („you cannot perform Actions"), nicht
-    // einen Helden — die Sperre gilt darum auch für ein Handspiel, das ein „place" ist (Deepsea-Tauschplatz, 500 Piranhas). Sie steht deshalb NICHT in
-    // `heldAktionGesperrt` (dessen Tore ein Place übergeht), sondern hier vor jeder Fallunterscheidung. Effekt-Platzierungen (`actionPlaceCreature` …) betreten diesen
-    // Pfad nicht und bleiben frei (Ruling 28.8., s. o.).
-    if (this.areActionsBlocked(pi)) return null;
+    // ★ Spielgestalter 14.12.2026: die Sperre steht in `heldAktionGesperrt` (weiter unten, nach der Place-Erkennung) — ein Handspiel, das ein „place" ist
+    // (Deepsea-Tauschplatz, 500 Piranhas), ist keine Aktion und läuft an ihr vorbei, wie es Effekt-Platzierungen seit dem Ruling vom 28.8. schon tun. Das gilt
+    // GLOBAL für jede Spieler-Aktionssperre (Kent, Overflowing Chalice, Gather Intel, Crocodile Race Boat, The Master's Key, Difficulty Lever; Nachtrag 14.12.2026:
+    // „Action-Sperre soll NICHT Place-Effekte verhindern").
     if (this._handPlayLockedFor(ps, cardName)) return null;   // v818 (Knight of Kings [W])
 
     // Re-entry guard. A card is mid-resolve for this player (e.g. a
@@ -27990,9 +27986,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // `getValidationContext` (so Attacks legally route as additional
     // Actions during Main Phase) and just below this block respectively.
     // ★★ „place" ist keine Helden-Aktion (Spielgestalter 14.12.2026): ist dieses Handspiel ein Place (`spielIstPlatzieren`), gelten die Tore „dieser Hero führt eine
-    // Action aus" nicht — Berserk („cannot … summon Creatures"), `heldAktionGesperrt` (Plant Golem, Saint Nicolas, Divine Gift of Skill, Friedhelm/Sol Rym,
+    // Action aus" nicht — Berserk („cannot … summon Creatures"), `heldAktionGesperrt` (Plant Golem, Saint Nicolas, Divine Gift of Skill, Friedhelm/Sol Rym, Kent, Chalice,
     // Kombo, Backpack) und die `canPlayCard`-Sperren der Helden mit `herkunft.platzieren` (Saint Nicolas). Der Held ist dort nur die Adresse der Support Zone.
-    // Die SPIELER-Sperre Kent/Chalice (`areActionsBlocked`, ganz oben) gilt dagegen auch für den Place (Nachtrag 14.12.2026).
     const _platz = this.spielIstPlatzieren(pi, heroIdx, cardData, { zoneSlot: opts.zoneSlot,
       ...(opts.charmedOwner != null && opts.charmedOwner !== pi ? { charmedOwner: opts.charmedOwner, heroOwner: opts.charmedOwner } : {}) });
     if (hero.statuses?.berserked && !_kreaturWirkt && !_platz
@@ -28047,7 +28042,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Action" rule). Generic — any Hero script may export
     // `canPerformAction(gs, pi, hi, engine)` and the engine honors it
     // here at the Spell/Attack/Creature server-side validation point.
-    // ★ EIN Tor für jede Sperre einer Helden-Aktion (`heldAktionGesperrt`: Divine Gift of Skill, Plant Golem, Saint Nicolas, Kombo, Aktionsgrenze,
+    // ★ EIN Tor für jede Sperre einer Helden-Aktion (`heldAktionGesperrt`: Divine Gift of Skill, Plant Golem, Saint Nicolas, Kent/Chalice, Kombo, Aktionsgrenze,
     // Backpack) — nicht für ein Place (Spielgestalter 14.12.2026). Frost/Betäubung behandelt diese Prüfung oben selbst (W13, Q137).
     if (!_platz && this.heldAktionGesperrt(pi, heroOwner, heroIdx)) return null;
 
@@ -29189,14 +29184,14 @@ this._deathWatch = (this._deathWatchStack || []).length
   /**
    * ★★ IST EINE HELDEN-AKTION GESPERRT? Alle Tore, die an „dieser Hero führt eine Action aus" hängen, an EINER Stelle — eine neue Sperre gehört hierher, dann gilt sie
    * überall, wo eine Handkarte als Aktion gespielt wird, und nie für ein Place (`spielIstPlatzieren`, Spielgestalter 14.12.2026):
-   * Ghuanjuns Kombo (`comboSperreErlaubt`), Sol Rym/Friedhelm (`heroActionCapReached`), Treasure Hunter's Backpack (`_actionLockedTurn`), Divine Gift of Skill
-   * (`isHeroSkillLocked`), Plant Golem und Saint Nicolas (`canHeroPerformAction` ohne Frost/Betäubung — die prüfen die Aufrufer selbst, mit ihren Ausnahmen für Places und
-   * `canPlayDespiteStatuses`). `heroOwner` = Brettseite des Helden. true = gesperrt. Gelesen von `validateActionPlay` und `getHeroPlayableCards`.
-   * ★ NICHT hier: die SPIELER-Sperre `areActionsBlocked` (Kent, Overflowing Chalice, Gather Intel, Crocodile Race Boat, The Master's Key, Difficulty Lever — „you cannot
-   * perform Actions"). Sie sperrt auch ein „place" von der Hand (Spielgestalter 14.12.2026) und steht darum vor der Place-Erkennung in `validateActionPlay` bzw.
-   * `getHeroPlayableCards`.
+   * die Spieler-Aktionssperre (`areActionsBlocked`: Kent, Overflowing Chalice, Gather Intel, Crocodile Race Boat, The Master's Key, Difficulty Lever — „you cannot
+   * perform Actions"; auch sie sperrt KEIN Place, Spielgestalter 14.12.2026), Ghuanjuns Kombo (`comboSperreErlaubt`), Sol Rym/Friedhelm (`heroActionCapReached`),
+   * Treasure Hunter's Backpack (`_actionLockedTurn`), Divine Gift of Skill (`isHeroSkillLocked`), Plant Golem und Saint Nicolas (`canHeroPerformAction` ohne
+   * Frost/Betäubung — die prüfen die Aufrufer selbst, mit ihren Ausnahmen für Places und `canPlayDespiteStatuses`). `heroOwner` = Brettseite des Helden.
+   * true = gesperrt. Gelesen von `validateActionPlay` und `getHeroPlayableCards`.
    */
   heldAktionGesperrt(playerIdx, heroOwner, heroIdx) {
+    if (this.areActionsBlocked(playerIdx)) return true;
     if (!this.comboSperreErlaubt(playerIdx, heroIdx, heroOwner)) return true;
     if (this.heroActionCapReached(heroOwner, heroIdx)) return true;
     if (this.gs.players[heroOwner]?.heroes?.[heroIdx]?._actionLockedTurn === this.gs.turn) return true;

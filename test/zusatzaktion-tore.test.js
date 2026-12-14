@@ -287,8 +287,8 @@ test('„place" ist nie eine Helden-Aktion: jedes Helden-Tor lässt den Place du
   assert.equal(require('../cards/effects/saint-nicolas').canPlayCard({ players: [{ hand: [], heroes: [{ name: 'Saint Nicolas' }] }] }, 0, 0, {}, null, { platzieren: true }), true, 'Saint Nicolas: kein Potion-Tor für einen Place');
 });
 
-test('Kent/Overflowing Chalice sperren den SPIELER — auch ein „place" (Spielgestalter 14.12.2026)', () => {
-  // Nachtrag: „you cannot perform Actions" sperrt Handspiele ganz; nur die Helden-Tore (`heldAktionGesperrt`) übergeht ein Place.
+test('Kent/Overflowing Chalice sperren Aktionen, aber KEIN „place" (Spielgestalter 14.12.2026)', () => {
+  // „Action-Sperre soll NICHT Place-Effekte verhindern, global, auch für Karten wie Gather Intel!"
   const sperren = { Kent: (t) => { t.ps._playerActionLockedTurn = t.gs.turn; }, 'Overflowing Chalice': (t) => { t.ps.actionLocked = true; } };
   for (const [name, setzen] of Object.entries(sperren)) {
     const t = neu();
@@ -299,10 +299,10 @@ test('Kent/Overflowing Chalice sperren den SPIELER — auch ein „place" (Spiel
     assert.equal(t.e.validateActionPlay(0, '500 Piranhas in a Monster Suit', 0, 1, ['Creature'], { zoneSlot: 0 })?.istPlatzieren, true, `${name}: ohne Sperre ein Place`);
     setzen(t);
     assert.equal(t.e.areActionsBlocked(0), true, name);
-    assert.equal(t.e.heldAktionGesperrt(0, 0, 1), false, `${name}: keine Helden-Sperre`);
-    assert.equal(t.e.validateActionPlay(0, '500 Piranhas in a Monster Suit', 0, 1, ['Creature'], { zoneSlot: 0 }), null, `${name}: der Place ist gesperrt`);
+    assert.equal(t.e.heldAktionGesperrt(0, 0, 1), true, `${name}: Aktions-Tor`);
+    assert.equal(t.e.validateActionPlay(0, '500 Piranhas in a Monster Suit', 0, 1, ['Creature'], { zoneSlot: 0 })?.istPlatzieren, true, `${name}: der Place bleibt erlaubt`);
     assert.equal(t.e.validateActionPlay(0, 'Nimble Monkee', 1, 1, ['Creature'], { zoneSlot: 0 }), null, `${name}: die Beschwörung ist gesperrt`);
-    assert.deepEqual(t.e.getHeroPlayableCards(0)?.own?.[1] || [], [], `${name}: keine Handkarte spielbar`);
+    assert.deepEqual(t.e.getHeroPlayableCards(0)?.own?.[1] || [], ['500 Piranhas in a Monster Suit'], `${name}: nur der Place ist spielbar`);
   }
 });
 
@@ -434,9 +434,9 @@ test('Spielweg: Quick Attack nimmt zuerst die Hauptaktion, Gewährungen zahlen d
   assert.deepEqual(e.wolf_heldMP, { gespielt: false, ladung: 1, folge: [], gehandelt: [], hand: ['Brilliant Idea'] });
   assert.deepEqual(e.wolf_viaAP, { gespielt: true, ladung: 0, folge: [false], gehandelt: [], hand: ['Nimble Monkee'] });
   assert.deepEqual(e.wolf_viaMP, { gespielt: true, ladung: 0, folge: [], gehandelt: [], hand: ['Nimble Monkee'] });
-  // ★ Kent/Chalice sperren auch den Place; Plant Golem (Helden-Sperre) nicht.
-  assert.deepEqual(e.sperre_kent, { gespielt: false, liste: [] });
-  assert.deepEqual(e.sperre_chalice, { gespielt: false, liste: [] });
+  // ★ Weder Kent/Chalice (Spieler-Aktionssperre) noch Plant Golem (Helden-Sperre) verhindern den Place.
+  assert.deepEqual(e.sperre_kent, { gespielt: true, liste: ['500 Piranhas in a Monster Suit'] });
+  assert.deepEqual(e.sperre_chalice, { gespielt: true, liste: ['500 Piranhas in a Monster Suit'] });
   assert.deepEqual(e.sperre_golem, { gespielt: true, liste: ['500 Piranhas in a Monster Suit'] });
   // ★ Temple of Sacrifice: „No Sacrifice" nur im Hauptaktions-Fall (dann spielt die Hauptaktion Temple ohne Opfer); Main Phase: Standard („Cancel"), die Karte bleibt auf der Hand.
   assert.deepEqual(e.temple_haupt, { knopf: 'No Sacrifice', folge: [true], imSpiel: true });

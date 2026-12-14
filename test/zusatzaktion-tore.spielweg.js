@@ -4,7 +4,7 @@
 // Spielgestalter 14.12.2026: „Hauptaktion zuerst" (Quick Attack, Fire Bolts' freiwillige Zusatzaktion), „Gewährungen zuerst" (enge Geber zahlen vor der Hauptaktion),
 // „place ist keine Aktion" (500 Piranhas: kein Bleed, kein Flashbang, kein Zähler, keine Helden-Tore/-Steuern) und Fire Bolts' 200er-Weg nur, wenn die Hauptaktion zahlt.
 // Nachtrag 14.12.2026: Rangfolge „inhärent frei > enge Gewährung > Hauptaktion" (Quick Attack, Elusive Hind), Wolflesias Gewährung nur „with this Creature",
-// Kent/Chalice sperren auch den Place, Temple of Sacrifice: „No Sacrifice" statt „Cancel" im Hauptaktions-Fall.
+// Kent/Chalice sperren den Place nicht, Temple of Sacrifice: „No Sacrifice" statt „Cancel" im Hauptaktions-Fall.
 const path = require('path');
 process.env.PP_ST_SIM = '1';
 if (!process.env.NODE_ENV) process.env.NODE_ENV = 'production';
@@ -176,7 +176,7 @@ const folge = (t) => t.e.aktionsfolge(0).map(x => x.bezahlt);
     await t.e._runPostChainActions();
     out[name] = { gespielt, ladung: w.counters?.aaGrants?.[`creature_spell_cast_${w.id}`], folge: folge(t), gehandelt: t.ps.heroesActedThisTurn, hand: [...t.ps.hand] };
   }
-  // ★ Kent/Overflowing Chalice (Spielgestalter 14.12.2026): die Spieler-Sperre „you cannot perform Actions" gilt auch für den Place; Plant Golem (Helden-Sperre) nicht.
+  // ★ Kent/Overflowing Chalice und Plant Golem (Spielgestalter 14.12.2026): keine Aktionssperre verhindert einen Place.
   for (const sperre of ['kent', 'chalice', 'golem']) {
     const t = neu({ hand: ['500 Piranhas in a Monster Suit', 'Nimble Monkee'] });
     t.gs.players[1].supportZones[0][0] = ['Nimble Monkee'];
