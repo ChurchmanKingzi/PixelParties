@@ -517,6 +517,183 @@ function PpFx41SturmInnen() {
 window.PpFx41Sturm = React.memo(PpFx41SturmInnen);
 
 // ═════════════════════════════════════════════════════════════════
+//  Prophecy of Tempeste (Dauer-Regen über dem Brett, solange eine Prophecy angelegt ist) — PIXELART auf zwei Leinwänden statt 130 weicher Regen-Divs, 18 Spritzer-Ellipsen,
+//  einem Vollflächen-Schleier und einem radialen Blitz-Verlauf (`TempesteRainOverlay`, app-board.jsx, bleibt Rückfall bei `window.__ppFxAlt`).
+//  Befund 14.12.2026 (Spielgestalter): der Regen legte ein grobes Schachbrett (~35–50-px-Felder, dunkles Marineblau) über das ganze Brett. Ursache: der Schleier
+//  `linear-gradient(rgba(26,26,46,.18) → .30)` stand als Inline-Stil an einem `inset: 0`-Element; palette.js → pixel-hart.js (`setzen` → `pxHintergrund`) macht daraus beim
+//  Setzen ein Pixelbild, kennt dort aber keine Elementgröße (kein px-Maß) → 32 × 32 Kunstpixel, gestreckt auf das ganze Brett, Alpha ~.3 gedithert = Schachbrett.
+//  Jetzt (Zelle = Hero-Pixel, `ppFx41Zelle`; Farben aus der Palette, Alpha nur als Bayer-Dither):
+//    Himmel  ruhende Leinwand, Schleier #1a1a2e als feiner Bayer-Dither (Deckung 18 % oben → 30 % unten), nur bei Größenänderung gemalt.
+//    Regen   Striche 1 Zelle breit, 16–42 px lang, fallen senkrecht in ganzen Zellen (30-Hz-Takt, 0,45–1,0 s für 115 % der Fensterhöhe wie vorher); Schweif gedithert (#405f8c),
+//            Körper #89abdc, Kopf #b3d8f9 mit hellem Endpixel #e5edfa; schwächere Tropfen (vorher Deckkraft < .65) eine Stufe dunkler statt halbdurchsichtig.
+//    Spritzer Pixel-Bogen (untere Ellipsenhälfte wie der alte Rand ohne Oberkante), wächst in 35 % der Zeit auf, weitet sich dann auf 1,6 und verblasst per Bayer-Schwelle.
+//    Wetterleuchten alle 3,5–8 s (700 ms; Helligkeit 0 → .85 → .4 → .95 → 0 wie `tempesteFlicker`) als gedithertes Licht oben in der Mitte (#e5edfa innen, #9ba3ca außen),
+//            vier Helligkeitsstufen je Größe einmal gebacken; dazu fernes, leises Donnergrollen (Ton-Regel; das alte Flackern war stumm).
+//  Kosten: ein Takt, nur sichtbar (IntersectionObserver); je Bild ~5 fillRect je Tropfen, in vier Farbdurchgängen; kein Layout-Lesen im Takt.
+// ═════════════════════════════════════════════════════════════════
+const PP_FX41_REGEN = {
+  himmel: '#1a1a2e', schweif: '#405f8c', koerper: '#89abdc', kopf: '#b3d8f9', glanz: '#e5edfa',
+  licht: '#e5edfa', lichtRand: '#9ba3ca', spritzer: '#b3d8f9',
+};
+const PP_FX41_REGEN_STUFEN = [0.3, 0.55, 0.8, 1];        // Helligkeitsstufen des Wetterleuchtens (gebacken)
+/** Helligkeit des Wetterleuchtens über die Zeit u (0..1): 0 → .85 → .4 → .95 → 0 (Stützstellen wie `tempesteFlicker`). */
+function ppFx41Leuchten(u) {
+  const K = [[0, 0], [0.15, 0.85], [0.3, 0.4], [0.45, 0.95], [1, 0]];
+  if (!(u > 0) || u >= 1) return 0;
+  let i = 1; while (i < K.length - 1 && K[i][0] < u) i++;
+  const a = K[i - 1], b = K[i];
+  return a[1] + (b[1] - a[1]) * (u - a[0]) / (b[0] - a[0]);
+}
+function PpFx41RegenInnen() {
+  const wurzel = React.useRef(null), leinwand = React.useRef(null), himmelRef = React.useRef(null);
+  React.useEffect(() => {
+    const wz = wurzel.current, cv = leinwand.current, hv = himmelRef.current;
+    if (!wz || !cv || !hv) return undefined;
+    let S = ppFx41Zelle();                                    // Rasterzelle = Hero-Pixel; bei Fenstergröße neu gelesen
+    const raf = window.ppTaktRaf || window.requestAnimationFrame, ctx = cv.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    const F = {}; for (const k of Object.keys(PP_FX41_REGEN)) F[k] = ppFx41Pal(ppHex(PP_FX41_REGEN[k]));
+    const css = (c) => 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+    const FS = { schweif: css(F.schweif), koerper: css(F.koerper), kopf: css(F.kopf), glanz: css(F.glanz), spritzer: css(F.spritzer) };
+    const tropfen = Array.from({ length: ppFxN(130) }, () => ({
+      x: Math.random(), ph: Math.random(), dur: 0.45 + Math.random() * 0.55, l: 16 + Math.random() * 26, hell: Math.random() < 0.5,
+    }));
+    const spritzer = Array.from({ length: ppFxN(18) }, () => ({
+      x: Math.random(), y: 0.6 + Math.random() * 0.36, ph: Math.random(), dur: 0.5 + Math.random() * 0.4, gr: 5 + Math.random() * 9,
+    }));
+    let gw = 0, gh = 0, fall = 1, tot = false, sichtbar = true, id = 0, letzter = -1, blitz = null, timer = 0, lichter = null, bereit = false;
+    // Wetterleuchten: radiales Licht (Mitte 50 % / 30 %, Ellipse bis zur fernsten Ecke wie CSS), innen #e5edfa (Deckung .45), bei 35 % #9ba3ca (.18), ab 70 % nichts; je Stufe ein Bild
+    const lichtBacken = () => PP_FX41_REGEN_STUFEN.map((v) => {
+      const c = document.createElement('canvas'); c.width = gw; c.height = gh;
+      const g = c.getContext('2d'), im = g.createImageData(gw, gh), d = im.data;
+      const rx = Math.SQRT2 * 0.5 * gw, ry = Math.SQRT2 * 0.7 * gh;
+      for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+        const r = Math.hypot((i + 0.5 - 0.5 * gw) / rx, (j + 0.5 - 0.3 * gh) / ry);
+        if (r >= 0.7) continue;
+        const a = (r < 0.35 ? 0.45 - 0.27 * r / 0.35 : 0.18 * (0.7 - r) / 0.35) * v, b = ppBayer(i, j);
+        if (!(a > b)) continue;
+        const f = (r < 0.35 && r / 0.35 <= ppBayer(i + 1, j + 2)) ? F.licht : F.lichtRand;
+        const k = (j * gw + i) * 4; d[k] = f[0]; d[k + 1] = f[1]; d[k + 2] = f[2]; d[k + 3] = 255;
+      }
+      g.putImageData(im, 0, 0);
+      return c;
+    });
+    const groesse = (w, h) => {
+      const S2 = ppFx41Zelle();
+      if (S2 !== S) { S = S2; gw = 0; gh = 0; }
+      fall = Math.max(8, Math.ceil(1.15 * (window.innerHeight || h) / S));
+      const nw = Math.max(8, Math.ceil(w / S)), nh = Math.max(8, Math.ceil(h / S));
+      if (nw === gw && nh === gh) return;
+      gw = nw; gh = nh; cv.width = nw; cv.height = nh; cv.style.width = nw * S + 'px'; cv.style.height = nh * S + 'px';
+      ctx.imageSmoothingEnabled = false;
+      hv.width = nw; hv.height = nh; hv.style.width = nw * S + 'px'; hv.style.height = nh * S + 'px';
+      // Schleier: feiner Bayer-Dither in #1a1a2e, 18 % oben → 30 % unten (vorher `linear-gradient(180deg, rgba(26,26,46,.18), rgba(26,26,46,.30))`)
+      const hc = hv.getContext('2d'), im = hc.createImageData(nw, nh), c = F.himmel;
+      for (let j = 0; j < nh; j++) {
+        const a = 0.18 + 0.12 * (j + 0.5) / nh;
+        for (let i = 0; i < nw; i++) if (a > ppBayer(i, j)) { const k = (j * nw + i) * 4; im.data[k] = c[0]; im.data[k + 1] = c[1]; im.data[k + 2] = c[2]; im.data[k + 3] = 255; }
+      }
+      hc.putImageData(im, 0, 0);
+      lichter = null;                                          // bei Bedarf neu backen (erst beim nächsten Wetterleuchten)
+    };
+    const zeichnen = (jetzt) => {
+      if (!(gw > 0)) return;
+      ctx.clearRect(0, 0, gw, gh);
+      const t = jetzt / 1000;
+      // 1) Wetterleuchten (unter dem Regen)
+      if (blitz) {
+        const u = (jetzt - blitz.t0) / 700;
+        if (u >= 1) blitz = null;
+        else {
+          const v = ppFx41Leuchten(u);
+          let st = -1; for (let i = 0; i < PP_FX41_REGEN_STUFEN.length; i++) if (v >= PP_FX41_REGEN_STUFEN[i] - 0.125) st = i;
+          if (st >= 0) { if (!lichter) lichter = lichtBacken(); ctx.drawImage(lichter[st], 0, 0); }
+        }
+      }
+      // 2) Regenstriche: Lage aus der Zeit (ganze Zellen), vier Farbdurchgänge
+      const y0 = -0.1 * gh;
+      const lage = tropfen.map((d) => {
+        const f = (((t / d.dur + d.ph) % 1) + 1) % 1;
+        return { x: Math.floor(d.x * gw), y: Math.floor(y0 + f * fall), L: Math.max(4, Math.round(d.l / S)), hell: d.hell };
+      });
+      // Schweif (oberes Drittel): gedithert, nach unten dichter
+      ctx.fillStyle = FS.schweif;
+      for (const p of lage) {
+        const n = Math.round(p.L * 0.3);
+        for (let k = 0; k < n; k++) { const y = p.y + k; if (y < 0 || y >= gh) continue; if ((k + 1) / (n + 1) > ppBayer(p.x, y)) ctx.fillRect(p.x, y, 1, 1); }
+        if (!p.hell) { const a = p.y + n, b = p.y + Math.round(p.L * 0.75); if (b > a) ctx.fillRect(p.x, a, 1, b - a); }
+      }
+      ctx.fillStyle = FS.koerper;
+      for (const p of lage) {
+        const a = p.y + Math.round(p.L * (p.hell ? 0.3 : 0.75)), b = p.y + (p.hell ? Math.round(p.L * 0.75) : p.L);
+        if (b > a) ctx.fillRect(p.x, a, 1, b - a);
+      }
+      ctx.fillStyle = FS.kopf;
+      for (const p of lage) if (p.hell) { const a = p.y + Math.round(p.L * 0.75), b = p.y + p.L - 1; if (b > a) ctx.fillRect(p.x, a, 1, b - a); }
+      ctx.fillStyle = FS.glanz;
+      for (const p of lage) if (p.hell) ctx.fillRect(p.x, p.y + p.L - 1, 1, 1);
+      // 3) Spritzer: unterer Ellipsenbogen, wächst auf (0–35 %), weitet sich und verblasst (Bayer-Schwelle)
+      ctx.fillStyle = FS.spritzer;
+      for (const s of spritzer) {
+        const u = (((t / s.dur + s.ph) % 1) + 1) % 1;
+        const e = 1 - (1 - u) * (1 - u);                       // ease-out wie vorher
+        const sk = e < 0.35 ? 0.3 + 0.7 * e / 0.35 : 1 + 0.6 * (e - 0.35) / 0.65, op = e < 0.35 ? e / 0.35 : 1 - (e - 0.35) / 0.65;
+        if (!(op > 0.05)) continue;
+        const rx = Math.max(1, s.gr * sk / 2 / S), ry = Math.max(0.5, rx * 0.45), cx = s.x * gw, cy = s.y * gh;
+        const n = Math.max(8, Math.round(rx * 4));
+        let lx = -1e9, ly = -1e9;
+        for (let k = 0; k <= n; k++) {
+          const w = Math.PI * (-0.1 + 1.2 * k / n), x = Math.round(cx + Math.cos(w) * rx), y = Math.round(cy + Math.sin(w) * ry);
+          if (x === lx && y === ly) continue; lx = x; ly = y;
+          if (op > ppBayer(x, y)) ctx.fillRect(x, y, 1, 1);
+        }
+      }
+    };
+    const tick = (jetzt) => {
+      id = 0;
+      if (tot || !sichtbar) return;
+      const fr = Math.floor(jetzt / (1000 / 30));
+      if (fr !== letzter) { letzter = fr; const zm = window.__ppFx41RegenZeit; if (zm) { const a = performance.now(); zeichnen(jetzt); zm.push(performance.now() - a); } else zeichnen(jetzt); }
+      id = raf(tick);
+    };
+    const an = () => { if (!id && !tot && sichtbar && bereit) id = raf(tick); };
+    const leuchten = () => {
+      if (tot) return;
+      blitz = { t0: performance.now() };
+      // fernes Donnergrollen, leise und kurz nach dem Licht
+      if (window.playSFX) window.playSFX('weather_thunder', { rate: 0.7, volume: 0.12, delay: 180, dedupe: 400, category: 'effect' });
+      timer = setTimeout(leuchten, 3500 + Math.random() * 4500);
+    };
+    let ro = null, io = null;
+    try { ro = new ResizeObserver((es) => { const r = es[es.length - 1].contentRect; if (r.width > 0) { groesse(r.width, r.height); if (!id && bereit) zeichnen(performance.now()); } }); ro.observe(wz); } catch (e) { groesse(wz.clientWidth || 600, wz.clientHeight || 400); }
+    try { io = new IntersectionObserver((es) => { sichtbar = es[es.length - 1].isIntersecting; if (sichtbar) an(); }); io.observe(wz); } catch (e) { /* immer */ }
+    const los = () => {
+      if (tot) return;
+      bereit = true;
+      if (!(gw > 0)) groesse(wz.clientWidth || 600, wz.clientHeight || 400);
+      zeichnen(performance.now());
+      an();
+    };
+    const idle = window.requestIdleCallback ? window.requestIdleCallback(los, { timeout: 300 }) : setTimeout(los, 30);
+    const erst = setTimeout(leuchten, 1200 + Math.random() * 2000);
+    return () => {
+      tot = true; clearTimeout(erst); clearTimeout(timer);
+      if (id) { try { cancelAnimationFrame(id); } catch (e) { /* weg */ } }
+      try { window.cancelIdleCallback ? window.cancelIdleCallback(idle) : clearTimeout(idle); } catch (e) { /* weg */ }
+      if (ro) ro.disconnect(); if (io) io.disconnect();
+    };
+  }, []);
+  return (
+    <div ref={wurzel} className="tempeste-rain-overlay" data-pp-px="aus" aria-hidden="true"
+      style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 178, overflow: 'hidden' }}>
+      <canvas ref={himmelRef} style={{ position: 'absolute', left: 0, top: 0, imageRendering: 'pixelated' }} />
+      <canvas ref={leinwand} style={{ position: 'absolute', left: 0, top: 0, imageRendering: 'pixelated' }} />
+    </div>
+  );
+}
+window.PpFx41Regen = React.memo(PpFx41RegenInnen);
+
+// ═════════════════════════════════════════════════════════════════
 //  Kamerablitz-Zeichen (`cameraFlash`, Mittelpunkt des Fotos) — Pixelbild statt SVG mit Rundungen und gedrehten Ellipsen: 20 × 20 Zellen (je 6 px), nur <rect> mit crispEdges, ganzzahlig.
 // ═════════════════════════════════════════════════════════════════
 const PP_FX41_KAMERA = (() => {
