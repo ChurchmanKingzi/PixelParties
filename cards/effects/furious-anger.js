@@ -67,6 +67,9 @@ module.exports = {
 
   boardSentToDiscardCondition(gs, pi, engine, info) {
     if (!info || info.ownerIdx !== pi) return false;
+    // ★ Spielgestalter 14.12.2026 („Ganz unspielbar machen, sofern ihr einziger Effekt nur die Action ist"): der einzige Effekt ist die Zusatzaktion — unter Duignos Sperre
+    // bzw. Mission ohne Ladung wird die Karte gar nicht erst angeboten (wie Triumphant Return, Trample Sounds in the Forest).
+    if (engine?.zusatzaktionGesperrt?.(pi)) return false;
     if (info.sourceOwner == null || info.sourceOwner === pi) return false;
     if (info.fromZone === 'surprise') return true;
     if (info.fromZone !== 'support') return false;

@@ -307,7 +307,8 @@ module.exports = {
     // (Spielgestalter 14.12.2026; ersetzt Als Ruling 10.10., nach dem Pinta/Kasperov-Beschwörungen Haste bekamen.)
     const durchEffekt = !!ctx._alsZusatzaktion || ctx._isNormalSummon !== true;
     let freeSummon = durchEffekt || !!ctx.isInherentAction;
-    if (!freeSummon) {
+    // Hauptaktion zuerst (Spielgestalter 14.12.2026): nimmt dieses Spiel die Hauptaktion (`engine.spielNimmtHauptaktion`), gibt es keine Wahl — Special würde nur Kosten zahlen.
+    if (!freeSummon && !engine.spielNimmtHauptaktion?.(pi, CARD_NAME)) {
       const choice = await engine.promptGeneric(pi, {
         type: 'confirm',
         title: CARD_NAME,

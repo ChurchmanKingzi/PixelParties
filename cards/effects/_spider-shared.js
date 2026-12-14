@@ -337,6 +337,8 @@ function makeSurpriseCostSummon(surpriseCost, cardName) {
       }
 
       // Ambiguous — both paths viable, let the player pick.
+      // Hauptaktion zuerst (Spielgestalter 14.12.2026): nimmt dieses Spiel die Hauptaktion (`engine.spielNimmtHauptaktion`), gibt es keine Wahl — Special würde nur Kosten zahlen.
+      if (engine.spielNimmtHauptaktion?.(pi, cardName)) return true;
       const costLabel = surpriseCost === 1 ? '1 Surprise' : `${surpriseCost} Surprises`;
       const choice = await engine.promptGeneric(pi, {
         type: 'confirm',
