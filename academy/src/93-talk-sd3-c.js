@@ -78,7 +78,7 @@ SD.scene("tomi", 3, "fh", [
     ] },
     { text: "\"Ready for the first class?\"", steps: [
       ME("\"Ready for the first class?\""),
-      T("tomi", "\"Lore and History takes two pencils. Ashdown said so in front of thirty-seven people. I had a box in my bag by supper.\" He turns the pencil like a cigar. \"Sold out by breakfast. Nathan took three at the bulk price, which is also the price.\""),
+      T("tomi", "\"Lore and History takes two pencils. Ashdown said so in front of the whole first year. I had a box in my bag by supper.\" He turns the pencil like a cigar. \"Sold out by breakfast. Nathan took three at the bulk price, which is also the price.\""),
       T("tomi", "\"Table Practicum is a different problem. I'm retired, so I've borrowed a deck. Fresh sleeves on the way in, fresh sleeves on the way back. The owner will think it's a gift.\""),
     ] },
     { text: "\"What's the line on Friday?\"", steps: [
@@ -239,7 +239,7 @@ SD.scene("cas", 3, "fh", [
     { text: "\"Ready for the first lesson?\"", steps: [
       ME("\"Ready for the first lesson?\""),
       T("cas", "\"Off air: I'm first on the list. Abernathy. An A, top of the first page. It's the one place the alphabet puts me ahead of everybody, and I've decided to be pleased about it.\""),
-      T("cas", "\"Off air: I've a plan for it. The voice, one short word, and out. The voice is more reliable at nine in the morning than I am.\""),
+      T("cas", "\"Off air: I have a plan for it. The voice, one short word, and out. The voice is more reliable at nine in the morning than I am.\""),
     ] },
     { text: "\"What about Friday's fire?\"", steps: [
       ME("\"What about Friday's fire?\""),

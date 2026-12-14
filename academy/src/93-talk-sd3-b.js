@@ -198,7 +198,7 @@ SD.scene("junho", 3, "fh", [
     return "\"The Lobsters' report now has three lines under 'Things That Went Well'. Maisie contributed the third: 'Nobody got lost.' I put the Herrings in section three: " + t + "\"";
   }),
   ME("\"Three lines is progress.\""),
-  T("junho", "\"Fifty percent. I asked for a fourth. She said 'we'll see, love.' I have no patch for that.\""),
+  T("junho", "\"It is. I asked her for a fourth. She said 'we'll see, love.' I have no patch for that.\""),
   { choice: [
     { text: "\"What do you think of the flyer?\"", steps: [
       ME("\"What do you think of the flyer?\""),
