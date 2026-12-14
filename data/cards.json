@@ -6994,6 +6994,24 @@
     "startingAbility2": ""
   },
   {
+    "name": "Echo, Child of the Salt Dunes",
+    "cardType": "Hero",
+    "subtype": "",
+    "level": null,
+    "hp": 350,
+    "atk": 40,
+    "cost": null,
+    "effect": "Any damage this Hero takes is reduced by 40. Once per turn, during your turn, when a Creature either player controls takes damage and is not defeated by it, you may immediately summon a copy of that Creature from outside the game as an additional Action with this Hero, if possible, but negate its effects for the rest of the turn.",
+    "archetype": "Salt",
+    "setID": "PP MBS1",
+    "banned": "",
+    "skilltestLegal": true,
+    "startingAbility1": "Adventurousness",
+    "startingAbility2": "Summoning Magic",
+    "spellSchool1": "",
+    "spellSchool2": ""
+  },
+  {
     "name": "Elana, the Rocky Rebel",
     "cardType": "Hero",
     "subtype": "",

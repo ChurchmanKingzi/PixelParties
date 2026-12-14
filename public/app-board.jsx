@@ -53552,6 +53552,23 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       } catch (e) { /* nur Optik */ }
     };
     socket.on('play_salt_dunes_storm', onSaltDunesStorm);
+    // Echo, Child of the Salt Dunes: Schallzug zur Kopie + Schadensdämpfung am Helden (app-fx-100)
+    const onEchoSummon = (d) => {
+      try {
+        if (!d || !window.ppFx100Echo || !d.to) return;
+        const to = saltZone(d.to), from = d.from ? saltZone(d.from) : null;
+        if (to.el) window.ppFx100Echo({ from: from && from.el ? from : null, to });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_echo_summon', onEchoSummon);
+    const onEchoDampen = (d) => {
+      try {
+        if (!d || !window.ppFx100Daempfen) return;
+        const to = saltZone({ owner: d.owner, heroIdx: d.heroIdx, zoneSlot: -1 });
+        if (to.el) window.ppFx100Daempfen({ to });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_echo_dampen', onEchoDampen);
 
     // ── Chaorc Interception: der Wurf (Als Vorgabe 26.9.) ──────────────
     // „Der geopferte Chaorc wird STATT DER GENERISCHEN SACRIFICE-ANIMATION
@@ -55384,6 +55401,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_salt_worm_heal', onSaltWormHeal);
       socket.off('play_salt_ray_summon', onSaltRaySummon);
       socket.off('play_salt_dunes_storm', onSaltDunesStorm);
+      socket.off('play_echo_summon', onEchoSummon);
+      socket.off('play_echo_dampen', onEchoDampen);
       socket.off('play_chaorc_wurf', onChaorcWurf);
       socket.off('birthday_present_reveal_start', onBdayPresentStart);
       socket.off('birthday_present_pick_resolved', onBdayPresentResolved);
