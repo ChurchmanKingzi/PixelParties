@@ -8,7 +8,7 @@
 //
 //  Nutzer: das Kampfbrett (app-board.jsx) und der Puzzle-Creator
 //  (app-puzzle.jsx), beide ueber `window.AreaBackgrounds`. Waechter:
-//  `scripts/check-areas.js` liest die Registry aus DIESER Datei und
+//  `scripts/checks/check-areas.js` liest die Registry aus DIESER Datei und
 //  prueft, dass jede referenzierte Pixelart-Datei existiert.
 // ═══════════════════════════════════════════════════════════════════
 const { useState, useEffect, useLayoutEffect, useRef, useMemo } = React;

@@ -1,8 +1,8 @@
 'use strict';
-// Wächter: jeder Effekt, der als Attack/Spell gilt, definiert ein Level (Heldeneffekt: Ability-Level, sonst 0) — scripts/check-treated-as-level.js.
+// Wächter: jeder Effekt, der als Attack/Spell gilt, definiert ein Level (Heldeneffekt: Ability-Level, sonst 0) — scripts/checks/check-treated-as-level.js.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { pruefe, pruefeDeklaration } = require('../scripts/check-treated-as-level');
+const { pruefe, pruefeDeklaration } = require('../scripts/checks/check-treated-as-level');
 const CARDS = require('../data/cards.json');
 const karten = Array.isArray(CARDS) ? CARDS : Object.values(CARDS);
 

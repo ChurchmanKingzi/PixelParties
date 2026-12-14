@@ -69,5 +69,5 @@ electron/dist/
 /public/campaign/scenes/academy/
 /academy/out/
 
-# Berichte von scripts/netbench.js (bleiben lokal)
+# Berichte von scripts/diagnose/netbench.js (bleiben lokal)
 /data/netbench/
