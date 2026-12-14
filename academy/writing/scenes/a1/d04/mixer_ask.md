@@ -43,8 +43,13 @@ Vier kleine Mutproben in der jeweiligen Stimme der Figur; jede legt ihre Rolle f
 - `mixer_ask_inya` — 42b-romance-route.js:134 · ~226 Wörter
 
 **Auslöser:**
-- Ereignis `pp_mixer_ask` → `mixer_ask`, Tag 4 12:00–22:00
-- Ereignis `pp_mixer_ask5` → `mixer_ask`, Tag 5 07:00–17:30
+- Ereignis `pp_mixer_ask` → `mixer_ask`, Tag 4 14:00–22:00
+- Ereignis `pp_mixer_ask5` → `mixer_ask`, Tag 5 14:00–17:30
+- aufgerufen von `lt4_love_fiona` in `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“)
+- aufgerufen von `lt4_love_inya` in `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“)
+- aufgerufen von `lt4_love_marit` in `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“)
+- aufgerufen von `lt4_love_pippa` in `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“)
+- aufgerufen von `lt5_love_ask` in `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `inya_cocoa_owed` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „"Go and put your hand in the sea. Out past…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „"Pass. You win. I'll buy the cocoa."“]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › wenn !tod_inya_over && (tod_kissed_inya || tod_nam…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › wenn !tod_inya_over && !tod_kissed_inya && !tod_na…]

@@ -90,7 +90,7 @@ Branden ist zehn und drei Viertel, zweimal nationaler Champion der Zehn-und-jün
 
 **Stammdaten (Bibel):** 10 J. · **männlich (he/him)** · CP · spectral S8 · Deck „Hot Stuff (burn around Luna Pele: the Burning Inferno structure deck, exactly as it came out of the box)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (19)
+### Auftritte in erzählten Szenen (20)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 9 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_opponents` (spine/optional, 20 Zeilen) — Zwischen Runde 1 und 2 stehen die fertigen Spielerinnen und Spieler vor und in den Domes. Rowan spricht mit Rox, Rana, Tomi, Hedda, Inya, Ed und anderen; Natha…
@@ -100,6 +100,7 @@ Branden ist zehn und drei Viertel, zweimal nationaler Champion der Zehn-und-jün
 - Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
 - Tag 3 07:00 · `tod_invite` (side/branch, 9 Zeilen) — Fiona verteilt unter dem schwarzen Schirm schwarz geränderte Einladungen auf der Bungalow-Reihe und bringt Rowan seine an die Stufen von Bungalow 7, wo Baylee …
 - Tag 3 21:45 · `tod_night` (side/mandatory, 4 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
+- Tag 4 11:15 · `lunch_4_tables` (frame/branch, 4 Zeilen) — Bei Nathan und Baylee wird die Feuerregel geprüft: Hat Rowan am Vortag „alles“ versprochen, fordert Nathan es ein. Bei der Kandidatin aus Truth or Dare (oder o…
 - Tag 8–60 14:00 · `q_branden_start` (side/skippable, 57 Zeilen) — Nachmittags an seinem Duelltisch in der Student Lounge sitzt Branden über einem Brief vom Verband, eine Zeile so oft nachgezogen, dass das Papier glänzt: CATEG…
 - Tag 9–74 14:00 · `q_branden_game2` (side/skippable, 29 Zeilen) — Frühestens am Tag nach Partie 1, an seinem Tisch: Partie 2, bis Zug sieben. Danach beugt sich Branden über den Tisch: Training sind nicht nur Partien. Die Groß…
 - Tag 10–90 16:15 · `q_branden_plan` (side/skippable, 43 Zeilen) — Am Streichtag sitzt Branden auf der Bank unter der Laterne vor der Rare Hall und kippt einen Socken aus: vier Küchenwecker (Henne eine Stunde, Tomate 45, Raket…
@@ -144,7 +145,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `branden_6` [trait] Gives the loser of a final his juice, and the other player of a good game a booster from up his sleeve, and does not want anybody to mention it. — *möglich*: `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn nicht (chat_branden_1 || !branden_said_champion) && (chat_branden_2 || !FM…]; `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [über ferry_branden › wenn met_branden › Option „"Do you want a game, Branden?"“…]
 - `branden_7` [trait] He plays the Burning Inferno structure deck exactly as it came out of the box, not one card changed, and is proud of it: you don't fix a thing that's already perfect. — *möglich*: `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [Option „"What do you play, Branden?"“]
 - `branden_x_u16_fast` [trait] He has never been beaten by turn eight since he was seven. The under-sixteens he watched at nationals did not play, they hit, and he does not know what a fast loss looks like coming. — *möglich*: `q_branden_start` (Tag 8–60, „Under Sixteen I – Der Brief (bis Zug acht)“)
-- `branden_x_asked_chancellor` [event] At Orientation he asked the Chancellor in front of everyone whether there is an age limit for the Battle Team. 'No. There is a standard. Sit down, Mr. Sunflower.' — *möglich*: `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn nicht s.minutes > T_START]
+- `branden_x_asked_chancellor` [event] At Orientation he asked the Chancellor in front of everyone whether there is an age limit for the Battle Team. 'No. There is a standard. Sit down, Mr. Sunflower.' — *möglich*: `or_hall` (Tag 2, „Orientation in der Monia Hall“) [wenn nicht s.minutes > T_START]
 - `branden_x_detention` [event] Professor Ashdown gave him a detention for timing her (forty-one minutes without blinking); he holds that timing is not against the rules. — *möglich*: Freetime branden [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
 - `branden_x_placement` [event] He went 2–1 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); Freetime branden [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]; Freetime thandi [wenn nicht !s.flags["met_" + id] › wenn nicht !!s.flags[seen]]
 - `branden_x_placement_r1` [event] He beat Maisie in his first placement game. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl_enc_branden]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_maisie_seen]
@@ -192,7 +193,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("branden", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (78):
+- Quellen (79):
   - +3 `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) „Timed his run“ [wenn nicht met_branden › Option „"All right. Rowan, timekeeper. I'll time you. …]
   - +1 `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) „Asked his age“ [wenn nicht met_branden › Option „"How old are you, exactly? I'm Rowan, and I'm …]
   - +1 `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) „Owned up to nineteen“ [wenn nicht met_branden › Option „"Nineteen."“]
@@ -216,6 +217,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - -1 `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) „Offered to go easy on him“ [wenn nicht isle_branden_done › Option „"I'll play you for practice, if you like…]
   - +2 `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) „Played him first“ [über isle_branden › wenn nicht isle_branden_done › wenn CHAL_PRE(s) && !!s.flag…]
   - +2 `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) „Played him first“ [über isle_branden › wenn nicht isle_branden_done › wenn CHAL_PRE(s) && !!s.flag…]
+  - +1 `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) „Carried the rematch note“ [Option „"I'll tell Baylee."“]
   - +1 `q_branden_start` (Tag 8–60, „Under Sixteen I – Der Brief (bis Zug acht)“) „Asked what I needed“ [Option „"What do you need?"“]
   - -1 `q_branden_start` (Tag 8–60, „Under Sixteen I – Der Brief (bis Zug acht)“) „Told me I'd be fine“ [Option „"You'll be fine. You're a champion."“]
   - +1 `q_branden_start` (Tag 8–60, „Under Sixteen I – Der Brief (bis Zug acht)“) „Told me I'd stopped him“ [wenn R_(n)(s) === r › Option „"No. You stopped me."“]
@@ -262,8 +264,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - -1 Freetime branden „Said I'd need a grown-up“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"You'd nee…]
   - +1 Freetime branden „Found me a game“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
   - -1 Freetime branden „Said 'not now'“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
-  - +1 Freetime branden „Accepted the champion's marshmallow“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
-  - … und 8 weitere
+  - … und 9 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -307,6 +308,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `chal_branden_no` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) → nirgends gelesen
 - `deck_skipped_branden` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) → `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“)
 - `flag_branden_game` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) → `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“)
+- `lt4_branden_message` ← `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) → `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“)
 - `pl2_branden` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) → Logik in 47-placement-afternoon.js
 - `pl_branden_after` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) → `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“)
 - `pl_enc_branden` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) → `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)

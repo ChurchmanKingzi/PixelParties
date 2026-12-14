@@ -36,11 +36,12 @@ Warme, chaotische Komödie; Chuck trägt mit großer Geste und echtem Können. V
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~554 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_design_class` — 56-arc1-closed.js:523 · ~554 Wörter
+**Code-Szenen** (1, zusammen ~555 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_design_class` — 56-arc1-closed.js:512 · ~555 Wörter
 
 **Auslöser:**
 - Ereignis `umb_design_in` → `umb_design_class`, Tag 5 08:40–10:00
+- aufgerufen von `wd_a_5` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)
 - aufgerufen von `umb_design_bell` in `umb_design_bell` (Tag 5, „Glocke zu Card Design“)
 - aufgerufen von `umb_design_late` in `umb_design_late` (Tag 5, „Zu spät zu Card Design“)
 
@@ -63,5 +64,5 @@ Warme, chaotische Komödie; Chuck trägt mit großer Geste und echtem Können. V
 **Figuren (Anzahl Redezeilen):** chuck (5)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `umb_design_attended` → `umb_chuck_roof` (Tag 5–22, „Good house. Bad roof.“)
+- `umb_design_attended` → `lunch_5` (Tag 5, „Mittagessen in der Mess (Freitag)“), `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“), `umb_chuck_roof` (Tag 5–22, „Good house. Bad roof.“)
 <!-- GEN:END -->

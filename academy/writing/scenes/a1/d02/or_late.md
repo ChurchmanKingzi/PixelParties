@@ -30,8 +30,8 @@ Knapp, leicht schuldbewusst.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~29 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `or_late` — 50-orientation.js:561 · ~29 Wörter
+**Code-Szenen** (1, zusammen ~27 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `or_late` — 50-orientation.js:561 · ~27 Wörter
 
 **Auslöser:**
 - Ereignis `or_late` → `or_late`, Tag 2 09:04–10:40

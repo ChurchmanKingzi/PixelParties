@@ -134,6 +134,6 @@ Gothic-Deadpan mit Sprüngen: Fiona inszeniert Würde und Düsternis, Rowan brin
 - `sammy_orbit_seen` → `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“)
 - `chat_fiona_ferry_2` → `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“)
 - weiß `fiona_x_shortbread` („She brought shortbread, earplugs and a spare candle to share with roo…“) → Freetime fiona
-- `fiona_blackport` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
+- `fiona_blackport` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“), `lore1_frame` (Tag 3, „Lore & History, Stunde 1 – Überblick: Spiel, Liga, Academy, Pixel Planet“)
 - `fiona_burial_card` → Freetime fiona
 <!-- GEN:END -->

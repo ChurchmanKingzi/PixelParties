@@ -172,25 +172,14 @@ scene("umb_rollcall", {
         N("He isn't looking at the slides. He's looking at her, the way you'd take a bearing on a landmark."),
         { flag: "umb_rc_viktor" }, LEARN("viktor_x_watches_ashdown") ] },
       { text: "Get your pencil out. Take notes.", steps: [
-        N("You find a clean page and start halfway through a sentence about a fishing right."),
+        N("You find a clean page and start halfway through a sentence about flavor text."),
         { flag: "umb_rc_notes" }, LEARN("rowan_x_handwritten_notes") ] }
     ] },
 
     // ── die Stunde ──
     { label: "lecture" },
-    TO(HM("09:12")),
-    N("The lights go down for the slides. It's a good lecture; you notice that about halfway through, which is how you notice a good lecture."),
-    N("A dead king, buried with his deck, whom she makes sound like a man you could have had a drink with. A war that started over a fishing right, which gets twenty minutes, until Hedda puts up her hand and asks about the fish."),
-    N("An old card from the very first set, with no art at all: a frame, a name, and nothing where the picture ought to be. \"Somebody meant to paint it later,\" says Professor Ashdown. \"Or never. History is mostly people meaning to do things later.\""),
-    SAY("ashdown", "\"Flavor text is evidence. Weigh it like evidence. The Founder's tales are evidence too.\" A dry pause. \"Of what the Founder believes.\""),
-    WH(MT("trixie"), N("Somewhere in the third row a beetle gets loose from a jam jar. Trixie is moved to an aisle seat, very nicely, for everybody's sake.")),
-    N("Then a slide of the ruins field in the island's interior: tiles under grass, a stone avenue, a broken mosaic of somebody in a broad hat walking somewhere with a staff."),
-    SAY("ashdown", "\"The surface mosaics are decorative. Probably.\" She lets the slide stay up a moment longer than it needs to. \"That's the published view, and it's the one in the exam.\""),
-    WH(F("umb_rc_notes"), N("You write it down word for word, including the 'probably', and put a small box round the 'probably'. Down at the front, as she clicks to the next slide, Professor Ashdown's glance passes over the one moving pencil in a hall full of phones.")),
-    WH(F("umb_rc_notes"), TELL("ashdown", "rowan_x_handwritten_notes")),
-    WH(F("umb_rc_ashdown"), N("Twice during the hour she looks up at the back row. Both times, it is when the boy in the corner is looking down.")),
-    WH(F("umb_rc_ashdown"), LEARN("ashdown_8")),
-    N("She ends on the island itself: \"The island keeps its own counsel. So should a good historian, until she has two sources.\" Two rows in front of you, somebody writes that down twice."),
+    // Ab 09:12: der Rahmen der Stunde (Spiel, Liga, Academy, Pixel Planet) und die Monia-Geschichte stehen in 56a-lore-class.js
+    { scene: "lore1_frame" },
     TO(HM("10:30")),
     N("The bell. The lights come up. Thirty-eight people discover they have legs."),
     WH(OR(F("umb_rc_viktor"), F("umb_lore_late")), N("The corner seat at the back is empty. You didn't see him go. Nobody did; that seems to be the idea.")),
@@ -544,7 +533,7 @@ scene("umb_design_class", {
         SAY("chuck", "\"Ah.\" Over your shoulder, delighted. \"A promise nobody will ever be in a position to collect on. Very honest. Ten out of ten for ambition, and I'll talk to you about the rest.\"") ] },
       { text: "Watch everybody else instead.", steps: [
         N("You draw a frame and then nothing in it, and watch thirty-seven people make promises."),
-        TH("Lore was a card with no art. This is a room full of art with no cards yet.") ] }
+        TH("Lore was a mosaic with the ending missing. This is a room full of art with no cards yet.") ] }
     ] },
     N("Then he goes round the room. At the crab he stops: \"Ah, a squatter!\" And [[freddie|the girl with the goggles]] looks as if somebody has finally understood her."),
     N("[[junho|A boy from Rare Hall]] volunteers his card, and Mr. Kaboom redesigns it on the napkin in front of everybody in four strokes. It's better, and the boy says so, stiffly."),
@@ -718,21 +707,21 @@ scene("umb_pawn", {
 W.events.push(
   // S04 Lore & History, Tag 3
   { id: "umb_lore_bell", scene: "umb_lore_bell", day: 3, from: "08:40", to: "09:00",
-    when: (s) => !IN_HALL(s) && !s.flags.umb_lore_skip && !(s.scenesDone || {}).umb_rollcall },
+    when: (s) => !(STORY.weekday && STORY.weekday.plan(s)) && !IN_HALL(s) && !s.flags.umb_lore_skip && !(s.scenesDone || {}).umb_rollcall },
   { id: "umb_lore_late", scene: "umb_lore_late", day: 3, from: "09:00", to: "10:00",
-    when: (s) => !IN_HALL(s) && !s.flags.umb_lore_skip && !(s.scenesDone || {}).umb_rollcall },
+    when: (s) => !(STORY.weekday && STORY.weekday.plan(s)) && !IN_HALL(s) && !s.flags.umb_lore_skip && !(s.scenesDone || {}).umb_rollcall },
   // S05 der Rundgang der Kanzlerin (einmal wiederholbar, an einem späteren Tag)
   { id: "umb_vicar_walk", scene: "umb_vicar_walk", at: "quad", from: "07:00", to: "07:40", when: (s) => WEEKDAY(s) && !s.flags.umb_vw1 },
   { id: "umb_vicar_walk2", scene: "umb_vicar_walk2", at: "quad", from: "07:00", to: "07:40",
     when: (s) => WEEKDAY(s) && !!s.flags.umb_vw1 && !s.flags.umb_vw2 && s.day > ((s.vars || {}).umb_vw_day || 0) },
   // S09 Card Design Basics, Tag 5
   { id: "umb_design_bell", scene: "umb_design_bell", day: 5, from: "08:40", to: "09:00",
-    when: (s) => s.location !== "design_lab" && !s.flags.umb_design_skip && !(s.scenesDone || {}).umb_design_class },
+    when: (s) => !(STORY.weekday && STORY.weekday.plan(s)) && s.location !== "design_lab" && !s.flags.umb_design_skip && !(s.scenesDone || {}).umb_design_class },
   { id: "umb_design_late", scene: "umb_design_late", day: 5, from: "09:00", to: "10:00",
-    when: (s) => s.location !== "design_lab" && !s.flags.umb_design_skip && !(s.scenesDone || {}).umb_design_class },
+    when: (s) => !(STORY.weekday && STORY.weekday.plan(s)) && s.location !== "design_lab" && !s.flags.umb_design_skip && !(s.scenesDone || {}).umb_design_class },
   // in den Lab gegangen, ohne die Glocke (schon dort, als sie läutete)
   { id: "umb_design_in", scene: "umb_design_class", day: 5, at: "design_lab", from: "08:40", to: "10:00",
-    when: (s) => !s.flags.umb_design_skip && !(s.scenesDone || {}).umb_design_class }
+    when: (s) => !(STORY.weekday && STORY.weekday.plan(s)) && !s.flags.umb_design_skip && !(s.scenesDone || {}).umb_design_class }
 );
 
 // ═════════════════════ FIGUREN ═════════════════════

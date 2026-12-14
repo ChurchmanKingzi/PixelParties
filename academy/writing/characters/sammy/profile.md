@@ -85,7 +85,7 @@ Sammy Counts, 18, Auxiliary (CM), Bungalow 6, ist ein schüchterner Junge, der b
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · CM · commons B6 · Deck „Denied (counter control, Natas)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (37)
+### Auftritte in erzählten Szenen (41)
 
 - Tag 1 08:00 · `meet_sammy` (character/optional, 60 Zeilen) — Am Vordeck brütet ein schmächtiger Junge im langen schwarzen Mantel düster auf den Horizont – nur hat sich ein Mantelzipfel an einer Klampe verfangen. Rowan ha…
 - Tag 1 11:20 · `row_b6` (character/optional, 24 Zeilen) — Auf der Veranda von Bungalow 6, gleich neben Rowans eigenem, halten drei Jungen sorgfältig Abstand voneinander: Sammy brütet im schwarzen Mantel am Rand des Sc…
@@ -94,6 +94,7 @@ Sammy Counts, 18, Auxiliary (CM), Bungalow 6, ist ein schüchterner Junge, der b
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 6 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
 - Tag 1 15:13 · `placement_r3` (spine/mandatory, 3 Zeilen) — Die letzte Runde: elf Schritte von der Tür zum Stuhl. Rowans Gegnerin oder Gegner kommt aus der Commons-Reihe oder deren Umfeld (Nathan, Baylee, Leona, Dmitri,…
 - Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
+- Tag 3 11:15 · `lunch_3_tables` (frame/branch, 8 Zeilen) — Je nach Platz erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan und Baylee gibt es ein Gericht-Turnier und das Versprechen, alles vom Feuer zu erzählen. A…
 - Tag 3 14:30 · `sf_shadow` (side/skippable, 26 Zeilen) — Auf der Club Fair schreitet Fiona durch die Stände, und Sammy folgt ihr zehn Schritte dahinter und ahmt jede Pause nach. Er versteckt sich neben Rowan hinter d…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 24 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Tag 6–8 19:30 · `sf_lesson` (side/optional, 18 Zeilen) — Auf der Veranda von Bungalow 4 gibt Fiona Sammy Unterricht im Unheimlichsein, und Rowan wird als „member of the public“ dazugeholt. Pause, Kerze, Mantel, und z…
@@ -107,14 +108,14 @@ Sammy Counts, 18, Auxiliary (CM), Bungalow 6, ist ein schüchterner Junge, der b
 - Tag 19 11:50 · `cup_r2` (main/optional, 3 Zeilen) — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Ta…
 - Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
 - Tag 19 14:10 · `cup_r4` (main/optional, 4 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_tour_commons_talks`, `bf_song`, `bf_ghost`, `marit_open_rehearsal`, `as_entrance`, `mn_background`, `cup_f8_b`, `marit_matinee`, `umb_ghost_watch`
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_tour_commons_talks`, `bf_3`, `bf_4`, `bf_5`, `bf_song`, `bf_ghost`, `marit_open_rehearsal`, `as_entrance`, `mn_background`, `cup_f8_b`, `marit_matinee`, `umb_ghost_watch`
 
 ### Kennenlernen (`met_sammy`)
 
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Sammy Counts **nie wieder vor**.
 - Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `placement_r3` (Tag 1, „Placement Runde 3“), `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“), `row_b6` (Tag 1, „Die Veranda von Bungalow 6“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), Freetime sammy
 
-### Was Rowan über Sammy Counts erfahren kann (63 Fakten)
+### Was Rowan über Sammy Counts erfahren kann (64 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -132,7 +133,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `sammy_x_follows_fiona` [relation] He joins every club Fiona joins, about a minute after her, and believes she hasn't noticed. — *möglich*: Freetime fiona [wenn nicht !!s.flags[SEEN(id, e)] › wenn met_sammy]; Freetime sammy [wenn nicht !!s.flags[k] › wenn SFS(s) >= 1]
 - `sammy_x_fresh_start` [plan] He came with a new voice and a new coat so that here, for once, he starts as the one at the front of the picture. — *möglich*: `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [über ferry_sammy › wenn nicht met_sammy › wenn !(chat_sammy_ferry_1 && chat_sam…]
 - `sammy_x_gave_up` [history] The coat is the only thing he has ever seen through: he gave up the recorder, swimming and a paper round. — *möglich*: `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [über ferry_sammy › wenn nicht met_sammy › wenn !(chat_sammy_ferry_1 && chat_sam…]
-- `sammy_x_imitates_fiona` [habit] He copies Fiona's walk, her pauses and her manner, and takes notes on them. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [wenn !!(sf_shadow_went || sf_shadow_teased || sf_shadow_told)]; `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“); `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“); `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn s.vars.or_seat === k]
+- `sammy_x_imitates_fiona` [habit] He copies Fiona's walk, her pauses and her manner, and takes notes on them. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [wenn !!(sf_shadow_went || sf_shadow_teased || sf_shadow_told)]; `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“); `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“); `or_hall` (Tag 2, „Orientation in der Monia Hall“) [wenn s.vars.or_seat === k]
 - `sammy_x_looks_for_others` [habit] On the ladder board he looks for everyone he knows before he looks for himself. — *möglich*: `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“)
 - `sammy_x_not_sam` [tic] He would rather be called Counts than Sam, but apologizes for saying so. — *möglich*: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „At the quiet end.“]
 - `sammy_x_orbits_fiona` [relation] On the ferry he kept walking past Fiona, looking, and never managed a word. — *möglich*: `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [über ferry_fiona › wenn nicht met_fiona › wenn !(chat_fiona_ferry_1 && chat_fio…]; `meet_leona` (Tag 1, „Leona am Musterplan“) [über ferry_leona › wenn nicht met_leona › wenn !(chat_leona_ferry_1 && chat_leo…]; `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [über ferry_sammy › wenn nicht met_sammy › wenn !(chat_sammy_ferry_1 && chat_sam…]
@@ -152,6 +153,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `sammy_10` [trait] He is excellent at the unglamorous part of a crew — chair plans, cable runs, the timing of a door — and hides it, because it is not mysterious. — *möglich*: Freetime sammy [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › wenn !f(s)]; Freetime sammy [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"You're good …]; Freetime sammy [wenn nicht !!s.flags[k] › Option „"You'd be good on the crew, too."“]
 - `sammy_x_talc` [trait] He brought talc so he can keep the coat on in the island heat. — *möglich*: `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [über ferry_sammy › wenn nicht met_sammy › wenn !(chat_sammy_ferry_1 && chat_sam…]; Freetime sammy [wenn nicht !!s.flags[k] › Option „"Isn't it hot in that coat?"“]
 - `sammy_x_fell_over_log` [event] At Fiona's Truth or Dare he fell over a log; he says it was planned. It wasn't, and his ankle is purple. — *möglich*: Freetime sammy [wenn nicht !!s.flags[k]]
+- `sammy_x_fire_line` [event] He rehearsed an opening line for Truth or Dare at lunch, number forty-one, and asked Rowan whether it was too much. — *möglich*: `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“) [Option „"Keep it. It's a good opener."“]; `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“) [Option „"Maybe save it for when somebody's actually scared."“]
 - `sammy_x_placement` [event] He won at most one of his three placement games. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn Y3(s) === "sammy"]; Freetime fiona [wenn nicht !!s.flags[SEEN(id, e)] › wenn !WON(id)(s) && !LOST(id)(s)]; Freetime sammy [wenn nicht !!s.flags[k] › wenn f.every(g => g(s))]
 - `sammy_x_placement_r1` [event] He lost to Fiona in his first placement game. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_fiona_seen]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_sammy_seen › wenn !s.flags["met_" + id]]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_sammy_seen › wenn met_sammy]
 - `sammy_x_placement_r2` [event] He lost to Ed in his second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) !== "sammy"]
@@ -233,7 +235,7 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("sammy", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (106):
+- Quellen (108):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
@@ -261,8 +263,8 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
   - +2 `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) „Asked about the coat“ [über chat_row_b6 › wenn !(chat_sammy_done && chat_tobias_done && chat_dmitri_do…]
   - +2 `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) „Came over to play“ [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.v…]
   - +2 `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) „Came over to play“ [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.v…]
-  - +1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Took his question seriously“ [wenn s.vars.or_seat === k › Option „"Practice, I expect."“]
-  - -1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Told him to just ask Fiona“ [wenn s.vars.or_seat === k › Option „"Ask her."“]
+  - +1 `or_hall` (Tag 2, „Orientation in der Monia Hall“) „Took his question seriously“ [wenn s.vars.or_seat === k › Option „"Practice, I expect."“]
+  - -1 `or_hall` (Tag 2, „Orientation in der Monia Hall“) „Told him to just ask Fiona“ [wenn s.vars.or_seat === k › Option „"Ask her."“]
   - +1 `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) „Stood with him“ [Option „Stand at the back with Sammy and watch the bulb.“]
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Gave me the question“ [Option „"Sammy's had his hand up all night. Let him ask."“]
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Asked, and noticed“ [Option „Toward Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › wenn nicht…]
@@ -276,6 +278,8 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
   - +2 `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) „Sent me anyway“ [Option „"Go over and say hello. In the other voice."“ › Option „"She looked at …]
   - +1 `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) „Let me be right“ [Option „"Go over and say hello. In the other voice."“ › Option „"It is quite om…]
   - +1 `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) „Brought back 'creditable'“ [Option „"Stay here. I'll have a word with her."“]
+  - +1 `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“) „Said the line landed“ [Option „"Keep it. It's a good opener."“]
+  - +1 `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“) „Stood up for the coat“ [Option „"The coat's part of the fire."“]
   - +1 `bf_song` (Tag 5, „Singen am Feuer“) „Stood with me at the edge“ [Option „Go over and stand with the boy at the edge of the light.“]
   - -1 `bf_ghost` (Tag 5, „Fionas Geistergeschichte“) „Nearly spoiled the ending“ [Option „Lean over and whisper the ending to Sammy before she gets there.“]
   - +1 `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“) „Held the match“ [Option „Cup your hands round his next match.“]
@@ -302,9 +306,7 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn V(s)["cup_o" + r] === id › Sieg]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn V(s)["cup_o" + r] === id › Niederlage]
   - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
-  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
-  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
-  - … und 36 weitere
+  - … und 38 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

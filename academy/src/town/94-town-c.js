@@ -245,7 +245,7 @@ TALK("bess", { meet: KAL_MEET("bess"), hello: KAL_HELLO, topics: [GOSSIP, TEA, M
   TOPIC("bess_rain", "\"Where do you sit when it rains?\"", [
     Be("\"Under the fish market roof. Ox shouts the prices and we shout them back wrong.\""), LEARN("bess_4")]),
   TOPIC("bess_secret", "\"Do you ever play Constance?\"", [
-    Be("\"Play her?\" Bess laughs over her knitting, at herself. \"I TAUGHT her. Sixty years ago, under this roof, with a deck of my father's.\""),
+    Be("\"Play her?\" Bess laughs over her knitting, at herself. \"I TAUGHT her. Sixty years ago, under this roof, with my father's deck of ordinary cards. Rummy, in those days; the new game came much later.\""),
     Be("\"And I've never beaten her since. Not once. She was eleven and she beat me the second game and she's never stopped.\" She doesn't sound sorry. \"Best thing I ever did, teaching her. Worst thing for my record.\""),
     LEARN("bess_x_taught_constance"), AFF("bess", 2, "Asked about teaching Constance"),
     NOTE("bess", "Taught Constance to play sixty years ago and has never beaten her since.")], { when: AFF_("bess", 4), noEcho: true })],
@@ -412,7 +412,8 @@ TALK("tamsin", {
       Tm("\"...Tell him thank you. Don't tell him I said.\""),
       LEARN("tamsin_like_1"), AFF("tamsin", 3, "Brought the bench loaf"), { flag: "t8_tamsin_loaf" }], { when: HAS("Bench Loaf"), noEcho: true }),
     TOPIC("tam_deck", "\"Do you play cards?\"", [
-      Tm("\"Played my last game on a ship's deck sixty years ago. Against a man with a ring on every finger. Won the ring off his little finger.\" She holds up her hand. There's a ring on it. \"Better stories than any deck, me.\""),
+      Tm("\"Your game?\" The pipe comes out. \"It's younger than my knees, dear. I'm eighty-eight.\""),
+      Tm("She holds up her hand; there's a ring on it. \"Last hand I played was on a ship's deck sixty years ago, ordinary cards, against a man with a ring on every finger. Won this one off his little finger.\" The pipe goes back in. \"Better stories than any deck, me.\""),
       LEARN("tamsin_x_last_game")]),
     // Die Kreidetafel „Bay Crossing“ im Bootshaus (71-q-sunny-board.js, STORY.crossing): ihr Rekord, 1956, mit siebzehn
     TOPIC("tam_crossing", "\"Is that you on the board in the boathouse? Twenty-three oh-two?\"", [
@@ -437,7 +438,7 @@ TALK("tamsin", {
 });
 GIFT("tamsin", { love: { seaglass: [4, ["\"Sea glass.\" She holds it up to the light. \"Brown. Beer bottle, eighty years tumbling. Probably mine.\"", "The Admiral inspects it and approves."]], compass: [3, ["\"A compass. Points north. Where the light is.\" She winks."]] },
   hate: { star: [0, ["\"A plastic star. The real ones are better and they're free, child.\" The Admiral pecks it, once, and loses interest."]] } });
-DUEL("tamsin", { never: true, no: "\"Cards? Me?\" She cackles. \"Played my last game on a ship's deck sixty years ago. I've better stories than any deck.\"", yes: "\"No.\"", win: "\"Well.\"", lose: "\"Well.\"" });
+DUEL("tamsin", { never: true, no: "\"Cards? Me?\" She cackles. \"Never touched your game. It's younger than my knees. I've better stories than any deck.\"", yes: "\"No.\"", win: "\"Well.\"", lose: "\"Well.\"" });
 SMALL("tamsin", { card: ["\"From a bottle. Washed up in the north cove. Must be for you.\""], coins: ["\"Old coin. Fell out of the coat. The coat's got a lot of pockets.\""], thing: ["\"The Admiral brought this. He brings me things. You have it.\""] });
 }
 

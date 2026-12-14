@@ -29,10 +29,13 @@ for (const id of GROUP) if (!DATA.followers[id]) DATA.followers[id] = "d2walk_" 
 
 // ── Aufwachen ──
 scene("day2_morning", {
+  background: "commons_room",
+  endAt: "commons_kitchen",
   steps: [
     { flag: "pp_day2_note" },
     N("Morning on Caldera Key. Gulls, surf, and the ceiling fan ticking on every fourth turn. Nathan's bed is a landslide of blanket; Baylee's is already made."),
     LEARN("baylee_1"),
+    { think: "First real morning. A ceiling fan, a chainsaw that turned out to be a roommate, and a board somewhere up the hill with my name on it. I couldn't say which of the three scares me most." },
     SAY("nathan", "\"Rowan!\" From somewhere under the blanket. \"Quarter to eight they put us on the ladder board, all of us! It counts from today! Go and find me on it, I can't look!\""),
     LEARN("nathan_x_cant_look"),
     SAY("nathan", "\"And then Orientation! Nine o'clock, the Lecture Hall! Then the tours from the fountain at eleven! Mama said!\""),

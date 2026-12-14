@@ -103,7 +103,7 @@ Inya klingt in der Freetime wie eine Spielerin zwischen zwei Partien: Lage zuers
 
 **Bibel-Tagesplan** (`cast.CAST.inya.schedule`): weekday: Morning lecture_hall, Midday classroom, Afternoon duel_terraces, Evening commons_kitchen, Night commons_room · weekend: Morning commons_beach, Midday card_shop, Afternoon greenhouse, Evening bonfire_pit, Night commons_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 10): `duel_terraces` (ort_inya_terraces), `commons_beach` (g1_4), `commons_shore` (g1_13), `quad` (g1_20), `quad` (g1_23), `quad` (g1_36), `bonfire_pit` (g1_45), `main_street` (g1_52), `night_market` (g1_58), `beach_cove` (g1_61)
+**Plätze im Spiel** (`STORY.talkAt`, 12): `duel_terraces` (ort_inya_terraces), `commons_beach` (g1_4), `commons_shore` (g1_13), `quad` (g1_20), `quad` (g1_23), `quad` (g1_36), `bonfire_pit` (g1_45), `main_street` (g1_52), `night_market` (g1_58), `beach_cove` (g1_61), `commons_shore` (sd2_ev), `duel_terraces` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js inya --day N`.
 
@@ -127,7 +127,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:2257` (14 Zeilen):
+`93-talk-g1.js:2258` (14 Zeilen):
 
 - [(s) => !!(STORY.quest && STORY.quest.done(s, "inya")) && !(STORY.quest.hosted(s, "inya") …] )) && !(STORY.quest.hosted(s, … ) && !(s.flags || {}).memories_back_inya), t: … Commodore did six hops this morning. Six. I wrote it down.\" A short look. \"Do…
 - [UPK()] + CAP(UP(s).t) + … A short look. \"Be there. Don't be early. Early is showing off.\"

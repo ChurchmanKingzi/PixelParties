@@ -103,7 +103,7 @@ Vorratszeilen (Form wie `93-talk-g1.js:4763`):
 
 **Bibel-Tagesplan** (`cast.CAST.leona.schedule`): weekday: Morning cafe, Midday classroom, Afternoon lighthouse, Evening library, Night commons_room · weekend: Morning cafe, Midday main_street, Afternoon card_archive, Evening library, Night commons_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 3): `library` (g1_9), `commons_beach` (g1_18), `quad` (g1_40)
+**Plätze im Spiel** (`STORY.talkAt`, 5): `library` (g1_9), `commons_beach` (g1_18), `quad` (g1_40), `commons_kitchen` (sd2_ev), `commons_beach` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js leona --day N`.
 
@@ -127,7 +127,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:5047` (9 Zeilen):
+`93-talk-g1.js:5049` (9 Zeilen):
 
 - [(s) => !!s.flags["leona_e1_done"]] leona_e1_done … \"Rowan.\" She says it first this time, before you can. That seems to be the point.
 - [UPK()] + CAP(UP(s).t) + … Mild. \"I thought you'd want to know. People usually do, afterwards.\"

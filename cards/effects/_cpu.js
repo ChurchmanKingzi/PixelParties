@@ -665,7 +665,7 @@ async function runCpuTurn(engine, helpers) {
   if (!stillCpuTurn(engine, cpuIdx)) return marke(engine, `aus:runCpuTurn#4:still@zug${engine.gs.turn}p${engine.gs.activePlayer}ph${engine.gs.currentPhase}`);
   cpuLog(`→ Action Phase (currentPhase=${gs.currentPhase})`);
   engine._cpuAPFreePlay = false;
-  await runActionPhase(engine, helpers);
+  let _apLetzterDurchgang = await runActionPhase(engine, helpers);
 
   // Combo continuation: keep firing Action-Phase plays while the engine
   // still owes the CPU another action this phase — either a Ghuanjun-
@@ -692,6 +692,10 @@ async function runCpuTurn(engine, helpers) {
   // Clausss, Zusatz-Action je Action Phase aus `gs.extraActionEachPhase`):
   // bisher fehlte er hier, die CPU verliess die Phase nach der ersten
   // Action und liess ihn verfallen (gemessen 7.12.2026: 1 von 25 genutzt).
+  //
+  // ★ Spielgestalter 14.12.2026 („Hauptaktion zuerst"): solange die Hauptaktion unbenutzt ist (`hauptaktionNochFrei`) und der letzte Durchgang etwas
+  // gespielt hat, läuft ein weiterer Durchgang — das deckt jedes Gratis-Spiel vor der Hauptaktion ab (Fire Bolts mit gewählter Zusatzaktion, ein „place"),
+  // auch ohne `_cpuAPFreePlay`.
   let comboSafety = 8;
   while (stillCpuTurn(engine, cpuIdx)
          && engine.gs.currentPhase === 3
@@ -699,11 +703,13 @@ async function runCpuTurn(engine, helpers) {
          && (hasBonusHeroAction(engine, cpuIdx)
              || hasSpendableSecondActionGrant(engine, cpuIdx)
              || hasBonusMainAction(engine, cpuIdx)
-             || engine._cpuAPFreePlay === true)) {
+             || engine._cpuAPFreePlay === true
+             || (!!_apLetzterDurchgang && hauptaktionNochFrei(engine, cpuIdx)))) {
     const bonus = gs.players[cpuIdx]?.bonusActions?.remaining || 0;
-    cpuLog(`→ Action Phase (combo follow-up) bonus=${bonus} secondActionGrant=${hasSpendableSecondActionGrant(engine, cpuIdx)} freePlay=${engine._cpuAPFreePlay === true}`);
+    cpuLog(`→ Action Phase (combo follow-up) bonus=${bonus} secondActionGrant=${hasSpendableSecondActionGrant(engine, cpuIdx)} freePlay=${engine._cpuAPFreePlay === true} hauptaktionFrei=${hauptaktionNochFrei(engine, cpuIdx)}`);
     engine._cpuAPFreePlay = false;
     const did = await runActionPhase(engine, helpers);
+    _apLetzterDurchgang = did;
     if (!did) {
       cpuLog('  (combo follow-up performed no action — stopping loop)');
       break;
@@ -908,6 +914,14 @@ function hasSpendableSecondActionGrant(engine, pi) {
   return false;
 }
 
+// ★ Spielgestalter 14.12.2026 („Hauptaktion zuerst"): ist die Hauptaktion der Action Phase noch unbenutzt? Dann nimmt die NÄCHSTE Aktion sie — gleich welche
+// (inhärent, Geber, Bonus-Platz: alles bleibt für später). Das Prädikat des Spielwegs (`engine.hauptaktionZuerst`); ein Gratis-Spiel davor (Fire Bolts mit gewählter
+// Zusatzaktion, ein „place", eine optionale Gratis-Karte) lässt sie offen, die Action Phase hat dann noch ihre Hauptaktion.
+function hauptaktionNochFrei(engine, pi) {
+  if (typeof engine.hauptaktionZuerst === 'function') return !!engine.hauptaktionZuerst(pi);
+  return engine.gs?.currentPhase === 3 && (engine.gs.players?.[pi]?.heroesActedThisTurn || []).length === 0;   // Rückfall ohne Prädikat
+}
+
 // Offener zweiter Platz der Action Phase (`_bonusMainActions`): die erste Action ist gespielt, die Zusatz-Action noch frei.
 // ★ Spielgestalter 14.12.2026 („second Action"): dasselbe Prädikat wie der Spielweg (`engine.bonusHauptaktionFrei` — Aktionsfolge, Duigno/Mission).
 function hasBonusMainAction(engine, pi) {
@@ -1058,6 +1072,11 @@ async function runActionPhase(engine, helpers) {
       // (Kosten, Bedingung, Wertgate), verfiele die Karte. Die Karte
       // entscheidet in ihrem `onPlay` selbst, ob sie die Aktion kostet
       // (`_spellForcesActionConsume`); die Rollouts bewerten beide Wege mit.
+      //
+      // ★ Spielgestalter 14.12.2026 („Hauptaktion zuerst"): solange die Hauptaktion der Action Phase unbenutzt ist (`engine.hauptaktionZuerst`), ist
+      // `v.isInherentAction` hier KEINE Gratis-Aktion — der Server nimmt die Hauptaktion (doPlaySpell/doPlayCreature); die inhärente Freiheit bleibt für die
+      // Main Phase. Das Überspringen bleibt also richtig (die Karte ist in Main Phase 2 gratis). Eine optionale Karte ist dann eine gewöhnliche bezahlte
+      // Aktion ohne Wahl (ihr Gratis-Weg wird nicht angeboten) — als solche bleibt sie Kandidat.
       if (v.isInherentAction && !script?.cpuMeta?.optionalInherent) continue;
       // ── Karten-Vertrag cpuPlayVeto ──
       // Kartenlokale "dieser Play ist gerade nutzlos"-Prüfung (z. B.
@@ -1423,17 +1442,16 @@ async function runActionPhase(engine, helpers) {
       && gs.hoptUsed?.[abilityHoptKey] === gs.turn
       && hoptBefore !== gs.turn;
     cpuLog(`    ← Action Phase result: shrank=${shrank} phaseChanged=${phaseChanged}${hoptClaimed ? ' hoptClaimed=true' : ''} newPhase=${engine.gs.currentPhase}`);
-    // Optionale Karte kostenlos gespielt (Phase noch offen, Hauptaktion
-    // unverbraucht): der Aufrufer faehrt einen weiteren Durchgang.
-    if (shrank && !phaseChanged && !engine._inMctsSim && loadCardEffect(pick.cardName)?.cpuMeta?.optionalInherent
-        && (gs.players[cpuIdx]?.heroesActedThisTurn || []).length === 0) {
+    // Gespielt, Phase offen, Hauptaktion unverbraucht (optionale Gratis-Karte, Fire Bolts mit gewählter Zusatzaktion, ein „place"): der Aufrufer
+    // fährt einen weiteren Durchgang. ★ Spielgestalter 14.12.2026: dasselbe Prädikat wie der Spielweg (`engine.hauptaktionZuerst`), nicht `heroesActedThisTurn`.
+    if (shrank && !phaseChanged && !engine._inMctsSim && hauptaktionNochFrei(engine, cpuIdx)) {
       engine._cpuAPFreePlay = true;
     }
     if (shrank || phaseChanged || hoptClaimed) return true;
     if (pick.cardType === 'Creature' && _gelandet() > _gelandetVorher) {
-      // Gelandet, Phase offen: die Beschwörung lief über eine (in der Action Phase freie) Zusatzaktion. Ist die echte Aktion noch frei,
-      // fährt der Aufrufer einen weiteren Durchgang (wie bei optionalen Gratis-Karten oben).
-      if (!engine._inMctsSim && (gs.players[cpuIdx]?.heroesActedThisTurn || []).length === 0) engine._cpuAPFreePlay = true;
+      // Gelandet, Phase offen: die Beschwörung lief über eine (in der Action Phase freie) Zusatzaktion bzw. war ein Place. Ist die Hauptaktion noch frei,
+      // fährt der Aufrufer einen weiteren Durchgang (wie bei Gratis-Spielen oben).
+      if (!engine._inMctsSim && hauptaktionNochFrei(engine, cpuIdx)) engine._cpuAPFreePlay = true;
       return true;
     }
     // ── Warum ist NICHTS passiert? ────────────────────────────────────
@@ -13654,6 +13672,11 @@ async function applyActionCandidate(engine, helpers, candidate) {
 async function rolloutRestOfTurn(engine, helpers) {
   if (istAbgebrochen(engine)) return marke(engine, `aus:rolloutRestOfTurn#1:abbruch@zug${engine.gs.turn}p${engine.gs.activePlayer}ph${engine.gs.currentPhase}`);
   const cpuIdx = engine._cpuPlayerIdx;
+  // ★ Spielgestalter 14.12.2026 („Hauptaktion zuerst"): hat der Kandidat die Hauptaktion offen gelassen (Gratis-Spiel davor: Fire Bolts mit gewählter
+  // Zusatzaktion, ein „place"), gehört ihr Gebrauch zur Bewertung — ein Durchgang der Action Phase (in der Simulation heuristisch), statt sie wegzuwerfen.
+  if (engine.gs.currentPhase === 3 && hauptaktionNochFrei(engine, cpuIdx)) {
+    try { await runActionPhase(engine, helpers); } catch (err) { cpuLog(`  [MCTS] rollout runActionPhase threw:`, err.message); }
+  }
   // If phase is still Action (combo mechanics held it open), advance once.
   if (engine.gs.currentPhase === 3) {
     try { await engine.advancePhase(cpuIdx); } catch {}

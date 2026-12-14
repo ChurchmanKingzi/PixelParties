@@ -104,7 +104,7 @@ Freddie Camara ist das Mädchen, das kopfüber über der Heckreling hängt und e
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · GD · spectral S7 · Deck „Aquatic (Silent Water Mizune)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (22)
+### Auftritte in erzählten Szenen (24)
 
 - Tag 1 08:00 · `ferry_freddie` (character/optional, 87 Zeilen) — Kopfüber über der Heckreling hängt Freddie Camara, Algen im nassen roten Haar, und will von Rowan wissen, ob das da unten ein Rochen ist – er ist es, und sie z…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 13 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -113,6 +113,7 @@ Freddie Camara ist das Mädchen, das kopfüber über der Heckreling hängt und e
 - Tag 1 13:56 · `pl_r1_opponents` (spine/optional, 4 Zeilen) — Zwischen Runde 1 und 2 stehen die fertigen Spielerinnen und Spieler vor und in den Domes. Rowan spricht mit Rox, Rana, Tomi, Hedda, Inya, Ed und anderen; Natha…
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 12 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
 - Tag 2–3 19:00 · `tf_notice` (side/optional, 4 Zeilen) — Nach dem Abendessen kniet Teobalt an den Stelzen von Bungalow 4 und listet, was auf der Bungalow-Reihe nicht ganz regelkonform ist. Am rechten Rand seiner List…
+- Tag 3 07:10 · `bf_3` (frame/mandatory, 6 Zeilen) — Der Morgen nach der Rallye: Mama Odalys füttert fast alle Commons, die Rallye-Tafel hängt an der Schranktür, Tomi und Nathan rechnen ab, Freddie schwimmt als B…
 - Tag 5–7 06:30 · `tf_beach` (side/optional, 21 Zeilen) — Um zwanzig vor sieben sitzt Teobalt mit Ausrüstung an der Wasserkante, während Freddie zur Boje und zurück schwimmt. Je nach Rowans Rat bleibt er und stoppt ih…
 - Tag 5 20:05 · `bf_dance` (spine/skippable, 3 Zeilen) — Nach dem Singen tragen Rafa und Baylee ein Bankett auf ausgehängten Bungalowtüren heran, Ed spielt seine drei Akkorde, Jessica holt ihre Geige, Tobias erkennt …
 - Tag 7–9 20:30 · `tf_choice` (side/optional, 9 Zeilen) — An der Bonfire Pit sitzt Teobalt am Rand des Lichts und sieht über das Feuer zu Freddie. Er hat erkannt, dass sein Gold die Farbe ihrer Jacke ist, und nennt zw…
@@ -122,14 +123,14 @@ Freddie Camara ist das Mädchen, das kopfüber über der Heckreling hängt und e
 - Tag 21–26 17:00 · `sunfred_gull` (side/optional, 8 Zeilen) — Das Zählen ist Alltag geworden: 350 s, Sunny sagt 345. Freddie hat Sunny als Karte gezeichnet, als Möwe, die laut ist, alles zählt und Pommes klaut („a safety …
 - Tag 22–25 16:45 · `sunny_cove` (side/optional, 3 Zeilen) — Baylee schwimmt zwölf Sekunden allein (Bibel `sunny_e2`). Danach zweite Tauchstunde: Druckausgleich und Flossen, auf fünf Meter. Rowan holt sich einen Sonnenbr…
 - Tag 23–25 07:00 · `sunny_reef` (side/optional, 4 Zeilen) — Ein einziges Klopfen um sieben (die neuen Regeln halten). Dritte Tauchstunde an der Riffkante auf sieben Meter; Sunny lässt Rowan die Kante allein sehen. Ein W…
-- Kurzauftritte (1–2 Zeilen): `ferry_docks`, `pl_r1_watch`, `pl_r2_watch`, `supper_call`, `or_lunch_tables`, `or_tour_rare_tower_talks`
+- Kurzauftritte (1–2 Zeilen): `ferry_docks`, `pl_r1_watch`, `pl_r2_watch`, `supper_call`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `lore1_frame`
 
 ### Kennenlernen (`met_freddie`)
 
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Winifred "Freddie" Camara **nie wieder vor**.
-- Möglich auch in: `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `sunny_cove` (Tag 22–25, „Driftwood Cove: Baylee schwimmt, zweite Tauchstunde“), `sunny_reef` (Tag 23–25, „Die Riffkante“), `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“), `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“), `tf_coda` (Tag 10–26, „Bahnen in der Bucht“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Freetime freddie
+- Möglich auch in: `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `sunny_cove` (Tag 22–25, „Driftwood Cove: Baylee schwimmt, zweite Tauchstunde“), `sunny_reef` (Tag 23–25, „Die Riffkante“), `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“), `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“), `tf_coda` (Tag 10–26, „Bahnen in der Bucht“), `bf_3` (Tag 3, „Frühstück, Mittwoch (Rally-Nachlese)“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Freetime freddie
 
-### Was Rowan über Winifred "Freddie" Camara erfahren kann (78 Fakten)
+### Was Rowan über Winifred "Freddie" Camara erfahren kann (79 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -181,6 +182,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `freddie_x_placement_r1` [event] She beat Tomi in her first placement game. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [Option „"How did yours go?"“]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_freddie_seen]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht pl_enc_freddie]
 - `freddie_x_placement_r2` [event] She lost to Eberhart in her second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht pl_enc_freddie]
 - `freddie_x_reg_401` [event] After her jump, Captain Abel gave her a talking-to about Regulation 401. — *möglich*: `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“) [wenn nicht isle_freddie_done › wenn freddie_jumped]
+- `freddie_x_swam_round` [event] She swam all the way round Caldera Key before breakfast, a little over three hours, and came in by the back door of the Commons kitchen for plantain. — **sicher**: `bf_3` (Tag 3, „Frühstück, Mittwoch (Rally-Nachlese)“)
 - `freddie_x_week1_rise` [event] On the first weekly sheet she went up, beating a second-year on the Terraces (Mizune did it again). — *möglich*: Freetime freddie [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s))]
 - `freddie_x_aquatics_for_looks` [opinion] She plays Aquatic Spells none of her Heroes can cast, because they look gorgeous in her hand. — *möglich*: `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)
 - `freddie_x_loudest_animal` [opinion] She maintains that the loudest animal in the sea is herself. — *möglich*: `tf_coda` (Tag 10–26, „Bahnen in der Bucht“) [wenn tf_together]
@@ -348,7 +350,7 @@ Contradiction: the loudest girl on the island spends her best hours underwater, 
 - `freddie_gave_arrows` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → nirgends gelesen
 - `freddie_gift_refused` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → nirgends gelesen
 - `freddie_go_game` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)
-- `freddie_held_jacket` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), Logik in 93-talk-g2.js
+- `freddie_held_jacket` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), Logik in 93-talk-g2.js, Logik in 93-talk-sd2-d.js, +1
 - `freddie_jumped` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_sunny` (Tag 1, „Sunny auf der Reling“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), +1
 - `freddie_said_brothers` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)
 - `freddie_said_design` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)

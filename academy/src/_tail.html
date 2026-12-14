@@ -574,7 +574,9 @@ async function playTalk(id){
 function addTime(m, kind){ if (!m) return;
   if (ix && ix.shop && kind && m > 0 && m < IX_BIG) return;   // Shop-Thema, Schwarzes Brett: keine Zeit
   if (ix && kind === 'step' && m > 0 && m < IX_BIG) { ix.buf += m; return; }   // pauschale Gesprächszeit; 'explicit' läuft voll
-  if (m > 0 && typeof window.ppTimeFrozen === 'function' && S && window.ppTimeFrozen(S)) return; if (S && S.day === 1 && S.minutes < 640 && /^ferry/.test(S.location || '') && m > 0) m = Math.max(1, Math.round(m * FERRY_TIME)); mutate(s => { s.minutes += m; while (s.minutes >= 1440) { s.minutes -= 1440; s.day++; } }); }
+  if (m > 0 && typeof window.ppTimeFrozen === 'function' && S && window.ppTimeFrozen(S)) return;
+  if (m > 0 && typeof window.ppTimeClamp === 'function' && S) { try { const c = window.ppTimeClamp(S, m); if (c != null) m = c; } catch (e) {} if (m <= 0) return; }   // Zeitdeckel (46c-weekday.js): die freie Stunde endet um 08:55
+  if (S && S.day === 1 && S.minutes < 640 && /^ferry/.test(S.location || '') && m > 0) m = Math.max(1, Math.round(m * FERRY_TIME)); mutate(s => { s.minutes += m; while (s.minutes >= 1440) { s.minutes -= 1440; s.day++; } }); }
 
 // ───────── Popups: kennengelernt, Zuneigung, Deck ─────────
 function toast(kind, head, sub, id){
@@ -667,6 +669,9 @@ async function playScene(id, nested){
   const lines = countSays(sc.steps || []); sceneLines.push(lines);
   try { res = await runner.runSteps(sc.steps || []); } catch (e) { console.error('Scene ' + id, e); await say({ text: '[Error in scene ' + id + ': ' + e.message + ']' }); }
   finally { const i = sceneLines.lastIndexOf(lines); if (i >= 0) sceneLines.splice(i, 1); }
+  // Endort (Regel „Eine Cutscene endet dort, wohin sie Rowan kanonisch gebracht hat“, writing/WEEKDAYS.md Abschnitt 10): sc.endAt = Ort der
+  // Geschichte (oder Funktion s → Ort); „@stay“ = am Auslöseort bleiben. Gebucht wird goTo ohne Zeit; die Karte setzt Rowan dann auf den Platz des Ortes.
+  if (sc.endAt) { try { const to = typeof sc.endAt === 'function' ? sc.endAt(S) : sc.endAt; if (to && to !== '@stay' && to !== S.location && W.locations[to]) await io.goTo(to, 0); } catch (e) { console.error('endAt', id, e); } }
   mutate(s => { s.scenesDone[id] = true; });
   if (sc.time) addTime(sc.time, 'step');
   return res;
@@ -688,6 +693,7 @@ function pickEvent(){
     if (ev.from != null && S.minutes < cmpTime(ev.from)) continue;
     if (ev.to != null && S.minutes >= cmpTime(ev.to)) continue;
     if (!cmpCond(S, ev.when)) continue;
+    if (typeof window.ppEventHold === 'function') { try { if (window.ppEventHold(S, ev)) continue; } catch (e) {} }   // Werktag (46c-weekday.js): zwischen Aufwachen und Frühstück und im Unterricht warten fremde Ereignisse
     return ev;
   }
   return null;
@@ -922,6 +928,7 @@ const baseMap = (id) => String(id || '').replace(/__\d+$/, '');
 function zoneRule(){
   if (!S) return null;
   { const xr = typeof window.ppZoneExtra === 'function' ? window.ppZoneExtra(S) : null; if (xr) return xr; }   // Sonderregel anderer Dateien (Town Rally, 97t)
+  { const wr = typeof window.ppZoneWeekday === 'function' ? window.ppZoneWeekday(S) : null; if (wr) return wr; }   // Wochentagsregel (46c-weekday.js): freie Stunde = Kerngebiet, Nachmittag = Campus
   // Tag 2 bis nach Orientation (Tour vorbei, spätestens 14 Uhr): nur der Campus im engeren Sinn (Wunsch des Autors), ohne
   // Klippenweg, Landzunge und Wellenbrecher; Haupttor (Station der Tour) und Spectral Tower gehören dazu (Mama an Tag 1)
   if (S.day === 2 && !(S.flags && S.flags.or_tour_done) && S.minutes < 840) return { ok: (m) => DAY2_CAMPUS.indexOf(baseMap(m)) >= 0, say: "Mama said campus only until Orientation's done." };
@@ -1063,15 +1070,15 @@ function mapPeople(){
     let spr = smallOf(o.sprite); const alert = o.alert != null && cmpCond(S, o.alert);
     if (alert) spr = bangSprite(spr, alertFrame === 1);
     const spot = o.spot ? (Array.isArray(o.spot) ? o.spot : (window.CalderaIsland && CalderaIsland.SPOTS[o.spot])) : null;
-    list.push({ id: o.id, name: o.label || o.id, sprite: spr, place: lid, who: o.sprite, near: spot || null, room: o.room || null, indoors: !!o.indoors, alert, ready: !!(figs.get(o.sprite) && figs.get(o.sprite).ok) });
+    list.push({ id: o.id, name: o.label || o.id, sprite: spr, place: lid, who: o.sprite, walk: o.walk || null, near: spot || null, room: o.room || null, indoors: !!o.indoors, alert, ready: !!(figs.get(o.sprite) && figs.get(o.sprite).ok) });
   }
   return list;
 }
 // Liste für CMAP.setPeople/placeDry (who: Sprite, damit eine endende Zwischenszene ihre Mitspieler den Plätzen zuordnen kann)
-const peopleSpec = (list) => list.map(p => Object.assign(p.near ? { id: p.id, name: p.name, sprite: p.sprite, near: p.near } : p.room ? { id: p.id, name: p.name, sprite: p.sprite, map: p.room } : { id: p.id, name: p.name, sprite: p.sprite, place: p.place, indoors: p.indoors }, { who: p.who }));
+const peopleSpec = (list) => list.map(p => Object.assign(p.near ? { id: p.id, name: p.name, sprite: p.sprite, near: p.near, walk: p.walk || undefined } : p.room ? { id: p.id, name: p.name, sprite: p.sprite, map: p.room } : { id: p.id, name: p.name, sprite: p.sprite, place: p.place, indoors: p.indoors }, { who: p.who }));
 function refreshMapPeople(force){
   if (!CMAP) return;
-  const list = mapPeople(), key = list.map(p => p.id + '@' + p.place + (p.near ? p.near.join('.') : '') + (p.room || '') + (p.alert ? '!' + alertFrame : '') + (p.ready ? 1 : 0)).join(',');
+  const list = mapPeople(), key = list.map(p => p.id + '@' + p.place + (p.near ? p.near.join('.') : '') + (p.room || '') + (p.walk ? 'w' + JSON.stringify(p.walk) : '') + (p.alert ? '!' + alertFrame : '') + (p.ready ? 1 : 0)).join(',');
   if (!force && key === mapPeopleKey) return; mapPeopleKey = key;
   try { CMAP.setPeople(peopleSpec(list)); } catch (e) { console.warn('setPeople', e); }
 }

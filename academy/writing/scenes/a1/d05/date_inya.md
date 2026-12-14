@@ -41,7 +41,7 @@ Schnell, kompetitiv, verlegen-zärtlich; Inya führt durch jede Minute, Zuneigun
 - `date_after_inya` — 52b-mixer-dance.js:423 · ~329 Wörter
 
 **Auslöser:**
-- Ereignis `date_inya` → `date_inya`, Tag 5 10:00–15:00
+- Ereignis `date_inya` → `date_inya`, Tag 5 14:00–15:30
 - aufgerufen von `bf_dance` in `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)
 - aufgerufen von `date_after` in `date_after` (Tag 5, „Nach dem Feuer mit dem Date (Verteiler)“)
 

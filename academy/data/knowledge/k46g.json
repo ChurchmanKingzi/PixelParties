@@ -1,0 +1,178 @@
+{
+ "facts": {
+  "anni_x_midnight_count": {
+   "who": "anni",
+   "cat": "event",
+   "deep": false,
+   "text": "After the Truth or Dare fire she counted two Tower first-years back through the gate at ten past midnight, and told them at lunch rather than writing it down."
+  },
+  "baylee_x_card_arms": {
+   "who": "baylee",
+   "cat": "opinion",
+   "deep": false,
+   "text": "His favorite card is a Gigantisaur whose arms are drawn nearly right, which is why he likes it; he says everybody draws them wrong."
+  },
+  "baylee_x_saves_lunch": {
+   "who": "baylee",
+   "cat": "habit",
+   "deep": false,
+   "text": "He wraps half his lunch in a napkin for Branden, who skips meals to play cards."
+  },
+  "baylee_x_theropods": {
+   "who": "baylee",
+   "cat": "event",
+   "deep": false,
+   "text": "He explained at the Mess table that chicken is a theropod, with hollow bones and a wishbone, and held up a drumstick as evidence."
+  },
+  "baylee_x_water_at_night": {
+   "who": "baylee",
+   "cat": "fear",
+   "deep": false,
+   "text": "He is uneasy about the Commons bonfire because it is built near the water; fire does not bother him, the water does."
+  },
+  "cas_x_quiet_here": {
+   "who": "cas",
+   "cat": "event",
+   "deep": false,
+   "text": "After his announcer's roll-call answer in Lore he adds a small, quiet 'here', and he knows Rowan heard it."
+  },
+  "dmitri_x_nine_minute_tea": {
+   "who": "dmitri",
+   "cat": "habit",
+   "deep": false,
+   "text": "His thermos tea is brewed for nine minutes and strong enough to stand a spoon in; he slides a cup to anyone he decides to look after."
+  },
+  "dmitri_x_porch_after_fire": {
+   "who": "dmitri",
+   "cat": "plan",
+   "deep": false,
+   "text": "On the night of Fiona's Truth or Dare he told Rowan he would be on his own porch at about midnight, for anyone who needed seeing home."
+  },
+  "ed_x_map_colours": {
+   "who": "ed",
+   "cat": "hobby",
+   "deep": false,
+   "text": "On his hand-drawn island map red marks a fence, blue a place he has been, and purple a place he was told not to go, and went; one red mark on the ridge still has no blue."
+  },
+  "fiona_x_ring_theory": {
+   "who": "fiona",
+   "cat": "opinion",
+   "deep": false,
+   "text": "She thinks Professor Santángel turns his finalist's ring when he talks about the second currency because he lost something to it."
+  },
+  "freya_x_curry_verdict": {
+   "who": "freya",
+   "cat": "opinion",
+   "deep": false,
+   "text": "Her verdict on the Thursday mystery curry: it is Tuesday's fish, which has been to the Orient."
+  },
+  "freya_x_january_bay": {
+   "who": "freya",
+   "cat": "history",
+   "deep": false,
+   "text": "The cold she knows is a bay at home in January with the lamp out: four minutes, and then you are very awake."
+  },
+  "georgie_x_bottle_odds": {
+   "who": "georgie",
+   "cat": "opinion",
+   "deep": false,
+   "text": "She worked out that a bottle spun on sand does not land evenly, so a game of Truth or Dare may look random without being a fair draw."
+  },
+  "hedda_x_curry_petition": {
+   "who": "hedda",
+   "cat": "event",
+   "deep": false,
+   "text": "Her petition of the week asks the Mess to label the Curry of the Day; Rowan signed it as the fifth name."
+  },
+  "livvie_x_garland_strips": {
+   "who": "livvie",
+   "cat": "event",
+   "deep": false,
+   "text": "She cut the crepe-paper garland for the Friday bonfire herself, in eighty-one strips, and wrote down who helped and how many strips each cut."
+  },
+  "livvie_x_sit_upon": {
+   "who": "livvie",
+   "cat": "event",
+   "deep": false,
+   "text": "She cut fourteen numbered oilcloth sit-upons for the Bonfire Pit, thirteen for the circle and a spare, and lends them free for repeat business."
+  },
+  "mikoto_x_nice_list": {
+   "who": "mikoto",
+   "cat": "hobby",
+   "deep": false,
+   "text": "The back of his list of things that can go wrong holds a shorter list of nice things, and Rowan added one to it at lunch."
+  },
+  "nathan_x_no_secrets_left": {
+   "who": "nathan",
+   "cat": "trait",
+   "deep": false,
+   "text": "He says he has no secrets left, because he has told each one to somebody within the hour, so he skipped Truth or Dare."
+  },
+  "noor_x_plank_clause": {
+   "who": "noor",
+   "cat": "plan",
+   "deep": false,
+   "text": "She is drafting a clause for the mixer's winner-stays plank that caps consecutive wins; Rowan helped her pick the number."
+  },
+  "rafa_x_feeds_marit": {
+   "who": "rafa",
+   "cat": "habit",
+   "deep": false,
+   "text": "He sits across from Marit before a performance and does not leave until she has eaten."
+  },
+  "rafa_x_second_plate": {
+   "who": "rafa",
+   "cat": "habit",
+   "deep": false,
+   "text": "He puts a second plate in front of anyone he has seen counting coins on the way to the till, and wants it eaten, not declined."
+  },
+  "rana_x_inya_practice": {
+   "who": "rana",
+   "cat": "event",
+   "deep": false,
+   "text": "She knows Inya has been in the Practicum rooms at six every morning for a week, and says Inya is not nervous, only early for nothing."
+  },
+  "rana_x_no_circles": {
+   "who": "rana",
+   "cat": "opinion",
+   "deep": false,
+   "text": "She does not go to circles, 'people looking at each other in a ring on purpose', and said so when asked to Fiona's Truth or Dare."
+  },
+  "sammy_x_fire_line": {
+   "who": "sammy",
+   "cat": "event",
+   "deep": false,
+   "text": "He rehearsed an opening line for Truth or Dare at lunch, number forty-one, and asked Rowan whether it was too much."
+  },
+  "teobalt_x_wood_count": {
+   "who": "teobalt",
+   "cat": "plan",
+   "deep": false,
+   "text": "His list for the Friday bonfire: three cords of driftwood, one plank and forty-one logs, because Mama's rule is that everybody carries one, and a spare budgeted for Eberhart."
+  },
+  "tomi_x_plank_book": {
+   "who": "tomi",
+   "cat": "hobby",
+   "deep": false,
+   "text": "He keeps a book on how many games in a row the plank holder wins at the mixer, on wins and never on anybody's feelings."
+  },
+  "victoria_x_gave_map": {
+   "who": "victoria",
+   "cat": "event",
+   "deep": false,
+   "text": "She drew Pippa's route to the Tide Pools on a napkin and thanked Rowan for asking Pippa the right question."
+  },
+  "viktor_x_falls_measure": {
+   "who": "viktor",
+   "cat": "event",
+   "deep": false,
+   "text": "He drew the waterfall three hundred meters from where Mr. Kaboom put it and says the falls are where the stream drops, past the bend."
+  },
+  "rowan_x_kept_fire_rule": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "At Thursday lunch he told Nathan that what is said at the fire stays at the fire."
+  }
+ }
+}
