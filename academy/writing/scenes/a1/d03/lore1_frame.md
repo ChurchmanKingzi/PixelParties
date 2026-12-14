@@ -1,44 +1,48 @@
 ---
 id: lore1_frame
-title: Lore & History, Stunde 1 – Spiel, Liga, Academy, Pixel Planet
+title: "Lore & History, Stunde 1 – Überblick: Spiel, Liga, Academy, Pixel Planet"
 day: 3
 time: "09:12"
 block: Lore & History
 strand: spine
 duty: skippable
-covers: [lore1_frame, lore1_monia]
+covers: [lore1_frame]
 status: ok
 ---
 
-# Lore & History, Stunde 1 – der Rahmen der Stunde
+# Lore & History, Stunde 1 – der Überblick
 
 ## Kurzfassung
-Nach dem Namensaufruf erklärt Professor Ashdown, dass das Modul die Geschichte des Spiels auf drei Ebenen erzählt: das Spiel selbst, das organisierte Spiel (Turniere, Pro League, Academy) und die Spielwelt Pixel Planet mit ihren Helden. Ebene 3 steht laut ihr auf Wunsch von Mr. Kaboom im Lehrplan, sie trägt sie sachlich und ohne Begeisterung vor. Rowan darf nach Ebene 2 eine Frage stellen (Warum die Insel? Prüft Mr. Kaboom den Lehrplan?) oder schweigen. Die Stunde endet mit dem Namen Monia; die eigentliche Monia-Geschichte (Visual Novel) folgt später.
+Nach dem Namensaufruf erklärt Professor Ashdown, dass das Modul die Geschichte des Spiels auf drei Ebenen erzählt: das Spiel selbst, das organisierte Spiel (Turniere, Pro League, Academy) und die Spielwelt Pixel Planet. Ebene 3 steht laut ihr auf Wunsch von Mr. Kaboom im Lehrplan, sie trägt sie sachlich und ohne Begeisterung vor. Die Stunde ist nur ein grober Überblick: vier Episoden werden bewusst vage angeschnitten, Mitschüler kommentieren (Marit, Tobias, Freddie, Maisie). Rowan darf nach Ebene 2 eine Frage stellen oder schweigen. Ausblick am Ende: nächste Stunde beginnt das Eigentliche.
 
 ## Festgelegt
 Auf jedem Pfad (auch zu spät, dann ohne Namensaufruf):
 - Drei Ebenen: (1) das Spiel, (2) das organisierte Spiel, (3) die Spielwelt. Ebene 3 „at the express request of Mr. Kaboom, who lives in that world almost as thoroughly as he lives in this one“; „The accuracy is mine. The enthusiasm is on loan.“
 - Methode: „Flavor text is evidence … The Founder's tales are evidence too. Of what the Founder believes.“
 - Ebene 1 (vage): junger Matrose, Schiffbruch an der Nordküste der Insel, lange allein, ein Notizbuch voller Zeichnungen (Legende, ausführlich erst in Woche 2). Kein Name, keine Wochenzahl. Die Mosaiken der Insel „sollen ihn inspiriert haben“: „The surface mosaics are decorative. Probably.“ Vor 30 Jahren der Druck des Notizbuchs: Kaboom Alpha, auf dieser Insel gedruckt, erste Iteration des Spiels; die Karte ganz ohne Bild („Somebody meant to paint it later. Or never.“). Danach Turniere in jedem Hafen.
-- Ebene 2: erstes organisiertes Turnier vor 30 Jahren (dieses Frühjahr), erste Weltmeisterschaft, Kaboom Entertainment (organized-play division), Kaboom Pro League („Saturday evenings, streamed“; die Top Deck ist voll); Academy gebaut vom Founder auf der Insel, auf der die Legende beginnt; Charter, Häuser, Ladder („a matter for Professor Santángel“). Warum hier: „outside the syllabus … for the quiet“ (nie das Portal, nie Umbra, nie Hale).
-- Ebene 3: Pixel Planet ist quadratisch, „like one gigantic pixel“ (offizielle Lore); Mr. Kaboom wollte es als Geschichte der Welt gelehrt, „as if somebody might check“. Der König, der mit seinem Deck begraben wurde („Forty cards and a crown“), der Krieg um ein Fischereirecht (20 Minuten; Hedda fragt „Which fish?“; Ashdown antwortet mit Datum, Fluss und dem Namen eines kleinen Fisches). Chuck, the Crazy Veteran: von der Marketingabteilung gedruckt, während er auf See war; seitdem prüft er jede Karte selbst.
-- Schluss: „The island keeps its own counsel. So should a good historian, until she has two sources.“ Dann Monia: „the coolest girl Pixel Planet ever saw“, COOL RESCUER, „cool“ elfmal pro Seite.
-- Setzt `lore1_done`, je nach Wahl `lore1_why` / `lore1_checks` / `lore1_quiet`, `lore1_monia_started`; Rowan erfährt `chuck_7`. Notiz an Ashdown je nach Wahl. Flag-Zweige aus dem Namensaufruf bleiben (`umb_rc_notes`: der eine Bleistift, TELL; `umb_rc_ashdown`: `ashdown_8`).
-- Das Spiel ist höchstens 30 Jahre alt; Chucks Geburtsname (Bell) fällt nie (Inyas Tarnung).
+- Ebene 2: erstes organisiertes Turnier vor 30 Jahren (dieses Frühjahr), erste Weltmeisterschaft, Kaboom Entertainment (organized-play division), Kaboom Pro League („Saturday evenings, streamed“; die Top Deck ist voll; kein Wort über Lilia); Academy gebaut vom Founder auf der Insel, auf der die Legende beginnt; Charter, Häuser, Ladder („a matter for Professor Santángel“). Warum hier: „outside the syllabus … for the quiet“ (nie das Portal, nie Umbra, nie Hale).
+- Ebene 3 (Überblick): Pixel Planet ist quadratisch, „like one gigantic pixel“ (offizielle Lore); Mr. Kaboom wollte es als Geschichte der Welt gelehrt, „as if somebody might check“. Chuck, the Crazy Veteran: von der Marketingabteilung gedruckt, während er auf See war; seitdem prüft er jede Karte selbst. Fußnoten, die sie „überspringt“ (zwanzig Minuten): der König, der mit seinem Deck begraben wurde („Forty cards and a crown“), der Krieg um ein Fischereirecht (Hedda fragt „Which fish?“; Ashdown antwortet mit Datum, Fluss und dem Namen eines kleinen Fisches).
+- Die vier Episoden, wörtlich als Titel gelesen und jeweils nur mit einem vagen Satz kommentiert:
+  1. „The Cuteness Wars high above the clouds“ (Marit: „that is my deck. That is my deck's autobiography!“)
+  2. „The heist that confronted the greatest thieves in the world with a cruel mage's schemes and traps“ (Tobias: „Smash and grab. That's my deck, that is.“; Ashdown: „The plan did not last long.“)
+  3. „The awakening of something in the deepest parts of the oceans“ (Freddie: „SOMETHING?! … Is it bigger than a whale?“; Ashdown: „I find that restful.“)
+  4. „The scientific genius that started the greatest Hero's journey of all“ (Maisie: „What did they build, love?“). Die Reise selbst ist die von **Monia**: „The coolest girl Pixel Planet ever saw“; „cool“ elfmal pro Seite. Rowan kennt den Namen von den Karten.
+- Ausblick: „That is level three: a map with four marks on it … Next week we begin properly. Not with slides. With the people in them.“ Schluss: „The island keeps its own counsel. So should a good historian, until she has two sources.“
+- Setzt `lore1_done`, je nach Wahl `lore1_why` / `lore1_checks` / `lore1_quiet`; Rowan erfährt `chuck_7`. Notiz an Ashdown je nach Wahl. Flag-Zweige aus dem Namensaufruf bleiben (`umb_rc_notes`: der eine Bleistift, TELL; `umb_rc_ashdown`: `ashdown_8`).
+- Das Spiel ist höchstens 30 Jahre alt; Chucks Geburtsname (Bell) fällt nie (Inyas Tarnung). Der Saal heißt Monia Hall.
 
 ## Ton
-Trocken-komisch und knapp: Ashdown trägt die Stunde, mit warmer Schärfe; Ebene 3 flach, datiert und genau vorgetragen, gerade deshalb fesselnd. Hedda bekommt ihre eine Szene. Nichts Düsteres außer einem Blick zum Vulkan.
+Trocken-komisch und knapp: Ashdown trägt die Stunde, mit warmer Schärfe; bei Ebene 3 liest sie die Titel wie Garantiebedingungen vor, und die Mitschüler platzen in jede Episode hinein. Nichts Düsteres außer einem Blick zum Vulkan.
 
 ## Offene Fäden
-- Die Monia-Geschichte (`lore1_monia` ist ein Platzhalter bis zur Glocke; Visual Novel mit animierten Idle-Sprites von Heroes und Creatures, schreibt der Spielgestalter selbst; `OPEN.md` O-193).
-- Pro-League-Samstag mit Watchparty und Lilia auf dem Schirm: `OPEN.md` O-191.
+- Die vier Episoden werden ab der nächsten Lore-Stunde (Tag 10) einzeln als Cutscenes aus Sicht der Heroes gespielt; Monias Geschichte schreibt der Spielgestalter selbst (`OPEN.md` O-193).
+- Pro-League-Samstag mit Watchparty (Lilia nur auf dem Bildschirm) ist noch zu schreiben.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~1589 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lore1_frame` — 56a-lore-class.js:34 · ~1548 Wörter
-- `lore1_monia` — 56a-lore-class.js:118 · ~41 Wörter
+**Code-Szenen** (1, zusammen ~1976 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `lore1_frame` — 56a-lore-class.js:39 · ~1976 Wörter
 
 **Auslöser:**
 - aufgerufen von `umb_rollcall` in `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“)
@@ -48,19 +52,18 @@ Trocken-komisch und knapp: Ashdown trägt die Stunde, mit warmer Schärfe; Ebene
 - `umb_rc_notes` ← `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“) [wenn nicht s.minutes > HM("09:03") › Option „Get your pencil out. Tak…]; `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“) [wenn s.minutes > HM("09:03") › Option „Get your pencil out. Take note…]
 
 **Entscheidungen des Spielers:**
-- `lore1_frame` Auswahl
+- Auswahl
   - „Raise a hand. "Why here? Why an Academy on this island?"“ → +lore1_why; Notiz ashdown: „At the first Lore lecture, asked her why the Academy stands on this island. She said it w…“
   - „Raise a hand. "Does Mr. Kaboom check what you teach?"“ → +lore1_checks; Notiz ashdown: „At the first Lore lecture, asked whether Mr. Kaboom checks her syllabus. He reads it twic…“
   - „Keep your hand down and write.“ → +lore1_quiet
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- +lore1_done (`lore1_frame`)
-- ashdown erfährt von Rowan rowan_x_handwritten_notes („He takes lecture notes by hand instead of photographing the slides.“) — wenn !!(s.flags || {})[k] (`lore1_frame`)
-- Rowan erfährt ashdown_8 („She avoids one first-year in particular and watches him when he is not looking.“) — wenn !!(s.flags || {})[k] (`lore1_frame`)
-- Rowan erfährt chuck_7 („There is a Hero card called 'Chuck, the Crazy Veteran' and he is embarrassed by it: marke…“) (`lore1_frame`)
-- +lore1_monia_started (`lore1_monia`)
+- +lore1_done
+- ashdown erfährt von Rowan rowan_x_handwritten_notes („He takes lecture notes by hand instead of photographing the slides.“) — wenn !!(s.flags || {})[k]
+- Rowan erfährt ashdown_8 („She avoids one first-year in particular and watches him when he is not looking.“) — wenn !!(s.flags || {})[k]
+- Rowan erfährt chuck_7 („There is a Hero card called 'Chuck, the Crazy Veteran' and he is embarrassed by it: marke…“)
 
-**Figuren (Anzahl Redezeilen):** ashdown (25), hedda (1)
+**Figuren (Anzahl Redezeilen):** ashdown (35), freddie (1), hedda (1), maisie (1), marit (1), tobias (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

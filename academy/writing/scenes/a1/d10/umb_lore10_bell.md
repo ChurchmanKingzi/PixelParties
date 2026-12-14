@@ -44,7 +44,7 @@ Schulkomödie mit kleinem moralischem Gewicht; Ed trägt den Lacher, Ashdown die
 - Ereignis `umb_lore10_bell` → `umb_lore10_bell`, Tag 10 08:40–09:05
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_ashdown` ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn nicht !!s.flags[k]]; `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“); Freetime ashdown [wenn !s.flags["met_" + id]]; Freetime ashdown [wenn nicht !!s.flags[k]]
+- `met_ashdown` ← `or_hall` (Tag 2, „Orientation in der Monia Hall“) [wenn nicht !!s.flags[k]]; `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“); Freetime ashdown [wenn !s.flags["met_" + id]]; Freetime ashdown [wenn nicht !!s.flags[k]]
 - `umb_rope_held` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
 - `umb_viktor_wrist` ← `umb_wrist` (Tag 9–14, „Viktor ist aus dem Bett gefallen“)
 - `viktor_trust` ← (Motor/Hülle oder nie gesetzt)

@@ -104,7 +104,7 @@ Freddie Camara ist das Mädchen, das kopfüber über der Heckreling hängt und e
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · GD · spectral S7 · Deck „Aquatic (Silent Water Mizune)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (23)
+### Auftritte in erzählten Szenen (24)
 
 - Tag 1 08:00 · `ferry_freddie` (character/optional, 87 Zeilen) — Kopfüber über der Heckreling hängt Freddie Camara, Algen im nassen roten Haar, und will von Rowan wissen, ob das da unten ein Rochen ist – er ist es, und sie z…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 13 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -123,7 +123,7 @@ Freddie Camara ist das Mädchen, das kopfüber über der Heckreling hängt und e
 - Tag 21–26 17:00 · `sunfred_gull` (side/optional, 8 Zeilen) — Das Zählen ist Alltag geworden: 350 s, Sunny sagt 345. Freddie hat Sunny als Karte gezeichnet, als Möwe, die laut ist, alles zählt und Pommes klaut („a safety …
 - Tag 22–25 16:45 · `sunny_cove` (side/optional, 3 Zeilen) — Baylee schwimmt zwölf Sekunden allein (Bibel `sunny_e2`). Danach zweite Tauchstunde: Druckausgleich und Flossen, auf fünf Meter. Rowan holt sich einen Sonnenbr…
 - Tag 23–25 07:00 · `sunny_reef` (side/optional, 4 Zeilen) — Ein einziges Klopfen um sieben (die neuen Regeln halten). Dritte Tauchstunde an der Riffkante auf sieben Meter; Sunny lässt Rowan die Kante allein sehen. Ein W…
-- Kurzauftritte (1–2 Zeilen): `ferry_docks`, `pl_r1_watch`, `pl_r2_watch`, `supper_call`, `or_lunch_tables`, `or_tour_rare_tower_talks`
+- Kurzauftritte (1–2 Zeilen): `ferry_docks`, `pl_r1_watch`, `pl_r2_watch`, `supper_call`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `lore1_frame`
 
 ### Kennenlernen (`met_freddie`)
 

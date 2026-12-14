@@ -389,7 +389,7 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
 - Haltung hedda→ashton +1 (Told her a plain true thing about her play) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Ashton.“ › wenn !tod_asked_ashton && !tod_da…]
 - Haltung hedda→maisie +1 (Mended her squealing megaphone) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [über tod_turn › Option „Toward Maisie.“ › wenn !tod_asked_m…]
 - Haltung hedda→nathan -1 (He celebrated at full volume in a dome while others were st…) — `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_hedda_seen]
-- Haltung vicar→hedda -1 (Asked about Umbra House in front of the hall) — `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“)
+- Haltung vicar→hedda -1 (Asked about Umbra House in front of the hall) — `or_hall` (Tag 2, „Orientation in der Monia Hall“)
 - Haltung hedda→rowan +1 (Kept Freya in water) — `bf_song` (Tag 5, „Singen am Feuer“) [Option „Sit beside Freya's log and hand her a glass of wate…]
 - Haltung hedda→rowan +1 (Helped get Freya home) — `bf_embers` (Tag 5, „Glut“) [Option „Help Hedda and Trixie get Freya home.“ › wenn !(s.f…]
 - Haltung hedda→rowan -1 (Swam out past the rocks after drinking) — `ff_swim` (Tag 12, „Nachtschwimmen im Leuchten“) [wenn nicht s.vars.ff_voice === "freya"]

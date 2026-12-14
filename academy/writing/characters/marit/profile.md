@@ -121,7 +121,7 @@ Marit ist die lauteste Person der Insel, und zwar mit Absicht: Sie macht aus jed
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CM · rare R201 · Deck „Phoenix Encore (Cute, Cute Phoenix)“ · romanceable
 
-### Auftritte in erzählten Szenen (34)
+### Auftritte in erzählten Szenen (35)
 
 - Tag 1 08:00 · `meet_marit` (character/optional, 117 Zeilen) — Auf einem Poller am Heck rezitiert Marit Solberg mit unsichtbarem Schwert für die Möwen, begrüßt Rowan als „AUDIENCE!“ und „BROODING STRANGER“, gründet für ihn…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 8 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -145,7 +145,7 @@ Marit ist die lauteste Person der Insel, und zwar mit Absicht: Sie macht aus jed
 - Tag 14–18 15:00 · `marit_rehearsal` (side/optional, 40 Zeilen) — Marit holt Rowan zur Probe ins Little Theater: Er ist der Brooding Stranger in ihrem Stück „The Second Storm Cloud“. Cas spielt den Herold, Sammy „berät“, Rowa…
 - Tag 21 11:15 · `marit_matinee` (side/mandatory, 28 Zeilen) — Sonntagsvorstellung von „The Second Storm Cloud“ vor sieben Zuschauern. Marit überspielt Rowans zitternde Hände; er kann ihr die Jacke geben, sie gewinnen lass…
 - Tag 21–25 13:30 · `marit_matinee_missed` (side/optional, 5 Zeilen) — Rowan hat die Matinee verpasst. Cas hat den Stranger vom Blatt gelesen; Marit sagt es ihm in der großen Stimme und meint es in der kleinen.
-- Kurzauftritte (1–2 Zeilen): `pl_r3_watch`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `sf_shadow`, `pick_5`, `end_5`, `bf_crowd`, `bf_dance`, `nm_far_end`, `tf_choice`, `tf_coda`, `lilia_gossip`
+- Kurzauftritte (1–2 Zeilen): `pl_r3_watch`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `lore1_frame`, `sf_shadow`, `pick_5`, `end_5`, `bf_crowd`, `bf_dance`, `nm_far_end`, `tf_choice`, `tf_coda`, `lilia_gossip`
 
 ### Kennenlernen (`met_marit`)
 
@@ -303,7 +303,7 @@ She flirts first, fast and as a production — declarations, nicknames, a staged
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Carried the stage“ [wenn nicht isle_marit_done › Option „Carry the other end of the trunk up the st…]
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Played to the echo“ [über isle_marit › wenn nicht isle_marit_done › Option „Challenge Marit to a due…]
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Played to the echo“ [über isle_marit › wenn nicht isle_marit_done › Option „Challenge Marit to a due…]
-  - +1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Talked staging with her“ [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k › Option „"You'd hav…]
+  - +1 `or_hall` (Tag 2, „Orientation in der Monia Hall“) „Talked staging with her“ [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k › Option „"You'd hav…]
   - +3 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Got past the act“ [Option „"Truth."“ › Option „"Marit."“ › wenn TOD_AFF(s, id) >= 20]
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Kissed me, not the scene“ [Option „"Dare."“ › Option „Ask Marit, across the fire, if she'll let you.“ › we…]
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Helped me hold the quiet“ [Option „Catch her eye, and shake your head, very slightly.“]

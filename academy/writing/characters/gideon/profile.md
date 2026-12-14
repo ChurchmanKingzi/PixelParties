@@ -232,7 +232,7 @@ Canon v2: he still spies for Marrow (on Inya, Viktor, Chuck, the Umbra recruitme
 - `rowan_x_tipped_inya` He told Inya how to beat Gideon at the ferry table: make him attack first. — `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn nicht !(inya_has_tip)]
 - `rowan_x_placement_r1` How his first placement game, against Rana Marika, went. — `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
 - `rowan_x_placement_r2` How his second placement game went. — `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
-- `rowan_x_dozed_orientation` He nodded off at Orientation and stood up last when Coach Delgado had the hall stand, so the whole hall had t… — `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn !!s.flags[k]]
+- `rowan_x_dozed_orientation` He nodded off at Orientation and stood up last when Coach Delgado had the hall stand, so the whole hall had t… — `or_hall` (Tag 2, „Orientation in der Monia Hall“) [wenn !!s.flags[k]]
 - `rowan_x_cup_top8` Rowan made the Freshman Cup's top eight and played on the arena stage. — `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) [wenn SEED(s) > 0]
 - `rowan_x_cup_final` Rowan reached the final of the Freshman Cup. — `cup_f8_b` (Tag 20, „Halbfinale“) [wenn nicht !f(s) › wenn DU(s, "cup_sf")]
 - `rowan_x_cup_won` Rowan won the Freshman Cup; his name is to be painted on the arena wall. — `cup_f8_c` (Tag 20, „Finale und Preis“) [wenn CHAMP(s) === "rowan"]

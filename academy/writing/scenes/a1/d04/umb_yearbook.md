@@ -49,7 +49,7 @@ Leise Bibliotheksszene, langsames Tempo, Fund durch genaues Hinsehen; kein Gruse
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `or_charter_signed` ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“)
+- `or_charter_signed` ← `or_hall` (Tag 2, „Orientation in der Monia Hall“)
 - `umb_rollcall_done` ← `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“)
 
 **Entscheidungen des Spielers:**

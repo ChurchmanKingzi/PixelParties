@@ -294,7 +294,7 @@ PLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry 
   - +1 `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) „Let her take the picture“ [über isle_pippa › wenn nicht isle_pippa_done › wenn CHAL_PRE(s) && !!s.flags["m…]
   - +1 `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) „Let her take the picture“ [über isle_pippa › wenn nicht isle_pippa_done › wenn CHAL_PRE(s) && !!s.flags["m…]
   - +1 `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) „Let her take the picture“ [wenn nicht pl_enc_pippa › Option „"Go on, then."“]
-  - +1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Wondered about it with her“ [wenn s.vars.or_seat === k › Option „"Maybe she wanted the chair to get it."“]
+  - +1 `or_hall` (Tag 2, „Orientation in der Monia Hall“) „Wondered about it with her“ [wenn s.vars.or_seat === k › Option „"Maybe she wanted the chair to get it."“]
   - +1 `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“) „Let her take the picture“ [Option „"Go on, then."“]
   - +3 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Said my name first“ [Option „"Truth."“ › Option „"Pippa."“ › wenn TOD_AFF(s, id) >= 20]
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Kissed me, not the room“ [Option „"Dare."“ › Option „Kiss Pippa on the cheek.“ › wenn TOD_AFF(s, id) >= 20]

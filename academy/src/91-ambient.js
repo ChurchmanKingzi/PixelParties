@@ -356,13 +356,13 @@ const LOCKS = {
   campus_core__0: [H("08:00", "22:00"), "The Library is dark. OPEN 8 AM TO 10 PM · SILENCE, PLEASE."],
   // Orientation (Tag 2, Türen 08:30–10:54) spielt 50-orientation.js (STORY.orientation.open); Unterricht (ab Tag 3, werktags
   // 09:00–10:30 und 11:30–13:00) läuft noch ohne Szene; der Satz sagt nur, was gerade drinnen ist.
-  campus_core__1: [(s) => !!(STORY.orientation && STORY.orientation.open(s)), (s) => s.day === 1 ? "Kowalczyk Lecture Hall. Nobody is lecturing anybody yet. A card on the doors: ORIENTATION · TOMORROW · 9 AM."
-    : s.day === 2 && s.minutes < 540 ? "Kowalczyk Lecture Hall. ORIENTATION · 9 AM, says the card on the doors. Still locked."
+  campus_core__1: [(s) => !!(STORY.orientation && STORY.orientation.open(s)), (s) => s.day === 1 ? "Monia Hall. Nobody is lecturing anybody yet. A card on the doors: ORIENTATION · TOMORROW · 9 AM."
+    : s.day === 2 && s.minutes < 540 ? "Monia Hall. ORIENTATION · 9 AM, says the card on the doors. Still locked."
     : s.day === 2 && s.minutes < 660 && s.flags && s.flags.or_hall_left ? "I walked out of Orientation. Walking back in, in front of everyone, isn't going to happen."
-    : s.day === 2 && s.minutes >= 654 && s.minutes < 660 ? "Kowalczyk Lecture Hall. Empty again: the whole first year has gone down to the fountain."
-    : s.day === 2 && s.minutes < 660 ? "Kowalczyk Lecture Hall. Behind the doors, a microphone and the whole first year being welcomed. Orientation."
-    : s.day >= 3 && DOW(s) <= FRI && (H("09:00", "10:30")(s) || H("11:30", "13:00")(s)) ? "Kowalczyk Lecture Hall. A lecture is on; the doors stay shut till the bell."
-    : "Kowalczyk Lecture Hall. Empty between lectures, and I'm not about to sit in an empty one."],
+    : s.day === 2 && s.minutes >= 654 && s.minutes < 660 ? "Monia Hall. Empty again: the whole first year has gone down to the fountain."
+    : s.day === 2 && s.minutes < 660 ? "Monia Hall. Behind the doors, a microphone and the whole first year being welcomed. Orientation."
+    : s.day >= 3 && DOW(s) <= FRI && (H("09:00", "10:30")(s) || H("11:30", "13:00")(s)) ? "Monia Hall. A lecture is on; the doors stay shut till the bell."
+    : "Monia Hall. Empty between lectures, and I'm not about to sit in an empty one."],
   campus_core__2: [AND(ON(MON), H("19:00", "21:00")), "Seminar Room 2B is locked. A note on the door: JUDGE CIRCLE · MONDAYS 7 PM."],
   campus_core__3: [NEVER, "The stair door to the clock room is locked. A tag on the latch: KEY WITH MR. GRIEVE."],
   campus_core__4: [AND(WD, H("14:00", "17:00")), TXT(FIRSTDAY("The Faculty Wing"), "The Faculty Wing. OFFICE HOURS WEEKDAYS 2–5 PM · STAFF ONLY OTHERWISE. I'll come back with a reason.")],
