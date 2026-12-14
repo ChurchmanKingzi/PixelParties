@@ -7,8 +7,8 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), zlib = require('zlib');
 const SRC = path.join(__dirname, '..', 'src');
 const ctx = { console }; ctx.window = ctx; vm.createContext(ctx);   // window = globales Objekt (wie im Browser: PPSPR ist global)
-const files = ['sprites-pal.js', ...fs.readdirSync(SRC).filter(f => /^sprites-(?!pal).*\.js$/.test(f)).sort()];
-for (const f of files) vm.runInContext(fs.readFileSync(path.join(SRC, f), 'utf8'), ctx, { filename: f });
+const L = require('./lib').all(SRC), files = [...L.filter(f => path.basename(f) === 'sprites-pal.js'), ...L.filter(f => /^sprites-(?!pal).*\.js$/.test(path.basename(f)))];
+for (const f of files) vm.runInContext(fs.readFileSync(path.join(SRC, f), 'utf8'), ctx, { filename: path.basename(f) });
 const P = ctx.window.PPSPR, COL = P.COL;
 const pal = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'palette.json'), 'utf8')).farben.map(f => f.hex.toLowerCase()));
 const errs = [];

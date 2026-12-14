@@ -4,7 +4,7 @@
 //   • Klänge und Musik aus dem Spiel (/sounds, /music) statt eigener Kopien,
 //   • src/game-bridge.js (echte Duelle, Musik über das Spiel, „Leave“),
 //   • Assets: Hintergründe, Karte, Kartenbilder, alle Sprites und nur die Portraits von Figuren ohne Sprite.
-const fs = require('fs'), path = require('path'), { files, blocks } = require('./lib');
+const fs = require('fs'), path = require('path'), { files, support, blocks } = require('./lib');
 const repo = process.argv[2]; if (!repo) throw new Error('Repo-Pfad fehlt');
 const root = path.join(__dirname, '..'), src = path.join(root, 'src'), dst = path.join(repo, 'public', 'academy');
 fs.mkdirSync(dst, { recursive: true });
@@ -37,7 +37,7 @@ if (!/<\/html>\s*$/.test(html)) html += '\n</body></html>\n';
   html = html.replace(/<style>([\s\S]*?)<\/style>/g, (all, css) => '<style>' + css.replace(/#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g, (h) => { const s2 = snapHex(hex3(h)); if (s2.toLowerCase() !== hex3(h).toLowerCase()) n++; return s2; }) + '</style>');
   console.log('Palette: ' + n + ' CSS-Farben eingerastet'); }
 fs.writeFileSync(path.join(dst, 'index.html'), html, 'utf8');
-for (const f of fs.readdirSync(src).filter(f => /\.(js|json)$/.test(f) && !/^\d/.test(f))) fs.copyFileSync(path.join(src, f), path.join(dst, f));
+for (const f of support(src)) fs.copyFileSync(path.join(src, f), path.join(dst, path.basename(f)));
 // Assets: aus files/assets (Arbeitskopie mit allen Originalen). Fehlt der Ordner (Quelle im Repo unter academy/), bleiben die
 // schon ausgelieferten Dateien in public/academy/assets und public/academy/fonts unverändert.
 const A = path.join(root, 'files', 'assets'), AD = path.join(dst, 'assets');
@@ -48,7 +48,7 @@ for (const d of ['bg', 'map', 'sprites']) copyDir(path.join(A, d), path.join(AD,
 for (const f of fs.readdirSync(A).filter(f => /^cards\d\.png$/.test(f))) fs.copyFileSync(path.join(A, f), path.join(AD, f));
 }
 // Verzeichnis der gemalten Hintergründe (Bilder, Tageszeit-Fassungen, Gebiete) aus dem, was jetzt ausgeliefert wird
-require('./bg-index').write(repo); fs.copyFileSync(path.join(src, 'bg-index.js'), path.join(dst, 'bg-index.js'));
+require('./bg-index').write(repo); fs.copyFileSync(require('./lib').find(src, 'bg-index.js'), path.join(dst, 'bg-index.js'));
 const px = new Set(JSON.parse(/"px":(\[[^\]]*\])/.exec(head)[1]));
 const portraitsDir = path.join(AD, 'portraits');
 if (haveAssets) {

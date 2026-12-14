@@ -16,7 +16,8 @@ import json, os, sys, hashlib
 from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-SRC = os.path.join(ROOT, 'academy', 'src', 'cards.json')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import srcpath
+SRC = srcpath.find('cards.json')
 ASSETS = os.path.join(ROOT, 'public', 'academy', 'assets')
 OUT = os.path.join(ASSETS, 'cardart')
 CW, CH = 76, 51

@@ -40,7 +40,7 @@ function scan(repo){
   return { png, time, area, same, missing };
 }
 function write(repo){
-  const r = scan(repo), out = path.join(__dirname, '..', 'src', 'bg-index.js');
+  const r = scan(repo), out = require('./lib').find(path.join(__dirname, '..', 'src'), 'bg-index.js');
   const txt = '// Erzeugt von tools/bg-index.js (assets/bg/*.png, data/bg-areas.json) – nicht von Hand ändern.\n'
     + 'window.PA_BG = ' + JSON.stringify({ png: r.png, time: r.time, area: r.area, same: r.same }) + ';\n';
   if (!fs.existsSync(out) || fs.readFileSync(out, 'utf8') !== txt) fs.writeFileSync(out, txt, 'utf8');
