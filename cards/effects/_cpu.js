@@ -34,6 +34,7 @@ const { drawBlockedFor } = require('./_draw-block-shared');
 // Deck-/Archetyp-Leitplanken (harte Spielplan-Regeln ganzer Decks, z. B. Guardian Beasts) — siehe `_cpu-leitplanken.js`.
 const Leitplanken = require('./_cpu-leitplanken');
 const EigenSchaden = require('./_cpu-eigenschaden');
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');
 
 // Small pauses between CPU actions / phase advances so a human spectator
 // can actually follow the sequence. Kept deliberately modest — longer
@@ -1444,6 +1445,8 @@ async function runActionPhase(engine, helpers) {
     cpuLog(`    ← Action Phase result: shrank=${shrank} phaseChanged=${phaseChanged}${hoptClaimed ? ' hoptClaimed=true' : ''} newPhase=${engine.gs.currentPhase}`);
     // Gespielt, Phase offen, Hauptaktion unverbraucht (optionale Gratis-Karte, Fire Bolts mit gewählter Zusatzaktion, ein „place"): der Aufrufer
     // fährt einen weiteren Durchgang. ★ Spielgestalter 14.12.2026: dasselbe Prädikat wie der Spielweg (`engine.hauptaktionZuerst`), nicht `heroesActedThisTurn`.
+    // Bezahlte Zusatzaktion (Lernkanal „Kosten → Zusatzaktion“) ist durch dasselbe Prädikat abgedeckt; Marke nur aufräumen.
+    if (engine._zaGezahltZug === gs.turn) delete engine._zaGezahltZug;
     if (shrank && !phaseChanged && !engine._inMctsSim && hauptaktionNochFrei(engine, cpuIdx)) {
       engine._cpuAPFreePlay = true;
     }
@@ -6100,6 +6103,10 @@ function resolveAbilitySlot(engine, pi, hi, cardName) {
  */
 function promptHasPinnedAnswer(promptData) {
   try {
+    // Lernkanal „Kosten zahlen → Zusatzaktion" (`_zusatzaktion-kosten-shared.js`): die Antwort gehört dem Kanal (Startwert +
+    // gelernte Regel + Exploration). Plante die Suche den Confirm ein, entschiede sie statt des Kanals — dann fehlte die
+    // Kontrastgruppe, und die Rollouts sehen die gesparte Aktion ohnehin kaum (sie spielen den Zug nicht zu Ende).
+    if (promptData && promptData.type === 'confirm' && promptData.zusatzaktionKosten) return true;
     if (!promptData || promptData.type !== 'cardGallery') return false;
     const cards = promptData.cards;
     if (!Array.isArray(cards) || cards.length === 0) return false;
@@ -8371,6 +8378,20 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
       const _ek = EigenSchaden.kettenWahl(engine, cpuIdx, promptData, eigenSchadenHelfer());
       if (_ek !== undefined) return _ek;
     } catch (err) { console.error('[CPU] Eigenschaden-Kette:', err.message); }
+  }
+
+  // ── Lernkanal „Kosten zahlen → Zusatzaktion" (Spielgestalter 14.12.2026, Fire Bolts) ──
+  // Karten, deren abbrechbarer Confirm `zusatzaktionKosten` trägt (`_zusatzaktion-kosten-shared.promptFelder`), fragen hier
+  // den Kanal: Veto (letzter Held) > Exploration im Datensammeln > Startwert aus den `za:*`-Tags + gelernte Form-1-Regel.
+  // VOR dem Karten-Override — eine Karte, die sich anschließt, will den Kanal. Gerrymander (wir wählen für den Gegner)
+  // bleibt beim Gerrymander-Zweig oben.
+  if (type === 'confirm' && promptData.zusatzaktionKosten && !promptData._gerryRewritten) {
+    const zahlen = ZusatzaktionKosten.entscheide(engine, cpuIdx, promptData, deckProfile);
+    // Action Phase: gezahlt = die Hauptaktion bleibt frei → `runActionPhase` gibt einen weiteren Durchgang frei
+    // (`_cpuAPFreePlay`), sonst erzwänge der Phasenwechsel die gesparte Aktion ungenutzt.
+    if (zahlen && !engine._inMctsSim && engine.gs?.currentPhase === 3 && !engine.gs?._immediateActionContext) engine._zaGezahltZug = engine.gs.turn;
+    cpuLog(`  [Zusatzaktion gegen Kosten] "${promptData.decisionKey}": ${zahlen ? 'zahlen' : 'nicht zahlen'} (${(promptData.lernTags || []).join(' ')})`);
+    return zahlen ? { confirmed: true } : null;
   }
 
   // Per-card override wins over the generic brain. Card authors export

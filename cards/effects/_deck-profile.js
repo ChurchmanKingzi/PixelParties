@@ -2746,6 +2746,30 @@ function decisionStateTags(engine, pi) {
 }
 
 /**
+ * FORM 1 — gelernter PUNKTWERT einer Frage (Grundrate + Deltas der Zustands-
+ * und der eigenen Tags, mal Vertrauen), null ohne Regel. `optInDecision`
+ * macht daraus ja/nein/kein Urteil; Kanaele mit eigenem Startwert (Zusatz-
+ * aktion gegen Kosten, `_zusatzaktion-kosten-shared.js`) addieren ihn.
+ */
+function optInScore(engine, pi, key, extraTags) {
+  try {
+    if (!key) return null;
+    const prof = profileFor(engine, pi);
+    const regel = prof?.optInRules?.[key];
+    if (!regel) return null;
+    let score = regel.b || 0;
+    if (regel.d) {
+      for (const g of decisionStateTags(engine, pi)) score += (regel.d[g] || 0);
+      // Eigene Lage-Tags der Frage (`lernTags` am Prompt, z. B. `kost:*`, `za:*`) —
+      // dieselben, die der Recorder an die Zeile haengt und der Trainer
+      // zu den Zustands-Tags addiert.
+      if (Array.isArray(extraTags)) for (const g of extraTags) score += (regel.d[g] || 0);
+    }
+    return score * confidence(prof);
+  } catch { return null; }
+}
+
+/**
  * FORM 1 — 》you may《, PRO KARTE.
  * Liefert 'play' | 'skip' | null (null = kein Urteil, Altverhalten).
  *
@@ -2760,15 +2784,7 @@ function optInDecision(engine, pi, cardName, extraTags) {
     const ruleEps = parseFloat(process.env.PP_RULE_EXPLORE || '0.15');
     const epsRoll = process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < ruleEps;
     if (regel && !epsRoll) {
-      let score = regel.b || 0;
-      if (regel.d) {
-        for (const g of decisionStateTags(engine, pi)) score += (regel.d[g] || 0);
-        // Eigene Lage-Tags der Frage (`lernTags` am Prompt, z. B. `kost:*`) —
-        // dieselben, die der Recorder an die Zeile haengt und der Trainer
-        // zu den Zustands-Tags addiert.
-        if (Array.isArray(extraTags)) for (const g of extraTags) score += (regel.d[g] || 0);
-      }
-      score *= confidence(profileFor(engine, pi));
+      const score = optInScore(engine, pi, cardName, extraTags) || 0;
       if (score >= 3) return 'play';
       if (score <= -3) return 'skip';
       return null;
@@ -3741,6 +3757,7 @@ module.exports = {
   synergyFamilyName, boardPartnerTags, synergyPrior, noteSynergyTurnStart, noteSynergyTurnEnd,
   decisionStateTags,
   optInDecision,
+  optInScore,
   abilityLossTags,
   abilityLossBaseline,
   abilityLossChoice,
