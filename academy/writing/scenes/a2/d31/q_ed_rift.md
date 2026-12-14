@@ -7,7 +7,7 @@ block: Abend / Bungalow 5 (oder wo Rowan Ed trifft)
 strand: side
 duty: skippable
 thread: quest-ed
-covers: [q_ed_rift, q_ed_sorry, q_ed_again]
+covers: [q_ed_rift, q_ed_cold, q_ed_sorry, q_ed_again]
 status: neu
 ---
 
@@ -17,7 +17,8 @@ status: neu
 Hat Rowan das Duell an der Kante verloren, sitzt Ed am selben Abend auf seiner Koje, die Stiefel noch an, wie er gesagt hat. Er springt nicht auf, ruft Rowans Namen nicht. Leise, ohne einen Großbuchstaben: „You made Cody a card game.“ Niemand dared ihn wegen Cody. „I'd like it if you went now. Please.“ Ab dem nächsten Tag kann Rowan sich entschuldigen; Ed: „Ask me again. Not with cards. Just ask.“ Hat Rowan an der Kante „Let's go home“ gesagt, fragt er am Tag danach einfach nach den Gull Stacks.
 
 ## Festgelegt
-- q_ed_rift: am Tag der Niederlage 16:00–23:00 auf der Koje (Bühnenplatz in Bungalow 5), an späteren Tagen als Ereignis, wo Rowan Ed trifft. Wissen `ed_x_q_line`. Ed ist nicht wütend (Stimme: nie wütend), sondern still und höflich wie eine Tür.
+- q_ed_rift: am Tag der Niederlage vom Ende der Kanten-Szene bis 23:00 auf der Koje (Bühnenplatz in Bungalow 5; vorher stand er bis 16:00 an seinem Tagesplatz und sprach dort fröhlich), an späteren Tagen als Ereignis, wo Rowan Ed trifft.
+- q_ed_cold (Gegenlesen 14.12.2026): Nach der Koje-Szene bis zur Entschuldigung sitzt Ed nachmittags und abends (13:00–22:00) auf seinem Bett in Bungalow 5, wie er an der Kante gesagt hat („sit on my bed like a normal person“); ein Klick spielt q_ed_cold statt seiner Freetime (sonst hätte er erst seine fröhliche Pool-Zeile gesprochen). Drei Fassungen nach stillen Tagen (winkt nicht und wartet höflich; „It doesn't suit him“; „a perfectly friendly nod … the worst thing he has ever done to you“), Wahl: gleich entschuldigen (→ q_ed_sorry) oder ihn lassen; am Tag der Koje-Szene nur „He asked you to go, and he meant it, so you go.“ Vor der Koje-Szene steht er an späteren Tagen in derselben Zeit ebenso dort (q_ed_rift). Vormittags bleibt die Gesprächsoption.
 - q_ed_sorry (Option „I'm sorry about the Gull Stacks.“ ab dem Folgetag): ehrliche Entschuldigung ohne „but“ +2, sonst +1; dann „Come back to the Gull Stacks with me.“ → Stufe 2, übermorgen.
 - q_ed_again (Option „The Gull Stacks.“ nach „Let's go home“, ab dem Folgetag): „I don't want to want to. I do, though.“ → Stufe 2, übermorgen.
 
@@ -30,10 +31,11 @@ Die unangenehmste Szene mit Ed: kein Ausbruch, nur ein Junge, der plötzlich „
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~494 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_ed_rift` — 71-q-ed.js:500 · ~230 Wörter
-- `q_ed_sorry` — 71-q-ed.js:526 · ~167 Wörter
-- `q_ed_again` — 71-q-ed.js:545 · ~97 Wörter
+**Code-Szenen** (4, zusammen ~689 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_ed_rift` — 71-q-ed.js:513 · ~230 Wörter
+- `q_ed_cold` — 71-q-ed.js:545 · ~194 Wörter
+- `q_ed_sorry` — 71-q-ed.js:577 · ~168 Wörter
+- `q_ed_again` — 71-q-ed.js:596 · ~97 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_ed_rift` → `q_ed_rift` 07:00–23:00
@@ -71,6 +73,9 @@ Die unangenehmste Szene mit Ed: kein Ausbruch, nur ein Junge, der plötzlich „
   - „"I was trying to help."“
   - „"You'd have climbed if I'd won."“
   - „Say nothing.“
+- `q_ed_cold` Auswahl [wenn nicht V(s, "q_ed_riftday") === s.day]
+  - „"Ed. I'm sorry about the Gull Stacks."“
+  - „Leave him be for today.“
 - `q_ed_sorry` Auswahl
   - „"I shouldn't have made it a game. It wasn't mine to bet."“ → Affection ed +2 (Apologized properly)
   - „"I'm sorry. I was trying to help, but I did it wrong."“ → Affection ed +1 (Apologized)
@@ -83,8 +88,10 @@ Die unangenehmste Szene mit Ed: kein Ausbruch, nur ein Junge, der plötzlich „
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +q_ed_rift_done (`q_ed_rift`)
+- set q_ed_riftday (`q_ed_rift`)
 - Rowan erfährt ed_x_q_line („Nobody dares him about Cody: not his parents, not his friends. He did not know the line w…“) (`q_ed_rift`)
 - Notiz ed: „When you dared him at the Gull Stacks and lost, he said you had made his brother a card g…“ (`q_ed_rift`)
+- set q_ed_cday — wenn nicht V(s, "q_ed_riftday") === s.day (`q_ed_cold`)
 - +q_ed_sorry (`q_ed_sorry`)
 - +q_ed_second (`q_ed_sorry`)
 - set q_ed_trip (`q_ed_sorry`)

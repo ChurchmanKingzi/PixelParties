@@ -23,8 +23,9 @@
 //   Ansagen q_ed_guess (Option „About the crosses with question marks…“): Kreuz wählen, Ort wählen. Falscher Ort: Ed war dort
 //     („Been. Ticked.“). Richtiger Ort ohne Hinweis: Ed war auch dort, hat aber nichts gefunden („Somebody'd have to tell me where
 //     to LOOK.“). Richtiger Ort mit Hinweis: Ausflug verabredet (Var q_ed_trip, q_ed_tday). Nie ein Scheitern, nur Gesprächszeit.
-//   Ausflug: Ab dem Folgetag wartet Ed jeden Nachmittag 13:00–17:30 am Ort (STORY.stageAt), nicht bei Regen/Sturm (bei den Stacks
-//     auch nicht bei Nebel), nicht an BLOCK-Tagen. Rowan reist selbst (zu Fuß, mit Wilfs Karren). Klick auf Ed: q_ed_at_<k>; ohne
+//   Ausflug: Ab dem Folgetag wartet Ed jeden Nachmittag 13:00–17:30 am Ort (STORY.stageAt), nicht an BLOCK-Tagen und nicht, wenn
+//     es um eins regnet (dann den ganzen Nachmittag nicht; an den Stacks muss der ganze Nachmittag trocken und ohne Nebel sein).
+//     Kommt Rowan dann an den Ort: einmal am Tag ein Gedanke (q_ed_rained_off). Rowan reist selbst (zu Fuß, mit Wilfs Karren). Klick auf Ed: q_ed_at_<k>; ohne
 //     Seil oder Set schickt Ed ihn zurück („Your rule.“). Sonst sucht jeder eine Seite ab (q_ed_look = k): Die versteckte
 //     Fundstelle erscheint (vage Beschriftung), Klick: q_ed_find_<k>, Haken auf der Karte (STORY.dangermap.tick). Nach dem dritten
 //     Haken fragt Rowan nach dem vierten; Ed nennt Cody zum ersten Mal, nur „my brother“. Stufe 2, Ausflug „stacks“.
@@ -36,8 +37,9 @@
 //           Haken, oben die aufgeschürften Knöchel (das Set), dann schneidet er mit Codys Taschenmesser den alten Seilstummel vom
 //           Ring (STORY.dangermap.cut) und gibt Rowan das Messer: „Dare ya.“ Gegenstand „Cody's Pocketknife“, QUEST.finish
 //           (Skill „Dare Ya“).
-//         verloren: Ed geht. Stufe 3. Am selben Abend auf seiner Koje (Bühnenplatz) oder beim nächsten Treffen: q_ed_rift, die
-//           unangenehme Szene, leise, ohne Großbuchstaben („You made Cody a card game.“). Ab dem Folgetag die Option „I'm sorry
+//         verloren: Ed geht. Stufe 3. Am selben Tag (ab Ende der Szene) auf seiner Koje (Bühnenplatz) oder beim nächsten Treffen:
+//           q_ed_rift, die unangenehme Szene, leise, ohne Großbuchstaben („You made Cody a card game.“). Danach sitzt Ed bis zur
+//           Entschuldigung nachmittags und abends auf seinem Bett (q_ed_cold, Entschuldigung gleich möglich); daneben ab dem Folgetag die Option „I'm sorry
 //           about the Gull Stacks.“ → q_ed_sorry; Ed: „Ask me again.“ → Stufe 2, Ausflug „stacks“, zweites Mal (q_ed_second).
 //       „Okay. Let's go home.“ → Ed geht nach Hause, Stufe 4; ab dem Folgetag Option „The Gull Stacks.“ → zweites Mal.
 //     Das zweite Mal an der Kante: kein Duell. Ed hat dieselbe Angst, entscheidet sich aber selbst; Rowan hält das Seil.
@@ -51,7 +53,8 @@
 // GELESEN: met_ed, met_hob, met_yusuf, met_silas, met_tomi, town_shops_open, <id>_hollowed, memories_back_<id>; Gegenstände
 //   „Climbing Rope“, „First-Aid Kit“ (Geschenk-Sprites, sprites-gifts-3.js); STORY.dangermap.*; STORY.weather.wet/is.
 // NEUE FLAGS: q_ed_second, q_ed_rift_done, q_ed_sorry, q_ed_cody_asked, q_ed_lapsed, q_ed_lapsed_told, q_ed_after_told,
-//   q_ed_rope_hob, q_ed_kit_yusuf; Vars q_ed_d0, q_ed_trip (bell|warm|organ|stacks), q_ed_tday, q_ed_look, q_ed_rday (Tag der
+//   q_ed_rope_hob, q_ed_kit_yusuf; Vars q_ed_rmin (Uhrzeit der Niederlage), q_ed_riftday, q_ed_cday/q_ed_cold_n/q_ed_cmore (stille Tage),
+//   q_ed_wxday (Regen-Gedanke), q_ed_d0, q_ed_trip (bell|warm|organ|stacks), q_ed_tday, q_ed_look, q_ed_rday (Tag der
 //   Niederlage), q_ed_lday (Tag „Let's go home“), q_ed_rock (won|lost|chose), q_ed_fday, q_ed_sig, q_ed_sigday, q_ed_lapsed (Stufe).
 // NEUE FAKTEN: data/knowledge/k81-q-ed.json. NEUER GEGENSTAND: „Cody's Pocketknife“ (sprites-items.js, Pockets › Bag).
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
@@ -83,7 +86,9 @@ const HAS = (n) => (s) => !!((s.items || {})[n]);
 const ROPE = "Climbing Rope", KIT = "First-Aid Kit", KNIFE = "Cody's Pocketknife";
 const GEAR = (s) => HAS(ROPE)(s) && HAS(KIT)(s);
 const WET = (s) => { try { return !!(STORY.weather && STORY.weather.wet && STORY.weather.wet(s)); } catch (e) { return false; } };
-const FOG = (s) => { try { return !!(STORY.weather && STORY.weather.is && STORY.weather.is(s, "fog")); } catch (e) { return false; } };
+// Wetter zu einer Uhrzeit des heutigen Tages (STORY.weather.at; ohne Modul: trocken)
+const WX = (s, m) => { try { return (STORY.weather && STORY.weather.at) ? STORY.weather.at(s.day, m) : null; } catch (e) { return null; } };
+const WET_AT = (s, m) => { const w = WX(s, m); return w === "rain" || w === "storm"; };
 const TICK = (k) => (DM && DM.tick) ? DM.tick(k) : { run: () => {} };       // Modul-Schritt (ohne Modul: nichts)
 const TICKED = (k) => (s) => !!(DM && DM.ticked && DM.ticked(s, k));
 const COUNT3 = (s) => ["bell", "warm", "organ"].filter(k => TICKED(k)(s)).length;
@@ -94,8 +99,14 @@ const BLOCK = new Set([12, 19, 20, 23, 26, 27, 47]);
 const START_OK = (s) => s.day >= 28 && s.day <= 75 && !BLOCK.has(s.day) && UP(ID)(s);
 const TRIP = (s) => RUN(s) ? (V(s, "q_ed_trip") || null) : null;
 const HOURS = (s) => s.minutes >= MIN(13) && s.minutes < MIN(17, 30);
-// Ed wartet am Ort: ab dem Tag nach der Verabredung, nachmittags, trocken (an den Stacks auch ohne Nebel)
-const WAITING = (k) => (s) => TRIP(s) === k && s.day > (V(s, "q_ed_tday") || 0) && HOURS(s) && !BLOCK.has(s.day) && !WET(s) && (k !== "stacks" || !FOG(s)) && UP(ID)(s);
+// Ed entscheidet um eins, ob er losgeht (Gegenlesen 14.12.2026: vorher galt das Wetter der Minute, und Ed verschwand mitten am
+// Nachmittag bei jedem Schauer): Regnet es um eins, bleibt er den ganzen Nachmittag weg; sonst wartet er bis halb sechs, auch wenn
+// später ein Schauer kommt. An den Stacks (dort wird geklettert) muss der ganze Nachmittag trocken und ohne Nebel sein.
+const DRY_DAY = (k) => (s) => { if (WET_AT(s, MIN(13))) return false; if (k !== "stacks") return true;
+  for (let m = MIN(13); m < MIN(17, 30); m += 30) if (WET_AT(s, m) || WX(s, m) === "fog") return false; return true; };
+const DUE = (k) => (s) => TRIP(s) === k && s.day > (V(s, "q_ed_tday") || 0) && HOURS(s) && !BLOCK.has(s.day) && UP(ID)(s);
+// Ed wartet am Ort: ab dem Tag nach der Verabredung, nachmittags, wenn es um eins trocken war (Stacks: der ganze Nachmittag)
+const WAITING = (k) => (s) => DUE(k)(s) && DRY_DAY(k)(s);
 const SITE = {
   bell: { lid: "w_point_wreck", ed: ["point_road", 29, 21], find: ["point_road", 23, 18], label: "Under the stern", place: "the wreck on the Point" },
   warm: { lid: "w_flow_edge", ed: ["black_flow", 26, 24], find: ["black_flow", 55, 30], label: "Under the overhang", place: "the Black Flow" },
@@ -226,7 +237,7 @@ scene("q_ed_guess", {
     { label: "organ" },
     ED(`"The organ! Where?"`),
     { prompt: "Where is the organ?", choice: [
-      WRONG(`"Whistling, Rowan. The pines WHISTLE. I said organ."`, "The Whistling Pines."),
+      WRONG(`"The pines up by the lodge? They SIGH, Rowan. Sighing's not an organ. I said organ."`, "The pines up by the Pine Lodge."),
       WRONG(`"It sings in the wind! It hums, more. I've been across it forty times. Not an organ. Not even a guitar."`, "The rope bridge."),
       WRONG(`"The wires moan. Moaning's not music. Ask Viktor, he moans."`, "The radio tower."),
       OPT("The Singing Cave.", [], { goto: "organ_cave" }),
@@ -242,7 +253,7 @@ scene("q_ed_guess", {
     ...PLAN("organ"), { jump: "plan" },
     // ── Verabredet ──
     { label: "plan" },
-    ED((s) => `"Tomorrow, then! Afternoon. I'll be at ${WHERE[TRIP(s)] || "the place"} from one o'clock, and every afternoon after that till you come. Not if it's raining. That's your rule, I'm just keeping it for you."`),
+    ED((s) => `"Tomorrow, then! Afternoon. I'll be at ${WHERE[TRIP(s)] || "the place"} from one o'clock, and every afternoon after that till you come. Not if it's raining when I set off. That's your rule, I'm just keeping it for you."`),
     ...GEAR_LINE,
     AFF(ID, 1, "Worked out where a cross was"),
     { talk: true, time: 2 },
@@ -252,7 +263,9 @@ scene("q_ed_guess", {
 
 // ═══════════════ Die drei Ausflüge (Klick auf Ed am Ort) ═══════════════
 const NOGEAR = (k) => [
-  ED(`"Rowan." He looks at your hands. "Where's the rope? Where's the kit?"`, { when: NOT(GEAR) }),
+  ED(`"Rowan." He looks at your hands. "Where's the rope? Where's the kit?"`, { when: AND(NOT(HAS(ROPE)), NOT(HAS(KIT))) }),
+  ED(`"Rowan." He looks at your hands, and then at the kit. "Where's the rope?"`, { when: AND(NOT(HAS(ROPE)), HAS(KIT)) }),
+  ED(`"Rowan." He looks at the rope, and then at your other hand. "Where's the kit?"`, { when: AND(HAS(ROPE), NOT(HAS(KIT))) }),
   ED(`"Your rule. I'm keeping it. I'll be here tomorrow too."`, { when: NOT(GEAR) }),
   { when: NOT(GEAR), talk: true, time: 1 },
   { when: NOT(GEAR), end: true }
@@ -264,7 +277,7 @@ scene("q_ed_at_bell", {
     { show: "ed" },
     ...NOGEAR("bell"),
     { when: LOOKING("bell"), jump: "again" },
-    N("Ed is sitting on the trawler's rail with his boots hanging over the side, waving both arms. The hull lies hard against the causeway to the light, gray as driftwood, her wheelhouse leaning like a hat pushed back."),
+    N("Ed is standing on a boulder beside the trawler, waving both arms over his head. The hull lies hard against the causeway to the light, gray as driftwood, her wheelhouse leaning like a hat pushed back."),
     ED(`"I brought a stick! For hitting the bell. I'm not going to hit it. I just felt better with a stick."`),
     ED(`"You take that side, I'll take this side. Under the stern, you said. Shout if you find it. Shout LOUD."`),
     SET("q_ed_look", "bell"), { time: 10 }, { end: true },
@@ -372,7 +385,7 @@ scene("q_ed_find_organ", {
     N("Two notes. Low, then lower. Then a third one, almost too deep to hear, that you feel in the stone through the seat of your jeans."),
     N("Ed doesn't move. When it's gone he keeps sitting there with his mouth a little open."),
     ED(`"That's the best thing on this island," he says, very quietly. "That's the best thing I've ever heard."`),
-    N("It plays twice more while you sit there. Neither of you suggests leaving until the light in the cave mouth goes gold."),
+    N("It plays twice more while you sit there. Neither of you suggests leaving until the patch of light from the split has crawled all the way across the floor."),
     ...FOUND("organ", "Heard the organ"),
     { time: 40 },
     ...AFTER3
@@ -401,7 +414,7 @@ const CLIMB = [
   ] },
   N("Then it goes slack, all at once, and your heart goes with it, and then his voice comes up the chimney, high and cracked and laughing."),
   ED(`"I'M AT THE BOTTOM. I'm at the — there's EGGS, Rowan, I'm not touching them, I'm not TOUCHING them — "`),
-  N("He climbs back up slower than he went down. At the top he hauls himself over the edge onto the grass and lies on his back with the rope still on him, breathing at the sky."),
+  N("He climbs back up slower than he went down. At the top he hauls himself over the edge onto the flat rock and lies on his back with the rope still on him, breathing at the sky."),
   N("His knuckles are scraped raw on both hands. You open the kit."),
   ED(`"No lecture?" he asks, watching you do it.`),
   ME(`"No lecture."`),
@@ -429,7 +442,7 @@ scene("q_ed_edge", {
     ...NOGEAR("stacks"),
     { when: F("q_ed_second"), jump: "second" },
     N("Ed is waiting by the DANGER sign with his thumbs in his belt loops. He has the map in his back pocket. He has checked, he tells you, every cloud."),
-    N("Past the sign the grass gives out at nothing. The iron ring sits in its lump of rock with its stub of old rope, and below it the cliff splits into the chimney, and down in the chimney the gulls are shouting."),
+    N("Past the sign the rock runs out at nothing. The iron ring sits in its lump of rock with its stub of old rope, and below it the cliff splits into the chimney, and down in the chimney the gulls are shouting."),
     N("He takes your rope and does everything right. A bowline round his waist and legs; a knot at the ring you've never seen, tied fast and tested twice; the rest round your back and into your hands."),
     ED(`"Round your back. Both hands. If I slip, you lean back and sit down. You don't pull. You just don't let go. That's the whole job."`),
     N("Then he sits down at the edge with his boots over the chimney. And stops."),
@@ -468,7 +481,7 @@ scene("q_ed_edge", {
     N("He says it without any pleasure at all. He gets up, unties the bowline with fingers that won't quite work, and coils your rope, perfectly, the way his dad taught him. He puts it into your hands."),
     ED(`"That's your rope back."`),
     N("Then he goes back along the cliff path, fast, almost running, and doesn't look round. The rope is still warm where it went round him."),
-    QUEST.stage(ID, 3), SET("q_ed_rday", (s) => s.day), SET("q_ed_trip", null),
+    QUEST.stage(ID, 3), SET("q_ed_rday", (s) => s.day), SET("q_ed_rmin", (s) => s.minutes), SET("q_ed_trip", null),
     AFF(ID, -3, "Dared me about Cody"),
     { exit: "ed" },
     { time: 20 }, { end: true },
@@ -514,7 +527,7 @@ scene("q_ed_rift", {
     ED(`"Nobody dares me about Cody. Not my mom. Not my dad. Not Tomi, not Viktor, not anybody. That's the one line. I didn't even know it was there till you were standing on it."`),
     ED(`"I'd like it if you went now. Please."`),
     N("He says please. Ed has never once said please to you like that, like a door."),
-    { flag: "q_ed_rift_done" },
+    { flag: "q_ed_rift_done" }, SET("q_ed_riftday", (s) => s.day),
     LEARN("ed_x_q_line"),
     NOTE(ID, "When you dared him at the Gull Stacks and lost, he said you had made his brother a card game. Nobody dares him about Cody."),
     { exit: "ed" },
@@ -522,15 +535,53 @@ scene("q_ed_rift", {
   ]
 });
 
+// ═══════════════ Bis zur Entschuldigung: Ed sitzt auf seinem Bett (Bühnenplatz, nachmittags und abends) ═══════════════
+// Gegenlesen 14.12.2026: Vorher sprach Ed am Tag nach der Grenze beim Ansprechen seine fröhliche Freetime-Zeile, und erst danach kam
+// die Option „I'm sorry about the Gull Stacks.“. Jetzt tut er nach der Grenze nachmittags und abends (13:00–22:00), was er an der
+// Kante gesagt hat: Er sitzt auf seinem Bett „like a normal person“ (Bungalow 5, Bühnenplatz unten). Ein Klick auf ihn spielt diese
+// Szene statt seiner Freetime; am Tag der Koje-Szene schickt sie Rowan nur weg. Vormittags (Unterricht) bleibt die Gesprächsoption.
+const RIFT_TODAY = (s) => V(s, "q_ed_riftday") === s.day;
+const COLD = (n) => (s) => !RIFT_TODAY(s) && V(s, "q_ed_cmore") !== 1 && Math.min(3, V(s, "q_ed_cold_n") || 0) === n;
+scene("q_ed_cold", {
+  steps: [
+    { show: "ed" },
+    { when: RIFT_TODAY, jump: "today" },
+    // erster Klick des Tages zählt einen stillen Tag; weitere Klicks am selben Tag: kurze Zeile
+    { run: (s) => { s.vars = s.vars || {}; const again = s.vars.q_ed_cday === s.day; s.vars.q_ed_cmore = again ? 1 : 0;
+      if (!again) { s.vars.q_ed_cday = s.day; s.vars.q_ed_cold_n = (s.vars.q_ed_cold_n || 0) + 1; } }, _h: ["set", "q_ed_cday"] },
+    N("Ed is sitting on the edge of his bunk with his hands between his knees. He sees you, and his hand comes up to wave, stops halfway, and goes to the brim of his hat instead.", { when: COLD(1) }),
+    N("He doesn't shout your name. He waits, politely, to see what you'll do. Ed has never once waited for anything.", { when: COLD(1) }),
+    N("Ed is on his bunk again, at an hour when he has never once been indoors, with his boots on the floor and the map on the wall behind him. It doesn't suit him, and from the way he keeps his eyes on his boots, he knows it doesn't.", { when: COLD(2) }),
+    N("Ed looks up from his bunk and gives you a nod, a perfectly friendly nod, the kind you'd give somebody from another dorm. It's the worst thing he has ever done to you.", { when: COLD(3) }),
+    N("Ed is still sitting where he was. He looks up when you come back, and waits.", { when: (s) => V(s, "q_ed_cmore") === 1 }),
+    { choice: [
+      OPT(`"Ed. I'm sorry about the Gull Stacks."`, [{ scene: "q_ed_sorry" }]),
+      OPT(`Leave him be for today.`, [N("You let him be. He lets you."), { talk: true, time: 1 }])
+    ] },
+    { end: true },
+    { label: "today" },
+    N("Ed is still on his bunk with his boots on. He doesn't look up. He asked you to go, and he meant it, so you go."),
+    { talk: true, time: 1 }
+  ]
+});
+// Regen um eins: Rowan kommt an den verabredeten Ort, Ed nicht (einmal am Tag ein Gedanke, damit niemand umsonst sucht)
+scene("q_ed_rained_off", {
+  steps: [
+    SET("q_ed_wxday", (s) => s.day),
+    { when: (s) => TRIP(s) !== "stacks", think: "No Ed. It was raining at one, and that was the deal. He'll be here the next afternoon it's dry." },
+    { when: (s) => TRIP(s) === "stacks", think: "No Ed. There's rain about, and he won't go near wet rock. Neither should I. The next dry afternoon, then." }
+  ]
+});
+
 // ═══════════════ Entschuldigung und das zweite Mal (Gesprächsoptionen) ═══════════════
 scene("q_ed_sorry", {
   steps: [
-    ED(`"Oh." He looks at you properly for the first time in days. "Okay."`),
+    ED(`"Oh." He looks at you properly for the first time since the Gull Stacks. "Okay."`),
     { choice: [
       OPT(`"I shouldn't have made it a game. It wasn't mine to bet."`, [ED(`"No," he says. "It wasn't." And then, after a moment: "Thanks for saying it like that. Without a 'but'."`), AFF(ID, 2, "Apologized properly")]),
       OPT(`"I'm sorry. I was trying to help, but I did it wrong."`, [ED(`"Yeah." He nods slowly. "Yeah. You did. Both of those."`), AFF(ID, 1, "Apologized")])
     ] },
-    N("He turns his hat round once in his hands and puts it back on, straight."),
+    N("He pushes his hat back with one finger, then pulls it down again, straight."),
     ED(`"I keep thinking about the ring. And the bottom. There's a ledge down there, I saw it. I want to be on it."`),
     ED(`"Ask me again. Not with cards. Just ask."`),
     { choice: [
@@ -563,7 +614,10 @@ W.events.push(
     when: (s) => START_OK(s) && !WET(s) && s.location === "beach_cove" && PLACE(ID, s) === "beach_cove" && Q.ready(s, ID) },
   // nach der Niederlage, an einem späteren Tag: wo Rowan ihn trifft
   { id: "ev_q_ed_rift", scene: "q_ed_rift", from: "07:00", to: "23:00",
-    when: (s) => AT_STAGE(3)(s) && NF("q_ed_rift_done")(s) && s.day > (V(s, "q_ed_rday") || 0) && !!s.location && PLACE(ID, s) === s.location }
+    when: (s) => AT_STAGE(3)(s) && NF("q_ed_rift_done")(s) && s.day > (V(s, "q_ed_rday") || 0) && !!s.location && PLACE(ID, s) === s.location },
+  // verabredeter Ort, aber Ed kommt wegen Regen nicht
+  { id: "ev_q_ed_rained_off", scene: "q_ed_rained_off", once: false, from: "13:00", to: "17:30",
+    when: (s) => { const k = TRIP(s); return !!k && !!SITE[k] && DUE(k)(s) && !DRY_DAY(k)(s) && s.location === SITE[k].lid && V(s, "q_ed_wxday") !== s.day; } }
 );
 
 // ═══════════════ Bühnenplätze (06-talk.js / 99-talk-route.js, STORY.stageAt) ═══════════════
@@ -573,7 +627,13 @@ const stage = (k, scn) => STORY.stageAt.push({ id: ID, lid: SITE[k].lid, spot: S
 stage("bell", "q_ed_at_bell"); stage("warm", "q_ed_at_warm"); stage("organ", "q_ed_at_organ"); stage("stacks", "q_ed_edge");
 // am Abend der Niederlage: auf seiner Koje, „like a normal person“ (EVE.C: Bett an Zelle 10/5 in Bungalow 5)
 STORY.stageAt.push({ id: ID, lid: "commons_beach", spot: ["commons__4", 10, 5], tag: "q_ed_bunk", own: true, scene: "q_ed_rift",
-  when: (s) => { try { return AT_STAGE(3)(s) && NF("q_ed_rift_done")(s) && s.day === V(s, "q_ed_rday") && s.minutes >= MIN(16) && s.minutes < MIN(23); } catch (e) { return false; } } });
+  // ab dem Ende der Szene an der Kante (er geht „fast, almost running“; vorher stand er bis 16:00 an seinem Tagesplatz und sprach dort fröhlich)
+  // an späteren Tagen bis zur Koje-Szene nachmittags und abends ebenfalls dort (sonst fängt ihn ev_q_ed_rift beim Wiedersehen ab)
+  when: (s) => { try { if (!AT_STAGE(3)(s) || F("q_ed_rift_done")(s)) return false; const rd = V(s, "q_ed_rday") || 0;
+    return s.day === rd ? s.minutes >= (V(s, "q_ed_rmin") || MIN(16)) && s.minutes < MIN(23) : s.day > rd && s.minutes >= MIN(13) && s.minutes < MIN(22); } catch (e) { return false; } } });
+// nach der Koje-Szene, bis zur Entschuldigung: nachmittags und abends auf dem Bett, „like a normal person“ (q_ed_cold)
+STORY.stageAt.push({ id: ID, lid: "commons_beach", spot: ["commons__4", 10, 5], tag: "q_ed_still", own: true, scene: "q_ed_cold",
+  when: (s) => { try { return AT_STAGE(3)(s) && F("q_ed_rift_done")(s) && NF("q_ed_sorry")(s) && s.minutes >= MIN(13) && s.minutes < MIN(22); } catch (e) { return false; } } });
 
 // ═══════════════ Versteckte Fundstellen (nur während der Suche) ═══════════════
 if (typeof window !== "undefined") (window.ppSpotProviders = window.ppSpotProviders || []).push(() => {
@@ -612,8 +672,14 @@ OPTS.ed = [
     steps: [ME("\"About the crosses with question marks…\""), { scene: "q_ed_guess" }] },
   { text: "\"Where are we meeting?\"", when: (s) => !!TRIP(s) && AT_STAGE(1, 2)(s),
     steps: [ME("\"Where are we meeting?\""),
-      ED((s) => `"${WHERE[TRIP(s)]}! Any afternoon from one till half past five. ${s.day <= (V(s, "q_ed_tday") || 0) ? "Starting tomorrow. " : ""}Not if it's raining.${TRIP(s) === "stacks" ? " Not in fog, either. I'm not stupid." : ""}"`),
-      ...GEAR_LINE,
+      ED((s) => { const td = V(s, "q_ed_tday") || 0, k = TRIP(s), st = k === "stacks";
+        const from = s.day < td ? "Starting the day after tomorrow. " : s.day === td ? "Starting tomorrow. " : "";
+        const rule = st ? "Not if there's any rain about, and not in fog. I'm not stupid." : "Not if it's raining when I set off.";
+        const today = s.day > td && s.minutes >= MIN(13) && !BLOCK.has(s.day) && !DRY_DAY(k)(s) ? (st ? " Not today, though. Wet rock. Tomorrow, if it's dry." : " Not today, though. It was raining at one. Tomorrow!") : "";
+        const w = WHERE[k] || "the place";
+        return `"${w.charAt(0).toUpperCase() + w.slice(1)}! Any afternoon from one till half past five. ${from}${rule}${today}"`; }),
+      ED(`"You still need the rope. Hob, at the harbor. Real rope."`, { when: NOT(HAS(ROPE)) }),
+      ED(`"And the kit. The chemist's, on Main Street."`, { when: NOT(HAS(KIT)) }),
       { talk: true, time: 1 }] },
   { text: "\"I'm sorry about the Gull Stacks.\"", when: (s) => AT_STAGE(3)(s) && F("q_ed_rift_done")(s) && s.day > (V(s, "q_ed_rday") || 0),
     steps: [ME("\"I'm sorry about the Gull Stacks.\""), { scene: "q_ed_sorry" }] },
@@ -621,7 +687,8 @@ OPTS.ed = [
     steps: [ME("\"The Gull Stacks.\""), { scene: "q_ed_again" }] },
   { text: "\"Your map…\"", when: AND(F("q_ed_lapsed"), NF("q_ed_lapsed_told")),
     steps: [ME("\"Your map…\""),
-      ED(`"It's back on the wall." Cheerful enough. "Some crosses stay crosses, I guess. Mom says that about the hole in the barn roof."`),
+      ED(`"It's back on the wall." Cheerful enough. "Some crosses stay crosses, I guess. Mom says that about the hole in the barn roof."`, { when: (s) => V(s, "q_ed_lapsed") !== 3 }),
+      ED(`"It's back on the wall." He says it to the wall, more or less. "Some crosses stay crosses, I guess."`, { when: (s) => V(s, "q_ed_lapsed") === 3 }),
       N("He doesn't say which crosses. He doesn't have to."),
       { flag: "q_ed_lapsed_told" }, { talk: true, time: 1 }] },
   { text: "\"The map's finished.\"", when: (s) => Q.done(s, ID) && s.day > (V(s, "q_ed_fday") || 0) && NF("q_ed_after_told")(s),
@@ -645,7 +712,7 @@ OPTS.hob = [
   // Seil (Laden)
   { text: "Ask about climbing rope.", hint: "Shop", when: (s) => RUN(s) && !HAS(ROPE)(s) && SHOPS_OPEN(s) && UP("hob")(s),
     steps: [ME("\"Do you sell climbing rope? A proper one.\""),
-      SAY("hob", `"For the lad in the hat." Not a question. "He's had his nose on my window every week since the ferry. Saving, he says. Saving for forty yards."`),
+      SAY("hob", `"For the lad in the hat." Not a question. "He's tried a knot at every rope counter in this town since the ferry, mine twice a week. Saving, he says. Saving for forty yards."`),
       SAY("hob", `"Forty yards of eleven-millimeter, orange with a blue fleck so you can see it on rock. Twelve Smug Coins. That's the price for anybody who's holding the other end of it."`),
       { choice: [
         OPT("Buy the rope. (12 Smug Coins)", [{ coins: -12 }, { item: ROPE }, { flag: "q_ed_rope_hob" },
@@ -684,7 +751,7 @@ OPTS.tomi = [
 OPTS.silas = [
   { text: "\"Ed Venture says you once told him to 'go and hear the organ'.\"", when: CLUE_OK("organ", "silas_x_cave_organ", "silas"),
     steps: [ME("\"Ed Venture says you once told him to 'go and hear the organ'.\""),
-      SAY("silas", `"Did I." Not a question either.`),
+      SAY("silas", `"Did I." It isn't a question. For a while that's all he says.`),
       SAY("silas", `"Back of the Singing Cave, where the roof's split. Westerly running, a big sea goes in at the mouth and pushes the air up the split, and it plays. Two notes. Three, on a good day."`),
       SAY("silas", `"I've heard it four times in forty years. You sit, and you wait, and you don't talk. That's the hard part, for him."`),
       SAY("silas", `"It's no place to climb. There's nothing to climb. That's why I told him."`),

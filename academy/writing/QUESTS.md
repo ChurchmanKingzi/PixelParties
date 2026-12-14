@@ -319,7 +319,7 @@ Der Rahmen ist gebaut: `academy/src/quests/70-quests.js` (geschlossenes Modul, `
   - **Duell, warum:** Rowan fordert ihn heraus: Wenn Ed kneifen will, muss er Rowan erst besiegen; sonst lässt Rowan ihn nicht weg, bevor er da runtergeklettert ist. Normales Duell, auf dem Felsen.
     - **Rowan gewinnt:** Ed muss klettern. Rowan sichert ihn mit dem Seil (Erste-Hilfe-Set dabei). Unten hakt Ed das Kreuz ab; zum ersten Mal seit fünf Jahren hat er richtig Angst gehabt und es trotzdem getan.
     - **Rowan verliert:** Ed flieht vor seiner Angst, und es folgt eine sehr unangenehme Szene: doppelt, weil Ed Rowan jetzt auch vorwerfen kann, eine Grenze überschritten zu haben. Die Quest ist damit nicht verloren, aber der Weg zurück führt über eine Entschuldigung und ein zweites Mal an diesem Ort. *(Vom Spielgestalter bestätigt, 10.12.2026.)*
-- **Neu / sichtbar machen (rückwirkend):** **[NEU]** die Kletterstelle an der Außenküste, Codys Taschenmesser. **Nur Text, braucht Sprite:** Eds Gefahrenkarte über seinem Bett (`commons__6`). Seil und Erste-Hilfe-Set gibt es als Geschenk-Sprites.
+- **Neu / sichtbar machen (rückwirkend):** **[NEU]** die Kletterstelle an der Außenküste, Codys Taschenmesser. **Nur Text, braucht Sprite:** Eds Gefahrenkarte über seinem Bett (`commons__4`, Bungalow 5). Seil und Erste-Hilfe-Set gibt es als Geschenk-Sprites.
 - **Skill „Dare Ya“** (A): Du beginnst jede Partie mit 6 Gold.
 - **Form:** Codys Taschenmesser. Andenken, sehr persönlich.
 

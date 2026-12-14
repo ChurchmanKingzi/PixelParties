@@ -2,8 +2,9 @@
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
 // GESCHLOSSENES MODUL: Eds Gefahrenkarte über seiner Koje und der Eisenring an den Gull Stacks (Quest „The Last Red Cross“,
 // 71-q-ed.js; QUESTS.md › Ed, [NEU] und „Nur Text, braucht Sprite“). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“):
-// Beides war schon immer da, als Laufzeit-Sprites in Kartenpixeln (Pixelart, Palettenfarben, Tag-/Dämmerungs-/Nachtfassung wie
-// 71-q-eberhart-plan.js und 71-q-ashton-garden.js). Story-Dateien müssen diese Datei NICHT lesen.
+// Beides war schon immer da, als Laufzeit-Sprites in Kartenpixeln (Pixelart, Palettenfarben). Der Ring draußen hat Tag-, Dämmerungs-
+// und Nachtfassung (ometaP 0/1/3/4); die Karte im Raum nur eine: Räume zeigen immer die Tagesblätter (engine.js lookOf, p = 2), und
+// ist das Licht aus, färbt die Engine Laufzeit-Leinwände selbst ab (darkCv). Story-Dateien müssen diese Datei NICHT lesen.
 //
 // WAS HIER LEBT
 //   · Die Karte (Bungalow 5, commons__4, Wand neben dem Kopfende des blauen Betts über dem Nachtschrank, Eds Koje; über dem Kopfende selbst ist nur 10 px Wand; 91-ambient.js EVE.C: Ed schläft an Zelle 10/5):
@@ -81,7 +82,7 @@ scene("dangermap_look", {
 scene("dangermap_ring", {
   background: "cliff_path",
   steps: [
-    N("Past the DANGER sign, where the grass gives out at nothing, an iron ring is leaded into a lump of rock, rusted brown and older than the sign."),
+    N("Past the DANGER sign, where the rock runs out at nothing, an iron ring is leaded into a lump of rock, rusted brown and older than the sign."),
     N("A stub of gray rope is still knotted through it, frayed into a brush.", { when: (s) => !isCut(s) }),
     N("The ring is bare. Somebody has cut the old rope off it, close and clean.", { when: isCut }),
     N("Below the rock the cliff splits into a narrow chimney that goes down out of sight. Gulls are shouting somewhere inside it, and under them, the sea."),
@@ -99,7 +100,6 @@ const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; 
 // Farben: k Umriss · p/P Papier hell/Schattenkante · e Klebeband · g/G Insel Fläche/Küste · r Kreuz rot · R nachgezogenes Rot · t Haken
 const MAP_ID = "commons__4", MPX = 178, MFOOT = 36, MW = 24, MH = 16;   // Wand rechts neben dem Kopfende des blauen Betts (Eds Koje), über dem Nachtschrank
 const M_DAY = { k: "#12101f", p: "#fff8e8", P: "#e2d8cb", e: "#b9b9b9", g: "#b3f9b8", G: "#3b9159", r: "#c0141c", R: "#a60f39", t: "#323232" };
-const M_NIGHT = { k: "#08060c", p: "#7e7d9b", P: "#3e3e51", e: "#535353", g: "#2d4362", G: "#1a4128", r: "#5b0102", R: "#4b1021", t: "#1a1a2e" };
 // Insel ab (2, 3), 20 × 11
 const ISLE = [
   "......gggg..........",
@@ -166,27 +166,27 @@ function paintRing(c, C, cut) {
   if (!cut) { f(9, y0 + 5, 1, 1, "t"); f(10, y0 + 6, 1, 1, "t"); f(11, y0 + 6, 1, 1, "t"); f(12, y0 + 7, 1, 1, "T"); f(13, y0 + 7, 1, 1, "T"); f(12, y0 + 8, 1, 1, "T"); }
 }
 
-const cv = { mDay: null, mNight: null, rDay: null, rDusk: null, rNight: null };
+const cv = { mDay: null, rDay: null, rDusk: null, rNight: null };
 let sig = "";
 const redraw = () => {
   if (!cv.mDay) return;
   const s = cur(null), k = CROSSES.map(c => ticked(s, c.k) ? 1 : 0).join("") + (isCut(s) ? "c" : "");
   if (k === sig) return; sig = k;
-  paintMap(cv.mDay, M_DAY, s); paintMap(cv.mNight, M_NIGHT, s);
+  paintMap(cv.mDay, M_DAY, s);
   paintRing(cv.rDay, R_DAY, isCut(s)); paintRing(cv.rDusk, R_DUSK, isCut(s)); paintRing(cv.rNight, R_NIGHT, isCut(s));
   for (const c of Object.values(cv)) c.ppVer = (c.ppVer || 0) + 1;
 };
 (window.ppWorldPatches = window.ppWorldPatches || []).push((D) => {
   if (!D || !D.maps || !D.names || !D.ometa || D.__edDangerMap) return D;
   D.__edDangerMap = true;
-  cv.mDay = mk(MW, MH); cv.mNight = mk(MW, MH); cv.rDay = mk(RW, RH); cv.rDusk = mk(RW, RH); cv.rNight = mk(RW, RH); sig = ""; redraw();
+  cv.mDay = mk(MW, MH); cv.rDay = mk(RW, RH); cv.rDusk = mk(RW, RH); cv.rNight = mk(RW, RH); sig = ""; redraw();
   const add = (name, meta, pmeta) => { const i = D.names.length; D.names.push(name); D.ometa.push(meta);
     if (D.ometaP) for (const p of [0, 1, 3, 4]) if (D.ometaP[p] && pmeta && pmeta[p]) D.ometaP[p][i] = pmeta[p];
     return i; };
   const B5 = D.maps[MAP_ID];
   if (B5 && Array.isArray(B5.objs)) {
     const meta = (c) => [0, 0, MW, MH, 0, 0, 1, 0, MW >> 1, null, null, c];   // Wandobjekt wie i_hang_* (keine Fußzellen)
-    const i = add("ed_danger_map", meta(cv.mDay), { 4: meta(cv.mNight) });
+    const i = add("ed_danger_map", meta(cv.mDay), null);   // Raum: nur Tagesfassung (s. Kopf)
     B5.objs.push([i, MPX, MFOOT]);
   }
   const GS = D.maps[RING.map];

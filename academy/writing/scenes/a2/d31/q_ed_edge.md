@@ -17,7 +17,7 @@ status: neu
 Hinter dem Schild DANGER · UNFENCED CLIFF EDGE sitzt ein alter Eisenring im Fels, darunter spaltet sich die Klippe zu einem Kamin bis zum Sims der Möwen. Ed macht alles richtig: Palstek, Knoten am Ring, das Seil um Rowans Rücken. Dann setzt er sich an die Kante und bricht zusammen. Cody ging immer zuerst und wurde nie verletzt, bis auf einer County Fair ein Bulle auf ihn fiel; Ed war dreizehn und hielt seine Jacke. Seitdem hält Ed nichts mehr für gefährlich. Jetzt will er gar nichts mehr tun. Rowan fordert ihn heraus: Wer aufhören will, muss ihn erst schlagen.
 
 ## Festgelegt
-- Bühnenplatz an den Stacks ab dem Tag nach der Verabredung, 13:00–17:30, nicht bei Regen, Sturm oder Nebel. Ohne Seil oder Set: zurück.
+- Bühnenplatz an den Stacks ab dem Tag nach der Verabredung, 13:00–17:30, nur wenn der ganze Nachmittag trocken und ohne Nebel ist (sonst Gedanke q_ed_rained_off am Ort). Ohne Seil oder Set: zurück.
 - Wissen `ed_x_q_cody`, `ed_x_q_never_scared` (beide deep). Der Hut bleibt auf; Ed legt nur die Hand auf die Krempe (Name im Hut bleibt für Bibel e3, OPEN O-197).
 - Wahl: „Then beat me first.“ → normales Duell auf dem flachen Fels, Ed mit seinem Deck (OPEN O-200). „Okay. Let's go home.“ → Ed geht nach Hause (Stufe 4).
 - Gewonnen: „A dare's a dare.“ Ed klettert gesichert; von unten: „I'M SCARED.“ Er geht weiter. Oben: aufgeschürfte Knöchel, das Set, „No lecture.“ Dann schneidet er mit Codys Taschenmesser den alten Seilstummel vom Ring (`STORY.dangermap.cut`) und gibt Rowan das Messer: „Dare ya.“ (Cody: „Dare ya to keep it sharp.“). Gegenstand „Cody's Pocketknife“, +5, `ed_x_q_scared`, `ed_x_q_knife`, `QUEST.finish` (Skill „Dare Ya“). Abends Haken am vierten Kreuz.
@@ -34,8 +34,8 @@ Langsam. Eds Sätze ohne Großbuchstaben, bis er von unten schreit. Kein Pathos,
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1670 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_ed_edge` — 71-q-ed.js:425 · ~1670 Wörter
+**Code-Szenen** (1, zusammen ~1701 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_ed_edge` — 71-q-ed.js:438 · ~1701 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
@@ -72,6 +72,7 @@ Langsam. Eds Sätze ohne Großbuchstaben, bis er von unten schreit. Kein Pathos,
 - set q_ed_fday — wenn nicht !!(s.flags || {})[k] › wenn nicht ROCK(s) !== "won"
 - set q_ed_trip — wenn nicht !!(s.flags || {})[k] › wenn nicht ROCK(s) !== "won"
 - set q_ed_rday — wenn nicht !!(s.flags || {})[k] › wenn ROCK(s) !== "won"
+- set q_ed_rmin — wenn nicht !!(s.flags || {})[k] › wenn ROCK(s) !== "won"
 - set q_ed_trip — wenn nicht !!(s.flags || {})[k] › wenn ROCK(s) !== "won"
 - Affection ed -3 (Dared me about Cody) — wenn nicht !!(s.flags || {})[k] › wenn ROCK(s) !== "won"
 - set q_ed_rock — wenn !!(s.flags || {})[k]
@@ -83,7 +84,7 @@ Langsam. Eds Sätze ohne Großbuchstaben, bis er von unten schreit. Kein Pathos,
 - set q_ed_fday — wenn !!(s.flags || {})[k]
 - set q_ed_trip — wenn !!(s.flags || {})[k]
 
-**Figuren (Anzahl Redezeilen):** ed (35)
+**Figuren (Anzahl Redezeilen):** ed (37)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)
