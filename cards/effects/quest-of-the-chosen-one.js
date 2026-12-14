@@ -53,6 +53,7 @@ const { attachmentHostsFor, candidateHosts, pickAttachmentHost, placeAttachment 
 const { mainActionSlotFree } = require('./_of-kings-shared');
 const { drawWouldBeBlocked } = require('./_draw-block-shared');
 const deckProfile = require('./_deck-profile');
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase (Lernkanal bleibt `abilityLossChoice`)
 
 const CARD_NAME = 'Quest of the Chosen One';
 const KEY_KOSTEN = `${CARD_NAME}#Kosten`;   // eigener Lern-Schlüssel der Kostenfrage (Form 1, je Schlüssel)
@@ -127,6 +128,8 @@ function kostenEntschlussMainPhase(engine, pi, heroIdx) {
 }
 
 module.exports = {
+  // ★ Spielgestalter 14.12.2026: die Wahl „Abilities abwerfen → Zusatzaktion" bleibt auch als erste Aktion der Action Phase (`onPlay`).
+  freiwilligeZusatzaktion: true,
   // Entkoppelte Bilder (CARD_API): wird die Karte negiert, spielt die Engine diese.
   spellVisual: { impact: { type: 'gold_sparkle' }, impactMs: 260 },
 
@@ -209,7 +212,12 @@ module.exports = {
       const inhaerent = !sofort && gs._spellWasInherent === true;
       const hauptFrei = inhaerent && mainActionSlotFree(engine, pi, ctx.cardHeroIdx);
       const mussZahlen = inhaerent && !hauptFrei;            // einziger Weg = Zusatzaktion
-      const darfWaehlen = hauptFrei;                         // Wahl, sobald das Ziel Abilities trägt
+      // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion
+      // der Action Phase nimmt das Spiel die Hauptaktion („Hauptaktion zuerst", `_spellWasInherent` falsch). Die Wahl bleibt: „Ja" = Abilities
+      // abwerfen, die Hauptaktion bleibt frei (`_spellFreeAction`, `freiwilligeZusatzaktion`); „Nein" = Hauptaktion, nichts wird abgeworfen.
+      // Bezahlt eine Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen: keine Frage.
+      const hauptFall = !sofort && !inhaerent && ZusatzaktionKosten.hauptaktionsFall(engine, pi, ctx.cardHeroIdx, CARD_NAME);
+      const darfWaehlen = hauptFrei || hauptFall;            // Wahl, sobald das Ziel Abilities trägt
 
       // ── Wirt wählen ──
       const wirt = await pickAttachmentHost(ctx, CARD_NAME, {
@@ -260,8 +268,8 @@ module.exports = {
           });
           bezahlen = engine._confirmSaidYes(antwort);
         }
-        // „Nein" — oder nichts zum Abwerfen: die normale Aktion bezahlt (Curse-Vertrag).
-        if (!bezahlen) gs._spellForcesActionConsume = true;
+        // „Nein" — oder nichts zum Abwerfen: die normale Aktion bezahlt (Curse-Vertrag; im Hauptaktions-Fall zahlt sie ohnehin).
+        if (!bezahlen && !hauptFall) gs._spellForcesActionConsume = true;
       }
       // sofort / externer Geber / normale Hauptaktion: keine Kosten.
 
@@ -276,7 +284,8 @@ module.exports = {
         abgeworfen = await alleAbilitiesAbwerfen(engine, seite, wirt.heroIdx, pi);
         // „Min 1": ging nichts in die Ablage (alles gesperrt), war es keine Zusatzaktion —
         // bei freier Hauptaktion zahlt dann die normale Aktion.
-        if (abgeworfen === 0 && darfWaehlen) gs._spellForcesActionConsume = true;
+        if (abgeworfen === 0 && darfWaehlen && !hauptFall) gs._spellForcesActionConsume = true;
+        if (abgeworfen > 0 && hauptFall) gs._spellFreeAction = true;   // server.js: Zusatzaktion, die Hauptaktion bleibt frei
       }
 
       engine.log('quest_of_the_chosen_one', {

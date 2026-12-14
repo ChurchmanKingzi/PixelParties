@@ -6106,7 +6106,7 @@ function promptHasPinnedAnswer(promptData) {
     // Lernkanal „Kosten zahlen → Zusatzaktion" (`_zusatzaktion-kosten-shared.js`): die Antwort gehört dem Kanal (Startwert +
     // gelernte Regel + Exploration). Plante die Suche den Confirm ein, entschiede sie statt des Kanals — dann fehlte die
     // Kontrastgruppe, und die Rollouts sehen die gesparte Aktion ohnehin kaum (sie spielen den Zug nicht zu Ende).
-    if (promptData && promptData.type === 'confirm' && promptData.zusatzaktionKosten) return true;
+    if (promptData && (promptData.type === 'confirm' || promptData.type === 'optionPicker') && promptData.zusatzaktionKosten) return true;
     if (!promptData || promptData.type !== 'cardGallery') return false;
     const cards = promptData.cards;
     if (!Array.isArray(cards) || cards.length === 0) return false;
@@ -8386,12 +8386,15 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
   // den Kanal: Veto (letzter Held) > Exploration im Datensammeln > Startwert aus den `za:*`-Tags + gelernte Form-1-Regel.
   // VOR dem Karten-Override — eine Karte, die sich anschließt, will den Kanal. Gerrymander (wir wählen für den Gegner)
   // bleibt beim Gerrymander-Zweig oben.
-  if (type === 'confirm' && promptData.zusatzaktionKosten && !promptData._gerryRewritten) {
+  // Auch als optionPicker (Knight of Kings [W], Mountain Boars, Live Show, Gather Intel): `zusatzaktionKosten.ja` / `.nein` nennen die Options-IDs.
+  const _zaPicker = type === 'optionPicker' && promptData.zusatzaktionKosten?.ja != null && promptData.zusatzaktionKosten?.nein != null;
+  if ((type === 'confirm' || _zaPicker) && promptData.zusatzaktionKosten && !promptData._gerryRewritten) {
     const zahlen = ZusatzaktionKosten.entscheide(engine, cpuIdx, promptData, deckProfile);
     // Action Phase: gezahlt = die Hauptaktion bleibt frei → `runActionPhase` gibt einen weiteren Durchgang frei
     // (`_cpuAPFreePlay`), sonst erzwänge der Phasenwechsel die gesparte Aktion ungenutzt.
     if (zahlen && !engine._inMctsSim && engine.gs?.currentPhase === 3 && !engine.gs?._immediateActionContext) engine._zaGezahltZug = engine.gs.turn;
     cpuLog(`  [Zusatzaktion gegen Kosten] "${promptData.decisionKey}": ${zahlen ? 'zahlen' : 'nicht zahlen'} (${(promptData.lernTags || []).join(' ')})`);
+    if (_zaPicker) return { optionId: zahlen ? promptData.zusatzaktionKosten.ja : promptData.zusatzaktionKosten.nein };
     return zahlen ? { confirmed: true } : null;
   }
 

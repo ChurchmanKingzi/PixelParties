@@ -43,6 +43,7 @@
 const { hasCardType, heroCanBeEquipped } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { mainActionSlotFree } = require('./_of-kings-shared');
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 
 const CARD_NAME = 'Gate to the Armory';
 
@@ -95,6 +96,8 @@ function _zielPlatz(engine, seite, heroIdx, cardName) {
 }
 
 module.exports = {
+  // ★ Spielgestalter 14.12.2026: die Wahl „Zusatzaktion (Zugende) / normale Aktion" bleibt auch als erste Aktion der Action Phase (`onPlay`).
+  freiwilligeZusatzaktion: true,
   // CPU: in der Action Phase als NORMALE Aktion spielbar (Als Auftrag 5.10.) — die
   // Frage „Zusatzaktion (Zugende) oder normale Aktion?" beantwortet `cpuResponse` mit
   // der normalen Aktion; ohne diese Marke übersprang `_cpu.js` die Karte dort.
@@ -168,9 +171,17 @@ module.exports = {
       // Divine Gift of Death, Spreading Rumor).
       let wasInherent = !gs._immediateActionContext && gs._spellWasInherent === true;
 
+      // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion
+      // der Action Phase nimmt das Spiel die Hauptaktion („Hauptaktion zuerst", `_spellWasInherent` falsch). Die Wahl bleibt: „Additional Action" =
+      // Zusatzaktion, der Zug endet danach (`_spellFreeAction`, `freiwilligeZusatzaktion`); „Normal Action" = Hauptaktion, kein Zugende.
+      // Bezahlt eine Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen: keine Frage.
+      const hauptFall = !wasInherent && !gs._immediateActionContext
+        && ZusatzaktionKosten.hauptaktionsFall(engine, pi, heroIdx, CARD_NAME);
+      let freiGewaehlt = false;
+
       // ── v818: Wahl bei freiem Haupt-Slot (Als Ruling 6.9.) ──
-      if (wasInherent && mainActionSlotFree(engine, pi, heroIdx)) {
-        const asAdditional = await engine.promptGeneric(pi, {
+      if (hauptFall || (wasInherent && mainActionSlotFree(engine, pi, heroIdx))) {
+        const asAdditional = engine._confirmSaidYes(await engine.promptGeneric(pi, {
           type: 'confirm',
           title: CARD_NAME,
           message: 'Play Gate to the Armory as an additional Action? If you do, your turn ends after it resolves. Otherwise it uses this Hero\'s normal Action.',
@@ -181,8 +192,12 @@ module.exports = {
           // Wahl der Aktionsart: kein Gerrymander, gleich grosse Knoepfe (Als Vorgabe 5.10.)
           gerrymanderEligible: false,
           equalButtons: true,
-        });
-        if (!asAdditional) {
+          // CPU-Lernkanal (Schlüssel `Gate to the Armory#Zusatzaktion`): der Preis ist das Zugende.
+          ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'nachteil', was: 'zugende' }),
+        }));
+        if (hauptFall) {
+          if (asAdditional) { wasInherent = true; freiGewaehlt = true; }   // Zugende wie auf dem inhärenten Weg
+        } else if (!asAdditional) {
           gs._spellForcesActionConsume = true;
           wasInherent = false;
         }
@@ -378,6 +393,7 @@ module.exports = {
       // depth counter is back to 0 and the phase transition can fire.
       // Same pattern Lunar Eclipse uses for its post-chain
       // replacement-Action prompt.
+      if (freiGewaehlt) gs._spellFreeAction = true;   // server.js: Zusatzaktion, die Hauptaktion bleibt (bis zum Zugende) frei
       if (wasInherent) {
         engine.log('gate_to_armory_end_turn', { player: ps.username });
         const zugDerKarte = gs.turn;

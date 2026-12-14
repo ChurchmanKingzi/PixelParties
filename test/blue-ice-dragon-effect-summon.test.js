@@ -52,7 +52,19 @@ test('Effekt-Beschwörung „als zusätzliche Aktion" (Monster in a Bottle, Pint
 
 test('Normales Ausspielen (vom Spieler angestoßen, beide Wege offen): die Rückfrage bleibt', async () => {
   const t = neu();
+  // Wie doPlayCreature: die Hauptaktion zahlt („Hauptaktion zuerst"). ★ Spielgestalter 14.12.2026: das Angebot bleibt dann.
+  t.e.spielBezahlungSetzen(0, DRAGON, 'haupt');
   const ok = await t.e._runBeforeSummon(DRAGON, 0, 0, { _isNormalSummon: true, isInherentAction: false }, 2);
   assert.ok(ok !== false);
   assert.equal(rueckfragen(t).length, 1, 'der Spieler wird gefragt');
+});
+
+test('Normales Ausspielen unter Duigno (Zusatzaktionen gesperrt): keine Rückfrage, die Hauptaktion zahlt', async () => {
+  const t = neu();
+  t.e.spielBezahlungSetzen(0, DRAGON, 'haupt');
+  t.ps._additionalActionsLockedTurn = t.gs.turn;
+  const ok = await t.e._runBeforeSummon(DRAGON, 0, 0, { _isNormalSummon: true, isInherentAction: false }, 2);
+  assert.ok(ok !== false);
+  assert.equal(rueckfragen(t).length, 0);
+  assert.notEqual(t.gs._summonModeUpgradedToInherent, 0, 'keine Erstattung');
 });

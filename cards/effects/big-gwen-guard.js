@@ -38,6 +38,7 @@
 
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // CPU-Lernkanal „Kosten zahlen → Zusatzaktion"
 
 const CARD_NAME = 'Big Gwen Guard';
 
@@ -154,6 +155,8 @@ async function _payDiscardCost(engine, pi) {
 }
 
 module.exports = {
+  // ★ Spielgestalter 14.12.2026: die Special/Normal-Wahl bleibt auch als erste Aktion der Action Phase — „Special" spart die Hauptaktion.
+  freiwilligeZusatzaktion: true,
   activeIn: ['support'],
   canSummon: () => true,
 
@@ -218,8 +221,10 @@ module.exports = {
     }
 
     // Action Phase + slot available + hero meets SM. Both paths viable.
-    // Hauptaktion zuerst (Spielgestalter 14.12.2026): nimmt dieses Spiel die Hauptaktion (`engine.spielNimmtHauptaktion`), gibt es keine Wahl — Special würde nur Kosten zahlen.
-    if (engine.spielNimmtHauptaktion?.(pi, CARD_NAME)) return true;
+    // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): auch als erste Aktion
+    // der Action Phase („Hauptaktion zuerst") — „Special" zahlt und die Hauptaktion bleibt frei (`freiwilligeZusatzaktion`). Bezahlt eine
+    // Gewährung/Bonusaktion das Spiel oder sperrt Duigno Zusatzaktionen, gibt es keine Wahl (`zusatzaktionAngebotOffen`).
+    if (!engine.zusatzaktionAngebotOffen?.(pi, heroIdx, CARD_NAME)) return true;
     const choice = await engine.promptGeneric(pi, {
       type: 'confirm',
       title: CARD_NAME,
@@ -228,6 +233,8 @@ module.exports = {
       confirmLabel: '⚡ Special (discard 1 auto-revealed, free Action)',
       cancelLabel: '⚔️ Normal (use the Hero\'s Action)',
       cancellable: true,
+      // CPU-Lernkanal für die Wahl selbst (welche Karte, entscheidet danach der Kosten-Abwurf-Kanal `costFor`).
+      ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'abwurf', anzahl: 1 }),
     });
     if (!choice) {
       // Normal summon — engine already consumed the Action slot.

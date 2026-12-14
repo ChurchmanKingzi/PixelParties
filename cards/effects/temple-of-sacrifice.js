@@ -35,6 +35,7 @@
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Temple of Sacrifice';
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 
 /** Does `pi` control a sacrificable Creature that was NOT summoned this
  *  turn? `getSacrificableCreatures` already drops Cardinal Beasts /
@@ -67,6 +68,8 @@ async function offerDraw(engine, pi, n) {
 module.exports = {
   // 'hand' for the self-cast onPlay; 'area' for the passive draw hooks.
   activeIn: ['hand', 'area'],
+  // ★ Spielgestalter 14.12.2026: das Opfer-Angebot bleibt auch als erste Aktion der Action Phase (`onPlay`).
+  freiwilligeZusatzaktion: true,
 
   // The inherent additional-Action play is available ONLY while an
   // eligible Creature to sacrifice exists.
@@ -81,21 +84,43 @@ module.exports = {
       const pi = ctx.cardOwner;
       const ps = gs.players[pi];
 
+      // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion
+      // der Action Phase nimmt das Spiel die Hauptaktion („Hauptaktion zuerst", `_spellWasInherent` falsch) — früher opferte Temple dann trotzdem,
+      // und das Opfer bezahlte nichts. Jetzt: Opfer = Zusatzaktion, die Hauptaktion bleibt frei (`_spellFreeAction`, `freiwilligeZusatzaktion`);
+      // Abbrechen = Hauptaktion, kein Opfer. Bezahlt in der Action Phase eine Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen: kein Opfer.
+      // Die CPU entscheidet vorher über eine Ja/Nein-Frage (Lernkanal `Temple of Sacrifice#Zusatzaktion`); Menschen sehen nur die Opferwahl.
+      const wasInherent = gs._spellWasInherent === true;
+      const hauptFall = !wasInherent && ZusatzaktionKosten.hauptaktionsFall(engine, pi, ctx.cardHeroIdx, CARD_NAME);
+      let opfern = hasFreshSacrifice(engine, pi) && (gs.currentPhase !== 3 || wasInherent || hauptFall);
+      if (opfern && hauptFall && engine.isCpuPlayer?.(pi)) {
+        opfern = await ZusatzaktionKosten.anbieten(engine, pi, ctx.cardHeroIdx, {
+          karte: CARD_NAME,
+          message: 'Sacrifice a Creature you control (not summoned this turn) to play Temple of Sacrifice as an additional Action?',
+          confirmLabel: '🗡️ Sacrifice (additional Action)',
+          kosten: { art: 'opfer', kandidaten: engine.getSacrificableCreatures(pi).filter(c => c.inst.turnPlayed !== gs.turn).map(c => c.inst.id) },
+        });
+      }
+
       // Eligible Creature present → the engine classified this as the
       // inherent additional Action; offer the sacrifice cost.
-      if (hasFreshSacrifice(engine, pi)) {
+      if (opfern) {
         const turn = gs.turn;
         const paid = await engine.resolveSacrificeCost(ctx, {
           minCount: 1,
           maxCount: 1,
           title: `${CARD_NAME} — Sacrifice`,
-          description: 'Sacrifice 1 of your Creatures (not summoned this turn) to play Temple of Sacrifice as an additional Action.',
+          description: hauptFall
+            ? 'Sacrifice 1 of your Creatures (not summoned this turn) to play Temple of Sacrifice as an additional Action — or cancel to use this Hero\'s Action instead.'
+            : 'Sacrifice 1 of your Creatures (not summoned this turn) to play Temple of Sacrifice as an additional Action.',
           confirmLabel: '🗡️ Sacrifice!',
           confirmClass: 'btn-danger',
           cancellable: true,
           filter: (c) => c.inst.turnPlayed !== turn,
         });
-        if (!paid) {
+        if (paid && hauptFall) gs._spellFreeAction = true;   // server.js: Zusatzaktion, die Hauptaktion bleibt frei
+        if (!paid && hauptFall) {
+          // Hauptaktions-Fall: Abbrechen = normal spielen (die Hauptaktion zahlt ohnehin).
+        } else if (!paid) {
           // Sacrifice declined. If a regular Action is available (Action
           // Phase, caster hasn't acted yet), play Temple by consuming
           // THAT instead of aborting — flip the engine's inherent

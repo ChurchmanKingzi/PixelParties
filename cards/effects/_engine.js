@@ -29060,7 +29060,9 @@ this._deathWatch = (this._deathWatchStack || []).length
    * VORGABE verschwendet wird. Eine AUSDRÜCKLICHE, freiwillige Wahl der Karte „zahle X, dann zählt das als additional Action" bleibt angeboten, auch als erste Aktion.
    * Das Skript erklärt das mit `freiwilligeZusatzaktion: true` und setzt bei „Ja" wie gewohnt `gs._spellFreeAction`; dann zählt das Spiel als Zusatzaktion und die
    * Hauptaktion bleibt unverbraucht (doPlaySpell, `_castSpellImmediately`, `_resolveImmediateActionPick`). Bei „Nein" zahlt die Hauptaktion.
-   * Heute nur Fire Bolts; die übrigen Karten mit optionalen Kosten (Archer, Board of Kings, Blue-Ice Dragon …) überspringen ihre Wahl noch (Rückfrage beim Spielgestalter).
+   * Spielgestalter 14.12.2026 („Ja, das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): alle Karten mit „you may <Kosten> to …
+   * as an additional Action" tragen das Flag (Fire Bolts, Archer, Board of Kings, Blue-Ice Dragon, Teocuilatl, Spinnen …; Kreaturen stempeln bei „Ja"
+   * `gs._summonModeUpgradedToInherent`). `test/zusatzaktion-angebot.test.js` prüft das je Kartentext.
    */
   freiwilligeZusatzaktionGewaehlt(cardName) {
     return this.gs?._spellFreeAction === true && loadCardEffect(cardName)?.freiwilligeZusatzaktion === true;
