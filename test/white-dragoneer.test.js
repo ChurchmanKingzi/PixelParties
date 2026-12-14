@@ -168,3 +168,37 @@ test('Anderes Opfer (nicht der Dragoneer selbst) löst das Ziehen nicht aus', as
   });
   assert.equal(t.ps.hand.length, 0);
 });
+
+test('Tausch-Weg (Dragoneer auf das belegte Ei-Feld): der Todeseffekt des geopferten Eis feuert (Shimmering: +8 Gold)', async () => {
+  const t = neu({ brett: [{ name: 'Shimmering Dragonegg', turn: 5 }], deck: [EIER[0]] });
+  t.antw.galerie = EIER[0];
+  t.ps._requestedBouncePlaceSlot = { heroIdx: 0, slotIdx: 0, heroOwner: 0 };
+  const r = await beschwoere(t, 0);
+  assert.ok(r && r.inst, 'Dragoneer beschworen');
+  assert.equal(t.ps.gold, 8, 'Gold vom Todeseffekt des Eis');
+  assert.ok(t.ps.discardPile.includes('Shimmering Dragonegg'));
+  assert.equal(t.e.cardInstances.filter(c => c.name === 'Shimmering Dragonegg').length, 0, 'Ei ist abgemeldet');
+  assert.ok(t.ps.hand.includes(EIER[0]), 'Suche lief danach trotzdem');
+});
+
+test('Tausch-Weg: Icy Dragonegg bietet seine Zielwahl (Freeze) an', async () => {
+  const t = neu({ brett: [{ name: EIER[0], turn: 5 }], deck: [EIER[1]] });
+  t.antw.galerie = EIER[1];
+  t.ps._requestedBouncePlaceSlot = { heroIdx: 0, slotIdx: 0, heroOwner: 0 };
+  let zielfragen = 0;
+  const alt = t.e._getCpuTargetResponse;
+  t.e._getCpuTargetResponse = async (ziele, ...a) => { zielfragen++; return alt(ziele, ...a); };
+  const r = await beschwoere(t, 0);
+  assert.ok(r && r.inst);
+  assert.ok(zielfragen >= 1, 'Zielwahl des Eis wurde geöffnet');
+  const frozen = t.gs.players[1].heroes.some(h => h.statuses?.frozen) || t.e.cardInstances.some(c => c.counters?.frozen);
+  assert.ok(frozen, 'das gewählte Ziel ist eingefroren');
+});
+
+test('Gegnerrunde: ein im Tausch geopfertes Ei löst weiterhin nichts aus (Ruling: nur eigene Runde)', async () => {
+  const t = neu({ brett: [{ name: 'Shimmering Dragonegg', turn: 5 }], deck: [] });
+  t.gs.activePlayer = 1;
+  t.ps._requestedBouncePlaceSlot = { heroIdx: 0, slotIdx: 0, heroOwner: 0 };
+  await beschwoere(t, 0);
+  assert.equal(t.ps.gold, 0);
+});

@@ -204,14 +204,7 @@ async function sacrificeSummonIntoSlot(engine, pi, req, CARD_NAME_ARG) {
     fromOwner: heroOwner, fromHeroIdx: heroIdx, fromZoneSlot: slotIdx,
     toZone: 'discard', _skipReactionCheck: true,
   });
-  await engine.runHooks('onCreatureDeath', {
-    creature: {
-      name: occName, owner: occ.owner, originalOwner: occ.originalOwner,
-      heroIdx, zoneSlot: slotIdx, instId: occ.id,   // war faelschlich `heroIdx: slotIdx`
-    },
-    source: { name: CARD_NAME_ARG, owner: pi, heroIdx },
-    _skipReactionCheck: true,
-  });
+  await feuereTributTod(engine, occ, { heroIdx, slotIdx, heroOwner, source: { name: CARD_NAME_ARG, owner: pi, heroIdx } });
   engine.opferExtraLebenVormerken(occ, { heroIdx, zoneSlot: slotIdx });   // Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): Extra Life des Geopferten
   engine._untrackCard(occ.id);
 
@@ -278,17 +271,40 @@ async function paySacrificeSwap(engine, pi, req, CARD_NAME_ARG) {
     fromOwner: heroOwner, fromHeroIdx: heroIdx, fromZoneSlot: slotIdx,
     toZone: 'discard', _skipReactionCheck: true,
   });
-  await engine.runHooks('onCreatureDeath', {
-    creature: {
-      name: occName, owner: occ.owner, originalOwner: occ.originalOwner,
-      heroIdx, zoneSlot: slotIdx, instId: occ.id,
-    },
-    source: { name: CARD_NAME_ARG, owner: pi, heroIdx },
-    _skipReactionCheck: true,
-  });
+  await feuereTributTod(engine, occ, { heroIdx, slotIdx, heroOwner, source: { name: CARD_NAME_ARG, owner: pi, heroIdx } });
   engine.opferExtraLebenVormerken(occ, { heroIdx, zoneSlot: slotIdx });   // Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): Extra Life des Geopferten
   engine._untrackCard(occ.id);
   return { heroIdx, slotIdx, heroOwner, occName };
+}
+
+/**
+ * `onCreatureDeath` des geopferten Bewohners im Tausch-Weg. Die Todes-Hooks einer Karte laufen NUR, solange sie noch als Kreatur im Brett steht
+ * (`activeIn: ['support']`, so auch im zentralen Todespfad) — hier ist `occ` aber schon in die Ablage gebucht. Ohne diese Klammer verpasste ein
+ * geopferter Bewohner mit Todeseffekt („When this Creature is defeated during your turn" — Dragoneggs) seinen Auftritt. Wir stellen ihn daher
+ * nur fuer die Dauer der Hooks wieder auf seinen Platz (mit `_dying`/`_deathResolved` wie im zentralen Pfad) und buchen ihn danach zurueck.
+ * Die Todesdaten tragen wie dort `controller` (Kontrolleur beim Tod) und `zusatzName`.
+ */
+async function feuereTributTod(engine, occ, { heroIdx, slotIdx, heroOwner, source }) {
+  const alt = { zone: occ.zone, heroIdx: occ.heroIdx, zoneSlot: occ.zoneSlot, dying: occ.counters?._dying, resolved: occ._deathResolved };
+  occ.zone = 'support'; occ.heroIdx = heroIdx; occ.zoneSlot = slotIdx;
+  occ._deathResolved = true;
+  occ.counters = occ.counters || {};
+  occ.counters._dying = 1;
+  try {
+    await engine.runHooks('onCreatureDeath', {
+      creature: {
+        name: occ.name, zusatzName: occ.counters?._zusatzName || null,
+        owner: occ.owner, originalOwner: occ.originalOwner, controller: occ.controller ?? occ.owner,
+        seite: heroOwner, heroIdx, zoneSlot: slotIdx, instId: occ.id,
+      },
+      source,
+      _skipReactionCheck: true,
+    });
+  } finally {
+    occ.zone = alt.zone; occ.heroIdx = alt.heroIdx; occ.zoneSlot = alt.zoneSlot;
+    if (alt.dying === undefined) delete occ.counters._dying; else occ.counters._dying = alt.dying;
+    occ._deathResolved = alt.resolved;
+  }
 }
 
 /** Landung nach dem Fenster (siehe `paySacrificeSwap`). `true` = Platzierung erledigt (Server ueberspringt seine eigene), `false` = Abbruch. */
