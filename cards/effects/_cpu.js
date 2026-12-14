@@ -260,13 +260,6 @@ function exploreRoll(engine) {
   return Math.random() < EXPLORE_EPS;
 }
 
-// Leitplanken-Vorschau (`actionWahlVorschau`): Während sie die Action Phase nachspielt, trägt `_inMctsSim` diesen Wert statt `true`. Alles,
-// was nur auf „Simulation" prüft, bleibt still und billig wie in einem Rollout; die AUSWAHL der Action aber läuft wie im echten Zug (volle
-// MCTS-Suche, Deck-Regeln `forcePlay`/Leitplanken-Vorrang) — sonst sagte die Vorschau eine andere Action voraus, als die CPU dann wählt.
-// Jede verschachtelte Simulation setzt `_inMctsSim = true` und ist damit wieder ein gewöhnlicher Rollout.
-const VORSCHAU_SIM = 'vorschau';
-const istRollout = (engine) => !!engine._inMctsSim && engine._inMctsSim !== VORSCHAU_SIM;
-
 function cpuPastDeadline(engine) {
   const dl = engine?._cpuTurnDeadline;
   if (typeof dl === 'number' && Date.now() >= dl) return true;
@@ -1306,7 +1299,7 @@ async function runActionPhase(engine, helpers) {
   // vor dem MCTS-Ranking, den Aufstiegs-Kandidaten und der
   // ε-Exploration (sonst bräche das Training die Regel mit Wahrscheinlichkeit ε); untereinander
   // gilt die Rangzahl der Karte, bei Gleichstand die bisherige Ordnung.
-  if (!istRollout(engine) && candidates.length > 0) {
+  if (!engine._inMctsSim && candidates.length > 0) {
     const forced = [];
     const rest = [];
     for (const c of candidates) {
@@ -1435,10 +1428,6 @@ async function runActionPhase(engine, helpers) {
     if (shrank && !phaseChanged && !engine._inMctsSim && loadCardEffect(pick.cardName)?.cpuMeta?.optionalInherent
         && (gs.players[cpuIdx]?.heroesActedThisTurn || []).length === 0) {
       engine._cpuAPFreePlay = true;
-    }
-    if ((shrank || phaseChanged || hoptClaimed || (pick.cardType === 'Creature' && _gelandet() > _gelandetVorher)) && engine._apWahlMitschrift
-        && engine._inMctsSim === VORSCHAU_SIM) {      // nur die Vorschau selbst, nicht ihre Rollouts (die spielen auch Gegnerzüge)
-      engine._apWahlMitschrift.push(pick.cardName);   // Vorschau der Leitplanken (`actionWahlVorschau`)
     }
     if (shrank || phaseChanged || hoptClaimed) return true;
     if (pick.cardType === 'Creature' && _gelandet() > _gelandetVorher) {
@@ -1729,7 +1718,6 @@ async function runMainPhase(engine, helpers) {
     // archetype with the same shape). Must run BEFORE artifacts/potions
     // — once any card lands in the discard pile, the summon window
     // closes for the rest of the turn.
-    await leitplankenVorschau(engine, helpers);
     cpuLog('    → playDiscardSensitiveCreatures');
     await playDiscardSensitiveCreatures(engine, helpers);
     cpuLog('    ← playDiscardSensitiveCreatures');
@@ -1770,7 +1758,6 @@ async function runMainPhase(engine, helpers) {
     if (!stillCpuTurn(engine, engine._cpuPlayerIdx)) return;
     if (cpuPastDeadline(engine)) return;
 
-    await leitplankenVorschau(engine, helpers);   // nach `attachAbilities`: erst jetzt kann z. B. ein Blob beschwörbar geworden sein
     cpuLog('    → fireAdditionalActions');
     await fireAdditionalActions(engine, helpers);
     cpuLog('    ← fireAdditionalActions');
@@ -9802,7 +9789,7 @@ async function cpuDryRun(engine, fn) {
 // weiter wie bisher, die Regel greift erst bei der Auswahl. Das Training
 // (Self-Play) ist KEIN Rollout und spielt die Regeln mit.
 async function cpuForcePlay(engine, pi, cardName, heroIdx) {
-  if (istRollout(engine) || !cardName) return 0;
+  if (engine._inMctsSim || !cardName) return 0;
   // Deck-Leitplanke (z. B. „Guardian Beasts immer beschwören, solange die Ablage leer ist") — wie eine Karten-Regel.
   const lp = Leitplanken.vorrang(engine, pi, { art: 'karte', cardName, heroIdx });
   const fn = loadCardEffect(cardName)?.cpuMeta?.forcePlay;
@@ -9827,7 +9814,7 @@ async function cpuForcePlay(engine, pi, cardName, heroIdx) {
 async function cpuForcePlayHero(engine, pi, hero, heroIdx) {
   if (!hero?.name) return 0;
   let best = await cpuForcePlay(engine, pi, hero.name, heroIdx);
-  if (!istRollout(engine)) best = Math.max(best, Leitplanken.vorrang(engine, pi, { art: 'heldEffekt', cardName: hero.name, heroIdx }));
+  if (!engine._inMctsSim) best = Math.max(best, Leitplanken.vorrang(engine, pi, { art: 'heldEffekt', cardName: hero.name, heroIdx }));
   for (const n of (Array.isArray(hero.gainedEffectNames) ? hero.gainedEffectNames : [])) {
     best = Math.max(best, await cpuForcePlay(engine, pi, n, heroIdx));
   }
@@ -13735,78 +13722,6 @@ async function rolloutRestOfTurn(engine, helpers) {
   }
 }
 
-/**
- * Leitplanken-Vorschau (nur im echten Zug, Main Phase 1): Eine Leitplanke darf nachspielen lassen, welche Action die CPU nach der Main Phase
- * wählen würde (Deepsea: Sandy Blob vor den Tauschen?). Läuft vor jedem Schritt, der tauschen kann — die Leitplanke selbst entscheidet, ob
- * sich die (teure) Vorschau lohnt, und merkt sich ihr Ergebnis je Zug.
- */
-async function leitplankenVorschau(engine, helpers) {
-  if (engine._inMctsSim || engine.gs?.currentPhase !== 2) return;
-  const cpuIdx = engine._cpuPlayerIdx;
-  if (!stillCpuTurn(engine, cpuIdx)) return;
-  try {
-    await Leitplanken.vorschau(engine, cpuIdx, { actionWahl: (opts) => actionWahlVorschau(engine, helpers, opts) });
-  } catch (err) { cpuLog('  [Leitplanken] Vorschau fehlgeschlagen:', err.message); }
-}
-
-/**
- * Vorschau für die Leitplanken: Welche Action würde die CPU in diesem Zug wählen, wenn sie Main Phase 1 jetzt zu Ende spielt?
- * Spielt auf einem Schnappschuss Main Phase 1 (billig wie ein Rollout) und die Action Phase nach und stellt den Stand danach wieder her.
- * Die Action wählt die Vorschau wie der echte Zug — volle MCTS-Suche samt Deck-Regeln (`VORSCHAU_SIM`): Eine erste Fassung nahm das
- * Rollout-Modell (`rankCandidatesEvalGreedy`) und sagte in 3 von 11 gemessenen Zügen eine andere Action voraus, als die CPU dann wählte.
- * Kostet so viel wie eine Action-Entscheidung; die Leitplanken fordern sie deshalb nur an, wenn die Antwort etwas ändert.
- * `engine._cpuVorschau` trägt währenddessen `opts.name` (die anfragende Leitplanke kann ihre eigene Regel darin aussetzen, um zu sehen,
- * was OHNE sie geschähe). Ergebnis: Namen der in der Action Phase gespielten Karten in Spielreihenfolge (`[]` = keine Action, auch wenn
- * schon Main Phase 1 die Partie entscheidet), `undefined` = keine Vorschau möglich.
- */
-async function actionWahlVorschau(engine, helpers, { name = null } = {}) {
-  const cpuIdx = engine._cpuPlayerIdx;
-  if (engine._inMctsSim || engine.gs?.currentPhase !== 2 || !stillCpuTurn(engine, cpuIdx) || istAbgebrochen(engine)) return undefined;
-  let snap;
-  try { snap = engine.snapshot(); } catch { return undefined; }
-  const prev = { sim: engine._inMctsSim, start: engine._mctsRolloutStartT, vorschau: engine._cpuVorschau, mitschrift: engine._apWahlMitschrift,
-    freePlay: engine._cpuAPFreePlay, silent: _cpuLogSilent };
-  engine._inMctsSim = true;
-  engine._mctsRolloutStartT = Date.now();
-  engine._cpuVorschau = name;
-  engine._apWahlMitschrift = [];
-  engine.enterFastMode();
-  _cpuLogSilent = true;
-  let wahl;
-  try {
-    await runMainPhase(engine, helpers);
-    if (stillCpuTurn(engine, cpuIdx) && engine.gs.currentPhase === 2) await engine.advancePhase(cpuIdx);
-    if (engine.gs.result) {
-      wahl = [];                                 // Main Phase 1 entscheidet die Partie: keine Action nötig
-    } else if (stillCpuTurn(engine, cpuIdx) && engine.gs.currentPhase === 3) {
-      engine._inMctsSim = VORSCHAU_SIM;          // Action-Wahl wie im echten Zug (volle MCTS-Suche), siehe `istRollout`
-      engine._mctsRolloutStartT = Date.now();   // eigene Zeitschranke (MAX_ROLLOUT_MS) für die Suche
-      let did = await runActionPhase(engine, helpers);
-      // Folge-Actions wie `runCpuTurn` (Bonus-Aktion, zweiter Action-Platz); `_cpuAPFreePlay` setzt die Simulation nicht.
-      for (let n = 0; did && n < 8 && stillCpuTurn(engine, cpuIdx) && engine.gs.currentPhase === 3
-           && (hasBonusHeroAction(engine, cpuIdx) || hasSpendableSecondActionGrant(engine, cpuIdx) || hasBonusMainAction(engine, cpuIdx)); n++) {
-        did = await runActionPhase(engine, helpers);
-      }
-      wahl = [...engine._apWahlMitschrift];
-    }
-  } catch (err) {
-    wahl = undefined;
-    _cpuLogSilent = prev.silent;
-    cpuLog('  [Leitplanken] Vorschau warf:', err.message);
-  } finally {
-    engine.exitFastMode();
-    engine.restore(snap);
-    resetPromptCycle(engine);
-    engine._inMctsSim = prev.sim;
-    engine._mctsRolloutStartT = prev.start;
-    engine._cpuVorschau = prev.vorschau;
-    engine._apWahlMitschrift = prev.mitschrift;
-    engine._cpuAPFreePlay = prev.freePlay;
-    _cpuLogSilent = prev.silent;
-  }
-  return wahl;
-}
-
 // One rollout of a candidate with an optional scripted target plan. Returns
 // { score, record, completed }. Record is only populated when requested.
 async function mctsRunOneRollout(engine, helpers, candidate, { plan = null, record = false } = {}) {
@@ -14757,7 +14672,7 @@ async function mctsRankCandidates(engine, helpers, candidates, rollouts = MCTS_R
   // `_mctsKilledThisTurn` is set — an earlier rollout this real turn
   // tripped the heap / snapshot cap, so further rollouts would just
   // accelerate the death spiral.
-  const mctsBypass = istRollout(engine)
+  const mctsBypass = engine._inMctsSim
     || engine._mctsKilledThisTurn
     || cpuPastDeadline(engine)
     || liveTurn >= MCTS_LATE_GAME_TURN_THRESHOLD;
@@ -14766,7 +14681,7 @@ async function mctsRankCandidates(engine, helpers, candidates, rollouts = MCTS_R
     // evalGreedy: try each, score post-apply, pick highest (lets rollouts
     // discover synergies). Late-game / overload bypass uses heuristic
     // regardless — it's explicitly the "stop thinking" cheap path.
-    if (engine._inMctsSim && _rolloutBrain === 'evalGreedy') {   // auch die Vorschau, wenn ihr die Zeit ausgeht
+    if (engine._inMctsSim && _rolloutBrain === 'evalGreedy') {
       return await rankCandidatesEvalGreedy(engine, helpers, candidates);
     }
     const sorted = [...candidates].sort(heuristicCandidateCmp(engine));

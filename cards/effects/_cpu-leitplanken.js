@@ -49,14 +49,6 @@
 //    mulligan(engine, pi, hand) → 'mulligan' | 'keep' | undefined
 //                                       Starthand-Entscheidung (`shouldMulliganStartingHand`), vor dem
 //                                       Helden-Rat (`cpuMulliganAdvice`) und dem Profil-Score.
-//    vorschau(engine, pi, werkzeug)     async, nur im echten Zug in Main Phase 1 (vor jedem Schritt, der Creatures
-//                                       beschwören/tauschen kann, also mehrmals je Zug): darf nachspielen lassen, was die CPU in
-//                                       diesem Zug tun würde, und das Ergebnis am `engine` merken (für `veto`/`vorrang`).
-//                                       `await werkzeug.actionWahl({ name })` spielt Main Phase 1 und die Action Phase auf
-//                                       einem Schnappschuss durch und gibt die Namen der dort gespielten Karten zurück (`[]` =
-//                                       keine Action, `undefined` = keine Vorschau möglich); die Action wählt sie wie der echte
-//                                       Zug (volle MCTS-Suche). Währenddessen ist `engine._cpuVorschau` = name.
-//                                       Teuer — nur anfordern, wenn die Antwort eine Entscheidung ändert.
 //    gerryAntwort(engine, pi, promptData)
 //                                       Antwort auf einen per Gerrymander umgeleiteten Prompt (wir wählen
 //                                       FÜR den Gegner), vor dem `cpuGerrymanderResponse` der Karte.
@@ -248,12 +240,4 @@ function gerryAntwort(engine, pi, promptData) {
   return undefined;
 }
 
-/** Vorschau-Anfragen aller aktiven Leitplanken (nacheinander; Fehler einer Leitplanke stören die übrigen nicht). */
-async function vorschau(engine, pi, werkzeug) {
-  for (const lp of aktive(engine, pi)) {
-    if (typeof lp.vorschau !== 'function') continue;
-    try { await lp.vorschau(engine, pi, werkzeug); } catch (err) { console.error(`[leitplanke ${lp.name}] vorschau:`, err.message); }
-  }
-}
-
-module.exports = { aktive, vorschau, antwort, mulligan, gerryAntwort, beansprucht, veto, vorrang, handwert, ziel, abwurfWert, zielAnpassen, bewertung, LEITPLANKEN };
+module.exports = { aktive, antwort, mulligan, gerryAntwort, beansprucht, veto, vorrang, handwert, ziel, abwurfWert, zielAnpassen, bewertung, LEITPLANKEN };
