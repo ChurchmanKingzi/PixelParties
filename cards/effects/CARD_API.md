@@ -27707,3 +27707,7 @@ Ausrüstung mit Heldenpreis: Skript-Hook `equipCostMultiplier(gs, pi, heroOwner,
 * **Verbuchen:** `engine.effektGussVerbuchen(pi, name)` stempelt „1 per game" (`ps._oncePerGameUsed`) und Thalia — `_castSpellImmediately` ruft es, eigene Gusswege (Learning) nach jedem nicht abgebrochenen (auch negierten) Guss.
 * **Tribut-Stempel `_tributePaid`:** die Engine führt die Stempel als Liste je Karte + Beschwörer (`_pendingTributeSummons`, `_tributStempeln`/`_tributStempelVerwerfen`); `takeTributeSummonExtras(name, pi)` verbraucht nur den EIGENEN. Vorher löschte jede Einlösung den einen Stempel — eine Beschwörung mitten in der Kostenzahlung (Green Dragoneer aus der Hand, als das Opfer starb) nahm ihn der Opfer-Beschwörung weg, Rubin feuerte nicht.
 * **Opfer-Spec `selbstErlaubt`:** `resolveSacrificeCost` nimmt die zahlende Karte sonst aus (`selfId`); mit `selbstErlaubt: true` darf sie sich selbst opfern (Green Dragoneer). Das Gate fragt dann `canSatisfySacrifice(pi, spec, null)`.
+
+## Salt Grappler — Treffer überlebt: ein Ziel betäuben (14.12.2026)
+
+`cards/effects/salt-grappler.js`: gleicher Auslöser wie Salt Worm (`afterCreatureDamageBatch`, Schaden > 0 und lebendig, aufgeschoben über `_deferredReactionSummons`, kein Once-per-turn). „you may" = abbrechbare `promptDamageTarget`-Wahl (`appliesStatus: 'stunned'`, `dealsDamage: false`, `noSpellCancel`), beliebiges Ziel; Stun 1 Zug über `addHeroStatus` / `applyCreatureStatus`, Animation `electric_strike`.

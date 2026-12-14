@@ -300,6 +300,10 @@ function CAN(s, id) {
   const o = LINE(s, id); if (!o) return false;
   return Math.abs(o - MY(s)) <= 20;
 }
+// Aufstieg höchstens alle drei Tage (Spielgestalter 14.12.2026; vorher einmal je Woche). Weiter: ein Ranked-Spiel je Tag (lad_day),
+// derselbe Gegner höchstens einmal in sieben Tagen (lad_vs_<id>).
+const CLIMB_DAYS = 3;
+const CLIMB_WAIT = (s) => { const v = V(s); return v.lad_up != null && s.day - v.lad_up < CLIMB_DAYS; };
 function VERDICT(s, id) {
   const v = V(s), m = s.minutes, o = LINE(s, id), me = MY(s);
   if (id === "zeynep" || id === REF(s)) return "stamp";
@@ -308,7 +312,7 @@ function VERDICT(s, id) {
   if (m >= HM("22:00") || m < HM("07:00")) return "late";
   if (v.lad_day === s.day) return "today";
   if (v["lad_vs_" + id] != null && s.day - v["lad_vs_" + id] < 7) return "same";
-  if (o < me && v.lad_up != null && WEEK(v.lad_up) === WEEK(s.day)) return "week";
+  if (o < me && CLIMB_WAIT(s)) return "week";
   if (o < me && (v.lad_w || 0) < NEED(o)) return "ledger";
   return "yes";
 }
@@ -320,7 +324,7 @@ const RULE = {
   late: "\"The registrar's shut. Ask me tomorrow, after three.\"",
   today: "\"You've had your stamped game today. One a day, Zeynep won't take a second. Tomorrow.\"",
   same: (s, id) => "\"We played for lines on day " + V(s)["lad_vs_" + id] + ". A week between the same two names: it's in Zeynep's notes. Day " + (V(s)["lad_vs_" + id] + 7) + ", then.\"",
-  week: "\"You took a line this week already. It isn't yours to climb from till Monday's sheet prints it.\" A shrug. \"Defend it till then. Ask me after Monday.\"",
+  week: (s) => "\"You took a line on day " + V(s).lad_up + ". Three days before you climb from it again, that's the note.\" A shrug. \"Defend it till then. Ask me on day " + (V(s).lad_up + 3) + ".\"",
   ledger: "\"Up here we can turn down anybody without a page in the ledger. I'm turning you down.\" Not unkindly. \"Come back with more stamped wins.\""
 };
 const YES_GEN = [
@@ -342,7 +346,7 @@ for (const r of Object.keys(RL())) {
     say(R.meet, { when: (s) => !(s.flags || {})["met_" + r] }), Object.assign(MET(r, RNAME(r)), { when: (s) => !(s.flags || {})["met_" + r] }),
     say((s) => { const o = V(s).lr_opp; return o ? R.open(lineName(s, "rowan"), lineName(s, o), MY(s), LINE(s, o)).replace(/\.\.(?!\.)/g, ".") : R.duty; }),
     ...(R.rules ? R.rules.map(x => say(x, { when: (s) => !s.flags.lad_rules }))
-      : [N("[[" + r + "|" + RALIAS(r) + "]] reads you the registrar's notes off the inside cover of the ledger, word for word: one stamped game a day per player; the same two names once a week; a line taken is defended at once but climbed from only after Monday's sheet; and the top twenty may turn down anybody short of three stamped wins, the top eight anybody short of five.", { when: (s) => !s.flags.lad_rules })]),
+      : [N("[[" + r + "|" + RALIAS(r) + "]] reads you the registrar's notes off the inside cover of the ledger, word for word: one stamped game a day per player; the same two names once a week; a line taken is defended at once but climbed from only three days later; and the top twenty may turn down anybody short of three stamped wins, the top eight anybody short of five.", { when: (s) => !s.flags.lad_rules })]),
     say(R.known, { when: (s) => !!s.flags.lad_rules })
   ];
   scene("ladref_open_" + r, { steps });
@@ -352,6 +356,70 @@ for (const r of Object.keys(RL())) {
     say(R.duty), { time: 2 } ] });
 }
 
+// ── NACH DEM SPIEL (Spielgestalter 14.12.2026: „Nach einem Ranked Game, wenn man auf den Terraces landet, sollte der Gegner auch dort
+//    sein. Je nach Fall sollte er dann weggehen (dahin, wo er sein sollte), bleiben oder eine kurze Interaktion beginnen.“) ──
+// Nach dem Spiel (Uhr schon +30) stehen beide auf der Karte vor den Terraces (Zwischenszene, POST_R/POST_O). Der Fall (vars.lr_post):
+//   · "go":   Der Bevölkerungsplan (91-ambient.js) hat die Figur jetzt anderswo, oder es ist nach 21:15 → Abschiedszeile (92-farewell.js,
+//             mit Ziel, wenn bekannt), danach geht sie beim Szenenende (cutLeave) sichtbar zur Tür bzw. zum Kartenrand ihres Platzes.
+//   · "here": Ihr Platz ist ohnehin auf den Terraces → sie geht dorthin.
+//   · "stay": nichts vor → sie bleibt bis zu 40 Minuten (höchstens bis 21:45) bei den Terraces stehen (Kartenobjekt ladpost_<id>,
+//             verdrängt ihre übrigen Plätze; Ansprechen: eine Zeile zum Spiel, danach ihr gewohntes amb_<id>).
+//   · "talk": wie "stay", aber sie spricht Rowan gleich an: eine kurze Wahl (Zuneigung je nach Art, STORY.duelPrize.backType).
+// VARS: lr_post, lad_post (Figur), lad_post_d, lad_post_to, lad_post_w (1 = Rowan hat gewonnen).
+const POST_R = [56, 46], POST_O = [58, 46];
+const POST_KIND = (id) => { const t = (STORY.duelPrize && STORY.duelPrize.backType) || {}; return t[id] || "friendly"; };
+// Wo die Figur jetzt stünde: erst ein sichtbares Kartenobjekt einer Szene (Gesprächsplätze, Ereignisse), dann der Bevölkerungsplan
+const SEEN = (o, s) => { try { return typeof o.when === "function" ? !!o.when(s) : (o.when == null || (typeof cmpCond === "function" && cmpCond(s, o.when))); } catch (e) { return false; } };
+const planLid = (s, id) => {
+  for (const [lid, l] of Object.entries(STORY.world.locations)) for (const o of (l.objects || [])) {
+    if (o._amb || o.sprite !== id || String(o.id || "").indexOf("ladpost_") === 0) continue;
+    if (SEEN(o, s)) return lid; }
+  const A = STORY.ambient; if (!A || !A.PLAN) return null;
+  for (const r of A.PLAN) if (r[0] === id && A.active(r, s)) return r[2]; return null; };
+const postCase = (s, id) => { const lid = planLid(s, id);
+  if (lid === "duel_terraces") return "here";
+  if (lid || s.minutes >= HM("21:15")) return "go";
+  return DICE(s, "post" + id) % 2 ? "talk" : "stay"; };
+const POST_WON = [   // Rowan hat gewonnen (die Figur spricht)
+  "\"Still going over that last turn.\" A rueful look back at the steps. \"Good game, Vance.\"",
+  "\"I'll have that line back, you know.\" Said without heat. \"Not today. But I will.\"",
+  "\"You played that cleaner than I did.\" A shrug. \"Annoying. Good game.\""];
+const POST_LOST = [  // Rowan hat verloren
+  "\"Good game. You made me work for it.\"",
+  "\"You nearly had me in the middle there.\" A grin. \"Nearly.\"",
+  "\"Next time you'll want it back. I'd want it back.\""];
+const POST_AGAIN = [
+  "\"Still here. Still thinking about that game.\"",
+  "\"I'm watching the next lot.\" A nod at the tables. \"Somebody's about to blunder. I can feel it.\""];
+const postLine = (s, id) => { const w = V(s).lad_post_w === 1, L = w ? POST_WON : POST_LOST; return L[DICE(s, "pl" + id) % L.length]; };
+const goLine = (s, id) => { const F = STORY.farewell; let t = null;
+  try { if (F && F.line) t = F.line(id, s, { lid: planLid(s, id) }); } catch (e) {}
+  return t || "\"Right. I'm off.\" A nod back at the Terraces. \"Good game.\""; };
+const KEEN = (id) => POST_KIND(id) === "proud" || POST_KIND(id) === "keen";
+function AFTER_GAME(id) {
+  const sp = () => (typeof spriteOf === "function" ? spriteOf(id) : id);
+  const won = (s) => V(s).lad_post_w === 1;
+  const isK = (k) => (s) => V(s).lr_post === k && s.location === "duel_terraces";
+  return [
+    { run: (s) => { const v = V(s);
+      v.lr_post = postCase(s, id);
+      if (v.lr_post === "stay" || v.lr_post === "talk") { v.lad_post = id; v.lad_post_d = s.day; v.lad_post_to = Math.min(s.minutes + 40, HM("21:45")); }
+      else delete v.lad_post; } },
+    { when: (s) => s.location === "duel_terraces", fx: async (CUT) => {
+      if (!CUT || typeof CMAP === "undefined" || !CMAP) return;
+      await CUT.start({ map: "campus_west", at: POST_R, face: 1, actors: [{ id: sp(), at: POST_O, face: -1 }] }); } },
+    { when: isK("go"), say: id, text: (s) => goLine(s, id) },
+    { when: isK("talk"), say: id, text: (s) => postLine(s, id) },
+    { when: isK("talk"), choice: [
+      { text: "\"Good game.\"", steps: [AFF(id, 1, "You were a good sport after a ranked game"), { say: id, text: "\"It was, wasn't it.\" A quick, real smile. \"Again sometime.\"" }] },
+      { text: "\"I had it the whole time.\"", when: won, steps: [{ when: () => KEEN(id), say: id, text: "\"Course you did.\" A dry look. \"Enjoy it while it lasts.\"" },
+        Object.assign(AFF(id, -1, "You gloated after a ranked game"), { when: () => !KEEN(id) }), { when: () => !KEEN(id), say: id, text: "\"Right.\" A little flatter than before. \"Well done, I suppose.\"" }] },
+      { text: "\"Next time it's mine.\"", when: (s) => !won(s), steps: [Object.assign(AFF(id, 1, "You took a ranked loss like a rival"), { when: () => KEEN(id) }),
+        { when: () => KEEN(id), say: id, text: "\"Good. I'd be bored otherwise.\"" }, { when: () => !KEEN(id), say: id, text: "\"Ha. We'll see.\"" }] },
+      { text: "Just nod and keep walking.", steps: [] } ] },
+    { when: isK("talk"), talk: true, time: 1 }
+  ];
+}
 function playScene(id) {
   const play = "ladr_play_" + id; if (STORY.scenes[play]) return play;
   const K = "lr_" + id;
@@ -381,14 +449,15 @@ function playScene(id) {
     { when: (s) => s.location !== "duel_terraces", goto: "duel_terraces" },
     ...Object.keys(RL()).map(r => ({ when: (s) => V(s).lr_ref === r, scene: "ladref_open_" + r })),
     { flag: "lad_rules" },
-    ...DP_ASK(id, K, [], {}),
+    ...DP_ASK(id, K, [], { ranked: true }),   // Ablehnen = nur ohne Nebeneinsatz (49-card-gifts.js, RANKED)
     { when: (s) => V(s).dp_back === 1, jump: "back" },
     { duel: K, opponent: id, opponentName: FORMAL(id), mustWin: false,
       onWin: [N("The last card goes down. Your opponent looks at the board state for a moment longer than they need to, then signs second, under your name."),
-        { run: (s) => { V(s).lr_won = 1; } }, swap(true), ...result, ...after("lost"), ...DP_PAY(id, true), NOTE(id, "Lost a stamped ranked game to you on the Terraces.")],
+        { run: (s) => { V(s).lr_won = 1; V(s).lad_post_w = 1; } }, swap(true), ...result, ...after("lost"), ...DP_PAY(id, true), NOTE(id, "Lost a stamped ranked game to you on the Terraces.")],
       onLose: [N((s) => "You sign second, under their name. " + RTX(s, "blot")),
-        { run: (s) => { V(s).lr_won = 0; } }, swap(false), ...result, ...after("won"), ...DP_PAY(id, false), NOTE(id, "Beat you in a stamped ranked game on the Terraces.")] },
+        { run: (s) => { V(s).lr_won = 0; V(s).lad_post_w = 0; } }, swap(false), ...result, ...after("won"), ...DP_PAY(id, false), NOTE(id, "Beat you in a stamped ranked game on the Terraces.")] },
     { time: 30 },
+    ...AFTER_GAME(id),
     { end: true },
     { label: "back" }, { run: (s) => { delete V(s).dp_back; } },
     N((s) => RTX(s, "back")), { talk: true, time: 2 }, { end: true }
@@ -440,12 +509,18 @@ const KIRI_CAN = (s) => !!s && OPEN(s) && RANKED_TIME(s) && ON_CAMPUS(s) && !REF
   ] });
   STORY.talkExtra.push((id) => id === "hana" ? [{ text: "Ask Ms. Kirishima to referee a ranked game.", hint: "Ranked", when: KIRI_CAN, steps: [{ scene: "lad_kiri" }] }] : []);
 }
-STORY.talkExtra.push((id) => { const sc = rankedScene(id); return sc ? [{ text: "Challenge [[" + id + "|them]] to a ranked game.", hint: "Ranked", when: (s) => CAN(s, id), steps: [{ scene: sc }] }] : []; });
+// Hinweis unter der Option (Spielgestalter 14.12.2026): ob ein Sieg Rowan aufsteigen ließe und auf welche Zeile.
+const CLIMB_HINT = (s, id) => { const o = LINE(s, id), me = MY(s); if (!o) return "Ranked";
+  if (o > me) return "Ranked · you defend line " + me;
+  if (CLIMB_WAIT(s)) return "Ranked · no climbing before day " + (V(s).lad_up + CLIMB_DAYS);
+  if ((V(s).lad_w || 0) < NEED(o)) return "Ranked · line " + o + " can ask for " + NEED(o) + " stamped wins first";
+  return "Ranked · a win climbs you to line " + o; };
+STORY.talkExtra.push((id) => { const sc = rankedScene(id); return sc ? [{ text: "Challenge [[" + id + "|them]] to a ranked game.", hint: (s) => CLIMB_HINT(s, id), when: (s) => CAN(s, id), steps: [{ scene: sc }] }] : []; });
 
 // ═════════════════════ HERAUSFORDERUNGEN AN ROWAN ═════════════════════
 function callers(s) {
   const v = V(s), f = s.flags || {}, me = MY(s), out = [];
-  const climbed = v.lad_up != null && WEEK(v.lad_up) === WEEK(s.day), rf = REF(s);
+  const climbed = CLIMB_WAIT(s), rf = REF(s);
   for (const id of Object.keys(STR)) {
     if (NO_SIM.has(id) || id === rf || !f["met_" + id] || f["follow_" + id] || !HAS(id)) continue;
     const o = LINE(s, id); if (!o || Math.abs(o - me) > 20) continue;
@@ -510,19 +585,46 @@ scene("lad_call", { steps: [
 const INRANGE = (s) => { const b = board(s).slot, me = MY(s), out = [];
   for (const [r, id] of Object.entries(b)) { const n = +r; if (id === "rowan" || Math.abs(n - me) > 20) continue; out.push([n, id]); }
   return out.sort((a, c) => a[0] - c[0]); };
+// Die Tafel als Bild (Spielgestalter 14.12.2026: „statt einer Text-Liste ein Bild des Leaderboards … mit allen bekannten Namen sichtbar
+// und anderen Einträgen als unkenntlich. Man sollte auf einen Blick das ganze Leaderboard überblicken können“). Alle 144 Zeilen in sechs
+// Spalten; lesbar sind Rowan und alle, deren Namen er kennt (met_/S.named), alle anderen nur als Balken. Rowans Zeile in Gold, die
+// Reichweite (±20 Zeilen) gerahmt. Klick oder Taste schließt. Nur DOM mit Palettenfarben (CSS-Variablen), harte Rahmen, keine Animation.
+const hash = (t) => { let h = 7; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h; };   // feste Balkenlänge je Zeile
+const KNOWN = (s, id) => id === "rowan" || !!(s.flags || {})["met_" + id] || !!(s.named && s.named[id]);
+function showBoard(s) {
+  return new Promise((res) => {
+    const o = typeof document !== "undefined" && document.getElementById("overlay"); if (!o) { res(); return; }
+    const b = board(s).slot, me = MY(s), esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const cell = (n) => { const id = b[n], mine = id === "rowan", near = Math.abs(n - me) <= 20 && !mine, k = id && KNOWN(s, id);
+      const w = 38 + (hash("lb" + n) % 46);
+      return '<div class="lbr' + (mine ? " me" : near ? " near" : "") + '"><span class="lbn">' + n + '</span>' +
+        (k ? '<span class="lbt">' + esc(lineName(s, id)) + '</span>' : '<span class="lbx" style="width:' + w + '%"></span>') + "</div>"; };
+    let cols = ""; for (let c = 0; c < 6; c++) { let rows = ""; for (let r = 1; r <= 24; r++) rows += cell(c * 24 + r); cols += '<div class="lbc">' + rows + "</div>"; }
+    o.innerHTML = '<style>#overlay>div.lbw{max-width:none;width:min(1240px,96vw);max-height:none;padding:10px 12px;background:var(--bg);border:0;box-shadow:0 0 0 3px var(--text),0 0 0 6px #000}' +
+      '.lbh{display:flex;justify-content:space-between;font-family:var(--title);color:var(--text);font-size:18px;margin:0 2px 8px}.lbh i{font-style:normal;color:var(--dim);font-size:14px}' +
+      '.lbg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.lbc{display:grid;gap:2px}' +
+      '.lbr{display:flex;align-items:center;gap:6px;height:clamp(14px,2.6vh,22px);padding:0 4px;background:#000;box-shadow:0 0 0 1px var(--panel2);font-family:var(--title);font-size:clamp(10px,1.9vh,14px);color:var(--text);white-space:nowrap;overflow:hidden}' +
+      '.lbr.near{box-shadow:0 0 0 1px var(--edge)}.lbr.me{box-shadow:0 0 0 2px var(--gold)}.lbr.me .lbt,.lbr.me .lbn{color:var(--gold)}' +
+      '.lbn{color:var(--dim);min-width:2.2em;text-align:right}.lbt{overflow:hidden;text-overflow:clip}.lbx{display:block;height:40%;background:var(--panel2)}</style>' +
+      '<div class="lbw"><div class="lbh"><span>THE LADDER · 144 LINES</span><i>gold: you · framed: within twenty lines · click to close</i></div><div class="lbg">' + cols + "</div></div>";
+    o.hidden = false; try { if (typeof sfx === "function") sfx("ui_prompt_open", 0.4); } catch (e) {}
+    const close = (e) => { if (e && e.type === "keydown" && !/^( |Enter|Escape)$/.test(e.key)) return; removeEventListener("pointerdown", close, true); removeEventListener("keydown", close, true);
+      if (e) { e.preventDefault(); e.stopPropagation(); } o.hidden = true; o.innerHTML = ""; res(); };
+    setTimeout(() => { addEventListener("pointerdown", close, true); addEventListener("keydown", close, true); }, 250);
+  });
+}
+const BOARD_FX = { fx: async (CUT, st) => { try { await showBoard(st || (typeof S !== "undefined" ? S : null)); } catch (e) { console.warn(e); } } };
 const RANGE_STEPS = [
-  N((s) => { const L = INRANGE(s).filter(([, id]) => !!(s.flags || {})["met_" + id]);
-    return L.length ? "Names you know within twenty lines: " + L.map(([n, id]) => n + " " + lineName(s, id)).join(" · ")
-      : "Within twenty lines of yours there's nobody you could put a face to yet."; }),
+  BOARD_FX,
   N((s) => { const v = V(s), n = v.lad_n || 0, w = v.lad_w || 0;
     const parts = [n ? "Stamped ranked games: " + n + ", " + w + " won." : "No stamped ranked games yet."];
     if (v.lad_day === s.day) parts.push("You've had today's.");
-    if (v.lad_up != null && WEEK(v.lad_up) === WEEK(s.day)) parts.push("You climbed this week; the next climb waits for Monday's sheet.");
+    if (CLIMB_WAIT(s)) parts.push("You climbed on day " + v.lad_up + "; the next climb waits for day " + (v.lad_up + 3) + ".");
     return parts.join(" "); }),
   N((s) => { if (s.day === 19 || s.day === 20) return "A card pinned to the corner: NO STAMPS DURING THE CUP.";
     const r = rota(s), nm = (id) => id ? lineName(s, id) : "nobody";
     return "On a card pinned to the corner, today's stamp rota, in pencil: three to six, " + nm(r.pm) + "; six to ten, " + nm(r.eve) + "."; }),
-  { when: (s) => !s.flags.lad_rules, text: "Pinned under the notice, a second sheet in a square, careful hand: REGISTRAR'S NOTES. Results stamped from three to ten, at the registrar's table on the Terraces, by the registrar or by whoever holds the stamp that shift (see the rota card): no stamp, no ranked game. One stamped game per player per day. The same two names once in seven days. A line taken may be defended at once, but not climbed from until the Monday sheet prints it." },
+  { when: (s) => !s.flags.lad_rules, text: "Pinned under the notice, a second sheet in a square, careful hand: REGISTRAR'S NOTES. Results stamped from three to ten, at the registrar's table on the Terraces, by the registrar or by whoever holds the stamp that shift (see the rota card): no stamp, no ranked game. One stamped game per player per day. The same two names once in seven days. A line taken may be defended at once, but not climbed from for three days." },
   { when: (s) => !s.flags.lad_rules, text: "Lines one to twenty may decline a challenger with fewer than three stamped wins; lines one to eight, fewer than five. Z. ARSLAN, REGISTRAR." },
   { flag: "lad_rules" }
 ];
@@ -531,9 +633,10 @@ scene("lad_board", {
   background: "quad",
   steps: [
     N("The ladder board: a hundred and forty-four rows of black flaps in a white frame. Line one, MANN, L., and under it the gap, one row deep."),
+    ...RANGE_STEPS.slice(0, 1),
     N((s) => { const me = MY(s); return "Yours: " + me + " " + lineName(s, "rowan") + " Within twenty lines: " + Math.max(1, me - 20) + " to " + Math.min(144, me + 20) + "."; }),
     { when: (s) => moves(s).length > 0, text: (s) => "Since yesterday's run: " + moves(s).join(" · ") + "." },
-    ...RANGE_STEPS,
+    ...RANGE_STEPS.slice(1),
     { time: 2 }
   ]
 });
@@ -553,4 +656,26 @@ if (typeof window !== "undefined") {                       // Stelle am Uhrturm 
 STORY.ladder = { board, rank, rankOn, line: lineName, my: MY, booked, grow, surname: (id) => SUR_UP[id] || null, form: FORMS,
   // intern (Tests): Regeln, Zufall, Simulation
   can: CAN, verdict: VERDICT, referee: REF, onCampus: ON_CAMPUS, onDuty, rota, zeynepOff, need: NEED, ensure, moves, due, pick, callers, sim: simDay, anon: ANON, upper: UPPER, _str: STRENGTH, _dice: DICE };
+// Nach dem Spiel bei den Terraces stehen bleiben (NACH DEM SPIEL, "stay"/"talk"): ein Kartenobjekt je Figur, solange lad_post sie nennt.
+{
+  const Lc = STORY.world.locations;
+  if (Lc.duel_terraces) {
+    const objs = (Lc.duel_terraces.objects = Lc.duel_terraces.objects || []);
+    for (const id of Object.keys(STORY.world.cast || {})) {
+      if (!HAS(id)) continue;
+      const nm = "ladpost_" + id, seen = "lad_post_seen";
+      scene(nm, { steps: [
+        { when: (s) => V(s)[seen] !== id + "|" + s.day, say: id, text: (s) => postLine(s, id) },
+        { when: (s) => V(s)[seen] === id + "|" + s.day, say: id, text: (s) => POST_AGAIN[DICE(s, "pa" + id) % POST_AGAIN.length] },
+        { run: (s) => { V(s)[seen] = id + "|" + s.day; } },
+        { talk: true, time: 1 } ] });
+      const on = (s) => { const v = V(s); return v.lad_post === id && v.lad_post_d === s.day && s.minutes < (v.lad_post_to || 0); };
+      const name = (STORY.world.cast[id] && STORY.world.cast[id].name) || id;
+      const alias = (typeof DATA !== "undefined" && DATA.alias && DATA.alias[id]) || "Somebody";
+      const base = { sprite: id, scene: nm, spot: ["campus_west", POST_O[0], POST_O[1]], free: true };
+      objs.push(Object.assign({}, base, { id: nm, label: alias, when: (s) => on(s) && !s.flags["met_" + id] }));
+      objs.push(Object.assign({}, base, { id: nm + "_m", label: name, when: (s) => on(s) && !!s.flags["met_" + id] }));
+    }
+  }
+}
 })(defineWorld, defineScene);

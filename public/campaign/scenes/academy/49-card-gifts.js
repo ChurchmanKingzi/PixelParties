@@ -432,11 +432,11 @@ function DP_POOL(id) {
   const out = []; if (all.length <= 8) out.push(...all); else for (let j = 0; j < 8; j++) out.push(all[Math.floor(j * all.length / 8)]);
   return (DP_POOLS[id] = out);
 }
-const DP_VARS = ["dp_mode", "dp_id", "dp_on", "dp_top", "dp_kind", "dp_n", "dp_card", "dp_rar", "dp_stake", "dp_small"];
+const DP_VARS = ["dp_mode", "dp_id", "dp_on", "dp_top", "dp_kind", "dp_n", "dp_card", "dp_rar", "dp_stake", "dp_small", "dp_rk", "dp_up", "dp_noup"];
 function DP_PREP(s, id, key, L, o) {
   const v = s.vars; for (const k of DP_VARS) delete v[k];
   const i = v["wager_" + key], w = (typeof i === "number" && i >= 0) ? L[i] : null;
-  v.dp_mode = "ask"; v.dp_id = id;
+  v.dp_mode = "ask"; v.dp_id = id; v.dp_rk = o.ranked ? 1 : 0;
   if (w && DP_MAT(w.prize)) { v.dp_on = 0; return; }   // die Wette verspricht schon Greifbares
   v.dp_on = 1; v.dp_top = w ? 1 : 0;
   const kid = DP_KIDS.has(id), pays = !kid && o.stake !== false && !(w && w.stake), st = DP_STAKE(id);
@@ -544,6 +544,80 @@ function DP_BACKOUT(s, io, id) {
   v.dp_back = 1; v["dpb_n_" + id] = (v["dpb_n_" + id] || 0) + 1; v["duelw_no_" + id] = s.day; s.flags["chal_" + id + "_no"] = true;
   if (n) { v["aff_" + id] = (v["aff_" + id] || 0) - n; if (io && io.popup) io.popup({ type: "aff", id, n: -n, why: "You backed out once the stakes were named" }); }
 }
+// ── EINSATZ ERHÖHEN (Spielgestalter 14.12.2026: „Wenn ein Gegner die Stakes nennt, soll man neben Annehmen und Ablehnen auch ‚Raise
+//    the Stakes‘ wählen können. Der Gegner nimmt je nach Persönlichkeit an oder lehnt ab; lehnt er ab, geht es zurück zu
+//    Annehmen/Ablehnen.“) ──
+// Angeboten nur, wenn Rowan schon etwas setzt (dp_stake > 0, also nie bei Kindern oder leeren Taschen) und den doppelten Einsatz
+// bezahlen kann. Angenommen (dp_up 1): der Gegner legt DP_COINS(id) Münzen zum Preis, Rowans Einsatz verdoppelt sich. Abgelehnt
+// (dp_noup 1): Zeile der Figur, zurück zur Wahl ohne Erhöhen. Wer annimmt, entscheidet die Art (DP_BACK_KIND) samt Ausnahmen
+// (DP_UP_WHO): stolz und kompetitiv ja, Staff und wem Einsätze zuwider sind nein, die Freundlichen je nach Tag (fester Würfel).
+// ── RANKED (dp_rk 1, DP_ASK aus 50l-ladder.js mit { ranked: true }): Ablehnen heißt nur, den Nebeneinsatz abzulehnen; gespielt wird um
+//    die Zeile, ohne Preis und ohne Zuneigungsverlust (dp_on 0).
+const DP_UP_WHO = { baylee: false, leona: false, mikoto: false, eloise: false, trixie: false, georgie: false, branden: false, victoria: false,
+  nathan: true, maisie: true, cas: true, marit: true, rafa: true, sammy: true, ed: true, dex: true, rox: true };
+const DP_UP_OK = (s, id) => { if (id in DP_UP_WHO) return DP_UP_WHO[id];
+  const k = DP_BACK_KIND(id); if (k === "proud" || k === "keen") return true; if (k !== "friendly") return false;
+  return DW_HASH(id + "|up|" + s.day) % 2 === 0; };
+const DP_UP_CAN = (s) => { const v = s.vars; return v.dp_stake > 0 && !v.dp_noup && !v.dp_up && !DP_KIDS.has(v.dp_id) && (s.coins || 0) >= 2 * v.dp_stake; };
+const DP_UP = "\"Raise it. Double, both sides.\"";
+const DP_UP_YES_LINE = {
+  nathan: "\"DOUBLE?\" His whole face lights up. \"Oh, you're on. You are so on. I'm telling everyone about this one, win or lose.\"",
+  inya: "\"Double.\" A slow grin. \"Now it's a game.\"",
+  rana: "\"Good. I was going to suggest it.\" She squares the deck with one sharp tap. \"Double.\"",
+  freya: "\"Mm. Double.\" She doesn't even look up from shuffling. \"I was hoping you'd say that.\"",
+  tobias: "\"Double? You was always going to say that.\" He rolls his shoulders. \"Go on, then. I ain't scared of it.\"",
+  maisie: "\"Ooh, double! Go on, then, love.\" She rattles her tin. \"I were going to win anyway.\"",
+  hedda: "\"DOUBLE. Accepted. Witnessed.\" She points at you. \"You heard it. Everyone heard it.\"",
+  sunny: "\"YES. Double!\" She slaps the table. \"Now we're actually playing.\"",
+  ashton: "\"Double? How marvelously reckless of you, old thing.\" A lazy smile. \"Done.\"",
+  magnus: "\"Double. Your expected loss just doubled too.\" He taps the tablet. \"Accepted.\"",
+  jessica: "\"Double.\" A gracious inclination of the head. \"How generous of you, Rowan.\"",
+  gideon: "\"Double, then.\" Very softly. \"Do try to make it worth it.\"",
+  eberhart: "\"Double.\" He inclines his head, once. \"Accepted.\"",
+  cas: "\"And the challenger RAISES, folks!\" He grins. \"Double it is.\"",
+};
+const DP_UP_NO_LINE = {
+  baylee: "\"Um. No. I'd rather not.\" He looks at his cards, not at you. \"The first one's fine.\"",
+  leona: "\"No, thank you.\" Mild, decided. \"The stakes we named are perfectly sensible.\"",
+  mikoto: "\"Oh, no, no, I couldn't, really!\" A bright, nervous giggle. \"The first one's plenty!\"",
+  chuck: "\"Double? Good heavens, no.\" He shakes his head. \"I'm not even sure about the first lot.\"",
+  trixie: "\"Hmm, no.\" She's already looking at the grass again. \"That's too many coins. Coins are heavy.\"",
+  viktor: "He looks at the coins, then at you. \"No. What we said is enough.\"",
+  eloise: "\"Oh, no.\" She drifts a little further from the table. \"That's too much for one game.\"",
+};
+const DP_UP_YES_GEN = {
+  proud: "\"Double?\" A small, pleased smile. \"I'd hoped you had it in you. Done.\"",
+  keen: "\"Double. Good.\" A quick, hungry grin. \"Deal.\"",
+  friendly: "\"Double? Oh, go on, then.\" A laugh. \"Why not.\"",
+};
+const DP_UP_NO_GEN = {
+  friendly: "\"Double? No, I'd rather not.\" An apologetic shrug. \"What we said is fine.\"",
+  staff: "\"No. The stakes as named, or none.\" Polite, final.",
+  relieved: "\"Goodness, no.\" Honestly alarmed. \"The first lot was already more than I like.\"",
+  proud: "\"No.\" Flat. \"You'll play for what I named.\"",
+  keen: "\"No. What I named.\" A short look. \"Take it or don't.\"",
+  kid: "\"No, that's too much.\"",
+};
+const DP_UP_YES_SAY = (id) => DP_UP_YES_LINE[id] || DP_UP_YES_GEN[DP_BACK_KIND(id)] || DP_UP_YES_GEN.friendly;
+const DP_UP_NO_SAY = (id) => DP_UP_NO_LINE[id] || DP_UP_NO_GEN[DP_BACK_KIND(id)] || DP_UP_NO_GEN.friendly;
+const DP_UP_NOW = (s) => { const v = s.vars, nm = "[[" + v.dp_id + "|Your opponent]]";
+  const win = v.dp_kind === "coins" ? DP_W(v.dp_n + DP_COINS(v.dp_id)) : DP_WHAT(v) + " and " + DP_W(DP_COINS(v.dp_id));
+  return "Doubled, then: " + win + " to you if you win, " + DP_W(2 * v.dp_stake) + " from you if you lose. " + nm + " pushes the extra coins to the side of the board."; };
+// Ranked: Ablehnen = nur ohne Nebeneinsatz
+const DP_RK_NO = "\"Just the line. No side stakes.\"";
+const DP_RK_NO_LINE = {
+  tobias: "\"Just the line? Suit yourself.\" He shrugs. \"Line's what I come for. Ain't never been about the coin.\"",
+  maisie: "\"Just the line, then, love. Fair enough.\"",
+};
+const DP_RK_NO_GEN = {
+  proud: "\"Just the line, then.\" A thin smile. \"It's the only part that matters anyway.\"",
+  keen: "\"No side bet? Fine. The line's enough.\"",
+  friendly: "\"Sure. Just the line.\" Easy enough.",
+  staff: "\"Quite right. The line is stake enough.\"",
+  kid: "\"Okay! Just the line.\"",
+  relieved: "\"Oh, good. Just the line.\" Honestly relieved.",
+};
+const DP_RK_NO_SAY = (id) => DP_RK_NO_LINE[id] || DP_RK_NO_GEN[DP_BACK_KIND(id)] || DP_RK_NO_GEN.friendly;
 function dprizeScene(id) {
   const name = "dprize_" + id; if (STORY.scenes[name]) return name;
   const mine = (mode) => (s) => DP_ON(mode)(s) && s.vars.dp_id === id;
@@ -553,19 +627,28 @@ function dprizeScene(id) {
   const steps = [
     ...say.map(st => Object.assign({}, st, { when: mine("ask") })),
     { when: mine("ask"), text: DP_ANNOUNCE },
-    // Spielen oder zurückziehen (siehe ZURÜCKZIEHEN oben)
+    // Spielen, erhöhen oder zurückziehen (siehe ZURÜCKZIEHEN und EINSATZ ERHÖHEN oben)
+    { label: "dp_choose" },
     { when: mine("ask"), choice: [
       { text: DP_PLAY, steps: [{ say: "rowan", text: DP_PLAY }] },
-      { text: DP_QUIT, steps: [{ say: "rowan", text: DP_QUIT }, { say: id, text: DP_BACK_SAY(id) }, { run: (s, io) => DP_BACKOUT(s, io, id) },
+      { text: DP_UP, when: (s) => DP_UP_CAN(s) && DP_UP_OK(s, id), steps: [{ say: "rowan", text: DP_UP }, { say: id, text: DP_UP_YES_SAY(id) },
+        { run: (s) => { s.vars.dp_up = 1; } }, { text: DP_UP_NOW }] },
+      { text: DP_UP, when: (s) => DP_UP_CAN(s) && !DP_UP_OK(s, id), goto: "dp_choose", steps: [{ say: "rowan", text: DP_UP }, { say: id, text: DP_UP_NO_SAY(id) },
+        { run: (s) => { s.vars.dp_noup = 1; } }] },
+      { text: DP_RK_NO, when: (s) => s.vars.dp_rk === 1, steps: [{ say: "rowan", text: DP_RK_NO }, { say: id, text: DP_RK_NO_SAY(id) },
+        { run: (s) => { s.vars.dp_on = 0; } }] },
+      { text: DP_QUIT, when: (s) => s.vars.dp_rk !== 1, steps: [{ say: "rowan", text: DP_QUIT }, { say: id, text: DP_BACK_SAY(id) }, { run: (s, io) => DP_BACKOUT(s, io, id) },
         Object.assign({}, NOTE(id, "Watched you back out of a game once the stakes were named."), { when: (s) => s.vars["dpb_n_" + id] === 1 })] } ] },
     // Sieg: Münzen (voll oder klein), Karte (Uncommon oder Common, aus dem Deck der Figur), Pack
     ...[...new Set([DP_COINS(id), DP_SMALL(id)])].map(n => ({ when: win("coins", (s) => s.vars.dp_n === n), coins: n, text: nm + " counts " + DP_W(n) + " into your hand." })),
     ...DP_POOL(id).flatMap(n => ["uncommon", "common"].map(r => ({ when: win("card", (s) => s.vars.dp_card === n && s.vars.dp_rar === r), card: n, rarity: r, from: id,
       text: nm + " slides the spare " + n + " across to you." }))),
     { when: win("pack"), item: "Booster Pack", text: nm + " hands over the Booster Pack, still sealed." },
+    { when: (s) => mine("win")(s) && s.vars.dp_up === 1, coins: DP_COINS(id), text: "And the raise on top: " + DP_W(DP_COINS(id)) + "." },
     { when: mine("win"), run: (s) => { s.vars["dpw_" + id] = (s.vars["dpw_" + id] || 0) + 1; } },
     // Niederlage: Rowans Einsatz (nur wenn vereinbart; Münzen fallen nie unter 0)
     { when: (s) => mine("lose")(s) && s.vars.dp_stake === DP_STAKE(id), coins: -DP_STAKE(id), text: "You pay " + nm + " " + DP_W(DP_STAKE(id)) + "." },
+    { when: (s) => mine("lose")(s) && s.vars.dp_stake === DP_STAKE(id) && s.vars.dp_up === 1, coins: -DP_STAKE(id), text: "And the raise: another " + DP_W(DP_STAKE(id)) + "." },
     // Snacks und Eis (96-food.js, STORY.food.duel): Bacon Roll/Chocolate beim Sieg, Currant Bun bei der Niederlage
     { when: (s) => (mine("win")(s) || mine("lose")(s)) && !!(STORY.food && STORY.food.duel), run: (s) => STORY.food.duel(s, id, s.vars.dp_mode) },
     { when: (s) => !!s.vars._sn_msg, text: (s) => s.vars._sn_msg },
@@ -608,7 +691,7 @@ CGL["nathan"] = {
     "War Chest": "\"War Chest! I've wanted another one since forever. You don't know what this means. Actually, you do. That's why you brought it.\"" },
   hero: { "Tharx, the Never-Losing General": "\"Tharx! The Never-Losing General! He loses all the time with me. That's on me, not him. Thanks, Rowan, seriously.\"",
     "Layn, Defender of Deri": "\"Layn! He holds the line while the counselors turn up. Somebody has to. Thank you!\"",
-    "Silent Water Mizune": "\"Mizune! Everybody runs her. I run her louder.\"" },
+    "Silent Water Mizune": "\"Mizune! Everybody runs him. I run him louder.\"" },
 };
 CGL["baylee"] = {
   tiers: { low: ["\"Thanks.\" He looks at it for a long while, then buttons it into his shirt pocket. \"That's a good one.\""],
@@ -666,7 +749,7 @@ CGL["rana"] = {
     "Troop Annihilation": "\"Troop Annihilation.\" Something like a smile. \"Clears the table. I like a clean table.\"" },
   hero: { "Bakhm, the Desert Digger": "\"Bakhm hides the bugs in the support zones. Nobody looks there.\" A beat. \"Thanks.\"",
     "Alleria, the Queen of Spiders": "\"Alleria. Queen of spiders. Bugs adjacent. Don't start.\"",
-    "Silent Water Mizune": "\"Mizune. Everybody runs her. I run her better.\"" },
+    "Silent Water Mizune": "\"Mizune. Everybody runs him. I run him better.\"" },
   learn: { "Cybug LOCUST": LEARN("rana_x_locust") },
 };
 CGL["freya"] = {
@@ -1013,7 +1096,7 @@ CGL["freddie"] = {
     mid: ["\"Look, it's SHINY! Like a fish! Some fish are shiny so the others can't tell which one to eat. True fact.\""],
     high: ["\"Rowan! That's the nicest thing! That's nicer than when my brothers let me have the top bunk, and they only did that once!\""],
     top: ["\"I'm going to cry, and nobody will know, because I'm going straight in the sea.\" She holds it up high, out of splash range. \"THANK you!\""] },
-  key: { "Silent Water Mizune": "\"Mizune! She does everything. I just hold the cards and she wins. Honestly, she should be enrolled, not me.\"",
+  key: { "Silent Water Mizune": "\"Mizune! He does everything. I just hold the cards and he wins. Honestly, he should be enrolled, not me.\"",
     "Water Golem": "\"A Water Golem! It's a big angry puddle. I love big angry puddles.\"",
     "Aquatic Arrows": "\"Aquatic Arrows! None of my Heroes can cast them properly. I play them anyway. They look so gorgeous in my hand!\"" },
   hero: { "Kit, the Shark Researcher": "\"Kit! She researches SHARKS. That's a job! I'm going to have that job.\"",

@@ -218,7 +218,7 @@ The dark turn is hard on her. She is observant in the way prodigies are, and by 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("georgie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (95):
+- Quellen (98):
   - +3 `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) „Noticed Ember“ [Option „"That dragon of yours. Is the deck dragons?"“ › wenn georgie_ember]
   - +2 `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) „Guessed by accident“ [Option „"You went very quiet when I said 'eggs'. Was I close?"“ › wenn georgie_…]
   - +2 `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) „Asked gently“ [Option „"Would it be all right if I asked what you play? You can say no."“]
@@ -275,6 +275,9 @@ The dark turn is hard on her. She is observant in the way prodigies are, and by 
   - +1 `pippa_tower_walk` (Tag 21–22, „Georgie heimbringen“) „Let me find it myself“ [Option „"What does the book say exactly?"“]
   - -1 `pippa_tower_walk` (Tag 21–22, „Georgie heimbringen“) „Called me a champion instead“ [Option „"Champions don't need verbs, Georgie."“]
   - +1 `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) „Watched her satellite all the way across“ [über umb_star_fig › wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})[k] …]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 Freetime georgie „Helped with her homework“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Want some…]
   - -1 Freetime georgie „Offered to do her homework for her“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Want some…]
   - -1 Freetime georgie „Picked up Ember without asking“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „Pick Ember…]
@@ -286,10 +289,7 @@ The dark turn is hard on her. She is observant in the way prodigies are, and by 
   - +1 Freetime georgie „Offered to walk down with me“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Walk down…]
   - -2 Freetime georgie „Lost my egg“ [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
   - +2 Freetime georgie „Read quietly with me“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „Take a boo…]
-  - -1 Freetime georgie „Thought I was lonely“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Want to c…]
-  - -2 Freetime georgie „Lost my egg“ [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
-  - -1 Freetime georgie „Talked about a queue of challengers“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Two chall…]
-  - … und 25 weitere
+  - … und 28 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
