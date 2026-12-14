@@ -70,6 +70,8 @@ module.exports = {
       return true;
     }
     // v828 (Al 8.9.): drei Wege — Zusatzaktion, normale Aktion, Abbruch.
+    // Hauptaktion zuerst (Spielgestalter 14.12.2026): nimmt dieses Spiel die Hauptaktion (`engine.spielNimmtHauptaktion`), gibt es keine Wahl — Special würde nur Kosten zahlen.
+    if (engine.spielNimmtHauptaktion?.(pi, CARD_NAME)) return true;
     const wahl = await engine.promptGeneric(pi, {
       type: 'optionPicker', title: CARD_NAME,
       message: 'Choose how to summon Knight of Kings:',

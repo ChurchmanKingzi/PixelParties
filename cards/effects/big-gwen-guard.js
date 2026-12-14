@@ -218,6 +218,8 @@ module.exports = {
     }
 
     // Action Phase + slot available + hero meets SM. Both paths viable.
+    // Hauptaktion zuerst (Spielgestalter 14.12.2026): nimmt dieses Spiel die Hauptaktion (`engine.spielNimmtHauptaktion`), gibt es keine Wahl — Special würde nur Kosten zahlen.
+    if (engine.spielNimmtHauptaktion?.(pi, CARD_NAME)) return true;
     const choice = await engine.promptGeneric(pi, {
       type: 'confirm',
       title: CARD_NAME,

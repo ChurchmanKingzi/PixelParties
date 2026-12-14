@@ -357,7 +357,7 @@
 },
 "Pawn Chain": {
 "name": "Bauernkette",
-"effect": "Spiele diese Karte sofort, wenn eine Kreatur, die du kontrollierst, besiegt wird. Wähle einen \"Bauer der Könige\" aus deiner Hand oder deinem Deck und platziere ihn als zusätzliche Aktion in dieselbe Unterstützungszone wie die besiegte Kreatur. Du kannst nur 1 \"Bauernkette\" pro Zug spielen."
+"effect": "Spiele diese Karte sofort, wenn eine Kreatur, die du kontrollierst, besiegt wird. Wähle einen \"Bauer der Könige\" aus deiner Hand oder deinem Deck und platziere ihn in dieselbe Unterstützungszone wie die besiegte Kreatur. Du kannst nur 1 \"Bauernkette\" pro Zug spielen."
 },
 "Pawn Sacrifice": {
 "name": "Bauernopfer",
@@ -1069,7 +1069,7 @@
 },
 "Future Tech Laser Cannon": {
 "name": "Zukunftstech-Laserkanone",
-"effect": "Die Kosten dieser Karte sind für jedes Exemplar von \"Zukunftstech-Laserkanone\" in deinem Ablagestapel um 20 verringert. Rüste diese Karte an einen Helden aus, den du kontrollierst. Der Angriffswert dieses Helden wird um 100 erhöht."
+"effect": "Die Kosten dieser Karte in deiner Hand sind für jedes Exemplar von \"Zukunftstech-Laserkanone\" in deinem Ablagestapel um 20 verringert. Rüste diese Karte an einen Helden aus, den du kontrollierst. Du darfst einmal pro Zug einem beliebigen Ziel auf dem Brett 100 Schaden zufügen. Du kannst nur 1 \"Zukunftstech-Laserkanone\" gleichzeitig kontrollieren."
 },
 "Future Tech Magic Modifier": {
 "name": "Zukunftstech-Magiemodifikator",

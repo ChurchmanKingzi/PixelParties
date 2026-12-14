@@ -170,6 +170,7 @@ const ENTRIES = [
   'app-fx-99',          // The Salt Dunes: Salzsturm fegt über das Brett (Treffer + Salzkuppeln)
   'app-fx-100',         // Echo, Child of the Salt Dunes: Schallzug zur Kopie + Schadensdämpfung am Helden
   'app-fx-101',         // Future Tech Mecha Pilot Heinz: Übertaktung der Ausrüstung (zweiter Lauf) + HP-Zuschlag am Helden
+  'app-fx-102',         // Future Tech Laser Cannon: Laserstrahl vom Aufladen bis zum Einschlag
   'app-campaign',
   'app-academy',          // Pixel Academy (Story-Kampagne im iframe, public/academy/)
   'app-skilltest',        // Modus „Skill Test" (Lobby, Vorbereitung, Kampfanzeige)

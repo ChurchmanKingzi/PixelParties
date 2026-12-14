@@ -173,6 +173,9 @@ module.exports = {
           // Main Phase self-providing play → auto-enhanced (no prompt)
           enhanced = true;
           recoilDamage = 200;
+        } else if (engine.spielNimmtHauptaktion?.(pi, 'Fire Bolts')) {
+          // Hauptaktion zuerst (Spielgestalter 14.12.2026): der Guss hat die Hauptaktion genommen — „counts as an additional Action" gibt nichts zurück, also keine Wahl
+          // (der verstärkte Rückstoß wäre nur Schaden ohne Gegenwert).
         } else {
           // Action Phase or immediate action → prompt the player
           const confirmed = await engine.promptGeneric(pi, {

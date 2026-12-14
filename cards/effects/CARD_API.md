@@ -11288,7 +11288,24 @@ Action ausgelöst wird. […] Ist die erste oder zweite Action der Action Phase 
   `alsZusatzaktion`/`pruefenZusatz`, `summonCreatureWithHooks` mit `alsZusatzaktion` (bucht dort auch die Mission-Ladung), `eligibleSummonZones`
   (Angebot), Coolness-Stack, Ushabti, `getAdditionalActions`/`hasAdditionalActionForCategory`, `cardHasInherentAction`.
   `meldeBeschwoerungAlsAktion` bucht wie `meldeGussAlsAktion` eine Mission-Ladung (`extra.ladung` / `extra.ohneMissionLadung`).
-  Karten, deren EINZIGE Wirkung die Zusatzaktion ist, sind unter Sperre gar nicht spielbar (Triumphant Return, Trample Sounds in the Forest).
+  Karten, deren EINZIGE Wirkung die Zusatzaktion ist, sind unter Sperre gar nicht spielbar (Triumphant Return, Trample Sounds in the Forest,
+  Furious Anger) — Reaktionen mit weiterer Wirkung (Negation, Ziehen …) bleiben spielbar, nur ihre Zusatzaktion fällt weg.
+* **★ Hauptaktion zuerst** (Spielgestalter 14.12.2026: „Der Spieler sollte nicht die Wahl bekommen, die "second Action" zu verschwenden, während die
+  normale Main-Action noch zur Verfügung steht. Diese wird by default IMMER als erste konsumiert."): `engine.hauptaktionZuerst(pi)` — Action Phase des
+  aktiven Spielers, Hauptaktion unbenutzt, keine Aktion läuft (`_actionsPlayedThisPhase`, Merker `_hauptaktionLaeuft` der Kreatur-Aktivierung), kein
+  Skill Test. Dann nimmt JEDE Aktion die Hauptaktion und ist bezahlt; die andere Quelle (Geber, Mission-Ladung, Berserk-Ladung, inhärente Freiheit,
+  „counts as an additional Action" unterwegs) bleibt unverbraucht. Umgesetzt in `doPlaySpell`/`doPlayCreature` (server.js) und für Effektwege in
+  `zusatzaktionVorbuchen` (Beleg mit `haupt`: zählt sofort hoch; `zusatzaktionFest` stempelt den Helden und schaltet die Phase über
+  `queuePostChainAction` nach; `zusatzaktionErstatten` nimmt zurück) — `performImmediateAction*`, `_castSpellImmediately`, `summonCreatureWithHooks`,
+  `meldeGussAlsAktion`/`meldeBeschwoerungAlsAktion` melden dann `isAdditional: false`. `zusatzaktionGesperrt` ist dann false (keine Zusatzaktion).
+  Karten mit Wahl „Special (Kosten, Zusatzaktion) / Normal" fragen nicht, wenn das Spiel die Hauptaktion nimmt: `engine.spielNimmtHauptaktion(pi, name)`
+  (`gs._hauptaktionsSpiel`). Ausnahmen: Nieht (`ohneMission`), Reaktionen im gegnerischen Zug, „place".
+* **★ „place" ist keine Aktion** (Spielgestalter 14.12.2026: „Nur Effekte, die ausdrücklich "place" sagen, gelten NICHT als verbrauchte Action."):
+  Effekt-Platzierungen (`actionPlaceCreature`, `placeFromPile` …) laufen ohnehin an allen Toren vorbei. Für ein HANDSPIEL, das ein Place ist, markiert
+  das Skript `inherentIstPlatzieren: true` (500 Piranhas) bzw. die gemeinsame `inherentAction`-Funktion `fn.platzieren = true` (Deepsea-Tauschplatz);
+  `engine.inherentPlatzieren(…)` wertet es aus. Dann: kein Zähler, kein Eintrag in der Aktionsfolge (`onAnyActionResolved` mit `platzieren: true`),
+  keine Mission-Ladung, keine Duigno-/Mission-Sperre (`cardHasInherentAction`), nicht „Hauptaktion zuerst". Neue Wege: `summonCreatureWithHooks(…,
+  { platzieren: true })`, `eligibleSummonZones(…, { platzieren: true })`, `meldeBeschwoerungAlsAktion(…, { platzieren: true })` (meldet nichts).
 * **Wächter:** `test/zusatzaktion-tore.test.js` (Engine-Prüfungen + statischer Scan der Kartenskripte mit kommentierter Ausnahmeliste).
 
 
@@ -27806,3 +27823,11 @@ Ausrüstung mit Heldenpreis: Skript-Hook `equipCostMultiplier(gs, pi, heroOwner,
 **„Once per turn effects … trigger a second time"** — Engine-Vertrag **`zweiterEquipLauf`** (Skript des TRÄGER-Helden): `doActivateEquipEffect` (server.js) ruft ihn NACH einem vollzogenen ersten Lauf (`resolved !== false`; Abbruch/Fizzle des Spielers = keine Verdopplung) mit `{ engine, pi, hero, heroIdx, brett, inst, script }`. Heinz prüft Form, Leben, `negated` und `inst.zone`, zeigt den Auftritt, sendet `play_heinz_overdrive` `{ to, ms }` (Server wartet `ANIM_MS` = `OVERDRIVE_MS` in `public/app-fx-101.jsx`) und ruft `script.onEquipEffect(ctx)` noch einmal mit `ctx.zweitesMal === true` — ohne zweite Einmal-pro-Zug-Sperre, ohne Aktion. Betrifft die per Klick aktivierten Ausrüstungs-Effekte (`equipEffect`: Pocket Catapult, Future Tech Potion Launcher, Fists …), nicht passive Hooks. Der zweite Lauf bleibt abbrechbar wie jede Zielwahl (kostet nichts, der erste bleibt verbraucht).
 
 **Animation** `public/app-fx-101.jsx` (`ppFx101Overdrive`, `ppFx101Boost`; Hero-Pixelgröße, Bayer-Dither, Palettenfarben): Klänge `ability_activate`, `elem_lightning`, `buff`, `debuff`.
+
+### Future Tech Laser Cannon — Neufassung (Klick-Schuss, „nur 1 kontrollieren")
+
+Neuer Text: Handpreis −20 je Kopie in der Ablage (`selfCostReduction`, unverändert), „Equip this card to a Hero you control", **einmal pro Zug 100 Schaden an ein beliebiges Ziel** und **nur 1 Kopie unter eigener Kontrolle**. Der frühere +100-ATK-Zuschlag samt `onPlay`/`onGameStart`/`onCardLeaveZone`-Buchung ist entfallen (die Karte steht nicht mehr in der Reihe der ATK-Equips).
+
+* Schuss = `equipEffect` + `onEquipEffect` (Vorbild Pocket Catapult): Klick, keine Aktion, Sperre `equip-effect:<inst.id>`, Abbruch der Zielwahl (`false`) gibt sie zurück; Ziele Helden/Creatures beider Seiten, Schadenstyp `artifact`. Mit Future Tech Mecha Pilot Heinz läuft er dank `zweiterEquipLauf` zweimal.
+* „Only 1 at a time" über `canPlayWithHero` (Kontrolle statt Brettseite): der Server wertet den Vertrag für Artefakte aus, die Handkopien sind ausgegraut, Effekt-Wege (Ausrüsten aus Deck/Ablage, Copy Device) fragen ihn ebenfalls.
+* Animation `app-fx-102` (Ereignis `play_laser_cannon_shot { from, to, ms }`): Aufladen 0–240 ms, Pixelstrahl bis 420 ms (Treffer: Server wartet `SCHUSS_TREFFER_MS = 420`, dann Schaden), Einschlag bis 680 ms (`SCHUSS_REST_MS = 260`). Klänge `ability_activate`, `laser`, `damage`.
