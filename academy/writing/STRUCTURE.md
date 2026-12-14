@@ -982,7 +982,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Vormittag / The Breakwater, rote Boje**
 
-- 09:00 [Every Creature in the Sea VII – Grass That Ducks](scenes/a1/d15/q_freddie_eels.md) `side` `skippable` — Rowan hält sich am Eisenring der roten Boje fest und sagt Freddie Schritt für Schritt den Anweg an, auf einem kleinen Raster: wo sie schwimmt, wann sie stillhält. Fällt sie oder ihr Schatten auf das Feld oder bewegt sie sich am Rand, verschwindet alles im Sand, und man wartet zwanzig Minuten. Um elf, mit dem Schatten von einer Länge nach Westen, im Bogen ans Feld und zweimal stillhalten: Hunderte Röhrenaale stehen um sie herum auf.
+- 09:00 [Every Creature in the Sea VII – Grass That Ducks](scenes/a1/d15/q_freddie_eels.md) `side` `skippable` — Rowan hält sich am Eisenring der roten Boje fest und sagt Freddie Schritt für Schritt den Anweg an, auf einem kleinen Raster: wo sie schwimmt, wann sie stillhält. Fällt sie oder ihr Schatten auf das Feld oder bewegt sie sich am Rand, verschwindet alles im Sand, und man wartet zwanzig Minuten. Um elf, mit dem Schatten von einer Länge nach Westen, im Bogen ans Feld und dort stillhalten: Hunderte Röhrenaale stehen um sie herum auf.
 ### Tag 15–22 (frei im Zeitraum)
 
 **Bewegung I „Closed“**

@@ -19,7 +19,8 @@ Mit Halvards Abschrift sucht Rowan in den Randnotizen das Muster: Wann, um wie v
 - Spuren (je einmal): Bess auf dem Net Green (ihr Vater, zwei Uhr nachts, die Nacht nach dem großen Sturm, „it waved“), Constance widerspricht („From the Mulligan.“; `bess_x_q_ghost`); Halvard (Randnotizen); Hob (rotes Licht um vier vor dem Point = seine Backbordlaterne; `hob_x_q_port_lamp`).
 - Option „About the ghost in the red scarf…“ (Stufe 2, ohne geplante Nacht). Ohne Liste oder ohne Halvards Randnotizen schickt Freddie Rowan zu ihm. Rätsel `STORY.blankpages.table`: elf Zeilen, Zeilen streichen, dann Wann/Uhrzeit/Ort wählen. Lösung: nach einem Sturm, zwei bis drei, Molenkopf.
 - Falsches Wann: Freddie widerlegt es aus der Tabelle (nur Gesprächszeit). Richtiges Wann: Sturm über `STORY.weather.book` 2–8 Tage voraus (14–21 Uhr Sturm, danach klar bis 7 Uhr; nie an Sperr- oder Trockentagen; OPEN O-207); Nacht = Sturmtag + 1, Kalendereintrag. Uhrzeit und Ort werden übernommen, auch falsch.
-- Nach einer verpassten oder leeren Nacht bucht „The next storm, then.“ neu (q_freddie_rebook), mit derselben Zeit und demselben Ort, oder Rowan sieht erst noch einmal in die Liste.
+- Nach einer verpassten oder leeren Nacht bucht „The next storm, then.“ neu (q_freddie_rebook), mit derselben Zeit und demselben Ort, oder Rowan sieht erst noch einmal in die Liste. War Rowan nicht da, erzählt Freddie zuerst einmal von der Nacht allein.
+- Der Sturmtag meidet Tage mit einem festen Termin am Nachmittag/Abend (weather.js hielte dessen Fenster trocken, der angekündigte Sturm käme nicht).
 - Freddie: nachts geht sie nicht ins Wasser, Sunnys Regel.
 
 ## Ton
@@ -31,9 +32,9 @@ Ein Tisch, eine Liste, Freddie liest kopfüber; Knobeln als Spiel („It's like 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~390 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_freddie_table` — 71-q-freddie.js:444 · ~326 Wörter
-- `q_freddie_rebook` — 71-q-freddie.js:485 · ~64 Wörter
+**Code-Szenen** (2, zusammen ~436 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_freddie_table` — 71-q-freddie.js:469 · ~326 Wörter
+- `q_freddie_rebook` — 71-q-freddie.js:510 · ~110 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_freddie_post_placement` in Freetime freddie
@@ -73,9 +74,10 @@ Ein Tisch, eine Liste, Freddie liest kopfüber; Knobeln als Spiel („It's like 
 - set q_freddie_nt — wenn nicht !f(s) › wenn nicht !f(s) › wenn nicht !LAST(s, "table") › wenn nicht ANSWER(s).when === "storm" › … (`q_freddie_table`)
 - weather_book  — wenn nicht !f(s) › wenn nicht !f(s) › wenn nicht !LAST(s, "table") › wenn nicht ANSWER(s).when === "storm" › … (`q_freddie_table`)
 - Affection freddie +1 (Worked out when the ghost comes) — wenn nicht !f(s) › wenn nicht !f(s) › wenn nicht !LAST(s, "table") › wenn nicht ANSWER(s).when === "storm" › … (`q_freddie_table`)
+- set q_freddie_nsorry (`q_freddie_rebook`)
 - weather_book  (`q_freddie_rebook`)
 
-**Figuren (Anzahl Redezeilen):** freddie (15)
+**Figuren (Anzahl Redezeilen):** freddie (16)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

@@ -60,8 +60,9 @@
     metal_detector: { name: "Metal Detector", kind: 'tool', shop: "Hob Penhallow's tackle shop", use: "Beeps over buried coins and finds on the beaches.",
       text: "A secondhand detector with a cracked dial and a hopeful beep. It loves bottle caps most of all.",
       px: ["................", "............4kK.", "...........43kkK", "..........3YK4K.", ".........3YK....", "........3YK4444K", ".......3YKyWXW2K", "......3YK.41yW2K", ".....31K..4X3y3K", "....3YK...KKKKKK", "...3YK..........", ".kk4Y44kkK......", "kEjEkkEEg6K.....", "KgEGGGgg66K.....", ".KKKKKKKKK......", "................"] },
-    island_map: { name: "Island Map", kind: 'paper', shop: "Hesper Quigley's stationery", use: "Unlocks the minimap.",
-      text: "A folding map of Caldera Key, hand-tinted, with the volcano in the middle and sea serpents in the margins.",
+    // Hespers „proper one“ (Quest „Every Creature in the Sea“, 71-q-freddie.js: Kreuzpeilung); keine Minikarte dahinter
+    island_map: { name: "Island Map", kind: 'paper', shop: "Hesper Quigley's stationery", use: "The only honest chart of the island and its approaches. Good for taking bearings.",
+      text: "Hesper Quigley's survey sheet of Caldera Key, on heavy rag paper that won't stretch when it's damp. Every rock is where the rock is and every steeple is where the steeple is. No sea serpents.",
       px: ["................", ".BFBFBFBFBFBFBK.", "zAIIDIDUDIDDDDAK", "zFIDIDDUAAADDDFK", "zADIDDAFNNLADDAK", "zFDIDANdbbTNADFK", "zAIUDATzXobTADAK", "zFDIDATdbzbdAUFK", "zAIDDATdTddAUDAK", "zFIDUDAFdTAUDUFK", "zADuDUuFAAUDUDAK", "zFuDuuDuUDUUDUFK", "zADUDUD8UDUU8UAK", "zBAFAFAFAFAFAFBK", ".KKKKKKKKKKKKKK.", "................"] },
     film_camera: { name: "Film Camera", kind: 'tool', shop: "Greta Holm's photo studio", use: "Take photos of people, birds and places; needs film.",
       text: "A heavy rangefinder camera with a leather strap. The shutter goes clack, which is half the fun.",

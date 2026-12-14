@@ -19,9 +19,10 @@
 //     das Sandfeld 3 × 3). Rowan legt Freddies Weg fest (Kachel für Kachel ab der Boje, „Hold still“ als Halt), dann „Go“.
 //     Regeln (GRID.run, rein): Die Sonne steht vormittags im Osten, Freddies Schatten fällt nach Westen, 9 Uhr drei Kacheln lang,
 //     10 Uhr zwei, 11 Uhr eine. Die Aale ducken sich, sobald Freddie oder ihr Schatten das Feld berührt oder sie sich bewegt, während
-//     sie schon am Feldrand (orthogonal angrenzend) ist. Zweimal stillhalten am Feldrand ohne Schatten auf dem Feld: gesehen.
+//     sie schon am Feldrand (orthogonal angrenzend) ist. Am Feldrand ohne Schatten auf dem Feld stillhalten: gesehen. Endet der Weg
+//     am Feldrand ohne „Hold still“, kommt sie zum Melden hoch (why "nohold", eigene Rückmeldung: die Köpfe kamen gerade hoch).
 //     Ein Versuch kostet 20 Minuten (rechnet die Szene). Lösbar nur um elf (die Lücke liegt in der Feldzeile) und nur um das Feld
-//     herum (Nord- oder Südseite, oder Westseite). Ergebnis: { ok, why: "over"|"shadow"|"moved"|"far"|null, steps, at }.
+//     herum (Nord- oder Südseite, oder Westseite). Ergebnis: { ok, why: "over"|"shadow"|"moved"|"nohold"|"far"|null, steps, at }.
 //     Alle drei Regeln liegen rein vor (CHART, TABLE, GRID), damit Prüfungen ohne Browser sie nachrechnen können.
 // Grafik/Ton (CLAUDE.md): Leinwand in Palettenfarben, Rasterzelle = Heldenpixel der Karte (wie TR.stampAnim, 96-travel.js), Rahmen aus
 // harten box-shadow-Ringen, Dithering statt Alpha, Blinken per Takt. Klänge: Bleistift (shuffle), Radieren (discard), Kreuz (placement),
@@ -93,7 +94,7 @@
 
   // ═══════════════ Seite 3: das Raster ═══════════════
   const GRID = {
-    W: 10, H: 7, START: [9, 3], BUOY: [9, 3],
+    W: 10, H: 7, START: [9, 3], BUOY: [9, 3], HOLDS: 1,
     FIELD: (x, y) => x >= 3 && x <= 5 && y >= 2 && y <= 4,
     REEF: (x, y) => x === 8 && y !== 3,
     LEN: (h) => h < 10 ? 3 : h < 11 ? 2 : 1,                                    // Schattenlänge nach Westen, in Kacheln
@@ -106,7 +107,7 @@
       for (const p of (path || [])) {
         if (p === "hold") {
           if (!GRID.edge(x, y)) continue;
-          holds++; if (holds >= 2) return { ok: true, why: null, steps, at: [x, y] };
+          holds++; if (holds >= GRID.HOLDS) return { ok: true, why: null, steps, at: [x, y] };
           continue;
         }
         if (GRID.edge(x, y)) return { ok: false, why: "moved", steps, at: [x, y] };
@@ -114,7 +115,7 @@
         if (GRID.FIELD(x, y)) return { ok: false, why: "over", steps, at: [x, y] };
         if (scared()) return { ok: false, why: "shadow", steps, at: [x, y] };
       }
-      return { ok: false, why: "far", steps, at: [x, y] };
+      return { ok: false, why: GRID.edge(x, y) ? "nohold" : "far", steps, at: [x, y] };
     }
   };
 
@@ -347,7 +348,7 @@
         const seq = []; let [x, y] = GRID.START, n = 0;
         for (const q of st.path) {
           if (n >= r.steps && (r.why === "over" || r.why === "shadow")) break;
-          if (q === "hold") { seq.push({ hold: true, x, y }); if (r.ok && seq.filter(z => z.hold && GRID.edge(z.x, z.y)).length >= 2) break; continue; }
+          if (q === "hold") { seq.push({ hold: true, x, y }); if (r.ok && seq.filter(z => z.hold && GRID.edge(z.x, z.y)).length >= GRID.HOLDS) break; continue; }
           if (r.why === "moved" && n >= r.steps) { seq.push({ x0: x, y0: y, x: q[0], y: q[1] }); break; }
           seq.push({ x0: x, y0: y, x: q[0], y: q[1] }); x = q[0]; y = q[1]; n++;
         }
@@ -363,7 +364,7 @@
           k++; fx = z.x0 * T8 + Math.round((z.x - z.x0) * T8 * Math.min(1, k / 8)); fy = z.y0 * T8 + Math.round((z.y - z.y0) * T8 * Math.min(1, k / 8));
           if (k === 1) snd("elem_water", 0.12, 1.6);
           draw(fx, fy, eel, f);
-          if (k >= 8) { k = 0; i++; if (i === seq.length && !r.ok && r.why !== "far") { duck = 0; snd("negate", 0.35, 0.8); } }
+          if (k >= 8) { k = 0; i++; if (i === seq.length && !r.ok && r.why !== "far" && r.why !== "nohold") { duck = 0; snd("negate", 0.35, 0.8); } }
           return requestAnimationFrame(loop);
         };
         const done = () => {
@@ -371,6 +372,7 @@
             : r.why === "shadow" ? "Her shadow went over the sand, and the whole field went down into it at once."
             : r.why === "over" ? "She swam straight over them. The field is bare sand."
             : r.why === "moved" ? "She was right at the edge and moved, and the field went down like a breath going out."
+            : r.why === "nohold" ? "She got right to the edge, and a few thin heads were just coming up out of the sand. Then she came back to tell you, because you never told her to stop."
             : "She never got close enough to see anything. She comes back up, shaking her head.";
           F.info(line);
           F.bar.innerHTML = ""; F.btn("Back to the buoy", () => finish(r));

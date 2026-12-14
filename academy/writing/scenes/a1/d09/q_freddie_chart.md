@@ -31,7 +31,7 @@ Knobelei mit Freddie als begeistertem Publikum („THERE?“).
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~184 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_freddie_chart` — 71-q-freddie.js:350 · ~184 Wörter
+- `q_freddie_chart` — 71-q-freddie.js:363 · ~184 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_freddie_post_placement` in Freetime freddie

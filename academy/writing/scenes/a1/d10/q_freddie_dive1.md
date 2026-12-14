@@ -17,9 +17,10 @@ status: neu
 Am ruhigen Morgen setzt Freddie Rowan ihre Ersatzmaske auf; Rowan hält sich an ihrer orangen Schwimmboje fest und sieht hinunter, Freddie taucht. Ist das Kreuz falsch: Sand, ein beleidigter Lippfisch, „Well swum“. Ist es richtig: ein Kreis so breit wie ein Wagenrad mit Speichen und Spitzenrand, und in der Mitte ein kleiner weißgefleckter Kugelfisch, der ihn baut.
 
 ## Festgelegt
+- „When are we diving?“ sagt an einem Vortag eines Sperrtags „Not tomorrow, though. There's a thing on tomorrow.“ statt der Wettervorhersage.
 - Freddie taucht nur bei ruhiger See und Tageslicht; Rowan bleibt an der Oberfläche (OPEN O-204). Bei unruhiger See kommt Rowan einmal am Tag zum Molenkopf und denkt nur „No Freddie“ (q_freddie_rough).
 - Falsch: `q_freddie_miss1` +1, Notiz `miss1`, neu ansagen; +1. Danach werden neue Spuren erreichbar (Hob, beim zweiten Mal Halvard).
-- Richtig: Weißfleck-Kugelfisch ins Fischbuch (`STORY.fishbook.see`, „seen on Day N“; OPEN O-208), Zeichnung auf Seite 1 („IT'S A FISH. IT'S AN ARCHITECT.“), Stufe 2, +3. Fakt `freddie_x_q_doily`. Freddie schickt Rowan zu Bess auf dem Net Green.
+- Richtig: Weißfleck-Kugelfisch ins Fischbuch (`STORY.fishbook.see`, „seen on Day N“; OPEN O-208), Zeichnung auf Seite 1 („IT'S A FISH. IT'S AN ARCHITECT.“; Kartentext „BUILDS SOMETHING SO GOOD THAT SOMEBODY COMES. THEN LEAVES.“), Stufe 2, +3. Fakt `freddie_x_q_doily`. Freddie schickt Rowan zu Bess auf dem Net Green.
 - Die rote Boje liegt jetzt sichtbar vor dem Molenkopf auf der Karte (Atlas „buoy“).
 
 ## Ton
@@ -31,9 +32,9 @@ Still unter Wasser, laut darüber. Der Fund ist ein Staunen, keine Pointe.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~548 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_freddie_dive1` — 71-q-freddie.js:383 · ~523 Wörter
-- `q_freddie_rough` — 71-q-freddie.js:421 · ~25 Wörter
+**Code-Szenen** (2, zusammen ~569 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_freddie_dive1` — 71-q-freddie.js:396 · ~544 Wörter
+- `q_freddie_rough` — 71-q-freddie.js:434 · ~25 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_freddie_rough` → `q_freddie_rough` 07:00–08:30, wiederholbar

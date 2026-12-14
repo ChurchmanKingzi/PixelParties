@@ -24,7 +24,7 @@
 //       geschwommen, auf die rote Boje zu, den Leuchtturm „right on top of it“.
 //     Halvard (NEU: Lookout Terrace am Cliff Walk 07:00–12:00 während der Quest): Eintrag der Gwennol in seiner Schiffsliste (Uhrturm der
 //       Academy in Linie mit dem Musikpavillon), erklärt Peilen mit Deckpeilungen; gibt Rowan eine Abschrift (Gegenstand
-//       „Halvard's Ship List“).
+//       „Halvard's Ship List“; war Rowan auf Seite 1 nicht bei ihm, gibt er sie auf Seite 2, q_freddie_hal_gave2).
 //     Hesper (Main Street): verkauft die Inselkarte (Gegenstand „Island Map“, 6 SC, Laden-Option, OPEN O-205).
 //     Ansagen (Option bei Freddie „About the Mermaid's Doily…“): Kreuzpeilung auf Hespers Karte (STORY.blankpages.chart). Danach taucht
 //     Freddie am nächsten ruhigen Morgen (07:00 klar oder bewölkt, keine Nässe/Sturm/Nebel seit dem Vorabend 18 Uhr) 07:00–08:30 am
@@ -37,16 +37,19 @@
 //     widerlegt es mit einer Zeile (nur Gesprächszeit). WHEN richtig: Halvards Barometer kündigt einen Sturm an; gebucht über
 //     STORY.weather.book (Sturmtag D = 2–8 Tage voraus, nicht an Sperr- oder Trocken-Tagen, 14–21 Uhr Sturm, danach klar bis 7 Uhr).
 //     Kalendereintrag. In der Nacht D→D+1 klopft Freddie an Rowans Fensterladen (Haken in sleep, 45-days.js; Vorbild 71-q-dmitri.js),
-//     zur gewählten Zeit an den gewählten Ort; wach unterwegs: dasselbe als Ereignis am Ort. Freddie geht nachts NICHT ins Wasser
-//     (Sunnys Regel); man sieht vom Molenkopf mit der Laterne. Richtig (zwei bis drei, Molenkopf): Oktopus, Stufe 3. Falsch: leer (am
-//     Point um vier: Hobs Licht), „well swum“, neu buchen. Verpasst (nie eingeschlafen, nicht am Ort): Freddie war allein und sah nichts
-//     (q_freddie_nmiss), Option „The next storm, then.“ bucht neu.
+//     zur gewählten Zeit an den gewählten Ort; wach unterwegs: dasselbe als Ereignis am Ort (praktisch selten: pp_late_sleep schickt ab
+//     Mitternacht ins Bett, dann klopft sie). Freddie geht nachts NICHT ins Wasser (Sunnys Regel); man sieht vom Molenkopf mit der Laterne.
+//     Ein gebuchter Sturm meidet Tage mit festem Termin (weather.js hält deren Fenster trocken, FIXED_DRY). Richtig (zwei bis drei,
+//     Molenkopf): Oktopus, Stufe 3. Falsch: leer (am Point um vier, nicht sonntags: Hobs Licht), „well swum“, neu buchen. Verpasst
+//     (Rowan schlief nicht in Bungalow 7, z. B. bei Freya; NIGHT_PAST bzw. earlyWake): Option „The next storm, then.“, dort erzählt
+//     Freddie einmal, dass sie allein saß (q_freddie_nsorry), und bucht neu.
 //   SEITE 3 „Grass That Ducks“ (Röhrenaale). Spuren: Senna (das „Gras“ hinter der einzigen Lücke im Riff bei der Boje duckt sich jeden
 //     Morgen), Maud (Seeschwalben tauchen dort nur vormittags, nicht vor der Neun-Uhr-Glocke, nie nach Mittag), Hob (Schatten = Möwe),
 //     Halvard (Schattenlänge je Stunde). Ansagen (Option „About the grass that ducks…“): Uhrzeit (zwanzig vor sieben und nach dem
 //     Mittag widerlegt Freddie sofort; neun, zehn oder elf → ab dem nächsten erlaubten Tag ab dieser Stunde bis zwölf am Molenkopf).
-//     Vor Ort (q_freddie_eels) das Raster (STORY.blankpages.grid): je Versuch 20 Minuten; lösbar nur um elf und um das Feld herum.
-//     Nach zwölf: morgen wieder. Gefunden: Aale, Stufe 4, Freddie sagt (nebenbei, ohne zu bitten), dass sie morgen um zwanzig vor sieben
+//     Vor Ort (q_freddie_eels) das Raster (STORY.blankpages.grid): je Versuch 20 Minuten (samt Warten); lösbar nur um elf und um das
+//     Feld herum, am Rand einmal „Hold still“ (ohne Halt eigene Rückmeldung „nohold“). Ab zwölf: am nächsten erlaubten Tag wieder
+//     (EEL_NEXT, Kalender). Fragt Rowan bei Freddie erneut, erinnert sie an die Verabredung (oder daran, dass er nicht kam). Gefunden: Aale, Stufe 4, Freddie sagt (nebenbei, ohne zu bitten), dass sie morgen um zwanzig vor sieben
 //     zur Boje schwimmt, dort alle drei fertig zeichnet und gegen halb acht herauskommt.
 //   SCHLUSS q_freddie_beach (Commons-Strand, 07:20–08:05 am nächsten Tag ohne Sperre und ohne Regen/Sturm/Nebel um 06:40 und 07:30
 //     laut Wetterplan, BEACH_DAY; Kalender): Rowan wartet, als sie herauskommt. Sie wird still.
@@ -61,7 +64,9 @@
 // TERMINE UND VERFALL: Kein fester Termin außer der Nacht und dem Strandmorgen. 14 Tage ohne Fortschritt (Stufe, Notiz, Plan, Versuch)
 //   → still QUEST.fail, Flag q_freddie_lapsed, das Skizzenbuch geht zurück; einmal die Option „Your sketchbook…“ (Vorbild 71-q-ed.js).
 //   Sperrtage über NEXT_OK. Der Strandmorgen verfällt nicht (Ersatz am Morgen danach).
-// STIMMUNG (talkMood): keine Phase, in der Freddie anders gestimmt wäre (falsche Vermutungen nimmt sie sportlich); bewusst ohne Eintrag.
+// STIMMUNG (talkMood): keine Phase, in der Freddie anders gestimmt wäre (falsche Vermutungen nimmt sie sportlich; die allein verbrachte
+//   Nacht erzählt sie in q_freddie_rebook, ohne Groll); bewusst ohne Eintrag. Ihre Alltagszeile über die leeren Seiten (93-talk-g2.js)
+//   läuft nur vor dem Start.
 //
 // GELESEN: met_freddie, met_hob, met_odhran, met_bess, met_maud, met_hesper, met_senna, met_halvard, <id>_hollowed, memories_back_<id>,
 //   freddie_held_jacket (FR_NAME), tf_together, freddie_jumped; Gegenstand „Island Map“ (sprites-items.js); STORY.weather.at/book;
@@ -69,7 +74,8 @@
 // NEUE FLAGS: q_freddie_lapsed, q_freddie_lapsed_told, q_freddie_after_told, q_freddie_map_hesper, q_freddie_nmiss, q_freddie_waited,
 //   q_freddie_left_done; Vars q_freddie_d0, q_freddie_dive (geplanter Tauchgang Seite 1: 1), q_freddie_dday, q_freddie_dok, q_freddie_miss1,
 //   q_freddie_wxday, q_freddie_sday/nday/nt/nw/nok/nseen/nmissd (Nacht), q_freddie_miss2, q_freddie_eh/eday/etry/etday/eleft (Seite 3),
-//   q_freddie_fday (Strandmorgen), q_freddie_end (beach|left), q_freddie_sig/sigday, q_freddie_lapsed (Stufe), q_freddie_hal/sen (Gesprächsrunde).
+//   q_freddie_fday (Strandmorgen), q_freddie_end (beach|left), q_freddie_sig/sigday, q_freddie_lapsed (Stufe), q_freddie_hal (Gesprächsrunde),
+//   q_freddie_hal_gave2, q_freddie_nsorry, q_freddie_p1day/p2day, q_freddie_fdone.
 // NEUE FAKTEN: data/knowledge/k82-q-freddie.json. NEUE GEGENSTÄNDE: „Freddie's Sketchbook“, „Halvard's Ship List“, „Freddie's Drawing“
 //   (sprites-items.js); drei Fische (sprites-trinkets.js, story: true). NEU AUF DER KARTE: die rote Boje vor dem Molenkopf (Atlas „buoy“).
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -187,7 +193,7 @@ scene("q_freddie_start", {
     FR(`"*The Mermaid's Doily*. That's Hob, at the harbor. Lace on the sea floor, bigger than a table. Mermaids knit it, he says. He also says a kraken apologized to him."`),
     FR(`"*A Ghost in a Red Scarf*. Bess Kalloway's dad saw it, in the water, at night. It waved at him. I'd like to be waved at."`),
     FR(`"*Grass That Ducks*. The stopwatch lady who swims to the red buoy says there's grass out there that ducks when she swims at it. So I swam out after lunch and looked. Sand." She shuts her eyes. "Just sand."`),
-    FR(`"If I knew where, I'd already be in. I always know where. That's the whole problem. I'm good at the swimming bit and rubbish at the asking bit."`),
+    FR(`"If I knew where, I'd already be in. I always know where. That's the whole problem. I'm good at the swimming bit and hopeless at the asking bit."`),
     FR(`"FACT: a parrotfish sleeps in a bubble of its own snot. Every single night. I found that out by asking. I want it to be like that again."`),
     { choice: [
       OPT(`"Lend me the book. I'll do the asking."`, [
@@ -285,7 +291,8 @@ scene("q_freddie_halvard", {
     // Seite 1: die Gwennol, Peilen
     { label: "p1" },
     { choice: [
-      OPT(`"Hob says you write down everything that floats. Have you ever written down white rings on the sea floor?"`, []),
+      OPT(`"Hob says you write down everything that floats. Have you ever written down white rings on the sea floor?"`, [], { when: NOTED("hob1") }),
+      OPT(`"Do you ever write down anything that isn't a ship? White rings on the sea floor, say?"`, [], { when: NOT(NOTED("hob1")) }),
       OPT(`"Do your lists have anything about a 'mermaid's doily'?"`, [HA(`"Mermaids, no. I do not write down mermaids. Hob tells me about them every winter and I do not write them down."`)])
     ] },
     N("He doesn't answer. He takes the elastic band off the tally book, turns back through years of ships, and stops at a page with a thumb on it, as if he always knew where it was."),
@@ -320,8 +327,14 @@ scene("q_freddie_halvard", {
       OPT(`"Have you ever seen anything red in the water? At night?"`, [])
     ] },
     HA(`"Kalloway." He nods once. "Yes. He came up the Terraces at three in the morning and knocked on my door to tell me. I wrote it down. Then I went back to bed. Then I did not sleep."`),
-    HA(`"Turn the copy over. The margins."`),
-    N("On the back of the pages he gave you, beside the ships, in smaller pencil: dates, times, weather. And here and there, boxed: RED IN THE WATER."),
+    // ohne Abschrift (Seite 1 ohne Halvard gelöst): er gibt sie jetzt, sonst hinge Seite 2 fest (Var q_freddie_hal_gave2)
+    SET("q_freddie_hal_gave2", (s) => HAS(LIST)(s) ? 0 : 1),
+    HA(`"Turn the copy over. The margins."`, { when: (s) => !V(s, "q_freddie_hal_gave2") }),
+    N("On the back of the pages he gave you, beside the ships, in smaller pencil: dates, times, weather. And here and there, boxed: RED IN THE WATER.", { when: (s) => !V(s, "q_freddie_hal_gave2") }),
+    N("He takes the elastic band off the tally book, tears a page out of the back, which plainly hurts him, and starts copying in square capitals. It turns into a good many pages, folded into a packet.", { when: (s) => !!V(s, "q_freddie_hal_gave2") }),
+    HA(`"A fair copy. I keep two of everything. One is for lending. Look at the margins."`, { when: (s) => !!V(s, "q_freddie_hal_gave2") }),
+    { when: (s) => !!V(s, "q_freddie_hal_gave2"), item: LIST },
+    N("Beside the ships, in smaller pencil: dates, times, weather. And here and there, boxed: RED IN THE WATER.", { when: (s) => !!V(s, "q_freddie_hal_gave2") }),
     HA(`"I sleep badly. I watch from my window on the Terraces: the breakwater, the Point, the harbor. Thirty years. When I do not sleep, I write down the weather, and anything that is not weather."`),
     HA(`"Some of those boxes are a ghost, and some are not. I have never sorted them. Sorting is not counting. Counting I do."`),
     NOTE_("halv_red"), HAL_ROUND("p2"), LEARN("halvard_x_q_red"),
@@ -406,7 +419,7 @@ scene("q_freddie_dive1", {
     N("Freddie comes up beside you so fast she nearly takes the float with her. She spits out her snorkel."),
     FR(`"IT'S A FISH." Then, because she can't help it: "It's an architect. It's a fish that's an architect. It does that on purpose, Rowan, it's building it."`),
     FR(`"FACT: it makes it to get somebody to come. And somebody comes. And then it leaves." She looks at the circle for a while. "That's very good card text."`),
-    N("She hangs off the float and draws it on her arm with the fat pencil, six lines, because the book is in your pocket on the steps. Back on the breakwater she copies it onto the page. THE MERMAID'S DOILY. Underneath, in capitals: IT'S A FISH. IT'S AN ARCHITECT."),
+    N("She hangs off the float and draws it on her arm with the fat pencil, six lines, because the book is in your pocket on the steps. Back on the breakwater she copies it onto the page. THE MERMAID'S DOILY. Underneath, in capitals: IT'S A FISH. IT'S AN ARCHITECT. And in the text box, because she has decided what it does: BUILDS SOMETHING SO GOOD THAT SOMEBODY COMES. THEN LEAVES."),
     SEE("fish_whitespot_puffer"), DRAW(1),
     QUEST.stage(ID, 2), SET("q_freddie_dive", 0), SET("q_freddie_p1day", (s) => s.day),
     AFF(ID, 3, "Found the Mermaid's Doily"),
@@ -426,12 +439,24 @@ scene("q_freddie_rough", {
 });
 
 // ═══════════════ Seite 2: die Liste bei Freddie ═══════════════
+// Ein Termin mit festem Tag hält in weather.js sein Fenster trocken (ab einer Stunde vorher) und gewinnt gegen die Buchung: solche Tage
+// meiden, sonst kündigt Halvard einen Sturm an, der nicht kommt.
+const HM = (t) => { const m = /^(\d+):(\d+)$/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : null; };
+const FIXED_DRY = (s, d) => (W.events || []).some(e => { try { if (!e || e.from == null) return false;
+  const ed = typeof e.day === "function" ? e.day(s) : e.day; if (ed !== d) return false;
+  const a = HM(e.from), b = e.to ? HM(e.to) : a + 120; return a != null && a - 60 < MIN(21) && b > MIN(14); } catch (x) { return false; } });
 const STORM_DAY = (s) => {
+  for (let d = s.day + 2; d <= s.day + 8; d++) if (!BLOCK.has(d) && !BLOCK.has(d + 1) && !NOSTORM.has(d) && !FIXED_DRY(s, d)) return d;
   for (let d = s.day + 2; d <= s.day + 8; d++) if (!BLOCK.has(d) && !BLOCK.has(d + 1) && !NOSTORM.has(d)) return d;
-  return s.day + 2;
+  return NEXT_OK(s.day + 2);
 };
-const NIGHT_PLAN = (s) => !!V(s, "q_freddie_nday");
 const TIME_OF = { one: MIN(1), two: MIN(2), four: MIN(4) };
+// die verabredete Nacht ist vorbei, ohne dass sie lief (Rowan schlief anderswo, z. B. bei Freya; earlyWake merkt es erst beim nächsten sleep)
+const NIGHT_PAST = (s) => { const n = V(s, "q_freddie_nday"); if (!n || V(s, "q_freddie_nseen") === n) return false;
+  return s.day > n || (s.day === n && s.minutes < MIN(12) && s.minutes >= (TIME_OF[V(s, "q_freddie_nt") || "two"] || MIN(2)) + 30); };
+const NIGHT_PLAN = (s) => !!V(s, "q_freddie_nday") && !NIGHT_PAST(s);
+// Rowan war nicht da: Freddie saß allein (einmal je verpasster Nacht erzählt, Var q_freddie_nsorry)
+const ALONE = (s) => NIGHT_PAST(s) || (!!V(s, "q_freddie_nmissd") && V(s, "q_freddie_nmissd") !== V(s, "q_freddie_nsorry"));
 const TIME_WORDS = { one: "one o'clock", two: "two o'clock", four: "four o'clock" };
 const PLACE_WORDS = { mole: "the end of the breakwater", point: "the Point", harbor: "the harbor steps" };
 const BOOK_STORM = { run: (s) => {
@@ -484,6 +509,8 @@ scene("q_freddie_table", {
 // nach einer verpassten oder leeren Nacht: neu buchen, ohne die Liste neu zu lesen
 scene("q_freddie_rebook", {
   steps: [
+    FR(`"I sat on the steps with the lantern till the oil ran out. Just me and the sea." She shrugs, which takes her whole body. "It was quite nice, apart from the bit where it was only me. Nothing came. Maybe it doesn't come for one."`, { when: ALONE }),
+    SET("q_freddie_nsorry", (s) => V(s, "q_freddie_nmissd") || V(s, "q_freddie_nday") || 0),
     FR(`"The next storm, then. Same time, same place?"`),
     { choice: [
       OPT(`"Same time, same place."`, [], { goto: "book" }),
@@ -492,7 +519,7 @@ scene("q_freddie_rebook", {
     { label: "book" },
     BOOK_STORM,
     FR((s) => `"Halvard says ${DAYNAME(V(s, "q_freddie_sday"))}. He's never wrong about weather. He's only wrong about the coin telescope, and he says that's the telescope's fault."`),
-    FR((s) => `"I'll knock, the night after. ${DAYNAME(V(s, "q_freddie_nday"))}, early. Bring a jumper."`),
+    FR((s) => `"I'll knock, the night after. ${DAYNAME(V(s, "q_freddie_nday"))}, early. Bring a sweater."`),
     { talk: true, time: 2 },
     { label: "out" }
   ]
@@ -507,14 +534,15 @@ scene("q_freddie_night", {
     { when: (s) => !!V(s, "sleep_wake"), jump: "knock" },
     // wach unterwegs: Freddie ist schon da
     { show: "freddie" },
-    N("Freddie is already there, sitting on the cold stone with a lantern between her knees and a jumper three sizes too big pulled down over them."),
+    N("Freddie is already there, sitting on the cold stone with a lantern between her knees and a sweater three sizes too big pulled down over them."),
     FR(`"You came! I was going to knock. I've been practicing my knock on the lantern."`),
     { jump: "watch" },
     { label: "knock" },
     { bg: "commons_room" },
     { fx: "fadein", ms: 600 },
     N("Tap. Tap-tap. On the shutter, right by your ear."),
-    N("Through the slats there's a lantern, and behind the lantern there's Freddie, in a jumper three sizes too big and her goggles on her forehead for no reason at all."),
+    { show: "freddie" },
+    N("Through the slats there's a lantern, and behind the lantern there's Freddie, in a sweater three sizes too big and her goggles on her forehead for no reason at all."),
     FR(`"It's time," she whispers, which for Freddie is about normal speaking volume. "Don't wake anybody. They'd all want to come, and then it's a party, and ghosts hate parties."`),
     N("You find your shoes in the dark. Across the room, somebody turns over in their sleep and goes quiet again."),
     { when: (s) => NW(s) === "mole", bg: "commons_shore" },
@@ -524,7 +552,7 @@ scene("q_freddie_night", {
     N((s) => `The storm has blown itself out and left the sky scrubbed. You go down to ${PLACE_WORDS[NW(s)]} with the lantern swinging between you and the sea flat and black and breathing.`),
     { label: "watch" },
     { when: (s) => V(s, "q_freddie_nok") === 1, jump: "found" },
-    { when: (s) => NW(s) === "point" && NT(s) === "four", jump: "lamp" },
+    { when: (s) => NW(s) === "point" && NT(s) === "four" && DAYNAME(s.day) !== "Sunday", jump: "lamp" },   // Hob fährt sonntags nicht raus
     // leer
     N("You sit on the cold stone and hold the lantern out over the water. Freddie lies on her front with her chin on her hands and watches the edge of the light."),
     N("An hour of it. The water does nothing but be water. Once a fish jumps, and Freddie sits up so fast she nearly takes the lantern into the sea."),
@@ -554,7 +582,7 @@ scene("q_freddie_night", {
     FR(`"She waved," Freddie whispers. "Rowan. She WAVED."`),
     N("Then the scarf folds back on itself, and the red goes down into the black, and there's only sand at the bottom of the green room, and the lantern humming."),
     FR(`"FACT: I don't know any facts about that. I don't know a single fact." She is laughing and crying at the same time and doesn't seem to mind which. "That's the first time that's ever happened to me."`),
-    N("She draws it by lantern light on the step, with you holding the lantern and her tongue between her teeth. A GHOST IN A RED SCARF. Underneath: SHE WAVED. DEFINITE."),
+    N("She draws it by lantern light on the step, with you holding the lantern and her tongue between her teeth. A GHOST IN A RED SCARF. Underneath: SHE WAVED. DEFINITE. The text box she leaves empty for a long time, pencil hovering. Then, very small: WAVES."),
     SEE("fish_blanket_octopus"), DRAW(2),
     QUEST.stage(ID, 3), SET("q_freddie_nday", null), SET("q_freddie_p2day", (s) => s.day),
     AFF(ID, 3, "Saw the ghost in the red scarf"),
@@ -577,9 +605,17 @@ scene("q_freddie_night", {
 // ═══════════════ Seite 3: die Uhrzeit bei Freddie ═══════════════
 const EEL_PLAN = (s) => !!V(s, "q_freddie_eh");
 const PLAN_EELS = (h) => [SET("q_freddie_eh", h), SET("q_freddie_eday", (s) => NEXT_OK(s.day + 1)), SET("q_freddie_etry", 0)];
+const HOURW = ["", "", "", "", "", "", "", "", "", "nine", "ten", "eleven"];
+// der nächste Tag, an dem Freddie am Molenkopf wartet (heute schon gegangen oder Sperrtag: der nächste erlaubte)
+const EEL_NEXT = (s) => { let d = Math.max(V(s, "q_freddie_eday") || s.day, s.day); if (V(s, "q_freddie_eleft") === d) d++; return NEXT_OK(d); };
+const DAYWORD = (s, d) => d === s.day ? "today" : d === s.day + 1 ? "tomorrow" : "on " + DAYNAME(d);
 scene("q_freddie_when", {
   steps: [
-    FR(`"The grass! When do we go?"`),
+    FR(`"The grass! When do we go?"`, { when: NOT(EEL_PLAN) }),
+    FR((s) => `"I've been on that step every morning from ${HOURW[V(s, "q_freddie_eh")]}. The grass was there. You weren't." Not cross; she says it like the weather. "Same time, or a different one?"`,
+      { when: (s) => EEL_PLAN(s) && !V(s, "q_freddie_etday") && s.day > (V(s, "q_freddie_eday") || 999) }),
+    FR((s) => `"We said ${HOURW[V(s, "q_freddie_eh")]}. Do you want to change it? You can change it."`,
+      { when: (s) => EEL_PLAN(s) && !(!V(s, "q_freddie_etday") && s.day > (V(s, "q_freddie_eday") || 999)) }),
     { prompt: "When should she swim out?", choice: [
       OPT(`"Twenty to seven, with your swim."`, [
         FR(`"I swim right over there EVERY morning at twenty to seven. Grass? I've never seen grass. I've seen Senna. Senna's not grass."`),
@@ -630,22 +666,24 @@ scene("q_freddie_eels", {
     { when: (s) => !GRID_R(s), jump: "later" },
     { when: (s) => GRID_R(s).ok, jump: "found" },
     SET("q_freddie_etry", (s) => (V(s, "q_freddie_etry") || 0) + 1),
-    { time: 20 },
-    FR(`"Well swum." She surfaces beside the buoy and pushes the mask up. "Me first. That's the rule. It went DOWN, Rowan, all of it, like a carpet being pulled."`, { when: (s) => GRID_R(s).why !== "far" && V(s, "q_freddie_etry") === 1 }),
-    FR(`"Gone again." Snorkel out. "Something I did. I don't know what I did. I did what you said, I'm very sure of that."`, { when: (s) => GRID_R(s).why !== "far" && V(s, "q_freddie_etry") > 1 }),
+    { time: 20 },   // ein Versuch samt Warten, bis die Köpfe wieder oben sind
+    FR(`"Well swum." She surfaces beside the buoy and pushes the mask up. "Me first. That's the rule. It went DOWN, Rowan, all of it, like a carpet being pulled."`, { when: (s) => !/^(far|nohold)$/.test(GRID_R(s).why) && V(s, "q_freddie_etry") === 1 }),
+    FR(`"Gone again." Snorkel out. "Something I did. I don't know what I did. I did what you said, I'm very sure of that."`, { when: (s) => !/^(far|nohold)$/.test(GRID_R(s).why) && V(s, "q_freddie_etry") > 1 }),
     FR(`"I couldn't see anything from there. I need to be right at the edge of it. Closer, but nicer."`, { when: (s) => GRID_R(s).why === "far" }),
-    NOTE_("miss3"),
-    { when: (s) => s.minutes >= MIN(11, 40), jump: "noon" },
-    N("You both hang on the buoy and wait. After twenty minutes, one by one, the thin heads come back up out of the sand."),
+    FR(`"They were COMING UP. Little heads, right by my hand. And then I thought, I'll go up and tell you, and I came up." She looks at the sky. "You should have told me to stop. I'd have stopped."`, { when: (s) => GRID_R(s).why === "nohold" }),
+    Object.assign(NOTE_("miss3"), { when: (s) => GRID_R(s).why !== "nohold" && GRID_R(s).why !== "far" }),
+    { when: (s) => s.minutes >= MIN(12), jump: "noon" },
+    N("You both hang on the buoy and wait. It takes a long time. Then, one by one, the thin heads come back up out of the sand.", { when: (s) => GRID_R(s).why !== "nohold" && GRID_R(s).why !== "far" }),
     { choice: [
       OPT(`"Again."`, [FR(`"Again!"`)], { goto: "try" }),
-      OPT(`"Let's leave it for today."`, [FR(`"Same time tomorrow, then. I'll be on the step."`), SET("q_freddie_eleft", (s) => s.day), { exit: "freddie" }, { time: 15 }], { goto: "out" })
+      OPT(`"Let's leave it for today."`, [SET("q_freddie_eleft", (s) => s.day),
+        FR((s) => `"Same time ${DAYWORD(s, EEL_NEXT(s))}, then. I'll be on the step."`), { exit: "freddie" }, { time: 15 }], { goto: "out" })
     ] },
     { label: "noon" },
-    N("It's past noon. Over by the Spit, the terns have stopped diving. You wait, and nothing comes back up out of the sand."),
+    N("Noon. Behind the buoy, the terns have stopped diving. You wait, and nothing comes back up out of the sand."),
     FR(`"They've gone to bed. Grass that goes to bed at lunch. I'm going to have to draw it in a nightcap."`),
-    FR((s) => `"Tomorrow, then. Same time: ${["", "", "", "", "", "", "", "", "", "nine", "ten", "eleven"][V(s, "q_freddie_eh")]}. Unless you want to change it. You can change it. Tell me before."`),
     SET("q_freddie_eleft", (s) => s.day),
+    FR((s) => `"${DAYWORD(s, EEL_NEXT(s)).replace(/^on /, "").replace(/^./, (c) => c.toUpperCase())}, then. Same time: ${HOURW[V(s, "q_freddie_eh")]}. Unless you want to change it. You can change it. Tell me before."`),
     { exit: "freddie" },
     { time: 15 }, { end: true },
     { label: "later" },
@@ -654,17 +692,19 @@ scene("q_freddie_eels", {
     // gefunden: die Aale
     { label: "found" },
     { time: 20 },
-    N("She hangs at the edge of the sand with her arms out, not moving a fin, her shadow lying away behind her on the reef side. You can see her counting under her breath into the snorkel."),
+    { show: "freddie", for: 4 },
+    N("She hangs at the edge of the sand with her arms out, not moving a fin, her short shadow lying away from the field on the bare sand. You can see her counting under her breath into the snorkel."),
     N("And the field comes up all round her. Hundreds of them: thin gray bodies standing up out of their holes like grass, every one bowed the same way into the current, every one with a tiny face and two dark eyes, picking at the water."),
     N("Freddie doesn't move for a long time. When she finally comes up, she comes up very slowly, as if she's leaving a room where somebody is asleep."),
     FR(`"Eels." Quietly, for her. "They're EELS. Hundreds. They live in the sand, standing up, and they eat what the water brings them, and when anything comes near they go down into the floor."`),
     FR(`"They're shy, Rowan. A whole field of shy. And they let me look." She hangs on the buoy beside you. "Because you told me where to be, and when to be still. I'm never still. I was still."`),
-    N("On the step afterwards she draws them, a field of short lines that are somehow, exactly, eels. GRASS THAT DUCKS. Underneath: IT'S EELS. HUNDREDS. SHY."),
+    N("On the step afterwards she draws them, a field of short lines that are somehow, exactly, eels. GRASS THAT DUCKS. Underneath: IT'S EELS. HUNDREDS. SHY. And in the text box: ONLY COMES UP FOR SOMEBODY WHO KEEPS STILL."),
     SEE("fish_garden_eel"), DRAW(3),
     QUEST.stage(ID, 4), SET("q_freddie_eh", null), SET("q_freddie_fday", (s) => BEACH_DAY(s.day + 1)),
     AFF(ID, 3, "Found the grass that ducks"),
     LEARN("freddie_x_q_eels"),
     NOTE(ID, "The grass that ducks is a field of garden eels behind the red buoy, inside the gap in the reef. They come up only in the forenoon, and only for somebody who is still and keeps their shadow off them."),
+    { show: "freddie", for: 3 },
     N("She sits with the three pages open on her knees and looks at them. Then she closes the book and gives it back to you to hold, and doesn't seem to notice she's done it."),
     FR((s) => `"Right. ${(s.vars || {}).q_freddie_fday === s.day + 1 ? "Tomorrow" : DAYNAME(V(s, "q_freddie_fday"))} I'm swimming out to the buoy at twenty to seven, like always, and I'm going to hang on it and draw all three properly. On the float. Waterproof pencil. Then I'll come in, and the book's DONE. Half past seven, about. I'm saying it out loud so it's true."`),
     N("She doesn't ask you to come. She says it to the sea."),
@@ -802,6 +842,8 @@ STORY.earlyWake.unshift((s) => {
     if (v.q_freddie_sig !== sig) { v.q_freddie_sig = sig; v.q_freddie_sigday = s.day; return null; }
     if (STG(s) === 4) return null;                                         // der Strandmorgen verfällt nicht (Ersatz am Morgen danach)
     if (s.day - (v.q_freddie_sigday || s.day) < LAPSE_DAYS) return null;
+    // ein noch ausstehender gebuchter Sturm wird zurückgenommen (Abbruch)
+    if (v.q_freddie_sday && v.q_freddie_sday >= s.day && STORY.weather && STORY.weather.unbook) { STORY.weather.unbook(s, v.q_freddie_sday); STORY.weather.unbook(s, v.q_freddie_sday + 1); }
     v.q_freddie_lapsed = STG(s); f.q_freddie_lapsed = true; v.q_freddie_dive = 0; v.q_freddie_nday = null; v.q_freddie_eh = null;
     if (s.items && s.items[SKETCH]) delete s.items[SKETCH];
     QUEST.fail(ID).run(s);
@@ -811,11 +853,13 @@ STORY.earlyWake.unshift((s) => {
 
 // ═══════════════ Kalender (nur feste Termine, die Rowan kennt) ═══════════════
 const DX = (window.ppDatesExtra = window.ppDatesExtra || []);
-DX.push(
-  { day: (s) => AT_STAGE(2)(s) && V(s, "q_freddie_nday") ? V(s, "q_freddie_nday") : null, at: (s) => ({ one: "01:00", two: "02:00", four: "04:00" })[NT(s)] || "02:00",
+// die Nacht: ein Eintrag je verabredetem Ort (place ist im Kalender ein fester Ort)
+DX.push(...["mole", "point", "harbor"].map((w) => (
+  { day: (s) => AT_STAGE(2)(s) && V(s, "q_freddie_nday") && NW(s) === w ? V(s, "q_freddie_nday") : null, at: (s) => ({ one: "01:00", two: "02:00", four: "04:00" })[NT(s)] || "02:00",
     short: "Freddie: the ghost", title: "The night after the storm: Freddie knocks on your shutter, and you go and look for the ghost in the red scarf",
-    place: "w_breakwater_end", known: (s) => AT_STAGE(2)(s) && !!V(s, "q_freddie_nday") },
-  { day: (s) => AT_STAGE(3)(s) && V(s, "q_freddie_eh") && V(s, "q_freddie_eday") >= s.day ? V(s, "q_freddie_eday") : null,
+    place: NIGHT_LID[w], known: (s) => AT_STAGE(2)(s) && !!V(s, "q_freddie_nday") && NW(s) === w })));
+DX.push(
+  { day: (s) => AT_STAGE(3)(s) && V(s, "q_freddie_eh") ? EEL_NEXT(s) : null,
     at: (s) => String(V(s, "q_freddie_eh") || 9).padStart(2, "0") + ":00", short: "Freddie: the grass", title: "Freddie at the end of the breakwater with two masks: the grass that ducks",
     place: "w_breakwater_end", known: (s) => AT_STAGE(3)(s) && !!V(s, "q_freddie_eh") },
   { day: (s) => AT_STAGE(4)(s) ? V(s, "q_freddie_fday") || null : null, at: "07:30", short: "Freddie comes in", title: "Freddie swims in from the red buoy with the last three drawings (about half past seven)",
@@ -841,11 +885,13 @@ OPTS.freddie = [
   { text: "\"When are we diving?\"", when: (s) => AT_STAGE(1)(s) && DOILY_PLAN(s),
     steps: [ME("\"When are we diving?\""),
       FR(`"The next flat morning! From seven, at the end of the breakwater. If it's choppy, I won't be there, because you can't see anything through chop. I'll be somewhere else, being annoyed."`),
-      FR((s) => CALM(s.day + 1) ? `"Halvard says tomorrow looks like glass. He said it to his tally book, but I heard."` : `"Halvard says tomorrow's lumpy. He said it to his tally book. I heard anyway."`),
+      // Sperrtage (BLOCK): kein Tauchgang, und Freddie sagt es (nicht „tomorrow looks like glass“ für einen Tag, an dem sie nicht kommt)
+      FR(`"Not tomorrow, though. There's a thing on tomorrow. Everybody's going to be at the thing, even me."`, { when: (s) => BLOCK.has(s.day + 1) }),
+      FR((s) => CALM(s.day + 1) ? `"Halvard says tomorrow looks like glass. He said it to his tally book, but I heard."` : `"Halvard says tomorrow's lumpy. He said it to his tally book. I heard anyway."`, { when: (s) => !BLOCK.has(s.day + 1) }),
       { talk: true, time: 1 }] },
   { text: "\"About the ghost in the red scarf…\"", when: (s) => AT_STAGE(2)(s) && !NIGHT_PLAN(s),
     steps: [ME("\"About the ghost in the red scarf…\""), { scene: "q_freddie_table" }] },
-  { text: "\"The next storm, then.\"", when: (s) => AT_STAGE(2)(s) && !NIGHT_PLAN(s) && F("q_freddie_nmiss")(s) && !!V(s, "q_freddie_nt"),
+  { text: "\"The next storm, then.\"", when: (s) => AT_STAGE(2)(s) && !NIGHT_PLAN(s) && (F("q_freddie_nmiss")(s) || NIGHT_PAST(s)) && !!V(s, "q_freddie_nt"),
     steps: [ME("\"The next storm, then.\""), { scene: "q_freddie_rebook" }] },
   { text: "\"When's the night?\"", when: (s) => AT_STAGE(2)(s) && NIGHT_PLAN(s),
     steps: [ME("\"When's the night?\""),

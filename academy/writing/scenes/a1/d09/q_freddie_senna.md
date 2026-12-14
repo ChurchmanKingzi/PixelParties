@@ -32,7 +32,7 @@ Knapp, sportlich, mit Italienisch nur im Rhythmus; die Stoppuhr höchstens einma
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~406 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_freddie_senna` — 71-q-freddie.js:221 · ~406 Wörter
+- `q_freddie_senna` — 71-q-freddie.js:227 · ~406 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

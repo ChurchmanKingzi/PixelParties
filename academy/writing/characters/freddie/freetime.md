@@ -143,7 +143,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] "I'm in the hundred-and-thirties on the ladder! It's like being a very old lady. I'm enjoying it enormously."
 - [KN("freddie_x_mizune")] freddie_x_mizune … "Mizune won me a game on the Terraces yesterday. I just held the cards. He's very modest about it."
 - [immer] "The Tower's lovely, but it's QUIET. I go down to the Commons for the noise." A conspiratorial lean. "Don't tell the concierge."
-- [(s) => s.day >= 8 && !(STORY.quest && STORY.quest.done && STORY.quest.done(s, "freddie"))] )), t: `
+- [(s) => s.day >= 8 && !(STORY.quest && ((STORY.quest.done && STORY.quest.done(s, "freddie"…] )) || (STORY.quest.running && STORY.quest.running(s, … )))) && !(s.flags || {}).q_freddie_lapsed, t: `
 - [(s) => !!(STORY.quest && STORY.quest.done && STORY.quest.done(s, "freddie"))] )), t: `
 - [(s) => !!(s.scenesDone || {}).sunfred_count] "Sunny counts me every day before supper! She rounds DOWN. It's the only thing wrong with her. Well. The main thing."
 - [(s) => !!(STORY.romance && STORY.romance.route(s) === "sunny") && ((s.vars || {}).sunny_s…] ) && ((s.vars || {}).sunny_step || 0) >= 2, t: `

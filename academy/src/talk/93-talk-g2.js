@@ -3697,7 +3697,8 @@ const P_FREDDIE = [
   { when: KN("freddie_x_mizune"), t: `"Mizune won me a game on the Terraces yesterday. I just held the cards. He's very modest about it."` },
   `"The Tower's lovely, but it's QUIET. I go down to the Commons for the noise." A conspiratorial lean. "Don't tell the concierge."`,
   // Quest „Every Creature in the Sea“ (71-q-freddie.js): die drei leeren Seiten, bis sie gefüllt sind
-  { when: (s) => s.day >= 8 && !(STORY.quest && STORY.quest.done && STORY.quest.done(s, "freddie")), t: `"Three pages at the back of my sketchbook are still blank. People keep telling me about things down there, and nobody ever says WHERE."` },
+  // nur vor dem Start (läuft die Quest, trägt Rowan das Buch; nach dem Verfall sagt sie es in der Option „Your sketchbook…“)
+  { when: (s) => s.day >= 8 && !(STORY.quest && ((STORY.quest.done && STORY.quest.done(s, "freddie")) || (STORY.quest.running && STORY.quest.running(s, "freddie")))) && !(s.flags || {}).q_freddie_lapsed, t: `"Three pages at the back of my sketchbook are still blank. People keep telling me about things down there, and nobody ever says WHERE."` },
   { when: (s) => !!(STORY.quest && STORY.quest.done && STORY.quest.done(s, "freddie")), t: `"My sketchbook's full to the back cover. A pufferfish, an octopus and a field of eels. I need a new one. I need a bigger bay."` },
   // Sunny (Spielgestalter 9.12.2026, Bibel plot.HOSTS.sunny.victims; sunfred_count in 43c-freetime-duos.js; k68)
   { when: (s) => !!(s.scenesDone || {}).sunfred_count, t: `"Sunny counts me every day before supper! She rounds DOWN. It's the only thing wrong with her. Well. The main thing."` },

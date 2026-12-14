@@ -20,7 +20,10 @@ In der Nacht nach dem Sturm klopft Freddie mit einer Laterne an Rowans Fensterla
 - Haken in `sleep` gleich nach Licht-aus (wie 71-q-dmitri.js); danach zurück ins Bett und der gewohnte Schlafsatz. Wach am Ort: Ereignis 00:30–04:50 am verabredeten Ort, ±30 Minuten um die Uhrzeit. Niemand geht ins Wasser.
 - Gefunden: Decken-Oktopus ins Fischbuch, Zeichnung („SHE WAVED. DEFINITE.“), Stufe 3, +3, `freddie_x_q_octopus`. Freddie kennt keinen einzigen Fakt darüber und lacht und weint zugleich.
 - Leer: Notiz `miss2`, `q_freddie_miss2` +1, `q_freddie_nmiss`; am Point um vier zusätzlich Notiz `hob_lamp`. +1.
-- Verpasst (Rowan wach, aber nicht am Ort): am Morgen `q_freddie_nmissd`, `q_freddie_nmiss`; Freddie war allein und sah nichts; neu buchen über „The next storm, then.“
+- Wach am Ort ist selten: `pp_late_sleep` schickt Rowan ab Mitternacht ins Bett, dann klopft sie (bis eine halbe Stunde nach der Zeit).
+- Verpasst (Rowan schlief nicht in Bungalow 7, z. B. bei Freya): `NIGHT_PAST` bzw. am nächsten Morgen `q_freddie_nmissd`, `q_freddie_nmiss`; „The next storm, then.“ beginnt dann einmal mit Freddies Satz über die Nacht allein mit der Laterne (`q_freddie_nsorry`) und bucht neu.
+- Hobs Licht am Point um vier nur, wenn die Nacht nicht auf einen Sonntag fällt (er fährt sonntags nicht raus).
+- Gezeichnet mit Kartentext, nach langem Zögern: „WAVES.“
 - Die Zimmergenossen werden nicht namentlich genannt (die Nacht kann in Akt 2 liegen).
 
 ## Ton
@@ -32,8 +35,8 @@ Nachtstill, die leiseste Freddie bisher, bis sie es nicht mehr aushält.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~689 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_freddie_night` — 71-q-freddie.js:504 · ~689 Wörter
+**Code-Szenen** (1, zusammen ~705 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_freddie_night` — 71-q-freddie.js:531 · ~705 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_freddie_night_awake` → `q_freddie_night` 00:30–04:50, wiederholbar
@@ -47,9 +50,9 @@ Nachtstill, die leiseste Freddie bisher, bis sie es nicht mehr aushält.
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - time_set 
-- seabook miss2 — wenn nicht V(s, "q_freddie_nok") === 1 › wenn nicht NW(s) === "point" && NT(s) === "four"
-- seabook hob_lamp — wenn nicht V(s, "q_freddie_nok") === 1 › wenn NW(s) === "point" && NT(s) === "four"
-- seabook miss2 — wenn nicht V(s, "q_freddie_nok") === 1 › wenn NW(s) === "point" && NT(s) === "four"
+- seabook miss2 — wenn nicht V(s, "q_freddie_nok") === 1 › wenn nicht NW(s) === "point" && NT(s) === "four" && DAYNAME(s.day) !…
+- seabook hob_lamp — wenn nicht V(s, "q_freddie_nok") === 1 › wenn NW(s) === "point" && NT(s) === "four" && DAYNAME(s.day) !== "Su…
+- seabook miss2 — wenn nicht V(s, "q_freddie_nok") === 1 › wenn NW(s) === "point" && NT(s) === "four" && DAYNAME(s.day) !== "Su…
 - set q_freddie_miss2 — wenn nicht V(s, "q_freddie_nok") === 1
 - set q_freddie_nday — wenn nicht V(s, "q_freddie_nok") === 1
 - +q_freddie_nmiss — wenn nicht V(s, "q_freddie_nok") === 1
