@@ -86,6 +86,7 @@ test('Schuss auf einen Helden: 100 Schaden, Ereignis mit Quelle und Ziel, Wartez
   assert.deepEqual(ev[0][1].from, { owner: 0, heroIdx: 0, zoneSlot: 0 });
   assert.deepEqual(ev[0][1].to, { owner: 1, heroIdx: 0, zoneSlot: -1 });
   assert.deepEqual(t.verzoegert, [420, 260]);
+  assert.equal(t.ereignisse.filter(([n]) => n === 'play_screen_shake').length, 1, 'Einschlag lässt das Brett wackeln');
 });
 
 test('Schuss auf eine Creature (auch eigene): 100 Schaden an der Creature', async () => {
@@ -114,7 +115,7 @@ test('Animation app-fx-102: Klänge vorhanden, Anbindung, Zeiten wie im Server, 
   const treffer = Number(/const SCHUSS_MS = \d+, LADEN_MS = \d+, TREFFER_MS = (\d+)/.exec(fx)[1]);
   const gesamt = Number(/const SCHUSS_MS = (\d+)/.exec(fx)[1]);
   assert.equal(treffer, Number(/const SCHUSS_TREFFER_MS = (\d+)/.exec(skript)[1]), 'Treffer-Zeit gleich im Server');
-  assert.equal(gesamt, treffer + Number(/const SCHUSS_REST_MS = (\d+)/.exec(skript)[1]), 'Gesamtdauer = Treffer + Rest');
+  assert.ok(gesamt >= treffer + Number(/const SCHUSS_REST_MS = (\d+)/.exec(skript)[1]), 'die Leinwand läuft mindestens so lange wie der Server wartet');
   assert.match(lies('scripts/build.js'), /'app-fx-102'/);
   assert.match(lies('public/index.html'), /\/dist\/app-fx-102\.js/);
   const board = lies('public/app-board.jsx');
@@ -130,5 +131,5 @@ test('Animation app-fx-102: Klänge vorhanden, Anbindung, Zeiten wie im Server, 
     const [r, g, b] = [1, 3, 5].map(i => parseInt(f.slice(i, i + 2), 16));
     assert.ok(r > g * 2 && r > b * 2 && paletteHex.has(f), `${f} ist kein Palette-Rotton`);
   }
-  assert.ok([...fx.matchAll(/\[(?:\d+|LADEN_MS|TREFFER_MS(?: \+ \d+)?), '/g)].length >= 7, 'Aufladen, Schuss und Einschlag sind mehrschichtig vertont');
+  assert.ok([...fx.matchAll(/\[(?:\d+|LADEN_MS|TREFFER_MS(?: \+ \d+)?), '/g)].length >= 9, 'Aufladen, Schuss und Einschlag sind mehrschichtig vertont');
 });
