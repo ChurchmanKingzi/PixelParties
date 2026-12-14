@@ -164,7 +164,7 @@ Langsam, warm, voller Pausen („a comfortable pause, deep and slow, with a gull
 **Figuren (Anzahl Redezeilen):** baylee (105)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- weiß `baylee_5` („He cannot swim and has never seen the ocean before the ferry.“) → Freetime baylee, Freetime sunny
+- weiß `baylee_5` („He cannot swim and has never seen the ocean before the ferry.“) → `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“), Freetime baylee, Freetime sunny
 - `baylee_cant_swim` → Freetime baylee, Freetime sunny
 - weiß `baylee_x_dairy_farm` („He comes from a dairy farm with some corn, 'north of everything'.“) → Freetime baylee
 - `baylee_gave_chimera` → `q_baylee_read` (Tag 12–77, „Before the Storm VI – Gigantisaur Chimera, Satz für Satz“), Logik in 93-talk-g2.js

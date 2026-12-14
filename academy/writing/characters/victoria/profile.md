@@ -96,7 +96,7 @@ Victoria ist genau, was sie sagt: eine Dame, die sich aus den Romanen ihrer vers
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · CM · rare R203 · Deck „Pretty Things (a mishmash chosen for the art)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (25)
+### Auftritte in erzählten Szenen (27)
 
 - Tag 1 08:00 · `meet_victoria` (character/optional, 132 Zeilen) — Unter der einzigen trockenen Markise am Heck sitzt Victoria Capulet mit Spitzenschirm und schaut auf das Kielwasser; sie beantwortet eine Sache nach der andere…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 5 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -115,6 +115,8 @@ Victoria ist genau, was sie sagt: eine Dame, die sich aus den Romanen ihrer vers
 - Tag 2 · `rl_trade` (spine/optional, 9 Zeilen) — Merrick, der Marktschreier, will Guardian Beast Shu, die Ratte, für sein Tierkreis-Deck. Rowan beginnt mit Cute Cheese und tauscht sich durch die Stadt: bei In…
 - Tag 2 · `rl_nell` (spine/optional, 22 Zeilen) — Am Well Court hält die barfüßige Nell Fairweather die goldene Murmel. Sie versteckt sich an einem von sechs Orten und wechselt, wenn Rowan falsch sucht. Die Na…
 - Tag 2 · `rl_teammates` (spine/optional, 4 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
+- Tag 4 11:15 · `lunch_4_tables` (frame/branch, 4 Zeilen) — Bei Nathan und Baylee wird die Feuerregel geprüft: Hat Rowan am Vortag „alles“ versprochen, fordert Nathan es ein. Bei der Kandidatin aus Truth or Dare (oder o…
+- Tag 5 11:15 · `lunch_5_tables` (frame/branch, 6 Zeilen) — Bei Nathan und Baylee geht es um die Hausaufgabe (eine Karte fragen, warum man sie liebt) und um Baylees Unbehagen am Wasser. Bei der Partnerin des Mixers (ode…
 - Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `rl_tips`, `date_pippa`, `cup_r1`, `cup_watch`
 
 ### Kennenlernen (`met_victoria`)
@@ -122,7 +124,7 @@ Victoria ist genau, was sie sagt: eine Dame, die sich aus den Romanen ihrer vers
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_victoria` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
 - Möglich auch in: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), Freetime victoria, `rl_start` (Tag 2, „Auslosung der Rallye-Teams auf dem Market Square“)
 
-### Was Rowan über Victoria Capulet erfahren kann (61 Fakten)
+### Was Rowan über Victoria Capulet erfahren kann (62 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -156,7 +158,8 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `victoria_10` [trait] She has never been asked what she wants, only what she needs. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht met_victoria › Option „"The second floor. Then you might get a view …]; `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht isle_victoria_done › Option „"Did you choose the bench, or did she?"“]
 - `victoria_x_looks_beside` [trait] She does not look at you; she looks just next to you, which Pippa thinks is the kindest thing. — *möglich*: Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})["met_" + id]]; Freetime victoria [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]; Freetime victoria [wenn !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn !(s.flags …]
 - `victoria_x_as_long_as_liked` [event] At the Bonfire Mixer she found out that 'as long as I like' is one hour and fifty minutes, and had Pippa write it down. — *möglich*: Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
-- `victoria_x_chose_end_of_row` [event] On her first evening she chose something for her own card: 'the end of a row' at Orientation, and sat there three hours without moving. — *möglich*: `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+- `victoria_x_chose_end_of_row` [event] On her first evening she chose something for her own card: 'the end of a row' at Orientation, and sat there three hours without moving. — *möglich*: `or_hall` (Tag 2, „Orientation in der Monia Hall“) [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+- `victoria_x_gave_map` [event] She drew Pippa's route to the Tide Pools on a napkin and thanked Rowan for asking Pippa the right question. — *möglich*: `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“) [über lt5_love › wenn ROUTE(s) === id]
 - `victoria_x_pigeon_coat` [event] She is having a coat made at Maison Topdeck in a cloth the color of a pigeon's neck when it turns, and asked for it to take a long time (eleven weeks). — *möglich*: Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `victoria_x_placement` [event] She went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime cas [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `victoria_x_placement_r1` [event] She lost to Pippa in her first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
@@ -245,8 +248,8 @@ Romance (slow, gentle, wholly on her terms; she must never be taken advantage of
   - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Remembered her bench“ [wenn nicht isle_victoria_done › Option „"Is it as good as the bench on the ferr…]
   - +2 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Kept his promise“ [über isle_victoria › wenn nicht isle_victoria_done › wenn CHAL_PRE(s) && !!s.fl…]
   - +2 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Kept his promise“ [über isle_victoria › wenn nicht isle_victoria_done › wenn CHAL_PRE(s) && !!s.fl…]
-  - +1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Asked about her stillness without teasing“ [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k › Option „"How long …]
-  - +1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Respected the end of her row“ [wenn s.vars.or_seat === k › Option „"I won't be the first."“]
+  - +1 `or_hall` (Tag 2, „Orientation in der Monia Hall“) „Asked about her stillness without teasing“ [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k › Option „"How long …]
+  - +1 `or_hall` (Tag 2, „Orientation in der Monia Hall“) „Respected the end of her row“ [wenn s.vars.or_seat === k › Option „"I won't be the first."“]
   - **+2** `rl_finale` (Tag 2, „Gauntlet und Siegerehrung der Town Rally“) „Won the Town Rally's Gauntlet board beside you“
   - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]

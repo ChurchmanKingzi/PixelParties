@@ -23,6 +23,8 @@ const AUSLOESER_HOOKS = new Set([
 // ★ Firework Cannon (7.12.2026): Meldungen, an denen die Engine mitschreibt, ob ein laufender Attack-/Spell-Guss ein ANDERES Ziel „getroffen“ hat (Schaden, Heilung, Status, Buff, Anhängsel).
 // Das Protokoll hängt am Wurfprotokoll des Gusses (`gs._spellDamageLog._treffer`), siehe `_trefferBeobachten` / `spellFremdeTreffer`.
 const TREFFER_BEOBACHTER = new Set(['afterDamage', 'afterCreatureDamageBatch', 'afterHeal', 'afterCreatureHeal', 'onStatusApplied', 'afterBuff', 'onCardEnterZone', 'onCreatureDeath', 'onCardLeaveZone', 'onTakeControl']);
+// ★ Spielgestalter 14.12.2026: Aktionsmeldungen — eine Meldung mit `platzieren` („place" ist keine Aktion) erreicht keinen ihrer Zuhörer (`runHooks`).
+const AKTIONS_HAKEN = new Set(['onActionUsed', 'onAdditionalActionUsed', 'onAnyActionResolved']);
 const OPFER_REVIVE_HALTEPUNKTE = new Set(['afterAllStatusDamage', 'afterSpellResolved', 'afterCreatureEffect', 'onAnyActionResolved', 'onActiveEffectUsed', 'onPhaseEnd']);
 // Spielgestalter-Entscheidung 17.11.2026 (JOH-01, ATT-15): Meldungen, bei denen sich die Status-Immunität eines Helden ändern kann (Johanna fällt, Light Ball kommt/geht, Zugbeginn nach dem Ende von Schutz/Buff) —
 // vor ihnen gleicht `statusAnhaengselAbgleichen` die Status der Anhängsel (Stowaway, Curse …) sofort ab, statt erst im nächsten `sync()`. Bewusst NICHT bei `onStatusRemoved`/`onStatusApplied`:
@@ -3199,6 +3201,7 @@ class GameEngine {
 
   /** Gilt diese aufgeloeste Handlung als Bleed-Ausloeser? (Als Regeln 3./4.9.) */
   _bleedTriggersForAction(info) {
+    if (info?.platzieren) return false;   // ★ Spielgestalter 14.12.2026: „place" ist keine Aktion und wird von keinem Hero ausgeführt (s. `runHooks`)
     const t = String(info?.actionType || '');
     if (t === 'creature' || t === 'spell' || t === 'attack') return true; // Attack/Spell/Creature — auch Zusatz-, Inherent-, Frei-Aktionen (Attacks haben cardType 'Attack')
     if (t === 'hero_effect') return true;                         // Heldeneffekt (mit oder ohne Action-Kosten)
@@ -3290,6 +3293,20 @@ class GameEngine {
     if (this.gs?._opferRevives?.length && !this._opferReviveLaeuft && OPFER_REVIVE_HALTEPUNKTE.has(hookName)
         && !(hookName === HOOKS.ON_ACTIVE_EFFECT_USED && ((this.gs._spellResolutionDepth || 0) > 0 || this._multiHitScope))) {
       try { await this._loeseOpferWiederbelebungen(); } catch (err) { console.error('[Engine] Opfer-Wiederbelebung:', err.message); }
+    }
+    // ★ Spielgestalter 14.12.2026 („Auch diese sollen entfallen; 'place' gilt nicht als Action und wird auch von keinem Hero ausgeführt, Bleed würde hier sowieso keinen
+    // Sinn ergeben."): eine Aktionsmeldung mit `platzieren` (Deepsea-Tauschplatz, 500 Piranhas) ist keine Aktion — kein Zuhörer (Flashbang, Duigno, Mission, Reiza …),
+    // kein Zugzähler (`_actionsPlayedThisTurn`: The Master's Key, Mission), kein Bleed, keine Aktionsfolge. Zentral hier, damit kein Weg eine Place-Meldung durchreicht.
+    // Es bleibt nur das Ende der Auflösung (Effekt-Immunitäten enden wie nach jeder Handkarte, s. Z2 unten) und die eigene Meldung `onCreaturePlaceResolved` für Karten,
+    // die auf „places a Creature" hören (Madame Guillotine).
+    if (hookCtx?.platzieren && AKTIONS_HAKEN.has(hookName)) {
+      if (hookName !== 'onAnyActionResolved') return;
+      if (!((this.gs?._spellResolutionDepth || 0) > 0)) this.endeEffektImmunitaeten();
+      if (String(hookCtx.actionType || '') === 'creature') {
+        const { platzieren, isAdditional, isInherent, isFree, _missionGebucht, ...rest } = hookCtx;
+        await this.runHooks('onCreaturePlaceResolved', { ...rest, _skipReactionCheck: true });
+      }
+      return;
     }
     // ★ 12.11. (Al: „Reaktionen, z. B. Quetzahuitl, sollen unbedingt auch aus der Crestina-Zone feuern“): Fällt Crestina SELBST (typisch: als letzter Held — genau dann zieht
     // Quetzahuitl ein), laufen die Todes-Reaktionen ihrer Vorratskarten noch im Augenblick ihres Falls. Ohne diese Marke gälte der Vorrat schon als nicht nutzbar (Crestina tot,
@@ -28880,8 +28897,16 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // If the spell declared itself a free action (Fire Bolts enhanced, etc.),
     // the immediate action wasn't consumed — grant another one
-    // Hauptaktion zuerst (Spielgestalter 14.12.2026): hat die Aktion die Hauptaktion genommen, gibt „counts as an additional Action" (Fire Bolts …) nichts zurück.
-    if (this.gs._spellFreeAction && angebot.ladung?.haupt) delete this.gs._spellFreeAction;
+    // Hauptaktion zuerst (Spielgestalter 14.12.2026): hat die Aktion die Hauptaktion genommen, gibt „counts as an additional Action" (Cool Rescue …) nichts zurück.
+    // Ausnahme `freiwilligeZusatzaktion` (Fire Bolts: ausdrücklich gewählt): der Guss war eine Zusatzaktion (`_castSpellImmediately` hat ihn so gemeldet und den Beleg
+    // erstattet) — die Hauptaktion bleibt offen, keine Nachschlag-Sofortaktion (die freie Hauptaktion IST der Gegenwert).
+    if (this.gs._spellFreeAction && angebot.ladung?.haupt) {
+      if (this.freiwilligeZusatzaktionGewaehlt(cardName)) {
+        this.zusatzaktionErstatten(angebot.ladung);
+        this.log('free_action_refund', { card: cardName, hero: hero.name, by: config.title });
+      }
+      delete this.gs._spellFreeAction;
+    }
     if (this.gs._spellFreeAction) {
       delete this.gs._spellFreeAction;
       this.log('free_action_refund', { card: cardName, hero: hero.name, by: config.title });
@@ -28997,6 +29022,18 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps) return false;
     if ((ps._actionsPlayedThisPhase || 0) > 0 || ps._hauptaktionLaeuft) return false;   // eine Aktion läuft schon (sie hat die Hauptaktion)
     return !this.mainActionSpent(playerIdx);
+  }
+
+  /**
+   * ★ Spielgestalter 14.12.2026 (Fire Bolts: „Nein, das passt nicht, warum ist das so? Fire Bolts, wenn als erster eigene Destruction-Spell von einem ausreichend
+   * mächtigen Nutzer gecastet, soll die Additional-Version für 200 Recoil anbieten!"): „Hauptaktion zuerst" soll nur verhindern, dass die zweite Aktion durch eine
+   * VORGABE verschwendet wird. Eine AUSDRÜCKLICHE, freiwillige Wahl der Karte „zahle X, dann zählt das als additional Action" bleibt angeboten, auch als erste Aktion.
+   * Das Skript erklärt das mit `freiwilligeZusatzaktion: true` und setzt bei „Ja" wie gewohnt `gs._spellFreeAction`; dann zählt das Spiel als Zusatzaktion und die
+   * Hauptaktion bleibt unverbraucht (doPlaySpell, `_castSpellImmediately`, `_resolveImmediateActionPick`). Bei „Nein" zahlt die Hauptaktion.
+   * Heute nur Fire Bolts; die übrigen Karten mit optionalen Kosten (Archer, Board of Kings, Blue-Ice Dragon …) überspringen ihre Wahl noch (Rückfrage beim Spielgestalter).
+   */
+  freiwilligeZusatzaktionGewaehlt(cardName) {
+    return this.gs?._spellFreeAction === true && loadCardEffect(cardName)?.freiwilligeZusatzaktion === true;
   }
 
   /**
@@ -29599,8 +29636,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Friedhelm: dessen Aktion bezahlt schon sein Heldeneffekt und ist dort
     // gemeldet — ein zweiter Haken liesse Bleeding doppelt ticken und
     // zaehlte die Aktion doppelt (`_actionsPlayedThisTurn`).
+    // ★ Spielgestalter 14.12.2026 (Fire Bolts, `freiwilligeZusatzaktion`): hat der Guss die Hauptaktion genommen und der Spieler ausdrücklich „counts as an additional
+    // Action" gewählt, ist er eine Zusatzaktion — Hauptaktions-Beleg zurück (Zähler), gemeldet als Zusatzaktion; die Hauptaktion bleibt offen.
+    const _freiStattHaupt = (!!_ladung?.haupt || !!opts.hauptaktion) && !!this.gs._spellFreeAction && this.freiwilligeZusatzaktionGewaehlt(cardName);
+    if (_freiStattHaupt && _ladung?.haupt) this.zusatzaktionErstatten(_ladung);
     if (opts.alsZusatzaktion && !this.gs.result) {
-      await this.meldeGussAlsAktion(playerIdx, heroIdx, cardName, { ...(wirkerSeite !== playerIdx ? { heroOwner: wirkerSeite } : {}), ...(_ladung ? { ladung: _ladung } : { ohneMissionLadung: true, hauptaktion: !!opts.hauptaktion }) });
+      await this.meldeGussAlsAktion(playerIdx, heroIdx, cardName, { ...(wirkerSeite !== playerIdx ? { heroOwner: wirkerSeite } : {}),
+        ...(_freiStattHaupt ? { ohneMissionLadung: true } : _ladung ? { ladung: _ladung } : { ohneMissionLadung: true, hauptaktion: !!opts.hauptaktion }) });
     }
     // ★ 14.12.2026: Zusatzaktion ohne Aktionsmeldung (Time Distortion, `pruefenZusatz`) — die zu Beginn gebuchte Mission-Ladung ist verbraucht.
     this.zusatzaktionFest(_ladung, { heroIdx });

@@ -109,7 +109,7 @@ Freetime-Trixie ist immer gerade mitten in etwas Lebendigem: Gewächshaus, Biene
 
 **Bibel-Tagesplan** (`cast.CAST.trixie.schedule`): weekday: Morning design_lab, Midday classroom, Afternoon greenhouse, Evening commons_kitchen, Night commons_room · weekend: Morning orchard, Midday greenhouse, Afternoon commons_beach, Evening bonfire_pit, Night commons_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 8): `greenhouse` (g1_3), `commons_beach` (g1_12), `commons_beach` (g1_29), `quad` (g1_35), `bonfire_pit` (g1_44), `main_street` (g1_55), `night_market` (g1_60), `tide_pools` (g1_67)
+**Plätze im Spiel** (`STORY.talkAt`, 10): `greenhouse` (g1_3), `commons_beach` (g1_12), `commons_beach` (g1_29), `quad` (g1_35), `bonfire_pit` (g1_44), `main_street` (g1_55), `night_market` (g1_60), `tide_pools` (g1_67), `commons_beach` (sd2_ev), `quad` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js trixie --day N`.
 
@@ -133,7 +133,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:1581` (10 Zeilen):
+`93-talk-g1.js:1582` (10 Zeilen):
 
 - [UPK()] \"Ooh, and … ! I've written it on my hand.\" She shows you. It is written on a leaf. \"Same thing.\"
 - [(s) => MORN(s) && KNOWS(s, "trixie_2")] trixie_2 … \"Good morning! The bee hotel's got a new guest. She checked in at six and she's ever so particular about the end room.\"

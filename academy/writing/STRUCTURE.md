@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 444 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 71 · side/skippable 61 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 469 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 71 · side/skippable 61 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -202,7 +202,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 08:50 [Die Glocke ruft zur Orientation](scenes/a1/d02/or_bell.md) `spine` `branch` — Um 08:50 läutet die Uhrturmglocke (zwei Minuten zu früh), und die First-Years gehen ohne Befehl zur Lecture Hall. Ist Rowan auf dem Quad oder den Terraces, geht er mit Nathan und Baylee hinauf oder eine Minute allein hinterher. Ist er anderswo, holt Nathan ihn ab.
 - 08:52 [Nicht jetzt, vorne redet jemand](scenes/a1/d02/or_watch.md) `spine` `optional` — Spricht Rowan während der Orientation jemanden im Saal an, bekommt er nur eine Abwehrzeile: Vorne redet jemand, und alle tun so, als hörten sie zu.
-- 09:00 [Orientation in der Kowalczyk Lecture Hall](scenes/a1/d02/or_hall.md) `spine` `mandatory` — Rowan wählt einen Platz (bei den Commons, vorn an der Grube, am Gang bei Fiona oder hinten) und erlebt die Orientation in fünf Teilen:
+- 09:00 [Orientation in der Monia Hall](scenes/a1/d02/or_hall.md) `spine` `mandatory` — Rowan wählt einen Platz (bei den Commons, vorn an der Grube, am Gang bei Fiona oder hinten) und erlebt die Orientation in fünf Teilen:
 - 09:04 [Zu spät zur Orientation](scenes/a1/d02/or_late.md) `spine` `branch` — Ist Rowan ab 09:04 nicht im Saal, etwa nach einem langen Duell, geht er ohne Wahl im Halblaufschritt zur Lecture Hall und kommt zu spät hinein. Danach läuft `or_hall` ab der Marke „late“.
 **Campus-Tour**
 
@@ -294,6 +294,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 07:00 [Fionas Einladung zu Truth or Dare](scenes/a1/d03/tod_invite.md) `side` `branch` — Fiona verteilt unter dem schwarzen Schirm schwarz geränderte Einladungen auf der Bungalow-Reihe und bringt Rowan seine an die Stufen von Bungalow 7, wo Baylee einen Stuhl repariert. Branden will auch eine und wird freundlich, aber fest abgewiesen; Baylee übernimmt ihn für den Abend. Rowan sagt zu oder will „nur zusehen“.
 - 07:00 [Einladung zu Truth or Dare (Auslöser)](scenes/a1/d03/tod_invite_hook.md) `side` `branch` — Technischer Auslöser: Tritt Rowan an Tag 3 zwischen 07:00 und 08:25 vor Bungalow 7 auf die Reihe (oder spricht er nachmittags Baylee, Fiona oder Branden dort an), setzt die Szene den ToD-Tag und spielt `tod_invite`.
+- 07:00 [Aufwachen, Tag 3 (Mittwoch)](scenes/a1/d03/wake_3.md) `frame` `mandatory` — Rowan wacht im Bungalow 7 auf: innerer Gedanke zum ersten richtigen Unterrichtstag, Nathan (längst angezogen, zwei Bleistifte hinter den Ohren) mit Wahl, Baylee in der Tür („Porch chair’s broke“), der Flyer der Club Fair unter der Tür. Dann Mamas Glocke und der Weg in die Küche.
 ### Tag 3–26 (frei im Zeitraum)
 
 **Bewegung I „Closed“**
@@ -301,13 +302,30 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 07:00 [Der Morgenrundgang der Kanzlerin](scenes/a1/d03/umb_vicar_walk.md) `main` `optional` — Werktags um sieben auf dem Quad: Die Kanzlerin geht mit schwarzem Notizbuch die Kolonnade ab und notiert jeden Riss. Am Nordende dreht sie Umbra House auf dem Kamm (Gerüst, Radio, erster Hammer) genau so weit die Schulter zu wie man einem Bekannten ausweicht. Rowan grüßt, fragt nach Umbra House oder schaut nur.
 ### Tag 3
 
+**Morgen**
+
+- 07:10 [Frühstück, Mittwoch (Rally-Nachlese)](scenes/a1/d03/bf_3.md) `frame` `mandatory` — Der Morgen nach der Rallye: Mama Odalys füttert fast alle Commons, die Rallye-Tafel hängt an der Schranktür, Tomi und Nathan rechnen ab, Freddie schwimmt als Besucherin durch die Hintertür herein, und Rowan wählt Sitzplatz (Lore & History um neun) und Haltung zur Club Fair am Nachmittag. Fionas schwarz geränderte Karten werden nur gezeigt, nicht erklärt.
 **Bewegung I „Closed“**
 
 - 08:40 [Glocke zur ersten Lore-Stunde](scenes/a1/d03/umb_lore_bell.md) `main` `branch` — Tag 3 (Mittwoch), 08:40: Die Glocke vom Clock Tower ruft zur ersten Stunde Lore & History in der Lecture Hall. Rowan geht hinauf (direkt weiter in `umb_rollcall`) oder schwänzt. Ist er bis 09:00 nicht erreichbar, springt stattdessen `umb_lore_late` ein.
+**Vormittag**
+
+- 08:55 [Nathan holt ab (Tag 3)](scenes/a1/d03/pick_3.md) `frame` `mandatory` — Fünf vor neun: Nathan findet Rowan dort, wo er steht, und schleppt ihn zum Hörsaal (Baylee zieht mit). Keine Wahl.
+**Bewegung I „Closed“**
+
 - 09:00 [Zu spät zur ersten Lore-Stunde](scenes/a1/d03/umb_lore_late.md) `main` `branch` — Hat Rowan die Glocke verpasst, merkt er zwischen 09:00 und 10:00, dass Lore schon läuft. Er geht trotzdem hinauf (dann `umb_rollcall` in der Fassung „zu spät“) oder lässt es.
-- 09:00 [Namensaufruf bei Professor Ashdown](scenes/a1/d03/umb_rollcall.md) `main` `skippable` — Erste Lore-Stunde: Professor Ashdown ruft die Namen auf Papier auf. Bei „Hale“ stockt ihr Bleistift einen Atemzug lang, „Hale, V.“, und aus der hintersten Ecke antwortet Viktor „Present“, ohne dass sie aufsieht. Rowan beobachtet sie, beobachtet Viktor oder schreibt mit; danach ein guter Vortrag über tote Könige, Flavor text als Beweismittel und eine Folie vom Ruinenfeld. Wer zu spät kommt, sitzt allein mit Viktor in der letzten Reihe.
+- 09:00 [Namensaufruf bei Professor Ashdown](scenes/a1/d03/umb_rollcall.md) `main` `skippable` — Erste Lore-Stunde: Professor Ashdown ruft die Namen auf Papier auf. Bei „Hale“ stockt ihr Bleistift einen Atemzug lang, „Hale, V.“, und aus der hintersten Ecke antwortet Viktor „Present“, ohne dass sie aufsieht. Rowan beobachtet sie, beobachtet Viktor oder schreibt mit; danach der Überblick „Spiel, Liga, Academy, Pixel Planet“ (`lore1_frame`) mit Flavor text als Beweismittel und einer Folie vom Ruinenfeld. Wer zu spät kommt, sitzt allein mit Viktor in der letzten Reihe.
+**Lore & History**
+
+- 09:12 [Lore & History, Stunde 1 – Überblick: Spiel, Liga, Academy, Pixel Planet](scenes/a1/d03/lore1_frame.md) `spine` `skippable` — Nach dem Namensaufruf erklärt Professor Ashdown, dass das Modul die Geschichte des Spiels auf drei Ebenen erzählt: das Spiel selbst, das organisierte Spiel (Turniere, Pro League, Academy) und die Spielwelt Pixel Planet. Ebene 3 steht laut ihr auf Wunsch von Mr. Kaboom im Lehrplan, sie trägt sie sachlich und ohne Begeisterung vor. Die Stunde ist nur ein grober Überblick: vier Episoden werden bewusst vage angeschnitten, Mitschüler kommentieren (Marit, Tobias, Freddie, Maisie). Rowan darf nach Ebene 2 eine Frage stellen oder schweigen. Ausblick am Ende: nächste Stunde beginnt das Eigentliche.
+**Mittag**
+
+- 11:00 [Mittagessen in der Mess (Mittwoch)](scenes/a1/d03/lunch_3.md) `frame` `mandatory` — Das Mittagessen an Tag 3 spielt in der Mess („The Mess“, Ort `cafeteria`) zwischen Lore & History und Table Practicum. Rowan sieht die Tafel (Fish Pie, Lentil Stew, Chef's Gamble), denkt an Ashdowns Namensaufruf zurück und stellt fest, dass überall Fionas schwarz umrandete Einladung zum Bonfire Pit kursiert. Dann wählt er einen von vier Plätzen; die Tischszenen stehen auf der Karte `lunch_3_tables`.
+- 11:15 [Die vier Mittagstische am Mittwoch](scenes/a1/d03/lunch_3_tables.md) `frame` `branch` — Je nach Platz erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan und Baylee gibt es ein Gericht-Turnier und das Versprechen, alles vom Feuer zu erzählen. Am Fenstertisch von Bungalow 3 schneidet Livvie Sitzmatten für die Bonfire Pit zu und Rana lehnt Kreise ab. Bei Sammy, Tobias und Dmitri geht es um Sammys Eröffnungssatz, den Mantel und Dmitris Tee. Am Rare-Hall-Tisch füttert Rafa, Cas sagt seinen Namensaufruf nach, und Mikoto schreibt zwei Listen.
+- 12:30 [Table Practicum, erste Stunde (Coach Delgado)](scenes/a1/d03/cp150_d3.md) `spine` `mandatory` — Erste Table-Practicum-Stunde in den Trial Domes. Coach Delgado setzt alle an die Tische („Sit.“), sagt, was die Stunde ist, und lässt paaren. Die Fähren-Partie bestimmt, wer wen holt (Gideon fordert Rowan, Inya bleibt sitzen, Inya kann einen Weißen Kragen nicht ertragen …). Drei Mock-Züge, dann prüft Delgado Rowans zitternde Hände (Wahl). STUB: die echte Stunde ersetzt sie unter derselben Id.
 **Nachmittag**
 
+- 14:00 [Ende des Unterrichts, Tag 3 (Trial Domes)](scenes/a1/d03/end_3.md) `frame` `mandatory` — Die Domes leeren sich; Nathan zählt die 29 Minuten bis zur Club Fair und will „eine Ente“ halten (Baylee: „Not a duck.“). Rowan steht vor den Trial Domes, der Nachmittag beginnt.
 - 14:30 [Sammy beschattet Fiona auf der Club Fair](scenes/a1/d03/sf_shadow.md) `side` `skippable` — Auf der Club Fair schreitet Fiona durch die Stände, und Sammy folgt ihr zehn Schritte dahinter und ahmt jede Pause nach. Er versteckt sich neben Rowan hinter dem Astronomie-Tisch und gesteht, dass er lernen will, wie sie das macht. Rowan schickt ihn hin, neckt ihn oder spricht selbst mit Fiona.
 ### Tag 3–18 (frei im Zeitraum)
 
@@ -330,18 +348,46 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Nacht**
 
 - 21:45 [Truth-or-Dare-Abend (Auslöser)](scenes/a1/d03/tod_night_hook.md) `side` `mandatory` — Technischer Auslöser für den Truth-or-Dare-Abend an Tag 3 ab 21:45: Ist Rowan nicht in den Commons, geht er mit Fionas Karte in der Tasche zurück; dann folgt `tod_night` und danach der Schlaf.
+### Tag 4
+
+**Morgen**
+
+- 07:00 [Aufwachen, Tag 4 (Donnerstag)](scenes/a1/d04/wake_4.md) `frame` `mandatory` — Rowan wacht im Bungalow 7 auf; Gedanke zu Truth or Dare und Fionas schwarz gerahmter Karte auf dem Fensterbrett. Nathan hat Angst vor Santángels Aufruf nach Ladder-Rang. Wahl: ein Witz, ein ruhiger Rat, oder schweigend der Schuh. Baylee stellt draußen einen Becher aufs Geländer.
 ### Tag 4–26 (frei im Zeitraum)
 
 **Bewegung I „Closed“**
 
 - 07:00 [Der Rundgang, ein zweites Mal](scenes/a1/d04/umb_vicar_walk2.md) `main` `optional` — An einem späteren Werktag dieselbe Runde, dasselbe Schulterdrehen am Nordende, „as if it were a step in a drill“. Rowan grüßt (sie lobt beinahe), fragt (erneut) nach Umbra House oder sieht nur zu.
+### Tag 4
+
+**Morgen**
+
+- 07:10 [Frühstück, Donnerstag (nach Truth or Dare)](scenes/a1/d04/bf_4.md) `frame` `mandatory` — Der Morgen nach Fionas Feuer: Wer dabei war, ist leise; wer nicht dabei war (Nathan, Trixie), bohrt, und alle Anwesenden antworten mit Regel eins. Mama bringt Fiona wortlos einen Teller, Rowan reagiert auf ihr Heimweh, Eloise kommt als Besucherin der Wandfarbe wegen, und Teobalts Holzliste für den Mixer hängt an Mamas Tür.
+### Tag 4–26 (frei im Zeitraum)
+
+**Bewegung I „Closed“**
+
 - 08:00 [Am Zaun von Umbra House](scenes/a1/d04/umb_fence.md) `main` `optional` — Rowan steigt den Kammweg hinauf zum Bauzaun um Umbra House: Gerüst an der Südfront, Bautrupp, vernagelte Fenster, ein zurückgebundener Vorhang, ein frisch geöltes Vorhängeschloss und ein abgemeißeltes Wappen. Allein oder mit Ed, Leona oder Teobalt ruft er die Arbeiter an, läuft den Zaun ab (die geflickte Lücke), rüttelt am Schloss oder peilt das Dach.
 - 08:00 [Jahrbuch Band drei und der Courier](scenes/a1/d04/umb_yearbook.md) `main` `optional` — In der Bibliothek zieht Rowan Band drei der Jahrbücher heraus: die Umbra-House-Seite mit schwarzen Kragen, acht ausgeschnittenen Gesichtern in der ersten Reihe und dem ausgeschnittenen Hausvater („—nder Hale“). Er kopiert die Zeile, zeigt das Buch Shirin oder schaut nur, stellt es exakt oder bündig zurück und findet zwei Fächer weiter im Courier desselben Jahres vier herausgeschnittene Ausgaben, deren Schlagzeilen der Index noch verrät.
+### Tag 4
+
+**Vormittag**
+
+- 08:55 [Nathan holt ab (Tag 4)](scenes/a1/d04/pick_4.md) `frame` `mandatory` — Nathan findet Rowan und geht ausnahmsweise nicht, sondern marschiert still vor Angst vor dem Aufruf nach Rang. Baylee hat zum ersten Mal ein Notizbuch dabei.
+- 09:00 [Tempo & Resource, erste Stunde (Santángel)](scenes/a1/d04/cp101_d4.md) `spine` `mandatory` — Lecture Hall: Santángel schreibt „LEDGER“ an die Tafel, erklärt die drei Währungen (Aktionen, Gold, Karten) und ruft nach Ladder-Rang auf, vom untersten an. Rowan wird gefragt, was ein Zug kostet (Wahl). STUB.
+**Mittag**
+
+- 11:00 [Mittagessen in der Mess (Donnerstag)](scenes/a1/d04/lunch_4.md) `frame` `mandatory` — Das Mittagessen an Tag 4 spielt in der Mess zwischen Tempo & Resource (Santángel, Hauptbuch zu jeder Partie) und Rules & Judging. Die Tafel verspricht Curry („ask at your peril“). Wer am Feuer war (`tod_attended`), hat noch Sand im Schuh; wer nicht, spürt, dass alle anderen irgendwo waren. Rowan wählt einen von vier Plätzen. Hat er eine Kandidatin aus Truth or Dare und wurde noch nicht gefragt, kann sein zweiter Platz bei ihr stehen; dort spielt am Ende `mixer_ask`.
 ### Tag 4–7 (frei im Zeitraum)
 
 **Bewegung I „Closed“**
 
 - 11:00 [Ed wartet am Zaun](scenes/a1/d04/umb_fence_ed.md) `main` `optional` — Hat Rowan mit Ed die „buddy“-Abmachung (`talk_ed_buddy`), steht Ed an Tag 4, 5 und 7 mittags selbst am Umbra-Zaun, die Nase im Draht. Ansprechen spielt `umb_fence` in der Fassung mit Ed.
+### Tag 4
+
+**Mittag**
+
+- 11:15 [Die Mittagstische am Donnerstag](scenes/a1/d04/lunch_4_tables.md) `frame` `branch` — Bei Nathan und Baylee wird die Feuerregel geprüft: Hat Rowan am Vortag „alles“ versprochen, fordert Nathan es ein. Bei der Kandidatin aus Truth or Dare (oder ohne Frage bei Bungalow 4) geht es um Santángels Hauptbuch; am Ende steht die Mixer-Frage. Bei Freya, Hedda und Trixie ist es Heddas Curry-Petition. Am Tower-Ende zählt Anni zwei Spätheimkehrer, und Georgie fragt nach der Flasche.
 ### Tag 4–5 (frei im Zeitraum)
 
 **Tagsüber**
@@ -355,6 +401,14 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung I „Closed“**
 
 - 12:00 [Im Katalog steht HALE, A.](scenes/a1/d04/umb_conservation.md) `main` `optional` — Nach dem Jahrbuch sucht Rowan im Zettelkatalog unter HAB–HAM und findet „HALE, A.“: ein Vermessungsbericht über die Oberflächenmosaike, „IN CONSERVATION“. Ist Tariq an der Archivtür, fragt Rowan ihn; der Archivar sagt, der Bericht liege seit neun Jahren in der Konservierung, und erwähnt eine Schublade, die am Tag von Rowans Fähre einen Finger breit offen stand.
+### Tag 4
+
+**Mittag**
+
+- 12:30 [Rules & Judging, erste Stunde (Ms. Kirishima)](scenes/a1/d04/rj101_d4.md) `spine` `mandatory` — Classroom 2B: Ms. Kirishima, Tafel „A JUDGE DOES NOT HAVE AN OPINION“. Fall: ein Spieler berührt das Deck des Gegners; Rowan antwortet (Wahl, richtig = Uhr anhalten, +1 Hana). Sie korrigiert am Ende ihre eigene Wortwahl. STUB.
+**Nachmittag**
+
+- 14:00 [Ende des Unterrichts, Tag 4 (Classroom 2B)](scenes/a1/d04/end_4.md) `frame` `mandatory` — Classroom 2B leert sich; Nathan hat „round“ statt „turn“ gedacht, Baylee schreibt das Wort in sein Notizbuch. Der Nachmittag gehört Rowan.
 ### Tag 4–7 (frei im Zeitraum)
 
 **Bewegung I „Closed“**
@@ -379,9 +433,18 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 06:30 [Teobalt am Morgenstrand](scenes/a1/d05/tf_beach.md) `side` `optional` — Um zwanzig vor sieben sitzt Teobalt mit Ausrüstung an der Wasserkante, während Freddie zur Boje und zurück schwimmt. Je nach Rowans Rat bleibt er und stoppt ihre Zeit, oder er hinterlässt ihr ein warmes Handtuch mit ihren Zeiten und geht. Freddie ist begeistert, dass jemand ihre Zeiten und Fakten ernst nimmt.
 ### Tag 5
 
+**Morgen**
+
+- 07:00 [Aufwachen, Tag 5 (Freitag)](scenes/a1/d05/wake_5.md) `frame` `mandatory` — Rowan wacht auf; Gedanke zum Bonfire Mixer und den zwei Stunden davor. Nathan ruft das Lagerfeuer aus und fragt (je nach Route anders) nach einem Date. Wahl: „Sleep face“, „Ask me at lunch“ (+1 Nathan), „Mixers are for people with better shoes“. Baylee bringt zwei Becher.
+- 07:10 [Frühstück, Freitag (one good thing)](scenes/a1/d05/bf_5.md) `frame` `mandatory` — Freitag, Ende der ersten Woche: Mama lässt jeden „one good thing“ sagen, verteilt Papierservietten für Chucks Kurs und kündigt Holz um sechs und Feuer um Viertel vor sieben an. Die Date-Partnerin sitzt am Tisch, wenn sie in den Commons wohnt (Inya, Fiona); Marit und Pippa kommen nur als Gerücht, ohne Route ist Nathan der aufgeregte Mixer-Fan.
 **Bewegung I „Closed“**
 
 - 08:40 [Glocke zu Card Design](scenes/a1/d05/umb_design_bell.md) `main` `branch` — Tag 5 (Freitag), 08:40: Card Design Basics im Design Lab bei Mr. Kaboom, "Bring scissors, he said." Rowan geht hin (`umb_design_class`) oder schwänzt. Ist er bis 09:00 nicht erreichbar, springt `umb_design_late` ein.
+**Vormittag**
+
+- 08:55 [Abholen am Date-Tag (Tag 5)](scenes/a1/d05/pick_5.md) `frame` `mandatory` — Fünf vor neun: Wer eine Mixer-Partnerin hat (Inya, Fiona, Marit, Pippa), wird von ihr abgeholt (jede mit eigener Stimme, kurzer Hinweis auf heute Abend); sonst holt Nathan ab. Keine Wahl. Ziel: das Design Lab.
+**Bewegung I „Closed“**
+
 - 09:00 [Zu spät zu Card Design](scenes/a1/d05/umb_design_late.md) `main` `branch` — Hat Rowan die Glocke verpasst: Card Design hat um neun begonnen, "and Mr. Kaboom, they say, starts late himself." Hingehen oder lassen.
 - 09:00 [Card Design mit Mr. Kaboom](scenes/a1/d05/umb_design_class.md) `main` `skippable` — Chuck Kaboom kommt zehn Minuten zu spät rückwärts herein, hat seine Notizen verloren und unterrichtet die ganze Stunde von einer Papierserviette – die beste Stunde der Woche. Rowan entwirft eine kleine, ehrliche Common, ein unbezahlbares Monster oder sieht den anderen zu. Am Ende kann er (wenn er Umbra House kennt) zurückbleiben und nach dem Haus fragen.
 **Vormittag**
@@ -394,8 +457,14 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 10:30 [Good house. Bad roof.](scenes/a1/d05/umb_chuck_roof.md) `main` `optional` — Rowan fragt Chuck nach Umbra House (nach Card Design an Tag 5 oder nach einer Story Hour ab Tag 15). Für einen Moment fällt Chucks Stimme auf die Hälfte: „Good house. Bad roof. We're seeing to it.“ Dann ist er wieder ganz der Alte und will die Karte mit dem Tippfehler zeigen; Rowan bohrt nach, fragt, für wen das Haus ist, oder lässt sich den Fehldruck zeigen.
 ### Tag 5
 
+**Mittag**
+
+- 11:00 [Mittagessen in der Mess (Freitag)](scenes/a1/d05/lunch_5.md) `frame` `mandatory` — Das Mittagessen an Tag 5 spielt in der Mess zwischen Card Design Basics (Mr. Kaboom, Hausaufgabe: „ask the card why“) und Table Practicum. Die Mess hat Papierwimpel; heute Abend ist das Commons-Bonfire. Rowan wählt einen von vier Plätzen, und wer eine Mixer-Partnerin hat, kann bei ihr sitzen.
+- 11:15 [Die Mittagstische am Freitag](scenes/a1/d05/lunch_5_tables.md) `frame` `branch` — Bei Nathan und Baylee geht es um die Hausaufgabe (eine Karte fragen, warum man sie liebt) und um Baylees Unbehagen am Wasser. Bei der Partnerin des Mixers (oder ohne Route bei der Girlande von Bungalow 3) bekommt Rowan eine kleine Vorschau auf das Date. Bei Tomi, Ed und Viktor geht es um die Planke. Der Ausschuss aus Rare und Tower bastelt an den Regeln des Abends.
+- 12:30 [Table Practicum, zweite Stunde (die stille Minute)](scenes/a1/d05/cp150_d5.md) `spine` `mandatory` — Trial Domes: Delgado lässt eine stille Minute halten; Rowan wählt, wohin er sieht (Delgado, Nathan, den eigenen Puls). Danach Mischen, Abheben, Karten ansagen. Delgado: „The hands were better.“ STUB.
 **Nachmittag**
 
+- 14:00 [Ende des Unterrichts, Tag 5 (Trial Domes)](scenes/a1/d05/end_5.md) `frame` `mandatory` — Die Domes lassen die Freitagsmenge hinaus; Nathan sucht Holz. Wer eine Partnerin hat, bekommt von ihr die Verabredung nachgereicht (Inya „Stay there“, Marit 14:30 Theater, Pippa 16:15 Tide Pools, Fiona 19:00).
 - 14:30 [Das Date mit Marit](scenes/a1/d05/date_marit.md) `side` `branch` — Marit holt Rowan zur Probe ins leere Little Theater: Ihr gemeinsamer Auftritt die Düne hinunter wird elfmal geprobt, Rowan bekommt eine Zeile. Beim ersten Tanz am Feuer reißt Jessicas Saite, und die plötzliche Stille erschreckt Marit. Nach der Glut inszeniert sie einen Bühnenkuss – und vergisst beim zweiten, ihn zu kommentieren.
 - 16:15 [Das Date mit Pippa](scenes/a1/d05/date_pippa.md) `side` `branch` — Pippa nimmt Rowan zur Golden Hour mit an die Tide Pools, wo die Felsen orange werden; er trägt den Reflektor und kann ihr die Kamera abnehmen, damit sie einmal selbst im Bild ist. Am Feuer holt er sie vom Rand in die Mitte, und auf der Düne legt sie die Kamera mit dem Objektiv nach unten in den Sand, um ohne sie zu reden.
 **Bonfire Mixer**
@@ -1224,3 +1293,9 @@ _Stimmung:_ The door opens. The school keeps smiling while a handful of people p
 - 21:00 [Ins Bett gehen](scenes/rahmen/go_to_bed.md) `frame` `optional` — Ab Tag 2 kann Rowan abends ab 21:00 und nachts in Bungalow 7 selbst schlafen gehen.
 - [Schlafen und Aufwachen](scenes/rahmen/sleep.md) `frame` `mandatory` — Die allgemeine Schlafszene: Rowan schläft in Bungalow 7 ein und wacht am nächsten Morgen auf, mit einer Nachtzeile, Tageshinweisen der Mitbewohner an bestimmten Tagen und sonst einem wechselnden Morgenbild.
 - [Schlafenszeit](scenes/rahmen/bedtime.md) `frame` `mandatory` — Zwischen Abendende und „You sleep“ (ab der zweiten Nacht, von `sleep` gerufen): Rowan geht heim nach Bungalow 7, Baylee ist ab 22 Uhr „useless“, Nathan redet noch über höchstens ein Thema, ein, zwei Gedanken zum Tag, Licht aus. Geschlossenes Modul `45b-bedtime.js` (Spielgestalter 8.12.2026).
+**Werktag**
+
+- [Rahmen des Werktags (Verteiler)](scenes/rahmen/weekday_frame.md) `frame` `branch` — Technischer Rahmen aus 46c-weekday.js: `wake_up` ruft die Aufwachszene des Tages; `wd_bf_n` spielt das Frühstück, `wd_a_n` das Abholen und die erste Stunde, `wd_b_n` Mittag, zweite Stunde und Absetzen. Ab Tag 8 fragt `wd_ask` je Einheit, ob Rowan hingeht (Schwänzen).
+**Nacht**
+
+- [Das Nachtstück (Schlaf, Traum, halbes Aufwachen)](scenes/rahmen/night_rest.md) `frame` `mandatory` — Auf schwarzem Schirm: der Schlaf (je nach Nacht Nathans Schnarchen, die Brandung oder eine Tür), ein Traumsplitter (je Morgen anders, ab Tag 3 festgelegt, sonst drei Ersatzträume), ein halbes Aufwachen gegen vier. Löst die drei „You sleep“-Zeilen der Szene `sleep` ab.

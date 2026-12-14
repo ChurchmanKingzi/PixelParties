@@ -92,7 +92,7 @@ Szenen (271): `ladref_open_zeynep` `ladref_talk_zeynep` `ladref_open_lucas` `lad
 
 ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ DER HOOK-UP HAUNTING (geschlossenes Modul; erstes Rätsel, Slow Burn). Story-Autoren müssen diese Datei NICHT lesen. Bibel: plot.ENTITIES.hookup_haunting (start, rules, victims), TIMELINE t_pink_light (Tag 2, Night, commons_room), MYSTERIES
 
-Szenen (2): `haunt_light` `haunt_morning`
+Szenen (4): `haunt_light` `haunt_rare` `haunt_morning` `haunt_ask`
 
 ## `60v-visitor-host.js`
 
@@ -163,6 +163,24 @@ Szenen (2): `crossing_board` `crossing_saoirse`
 ## `90-people.js`
 
 Wer wo steht. Diese Datei läuft als letzte Szenen-Datei: Figuren werden nur gesetzt, wenn es ihre Szene gibt. Fähre: die sechzehn First-Years, die bisher erst auf der Insel auftauchten (alle 38 sind an Bord). Insel, Tag 1 (Mittag bis zum Abendessen): alle First-Years an ihrem Platz; Szene isle_<id>, für die Bungalows 2, 4 und 6 die Gruppen-Szenen row_b2/4/6.
+
+Keine eigenen Szenen (Daten/Helfer).
+
+## `91s-schedule.js`
+
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ TAGESPLÄNE DER FIGUREN (GESCHLOSSENES MODUL, Spielgestalter 14.12.2026: „frische Dialoge jeden Nachmittag, laufende NPCs und feste, über Tage verschiedene Pläne/Aufenthaltsorte je Charakter“). Story-Dateien müssen diese Datei NICHT lesen; sie tragen Pläne und Tages-Szenen
+
+Keine eigenen Szenen (Daten/Helfer).
+
+## `91u-plans-d2.js`
+
+TAGESPLÄNE TAG 2 (Dienstag), ABEND NACH DER RALLYE (Spielgestalter 14.12.2026: frische Dialoge je Abschnitt, laufende Figuren, feste Pläne). Schnittstelle: STORY.sched (91s-schedule.js). Die einmaligen Gespräche dieses Abschnitts heißen sd_<figur>_2_ev und stehen in 93-talk-sd2*.js (sie dürfen sich auf die Rallye beziehen: STORY.rally.rank(s), Mannschaften STORY.rally.TEAMS, Fischnamen STORY.rall…
+
+Keine eigenen Szenen (Daten/Helfer).
+
+## `91u-plans-d3.js`
+
+TAGESPLÄNE TAG 3 (Mittwoch, erster Schultag), FREIE STUNDE 07:45–08:50 (Spielgestalter 14.12.2026). Schnittstelle: STORY.sched (91s-schedule.js). Die einmaligen Gespräche heißen sd_<figur>_3_fh und stehen in 93-talk-sd3*.js. Die Stunde beginnt nach dem Frühstück (Flag wd3_bf) und endet vor dem Abholen um 08:55 (46c-weekday.js). Ohne Plan bleiben: Fiona, Baylee und Branden (Einladung zu Truth or D…
 
 Keine eigenen Szenen (Daten/Helfer).
 

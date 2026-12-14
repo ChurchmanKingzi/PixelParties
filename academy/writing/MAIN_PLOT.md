@@ -126,7 +126,7 @@ Festgelegt:
 
 ### Tag 3, 09:00 — Namensaufruf bei Professor Ashdown (`umb_rollcall`, überspringbar)
 
-Erste Lore-Stunde: Professor Ashdown ruft die Namen auf Papier auf. Bei „Hale“ stockt ihr Bleistift einen Atemzug lang, „Hale, V.“, und aus der hintersten Ecke antwortet Viktor „Present“, ohne dass sie aufsieht. Rowan beobachtet sie, beobachtet Viktor oder schreibt mit; danach ein guter Vortrag über tote Könige, Flavor text als Beweismittel und eine Folie vom Ruinenfeld. Wer zu spät kommt, sitzt allein mit Viktor in der letzten Reihe.
+Erste Lore-Stunde: Professor Ashdown ruft die Namen auf Papier auf. Bei „Hale“ stockt ihr Bleistift einen Atemzug lang, „Hale, V.“, und aus der hintersten Ecke antwortet Viktor „Present“, ohne dass sie aufsieht. Rowan beobachtet sie, beobachtet Viktor oder schreibt mit; danach der Überblick „Spiel, Liga, Academy, Pixel Planet“ (`lore1_frame`) mit Flavor text als Beweismittel und einer Folie vom Ruinenfeld. Wer zu spät kommt, sitzt allein mit Viktor in der letzten Reihe.
 
 Festgelegt:
 Auf jedem Pfad, wenn die Szene läuft:
@@ -134,6 +134,7 @@ Auf jedem Pfad, wenn die Szene läuft:
 - Reihenfolge im Register (kanonisch): Abernathy (Cas, "Present and accounted for" in Sendestimme, dann leise "…here."), Al-Sayed (Noor, "Present" auf die halbe Sekunde), Bell, Blackwood, Fullington, Hale, Halvorsen (Baylee, antwortet eine Zeile zu spät und dann laut noch einmal), Helical …, Vance.
 - Bei „Hale“ hält ihr Bleistift einen Fingerbreit über dem Papier an; „Hale, V.“; Viktor sitzt in der hintersten Ecke, sie sieht als Einzige bei ihm nicht auf und liest den nächsten Namen zu schnell. Nach der Stunde ist Viktors Platz leer, niemand hat ihn gehen sehen.
 - Vortragszitate: "Flavor text is evidence. Weigh it like evidence. The Founder's tales are evidence too. Of what the Founder believes." · "The surface mosaics are decorative. Probably. That's the published view, and it's the one in the exam." · "The island keeps its own counsel. So should a good historian, until she has two sources." Folie: Mosaik vom Ruinenfeld, eine Figur mit breitem Hut und Stab. Trixies Käfer entkommt, Hedda fragt nach dem Fisch.
+- Die Vorlesung ab 09:12 steht seit 14.12.2026 in `lore1_frame` (Karte `lore1_frame`: drei Ebenen, Pixel Planet, Monia); die hier genannten Vortragszitate und Folie kommen dort vor.
 - Setzt `umb_lore_attended`, `umb_rollcall_done`; Ende 10:31 am Quad.
 
 Je nach Wahl:
@@ -453,7 +454,7 @@ Festgelegt:
 Tag 10, zweite Lore-Stunde. Auf der Leseliste steht „compiled by Imogen Ashdown“. Beim Namensaufruf bleibt Viktors Platz leer: Rowan deckt ihn (halb wahr: Ruinenfeld; oder wahr: Krankenstation wegen des Handgelenks) oder schweigt, und Ed verplappert sich vor dem ganzen Saal.
 
 Festgelegt:
-- Glocke 08:40 (`umb_lore10_bell`): hingehen → `umb_cover`; schwänzen ("One week without dead kings."). Alternativ über die Stelle „Lore & History (9:00)“ vor der Lecture Hall (08:30–09:15).
+- Glocke 08:40 (`umb_lore10_bell`): hingehen → `umb_cover`; schwänzen ("One week without the Cuteness Wars."). Alternativ über die Stelle „Lore & History (9:00)“ vor der Lecture Hall (08:30–09:15).
 - Handout "READING FOR WEEK TWO … compiled by Imogen Ashdown" → `ashdown_first_name` auf jedem Pfad der Stunde. `met_ashdown`, falls noch nicht.
 - Ashdown: "We have eleven centuries to cover and I have promised to stop at half past ten." … "Mr. Hale?" – Stille.
 - Mit `umb_rope_held`: "He's walking the ruins field for your class, Professor." (halb wahr) → "Is he." Sie hakt etwas ab → `umb_covered_viktor`.

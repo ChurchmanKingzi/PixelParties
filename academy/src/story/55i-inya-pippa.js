@@ -19,7 +19,7 @@
 //       (inya_gid_bday_done ohne inya_bday_cake): −1 („I said I'd know.“). Wahl: ein echtes Duell auf den Planken (DP_ASK/DP_PAY,
 //       Tischpreis wie 55f; Duell-Id bday_inya, vars.inya_bday_duel), schweigend mitgehen, oder sie ins Bett schicken (−1, „Don't
 //       manage me.“; sie geht früh hinein). VERTRAUT sie ihm (Route und BOND 2, sonst BOND 3; nicht nach „ins Bett“), sagt sie es
-//       ihm selbst (Bibel AGENDA bi_walk): „Bell is my mom's name … Mine's Kaboom.“ → LEARN inya_secret, Flag inya_told_rowan
+//       ihm selbst (Bibel AGENDA bi_walk): „Bell is what he was called before he was Kaboom … Mine's Kaboom.“ → LEARN inya_secret, Flag inya_told_rowan
 //       (gelesen: inya_gid_lunch in 55g; für die Cup-Szene Tag 19). Antwort: „Okay.“ / Cup-Necken (+2) oder nach ihm fragen /
 //       Ehrfurcht (−2; vars.inya_bday_t). Sonst redet sie über den Cup und geht früh hinein. inya_name_out setzt erst die Cup-Szene.
 //
@@ -263,7 +263,7 @@ scene("inya_bday_walk", { background: "commons_beach", steps: [
   { label: "tell" },
   N("At the end of the boardwalk, where the planks give out and the sand starts, she stops. Her hand goes into the hoodie pocket and stays there."),
   SAY("inya", "\"The list tomorrow. It's legal names. Not the ones you enroll with.\""),
-  SAY("inya", "\"Bell is my mom's name. I enrolled with it.\" She says it to the sea, not to you. \"Mine's Kaboom.\""),
+  SAY("inya", "\"Bell is what he was called before he was Kaboom. His real name.\" She says it to the sea, not to you. \"I enrolled with it. Mine's Kaboom.\""),
   N("Somewhere behind you a porch lamp ticks. She keeps going before anything else can happen."),
   SAY("inya", "\"Yes. That one. Him. The workshop, the cards, the stories.\" Fast now. \"I've got about twelve hours left of being Inya Bell, and I wanted one person who already knew when the doors open. Not finds out. Knows.\""),
   SAY("inya", "\"So don't be weird about it. That's it. That's the whole present.\""),

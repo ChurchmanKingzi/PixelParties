@@ -327,7 +327,7 @@ TALK("ophelia", "day2@cafeteria", {
 });
 TALK("ophelia", "classes", {
   main: [
-    { when: DAY(3), say: "ophelia", text: (s) => "\"First classes. " + (s.minutes < 780 ? "You've Practicum with Delgado at eleven-thirty." : "You had Practicum with Delgado.") + " She'll tell you your legs are weak. She's right. She's right about everybody's.\"" },
+    { when: DAY(3), say: "ophelia", text: (s) => "\"First classes. " + (s.minutes < 780 ? "You've Practicum with Delgado at twelve-thirty." : "You had Practicum with Delgado.") + " She'll tell you your legs are weak. She's right. She's right about everybody's.\"" },
     { when: DAY(3), ...LEARN("rox_x_weak_legs") },
     { when: DAY(5), say: "ophelia", text: (s) => "\"Card Design with the Founder " + (s.minutes < 630 ? "this morning. He tells stories." : "this morning, if you went. He tells stories.") + " Write down the exercises; forget the stories.\"" },
     { when: DAY(5), ...LEARN("chuck_1") },
@@ -1636,7 +1636,7 @@ TALK("shirin", "day2@gym", {
 });
 TALK("shirin", "classes", {
   main: [
-    { when: DAY(3), say: "shirin", text: "\"First classes! You had Lore with Professor Ashdown? She'll make you love a dead king by Friday. Resist. Or don't; it's good for your grade.\"" },
+    { when: DAY(3), say: "shirin", text: "\"First classes! You had Lore with Professor Ashdown? She'll make you root for the thieves by Friday. Resist. Or don't; it's good for your grade.\"" },
     { when: DAY(5), say: "shirin", text: "\"Card Design with the Founder! Did you understand any of it? Good. Neither did I, my first year, and I passed with an A.\"" },
     { when: PLAN("shirin", "gym"), say: "shirin", text: "\"Yes, I'm at the gym. Thinking is a full-body activity. That's science. Probably.\"" },
     "\"Ranked match for me on Saturday. No, I don't want to talk about it. Ask me about your homework.\"",

@@ -1,5 +1,5 @@
 <script>/* 50-orientation.js */
-// TAG 2, DER MORGEN (Dienstag): Ladder Season 1 öffnet (Quad, 07:45–08:50) und Orientation Teil 1 (Kowalczyk Lecture Hall, 09:00–10:54).
+// TAG 2, DER MORGEN (Dienstag): Ladder Season 1 öffnet (Quad, 07:45–08:50) und Orientation Teil 1 (Monia Hall, 09:00–10:54).
 // Bibel: calendar.EVENTS ladder_s1_opens / orientation, calendar.AGENDA[2] (ls_board, ls_rules, ls_first, o_welcome, o_staff, o_majors,
 // o_rules, o_chuck), plot.TIMELINE t_ladder1 / t_orientation, plot.CHARTER (neun Artikel). Touren ab 11:00: 51-orientation-tours.js (Agent B),
 // Schnittstelle im Scratchpad (or_contract.md): Flags unten, Übergabe am Brunnen.
@@ -17,7 +17,7 @@
 //                            nur mit Nathan/den Commons gehen oder allein kurz danach; wer nicht auf dem Quad ist, den holt Nathan.
 //   09:04–10:39 or_late      Rowan ist (z. B. nach einem langen Duell) nicht im Saal: er geht zu spät hinein, ohne Wahl.
 //   Schwänzen (or_hall_missed) und vorzeitiges Gehen (or_hall_left) gibt es nicht mehr; die Flags bleiben nur für alte Spielstände.
-//   08:30–10:53 or_hall      Betreten der Kowalczyk Lecture Hall (Innenraum campus_core__1; Ort lecture_hall, siehe Platz unten): der Saal
+//   08:30–10:53 or_hall      Betreten der Monia Hall (Innenraum campus_core__1; Ort lecture_hall, siehe Platz unten): der Saal
 //                            in fünf Beats nach Bibel-Reihenfolge, jeder vollständig. Wer spät kommt, steht bis zur nächsten Beat-Grenze an der
 //                            Rückwand und sitzt dann hinten (or_hall_partial). Ende 10:54 (geplant 10:45; Octavias Rede: Teobalts „nine
 //                            minutes over“), dann steht Rowan am Brunnen (Übergabe an die Touren).
@@ -55,7 +55,7 @@
   CI.patch = function (D) {
     const r = P0.apply(this, arguments), M = (r || D) && (r || D).maps, H = M && M.campus_core__1;
     if (H && !(H.places || []).some(p => p.id === "lecture_hall"))
-      H.places = (H.places || []).concat([{ id: "lecture_hall", name: "Kowalczyk Lecture Hall", x: 12, y: 15, text: "Two hundred seats in tiers, a hologram table in the pit, and a felt playmat on every desk." }]);
+      H.places = (H.places || []).concat([{ id: "lecture_hall", name: "Monia Hall", x: 12, y: 15, text: "Two hundred seats in tiers, a hologram table in the pit, and a felt playmat on every desk." }]);
     return r;
   };
 })();
@@ -550,8 +550,8 @@ scene("or_bell", {
       { text: "\"Go on. I'll be right behind you.\"", steps: [ME("\"Go on. I'll be right behind you.\""),
         N("They go. The Quad is suddenly very large and very empty. You give it a minute, alone with the board and the gulls, and then you follow them up.")] }
     ] },
-    { when: F("or_go"), text: "Up the path, past the lamp posts, in at the tall doors of the Kowalczyk Lecture Hall with the whole first year around you." },
-    { when: (s) => !s.flags["or_go"], text: "Up the path on your own, past the lamp posts, in at the tall doors of the Kowalczyk Lecture Hall just behind the last of the first year." },
+    { when: F("or_go"), text: "Up the path, past the lamp posts, in at the tall doors of Monia Hall with the whole first year around you." },
+    { when: (s) => !s.flags["or_go"], text: "Up the path on your own, past the lamp posts, in at the tall doors of Monia Hall just behind the last of the first year." },
     { run: (s) => { s.minutes = Math.max(s.minutes, HM(s.flags["or_go"] ? "08:56" : "08:58")); s.location = "lecture_hall"; } },
     { mapTo: ["campus_core__1", 12, 15] }
   ]
@@ -562,7 +562,7 @@ scene("or_late", {
   steps: [
     TH("Orientation started at nine. Up on the Quad the doors of the Lecture Hall are shut, with the whole first year on the other side of them. Late still counts for something."),
     { flag: "or_go_late" },
-    N("You go up the hill at a pace that isn't quite running, past the clock tower and the silent board, to the tall doors of the Kowalczyk Lecture Hall."),
+    N("You go up the hill at a pace that isn't quite running, past the clock tower and the silent board, to the tall doors of Monia Hall."),
     ...WALK_IN
   ]
 });
@@ -573,7 +573,7 @@ scene("or_hall", {
   background: HALL_BG,
   steps: [
     { when: (s) => s.minutes > T_START, jump: "late" },
-    { when: (s) => s.minutes < HM("08:50"), text: "The Kowalczyk Lecture Hall is nearly empty. Mr. Grieve stands by the back doors with a ring of keys the size of a dinner plate and nods you in without a word." },
+    { when: (s) => s.minutes < HM("08:50"), text: "Monia Hall is nearly empty. Mr. Grieve stands by the back doors with a ring of keys the size of a dinner plate and nods you in without a word." },
     { when: (s) => s.minutes < HM("08:50"), text: "You sit, and wait, and watch the first rows fill up from the front: the first-years by collar, more or less, as if somebody had told them to. Nobody did. Behind them the tiers climb away empty." },
     AT(HM("08:56")),
     N("Two hundred seats in tiers, far too many for thirty-eight first-years, and every desk has a felt playmat stretched over it where the writing surface ought to be. In the pit at the bottom sits a hologram table the size of a rowing boat, dark."),
@@ -955,7 +955,7 @@ scene("or_hall", {
     LEARN("ashdown_x_on_chuck_tales"),
     SAY("vicar", "\"Thank you, Mr. Kaboom. Mr. Kaboom teaches Card Design Basics on Fridays. His stories are not on any syllabus. Please do not cite them in Professor Ashdown's essays.\""),
     SAY("chuck", "\"Fridays! The Design Lab. Bring scissors.\" He looks around for his notes, sees them on the steps, and decides to let them have the morning off."),
-    N("Timetables come along the rows, one sheet each. Yours: classes start tomorrow, first bell at twenty to nine. WEDNESDAY: Lore and History, here, nine · Table Practicum, the Trial Domes, half past eleven."),
+    N("Timetables come along the rows, one sheet each. Yours: classes start tomorrow, first bell at twenty to nine. WEDNESDAY: Lore and History, here, nine · Table Practicum, the Trial Domes, half past twelve."),
     N("THURSDAY: Tempo and Resource · Rules and Judging. FRIDAY: Card Design Basics, the Design Lab · Table Practicum. MONDAY as Thursday. TUESDAY: Physical Conditioning, the gym · Probability and Game Theory."),
     { flag: "or_timetable" },
     N("Then Pilar again, with a clipboard covered in stickers."),
