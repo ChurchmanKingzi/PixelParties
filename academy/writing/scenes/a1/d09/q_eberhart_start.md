@@ -17,7 +17,7 @@ status: neu
 Nachmittags in der Halle räumt Eberhart die Hantelscheiben nach Größe ein. Er hat Rowan viermal spielen sehen, ohne dass Rowan es merkte („One is not meant to.“): „In the second hour you play like a man who would like to sit down.“ Dann faltet er ein getipptes Blatt auf (THE REGIMEN · Rowans Nachname und Initiale): sieben Morgen um fünf in der Halle, zehn Minuten Mischen unter seinen Augen, dann ein Duell „mit Gewichten“, eine Zusatz-Action auf seiner Seite in jeder Runde. „In earnest, nobody will have it. Then it will feel light.“
 
 ## Festgelegt
-- Start der Quest „The Regimen“ (70-quests.js): 50 Zuneigung, Ereignis 14:00–17:30 in der Halle (Eberhart laut Tagesplan dort), Tag 9–60 (wie die übrigen Quests der Gruppe 1), nicht an Tag 12, 19, 23, 26, 27, 47. `QUEST.begin`, Stufe 1 für die ganze Serie.
+- Start der Quest „The Regimen“ (70-quests.js): 50 Zuneigung, Ereignis 14:00–17:30 in der Halle (Eberhart laut Tagesplan dort), Tag 9–60 (wie die übrigen Quests der Gruppe 1), nicht an Tag 12, 19, 20, 23, 26, 27, 47 (20: Eberhart spielt nachmittags im Cup-Viertelfinale). `QUEST.begin`, Stufe 1 für die ganze Serie.
 - Morgen I ist der nächste Tag, der kein Ruhetag ist (Ruhetage 12, 19, 20, 23, 26, 27, 47 stehen als REST auf dem Blatt und zählen nicht als verpasst; OPEN O-192). Er nennt Wochentag und „Five o'clock. Not one minute past.“
 - Auf dem Blatt unten, doppelt unterstrichen: „A MORNING MISSED, THE SHEET BEGINS AGAIN AT I.“ Das Blatt behält Eberhart und trägt jeden Morgen das Ergebnis mit Bleistift ein.
 - Die Halle ist vor sieben zu und gehört ab sechs dem Battle Team (Kanon 93-talk-g3.js); für die sieben Morgen hat er von Coach Delgado den Schlüssel von fünf bis sechs, schriftlich erbeten („She gave it to me without looking up.“). Hat Rowan seinen Satz aus Woche 2 gehört (`eberhart_x_harder_regimen`: „Before seven the gym is the Battle Team's“), sagt Rowan es so, und Eberhart berichtigt sich selbst („I said it. It was not exact.“: ab sechs gehört sie dem Team, von fünf bis sechs niemandem). Fakten `eberhart_x_weights`, `eberhart_x_gym_key` (OPEN O-191).
@@ -34,7 +34,7 @@ Förmlich, exakt, trocken; Kritik als Dienst, nicht als Kränkung („It is exac
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~510 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_eberhart_start` — 71-q-eberhart.js:225 · ~510 Wörter
+- `q_eberhart_start` — 71-q-eberhart.js:235 · ~510 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_eberhart_start` → `q_eberhart_start` 14:00–17:30

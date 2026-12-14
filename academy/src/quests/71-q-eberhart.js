@@ -45,7 +45,8 @@
 //   Wecker, „the sheet says half past four“). Früher als 05:30 geht nur mit eigener Szene im Schlaf (pp_late_sleep): eingehängt hinter
 //   die Tagesüberblendung von sleep (45-days.js) spielt q_eberhart_dawn (Bungalow 7): „Get up.“ (Weg, endet 04:55) oder „Turn it off.“
 //   (07:00, normaler Morgen; verpasst). Den Ortswechsel macht erst das Ereignis ev_q_eberhart_arrive (vorn eingereiht, 04:30–05:30, nur in
-//   Bungalow 7) NACH sleep; W.dayEnd bleibt unberührt. Brams Wecker (96-food.js, fd_alarm, 05:30) entfällt an Plan-Morgen. Klopft an
+//   Bungalow 7) NACH sleep; W.dayEnd bleibt unberührt. Brams Wecker (96-food.js, fd_alarm, 05:30) und Baylees Verandastufe
+//   (55d-week2-events.js baylee_dawn, 04:30) entfallen an Plan-Morgen (Baylee: „Other plans.“). Klopft an
 //   einem Plan-Morgen Sunny (42c-sunny-route.js, 05:45), gewinnt sie: der Morgen wird ein Ruhetag (q_eberhart_rest, OPEN O-196).
 //   Eine Nacht anderswo (Freyas Abende überspringen sleep): verpasst.
 // VERPASST UND NEUSTART (OPEN O-193): Ein verpasster Morgen setzt die Serie zurück („A MORNING MISSED, THE SHEET BEGINS AGAIN AT I.“,
@@ -70,7 +71,8 @@
 //   q_eberhart_lapsed_told, q_eberhart_after_told; Vars q_eberhart_d0, q_eberhart_p1 (Tag von Morgen I), q_eberhart_k (erledigte Morgen
 //   der Serie), q_eberhart_resets, q_eberhart_mday/q_eberhart_mk (verpasster Tag/Morgen), q_eberhart_woke/going/arrived (Tag),
 //   q_eberhart_mt (Morgen, der heute läuft), q_eberhart_off (Tag, „Turn it off.“), q_eberhart_r1..6 (met|won|late|lost),
-//   q_eberhart_bout (won|lost), q_eberhart_crit (exact|deck|vague|fun|none), q_eberhart_fday, q_eberhart_lapsed (Morgen).
+//   q_eberhart_bout (won|lost), q_eberhart_crit (exact|deck|vague|fun|none), q_eberhart_fday, q_eberhart_lapsed (Morgen),
+//   q_eberhart_bay (Tag: Baylees Zusage für halb fünf fiel auf einen Plan-Morgen und verfiel).
 // NEUE FAKTEN: data/knowledge/k80-q-eberhart.json.
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
 (function(world, scene){
@@ -107,7 +109,7 @@ const ONCE_AFF = (n, k, why) => [Object.assign(AFF(ID, k, why), { when: NF("q_eb
 // Ruhetage (stehen als REST auf dem Blatt, zählen nicht als verpasst): Ladder-Morgen (Nathans Ansage im Schlaf-Morgen), Cup und der
 // Morgen danach, Bucht-Sturm, die Nacht an der Tür und der Morgen danach, Zwischenprüfungen
 const BLOCK = new Set([12, 19, 20, 23, 26, 27, 47]);
-const START_BLOCK = new Set([12, 19, 23, 26, 27, 47]);
+const START_BLOCK = new Set([12, 19, 20, 23, 26, 27, 47]);   // 20: Eberhart steht nachmittags im Viertelfinale des Cups (55h-freshman-cup.js), nicht in der Halle (Spiel-QA)
 const START_OK = (s) => s.day >= 9 && s.day <= 60 && !START_BLOCK.has(s.day) && UP(ID)(s);
 const MAX_RESETS = 2;
 const LIMIT = 35;                                                            // Sicherung: Tage nach dem Start (drei volle Blätter samt Ruhetagen ≈ 30)
@@ -218,8 +220,16 @@ const ADVANCE = (n) => [
 // am Ende jedes Morgens: Rowan vor der Halle (Außenkarte campus_sw gehört zum Ort „pool“)
 const OUTSIDE = [AT_LEAST(6, 5), { goto: "pool", travel: 0 }, { mapTo: ["campus_sw", 59, 16] }];
 // was morgen auf dem Blatt steht (Ruhetage dazwischen)
-const NEXT_LINE = (n) => EB((s) => { const p = PLAN(P1(s), s), d = p[n], gap = d && d > s.day + 1;
-  return "\"" + (gap ? WHEN(s, d) + " at five. Until then the sheet says rest. Rest is not a missed morning.\"" : "Tomorrow at five.\""); });
+// (jeder Morgen eigene Worte, damit die Woche nicht sieben Mal denselben Satz sagt; Spiel-QA 14.12.2026)
+const NEXT_T = {
+  1: ["Tomorrow at five.", (w) => w + " at five. Until then the sheet says rest. Rest is not a missed morning."],
+  3: ["Tomorrow at five. Your own deck again.", (w) => w + " at five, with your own deck again. Until then, rest. It is on the sheet, so it is training too."],
+  4: ["Tomorrow, five o'clock.", (w) => w + ", five o'clock. Until then the sheet says rest."],
+  5: ["Five, tomorrow.", (w) => w + " at five. Rest properly until then. The next one is heavy."],
+  6: ["Tomorrow, then. At five.", (w) => w + " at five. Until then, rest. One does not train for a bout the day before."]
+};
+const NEXT_LINE = (n) => EB((s) => { const p = PLAN(P1(s), s), d = p[n], gap = d && d > s.day + 1, t = NEXT_T[n] || NEXT_T[1];
+  return "\"" + (gap ? t[1](WHEN(s, d)) : t[0]) + "\""; });
 
 // ═══════════════ Start (die Halle, nachmittags) ═══════════════
 scene("q_eberhart_start", {
@@ -258,7 +268,7 @@ scene("q_eberhart_start", {
     EB("\"Where the school has something on, the sheet says rest. A rest is not a missed morning. I keep the sheet. Every morning I write down what happened.\""),
     EB((s) => { const d = PLAN(firstOk(s.day + 1, s), s)[0]; return "\"" + WHEN(s, d) + ". Five o'clock. Not one minute past.\""; }),
     { choice: [
-      OPT("\"Five. I'll be there.\"", [EB("\"Then I will see you at five.\""), N("He gives the short bow, a nod from the neck, and folds the sheet back along its crease."), AFF(ID, 1, "Said yes to five")]),
+      OPT("\"Five. I'll be there.\"", [EB("\"Then I will see you at five.\""), { show: "eberhart", for: 2 }, N("He gives the short bow, a nod from the neck, and folds the sheet back along its crease."), AFF(ID, 1, "Said yes to five")]),
       OPT("\"Can I think about it?\"", [EB("\"You can think about it until half past four. After that it is no longer thinking.\"")]),
       OPT("\"Five in the afternoon would be nicer.\"", [EB("\"Everything would be nicer in the afternoon. That is why it is at five in the morning.\"")])
     ] },
@@ -270,6 +280,7 @@ scene("q_eberhart_start", {
 });
 
 // ═══════════════ Halb fünf in Bungalow 7 ═══════════════
+const BAY_TODAY = (s) => V(s, "q_eberhart_bay") === s.day && UP("baylee")(s);
 const DAWN_OPEN = [
   "",
   "Half past four. Your alarm goes off under the pillow, where you put it so as not to wake the room. For a moment you can't think why it would.",
@@ -296,8 +307,14 @@ scene("q_eberhart_dawn", {
     N((s) => DAWN_OPEN[MN(s)] || DAWN_OPEN[1], { when: (s) => !(MN(s) === 1 && RESETS(s) > 0) }),
     N("Half past four, and the alarm under the pillow. This time you know exactly why it's going off, which doesn't help.", { when: (s) => MN(s) === 1 && RESETS(s) > 0 }),
     // Baylee steht ohnehin um halb fünf auf (baylee_1, 55d-week2-events.js baylee_dawn)
+    IF((s) => MN(s) === 3 && UP("baylee")(s) && F("met_baylee")(s) && !BAY_TODAY(s), { show: "baylee", for: 1 }),   // nur seine Zeile, nicht der Weg
     N("Across the room Baylee is already sitting on the edge of his bunk, lacing his boots in the dark. He looks at your alarm, then at you, and gives you one nod, as to a colleague.",
-      { when: (s) => MN(s) === 3 && UP("baylee")(s) && F("met_baylee")(s) }),
+      { when: (s) => MN(s) === 3 && UP("baylee")(s) && F("met_baylee")(s) && !BAY_TODAY(s) }),
+    // Rowan hatte Baylee für heute früh zugesagt (Verandastufe, 55d-week2-events.js baylee_dawn); der Plan geht vor (earlyWake unten)
+    IF(BAY_TODAY, { show: "baylee", for: 1 }),
+    N("Across the room Baylee is already up, as he said he'd be, with his boots in one hand and the coffee can of nails in the other. He looks at your alarm, then at you, and works it out.",
+      { when: BAY_TODAY }),
+    SAY("baylee", "\"Other plans.\" Not a question. A pause. \"Step'll keep.\"", { when: BAY_TODAY }),
     { when: (s) => MN(s) === 1 && RESETS(s) === 1, think: "Morning one. Again." },
     { when: (s) => MN(s) === 1 && RESETS(s) >= 2, think: "Morning one. Again. The third sheet." },
     { when: (s) => MN(s) === 1 && RESETS(s) === 0, think: "The sheet. Five o'clock. Not one minute past." },
@@ -368,6 +385,7 @@ scene("q_eberhart_m1", {
     EB("\"You fell.\" There's no reproach in it. \"It was too heavy today. That is what weight is for. Next time it is lighter, because you are stronger.\"", { when: IS(1, "lost", "late") }),
     WRITE(1),
     ...ADVANCE(1),
+    AT_LEAST(6, 0),
     N("At six the door bangs open on the Battle Team: gym bags, sneakers, silence. Eberhart stands, bows to the empty mat, and puts the key into the first hand that reaches for it."),
     NEXT_LINE(1),
     EB("\"I go to the sea.\""),
@@ -406,6 +424,7 @@ scene("q_eberhart_m2", {
     EB("\"You fell. Under weight one hurries. You hurried.\" A pause. \"It is normal. It is also what we are training out.\"", { when: IS(2, "lost") }),
     WRITE(2),
     ...ADVANCE(2),
+    AT_LEAST(6, 0),
     N("At six the Battle Team are at the door again. One of them looks at you, then at Eberhart, then at you, and very carefully says nothing about it."),
     EB("\"Tomorrow, bring your deck. You will not play it.\"", { when: (s) => PLAN(P1(s), s)[2] === s.day + 1 }),
     EB((s) => "\"" + WHEN(s, PLAN(P1(s), s)[2]) + ", bring your deck. You will not play it. Until then the sheet says rest.\"", { when: (s) => PLAN(P1(s), s)[2] > s.day + 1 }),
@@ -441,8 +460,10 @@ scene("q_eberhart_m3", {
     N("He gives your deck back with both hands, squared to the last card."),
     WRITE(3),
     ...ADVANCE(3),
-    N("At six the key goes to the Battle Team. Eberhart stops in the door and looks back at the mat, as if to check it is still square, and then goes down to the sea."),
     NEXT_LINE(3),
+    { show: "eberhart", for: 2 },   // Abgangszeile: er steht noch in der Tür
+    AT_LEAST(6, 0),
+    N("At six the key goes to the Battle Team. Eberhart stops in the door and looks back at the mat, as if to check it is still square, and then goes down to the sea."),
     { exit: "eberhart" },
     ...OUTSIDE
   ]
@@ -478,6 +499,7 @@ scene("q_eberhart_m4", {
     EB("\"Fell. I began, and you spent your first turns looking at what I did.\" He taps the edge of the mat. \"Look at what you will do.\"", { when: IS(4, "lost") }),
     WRITE(4),
     ...ADVANCE(4),
+    AT_LEAST(6, 0),
     N("At six he hands the key over and stands for a moment in the open door, breathing in the morning as if it were on the regimen too."),
     NEXT_LINE(4),
     EB("\"And faster.\""),
@@ -517,6 +539,7 @@ scene("q_eberhart_m5", {
       OPT("Say nothing.", [N("You say nothing. He seems to find that the right answer.")])
     ] },
     ...ADVANCE(5),
+    AT_LEAST(6, 0),
     N("At six the Battle Team come in, and he gives them the key and the mat in the same movement."),
     NEXT_LINE(5),
     EB("\"Everything at once, then.\""),
@@ -550,8 +573,10 @@ scene("q_eberhart_m6", {
     WRITE(6),
     ...ADVANCE(6),
     EB("\"Next time there are no weights. Next time is a bout.\" A pause. \"Wear something with buttons.\""),
-    N("At six the key goes to the Battle Team, and Eberhart goes down to the sea without looking back."),
     NEXT_LINE(6),
+    { show: "eberhart", for: 2 },
+    AT_LEAST(6, 0),
+    N("At six the key goes to the Battle Team, and Eberhart goes down to the sea without looking back."),
     { exit: "eberhart" },
     ...OUTSIDE
   ]
@@ -629,6 +654,7 @@ scene("q_eberhart_bout", {
     { run: (s) => { const v = s.vars; v.q_eberhart_last = s.day; v.q_eberhart_k = 7; s.flags.q_eberhart_miss_told = true; }, _h: ["set", "q_eberhart_k"] },
     ...ONCE_AFF(7, 1, "Came at five"),
     QUEST.finish(ID),
+    AT_LEAST(6, 0),
     N("At six the Battle Team find the table still standing. Eberhart carries it back to the wall himself, gives them the key, and goes down to the sea."),
     { exit: "eberhart" },
     ...OUTSIDE
@@ -647,6 +673,10 @@ STORY.earlyWake.unshift((s) => {
       // Sunny klopft an diesem Morgen (42c-sunny-route.js, Morgen nach dem Date, 05:45; erkannt an der Bedingung ihres Ereignisses
       // pp_sunny_dawn): Sie gewinnt, der Plan-Morgen wird ein Ruhetag und zählt nicht als verpasst (OPEN O-196).
       if (SUNNY_DAWN(s)) { v.q_eberhart_rest = RESTS(s).concat([s.day]); v.q_eberhart_sunny = s.day; return null; }
+      // Baylee wollte Rowan heute um halb fünf für die Verandastufe wecken (55d-week2-events.js baylee_dawn, Zusage am Abend davor über
+      // 93-talk-g2.js fw_bay_dawn): Der Plan geht vor. Die Zusage verfällt, bevor ihr Haken in sleep sie liest (er läuft nach earlyWake);
+      // sonst spielte baylee_dawn nach „Turn it off.“ um sieben und stellte die Uhr zurück. Baylee fragt bis Tag 13 wieder.
+      if (v.baylee_dawn === s.day && !s.flags.baylee_dawn_done) { delete v.baylee_dawn; v.q_eberhart_bay = s.day; }
       // Brams Wecker um halb sechs (96-food.js, vars.fd_alarm) braucht es nicht mehr, wenn Rowans eigener um halb fünf klingelt
       if (v.fd_alarm === s.day) delete v.fd_alarm;
       v.q_eberhart_woke = s.day; return 270;
@@ -666,6 +696,9 @@ const SUNNY_DAWN = (s) => { try { const e = (W.events || []).find(x => x && x.id
   if (j < 0 || k < 0 || k < j) return;
   // wer aufsteht, hört weder den Post-Zettel unter der Tür noch den Wettersatz des Zimmers; „Turn it off.“ geht in den gewohnten Morgen
   st.splice(k + 1, 0, { when: (s) => WOKE(s) && GOING(s), end: true });
+  // nach „Turn it off.“ (Uhr 07:00, „the shutters are full of daylight“) passt Teobalts „Awake before seven, for no reason you can name“ nicht
+  const aw = st.find(x => x && typeof x.text === "string" && /^Awake before seven/.test(x.text));
+  if (aw && typeof aw.when === "function") { const w = aw.when; aw.when = (s) => w(s) && V(s, "q_eberhart_off") !== s.day; }
   st.splice(k, 0, { label: "qeberhart_after" });
   st.splice(j + 1, 0, { when: DUE, scene: "q_eberhart_dawn" }, { when: (s) => WOKE(s) && GOING(s), jump: "qeberhart_after" });
 })();

@@ -33,7 +33,7 @@ Förmlich bis zur Feierlichkeit, ohne Pathos. Der einzige weiche Satz ist „You
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~672 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_eberhart_bout` — 71-q-eberhart.js:562 · ~672 Wörter
+- `q_eberhart_bout` — 71-q-eberhart.js:587 · ~672 Wörter
 
 **Auslöser:**
 - aufgerufen von `q_eberhart_arrive` in `q_eberhart_dawn` (Tag 10–95, „The Regimen II – Halb fünf“)

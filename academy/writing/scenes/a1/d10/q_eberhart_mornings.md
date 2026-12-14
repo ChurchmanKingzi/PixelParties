@@ -26,7 +26,7 @@ Um Punkt fünf schließt Eberhart die Halle auf (Schlüssel an einer Schnur), ma
   - VI EVERYTHING: Sieg bis zum sechsten Zug, er beginnt („It is meant to be too heavy.“).
 - Ergebnisse brechen die Serie nie; auf dem Blatt stehen STOOD, WON, IN TIME, LATE oder FELL (Var `q_eberhart_r1…6`). Nur ein verpasster Morgen bricht sie.
 - Zuneigung +1 je Morgennummer (einmal, auch über Neustarts hinweg). Fakt `eberhart_x_shuffle_drill`, `eberhart_x_second_action`.
-- Liegt ein Ruhetag dazwischen, sagt er den Wochentag an („Until then the sheet says rest. Rest is not a missed morning.“), sonst „Tomorrow at five.“ Danach steht Rowan um 06:05 vor der Halle (campus_sw).
+- Liegt ein Ruhetag dazwischen, sagt er den Wochentag an („Until then the sheet says rest. Rest is not a missed morning.“), sonst „Tomorrow at five.“; jeder Morgen mit eigenen Worten (III „Your own deck again.“, IV „Tomorrow, five o'clock.“, V „Five, tomorrow.“, VI „Tomorrow, then. At five.“; Spiel-QA 14.12.2026). Die „At six“-Zeilen stehen auf 06:00 (Text = Uhr); in III und VI sagt er den nächsten Morgen, bevor er in der Tür steht und geht. Danach steht Rowan um 06:05 vor der Halle (campus_sw).
 - War der letzte Plan-Morgen wegen Sunnys Klopfen ein Ruhetag (Dawn-Karte), sagt Eberhart am nächsten Morgen einmal: „On the last morning the sheet said rest. I wrote it in myself. At six I saw you at the pool, with Miss Aldane.“
 
 ## Ton
@@ -38,13 +38,13 @@ Ritual und Wiederholung mit kleinen Verschiebungen (jeder Morgen eigene Eingangs
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~1970 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_eberhart_m1` — 71-q-eberhart.js:337 · ~419 Wörter
-- `q_eberhart_m2` — 71-q-eberhart.js:380 · ~316 Wörter
-- `q_eberhart_m3` — 71-q-eberhart.js:418 · ~352 Wörter
-- `q_eberhart_m4` — 71-q-eberhart.js:452 · ~295 Wörter
-- `q_eberhart_m5` — 71-q-eberhart.js:490 · ~326 Wörter
-- `q_eberhart_m6` — 71-q-eberhart.js:529 · ~262 Wörter
+**Code-Szenen** (6, zusammen ~1965 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_eberhart_m1` — 71-q-eberhart.js:354 · ~418 Wörter
+- `q_eberhart_m2` — 71-q-eberhart.js:398 · ~316 Wörter
+- `q_eberhart_m3` — 71-q-eberhart.js:437 · ~351 Wörter
+- `q_eberhart_m4` — 71-q-eberhart.js:473 · ~294 Wörter
+- `q_eberhart_m5` — 71-q-eberhart.js:512 · ~325 Wörter
+- `q_eberhart_m6` — 71-q-eberhart.js:552 · ~261 Wörter
 
 **Auslöser:**
 - aufgerufen von `q_eberhart_arrive` in `q_eberhart_dawn` (Tag 10–95, „The Regimen II – Halb fünf“)
@@ -128,7 +128,7 @@ Ritual und Wiederholung mit kleinen Verschiebungen (jeder Morgen eigene Eingangs
 - Affection eberhart +1 (Came at five) — wenn !(s.flags || {})[k] (`q_eberhart_m6`)
 - +q_eberhart_a6 (`q_eberhart_m6`)
 
-**Figuren (Anzahl Redezeilen):** eberhart (77)
+**Figuren (Anzahl Redezeilen):** eberhart (72)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `talk_eberhart_shuffled` → Logik in 71-q-eberhart.js
