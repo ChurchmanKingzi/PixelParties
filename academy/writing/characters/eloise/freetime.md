@@ -98,7 +98,7 @@ Entwicklung: Woche 1 ist Ankommen in Farben (Tümpel, Feuer, Laternen, Fensterwa
 
 **Bibel-Tagesplan** (`cast.CAST.eloise.schedule`): weekday: Morning design_lab, Midday classroom, Afternoon design_lab, Evening rare_common_room, Night rare_room · weekend: Morning rooftop_garden, Midday boutique, Afternoon design_lab, Evening night_market, Night rare_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 8): `tide_pools` (g3_pp), `commons_shore` (g3_e1), `quad` (g3_cf), `bonfire_pit` (g3_bf), `night_market` (g3_nm), `beach_cove` (g3_bd), `commons_shore` (g3_sunset), `commons_shore` (sd2_ev)
+**Plätze im Spiel** (`STORY.talkAt`, 9): `tide_pools` (g3_pp), `commons_shore` (g3_e1), `quad` (g3_cf), `bonfire_pit` (g3_bf), `night_market` (g3_nm), `beach_cove` (g3_bd), `commons_shore` (g3_sunset), `commons_shore` (sd2_ev), `library` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js eloise --day N`.
 

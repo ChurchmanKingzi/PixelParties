@@ -97,7 +97,7 @@ Rana steht in der Freetime immer am Rand: oberste Stufe der leeren Terraces, das
 
 **Bibel-Tagesplan** (`cast.CAST.rana.schedule`): weekday: Morning lecture_hall, Midday classroom, Afternoon duel_terraces, Evening commons_kitchen, Night commons_kitchen · weekend: Morning commons_beach, Midday card_shop, Afternoon trial_dome, Evening bonfire_pit, Night commons_kitchen
 
-**Plätze im Spiel** (`STORY.talkAt`, 10): `duel_terraces` (g1_6), `commons_shore` (g1_15), `quad` (g1_21), `quad` (g1_24), `commons_kitchen` (g1_33), `quad` (g1_41), `bonfire_pit` (g1_47), `card_shop` (g1_54), `commons_shore` (g1_68), `commons_shore` (sd2_ev)
+**Plätze im Spiel** (`STORY.talkAt`, 11): `duel_terraces` (g1_6), `commons_shore` (g1_15), `quad` (g1_21), `quad` (g1_24), `commons_kitchen` (g1_33), `quad` (g1_41), `bonfire_pit` (g1_47), `card_shop` (g1_54), `commons_shore` (g1_68), `commons_shore` (sd2_ev), `commons_shore` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js rana --day N`.
 

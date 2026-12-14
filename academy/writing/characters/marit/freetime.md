@@ -108,7 +108,7 @@ Optionstexte, die ihr widersprechen („calm down“, „tone it down“, Zynism
 
 **Bibel-Tagesplan** (`cast.CAST.marit.schedule`): weekday: Morning broadcast_studio, Midday classroom, Afternoon theatre, Evening rare_common_room, Night rare_room · weekend: Morning theatre, Midday main_street, Afternoon theatre, Evening bonfire_pit, Night rare_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 8): `main_gate` (g3_pp), `commons_shore` (g3_e1), `quad` (g3_brd), `quad` (g3_cf), `bonfire_pit` (g3_bf), `night_market` (g3_nm), `beach_cove` (g3_bd), `bonfire_pit` (sd2_ev)
+**Plätze im Spiel** (`STORY.talkAt`, 9): `main_gate` (g3_pp), `commons_shore` (g3_e1), `quad` (g3_brd), `quad` (g3_cf), `bonfire_pit` (g3_bf), `night_market` (g3_nm), `beach_cove` (g3_bd), `bonfire_pit` (sd2_ev), `library` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js marit --day N`.
 

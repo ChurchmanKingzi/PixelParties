@@ -96,7 +96,7 @@ kind: freetime
 
 **Bibel-Tagesplan** (`cast.CAST.victoria.schedule`): weekday: Morning broadcast_studio, Midday classroom, Afternoon quad, Evening rare_common_room, Night rare_room · weekend: Morning rare_room, Midday greenhouse, Afternoon quad, Evening rare_common_room, Night rare_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 6): `quad` (g3_pp), `main_gate` (g3_e1), `quad` (g3_cf), `bonfire_pit` (g3_bf), `beach_cove` (g3_bd), `commons_beach` (sd2_ev)
+**Plätze im Spiel** (`STORY.talkAt`, 7): `quad` (g3_pp), `main_gate` (g3_e1), `quad` (g3_cf), `bonfire_pit` (g3_bf), `beach_cove` (g3_bd), `commons_beach` (sd2_ev), `quad` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js victoria --day N`.
 

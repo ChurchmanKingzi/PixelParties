@@ -102,7 +102,7 @@ Vorratszeilen:
 
 **Bibel-Tagesplan** (`cast.CAST.ed.schedule`): weekday: Morning lecture_hall, Midday classroom, Afternoon jungle_trail, Evening commons_kitchen, Night commons_room · weekend: Morning waterfall, Midday cliff_path, Afternoon tide_pools, Evening bonfire_pit, Night commons_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 9): `beach_cove` (g2_ed_post), `commons_beach` (g2_ed_eve), `quad` (g2_ed_fair), `bonfire_pit` (g2_ed_bonf), `main_street` (g2_ed_town), `night_market` (g2_ed_market), `beach_cove` (g2_ed_beach), `beach_cove` (g2_ed_rocks), `bonfire_pit` (sd2_ev)
+**Plätze im Spiel** (`STORY.talkAt`, 10): `beach_cove` (g2_ed_post), `commons_beach` (g2_ed_eve), `quad` (g2_ed_fair), `bonfire_pit` (g2_ed_bonf), `main_street` (g2_ed_town), `night_market` (g2_ed_market), `beach_cove` (g2_ed_beach), `beach_cove` (g2_ed_rocks), `bonfire_pit` (sd2_ev), `commons_kitchen` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js ed --day N`.
 

@@ -77,7 +77,7 @@ kind: freetime
 
 **Bibel-Tagesplan** (`cast.CAST.ashton.schedule`): weekday: Morning lecture_hall, Midday classroom, Afternoon student_lounge, Evening spectral_terrace, Night spectral_suite · weekend: Morning spectral_terrace, Midday boutique, Afternoon cafe, Evening bar, Night spectral_suite
 
-**Plätze im Spiel** (`STORY.talkAt`, 6): `spectral_terrace` (g4_19), `quad` (g4_20), `bonfire_pit` (g4_21), `main_street` (g4_22), `beach_cove` (g4_23), `commons_beach` (sd2_ev)
+**Plätze im Spiel** (`STORY.talkAt`, 7): `spectral_terrace` (g4_19), `quad` (g4_20), `bonfire_pit` (g4_21), `main_street` (g4_22), `beach_cove` (g4_23), `commons_beach` (sd2_ev), `quad` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js ashton --day N`.
 

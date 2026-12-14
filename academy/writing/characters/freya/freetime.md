@@ -116,7 +116,7 @@ Freetime-Freya ist die **Tages-Freya**: nüchtern, eben, ein bisschen spöttisch
 
 **Bibel-Tagesplan** (`cast.CAST.freya.schedule`): weekday: Morning lecture_hall, Midday classroom, Afternoon pool, Evening bonfire_pit, Night commons_beach · weekend: Morning commons_room, Midday beach_cove, Afternoon bar, Evening bonfire_pit, Night commons_beach
 
-**Plätze im Spiel** (`STORY.talkAt`, 9): `commons_shore` (g1_1), `commons_beach` (g1_10), `quad` (g1_19), `commons_shore` (g1_27), `commons_beach` (g1_28), `quad` (g1_42), `harbor` (g1_50), `beach_cove` (g1_62), `bonfire_pit` (sd2_ev)
+**Plätze im Spiel** (`STORY.talkAt`, 10): `commons_shore` (g1_1), `commons_beach` (g1_10), `quad` (g1_19), `commons_shore` (g1_27), `commons_beach` (g1_28), `quad` (g1_42), `harbor` (g1_50), `beach_cove` (g1_62), `bonfire_pit` (sd2_ev), `bonfire_pit` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js freya --day N`.
 

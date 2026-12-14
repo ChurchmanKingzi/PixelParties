@@ -97,5 +97,5 @@ Keine eigene Erzählung (reiner Verteiler).
 **Figuren (Anzahl Redezeilen):** —
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- nirgends (noch)
+- `wd3_bf` → Logik in 91u-plans-d3.js
 <!-- GEN:END -->

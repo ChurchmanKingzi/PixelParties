@@ -108,7 +108,7 @@ Zeilenvorrat-Ideen (Form `P_TOMI`, `93-talk-g2.js`):
 
 **Bibel-Tagesplan** (`cast.CAST.tomi.schedule`): weekday: Morning broadcast_studio, Midday classroom, Afternoon student_lounge, Evening commons_kitchen, Night commons_room · weekend: Morning night_market, Midday card_shop, Afternoon pawn_shop, Evening bonfire_pit, Night commons_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 9): `commons_beach` (g2_tomi_post), `commons_beach` (g2_tomi_eve), `quad` (g2_tomi_fair), `bonfire_pit` (g2_tomi_bonf), `main_street` (g2_tomi_town), `night_market` (g2_tomi_market), `beach_cove` (g2_tomi_beach), `commons_beach` (g2_tomi_steps), `commons_beach` (sd2_ev)
+**Plätze im Spiel** (`STORY.talkAt`, 10): `commons_beach` (g2_tomi_post), `commons_beach` (g2_tomi_eve), `quad` (g2_tomi_fair), `bonfire_pit` (g2_tomi_bonf), `main_street` (g2_tomi_town), `night_market` (g2_tomi_market), `beach_cove` (g2_tomi_beach), `commons_beach` (g2_tomi_steps), `commons_beach` (sd2_ev), `quad` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js tomi --day N`.
 

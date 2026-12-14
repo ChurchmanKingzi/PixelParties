@@ -83,7 +83,7 @@ kind: freetime
 
 **Bibel-Tagesplan** (`cast.CAST.jessica.schedule`): weekday: Morning broadcast_studio, Midday classroom, Afternoon spectral_terrace, Evening cafe, Night spectral_suite · weekend: Morning spectral_suite, Midday boutique, Afternoon spa, Evening spectral_terrace, Night spectral_suite
 
-**Plätze im Spiel** (`STORY.talkAt`, 7): `spectral_terrace` (g4_8), `spectral_lobby` (g4_9), `quad` (g4_10), `bonfire_pit` (g4_11), `night_market` (g4_12), `main_street` (g4_13), `commons_shore` (sd2_ev)
+**Plätze im Spiel** (`STORY.talkAt`, 8): `spectral_terrace` (g4_8), `spectral_lobby` (g4_9), `quad` (g4_10), `bonfire_pit` (g4_11), `night_market` (g4_12), `main_street` (g4_13), `commons_shore` (sd2_ev), `quad` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js jessica --day N`.
 

@@ -110,7 +110,7 @@ Freetime-Maisie steckt immer halb in einem Gerät: Waschmaschine, Funkgerät, Pa
 
 **Bibel-Tagesplan** (`cast.CAST.maisie.schedule`): weekday: Morning broadcast_studio, Midday trial_dome, Afternoon commons_beach, Evening commons_kitchen, Night commons_room · weekend: Morning commons_beach, Midday pawn_shop, Afternoon trial_dome, Evening bonfire_pit, Night commons_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 8): `commons_beach` (g1_7), `commons_laundry` (g1_16), `commons_beach` (g1_30), `quad` (g1_38), `bonfire_pit` (g1_48), `pawn_shop` (g1_56), `beach_cove` (g1_66), `commons_beach` (sd2_ev)
+**Plätze im Spiel** (`STORY.talkAt`, 9): `commons_beach` (g1_7), `commons_laundry` (g1_16), `commons_beach` (g1_30), `quad` (g1_38), `bonfire_pit` (g1_48), `pawn_shop` (g1_56), `beach_cove` (g1_66), `commons_beach` (sd2_ev), `commons_beach` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js maisie --day N`.
 

@@ -111,7 +111,7 @@ Entwicklung über Akt 1: Woche 1 sendet er ständig und lernt Stille in Sekunden
 
 **Bibel-Tagesplan** (`cast.CAST.cas.schedule`): weekday: Morning broadcast_studio, Midday classroom, Afternoon broadcast_studio, Evening rare_common_room, Night rare_room · weekend: Morning harbor, Midday broadcast_studio, Afternoon ferry_dock, Evening rare_common_room, Night rare_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 7): `ferry_dock` (g3_pp), `lighthouse` (g3_e1), `quad` (g3_cf), `bonfire_pit` (g3_bf), `night_market` (g3_nm), `beach_cove` (g3_bd), `commons_beach` (sd2_ev)
+**Plätze im Spiel** (`STORY.talkAt`, 8): `ferry_dock` (g3_pp), `lighthouse` (g3_e1), `quad` (g3_cf), `bonfire_pit` (g3_bf), `night_market` (g3_nm), `beach_cove` (g3_bd), `commons_beach` (sd2_ev), `quad` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js cas --day N`.
 

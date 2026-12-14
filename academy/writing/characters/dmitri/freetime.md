@@ -107,7 +107,7 @@ Vorrat (neu):
 
 **Bibel-Tagesplan** (`cast.CAST.dmitri.schedule`): weekday: Morning design_lab, Midday commons_room, Afternoon commons_room, Evening commons_kitchen, Night commons_beach · weekend: Morning commons_room, Midday commons_room, Afternoon night_market, Evening bonfire_pit, Night commons_beach
 
-**Plätze im Spiel** (`STORY.talkAt`, 8): `commons_shore` (g2_dmitri_post), `commons_beach` (g2_dmitri_eve), `quad` (g2_dmitri_fair), `bonfire_pit` (g2_dmitri_bonf), `night_market` (g2_dmitri_market), `beach_cove` (g2_dmitri_beach), `commons_beach` (g2_dmitri_porch), `commons_shore` (sd2_ev)
+**Plätze im Spiel** (`STORY.talkAt`, 9): `commons_shore` (g2_dmitri_post), `commons_beach` (g2_dmitri_eve), `quad` (g2_dmitri_fair), `bonfire_pit` (g2_dmitri_bonf), `night_market` (g2_dmitri_market), `beach_cove` (g2_dmitri_beach), `commons_beach` (g2_dmitri_porch), `commons_shore` (sd2_ev), `commons_shore` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js dmitri --day N`.
 

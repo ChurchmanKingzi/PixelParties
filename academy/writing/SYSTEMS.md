@@ -166,6 +166,12 @@ TAGESPLÄNE TAG 2 (Dienstag), ABEND NACH DER RALLYE (Spielgestalter 14.12.2026: 
 
 Keine eigenen Szenen (Daten/Helfer).
 
+## `91u-plans-d3.js`
+
+TAGESPLÄNE TAG 3 (Mittwoch, erster Schultag), FREIE STUNDE 07:45–08:50 (Spielgestalter 14.12.2026). Schnittstelle: STORY.sched (91s-schedule.js). Die einmaligen Gespräche heißen sd_<figur>_3_fh und stehen in 93-talk-sd3*.js. Die Stunde beginnt nach dem Frühstück (Flag wd3_bf) und endet vor dem Abholen um 08:55 (46c-weekday.js). Ohne Plan bleiben: Fiona, Baylee und Branden (Einladung zu Truth or D…
+
+Keine eigenen Szenen (Daten/Helfer).
+
 ## `92-farewell-lines.js`
 
 Abschiedszeilen je Figur für das geschlossene Modul 92-farewell.js (Abschied bei Zeitschwelle). Story-Autoren müssen diese Datei NICHT lesen. Format: id: { to: [3 Zeilen mit {to} = Zielwendung samt Präposition: „home“, „to bed“, „to the Library“, „back to my room“ …], plain: [2 ohne Ziel], duel: [1 nach einem Duell im selben Gespräch] }. Neue Figuren: hier einen Eintrag in ihrer Stimme anlegen.

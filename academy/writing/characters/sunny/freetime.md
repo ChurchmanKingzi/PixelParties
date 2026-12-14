@@ -109,7 +109,7 @@ Erreichbarkeit: Durch `meet_sunny` (Liegestütze +4, „I like you too“ +3) is
 
 **Bibel-Tagesplan** (`cast.CAST.sunny.schedule`): weekday: Morning pool, Midday classroom, Afternoon pool, Evening gym, Night rare_room · weekend: Morning beach_cove, Midday boathouse, Afternoon pool, Evening hot_springs, Night rare_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 7): `commons_shore` (g3_pp), `commons_shore` (g3_e1), `quad` (g3_cf), `bonfire_pit` (g3_bf), `night_market` (g3_nm), `beach_cove` (g3_bd), `commons_shore` (sd2_ev)
+**Plätze im Spiel** (`STORY.talkAt`, 8): `commons_shore` (g3_pp), `commons_shore` (g3_e1), `quad` (g3_cf), `bonfire_pit` (g3_bf), `night_market` (g3_nm), `beach_cove` (g3_bd), `commons_shore` (sd2_ev), `boathouse` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js sunny --day N`.
 
