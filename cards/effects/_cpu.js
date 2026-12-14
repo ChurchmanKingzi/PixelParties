@@ -990,7 +990,11 @@ async function runActionPhase(engine, helpers) {
     let heroPool;
     if (cd.cardType === 'Creature') {
       const lowHi = pickHeroForActionCard(engine, cpuIdx, cd, cardName, ausVorrat ? undefined : handIdx);
-      heroPool = (lowHi >= 0) ? eligible.filter(e => e.hi === lowHi) : eligible;
+      // Der passendste Held zuerst; die übrigen nur als Ersatz (Schleife unten bricht nach dem ersten Helden mit Kandidaten ab).
+      // Spielgestalter 14.12.2026 (Deepsea Terror): „geeignet" ist bei Deepseas JEDER Held, solange ein tauschbarer Deepsea liegt (der Tausch
+      // umgeht Level und freie Zone) — der so gewählte Held kann die NORMALE Beschwörung auf einen freien Platz oft gar nicht (keine Summoning
+      // Magic), und weil nur er geprüft wurde, fiel die Karte ganz aus der Action Phase, obwohl ein anderer Held sie beschwören konnte.
+      heroPool = (lowHi >= 0) ? [...eligible.filter(e => e.hi === lowHi), ...eligible.filter(e => e.hi !== lowHi)] : eligible;
     } else if (cd.cardType === 'Attack') {
       // Sort by current atk stat DESC. Most Attack cards scale damage
       // with the caster's atk; with the rollout count this brain runs
@@ -1006,7 +1010,9 @@ async function runActionPhase(engine, helpers) {
       heroPool = eligible;
     }
 
+    let _kreaturKandidat = false;
     for (const e of heroPool) {
+      if (_kreaturKandidat) break;   // Creature: nur der erste Held, der sie wirklich beschwören kann
       const heroIdx = e.hi;
       // Creatures MIT Zielplatz prüfen (Spielgestalter 14.12.2026, Deepsea Terror): ob eine Beschwörung „inhärent" ist, hängt bei Deepseas
       // (Bounce-Place) am Platz — ohne Platz meldete die Engine „Zusatzaktion", sobald irgendein tauschbarer Deepsea auf dem Brett lag, und
@@ -1075,6 +1081,7 @@ async function runActionPhase(engine, helpers) {
         const _zonenReihe = [...Array(zones.length).keys()].sort((a, b) => (_geteilteZ.has(b) ? 1 : 0) - (_geteilteZ.has(a) ? 1 : 0));
         for (const z of _zonenReihe) {
           if ((zones[z] || []).length !== 0 && !_geteilteZ.has(z)) continue;
+          _kreaturKandidat = true;
           candidates.push({
             cardName, handIdx, heroIdx, zoneSlot: z, fromCreation: ausVorrat,
             cardType: cd.cardType,
