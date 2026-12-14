@@ -9594,6 +9594,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
           const result = (placementOwner !== pi && room.engine.ersterZugGeschuetzt(placementOwner, pi))
             ? null : room.engine.safePlaceInSupport(cardName, placementOwner, heroIdx, finalSlot);
           if (!result) {
+            room.engine.rueckkehrVerpufftAblegen(cardName);   // The White Eye: verpufft (nicht negiert) → kehrt auf die Hand zurück
             room.engine.handKartenBesitzerPs(ps, cardName).discardPile.push(cardName);   // W63c: Ablage des permanenten Besitzers (gestohlene Handkarte)
             room.engine.log('equip_fizzle', { card: cardName, reason: (placementOwner !== pi && room.engine.ersterZugGeschuetzt(placementOwner, pi)) ? 'first-turn protection' : 'zone_occupied_by_chain' });
             return true;
