@@ -250,7 +250,7 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("ed", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (67):
+- Quellen (70):
   - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Worried about him“ [wenn nicht met_ed › Option „"I can see it. Would you mind coming back over the …]
   - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Asked a practical question“ [wenn nicht met_ed › Option „"That's a very long drop. Does that hand ever get t…]
   - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Argued about fences“ [wenn nicht met_ed › Option „"A hole you can walk down into. Are they going to l…]
@@ -282,6 +282,9 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
   - +1 `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) „Asked like it was an adventure“ [Option „"Nathan says you went red. Is it dangerous?"“]
   - +1 `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) „Signed up for Expedition Number Two“ [Option „"I'm in."“]
   - +1 `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) „Found him a better expedition“ [Option „"Forget the fence. I know a ledge over a waterfall."“ › wenn !!(s.flags…]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - -1 Freetime ed „Wanted to fence off the swing“ [wenn nicht !!s.flags[k] › Option „"Don't."“ › Option „"Next time we ask Mama to…]
   - +1 Freetime ed „Egged me on“ [wenn nicht !!s.flags[k] › Option „"Go on, then. I'll hold your hat."“]
   - -2 Freetime ed „Touched the hat“ [wenn nicht !!s.flags[k] › Option „Reach up and take his hat, so it doesn't get …]

@@ -1930,9 +1930,9 @@ SMALL5.thandi = [
 ];
 MEET.thandi = [
   N("A tall girl with a razor-cut part in very short hair, holding a green sign-out book against her chest like a hymnal."),
-  { say: "thandi", alias: "Tall girl with a sign-out book", text: "\"Thandi Mokoena. Junior warden, Spectral Tower. If you're taking anybody under eighteen anywhere, you sign here first and tell me when you'll have her back.\"" },
+  { say: "thandi", alias: "Tall girl with a sign-out book", text: "\"Thandi Mokoena. Junior warden, Spectral Tower. I sign two of ours in and out. A fourteen-year-old who is in bed before I ask, and a ten-year-old who is somewhere he shouldn't be before I've finished asking.\" A late, deadpan beat. \"Take either of them anywhere, you sign here first and tell me when they'll be back.\"" },
   MET("thandi", "Thandi Mokoena"),
-  NOTE("thandi", "Spectral Tower's junior warden. Keeps the sign-out book for the under-age residents."),
+  NOTE("thandi", "Spectral Tower's junior warden. Keeps the sign-out book for the two under-age residents: a fourteen-year-old who is no trouble at all and a ten-year-old who is nothing but."),
   LEARN("thandi_1"),
 ];
 TALK("thandi", "post_placement", {
@@ -1946,7 +1946,7 @@ TALK("thandi", "post_placement", {
     { choice: [
       { text: "\"No.\"", steps: ["\"Good. Then we can just talk.\" A calm, closed-mouth smile. \"It makes a change.\""] },
       { text: "\"Maybe someday.\"", steps: [
-        "\"Then someday you sign, and you tell me when you'll have her back.\" She taps the book. \"'Back by when?' is the whole of my job.\"",
+        "\"Then someday you sign, and you tell me when you'll have them back.\" She taps the book. \"'Back by when?' is the whole of my job.\"",
       ] },
     ] },
     { choice: [

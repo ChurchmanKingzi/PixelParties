@@ -333,7 +333,7 @@ Arc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who m
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("inya", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (209):
+- Quellen (212):
   - +3 `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) „Wanted a real game“ [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › Option „"I…]
   - +2 `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) „Took the challenge“ [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › Option „"H…]
   - +2 `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) „Offered to speak for her“ [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › Option „"L…]
@@ -404,7 +404,7 @@ Arc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who m
   - +2 `mixer_ask` (Tag 4–5, „Einladung zum Bonfire Mixer“) „Said yes, no easy wins“ [über mixer_ask › wenn R.candidate(s) === id › Option „"It's a date. And I'm not…]
   - +1 `bf_duels` (Tag 5, „Duelle im Feuerschein“) „Backed me on the plank“ [Option „Put ten Smug Coins on Inya to hold the plank until the shell.“ › wenn (…]
   - +1 `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) „Told the truth about his start“ [Option „Tell them you learned the game on a cracked phone.“]
-  - … und 139 weitere
+  - … und 142 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

@@ -1592,7 +1592,10 @@ const P_TRIXIE = [
   "\"Are you climbing the ladder? Dad says the trick is not looking down.\" A beat. \"I always look down. There's beetles down there.\"",
   { when: (s) => !!s.flags["met_hedda"] && s.minutes >= 840 && s.minutes < 1080, t: "\"Hedda's usually at the job board in the afternoons, pinning petitions over other petitions. She says that's a dialogue.\"" },
   { when: (s) => EVEN(s) && s.minutes < 1140, t: "\"Supper's at six! I help Mama with the plates if I'm early. She lets me as long as I don't bring anything alive.\"" },
-  "\"Somebody on the Terraces was playing spiders today. I said hello to every one of them.\" A pause. \"He didn't like that. They did.\""
+  "\"Somebody on the Terraces was playing spiders today. I said hello to every one of them.\" A pause. \"He didn't like that. They did.\"",
+  // Ihr Moth „Sir Dusty“ ist bei Brant „on loan“ (Nathans Quest „The Evidence“, 71-q-nathan.js), bis er zurückkommt
+  { when: (s) => s.day >= 11 && !s.flags["brant_hollowed"] && !(STORY.casebook && STORY.casebook.isReturned(s) && STORY.casebook.has(s, "moth")), t: "\"Sir Dusty's on loan. He's my best Moth. A boy's looking after him.\" A small pause. \"It's been ever such a long day, for a loan.\"" },
+  { when: (s) => !!(STORY.casebook && STORY.casebook.isReturned(s) && STORY.casebook.has(s, "moth")), t: "\"Sir Dusty's home! He's had a bath. Well. A new sleeve. It's the same thing, for a Moth.\"" }
 ];
 // Rowan hat Trixies Satz zum gemeinsamen Spiel schon gleich danach gehört (pl2_trixie nach Runde 2, pl3_opp nach Runde 3)
 const TR_SEEN = (s) => { const k = KEY("trixie", s), d = s.scenesDone || {}; return (k === "placement_r2" && !!d.pl2_trixie) || (k === "placement_r3" && !!d.pl3_opp); };
@@ -2258,12 +2261,16 @@ scene("talk_trixie_tod", {
 // damit die Fragerunde (chat_inya, 33-lounge-a.js) nicht noch einmal fragt, was Inya nach einer Niederlage tut.
 const INYA_DIP = (s, k) => { const D = STORY.cupWeek && STORY.cupWeek.inyaDip ? STORY.cupWeek.inyaDip(s) : null; return D ? D[k] : 0; };
 const P_INYA = [
+  // Commodore im alten Auslauf hinter Mamas Küche (Quest „Under the Bunk“, 71-q-inya.js; nicht der Visitor)
+  { when: (s) => !!(STORY.quest && STORY.quest.done(s, "inya")) && !(STORY.quest.hosted(s, "inya") && !(s.flags || {}).memories_back_inya), t: "\"Commodore did six hops this morning. Six. I wrote it down.\" A short look. \"Don't tell him. He'll get ideas.\"" },
   { when: UPK(), t: (s) => "\"" + CAP(UP(s).t) + ".\" A short look. \"Be there. Don't be early. Early is showing off.\"" },
   { when: LADDER, t: (s) => "\"You're at " + LADDER(s) + ". Challenge up, never down. Down is for people who want to feel nice about themselves.\"" },
   { when: (s) => s.minutes >= 840 && s.minutes < 1080, t: "\"I'm usually at the arcade in town in the afternoons. There's a cabinet nobody's beaten.\" A beat. \"Yet.\"" },
   { when: (s) => s.minutes >= 1140, t: "\"Steps of bungalow three after supper. Bring a deck if you want to lose properly.\"" },
   "\"A rabbit's teeth never stop growing.\" In the flat voice other people keep for tax law. \"That isn't relevant. I just thought you should know.\"",
   { when: AFTN, t: "\"It's hot. Rabbits hate heat.\" A pause. \"I'm not a rabbit. I still hate it.\"" },
+  // Wildkaninchen in der Dämmerung (71-q-inya-hutch.js, rückwirkend ab Woche 1; Quest „Under the Bunk“)
+  { when: (s) => s.day >= 4 && s.day <= 60, t: "\"There are wild ones in the dunes behind the row. Dusk, and first thing. Brown, white scut.\" A short look. \"Don't go and look at them. There's a buzzard that looks at them enough.\"" },
   { when: (s) => WEEKDAY(s) && s.minutes >= 840 && s.minutes < 1080, t: "\"The Battle Team's in the Great Arena till six. Nobody gets in. I've looked through the door twice.\" A pause. \"Three times.\"" },
   { when: (s) => s.day >= 7 && !!s.flags["met_rana"], t: "\"Rana re-sleeved her Cybugs black. Black on black. She thinks nobody notices.\" A short look. \"I noticed.\"" },
   // Woche nach der Cup-Liste (55j-cup-week.js): ohne die Bucht ein Tief, mit ihr (inya_e2_done / cupwk_late_ok) wieder sie selbst.
@@ -2502,6 +2509,7 @@ scene("talk_inya_day2@arcade", {
       "In the arcade by the harbor a small girl with mint-green hair and a bunny clip stands on a crate in front of an old cabinet with a cracked marquee, both hands on the stick, not blinking."),
     T("inya", "\"Don't talk. Level six.\" A blip, a crash, a sad little tune. She stares at the screen for exactly four seconds."),
     T("inya", "\"Nobody's beaten this machine. The high score is older than me. The initials are A, A, A.\" Flat. \"Somebody lazy did that. Somebody lazy is beating me.\""),
+    LEARN("inya_x_arcade"),
     T("inya", "\"Ranked till half past four, then this. A machine doesn't care what number you are.\""),
     { choice: [
       { text: "\"What's on level six?\"", steps: [
@@ -2903,6 +2911,8 @@ scene("talk_inya_tod", {
 
 // ════════ LIVVIE (Bungalow 3) ════════
 const P_LIVVIE = [
+  // Livvies Rota für Commodore (Quest „Under the Bunk“, 71-q-inya.js)
+  { when: (s) => !!(STORY.quest && STORY.quest.done(s, "inya")), t: "\"Quick thing. The rota behind Mama's. Somebody swapped Wednesday and Thursday in pencil and didn't initial it.\" A small sideways look. \"I've initialed it for them.\"" },
   { when: UPK(), t: (s) => "\"Quick thing — " + UP(s).t + ".\" Eyes down. \"I'm only telling you because telling's free.\"" },
   { when: (s) => s.minutes >= 420 && s.minutes < 660, t: "\"Job board's open eight till eleven. The good slips go in the first ten minutes. After that it's glass-washing.\"" },
   "\"A rank's worth nothing on its own. A rank with the Freshman Cup on the end of it is worth four hundred SC.\" A small sideways look. \"I've done the sums.\"",
@@ -3440,6 +3450,8 @@ const TUTOR = [
 const NIGHT = (s) => s.minutes >= 1200 && s.day >= 3;
 const INN = (id, e) => [VIEW, { when: NIGHT, jump: "tutor" }, ...IN(id, e).slice(1)];   // abends zuerst die Nachhilfe
 const P_RANA = [
+  // Dienstags füttert Rana Commodore (Quest „Under the Bunk“, 71-q-inya.js)
+  { when: (s) => !!(STORY.quest && STORY.quest.done(s, "inya")), t: "\"Tuesday's mine. The rabbit. He doesn't talk, and he doesn't ask for deck advice.\" A pause. \"Best one on the row.\"" },
   { when: UPK(), t: (s) => "\"" + CAP(UP(s).t) + ".\" Flat. \"Don't make me say it twice.\"" },
   { when: (s) => s.minutes >= 420 && s.minutes < 660, t: "\"Terraces before eleven. Nobody's up there. Best tables on the island are the ones nobody's sitting at.\"" },
   "\"Twenty places up from you there's somebody coasting. Find him. Beat him. Don't tell me about it.\"",

@@ -44878,9 +44878,9 @@
   "thandi_1": {
    "who": "thandi",
    "cat": "trait",
-   "text": "She is the junior warden of Spectral Tower: anyone taking Georgie Santa off campus, or keeping her out after eight, signs the green book at the atrium desk first.",
+   "text": "She is the junior warden of Spectral Tower: anyone taking Georgie Santa (fourteen) or Branden Sunflower (ten) off campus, or keeping Georgie out after eight or Branden after seven, signs the green book at the atrium desk first.",
    "deep": false,
-   "how": "Try to take Georgie anywhere; the desk in the Spectral atrium.",
+   "how": "Try to take Georgie or Branden anywhere; the desk in the Spectral atrium.",
    "sources": [
     {
      "scene": "amb_thandi",
@@ -45279,7 +45279,7 @@
   "thandi_secret": {
    "who": "thandi",
    "cat": "secret",
-   "text": "FUNCTION (use her instead of a nameless warden): Junior Warden of Spectral Tower, welfare officer for residents under eighteen — this year only Georgie Santa (14, a child). She keeps the SIGN-OUT BOOK at the atrium desk: whoever takes Georgie off campus (town, market, beach, an away match) or keeps her out after eight signs her out with place, companion and hour, and signs her back in; Thandi countersigns, checks that she has eaten, holds her consent slips, and can refuse an outing. She answers to the Chancellor's office, not the council. Strictly correct, warm underneath; never patronizes Georgie, who trusts her.\nWHO SHE IS. From a windy bay city in the far south; a night nurse's daughter who ran the house from ten and half-raised her sister Lindiwe. When Thandi left for the Academy, Lindiwe, fifteen, walked out and was missing four days. Wound: she left, and someone small paid for it. Contradiction: she designs games nobody can lose and cannot bear to lose at netball. Her white collar is a warden's bursary, not rank or money.\nSECRET. The book is not clean. Georgie's father consents by ship's radio, and twice the message did not come; Thandi wrote 'consent received' herself so a lonely child could go to the night market with Pippa. If Sebastian's desk or Gideon ever reads the book closely it costs her the post and the room. After the first collapse she turns the cast's unspoken agreement that Georgie is never alone into a penciled rota, and she holds everyone to the by-law that nobody under sixteen may be party to an ante — should the polite first-year {H=@near?from the steps of|from} bungalow 7 offer to walk Georgie home, she refuses, and he accepts at once.\nROUTE: slow; won by reliability with the book.",
+   "text": "FUNCTION (use her instead of a nameless warden): Junior Warden of Spectral Tower, welfare officer for residents under eighteen — this year Georgie Santa (14, a child) and Branden Sunflower (10, the youngest student on the island). Branden is signed in and out the same way and is indoors by seven; where Georgie is never any trouble (in bed before she is asked, sorry after every win), Branden is nothing but (pranks, wandering off, arguing every rule to the letter). She keeps the SIGN-OUT BOOK at the atrium desk: whoever takes Georgie off campus (town, market, beach, an away match) or keeps her out after eight signs her out with place, companion and hour, and signs her back in; Thandi countersigns, checks that she has eaten, holds her consent slips, and can refuse an outing. She answers to the Chancellor's office, not the council. Strictly correct, warm underneath; never patronizes Georgie, who trusts her.\nWHO SHE IS. From a windy bay city in the far south; a night nurse's daughter who ran the house from ten and half-raised her sister Lindiwe. When Thandi left for the Academy, Lindiwe, fifteen, walked out and was missing four days. Wound: she left, and someone small paid for it. Contradiction: she designs games nobody can lose and cannot bear to lose at netball. Her white collar is a warden's bursary, not rank or money.\nSECRET. The book is not clean. Georgie's father consents by ship's radio, and twice the message did not come; Thandi wrote 'consent received' herself so a lonely child could go to the night market with Pippa. If Sebastian's desk or Gideon ever reads the book closely it costs her the post and the room. After the first collapse she turns the cast's unspoken agreement that Georgie is never alone into a penciled rota, and she holds everyone to the by-law that nobody under sixteen may be party to an ante — should the polite first-year {H=@near?from the steps of|from} bungalow 7 offer to walk Georgie home, she refuses, and he accepts at once.\nROUTE: slow; won by reliability with the book.",
    "deep": true,
    "how": "",
    "sources": []
@@ -119440,6 +119440,13 @@
    "from": 1,
    "label": "mentor",
    "text": "Her charge: fourteen, signed for by the hour, and never once talked down to.",
+   "public": true
+  },
+  "thandi>branden": {
+   "v": 2,
+   "from": 1,
+   "label": "mentor",
+   "text": "Her other charge: ten, indoors by seven, and the only resident who has tried to forge the book. She has never once raised her voice to him.",
    "public": true
   },
   "thandi>pippa": {
