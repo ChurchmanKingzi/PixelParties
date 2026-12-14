@@ -1918,7 +1918,7 @@ class GameEngine {
   // ─── GEGNER / SPIELERZAHL (N Spieler, Skill Test) ───────────────────
   // Dünne Hüllen um `_opp.js`. Normalspiel: `pi === 0 ? 1 : 0` bit-genau.
   // Statt dieses Idioms nur noch diese Methoden benutzen (Lint:
-  // scripts/check-n-player.js).
+  // scripts/checks/check-n-player.js).
   // Spielstand-Felder des Skill Tests (setzt skilltest/*): `gs.skillTest`
   // (true = Skill-Test-Partie, bis 8 Spieler) und `gs.stFocus[pi]` (der
   // Fokus-Gegner von Spieler pi).
@@ -24993,7 +24993,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   //  skripte bisher von Hand nachgebaut haben: `summonFromPile`,
   //  `placeFromPile`, `addFromPileToHand`, `deleteFromPile`, `takeTop`,
   //  `revealTop`, `reorderDeck`. Kartenskripte splicen NIE selbst
-  //  (CARD_API.md ★-Regel 7.9., Waechter `scripts/check-no-splice.js`).
+  //  (CARD_API.md ★-Regel 7.9., Waechter `scripts/checks/check-no-splice.js`).
   //
   //  Rueckgabe-Konvention: `takeFromPile` gibt `{ name, idx }` oder null
   //  (nicht da / gesperrt); Komposita geben die Instanz bzw. true/false
@@ -44449,7 +44449,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   // die einzige Form OHNE Beschwoerungs-Signal — gesperrt wird sie aber
   // genauso („cannot be revived by any effects").
   //
-  // Waechter: scripts/check-discard-summon.js.
+  // Waechter: scripts/checks/check-discard-summon.js.
 
   // ═══════════════════════════════════════════════════════════════
   //  AUS DEM DECK AUFS FELD — EINE Stelle (v1393, Als Auftrag 25.9.)
@@ -44461,7 +44461,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   // haengt. Mischen, Flug und Rueckgabe liefen je Karte verschieden.
   // Analog zum Ablage-Ruling 25.9. gilt auch PLATZIEREN aus dem Deck als
   // Beschwoerung aus dem Deck.
-  // Waechter: scripts/check-deck-summon.js.
+  // Waechter: scripts/checks/check-deck-summon.js.
 
   /** Hook-Extras jeder Beschwoerung/Platzierung aus dem Deck. */
   deckHookExtras(extra = {}) {
@@ -53177,7 +53177,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    *
    * ★ W74a (Al): NUR fuer echte ABWUERFE. Wer Karten von der Hand LOESCHT (Kosten oder Wirkung), ruft das nicht auf — und wer es
    * doch tut, bekommt mit `opts.deleteMode` / `opts.delete` / `opts.loeschen` ein `false` ohne Frage und ohne HOPT-Verbrauch.
-   * (Wächter: scripts/check-boris-delete.js.)
+   * (Wächter: scripts/checks/check-boris-delete.js.)
    */
   async borisVerzicht(pi, count, opts = {}) {
     if (opts.deleteMode || opts.delete || opts.loeschen) return false;
@@ -61280,7 +61280,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   //   • Welle / Einsaugen / Zonen-Animation,
   //   • Interference-Klammer UND Idol-Fenster (`beginAoeStrike`) ab zwei
   //     Zielen, Kreaturen in EINEM Stapel.
-  // Waechter: scripts/check-aoe-central.js.
+  // Waechter: scripts/checks/check-aoe-central.js.
 
   /**
    * @param {object} quelle  CardInstance der wirkenden Karte ODER

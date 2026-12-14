@@ -32,7 +32,7 @@
 //  ── QUELLE IST PFLICHT ────────────────────────────────────────────
 //  Ohne erkennbare Quelle wird NICHT ausgeloest. Das ist die sichere
 //  Richtung: lieber einmal zu wenig als beim eigenen Heilzauber.
-//  `scripts/check-effect-source.js` haelt dagegen, dass neue Karten die
+//  `scripts/checks/check-effect-source.js` haelt dagegen, dass neue Karten die
 //  Quelle auch wirklich mitgeben.
 // ═══════════════════════════════════════════
 

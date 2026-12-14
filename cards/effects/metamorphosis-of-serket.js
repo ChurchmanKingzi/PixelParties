@@ -31,7 +31,7 @@
 //  Kein `inherentAction`: die Karte kostet die Aktion des Anwenders wie jeder normale Zauber.
 //
 //  ── CPU ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-//  Lernkanal „Form 10" (`_serket-learn-shared.js`, `_deck-profile.js` `serketDecision/Outcome`, `scripts/decision-channels.js`): wann lohnt sich das Opfer (Creature wird dringend
+//  Lernkanal „Form 10" (`_serket-learn-shared.js`, `_deck-profile.js` `serketDecision/Outcome`, `scripts/training/decision-channels.js`): wann lohnt sich das Opfer (Creature wird dringend
 //  gebraucht, Held hat seinen Zweck erfüllt, Held vom Gegner ausgeschaltet …). Ohne Profil keine eigene Entscheidung (`cpuSkipProactive` greift nur ohne gelernte Regel).
 // ═══════════════════════════════════════════
 
@@ -152,7 +152,7 @@ module.exports = {
   // Entkoppeltes Bild für den negierten Zauber (CARD_API „spellVisual"): der Kern der Karte ist das Opfer.
   spellVisual: { impact: { type: 'snake_devour' }, impactMs: 260 },
 
-  // ── CPU (Lernkanal Form 10: `_serket-learn-shared.js`, `_deck-profile.js` `serketDecision`, Trainer `scripts/decision-channels.js`) ──
+  // ── CPU (Lernkanal Form 10: `_serket-learn-shared.js`, `_deck-profile.js` `serketDecision`, Trainer `scripts/training/decision-channels.js`) ──
   // Je Held, Zug und Phase EINE Entscheidung: Opfer + welche Creature — oder nicht. Ohne gelernte Regel gilt nur der Startwert (ausgeschalteter Held, vom Gate geprüft).
   // Der LETZTE lebende Held wird nie geopfert (hart, nicht lernbar).
   cpuMeta: {

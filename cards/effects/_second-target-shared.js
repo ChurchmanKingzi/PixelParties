@@ -27,7 +27,7 @@
 //       (ein einziger Schlag / Schaden-Vorgang), egal wie oft der Hauptwurf das erste Ziel traf. Das ANGEBOT bleibt: hat der Hauptwurf nur dieses eine Ziel getroffen
 //       (egal wie oft — Kirin Firebreath, Future Tech Barrage), darf Bartas & Co. auslösen. **Jeder Spell/jede Attack, der/die dasselbe Ziel mehrfach trifft** („N times",
 //       „as many times as", „Trigger this effect as many times as"), rechnet seine Schlagzahl über `zweitwurfSchlaege(gs, n)` — im Zweitwurf ist das 1. Wächter:
-//       `scripts/check-zweitwurf-schlaege.js` (auch in `npm test`). Nebenwirkungen skalieren mit den im Zweitwurf getroffenen Zielen (Pyroblast: 1 Ziel = 1 Token).
+//       `scripts/checks/check-zweitwurf-schlaege.js` (auch in `npm test`). Nebenwirkungen skalieren mit den im Zweitwurf getroffenen Zielen (Pyroblast: 1 Ziel = 1 Token).
 //
 //  `gs._bartasSecondCast` bleibt der allgemeine Zweitwurf-Marker (Saya, Idej Kunagi, Fire Bolts lesen ihn); `gs._zweitzielWurf` ist die engere Marke
 //  „ZWEITES ZIEL" (nur diese Helden): Einzelziel-Deckel + Ausschluss ohne Ausnahme.
