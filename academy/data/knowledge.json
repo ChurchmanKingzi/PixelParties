@@ -114079,6 +114079,150 @@
    "sources": [],
    "added_by": "k81-q-ed"
   },
+  "freddie_x_q_blank_pages": {
+   "who": "freddie",
+   "cat": "want",
+   "text": "Three pages at the back of her waterproof sketchbook were blank but for a title: the Mermaid's Doily, a Ghost in a Red Scarf and Grass That Ducks. People told her about them; nobody told her what or where.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "freddie_x_q_doily": {
+   "who": "freddie",
+   "cat": "event",
+   "text": "The Mermaid's Doily turned out to be a small white-spotted pufferfish that builds a lace-edged circle in the sand off the end of the breakwater. She drew it: IT'S A FISH. IT'S AN ARCHITECT.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "freddie_x_q_octopus": {
+   "who": "freddie",
+   "cat": "event",
+   "text": "The ghost in the red scarf was a blanket octopus, seen by lantern light off the end of the breakwater at half past two, the night after a storm. It waved. For once she knew no fact about it at all.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "freddie_x_q_eels": {
+   "who": "freddie",
+   "cat": "event",
+   "text": "The grass that ducks is a field of garden eels inside the gap in the reef behind the red buoy. They show only in the forenoon, and only to somebody who keeps still and keeps their shadow off them. She was still.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "freddie_x_q_waited": {
+   "who": "freddie",
+   "cat": "about_rowan",
+   "text": "When she swam in from the red buoy with the last three drawings, Rowan was waiting on the beach. She went quiet, then drew Rowan as a card: YOU (DEFINITE). Cost: none. WAITS ON THE BEACH.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "freddie_x_q_finished": {
+   "who": "freddie",
+   "cat": "about_rowan",
+   "text": "She finished the last three pages of her sketchbook with Rowan doing the asking, and left Rowan a drawing of him as a card, with an empty beach in the text box.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "senna_x_q_wheel": {
+   "who": "senna",
+   "cat": "event",
+   "text": "Once, on a Sunday swim from the Commons beach toward the red buoy with the lighthouse right on top of it, she swam over a white wheel on the sand. She forgot to write down the stroke count, for the only time ever.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "senna_x_q_grass": {
+   "who": "senna",
+   "cat": "habit",
+   "text": "Every morning she swims through the only gap in the reef behind the red buoy, and every morning a field of something thin like hair vanishes into the sand before she gets close.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "halvard_x_q_transit": {
+   "who": "halvard",
+   "cat": "skill",
+   "text": "A retired harbor pilot, he teaches transits: two marks in line give a line, two lines cross where you are, three make you certain. He calls Hesper Quigley's sheet the only honest chart of the coast.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "halvard_x_q_red": {
+   "who": "halvard",
+   "cat": "habit",
+   "text": "He sleeps badly and has watched the breakwater, the Point and the harbor from his window on the Terraces for thirty years, writing down the weather and anything that is not weather, including boxed notes of red in the water.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "halvard_x_q_sun": {
+   "who": "halvard",
+   "cat": "skill",
+   "text": "His rule for shadows: away from the sun, so west in the forenoon; three lengths at nine, two at ten, one at eleven, none at noon.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "hob_x_q_doily": {
+   "who": "hob",
+   "cat": "lore",
+   "text": "He swears mermaids knit doilies on the sea floor and claims to have seen one bigger than his kitchen table. With the pipe out of his mouth he admits it only shows on a flat morning after a still night.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "hob_x_q_port_lamp": {
+   "who": "hob",
+   "cat": "habit",
+   "text": "He goes round the Point to his lobster pots at four every morning but Sundays, port lamp lit red, and has done for thirty years. Halvard has never written him down by name.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "odhran_x_q_rings": {
+   "who": "odhran",
+   "cat": "event",
+   "text": "Once, on a glassy morning, he saw white rings like lace on the sand dead ahead of his stool at the end of the breakwater, the church tower over his left shoulder.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "bess_x_q_ghost": {
+   "who": "bess",
+   "cat": "family",
+   "text": "Her father swore he saw a lady in a red scarf in the water off the breakwater at two in the morning, the night after a big blow, and that she waved. Constance points out he had been at the Mulligan since six.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "maud_x_q_terns": {
+   "who": "maud",
+   "cat": "habit",
+   "text": "For thirty-four years her count has noted terns diving behind the red buoy, inside the reef, only in the forenoon: never before the nine o'clock bell and never after noon.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
   "bram_x_card_bread": {
    "who": "bram",
    "cat": "trait",

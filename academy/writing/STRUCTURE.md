@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 469 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 71 · side/skippable 61 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
+Karten: 479 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 73 · side/skippable 69 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -591,6 +591,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Vormittag**
 
 - 11:00 [Name a Set I – Chucks Zettel](scenes/a1/d08/q_mikoto_start.md) `side` `skippable` — Werktags am späten Vormittag im Design Lab bringt Wren Mikoto einen Zettel von Chuck: „THE BOY WITH THE NAMES. TEN DAYS. DON'T MAKE IT SOUND LIKE A CEREAL.“ Mikoto lacht, entschuldigt sich fast zwei Minuten lang und bittet Rowan, „only for the first bit“ dabei zu sein; er meint alle zehn Tage. Er zeigt die drei Spalten seines Notizbuchs, legt eine vierte an (NAMES OTHER PEOPLE GAVE ME, zehn Zeilen) und bittet Rowan, für ihn zu fragen.
+### Tag 8–70 (frei im Zeitraum)
+
+**Nachmittag / Tide Pools**
+
+- 13:00 [Every Creature in the Sea I – Drei leere Seiten](scenes/a1/d08/q_freddie_start.md) `side` `skippable` — Bei den Tide Pools sitzt Freddie mit dem Skizzenbuch auf den Knien und zeichnet nicht. Hinten im Buch sind drei Seiten leer bis auf einen Titel und das, was man ihr erzählt hat: The Mermaid's Doily (Hob), A Ghost in a Red Scarf (Bess Kalloways Vater), Grass That Ducks (die Schwimmerin mit der Stoppuhr). Wüsste sie wo, wäre sie längst drin; sie kann schwimmen, nicht fragen. Sie leiht Rowan das Buch: Rowan fragt, sie taucht.
 ### Tag 8–60 (frei im Zeitraum)
 
 **Nachmittag / Student Lounge**
@@ -656,6 +661,14 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung II „Rope“**
 
 - 07:00 [Wie eine gebrauchte Socke](scenes/a1/d09/umb_tired.md) `main` `skippable` — Am Morgen nach einer langen Nacht eine Zeile Müdigkeit. Nach der Seilnacht: Nathan in der Tür findet, Rowan sehe aus wie eine Socke, „A used one. Did you sleep on the BEACH?“ Nach den anderen Nächten (Ruinen, Spülküche, Geisterwache) im Wechsel nach Tag: Nathan „A sock somebody WORE“ oder Baylee stellt wortlos zwei Becher Kaffee hin.
+### Tag 9–70 (frei im Zeitraum)
+
+**Morgen / The Breakwater**
+
+- 07:00 [Every Creature in the Sea – Senna an der Mole](scenes/a1/d09/q_freddie_senna.md) `side` `optional` — Senna Marchetti steht während der Quest morgens an den Stufen am Molenkopf, Bademantel, Messing-Stoppuhr. Beim ersten Mal stellt sie sich vor. Für Seite 1 erzählt sie vom „white wheel on the sand“, für Seite 3 vom Gras hinter der Lücke im Riff, das sich jeden Morgen duckt.
+**Vormittag / Lookout Terrace**
+
+- 07:00 [Every Creature in the Sea – Halvard am Fernrohr](scenes/a1/d09/q_freddie_halvard.md) `side` `optional` — Halvard Riis zählt Schiffe am Münzfernrohr der Lookout Terrace. Für Seite 1 findet er den Eintrag der Gwennol, erklärt Deckpeilungen und gibt Rowan eine Abschrift seiner Listen; nach zwei leeren Tauchgängen erklärt er, dass eine Linie durch beide Marken und quer über die Karte geht. Für Seite 2 zeigt er die Randnotizen „red in the water“, für Seite 3 die Schattenlänge je Stunde.
 ### Tag 9–78 (frei im Zeitraum)
 
 **frei**
@@ -727,6 +740,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Gespräch**
 
 - [A Yellow Rose – „Who is it for?“ (Duell)](scenes/a1/d09/q_ashton_dare.md) `side` `optional` — Ashton hat gehört, dass Rowan eine gelbe Rose für jemanden besorgt, und will wissen, für wen. Er fordert ein Duell: Gewinnt er, muss Rowan den Namen sagen; gewinnt Rowan, fragt Ashton nie wieder. Verliert Rowan, sagt er es („It's for you, you idiot.“); Ashton ist sprachlos und wird rosa.
+### Tag 9–70 (frei im Zeitraum)
+
+**jederzeit / bei Freddie**
+
+- [Every Creature in the Sea II – Die Kreuzpeilung](scenes/a1/d09/q_freddie_chart.md) `side` `skippable` — Mit Hespers Inselkarte sagt Rowan Freddie an, wo das Deckchen liegt: Peillinien durch je zwei Landmarken, ein Kreuz ins Wasser. Freddie taucht am nächsten ruhigen Morgen am Molenkopf.
 ### Tag 9–63 (frei im Zeitraum)
 
 **Gespräch**
@@ -765,6 +783,15 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung II „Rope“**
 
 - 07:00 [Viktors Bett ist wieder leer](scenes/a1/d10/umb_lore_hint.md) `main` `skippable` — Morgen von Tag 10: Ed steht vor Bungalow 5, zwei Bleistifte hinter jedem Ohr, und meldet fröhlich, Viktors Bett sei schon wieder leer. Wenn Professor Ashdown in Lore fragt, will er „something GOOD“ sagen.
+### Tag 10–70 (frei im Zeitraum)
+
+**Morgen / The Breakwater**
+
+- 07:00 [Every Creature in the Sea III – The Mermaid's Doily](scenes/a1/d10/q_freddie_dive1.md) `side` `skippable` — Am ruhigen Morgen setzt Freddie Rowan ihre Ersatzmaske auf; Rowan hält sich an ihrer orangen Schwimmboje fest und sieht hinunter, Freddie taucht. Ist das Kreuz falsch: Sand, ein beleidigter Lippfisch, „Well swum“. Ist es richtig: ein Kreis so breit wie ein Wagenrad mit Speichen und Spitzenrand, und in der Mitte ein kleiner weißgefleckter Kugelfisch, der ihn baut.
+### Tag 10
+
+**Bewegung II „Rope“**
+
 - 08:40 [Lore, zweite Woche: Rowan deckt Viktor](scenes/a1/d10/umb_lore10_bell.md) `main` `skippable` — Tag 10, zweite Lore-Stunde. Auf der Leseliste steht „compiled by Imogen Ashdown“. Beim Namensaufruf bleibt Viktors Platz leer: Rowan deckt ihn (halb wahr: Ruinenfeld; oder wahr: Krankenstation wegen des Handgelenks) oder schweigt, und Ed verplappert sich vor dem ganzen Saal.
 - 15:00 [Eds erste Blowhole-Expedition](scenes/a1/d10/ed_exped1.md) `side` `mandatory` — An den Tide Pools wagt Ed seine erste Expedition zum Blowhole. Rowan hält seinen Gürtel, zählt die Wellen, lässt ihn gehen (Ed schürft sich das Knie, Viktor zieht ihn raus) oder hält ihn ab.
 ### Tag 10–90 (frei im Zeitraum)
@@ -861,6 +888,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Nacht / Mulligan Fields im Gewitter**
 
 - 20:20 [Before the Storm IV – Rund und langsam](scenes/a1/d11/q_baylee_calf.md) `side` `skippable` — Um zwanzig nach acht reißt eine Bö die Vorderhürde vom Pferch, und Lyta steht bockend im Hof. Rowan schickt Baylee an ein Gatter (Brunnen, Karren oder Steg; Baylee rät „Bridge.“) und treibt das Kalb Kachel für Kachel im Bogen zur Scheune, während der Graben überläuft und eine Hürde vor die Scheune weht. Danach Kakao in Hatties Küche und der Heimweg durch die Pfützen.
+### Tag 11–75 (frei im Zeitraum)
+
+**jederzeit / bei Freddie**
+
+- [Every Creature in the Sea IV – Rot im Wasser](scenes/a1/d11/q_freddie_table.md) `side` `skippable` — Mit Halvards Abschrift sucht Rowan in den Randnotizen das Muster: Wann, um wie viel Uhr, wo ist das Rote im Wasser? Stimmt das Wann (die Nacht nach einem Sturm), sagt Halvards Barometer den nächsten Sturm an, und Freddie will in der Nacht danach an Rowans Fensterladen klopfen.
 ### Tag 12–73 (frei im Zeitraum)
 
 **Morgengrauen / Mulligan Fields**
@@ -941,6 +973,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Stadt**
 
 - [A Yellow Rose – Nell: „Your rose is out.“](scenes/a1/d12/q_ashton_nell_news.md) `side` `optional` — Sobald die Knospe offen ist, zupft Nell Rowan in der Stadt am Ärmel (tagsüber am Hafen, abends auf der Main Street): Die gelbe Rose im Topf auf der Mauer ist offen. Sie hat sie nicht angefasst, nur sehr genau angesehen.
+### Tag 13–80 (frei im Zeitraum)
+
+**Nacht / The Breakwater, Point, Harbor**
+
+- 02:00 [Every Creature in the Sea V – A Ghost in a Red Scarf](scenes/a1/d13/q_freddie_night.md) `side` `skippable` — In der Nacht nach dem Sturm klopft Freddie mit einer Laterne an Rowans Fensterladen, zwanzig Minuten vor der verabredeten Zeit; wer noch wach am Ort ist, trifft sie dort. Sie sitzen mit der Laterne über dem Wasser. Am Molenkopf um halb drei kommt der Decken-Oktopus ins Licht, rot und violett, und hebt zwei Arme. Anderswo bleibt das Wasser leer; am Point um vier fährt Hob mit seiner roten Laterne vorbei.
 ### Tag 13
 
 **First Friday**
@@ -990,6 +1027,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 14–18 (frei im Zeitraum)
 
 - 15:00 [Probe: The Second Storm Cloud](scenes/a1/d14/marit_rehearsal.md) `side` `optional` — Marit holt Rowan zur Probe ins Little Theater: Er ist der Brooding Stranger in ihrem Stück „The Second Storm Cloud“. Cas spielt den Herold, Sammy „berät“, Rowan probt Auftritt, Stellung („closer“) und seine eine Zeile.
+### Tag 14–80 (frei im Zeitraum)
+
+**jederzeit / bei Freddie**
+
+- [Every Creature in the Sea VI – Wann duckt sich das Gras?](scenes/a1/d14/q_freddie_when.md) `side` `skippable` — Rowan sagt Freddie die Uhrzeit für das Gras an. Zwanzig vor sieben und nach dem Mittag widerlegt sie sofort; neun, zehn oder elf wird verabredet: ab dem nächsten erlaubten Tag ab dieser Stunde bis zwölf am Molenkopf.
 ### Tag 14–91 (frei im Zeitraum)
 
 **Ortsaktion**
@@ -1005,6 +1047,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Arc 1 Nebenszenen**
 
 - 08:00 [UMBRA II und Gull Rock](scenes/a1/d15/umb_boat.md) `main` `optional` — Im Bootshaus steht ein halb abgeschliffenes Dinghy, unter der neuen Farbe der alte Name UMBRA II. Saoirse liegt darin und hat es dem Hüter für eine Kiste Bier abgekauft; abends flickt Viktor dort Netze und berührt die Buchstaben. Ab Tag 20 rudert Saoirse Rowan (mit Vertrauen auch Viktor) nach Gull Rock, oder, wenn Mr. Grieve es ihm in `umb_locks` angeboten hat, an einem Sonntag der Keeper selbst in seinem Ruderboot: In einer dachlosen Hütte stehen neun Initialenpaare an der Wand, oben A.H., dazu zwei Striche.
+### Tag 15–85 (frei im Zeitraum)
+
+**Vormittag / The Breakwater, rote Boje**
+
+- 09:00 [Every Creature in the Sea VII – Grass That Ducks](scenes/a1/d15/q_freddie_eels.md) `side` `skippable` — Rowan hält sich am Eisenring der roten Boje fest und sagt Freddie Schritt für Schritt den Anweg an, auf einem kleinen Raster: wo sie schwimmt, wann sie stillhält. Fällt sie oder ihr Schatten auf das Feld oder bewegt sie sich am Rand, verschwindet alles im Sand, und man wartet zwanzig Minuten. Um elf, mit dem Schatten von einer Länge nach Westen, im Bogen ans Feld und dort stillhalten: Hunderte Röhrenaale stehen um sie herum auf.
 ### Tag 15–22 (frei im Zeitraum)
 
 **Bewegung I „Closed“**
@@ -1029,6 +1076,15 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung III „Inside“**
 
 - 07:00 [Expedition Number Two](scenes/a1/d16/umb_ed_two_ask.md) `main` `skippable` — Ed stürmt morgens die Stufen von Bungalow 7 hinauf: Expedition Nummer zwei geht nach Umbra House, bei Tageslicht, um drei hinter der Sternwarte, „We just LOOK“. Rowan sagt zu, wendet „keep-off“ ein oder sagt ab. Vertraut Viktor ihm und Rowan sagt zu, bittet Viktor im Vorbeigehen: „The fence on the north side. Keep him off it.“
+### Tag 16–90 (frei im Zeitraum)
+
+**Morgen / Commons-Strand**
+
+- 07:20 [Every Creature in the Sea VIII – Waits on the Beach](scenes/a1/d16/q_freddie_beach.md) `side` `skippable` — Rowan sitzt mit dem Skizzenbuch am Commons-Strand, während Freddie an der roten Boje zeichnet. Sie schwimmt herein, steht im Flachen auf und sieht, dass jemand wartet. Sie wird still, sagt den Satz über das Warten und zeichnet Rowan als Karte: ein Oktopus am Strand, YOU (DEFINITE), Cost: none, WAITS ON THE BEACH. Ist Rowan nicht da, steckt die Zeichnung am Morgen danach im Fensterladen, mit leerem Strand.
+### Tag 16–18 (frei im Zeitraum)
+
+**Bewegung III „Inside“**
+
 - 14:30 [Eds Expedition zum Zaun](scenes/a1/d16/umb_ed_two.md) `main` `skippable` — Ed (mit geborgtem Seil), Tomi (neutral, aber mit Wettbuch) und Trixie (mit Einmachglas) ziehen mit Rowan bei Tag zu Umbra House. Ed findet die mit Gartendraht geflickte Zaunlücke: „Somebody's been IN.“ Rowan lenkt ihn ab (Mr. Grieve), lässt ihn hindurch (am Gürtel zurückziehen oder Silas kommt dazu) oder führt alle zu einem besseren Ziel: dem Felssims über dem Wasserfall.
 ### Tag 16–20 (frei im Zeitraum)
 

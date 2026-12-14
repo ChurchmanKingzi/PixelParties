@@ -72,5 +72,6 @@ Warmer Feuerabend, leise Spannung, dann eine öffentliche, unbeholfene, sehr sü
 **Figuren (Anzahl Redezeilen):** teobalt (18), freddie (9), baylee (1), marit (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `tf_together` → `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“), `tf_coda` (Tag 10–26, „Bahnen in der Bucht“)
+- `tf_together` → `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“), `tf_coda` (Tag 10–26, „Bahnen in der Bucht“), `q_freddie_beach` (Tag 16–90, „Every Creature in the Sea VIII – Waits on the Beach“)
+- weiß `freddie_x_nobody_waited` („Nobody ever waited on the beach for her at home; that was the point o…“) → `q_freddie_beach` (Tag 16–90, „Every Creature in the Sea VIII – Waits on the Beach“)
 <!-- GEN:END -->
