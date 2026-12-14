@@ -105,10 +105,10 @@ test('Knochenhand: das Ziel wird als play_salt_grappler_grab gemeldet, der Stun 
   assert.ok(grab, 'Ereignis gesendet');
   assert.deepEqual(grab[1].to, { owner: 1, heroIdx: 0, zoneSlot: 0 });
   assert.equal(ereignisse.some(([n, d]) => n === 'play_zone_animation' && d.type === 'electric_strike'), false, 'kein Blitz mehr');
-  const vor = pausen.find(([ms]) => ms === 1050);
+  const vor = pausen.find(([ms]) => ms === 640);
   assert.ok(vor && vor[1] === false, 'erst warten (Hand greift), dann Stun');
   assert.ok(t.feind.counters?.stunned);
-  assert.ok(pausen.some(([ms]) => ms === 850), 'Rest der Animation wird abgewartet');
+  assert.ok(pausen.some(([ms]) => ms === 560), 'Rest der Animation wird abgewartet');
 });
 
 test('Knochenhand (Held als Ziel): zoneSlot -1', async () => {

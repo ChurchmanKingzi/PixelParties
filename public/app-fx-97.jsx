@@ -4,13 +4,13 @@
 //  Server (cards/effects/salt-grappler.js) schickt `play_salt_grappler_grab` (Handler in app-board.jsx):
 //   `{ to: { owner, heroIdx, zoneSlot }, ms }` — `zoneSlot` −1 = Heldenzone, sonst Support-Zone (Creature).
 //  Die Hand ist der Idle-Sprite des Salt Grappler (`data/creature-animations/salt-grappler.png`, Frame 55 × 97, Finger zeigen nach unten) — ein Sprite-Pixel = eine Rasterzelle.
-//  Ablauf (GESAMT_MS = 1900):
-//    0–520     die Hand schwebt (Idle-Wiegen) von oberhalb des Fensters herab, in ganzen Zellen, bremst vor dem Ziel
-//    520–760   sie hängt über dem Ziel und zittert; Finger gespreizt
-//    760–1050  die Finger krümmen sich in vier Stufen zur Faust (Zeilen- und Spaltenverzug des Sprites, nur Palettenfarben)
-//    1050      GREIFEN: Staubring + gelbe Stun-Funken am Ziel, die Hand drückt eine Zelle nach unten; hier liegt der Stun (= STUN_NACH_MS im Skript)
-//    1050–1450 die Faust hält zu und zittert, Sternchen kreisen über dem Ziel, gelbe Eckmarken
-//    1450–1850 die Hand zieht sich nach oben aus dem Bild zurück (beschleunigt); 1650–1900 die Sternchen lösen sich per Dither auf
+//  Ablauf (GESAMT_MS = 1200):
+//    0–380     die Hand schwebt (Idle-Wiegen) von oberhalb des Fensters herab, in ganzen Zellen, bremst vor dem Ziel
+//    380–420   kurzes Zögern über dem Ziel; Finger gespreizt
+//    420–640   die Finger krümmen sich in vier Stufen zur Faust (Zeilen- und Spaltenverzug des Sprites, nur Palettenfarben)
+//    640       GREIFEN: Staubring + gelbe Stun-Funken am Ziel, die Hand drückt eine Zelle nach unten; hier liegt der Stun (= STUN_NACH_MS im Skript)
+//    640–880   die Faust hält zu und zittert, Sternchen kreisen über dem Ziel, gelbe Eckmarken
+//    880–1150  die Hand zieht sich nach oben aus dem Bild zurück (beschleunigt); 950–1200 die Sternchen lösen sich per Dither auf
 //  PIXELGRÖSSE: Rasterzelle S = Hero-Pixel der Zielreihe (`ppFxHeldPixel`, gerundet, mind. 2); alle Positionen rasten auf S, kein Drehen,
 //  kein Alpha (Mischen nur als Bayer-Dither), eine fensterfüllende Leinwand, nur beim Bildwechsel gezeichnet.
 //  Rückfall (Animationen aus, Retro, `__ppFx97Aus`, Zonen oder Sheet fehlen): `ppFx97Start` gibt false zurück — der Server wartet dieselbe Zeit.
@@ -19,8 +19,8 @@
 // ═══════════════════════════════════════════════════════════
 (function (root) {
   const TAKT = 1000 / 30;
-  const GESAMT_MS = 1900;
-  const HERAB_MS = 520, HALT_MS = 760, GREIF_MS = 1050, ZIEH_MS = 1450, WEG_MS = 1850;
+  const GESAMT_MS = 1200;
+  const HERAB_MS = 380, HALT_MS = 420, GREIF_MS = 640, ZIEH_MS = 880, WEG_MS = 1150;
   const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
   const k01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
   const rd = Math.round;
@@ -188,8 +188,8 @@
       const zt = (ms, name, opts) => { s.zeitgeber.push(setTimeout(() => klang(name, opts, 0), ms)); };
       klang('booster_card_whoosh', { rate: 0.7, volume: 0.35 }, 0);
       zt(HERAB_MS - 40, 'placement', { rate: 0.8, volume: 0.3 });
-      zt(HALT_MS + 40, 'pull_crack', { rate: 1.3, volume: 0.3 });
-      zt(HALT_MS + 170, 'pull_crack', { rate: 1.65, volume: 0.3 });
+      zt(HALT_MS + 20, 'pull_crack', { rate: 1.3, volume: 0.3 });
+      zt(HALT_MS + 120, 'pull_crack', { rate: 1.65, volume: 0.3 });
       zt(GREIF_MS, 'heavy_impact', { rate: 1.5, volume: 0.45 });
       zt(GREIF_MS + 20, 'debuff', { rate: 1.1, volume: 0.4 });
       zt(ZIEH_MS, 'booster_card_whoosh', { rate: 1.3, volume: 0.3 });
@@ -238,7 +238,7 @@
 
     maleAufprall(g, S, bm, t - GREIF_MS);
     if (t >= GREIF_MS) {
-      const sicht = t > 1650 ? k01(1 - (t - 1650) / 250) : 1;
+      const sicht = t > 950 ? k01(1 - (t - 950) / 250) : 1;
       maleSterne(g, S, bm, t, sicht);
       if (sicht > 0.5) maleEcken(g, S, bm, takt, 4);
     }
