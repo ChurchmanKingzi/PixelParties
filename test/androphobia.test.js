@@ -233,3 +233,12 @@ test('Auf dem Brett als Attachment: Renderer-Variante `anh=1`, Bild und Tooltip 
   assert.match(board, /subtype: 'Attachment', _skinUrl: imgUrl \? imgUrl \+ '\?anh=1'/);
   assert.match(board, /alsAnhaengsel=\{!!PP_ALS_ANHAENGSEL_AUF_BRETT\[cards\[cards\.length-1\]\]\}/);
 });
+
+test('Puzzle-Editor: Androphobia ist wie ein Attachment in Support Zonen ablegbar, ohne Statistik-Dialog, mit Attachment-Bild', () => {
+  const pz = lies('public/app-puzzle.jsx');
+  assert.match(pz, /const pzAlsAnhaengsel = \(name\) => !!\(name && window\.PP_ALS_ANHAENGSEL_AUF_BRETT && window\.PP_ALS_ANHAENGSEL_AUF_BRETT\[name\]\);/);
+  assert.match(pz, /c\.subtype === 'Attachment' \|\| pzAlsAnhaengsel\(c\.name\)/, 'Ablegen in Support Zones');
+  assert.match(pz, /if \(pzSubtypeImBrett\(c\) === 'attachment'\s*&& !PZ_ATTACHMENT_MIT_WERTEN\.has\(cards\[0\]\)\) return;/, 'kein Dialog');
+  assert.match(pz, /alsAnhaengsel=\{pzAlsAnhaengsel\(cards\[0\]\)\}/, 'Attachment-Bild im Editor');
+  assert.equal((pz.match(/pzSubtypeImBrett\(/g) || []).length >= 5, true);
+});
