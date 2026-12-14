@@ -11312,6 +11312,9 @@ Action ausgelöst wird. […] Ist die erste oder zweite Action der Action Phase 
   Doctor Fester, Pet Snake, Tobi, Greatmaw Remora, Spirit of the Shattered Trident, Board of Kings, Temple of Sacrifice, The Salt Dunes, Gate to the Armory, Quest of the
   Chosen One, Live Show, Gather Intel, Spreading Rumor, Priest of Luna/Tempeste über `_priest-shared`), `anbieten(…)` (Ja/Nein-Frage „⚡ Additional Action / ⚔️ Normal Action" samt Lernkanal), `annehmen(…)`.
   Ein Preis, der bisher auch bei bezahlter Hauptaktion fiel (Pet Snake heilte, Temple opferte, Salt Dunes schadete, Remora sperrte), fällt dort jetzt nur noch nach „Ja".
+  Ist das „Nein" ein abbrechbarer Wähler statt einer Ja/Nein-Frage, darf sein Knopf dort nicht „Cancel" heißen — er bricht nichts ab (Spielgestalter 14.12.2026):
+  Temple of Sacrifice setzt im Hauptaktions-Fall `cancelLabel: 'No Sacrifice'` (`resolveSacrificeCost` reicht `spec.cancelLabel` an den Wähler durch; Übersetzung in
+  `data/i18n/de-ui.json`). Alle übrigen Karten dieser Liste fragen vorher ausdrücklich („⚔️ Normal Action" o. ä.); ihr späterer Wähler-Abbruch bricht wirklich ab.
   Nicht erfasst: Karten, die eine Zusatzaktion
   ohne Preis oder ohne Wahl sind (Kai, Rosie, Market Crash, Goldify, Cool Rescue …: „counts as an additional Action" nimmt als erste Aktion die Hauptaktion).
   **★ Wann das Angebot erscheinen darf: `engine.zusatzaktionAngebotOffen(pi, heroIdx, cardName, opts?)`** (Spielgestalter 14.12.2026, Fire Bolts: „In beiden Fällen darf
@@ -11336,6 +11339,25 @@ Action ausgelöst wird. […] Ist die erste oder zweite Action der Action Phase 
   `engine.engeZusatzaktionFuer(pi, cardName, heroIdx, heroOwner?, { anbieterId? })` → `{ typeId, anbieterId, enge }` (server.js `doPlaySpell`/`doPlayCreature`);
   `findAdditionalActionForCard` liefert jetzt den engsten Geber. `getAdditionalActions` sortiert nach Enge und markiert `vorHauptaktion` — der Client bietet bei offener
   Hauptaktion nur diese an (Wahl bleibt beim Spieler: gewählter Geber `additionalActionProvider`). Weite Quellen zahlen nie vor der Hauptaktion.
+* **★★ Rangfolge der Bezahlung** (Spielgestalter 14.12.2026: „Inherently free tops the narrow (granted) Action, which in turn tops the normal Action."):
+  **inhärent frei > enge Gewährung > Hauptaktion > weite Quellen** (Mission-Ladung, Zweitaktions-Zuschlag, Bonus-Plätze).
+  1. *Inhärent frei* (`validateActionPlay(…).isInherentAction`: `inherentAction` der Karte oder ihre eigene „counts as an additional Action"-Bedingung — Quick Attack,
+     Divine Gifts, Aggressive Town Guard, Elusive Hind —, Heldenvertrag `grantsInherentActionForCard`, Handmarke, Silence, Berserk): so ein Spiel verbraucht NIE eine
+     Gewährung, keine enge, keinen Zweitaktions-Zuschlag. In der Main Phase (oder nach der Hauptaktion) ist es einfach frei. In der Action Phase mit offener Hauptaktion
+     gilt weiter „Hauptaktion zuerst" (#1185): die Hauptaktion zahlt, die Gewährung bleibt unberührt — wie vor „Gewährungen zuerst". server.js `_inhaerentFrei`
+     (`doPlaySpell`, `doPlayCreature`); der Client bietet dafür keinen Geber zur Wahl an (`engine.inherentFreiPlaetze(pi)` → `gameState.inherentFreiPlaetze`,
+     `{ Kartenname: ['held:platz'] }`, mit Zielplatz: Deepsea nur auf dem Tauschplatz). Mission of the Light Brigade bleibt eine eigene Regel (v1004: unter ihrer Sperre
+     kostet auch ein inhärentes Spiel eine Mission-Ladung).
+     Nicht „inhärent frei" in diesem Sinn: die freiwillige Zusatzaktion gegen Kosten (`freiwilligeZusatzaktion`: Fire Bolts, Archer, Temple of Sacrifice, Teocuilatl & Co.) —
+     ihr `inherentAction` heißt nur „die Kosten wären bezahlbar"; frei wird sie erst mit bezahlten Kosten. Passt eine enge Gewährung, zahlt die (kein Angebot, #1195).
+     Ebenso der Guss einer Kreatur über ihre eigene Gewährung (Wolflesia): die Gewährung ist dort ihr Wirken, nicht nur die Bezahlung.
+  2. *Enge Gewährung* vor der offenen Hauptaktion („Gewährungen zuerst", oben). 3. *Hauptaktion*. 4. *Weite Quellen* erst, wenn die Hauptaktion verbraucht ist.
+* **★ Kreaturgebundene Gewährung** (Spielgestalter 14.12.2026, Wolflesia: „use … *with this Creature* as an additional Action"): `registerAdditionalActionType(id,
+  { …, kreaturGebunden: true })` — die Gewährung zahlt NUR ein Spiel, das ihr Träger selbst ausführt (Client: `viaCreatureInstId`, Engine: `opts.kreaturWirkerId` in
+  `findAdditionalActionForCard`/`engeZusatzaktionFuer`/`_zusatzaktionKandidaten`), nie den normalen Guss eines Helden, auch nicht des Helden ihrer Spalte: kein
+  „Gewährungen zuerst", keine Spielbarkeit in der Main Phase, kein Stufen-/Schul-Bypass für den Helden (`validateActionPlay` hebt die Anforderung nur für den
+  Kreatur-Wirker, `kreaturWirktZauber`), nicht in `getAdditionalActions` (sichtbar nur über `getCreatureSpellCasters`). Heldengebundene Gewährungen („with this Hero":
+  Friendship, Rafflesia, Lizbeth, Reiza, Weapon Unleashing) bleiben `heroRestricted` — dort wirkt der Held selbst.
 * **★ „place" ist keine Aktion** (Spielgestalter 14.12.2026: „Nur Effekte, die ausdrücklich "place" sagen, gelten NICHT als verbrauchte Action."):
   Effekt-Platzierungen (`actionPlaceCreature`, `placeFromPile` …) laufen ohnehin an allen Toren vorbei. Für ein HANDSPIEL, das ein Place ist, markiert
   das Skript `inherentIstPlatzieren: true` (500 Piranhas) bzw. die gemeinsame `inherentAction`-Funktion `fn.platzieren = true` (Deepsea-Tauschplatz);
@@ -11349,8 +11371,10 @@ Action ausgelöst wird. […] Ist die erste oder zweite Action der Action Phase 
   „places a Creature" hören (Madame Guillotine).
   **Keine Helden-Aktion** (Spielgestalter 14.12.2026): ein Place wird von keinem Hero ausgeführt — kein Tor und keine Steuer, die an einer Helden-Aktion hängt, gilt dafür.
   Erkannt an EINER Stelle, `engine.spielIstPlatzieren(pi, heroIdx, cardData, { zoneSlot })`; alle Helden-Tore an EINER Stelle, `engine.heldAktionGesperrt(pi, heroOwner,
-  heroIdx)` (Kent/Chalice, Ghuanjuns Kombo, Sol Rym/Friedhelm, Treasure Hunter's Backpack, Divine Gift of Skill, Plant Golem, Saint Nicolas) — eine neue Helden-Sperre
-  gehört dorthin. `validateActionPlay` überspringt sie (und Berserk) für einen Place und meldet `istPlatzieren`; `doPlayCreature` verlangt dann keine
+  heroIdx)` (Ghuanjuns Kombo, Sol Rym/Friedhelm, Treasure Hunter's Backpack, Divine Gift of Skill, Plant Golem, Saint Nicolas) — eine neue Helden-Sperre
+  gehört dorthin. **Nicht dort:** die SPIELER-Sperre `areActionsBlocked` (Kent, Overflowing Chalice, Gather Intel, Crocodile Race Boat, The Master's Key, Difficulty
+  Lever — „you cannot perform Actions"). Spielgestalter 14.12.2026: sie sperrt auch ein Place von der Hand; `validateActionPlay` und `getHeroPlayableCards` prüfen
+  sie vor der Place-Erkennung (Effekt-Platzierungen bleiben frei, Ruling 28.8.). `validateActionPlay` überspringt sie (und Berserk) für einen Place und meldet `istPlatzieren`; `doPlayCreature` verlangt dann keine
   `payHeroActionCost` (Saint Nicolas' Potion). `canPlayCard` von Held/Ausrüstung bekommt `herkunft.platzieren`; `canHeroSummon(…, { platzieren: true })` übergeht
   Frost/Betäubung/Netz/Fessel und Berserk.
 * **Wächter:** `test/zusatzaktion-tore.test.js` (Engine-Prüfungen + statischer Scan der Kartenskripte mit kommentierter Ausnahmeliste).

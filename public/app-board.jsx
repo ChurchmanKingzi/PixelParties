@@ -45488,7 +45488,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           // Hauptaktion zuerst (Spielgestalter 14.12.2026): steht die Hauptaktion offen, nimmt die Beschwörung sie — ★ außer eine ENGE Gewährung passt (nur bestimmte
           // Karten/Kartentypen/Helden: Primordium, Lunatic Hawk, Legendary Sword, Cute Crown …, Server-Feld `vorHauptaktion`): die zahlt zuerst. Nur diese stehen dann zur
           // Wahl; die Liste kommt vom Server schon nach Enge sortiert (die engste zuerst).
-          const matchingAAs = additionalActions.filter(aa => aa.eligibleHandCards.includes(prev.cardName)
+          // ★ Rangfolge (Spielgestalter 14.12.2026: „Inherently free tops the narrow (granted) Action"): ist die Beschwörung auf diesen Platz von sich aus frei
+          // (Server-Feld `inherentFreiPlaetze`, 'held:platz'), verbraucht sie keinen Geber — dann gibt es auch keinen zur Wahl.
+          const _inhaerentFrei = prev.charmedOwner == null
+            && (gameState.inherentFreiPlaetze?.[prev.cardName] || []).includes(prev.targetHero + ':' + prev.targetSlot);
+          const matchingAAs = _inhaerentFrei ? [] : additionalActions.filter(aa => aa.eligibleHandCards.includes(prev.cardName)
             && (!gameState.hauptaktionZuerst || aa.vorHauptaktion));
           const isMainPhase = currentPhase === 2 || currentPhase === 4;
           const needsAdditional = isMainPhase || matchingAAs.length > 0;
