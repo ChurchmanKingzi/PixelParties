@@ -5911,6 +5911,10 @@
 "id": "Salt_Grappler",
 "kind": "a"
 },
+"Salt Ray": {
+"id": "Salt_Ray",
+"kind": "a"
+},
 "Salt Shark": {
 "id": "Salt_Shark",
 "kind": "a"
