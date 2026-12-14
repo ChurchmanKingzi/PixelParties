@@ -71,3 +71,4 @@ electron/dist/
 
 # Berichte von scripts/diagnose/netbench.js (bleiben lokal)
 /data/netbench/
+academy/tools/.testsaves-ckpt/
