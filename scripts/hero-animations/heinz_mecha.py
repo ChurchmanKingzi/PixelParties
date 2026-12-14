@@ -20,8 +20,8 @@ Was ist was (x/y im 79×65-Bild):
 
 Ablauf (48 Frames à 70 ms = 3,4 s; Frame 0 = Original):
 * Fliegen: der ganze Mecha steigt und sinkt durchgehend (zwei Wellen je Loop, bis 2 px) — er schwebt auf seinem Düsenantrieb.
-* Flammen lodern als echte Flammen-Frames (siehe `flammen`): jede Zunge wird als glatte Welle länger/kürzer (Farbfolge der gezeichneten
-  Flamme bleibt), die Zungen wandern seitwärts; unter den Zungen lösen sich Glutfunken.
+* Flammen lodern Frame für Frame aus Kugeln gebaut (siehe Abschnitt „Feuer“): Kugeln quellen unten aus dem Flammenkörper, wandern
+  nach unten, wachsen, schrumpfen und lösen sich ab; Farbe aus der Form (Rand rot, unten röter, heller Kern mit welligem Gelb).
 * Beine baumeln leicht: die Unterschenkel schwingen ab dem Knie gegeneinander bis 1 px seitlich und hängen dem Steigen/Sinken nach.
 * Bohrer dreht sich: die Streifen jeder Bohrerzeile laufen 1 px je Frame zur Seite (Drehung).
 * Brust: die roten Elemente leuchten pulsierend auf (dunkel → rot → hell); über das Gold läuft zweimal je Loop ein schräger Glanz.
@@ -29,7 +29,7 @@ Ablauf (48 Frames à 70 ms = 3,4 s; Frame 0 = Original):
   Laserstrahl (weißlicher Kern, rote Ränder) schräg nach unten — er beginnt IN der Mündungsscheibe (Strahl und Rohr hängen zusammen), dazu viele Funken-Partikel; der Strahl wird danach dünner
   und verlischt, die Funken fliegen weiter und vergehen.
 * Armwaffe: zweimal je Loop (zeitversetzt zum Laser) eine Salve aus drei Kugeln mit Mündungsfeuer, schräg nach rechts oben —
-  genau auf der Laufachse der Waffe (1 : −0,5, aus der Mitte der Bohrung gemessen), Start mittig vor der Mündungsfläche (79 | 15).
+  genau auf der Laufachse der Waffe (1 : −0,5, aus der Mitte der Bohrung gemessen), Mündungsfeuer mit seinem Kern in der Mündungsfläche (78 | 15).
 Partikel/Kugeln/Strahl liegen nie auf der Figur (dort werden sie nicht gezeichnet).
 """
 import math
@@ -165,42 +165,86 @@ FEUER_MASKE = FIRE[:, :, 3] > 0
 KOERPER_MASKE = BODY[:, :, 3] > 0
 
 
+# --- Feuer: Frame für Frame aus Kugeln gebaut (wie im Feuer-Tutorial des Nutzers) ------------------------------------------
+# Die Flamme strömt aus den Flügeldüsen nach UNTEN. Oben bleibt der Flammenkörper (die gezeichnete Flamme ohne ihre untersten 5 px)
+# stehen; unten wachsen aus ihm Kugeln heraus, wandern nach unten, werden erst größer, dann kleiner (asymmetrisch: schnell groß,
+# langsam klein) und lösen sich ab — zusammen mit dem Körper ergeben sie zerfranste S-/C-förmige Zungen, die in jedem Frame eine
+# eigene Form haben. Der Flammenkörper behält die gezeichneten Farbbänder (im hellen Kern läuft ein welliges Gelb nach unten); die
+# Kugeln bekommen ihre Farbe jedes Frame aus der Form: Rand rot → orange → gelb → heller Kern, die untersten Pixel röter.
+_UNTEN = {x: int(np.nonzero(FEUER_MASKE[:, x])[0].max()) for x in range(SW) if FEUER_MASKE[:, x].any()}
+_LANG = {x for x in _UNTEN if FEUER_MASKE[:, x].sum() >= 10}
+FEUER_KOERPER = FEUER_MASKE.copy()
+for x in _LANG:
+    FEUER_KOERPER[_UNTEN[x] - 4:, x] = False
+# Quellen der Kugeln: (x, y, Periode, Phase)
+KUGEL_QUELLEN = []
+for k, x in enumerate([1, 3, 5, 7, 9, 11, 13, 15, 17]):
+    KUGEL_QUELLEN.append((x, _UNTEN[x] - 5, (12, 16)[k % 2], (k * 5) % 12))
+for k, x in enumerate([74, 72, 70, 68, 66, 64, 62, 60, 58]):
+    KUGEL_QUELLEN.append((x, _UNTEN[x] - 5, (16, 12)[k % 2], (k * 7 + 3) % 12))
+
+
+def _radius(u):
+    """Kugelgröße über die Lebenszeit u ∈ [0, 1): schnell groß (Spitze bei u = 0,3), dann langsam kleiner."""
+    return 2.0 + 1.8 * (u / 0.3) if u < 0.3 else 0.5 + 3.3 * (1 - (u - 0.3) / 0.7)
+
+
 def flammen(i, steigt):
-    """Echte Flammen-Frames statt Rauschen: Vorlage ist die gezeichnete Flamme. Jede Flammenspalte (ihr unterster zusammenhängender
-    Abschnitt, also die Zunge) wird in jedem Frame auf eine neue Länge gestreckt/gestaucht (Nächster Nachbar, Farbfolge der Spalte bleibt:
-    heller Kern → gelb → orange → rote Spitze). Die Längen folgen zwei glatten Wellen (Periode 12 und 16 Frames, teilen den Loop), die quer
-    über die Spalten laufen — die Zungen wachsen und schrumpfen zusammenhängend und wandern seitwärts, nichts flimmert zufällig.
-    Beim Steigen ist jede Zunge 1 px länger (mehr Schub). Unter einigen Zungenspitzen löst sich ein Glutfunke und fällt weg."""
+    m = FEUER_KOERPER.copy()
+    for k, (x0, y0, per, ph) in enumerate(KUGEL_QUELLEN):
+        for zweite in ((0, 1) if k % 2 == 0 else (0,)):     # jede zweite Quelle hat eine zweite, kleinere Kugel (halbe Periode versetzt)
+            a = (i + ph + zweite * per // 2) % per
+            u = a / per
+            weg = 9 + (2 if steigt else 0)
+            cy = y0 + u * weg
+            cx = x0 + 0.9 * math.sin(2 * math.pi * u + k * 1.7) * (1 if zweite == 0 else -1)
+            r = _radius(u) * (1.0 if zweite == 0 else 0.75)
+            for yy in range(int(cy - r - 1), int(cy + r + 2)):
+                for xx in range(int(cx - r - 1), int(cx + r + 2)):
+                    if 0 <= yy < SH and 0 <= xx < SW and (xx - cx) ** 2 + ((yy - cy) * 1.15) ** 2 <= r * r:
+                        m[yy, xx] = True
+    # Abstand zum freien Rand (Körper zählt nicht als Rand: dort geht das Feuer dahinter weiter)
+    frei = ~m & ~KOERPER_MASKE
+    d = np.full((SH, SW), 99)
+    front = [(y, x) for y, x in zip(*np.nonzero(m)) if any(
+        not (0 <= y + dy < SH and 0 <= x + dx < SW) or frei[y + dy, x + dx] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    for y, x in front:
+        d[y, x] = 1
+    stufe = 1
+    while front and stufe < 6:
+        neu = []
+        for y, x in front:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                Y, X = y + dy, x + dx
+                if 0 <= Y < SH and 0 <= X < SW and m[Y, X] and d[Y, X] > stufe + 1:
+                    d[Y, X] = stufe + 1
+                    neu.append((Y, X))
+        front, stufe = neu, stufe + 1
     f = np.zeros_like(FIRE)
     t = 2 * math.pi * i
-    spitzen = []
-    for x in range(SW):
-        ys = np.nonzero(FEUER_MASKE[:, x])[0]
-        if not len(ys):
+    for y, x in zip(*np.nonzero(m)):
+        if FEUER_KOERPER[y, x]:                                    # Flammenkörper: die gezeichneten Farbbänder bleiben
+            c = farbe(FIRE, x, y)
+            if c == F_KERN:
+                welle = math.sin(0.55 * y - t / 8 + 0.45 * x + 1.6 * math.sin(0.35 * x - t / 16))
+                if welle > 0.93:
+                    c = F_GELB                                     # wellige Gelbstreifen im Kern, laufen nach unten
+            f[y, x] = c
             continue
-        yb = int(ys.max())
-        y0 = yb
-        while y0 - 1 >= 0 and FEUER_MASKE[y0 - 1, x]:
-            y0 -= 1
-        for y in ys:
-            if y < y0:
-                f[y, x] = FIRE[y, x]
-        n = yb - y0 + 1
-        amp = min(1.0, n / 10)                              # kurze Spalten (Rand oben) bewegen sich kaum
-        e = amp * (1.4 + 1.8 * math.sin(t / 12 - 0.75 * x) + 0.9 * math.sin(t / 16 + 1.3 * x)) + (1 if steigt else 0)
-        m = max(1, n + int(round(e)))
-        for j in range(m):
-            y = y0 + j
-            if y >= SH or KOERPER_MASKE[y, x]:
-                break
-            f[y, x] = FIRE[y0 + min(n - 1, int(j * n / m)), x]
-        spitzen.append((x, y0 + m - 1))
-    for x, yb in spitzen:                                   # Glutfunken: fallen 3 Frames, nur ab und zu
-        k = (i + 7 * x) % 12
-        if k < 3 and x % 3 == 0:
-            y = yb + 2 + 2 * k
-            if y < SH and not KOERPER_MASKE[y, x] and not f[y, x, 3]:
-                f[y, x] = (F_ORANGE, F_ROT, F_ROT)[k]
+        dd = int(d[y, x])
+        unten = x in _UNTEN and y >= _UNTEN[x] - 2               # nur die untersten Pixel röter
+        if unten:
+            dd -= 1
+        if dd <= 1:                                                # breitere Bänder wie in der gezeichneten Flamme
+            c = F_ROT
+        elif dd == 2:
+            c = F_ORANGE
+        elif dd <= 4:
+            c = F_GELB
+        else:
+            welle = math.sin(0.55 * y - t / 8 + 0.45 * x + 1.6 * math.sin(0.35 * x - t / 16))
+            c = F_GELB if welle > 0.93 else F_KERN                 # vereinzelte wellige Gelbstreifen im Kern, laufen nach unten
+        f[y, x] = c
     return f
 
 
@@ -268,7 +312,8 @@ KUGEL_DIR = (1.0, -0.5)                                  # Laufachse der Armwaff
 def kugeln(out, i, oy):
     n = math.hypot(*KUGEL_DIR)
     dx_, dy_ = KUGEL_DIR[0] / n, KUGEL_DIR[1] / n
-    mx, my = PL + 79.0, PT + oy + 15.0                     # Mitte der Mündungsfläche (x 78, y 14–16)
+    mx, my = PL + 78.0, PT + oy + 15.0                     # Mitte der Mündungsfläche (x 78, y 14–16): Kern des Mündungsfeuers IN der Mündung
+    muendung = (PL + 78, PT + oy + 14, PL + 78, PT + oy + 16)
     for s in BULLETS:
         for start in (s, s + 3, s + 6):
             t = i - start
@@ -277,7 +322,7 @@ def kugeln(out, i, oy):
             if t == 0:                                     # Mündungsfeuer, entlang der Laufrichtung
                 for a, q, c in ((0, 0, WEISS), (1, 0, F_KERN), (2, 0, F_GELB), (3, 0, F_ORANGE), (0.5, 1, F_GELB), (0.5, -1, F_GELB),
                                 (1.5, 1, F_ORANGE), (1.5, -1, F_ORANGE)):
-                    setze(out, int(round(mx + dx_ * a - dy_ * q)), int(round(my + dy_ * a + dx_ * q)), c)
+                    setze(out, int(round(mx + dx_ * a - dy_ * q)), int(round(my + dy_ * a + dx_ * q)), c, ueber=muendung)
             else:
                 a0 = 2 + 5 * (t - 1)                       # 5 px je Frame
                 for a, c in ((-1, F_ROT), (0, F_ORANGE), (1, F_GELB), (2, F_KERN), (3, WEISS)):
