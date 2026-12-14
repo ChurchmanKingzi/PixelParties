@@ -98,7 +98,7 @@ test('Aufzeichnung: eine Zeile je Held und Phase, das tatsächliche Spiel trägt
 });
 
 test('Trainer: ein ausgeschalteter Held, der tauschte und gewann, bekommt Punkte; ein gesunder, der tauschte und verlor, Minuspunkte (kein Wurf)', () => {
-  const { buildDecisionChannels } = require('../scripts/decision-channels');
+  const { buildDecisionChannels } = require('../scripts/training/decision-channels');
   assert.equal(buildDecisionChannels([], {}), null, 'ohne Zeilen: nichts');
   let seed = 12345;
   const zufall = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };

@@ -23,7 +23,7 @@
 //    <profil>.status.json             Lebenszeichen des Trainers (Partien, Rate)
 //
 //  Abruf: GET /api/skilltest/ranking, /api/skilltest/benchmark, Seite /skilltest-learning.html,
-//         `node scripts/skilltest-report.js`.
+//         `node scripts/skilltest/skilltest-report.js`.
 // ═══════════════════════════════════════════════════════════════════
 const fs = require('fs');
 const path = require('path');

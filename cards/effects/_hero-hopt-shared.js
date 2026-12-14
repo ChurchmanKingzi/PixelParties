@@ -16,7 +16,7 @@
 //  Die AKTIVEN Heldeneffekte stempelt die Engine selbst
 //  (`engine.heroHoptKey(name, pi)`). Diese Datei ist fuer die passiven:
 //  Ausloeser, die ein Skript in eigenen Hooks prueft. Waechter:
-//  `scripts/check-hero-hopt.js` meldet Heldenskripte, die ihre Sperre
+//  `scripts/checks/check-hero-hopt.js` meldet Heldenskripte, die ihre Sperre
 //  wieder an Platz oder Instanz binden.
 //
 //  Der Stempel ist `gs.turn` (zaehlt je Spielerzug hoch) — damit gilt die

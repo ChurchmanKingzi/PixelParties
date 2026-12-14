@@ -18,7 +18,7 @@ const { PHASES, getCleansableStatuses, hasCardType, baseCardName } = require('./
 // Artifact Creature wird ueber `doPlayArtifact` gespielt (Gold, keine Aktion,
 // kein Level), nicht ueber die Creature-Beschwoerung. Als Creature im Sinne
 // von Suchen/Zaehlen gilt sie seit dem 9.10. ueberall (`isPileCreature`).
-// Learned per-deck profiles (ML-trained via scripts/train-deck-profile.js).
+// Learned per-deck profiles (ML-trained via scripts/training/train-deck-profile.js).
 // No-ops when no profile matches the piloted lineup or when
 // PP_DISABLE_PROFILES=1 (training data collection).
 const _v8Heap = require('v8');   // Heap-Messung je Rollout (siehe mctsRunOneRollout)

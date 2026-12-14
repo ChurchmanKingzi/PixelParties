@@ -1,8 +1,8 @@
 'use strict';
-// W77b: Mehrfachtreffer-Spells rechnen ihre Schlagzahl über `zweitwurfSchlaege` (Bartas' Zweitwurf trifft nur EINMAL; scripts/check-zweitwurf-schlaege.js).
+// W77b: Mehrfachtreffer-Spells rechnen ihre Schlagzahl über `zweitwurfSchlaege` (Bartas' Zweitwurf trifft nur EINMAL; scripts/checks/check-zweitwurf-schlaege.js).
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { pruefe, trifftMehrfach } = require('../scripts/check-zweitwurf-schlaege');
+const { pruefe, trifftMehrfach } = require('../scripts/checks/check-zweitwurf-schlaege');
 const { zweitwurfSchlaege } = require('../cards/effects/_second-target-shared');
 const CARDS = require('../data/cards.json');
 

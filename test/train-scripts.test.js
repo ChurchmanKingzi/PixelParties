@@ -6,8 +6,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const zlib = require('zlib');
-const IO = require('../scripts/train-io');
-const N = require('../scripts/train-net');
+const IO = require('../scripts/training/train-io');
+const N = require('../scripts/training/train-net');
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'pp-train-'));
 

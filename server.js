@@ -444,7 +444,7 @@ function flushSelfPlayTrail(reason) {
 //  DAS LOKALE ML-TRAINING IST NICHT BETROFFEN: es laeuft ueber
 //  `PP_TRAIN=1 node server.js` → `runTrainingBatch()` auf Modulebene,
 //  ganz OHNE Socket-Server (`server.listen` wird dort nie gerufen).
-//  scripts/train-iterative.js startet genau diesen Weg. Die Handler
+//  scripts/training/train-iterative.js startet genau diesen Weg. Die Handler
 //  hier werden davon nicht angefasst.
 //
 //  Standard ist AUS. Lokal einschalten mit `PP_DEBUG_TOOLS=1`.
@@ -20540,7 +20540,7 @@ io.on('connection', (socket) => {
       if (campaign && campaign.academy) academyGoalWrap(engine);
       if (campaign && campaign.academy && room.gameState.academySkill) academySkills.install(engine);   // vor onBeforeHandDraw (Scouting Report)
       // Campaign-Gegner: ein eigenes, deck-gebundenes CPU-Profil (`campaign:<slug>`, trainiert mit
-      // `node scripts/train-all-decks.js --campaign`) geht vor dem Profil gleicher Helden.
+      // `node scripts/training/train-all-decks.js --campaign`) geht vor dem Profil gleicher Helden.
       if (campaign) (engine._profileDeckBySide ||= [])[1] = 'campaign:' + String(campaign.opponent || '').replace(/[^A-Za-z0-9 _-]/g, '');
       installCpuBrain(engine);
       // Demo-Recorder (Als Pilot-Spiele): zeichnet menschlich gespielte
@@ -23471,13 +23471,13 @@ async function runTrainingBatch() {
   console.log(`[train] ${abMode ? 'A/B MODE (Profil vs Baseline im Spiegel)' : evalMode ? 'EVAL MODE (profiles ON)' : 'data collection (profiles OFF)'} — writing → ${outPath}`);
   // Ausgabedateien werden an mehreren Stellen als EINE Zeichenkette gelesen (Wiederaufnahme, Zusammenführen der Worker, Auswertung);
   // Node erlaubt höchstens ~512 MB. Lieber vorher laut aufhören als mittendrin Daten zu verlieren: große Sammlungen gehören in Segmente
-  // (`scripts/train-all-decks.js --segment`, je ~1.000 Spiele; dort `PP_TRAIN_GAME_OFFSET`).
+  // (`scripts/training/train-all-decks.js --segment`, je ~1.000 Spiele; dort `PP_TRAIN_GAME_OFFSET`).
   try {
     const grenzeMb = parseInt(process.env.PP_TRAIN_MAX_FILE_MB || '400', 10) || 400;
     const mb = fs.statSync(outPath).size / 1048576;
     if (mb > grenzeMb) {
       console.error(`[train] Ausgabedatei ${outPath} ist ${mb.toFixed(0)} MB groß (Grenze ${grenzeMb} MB, Node liest höchstens ~512 MB als Zeichenkette). `
-        + 'Große Sammlungen in Segmenten ablegen: node scripts/train-all-decks.js --games N --segment 1000');
+        + 'Große Sammlungen in Segmenten ablegen: node scripts/training/train-all-decks.js --games N --segment 1000');
       process.exit(3);
     }
   } catch { /* Datei existiert noch nicht */ }
@@ -23734,7 +23734,7 @@ async function runTrainingBatch() {
       }
     } catch (err) { console.error('[train] A/B-Summary fehlgeschlagen:', err.message); }
   } else {
-    console.log(`[train] next: node scripts/train-deck-profile.js "${outPath}"`);
+    console.log(`[train] next: node scripts/training/train-deck-profile.js "${outPath}"`);
   }
 }
 
@@ -23746,7 +23746,7 @@ async function runTrainingBatch() {
 //  eine Render-Instanz beteiligt sein muss.
 //
 //    PP_NETTEST=1 node server.js
-//    Bequemer: node scripts/netbench.js --games 10 --spectators 2
+//    Bequemer: node scripts/diagnose/netbench.js --games 10 --spectators 2
 //
 //  WIE DAS GEHT — drei Beobachtungen aus dem Code:
 //
