@@ -6,14 +6,14 @@
 // 71-q-eberhart-plan.js und 71-q-ashton-garden.js). Story-Dateien müssen diese Datei NICHT lesen.
 //
 // WAS HIER LEBT
-//   · Die Karte (Bungalow 5, commons__4, Wand über dem blauen Bett, Eds Koje; 91-ambient.js EVE.C: Ed schläft an Zelle 10/5):
+//   · Die Karte (Bungalow 5, commons__4, Wand neben dem Kopfende des blauen Betts über dem Nachtschrank, Eds Koje; über dem Kopfende selbst ist nur 10 px Wand; 91-ambient.js EVE.C: Ed schläft an Zelle 10/5):
 //     die Insel in Filzstift auf der Rückseite eines Futtermittel-Kalenderblatts der Lazy V, mit Klebeband an die Wand geklebt
 //     (Wesenszug ed_2: „red crosses on everything marked DANGER, and ticks on some of them“). Viele kleine Kreuze mit Haken; vier
 //     große ohne: drei mit Fragezeichen und ein paar Wörtern (Hörensagen, nie gefunden), eins an der Westküste bei den Gull Stacks
 //     ohne Wort, mehrfach nachgezogen. Jeder Haken der Quest erscheint auf dem Sprite (tick). Klick: Szene dangermap_look.
-//   · Der Ring (Außenkarte „The Gull Stacks“, gull_stacks, Kachel 4/21, hinter dem Schild DANGER · UNFENCED CLIFF EDGE an der
+//   · Der Ring (Außenkarte „The Gull Stacks“, gull_stacks, Kachel 14/21 auf dem Fels direkt an der Abbruchkante (Kachel 13 ist Felswand, westlich Meer), hinter dem Schild DANGER · UNFENCED CLIFF EDGE an der
 //     Westkante): ein Eisenring, in einen Felsbrocken eingebleit, mit einem grauen, ausgefransten Seilstummel; darunter spaltet sich
-//     die Klippe zu einem engen Kamin (der „Gull Chimney“; im Bild nicht zu sehen, die Karte endet an der Kante). Nach der Quest
+//     die Klippe zu einem engen Kamin (der „Gull Chimney“; im Bild nicht zu sehen, die Karte zeigt nur die Felswand und das Meer). Nach der Quest
 //     ist der Stummel abgeschnitten (cut). Klick: Szene dangermap_ring. Ton: keiner (ein stehendes Ding, keine Bewegung).
 //
 // DIE VIER KREUZE (fest, Kanon ab hier; Schlüssel, Aufschrift auf der Karte, Ort):
@@ -41,7 +41,7 @@ const CROSSES = [
   { k: "organ", label: "THE ORGAN?" },
   { k: "stacks", label: "" }
 ];
-const RING = { map: "gull_stacks", tx: 4, ty: 21, lid: "w_stacks_view" };
+const RING = { map: "gull_stacks", tx: 14, ty: 21, lid: "w_stacks_view" };
 const ticked = (s, k) => peek(s)[k] || 0;
 const count = (s) => CROSSES.filter(c => ticked(s, c.k)).length;
 const isCut = (s) => !!(((cur(s) || {}).flags || {}).dangermap_cut);
@@ -97,7 +97,7 @@ const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; 
 
 // ── Die Karte über der Koje: 24 × 16 Pixel ──
 // Farben: k Umriss · p/P Papier hell/Schattenkante · e Klebeband · g/G Insel Fläche/Küste · r Kreuz rot · R nachgezogenes Rot · t Haken
-const MAP_ID = "commons__4", MPX = 160, MFOOT = 48, MW = 24, MH = 16;
+const MAP_ID = "commons__4", MPX = 178, MFOOT = 36, MW = 24, MH = 16;   // Wand rechts neben dem Kopfende des blauen Betts (Eds Koje), über dem Nachtschrank
 const M_DAY = { k: "#12101f", p: "#fff8e8", P: "#e2d8cb", e: "#b9b9b9", g: "#b3f9b8", G: "#3b9159", r: "#c0141c", R: "#a60f39", t: "#323232" };
 const M_NIGHT = { k: "#08060c", p: "#7e7d9b", P: "#3e3e51", e: "#535353", g: "#2d4362", G: "#1a4128", r: "#5b0102", R: "#4b1021", t: "#1a1a2e" };
 // Insel ab (2, 3), 20 × 11
@@ -201,7 +201,7 @@ setInterval(() => { try { redraw(); } catch (e) {} }, 1000);
 (window.ppSpotProviders = window.ppSpotProviders || []).push(() => {
   const s = cur(null); if (!s) return [];
   return [
-    { id: "commons_beach:dangermap_look", label: "Ed's map", map: MAP_ID, tx: MPX >> 4, ty: 3, px: MPX, wpx: MW + 2, hpx: MH + 2, lid: "commons_beach",
+    { id: "commons_beach:dangermap_look", label: "Ed's map", map: MAP_ID, tx: MPX >> 4, ty: MFOOT >> 4, px: MPX, wpx: MW + 2, hpx: MH + 10, lid: "commons_beach",
       action: { id: "dangermap_look", scene: "dangermap_look" } },
     { id: "w_stacks_view:dangermap_ring", label: "An iron ring at the edge", map: RING.map, tx: RING.tx, ty: RING.ty, lid: RING.lid,
       action: { id: "dangermap_ring", scene: "dangermap_ring" } }
