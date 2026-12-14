@@ -1,0 +1,16 @@
+{
+  "hero": "Future Tech Mecha Pilot Heinz",
+  "sheet": "future-tech-mecha-pilot-heinz.png",
+  "frameWidth": 107,
+  "frameHeight": 96,
+  "frames": 48,
+  "frameMs": 70,
+  "loop": true,
+  "layout": "horizontal",
+  "padTop": 5,
+  "padLeft": 8,
+  "padRight": 20,
+  "padBottom": 26,
+  "faceX": 46.5,
+  "footY": 70
+}

@@ -127,8 +127,8 @@ module.exports = {
     // Stand diesem Helden noch eine regulaere Aktion offen?
     // W16e (C04-04): die Aktionsphase kennt EINE Aktion je Spieler (nicht je Held) — hat ein anderer Held
     // sie verbraucht, ist die Loeschung PFLICHT (Bauform Potion Juggler `aktionFrei`; Bonus-Aktion zaehlt als frei).
-    const bonusFrei = (ps.bonusActions?.heroIdx === heroIdx && (ps.bonusActions.heroOwner ?? pi) === pi && ps.bonusActions.remaining > 0)
-      || ((ps._bonusMainActions || 0) > 0);
+    // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
+    const bonusFrei = engine.bonusPlatzFuer(pi, heroIdx, pi);
     const hatteAktion = gs.currentPhase === 3
       && ((ps.heroesActedThisTurn || []).length === 0 || bonusFrei);
 

@@ -86,10 +86,8 @@ module.exports = {
     if (phase === 3) {
       const hasActed = (ps.heroesActedThisTurn || []).includes(heroIdx);
       if (!hasActed) return true;
-      const hasBonus = (ps.bonusActions?.heroIdx === heroIdx
-                        && (ps.bonusActions.heroOwner ?? pi) === pi /* Styx 28.9.: Seite */
-                        && ps.bonusActions.remaining > 0)
-        || ((ps._bonusMainActions || 0) > 0);
+      // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
+      const hasBonus = !!engine?.bonusPlatzFuer?.(pi, heroIdx, pi);
       if (hasBonus) return true;
     }
 

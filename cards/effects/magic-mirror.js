@@ -188,6 +188,13 @@ module.exports = {
     }
     let synthInstVorab = null;
     if (kopieMoeglich && eigenesLimitVerbraucht(gs, ownerIdx, script, sourceCard)) kopieMoeglich = false;
+    // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): Welle 9 — die Kopie ist ein vollwertiges Wirken, nur die Stufe wird ignoriert. Also gelten auch die übrigen Tore
+    // eines Effekt-Gusses (`kannSofortWirken`, ohne Hand/Stufe/Wisdom; im Zug des Gegners): `spellPlayCondition`, Divine Gift of Creation, Silence, Thalia, Friendship, Frost/Betäubung,
+    // Nulled/Silenced des Trägers, Duigno/Mission („as an additional Action"). Gesperrt → nur die Kopie entfällt (Negation und Tokens bleiben, wie bei der Aktionssperre).
+    if (kopieMoeglich && !engine.kannSofortWirken(ownerIdx, hostHeroIdx, sourceCard, ctx.cardHeroOwner ?? ownerIdx, { alsZusatzaktion: true, zugUnabhaengig: true })) {
+      kopieMoeglich = false;
+      engine.log('magic_mirror_copy_blocked', { player: gs.players[ownerIdx]?.username, spell: sourceCard, reason: 'card_restrictions' });
+    }
     if (kopieMoeglich && typeof script.payActivationCost === 'function' && script.payActivationCost.length <= 1) {
       // Nur die Zauber-Form `payActivationCost(ctx)` (Kreaturen-/Helden-Reaktionen tragen `(engine, pi, …)` und sind keine Zauber).
       try {
@@ -207,15 +214,10 @@ module.exports = {
       }
     }
     if (kopieMoeglich) {
-      // Eigenes „once per game"-Limit des Spiegel-Besitzers verbrauchen.
-      const opgKey = script.oncePerGameKey || (script.oncePerGame ? sourceCard : null);
-      if (opgKey) {
-        const ops = gs.players[ownerIdx];
-        if (ops) {
-          if (!ops._oncePerGameUsed) ops._oncePerGameUsed = new Set();
-          ops._oncePerGameUsed.add(opgKey);
-        }
-      }
+      // Eigenes „once per game"-Limit des Spiegel-Besitzers verbrauchen (★ 14.12.2026: über `effektGussVerbuchen`, damit auch Thalia die Kopie sieht).
+      engine.effektGussVerbuchen(ownerIdx, sourceCard);
+      // ★ Spielgestalter 14.12.2026: die Kopie ist „an additional Action" — unter Mission of the Light Brigade (nur im eigenen Zug) verbraucht sie eine Ladung (`zusatzaktionVerbuchen`).
+      engine.zusatzaktionVerbuchen(ownerIdx);
     }
     if (kopieMoeglich) {
       // Synthesize the card as if it were in the user's hand attached to

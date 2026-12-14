@@ -39,7 +39,7 @@ function topItems(arr) {             // Elemente der obersten Ebene eines Array-
 }
 function pools(id, srcDir) {
   const out = [];
-  for (const f of fs.readdirSync(srcDir).filter(f => /^93-talk-g\d\.js$/.test(f))) {
+  for (const f of require('../lib').files(srcDir).filter(f => /^93-talk-g\d\.js$/.test(path.basename(f)))) {
     const t = fs.readFileSync(path.join(srcDir, f), 'utf8');
     const res = [new RegExp('const P_' + id.toUpperCase() + '\\s*=\\s*\\[', 'g'), new RegExp('(?:POOL|SMALL)\\.' + id + '\\s*=\\s*\\[', 'g'), new RegExp('^\\s+' + id + ':\\s*\\[', 'gm')];
     for (const re of res) for (const m of t.matchAll(re)) {
@@ -51,7 +51,7 @@ function pools(id, srcDir) {
         const lit = [...x.matchAll(/"((?:[^"\\]|\\.){8,})"|`((?:[^`\\]|\\.){8,})`/g)].map(m => (m[1] || m[2]).replace(/\$\{[^}]*\}/g, '…'));
         return { cond, text: lit.join(' … ') || x.replace(/\s+/g, ' ').slice(0, 120) };
       });
-      out.push({ file: f, line, items });
+      out.push({ file: path.basename(f), line, items });
     }
   }
   return out;

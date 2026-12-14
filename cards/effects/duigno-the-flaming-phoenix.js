@@ -25,16 +25,17 @@
 //  • `heroRestricted: false`: der Text bindet die zweite Aktion an
 //    keinen Helden — sie darf mit jedem ausgefuehrt werden.
 //
-//  • ★ NUR DIE ZWEITE AKTION DES ZUGES (Als Praezisierung 12.9.):
-//    „a second Action during each of your Action Phases" heisst nicht
-//    „irgendwann eine zusaetzliche". Wer in einer MAIN PHASE schon
-//    gehandelt hat (Quick Attack, Dangerous Knowledge), ist mit der
-//    Aktion der Action Phase bereits bei zwei — dann tut Duigno nichts
-//    und die Phase endet normal. Umgesetzt ueber
-//    `secondActionOfTurn: true`: die Engine verlangt dann zusaetzlich
-//    `_actionsPlayedThisTurn === 1` (der Zaehler, der ANDERS als
-//    `_actionsPlayedThisPhase` auch Main-Phase-Aktionen sieht).
-//    FREMDE Zuschlaege ohne diese Flagge bleiben unberuehrt.
+//  • ★ NUR DIE ZWEITE AKTION DER ACTION PHASE (Spielgestalter 14.12.2026,
+//    ersetzt die Zug-Zaehlung vom 12.9.): „Die "second Action" gibt NUR
+//    einen Bonus, wenn seit Beginn der Action Phase *erst* die "echte"
+//    Main-Action […] genutzt wird - und dann sofort als nächstes *noch*
+//    so eine "nicht anders bezahlte" Action ausgelöst wird. Diese
+//    "zweite Main-Action" wird von Duigno, Zhigao und co abgedeckt."
+//    Gezaehlt wird ab Beginn der Action Phase, freie und zusaetzliche
+//    Aktionen eingeschlossen; Main-Phase-Aktionen zaehlen nicht mehr.
+//    Dieselbe Regel wie fuer alle Zweitaktions-Karten:
+//    `engine.zweiteAktionOffen` (Engine, `_isSecondActionGrantAvailable`),
+//    Halten/Verpuffen im gemeinsamen `onAnyActionResolved`.
 //
 //  • ★ DER PREIS. „if you do, you cannot perform any OTHER additional
 //    Actions during your turn" — sobald DUIGNOS Zuschlag eingeloest
@@ -73,7 +74,6 @@ async function zuschlagSetzen(ctx) {
   await secondActionGrant(ctx, {
     sourceLabel: CARD_NAME,
     heroRestricted: false,          // „a second Action", an keinen Helden gebunden
-    secondActionOfTurn: true,       // ★ s. Kopf: nur die zweite Aktion des ZUGES
     animationType: 'flame_strike',
   });
 }
@@ -107,34 +107,6 @@ module.exports = {
     onPhaseStart: async (ctx) => {
       if (ctx.phaseIndex !== AKTIONSPHASE) return;
       await zuschlagSetzen(ctx);
-    },
-
-    // ── Verpufft, sobald er nicht mehr einloesbar ist ───────────────
-    // Sonst haelt der gemeinsame Hook den Spieler ueber
-    // `_preventPhaseAdvance` in der Action Phase fest, obwohl die
-    // zweite Aktion des ZUGES laengst verbraucht ist (Als Befund 12.9.).
-    onActionUsed: async (ctx) => {
-      const engine = ctx._engine;
-      const inst = ctx.card;
-      if (!inst || inst.name !== CARD_NAME) return;
-      const pi = ctx.cardOwner;
-      const ps = engine.gs.players[pi];
-      // ★ ZEITPUNKT BEACHTEN (v984, Als Befund 12.9.): `onActionUsed`
-      // feuert VOR `onAnyActionResolved` — der Zugzaehler hat die
-      // GERADE gespielte Aktion also noch nicht gesehen. „Diese Aktion
-      // war die erste des Zuges" heisst hier deshalb: der Zaehler steht
-      // noch auf 0. Alles darueber bedeutet, dass der Zuschlag nie die
-      // zweite Aktion des Zuges sein kann — weg damit, BEVOR der
-      // gemeinsame Hook die Phase offenhaelt.
-      if (ps && (ps._actionsPlayedThisTurn || 0) >= 1 && isSecondActionGrant(engine, inst)) {
-        for (const [tid, n] of Object.entries(inst.counters?.aaGrants || {})) {
-          if (n > 0 && tid.startsWith('second_action')) engine.expireAdditionalActionType(inst, tid);
-        }
-        engine.log('duigno_grant_fizzle', { player: ps.username });
-        engine.sync();
-        return;
-      }
-      await secondActionHooks.onActionUsed(ctx);
     },
 
     // ── Der Preis: Duignos Zuschlag ist eingeloest ──────────────────

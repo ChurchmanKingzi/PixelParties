@@ -357,7 +357,7 @@
 },
 "Pawn Chain": {
 "name": "Bauernkette",
-"effect": "Spiele diese Karte sofort, wenn eine Kreatur, die du kontrollierst, besiegt wird. Wähle einen \"Bauer der Könige\" aus deiner Hand oder deinem Deck und platziere ihn als zusätzliche Aktion in dieselbe Unterstützungszone wie die besiegte Kreatur. Du kannst nur 1 \"Bauernkette\" pro Zug spielen."
+"effect": "Spiele diese Karte sofort, wenn eine Kreatur, die du kontrollierst, besiegt wird. Wähle einen \"Bauer der Könige\" aus deiner Hand oder deinem Deck und platziere ihn in dieselbe Unterstützungszone wie die besiegte Kreatur. Du kannst nur 1 \"Bauernkette\" pro Zug spielen."
 },
 "Pawn Sacrifice": {
 "name": "Bauernopfer",
@@ -1069,7 +1069,7 @@
 },
 "Future Tech Laser Cannon": {
 "name": "Zukunftstech-Laserkanone",
-"effect": "Die Kosten dieser Karte sind für jedes Exemplar von \"Zukunftstech-Laserkanone\" in deinem Ablagestapel um 20 verringert. Rüste diese Karte an einen Helden aus, den du kontrollierst. Der Angriffswert dieses Helden wird um 100 erhöht."
+"effect": "Die Kosten dieser Karte in deiner Hand sind für jedes Exemplar von \"Zukunftstech-Laserkanone\" in deinem Ablagestapel um 20 verringert. Rüste diese Karte an einen Helden aus, den du kontrollierst. Du darfst einmal pro Zug einem beliebigen Ziel auf dem Brett 100 Schaden zufügen. Du kannst nur 1 \"Zukunftstech-Laserkanone\" gleichzeitig kontrollieren."
 },
 "Future Tech Magic Modifier": {
 "name": "Zukunftstech-Magiemodifikator",
@@ -1078,6 +1078,11 @@
 "Future Tech Mech": {
 "name": "Zukunftstech-Mech",
 "effect": "Du darfst einmal pro Zug ein Ziel wählen und ihm 80 Schaden zufügen. Wiederhole diesen Effekt so oft, wie sich \"Zukunftstech-Mech\"-Karten in deinem Ablagestapel befinden."
+},
+"Future Tech Mecha Pilot Heinz": {
+"name": "Zukunftstech-Mecha-Pilot Heinz",
+"effect": "Du musst diesen Helden aus deiner Hand auf einen \"Visionary Genius Heinz\" spielen, den du kontrollierst, indem du drei verschiedene Ausrüstungs-Artefakte aus seinen Support-Zonen löschst. Die aktuellen und maximalen HP dieses Helden werden für jedes verschiedene Artefakt, das an ihm ausgerüstet ist, um 100 erhöht. Die Einmal-pro-Zug-Effekte von Artefakten, die an diesem Helden ausgerüstet sind, werden ein zweites Mal ausgelöst.",
+"startingAbility1": "Füge ein Ausrüstungs-Artefakt \naus deinem Deck oder Ablagestapel deiner Hand hinzu"
 },
 "Future Tech Organnon": {
 "name": "Zukunftstech-Organnon",
@@ -1290,6 +1295,14 @@
 "The Fourth Circle of Hell": {
 "name": "Der vierte Kreis der Hölle",
 "effect": "Wenn diese Karte durch einen Effekt gelöscht wird und du in diesem Zug noch kein gelöschtes Gebiet gespielt hast, darfst du sofort alle Gebiete löschen, die du kontrollierst, und diesen gelöschten Zauber als zusätzliche Aktion spielen. Wenn diese Karte auf deiner Seite des Spielfelds auf den Ablagestapel gelegt oder gelöscht wird, erhalte Gold in Höhe der Anzahl deiner gelöschten Karten."
+},
+"Echo, Child of the Salt Dunes": {
+"name": "Echo, Kind der Salzdünen",
+"effect": "Jeder Schaden, den dieser Held erleidet, wird um 40 verringert. Einmal pro Zug, während deines Zuges, wenn eine Kreatur, die einer der Spieler kontrolliert, Schaden erleidet und dadurch nicht besiegt wird, darfst du sofort eine Kopie dieser Kreatur von außerhalb des Spiels als zusätzliche Aktion mit diesem Helden beschwören, sofern möglich, aber ihre Effekte werden für den Rest des Zuges negiert."
+},
+"The Salt Dunes": {
+"name": "Die Salzdünen",
+"effect": "Solange du keine Area kontrollierst, darfst du allen Zielen, die du kontrollierst, 50 Schaden zufügen, um diesen Zauber als zusätzliche Aktion zu verwenden. Am Ende jedes Zuges füge allen Zielen auf dem Brett 40 Schaden zu, außer Kreaturen, die in diesem Zug beschworen wurden. Beide Spieler dürfen beliebig viele Karten aus ihrer Hand abwerfen und wählen, wenn sie das tun, ebenso viele Ziele. Die gewählten Ziele erleiden in diesem Zug keinen Schaden durch diesen Effekt. Der Zugspieler wirft zuerst ab und wählt zuerst Ziele."
 },
 "The Second Circle of Hell": {
 "name": "Der zweite Kreis der Hölle",
@@ -1693,7 +1706,7 @@
 },
 "Preserving Puppet Vinny": {
 "name": "Bewahrende Puppe Vinny",
-"effect": "Dies zählt nicht als Kreatur, kann aber wie eine solche gewählt werden. Kann nicht in eine andere Unterstützungszone bewegt werden. Du darfst einmal pro Zug einen Bewahrungsmarker auf alle Kreaturen legen, die du kontrollierst. Wenn eine Kreatur mit einem Bewahrungsmarker von der Karte oder dem Effekt eines Gegners betroffen würde, darfst du alle Bewahrungsmarker von allen Kreaturen, die du kontrollierst, entfernen, um alle Effekte zu negieren, die diese Karte oder dieser Effekt auf diese Kreaturen hätte. Kein anderer Token in den Unterstützungszonen des zugehörigen Helden kann danach für den Rest des Zuges seinen aktiven Effekt verwenden. Lautet der Name des zugehörigen Helden \"Tri Ad, die Puppenmeisterin\", ersetze diesen Token sofort durch einen \"Glückliche Puppe Laki\"-Token."
+"effect": "Dies zählt nicht als Kreatur, kann aber wie eine solche gewählt werden. Kann nicht in eine andere Unterstützungszone bewegt werden. Du darfst einmal pro Zug einen Bewahrungsmarker auf alle Kreaturen und \"Puppet\"-Token legen, die du kontrollierst. Wenn ein Ziel mit einem Bewahrungsmarker von der Karte oder dem Effekt eines Gegners betroffen würde, darfst du alle Bewahrungsmarker von allen Zielen, die du kontrollierst, entfernen, um alle Effekte zu negieren, die diese Karte oder dieser Effekt auf diese Ziele hätte. Kein anderer Token in den Unterstützungszonen des zugehörigen Helden kann danach für den Rest des Zuges seinen aktiven Effekt verwenden. Lautet der Name des zugehörigen Helden \"Tri Ad, die Puppenmeisterin\", ersetze diesen Token sofort durch einen \"Glückliche Puppe Laki\"-Token."
 },
 "Tri Ad, the Puppet Mistress": {
 "name": "Tri Ad, die Puppenmeisterin",
@@ -4848,6 +4861,22 @@
 "name": "Saint Nicolas",
 "effect": "Tränke, die beide Spieler verwenden, werden den Händen ihrer jeweiligen Gegner hinzugefügt, statt gelöscht zu werden. Du musst einen Trank aus deiner Hand der Hand deines Gegners hinzufügen, um mit diesem Helden eine Aktion auszuführen."
 },
+"Salt Grappler": {
+"name": "Salzgreifer",
+"effect": "Immer wenn diese Kreatur Schaden erleidet und dadurch nicht besiegt wird, darfst du ein Ziel wählen und es für einen Zug betäuben."
+},
+"Salt Ray": {
+"name": "Salzrochen",
+"effect": "Immer wenn diese Kreatur Schaden erleidet und dadurch nicht besiegt wird, darfst du sofort eine Kreatur aus deiner Hand als zusätzliche Aktion beschwören, fügst ihr aber 80 Schaden zu und negierst alle Effekte, die ausgelöst würden, wenn diese Kreatur besiegt wird."
+},
+"Salt Shark": {
+"name": "Salzhai",
+"effect": "Immer wenn diese Kreatur Schaden erleidet und dadurch nicht besiegt wird, wähle ein beliebiges Ziel auf dem Brett. Ist es ein Held, füge ihm 100 Schaden zu. Ist es eine Kreatur, füge ihr Schaden in Höhe ihrer aktuellen HP minus 1 zu."
+},
+"Salt Worm": {
+"name": "Salzwurm",
+"effect": "Immer wenn diese Kreatur Schaden erleidet und dadurch nicht besiegt wird, wähle eine zufällige Karte aus der Hand deines Gegners und füge sie deiner Hand hinzu ODER wirf eine Karte aus deiner Hand ab, um die HP dieser Kreatur vollständig zu heilen."
+},
 "Salute to the Fallen": {
 "name": "Salut für die Gefallenen",
 "effect": "Lege die obersten 5 Karten deines Decks auf den Ablagestapel. Ziehe 2 Karten für jede Kreatur unter diesen Karten."
@@ -5588,7 +5617,7 @@
 },
 "Tushu, the Knowledge Keeper": {
 "name": "Tushu, der Wissenshüter",
-"effect": "Du darfst einmal pro Zug 1 der folgenden Effekte aktivieren:\n* Wenn du in diesem Zug das nächste Mal einen Normalen Nicht-Kreatur-Zauber spielst, darfst du ihn nach seiner Abwicklung als Schriftrollen-Token in die freie Unterstützungszone dieses Helden platzieren. Schriftrollen-Token zählen nicht als Kreaturen.\n* Du darfst einen Schriftrollen-Token löschen, und wenn du das tust, verwendet dieser Held diesen gelöschten Zauber sofort als zusätzliche Aktion, als hättest du ihn aus deiner Hand gespielt, falls möglich."
+"effect": "Du darfst einmal pro Zug 1 der folgenden Effekte aktivieren:\n* Wenn du in diesem Zug das nächste Mal einen Normalen Zauber spielst, darfst du ihn nach seiner Abwicklung als Schriftrollen-Token in die freie Unterstützungszone dieses Helden platzieren. Schriftrollen-Token zählen nicht als Kreaturen.\n* Du darfst einen Schriftrollen-Token löschen, und wenn du das tust, verwendet dieser Held diesen gelöschten Zauber sofort als zusätzliche Aktion, als hättest du ihn aus deiner Hand gespielt, falls möglich."
 },
 "Ultimate Destroyer Punch": {
 "name": "Ultimativer Zerstörerschlag",
@@ -5738,6 +5767,10 @@
 "name": "Wirbelwindschlag",
 "effect": "Wähle bis zu 2 Helden, die dein Gegner kontrolliert. Füge diesen Helden und allen Kreaturen in ihren Unterstützungszonen Schaden in Höhe des Angriffswerts des Angreifers zu."
 },
+"White Dragoneer": {
+"name": "Weißer Dragoneer",
+"effect": "Du darfst eine \"Dragonegg\"-Kreatur, die du kontrollierst, opfern, um diese Kreatur als zusätzliche Aktion zu beschwören. Wenn diese Kreatur beschworen wird, darfst du eine \"Dragonegg\"-Kreatur aus deinem Deck offen deiner Hand hinzufügen, außer einer Kopie derjenigen, die du geopfert hast. Wird diese Kreatur geopfert, um eine \"Drago\"-Kreatur zu beschwören, ziehe eine Karte."
+},
 "White Sacrificial Bull": {
 "name": "Weißer Opferstier",
 "effect": "Solange diese Kreatur auf dem Spielfeld bleibt, gilt sie auch als Held (hat aber keine Fähigkeiten oder Unterstützungszonen)."
@@ -5848,6 +5881,7 @@
 "Puppets": "Puppen",
 "Race Boats": "Rennboote",
 "Rebelliokai": "Rebelliokai",
+"Salt": "Salz",
 "Skeletons": "Skelette",
 "Slimes": "Schleime",
 "Slippery": "Glitschig",
@@ -6091,6 +6125,7 @@
 "Future Tech Drone": "w",
 "Future Tech Gunslinger Riffel": "w",
 "Future Tech Mech": "m",
+"Future Tech Mecha Pilot Heinz": "m",
 "Gabby, the Boarding Broad": "w",
 "Gabby, the Pirate Zombie": "w",
 "Gangster Angel": "m",
@@ -6336,6 +6371,10 @@
 "Sabrina, the Psychic Witch": "w",
 "Sacred Cattle": "n",
 "Saint Nicolas": "m",
+"Salt Grappler": "m",
+"Salt Ray": "m",
+"Salt Shark": "m",
+"Salt Worm": "m",
 "Sandy Blob": "m",
 "Santa Klaus": "m",
 "Sarcophagus of Sealed Magic": "m",
@@ -6495,6 +6534,7 @@
 "Wavilion": "m",
 "Weapon Collecting Wight": "m",
 "Wendy, the Shy Girl": "n",
+"White Dragoneer": "m",
 "White Sacrificial Bull": "m",
 "Wildur, the Shining Coolness": "w",
 "Willy, the Valiant Leprechaun": "m",

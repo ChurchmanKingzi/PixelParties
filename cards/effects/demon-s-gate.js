@@ -87,7 +87,7 @@ function untertypErlaubt(cd, script) {
  *  Demon's Gate would unlock Spells the player couldn't legally cast
  *  even with the schools met.
  */
-function eligibleHandIndices(engine, ps, pi, vorrat = false) {
+function eligibleHandIndices(engine, ps, pi, vorrat = false, wirker = null) {
   const cardDB = engine._getCardDB();
   const out = [];
   // ★ 12.11. (Vorgabe: Effekte, die Karten aus der Hand BENUTZEN, greifen auch auf Crestinas Extra-Hand zu): `vorrat` = dieselbe Pruefung fuer die Plaetze in Crestinas Vorrat.
@@ -116,6 +116,9 @@ function eligibleHandIndices(engine, ps, pi, vorrat = false) {
       catch { ok = false; }
       if (!ok) continue;
     }
+    // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): nur Schule/Stufe ersetzt das Tor — Einmal pro Spiel (Divine Gift), Namenssperren (Divine Gift of Creation), Thalia, Friendship,
+    // Rioting Village, Silence … und Duigno/Mission („as an additional Action") gelten wie beim Handspiel (`effektGussErlaubt`, Kreatur als Wirker).
+    if (wirker && !engine.effektGussErlaubt(pi, wirker.heroIdx, name, { heroOwner: wirker.feld, kreatur: true, alsZusatzaktion: true })) continue;
     out.push(i);
   }
   return out;
@@ -132,7 +135,8 @@ module.exports = {
     if (!ps) return false;
     // Spielgestalter-Entscheidung 17.11.2026 (G-01): "as an additional Action" ist eine Aktion — unter der Aktionssperre (Overflowing Chalice, Kents Negativ-Gold-Sperre: `areActionsBlocked`) nicht wirkbar.
     if (engine.areActionsBlocked(pi)) return false;
-    return eligibleHandIndices(engine, ps, pi).length > 0 || eligibleHandIndices(engine, ps, pi, true).length > 0;
+    const wirker = ctx.card ? { heroIdx: ctx.card.heroIdx, feld: engine.physicalSide(ctx.card) } : null;
+    return eligibleHandIndices(engine, ps, pi, false, wirker).length > 0 || eligibleHandIndices(engine, ps, pi, true, wirker).length > 0;
   },
 
   async onCreatureEffect(ctx) {
@@ -152,8 +156,8 @@ module.exports = {
     const feld = engine.physicalSide(gateInst);
     const castingHero = gs.players[feld]?.heroes?.[heroIdx] || null;
 
-    const eligibleIdx = eligibleHandIndices(engine, ps, pi);
-    const eligibleVorrat = eligibleHandIndices(engine, ps, pi, true);
+    const eligibleIdx = eligibleHandIndices(engine, ps, pi, false, { heroIdx, feld });
+    const eligibleVorrat = eligibleHandIndices(engine, ps, pi, true, { heroIdx, feld });
     if (eligibleIdx.length === 0 && eligibleVorrat.length === 0) return false;
 
     // ── Step 1: in-hand pick (handPick, not gallery) ──
@@ -282,6 +286,8 @@ module.exports = {
     const sofortVorher = gs._immediateActionContext;
     if ((cd.subtype || '').toLowerCase() === 'attachment') gs._immediateActionContext = true;
 
+    // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Gusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
+    const _ladung = engine.zusatzaktionVorbuchen(pi);
     let castError = null;
     try {
       const script = loadCardEffect(spellName);
@@ -315,6 +321,7 @@ module.exports = {
     // Cancelled prompt or thrown cast → no cost paid, no HOPT burned.
     // Spell stays in hand at its original index (we never spliced it).
     if (cancelled || castError) {
+      engine.zusatzaktionErstatten(_ladung);   // 14.12.2026: die vorgebuchte Mission-Ladung zurück
       engine.sync();
       return false;
     }
@@ -358,6 +365,11 @@ module.exports = {
         engine.legeInStapel(engine.handKartenBesitzerPs(ps, spellName), 'discard', spellName);   // W3/W5a: Stapel des permanenten Besitzers
       }
     }
+
+    // ★ 14.12.2026: der Spell ist ein GESPIELTER Spell als Zusatzaktion (wie Chaorc Friendly Fireballer, W36a): Einmal pro Spiel/Thalia verbraucht, gezaehlt und als Aktion gemeldet.
+    engine.effektGussVerbuchen(pi, spellName);
+    await engine.zaehleAlsArt('spell', { pi, heroIdx, heroOwner: feld, name: spellName, karte: true });
+    await engine.meldeGussAlsAktion(pi, heroIdx, spellName, { ...(feld !== pi ? { heroOwner: feld } : {}), ladung: _ladung });
 
     engine.log('demons_gate_cast', {
       player: ps.username, spell: spellName, school,

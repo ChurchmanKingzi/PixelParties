@@ -201,7 +201,7 @@ After the first collapse the administration wants calm voices, and his is the ca
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("cas", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (62):
+- Quellen (65):
   - +2 `meet_cas` (Tag 1, „Cas kommentiert das Heck“) „Joined the broadcast“ [wenn nicht met_cas › Option „"Who's winning?"“]
   - +1 `meet_cas` (Tag 1, „Cas kommentiert das Heck“) „Asked the obvious thing“ [wenn nicht met_cas › Option „"Is that microphone plugged into anything?"“]
   - +2 `meet_cas` (Tag 1, „Cas kommentiert das Heck“) „Gave him the real story“ [wenn nicht met_cas › Option „"One season in the city, last spring. It ended by …]
@@ -226,6 +226,9 @@ After the first collapse the administration wants calm voices, and his is the ca
   - +1 `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“) „Liked the quiet half“ [wenn F(s, "umb_lore_attended") › Option „"Both halves sounded good."“]
   - +1 `ff_talks` (Tag 12, „Gespräche an der Cove“) „Co-commentated with good timing“ [wenn nicht !!ff_t_cas › Option „Co-commentate with him.“]
   - -1 `ff_talks` (Tag 12, „Gespräche an der Cove“) „Asked if he ever switches off“ [wenn nicht !!ff_t_cas › Option „"Do you ever switch off?"“]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 Freetime cas „Listened to the replay he had booked“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
   - -2 Freetime cas „Did an impression of his voice“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime cas „Asked about his roommate“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]

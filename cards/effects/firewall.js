@@ -26,7 +26,7 @@
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
-const { hasCardType, isAttackSpellOrCreatureSource, istUngelegteCreatureSurprise } = require('./_hooks');
+const { hasCardType, isAttackSpellOrCreatureSource, istUngelegteCreatureSurprise, resolveAttacker } = require('./_hooks');
 
 const CARD_NAME = 'Firewall';
 const DAMAGE    = 100;
@@ -92,23 +92,15 @@ module.exports = {
   surpriseTrigger: (gs, ownerIdx, heroIdx, sourceInfo, engine) => {
     if (sourceInfo.owner < 0 || sourceInfo.heroIdx < 0) return false;
 
-    const srcInst = sourceInfo.cardInstance;
-
     // v665/666 (Als Befund 30.8.): „hit by an Attack, Spell or Creature
     // effect" — Quellenart selbst pruefen, das Engine-Fenster oeffnet
     // fuer jede Zielwahl (Molindas Heldeneffekt). Gemeinsamer Helfer.
     if (!isAttackSpellOrCreatureSource(engine, sourceInfo)) return false;
     if (istUngelegteCreatureSurprise(engine, sourceInfo)) return false;   // W46a: Creature-Surprise noch nicht auf dem Brett: kein Angreifer da (nicht ersatzweise ihr Träger-Held)
 
-    if (srcInst?.zone === 'support') {
-      // Creature attacker — alive?
-      const cd = engine._getCardDB()[srcInst.name];
-      const hp = srcInst.counters?.currentHp ?? cd?.hp ?? 1;
-      return hp > 0;
-    }
-    // Hero attacker — alive?
-    const attacker = gs.players[sourceInfo.owner]?.heroes?.[sourceInfo.heroIdx];
-    return attacker && attacker.hp > 0;
+    // Befund 14.12.2026: „Deal 100 damage to the attacker and Burn it" braucht den Angreifer auf dem Brett — eine Creature im Abgang
+    // (Todeseffekt von Flaming Dragonegg) oder schon abgelegt ist keiner, und ihr Träger-Held springt nicht ein (`resolveAttacker`).
+    return !!resolveAttacker(engine, sourceInfo);
   },
 
   onSurpriseActivate: async (ctx, sourceInfo) => {
@@ -190,10 +182,12 @@ module.exports = {
       return null; // No effect negation in telekinesis mode.
     }
 
-    const srcInst = sourceInfo.cardInstance;
-    const isCreatureSource = srcInst?.zone === 'support';
+    // Angreifer zentral auflösen (`resolveAttacker`): die LEBENDE angreifende Creature oder der handelnde Held; fort → nichts zu treffen.
+    const angreifer = resolveAttacker(engine, sourceInfo);
+    if (!angreifer) return null;
+    const srcInst = angreifer.kreatur || null;
 
-    if (isCreatureSource) {
+    if (srcInst) {
       // ── Creature attacker ──
       const creatureCd = cardDB[srcInst.name];
       const creatureMaxHp = creatureCd?.hp || 0;

@@ -34,7 +34,7 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
 - *Wenn Rowan ihn wirklich einmal festhält (Gürtel, `umb_ed_belt`):* „You grabbed my BELT. Like Tavita! Like the ARENA!“ A pause, quieter. „Thanks, though. Actually.“
 
 ## Geheimnisse
-- **Cody (`ed_secret`):** Bruder, Rodeoreiter, mit neunzehn auf einer County Fair von einem Bullen erdrückt, Ed war dreizehn. Wer es weiß: die Familie, vielleicht Leute von daheim. Auf der Insel niemand. Herauskommen: Bibel e3, nach Tag 27, Trusted, wenn er den Hut abnimmt. In Akt 1 kein Wort über Tod, Unfall oder Rodeo-Unglück.
+- **Cody (`ed_secret`):** Bruder, Rodeoreiter, mit neunzehn auf einer County Fair von einem Bullen erdrückt, Ed war dreizehn. Wer es weiß: die Familie, vielleicht Leute von daheim. Auf der Insel niemand. Herauskommen: Bibel e3, nach Tag 27, Trusted, wenn er den Hut abnimmt. In Akt 1 kein Wort über Tod, Unfall oder Rodeo-Unglück. **Akt 2, Quest „The Last Red Cross“:** Nach dem dritten Haken sagt Ed „my brother“; an der Kante der Gull Stacks erzählt er Rowan von Cody und dem Bullen (`ed_x_q_cody`, `ed_x_q_never_scared`). Der Hut bleibt dabei auf; Name im Hut und Versprechen bleiben für e3 (OPEN O-197).
 - **Der Hut (`ed_1`, `ed_8`, `ed_x_would_chase_hat`):** In Akt 1 darf Rowan wissen, dass der Hut dem älteren Bruder gehörte (meet_ed, möglich). Das ist der äußerste Rand. Ed antwortet darauf kurz und lenkt sofort um. Warum er ihn nie absetzt, wird nicht erklärt.
 - **Die Angst (`ed_fear`):** Ein Telefon, das mit schlechten Nachrichten klingelt, und der sein, der zurückbleibt. In Akt 1 nur an der Oberfläche: Er hasst es, zurückgelassen zu werden (`ed_dislike_1`, tod). Telefone oder Anrufe von daheim gehören nicht in Akt-1-Szenen mit Ed.
 - **Gast-Bezug:** `ed_6` (Knall verschlafen) und alles ab Tag 27 bleiben unberührt. Ed darf in Akt 1 nicht hervorgehoben, geschützt oder betrauert werden (RULES 9). Rettungen durch Rowan bleiben Alltag (Gürtel, Seil), keine Vorzeichen.
@@ -71,9 +71,13 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
 - `ed_x_forbidden_list` / `ed_x_forbidden_map` / `ed_2` → **weiß er:** Ed zeigt neue Kreuze und Haken; Rowan kann einen Ort vorschlagen („Put the rope swing on it“). **Weiß er nicht:** Ed erwähnt „a LIST“ (bestehend).
 - `ed_x_hears_actually` → **weiß er:** In späteren Szenen reicht ein Satz von Rowan („That bit's actually dangerous.“), und Ed bleibt stehen. Das ist Rowans Sonderrecht. **Weiß er nicht:** Ed hört auf niemanden außer Inya und Silas.
 - `ed_x_expedition_two` / `umb_ed_belt` / `umb_ed_ledge` / `umb_ed_steered` / `umb_ed_silas` → je nach Ausgang: Ed erzählt die Zaun-Geschichte stolz (Gürtel), schwärmt vom Wasserfall-Sims (steered) oder erzählt, wie Silas ihn herausholte. Jede Fassung nur einmal.
+- `ed_x_q_cody` / `ed_x_q_never_scared` (Akt 2) → **weiß er:** Ed muss Cody nicht mehr erklären; ein Blick auf die Krempe reicht, und Ed nickt. Er sagt „Cody“ jetzt, aber nicht oft. **Weiß er nicht:** wie bisher, kein Wort über den Bruder außer `ed_8`.
+- `ed_x_q_scared` / `ed_x_q_knife` → **weiß er:** Ed sagt, wenn er Angst hat („Scared. Going anyway.“), und Rowan hat Codys Messer; „Dare ya“ ist ab jetzt ein Satz zwischen den beiden. **Weiß er nicht:** kein Echo.
+- `ed_x_q_line` (verlorenes Duell an der Kante) → **weiß er:** Rowan wettet nie wieder um etwas, das Ed gehört; Ed erinnert sich daran, ohne es zu sagen. **Weiß er nicht:** kein Echo.
 - `ed_x_slept_through_tod` → **weiß er:** Rowan kann ihn zum nächsten Abend wecken (`Next time I'll knock` gesetzt). **Weiß er nicht:** keine Erwähnung. Das Motiv „verschlafen“ nicht weiter ausbauen; es reimt auf `ed_6` (Tag 26) und wäre ein Vorzeichen.
 
 ## Kontinuität
+- **Quest „The Last Red Cross“ (eigene, Akt 2, Tag 28–75):** Die Karte über der Koje (Bungalow 5, `commons__4`, blaues Bett) hat vier Kreuze ohne Haken: THE BELL UNDER THE SEA? (Hob; die Margaret auf dem Point), STILL WARM? (Tomi, Wette fünf Coins; die zweite warme Stelle der Black Flow, „TOMI OWES ME 5“), THE ORGAN? (Mr. Grieve; hinten in der Singing Cave) und das Kreuz an den Gull Stacks ohne Wort (der „Gull Chimney“ unter einem alten Eisenring). Rowans Regel: ein richtiges Seil (Hob, vierzig Yards) und ein Erste-Hilfe-Set (Dr. Aydın), jedes Mal. Ed hatte elf Fuß Seil und einen Affenfaust-Knoten. An der Kante erzählt er von Cody; gewinnt Rowan das Duell (oder kommt er ein zweites Mal), klettert Ed gesichert hinunter, „I'M SCARED“, und tut es trotzdem; oben gibt er Rowan Codys Taschenmesser („Dare ya.“, Gegenstand „Cody's Pocketknife“) und schneidet vorher den alten Seilstummel vom Ring. Verliert Rowan, folgt die leise Szene auf der Koje („You made Cody a card game.“); bis zur Entschuldigung sitzt Ed nachmittags und abends auf seinem Bett, still und höflich (`q_ed_cold`, OPEN O-203), danach „Ask me again. Not with cards.“ Der Hut bleibt auch dabei auf (er schiebt ihn nur zurück).
 - **Quest „The Evidence“ (Nathan):** Hat seine beste Karte gegen Brants Messingkette getauscht (grüner Hals); die Karte lag vier Tage später auf seinem Kissen (`ed_x_chain_trade`; Rowan lernt dabei `tobias_6`, nie, dass es Tobias war).
 - **Nicht wiederholen:**
   - Vorstellung „ED VENTURE! Five! Lazy V Ranch“ (supper_call)
@@ -126,7 +130,7 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · CP · commons B5 · Deck „Monkee Rodeo (Monkees)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (31)
+### Auftritte in erzählten Szenen (35)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 8 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_opponents` (spine/optional, 8 Zeilen) — Zwischen Runde 1 und 2 stehen die fertigen Spielerinnen und Spieler vor und in den Domes. Rowan spricht mit Rox, Rana, Tomi, Hedda, Inya, Ed und anderen; Natha…
@@ -141,6 +145,10 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
 - Tag 13–25 08:00 · `q_nathan_leads` (side/optional, 5 Zeilen) — Solange der Fall offen ist, kann Rowan acht Leute fragen, jeweils als Gesprächsoption bei der Figur, wo immer sie gerade steht. Wer leise und mit Respekt fragt…
 - Tag 16–18 07:00 · `umb_ed_two_ask` (main/skippable, 5 Zeilen) — Ed stürmt morgens die Stufen von Bungalow 7 hinauf: Expedition Nummer zwei geht nach Umbra House, bei Tageslicht, um drei hinter der Sternwarte, „We just LOOK“…
 - Tag 16–18 14:30 · `umb_ed_two` (main/skippable, 9 Zeilen) — Ed (mit geborgtem Seil), Tomi (neutral, aber mit Wettbuch) und Trixie (mit Einmachglas) ziehen mit Rowan bei Tag zu Umbra House. Ed findet die mit Gartendraht …
+- Tag 28–120 13:00 · `q_ed_hunt` (side/skippable, 79 Zeilen) — Rowan holt Hinweise bei denen, von denen Ed die Kreuze hat (Hob, Tomi, Mr. Grieve), sagt Ed den Ort an und trifft ihn dort an einem Nachmittag. Mit Seil und Se…
+- Tag 28–75 14:00 · `q_ed_start` (side/skippable, 17 Zeilen) — Am Nachmittag sitzt Ed in der Driftwood Cove auf einem Treibholzstamm und klettert auf nichts: Er hat die Karte von der Wand über seiner Koje genommen und scha…
+- Tag 31–140 13:00 · `q_ed_edge` (side/skippable, 38 Zeilen) — Hinter dem Schild DANGER · UNFENCED CLIFF EDGE sitzt ein alter Eisenring im Fels, darunter spaltet sich die Klippe zu einem Kamin bis zum Sims der Möwen. Ed ma…
+- Tag 31–140 16:00 · `q_ed_rift` (side/skippable, 19 Zeilen) — Hat Rowan das Duell an der Kante verloren, sitzt Ed am selben Abend auf seiner Koje, die Stiefel noch an, wie er gesagt hat. Er springt nicht auf, ruft Rowans …
 - Kurzauftritte (1–2 Zeilen): `ferry_docks`, `pl_r1_watch`, `supper_call`, `day2_morning`, `day2_walk`, `or_tour_commons_talks`, `bf_3`, `umb_rollcall`, `bf_4`, `bf_5`, `bf_dance`, `nm_far_end`, `umb_wrist`, `umb_lore_hint`, `umb_lore10_bell`, `cup_r2`, `umb_ghost_watch`, `umb_last_evening`
 
 ### Kennenlernen (`met_ed`)
@@ -148,7 +156,7 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Ed Venture **nie wieder vor**.
 - Möglich auch in: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), Freetime ed
 
-### Was Rowan über Ed Venture erfahren kann (65 Fakten)
+### Was Rowan über Ed Venture erfahren kann (72 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -172,10 +180,13 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `ed_x_lucky_card` [history] He kept a folded Smug Coin card in his hat band as a lucky charm from the day he left home. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [über ferry_ed › wenn met_ed › Option „"Sure, let's play. On a bench, with both …]
 - `ed_x_map_colours` [hobby] On his hand-drawn island map red marks a fence, blue a place he has been, and purple a place he was told not to go, and went; one red mark on the ridge still has no blue. — *möglich*: `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“) [Option „Ask Ed about the map.“]
 - `ed_x_never_away` [history] Before the island he had never spent a night out of earshot of a cow. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht isle_ed_done]
+- `ed_x_q_brother` [family] He has an older brother called Cody, who 'would have gone down' the chimney at the Gull Stacks on the first day. — *möglich*: `q_ed_hunt` (Tag 28–120, „The Last Red Cross II – Drei Fragezeichen“) [wenn nicht COUNT3(s) < 3]
+- `ed_x_q_cody` [history, tief] His older brother Cody went first at everything and never got hurt, until a bull fell on him at a county fair. Cody was nineteen; Ed was thirteen and holding his jacket. — *möglich*: `q_ed_edge` (Tag 31–140, „The Last Red Cross III – Der Kamin“) [wenn nicht !!(s.flags || {})[k]]
+- `ed_x_q_four_crosses` [plan] Four crosses on his map had no tick: three places he had only heard of (a bell under the sea, something still warm, an organ), and one at the Gull Stacks he would not talk about. — *möglich*: `q_ed_start` (Tag 28–75, „The Last Red Cross I – Vier Kreuze“)
 - `ed_x_roof_homework` [habit] He does his homework on the roof: he thinks better higher up. — *möglich*: Freetime ed [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Do your own …]
 - `ed_x_wall_of_fame` [history] He has broken a collarbone twice, a wrist, an ankle, a rib and three toes; his mom keeps the casts on a shelf, the 'wall of fame'. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „Ask about the bandage on his left hand.“ › wenn !chat_ed_x]
 - `ed_1` [trait] He never takes off his cowboy hat, including to sleep and, reportedly, to shower. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Does the hat ever come off?"“ › wenn !chat_ed_3]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [über isle_ed › wenn nicht isle_ed_done › wenn CHAL_PRE(s) && !!s.flags["met_" +…]; Freetime ed [wenn nicht !!s.flags[k] › Option „"Go on, then. I'll hold your hat."“]; Freetime ed [wenn nicht !!s.flags[k] › wenn !f(s)]
-- `ed_2` [trait] There is a hand-drawn map over his bunk with red crosses on everything marked DANGER, and ticks on some of them. — *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht isle_tomi_done]; Freetime ed [wenn nicht !!s.flags[k] › wenn !!s.flags[k] › Option „"Or there's no list and s…]
+- `ed_2` [trait] There is a hand-drawn map over his bunk with red crosses on everything marked DANGER, and ticks on some of them. — *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht isle_tomi_done]; System 71-q-ed-map.js; `q_ed_start` (Tag 28–75, „The Last Red Cross I – Vier Kreuze“); Freetime ed [wenn nicht !!s.flags[k] › wenn !!s.flags[k] › Option „"Or there's no list and s…]
 - `ed_3` [trait] He has been to the infirmary more often than anyone else in the year, and knows the nurse's biscuit tin by heart. — **offen**
 - `ed_4` [trait] He cannot hear a warning without wanting to go and look. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `or_umbra` (Tag 2, „Der Blick auf Umbra House am Ende der Quad-Runde“); *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor › wenn met_ed]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Join the crowd at th…]; Freetime ed [wenn nicht !s.flags["met_" + id] › wenn at(id, s) === k]; Freetime ed [wenn nicht !!s.flags[k] › Option „"Don't."“]; +1
 - `ed_5` [trait] He grew up on a ranch up on the high plains, and broke his first bone falling off a horse at four. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: Freetime ed [wenn nicht !!s.flags[k] › Option „Test the rope first.“]
@@ -184,6 +195,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `ed_8` [trait] The hat was his older brother's. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Does the hat ever come off?"“ › wenn !chat_ed_3]
 - `ed_9` [trait] He signed Guitar No. 6 out of the music room for the Bonfire Mixer and knows three chords, all of them cheerful, which he plays to everything. — *möglich*: `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)
 - `ed_x_hears_actually` [trait] He listens, for once, when somebody tells him plainly that something is actually dangerous. — *möglich*: Freetime ed [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Yes, Ed. Tha…]
+- `ed_x_q_never_scared` [trait, tief] After Cody died he decided the worst thing had already happened and nothing else could, so for five years he was never properly frightened of anything. — *möglich*: `q_ed_edge` (Tag 31–140, „The Last Red Cross III – Der Kamin“) [wenn nicht !!(s.flags || {})[k]]
 - `ed_x_scared_christmas` [trait] He says the scared feeling in his stomach just feels like Christmas to him. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „Ask whether the crater is where he's headed first.“ › wenn !chat_ed_2 ›…]
 - `ed_x_would_chase_hat` [trait, tief] If the wind took the hat he would go after it, into the sea or anywhere; it is the one thing he says without a grin. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Does the hat ever come off?"“ › wenn !chat_ed_3 › Option „Ask what hap…]
 - `ed_x_arena_ledge` [event] On the orientation tour he climbed onto the ledge under the Great Arena banners to see the sea; Tavita lifted him down by the belt. — **sicher**: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
@@ -195,9 +207,12 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `ed_x_placement` [event] He went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime ed [wenn nicht !!s.flags[k]]
 - `ed_x_placement_r1` [event] He lost to Tobias in his first placement game. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_ed_seen › Option „"How did your game go?"“]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_tobias_seen › Option „"How did your first go?"“]
 - `ed_x_placement_r2` [event] He won his second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) !== "sammy"]
+- `ed_x_q_knife` [event] His bone-handled pocketknife was Cody's, given to him at eight with 'Dare ya to keep it sharp.' He cut the old rope off the ring at the Gull Stacks with it and gave it to you: 'Dare ya.' — *möglich*: `q_ed_edge` (Tag 31–140, „The Last Red Cross III – Der Kamin“) [wenn nicht !!(s.flags || {})[k] › wenn nicht ROCK(s) !== "won"]; `q_ed_edge` (Tag 31–140, „The Last Red Cross III – Der Kamin“) [wenn !!(s.flags || {})[k]]
+- `ed_x_q_scared` [event] At the Gull Stacks he climbed down the chimney on your rope, properly frightened for the first time in five years, and did it anyway. 'It was AWFUL. I'd do it again.' — *möglich*: `q_ed_edge` (Tag 31–140, „The Last Red Cross III – Der Kamin“) [wenn nicht !!(s.flags || {})[k] › wenn nicht ROCK(s) !== "won"]; `q_ed_edge` (Tag 31–140, „The Last Red Cross III – Der Kamin“) [wenn !!(s.flags || {})[k]]
 - `ed_x_slept_through_tod` [event] He slept through Fiona's Truth or Dare night, asleep at nine, and is wounded that nobody woke him. — *möglich*: Freetime ed [wenn nicht !!s.flags[k]]
 - `ed_x_came_for_volcano` [opinion] He says he would have come to Caldera Key for the word alone, because caldera means volcano. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed › Option „"Your secret's safe. What is a ranch hand doing at …]
 - `ed_x_fence_means` [opinion] To him a fence means there is something on the other side worth having. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed › Option „"A hole you can walk down into. Are they going to l…]
+- `ed_x_q_line` [opinion] Nobody dares him about Cody: not his parents, not his friends. He did not know the line was there until you were standing on it. — *möglich*: `q_ed_rift` (Tag 31–140, „The Last Red Cross IV – Die Grenze“)
 - `ed_x_rules_maps` [opinion] To him a rule is just a map somebody else drew: it shows him where to go. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „Ask whether the crater is where he's headed first.“ › wenn !chat_ed_2 ›…]
 - `ed_want` [want, tief] To see everything, especially the parts with a fence round them. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed › Option „"Ed. You're on the rail again."“]; Freetime ed [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › wenn d.indexOf(s.day)…]
 - `ed_x_wants_to_know_everyone` [want] He has never seen so many people his own age in one place and wants to know every one of them. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Lazy V Ranch. What's it like up there?"“ › wenn !chat_ed_1]
@@ -252,7 +267,7 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("ed", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (68):
+- Quellen (83):
   - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Worried about him“ [wenn nicht met_ed › Option „"I can see it. Would you mind coming back over the …]
   - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Asked a practical question“ [wenn nicht met_ed › Option „"That's a very long drop. Does that hand ever get t…]
   - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Argued about fences“ [wenn nicht met_ed › Option „"A hole you can walk down into. Are they going to l…]
@@ -285,6 +300,21 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
   - +1 `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) „Asked like it was an adventure“ [Option „"Nathan says you went red. Is it dangerous?"“]
   - +1 `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) „Signed up for Expedition Number Two“ [Option „"I'm in."“]
   - +1 `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) „Found him a better expedition“ [Option „"Forget the fence. I know a ledge over a waterfall."“ › wenn !!(s.flags…]
+  - +2 `q_ed_start` (Tag 28–75, „The Last Red Cross I – Vier Kreuze“) „Came in on the last crosses“ [Option „"I'm in. My rule too: a proper rope and a first-aid kit. Every time."“]
+  - +1 `q_ed_start` (Tag 28–75, „The Last Red Cross I – Vier Kreuze“) „Came in on the last crosses“ [Option „"Only if we take a rope and a first-aid kit."“]
+  - +1 `q_ed_hunt` (Tag 28–120, „The Last Red Cross II – Drei Fragezeichen“) „Worked out where a cross was“
+  - +2 `q_ed_hunt` (Tag 28–120, „The Last Red Cross II – Drei Fragezeichen“) „Found the bell under the sea“
+  - +2 `q_ed_hunt` (Tag 28–120, „The Last Red Cross II – Drei Fragezeichen“) „Found the rock that's still warm“
+  - +2 `q_ed_hunt` (Tag 28–120, „The Last Red Cross II – Drei Fragezeichen“) „Heard the organ“
+  - +5 `q_ed_edge` (Tag 31–140, „The Last Red Cross III – Der Kamin“) „Held the rope at the Gull Chimney“ [wenn nicht !!(s.flags || {})[k] › wenn nicht ROCK(s) !== "won"]
+  - -3 `q_ed_edge` (Tag 31–140, „The Last Red Cross III – Der Kamin“) „Dared me about Cody“ [wenn nicht !!(s.flags || {})[k] › wenn ROCK(s) !== "won"]
+  - +5 `q_ed_edge` (Tag 31–140, „The Last Red Cross III – Der Kamin“) „Held the rope at the Gull Chimney“ [wenn !!(s.flags || {})[k]]
+  - +2 `q_ed_rift` (Tag 31–140, „The Last Red Cross IV – Die Grenze“) „Apologized properly“ [Option „"I shouldn't have made it a game. It wasn't mine to bet."“]
+  - +1 `q_ed_rift` (Tag 31–140, „The Last Red Cross IV – Die Grenze“) „Apologized“ [Option „"I'm sorry. I was trying to help, but I did it wrong."“]
+  - +1 `q_ed_rift` (Tag 31–140, „The Last Red Cross IV – Die Grenze“) „Asked what I wanted“ [Option „"Only if you want to. Not for the map."“]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - -1 Freetime ed „Wanted to fence off the swing“ [wenn nicht !!s.flags[k] › Option „"Don't."“ › Option „"Next time we ask Mama to…]
   - +1 Freetime ed „Egged me on“ [wenn nicht !!s.flags[k] › Option „"Go on, then. I'll hold your hat."“]
   - -2 Freetime ed „Touched the hat“ [wenn nicht !!s.flags[k] › Option „Reach up and take his hat, so it doesn't get …]
@@ -308,19 +338,7 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
   - +1 Freetime ed „Let me look“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"You can look…]
   - -1 Freetime ed „Said the homework was easy“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Nine times? …]
   - -1 Freetime ed „Tried to sit me down for a talk“ [wenn nicht !!s.flags[k] › Option „"Slow down on the hot dogs."“ › wenn f.every(…]
-  - +1 Freetime ed „Asked if I was scared“ [wenn nicht !!s.flags[k] › Option „"Did the story scare you?"“ › wenn f.some(g =…]
-  - -1 Freetime ed „Said I should lock the door“ [wenn nicht !!s.flags[k] › Option „"Did the story scare you?"“ › wenn f.some(g =…]
-  - -1 Freetime ed „Wasn't coming to town“ [wenn nicht !!s.flags[k] › Option „"Going to town?"“ › wenn !f(s) › Option „"Mig…]
-  - -1 Freetime ed „Suggested a safety talk“ [wenn nicht !!s.flags[k] › Option „"What do you even need rope for?"“ › Option „…]
-  - +1 Freetime ed „Offered to come along“ [wenn nicht !!s.flags[k] › Option „"Want company at the market?"“ › wenn f.every…]
-  - +1 Freetime ed „Told me straight“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Yes, Ed. Tha…]
-  - -1 Freetime ed „Wanted me to sit still all afternoon“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Yes, Ed. Tha…]
-  - +2 Freetime ed „Signed up for the expedition“ [wenn nicht !!s.flags[k] › Option „"I'll come."“ › wenn !f(s)]
-  - -1 Freetime ed „Sneered at the expedition“ [wenn nicht !!s.flags[k] › Option „"Who wants to get soaked by a hole in a rock?…]
-  - -1 Freetime ed „Wanted to scout without me“ [wenn nicht !!s.flags[k] › Option „"Is it dangerous?"“ › wenn !f(s) › Option „"I…]
-  - +1 Freetime ed „Wants to come next time“ [wenn nicht !!s.flags[k] › Option „"Count me in for Number Two."“ › wenn s.day >…]
-  - -2 Freetime ed „Left me behind on purpose“ [wenn nicht !!s.flags[k] › Option „"We left you asleep on purpose. You'd have be…]
-  - +1 Freetime ed „Promised to knock“ [wenn nicht !!s.flags[k] › Option „"Next time I'll knock."“]
+  - … und 13 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -382,6 +400,9 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
 - `fw_ed_steer` ← Freetime ed → Logik in 93-talk-g2.js
 - `fw_ed_two_no` ← Freetime ed → Logik in 93-talk-g2.js
 - `pl_ed_bird` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) → nirgends gelesen
+- `q_ed_cody_asked` ← `q_ed_hunt` (Tag 28–120, „The Last Red Cross II – Drei Fragezeichen“) → Logik in 71-q-ed.js
+- `q_ed_second` ← `q_ed_rift` (Tag 31–140, „The Last Red Cross IV – Die Grenze“) → `q_ed_edge` (Tag 31–140, „The Last Red Cross III – Der Kamin“)
+- `q_ed_sorry` ← `q_ed_rift` (Tag 31–140, „The Last Red Cross IV – Die Grenze“) → `q_ed_rift` (Tag 31–140, „The Last Red Cross IV – Die Grenze“), Logik in 71-q-ed.js
 - `rel_ed_viktor` ← `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) → nirgends gelesen
 - `t8_gus_ed` ← System 94-town-d.js → nirgends gelesen
 - `umb_ed_belt` ← `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) → Logik in 93-talk-g2.js

@@ -199,7 +199,7 @@ Her route is gentle and odd: she asks him to pose, forgets he is there, and then
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("eloise", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (63):
+- Quellen (66):
   - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Stood still for her“ [wenn nicht met_eloise › Option „Stand still.“]
   - +1 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Stayed anyway“ [wenn nicht met_eloise › Option „"How long do you need? I'm not good at being lo…]
   - +3 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Said what it felt like“ [wenn nicht met_eloise › Option „"That's how the stairs felt. Everyone a color, …]
@@ -223,6 +223,9 @@ Her route is gentle and odd: she asks him to pose, forgets he is there, and then
   - +2 `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) „Came and stood, as promised“ [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the foot of th…]
   - +1 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Didn't hurry her“ [über isle_eloise › wenn nicht isle_eloise_done › wenn CHAL_PRE(s) && !!s.flags[…]
   - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Didn't hurry her“ [über isle_eloise › wenn nicht isle_eloise_done › wenn CHAL_PRE(s) && !!s.flags[…]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +2 Freetime eloise „Found her when she had wandered off“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime eloise „Asked about the color“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime eloise „Asked why the pools“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]

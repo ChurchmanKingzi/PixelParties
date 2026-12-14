@@ -52,7 +52,10 @@ function gegnerHatMehr(engine, pi) {
 /** Wurde in diesem Zug schon eine andere Aktion gespielt? */
 function aktionSchonVerbraucht(engine, pi) {
   const ps = engine.gs.players[pi];
-  return (ps?.heroesActedThisTurn?.length || 0) > 0 || (ps?._actionsPlayedThisPhase || 0) > 0;
+  // ★ Spielgestalter 14.12.2026: gezählt wird JEDE Aktion, auch freie/zusätzliche (Aktionsfolge der Action Phase, `_actionsPlayedThisTurn` für den ganzen Zug) —
+  // vorher übersah die Prüfung Sofort-/Zusatzaktionen, die weder einen Helden als „gehandelt" stempeln noch den Phasenzähler erhöhen.
+  return (ps?.heroesActedThisTurn?.length || 0) > 0 || (ps?._actionsPlayedThisPhase || 0) > 0
+    || (ps?._actionsPlayedThisTurn || 0) > 0 || (engine.aktionsfolge?.(pi)?.length || 0) > 0;
 }
 
 module.exports = {

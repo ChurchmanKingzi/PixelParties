@@ -166,11 +166,14 @@ async function _processGrantPostAction(ctx) {
   const gs = engine.gs;
   const ps = gs.players[ctx.cardOwner];
   if (!ps) return;
-  const actionsPlayed = ps._actionsPlayedThisPhase || 0;
+  // ★ Spielgestalter 14.12.2026 („second Action"): gezählt wird die Aktionsfolge der Action Phase (`engine.zweiteAktionOffen` /
+  // `zweiteAktionVerbraucht`) — offen nur nach genau der bezahlten Hauptaktion; war die erste oder zweite Aktion frei, ist der Platz verschwendet.
+  if (gs.currentPhase !== 3) return;   // PHASES.ACTION
+  const offen = engine.zweiteAktionOffen(ctx.cardOwner);
 
-  // Action 2+ resolved with grant unconsumed — another provider was
-  // used. Fizzle (mirror of the shared late-fizzle branch).
-  if (actionsPlayed >= 2 && inst.counters?.additionalActionAvail) {
+  // Second-action slot gone (used by another provider or wasted on a free
+  // action) with grant unconsumed — fizzle (mirror of the shared branch).
+  if (!offen && engine.zweiteAktionVerbraucht(ctx.cardOwner) && inst.counters?.additionalActionAvail) {
     engine.expireAdditionalAction(inst);
     _recomputeOnSteroidsFlag(engine, ctx.cardOwner);
     engine.log('giga_steroids_fizzle', {
@@ -183,7 +186,7 @@ async function _processGrantPostAction(ctx) {
   // Action 1 resolved + grant alive: park the player in Action Phase
   // (canonical), but ONLY if there's something to spend the bonus
   // on. Otherwise fizzle so the engine's auto-advance fires.
-  if (actionsPlayed === 1 && inst.counters?.additionalActionAvail) {
+  if (offen && inst.counters?.additionalActionAvail) {
     if (_hasAnyActionCostEffectAvailable(engine, ctx.cardOwner)) {
       gs._preventPhaseAdvance = true;
       return;
@@ -280,7 +283,7 @@ module.exports = {
     // blocked this is effectively a no-op on the normal Main-Phase-1
     // setup path (`_actionsPlayedThisPhase` is 0 there), but it's
     // kept as a cheap safety net.
-    if ((ps._actionsPlayedThisPhase || 0) === 1) {
+    if (engine.zweiteAktionOffen(pi)) {   // 14.12.2026: Aktionsfolge statt Zähler
       gs._preventPhaseAdvance = true;
     }
 
@@ -307,7 +310,8 @@ module.exports = {
      * `onAnyActionResolved` (the universal hook); see
      * `_processGrantPostAction` for the full decision tree.
      */
-    onActionUsed: _processGrantPostAction,
+    // 14.12.2026: nur noch über `onAnyActionResolved` — erst dort steht die Aktion in der Aktionsfolge.
+    onActionUsed: async () => {},
 
     /**
      * Universal action-resolved fizzle path. Fires for EVERY action

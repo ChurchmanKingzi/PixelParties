@@ -289,7 +289,7 @@ She flirts first, fast and physically, enjoys it for its own sake, and is entire
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("sunny", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (138):
+- Quellen (141):
   - +2 `meet_sunny` (Tag 1, „Sunny auf der Reling“) „Took the compliment“ [wenn nicht met_sunny › Option „"Thank you, I think. Nobody has ever complimente…]
   - +1 `meet_sunny` (Tag 1, „Sunny auf der Reling“) „Watched the trick“ [wenn nicht met_sunny › Option „"How did you catch all of those without looking?…]
   - +1 `meet_sunny` (Tag 1, „Sunny auf der Reling“) „Noticed the hair“ [wenn nicht met_sunny › Option „"Your hair is wet. It hasn't rained."“]
@@ -360,7 +360,7 @@ She flirts first, fast and physically, enjoys it for its own sake, and is entire
   - +1 `sunny_swim` (Tag 20–25, „Nachtschwimmen an der Driftwood Cove“) „Kissed me back“ [Option „"Yeah. I'm right."“]
   - +1 `sunny_swim` (Tag 20–25, „Nachtschwimmen an der Driftwood Cove“) „Said what he wanted“ [Option „"Can we just swim tonight?"“]
   - +1 `sunny_dawn` (Tag 21–25, „Pool um sechs: erste Tauchstunde“) „Came straight out“ [Option „"Give me two minutes."“]
-  - … und 68 weitere
+  - … und 71 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

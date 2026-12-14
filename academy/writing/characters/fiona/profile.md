@@ -354,7 +354,7 @@ She likes Dmitri Volkov, the insomniac two doors down: genuinely nocturnal, genu
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("fiona", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (98):
+- Quellen (101):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn $place…]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn $place…]
   - +2 `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) „Sheltered the flame“ [wenn nicht met_fiona › Option „Crouch and cup your hands round the lantern.“]
@@ -424,8 +424,8 @@ She likes Dmitri Volkov, the insomniac two doors down: genuinely nocturnal, genu
   - +1 `fiona_porch_supper` (Tag 18–23, „Abendessen auf der Veranda“) „Liked my roommate“ [Option „"I like her."“]
   - +1 `cup_f8_a` (Tag 20, „Tunnel und Viertelfinale“) „A real match on the stage“ [wenn nicht !f(s) › wenn nicht !f(s) › Sieg]
   - +1 `cup_f8_a` (Tag 20, „Tunnel und Viertelfinale“) „A real match on the stage“ [wenn nicht !f(s) › wenn nicht !f(s) › Niederlage]
-  - -1 System 50l-ladder.js „Turned down their ranked challenge“ [Option „"Not today."“]
-  - … und 28 weitere
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - … und 31 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

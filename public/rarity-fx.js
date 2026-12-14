@@ -1326,7 +1326,7 @@
       pCv, pCx, pIm, top32: new Uint32Array(pIm.data.buffer), sc: [sn(255, 255, 245), sn(255, 226, 120), sn(240, 176, 64)] };
   }
 
-  // ═══════════ Motiv-Masken (public/cardgen/masks.bin, gebaut von scripts/build-masks.js) ═══════════
+  // ═══════════ Motiv-Masken (public/cardgen/masks.bin, gebaut von scripts/grafik/build-masks.js) ═══════════
   let maskIndex = null, maskBuf = null, maskPromise = null;
   function loadMasks() {
     if (maskPromise) return maskPromise;

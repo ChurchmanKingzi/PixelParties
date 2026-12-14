@@ -331,7 +331,7 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
 
 - Start: **14** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("nathan", n)` prüft den Zuwachs ab Start (n = Zielwert − 14).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 14.
-- Quellen (132):
+- Quellen (135):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn $placement_r3 === id › Sieg]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn $placement_r3 === id › Niederlage]
   - +2 `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) „Let him work it out“ [wenn !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › Option „"Nathan. …]
@@ -402,7 +402,7 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
   - +2 `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) „Got me on The Top Deck“
   - +1 `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) „Told me the real thing“ [wenn !!(s.flags || {})[k] › Option „"Don't talk your hand through. Not one card…]
   - +3 `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) „Won them back“ [wenn nicht !!(s.flags || {})[k] › Sieg]
-  - … und 62 weitere
+  - … und 65 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

@@ -113,7 +113,9 @@ module.exports = {
       // („You cannot perform any OTHER additional Actions“) sperren ihn wie jeden Sofort-Guss (`kannSofortWirken`, Chaos Diamond …).
       // Bisher umging VPC diese Sperre ueber `_castSpellImmediately`: unter Mission liefen VPC + Folgezauber + ein weiterer Zauber
       // = 3 Zusatzaktionen statt hoechstens 2.
-      if (engine.additionalActionsLocked(pi) || engine.missionLockActive(pi)) {
+      // ★ Spielgestalter 14.12.2026 (S03-15, „Ja"): unter Mission verbraucht der Folgezauber stattdessen eine Mission-Ladung (`meldeGussAlsAktion` → `zusatzaktionVerbuchen`);
+      // gesperrt ist er nur noch, wenn Mission auch eine normale Zusatzaktion sperren würde (keine Ladung mehr) — oder unter Duigno (`zusatzaktionGesperrt`).
+      if (engine.zusatzaktionGesperrt(pi)) {
         engine.log('victory_phoenix_cannon_followup_locked', { player: ps.username });
         return;
       }
@@ -161,6 +163,13 @@ module.exports = {
         // und Stempel liegen in `_castSpellImmediately`, hier fällt die verbrauchte Karte nur aus dem Angebot.
         const _opg = loadCardEffect(cardName);
         if ((_opg?.oncePerGame || _opg?.oncePerGameKey) && ps._oncePerGameUsed?.has(_opg.oncePerGameKey || cardName)) continue;
+        // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): auch die übrigen Tore des Folgezaubers wie bei jedem Effekt-Guss (ohne Hand/Stufe/Wisdom, die prüft die Schleife oben):
+        // `spellPlayCondition` (Flame Avalanche …), Divine Gift of Creation, Silence/Eraser Beam, Kogarasu „1 Spell per turn", Nasty Prank, Duigno („as an additional Action") …
+        // Wirkt eine KREATUR die Kanone (Demon's Gate), ist sie „the user": ohne die Tore am Helden der Spalte (`kreatur`).
+        const _erlaubt = gs._spellCasterCreature
+          ? engine.effektGussErlaubt(pi, heroIdx, cardName, { heroOwner: _hs, kreatur: true, alsZusatzaktion: true })
+          : engine.kannSofortWirken(pi, heroIdx, cardName, _hs, { alsZusatzaktion: true });
+        if (!_erlaubt) continue;
         seen.add(cardName);
         eligibleSpells.push({ name: cardName, source: 'hand' });
       }

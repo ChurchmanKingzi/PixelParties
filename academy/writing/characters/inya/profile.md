@@ -338,7 +338,7 @@ Arc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who m
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("inya", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (211):
+- Quellen (214):
   - +3 `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) „Wanted a real game“ [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › Option „"I…]
   - +2 `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) „Took the challenge“ [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › Option „"H…]
   - +2 `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) „Offered to speak for her“ [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › Option „"L…]
@@ -409,7 +409,7 @@ Arc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who m
   - +2 `mixer_ask` (Tag 4–5, „Einladung zum Bonfire Mixer“) „Said yes, no easy wins“ [über mixer_ask › wenn R.candidate(s) === id › Option „"It's a date. And I'm not…]
   - +1 `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) „Asked about the first line“ [über lt4_love › wenn ASK(s) === id › Option „"What's the first line say?"“]
   - +1 `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“) „Accepted the rules“ [über lt5_love › wenn ROUTE(s) === id › Option „"What do I get to pick?"“]
-  - … und 141 weitere
+  - … und 144 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

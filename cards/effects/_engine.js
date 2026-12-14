@@ -1679,6 +1679,8 @@ class GameEngine {
       _switchTurnInFlightKey: this._switchTurnInFlightKey ?? null,
       _switchTurnInFlightInfo: this._switchTurnInFlightInfo ?? null,
       _switchTurnInFlight: this._switchTurnInFlight || false,
+      // The White Eye: Abgangsbuch (`_rueckkehrBuch`) — eine Vormerkung aus einem Rollout (Hand-Abgang, der nie ankam) darf das echte Spiel nicht täuschen.
+      _rueckkehrBuch: (this._rueckkehrBuch || []).map(e => ({ ...e })),
     };
     // Periodic snapshot-size sample for diagnostics. Once every 200
     // snapshots, JSON-serialize the snap and trail-write its size.
@@ -1837,6 +1839,7 @@ class GameEngine {
     // die Simulation und blockiert den echten als vermeintliches
     // Duplikat.
     this._switchTurnInFlightKey = snap._switchTurnInFlightKey ?? null;
+    this._rueckkehrBuch = Array.isArray(snap._rueckkehrBuch) ? snap._rueckkehrBuch.map(e => ({ ...e })) : [];
     this._switchTurnInFlightInfo = snap._switchTurnInFlightInfo ?? null;
     this._switchTurnInFlight = snap._switchTurnInFlight || false;
     // External refs (room, io, sendGameState, onGameOver, _cpuDriver,
@@ -1915,7 +1918,7 @@ class GameEngine {
   // ─── GEGNER / SPIELERZAHL (N Spieler, Skill Test) ───────────────────
   // Dünne Hüllen um `_opp.js`. Normalspiel: `pi === 0 ? 1 : 0` bit-genau.
   // Statt dieses Idioms nur noch diese Methoden benutzen (Lint:
-  // scripts/check-n-player.js).
+  // scripts/checks/check-n-player.js).
   // Spielstand-Felder des Skill Tests (setzt skilltest/*): `gs.skillTest`
   // (true = Skill-Test-Partie, bis 8 Spieler) und `gs.stFocus[pi]` (der
   // Fokus-Gegner von Spieler pi).
@@ -2681,6 +2684,9 @@ class GameEngine {
         }
         if ((delCount ?? 0) > 0) engine._rarityTake(pi, 'hand', start, delCount);   // Rarity-Identitaet: die entfernte Kopie nimmt ihre Rarity mit
         const result = origSplice.call(this, start, delCount, ...items);
+        // The White Eye (`returnsToHandWhenSentToDiscard`): Hand-Abgang vormerken, Rückkehr in eine Hand austragen (`_rueckkehrBuch`).
+        for (const n of result) engine._rueckkehrBuchen(n);
+        for (const n of items) engine._rueckkehrAustragen(n);
         // Rebase every registered field's map on `ps`.
         for (const [fieldName] of engine._handIndexedFields) {
           if (ps[fieldName]) {
@@ -2688,6 +2694,15 @@ class GameEngine {
           }
         }
         return result;
+      },
+    });
+    // The White Eye: kommt eine vorgemerkte Karte per `push` in eine Hand (Diebstahl, Rückholung aus der Ablage …), ist ihr Weg zu Ende.
+    Object.defineProperty(ps.hand, 'push', {
+      configurable: true, writable: true, enumerable: false,
+      value: function(...items) {
+        const r = Array.prototype.push.apply(this, items);
+        if (!engine._rueckkehrEigen && engine._rueckkehrBuch?.length) for (const n of items) engine._rueckkehrAustragen(n);
+        return r;
       },
     });
     Object.defineProperty(ps.hand, '_hasRevealInterceptor', {
@@ -2702,6 +2717,7 @@ class GameEngine {
     }
     const inst = new CardInstance(name, owner, zone, heroIdx, zoneSlot);
     inst.turnPlayed = this.gs.turn || 0;
+    if (zone !== ZONES.HAND && zone !== ZONES.DISCARD && this._rueckkehrBuch?.length) this._rueckkehrAustragen(name);   // The White Eye: aufs Brett gekommen (`_rueckkehrBuch`)
     this._stempleStapelNr(inst);   // Darion: Legereihenfolge im Platz (Namen-Array und Instanzen bleiben so einander zuordenbar)
     this.cardInstances.push(inst);
     // W63c: eine fremde Handkarte (Charme Lv 2, Diebstahl, Geschenk …) betritt das Brett — die Instanz gehoert weiter ihrem BESITZER.
@@ -2873,7 +2889,19 @@ class GameEngine {
 
   /** Remove a CardInstance from tracking. */
   _untrackCard(instanceId) {
+    // The White Eye (Spielgestalter 14.12.2026: „Ist die Karte negiert, ist auch ihr Return-Effekt negiert und sie landet im Discard"):
+    // verlässt eine Vertragskarte (`returnsToHandWhenSentToDiscard`) NEGIERT das Brett, wird sie wie ein Hand-Abgang vorgemerkt — ihr nächster
+    // Push in eine Ablage bleibt liegen (`_rueckkehrBuch`). Ihre Austritts-Haken laufen dann ohnehin nicht (Hook-Filter `isCreatureEffectSuppressed`).
+    const weg = this.cardInstances.find(c => c.id === instanceId);
+    if (weg && !weg._rueckkehrAbgelegt && this._rueckkehrNegiertAmBrett(weg)) this._rueckkehrBuchen(weg.name);
     this.cardInstances = this.cardInstances.filter(c => c.id !== instanceId);
+  }
+
+  /** Vertragskarte (`returnsToHandWhenSentToDiscard`) liegt am Brett und ist negiert — ihr Rückweg auf die Hand ist dann mit negiert. */
+  _rueckkehrNegiertAmBrett(inst) {
+    if (!inst || inst.zone === ZONES.HAND || inst.zone === ZONES.DISCARD || inst.zone === ZONES.DECK || inst.zone === 'deleted') return false;
+    if (!this._hatRueckkehrVertrag(inst.name)) return false;
+    try { return !!this.isCreatureEffectSuppressed(inst, { honorNegStatusImmune: false }) && !inst.faceDown; } catch { return false; }
   }
 
   /**
@@ -3491,6 +3519,9 @@ class GameEngine {
     // ★ Z2 (A03-02): die Aktion ist aufgeloest → Effekt-Immunitaeten DIESER Aufloesung enden, noch vor Zuhoerern und Bleed
     // (deren Schaden ist ein eigener Effekt).
     if (hookName === 'onAnyActionResolved' && !((this.gs?._spellResolutionDepth || 0) > 0)) this.endeEffektImmunitaeten();
+    // ★ Spielgestalter 14.12.2026 („second Action"): die Aktion in die Aktionsfolge der Action Phase eintragen — VOR den Zuhörern, damit die Zweitaktions-Karten
+    // (`_second-action-shared`, Karian, Giga Steroids) den neuen Stand lesen (`zweiteAktionOffen`).
+    if (hookName === 'onAnyActionResolved') this._aktionsfolgeEintragen(hookCtx);
     const result = await this._runHooksImpl(hookName, hookCtx);
     // ★ Jungle Moat: die gefallene Creature bekommt ihren Einsatz-Effekt jetzt (nach ihren Todes-Zuhörern; mit Jungle Wall gesperrt).
     if (hookName === HOOKS.ON_CREATURE_DEATH && hookCtx.creature && !hookCtx._moatGefeuert) {
@@ -3524,7 +3555,9 @@ class GameEngine {
     // ausdruecklich gewaehlten Zusatzaktionen bucht die Maschinerie
     // selbst (`consumeAdditionalAction`); der inhaerente Weg kennt
     // keinen Verbrauch — hier wird er nachgeholt.
-    if (hookName === 'onAnyActionResolved' && hookCtx.isInherent
+    // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): die Spielwege (doPlaySpell, doPlayCreature) buchen die inhärente Ladung jetzt zu BEGINN der Aktion
+    // (`zusatzaktionVorbuchen`) und melden das mit `_missionGebucht` — hier nur noch der Rückfall für einen Weg ohne Vorbuchung.
+    if (hookName === 'onAnyActionResolved' && hookCtx.isInherent && !hookCtx._missionGebucht && !hookCtx.platzieren
         && this.missionLockActive(hookCtx.playerIdx)
         && this.missionChargesLeft(hookCtx.playerIdx) > 0) {
       // `consumeAdditionalAction` bucht die Instanz-Ladung und ruft
@@ -3617,7 +3650,7 @@ class GameEngine {
       // Stempel erst NACH `beforeSummon`, und Karten, die sich dort selbst
       // platzieren, hatten ihre Eintritts-Hooks da laengst gefeuert.
       const _bsf = this._beforeSummonInFlight;
-      if (_bsf) this._pendingTributeSummon = { ..._bsf };
+      if (_bsf) this._tributStempeln(_bsf);
     }
     // Inline heap check every 50 hook invocations (was 500 — tightened
     // after overnight OOMs kept slipping through). setInterval-based
@@ -7875,7 +7908,7 @@ class GameEngine {
     if (!ps || gs.activePlayer !== playerIdx) return false;
     const isActionPhase = gs.currentPhase === 3;
 
-    if (isActionPhase && (ps._bonusMainActions || 0) > 0) return true;
+    if (isActionPhase && this.bonusHauptaktionFrei(playerIdx)) return true;   // Spielgestalter 14.12.2026: nur als zweite Aktion nach der bezahlten Hauptaktion
 
     const helden = (typeof heroIdx === 'number')
       ? [heroIdx]
@@ -16236,8 +16269,8 @@ class GameEngine {
     const jetzt = () => engine.gs.turn;
     const def = (name, fn) => Object.defineProperty(arr, name, { value: fn, enumerable: false, configurable: true, writable: true });
     def('_stempelVerfolgt', true);
-    def('push', function (...items) { stamps().push(...items.map(jetzt)); const r = Array.prototype.push.apply(this, items); engine._geloeschtMeldung(pi, items); return r; });
-    def('unshift', function (...items) { stamps().unshift(...items.map(jetzt)); const r = Array.prototype.unshift.apply(this, items); engine._geloeschtMeldung(pi, items); return r; });
+    def('push', function (...items) { stamps().push(...items.map(jetzt)); const r = Array.prototype.push.apply(this, items); for (const n of items) engine._rueckkehrAustragen(n); engine._geloeschtMeldung(pi, items); return r; });
+    def('unshift', function (...items) { stamps().unshift(...items.map(jetzt)); const r = Array.prototype.unshift.apply(this, items); for (const n of items) engine._rueckkehrAustragen(n); engine._geloeschtMeldung(pi, items); return r; });
     def('pop', function () { engine._rarityTake(pi, 'xp', this.length - 1, 1); stamps().pop(); return Array.prototype.pop.call(this); });
     def('shift', function () { engine._rarityTake(pi, 'xp', 0, 1); stamps().shift(); return Array.prototype.shift.call(this); });
     def('splice', function (...args) {
@@ -16526,8 +16559,116 @@ class GameEngine {
       return rest;
     };
     // ★ W14b (Q150): jede Karte, die WIRKLICH in die Ablage gelangt (nach der Root-Umleitung), wird gemeldet (`_ablageMeldung`).
-    def('push', function (...items) { const rest = filtern(items); const r = Array.prototype.push.apply(this, rest); engine._ablageMeldung(pi, rest); return r; });
-    def('unshift', function (...items) { const rest = filtern(items); const r = Array.prototype.unshift.apply(this, rest); engine._ablageMeldung(pi, rest); return r; });
+    def('push', function (...items) { const rest = filtern(items); const r = Array.prototype.push.apply(this, rest); engine._ablageRueckkehrPruefen(pi, this, rest); engine._ablageMeldung(pi, rest); return r; });
+    def('unshift', function (...items) { const rest = filtern(items); const r = Array.prototype.unshift.apply(this, rest); engine._ablageRueckkehrPruefen(pi, this, rest); engine._ablageMeldung(pi, rest); return r; });
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  „SENT TO YOUR DISCARD PILE … EXCEPT FROM YOUR HAND" (Spielgestalter 14.12.2026, The White Eye:
+  //  „jede Bewegung zum Discard Pile, außer von der Hand, holt White Eye zurück")
+  //
+  //  Skript-Vertrag `returnsToHandWhenSentToDiscard: true`. Zentral an der EINEN Stelle, die jeder Weg in die
+  //  Ablage passiert (`push`/`unshift` des Stapels, `_ablageUmleitungVerfolgen`): landet eine solche Karte in der
+  //  Ablage von `pi`, kommt sie gleich danach (Microtask: der Aufrufer bucht seinen Abgang zu Ende — Instanz,
+  //  Log, Flug) wieder auf die Hand von `pi` (Ablage = Besitzer). Vorab umgeleitete Wege bleiben, wie sie sind
+  //  (sie erreichen den Stapel gar nicht): Brett-Abgang `actionMoveCard` (`_returnToHand` aus `onCardLeaveZone`),
+  //  Schadenstod (`onCreatureWouldBeDiscarded`), Mill (`actionMillCards`). Gelöscht/Forsaken/Root: kein Ablegen.
+  //
+  //  Ausnahme „von der Hand": die Hand hat keinen eigenen Ablage-Weg (Kosten, Zwangsabwurf, Hand-Effekte,
+  //  verpuffte/negierte Ausspielung laufen über `hand.splice`/`takeFromPile` + Stapel-Push, teils mit `await`
+  //  dazwischen). Darum das Abgangsbuch `_rueckkehrBuch`: verlässt eine Vertragskarte die Hand (Splice-Abfang der
+  //  Hand) oder die Ablage (`_takeFromPileCore`), wird sie vorgemerkt; ihr nächster Push in eine Ablage verbraucht
+  //  die Vormerkung und bleibt liegen (Handabwurf; Rücklage nach geplatztem Griff in die Ablage). Kommt sie
+  //  woanders an (Hand, Deck, Gelöscht, Brett: `_trackCard`), wird ausgetragen. Vormerkungen gelten nur im
+  //  laufenden Zug. CPU-Was-wäre-wenn (Push, Bewertung, Pop) bleibt unberührt: der Microtask prüft, ob die Karte
+  //  noch daliegt.
+  // ═══════════════════════════════════════════════════════════════
+
+  _hatRueckkehrVertrag(name) {
+    if (typeof name !== 'string' || !name) return false;
+    try { return !!loadCardEffect(name)?.returnsToHandWhenSentToDiscard; } catch { return false; }
+  }
+
+  /**
+   * Spielgestalter 14.12.2026: „Wenn die Karte NEGIERT wird, dann ist damit auch ihr Rückkehr-Effekt negiert. Aber wenn sie aus anderem Grund
+   * verpufft, z. B. weil es plötzlich kein legales Ziel gibt, dann kehrt sie auf die Hand zurück."
+   * `rueckkehrNegiertAblegen(name)` vor dem Ablegen einer NEGIERTEN Ausspielung: genau eine Vormerkung, der folgende Push bleibt liegen
+   * (auch bei Karten, die nicht von der Hand kamen, z. B. aus dem Deck gespielt).
+   * `rueckkehrVerpufftAblegen(name)` vor dem Ablegen einer VERPUFFTEN (nicht negierten) Ausspielung: die Hand-Vormerkung austragen — die Karte
+   * kehrt dann wie bei jedem anderen Weg in die Ablage auf die Hand zurück.
+   */
+  rueckkehrNegiertAblegen(name) {
+    if (!this._hatRueckkehrVertrag(name)) return;
+    const t = this.gs?.turn || 0;
+    if (!(this._rueckkehrBuch || []).some(e => e.n === name && e.t === t)) this._rueckkehrBuchen(name);
+  }
+  rueckkehrVerpufftAblegen(name) {
+    if (this._hatRueckkehrVertrag(name)) this._rueckkehrAustragen(name);
+  }
+
+  /** Vertragskarte verlässt Hand oder Ablage: vormerken. */
+  _rueckkehrBuchen(name) {
+    if (!this._hatRueckkehrVertrag(name)) return;
+    const t = this.gs?.turn || 0;
+    this._rueckkehrBuch = (this._rueckkehrBuch || []).filter(e => e.t === t);
+    this._rueckkehrBuch.push({ n: name, t });
+  }
+
+  /** Eine Vormerkung dieses Namens entfernen (aus dem laufenden Zug); true, wenn es eine gab. */
+  _rueckkehrAustragen(name) {
+    const buch = this._rueckkehrBuch;
+    if (!buch || !buch.length || !this._hatRueckkehrVertrag(name)) return false;
+    const t = this.gs?.turn || 0;
+    const i = buch.findIndex(e => e.n === name && e.t === t);
+    if (i >= 0) buch.splice(i, 1);
+    if (buch.some(e => e.t !== t)) this._rueckkehrBuch = buch.filter(e => e.t === t);
+    return i >= 0;
+  }
+
+  /** Aus `push`/`unshift` der Ablage von `pi` (nach den Lösch-Umleitungen): Vertragskarten zurück auf die Hand, außer vom Handabwurf. */
+  _ablageRueckkehrPruefen(pi, arr, items) {
+    if (!items?.length) return;
+    let zurueck = null;
+    for (const n of items) {
+      if (!this._hatRueckkehrVertrag(n)) continue;
+      if (this._rueckkehrAustragen(n)) continue;   // kam von der Hand (bzw. war schon in der Ablage) oder verließ negiert das Brett: bleibt liegen
+      // Negiert am Brett und noch nicht ausgetragen (der Aufrufer legt ab, bevor er die Instanz entfernt): bleibt liegen
+      const negiertNochDa = this.cardInstances.find(c => c.name === n && (c.originalOwner ?? c.owner) === pi && !c._rueckkehrAbgelegt && this._rueckkehrNegiertAmBrett(c));
+      if (negiertNochDa) { negiertNochDa._rueckkehrAbgelegt = true; continue; }   // `_untrackCard` merkt sie danach nicht noch einmal vor
+      (zurueck || (zurueck = new Map())).set(n, (zurueck.get(n) || 0) + 1);
+    }
+    if (!zurueck) return;
+    for (const [name, anzahl] of zurueck) {
+      const soll = arr.reduce((a, x) => a + (x === name ? 1 : 0), 0);   // Bestand gleich nach dem Push
+      queueMicrotask(() => this._ablageRueckkehrEinloesen(pi, arr, name, anzahl, soll));
+    }
+  }
+
+  _ablageRueckkehrEinloesen(pi, arr, name, anzahl, soll) {
+    const ps = this.gs?.players?.[pi];
+    if (!ps || ps.discardPile !== arr) return;   // Zustand inzwischen ersetzt (Zurückspulen, Probe)
+    const ist = arr.reduce((a, x) => a + (x === name ? 1 : 0), 0);
+    // Was der Aufrufer schon wieder herausgenommen hat (Was-wäre-wenn mit `pop`, eigene Rückholung), zählt nicht mit.
+    let n = Math.min(anzahl, ist - (soll - anzahl));
+    if (!(n > 0)) return;
+    if (!ps.hand) ps.hand = [];
+    for (; n > 0; n--) {
+      const idx = arr.lastIndexOf(name);
+      if (idx < 0) break;
+      arr.splice(idx, 1);
+      const waise = this.cardInstances.find(c => c.zone === ZONES.DISCARD && c.name === name && (c.originalOwner ?? c.owner) === pi);
+      if (waise) this._untrackCard(waise.id);
+      this._rueckkehrEigen = true;
+      try { ps.hand.push(name); } finally { this._rueckkehrEigen = false; }
+      this._trackCard(name, pi, ZONES.HAND);
+      this._autoRevealOnEnterHand(pi, ps.hand.length - 1, name);
+      this._broadcastEvent('play_pile_transfer', {
+        owner: pi, cardName: name, from: 'discard', to: 'hand',
+        toHandIdx: ps.hand.length - 1, finalHandSize: ps.hand.length,
+      });
+      this.log('card_added_to_hand', { player: ps.username, card: name, by: 'Rückkehr statt Ablage' });
+    }
+    this.sync();
   }
 
   /**
@@ -17238,6 +17379,12 @@ class GameEngine {
     // ★ HELD ALS KREATUR (Hulijing, 24.10.): die aufgelegte Kreatur verlässt ihren Helden nie über eine Zonenbewegung — Zerstören/Ablegen/Löschen besiegt den HELDEN
     // (die Karte bleibt bis zum Zugende), jedes andere Ziel läuft ins Leere.
     if (cardInstance?.counters?._heldKreatur) return await require('./_hero-creature-shared').bewegungAbfangen(this, cardInstance, toZone, opts);
+    // The White Eye (14.12.2026, „Ist die Karte negiert, ist auch ihr Return-Effekt negiert"): eine NEGIERTE Vertragskarte auf dem Weg in die Ablage
+    // wird vorgemerkt — ihr Push in die Ablage bleibt liegen (`_rueckkehrBuch`); landet sie doch woanders (Umleitung Gelöscht/Hand/Deck), wird ausgetragen.
+    if (toZone === ZONES.DISCARD && cardInstance && !cardInstance._rueckkehrAbgelegt && this._rueckkehrNegiertAmBrett(cardInstance)) {
+      cardInstance._rueckkehrAbgelegt = true;
+      this._rueckkehrBuchen(cardInstance.name);
+    }
     // ★ „Fern, the Liberated Fairy": „When this equipped Artifact would be sent to the discard pile, place this Hero back into its original Hero Zone."
     // Gilt für jeden Weg in die Ablage (Zerstören, Ablegen, Kosten …); ist der Heimplatz nicht mehr frei, läuft die Ablage wie gewohnt.
     if (cardInstance?.counters?._fernAusgeruestet && cardInstance.zone === ZONES.SUPPORT && toZone === ZONES.DISCARD
@@ -17438,6 +17585,13 @@ class GameEngine {
     // jedes Ziel — Deleted Pile, Deck, Ablage.
     if (cardInstance._returnToHand && toZone !== ZONES.HAND) {
       delete cardInstance._returnToHand;
+      // The White Eye (`_returnToHandBesitzer`, 14.12.2026): „sent to YOUR discard pile … add it to your hand" — die Ablage wäre die des
+      // BESITZERS gewesen (W63c), also auch seine Hand; wie Heldentod- und Schadenstod-Weg. Ohne Marke bleibt es beim Bounce an den Kontrolleur (W64c).
+      if (cardInstance._returnToHandBesitzer) {
+        delete cardInstance._returnToHandBesitzer;
+        const _besitzer = this.kartenBesitzerVon(cardInstance);
+        if (Number.isInteger(_besitzer) && _besitzer >= 0 && this.gs.players[_besitzer]) opts = { ...opts, toPlayer: _besitzer };
+      }
       toZone    = ZONES.HAND;
       toHeroIdx = -1;
       toSlot    = -1;
@@ -18387,6 +18541,19 @@ this._deathWatch = (this._deathWatchStack || []).length
     //   pushOrRescue — beides hintereinander (Ziel-Mills, Flug ohne
     //     Mitten-Auftritt).
     const klassifiziere = async (cardName) => {
+      // Befund 14.12.2026 (The White Eye: „When this card is sent to your discard pile, except because you discarded it from your hand, add it to your
+      // hand immediately"): ein Mill schickt die Karte in die EIGENE Ablage (Deck des Besitzers) — sie kommt stattdessen sofort auf die Hand, wie die
+      // Umleitung `_returnToHand` vom Brett. Skript-Vertrag `returnsToHandWhenSentToDiscard` (CARD_API). Kein Ablegen, kein Flug zur Ablage, nicht unter
+      // den gemillten Karten; gelöschte Karten (`deleteMode`) gehen nicht in die Ablage und bleiben unberührt.
+      if (!opts.deleteMode && loadCardEffect(cardName)?.returnsToHandWhenSentToDiscard) {
+        ps.hand.push(cardName);
+        this._trackCard(cardName, playerIdx, ZONES.HAND);
+        this._autoRevealOnEnterHand(playerIdx, ps.hand.length - 1, cardName);
+        this._broadcastEvent('deck_search_add', { cardName, playerIdx });
+        this.log('card_added_to_hand', { player: ps.username, card: cardName, by: 'Rückkehr statt Ablage (Mill)' });
+        this.sync();
+        return { redirected: false, rescued: true };
+      }
       let wasRedirected = false;
       if (!opts.deleteMode) {
         const _selfDelScript = loadCardEffect(cardName);
@@ -19075,7 +19242,10 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Beschwoerung derselbe Haken wie beim regulaeren Spielweg.
    */
   async summonCreatureWithHooks(cardName, playerIdx, heroIdx, zoneSlot = -1, opts = {}) {
-    const { alsZusatzaktion, summonWindow, ...rest } = opts || {};
+    // ★ Spielgestalter 14.12.2026: `platzieren: true` — der Effekt sagt „place": keine Aktion, also auch keine Zusatzaktion (kein Tor, keine Ladung, keine Meldung).
+    const { summonWindow, platzieren, ...rest } = opts || {};
+    const alsZusatzaktion = !!opts?.alsZusatzaktion && !platzieren;
+    delete rest.alsZusatzaktion;
     // ── REACTION-CREATURES AUS DER HAND SIND „GESPIELTE REACTIONS" (Front Soldier, Als Vorgabe 10.10.) ──────────────
     // Doomed Town Guard, Explosive Drone, Enhanced Guard Dog, Chaorc Rider Warg und Elven Rider beschwören sich über ihren EIGENEN Hook-Weg
     // (kein Kettenfenster): nach dem Ja nehmen sie die Karte aus der Hand und rufen hier `summonCreatureWithHooks` mit `fromHandIdx` +
@@ -19133,11 +19303,26 @@ this._deathWatch = (this._deathWatchStack || []).length
     // `ctx._alsZusatzaktion` — z. B. fragt Blue-Ice Dragon dann nicht mehr, ob er als inhaerente Zusatzaktion
     // beschworen werden soll (die Beschwoerung IST schon eine).
     if (alsZusatzaktion) rest.hookExtras = { ...(rest.hookExtras || {}), _alsZusatzaktion: true };
-    const ergebnis = await this._summonCreatureWithHooksKern(cardName, playerIdx, heroIdx, zoneSlot, rest);
+    // ★ Spielgestalter 14.12.2026 (Duigno: „gründlich global abgesichert, damit keine additionals durchs Netz kommen!"; Mission: „Auch die verbrauchen Ladungen."):
+    // eine Beschwörung „as an additional Action" ist eine Zusatzaktion des Beschwörers — unter Duignos Sperre bzw. Mission ohne Ladung findet sie nicht statt
+    // (`zusatzaktionGesperrt`, letzte Sicherung hinter den Angeboten der Karten); unter Mission bucht sie zu Beginn eine Ladung (Abbruch erstattet).
+    const _zusatzBeschwoerer = rest.controller ?? playerIdx;
+    if (alsZusatzaktion && this.zusatzaktionGesperrt(_zusatzBeschwoerer)) {
+      if (!this._inMctsSim && !this._fastMode) this.log('immediate_action_locked', { player: this.gs.players[_zusatzBeschwoerer]?.username, hero: null, by: rest.source || cardName });
+      return null;
+    }
+    // Hauptaktion zuerst (Spielgestalter 14.12.2026): steht die Hauptaktion der Action Phase offen, nimmt diese Beschwörung sie (Beleg `haupt`, `zusatzaktionVorbuchen`).
+    const _zusatzLadung = alsZusatzaktion ? this.zusatzaktionVorbuchen(_zusatzBeschwoerer, { heroIdx }) : null;
+    let ergebnis;
+    try {
+      ergebnis = await this._summonCreatureWithHooksKern(cardName, playerIdx, heroIdx, zoneSlot, rest);
+    } finally {
+      if (ergebnis?.inst) this.zusatzaktionFest(_zusatzLadung); else this.zusatzaktionErstatten(_zusatzLadung);
+    }
     if (alsZusatzaktion && ergebnis?.inst) {
       // Die Aktion gehoert dem BESCHWOERER (`controller`), nicht der
       // Feldseite — bei einem uebernommenen Helden der Gegenspalte (Styx).
-      await this.meldeBeschwoerungAlsAktion(rest.controller ?? playerIdx, heroIdx, cardName, ergebnis.inst, playerIdx);
+      await this.meldeBeschwoerungAlsAktion(rest.controller ?? playerIdx, heroIdx, cardName, ergebnis.inst, playerIdx, { ohneMissionLadung: true, hauptaktion: !!_zusatzLadung?.haupt });   // Ladung oben gebucht
     }
     return ergebnis;
   }
@@ -19155,15 +19340,26 @@ this._deathWatch = (this._deathWatchStack || []).length
     ScTracking.zusatzaktion(this.gs?._scTracking, playerIdx);
   }
 
-  /** Meldet eine Beschwoerung „as an additional Action" als ausgefuehrte Aktion. */
-  async meldeBeschwoerungAlsAktion(playerIdx, heroIdx, cardName, inst = null, heroOwner = playerIdx) {
+  /**
+   * Meldet eine Beschwoerung „as an additional Action" als ausgefuehrte Aktion.
+   * ★ Spielgestalter 14.12.2026 (Mission: „Auch die verbrauchen Ladungen."): unter Mission of the Light Brigade kostet sie eine Ladung — wie `meldeGussAlsAktion`
+   * (`extra.ladung`: schon zu Beginn gebucht, hier nur verbindlich; `extra.ohneMissionLadung`: der Aufrufer hat selbst gebucht, `summonCreatureWithHooks`).
+   * Gesperrt (Duigno, Mission ohne Ladung) wird VORHER beim Angebot (`zusatzaktionGesperrt`, `eligibleSummonZones`) — hier ist die Kreatur schon da.
+   */
+  async meldeBeschwoerungAlsAktion(playerIdx, heroIdx, cardName, inst = null, heroOwner = playerIdx, extra = {}) {
+    const { ohneMissionLadung = false, ladung = null, hauptaktion = false, platzieren = false } = extra || {};
+    if (platzieren) return;   // ★ Spielgestalter 14.12.2026: „place" ist keine Aktion — nichts zu melden, keine Ladung
+    // ★ Hauptaktion zuerst (Spielgestalter 14.12.2026): ein Beleg mit `haupt` (bzw. `hauptaktion`: der Aufrufer hat die Hauptaktion schon genommen) meldet eine BEZAHLTE Aktion.
+    const beleg = ladung || (ohneMissionLadung ? null : this.zusatzaktionVorbuchen(playerIdx, { heroIdx }));
+    this.zusatzaktionFest(beleg, { heroIdx });
+    const haupt = !!hauptaktion || !!beleg?.haupt;
     await this.runHooks('onAnyActionResolved', {
       // `heroOwner` (Styx 28.9.): Brettseite des beschwoerenden Helden.
       actionType: 'creature', playerIdx, heroIdx, heroOwner, cardName, playedCardName: cardName,
       // v1349: die beschworene Instanz — damit „eine Karte = ein Ausloeser"
       // (Madame Guillotine) Platzieren + Aktion derselben Karte erkennt.
       ...(inst ? { playedCard: inst } : {}),
-      isAdditional: true, isInherent: false, isFree: false,
+      isAdditional: !haupt, isInherent: false, isFree: false,
       _skipReactionCheck: true,
     });
   }
@@ -19473,14 +19669,50 @@ this._deathWatch = (this._deathWatchStack || []).length
    *   dann separat beschwoeren).
    */
   takeTributeSummonExtras(cardName, playerIdx, hookExtras = null) {
-    const pend = this._pendingTributeSummon;
-    // Immer verbrauchen, damit der Stempel nicht auf eine spaetere,
-    // unbeteiligte Beschwoerung durchschlaegt.
-    if (pend) delete this._pendingTributeSummon;
-    const paid = !!(hookExtras && hookExtras._tributePaid)
-      || !!(pend && pend.cardName === cardName
-            && pend.playerIdx === playerIdx && pend.turn === this.gs?.turn);
+    // ★ Fix 14.12.2026 (Rubin + Green Dragoneer): die Stempel liegen als
+    // LISTE vor, je Beschwoerung (Karte + Beschwoerer) einer. Frueher gab es
+    // nur EINEN Stempel, und JEDE Einloesung loeschte ihn — auch die einer
+    // ganz anderen Karte. Eine Beschwoerung, die WAEHREND der Kostenzahlung
+    // dazwischenkommt (das Opfer stirbt → Green Dragoneer setzt sich aus der
+    // Hand aufs Feld, `summonCreatureWithHooks` loest ein), fraß so den
+    // Stempel der Opfer-Beschwoerung (Black-Thorn Dragon), und Rubin feuerte
+    // nicht. Jetzt verbraucht eine Einloesung nur den eigenen Stempel;
+    // fremde bleiben fuer ihre Beschwoerung liegen.
+    const turn = this.gs?.turn;
+    const liste = (this._pendingTributeSummons || []).filter(s => s.turn === turn);
+    let paid = !!(hookExtras && hookExtras._tributePaid);
+    for (let i = liste.length - 1; i >= 0; i--) {
+      if (liste[i].cardName === cardName && liste[i].playerIdx === playerIdx) {
+        liste.splice(i, 1);
+        paid = true;
+        break;
+      }
+    }
+    if (liste.length > 0) this._pendingTributeSummons = liste;
+    else delete this._pendingTributeSummons;
     return paid ? { _tributePaid: true } : {};
+  }
+
+  /**
+   * Tribut-Stempel setzen (aus `runHooks` beim echten Opfer, solange eine
+   * Beschwoerung ihre Kosten zahlt). Ein Stempel je Karte + Beschwoerer:
+   * ein aelterer derselben Beschwoerung (Rest einer abgebrochenen) wird
+   * ersetzt, Stempel anderer Zuege verfallen.
+   */
+  _tributStempeln(frame) {
+    const turn = this.gs?.turn;
+    const liste = (this._pendingTributeSummons || [])
+      .filter(s => s.turn === turn && !(s.cardName === frame.cardName && s.playerIdx === frame.playerIdx));
+    liste.push({ cardName: frame.cardName, playerIdx: frame.playerIdx, turn: frame.turn });
+    this._pendingTributeSummons = liste;
+  }
+
+  /** Tribut-Stempel EINER Beschwoerung verwerfen (Kostenzahlung abgebrochen / Beschwoerung verworfen). */
+  _tributStempelVerwerfen(cardName, playerIdx) {
+    const liste = (this._pendingTributeSummons || [])
+      .filter(s => !(s.cardName === cardName && s.playerIdx === playerIdx));
+    if (liste.length > 0) this._pendingTributeSummons = liste;
+    else delete this._pendingTributeSummons;
   }
 
   /**
@@ -19576,8 +19808,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const res = await _pay.call(script, ctx);
         if (res === false) {
           delete this._tauschPlatz;
-          if (this._pendingTributeSummon && this._pendingTributeSummon.cardName === cardName
-              && this._pendingTributeSummon.playerIdx === playerIdx) delete this._pendingTributeSummon;
+          this._tributStempelVerwerfen(cardName, playerIdx);
           return false;
         }
         this._summonKostenBezahlt = { cardName, playerIdx, turn: this.gs?.turn, data: (res && typeof res === 'object') ? res : {}, tribut: this._tributLog?.n || 0 };
@@ -19719,8 +19950,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!k) return;
     delete this._summonKostenBezahlt;
     delete this._tauschPlatz;
-    const p = this._pendingTributeSummon;
-    if (p && p.cardName === k.cardName && p.playerIdx === k.playerIdx) delete this._pendingTributeSummon;
+    this._tributStempelVerwerfen(k.cardName, k.playerIdx);
   }
 
   async _runBeforeSummon(cardName, playerIdx, heroIdx, hookExtras = {}, reservedSlot = -1) {
@@ -19769,11 +19999,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const res = await script.beforeSummon(ctx);
       // Der Stempel wird beim OPFER gesetzt (siehe runHooks); wurde die
       // Beschwoerung anschliessend doch abgeblasen, gehoert er weg.
-      if (res === false && this._pendingTributeSummon
-          && this._pendingTributeSummon.cardName === cardName
-          && this._pendingTributeSummon.playerIdx === playerIdx) {
-        delete this._pendingTributeSummon;
-      }
+      if (res === false) this._tributStempelVerwerfen(cardName, playerIdx);
       return res !== false;
     } catch (err) {
       console.error(`[beforeSummon] ${cardName} threw:`, err.message);
@@ -24839,7 +25065,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   //  skripte bisher von Hand nachgebaut haben: `summonFromPile`,
   //  `placeFromPile`, `addFromPileToHand`, `deleteFromPile`, `takeTop`,
   //  `revealTop`, `reorderDeck`. Kartenskripte splicen NIE selbst
-  //  (CARD_API.md ★-Regel 7.9., Waechter `scripts/check-no-splice.js`).
+  //  (CARD_API.md ★-Regel 7.9., Waechter `scripts/checks/check-no-splice.js`).
   //
   //  Rueckgabe-Konvention: `takeFromPile` gibt `{ name, idx }` oder null
   //  (nicht da / gesperrt); Komposita geben die Instanz bzw. true/false
@@ -24962,6 +25188,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   _takeFromPileCore(pi, ps, arr, pile, idx, name, opts) {
     this._letheTakeAt(ps, pile, idx);   // v1443: Stempel GENAU dieses Platzes
     arr.splice(idx, 1);
+    if (pile === 'discard') this._rueckkehrBuchen(name);   // The White Eye: zurück in die Ablage (geplatzter Griff) ist kein neues Ablegen (`_rueckkehrBuch`)
     // ★★ v1222: Verlaesst eine Karte die HAND, wird sofort abgeglichen.
     // Der Client verdeckt den Startplatz einer abfliegenden Handkarte
     // nur, solange die Hand noch so gross ist wie beim Abflug; bleibt
@@ -25027,6 +25254,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     const arr = this._pileArray(ps, pile);
     if (!arr || !name) return false;
     this._vergissHandZugangUnterwegs(pi, name, pile);   // W72a: die Karte geht doch nicht auf die Hand
+    // The White Eye (`_rueckkehrBuch`): zurück an den alten Platz ist kein neues Ablegen — mit Index (Splice, ohne Stapel-Überlagerung) hier austragen;
+    // ohne Index verbraucht der Push der Ablage die Vormerkung selbst. Hand: ihr Abfang trägt aus.
+    if (pile !== 'hand' && !(pile === 'discard' && !(idx != null && idx >= 0 && idx <= arr.length))) this._rueckkehrAustragen(name);
     // Mit Index: exakt dorthin zurueck (Zustand wie vor der Entnahme,
     // kein Mischen). Ohne Index: ans Ende, Deck wird gemischt.
     if (idx != null && idx >= 0 && idx <= arr.length) { arr.splice(idx, 0, name); return true; }
@@ -25526,6 +25756,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     else if (pi >= 0 && pile === 'deleted') this._geloeschtVerfolgen(pi);
     const arr = this._pileArray(ps, pile);
     if (!arr || pile === 'hand') return 0;   // Hand: `handZugang(Sync)` / `returnToPile(pi, 'hand', …)`
+    if (pile !== 'discard' && pile !== 'deleted') for (const n of liste) this._rueckkehrAustragen(n);   // The White Eye: angekommen (Ablage/Gelöscht: ihre Überlagerung)
     if (Number.isInteger(opts.index) && opts.index >= 0 && opts.index <= arr.length) arr.splice(opts.index, 0, ...liste);
     else if (opts.oben && (pile === 'deck' || pile === 'potionDeck' || pile === 'sideDeck')) arr.unshift(...liste);
     else arr.push(...liste);
@@ -26140,6 +26371,10 @@ this._deathWatch = (this._deathWatchStack || []).length
   getHeroEligibleActionCards(playerIdx, heroIdx, heroOwner = null, opts = {}) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return [];
+    // ★ Spielgestalter 14.12.2026 („Auch die verbrauchen Ladungen."): die Liste gilt nur für Zusatzaktionen (geschenkte Sofortaktionen, Effekt-Güsse „as an additional Action") —
+    // unter Mission of the Light Brigade ohne Ladung bzw. unter Duignos Sperre gibt es keine (`zusatzaktionGesperrt`). Damit sind auch Karten, deren Wirkung nur diese Aktion ist
+    // (Sticky Wand, Furious Anger, Heart-Shaped Bow, Legendary Sword …), dann nicht spielbar bzw. bieten nichts an.
+    if (this.zusatzaktionGesperrt(playerIdx)) return [];
     // Als Vorgabe 29.9.: `heroOwner` = Brettseite eines GELIEHENEN Helden.
     // Hand, Sperren und Kosten beim Kontrolleur `playerIdx`; Stufe, Zonen
     // und Heldensperren am Helden (wie der Charme-Zweig in
@@ -26252,10 +26487,106 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Per-Hero-Gate der KARTE (Lesson in the Arts, Living Illusion) gilt auch fuer geschenkte Zusatzaktionen.
       if (script?.canPlayWithHero && !this._mitWirker(playerIdx, heroIdx, fremd ? hs : null,
           () => script.canPlayWithHero(this.gs, playerIdx, heroIdx, cd, this))) continue;
+      // ★ 14.12.2026: die übrigen Karten-/Spielersperren von `validateActionPlay` (Divine Gift of Creation, Friendship, Trial of Coolness, Knife Throw, Nasty Prank,
+      // Rioting Village, Heldenbeschränkungen, Nulled/Silenced …) — EINE Stelle für alle Zusatzaktions-Güsse, siehe `effektGussKartenSperre`.
+      if (this.effektGussKartenSperre(playerIdx, heroIdx, cardName, { heroOwner: hs,
+          ohneStatus: this.canBypassCasterRequirementForSpell(playerIdx, heroIdx, cd, cardName) })) continue;
       seen.add(cardName);
       eligible.push(cardName);
     }
     return eligible;
+  }
+
+  /**
+   * ★ 14.12.2026 (Spielgestalter: „Effekte, die einen Spell benutzen/performen, prüfen dessen Beschränkungen nicht") — Spiegel der Karten- und Spielersperren aus
+   * `validateActionPlay` für Effekt-Güsse und geschenkte Zusatzaktionen (`getHeroEligibleActionCards`: Coffee, Junshi, Yukana, Ellie, Furious Anger, Taio, Tushu …),
+   * die dort bisher fehlten. Bewusst OHNE Zug-, Phasen- und Aktions-Buchhaltung, Hand, Stufe und Wisdom — die regelt jeder Effekt nach seinem Text.
+   * Einmal pro Spiel, `spellPlayCondition`, Eraser Beam, Thalia, Areas und `canPlayWithHero` prüft `getHeroEligibleActionCards` schon selbst.
+   * Wer diese Tore in `validateActionPlay` ändert, zieht sie hier nach.
+   * @param {object} o  { heroOwner (Brettseite des Wirkers), ohneStatus (eine Kreatur wirkt, nicht der Held: Wolflesia — keine Heldenstatus-Tore),
+   *   kreatur (14.12.2026: eine KREATUR wirkt — Skeleton Wizard/Priest, Demon's Gate, Chaorc Friendly Fireballer; wie `ohneStatus` und zusaetzlich ohne die Sperren, die am HELDEN haengen:
+   *   Nasty Prank, `canPlayCard` von Heldenskript und Ausruestung — Kogarasu „the equipped Hero can only use 1 Spell" betrifft die Kreatur daneben nicht) }
+   * @returns {boolean} true = gesperrt
+   */
+  effektGussKartenSperre(playerIdx, heroIdx, cardName, { heroOwner = playerIdx, ohneStatus = false, kreatur = false } = {}) {
+    if (kreatur) ohneStatus = true;
+    const gs = this.gs;
+    const ps = gs.players[playerIdx];
+    const cd = this._getCardDB()[cardName];
+    if (!ps || !cd) return true;
+    const script = loadCardEffect(cardName);
+    if (script?.neverPlayable) return true;
+    if (this.isBorisBlocked(cardName, playerIdx)) return true;
+    // Divine Gift of Creation: „you cannot use those cards … for the rest of the turn"
+    if (ps._creationLockedNames?.has(baseCardName(cardName))) return true;
+    const istZauber = cd.cardType === 'Spell';
+    const istAngriff = cd.cardType === 'Attack';
+    if (!istZauber && !istAngriff) return false;
+    const hero = gs.players[heroOwner]?.heroes?.[heroIdx];
+    if (!hero?.name) return true;
+    if (!kreatur && this.heroPranked(hero, cd.name)) return true;   // Nasty Prank
+    if (istAngriff && ps._soleAttackTurn === gs.turn) return true;   // Knife Throw: „the only Attack you play this turn"
+    if (ps._attackSpellLockedTurn === gs.turn) return true;   // Trial of Coolness
+    if (istZauber && ps.supportSpellLocked && hasSpellSchool(cd, 'Support Magic')) return true;   // Friendship Lv1
+    if (script?.requiresTargetKind && !this.hasRequiredTargetKind(playerIdx, script.requiresTargetKind)) return true;
+    if (script?.blockedByHandLock && ps.handLocked) return true;
+    if (script?.blockedByDrawLock && ps.drawLocked) return true;
+    if (this._cardBlockedBySearchLock(script, cd, ps, playerIdx)) return true;
+    if (script?.blockedByPileLock && this.isPileLockedFor(playerIdx)) return true;
+    // Heldenstatus, die Spells/Attacks verbieten (wie `validateActionPlay`, mit derselben Ausnahme `canPlayDespiteStatuses`).
+    if (!ohneStatus) {
+      const st = hero.statuses || {};
+      const sperrt = (istZauber && (st.nulled || st.magic_silenced || st.frightened || st.polymorphed || st.berserked));
+      if (sperrt) {
+        let trotz = false;
+        if (typeof script?.canPlayDespiteStatuses === 'function') {
+          try { trotz = !!this._mitWirker(playerIdx, heroIdx, heroOwner !== playerIdx ? heroOwner : null, () => script.canPlayDespiteStatuses(gs, playerIdx, heroIdx, cd, this)); }
+          catch { trotz = false; }
+        }
+        if (!trotz) return true;
+      }
+      if (istAngriff && st.berserked && (hero._attacksThisTurn || 0) >= 2) return true;
+    }
+    // Brettweite Spielsperren (Rioting Village …).
+    if (this.brettSperrtKarte(playerIdx, cd)) return true;
+    // Heldenbeschränkungen (Heldenskript und Ausrüstung mit `canPlayCard`) — die Karte kommt aus der Hand.
+    if (kreatur) return false;
+    const herkunft = { handIndex: (ps.hand || []).indexOf(cardName), fromHand: (ps.hand || []).includes(cardName), fromCreation: false };
+    const heroScript = this.heroScript(hero);
+    if (heroScript?.canPlayCard && !this.isHeroPassiveDormant(heroOwner, heroIdx)
+        && !heroScript.canPlayCard(gs, heroOwner, heroIdx, cd, this, herkunft)) return true;
+    for (const inst of this.cardInstances) {
+      if (inst.owner !== heroOwner || inst.zone !== 'support' || inst.heroIdx !== heroIdx) continue;
+      if (!inst.counters?.treatAsEquip) continue;
+      const equipScript = loadCardEffect(inst.name);
+      if (equipScript?.canPlayCard && !equipScript.canPlayCard(gs, heroOwner, heroIdx, cd, this, herkunft)) return true;
+    }
+    return false;
+  }
+
+  /**
+   * ★ 14.12.2026: brettweite Spielsperren einer Karte (`blocksCardPlay`: Rioting Village „no player can use more than 1 Attack per turn" …), dieselbe Schleife wie in
+   * `validateActionPlay`. `weitereAttacks`: so viele gerade laufende Attacks zählen schon mit, obwohl der Server sie erst nach `afterSpellResolved` zählt (Clone: die
+   * Kopie folgt auf die noch ungezählte Attack des Helden). true = gesperrt.
+   */
+  brettSperrtKarte(playerIdx, cardData, { weitereAttacks = 0 } = {}) {
+    const gs = this.gs;
+    const ps = gs.players[playerIdx];
+    if (!ps || !cardData) return false;
+    const vorher = ps.attacksPlayedThisTurn;
+    if (weitereAttacks > 0) ps.attacksPlayedThisTurn = (vorher || 0) + weitereAttacks;
+    try {
+      for (const inst of this.cardInstances) {
+        if (inst.faceDown || !inst.isActiveIn()) continue;
+        const sperre = loadCardEffect(inst.name)?.blocksCardPlay;
+        if (typeof sperre !== 'function') continue;
+        try { if (sperre(gs, playerIdx, cardData, this, inst)) return true; }
+        catch (err) { console.error(`[blocksCardPlay] ${inst.name}:`, err.message); }
+      }
+      return false;
+    } finally {
+      if (weitereAttacks > 0) { if (vorher === undefined) delete ps.attacksPlayedThisTurn; else ps.attacksPlayedThisTurn = vorher; }
+    }
   }
 
   /**
@@ -26597,9 +26928,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       //   `_actionsPlayedThisPhase` (incremented by each play handler) to identify which
       //   slot we're in. The grace slot is available iff we've already played exactly
       //   one action (slot #2) and the flag is set.
+      // ★ Spielgestalter 14.12.2026: beide Bonus-Plätze nur als zweite Aktion nach der bezahlten Hauptaktion (`zweiteAktionOffen`; Karian über `bonusAktionFuer`).
       const hasBonusAction = isActionPhase && this.bonusAktionFuer(playerIdx, hi);
-      const actionsPlayed = ps._actionsPlayedThisPhase || 0;
-      const hasBonusMainAction = isActionPhase && (ps._bonusMainActions || 0) > 0 && actionsPlayed === 1;
+      const hasBonusMainAction = isActionPhase && this.bonusHauptaktionFrei(playerIdx);   // Spielgestalter 14.12.2026 (`zweiteAktionOffen`)
       // W20a (Al, 20.10.): ein abgegebener Held (fremde Kontrolle) wirkt fuer den Besitzer keine Zauber/Attacken (Spiegel von `validateActionPlay`).
       const heroAbgegeben = this.heroSideOf(playerIdx, hero) !== playerIdx;
 
@@ -26897,7 +27228,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
         // v665: Bonus-Slots des handelnden Spielers (siehe eigener Zweig).
         const hasBonusAction = isActionPhase && this.bonusAktionFuer(playerIdx, hi, oppIdx);
-        const hasBonusMainAction = isActionPhase && (ps._bonusMainActions || 0) > 0 && (ps._actionsPlayedThisPhase || 0) === 1;
+        const hasBonusMainAction = isActionPhase && this.bonusHauptaktionFrei(playerIdx);   // Spielgestalter 14.12.2026 (`zweiteAktionOffen`)
 
         const playable = [];
         for (const cd of handCards) {
@@ -27367,7 +27698,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     const gs = this.gs;
     // ★ W85c: ein VERZÖGERTER Zauber (Ghostly Warning, Atta) wirkt am Ende eines Zuges, in dem sein Wirker NICHT am Zug ist (Atta: Ende des GEGNERZUGES) und in der End-Phase. Ein Sofort-Guss
     // innerhalb davon (Chaos Magic prüft den gefundenen Spell mit `kannSofortWirken`) darf daran nicht scheitern: `gs._verzoegertWirkt` = Sitz des Wirkers, nur während des Gusses gesetzt.
-    const _verzWirkt = !!opts.sofortGuss && gs._verzoegertWirkt === pi;
+    // ★ 14.12.2026: `opts.zugUnabhaengig` (nur mit `sofortGuss`) — der Effekt-Guss darf laut Kartentext in JEDEM Zug laufen („during either player's turn": Rubin). Dann entfallen nur
+    // die Tore „am Zug" und „Main/Action Phase"; alle Karten-, Sperr-, Status- und Bedingungstore bleiben.
+    const _verzWirkt = !!opts.sofortGuss && (gs._verzoegertWirkt === pi || !!opts.zugUnabhaengig);
     this._validateGrund = null;   // Ablehnungsgrund dieser Pruefung (nur einzelne Gruende werden benannt, s. Level-Pruefung)
     if (pi < 0 || (pi !== gs.activePlayer && !_verzWirkt)) return null;
 
@@ -27511,7 +27844,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     // own mechanic". Normal summons (Aggressive Town Guard, any vanilla
     // Creature), Spells, Attacks, and ability activations continue to
     // require a capable Hero.
-    const heroIncapacitated = hero.hp <= 0 || hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.bound;
+    // ★ Spielgestalter 14.12.2026 („Einschränkungen am Hero zu ignorieren ist hier korrekt, Wolflesia ist also falsch"): wirkt eine KREATUR den Spell über ihre Zusatzaktion mit
+    // `bypassesCasterRequirement` (Wolflesia; `opts.kreaturWirkerId` = die gewählte Kreatur, geprüft in `kreaturWirktZauber`), gelten die Einschränkungen am Helden ihrer Spalte
+    // nicht — Heldenstatus (Frost, Betäubung, Nulled, Silenced …), Nasty Prank, `canPlayCard` von Heldenskript und Ausrüstung (Kogarasu …). Wie `effektGussKartenSperre` mit `kreatur`
+    // (Skeleton Wizard/Priest, Demon's Gate, Chaorc). Ein besiegter Held bleibt eine Sperre (die Aktion wird weiter an seinem Platz gebucht).
+    const _kreaturWirkt = opts.kreaturWirkerId != null && this.kreaturWirktZauber(pi, opts.kreaturWirkerId, heroOwner, heroIdx, cardData);
+    const heroIncapacitated = hero.hp <= 0 || (!_kreaturWirkt && (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.bound));
     if (heroIncapacitated) {
       const cardScript = loadCardEffect(cardData.name);
       let bypass = false;
@@ -27555,7 +27893,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Status-bypass spells (Outbreak) opt out via `canPlayDespiteStatuses`,
     // mirroring the paralysis gate above so a single hook covers all
     // negative-status blocks.
-    if (hero.statuses?.nulled && cardData.cardType === 'Spell') {
+    if (hero.statuses?.nulled && cardData.cardType === 'Spell' && !_kreaturWirkt) {
       const cardScript = loadCardEffect(cardData.name);
       let bypass = false;
       if (typeof cardScript?.canPlayDespiteStatuses === 'function') {
@@ -27574,8 +27912,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // card-type is blocked. Same `canPlayDespiteStatuses` opt-out as
     // the Nulled gate above.
     // 24.10. (Nasty Prank): „cannot perform another Attack/Spell with that name" — namentliche Sperre (Status `pranked`), gilt für Attacks UND Spells, ohne Ausnahme.
-    if ((cardData.cardType === 'Spell' || cardData.cardType === 'Attack') && this.heroPranked(hero, cardData.name)) return null;
-    if ((hero.statuses?.magic_silenced || hero.statuses?.frightened || hero.statuses?.polymorphed) && cardData.cardType === 'Spell') {   // v879; 24.10. Polymorph
+    if ((cardData.cardType === 'Spell' || cardData.cardType === 'Attack') && !_kreaturWirkt && this.heroPranked(hero, cardData.name)) return null;
+    if ((hero.statuses?.magic_silenced || hero.statuses?.frightened || hero.statuses?.polymorphed) && cardData.cardType === 'Spell' && !_kreaturWirkt) {   // v879; 24.10. Polymorph
       const cardScript = loadCardEffect(cardData.name);
       let bypass = false;
       if (typeof cardScript?.canPlayDespiteStatuses === 'function') {
@@ -27595,7 +27933,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // The inherent-action grant and 2-Attack/turn cap live in
     // `getValidationContext` (so Attacks legally route as additional
     // Actions during Main Phase) and just below this block respectively.
-    if (hero.statuses?.berserked
+    if (hero.statuses?.berserked && !_kreaturWirkt
         && (cardData.cardType === 'Spell' || cardData.cardType === 'Creature')) {
       const cardScript = loadCardEffect(cardData.name);
       let bypass = false;
@@ -27812,10 +28150,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Styx 28.9.: wie `getHeroPlayableCards` — Heldenskript und
     // Ausruestung bekommen die BRETTSEITE des Helden (`heroOwner`).
     const heroScript = this.heroScript(hero);
-    if (heroScript?.canPlayCard && !this.isHeroPassiveDormant(heroOwner, heroIdx) && !heroScript.canPlayCard(gs, heroOwner, heroIdx, cardData, this, herkunft)) return null;   // W8
+    if (heroScript?.canPlayCard && !_kreaturWirkt && !this.isHeroPassiveDormant(heroOwner, heroIdx) && !heroScript.canPlayCard(gs, heroOwner, heroIdx, cardData, this, herkunft)) return null;   // W8
 
     // Equipped hero card restrictions (treatAsEquip cards in support zones)
     for (const inst of this.cardInstances) {
+      if (_kreaturWirkt) break;   // 14.12.2026: Kreatur als Wirker (s. o.) — die Ausrüstung des Spalten-Helden schränkt sie nicht ein
       if (inst.owner !== heroOwner || inst.zone !== 'support' || inst.heroIdx !== heroIdx) continue;
       if (!inst.counters?.treatAsEquip) continue;
       const equipScript = loadCardEffect(inst.name);
@@ -28089,6 +28428,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         this.log('immediate_action_reprompt_capped', { by: config.title });
         return { played: false };
       }
+    if (this._sofortaktionGesperrt(playerIdx, hero, config)) return { played: false, gesperrt: true };
     let eligible = this.getHeroEligibleActionCards(playerIdx, heroIdx, hs);
     if (hs !== playerIdx) {
       const _db = this._getCardDB();
@@ -28184,12 +28524,41 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Abbruch des Auswahl-Prompts = „ich will gar keine Aktion".
     if (!actionResult || actionResult.cancelled) return { played: false };
 
-    const ergebnis = await this._resolveImmediateActionPick(
+    const ergebnis = await this._sofortaktionMitLadung(
       playerIdx, heroIdx, hero, actionResult, config, { activatableHeroEffects });
     if (ergebnis?.retry && actionResult.cardName) _bereitsVersucht.push(actionResult.cardName);
     if (!ergebnis?.retry) return ergebnis;
     // sonst: naechste Runde, Auswahl erneut anbieten
     }
+  }
+
+  /**
+   * ★ Spielgestalter 14.12.2026 („Auch die verbrauchen Ladungen."): eine geschenkte Zusatzaktion (`performImmediateAction(AnyHero)`: Coffee, Junshi, Sticky Wand, Overflowing Chalice,
+   * Guardian Beast Hu, Shamanic Curse …) ist unter Mission of the Light Brigade eine ihrer Zusatzaktionen — ohne Ladung findet sie nicht statt; unter Duigno („no other additional Actions")
+   * ebenso (`zusatzaktionGesperrt`). true = gesperrt (mit Logzeile beim ersten Versuch).
+   */
+  _sofortaktionGesperrt(playerIdx, hero, config = {}) {
+    if (!this.zusatzaktionGesperrt(playerIdx)) return false;
+    if (!this._inMctsSim && !this._fastMode) this.log('immediate_action_locked', { player: this.gs.players[playerIdx]?.username, hero: hero?.name || null, by: config.title || null });
+    return true;
+  }
+
+  /**
+   * ★ Spielgestalter 14.12.2026 („Ja, schon am Start verbuchen …"): die gewählte Sofort-Zusatzaktion bucht ihre Mission-Ladung, BEVOR sie aufgelöst wird — ein Effekt in ihr, der
+   * selbst „as an additional Action" wirkt, sieht die Ladung schon verbraucht. Kommt die Aktion nicht zustande (Rückkehr zur Auswahl, Abbruch), geht die Ladung zurück.
+   */
+  async _sofortaktionMitLadung(playerIdx, heroIdx, hero, actionResult, config = {}, angebot = {}) {
+    // Hauptaktion zuerst (Spielgestalter 14.12.2026): steht die Hauptaktion der Action Phase offen, nimmt die gewählte Aktion sie (Beleg `haupt`) — gemeldet als bezahlte
+    // Aktion, keine Ladung; die gewährende Karte (Coffee, Junshi …) ist trotzdem benutzt.
+    const ladung = this.zusatzaktionVorbuchen(playerIdx, { heroIdx });
+    let ergebnis;
+    try {
+      ergebnis = await this._resolveImmediateActionPick(playerIdx, heroIdx, hero, actionResult, config, { ...angebot, ladung });
+    } finally {
+      if (ergebnis?.played || ergebnis?.verbraucht) this.zusatzaktionFest(ladung, { heroIdx });
+      else this.zusatzaktionErstatten(ladung);
+    }
+    return ergebnis;
   }
 
   /**
@@ -28245,7 +28614,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           // feuert `onAnyActionResolved` — aber als Zusatzaktion, und
           // ohne Phasenwechsel: der Haupt-Slot ist unberuehrt.
           isActionCost: true,
-          istZusatzaktion: true,
+          istZusatzaktion: !angebot.ladung?.haupt,   // Hauptaktion zuerst: dann die bezahlte Aktion (Phasenwechsel über `zusatzaktionFest`)
           hauptSlotVerbraucht: false,
         });
       } finally {
@@ -28335,7 +28704,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           this._lastPromptGerryDeclined = false;
           this.log('gerrymander_veto', { player: ps.username, ability: abilityName });
           this.sync();
-          return { played: false };
+          return { played: false, verbraucht: true };   // Veto = Verbrauch (auch die Mission-Ladung bleibt weg, `_sofortaktionMitLadung`)
         }
         if (this.negiertSeit(negStand)) {
           // ★ Spielgestalter-Entscheidung 16.11.2026: NACH der Zielwahl negiert ist kein Abbruch — der Einmal-Stempel bleibt verbraucht, die Zusatzaktion bleibt wie bei der Negation in der Kette (oben)
@@ -28356,7 +28725,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       await this.runHooks('onAnyActionResolved', {
         actionType: 'ability_activation', playerIdx, abilityName, heroIdx,
         ...(_leihSeite != null ? { heroOwner: _leihSeite } : {}),   // W35a
-        isAdditional: true, isInherent: false, isFree: false,
+        isAdditional: !angebot.ladung?.haupt, isInherent: false, isFree: false,   // Hauptaktion zuerst: bezahlt
         _skipReactionCheck: true,
       });
       // ★ v928 (Als Befund 12.9.): Zieh-Surprises NACH dem Aktions-Hook
@@ -28414,14 +28783,21 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Piranhas, …). hookExtras carries the `_isNormalSummon: true`
       // flag so triggers like Spawn Mother's AOE / Orthos's Loyal
       // gate still fire for additional-action plays.
-      const placeResult = await this.summonCreatureWithHooks(
-        cardName, _leihSeite ?? playerIdx, heroIdx, zoneSlot,
-        {
-          source: config.title,
-          hookExtras: { _isNormalSummon: true },
-          ...(_leihSeite != null ? { controller: playerIdx } : {}),   // W34a
-        },
-      );
+      const _hauptVorher = this.gs._hauptaktionsSpiel;
+      if (angebot.ladung?.haupt) this.gs._hauptaktionsSpiel = { pi: playerIdx, cardName };   // `spielNimmtHauptaktion`: keine Special/Normal-Wahl
+      let placeResult;
+      try {
+        placeResult = await this.summonCreatureWithHooks(
+          cardName, _leihSeite ?? playerIdx, heroIdx, zoneSlot,
+          {
+            source: config.title,
+            hookExtras: { _isNormalSummon: true },
+            ...(_leihSeite != null ? { controller: playerIdx } : {}),   // W34a
+          },
+        );
+      } finally {
+        if (angebot.ladung?.haupt) { if (_hauptVorher) this.gs._hauptaktionsSpiel = _hauptVorher; else delete this.gs._hauptaktionsSpiel; }
+      }
       if (!placeResult) {
         // Self-place inside beforeSummon (DDG bounce-place, 500
         // Piranhas tribute) — the card is already on the board, no
@@ -28459,7 +28835,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       await this.runHooks('onAnyActionResolved', {
         actionType: 'creature', playerIdx, cardName, playedCardName: cardName, heroIdx,
         ...(_leihSeite != null ? { heroOwner: _leihSeite } : {}),   // W34a
-        isAdditional: true, isInherent: false, isFree: false,
+        isAdditional: !angebot.ladung?.haupt, isInherent: false, isFree: false,   // Hauptaktion zuerst: bezahlt
         _skipReactionCheck: true,
       });
       // ★ v928 (Als Befund 12.9.): Zieh-Surprises NACH dem Aktions-Hook
@@ -28479,13 +28855,22 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Freiaktion machen (siehe doPlaySpell).
       delete this.gs._spellFreeAction;
       const zusage = this._zusageAuftrittVormerken(config.zusageAuftritt, playerIdx);   // v1302
-      const r = await this._castSpellImmediately(playerIdx, heroIdx, cardName, {
+      const _hauptVorher = this.gs._hauptaktionsSpiel;
+      if (angebot.ladung?.haupt) this.gs._hauptaktionsSpiel = { pi: playerIdx, cardName };   // `spielNimmtHauptaktion`: keine Wahl „zusätzliche Aktion?" (Fire Bolts)
+      let r;
+      try {
+      r = await this._castSpellImmediately(playerIdx, heroIdx, cardName, {
         fromZone: 'hand', pool: quelle, poolIndex: handIndex, by: config.title, excludeTargets: config.excludeTargets,
         zusageEintrag: zusage,   // v1303: Auftritt beim BEGINN der Aufloesung
         alsZusatzaktion: true,   // v1352: als ausgefuehrte Aktion melden
+        ohneMissionLadung: true,   // die geschenkte Zusatzaktion (Coffee, Junshi …) hat ihre Mission-Ladung schon bei der Wahl gebucht (`performImmediateAction`, Spielgestalter 14.12.2026)
+        ...(angebot.ladung?.haupt ? { hauptaktion: true } : {}),   // Hauptaktion zuerst: der Guss IST die bezahlte Hauptaktion
         ...(typeof config.ablageVorspann === 'function' ? { ablageVorspann: config.ablageVorspann } : {}),   // Trample Sounds: legt sich VOR dem Flug dieses Zaubers ab
         ...(_leihSeite != null ? { heroOwner: _leihSeite } : {}),   // Als Vorgabe 29.9.
       });
+      } finally {
+        if (angebot.ladung?.haupt) { if (_hauptVorher) this.gs._hauptaktionsSpiel = _hauptVorher; else delete this.gs._hauptaktionsSpiel; }
+      }
       if (r.cancelled) { this._zusageAuftrittVerwerfen(zusage); return { retry: true }; }
       this._feuereZusageAuftritte(zusage);   // Spell ohne Abfrage: jetzt
     }
@@ -28495,9 +28880,12 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // If the spell declared itself a free action (Fire Bolts enhanced, etc.),
     // the immediate action wasn't consumed — grant another one
+    // Hauptaktion zuerst (Spielgestalter 14.12.2026): hat die Aktion die Hauptaktion genommen, gibt „counts as an additional Action" (Fire Bolts …) nichts zurück.
+    if (this.gs._spellFreeAction && angebot.ladung?.haupt) delete this.gs._spellFreeAction;
     if (this.gs._spellFreeAction) {
       delete this.gs._spellFreeAction;
       this.log('free_action_refund', { card: cardName, hero: hero.name, by: config.title });
+      this.zusatzaktionErstatten(angebot.ladung);   // ★ 14.12.2026: die Freiaktion war keine Zusatzaktion — ihre Mission-Ladung zurück; die Nachschlag-Aktion bucht ihre eigene
       // Die Nachschlag-Aktion oeffnet dieselbe Auswahl wie die erste:
       // bei einer AnyHero-Zusatzaktion darf der Spieler den Helden
       // erneut frei waehlen.
@@ -28566,25 +28954,223 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /** Darf dieser Held diesen Spell JETZT wirken (ohne Hand, ohne Stufen)? */
-  kannSofortWirken(playerIdx, heroIdx, cardName, wirkerSeite = playerIdx, { alsZusatzaktion = false } = {}) {
+  /**
+   * ★ 14.12.2026 (Spielgestalter: „Rubin castet Spells ohne ihre Bedingungen zu prüfen") — das ist die EINE Antwort auf „darf dieser Held diesen Spell als EFFEKT-Guss benutzen?"
+   * für jeden Effekt, der einen Spell „performen/benutzen … as an additional Action" lässt: dieselben Tore wie `validateActionPlay` (Einmal pro Spiel/Divine Gift, `spellPlayCondition`
+   * wie Laser Volleys „1 pro Zug", Namenssperren von Divine Gift of Creation, Eraser Beam, Thalia, Friendship, Trial of Coolness, Areas, Heldenbeschränkungen, Nulled/Silenced …),
+   * aber ohne Hand-, Stufen- und Wisdom-Prüfung — die richten sich nach dem Kartentext des Effekts („regardless of its level") und prüft der Aufrufer selbst.
+   * `zugUnabhaengig`: der Effekt läuft laut Text auch außerhalb des eigenen Zuges bzw. der Main/Action Phase.
+   * ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): auch für ATTACKS (Nieht, Taio) — dieselben Tore wie `validateActionPlay` für eine Attack-Karte
+   * (Knife Throw, Rioting Village, Mirjam/Ghuanjun `canPlayCard`, Berserk-Limit, Trial of Coolness, Nasty Prank …), wieder ohne Hand und Stufe.
+   * `ohneMission`: die Zusatzaktion bezahlt der Effekt selbst VOR allen anderen Quellen (Nieht), Mission of the Light Brigade ist dafür nicht gefragt (`zusatzaktionGesperrt`).
+   */
+  kannSofortWirken(playerIdx, heroIdx, cardName, wirkerSeite = playerIdx, { alsZusatzaktion = false, zugUnabhaengig = false, ohneMission = false } = {}) {
     try {
       // Der Guss ist eine ZUSATZAKTION (Chaos-Diamond): Duigno („cannot perform
-      // any other additional Actions") und Mission of the Light Brigade sperren sie.
-      if (alsZusatzaktion && (this.additionalActionsLocked(playerIdx) || this.missionLockActive(playerIdx))) return false;
-      // Die Aktivierung selbst war Duignos zweite Aktion: dessen Sperre
-      // („if you do, no other additional Actions") greift schon jetzt.
-      if (alsZusatzaktion) {
-        const zi = this.gs._heroEffectZusatzInst;
-        const zs = zi ? loadCardEffect(zi.counters?._effectOverride || zi.name) : null;
-        if (zs?.sperrtZusatzaktionenNachVerbrauch
-            && !Object.values(zi.counters?.aaGrants || {}).some(n => n > 0)) return false;
-      }
-      return !!this.validateActionPlay(playerIdx, cardName, -1, heroIdx, ['Spell'], {
+      // any other additional Actions") sperrt sie; Mission of the Light Brigade nur ohne freie Ladung (14.12.2026).
+      if (alsZusatzaktion && this.zusatzaktionGesperrt(playerIdx, { ohneMission })) return false;
+      return !!this.validateActionPlay(playerIdx, cardName, -1, heroIdx, ['Spell', 'Attack'], {
         sofortGuss: true,
+        ...(zugUnabhaengig ? { zugUnabhaengig: true } : {}),
         ...(wirkerSeite !== playerIdx ? { charmedOwner: wirkerSeite } : {}),
       });
     } catch (err) {
       console.error('[kannSofortWirken]', cardName, err.message);
+      return false;
+    }
+  }
+
+  /**
+   * ★★ HAUPTAKTION ZUERST (Spielgestalter 14.12.2026: „Der Spieler sollte nicht die Wahl bekommen, die 'second Action' zu verschwenden, während die normale Main-Action
+   * noch zur Verfügung steht. Diese wird by default IMMER als erste konsumiert.")
+   * In der Action Phase des aktiven Spielers, solange seine Hauptaktion unbenutzt ist und keine Aktion läuft, nimmt JEDE Aktion die Hauptaktion und ist bezahlt — auch eine
+   * Karte, die von sich aus eine Zusatzaktion ist (Quick Attack, Divine Gifts, Berserk …), ein Geber (Friendship, Idej Muras, Primordium, Mission …) und ein Effekt
+   * „as an additional Action" (Sofortaktion, Guss, Beschwörung). Die andere Quelle bleibt unverbraucht. Ausnahmen: „place" ist keine Aktion (`inherentIstPlatzieren`),
+   * Nieht bezahlt seinen Guss selbst (`ohneMission`), Reaktionen im gegnerischen Zug (nicht der aktive Spieler). Skill Test: eigener Aktionshaushalt je Held, unverändert.
+   * Gelesen von `zusatzaktionGesperrt`, `zusatzaktionVorbuchen` (Effektwege) und server.js (`doPlaySpell`, `doPlayCreature`).
+   */
+  hauptaktionZuerst(playerIdx) {
+    const gs = this.gs;
+    if (!gs || gs.result || gs.skillTest) return false;
+    if (gs.currentPhase !== PHASES.ACTION || gs.activePlayer !== playerIdx) return false;
+    const ps = gs.players[playerIdx];
+    if (!ps) return false;
+    if ((ps._actionsPlayedThisPhase || 0) > 0 || ps._hauptaktionLaeuft) return false;   // eine Aktion läuft schon (sie hat die Hauptaktion)
+    return !this.mainActionSpent(playerIdx);
+  }
+
+  /**
+   * Läuft gerade das Handspiel `cardName` von `playerIdx` als Hauptaktion nach `hauptaktionZuerst` (server.js stempelt `gs._hauptaktionsSpiel`)? Karten mit Wahl „Special
+   * (Kosten, Zusatzaktion) oder Normal (Aktion)" fragen dann nicht: die Hauptaktion ist ohnehin verbraucht, Special würde nur Kosten zahlen.
+   */
+  spielNimmtHauptaktion(playerIdx, cardName = null) {
+    const h = this.gs?._hauptaktionsSpiel;
+    return !!h && h.pi === playerIdx && (cardName == null || h.cardName === cardName);
+  }
+
+  /**
+   * Ein Effekt hat die Hauptaktion genommen (`zusatzaktionFest` eines Hauptaktions-Belegs): Held als „hat gehandelt" stempeln und die Phase nachschalten wie nach jeder
+   * Hauptaktion (Main Phase 2; `advanceToPhase` hält bei offener zweiter Aktion). Der Wechsel wartet, bis das Brett ruht (`queuePostChainAction`).
+   */
+  _hauptaktionVerbuchen(playerIdx, heroIdx) {
+    const ps = this.gs.players[playerIdx];
+    if (!ps) return;
+    if (!ps.heroesActedThisTurn) ps.heroesActedThisTurn = [];
+    let hi = Number.isInteger(heroIdx) && heroIdx >= 0 ? heroIdx : (ps.heroes || []).findIndex(h => h?.name && h.hp > 0);
+    if (hi < 0) hi = 0;
+    if (!ps.heroesActedThisTurn.includes(hi)) ps.heroesActedThisTurn.push(hi);
+    const nr = this.gs._aktionsphaseNr;
+    this.queuePostChainAction(async () => {
+      const gs = this.gs;
+      if (gs.result || gs.currentPhase !== PHASES.ACTION || gs.activePlayer !== playerIdx || gs._aktionsphaseNr !== nr) return;
+      if (!this.mainActionSpent(playerIdx)) return;
+      if (gs._preventPhaseAdvance) { delete gs._preventPhaseAdvance; return; }   // ein Zweitaktions-Zuschlag hält die Phase (einmalig, wie in den Spielwegen)
+      await this.advanceToPhase(playerIdx, PHASES.MAIN2);
+      this.sync();
+    });
+  }
+
+  /**
+   * ★ Spielgestalter 14.12.2026 („Nur Effekte, die ausdrücklich 'place' sagen, gelten NICHT als verbrauchte Action. Das ist eine Sonderregel dieses Key Words."):
+   * ist die inhärente Zusatzaktion dieser Karte in Wahrheit ein PLACE (Deepsea-Tauschplatz, 500 Piranhas)? Markiert am Skript (`inherentIstPlatzieren: true`) oder an der
+   * gemeinsamen `inherentAction`-Funktion (`fn.platzieren = true`, `_deepsea-shared`). So ein Spiel ist keine Aktion: kein Eintrag in der Aktionsfolge, keine
+   * Mission-Ladung, keine Duigno-/Mission-Sperre, nicht „Hauptaktion zuerst".
+   */
+  inherentIstPlatzieren(scriptOderName) {
+    const s = typeof scriptOderName === 'string' ? loadCardEffect(scriptOderName) : scriptOderName;
+    return !!(s && (s.inherentIstPlatzieren === true || (typeof s.inherentAction === 'function' && s.inherentAction.platzieren === true)));
+  }
+
+  /** Ist DIESES Spiel (Karte, Held, Zielplatz) ein Place über die inhärente Regel der Karte (`inherentIstPlatzieren`)? Dieselbe Auswertung wie `cardHasInherentAction`. */
+  inherentPlatzieren(playerIdx, heroIdx, cardData, opts = {}) {
+    const script = cardData?.name ? loadCardEffect(cardData.name) : null;
+    if (!this.inherentIstPlatzieren(script)) return false;
+    if (script.inherentAction === true) return true;
+    if (typeof script.inherentAction !== 'function') return false;
+    const hs = (isSeat(this.gs, opts?.heroOwner)) ? opts.heroOwner : playerIdx;
+    try {
+      return !!this._mitWirker(playerIdx, heroIdx, hs, () => script.inherentAction(this.gs, playerIdx, heroIdx, this, opts));
+    } catch (err) {
+      console.error(`[inherentAction] ${cardData.name} threw:`, err.message);
+      return false;
+    }
+  }
+
+  /**
+   * ★ 14.12.2026: darf `playerIdx` JETZT eine Zusatzaktion aus einem Effekt ausführen? Duigno („you cannot perform any other additional Actions during your turn"),
+   * Mission of the Light Brigade („You cannot perform any other additional Actions this turn") und Duignos Sperre, sobald seine zweite Aktion gerade verbraucht wird.
+   * Gelesen von `kannSofortWirken` und `effektGussErlaubt` (mit `alsZusatzaktion`). true = gesperrt.
+   * ★ Spielgestalter 14.12.2026 (S03-15, „Ja"): ein Effekt-Guss „as an additional Action" VERBRAUCHT unter Mission eine Ladung (`zusatzaktionVerbuchen`), statt gesperrt zu sein —
+   * gesperrt nur, wenn Mission auch eine normale Zusatzaktion sperren würde (keine Ladung mehr). `ohneMission`: der Effekt bezahlt die Zusatzaktion selbst (Nieht).
+   */
+  zusatzaktionGesperrt(playerIdx, { ohneMission = false } = {}) {
+    // ★ Spielgestalter 14.12.2026 („Diese wird by default IMMER als erste konsumiert"): steht die Hauptaktion der Action Phase noch offen, ist die nächste Aktion
+    // KEINE Zusatzaktion — sie nimmt die Hauptaktion (`hauptaktionZuerst`). Duigno/Mission sperren sie dann nicht.
+    if (this.hauptaktionZuerst(playerIdx)) return false;
+    if (this.additionalActionsLocked(playerIdx)) return true;
+    if (!ohneMission && this.missionLockActive(playerIdx) && this.missionChargesLeft(playerIdx) <= 0) return true;
+    // Die Aktivierung selbst war Duignos zweite Aktion: dessen Sperre („if you do, no other additional Actions") greift schon jetzt.
+    const zi = this.gs._heroEffectZusatzInst;
+    const zs = zi ? loadCardEffect(zi.counters?._effectOverride || zi.name) : null;
+    return !!(zs?.sperrtZusatzaktionenNachVerbrauch && !Object.values(zi.counters?.aaGrants || {}).some(n => n > 0));
+  }
+
+  /**
+   * ★ Spielgestalter 14.12.2026 (S03-15, „Ja"): ein Effekt-Guss „as an additional Action" (Victory Phoenix Cannon, Skeleton Wizard, Yukana, Learning …) ist unter Mission of the
+   * Light Brigade eine ihrer zwei Zusatzaktionen — er verbraucht eine Ladung wie eine normale Zusatzaktion (dieselbe Buchung wie die inhärente in `runHooks('onAnyActionResolved')`).
+   * Gerufen von `meldeGussAlsAktion` (außer mit `ohneMissionLadung`) und von `_castSpellImmediately` mit `pruefenZusatz` ohne Meldung (Time Distortion). Liefert true, wenn eine Ladung ging.
+   */
+  zusatzaktionVerbuchen(playerIdx) {
+    if (!this.missionLockActive(playerIdx) || this.missionChargesLeft(playerIdx) <= 0) return false;
+    const ps = this.gs.players[playerIdx];
+    if (!this.consumeAdditionalAction(playerIdx, MISSION_AA_TYPE) && ps) ps._missionCharges = Math.max(0, (ps._missionCharges || 0) - 1);
+    return true;
+  }
+
+  /**
+   * ★ Spielgestalter 14.12.2026 („Ja, schon am Start verbuchen und ggf. weitere additional Actions unterdrücken!"): die Mission-Ladung einer Zusatzaktion wird zu BEGINN ihrer
+   * Auflösung gebucht, nicht erst am Ende — sonst nimmt ein Effekt-Guss „as an additional Action" MITTEN in der Aktion die letzte Ladung, und die Aktion selbst bleibt gratis.
+   * Ist die letzte Ladung so weg, sperrt `zusatzaktionGesperrt` jede weitere Zusatzaktion dieser Auflösung (Gusswege, `performImmediateAction`, `getHeroEligibleActionCards`).
+   * Liefert einen Beleg `{ pi, gebucht, fest }`: `zusatzaktionErstatten(beleg)` gibt die Ladung zurück, solange die Aktion nicht verbindlich ist (Abbruch der Kosten-/Zielwahl,
+   * Rückkehr zur Auswahl); `meldeGussAlsAktion(…, { ladung: beleg })` bzw. `zusatzaktionFest(beleg)` macht sie verbindlich (danach erstattet nichts mehr).
+   * Ohne Mission-Sperre (oder `ohneMission`: Nieht) bucht der Beleg nichts.
+   */
+  zusatzaktionVorbuchen(playerIdx, { ohneMission = false, heroIdx = null } = {}) {
+    // ★ Spielgestalter 14.12.2026 („Hauptaktion zuerst"): steht die Hauptaktion der Action Phase noch offen, NIMMT diese Aktion sie — der Beleg trägt `haupt`, keine Ladung
+    // und kein anderer Geber wird verbraucht. Der Zähler läuft sofort hoch (laufende Hauptaktion: eine Zusatzaktion IN ihr ist wieder eine echte Zusatzaktion);
+    // `zusatzaktionFest` stempelt den Helden und schaltet die Phase nach, `zusatzaktionErstatten` nimmt den Zähler zurück. `ohneMission` (Nieht) bezahlt sich selbst.
+    if (!ohneMission && this.hauptaktionZuerst(playerIdx)) {
+      const ps = this.gs.players[playerIdx];
+      ps._actionsPlayedThisPhase = (ps._actionsPlayedThisPhase || 0) + 1;
+      return { pi: playerIdx, gebucht: false, fest: false, haupt: true, heroIdx };
+    }
+    return { pi: playerIdx, gebucht: !ohneMission && this.zusatzaktionVerbuchen(playerIdx), fest: false };
+  }
+
+  /** Die Zusatzaktion des Belegs ist verbindlich ausgeführt — ihre Ladung bleibt verbraucht (Hauptaktions-Beleg: die Hauptaktion ist verbraucht, `_hauptaktionVerbuchen`). */
+  zusatzaktionFest(beleg, { heroIdx = null } = {}) {
+    if (!beleg || beleg.fest) return;
+    beleg.fest = true;
+    if (beleg.haupt && !beleg.erstattet) this._hauptaktionVerbuchen(beleg.pi, heroIdx ?? beleg.heroIdx);
+  }
+
+  /** Abbruch vor der Verbindlichkeit: die vorgebuchte Mission-Ladung zurückgeben (idempotent; ein fester Beleg erstattet nichts). true, wenn eine Ladung zurückging. */
+  zusatzaktionErstatten(beleg) {
+    if (beleg?.haupt && !beleg.fest && !beleg.erstattet) {   // Hauptaktions-Beleg: der vorab hochgezählte Zähler geht zurück
+      beleg.erstattet = true;
+      const ps = this.gs.players[beleg.pi];
+      if (ps) ps._actionsPlayedThisPhase = Math.max(0, (ps._actionsPlayedThisPhase || 0) - 1);
+      return true;
+    }
+    if (!beleg?.gebucht || beleg.fest) return false;
+    beleg.gebucht = false;
+    this._missionLadungZurueck(beleg.pi);
+    return true;
+  }
+
+  /**
+   * Eine Mission-Ladung zurückgeben: Spielerzähler (führend) UND Ladung an der Instanz (für Menü und `findAdditionalActionForCard`). Nur im Zug der Sperre.
+   * `inst`: die Mission-Instanz, wenn der Aufrufer sie kennt (Rücknahme einer gewählten Zusatzaktion, `restoreAdditionalAction`).
+   */
+  _missionLadungZurueck(playerIdx, inst = null) {
+    const ps = this.gs.players[playerIdx];
+    if (!ps || !this.missionLockActive(playerIdx)) return;
+    ps._missionCharges = (ps._missionCharges || 0) + 1;
+    const traeger = inst || this.cardInstances.find(c => c.counters?.aaGrants && MISSION_AA_TYPE in c.counters.aaGrants && this._zusatzAnbieterVon(c, playerIdx));
+    if (traeger) {
+      traeger.counters.aaGrants[MISSION_AA_TYPE] = (traeger.counters.aaGrants[MISSION_AA_TYPE] || 0) + 1;
+      this._syncAAMirror(traeger);
+    }
+  }
+
+  /**
+   * ★ 14.12.2026 (Spielgestalter: „Prüf einmal alle separaten Spellcasting-Wege!") — die KARTEN-Tore eines Effekt-Gusses (Spell oder Attack) ohne Zug-/Phasen-, Hand-, Stufen- und Wisdom-Prüfung
+   * und ohne die Aktions-Tore des Helden (Frost, Aktionsdeckel, Combo …). Für Wege, deren Wirker eine KREATUR ist (Skeleton Wizard/Priest, Demon's Gate, Chaorc Friendly Fireballer: `kreatur`),
+   * deren Aktion schon bezahlt ist (Friedhelm: „spend your Action") oder deren Held schon anderweitig geprüft ist (Love Shot: geliehener Held, Liste `getHeroPlayableCards`).
+   * Dieselben Tore wie die Kartenschleife von `getHeroEligibleActionCards`: Einmal pro Spiel (Divine Gift …), `spellPlayCondition`, Eraser Beam („only Spell"), Thalia, Area-Sperren/-Platz,
+   * `canPlayWithHero` und `effektGussKartenSperre` (Divine Gift of Creation, Friendship, Trial of Coolness, Knife Throw, Rioting Village, Nasty Prank, Heldenbeschränkungen, Nulled …).
+   * `alsZusatzaktion`: der Guss ist „an additional Action" — zusätzlich die Aktionssperre (`areActionsBlocked`) und Duigno/Mission (`zusatzaktionGesperrt`).
+   * @returns {boolean} true = erlaubt
+   */
+  effektGussErlaubt(playerIdx, heroIdx, cardName, { heroOwner = playerIdx, ohneStatus = false, kreatur = false, alsZusatzaktion = false, ohneAreaKapazitaet = false } = {}) {
+    try {
+      const gs = this.gs;
+      const ps = gs.players[playerIdx];
+      const cd = this._getCardDB()[cardName];
+      if (!ps || !cd || (cd.cardType !== 'Spell' && cd.cardType !== 'Attack')) return false;
+      if (alsZusatzaktion && (this.areActionsBlocked(playerIdx) || this.zusatzaktionGesperrt(playerIdx))) return false;
+      const script = loadCardEffect(cardName);
+      if (script?.oncePerGame && !script.isSurprise && ps._oncePerGameUsed?.has(script.oncePerGameKey || cardName)) return false;
+      if (script?.spellPlayCondition && !script.spellPlayCondition(gs, playerIdx, this)) return false;
+      if (cd.cardType === 'Spell' && ps._spellLockTurn === gs.turn && ps._silenceBonusSpell !== gs.turn) return false;   // Eraser Beam (Silence-Bonus ausgenommen)
+      if (cd.cardType === 'Spell' && this.thaliaSupportSperre(playerIdx, cd)) return false;
+      if (this.areaKarteGesperrt(cd, playerIdx, { kapazitaet: !ohneAreaKapazitaet })) return false;
+      const fremd = heroOwner !== playerIdx;
+      if (script?.canPlayWithHero && !this._mitWirker(playerIdx, heroIdx, fremd ? heroOwner : null,
+          () => script.canPlayWithHero(gs, playerIdx, heroIdx, cd, this))) return false;
+      return !this.effektGussKartenSperre(playerIdx, heroIdx, cardName, { heroOwner, ohneStatus, kreatur });
+    } catch (err) {
+      console.error('[effektGussErlaubt]', cardName, err.message);
       return false;
     }
   }
@@ -28657,10 +29243,18 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Moment des Wirkens geprueft — Status (Nulled, Silenced, Frozen, tot),
     // Spell-Sperren (Eraser Beam), Spielbedingungen und Einmal-pro-Spiel.
     // Faellt eine Pruefung durch, fizzelt der Spell: er wird nicht gewirkt.
-    if (opts.pruefen && cardData.cardType === 'Spell' && !this.kannSofortWirken(playerIdx, heroIdx, cardName, wirkerSeite, { alsZusatzaktion: !!opts.pruefenZusatz })) {
+    if (opts.pruefen && cardData.cardType === 'Spell' && !this.kannSofortWirken(playerIdx, heroIdx, cardName, wirkerSeite, { alsZusatzaktion: !!opts.pruefenZusatz, zugUnabhaengig: !!opts.pruefenZugUnabhaengig })) {
       this.log('immediate_cast_fizzled', { player: ps.username, hero: hero.name, card: cardName, by: opts.by || null });
       await this.zeigeFizzle(cardName, { playerIdx, grund: 'cannot_cast_now' });
       return { cancelled: true, fizzled: true };
+    }
+    // ★ Spielgestalter 14.12.2026 (Duigno: „gründlich global abgesichert, damit keine additionals durchs Netz kommen!"): ein Guss „as an additional Action" findet unter
+    // Duignos Sperre bzw. Mission ohne Ladung nicht statt — letzte Sicherung hinter den Prüfungen der Aufrufer (`kannSofortWirken`, `effektGussErlaubt`,
+    // `performImmediateAction`). `ohneMissionLadung`: die Ladung hat der Aufrufer schon gebucht (bzw. der Guss ist gratis, Nieht) — dann zählt nur Duigno.
+    // `hauptaktion`: der Aufrufer (`performImmediateAction`) hat für diesen Guss schon die Hauptaktion genommen (Hauptaktion zuerst) — keine Zusatzaktion, kein Tor.
+    if ((opts.alsZusatzaktion || opts.pruefenZusatz) && !opts.hauptaktion && this.zusatzaktionGesperrt(playerIdx, { ohneMission: !!opts.ohneMissionLadung })) {
+      this.log('immediate_cast_fizzled', { player: ps.username, hero: hero.name, card: cardName, by: opts.by || null, reason: 'additional_actions_locked' });
+      return { cancelled: true, fizzled: true, gesperrt: true };
     }
     const pool = opts.pool || ps.hand;
     const poolIndex = typeof opts.poolIndex === 'number' ? opts.poolIndex : pool.indexOf(cardName);
@@ -28743,6 +29337,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     // nicht selbst mit („keine Karte zaehlt sich selbst", `zaehleInAblage`).
     const _ablageVorher = this.gs._inAblageGewirkt;
     if (opts.bereitsInAblage) this.gs._inAblageGewirkt = { pi: playerIdx, name: cardName };
+    // ★ Spielgestalter 14.12.2026 („Ja, schon am Start verbuchen und ggf. weitere additional Actions unterdrücken!"): ein Guss „as an additional Action" (`alsZusatzaktion`, Time Distortion
+    // mit `pruefenZusatz`) bucht seine Mission-Ladung JETZT, vor Kette und `onPlay` — ein Effekt darin, der selbst „as an additional Action" wirkt, sieht sie schon verbraucht. Ein Abbruch
+    // gibt sie unten zurück; `ohneMissionLadung`: die Ladung bucht der Aufrufer (`performImmediateAction`) oder der Guss ist gratis (Nieht).
+    // Hauptaktion zuerst (Spielgestalter 14.12.2026): steht die Hauptaktion der Action Phase offen, nimmt der Guss sie (Beleg `haupt`).
+    const _ladung = ((opts.alsZusatzaktion || opts.pruefenZusatz) && !opts.ohneMissionLadung && !opts.hauptaktion) ? this.zusatzaktionVorbuchen(playerIdx, { heroIdx }) : null;
     try {
       // ★ v1323 (Tester-Befund 23.9.: Yukana + Supply Chain zog nur bis 6):
       // waehrend der Aufloesung gilt die Karte als „aufloesend" — Effekte,
@@ -28876,14 +29475,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     this.gs._spellCancelled = _cancelVorher;
     // „Only 1 per game" (Hymn of Rebirth, Divine Gift …): auch der Sofort-Guss
     // verbraucht das Einmal-Limit — der regulaere Weg stempelt in server.js.
-    if (!abgebrochen && cardData.cardType === 'Spell') {
-      this.thaliaNotiereSupportZauber(playerIdx, cardName);   // W49a (Thalia): 1 Kopie je Support Spell pro Zug
-      const _opgScript = loadCardEffect(cardName);
-      if (_opgScript?.oncePerGame || _opgScript?.oncePerGameKey) {
-        if (!ps._oncePerGameUsed) ps._oncePerGameUsed = new Set();
-        ps._oncePerGameUsed.add(_opgScript.oncePerGameKey || cardName);
-      }
-    }
+    if (!abgebrochen && cardData.cardType === 'Spell') this.effektGussVerbuchen(playerIdx, cardName);
     if (abgebrochen) {
       // ★ v979: Aus der HAND ist nichts zurueckzulegen — die Karte hat
       // sie nie verlassen, und es ist auch nichts geflogen. Nur der
@@ -28898,6 +29490,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       this.gussAuftrittBeenden(_auftritt, { abgebrochen: true });   // v1338/v1339
       delete this.gs._pendingPlayLog;
       if (opts.excludeTargets) delete this.gs._spellExcludeTargets;
+      this.zusatzaktionErstatten(_ladung);   // ★ 14.12.2026: abgebrochen = keine Zusatzaktion — die vorgebuchte Mission-Ladung zurück
       this.log('immediate_action_cancelled', { hero: hero.name, card: cardName, by: opts.by || null });
       this.sync();
       return { cancelled: true };
@@ -29007,8 +29600,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     // gemeldet — ein zweiter Haken liesse Bleeding doppelt ticken und
     // zaehlte die Aktion doppelt (`_actionsPlayedThisTurn`).
     if (opts.alsZusatzaktion && !this.gs.result) {
-      await this.meldeGussAlsAktion(playerIdx, heroIdx, cardName, wirkerSeite !== playerIdx ? { heroOwner: wirkerSeite } : {});
+      await this.meldeGussAlsAktion(playerIdx, heroIdx, cardName, { ...(wirkerSeite !== playerIdx ? { heroOwner: wirkerSeite } : {}), ...(_ladung ? { ladung: _ladung } : { ohneMissionLadung: true, hauptaktion: !!opts.hauptaktion }) });
     }
+    // ★ 14.12.2026: Zusatzaktion ohne Aktionsmeldung (Time Distortion, `pruefenZusatz`) — die zu Beginn gebuchte Mission-Ladung ist verbraucht.
+    this.zusatzaktionFest(_ladung, { heroIdx });
     // ── Immediately end your turn afterwards: auch beim Sofort-Guss ──
     // Lesson in the Arts, Tanuki Escape, Great Offensive, Spontaneous
     // Reappearance ... setzen `gs._spellEndsTurn`; eingeloest wurde der Reiter
@@ -29029,6 +29624,23 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * ★ 14.12.2026: die Einmal-Limits eines Effekt-Gusses verbuchen — „Only 1 per game" (Divine Gift, Hymn of Rebirth …: `ps._oncePerGameUsed`) und Thalias „1 Kopie je Support Spell
+   * pro Zug". Der regulaere Weg stempelt in server.js (`doPlaySpell`); jeder Effekt, der einen Spell selbst auffuehrt (`_castSpellImmediately`, Learning, Rubin …), ruft DIESE Stelle,
+   * sobald der Guss nicht abgebrochen wurde (auch negiert: die Aktivierung hat begonnen).
+   */
+  effektGussVerbuchen(playerIdx, cardName) {
+    const ps = this.gs.players[playerIdx];
+    if (!ps) return;
+    if (this._getCardDB()[cardName]?.cardType !== 'Spell') return;
+    this.thaliaNotiereSupportZauber(playerIdx, cardName);   // W49a (Thalia): 1 Kopie je Support Spell pro Zug
+    const sc = loadCardEffect(cardName);
+    if (sc?.oncePerGame || sc?.oncePerGameKey) {
+      if (!ps._oncePerGameUsed) ps._oncePerGameUsed = new Set();
+      ps._oncePerGameUsed.add(sc.oncePerGameKey || cardName);
+    }
+  }
+
+  /**
    * ★★ v1364 — EIN Guss „as an additional Action" ist eine ausgefuehrte
    * Aktion (Madame Guillotine, Bleeding, Aktionszaehler). Eine Stelle fuer
    * die Meldung: `_castSpellImmediately` (mit `alsZusatzaktion`) und die
@@ -29037,13 +29649,22 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async meldeGussAlsAktion(playerIdx, heroIdx, cardName, extra = {}) {
     if (this.gs.result) return;
+    // ★ 14.12.2026: unter Mission of the Light Brigade verbraucht der Guss eine Ladung (`zusatzaktionVerbuchen`); `ohneMissionLadung`: eine Zusatzaktion, die der Effekt selbst
+    // VOR allen anderen Quellen bezahlt (Nieht), oder ein Weg, der seine Ladung selbst bucht (`performImmediateAction`). Verzögerte Güsse (Atta, Ghostly Warning) laufen nie im Zug des
+    // Wirkers — dort ist Missions Sperre ohnehin nicht aktiv.
+    // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): `ladung` = Beleg aus `zusatzaktionVorbuchen` — die Ladung ging schon zu Beginn des Gusses, hier wird sie nur verbindlich.
+    const { ohneMissionLadung = false, ladung = null, hauptaktion = false, ...hookExtra } = extra;
+    // ★ Hauptaktion zuerst (Spielgestalter 14.12.2026): ein Beleg mit `haupt` (bzw. `hauptaktion`: der Aufrufer hat die Hauptaktion schon genommen) meldet eine BEZAHLTE Aktion.
+    const beleg = ladung || (ohneMissionLadung ? null : this.zusatzaktionVorbuchen(playerIdx, { heroIdx }));
+    this.zusatzaktionFest(beleg, { heroIdx });
+    const haupt = !!hauptaktion || !!beleg?.haupt;
     const cardData = this._getCardDB()[cardName];
     await this.runHooks('onAnyActionResolved', {
       actionType: String(cardData?.cardType || 'spell').toLowerCase(), playerIdx, heroIdx,
       cardName, playedCardName: cardName,
-      isAdditional: true, isInherent: false, isFree: false,
+      isAdditional: !haupt, isInherent: false, isFree: false,
       _skipReactionCheck: true,
-      ...extra,
+      ...hookExtra,
     });
   }
 
@@ -29072,6 +29693,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   canPerformImmediateActionAnyHero(playerIdx, config = {}) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return false;
+    if (this.zusatzaktionGesperrt(playerIdx)) return false;   // ★ Spielgestalter 14.12.2026: Mission ohne Ladung / Duigno — die geschenkte Zusatzaktion fände nicht statt
     const cardDB = this._getCardDB();
     const eingeschraenkt = !!config.allowedCardTypes || typeof config.cardNameFilter === 'function';
     // ★ W34a (Al, 22.10.2026, Guardian Beast Hu): „any Hero you control" = nach AKTUELLER Kontrolle — `_zusatzaktionsHelden` (eigene Spalte ohne abgegebene Helden + uebernommene
@@ -29138,6 +29760,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         this.log('immediate_action_reprompt_capped', { by: config.title });
         return { played: false };
       }
+    if (this._sofortaktionGesperrt(playerIdx, null, config)) return { played: false, gesperrt: true };
     // Collect eligible cards across ALL alive heroes. Also build a
     // per-card → eligible-hero-indices map so the client knows which
     // Heroes can cast each highlighted card without re-deriving action-
@@ -29263,7 +29886,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const heldObjekt = (antwortSeite != null ? this.gs.players[antwortSeite] : ps).heroes[handelnderHeld];
     if (!heldObjekt?.name || heldObjekt.hp <= 0) return { played: false };
 
-    const ergebnis = await this._resolveImmediateActionPick(
+    const ergebnis = await this._sofortaktionMitLadung(
       playerIdx, handelnderHeld, heldObjekt, actionResult, antwortSeite != null ? { ...config, heroOwner: antwortSeite } : config,
       { activatableHeroEffects, activatableAbilities, chainAnyHero: true });
     if (!ergebnis?.retry) return ergebnis;
@@ -29997,6 +30620,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         for (const ps of this.gs.players) {
           if (ps) ps._actionsPlayedThisPhase = 0;
         }
+        // ★ Spielgestalter 14.12.2026: neue Aktionsfolge — die Zählung für die zweite Aktion beginnt mit dieser Action Phase (`zweiteAktionOffen`).
+        this._aktionsfolgeNeu();
         // v1444 Torchure: Zusatz-Action, solange der Held noch vergiftet ist.
         this._torchureZusatz(this.gs.activePlayer);
         // Spielregel des Duells (Academy-Ausdauerduell, server.js academyGoalWrap): `gs.extraActionEachPhase[p]` gibt Seite p in
@@ -30291,12 +30916,16 @@ this._deathWatch = (this._deathWatchStack || []).length
     const gs = this.gs;
     const ps = gs?.players?.[playerIdx];
     if (!ps || gs.result) return false;
+    const _warAktionsphase = gs.currentPhase === PHASES.ACTION;
     if (gs.currentPhase === PHASES.MAIN1) {
       await this.advanceToPhase(playerIdx, PHASES.ACTION);
     }
     if (!ps.heroesActedThisTurn) ps.heroesActedThisTurn = [];
     if (!ps.heroesActedThisTurn.includes(heroIdx)) ps.heroesActedThisTurn.push(heroIdx);
     if (gs.currentPhase === PHASES.ACTION) {
+      // ★ Spielgestalter 14.12.2026: die gratis eingetragene Aktion kostet doch die Aktion — in der Aktionsfolge wird sie bezahlt (bzw. die Hauptaktion der eben
+      // begonnenen Action Phase), damit eine zweite Aktion (Zhigao …) danach offen ist.
+      this._aktionsfolgeNachtraeglichBezahlt(playerIdx, { eigeneAktionInDieserPhase: _warAktionsphase });
       ps._actionsPlayedThisPhase = (ps._actionsPlayedThisPhase || 0) + 1;
       await this.advanceToPhase(playerIdx, PHASES.MAIN2);
     }
@@ -30463,9 +31092,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     // grant, which is the bug.
     if (!opts.manual && current === PHASES.ACTION && targetPhase === PHASES.MAIN2) {
       const ps = this.gs.players[playerIdx];
-      const actionsPlayed = ps?._actionsPlayedThisPhase || 0;
-      if (actionsPlayed === 1) {
-        if (ps?._bonusMainActions > 0) {
+      // ★ Spielgestalter 14.12.2026: nur halten, solange die zweite Aktion wirklich offen ist (`zweiteAktionOffen`: bisher genau die bezahlte Hauptaktion) —
+      // war die erste Aktion der Phase frei, ist der Platz verschwendet, und die Phase endet wie ohne Bonus.
+      if (this.zweiteAktionOffen(playerIdx)) {
+        if (this.bonusHauptaktionFrei(playerIdx)) {
           this.sync();
           return true; // Stay in Action Phase — Torchure-style grace slot
         }
@@ -31139,7 +31769,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // by MAIN2 it is spent or forfeit — either way not spendable here.
     const isActionPhase = (this.gs.currentPhase || 0) === 3;
     if (isActionPhase && !this.mainActionSpent(pi, heroIdx)) return true;
-    if ((ps._bonusMainActions || 0) > 0) return true;
+    if (this.bonusHauptaktionFrei(pi)) return true;   // Spielgestalter 14.12.2026 (`zweiteAktionOffen`)
     if (cardName && this.findAdditionalActionForCard(pi, cardName, heroIdx)) return true;
     return false;
   }
@@ -31163,7 +31793,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       this.sync();
       return true;
     }
-    if ((ps._bonusMainActions || 0) > 0) {
+    if (this.bonusHauptaktionFrei(pi)) {   // Spielgestalter 14.12.2026 (`zweiteAktionOffen`)
       ps._bonusMainActions = 0;
       this.sync();
       return true;
@@ -35371,7 +36001,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       spec = { ...spec, requiredInstIds: [...new Set([...(spec.requiredInstIds || []), ...ctx._requiredSacrificeInstIds])] };
     }
     const pi = ctx.cardOwner;
-    const selfId = ctx.card?.id;
+    // `spec.selbstErlaubt`: die zahlende Karte darf sich selbst opfern („sacrifice a Creature you control" eines
+    // Aktiv-Effekts, Green Dragoneer). Sonst wie immer ausgenommen (eine Beschwörung kann sich nicht selbst bezahlen).
+    const selfId = spec?.selbstErlaubt ? null : ctx.card?.id;
     const candidates = this._collectSacrificeCandidates(pi, spec, selfId);
     // ★ v972: Mit Fremdzielen (`spec.extraTargets`) ist „kein gueltiges
     // Opfer vorhanden" KEIN Grund zu verpuffen — der Waehler oeffnet
@@ -44152,7 +44784,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   // die einzige Form OHNE Beschwoerungs-Signal — gesperrt wird sie aber
   // genauso („cannot be revived by any effects").
   //
-  // Waechter: scripts/check-discard-summon.js.
+  // Waechter: scripts/checks/check-discard-summon.js.
 
   // ═══════════════════════════════════════════════════════════════
   //  AUS DEM DECK AUFS FELD — EINE Stelle (v1393, Als Auftrag 25.9.)
@@ -44164,7 +44796,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   // haengt. Mischen, Flug und Rueckgabe liefen je Karte verschieden.
   // Analog zum Ablage-Ruling 25.9. gilt auch PLATZIEREN aus dem Deck als
   // Beschwoerung aus dem Deck.
-  // Waechter: scripts/check-deck-summon.js.
+  // Waechter: scripts/checks/check-deck-summon.js.
 
   /** Hook-Extras jeder Beschwoerung/Platzierung aus dem Deck. */
   deckHookExtras(extra = {}) {
@@ -51607,6 +52239,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     // Normal discard negation — unchanged, immediate, no flight.
     if (!pilePs[pile]) pilePs[pile] = [];
+    this.rueckkehrNegiertAblegen(cardName);   // The White Eye: negiert → Rückkehr-Effekt mit negiert, bleibt in der Ablage
     pilePs[pile].push(cardName);
   }
 
@@ -51838,6 +52471,146 @@ this._deathWatch = (this._deathWatchStack || []).length
     const script = loadCardEffect(inst.counters?._effectOverride || inst.name);
     // ★ W7a (C01-16, Al): „Control of this Creature cannot change" ist ein laufender Passiv und ruht bei Frost/Betäubung/Negation.
     return script?.controlCannotChange === true && !this.isCardPassiveDormant(inst);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  // ★★ DIE ZWEITE AKTION DER ACTION PHASE (Spielgestalter 14.12.2026, wörtlich):
+  //   „Die "second Action" gibt NUR einen Bonus, wenn seit Beginn der Action Phase *erst* die "echte" Main-Action (also eine Action, die nicht additional ist,
+  //    sondern die Ressource 'Action' verbraucht) genutzt wird - und dann sofort als nächstes *noch* so eine "nicht anders bezahlte" Action ausgelöst wird. Diese
+  //    "zweite Main-Action" wird von Duigno, Zhigao und co abgedeckt. Ist die erste oder zweite Action der Action Phase *sowieso schon* frei, verschwendet man damit
+  //    die "second Action" innerhalb der Action Phase."
+  //
+  // Die Engine führt dafür je Spieler die AKTIONSFOLGE der laufenden Action Phase (`ps._aktionsfolge = { nr, eintraege: [{ bezahlt, art, karte }] }`, `nr` =
+  // `gs._aktionsphaseNr`, hochgezählt zu Beginn jeder Action Phase). Eingetragen wird an GENAU EINER Stelle: `runHooks('onAnyActionResolved')` — dem Sammelpunkt,
+  // durch den jeder Aktionsweg läuft (Spell/Attack/Creature aus der Hand, Ability und Heldeneffekt mit Aktionskosten, Sofort-Güsse und -Beschwörungen „as an
+  // additional Action", Coffee & Co.). Gezählt wird alles, was eine Aktion ist (`_bleedTriggersForAction`, dieselbe Abgrenzung wie `_actionsPlayedThisTurn`), auch
+  // freie und zusätzliche Aktionen; `bezahlt` = weder Zusatzaktion noch inhärent noch frei geworden (die Ressource 'Action' ist verbraucht).
+  //
+  // `zweiteAktionOffen(pi)` ist DAS EINE Prädikat für jeden Zweitaktions-Bonus (Zuschläge mit `isSecondActionGrant`: Zhigao, Duigno, Soul Shard Ba, Lunatic Hawk,
+  // Calm Diatribe, Weapon Unleashing, Reiza, Giga Steroids, Swellpnir; der allgemeine Platz `_bonusMainActions`: Torchure, Clausss, Zusatz-Action je Phase;
+  // Karians heldengebundene `bonusActions` mit `zweiteAktion`): wahr genau dann, wenn in dieser Action Phase bisher EINE Aktion lief und diese bezahlt war. Die
+  // Aktion, die den Bonus dann nutzt, ist die zweite; danach (und nach jeder freien ersten oder zweiten Aktion) ist der Platz für diese Phase verbraucht.
+  // Skill Test: eigene Aktionswirtschaft je Held (`st.heroEco`) — dort bleibt die alte Zählung.
+  // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+  /** Aktionsfolge der LAUFENDEN Action Phase von `playerIdx` (Array, nicht verändern) — leer außerhalb oder vor der ersten Aktion. */
+  aktionsfolge(playerIdx) {
+    const f = this.gs?.players?.[playerIdx]?._aktionsfolge;
+    if (!f || f.nr !== (this.gs._aktionsphaseNr || 0)) return [];
+    return f.eintraege || [];
+  }
+
+  /** Beginn einer Action Phase: neue, leere Aktionsfolge für alle Spieler. */
+  _aktionsfolgeNeu() {
+    this.gs._aktionsphaseNr = (this.gs._aktionsphaseNr || 0) + 1;
+    for (const ps of (this.gs.players || [])) if (ps) ps._aktionsfolge = { nr: this.gs._aktionsphaseNr, eintraege: [] };
+  }
+
+  /**
+   * Eine aufgelöste Aktion eintragen — NUR aus `runHooks('onAnyActionResolved')` (vor den Zuhörern, damit sie den neuen Stand lesen). Nur die Action Phase des
+   * aktiven Spielers; Reaktionen (`isReaction`) und Nicht-Aktionen (Artefakt, Trank, Area …) zählen nicht.
+   */
+  _aktionsfolgeEintragen(hookCtx = {}) {
+    const gs = this.gs;
+    if (!gs || gs.skillTest || gs.currentPhase !== PHASES.ACTION) return;
+    const pi = hookCtx.playerIdx;
+    if (pi == null || pi !== gs.activePlayer || hookCtx.isReaction) return;
+    if (hookCtx.platzieren) return;   // ★ Spielgestalter 14.12.2026: „place" ist keine Aktion (Deepsea-Tauschplatz, 500 Piranhas)
+    if (!this._bleedTriggersForAction(hookCtx)) return;
+    const ps = gs.players[pi];
+    if (!ps) return;
+    const nr = gs._aktionsphaseNr || 0;
+    if (!ps._aktionsfolge || ps._aktionsfolge.nr !== nr) ps._aktionsfolge = { nr, eintraege: [] };
+    ps._aktionsfolge.eintraege.push({
+      bezahlt: !hookCtx.isAdditional && !hookCtx.isInherent && !hookCtx.isFree,
+      art: String(hookCtx.actionType || ''),
+      karte: hookCtx.playedCardName || hookCtx.cardName || hookCtx.abilityName || null,
+    });
+    // Verschwendet (freie erste/zweite Aktion): ein liegengebliebener allgemeiner Platz (Torchure, Clausss) ist für diese Phase weg — auch in der Anzeige.
+    if ((ps._bonusMainActions || 0) > 0 && this.zweiteAktionVerbraucht(pi)) ps._bonusMainActions = 0;
+  }
+
+  /**
+   * Eine Aktion dieser Action Phase kostet NACHTRÄGLICH doch die Aktion (`burnUpcomingAction`: Pillar of Light ohne Treffer). War die zuletzt eingetragene Aktion
+   * gratis (inhärent gespielt), wird sie zur bezahlten; sonst (die Aktion lief in Main Phase 1, die Action Phase beginnt gerade) kommt ein bezahlter Eintrag dazu.
+   */
+  _aktionsfolgeNachtraeglichBezahlt(playerIdx, { eigeneAktionInDieserPhase = false } = {}) {
+    const gs = this.gs;
+    if (!gs || gs.skillTest || gs.currentPhase !== PHASES.ACTION) return;
+    const ps = gs.players[playerIdx];
+    if (!ps) return;
+    const nr = gs._aktionsphaseNr || 0;
+    if (!ps._aktionsfolge || ps._aktionsfolge.nr !== nr) ps._aktionsfolge = { nr, eintraege: [] };
+    const e = ps._aktionsfolge.eintraege;
+    if (eigeneAktionInDieserPhase && e.length > 0 && !e[e.length - 1].bezahlt) e[e.length - 1].bezahlt = true;
+    else e.push({ bezahlt: true, art: 'burn', karte: null });
+  }
+
+  /**
+   * ★ DAS Zweitaktions-Prädikat (s. Kopf): darf die NÄCHSTE, nicht anders bezahlte Aktion von `playerIdx` den Zweitaktions-Bonus nutzen? Action Phase des aktiven
+   * Spielers, genau eine Aktion bisher, und die war die bezahlte Hauptaktion.
+   */
+  zweiteAktionOffen(playerIdx) {
+    const gs = this.gs;
+    const ps = gs?.players?.[playerIdx];
+    if (!ps) return false;
+    if (gs.skillTest) return (ps._actionsPlayedThisPhase || 0) === 1;   // Skill Test: alte Zählung je Held (s. Kopf)
+    if (gs.currentPhase !== PHASES.ACTION || gs.activePlayer !== playerIdx) return false;
+    const e = this.aktionsfolge(playerIdx);
+    return e.length === 1 && e[0].bezahlt === true;
+  }
+
+  /** Ist der Zweitaktions-Platz dieser Action Phase schon weg (benutzt oder durch eine freie erste/zweite Aktion verschwendet)? */
+  zweiteAktionVerbraucht(playerIdx) {
+    const gs = this.gs;
+    if (!gs || gs.skillTest || gs.currentPhase !== PHASES.ACTION || gs.activePlayer !== playerIdx) return false;
+    return this.aktionsfolge(playerIdx).length >= 1 && !this.zweiteAktionOffen(playerIdx);
+  }
+
+  /**
+   * Sperrt Duigno oder Mission of the Light Brigade gerade einen FREMDEN Zusatzaktions-Bonus (alles außer Missions eigenen Ladungen)? Die Zweitaktions-Plätze
+   * (`_bonusMainActions`, `bonusActions`, `isSecondActionGrant`) sind Zusatzaktionen: Duigno („cannot perform any other additional Actions") sperrt sie, unter Mission
+   * („You cannot perform any other additional Actions this turn") zahlt stattdessen eine Mission-Ladung (ihr Zuschlag, gesperrt bei 0) — Spielgestalter 14.12.2026.
+   */
+  fremderZusatzBonusGesperrt(playerIdx) {
+    return this.zusatzaktionGesperrt(playerIdx) || this.missionLockActive(playerIdx);
+  }
+
+  /** Allgemeiner zweiter Platz (`_bonusMainActions`: Torchure, Clausss, Zusatz-Action je Phase) JETZT einlösbar? */
+  bonusHauptaktionFrei(playerIdx) {
+    const ps = this.gs?.players?.[playerIdx];
+    if (!ps || !((ps._bonusMainActions || 0) > 0)) return false;
+    if (!this.zweiteAktionOffen(playerIdx)) return false;
+    return !this.fremderZusatzBonusGesperrt(playerIdx);
+  }
+
+  /** Bonus-Platz dieses Helden JETZT (Karian/Ghuanjun über `bonusAktionFuer`, oder `_bonusMainActions`) — Ersatz für das frühere Paar „bonusActions || _bonusMainActions". */
+  bonusPlatzFuer(playerIdx, heroIdx, heroOwner = playerIdx) {
+    return this.bonusAktionFuer(playerIdx, heroIdx, heroOwner) || this.bonusHauptaktionFrei(playerIdx);
+  }
+
+  /**
+   * Ist JETZT irgendein Zweitaktions-Bonus einlösbar (für Spielbarkeit/CPU/Phasenriegel)? `_bonusMainActions`, Karians `bonusActions` oder ein lebender
+   * `isSecondActionGrant`-Zuschlag. `heroIdx` (optional): nur Boni, die dieser Held nutzen darf.
+   */
+  zweiterAktionsplatzOffen(playerIdx, heroIdx = null, heroOwner = playerIdx) {
+    if (!this.zweiteAktionOffen(playerIdx) || this.fremderZusatzBonusGesperrt(playerIdx)) return false;
+    if (this.bonusHauptaktionFrei(playerIdx)) return true;
+    const b = this.gs.players[playerIdx]?.bonusActions;
+    if (b?.zweiteAktion && (heroIdx == null || (b.heroIdx === heroIdx && (b.heroOwner ?? playerIdx) === heroOwner))
+        && this.bonusAktionFuer(playerIdx, b.heroIdx, b.heroOwner ?? playerIdx)) return true;
+    for (const inst of this.cardInstances) {
+      if (!this._zusatzAnbieterVon(inst, playerIdx)) continue;
+      for (const [typeId, n] of this._instAAEntries(inst)) {
+        if (!(n > 0)) continue;
+        const config = this._additionalActionTypes?.[typeId];
+        if (!config?.isSecondActionGrant) continue;
+        if (heroIdx != null && config.heroRestricted && (inst.heroIdx !== heroIdx
+            || (inst.counters?._grantSeite != null ? inst.counters._grantSeite !== heroOwner : (inst.zone !== 'hand' && this.physicalSide(inst) !== heroOwner)))) continue;
+        if (this._isSecondActionGrantAvailable(playerIdx, config, heroIdx ?? undefined)) return true;
+      }
+    }
+    return false;
   }
 
   /**
@@ -52880,7 +53653,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    *
    * ★ W74a (Al): NUR fuer echte ABWUERFE. Wer Karten von der Hand LOESCHT (Kosten oder Wirkung), ruft das nicht auf — und wer es
    * doch tut, bekommt mit `opts.deleteMode` / `opts.delete` / `opts.loeschen` ein `false` ohne Frage und ohne HOPT-Verbrauch.
-   * (Wächter: scripts/check-boris-delete.js.)
+   * (Wächter: scripts/checks/check-boris-delete.js.)
    */
   async borisVerzicht(pi, count, opts = {}) {
     if (opts.deleteMode || opts.delete || opts.loeschen) return false;
@@ -53043,7 +53816,17 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!cardInstance?.counters) return;
     const tid = typeId || cardInstance.counters._aaLastConsumed;
     if (!tid) return;
+    // ★ 14.12.2026: die Aktion über Duignos Zuschlag kam nicht zustande — seine vorläufige Sperre fällt mit (s. `consumeAdditionalAction`).
+    for (const vps of (this.gs.players || [])) {
+      if (vps?._zusatzSperreVorlaeufig?.instId === cardInstance.id) delete vps._zusatzSperreVorlaeufig;
+    }
     if (!cardInstance.counters.aaGrants) cardInstance.counters.aaGrants = {};
+    // ★ 14.12.2026: Mission of the Light Brigade hat ZWEI Ladungen und einen führenden Spielerzähler (`_missionCharges`, von `onConsume` gesenkt). Die Rücknahme setzte bisher
+    // nur die Instanz auf 1 — der Zähler blieb gesenkt: eine abgebrochene Zusatzaktion (Zielwahl weggeklickt, Kosten nicht bezahlt) kostete trotzdem eine Ladung.
+    if (tid === MISSION_AA_TYPE) {
+      const seite = cardInstance.controller ?? cardInstance.owner;
+      if (this.missionLockActive(seite)) { this._missionLadungZurueck(seite, cardInstance); return; }
+    }
     cardInstance.counters.aaGrants[tid] = 1;
     this._syncAAMirror(cardInstance);
   }
@@ -53084,16 +53867,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     const ps = this.gs.players[playerIdx];
     if (!ps) return false;
-    const isActionPhase = (this.gs.currentPhase || 0) === PHASES.ACTION;
-    const actionsPlayed = ps._actionsPlayedThisPhase || 0;
-    if (!isActionPhase || actionsPlayed !== 1) return false;
-    // ★ v983 (Als Praezisierung 12.9., Duigno): strengere Spielart —
-    // der Zuschlag darf NUR die zweite Aktion des ZUGES sein. Wer in
-    // einer Main Phase schon gehandelt hat (Quick Attack, Dangerous
-    // Knowledge), ist mit der Aktion der Action Phase bereits bei
-    // zwei; dann gibt es hier nichts mehr. Andere Zuschlaege ohne die
-    // Flagge bleiben bei der alten, phasenbezogenen Regel.
-    if (config.secondActionOfTurn && (ps._actionsPlayedThisTurn || 0) !== 1) return false;
+    // ★ Spielgestalter 14.12.2026 („second Action", s. `zweiteAktionOffen`): gezählt wird ab Beginn der Action Phase, freie und zusätzliche Aktionen eingeschlossen —
+    // der Zuschlag gilt nur, wenn bisher genau die bezahlte Hauptaktion lief. Das ersetzt `_actionsPlayedThisPhase === 1` (sah freie Aktionen nicht) und Duignos
+    // frühere Zug-Zählung (`secondActionOfTurn`, v983: Main-Phase-Aktionen zählen laut Spielgestalter nicht mit).
+    if (!this.zweiteAktionOffen(playerIdx)) return false;
+    // Ein Zweitaktions-Zuschlag ist eine Zusatzaktion: Duigno sperrt ihn, unter Mission zahlt stattdessen eine Ladung (`fremderZusatzBonusGesperrt`).
+    if (this.fremderZusatzBonusGesperrt(playerIdx)) return false;
     return true;
   }
 
@@ -53104,6 +53883,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   getAdditionalActions(playerIdx) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return [];
+    if (this.additionalActionsLocked(playerIdx)) return [];   // ★ 14.12.2026: Duigno — dieselbe Sperre wie `findAdditionalActionForCard` (Anzeige)
 
     // Group providers by typeId. Each inst may contribute MULTIPLE
     // grant typeIds (multi-grant model).
@@ -53189,6 +53969,15 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Fire onConsume callback if defined
       const config = this._additionalActionTypes[typeId];
       if (config?.onConsume) config.onConsume(this, playerIdx, inst);
+      // ★ Spielgestalter 14.12.2026 (Duigno: „Das ist korrekt und sollte gründlich global abgesichert sein, damit keine additionals durchs Netz kommen!"): die Sperre
+      // „if you do, you cannot perform any other additional Actions" gilt ab dem BEGINN der Aktion, die Duignos Zuschlag verbraucht — auch eine Zusatzaktion MITTEN in
+      // dieser Aktion (Coffee, Sofort-Güsse …) ist gesperrt. Vorläufig (eine abgebrochene Aktion gibt sie in `restoreAdditionalAction` zurück); fest wird sie in Duignos
+      // `onAdditionalActionUsed` (`_additionalActionsLockedTurn`).
+      if (loadCardEffect(inst.counters?._effectOverride || inst.name)?.sperrtZusatzaktionenNachVerbrauch
+          && !this._instAAEntries(inst).some(([, n]) => n > 0)) {
+        const vps = this.gs.players[playerIdx];
+        if (vps) vps._zusatzSperreVorlaeufig = { turn: this.gs.turn || 0, instId: inst.id };
+      }
       return inst;
     }
     return null;
@@ -53306,6 +54095,26 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * ★ 14.12.2026: ist die Kreatur `instId` (vom Client als sichtbarer Wirker gewählt, `viaCreatureInstId`) wirklich ein Wirker dieser Karte — Kreatur in der Support Zone der
+   * Spalte, Anbieter des Spielers, mit freier Zusatzaktion `bypassesCasterRequirement` (Wolflesia), deren Filter die Karte nimmt? Dann ignoriert `validateActionPlay`
+   * die Einschränkungen am Helden der Spalte (`opts.kreaturWirkerId`; Spielgestalter: „Einschränkungen am Hero zu ignorieren ist hier korrekt").
+   */
+  kreaturWirktZauber(playerIdx, instId, heroOwner, heroIdx, cardData) {
+    if (!cardData || (cardData.cardType !== 'Spell' && cardData.cardType !== 'Attack')) return false;
+    const inst = this.cardInstances.find(c => c.id === instId);
+    if (!inst || inst.zone !== 'support' || inst.faceDown || inst.heroIdx !== heroIdx || this.physicalSide(inst) !== heroOwner) return false;
+    if (!hasCardType(this._getCardDB()[inst.name], 'Creature')) return false;   // nur Kreaturen (Heart-Shaped Bow traegt dieselbe Flagge, wirkt aber mit dem Helden)
+    if (!this._zusatzAnbieterVon(inst, playerIdx)) return false;
+    const kategorie = cardData.cardType === 'Spell' ? 'spell' : 'attack';
+    for (const [tid] of this._instAAEntries(inst)) {
+      const c = this._additionalActionTypes[tid];
+      if (!c?.bypassesCasterRequirement || !c.allowedCategories?.includes(kategorie)) continue;
+      try { if (!c.filter || c.filter(cardData, { heroIdx })) return true; } catch { /* Filter fehlerhaft: kein Kreatur-Wirker */ }
+    }
+    return false;
+  }
+
+  /**
    * Generic creature-spell-cast bypass: returns true if there's an
    * additional-action provider for `(playerIdx, cardName, heroIdx)`
    * whose type is flagged `bypassesCasterRequirement: true`. Used by
@@ -53406,7 +54215,12 @@ this._deathWatch = (this._deathWatchStack || []).length
   bonusAktionFuer(playerIdx, heroIdx, heroOwner = playerIdx) {
     const b = this.gs.players[playerIdx]?.bonusActions;
     if (!b || !(b.remaining > 0) || b.heroIdx !== heroIdx) return false;
-    return (b.heroOwner ?? playerIdx) === heroOwner;
+    if ((b.heroOwner ?? playerIdx) !== heroOwner) return false;
+    // ★ Spielgestalter 14.12.2026: eine Bonusaktion ist eine Zusatzaktion — Duigno sperrt sie, unter Mission zahlt stattdessen eine Ladung (`fremderZusatzBonusGesperrt`).
+    if (this.fremderZusatzBonusGesperrt(playerIdx)) return false;
+    // Eine „zweite Aktion" (Karian, `zweiteAktion: true`) gilt nur als die zweite Aktion der Action Phase nach der bezahlten Hauptaktion (`zweiteAktionOffen`).
+    if (b.zweiteAktion && !this.zweiteAktionOffen(playerIdx)) return false;
+    return true;
   }
 
   /**
@@ -54383,6 +55197,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Check if a player has any available additional action covering a specific category.
    */
   hasAdditionalActionForCategory(playerIdx, category) {
+    if (this.additionalActionsLocked(playerIdx)) return false;   // ★ 14.12.2026: Duigno — wie `findAdditionalActionForCategory`
     for (const inst of this.cardInstances) {
       if (!this._zusatzAnbieterVon(inst, playerIdx)) continue;   // Styx 28.9.: nach Kontrolle
       for (const [typeId] of this._instAAEntries(inst)) {
@@ -54397,6 +55212,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // while a second-Action grant is active; clicks then fizzle on
         // the consume-side gate.
         if (!this._isSecondActionGrantAvailable(playerIdx, config)) continue;
+        if (this.missionLockActive(playerIdx) && typeId !== MISSION_AA_TYPE) continue;   // ★ 14.12.2026: Mission sperrt fremde Zuschläge (wie die anderen Sucher)
         if (config?.allowedCategories?.includes(category)) return true;
       }
     }
@@ -54430,6 +55246,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   additionalActionsLocked(playerIdx) {
     const ps = this.gs?.players?.[playerIdx];
     if (!ps) return false;
+    if (ps._zusatzSperreVorlaeufig?.turn === (this.gs?.turn || 0)) return true;   // ★ 14.12.2026: Duignos Aktion läuft (s. `consumeAdditionalAction`)
     return ps._additionalActionsLockedTurn === (this.gs?.turn || 0);
   }
 
@@ -55381,9 +56198,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Heroes WITHOUT the flag remain Main-Phase-only and free.
     const canSpendHeroActionCost = (heroIdx, heroOwner = playerIdx) => {
       if (isActionPhase) {
-        const actionsPlayed = ps._actionsPlayedThisPhase || 0;
-        const hasBonus = this.bonusAktionFuer(playerIdx, heroIdx, heroOwner)
-          || ((ps._bonusMainActions || 0) > 0 && actionsPlayed === 1);
+        const hasBonus = this.bonusPlatzFuer(playerIdx, heroIdx, heroOwner);   // Spielgestalter 14.12.2026 (`zweiteAktionOffen`)
         const actionAlreadyUsed = this.mainActionSpent(playerIdx, heroIdx) && !hasBonus;
         if (!actionAlreadyUsed) return true;
         return !!this.findAdditionalActionForCategory(playerIdx, 'ability_activation', heroIdx, heroOwner);
@@ -56105,8 +56920,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (canActivate && isActionPhase) {
           // Die Grundaktion ist verbraucht? Dann braucht es einen Zusatzaktions-Anbieter.
           const verbraucht = (ps.heroesActedThisTurn?.length || 0) > 0
-            && !this.bonusAktionFuer(playerIdx, actHero, playerIdx)
-            && !((ps._bonusMainActions || 0) > 0 && (ps._actionsPlayedThisPhase || 0) === 1);
+            && !this.bonusPlatzFuer(playerIdx, actHero, playerIdx);   // Spielgestalter 14.12.2026 (`zweiteAktionOffen`)
           if (verbraucht && !this.findAdditionalActionForCategory(playerIdx, 'ability_activation', actHero, playerIdx)) canActivate = false;
         } else if (canActivate) {
           if (!this.findAdditionalActionForCategory(playerIdx, 'ability_activation', actHero, playerIdx)) canActivate = false;
@@ -58003,9 +58817,15 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Zusatzaktion (Quick Attack) eine Zusatzaktion — sie kostet eine
     // Mission-Ladung. Ohne Ladung ist sie schlicht nicht mehr
     // durchfuehrbar.
-    if (this.missionLockActive(playerIdx) && this.missionChargesLeft(playerIdx) <= 0) return false;
+    // ★ Spielgestalter 14.12.2026 (Duigno: „gründlich global abgesichert, damit keine additionals durchs Netz kommen!"): ebenso unter Duignos Sperre —
+    // `zusatzaktionGesperrt` deckt beides (Duigno, auch während seiner zweiten Aktion; Mission ohne Ladung).
+    // ★ Spielgestalter 14.12.2026: ein „place" (`inherentIstPlatzieren`: Deepsea-Tauschplatz, 500 Piranhas) ist keine Aktion — Duigno/Mission sperren es nicht; unter der Sperre
+    // zählt dann NUR die Place-Regel der Karte selbst (keine Handmarke, kein Heldenvertrag).
+    const script = loadCardEffect(cardData.name);
+    const gesperrt = this.zusatzaktionGesperrt(playerIdx);
+    if (gesperrt && !this.inherentIstPlatzieren(script)) return false;
     // Zusatzaktions-Marke der Handkopie (Ancient Guardian Statue): mit `opts.handIndex` zählt genau diese Kopie, ohne Index (Namenslisten) irgendeine Kopie dieses Namens.
-    if (cardData.cardType === 'Spell' && !opts?.fromCreation) {
+    if (!gesperrt && cardData.cardType === 'Spell' && !opts?.fromCreation) {
       const hand = gs.players[playerIdx]?.hand || [];
       if (Number.isInteger(opts?.handIndex)) {
         if (hand[opts.handIndex] === cardData.name && this.handKopieZusatzaktion(playerIdx, opts.handIndex)) return true;
@@ -58013,7 +58833,6 @@ this._deathWatch = (this._deathWatchStack || []).length
         for (let i = 0; i < hand.length; i++) if (hand[i] === cardData.name && this.handKopieZusatzaktion(playerIdx, i)) return true;
       }
     }
-    const script = loadCardEffect(cardData.name);
     if (script?.inherentAction === true) return true;
     if (typeof script?.inherentAction === 'function') {
       try {
@@ -58024,6 +58843,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         console.error(`[inherentAction] ${cardData.name} threw:`, err.message);
       }
     }
+    if (gesperrt) return false;
     const hero = gs.players[hs]?.heroes?.[heroIdx];
     if (!hero?.name || hero.hp <= 0) return false;
     const heroScript = this.heroScript(hero);
@@ -60983,7 +61803,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   //   • Welle / Einsaugen / Zonen-Animation,
   //   • Interference-Klammer UND Idol-Fenster (`beginAoeStrike`) ab zwei
   //     Zielen, Kreaturen in EINEM Stapel.
-  // Waechter: scripts/check-aoe-central.js.
+  // Waechter: scripts/checks/check-aoe-central.js.
 
   /**
    * @param {object} quelle  CardInstance der wirkenden Karte ODER
@@ -61577,6 +62397,18 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // Filter out face-down surprise creatures — they cannot be damaged
     entries = entries.filter(e => !e.inst?.faceDown);
+    // Befund 14.12.2026 (Thebinxan War Counselor): Kreaturenschaden trifft nur, was JETZT als Creature zählt (wirksame Kartendaten — ein Equip unter
+    // Tempeste Moana ist dann „Artifact/Creature"; Tokens, Puppets, Held als Kreatur). Ein gewöhnliches Equip/Attachment hat keine HP: Schaden darauf
+    // las 0 HP und schickte es sofort in die Ablage, als wäre Moana im Spiel. Sicherheitsnetz für Aufrufer, die ihre Ziele nicht filtern;
+    // unbekannte Namen (keine Kartendaten) laufen wie bisher durch.
+    entries = entries.filter(e => {
+      const inst = e.inst;
+      if (!inst?.name || inst.counters?._heldKreatur) return true;
+      const cd = this.getEffectiveCardData(inst) || this._getCardDB()[inst.name];
+      if (!cd || this._istKreaturenInstanz(inst) || this.isChoosableAsCreature(inst, cd)) return true;
+      this.log('creature_damage_skipped', { card: inst.name, reason: 'not_a_creature', source: e.source?.name || null });
+      return false;
+    });
     if (entries.length === 0) return;
 
     // Experimental Potion: Giftschaden an einer markierten Kreatur heilt
@@ -62731,6 +63563,15 @@ this._deathWatch = (this._deathWatchStack || []).length
         const _tokenZiel = _selbstLoeschend ? 'deleted' : this.tokenStapelZiel(e.inst);
         if (!this.tokenAbgang(e.inst, { geloescht: _tokenZiel === 'deleted' })) creatureDiscardPs.deletedPile.push(e.inst.name);
         _creatureDest = _tokenZiel;
+      } else if (e.inst._returnToHand) {
+        // Befund 14.12.2026 (The White Eye: „When this card is sent to your discard pile …, add it to your hand immediately"): die Umleitung
+        // „zurück auf die Hand", die `actionMoveCard` und das Heldentod-Aufräumen schon einlösen, kannte der Schadenstod nicht — ein unter
+        // Tempeste Moana als Creature auf 0 HP gebrachtes Equip blieb in der Ablage. Gesetzt im Haken `onCreatureWouldBeDiscarded` oben.
+        delete e.inst._returnToHand;
+        creatureDiscardPs.hand.push(e.inst.name);
+        this._trackCard(e.inst.name, e.inst.originalOwner, ZONES.HAND);
+        _creatureDest = 'hand';
+        this.log('card_added_to_hand', { player: creatureDiscardPs.username, card: e.inst.name, by: 'Rückkehr statt Ablage' });
       } else {
         creatureDiscardPs.discardPile.push(e.inst.name);
         _creatureDest = 'discard';
@@ -62801,6 +63642,24 @@ this._deathWatch = (this._deathWatchStack || []).length
     // losfliegen — Als „kurzes Aufblitzen in der Zone".
     this.sync();
     await this.runHooks('onCardLeaveZone', { _onlyCard: e.inst, leavingCard: e.inst, fromZone: 'support', fromOwner: e.inst.owner, fromHeroIdx: e.inst.heroIdx, fromZoneSlot: e.inst.zoneSlot, _skipReactionCheck: true });
+    // Befund 14.12.2026: eine Rückkehr-Marke aus dem Austritts-Haken (`_returnToHand`) gilt auch hier. Ist die Karte schon auf der Hand gelandet (Marke aus
+    // `onCreatureWouldBeDiscarded`, s. o.), nur aufräumen; sonst die eben abgelegte Karte aus der Ablage zurück auf die Hand holen.
+    if (e.inst._returnToHand) {
+      delete e.inst._returnToHand;
+      if (_creatureDest === 'discard' && creatureDiscardPs) {
+        const _ri = creatureDiscardPs.discardPile.lastIndexOf(e.inst.name);
+        if (_ri >= 0) {
+          creatureDiscardPs.discardPile.splice(_ri, 1);
+          creatureDiscardPs.hand.push(e.inst.name);
+          this._trackCard(e.inst.name, e.inst.originalOwner, ZONES.HAND);
+          _creatureDest = 'hand';
+          deathInfo.ziel = 'hand';
+          this._broadcastEvent('play_pile_transfer', { owner: e.inst.originalOwner, cardName: e.inst.name, from: 'discard', to: 'hand' });
+          this.log('card_added_to_hand', { player: creatureDiscardPs.username, card: e.inst.name, by: 'Rückkehr statt Ablage' });
+          this.sync();
+        }
+      }
+    }
     // ★ Welle 10 (Al, Q38 / A06-rebelliokai-03: „Ja, Bone Dog feuert zuerst“): eine „immediately"-Wiederbelebung (`_reviveAfterDeath.sofort`,
     // Loyal Bone Dog) wird VOR den Todes-Triggern anderer Karten (Loyal Shepherd, Terrier …) aufgelöst; sie sehen den Platz dann belegt.
     if (e.inst._reviveAfterDeath?.sofort) {
@@ -63863,6 +64722,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Zusatzaktionen — unter der Aktionssperre (Overflowing Chalice, Kents Negativ-Gold-Sperre: `areActionsBlocked`) passiert nichts, die Karte bleibt oben auf dem Stapel.
     // Modnir/Swellpnir (Ausruestung anlegen) sind keine Aktion und bleiben spielbar.
     if ((isSummonable || script.stackPlayIstZusatzaktion === true) && this.areActionsBlocked(playerIdx)) return { aborted: true, reason: 'actions_blocked' };
+    // ★ Spielgestalter 14.12.2026 (Duigno: „gründlich global abgesichert, damit keine additionals durchs Netz kommen!"): ebenso unter Duignos Sperre und Mission of the Light Brigade
+    // ohne Ladung (`zusatzaktionGesperrt`); mit Ladung bucht die Beschwörung sie (`meldeBeschwoerungAlsAktion`).
+    if ((isSummonable || script.stackPlayIstZusatzaktion === true) && this.zusatzaktionGesperrt(playerIdx)) return { aborted: true, reason: 'additional_actions_locked' };
     const inst = this.getCoolnessStackTopInst(playerIdx);
     if (!inst) return { aborted: true, reason: 'no_inst' };
     const ctx = this._createContext(inst, { event: 'playFromCoolnessStack' });

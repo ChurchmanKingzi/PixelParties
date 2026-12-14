@@ -55,20 +55,19 @@ function loeschbarePotions(engine, pi) {
 const hatPotion = (engine, pi) => loeschbarePotions(engine, pi).length > 0;
 
 /** Ist die Aktion des Helden noch frei? Nur die Action Phase kennt sie (Bauform Big Gwen Guard / `doPlayCreature`). */
-function aktionFrei(gs, pi, heroIdx) {
+function aktionFrei(gs, pi, heroIdx, engine) {
   if (gs.currentPhase !== 3) return false;
   const ps = gs.players[pi];
   if (!ps) return false;
   if ((ps.heroesActedThisTurn || []).length === 0) return true;
-  const bonus = (ps.bonusActions?.heroIdx === heroIdx && (ps.bonusActions.heroOwner ?? pi) === pi && ps.bonusActions.remaining > 0)
-    || ((ps._bonusMainActions || 0) > 0);
-  return !!bonus;
+  // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
+  return !!engine?.bonusPlatzFuer?.(pi, heroIdx, pi);
 }
 
 /** Zwang zur Zusatzaktion: Main Phase oder keine freie Aktion in der Action Phase. */
-function erzwungen(gs, pi, heroIdx) {
+function erzwungen(gs, pi, heroIdx, engine) {
   const main = gs.currentPhase === 2 || gs.currentPhase === 4;
-  return main || !aktionFrei(gs, pi, heroIdx);
+  return main || !aktionFrei(gs, pi, heroIdx, engine);
 }
 
 /** Kosten zahlen: Potion wählen und löschen. `false` = abgebrochen / nicht gezahlt. */
@@ -121,7 +120,7 @@ module.exports = {
   inherentAction(gs, pi, heroIdx, engine) {
     if (!engine) return false;
     if (!hatPotion(engine, pi)) return false;
-    return erzwungen(gs, pi, heroIdx);
+    return erzwungen(gs, pi, heroIdx, engine);
   },
 
   async beforeSummon(ctx) {
@@ -133,9 +132,11 @@ module.exports = {
     if (ctx._isNormalSummon !== true) return true;
     if (!hatPotion(engine, pi)) return true;                      // ohne Potion: normaler Weg
 
-    if (erzwungen(gs, pi, heroIdx)) return await zahleKosten(engine, pi);
+    if (erzwungen(gs, pi, heroIdx, engine)) return await zahleKosten(engine, pi);
 
     // Action Phase mit freier Aktion und Potion: beide Wege möglich.
+    // Hauptaktion zuerst (Spielgestalter 14.12.2026): nimmt dieses Spiel die Hauptaktion (`engine.spielNimmtHauptaktion`), gibt es keine Wahl — Special würde nur Kosten zahlen.
+    if (engine.spielNimmtHauptaktion?.(pi, CARD_NAME)) return true;
     const wahl = await engine.promptGeneric(pi, {
       type: 'confirm',
       title: CARD_NAME,

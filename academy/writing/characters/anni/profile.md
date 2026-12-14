@@ -208,7 +208,7 @@ And she barely eats. Anni is extremely thin and lives on almost nothing: black t
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("anni", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (52):
+- Quellen (55):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `meet_anni` (Tag 1, „Anni und das rote Register“) „Explained, did not argue“ [wenn nicht met_anni › Option „"I haven't been issued one. The letter says it's …]
@@ -233,6 +233,9 @@ And she barely eats. Anni is extremely thin and lives on almost nothing: black t
   - +2 `meet_anni` (Tag 1, „Anni und das rote Register“) „Said so honestly“ [wenn !(chat_anni_1 && chat_anni_2 && chat_anni_3) › Option „"Do you play, or on…]
   - +2 `meet_anni` (Tag 1, „Anni und das rote Register“) „Told her to ask“ [wenn nicht isle_anni_done › Option „"You could ask her how it's done."“]
   - +2 `meet_anni` (Tag 1, „Anni und das rote Register“) „Was honest at the table“ [wenn nicht isle_anni_done › Option „"She said 'noted' when I told her my hands …]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 Freetime anni „Remembered my question“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Did you g…]
   - -1 Freetime anni „Called me a robot“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"You know …]
   - +1 Freetime anni „Asked about the ruling, not the score“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Which rul…]

@@ -113,7 +113,7 @@ SKIP_BRIT_NODE = True
 WORD = re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)?")
 def _cardnames():
     names = set()
-    for f in ['../data/cards.json', '/home/user/PixelParties/data/cards.json', 'src/cards.json']:
+    for f in ['../data/cards.json', '/home/user/PixelParties/data/cards.json', os.path.relpath(__import__('srcpath').find('cards.json'))]:
         try:
             d = json.load(open(f, encoding='utf-8'))
             it = d if isinstance(d, list) else (d.values() if isinstance(d, dict) else [])
@@ -290,7 +290,8 @@ def save(path, old, new):
     if not DRY: open(path, 'w', encoding='utf-8').write(new)
 
 if __name__ == '__main__':                                             # als Modul (tools/knowledge.py) nur conv_text nutzen
-    for f in sorted(glob.glob('src/*.js')):
+    import srcpath
+    for f in [os.path.relpath(p) for p in srcpath.all_files() if p.endswith('.js')]:
         t = open(f, encoding='utf-8').read(); save(f, t, conv_js(t))
     for f in ['src/_head.html', 'src/_tail.html']:
         t = open(f, encoding='utf-8').read(); save(f, t, conv_html(t))

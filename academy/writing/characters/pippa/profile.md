@@ -268,7 +268,7 @@ PLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("pippa", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (116):
+- Quellen (119):
   - +1 `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) „Asked about her deck“ [Option „"I've been wondering what a photographer plays. What's yours?"“]
   - +2 `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) „Knew her deck“
   - +1 `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) „Asked what she saw“ [wenn nicht isle_pippa_done › Option „"What did we look like?"“]
@@ -339,7 +339,7 @@ PLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry 
   - +1 `pippa_meter_room` (Tag 23–25, „Der alte Zählerraum“) „Gave the room its light“ [Option „Put in the red bulb.“]
   - +1 `pippa_meter_room` (Tag 23–25, „Der alte Zählerraum“) „Found the leak first“ [Option „The old vent, up by the ceiling.“]
   - +1 `pippa_meter_room` (Tag 23–25, „Der alte Zählerraum“) „Kissed me in my own darkroom“ [wenn !!(STORY.romance && STORY.romance.route(s) === id) › Option „Kiss her. Ask…]
-  - … und 46 weitere
+  - … und 49 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

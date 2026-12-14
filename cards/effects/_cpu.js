@@ -18,7 +18,7 @@ const { PHASES, getCleansableStatuses, hasCardType, baseCardName } = require('./
 // Artifact Creature wird ueber `doPlayArtifact` gespielt (Gold, keine Aktion,
 // kein Level), nicht ueber die Creature-Beschwoerung. Als Creature im Sinne
 // von Suchen/Zaehlen gilt sie seit dem 9.10. ueberall (`isPileCreature`).
-// Learned per-deck profiles (ML-trained via scripts/train-deck-profile.js).
+// Learned per-deck profiles (ML-trained via scripts/training/train-deck-profile.js).
 // No-ops when no profile matches the piloted lineup or when
 // PP_DISABLE_PROFILES=1 (training data collection).
 const _v8Heap = require('v8');   // Heap-Messung je Rollout (siehe mctsRunOneRollout)
@@ -259,6 +259,13 @@ function exploreRoll(engine) {
   if (engine._inMctsSim) return false;
   return Math.random() < EXPLORE_EPS;
 }
+
+// Leitplanken-Vorschau (`actionWahlVorschau`): Während sie die Action Phase nachspielt, trägt `_inMctsSim` diesen Wert statt `true`. Alles,
+// was nur auf „Simulation" prüft, bleibt still und billig wie in einem Rollout; die AUSWAHL der Action aber läuft wie im echten Zug (volle
+// MCTS-Suche, Deck-Regeln `forcePlay`/Leitplanken-Vorrang) — sonst sagte die Vorschau eine andere Action voraus, als die CPU dann wählt.
+// Jede verschachtelte Simulation setzt `_inMctsSim = true` und ist damit wieder ein gewöhnlicher Rollout.
+const VORSCHAU_SIM = 'vorschau';
+const istRollout = (engine) => !!engine._inMctsSim && engine._inMctsSim !== VORSCHAU_SIM;
 
 function cpuPastDeadline(engine) {
   const dl = engine?._cpuTurnDeadline;
@@ -696,7 +703,7 @@ async function runCpuTurn(engine, helpers) {
   while (stillCpuTurn(engine, cpuIdx)
          && engine.gs.currentPhase === 3
          && comboSafety-- > 0
-         && (((gs.players[cpuIdx]?.bonusActions?.remaining || 0) > 0)
+         && (hasBonusHeroAction(engine, cpuIdx)
              || hasSpendableSecondActionGrant(engine, cpuIdx)
              || hasBonusMainAction(engine, cpuIdx)
              || engine._cpuAPFreePlay === true)) {
@@ -909,9 +916,28 @@ function hasSpendableSecondActionGrant(engine, pi) {
 }
 
 // Offener zweiter Platz der Action Phase (`_bonusMainActions`): die erste Action ist gespielt, die Zusatz-Action noch frei.
+// ★ Spielgestalter 14.12.2026 („second Action"): dasselbe Prädikat wie der Spielweg (`engine.bonusHauptaktionFrei` — Aktionsfolge, Duigno/Mission).
 function hasBonusMainAction(engine, pi) {
-  const ps = engine.gs?.players?.[pi];
-  return !!ps && (ps._bonusMainActions || 0) > 0 && (ps._actionsPlayedThisPhase || 0) >= 1;
+  return !!engine.bonusHauptaktionFrei?.(pi);
+}
+
+// Helden-gebundene Bonusaktion (Ghuanjun-Kombo, Karians zweite Aktion), die der Spielweg JETZT annimmt (`engine.bonusAktionFuer`).
+function hasBonusHeroAction(engine, pi) {
+  const b = engine.gs?.players?.[pi]?.bonusActions;
+  if (!b || !(b.remaining > 0)) return false;
+  return !!engine.bonusAktionFuer?.(pi, b.heroIdx, b.heroOwner ?? pi);
+}
+
+/**
+ * Platz, mit dem die Action Phase eine Creature-Kandidatur prüft (`validateActionPlay` mit `zoneSlot`): der erste freie Platz des Helden,
+ * sonst der erste geteilte (Alice). Kandidaten entstehen nur für solche Plätze. undefined = keiner.
+ */
+function aktionsPhasePruefPlatz(engine, pi, heroIdx, cardName) {
+  const zs = engine.gs.players[pi]?.supportZones?.[heroIdx] || [[], [], []];
+  const frei = [...Array(zs.length).keys()].find(z => (zs[z] || []).length === 0);
+  if (frei != null) return frei;
+  const geteilt = engine.beschwoerZonenFuer(pi, cardName, { heroIdx, nurBasis: true }).find(zz => zz.shared);
+  return geteilt ? geteilt.slotIdx : undefined;
 }
 
 async function runActionPhase(engine, helpers) {
@@ -940,6 +966,8 @@ async function runActionPhase(engine, helpers) {
     { liste: ps.hand || [], ausVorrat: false },
     { liste: engine.isCreationZoneUsable(cpuIdx) ? (ps.creationZone || []) : [], ausVorrat: true },
   ];
+  let _sperreCache = null;
+  const _beschwoerSperre = () => _sperreCache || (_sperreCache = new Set(engine.getSummonBlocked(cpuIdx) || []));
   for (const { liste: _liste, ausVorrat } of _quellen) {
   for (let handIdx = 0; handIdx < _liste.length; handIdx++) {
     const cardName = _liste[handIdx];
@@ -961,6 +989,11 @@ async function runActionPhase(engine, helpers) {
     // action entirely than waste a card on an immune target. Creatures are
     // exempt (the body still lands even if their onPlay fizzles).
     if (!cardHasAnyViableEnemyTarget(engine, cpuIdx, cardName, cd)) { if (_trace) cpuLog(`[trace] ${cardName}: FILTER cardHasAnyViableEnemyTarget`); continue; }
+    // Beschwörungssperre wie der Server (`doPlayCreature`: `summonLocked`, `getSummonBlocked`, dann `isCreatureSummonable` je Held).
+    // Spielgestalter 14.12.2026 (Deepsea Terror): ohne diese Prüfung war Dark Deepsea God hier Kandidat, obwohl sein `canSummon` nein sagte
+    // (die Tribute waren in diesem Zug beschworen bzw. getauscht) — der Server lehnte jeden Versuch ab („summon-blocked") und die Action
+    // Phase blieb leer. Ebenso Deepseas über ihrem Namenslimit je Zug.
+    if (cd.cardType === 'Creature' && (ps.summonLocked || _beschwoerSperre().has(cardName))) { if (_trace) cpuLog(`[trace] ${cardName}: FILTER Beschwörungssperre`); continue; }
 
     // Enumerate one candidate per eligible hero — MCTS evaluates hero
     // assignment as a decision dimension instead of collapsing to the
@@ -978,7 +1011,11 @@ async function runActionPhase(engine, helpers) {
     let heroPool;
     if (cd.cardType === 'Creature') {
       const lowHi = pickHeroForActionCard(engine, cpuIdx, cd, cardName, ausVorrat ? undefined : handIdx);
-      heroPool = (lowHi >= 0) ? eligible.filter(e => e.hi === lowHi) : eligible;
+      // Der passendste Held zuerst; die übrigen nur als Ersatz (Schleife unten bricht nach dem ersten Helden mit Kandidaten ab).
+      // Spielgestalter 14.12.2026 (Deepsea Terror): „geeignet" ist bei Deepseas JEDER Held, solange ein tauschbarer Deepsea liegt (der Tausch
+      // umgeht Level und freie Zone) — der so gewählte Held kann die NORMALE Beschwörung auf einen freien Platz oft gar nicht (keine Summoning
+      // Magic), und weil nur er geprüft wurde, fiel die Karte ganz aus der Action Phase, obwohl ein anderer Held sie beschwören konnte.
+      heroPool = (lowHi >= 0) ? [...eligible.filter(e => e.hi === lowHi), ...eligible.filter(e => e.hi !== lowHi)] : eligible;
     } else if (cd.cardType === 'Attack') {
       // Sort by current atk stat DESC. Most Attack cards scale damage
       // with the caster's atk; with the rollout count this brain runs
@@ -994,11 +1031,21 @@ async function runActionPhase(engine, helpers) {
       heroPool = eligible;
     }
 
+    let _kreaturKandidat = false;
     for (const e of heroPool) {
+      if (_kreaturKandidat) break;   // Creature: nur der erste Held, der sie wirklich beschwören kann
       const heroIdx = e.hi;
-      const v = engine.validateActionPlay(cpuIdx, cardName, handIdx, heroIdx, [cd.cardType], { fromCreation: ausVorrat });
-      if (!v) continue;
+      if (cd.cardType === 'Creature' && !cpuCanSummonHere(engine, cpuIdx, cardName, heroIdx)) { if (_trace) cpuLog(`[trace] ${cardName}: FILTER canSummon hero=${heroIdx}`); continue; }
+      // Creatures MIT Zielplatz prüfen (Spielgestalter 14.12.2026, Deepsea Terror): ob eine Beschwörung „inhärent" ist, hängt bei Deepseas
+      // (Bounce-Place) am Platz — ohne Platz meldete die Engine „Zusatzaktion", sobald irgendein tauschbarer Deepsea auf dem Brett lag, und
+      // die Zeile unten warf JEDE Deepsea-Kandidatur aus der Action Phase (die CPU beschwor nichts, obwohl freie Plätze da waren). Kandidaten
+      // entstehen unten nur für freie (bzw. geteilte) Plätze, also wird mit dem ersten solchen Platz geprüft — wie der Server beim Ausspielen.
+      const _pruefPlatz = cd.cardType === 'Creature' ? aktionsPhasePruefPlatz(engine, cpuIdx, heroIdx, cardName) : undefined;
+      const v = engine.validateActionPlay(cpuIdx, cardName, handIdx, heroIdx, [cd.cardType],
+        { fromCreation: ausVorrat, ...(_pruefPlatz != null ? { zoneSlot: _pruefPlatz } : {}) });
+      if (!v) { if (_trace) cpuLog(`[trace] ${cardName}: FILTER validate null hero=${heroIdx} platz=${_pruefPlatz}`); continue; }
       if (!v.isActionPhase) continue;
+      if (_trace) cpuLog(`[trace] ${cardName}: validate ok hero=${heroIdx} platz=${_pruefPlatz} inh=${v.isInherentAction}`);
       // Inherent additional Action cards (Divine Gift of Sacrifice, etc.)
       // are designed to be played in MAIN PHASE on top of the regular
       // Action Phase action — they're "additional" by intent. The engine
@@ -1056,6 +1103,7 @@ async function runActionPhase(engine, helpers) {
         const _zonenReihe = [...Array(zones.length).keys()].sort((a, b) => (_geteilteZ.has(b) ? 1 : 0) - (_geteilteZ.has(a) ? 1 : 0));
         for (const z of _zonenReihe) {
           if ((zones[z] || []).length !== 0 && !_geteilteZ.has(z)) continue;
+          _kreaturKandidat = true;
           candidates.push({
             cardName, handIdx, heroIdx, zoneSlot: z, fromCreation: ausVorrat,
             cardType: cd.cardType,
@@ -1258,7 +1306,7 @@ async function runActionPhase(engine, helpers) {
   // vor dem MCTS-Ranking, den Aufstiegs-Kandidaten und der
   // ε-Exploration (sonst bräche das Training die Regel mit Wahrscheinlichkeit ε); untereinander
   // gilt die Rangzahl der Karte, bei Gleichstand die bisherige Ordnung.
-  if (!engine._inMctsSim && candidates.length > 0) {
+  if (!istRollout(engine) && candidates.length > 0) {
     const forced = [];
     const rest = [];
     for (const c of candidates) {
@@ -1294,6 +1342,11 @@ async function runActionPhase(engine, helpers) {
     }
 
     const handLenBefore = ps.hand.length;
+    // Gelandete Kopien dieser Creature (in diesem Zug) VOR dem Versuch: Dark Deepsea God gibt seine Tribute auf die Hand zurück (die Hand
+    // wächst), und über eine Zusatzaktion bleibt die Action Phase offen — ohne diesen Zähler galt die geglückte Beschwörung als wirkungslos.
+    const _gelandet = () => (engine.cardInstances || []).filter(c => c && c.zone === 'support' && c.name === pick.cardName
+      && (c.controller ?? c.owner) === cpuIdx && c.turnPlayed === engine.gs?.turn).length;
+    const _gelandetVorher = pick.cardType === 'Creature' ? _gelandet() : 0;
     let abilityHoptKey = null;
     if (pick.cardType === 'AbilityAction') {
       abilityHoptKey = `ability-action:${pick.abilityName}:${cpuIdx}`;
@@ -1383,7 +1436,17 @@ async function runActionPhase(engine, helpers) {
         && (gs.players[cpuIdx]?.heroesActedThisTurn || []).length === 0) {
       engine._cpuAPFreePlay = true;
     }
+    if ((shrank || phaseChanged || hoptClaimed || (pick.cardType === 'Creature' && _gelandet() > _gelandetVorher)) && engine._apWahlMitschrift
+        && engine._inMctsSim === VORSCHAU_SIM) {      // nur die Vorschau selbst, nicht ihre Rollouts (die spielen auch Gegnerzüge)
+      engine._apWahlMitschrift.push(pick.cardName);   // Vorschau der Leitplanken (`actionWahlVorschau`)
+    }
     if (shrank || phaseChanged || hoptClaimed) return true;
+    if (pick.cardType === 'Creature' && _gelandet() > _gelandetVorher) {
+      // Gelandet, Phase offen: die Beschwörung lief über eine (in der Action Phase freie) Zusatzaktion. Ist die echte Aktion noch frei,
+      // fährt der Aufrufer einen weiteren Durchgang (wie bei optionalen Gratis-Karten oben).
+      if (!engine._inMctsSim && (gs.players[cpuIdx]?.heroesActedThisTurn || []).length === 0) engine._cpuAPFreePlay = true;
+      return true;
+    }
     // ── Warum ist NICHTS passiert? ────────────────────────────────────
     // Ein Versuch ohne jede Wirkung ist bisher stumm: die Kandidatenliste
     // haelt die Karte fuer spielbar, `doPlaySpell` steigt still mit
@@ -1666,6 +1729,7 @@ async function runMainPhase(engine, helpers) {
     // archetype with the same shape). Must run BEFORE artifacts/potions
     // — once any card lands in the discard pile, the summon window
     // closes for the rest of the turn.
+    await leitplankenVorschau(engine, helpers);
     cpuLog('    → playDiscardSensitiveCreatures');
     await playDiscardSensitiveCreatures(engine, helpers);
     cpuLog('    ← playDiscardSensitiveCreatures');
@@ -1706,6 +1770,7 @@ async function runMainPhase(engine, helpers) {
     if (!stillCpuTurn(engine, engine._cpuPlayerIdx)) return;
     if (cpuPastDeadline(engine)) return;
 
+    await leitplankenVorschau(engine, helpers);   // nach `attachAbilities`: erst jetzt kann z. B. ein Blob beschwörbar geworden sein
     cpuLog('    → fireAdditionalActions');
     await fireAdditionalActions(engine, helpers);
     cpuLog('    ← fireAdditionalActions');
@@ -2231,6 +2296,14 @@ async function zugSchluss(engine, helpers) {
   engine._cpuZugSchluss = gs.turn;
   try {
     await playArtifacts(engine, helpers, { nurZugschluss: true });
+    // Helden-Effekte, die eine Deck-Leitplanke bis zuletzt zurückhält (Siphem: erst nach allen Tauschen) — hier noch einmal, mit aufgehobenem Veto.
+    const ps = gs.players[cpuIdx];
+    if (stillCpuTurn(engine, cpuIdx) && gs.currentPhase === PHASES.MAIN2
+        && (ps?.heroes || []).some((h, i) => h?.name && h.hp > 0 && gs.hoptUsed?.[`hero-effect:${h.name}:${cpuIdx}:${i}`] !== gs.turn
+          && Leitplanken.vorrang(engine, cpuIdx, { art: 'heldEffektZugschluss', cardName: h.name, heroIdx: i }) > 0)) {
+      cpuLog('  → Zugschluss: zurückgehaltene Helden-Effekte');
+      await activateHeroEffects(engine, helpers);
+    }
   } finally {
     engine._cpuZugSchluss = null;
   }
@@ -2822,7 +2895,10 @@ async function playDiscardSensitiveCreatures(engine, helpers) {
 
       const heroIdx = pickHeroForActionCard(engine, cpuIdx, cd, cardName, ausVorrat ? undefined : handIdx);
       if (heroIdx < 0) continue;
-      const v = engine.validateActionPlay(cpuIdx, cardName, handIdx, heroIdx, [cd.cardType], { fromCreation: ausVorrat });
+      // Platz VOR der Prüfung (wie im Gratis-Pfad): ohne Platz hält die Engine Deepseas für inhärent, sobald ein tauschbarer da ist.
+      const zoneSlot = pickCreatureZoneSlot(engine, cpuIdx, heroIdx, cardName);
+      if (zoneSlot < 0) continue;
+      const v = engine.validateActionPlay(cpuIdx, cardName, handIdx, heroIdx, [cd.cardType], { fromCreation: ausVorrat, zoneSlot });
       if (!v) continue;
       if (!v.isMainPhase) continue;
       // Either the summon is itself an inherent additional Action (free
@@ -2836,8 +2912,8 @@ async function playDiscardSensitiveCreatures(engine, helpers) {
         const typeId = engine.findAdditionalActionForCard(cpuIdx, cardName, heroIdx);
         if (!typeId) continue;
       }
-      const zoneSlot = pickCreatureZoneSlot(engine, cpuIdx, heroIdx, cardName);
-      if (zoneSlot < 0) continue;
+      // Leitplanken wie im Gratis-Pfad (z. B. kein Tausch, der Dark Deepsea God die Tribute nimmt).
+      if (Leitplanken.veto(engine, cpuIdx, { art: 'karte', cardName, cardType: cd.cardType, heroIdx, zusatz: true, zoneSlot })) continue;
       pick = { cardName, handIdx, heroIdx, zoneSlot };
       break;
     }
@@ -4160,7 +4236,7 @@ async function fireAdditionalActions(engine, helpers) {
             catch { _veto = false; }
             if (_veto) { swapDiag(engine, `summon:karten-veto:${cardName}`); continue; }
           }
-          const _lpVeto = Leitplanken.veto(engine, cpuIdx, { art: 'karte', cardName, cardType: ct, heroIdx: hi, zusatz: true });
+          const _lpVeto = Leitplanken.veto(engine, cpuIdx, { art: 'karte', cardName, cardType: ct, heroIdx: hi, zusatz: true, ...(ct === 'Creature' ? { zoneSlot: trySlot } : {}) });
           if (_lpVeto) { swapDiag(engine, `summon:leitplanke-veto:${_lpVeto}:${cardName}`); continue; }
         }
         heroIdx = hi;
@@ -4269,6 +4345,11 @@ async function fireAdditionalActions(engine, helpers) {
     // genügt "nicht aktiv schädlich". Generisch über den vorhandenen
     // Slot-Vertrag (canPlaceOnOccupiedSlot) — kein Deck-Wissen.
     let _pickSlotOccupied = false, _slotBefore = null;
+    // Gelandete Kopien dieser Creature auf der eigenen Seite VOR dem Play: Karten, die woanders landen als im gewählten Platz und dabei
+    // Karten auf die Hand zurückgeben (Dark Deepsea God: landet in einem Tribut-Platz, die Hand wächst), galten sonst als Fehlschlag.
+    const _gelandet = () => (engine.cardInstances || []).filter(c => c && c.zone === 'support' && c.name === pick.cardName
+      && (c.controller ?? c.owner) === cpuIdx && c.turnPlayed === engine.gs?.turn).length;
+    const _gelandetVorher = pick.cardType === 'Creature' ? _gelandet() : 0;
     if (pick.cardType === 'Creature' && zoneSlot >= 0) {
       try {
         _slotBefore = ((ps.supportZones?.[pick.heroIdx] || [])[zoneSlot] || [])[0] || null;
@@ -4409,7 +4490,7 @@ async function fireAdditionalActions(engine, helpers) {
         }
       } catch {}
     }
-    const played = shrank || _slotFilled;
+    const played = shrank || _slotFilled || (pick.cardType === 'Creature' && _gelandet() > _gelandetVorher);
     if (pick.cardType === 'Creature' && zoneSlot >= 0) {
       const wasSwap = _pickSlotOccupied;
       const kind = wasSwap ? 'swap' : 'normal';
@@ -4837,8 +4918,8 @@ function findSpendableSummonGrantPlay(engine, cpuIdx) {
   // Reguläre Aktion muss weg sein, sonst würde doPlayCreature sie
   // statt des Grants verbrauchen und wir kämen dem Planner zuvor.
   if ((ps.heroesActedThisTurn || []).length === 0) return null;
-  if ((ps._bonusMainActions || 0) > 0) return null;
-  if ((ps.bonusActions?.remaining || 0) > 0) return null;
+  if (hasBonusMainAction(engine, cpuIdx)) return null;   // 14.12.2026: nur ein NUTZBARER Bonus-Platz hält zurück
+  if (hasBonusHeroAction(engine, cpuIdx)) return null;
   const cardDB = engine._getCardDB();
   let best = null;
   // Als Ruling (Al 26.10.): Heldenstufen-Tor je KOPIE — nicht mehr nur die ERSTE Kopie eines Namens prüfen — sonst bliebe eine spielbare (durch Rocky Slime gesenkte) zweite Kopie unentdeckt,
@@ -9721,7 +9802,7 @@ async function cpuDryRun(engine, fn) {
 // weiter wie bisher, die Regel greift erst bei der Auswahl. Das Training
 // (Self-Play) ist KEIN Rollout und spielt die Regeln mit.
 async function cpuForcePlay(engine, pi, cardName, heroIdx) {
-  if (engine._inMctsSim || !cardName) return 0;
+  if (istRollout(engine) || !cardName) return 0;
   // Deck-Leitplanke (z. B. „Guardian Beasts immer beschwören, solange die Ablage leer ist") — wie eine Karten-Regel.
   const lp = Leitplanken.vorrang(engine, pi, { art: 'karte', cardName, heroIdx });
   const fn = loadCardEffect(cardName)?.cpuMeta?.forcePlay;
@@ -9746,7 +9827,7 @@ async function cpuForcePlay(engine, pi, cardName, heroIdx) {
 async function cpuForcePlayHero(engine, pi, hero, heroIdx) {
   if (!hero?.name) return 0;
   let best = await cpuForcePlay(engine, pi, hero.name, heroIdx);
-  if (!engine._inMctsSim) best = Math.max(best, Leitplanken.vorrang(engine, pi, { art: 'heldEffekt', cardName: hero.name, heroIdx }));
+  if (!istRollout(engine)) best = Math.max(best, Leitplanken.vorrang(engine, pi, { art: 'heldEffekt', cardName: hero.name, heroIdx }));
   for (const n of (Array.isArray(hero.gainedEffectNames) ? hero.gainedEffectNames : [])) {
     best = Math.max(best, await cpuForcePlay(engine, pi, n, heroIdx));
   }
@@ -13654,6 +13735,78 @@ async function rolloutRestOfTurn(engine, helpers) {
   }
 }
 
+/**
+ * Leitplanken-Vorschau (nur im echten Zug, Main Phase 1): Eine Leitplanke darf nachspielen lassen, welche Action die CPU nach der Main Phase
+ * wählen würde (Deepsea: Sandy Blob vor den Tauschen?). Läuft vor jedem Schritt, der tauschen kann — die Leitplanke selbst entscheidet, ob
+ * sich die (teure) Vorschau lohnt, und merkt sich ihr Ergebnis je Zug.
+ */
+async function leitplankenVorschau(engine, helpers) {
+  if (engine._inMctsSim || engine.gs?.currentPhase !== 2) return;
+  const cpuIdx = engine._cpuPlayerIdx;
+  if (!stillCpuTurn(engine, cpuIdx)) return;
+  try {
+    await Leitplanken.vorschau(engine, cpuIdx, { actionWahl: (opts) => actionWahlVorschau(engine, helpers, opts) });
+  } catch (err) { cpuLog('  [Leitplanken] Vorschau fehlgeschlagen:', err.message); }
+}
+
+/**
+ * Vorschau für die Leitplanken: Welche Action würde die CPU in diesem Zug wählen, wenn sie Main Phase 1 jetzt zu Ende spielt?
+ * Spielt auf einem Schnappschuss Main Phase 1 (billig wie ein Rollout) und die Action Phase nach und stellt den Stand danach wieder her.
+ * Die Action wählt die Vorschau wie der echte Zug — volle MCTS-Suche samt Deck-Regeln (`VORSCHAU_SIM`): Eine erste Fassung nahm das
+ * Rollout-Modell (`rankCandidatesEvalGreedy`) und sagte in 3 von 11 gemessenen Zügen eine andere Action voraus, als die CPU dann wählte.
+ * Kostet so viel wie eine Action-Entscheidung; die Leitplanken fordern sie deshalb nur an, wenn die Antwort etwas ändert.
+ * `engine._cpuVorschau` trägt währenddessen `opts.name` (die anfragende Leitplanke kann ihre eigene Regel darin aussetzen, um zu sehen,
+ * was OHNE sie geschähe). Ergebnis: Namen der in der Action Phase gespielten Karten in Spielreihenfolge (`[]` = keine Action, auch wenn
+ * schon Main Phase 1 die Partie entscheidet), `undefined` = keine Vorschau möglich.
+ */
+async function actionWahlVorschau(engine, helpers, { name = null } = {}) {
+  const cpuIdx = engine._cpuPlayerIdx;
+  if (engine._inMctsSim || engine.gs?.currentPhase !== 2 || !stillCpuTurn(engine, cpuIdx) || istAbgebrochen(engine)) return undefined;
+  let snap;
+  try { snap = engine.snapshot(); } catch { return undefined; }
+  const prev = { sim: engine._inMctsSim, start: engine._mctsRolloutStartT, vorschau: engine._cpuVorschau, mitschrift: engine._apWahlMitschrift,
+    freePlay: engine._cpuAPFreePlay, silent: _cpuLogSilent };
+  engine._inMctsSim = true;
+  engine._mctsRolloutStartT = Date.now();
+  engine._cpuVorschau = name;
+  engine._apWahlMitschrift = [];
+  engine.enterFastMode();
+  _cpuLogSilent = true;
+  let wahl;
+  try {
+    await runMainPhase(engine, helpers);
+    if (stillCpuTurn(engine, cpuIdx) && engine.gs.currentPhase === 2) await engine.advancePhase(cpuIdx);
+    if (engine.gs.result) {
+      wahl = [];                                 // Main Phase 1 entscheidet die Partie: keine Action nötig
+    } else if (stillCpuTurn(engine, cpuIdx) && engine.gs.currentPhase === 3) {
+      engine._inMctsSim = VORSCHAU_SIM;          // Action-Wahl wie im echten Zug (volle MCTS-Suche), siehe `istRollout`
+      engine._mctsRolloutStartT = Date.now();   // eigene Zeitschranke (MAX_ROLLOUT_MS) für die Suche
+      let did = await runActionPhase(engine, helpers);
+      // Folge-Actions wie `runCpuTurn` (Bonus-Aktion, zweiter Action-Platz); `_cpuAPFreePlay` setzt die Simulation nicht.
+      for (let n = 0; did && n < 8 && stillCpuTurn(engine, cpuIdx) && engine.gs.currentPhase === 3
+           && (hasBonusHeroAction(engine, cpuIdx) || hasSpendableSecondActionGrant(engine, cpuIdx) || hasBonusMainAction(engine, cpuIdx)); n++) {
+        did = await runActionPhase(engine, helpers);
+      }
+      wahl = [...engine._apWahlMitschrift];
+    }
+  } catch (err) {
+    wahl = undefined;
+    _cpuLogSilent = prev.silent;
+    cpuLog('  [Leitplanken] Vorschau warf:', err.message);
+  } finally {
+    engine.exitFastMode();
+    engine.restore(snap);
+    resetPromptCycle(engine);
+    engine._inMctsSim = prev.sim;
+    engine._mctsRolloutStartT = prev.start;
+    engine._cpuVorschau = prev.vorschau;
+    engine._apWahlMitschrift = prev.mitschrift;
+    engine._cpuAPFreePlay = prev.freePlay;
+    _cpuLogSilent = prev.silent;
+  }
+  return wahl;
+}
+
 // One rollout of a candidate with an optional scripted target plan. Returns
 // { score, record, completed }. Record is only populated when requested.
 async function mctsRunOneRollout(engine, helpers, candidate, { plan = null, record = false } = {}) {
@@ -14604,7 +14757,7 @@ async function mctsRankCandidates(engine, helpers, candidates, rollouts = MCTS_R
   // `_mctsKilledThisTurn` is set — an earlier rollout this real turn
   // tripped the heap / snapshot cap, so further rollouts would just
   // accelerate the death spiral.
-  const mctsBypass = engine._inMctsSim
+  const mctsBypass = istRollout(engine)
     || engine._mctsKilledThisTurn
     || cpuPastDeadline(engine)
     || liveTurn >= MCTS_LATE_GAME_TURN_THRESHOLD;
@@ -14613,7 +14766,7 @@ async function mctsRankCandidates(engine, helpers, candidates, rollouts = MCTS_R
     // evalGreedy: try each, score post-apply, pick highest (lets rollouts
     // discover synergies). Late-game / overload bypass uses heuristic
     // regardless — it's explicitly the "stop thinking" cheap path.
-    if (engine._inMctsSim && _rolloutBrain === 'evalGreedy') {
+    if (engine._inMctsSim && _rolloutBrain === 'evalGreedy') {   // auch die Vorschau, wenn ihr die Zeit ausgeht
       return await rankCandidatesEvalGreedy(engine, helpers, candidates);
     }
     const sorted = [...candidates].sort(heuristicCandidateCmp(engine));
@@ -15391,4 +15544,4 @@ function cpuHeroWert(engine, pi, hi) {
 }
 
 module.exports = { cpuHeroWert, CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
-  _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos } };
+  _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos, aktionsPhasePruefPlatz } };

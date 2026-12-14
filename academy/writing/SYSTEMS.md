@@ -86,7 +86,7 @@ Keine eigenen Szenen (Daten/Helfer).
 
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ LADDER-MODUL (geschlossen). Story-Autoren müssen diese Datei NICHT lesen. Schnittstelle für Story-Dateien: STORY.ladder.rank(s, id) Zeile einer Figur (oder "rowan") STORY.ladder.my(s) Rowans Zeile
 
-Szenen (200): `ladref_open_zeynep` `ladref_talk_zeynep` `ladref_open_lucas` `ladref_talk_lucas` `ladref_open_tavita` `ladref_talk_tavita` `ladref_open_sebastian` `ladref_talk_sebastian` `ladref_open_imara` `ladref_talk_imara` `ladref_open_thandi` `ladref_talk_thandi` `ladref_open_dom` `ladref_talk_dom` `ladref_open_tariq` `ladref_talk_tariq` `ladref_open_baraka` `ladref_talk_baraka` `ladref_open_pilar` `ladref_talk_pilar` `ladref_open_hana` `ladref_talk_hana` `lad_kiri` `ladr_play_saoirse` `ladr_saoirse` … +175
+Szenen (271): `ladref_open_zeynep` `ladref_talk_zeynep` `ladref_open_lucas` `ladref_talk_lucas` `ladref_open_tavita` `ladref_talk_tavita` `ladref_open_sebastian` `ladref_talk_sebastian` `ladref_open_imara` `ladref_talk_imara` `ladref_open_thandi` `ladref_talk_thandi` `ladref_open_dom` `ladref_talk_dom` `ladref_open_tariq` `ladref_talk_tariq` `ladref_open_baraka` `ladref_talk_baraka` `ladref_open_pilar` `ladref_talk_pilar` `ladref_open_hana` `ladref_talk_hana` `lad_kiri` `ladr_play_saoirse` `ladr_saoirse` … +246
 
 ## `60-hookup-haunting.js`
 
@@ -123,6 +123,18 @@ Keine eigenen Szenen (Daten/Helfer).
 ═══════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: „The Six O'Clock Ding“ — Brandens Streich in der Rare Hall und Annis Werktagsrunde (Quest „Under Sixteen“, 71-q-branden.js; QUESTS.md › Branden: „zu festen Zeiten an Fundstellen Dinge ablegen, ohne Annis Runde zu begegnen“). Story-Dateien
 
 Szenen (9): `ding_s_karaoke` `ding_s_tin` `ding_s_shield` `ding_s_mail` `ding_caught` `ding_lone` `ding_wait_sofa` `ding_wait_window` `ding_anni`
+
+## `71-q-eberhart-plan.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Eberharts Trainingsplan an der Wand der Gymnasium-Halle (Quest „The Regimen“, 71-q-eberhart.js; QUESTS.md › Eberhart, [NEU]). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Sein Plan hing schon immer dort (Karte „The Gymnasium“,
+
+Szenen (1): `regimen_wall`
+
+## `71-q-ed-map.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Eds Gefahrenkarte über seiner Koje und der Eisenring an den Gull Stacks (Quest „The Last Red Cross“, 71-q-ed.js; QUESTS.md › Ed, [NEU] und „Nur Text, braucht Sprite“). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“):
+
+Szenen (2): `dangermap_look` `dangermap_ring`
 
 ## `71-q-inya-hutch.js`
 

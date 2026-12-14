@@ -4,6 +4,20 @@
 
 Ins Git-Projekt gehört **nur, was zum Spiel selbst gehört** (Server, Client, `cards/`, `data/`, Bau-/Prüfskripte, `test/` für `npm test`, `bot/`, `skilltest/`, `deploy/`, `electron/`). **Niemals** committen: Niche-/Repro-Tests samt Harness (`docs/niche-tests/**`), alles unter `docs/`, Audit-Tabellen, Nacht-/Skilltest-Berichte, Markdown-Dokus/Briefs/Notizen (außer `CLAUDE.md`, `README.md`, `cards/effects/CARD_API.md` und dem Schreibsystem der Kampagne `academy/writing/**`), Berichtsdateien (`*.trail.json`, `*_report.csv`). Sie bleiben lokal beim Arbeitenden und sind per `.gitignore` ausgeschlossen — auch Subagenten und Worktrees halten sich daran (Ergebnisse in den Bericht, nicht ins Repo). Was für andere wichtig ist, gehört als Kommentar ins betroffene Kartenskript oder knapp in `cards/effects/CARD_API.md`.
 
+## Werkzeug-Skripte (`scripts/`): Ordnerstruktur
+
+Direkt in `scripts/` liegt nur `build.js` (Bundles) mit `vendor/`. Alles andere hat einen Ordner — neue Skripte kommen in den passenden:
+
+* `checks/` — Wächter und Audits (`check-*.js`, `audit-*.js`) samt ihren Grundlinien (`*-baseline.json`, `n-player-allow.json`) und `globale-namen.js`.
+* `codemods/` — Umschreib-Werkzeuge für Kartenskripte (`codemod-*.js`, `n-player-todo.js`, `add-requires-target.js`).
+* `training/` — CPU-Training und -Auswertung (`train-*.js`, `retrain-all.js`, `ab-all.js`, `decision-channels.js`, Demo-Partien).
+* `skilltest/` — Skill-Test-Lernen und -Auswertung (`skilltest-*.js`, `*-skilltest-legal.js`); End-to-End-Tests in `skilltest-e2e/`.
+* `grafik/` — Kartenkunst, Kartengenerator-Sprites, Masken, Shop-Bretter, Cursor, Logo.
+* `diagnose/` — `netbench.js`, `heapsnap-report.js`, `mail-test.js`.
+* Themenordner wie bisher: `hart/`, `retro/`, `palette/`, `pixel-emoji/`, `title-pixel/`, `value/`, `booster/`, `music/`, `sfx/`, `i18n/`, `creature-animations/`, `hero-animations/` …
+
+`test/scripts-verweise.test.js` prüft, dass jeder Verweis `scripts/<pfad>` (auch in Kommentaren und `CARD_API.md`) und jedes relative `require` in `scripts/` auf eine vorhandene Datei zeigt; nach einem Merge mit alten Pfaden nennt die Meldung den neuen Ort.
+
 ## Bugfixes: Fehlerbeschreibung für den Discord-Kanal (MoniaBot)
 
 Der Bot postet nach jedem Deploy automatisch die Karten, deren Effekt-Skript (`cards/effects/*.js`) korrigiert wurde, in den Bugfix-Kanal.
@@ -36,6 +50,18 @@ Bugfix-Note: _alice-shared | Summons no longer stay on the board after their own
   * **Eine zu Unrecht geschriebene `Bugfix-Note` lässt sich nicht mehr durch einen späteren Skip zurücknehmen.** Das Ziel erscheint dann im Bugfix-Kanal (der Bot zeigt eine Karte mit Note auch ohne erkannte Skript-Änderung) — im Zweifel die Meldung dort löschen; vor dem Merge lässt sich der Commit-Text noch korrigieren.
     Einen Skip also nur in dem Commit schreiben, der selbst kein Bugfix ist — nie in dem Commit, der den echten Fehler behebt.
 
+## Kampagne „Pixel Academy“ (`academy/`): Ordnerstruktur
+
+Wo was liegt (Stand 14.12.2026). Neue Dateien kommen in den passenden Ordner; **nie** eine zweite Kopie derselben Daten anlegen.
+
+* `academy/src/` — Quelle des Spiels. Unterordner nach Thema: `core/` (Welt, Helfer, Engine, Brücke zum Spiel), `story/` (erzählte Szenen), `systems/` (geschlossene Module, mehrteilige in `systems/ladder/`, `systems/rally/`, `systems/gifts/`), `talk/` (Freetime, Ambient, Gesprächsrouten), `town/` (Stadt, Orte, Jobs, Läden), `quests/` (Figuren-Quests), `ui/` (Fenster und Anzeigen), `sprites/`, `generated/` (von Werkzeugen erzeugt, nie von Hand ändern). `_head.html`/`_tail.html` bleiben direkt in `src/`.
+  * Die **Ladereihenfolge hängt nur am Dateinamen** (Nummern-Präfix), nicht am Ordner; Dateinamen sind über alle Ordner eindeutig (Fehler sonst). Verschieben zwischen Ordnern ändert am Spiel nichts. Alles außer den Szenen wird flach nach `public/academy/` ausgeliefert (`<script src="name.js">` bleibt gleich).
+  * Werkzeuge finden Dateien **nur über `academy/tools/lib.js`** (`files`, `support`, `all`, `find(src, name)`) bzw. `academy/tools/srcpath.py` (`find`, `scene_files`, `all_files`), nie über feste Pfade wie `src/<datei>`.
+  * **Quests:** Rahmen und Figuren-Quests (`70-quests.js`, `71-q-*.js`) liegen in `src/quests/`.
+* `academy/data/decks/` — **einzige** Quelle fertiger Decklisten: `figures/` (Figuren mit eigener Liste), `magnus/`, `draft/` (Friday Night Draft), `rally/`, `singleton/` (Swap Night). Alle übrigen Figurendecks stehen in der Bibel (`pa-data.json`, `decks.DECKS`). `python3 academy/tools/decks.py academy/pa-data.json .` schreibt daraus `public/campaign/decks/academy_*.txt`, das Buddy-Regal und `academy-lines.json` (Duell-Sprüche aus `academy/data/duel-lines.json`) — dort nie von Hand ändern. Kartenprofile fürs Karten-Schenken (`addDeck`, `CG_DECKS`) müssen zur Deckdatei passen; `test/academy-decks.test.js` prüft alles.
+* `academy/tools/` — Bau und Prüfung (`check.js`, `build-game.js`, `decks.py`, `knowledge.py`, `exits.js`, `pronouns.js`, `names.js`, `us_spelling.py`, `dialect.py`, `writing/`), daneben Grafik-Generatoren (Kleidung, Sprites, Karten: `*.py`, `town-sprites-*.js`, `mapgen/`). `export.js` entfällt (der frühere Export nach `public/campaign/scenes/academy/` war eine tote Kopie). Meldet ein Merge dort Konflikte (geändert/gelöscht), einfach `git rm -r public/campaign/scenes/academy` — der Ordner ist ignoriert.
+* Bau-Kette (aus `academy/`): `node tools/check.js`, `python3 tools/knowledge.py`, `python3 tools/decks.py pa-data.json ..`, `node tools/build-game.js ..`, `node tools/writing/sync.js`, dann `npm test` im Wurzelverzeichnis.
+
 ## Kampagne „Pixel Academy“ (`academy/`): Schreibsystem
 
 Wer Story-, Freetime- oder Figurentext der Kampagne schreibt oder ändert, arbeitet mit dem Schreibsystem `academy/writing/` (Einstieg: `academy/writing/README.md`). **Vor dem Schreiben** das Briefing ziehen und ganz lesen: `node academy/tools/writing/brief.js <karten-id>` (bzw. `--new …` / `--freetime <figur>`). **Danach** die Szenenkarte (`writing/scenes/…`) und die betroffenen Figurenakten (`writing/characters/<id>/profile.md`) von Hand nachziehen und `node academy/tools/writing/sync.js` laufen lassen. `npm test` (`test/academy-writing.test.js`) schlägt fehl, solange eine erzählte Szene keine Karte hat, ein erzeugter Block veraltet ist oder ein Handteil noch `TODO` enthält. Das gilt auch für reine Code-Änderungen an Szenen (Flags, Optionen): danach `sync.js`.
@@ -66,6 +92,8 @@ Spielernamen: Rowans Vor- und Nachname wählt der Spieler. Texte schreiben „Ro
 * Pfarrgarten auf Church Hill (Sprite hinter dem Pfarrhaus, Stelle „The vicarage garden“, Topf und Blüte nach Sonnentagen; Quest „A Yellow Rose“): `71-q-ashton-garden.js` — `STORY.vicarage.GATE/pot/take/potted/open/taken/sun/bud/openDay/claim`.
 * Tuttles Hof und das Kalb (Hühner, Pferch mit Lyta, Graben, Mühlenläden auf Mulligan Fields; Sperren der Sturmnacht; Treib-Rätsel aus Baylees Quest): `71-q-baylee-herd.js` — `STORY.herd.NIGHT/DO/FALL/HAY/LYTA/AFTER/setGate/play` (Schritte), `night/done/fell/hay/lyta/missing/torn/over/result/SPOT/GATES` (Abfragen).
 * Six O'Clock Ding (Brandens Streich in der Quest „Under Sixteen“: vier Küchenwecker in der Rare Hall, Annis Werktagsrunde 17:00–17:45 als Fahrplan-Knobelei): `71-q-branden-ding.js` — `STORY.ding.arm/live/settle/result/last/roundOn/room/inside/armed/settled`.
+* Eberharts Trainingsplan an der Hallenwand (Quest „The Regimen“: sein Blatt im Gymnasium, rückwirkend immer da; Abschrift mit Rowans Namen daneben, Bleistiftzeile nach genauer Kritik): `71-q-eberhart-plan.js` — `STORY.regimen.lines/pinned/amended/read/pin/amend`.
+* Eds Gefahrenkarte und der Ring an den Gull Stacks (Karte über Eds Koje in Bungalow 5 mit vier Kreuzen und ihren Haken, Eisenring mit Seilstummel über dem „Gull Chimney“; Quest „The Last Red Cross“): `71-q-ed-map.js` — `STORY.dangermap.CROSSES/RING/ticked/count/tick/cut/isCut/label`.
 * Mondkalender (nur im Hintergrund, keine Anzeige): `moon.js` — `STORY.moon.phase/name/isFull/isNew/light/waxing/nextFull/nextNew/today/visible`.
 * Buddy Decks (Regal im Campus Store, Kauf der Figurendecks): `buddy-decks.js` — `STORY.buddy.list/slots/stock/sold/open/buy`.
 * Skills (ein ausgerüsteter Skill je Duell, Pockets › Skill): `skills.js` — `STORY.skills.grant/has/equipped/equip/duelFx/scout/list/open`; die Wirkungen rechnet der Server in `academy-skills.js` (Wurzelverzeichnis, `server.js` reicht `skillFx` durch).

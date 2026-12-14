@@ -218,7 +218,7 @@ Romance (slow, gentle, wholly on her terms; she must never be taken advantage of
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("victoria", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +2 → mindestens 10.
-- Quellen (69):
+- Quellen (72):
   - +3 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Asked her plainly“ [wenn nicht met_victoria › Option „"Excuse me. I'm Rowan. Is it all right if I s…]
   - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Waited for her answer“ [wenn nicht met_victoria › Option „"Is that for the sun, or in case the sea trie…]
   - -1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Hurried her“ [wenn nicht met_victoria › Option „"Hey, you, in the lace! What's the story with…]
@@ -251,6 +251,9 @@ Romance (slow, gentle, wholly on her terms; she must never be taken advantage of
   - +1 `or_hall` (Tag 2, „Orientation in der Monia Hall“) „Asked about her stillness without teasing“ [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k › Option „"How long …]
   - +1 `or_hall` (Tag 2, „Orientation in der Monia Hall“) „Respected the end of her row“ [wenn s.vars.or_seat === k › Option „"I won't be the first."“]
   - **+2** `rl_finale` (Tag 2, „Gauntlet und Siegerehrung der Town Rally“) „Won the Town Rally's Gauntlet board beside you“
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 Freetime pippa „Asked before reading her card“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime victoria „Asked whether she had enjoyed it“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - -2 Freetime victoria „Touched her without asking“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
@@ -286,8 +289,7 @@ Romance (slow, gentle, wholly on her terms; she must never be taken advantage of
   - +2 Freetime victoria „Offered her his arm“ [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
   - +1 Freetime victoria „Asked whether she was enjoying it“ [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
   - -1 Freetime victoria „Made it bigger to be kind“ [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
-  - +1 Freetime victoria „Took her words seriously“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime victoria „Asked about the card“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - … und 2 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

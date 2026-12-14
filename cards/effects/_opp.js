@@ -23,7 +23,7 @@
 //    in GameEngine-Methoden       this.opponentOf(pi)
 //    in Kartenskripten            engine.opponentOf(pi)   (ctx._engine.opponentOf)
 //    nur der Spielzustand da      opponentOfGs(gs, pi)    (require('./_opp'))
-//  Nie wieder `pi === 0 ? 1 : 0` schreiben — scripts/check-n-player.js
+//  Nie wieder `pi === 0 ? 1 : 0` schreiben — scripts/checks/check-n-player.js
 //  schlägt sonst an.
 // ════════════════════════════════════════════════════════════════
 

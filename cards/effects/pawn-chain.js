@@ -5,8 +5,9 @@
 //
 //  "Play this card immediately when a Creature you control is defeated.
 //   Choose a "Pawn of Kings" from your hand or deck and place it into
-//   the same Support Zone as the defeated Creature as an additional
-//   Action. You can only play 1 "Pawn Chain" per turn."
+//   the same Support Zone as the defeated Creature. You can only play
+//   1 "Pawn Chain" per turn."  (Spielgestalter 14.12.2026: „as an
+//   additional Action" gestrichen — „place" ist nie eine Action.)
 //
 //  Fenster: `isCreatureDefeatedReaction` (Troop Annihilation) — Caster
 //  (Level/Schule/lebend), Kosten, Auftritt und Discard-Routing macht die

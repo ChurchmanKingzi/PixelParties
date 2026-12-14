@@ -44886,9 +44886,9 @@
   "thandi_1": {
    "who": "thandi",
    "cat": "trait",
-   "text": "She is the junior warden of Spectral Tower: anyone taking Georgie Santa off campus, or keeping her out after eight, signs the green book at the atrium desk first.",
+   "text": "She is the junior warden of Spectral Tower: anyone taking Georgie Santa (fourteen) or Branden Sunflower (ten) off campus, or keeping Georgie out after eight or Branden after seven, signs the green book at the atrium desk first.",
    "deep": false,
-   "how": "Try to take Georgie anywhere; the desk in the Spectral atrium.",
+   "how": "Try to take Georgie or Branden anywhere; the desk in the Spectral atrium.",
    "sources": [
     {
      "scene": "amb_thandi",
@@ -45287,7 +45287,7 @@
   "thandi_secret": {
    "who": "thandi",
    "cat": "secret",
-   "text": "FUNCTION (use her instead of a nameless warden): Junior Warden of Spectral Tower, welfare officer for residents under eighteen — this year only Georgie Santa (14, a child). She keeps the SIGN-OUT BOOK at the atrium desk: whoever takes Georgie off campus (town, market, beach, an away match) or keeps her out after eight signs her out with place, companion and hour, and signs her back in; Thandi countersigns, checks that she has eaten, holds her consent slips, and can refuse an outing. She answers to the Chancellor's office, not the council. Strictly correct, warm underneath; never patronizes Georgie, who trusts her.\nWHO SHE IS. From a windy bay city in the far south; a night nurse's daughter who ran the house from ten and half-raised her sister Lindiwe. When Thandi left for the Academy, Lindiwe, fifteen, walked out and was missing four days. Wound: she left, and someone small paid for it. Contradiction: she designs games nobody can lose and cannot bear to lose at netball. Her white collar is a warden's bursary, not rank or money.\nSECRET. The book is not clean. Georgie's father consents by ship's radio, and twice the message did not come; Thandi wrote 'consent received' herself so a lonely child could go to the night market with Pippa. If Sebastian's desk or Gideon ever reads the book closely it costs her the post and the room. After the first collapse she turns the cast's unspoken agreement that Georgie is never alone into a penciled rota, and she holds everyone to the by-law that nobody under sixteen may be party to an ante — should the polite first-year {H=@near?from the steps of|from} bungalow 7 offer to walk Georgie home, she refuses, and he accepts at once.\nROUTE: slow; won by reliability with the book.",
+   "text": "FUNCTION (use her instead of a nameless warden): Junior Warden of Spectral Tower, welfare officer for residents under eighteen — this year Georgie Santa (14, a child) and Branden Sunflower (10, the youngest student on the island). Branden is signed in and out the same way and is indoors by seven; where Georgie is never any trouble (in bed before she is asked, sorry after every win), Branden is nothing but (pranks, wandering off, arguing every rule to the letter). She keeps the SIGN-OUT BOOK at the atrium desk: whoever takes Georgie off campus (town, market, beach, an away match) or keeps her out after eight signs her out with place, companion and hour, and signs her back in; Thandi countersigns, checks that she has eaten, holds her consent slips, and can refuse an outing. She answers to the Chancellor's office, not the council. Strictly correct, warm underneath; never patronizes Georgie, who trusts her.\nWHO SHE IS. From a windy bay city in the far south; a night nurse's daughter who ran the house from ten and half-raised her sister Lindiwe. When Thandi left for the Academy, Lindiwe, fifteen, walked out and was missing four days. Wound: she left, and someone small paid for it. Contradiction: she designs games nobody can lose and cannot bear to lose at netball. Her white collar is a warden's bursary, not rank or money.\nSECRET. The book is not clean. Georgie's father consents by ship's radio, and twice the message did not come; Thandi wrote 'consent received' herself so a lonely child could go to the night market with Pippa. If Sebastian's desk or Gideon ever reads the book closely it costs her the post and the room. After the first collapse she turns the cast's unspoken agreement that Georgie is never alone into a penciled rota, and she holds everyone to the by-law that nobody under sixteen may be party to an ante — should the polite first-year {H=@near?from the steps of|from} bungalow 7 offer to walk Georgie home, she refuses, and he accepts at once.\nROUTE: slow; won by reliability with the book.",
    "deep": true,
    "how": "",
    "sources": []
@@ -113872,6 +113872,213 @@
    "sources": [],
    "added_by": "k78-q-branden"
   },
+  "dmitri_x_one_card": {
+   "who": "dmitri",
+   "cat": "habit",
+   "text": "One card in his brick has never worked. He makes it again every week and throws it away; he calls it only 'the last one', and its corner says 3:00 instead of a minute.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "dmitri_x_three_oclock_card": {
+   "who": "dmitri",
+   "cat": "event",
+   "text": "He tested 'the last one' with you at three in the morning on his porch: first as a card that defeats whatever is tired, played with Midnight Assault as a stand-in.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "dmitri_x_watcher_sleeps": {
+   "who": "dmitri",
+   "cat": "event",
+   "text": "After the half-moon night he turned his three o'clock card round: 'At three o'clock the watcher sleeps.' Nobody hits anybody at three, he says; at three you are the only one awake, waiting.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "dmitri_x_slept_while_watched": {
+   "who": "dmitri",
+   "cat": "event",
+   "text": "On the full-moon night he fell asleep on his porch while you kept watch: three hours and ten minutes, the longest since he was sixteen. 'Do not tell anyone; they will want to try it too.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "dmitri_x_last_line": {
+   "who": "dmitri",
+   "cat": "event",
+   "text": "The last line of his three o'clock card: WHEN IT WAKES, DRAW A CARD. 'Somebody who wakes up should bring something back with them.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "dmitri_x_gave_thermos": {
+   "who": "dmitri",
+   "cat": "event",
+   "text": "He gave you his dented steel thermos, so that the next time somebody falls asleep on a porch, somebody else has the tea. He said he would make do with the lounge kettle and a bad character.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "eberhart_x_weights": {
+   "who": "eberhart",
+   "cat": "opinion",
+   "text": "He trains 'with weights': against more than one will meet in earnest, so that the real thing feels light. On the regimen he wrote for you, that meant an extra Action every turn on his side.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k80-q-eberhart"
+  },
+  "eberhart_x_gym_key": {
+   "who": "eberhart",
+   "cat": "event",
+   "text": "For your seven mornings he asked Coach Delgado in writing for the gym key from five to six; at six the Battle Team takes the gym. 'She gave it to me without looking up.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k80-q-eberhart"
+  },
+  "eberhart_x_regimen_wall": {
+   "who": "eberhart",
+   "cat": "habit",
+   "text": "A typed copy of his regimen hangs on the gym wall between the hoop and the scoreboard, with a drawing pin in each corner, perfectly level.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k80-q-eberhart"
+  },
+  "eberhart_x_second_action": {
+   "who": "eberhart",
+   "cat": "skill",
+   "text": "With an extra Action, his first goes where the board needs it and the second goes on Toras, every turn, like a rule.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k80-q-eberhart"
+  },
+  "eberhart_x_asked_criticism": {
+   "who": "eberhart",
+   "cat": "event",
+   "text": "After the formal bout on the last of your seven mornings he bowed and asked you to tell him exactly what he had done wrong: 'Not kindly. Exactly.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k80-q-eberhart"
+  },
+  "eberhart_x_copy_pinned": {
+   "who": "eberhart",
+   "cat": "event",
+   "text": "He pinned a copy of his own regimen with your name on it beside his on the gym wall: 'One does not finish a regimen. One continues it.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k80-q-eberhart"
+  },
+  "eberhart_x_training_partner": {
+   "who": "eberhart",
+   "cat": "event",
+   "text": "When somebody from the Battle Team asked him who Vance on the gym wall was, he said: a training partner.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k80-q-eberhart"
+  },
+  "ed_x_q_four_crosses": {
+   "who": "ed",
+   "cat": "plan",
+   "text": "Four crosses on his map had no tick: three places he had only heard of (a bell under the sea, something still warm, an organ), and one at the Gull Stacks he would not talk about.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k81-q-ed"
+  },
+  "ed_x_q_brother": {
+   "who": "ed",
+   "cat": "family",
+   "text": "He has an older brother called Cody, who 'would have gone down' the chimney at the Gull Stacks on the first day.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k81-q-ed"
+  },
+  "ed_x_q_cody": {
+   "who": "ed",
+   "cat": "history",
+   "text": "His older brother Cody went first at everything and never got hurt, until a bull fell on him at a county fair. Cody was nineteen; Ed was thirteen and holding his jacket.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k81-q-ed"
+  },
+  "ed_x_q_never_scared": {
+   "who": "ed",
+   "cat": "trait",
+   "text": "After Cody died he decided the worst thing had already happened and nothing else could, so for five years he was never properly frightened of anything.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k81-q-ed"
+  },
+  "ed_x_q_scared": {
+   "who": "ed",
+   "cat": "event",
+   "text": "At the Gull Stacks he climbed down the chimney on your rope, properly frightened for the first time in five years, and did it anyway. 'It was AWFUL. I'd do it again.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k81-q-ed"
+  },
+  "ed_x_q_knife": {
+   "who": "ed",
+   "cat": "event",
+   "text": "His bone-handled pocketknife was Cody's, given to him at eight with 'Dare ya to keep it sharp.' He cut the old rope off the ring at the Gull Stacks with it and gave it to you: 'Dare ya.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k81-q-ed"
+  },
+  "ed_x_q_line": {
+   "who": "ed",
+   "cat": "opinion",
+   "text": "Nobody dares him about Cody: not his parents, not his friends. He did not know the line was there until you were standing on it.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k81-q-ed"
+  },
+  "hob_x_margaret_bell": {
+   "who": "hob",
+   "cat": "lore",
+   "text": "The trawler Margaret lies on Mulligan Point, hard against the causeway to the light; her bell is still under the stern and rings when a big swell goes through her.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k81-q-ed"
+  },
+  "tomi_x_warm_rock": {
+   "who": "tomi",
+   "cat": "lore",
+   "text": "The Black Flow has two warm places: the glowing crack behind the DANGER sign, and one that doesn't glow, under the overhang on the far side, warm as a radiator. Viktor showed him.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k81-q-ed"
+  },
+  "silas_x_cave_organ": {
+   "who": "silas",
+   "cat": "lore",
+   "text": "At the back of the Singing Cave the roof is split; when a westerly drives a big sea into the mouth, the air goes up the split and the cave plays two or three notes, 'the organ'.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k81-q-ed"
+  },
   "bram_x_card_bread": {
    "who": "bram",
    "cat": "trait",
@@ -119835,6 +120042,13 @@
    "from": 1,
    "label": "mentor",
    "text": "Her charge: fourteen, signed for by the hour, and never once talked down to.",
+   "public": true
+  },
+  "thandi>branden": {
+   "v": 2,
+   "from": 1,
+   "label": "mentor",
+   "text": "Her other charge: ten, indoors by seven, and the only resident who has tried to forge the book. She has never once raised her voice to him.",
    "public": true
   },
   "thandi>pippa": {

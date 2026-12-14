@@ -48,6 +48,10 @@ function heroActionLocked(engine, pi, heroIdx, physOwner = pi) {
   if (engine.heroActionCapReached?.(physOwner, heroIdx)) return true;   // W8: ruht bei Frost/Betäubung/Negation
   if (hero._actionLockedTurn === engine.gs.turn) return true;
   if (engine.areActionsBlocked?.(pi)) return true;
+  // ★ Spielgestalter 14.12.2026 (Duigno: „gründlich global abgesichert, damit keine additionals durchs Netz kommen!"): eine Beschwörung „as an additional
+  // Action" ist unter Duignos Sperre bzw. Mission of the Light Brigade ohne Ladung nicht möglich — dann wird sie gar nicht erst angeboten
+  // (`summonCreatureWithHooks` mit `alsZusatzaktion` sichert dahinter ab).
+  if (engine.zusatzaktionGesperrt?.(pi)) return true;
   return false;
 }
 
@@ -93,13 +97,15 @@ function canHeroSummon(engine, pi, heroIdx, cd, opts = {}) {
  * Standard ist `alsAktion: true` — jeder Aufrufer (Albrecht, Ellie,
  * Nimble/Resilient/Criminal Monkee, Golden Ladybug) beschwoert „as an
  * additional Action". Wer eine Beschwoerung OHNE Aktionskosten baut,
- * uebergibt `{ alsAktion: false }`.
+ * uebergibt `{ alsAktion: false }`; ein Effekt, der ausdruecklich „place"
+ * sagt, `{ platzieren: true }` (Spielgestalter 14.12.2026: „place" ist keine
+ * Aktion — keine Aktionssperre, kein Duigno/Mission).
  */
 function eligibleSummonZones(engine, pi, cardName, opts = {}) {
   const ps = engine?.gs?.players?.[pi];
   const cd = engine?._getCardDB()?.[cardName];
   if (!ps || !cd) return [];
-  const pruef = { alsAktion: opts.alsAktion !== false };
+  const pruef = { alsAktion: opts.alsAktion !== false && !opts.platzieren };
   const out = [];
   // Kontrolle statt Seite (Styx 28.9.): mit `opts.nachKontrolle` zaehlen
   // alle Helden, die `pi` kontrolliert — die Eintraege tragen dann

@@ -23,7 +23,7 @@
 //     Hälfte wird regelmäßig durch Kreuzungen/Mutationen der besseren ersetzt.
 //
 //  Programmatisch:   const { train } = require('./train'); await train({ games: 500 });
-//  Kommandozeile:    node scripts/skilltest-train.js --games 500 --seats 2-8
+//  Kommandozeile:    node scripts/skilltest/skilltest-train.js --games 500 --seats 2-8
 //  Dauerbetrieb:     PP_ST_TRAIN_BG=1 (siehe learn/background.js)
 // ═══════════════════════════════════════════════════════════════════
 const profileMod = require('./profile');

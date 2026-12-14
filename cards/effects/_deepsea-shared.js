@@ -1074,6 +1074,11 @@ function inherentActionIfBounceable(gs, pi, heroIdx, engine, opts) {
   return getBounceableDeepseaCreatures(engine, pi).length > 0;
 }
 
+// ★ Spielgestalter 14.12.2026 („Nur Effekte, die ausdrücklich 'place' sagen, gelten NICHT als verbrauchte Action"): der Tauschplatz ist ein PLACE, keine Aktion —
+// kein Eintrag in der Aktionsfolge (verschwendet die zweite Aktion nicht), keine Mission-Ladung, keine Duigno-/Mission-Sperre, nimmt nicht die Hauptaktion
+// (`engine.inherentIstPlatzieren`, `doPlayCreature`).
+inherentActionIfBounceable.platzieren = true;
+
 function canBypassLevelReqIfBounceable(gs, pi, heroIdx, cardData, engine) {
   return getBounceableDeepseaCreatures(engine, pi).length > 0;
 }

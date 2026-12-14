@@ -193,7 +193,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("branden", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (76):
+- Quellen (79):
   - +3 `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) „Timed his run“ [wenn nicht met_branden › Option „"All right. Rowan, timekeeper. I'll time you. …]
   - +1 `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) „Asked his age“ [wenn nicht met_branden › Option „"How old are you, exactly? I'm Rowan, and I'm …]
   - +1 `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) „Owned up to nineteen“ [wenn nicht met_branden › Option „"Nineteen."“]
@@ -246,6 +246,9 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +1 `q_branden_game3` (Tag 11–104, „Under Sixteen IV – Sechs, und er sieht es kommen“) „Said yes to the fire“ [Option „"I'll be there."“]
   - +3 `q_branden_fire` (Tag 12–128, „Under Sixteen V – Marshmallows, zuerst angesehen“) „Called me his training partner, at the fire“ [Option „"This is Branden. My training partner."“]
   - +2 `q_branden_fire` (Tag 12–128, „Under Sixteen V – Marshmallows, zuerst angesehen“) „Told them I'm a champion, so I didn't have to“ [Option „"National champion. Ten and under. Two years running."“]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 Freetime branden „Timed the pebble“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „Time the n…]
   - +1 Freetime branden „Asked to see the play“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Burned he…]
   - -1 Freetime branden „Said it was luck“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Turn six?…]
@@ -261,14 +264,12 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - -1 Freetime branden „Said I'd need a grown-up“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"You'd nee…]
   - +1 Freetime branden „Found me a game“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
   - -1 Freetime branden „Said 'not now'“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
-  - +1 Freetime branden „Accepted the champion's marshmallow“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
-  - -1 Freetime branden „Called me annoying“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
-  - +1 Freetime branden „Played along“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
-  - … und 6 weitere
+  - … und 9 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
 - georgie>branden +2 ab Tag 0 „friends“: He asks her for a game at every nationals and has never won one. She thinks he likes the dragons, and is looking forward to having him in h…
+- thandi>branden +2 ab Tag 1 „mentor“: Her other charge: ten, indoors by seven, and the only resident who has tried to forge the book. She has never once raised her voice to him.
 - branden>georgie -1 ab Tag 0 „rivals“: His nemesis, he says. He has asked her for a game at every nationals and never won; next year he has to play in her category. She has not n…
 - runa>branden +2 ab Tag 0 „friends“: The ten-year-old from the Academy brought her a lava pebble and a hundred questions. She answered every one.
 

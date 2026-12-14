@@ -276,7 +276,7 @@ Under the noise she is clever, a Mischief Militia player with a real sense of te
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("freya", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (112):
+- Quellen (115):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn $placement_r2 === id › Sieg]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn $placement_r2 === id › Niederlage]
   - +1 `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“) „Checked she was alive“ [wenn nicht met_freya › Option „"Checking you're alive, mostly."“]
@@ -347,7 +347,7 @@ Under the noise she is clever, a Mischief Militia player with a real sense of te
   - +1 `ff_talks` (Tag 12, „Gespräche an der Cove“) „Asked her rule, sober“ [wenn nicht s.minutes >= 1320 › Option „"You said to ask about your rule. Before…]
   - +1 `ff_talks` (Tag 12, „Gespräche an der Cove“) „Admired the party“ [wenn nicht s.minutes >= 1320 › Option „"You did all this in twelve days?"“]
   - -2 `ff_lecture` (Tag 12, „Freya eine Predigt halten“) „Lectured her about drinking at her own party“
-  - … und 42 weitere
+  - … und 45 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

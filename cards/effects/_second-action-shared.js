@@ -14,7 +14,7 @@
 //       `_preventPhaseAdvance` if the grant
 //       lands while we're already at action 1.
 //
-//    2. PHASE-ADVANCE GATE — `onActionUsed`
+//    2. PHASE-ADVANCE GATE — `onAnyActionResolved`
 //       re-asserts `_preventPhaseAdvance` after
 //       action 1 if the grant is still alive,
 //       so the engine doesn't kick the player
@@ -22,8 +22,11 @@
 //       is reachable.
 //
 //    3. FIZZLE — the player's "second action"
-//       slot is universally consumed when
-//       `_actionsPlayedThisPhase` reaches 2,
+//       slot is universally consumed as soon as
+//       it is no longer open
+//       (`engine.zweiteAktionOffen`, Spielgestalter
+//       14.12.2026: also when the first or second
+//       action of the Action Phase was free),
 //       regardless of which provider the
 //       second action picked (Torchure /
 //       Claussss / etc.). Any second-action
@@ -224,9 +227,10 @@ async function secondActionGrant(ctx, opts = {}) {
   // Action Phase (e.g. the granting card was activated as a free
   // ability mid-phase), the engine's post-action auto-advance check
   // would otherwise kick them out before the bonus is reachable. The
-  // shared `onActionUsed` hook below re-asserts this every action 1
+  // shared `onAnyActionResolved` hook below re-asserts this every action 1
   // for the rest of the phase.
-  if ((ps._actionsPlayedThisPhase || 0) === 1) {
+  // ★ Spielgestalter 14.12.2026: nur, wenn die zweite Aktion wirklich offen ist (`engine.zweiteAktionOffen`: bisher genau die bezahlte Hauptaktion).
+  if (engine.zweiteAktionOffen(pi)) {
     gs._preventPhaseAdvance = true;
   }
 
@@ -250,7 +254,12 @@ async function secondActionGrant(ctx, opts = {}) {
  * grants).
  */
 const secondActionHooks = {
-  onActionUsed: async (ctx) => {
+  // ★ Spielgestalter 14.12.2026 („second Action"): Halten und Verpuffen laufen jetzt in `onAnyActionResolved` (unten) — der Haken feuert für JEDE Aktion, auch
+  // inhärente, freie und Sofort-Zusatzaktionen, und die Engine hat die Aktion dort schon in die Aktionsfolge eingetragen. `onActionUsed` bleibt als leerer
+  // Haken stehen, damit Karten, die ihn ausdrücklich weiterreichen (Reiza, Calm Diatribe), nichts ändern müssen.
+  onActionUsed: async () => {},
+
+  onAnyActionResolved: async (ctx) => {
     if (ctx.playerIdx !== ctx.cardOwner) return;
     const engine = ctx._engine;
     const inst = ctx.card;
@@ -258,37 +267,33 @@ const secondActionHooks = {
     const gs = engine.gs;
     const ps = gs.players[ctx.cardOwner];
     if (!ps) return;
+    if (gs.currentPhase !== 3) return;   // PHASES.ACTION — die Zählung gilt nur in der Action Phase
     // Skill Test: jeder Hero hat seine eigene Action Phase — eine Aktion eines ANDEREN Helden berührt die Gewährung
     // dieses Wirts weder (Aktion 1 → Phase offen halten) noch lässt sie sie verfallen.
     if (gs.skillTest && ctx.heroIdx != null && inst.heroIdx != null && inst.heroIdx !== ctx.heroIdx) return;
-    const actionsPlayed = ps._actionsPlayedThisPhase || 0;
 
     const saActive = secondActionTypeIds(engine, inst, true);
+    if (saActive.length === 0) return;
 
-    // Action 1 just resolved + grant alive → keep the player in Action
-    // Phase so the bonus second action stays reachable.
-    if (actionsPlayed === 1 && saActive.length > 0) {
+    // Bisher genau die bezahlte Hauptaktion → die zweite Aktion ist offen: den Spieler in der Action Phase halten.
+    if (engine.zweiteAktionOffen(ctx.cardOwner)) {
       gs._preventPhaseAdvance = true;
       return;
     }
 
-    // Action 2+ resolved with the grant still unconsumed → the
-    // player's single second-action slot was spent on a different
-    // path (different Hero / different provider). Fizzle — but ONLY
-    // the second-action grant(s); a co-resident non-SA grant on the
-    // same inst (Hawk tier-4) is untouched.
-    if (actionsPlayed >= 2 && saActive.length > 0) {
-      const config = engine._additionalActionTypes?.[saActive[0]];
-      for (const tid of saActive) engine.expireAdditionalActionType(inst, tid);
-      const feld = grantSeite(inst, ctx.cardHeroOwner ?? ctx.cardOwner);   // Styx 28.9.: Wirt auf der Brettseite
-      clearBadgeIfNoOtherGrants(engine, feld, inst.heroIdx);
-      engine.log('second_action_fizzle', {
-        player: ps.username,
-        source: config?.sourceLabel || inst.name,
-        hero: gs.players[feld]?.heroes?.[inst.heroIdx]?.name,
-      });
-      engine.sync();
-    }
+    // Sonst ist der Platz dieser Action Phase weg — benutzt (über einen anderen Weg/Anbieter) oder verschwendet (die erste oder zweite Aktion war frei).
+    // Verpuffen — aber NUR die Zweitaktions-Zuschläge; ein gleichzeitiger anderer Zuschlag derselben Instanz (Hawk Stufe 4) bleibt.
+    if (!engine.zweiteAktionVerbraucht(ctx.cardOwner)) return;
+    const config = engine._additionalActionTypes?.[saActive[0]];
+    for (const tid of saActive) engine.expireAdditionalActionType(inst, tid);
+    const feld = grantSeite(inst, ctx.cardHeroOwner ?? ctx.cardOwner);   // Styx 28.9.: Wirt auf der Brettseite
+    clearBadgeIfNoOtherGrants(engine, feld, inst.heroIdx);
+    engine.log('second_action_fizzle', {
+      player: ps.username,
+      source: config?.sourceLabel || inst.name,
+      hero: gs.players[feld]?.heroes?.[inst.heroIdx]?.name,
+    });
+    engine.sync();
   },
 
   onAdditionalActionUsed: async (ctx) => {

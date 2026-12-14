@@ -8,7 +8,7 @@
 //
 //  Nutzer: das Kampfbrett (app-board.jsx) und der Puzzle-Creator
 //  (app-puzzle.jsx), beide ueber `window.AreaBackgrounds`. Waechter:
-//  `scripts/check-areas.js` liest die Registry aus DIESER Datei und
+//  `scripts/checks/check-areas.js` liest die Registry aus DIESER Datei und
 //  prueft, dass jede referenzierte Pixelart-Datei existiert.
 // ═══════════════════════════════════════════════════════════════════
 const { useState, useEffect, useLayoutEffect, useRef, useMemo } = React;
@@ -104,7 +104,8 @@ const AREA_OVERLAYS = {
   'Gigalopolis, the Mega-City':   { tier: 'opaque',      C: () => <GigalopolisOverlay /> },   // Welle 6b: antike Riesenstadt aus großer Höhe, winzige Menschen
   'Barrel Home':                  { tier: 'opaque',      C: () => <BarrelHomeOverlay /> },   // Welle 6b: riesiges Fass auf der Seite, Abenddämmerung
   'Bottomless Sand Hole':         { tier: 'opaque',      C: () => <BottomlessSandHoleOverlay /> },   // 6.12.: Wüste mit riesigem, kreisendem Sandtrichter
-  'Pyramid of Schemers':          { tier: 'opaque',      C: () => <PyramidOfSchemersOverlay /> },   // 6.12.: umgedrehte Ziegelpyramide in der Wüste, Lichtstrahl mit Mumie, Kaktus
+  'Pyramid of Schemers':          { tier: 'opaque',      C: () => <PyramidOfSchemersOverlay /> },
+  'The Salt Dunes':               { tier: 'opaque',      C: () => <TheSaltDunesOverlay /> },   // 14.12.: weiße Salzwüste mit Salzstürmen, Dünen, Salzkruste, treibende Schleier   // 6.12.: umgedrehte Ziegelpyramide in der Wüste, Lichtstrahl mit Mumie, Kaktus
 };
 
 /** Faserige Diagonale: Punkte von links oben nach rechts unten, leicht gezackt. */
@@ -6414,6 +6415,73 @@ const PyramidOfSchemersOverlay = React.memo(function PyramidOfSchemersOverlay() 
       <style>{`
         .pyr-korn { position: absolute; width: var(--px); height: var(--px); background: #e0c085; }
         @keyframes pyrKorn { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
+      `}</style>
+    </PixelScene>
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════
+//  THE SALT DUNES — weiße Salzwüste mit Salzstürmen (14.12.2026)
+//
+//  Kartenmotiv: wellige, wehende Salzdünen in Weiß/Grau. Kunsthöhe 100, Töne der Karte (Weiß bis Blaugrau, ein Hauch warmer Eisenflecken), Licht von oben rechts. Ebenen
+//  (public/areas/the-salt-dunes/, Generatoren scratchpad gen/salt-dunes.py + gen/salt-storm.py, nicht im Projekt):
+//   • salz.png     Kachel 128 × 100, nahtlos: asymmetrische Dünenkämme (steile Leeseite im Schatten), Windrippen, Salzkruste aus Voronoi-Platten (erhabene Ränder, Spalten,
+//                  je Platte eigene Neigung), Quarz-Splitter, warme Eisenflecken.
+//   • sturm-a.png  ferne Schleier + feine Windstriche, sturm-b.png nahe, gröbere (dunklere) Schleier mit Köpfen: je 128 × 300 = DREI Dichte-Bilder übereinander (locker / mittel / dicht).
+//   • boe.png      drei Böen-Schleier à 120 × 30 (übereinander), glitzer.png drei Funkel-Bilder à 5 × 5 (nebeneinander).
+//  Bewegung (alles Periode 12 s, ganze Kunstpixel): die zwei Sturmebenen treiben nach rechts (A: 128 px je Umlauf, B: 256 px = zwei Kacheln) und wechseln ihre Dichte
+//  (A: 0 → 25 → 50 → 75 %, B: um ein Drittel versetzt) — der Sturm schwillt an und flaut ab; dazu ziehen Böen-Schleier quer über das Brett, Salzkörner fliegen im Wind und
+//  einzelne Kristalle blitzen auf. Ohne Animationen (Play Animations: aus) bleibt die ruhige Salzwüste stehen.
+// ═════════════════════════════════════════════════════════════════
+const SD = '/areas/the-salt-dunes/';
+const SD_KRISTALLE = [[101, 86], [75, 16], [15, 26], [51, 12], [43, 28], [68, 65], [56, 41], [124, 28], [78, 53], [3, 13], [121, 67], [71, 78]];   // Glanzpunkte auf den Kristallplatten (x, y)
+const TheSaltDunesOverlay = React.memo(function TheSaltDunesOverlay() {
+  const koerner = useMemo(() => ppZufall(ppAreaN(44), (i) => ({
+    y: 3 + ((i * 37) % 94), x: -20 + ((i * 53) % 200), dx: 90 + (i % 5) * 38, dy: 4 + (i % 4) * 3,
+    dur: [1.5, 2.0, 2.6, 3.4][i % 4], delay: -((i * 7) % 17) / 3, k: i % 3,
+  })), []);
+  const boen = useMemo(() => ppZufall(ppAreaN(6), (i) => ({
+    y: 4 + ((i * 29) % 62), dur: [7, 9, 11, 8, 10, 12][i % 6], delay: -((i * 5) % 12), v: i % 3,
+  })), []);
+  const glitzer = useMemo(() => ppDuennVon(SD_KRISTALLE.flatMap(([x, y]) => [-1, 0, 1].map(t => ({ x: x - 64 + t * 128, y: y - 1 }))), (k, i) => ({
+    ...k, dur: [3.6, 4.8, 6.0, 4.2][i % 4], delay: -((i * 11) % 29) / 5,
+  })), []);
+  return (
+    <PixelScene artH={100} bg="#b9b9b9" className="the-salt-dunes-overlay">
+      <PixelBand src={SD + 'salz.png'} />
+      <div className="pp-pixel-layer pp-area-dyn sd-sturm sd-sturm-a" />
+      <div className="pp-pixel-layer pp-area-dyn sd-sturm sd-sturm-b" />
+      {boen.map((b, i) => (
+        <div key={'b' + i} className="pp-area-dyn sd-boe" style={{ top: ppArt(b.y), backgroundPosition: `0 ${b.v * 50}%`, animation: `sdBoe ${b.dur}s steps(120) ${b.delay}s infinite` }} />
+      ))}
+      {koerner.map((k, i) => (
+        <i key={'k' + i} className={'pp-area-dyn sd-korn sd-korn' + k.k} style={{ left: ppArtX(k.x - 40, 0), top: ppArt(k.y), '--dx': ppArt(k.dx), '--dy': ppArt(k.dy), animation: `sdKorn ${k.dur}s steps(${Math.round(k.dur * 20)}) ${k.delay}s infinite` }} />
+      ))}
+      {glitzer.map((g, i) => (
+        <i key={'g' + i} className="pp-area-dyn sd-glitz" style={{ left: ppArtX(g.x - 2, 0), top: ppArt(g.y - 2), animation: `sdGlitz ${g.dur}s steps(1) ${g.delay}s infinite` }} />
+      ))}
+      <style>{`
+        .sd-sturm { background-repeat: repeat-x; background-size: calc(128 * var(--px)) 300%; background-position: 0 0; }
+        .sd-sturm-a { background-image: url(${SD}sturm-a.png); animation: sdDriftA 12s steps(128) infinite, sdDichte 12s steps(1) infinite; }
+        .sd-sturm-b { background-image: url(${SD}sturm-b.png); animation: sdDriftB 12s steps(128) infinite, sdDichte 12s steps(1) -4s infinite; }
+        @keyframes sdDriftA { from { background-position-x: 0; } to { background-position-x: calc(128 * var(--px)); } }
+        @keyframes sdDriftB { from { background-position-x: 0; } to { background-position-x: calc(256 * var(--px)); } }
+        @keyframes sdDichte { 0% { background-position-y: 0%; } 25% { background-position-y: 50%; } 50% { background-position-y: 100%; } 75% { background-position-y: 50%; } }
+        .sd-boe { position: absolute; left: 0; width: calc(120 * var(--px)); height: calc(30 * var(--px)); background-image: url(${SD}boe.png); background-repeat: no-repeat; background-size: 100% 300%; }
+        @keyframes sdBoe { from { translate: calc(-130 * var(--px)) 0; } to { translate: calc(100cqw + 10 * var(--px)) 0; } }
+        .sd-korn { position: absolute; width: var(--px); height: var(--px); }
+        .sd-korn0 { background: #ffffff; box-shadow: calc(-1 * var(--px)) 0 0 #e6e6e6; }
+        .sd-korn1 { background: #a5b0c0; }
+        .sd-korn2 { background: #e6e6e6; box-shadow: calc(-2 * var(--px)) 0 0 #b9b9b9; }
+        @keyframes sdKorn { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
+        .sd-glitz { position: absolute; width: calc(5 * var(--px)); height: calc(5 * var(--px)); background-image: url(${SD}glitzer.png); background-repeat: no-repeat; background-size: 300% 100%; opacity: 0; }
+        @keyframes sdGlitz {
+          0%, 62% { opacity: 0; background-position: 0 0; }
+          64% { opacity: 1; background-position: 0 0; }
+          68% { opacity: 1; background-position: 50% 0; }
+          76% { opacity: 1; background-position: 100% 0; }
+          84%, 100% { opacity: 0; background-position: 100% 0; }
+        }
       `}</style>
     </PixelScene>
   );

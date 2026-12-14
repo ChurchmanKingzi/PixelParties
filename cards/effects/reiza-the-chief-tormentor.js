@@ -56,9 +56,8 @@ module.exports = {
 
   hooks: {
     // Spread the shared second-action lifecycle (onAdditionalActionUsed,
-    // onPhaseEnd cleanup, onCardLeaveZone). Reiza's own `onActionUsed`
-    // below takes precedence over the shared one but explicitly invokes
-    // it as its first step.
+    // onAnyActionResolved hold/fizzle, onPhaseEnd cleanup, onCardLeaveZone).
+    // Reiza's own `onActionUsed` below only grants the bonus.
     ...secondActionHooks,
 
     // ── Effect 1: Single-target Attack → Stun + Poison (independent) ──
@@ -141,13 +140,7 @@ module.exports = {
 
     // ── Effect 2: Second Action when all opponent targets are Poisoned ──
     onActionUsed: async (ctx) => {
-      // Run the shared second-action lifecycle FIRST. This ensures
-      // Reiza's grant fizzles on action 2 of the Action Phase
-      // (regardless of which provider the player consumed) — matching
-      // the Soul Shard Ba pattern. Without this, the server's
-      // post-action `hasMore` check sees Reiza's avail=1 and refuses
-      // to auto-advance to Main Phase 2.
-      await secondActionHooks.onActionUsed(ctx);
+      // Halten/Verpuffen des Zuschlags: `secondActionHooks.onAnyActionResolved` (oben eingespreizt; 14.12.2026 von `onActionUsed` dorthin verlegt).
 
       // Only trigger on the controller's main action (not additional actions)
       if (ctx.isAdditional) return;
@@ -164,6 +157,11 @@ module.exports = {
       // calls fired from other code paths (Necromancy in Main Phase,
       // for example) don't grant the bonus prematurely.
       if ((gs.currentPhase || 0) !== 3) return; // PHASES.ACTION
+
+      // ★ Spielgestalter 14.12.2026 („second Action"): die zweite Aktion gibt es nur, wenn diese bezahlte Hauptaktion die ERSTE Aktion der
+      // Action Phase ist (`onActionUsed` feuert vor dem Eintrag in die Aktionsfolge). Lief vorher schon eine freie/zusätzliche Aktion, ist der
+      // Platz verschwendet — dann auch kein HOPT-Verbrauch.
+      if (engine.aktionsfolge(pi).length > 0) return;
 
       // Hero must be alive (Styx 28.9.: der Held selbst, Brettseite)
       const ps = gs.players[pi];
@@ -191,8 +189,8 @@ module.exports = {
       });
       ctx.grantAdditionalAction(ADDITIONAL_TYPE);
 
-      // Prevent phase advance so the player stays in Action Phase
-      gs._preventPhaseAdvance = true;
+      // Phase offen halten: übernimmt `secondActionHooks.onAnyActionResolved` gleich nach dem Eintrag dieser Aktion in die Aktionsfolge
+      // (offen → halten; sonst verpufft der Zuschlag). 14.12.2026: kein eigenes `_preventPhaseAdvance` mehr.
 
       // Show a brief announcement to both players
       engine._broadcastEvent('hero_announcement', {

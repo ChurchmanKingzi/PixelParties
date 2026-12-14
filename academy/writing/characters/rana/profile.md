@@ -244,7 +244,7 @@ Dark turn: she despised Brant and still goes pale when he is taken. She understa
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("rana", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (83):
+- Quellen (86):
   - +2 `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“) „Respected the game“ [Sieg]
   - +1 `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“) „Won without gloating“ [Niederlage]
   - +2 `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) „Didn't push“ [wenn nicht met_rana › Option „Sit down on the stair, two steps below her, and s…]
@@ -298,6 +298,9 @@ Dark turn: she despised Brant and still goes pale when he is taken. She understa
   - -2 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „Coached me from the rail“ [wenn V(s).cup_rana === "coach"]
   - +1 `cup_watch` (Tag 19, „Cup von außen“) „Did not make it a thing“ [wenn V(s).cup_rana === "steady"]
   - -2 `cup_watch` (Tag 19, „Cup von außen“) „Coached me from the rail“ [wenn V(s).cup_rana === "coach"]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - -1 System 50l-ladder.js „Turned down their ranked challenge“ [Option „"Not today."“]
   - +2 Freetime rana „Asked about her build“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Show me that cut again."“]
   - -1 Freetime rana „Said it was only the placements“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Don't take it so hard. It's only t…]
@@ -312,10 +315,7 @@ Dark turn: she despised Brant and still goes pale when he is taken. She understa
   - -1 Freetime rana „Offered to walk her to the board“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Want company on the walk down to t…]
   - +2 Freetime rana „Took the right hand at her table“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Sit down across from her and take o…]
   - +1 Freetime rana „Sat with my back to the room as well“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Sit down with your back to the room…]
-  - -1 Freetime rana „Asked about last year“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What was last year like?"“]
-  - -1 Freetime rana „Pep talk“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You'll make the team, you know. Yo…]
-  - +2 Freetime rana „Offered to stand at the back with her“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Want to stand at the back together…]
-  - … und 13 weitere
+  - … und 16 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

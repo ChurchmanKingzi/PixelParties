@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 457 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 71 · side/skippable 49 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
+Karten: 469 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 71 · side/skippable 61 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -669,6 +669,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Nachmittag / Student Lounge**
 
 - 14:00 [Under Sixteen II – Sieben, und „It's TIMING.“](scenes/a1/d09/q_branden_game2.md) `side` `skippable` — Frühestens am Tag nach Partie 1, an seinem Tisch: Partie 2, bis Zug sieben. Danach beugt sich Branden über den Tisch: Training sind nicht nur Partien. Die Großen wissen, wann man sein Ding macht, und sind dann woanders. Er will das Wissen üben, an Anni, mit einem netten Streich in der Rare Hall.
+### Tag 9–60 (frei im Zeitraum)
+
+**Nachmittag / Gymnasium**
+
+- 14:00 [The Regimen I – Das Blatt](scenes/a1/d09/q_eberhart_start.md) `side` `skippable` — Nachmittags in der Halle räumt Eberhart die Hantelscheiben nach Größe ein. Er hat Rowan viermal spielen sehen, ohne dass Rowan es merkte („One is not meant to.“): „In the second hour you play like a man who would like to sit down.“ Dann faltet er ein getipptes Blatt auf (THE REGIMEN · Rowans Nachname und Initiale): sieben Morgen um fünf in der Halle, zehn Minuten Mischen unter seinen Augen, dann ein Duell „mit Gewichten“, eine Zusatz-Action auf seiner Seite in jeder Runde. „In earnest, nobody will have it. Then it will feel light.“
 ### Tag 9–13 (frei im Zeitraum)
 
 - 15:00 [Offene Probe der Drama Society](scenes/a1/d09/marit_open_rehearsal.md) `side` `optional` — Die erste Probe von „The Second Storm Cloud“ ohne Romance-Route (Bibel marit_e1). Hat Rowan die Rolle angenommen, spielt er den Stranger; sonst sitzt er in der letzten Reihe und springt einmal für den Auftritt ein.
@@ -742,6 +747,14 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **frei**
 
 - [Forty Seconds – Noor rechnet die Strömung](scenes/a1/d09/q_sunny_noor.md) `side` `skippable` — Auf Rowans Frage rechnet Noor aus der Gezeitentafel, die ihre Mitbewohnerin „zufällig“ auf ihrem Tisch liegen ließ, wann die Strömung an der Landzunge am schwächsten ist: Stillwasser 06:04, die Landzunge acht Minuten später, also 06:12. Sie will selbst Zeitnehmerin sein: „A time without a witness is a rumor.“
+### Tag 10–95 (frei im Zeitraum)
+
+**Morgengrauen / Bungalow 7**
+
+- 04:30 [The Regimen II – Halb fünf](scenes/a1/d10/q_eberhart_dawn.md) `side` `skippable` — An jedem Plan-Morgen klingelt Rowans eigener Wecker um halb fünf („the sheet says half past four“). Im dunklen Bungalow 7 die Wahl: aufstehen und im Dunkeln über den Campus zur Halle gehen, oder ausschalten – „Just for a minute.“ Wer ausschaltet, wacht um sieben auf, und der Morgen ist verpasst.
+**Morgengrauen / Gymnasium**
+
+- 05:00 [The Regimen III – Sechs Morgen mit Gewichten](scenes/a1/d10/q_eberhart_mornings.md) `side` `skippable` — Um Punkt fünf schließt Eberhart die Halle auf (Schlüssel an einer Schnur), macht eine Lichtreihe an, legt die Matte rechtwinklig zu den Dielen. Zehn Minuten Mischen unter seinen Augen, dann ein Trainings-Duell, in dem er in jeder Action Phase eine Zusatz-Action hat. Jeden Morgen ein anderes Ziel mit eigener Begründung; danach schreibt er ein Wort mit Bleistift auf das Blatt. Um sechs kommt das Battle Team, er gibt den Schlüssel ab, verbeugt sich vor der leeren Matte und geht zur See.
 ### Tag 10–26 (frei im Zeitraum)
 
 **Morgen**
@@ -1033,6 +1046,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Abend**
 
 - 21:00 [Ein schwarzer Schal für einen Winter, den es nicht gibt](scenes/a1/d16/sf_friends.md) `side` `optional` — Spätabends auf den Stufen von Bungalow 4 strickt Fiona bei Kerzenlicht einen langen schwarzen Schal, und Sammy hält die Wolle. Die beiden vollenden einander die düsteren Sätze; jeder sagt Rowan leise, was der andere ihm bedeutet.
+### Tag 17–95 (frei im Zeitraum)
+
+**Morgengrauen / Gymnasium**
+
+- 05:00 [The Regimen IV – Der Kampf](scenes/a1/d17/q_eberhart_bout.md) `side` `skippable` — Am siebten Morgen brennen alle Lichter, statt der Matte stehen Tisch und zwei Stühle. Eberhart in der roten Jacke, zugeknöpft: „No weights today.“ Er verbeugt sich richtig, aus der Hüfte. Ein normales Duell. Danach legt er die Hände flach auf den Tisch: „Tell me what I did wrong. Exactly. Not kindly. Exactly.“ Am Ende pinnt er eine Abschrift seines eigenen Plans mit Rowans Namen neben seinen an die Hallenwand und gibt Rowan das Wochenblatt mit sieben Bleistiftwörtern.
 ### Tag 17–19 (frei im Zeitraum)
 
 **Bewegung III „Inside“**
@@ -1201,6 +1219,24 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 _Stimmung:_ The same sunny school with one note out of tune. Excitement about the meteor, then a slow private unease that only someone sharing a room could feel. People start to fall ill in a way medicine cannot touch. The mosaics are warming.
 
+### Tag 28–120 (frei im Zeitraum)
+
+**Nachmittag / Wreck on the Point, Black Flow, Singing Cave**
+
+- 13:00 [The Last Red Cross II – Drei Fragezeichen](scenes/a2/d28/q_ed_hunt.md) `side` `skippable` — Rowan holt Hinweise bei denen, von denen Ed die Kreuze hat (Hob, Tomi, Mr. Grieve), sagt Ed den Ort an und trifft ihn dort an einem Nachmittag. Mit Seil und Set suchen beide eine Seite ab; die versteckte Fundstelle findet Rowan selbst. Unter dem Heck der Margaret läutet die Glocke, wenn eine Dünung durch den Rumpf geht; unter dem Überhang der Black Flow ist der Fels warm wie die Flanke eines Pferdes; hinten in der Singing Cave spielt die Orgel zwei, drei Töne, und Ed sagt lange nichts. Nach dem dritten Haken fragt Rowan nach dem vierten Kreuz.
+### Tag 28–75 (frei im Zeitraum)
+
+**Nachmittag / Driftwood Cove**
+
+- 14:00 [The Last Red Cross I – Vier Kreuze](scenes/a2/d28/q_ed_start.md) `side` `skippable` — Am Nachmittag sitzt Ed in der Driftwood Cove auf einem Treibholzstamm und klettert auf nichts: Er hat die Karte von der Wand über seiner Koje genommen und schaut sie an wie eine Hand voll Karten. Er hat den Knall in der Nacht verschlafen, als der Himmel aufleuchtete, und will nichts mehr verpassen. Vier Kreuze ohne Haken: drei vom Hörensagen (eine Glocke unter dem Meer von Hob, etwas „still warm“ von Tomi, „the organ“ von Mr. Grieve), und eins an den Gull Stacks, ohne Wort, so oft nachgezogen, dass das Papier weich ist. Darüber geht sein Daumen hinweg. Rowan kommt mit, unter einer Bedingung: ein richtiges Seil und ein Erste-Hilfe-Set, jedes Mal.
+### Tag 31–140 (frei im Zeitraum)
+
+**Nachmittag / Gull Stacks**
+
+- 13:00 [The Last Red Cross III – Der Kamin](scenes/a2/d31/q_ed_edge.md) `side` `skippable` — Hinter dem Schild DANGER · UNFENCED CLIFF EDGE sitzt ein alter Eisenring im Fels, darunter spaltet sich die Klippe zu einem Kamin bis zum Sims der Möwen. Ed macht alles richtig: Palstek, Knoten am Ring, das Seil um Rowans Rücken. Dann setzt er sich an die Kante und bricht zusammen. Cody ging immer zuerst und wurde nie verletzt, bis auf einer County Fair ein Bulle auf ihn fiel; Ed war dreizehn und hielt seine Jacke. Seitdem hält Ed nichts mehr für gefährlich. Jetzt will er gar nichts mehr tun. Rowan fordert ihn heraus: Wer aufhören will, muss ihn erst schlagen.
+**Abend / Bungalow 5 (oder wo Rowan Ed trifft)**
+
+- 16:00 [The Last Red Cross IV – Die Grenze](scenes/a2/d31/q_ed_rift.md) `side` `skippable` — Hat Rowan das Duell an der Kante verloren, sitzt Ed am selben Abend auf seiner Koje, die Stiefel noch an, wie er gesagt hat. Er springt nicht auf, ruft Rowans Namen nicht. Leise, ohne einen Großbuchstaben: „You made Cody a card game.“ Niemand dared ihn wegen Cody. „I'd like it if you went now. Please.“ Ab dem nächsten Tag kann Rowan sich entschuldigen; Ed: „Ask me again. Not with cards. Just ask.“ Hat Rowan an der Kante „Let's go home“ gesagt, fragt er am Tag danach einfach nach den Gull Stacks.
 ### Tag 33–207 (frei im Zeitraum)
 
 **Friday Night Draft**
@@ -1216,11 +1252,31 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 **Morgen**
 
 - 05:30 [Forty Seconds V – Nur um es zu fühlen](scenes/a2/d35/q_sunny_feel.md) `side` `skippable` — Nach der Rückkehr der echten Sunny (Visitor-Lauf, Sunny war Wirt) fragt Rowan, ob sie sich an die Überquerung erinnert. „Like something I dreamed.“ Am nächsten Morgen schwimmt sie sie noch einmal, ohne Zwischenzeiten, „just to feel it“: 23:51, und kalt den ganzen Weg.
+### Tag 39–78 (frei im Zeitraum)
+
+**Abend / Student Lounge**
+
+- 19:00 [The Card at Three O'Clock I – Die letzte Karte](scenes/a2/d39/q_dmitri_start.md) `side` `skippable` — Abends im guten Sessel der Student Lounge legt Dmitri seinen Karteikartenstapel aus wie eine Patience. Jede Karte hat eine Minute in der Ecke, nur eine hat 3:00 und einen so oft durchgestrichenen Titel, dass das Papier weich ist: „the last one“. Er braucht jemanden, der um drei wach ist und die Wahrheit sagt. Drei Nächte auf seiner Veranda (Bungalow 6): ohne Mond, bei halbem, bei vollem.
+### Tag 49–88 (frei im Zeitraum)
+
+**Nacht / Veranda von Bungalow 6**
+
+- 02:45 [The Card at Three O'Clock II – Kein Mond](scenes/a2/d49/q_dmitri_dark.md) `side` `skippable` — Um Viertel vor drei geht nebenan eine kleine Lampe an. Rowan geht hinüber auf die Veranda von 6, wo die zweite Tasse schon eingeschenkt ist (der Deckel der Thermoskanne). Kein Mond, nur Sterne bis aufs Meer. Fassung 1 der Karte: „AT THREE O'CLOCK, DEFEAT ONE THING THAT IS TIRED. NO ANSWER.“ Ist sie zu stark? Rowan muss gegen Dmitri bestehen, der sich den ersten Zug und jede Runde eine zweite Action gibt.
+### Tag 56–100 (frei im Zeitraum)
+
+**Nacht / Veranda von Bungalow 6**
+
+- 02:45 [The Card at Three O'Clock III – Halber Mond](scenes/a2/d56/q_dmitri_half.md) `side` `skippable` — Der halbe Mond ist nach Mitternacht hinter der Landzunge (Westen) untergegangen; Dmitri hat ihm nachgesehen. Fassung 2 („ONCE PER GAME, AT THREE O'CLOCK: DEFEAT ONE THING THAT IS TIRED.“): Rowan spielt Dmitris Deck mit zwei Midnight Assault gegen sein Deck ohne. Ist es zu langsam? Danach dreht Dmitri die Karte um: um drei schlägt niemand zu, um drei wartet man, und mit Glück schläft man ein.
 
 ## Akt 3: The Other Side (Tag 61–105)
 
 _Stimmung:_ The door opens. The school keeps smiling while a handful of people prepare to walk into a world they have only seen on cards. Wonder and fear in equal measure.
 
+### Tag 63–105 (frei im Zeitraum)
+
+**Nacht / Veranda von Bungalow 6, Morgen**
+
+- 02:45 [The Card at Three O'Clock IV – Vollmond und Wache](scenes/a3/d63/q_dmitri_full.md) `side` `skippable` — Vollmond, jeder Bungalow wirft seinen Schatten, eine weiße Straße übers Meer. Rowans eigenes Deck gegen Fassung 3 (Refreshing Night als Stellvertreter: heilen, dann schläft der Hero eine Runde). Danach hält Dmitri den Stift über die leere Zeile, sagt „When it wakes, it—“ und schläft mitten im Satz ein. Rowan hält Wache, weckt ihn oder legt ihm die Decke über.
 ### Tag 86–210 (frei im Zeitraum)
 
 **frei**

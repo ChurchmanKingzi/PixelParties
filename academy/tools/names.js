@@ -9,7 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const SRC = path.join(__dirname, '..', 'src');
-const FILES = fs.readdirSync(SRC).filter(f => /\.js$/.test(f) && !/^(07-knowledge|voices-data|sprites-)/.test(f)).map(f => path.join(SRC, f))
+const FILES = require('./lib').all(SRC).filter(f => /\.js$/.test(f) && !/^(07-knowledge|voices-data|sprites-)/.test(path.basename(f))).map(f => path.join(SRC, f))
   .concat([path.join(__dirname, '..', 'pa-data.json')]);
 const STR = /"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`|'((?:[^'\\\n]|\\.)*)'/g;
 const PAT = [

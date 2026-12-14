@@ -41,8 +41,8 @@ Trocken-komisch und knapp: Ashdown trägt die Stunde, mit warmer Schärfe; bei E
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~2201 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lore1_frame` — 56a-lore-class.js:40 · ~2201 Wörter
+**Code-Szenen** (1, zusammen ~2183 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `lore1_frame` — 56a-lore-class.js:39 · ~2183 Wörter
 
 **Auslöser:**
 - aufgerufen von `umb_rollcall` in `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“)

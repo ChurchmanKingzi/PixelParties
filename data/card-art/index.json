@@ -4635,6 +4635,10 @@
 "id": "The_Sacred_Mirror",
 "kind": "a"
 },
+"The Salt Dunes": {
+"id": "The_Salt_Dunes",
+"kind": "a"
+},
 "The Second Circle of Hell": {
 "id": "The_Second_Circle_of_Hell",
 "kind": "a"
@@ -5897,6 +5901,34 @@
 },
 "Tushu, the Knowledge Keeper": {
 "id": "Tushu_the_Knowledge_Keeper",
+"kind": "a"
+},
+"White Dragoneer": {
+"id": "White_Dragoneer",
+"kind": "a"
+},
+"Salt Worm": {
+"id": "Salt_Worm",
+"kind": "a"
+},
+"Salt Grappler": {
+"id": "Salt_Grappler",
+"kind": "a"
+},
+"Salt Ray": {
+"id": "Salt_Ray",
+"kind": "a"
+},
+"Salt Shark": {
+"id": "Salt_Shark",
+"kind": "a"
+},
+"Echo, Child of the Salt Dunes": {
+"id": "Echo_Child_of_the_Salt_Dunes",
+"kind": "a"
+},
+"Future Tech Mecha Pilot Heinz": {
+"id": "Future_Tech_Mecha_Pilot_Heinz",
 "kind": "a"
 }
 }

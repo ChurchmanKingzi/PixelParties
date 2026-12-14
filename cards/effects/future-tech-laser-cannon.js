@@ -2,98 +2,113 @@
 //  CARD EFFECT: "Future Tech Laser Cannon"
 //  Artifact (Equipment, Cost 60)
 //
-//  "This card's Cost is decreased by 20 for every copy of \"Future Tech
-//   Laser Cannon\" in your discard pile. Equip this card to a Hero you
-//   control. That Hero's Attack stat is increased by 100."
+//  "This card's Cost in your hand is decreased by 20 for every copy of
+//   \"Future Tech Laser Cannon\" in your discard pile. Equip this card to
+//   a Hero you control. You may once per turn deal 100 damage to any
+//   target on the board. You can only control 1 \"Future Tech Laser
+//   Cannon\" at a time."
 //
-//  ── Die teuerste Karte des Archetyps, und die billigste ──
-//  60 Gold sind unbezahlbar; mit drei Kopien in der Ablage kostet sie
-//  nichts. Das ist der Archetyp in Reinform: erst entsorgen, dann
-//  ernten. Und wie ueberall zaehlt sie sich nicht selbst mit (Als
-//  Ruling 21.8.) — sie liegt beim Bezahlen ja in der Hand.
+//  ── Neufassung ──
+//  Fruehere Fassung: +100 Attack am Traeger. Jetzt ein aktivierbarer
+//  Ausruestungs-Effekt (Muster Pocket Catapult): Klick auf die Karte,
+//  einmal pro Zug 100 Schaden auf ein beliebiges Ziel des Bretts.
+//  Der ATK-Zuschlag samt Buchungs-/Rueckbuchungs-Hooks ist weg.
 //
-//  ── Der Preis: neuer Vertrag `selfCostReduction` (v541) ──
-//  `dynamicCost` waere das Naheliegende, aber den liest der Server NUR
-//  bei REAKTIONEN — fuer ein normales Artefakt lief er ins Leere.
-//  Deshalb ein eigener, additiver Vertrag:
-//  `selfCostReduction(gs, pi, cardData, engine) → number`.
-//  Er wird an DREI Stellen gelesen: in den beiden Kostenrechnungen des
-//  Servers und in der Zustandsauslieferung fuer die Anzeige — sonst
-//  stuende in der Hand 60, waehrend der Server 20 nimmt, und die
-//  Oberflaeche wuerde die Karte faelschlich ausgrauen.
+//  ── Der Preis (unveraendert) ──
+//  60 Gold; mit drei Kopien in der Ablage kostet sie nichts. Neuer
+//  Vertrag `selfCostReduction(gs, pi, cardData, engine)` (v541), von
+//  Server (zwei Kostenrechnungen + Anzeige) gelesen. Wie ueberall
+//  zaehlt sie sich nicht selbst mit (Als Ruling 21.8.).
 //
-//  ── Der Zuschlag: fest, nicht skalierend ──
-//  +100 Attack, solange sie ausgeruestet ist. Anders als beim Future
-//  Tech Gun (40 je Kopie) haengt der Bonus NICHT an der Ablage — nur
-//  der Preis tut das. Nachgerechnet wird trotzdem an denselben Hooks:
-//  das Verfahren ist idempotent und deckt Puzzle-Vorbelegungen mit ab.
+//  ── „Only 1 at a time" ──
+//  `canPlayWithHero` sperrt das Spielen/Ausruesten, solange die eigene
+//  Kontrolle schon eine Kopie auf dem Brett hat (Muster Debt-O-Tron
+//  `onlyOneAtATime`). Der Server wertet den Vertrag fuer Artefakte aus
+//  und graut die Handkopien aus; auch Effekt-Wege (Ausruesten aus Deck/
+//  Ablage, Copy Device) fragen ihn.
+//
+//  ── Der Schuss ──
+//  `equipEffect` — keine Aktion, Main Phase des eigenen Zuges, nicht bei
+//  Frozen/Stunned/Webbed-Traeger (Engine-Standard). „Once per turn" ist
+//  bei Karten je Instanz: Sperre `equip-effect:<id>`; Abbruch (`false`)
+//  gibt sie zurueck. „any target on the board": Helden und Creatures
+//  beider Seiten, normale Zielregeln. Schadenstyp `artifact`.
+//  Bild (app-fx-102): Aufladen an der Kanone, Pixel-Laserstrahl zum
+//  Ziel, Einschlagring; Klaenge `ability_activate`, `laser`, `damage`.
+//  Der Server wartet `SCHUSS_TREFFER_MS` bis zum Einschlag, dann Schaden.
 // ═══════════════════════════════════════════
 
 const { zaehleInAblage } = require('./_future-tech-shared');
 
 const CARD_NAME = 'Future Tech Laser Cannon';
-const ATK_BONUS = 100;
+const SCHADEN = 100;
 const RABATT_JE_KOPIE = 20;
-
-/** Zuschlag setzen/zuruecknehmen. Idempotent — ohne Aenderung ein No-op. */
-function zuschlagNachrechnen(ctx) {
-  const engine = ctx._engine;
-  const inst = ctx.card;
-  if (!inst || inst.zone !== 'support') return;
-
-  const owner = ctx.cardHeroOwner ?? ctx.cardOwner;   // Styx 28.9.: Brettseite des Helden
-  const heroIdx = ctx.cardHeroIdx;
-  const hero = engine.gs.players[owner]?.heroes?.[heroIdx];
-  if (!hero?.name) return;
-
-  if (!inst.counters) inst.counters = {};
-  const bisher = inst.counters.atkGranted || 0;
-  const delta = ATK_BONUS - bisher;
-  // W53a: EIN Baustein fuer Ausruestungs-ATK — bucht auf den Zielwert, nur am aktuellen Traeger, pro Instanz genau einmal (siehe `engine.actionSetAtkGrant`).
-  if (!engine.actionSetAtkGrant(inst, ATK_BONUS)) return;
-  engine.log('ft_laser_cannon_atk', { hero: hero.name, bonus: ATK_BONUS, delta });
-  engine.sync();
-}
+/** Gleich app-fx-102 `TREFFER_MS` (der Strahl erreicht das Ziel); der Test vergleicht beide Zahlen. */
+const SCHUSS_TREFFER_MS = 420;
+const SCHUSS_REST_MS = 260;   // Einschlagring laeuft nach dem Treffer weiter (= SCHUSS_MS − TREFFER_MS)
 
 module.exports = {
-
+  isEquip: true,
   /**
    * „Equip this card to a Hero you control." — Seitenbindung, siehe
-   * `equipOwnSideOnly` in CARD_API.md. Ohne die Fahne gilt die
-   * Hausvorgabe „Ausruestung darf an beide Seiten" (Al, 5.9.: der
-   * Kartentext ist bindend).
+   * `equipOwnSideOnly` in CARD_API.md.
    */
   equipOwnSideOnly: true,
   activeIn: ['support'],
+  equipEffect: true,
 
-  /**
-   * −20 je Kopie in der Ablage. Der Server deckelt den Endpreis bei 0,
-   * hier wird bewusst NICHT gedeckelt: so bleibt die Zahl ehrlich,
-   * falls ein anderer Rabatt danebensteht.
-   */
+  /** −20 je Kopie in der Ablage („in your hand": gilt nur fuer die Handkarte). Der Server deckelt bei 0. */
   selfCostReduction(gs, pi /*, cardData, engine */) {
     return RABATT_JE_KOPIE * zaehleInAblage(gs, pi, CARD_NAME);
   },
 
-  hooks: {
-    onPlay: (ctx) => zuschlagNachrechnen(ctx),
-    onGameStart: (ctx) => zuschlagNachrechnen(ctx),
-
-    // ★ v1330: den Zuschlag beim VERLASSEN der Zone zuruecknehmen. Fehlte
-    // bisher ganz — der Held behielt +100 Attack, auch nachdem die Kanone
-    // abgelegt, zerstoert oder beim Heldentod abgeraeumt war (gefunden
-    // beim Abgleich aller Ausruestungen im Todesablauf).
-    onCardLeaveZone: (ctx) => {
-      const inst = ctx.card;
-      if (!inst || ctx.leavingCard?.id !== inst.id) return;
-      if (ctx.fromZone !== 'support') return;
-      const bisher = inst.counters?.atkGranted || 0;
-      if (!bisher) return;
-      const engine = ctx._engine;
-      // W53a: abgezogen wird dort, wo die Buchung liegt (Stempel `_atkTraeger`), nicht dort, wo die Karte beim Abgang gerade steht.
-      const hero = engine.gs.players[ctx.fromOwner ?? inst.owner]?.heroes?.[ctx.fromHeroIdx ?? inst.heroIdx];
-      engine.actionRevokeAtkAmTraeger(inst);
-      engine.log('ft_laser_cannon_atk', { hero: hero?.name, bonus: 0, delta: -bisher });
-    },
+  /** „You can only control 1 \"Future Tech Laser Cannon\" at a time." — Kontrolle statt Seite (Styx 28.9.). */
+  canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
+    if (!engine) return true;
+    return !(engine.cardInstances || []).some(
+      i => i.name === CARD_NAME && i.zone === 'support' && !i.faceDown && (i.controller ?? i.owner) === pi);
   },
+
+  async onEquipEffect(ctx) {
+    const engine = ctx._engine;
+    const gs = engine.gs;
+    const pi = ctx.cardOwner;
+    const inst = ctx.card;
+
+    const ziel = await ctx.promptDamageTarget({
+      side: 'any',
+      types: ['hero', 'creature'],
+      damageType: 'artifact',
+      baseDamage: SCHADEN,
+      title: CARD_NAME,
+      description: `Deal ${SCHADEN} damage to any target on the board.`,
+      confirmLabel: `Fire! (${SCHADEN})`,
+      confirmClass: 'btn-danger',
+      cancellable: true,
+    });
+    if (!ziel) return false;   // abgebrochen → Sperre zurueck, nichts sichtbar
+
+    const istHeld = ziel.type === 'hero';
+    engine._broadcastEvent('play_laser_cannon_shot', {
+      from: { owner: ctx.cardHeroOwner ?? pi, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot },
+      to: { owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: istHeld ? -1 : ziel.slotIdx },
+      ms: SCHUSS_TREFFER_MS,
+    });
+    await engine._delay(SCHUSS_TREFFER_MS);
+
+    const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: inst.heroIdx };
+    if (istHeld) {
+      const held = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
+      if (held && held.hp > 0) await engine.actionDealDamage(quelle, held, SCHADEN, 'artifact');
+    } else if (ziel.cardInstance) {
+      await engine.actionDealCreatureDamage(quelle, ziel.cardInstance, SCHADEN, 'artifact',
+        { sourceOwner: pi, canBeNegated: true });
+    }
+    await engine._delay(SCHUSS_REST_MS);   // Einschlagring zu Ende laufen lassen
+    engine.log('ft_laser_cannon_shot', { player: gs.players[pi]?.username, target: ziel.cardName || null, amount: SCHADEN });
+    engine.sync();
+    return true;
+  },
+
+  hooks: {},
 };

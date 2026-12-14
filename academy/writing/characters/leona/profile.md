@@ -268,7 +268,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("leona", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (95):
+- Quellen (98):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $place…]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $place…]
   - +2 `meet_leona` (Tag 1, „Leona am Musterplan“) „Asked what she was doing“ [wenn nicht met_leona › Option „"You counted the lifeboats?"“]
@@ -310,6 +310,9 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn V(s)["cup_o" + r] === id › Niederlage]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn V(s)["cup_o" + r] === id › Sieg]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn V(s)["cup_o" + r] === id › Niederlage]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 Freetime leona „Remembered the novels“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Read any good murders lately?"“ › …]
   - -1 Freetime leona „Sent me to Professor Helical“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What are you looking for in the ma…]
   - -2 Freetime leona „Asked how she got in“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"How did you get in, anyway? Nobody…]
@@ -336,10 +339,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
   - +2 Freetime leona „Remembered my name, and what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › wenn ((s.vars || {})…]
   - +2 Freetime leona „Offered to join her society“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"I'd join a Mystery Society."“]
-  - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
-  - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
-  - +2 Freetime leona „Remembered my name, and what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › wenn ((s.vars || {})…]
-  - … und 25 weitere
+  - … und 28 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

@@ -188,6 +188,10 @@ function isNameEligibleForLearning(engine, ps, pi, heroIdx, name, requireMagicAr
       return false;
     }
   }
+  // ★ Fix 14.12.2026 (Spielgestalter: Effekt-Güsse prüften die Spielvoraussetzungen nur teilweise): alle übrigen Tore der Engine — Einmal pro Spiel (Divine Gift),
+  // Namenssperren (Divine Gift of Creation), Eraser Beam, Thalia, Friendship, Nulled/Silenced, Duignos Zusatzaktions-Sperre … („use it as an additional Action").
+  // Stufe und Wisdom prüft Learning oben selbst (eigener Wisdom-Pool, der auslösende Zauber liegt noch in der Hand).
+  if (!engine.kannSofortWirken(pi, heroIdx, name, hs, { alsZusatzaktion: true })) return false;
   return true;
 }
 
@@ -289,6 +293,13 @@ function wisdomPayableIndices(ps, triggeringName) {
  * away from the outer handler that owns its lifecycle.
  */
 async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZoneSlot, triggeringName, hs = pi, abilityZoneKind = 'ability', ausVorrat = false) {
+  // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): der Nachguss ist ein GESPIELTER Spell als Zusatzaktion wie jeder Sofort-Guss (W36a) — er zählt
+  // (`spellsPlayedThisTurn`: Teleportal „first Spell", Eraser Beam „only Spell", Trial of …; `onEffectCountedAsArt`) und wird als Aktion gemeldet (Madame Guillotine, Bleeding).
+  // Bisher sah ihn keiner dieser Zähler. Ein Abbruch zählt nicht.
+  const zaehleUndMelde = async () => {
+    await engine.zaehleAlsArt('spell', { pi, heroIdx, heroOwner: hs, name: cardName, karte: true });
+    await engine.meldeGussAlsAktion(pi, heroIdx, cardName, { ...(hs !== pi ? { heroOwner: hs } : {}), ladung: _ladung });
+  };
   const gs = engine.gs;
   const ps = gs.players[pi];
   const cardDB = engine._getCardDB();
@@ -344,6 +355,8 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
       ps._bonusMainActions = 0;
     }
   }
+  // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung des Nachgusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
+  const _ladung = engine.zusatzaktionVorbuchen(pi);
 
   // Locate the engine's tracked instance for the chosen Spell. The
   // chosen card has been in hand since it was dealt, so a hand
@@ -422,6 +435,8 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
     if (i >= 0) engine.takeFromPileSync(ps, 'hand', i);
     engine.legeInStapel(engine.handKartenBesitzerPs(ps, cardName), 'discard', cardName);   // W3/W5a: Stapel des permanenten Besitzers
     if (handInst) engine._untrackCard(handInst.id);
+    engine.effektGussVerbuchen(pi, cardName);   // 14.12.2026: negiert = Aktivierung begonnen → Einmal-Limits verbraucht (wie `_castSpellImmediately`)
+    await zaehleUndMelde();   // ★ 14.12.2026: auch ein negierter Nachguss ist ein gespielter Spell (W36a)
     // v1323: negierte Aktivierung → keine Wisdom-Kosten.
     if (chainResult.negated) {
       engine.log('learning_spell_negated', {
@@ -500,6 +515,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   if (cancelled && !placed) {
     if (gs.hoptUsed) delete gs.hoptUsed[`learning:${pi}:${heroIdx}:${abilityZoneSlot}`];
     ps._actionsPlayedThisPhase = _zaehlerVorher.n; ps._bonusMainActions = _zaehlerVorher.bonus;   // die Aktion wurde nicht verbraucht
+    engine.zusatzaktionErstatten(_ladung);   // 14.12.2026: auch die vorgebuchte Mission-Ladung zurück
     engine.log('learning_cast_cancelled', { player: ps.username, spell: cardName, hero: hero.name, heroIdx });
     zurueckInDenVorrat();   // 12.11.: die Karte bleibt „auf der Hand“ — stammte sie aus Crestinas Vorrat, geht sie dorthin zurueck
     engine.sync();
@@ -526,6 +542,11 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
     engine.legeInStapel(engine.handKartenBesitzerPs(ps, cardName), 'discard', cardName);   // W63c: Ablage des permanenten Besitzers
     if (handInst) engine._untrackCard(handInst.id);
   }
+
+  // ★ Fix 14.12.2026: Einmal-Limits verbuchen (Divine Gift „1 per game", Thalia) — wie jeder Effekt-Guss (`effektGussVerbuchen`). Vorher blieb ein über Learning
+  // gewirktes Divine Gift „unbenutzt", und ein zweites ließ sich danach noch aus der Hand spielen. (Ein Abbruch ohne Brettplatz ist oben schon ausgestiegen.)
+  engine.effektGussVerbuchen(pi, cardName);
+  await zaehleUndMelde();
 
   await paySearchedWisdom();
 
