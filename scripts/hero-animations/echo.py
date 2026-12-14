@@ -11,7 +11,7 @@ Ablauf (48 Frames à 90 ms; Frame 0 = Original):
 * Wind: die abstehenden Haarsträhnen wehen in Böen nach rechts (Spitzen 1 px, bei starker Böe auch das Mittelstück) — oben die zwei
   Spitzen (6,0)/(7,1) und (10,0)/(11,1), seitlich (3,2)/(4,3), (15,2)/(15,3), rechts (17,7)/(16,8), links die grüne Strähne (1,6).
   Jede Strähne hat ihre eigene Böen-Phase (wirres Haar), der Ansatz bleibt am Kopf.
-* Sandkörner (Farben des Umhangs/Sands aus dem Sprite) wehen von links nach rechts vorbei; sie berühren die Figur nie (in ihrer Nähe
+* Weiße Salzkörner wehen von links nach rechts vorbei; sie berühren die Figur nie (in ihrer Nähe
   bleiben sie unsichtbar, als flögen sie hinter ihm vorbei).
 * Atmen: zweimal je Loop hebt sich der Oberkörper samt Kopf 1 px (Umhangzeile y 15 wird verdoppelt); Füße und Schatten bleiben.
 * Blinzeln (Frames 30–32): die Augen schließen sich zu einem dunklen 2-px-Strich.
@@ -50,7 +50,7 @@ BLINZELN = range(30, 33)
 GLAESER = {(x, y) for x in list(range(6, 9)) + list(range(11, 14)) for y in range(4, 7)}
 GLANZ = rgb('ffffff')
 ATEM_ZEILE = 15
-SAND = [rgb('c2a16d'), rgb('a98955'), rgb('d7aa6c'), rgb('c9b5a8')]
+SAND = [rgb('ffffff')]                                 # Salzkörner: weiß (Salz, kein Sand)
 
 
 def boe(i, ph):
