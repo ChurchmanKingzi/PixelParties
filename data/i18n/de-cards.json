@@ -357,7 +357,7 @@
 },
 "Pawn Chain": {
 "name": "Bauernkette",
-"effect": "Spiele diese Karte sofort, wenn eine Kreatur, die du kontrollierst, besiegt wird. Wähle einen \"Bauer der Könige\" aus deiner Hand oder deinem Deck und platziere ihn als zusätzliche Aktion in dieselbe Unterstützungszone wie die besiegte Kreatur. Du kannst nur 1 \"Bauernkette\" pro Zug spielen."
+"effect": "Spiele diese Karte sofort, wenn eine Kreatur, die du kontrollierst, besiegt wird. Wähle einen \"Bauer der Könige\" aus deiner Hand oder deinem Deck und platziere ihn in dieselbe Unterstützungszone wie die besiegte Kreatur. Du kannst nur 1 \"Bauernkette\" pro Zug spielen."
 },
 "Pawn Sacrifice": {
 "name": "Bauernopfer",

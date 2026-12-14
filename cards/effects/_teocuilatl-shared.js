@@ -394,6 +394,8 @@ function specialErzwungen(engine, pi, heroIdx, cardName, bezahlbar) {
 
 /** Wahl-Dialog (Wortlaut/Knöpfe wie `_extra-summon-shared`). `true` = Special (Kosten zahlen, Aktion zurück), `false` = Normal. */
 async function frageSpecial(engine, pi, cardName, specialLabel) {
+  // Hauptaktion zuerst (Spielgestalter 14.12.2026): nimmt dieses Spiel die Hauptaktion (`engine.spielNimmtHauptaktion`), gibt es keine Wahl — Special würde nur Kosten zahlen.
+  if (engine.spielNimmtHauptaktion?.(pi, cardName)) return false;
   const wahl = await engine.promptGeneric(pi, {
     type: 'confirm',
     title: cardName,

@@ -11288,7 +11288,24 @@ Action ausgelöst wird. […] Ist die erste oder zweite Action der Action Phase 
   `alsZusatzaktion`/`pruefenZusatz`, `summonCreatureWithHooks` mit `alsZusatzaktion` (bucht dort auch die Mission-Ladung), `eligibleSummonZones`
   (Angebot), Coolness-Stack, Ushabti, `getAdditionalActions`/`hasAdditionalActionForCategory`, `cardHasInherentAction`.
   `meldeBeschwoerungAlsAktion` bucht wie `meldeGussAlsAktion` eine Mission-Ladung (`extra.ladung` / `extra.ohneMissionLadung`).
-  Karten, deren EINZIGE Wirkung die Zusatzaktion ist, sind unter Sperre gar nicht spielbar (Triumphant Return, Trample Sounds in the Forest).
+  Karten, deren EINZIGE Wirkung die Zusatzaktion ist, sind unter Sperre gar nicht spielbar (Triumphant Return, Trample Sounds in the Forest,
+  Furious Anger) — Reaktionen mit weiterer Wirkung (Negation, Ziehen …) bleiben spielbar, nur ihre Zusatzaktion fällt weg.
+* **★ Hauptaktion zuerst** (Spielgestalter 14.12.2026: „Der Spieler sollte nicht die Wahl bekommen, die "second Action" zu verschwenden, während die
+  normale Main-Action noch zur Verfügung steht. Diese wird by default IMMER als erste konsumiert."): `engine.hauptaktionZuerst(pi)` — Action Phase des
+  aktiven Spielers, Hauptaktion unbenutzt, keine Aktion läuft (`_actionsPlayedThisPhase`, Merker `_hauptaktionLaeuft` der Kreatur-Aktivierung), kein
+  Skill Test. Dann nimmt JEDE Aktion die Hauptaktion und ist bezahlt; die andere Quelle (Geber, Mission-Ladung, Berserk-Ladung, inhärente Freiheit,
+  „counts as an additional Action" unterwegs) bleibt unverbraucht. Umgesetzt in `doPlaySpell`/`doPlayCreature` (server.js) und für Effektwege in
+  `zusatzaktionVorbuchen` (Beleg mit `haupt`: zählt sofort hoch; `zusatzaktionFest` stempelt den Helden und schaltet die Phase über
+  `queuePostChainAction` nach; `zusatzaktionErstatten` nimmt zurück) — `performImmediateAction*`, `_castSpellImmediately`, `summonCreatureWithHooks`,
+  `meldeGussAlsAktion`/`meldeBeschwoerungAlsAktion` melden dann `isAdditional: false`. `zusatzaktionGesperrt` ist dann false (keine Zusatzaktion).
+  Karten mit Wahl „Special (Kosten, Zusatzaktion) / Normal" fragen nicht, wenn das Spiel die Hauptaktion nimmt: `engine.spielNimmtHauptaktion(pi, name)`
+  (`gs._hauptaktionsSpiel`). Ausnahmen: Nieht (`ohneMission`), Reaktionen im gegnerischen Zug, „place".
+* **★ „place" ist keine Aktion** (Spielgestalter 14.12.2026: „Nur Effekte, die ausdrücklich "place" sagen, gelten NICHT als verbrauchte Action."):
+  Effekt-Platzierungen (`actionPlaceCreature`, `placeFromPile` …) laufen ohnehin an allen Toren vorbei. Für ein HANDSPIEL, das ein Place ist, markiert
+  das Skript `inherentIstPlatzieren: true` (500 Piranhas) bzw. die gemeinsame `inherentAction`-Funktion `fn.platzieren = true` (Deepsea-Tauschplatz);
+  `engine.inherentPlatzieren(…)` wertet es aus. Dann: kein Zähler, kein Eintrag in der Aktionsfolge (`onAnyActionResolved` mit `platzieren: true`),
+  keine Mission-Ladung, keine Duigno-/Mission-Sperre (`cardHasInherentAction`), nicht „Hauptaktion zuerst". Neue Wege: `summonCreatureWithHooks(…,
+  { platzieren: true })`, `eligibleSummonZones(…, { platzieren: true })`, `meldeBeschwoerungAlsAktion(…, { platzieren: true })` (meldet nichts).
 * **Wächter:** `test/zusatzaktion-tore.test.js` (Engine-Prüfungen + statischer Scan der Kartenskripte mit kommentierter Ausnahmeliste).
 
 

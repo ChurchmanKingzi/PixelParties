@@ -97,13 +97,15 @@ function canHeroSummon(engine, pi, heroIdx, cd, opts = {}) {
  * Standard ist `alsAktion: true` — jeder Aufrufer (Albrecht, Ellie,
  * Nimble/Resilient/Criminal Monkee, Golden Ladybug) beschwoert „as an
  * additional Action". Wer eine Beschwoerung OHNE Aktionskosten baut,
- * uebergibt `{ alsAktion: false }`.
+ * uebergibt `{ alsAktion: false }`; ein Effekt, der ausdruecklich „place"
+ * sagt, `{ platzieren: true }` (Spielgestalter 14.12.2026: „place" ist keine
+ * Aktion — keine Aktionssperre, kein Duigno/Mission).
  */
 function eligibleSummonZones(engine, pi, cardName, opts = {}) {
   const ps = engine?.gs?.players?.[pi];
   const cd = engine?._getCardDB()?.[cardName];
   if (!ps || !cd) return [];
-  const pruef = { alsAktion: opts.alsAktion !== false };
+  const pruef = { alsAktion: opts.alsAktion !== false && !opts.platzieren };
   const out = [];
   // Kontrolle statt Seite (Styx 28.9.): mit `opts.nachKontrolle` zaehlen
   // alle Helden, die `pi` kontrolliert — die Eintraege tragen dann
