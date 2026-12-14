@@ -35414,7 +35414,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       spec = { ...spec, requiredInstIds: [...new Set([...(spec.requiredInstIds || []), ...ctx._requiredSacrificeInstIds])] };
     }
     const pi = ctx.cardOwner;
-    const selfId = ctx.card?.id;
+    // `spec.selbstErlaubt`: die zahlende Karte darf sich selbst opfern („sacrifice a Creature you control" eines
+    // Aktiv-Effekts, Green Dragoneer). Sonst wie immer ausgenommen (eine Beschwörung kann sich nicht selbst bezahlen).
+    const selfId = spec?.selbstErlaubt ? null : ctx.card?.id;
     const candidates = this._collectSacrificeCandidates(pi, spec, selfId);
     // ★ v972: Mit Fremdzielen (`spec.extraTargets`) ist „kein gueltiges
     // Opfer vorhanden" KEIN Grund zu verpuffen — der Waehler oeffnet
