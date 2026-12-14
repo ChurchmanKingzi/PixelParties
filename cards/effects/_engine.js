@@ -25044,12 +25044,22 @@ this._deathWatch = (this._deathWatchStack || []).length
     try { return await fn(); } finally { this._reaktionsSperre = vorher; }
   }
 
+  /**
+   * ★ Clash of Champions („these Attacks cannot be negated, redirected …"): solange `fn` läuft, darf KEIN Spieler reagieren (Hand, Surprise, Kette, Brett-Reaktionen, Umleiter) —
+   * dieselbe Sperre wie `ohneGegnerReaktion`, nur für beide Seiten (`gegen: 'alle'`; `_reaktionGesperrt(pi)` und `_handPlayLockedFor` lesen es).
+   */
+  async ohneAlleReaktionen(fn) {
+    const vorher = this._reaktionsSperre;
+    this._reaktionsSperre = { von: -1, gegen: 'alle' };
+    try { return await fn(); } finally { this._reaktionsSperre = vorher; }
+  }
+
   _reaktionGesperrt(pi) {
-    return !!this._reaktionsSperre && this._reaktionsSperre.gegen === pi;
+    return !!this._reaktionsSperre && (this._reaktionsSperre.gegen === 'alle' || this._reaktionsSperre.gegen === pi);
   }
 
   _handPlayLockedFor(ps, cardName) {
-    if (this._reaktionsSperre && ps && this.gs?.players?.[this._reaktionsSperre.gegen] === ps) return true;   // v1293
+    if (this._reaktionsSperre && ps && (this._reaktionsSperre.gegen === 'alle' || this.gs?.players?.[this._reaktionsSperre.gegen] === ps)) return true;   // v1293 (+ 'alle': Clash of Champions)
     // v834: Summon-only-Karten unter `summonLocked`, Pile-only-Karten unter
     // der Stapel-Sperre — gilt in JEDEM Fenster, in dem dieses Praedikat
     // haengt (validateActionPlay, Spielbarkeitsliste, 22 Reaktionsfenster).

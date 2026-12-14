@@ -2809,7 +2809,7 @@
 },
 "Clash of Champions": {
 "name": "Kampf der Champions",
-"effect": "Du kannst diese Karte nur spielen, solange beide Spieler genau 1 Helden kontrollieren und beide Helden mit einem Artefakt ausgerüstet sind. Die Helden greifen einander an und fügen Schaden in Höhe ihres Angriffswerts zu, bis einer oder beide besiegt sind. Jeder Angriff der beiden Helden aufeinander gilt als Angriff gegen den anderen; diese Angriffe können nicht negiert, umgeleitet oder in ihrem Schaden verringert oder negiert werden. Führt dies zu einem Unentschieden, gewinnst du das Spiel."
+"effect": "Du kannst diese Karte nur spielen, solange beide Spieler mindestens 1 Helden kontrollieren, der mit einem Artefakt ausgerüstet ist. Beide Spieler wählen einen ihrer Helden, der mit einem Artefakt ausgerüstet ist. Liegt der Angriffswert eines der beiden unter 40, wird er zu 40. Dann greifen die Helden einander an und fügen Schaden in Höhe ihres Angriffswerts zu, bis einer oder beide besiegt sind. Jeder Angriff der beiden Helden aufeinander gilt als Angriff gegen den anderen; diese Angriffe können nicht negiert, umgeleitet oder in ihrem Schaden verringert oder negiert werden. Führt dies zu einem Unentschieden, gewinnst du das Spiel."
 },
 "Cleansing of the Land": {
 "name": "Reinigung des Landes",
