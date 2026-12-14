@@ -1,15 +1,15 @@
 {
   "creature": "Salt Shark",
   "sheet": "salt-shark.png",
-  "frameWidth": 45,
+  "frameWidth": 51,
   "frameHeight": 17,
-  "frames": 48,
-  "frameMs": 90,
+  "frames": 96,
+  "frameMs": 50,
   "loop": true,
   "layout": "horizontal",
   "padTop": 3,
   "padLeft": 2,
   "padRight": 2,
   "padBottom": 2,
-  "faceX": 22.5
+  "faceX": 25.5
 }
