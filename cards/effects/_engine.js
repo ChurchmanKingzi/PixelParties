@@ -2889,7 +2889,19 @@ class GameEngine {
 
   /** Remove a CardInstance from tracking. */
   _untrackCard(instanceId) {
+    // The White Eye (Spielgestalter 14.12.2026: „Ist die Karte negiert, ist auch ihr Return-Effekt negiert und sie landet im Discard"):
+    // verlässt eine Vertragskarte (`returnsToHandWhenSentToDiscard`) NEGIERT das Brett, wird sie wie ein Hand-Abgang vorgemerkt — ihr nächster
+    // Push in eine Ablage bleibt liegen (`_rueckkehrBuch`). Ihre Austritts-Haken laufen dann ohnehin nicht (Hook-Filter `isCreatureEffectSuppressed`).
+    const weg = this.cardInstances.find(c => c.id === instanceId);
+    if (weg && !weg._rueckkehrAbgelegt && this._rueckkehrNegiertAmBrett(weg)) this._rueckkehrBuchen(weg.name);
     this.cardInstances = this.cardInstances.filter(c => c.id !== instanceId);
+  }
+
+  /** Vertragskarte (`returnsToHandWhenSentToDiscard`) liegt am Brett und ist negiert — ihr Rückweg auf die Hand ist dann mit negiert. */
+  _rueckkehrNegiertAmBrett(inst) {
+    if (!inst || inst.zone === ZONES.HAND || inst.zone === ZONES.DISCARD || inst.zone === ZONES.DECK || inst.zone === 'deleted') return false;
+    if (!this._hatRueckkehrVertrag(inst.name)) return false;
+    try { return !!this.isCreatureEffectSuppressed(inst, { honorNegStatusImmune: false }) && !inst.faceDown; } catch { return false; }
   }
 
   /**
@@ -16597,7 +16609,10 @@ class GameEngine {
     let zurueck = null;
     for (const n of items) {
       if (!this._hatRueckkehrVertrag(n)) continue;
-      if (this._rueckkehrAustragen(n)) continue;   // kam von der Hand (bzw. war schon in der Ablage): bleibt liegen
+      if (this._rueckkehrAustragen(n)) continue;   // kam von der Hand (bzw. war schon in der Ablage) oder verließ negiert das Brett: bleibt liegen
+      // Negiert am Brett und noch nicht ausgetragen (der Aufrufer legt ab, bevor er die Instanz entfernt): bleibt liegen
+      const negiertNochDa = this.cardInstances.find(c => c.name === n && (c.originalOwner ?? c.owner) === pi && !c._rueckkehrAbgelegt && this._rueckkehrNegiertAmBrett(c));
+      if (negiertNochDa) { negiertNochDa._rueckkehrAbgelegt = true; continue; }   // `_untrackCard` merkt sie danach nicht noch einmal vor
       (zurueck || (zurueck = new Map())).set(n, (zurueck.get(n) || 0) + 1);
     }
     if (!zurueck) return;
@@ -17342,6 +17357,12 @@ class GameEngine {
     // ★ HELD ALS KREATUR (Hulijing, 24.10.): die aufgelegte Kreatur verlässt ihren Helden nie über eine Zonenbewegung — Zerstören/Ablegen/Löschen besiegt den HELDEN
     // (die Karte bleibt bis zum Zugende), jedes andere Ziel läuft ins Leere.
     if (cardInstance?.counters?._heldKreatur) return await require('./_hero-creature-shared').bewegungAbfangen(this, cardInstance, toZone, opts);
+    // The White Eye (14.12.2026, „Ist die Karte negiert, ist auch ihr Return-Effekt negiert"): eine NEGIERTE Vertragskarte auf dem Weg in die Ablage
+    // wird vorgemerkt — ihr Push in die Ablage bleibt liegen (`_rueckkehrBuch`); landet sie doch woanders (Umleitung Gelöscht/Hand/Deck), wird ausgetragen.
+    if (toZone === ZONES.DISCARD && cardInstance && !cardInstance._rueckkehrAbgelegt && this._rueckkehrNegiertAmBrett(cardInstance)) {
+      cardInstance._rueckkehrAbgelegt = true;
+      this._rueckkehrBuchen(cardInstance.name);
+    }
     // ★ „Fern, the Liberated Fairy": „When this equipped Artifact would be sent to the discard pile, place this Hero back into its original Hero Zone."
     // Gilt für jeden Weg in die Ablage (Zerstören, Ablegen, Kosten …); ist der Heimplatz nicht mehr frei, läuft die Ablage wie gewohnt.
     if (cardInstance?.counters?._fernAusgeruestet && cardInstance.zone === ZONES.SUPPORT && toZone === ZONES.DISCARD
