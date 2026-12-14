@@ -1166,10 +1166,30 @@
     // Boden wirft, liegt als eigenes Bild auf dem Blatt und wird VOR allen Figuren und stehenden Dingen gemalt. Früher steckte es
     // im Sprite: Stand eine Figur im Schatten eines Hauses, dessen Fuß tiefer lag, wurde das Raster über sie gemalt und sie sah wie
     // ein Darstellungsfehler aus (Spielgestalter-Kritik 14.12.2026). Schatten liegen auf dem Boden, nie auf Figuren oder Dingen davor.
-    function drawShadow(o) {
-      const m = OMf(o[0]), q = m[13]; if (!q || roomDark) return;   // Räume ohne Licht (…_in_dusk/night): Blätter ohne Schattenbilder
+    function drawShadow(o, g2) {
+      const m = OMf(o[0]), q = m[13]; if (!q || roomDark || litRoom()) return;   // Räume ohne Licht (…_in_dusk/night): Blätter ohne Schattenbilder; in Innenräumen scheint keine Sonne: Kisten, Fässer, Pflanzkübel (Außen-Sprites, die auch drinnen stehen) werfen dort keinen Schlagschatten (an Deck der Fähre schon)
       const s = m[11], img = typeof s === 'number' ? (OMp && !OMp[o[0]] ? oDay : oCur)[s] : null; if (!img) return;
-      g.drawImage(img, q[0], q[1], q[2], q[3], o[1] - m[8] + q[4] - cam.x, o[2] - m[3] + (m[12] | 0) + q[5] - cam.y, q[2], q[3]);
+      (g2 || g).drawImage(img, q[0], q[1], q[2], q[3], o[1] - m[8] + q[4] - cam.x, o[2] - m[3] + (m[12] | 0) + q[5] - cam.y, q[2], q[3]);
+    }
+    // Schlagschatten auf hellem Boden (Pflaster, Sand): Das 1:1-Raster in der dunklen Schattenfarbe ist dort ein hartes Schachbrett,
+    // das beim Laufen flimmert. Die Schatten werden erst auf eine eigene Ebene gemalt; über hellen Bodenkacheln bekommt das Raster
+    // den dunkleren Ton dieser Kachel (world.json softShade, aus der Palette, phases.py) – gleiches Raster, harte Pixel, kein Alpha.
+    let shCv = null, shG = null;
+    function drawShadows(r0, r1, xa, xb) {
+      const soft = D.softShade && !A.inside && shownPhase <= 3 ? D.softShade[shownPhase === 3 ? 1 : 0] : null;
+      if (!soft) { for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (OMf(o[0])[13] && o[1] > xa && o[1] < xb) drawShadow(o); return; }
+      if (!shCv || shCv.width !== VW || shCv.height !== VH) { shCv = document.createElement('canvas'); shCv.width = VW; shCv.height = VH; shG = shCv.getContext('2d'); shG.imageSmoothingEnabled = false; }
+      shG.globalCompositeOperation = 'source-over'; shG.clearRect(0, 0, VW, VH);
+      let any = false;
+      for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (OMf(o[0])[13] && o[1] > xa && o[1] < xb) { drawShadow(o, shG); any = true; }
+      if (!any) return;
+      shG.globalCompositeOperation = 'source-atop';
+      const x0 = Math.max(0, Math.floor(cam.x / T)), y0 = Math.max(0, Math.floor(cam.y / T)), x1 = Math.min(A.w - 1, Math.floor((cam.x + VW) / T)), y1 = Math.min(A.h - 1, Math.floor((cam.y + VH) / T));
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const k = A.deco[y * A.w + x], dv = k ? soft.d[k] : undefined, tone = dv !== undefined ? dv : soft.t[A.terr[y * A.w + x]];
+        if (tone) { shG.fillStyle = tone; shG.fillRect(x * T - cam.x, y * T - cam.y, T, T); }
+      }
+      g.drawImage(shCv, 0, 0);
     }
     // Breite einer Figur: Charset (ppDirs Ansichten nebeneinander, je ppFW breit), eigener Sprite (ppNative) oder altes 18×22-Raster
     const figW = (sh) => sh && sh.ppDirs ? sh.ppFW : sh && sh.ppNative ? sh.width : 18;
@@ -1201,7 +1221,7 @@
       drawGround(frame, time);
       const r0 = Math.max(0, Math.floor(cam.y / T) - 1), r1 = Math.min(A.h, Math.floor((cam.y + VH) / T) + 30), xa = cam.x - 330, xb = cam.x + VW + 330;
       for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (OMf(o[0])[6] && o[1] > xa && o[1] < xb && (o[0] !== glowIdx || (shownPhase >= 3 && !A.inside))) drawObj(o);   // Lichtkreise der Laternen nur abends und nachts
-      for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (OMf(o[0])[13] && o[1] > xa && o[1] < xb) drawShadow(o);   // Schlagschatten: auf dem Boden, unter allem, was steht
+      drawShadows(r0, r1, xa, xb);   // Schlagschatten: auf dem Boden, unter allem, was steht
       if (AN) AN.flat(g, VW, VH, cam, time, animTone());   // Kielwasser und Bugwelle der Fähre: über dem Wasser, unter den Figuren
       // the figures (player and people) among the standing things. A figure is drawn after everything that stands behind it and
       // touches it on screen; whatever stands in front of it but had to be drawn earlier (the drawing order of the things follows

@@ -127,7 +127,7 @@ const FINDS = [
   ["harbour_die", "town", "harbour", 52, 16, "trinket", "die", "On the cobbles near The Mulligan's door lies somebody's lucky die. Their luck has run out. Yours, maybe, is just starting.", DAY(2)],
   ["harbour_fish", "town", "harbour", 14, 22, "coins", 5, "Near the Fish Market: a crate lid with five Smug Coins stuck to it by fish scales. You scrape them off. You will smell this later.", DAY(2)],
   ["harbour_net", "town", "harbour", 29, 34, "card", ["Smuggler's Pier", "common"], "Snagged in a drying net by the harbor, glinting like a fish: a card in a sleeve. On the back, in pencil, an arrow and the word HERE.", DAY(2)],
-  ["harbour_stall", "town", "harbour", 31, 12, "booster", null, "Behind the night market stalls, among flattened boxes: a Booster Pack that slid off a table and under the tarp. Finders, keepers.", AFTER(6, "18:30")],
+  ["harbour_stall", "town", "harbour", 30, 12, "booster", null, "Behind the night market stalls, among flattened boxes: a Booster Pack that slid off a table and under the tarp. Finders, keepers.", AFTER(6, "18:30")],
   ["town_ribbon", "town", "town_north", 47, 15, "trinket", "ribbon", "Fluttering from a railing on Main Street, caught on the iron: something blue.", DAY(2)],
   ["town_cafe", "town", "town_north", 22, 13, "coins", 6, "On the windowsill outside Café Cantrip, under a saucer nobody took in: six Smug Coins. A tip that never made it inside.", DAY(2)],
   ["town_cardshop", "town", "town_north", 24, 32, "card", ["Cool Presents", "rare"], "In the gutter outside The Sleeve & Binder, a card lies face down in a perfect sleeve. You turn it over. Somebody is having a very bad day.", DAY(2)],
