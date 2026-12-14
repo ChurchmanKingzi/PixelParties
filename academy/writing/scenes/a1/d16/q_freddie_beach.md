@@ -33,8 +33,8 @@ Leise, eine der zwei Stellen, an denen Freddie leise wird (Profil). Danach sofor
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~636 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_freddie_beach` — 71-q-freddie.js:724 · ~531 Wörter
-- `q_freddie_left` — 71-q-freddie.js:759 · ~105 Wörter
+- `q_freddie_beach` — 71-q-freddie.js:740 · ~531 Wörter
+- `q_freddie_left` — 71-q-freddie.js:775 · ~105 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_freddie_beach` → `q_freddie_beach` 07:20–08:05

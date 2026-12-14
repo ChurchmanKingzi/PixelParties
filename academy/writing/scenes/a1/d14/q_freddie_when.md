@@ -31,7 +31,7 @@ Kurz, Freddie denkt laut („a very rude sort of grass“).
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~211 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_freddie_when` — 71-q-freddie.js:612 · ~211 Wörter
+- `q_freddie_when` — 71-q-freddie.js:628 · ~211 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_freddie_post_placement` in Freetime freddie

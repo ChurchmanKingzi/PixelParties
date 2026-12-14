@@ -34,7 +34,7 @@ Freddie laut und sprunghaft wie immer, mit einem kurzen ehrlichen Moment („I'm
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~455 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_freddie_start` — 71-q-freddie.js:184 · ~455 Wörter
+- `q_freddie_start` — 71-q-freddie.js:187 · ~455 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_freddie_start` → `q_freddie_start` 13:00–16:30

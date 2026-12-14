@@ -33,8 +33,8 @@ Konzentriert und leise; die Aale sind der stillste Moment der Quest.
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~729 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_freddie_eels` — 71-q-freddie.js:651 · ~706 Wörter
-- `q_freddie_eel_wx` — 71-q-freddie.js:792 · ~23 Wörter
+- `q_freddie_eels` — 71-q-freddie.js:667 · ~706 Wörter
+- `q_freddie_eel_wx` — 71-q-freddie.js:808 · ~23 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_freddie_eel_wx` → `q_freddie_eel_wx` 09:00–12:00, wiederholbar

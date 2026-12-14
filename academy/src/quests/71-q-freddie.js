@@ -125,6 +125,9 @@ const NEXT_OK = (d) => { while (BLOCK.has(d)) d++; return d; };
 const START_OK = (s) => s.day >= 8 && s.day <= 70 && !BLOCK.has(s.day) && UP(ID)(s);
 // Tage, an denen ein fester Abend trocken bleibt (weather.js DRY und feste Ereignisse): dort keinen Sturm buchen
 const NOSTORM = new Set([5, 6, 7, 12, 13, 18, 24, 25]);
+// Nächte mit fester Szene der Hauptgeschichte (Viktors Ruinen-Nacht, 58-arc1-inside.js umb_ruins_ask/go: Tag 15, sonst 17, 22:00 bis zum
+// Morgengrauen): dort keinen Sturm buchen, sonst klopft Freddie an einen leeren Fensterladen (Spiel-QA 14.12.2026)
+const BUSYNIGHT = new Set([15, 17]);
 // Ruhige See am Morgen d: von 18 Uhr am Vorabend bis 7 Uhr kein Sturm, um 7 und 8 Uhr weder Regen noch Sturm noch Nebel
 const CALM = (d) => { const bad = (w) => w === "storm"; for (let h = 18; h < 24; h++) if (bad(WX(d - 1, h * 60))) return false;
   for (let h = 0; h <= 8; h++) { const w = WX(d, h * 60); if (bad(w) || (h >= 7 && (w === "rain" || w === "fog"))) return false; } return true; };
@@ -173,7 +176,7 @@ if (BOOK && BOOK.def) {
   D("hob_lamp", { page: 2, src: "Hob", text: "A red light off the Point at four in the morning is his port lamp. He goes round the Point to his pots at four, has done for thirty years. \"That's me, not a ghost.\"" });
   D("miss2", { page: 2, src: "Freddie", text: "Sat out the whole night where you said. Nothing in the water but dark. WELL SWUM." });
   // Seite 3
-  D("senna3", { page: 3, src: "Senna", text: "Behind the red buoy, just inside the only gap in the reef, the grass ducks. Every morning at seven, before she's even over it." });
+  D("senna3", { page: 3, src: "Senna", text: "Behind the red buoy, just inside the only gap in the reef, the grass ducks. Every morning at seven, before she's even over it. The terns dive there too; the bird woman on Sandpiper Spit counts them." });
   D("maud1", { page: 3, src: "Maud", text: "The terns dive behind the red buoy only in the forenoon. Not before the nine o'clock bell. Never after noon. Something comes up off the bottom for them then." });
   D("hob_shadow", { page: 3, src: "Hob", text: "Never let your shadow go over the water you're fishing. A fish sees a shadow and thinks gull." });
   D("halv_sun", { page: 3, src: "Halvard", text: "In the forenoon the sun is in the east, so a shadow lies to the west. At nine, a swimmer's shadow on the sand is three lengths of her; at ten, two; at eleven, one; at noon, under her." });
@@ -228,6 +231,7 @@ scene("q_freddie_senna", {
   steps: [
     { show: "senna" },
     { when: NF("met_senna"), jump: "meet" },
+    N("Senna is on the steps at the end of the breakwater with the stopwatch in her fist, timing something only she can see."),
     { jump: "know" },
     { label: "meet" }, ...MEET_SENNA,
     { label: "know" },
@@ -255,6 +259,8 @@ scene("q_freddie_senna", {
     SE(`"Grass is a bad word for it. It's the only word I've got."`),
     SE(`"There's a reef runs out behind the buoy. One gap in it, right next to the buoy. I go through the gap every morning, and on the sand inside there's a field of something thin, standing up like hair. Then I'm over it and it isn't there. Every morning. Before I'm even close."`),
     SE(`"I told the girl. She went after lunch. Of course she went after lunch." The stopwatch, checked, mid-sentence. "Nobody believes in mornings anymore."`),
+    // Wegweiser zu Maud (sonst fände man ihre Spur nur zufällig; Spiel-QA 14.12.2026)
+    SE(`"The terns believe in them. They dive back there half the morning. The bird woman out on Sandpiper Spit counts every one of them. Ask her when."`),
     NOTE_("senna3"), LEARN("senna_x_q_grass"),
     { talk: true, time: 3 }, { end: true },
     // sonst
@@ -280,6 +286,7 @@ scene("q_freddie_halvard", {
   steps: [
     { show: "halvard" },
     { when: NF("met_halvard"), jump: "meet" },
+    N("Halvard is at the telescope rail with the tally book open. He finishes a stroke before he looks up."),
     { jump: "know" },
     { label: "meet" }, ...MEET_HALVARD,
     { label: "know" },
@@ -387,18 +394,26 @@ scene("q_freddie_chart", {
 // ═══════════════ Seite 1: der Tauchgang (Molenkopf, ruhiger Morgen) ═══════════════
 const DIVE1 = (s) => AT_STAGE(1)(s) && DOILY_PLAN(s) && s.day > (V(s, "q_freddie_dday") || 0) && !BLOCK.has(s.day) && UP(ID)(s);
 const DIVE_HOURS = (s) => s.minutes >= MIN(7) && s.minutes < MIN(8, 30);
+// beim ersten Tauchgang ausführlich; nach einem leeren Versuch kürzer und anders (keine wortgleiche Wiederholung, q_freddie_miss1)
+const FIRST_DIVE = (s) => !V(s, "q_freddie_miss1");
 const MASK_IN = [
-  N("Freddie is sitting on the last step at the end of the breakwater with her fins on, two masks round her wrist, and a bright orange float on a cord tied round her waist."),
-  FR(`"It's FLAT. Look at it. Hob was right about one thing. That's two things this year."`),
-  N("She fits the spare mask on you herself, checks the strap, and puts the float's handle in your hand. \"Hold this. Float. Look down. Don't come down after me, I'll come up. I always come up.\""),
-  N("The water is cold for exactly one second. Then it's just water, and under you, through the glass, the bottom opens out: sand and weed and the long shadows of rocks, all of it closer than you thought."),
+  N("Freddie is sitting on the last step at the end of the breakwater with her fins on, two masks round her wrist, and a bright orange float on a cord tied round her waist.", { when: FIRST_DIVE }),
+  FR(`"It's FLAT. Look at it. Hob was right about one thing. That's two things this year."`, { when: FIRST_DIVE }),
+  N("She fits the spare mask on you herself, checks the strap, and puts the float's handle in your hand. \"Hold this. Float. Look down. Don't come down after me, I'll come up. I always come up.\"", { when: FIRST_DIVE }),
+  N("The water is cold for exactly one second. Then it's just water, and under you, through the glass, the bottom opens out: sand and weed and the long shadows of rocks, all of it closer than you thought.", { when: FIRST_DIVE }),
+  N("Freddie is on the last step again with the fins on and the orange float tied round her waist, holding the spare mask out to you before you've even stopped walking.", { when: NOT(FIRST_DIVE) }),
+  FR(`"Flat again! Second X. I've got a good feeling about this X. I had a good feeling about the last one too, but this one's newer."`, { when: NOT(FIRST_DIVE) }),
+  N("This time you know the cold is coming, which doesn't help at all. Then the float's handle is in your hand and the bottom is opening out under the glass.", { when: NOT(FIRST_DIVE) }),
 ];
 scene("q_freddie_dive1", {
   background: "commons_shore",
   steps: [
     { show: "freddie" },
     ...MASK_IN,
-    N("She swims you out along your pencil lines, checking the shore over her shoulder the way you showed her: the marks lining up one behind the other, then the next pair."),
+    N((s) => { const r = LAST(s, "chart"), n = (r && r.lines && r.lines.length) || 0;
+      return n >= 2 ? "She swims you out along your pencil lines, checking the shore over her shoulder the way you showed her: the marks lining up one behind the other, then the next pair."
+        : n === 1 ? "She swims you out along your one pencil line, checking the shore over her shoulder the way you showed her, and stops where the X says, which is somewhere on it."
+        : "She swims you out to where the X is, more or less, judging it by the shore. There aren't any lines to check it by. She doesn't seem to mind."; }),
     { when: (s) => V(s, "q_freddie_dok") === 1, jump: "found" },
     // falsch: leer
     N("She dives. You watch her go down, red hair, gold jacket, getting smaller, and turn along the bottom like a seal looking for its keys. She comes up. She goes down again."),
@@ -434,7 +449,8 @@ scene("q_freddie_dive1", {
 scene("q_freddie_rough", {
   steps: [
     SET("q_freddie_wxday", (s) => s.day),
-    { think: "No Freddie. The sea's choppy and gray at the end of the breakwater; you couldn't see the bottom through it. The next flat morning, then." }
+    { think: true, text: (s) => WX(s.day, s.minutes) === "fog" ? "No Freddie. The fog is sitting right down on the water at the end of the breakwater; you couldn't see the bottom through it, or the buoy. The next flat morning, then."
+      : "No Freddie. The sea's choppy and gray at the end of the breakwater; you couldn't see the bottom through it. The next flat morning, then." }
   ]
 });
 
@@ -446,8 +462,8 @@ const FIXED_DRY = (s, d) => (W.events || []).some(e => { try { if (!e || e.from 
   const ed = typeof e.day === "function" ? e.day(s) : e.day; if (ed !== d) return false;
   const a = HM(e.from), b = e.to ? HM(e.to) : a + 120; return a != null && a - 60 < MIN(21) && b > MIN(14); } catch (x) { return false; } });
 const STORM_DAY = (s) => {
-  for (let d = s.day + 2; d <= s.day + 8; d++) if (!BLOCK.has(d) && !BLOCK.has(d + 1) && !NOSTORM.has(d) && !FIXED_DRY(s, d)) return d;
-  for (let d = s.day + 2; d <= s.day + 8; d++) if (!BLOCK.has(d) && !BLOCK.has(d + 1) && !NOSTORM.has(d)) return d;
+  for (let d = s.day + 2; d <= s.day + 8; d++) if (!BLOCK.has(d) && !BLOCK.has(d + 1) && !NOSTORM.has(d) && !BUSYNIGHT.has(d) && !FIXED_DRY(s, d)) return d;
+  for (let d = s.day + 2; d <= s.day + 8; d++) if (!BLOCK.has(d) && !BLOCK.has(d + 1) && !NOSTORM.has(d) && !BUSYNIGHT.has(d)) return d;
   return NEXT_OK(s.day + 2);
 };
 const TIME_OF = { one: MIN(1), two: MIN(2), four: MIN(4) };
@@ -509,7 +525,7 @@ scene("q_freddie_table", {
 // nach einer verpassten oder leeren Nacht: neu buchen, ohne die Liste neu zu lesen
 scene("q_freddie_rebook", {
   steps: [
-    FR(`"I sat on the steps with the lantern till the oil ran out. Just me and the sea." She shrugs, which takes her whole body. "It was quite nice, apart from the bit where it was only me. Nothing came. Maybe it doesn't come for one."`, { when: ALONE }),
+    FR((s) => `"I sat out ${({ mole: "on the steps at the end of the breakwater", point: "on the rocks at the Point", harbor: "on the harbor steps" })[NW(s)] || "on the steps"} with the lantern till the oil ran out. Just me and the sea." She shrugs, which takes her whole body. "It was quite nice, apart from the bit where it was only me. Nothing came. Maybe it doesn't come for one."`, { when: ALONE }),
     SET("q_freddie_nsorry", (s) => V(s, "q_freddie_nmissd") || V(s, "q_freddie_nday") || 0),
     FR(`"The next storm, then. Same time, same place?"`),
     { choice: [
@@ -891,7 +907,9 @@ OPTS.freddie = [
       { talk: true, time: 1 }] },
   { text: "\"About the ghost in the red scarf…\"", when: (s) => AT_STAGE(2)(s) && !NIGHT_PLAN(s),
     steps: [ME("\"About the ghost in the red scarf…\""), { scene: "q_freddie_table" }] },
-  { text: "\"The next storm, then.\"", when: (s) => AT_STAGE(2)(s) && !NIGHT_PLAN(s) && (F("q_freddie_nmiss")(s) || NIGHT_PAST(s)) && !!V(s, "q_freddie_nt"),
+  // nur nach einer verpassten Nacht (ALONE): nach einer gemeinsam leer verbrachten (oder Hobs Licht) wäre „same time, same place“ derselbe
+  // Fehler noch einmal; dann führt „About the ghost…“ zurück an die Liste
+  { text: "\"The next storm, then.\"", when: (s) => AT_STAGE(2)(s) && !NIGHT_PLAN(s) && ALONE(s) && !!V(s, "q_freddie_nt"),
     steps: [ME("\"The next storm, then.\""), { scene: "q_freddie_rebook" }] },
   { text: "\"When's the night?\"", when: (s) => AT_STAGE(2)(s) && NIGHT_PLAN(s),
     steps: [ME("\"When's the night?\""),
@@ -901,7 +919,7 @@ OPTS.freddie = [
     steps: [ME("\"About the grass that ducks…\""), { scene: "q_freddie_when" }] },
   { text: "\"The book…\"", when: (s) => Q.done(s, ID) && s.day > (V(s, "q_freddie_fdone") || 0) && NF("q_freddie_after_told")(s),
     steps: [ME("\"The book…\""),
-      FR(`"Finished! All of it." She looks pleased and then, for a second, not. "I'll need a new one. There's a crab under bungalow four I haven't done properly."`),
+      FR(`"Finished! All of it." She looks pleased and then, for a second, not. "The new one starts with the crab under bungalow four. I never did him properly. He moved."`),
       FR(`"I've got your card on my wall. The real one. I mean the drawing of the drawing." She waves a hand. "You know what I mean."`, { when: F("q_freddie_waited") }),
       FR(`"I came in and looked up. I don't usually look up." A grin. "Habit. A new one."`, { when: NOT(F("q_freddie_waited")) }),
       { flag: "q_freddie_after_told" }, { talk: true, time: 1 }] },

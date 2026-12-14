@@ -256,10 +256,12 @@
       if (F.o.firstChild) F.o.firstChild.style.maxWidth = "min(96vw,900px)";   // die Tabelle braucht Breite, nicht Höhe
       const st = { struck: {}, when: "", time: "", where: "" };
       const wrap = document.createElement("div");
-      wrap.style.cssText = "background:" + C.paper + ";color:" + C.ink + ";padding:6px;box-shadow:0 0 0 2px " + C.coast + ",0 0 0 4px " + C.frame + ";max-height:46vh;overflow:auto;text-align:left;font-size:.88em";
+      wrap.style.cssText = "background:" + C.paper + ";color:" + C.ink + ";padding:6px;box-shadow:0 0 0 2px " + C.coast + ",0 0 0 4px " + C.frame + ";max-height:36vh;overflow:auto;text-align:left;font-size:.88em";
       document.getElementById("bpCv").appendChild(wrap);
-      const sel = (k, list) => '<label style="margin-right:10px;white-space:nowrap">' + k.toUpperCase() + ' <select data-bp="' + k + '"><option value="">…</option>'
-        + list.map(([v, t]) => '<option value="' + v + '">' + esc(t) + '</option>').join("") + '</select></label>';
+      // Wahl als Knopfreihen (Pixel-Knöpfe des Overlays statt einer System-Auswahlliste); gewählt = harter Goldring
+      const sel = (k, list) => '<div style="margin:3px 0"><b style="display:inline-block;min-width:4.2em;color:' + C.gold + '">' + k.toUpperCase() + '</b> '
+        + list.map(([v, t]) => '<button type="button" data-bp="' + k + '" data-v="' + v + '" style="margin:2px 6px 2px 0">' + esc(t) + '</button>').join("") + '</div>';
+      const mark = () => p.querySelectorAll("[data-bp]").forEach(b => { const on = st[b.dataset.bp] === b.dataset.v; b.style.boxShadow = on ? "0 0 0 2px " + C.gold : ""; b.setAttribute("aria-pressed", on ? "true" : "false"); });
       const draw = () => {
         let h = '<table style="border-collapse:collapse;width:100%"><tr style="color:' + C.num + '"><th>Date</th><th>Time</th><th>That night</th><th>Day before</th><th>Where</th><th>In the margin</th></tr>';
         TABLE.ROWS.forEach((r, i) => {
@@ -269,10 +271,10 @@
         wrap.innerHTML = h + '</table>';
         wrap.querySelectorAll("[data-row]").forEach(tr => { tr.onclick = () => { const i = +tr.dataset.row; st.struck[i] = !st.struck[i]; snd(st.struck[i] ? "shuffle" : "discard", 0.25, 1.6); draw(); }; });
       };
-      const p = document.createElement("p"); p.style.margin = "8px 0 0";
+      const p = document.createElement("div"); p.style.margin = "8px 0 0"; p.style.textAlign = "left";
       p.innerHTML = sel("when", TABLE.WHEN) + sel("time", TABLE.TIME) + sel("where", TABLE.WHERE);
       F.bar.parentNode.insertBefore(p, F.bar);
-      p.querySelectorAll("[data-bp]").forEach(x => { x.onchange = () => { st[x.dataset.bp] = x.value; snd("ui_click", 0.2, 1.3); }; });
+      p.querySelectorAll("[data-bp]").forEach(x => { x.onclick = () => { st[x.dataset.bp] = x.dataset.v; snd("ui_click", 0.2, 1.3); mark(); }; });
       F.info("Struck rows stay in the list; they just stop counting.");
       const end = (r) => { F.close(); if (r) BPV(s).table = r; resolve(r); };
       F.btn("Done", () => {
@@ -283,7 +285,7 @@
       });
       F.btn("Fold it up for now", () => { snd("ui_cancel", 0.3); end(null); });
       draw();
-      window.__ppTable = { set: (k, v) => { st[k] = v; const x = p.querySelector('[data-bp="' + k + '"]'); if (x) x.value = v; }, strike: (i) => { st.struck[i] = !st.struck[i]; draw(); }, state: () => JSON.parse(JSON.stringify(st)) };
+      window.__ppTable = { set: (k, v) => { st[k] = v; mark(); }, strike: (i) => { st.struck[i] = !st.struck[i]; draw(); }, state: () => JSON.parse(JSON.stringify(st)) };
     });
   }
 
@@ -331,7 +333,8 @@
       const tick = setInterval(() => { if (st.anim) return; st.f++; if (st.f % 8 === 0) idle(); }, 1000 / 30);
       F.c.onclick = (e) => {
         if (st.anim || st.done) return;
-        const [x, y] = F.at(e); if (x >= GRID.W) return;
+        const [px, py] = F.at(e), x = Math.floor(px / T8), y = Math.floor(py / T8);   // F.at liefert Leinwandpixel, das Raster hat T8 Pixel je Kachel
+        if (x < 0 || y < 0 || x >= GRID.W || y >= GRID.H) return;
         const [ex, ey] = endCell();
         if (x === GRID.START[0] && y === GRID.START[1]) { st.path = []; snd("discard", 0.25); idle(); return tell("Back to the buoy."); }
         if (Math.abs(x - ex) + Math.abs(y - ey) !== 1) { snd("ui_error", 0.2); return tell("One square at a time, next to where she is."); }

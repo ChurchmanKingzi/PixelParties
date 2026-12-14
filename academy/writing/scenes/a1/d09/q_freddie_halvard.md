@@ -22,6 +22,7 @@ Halvard Riis zählt Schiffe am Münzfernrohr der Lookout Terrace. Für Seite 1 f
 - Nach zwei leeren Tauchgängen (`q_freddie_miss1` ≥ 2): „Where three cross. Not near. On.“ (Notiz `halv_cross`).
 - War Rowan auf Seite 1 nicht bei ihm (Seite 1 über Odhran und Senna gelöst), schreibt er die Abschrift auf Seite 2 (`q_freddie_hal_gave2`), sonst hinge das Rätsel fest. Die erste Frage nach den Ringen beruft sich nur dann auf Hob, wenn Rowan Hob gehört hat.
 - Seite 2: Kalloway klopfte um drei Uhr nachts bei ihm; Halvard schläft schlecht und schreibt seit dreißig Jahren vom Fenster auf den Terraces Wetter und „anything that is not weather“ in die Ränder (`halvard_x_q_red`).
+- Beim Wiedersehen (schon `met_halvard`) eine Erzählzeile vor der Wahl („He finishes a stroke before he looks up.“).
 - Seite 3: Schatten liegen vormittags westlich; neun Uhr drei Längen, zehn zwei, elf eine, mittags keine (`halvard_x_q_sun`).
 
 ## Ton
@@ -33,8 +34,8 @@ Trocken, genau, widerwillig komisch; er zeigt mehr, als er erklärt.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~905 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_freddie_halvard` — 71-q-freddie.js:279 · ~905 Wörter
+**Code-Szenen** (1, zusammen ~924 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_freddie_halvard` — 71-q-freddie.js:285 · ~924 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
