@@ -113477,6 +113477,60 @@
    "sources": [],
    "added_by": "k78-q-branden"
   },
+  "dmitri_x_one_card": {
+   "who": "dmitri",
+   "cat": "habit",
+   "text": "One card in his brick has never worked. He makes it again every week and throws it away; he calls it only 'the last one', and its corner says 3:00 instead of a minute.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "dmitri_x_three_oclock_card": {
+   "who": "dmitri",
+   "cat": "event",
+   "text": "He tested 'the last one' with you at three in the morning on his porch: first as a card that defeats whatever is tired, played with Midnight Assault as a stand-in.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "dmitri_x_watcher_sleeps": {
+   "who": "dmitri",
+   "cat": "event",
+   "text": "After the half-moon night he turned his three o'clock card round: 'At three o'clock the watcher sleeps.' Nobody hits anybody at three, he says; at three you are the only one awake, waiting.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "dmitri_x_slept_while_watched": {
+   "who": "dmitri",
+   "cat": "event",
+   "text": "On the full-moon night he fell asleep on his porch while you kept watch: three hours and ten minutes, the longest since he was sixteen. 'Do not tell anyone; they will want to try it too.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "dmitri_x_last_line": {
+   "who": "dmitri",
+   "cat": "event",
+   "text": "The last line of his three o'clock card: WHEN IT WAKES, DRAW A CARD. 'Somebody who wakes up should bring something back with them.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "dmitri_x_gave_thermos": {
+   "who": "dmitri",
+   "cat": "event",
+   "text": "He gave you his dented steel thermos, so that the next time somebody falls asleep on a porch, somebody else has the tea. He makes do with the lounge kettle.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
   "bram_x_card_bread": {
    "who": "bram",
    "cat": "trait",

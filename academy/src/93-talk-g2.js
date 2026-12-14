@@ -3638,7 +3638,11 @@ TALK("dmitri", "week2", [
             LEARN("dmitri_dislike_4"),
             AFF("dmitri", -1, "Wanted me to design in the morning") ]),
           OPT(`"And this one? Five past four?"`, [
-            SAY("dmitri", `"A man who should have gone to bed." A pause. "He made the best card."`) ])
+            SAY("dmitri", `"A man who should have gone to bed." A pause. "He made the best card."`) ]),
+          // Vorgriff auf die Quest „The Card at Three O'Clock“ (71-q-dmitri.js): die Karte ohne Minute, nur 3:00
+          OPT(`"And the one at the bottom? It just says three o'clock."`, { when: AND(NIGHT, BONDV("dmitri", 1)), steps: [
+            SAY("dmitri", `"The last one." He slides it back under the others. "Every week I make it again, and every week it is wrong. Ask me some other night."`),
+            LEARN("dmitri_x_one_card") ] })
         ] } ]),
     OPT(`"How did the sheet treat you?"`, [
       SAY("dmitri", `"I went down two." Contentedly. "In my sleep. That is the most efficient way."`) ])
