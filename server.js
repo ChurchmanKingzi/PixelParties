@@ -10059,7 +10059,9 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   // ★★ HAUPTAKTION ZUERST (Spielgestalter 14.12.2026: „Der Spieler sollte nicht die Wahl bekommen, die 'second Action' zu verschwenden, während die normale Main-Action
   // noch zur Verfügung steht. Diese wird by default IMMER als erste konsumiert."): in der Action Phase mit unbenutzter Hauptaktion nimmt JEDES Spiel die Hauptaktion und
   // ist bezahlt — auch eine inhärente Zusatzaktion (Quick Attack, Divine Gifts, Berserk), ein bevorzugter Geber (Idej Muras, Friendship), Wolflesia als Wirker und eine
-  // Karte, die sich unterwegs zur Zusatzaktion macht (Fire Bolts, Cool Rescue: `_spellFreeAction`). Die andere Quelle bleibt unverbraucht. Reaktionen sind ausgenommen.
+  // Karte, die sich unterwegs zur Zusatzaktion macht (Cool Rescue: `_spellFreeAction`). Die andere Quelle bleibt unverbraucht. Reaktionen sind ausgenommen.
+  // Ausnahme: eine AUSDRÜCKLICHE, freiwillige Wahl „zahle X, dann zählt das als additional Action" (`freiwilligeZusatzaktion` am Skript: Fire Bolts) bleibt angeboten —
+  // nimmt der Spieler an, ist das Spiel eine Zusatzaktion und die Hauptaktion bleibt unverbraucht (`engine.freiwilligeZusatzaktionGewaehlt`, s. `becameFreeAction`).
   const _hauptZuerst = !isReactionSubtype && isActionPhase && room.engine.hauptaktionZuerst(pi);
   if (_hauptZuerst) isInherentAction = false;
   // Wolflesia-style Creature spell-cast: force-consume the bypass
@@ -10541,8 +10543,9 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     if (gs._pendingCardReveal) room.engine._firePendingCardReveal();
     else room.engine._firePendingPlayLog();
 
-    // Hauptaktion zuerst: „this counts as an additional Action" gibt die genommene Hauptaktion nicht zurück.
-    const becameFreeAction = gs._spellFreeAction === true && !_hauptZuerst;
+    // Hauptaktion zuerst: „this counts as an additional Action" gibt die genommene Hauptaktion nicht zurück — außer der Spieler hat das ausdrücklich gewählt
+    // (Spielgestalter 14.12.2026, Fire Bolts: „soll die Additional-Version für 200 Recoil anbieten!"; `freiwilligeZusatzaktion`): dann zahlt nicht die Hauptaktion.
+    const becameFreeAction = gs._spellFreeAction === true && (!_hauptZuerst || room.engine.freiwilligeZusatzaktionGewaehlt(cardName));
     delete gs._spellFreeAction;
     if (becameFreeAction && additionalConsumed && consumedInst) {
       room.engine.restoreAdditionalAction(consumedInst);
@@ -12521,7 +12524,8 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     await room.engine.commitHeroActionCost(pi, heroIdx);
     _heroCostFinalized = true;
 
-    if (hero._maxActionsPerTurn) hero._actionsThisTurn = (hero._actionsThisTurn || 0) + 1;
+    // ★ Spielgestalter 14.12.2026: ein Place ist keine Aktion und wird von keinem Hero ausgeführt — zählt nicht gegen Friedhelms/Sol Ryms Aktionsgrenze.
+    if (hero._maxActionsPerTurn && !_istPlatzieren) hero._actionsThisTurn = (hero._actionsThisTurn || 0) + 1;
 
     // Mark the summoning Hero as having spent their Action — mirrors
     // the doPlaySpell convention. Skipped for additional-action plays
@@ -12560,7 +12564,9 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       await room.engine.runHooks('onPlay', { _onlyCard: inst, playedCard: inst, cardName, zone: 'support', heroIdx, zoneSlot: actualZoneSlot, _isNormalSummon: true, ..._tribExtra });
       await room.engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx, _isNormalSummon: true, ..._tribExtra });
     }
-    if (!isReactionSubtype) {
+    // ★ Spielgestalter 14.12.2026 („'place' gilt nicht als Action"): ein Place meldet keine verbrauchte Aktion (`onActionUsed`); die Meldung unten trägt `platzieren` und
+    // erreicht deshalb keinen Aktions-Zuhörer (`engine.runHooks`), nur `onCreaturePlaceResolved`.
+    if (!isReactionSubtype && !_istPlatzieren) {
       // `playedCardName` wie im Spell-Pfad — `cardName` wird im ctx
       // vom Lauscher ueberschattet (v601).
       await room.engine.runHooks('onActionUsed', {
