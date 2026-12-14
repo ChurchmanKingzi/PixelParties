@@ -5,6 +5,7 @@
 //  2. Duigno sperrt jede andere Zusatzaktion — „gründlich global abgesichert, damit keine additionals durchs Netz kommen!" (auch Coffee in seiner zweiten Aktion).
 //  3. Torchure/Clausss/Karian/Reiza: ihre zweiten Plätze prüfen Duigno und Mission of the Light Brigade („wie bei Punkt 2 mit einem Test zukunftssicher machen!").
 //  4. Triumphant Return / Trample Sounds in the Forest unter Sperre: „Besser gar nicht spielbar."
+//  5. „place" ist keine Aktion — löst keine Aktions-Zuhörer aus (Bleed, Flashbang, Zugzähler …); Fire Bolts' freiwillige Zusatzaktion bleibt als erste Aktion angeboten.
 // Teil A prüft die echte Engine, Teil B scannt die Kartenskripte: jeder Weg zu einer Zusatz-/Zweitaktion muss durch die zentralen Tore oder steht mit Begründung
 // in einer der Ausnahmelisten unten.
 const test = require('node:test');
@@ -279,6 +280,61 @@ test('Spielweg: Quick Attack nimmt zuerst die Hauptaktion, 500 Piranhas (place) 
   assert.deepEqual(e.quickAttack, { gespielt: true, folge: [true], gehandelt: [0], phase: 3, zuschlagOffen: true });
   assert.deepEqual(e.piranhas, { gespielt: true, aufBrett: true, folge: [true], phase: 3, zweiteOffen: true, missionLadungen: 1 });
   assert.deepEqual(e.geber, { gespielt: true, folge: [true], phase: 4, geberLadung: 1 });
+  // „place" löst nichts aus, was auf Aktionen hört (Spielgestalter 14.12.2026): kein Bleed, kein Flashbang, kein Zugzähler, kein `onActionUsed`.
+  assert.deepEqual(e.piranhasAusloeser, { hpHeld0: 400, zugZaehler: 0, flashbangScharf: true, aktionsMeldungen: 0 });
+  // Fire Bolts als erste Aktion: Wahl angeboten (Gerrymander kann umleiten); „Ja" lässt die Hauptaktion offen, „Nein" zahlt sie.
+  assert.deepEqual(e.fireBoltsJa, { gespielt: true, fragen: [{ pi: 0, umleitung: true }], folge: [false], hauptaktionFrei: true, gehandelt: [], phase: 3, hpHeld0: 400 });
+  assert.deepEqual(e.fireBoltsNein, { gespielt: true, fragen: [{ pi: 0, umleitung: true }], folge: [true], hauptaktionFrei: false, gehandelt: [0], phase: 4, hpHeld0: 550 });
+});
+
+test('„place" löst keine Aktions-Zuhörer aus: Bleed, Flashbang, Zugzähler, Aktionsfolge — Madame Guillotine hört „places a Creature"', async () => {
+  // Spielgestalter 14.12.2026: „Auch diese sollen entfallen; 'place' gilt nicht als Action und wird auch von keinem Hero ausgeführt, Bleed würde hier sowieso keinen Sinn ergeben."
+  const t = neu();
+  t.ps.heroes[0].statuses.bleeding = { duration: 3 };
+  const fb = t.e._trackCard('Flashbang', 1, 'deleted', -1, -1);
+  fb.counters = { flashbangTargetIdx: 0, flashbangArmedTurn: t.gs.turn };
+  const gemeldet = [];
+  const _impl = t.e._runHooksImpl.bind(t.e);
+  t.e._runHooksImpl = async (name, ctx) => { gemeldet.push(name); return _impl(name, ctx); };
+  const ctx = { actionType: 'creature', playerIdx: 0, heroIdx: 0, cardName: 'Deepsea Werewolf', isAdditional: false, isInherent: true, isFree: false, platzieren: true, _skipReactionCheck: true, _missionGebucht: true };
+  for (const haken of ['onActionUsed', 'onAdditionalActionUsed', 'onAnyActionResolved']) await t.e.runHooks(haken, { ...ctx });
+  assert.equal(t.ps.heroes[0].hp, 400, 'kein Bleed-Schaden');
+  assert.equal(t.ps._actionsPlayedThisTurn || 0, 0, 'kein Zugzähler (The Master\'s Key, Mission)');
+  assert.equal(fb.counters.flashbangArmedTurn, t.gs.turn, 'Flashbang bleibt scharf');
+  assert.deepEqual(t.e.aktionsfolge(0), [], 'keine Aktionsfolge');
+  assert.deepEqual(gemeldet, ['onCreaturePlaceResolved'], 'kein Aktions-Zuhörer, nur die Place-Meldung');
+  assert.equal(t.e._bleedTriggersForAction(ctx), false);
+  // Madame Guillotine (Gegner) zählt den Place als „places a Creature".
+  const mg = require('../cards/effects/madame-guillotine-the-great-equalizer');
+  assert.equal(typeof mg.hooks.onCreaturePlaceResolved, 'function');
+  // Gegenprobe: dieselbe Meldung als Aktion löst Bleed und Flashbang aus.
+  const u = neu();
+  u.ps.heroes[0].statuses.bleeding = { duration: 3 };
+  await u.e.runHooks('onAnyActionResolved', { ...ctx, platzieren: undefined });
+  assert.equal(u.ps.heroes[0].hp, 350, 'eine echte Aktion blutet');
+  assert.equal(u.ps._actionsPlayedThisTurn, 1);
+});
+
+test('Fire Bolts: freiwillige Zusatzaktion bleibt angeboten (keine Hauptaktions-Auslassung)', () => {
+  // Spielgestalter 14.12.2026: „Fire Bolts, wenn als erster eigene Destruction-Spell von einem ausreichend mächtigen Nutzer gecastet, soll die Additional-Version für 200 Recoil anbieten!"
+  const fb = require('../cards/effects/fire-bolts');
+  assert.equal(fb.freiwilligeZusatzaktion, true);
+  assert.doesNotMatch(ohneKommentare(fs.readFileSync(path.join(FX, 'fire-bolts.js'), 'utf8')).join('\n'), /spielNimmtHauptaktion/, 'Fire Bolts überspringt seine Wahl nicht');
+  const t = neu();
+  t.gs._spellFreeAction = true;
+  assert.equal(t.e.freiwilligeZusatzaktionGewaehlt('Fire Bolts'), true);
+  assert.equal(t.e.freiwilligeZusatzaktionGewaehlt('Cool Rescue'), false, 'nur ausdrücklich erklärte Karten');
+  delete t.gs._spellFreeAction;
+  assert.equal(t.e.freiwilligeZusatzaktionGewaehlt('Fire Bolts'), false, 'nur nach „Ja"');
+});
+
+test('CPU: Aktionsplanung liest die Hauptaktion über das Engine-Prädikat', () => {
+  // Spielgestalter 14.12.2026 („Ja, unbedingt anpassen"): solange die Hauptaktion unbenutzt ist, nimmt jede Aktion sie — die CPU fährt nach einem Gratis-Spiel davor
+  // (Fire Bolts mit Zusatzaktion, „place") einen weiteren Durchgang der Action Phase und wertet das im Rollout mit.
+  const cpu = ohneKommentare(fs.readFileSync(path.join(FX, '_cpu.js'), 'utf8')).join('\n');
+  assert.match(cpu, /function hauptaktionNochFrei\([^)]*\)\s*\{[^}]*engine\.hauptaktionZuerst/);
+  assert.match(cpu, /\|\| \(!!_apLetzterDurchgang && hauptaktionNochFrei\(engine, cpuIdx\)\)/, 'Combo-Schleife der Action Phase');
+  assert.doesNotMatch(cpu, /_cpuAPFreePlay = true[^\n]*heroesActedThisTurn|heroesActedThisTurn[^\n]*\)\.length === 0\) engine\._cpuAPFreePlay/, 'kein Handzähler für das Gratis-Spiel');
 });
 
 test('ohne Sperre bleiben Triumphant Return und Trample Sounds spielbar', () => {

@@ -11300,12 +11300,22 @@ Action ausgelöst wird. […] Ist die erste oder zweite Action der Action Phase 
   `meldeGussAlsAktion`/`meldeBeschwoerungAlsAktion` melden dann `isAdditional: false`. `zusatzaktionGesperrt` ist dann false (keine Zusatzaktion).
   Karten mit Wahl „Special (Kosten, Zusatzaktion) / Normal" fragen nicht, wenn das Spiel die Hauptaktion nimmt: `engine.spielNimmtHauptaktion(pi, name)`
   (`gs._hauptaktionsSpiel`). Ausnahmen: Nieht (`ohneMission`), Reaktionen im gegnerischen Zug, „place".
+  **Ausdrückliche Wahl bleibt** (Spielgestalter 14.12.2026, Fire Bolts: „soll die Additional-Version für 200 Recoil anbieten!"): die Regel verhindert nur, dass eine
+  VORGABE die zweite Aktion verschwendet. Eine freiwillige Wahl der Karte „zahle X, dann zählt das als additional Action" wird auch als erste Aktion angeboten — das Skript
+  erklärt `freiwilligeZusatzaktion: true` und setzt bei „Ja" `gs._spellFreeAction`; `engine.freiwilligeZusatzaktionGewaehlt(cardName)` lässt dann das Spiel als Zusatzaktion
+  zählen und die Hauptaktion unverbraucht (doPlaySpell, `_castSpellImmediately`, `_resolveImmediateActionPick`); bei „Nein" zahlt die Hauptaktion. Heute nur Fire Bolts —
+  Archer, Archer of Teocuilatl, Board of Kings, Blue-Ice Dragon & Co. überspringen ihre Wahl noch (`spielNimmtHauptaktion` bzw. „nicht inhärent"), Rückfrage beim Spielgestalter.
 * **★ „place" ist keine Aktion** (Spielgestalter 14.12.2026: „Nur Effekte, die ausdrücklich "place" sagen, gelten NICHT als verbrauchte Action."):
   Effekt-Platzierungen (`actionPlaceCreature`, `placeFromPile` …) laufen ohnehin an allen Toren vorbei. Für ein HANDSPIEL, das ein Place ist, markiert
   das Skript `inherentIstPlatzieren: true` (500 Piranhas) bzw. die gemeinsame `inherentAction`-Funktion `fn.platzieren = true` (Deepsea-Tauschplatz);
   `engine.inherentPlatzieren(…)` wertet es aus. Dann: kein Zähler, kein Eintrag in der Aktionsfolge (`onAnyActionResolved` mit `platzieren: true`),
   keine Mission-Ladung, keine Duigno-/Mission-Sperre (`cardHasInherentAction`), nicht „Hauptaktion zuerst". Neue Wege: `summonCreatureWithHooks(…,
   { platzieren: true })`, `eligibleSummonZones(…, { platzieren: true })`, `meldeBeschwoerungAlsAktion(…, { platzieren: true })` (meldet nichts).
+  **Kein Aktions-Auslöser** (Spielgestalter 14.12.2026: „'place' gilt nicht als Action und wird auch von keinem Hero ausgeführt, Bleed würde hier sowieso keinen Sinn
+  ergeben."): `runHooks` hält `onAnyActionResolved`/`onActionUsed`/`onAdditionalActionUsed` mit `platzieren: true` zentral zurück — kein Zuhörer (Flashbang, Duigno, Reiza …),
+  kein `_actionsPlayedThisTurn` (The Master's Key, Mission of the Light Brigade), kein Bleed (`_bleedTriggersForAction`), keine Aktionsfolge; doPlayCreature zählt auch
+  `hero._actionsThisTurn` (Friedhelm, Sol Rym) nicht. Stattdessen meldet die Engine `onCreaturePlaceResolved` (gleiche Nutzlast ohne Aktionsfelder) für Karten, die auf
+  „places a Creature" hören (Madame Guillotine).
 * **Wächter:** `test/zusatzaktion-tore.test.js` (Engine-Prüfungen + statischer Scan der Kartenskripte mit kommentierter Ausnahmeliste).
 
 
