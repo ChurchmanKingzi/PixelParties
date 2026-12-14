@@ -18,7 +18,9 @@ def blk(M):
     b = base64.b64decode(M['block'])
     t = base64.b64decode(M['terr'])
     w, h = M['w'], M['h']
-    return [[bool(b[y * w + x]) or t[y * w + x] < 2 for x in range(w)] for y in range(h)]
+    R = M.get('rects') or []                              # collision by the pixel (w10_walk): a cell counts as the game counts it,
+    hit = lambda x, y: any(x * 16 + 11 >= r[0] and x * 16 + 5 < r[0] + r[2] and y * 16 + 12 >= r[1] and y * 16 + 8 < r[1] + r[3] for r in R)   # by the figure's foot box on its middle
+    return [[bool(b[y * w + x]) or t[y * w + x] < 2 or (bool(R) and hit(x, y)) for x in range(w)] for y in range(h)]
 
 
 def flood(B, starts):

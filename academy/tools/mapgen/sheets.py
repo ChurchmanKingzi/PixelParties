@@ -27,6 +27,7 @@ world.json afterwards:
   ometa    every row gets the number of its sheet at [11]: [x, y, w, h, footW, footD, flat, door, anchorX, vx, vd, sheet]
            (x, y: on that sheet; the dark-room versions share the afternoon layout). ometaP likewise, per time of day.
            [11] is also where the game puts the canvas of a sprite it makes itself — so [11] is always "where the picture is".
+           ometaP rows may carry [12]: rows of shadow below the foot line at that time of day (see split()).
 The sprite numbers (names) never change."""
 import sys, os, json
 from PIL import Image
@@ -181,6 +182,10 @@ def split(d):
     sheets = [{'id': s, 'n': sum(1 for i in g if g[i] == s), 'size': {}} for s in ids]
     new_om = [list(m) + [num[g[i]]] for i, m in enumerate(om)]
     new_omP = [[list(m) + [num[g[i]]] for i, m in enumerate(P)] for P in omP]
+    for P in new_omP:                                      # [12]: rows of shadow BELOW the sprite's foot line. The morning sun throws the shadows down
+        for i, m in enumerate(P):                          # the screen, so those sprites are taller than in the afternoon; the game draws every
+            if m[3] - om[i][3] >= 2:                       # sprite with its foot line on the object's y (engine.js drawObj), or the whole thing
+                m.append(m[3] - om[i][3])                  # would stand that many pixels too high in the morning
     mine = {s: [i for i in range(len(names)) if g[i] == s] for s in ids}
     jobs = [(d, v, omP[PHASE_V.index(v)] if v in PHASE_V else om, mine) for v in VERSIONS]   # per version: where the sprites lie on its atlas
     from concurrent.futures import ProcessPoolExecutor

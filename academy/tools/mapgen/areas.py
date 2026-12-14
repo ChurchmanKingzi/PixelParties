@@ -384,7 +384,13 @@ def build_area(A0, SM, D, places_pub):
         if name == 'lamp' and 'lamp_glow' in SM:             # its pool of light (shown in the evening and at night)
             objs.append(('lamp_glow', tx * 16 + 8, ty * 16 + 36))
         pl = plan_of(name)
-        objs.append((name, tx * 16 + 8 + (pl['shift'][0] if pl else 0), ty * 16 + 16 + (pl['shift'][1] if pl else 0)))
+        # A low piece on an EVEN number of cells (bench, log, boat, big rock: two cells) stands on the cells tx .. tx + fw - 1
+        # (cells_of), whose middle is the cell boundary, not the middle of cell tx: drawn at the cell's middle it stood half a
+        # cell left of its own collision (one walked into its left end, and bumped into nothing at its right). Its picture
+        # goes where its cells are. Houses keep their place: their door is planned on the middle of cell tx (door_of).
+        ev_ = 8 if (not pl and m[4] and m[4] % 2 == 0 and m[4] <= 4 and not m[6] and not m[7] and m[3] <= 64
+                    and not (m3.EXTRA.get(name) and m3.EXTRA[name]['dir'] % 2) and not name.startswith(('bungalow', 'house', 'b_'))) else 0
+        objs.append((name, tx * 16 + 8 + ev_ + (pl['shift'][0] if pl else 0), ty * 16 + 16 + (pl['shift'][1] if pl else 0)))
         for xx, yy in cells_of(name, tx, ty):
             if inb(xx, yy):
                 keep[yy][xx] = True
@@ -1026,37 +1032,99 @@ def build_area(A0, SM, D, places_pub):
                         path[yy][xx] = True
             done.append(best[2])
             rest.remove(best[2])
-    # where a road climbs a terrace the steps form one straight flight: the cliff is levelled over the road's width
+    # where a road climbs a terrace the steps form one straight flight: the cliff is levelled over the road's width.
+    # The wall then has to MEET the flight on both sides (it used to keep its own row beside it, so a flight laid across a
+    # slanting stretch lay loose in the road, rows away from the wall ends, and one walked round it): right beside the
+    # steps the cliff stands on the steps' row or one row lower (the slanted piece then runs out of the flight's edge), and
+    # from there it returns to its old line one row per column. Road that lay in the wall's new way goes (the road now
+    # leads over the steps); only where that would cut a road in two the flight grows by that column instead.
+    def road_parts(cut=()):
+        seen_, n_ = set(cut), 0
+        for y in range(H):
+            for x in range(W):
+                if path[y][x] and (x, y) not in seen_:
+                    n_ += 1
+                    q_ = [(x, y)]
+                    seen_.add((x, y))
+                    while q_:
+                        cx_, cy_ = q_.pop()
+                        for c_ in ((cx_ + 1, cy_), (cx_ - 1, cy_), (cx_, cy_ + 1), (cx_, cy_ - 1)):
+                            if inb(*c_) and path[c_[1]][c_[0]] and c_ not in seen_:
+                                seen_.add(c_)
+                                q_.append(c_)
+        return n_
     for col in ridges:
-        xs = sorted(x for x in col if any(path[cy_][cx_] for cx_, cy_ in ridge_cells(col, x)))
+        was = dict((x, ridge_cells(col, x)) for x in col)
+        xs = sorted(x for x in col if any(path[cy_][cx_] for cx_, cy_ in was[x]))
         runs = []
         for x in xs:
             if runs and x == runs[-1][-1] + 1:
                 runs[-1].append(x)
             else:
                 runs.append([x])
+        if not runs:
+            continue
+        flight = {}                                        # column -> row of the steps there
+        mine = set(c for cs in was.values() for c in cs)   # cells this ridge held: free to stand on again
+        free_ = lambda cx_, cy_: inb(cx_, cy_) and not water(cx_, cy_) and ((cx_, cy_) in mine or path[cy_][cx_] or not (block[cy_][cx_] or keep[cy_][cx_]))
+
+        def lay(x, yb):
+            flight[x] = col[x] = yb
+            for y in range(yb - 2, yb + 4):
+                if inb(x, y) and not water(x, y) and (y in (yb, yb + 1) or (x, y) in mine or not block[y][x]):
+                    path[y][x] = True
         for run in runs:
             yb = col[run[len(run) // 2]]
             for x in run:
-                for cx_, cy_ in ridge_cells(col, x):
-                    cliff[cy_][cx_] = block[cy_][cx_] = diag[cy_][cx_] = False
-            for x in run:
-                col[x] = yb
+                lay(x, yb)
+        grow = True
+        while grow:
+            grow = False
+            ends = [(x, -1) for x in sorted(flight) if x - 1 not in flight] + [(x, 1) for x in sorted(flight) if x + 1 not in flight]
+            for x0_, dr_ in ends:
+                yb, d_, x = flight[x0_], 1, x0_ + dr_
+                moved, cut = {}, set()
+                while x in col and x not in flight:
+                    old_ = col[x]
+                    col[x] = min(max(old_, yb - (d_ - 1)), yb + d_)
+                    cs = ridge_cells(col, x)
+                    if not all(free_(cx_, cy_) for cx_, cy_ in cs):                 # something stands there: the wall keeps its line
+                        col[x] = old_
+                        break
+                    moved[x] = old_
+                    cut |= set(c_ for c_ in cs if path[c_[1]][c_[0]])
+                    if col[x] == old_:
+                        break
+                    d_ += 1
+                    x += dr_
+                if cut and road_parts(cut) > road_parts():
+                    for x, old_ in moved.items():
+                        col[x] = old_
+                    x = x0_ + dr_
+                    if x in col and all(free_(x, y) for y in (yb, yb + 1)):
+                        lay(x, yb)
+                        grow = True
+                    continue
+                for cx_, cy_ in cut:
+                    path[cy_][cx_] = False
+        for cs in was.values():
+            for cx_, cy_ in cs:
+                cliff[cy_][cx_] = block[cy_][cx_] = diag[cy_][cx_] = False
+        for x in sorted(col):
+            if x in flight:
+                yb = flight[x]
                 stairs_at[(id(col), x)] = True
                 for y in range(yb - 2, yb + 4):
-                    if inb(x, y) and not water(x, y):
-                        path[y][x] = True
+                    if inb(x, y) and path[y][x]:
                         block[y][x] = False
                 for y in (yb, yb + 1):
                     deco[y][x] = D['stairs_rock']
                     keep[y][x] = True
-            for x in (run[0] - 1, run[-1] + 1):               # the neighbours may now turn differently
-                if x in col and not stairs_at.get((id(col), x)):
-                    for cx_, cy_ in [(x, col[x] - 1)] + ridge_cells(col, x):
-                        if not path[cy_][cx_]:
-                            on = (cx_, cy_) in ridge_cells(col, x)
-                            cliff[cy_][cx_] = block[cy_][cx_] = on
-                            keep[cy_][cx_] = keep[cy_][cx_] or on
+            else:
+                for cx_, cy_ in ridge_cells(col, x):
+                    if inb(cx_, cy_) and not path[cy_][cx_]:
+                        cliff[cy_][cx_] = block[cy_][cx_] = keep[cy_][cx_] = True
+                        diag[cy_][cx_] = cy_ == col[x] - 1
     paint_ridges()
     road = TI[th['road']]
     for y in range(H):

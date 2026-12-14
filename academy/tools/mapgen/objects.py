@@ -1467,7 +1467,7 @@ def _atlas0():
     # CONTENT of the sprite sources, so a fresh checkout or a touched file never serves stale sprites
     import tempfile
     skip = ('areas.py', 'rooms.py', 'rooms2.py', 'rooms3.py', 'export.py', 'tiles.py', 'preview2.py', 'build.py', 'phases.py', 'indoor.py', 'sheets.py', 'preview.py', 'verify_rooms.py', 'verify_world.py', 'world_plan.py', 'spots.py', 'overview.py',
-            'w4_kit.py', 'w4_buildings.py', 'w4_props.py', 'w4_tiles.py', 'w4_districts.py', 'w4_atlas.py', 'w4_water.py', 'w5_salon.py', 'w6_seating.py', 'w6_home.py', 'w8_plan.py',
+            'w4_kit.py', 'w4_buildings.py', 'w4_props.py', 'w4_tiles.py', 'w4_districts.py', 'w4_atlas.py', 'w4_water.py', 'w5_salon.py', 'w6_seating.py', 'w6_home.py', 'w8_plan.py', 'w10_walk.py',
             'c5_atlas.py', 'c5_holo.py', 'c5_marks.py', 'c5_flags.py', 'c5_plan.py')   # round 5, package C: packed by c5_atlas.extend, never cached (c5_people.py is part of the key: w9_duel draws its people with it)
     hk = hashlib.md5()
     for f in sorted(glob.glob(os.path.join(here, '*.py'))):
