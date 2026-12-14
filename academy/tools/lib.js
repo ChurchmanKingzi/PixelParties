@@ -16,7 +16,7 @@ function walk(dir, rel = '') {
 const byName = (a, b) => { const x = path.basename(a), y = path.basename(b); return x < y ? -1 : x > y ? 1 : 0; };
 function all(dir) {
   const L = walk(dir).sort(byName), seen = {};
-  for (const f of L) { const b = path.basename(f); if (seen[b]) throw new Error('Dateiname doppelt in ' + dir + ': ' + seen[b] + ' und ' + f); seen[b] = f; }
+  for (const f of L) { const b = path.basename(f); if (seen[b]) throw new Error('Dateiname doppelt in ' + dir + ': ' + seen[b] + ' und ' + f + ' — nach einem Merge liegt meist eine alte Kopie\n  noch flach in src/: eigene Änderungen in die Datei im Unterordner übertragen (erzeugte Dateien einfach neu erzeugen), alte Kopie löschen. Ordnerstruktur: CLAUDE.md'); seen[b] = f; }
   return L;
 }
 function files(dir) { return all(dir).filter(f => /^\d.*\.js$/.test(path.basename(f))); }          // Szenen-Dateien (NN-*.js)

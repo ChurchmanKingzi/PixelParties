@@ -9,7 +9,12 @@ def all_files():
     for d, dirs, fs in os.walk(SRC):
         dirs[:] = [x for x in dirs if not x.startswith('.')]
         out += [os.path.join(d, f) for f in fs if not f.startswith('.')]
-    return sorted(out, key=os.path.basename)
+    out.sort(key=os.path.basename)
+    for a, b in zip(out, out[1:]):
+        if os.path.basename(a) == os.path.basename(b):
+            raise SystemExit('Dateiname doppelt: %s und %s — nach einem Merge liegt meist eine alte Kopie noch flach in src/: Änderungen in die Datei '
+                             'im Unterordner übertragen (erzeugte Dateien neu erzeugen), alte Kopie löschen. Ordnerstruktur: CLAUDE.md' % (a, b))
+    return out
 
 def find(name):
     """Pfad der Datei <name> irgendwo unter src/."""
