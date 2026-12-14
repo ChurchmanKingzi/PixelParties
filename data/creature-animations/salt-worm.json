@@ -1,0 +1,15 @@
+{
+  "creature": "Salt Worm",
+  "sheet": "salt-worm.png",
+  "frameWidth": 104,
+  "frameHeight": 90,
+  "frames": 64,
+  "frameMs": 90,
+  "loop": true,
+  "layout": "horizontal",
+  "padTop": 4,
+  "padLeft": 2,
+  "padRight": 3,
+  "padBottom": 2,
+  "faceX": 52.0
+}
