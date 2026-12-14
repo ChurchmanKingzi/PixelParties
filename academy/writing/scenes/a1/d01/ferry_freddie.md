@@ -174,7 +174,7 @@ Sonnig, sprudelnd, körperlich und ganz ohne Scham; Freddie trägt die Szene mit
 **Figuren (Anzahl Redezeilen):** freddie (87), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `freddie_held_jacket` → `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), Logik in 93-talk-g2.js
+- `freddie_held_jacket` → `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), Logik in 71-q-freddie.js, Logik in 93-talk-g2.js
 - `freddie_swim_in` → `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“)
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `flag_freddie_game` → `chal_freddie` (Tag 1, „Duell mit Freddie im Flachwasser“)

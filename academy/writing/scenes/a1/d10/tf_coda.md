@@ -85,6 +85,6 @@ Ruhiger Morgen, kleines Glück. Lautstärke von Freddie, Würde von Teobalt; Row
 **Figuren (Anzahl Redezeilen):** teobalt (11), freddie (5), marit (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `tf_together` → `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“)
+- `tf_together` → `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“), `q_freddie_beach` (Tag 16–90, „Every Creature in the Sea VIII – Waits on the Beach“)
 - `tf_coda_done` → `tf_race` (Tag 12–26, „Teobalt verliert ein Rennen“)
 <!-- GEN:END -->

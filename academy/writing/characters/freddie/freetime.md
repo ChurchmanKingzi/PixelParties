@@ -109,7 +109,7 @@ Vorrat (neu):
 
 **Bibel-Tagesplan** (`cast.CAST.freddie.schedule`): weekday: Morning beach_cove, Midday design_lab, Afternoon tide_pools, Evening campus_store, Night spectral_suite · weekend: Morning beach_cove, Midday fish_market, Afternoon tide_pools, Evening commons_shore, Night spectral_terrace
 
-**Plätze im Spiel** (`STORY.talkAt`, 8): `tide_pools` (g2_freddie_post), `commons_shore` (g2_freddie_eve), `quad` (g2_freddie_fair), `bonfire_pit` (g2_freddie_bonf), `fish_market` (g2_freddie_town), `beach_cove` (g2_freddie_beach), `commons_shore` (g2_freddie_swim), `spectral_terrace` (g2_freddie_terrace)
+**Plätze im Spiel** (`STORY.talkAt`, 10): `tide_pools` (g2_freddie_post), `commons_shore` (g2_freddie_eve), `quad` (g2_freddie_fair), `bonfire_pit` (g2_freddie_bonf), `fish_market` (g2_freddie_town), `beach_cove` (g2_freddie_beach), `commons_shore` (g2_freddie_swim), `spectral_terrace` (g2_freddie_terrace), `w_breakwater_end` (q_freddie_dive1), `w_breakwater_end` (q_freddie_eels)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js freddie --day N`.
 
@@ -133,7 +133,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:3690` (10 Zeilen):
+`93-talk-g2.js:3690` (12 Zeilen):
 
 - [UPK()] "Ooh! …! Is there water involved? There should always be water involved."
 - [(s) => s.minutes >= 420 && s.minutes < 540] "Morning swim behind the Commons row, twenty to seven, out to the buoy and back! The water's warm and the fish are rude!"
@@ -143,6 +143,8 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] "I'm in the hundred-and-thirties on the ladder! It's like being a very old lady. I'm enjoying it enormously."
 - [KN("freddie_x_mizune")] freddie_x_mizune … "Mizune won me a game on the Terraces yesterday. I just held the cards. He's very modest about it."
 - [immer] "The Tower's lovely, but it's QUIET. I go down to the Commons for the noise." A conspiratorial lean. "Don't tell the concierge."
+- [(s) => s.day >= 8 && !(STORY.quest && STORY.quest.done && STORY.quest.done(s, "freddie"))] )), t: `
+- [(s) => !!(STORY.quest && STORY.quest.done && STORY.quest.done(s, "freddie"))] )), t: `
 - [(s) => !!(s.scenesDone || {}).sunfred_count] "Sunny counts me every day before supper! She rounds DOWN. It's the only thing wrong with her. Well. The main thing."
 - [(s) => !!(STORY.romance && STORY.romance.route(s) === "sunny") && ((s.vars || {}).sunny_s…] ) && ((s.vars || {}).sunny_step || 0) >= 2, t: `
 
@@ -159,7 +161,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | town | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
 | beach | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
 | tod | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
-| Woche 2 (Tag 8–14) | week2 + 1 Tageszeilen | week2 + 1 Tageszeilen | week2 + 1 Tageszeilen | week2 + 1 Tageszeilen |
+| Woche 2 (Tag 8–14) | week2 + 2 Tageszeilen | week2 + 2 Tageszeilen | week2 + 2 Tageszeilen | week2 + 2 Tageszeilen |
 | Woche 3 (Tag 15–21) | — | — | — | — |
 | Woche 4 bis Aktende (Tag 22–26) | — | — | — | — |
 
