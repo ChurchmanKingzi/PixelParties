@@ -80,7 +80,7 @@
 
   // ───────── Quellen je Sprite: Name → [[Art, dx, up, sx?, sy?], …] ─────────
   const EMIT = {
-    ferry: [['funnel', 61, 131]],
+    ferry: [['funnel', 54, 131]],
     bonfire: [['camp', 0, 18]], torch: [['torch', 0, 23]], i_torch_in: [['torch', -1, 27]], i_brazier: [['bowl', 0, 32]],
     spring: [['steam', 0, 9, 20, 8]], spring_s: [['bath', 0, 7, 12, 5]], vent: [['vent', 0, 9]], lava_rock2: [['fume', -1, 15]],
     i_flasks: [['flask', 2, 30]],

@@ -1162,6 +1162,15 @@
       g.drawImage(img, m[0], m[1], m[2], m[3], o[1] - m[8] - cam.x, o[2] - m[3] + dn - cam.y, m[2], m[3]);
       if (AN && AN.has(o[0])) AN.obj(g, o, dn ? bodyMeta(m) : m, img, cam, animT, animTone(), animWindy());   // Uhrzeiger, Rauch und Dampf des Objekts in seiner Tiefenordnung
     }
+    // Schlagschatten eines Sprites (m[13] = [x, y, b, h, dx, dy], tools/mapgen/sheets.py): Das lose Raster, das die Sonne auf den
+    // Boden wirft, liegt als eigenes Bild auf dem Blatt und wird VOR allen Figuren und stehenden Dingen gemalt. Früher steckte es
+    // im Sprite: Stand eine Figur im Schatten eines Hauses, dessen Fuß tiefer lag, wurde das Raster über sie gemalt und sie sah wie
+    // ein Darstellungsfehler aus (Spielgestalter-Kritik 14.12.2026). Schatten liegen auf dem Boden, nie auf Figuren oder Dingen davor.
+    function drawShadow(o) {
+      const m = OMf(o[0]), q = m[13]; if (!q || roomDark) return;   // Räume ohne Licht (…_in_dusk/night): Blätter ohne Schattenbilder
+      const s = m[11], img = typeof s === 'number' ? (OMp && !OMp[o[0]] ? oDay : oCur)[s] : null; if (!img) return;
+      g.drawImage(img, q[0], q[1], q[2], q[3], o[1] - m[8] + q[4] - cam.x, o[2] - m[3] + (m[12] | 0) + q[5] - cam.y, q[2], q[3]);
+    }
     // Breite einer Figur: Charset (ppDirs Ansichten nebeneinander, je ppFW breit), eigener Sprite (ppNative) oder altes 18×22-Raster
     const figW = (sh) => sh && sh.ppDirs ? sh.ppFW : sh && sh.ppNative ? sh.width : 18;
     const figH = (sh) => sh && sh.ppNative ? sh.height / (sh.ppRows || 1) : 22;   // Höhe eines Bildes (Charset: eine Zeile)
@@ -1192,6 +1201,7 @@
       drawGround(frame, time);
       const r0 = Math.max(0, Math.floor(cam.y / T) - 1), r1 = Math.min(A.h, Math.floor((cam.y + VH) / T) + 30), xa = cam.x - 330, xb = cam.x + VW + 330;
       for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (OMf(o[0])[6] && o[1] > xa && o[1] < xb && (o[0] !== glowIdx || (shownPhase >= 3 && !A.inside))) drawObj(o);   // Lichtkreise der Laternen nur abends und nachts
+      for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (OMf(o[0])[13] && o[1] > xa && o[1] < xb) drawShadow(o);   // Schlagschatten: auf dem Boden, unter allem, was steht
       if (AN) AN.flat(g, VW, VH, cam, time, animTone());   // Kielwasser und Bugwelle der Fähre: über dem Wasser, unter den Figuren
       // the figures (player and people) among the standing things. A figure is drawn after everything that stands behind it and
       // touches it on screen; whatever stands in front of it but had to be drawn earlier (the drawing order of the things follows
@@ -1274,6 +1284,7 @@
       for (let y = 0; y < B.h; y++) for (let i = 0; i < B.w; i++) { const k = B.deco[y * B.w + i]; if (k) x.drawImage(ground, (k % COLS) * T, Math.floor(k / COLS) * T, T, T, i * T, y * T, T, T); }
       const put = o => { const m = D.ometa[o[0]], im = srcOf(m); if (!im) return; x.drawImage(im, m[0], m[1], m[2], m[3], o[1] - m[8], o[2] - m[3], m[2], m[3]); if (AN && AN.has(o[0])) AN.obj(x, o, m, im, { x: 0, y: 0 }, performance.now(), 0, false); };
       for (const o of B.objs) if (D.ometa[o[0]][6]) put(o);
+      for (const o of B.objs) { const m = D.ometa[o[0]], q = m[13], im = q && srcOf(m); if (im) x.drawImage(im, q[0], q[1], q[2], q[3], o[1] - m[8] + q[4], o[2] - m[3] + q[5], q[2], q[3]); }   // Schlagschatten (m[13]) auf den Boden
       for (const o of B.objs.filter(o => !D.ometa[o[0]][6]).sort((a, b) => a[2] - b[2])) put(o);
       return c;
     }

@@ -11,7 +11,9 @@
   duel_fan_<1..4>       someone standing by and watching (two seen from the front, two from behind).
   ter_edge, _l, _r      the low retaining wall of a lawn terrace seen from the south (one cell), and the two ends where
                         the bank runs out into the slope
-  ter_steps             a flight of four broad steps through that wall (flat, one cell; set side by side)
+  ter_steps, _l, _r     a flight of broad steps through that wall (flat, one cell; set side by side; _l/_r: its first and
+                        last cell, with a cheek)
+  ter_edge_<l|r><0|1>   a cell of the wall with a pier at its left/right end (0: a free end; 1: the wall steps a row there)
   ter_curb              the same wall where it turns and runs up the screen (flat: only its cap shows)
 
 The people are nobody in particular (older students; c5_people.py draws them in the build of the game's figures)."""
@@ -19,7 +21,8 @@ from pal import Img, RAMP, tone
 
 PLAYED = 6
 FANS = 4
-NAMES = {'duel_table_big', 'ter_edge', 'ter_edge_l', 'ter_edge_r', 'ter_steps', 'ter_curb'} | set('duel_table_p%d' % i for i in range(1, PLAYED + 1)) \
+NEW7 = ('ter_steps_l', 'ter_steps_r', 'ter_edge_l0', 'ter_edge_l1', 'ter_edge_r0', 'ter_edge_r1')     # round 7 (export.py numbers them last)
+NAMES = {'duel_table_big', 'ter_edge', 'ter_edge_l', 'ter_edge_r', 'ter_steps', 'ter_curb'} | set(NEW7) | set('duel_table_p%d' % i for i in range(1, PLAYED + 1)) \
     | set('duel_fan_%d' % i for i in range(1, FANS + 1))
 
 
@@ -189,16 +192,68 @@ def ter_edge(end=None):
     return im
 
 
-def ter_steps():
-    """One cell of a flight of four broad steps through the wall, seen from above (flat)."""
-    im = Img(16, 18)
-    for y in range(18):
-        r = y % 4
+def _pier(im, x0, y0, y1, w=5):
+    """A sandstone pier in the columns x0..x0+w-1, from row y0 (its cap) down to y1 (its foot on the lawn): a pale cap
+    stone like the wall's, coursed face, the right side in shade. Closes a wall's end and stands where a wall steps a row."""
+    for y in range(y0, y1 + 1):
+        for i in range(w):
+            x, k = x0 + i, y - y0
+            if k < 4:                                         # the cap, 1 px proud of the wall's own
+                c = C('white', 3) if k == 0 else C('sand', 0) if k == 3 else C('cream', 3 if i < w - 1 else 2)
+            else:
+                joint = (k - 4) % 5 == 4
+                c = C('sand', 0) if i == w - 1 or y == y1 else C('sand', 1) if joint else C('cream', 2) if i == 0 else C('sand', 3 if (i + (k - 4) // 5) % 3 else 2)
+            if i == 0 and k >= 4:
+                c = C('sand', 1) if (k - 4) % 5 == 4 else C('cream', 3)
+            im.p(x, y, c)
+
+
+def ter_edge_pier(side, rise=0):
+    """A cell of the terrace wall with a pier at its left or right end. rise 0: the wall's free end (it used to run out in a
+    slanted cut). rise n: the wall steps n rows here - the pier stands that much taller and closes the end of the section
+    behind it as well, so the two sections are one wall with a corner post, not two that miss each other."""
+    base = ter_edge()
+    up = 2 + rise * 16
+    im = Img(16, base.h + up)
+    im.paste(base, 0, up)
+    _pier(im, 0 if side == 'l' else 11, 0, up + 1 + 3 + FACE_H - 1)
+    return im
+
+
+def ter_steps(side=None):
+    """One cell of a flight of broad steps through the terrace wall, seen from above (flat; set side by side). It runs from
+    the wall's cap down to the lawn: a landing slab on the line of the cap, five steps - light nosing, tread, a dark riser
+    with its line of shadow -, taller towards the foot, a line of shadow on the paving below. side 'l'/'r': the flight's
+    first/last cell, closed by a cheek of the wall's sandstone with a post at head and foot, which meets the wall beside it
+    edge to edge (the old flight was a patch of pale courses with no join to the wall)."""
+    im = Img(16, 27)
+    rows, tread = [C('white', 3), C('cream', 3), C('sand', 1), C('sand', 0)], {}
+    for i, n in enumerate((4, 4, 4, 5, 5)):
+        for j in range(1, n - 2):
+            tread[len(rows) + j] = i
+        rows += [C('white', 3)] + [C('cream', 3)] * (n - 3) + [C('sand', 1), C('sand', 0)]
+    for y in range(26):
         for x in range(16):
-            v = (3.0 if r == 0 else 2.7 if r == 1 else 2.2 if r == 2 else 0.6) - (y // 4) * 0.08
-            if (x + (y // 4) * 5) % 9 == 0 and r in (1, 2):
-                v -= 0.5
-            im.p(x, y, tone('cream', v, x, y))
+            c = rows[y]
+            if y in tread and (x + tread[y] * 5) % 9 == 4:
+                c = C('cream', 2)                              # joints between the slabs of a tread
+            if side == 'l' and x == 4 and c in (C('white', 3), C('cream', 3)):
+                c = C('cream', 2)                              # the cheek's shadow on the steps
+            im.p(x, y, c)
+    for x in range(16):                                       # the shadow of the last riser on the paving
+        if x % 2 == 0:
+            im.p(x, 26, C('sand', 0))
+    if side:
+        x0 = 0 if side == 'l' else 12
+        for y in range(26):
+            post = y < 5 or y > 20
+            for i in range(4):
+                if post:
+                    k = y if y < 5 else y - 21
+                    c = C('sand', 0) if (k == 4 or i == 3) else C('white', 3) if k == 0 else C('cream', 3 if i < 2 else 2)
+                else:
+                    c = C('sand', 0) if i == 3 else C('sand', 1) if (y - 5) % 5 == 4 else C('cream', 3) if i == 0 else C('cream', 2)
+                im.p(x0 + i, y, c)
     return im
 
 
@@ -228,6 +283,8 @@ def sprites():
         out.append(('duel_fan_%d' % i, stander(i, back=i > 2), (1, 1), False))
     out += [('ter_edge', ter_edge(), (1, 1), False), ('ter_edge_l', ter_edge('l'), (1, 1), False), ('ter_edge_r', ter_edge('r'), (1, 1), False),
             ('ter_steps', ter_steps(), (0, 0), True), ('ter_curb', ter_curb(), (0, 0), True)]
+    out += [('ter_steps_l', ter_steps('l'), (0, 0), True), ('ter_steps_r', ter_steps('r'), (0, 0), True)]
+    out += [('ter_edge_%s%d' % (sd, r), ter_edge_pier(sd, r), (1, 1), False) for sd in 'lr' for r in (0, 1)]      # round 7: piers at the walls' ends and corners
     return out
 
 

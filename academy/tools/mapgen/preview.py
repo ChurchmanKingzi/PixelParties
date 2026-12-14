@@ -65,7 +65,18 @@ def draw(W, g, o, mid, marks=False):
                 im.alpha_composite(g.crop(((d % C) * T, (d // C) * T, (d % C) * T + T, (d // C) * T + T)), (x * T, y * T))
     om = W['ometa']
     objs = M['objs']
-    for n, x, y in [q for q in objs if om[q[0]][6]] + sorted([q for q in objs if not om[q[0]][6]], key=lambda q: q[2]):
+    flat = [q for q in objs if om[q[0]][6]]
+    for n, x, y in flat:
+        m, sp = o.sprite(n)
+        im.paste(sp, (x - m[8], y - m[3] + (m[12] if len(m) > 12 else 0)), sp)
+    for n, x, y in objs:                                   # the cast shadows: on the ground, under everything that stands ([13], sheets.py)
+        m = o.om[n]
+        if len(m) > 13 and m[13]:
+            sx, sy, sw, sh, dx, dy = m[13]
+            o.sprite(n)
+            sp = o.im[m[11]].crop((sx, sy, sx + sw, sy + sh))
+            im.paste(sp, (x - m[8] + dx, y - m[3] + m[12] + dy), sp)
+    for n, x, y in sorted([q for q in objs if not om[q[0]][6]], key=lambda q: q[2]):
         m, sp = o.sprite(n)
         im.paste(sp, (x - m[8], y - m[3] + (m[12] if len(m) > 12 else 0)), sp)      # [12]: rows of shadow below the foot line (sheets.py)
     if marks:

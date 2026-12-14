@@ -225,11 +225,20 @@ class Cv(object):
             if (x, y) in s.sea or (x, y + 1) in s.sea:
                 continue
             st = x in steps
-            for yy, part in ((y, 'rw_top'), (y + 1, 'rw_base')):
+            h = ('m' if x - 1 in steps and x + 1 in steps else 'r' if x - 1 in steps else 'l' if x + 1 in steps else 's') if st else ''
+            open_ = lambda xx: s.inb(xx, y) and (xx, y) not in s.sea and (xx, y + 1) not in s.sea
+            end = '' if st else 'l' if x == x0 and x > 0 and open_(x - 1) else 'r' if x == x1 and x < W - 1 and open_(x + 1) else ''
+            for yy, part, v in ((y, 'rw_top', 't'), (y + 1, 'rw_base', 'b')):
                 s.terr[yy][x] = TI['cobble']
-                s.deco[yy][x] = w4_tiles.at(s.D, 'rw_steps' if st else part, x, yy)
+                # a flight: its own step tiles with a pier either side; a free end of the wall: a pier (w4_tiles, round 7)
+                s.deco[yy][x] = s.D['rws_%s%s' % (h, v)] if st else s.D['rwe_%s%s%d' % (end, v, x % 2)] if end else w4_tiles.at(s.D, part, x, yy)
                 s.block[yy][x] = not st
                 s.lock[yy][x] = True
+            if st:                                         # nothing stands at the head or the foot of a flight,
+                for yy in (y - 1, y + 2, y + 3):           # and nothing beside its foot leans a crown over it
+                    for xx in ((x,) if yy < y else (x - 1, x, x + 1)):
+                        if s.inb(xx, yy):
+                            s.lock[yy][xx] = True
 
     def tile(s, name, x, y):
         if s.inb(x, y):
@@ -776,7 +785,8 @@ def old_lanes(c):
     c.spot('back_lane', 44, 17)
     c.sign(0, 34, 31)
     for x0, y0 in ((44, 18), (31, 28), (50, 29)):                              # short flights where a lane drops
-        c.pave('rw_steps', x0, y0, x0 + 1, y0)
+        c.tile('rws_lo', x0, y0); c.tile('rws_ro', x0 + 1, y0)
+        c.keep(x0 - 1, y0 - 1, x0 + 2, y0 + 1)                                 # (and nothing beside them leans into them)
     for x, y in ((40, 32), (20, 29), (60, 31), (34, 44), (10, 18), (52, 20), (53, 44), (30, 51), (62, 51)):
         c.prop('lamp', x, y)
     # gardens in the gaps of the rows and behind them, trees on the greens
@@ -886,9 +896,9 @@ def terraces(c):
     B(0, 17, 50, 17); B(0, 27, 57, 28); B(0, 38, 57, 38)                        # the three footways
     B(0, 25, 2, 29)
     for x in (17, 30, 47):                                                     # from the upper steps down to the road
-        B(x, 20, x, 26)
+        B(x, 20, x, 26); B(x, 20, x + 1, 21)                                   # (a landing as wide as the flight at its foot)
     for x in (5, 22, 40, 53):                                                  # from the lower steps down to the beach walk
-        B(x, 31, x, 37)
+        B(x, 31, x, 37); B(x, 31, x + (x != 5), 32)                          # (the first flight is one cell wide: a house stands by it)
     c.fill('sand', 0, 39, 69, 52)
     # the top terrace: the tall houses, the sea behind them
     c.seq(15, 2, ('t4_tower', [0]), 1, ('y', 14), ('t4_step', [13, 1, 14]), 1, ('y', 15), ('t4_cube_b', [2]), 2, ('t4_cube_a', [15]), 3, ('y', 14), ('t4_villa', [7]), 1, ('y', 15), ('t4_tower', [3]),
@@ -896,7 +906,7 @@ def terraces(c):
     c.rwall(18, 0, 57, steps=(17, 18, 30, 31, 47, 48))
     c.seq(25, 4, ('t4_cube_c', [6]), 2, ('t4_cube_a', [8]), ('t4_cube_b', [18]), 3, ('t4_villa', [9]), 2, ('t4_cube_a', [19]), 5, ('t4_cube_b', [10]), ('t4_cube_c', [20]), 3, ('t4_cube_a', [21]), 2,
           ('t4_villa', [22]))
-    c.rwall(29, 3, 57, steps=(5, 6, 22, 23, 40, 41, 53, 54))
+    c.rwall(29, 3, 57, steps=(5, 22, 23, 40, 41, 53, 54))
     c.seq(36, 1, ('t4_cube_a', [11]), 2, ('y', 35), ('t4_villa', [23]), 3, ('y', 36), ('t4_cube_a', [12]), ('t4_cube_a', [24]), 6, ('y', 35), ('t4_villa', [25]), 2, ('y', 36), ('t4_cube_a', [26]),
           ('t4_cube_a', [27]), 9, ('y', 35), ('t4_villa', [28]), 2, ('y', 36), ('t4_cube_a', [29]))
     # the belvedere at the end of the top terrace

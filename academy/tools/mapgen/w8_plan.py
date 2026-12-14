@@ -308,19 +308,27 @@ def terraces(M, SM, keep=()):
     for secs, flights in WALLS:
         st = set(x for a, b in flights for x in range(a, b + 1))
         cells = [(x, wy) for wy, a, b in secs for x in range(a, b + 1)]
+        # round 7: a free end of the wall is a pier (it used to run out in a slanted cut, one cell beyond the wall), and where
+        # the wall steps a row, the section nearer the eye ends in a taller pier that closes the other one too
+        pier = {}
+        (wy0, a0, _), (wy1, _, b1) = secs[0], secs[-1]
+        if inz(a0 - 1, wy0) or a0 - 1 >= 41:
+            pier[(a0, wy0)] = 'ter_edge_l0'
+        if b1 + 1 < M['w'] - 1:
+            pier[(b1, wy1)] = 'ter_edge_r0'
+        for (ya, _, ba), (yb, ab, _) in zip(secs, secs[1:]):
+            if ya > yb:
+                pier[(ba, ya)] = 'ter_edge_r1'
+            elif yb > ya:
+                pier[(ab, yb)] = 'ter_edge_l1'
         for x, wy in cells:
             walls.add((x, wy))
             if x in st:
-                Z.objs.insert(0, ('ter_steps', x * T + 8, wy * T + T + 1))
+                Z.objs.insert(0, ('ter_steps' + ('' if x - 1 in st and x + 1 in st else '_r' if x - 1 in st else '_l'), x * T + 8, wy * T + T + 1))
                 stairs.add((x, wy))
-                Z.pave([(x, wy), (x, wy + 1)], 'plaza')
+                Z.pave([(x, wy - 1), (x, wy), (x, wy + 1), (x, wy + 2)], 'plaza')      # a paved landing at the head and at the foot
             else:
-                Z.put('ter_edge', x, wy)
-        (wy0, a0, _), (wy1, _, b1) = secs[0], secs[-1]
-        if inz(a0 - 1, wy0) or a0 - 1 >= 41:
-            Z.put('ter_edge_l', a0 - 1, wy0)
-        if b1 + 1 < M['w'] - 1:
-            Z.put('ter_edge_r', b1 + 1, wy1)
+                Z.put(pier.get((x, wy), 'ter_edge'), x, wy)
     # the paved way down the middle: from the court by the middle flights to the lowest terrace
     Z.pave([(x, y) for x in range(55, 60) for y in range(49, 51)] + [(x, y) for x in range(50, 54) for y in range(52, 55)] + [(x, 51) for x in range(50, 60)], 'plaza')
     n = 0

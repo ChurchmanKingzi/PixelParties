@@ -79,8 +79,11 @@ def _ensign(u, v):
     return ('red', 2.0)
 
 
+RIM_FLAG = (14, 8, 1.3, 5)                                    # the pennants on the arena's rim: width, height, amplitude, sag
+
+
 def _rim(col):
-    return lambda u, v: (col, 2 if v < 3 else 1) if v < 6 - u // 3 else None
+    return lambda u, v: (col, 3 if v < 3 else 2) if v < 8 - u // 3 else None      # round 7: 14 x 8 in a dark line (was 10 x 6 without one: a speck on the white rim)
 
 
 def _wipe(im, x0, y0, x1, y1):
@@ -121,7 +124,7 @@ def sprites():
     out += [('ship_flagstaff', p, (0, 0), False), ('ship_flagstaff~f', st, (0, 0), False)]
     anim['ship_flagstaff'] = [['flag', 'ship_flagstaff~f', 8, 7 - A, fw, fh, FRAMES]]
     for col in ARENA_COLS:
-        st, fw, fh, A = strip(10, 6, _rim(col), 1.0, 0.8, sag=4, outline=False)
+        st, fw, fh, A = strip(RIM_FLAG[0], RIM_FLAG[1], _rim(col), RIM_FLAG[2], 0.42, sag=RIM_FLAG[3])
         out.append(('arena~' + col, st, (0, 0), False))
     return out, anim
 
@@ -147,8 +150,9 @@ def arena_flags(crop):
             break
     if not best:
         return []
-    A = 2                                                     # strip(..., amp 1.0): rows of air
-    fw, fh = 12, 6 + 2 * A + 2
+    w_, h_, amp, sag = RIM_FLAG
+    A = int(math.ceil(amp)) + 1                               # as strip() lays its frames out
+    fw, fh = w_ + 2, h_ + 2 * A + w_ // sag
     return [['flag', 'arena~' + ARENA_COLS[i % 4], x + best[0], y + best[1] - 16 - A, fw, fh, FRAMES] for i, (x, y) in enumerate(pts)]
 
 
@@ -282,12 +286,12 @@ HANG = (   # indoors: sprite, ramps of the cloth, its box in the sprite (x0, y0,
 INDOOR_SLOW = 2                                               # a draught, not a wind: two steps of the outdoor beat to a picture (three pictures a second)
 
 
-def stand_cloth(col, w=9, h=18):
+def stand_cloth(col, w=11, h=18):
     """The cloth of a flag on a stand indoors, as it hangs: w x h in its colour, a white band across it. -> {(u, v): (ramp, tone)}"""
     return {(u, v): (('white', 2.6) if v in (6, 7, 8) else (col, 2.0)) for v in range(h) for u in range(w)}
 
 
-def drape(cloth, amp=2.2, k=0.42):
+def drape(cloth, amp=3.0, k=0.42):
     """FRAMES pictures of a flag that hangs down its staff indoors (round 6: it hung as a narrow strip whose outline twitched).
     The cloth falls wide, its outer corner hanging lowest, and ONE fold runs down it from the top to the hem: where the
     fold passes, the free edge swings out and in by `amp` pixels, and a band of light with a band of shade behind it
@@ -359,10 +363,10 @@ FAN = ('red', 'thatch', 'teal')                               # the colours of t
 
 
 def fan_strip(col):
-    """A flag on a stick in the crowd (round 6: 9 x 6 of cloth in a dark line, so that it stands out against the ranks - it
-    was 5 x 3 without one, and 120 of them were a flicker): white along the top, the colour below, a wave of a good pixel
-    running out along it. -> (Img, fw, fh, rows of air)"""
-    return strip(9, 6, lambda u, v: ('white', 3.0) if v < 2 else (col, 3.0 - (v - 2) * 0.5), 1.2, 0.8)
+    """A flag on a stick in the crowd. Round 7: 12 x 8 of cloth in a dark line - two plain bands, white over the colour,
+    nothing else on it -, one slow wave running out along it (it was 9 x 6 with a shaded lower band, and at the
+    size of the ranks' heads read as a speck). -> (Img, fw, fh, rows of air)"""
+    return strip(12, 8, lambda u, v: ('white', 3.0) if v < 3 else (col, 3.0 if v < 6 else 2.0), 1.5, 0.42)
 
 
 def fan_sticks(crop):
@@ -408,49 +412,70 @@ def waved(crop, pts, upright, k=0.55):
                 n = RAMP[q[0]][max(0, min(len(RAMP[q[0]]) - 1, q[1] + d))]
                 return (n[0], n[1], n[2] ^ m, 255)
         return c
-    x0, y0 = min(p[0] for p in pts) - 1, min(p[1] for p in pts) - 1
+    # round 7: the cloth's far edge really moves. Along the wave's direction every line of the cloth (a column where it lies
+    # upright, a row where it lies sideways) is held at its near end and stretched at the far one by 0 to LIFT pixels, as
+    # the crest passes - the hem runs out and back in a travelling wave of LIFT pixels, where it used to stand still but
+    # for one pixel. The cloth is only ever stretched beyond its still outline, never drawn in, so the still picture under
+    # the frames never shows. The band of light and shade travels with the crest as before.
+    LIFT = 3
+    x0, y0 = min(p[0] for p in pts) - 1 - (0 if upright else LIFT), min(p[1] for p in pts) - 1 - (LIFT if upright else 0)
     fw, fh = max(p[0] for p in pts) - x0 + 2, max(p[1] for p in pts) - y0 + 2
+    lines = {}                                                # line -> its pixels' positions across the wave, near end last
+    for (x, y) in pts:
+        lines.setdefault(x if upright else y, []).append(y if upright else x)
     out = Img(fw * FRAMES, fh)
     for f in range(FRAMES):
         ph = 2 * math.pi * f / FRAMES
-        wave = lambda x, y: math.sin((x if upright else y) * k - ph)
-        for (x, y) in pts:
-            s_ = wave(x, y)
-            out.p(f * fw + x - x0, y - y0, tone(px[x, y], 1 if s_ > 0.45 else -1 if s_ < -0.6 else 0))
-        for (x, y) in pts:                                    # the crest: the far edge one pixel out (up, or to the left)
-            q = (x, y - 1) if upright else (x - 1, y)
-            if q not in S_ and wave(x, y) > 0.8 and 0 <= q[0] - x0 < fw and 0 <= q[1] - y0 < fh:
-                out.p(f * fw + q[0] - x0, q[1] - y0, tone(px[x, y], 1))
+        for a_, vs in lines.items():
+            far, near = min(vs), max(vs)
+            n_ = near - far + 1
+            s_ = math.sin(a_ * k - ph)
+            d = int(round(LIFT * (0.5 + 0.5 * s_))) if n_ >= 4 else 0
+            have = set(vs)
+            for t in range(far - d, near + 1):                # target position; its source in the still cloth
+                src = far + int((t - (far - d)) * n_ / float(n_ + d))
+                while src not in have and src < near:
+                    src += 1
+                sx, sy = (a_, src) if upright else (src, a_)
+                tx, ty = (a_, t) if upright else (t, a_)
+                out.p(f * fw + tx - x0, ty - y0, tone(px[sx, sy], 1 if s_ > 0.45 else -1 if s_ < -0.6 else 0))
     out.px = out.im.load()
     return out, fw, fh, x0, y0
 
 
-def ola(crop, people, x0, y0, w, h, n=6):
-    """A stretch of the crowd doing the wave: n pictures of the box (x0, y0, w, h) of crop; in each, the spectators of one
-    band across it have thrown up their arms (two pixels of their own skin either side of the head) and stand a pixel
-    taller, the band moving on from left to right. people: [(x, y)] the middle of each head's top row, in crop.
-    map-anim.js shows the pictures now and then (kind 'ola'); between two waves the still picture stands."""
+def ola(crop, people, x0, y0, w, h, n=8):
+    """A stretch of the crowd doing the wave: n pictures of the box (x0, y0, w, h) of crop. Round 7: it could not be seen
+    (two pixels of skin by a head, for half a second). Now a band a sixth of the box wide runs through it from left to
+    right, and everybody in it is ON HIS FEET: the whole figure stands up to three pixels higher, highest in the middle of
+    the band, both arms thrown up above the head. people: [(x, y)] the middle of each head's top row, in crop.
+    map-anim.js shows the pictures every few seconds (kind 'ola'); between two waves the still picture stands."""
     px = crop.load()
     out = Img(w * n, h)
     out.im.paste(crop.crop((x0, y0, x0 + w, y0 + h)), (0, 0))
     for f in range(1, n):
         out.im.paste(out.im.crop((0, 0, w, h)), (f * w, 0))
     out.px = out.im.load()
+    band = w / float(n) * 1.3
+    mine = sorted((p for p in people if x0 + 4 <= p[0] < x0 + w - 4 and y0 + 5 <= p[1] < y0 + h - 6), key=lambda p: p[1])
     for f in range(n):
-        for (x, y) in people:
-            if not (x0 + 3 <= x < x0 + w - 3 and y0 + 3 <= y < y0 + h - 3):
+        xc = x0 + (f + 0.5) * w / float(n)
+        for (x, y) in mine:                                   # back rows first: who stands in front covers who stands behind
+            if abs(x - xc) >= band or not px[x, y + 1][3]:
                 continue
-            if int((x - x0) * n / float(w)) != f:
+            up = int(round(3 * math.cos((x - xc) / band * math.pi / 2)))
+            if up < 1:
                 continue
-            skin, hair = px[x, y + 1], px[x, y]
-            if not skin[3]:
-                continue
-            for dx in (-2, 2):
-                for dy in (-2, -1, 0):
-                    out.px[f * w + x - x0 + dx, y - y0 + dy] = skin
-            for dx in (-1, 0, 1):                             # the head a pixel higher: he is on his feet
-                if px[x + dx, y][3] and px[x + dx, y - 1][3]:
-                    out.px[f * w + x - x0 + dx, y - y0 - 1] = px[x + dx, y]
+            for dy in range(-1, 6):                           # the figure (head, shoulders, lap) that much higher
+                for dx in (-2, -1, 0, 1, 2):
+                    c = px[x + dx, y + dy]
+                    if c[3]:
+                        out.px[f * w + x - x0 + dx, y - y0 + dy - up] = c
+            if up >= 2:                                       # the arms up, in his own skin
+                skin = px[x, y + 1]
+                for dx in (-2, 2):
+                    for dy in (-3, -2, -1):
+                        if 0 <= y - y0 + dy - up < h:
+                            out.px[f * w + x - x0 + dx, y - y0 + dy - up] = skin
     return out
 
 

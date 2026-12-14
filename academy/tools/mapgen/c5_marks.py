@@ -226,7 +226,7 @@ FAN_AT = (67, 33)                                             # where they meet,
 
 
 def _card(g, px_, py_, deg, ln=23, wd=10, face=4):
-    """One card of the fan, its back to the viewer: a dark edge, a frame, a lozenge in the middle."""
+    """One card of the fan, its back to the viewer: a dark edge round a plain face."""
     a = math.radians(deg)
     ux, uy = math.sin(a), -math.cos(a)                        # along the card, away from the hand
     vx, vy = math.cos(a), math.sin(a)                         # across it
@@ -235,9 +235,8 @@ def _card(g, px_, py_, deg, ln=23, wd=10, face=4):
     h = wd / 2.0
     _POLY(g, [at(1, -h), at(ln, -h), at(ln, h), at(1, h)], 0)
     _POLY(g, [at(2, -h + 1), at(ln - 1, -h + 1), at(ln - 1, h - 1), at(2, h - 1)], face)
-    _POLY(g, [at(2, -h + 1), at(ln - 1, -h + 1), at(ln - 1, -h + 2.2), at(2, -h + 2.2)], 5, only=(4,))   # the light along its left edge
-    m = ln - 7.5
-    _POLY(g, [at(m - 3.5, 0), at(m, 2.5), at(m + 3.5, 0), at(m, -2.5)], 2, only=(3, 4, 5))
+    # round 7: nothing inside a card - the light edge and the lozenge made a tangle of short lines in the fan at this size.
+    # Four plain faces between clean dark edges, every other one a step darker.
 
 
 def statue_chuck():
@@ -456,9 +455,9 @@ def y_m(x):
 # nine cells wide and stands on five rows (c5_plan.FOUNT_CELLS), the founder is three times his walking figure.
 FOUNT = dict(W=176, H=192, cx=72, base=186, n=9,
              es=(72, 151, 72, 31), step=4,                               # the step the basin stands on
-             e0=(72, 138, 67, 29), e1=(72, 138, 60, 24), wall0=13,       # lower basin: rim outside / inside, height of its wall
+             e0=(72, 138, 67, 29), e1=(72, 138, 57, 22), wall0=13,       # lower basin: rim outside / inside, height of its wall (round 7: a broader rim)
              e2=(72, 118, 40, 16), e3=(72, 118, 34, 12), wall2=16,       # the second basin on its drum
-             e4=(72, 101, 18, 7), wall4=17,                              # the plinth
+             e4=(72, 95, 21, 8), wall4=23, e4s=(72, 95, 17, 7),          # the plinth: its foot course (what the water rings run round) and height; its shaft (round 7: taller, in three parts)
              spouts=tuple(math.radians(a) for a in (22, 56, 90, 124, 158)))   # five spouts round the front of the drum (0 = east, 90 = towards the viewer)
 
 
@@ -518,32 +517,64 @@ def fountain():
                 im.p(sx + i, sy + j, BRONZE[1 if abs(i) == 3 or j == 0 else 4 if i < 0 and j < 3 else 3 if j < 4 else 2])
         im.p(sx - 1, sy + 2, BRONZE[0]); im.p(sx + 1, sy + 2, BRONZE[0])
         im.p(sx, sy + 4, BRONZE[0]); im.p(sx - 1, sy + 5, BRONZE[0]); im.p(sx, sy + 5, BRONZE[0]); im.p(sx + 1, sy + 5, BRONZE[0])
-    # the plinth with its plaque
-    x4, y4, rx4, ry4 = F['e4']
+    # the plinth with its plaque. Round 7: taller and in three parts - a foot course, the shaft, a cornice -, with a framed
+    # inscription tablet, so that basin, plinth and figure read as ONE monument (the figure stood on a stub and looked set
+    # down on the fountain rather than part of it).
+    x4, y4, rx4, ry4 = F['e4s']
     h4 = F['wall4']
-    wall(im, x4, y4, rx4, ry4, h4, 'plaza', 1.0, 3.3, lambda x, y, dx, k: (0.5 if k < 3 else -0.8 if k == 3 or k == h4 - 4 else 0.3 if k > h4 - 4 else 0) + speck(x, y, 7, 0.3))
-    ell(im, x4, y4, rx4 + 1, ry4 + 1, lambda x, y, dx, dy: tn('plaza', 3.0 + 0.4 * lit(dx), x, y))
-    for j in range(8):
-        for i in range(-8, 9):
-            im.p(x4 + i, y4 + ry4 + 6 + j, BRONZE[0 if j in (0, 7) or abs(i) == 8 else (4 if j in (2, 4) and abs(i) < 6 else 5 if j == 5 and abs(i) < 3 else 2)])
+    xb_, yb_, rxb, ryb = F['e4']
+    wall(im, xb_, y4 + h4 - 5, rxb, ryb, 5, 'cobble', 1.2, 3.2, lambda x, y, dx, k: (0.4 if k == 0 else -0.6 if k == 4 else 0) + speck(x, y, 6, 0.3))
+    ell(im, xb_, y4 + h4 - 5, rxb, ryb, lambda x, y, dx, dy: tn('plaza', 2.6 + 0.5 * lit(dx) - (0.9 if dx * dx + dy * dy > 0.86 else 0), x, y))
+    wall(im, x4, y4, rx4, ry4, h4 - 5, 'plaza', 1.0, 3.3, lambda x, y, dx, k: (-1.0 if k in (3, 4) else (-0.7 if abs(abs(dx) - 0.82) < 0.05 and 6 < k < h4 - 8 else 0)) + speck(x, y, 7, 0.3))
+    wall(im, x4, y4, rx4 + 2, ry4 + 1, 3, 'plaza', 1.6, 3.6, lambda x, y, dx, k: 0.4 if k == 0 else -0.5 if k == 2 else 0)      # the cornice
+    ell(im, x4, y4, rx4 + 2, ry4 + 1, lambda x, y, dx, dy: tn('plaza', 3.0 + 0.4 * lit(dx) - (0.8 if dx * dx + dy * dy > 0.88 else 0), x, y))
+    py0 = y4 + ry4 + 6
+    for j in range(10):                                       # the tablet: a bronze frame, three lines of lettering
+        for i in range(-10, 11):
+            fr = j in (0, 9) or abs(i) == 10
+            txt = (j == 2 and abs(i) < 7) or (j == 4 and abs(i) < 8) or (j == 6 and abs(i) < 5)
+            im.p(x4 + i, py0 + j, BRONZE[0] if fr else BRONZE[4] if j == 1 or abs(i) == 9 and j < 8 else BRONZE[5] if txt else BRONZE[2])
     st = statue_chuck()                                       # the fan of cards is part of the figure: in his raised hand
-    # his shadow, thrown the way the basin throws its own (to the right and a little down the screen), lying across the
-    # water and the rims of the two basins; dithered: every other pixel goes two steps down its ramp
+    # His cast shadow (round 7; it was a faint darkening of the water only, and nobody saw it): thrown the way every other
+    # shadow of the hour falls (m3.LIGHT), down the monument's levels - the plinth's top, the upper basin, the lower basin and
+    # its rim, the step, the paving - and dithered like the basin's own shade on the paving. On water it is the sea's dark
+    # tone, on stone the shadows' dark. Where a level is hidden behind a part standing in front of it, nothing is drawn.
+    import m3 as _m3
+    lx, ly = min(_m3.LIGHT[0], 0.55), _m3.LIGHT[1]            # (the evening's long shadow would leave the picture: held shorter)
     ox, oy, feet = x4 - ST_AX, y4 + 4 - st.h, st.h - 1
-    ramp_of = dict((tuple(c), (k, i)) for k in RAMP for i, c in enumerate(RAMP[k]))
+    GY = F['es'][1] + F['step']                               # screen row of the ground under the monument's middle
+    gy = GY + (oy + feet - y4)                                # ... and under his feet
+    zp = GY - y4
+    def inside(e, x, y, grow=0):
+        return ((x + 0.5 - e[0]) / (e[2] + grow)) ** 2 + ((y + 0.5 - e[1]) / (e[3] + grow)) ** 2 <= 1
+    def drum(e, h, x, y):                                     # the silhouette of a drum: its top and its front
+        dx = (x + 0.5 - e[0]) / e[2]
+        return abs(dx) < 1 and e[1] - e[3] * math.sqrt(1 - dx * dx) <= y <= e[1] + e[3] * math.sqrt(1 - dx * dx) + h
+    top4 = (x4, y4, rx4 + 2, ry4 + 1)
+    levels = [(zp, top4, ()), (GY - F['e2'][1], F['e2'], ((top4, h4),)), (GY - F['e0'][1], F['e0'], ((top4, h4), (F['e2'], F['wall2']))),
+              (F['step'], F['es'], ((top4, h4), (F['e2'], F['wall2']), (F['e0'], F['wall0']))), (0, None, ())]
+    sea = set(tuple(c) for c in RAMP['sea'])
     lies = set()
     for py in range(st.h):
         for px in range(st.w):
-            if st.get(px, py)[3]:
-                hh = feet - py
-                lies.add((ox + px + int(round(0.45 * hh)), oy + feet + F['wall4'] - 3 + int(round(0.2 * hh))))   # on the water round the plinth's foot, not on the plinth's top
-    for X, Y in lies:
+            if not st.get(px, py)[3]:
+                continue
+            Z = zp + feet - py
+            for zl, e, front in levels:
+                X, Y = int(round(ox + px + lx * (Z - zl))), int(round(gy + ly * (Z - zl) - zl))
+                if e is None or inside(e, X, Y):
+                    if not any(drum(fe, fh, X, Y) for fe, fh in front):
+                        lies.add((X, Y, zl))
+                    break
+    for X, Y, zl in lies:
         if (X + Y) % 2 or not (0 <= X < F['W'] and 0 <= Y < F['H']):
             continue
         cur = im.get(X, Y)
-        if tuple(cur[:3]) in ramp_of and cur[3] and tuple(cur[:3]) != tuple(RAMP['dark'][1]):
-            k, i = ramp_of[tuple(cur[:3])]
-            im.p(X, Y, RAMP[k][max(0, i - 2)])
+        if zl == 0:
+            if not cur[3]:
+                im.p(X, Y, RAMP['dark'][1])
+        elif cur[3]:
+            im.p(X, Y, RAMP['sea'][0] if tuple(cur[:3]) in sea else RAMP['dark'][1])
     im.paste(st, ox, oy)
     return im
 
@@ -586,9 +617,8 @@ def fountain_slices():
     for i in range(F['n']):
         xa = i * 16
         xb = F['W'] if i == F['n'] - 1 else xa + 16
-        ys = [y for y in range(F['H']) for x in range(xa, min(xb, xa + 16)) if im.get(x, y)[3] and tuple(im.get(x, y)[:3]) != shade]
-        top, bot = min(ys), max(ys)
-        bot_all = max(y for y in range(F['H']) for x in range(xa, xb) if im.get(x, y)[3])
+        ys = [y for y in range(F['H']) for x in range(xa, xb) if im.get(x, y)[3]]
+        top, bot_all = min(ys), max(ys)                       # all of the slice, the shade on the paving too (the founder's shadow can lie behind the basin)
         s = Img(xb - xa, bot_all - top + 1)
         s.im.paste(im.im.crop((xa, top, xb, bot_all + 1)), (0, 0))
         s.px = s.im.load()
