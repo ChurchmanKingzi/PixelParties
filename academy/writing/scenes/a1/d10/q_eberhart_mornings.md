@@ -1,0 +1,129 @@
+---
+id: q_eberhart_mornings
+title: The Regimen III – Sechs Morgen mit Gewichten
+day: 10-110
+time: "05:00"
+block: Morgengrauen / Gymnasium
+strand: side
+duty: skippable
+thread: quest-eberhart
+covers: [q_eberhart_m1, q_eberhart_m2, q_eberhart_m3, q_eberhart_m4, q_eberhart_m5, q_eberhart_m6]
+status: neu
+---
+
+# The Regimen III – Sechs Morgen mit Gewichten
+
+## Kurzfassung
+Um Punkt fünf schließt Eberhart die Halle auf (Schlüssel an einer Schnur), macht eine Lichtreihe an, legt die Matte rechtwinklig zu den Dielen. Zehn Minuten Mischen unter seinen Augen, dann ein Trainings-Duell, in dem er in jeder Action Phase eine Zusatz-Action hat. Jeden Morgen ein anderes Ziel mit eigener Begründung; danach schreibt er ein Wort mit Bleistift auf das Blatt. Um sechs kommt das Battle Team, er gibt den Schlüssel ab, verbeugt sich vor der leeren Matte und geht zur See.
+
+## Festgelegt
+- Die Duelle (eigene Züge; `foe.extraAction`, gemessen und begründet im Kopf von 71-q-eberhart.js, OPEN O-194):
+  - I STAND: er beginnt, Rowan steht fünf Züge („Do not try to win. Try to be standing.“; Sieg: „You did not stand. You won.“). Löst `eberhart_shuffle_owed` ein („the ten minutes you owe me“).
+  - II FINISH: Sieg bis zum achten Zug. Wahl „Watch his hands this time, not only the board.“ → `q_eberhart_watch`; danach sieht Rowan, dass seine zweite Action immer auf Toras geht (`q_eberhart_watched`).
+  - III OTHER HANDS: Decktausch: Rowan spielt Iron Parade, Eberhart Rowans Deck mit Zusatz-Action; vier Züge stehen („Learn the price.“ – was Equipment kostet; Brücke zum Skill „On the Beat“).
+  - IV SECOND: Sieg bis zum achten Zug, er beginnt; zweite Gelegenheit für „Watch his hands“.
+  - V TEMPO: Sieg bis zum siebten Zug (so ein Blatt schrieb Delgado ihm in Woche 1, `eberhart_x_harder_regimen`).
+  - VI EVERYTHING: Sieg bis zum sechsten Zug, er beginnt („It is meant to be too heavy.“).
+- Ergebnisse brechen die Serie nie; auf dem Blatt stehen STOOD, WON, IN TIME, LATE oder FELL (Var `q_eberhart_r1…6`). Nur ein verpasster Morgen bricht sie.
+- Zuneigung +1 je Morgennummer (einmal, auch über Neustarts hinweg). Fakt `eberhart_x_shuffle_drill`, `eberhart_x_second_action`.
+- Liegt ein Ruhetag dazwischen, sagt er den Wochentag an („Until then the sheet says rest. Rest is not a missed morning.“), sonst „Tomorrow at five.“ Danach steht Rowan um 06:05 vor der Halle (campus_sw).
+
+## Ton
+Ritual und Wiederholung mit kleinen Verschiebungen; Eberhart spricht über Gewicht, nicht über Gewinnen. Trockene Pointen, keine Wärme in Worten, aber in Gesten (der Mundwinkel, die Verbeugung vor der Matte).
+
+## Offene Fäden
+- Morgen VII, der Kampf ohne Gewichte (q_eberhart_bout).
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus dem Code
+
+**Code-Szenen** (6, zusammen ~1785 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_eberhart_m1` — 71-q-eberhart.js:318 · ~388 Wörter
+- `q_eberhart_m2` — 71-q-eberhart.js:360 · ~284 Wörter
+- `q_eberhart_m3` — 71-q-eberhart.js:396 · ~321 Wörter
+- `q_eberhart_m4` — 71-q-eberhart.js:429 · ~266 Wörter
+- `q_eberhart_m5` — 71-q-eberhart.js:466 · ~295 Wörter
+- `q_eberhart_m6` — 71-q-eberhart.js:504 · ~231 Wörter
+
+**Auslöser:**
+- aufgerufen von `q_eberhart_arrive` in `q_eberhart_dawn` (Tag 10–110, „The Regimen II – Halb fünf“)
+
+**Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `q_eberhart_miss_told` ← (Motor/Hülle oder nie gesetzt)
+
+**Entscheidungen des Spielers:**
+- `q_eberhart_m1` Auswahl
+  - „"And if I win anyway?"“
+  - „"Five turns. Fine."“
+  - „Square your deck to the edge of the mat.“
+- `q_eberhart_m2` Auswahl
+  - „Watch his hands this time, not only the board.“ → +q_eberhart_watch
+  - „"What if I'm not done by the eighth?"“
+  - „"Finishing I can do."“
+- `q_eberhart_m3` Auswahl
+  - „Hand him your deck.“
+  - „"You'll be gentle with it?"“
+  - „"Why do I get the weapons?"“ → Affection eberhart +1 (Asked why the weapons)
+- `q_eberhart_m4` Auswahl
+  - „Watch his hands this time, not only the board.“ (nur wenn !(s.flags || {})[k]) → +q_eberhart_watch
+  - „"So nothing new, just harder."“
+  - „Nod.“
+- `q_eberhart_m5` Auswahl
+  - „"Can I ask you something first?"“
+  - „Start shuffling before he says to.“ → Rowan erfährt eberhart_like_5 („Anyone who trains seriously at anything“); Affection eberhart +1 (Began without being told)
+  - „"Ten minutes. I know."“
+- `q_eberhart_m5` Auswahl
+  - „"Is that why you wrote me one?"“
+  - „"Were you angry?"“
+  - „Say nothing.“
+- `q_eberhart_m6` Auswahl
+  - „"Then why do it?"“
+  - „"Write it badly, then."“
+  - „Roll your shoulders and sit down.“
+
+**Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
+- Rowan erfährt eberhart_like_1 („Training partners who arrive on time and do not chatter“) — wenn RESETS(s) === 0 (`q_eberhart_m1`)
+- +talk_eberhart_shuffled — wenn f.every(g => g(s)) (`q_eberhart_m1`)
+- Rowan erfährt eberhart_x_shuffle_drill („He drills his shuffle for ten minutes every day: ten riffles, a cut, ten riffles.“) (`q_eberhart_m1`)
+- set q_eberhart_r1 (`q_eberhart_m1`)
+- time_set  (`q_eberhart_m1`)
+- set q_eberhart_k (`q_eberhart_m1`)
+- Affection eberhart +1 (Came at five) — wenn !(s.flags || {})[k] (`q_eberhart_m1`)
+- +q_eberhart_a1 (`q_eberhart_m1`)
+- set q_eberhart_r2 (`q_eberhart_m2`)
+- time_set  (`q_eberhart_m2`)
+- Rowan erfährt eberhart_x_second_action („With an extra Action, his first goes where the board needs it and the second goes on Tora…“) — wenn f.every(g => g(s)) (`q_eberhart_m2`)
+- +q_eberhart_watched — wenn !!(s.flags || {})[k] (`q_eberhart_m2`)
+- set q_eberhart_k (`q_eberhart_m2`)
+- Affection eberhart +1 (Came at five) — wenn !(s.flags || {})[k] (`q_eberhart_m2`)
+- +q_eberhart_a2 (`q_eberhart_m2`)
+- set q_eberhart_r3 (`q_eberhart_m3`)
+- time_set  (`q_eberhart_m3`)
+- set q_eberhart_k (`q_eberhart_m3`)
+- Affection eberhart +1 (Came at five) — wenn !(s.flags || {})[k] (`q_eberhart_m3`)
+- +q_eberhart_a3 (`q_eberhart_m3`)
+- set q_eberhart_r4 (`q_eberhart_m4`)
+- time_set  (`q_eberhart_m4`)
+- Rowan erfährt eberhart_x_second_action („With an extra Action, his first goes where the board needs it and the second goes on Tora…“) — wenn f.every(g => g(s)) (`q_eberhart_m4`)
+- +q_eberhart_watched — wenn !!(s.flags || {})[k] (`q_eberhart_m4`)
+- set q_eberhart_k (`q_eberhart_m4`)
+- Affection eberhart +1 (Came at five) — wenn !(s.flags || {})[k] (`q_eberhart_m4`)
+- +q_eberhart_a4 (`q_eberhart_m4`)
+- set q_eberhart_r5 (`q_eberhart_m5`)
+- time_set  (`q_eberhart_m5`)
+- Rowan erfährt eberhart_x_harder_regimen („Coach Delgado gave him a harder regimen without his asking; he does it, and now rises at …“) (`q_eberhart_m5`)
+- set q_eberhart_k (`q_eberhart_m5`)
+- Affection eberhart +1 (Came at five) — wenn !(s.flags || {})[k] (`q_eberhart_m5`)
+- +q_eberhart_a5 (`q_eberhart_m5`)
+- set q_eberhart_r6 (`q_eberhart_m6`)
+- time_set  (`q_eberhart_m6`)
+- set q_eberhart_k (`q_eberhart_m6`)
+- Affection eberhart +1 (Came at five) — wenn !(s.flags || {})[k] (`q_eberhart_m6`)
+- +q_eberhart_a6 (`q_eberhart_m6`)
+
+**Figuren (Anzahl Redezeilen):** eberhart (71)
+
+**Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- `talk_eberhart_shuffled` → Logik in 71-q-eberhart.js
+- `q_eberhart_watched` → `q_eberhart_bout` (Tag 17–115, „The Regimen IV – Der Kampf“)
+<!-- GEN:END -->

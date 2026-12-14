@@ -124,6 +124,12 @@ Keine eigenen Szenen (Daten/Helfer).
 
 Szenen (9): `ding_s_karaoke` `ding_s_tin` `ding_s_shield` `ding_s_mail` `ding_caught` `ding_lone` `ding_wait_sofa` `ding_wait_window` `ding_anni`
 
+## `71-q-eberhart-plan.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Eberharts Trainingsplan an der Wand der Gymnasium-Halle (Quest „The Regimen“, 71-q-eberhart.js; QUESTS.md › Eberhart, [NEU]). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Sein Plan hing schon immer dort (Karte „The Gymnasium“,
+
+Szenen (1): `regimen_wall`
+
 ## `71-q-inya-hutch.js`
 
 ═════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Kiste, Stall, Kräuter, Wildkaninchen und Mamas Bettwäsche-Runde (Quest „Under the Bunk“, 71-q-inya.js; QUESTS.md › Inya, [NEU]). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Wildkaninchen grasen schon immer in der
