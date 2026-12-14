@@ -76,7 +76,7 @@ kind: freetime
 
 **Bibel-Tagesplan** (`cast.CAST.magnus.schedule`): weekday: Morning lecture_hall, Midday classroom, Afternoon trial_dome, Evening spectral_terrace, Night spectral_suite · weekend: Morning spectral_suite, Midday duel_terraces, Afternoon trial_dome, Evening spectral_terrace, Night spectral_suite
 
-**Plätze im Spiel** (`STORY.talkAt`, 5): `spectral_lobby` (g4_27), `quad` (g4_28), `quad` (g4_29), `quad` (g4_30), `card_shop` (g4_31)
+**Plätze im Spiel** (`STORY.talkAt`, 7): `spectral_lobby` (g4_27), `quad` (g4_28), `quad` (g4_29), `quad` (g4_30), `card_shop` (g4_31), `commons_shore` (sd2_ev), `main_gate` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js magnus --day N`.
 

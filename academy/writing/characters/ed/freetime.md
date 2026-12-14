@@ -102,7 +102,7 @@ Vorratszeilen:
 
 **Bibel-Tagesplan** (`cast.CAST.ed.schedule`): weekday: Morning lecture_hall, Midday classroom, Afternoon jungle_trail, Evening commons_kitchen, Night commons_room · weekend: Morning waterfall, Midday cliff_path, Afternoon tide_pools, Evening bonfire_pit, Night commons_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 14): `beach_cove` (g2_ed_post), `commons_beach` (g2_ed_eve), `quad` (g2_ed_fair), `bonfire_pit` (g2_ed_bonf), `main_street` (g2_ed_town), `night_market` (g2_ed_market), `beach_cove` (g2_ed_beach), `beach_cove` (g2_ed_rocks), `w_point_wreck` (q_ed_bell), `w_flow_edge` (q_ed_warm), `sea_cave` (q_ed_organ), `w_stacks_view` (q_ed_stacks), `commons_beach` (q_ed_bunk), `commons_beach` (q_ed_still)
+**Plätze im Spiel** (`STORY.talkAt`, 16): `beach_cove` (g2_ed_post), `commons_beach` (g2_ed_eve), `quad` (g2_ed_fair), `bonfire_pit` (g2_ed_bonf), `main_street` (g2_ed_town), `night_market` (g2_ed_market), `beach_cove` (g2_ed_beach), `beach_cove` (g2_ed_rocks), `w_point_wreck` (q_ed_bell), `w_flow_edge` (q_ed_warm), `sea_cave` (q_ed_organ), `w_stacks_view` (q_ed_stacks), `commons_beach` (q_ed_bunk), `commons_beach` (q_ed_still), `bonfire_pit` (sd2_ev), `commons_kitchen` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js ed --day N`.
 

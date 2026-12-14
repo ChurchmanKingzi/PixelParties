@@ -317,7 +317,8 @@ function DW_VERDICT(s, id) {
   if (c.never) return "never";
   if (c.dayOff && m >= c.dayOff[0] && m < c.dayOff[1]) return "day";
   if (!c.nightOwl && (m >= 1350 || m < 420)) return "night";
-  if (!c.town && s.day >= 3 && DW_WD(s) < 5 && s.day !== 19 && m >= 540 && m < 750) return "class";
+  // Werktage mit Tagesablauf (46c-weekday.js: ab 08:30 bis zum Absetzen nach der letzten Stunde); übrige Werktage wie bisher 09:00–12:30
+  if (!c.town && ((STORY.weekday && STORY.weekday.plan(s)) ? STORY.weekday.noDuel(s) : (s.day >= 3 && DW_WD(s) < 5 && s.day !== 19 && m >= 540 && m < 750))) return "class";
   if (s.day === 1 && m >= 1080 && !f.supper_done) return "supper";
   if ((s.day === 19 || s.day === 20) && m >= 510 && m < 1050) return "cup";
   if (id === "chuck" && (s.day < 15 || !((DW_WD(s) === 0 && m >= 900 && m < 1005) || DW_AFF(s, id) >= 6))) return "chuck";

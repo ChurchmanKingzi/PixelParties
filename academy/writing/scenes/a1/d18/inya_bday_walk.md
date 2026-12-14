@@ -31,8 +31,8 @@ Nachts, unruhig, leise; Inya trägt, Rowan hört zu.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~759 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `inya_bday_walk` — 55i-inya-pippa.js:208 · ~759 Wörter
+**Code-Szenen** (1, zusammen ~767 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `inya_bday_walk` — 55i-inya-pippa.js:208 · ~767 Wörter
 
 **Auslöser:**
 - Ereignis `pp_inya_bday_walk` → `inya_bday_walk`, Tag 18 20:15–21:30

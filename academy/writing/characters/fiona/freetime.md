@@ -50,7 +50,7 @@ Schlüssel mit „(neu)“ sind Vorschläge.
   - Fr: „The Chancellor said 'opportunity' eleven times. It is not a word that has ever been used at a funeral.“
     - Option „"Show me the watch."“ → „My grandmother's. It has stopped once in sixty years. At a wedding.“ +1, LEARN `fiona_x_watch_grandmother` (neu).
   - T: –
-- **classes (Tag 3/5):** Lore (der König mit seinem Deck), Delgado.
+- **classes (Tag 3/5):** Lore (der Heist gegen den grausamen Magier) — der Heist ist die Geschichte des Heroes Fiona (Princess of Blackport); sie reagiert in Stunde 1 stark darauf (Stimme springt eine Oktave hoch), Vessel-Frage auf später vertagt, Delgado.
   - S: bestehend.
   - F: „Professor Ashdown asked who would read the inscription aloud. I have never volunteered so quickly. Two people moved seats.“
     - Option „"Was it worth it?"“ → „Entirely.“ +1 „Matched her deadpan“.
@@ -152,7 +152,7 @@ Schlüssel mit „(neu)“ sind Vorschläge.
 
 **Bibel-Tagesplan** (`cast.CAST.fiona.schedule`): weekday: Morning lecture_hall, Midday classroom, Afternoon duel_terraces, Evening commons_kitchen, Night commons_beach · weekend: Morning commons_room, Midday boutique, Afternoon old_observatory, Evening bonfire_pit, Night commons_beach
 
-**Plätze im Spiel** (`STORY.talkAt`, 7): `bonfire_pit` (g1_8), `commons_beach` (g1_17), `commons_beach` (g1_31), `quad` (g1_39), `bonfire_pit` (g1_49), `main_street` (g1_57), `beach_cove` (g1_65)
+**Plätze im Spiel** (`STORY.talkAt`, 8): `bonfire_pit` (g1_8), `commons_beach` (g1_17), `commons_beach` (g1_31), `quad` (g1_39), `bonfire_pit` (g1_49), `main_street` (g1_57), `beach_cove` (g1_65), `bonfire_pit` (sd2_ev)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js fiona --day N`.
 
@@ -163,7 +163,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | post_placement | 1 | `Grund` | 24 | 6 | 2 | **0** | 14 Fakten |
 | evening1 | 1 | `Grund` | 11 | 4 | 1 | **0** | 5 Fakten |
 | day2 | 2 | `Grund` `cafeteria` `gym` `library` `commons_beach` | 43 | 17 | 0 | **0** | 3 Fakten |
-| classes | 3, 5 | `Grund` | 15 | 5 | 0 | **0** | 2 Fakten |
+| classes | 3, 5 | `Grund` | 16 | 5 | 0 | **0** | 2 Fakten |
 | club_fair | 3–4 | `Grund` | 13 | 4 | 0 | **0** | 6 Fakten |
 | bonfire | 5–6 | `Grund` | 16 | 4 | 0 | **0** | 3 Fakten |
 | town | 6–7 | `Grund` | 12 | 3 | 0 | **0** | 1 Fakten |
@@ -176,7 +176,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:4464` (13 Zeilen):
+`93-talk-g1.js:4465` (13 Zeilen):
 
 - [UPK()] + CAP(UP(s).t) + … A pause, placed with care. \"I mention it so that nobody can say they were not warned.\"
 - [(s) => s.minutes >= 1080 && s.minutes < 1260] \"I am usually in the Library after six, in the corner by the old atlases. It is the only dark corner on this island.\"

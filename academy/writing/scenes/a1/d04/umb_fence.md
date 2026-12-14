@@ -45,7 +45,7 @@ Neugieriger Erkundungsgang bei Tageslicht, Komik durch Ed oder Leona; das Haus s
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1444 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_fence` — 56-arc1-closed.js:267 · ~1444 Wörter
+- `umb_fence` — 56-arc1-closed.js:256 · ~1444 Wörter
 
 **Auslöser:**
 - aufgerufen von `umb_fence_ed` in `umb_fence_ed` (Tag 4–7, „Ed wartet am Zaun“)

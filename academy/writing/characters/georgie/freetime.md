@@ -85,7 +85,7 @@ kind: freetime
 
 **Bibel-Tagesplan** (`cast.CAST.georgie.schedule`): weekday: Morning lecture_hall, Midday library, Afternoon trial_dome, Evening spectral_lobby, Night spectral_suite · weekend: Morning spectral_suite, Midday library, Afternoon card_shop, Evening spectral_lobby, Night spectral_suite
 
-**Plätze im Spiel** (`STORY.talkAt`, 8): `spectral_terrace` (g4_0), `spectral_lobby` (g4_1), `quad` (g4_2), `library` (g4_3), `spectral_terrace` (g4_4), `quad` (g4_5), `cafe` (g4_6), `beach_cove` (g4_7)
+**Plätze im Spiel** (`STORY.talkAt`, 10): `spectral_terrace` (g4_0), `spectral_lobby` (g4_1), `quad` (g4_2), `library` (g4_3), `spectral_terrace` (g4_4), `quad` (g4_5), `cafe` (g4_6), `beach_cove` (g4_7), `bonfire_pit` (sd2_ev), `main_gate` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js georgie --day N`.
 

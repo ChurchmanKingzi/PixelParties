@@ -249,7 +249,7 @@ const INTRO = {
 // STORY.g67 = { EV, NEXT, TIP, TIPSTEP, ROT, SEEN, up } nutzt auch 93-talk-g7.js (lädt danach).
 // Termine – nur Wahres: Bibel calendar.EVENTS und RECURRING, 45-days.js, 91-ambient.js. Zeiten und Orte:
 //   Tag 2  07:45 Board auf dem Quad (Santángel eröffnet 08:05) · 09:00 Orientation, Lecture Hall (11:00 Führungen ab dem Brunnen,
-//          12:30 Mittag, Ende gegen 15:00) · Tag 3 Klassen (Glocke 08:40, Lore & History 09:00 Lecture Hall, Table Practicum 11:30
+//          12:30 Mittag, Ende gegen 15:00) · Tag 3 Klassen (Glocke 08:40, Lore & History 09:00 Lecture Hall, Table Practicum 12:30
 //          Trial Domes) · Tag 3 14:30–17:00 Club Fair am Brunnen (15:30 Vorführungen, Listen schließen 17:00; höchstens zwei Clubs)
 //   Tag 5 Bonfire Mixer an der Commons-Feuerstelle nach dem Abendessen (Firelight Duels nach 20 Uhr, Muschel um 21 Uhr)
 //   Tag 6 erster Stadtsamstag: Karren ab dem Haupttor stündlich 09–12 (abmelden in der Lodge), letzter Karren 21:30, Tor 22:00;
@@ -280,7 +280,7 @@ const G67 = STORY.g67 = (function () {
       t: (r, n) => n ? "Orientation runs till about two: tours by dorm from the fountain at eleven, lunch at half past twelve, then the second half." : "Orientation is " + r + " at nine, in the Lecture Hall: the Chancellor, the staff, the three majors, the ladder and the Charter. Then tours by dorm.",
       p: "Bring a pencil." },
     { id: "classes", d: 3, a: "08:40", b: "13:00", k: "c", lid: "lecture_hall",
-      t: (r, n) => n ? "Classes are on: Lore and History in the Lecture Hall this morning, Table Practicum in the Trial Domes at half past eleven." : "Classes start " + r + ": first bell at twenty to nine, Lore and History at nine in the Lecture Hall, Table Practicum at half past eleven in the Trial Domes.",
+      t: (r, n) => n ? "Classes are on: Lore and History in the Lecture Hall this morning, Table Practicum in the Trial Domes at half past twelve." : "Classes start " + r + ": first bell at twenty to nine, Lore and History at nine in the Lecture Hall, Table Practicum at half past twelve in the Trial Domes.",
       p: (r, n) => r === "today" ? "Two pencils." : "Check your timetable the night before." },
     { id: "fair", d: 3, a: "14:30", b: "17:00", k: "c", lid: "quad",
       t: (r, n) => n ? "The Club Fair's on round the fountain on the Quad till five. Demonstrations on the fountain steps at half past three." : "The Club Fair is " + r + " at half past two, round the fountain on the Quad. The sign-up sheets close at five.",
@@ -720,7 +720,7 @@ TALK("sebastian", "day2", [
   { when: AT6("sebastian", "desk"), ...LEARN("sebastian_4") },
   TXT("Sebastian stands at the edge of the Quad watching the ladder board, hands clasped, like a man watching a tide he has the timetable for.", AT6("sebastian", "board")),
   SAY("sebastian", "\"The board has been kind to some of your neighbors and unkind to others. It isn't personal. Order isn't unkind. It only looks that way from underneath.\""),
-  SAY("sebastian", "\"Classes begin tomorrow: the first bell at twenty to nine, Lore and History at nine in the Lecture Hall, Table Practicum at half past eleven in the Domes. And Wednesday afternoon the Club Fair, round the fountain. I stamp the charters.\""),
+  SAY("sebastian", "\"Classes begin tomorrow: the first bell at twenty to nine, Lore and History at nine in the Lecture Hall, Table Practicum at half past twelve in the Domes. And Wednesday afternoon the Club Fair, round the fountain. I stamp the charters.\""),
   { choice: [
     { text: "\"And if I wanted something stamped?\"", steps: [
       SAY("sebastian", "\"Then you'd come to the desk at noon with the right form and the right collar on it, and I'd be delighted.\" He smiles evenly. \"Mostly the form.\""), LEARN("sebastian_3") ] },
@@ -1002,7 +1002,7 @@ TALK("gani", "day2", [
 
 TALK("gani", "classes", [
   TXT("Gani is going down the row of tables in the first Trial Dome with a soft cloth, polishing every lens twice.", AT6("gani", "domes")),
-  SAY("gani", "\"First real classes. Table Practicum's in here at half past eleven, so every lens gets polished twice. If yours flickers, it's sulking, not broken.\"", AT6("gani", "domes")),
+  SAY("gani", "\"First real classes. Table Practicum's in here at half past twelve, so every lens gets polished twice. If yours flickers, it's sulking, not broken.\"", AT6("gani", "domes")),
   SAY("gani", "\"Projector four is sulking. It gets like that in this heat.\" He writes it down in a pocket notebook full of lamp-hours. \"Nobody believes me till it flickers.\"", (s) => WHERE("gani", s) !== "domes"),
   NOTE("gani", "Knows each of the arena's projectors by its fault and logs every flicker in a pocket notebook."),
   LEARN("gani_3"),

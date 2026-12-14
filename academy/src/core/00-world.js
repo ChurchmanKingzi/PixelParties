@@ -870,7 +870,7 @@ world({
     job_board: { music: "market", name: "The Job Board", background: "job_board" },
     jungle_trail: { music: "jungle", name: "The Jungle Trail", background: "jungle_trail" },
     lava_tubes: { music: "volcano", name: "The Lava Tubes", background: "lava_tubes" },
-    lecture_hall: { music: "class", name: "Kowalczyk Lecture Hall", background: "lecture_hall" },
+    lecture_hall: { music: "class", name: "Monia Hall", background: "lecture_hall" },
     library: { music: "library", name: "The Library", background: "library" },
     lighthouse: { music: "emotional", name: "Mulligan Point Light", background: "lighthouse" },
     main_gate: { name: "Main Gate", background: "main_gate", music: "market" },

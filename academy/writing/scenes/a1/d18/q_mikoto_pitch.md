@@ -89,5 +89,5 @@ Die Stille nach dem Lachen ist das Zentrum. Chucks Ja ist warm und beiläufig; M
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_mikoto_stayed` → Logik in 71-q-mikoto.js
-- `mikoto_rowrow` → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `q_mikoto_start` (Tag 8–68, „Name a Set I – Chucks Zettel“), `q_mikoto_column` (Tag 9–78, „Name a Set III – Alle spielen sie schon“), `q_mikoto_release` (Tag 86–210, „Name a Set VI – Set name: M. Yamaguchi“), Freetime mikoto, Logik in 93-talk-g3.js
+- `mikoto_rowrow` → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `q_mikoto_start` (Tag 8–68, „Name a Set I – Chucks Zettel“), `q_mikoto_column` (Tag 9–78, „Name a Set III – Alle spielen sie schon“), `q_mikoto_release` (Tag 86–210, „Name a Set VI – Set name: M. Yamaguchi“), Freetime mikoto, Logik in 93-talk-g3.js, +2
 <!-- GEN:END -->

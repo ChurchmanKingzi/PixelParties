@@ -32,8 +32,8 @@ Ruhig, wiederkehrend, gemütlich; ein Ritual mit kleinen Variationen.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~538 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `sleep` — 45-days.js:88 · ~538 Wörter
+**Code-Szenen** (1, zusammen ~478 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `sleep` — 45-days.js:88 · ~478 Wörter
 
 **Auslöser:**
 - Ereignis `pp_day1_bed` → `sleep`, Tag 1
@@ -67,7 +67,6 @@ Ruhig, wiederkehrend, gemütlich; ein Ritual mit kleinen Variationen.
 - keine
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Rowan erfährt nathan_2 („He snores, leaves wet towels on other people's beds and eats in his.“) — wenn nicht s.day === TOD_DAY && !tod_attended && s.minutes >= 330 && s.minutes < 1305 › wenn nicht IS_MORNING…
 - baylee_dawn_wake  — wenn nicht s.day === TOD_DAY && !tod_attended && s.minutes >= 330 && s.minutes < 1305
 - umb_night  — wenn nicht s.day === TOD_DAY && !tod_attended && s.minutes >= 330 && s.minutes < 1305
 - Rowan erfährt baylee_2 („He fixes things around the Commons without being asked and gets embarrassed if thanked.“) — wenn nicht s.day === TOD_DAY && !tod_attended && s.minutes >= 330 && s.minutes < 1305 › wenn nicht WOKE(s) &&…
