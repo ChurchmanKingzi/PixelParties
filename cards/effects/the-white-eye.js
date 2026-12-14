@@ -17,6 +17,19 @@
 //    Discards from hand don't fire the hook.
 //    toZone === 'hand' guard blocks the rare
 //    case where a support card moves to hand.
+//
+//  ── Wege in die Ablage (Befund 14.12.2026) ──
+//    „sent to your discard pile" hat mehrere Wege, jeder braucht seine
+//    Umleitung (`_returnToHand` bzw. Skript-Vertrag):
+//    • Zerstören/Verschieben vom Brett (`actionMoveCard`): `onCardLeaveZone`.
+//    • Heldentod (Ausrüstung fällt mit): `onCardLeaveZone` ohne `toZone`.
+//    • Schadenstod — unter Tempeste Moana zählt die Karte als Creature mit
+//      50 HP und geht bei 0 HP in die Ablage (`processCreatureDamageBatch`):
+//      `onCreatureWouldBeDiscarded`, VOR dem Ablegen (die Karte fliegt dann
+//      gleich auf die Hand). Dieser Weg fehlte — die Karte blieb liegen.
+//    • Mill aus dem Deck (Deck → eigene Ablage): `returnsToHandWhenSentToDiscard`,
+//      die Engine (`actionMillCards`) legt sie stattdessen auf die Hand.
+//    Nicht: Abwurf aus der Hand (Ausnahme im Text), Löschen (keine Ablage).
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'The White Eye';
@@ -30,6 +43,8 @@ module.exports = {
    * Kartentext ist bindend).
    */
   equipOwnSideOnly: true,
+  // ② beim Mill (Deck → eigene Ablage): die Engine legt die Karte stattdessen auf die Hand (`actionMillCards`, CARD_API).
+  returnsToHandWhenSentToDiscard: true,
   // CPU: confirm this card's beneficial "you may" prompt — the default brain
   // declines cancellable confirms raised outside a card-cast (afterSpell
   // trigger), which would otherwise make this discard a no-op for the CPU.
@@ -143,6 +158,20 @@ module.exports = {
 
       engine.log('white_eye_return', {
         player: engine.gs.players[ctx.cardOwner]?.username,
+      });
+    },
+
+    /**
+     * ② Schadenstod: unter Tempeste Moana zählt die Karte als Creature (50 HP); fällt sie auf 0, legt der Schadens-Batch sie ab, OHNE
+     * `actionMoveCard` — dort meldet er vorher `onCreatureWouldBeDiscarded` und löst `_returnToHand` ein (Karte fliegt direkt auf die Hand).
+     */
+    onCreatureWouldBeDiscarded: (ctx) => {
+      const weg = ctx.leavingCard;
+      if (!weg || weg.id !== ctx.card.id) return;
+      if (ctx.toZone !== 'discard') return;
+      weg._returnToHand = true;
+      ctx._engine.log('white_eye_return', {
+        player: ctx._engine.gs.players[ctx.cardOwner]?.username,
       });
     },
   },

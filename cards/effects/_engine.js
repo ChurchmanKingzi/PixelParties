@@ -18387,6 +18387,19 @@ this._deathWatch = (this._deathWatchStack || []).length
     //   pushOrRescue — beides hintereinander (Ziel-Mills, Flug ohne
     //     Mitten-Auftritt).
     const klassifiziere = async (cardName) => {
+      // Befund 14.12.2026 (The White Eye: „When this card is sent to your discard pile, except because you discarded it from your hand, add it to your
+      // hand immediately"): ein Mill schickt die Karte in die EIGENE Ablage (Deck des Besitzers) — sie kommt stattdessen sofort auf die Hand, wie die
+      // Umleitung `_returnToHand` vom Brett. Skript-Vertrag `returnsToHandWhenSentToDiscard` (CARD_API). Kein Ablegen, kein Flug zur Ablage, nicht unter
+      // den gemillten Karten; gelöschte Karten (`deleteMode`) gehen nicht in die Ablage und bleiben unberührt.
+      if (!opts.deleteMode && loadCardEffect(cardName)?.returnsToHandWhenSentToDiscard) {
+        ps.hand.push(cardName);
+        this._trackCard(cardName, playerIdx, ZONES.HAND);
+        this._autoRevealOnEnterHand(playerIdx, ps.hand.length - 1, cardName);
+        this._broadcastEvent('deck_search_add', { cardName, playerIdx });
+        this.log('card_added_to_hand', { player: ps.username, card: cardName, by: 'Rückkehr statt Ablage (Mill)' });
+        this.sync();
+        return { redirected: false, rescued: true };
+      }
       let wasRedirected = false;
       if (!opts.deleteMode) {
         const _selfDelScript = loadCardEffect(cardName);
@@ -61577,6 +61590,18 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // Filter out face-down surprise creatures — they cannot be damaged
     entries = entries.filter(e => !e.inst?.faceDown);
+    // Befund 14.12.2026 (Thebinxan War Counselor): Kreaturenschaden trifft nur, was JETZT als Creature zählt (wirksame Kartendaten — ein Equip unter
+    // Tempeste Moana ist dann „Artifact/Creature"; Tokens, Puppets, Held als Kreatur). Ein gewöhnliches Equip/Attachment hat keine HP: Schaden darauf
+    // las 0 HP und schickte es sofort in die Ablage, als wäre Moana im Spiel. Sicherheitsnetz für Aufrufer, die ihre Ziele nicht filtern;
+    // unbekannte Namen (keine Kartendaten) laufen wie bisher durch.
+    entries = entries.filter(e => {
+      const inst = e.inst;
+      if (!inst?.name || inst.counters?._heldKreatur) return true;
+      const cd = this.getEffectiveCardData(inst) || this._getCardDB()[inst.name];
+      if (!cd || this._istKreaturenInstanz(inst) || this.isChoosableAsCreature(inst, cd)) return true;
+      this.log('creature_damage_skipped', { card: inst.name, reason: 'not_a_creature', source: e.source?.name || null });
+      return false;
+    });
     if (entries.length === 0) return;
 
     // Experimental Potion: Giftschaden an einer markierten Kreatur heilt
@@ -62731,6 +62756,15 @@ this._deathWatch = (this._deathWatchStack || []).length
         const _tokenZiel = _selbstLoeschend ? 'deleted' : this.tokenStapelZiel(e.inst);
         if (!this.tokenAbgang(e.inst, { geloescht: _tokenZiel === 'deleted' })) creatureDiscardPs.deletedPile.push(e.inst.name);
         _creatureDest = _tokenZiel;
+      } else if (e.inst._returnToHand) {
+        // Befund 14.12.2026 (The White Eye: „When this card is sent to your discard pile …, add it to your hand immediately"): die Umleitung
+        // „zurück auf die Hand", die `actionMoveCard` und das Heldentod-Aufräumen schon einlösen, kannte der Schadenstod nicht — ein unter
+        // Tempeste Moana als Creature auf 0 HP gebrachtes Equip blieb in der Ablage. Gesetzt im Haken `onCreatureWouldBeDiscarded` oben.
+        delete e.inst._returnToHand;
+        creatureDiscardPs.hand.push(e.inst.name);
+        this._trackCard(e.inst.name, e.inst.originalOwner, ZONES.HAND);
+        _creatureDest = 'hand';
+        this.log('card_added_to_hand', { player: creatureDiscardPs.username, card: e.inst.name, by: 'Rückkehr statt Ablage' });
       } else {
         creatureDiscardPs.discardPile.push(e.inst.name);
         _creatureDest = 'discard';
@@ -62801,6 +62835,24 @@ this._deathWatch = (this._deathWatchStack || []).length
     // losfliegen — Als „kurzes Aufblitzen in der Zone".
     this.sync();
     await this.runHooks('onCardLeaveZone', { _onlyCard: e.inst, leavingCard: e.inst, fromZone: 'support', fromOwner: e.inst.owner, fromHeroIdx: e.inst.heroIdx, fromZoneSlot: e.inst.zoneSlot, _skipReactionCheck: true });
+    // Befund 14.12.2026: eine Rückkehr-Marke aus dem Austritts-Haken (`_returnToHand`) gilt auch hier. Ist die Karte schon auf der Hand gelandet (Marke aus
+    // `onCreatureWouldBeDiscarded`, s. o.), nur aufräumen; sonst die eben abgelegte Karte aus der Ablage zurück auf die Hand holen.
+    if (e.inst._returnToHand) {
+      delete e.inst._returnToHand;
+      if (_creatureDest === 'discard' && creatureDiscardPs) {
+        const _ri = creatureDiscardPs.discardPile.lastIndexOf(e.inst.name);
+        if (_ri >= 0) {
+          creatureDiscardPs.discardPile.splice(_ri, 1);
+          creatureDiscardPs.hand.push(e.inst.name);
+          this._trackCard(e.inst.name, e.inst.originalOwner, ZONES.HAND);
+          _creatureDest = 'hand';
+          deathInfo.ziel = 'hand';
+          this._broadcastEvent('play_pile_transfer', { owner: e.inst.originalOwner, cardName: e.inst.name, from: 'discard', to: 'hand' });
+          this.log('card_added_to_hand', { player: creatureDiscardPs.username, card: e.inst.name, by: 'Rückkehr statt Ablage' });
+          this.sync();
+        }
+      }
+    }
     // ★ Welle 10 (Al, Q38 / A06-rebelliokai-03: „Ja, Bone Dog feuert zuerst“): eine „immediately"-Wiederbelebung (`_reviveAfterDeath.sofort`,
     // Loyal Bone Dog) wird VOR den Todes-Triggern anderer Karten (Loyal Shepherd, Terrier …) aufgelöst; sie sehen den Platz dann belegt.
     if (e.inst._reviveAfterDeath?.sofort) {
