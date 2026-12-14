@@ -1,7 +1,7 @@
 'use strict';
 // Werkzeug-Skripte liegen in Unterordnern von scripts/ (checks/, training/, skilltest/, grafik/, codemods/, diagnose/ …; siehe CLAUDE.md).
 // Dieser Wächter hält alle Verweise darauf gültig:
-//   1. Jede Nennung `scripts/<pfad>` (Code, Kommentare, CARD_API.md, Deploy-Skripte …) und jedes `path.join(…, 'scripts', '<x>')` zeigt auf eine vorhandene Datei.
+//   1. Jede Nennung `scripts/<pfad>` (Code, Kommentare, CARD_API.md, Deploy-Skripte …) und jede Pfadzerlegung `path.join(…, "scripts", Name)` zeigt auf eine vorhandene Datei.
 //   2. Jedes echte `require('./…')`/`require('../…')` in scripts/ lässt sich auflösen.
 // Schlägt er nach einem Merge fehl, kommt meist ein alter Pfad aus der Zeit vor dem Umzug mit — die Meldung nennt den neuen Ort.
 const test = require('node:test');
@@ -29,7 +29,7 @@ const hinweis = p => { const n = nachName[path.basename(p)]; return n ? ` → li
 test('Verweise auf scripts/… zeigen auf vorhandene Dateien', () => {
   const nennung = /(?<![\w.\/-])scripts\/([\w\-./]+?\.(?:js|py|sh|json|png|txt|bin))(?![\w\/-]|\.\w)/g;
   const benoetigt = /require\(\s*['"](?:\.\.\/)+scripts\/([\w\-./]+?)['"]\s*\)/g;
-  const segment = /(['"])scripts\1\s*,\s*(['"])([^'"]+)\2/g;
+  const segment = /(['"])scripts\1\s*,\s*(['"])([\w.\-]+)\2/g;
   const tot = [];
   for (const f of dateien) {
     const t = fs.readFileSync(path.join(ROOT, f), 'utf8');
