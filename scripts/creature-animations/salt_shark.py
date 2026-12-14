@@ -9,13 +9,14 @@ Aufruf:   python3 salt_shark.py [--preview <ordner>]
 Ausgabe:  ../../data/creature-animations/salt-shark.png + .json
 
 Alpha nur 0/255 (Pixelart): der kräftige Schatten (Alpha ≥ 100, Zeile 10) wird deckend; der schwache (Alpha < 100, Zeile 11) wird als
-2×2-Schachbrett-Dither gezeichnet — das Raster hängt an der Leinwand (am Salz), nicht am Hai, damit es beim Schwimmen nicht flimmert.
+2×2-Schachbrett-Dither gezeichnet — das Raster hängt am Hai (bewegt sich starr mit, kein Flimmern).
 
-Ablauf (96 Frames à 50 ms = 4,8 s; Frame 0 = Ruhelage):
-* Schwimmen: der ganze Hai gleitet vor und zurück (bis 6 px, eine Welle je Loop), als zöge er durch das Salz — viele kurze Frames,
-  damit die Pixelschritte dicht aufeinander folgen (flüssig).
-* Die Flosse taucht dabei zweimal je Loop 1 px ins Salz ein und wieder auf (was unter die Salzlinie rutscht, verschwindet hinter dem
-  Schatten). Die dunkle Außenkante des Rückens rechts (x 26–34, y 9) taucht nie ein und bleibt immer sichtbar.
+Ablauf (82 Frames à 40 ms = 3,3 s; Frame 0 = Ruhelage):
+* Schwimmen: der ganze Hai gleitet vor und zurück (bis 6 px). Die Pixelschritte kommen in GLEICHMÄSSIGEM Takt (alle 3 Frames = 120 ms
+  ein Pixel), nur an den Wendepunkten etwas langsamer (4 Frames) mit kurzem Halt — gleichmäßige Schritte wirken flüssig, ein
+  Sinus-Verlauf dagegen gibt unregelmäßige Abstände (abgehackt).
+* Abtauchen: an den Wendepunkten taucht der GANZE Hai (Flosse, Rückenkante und Schatten zusammen) 1 px tiefer ins Salz und kommt auf
+  dem Weg zurück wieder hoch; die Außenkante rechts bleibt dabei immer sichtbar.
 """
 import math
 import sys
@@ -24,11 +25,11 @@ import numpy as np
 
 import anim_lib as L
 
-N, MS = 96, 50
+MS = 40
 SLUG, KARTE = 'salt-shark', 'Salt Shark'
 roh = L.lade(SLUG)
 sh, sw = roh.shape[:2]
-PL, PR, PT, PB = 8, 8, 3, 2
+PL, PR, PT, PB = 8, 8, 3, 3
 H, W = sh + PT + PB, sw + PL + PR
 
 voll = roh[..., 3] == 255
@@ -36,32 +37,33 @@ stark = (roh[..., 3] >= 100) & ~voll
 schwach = (roh[..., 3] > 0) & (roh[..., 3] < 100)
 spr = roh.copy()
 spr[..., 3] = np.where(roh[..., 3] > 0, 255, 0)
-FLOSSE_BIS = 12                                       # Flosse x ≤ 12; rechts davon die Außenkante des Rückens (taucht nie ein)
-flosse, _ = L.trenne(spr, voll & (np.arange(sw)[None, :] <= FLOSSE_BIS))
-kante, _ = L.trenne(spr, voll & (np.arange(sw)[None, :] > FLOSSE_BIS))
+koerper, _ = L.trenne(spr, voll)
 schatten, _ = L.trenne(spr, stark)
 schleier, _ = L.trenne(spr, schwach)
+yy_, xx_ = np.mgrid[0:sh, 0:sw]
+schleier[(xx_ + yy_) % 2 == 1] = 0                     # Dither, am Hai verankert
+
+# Weg: halbe Runde von -6 nach +6 (Wendepunkte langsamer), dann zurück; Start bei 0
+_HIN = [-6] * 3 + [-5] * 4 + [p for p in range(-4, 5) for _ in range(3)] + [5] * 4 + [6] * 3
+_RUNDE = _HIN + _HIN[::-1]
+_START = _HIN.index(0)
+WEG = _RUNDE[_START:] + _RUNDE[:_START]
+N = len(WEG)
 
 
 def versatz(i):
-    return int(round(6 * math.sin(L.sinus(i, N))))
+    return WEG[i % N]
 
 
 def eintauchen(i):
-    return 1 if math.sin(L.sinus(i, N / 2, -math.pi / 2)) > 0.6 else 0
+    return 1 if abs(WEG[i % N]) >= 5 else 0
 
 
 def frame(i):
     dx, dy = versatz(i), eintauchen(i)
     f = L.leer(H, W)
-    L.einsetzen(f, flosse, PL + dx, PT + dy)
-    s = L.leer(H, W)
-    L.einsetzen(s, schleier, PL + dx, PT)
-    yy, xx = np.mgrid[0:H, 0:W]
-    s[(xx + yy) % 2 == 1] = 0                            # Dither, am Salz verankert
-    L.einsetzen(f, s, 0, 0)
-    L.einsetzen(f, schatten, PL + dx, PT)                # Schatten: verdeckt, was von der Flosse ins Salz taucht
-    L.einsetzen(f, kante, PL + dx, PT)                   # Außenkante rechts immer sichtbar
+    for e in (schleier, schatten, koerper):              # der ganze Hai starr: dx vor/zurück, dy abtauchen
+        L.einsetzen(f, e, PL + dx, PT + dy)
     return f
 
 
