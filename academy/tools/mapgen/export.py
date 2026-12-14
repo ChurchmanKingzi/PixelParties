@@ -45,6 +45,7 @@ names += sorted(n for n in ometa if n in _w7.NAMES)
 import w7_arena as _w7a; names += sorted(n for n in ometa if n in _w7a.NAMES)   # the arena while a duel is on: numbered last
 names += sorted(n for n in ometa if n in _w8.NAMES)
 names += sorted(n for n in ometa if n in _w7a.NAMES2)             # the arena before a full house: numbered last
+import w4_buildings as _w4b; _b5 = {_w4b.CLOCK_TOWER}; names = [n for n in names if n not in _b5] + sorted(n for n in ometa if n in _b5)   # the clock tower at the figure's scale: numbered last
 ni = {n: i for i, n in enumerate(names)}
 b64 = lambda rows: base64.b64encode(bytes(v for r in rows for v in r)).decode()
 osort = lambda objs: sorted(objs, key=lambda o: (o[0] == 'lamp_glow', o[2], o[1]))      # pools of light last, as in the first export
@@ -52,6 +53,7 @@ osort = lambda objs: sorted(objs, key=lambda o: (o[0] == 'lamp_glow', o[2], o[1]
 import m3 as _m3
 SMOKE = {n: _m3.CHIM[n] for n in sorted(ometa) if n in _m3.CHIM}      # every house: the older ones were made deeper, their chimneys moved (map-anim.js)
 import world_plan
+import w4_districts as _w4d
 LK = world_plan.links()
 WIDE = world_plan.specs()
 BUILT = {}
@@ -60,6 +62,8 @@ def built(A):
         BUILT[A['id']] = areas.build_area(A, ometa, meta['deco'], PP) if 'links' in A else areas.legacy_built(A['id'], ometa, meta['deco'], PP)
         if A['id'] == w5_salon.MAP:                       # Sal's Barbershop: one house more on a first map, nothing else on it moves
             w5_salon.stand(BUILT[A['id']], ometa)
+        if A['id'] == _w4d.CLOCK_MAP:                     # the quad's clock tower at the scale of the figure, in the old one's place
+            _w4d.campus_clock(BUILT[A['id']], ometa)
     return BUILT[A['id']]
 SPOT_TEXT = [('fountain', 'rim of the fountain'), ('statue', 'foot of the statue'), ('well', 'the well'), ('notice', 'notice board'), ('bonfire', 'fire ring'),
              ('duel_table', 'open-air duel table'), ('bench', 'bench'), ('tent', 'tent'), ('boat', 'boat pulled up on the shore'), ('log', 'fallen log'), ('stump', 'tree stump')]
@@ -135,6 +139,10 @@ if os.environ.get('MAPGEN_DEEP'):                         # why a house could no
     for d_ in areas.DEEP:
         if d_[6] and d_[6][0][1]:
             print('deep:', d_[0], d_[1], (d_[2], d_[3]), d_[4], d_[5], d_[6])
+for A in areas.AREAS + WIDE:                               # no house without a way to its door (w4_districts.link_doors; the districts lay theirs themselves)
+    M = built(A)
+    if M['doors'] and M['id'] not in _w4d.LAYOUT:
+        _w4d.link_doors(M['terr'], M['deco'], M['block'], [d_[2:4] for d_ in M['doors']], M['objs'], ometa, None, meta['deco'])
 import w4_water                                          # both sides of every edge open the same cells (the first maps stay as they are)
 print('edges:', w4_water.seal(BUILT, ometa, set(a['id'] for a in areas.AREAS), meta['terrains']))
 for A in areas.AREAS + WIDE:
@@ -203,6 +211,9 @@ for A in areas.AREAS + WIDE:
         if kind == 'salon':                                # the barbershop: its own picture and the named cell of the barber chair
             maps[rid].update(bg='hair_salon', spots=R['spots'])
         doors.append([x, y, rid, ddx, ddy, dpx, dpy])
+    for k, x, y, ddx, ddy, dpx, dpy in M.get('doors2', ()):   # a second door into a room (the schoolhouse wing): after all the others, so no number moves
+        doors.append([x, y, '%s__%d' % (M['id'], k), ddx, ddy, dpx, dpy])
+        maps['%s__%d' % (M['id'], k)].update(lock='empty', lockText="The schoolhouse is locked, both doors. Nobody's in.")   # shut while nobody is in (_tail.html: doorShut)
     maps[M['id']]['doors'] = doors
 _w7a.export(maps, ni)                                       # where the game writes the HP on the arena's displays (arena-board.js)
 for k_, st_ in STATES.items():                             # what a map looks like once a flag of the story is set (map-states.js)

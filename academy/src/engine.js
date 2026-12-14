@@ -348,6 +348,7 @@
       a.drums = []; for (const o of m.objs) { const d = DRUM[o[0]]; if (d) a.drums.push({ cx: o[1], top: o[2] - D.ometa[o[0]][3] + d[0], rx: d[1], ry: d[2], wall: d[3] }); }
       return (ready[id] = a);
     }
+    const cameBy = {};                                    // Raum -> [Außenkarte, Zelle x, y] der Tür, durch die man ihn zuletzt betrat
     let A = null, people = [], here, alive = true, paused = false, followers = [], trail = [], spots = [];   // spots: anklickbare Stellen (Aktionen des Ortes)
     const tv = (x, y) => A.terr[Math.min(A.h - 1, Math.max(0, y)) * A.w + Math.min(A.w - 1, Math.max(0, x))];
     const solidIn = (a, tx, ty) => tx < 0 || ty < 0 || tx >= a.w || ty >= a.h || a.block[ty * a.w + tx] === 1 || a.terr[ty * a.w + tx] < WATER;
@@ -1008,10 +1009,10 @@
       if (!pending || !pending.to) {
         if (mx && !hit(P.x + mx, P.y)) { P.x += mx; P.moving = true; }
         if (my && !hit(P.x, P.y + my)) { P.y += my; P.moving = true; }
-        if (!pending && A.inside && dy > 0 && P.y > A.h * T - 5 && (!opt.canEnter || opt.canEnter(A.out[0], A.id))) { pending = { to: A.out[0], x: A.out[1] * T + 8, y: A.out[2] * T + 12 }; fade = 0.001; }
+        if (!pending && A.inside && dy > 0 && P.y > A.h * T - 5 && (!opt.canEnter || opt.canEnter(A.out[0], A.id))) { const o = cameBy[A.id] && cameBy[A.id][0] === A.out[0] ? cameBy[A.id] : A.out; pending = { to: A.out[0], x: o[1] * T + 8, y: o[2] * T + 12 }; fade = 0.001; }   // hinaus durch die Tür, durch die man kam (Räume mit zwei Türen)
         if (!pending && (dx || dy)) {
           const fx = P.x / T, fy = (P.y - 4) / T, cx = Math.floor(fx), cy = Math.floor(fy);
-          for (const d of A.doors) if ((d[5] != null ? Math.hypot(P.x - d[5], P.y - 3 - d[6]) < 15 : (cx === d[0] && cy === d[1] && (fx - cx - 0.5) * d[3] + (fy - cy - 0.5) * d[4] > 0.1)) && dx * d[3] + dy * d[4] > 0.3 && (!opt.canEnter || opt.canEnter(d[2], A.id))) { const B = area(d[2]); pending = { to: d[2], x: B.spawn[0] * T, y: B.spawn[1] * T + 10 }; fade = 0.001; break; }
+          for (const d of A.doors) if ((d[5] != null ? Math.hypot(P.x - d[5], P.y - 3 - d[6]) < 15 : (cx === d[0] && cy === d[1] && (fx - cx - 0.5) * d[3] + (fy - cy - 0.5) * d[4] > 0.1)) && dx * d[3] + dy * d[4] > 0.3 && (!opt.canEnter || opt.canEnter(d[2], A.id))) { const B = area(d[2]); cameBy[d[2]] = [A.id, d[0], d[1]]; pending = { to: d[2], x: B.spawn[0] * T, y: B.spawn[1] * T + 10 }; fade = 0.001; break; }
         }
         if (!pending && !A.inside) {
           if (P.x < EDGE && dx < 0) leave('W'); else if (P.x > A.w * T - EDGE && dx > 0) leave('E');

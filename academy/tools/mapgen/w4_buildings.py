@@ -54,7 +54,7 @@ def _old_lanes():
     ]), dirs=(0, 4))
     defb('o4_row_b', lambda: row([
         U(3, fl=2, roof='gx', g='WDW', up='WW', chim=[(0.2, 0.3)], **dict(STN, shutter='wood')),
-        U(2, fl=3, roof='gy', g='PP', up='W', set=2, **FW),
+        U(4, fl=3, roof='gx', g='PPPP', up='WBW', dormers=1, pas=(13, 38), ph=36, **dict(FW, hg=44)),
         U(2, fl=3, roof='step', g='DW', up='W', **dict(PLS, wall='yellow', wtex='plaster', rmat='tile')),
         U(3, fl=2, roof='gx', g='DSS', up='WW', set=4, dormers=2, **dict(FW, wall2='pink')),
     ]), dirs=(0, 4))
@@ -72,7 +72,7 @@ def _old_lanes():
     defb('o4_row_e', lambda: row([
         U(2, fl=2, roof='gy', g='WD', up='W', **dict(BRK, rmat='tile', rcol='tile')),
         U(2, fl=3, roof='gy', g='DW', up='W', set=2, **FW2),
-        U(2, fl=2, roof='gx', g='PP', up='WW', dormers=1, **dict(STN, wall2='cream', wtex2='plaster', timber=True)),
+        U(4, fl=2, roof='gx', g='PPPP', up='WWW', dormers=2, pas=(13, 38), ph=36, **dict(STN, wall2='cream', wtex2='plaster', timber=True, hg=44)),
         U(2, fl=3, roof='gy', g='DW', up='B', set=3, **dict(FW, wall2='orange')),
         U(2, fl=2, roof='step', g='WD', up='W', **dict(PLS, wall='pink')),
     ]))
@@ -85,7 +85,7 @@ def _old_lanes():
     ]))
     defb('o4_bakery', lambda: row([U(4, fl=2, roof='gx', g='SSDW', up='WWW', sign='pretzel', awn='yellow', dormers=1, chim=[(0.8, 0.3)], chw=11, **dict(FW, wall2='yellow'))]))
     defb('o4_post', lambda: row([U(4, fl=2, roof='hip', g='WDSS', up='WWW', sign='letter', board='red', trim='cream', **dict(BRK, hg=40, hf=30))]))
-    defb('o4_gate', lambda: row([U(3, fl=3, roof='battlement', g='PPP'.replace('PPP', '.PP'), up=['N', 'N'], spire=26, rmat='slate', rcol='slate', wall='cobble', wtex='rubble', hg=40, hf=26, finial='gold')], dt=2))
+    defb('o4_gate', lambda: row([U(4, fl=3, roof='battlement', g='PPPP', up=['NN', 'N'], spire=32, rmat='slate', rcol='slate', wall='cobble', wtex='rubble', hg=50, hf=26, finial='gold', pas=(12, 38), ph=39)], dt=2))
     defb('o4_well', lambda: row([U(2, fl=1, roof='hip', g='..', hg=20, hr=10, wall='cobble', wtex='rubble', rmat='tile', rcol='tile', base=None, lantern=False)], dt=2))
 
 
@@ -122,7 +122,7 @@ def _market():
     ]), dirs=(0, 4))
     defb('m4_row_b', lambda: row([
         U(3, fl=2, roof='gx', g='SSD', up='WW', awn='blue', dormers=1, **dict(G, wall='white', wtex='plaster')),
-        U(2, fl=3, roof='step', g='PP', up='W', **dict(G, wall='orange', wtex='plaster', hf=26)),
+        U(4, fl=3, roof='mansard', g='PPPP', up='WLW', trim='white', pas=(13, 38), ph=37, **dict(G, wall='orange', wtex='plaster', hf=26, hg=46, rmat='slate', rcol='slate')),
         U(3, fl=3, roof='mansard', g='DSS', up='WLW', awn='red', **dict(G, wall='teal', wtex='plaster', hf=26, rmat='slate', rcol='slate')),
     ]), dirs=(0, 4))
 
@@ -166,7 +166,7 @@ def _church_hill():
     defb('c4_parsonage', lambda: row([U(5, fl=2, roof='hip', g='WWDWW', up='WWWWW', veranda='slate', shutter='leaf', flowers='white', chim=[(0.2, 0.4), (0.8, 0.4)], **dict(S, wall='white', wtex='plaster'))]))
     defb('c4_alms', lambda: row([
         U(2, fl=1, roof='gx', g='DW', chim=[(0.5, 0.3)], **dict(S, hg=34)), U(2, fl=1, roof='gx', g='WD', **dict(S, hg=34)),
-        U(2, fl=1, roof='gy', g='PP', hr=14, **dict(S, hg=40)),
+        U(4, fl=1, roof='gy', g='PPPP', hr=20, gab='O', pas=(13, 38), ph=36, **dict(S, hg=46)),
         U(2, fl=1, roof='gx', g='DW', chim=[(0.5, 0.3)], **dict(S, hg=34)), U(2, fl=1, roof='gx', g='WD', **dict(S, hg=34)),
     ], dt=2))
 
@@ -178,18 +178,18 @@ def _church_hill():
             M.ghost = p != 0
             ia = unit(M, 0, 0, 7 * 16 - 1, 44, fl=1, roof='gx', g='IIDII.I', hr=18, turret='slate', sign='book', ovr=0, **dict(S, hg=44, wall='brick', wtex='brick', quoins='cream'))
             M.ghost = p != 1
-            ib = unit(M, 7 * 16 - 1, 0, 3 * 16 - 1, 76, fl=2, roof='gy', g='WdW', up='WW', gab='O', ovl=0, chim=[(0.5, 0.15)], **dict(S, wall='brick', wtex='brick', quoins='cream', hg=40, hf=28))
+            ib = unit(M, 7 * 16 - 1, 0, 3 * 16 - 1, 76, fl=2, roof='gy', g='WDW', up='WW', gab='O', ovl=0, chim=[(0.5, 0.15)], **dict(S, wall='brick', wtex='brick', quoins='cream', hg=40, hf=28))
             M.ghost = False
             M.foot = (0, 0, 7 * 16 - 1, 44) if p == 0 else (7 * 16 - 1, 0, 10 * 16 - 2, 76)
             Ms.append((M, ia if p == 0 else ib))
         return Ms[part]
     defb('c4_school', lambda: (school(0)[0], {'wt': 7, 'dt': 3, 'doors': [school(0)[1]['doors'][0] + 1], 'gaps': [], 'parts': [('c4_school_p1', 7, 2)]}))
-    defb('c4_school_p1', lambda: (school(1)[0], {'wt': 3, 'dt': 5, 'doors': [], 'gaps': []}))
+    defb('c4_school_p1', lambda: (school(1)[0], {'wt': 3, 'dt': 5, 'doors': [school(1)[1]['doors'][0] + 1 - (7 * 16 - 1)], 'gaps': []}))   # the wing's own door: a second way into the schoolroom
     defb('c4_cottage', lambda: row([U(3, fl=1, roof='hip', g='WDW', chim=[(0.3, 0.4)], flowers='pink', **dict(S, rmat='thatch', rcol='thatch', hg=34))]))
     defb('c4_cottage2', lambda: row([U(4, fl=1, roof='gx', g='WDWW', dormers=2, chim=[(0.8, 0.3)], shutter='leaf', veranda='slate', **dict(S, wall='white', wtex='plaster', hg=36))]))
     defb('c4_guest', lambda: row([U(6, fl=2, roof='mansard', g='WWDWWW', up='WLWWLW', sign='bed', shutter='leaf', flowers='pink', chim=[(0.1, 0.4), (0.9, 0.4)], **dict(S, wall='pink', wtex='plaster', rcol='tile', rmat='tile'))]))
-    defb('c4_lych', lambda: row([U(2, fl=1, roof='gy', g='PP', hg=30, hr=12, lantern=False, base=None, wall='wood', wtex='plankv', rmat='shingle', rcol='wood')], dt=1))
-    defb('c4_vault', lambda: row([U(2, fl=1, roof='gy', g='d.', hg=26, hr=9, lantern=False, wall='cobble', wtex='stone', rmat='slate', rcol='slate', door='dark', gab='.')], dt=2))
+    defb('c4_lych', lambda: row([U(4, fl=1, roof='gy', g='PPPP', hg=42, hr=18, lantern=False, base=None, wall='wood', wtex='plankv', rmat='shingle', rcol='wood', gab='.', pas=(9, 45), ph=35)], dt=1))
+    defb('c4_vault', lambda: row([U(3, fl=1, roof='gy', g='NdN', hg=42, hr=16, lantern=False, wall='cobble', wtex='stone', rmat='slate', rcol='slate', door='dark', gab='O', dw=18, dh=32, quoins='white')], dt=2))
 
 
 def _shipyard():
@@ -266,9 +266,135 @@ def _fishers():
     ], dt=2))
 
 
+# ───────────────────────── the campus clock tower, sized to the figure ─────────────────────────
+# The landmark of the quad (areas.py: clock_tower) had a door smaller than the walking figure. This is its successor: five
+# stages, a portal a figure walks through upright (20 x 34 px), a dial 35 px across with hour marks. It keeps the old tower's
+# place and front row (w4_districts.campus_clock swaps it in after the map is built, so nothing else on that first map moves).
+# hands=False leaves the painted hands off: the tool that measures the dial for map-anim.js compares both pictures.
+CLOCK_TOWER = 'k5_clock_tower'
+CT_FACE = dict(w=46, cx=22.5, cy=28, r=17)                  # the dial on the front wall: centre and radius in wall pixels (from the top left)
+
+
+def _clock_tower(hands=True):
+    import b3_landmarks as L3
+    import big
+    import objects as O
+    fill, slit, Tx = L3.fill, L3.slitwin, L3.T
+    M = M4()
+    H, Wb = 186, CT_FACE['w']
+    dk, gold, cream = RAMP['dark'], RAMP['gold'], RAMP['cream']
+
+    def dial(im, cx, cy, r):
+        O.blob(im, cx, cy, r, r, 'gold', 1.0, 3.0)
+        O.blob(im, cx, cy, r - 2, r - 2, 'cream', 2.4, 3.0)
+        for a in range(12):                                  # hour marks: longer at the quarters
+            for k in range(3 if a % 3 == 0 else 2):
+                rr = r - 4 - k
+                im.p(int(round(cx + rr * math.sin(a * math.pi / 6))), int(round(cy - rr * math.cos(a * math.pi / 6))), dk[0])
+        if hands:                                            # ten past ten, as clocks are drawn (the game redraws them: map-anim.js CLOCK)
+            for k in (0, 1):
+                O.line(im, int(cx) + k, int(cy), int(cx) + k + 6, int(cy) - 10, dk[0])
+                O.line(im, int(cx), int(cy) + k, int(cx) - 6, int(cy) - 4 + k, dk[0])
+
+    def louvre(im, x, y, w, h):
+        for yy in range(h):
+            for xx in range(w):
+                if yy < 3 and (xx < 3 - yy or xx > w - 4 + yy):
+                    continue
+                fr = xx in (0, w - 1) or yy == 0
+                im.p(x + xx, y + yy, cream[3 if xx == 0 or yy == 0 else 1] if fr else tone('slate', 0.5 + (1.6 if yy % 4 == 1 else 0.7 if yy % 4 == 2 else 0), x + xx, y + yy))
+        for xx in range(-1, w + 1):
+            im.p(x + xx, y + h, cream[2])
+            im.p(x + xx, y + h + 1, dk[2])
+
+    def course(im, y):
+        for x in range(im.w):
+            im.p(x, y, cream[3])
+            im.p(x, y + 1, cream[1])
+            if x % 2:
+                im.p(x, y + 2, dk[2])
+
+    def quoins(im):
+        for y in range(4, im.h - 6):
+            for x in list(range(0, 4)) + list(range(im.w - 4, im.w)):
+                if (y // 6) % 2 == 0 or x in (0, 1, im.w - 1, im.w - 2):
+                    im.p(x, y, tone('cream', 2.7, x, y))
+
+    def face(w, kind):
+        im = fill(w, H, 'white', 2.5, 'stone', seed=w + len(kind))
+        quoins(im)
+        if kind in ('front', 'back'):
+            dial(im, w / 2.0 - 0.5, CT_FACE['cy'], CT_FACE['r'])
+        else:
+            dial(im, w / 2.0 - 0.5, CT_FACE['cy'], 12)
+        for y in (54, 92, 130):
+            course(im, y)
+        for x in (w // 2 - 14, w // 2 + 4) if w >= 40 else (w // 2 - 5,):      # the belfry: louvred openings
+            louvre(im, x, 62, 10, 24)
+        if kind == 'front':
+            big.win(im, w // 2 - 16, 102, 12, 20, arch=True, flowers='pink')
+            big.win(im, w // 2 + 4, 102, 12, 20, arch=True, flowers='pink')
+            big.door(im, w // 2 - 10, H - 37, 20, 34, 'wood', arch=True, double=True)
+            for k in range(2):
+                for x in range(w // 2 - 10, w // 2 + 10):
+                    im.p(x, H - 37 + k, dk[1])
+            O.blob(im, w / 2.0 - 0.5, H - 45, 4, 4, 'cream', 2.6, 3.0)             # a round light over the portal
+            O.blob(im, w / 2.0 - 0.5, H - 45, 2.5, 2.5, 'glass', 0.8, 2.2)
+            slit(im, 4, H - 34, 6, 16)
+            slit(im, w - 10, H - 34, 6, 16)
+            for k, c in enumerate((dk[1], RAMP['yellow'][3], RAMP['yellow'][2], dk[1])):   # lanterns either side of the portal
+                for x in (w // 2 - 15, w // 2 + 13):
+                    im.p(x, H - 30 + k, c)
+                    im.p(x + 1, H - 30 + k, c if k in (0, 3) else RAMP['yellow'][3])
+        elif kind == 'back':
+            big.win(im, w // 2 - 6, 102, 12, 20, arch=True)
+            big.win(im, w // 2 - 6, 146, 12, 18, lit=True)
+            L3.ivy(im, 22, 7, 96, 80)
+        else:
+            slit(im, w // 2 - 3, 104, 6, 16)
+            slit(im, w // 2 - 3, 148, 6, 16)
+            if kind == 'l':
+                L3.ivy(im, 14, 5, 120, 60)
+        for y in range(H - 5, H):                            # plinth
+            for x in range(w):
+                im.p(x, y, tone('cobble', (2.6 if y == H - 5 else 1.6) - (0.7 if (x + (y // 3) * 4) % 9 < 2 else 0), x, y))
+        return im
+    fb = ('white', 2)
+    X0, D0, Dp = 16, -8, 36                                  # the shaft: 46 wide, 36 deep (it reaches back behind its footprint)
+    M.box(X0, D0, 0, Wb, Dp, H, tex=m3.flat('white', 2.2), front=Tx(face(Wb, 'front'), fb), back=Tx(face(Wb, 'back'), fb), left=Tx(face(Dp, 'l'), fb), right=Tx(face(Dp, 'r'), fb))
+    for z, o in ((129, 2), (H - 4, 3)):                      # cornices that wrap round the shaft
+        M.box(X0 - o, D0 - o, z, Wb + 2 * o, Dp + 2 * o, 4, tex=m3.flat('cream', 2.9), top=m3.flat('cream', 2.4))
+    for cx_, cy_ in ((X0 - 2, D0 - 2), (X0 + Wb - 3, D0 - 2), (X0 - 2, D0 + Dp - 3), (X0 + Wb - 3, D0 + Dp - 3)):   # corner pinnacles
+        M.box(cx_, cy_, H, 5, 5, 9, tex=m3.flat('cream', 2.7))
+        M.hip(cx_ - 1, cy_ - 1, H + 9, 7, 7, 7, tex=m3.flat('blue', 2.0))
+    M.hip(X0 - 3, D0 - 3, H, Wb + 6, Dp + 6, 58, tex=L3.tiles('blue', 2.3))
+    M.box(X0 + Wb / 2.0 - 1, D0 + Dp / 2.0 - 1, H + 57, 2, 2, 12, tex=m3.flat('gold', 3.0))
+    M.box(X0 + Wb / 2.0 - 3, D0 + Dp / 2.0 - 2, H + 63, 6, 4, 2, tex=m3.flat('gold', 3.0))
+    for x0, low in ((0, 'left'), (X0 + Wb, 'right')):         # two low aisles, each under a lean-to roof
+        im = fill(16, 40, 'white', 2.5, 'stone', seed=x0)
+        slit(im, 5, 12, 6, 16)
+        side = fill(24, 40, 'white', 2.5, 'stone', seed=x0 + 3)
+        slit(side, 9, 12, 6, 16)
+        for i2 in (im, side):
+            for y in range(35, 40):
+                for x in range(i2.w):
+                    i2.p(x, y, tone('cobble', (2.6 if y == 35 else 1.6) - (0.7 if (x + (y // 3) * 4) % 9 < 2 else 0), x, y))
+        M.box(x0, 2, 0, 16, 24, 40, tex=Tx(side, fb), front=Tx(im, fb), back=Tx(im, fb))
+        M.shed(x0 - 1, 0, 40, 18, 28, 12, tex=L3.tiles('blue', 2.3), side=m3.flat('white', 2.6), low=low)
+    step = lambda u, v: ('cobble', 2.6 if v < 1 or int(v) == 0 else 1.6)
+    M.box(X0 + Wb / 2.0 - 14, 28, 0, 28, 3, 2.5, tex=step, top=m3.flat('cobble', 2.9))
+    M.box(X0 + Wb / 2.0 - 12, 31, 0, 24, 2, 1.2, tex=step, top=m3.flat('cobble', 2.6))
+    M.foot = (0, 0, 5 * 16 - 2, 28)
+    return M, {'wt': 5, 'dt': 2, 'doors': [X0 + Wb // 2 + 1], 'gaps': []}
+
+
+def _campus():
+    defb(CLOCK_TOWER, _clock_tower)
+
+
 def specs():
     if not _SPEC:
-        _old_lanes(); _market(); _terraces(); _church_hill(); _shipyard(); _fishers()
+        _old_lanes(); _market(); _terraces(); _church_hill(); _shipyard(); _fishers(); _campus()
     return _SPEC
 
 

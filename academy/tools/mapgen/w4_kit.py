@@ -432,11 +432,12 @@ def paint(Wd, st, side='front'):
         elif ch == 'I':
             gridwin(im, cx - min(10, bw // 2 - 2), H - 30, 2 * min(10, bw // 2 - 2), 16)
         elif ch in 'Dd':
-            dw = 16 if bw >= 18 else 14
-            big.door(im, cx - dw // 2, H - 29, dw, 26, st.get('door', 'wood'), arch=st.get('arch', True))
+            dw = st.get('dw') or (16 if bw >= 18 else 14)       # dw, dh: a door sized to the figure (a landmark's portal)
+            dh = st.get('dh') or 26
+            big.door(im, cx - dw // 2, H - 3 - dh, dw, dh, st.get('door', 'wood'), arch=st.get('arch', True), double=dw >= 20)
             for k in range(2):
                 for xx in range(dw):
-                    im.p(cx - dw // 2 + xx, H - 29 + k, C('dark', 1))
+                    im.p(cx - dw // 2 + xx, H - 3 - dh + k, C('dark', 1))
             if ch == 'D' and side == 'front':
                 info['doors'].append(cx)
             info['att'].append(('step', cx, dw))
@@ -451,7 +452,7 @@ def paint(Wd, st, side='front'):
             if ch == 'G' and side == 'front':
                 info['doors'].append(cx)
         elif ch == 'P' and side == 'front':
-            info['pass'].append((x0 + 1, bw - 2))
+            info['pass'].append(st['pas'] if st.get('pas') else (x0 + 1, bw - 2))   # pas: (left pixel, width) of the opening, to set it on whole tiles
         elif ch == 'A' and side == 'front':
             info['arc'].append((x0, bw))
     # upper floors
@@ -575,15 +576,19 @@ def unit(M, x0, y0, w, d, **kw):
                 M.box(x0 + b0, F - 3, z0 + hgl - dz, b1 - b0, 3, 3, tex=m3.flat(pc, 2.7))
     elif info['pass']:
         px, pw = info['pass'][0]
-        ph = min(hg - 8, 30)
+        ph = st.get('ph') or min(hg - 8, 30)                    # ph: clear height of the passage (the figure is 28 px tall)
         dark = lambda u, v: (wall, 1.0)
         for (a, b) in ((0, px), (px + pw, w)):
             if b > a:
                 wbox(a, y0, 0, b - a, d, hg)
         wbox(px, y0, ph, pw, d, hg - ph)
-        for k, grow in ((0, 4), (3, 2)):                        # haunches: the opening reads as an arch
+        for k, grow in (((0, 6), (3, 4), (6, 2)) if pw > 30 else ((0, 4), (3, 2))):   # haunches: the opening reads as an arch
             M.box(x0 + px, F - 2, z0 + ph - 3 - k, grow, 2, 3, tex=m3.flat('cobble', 2.6))
             M.box(x0 + px + pw - grow, F - 2, z0 + ph - 3 - k, grow, 2, 3, tex=m3.flat('cobble', 2.6))
+        if pw > 30:                                            # a wide gateway: dressed jambs and a keystone
+            for a_ in (px - 3, px + pw):
+                M.box(x0 + a_, F - 1, z0, 3, 1.5, ph - 6, tex=lambda u, v: ('cobble', 2.9 if int(v) % 6 else 1.8))
+            M.box(x0 + px + pw / 2.0 - 2, F - 1, z0 + ph - 1, 4, 1.5, 5, tex=m3.flat('cobble', 3.0))
         if fl > 1:
             wbox(0, y0, hg, w, d, H - hg, upper=True)
     elif jet:
@@ -906,7 +911,9 @@ def row(units, dt=3, ghost=None, M=None, x0=0, y0=0, foot=True):
         ud = u.pop('d', None)
         inf = unit(M, x0 + x, y0 + (D - ud if ud else 0), w, ud or D, **u)
         doors += [(dx - x0 + 1, i) for dx in inf['doors']]
-        gaps += [((a - x0 + 1) // 16, max(1, int(round(b / 16.0)))) for a, b in inf['pass']]
+        for a, b in inf['pass']:                              # the tiles that lie wholly inside the opening can be walked
+            c0 = -((-(a - x0 + 1)) // 16)
+            gaps.append((c0, max(1, (a + b - x0 + 1) // 16 - c0)))
         if inf.get('chim') and chim is None:
             chim = inf['chim']
         top = max(top, inf['top'])
