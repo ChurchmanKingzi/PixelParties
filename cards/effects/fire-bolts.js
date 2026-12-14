@@ -19,11 +19,17 @@
 //  (no external additional action), auto-enhances
 //  (no prompt — it MUST be enhanced to play there).
 //
-//  When played in Action Phase or via an immediate
-//  action (Coffee), the player is prompted to choose —
+//  When played in Action Phase with the Hero's normal
+//  Main Action, the player is prompted to choose —
 //  also as the FIRST Action of the Action Phase
 //  (Spielgestalter 14.12.2026): „Yes" keeps the Main
 //  Action unused, „No" pays it.
+//  NOT offered (50 recoil) when the cast is paid by
+//  another effect — Mission charge, Duigno/Zhigao
+//  second Action, bonus slot, a grant, an immediate
+//  action (Coffee) or any effect cast — or while
+//  additional Actions are locked (Duigno, Mission):
+//  `engine.zusatzaktionAngebotOffen`.
 //
 //  Both damage instances are type 'destruction_spell'.
 // ═══════════════════════════════════════════
@@ -31,6 +37,7 @@
 // ─── HELPERS ─────────────────────────────
 
 const { inFlightSpellMultiset } = require('./_log-scan-shared.js');
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');
 
 /**
  * Caster-aware Destruction Magic level on a specific hero. Routes
@@ -173,13 +180,21 @@ module.exports = {
         if (vorher && vorher.pi === pi && vorher.turn === gs.turn) { enhanced = !!vorher.enhanced; recoilDamage = vorher.recoilDamage; }
       } else if (enhancedAvailable) {
         const isMainPhase = gs.currentPhase === 2 || gs.currentPhase === 4;
-        const isImmediate = !!gs._immediateActionContext;
+        // ★ Spielgestalter 14.12.2026 („In beiden Fällen darf der 200er-Weg nicht möglich sein und der 50-Recoil-Weg wird angeboten — Fire Bolts kann sich dort nicht
+        // selbst als additional casten, es wird von einem anderen Effekt gecastet."): wer bezahlt dieses Spiel? (`engine.spielBezahlung`, gestempelt von den Spielwegen)
+        //   • Main Phase, Fire Bolts' EIGENE Bedingung (inhärent, keine Mission-Ladung) → 200 ohne Frage (nur so ist es dort spielbar);
+        //   • sonst nur, wenn die normale Hauptaktion des Helden zahlt und keine Sperre (Duigno, Mission) eine Zusatzaktion verbietet → Frage
+        //     (`engine.zusatzaktionAngebotOffen`, auch als erste Aktion der Action Phase);
+        //   • bezahlt von einem anderen Effekt (Mission-Ladung, Zweitaktions-Zuschlag Duigno/Zhigao, Bonus-Platz, Gewährung, Sofort-/Effekt-Guss: Coffee, Chaos Magic …)
+        //     oder unter einer Sperre → 50 Rückstoß, keine Frage.
+        const bezahlung = engine.spielBezahlung?.(pi, 'Fire Bolts');
+        const selbstBezahlt = isMainPhase && bezahlung?.quelle === 'inhaerent' && !bezahlung.mission;
 
-        if (isMainPhase && !isImmediate) {
+        if (selbstBezahlt) {
           // Main Phase self-providing play → auto-enhanced (no prompt)
           enhanced = true;
           recoilDamage = 200;
-        } else {
+        } else if (engine.zusatzaktionAngebotOffen?.(pi, heroIdx, 'Fire Bolts')) {
           // Action Phase or immediate action → prompt the player.
           // ★ Spielgestalter 14.12.2026 („soll die Additional-Version für 200 Recoil anbieten!"): AUCH als erste Aktion der Action Phase, wenn das Spiel sonst die
           // Hauptaktion nähme. „Hauptaktion zuerst" verhindert nur, dass eine VORGABE die zweite Aktion verschwendet; diese Wahl ist ausdrücklich und freiwillig
@@ -195,6 +210,12 @@ module.exports = {
             // 50 recoil + standard action. Gerrymander redirects which
             // one opp takes.
             gerrymanderEligible: true,
+            // CPU-Lernkanal „Kosten zahlen → Zusatzaktion" (Spielgestalter 14.12.2026): Schlüssel `Fire Bolts#Zusatzaktion`,
+            // Lage-Tags `za:*` (macht 200 statt 50 beim Rückstoß-Ziel einen Unterschied? taugt die gesparte Aktion danach?).
+            // Nur für CPU-Spieler; Menschen sehen die Frage unverändert.
+            ...ZusatzaktionKosten.promptFelder(engine, pi, {
+              karte: 'Fire Bolts', art: 'rueckstoss', basis: 50, erhoeht: 200, damageType: 'destruction_spell',
+            }),
           });
 
           if (engine._confirmSaidYes(confirmed)) {
@@ -202,6 +223,7 @@ module.exports = {
             recoilDamage = 200;
           }
         }
+        // sonst: von einem anderen Effekt bezahlt bzw. Zusatzaktionen gesperrt — 50 Rückstoß (s. o.)
       }
       if (!zweitwurf) engine._fireBoltsEntscheid = { pi, turn: gs.turn, enhanced, recoilDamage };   // fuer einen Zweitwurf (aufgeraeumt in `doPlaySpell`)
 

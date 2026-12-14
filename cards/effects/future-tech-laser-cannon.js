@@ -33,8 +33,8 @@
 //  bei Karten je Instanz: Sperre `equip-effect:<id>`; Abbruch (`false`)
 //  gibt sie zurueck. „any target on the board": Helden und Creatures
 //  beider Seiten, normale Zielregeln. Schadenstyp `artifact`.
-//  Bild (app-fx-102): Aufladen an der Kanone, Pixel-Laserstrahl zum
-//  Ziel, Einschlagring; Klaenge `ability_activate`, `laser`, `damage`.
+//  Bild (app-fx-102): Aufladen an der Kanone (Glut wird gesogen), tiefroter
+//  Pixel-Laserstrahl mit Funkenregen, Einschlag mit Truemmern, Rauch, Rissen; Klaenge `ability_activate`, `laser`, `damage`.
 //  Der Server wartet `SCHUSS_TREFFER_MS` bis zum Einschlag, dann Schaden.
 // ═══════════════════════════════════════════
 
@@ -45,7 +45,7 @@ const SCHADEN = 100;
 const RABATT_JE_KOPIE = 20;
 /** Gleich app-fx-102 `TREFFER_MS` (der Strahl erreicht das Ziel); der Test vergleicht beide Zahlen. */
 const SCHUSS_TREFFER_MS = 420;
-const SCHUSS_REST_MS = 260;   // Einschlagring laeuft nach dem Treffer weiter (= SCHUSS_MS − TREFFER_MS)
+const SCHUSS_REST_MS = 260;   // Wartezeit nach dem Treffer; Truemmer und Rauch laufen im Client bis SCHUSS_MS (1000) weiter, ohne dass der Server wartet
 
 module.exports = {
   isEquip: true,
@@ -95,6 +95,7 @@ module.exports = {
       ms: SCHUSS_TREFFER_MS,
     });
     await engine._delay(SCHUSS_TREFFER_MS);
+    engine._broadcastEvent('play_screen_shake', { intensity: 'medium' });   // Gravitas: der Einschlag lässt das Brett wackeln (Pixel-Wackeln, app-fx-67)
 
     const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: inst.heroIdx };
     if (istHeld) {

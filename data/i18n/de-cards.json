@@ -2327,7 +2327,7 @@
 },
 "Androphobia": {
 "name": "Androphobie",
-"effect": "Das Level dieser Karte auf deiner Hand wird um die Anzahl besiegter Helden (deine und die deines Gegners) verringert. Spiele diese Karte sofort, wenn ein Held durch einen Angriff, einen Zauber oder den Effekt eines Helden oder einer Fähigkeit Schaden erleidet. Lege diese Karte an den geschädigten Helden an. Solange diese Karte an einem Helden angelegt ist, kann er keine anderen Helden mit Angriffen, Zaubern oder Effekten als Ziel wählen. Dies zählt als negativer Statuseffekt."
+"effect": "Das Level dieser Karte auf deiner Hand wird um die Anzahl besiegter Helden (deine und die deines Gegners) verringert. Spiele diese Karte sofort, wenn ein Held durch einen Angriff, einen Zauber oder den Effekt eines Helden oder einer Fähigkeit Schaden erleidet. Lege diese Karte als Anhängsel an den geschädigten Helden an. Solange diese Karte an einem Helden angelegt ist, kann dieser Held keine anderen Helden mit Angriffen, Zaubern, Effekten oder Fähigkeiten als Ziel wählen. Dies zählt als negativer Statuseffekt."
 },
 "Angler Angel": {
 "name": "Anglerengel",

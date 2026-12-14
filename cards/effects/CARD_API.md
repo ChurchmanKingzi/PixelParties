@@ -11305,6 +11305,28 @@ Action ausgelöst wird. […] Ist die erste oder zweite Action der Action Phase 
   erklärt `freiwilligeZusatzaktion: true` und setzt bei „Ja" `gs._spellFreeAction`; `engine.freiwilligeZusatzaktionGewaehlt(cardName)` lässt dann das Spiel als Zusatzaktion
   zählen und die Hauptaktion unverbraucht (doPlaySpell, `_castSpellImmediately`, `_resolveImmediateActionPick`); bei „Nein" zahlt die Hauptaktion. Heute nur Fire Bolts —
   Archer, Archer of Teocuilatl, Board of Kings, Blue-Ice Dragon & Co. überspringen ihre Wahl noch (`spielNimmtHauptaktion` bzw. „nicht inhärent"), Rückfrage beim Spielgestalter.
+  **★ Wann das Angebot erscheinen darf: `engine.zusatzaktionAngebotOffen(pi, heroIdx, cardName, opts?)`** (Spielgestalter 14.12.2026, Fire Bolts: „In beiden Fällen darf
+  der 200er-Weg nicht möglich sein und der 50-Recoil-Weg wird angeboten — Fire Bolts kann sich dort nicht selbst als additional casten, es wird von einem anderen Effekt
+  gecastet."). Das EINE Prädikat für jede Karte mit so einer freiwilligen Wahl — Zauber und Kreaturen, Hand-, Sofort- und Effektweg gleich; im `onPlay`/`beforeSummon`:
+  ```js
+  if (engine.zusatzaktionAngebotOffen(pi, heroIdx, CARD_NAME)) { /* Frage; bei „Ja": gs._spellFreeAction = true (Spell) bzw. gs._summonModeUpgradedToInherent = pi (Creature) */ }
+  else { /* nur der normale Weg, keine Frage */ }
+  ```
+  true nur, wenn (1) die normale Hauptaktion des Helden das laufende Spiel bezahlt — der Stempel `engine.spielBezahlung(pi, cardName)` hat `quelle: 'haupt'` (nicht
+  `'gewaehrung'`: enge Gewährung, Mission-Ladung, Zweitaktions-Zuschlag von Zhigao/Duigno …; nicht `'bonus'`: Torchure/Clausss/Karian; nicht `'inhaerent'`, `'platzieren'`,
+  `'reaktion'`, `'effekt'`: Coffee, Chaos Magic, jeder `_castSpellImmediately`/`summonCreatureWithHooks`), (2) keine passende enge Gewährung zuerst zahlt, (3) weder Duigno
+  (`additionalActionsLocked`, auch vorläufig) noch Mission of the Light Brigade sperrt (`zusatzaktionAngebotGesperrt` — Mission auch mit Ladungen: die Karte würde sich
+  sonst selbst eine Zusatzaktion schenken). Ohne Stempel für die Karte: false; `{ vorschau: true }` fragt vor dem Spiel („stünde jetzt die Hauptaktion offen?").
+  Den Stempel setzen server.js (`doPlaySpell`, `doPlayCreature`) und die Effektwege mit `engine.spielBezahlungSetzen(pi, cardName, quelle, { mission })` (gibt die
+  Rücknahme zurück, im `finally` rufen). Eine eigene Bedingung der Karte, unter der sie OHNE Wahl eine Zusatzaktion ist (Fire Bolts in der Main Phase mit Bedingung:
+  `spielBezahlung(…).quelle === 'inhaerent' && !….mission`), prüft das Skript davor selbst.
+* **★ Gewährungen zuerst** (Spielgestalter 14.12.2026: „Zusatzaktionen sind oft beschränkt — nimm die spezifischste zuerst"): steht in der Action Phase die Hauptaktion
+  noch offen und passt eine ENGE Gewährung (nur bestimmte Karten, Kartentypen oder Helden), zahlt sie VOR der Hauptaktion; unter mehreren die engste.
+  `engine.zusatzaktionEnge(typeId|config)`: Kartenfilter 2, je fehlendem Kartentyp (Creature/Spell/Attack) 1, Heldenbindung 1; 0 = nicht enger (Mission,
+  Zweitaktions-Zuschläge, Typen für alle Kategorien ohne Filter; ausdrücklich: `engerAlsHauptaktion: false` bzw. eine Zahl in `registerAdditionalActionType`).
+  `engine.engeZusatzaktionFuer(pi, cardName, heroIdx, heroOwner?, { anbieterId? })` → `{ typeId, anbieterId, enge }` (server.js `doPlaySpell`/`doPlayCreature`);
+  `findAdditionalActionForCard` liefert jetzt den engsten Geber. `getAdditionalActions` sortiert nach Enge und markiert `vorHauptaktion` — der Client bietet bei offener
+  Hauptaktion nur diese an (Wahl bleibt beim Spieler: gewählter Geber `additionalActionProvider`). Weite Quellen zahlen nie vor der Hauptaktion.
 * **★ „place" ist keine Aktion** (Spielgestalter 14.12.2026: „Nur Effekte, die ausdrücklich "place" sagen, gelten NICHT als verbrauchte Action."):
   Effekt-Platzierungen (`actionPlaceCreature`, `placeFromPile` …) laufen ohnehin an allen Toren vorbei. Für ein HANDSPIEL, das ein Place ist, markiert
   das Skript `inherentIstPlatzieren: true` (500 Piranhas) bzw. die gemeinsame `inherentAction`-Funktion `fn.platzieren = true` (Deepsea-Tauschplatz);
@@ -11316,6 +11338,12 @@ Action ausgelöst wird. […] Ist die erste oder zweite Action der Action Phase 
   kein `_actionsPlayedThisTurn` (The Master's Key, Mission of the Light Brigade), kein Bleed (`_bleedTriggersForAction`), keine Aktionsfolge; doPlayCreature zählt auch
   `hero._actionsThisTurn` (Friedhelm, Sol Rym) nicht. Stattdessen meldet die Engine `onCreaturePlaceResolved` (gleiche Nutzlast ohne Aktionsfelder) für Karten, die auf
   „places a Creature" hören (Madame Guillotine).
+  **Keine Helden-Aktion** (Spielgestalter 14.12.2026): ein Place wird von keinem Hero ausgeführt — kein Tor und keine Steuer, die an einer Helden-Aktion hängt, gilt dafür.
+  Erkannt an EINER Stelle, `engine.spielIstPlatzieren(pi, heroIdx, cardData, { zoneSlot })`; alle Helden-Tore an EINER Stelle, `engine.heldAktionGesperrt(pi, heroOwner,
+  heroIdx)` (Kent/Chalice, Ghuanjuns Kombo, Sol Rym/Friedhelm, Treasure Hunter's Backpack, Divine Gift of Skill, Plant Golem, Saint Nicolas) — eine neue Helden-Sperre
+  gehört dorthin. `validateActionPlay` überspringt sie (und Berserk) für einen Place und meldet `istPlatzieren`; `doPlayCreature` verlangt dann keine
+  `payHeroActionCost` (Saint Nicolas' Potion). `canPlayCard` von Held/Ausrüstung bekommt `herkunft.platzieren`; `canHeroSummon(…, { platzieren: true })` übergeht
+  Frost/Betäubung/Netz/Fessel und Berserk.
 * **Wächter:** `test/zusatzaktion-tore.test.js` (Engine-Prüfungen + statischer Scan der Kartenskripte mit kommentierter Ausnahmeliste).
 
 
@@ -27841,3 +27869,36 @@ Neuer Text: Handpreis −20 je Kopie in der Ablage (`selfCostReduction`, unverä
 * Schuss = `equipEffect` + `onEquipEffect` (Vorbild Pocket Catapult): Klick, keine Aktion, Sperre `equip-effect:<inst.id>`, Abbruch der Zielwahl (`false`) gibt sie zurück; Ziele Helden/Creatures beider Seiten, Schadenstyp `artifact`. Mit Future Tech Mecha Pilot Heinz läuft er dank `zweiterEquipLauf` zweimal.
 * „Only 1 at a time" über `canPlayWithHero` (Kontrolle statt Brettseite): der Server wertet den Vertrag für Artefakte aus, die Handkopien sind ausgegraut, Effekt-Wege (Ausrüsten aus Deck/Ablage, Copy Device) fragen ihn ebenfalls.
 * Animation `app-fx-102` (Ereignis `play_laser_cannon_shot { from, to, ms }`): Aufladen 0–240 ms, Pixelstrahl bis 420 ms (Treffer: Server wartet `SCHUSS_TREFFER_MS = 420`, dann Schaden), Einschlag bis 680 ms (`SCHUSS_REST_MS = 260`). Klänge `ability_activate`, `laser`, `damage`.
+
+## Androphobia — Reaction, die als Anhängsel mit Status `androphobia` am getroffenen Helden liegt (14.12.2026)
+
+`cards/effects/androphobia.js` (`activeIn: ['hand','support']`, Test `androphobia`). Kern wie Curse/Shrink: Anhängsel mit ECHTEM, heilbarem Status (`STATUS_EFFECTS.androphobia`, Icon 🚫, `anhaengselStatusHooks` mit `heilenWirftAb`, `statusFolgtImmunitaet`, `attachmentStatus`, `countsAsNegativeStatus`); Unterschied: die Karte ist NATIV eine Reaction (Hand-Fenster nach Schaden) und wird nur auf dem Brett als Anhängsel behandelt.
+
+* **Neue Verträge im Nach-Schaden-Hand-Fenster** (`_checkAfterDamageHandReactions`): `firesForOpponentHeroDamage` (auch der GEGNER des getroffenen Helden wird gefragt, bei jedem überlebten Treffer, nicht nur bei Niederlage), `cpuOpponentPass` (die CPU bekommt diesen Gegnerdurchgang — sonst nie; die Skript-Bedingung entscheidet allein), `attachesToTarget` (das Fenster schiebt die Karte NICHT in die Ablage und lässt keinen Ablage-Flug laufen; `afterDamageResolve` legt sie per `placeAttachment` an und gibt `true` zurück — bei `false` (Anti Magic, Resistance, Effekt-Immunität, Charme, keine freie Zone) fällt sie wie jede Reaktion in die Ablage, mit Flug). Dazu `skipPostResolveDiscard: true` (kein Ablage-Zug, keine Buddy-Ersetzung).
+* **Auslöser** (`afterDamageCondition`): nur ein Held, den der Reagierende NICHT kontrolliert (an eigene Helden gelegt wäre sie nur ein Nachteil — so fragt das Fenster nie bei eigenen Treffern), der lebt (kein `firesOnLethalDamage`), die Karte noch nicht trägt und eine freie Support Zone hat; Quelle = Attack, Spell oder Effekt eines Helden/einer Ability (Kartentyp Attack/Spell/Hero/Ability, Schadenstyp attack/hero/`*_spell`, als-Attack/Spell-zählende Effekte); NICHT Kreatur, Artefakt, Trank, Burn/Poison.
+* **Stufe**: `reduceCardLevel` = Anzahl besiegter Helden BEIDER Seiten (benannt, HP ≤ 0), nur Handkopie, namensweit einmal (`selbstsenkungZaehlt`), Stapel (`pileSide`) und Brettkopie melden 0.
+* **Zielsperre** „cannot target other Heroes with Attacks, Spells, effects or Abilities": Engine-Picker-Filter `markiereAndroGesperrte` am selben Flaschenhals wie Blinded (`promptEffectTarget` + CPU-Hülle in `_cpu.js`), Wirkerfinder `_blindWirkerFuer(playerIdx, config, 'andro')` (Parameter `art`; Blinded unverändert). Alle ANDEREN Helden beider Seiten werden `ineligible`; der Wirt selbst, Kreaturen, Ausrüstung, Zonen und Karten bleiben wählbar; Opt-out `config.ignoreBlinded`; `_blindAusgenommen` („can always choose any target") gilt auch hier. Kreaturen-Effekte des Wirts sind Effekte der Kreatur und fallen nicht darunter. **Grenze:** die Hand prüft nicht vorab, ob ein Attack/Spell mit NUR Heldenzielen noch spielbar ist (anders als Blinded); er scheitert erst an der Zielwahl ohne gültiges Ziel.
+* **Animation** `public/app-fx-103.jsx` (`ppFx103Furcht`, Ereignis `play_androphobia_dread { owner, heroIdx }`, Server wartet 620 ms bis zum Status, gesamt 1000 ms): drei Gedankenpunkte, zwei Gedankenblasen mit dunklen Heldensilhouetten und rotem Verbotszeichen, Zitterstriche und Schweißtropfen am Helden; Hero-Pixelgröße, Bayer-Dither, Palettenfarben; Klänge `elem_dark`, `debuff`, `jumpscare`, `negate`. Badge `androphobia` in `app-shared.jsx`.
+* **Kunst:** `data/card-art/native/Androphobia.png` (76×51, aus dem gelieferten 594×398-Bild per Zellenmedian zurückgerechnet).
+
+
+## ★ Lernkanal „Kosten zahlen → Zusatzaktion" (Spielgestalter 14.12.2026, Fire Bolts)
+
+**Anlass:** Fire Bolts fragt („Increase recoil damage to 200 to make Fire Bolts an additional Action?"), die CPU lehnte den abbrechbaren Confirm bisher immer ab. Vorgabe: „Kommt darauf an — lässt sich der Schaden absorbieren, macht 200 überhaupt einen Unterschied (Ziel mit 50 HP stirbt so oder so), lohnt sich die Zusatzaktion (kann die gesparte Hauptaktion danach etwas besiegen)? Macht der Preis keinen Unterschied, sehr wahrscheinlich zusagen; sonst im Training situativ lernen."
+
+**Bauart:** FORM 1 (`optIn`, `scripts/training/decision-channels.js`) mit eigenem Schlüssel wie die Kostenfrage von Quest of the Chosen One — kein neues Aufzeichnungsfeld, kein neuer Trainer-Export. Modul `cards/effects/_zusatzaktion-kosten-shared.js`:
+
+| Stufe | Wo | Was |
+|---|---|---|
+| Markierung | Prompt der Karte | `...ZusatzaktionKosten.promptFelder(engine, pi, { karte, art, … })` → `decisionKey: '<Karte>#Zusatzaktion'`, `lernTags: ['za:…']`, `zusatzaktionKosten` (nur für CPU-Spieler, Menschen sehen die Frage unverändert) |
+| Aufzeichnung | `_decision-log.js` (Trichter) | `optIn`-Zeile unter dem Schlüssel, Tags als `g`, ja/nein |
+| Fit | Form 1 | `optInRules['<Karte>#Zusatzaktion']` (Grundrate + additive Deltas je Tag, Welch-Gate, Cluster-Korrektur; ohne signifikante Grundrate nur die eigenen `za:*`-Tags) |
+| Nutzung | `cpuGenericChoice` (`_cpu.js`) | eigener Zweig für Confirms mit `zusatzaktionKosten`, VOR dem Karten-Override: `ZusatzaktionKosten.entscheide` = Veto > Exploration > Startwert (`prior(tags)`) + `deckProfile.optInScore` |
+| Suche | `promptHasPinnedAnswer` | die MCTS-Suche plant solche Confirms nicht ein — der Kanal entscheidet |
+| Zugablauf | `runActionPhase` | gezahlt in der Action Phase (`engine._zaGezahltZug`) → `_cpuAPFreePlay`, die gesparte Hauptaktion wird im selben Zug noch benutzt (vorher hätte der Phasenwechsel sie verfallen lassen) |
+
+**Merkmale (`za:*`):** `za:rs:` Ausgang des höheren Preises gegen den Grundpreis, je mit der Zielwahl, die die CPU wirklich träfe (`_cpu-eigenschaden.bewerteZiel`): `egal` (mit `za:grund:` `stirbt-sowieso` / `immun` / `tod-nuetzt` / `abwendbar` / `gleich` / `keinziel`), `ueberlebt`, `tod-kreatur`, `tod-held`, `letzter` · `za:ziel:` held/kreatur · `za:ziel-hp:` ≤50 / 51-200 / 201-400 / 401+ · `za:rest:` tot/lo/mid/hi · `za:puffer:` HP-Summe der eigenen Helden · `za:heil:` Heilung/Schutz auf der Hand · `za:folge:` 0/1/2+ wirkbare Spell/Attack/Creature-Handkarten für die gesparte Aktion · `za:toedlich:` sieg/ja/nein (Schaden in der Folge, gegnerischer Held ≤ 250 HP; sieg = sein letzter) · `za:weg:` aktion/sofort/haupt · `za:gegner-brett:` 0/1-2/3+. Zustands-Tags (`st:*`) kommen wie bei jeder Form-1-Zeile dazu.
+
+**Startwert:** `letzter` → nie zahlen (auch nicht beim Erkunden). `egal` → **+15** (nahezu sicher; eine gelernte Regel ist auf ±20 geklemmt). Sonst neutral: Folge 0 −6 / 1 +2 / 2+ +3, tödlich +4 (sieg +5), `tod-held` −10, `tod-kreatur` −3, Rest lo −3 / hi +2, Heilung +1. Gezahlt wird bei Startwert + gelerntem Punktwert > 0. **Erkunden** (nur Datensammeln, `deckProfile.isCollecting()`): `PP_OPTIN_EXPLORE` (0,25, ohne Regel) bzw. `PP_RULE_EXPLORE` (0,15) als Münzwurf; bei `egal` nur `PP_ZA_EGAL_EXPLORE` (0,03) und nur als Ablehnung.
+
+**Andere Karten anschließen** („you may pay X to summon/play this as an additional Action": Archer, Board of Kings, Teocuilatl, Surprise-Spinnen, Empty Armor, The Salt Dunes …): den abbrechbaren Confirm mit `...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: '<art>', … })` versehen. Gibt es die Kosten-Art noch nicht, kommt sie als Funktion nach `KOSTEN_ARTEN` (Rückgabe: Kosten-Tags, mindestens `za:rs:<klasse>` in derselben Bedeutung — `egal` heißt „der Preis ändert am Ausgang nichts", `letzter` „der Preis verliert die Partie"). Heute gibt es `rueckstoss` (`basis`, `erhoeht`, `damageType`: ein eigenes Ziel wählen). Naheliegend: `schaden-alle` (Salt Dunes), `schaden-fest` (Empty Armor 100), `abwurf`, `gold`. Entscheidet die Karte OHNE Prompt (Main Phase, Pflicht-Kosten), läuft das wie bei Quest über `cpuPlayVeto` + eine selbst geschriebene `optIn`-Zeile (`_decision-log.notiere`) — für Fire Bolts noch nicht verdrahtet (die Main Phase verstärkt dort ohne Frage).
