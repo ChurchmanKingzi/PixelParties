@@ -1636,7 +1636,7 @@ TALK("shirin", "day2@gym", {
 });
 TALK("shirin", "classes", {
   main: [
-    { when: DAY(3), say: "shirin", text: "\"First classes! You had Lore with Professor Ashdown? She'll make you love a dead king by Friday. Resist. Or don't; it's good for your grade.\"" },
+    { when: DAY(3), say: "shirin", text: "\"First classes! You had Lore with Professor Ashdown? She'll make you root for the thieves by Friday. Resist. Or don't; it's good for your grade.\"" },
     { when: DAY(5), say: "shirin", text: "\"Card Design with the Founder! Did you understand any of it? Good. Neither did I, my first year, and I passed with an A.\"" },
     { when: PLAN("shirin", "gym"), say: "shirin", text: "\"Yes, I'm at the gym. Thinking is a full-body activity. That's science. Probably.\"" },
     "\"Ranked match for me on Saturday. No, I don't want to talk about it. Ask me about your homework.\"",

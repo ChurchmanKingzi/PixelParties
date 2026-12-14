@@ -14,7 +14,7 @@ status: ok
 # Namensaufruf bei Professor Ashdown
 
 ## Kurzfassung
-Erste Lore-Stunde: Professor Ashdown ruft die Namen auf Papier auf. Bei „Hale“ stockt ihr Bleistift einen Atemzug lang, „Hale, V.“, und aus der hintersten Ecke antwortet Viktor „Present“, ohne dass sie aufsieht. Rowan beobachtet sie, beobachtet Viktor oder schreibt mit; danach ein guter Vortrag über tote Könige, Flavor text als Beweismittel und eine Folie vom Ruinenfeld. Wer zu spät kommt, sitzt allein mit Viktor in der letzten Reihe.
+Erste Lore-Stunde: Professor Ashdown ruft die Namen auf Papier auf. Bei „Hale“ stockt ihr Bleistift einen Atemzug lang, „Hale, V.“, und aus der hintersten Ecke antwortet Viktor „Present“, ohne dass sie aufsieht. Rowan beobachtet sie, beobachtet Viktor oder schreibt mit; danach der Überblick „Spiel, Liga, Academy, Pixel Planet“ (`lore1_frame`) mit Flavor text als Beweismittel und einer Folie vom Ruinenfeld. Wer zu spät kommt, sitzt allein mit Viktor in der letzten Reihe.
 
 ## Festgelegt
 Auf jedem Pfad, wenn die Szene läuft:
@@ -43,8 +43,8 @@ Trocken-komische Unterrichtsszene, die Ashdown trägt (knapp, klug, warm wider W
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~770 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_rollcall` — 56-arc1-closed.js:120 · ~770 Wörter
+**Code-Szenen** (1, zusammen ~769 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_rollcall` — 56-arc1-closed.js:120 · ~769 Wörter
 
 **Auslöser:**
 - aufgerufen von `wd_a_3` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)

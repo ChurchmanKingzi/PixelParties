@@ -50,7 +50,7 @@ Schlüssel mit „(neu)“ sind Vorschläge.
   - Fr: „The Chancellor said 'opportunity' eleven times. It is not a word that has ever been used at a funeral.“
     - Option „"Show me the watch."“ → „My grandmother's. It has stopped once in sixty years. At a wedding.“ +1, LEARN `fiona_x_watch_grandmother` (neu).
   - T: –
-- **classes (Tag 3/5):** Lore (der König mit seinem Deck), Delgado.
+- **classes (Tag 3/5):** Lore (der Heist gegen den grausamen Magier), Delgado.
   - S: bestehend.
   - F: „Professor Ashdown asked who would read the inscription aloud. I have never volunteered so quickly. Two people moved seats.“
     - Option „"Was it worth it?"“ → „Entirely.“ +1 „Matched her deadpan“.

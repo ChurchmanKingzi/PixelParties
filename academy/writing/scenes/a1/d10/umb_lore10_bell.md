@@ -17,7 +17,7 @@ status: ok
 Tag 10, zweite Lore-Stunde. Auf der Leseliste steht „compiled by Imogen Ashdown“. Beim Namensaufruf bleibt Viktors Platz leer: Rowan deckt ihn (halb wahr: Ruinenfeld; oder wahr: Krankenstation wegen des Handgelenks) oder schweigt, und Ed verplappert sich vor dem ganzen Saal.
 
 ## Festgelegt
-- Glocke 08:40 (`umb_lore10_bell`): hingehen → `umb_cover`; schwänzen ("One week without dead kings."). Alternativ über die Stelle „Lore & History (9:00)“ vor der Lecture Hall (08:30–09:15).
+- Glocke 08:40 (`umb_lore10_bell`): hingehen → `umb_cover`; schwänzen ("One week without the Cuteness Wars."). Alternativ über die Stelle „Lore & History (9:00)“ vor der Lecture Hall (08:30–09:15).
 - Handout "READING FOR WEEK TWO … compiled by Imogen Ashdown" → `ashdown_first_name` auf jedem Pfad der Stunde. `met_ashdown`, falls noch nicht.
 - Ashdown: "We have eleven centuries to cover and I have promised to stop at half past ten." … "Mr. Hale?" – Stille.
 - Mit `umb_rope_held`: "He's walking the ruins field for your class, Professor." (halb wahr) → "Is he." Sie hakt etwas ab → `umb_covered_viktor`.
@@ -36,9 +36,9 @@ Schulkomödie mit kleinem moralischem Gewicht; Ed trägt den Lacher, Ashdown die
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~499 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_lore10_bell` — 57-arc1-rope.js:660 · ~49 Wörter
-- `umb_cover` — 57-arc1-rope.js:672 · ~450 Wörter
+**Code-Szenen** (2, zusammen ~498 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_lore10_bell` — 57-arc1-rope.js:660 · ~50 Wörter
+- `umb_cover` — 57-arc1-rope.js:672 · ~448 Wörter
 
 **Auslöser:**
 - Ereignis `umb_lore10_bell` → `umb_lore10_bell`, Tag 10 08:40–09:05

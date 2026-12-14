@@ -172,7 +172,7 @@ scene("umb_rollcall", {
         N("He isn't looking at the slides. He's looking at her, the way you'd take a bearing on a landmark."),
         { flag: "umb_rc_viktor" }, LEARN("viktor_x_watches_ashdown") ] },
       { text: "Get your pencil out. Take notes.", steps: [
-        N("You find a clean page and start halfway through a sentence about a fishing right."),
+        N("You find a clean page and start halfway through a sentence about flavor text."),
         { flag: "umb_rc_notes" }, LEARN("rowan_x_handwritten_notes") ] }
     ] },
 

@@ -527,7 +527,7 @@ scene("talk_freya_classes", {
   steps: [
     ...IN("freya", "classes"),
     { when: (s) => s.day === 3 && s.minutes < 540, jump: "pre" },
-    T("freya", "\"Lore and History. Professor Ashdown made a dead king sound like a man you could have a drink with.\" A small nod. \"I approve of her. I'll go again.\""),
+    T("freya", "\"Lore and History. Professor Ashdown read out 'The Cuteness Wars' with a perfectly straight face.\" A small nod. \"I approve of her. I'll go again.\""),
     LEARN("freya_x_approves_ashdown"),
     T("freya", "\"Then Coach Delgado, at the Domes. She watched our hands for an hour. Everybody here watches hands.\" Her eyes drop to yours, briefly. \"Yours too, I think.\""),
     { choice: [
@@ -1216,8 +1216,8 @@ scene("talk_hedda_classes", {
     ...IN("hedda", "classes"),
     { when: (s) => s.day === 5 && s.minutes >= 1080, jump: "grill" },
     { when: (s) => s.day === 3 && s.minutes < 540, jump: "pre" },
-    T("hedda", "\"Lore and History. Professor Ashdown spent twenty minutes on a war that started over a fishing right.\" Her eyes narrow. \"Twenty minutes. On FISH. So I asked a question about the fish.\""),
-    T("hedda", "\"She answered it. Properly, with a date.\" Grudging. \"I've put her on my list of reasonable adults. It's a short list. Mama's on it, under protest.\""),
+    T("hedda", "\"Lore and History. Professor Ashdown told us about wars above the clouds, and not one person asked what anybody ate.\" Her eyes narrow. \"So I asked.\""),
+    T("hedda", "\"She answered it. Properly, with a source and a page number.\" Grudging. \"I've put her on my list of reasonable adults. It's a short list. Mama's on it, under protest.\""),
     LEARN("hedda_x_reasonable_adults"),
     { choice: [
       { text: "\"Who else is on the list?\"", steps: [
@@ -1233,10 +1233,10 @@ scene("talk_hedda_classes", {
             LEARN("hedda_dislike_7"),
             AFF("hedda", -1, "Offered to sign unread") ] }
         ] } ] },
-      { text: "\"Did you ask about the fish, or for them?\"", steps: [
-        ME("\"Did you ask about the fish, or for them?\""),
-        T("hedda", "\"For them. Obviously.\" A pause, and something nearly like a smile. \"Nobody ever asks for the fish.\""),
-        AFF("hedda", 1, "Took the fish seriously") ] },
+      { text: "\"Did you ask about the food, or for them?\"", steps: [
+        ME("\"Did you ask about the food, or for them?\""),
+        T("hedda", "\"For them. Obviously.\" A pause, and something nearly like a smile. \"Nobody ever asks what the creatures eat.\""),
+        AFF("hedda", 1, "Took her question seriously") ] },
       { text: "\"Ever thought about just having a burger and a quiet life?\"", steps: [
         ME("\"Ever thought about just having a burger and a quiet life?\""),
         T("hedda", "\"Every day somebody suggests it.\" Flat, and not loud. \"As if it were a new idea. As if I'd never heard of burgers.\" She looks away up the path. \"It isn't funny the first time either.\""),
@@ -4733,7 +4733,7 @@ scene("talk_fiona_classes", {
   steps: [
     ...IN("fiona", "classes"),
     { when: (s) => s.day === 3 && s.minutes < 540, jump: "pre" },
-    T("fiona", "\"Lore and History. Professor Ashdown told us about a king who was buried with his deck.\" Deep approval. \"Forty cards and a crown. I should like that. Without the crown.\""),
+    T("fiona", "\"Lore and History. Professor Ashdown told us about a heist against a cruel mage's schemes and traps.\" Deep approval. \"A house that wants you dead, and a plan. I should like that. Without the plan.\""),
     T("fiona", "\"Then Coach Delgado asked me to stop making the room go quiet. I said I would try.\" A pause. \"I did not try.\""),
     // Gewonnene Wette (chal_fiona, 46-isle-challenge.js: fiona_burial_card, Harpyformer Choir) (O-035)
     { when: (s) => !!s.flags.fiona_burial_card, say: "fiona", text: "\"You already know mine, Rowan Vance. The Harpyformer Choir. I have decided it goes face up. It is no use singing face down.\"" },
@@ -4743,8 +4743,8 @@ scene("talk_fiona_classes", {
         T("fiona", "\"My deck, my knitting, and a very good pair of boots, in case it is a long walk.\""),
         LEARN("fiona_7"),
         AFF("fiona", 1, "Unfazed by death talk") ] },
-      { text: "\"Can we talk about something less grim than kings in coffins?\"", steps: [
-        ME("\"Can we talk about something less grim than kings in coffins?\""),
+      { text: "\"Can we talk about something less grim than houses full of traps?\"", steps: [
+        ME("\"Can we talk about something less grim than houses full of traps?\""),
         T("fiona", "\"We can.\" A pause, placed with care. \"Most people prefer to. It all happens anyway, Rowan Vance, whether we talk about the weather instead or not.\""),
         LEARN("fiona_dislike_3"),
         AFF("fiona", -1, "Squeamish about death talk") ] },

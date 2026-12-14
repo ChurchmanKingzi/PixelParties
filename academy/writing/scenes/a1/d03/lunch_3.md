@@ -32,8 +32,8 @@ Trocken, laut, warm: Die Mess als Ort, an dem man zum ersten Mal einen Alltag sp
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~329 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lunch_3` — 46g-lunch.js:47 · ~329 Wörter
+**Code-Szenen** (1, zusammen ~331 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `lunch_3` — 46g-lunch.js:47 · ~331 Wörter
 
 **Auslöser:**
 - aufgerufen von `wd_b_3` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)

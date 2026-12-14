@@ -21,9 +21,9 @@ Auf jedem Pfad (auch zu spät, dann ohne Namensaufruf):
 - Methode: „Flavor text is evidence … The Founder's tales are evidence too. Of what the Founder believes.“
 - Ebene 1 (vage): junger Matrose, Schiffbruch an der Nordküste der Insel, lange allein, ein Notizbuch voller Zeichnungen (Legende, ausführlich erst in Woche 2). Kein Name, keine Wochenzahl. Die Mosaiken der Insel „sollen ihn inspiriert haben“: „The surface mosaics are decorative. Probably.“ Vor 30 Jahren der Druck des Notizbuchs: Kaboom Alpha, auf dieser Insel gedruckt, erste Iteration des Spiels; die Karte ganz ohne Bild („Somebody meant to paint it later. Or never.“). Danach Turniere in jedem Hafen.
 - Ebene 2: erstes organisiertes Turnier vor 30 Jahren (dieses Frühjahr), erste Weltmeisterschaft, Kaboom Entertainment (organized-play division), Kaboom Pro League („Saturday evenings, streamed“; die Top Deck ist voll; kein Wort über Lilia); Academy gebaut vom Founder auf der Insel, auf der die Legende beginnt; Charter, Häuser, Ladder („a matter for Professor Santángel“). Warum hier: „outside the syllabus … for the quiet“ (nie das Portal, nie Umbra, nie Hale).
-- Ebene 3 (Überblick): Pixel Planet ist quadratisch, „like one gigantic pixel“ (offizielle Lore); Mr. Kaboom wollte es als Geschichte der Welt gelehrt, „as if somebody might check“. Chuck, the Crazy Veteran: von der Marketingabteilung gedruckt, während er auf See war; seitdem prüft er jede Karte selbst. Fußnoten, die sie „überspringt“ (zwanzig Minuten): der König, der mit seinem Deck begraben wurde („Forty cards and a crown“), der Krieg um ein Fischereirecht (Hedda fragt „Which fish?“; Ashdown antwortet mit Datum, Fluss und dem Namen eines kleinen Fisches).
+- Ebene 3 (Überblick): Pixel Planet ist quadratisch, „like one gigantic pixel“ (offizielle Lore); Mr. Kaboom wollte es als Geschichte der Welt gelehrt, „as if somebody might check“. Chuck, the Crazy Veteran: von der Marketingabteilung gedruckt, während er auf See war; seitdem prüft er jede Karte selbst. Keine „Fußnoten“: König-mit-Deck und Fischereikrieg waren Erfindungen eines früheren Agenten und sind gestrichen (Spielgestalter 14.12.2026).
 - Die vier Episoden, wörtlich als Titel gelesen und jeweils nur mit einem vagen Satz kommentiert:
-  1. „The Cuteness Wars high above the clouds“ (Marit: „that is my deck. That is my deck's autobiography!“)
+  1. „The Cuteness Wars high above the clouds“ (Marit: „that is my deck. That is my deck's autobiography!“; Hedda fragt „What did they eat? Up there, above the clouds?“ und bekommt eine Antwort mit Quelle und Seitenzahl, danach steht Ashdown bei ihr auf der Liste vernünftiger Erwachsener)
   2. „The heist that confronted the greatest thieves in the world with a cruel mage's schemes and traps“ (Tobias: „Smash and grab. That's my deck, that is.“; Ashdown: „The plan did not last long.“)
   3. „The awakening of something in the deepest parts of the oceans“ (Freddie: „SOMETHING?! … Is it bigger than a whale?“; Ashdown: „I find that restful.“)
   4. „The scientific genius that started the greatest Hero's journey of all“ (Maisie: „What did they build, love?“). Die Reise selbst ist die von **Monia**: „The coolest girl Pixel Planet ever saw“; „cool“ elfmal pro Seite. Rowan kennt den Namen von den Karten.
@@ -41,8 +41,8 @@ Trocken-komisch und knapp: Ashdown trägt die Stunde, mit warmer Schärfe; bei E
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1976 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lore1_frame` — 56a-lore-class.js:39 · ~1976 Wörter
+**Code-Szenen** (1, zusammen ~1892 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `lore1_frame` — 56a-lore-class.js:39 · ~1892 Wörter
 
 **Auslöser:**
 - aufgerufen von `umb_rollcall` in `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“)
@@ -63,7 +63,7 @@ Trocken-komisch und knapp: Ashdown trägt die Stunde, mit warmer Schärfe; bei E
 - Rowan erfährt ashdown_8 („She avoids one first-year in particular and watches him when he is not looking.“) — wenn !!(s.flags || {})[k]
 - Rowan erfährt chuck_7 („There is a Hero card called 'Chuck, the Crazy Veteran' and he is embarrassed by it: marke…“)
 
-**Figuren (Anzahl Redezeilen):** ashdown (35), freddie (1), hedda (1), maisie (1), marit (1), tobias (1)
+**Figuren (Anzahl Redezeilen):** ashdown (34), freddie (1), hedda (1), maisie (1), marit (1), tobias (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

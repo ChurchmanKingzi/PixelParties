@@ -30,11 +30,11 @@ Freetime-Hedda ist mitten in einer Kampagne: Sie hat ein Projekt in der Hand (Kl
 - Fr: zeigt die Spalte THE BROWN ONE. — "That's not a gull. I don't know what it is. I've never said that out loud before." · Option „"Ask the bird warden?"“ → neu `hedda_x_maud_notes` (Zettel im Versteck am Spit), AFF +2 „Took the brown one seriously“.
 - T: Tag 2 kaum erreichbar; wie Fr.
 
-**classes** (Tag 3/5, Ashdown, Fischereirecht)
+**classes** (Tag 3/5, Ashdown, Cuteness Wars)
 - S: Liste der vernünftigen Erwachsenen (besteht).
 - F: Sie streitet über Delgado. — "Delgado says every card is a tool. A hammer is a tool. I don't put a hammer in a forest." · Option „"So what's in your forest instead?"“ → `hedda_6`, AFF +1 „Asked about the forest“.
 - Fr: die aussortierten Karten. — "I left out three Spells. They win. They're also horrible. I'd rather lose with a straight face." · Option „"Show me which three."“ → neu `hedda_x_three_left_out`, AFF +1 „Respected the box“; Option „"That's why you're stuck at the bottom."“ → AFF −1 „Made it about winning“.
-- T (ab Tag 3): Ashdowns Krieg um Fischrechte trifft sie anders. — "Twenty minutes on a fishing war, and everyone took notes like it was history. It isn't history where I'm from." · Option „Say nothing. Just stay.“ → AFF +2 „Didn't make me explain“ (kein Wissen; Vorstufe zu `hedda_7`).
+- T (ab Tag 3): Ashdowns Cuteness Wars treffen sie anders. — "Wars above the clouds, and everyone took notes like it was history. Nobody asked what the creatures ate. It isn't history where I'm from." · Option „Say nothing. Just stay.“ → AFF +2 „Didn't make me explain“ (kein Wissen; Vorstufe zu `hedda_7`).
 
 **club_fair** (Tag 3–4, Stand ohne Genehmigung)
 - S: drei Anliegen, Clubs (besteht).
