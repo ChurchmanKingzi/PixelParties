@@ -914,6 +914,18 @@ function hasBonusMainAction(engine, pi) {
   return !!ps && (ps._bonusMainActions || 0) > 0 && (ps._actionsPlayedThisPhase || 0) >= 1;
 }
 
+/**
+ * Platz, mit dem die Action Phase eine Creature-Kandidatur prüft (`validateActionPlay` mit `zoneSlot`): der erste freie Platz des Helden,
+ * sonst der erste geteilte (Alice). Kandidaten entstehen nur für solche Plätze. undefined = keiner.
+ */
+function aktionsPhasePruefPlatz(engine, pi, heroIdx, cardName) {
+  const zs = engine.gs.players[pi]?.supportZones?.[heroIdx] || [[], [], []];
+  const frei = [...Array(zs.length).keys()].find(z => (zs[z] || []).length === 0);
+  if (frei != null) return frei;
+  const geteilt = engine.beschwoerZonenFuer(pi, cardName, { heroIdx, nurBasis: true }).find(zz => zz.shared);
+  return geteilt ? geteilt.slotIdx : undefined;
+}
+
 async function runActionPhase(engine, helpers) {
   if (istAbgebrochen(engine)) return marke(engine, `aus:runActionPhase#1:abbruch@zug${engine.gs.turn}p${engine.gs.activePlayer}ph${engine.gs.currentPhase}`);
   const cpuIdx = engine._cpuPlayerIdx;
@@ -996,7 +1008,13 @@ async function runActionPhase(engine, helpers) {
 
     for (const e of heroPool) {
       const heroIdx = e.hi;
-      const v = engine.validateActionPlay(cpuIdx, cardName, handIdx, heroIdx, [cd.cardType], { fromCreation: ausVorrat });
+      // Creatures MIT Zielplatz prüfen (Spielgestalter 14.12.2026, Deepsea Terror): ob eine Beschwörung „inhärent" ist, hängt bei Deepseas
+      // (Bounce-Place) am Platz — ohne Platz meldete die Engine „Zusatzaktion", sobald irgendein tauschbarer Deepsea auf dem Brett lag, und
+      // die Zeile unten warf JEDE Deepsea-Kandidatur aus der Action Phase (die CPU beschwor nichts, obwohl freie Plätze da waren). Kandidaten
+      // entstehen unten nur für freie (bzw. geteilte) Plätze, also wird mit dem ersten solchen Platz geprüft — wie der Server beim Ausspielen.
+      const _pruefPlatz = cd.cardType === 'Creature' ? aktionsPhasePruefPlatz(engine, cpuIdx, heroIdx, cardName) : undefined;
+      const v = engine.validateActionPlay(cpuIdx, cardName, handIdx, heroIdx, [cd.cardType],
+        { fromCreation: ausVorrat, ...(_pruefPlatz != null ? { zoneSlot: _pruefPlatz } : {}) });
       if (!v) continue;
       if (!v.isActionPhase) continue;
       // Inherent additional Action cards (Divine Gift of Sacrifice, etc.)
@@ -2822,7 +2840,10 @@ async function playDiscardSensitiveCreatures(engine, helpers) {
 
       const heroIdx = pickHeroForActionCard(engine, cpuIdx, cd, cardName, ausVorrat ? undefined : handIdx);
       if (heroIdx < 0) continue;
-      const v = engine.validateActionPlay(cpuIdx, cardName, handIdx, heroIdx, [cd.cardType], { fromCreation: ausVorrat });
+      // Platz VOR der Prüfung (wie im Gratis-Pfad): ohne Platz hält die Engine Deepseas für inhärent, sobald ein tauschbarer da ist.
+      const zoneSlot = pickCreatureZoneSlot(engine, cpuIdx, heroIdx, cardName);
+      if (zoneSlot < 0) continue;
+      const v = engine.validateActionPlay(cpuIdx, cardName, handIdx, heroIdx, [cd.cardType], { fromCreation: ausVorrat, zoneSlot });
       if (!v) continue;
       if (!v.isMainPhase) continue;
       // Either the summon is itself an inherent additional Action (free
@@ -2836,8 +2857,6 @@ async function playDiscardSensitiveCreatures(engine, helpers) {
         const typeId = engine.findAdditionalActionForCard(cpuIdx, cardName, heroIdx);
         if (!typeId) continue;
       }
-      const zoneSlot = pickCreatureZoneSlot(engine, cpuIdx, heroIdx, cardName);
-      if (zoneSlot < 0) continue;
       pick = { cardName, handIdx, heroIdx, zoneSlot };
       break;
     }
@@ -15391,4 +15410,4 @@ function cpuHeroWert(engine, pi, hi) {
 }
 
 module.exports = { cpuHeroWert, CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
-  _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos } };
+  _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos, aktionsPhasePruefPlatz } };
