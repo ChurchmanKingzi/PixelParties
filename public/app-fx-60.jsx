@@ -429,6 +429,24 @@ function ppFxLoese(stil, schluessel) {
 }
 window.ppFxHalte = ppFxHalte; window.ppFxLoese = ppFxLoese;
 
+/**
+ * Wackel-„Stil" des Bretts für die übrigen Schüttel-Effekte (app-fx-57/59/61/62/63): ein gesetztes `translate` geht an alle KINDER von `.board-center`,
+ * nie an den Kasten selbst (siehe Kopf: SHAKE — sonst springen die `position: fixed`-Heldenfiguren um die Lage des Bretts im Fenster; Befund 14.12.2026).
+ * Ein Objekt je Brett (auf dem Element gemerkt), damit `ppFxHalte`/`ppFxLoese` gleichzeitige Animationen weiter zählen.
+ */
+function ppFxBrettStil(bc) {
+  if (!bc) return null;
+  if (bc._ppWackelStil) return bc._ppWackelStil;
+  let wert = '';
+  const stil = {};
+  Object.defineProperty(stil, 'translate', {
+    get() { return wert; },
+    set(v) { wert = v || ''; for (const el of Array.from(bc.children)) { try { el.style.translate = wert; } catch (e) { /* weg */ } } },
+  });
+  return (bc._ppWackelStil = stil);
+}
+window.ppFxBrettStil = ppFxBrettStil;
+
 /** Rückfall auf die alte Salve (`ppR1FlameAvalanche`): Animationen aus, Retro, Test-Schalter, reduzierte Bewegung, keine Palette. */
 function ppFx60Rueckfall() {
   try {
