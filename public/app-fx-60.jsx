@@ -17,7 +17,10 @@
 //  und das flache Handy-Brett. Einheit u des Prototyps: ein Sprite-Pixel = 4,84 u (aus dem Hero-Pixel geeicht). Silhouettenmaske: alle Karten (Viereck) und Heldenfiguren (Sprite-Pixel) mit Tiefe q; Wand und
 //  Boden liegen HINTER näheren Zielen (Zellen bleiben frei, das DOM-Ziel scheint durch) und VOR ferneren.
 //  PIXELGRÖSSE: Rasterzelle S = Hero-Pixel der Zielreihe (`ppFxZelleGedeckelt`, höchstens 140 000 Zellen, Handy 60 000; kein `ohneDeckel`). Handy: Zelle 2, Teilchen 50 %, 4 statt 6 Vorhänge, kein Rauch, kein Shake.
-//  SHAKE: ganzzahliger `translate` auf `.board-center` und der Leinwand (nur Desktop; Handy/`prefers-reduced-motion`/`window.__ppFx60KeinShake`: aus), kein Hit-Stop.
+//  SHAKE: ganzzahliger `translate` auf den KINDERN von `.board-center` (Brettebene, Figuren-Hülle …) und der Leinwand (nur Desktop; Handy/`prefers-reduced-motion`/`window.__ppFx60KeinShake`: aus), kein Hit-Stop.
+//         Nicht auf `.board-center` selbst: ein `translate` dort macht den Kasten zum Bezugsblock der `position: fixed`-Figuren-Hülle (`.hero-sprite-huelle`, Fensterkoordinaten) —
+//         in jedem Schüttelbild sprangen die sichtbaren Heldenfiguren (Wirker und seine Mitspieler; die Ziele malt die Leinwand) um die Lage des Bretts im Fenster (~130 px) zur Seite
+//         und zurück (Befund 14.12.2026: „der Wirker teleportiert kurz zur Seite“). Gleiche Lösung wie das Wackeln in app-fx-67 (`wackelZiele`).
 //  REGISTRY: `flame_avalanche` (überschreibt den Eintrag aus app-board.jsx; `ppR1FlameAvalanche` bleibt Rückfall bei Animationen aus, Retro, `__ppFxAlt`, reduzierter Bewegung, `window.__ppFx60Aus`, fehlenden Zielen/Zonen).
 //  Klang: `ZONE_ANIM_SFX.flame_avalanche` (app-shared.jsx). Aufwärmen der Rauschtabellen und Brocken-Sprites im Leerlauf (`window.__ppFx60KeinAufwaermen` schaltet ab).
 //  Messung (nur Tests): `window.__ppFx60Messen = true` → `window.__ppFx60Zeiten` = [Bild, ms] (Bild −1 = Geometrie beim Start).
@@ -609,7 +612,8 @@ function PpFx60Leinwand({ geo }) {
     const BAY = window.PpFx57.BAY, snapA = window.PpFx57.snap, C = FX.C;
     const ruhig = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     const shakeAn = !phone && !ruhig && !window.__ppFx60KeinShake;
-    const board = shakeAn ? document.querySelector('.board-center') : null;
+    const bc = shakeAn ? document.querySelector('.board-center') : null;
+    const brett = bc ? Array.from(bc.children) : [];                                                  // Kinder statt Kasten (siehe Kopf: SHAKE)
     const wurzel = wurzelRef.current;
     // Silhouetten der Silhouettenmaske für die Helden (Figuren im Brett; die Ziele selbst stehen mit ihrer Tiefe darin) — einmal, mit dem Ausgangsbild
     try {
@@ -683,11 +687,11 @@ function PpFx60Leinwand({ geo }) {
       rc.kx = 1; if (rc.karte) { const kr = rc.karte.getBoundingClientRect(); if (kr.width > 0) rc.kx = rc.karte.offsetWidth / kr.width; }
       rc.key = ''; rc.tot = false;
     }
-    const altBoard = board ? ppFxHalte(board.style, 'translate') : '';
+    const altBrett = brett.map((el) => ppFxHalte(el.style, 'translate'));
     const t0 = performance.now();
     let raf = 0, letzte = -1, ende = false, skey = '';
     const zuruecksetzen = () => {
-      try { for (const rc of recs) { if (rc.platz) { if (ppFxLoese(rc.platz.style, 'visibility')) rc.platz.style.visibility = rc.alt.vis; if (ppFxLoese(rc.platz.style, 'translate')) rc.platz.style.translate = rc.alt.tr; } if (rc.karte && ppFxLoese(rc.karte.style, 'transform')) rc.karte.style.transform = rc.alt.kTr; } if (board && ppFxLoese(board.style, 'translate')) board.style.translate = altBoard; } catch (e) { /* weg */ }
+      try { for (const rc of recs) { if (rc.platz) { if (ppFxLoese(rc.platz.style, 'visibility')) rc.platz.style.visibility = rc.alt.vis; if (ppFxLoese(rc.platz.style, 'translate')) rc.platz.style.translate = rc.alt.tr; } if (rc.karte && ppFxLoese(rc.karte.style, 'transform')) rc.karte.style.transform = rc.alt.kTr; } brett.forEach((el, i) => { if (ppFxLoese(el.style, 'translate')) el.style.translate = altBrett[i]; }); } catch (e) { /* weg */ }
     };
     const aufraeumen = () => { if (ende) return; ende = true; try { cancelAnimationFrame(raf); } catch (e) { /* weg */ } zuruecksetzen(); try { ctx.clearRect(0, 0, gw, gh); } catch (e) { /* weg */ } };
     const schritt = (jetzt) => {
@@ -712,9 +716,9 @@ function PpFx60Leinwand({ geo }) {
           if (rc.platz) { rc.platz.style.visibility = pose.active && !rc.tot ? 'hidden' : rc.alt.vis; rc.platz.style.translate = (!pose.active && pose.dx) ? `${pose.dx * S}px 0px` : rc.alt.tr; }
           if (rc.karte) rc.karte.style.transform = pose.dx ? `translate(${(pose.dx * S * rc.kx).toFixed(2)}px, 0px)` : rc.alt.kTr;
         });
-        if (board) {
+        if (brett.length) {
           const sh = FX.shake(f, P), sxp = Math.round(sh[0] * S / 3), syp = Math.round(sh[1] * S / 3), k3 = sxp + '|' + syp;
-          if (k3 !== skey) { skey = k3; board.style.translate = (sxp || syp) ? `${sxp}px ${syp}px` : altBoard; if (wurzel) wurzel.style.translate = (sxp || syp) ? `${sxp}px ${syp}px` : ''; }
+          if (k3 !== skey) { skey = k3; brett.forEach((el, i) => { el.style.translate = (sxp || syp) ? `${sxp}px ${syp}px` : altBrett[i]; }); if (wurzel) wurzel.style.translate = (sxp || syp) ? `${sxp}px ${syp}px` : ''; }
         }
         if (mess) (window.__ppFx60Zeiten || (window.__ppFx60Zeiten = [])).push([f, +(performance.now() - mess).toFixed(3)]);
       }
