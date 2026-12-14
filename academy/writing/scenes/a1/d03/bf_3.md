@@ -26,7 +26,7 @@ Der Morgen nach der Rallye: Mama Odalys füttert fast alle Commons, die Rallye-T
 - Trixie will einen Club gründen; Hedda schreibt die Satzung („a quorum. Enough people.“).
 - Maisie: Paket von ihrem Vater (Parkin, vier Tage alt); Tobias bekommt zwei Stück, mehr erst am Freitag.
 - Viktors erfundener Fall „The Case of the Thirty-Nine Marbles“ (vierzig Lavaglas-Murmeln ausgegeben, neununddreißig zurück): Tomi legt die Murmel auf den Tisch.
-- Sammy sitzt schräg, damit er Fionas Seite sieht („It's for the light.“ / „It's moving.“). Fiona hat schwarz geränderte Karten unter der Untertasse, von ihr **ausgewählten** Leuten zugedacht, nicht jedem Bungalow (Nathan: „Is one of those for ME?!“ — Fiona: „A card is not a right … You are also a town crier.“; unter dem Fenster verschwindet Brandens orangefarbener Schopf, er hat mitgehört: sein Grund, später um eine Einladung zu bitten; „I have letters to deliver today. They are not bills.“ / Leona: „Black ink means a party or a murder.“ / „Both are on offer.“).
+- Sammy sitzt schräg, damit er Fionas Seite sieht („It's for the light.“ / „It's moving.“). Fiona hat einen Stapel schwarz geränderter Karten unter der Untertasse („I have letters to deliver today. They are not bills.“ / Leona: „Black ink means a party or a murder.“ / „Both are on offer.“). Es gibt **keine Szene, in der sie die Karten am Tisch erst vorbereitet**; sie hat sie fertig dabei. Sie verteilt am Tisch sieben an von ihr **Ausgesuchte** (Hedda, Leona, Maisie, Tobias, Inya, Freya, Sammy; Reaktionen von Hedda „Candor required … filed it“, Maisie „a wedding or a funeral“, Tobias „I ain't done nothing“), nicht an jeden Bungalow. Nathan: „Is one of those for ME?!“ — Fiona: „A card is not a right … You are also a town crier.“ Rowan: „Yours I shall bring in person.“ (die Einladung draußen, `tod_invite`; dort hat sie nur noch einen dünneren Rest, geht an manchen Veranden vorbei, und Branden taucht auf). Unter dem Fenster verschwindet Brandens orangefarbener Schopf: er hat mitgehört, sein Grund, später um eine Einladung zu bitten.
 - Wahl 1 (Sitzplatz in Lore & History, Ashdown ruft Namen): hinten bei Nathan und Baylee (`bf3_seat_nathan`, Nathan +1); Rana fragen (`bf3_seat_rana`, Rana +1: „Second row. Left. Don't talk during.“); irgendwo (`bf3_seat_free`).
 - Wahl 2 (Mama: „join one thing“, Club Fair 14:30): erst anschauen (`bf3_club_open`), was Nathan wählt (`bf3_club_nathan`, Nathan +1), vielleicht nichts (`bf3_club_none`, Mama will hören, was er gesehen hat).
 - Wissen: LEARN `freddie_x_swam_round`, `viktor_x_marble_case`, `fiona_x_black_cards`, `odalys_x_club_fair_one`; WITNESS `nathan_x_bet_herrings`, `hedda_x_club_charter`, `maisie_x_parkin_tin`, `tomi_x_the_lava_marble`.
@@ -42,8 +42,8 @@ Leicht, laut, Mama am Takt; jeder am Tisch bekommt eine kleine Pointe, aber nich
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1578 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_3` — 46e-breakfast.js:34 · ~1578 Wörter
+**Code-Szenen** (1, zusammen ~1703 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `bf_3` — 46e-breakfast.js:34 · ~1703 Wörter
 
 **Auslöser:**
 - aufgerufen von `wd_bf_3` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)
@@ -69,10 +69,10 @@ Leicht, laut, Mama am Takt; jeder am Tisch bekommt eine kleine Pointe, aber nich
 - Rowan und 16 Anwesende bezeugen maisie_x_parkin_tin („Her dad sent her a tin of parkin from home; she rations it, and gives…“)
 - Rowan erfährt viktor_x_marble_case („His breakfast case, The Case of the Thirty-Nine Marbles: forty were issued at the Square …“)
 - Rowan und 16 Anwesende bezeugen tomi_x_the_lava_marble („One of the forty Rally marbles stayed in his breast pocket; Viktor wo…“)
-- Rowan erfährt fiona_x_black_cards („She brought a stack of black-edged cards to breakfast and hid the top one under her sauce…“)
+- Rowan erfährt fiona_x_black_cards („She brought a stack of black-edged cards to breakfast and passed seven of them down the t…“)
 - Rowan erfährt odalys_x_club_fair_one („Mama tells every new student to join one thing at the Club Fair: not nothing, not everyth…“)
 
-**Figuren (Anzahl Redezeilen):** odalys (11), nathan (10), hedda (8), freddie (6), tomi (4), fiona (3), leona (3), rana (3), trixie (3), inya (2), maisie (2), sammy (2), tobias (2), viktor (2), ed (1), livvie (1)
+**Figuren (Anzahl Redezeilen):** odalys (11), nathan (10), hedda (9), freddie (6), fiona (4), tomi (4), leona (3), maisie (3), rana (3), tobias (3), trixie (3), inya (2), sammy (2), viktor (2), ed (1), livvie (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)
