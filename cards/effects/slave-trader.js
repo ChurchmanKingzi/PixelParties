@@ -65,6 +65,8 @@ module.exports = {
   creatureEffect: true,
   canSummon: kosten.canSummon,
   inherentAction: kosten.inherentAction,
+  // ★ Spielgestalter 14.12.2026: die Special/Normal-Wahl bleibt auch als erste Aktion der Action Phase (`_extra-summon-shared`) — „Special" spart die Hauptaktion.
+  freiwilligeZusatzaktion: true,
   beforeSummon: kosten.beforeSummon,
   cpuMeta: { cheatsActions: true },    // holt Beschwörungen ohne Aktion heraus (wie Pinta)
 

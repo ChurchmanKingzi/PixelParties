@@ -56,6 +56,8 @@ function merkeOpfer(engine, pi, names) {
 }
 
 module.exports = {
+  // ★ Spielgestalter 14.12.2026: die Special/Normal-Wahl bleibt auch als erste Aktion der Action Phase (`T.frageSpecial`) — „Special" spart die Hauptaktion.
+  freiwilligeZusatzaktion: true,
   activeIn: ['hand', 'support'],
   requiresTarget: true,
 
@@ -90,7 +92,7 @@ module.exports = {
     if (ctx._alsZusatzaktion) return { kind: 'none' };
     let special = !!ctx.isInherentAction;
     if (!special && ctx._isNormalSummon === true && T.hasTribute(engine, pi, CARD_NAME)) {
-      special = await T.frageSpecial(engine, pi, CARD_NAME, `🗡️ Special (sacrifice a "${DRAGONEGG}", free Action)`);
+      special = await T.frageSpecial(engine, pi, CARD_NAME, `🗡️ Special (sacrifice a "${DRAGONEGG}", free Action)`, null, ctx.heroIdx);
     }
     if (!special) return { kind: 'none' };
     const r = await zahleOpfer(ctx);
@@ -108,7 +110,7 @@ module.exports = {
       if (ps?._requestedBouncePlaceSlot) delete ps._requestedBouncePlaceSlot;
       if (ps?._requestedNormalSummonSlot) delete ps._requestedNormalSummonSlot;
       const gelandet = pre.kind === 'swap' ? await T.placeAfterSacrificeSwap(engine, pi, pre, CARD_NAME) : true;
-      if (gelandet && pre.special && !ctx.isInherentAction) engine.gs._summonModeUpgradedToInherent = pi;
+      if (gelandet && pre.special && !ctx.isInherentAction && T.specialAlsZusatzaktion(engine, pi, ctx.heroIdx, CARD_NAME)) engine.gs._summonModeUpgradedToInherent = pi;
       return gelandet;
     }
     if (ps) delete ps._whiteDragoneerOpfer;

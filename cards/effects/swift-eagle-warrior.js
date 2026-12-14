@@ -52,6 +52,8 @@ const zugVermerken = (engine, inst) => {
 };
 
 module.exports = {
+  // ★ Spielgestalter 14.12.2026: die Special/Normal-Wahl bleibt auch als erste Aktion der Action Phase (`T.frageSpecial`) — „Special" spart die Hauptaktion.
+  freiwilligeZusatzaktion: true,
   activeIn: ['hand', 'support'],
 
   // Als Ruling (Al 26.10.): „Ja, natürlich nur, wenn reguläre Beschwörung via Action verfügbar ist" — Special (Counter, Zusatzaktion) ODER Normal (Aktion, ohne Counter):
@@ -70,7 +72,7 @@ module.exports = {
     let special = !!ctx.isInherentAction;
     if (!special && ctx._isNormalSummon === true && !ctx._alsZusatzaktion && !benutzt(engine, KEY_SUMMON(pi))
         && D.clocksWithCounters(engine).length > 0) {
-      special = await T.frageSpecial(engine, pi, CARD_NAME, '⚡ Special (remove 1 Doom Counter, free Action)');
+      special = await T.frageSpecial(engine, pi, CARD_NAME, '⚡ Special (remove 1 Doom Counter, free Action)', { art: 'karten', quelle: 'zaehler' }, ctx.heroIdx);
     }
     if (!special) return true;
     if (benutzt(engine, KEY_SUMMON(pi))) return false;

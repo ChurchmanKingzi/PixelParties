@@ -37,8 +37,21 @@
 //  Eine Art = eine Funktion in `KOSTEN_ARTEN`, die aus `kosten` (Prompt-Beschreibung) die Kosten-Tags liefert — mindestens
 //  `za:rs:<klasse>` mit derselben Bedeutung (egal = der Preis ändert am Ausgang nichts). Die Folge-/Lage-Tags (`za:folge`,
 //  `za:toedlich`, `za:weg`, …) kommen für jede Art gleich dazu. Heute: `rueckstoss` (ein eigenes Ziel wählen, Grund- vs.
-//  erhöhter Schaden: Fire Bolts). Naheliegend als nächste: `schaden-alle` (Salt Dunes: 50 an alle eigenen Ziele),
-//  `schaden-fest` (Empty Armor: fester Schaden), `abwurf`, `gold`.
+//  erhöhter Schaden: Fire Bolts), `schaden-fest` (Empty Armor), `schaden-alle` (The Salt Dunes), `opfer` (Teocuilatl,
+//  White Dragoneer, Board of Kings, Temple of Sacrifice), `abwurf` (Archer), `karten` (Spinnen, Doom Counter, Potion Juggler,
+//  Mountain Boars, The Bonegrinder), `status` (Candlestick Squire, Pet Snake, Waitress, Doctor Fester), `nachteil`
+//  (Gate to the Armory, Knight of Kings [W], Greatmaw Remora, Blue-Ice Dragon, Live Show), `aufdecken` (Tobi).
+//  Weitere `za:rs:<klasse>` dieser Arten: gering (+4) | verlust (−2) | nachteil (−4) | zugende (−20).
+//  Karten, die schon einen eigenen Kostenkanal haben (`costFor`: Abwurf von Sky Archeologist & Co., Big Gwen Guard;
+//  Quest of the Chosen One: abilityLoss), behalten ihn.
+//
+//  ── Spielseite (Spielgestalter 14.12.2026: „das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen
+//  erfüllt sind") ──────────────────────────────────────────────────────────────────────────────────────────────────
+//  In der Action Phase bezahlt der erste Einsatz die Hauptaktion (`engine.hauptaktionZuerst`). Die Karte bietet ihren
+//  Preis trotzdem an, wenn `engine.zusatzaktionAngebotOffen` (die Hauptaktion bezahlt WIRKLICH, Zusatzaktionen nicht
+//  gesperrt) — „Ja" zahlt und der Einsatz zählt als Zusatzaktion (Hauptaktion bleibt frei), „Nein" lässt die Hauptaktion
+//  zahlen. Die Karte trägt `freiwilligeZusatzaktion: true` (sonst ignoriert der Server die Annahme). `anbieten` /
+//  `annehmen` / `angebotGilt` sind die gemeinsamen Bausteine dafür.
 // ═══════════════════════════════════════════
 
 'use strict';
@@ -161,8 +174,153 @@ function rueckstossTags(engine, pi, kosten, helfer = {}) {
   return tags;
 }
 
+/** Ziel-Tags eines Treffers (Art, HP, Rest) wie beim Rückstoß. */
+function trefferTags(tags, t, r) {
+  tags.push('za:ziel:' + (t.type === 'hero' ? 'held' : 'kreatur'));
+  tags.push('za:ziel-hp:' + stufe(num(r.hp), [50, 200, 400], ['<=50', '51-200', '201-400', '401+']));
+  const rest = num(r.hp) - num(r.wirksam);
+  tags.push('za:rest:' + (r.stirbt ? 'tot' : rest < 150 ? 'lo' : rest < 400 ? 'mid' : 'hi'));
+}
+
+/** Ausgang eines Treffers, den es OHNE den Preis gar nicht gäbe (Grundpreis 0): Stufe 0–2 (Tod nützt, immun, abwendbar) = egal. */
+function preisTreffer(tags, t, r) {
+  if (r.kosten >= KOSTEN_VERLOREN) tags.push('za:rs:letzter');
+  else if (r.stufe <= 2) tags.push('za:rs:egal', 'za:grund:' + (r.stufe === 0 ? 'tod-nuetzt' : r.stufe === 1 ? 'immun' : 'abwendbar'));
+  else if (r.stirbt) tags.push(t.type === 'hero' ? 'za:rs:tod-held' : 'za:rs:tod-kreatur');
+  else tags.push('za:rs:ueberlebt');
+  trefferTags(tags, t, r);
+}
+
+/**
+ * `schaden-fest` — fester Schaden an EINEM bestimmten eigenen Ziel als Preis (Empty Armor: der beschwörende Held nimmt 100).
+ * `kosten`: { karte, betrag, ziel: { owner, heroIdx } (Held), damageType }.
+ */
+function schadenFestTags(engine, pi, kosten, helfer = {}) {
+  const tags = [];
+  const z = kosten.ziel || {};
+  const hero = engine.gs.players[z.owner ?? pi]?.heroes?.[z.heroIdx];
+  if (!hero?.name || num(hero.hp) <= 0) return ['za:rs:egal', 'za:grund:keinziel'];
+  const t = { id: `hero-${z.owner ?? pi}-${z.heroIdx}`, type: 'hero', owner: z.owner ?? pi, heroIdx: z.heroIdx, cardName: hero.name };
+  const quelle = EigenSchaden.quelleAus(engine, pi, { title: `${kosten.karte || ''} — Cost`, selfDamage: true });
+  const opts = { damageType: kosten.damageType || 'other', ...(typeof helfer.heldWert === 'function' ? { heldWert: helfer.heldWert } : {}) };
+  let r;
+  try { r = EigenSchaden.bewerteZiel(engine, pi, t, num(kosten.betrag), quelle, opts); } catch { return ['za:rs:ueberlebt']; }
+  preisTreffer(tags, t, r);
+  return tags;
+}
+
+/**
+ * `schaden-alle` — derselbe Schaden an ALLEN eigenen Zielen (The Salt Dunes: 50). Fallen alle eigenen Helden, ist die Partie verloren (`letzter`);
+ * sonst zählt der schlimmste Einzeltreffer. `kosten`: { karte, betrag, damageType }.
+ */
+function schadenAlleTags(engine, pi, kosten, helfer = {}) {
+  const tags = [];
+  const quelle = EigenSchaden.quelleAus(engine, pi, { title: `${kosten.karte || ''} — Cost`, selfDamage: true });
+  const opts = { damageType: kosten.damageType || 'other', ...(typeof helfer.heldWert === 'function' ? { heldWert: helfer.heldWert } : {}) };
+  const ziele = rueckstossZiele(engine, pi);
+  const helden = ziele.filter(t => t.type === 'hero');
+  if (!ziele.length) return ['za:rs:egal', 'za:grund:keinziel'];
+  let summe = 0, heldTod = 0, kreaturTod = false, minRest = Infinity;
+  for (const t of ziele) {
+    let r;
+    try { r = EigenSchaden.bewerteZiel(engine, pi, t, num(kosten.betrag), quelle, opts); } catch { continue; }
+    if (r.stufe <= 2) continue;   // Tod nützt / immun / abwendbar: kostet nichts
+    summe += Math.min(r.kosten, KOSTEN_VERLOREN);
+    if (r.stirbt && t.type === 'hero') heldTod++;
+    else if (r.stirbt) kreaturTod = true;
+    if (t.type === 'hero' && !r.stirbt) minRest = Math.min(minRest, num(r.hp) - num(r.wirksam));
+  }
+  if (helden.length && heldTod >= helden.length) tags.push('za:rs:letzter');
+  else if (heldTod > 0) tags.push('za:rs:tod-held');
+  else if (kreaturTod) tags.push('za:rs:tod-kreatur');
+  else if (summe <= EGAL_TOLERANZ) tags.push('za:rs:egal', 'za:grund:immun');
+  else tags.push('za:rs:ueberlebt');
+  tags.push('za:ziele:' + (ziele.length <= 2 ? '1-2' : ziele.length <= 4 ? '3-4' : '5+'));
+  if (Number.isFinite(minRest)) tags.push('za:rest:' + (minRest < 150 ? 'lo' : minRest < 400 ? 'mid' : 'hi'));
+  return tags;
+}
+
+/**
+ * `opfer` — eine eigene Kreatur opfern (Archer/Guardian/Warrior of Teocuilatl, White Dragoneer, Board of Kings, Temple of Sacrifice).
+ * `kosten`: { karte, kandidaten: [Instanz-IDs] } (ohne Liste: alle eigenen Kreaturen, die nicht in diesem Zug beschworen wurden).
+ * Billigstes Opfer Stufe 0 oder ein Tod, der nützt → `gering`, sonst `verlust`; dazu Stufe und Zahl der Kandidaten.
+ */
+function opferTags(engine, pi, kosten) {
+  const gs = engine.gs;
+  const ids = Array.isArray(kosten.kandidaten) ? new Set(kosten.kandidaten) : null;
+  const liste = kreaturen(engine, pi).filter(i => (ids ? ids.has(i.id) : i.turnPlayed !== gs.turn));
+  if (!liste.length) return ['za:rs:egal', 'za:grund:keinziel'];
+  let db = {};
+  try { db = engine._getCardDB() || {}; } catch { db = {}; }
+  const stufen = liste.map(i => num(db[i.name]?.level));
+  const minStufe = Math.min(...stufen);
+  let nuetzt = false;
+  for (const i of liste) {
+    const n = loadCardEffect(i.name)?.cpuMeta;
+    if (n && (n.todNuetzt || num(n.onDeathBenefit) >= 6)) { nuetzt = true; break; }
+  }
+  return [nuetzt || minStufe <= 0 ? 'za:rs:gering' : 'za:rs:verlust',
+    'za:opfer-stufe:' + (minStufe <= 0 ? '0' : minStufe === 1 ? '1' : minStufe === 2 ? '2' : '3+'),
+    'za:opfer-zahl:' + (liste.length === 1 ? '1' : '2+')];
+}
+
+/** `abwurf` — Handkarten abwerfen (Archer: ein „Arrow"). `kosten`: { karte, anzahl }. */
+function abwurfTags(engine, pi, kosten) {
+  const ps = engine.gs.players[pi];
+  let n = (ps?.hand || []).length;
+  try { if (typeof engine._handIndizesOhneAufloesende === 'function') n = engine._handIndizesOhneAufloesende(ps).length; } catch { /* ganze Hand */ }
+  return ['za:rs:verlust', 'za:abwurf:' + Math.max(1, num(kosten.anzahl) || 1), 'za:hand:' + (n <= 2 ? '<=2' : n <= 5 ? '3-5' : '6+')];
+}
+
+/**
+ * `karten` — andere Karten-Mittel: `quelle` 'ablage' / 'deck' (aus Ablage/Deck löschen oder zurückmischen: The Bonegrinder, Potion Juggler) → `gering`;
+ * 'hand', 'brett' (eigene Karte vom Brett), 'ueberraschung' (Surprises abwerfen: Spinnen), 'zaehler' (Doom Counter: Jaguar, Eagle) → `verlust`;
+ * 'brett-gegner' (eine gegnerische Karte löschen: Mountain Boars) → `egal` (der Preis nützt). `kosten`: { karte, quelle, anzahl }.
+ */
+function kartenTags(engine, pi, kosten) {
+  const q = String(kosten.quelle || 'hand');
+  const k = q === 'brett-gegner' ? ['za:rs:egal', 'za:grund:tod-nuetzt']
+    : (q === 'ablage' || q === 'deck') ? ['za:rs:gering'] : ['za:rs:verlust'];
+  return k.concat(['za:quelle:' + q, 'za:anzahl:' + Math.max(1, num(kosten.anzahl) || 1)]);
+}
+
+/**
+ * `status` — einen Status als Preis: `wirkung` 'heilen' (Candlestick Squire: Brand, Pet Snake: Gift, Waitress: alle Statuseffekte) — ein eigenes
+ * Ziel zu heilen nützt (`egal`), nur gegnerische → `nachteil`; 'zufuegen' an einem eigenen Ziel (Doctor Fester: der Held blutet) → `nachteil`.
+ * `kosten`: { karte, wirkung, eigen (ein eigenes Ziel ist wählbar) }.
+ */
+function statusTags(engine, pi, kosten) {
+  if (kosten.wirkung === 'heilen') return kosten.eigen ? ['za:rs:egal', 'za:grund:tod-nuetzt', 'za:status:heilen'] : ['za:rs:nachteil', 'za:status:heilt-gegner'];
+  return ['za:rs:nachteil', 'za:status:' + String(kosten.status || 'zufuegen')];
+}
+
+/**
+ * `nachteil` — eine Einschränkung statt eines Preises: `was` 'zugende' (Gate to the Armory: der Zug endet — die gesparte Hauptaktion verfällt),
+ * 'handsperre' (Knight of Kings [W]), 'beschwoersperre' (Greatmaw Remora), 'tempo' (Blue-Ice Dragon: kein Effekt im Beschwörungszug),
+ * 'geben' (Live Show: 2 Karten mehr geben als nehmen). `betroffen`: wie viele eigene Karten die Einschränkung trifft — 0 → `egal`.
+ */
+function nachteilTags(engine, pi, kosten) {
+  const was = String(kosten.was || 'sonst');
+  if (was === 'zugende') return ['za:rs:zugende', 'za:nachteil:zugende'];
+  if (kosten.betroffen === 0) return ['za:rs:egal', 'za:grund:gleich', 'za:nachteil:' + was];
+  return ['za:rs:nachteil', 'za:nachteil:' + was];
+}
+
+/** `aufdecken` — eine Handkarte aufdecken (Tobi, the Average Student): kostet nur Information → `egal`. */
+function aufdeckenTags() {
+  return ['za:rs:egal', 'za:grund:gleich', 'za:nachteil:aufdecken'];
+}
+
 const KOSTEN_ARTEN = {
   rueckstoss: rueckstossTags,
+  'schaden-fest': schadenFestTags,
+  'schaden-alle': schadenAlleTags,
+  opfer: opferTags,
+  abwurf: abwurfTags,
+  karten: kartenTags,
+  status: statusTags,
+  nachteil: nachteilTags,
+  aufdecken: aufdeckenTags,
 };
 
 // ── Allgemeine Lage (für jede Kosten-Art gleich) ─────────────────────────────────────────────────────────────────
@@ -250,6 +408,7 @@ function tagsFuer(engine, pi, kosten, helfer = {}) {
  * die Frage unverändert. `kosten`: { karte, art, …art-spezifisch (rueckstoss: basis, erhoeht, damageType) }.
  */
 function promptFelder(engine, pi, kosten) {
+  // Bei einem optionPicker (statt Confirm) nennt `kosten.ja` / `kosten.nein` die Options-IDs für „zahlen" / „nicht zahlen".
   try {
     if (!kosten?.karte || !KOSTEN_ARTEN[kosten.art]) return {};
     if (typeof engine.isCpuPlayer === 'function' && !engine.isCpuPlayer(pi)) return {};
@@ -280,6 +439,11 @@ function prior(tags) {
   else if (t.has('za:rest:lo')) s -= 3;
   else if (t.has('za:rest:hi')) s += 2;
   if (t.has('za:heil:ja')) s += 1;
+  // Andere Kosten-Arten (ohne Schadensrechnung): billig zahlt sich mit einer Folge aus, ein echter Verlust nur mit Grund.
+  if (t.has('za:rs:gering')) s += 4;
+  else if (t.has('za:rs:verlust')) s -= 2;
+  else if (t.has('za:rs:nachteil')) s -= 4;
+  else if (t.has('za:rs:zugende')) s -= 20;    // der Zug endet: die gesparte Hauptaktion verfällt
   return s;
 }
 
@@ -309,7 +473,61 @@ function entscheide(engine, pi, promptData, deckProfile) {
   return p + (gelernt || 0) > 0;
 }
 
+// ── Spielseite: Angebot in der Action Phase ──────────────────────────────────────────────────────────────────────
+
+/**
+ * Darf die Karte ihr „Preis → Zusatzaktion"-Angebot jetzt machen? Außerhalb der Action Phase entscheidet die Karte wie
+ * bisher selbst (true). In der Action Phase nur, wenn die Hauptaktion den Einsatz wirklich bezahlt und Zusatzaktionen
+ * nicht gesperrt sind (`engine.zusatzaktionAngebotOffen`): bezahlt eine Gewährung, eine Missions-Ladung oder ein Effekt,
+ * gibt es nichts zu sparen; unter Duignos Sperre zählt nichts als Zusatzaktion.
+ */
+function angebotGilt(engine, pi, heroIdx, karte) {
+  const gs = engine.gs;
+  if (gs.currentPhase !== 3) return true;
+  try { return !!engine.zusatzaktionAngebotOffen?.(pi, heroIdx, karte); } catch { return false; }
+}
+
+/**
+ * Nur der Hauptaktions-Fall der Action Phase (der erste Einsatz bezahlt die Hauptaktion): Für Karten, deren Preis sonst
+ * nur bei einem ohnehin freien Einsatz anfällt (Archer, Waitress, Board of Kings …), ist das der NEUE Weg zur Wahl.
+ */
+function hauptaktionsFall(engine, pi, heroIdx, karte) {
+  const gs = engine.gs;
+  if (gs.currentPhase !== 3) return false;
+  try { return !!engine.zusatzaktionAngebotOffen?.(pi, heroIdx, karte); } catch { return false; }
+}
+
+/** Die Wahl „Zusatzaktion" gilt: eine Kreatur über die Beschwörungs-Aufwertung, ein Spell/Attack über `_spellFreeAction`. */
+function annehmen(engine, pi, karte) {
+  const gs = engine.gs;
+  let typ = '';
+  try { typ = String(engine._getCardDB()?.[karte]?.cardType || ''); } catch { typ = ''; }
+  if (/Creature/.test(typ)) gs._summonModeUpgradedToInherent = pi;
+  else gs._spellFreeAction = true;
+}
+
+/**
+ * Ja/Nein-Frage „Preis zahlen → Zusatzaktion?" im Hauptaktions-Fall der Action Phase (für Karten ohne eigene Frage).
+ * Ergebnis: true = zahlen (Zusatzaktion), false = Hauptaktion bezahlt. `kosten` wie bei `promptFelder`.
+ */
+async function anbieten(engine, pi, heroIdx, { karte, message, confirmLabel, cancelLabel, kosten }) {
+  const antwort = await engine.promptGeneric(pi, {
+    type: 'confirm',
+    title: karte,
+    message: message || `Pay the cost so ${karte} counts as an additional Action? Otherwise it uses this Hero's normal Action.`,
+    confirmLabel: confirmLabel || '⚡ Additional Action',
+    cancelLabel: cancelLabel || '⚔️ Normal Action',
+    cancellable: true,
+    equalButtons: true,
+    gerrymanderEligible: false,
+    ...promptFelder(engine, pi, { karte, ...(kosten || {}) }),
+  });
+  if (typeof engine._confirmSaidYes === 'function') return !!engine._confirmSaidYes(antwort);
+  return !!(antwort && !antwort.cancelled && antwort.confirmed !== false);
+}
+
 module.exports = {
   SCHLUESSEL_SUFFIX, PRIOR_EGAL, KOSTEN_ARTEN,
   schluessel, promptFelder, tagsFuer, lageTags, rueckstossTags, prior, entscheide,
+  angebotGilt, hauptaktionsFall, annehmen, anbieten,
 };

@@ -1,4 +1,5 @@
 const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase
 // ═══════════════════════════════════════════
 //  CARD EFFECT: "Suspicious Monster"
 //  Creature (Summoning Magic Lv1, 50 HP)
@@ -350,6 +351,8 @@ module.exports = {
 
   creatureEffect: true,
   requiresTarget: true, // Part 2 picks a damage target (Blinded gating).
+  // ★ Spielgestalter 14.12.2026: der Tausch (Opfer → Zusatzaktion) gilt auch als erste Aktion der Action Phase (`beforeSummon`).
+  freiwilligeZusatzaktion: true,
 
   // ── Part 1 play-mode helpers (Deepsea-style, but sacrifice) ──
   // Additional-Action mode iff dropping onto a sacrificeable occupied
@@ -458,7 +461,13 @@ module.exports = {
       if (ps._requestedBouncePlaceSlot) delete ps._requestedBouncePlaceSlot;
       if (ps._requestedNormalSummonSlot) delete ps._requestedNormalSummonSlot;
       if (pre.kind !== 'swap') return true;   // Platz war frei: normale Beschwörung, die Engine platziert
-      return await landeNachTausch(engine, pi, pre);
+      const gelandet = await landeNachTausch(engine, pi, pre);
+      // ★ Spielgestalter 14.12.2026: als erste Aktion der Action Phase nimmt die Beschwörung die Hauptaktion („Hauptaktion zuerst",
+      // `ctx.isInherentAction` falsch) — der Wurf auf einen belegten Platz IST die Wahl „opfern → Zusatzaktion": die Hauptaktion
+      // bleibt frei (`freiwilligeZusatzaktion`). Bezahlt eine Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen, bleibt sie verbraucht.
+      if (gelandet && !ctx.isInherentAction && ctx._isNormalSummon === true
+          && ZusatzaktionKosten.angebotGilt(engine, pi, ctx.cardHeroIdx, CARD_NAME)) gs._summonModeUpgradedToInherent = pi;
+      return gelandet;
     }
     // N3-06 (W24): Effekt-Beschwoerungen (Slave Trader, Tharxian Horse, Master's Key …) legen die Karte in eine FREIE Zone und
     // zahlen kein Opfer — der Tausch ist ein Wahlweg der Hand-Beschwoerung (`_isNormalSummon`). Ohne diese Pruefung lief der

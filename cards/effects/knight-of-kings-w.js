@@ -21,6 +21,7 @@
 //  hier nicht — sie WIRD nicht als Knight beschworen).
 // ═══════════════════════════════════════════
 const { KNIGHT, mainActionSlotFree, ofKingsCpuAnswer } = require('./_of-kings-shared');
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 
 const CARD_NAME = 'Knight of Kings [W]';
 const summonedKey = (pi) => `ofkings-summoned:${KNIGHT}:${pi}`;
@@ -41,6 +42,8 @@ function lockHand(engine, pi) {
 
 module.exports = {
   activeIn: ['support'],
+  // ★ Spielgestalter 14.12.2026: die Wahl „Additional Action / Normal Action" bleibt auch als erste Aktion der Action Phase.
+  freiwilligeZusatzaktion: true,
 
   inherentAction: (gs, pi, heroIdx, engine) => {
     if (!engine) return false;
@@ -70,8 +73,12 @@ module.exports = {
       return true;
     }
     // v828 (Al 8.9.): drei Wege — Zusatzaktion, normale Aktion, Abbruch.
-    // Hauptaktion zuerst (Spielgestalter 14.12.2026): nimmt dieses Spiel die Hauptaktion (`engine.spielNimmtHauptaktion`), gibt es keine Wahl — Special würde nur Kosten zahlen.
-    if (engine.spielNimmtHauptaktion?.(pi, CARD_NAME)) return true;
+    // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): auch als erste Aktion
+    // der Action Phase („Hauptaktion zuerst") — „Additional Action" spart die Hauptaktion (`freiwilligeZusatzaktion`). Bezahlt dort eine
+    // Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen, gibt es keine Wahl (`ZusatzaktionKosten.angebotGilt`).
+    if (!ZusatzaktionKosten.angebotGilt(engine, pi, heroIdx, CARD_NAME)) return true;
+    // Lernkanal: wie viele Handkarten träfe die Sperre („of Kings"-Karten bleiben mit Board of Kings spielbar — grob: alle zählen)?
+    const gesperrt = (gs.players[pi]?.hand || []).filter(n => n !== CARD_NAME).length;
     const wahl = await engine.promptGeneric(pi, {
       type: 'optionPicker', title: CARD_NAME,
       message: 'Choose how to summon Knight of Kings:',
@@ -82,6 +89,8 @@ module.exports = {
         { id: 'cancel', label: '✕ Cancel', description: 'Don\'t summon.' },
       ],
       cancellable: true,
+      ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'nachteil', was: 'handsperre', betroffen: gesperrt,
+        ja: 'special', nein: 'normal' }),
     });
     const id = wahl?.optionId;
     if (!wahl || wahl.cancelled || id === 'cancel') return false;
