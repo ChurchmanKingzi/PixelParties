@@ -42,8 +42,8 @@ Leicht, laut, Mama am Takt; jeder am Tisch bekommt eine kleine Pointe, aber nich
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1410 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_3` — 46e-breakfast.js:34 · ~1410 Wörter
+**Code-Szenen** (1, zusammen ~1467 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `bf_3` — 46e-breakfast.js:34 · ~1467 Wörter
 
 **Auslöser:**
 - aufgerufen von `wd_bf_3` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)
@@ -72,7 +72,7 @@ Leicht, laut, Mama am Takt; jeder am Tisch bekommt eine kleine Pointe, aber nich
 - Rowan erfährt fiona_x_black_cards („She wrote a stack of black-edged cards at breakfast and hid the top one under her saucer;…“)
 - Rowan erfährt odalys_x_club_fair_one („Mama tells every new student to join one thing at the Club Fair: not nothing, not everyth…“)
 
-**Figuren (Anzahl Redezeilen):** odalys (11), nathan (8), freddie (6), hedda (6), tomi (4), leona (3), rana (3), trixie (3), fiona (2), inya (2), maisie (2), sammy (2), tobias (2), viktor (2), ed (1), livvie (1)
+**Figuren (Anzahl Redezeilen):** odalys (11), hedda (8), nathan (8), freddie (6), tomi (4), leona (3), rana (3), trixie (3), fiona (2), inya (2), maisie (2), sammy (2), tobias (2), viktor (2), ed (1), livvie (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

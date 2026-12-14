@@ -58,7 +58,9 @@ scene("bf_3", {
     SAY("odalys", "\"Round what?\""),
     SAY("freddie", "\"The island.\" She takes two plantain and a roll. \"Three hours and a bit. There's a place on the north side where the water turns sort of green and everything looks at you.\""),
     { when: NMT("freddie"), ...MET("freddie", "Freddie Camara") },
-    SAY("hedda", "\"Seven gulls on the roof.\" Hedda doesn't look up from her cup. \"Eight. One of them has been standing there since ten to seven.\""),
+    { when: (s) => !(STORY.haunting && STORY.haunting.after(s)), say: "hedda", text: "\"Seven gulls on the roof.\" Hedda doesn't look up from her cup. \"Eight. One of them has been standing there since ten to seven.\"" },
+    { when: (s) => !!(STORY.haunting && STORY.haunting.after(s)), say: "hedda", text: "\"Seven gulls on the roof.\" Hedda is looking at her cup, not the window. \"Six. One of them has moved.\"" },
+    { when: (s) => !!(STORY.haunting && STORY.haunting.after(s)), scene: "haunt_ask" },
     { when: TFS(1), say: "freddie", text: "\"Nobody was at the pier this time. Yesterday, somebody wrote me down. Nine minutes six seconds.\" She chews. \"Nobody's ever written me down before. I'm not sure what you do about that.\"" },
     { when: (s) => !TFS(1)(s), say: "freddie", text: "\"And there's a man with a clipboard on the Commons end who keeps looking at the water, like it owes him something.\"" },
     LEARN("freddie_x_swam_round"),
@@ -75,7 +77,8 @@ scene("bf_3", {
     SAY("trixie", "\"What's a quorum?\""),
     SAY("hedda", "\"Enough people.\""),
     SAY("trixie", "\"Okay. Livvie, Nathan, you, and you!\" The pencil lands on Hedda, then on you. \"You're the treasurer. You're the person who has a coin. Rowan has a coin. Rowan, do you have a coin?\""),
-    SAY("hedda", "\"I'm not the treasurer. But I'll draft the charter.\" She says it very fast, and takes the pencil."),
+    { when: (s) => !(STORY.haunting && STORY.haunting.after(s)), say: "hedda", text: "\"I'm not the treasurer. But I'll draft the charter.\" She says it very fast, and takes the pencil." },
+    { when: (s) => !!(STORY.haunting && STORY.haunting.after(s)), say: "hedda", text: "\"I'm not the treasurer. But I'll draft the charter.\" It comes out slowly, as if she were reading it off something far away. She takes the pencil and doesn't sharpen it, and doesn't give anyone a look." },
     WITNESS(AT3, "hedda_x_club_charter"),
     // Maisie und Tobias: Päckchen von zu Hause
     N("Maisie lifts the lid of a battered biscuit tin by her elbow, and a smell of ginger and treacle rolls over the table."),
@@ -171,6 +174,7 @@ scene("bf_4", {
     N("Thursday, ten past seven. The kitchen is quiet in a way it has not been yet: cups, forks, and the kind of silence you get at a table where half of the people were somewhere else at midnight."),
     SAY("odalys", "\"Sit.\" She doesn't shout it. \"Some of you have sand in the cuffs. I found it on the floor at one in the morning. I don't ask. I count jars.\""),
     SAY("odalys", "\"Nine jars from my pantry. They were on the beach. They come back washed.\""),
+    { when: (s) => !!(STORY.haunting && STORY.haunting.after(s)), scene: "haunt_ask" },
     // Wer fehlt: Viktor (Nachtweg)
     N("A place at the end of the bench is covered with a tea towel and a fork laid on top, like a lid."),
     SAY("odalys", "\"Viktor Hale left at six. Walked out in the dark, with a rope. Back by noon, he says. He says that every time.\""),

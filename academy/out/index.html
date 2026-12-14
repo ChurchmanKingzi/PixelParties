@@ -35197,7 +35197,9 @@ scene("bf_3", {
     SAY("odalys", "\"Round what?\""),
     SAY("freddie", "\"The island.\" She takes two plantain and a roll. \"Three hours and a bit. There's a place on the north side where the water turns sort of green and everything looks at you.\""),
     { when: NMT("freddie"), ...MET("freddie", "Freddie Camara") },
-    SAY("hedda", "\"Seven gulls on the roof.\" Hedda doesn't look up from her cup. \"Eight. One of them has been standing there since ten to seven.\""),
+    { when: (s) => !(STORY.haunting && STORY.haunting.after(s)), say: "hedda", text: "\"Seven gulls on the roof.\" Hedda doesn't look up from her cup. \"Eight. One of them has been standing there since ten to seven.\"" },
+    { when: (s) => !!(STORY.haunting && STORY.haunting.after(s)), say: "hedda", text: "\"Seven gulls on the roof.\" Hedda is looking at her cup, not the window. \"Six. One of them has moved.\"" },
+    { when: (s) => !!(STORY.haunting && STORY.haunting.after(s)), scene: "haunt_ask" },
     { when: TFS(1), say: "freddie", text: "\"Nobody was at the pier this time. Yesterday, somebody wrote me down. Nine minutes six seconds.\" She chews. \"Nobody's ever written me down before. I'm not sure what you do about that.\"" },
     { when: (s) => !TFS(1)(s), say: "freddie", text: "\"And there's a man with a clipboard on the Commons end who keeps looking at the water, like it owes him something.\"" },
     LEARN("freddie_x_swam_round"),
@@ -35214,7 +35216,8 @@ scene("bf_3", {
     SAY("trixie", "\"What's a quorum?\""),
     SAY("hedda", "\"Enough people.\""),
     SAY("trixie", "\"Okay. Livvie, Nathan, you, and you!\" The pencil lands on Hedda, then on you. \"You're the treasurer. You're the person who has a coin. Rowan has a coin. Rowan, do you have a coin?\""),
-    SAY("hedda", "\"I'm not the treasurer. But I'll draft the charter.\" She says it very fast, and takes the pencil."),
+    { when: (s) => !(STORY.haunting && STORY.haunting.after(s)), say: "hedda", text: "\"I'm not the treasurer. But I'll draft the charter.\" She says it very fast, and takes the pencil." },
+    { when: (s) => !!(STORY.haunting && STORY.haunting.after(s)), say: "hedda", text: "\"I'm not the treasurer. But I'll draft the charter.\" It comes out slowly, as if she were reading it off something far away. She takes the pencil and doesn't sharpen it, and doesn't give anyone a look." },
     WITNESS(AT3, "hedda_x_club_charter"),
     // Maisie und Tobias: Päckchen von zu Hause
     N("Maisie lifts the lid of a battered biscuit tin by her elbow, and a smell of ginger and treacle rolls over the table."),
@@ -35310,6 +35313,7 @@ scene("bf_4", {
     N("Thursday, ten past seven. The kitchen is quiet in a way it has not been yet: cups, forks, and the kind of silence you get at a table where half of the people were somewhere else at midnight."),
     SAY("odalys", "\"Sit.\" She doesn't shout it. \"Some of you have sand in the cuffs. I found it on the floor at one in the morning. I don't ask. I count jars.\""),
     SAY("odalys", "\"Nine jars from my pantry. They were on the beach. They come back washed.\""),
+    { when: (s) => !!(STORY.haunting && STORY.haunting.after(s)), scene: "haunt_ask" },
     // Wer fehlt: Viktor (Nachtweg)
     N("A place at the end of the bench is covered with a tea towel and a fork laid on top, like a lid."),
     SAY("odalys", "\"Viktor Hale left at six. Walked out in the dark, with a rope. Back by noon, he says. He says that every time.\""),
@@ -57144,7 +57148,10 @@ if (typeof window !== "undefined") {
 //   schnell hinterher: der Widerschein bleibt in Sicht, „sie rennt“, bis Rare Hall; dort Wahl Tür (verschlossen) / Umschauen (zu dunkel) / zurück) über den Campus bis zur Rare Hall und verliert es dort (es verschwindet hinter der Halle; nur „in Eberharts Nähe“, nicht sichtbar sein Zimmer — Spielgestalter 8.12.2026). Verwirrt zurück ins Bett.
 //   Slow Burn: nichts, was bei Tag nicht auch eine gewöhnliche Erklärung haben könnte. Opfer dieser Nacht (nur Eberhart, ab Tag 3
 //   verliebt in Hedda) zeigt diese Szene NICHT; das ist der nächste Baustein (noch offen).
-// FLAGS (gesetzt): haunt_light_done, haunt_light_seen, haunt_followed (vorsichtig oder schnell), haunt_chased (schnell), haunt_door, haunt_look, haunt_morning_done. VARS: haunt_night (Abend-Tag der Nacht).
+//   STORY.haunting.after(s)  Ist heute der Morgen nach der Spuknacht? (46e-breakfast.js ruft dann „haunt_ask“: Heddas Abwesenheit und Rowans Frage an den Tisch)
+//   FAHRPLAN DES STRANGS (Spielgestalter 14.12.2026): Der Geist besucht in dieser Nacht Eberhart in der Rare Hall (Rowan wird kaum bemerkt) und hat Hedda
+//   schon besucht und „verliebt gemacht“ (Saat). Der ganze Strang entfaltet sich nach und nach; Hedda und Eberhart tanzen am Freitag (Tag 5, Mixer) zusammen.
+// FLAGS (gesetzt): haunt_light_done, haunt_light_seen, haunt_followed (vorsichtig oder schnell), haunt_chased (schnell), haunt_door, haunt_look, haunt_asked (Frage am Frühstückstisch), haunt_morning_done. VARS: haunt_night (Abend-Tag der Nacht).
 // ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 (function(world, scene){
 const V = (s) => s.vars || (s.vars = {});
@@ -57152,7 +57159,7 @@ const F = (k) => (s) => !!(s.flags || {})[k];
 const NIGHT = (s) => s.minutes < 720 ? s.day - 1 : s.day;                 // der Abend, mit dem diese Nacht begann
 const due = (s) => !(s.flags || {}).haunt_light_done && !!(s.flags || {}).pp_day2_note && (NIGHT(s) === 2 || NIGHT(s) === 3);
 const morning = (s) => !!(s.flags || {}).haunt_light_done && !(s.flags || {}).haunt_morning_done && (V(s).haunt_night || 0) === s.day - 1;
-STORY.haunting = { due, morning };
+STORY.haunting = { due, morning, after: () => false };   // after: unten (nach den Szenen) ersetzt
 
 scene("haunt_light", {
   background: "commons_room",
@@ -57215,10 +57222,9 @@ scene("haunt_light", {
         { text: "On the Rare Hall green you stop, out of breath, with the grass wet to your ankles." },
         { sfx: "pull_sparkle" },
         { text: "The pink runs along the front of the hall, over the dark windows and the pale stone, and is there in the corner of your eye, and is not. Pale, paler. Gone. No door opened. No sound but your own breathing." },
-        { think: "She went inside. Or she's flat against a wall somewhere close, holding her breath, waiting for me to go away." },
+        { think: "She went inside. Or she's flat against a wall somewhere close, holding her breath, waiting for me to go away. Nobody even looked round." },
         { scene: "haunt_rare" },
-        { text: "Somewhere close by, so faint you could have made it up, a last giggle: satisfied, the way somebody laughs when a thing she has been arranging has finally come off." },
-        { text: "Then a gull complains from the roof, and that's all. You are standing on a lawn in the middle of the night without any shoes on, and you feel exactly as foolish as that." },
+        { text: "Nothing answers. A gull complains from the roof, and that's all. You are standing on a lawn in the middle of the night without any shoes on, and you feel exactly as foolish as that." },
         { bg: "commons_room" },
         { sfx: "footstep" },
         { text: "The long walk back down. Bungalow 7's door sticks, and then gives." },
@@ -57256,9 +57262,35 @@ scene("haunt_rare", {
 scene("haunt_morning", {
   steps: [
     { flag: "haunt_morning_done" },
-    { when: F("haunt_chased"), think: "There's grit from the Quad still stuck to the soles of my feet. Whoever she was, she can run." },
-    { when: (s) => !!(s.flags || {}).haunt_followed && !(s.flags || {}).haunt_chased, think: "My feet are still cold from the boards. Something went up the path toward the main campus, and I let it." },
-    { when: (s) => !(s.flags || {}).haunt_followed, think: "A pink glow on the dune grass, and somebody giggling at ten to three. In daylight it sounds like a dream. It probably was one. Probably." }
+    { when: F("haunt_chased"), think: "There's grit from the Quad still stuck to the soles of my feet. So it happened: a pink wash on the walls, a girl's giggle, and whoever she was, she can run. Somebody on the row might know. I could ask at breakfast." },
+    { when: (s) => !!(s.flags || {}).haunt_followed && !(s.flags || {}).haunt_chased, think: "My feet are still cold from the boards. Something pink went up the path toward the main campus last night, giggling, and I let it go. Maybe somebody on the row was up. I could ask at breakfast." },
+    { when: (s) => !(s.flags || {}).haunt_followed, think: "A pink glow on the dune grass, and a girl giggling at ten to three. In daylight it sounds like a dream. It probably was one. Probably. I could ask at breakfast, as if I were asking about the weather." }
+  ]
+});
+
+// Frühstück am Morgen nach der Spuknacht (46e-breakfast.js ruft das, solange Rowan noch nicht gefragt hat): Heddas Abwesenheit, Rowans Frage an den Tisch.
+// Vage und geheimnisvoll: Hedda wurde in der Nacht besucht und ist schon „angesteckt“ (verliebt gemacht, Saat); keiner am Tisch weiß, wovon Rowan spricht.
+const AFTER = (s) => !!(s.flags || {}).haunt_light_done && (V(s).haunt_night || 0) === s.day - 1;
+STORY.haunting.after = AFTER;
+scene("haunt_ask", {
+  steps: [
+    { text: "Hedda's coffee has gone cold. She has been stirring it for some time without noticing, her sleeves are buttoned one button out of true, and for once she is not auditing anybody's toast." },
+    { when: (s) => !(s.flags || {}).haunt_asked, choice: [
+      { text: "Ask the table about last night.", steps: [
+        { flag: "haunt_asked" },
+        { say: "rowan", text: "\"Did anybody hear a girl giggling out on the row last night? Around three?\"" },
+        { say: "odalys", text: "\"Giggling? At three in the morning, on my island?\" The ladle stops. \"At that hour the only things awake are the owl and the dough.\"" },
+        { say: "nathan", text: "\"I didn't hear anything! I was asleep! Was it a good giggle? Was it a case?\"" },
+        { say: "trixie", text: "\"Moths click. Bats squeak. I've never heard one giggle.\" She thinks. \"Not on purpose.\"" },
+        { say: "inya", text: "\"At three I was asleep. Unlike some people who ask at breakfast.\"" },
+        { say: "hedda", text: "\"I slept very well, thank you.\" She says it to the cup, a beat late, and a shade too evenly. \"Nobody on this row giggles. It isn't in the rules.\"" },
+        { text: "A little color comes up in her ear. She reaches for the toast and puts it down again without taking a bite." },
+        { think: "A girl can go pink for any number of reasons. Nobody here knows what I'm talking about. Or nobody here is saying." }
+      ] },
+      { text: "Say nothing.", steps: [
+        { think: "Not at a table full of people with their mouths full. Maybe later, with fewer of them." }
+      ] }
+    ] }
   ]
 });
 
