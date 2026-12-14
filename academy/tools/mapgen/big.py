@@ -1479,12 +1479,14 @@ def arena():
         line(im, fx_, fy_, fx_, fy_ - 16, RAMP['slate'][2])   # the mast only: its cloth waves at run time (c5_flags.py, map-anim.js)
     # the grand entrance: a flight of steps, three doors under a pediment, long banners either side
     ex, ey = int(cx), int(cy + ry + wallh)
-    for i, col in enumerate(('gold', 'red', 'blue', 'blue', 'red', 'gold')):
-        bx = ex - 150 + i * 52 + (36 if i > 2 else 0)
-        box(im, bx, ey - 58, 14, 40, col, 2.4)
-        for k in range(7):
-            im.p(bx + k, ey - 18 + (k if k < 4 else 6 - k) // 1 - 3, RAMP[col][1])
-        blob(im, bx + 7, ey - 44, 4, 5, 'white', 2.0, 3.0)
+    for col, bx, by in arena_banners():                   # the rods only, on two brackets: the banners hang free and move (c5_flags.py, map-anim.js)
+        for x in range(bx - 2, bx + 16):
+            im.p(x, by - 3, RAMP['slate'][3 if x < bx + 9 else 2])
+            im.p(x, by - 2, RAMP['slate'][0])
+        for x in (bx - 3, bx + 16):
+            im.p(x, by - 4, RAMP['gold'][3]); im.p(x, by - 3, RAMP['gold'][2]); im.p(x, by - 2, RAMP['gold'][1])
+        for x in (bx + 1, bx + 12):
+            im.p(x, by - 5, RAMP['slate'][0]); im.p(x, by - 4, RAMP['slate'][1])
     box(im, ex - 52, ey - 62, 104, 62, 'cream', 2.6, tex=wall_tex('stone'))
     for k in range(18):
         for x in range(ex - 60 + k * 3, ex + 60 - k * 3):
@@ -1504,6 +1506,20 @@ def arena():
             im.p(x, ey + k * 3 + 2, RAMP['cobble'][0])
     im.outline()
     return _arena_shadow(im, cx, cy, rx, ry, wallh)
+
+
+ARENA_GEO = (320.0, 196.0, 316.0, 188.0, 64)              # cx, cy, rx, ry, height of the wall: as in arena()
+
+
+def arena_banners():
+    """The six banners at the entrance, three either side of the porch (none behind it): -> [(colour, x, y)], the top
+    left corner of each cloth (14 x 40) in the arena's own picture. They follow the round of the wall."""
+    cx, cy, rx, ry, wallh = ARENA_GEO
+    out = []
+    for col, dx in zip(('gold', 'red', 'blue', 'blue', 'red', 'gold'), (-162, -118, -74, 60, 104, 148)):
+        bx = int(cx) + dx
+        out.append((col, bx, int(cy + ry * math.sqrt(1 - ((bx + 7 - cx) / rx) ** 2)) + wallh - 60))
+    return out
 
 
 def _arena_shadow(im, cx, cy, rx, ry, wallh):

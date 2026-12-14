@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """Campus pieces and landmarks of round 5 (package C), packed by c5_atlas.extend:
 
-  fount_s0..10     THE fountain of the Quad, the only one with the founder on it: a wide lower basin, a raised second basin on a
-                   drum with six bronze spouts, a plinth, and on it Chuck in weathered bronze (drawn after his walking figure:
-                   the bald crown with the white hair at the temples, the beard, the left hand raised, the card box in the
-                   right), flinging a spray of bronze cards. The picture is cut into upright slices one cell wide, each
+  fount_s0..8      THE fountain of the Quad, the only one with the founder on it: a wide lower basin, a raised second basin on a
+                   drum with five bronze spouts, a plinth, and on it Chuck in weathered bronze (drawn after his walking figure:
+                   the bald crown with the white hair at the temples, the beard, the card box in the right hand, the left
+                   raised) with a fan of bronze cards in his raised fist. The picture is cut into upright slices one cell wide, each
                    standing on its own piece of the front rim, so a figure is covered only where it really stands behind
                    the basin (the engine sorts every slice by its own foot). FOUNT holds the geometry for the layout
                    (c5_plan.py: the cells the basin blocks) and for the moving water (map-anim.js).
@@ -161,18 +161,196 @@ def _scale3(g):
     return out
 
 
-def statue_chuck():
-    """Chuck three times the size of his walking figure (54 x 96), the steps smoothed (Scale3x), cast in bronze. At this
-    size the face is drawn out by hand over the cast: the bushy brows, the eyes under them, the parted moustache with its
-    long tips, the strands of the beard; on the coat the lapels, a row of buttons and the fall of the folds; the lid and
-    the emblem of the card box."""
-    g = _scale3([[CH_TONE.get(ch, -1) for ch in row] for row in CHUCK])
-    H, W = len(g), len(g[0])
+ST_W, ST_AX = 94, 27                                          # the statue's picture: its width, the column of his middle
 
+
+def _poly(g, pts, v, only=None):
+    """Fill a polygon (list of corners) on the grid of tones."""
+    ys = [p[1] for p in pts]
+    n = len(pts)
+    for y in range(int(min(ys)), int(max(ys)) + 1):
+        xs = []
+        for i in range(n):
+            (x0, y0), (x1, y1) = pts[i], pts[(i + 1) % n]
+            if y0 == y1:
+                continue
+            if min(y0, y1) <= y + 0.5 < max(y0, y1):
+                xs.append(x0 + (y + 0.5 - y0) * (x1 - x0) / float(y1 - y0))
+        xs.sort()
+        for k in range(0, len(xs) - 1, 2):
+            for x in range(int(math.ceil(xs[k] - 0.5)), int(math.floor(xs[k + 1] - 0.5)) + 1):
+                if 0 <= y < len(g) and 0 <= x < len(g[0]) and (only is None or g[y][x] in only):
+                    g[y][x] = v
+
+
+def _seg(g, x0, y0, x1, y1, v, only=None):
+    dx, dy = abs(x1 - x0), -abs(y1 - y0)
+    sx, sy = (1 if x0 < x1 else -1), (1 if y0 < y1 else -1)
+    e = dx + dy
+    while True:
+        if 0 <= y0 < len(g) and 0 <= x0 < len(g[0]) and (only is None or g[y0][x0] in only):
+            g[y0][x0] = v
+        if x0 == x1 and y0 == y1:
+            break
+        e2 = 2 * e
+        if e2 >= dy:
+            e += dy; x0 += sx
+        if e2 <= dx:
+            e += dx; y0 += sy
+
+
+def _rim(g, mask_before):
+    """A dark line round everything drawn since mask_before was taken (the parts of the figure stay apart)."""
+    H, W = len(g), len(g[0])
+    new = [[g[y][x] >= 0 and not mask_before[y][x] for x in range(W)] for y in range(H)]
+    for y in range(H):
+        for x in range(W):
+            if not new[y][x] and any(0 <= x + a < W and 0 <= y + b < H and new[y + b][x + a] for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                g[y][x] = 0
+
+
+def _part(g, fn):
+    before = [[v >= 0 for v in row] for row in g]
+    fn()
+    _rim(g, before)
+
+
+FAN = (-36, -8, 20, 48)                                       # the four cards in his hand: degrees from upright, drawn left to right
+FAN_AT = (67, 33)                                             # where they meet, inside the fist
+
+
+def _card(g, px_, py_, deg, ln=23, wd=10, face=4):
+    """One card of the fan, its back to the viewer: a dark edge, a frame, a lozenge in the middle."""
+    a = math.radians(deg)
+    ux, uy = math.sin(a), -math.cos(a)                        # along the card, away from the hand
+    vx, vy = math.cos(a), math.sin(a)                         # across it
+    def at(l, w):
+        return (px_ + ux * l + vx * w, py_ + uy * l + vy * w)
+    h = wd / 2.0
+    _poly(g, [at(1, -h), at(ln, -h), at(ln, h), at(1, h)], 0)
+    _poly(g, [at(2, -h + 1), at(ln - 1, -h + 1), at(ln - 1, h - 1), at(2, h - 1)], face)
+    _poly(g, [at(2, -h + 1), at(ln - 1, -h + 1), at(ln - 1, -h + 2.2), at(2, -h + 2.2)], 5, only=(4,))   # the light along its left edge
+    m = ln - 7.5
+    _poly(g, [at(m - 3.5, 0), at(m, 2.5), at(m + 3.5, 0), at(m, -2.5)], 2, only=(3, 4, 5))
+
+
+def statue_chuck():
+    """Chuck in bronze, three times his walking figure. The head is his own (Scale3x of the figure, the face drawn out
+    by hand: brows, eyes, the parted moustache with its long tips, the strands of the beard). From the shoulders down he
+    is drawn for this size: a long coat in a few calm planes (lit left, shaded right, three clear folds in the skirt, the
+    lapels, a row of buttons, a belt), the card box held at the belt in his right hand, and the left arm raised with a
+    FAN OF CARDS in its fist - the cards grow out of the hand, the fingers lie across them. Nothing floats.
+    -> Img ST_W wide; his middle is column ST_AX."""
+    HEAD = set('bfnrejhstyzAiBuD')
+    rows = []
+    for j, row in enumerate(CHUCK[:14]):
+        r = []
+        for i, ch in enumerate(row):
+            keep = ch in HEAD and not (j >= 8 and i >= 14 and (i, j) != (15, 8)) and not (j >= 12 and (i < 6 or i > 11))
+            r.append(CH_TONE[ch] if keep else -1)
+        rows.append(r)
+    hg = _scale3(rows)
+    W, H = ST_W, 96
+    g = [[-1] * W for _ in range(H)]
+
+    def box(x0, y0, x1, y1, v, only=None):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                if 0 <= x < W and 0 <= y < H and (only is None or g[y][x] in only):
+                    g[y][x] = v
+
+    # the shoes and the legs in the open coat
+    def shoes():
+        for x0 in (12, 30):
+            _poly(g, [(x0 + 2, 86), (x0 + 10, 86), (x0 + 12, 90), (x0 + 12, 94), (x0, 94), (x0, 90)], 2)
+            box(x0 + 2, 88, x0 + 6, 89, 4); box(x0 + 1, 93, x0 + 11, 93, 1)
+    _part(g, shoes)
+
+    # the coat: one bell from the shoulders to the hem
+    def coat():
+        _poly(g, [(17, 34), (38, 34), (45, 40), (46, 62), (48, 87), (7, 87), (9, 62), (10, 40)], 2)
+        _poly(g, [(17, 34), (20, 34), (19, 62), (18, 87), (7, 87), (9, 62), (10, 40)], 3)       # the lit side
+        _poly(g, [(38, 34), (45, 40), (46, 62), (48, 87), (42, 87), (41, 60), (40, 42)], 1)     # the side in shade
+    _part(g, coat)
+    # the open front below the belt: trousers
+    _poly(g, [(27, 66), (29, 66), (34, 87), (22, 87)], 1)
+    for y in range(72, 87):
+        g[y][27 if y < 80 else 28] = 0
+    _seg(g, 26, 67, 21, 86, 0); _seg(g, 30, 67, 35, 86, 0)                                     # the edges of the two fronts
+    _seg(g, 25, 67, 20, 86, 4, only=(2, 3)); _seg(g, 31, 67, 36, 86, 3, only=(1, 2))
+    # the folds of the skirt: a dark line, light beside it
+    for fx_, y0, v in ((14, 70, 4), (40, 69, 2)):
+        for y in range(y0, 86):
+            g[y][fx_] = 1 if v == 4 else 0
+            g[y][fx_ - 1] = v
+    box(7, 85, 48, 86, 1, only=(2, 3)); box(7, 86, 48, 86, 0, only=(1, 2, 3))                  # the hem
+    # closing line, buttons, belt, lapels
+    for y in range(44, 64):
+        g[y][27] = 1
+    for by in (47, 53, 59):
+        g[by][29] = 5; g[by][30] = 4; g[by + 1][29] = 4; g[by + 1][30] = 0
+    box(9, 63, 46, 63, 0, only=(1, 2, 3)); box(9, 64, 46, 65, 3, only=(1, 2, 3)); box(9, 66, 46, 66, 0, only=(1, 2, 3))
+    box(9, 64, 18, 64, 4, only=(3,)); box(41, 64, 46, 65, 2, only=(3,))
+    box(26, 63, 30, 66, 0); box(27, 64, 29, 65, 5)                                             # the buckle
+    _poly(g, [(15, 35), (22, 35), (27, 48), (19, 44)], 4)
+    _poly(g, [(39, 35), (32, 35), (27, 48), (35, 44)], 3)
+    _seg(g, 15, 35, 19, 44, 0); _seg(g, 19, 44, 27, 48, 0); _seg(g, 39, 35, 35, 44, 0); _seg(g, 35, 44, 27, 48, 0)
+    _seg(g, 22, 35, 27, 48, 0); _seg(g, 32, 35, 27, 48, 0)
+
+    # his right arm (on the left): down the side, the forearm in to the box
+    def arm_r():
+        _poly(g, [(13, 36), (7, 39), (3, 50), (3, 58), (9, 61), (12, 56), (12, 44)], 3)
+        _poly(g, [(8, 40), (5, 50), (5, 57), (7, 57), (8, 50), (10, 42)], 4)
+        _seg(g, 12, 44, 12, 56, 1)
+    _part(g, arm_r)
+    # the card box: lid, body, the emblem
+    def cardbox():
+        box(9, 48, 23, 62, 5)
+        box(9, 48, 23, 49, 4); box(21, 50, 23, 62, 4); box(9, 52, 23, 52, 1); box(9, 61, 23, 62, 3)
+        _poly(g, [(15, 54), (19, 58), (15, 62), (11, 58)], 1)
+        _poly(g, [(15, 56), (17, 58), (15, 60), (13, 58)], 4)
+    _part(g, cardbox)
+    def hand_r():                                                                              # three fingers over the box's edge
+        box(6, 54, 10, 60, 4)
+        box(6, 54, 10, 54, 5)
+    _part(g, hand_r)
+    box(6, 56, 10, 56, 1); box(6, 58, 10, 58, 1)
+    box(3, 52, 5, 53, 5, only=(3, 4))                                                          # the cuff
+
+    # his left arm (on the right), raised: upper arm out to the elbow, forearm up, the cuff, the fist with the fan
+    fx_, fy_ = FAN_AT
+    def arm_l():
+        _poly(g, [(38, 34), (44, 35), (57, 44), (61, 50), (56, 55), (49, 52), (43, 47)], 2)
+        _poly(g, [(38, 34), (44, 35), (57, 44), (55, 46), (44, 38)], 3)
+        _poly(g, [(53, 46), (61, 51), (71, 41), (62, 36)], 2)
+        _poly(g, [(53, 46), (56, 48), (65, 38), (62, 36)], 3)
+        _seg(g, 49, 52, 56, 55, 1); _seg(g, 57, 55, 61, 51, 1); _seg(g, 62, 50, 70, 42, 1)
+    _part(g, arm_l)
+    def cuff():
+        _poly(g, [(60, 37), (63, 34), (73, 39), (70, 43)], 4)
+        _seg(g, 61, 36, 63, 34, 5)
+    _part(g, cuff)
+    for i, deg in enumerate(FAN):                              # every other card a step darker: four cards, not one shell
+        _part(g, lambda deg=deg, i=i: _card(g, fx_, fy_, deg, face=4 if i % 2 == 0 else 3))
+    def fist():                                                                                # the back of the hand, four fingers across the cards
+        _poly(g, [(62, 28), (71, 28), (73, 30), (73, 36), (71, 38), (63, 38), (61, 35), (61, 30)], 4)
+        box(62, 28, 71, 28, 5)
+    _part(g, fist)
+    for yk in (30, 33, 36):                                                                    # the gaps between the fingers
+        box(63, yk, 72, yk, 1)
+    box(62, 29, 62, 35, 5, only=(4,))
+    def thumb():                                                                               # the thumb comes round the cards from behind
+        _poly(g, [(58, 31), (61, 29), (63, 32), (62, 36), (59, 36)], 5)
+    _part(g, thumb)
+
+    # the head over the shoulders
+    for y in range(len(hg)):
+        for x in range(len(hg[0])):
+            if hg[y][x] >= 0:
+                g[y][x] = hg[y][x]
     def put(x, y, v, only=None):
         if 0 <= x < W and 0 <= y < H and g[y][x] >= 0 and (only is None or g[y][x] in only):
             g[y][x] = v
-    # the face (the head: columns 4..13, rows 0..7 of the figure)
     for ex, px_ in ((18, 21), (30, 31)):                       # left eye, right eye: the lid's shade, the white, the pupil looking at the cards
         for y in range(15, 21):
             for x in range(ex, ex + 6):
@@ -195,32 +373,29 @@ def statue_chuck():
             put(x, y_m(x) + 2, 2, only=(4, 5))
     for y in range(24, 28):
         put(26, y, 3, only=(4, 5)); put(27, y, 2, only=(4, 5))
-    for y in range(27, 39):                                    # the strands of the beard
+    for y in range(27, 41):                                    # the strands of the beard
         for x in range(12, 42):
             if (x + (y // 5)) % 4 == 1 and y % 5 != 4:
                 put(x, y, 4, only=(5,))
             elif (x + (y // 5)) % 4 == 2 and y % 5 != 4:
                 put(x, y, 5, only=(4,))
-    # the coat: lapels from the beard down, buttons, folds
-    for k in range(12):
-        put(22 - k // 3, 39 + k, 0, only=(1, 2, 3)); put(23 - k // 3, 39 + k, 3, only=(1, 2))
-        put(31 + k // 3, 39 + k, 0, only=(1, 2, 3)); put(30 + k // 3, 39 + k, 1, only=(2, 3))
-    for by in (53, 60, 67):
-        put(27, by, 4, only=(0, 1, 2, 3)); put(28, by, 3, only=(0, 1, 2, 3)); put(27, by + 1, 3, only=(0, 1, 2, 3)); put(28, by + 1, 0, only=(0, 1, 2, 3))
-    for y in range(70, 86):
-        for fx_ in (18, 24, 31, 36):
-            put(fx_, y, 0 if y % 7 else 1, only=(1, 2)); put(fx_ + 1, y, 3 if y % 7 else 2, only=(1, 2))
+    # one line round the whole figure
     im = Img(W, H)
     for y in range(H):
         for x in range(W):
             v = g[y][x]
             if v < 0:
+                if any(0 <= x + a < W and 0 <= y + b < H and g[y + b][x + a] >= 0 for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    im.p(x, y, BRONZE[0])
                 continue
             c = BRONZE[v]
-            if 1 <= v <= 2 and y > 40 and _h(x * 3 + 1, y // 5) > 0.9:      # verdigris runs down from the folds
-                c = VERDI[v - 1]
+            if (x, y) in VERDI_AT:                             # verdigris: a few runs under the shoulders, the belt and the box
+                c = VERDI[1 if v >= 3 else 0]
             im.p(x, y, c)
     return im
+
+
+VERDI_AT = set((x, y) for x, y0, n in ((11, 44, 5), (17, 67, 6), (23, 50, 3), (37, 67, 5), (43, 48, 6), (34, 50, 4), (53, 53, 3)) for y in range(y0, y0 + n))
 
 
 def y_m(x):
@@ -231,12 +406,11 @@ def y_m(x):
 
 # the fountain: all numbers in pixels of the uncut picture (origin top left). Round 5b: half as big again - the basin is
 # nine cells wide and stands on five rows (c5_plan.FOUNT_CELLS), the founder is three times his walking figure.
-FOUNT = dict(W=176, H=192, cx=72, base=186, n=10,
+FOUNT = dict(W=176, H=192, cx=72, base=186, n=9,
              es=(72, 151, 72, 31), step=4,                               # the step the basin stands on
              e0=(72, 138, 67, 29), e1=(72, 138, 60, 24), wall0=13,       # lower basin: rim outside / inside, height of its wall
              e2=(72, 118, 40, 16), e3=(72, 118, 34, 12), wall2=16,       # the second basin on its drum
              e4=(72, 101, 18, 7), wall4=17,                              # the plinth
-             cards=((113, 27), (125, 14), (138, 8), (152, 11)),          # the bronze cards he throws (their top left corners)
              spouts=tuple(math.radians(a) for a in (22, 56, 90, 124, 158)))   # five spouts round the front of the drum (0 = east, 90 = towards the viewer)
 
 
@@ -304,15 +478,8 @@ def fountain():
     for j in range(8):
         for i in range(-8, 9):
             im.p(x4 + i, y4 + ry4 + 6 + j, BRONZE[0 if j in (0, 7) or abs(i) == 8 else (4 if j in (2, 4) and abs(i) < 6 else 5 if j == 5 and abs(i) < 3 else 2)])
-    st = statue_chuck()
-    im.paste(st, x4 - st.w // 2, y4 + 4 - st.h)
-    for k, (kx, ky) in enumerate(F['cards']):                 # the spray of cards from his raised hand
-        for j in range(10):
-            for i in range(7):
-                sk = (j + k) // 3 if k % 2 else -(j // 4)
-                edge = i in (0, 6) or j in (0, 9)
-                im.p(kx + i + sk, ky + j, BRONZE[1 if edge else 4 if i + j < 7 else 3])
-        im.p(kx + 3, ky + 4, BRONZE[5]); im.p(kx + 3, ky + 5, BRONZE[5])
+    st = statue_chuck()                                       # the fan of cards is part of the figure: in his raised hand
+    im.paste(st, x4 - ST_AX, y4 + 4 - st.h)
     return im
 
 
@@ -568,11 +735,13 @@ def windharp():
                 im.p(x, y, C('white', 3 if k % 2 else 1))
     for k in range(6):
         im.p(12 + k * 2, 51, BRONZE[4])
-    for i, c in enumerate(('red', 'yellow', 'teal')):          # ribbons tied to the frame
-        for j in range(5):
-            im.p(27 + j // 2 + i, 14 + i * 5 + j, C(c, 3 if j < 3 else 2))
+    for i, c in enumerate(RIBBONS):                            # the knots of the ribbons tied to the frame; the ribbons fly (CLOTH)
+        im.p(27, 14 + i * 6, C(c, 3)); im.p(27, 15 + i * 6, C(c, 2))
     grass(im, 58, (4, 30))
     return selout(im)
+
+
+RIBBONS = ('red', 'yellow', 'teal')
 
 
 def waycross():
@@ -680,7 +849,7 @@ def saltheaps():
 
 
 def weatherstation():
-    """point_road: a louvred instrument box on legs, a wind vane and whirling cups above it."""
+    """point_road: a louvred instrument box on legs, a wind pennant and whirling cups above it."""
     im = Img(34, 58)
     for x in (9, 22):
         post(im, x, 34, 54, 'white', 2)
@@ -690,7 +859,7 @@ def weatherstation():
         im.p(16 + i, 5, C('slate', 3))
     for cx in (8, 24, 16):
         ell(im, cx, 5 if cx != 16 else 3, 2.2, 2.2, lambda x, y, dx, dy: C('slate', 2 if dx < 0 else 0))
-    art(im, 18, 9, ['r.....', 'rr....', 'rrrrrr', 'rr....', 'r.....'], {'r': ('red', 3)})
+    # (the pennant on the post flies at run time: CLOTH)
     art(im, 26, 30, ['.gg.', 'gGGg', 'gGrg', 'gGGg', '.gg.', '.ww.', '.ww.', '.ww.'], {'g': ('slate', 1), 'G': ('glass', 3), 'r': ('red', 3), 'w': ('white', 2)})   # the rain gauge
     for y in range(38, 55):
         im.p(27, y, C('white', 2)); im.p(28, y, C('white', 0))
@@ -1162,6 +1331,22 @@ MARKS = {
     'c5_derrick': (derrick, (3, 1)), 'c5_totem': (totem, (1, 1)), 'c5_figurehead': (figurehead, (2, 1)), 'c5_lightningrod': (lightningrod, (2, 1)), 'c5_gauge': (gauge, (2, 1)),
     'c5_dryrack': (dryrack, (3, 1)), 'c5_scarecrow': (scarecrow, (1, 1)),
 }
+
+
+def _cloth():
+    """What flies on the landmarks: {sprite: [(frames, fw, fh, x, y)]} - x, y from the sprite's left and top edge (c5_atlas
+    packs the frames, map-anim.js draws them: a wave runs out along each, as on every flag)."""
+    import c5_flags
+    out = {'c5_windharp': [], 'c5_weatherstation': []}
+    for i, c in enumerate(RIBBONS):
+        st, fw, fh, A = c5_flags.strip(8, 2, lambda u, v, c=c: (c, 3.2 - v * 1.2) if v == 0 or u < 3 else None, 1.3, 0.85, sag=4, outline=False)
+        out['c5_windharp'].append((st, fw, fh, 27, 14 + i * 6 - A))
+    st, fw, fh, A = c5_flags.strip(9, 5, lambda u, v: ('red', 3.0 - v * 0.35) if abs(v - 2) <= 2 - u // 3 else None, 1.2, 0.8)
+    out['c5_weatherstation'].append((st, fw, fh, 16, 8 - A))
+    return out
+
+
+CLOTH = _cloth()
 
 
 def sprites():

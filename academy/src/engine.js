@@ -227,7 +227,7 @@
     [/^fountain/, 'The fountain on the Quad. Someone always throws in a common for luck.'],
     // Runde 5, Paket C (tools/mapgen/c5_marks.py, c5_holo.py): der Brunnen des Quad in Scheiben, was anderswo an seine Stelle trat,
     // die Gartenstücke anstelle der kleinen Brunnen, ein Wahrzeichen je Wegekarte, die Holo-Tische der Trial Domes
-    [/^fount_s/, 'The founder in bronze, mid-throw, on the Quad fountain. Water jumps from the cards. Someone always throws in a common for luck.'],
+    [/^fount_s/, 'The founder in bronze on the Quad fountain, a fan of cards in his raised hand. Someone always throws in a common for luck.'],
     [/^c5_armillary/, 'An armillary sphere of brass rings on a stone column. The rings still turn if you push them, and squeak about it.'],
     [/^c5_lilybasin/, 'A low stone basin full of water lilies. A frog on the rim pretends to be part of the stonework.'],
     [/^c5_fishfount/, 'The market fountain: a bronze fish on a column, spitting a thin arc of water into the basin below.'],

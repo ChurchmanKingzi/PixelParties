@@ -879,17 +879,10 @@ def deckhouse():
         P.p(x, yr, 'slate', 2.0)
     P.frame(mx - 3, yr + 1, mx + 3, yr + 5)
     P.rect(mx - 2, yr + 1, mx + 2, yr + 4, ('slate', 1.0))
-    ft = my - mz                                           # house flag at the truck
-    P.frame(mx, ft - 1, mx + 11, ft + 7)
-    for x in range(mx + 1, mx + 10):
-        for y in range(ft, ft + 6):
-            P.p(x, y + (1 if (x - mx) in (4, 5, 6) else 0) - 1 + 1, 'blue', 2.0 if y - ft in (2, 3) and False else 1.6)
-    for x in range(mx + 1, mx + 10):
-        P.p(x, ft + 3, 'white', 3.0)
-    for y in range(ft, ft + 7):
-        P.p(mx + 5, y, 'white', 3.0)
-    P.p(mx - 1, ft - 1, 'gold', 3.0)
-    P.p(mx, ft - 1, 'gold', 2.0)
+    ft = my - mz                                           # the gilded truck; the house flag flies from it at run time (c5_flags.mast_truck, map-anim.js)
+    P.c(mx - 2, ft, OUTLINE); P.c(mx + 1, ft, OUTLINE); P.c(mx - 1, ft - 1, OUTLINE); P.c(mx, ft - 1, OUTLINE)
+    P.p(mx - 1, ft, 'gold', 3.0)
+    P.p(mx, ft, 'gold', 2.0)
     # searchlight
     sx_, sy_ = WX0 + 40, 392
     P.frame(sx_ - 3, T2(sy_) - 9, sx_ + 4, T2(sy_) + 1)

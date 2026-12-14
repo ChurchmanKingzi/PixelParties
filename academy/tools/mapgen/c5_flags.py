@@ -13,8 +13,17 @@ Round 5b: the cloths that were still painted into older sprites. lift() takes su
 loses it on the sheet, c5_atlas.extend) and makes the frames from its own pixels; ripple() leaves the sprite alone and
 makes frames that are drawn over the cloth where it hangs before a wall or lies on a roof (only its tones move).
     townhall, p4_boat_mast_<colour>, ship_bow_rail   lifted (LIFT)
-    ship_deckhouse (house flag), the arena's entrance banners and the flags of its crowd   rippled
-Whole pixels, no blending: every frame is drawn like the still cloth was, with the wave moved on."""
+Round 6: no cloth is left that only changes its tones. Every one of them moves as cloth does, in whole pixels:
+    ship_deckhouse         the house flag flies from the truck of the mast, out to the side (the sprite keeps the mast only)
+    arena*                 the entrance banners hang free from rods on the wall, three either side of the porch (big.py
+                           draws the rods, banner_cloth() the cloth): the cloth swings, its hem rises and falls (hang())
+                           the flags of the crowd: w7_arena draws the sticks only, each with a knob in its colour; the
+                           cloth flies from every stick that is found (fan_sticks)
+                           the cloths spread over the top rows of the stands: a wave runs through them (waved())
+    i_banner_<colour>, i_xflag_<colour>   indoors: taken off rod and staff (HANG), they sway slowly in the draught
+    c5_windharp, c5_weatherstation        ribbons and pennant (c5_marks.CLOTH)
+Whole pixels, no blending: every frame is drawn like the still cloth was, with the wave moved on.
+No sound: a cloth in the wind is part of the standing scene (wind and rain already sound through weather.js)."""
 import math
 from pal import RAMP, Img, OUTLINE
 
@@ -194,74 +203,167 @@ def lift(crop, ramps, rows, amp, k, sag=0):
     return out, fw, fh, x0 - 1, y0 - A, sorted(wipe)
 
 
-def ripple(crop, box, ramps, k, down=True, amp=0.9, tail=0):
-    """Frames drawn over a cloth that stays in its sprite: a fold of light runs along it (down the cloth or along it).
-    tail: the hem (the lowest pixel of a column) swings a row lower now and then. -> (strip, fw, fh)"""
+def pick(crop, ramps, x0=0, y0=0, x1=None, y1=None):
+    """The pixels of a cloth painted into a sprite (PIL image), found by its colours inside a box.
+    -> ({(x, y): (ramp, tone)}, pixels to wipe: the cloth and the part of the outline that is its own)"""
     px, T_ = crop.load(), _tones(ramps)
-    x0, y0, x1, y1 = box
-    fw, fh = x1 - x0, y1 - y0 + (1 if tail else 0)
+    x1 = crop.width if x1 is None else min(x1, crop.width)
+    y1 = crop.height if y1 is None else min(y1, crop.height)
+    cloth = {(x, y): T_[px[x, y][:3]] for y in range(y0, y1) for x in range(x0, x1) if px[x, y][3] and px[x, y][:3] in T_}
+    wipe = set(cloth)
+    near = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    solid = lambda x, y: 0 <= x < crop.width and 0 <= y < crop.height and px[x, y][3] == 255 and px[x, y][:3] != _OL and (x, y) not in cloth
+    for (x, y) in cloth:
+        for ax, ay in near:
+            q = (x + ax, y + ay)
+            if 0 <= q[0] < crop.width and 0 <= q[1] < crop.height and px[q][3] and px[q][:3] == _OL and not any(solid(q[0] + bx, q[1] + by) for bx, by in near):
+                wipe.add(q)
+    return cloth, sorted(wipe)
+
+
+def hang(cloth, amp=2.0, k=0.2, hem=1.0, hoist=False, fold=0.7):
+    """FRAMES pictures of a cloth that hangs: from a rod along its top row, or (hoist) from a staff along its left edge.
+    cloth: {(u, v): (ramp, tone)}. The cloth swings sideways, more the lower it hangs, and the swing runs down it as a
+    wave; the hem rises and falls along its width; the folds are lit and shaded as they pass.
+    -> (Img, frame width, frame height, columns of air left of the cloth, rows of air above it)"""
+    u0, v0 = min(p[0] for p in cloth), min(p[1] for p in cloth)
+    w, h = max(p[0] for p in cloth) - u0 + 1, max(p[1] for p in cloth) - v0 + 1
+    pad, top = int(math.ceil(amp)) + 1, 1
+    fw, fh = w + 2 * pad, h + int(math.ceil(hem)) + 2
     out = Img(fw * FRAMES, fh)
     for f in range(FRAMES):
-        for x in range(x0, x1):
-            low = None
-            for y in range(y0, y1):
-                q = T_.get(px[x, y][:3]) if 0 <= x < crop.width and 0 <= y < crop.height and px[x, y][3] else None
-                if not q:
+        ph = 2 * math.pi * f / FRAMES
+        im = Img(fw, fh)
+        for Y in range(h + int(math.ceil(hem))):
+            for X in range(-pad, w + pad):
+                low = min(1.0, Y / float(h))
+                side = min(1.0, max(0.0, X / float(w))) ** 0.7 if hoist else 1.0
+                v = Y - int(round(hem * low * low * side * math.sin(ph - X * 0.55 + 0.9)))
+                if v < 0 or v >= h:
                     continue
-                ph = ((y - y0) if down else (x - x0)) * k - 2 * math.pi * f / FRAMES
-                c = C(q[0], q[1] + amp * math.sin(ph))
-                out.p(f * fw + x - x0, y - y0, c)
-                low = (y, c)
-            if tail and low and math.sin((x - x0) * 0.9 - 2 * math.pi * f / FRAMES) > 0.6:
-                out.p(f * fw + x - x0, low[0] - y0 + 1, low[1])
+                wv = (v / float(h)) ** 1.4 * side
+                u = X - int(round(amp * wv * math.sin(ph - v * k)))
+                q = cloth.get((u0 + u, v0 + v))
+                if q:
+                    im.p(pad + X, top + Y, C(q[0], q[1] + fold * min(1.0, wv * 2.5) * math.cos(ph - v * k)))
+        im.outline()
+        if hoist:
+            for y in range(fh):                                # the hoist lies against the staff
+                for x in range(pad):
+                    im.px[x, y] = (0, 0, 0, 0)
+        else:
+            for x in range(fw):                                # the top lies against the rod
+                im.px[x, 0] = (0, 0, 0, 0)
+        out.im.paste(im.im, (f * fw, 0))
     out.px = out.im.load()
-    return out, fw, fh
+    return out, fw, fh, pad, top
 
 
-def house_flag(crop):
-    """The house flag on the ferry's mast (seen from above on the deckhouse): blue with a white cross. -> box or None"""
+HANG = (   # indoors: sprite, ramps of the cloth, its box in the sprite (x0, y0, x1), hoist?, amplitude, hem
+    ('i_banner_blue', ('blue', 'gold', 'foam'), (3, 2, 11), False, 1.2, 1.0),
+    ('i_banner_red', ('red', 'gold', 'foam'), (3, 2, 11), False, 1.2, 1.0),
+    ('i_banner_teal', ('teal', 'gold', 'foam'), (3, 2, 11), False, 1.2, 1.0),
+    ('i_banner_purple', ('purple', 'gold', 'foam'), (3, 2, 11), False, 1.2, 1.0),
+    ('i_xflag_blue', ('blue', 'white'), (8, 0, None), True, 1.3, 1.0),
+    ('i_xflag_red', ('red', 'white'), (8, 0, None), True, 1.3, 1.0),
+    ('i_xflag_leaf', ('leaf', 'white'), (8, 0, None), True, 1.3, 1.0),
+)
+INDOOR_SLOW = 3                                               # a draught, not a wind: three steps of the outdoor beat to a picture
+
+
+def banner_cloth(col):
+    """An entrance banner of the arena, 14 x 40: the colour, a white roundel, gold bands, a swallowtail. -> {(u, v): (ramp, tone)}"""
+    out = {}
+    for v in range(40):
+        for u in range(14):
+            if v > 33 and abs(u - 6.5) < (v - 33) * 0.95:
+                continue
+            t = 2.4 + (0.6 if u < 3 else 0) - (0.8 if u > 10 else 0)
+            q = (col, t)
+            if v in (1, 2) or v in (30, 31):
+                q = ('gold' if col != 'gold' else 'white', 3.0 if u < 9 else 2.0)
+            d = math.hypot(u - 6.5, (v - 14) * 0.85)
+            if d < 4.3:
+                q = ('white', 3.0 if u + v < 21 else 2.0)
+            out[(u, v)] = q
+    return out
+
+
+def _house(u, v):
+    """The ferry's house flag: blue, a white cross."""
+    return ('white', 3.0) if u in (4, 5) or v == 3 else ('blue', 1.8)
+
+
+def mast_truck(crop):
+    """The gilded truck of the ferry's mast in the deckhouse sprite (ship_art.py). -> (x, y) of its left pixel, or None"""
     px = crop.load()
-    wh = tuple(RAMP['white'][3])[:3]
-    bl = set(tuple(c)[:3] for c in RAMP['blue'])
-    for y in range(1, crop.height - 8):
-        for x in range(6, crop.width - 6):
-            if all(px[x, y + j][:3] == wh for j in range(5)) and all(px[x - 2, y + j][:3] in bl and px[x + 2, y + j][:3] in bl for j in (0, 1, 3, 4)):
-                return (x - 5, y - 1, x + 6, y + 7)
+    g3, g2, wh = tuple(RAMP['gold'][3])[:3], tuple(RAMP['gold'][2])[:3], tuple(RAMP['white'][3])[:3]
+    for y in range(crop.height - 6):
+        for x in range(1, crop.width - 2):
+            if px[x, y][:3] == g3 and px[x + 1, y][:3] == g2 and all(px[x, y + j][:3] == wh for j in (1, 2, 3, 4)) and px[x - 1, y + 2][:3] == _OL and px[x + 2, y + 2][:3] == _OL:
+                return x, y
     return None
 
 
-FAN = ('red', 'gold', 'teal', 'yellow', 'blue', 'orange')
+FAN = ('red', 'thatch', 'teal')                               # the colours of the crowd's flags (w7_arena._crowd)
 
 
 def fan_strip(col):
-    """The little flags held up in the crowd (w7_arena._crowd: 4 x 3 on a stick): their pattern runs, the fly flicks."""
-    out = Img(5 * FRAMES, 3)
-    for f in range(FRAMES):
-        s = f * 6 // FRAMES
-        for q in range(3):
-            for p_ in range(4):
-                out.p(f * 5 + p_, q, RAMP[col][3] if (p_ + q + s) % 3 else RAMP['white'][3])
-        if s % 3 == 1:
-            out.p(f * 5 + 4, 1, RAMP[col][2])
-    out.px = out.im.load()
-    return out
+    """A little flag on a stick in the crowd: five pixels of cloth, three high, flying. -> (Img, fw, fh, rows of air)"""
+    return strip(5, 3, lambda u, v: ('white', 3.0) if v == 0 else (col, 3.0 - (v - 1) * 0.8), 1.0, 1.15, outline=False)
 
 
-def fan_flags(crop):
-    """Where the crowd holds its flags in the full arena. -> [(x, y, colour)] (top left of the cloth)"""
+def fan_sticks(crop):
+    """Where the crowd holds up its sticks in the full arena: a knob in the flag's colour on four pixels of wood
+    (w7_arena._crowd draws them last, so none is covered). -> [(x, y, colour)] (the knob)"""
     px = crop.load()
-    wood, wh = tuple(RAMP['wood'][3])[:3], tuple(RAMP['white'][3])[:3]
-    top = {c: tuple(RAMP[c][3])[:3] for c in FAN}
+    lit = lambda c: (c[0], c[1], c[2] ^ 1)                    # at dusk and at night the floodlit pixels are marked (w7_arena.mark)
+    w_ = tuple(RAMP['wood'][3])[:3]
+    wood = (w_, lit(w_))
+    top = {}
+    for c in FAN:
+        t = tuple(RAMP[c][3])[:3]
+        top[t] = c; top[lit(t)] = c
     out = []
-    for y in range(crop.height - 5):
-        for x in range(crop.width - 6):
-            if px[x, y][:3] != wood or px[x, y + 1][:3] != wood or px[x, y + 2][:3] != wood or (y and px[x, y - 1][:3] == wood):
-                continue
-            for c, tc in top.items():
-                if sum(1 for q in range(3) for p_ in range(4) if px[x + 1 + p_, y + q][:3] == (tc if (p_ + q) % 3 else wh)) >= 11:
-                    out.append((x + 1, y, c))
-                    break
+    for y in range(1, crop.height - 5):
+        for x in range(crop.width):
+            c = top.get(px[x, y][:3])
+            if c and px[x, y][3] and all(px[x, y + j][:3] in wood for j in (1, 2, 3, 4)) and px[x, y - 1][:3] not in wood:
+                out.append((x, y, c))
     return out
+
+
+def waved(crop, pts, upright, amp=1.7, k=0.5):
+    """A cloth that lies spread out (the block flags over the top rows of the stands): a wave runs through it and lifts
+    it by a pixel as it passes. pts: its pixels in crop; upright: the wave lifts it up and down (else: left and right).
+    A frame holds only what changes: the cloth where it now lies, and what shows where it has moved away (the
+    neighbour beyond its edge). -> (Img, fw, fh, x, y) : where a frame lies in crop"""
+    px = crop.load()
+    S_ = set(pts)
+    x0, y0 = min(p[0] for p in pts) - 1, min(p[1] for p in pts) - 1
+    fw, fh = max(p[0] for p in pts) - x0 + 2, max(p[1] for p in pts) - y0 + 2
+    out = Img(fw * FRAMES, fh)
+    for f in range(FRAMES):
+        ph = 2 * math.pi * f / FRAMES
+        sh = lambda x, y: int(round(amp * math.sin((x if upright else y) * k - ph)))
+        done = set()
+        for (x, y) in pts:
+            d = sh(x, y)
+            q = (x, y + d) if upright else (x + d, y)
+            out.p(f * fw + q[0] - x0, q[1] - y0, px[x, y])
+            done.add(q)
+        for (x, y) in pts:                                    # where the cloth has moved away
+            if (x, y) in done:
+                continue
+            d = sh(x, y)
+            q = (x, y - d) if upright else (x - d, y)         # ... what lay beyond that edge shows
+            n = 0
+            while q in S_ and n < 5:
+                q = (q[0], q[1] - d) if upright else (q[0] - d, q[1]); n += 1
+            if 0 <= q[0] < crop.width and 0 <= q[1] < crop.height and px[q][3]:
+                out.p(f * fw + x - x0, y - y0, px[q])
+    out.px = out.im.load()
+    return out, fw, fh, x0, y0
 
 
 def arena_offset(crop):
@@ -276,9 +378,6 @@ def arena_offset(crop):
             if all(ok(x + ox, y + oy - 8) and ok(x + ox, y + oy - 15) for x, y in pts):
                 return ox, oy
     return None
-
-
-BANNERS = tuple((i, col, 320 - 150 + i * 52 + (36 if i > 2 else 0), 196 + 188 + 64 - 58) for i, col in enumerate(('gold', 'red', 'blue', 'blue', 'red', 'gold')) if i != 2)   # big.arena(): the third hangs behind the porch
 
 
 if __name__ == '__main__':

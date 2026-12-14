@@ -13,6 +13,12 @@
 //   • Fahnen im Wind (world.json › c5.alt, Art flag; tools/mapgen/c5_flags.py): die Karten-Sprites tragen nur den Mast, das Tuch
 //     ist eine Bildfolge auf demselben Blatt (acht Bilder, die Welle läuft nach außen). Takt nach dem Wetter (weather.js, ppWind):
 //     ruhig 6 Bilder/s, Regen/Schnee/Hagel 12, Sturm 20. Fahnenmasten, Wimpel am Pool, Flagge am Heck der Fähre, Randfahnen der Arena.
+//     Runde 6: JEDES Tuch der Karten bewegt sich als Tuch (keines wechselt nur Töne): die Hausflagge am Mast der Fähre weht
+//     seitlich aus, die Banner am Arena-Eingang hängen frei an Stangen und schwingen (Saum hebt und senkt sich), jede Fahne im
+//     Publikum weht an ihrem Stock, durch die Blocktücher auf den Rängen läuft eine Welle, Bänder der Windharfe und der Wimpel
+//     der Wetterstation flattern; drinnen schwingen Wandbanner und Standfahnen langsam im Luftzug (ein Bild je drei Takte).
+//     Leistung: weiterhin nur drawImage aus dem Blatt des Sprites, nichts wird im Takt gemessen; Bildfolgen außerhalb der
+//     Leinwand werden übersprungen (die volle Arena trägt über hundert davon).
 //   • Spieler an den Duelltischen (Art lay): alle paar Sekunden legt einer der beiden eine Karte (Arm über dem Tisch), dazu leise
 //     der Kartenton (placement) — nur wenn der Tisch im Bild steht. Projektion der Holo-Tische (Art cyc): vier Bilder, Abtastzeile.
 //   • Gründerbrunnen des Quad (Sprites fount_s0…, c5.fount): fünf Wasserstrahlen aus den Speiern der Trommel ins untere Becken,
@@ -519,11 +525,13 @@
   const windLevel = () => { try { return typeof window.ppWind === 'function' ? window.ppWind() : 0; } catch (e) { return 0; } };
   const laid = new Map();                               // Tisch+Seite → { c: Umlauf, t: zuletzt gezeichnet } (Ton genau einmal je Karte)
   function drawAlt(g, alt, tab, ob, m, img, lx, ty, time, windy) {   // lx: Anker-x auf der Leinwand, ty: oberste Zeile
+    const CW = g.canvas.width, CH = g.canvas.height, step = FLAG_STEP[windy ? windLevel() : 0];
     for (let k = 0; k < alt.length; k++) {
       const a = alt[k], am = tab[a.ai]; if (!am || am[11] !== m[11]) continue;
       if (a.kind === 'flag') {
-        const f = mod(Math.floor(time / FLAG_STEP[windy ? windLevel() : 0]) + ob[1] * 3 + ob[2] + k * 5, a.n);
-        g.drawImage(img, am[0] + f * a.fw, am[1], a.fw, a.fh, lx + a.dx, ty + a.dy, a.fw, a.fh);
+        const X = lx + a.dx, Y = ty + a.dy; if (X >= CW || Y >= CH || X + a.fw <= 0 || Y + a.fh <= 0) continue;   // nicht im Bild
+        const f = mod(Math.floor(time / (step * a.slow)) + ob[1] * 3 + ob[2] + k * 5, a.n);
+        g.drawImage(img, am[0] + f * a.fw, am[1], a.fw, a.fh, X, Y, a.fw, a.fh);
       } else if (a.kind === 'cyc') {
         const f = mod(Math.floor(time / a.step) + ob[1], a.n);
         if (f) g.drawImage(img, am[0] + f * a.fw, am[1], a.fw, a.fh, lx + a.dx, ty + a.dy, a.fw, a.fh);
@@ -591,7 +599,7 @@
       const pk = DAY && D.fxCols ? pxKind(n) : null;
       let hook = null; for (const h of HOOKS) { hook = h(D, n); if (hook) break; }   // eigene Zeichner je Sprite (z. B. arena-board.js)
       const c5 = D.c5 || {}, ar = c5.alt && c5.alt[n], fs = c5.fount && c5.fount.slices && c5.fount.slices[n] || null;
-      const alt = ar ? ar.map(q => ({ kind: q[0], ai: D.names.indexOf(q[1]), dx: q[2], dy: q[3], fw: q[4], fh: q[5], n: q[6], side: q[6], step: q[7] || 250 })).filter(q => q.ai >= 0) : null;
+      const alt = ar ? ar.map(q => ({ kind: q[0], ai: D.names.indexOf(q[1]), dx: q[2], dy: q[3], fw: q[4], fh: q[5], n: q[6], side: q[6], step: q[7] || 250, slow: q[0] === 'flag' && q[7] || 1 })).filter(q => q.ai >= 0) : null;
       if (alt && alt.length || fs) return (fxOf[i] = { hook, clock: CLOCK[n] || null, pole: POLE[n] || null, own, fount: false, pk, i, ember: false, alt: alt && alt.length ? alt : null, fs });
       return (fxOf[i] = CLOCK[n] || POLE[n] || own.length || n === 'fountain' || pk || hook ? { hook, clock: CLOCK[n] || null, pole: POLE[n] || null, own, fount: n === 'fountain', pk, i, ember: pk === 'open' && !EMIT[n] && PX_EMBER.test(n) } : null);
     }

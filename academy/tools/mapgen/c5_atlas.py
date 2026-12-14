@@ -5,11 +5,12 @@ the pieces are few and quick, and their sources (c5_*.py) are not part of the ke
     c5_marks    the founder's fountain of the Quad (cut into upright slices, so that a figure is hidden only where it
                 really stands behind it), what replaced it elsewhere, what replaced the small wells, one landmark per
                 road map
-    c5_flags    the masts of all flags (they replace the older sprites of the same name) and the frames of their cloth
+    c5_flags    the masts of all flags (they replace the older sprites of the same name) and the frames of their cloth;
+                round 6: every cloth of the maps (the banners of the arena and indoors, the crowd's flags, the house flag)
     c5_holo     the holo duel tables of the Trial Domes
     c5_people   (through w9_duel) the students at the open-air tables; here only the frames of their idle move
 
-NAMES: the new sprites (export.py numbers them last).  ANIM: {sprite: [[kind, frames' sprite, dx, dy, fw, fh, …]]} with
+NAMES: the new sprites (export.py numbers them last).  ANIM: {sprite: [[kind, frames' sprite, dx, dy, fw, fh, frames, (flag: beats to a picture)]]} with
 dx from the sprite's anchor (bottom centre), dy from its top row — world.json › c5.alt, drawn by map-anim.js.  A frames' sprite is named
 <base>~<x> and lies on the sheet of its base (sheets.py), so the game needs no second picture for it."""
 import objects, m3
@@ -64,32 +65,58 @@ def collect(sheet, meta):
         S.append((n + '~f', st, (0, 0), False, False))
         anim.setdefault(n, []).append(['flag', n + '~f', dx, dy, fw, fh, c5_flags.FRAMES])
         WIPE.extend((meta[n][0] + x, meta[n][1] + y) for x, y in wipe)
-    if 'ship_deckhouse' in meta:
-        crop = cut('ship_deckhouse')
-        box = c5_flags.house_flag(crop)
-        assert box, 'the house flag of the ferry was not found'
-        st, fw, fh = c5_flags.ripple(crop, box, ('blue',), 0.9, down=False, amp=1.0)
+    for n, ramps, (bx0, by0, bx1), hoist, amp, hem in c5_flags.HANG:   # round 6: the cloths indoors come off rod and staff and sway
+        if n not in meta:
+            continue
+        cloth, wipe = c5_flags.pick(cut(n), ramps, bx0, by0, bx1)
+        assert cloth, 'no cloth found in %s' % n
+        st, fw, fh, pad, top = c5_flags.hang(cloth, amp, 0.3, hem, hoist)
+        S.append((n + '~f', st, (0, 0), False, False))
+        anim.setdefault(n, []).append(['flag', n + '~f', min(p[0] for p in cloth) - pad, min(p[1] for p in cloth) - top, fw, fh, c5_flags.FRAMES, c5_flags.INDOOR_SLOW])
+        WIPE.extend((meta[n][0] + x, meta[n][1] + y) for x, y in wipe)
+    if 'ship_deckhouse' in meta:                              # the ferry's house flag: from the truck of the mast, out to starboard
+        tr = c5_flags.mast_truck(cut('ship_deckhouse'))
+        assert tr, 'the truck of the ferry\'s mast was not found'
+        st, fw, fh, A = c5_flags.strip(15, 7, c5_flags._house, 1.5, 0.5)
         S.append(('ship_deckhouse~f', st, (0, 0), False, False))
-        anim.setdefault('ship_deckhouse', []).append(['flag', 'ship_deckhouse~f', box[0], box[1], fw, fh, c5_flags.FRAMES])
+        anim.setdefault('ship_deckhouse', []).append(['flag', 'ship_deckhouse~f', tr[0] + 1, tr[1] + 1 - A, fw, fh, c5_flags.FRAMES])
+    for n, rows in sorted(c5_marks.CLOTH.items()):            # ribbons and pennants of the landmarks (their sprites keep the post only)
+        for i, (st, fw, fh, dx, dy) in enumerate(rows):
+            S.append(('%s~f%d' % (n, i), st, (0, 0), False, False))
+            anim.setdefault(n, []).append(['flag', '%s~f%d' % (n, i), dx, dy, fw, fh, c5_flags.FRAMES])
     if 'arena' in meta:
-        crop = cut('arena')
-        off = c5_flags.arena_offset(crop)
+        import big, w7_arena
         ban = {}
-        for i, col, bx, by in c5_flags.BANNERS:
-            box = (bx + off[0], by + off[1], bx + off[0] + 14, by + off[1] + 42)
-            st, fw, fh = c5_flags.ripple(crop, box, (col,), 0.45, down=True, amp=0.62, tail=1)
-            S.append(('arena~ban%d' % i, st, (0, 0), False, False))
-            ban[i] = (fw, fh)
+        for col in sorted(set(c for c, bx, by in big.arena_banners())):   # the entrance banners: free on their rods
+            st, fw, fh, pad, top = c5_flags.hang(c5_flags.banner_cloth(col), 2.6, 0.13, 1.4)
+            S.append(('arena~ban_' + col, st, (0, 0), False, False))
+            ban[col] = (fw, fh, pad, top)
+        fan = {}
         for c in c5_flags.FAN:
-            S.append(('arena~fan_' + c, c5_flags.fan_strip(c), (0, 0), False, False))
+            st, fw, fh, A = c5_flags.fan_strip(c)
+            if m3.PHASE >= 3:                                 # they fly in the floodlight: marked like the crowd itself (w7_arena.mark), so they keep the day's colours
+                for y in range(st.h):
+                    for x in range(st.w):
+                        q = st.px[x, y]
+                        if q[3]:
+                            st.px[x, y] = (q[0], q[1], q[2] ^ 1, 255)
+            S.append(('arena~fan_' + c, st, (0, 0), False, False))
+            fan[c] = (fw, fh, A)
+        spread = w7_arena.cloths()                            # the cloths over the top rows of the stands, in the arena's own picture
         for n in ('arena', 'arena_live', 'arena_crowd'):
             if n not in meta:
                 continue
             crop = cut(n)
-            off = c5_flags.arena_offset(crop)
-            anim[n] += [['flag', 'arena~ban%d' % i, bx + off[0], by + off[1], ban[i][0], ban[i][1], c5_flags.FRAMES] for i, col, bx, by in c5_flags.BANNERS]
+            ox, oy = c5_flags.arena_offset(crop)
+            anim[n] += [['flag', 'arena~ban_' + col, bx + ox - ban[col][2], by + oy - ban[col][3], ban[col][0], ban[col][1], c5_flags.FRAMES] for col, bx, by in big.arena_banners()]
+            for i, (pts, upright) in enumerate(spread):
+                st, fw, fh, x0, y0 = c5_flags.waved(crop, [(x + ox, y + oy) for x, y in pts], upright)
+                S.append(('%s~w%d' % (n, i), st, (0, 0), False, False))
+                anim[n].append(['flag', '%s~w%d' % (n, i), x0, y0, fw, fh, c5_flags.FRAMES])
             if n == 'arena_crowd':
-                anim[n] += [['flag', 'arena~fan_' + c, x, y, 5, 3, c5_flags.FRAMES] for x, y, c in c5_flags.fan_flags(crop)]
+                sticks = c5_flags.fan_sticks(crop)
+                assert len(sticks) > 40, 'the sticks of the crowd\'s flags were not found (%d)' % len(sticks)
+                anim[n] += [['flag', 'arena~fan_' + c, x, y - fan[c][2], fan[c][0], fan[c][1], c5_flags.FRAMES] for x, y, c in sticks]
     hs, ha = c5_holo.sprites()
     S += [(n, im, foot, False, False) for n, im, foot in hs]
     anim.update(ha)
