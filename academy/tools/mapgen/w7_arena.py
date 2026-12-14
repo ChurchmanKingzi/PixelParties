@@ -463,6 +463,7 @@ def _crowd(im, cells, cmeta, stairs, cx, cy, rx, ry, rimshade):
     on the concourse. Of a flag only the stick stands in the picture, a knob in the flag's colour on top (drawn last, so
     nobody covers it): its cloth flies at run time from every stick (c5_flags.fan_sticks, map-anim.js)."""
     sticks = []
+    del PEOPLE[:]
     for key in sorted(cells):
         pts = cells[key]
         upper, row, k = key
@@ -491,6 +492,7 @@ def _crowd(im, cells, cmeta, stairs, cx, cy, rx, ry, rimshade):
                 continue
             im.p(x, y, c)
         xi = int(xm)
+        PEOPLE.append((xi, y0))
         if h1 < 0.05:                                     # a sign held up
             for q in range(3):
                 for p_ in range(4):
@@ -527,12 +529,49 @@ def _crowd(im, cells, cmeta, stairs, cx, cy, rx, ry, rimshade):
         if (x + y) % 2 == 0:
             im.p(x + 2, y, RAMP['dark'][1])               # a scrap of shadow
     wood = RAMP['wood'][3]
-    for x, y0, fc in sticks:                              # the sticks of the flags
-        if tuple(im.get(x, y0 - 6)[:3]) == tuple(wood[:3]) or tuple(im.get(x, y0)[:3]) == tuple(wood[:3]):
-            continue                                      # two in one column would read as one
-        for q in range(1, 5):
+    # the sticks of the flags. Round 6: about thirty of them, well apart and on longer sticks - their cloths are 9 x 6 now
+    # and outlined (c5_flags.fan_strip); 120 little ones were a flicker over the whole bowl
+    far = lambda a, b, d: abs(a[0] - b[0]) >= d or abs(a[1] - b[1]) >= d * 0.6
+    chosen = []
+    for d in (64, 52, 44):
+        for s_ in sorted(sticks, key=lambda s_: hsh(s_[0], s_[1], 97)):
+            if len(chosen) < STICKS and s_ not in chosen and all(far(s_, c_, d) for c_ in chosen):
+                chosen.append(s_)
+    for x, y0, fc in sorted(chosen):
+        for q in range(1, 9):
             im.p(x, y0 - q, wood)
-        im.p(x, y0 - 5, RAMP[fc][3])
+        im.p(x, y0 - 9, RAMP[fc][3])
+
+
+STICKS = 30
+PEOPLE = []                                               # the spectators of the full house: (x, y) of the middle of each head's top row, in the arena's own picture
+
+
+def people():
+    """-> PEOPLE, also when the arena's sprite came out of the atlas cache (then the bowl is laid once more, on scrap)."""
+    if not PEOPLE:
+        import big
+        from pal import Img
+        cx, cy, rx, ry = big.ARENA_GEO[:4]
+        bowl(Img(int(cx * 2), int(cy * 2) + 8), cx, cy, rx, ry, 'crowd')
+    return list(PEOPLE)
+
+
+def ola_boxes(n=14, w=46, h=15):
+    """The stretches of the crowd that do the wave now and then (c5_flags.ola, map-anim.js): boxes (x, y, w, h) in the arena's
+    own picture, each full of spectators, spread round the bowl."""
+    P = people()
+    out = []
+    for i in range(400):
+        if len(out) >= n:
+            break
+        x, y = P[int(hsh(i, 3, 131) * len(P))]
+        bx, by = x - w // 2, y - h // 2
+        if any(abs(bx - ox) < w + 30 and abs(by - oy) < h + 14 for ox, oy, _, _ in out):
+            continue
+        if sum(1 for px_, py_ in P if bx + 3 <= px_ < bx + w - 3 and by + 3 <= py_ < by + h - 3) >= 9:
+            out.append((bx, by, w, h))
+    return out
 
 
 def cloths(cx=None, cy=None, rx=None, ry=None):

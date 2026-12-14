@@ -13,13 +13,15 @@ the pieces are few and quick, and their sources (c5_*.py) are not part of the ke
 NAMES: the new sprites (export.py numbers them last).  ANIM: {sprite: [[kind, frames' sprite, dx, dy, fw, fh, frames, (flag: beats to a picture)]]} with
 dx from the sprite's anchor (bottom centre), dy from its top row — world.json › c5.alt, drawn by map-anim.js.  A frames' sprite is named
 <base>~<x> and lies on the sheet of its base (sheets.py), so the game needs no second picture for it."""
+import math
 import objects, m3
-from pal import Img
+from pal import Img, OUTLINE
 import c5_marks, c5_flags, c5_holo
 
 NAMES = set()
 ANIM = {}
 FOUNT = {}
+OLA_N = 6                                                     # pictures of one wave through a stretch of the crowd
 WIPE = []                                                     # pixels of the sheet that extend() clears (cloths lifted off their masts)
 
 
@@ -62,6 +64,11 @@ def collect(sheet, meta):
         r = c5_flags.lift(cut(n), ramps, rows, amp, k, sag)
         assert r, 'no cloth found in %s' % n
         st, fw, fh, dx, dy, wipe = r
+        if n in c5_flags.BIGGER:                              # round 6: a bigger cloth, drawn anew, at the same hoist
+            w2, h2, fn2, amp2, k2 = c5_flags.BIGGER[n]
+            y_old = dy + int(math.ceil(amp)) + 1
+            st, fw, fh, A2 = c5_flags.strip(w2, h2, fn2, amp2, k2)
+            dy = y_old - 1 - A2
         S.append((n + '~f', st, (0, 0), False, False))
         anim.setdefault(n, []).append(['flag', n + '~f', dx, dy, fw, fh, c5_flags.FRAMES])
         WIPE.extend((meta[n][0] + x, meta[n][1] + y) for x, y in wipe)
@@ -70,7 +77,12 @@ def collect(sheet, meta):
             continue
         cloth, wipe = c5_flags.pick(cut(n), ramps, bx0, by0, bx1)
         assert cloth, 'no cloth found in %s' % n
-        st, fw, fh, pad, top = c5_flags.hang(cloth, amp, 0.3, hem, hoist)
+        if hoist:                                             # a flag on a stand: its cloth is drawn anew, wider, at the same hoist
+            u0_, v0_ = min(p[0] for p in cloth), min(p[1] for p in cloth)
+            cloth = dict(((u0_ + u, v0_ + v), q) for (u, v), q in c5_flags.stand_cloth(ramps[0]).items())
+            st, fw, fh, pad, top = c5_flags.drape(cloth)
+        else:
+            st, fw, fh, pad, top = c5_flags.hang(cloth, amp, 0.3, hem, hoist)
         S.append((n + '~f', st, (0, 0), False, False))
         anim.setdefault(n, []).append(['flag', n + '~f', min(p[0] for p in cloth) - pad, min(p[1] for p in cloth) - top, fw, fh, c5_flags.FRAMES, c5_flags.INDOOR_SLOW])
         WIPE.extend((meta[n][0] + x, meta[n][1] + y) for x, y in wipe)
@@ -98,7 +110,7 @@ def collect(sheet, meta):
                 for y in range(st.h):
                     for x in range(st.w):
                         q = st.px[x, y]
-                        if q[3]:
+                        if q[3] and tuple(q[:3]) != tuple(OUTLINE)[:3]:
                             st.px[x, y] = (q[0], q[1], q[2] ^ 1, 255)
             S.append(('arena~fan_' + c, st, (0, 0), False, False))
             fan[c] = (fw, fh, A)
@@ -115,8 +127,14 @@ def collect(sheet, meta):
                 anim[n].append(['flag', '%s~w%d' % (n, i), x0, y0, fw, fh, c5_flags.FRAMES])
             if n == 'arena_crowd':
                 sticks = c5_flags.fan_sticks(crop)
-                assert len(sticks) > 40, 'the sticks of the crowd\'s flags were not found (%d)' % len(sticks)
+                assert 20 <= len(sticks) <= 40, 'the sticks of the crowd\'s flags were not found (%d)' % len(sticks)
                 anim[n] += [['flag', 'arena~fan_' + c, x, y - fan[c][2], fan[c][0], fan[c][1], c5_flags.FRAMES] for x, y, c in sticks]
+                # the crowd itself moves now and then: a wave runs through a stretch of the ranks (c5_flags.ola)
+                people = [(x + ox, y + oy) for x, y in w7_arena.people()]
+                for i, (bx, by, bw, bh) in enumerate(w7_arena.ola_boxes()):
+                    st = c5_flags.ola(crop, people, bx + ox, by + oy, bw, bh, OLA_N)
+                    S.append(('%s~o%d' % (n, i), st, (0, 0), False, False))
+                    anim[n].insert(i, ['ola', '%s~o%d' % (n, i), bx + ox, by + oy, bw, bh, OLA_N, 70 + (i * 37) % 50])   # first in the list: flags and cloths are drawn over them
     hs, ha = c5_holo.sprites()
     S += [(n, im, foot, False, False) for n, im, foot in hs]
     anim.update(ha)

@@ -161,10 +161,16 @@ def _scale3(g):
     return out
 
 
-ST_W, ST_AX = 94, 27                                          # the statue's picture: its width, the column of his middle
+# Round 6: the founder crowns the fountain, he does not bury it - the figure is drawn at five sixths of its first size
+# (ST_K; every corner of every plane is set anew on the smaller grid, nothing is resampled but the head's outline, and the
+# face is drawn by hand on it).
+ST_K = 5 / 6.0
+ST_W, ST_AX = 79, 22                                          # the statue's picture: its width, the column of his middle
+
+_poly = _seg = None
 
 
-def _poly(g, pts, v, only=None):
+def _POLY(g, pts, v, only=None):
     """Fill a polygon (list of corners) on the grid of tones."""
     ys = [p[1] for p in pts]
     n = len(pts)
@@ -183,7 +189,7 @@ def _poly(g, pts, v, only=None):
                     g[y][x] = v
 
 
-def _seg(g, x0, y0, x1, y1, v, only=None):
+def _SEG(g, x0, y0, x1, y1, v, only=None):
     dx, dy = abs(x1 - x0), -abs(y1 - y0)
     sx, sy = (1 if x0 < x1 else -1), (1 if y0 < y1 else -1)
     e = dx + dy
@@ -227,20 +233,24 @@ def _card(g, px_, py_, deg, ln=23, wd=10, face=4):
     def at(l, w):
         return (px_ + ux * l + vx * w, py_ + uy * l + vy * w)
     h = wd / 2.0
-    _poly(g, [at(1, -h), at(ln, -h), at(ln, h), at(1, h)], 0)
-    _poly(g, [at(2, -h + 1), at(ln - 1, -h + 1), at(ln - 1, h - 1), at(2, h - 1)], face)
-    _poly(g, [at(2, -h + 1), at(ln - 1, -h + 1), at(ln - 1, -h + 2.2), at(2, -h + 2.2)], 5, only=(4,))   # the light along its left edge
+    _POLY(g, [at(1, -h), at(ln, -h), at(ln, h), at(1, h)], 0)
+    _POLY(g, [at(2, -h + 1), at(ln - 1, -h + 1), at(ln - 1, h - 1), at(2, h - 1)], face)
+    _POLY(g, [at(2, -h + 1), at(ln - 1, -h + 1), at(ln - 1, -h + 2.2), at(2, -h + 2.2)], 5, only=(4,))   # the light along its left edge
     m = ln - 7.5
-    _poly(g, [at(m - 3.5, 0), at(m, 2.5), at(m + 3.5, 0), at(m, -2.5)], 2, only=(3, 4, 5))
+    _POLY(g, [at(m - 3.5, 0), at(m, 2.5), at(m + 3.5, 0), at(m, -2.5)], 2, only=(3, 4, 5))
 
 
 def statue_chuck():
-    """Chuck in bronze, three times his walking figure. The head is his own (Scale3x of the figure, the face drawn out
-    by hand: brows, eyes, the parted moustache with its long tips, the strands of the beard). From the shoulders down he
-    is drawn for this size: a long coat in a few calm planes (lit left, shaded right, three clear folds in the skirt, the
-    lapels, a row of buttons, a belt), the card box held at the belt in his right hand, and the left arm raised with a
-    FAN OF CARDS in its fist - the cards grow out of the hand, the fingers lie across them. Nothing floats.
+    """Chuck in bronze, two and a half times his walking figure. The head is his own (Scale3x of the figure, brought to the
+    statue's size; the face is drawn out by hand: level brows, eyes, the parted moustache with its long tips, a small warm
+    mouth under it, the strands of the beard). From the shoulders down he is drawn for this size: a long coat in a few calm
+    planes (lit left, shaded right, three clear folds in the skirt, the lapels, a row of buttons, a belt), the card box held
+    at the belt in his right hand, and the left arm raised with a FAN OF CARDS in its fist - the cards grow out of the
+    hand, the fingers lie across them. Nothing floats. The coordinates below are those of the first, larger figure; S()
+    sets them on this one's grid.
     -> Img ST_W wide; his middle is column ST_AX."""
+    K = ST_K
+    S = lambda v: int(round(v * K))
     HEAD = set('bfnrejhstyzAiBuD')
     rows = []
     for j, row in enumerate(CHUCK[:14]):
@@ -249,15 +259,28 @@ def statue_chuck():
             keep = ch in HEAD and not (j >= 8 and i >= 14 and (i, j) != (15, 8)) and not (j >= 12 and (i < 6 or i > 11))
             r.append(CH_TONE[ch] if keep else -1)
         rows.append(r)
-    hg = _scale3(rows)
-    W, H = ST_W, 96
+    h3 = _scale3(rows)
+    hg = [[h3[int((y + 0.5) / K)][int((x + 0.5) / K)] for x in range(S(len(h3[0])))] for y in range(S(len(h3)))]
+    W, H = ST_W, 80
     g = [[-1] * W for _ in range(H)]
+    _g = g
+
+    def _poly(g, pts, v, only=None):
+        _POLY(_g, [(x * K, y * K) for x, y in pts], v, only)
+
+    def _seg(g, x0, y0, x1, y1, v, only=None):
+        _SEG(_g, S(x0), S(y0), S(x1), S(y1), v, only)
 
     def box(x0, y0, x1, y1, v, only=None):
-        for y in range(y0, y1 + 1):
-            for x in range(x0, x1 + 1):
+        X0, Y0 = S(x0), S(y0)
+        for y in range(Y0, max(Y0, S(y1 + 1) - 1) + 1):
+            for x in range(X0, max(X0, S(x1 + 1) - 1) + 1):
                 if 0 <= x < W and 0 <= y < H and (only is None or g[y][x] in only):
                     g[y][x] = v
+
+    def dot(x, y, v):
+        if 0 <= S(x) < W and 0 <= S(y) < H:
+            g[S(y)][S(x)] = v
 
     # the shoes and the legs in the open coat
     def shoes():
@@ -274,24 +297,31 @@ def statue_chuck():
     _part(g, coat)
     # the open front below the belt: trousers
     _poly(g, [(27, 66), (29, 66), (34, 87), (22, 87)], 1)
-    for y in range(72, 87):
-        g[y][27 if y < 80 else 28] = 0
+    _seg(g, 27, 72, 28, 86, 0)
     _seg(g, 26, 67, 21, 86, 0); _seg(g, 30, 67, 35, 86, 0)                                     # the edges of the two fronts
     _seg(g, 25, 67, 20, 86, 4, only=(2, 3)); _seg(g, 31, 67, 36, 86, 3, only=(1, 2))
     # the folds of the skirt: a dark line, light beside it
     for fx_, y0, v in ((14, 70, 4), (40, 69, 2)):
-        for y in range(y0, 86):
-            g[y][fx_] = 1 if v == 4 else 0
-            g[y][fx_ - 1] = v
-    box(7, 85, 48, 86, 1, only=(2, 3)); box(7, 86, 48, 86, 0, only=(1, 2, 3))                  # the hem
+        for y in range(S(y0), S(86)):
+            g[y][S(fx_)] = 1 if v == 4 else 0
+            g[y][S(fx_) - 1] = v
+    for x in range(S(7), S(48) + 1):                                                           # the hem
+        if g[S(87) - 2][x] in (2, 3):
+            g[S(87) - 2][x] = 1
+        if g[S(87) - 1][x] in (1, 2, 3):
+            g[S(87) - 1][x] = 0
     # closing line, buttons, belt, lapels
-    for y in range(44, 64):
-        g[y][27] = 1
+    for y in range(S(44), S(64)):
+        g[y][S(27)] = 1
     for by in (47, 53, 59):
-        g[by][29] = 5; g[by][30] = 4; g[by + 1][29] = 4; g[by + 1][30] = 0
-    box(9, 63, 46, 63, 0, only=(1, 2, 3)); box(9, 64, 46, 65, 3, only=(1, 2, 3)); box(9, 66, 46, 66, 0, only=(1, 2, 3))
-    box(9, 64, 18, 64, 4, only=(3,)); box(41, 64, 46, 65, 2, only=(3,))
-    box(26, 63, 30, 66, 0); box(27, 64, 29, 65, 5)                                             # the buckle
+        g[S(by)][S(29) + 1] = 5; g[S(by) + 1][S(29) + 1] = 0
+    for x in range(S(9), S(46) + 1):                                                           # the belt: a dark line, a band, a dark line
+        for dy, v in ((0, 0), (1, 3), (2, 0)):
+            if g[S(63) + dy][x] in (1, 2, 3):
+                g[S(63) + dy][x] = v if v == 0 else (4 if x <= S(18) else 2 if x >= S(41) else 3)
+    for dy in (0, 1, 2):
+        for x in (S(27) - 1, S(27), S(27) + 1):                                                # the buckle
+            g[S(63) + dy][x] = 5 if dy == 1 and x == S(27) else 0
     _poly(g, [(15, 35), (22, 35), (27, 48), (19, 44)], 4)
     _poly(g, [(39, 35), (32, 35), (27, 48), (35, 44)], 3)
     _seg(g, 15, 35, 19, 44, 0); _seg(g, 19, 44, 27, 48, 0); _seg(g, 39, 35, 35, 44, 0); _seg(g, 35, 44, 27, 48, 0)
@@ -331,12 +361,12 @@ def statue_chuck():
         _seg(g, 61, 36, 63, 34, 5)
     _part(g, cuff)
     for i, deg in enumerate(FAN):                              # every other card a step darker: four cards, not one shell
-        _part(g, lambda deg=deg, i=i: _card(g, fx_, fy_, deg, face=4 if i % 2 == 0 else 3))
+        _part(g, lambda deg=deg, i=i: _card(g, fx_ * K, fy_ * K, deg, ln=20, wd=9, face=4 if i % 2 == 0 else 3))
     def fist():                                                                                # the back of the hand, four fingers across the cards
         _poly(g, [(62, 28), (71, 28), (73, 30), (73, 36), (71, 38), (63, 38), (61, 35), (61, 30)], 4)
         box(62, 28, 71, 28, 5)
     _part(g, fist)
-    for yk in (30, 33, 36):                                                                    # the gaps between the fingers
+    for yk in (30.4, 33, 35.6):                                                                # the gaps between the fingers
         box(63, yk, 72, yk, 1)
     box(62, 29, 62, 35, 5, only=(4,))
     def thumb():                                                                               # the thumb comes round the cards from behind
@@ -351,34 +381,7 @@ def statue_chuck():
     def put(x, y, v, only=None):
         if 0 <= x < W and 0 <= y < H and g[y][x] >= 0 and (only is None or g[y][x] in only):
             g[y][x] = v
-    for ex, px_ in ((18, 21), (30, 31)):                       # left eye, right eye: the lid's shade, the white, the pupil looking at the cards
-        for y in range(15, 21):
-            for x in range(ex, ex + 6):
-                put(x, y, 3)
-        for x in range(ex - 1, ex + 7):
-            put(x, 13, 5); put(x, 14, 5 if (x + ex) % 3 else 4); put(x, 15, 1)      # the brow, and its shade
-        for y in (16, 17, 18):
-            for x in range(ex + 1, ex + 5):
-                put(x, y, 5)
-        for y in (16, 17, 18):
-            put(px_, y, 0); put(px_ + 1, y, 0)
-        put(px_, 16, 2)
-        for x in range(ex + 1, ex + 5):
-            put(x, 19, 2)
-    for y in range(17, 23):                                    # the nose between them
-        put(26, y, 4); put(27, y, 3)
-    put(25, 22, 3); put(28, 22, 2); put(26, 23, 2); put(27, 23, 2)
-    for x in range(9, 45):                                     # the moustache: parted in the middle, a dark line under it
-        if 24 <= y_m(x) <= 29:
-            put(x, y_m(x) + 2, 2, only=(4, 5))
-    for y in range(24, 28):
-        put(26, y, 3, only=(4, 5)); put(27, y, 2, only=(4, 5))
-    for y in range(27, 41):                                    # the strands of the beard
-        for x in range(12, 42):
-            if (x + (y // 5)) % 4 == 1 and y % 5 != 4:
-                put(x, y, 4, only=(5,))
-            elif (x + (y // 5)) % 4 == 2 and y % 5 != 4:
-                put(x, y, 5, only=(4,))
+    _face(g, put)
     # one line round the whole figure
     im = Img(W, H)
     for y in range(H):
@@ -388,14 +391,59 @@ def statue_chuck():
                 if any(0 <= x + a < W and 0 <= y + b < H and g[y + b][x + a] >= 0 for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                     im.p(x, y, BRONZE[0])
                 continue
-            c = BRONZE[v]
+            c = MOUTH[v - 6] if v >= 6 else BRONZE[v]
             if (x, y) in VERDI_AT:                             # verdigris: a few runs under the shoulders, the belt and the box
                 c = VERDI[1 if v >= 3 else 0]
             im.p(x, y, c)
     return im
 
 
-VERDI_AT = set((x, y) for x, y0, n in ((11, 44, 5), (17, 67, 6), (23, 50, 3), (37, 67, 5), (43, 48, 6), (34, 50, 4), (53, 53, 3)) for y in range(y0, y0 + n))
+MOUTH = [hx('b06746'), hx('c7855b')]                          # tones 6, 7: the mouth, a warm reddish bronze
+# what phases.py makes of the bronze at night: it keeps a rest of its gold and a light edge (the general night tint turned
+# the statue a flat grey-black)
+NIGHT = dict(zip([tuple(c) for c in BRONZE + MOUTH], [tuple(hx(c)) for c in ('1a1a2e', '282834', '393123', '6b4a2a', '886c44', 'a89370', '784437', '886c44')]))
+
+
+def _face(g, put):
+    """The face, on the head as it stands in the statue's grid (see statue_chuck): the head is columns 9..36, its middle
+    lies between 22 and 23. Level brows as on his figure (they used to slant: a scowl), the eyes turned to the cards."""
+    for x in range(15, 31):                                    # the band of the eyes: skin, the shade under the brows
+        eye = 15 <= x <= 20 or 25 <= x <= 30
+        put(x, 10, 5 if eye else 4)                            # the brows: two level light bars ...
+        put(x, 11, 5 if eye else 4)
+        put(x, 12, 2 if eye else 4)                            # ... and their shade
+        for y in (13, 14, 15, 16):
+            put(x, y, 4)
+    for x0 in (16, 26):                                        # each eye: the white, the pupil on the side of the cards, the lower lid
+        for y in (13, 14, 15):
+            put(x0, y, 5); put(x0 + 1, y, 5); put(x0 + 2, y, 0); put(x0 + 3, y, 0)
+        put(x0 + 2, 13, 1)
+        for x in range(x0, x0 + 4):
+            put(x, 16, 3)
+    for y in range(12, 19):                                    # the nose between them: a lit ridge, its shaded side, the tip
+        put(22, y, 5); put(23, y, 3)
+    put(21, 18, 5); put(24, 18, 3); put(21, 19, 3); put(22, 19, 2); put(23, 19, 2); put(24, 19, 2)
+    for y in range(20, 26):                                    # the moustache: all light (a dark lozenge sat here and read as a beak)
+        for x in range(19, 27):
+            put(x, y, 5, only=(1, 2, 3))
+    put(22, 20, 4); put(23, 20, 4); put(22, 21, 4)             # its parting
+    for x in range(11, 35):                                    # its lower edge: a line of shade that sweeps down from the middle and up to the tips
+        d = abs(x - 22.5)
+        y = 23 if d < 2 else 24 if d < 7 else 23 if d < 10 else 22
+        put(x, y, 3, only=(4, 5))
+    for x, y, v in ((21, 24, 6), (22, 24, 7), (23, 24, 6), (24, 24, 6), (21, 25, 6), (22, 25, 6), (23, 25, 6), (24, 25, 6), (22, 26, 3), (23, 26, 3)):
+        put(x, y, v)                                           # the mouth: a small warm spot under the moustache, the lip's shade below
+    for y in range(25, 33):                                    # the strands of the beard
+        for x in range(12, 34):
+            if (x, y) in ((21, 25), (22, 25), (23, 25), (24, 25), (22, 26), (23, 26)) or y == 24:
+                continue
+            if (x + y // 4) % 3 == 1 and y % 4 != 3:
+                put(x, y, 4, only=(5,))
+            elif (x + y // 4) % 3 == 2 and y % 4 != 3:
+                put(x, y, 5, only=(4,))
+
+
+VERDI_AT = set((int(round(x * ST_K)), y) for x, y0, n in ((11, 44, 5), (17, 67, 6), (23, 50, 3), (37, 67, 5), (43, 48, 6), (34, 50, 4), (53, 53, 3)) for y in range(int(round(y0 * ST_K)), int(round((y0 + n) * ST_K))))
 
 
 def y_m(x):
@@ -479,7 +527,24 @@ def fountain():
         for i in range(-8, 9):
             im.p(x4 + i, y4 + ry4 + 6 + j, BRONZE[0 if j in (0, 7) or abs(i) == 8 else (4 if j in (2, 4) and abs(i) < 6 else 5 if j == 5 and abs(i) < 3 else 2)])
     st = statue_chuck()                                       # the fan of cards is part of the figure: in his raised hand
-    im.paste(st, x4 - ST_AX, y4 + 4 - st.h)
+    # his shadow, thrown the way the basin throws its own (to the right and a little down the screen), lying across the
+    # water and the rims of the two basins; dithered: every other pixel goes two steps down its ramp
+    ox, oy, feet = x4 - ST_AX, y4 + 4 - st.h, st.h - 1
+    ramp_of = dict((tuple(c), (k, i)) for k in RAMP for i, c in enumerate(RAMP[k]))
+    lies = set()
+    for py in range(st.h):
+        for px in range(st.w):
+            if st.get(px, py)[3]:
+                hh = feet - py
+                lies.add((ox + px + int(round(0.45 * hh)), oy + feet + F['wall4'] - 3 + int(round(0.2 * hh))))   # on the water round the plinth's foot, not on the plinth's top
+    for X, Y in lies:
+        if (X + Y) % 2 or not (0 <= X < F['W'] and 0 <= Y < F['H']):
+            continue
+        cur = im.get(X, Y)
+        if tuple(cur[:3]) in ramp_of and cur[3] and tuple(cur[:3]) != tuple(RAMP['dark'][1]):
+            k, i = ramp_of[tuple(cur[:3])]
+            im.p(X, Y, RAMP[k][max(0, i - 2)])
+    im.paste(st, ox, oy)
     return im
 
 

@@ -1053,6 +1053,8 @@ def build_area(A0, SM, D, places_pub):
                                 seen_.add(c_)
                                 q_.append(c_)
         return n_
+    FLIGHT_W, FLIGHT_GAP = 5, 6
+    walled = set()                                         # steps turned back into wall: no road, and no exit, opens them again
     for col in ridges:
         was = dict((x, ridge_cells(col, x)) for x in col)
         xs = sorted(x for x in col if any(path[cy_][cx_] for cx_, cy_ in was[x]))
@@ -1068,10 +1070,14 @@ def build_area(A0, SM, D, places_pub):
         mine = set(c for cs in was.values() for c in cs)   # cells this ridge held: free to stand on again
         free_ = lambda cx_, cy_: inb(cx_, cy_) and not water(cx_, cy_) and ((cx_, cy_) in mine or path[cy_][cx_] or not (block[cy_][cx_] or keep[cy_][cx_]))
 
+        laid = set()                                       # road this ridge's flights added (landings above and below the steps)
+
         def lay(x, yb):
             flight[x] = col[x] = yb
             for y in range(yb - 2, yb + 4):
                 if inb(x, y) and not water(x, y) and (y in (yb, yb + 1) or (x, y) in mine or not block[y][x]):
+                    if not path[y][x]:
+                        laid.add((x, y))
                     path[y][x] = True
         for run in runs:
             yb = col[run[len(run) // 2]]
@@ -1124,6 +1130,88 @@ def build_area(A0, SM, D, places_pub):
                         lay(xc, flight[stay[0]])
                     grow = True
                     break
+        # a flight is as wide as a way, not as wide as the stretch of road that happened to run along the wall (flights of
+        # 9 to 15 cells read as a shutter let into the cliff, and one ran out through the map's edge): at most FLIGHT_W
+        # columns stay steps - those the road leads on from, above and below -, the rest is wall on the steps' row, so the
+        # wall still meets the flight on both sides. A flight no road needs (the road only ran along the wall there) goes
+        # altogether when another flight of this ridge lies within FLIGHT_GAP columns of it; the dip of the wall between two such stretches is
+        # straightened. Landings laid for steps that are gone are taken back. Nothing here may cut a road in two.
+        def road_real(cut=()):
+            seen_, n_ = set(cut), 0
+            for y in range(H):
+                for x in range(W):
+                    if path[y][x] and (x, y) not in seen_:
+                        q_, comp = [(x, y)], [(x, y)]
+                        seen_.add((x, y))
+                        while q_:
+                            cx_, cy_ = q_.pop()
+                            for c_ in ((cx_ + 1, cy_), (cx_ - 1, cy_), (cx_, cy_ + 1), (cx_, cy_ - 1)):
+                                if inb(*c_) and path[c_[1]][c_[0]] and c_ not in seen_:
+                                    seen_.add(c_)
+                                    q_.append(c_)
+                                    comp.append(c_)
+                        if any(c_ not in laid for c_ in comp):
+                            n_ += 1
+            return n_
+
+        def groups():
+            gs = []
+            for x in sorted(flight):
+                if gs and x == gs[-1][-1] + 1 and flight[x] == flight[gs[-1][-1]]:
+                    gs[-1].append(x)
+                else:
+                    gs.append([x])
+            return gs
+        steps_of = lambda xs: set((x, flight[x] + i) for x in xs for i in (0, 1))
+        base_ = road_real()
+        for g in sorted(groups(), key=len):                # 1. flights no road needs
+            if any(o is not g and (0 < g[0] - o[-1] <= FLIGHT_GAP or 0 < o[0] - g[-1] <= FLIGHT_GAP) for o in groups()) and road_real(steps_of(g)) <= base_:
+                for cx_, cy_ in steps_of(g):
+                    path[cy_][cx_] = False
+                    walled.add((cx_, cy_))
+                for x in g:
+                    del flight[x]
+        for g in groups():                                 # 2. the others: FLIGHT_W columns wide at most
+            if len(g) <= FLIGHT_W:
+                continue
+            yb = flight[g[0]]
+            on = lambda x, y: inb(x, y) and path[y][x] and (x, y) not in laid
+            sc = lambda x: (2 if on(x, yb - 3) or on(x, yb - 2) else 0) + (2 if on(x, yb + 4) or on(x, yb + 3) else 0) + (3 if (on(x, yb - 3) or on(x, yb - 2)) and (on(x, yb + 4) or on(x, yb + 3)) else 0)
+            mid = (g[0] + g[-1]) / 2.0
+            wins = sorted((g[i:i + FLIGHT_W] for i in range(len(g) - FLIGHT_W + 1)),
+                          key=lambda w_: (-sum(sc(x) for x in w_), 0 in w_ or W - 1 in w_, abs((w_[0] + w_[-1]) / 2.0 - mid)))
+            for w_ in wins:
+                cut = steps_of(x for x in g if x not in w_)
+                if road_real(cut) <= base_:
+                    for cx_, cy_ in cut:
+                        path[cy_][cx_] = False
+                        walled.add((cx_, cy_))
+                    for x in g:
+                        if x not in w_:
+                            del flight[x]
+                    break
+        for x in sorted(col):                              # 3. the wall between two stretches on one row runs straight
+            if x in flight or x - 1 not in col or col[x] == col[x - 1] or not ((x - 1, col[x - 1]) in walled or x - 1 in flight):
+                continue
+            yb, x1 = col[x - 1], x
+            while x1 in col and x1 not in flight and (x1, yb) not in walled and x1 - x < 8:
+                x1 += 1
+            if not (x1 in col and col[x1] == yb and (x1 in flight or (x1, yb) in walled)) or not ((x - 1, yb) in walled or (x1, yb) in walled):
+                continue                                   # only beside steps this pass has walled up: every other wall keeps its line
+            cs = set((xx, yb + i) for xx in range(x, x1) for i in (0, 1))
+            if all(free_(cx_, cy_) for cx_, cy_ in cs) and road_real(set(c_ for c_ in cs if path[c_[1]][c_[0]])) <= base_:
+                for xx in range(x, x1):
+                    col[xx] = yb
+                for cx_, cy_ in cs:
+                    path[cy_][cx_] = False
+                    walled.add((cx_, cy_))
+        keepl = set((x, flight[x] + i) for x in flight for i in range(-2, 4))
+        drop = [c_ for c_ in laid if c_ not in keepl and path[c_[1]][c_[0]]]
+        for cx_, cy_ in drop:                              # 4. landings of steps that are gone
+            path[cy_][cx_] = False
+        if road_real() > base_:
+            for cx_, cy_ in drop:
+                path[cy_][cx_] = True
         for cs in was.values():
             for cx_, cy_ in cs:
                 cliff[cy_][cx_] = block[cy_][cx_] = diag[cy_][cx_] = False
@@ -1155,11 +1243,19 @@ def build_area(A0, SM, D, places_pub):
                 block[y][x] = False
             elif terr[y][x] not in (TI['plank'], TI['plaza'], TI['cobble']) and (x, y) not in bridged:
                 terr[y][x] = road
+    # every step takes the picture of its place in the flight (tiles.stairs_flight): cheeks at the two sides, the landing at
+    # the head, the foot with its shadow on the ground below
+    stc = set((x, y) for y in range(H) for x in range(W) if deco[y][x] == D['stairs_rock'])
+    for x, y in sorted(stc):
+        up, dn, lf, rt = (x, y - 1) in stc, (x, y + 1) in stc, (x - 1, y) in stc, (x + 1, y) in stc
+        deco[y][x] = D['stairs_f%s%s' % ('m' if lf and rt else 'r' if lf else 'l' if rt else 's', 'm' if up and dn else 'b' if up else 't' if dn else 'o')]
+        if not dn and 0 < x < W - 1 and y + 1 < H - 1 and not deco[y + 1][x] and not block[y + 1][x] and not water(x, y + 1):
+            deco[y + 1][x] = D['stfoot']
     for d in exits:                                       # the road runs out through the edge
         for e_ in ez[d]:
             for j in range(3):
                 x, y = {'N': (e_, j), 'S': (e_, H - 1 - j), 'W': (j, e_), 'E': (W - 1 - j, e_)}[d]
-                if inb(x, y) and terr[y][x] >= 2:
+                if inb(x, y) and terr[y][x] >= 2 and (x, y) not in walled:
                     if terr[y][x] not in (TI['plank'], TI['plaza'], TI['cobble']):
                         terr[y][x] = road
                     path[y][x] = True

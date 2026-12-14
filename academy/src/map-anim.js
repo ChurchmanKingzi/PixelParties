@@ -16,7 +16,7 @@
 //     Runde 6: JEDES Tuch der Karten bewegt sich als Tuch (keines wechselt nur Töne): die Hausflagge am Mast der Fähre weht
 //     seitlich aus, die Banner am Arena-Eingang hängen frei an Stangen und schwingen (Saum hebt und senkt sich), jede Fahne im
 //     Publikum weht an ihrem Stock, durch die Blocktücher auf den Rängen läuft eine Welle, Bänder der Windharfe und der Wimpel
-//     der Wetterstation flattern; drinnen schwingen Wandbanner und Standfahnen langsam im Luftzug (ein Bild je drei Takte).
+//     der Wetterstation flattern; drinnen schwingen Wandbanner und Standfahnen im Luftzug (ein Bild je zwei Takte, drei Bilder je Sekunde); im vollen Haus läuft hier und da eine Welle durchs Publikum (Art ola).
 //     Leistung: weiterhin nur drawImage aus dem Blatt des Sprites, nichts wird im Takt gemessen; Bildfolgen außerhalb der
 //     Leinwand werden übersprungen (die volle Arena trägt über hundert davon).
 //   • Spieler an den Duelltischen (Art lay): alle paar Sekunden legt einer der beiden eine Karte (Arm über dem Tisch), dazu leise
@@ -521,6 +521,7 @@
   // (der Anker liegt zu jeder Tageszeit gleich, die linke Kante nicht: Schatten und der Rand der Arena verbreitern das Sprite).
   // Die Bildfolge liegt auf dem Blatt ihres Sprites (sheets.py), also im selben Bild `img`; ihre Lage steht in der Tabelle der
   // gerade gezeigten Tageszeit. Liegt sie (ungenutztes Sprite) auf einem anderen Blatt, bleibt das Sprite still.
+  const OLA_STEP = 110;                                 // ms je Bild einer Welle im Publikum
   const FLAG_STEP = [166, 83, 50];                      // ms je Bild: ruhig, Wind (Regen, Schnee, Hagel), Sturm
   const windLevel = () => { try { return typeof window.ppWind === 'function' ? window.ppWind() : 0; } catch (e) { return 0; } };
   const laid = new Map();                               // Tisch+Seite → { c: Umlauf, t: zuletzt gezeichnet } (Ton genau einmal je Karte)
@@ -532,6 +533,13 @@
         const X = lx + a.dx, Y = ty + a.dy; if (X >= CW || Y >= CH || X + a.fw <= 0 || Y + a.fh <= 0) continue;   // nicht im Bild
         const f = mod(Math.floor(time / (step * a.slow)) + ob[1] * 3 + ob[2] + k * 5, a.n);
         g.drawImage(img, am[0] + f * a.fw, am[1], a.fw, a.fh, X, Y, a.fw, a.fh);
+      } else if (a.kind === 'ola') {
+        // La Ola im Publikum (c5_flags.ola): alle a.step Takte läuft eine Welle aus a.n Bildern durch diesen Abschnitt der Ränge,
+        // dazwischen steht das Standbild. Jeder Abschnitt hat seinen eigenen Umlauf, es wogt also immer nur hier und da.
+        // Stumm: Dauer-Kulisse wie die Fahnen (der Jubel des vollen Hauses klingt schon über die Arena-Szene).
+        const X = lx + a.dx, Y = ty + a.dy; if (X >= CW || Y >= CH || X + a.fw <= 0 || Y + a.fh <= 0) continue;
+        const f = mod(Math.floor(time / OLA_STEP) + k * 23 + ob[1] * 7, a.step);
+        if (f < a.n) g.drawImage(img, am[0] + f * a.fw, am[1], a.fw, a.fh, X, Y, a.fw, a.fh);
       } else if (a.kind === 'cyc') {
         const f = mod(Math.floor(time / a.step) + ob[1], a.n);
         if (f) g.drawImage(img, am[0] + f * a.fw, am[1], a.fw, a.fh, lx + a.dx, ty + a.dy, a.fw, a.fh);
