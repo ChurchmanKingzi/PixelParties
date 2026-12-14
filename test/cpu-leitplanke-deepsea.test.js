@@ -69,3 +69,42 @@ test('Siphem: ohne Kill erst nach allen Tauschen, mit Kill sofort, im Zugschluss
   // Kein Tausch mehr möglich: frei.
   assert.equal(LP.veto(neu({ counter: 2, hand: ['Sandy Blob'] }), 0, siphem), false);
 });
+
+test('Sandy Blob: die Vorschau (nachgespielte Action-Wahl) entscheidet, ob die Tausche warten', async () => {
+  const anfragen = [];
+  const werkzeug = (wahl) => ({ actionWahl: async (opts) => { anfragen.push(opts); return wahl; } });
+  // Schätzung sagt „Deepsea bleibt" (SM auf Teppes), nachgespielt wählt die CPU aber den Blob → warten.
+  const a = neu({ sm: true });
+  assert.equal(LP.blobWirdAction(a, 0), false);
+  await LP.vorschau(a, 0, werkzeug(['Sandy Blob']));
+  assert.deepEqual(anfragen, [{ name: 'deepsea' }]);
+  assert.equal(LP.veto(a, 0, tausch), true, 'die Action wird der Blob → erst der Blob');
+  a._cpuVorschau = 'deepsea';
+  assert.equal(LP.veto(a, 0, tausch), false, 'in der eigenen Vorschau gilt die Regel nicht');
+  a._cpuVorschau = null;
+  a.gs.currentPhase = 3;
+  assert.ok(LP.vorrang(a, 0, { art: 'karte', cardName: 'Sandy Blob', heroIdx: 2 }) > 0);
+  // Schätzung sagt „Blob", nachgespielt wählt die CPU etwas anderes → normal tauschen, kein Vorrang.
+  const b = neu();
+  assert.equal(LP.blobWirdAction(b, 0), true);
+  await LP.vorschau(b, 0, werkzeug(['Adventurousness']));
+  assert.equal(LP.veto(b, 0, tausch), false);
+  b.gs.currentPhase = 3;
+  assert.equal(LP.vorrang(b, 0, { art: 'karte', cardName: 'Sandy Blob', heroIdx: 2 }), 0);
+  // Die Vorschau ist verbindlich: nach den Tauschen bleibt die CPU bei ihrer Action, statt den Blob zu spät zu beschwören.
+  const blobAP = { art: 'karte', cardName: 'Sandy Blob', cardType: 'Creature', heroIdx: 2, zusatz: false };
+  assert.equal(LP.veto(b, 0, blobAP), false, 'noch nichts getauscht: der Blob käme nicht zu spät');
+  b.gs.players[0]._deepseaPerTurnSummoned = ['Deepsea Witch'];
+  assert.equal(LP.veto(b, 0, blobAP), true, 'getauscht → bei Adventurousness bleiben');
+  b._deepseaVorschau.wahl = ['Deepsea Pirate'];
+  assert.equal(LP.veto(b, 0, blobAP), false, 'die vorhergesagte Action (Pirate) ist nicht mehr auf der Hand → der Blob ist frei');
+  // Die für die Action Phase vorgesehene Deepsea wird in Main Phase 1 nicht als Tauscher verbraucht (Namenssperre je Zug).
+  const c = neu({ hand: ['Sandy Blob', 'Deepsea Witch', 'Deepsea Mummy'] });
+  await LP.vorschau(c, 0, werkzeug(['Deepsea Witch']));
+  assert.equal(LP.veto(c, 0, tausch), true, 'Witch ist die geplante Action');
+  assert.equal(LP.veto(c, 0, { ...tausch, cardName: 'Deepsea Mummy' }), false, 'andere Tausche laufen normal');
+  // Je Zug nur einmal; ohne Blob auf der Hand keine (teure) Vorschau.
+  await LP.vorschau(a, 0, werkzeug(['x']));
+  await LP.vorschau(neu({ hand: ['Deepsea Witch'] }), 0, werkzeug(['x']));
+  assert.equal(anfragen.length, 3);
+});
