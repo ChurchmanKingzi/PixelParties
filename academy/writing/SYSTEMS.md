@@ -92,7 +92,7 @@ Szenen (200): `ladref_open_zeynep` `ladref_talk_zeynep` `ladref_open_lucas` `lad
 
 ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ DER HOOK-UP HAUNTING (geschlossenes Modul; erstes Rätsel, Slow Burn). Story-Autoren müssen diese Datei NICHT lesen. Bibel: plot.ENTITIES.hookup_haunting (start, rules, victims), TIMELINE t_pink_light (Tag 2, Night, commons_room), MYSTERIES
 
-Szenen (2): `haunt_light` `haunt_morning`
+Szenen (3): `haunt_light` `haunt_rare` `haunt_morning`
 
 ## `60v-visitor-host.js`
 
