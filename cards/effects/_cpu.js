@@ -1015,8 +1015,9 @@ async function runActionPhase(engine, helpers) {
       const _pruefPlatz = cd.cardType === 'Creature' ? aktionsPhasePruefPlatz(engine, cpuIdx, heroIdx, cardName) : undefined;
       const v = engine.validateActionPlay(cpuIdx, cardName, handIdx, heroIdx, [cd.cardType],
         { fromCreation: ausVorrat, ...(_pruefPlatz != null ? { zoneSlot: _pruefPlatz } : {}) });
-      if (!v) continue;
+      if (!v) { if (_trace) cpuLog(`[trace] ${cardName}: FILTER validate null hero=${heroIdx} platz=${_pruefPlatz}`); continue; }
       if (!v.isActionPhase) continue;
+      if (_trace) cpuLog(`[trace] ${cardName}: validate ok hero=${heroIdx} platz=${_pruefPlatz} inh=${v.isInherentAction}`);
       // Inherent additional Action cards (Divine Gift of Sacrifice, etc.)
       // are designed to be played in MAIN PHASE on top of the regular
       // Action Phase action — they're "additional" by intent. The engine
