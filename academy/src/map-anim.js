@@ -547,17 +547,17 @@
   function drawFount(g, F, sl, w, lx, ty, t, tone) {
     const C = FOAM[tone], f = Math.floor(t / WSTEP), f8 = Math.floor(t / STEP), xa = sl[0], top = sl[1];
     const dot = (x, y, c) => { if (x >= xa && x < xa + w && y >= top) { g.fillStyle = c; g.fillRect(lx + x - xa, ty + y - top, 1, 1); } };
-    const e1 = F.e1, e2 = F.e2, e4 = F.e4;
+    const e1 = F.e1, e2 = F.e2, e4 = F.e4, big = e1[2] / 39;   // 39: das Becken der ersten Fassung; Ringe und Aufschlag wachsen mit dem Becken
     // Ringe um den Sockel im oberen Becken (vordere Hälfte)
     for (let j = 0; j < 2; j++) {
-      const a = mod(f8 + j * 6, 12) / 12, rx = e4[2] + 2 + a * 5, ry = e4[3] + 1 + a * 2, cy = e4[1] + F.wall4 - 1;
-      for (let i = 2; i < 30; i++) { if ((i + j + (a > 0.5 ? f8 : 0)) % 2) continue; const an = i * 0.1047; dot(Math.round(e4[0] + rx * Math.cos(an)), Math.round(cy + ry * Math.sin(an)), a < 0.5 ? C[0] : C[1]); }
+      const a = mod(f8 + j * 6, 12) / 12, rx = e4[2] + 2 + a * 5 * big, ry = e4[3] + 1 + a * 2 * big, cy = e4[1] + F.wall4 - 1;
+      for (let i = 2; i < 46; i++) { if ((i + j + (a > 0.5 ? f8 : 0)) % 2) continue; const an = 0.2094 + (i - 2) * 0.0619; dot(Math.round(e4[0] + rx * Math.cos(an)), Math.round(cy + ry * Math.sin(an)), a < 0.5 ? C[0] : C[1]); }
     }
     // die Strahlen aus den Speiern und ihr Aufschlag
     const tri = mod(f8, 40) / 40, pulse = tri < 0.5 ? tri * 2 : 2 - tri * 2;
     for (let k = 0; k < F.spouts.length; k++) {
       const an = F.spouts[k], cs = Math.cos(an), sn = Math.sin(an);
-      const x0 = e2[0] + e2[2] * cs, y0 = e2[1] + e2[3] * sn + 7, r = 0.74 + 0.08 * pulse, x1 = e1[0] + e1[2] * r * cs, y1 = e1[1] + e1[3] * r * sn + 2, n = 24;
+      const x0 = e2[0] + e2[2] * cs, y0 = e2[1] + e2[3] * sn + (big > 1.2 ? 9 : 7), r = 0.74 + 0.08 * pulse, x1 = e1[0] + e1[2] * r * cs, y1 = e1[1] + e1[3] * r * sn + 2, n = Math.round(24 * big);
       let px = -1, py = -1, c = 0;
       for (let i = 0; i <= n; i++) {
         const u = i / n, x = Math.round(x0 + (x1 - x0) * u * (1.4 - 0.4 * u)), y = Math.round(y0 + (y1 - y0) * u * u - (2 + 2 * pulse) * 4 * u * (1 - u) * (1 - u));
@@ -567,8 +567,8 @@
       }
       const X = Math.round(x1), Y = Math.round(y1), p = (f8 + k) & 1;
       dot(X - 1, Y, C[0]); dot(X, Y, C[0]); dot(X + 1, Y, C[0]); dot(X + (p ? -1 : 1), Y - 1, C[0]);
-      const a = mod(f8 + k * 3, 8) / 8, rr = 2 + a * 4;
-      for (let i = 0; i < 16; i++) { if ((i + k) % 2 && a > 0.4) continue; const q = i * 0.3927; dot(Math.round(X + rr * Math.cos(q)), Math.round(Y + rr * 0.45 * Math.sin(q)), a < 0.5 ? C[1] : C[2]); }
+      const a = mod(f8 + k * 3, 8) / 8, rr = 2 + a * 4 * big;
+      for (let i = 0; i < 24; i++) { if ((i + k) % 2 && a > 0.4) continue; const q = i * 0.2618; dot(Math.round(X + rr * Math.cos(q)), Math.round(Y + rr * 0.45 * Math.sin(q)), a < 0.5 ? C[1] : C[2]); }
     }
   }
 

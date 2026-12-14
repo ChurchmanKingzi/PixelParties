@@ -138,36 +138,105 @@ BRONZE = [hx(c) for c in ('2a2016', '4a3820', '6e5428', '94743a', 'b89a52', 'd8c
 VERDI = [hx('2f5a4c'), hx('4a8270')]
 
 
-def statue_chuck():
-    """Chuck twice the size of his walking figure (36 x 64), the steps smoothed pixel by pixel (Scale2x), cast in bronze."""
-    g = [[CH_TONE.get(ch, -1) for ch in row] for row in CHUCK]
+def _scale3(g):
+    """Scale3x on a grid of tones (-1: nothing): three times the size, the steps smoothed."""
     H, W = len(g), len(g[0])
     at = lambda x, y: g[y][x] if 0 <= x < W and 0 <= y < H else -1
-    im = Img(W * 2, H * 2)
+    out = [[-1] * (W * 3) for _ in range(H * 3)]
     for y in range(H):
         for x in range(W):
-            P, A, B, Cc, D = at(x, y), at(x, y - 1), at(x + 1, y), at(x - 1, y), at(x, y + 1)
-            q = [P, P, P, P]
-            if Cc == A and Cc != D and A != B: q[0] = A
-            if A == B and A != Cc and B != D: q[1] = B
-            if D == Cc and D != B and Cc != A: q[2] = Cc
-            if B == D and B != A and D != Cc: q[3] = D
+            A, B, Cc, D, E, F_, G, Hh, I = at(x - 1, y - 1), at(x, y - 1), at(x + 1, y - 1), at(x - 1, y), at(x, y), at(x + 1, y), at(x - 1, y + 1), at(x, y + 1), at(x + 1, y + 1)
+            q = [E] * 9
+            if B != Hh and D != F_:
+                q[0] = D if D == B else E
+                q[1] = B if (D == B and E != Cc) or (B == F_ and E != A) else E
+                q[2] = F_ if B == F_ else E
+                q[3] = D if (D == B and E != G) or (D == Hh and E != A) else E
+                q[5] = F_ if (B == F_ and E != I) or (Hh == F_ and E != Cc) else E
+                q[6] = D if D == Hh else E
+                q[7] = Hh if (D == Hh and E != I) or (Hh == F_ and E != G) else E
+                q[8] = F_ if Hh == F_ else E
             for k, v in enumerate(q):
-                if v >= 0:
-                    xx, yy = x * 2 + k % 2, y * 2 + k // 2
-                    c = BRONZE[v]
-                    if 1 <= v <= 2 and yy > 26 and _h(xx * 3 + 1, yy // 4) > 0.9:      # verdigris runs down from the folds
-                        c = VERDI[v - 1]
-                    im.p(xx, yy, c)
+                out[y * 3 + k // 3][x * 3 + k % 3] = v
+    return out
+
+
+def statue_chuck():
+    """Chuck three times the size of his walking figure (54 x 96), the steps smoothed (Scale3x), cast in bronze. At this
+    size the face is drawn out by hand over the cast: the bushy brows, the eyes under them, the parted moustache with its
+    long tips, the strands of the beard; on the coat the lapels, a row of buttons and the fall of the folds; the lid and
+    the emblem of the card box."""
+    g = _scale3([[CH_TONE.get(ch, -1) for ch in row] for row in CHUCK])
+    H, W = len(g), len(g[0])
+
+    def put(x, y, v, only=None):
+        if 0 <= x < W and 0 <= y < H and g[y][x] >= 0 and (only is None or g[y][x] in only):
+            g[y][x] = v
+    # the face (the head: columns 4..13, rows 0..7 of the figure)
+    for ex, px_ in ((18, 21), (30, 31)):                       # left eye, right eye: the lid's shade, the white, the pupil looking at the cards
+        for y in range(15, 21):
+            for x in range(ex, ex + 6):
+                put(x, y, 3)
+        for x in range(ex - 1, ex + 7):
+            put(x, 13, 5); put(x, 14, 5 if (x + ex) % 3 else 4); put(x, 15, 1)      # the brow, and its shade
+        for y in (16, 17, 18):
+            for x in range(ex + 1, ex + 5):
+                put(x, y, 5)
+        for y in (16, 17, 18):
+            put(px_, y, 0); put(px_ + 1, y, 0)
+        put(px_, 16, 2)
+        for x in range(ex + 1, ex + 5):
+            put(x, 19, 2)
+    for y in range(17, 23):                                    # the nose between them
+        put(26, y, 4); put(27, y, 3)
+    put(25, 22, 3); put(28, 22, 2); put(26, 23, 2); put(27, 23, 2)
+    for x in range(9, 45):                                     # the moustache: parted in the middle, a dark line under it
+        if 24 <= y_m(x) <= 29:
+            put(x, y_m(x) + 2, 2, only=(4, 5))
+    for y in range(24, 28):
+        put(26, y, 3, only=(4, 5)); put(27, y, 2, only=(4, 5))
+    for y in range(27, 39):                                    # the strands of the beard
+        for x in range(12, 42):
+            if (x + (y // 5)) % 4 == 1 and y % 5 != 4:
+                put(x, y, 4, only=(5,))
+            elif (x + (y // 5)) % 4 == 2 and y % 5 != 4:
+                put(x, y, 5, only=(4,))
+    # the coat: lapels from the beard down, buttons, folds
+    for k in range(12):
+        put(22 - k // 3, 39 + k, 0, only=(1, 2, 3)); put(23 - k // 3, 39 + k, 3, only=(1, 2))
+        put(31 + k // 3, 39 + k, 0, only=(1, 2, 3)); put(30 + k // 3, 39 + k, 1, only=(2, 3))
+    for by in (53, 60, 67):
+        put(27, by, 4, only=(0, 1, 2, 3)); put(28, by, 3, only=(0, 1, 2, 3)); put(27, by + 1, 3, only=(0, 1, 2, 3)); put(28, by + 1, 0, only=(0, 1, 2, 3))
+    for y in range(70, 86):
+        for fx_ in (18, 24, 31, 36):
+            put(fx_, y, 0 if y % 7 else 1, only=(1, 2)); put(fx_ + 1, y, 3 if y % 7 else 2, only=(1, 2))
+    im = Img(W, H)
+    for y in range(H):
+        for x in range(W):
+            v = g[y][x]
+            if v < 0:
+                continue
+            c = BRONZE[v]
+            if 1 <= v <= 2 and y > 40 and _h(x * 3 + 1, y // 5) > 0.9:      # verdigris runs down from the folds
+                c = VERDI[v - 1]
+            im.p(x, y, c)
     return im
 
 
-# the fountain: all numbers in pixels of the uncut picture (origin top left)
-FOUNT = dict(W=112, H=130, cx=46, base=120, n=6,
-             e0=(46, 92, 44, 18), e1=(46, 92, 39, 15), wall0=9,          # lower basin: rim outside / inside, height of its wall. Its plan is the 5 x 2 cells the old fountain blocked (figures stand all round it)
-             e2=(46, 79, 26, 10), e3=(46, 79, 21, 7), wall2=11,          # the second basin on its drum
-             e4=(46, 67, 12, 5), wall4=12,                               # the plinth
-             cards=((74, 19), (82, 10), (91, 6), (100, 8)),              # the bronze cards he throws (their top left corners)
+def y_m(x):
+    """The lower edge of the moustache at column x of the statue: it sweeps down from the nose and up to the tips."""
+    d = abs(x - 26.5)
+    return int(round(24.5 + (0.32 * d if d < 12 else 3.8 - 0.55 * (d - 12))))
+
+
+# the fountain: all numbers in pixels of the uncut picture (origin top left). Round 5b: half as big again - the basin is
+# nine cells wide and stands on five rows (c5_plan.FOUNT_CELLS), the founder is three times his walking figure.
+FOUNT = dict(W=176, H=192, cx=72, base=186, n=10,
+             es=(72, 151, 72, 31), step=4,                               # the step the basin stands on
+             e0=(72, 138, 67, 29), e1=(72, 138, 60, 24), wall0=13,       # lower basin: rim outside / inside, height of its wall
+             e2=(72, 118, 40, 16), e3=(72, 118, 34, 12), wall2=16,       # the second basin on its drum
+             e4=(72, 101, 18, 7), wall4=17,                              # the plinth
+             cards=((113, 27), (125, 14), (138, 8), (152, 11)),          # the bronze cards he throws (their top left corners)
              spouts=tuple(math.radians(a) for a in (22, 56, 90, 124, 158)))   # five spouts round the front of the drum (0 = east, 90 = towards the viewer)
 
 
@@ -176,63 +245,104 @@ def fountain():
     im = Img(F['W'], F['H'])
     cx = F['cx']
     x0, y0, rx0, ry0 = F['e0']
-    ell(im, x0 + 8, y0 + 9, rx0 + 2, ry0 + 2, lambda x, y, dx, dy: RAMP['dark'][1] if (x + y) % 2 == 0 else None)   # its shade on the paving
-    # the lower basin: wall, rim, the inner face at the back, the water
-    joint = lambda x, y, dx, k: (-0.9 if k % 5 == 4 or (x + (k // 5) * 6) % 12 == 0 else 0) + speck(x, y, 5, 0.4)
-    wall(im, x0, y0, rx0, ry0, F['wall0'], 'plaza', 0.3, 2.4, joint)
+    xs, ys, rxs, rys = F['es']
+    ell(im, xs + 7, ys + F['step'] + 3, rxs, rys, lambda x, y, dx, dy: RAMP['dark'][1] if (x + y) % 2 == 0 else None)   # its shade on the paving
+    # the step: a low round course of flags, a joint every few pixels
+    wall(im, xs, ys, rxs, rys, F['step'], 'cobble', 0.6, 2.2, lambda x, y, dx, k: -0.8 if (x + 3) % 9 == 0 else 0)
+    def tread(x, y, dx, dy):
+        a = math.atan2(dy, dx)
+        return tn('plaza', 2.0 + 0.7 * lit(dx) - (0.9 if int((a + 7) * 14) % 3 == 0 and math.hypot(dx, dy) > 0.9 else 0) + speck(x, y, 3, 0.4), x, y)
+    ell(im, xs, ys, rxs, rys, tread)
+    # the lower basin: wall (a plinth course, panels, a moulding under the rim), rim, the inner face at the back, the water
+    h0 = F['wall0']
+    joint = lambda x, y, dx, k: (0.6 if k < 2 else -1.0 if k == 2 or k == h0 - 3 else -0.5 if k >= h0 - 2 else (-0.9 if (x + 4) % 14 == 0 else 0)) + speck(x, y, 5, 0.4)
+    wall(im, x0, y0, rx0, ry0, h0, 'plaza', 0.3, 2.4, joint)
     x1, y1, rx1, ry1 = F['e1']
 
     def rim(x, y, dx, dy):
         a = math.atan2(dy, dx)
-        t = 2.4 + 0.9 * lit(dx) - (0.8 if int((a + 7) * 9) % 4 == 0 and abs(math.hypot(dx, dy) - 0.95) < 0.06 else 0) + speck(x, y, 9, 0.4)
+        d = math.hypot(dx, dy)
+        t = 2.4 + 0.9 * lit(dx) - (0.8 if int((a + 7) * 12) % 4 == 0 and abs(d - 0.95) < 0.05 else 0) + (0.5 if d > 0.97 else 0) + speck(x, y, 9, 0.4)
         return tn('plaza', t, x, y)
     ell(im, x0, y0, rx0, ry0, rim)
 
     def water(x, y, dx, dy):
-        if dy < 0 and y < y1 - ry1 * math.sqrt(max(0, 1 - dx * dx)) + 4:      # the inner face of the far rim
+        if dy < 0 and y < y1 - ry1 * math.sqrt(max(0, 1 - dx * dx)) + 5:      # the inner face of the far rim
             return tn('cobble', 1.2 + 1.0 * lit(-dx), x, y)
         d = math.hypot(dx, dy)
-        t = 1.5 + 0.9 * (1 - d) + (0.5 if d > 0.93 else 0) + (0.5 if (x * 3 + y * 7) % 23 == 0 else 0)
+        t = 1.5 + 0.9 * (1 - d) + (0.5 if d > 0.95 else 0) + (0.5 if (x * 3 + y * 7) % 23 == 0 else 0)
         return tn('sea', t, x, y)
     ell(im, x1, y1, rx1, ry1, water)
     # the second basin on its drum
     x2, y2, rx2, ry2 = F['e2']
-    ell(im, x2 + 4, y2 + ry2 + F['wall2'] - 3, rx2 + 2, 5, lambda x, y, dx, dy: C('sea', 0) if (x + y) % 2 == 0 and im.get(x, y)[3] else None)   # its shade on the water
-    band = lambda x, y, dx, k: (-1.0 if k in (2, 8) else 0.5 if k in (0, 1) else 0) + speck(x, y, 2, 0.4)
-    wall(im, x2, y2, rx2, ry2, F['wall2'], 'cobble', 0.9, 3.2, band)
-    ell(im, x2, y2, rx2, ry2, lambda x, y, dx, dy: tn('plaza', 2.5 + 0.8 * lit(dx) + speck(x, y, 4, 0.4), x, y))
+    h2 = F['wall2']
+    ell(im, x2 + 6, y2 + ry2 + h2 - 4, rx2 + 3, 8, lambda x, y, dx, dy: C('sea', 0) if (x + y) % 2 == 0 and im.get(x, y)[3] else None)   # its shade on the water
+    band = lambda x, y, dx, k: (-1.0 if k in (3, h2 - 4) else 0.5 if k in (0, 1, 2) else -0.4 if k > h2 - 4 else 0) + speck(x, y, 2, 0.4)
+    wall(im, x2, y2, rx2, ry2, h2, 'cobble', 0.9, 3.2, band)
+    ell(im, x2, y2, rx2, ry2, lambda x, y, dx, dy: tn('plaza', 2.5 + 0.8 * lit(dx) + (0.4 if math.hypot(dx, dy) > 0.96 else 0) + speck(x, y, 4, 0.4), x, y))
     x3, y3, rx3, ry3 = F['e3']
 
     def water2(x, y, dx, dy):
-        if dy < 0 and y < y3 - ry3 * math.sqrt(max(0, 1 - dx * dx)) + 3:
+        if dy < 0 and y < y3 - ry3 * math.sqrt(max(0, 1 - dx * dx)) + 4:
             return tn('cobble', 1.0 + 1.0 * lit(-dx), x, y)
         return tn('sea', 2.0 + 0.8 * (1 - math.hypot(dx, dy)), x, y)
     ell(im, x3, y3, rx3, ry3, water2)
-    for a in F['spouts']:                                     # bronze lion masks on the drum, a dark mouth each
+    for a in F['spouts']:                                     # bronze lion masks on the drum: mane, brow, a dark mouth each
         sx, sy = int(x2 + rx2 * math.cos(a)), int(y2 + ry2 * math.sin(a)) + 4
-        for j in range(5):
-            for i in range(-2, 3):
-                if abs(i) == 2 and j in (0, 4):
+        for j in range(7):
+            for i in range(-3, 4):
+                if abs(i) == 3 and j in (0, 6) or abs(i) + j > 8:
                     continue
-                im.p(sx + i, sy + j, BRONZE[4 if i < 0 and j < 2 else 3 if j < 3 else 2])
-        im.p(sx, sy + 3, BRONZE[0]); im.p(sx - 1, sy + 1, BRONZE[0]); im.p(sx + 1, sy + 1, BRONZE[0])
+                im.p(sx + i, sy + j, BRONZE[1 if abs(i) == 3 or j == 0 else 4 if i < 0 and j < 3 else 3 if j < 4 else 2])
+        im.p(sx - 1, sy + 2, BRONZE[0]); im.p(sx + 1, sy + 2, BRONZE[0])
+        im.p(sx, sy + 4, BRONZE[0]); im.p(sx - 1, sy + 5, BRONZE[0]); im.p(sx, sy + 5, BRONZE[0]); im.p(sx + 1, sy + 5, BRONZE[0])
     # the plinth with its plaque
     x4, y4, rx4, ry4 = F['e4']
-    wall(im, x4, y4, rx4, ry4, F['wall4'], 'plaza', 1.0, 3.3, lambda x, y, dx, k: (0.5 if k < 2 else -0.8 if k == 2 or k == F['wall4'] - 3 else 0) + speck(x, y, 7, 0.3))
+    h4 = F['wall4']
+    wall(im, x4, y4, rx4, ry4, h4, 'plaza', 1.0, 3.3, lambda x, y, dx, k: (0.5 if k < 3 else -0.8 if k == 3 or k == h4 - 4 else 0.3 if k > h4 - 4 else 0) + speck(x, y, 7, 0.3))
     ell(im, x4, y4, rx4 + 1, ry4 + 1, lambda x, y, dx, dy: tn('plaza', 3.0 + 0.4 * lit(dx), x, y))
-    for j in range(7):
-        for i in range(-5, 6):
-            im.p(x4 + i, y4 + ry4 + 6 + j, BRONZE[0 if j in (0, 6) or abs(i) == 5 else (4 if j in (2, 4) and abs(i) < 4 else 2)])
+    for j in range(8):
+        for i in range(-8, 9):
+            im.p(x4 + i, y4 + ry4 + 6 + j, BRONZE[0 if j in (0, 7) or abs(i) == 8 else (4 if j in (2, 4) and abs(i) < 6 else 5 if j == 5 and abs(i) < 3 else 2)])
     st = statue_chuck()
-    im.paste(st, x4 - st.w // 2, y4 + 3 - st.h)
+    im.paste(st, x4 - st.w // 2, y4 + 4 - st.h)
     for k, (kx, ky) in enumerate(F['cards']):                 # the spray of cards from his raised hand
-        for j in range(7):
-            for i in range(5):
-                sk = (j + k) // 3 if k % 2 else 0
-                edge = i in (0, 4) or j in (0, 6)
-                im.p(kx + i + sk, ky + j, BRONZE[1 if edge else 4 if i + j < 5 else 3])
-        im.p(kx + 2, ky + 3, BRONZE[5])
+        for j in range(10):
+            for i in range(7):
+                sk = (j + k) // 3 if k % 2 else -(j // 4)
+                edge = i in (0, 6) or j in (0, 9)
+                im.p(kx + i + sk, ky + j, BRONZE[1 if edge else 4 if i + j < 7 else 3])
+        im.p(kx + 3, ky + 4, BRONZE[5]); im.p(kx + 3, ky + 5, BRONZE[5])
     return im
+
+
+def fountain_cells(threshold=0.4):
+    """The cells the fountain stands on, from its picture's ground plan (the step and all above it), relative to the
+    cell of the picture's left edge and to the row of its base line: -> [(dx, dy)] with dy <= 0. The picture's left edge
+    lies on a cell's edge, its base 2 px below one (c5_plan.quad_fountain)."""
+    F = FOUNT
+    xs, ys, rxs, rys = F['es']
+    x0, y0, rx0, ry0 = F['e0']
+    base = F['base'] - 2                                      # the lower edge of the last row
+    def solid(x, y):
+        dx = (x + 0.5 - xs) / rxs
+        if abs(dx) < 1:
+            e = rys * math.sqrt(1 - dx * dx)
+            if ys - e <= y <= ys + e + F['step']:
+                return True
+        dx = (x + 0.5 - x0) / rx0
+        if abs(dx) < 1:
+            e = ry0 * math.sqrt(1 - dx * dx)
+            if y0 - e <= y <= y0 + e + F['wall0']:
+                return True
+        return False
+    out = []
+    for cy in range(-6, 1):
+        for cx_ in range(F['W'] // 16):
+            n = sum(1 for y in range(16) for x in range(16) if solid(cx_ * 16 + x, base + (cy - 1) * 16 + y))
+            if n >= threshold * 256:
+                out.append((cx_, cy))
+    return out
 
 
 def fountain_slices():

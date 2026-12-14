@@ -104,6 +104,9 @@ def quad_fountain(M, SM):
     x0, base = o[1] - F['cx'], o[2] + 2                       # the wall's front foot: 2 px before the last blocked row, as a round rim stands
     for (n, (xa, top)), dy in zip(sorted(F['slices'].items(), key=lambda kv: kv[1][0]), F['dy']):
         M['objs'].append((n, x0 + xa + SM[n][8], base - dy))
+    cx0, row = x0 // T, (o[2] - 1) // T                       # round 5b: the cells it stands on are those of its ground plan (the step and the basin), nothing else
+    for dx, dy in c5_marks.fountain_cells():
+        M['block'][row + dy][cx0 + dx] = True
     LOG.append('%s: fountain as %d slices at %d,%d' % (M['id'], len(F['slices']), o[1], o[2]))
 
 

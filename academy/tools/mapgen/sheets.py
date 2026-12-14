@@ -123,9 +123,9 @@ def diagonals(W, big):
             w, h = md[2], md[3]
             left, top = o[1] - md[8], o[2] - h
             if o[0] not in alpha:
-                alpha[o[0]] = big.crop((md[0], md[1], md[0] + w, md[1] + h)).getchannel('A').load()
+                alpha[o[0]] = big.crop((md[0], md[1], md[0] + w, md[1] + h)).convert('RGBA').load()
             a = alpha[o[0]]
-            op = lambda x, y: 0 <= x < w and 0 <= y < h and a[x, y] > 0
+            op = lambda x, y: 0 <= x < w and 0 <= y < h and a[x, y][3] > 0 and a[x, y][:3] != (26, 22, 38)   # the wall itself, not its dithered shadow on the ground (nobody sees an obstacle there)
             for cy in range(top // T, (o[2] - 1) // T + 1):
                 for cx in range(left // T, (left + w - 1) // T + 1):
                     if cx < 0 or cy < 0 or cx >= M['w'] or cy >= M['h']:

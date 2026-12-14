@@ -8,6 +8,8 @@ The rules, in the order they are applied (each keeps every cell in `keep` open a
                   door; it moves a cell or two along its row, or goes.
   2. edges        no small loose thing is half covered by the corner or roof of a building standing in front of it
                   (a planter under a gable): it moves aside, or goes. Trees, fences, walls and hedges stay.
+  2b. apart       no two loose small things stand in each other's picture, none on the cell of a named spot or where a sign is
+                  read, no two lamps within three cells (apart()).
   3. masses       a cell on which the figure would vanish behind a thing that is not a tree (the body of a tower, the
                   space under a stall's awning, the basin of a fountain) is closed. Things named in BASIN (low and
                   massive: fountains, wells, basins) close every cell their picture covers by half - a NEW big low
@@ -65,7 +67,7 @@ class Map:
         self.block, self.terr, self.deco = M['block'], M['terr'], M['deco']
         self.keep = set(tuple(c) for c in keep)
         self.objs = M['objs']
-        self.n = dict(doors=0, edges=0, masses=0, rects=0, opened=0, filled=0)
+        self.n = dict(doors=0, edges=0, apart=0, masses=0, rects=0, opened=0, filled=0)
 
     def inb(self, x, y):
         return 0 <= x < self.w and 0 <= y < self.h
@@ -182,12 +184,15 @@ class Map:
                     self.block[y][x] = False
         return cs
 
-    def shown(self, px, py, w, h, at=None):
-        """What standing sprites cover of the pixel box (px, py, w, h); at: only those standing within a cell of this foot line."""
+    def shown(self, px, py, w, h, at=None, small=False):
+        """What standing sprites cover of the pixel box (px, py, w, h); at: only those standing within a cell of this foot line;
+        small: only loose things (no house, no tree, no fence: before those a thing may stand)."""
         g = np.zeros((h, w), dtype=bool)
         for o in self.objs:
             m = self.SM[o[0]]
             if m[6] or o[0] == 'lamp_glow' or (at is not None and abs(o[2] - at) > T):
+                continue
+            if small and (self.is_build(o) or o[0].startswith(STRUCT) or o[0].startswith(PLANTS) or m[2] * m[3] > 9000):
                 continue
             x0, y0 = o[1] - m[8], o[2] - m[3]
             ix0, iy0, ix1, iy1 = max(px, x0), max(py, y0), min(px + w, x0 + m[2]), min(py + h, y0 + m[3])
@@ -267,7 +272,7 @@ def _rehome(mp, o, zones, builds, why):
             continue
         bx, by, bw, bh = mp.box(cand)                           # not into another thing standing beside it (a house wall
         a = mp.al(name)                                         # behind it is no hindrance: that is where lamps stand)
-        if (mp.shown(bx, by, bw, bh, cand[2]) & a).sum() > 0.1 * a.sum():
+        if (mp.shown(bx, by, bw, bh, cand[2] if why != 'apart' else None, small=why == 'apart') & a).sum() > (0.1 if why != 'apart' else 0.02) * a.sum():
             continue
         was = [c for c in cs if not mp.block[c[1]][c[0]]]
         n0 = len(mp.objs)
@@ -279,10 +284,11 @@ def _rehome(mp, o, zones, builds, why):
             continue
         break
     else:
-        if why == 'edges':                                     # no better place in a narrow lane: a lamp, a washing line or a bench
+        if why == 'edges' or (why == 'apart' and not name.startswith(DROP)):   # no better place in a narrow lane: a lamp, a washing line or a bench
             mp.set(name, x, y)                                 # behind a roof's corner stays where it was planned (only what
-            return                                             # stands in a doorway has to go)
+            return False                                       # stands in a doorway has to go)
     mp.n[why] += 1
+    return True
 
 
 def doors_and_edges(mp, lanes=()):
@@ -298,11 +304,68 @@ def doors_and_edges(mp, lanes=()):
             _rehome(mp, o, zones, builds, 'doors')
         elif not builds or not mp.loose(o) or _hidden_share(mp, o, builds) < 0.2:
             continue
-        elif o[0].startswith(PLANTS[len(TREES):] + ('rock', 'stump', 'log')):   # a shrub or a stone under a wall: it goes
+        elif o[0].startswith(PLANTS[len(TREES):] + ('rock', 'stump', 'log')) or (o[0].startswith(DROP) and _hidden_share(mp, o, builds) >= 0.4):   # a shrub, a stone, a strewn thing under a wall: it goes
             mp.take(o)
             mp.n['edges'] += 1
         else:
             _rehome(mp, o, zones, builds, 'edges')
+
+
+# ───────────────────────── 2b. apart ─────────────────────────
+DROP = ('crate', 'barrel', 'pot', 'log', 'stump', 'woodpile', 'planks', 'st_', 'stack', 'planter_', 'bin', 'anchor', 'p4_buoys', 'p4_nets', 'p4_fishcrates', 'p4_drums', 'p4_timber',
+        'deckchair', 'cart', 'rock', 'grave', 'net_rack', 'fishrack', 'hay')                 # strewn things: if there is no room for one beside its neighbour, it goes
+STAY = ('sign', 'notice', 'scope', 'duel_', 'statue', 'obelisk', 'p4_monument', 'p4_hull', 'crane', 'flagpole', 'p4_boat', 'p4_tomb', 'shrine', 'c5_', 'fount_', 'k5_', 'well', 'fountain',
+        'gazebo', 'stall_', 'tent', 'p4_sentry', 'clothesline', 'p4_kiosk', 'p4_lifeguard', 'p4_wagon', 'volley', 'mast', 'milestone', 'torch', 'bonfire', 'pool_')   # what a place is known by: it never gives way
+PAIRS = (('crate', 'crate'), ('barrel', 'barrel'), ('hay', 'hay'), ('deckchair', 'towel_'), ('duel_fan', 'duel_'), ('c5_', 'duel_'), ('c5_', 'c5_'), ('p4_cafe', 'p4_cafe'))   # sets that belong together
+
+
+def apart(mp, points=()):
+    """No two loose small things stand in each other's picture (a planter in a lamp, a log in a deck chair, a tub in a boat),
+    none stands on the cell of a named spot or on the cell a sign is read from, and no two lamps stand within three cells:
+    the smaller thing moves a cell or two along its row; a strewn one (DROP) goes if there is no room. Rows of fences and
+    walls, plants, and what stands under a parasol are layered as they are."""
+    small = lambda o: (not mp.SM[o[0]][6] and o[0] != 'lamp_glow' and not mp.is_build(o) and not o[0].startswith(STRUCT) and not o[0].startswith(PLANTS)
+                       and not o[0].startswith(('basalt', 'shard', 'lava', 'boulder', 'rock')) and mp.SM[o[0]][2] * mp.SM[o[0]][3] <= 9000)
+    movable = lambda o: tuple(o) not in mp.fixed and not o[0].startswith(STAY) and min(o[1] // T, (o[2] - 1) // T, mp.w - 1 - o[1] // T, mp.h - 1 - (o[2] - 1) // T) > 1
+    zones = _door_zones(mp) + [({tuple(c)}, (-99, -99, 0, 0)) for c in points]
+    builds = [o for o in mp.objs if mp.is_build(o) and mp.SM[o[0]][2] >= 48]
+    pts = set(tuple(c) for c in points)
+    for o in list(mp.objs):                                    # on a spot, before a sign
+        if o in mp.objs and small(o) and movable(o) and not o[0].startswith(('lamp', 'bench')) and (o[1] // T, (o[2] - 1) // T) in pts:
+            _rehome(mp, o, zones, builds, 'apart')
+    lamps = [o for o in mp.objs if o[0] in ('lamp', 'st_gaslamp')]
+    for i, o in enumerate(lamps):                              # two lamps side by side: the second goes
+        if o in mp.objs and any(p in mp.objs and abs(o[1] - p[1]) < 3 * T and abs(o[2] - p[2]) < 40 for p in lamps[:i]) and tuple(o) not in mp.fixed:
+            mp.take(o)
+            mp.n['apart'] += 1
+    for _ in range(3):
+        S = sorted((o for o in mp.objs if small(o)), key=lambda o: mp.box(o)[0])
+        todo = []
+        for i, o in enumerate(S):
+            x0, y0, w, h = mp.box(o)
+            a = mp.al(o[0])
+            for p in S[i + 1:]:
+                px0, py0, pw, ph = mp.box(p)
+                if px0 >= x0 + w:
+                    break
+                ix0, iy0, ix1, iy1 = max(x0, px0), max(y0, py0), min(x0 + w, px0 + pw), min(y0 + h, py0 + ph)
+                if ix1 <= ix0 or iy1 <= iy0 or any(o[0].startswith(s_) and p[0].startswith(t_) or p[0].startswith(s_) and o[0].startswith(t_) for s_, t_ in PAIRS):
+                    continue
+                ap = mp.al(p[0])
+                ov = int((a[iy0 - y0:iy1 - y0, ix0 - x0:ix1 - x0] & ap[iy0 - py0:iy1 - py0, ix0 - px0:ix1 - px0]).sum())
+                if ov >= 24 and ov >= 0.2 * min(a.sum(), ap.sum()):
+                    todo.append((o, p))
+        n = 0
+        for o, p in todo:
+            if o not in mp.objs or p not in mp.objs:
+                continue
+            cand = sorted((q for q in (o, p) if movable(q)), key=lambda q: (not q[0].startswith(DROP), q[0] in ('lamp', 'bench'), mp.SM[q[0]][2] * mp.SM[q[0]][3]))
+            for q in cand:
+                if _rehome(mp, q, zones, builds, 'apart'):
+                    n += 1
+                    break
+        if not n:
+            break
 
 
 # ───────────────────────── 3. masses ─────────────────────────
@@ -351,7 +414,7 @@ def passages(mp):
 def masses(mp, lanes):
     # a passage stays open in its whole length, also where the roof above it hides whoever comes out behind the house
     open_ = set((c, r) for o, cols, rows, px in lanes for r in range(min(rows[-1], mp.box(o)[1] // T), rows[0] + 1)
-                for c in range(px[0] // T, (px[1] - 1) // T + 1))
+                for c in range(px[0] // T, (px[1] - 1) // T + 1) if c in cols or min(px[1], c * T + T) - max(px[0], c * T) >= 8)   # not the cell a jamb stands on
     for d in mp.M.get('doors') or []:
         open_ |= {(d[2], d[3]), (d[2] - d[4], d[3] - d[5])}
     shut = {}
@@ -382,10 +445,28 @@ def masses(mp, lanes):
                     hit = body.size == 312 and body.mean() >= 0.85
                 if hit:
                     shut.setdefault(o, []).append((cx, cy))
+    doors = set((d[2], d[3]) for d in mp.M.get('doors') or [])
     for o, cs in shut.items():
         before = mp.parts()
         for cx, cy in cs:
             mp.block[cy][cx] = True
+        if mp.cuts(before) and not any(min(c[0], c[1], mp.w - 1 - c[0], mp.h - 1 - c[1]) == 0 for c in cs):
+            # only a pocket of bare ground is shut in behind the thing (no cell of the story, no door, not the map's rim): it is closed as well
+            now = mp.parts()
+            size = {}
+            for c, p in now.items():
+                size.setdefault(p, []).append(c)
+            to = {}
+            for c, p in before.items():
+                if c in now:
+                    to.setdefault(p, set()).add(now[c])
+            pockets = [p for v in to.values() if len(v) > 1 for p in sorted(v, key=lambda p: -len(size[p]))[1:]]
+            if pockets and all(len(size[p]) <= 14 and not any(c in mp.keep or c in doors or c in mp.reserved or min(c[0], c[1], mp.w - 1 - c[0], mp.h - 1 - c[1]) == 0 for c in size[p]) for p in pockets):
+                for p in pockets:
+                    for cx, cy in size[p]:
+                        mp.block[cy][cx] = True
+                mp.n['masses'] += len(cs)
+                continue
         if mp.cuts(before):                                    # a walk ran through there: cell by cell, what can be closed
             for cx, cy in cs:
                 mp.block[cy][cx] = False
@@ -455,8 +536,10 @@ def ghosts(mp, terrains):
     up, flat = mp.cover()
     cup = up.reshape(mp.h, T, mp.w, T).mean(axis=(1, 3))
     cfl = flat.reshape(mp.h, T, mp.w, T).mean(axis=(1, 3))
-    own = set(c for o in mp.objs for c in mp.foot(o, wide=1))
-    diag = set()                                                # cells the slanted houses close (sheets.py diagonals does it later, by the picture)
+    # what one sees of a closed cell: the footprint of the thing standing on it, a picture over a fifth of it, a cliff or wall
+    # tile. (The footprint as the game knows it: a piece of the older layouts that stands half a cell off its cells shows on
+    # them anyway; the cell beside it that it only shades is a ghost like any other.)
+    own = set(c for o in mp.objs for c in mp.foot(o))
     seen_by = lambda x, y: (x, y) in own or cup[y][x] >= 0.2 or cfl[y][x] >= 0.5 or mp.deco[y][x]
     G = set((x, y) for y in range(mp.h) for x in range(mp.w) if mp.block[y][x] and mp.terr[y][x] >= 2 and not seen_by(x, y))
     if not G:
@@ -469,14 +552,28 @@ def ghosts(mp, terrains):
         if o[0] in SMALL:
             names.setdefault((o[1] // T, (o[2] - 1) // T), o[0])
     nb4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
-    # in open ground: a ghost cell with no other ghost around it opens, if that joins nothing that was apart
-    for x, y in sorted(G):
-        if edge(x, y) or (x, y) in mp.keep:
+    size = {}                                                  # ghosts hanging together (a thicket) or standing alone
+    for c0 in sorted(G):
+        if c0 in size:
             continue
-        if sum(1 for dx in (-1, 0, 1) for dy in (-1, 0, 1) if (dx or dy) and (x + dx, y + dy) in G) > 0:
+        comp, q = {c0}, [c0]
+        while q:
+            x, y = q.pop()
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    c = (x + dx, y + dy)
+                    if c in G and c not in comp:
+                        comp.add(c)
+                        q.append(c)
+        for c in comp:
+            size[c] = len(comp)
+    # in open ground: a ghost cell (or two, three in a row beside a wall) opens, if that joins nothing that was apart and a
+    # figure standing there is in plain view
+    for x, y in sorted(G):
+        if edge(x, y) or (x, y) in mp.keep or size[(x, y)] > 3:
             continue
         fr = [(x + dx, y + dy) for dx, dy in nb4 if mp.free(x + dx, y + dy)]
-        if not fr or len(set(part.get(c) for c in fr)) > 1:
+        if not fr or len(set(part.get(c) for c in fr)) > 1 or body_hidden(mp, x, y, trees=True) >= 0.3:
             continue
         part[(x, y)] = part.get(fr[0])
         mp.block[y][x] = False
@@ -488,14 +585,101 @@ def ghosts(mp, terrains):
             continue
         near = [names[c] for c in ((x + dx, y + dy) for dx in range(-3, 4) for dy in range(-3, 4)) if c in names]
         pool = [n for n in (near or FILL.get(terrains[mp.terr[y][x]], FILL_DEF)) if n in mp.SM]
-        if not pool:
+        pool = (sorted(pool) if near else pool) + [n for n in ('bush', 'rock') if n in mp.SM]
+        k = int(_hash(x, y, 5) * len(pool)) % max(1, len(pool) - 2)
+        for name in pool[k:] + pool[:k]:                       # one whose picture really shows on the cell
+            m = mp.SM[name]
+            o = (name, x * T + 8, y * T + T - 1)
+            g = np.zeros((T, T), dtype=bool)
+            bx, by = o[1] - m[8] - x * T, o[2] - m[3] - y * T
+            a = mp.al(name)
+            ix0, iy0, ix1, iy1 = max(0, bx), max(0, by), min(T, bx + m[2]), min(T, by + m[3])
+            if ix1 > ix0 and iy1 > iy0:
+                g[iy0:iy1, ix0:ix1] = a[iy0 - by:iy1 - by, ix0 - bx:ix1 - bx]
+            if g.mean() >= 0.3:
+                mp.objs.append(o)
+                mp.n['filled'] += 1
+                break
+
+
+def body_hidden(mp, cx, cy, skip=None, trees=False):
+    """Share of the figure's body (12 x 26 over its foot line, standing on the middle of the cell) that a thing drawn in front of it covers.
+    Trees and what one plainly stands under (OVERHEAD) do not count."""
+    fy = cy * T + 12
+    worst = 0.0
+    for o in mp.objs:
+        m = mp.SM[o[0]]
+        if o is skip or m[6] or not fy < o[2] or o[0] == 'lamp_glow' or (not trees and (o[0].startswith(PLANTS) or o[0].startswith(OVERHEAD))):
             continue
-        name = sorted(pool)[int(_hash(x, y, 5) * len(pool)) % len(pool)] if near else pool[int(_hash(x, y, 5) * len(pool)) % len(pool)]
-        mp.objs.append((name, x * T + 8 + int(_hash(x, y, 1) * 4), y * T + T - int(_hash(x, y, 2) * 3)))
-        mp.n['filled'] += 1
+        if m[9] is not None and not (o[2] - min(m[10], abs(cx * T + 8 - (o[1] + m[9]))) > fy):
+            continue
+        x0, y0 = o[1] - m[8], o[2] - m[3]
+        bx, by = cx * T + 8 - 6 - x0, fy - 25 - y0
+        if bx < 0 or by < 0 or bx + 12 > m[2] or by + 26 > m[3]:
+            continue
+        worst = max(worst, float(mp.al(o[0])[by:by + 26, bx:bx + 12].mean()))
+    return worst
 
 
-def tidy(M, SM, sheet, keep, terrains, states=None, deco=None):
+def unhide_spots(M, SM, sheet, keep, spots, log=None):
+    """A named spot at a bench that a house built deeper (or the new clock tower) now hides: bench and spot move together to
+    the nearest place in plain view - the bench on free ground that no figure of the story stands on, the spot the free cell
+    before it, nothing cut off. -> [(spot id, (old cell), (new cell))]"""
+    mp = Map(M, SM, sheet, keep)
+    mp.stairs = set()
+    out = []
+    builds = [o for o in mp.objs if mp.is_build(o) and SM[o[0]][2] >= 48]
+    zones = _door_zones(mp)
+    for sp in spots or ():
+        if not isinstance(sp, dict) or not str(sp.get('id', '')).startswith('bench') or body_hidden(mp, sp['x'], sp['y']) < 0.6:
+            continue
+        near = sorted((abs(o[1] // T - sp['x']) + abs((o[2] - 1) // T - sp['y']), i) for i, o in enumerate(mp.objs) if o[0] == 'bench')
+        if not near or near[0][0] > 4:
+            continue
+        o = mp.objs[near[0][1]]
+        cs0 = mp.foot(o)
+        was = [c for c in cs0 if mp.block[c[1]][c[0]]]
+        mp.objs[:] = [p for p in mp.objs if p is not o]
+        for x, y in cs0:
+            mp.block[y][x] = False
+        before = mp.parts()
+        rch = mp.reach()
+        fw = SM['bench'][4]
+        done = None
+        for d, x, y in sorted((abs(x - sp['x']) + abs(y - sp['y']), x, y) for x in range(sp['x'] - 9, sp['x'] + 10) for y in range(sp['y'] - 9, sp['y'] + 10)):
+            cs = [(x + i, y - 1) for i in range(fw)]                # the bench, the spot (x, y) before its left half
+            if not all(mp.free(*c) and c not in mp.keep and not mp.deco[c[1]][c[0]] for c in cs + [(x, y)]) or (x, y) not in rch:
+                continue
+            if any((cx + dx, cy) in mp.keep for cx, cy in cs for dx in (-1, 1)) or any(not mp.free(cx + dx, cy + dy) for cx, cy in cs + [(x, y)] for dx, dy in ((-1, 0), (1, 0), (0, 1)) if (cx + dx, cy + dy) not in cs + [(x, y)]):
+                continue                                           # open ground around it: not squeezed in beside a wall or another thing
+            cand = ('bench', x * T + 8 * fw, y * T)
+            if body_hidden(mp, x, y) > 0.1 or _hidden_share(mp, cand, builds) > 0.02 or _in_zone(mp, cand, zones):
+                continue
+            if any(abs(cx - d[2]) <= 1 and 0 <= cy - d[3] <= 6 for d in mp.M.get('doors') or [] for cx, cy in cs + [(x, y)]):
+                continue                                           # not on the way up to a door
+            bx, by, bw, bh = mp.box(cand)
+            if mp.shown(bx, by, bw, bh).any():                     # in nobody's picture
+                continue
+            n0 = len(mp.objs)
+            mp.set(*cand)
+            if mp.cuts(before):
+                del mp.objs[n0:]
+                for cx, cy in cs:
+                    mp.block[cy][cx] = False
+                continue
+            done = (x, y)
+            break
+        if done is None:
+            mp.objs.append(o)
+            for x, y in was:
+                mp.block[y][x] = True
+            continue
+        out.append((sp['id'], (sp['x'], sp['y']), done))
+        sp['x'], sp['y'] = done
+    return out
+
+
+def tidy(M, SM, sheet, keep, terrains, states=None, deco=None, points=()):
     fixed, reserved = [], set()
     for st in (states or {}).values():                         # what a state of the map (map-states.js) swaps: hands off
         fixed += [tuple(o) for o in st['drop']]
@@ -507,6 +691,7 @@ def tidy(M, SM, sheet, keep, terrains, states=None, deco=None):
     mp.stairs = set(v for k, v in (deco or {}).items() if k.startswith('stairs'))   # steps stay clear; other ground pictures (paving) carry things
     lanes = passages(mp)
     doors_and_edges(mp, lanes)
+    apart(mp, points)
     masses(mp, lanes)
     R = rects(mp, lanes)
     if R:

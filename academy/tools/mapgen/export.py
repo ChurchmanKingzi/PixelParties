@@ -65,6 +65,7 @@ def built(A):
             w5_salon.stand(BUILT[A['id']], ometa)
         if A['id'] == _w4d.CLOCK_MAP:                     # the quad's clock tower at the scale of the figure, in the old one's place
             _w4d.campus_clock(BUILT[A['id']], ometa)
+            _w4d.campus_quad(BUILT[A['id']], ometa, set(tuple(c) for c in areas._keep_cells().get(A['id'], ())))   # ... and the Quad round the bigger fountain
     return BUILT[A['id']]
 SPOT_TEXT = [('fountain', 'rim of the fountain'), ('statue', 'foot of the statue'), ('well', 'the well'), ('notice', 'notice board'), ('bonfire', 'fire ring'),
              ('duel_table', 'open-air duel table'), ('bench', 'bench'), ('tent', 'tent'), ('boat', 'boat pulled up on the shore'), ('log', 'fallen log'), ('stump', 'tree stump')]
@@ -134,6 +135,11 @@ for A in areas.AREAS + WIDE:                               # fences that run up 
         STATES[M['id']] = w7_aussen.umbra(M, ometa, reach, set((s_['x'], s_['y']) for s_ in SPOTS0.get(M['id'], [])) | set((p_['x'], p_['y']) for p_ in M['places']) | set((d_[2], d_[3]) for d_ in M['doors']))
     if any(o[0] == 'arena' for o in M['objs']):            # the Great Arena: empty by default, the duel as a map state (w7_arena.FLAG)
         STATES[M['id']] = dict(STATES.get(M['id']) or {}, **(_w7a.states(M, ometa) or {}))
+import w10_walk
+for A in areas.AREAS:                                      # a first map's bench with a named spot that a deepened house or the new clock tower hides: both move into view
+    M = built(A)
+    for r_ in w10_walk.unhide_spots(M, ometa, osheet, _keep9(M) - set((s_['x'], s_['y']) for s_ in SPOTS0[M['id']]), SPOTS0[M['id']]):
+        print('spot moved into view:', M['id'], r_)
 _flat = sorted(set(o[0] for A in areas.AREAS + WIDE for o in built(A)['objs'] if _m3.EXTRA.get(o[0], {}).get('flat_left')))
 if _flat:                                                # a deepened house stands in a direction whose deep view is not rendered
     raise SystemExit('deep view missing: add to b3_buildings.DEEP_USED and build again: ' + ' '.join(_flat))
@@ -151,9 +157,19 @@ import w10_walk                                           # what one can walk on
 _tidy = {}
 for A in areas.AREAS + WIDE:
     M = built(A)
-    for k_, v_ in w10_walk.tidy(M, ometa, osheet, _keep9(M), meta['terrains'], STATES.get(M['id']), meta['deco']).items():
+    if M['id'] == _w4d.CLOCK_MAP:
+        _w4d.quad_specks(M)
+    for k_, v_ in w10_walk.tidy(M, ometa, osheet, _keep9(M), meta['terrains'], STATES.get(M['id']), meta['deco'],
+                                   [(s_['x'], s_['y']) for s_ in (SPOTS0.get(M['id']) or M.get('spots') or [])] + [(g_[0], g_[1] + 1) for g_ in M.get('signs', [])]).items():
         _tidy[k_] = _tidy.get(k_, 0) + v_
 print('walk:', _tidy)
+_rel = 0
+for A in areas.AREAS + WIDE:                               # ... and still no house without a way to its door: tidy closes the cells behind a roof where
+    M = built(A)                                           # a figure would vanish, and a path that ran there no longer reaches its door
+    if M['doors']:
+        _rel += len(_w4d.link_doors(M['terr'], M['deco'], M['block'], [d_[2:4] for d_ in M['doors']] + [d_[1:3] for d_ in M.get('doors2', ())], M['objs'], ometa, _w4d.PATH.get(M['id']), meta['deco']))
+print('door paths laid again:', _rel)
+print('quad: lawn specks paved:', _w4d.quad_specks(built(next(A for A in areas.AREAS if A['id'] == _w4d.CLOCK_MAP))))
 for A in areas.AREAS + WIDE:
     M = built(A)
     objs = osort(M['objs'])

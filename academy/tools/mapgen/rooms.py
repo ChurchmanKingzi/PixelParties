@@ -1648,8 +1648,10 @@ def build_room(kind, name, SM, D, seed=0, rid=None):
         else:                                                # one long plank room: three beds, three footlockers, the desk by the window
             R.exit(7)
             foot = v % 2 == 1
-            for i in range(3):
-                x = 1 + i * 4
+            near = lambda x: any((x + d, r) in R.resv for d in (-1, 0, 1) for r in (3, 4))
+            slots = next((sl for sl in ((1, 5, 9), (4, 7, 10), (5, 8, 11), (3, 6, 9)) if not any(near(x) for x in sl)), (1, 5, 9))
+            for i in range(3):                               # three residents, three beds: a bed beside a cell the story stands somebody on would be taken out
+                x = slots[i]                                 # again (its picture reaches into that cell), so the row of beds moves along the wall
                 R.put('i_bed_' + cols[(seed + i) % 3], x, 4)
                 R.put('i_chest', x, 5) if foot else R.put('i_chest', x + 1, 3)
                 if foot and i < 2:

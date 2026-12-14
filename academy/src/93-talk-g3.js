@@ -3657,12 +3657,12 @@ EV("mikoto", "quad", ["campus_core", 33, 26], BRD, "brd");
 const CF = both(at("club_fair"), FAIR);
 EV("marit", "quad", ["campus_core", 31, 27], CF, "cf");                        // Theater-Club, auf dem Koffer
 EV("eloise", "quad", ["campus_core", 28, 27], CF, "cf");                       // malt das Banner des Theater-Clubs
-EV("teobalt", "quad", ["campus_core", 34, 27], CF, "cf");                      // mit Pilars Klemmbrett
+EV("teobalt", "quad", ["campus_core", 32, 27], CF, "cf");                      // mit Pilars Klemmbrett
 EV("mikoto", "quad", ["campus_core", 38, 27], CF, "cf");                       // zwischen Gartenclub und Swim Squad
-EV("noor", "quad", ["campus_core", 39, 29], CF, "cf");                         // Judge Circle
+EV("noor", "quad", ["campus_core", 40, 29], CF, "cf");                         // Judge Circle
 EV("sunny", "quad", ["campus_core", 42, 31], CF, "cf");                        // Swim Squad, auf dem Rettungsschwimmerstuhl
 EV("cas", "quad", ["campus_core", 46, 29], CF, "cf");                          // am Stand von The Top Deck
-EV("pippa", "quad", ["campus_core", 35, 31], CF, "cf");                        // Foto-Club
+EV("pippa", "quad", ["campus_core", 34, 32], CF, "cf");                        // Foto-Club
 EV("rafa", "quad", ["campus_core", 38, 33], CF, "cf");                         // Maisbrot vom Blech
 EV("junho", "quad", ["campus_core", 24, 30], CF, "cf");                        // Design Guild
 EV("victoria", "quad", ["campus_core", 33, 35], CF, "cf");                     // ihre Bank, so weit weg wie möglich

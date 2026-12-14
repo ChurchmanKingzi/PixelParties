@@ -246,7 +246,7 @@ function put(lid, id, key, spot, when, scn, extra) {
 const OFF = [[0, 0], [1, 0], [-1, 0], [2, 1], [-2, 1], [0, 1], [1, 2], [-1, 2], [2, -1], [-2, -1], [3, 0], [-3, 0], [0, 2], [3, 2], [-3, 2], [1, -1], [-1, -1]];
 // 10:54–11:00: alle drei Gruppen am Brunnen (Übergabe von 50-orientation.js); Tavita mit „!“
 const PRE = (s) => !!s && s.day === 2 && s.minutes >= 654 && s.minutes < 660 && !F(s, "or_tour_started");
-put("quad", "tavita", "tavita_pre", ["campus_core", 35, 31], PRE, "or_tavita", { alert: (s) => PRE(s) });
+put("quad", "tavita", "tavita_pre", ["campus_core", 34, 32], PRE, "or_tavita", { alert: (s) => PRE(s) });
 COMMONS.forEach((id, i) => { if (id === "viktor") return; const o = OFF[i % OFF.length]; put("quad", id, id + "_pre", ["campus_core", 35 + o[0], 34 + o[1]], PRE, "or_m_" + id); });
 put("quad", "pilar", "pilar_pre", ["campus_core", 28, 31], PRE, "or_r_pilar");
 RARE.forEach((id, i) => { const o = OFF[i]; put("quad", id, id + "_pre", ["campus_core", 28 + o[0], 33 + o[1]], PRE, "or_r_" + id); });
