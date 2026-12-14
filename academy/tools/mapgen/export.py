@@ -46,6 +46,7 @@ import w7_arena as _w7a; names += sorted(n for n in ometa if n in _w7a.NAMES)   
 names += sorted(n for n in ometa if n in _w8.NAMES)
 names += sorted(n for n in ometa if n in _w7a.NAMES2)             # the arena before a full house: numbered last
 import w4_buildings as _w4b; _b5 = {_w4b.CLOCK_TOWER}; names = [n for n in names if n not in _b5] + sorted(n for n in ometa if n in _b5)   # the clock tower at the figure's scale: numbered last
+import c5_atlas as _c5, c5_plan; names = [n for n in names if n not in _c5.NAMES] + sorted(n for n in ometa if n in _c5.NAMES)   # round 5, package C (fountain, flags, holo tables, landmarks): numbered last
 ni = {n: i for i, n in enumerate(names)}
 b64 = lambda rows: base64.b64encode(bytes(v for r in rows for v in r)).decode()
 osort = lambda objs: sorted(objs, key=lambda o: (o[0] == 'lamp_glow', o[2], o[1]))      # pools of light last, as in the first export
@@ -128,6 +129,7 @@ for A in areas.AREAS + WIDE:                               # fences that run up 
     w8_plan.duel_tables(M, ometa, _keep9(M), [s_ for s_ in (SPOTS0.get(M['id']) or M.get('spots') or []) if str(s_.get('id', '')).startswith('duel_table')])
     if M['id'] == w8_plan.POOL_MAP:
         w8_plan.pool(M, ometa, _keep8(M))
+    c5_plan.apply(M, ometa, _keep9(M), SPOTS0[M['id']] if M['id'] in SPOTS0 else M.get('spots'))   # round 5, package C: fountain, wells, landmarks, props apart
     if M['id'] == w7_aussen.UMBRA_MAP:
         STATES[M['id']] = w7_aussen.umbra(M, ometa, reach, set((s_['x'], s_['y']) for s_ in SPOTS0.get(M['id'], [])) | set((p_['x'], p_['y']) for p_ in M['places']) | set((d_[2], d_[3]) for d_ in M['doors']))
     if any(o[0] == 'arena' for o in M['objs']):            # the Great Arena: empty by default, the duel as a map state (w7_arena.FLAG)
@@ -252,6 +254,8 @@ data = {'tile': 16, 'cols': meta['cols'], 'terrains': meta['terrains'], 'rows': 
         'side': {n: rooms.side_bands(ometa, n) for n in names if n.startswith('i_') and not ometa[n][6]},
         # Farbreihen (Tagblatt) für die Laufzeit-Animation der Dinge (map-anim.js): Flammenpixel flackern, Wasserpixel glitzern
         'fxCols': {k: [list(c) for c in _RAMP[k]] for k in ('lava', 'yellow', 'sea', 'deep', 'glass')}}
+data['c5'] = dict(_c5.data(), ladder=list(c5_plan.LADDER))   # frames of flags / table players / projections, the fountain's slices (map-anim.js), the second ladder board
+print('\n'.join('c5: ' + l_ for l_ in c5_plan.LOG))
 json.dump(data, open(os.path.join(out, 'world.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(len(maps), 'maps,', sum(len(m['objs']) for m in maps.values()), 'objects,', sum(len(m['places']) for m in maps.values()), 'places,', os.path.getsize(os.path.join(out, 'world.json')) // 1024, 'KB')
 got = {p['id'] for m in maps.values() for p in m['places']}

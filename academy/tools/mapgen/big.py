@@ -1476,11 +1476,7 @@ def arena():
     for i in range(18):
         a = math.pi * (i + 0.5) / 18
         fx_, fy_ = int(cx - rx * 0.97 * math.cos(a)), int(cy - ry * 0.97 * math.sin(a))
-        line(im, fx_, fy_, fx_, fy_ - 16, RAMP['slate'][2])
-        col = ('red', 'gold', 'blue', 'teal')[i % 4]
-        for k in range(10):
-            for j in range(6 - k // 3):
-                im.p(fx_ + 1 + k, fy_ - 16 + j + (k // 4), RAMP[col][2 if j < 3 else 1])
+        line(im, fx_, fy_, fx_, fy_ - 16, RAMP['slate'][2])   # the mast only: its cloth waves at run time (c5_flags.py, map-anim.js)
     # the grand entrance: a flight of steps, three doors under a pediment, long banners either side
     ex, ey = int(cx), int(cy + ry + wallh)
     for i, col in enumerate(('gold', 'red', 'blue', 'blue', 'red', 'gold')):

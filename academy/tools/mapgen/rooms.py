@@ -1702,7 +1702,7 @@ def build_room(kind, name, SM, D, seed=0, rid=None):
         for i, x in enumerate((2, 4, 6, 12, 14)):           # the captains' portraits
             R.hang(P4[i % 4], x, 2)
         R.hang('i_scoreboard', 16, 2)                       # the residents' board
-        R.put('fountain', 9, 10) or R.put('i_vase', 9, 9)
+        R.put('i_c5_prismfount', 9, 10) or R.put('i_vase', 9, 9)
         R.putl('i_counter', 1, 5)                           # concierge
         R.put(R.v('i_sofa_blue', 'e'), 1, 11)
         R.put(R.v('i_sofa_teal', 'w'), 17, 13)

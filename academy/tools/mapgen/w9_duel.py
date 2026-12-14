@@ -14,8 +14,7 @@
   ter_steps             a flight of four broad steps through that wall (flat, one cell; set side by side)
   ter_curb              the same wall where it turns and runs up the screen (flat: only its cap shows)
 
-The people are nobody in particular: hair, skin and jacket are drawn from small tables. All sizes follow the walking
-figure (17 x 31)."""
+The people are nobody in particular (older students; c5_people.py draws them in the build of the game's figures)."""
 from pal import Img, RAMP, tone
 
 PLAYED = 6
@@ -35,123 +34,10 @@ def hsh(a, b=0, c=0):
 
 
 # ───────────────────────── people ─────────────────────────
-SKIN = (('skin', 3, 2, 1), ('skin', 2, 1, 0), ('thatch', 2, 1, 0), ('wood', 2, 1, 0), ('wood', 1, 0, 0))      # ramp, light, mid, shade
-HAIR = (('dark', 2, 1), ('wood', 1, 0), ('thatch', 3, 2), ('tile', 2, 1), ('wood', 2, 1), ('slate', 1, 0), ('white', 2, 1), ('pink', 2, 1))
-COAT = ('blue', 'red', 'teal', 'purple', 'white', 'slate', 'grass', 'cream')
-# the people of the six games (left player, right player) and the four onlookers: (skin, hair, hair cut, coat, legs)
-CAST = [((0, 0, 0, 0, 'slate'), (3, 2, 1, 1, 'dark')), ((1, 3, 2, 2, 'dark'), (0, 4, 0, 4, 'slate')), ((4, 5, 1, 3, 'cream'), (1, 1, 2, 0, 'slate')),
-        ((2, 6, 0, 5, 'dark'), (0, 7, 1, 2, 'slate')), ((0, 1, 2, 1, 'slate'), (4, 0, 0, 6, 'cream')), ((3, 4, 1, 7, 'dark'), (2, 0, 2, 3, 'slate'))]
-FAN_CAST = [(0, 3, 1, 2, 'slate', False), (3, 0, 0, 4, 'dark', False), (1, 2, 2, 0, 'slate', True), (4, 5, 0, 1, 'cream', True)]
-
-
-def sitter(who, hold=True):
-    """A student on a stool seen from the side, facing right: 16 x 32, the seat under the thighs at y 20..23."""
-    sk, hr, cut, coat, legs = who
-    S, H, K = SKIN[sk], HAIR[hr], COAT[coat]
-    im = Img(18, 32)
-    for y in range(0, 10):                                    # the head: a round skull, the face to the right
-        for x in range(3, 13):
-            if (y == 0 and (x < 5 or x > 10)) or (y == 9 and (x < 5 or x > 11)) or (x == 3 and y in (0, 1, 8, 9)):
-                continue
-            hair = y <= 2 or x <= 5 or (y == 3 and x <= 9) or (y == 4 and x <= 6)
-            if hair:
-                im.p(x, y, C(H[0], H[1] if (y <= 1 or x >= 5) and y < 6 else H[2]))
-            else:
-                im.p(x, y, C(S[0], S[1] if y < 8 and x > 7 else S[2]))
-    im.p(10, 5, C('dark', 0)); im.p(10, 6, C('dark', 0))      # the eye
-    im.p(13, 6, C(S[0], S[2]))                                # the nose
-    im.p(11, 8, C(S[0], S[3]))                                # the mouth
-    if cut == 1:                                              # long hair down the back
-        for y in range(8, 15):
-            for x in range(2, 5 if y < 12 else 4):
-                im.p(x, y, C(H[0], H[2] if x == 2 else H[1]))
-    elif cut == 2:                                            # a pony tail
-        for y in range(3, 9):
-            im.p(1, y, C(H[0], H[1])); im.p(2, y, C(H[0], H[2]))
-        im.p(1, 9, C(H[0], H[2]))
-    for x in (7, 8):                                          # the neck
-        im.p(x, 10, C(S[0], S[2]))
-    for y in range(11, 21):                                   # the trunk, a little bent to the table
-        for x in range(4, 11):
-            if (y == 11 and x in (4, 10)):
-                continue
-            v = 2.6 - (10 - x) * 0.0 - (1.2 if x <= 5 else 0) - (0.5 if y >= 18 else 0)
-            im.p(x, y, tone(K, v, x, y))
-    for y in range(11, 14):                                   # the collar
-        im.p(9, y, C('white', 3))
-    for x in range(7, 14):                                    # the arm reaching forward
-        for y in range(14, 17):
-            if x >= 9 or y >= 15:
-                im.p(x, y, tone(K, 1.6 if y == 16 else 2.9, x, y))
-    for y in (14, 15):                                        # the hand
-        im.p(14, y, C(S[0], S[1])); im.p(15, y, C(S[0], S[2]))
-    if hold:                                                  # a fan of cards
-        for i, x in enumerate((14, 15, 16)):
-            for y in range(10 - (i == 1), 14):
-                im.p(x, y, C('white', 3 if i != 2 else 2))
-        im.p(14, 11, C('red', 2)); im.p(15, 10, C('blue', 2)); im.p(16, 11, C('purple', 2))
-    for y in range(20, 24):                                   # the thighs
-        for x in range(5, 14):
-            im.p(x, y, tone(legs, 2.3 - (1.0 if y == 23 else 0) - (0.6 if x < 7 else 0), x, y))
-    for y in range(24, 31):                                   # the shins
-        for x in range(11, 14):
-            im.p(x, y, tone(legs, 2.1 - (0.9 if x == 11 else 0), x, y))
-    for x in range(11, 16):                                   # the shoe
-        im.p(x, 31, C('dark', 1)); im.p(x, 30, C('dark', 2) if x >= 13 else C(legs, 1))
-    return im
-
-
-def stander(who):
-    """A student standing, seen from the front or from behind: 15 x 31."""
-    sk, hr, cut, coat, legs, back = who
-    S, H, K = SKIN[sk], HAIR[hr], COAT[coat]
-    im = Img(15, 31)
-    for y in range(0, 11):                                    # the head
-        for x in range(2, 13):
-            if (y in (0, 10) and (x < 4 or x > 10)) or (y in (1, 9) and (x < 3 or x > 11)):
-                continue
-            hair = back or y <= 3 or (x in (2, 12) and y <= 6) or (y == 4 and (x <= 3 or x >= 11))
-            if hair:
-                im.p(x, y, C(H[0], H[1] if y <= 2 or (back and 4 <= x <= 9 and y < 8) else H[2]))
-            else:
-                im.p(x, y, C(S[0], S[1] if y < 9 else S[2]))
-    if not back:
-        im.p(5, 6, C('dark', 0)); im.p(9, 6, C('dark', 0)); im.p(5, 5, C('dark', 0)); im.p(9, 5, C('dark', 0))
-        im.p(7, 8, C(S[0], S[3]))
-    if cut == 1:                                              # long hair
-        for y in range(9, 15):
-            for x in ((2, 3, 11, 12) if not back else range(3, 12)):
-                im.p(x, y, C(H[0], H[2] if (x + y) % 3 == 0 else H[1]))
-    elif cut == 2 and back:                                   # a pony tail
-        for y in range(7, 14):
-            im.p(7, y, C(H[0], H[1])); im.p(8, y, C(H[0], H[2]))
-    for x in (6, 7, 8):
-        if im.get(x, 11) is None or not im.get(x, 11)[3]:
-            im.p(x, 11, C(S[0], S[2]))
-    for y in range(12, 21):                                   # the trunk and the arms
-        for x in range(1, 14):
-            if y == 12 and x in (1, 13):
-                continue
-            if cut == 1 and y < 15 and im.get(x, y) is not None and im.get(x, y)[3]:
-                continue
-            arm = x <= 2 or x >= 12
-            v = (1.7 if arm else 2.7) - (0.5 if x >= 9 and not arm else 0) - (0.5 if y >= 19 else 0)
-            if x in (3, 11):
-                v = 1.0                                       # the line between arm and body
-            im.p(x, y, tone(K, v, x, y))
-    if not back:                                              # shirt and tie
-        for y in range(12, 16):
-            im.p(7, y, C('white', 3))
-        im.p(7, 14, C('red', 2)); im.p(7, 15, C('red', 1))
-    for x in (1, 2, 12, 13):                                  # the hands
-        im.p(x, 21, C(S[0], S[2]))
-    for y in range(21, 29):                                   # the legs
-        for x in (4, 5, 6, 8, 9, 10):
-            im.p(x, y, tone(legs, 2.2 - (0.9 if x in (6, 10) else 0) - (0.5 if y == 21 else 0), x, y))
-    for x in (3, 4, 5, 6, 8, 9, 10, 11):                      # the shoes
-        im.p(x, 29, C('dark', 2)); im.p(x, 30, C('dark', 1))
-    im.outline()
-    return im
+# The students at the tables are drawn in c5_people.py, in the build of the game's own figures (the 8-way charsets:
+# big head, dark outline, three tones a cloth, the academy's jacket). c5_atlas.extend renders the sprites of this file
+# again on every build, so work on the figures never re-renders the older sprites.
+from c5_people import sitter, stander, SEAT
 
 
 # ───────────────────────── the table ─────────────────────────
@@ -189,8 +75,9 @@ def _slot(im, x, y, w, ramp, card=None):
         im.p(x + w - 1, y + SLOT_H - 1, C(ramp, 2))                    # the zone still shows at the corner
 
 
-def table(game=None):
-    """The table. game: None, or the number of a game in play (people, cards and holograms then)."""
+def table(game=None, pose=0):
+    """The table. game: None, or the number of a game in play (people, cards and holograms then). pose: 0 both wait,
+    1 the left player lays a card, 2 the right one does (the frames of the idle animation, see c5_atlas.ANIM)."""
     im = Img(TW, TH)
     _stool(im, 2); _stool(im, TW - 13)
     for y in range(47, 54):                                   # the plinth: a block under the middle, a foot plate
@@ -250,18 +137,16 @@ def table(game=None):
                 im.p(x + dx, y + dy, C(col, t))
     im.outline()
     if game is not None:
-        a, b = CAST[(game - 1) % len(CAST)]
-        L = sitter(a, hold=h(1, 9) < 0.8)
-        Rr = sitter(b, hold=h(2, 9) < 0.8)
-        L.outline(); Rr.outline()
-        im.paste(L, 0, 19)
+        L = sitter(game * 2 - 1, lay=pose == 1)
+        Rr = sitter(game * 2, lay=pose == 2)
+        im.paste(L, 0, 42 - SEAT)                            # the thighs' underside on the stool's top
         fl = Img(Rr.w, Rr.h)
         for y in range(Rr.h):
             for x in range(Rr.w):
                 c = Rr.get(x, y)
                 if c is not None and c[3]:
                     fl.p(Rr.w - 1 - x, y, c)
-        im.paste(fl, TW - Rr.w, 19)
+        im.paste(fl, TW - Rr.w, 42 - SEAT)
     return im
 
 
@@ -340,7 +225,7 @@ def sprites():
     for i in range(1, PLAYED + 1):
         out.append(('duel_table_p%d' % i, table(i), (4, 2), False))
     for i in range(1, FANS + 1):
-        out.append(('duel_fan_%d' % i, stander(FAN_CAST[i - 1]), (1, 1), False))
+        out.append(('duel_fan_%d' % i, stander(i, back=i > 2), (1, 1), False))
     out += [('ter_edge', ter_edge(), (1, 1), False), ('ter_edge_l', ter_edge('l'), (1, 1), False), ('ter_edge_r', ter_edge('r'), (1, 1), False),
             ('ter_steps', ter_steps(), (0, 0), True), ('ter_curb', ter_curb(), (0, 0), True)]
     return out

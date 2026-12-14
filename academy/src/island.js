@@ -289,11 +289,17 @@
   // DOME_TABLES: linke Kachel x und Zeile y jedes Tisches (i_duel: 2 Zellen, 46 px breit, mittig über x..x+1 gezeichnet); Spieler stehen
   // links (x-1, y) und rechts (x+2, y) — beide gleich weit vom Tischrand (x+3 stand eine Kachel zu weit rechts).
   const DOME_TABLES = [3, 9, 15, 21, 27].flatMap(x => [[x, 7], [x, 13]]);
-  function dome(D, feature, seed) {
+  // Tische (Runde 5): Holo-Duelltische (tools/mapgen/c5_holo.py) statt der Holztische — i_holo in Bereitschaft, i_holo_on mit laufender
+  // Projektion; gleiche Stellfläche wie i_duel (zwei Zellen), die Figuren der Szenen stehen weiter links (x-1) und rechts (x+2) davon.
+  // open: Dome 3 und 4 (kein Turnierbetrieb): an der Hälfte der Tische sitzen Statisten aus höheren Jahrgängen mitten im Spiel
+  // (i_holo_p1…3, vier Zellen: die Hocker stehen auf x-1 und x+2), die übrigen Tische sind frei.
+  function dome(D, feature, seed, open) {
     return room(D, 33, 21, 'white', 'f_stone', seed, R => {
       R.hang('i_banner_red', 3, 2); R.hang('i_banner_blue', 29, 2); R.hang('i_banner_red', 12, 2); R.hang('i_banner_blue', 20, 2);
       R.putl('i_pairscreen', 15, 3); R.putl('i_console', 22, 3); R.putl('i_console', 8, 3);
-      for (const [x, y] of DOME_TABLES) { if (feature && x === 15 && y === 7) R.putl('i_rug_blue', 15, 8, false); R.putl('i_duel', x, y); }
+      for (const [x, y] of DOME_TABLES) { if (feature && x === 15 && y === 7) R.putl('i_rug_blue', 15, 8, false); const k = (x / 6 | 0) + (y > 7 ? 2 : 0) + (seed & 3);
+        if (open && k % 2 === 0 && R.putl('i_holo_p' + (1 + (k >> 1) % 3), x - 1, y)) continue;
+        R.putl(R.SM.i_holo ? ((feature && x === 15 && y === 7) || (!open && k % 5 === 1) ? 'i_holo_on' : 'i_holo') : 'i_duel', x, y); }
       R.putl('i_armchair_blue', 16, 10);
       for (const [x, y] of [[1, 5], [31, 5], [1, 11], [31, 11]]) R.putl('i_spot', x, y);
       for (const y of [16]) { R.putl('i_pew_e', 1, y); R.putl('i_pew_e', 3, y); R.putl('i_pew_e', 29, y); R.putl('i_pew_e', 31, y); }
@@ -411,6 +417,10 @@
     // die Trial Domes: größer, zehn Tische je Dome (Name und Ausgang bleiben)
     if (window.CalderaRooms) for (const [id, feat, seed] of [['campus_west__1', false, 21], ['campus_west__2', true, 22]]) {
       if (!M[id]) continue; const old = M[id], Dm = dome(D, feat, seed); Dm.name = old.name; Dm.out = old.out; Dm.places = old.places || []; M[id] = Dm;
+    }
+    // Dome 3 und 4 (bisher kleine Räume des Kartengenerators): dieselbe Halle, offen bespielt (siehe dome, open)
+    if (window.CalderaRooms && D.names.indexOf('i_holo_p1') >= 0) for (const [id, seed] of [['campus_west__3', 23], ['campus_west__4', 24]]) {
+      if (!M[id]) continue; const old = M[id], Dm = dome(D, false, seed, true); Dm.name = old.name; Dm.out = old.out; Dm.places = old.places || []; M[id] = Dm;
     }
     if (C) {
       C.places = C.places.filter(p => p.id !== 'commons_kitchen');

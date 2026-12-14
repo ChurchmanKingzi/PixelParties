@@ -77,6 +77,10 @@ def groups(W):
             g[i] = 'schiff' if all(maps[k].get('ship') for k in u) else 'raum'
         else:
             g[i] = 'raum2' if n.startswith('i_') else 'rest'
+    ni = {n: i for i, n in enumerate(names)}
+    for i, n in enumerate(names):                             # the frames of a sprite's animation (<base>~<x>, c5_atlas.py) lie on its sheet
+        if '~' in n and n.split('~')[0] in ni:
+            g[i] = g[ni[n.split('~')[0]]]
     return g
 
 

@@ -379,6 +379,12 @@
     }
   }
 
+  // Wind für die Fahnen der Karte (map-anim.js): 0 ruhig, 1 Wind (Regen, Schnee, Hagel), 2 Sturm
+  window.ppWind = function () {
+    if (!S) return 0;
+    const st = state(S); return st.type === 'storm' ? 2 : (WET[st.type] || st.type === 'snow' || st.type === 'hail') ? 1 : 0;
+  };
+
   // ───────── Testhilfe im Flags-Fenster: Wetter erzwingen ─────────
   try {
     const baseDebug = $('bDebug').onclick;

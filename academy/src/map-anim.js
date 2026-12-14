@@ -10,12 +10,21 @@
 //     ruhiges Wasser.
 //   • Kielwasser der Fähre (Map mit ship_base_0): der ganze Schaum ist Animation, im Sprite steht keiner mehr — fließender
 //     Schaumteppich hinter dem Heck, Schaumsaum an der Bordwand, Polster am Bug und die beiden auslaufenden Bugwellen-Kämme.
+//   • Fahnen im Wind (world.json › c5.alt, Art flag; tools/mapgen/c5_flags.py): die Karten-Sprites tragen nur den Mast, das Tuch
+//     ist eine Bildfolge auf demselben Blatt (acht Bilder, die Welle läuft nach außen). Takt nach dem Wetter (weather.js, ppWind):
+//     ruhig 6 Bilder/s, Regen/Schnee/Hagel 12, Sturm 20. Fahnenmasten, Wimpel am Pool, Flagge am Heck der Fähre, Randfahnen der Arena.
+//   • Spieler an den Duelltischen (Art lay): alle paar Sekunden legt einer der beiden eine Karte (Arm über dem Tisch), dazu leise
+//     der Kartenton (placement) — nur wenn der Tisch im Bild steht. Projektion der Holo-Tische (Art cyc): vier Bilder, Abtastzeile.
+//   • Gründerbrunnen des Quad (Sprites fount_s0…, c5.fount): fünf Wasserstrahlen aus den Speiern der Trommel ins untere Becken,
+//     Aufschlag und Ringe, Ringe um den Sockel; die Wasserflächen selbst glitzern wie jedes Wasser in den Dingen (PX_WATER).
+//     Der Brunnen ist in aufrechte Scheiben geschnitten (jede mit eigenem Fußpunkt): die Animation wird je Scheibe beschnitten.
 // Stil (CLAUDE.md): ein Kartenpixel = eine Zelle, ganze Pixel, kein Alpha (Auflösen als 4×4-Bayer-Raster), ruhiger Takt
 // (8 Bilder/s, Wasser 12), feste Farbreihen je Tageszeit (Tag, Dämmerung, Nacht/dunkler Raum): Rauch und Dampf aus
 // data/palette.json, das Kielwasser in den Wasser- und Schaumtönen der Kartenpalette. Die Uhrzeiger nehmen ihre Farbe aus
 // dem gerade gezeigten Chipset (ein Pixel des Sprites), passen also zu jeder Tageszeit.
 // Alles ist eine reine Funktion der Zeit (keine Partikel-Zustände): nichts flackert beim Neuzeichnen, nichts läuft weiter,
 // wenn die Karte nicht gezeichnet wird, und gezeichnet wird nur, was im Bildausschnitt liegt.
+// Ton: Fahnen und Brunnen bewusst stumm (Dauer-Kulisse wie Rauch und Kielwasser; Wind und Regen klingen schon über weather.js).
 // Ton: bewusst stumm. Rauch, Dampf, Kielwasser, Flammenflackern und Wasserglitzern sind Dauer-Kulisse ohne Aufbruch/Aufprall (ein Dauerton je Quelle würde
 // Musik und Wetter überlagern). Die Uhr tickt nicht hörbar: der einzige passende Klang in public/sounds (doom_tick) ist ein
 // 0,6 s langer, tonaler Schlag — im Sekundentakt neben jeder Wanduhr würde er stören.
@@ -416,7 +425,7 @@
   const PX_OPEN = /^(bonfire|torch|i_torch|i_brazier|i_fire|i_candles|i_xcandelabra|i_xforge)/;
   const PX_BOX = /^(i_stove|i_ystove|i_xkachel|i_ykachel|i_xpotbelly|i_ypotbelly|i_xsmoker)/;
   const PX_GLOW = /^(i_xlantern|st_gaslamp)/;
-  const PX_WATER = /^(trough|pump|well$|i_tub|i_xtub|i_ytub|i_sink|i_ysink|i_ywashstand|i_xwashstand|i_xaquarium|i_xfont|i_xwaterbarrel|spring)/;
+  const PX_WATER = /^(fount_s|c5_birdbath|c5_lilybasin|c5_fishfount|i_c5_prismfount|trough|pump|well$|i_tub|i_xtub|i_ytub|i_sink|i_ysink|i_ywashstand|i_xwashstand|i_xaquarium|i_xfont|i_xwaterbarrel|spring)/;
   const pxKind = (n) => PX_OPEN.test(n) ? 'open' : PX_BOX.test(n) ? 'box' : PX_GLOW.test(n) ? 'glow' : PX_WATER.test(n) ? 'water' : null;
   // Glut einer offenen Feuerstelle ohne eigene Quelle: Funken über der Flamme (Mitte und Breite der Maske)
   const PX_EMBER = /^(i_firex|i_xforge)/;
@@ -430,7 +439,7 @@
   // Maske am Tagblatt: [{ dx, up, r (Reihe), k (Stufe 0…3), in (Innenpixel), a1/a2 (darüber darf gezüngelt werden) }]
   function pxMask(D, day, i, kind) {
     const m = D.ometa[i], C = D.fxCols, map = new Map();
-    const rows = kind === 'water' ? (/^spring/.test(D.names[i]) ? ['glass'] : ['sea', 'deep']) : ['lava', 'yellow'];
+    const rows = kind === 'water' ? (/^(spring|i_c5_prism)/.test(D.names[i]) ? ['glass'] : ['sea', 'deep']) : ['lava', 'yellow'];
     rows.forEach((r, ri) => C[r].forEach((c, k) => map.set(rgbKey(c[0], c[1], c[2]), [ri, k])));
     const px = rectPixels(day, m[0], m[1], m[2], m[3]), w = m[2], h = m[3];
     const at = (x, y) => { if (x < 0 || y < 0 || x >= w || y >= h) return null; const o = (y * w + x) * 4; return px[o + 3] ? map.get(rgbKey(px[o], px[o + 1], px[o + 2])) || null : null; };
@@ -501,6 +510,68 @@
     }
   }
 
+  // ───────── Runde 5: Bildfolgen neben dem Sprite (Fahnen, Kartenlegen, Projektion) und der Gründerbrunnen ─────────
+  // world.json › c5.alt: { Sprite: [[Art, Name der Bildfolge, dx (ab Anker = Fußpunkt-x), dy (ab oberster Zeile des Sprites), Bildbreite, Bildhöhe, …]] }
+  // (der Anker liegt zu jeder Tageszeit gleich, die linke Kante nicht: Schatten und der Rand der Arena verbreitern das Sprite).
+  // Die Bildfolge liegt auf dem Blatt ihres Sprites (sheets.py), also im selben Bild `img`; ihre Lage steht in der Tabelle der
+  // gerade gezeigten Tageszeit. Liegt sie (ungenutztes Sprite) auf einem anderen Blatt, bleibt das Sprite still.
+  const FLAG_STEP = [166, 83, 50];                      // ms je Bild: ruhig, Wind (Regen, Schnee, Hagel), Sturm
+  const windLevel = () => { try { return typeof window.ppWind === 'function' ? window.ppWind() : 0; } catch (e) { return 0; } };
+  const laid = new Map();                               // Tisch+Seite → { c: Umlauf, t: zuletzt gezeichnet } (Ton genau einmal je Karte)
+  function drawAlt(g, alt, tab, ob, m, img, lx, ty, time, windy) {   // lx: Anker-x auf der Leinwand, ty: oberste Zeile
+    for (let k = 0; k < alt.length; k++) {
+      const a = alt[k], am = tab[a.ai]; if (!am || am[11] !== m[11]) continue;
+      if (a.kind === 'flag') {
+        const f = mod(Math.floor(time / FLAG_STEP[windy ? windLevel() : 0]) + ob[1] * 3 + ob[2] + k * 5, a.n);
+        g.drawImage(img, am[0] + f * a.fw, am[1], a.fw, a.fh, lx + a.dx, ty + a.dy, a.fw, a.fh);
+      } else if (a.kind === 'cyc') {
+        const f = mod(Math.floor(time / a.step) + ob[1], a.n);
+        if (f) g.drawImage(img, am[0] + f * a.fw, am[1], a.fw, a.fh, lx + a.dx, ty + a.dy, a.fw, a.fh);
+      } else if (a.kind === 'lay') {
+        const seed = ob[1] * 7 + ob[2] * 13, P = 9000 + (seed % 5) * 1300, tt = time + seed * 137 + a.side * (P >> 1), c = Math.floor(tt / P), ph = tt - c * P;
+        const key = ob[1] + ',' + ob[2] + ',' + a.side, L = laid.get(key) || { c: -1, t: -1e9 }, live = time - L.t < 300;   // live: der Tisch wurde eben noch gezeichnet (nicht das einmalige Kartenbild hinter einem Gespräch)
+        if (ph < 660) {
+          g.drawImage(img, am[0], am[1], a.fw, a.fh, lx + a.dx, ty + a.dy, a.fw, a.fh);
+          if (L.c !== c) {
+            if (live && ph < 200 && lx + a.dx < g.canvas.width && lx + a.dx + a.fw > 0 && ty < g.canvas.height && ty + m[3] > 0 && typeof sfx === 'function') {
+              try { sfx('placement', 0.1, { rate: 1.3 + (seed % 3) * 0.08 }); } catch (e) {}
+            }
+            L.c = c;
+          }
+        }
+        L.t = time; laid.set(key, L);
+      }
+    }
+  }
+  // Gründerbrunnen: Koordinaten im ungeschnittenen Bild (c5_marks.FOUNT); xa, top: linke obere Ecke der Scheibe darin
+  function drawFount(g, F, sl, w, lx, ty, t, tone) {
+    const C = FOAM[tone], f = Math.floor(t / WSTEP), f8 = Math.floor(t / STEP), xa = sl[0], top = sl[1];
+    const dot = (x, y, c) => { if (x >= xa && x < xa + w && y >= top) { g.fillStyle = c; g.fillRect(lx + x - xa, ty + y - top, 1, 1); } };
+    const e1 = F.e1, e2 = F.e2, e4 = F.e4;
+    // Ringe um den Sockel im oberen Becken (vordere Hälfte)
+    for (let j = 0; j < 2; j++) {
+      const a = mod(f8 + j * 6, 12) / 12, rx = e4[2] + 2 + a * 5, ry = e4[3] + 1 + a * 2, cy = e4[1] + F.wall4 - 1;
+      for (let i = 2; i < 30; i++) { if ((i + j + (a > 0.5 ? f8 : 0)) % 2) continue; const an = i * 0.1047; dot(Math.round(e4[0] + rx * Math.cos(an)), Math.round(cy + ry * Math.sin(an)), a < 0.5 ? C[0] : C[1]); }
+    }
+    // die Strahlen aus den Speiern und ihr Aufschlag
+    const tri = mod(f8, 40) / 40, pulse = tri < 0.5 ? tri * 2 : 2 - tri * 2;
+    for (let k = 0; k < F.spouts.length; k++) {
+      const an = F.spouts[k], cs = Math.cos(an), sn = Math.sin(an);
+      const x0 = e2[0] + e2[2] * cs, y0 = e2[1] + e2[3] * sn + 7, r = 0.74 + 0.08 * pulse, x1 = e1[0] + e1[2] * r * cs, y1 = e1[1] + e1[3] * r * sn + 2, n = 24;
+      let px = -1, py = -1, c = 0;
+      for (let i = 0; i <= n; i++) {
+        const u = i / n, x = Math.round(x0 + (x1 - x0) * u * (1.4 - 0.4 * u)), y = Math.round(y0 + (y1 - y0) * u * u - (2 + 2 * pulse) * 4 * u * (1 - u) * (1 - u));
+        if (x === px && y === py) continue; px = x; py = y; c++;
+        const q = mod(c - f - k * 3, 6); if (q > 3) continue;
+        dot(x, y, q < 2 ? C[0] : C[1]);
+      }
+      const X = Math.round(x1), Y = Math.round(y1), p = (f8 + k) & 1;
+      dot(X - 1, Y, C[0]); dot(X, Y, C[0]); dot(X + 1, Y, C[0]); dot(X + (p ? -1 : 1), Y - 1, C[0]);
+      const a = mod(f8 + k * 3, 8) / 8, rr = 2 + a * 4;
+      for (let i = 0; i < 16; i++) { if ((i + k) % 2 && a > 0.4) continue; const q = i * 0.3927; dot(Math.round(X + rr * Math.cos(q)), Math.round(Y + rr * 0.45 * Math.sin(q)), a < 0.5 ? C[1] : C[2]); }
+    }
+  }
+
   const HOOKS = [];
   // ───────── Anbindung an die Engine ─────────
   // create({ D, T, minutes }) → { enter(A), obj(g, o, m, img, cam, time, tone, windy), flat(…), over(…) }
@@ -519,7 +590,17 @@
       overOf[i] = over.length ? over : null;
       const pk = DAY && D.fxCols ? pxKind(n) : null;
       let hook = null; for (const h of HOOKS) { hook = h(D, n); if (hook) break; }   // eigene Zeichner je Sprite (z. B. arena-board.js)
+      const c5 = D.c5 || {}, ar = c5.alt && c5.alt[n], fs = c5.fount && c5.fount.slices && c5.fount.slices[n] || null;
+      const alt = ar ? ar.map(q => ({ kind: q[0], ai: D.names.indexOf(q[1]), dx: q[2], dy: q[3], fw: q[4], fh: q[5], n: q[6], side: q[6], step: q[7] || 250 })).filter(q => q.ai >= 0) : null;
+      if (alt && alt.length || fs) return (fxOf[i] = { hook, clock: CLOCK[n] || null, pole: POLE[n] || null, own, fount: false, pk, i, ember: false, alt: alt && alt.length ? alt : null, fs });
       return (fxOf[i] = CLOCK[n] || POLE[n] || own.length || n === 'fountain' || pk || hook ? { hook, clock: CLOCK[n] || null, pole: POLE[n] || null, own, fount: n === 'fountain', pk, i, ember: pk === 'open' && !EMIT[n] && PX_EMBER.test(n) } : null);
+    }
+    // die Tabelle der Tageszeit, aus der die Zeile m des Sprites i stammt (dort liegt auch seine Bildfolge)
+    const tabs = new WeakMap();
+    function tableOf(m, i) {
+      let t = tabs.get(m); if (t) return t;
+      t = D.ometa; if (D.ometaP) for (const P of D.ometaP) if (P && P[i] === m) { t = P; break; }
+      tabs.set(m, t); return t;
     }
     let cur = null;                                    // die Karte, auf der wir stehen: { over: [[x, y, Quelle, seed]], wake }
     function enter(A) {
@@ -584,9 +665,11 @@
         const bx = ob[1] - cam.x, by = ob[2] - cam.y;
         if (fx.hook) fx.hook(g, ob, m, bx - m[8], by - m[3], time, tone);   // linke obere Ecke des Sprites auf der Leinwand
         if (fx.fount) drawFountain(g, bx, by, time, tone, (ob[1] * 7 + ob[2]) % 40);
+        if (fx.alt) drawAlt(g, fx.alt, tableOf(m, ob[0]), ob, m, img, bx, by - m[3], time, windy);
         if (fx.clock) drawClock(g, fx.clock, img, m[0] + m[8], m[1] + m[3], bx, by, minutes(), time);
         if (fx.pole) drawPole(g, fx.pole, m, img, bx, by, time);
         if (fx.pk && (m[11] == null || typeof m[11] === 'number')) drawPx(g, fx, m, img, bx, by, time, ob[1] * 31 + ob[2] * 17 + 3, tone, windy);
+        if (fx.fs) drawFount(g, D.c5.fount, fx.fs, m[2], bx - m[8], by - m[3], time, tone);   // nach dem Wasserglitzern der Scheibe
         for (const q of fx.own) emit(g, bx + q[1], by - q[2], q, ob[1] * 31 + ob[2] * 17 + 3, time, tone, windy);
       },
       // nach den flachen Dingen, vor den Figuren: Kielwasser
