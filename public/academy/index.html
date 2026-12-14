@@ -59857,7 +59857,7 @@ DX.push(CAL(false), CAL(true));
 //
 // DAS BLATT (fest, Kanon ab hier): Kopf „VON DÜSTERWALD, E. · REGIMEN“, mit vier Reißzwecken genau waagerecht. Woche 1: 05:00 die Halle
 //   (Sack, Seil, Bank). Ab Tag 8 Delgados härterer Plan (eberhart_x_harder_regimen): 04:30 die Treppe der Terraces, zwanzigmal; 06:00
-//   die See, bis zur Boje und zurück. Immer: 14:00 die Halle; täglich zehn Minuten Mischen (ten riffles, a cut, ten riffles); 18:00 das
+//   die See, bis zur Boje und zurück. Immer: 14:00 die Halle; täglich zehn Minuten Mischen (ten riffles, a cut, ten riffles); 22:00 das
 //   Tor; 22:15 Schlaf; „SUNDAY: THE SAME.“ Unten klein: „E. v. D.“
 //   Rowans Abschrift: dieselben Zeilen, Kopf „VANCE, R. · REGIMEN“ (Initiale über INIT), unten „COPIED: E. v. D.“
 //
@@ -59920,7 +59920,8 @@ scene("regimen_wall", {
     N((s) => "Only the head is different. " + lastOf(s) + ", " + initOf(s) + ". · REGIMEN. And at the bottom, very small: COPIED: E. v. D.", { when: pinned }),
     { when: (s) => pinned(s) && NF("regimen_copy_seen")(s), think: "Nobody's going to make me get up at half past four. That's not what it's for." },
     { when: pinned, flag: "regimen_copy_seen" },
-    { when: (s) => !pinned(s) && NF("regimen_read")(s), think: "Twenty times up the Terrace steps before breakfast. Then the sea. He means all of it." },
+    { when: (s) => !pinned(s) && NF("regimen_read")(s) && HARD(s), think: "Twenty times up the Terrace steps before breakfast. Then the sea. He means all of it." },
+    { when: (s) => !pinned(s) && NF("regimen_read")(s) && !HARD(s), think: "Five in the morning, and on Sundays the same. He means all of it." },
     { flag: "regimen_read" },
     LEARN("eberhart_1", "eberhart_x_regimen_wall", "eberhart_x_shuffle_drill"),
     Object.assign(LEARN("eberhart_x_dawn_swim"), { when: HARD }),
@@ -59996,7 +59997,7 @@ setInterval(() => { try { redraw(); } catch (e) {} }, 1000);
 //   Rowan nur mit dem Ankunftsereignis (goto, wie 71-q-baylee.js).
 //
 // ABLAUF (Stufe 1 die ganze Serie; QUEST.finish nach dem Kampf):
-//   Start q_eberhart_start: nachmittags in der Halle (14:00–17:30, Eberhart laut Tagesplan dort), Tag 9–70, nicht an START_BLOCK.
+//   Start q_eberhart_start: nachmittags in der Halle (14:00–17:30, Eberhart laut Tagesplan dort), Tag 9–60, nicht an START_BLOCK.
 //     Eberhart hat Rowan viermal spielen sehen (Friendly: er kritisiert ungefragt): „In the second hour you play like a man who would
 //     like to sit down.“ Er zeigt den Plan (THE REGIMEN · VANCE, R.; das Blatt behält ER und trägt jeden Morgen das Ergebnis ein)
 //     und erklärt die Gewichte. Morgen I ist der nächste Tag, der kein Ruhetag ist.
@@ -60025,13 +60026,14 @@ setInterval(() => { try { redraw(); } catch (e) {} }, 1000);
 //   Wecker, „the sheet says half past four“). Früher als 05:30 geht nur mit eigener Szene im Schlaf (pp_late_sleep): eingehängt hinter
 //   die Tagesüberblendung von sleep (45-days.js) spielt q_eberhart_dawn (Bungalow 7): „Get up.“ (Weg, endet 04:55) oder „Turn it off.“
 //   (07:00, normaler Morgen; verpasst). Den Ortswechsel macht erst das Ereignis ev_q_eberhart_arrive (vorn eingereiht, 04:30–05:30, nur in
-//   Bungalow 7) NACH sleep; W.dayEnd bleibt unberührt. Weckt ein anderes Modul (Bram, 96-food.js: 05:30) über die Uhr hinweg, läuft
-//   die Szene nicht: verpasst. Eine Nacht anderswo (Freyas Abende, Terraces) ebenso.
+//   Bungalow 7) NACH sleep; W.dayEnd bleibt unberührt. Brams Wecker (96-food.js, fd_alarm, 05:30) entfällt an Plan-Morgen. Klopft an
+//   einem Plan-Morgen Sunny (42c-sunny-route.js, 05:45), gewinnt sie: der Morgen wird ein Ruhetag (q_eberhart_rest, OPEN O-196).
+//   Eine Nacht anderswo (Freyas Abende überspringen sleep): verpasst.
 // VERPASST UND NEUSTART (OPEN O-193): Ein verpasster Morgen setzt die Serie zurück („A MORNING MISSED, THE SHEET BEGINS AGAIN AT I.“,
 //   steht auf dem Blatt): Morgen I ist dann der nächste Morgen (am Morgen erkannt: derselbe; im Gespräch erkannt: der folgende), ohne
 //   Gespräch. Höchstens zwei Neustarts (drei Blätter: „I do not write a fourth.“); der dritte verpasste Morgen beendet die Quest still
 //   (QUEST.fail, q_eberhart_lapsed; „A regimen that has been begun three times is a wish.“). Geprüft beim Aufwachen (STORY.earlyWake)
-//   und in der Gesprächsoption. Sicherung: 45 Tage nach dem Start endet alles still.
+//   und in der Gesprächsoption. Sicherung: LIMIT (35) Tage nach dem Start endet alles still.
 //
 // DUELLZIELE (eigene Züge). Gemessen 14.12.2026 CPU gegen CPU (PP_TRAIN; Zug = Zählung des Spiels, beide Seiten; Zielregeln kennt
 //   das Training nicht): Iron Parade (academy_eberhart) gegen Gather That Storm! (Rowans Startdeck) ohne Zusatzregel 0 von 16, Partien
@@ -60087,14 +60089,18 @@ const ONCE_AFF = (n, k, why) => [Object.assign(AFF(ID, k, why), { when: NF("q_eb
 // Morgen danach, Bucht-Sturm, die Nacht an der Tür und der Morgen danach, Zwischenprüfungen
 const BLOCK = new Set([12, 19, 20, 23, 26, 27, 47]);
 const START_BLOCK = new Set([12, 19, 23, 26, 27, 47]);
-const START_OK = (s) => s.day >= 9 && s.day <= 70 && !START_BLOCK.has(s.day) && UP(ID)(s);
+const START_OK = (s) => s.day >= 9 && s.day <= 60 && !START_BLOCK.has(s.day) && UP(ID)(s);
 const MAX_RESETS = 2;
-const firstOk = (d) => { let x = d; while (BLOCK.has(x) && x < d + 10) x++; return x; };
-const PLAN = (p1) => { const out = []; if (!p1) return out; for (let d = p1; out.length < 7 && d < p1 + 40; d++) if (!BLOCK.has(d)) out.push(d); return out; };
+const LIMIT = 35;                                                            // Sicherung: Tage nach dem Start (drei volle Blätter samt Ruhetagen ≈ 30)
+// Ruhetage, die erst am Morgen feststehen (Var q_eberhart_rest: Tage): Sunnys Morgen nach dem Date (siehe earlyWake unten, OPEN O-196)
+const RESTS = (s) => (s && s.vars && s.vars.q_eberhart_rest) || [];
+const REST = (d, s) => BLOCK.has(d) || RESTS(s).indexOf(d) >= 0;
+const firstOk = (d, s) => { let x = d; while (REST(x, s) && x < d + 10) x++; return x; };
+const PLAN = (p1, s) => { const out = []; if (!p1) return out; for (let d = p1; out.length < 7 && d < p1 + 40; d++) if (!REST(d, s)) out.push(d); return out; };
 const P1 = (s) => V(s, "q_eberhart_p1") || 0;
 const K = (s) => V(s, "q_eberhart_k") || 0;                                  // erledigte Morgen der laufenden Serie
 const MN = (s) => K(s) + 1;                                                  // der nächste Morgen (1–7)
-const NEXT = (s) => PLAN(P1(s))[K(s)] || 0;                                  // sein Tag
+const NEXT = (s) => PLAN(P1(s), s)[K(s)] || 0;                               // sein Tag
 const RESETS = (s) => V(s, "q_eberhart_resets") || 0;
 const MT = (s) => V(s, "q_eberhart_mt") || 0;                                // der Morgen, der heute läuft (fest ab der Ankunft)
 const WOKE = (s) => V(s, "q_eberhart_woke") === s.day;
@@ -60119,7 +60125,7 @@ const SYNC = (s, morning) => {
   v.q_eberhart_resets = RESETS(s) + 1;
   s.flags.q_eberhart_miss_told = false;
   if (v.q_eberhart_resets > MAX_RESETS) { LAPSE(s); return; }
-  v.q_eberhart_p1 = firstOk(morning ? s.day : s.day + 1); v.q_eberhart_k = 0;
+  v.q_eberhart_p1 = firstOk(morning ? s.day : s.day + 1, s); v.q_eberhart_k = 0;
   for (let i = 1; i <= 6; i++) delete v["q_eberhart_r" + i];
 };
 
@@ -60147,12 +60153,12 @@ const IRON = { name: "Iron Parade", heroes: ["Toras, Master of all Weapons", "Bo
 const WX = { extraAction: true }, WXF = { extraAction: true, first: true };
 const GOALS = { 1: { survive: 5, foe: WXF }, 2: { winBy: 8, foe: WX }, 3: { survive: 4, foe: WX }, 4: { winBy: 8, foe: WXF }, 5: { winBy: 7, foe: WX }, 6: { winBy: 6, foe: WXF } };
 const LINES = {
-  1: { greeting: "Five turns, Vance. Stand under it.", victory: "Fallen. It was heavy. That is what it is for.", defeat: "Standing. Good.", heroKilled: "One down. Keep standing." },
-  2: { greeting: "By your eighth turn. Do not hurry. Do not wait.", victory: "It ended itself. That happens.", defeat: "Finished. In time.", heroKilled: "Good. Now the next one." },
+  1: { greeting: "Five turns, Vance. Stand under it.", victory: "Down. Stand up.", defeat: "Standing. Good.", heroKilled: "One down. Keep standing." },
+  2: { greeting: "By your eighth turn. Do not hurry. Do not wait.", victory: "It ended itself. That happens.", defeat: "Finished. Good.", heroKilled: "Good. Now the next one." },
   3: { greeting: "My weapons. Your cards. Carry them.", victory: "Heavy, is it not?", defeat: "You carried them.", heroKilled: "That one was mine. Yours, today." },
-  4: { greeting: "I begin. Answer me.", victory: "You answered too late.", defeat: "Answered. In time.", heroKilled: "Correct." },
-  5: { greeting: "One turn less. Go.", victory: "Tempo. It is the hardest line.", defeat: "In time. Good.", heroKilled: "Faster than yesterday." },
-  6: { greeting: "Everything at once. Do not be impressed by it.", victory: "Too heavy. As written.", defeat: "Then I wrote the sheet badly.", heroKilled: "Hm." },
+  4: { greeting: "I begin. Answer me.", victory: "You answered too late.", defeat: "Answered.", heroKilled: "Correct." },
+  5: { greeting: "One turn less. Go.", victory: "Tempo. It is the hardest line.", defeat: "Faster. Good.", heroKilled: "Faster than last time." },
+  6: { greeting: "Everything at once. Do not be impressed by it.", victory: "Too heavy. As written.", defeat: "Hm. Too light after all.", heroKilled: "Hm." },
   7: { greeting: "No weights. A bout.", victory: "A clean bout.", defeat: "A clean bout. Yours.", heroKilled: "Correct." }
 };
 // io.lastDuel → met (Ziel erreicht, ohne Sieg) | won (gewonnen) | late (Zeit um, goal_missed) | lost (alles andere)
@@ -60179,6 +60185,12 @@ const WRITE_T = ["",
   (w) => "The pencil again, the sheet on his knee. Beside V: " + w + ".",
   (w) => "He writes the sixth word slowly, as if it were heavier than the others. Beside VI: " + w + "."];
 const WRITE = (n) => N((s) => WRITE_T[n](MARK(n)(s)));
+// Ein Morgen, der wegen Sunny zum Ruhetag wurde (earlyWake unten): beim nächsten Morgen ein Satz, einmal je solchem Tag
+const SUNNY_OPEN = (s) => (V(s, "q_eberhart_sunny") || 0) > (V(s, "q_eberhart_sunny_told") || 0);
+const RESTED = [
+  EB("\"On the last morning the sheet said rest. I wrote it in myself. At six I saw you at the pool, with Miss Aldane.\" That is all he says about it.", { when: SUNNY_OPEN }),
+  IF(SUNNY_OPEN, SET("q_eberhart_sunny_told", (s) => V(s, "q_eberhart_sunny")))
+];
 // Morgen abhaken (vor der Übergabe um sechs; danach zählt MN schon den nächsten)
 const ADVANCE = (n) => [
   { run: (s) => { const v = s.vars; v.q_eberhart_last = s.day; v.q_eberhart_k = n; s.flags.q_eberhart_miss_told = true; }, _h: ["set", "q_eberhart_k"] },
@@ -60187,7 +60199,7 @@ const ADVANCE = (n) => [
 // am Ende jedes Morgens: Rowan vor der Halle (Außenkarte campus_sw gehört zum Ort „pool“)
 const OUTSIDE = [AT_LEAST(6, 5), { goto: "pool", travel: 0 }, { mapTo: ["campus_sw", 59, 16] }];
 // was morgen auf dem Blatt steht (Ruhetage dazwischen)
-const NEXT_LINE = (n) => EB((s) => { const p = PLAN(P1(s)), d = p[n], gap = d && d > s.day + 1;
+const NEXT_LINE = (n) => EB((s) => { const p = PLAN(P1(s), s), d = p[n], gap = d && d > s.day + 1;
   return "\"" + (gap ? WHEN(s, d) + " at five. Until then the sheet says rest. Rest is not a missed morning.\"" : "Tomorrow at five.\""); });
 
 // ═══════════════ Start (die Halle, nachmittags) ═══════════════
@@ -60196,7 +60208,7 @@ scene("q_eberhart_start", {
   steps: [
     { show: "eberhart" },
     N("Eberhart is at the weights rack, putting the plates back in order of size. When he sees you, he finishes the row first."),
-    EB("\"Vance. I have watched you play four times now. Twice on the Terraces, twice in the lounge.\""),
+    EB("\"Vance. I have watched you play four times now. You did not see me. One is not meant to.\""),
     EB("\"You play well when you are fresh. In the second hour you play like a man who would like to sit down.\""),
     { choice: [
       OPT("\"That's a bit harsh.\"", [EB("\"It is exact. Harsh is something else.\"")]),
@@ -60210,10 +60222,14 @@ scene("q_eberhart_start", {
     LEARN("eberhart_x_weights"),
     { choice: [
       OPT("\"An extra Action every turn? That's not fair.\"", [EB("\"It is not meant to be fair. It is meant to be heavy.\"")]),
+      OPT("\"You said the gym was the Battle Team's before seven.\"", [
+        EB("\"I said it. It was not exact.\" He corrects himself the way he would correct anyone. \"From six it belongs to the Battle Team. From five to six it belongs to nobody. I have asked Coach Delgado for the key, for seven mornings. In writing.\""),
+        EB("\"She gave it to me without looking up. I take that as a yes.\""),
+        { flag: "q_eberhart_key_told" }], { when: (s) => KNOWS(s, "eberhart_x_harder_regimen") }),
       OPT("\"The gym's shut before seven.\"", [
         EB("\"From six it belongs to the Battle Team. From five to six it belongs to nobody. I have asked Coach Delgado for the key, for seven mornings. In writing.\""),
         EB("\"She gave it to me without looking up. I take that as a yes.\""),
-        { flag: "q_eberhart_key_told" }]),
+        { flag: "q_eberhart_key_told" }], { when: (s) => !KNOWS(s, "eberhart_x_harder_regimen") }),
       OPT("\"Why are you doing this for me?\"", [
         EB("\"Because you would not do it for yourself.\" He considers that. \"It is not an insult. Nobody does it for himself. Somebody has to write it down first.\""),
         AFF(ID, 1, "Asked why")])
@@ -60221,14 +60237,14 @@ scene("q_eberhart_start", {
     EB("\"The gym is locked until seven, and from six it belongs to the Battle Team. For these mornings I have the key from Coach Delgado, from five until they come. I asked in writing.\"", { when: NF("q_eberhart_key_told") }),
     LEARN("eberhart_x_gym_key"),
     EB("\"Where the school has something on, the sheet says rest. A rest is not a missed morning. I keep the sheet. Every morning I write down what happened.\""),
-    EB((s) => { const d = PLAN(firstOk(s.day + 1))[0]; return "\"" + WHEN(s, d) + ". Five o'clock. Not one minute past.\""; }),
+    EB((s) => { const d = PLAN(firstOk(s.day + 1, s), s)[0]; return "\"" + WHEN(s, d) + ". Five o'clock. Not one minute past.\""; }),
     { choice: [
       OPT("\"Five. I'll be there.\"", [EB("\"Then I will see you at five.\""), N("He gives the short bow, a nod from the neck, and folds the sheet back along its crease."), AFF(ID, 1, "Said yes to five")]),
       OPT("\"Can I think about it?\"", [EB("\"You can think about it until half past four. After that it is no longer thinking.\"")]),
       OPT("\"Five in the afternoon would be nicer.\"", [EB("\"Everything would be nicer in the afternoon. That is why it is at five in the morning.\"")])
     ] },
     QUEST.begin(ID), QUEST.stage(ID, 1),
-    { run: (s) => { const v = s.vars; v.q_eberhart_d0 = s.day; v.q_eberhart_p1 = firstOk(s.day + 1); v.q_eberhart_k = 0; v.q_eberhart_resets = 0; }, _h: ["set", "q_eberhart_p1"] },
+    { run: (s) => { const v = s.vars; v.q_eberhart_d0 = s.day; v.q_eberhart_p1 = firstOk(s.day + 1, s); v.q_eberhart_k = 0; v.q_eberhart_resets = 0; }, _h: ["set", "q_eberhart_p1"] },
     NOTE("eberhart", "Wrote you a regimen: seven mornings at five in the gym, ten minutes' shuffling while he watches, then one bout 'with weights' (an extra Action every turn on his side). A morning missed, and the sheet begins again."),
     { time: 10 }
   ]
@@ -60239,7 +60255,7 @@ const DAWN_OPEN = [
   "",
   "Half past four. Your alarm goes off under the pillow, where you put it so as not to wake the room. For a moment you can't think why it would.",
   "Half past four. Your body has worked out what the alarm means, and it is against it.",
-  "The alarm. Outside the shutters it's black, and the surf is the only thing on the row that's awake.",
+  "The alarm. Outside the shutters it's black, and the surf is the only thing on the row that sounds awake.",
   "Half past four. You're awake a minute before the alarm, which feels like a betrayal by your own body.",
   "The alarm. Across the room Nathan says something about pudding in his sleep and turns over.",
   "Half past four, the sixth time. You have it down now: alarm off, feet on the floor before you can start arguing.",
@@ -60249,7 +60265,7 @@ const DAWN_WALK = [
   "",
   "You dress in the dark and go up through the campus in the gray: the Commons path, the south walk, nobody about but the gulls.",
   "The south walk is empty and wet with dew. Halfway along, the lamps go out all at once, as if somebody had decided it was day.",
-  "You take your deck. He said to bring it. On the south walk a groundskeeper on a mower lifts a hand to you and keeps going.",
+  "You take your deck. He said to bring it. On the Quad the sprinklers come on as you pass, all at once, and you jump a foot.",
   "You go up the south walk at a trot. The windows of the gym are already lit.",
   "Up the south walk again. You know where the puddle is now, and step round it without looking.",
   "The south walk. The gulls have stopped looking surprised to see you.",
@@ -60258,7 +60274,11 @@ const DAWN_WALK = [
 scene("q_eberhart_dawn", {
   background: "commons_room",
   steps: [
-    N((s) => DAWN_OPEN[MN(s)] || DAWN_OPEN[1]),
+    N((s) => DAWN_OPEN[MN(s)] || DAWN_OPEN[1], { when: (s) => !(MN(s) === 1 && RESETS(s) > 0) }),
+    N("Half past four, and the alarm under the pillow. This time you know exactly why it's going off, which doesn't help.", { when: (s) => MN(s) === 1 && RESETS(s) > 0 }),
+    // Baylee steht ohnehin um halb fünf auf (baylee_1, 55d-week2-events.js baylee_dawn)
+    N("Across the room Baylee is already sitting on the edge of his bunk, lacing his boots in the dark. He looks at your alarm, then at you, and gives you one nod, as to a colleague.",
+      { when: (s) => MN(s) === 3 && UP("baylee")(s) && F("met_baylee")(s) }),
     { when: (s) => MN(s) === 1 && RESETS(s) === 1, think: "Morning one. Again." },
     { when: (s) => MN(s) === 1 && RESETS(s) >= 2, think: "Morning one. Again. The third sheet." },
     { when: (s) => MN(s) === 1 && RESETS(s) === 0, think: "The sheet. Five o'clock. Not one minute past." },
@@ -60304,6 +60324,7 @@ scene("q_eberhart_m1", {
     Object.assign(LEARN("eberhart_like_1"), { when: (s) => RESETS(s) === 0 }),
     EB("\"Morning one. Again.\" Nothing else about it. He holds the door.", { when: (s) => RESETS(s) === 1 }),
     EB("\"Morning one. The third sheet.\" He holds the door. \"I do not write a fourth.\"", { when: (s) => RESETS(s) >= 2 }),
+    ...RESTED,
     N("Inside he switches on one row of lights, not all of them, and lays a mat square to the floorboards. He sits on one side of it and waits for you to sit on the other."),
     // Mischen: wer es ihm schuldet, löst es hier ein
     EB("\"First, the ten minutes you owe me. With me watching.\"", { when: SHUFFLE_OWED }),
@@ -60343,12 +60364,14 @@ scene("q_eberhart_m2", {
     { show: "eberhart" },
     N("The lights are already on. Eberhart has laid the mat and is sitting beside it with his watch on the floorboards in front of him, face up."),
     EB("\"Early.\" He puts the watch away. \"I note it.\""),
+    ...RESTED,
     N("Ten minutes' shuffling, watched. Today he corrects you only once, by touching the back of his own wrist."),
     { time: 10 },
     EB("\"Yesterday, standing. Today, finishing. The same weight on my side. You end it by your eighth turn, or it ends itself.\""),
     EB("\"Under weight most people hurry. Hurrying is only falling forwards.\""),
     { choice: [
-      OPT("Watch his hands this time, not only the board.", [N("You decide to watch him, not only the cards. Whatever he does with that extra Action, you want to see it."), { flag: "q_eberhart_watch" }]),
+      OPT("Watch his hands this time, not only the board.", [N("You decide to watch him, not only the cards. Whatever he does with that extra Action, you want to see it."), { flag: "q_eberhart_watch" }],
+        { when: NF("q_eberhart_watched") }),
       OPT("\"What if I'm not done by the eighth?\"", [EB("\"Then I write LATE. Late is not lost. It is only late.\"")]),
       OPT("\"Finishing I can do.\"", [EB("\"We will see what you can do. That is why there is a sheet.\"")])
     ] },
@@ -60365,8 +60388,8 @@ scene("q_eberhart_m2", {
     WRITE(2),
     ...ADVANCE(2),
     N("At six the Battle Team are at the door again. One of them looks at you, then at Eberhart, then at you, and very carefully says nothing about it."),
-    EB("\"Tomorrow, bring your deck. You will not play it.\"", { when: (s) => PLAN(P1(s))[2] === s.day + 1 }),
-    EB((s) => "\"" + WHEN(s, PLAN(P1(s))[2]) + ", bring your deck. You will not play it. Until then the sheet says rest.\"", { when: (s) => PLAN(P1(s))[2] > s.day + 1 }),
+    EB("\"Tomorrow, bring your deck. You will not play it.\"", { when: (s) => PLAN(P1(s), s)[2] === s.day + 1 }),
+    EB((s) => "\"" + WHEN(s, PLAN(P1(s), s)[2]) + ", bring your deck. You will not play it. Until then the sheet says rest.\"", { when: (s) => PLAN(P1(s), s)[2] > s.day + 1 }),
     { exit: "eberhart" },
     ...OUTSIDE
   ]
@@ -60378,6 +60401,7 @@ scene("q_eberhart_m3", {
   steps: [
     { show: "eberhart" },
     N("On the mat lies one deck, his: Iron Parade, squared to the edge. Beside it is an empty space exactly the size of yours."),
+    ...RESTED,
     EB("\"Ten minutes. With my deck today.\""),
     N("His cards are stiffer than yours and heavier somehow, all those swords. You shuffle them while he watches, and the sleeves don't slide the way yours do."),
     { time: 10 },
@@ -60412,10 +60436,11 @@ scene("q_eberhart_m4", {
     { show: "eberhart" },
     N("Eberhart is doing slow press-ups on his knuckles beside the mat when you come in. He counts them under his breath in German and stops on an even number."),
     EB("\"Vance.\" He gets up. \"Ten minutes.\""),
+    ...RESTED,
     N("You shuffle. He doesn't correct you at all today, which is somehow worse."),
     { time: 10 },
     EB("\"Today I begin, with the extra Action. You answer, and you still finish by your eighth turn.\""),
-    EB("\"In earnest one does not always begin. One must learn to finish from behind.\""),
+    EB("\"In earnest one does not always begin. Learn to finish from behind.\""),
     { choice: [
       OPT("Watch his hands this time, not only the board.", [N("You decide to watch him this time, not only the cards. Whatever he does with that extra Action, you want to see it."), { flag: "q_eberhart_watch" }],
         { when: NF("q_eberhart_watched") }),
@@ -60449,6 +60474,7 @@ scene("q_eberhart_m5", {
     { show: "eberhart" },
     N("The gym smells of floor polish and the sea. Eberhart is at the heavy bag, and he stops in the middle of a combination when he sees you. You have never seen him stop in the middle of anything."),
     EB("\"Five. Good.\""),
+    ...RESTED,
     { choice: [
       OPT("\"Can I ask you something first?\"", [EB("\"After. Before, one asks nothing. One shuffles.\""), N("You shuffle. He watches.")]),
       OPT("Start shuffling before he says to.", [N("You sit and start shuffling before he says a word. He looks at the clock, then at your hands, and doesn't say it at all."), LEARN("eberhart_like_5"), AFF(ID, 1, "Began without being told")]),
@@ -60464,7 +60490,7 @@ scene("q_eberhart_m5", {
     EB("\"Late, by a little. A little is a turn. Under weight, a turn is everything.\"", { when: IS(5, "late") }),
     EB("\"Fell. Tempo is the hardest line on the sheet. I fell on it for a month.\"", { when: IS(5, "lost") }),
     WRITE(5),
-    EB("\"Coach Delgado wrote me a sheet like this one, in my first week. I had not asked for it.\" He folds the pencil away. \"I was angry for one day. Then I did it.\""),
+    EB("\"Coach Delgado wrote me a sheet like this one, in my second week. I had not asked for it.\" He folds the pencil away. \"I was angry for one day. Then I did it.\""),
     LEARN("eberhart_x_harder_regimen"),
     { choice: [
       OPT("\"Is that why you wrote me one?\"", [EB("\"Somebody has to write it down first. I said so.\""), N("He did say so. You didn't think he meant himself.")]),
@@ -60486,6 +60512,7 @@ scene("q_eberhart_m6", {
   steps: [
     { show: "eberhart" },
     N("Eberhart is waiting at the door with the key already in the lock. When the clock says five he opens it and bows you in, a little more deeply than a door needs."),
+    ...RESTED,
     N("You shuffle. Ten riffles, a cut, ten riffles. You don't think about your thumbs once."),
     { time: 10 },
     EB("\"The last morning with weights. I begin, I have the extra Action, and you finish by your sixth turn.\""),
@@ -60519,6 +60546,7 @@ scene("q_eberhart_bout", {
     { show: "eberhart" },
     N("All the lights are on. The mat is gone; in its place stand a table and two chairs, squared to each other like seconds at a duel. Eberhart wears the red jacket buttoned to the neck, and the gold medal on his shirt."),
     EB("\"Vance. No weights today. In earnest, one has only what one has.\""),
+    ...RESTED,
     N("He stands behind his chair and bows. Not the short nod you know: a real bow, from the waist, held for a breath."),
     { choice: [
       OPT("Bow back.", [N("You bow back, from the waist, and hold it for a breath too. When you straighten up he is already straight, looking at you as if something has been confirmed."),
@@ -60594,12 +60622,22 @@ STORY.earlyWake.unshift((s) => {
   try {
     if (!RUN(s)) return null;
     const v = s.vars;
-    if (s.day - (v.q_eberhart_d0 || s.day) > 45) { LAPSE(s); return null; }   // Sicherung
+    if (s.day - (v.q_eberhart_d0 || s.day) > LIMIT) { LAPSE(s); return null; }   // Sicherung
     SYNC(s, true);
-    if (RUN(s) && NEXT(s) === s.day) { v.q_eberhart_woke = s.day; return 270; }
+    if (RUN(s) && NEXT(s) === s.day) {
+      // Sunny klopft an diesem Morgen (42c-sunny-route.js, Morgen nach dem Date, 05:45; erkannt an der Bedingung ihres Ereignisses
+      // pp_sunny_dawn): Sie gewinnt, der Plan-Morgen wird ein Ruhetag und zählt nicht als verpasst (OPEN O-196).
+      if (SUNNY_DAWN(s)) { v.q_eberhart_rest = RESTS(s).concat([s.day]); v.q_eberhart_sunny = s.day; return null; }
+      // Brams Wecker um halb sechs (96-food.js, vars.fd_alarm) braucht es nicht mehr, wenn Rowans eigener um halb fünf klingelt
+      if (v.fd_alarm === s.day) delete v.fd_alarm;
+      v.q_eberhart_woke = s.day; return 270;
+    }
   } catch (e) {}
   return null;
 });
+const SUNNY_DAWN = (s) => { try { const e = (W.events || []).find(x => x && x.id === "pp_sunny_dawn"); return !!(e && typeof e.when === "function" && e.when(s)); } catch (e) { return false; } };
+// KEINE Müdigkeit am Abend danach (anders als 71-q-dmitri.js, window.ppLateSources): Ein früheres Tagesende schnitte Abende der
+// Haupthandlung ab (z. B. Tag 22 Ghost Watch 22:00–22:45, Scullery bis 23:20, 58-arc1-inside.js); Vorschlag in OPEN O-193.
 // nach der Tagesüberblendung statt der Morgenzeilen die Szene um halb fünf (wie 71-q-baylee.js)
 (function () {
   const sl = STORY.scenes && STORY.scenes.sleep, st = sl && sl.steps; if (!Array.isArray(st) || sl._qeberhart) return; sl._qeberhart = true;
@@ -77556,12 +77594,17 @@ scene("talk_eberhart_beach", {
   ]
 });
 
+// Eberharts Quest „The Regimen“ begonnen (läuft, bestanden oder verfallen): dann stimmt „Before seven the gym is the Battle Team's“ nicht mehr
+const QEB = (s) => { try { const Q = STORY.quest; return !!Q && (Q.running(s, "eberhart") || Q.done(s, "eberhart") || !!(s.flags || {}).q_eberhart_lapsed); } catch (e) { return false; } };
 scene("talk_eberhart_week2", {
   steps: [
     ...OPEN("eberhart", "week2"),
     { when: D8, say: "eberhart", text: "\"The printed sheet. I have climbed. Not far. Correctly.\" He says it as if reading out a weather report. \"Seven bouts this week. Five won. Two I learned from.\"" },
     { when: (s) => s.day > 8, say: "eberhart", text: "\"The sheet goes up on Mondays at a quarter to eight. Between Mondays I do not look. More than once a week is nerves.\"" },
-    { say: "eberhart", text: "\"Coach Delgado has given me the harder regimen in full. Five in the morning is now half past four. I have thanked her by doing it.\" A pause. \"Not in the gym. Before seven the gym is the Battle Team's, door shut. Mine is the sea and the Terrace steps.\"" },
+    { when: (s) => !QEB(s), say: "eberhart", text: "\"Coach Delgado has given me the harder regimen in full. Five in the morning is now half past four. I have thanked her by doing it.\" A pause. \"Not in the gym. Before seven the gym is the Battle Team's, door shut. Mine is the sea and the Terrace steps.\"" },
+    // Quest „The Regimen“ (71-q-eberhart.js) begonnen: die Halle um fünf gehört dann Rowans Blatt, ab sechs dem Battle Team
+    { when: QEB, say: "eberhart", text: (s) => "\"Coach Delgado has given me the harder regimen in full. Five in the morning is now half past four. I have thanked her by doing it.\" A pause. \"Mine is the sea and the Terrace steps. The gym at five "
+      + (STORY.quest.running(s, "eberhart") ? "is only for your sheet, until it is finished." : "was only for your sheet.") + " From six it is the Battle Team's.\"" },
     LEARN("eberhart_x_harder_regimen", "eberhart_1"),
     { when: MT("hedda"), text: "Halfway through, Hedda goes past with a crate of leaflets. Eberhart stops in the middle of a riffle and does not start again until she has gone." },
     Object.assign({}, LEARN("eberhart_x_smitten_hedda"), { when: MT("hedda") }),

@@ -10,7 +10,7 @@
 //
 // DAS BLATT (fest, Kanon ab hier): Kopf „VON DÜSTERWALD, E. · REGIMEN“, mit vier Reißzwecken genau waagerecht. Woche 1: 05:00 die Halle
 //   (Sack, Seil, Bank). Ab Tag 8 Delgados härterer Plan (eberhart_x_harder_regimen): 04:30 die Treppe der Terraces, zwanzigmal; 06:00
-//   die See, bis zur Boje und zurück. Immer: 14:00 die Halle; täglich zehn Minuten Mischen (ten riffles, a cut, ten riffles); 18:00 das
+//   die See, bis zur Boje und zurück. Immer: 14:00 die Halle; täglich zehn Minuten Mischen (ten riffles, a cut, ten riffles); 22:00 das
 //   Tor; 22:15 Schlaf; „SUNDAY: THE SAME.“ Unten klein: „E. v. D.“
 //   Rowans Abschrift: dieselben Zeilen, Kopf „VANCE, R. · REGIMEN“ (Initiale über INIT), unten „COPIED: E. v. D.“
 //
@@ -73,7 +73,8 @@ scene("regimen_wall", {
     N((s) => "Only the head is different. " + lastOf(s) + ", " + initOf(s) + ". · REGIMEN. And at the bottom, very small: COPIED: E. v. D.", { when: pinned }),
     { when: (s) => pinned(s) && NF("regimen_copy_seen")(s), think: "Nobody's going to make me get up at half past four. That's not what it's for." },
     { when: pinned, flag: "regimen_copy_seen" },
-    { when: (s) => !pinned(s) && NF("regimen_read")(s), think: "Twenty times up the Terrace steps before breakfast. Then the sea. He means all of it." },
+    { when: (s) => !pinned(s) && NF("regimen_read")(s) && HARD(s), think: "Twenty times up the Terrace steps before breakfast. Then the sea. He means all of it." },
+    { when: (s) => !pinned(s) && NF("regimen_read")(s) && !HARD(s), think: "Five in the morning, and on Sundays the same. He means all of it." },
     { flag: "regimen_read" },
     LEARN("eberhart_1", "eberhart_x_regimen_wall", "eberhart_x_shuffle_drill"),
     Object.assign(LEARN("eberhart_x_dawn_swim"), { when: HARD }),

@@ -600,11 +600,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Nachmittag / Student Lounge**
 
 - 14:00 [Under Sixteen II – Sieben, und „It's TIMING.“](scenes/a1/d09/q_branden_game2.md) `side` `skippable` — Frühestens am Tag nach Partie 1, an seinem Tisch: Partie 2, bis Zug sieben. Danach beugt sich Branden über den Tisch: Training sind nicht nur Partien. Die Großen wissen, wann man sein Ding macht, und sind dann woanders. Er will das Wissen üben, an Anni, mit einem netten Streich in der Rare Hall.
-### Tag 9–70 (frei im Zeitraum)
+### Tag 9–60 (frei im Zeitraum)
 
 **Nachmittag / Gymnasium**
 
-- 14:00 [The Regimen I – Das Blatt](scenes/a1/d09/q_eberhart_start.md) `side` `skippable` — Nachmittags in der Halle räumt Eberhart die Hantelscheiben nach Größe ein. Er hat Rowan viermal spielen sehen: „In the second hour you play like a man who would like to sit down.“ Dann faltet er ein getipptes Blatt auf (THE REGIMEN · Rowans Nachname und Initiale): sieben Morgen um fünf in der Halle, zehn Minuten Mischen unter seinen Augen, dann ein Duell „mit Gewichten“, eine Zusatz-Action auf seiner Seite in jeder Runde. „In earnest, nobody will have it. Then it will feel light.“
+- 14:00 [The Regimen I – Das Blatt](scenes/a1/d09/q_eberhart_start.md) `side` `skippable` — Nachmittags in der Halle räumt Eberhart die Hantelscheiben nach Größe ein. Er hat Rowan viermal spielen sehen, ohne dass Rowan es merkte („One is not meant to.“): „In the second hour you play like a man who would like to sit down.“ Dann faltet er ein getipptes Blatt auf (THE REGIMEN · Rowans Nachname und Initiale): sieben Morgen um fünf in der Halle, zehn Minuten Mischen unter seinen Augen, dann ein Duell „mit Gewichten“, eine Zusatz-Action auf seiner Seite in jeder Runde. „In earnest, nobody will have it. Then it will feel light.“
 ### Tag 9–13 (frei im Zeitraum)
 
 - 15:00 [Offene Probe der Drama Society](scenes/a1/d09/marit_open_rehearsal.md) `side` `optional` — Die erste Probe von „The Second Storm Cloud“ ohne Romance-Route (Bibel marit_e1). Hat Rowan die Rolle angenommen, spielt er den Stranger; sonst sitzt er in der letzten Reihe und springt einmal für den Auftritt ein.
@@ -678,7 +678,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **frei**
 
 - [Forty Seconds – Noor rechnet die Strömung](scenes/a1/d09/q_sunny_noor.md) `side` `skippable` — Auf Rowans Frage rechnet Noor aus der Gezeitentafel, die ihre Mitbewohnerin „zufällig“ auf ihrem Tisch liegen ließ, wann die Strömung an der Landzunge am schwächsten ist: Stillwasser 06:04, die Landzunge acht Minuten später, also 06:12. Sie will selbst Zeitnehmerin sein: „A time without a witness is a rumor.“
-### Tag 10–110 (frei im Zeitraum)
+### Tag 10–95 (frei im Zeitraum)
 
 **Morgengrauen / Bungalow 7**
 
@@ -977,7 +977,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Abend**
 
 - 21:00 [Ein schwarzer Schal für einen Winter, den es nicht gibt](scenes/a1/d16/sf_friends.md) `side` `optional` — Spätabends auf den Stufen von Bungalow 4 strickt Fiona bei Kerzenlicht einen langen schwarzen Schal, und Sammy hält die Wolle. Die beiden vollenden einander die düsteren Sätze; jeder sagt Rowan leise, was der andere ihm bedeutet.
-### Tag 17–115 (frei im Zeitraum)
+### Tag 17–95 (frei im Zeitraum)
 
 **Morgengrauen / Gymnasium**
 

@@ -459,12 +459,17 @@ scene("talk_eberhart_beach", {
   ]
 });
 
+// Eberharts Quest „The Regimen“ begonnen (läuft, bestanden oder verfallen): dann stimmt „Before seven the gym is the Battle Team's“ nicht mehr
+const QEB = (s) => { try { const Q = STORY.quest; return !!Q && (Q.running(s, "eberhart") || Q.done(s, "eberhart") || !!(s.flags || {}).q_eberhart_lapsed); } catch (e) { return false; } };
 scene("talk_eberhart_week2", {
   steps: [
     ...OPEN("eberhart", "week2"),
     { when: D8, say: "eberhart", text: "\"The printed sheet. I have climbed. Not far. Correctly.\" He says it as if reading out a weather report. \"Seven bouts this week. Five won. Two I learned from.\"" },
     { when: (s) => s.day > 8, say: "eberhart", text: "\"The sheet goes up on Mondays at a quarter to eight. Between Mondays I do not look. More than once a week is nerves.\"" },
-    { say: "eberhart", text: "\"Coach Delgado has given me the harder regimen in full. Five in the morning is now half past four. I have thanked her by doing it.\" A pause. \"Not in the gym. Before seven the gym is the Battle Team's, door shut. Mine is the sea and the Terrace steps.\"" },
+    { when: (s) => !QEB(s), say: "eberhart", text: "\"Coach Delgado has given me the harder regimen in full. Five in the morning is now half past four. I have thanked her by doing it.\" A pause. \"Not in the gym. Before seven the gym is the Battle Team's, door shut. Mine is the sea and the Terrace steps.\"" },
+    // Quest „The Regimen“ (71-q-eberhart.js) begonnen: die Halle um fünf gehört dann Rowans Blatt, ab sechs dem Battle Team
+    { when: QEB, say: "eberhart", text: (s) => "\"Coach Delgado has given me the harder regimen in full. Five in the morning is now half past four. I have thanked her by doing it.\" A pause. \"Mine is the sea and the Terrace steps. The gym at five "
+      + (STORY.quest.running(s, "eberhart") ? "is only for your sheet, until it is finished." : "was only for your sheet.") + " From six it is the Battle Team's.\"" },
     LEARN("eberhart_x_harder_regimen", "eberhart_1"),
     { when: MT("hedda"), text: "Halfway through, Hedda goes past with a crate of leaflets. Eberhart stops in the middle of a riffle and does not start again until she has gone." },
     Object.assign({}, LEARN("eberhart_x_smitten_hedda"), { when: MT("hedda") }),

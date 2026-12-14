@@ -1,7 +1,7 @@
 ---
 id: q_eberhart_bout
 title: The Regimen IV – Der Kampf
-day: 17-115
+day: 17-95
 time: "05:00"
 block: Morgengrauen / Gymnasium
 strand: side
@@ -32,15 +32,15 @@ Förmlich bis zur Feierlichkeit, ohne Pathos. Der einzige weiche Satz ist „You
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~641 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_eberhart_bout` — 71-q-eberhart.js:536 · ~641 Wörter
+**Code-Szenen** (1, zusammen ~672 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_eberhart_bout` — 71-q-eberhart.js:562 · ~672 Wörter
 
 **Auslöser:**
-- aufgerufen von `q_eberhart_arrive` in `q_eberhart_dawn` (Tag 10–110, „The Regimen II – Halb fünf“)
+- aufgerufen von `q_eberhart_arrive` in `q_eberhart_dawn` (Tag 10–95, „The Regimen II – Halb fünf“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `q_eberhart_miss_told` ← (Motor/Hülle oder nie gesetzt)
-- `q_eberhart_watched` ← `q_eberhart_mornings` (Tag 10–110, „The Regimen III – Sechs Morgen mit Gewichten“) [wenn !!(s.flags || {})[k]]
+- `q_eberhart_watched` ← `q_eberhart_mornings` (Tag 10–95, „The Regimen III – Sechs Morgen mit Gewichten“) [wenn !!(s.flags || {})[k]]
 - `regimen_amended` ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
@@ -60,6 +60,7 @@ Förmlich bis zur Feierlichkeit, ohne Pathos. Der einzige weiche Satz ist „You
   - „Look at the two sheets side by side.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
+- set q_eberhart_sunny_told — wenn (V(s, "q_eberhart_sunny") || 0) > (V(s, "q_eberhart_sunny_told") || 0)
 - set q_eberhart_bout
 - time_set 
 - Rowan erfährt eberhart_x_asked_criticism („After the formal bout on the last of your seven mornings he bowed and asked you to tell h…“)
@@ -72,7 +73,7 @@ Förmlich bis zur Feierlichkeit, ohne Pathos. Der einzige weiche Satz ist „You
 - Affection eberhart +1 (Came at five) — wenn !(s.flags || {})[k]
 - +q_eberhart_a7
 
-**Figuren (Anzahl Redezeilen):** eberhart (13)
+**Figuren (Anzahl Redezeilen):** eberhart (14)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)
