@@ -52,7 +52,7 @@ function cardPath(fm) {
 // ── 2. Erzeugter Block einer Szenenkarte ──────────────────────────────────────────────────────────────────────────────────
 const LIM = (arr, n, more) => arr.length > n ? arr.slice(0, n).concat([more(arr.length - n)]) : arr;
 function srcLine(file, id) {
-  const t = fs.readFileSync(path.join(MD.model().X.SRC, file), 'utf8'), i = t.indexOf('scene("' + id + '"');
+  const t = fs.readFileSync(require('../lib').find(MD.model().X.SRC, file), 'utf8'), i = t.indexOf('scene("' + id + '"');
   return i < 0 ? file : file + ':' + (t.slice(0, i).split('\n').length);
 }
 function fxShort(e, M) {
@@ -160,12 +160,12 @@ function genMainPlot() {
 function genSystems() {
   const M = MD.model(), I = M.I, byFile = {};
   for (const s of Object.values(I.scenes)) if (s.kind === 'system') (byFile[s.file] = byFile[s.file] || []).push(s.id);
-  const files = fs.readdirSync(M.X.SRC).filter(f => /^\d.*\.js$/.test(f) && M.X.KIND(f) === 'system').sort();
+  const files = require('../lib').files(M.X.SRC).filter(f => M.X.KIND(f) === 'system');
   const out = ['# Systeme und Module (kein Erzählstrang)', '', '> ERZEUGT von `node academy/tools/writing/sync.js`. Diese Dateien sind Mechanik (Jobs, Handel, Geschenke, Ladder, Stadtfiguren …).', '> Sie haben keine Szenenkarten; ihr Kopfkommentar ist die Schnittstelle. Wer dort schreibt, liest den Kopfkommentar der Datei und', '> die Figurendatei der beteiligten Figur. Die Ladder (`50l-*`, `99z-*`) ist ein geschlossenes Modul (siehe `CLAUDE.md`).', ''];
   for (const f of files) {
     const t = fs.readFileSync(path.join(M.X.SRC, f), 'utf8').split('\n').slice(1, 4).map(l => l.replace(/^\(function\(world,scene\)\{\s*/, '').replace(/^\/\/\s?/, '').trim()).filter(Boolean).join(' ');
-    const ids = byFile[f] || [];
-    out.push('## `' + f + '`', '', M.I.short(t, 400), '', ids.length ? 'Szenen (' + ids.length + '): ' + LIM(ids.map(i => '`' + i + '`'), 25, n => '… +' + n).join(' ') : 'Keine eigenen Szenen (Daten/Helfer).', '');
+    const ids = byFile[path.basename(f)] || [];
+    out.push('## `' + path.basename(f) + '`', '', M.I.short(t, 400), '', ids.length ? 'Szenen (' + ids.length + '): ' + LIM(ids.map(i => '`' + i + '`'), 25, n => '… +' + n).join(' ') : 'Keine eigenen Szenen (Daten/Helfer).', '');
   }
   return out.join('\n') + '\n';
 }

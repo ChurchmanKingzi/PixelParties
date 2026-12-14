@@ -2618,7 +2618,7 @@ STORY.anime = {"cat":{"astro_boy":["Astro Boy","Astro Boy"],"ashita_no_joe":["To
 //   Soul (Eloise), Pew-Pew (Priya), Sacrificial Demons (Fiona), Shifting Sandlands (Viktor), Slimy Infestation (Pippa), Slip 'n Slide
 //   (Sunny), Spell Industrialization (Ashton), Grand Rebellion (Tariq); Gather That Storm ist Rowans Grundliste (nie im Pool; als
 //   vorgemerkter Moment in 05-helpers.js). Kommt ein neues Deck ins Spiel oder bekommt eine Figur eines dieser Decks, Pool hier anpassen.
-// DECKDATEIEN: academy/data/decks/magnus_<kurz>.txt (unverändert aus data/SampleDecks, nur „Name: This Week: …“), daraus
+// DECKDATEIEN: academy/data/decks/magnus/magnus_<kurz>.txt (unverändert aus data/SampleDecks, nur „Name: This Week: …“), daraus
 //   public/campaign/decks/academy_magnus_<kurz>.txt (tools/decks.py). One-Two-Punch bleibt academy_magnus.txt (Bibel decks.DECKS.magnus).
 //   Sprüche je Deck: data/duel-lines.json unter magnus_<kurz> (der Server sucht sie unter der Deck-Id, server.js academyLinesFor).
 // TAKT: Tag 1 ist ein Montag. Woche 1 (Tag 1–7) One-Two-Punch, danach wechselt er montags, meist jede Woche, manchmal nach zwei
@@ -38225,6 +38225,7 @@ STORY.cardGift.kind = CG_KIND; STORY.cardGift.LABEL = CG_LABEL; STORY.cardGift.O
 STORY.duelTalk.canDuel = DW_CAN; STORY.duelTalk.hasDeck = (id) => !!CG_DECKS[id] && !CG_NO.has(id); STORY.duelTalk.duelScene = duelScene; STORY.duelTalk.verdict = DW_VERDICT;
 STORY.duelPrize = { prep: DP_PREP, pool: DP_POOL, coins: DP_COINS, small: DP_SMALL, stake: DP_STAKE, skill: DP_SKILL, kids: DP_KIDS, scene: dprizeScene };
 STORY.cardGift.okRarity = CG_OKRAR; STORY.cardGift.from = CG_FROM; STORY.cardGift.upgrade = CG_UP_ADD;
+STORY.cardGift.cardName = (i) => CG_N[i];   // Kartenname zu einer Stelle in CG_DECKS (test/academy-decks.test.js)
 // Nachträgliche Duelldecks (94-town-0.js: Stadtfiguren): Kartennamen statt Stellen in CG_N; neue Namen werden angehängt
 STORY.cardGift.addDeck = (id, o) => { const ix = (n) => { let i = CG_N.indexOf(n); if (i < 0) { CG_N.push(n); i = CG_N.length - 1; } return i; };
   CG_DECKS[id] = { h: o.h.map(ix), a: (o.a || []).map(ix), m: o.m.map(ix), p: (o.p || []).map(ix), k: (o.k || []).map(ix), f: (o.f || []).map(ix) }; delete DP_POOLS[id]; };
@@ -94806,7 +94807,7 @@ const DECKS = {
   ansel: { h: ["Güldefaber, the King of Dwarfs", "Layn, Defender of Deri", "Diamond, the Keeper of Peace"], a: ["Toughness", "Wealth", "Leadership", "Fighting", "Summoning Magic", "Support Magic"],
     m: ["Heavy Hit", "Attack", "Quick Attack", "Steam Dwarf Miner", "Steam Dwarf Engineer", "Steam Dwarf Brewer", "Stoneskin", "Wheels", "Future Tech Gear", "Future Tech Weathercock", "Earth-Shattering Hammer, Relic of Deri", "Strong Shield", "Cloud Pillow", "Treasure Chest", "Golden Ankh"],
     p: ["Elixir of Strength", "Healing Potion", "Elixir of Quickness"], k: ["Güldefaber, the King of Dwarfs", "Stoneskin", "Future Tech Weathercock", "Earth-Shattering Hammer, Relic of Deri"] },
-  hattie: { h: ["Maya, the Nature Fairy", "Barker, the Monster Tamer", "Bubbles, the Bouncy Bunny"], a: ["Friendship", "Summoning Magic", "Training", "Toughness", "Trapping"],
+  hattie: { h: ["Maya, the Nature Fairy", "Barker, the Monster Tamer", "Bubbles, the Bouncy Bunny"], a: ["Friendship", "Summoning Magic", "Training", "Toughness", "Trapping", "Destruction Magic"],
     m: ["Bird", "Cute Bird", "Scavenging Crane", "Assault Eagle", "Man-Eater Birds", "Crying Seagulls", "Sacred Cattle", "Hammer Horse", "Inconspicuous Lawn Gnome", "Cute Bunny", "Booby Trap", "Field Standard", "Capture Net", "Golden Apple", "Juice", "Treasure Chest", "Golden Ankh", "Warhorse"],
     p: ["Healing Potion", "Elixir of Recovery", "Elixir of Strength"], k: ["Inconspicuous Lawn Gnome", "Bird", "Sacred Cattle", "Field Standard"] },
 };
@@ -104048,7 +104049,7 @@ RL.RIVALS = ["inya", "gideon", "magnus", "georgie", "jessica"];
 
 // Startdeck „Siege Crew“ (Rallye-Decks gemessen 7.12.2026, CPU gegen CPU, je 48 Spiele): Ralzish/Orthos/Ingo, Schadens-Creatures und
 // Artifacts, viel Gold über Wealth/Ingo, nur Commons, keine Playsets guter Karten (gute Karten je 1–2×). Gegen mittlere Structure Decks
-// ≈ 29 % Siege (gewollt schwach), gegen die Rivalen-Rallye-Decks (academy/data/decks/rally_<team>.txt, dieselbe Basis mit 6–9 Upgrades)
+// ≈ 29 % Siege (gewollt schwach), gegen die Rivalen-Rallye-Decks (academy/data/decks/rally/rally_<team>.txt, dieselbe Basis mit 6–9 Upgrades)
 // 40 % roh, 62 % mit sechs Upgrades. Das Potion Deck wirkt nur über Alchemy (ohne Alchemy spielt die CPU keine einzige Potion);
 // Level-3-Creatures kommen erst mit mehr Summoning Magic ins Spiel – darum sind Alchemy und Summoning Magic die stärksten Upgrades.
 RL.BASE = RL.BASE || { id: "rally", name: "Town Rally", heroes: ["Wall Breaker General Ralzish", "Orthos, the Loyal Guard Dog", "Ingo, Investor of Evil"],
@@ -105207,7 +105208,7 @@ scene("rl_kids", { steps: [
 //   · race — Spielgestalter 7.12.2026: „Wenn das wirklich ein Rennen sein und Speed etwas bedeuten soll, wäre das Ende des fünften
 //     eigenen Zugs für ein zusammengewürfeltes Deck okay.“ Rowan muss mit dem Rallye-Deck bis zum ENDE SEINES RACE_X. EIGENEN ZUGS
 //     gewinnen (egal wer anfängt: genau RACE_X eigene Züge); beginnt danach ein weiterer Zug, ist die Zeit um (Grund goal_missed).
-//     Abel spielt dafür sein Renndeck „Regatta“ (academy/data/decks/rl_race.txt): leichte Boote — drei Idej Lords mit je 100 HP
+//     Abel spielt dafür sein Renndeck „Regatta“ (academy/data/decks/rally/rl_race.txt): leichte Boote — drei Idej Lords mit je 100 HP
 //     und 120 Attack (ohne Idej Projections im Deck, also ungeschützt), keine Heilung, kein Schutz, keine Wiederbelebung; dafür Race
 //     Boats und Fighting, die schnell zurückrammen (der Whale Race Boat trifft beide Seiten). Mit Hel/Bartas/Beato (850 HP) oder
 //     Idej + Hel + Bartas (650 HP) gewann das Rallye-Deck im Test nie vor dem 7./8. eigenen Zug — es macht früh nur ~50 Schaden je

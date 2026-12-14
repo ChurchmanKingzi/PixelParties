@@ -48,7 +48,8 @@ def hook(wer, rede):
 DATEI = ['']
 U.HOOK = hook
 
-for f in sorted(glob.glob('src/*.js')):
+import srcpath
+for f in [os.path.relpath(p) for p in srcpath.all_files() if p.endswith('.js')]:
     if f.endswith(('07-knowledge.js', 'voices-data.js')): continue
     DATEI[0] = f; U.conv_js(open(f, encoding='utf-8').read())
 for f in ['data/duel-lines.json', 'pa-data.json']:

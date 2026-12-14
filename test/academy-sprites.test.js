@@ -15,6 +15,9 @@ test('Academy-Sprites sind gültig (academy/tools/sprites.js)', () => {
 
 test('public/academy enthält dieselben Sprite-Dateien wie academy/src', () => {
   const src = path.join(ROOT, 'academy', 'src'), dst = path.join(ROOT, 'public', 'academy');
-  for (const f of fs.readdirSync(src).filter(f => /^sprites-.*\.js$/.test(f)))
-    assert.equal(fs.readFileSync(path.join(dst, f), 'utf8'), fs.readFileSync(path.join(src, f), 'utf8'), f + ' veraltet → node academy/tools/build-game.js .');
+  const n = (f) => path.basename(f);
+  const L = require('../academy/tools/lib').all(src).filter(f => /^sprites-.*\.js$/.test(n(f)));
+  assert.ok(L.length > 0, 'keine Sprite-Dateien gefunden');
+  for (const f of L)
+    assert.equal(fs.readFileSync(path.join(dst, n(f)), 'utf8'), fs.readFileSync(path.join(src, f), 'utf8'), f + ' veraltet → node academy/tools/build-game.js .');
 });
