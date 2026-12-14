@@ -3,14 +3,14 @@
 //  Hero — 400 HP, 40 ATK (Creativity + Wisdom), PP MSCH
 //
 //  „You may once per turn activate 1 of the following effects:
-//   • The next time you play a Normal Non-Creature Spell this turn, you may place it into this Hero's free
+//   • The next time you play a Normal Spell this turn, you may place it into this Hero's free
 //     Support Zone as a Scroll Token after it resolves. Scroll Tokens do not count as Creatures.
 //   • You may delete a Scroll Token, and if you do, this Hero immediately uses that deleted Spell as if you
 //     had played it from your hand as an additional Action, if possible."
 //
 //  ── AUSLEGUNG (Spielgestalter 7.12.2026) ─────────────────────────
 //  • Einmal pro Zug und Spieler (harte HOPT der Engine, `heroHoptKey`): beide Punkte teilen EINEN Einsatz. Jeder Abbruchweg liefert `false` (kein Stempel).
-//  • Punkt 1 („Vormerken"): stempelt `ps._tushuScroll = { turn }`. Das NÄCHSTE Mal, dass dieser Spieler in diesem Zug einen Normalen Nicht-Kreatur-Spell spielt
+//  • Punkt 1 („Vormerken"): stempelt `ps._tushuScroll = { turn }`. Das NÄCHSTE Mal, dass dieser Spieler in diesem Zug einen Normalen Spell spielt
 //    (cardType Spell + subtype Normal, egal welcher Held ihn wirkt, auch Zusatzaktionen), verbraucht die Vormerkung sich — unabhängig davon, ob am Ende
 //    platziert wird. Nach der Auflösung (`afterSpellResolved`, Ticket wie Inyas Fantasy Buddy) darf der Spieler den Spell, der sonst in die Ablage ginge,
 //    als „<Spell> Scroll Token" in eine freie Support Zone DIESES Helden legen. Verhandelt ein anderer Weg (Inya …) das Ticket schon, kommt nichts dazu.
@@ -51,6 +51,12 @@ function legeScrollToken(engine, pi, feld, heroIdx, slot, spellName, besitzer) {
   if (!placed) return null;
   const { inst } = placed;
   if (Number.isInteger(besitzer) && besitzer !== inst.originalOwner) inst.originalOwner = besitzer;   // Karten gehören IMMER ihrem permanenten Besitzer
+  machScrollToken(engine, inst, spellName);
+  return placed;
+}
+
+/** Stempelt eine Brettinstanz (Name = Spell) zum Scroll Token — auch für den Puzzle-Editor (`createPuzzleGame`, server.js). */
+function machScrollToken(engine, inst, spellName) {
   const basis = engine._getCardDB()[spellName] || {};
   inst.counters._scrollToken = true;
   inst.counters._cardDataOverride = {
@@ -63,7 +69,6 @@ function legeScrollToken(engine, pi, feld, heroIdx, slot, spellName, besitzer) {
     scrollSpell: spellName,   // Client: Kartenbild des Spells auf grauem Token-Rahmen
     effect: `Scroll Token. ${CARD_NAME} can delete it to use "${spellName}" as an additional Action. Does not count as a Creature.`,
   };
-  return placed;
 }
 
 /**
@@ -102,6 +107,17 @@ function heldLebt(engine, feld, heroIdx) {
 }
 
 module.exports = {
+  /**
+   * Puzzle-Editor (Spielgestalter 14.12.2026): ein Normal Spell, der im Editor in eine Support Zone DIESES Helden gezogen wird, ist ein Scroll Token.
+   * Aufruf aus `createPuzzleGame` (server.js) für jede Support-Instanz unter Tushu.
+   */
+  puzzleSupportKarte(engine, inst) {
+    const cd = engine._getCardDB()[inst?.name];
+    if (!cd || cd.cardType !== 'Spell' || cd.subtype !== 'Normal') return false;
+    machScrollToken(engine, inst, inst.name);
+    return true;
+  },
+
   activeIn: ['hero'],
   heroEffect: true,
 
@@ -139,7 +155,7 @@ module.exports = {
 
     const options = [];
     if (freierPlatz(engine, feld, heroIdx) >= 0) {
-      options.push({ id: OPT_PLACE, label: 'Next Normal Non-Creature Spell becomes a Scroll Token' });
+      options.push({ id: OPT_PLACE, label: 'Next Normal Spell becomes a Scroll Token' });
     }
     const wirkbare = wirkbareTokens(engine, pi, feld, heroIdx);
     if (wirkbare.length > 0) {
@@ -147,7 +163,9 @@ module.exports = {
     }
     if (options.length === 0) return false;
 
-    const wahl = await engine.promptGeneric(pi, {
+    // Spielgestalter 14.12.2026: gibt es noch keinen Scroll Token, ist nur Punkt 1 möglich — der Klick auf Tushu löst ihn direkt aus, ohne Auswahlfenster.
+    const nurVormerken = options.length === 1 && options[0].id === OPT_PLACE && scrollTokens(engine, pi).length === 0;
+    const wahl = nurVormerken ? { optionId: OPT_PLACE } : await engine.promptGeneric(pi, {
       type: 'optionPicker',
       title: CARD_NAME,
       description: 'Choose 1 effect to activate (once per turn):',
@@ -217,7 +235,7 @@ module.exports = {
 
   hooks: {
     /**
-     * „The next time you play a Normal Non-Creature Spell this turn, you may place it … as a Scroll Token after it resolves."
+     * „The next time you play a Normal Spell this turn, you may place it … as a Scroll Token after it resolves."
      * Ticket (`_buddy`) wie bei Inyas Fantasy Buddy: der Auflösungsweg legt die Karte danach NICHT zusätzlich ab.
      */
     afterSpellResolved: async (ctx) => {
@@ -229,7 +247,7 @@ module.exports = {
       if (!arm || arm.turn !== gs.turn) return;
       if (ctx.casterIdx !== pi) return;                                   // „you play"
       const cd = ctx.spellCardData;
-      if (cd?.cardType !== 'Spell' || cd?.subtype !== 'Normal') return;   // Normal Non-Creature Spell (Creatures sind keine Spells)
+      if (cd?.cardType !== 'Spell' || cd?.subtype !== 'Normal') return;   // Normal Spell (Creatures sind keine Spells — Kartentext seit 14.12.2026 ohne das redundante „Non-Creature“)
       const ticket = ctx._buddy;
       if (!ticket) return;                                                // kein Spell-Kartenabschluss (Skript-Effekt ohne Karte)
 

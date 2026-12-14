@@ -1,6 +1,6 @@
 'use strict';
 // Tushu, the Knowledge Keeper: Heldeneffekt (1x/Zug, einer von zwei Punkten).
-//  • Vormerken: der NÄCHSTE Normale Nicht-Kreatur-Spell des Zuges darf nach der Auflösung als „<Spell> Scroll Token" in eine freie Support Zone Tushus.
+//  • Vormerken: der NÄCHSTE Normale Spell des Zuges darf nach der Auflösung als „<Spell> Scroll Token" in eine freie Support Zone Tushus.
 //  • Zünden: einen Scroll Token löschen und seinen Spell sofort als Zusatzaktion wirken, falls möglich (Abbruch = nichts passiert).
 // Echte Engine: `_castSpellImmediately` (dieselbe Auflösung und derselbe Ticket-Weg wie beim Ausspielen).
 const test = require('node:test');
@@ -48,11 +48,11 @@ function neu({ hand = [], destruktion = 3 } = {}) {
   return { e, gs, events, fragen, antworten, wirke, ctx, tokens };
 }
 
-test('Kartendaten: Bullets, Normal Non-Creature, PP MSCH, Skript-Vertrag', () => {
+test('Kartendaten: Bullets, Normal Spell, PP MSCH, Skript-Vertrag', () => {
   const k = karte(CARD);
   assert.equal(k.cardType, 'Hero'); assert.equal(k.hp, 400); assert.equal(k.atk, 40); assert.equal(k.setID, 'PP MSCH');
   assert.equal(k.startingAbility1, 'Creativity'); assert.equal(k.startingAbility2, 'Wisdom');
-  assert.ok(/\n\* The next time you play a Normal Non-Creature Spell this turn/.test(k.effect), 'echter Listenpunkt, „Normal Non-Creature Spell"');
+  assert.ok(/\n\* The next time you play a Normal Spell this turn/.test(k.effect), 'echter Listenpunkt, „Normal Spell" (ohne das redundante „Non-Creature", 14.12.2026)');
   assert.ok(/\n\* You may delete a Scroll Token/.test(k.effect));
   assert.ok(!/\n- /.test(k.effect), 'keine Spiegelstriche');
   assert.equal(S.heroEffect, true);
@@ -187,4 +187,24 @@ test('Verlässt ein Scroll Token das Brett anders als durch Tushus Löschen (Zer
   assert.equal(t.tokens().length, 0);
   assert.equal(t.gs.players[0].discardPile.filter(n => n === 'Fireball').length, 1);
   assert.equal(t.gs.players[0].deletedPile.includes('Fireball'), false);
+});
+
+test('Ohne Scroll Token löst der Klick auf Tushu direkt Punkt 1 aus — kein Auswahlfenster (14.12.2026)', async () => {
+  const t = neu({ hand: ['Fireball'] });
+  t.antworten.option = null;   // würde das Auswahlfenster abbrechen
+  assert.equal(await S.onHeroEffect(t.ctx()), true);
+  assert.equal(t.fragen.filter(f => f.type === 'optionPicker').length, 0, 'keine Auswahl');
+  assert.equal(t.gs.players[0]._tushuScroll.turn, 3);
+});
+
+test('Puzzle-Editor: ein Normal Spell in Tushus Support Zone wird zum Scroll Token, anderes bleibt unberührt', () => {
+  const t = neu();
+  t.gs.players[0].supportZones[0][1] = ['Fireball'];
+  const inst = t.e._trackCard('Fireball', 0, 'support', 0, 1);
+  assert.equal(S.puzzleSupportKarte(t.e, inst), true);
+  assert.equal(t.e.getEffectiveCardData(inst).name, 'Fireball Scroll Token');
+  assert.equal(t.tokens().length, 1);
+  const kreatur = t.e._trackCard('Archer', 0, 'support', 0, 2);
+  assert.equal(S.puzzleSupportKarte(t.e, kreatur), false);
+  assert.ok(!kreatur.counters._scrollToken);
 });
