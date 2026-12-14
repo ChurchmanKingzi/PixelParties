@@ -2276,6 +2276,14 @@ async function zugSchluss(engine, helpers) {
   engine._cpuZugSchluss = gs.turn;
   try {
     await playArtifacts(engine, helpers, { nurZugschluss: true });
+    // Helden-Effekte, die eine Deck-Leitplanke bis zuletzt zurückhält (Siphem: erst nach allen Tauschen) — hier noch einmal, mit aufgehobenem Veto.
+    const ps = gs.players[cpuIdx];
+    if (stillCpuTurn(engine, cpuIdx) && gs.currentPhase === PHASES.MAIN2
+        && (ps?.heroes || []).some((h, i) => h?.name && h.hp > 0 && gs.hoptUsed?.[`hero-effect:${h.name}:${cpuIdx}:${i}`] !== gs.turn
+          && Leitplanken.vorrang(engine, cpuIdx, { art: 'heldEffektZugschluss', cardName: h.name, heroIdx: i }) > 0)) {
+      cpuLog('  → Zugschluss: zurückgehaltene Helden-Effekte');
+      await activateHeroEffects(engine, helpers);
+    }
   } finally {
     engine._cpuZugSchluss = null;
   }
