@@ -39,7 +39,7 @@ Fröhlich und ein wenig feierlich: Ende der Woche, Mama ist stolz. Das Date wird
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~937 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_5` — 46e-breakfast.js:292 · ~937 Wörter
+- `bf_5` — 46e-breakfast.js:297 · ~937 Wörter
 
 **Auslöser:**
 - aufgerufen von `wd_bf_5` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)

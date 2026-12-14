@@ -110,11 +110,14 @@ module.exports = {
           maxCount: 1,
           title: `${CARD_NAME} — Sacrifice`,
           description: hauptFall
-            ? 'Sacrifice 1 of your Creatures (not summoned this turn) to play Temple of Sacrifice as an additional Action — or cancel to use this Hero\'s Action instead.'
+            ? 'Sacrifice 1 of your Creatures (not summoned this turn) to play Temple of Sacrifice as an additional Action — or choose "No Sacrifice" to use this Hero\'s Action instead.'
             : 'Sacrifice 1 of your Creatures (not summoned this turn) to play Temple of Sacrifice as an additional Action.',
           confirmLabel: '🗡️ Sacrifice!',
           confirmClass: 'btn-danger',
           cancellable: true,
+          // ★ Spielgestalter 14.12.2026: im Hauptaktions-Fall bricht der Knopf nichts ab — Temple wird mit der Hauptaktion gespielt, nur ohne Opfer.
+          // Sonst (Main Phase, Aktion schon verbraucht) bleibt „Cancel" richtig: die Karte geht zurück auf die Hand.
+          ...(hauptFall ? { cancelLabel: 'No Sacrifice' } : {}),
           filter: (c) => c.inst.turnPlayed !== turn,
         });
         if (paid && hauptFall) gs._spellFreeAction = true;   // server.js: Zusatzaktion, die Hauptaktion bleibt frei

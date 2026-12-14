@@ -26946,7 +26946,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Filtered per-card inside the handCards loop below.
       if (!hero?.name) { own[hi] = playable; continue; }
       const heroParalyzed = !!(hero.hp <= 0 || hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.bound);
-      // Helden-Aktionssperren (Kombo, Aktionsgrenze Sol Rym/Friedhelm, Backpack, Kent/Chalice, Divine Gift of Skill, Plant Golem, Saint Nicolas) — EIN Tor,
+      // Helden-Aktionssperren (Kombo, Aktionsgrenze Sol Rym/Friedhelm, Backpack, Kent/Chalice & Co., Divine Gift of Skill, Plant Golem, Saint Nicolas) — EIN Tor,
       // Spiegel von `validateActionPlay` (`heldAktionGesperrt`; Frost/Betäubung steht oben in `heroParalyzed`, W13/Q137). v641: so ein Held bietet keine Handkarte
       // an — ★ außer einem „place" (Spielgestalter 14.12.2026: keine Helden-Aktion; Deepsea-Tauschplatz, 500 Piranhas), wie bei handlungsunfähigen Helden unten.
       const nurPlatzieren = this.heldAktionGesperrt(playerIdx, playerIdx, hi);
@@ -27808,8 +27808,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     // dieselbe Frage. Jetzt nur noch die eine, und weil sie hier oben
     // steht, deckt sie auch die Wege ab, die frueher nur eine der
     // beiden sahen.
-    // ★ Spielgestalter 14.12.2026: die Sperre steht jetzt in `heldAktionGesperrt` (weiter unten, nach der Place-Erkennung) — ein Handspiel, das ein „place" ist
-    // (Deepsea-Tauschplatz, 500 Piranhas), ist keine Aktion und läuft an ihr vorbei, wie es Effekt-Platzierungen seit dem Ruling vom 28.8. schon tun.
+    // ★ Spielgestalter 14.12.2026: die Sperre steht in `heldAktionGesperrt` (weiter unten, nach der Place-Erkennung) — ein Handspiel, das ein „place" ist
+    // (Deepsea-Tauschplatz, 500 Piranhas), ist keine Aktion und läuft an ihr vorbei, wie es Effekt-Platzierungen seit dem Ruling vom 28.8. schon tun. Das gilt
+    // GLOBAL für jede Spieler-Aktionssperre (Kent, Overflowing Chalice, Gather Intel, Crocodile Race Boat, The Master's Key, Difficulty Lever; Nachtrag 14.12.2026:
+    // „Action-Sperre soll NICHT Place-Effekte verhindern").
     if (this._handPlayLockedFor(ps, cardName)) return null;   // v818 (Knight of Kings [W])
 
     // Re-entry guard. A card is mid-resolve for this player (e.g. a
@@ -28088,7 +28090,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Wolflesia-style Creature spell-cast: bypasses the host hero's
     // school/level requirement when the matching additional-action
     // type is flagged `bypassesCasterRequirement: true`.
-    const _bypassesCasterReq = this.canBypassCasterRequirementForSpell(heroOwner, heroIdx, cardData, cardName);
+    // ★ Spielgestalter 14.12.2026 (Wolflesia „with this Creature"): ihre Gewährung ist kreaturgebunden (`kreaturGebunden`) — sie hebt die Anforderung nur, wenn SIE wirkt
+    // (`_kreaturWirkt`), nie für den normalen Guss des Helden ihrer Spalte. Heart-Shaped Bow (Held wirkt) bleibt über den Geber-Bypass.
+    const _bypassesCasterReq = _kreaturWirkt || this.canBypassCasterRequirementForSpell(heroOwner, heroIdx, cardData, cardName);
     // ★ W15b (C2): die konkrete Handkarte prüfen (Rabatt „nur die eine Kopie"); beim vorrat bleibt es namensweit.
     // ★ W16a (Al, Frage 6: „Lies die Hand des aktuellen Kontrolleurs"): auch bei geliehenem/gecharmtem Helden (`heroOwner !== pi`) zählt die konkrete Handkopie des Kontrolleurs `pi`
     // (Rabatt, Wisdom-Kosten) — `levelSourcePi` liest Hand und Ermäßigungen von SEINER Seite, nicht von der des Helden-Besitzers.
@@ -29150,12 +29154,41 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * ★ RANGFOLGE DER BEZAHLUNG (Spielgestalter 14.12.2026: „Inherently free tops the narrow (granted) Action, which in turn tops the normal Action."): welche
+   * Kreaturen der Hand sind auf welchem eigenen Platz von sich aus frei (`cardHasInherentAction` mit Zielplatz — Deepsea nur auf dem Tauschplatz)? Für so ein Spiel
+   * verbraucht `doPlayCreature` keinen Geber, also bietet der Client auch keinen zur Wahl an (`gameState.inherentFreiPlaetze`). Ausgenommen die freiwillige
+   * Zusatzaktion gegen Kosten (`freiwilligeZusatzaktion`: Archer, Teocuilatl & Co. — erst mit bezahlten Kosten frei, vorher zahlt eine passende enge Gewährung).
+   * Rückgabe `{ Kartenname: ['held:platz', …] }`.
+   */
+  inherentFreiPlaetze(playerIdx) {
+    const ps = this.gs?.players?.[playerIdx];
+    if (!ps) return {};
+    const db = this._getCardDB();
+    const result = {};
+    for (const cn of new Set(ps.hand || [])) {
+      const cd = db[cn];
+      if (!cd || !hasCardType(cd, 'Creature')) continue;
+      if (loadCardEffect(cn)?.freiwilligeZusatzaktion === true) continue;
+      const plaetze = [];
+      for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
+        if (!ps.heroes[hi]?.name) continue;
+        for (let z = 0; z < Math.max(3, (ps.supportZones?.[hi] || []).length); z++) {
+          try { if (this.cardHasInherentAction(playerIdx, hi, cd, { zoneSlot: z })) plaetze.push(hi + ':' + z); } catch { /* defensiv: kaputte Bedingung = nicht frei */ }
+        }
+      }
+      if (plaetze.length > 0) result[cn] = plaetze;
+    }
+    return result;
+  }
+
+  /**
    * ★★ IST EINE HELDEN-AKTION GESPERRT? Alle Tore, die an „dieser Hero führt eine Action aus" hängen, an EINER Stelle — eine neue Sperre gehört hierher, dann gilt sie
    * überall, wo eine Handkarte als Aktion gespielt wird, und nie für ein Place (`spielIstPlatzieren`, Spielgestalter 14.12.2026):
-   * Kent/Overflowing Chalice (`areActionsBlocked`), Ghuanjuns Kombo (`comboSperreErlaubt`), Sol Rym/Friedhelm (`heroActionCapReached`), Treasure Hunter's Backpack
-   * (`_actionLockedTurn`), Divine Gift of Skill (`isHeroSkillLocked`), Plant Golem und Saint Nicolas (`canHeroPerformAction` ohne Frost/Betäubung — die prüfen die Aufrufer
-   * selbst, mit ihren Ausnahmen für Places und `canPlayDespiteStatuses`). `heroOwner` = Brettseite des Helden. true = gesperrt.
-   * Gelesen von `validateActionPlay` und `getHeroPlayableCards`.
+   * die Spieler-Aktionssperre (`areActionsBlocked`: Kent, Overflowing Chalice, Gather Intel, Crocodile Race Boat, The Master's Key, Difficulty Lever — „you cannot
+   * perform Actions"; auch sie sperrt KEIN Place, Spielgestalter 14.12.2026), Ghuanjuns Kombo (`comboSperreErlaubt`), Sol Rym/Friedhelm (`heroActionCapReached`),
+   * Treasure Hunter's Backpack (`_actionLockedTurn`), Divine Gift of Skill (`isHeroSkillLocked`), Plant Golem und Saint Nicolas (`canHeroPerformAction` ohne
+   * Frost/Betäubung — die prüfen die Aufrufer selbst, mit ihren Ausnahmen für Places und `canPlayDespiteStatuses`). `heroOwner` = Brettseite des Helden.
+   * true = gesperrt. Gelesen von `validateActionPlay` und `getHeroPlayableCards`.
    */
   heldAktionGesperrt(playerIdx, heroOwner, heroIdx) {
     if (this.areActionsBlocked(playerIdx)) return true;
@@ -36327,6 +36360,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         confirmLabel: spec.confirmLabel || '🗡️ Sacrifice!',
         confirmClass: spec.confirmClass || 'btn-danger',
         cancellable,
+        // Beschriftung des Abbruchknopfs, wenn Abbrechen hier etwas anderes heißt als „das Spiel abbrechen" (Temple of Sacrifice im Hauptaktions-Fall: „No Sacrifice").
+        ...(spec.cancelLabel ? { cancelLabel: spec.cancelLabel } : {}),
         // `maxCount` caps how many Creatures the player may pick. When
         // unset, defaults to "all candidates" — matching the legacy
         // sacrifice-as-many-as-you-want behaviour for cards like
@@ -53421,6 +53456,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     //   (see `_expireTurnEndAdditionalActions`). Opt-in per TYPE so
     //   'this turn' grants (Deepsea Primordium) can't leak across
     //   turns, while self-managed types keep their lifetimes.
+    //   kreaturGebunden?: bool — ★ Spielgestalter 14.12.2026 (Wolflesia: „use … WITH THIS CREATURE as an additional Action"): die Gewährung zahlt NUR ein Spiel,
+    //   das ihr Träger selbst ausführt (der Client schickt ihn als `viaCreatureInstId`, die Engine prüft `opts.kreaturWirkerId` in `_zusatzaktionKandidaten`) —
+    //   nie das normale Spiel eines Helden, auch nicht des Helden ihrer Spalte (kein Wirker-Bypass, keine Spielbarkeit, kein „Gewährungen zuerst").
     this._additionalActionTypes[typeId] = config;
   }
 
@@ -54114,6 +54152,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!this._isSecondActionGrantAvailable(playerIdx, config)) continue;
         // ★ v1004: Mission sperrt alle FREMDEN Zuschlaege.
         if (this.missionLockActive(playerIdx) && typeId !== MISSION_AA_TYPE) continue;
+        // ★ Spielgestalter 14.12.2026 (Wolflesia „with this Creature"): eine kreaturgebundene Gewährung bezahlt kein Spiel eines Helden — sie erscheint nur als
+        // Kreatur-Wirker (`getCreatureSpellCasters`), nicht hier.
+        if (config.kreaturGebunden) continue;
         // ★ Spielgestalter 14.12.2026 („Gewährungen zuerst"): `enge` > 0 — der Geber zahlt VOR der offenen Hauptaktion (`engeZusatzaktionFuer`); der Client bietet bei
         // `gameState.hauptaktionZuerst` nur diese zur Wahl an, die engsten zuerst.
         const enge = this.zusatzaktionEnge(config);
@@ -54460,7 +54501,8 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /**
    * ★ Spielgestalter 14.12.2026 („Gewährungen zuerst … nimm die spezifischste"): passen mehrere Geber, zahlt der ENGSTE (`zusatzaktionEnge`, bei Gleichstand der zuerst
-   * gefundene wie bisher). `opts.nurEnge`: nur Geber, die enger als die Hauptaktion sind (`engeZusatzaktionFuer`); `opts.anbieterId`: nur dieser Geber.
+   * gefundene wie bisher). `opts.nurEnge`: nur Geber, die enger als die Hauptaktion sind (`engeZusatzaktionFuer`); `opts.anbieterId`: nur dieser Geber;
+   * `opts.kreaturWirkerId`: die Kreatur, die das Spiel selbst ausführt (Wolflesia) — nur dann zählen kreaturgebundene Typen (`kreaturGebunden`).
    */
   findAdditionalActionForCard(playerIdx, cardName, heroIdx, heroOwner = playerIdx, opts = {}) {
     return this._zusatzaktionKandidaten(playerIdx, cardName, heroIdx, heroOwner, opts)[0]?.typeId ?? null;
@@ -54536,6 +54578,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Check specific filter — der 2. Parameter (Kontext) ist rein additiv: Filter, die ihn nicht lesen, merken nichts
         // (Cute Crown: „Cute" gilt mit Cute Wings auch fuer jede andere Kreatur des Trägers).
         if (config.filter && !config.filter(cardData, { engine: this, playerIdx, heroIdx: inst.heroIdx, provider: inst })) continue;
+        // ★ Spielgestalter 14.12.2026 (Wolflesia: „with this Creature"): eine kreaturgebundene Gewährung zahlt nur, wenn ihr Träger selbst wirkt.
+        if (config.kreaturGebunden && opts.kreaturWirkerId !== inst.id) continue;
         const enge = this.zusatzaktionEnge(config);
         if (opts.nurEnge && !(enge > 0)) continue;
         out.push({ typeId, inst, enge });

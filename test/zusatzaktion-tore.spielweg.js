@@ -3,6 +3,8 @@
 // ohne Serverstart) und gibt den Stand als eine Zeile `ERGEBNIS {…}` aus. Eigener Prozess, weil der geladene Server Zeitgeber offen hält.
 // Spielgestalter 14.12.2026: „Hauptaktion zuerst" (Quick Attack, Fire Bolts' freiwillige Zusatzaktion), „Gewährungen zuerst" (enge Geber zahlen vor der Hauptaktion),
 // „place ist keine Aktion" (500 Piranhas: kein Bleed, kein Flashbang, kein Zähler, keine Helden-Tore/-Steuern) und Fire Bolts' 200er-Weg nur, wenn die Hauptaktion zahlt.
+// Nachtrag 14.12.2026: Rangfolge „inhärent frei > enge Gewährung > Hauptaktion" (Quick Attack, Elusive Hind), Wolflesias Gewährung nur „with this Creature",
+// Kent/Chalice sperren den Place nicht, Temple of Sacrifice: „No Sacrifice" statt „Cancel" im Hauptaktions-Fall.
 const path = require('path');
 process.env.PP_ST_SIM = '1';
 if (!process.env.NODE_ENV) process.env.NODE_ENV = 'production';
@@ -11,15 +13,15 @@ console.log = () => {};
 const H = require(path.join(__dirname, '..', 'server.js')).skillTestHandlers;
 const { GameEngine } = require(path.join(__dirname, '..', 'cards', 'effects', '_engine.js'));
 
-function neu({ hand = [], dm3 = false, helden = ['Andras, the Human Weapon', 'Alex, Trainer of Heroes', 'Arnold, the Maximum Lotl'] } = {}) {
+function neu({ hand = [], dm3 = false, phase = 3, zonen = null, helden = ['Andras, the Human Weapon', 'Alex, Trainer of Heroes', 'Arnold, the Maximum Lotl'] } = {}) {
   const leer = () => [[], [], []];
   const held = (name) => ({ name, hp: 400, maxHp: 400, atk: 50, baseAtk: 50, statuses: {} });
   const spieler = (username, h) => ({
     username, socketId: null, hand: [...h], heroes: helden.map(held), heroesActedThisTurn: [],
-    abilityZones: [dm3 ? [['Destruction Magic', 'Destruction Magic', 'Destruction Magic'], [], []] : [['Fighting'], [], []], [['Summoning Magic'], ['Summoning Magic'], ['Summoning Magic']], [['Fighting'], [], []]],
+    abilityZones: zonen || [dm3 ? [['Destruction Magic', 'Destruction Magic', 'Destruction Magic'], [], []] : [['Fighting'], [], []], [['Summoning Magic'], ['Summoning Magic'], ['Summoning Magic']], [['Fighting'], [], []]],
     supportZones: [leer(), leer(), leer()], surpriseZones: [[], [], []], mainDeck: ['Quick Attack', 'Quick Attack'], discardPile: [], deletedPile: [], potionDeck: [], gold: 10,
   });
-  const gs = { turn: 3, activePlayer: 0, currentPhase: 3, log: [], hoptUsed: {}, players: [spieler('A', hand), spieler('B', [])], areaZones: [] };
+  const gs = { turn: 3, activePlayer: 0, currentPhase: phase, log: [], hoptUsed: {}, players: [spieler('A', hand), spieler('B', [])], areaZones: [] };
   const room = { id: 'zt', players: [{ username: 'A', socketId: null }, { username: 'B', socketId: null }], spectators: [], gameState: gs, status: 'playing', type: 'unranked' };
   const io = { to: () => ({ emit() {} }), emit() {} };
   const e = new GameEngine(room, io, () => {});
@@ -139,6 +141,64 @@ const folge = (t) => t.e.aktionsfolge(0).map(x => x.bezahlt);
     // Gegenprobe: dieselbe Hand beschwört normal (eine Helden-Aktion) — gesperrt bzw. besteuert.
     const monkeeErlaubt = !!t.e.validateActionPlay(0, 'Nimble Monkee', t.ps.hand.indexOf('Nimble Monkee'), 1, ['Creature'], { zoneSlot: 2 });
     out['platz_' + sperre] = { piranhas, aufBrett: t.e.cardInstances.some(i => i.name === '500 Piranhas in a Monster Suit' && i.zone === 'support'), ...nachPlace, monkeeErlaubt };
+  }
+  // ★★ Rangfolge (Spielgestalter 14.12.2026: „Inherently free tops the narrow (granted) Action, which in turn tops the normal Action."): ein von sich aus freies Spiel
+  // verbraucht keine passende enge Gewährung — in der Action Phase zahlt wie vor „Gewährungen zuerst" die Hauptaktion, in der Main Phase ist es einfach frei.
+  for (const phase of [3, 2]) {
+    const t = neu({ hand: ['Quick Attack'], phase });
+    t.e.registerAdditionalActionType('zt_angriff', { allowedCategories: ['attack'], heroRestricted: true, filter: (cd) => cd?.cardType === 'Attack' });
+    const g = t.e._trackCard('Nimble Monkee', 0, 'support', 0, 0); t.ps.supportZones[0][0] = ['Nimble Monkee'];
+    t.e.grantAdditionalAction(g, 'zt_angriff');
+    const gespielt = await H.doPlaySpell(t.room, 0, { cardName: 'Quick Attack', handIndex: 0, heroIdx: 0 });
+    await t.e._runPostChainActions();
+    out['rang_quick' + phase] = { gespielt, ladung: g.counters?.aaGrants?.zt_angriff, folge: folge(t), gehandelt: t.ps.heroesActedThisTurn };
+  }
+  for (const phase of [3, 2]) {
+    const t = neu({ hand: ['Elusive Hind'], phase });
+    t.e.registerAdditionalActionType('zt_kreatur', { allowedCategories: ['creature'], filter: (cd) => cd?.cardType === 'Creature' });
+    const g = t.e._trackCard('Nimble Monkee', 0, 'support', 2, 0); t.ps.supportZones[2][0] = ['Nimble Monkee'];
+    t.e.grantAdditionalAction(g, 'zt_kreatur');
+    const plaetze = t.e.inherentFreiPlaetze(0)['Elusive Hind'] || [];
+    // Die (alte) Wahl des Spielers wird mitgeschickt — der Server verbraucht den Geber trotzdem nicht.
+    const gespielt = await H.doPlayCreature(t.room, 0, { cardName: 'Elusive Hind', handIndex: 0, heroIdx: 1, zoneSlot: 0, additionalActionProvider: g.id });
+    await t.e._runPostChainActions();
+    out['rang_hind' + phase] = { gespielt, ladung: g.counters?.aaGrants?.zt_kreatur, folge: folge(t), gehandelt: t.ps.heroesActedThisTurn, frei10: plaetze.includes('1:0') };
+  }
+  // ★ Wolflesia (Spielgestalter 14.12.2026: „use … with this Creature"): ihre Gewährung zahlt nur Spells, die SIE wirkt — nie den normalen Guss des Helden ihrer Spalte.
+  for (const [name, phase, via] of [['wolf_heldAP', 3, false], ['wolf_heldMP', 2, false], ['wolf_viaAP', 3, true], ['wolf_viaMP', 2, true]]) {
+    const t = neu({ hand: ['Brilliant Idea'], phase, zonen: [[['Fighting'], ['Support Magic'], []], [['Summoning Magic'], [], []], [['Fighting'], [], []]] });
+    t.ps.mainDeck = ['Quick Attack', 'Nimble Monkee'];
+    const w = t.e._trackCard('Wolflesia, the Canine Flower', 0, 'support', 0, 1); t.ps.supportZones[0][1] = ['Wolflesia, the Canine Flower'];
+    w.counters.attachedHero = 'Rafflesia, the Poison Princess';
+    require(path.join(__dirname, '..', 'cards', 'effects', 'wolflesia-the-canine-flower.js')).onAttachHero(t.e, { card: w, _engine: t.e });
+    t.e.promptGeneric = async (pi, d) => (d?.type === 'cardGallery' ? { cardName: 'Nimble Monkee' } : { confirmed: true });
+    const gespielt = !!(await H.doPlaySpell(t.room, 0, { cardName: 'Brilliant Idea', handIndex: 0, heroIdx: 0, ...(via ? { viaCreatureInstId: w.id } : {}) }));
+    await t.e._runPostChainActions();
+    out[name] = { gespielt, ladung: w.counters?.aaGrants?.[`creature_spell_cast_${w.id}`], folge: folge(t), gehandelt: t.ps.heroesActedThisTurn, hand: [...t.ps.hand] };
+  }
+  // ★ Kent/Overflowing Chalice und Plant Golem (Spielgestalter 14.12.2026): keine Aktionssperre verhindert einen Place.
+  for (const sperre of ['kent', 'chalice', 'golem']) {
+    const t = neu({ hand: ['500 Piranhas in a Monster Suit', 'Nimble Monkee'] });
+    t.gs.players[1].supportZones[0][0] = ['Nimble Monkee'];
+    t.e._trackCard('Nimble Monkee', 1, 'support', 0, 0).turnPlayed = 1;
+    if (sperre === 'kent') t.ps._playerActionLockedTurn = t.gs.turn;
+    if (sperre === 'chalice') t.ps.actionLocked = true;
+    if (sperre === 'golem') { t.ps.supportZones[1][2] = ['Plant Golem']; t.e._trackCard('Plant Golem', 0, 'support', 1, 2).turnPlayed = 1; }
+    const liste = t.e.getHeroPlayableCards(0)?.own?.[1] || [];
+    const gespielt = !!(await H.doPlayCreature(t.room, 0, { cardName: '500 Piranhas in a Monster Suit', handIndex: 0, heroIdx: 1, zoneSlot: 0 }));
+    out['sperre_' + sperre] = { gespielt, liste };
+  }
+  // ★ Temple of Sacrifice (Spielgestalter 14.12.2026): im Hauptaktions-Fall heißt der Abbruchknopf der Opferwahl „No Sacrifice" (er spielt mit der Hauptaktion);
+  // in der Main Phase bricht er wirklich ab und bleibt „Cancel" (Standard).
+  for (const fall of ['haupt', 'main']) {
+    const t = neu({ hand: ['Temple of Sacrifice'], phase: fall === 'haupt' ? 3 : 2, zonen: [[['Summoning Magic'], [], []], [['Summoning Magic'], [], []], [[], [], []]] });
+    t.ps.supportZones[1][0] = ['Nimble Monkee']; t.e._trackCard('Nimble Monkee', 0, 'support', 1, 0).turnPlayed = 1;
+    t.e._isSelfPlay = false; t.e._cpuPlayerIdx = -1;   // ein Mensch sieht die Opferwahl (die CPU fragt vorher Ja/Nein)
+    let knopf;
+    t.e._promptEffectTargetKern = async (pi, valid, cfg) => { knopf = cfg?.cancelLabel ?? null; return null; };
+    await H.doPlaySpell(t.room, 0, { cardName: 'Temple of Sacrifice', handIndex: 0, heroIdx: 0 });
+    await t.e._runPostChainActions();
+    out['temple_' + fall] = { knopf, folge: folge(t), imSpiel: t.e.cardInstances.some(i => i.name === 'Temple of Sacrifice' && i.zone === 'area') };
   }
   log('ERGEBNIS ' + JSON.stringify(out));
   process.exit(0);
