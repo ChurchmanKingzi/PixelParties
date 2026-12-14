@@ -134,6 +134,7 @@ Auf jedem Pfad, wenn die Szene läuft:
 - Reihenfolge im Register (kanonisch): Abernathy (Cas, "Present and accounted for" in Sendestimme, dann leise "…here."), Al-Sayed (Noor, "Present" auf die halbe Sekunde), Bell, Blackwood, Fullington, Hale, Halvorsen (Baylee, antwortet eine Zeile zu spät und dann laut noch einmal), Helical …, Vance.
 - Bei „Hale“ hält ihr Bleistift einen Fingerbreit über dem Papier an; „Hale, V.“; Viktor sitzt in der hintersten Ecke, sie sieht als Einzige bei ihm nicht auf und liest den nächsten Namen zu schnell. Nach der Stunde ist Viktors Platz leer, niemand hat ihn gehen sehen.
 - Vortragszitate: "Flavor text is evidence. Weigh it like evidence. The Founder's tales are evidence too. Of what the Founder believes." · "The surface mosaics are decorative. Probably. That's the published view, and it's the one in the exam." · "The island keeps its own counsel. So should a good historian, until she has two sources." Folie: Mosaik vom Ruinenfeld, eine Figur mit breitem Hut und Stab. Trixies Käfer entkommt, Hedda fragt nach dem Fisch.
+- Die Vorlesung ab 09:12 steht seit 14.12.2026 in `lore1_frame` (Karte `lore1_frame`: drei Ebenen, Pixel Planet, Monia); die hier genannten Vortragszitate und Folie kommen dort vor.
 - Setzt `umb_lore_attended`, `umb_rollcall_done`; Ende 10:31 am Quad.
 
 Je nach Wahl:

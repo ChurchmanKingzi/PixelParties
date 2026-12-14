@@ -110,7 +110,7 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · GD · commons B2 · Deck „Elven Vanguard (Elven)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (46)
+### Auftritte in erzählten Szenen (47)
 
 - Tag 1 08:00 · `meet_hedda` (character/optional, 67 Zeilen) — Auf dem schmalen Steuerbord-Seitendeck versperrt eine winzige Grünhaarige mit Blumenkranz, Megafon und Lavendeltopf Rowan den Weg und hält ihm ihre Petition hi…
 - Tag 1 11:00 · `row_b2` (character/optional, 43 Zeilen) — Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Prote…
@@ -138,7 +138,7 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 - Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
 - Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
 - Tag 21–22 09:00 · `cupwk_row` (side/optional, 5 Zeilen) — Am Sonntag nach dem Cup liegt Gebäck „FOR MISS KABOOM“ auf Inyas Stufe; Hedda und Tobias fühlen sich belogen, Nathan zählt ihre Ranked-Niederlagen. Rowan bezie…
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `ferry_docks`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_commons_talks`, `rl_teammates`, `bf_wood`, `bf_crowd`, `bf_song`, `bf_shell`, `bf_round`, `freya_night`, `freya_open`, `trixie_cake`, `ff_swim`, `lilia_recruit`
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `ferry_docks`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_commons_talks`, `rl_teammates`, `lore1_frame`, `bf_wood`, `bf_crowd`, `bf_song`, `bf_shell`, `bf_round`, `freya_night`, `freya_open`, `trixie_cake`, `ff_swim`, `lilia_recruit`
 
 ### Kennenlernen (`met_hedda`)
 

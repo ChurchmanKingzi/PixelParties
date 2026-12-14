@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 456 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 71 · side/skippable 49 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 33
+Karten: 457 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 71 · side/skippable 49 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -315,6 +315,9 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 09:00 [Zu spät zur ersten Lore-Stunde](scenes/a1/d03/umb_lore_late.md) `main` `branch` — Hat Rowan die Glocke verpasst, merkt er zwischen 09:00 und 10:00, dass Lore schon läuft. Er geht trotzdem hinauf (dann `umb_rollcall` in der Fassung „zu spät“) oder lässt es.
 - 09:00 [Namensaufruf bei Professor Ashdown](scenes/a1/d03/umb_rollcall.md) `main` `skippable` — Erste Lore-Stunde: Professor Ashdown ruft die Namen auf Papier auf. Bei „Hale“ stockt ihr Bleistift einen Atemzug lang, „Hale, V.“, und aus der hintersten Ecke antwortet Viktor „Present“, ohne dass sie aufsieht. Rowan beobachtet sie, beobachtet Viktor oder schreibt mit; danach ein guter Vortrag über tote Könige, Flavor text als Beweismittel und eine Folie vom Ruinenfeld. Wer zu spät kommt, sitzt allein mit Viktor in der letzten Reihe.
+**Lore & History**
+
+- 09:12 [Lore & History, Stunde 1 – Spiel, Liga, Academy, Pixel Planet](scenes/a1/d03/lore1_frame.md) `spine` `skippable` — Nach dem Namensaufruf erklärt Professor Ashdown, dass das Modul die Geschichte des Spiels auf drei Ebenen erzählt: das Spiel selbst, das organisierte Spiel (Turniere, Pro League, Academy) und die Spielwelt Pixel Planet mit ihren Helden. Ebene 3 steht laut ihr auf Wunsch von Mr. Kaboom im Lehrplan, sie trägt sie sachlich und ohne Begeisterung vor. Rowan darf nach Ebene 2 eine Frage stellen (Warum die Insel? Prüft Mr. Kaboom den Lehrplan?) oder schweigen. Die Stunde endet mit dem Namen Monia; die eigentliche Monia-Geschichte (Visual Novel) folgt später.
 **Mittag**
 
 - 11:00 [Mittagessen in der Mess (Mittwoch)](scenes/a1/d03/lunch_3.md) `frame` `mandatory` — Das Mittagessen an Tag 3 spielt in der Mess („The Mess“, Ort `cafeteria`) zwischen Lore & History und Table Practicum. Rowan sieht die Tafel (Fish Pie, Lentil Stew, Chef's Gamble), denkt an Ashdowns Namensaufruf zurück und stellt fest, dass überall Fionas schwarz umrandete Einladung zum Bonfire Pit kursiert. Dann wählt er einen von vier Plätzen; die Tischszenen stehen auf der Karte `lunch_3_tables`.

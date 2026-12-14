@@ -96,6 +96,7 @@ Das Frühstück der Commons ist bei **Mama Odalys** (Bungalow 1, „Mama's“); 
 * **Stand:** Für Tag 3 bis 5 sind die Stunden **Stubs** (kurze Szenen mit einer Wahl, Platz für die echte Stunde), bis sie der Reihe nach entworfen
   werden (eine zur Zeit, mit Mechanik). Schon geschriebene Stunden bleiben und werden nur eingehängt: Lore & History (Tag 3: `umb_rollcall`),
   Card Design Basics (Tag 5: `umb_design_class`).
+* **Lore & History, Stunde 1 (Tag 3):** Plan und Regeln stehen in `README.md` („Unterricht, Lore & History“). Rahmen: `umb_rollcall` (Namensaufruf) → Ashdowns Einführung (Spiel, Liga, Academy) → die Monia-Geschichte als Visual Novel (Teil 2, folgt) → Glocke 10:30.
 * **Stundenplan Woche 1** (Bibel `curriculum.TIMETABLE`):
 
 | Tag | Unterricht 1 (09:00) | Unterricht 2 (12:30) |

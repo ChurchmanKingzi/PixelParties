@@ -615,9 +615,9 @@
   "chuck_5": {
    "who": "chuck",
    "cat": "trait",
-   "text": "He changed his name from Kowalczyk; he says 'Kaboom' was the sound the idea made.",
+   "text": "He changed his name long ago; he says 'Kaboom' was the sound the idea made.",
    "deep": false,
-   "how": "Ask about the name after earning a little trust, or read the plaque in the card archive.",
+   "how": "Ask about the name after earning a little trust. NEVER the old name (it is Inya's cover; see CANON.chuck and OPEN.md O-192).",
    "sources": []
   },
   "chuck_6": {
@@ -642,7 +642,7 @@
   "chuck_7": {
    "who": "chuck",
    "cat": "trait",
-   "text": "There is a Hero card called 'Chuck, the Crazy Veteran' and he is embarrassed by it: marketing printed it while he was at sea.",
+   "text": "There is a Hero card called 'Chuck, the Crazy Veteran' and he is embarrassed by it: marketing printed it while he was at sea, without asking him. Ever since, every new card has to be approved by him personally and fitted to the world.",
    "deep": false,
    "how": "Show him the card or get it mentioned in class.",
    "sources": []
@@ -661,6 +661,14 @@
    "text": "He buys up Umbra Rares wherever they surface and has never said why.",
    "deep": false,
    "how": "Ask a collector where the Umbras went; or notice the registered parcels that come to his workshop.",
+   "sources": []
+  },
+  "chuck_10": {
+   "who": "chuck",
+   "cat": "trait",
+   "text": "He guards his world like a homeland: no card is printed that he has not read, and he sends back any card that does not fit Pixel Planet (names, places, habits of its peoples) with notes in the margin.",
+   "deep": false,
+   "how": "Card Design Basics, the Design Contest briefing, or anyone who has had a card sent back.",
    "sources": []
   },
   "chuck_like_1": {
@@ -827,7 +835,7 @@
   "chuck_secret": {
    "who": "chuck",
    "cat": "secret",
-   "text": "What he knows, exactly (canon v2). At 24 Charles Kowalczyk was the only survivor of the trawler Agnieszka, lost on the north shore (he built a cairn there for his drowned crewmates). Wandering the lava tubes for a way out, he came into the Vault while the portal stood open, and fell through into the other world. He lived there for YEARS: everything he later put on cards he saw, fought beside or ran from. The journey with Tarleinn the Traveler that he tells in class 'as if he had been there' is a true story. He came back through a later opening, half wild, bearded, with a sack of notebooks, and the boy Silas Grieve took him off the north shore rocks; Silas's keeper's log records the date. Pixel Parties is those notebooks.\nHe built the Academy on this island ON PURPOSE, next to the portal, because he wanted his best students to have the chance to see that world, and he founded Umbra House for the best of the best. In the early years he sent strictly secret expeditions through at openings; only a handful of people knew. Nine years ago the last one, led by Aleksander Hale with eight Umbra students, was stranded when the portal closed far earlier than Imogen Ashdown had computed; it has not opened since. He has carried that ever since. He had meant to give every student who had seen the other world one Umbra Rare as a companion, so that all those dangerous cards would end up in safe hands; instead his agents buy Umbra Rares all over the world and he locks them away (the stadium explosion years ago was the Umbra Rare of Bomb Berserker Bartas; he knows exactly what happened). Madame Oru keeps the portal with his blessing; together they keep the ruins fenced.\nThis spring the mosaics began to warm. He is having Umbra House renovated and is personally inviting students with the strongest bond to the game (Lilia, Kenji, Bex, Wren, others) to become Umbras, because he means to lead an expedition himself at the next opening and bring the nine home. He guards 'his world' jealously: every card that passes the design process is reworked by him so that it fits the other world and belongs there.\nHe is Inya's grandfather; she knows nothing of any of this. After the bang he is among the first to sense that something is wrong with {H}, and he is frightened in a way nobody has seen.",
+   "text": "What he knows, exactly (canon v2). At 24 Charles Bell was the only survivor of the trawler Agnieszka, lost on the north shore (he built a cairn there for his drowned crewmates). Wandering the lava tubes for a way out, he came into the Vault while the portal stood open, and fell through into the other world. He lived there for YEARS: everything he later put on cards he saw, fought beside or ran from. The journey with Tarleinn the Traveler that he tells in class 'as if he had been there' is a true story. He came back through a later opening, half wild, bearded, with a sack of notebooks, and the boy Silas Grieve took him off the north shore rocks; Silas's keeper's log records the date. Pixel Parties is those notebooks.\nHe built the Academy on this island ON PURPOSE, next to the portal, because he wanted his best students to have the chance to see that world, and he founded Umbra House for the best of the best. In the early years he sent strictly secret expeditions through at openings; only a handful of people knew. Nine years ago the last one, led by Aleksander Hale with eight Umbra students, was stranded when the portal closed far earlier than Imogen Ashdown had computed; it has not opened since. He has carried that ever since. He had meant to give every student who had seen the other world one Umbra Rare as a companion, so that all those dangerous cards would end up in safe hands; instead his agents buy Umbra Rares all over the world and he locks them away (the stadium explosion years ago was the Umbra Rare of Bomb Berserker Bartas; he knows exactly what happened). Madame Oru keeps the portal with his blessing; together they keep the ruins fenced.\nThis spring the mosaics began to warm. He is having Umbra House renovated and is personally inviting students with the strongest bond to the game (Lilia, Kenji, Bex, Wren, others) to become Umbras, because he means to lead an expedition himself at the next opening and bring the nine home. He guards 'his world' jealously: every card that passes the design process is reworked by him so that it fits the other world and belongs there.\nHe is Inya's grandfather; she knows nothing of any of this. After the bang he is among the first to sense that something is wrong with {H}, and he is frightened in a way nobody has seen.\nCards (designer, 14.12.2026): 'Chuck, the Crazy Veteran' came about WITHOUT him: marketing printed a Hero after him while he was at sea. That PR stunt is one reason he now watches his world so closely: EVERY new card must be approved by him personally and 'fitted to the world', because the game really does show a world he lived in for years. The Ascended form 'Chuck, the Storyteller' and the Hero 'Card Game Player Inya' he made himself, years later, FOR Inya (the second at her fourteenth year, printed the next).\nName (designer, 14.12.2026): his birth name was BELL, not Kowalczyk. Inya, who is on the island undercover, chose her grandfather's 'real' name on purpose when she enrolled as 'Inya Bell'. The old name is NEVER mentioned in Act 1 before the roster (Day 19), in lessons least of all.",
    "deep": true,
    "how": "",
    "sources": []
@@ -21661,7 +21669,7 @@
   "silas_secret": {
    "who": "silas",
    "cat": "secret",
-   "text": "What he knows, exactly (canon v2). Silas was a boy of thirteen, working his father's boat off the north shore, when they saw a wild, bearded man waving a shirt on the rocks: Charles Kowalczyk, missing for years after the Agnieszka went down, come back from somewhere with a sack of notebooks. The keeper's log (the Grieves have kept the light for four generations) records the day. Silas has been Chuck's friend and keeper of confidences ever since. He knows about the portal, the expeditions and the nine who did not come back; he rowed the families' letters to the ferry for years. He keeps every key on campus, including those of Umbra House, and is now overseeing its renovation. He knows Madame Oru is the keeper and gives her a wide, respectful berth. He will not go near the north ridge after dark when the stones are warm. After the bang the gulls leave the Commons roofs, and he goes to Chuck that morning and says: 'Something's come down that isn't ours, Charlie.'",
+   "text": "What he knows, exactly (canon v2). Silas was a boy of thirteen, working his father's boat off the north shore, when they saw a wild, bearded man waving a shirt on the rocks: Charles Bell, missing for years after the Agnieszka went down, come back from somewhere with a sack of notebooks. The keeper's log (the Grieves have kept the light for four generations) records the day. Silas has been Chuck's friend and keeper of confidences ever since. He knows about the portal, the expeditions and the nine who did not come back; he rowed the families' letters to the ferry for years. He keeps every key on campus, including those of Umbra House, and is now overseeing its renovation. He knows Madame Oru is the keeper and gives her a wide, respectful berth. He will not go near the north ridge after dark when the stones are warm. After the bang the gulls leave the Commons roofs, and he goes to Chuck that morning and says: 'Something's come down that isn't ours, Charlie.'",
    "deep": true,
    "how": "",
    "sources": []
@@ -112603,7 +112611,7 @@
   "tamsin_x_last_game": {
    "who": "tamsin",
    "cat": "history",
-   "text": "Tamsin played her last game on a ship's deck sixty years ago and won a ring off her opponent's little finger.",
+   "text": "Tamsin has never played the game, which is younger than her knees; her last hand of ordinary cards was on a ship's deck sixty years ago, when she won a ring off her opponent's little finger.",
    "deep": false,
    "how": "",
    "sources": [

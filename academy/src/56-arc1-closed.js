@@ -178,19 +178,8 @@ scene("umb_rollcall", {
 
     // ── die Stunde ──
     { label: "lecture" },
-    TO(HM("09:12")),
-    N("The lights go down for the slides. It's a good lecture; you notice that about halfway through, which is how you notice a good lecture."),
-    N("A dead king, buried with his deck, whom she makes sound like a man you could have had a drink with. A war that started over a fishing right, which gets twenty minutes, until Hedda puts up her hand and asks about the fish."),
-    N("An old card from the very first set, with no art at all: a frame, a name, and nothing where the picture ought to be. \"Somebody meant to paint it later,\" says Professor Ashdown. \"Or never. History is mostly people meaning to do things later.\""),
-    SAY("ashdown", "\"Flavor text is evidence. Weigh it like evidence. The Founder's tales are evidence too.\" A dry pause. \"Of what the Founder believes.\""),
-    WH(MT("trixie"), N("Somewhere in the third row a beetle gets loose from a jam jar. Trixie is moved to an aisle seat, very nicely, for everybody's sake.")),
-    N("Then a slide of the ruins field in the island's interior: tiles under grass, a stone avenue, a broken mosaic of somebody in a broad hat walking somewhere with a staff."),
-    SAY("ashdown", "\"The surface mosaics are decorative. Probably.\" She lets the slide stay up a moment longer than it needs to. \"That's the published view, and it's the one in the exam.\""),
-    WH(F("umb_rc_notes"), N("You write it down word for word, including the 'probably', and put a small box round the 'probably'. Down at the front, as she clicks to the next slide, Professor Ashdown's glance passes over the one moving pencil in a hall full of phones.")),
-    WH(F("umb_rc_notes"), TELL("ashdown", "rowan_x_handwritten_notes")),
-    WH(F("umb_rc_ashdown"), N("Twice during the hour she looks up at the back row. Both times, it is when the boy in the corner is looking down.")),
-    WH(F("umb_rc_ashdown"), LEARN("ashdown_8")),
-    N("She ends on the island itself: \"The island keeps its own counsel. So should a good historian, until she has two sources.\" Two rows in front of you, somebody writes that down twice."),
+    // Ab 09:12: der Rahmen der Stunde (Spiel, Liga, Academy, Pixel Planet) und die Monia-Geschichte stehen in 56a-lore-class.js
+    { scene: "lore1_frame" },
     TO(HM("10:30")),
     N("The bell. The lights come up. Thirty-eight people discover they have legs."),
     WH(OR(F("umb_rc_viktor"), F("umb_lore_late")), N("The corner seat at the back is empty. You didn't see him go. Nobody did; that seems to be the idea.")),
