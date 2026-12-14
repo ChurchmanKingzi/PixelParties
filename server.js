@@ -12410,6 +12410,8 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       const placeResult = room.engine.summonCreature(cardName, heroOwner, heroIdx, zoneSlot,
         charmedOwner != null ? { controller: pi } : {});
       if (!placeResult) {
+        // Tribut-Stempel dieser Beschwörung verwerfen — sie findet nicht statt (sonst läge er bis zur nächsten gleichnamigen Beschwörung).
+        room.engine.takeTributeSummonExtras(cardName, pi);
         // Place fizzled (full zone, etc.) — refund Hero pre-action cost.
         await room.engine.refundHeroActionCost(pi, heroIdx);
         _heroCostFinalized = true;

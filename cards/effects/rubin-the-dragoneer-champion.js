@@ -29,12 +29,18 @@
 //  ── Der Zauber ──────────────────────────────────────────────────
 //  ALS RULING 8.8.: alle Anforderungen gelten ganz normal — Level,
 //  Schule, Wisdom-Kosten, Karten-eigene Spielbedingungen, Helden-
-//  Beschränkungen. EINZIGE Ausnahme: es kostet keine Aktion. Deshalb
-//  wird hier NICHT der rohe Sub-Cast von Timeless King Zi benutzt (der
-//  umgeht die Levelprüfung, weil SEIN Text „regardless of its level"
-//  sagt), sondern der reguläre Weg von `learning.js` — mit
-//  Reaktionsfenster, Wisdom-Zahlung und Helden-Bindung, aber ohne
-//  jede Aktions-Buchhaltung.
+//  Beschränkungen. EINZIGE Ausnahme: es kostet keine Aktion. Seit dem
+//  14.12.2026 laufen Auswahl und Guss über die gemeinsamen Wege der
+//  Engine (`kannSofortWirken` für die Spielvoraussetzungen inkl. Einmal
+//  pro Spiel/Divine Gift, `_castSpellImmediately` für Kette, Auflösung,
+//  Einmal-Stempel, Zählung und Wisdom) — siehe `performSpell`.
+//
+//  Auslöser-Fix 14.12.2026: Der Tribut-Stempel war ein EINZELNER Merker,
+//  den jede Beschwörung einlöste. Starb das Opfer und setzte sich dabei
+//  Green Dragoneer aus der Hand aufs Feld, fraß dessen Beschwörung den
+//  Stempel der Opfer-Beschwörung (Black-Thorn Dragon) — Rubin schwieg.
+//  Die Engine führt die Stempel jetzt je Beschwörung
+//  (`takeTributeSummonExtras`).
 //
 //  ── „during either player's turn" ───────────────────────────────
 //  ALS RULING 8.8.: ausdrücklich so gewollt, als künftiger Designraum.
@@ -58,9 +64,17 @@ function isDestructionSpell(cd) {
 }
 
 /**
- * Handindizes, die Rubin JETZT wirklich wirken dürfte. Bewusst dieselbe
- * Prüfkette wie `learning.js` — das ist die kanonische Antwort auf
- * „darf dieser Held diesen Zauber aus der Hand spielen?".
+ * Handindizes, die Rubin JETZT wirklich wirken dürfte.
+ *
+ * ★ Fix 14.12.2026 (Spielgestalter: „Rubin kann ein zweites Divine Gift
+ * wirken"): bis hierhin prüfte Rubin eine eigene, unvollständige Liste
+ * (Stufe, Wisdom, Heldenbeschränkung, `spellPlayCondition`) — Einmal pro
+ * Spiel (Divine Gift), Namenssperren (Divine Gift of Creation), Eraser
+ * Beam, Thalia, Friendship, Nulled/Silenced, Duignos Zusatzaktions-Sperre
+ * u. a. fehlten. Jetzt fragt er die EINE Stelle der Engine
+ * (`kannSofortWirken`: alle Tore von `validateActionPlay` außer Hand,
+ * Stufe und Wisdom); Stufe und Wisdom prüft er wie bisher selbst, weil
+ * sein Text keine Ausnahme davon macht.
  */
 function eligibleHandIndices(engine, pi, heroIdx, feld = pi, vorrat = false) {
   const gs = engine.gs;
@@ -70,10 +84,6 @@ function eligibleHandIndices(engine, pi, heroIdx, feld = pi, vorrat = false) {
   if (vorrat && !engine.isCreationZoneUsable(pi)) return [];
   const liste = vorrat ? (ps.creationZone || []) : (ps.hand || []);
   const cardDB = engine._getCardDB();
-  // Als Vorgabe 29.9.: `feld` = Brettseite eines geliehenen Rubin — Stufe,
-  // Wisdom und Heldensperren am Helden, Hand beim Kontrolleur `pi`.
-  const hero = gs.players[feld]?.heroes?.[heroIdx];
-  const heroScript = hero?.name ? loadCardEffect(hero.name) : null;
   // Der gewählte Zauber verlässt die Hand, BEVOR seine Wisdom-Kosten
   // bezahlt werden — er kann seinen eigenen Abwurf also nicht finanzieren.
   const wisdomPool = Math.max(0, (ps.hand || []).length - (vorrat ? 0 : 1));
@@ -90,22 +100,17 @@ function eligibleHandIndices(engine, pi, heroIdx, feld = pi, vorrat = false) {
         const script = loadCardEffect(name);
         ok = true;
         if (script?.isReaction || script?.isSurprise || script?.neverPlayable) ok = false;
+        if (ok && (cd.subtype || '').toLowerCase().split('/').some(t => t.trim() === 'surprise')) ok = false;
         if (ok && engine.areaKarteGesperrt(cd, pi, { kapazitaet: true })) ok = false;   // Als Ruling (Al 27.10.): Reality Crack („cannot play another Area") / Shipwrecked — eine Area ist als Zusatzaktion nicht waehlbar; Als Fix (Al 27.10.): auch ohne Platz in der Area Zone (Limit 1, Spatial Crevice 3 VERSCHIEDENE) bzw. als Dublette nicht
+        // Als Vorgabe 29.9.: `feld` = Brettseite eines geliehenen Rubin — Stufe,
+        // Wisdom und Heldensperren am Helden, Hand beim Kontrolleur `pi`.
         if (ok && !engine.heroMeetsLevelReq(feld, heroIdx, cd, feld !== pi ? { levelSourcePi: pi } : {})) ok = false;
         if (ok) {
           const wisdomCost = engine.getWisdomDiscardCost(feld, heroIdx, cd);
-          if (wisdomCost > 0 && wisdomPool < wisdomCost) ok = false;
+          if (wisdomCost > 0 && wisdomPool < wisdomCost && !engine.discardCostWaived(pi)) ok = false;
         }
-        if (ok && heroScript?.canPlayCard
-            && !engine.isHeroPassiveDormant(feld, heroIdx)   // W8: Heldenbeschränkung ruht bei Frost/Betäubung/Negation
-            && !heroScript.canPlayCard(gs, feld, heroIdx, cd, engine)) ok = false;
-        if (ok && typeof script?.spellPlayCondition === 'function') {
-          try { if (!script.spellPlayCondition(gs, pi)) ok = false; }
-          catch (err) {
-            console.error(`[${CARD_NAME}] spellPlayCondition ${name}:`, err.message);
-            ok = false;
-          }
-        }
+        // Alle übrigen Spielvoraussetzungen (s. o.) — „as an additional Action", „during either player's turn".
+        if (ok && !engine.kannSofortWirken(pi, heroIdx, name, feld, { alsZusatzaktion: true, zugUnabhaengig: true })) ok = false;
       }
       cache.set(name, ok);
     }
@@ -115,16 +120,22 @@ function eligibleHandIndices(engine, pi, heroIdx, feld = pi, vorrat = false) {
 }
 
 /**
- * Den gewählten Zauber wirken — Vorlage `castLearningSpell` aus
- * learning.js, ohne jede Aktions-Buchhaltung (Rubins Zusatz-Aktion
- * verbraucht keine Aktion, also wird auch keine gezählt).
+ * Den gewählten Zauber wirken.
+ *
+ * ★ Fix 14.12.2026: über den gemeinsamen Zusatzaktions-Guss der Engine
+ * (`_castSpellImmediately`, derselbe Weg wie Coffee, Junshi, Yukana …)
+ * statt eines eigenen Nachbaus. Der eigene Weg vergaß die Einmal-Limits
+ * (Divine Gift blieb „unbenutzt", ein zweites ließ sich spielen), Thalia,
+ * die Spell-Zählung (`spellsPlayedThisTurn`), die Aktionsmeldung „as an
+ * additional Action", Aktivierungskosten (Eraser Beam) und Atta. Mit
+ * `pruefen` prüft die Engine im Moment des Wirkens noch einmal alle Tore
+ * (`kannSofortWirken`, zugunabhängig) — scheitert eines, fizzelt der Guss.
+ * Die Kosten: keine Aktion, Wisdom ganz normal (nach der Auflösung).
  */
 async function performSpell(engine, pi, heroIdx, cardName, feld = pi, ausVorrat = false) {
   const gs = engine.gs;
   const ps = gs.players[pi];
-  const cardDB = engine._getCardDB();
-  const cd = cardDB[cardName];
-  if (!cd) return false;
+  if (!engine._getCardDB()[cardName]) return false;
 
   const hero = gs.players[feld]?.heroes?.[heroIdx];   // Als Vorgabe 29.9.: Brettseite
   if (!hero?.name || hero.hp <= 0) return false;
@@ -137,122 +148,27 @@ async function performSpell(engine, pi, heroIdx, cardName, feld = pi, ausVorrat 
   }
   const zurueckInDenVorrat = () => { if (vorratHandel) vorratHandel.zurueck(); };
 
-  const findInHand = () => (ps.hand || []).indexOf(cardName);
-  if (findInHand() < 0) { zurueckInDenVorrat(); return false; }
-
-  // Die getrackte Handinstanz an Rubin binden — Zauber, die
-  // `ctx.cardHeroIdx` lesen (Burning Finger & Co.), fizzeln sonst still.
-  let handInst = null;
-  for (let i = engine.cardInstances.length - 1; i >= 0; i--) {
-    const c = engine.cardInstances[i];
-    if (c.zone === 'hand' && c.owner === pi && c.name === cardName) { handInst = c; break; }
-  }
-  // Als Fix (Al 27.10.): fehlt die getrackte Hand-Instanz, ein Ersatz anlegen (sonst `_onlyCard: null` → onPlay JEDER Hand-Karte feuert ungefiltert, s. learning.js).
-  if (!handInst) handInst = engine._trackCard(cardName, pi, 'hand', heroIdx, -1);
-  if (handInst) handInst.heroIdx = heroIdx;
-  // Als Vorgabe 29.9.: geliehener Wirker — Instanz traegt die Brettseite
-  // (wie `doPlaySpell` mit `charmedOwner`).
-  if (handInst) { if (feld !== pi) handInst.heroOwner = feld; else delete handInst.heroOwner; }
-
-  const wisdomCost = engine.getWisdomDiscardCost(feld, heroIdx, cd);
-  const payWisdom = async () => {
-    if (wisdomCost <= 0) return;
-    await engine.actionPromptForceDiscard(pi, wisdomCost, {
-      title: 'Wisdom Cost', source: 'Wisdom', selfInflicted: true,
-    });
-  };
+  const poolIndex = ausVorrat ? (ps.hand || []).lastIndexOf(cardName) : (ps.hand || []).indexOf(cardName);
+  if (poolIndex < 0) { zurueckInDenVorrat(); return false; }
 
   engine.log('rubin_perform', { player: ps.username, hero: hero.name, spell: cardName });
 
-  // Reaktionsfenster, solange der Zauber noch in der Hand liegt
-  // (Anti Magic Shield, The Master's Plan, …) — wie beim normalen Cast.
-  const chainResult = await engine.executeCardWithChain({
-    cardName, owner: pi, heroIdx, cardType: cd.cardType, goldCost: 0,
-    casterOwner: feld,   // Als Vorgabe 29.9.: Wirker-Seite fuer die Handlungspruefung
+  const res = await engine._castSpellImmediately(pi, heroIdx, cardName, {
+    fromZone: 'hand', pool: ps.hand, poolIndex, by: CARD_NAME,
+    alsZusatzaktion: true,
+    pruefen: true, pruefenZusatz: true, pruefenZugUnabhaengig: true,
+    ...(feld !== pi ? { heroOwner: feld } : {}),   // Als Vorgabe 29.9.: geliehener Wirker
   });
 
-  // ★ v1328: gefizzelt (Wirker waehrend der Kette handlungsunfaehig) —
-  // derselbe Ausgang wie eine Negation; die Logzeile schreibt die Engine.
-  if (chainResult.negated || chainResult.fizzled) {
-    const i = findInHand();
-    if (i >= 0) engine.takeFromPileSync(ps, 'hand', i);
-    engine.legeInStapel(engine.handKartenBesitzerPs(ps, cardName), 'discard', cardName);   // W3/W5a: Stapel des permanenten Besitzers
-    if (handInst) engine._untrackCard(handInst.id);
-    // v1323: negierte Aktivierung → keine Wisdom-Kosten.
-    if (chainResult.negated) engine.log('rubin_spell_negated', { player: ps.username, spell: cardName });
-    engine.sync();
-    return true;
-  }
-
-  gs._immediateActionContext = true;
-  gs._spellResolutionDepth = (gs._spellResolutionDepth || 0) + 1;
-  const _cancelVorher = gs._spellCancelled;
-  gs._spellCancelled = false;   // W13 (Q129): eigener Abbruchmerker für diesen Zusatz-Guss
-  // ★ v1476: eigenes Schadensprotokoll fuer den Nachguss (wie v1469 in
-  // `_castSpellImmediately`) — sonst saehe `afterSpellResolved` auch die
-  // Ziele des aeusseren Zaubers (Bartas' „exactly 1 target“) und umgekehrt.
-  const _aeussererLog = gs._spellDamageLog;
-  gs._spellDamageLog = [];
-  // Als Vorgabe 29.9.: Wirker-Seite fuer Stufenabfragen (wie doPlaySpell).
-  const _wirkerVorher = gs._wirkerSeite;
-  gs._wirkerSeite = { pi, heroIdx, heroOwner: feld };
-
-  try {
-    // v1323: waehrend des Zusatz-Gusses zaehlt diese Karte nicht zur Hand
-    // (`handSizeWithoutResolving` — Supply Chain & Co.).
-    await require('./_hand-resolve').mitZusatzAufloesung(gs.players[pi], cardName, () => engine.runHooks('onPlay', {
-      _onlyCard: handInst, playedCard: handInst,
-      cardName, zone: 'hand', heroIdx,
-      _skipReactionCheck: true,
-    }));
-
-    if (!gs._spellNegatedByEffect && !gs._spellCancelled) {   // W13 (Q129): ein abgebrochener Guss löst nichts aus
-      const uniqueTargets = [];
-      const seenIds = new Set();
-      for (const t of (gs._spellDamageLog || [])) {
-        if (t && !seenIds.has(t.id)) { seenIds.add(t.id); uniqueTargets.push(t); }
-      }
-      await engine.runHooks('afterSpellResolved', {
-        spellName: cardName, spellCardData: cd,
-        heroIdx, casterIdx: pi, heroOwner: feld, damageTargets: uniqueTargets,
-        isSecondCast: false, _skipReactionCheck: true,
-      });
-    }
-  } catch (err) {
-    console.error(`[${CARD_NAME}] Zauber-Auflösung fehlgeschlagen:`, err?.message || err);
-  } finally {
-    if (_wirkerVorher === undefined) delete gs._wirkerSeite; else gs._wirkerSeite = _wirkerVorher;
-    gs._spellResolutionDepth = Math.max(0, (gs._spellResolutionDepth || 1) - 1);
-    delete gs._immediateActionContext;
-    // v1476: aeusseres Protokoll zurueck (auch bei Fehler/Abbruch).
-    if (_aeussererLog === undefined) delete gs._spellDamageLog;
-    else gs._spellDamageLog = _aeussererLog;
-  }
-
-  // Areas / Attachments legen sich selbst aufs Brett — dann bleibt die
-  // Instanz dort und darf nicht zusätzlich abgelegt werden.
-  const placedOnBoard = !!gs._spellPlacedOnBoard;
-  delete gs._spellPlacedOnBoard;
-
-  // ★ Welle 13 (Al, Q129 – allgemeine Regel für „automatische" Zusatzaktionen): Abbruch in der Zielwahl des Zaubers → die Karte wird gar nicht erst
+  // ★ Welle 13 (Al, Q129 – allgemeine Regel für „automatische" Zusatzaktionen): Abbruch in der Zielwahl des Zaubers (oder Fizzle der Prüfung) → die Karte wird gar nicht erst
   // konsumiert (bleibt auf der Hand), der Einmal-pro-Zug-Stempel wird frei, keine Wisdom-Kosten.
-  const abgebrochen = !!gs._spellCancelled && !gs._spellNegatedByEffect;
-  gs._spellCancelled = _cancelVorher;
-  if (abgebrochen && !placedOnBoard) {
+  if (!res || res.cancelled) {
     heldenSperreFreigeben(gs, 'rubin-dragoneer', pi);
     engine.log('rubin_perform_cancelled', { player: ps.username, spell: cardName });
     zurueckInDenVorrat();
     engine.sync();
-    return true;
+    return false;
   }
-
-  const i = findInHand();
-  if (i >= 0) engine.takeFromPileSync(ps, 'hand', i);
-  if (!placedOnBoard) {
-    engine.legeInStapel(engine.handKartenBesitzerPs(ps, cardName), 'discard', cardName);   // W3/W5a: Stapel des permanenten Besitzers
-    if (handInst) engine._untrackCard(handInst.id);
-  }
-  await payWisdom();
   engine.sync();
   return true;
 }
