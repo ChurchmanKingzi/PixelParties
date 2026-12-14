@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 432 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 71 · side/skippable 49 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 436 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 71 · side/skippable 53 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -1147,11 +1147,31 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 **Morgen**
 
 - 05:30 [Forty Seconds V – Nur um es zu fühlen](scenes/a2/d35/q_sunny_feel.md) `side` `skippable` — Nach der Rückkehr der echten Sunny (Visitor-Lauf, Sunny war Wirt) fragt Rowan, ob sie sich an die Überquerung erinnert. „Like something I dreamed.“ Am nächsten Morgen schwimmt sie sie noch einmal, ohne Zwischenzeiten, „just to feel it“: 23:51, und kalt den ganzen Weg.
+### Tag 39–78 (frei im Zeitraum)
+
+**Abend / Student Lounge**
+
+- 19:00 [The Card at Three O'Clock I – Die letzte Karte](scenes/a2/d39/q_dmitri_start.md) `side` `skippable` — Abends im guten Sessel der Student Lounge legt Dmitri seinen Karteikartenstapel aus wie eine Patience. Jede Karte hat eine Minute in der Ecke, nur eine hat 3:00 und einen so oft durchgestrichenen Titel, dass das Papier weich ist: „the last one“. Er braucht jemanden, der um drei wach ist und die Wahrheit sagt. Drei Nächte auf seiner Veranda (Bungalow 6): ohne Mond, bei halbem, bei vollem.
+### Tag 49–88 (frei im Zeitraum)
+
+**Nacht / Veranda von Bungalow 6**
+
+- 02:45 [The Card at Three O'Clock II – Kein Mond](scenes/a2/d49/q_dmitri_dark.md) `side` `skippable` — Um Viertel vor drei geht nebenan eine kleine Lampe an. Rowan geht hinüber auf die Veranda von 6, wo die zweite Tasse schon eingeschenkt ist (der Deckel der Thermoskanne). Kein Mond, nur Sterne bis aufs Meer. Fassung 1 der Karte: „AT THREE O'CLOCK, DEFEAT ONE THING THAT IS TIRED. NO ANSWER.“ Ist sie zu stark? Rowan muss gegen Dmitri bestehen, der sich den ersten Zug und jede Runde eine zweite Action gibt.
+### Tag 56–100 (frei im Zeitraum)
+
+**Nacht / Veranda von Bungalow 6**
+
+- 02:45 [The Card at Three O'Clock III – Halber Mond](scenes/a2/d56/q_dmitri_half.md) `side` `skippable` — Der halbe Mond ist nach Mitternacht hinter der Landzunge (Westen) untergegangen; Dmitri hat ihm nachgesehen. Fassung 2 („ONCE PER GAME, AT THREE O'CLOCK: DEFEAT ONE THING THAT IS TIRED.“): Rowan spielt Dmitris Deck mit zwei Midnight Assault gegen sein Deck ohne. Ist es zu langsam? Danach dreht Dmitri die Karte um: um drei schlägt niemand zu, um drei wartet man, und mit Glück schläft man ein.
 
 ## Akt 3: The Other Side (Tag 61–105)
 
 _Stimmung:_ The door opens. The school keeps smiling while a handful of people prepare to walk into a world they have only seen on cards. Wonder and fear in equal measure.
 
+### Tag 63–105 (frei im Zeitraum)
+
+**Nacht / Veranda von Bungalow 6, Morgen**
+
+- 02:45 [The Card at Three O'Clock IV – Vollmond und Wache](scenes/a3/d63/q_dmitri_full.md) `side` `skippable` — Vollmond, jeder Bungalow wirft seinen Schatten, eine weiße Straße übers Meer. Rowans eigenes Deck gegen Fassung 3 (Refreshing Night als Stellvertreter: heilen, dann schläft der Hero eine Runde). Danach hält Dmitri den Stift über die leere Zeile, sagt „When it wakes, it—“ und schläft mitten im Satz ein. Rowan hält Wache, weckt ihn oder legt ihm die Decke über.
 ### Tag 86–210 (frei im Zeitraum)
 
 **frei**

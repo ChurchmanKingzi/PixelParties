@@ -2,7 +2,8 @@
 # EINZIGE Stelle, die public/campaign/decks/academy_* schreibt. Quellen (Vorrang von oben nach unten):
 #   1. academy/data/decks/**/<id>.txt — fertige Decklisten, nach Zweck in Unterordnern; Ausgabe academy_<id>.txt (Dateiname = id,
 #      über alle Ordner eindeutig):
-#        figures/    Figuren mit eigener Liste statt Bibel-Eintrag (Chuck, Victoria, Eloise, Maisie, Helical, Freddie, Observer)
+#        figures/    Figuren mit eigener Liste statt Bibel-Eintrag (Chuck, Victoria, Eloise, Maisie, Helical, Freddie, Observer) und
+#                    Quest-Fassungen von Figurendecks (dmitri_dark, dmitri_full: 71-q-dmitri.js)
 #        magnus/     Magnus' Rotation (magnus_<kurz>, 09-magnus-decks.js)
 #        draft/      Friday-Night-Draft-Pool (fnd_<stufe>_<nr>, fnd.js)
 #        rally/      Rallye-Decks (rally_<figur>, rl_race; systems/rally/)

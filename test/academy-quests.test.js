@@ -1,5 +1,5 @@
 'use strict';
-// Rahmen der Figuren-Quests (academy/src/70-quests.js): Start bei 50 Zuneigung, eine Quest zur Zeit, Reihenfolge des Erreichens,
+// Rahmen der Figuren-Quests (academy/src/quests/70-quests.js): Start bei 50 Zuneigung, eine Quest zur Zeit, Reihenfolge des Erreichens,
 // frühestens am Folgetag, Visitor-Sperre ab Tag 26, Skill am Ende.
 const test = require('node:test');
 const assert = require('node:assert');
