@@ -298,7 +298,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // Bisher sah ihn keiner dieser Zähler. Ein Abbruch zählt nicht.
   const zaehleUndMelde = async () => {
     await engine.zaehleAlsArt('spell', { pi, heroIdx, heroOwner: hs, name: cardName, karte: true });
-    await engine.meldeGussAlsAktion(pi, heroIdx, cardName, hs !== pi ? { heroOwner: hs } : {});
+    await engine.meldeGussAlsAktion(pi, heroIdx, cardName, { ...(hs !== pi ? { heroOwner: hs } : {}), ladung: _ladung });
   };
   const gs = engine.gs;
   const ps = gs.players[pi];
@@ -355,6 +355,8 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
       ps._bonusMainActions = 0;
     }
   }
+  // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung des Nachgusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
+  const _ladung = engine.zusatzaktionVorbuchen(pi);
 
   // Locate the engine's tracked instance for the chosen Spell. The
   // chosen card has been in hand since it was dealt, so a hand
@@ -513,6 +515,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   if (cancelled && !placed) {
     if (gs.hoptUsed) delete gs.hoptUsed[`learning:${pi}:${heroIdx}:${abilityZoneSlot}`];
     ps._actionsPlayedThisPhase = _zaehlerVorher.n; ps._bonusMainActions = _zaehlerVorher.bonus;   // die Aktion wurde nicht verbraucht
+    engine.zusatzaktionErstatten(_ladung);   // 14.12.2026: auch die vorgebuchte Mission-Ladung zurück
     engine.log('learning_cast_cancelled', { player: ps.username, spell: cardName, hero: hero.name, heroIdx });
     zurueckInDenVorrat();   // 12.11.: die Karte bleibt „auf der Hand“ — stammte sie aus Crestinas Vorrat, geht sie dorthin zurueck
     engine.sync();
