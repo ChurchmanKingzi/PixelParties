@@ -350,7 +350,7 @@ Contradiction: the loudest girl on the island spends her best hours underwater, 
 - `freddie_gave_arrows` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → nirgends gelesen
 - `freddie_gift_refused` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → nirgends gelesen
 - `freddie_go_game` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)
-- `freddie_held_jacket` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), Logik in 93-talk-g2.js
+- `freddie_held_jacket` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), Logik in 93-talk-g2.js, Logik in 93-talk-sd2-d.js
 - `freddie_jumped` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_sunny` (Tag 1, „Sunny auf der Reling“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), +1
 - `freddie_said_brothers` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)
 - `freddie_said_design` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)

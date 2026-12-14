@@ -16,7 +16,7 @@ const FL = (s) => (s && s.flags) || {};
 SD.scene("sunny", 2, "ev", [
   { text: "Sunny sits on the sea wall with her bare feet over the drop, pointing at the dinghies tied off along the Commons end, one finger per hull. Her lips move." },
   T("sunny", "\"Eleven. Eleven boats, and one of them wasn't here at breakfast.\" She looks round, and the grin arrives half a second after her eyes. \"Wildcard! Sorry. Occupational. Sit, I'm done counting. Probably.\""),
-  T("sunny", (s) => "\"The " + SD.fish("sunny") + " came " + ORD(TR("sunny", s)) + ". Magnus has a graph open to decide if that's good news. I decided already: it's great. And I lost my board to your Victoria, table two, and I want a rematch. Tell her I said so.\""),
+  T("sunny", (s) => "\"The " + SD.fish("sunny") + " came " + PL(TR("sunny", s)) + ". Magnus has a graph open to decide if that's good news. I decided already: it's great. And I lost my board to your Victoria, table two, and I want a rematch. Tell her I said so.\""),
   { choice: [
     { text: "\"Why count the boats?\"", steps: [
       ME("\"Why count the boats?\""),

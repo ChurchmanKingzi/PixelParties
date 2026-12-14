@@ -23,7 +23,7 @@ D2("pippa",   "commons_room", ["commons__6", 6, 8], null, "Kamera, fotografiert 
 D2("baylee",  "commons_room", ["commons__6", 5, 6], null, "Magnus' Team, Mutter-Anruf");
 // Lagerfeuerplatz
 D2("fiona",   "bonfire_pit", ["commons", 46, 33], null, "das Team (Ed, Teobalt) rollt die Zahlen aus");
-D2("teobalt", "bonfire_pit", ["commons", 44, 33], null, "Fionas Team");
+S.set("teobalt", 2, [{ from: "21:00", to: "22:15", lid: "bonfire_pit", spot: ["commons", 44, 33], slot: "ev", when: MET("teobalt"), note: "Fionas Team; vorher läuft sein Strang tf_notice am Strand (90-people.js, 19:00–21:00)" }]);
 D2("ed",      "bonfire_pit", ["commons", 47, 35], null, "Fionas Team");
 S.set("freya", 2, [{ from: "20:30", to: "22:00", lid: "bonfire_pit", spot: ["commons", 45, 37], slot: "ev", when: MET("freya"), note: "Georgies Team, an der Feuerstelle ab 19:30 wie bisher (Veranda ab 22:00: 41-freya-evenings.js)" }]);
 D2("georgie", "bonfire_pit", ["commons", 43, 35], ping([[43, 35], [43, 31]], { speed: 24 }), "Sieger-Anspruch, läuft auf und ab");

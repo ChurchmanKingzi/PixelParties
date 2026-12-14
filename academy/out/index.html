@@ -67025,7 +67025,6 @@ const S = STORY.sched, loop = S.loop, ping = S.ping, once = S.once;
 const RALLY_DONE = (s) => !!(STORY.rally && STORY.rally.done && STORY.rally.done(s));
 const MET = (id) => (s) => !!(s.flags || {})["met_" + id] && RALLY_DONE(s);
 // [Figur, Ort, Spot, Weg (optional), Notiz]
-const K = (id, x, y) => ["commons__0", x, y];
 const D2 = (id, lid, spot, walk, note) => S.set(id, 2, [{ from: "20:30", to: "22:15", lid, spot, slot: "ev", walk, when: MET(id), note }]);
 
 // Küche: Spätabendessen bei Mama Odalys
@@ -67040,17 +67039,17 @@ D2("pippa",   "commons_room", ["commons__6", 6, 8], null, "Kamera, fotografiert 
 D2("baylee",  "commons_room", ["commons__6", 5, 6], null, "Magnus' Team, Mutter-Anruf");
 // Lagerfeuerplatz
 D2("fiona",   "bonfire_pit", ["commons", 46, 33], null, "das Team (Ed, Teobalt) rollt die Zahlen aus");
-D2("teobalt", "bonfire_pit", ["commons", 44, 33], null, "Fionas Team");
+S.set("teobalt", 2, [{ from: "21:00", to: "22:15", lid: "bonfire_pit", spot: ["commons", 44, 33], slot: "ev", when: MET("teobalt"), note: "Fionas Team; vorher läuft sein Strang tf_notice am Strand (90-people.js, 19:00–21:00)" }]);
 D2("ed",      "bonfire_pit", ["commons", 47, 35], null, "Fionas Team");
-D2("freya",   "bonfire_pit", ["commons", 45, 37], null, "Georgies Team, an der Feuerstelle ab 19:30 wie bisher");
+S.set("freya", 2, [{ from: "20:30", to: "22:00", lid: "bonfire_pit", spot: ["commons", 45, 37], slot: "ev", when: MET("freya"), note: "Georgies Team, an der Feuerstelle ab 19:30 wie bisher (Veranda ab 22:00: 41-freya-evenings.js)" }]);
 D2("georgie", "bonfire_pit", ["commons", 43, 35], ping([[43, 35], [43, 31]], { speed: 24 }), "Sieger-Anspruch, läuft auf und ab");
 D2("marit",   "bonfire_pit", ["commons", 51, 35], null, "Georgies Team, still");
 D2("gideon",  "bonfire_pit", ["commons", 55, 32], null, "Sieger der Wertung, Ruhe nach dem Spiel");
 D2("eberhart","bonfire_pit", ["commons", 57, 31], loop([[57, 31], [57, 34], [53, 34], [53, 31]], { speed: 20 }), "Inyas Team, Spaziergang am Feuer");
 D2("noor",    "bonfire_pit", ["commons", 53, 34], null, "Gideons Team");
 // Strand der Commons
-D2("victoria","commons_beach", ["commons", 28, 24], null, "Rowans Team, nüchterne Nachbesprechung");
-D2("ashton",  "commons_beach", ["commons", 31, 24], null, "Rowans Team, Brief an Clemmie");
+D2("victoria","commons_beach", ["commons", 28, 24], null, "Team der Herrings, nüchterne Nachbesprechung");
+D2("ashton",  "commons_beach", ["commons", 31, 24], null, "Team der Herrings, Brief an Clemmie");
 D2("maisie",  "commons_beach", ["commons", 30, 25], null, "Werkbank, Dmitri und Junho");
 D2("junho",   "commons_beach", ["commons", 32, 26], null, "Maisies Team");
 D2("branden", "commons_beach", ["commons", 37, 27], null, "zählt Fehlversuche anders");
@@ -91566,6 +91565,879 @@ STORY.sd = { scene: mk, say, me, RANK, rank, fish, team, mates };
 })(defineWorld, defineScene);
 </script>
 
+<script>/* 93-talk-sd2-a.js */
+// TAGES-DIALOGE TAG 2, ABEND NACH DER RALLYE, GRUPPE A (Pläne: 91u-plans-d2.js; Bausteine: 93-talk-sd.js; Pilot: 93-talk-sd2.js).
+// Figuren: rafa, tobias, hedda (Küche, Groupers: drei Fehlversuche = 45 Minuten, ein Brett gewonnen, zwei verloren, Rafas Bäckerei, Heddas Möwenzählung,
+// Tobias' Strichliste; die drei Szenen stehen nebeneinander und dürfen sich nicht widersprechen), livvie (Eels, Küche), leona (Anchovies, Küche),
+// nathan, pippa (Oysters) und baylee (Marlins) im Gemeinschaftsraum.
+// Rowans eigener Platz ist offen: SD.RANK(s) bzw. SD.rank(id, s); nichts über Plätze fest behaupten, außer für Teams mit festen Zeiten ohne Rowan-Bezug.
+// Livvies Eels sind immer Erster oder Zweiter (Gideon 4:26 gegen Rowans offene Zeit); die Preisrechnung folgt RL.PRIZE (97t) bei 20 SC je Booster.
+(function (world, scene) {
+const SD = STORY.sd, T = SD.say, ME = SD.me;
+const N = (text) => ({ text });
+const ORD = (n) => ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth"][n] || (n + "th");
+const CAP = (t) => t.replace(/^./, (c) => c.toUpperCase());
+const MINE = (s) => SD.RANK(s);
+const RK = (id) => (s) => ORD(SD.rank(id, s));
+
+// ═══════════ Küche: Spätabendessen bei Mama Odalys ═══════════
+
+SD.scene("rafa", 2, "ev", [
+  N("Rafa is working the stove with a ladle in one hand and a bread knife in the other. He sees you, doesn't ask whether you've eaten, and reaches for a bowl instead."),
+  T("rafa", "\"Hold this.\" The bowl lands in your hands, a heel of warm bread balanced on top. \"Bakery up from the harbor. Hedda says it cost the Groupers a marble. I say it cost a marble and bought a loaf. We're both eating it.\""),
+  T("rafa", "\"I was at the back of the square when the board went up. A cook reads a board from the bottom: who ate last, and why.\" He looks at you properly. \"Where did the Herrings finish, Vance?\""),
+  ME((s) => "\"" + CAP(ORD(MINE(s))) + ". Of twelve.\""),
+  T("rafa", (s) => {
+    const r = MINE(s);
+    if (r === 1) return "\"First.\" He actually stops stirring. \"Then you eat first and you get the good spoon. That's not a prize. That's how a table works.\"";
+    if (r <= 3) return "\"On the podium.\" He nods slowly, the way he nods at rice. \"Good. The chair's yours tonight, then. Nobody argues with the podium.\"";
+    if (r <= 9) return "\"Middle of the pot.\" Approving. \"That's where the flavor is. The top is foam and the bottom sticks.\"";
+    return "\"The bottom.\" Said kindly. \"That's where the good part sticks. You scrape for it. Nobody who scrapes goes home hungry.\"";
+  }),
+  T("rafa", (s) => "\"We came " + RK("rafa")(s) + ". Tobias has it to the minute, Hedda has it in writing, and I have the loaf.\""),
+  { choice: [
+    { text: "\"What was in the bakery?\"", steps: [
+      ME("\"What was in the bakery?\""),
+      T("rafa", "\"Sesame rolls.\" He turns the loaf in your hands like an introduction. \"And a woman who let me look in the back. Wood-fired brick oven, older than the board. First thing in this town I'd call a kitchen.\""),
+    ] },
+    { text: "\"Is anybody not eating yet?\"", steps: [
+      ME("\"Is anybody not eating yet?\""),
+      T("rafa", "\"Tobias ate. Standing up, like a job.\" A glance across the kitchen, quick, so he won't be caught. \"Hedda ate and is angry about it. Leona is reading hers cold. I'll put the next bowl closer.\""),
+    ] },
+    { text: "Carry two plates over to the table.", steps: [
+      N("You take the two plates he points to. \"Left one's Hedda's,\" Rafa says, low. \"She won't say thanks. She'll say 'noted.'\""),
+      N("Hedda looks at the plate, then at you, and writes something in her ledger. \"Noted,\" she says."),
+    ] }
+  ] },
+  T("rafa", "\"Eat slow. The first bowl is the quiet one. The second is where people talk.\"")
+]);
+
+SD.scene("tobias", 2, "ev", [
+  N("Tobias is eating at the counter standing up, a heel of bread in one fist and the other hand flat on a slip of paper with tally marks down the edge. He doesn't look up until you stop beside him."),
+  T("tobias", "\"Vance.\" A nod. \"Three.\" He taps the tally. \"Failed attempts. Fifteen minutes a go, that's forty-five off the clock, and we never got a marble for it.\""),
+  ME("\"You kept count the whole way?\""),
+  T("tobias", "\"Someone's got to.\" He chews, level. \"Board in the square ain't telling you why, only where you finished. So I wrote the why.\""),
+  T("tobias", "\"Tokens.\" He turns one over in his knuckles, brass, the town crest on it. \"Four, if you could melt it. You can't. So it's worth whatever some mug'll give you, and by morning that's nothing.\""),
+  { choice: [
+    { text: "\"Forty-five minutes. Would that have won it?\"", steps: [
+      ME("\"Forty-five minutes. Would that have won it?\""),
+      T("tobias", "\"Won?\" Flat. \"Never had a prayer. Posh lot up front, they had the maps.\" A pause. \"But forty-five's forty-five. Money dropped on the floor ain't stopped being money.\""),
+    ] },
+    { text: "\"Did the board bother you?\"", steps: [
+      ME("\"Did the board bother you?\""),
+      T("tobias", "\"Chalk.\" A shrug. \"Some bloke wipes it with his sleeve by morning. Ain't worth a second look.\""),
+    ] },
+    { text: "Stand beside him and eat your bread.", steps: [
+      N("You eat your bread beside him and say nothing. He doesn't move away, which from him is a good deal. Once, he turns the slip face down."),
+    ] }
+  ] },
+  T("tobias", "\"Bread ain't for leaving, Vance.\"")
+]);
+
+SD.scene("hedda", 2, "ev", [
+  N("Hedda sits at the end of the long table with the ledger open and a pencil behind each ear, eating Rafa's bread under visible protest. On the windowsill outside, a single gull has caught her eye and is not getting away with it."),
+  T("hedda", "\"VANCE. Good. I need a witness.\" She swivels the ledger round. \"GULLS: sixty-three on the fish market roof at six. TERNS: one, harbor, I'll come to that. THE BROWN ONE: customs roof, third chimney. And one violation.\""),
+  ME("\"Which violation?\""),
+  T("hedda", (s) => "\"The Rally had a THIRD round.\" She slaps the page. \"The Gauntlet. I wrote ABOLISH ROUND THREE on a lamppost yesterday, and the town built one anyway. The Groupers came " + RK("hedda")(s) + ", which I'd have accepted in two rounds. It's in the minutes. I checked.\""),
+  { choice: [
+    { text: "\"Three rounds is one too many.\"", steps: [
+      ME("\"Three rounds is one too many.\""),
+      T("hedda", "\"Thank you.\" A beat; the pencil moves. \"I hate how easy that was. It makes me check myself.\""),
+    ] },
+    { text: "\"What about the tern?\"", steps: [
+      ME("\"What about the tern?\""),
+      N("Her voice drops all at once, like a gate lifted off its latch."),
+      T("hedda", "\"One. On a piling by the harbor, on its own.\" No capitals at all. \"I stood there four minutes. Rafa waited with the bread. Tobias watched the church clock so I wouldn't have to. Nobody said a word. I'd like that in the minutes.\""),
+    ] },
+    { text: "\"It's only a rally, Hedda.\"", steps: [
+      ME("\"It's only a rally, Hedda.\""),
+      T("hedda", "\"'ONLY a rally.'\" The pencil goes down, very precisely. \"Tell it to the gulls. Tell it to Tobias, who has forty-five minutes of consequences on a slip of paper. Go on. He'll show you.\""),
+    ] }
+  ] }
+]);
+
+// ═══════════ Küche: am Tisch ═══════════
+
+SD.scene("livvie", 2, "ev", [
+  N("Livvie has the clipboard squared in front of her, a small ledger beside the bowl, and a pencil that moves between them without her eyes ever leaving the numbers."),
+  T("livvie", "\"Rowan.\" She doesn't look up. \"Sorry. Four more lines. At the auction I priced the marble at eight and I'd not have gone to nine. If somebody did, that's their marble and my lesson. I'll write both down.\""),
+  ME("\"How did the Eels do?\""),
+  T("livvie", (s) => {
+    const r = SD.rank("livvie", s);
+    if (r === 1) return "\"First.\" The pencil stops, once. \"Three boosters a head, sixty coins and a sleeve nobody's priced yet. At list, a hundred and twenty before the sleeve. Gideon says it's the principle. I say it's a hundred and twenty.\"";
+    if (r === 2) return "\"Second.\" The pencil keeps going. \"Two boosters a head and thirty coins. Seventy at list. Gideon says it's not the number. It's always the number.\"";
+    return "\"" + CAP(ORD(r)) + ".\" The pencil keeps going. \"I've written it down.\"";
+  }),
+  { choice: [
+    { text: "\"No failed attempts, though. How?\"", steps: [
+      ME("\"No failed attempts, though. How?\""),
+      T("livvie", "\"Three readers.\" The pencil ticks. \"Noor read the regulations, Gideon read the people, I read the prices. Nobody had to guess, and guessing's the expensive bit.\""),
+    ] },
+    { text: "Pull out the chair opposite and let her finish adding.", steps: [
+      N("You sit and wait. She adds, lips barely moving. At the bottom of the page she turns the ledger a quarter inch toward you, which is as much of an invitation as she has."),
+      T("livvie", "\"There's a column for things that cost nothing and still counted.\" Eyes down. \"Today it's got one line. You'd not like to know which.\""),
+    ] },
+    { text: "\"Do you ever stop counting?\"", steps: [
+      ME("\"Do you ever stop counting?\""),
+      T("livvie", "\"When it comes out even.\" The pencil pauses. \"Twice, so far. I remember both.\""),
+    ] }
+  ] }
+]);
+
+SD.scene("leona", 2, "ev", [
+  N("Leona has pushed her bowl aside and propped a paperback against the pepper pot. Her steel watch, five minutes fast, lies face-up beside the spoon, and she turns a page without lifting her eyes."),
+  T("leona", "\"Rowan.\" Mild. \"Rule eight. Every clue must be shown to the reader.\" She taps the rally sheet, folded small beside the watch. \"'Bring brass, not silver.' That is a fair clue. I would like to meet whoever wrote it.\""),
+  ME("\"How did the Anchovies finish?\""),
+  T("leona", (s) => "\"" + CAP(RK("leona")(s)) + ".\" Even. \"The board is right. I checked Tomi's sums, and they add up. That is rarer in a board than in a novel.\""),
+  T("leona", "\"Sammy said every thought he had out loud, all afternoon. Rule nine. The Watson conceals no thoughts.\" A pause. \"It is the kindest rule there is. It is a poor way to run a rally.\""),
+  { choice: [
+    { text: "\"What are you reading?\"", steps: [
+      ME("\"What are you reading?\""),
+      T("leona", "\"Do you ask everybody that, or only the people who read?\" She turns the paperback so you can see the cover, then turns it back. \"Sayers. The one with the bells.\" Warmer, by a single degree. \"Everything is on the page. Even the part you'd rather it wasn't.\""),
+    ] },
+    { text: "\"Anything about the rally strike you as odd?\"", steps: [
+      ME("\"Anything about the rally strike you as odd?\""),
+      T("leona", "\"The lobster pot.\" Even. \"The mayor drew the teams from it by hand. Nobody cheated. I watched his hands.\" A pause. \"A fair draw is much rarer than people think.\""),
+    ] },
+    { text: "\"Near the bottom of the board. Doesn't that bother you?\"", steps: [
+      ME("\"Near the bottom of the board. Doesn't that bother you?\""),
+      T("leona", (s) => "\"No.\" Mild. \"Nobody remembers who came " + RK("leona")(s) + ". It's restful.\""),
+    ] }
+  ] }
+]);
+
+// ═══════════ Gemeinschaftsraum ═══════════
+
+SD.scene("nathan", 2, "ev", [
+  N("Nathan is cross-legged on the rug in the common room with the notebook on one knee and a pencil behind each ear, in case one of them quits."),
+  T("nathan", "\"ROWAN! Sit! I'm writing today up while it's FRESH!\" He turns a page so hard it tears a little. \"Entry one: the fish auction. Jessica says 'Nathan, now.' So I yell 'IS THAT A REAL FISH?' as LOUD as I can, the whole room turns round, and SHE BIDS. Once. Perfect.\""),
+  ME("\"Did she tell you why you were yelling?\""),
+  T("nathan", "\"Nope.\" The pencil goes still. He says the next part at about half his usual volume. \"She just said 'now.' Like I was something she'd been saving. Nobody's ever asked me for the loud. They ask for less.\""),
+  T("nathan", "\"ANYWAY! Pippa got a picture of me mid-yell! It's mostly teeth! EVIDENCE!\""),
+  { choice: [
+    { text: "\"What's the rest of the evidence?\"", steps: [
+      ME("\"What's the rest of the evidence?\""),
+      T("nathan", "\"Entry two: a crate marked HERRING that was SHOES! Entry three: the mayor drew the teams out of a LOBSTER POT! Entry four: you. Herrings.\" He stabs the page. \"Nobody has explained Herrings. I WILL find out what they make.\""),
+    ] },
+    { text: "\"Did the Oysters make a pearl?\"", steps: [
+      ME("\"Did the Oysters make a pearl?\""),
+      T("nathan", (s) => "\"PEARLS: zero!\" He's delighted anyway. \"We came " + RK("nathan")(s) + " of twelve. Jessica says a pearl takes years. I said that's a terrible rate of return, and she said it's the first thing I'd said all day she'd put in a ledger!\""),
+    ] },
+    { text: "\"Was it good, being the loud part?\"", steps: [
+      ME("\"Was it good, being the loud part?\""),
+      N("He actually thinks about it, which is a rare thing to watch."),
+      T("nathan", "\"Yeah.\" Quiet again. \"I'd do it again, if she asks.\" Then, at full volume, to the whole room: \"AND IF SHE DOESN'T, I'LL YELL ANYWAY!\""),
+    ] }
+  ] }
+]);
+
+SD.scene("pippa", 2, "ev", [
+  N("Pippa is perched on the arm of the sofa winding film with great care, the camera in her lap like something asleep. A strip of tape on the back reads, in her small neat hand, TOWN RALLY."),
+  T("pippa", "\"Rowan!\" Up goes the camera, down it comes. \"I got the board. Tomi said I could, before they took it down. Every line, level, no glare. Also Nathan mid-shout, which is mostly teeth. I won't know till it's developed. That's DAYS.\""),
+  T("pippa", "\"Did Victoria win her game? Tomi says she did, but Tomi says everything.\""),
+  { choice: [
+    { text: "\"She won. She said to ask you to write it on a card.\"", steps: [
+      ME("\"She won. She said to ask you to write it on a card.\""),
+      T("pippa", "\"A card.\" The camera goes to her chest, both hands. \"Okay. Okay okay okay.\" A pause. \"I do her card for tomorrow every night. Tonight it gets one line at the very top, in capitals. YOU WON.\""),
+    ] },
+    { text: "\"She played every card exactly as written and described the art out loud.\"", steps: [
+      ME("\"She played every card exactly as written and described the art out loud.\""),
+      T("pippa", "\"She did NOT.\" The grin arrives all at once. \"She DID. To Sunny. Who plays like a fire alarm.\" The camera comes up again, helplessly. \"I'd give a whole roll to have seen it.\""),
+    ] },
+    { text: "\"Ask her yourself.\"", steps: [
+      ME("\"Ask her yourself.\""),
+      T("pippa", "\"I will.\" She winds the film on a little further than she has to. \"I'm practicing my face first. I want it to be a normal one.\""),
+    ] }
+  ] }
+]);
+
+SD.scene("baylee", 2, "ev", [
+  N("Baylee sits on the bottom stair with his phone, which looks like a matchbox in his hand, and puts it away as you come in."),
+  T("baylee", "\"Ma.\" He lifts the phone a little, then lowers it. A pause. \"Asked if I'd eaten. Asked if the town had cows.\" A longer pause. \"It hasn't.\""),
+  ME("\"What did you tell her about the rally?\""),
+  T("baylee", (s) => "\"Came " + RK("baylee")(s) + ".\" A pause. \"Said Magnus read the map. Sunny ran. I held the water.\" He considers it. \"Told her it was a good job.\""),
+  T("baylee", "\"Fella walked into my back at the auction. Bounced. I said sorry.\" A pause. \"Water on three sides of that dock. Kept to the middle.\""),
+  { choice: [
+    { text: "\"Did Magnus enjoy it?\"", steps: [
+      ME("\"Did Magnus enjoy it?\""),
+      T("baylee", "\"Read the whole route off the tablet. Never looked up.\" A pause. \"At the end he looked at the harbor. Said 'Huh.'\" Another pause. \"Good enough, from him.\""),
+    ] },
+    { text: "\"Sunny lost to Victoria. Was she upset?\"", steps: [
+      ME("\"Sunny lost to Victoria. Was she upset?\""),
+      T("baylee", "\"Sunny?\" Very nearly a smile. \"Laughed all the way back from the square. Said it was the slowest game she ever played. Said she'd play it again.\""),
+    ] },
+    { text: "Sit on the step below him.", steps: [
+      N("You sit on the step below, which puts your head about level with his elbow. After a while he says, to the dark window: \"Sky's good.\""),
+    ] }
+  ] }
+]);
+})(defineWorld, defineScene);
+</script>
+
+<script>/* 93-talk-sd2-b.js */
+// TAGES-DIALOGE TAG 2, ABEND NACH DER RALLYE, GRUPPE B: Lagerfeuerplatz (Pläne: 91u-plans-d2.js, 20:30–22:15; Freya bis 22:00).
+// Figuren: Fionas Team (fiona, teobalt, ed), Georgies Team (georgie, freya, marit), Gideons Team (gideon, noor), dazu Eberhart (Inyas Team, geht um das Feuer).
+// Feste Rallye-Fakten, auf die sich die Szenen stützen (97-rally.js, 97t-rally-teams.js): Squids (Fiona, Ed, Teobalt) vier Fehlversuche, zwei Finalrunden gewonnen,
+// Pause auf dem Kirchhof, Ed kletterte, Teobalt schrieb es auf; Crabs (Georgie, Freya, Marit) ein Fehlversuch, drei Finalrunden, Marit erzählt, Georgie zählt Schritte
+// (Georgie schlägt Ashton im Gauntlet: „Sorry“, „best game of my week“), Freya nannte ihre Zahl am Kistenlos; Eels (Gideon, Livvie, Noor) null Fehlversuche, Gideon
+// lehnte den Draft ab, Noor liest die Rallye-Regeln (Regel sieben); Gulls (Inya, Eberhart, Anni) zwei Fehlversuche. Plätze nie fest: SD.rank(id, s) bzw. SD.RANK(s).
+// Rowans Duell gegen Gideon im Gauntlet (s.rally.fin) kann gewonnen oder verloren sein: Gideons Szene fragt es ab.
+(function (world, scene) {
+const SD = STORY.sd, T = SD.say, ME = SD.me;
+const ORD = (n) => ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth"][n] || (n + "th");
+const CAP = (x) => x.replace(/^./, (c) => c.toUpperCase());
+const PL = (id) => (s) => CAP(ORD(SD.rank(id, s)));          // "Fourth"
+const pl = (id) => (s) => ORD(SD.rank(id, s));                // "fourth"
+// Rowans Partie gegen Gideon im Gauntlet: "W", "L" oder "" (nicht gespielt)
+const DUEL = (s) => ((((s.rally || {}).fin) || []).find((x) => x[0] === "rowan") || [])[2] || "";
+
+// ═══════════ Fionas Team: Squids ═══════════
+SD.scene("fiona", 2, "ev", [
+  { text: "Fiona has taken the one log that sits out of the smoke and out of the lamplight, and is knitting something black by feel alone. Ed lies full length on the sand beside her. Teobalt kneels over a clipboard." },
+  T("fiona", (s) => "\"Rowan Vance. Sit, and be counted.\" The needles do not pause. \"The Squids came " + pl("fiona")(s) + ". Four failed attempts, a quarter hour apiece. I buried each one with full honors.\""),
+  ME("\"Four sounds like a lot of funerals.\""),
+  T("fiona", "\"It was a good week for the trade.\" She nods at the clipboard. \"Mr. Fullington has the figures. Mr. Venture has the injuries, and counts them as medals. I sat in the churchyard and was, for forty minutes, entirely in my element.\""),
+  { choice: [
+    { text: "\"Did the churchyard help?\"", steps: [
+      ME("\"Did the churchyard help?\""),
+      T("fiona", "\"Greatly. Nobody there hurries, and nobody there needs a marble.\" A very small pause. \"It also has the best view of the harbor. One notices these things, professionally.\""),
+    ] },
+    { text: "\"How did the boards go?\"", steps: [
+      ME("\"How did the boards go?\""),
+      T("fiona", "\"Two of three.\" She does not look up. \"I shall not say whose was the third. One does not speak ill of the guest of honor, and he is lying right there.\""),
+    ] },
+    { text: "Hold out your hands for the wool.", steps: [
+      { text: "You hold your hands out, palms up. Fiona considers them, the way she might consider a coffin lid, and loops a skein of black wool over both." },
+      T("fiona", "\"Wider. Thank you.\" She begins to wind. \"A skein holds still far better than a fire does. Do not move.\""),
+    ] }
+  ] },
+  T("fiona", "\"The fire is warm, the sea is dark, and the town is somebody else's problem until morning.\" The needles click. \"I find I can live with that.\"")
+]);
+
+SD.scene("teobalt", 2, "ev", [
+  { text: "Teobalt sits on an upturned crate with the clipboard flat across his knees, copying the day out in three colors of ink and plainly running short of violet." },
+  T("teobalt", (s) => "\"Rowan. Good, a witness.\" He does not look up. \"The Squids came " + pl("teobalt")(s) + ". Item: four failed attempts, a quarter hour apiece. Item: the shipyard man counts slowly. Petra spelled Fullington right in the register. I checked twice.\""),
+  ME("\"How many of the four were yours?\""),
+  T("teobalt", "\"Two.\" Click. \"One was Ed's, but I allowed it, because it happened on a crane. One was mine, which I have written in the wrong color on purpose, so that I keep looking at it.\""),
+  { choice: [
+    { text: "\"What color was the day?\"", steps: [
+      ME("\"What color was the day?\""),
+      T("teobalt", "\"Orange, mostly. Ordinary things in the order they happened.\" He turns the page round. One line is violet. \"That is the crane. Ed came down on his own, which I had not budgeted for.\""),
+    ] },
+    { text: "\"You wrote down the crane?\"", steps: [
+      ME("\"You wrote down the crane?\""),
+      T("teobalt", "\"Eleven minutes, four rungs from the top.\" A very faint wince. \"For the record. Someone has to be the record, and Ed will not volunteer.\""),
+    ] },
+    { text: "Say nothing, and let him finish the page.", steps: [
+      { text: "You sit on the sand and say nothing. He finishes a whole line, then another, caps the pen, and glances over at you with something close to relief." },
+      T("teobalt", "\"Most people fill that. Thank you.\""),
+    ] }
+  ] },
+  T("teobalt", "\"Rowan.\" He taps the bottom line, the only one with a tick beside it. \"Every team came home. I counted them in. That was the one line I was actually worried about.\"")
+]);
+
+SD.scene("ed", 2, "ev", [
+  { text: "Ed is flat on his back in the sand with his boots up on a driftwood log and the hat tipped over his eyes. A fresh scrape runs the length of one forearm, and he is holding it up to the firelight like a trophy." },
+  T("ed", (s) => "\"ROWAN! Look! CRANE!\" He waves the arm. \"Nine rungs from the top, and the man said 'please come down', and I said 'thank you!' and kept going, and then he said it a third time and I did. We came " + pl("ed")(s) + "! Teobalt says that's 'upper middle'. I say anything with 'place' on the end is a PLACE.\""),
+  T("ed", "\"And Fiona found us a CHURCHYARD, and said it was the break, and it was the best forty minutes of the whole day. There was a stone with a HORSE on it, Rowan. Pickles would've loved it.\""),
+  { choice: [
+    { text: "\"Let me see the scrape.\"", steps: [
+      ME("\"Let me see the scrape.\""),
+      T("ed", "\"Look at that!\" He turns the arm like a prize ham. \"The nurse said clean it. I said it IS clean, it's from a CLEAN crane. She didn't think that was funny. I do.\""),
+    ] },
+    { text: "Tell him you stayed on the ground all day.", steps: [
+      ME("\"I stayed on the ground all day.\""),
+      T("ed", "\"The GROUND!\" He sits up so fast the hat stays on out of sheer loyalty. \"That's where the marbles are! Honestly, Rowan? Respect.\""),
+    ] },
+    { text: "Sit down in the sand next to him.", steps: [
+      { text: "You sit. Ed scoots over to make room, which for Ed involves a roll, and a small shower of sand over both of you." },
+      T("ed", "\"There. Best seat on the island.\" He points straight up. \"You can see exactly one more star from here than from the porch. I counted.\""),
+    ] }
+  ] },
+  T("ed", "\"Tomorrow there's CLASS.\" He says it the way other people say 'rodeo'. \"I'm going to sit by a window. For research.\"")
+]);
+
+// ═══════════ Georgies Team: Crabs ═══════════
+SD.scene("georgie", 2, "ev", [
+  { text: "Georgie is walking the same short strip of sand beside the fire, ten steps up, ten steps back, Ember tucked under one arm. Her lips are moving. She reaches ten, turns, and starts again." },
+  T("georgie", (s) => "\"Oh. Hello, Rowan. Sorry, I'm counting. It isn't important. It's only a sum.\" She does not stop. \"The Crabs came " + pl("georgie")(s) + ". The Eels came in eleven minutes ahead of us. I've checked it three times. It's still eleven.\""),
+  T("georgie", "\"Your friend Ashton had a turn three I hadn't seen. I'm going to write it down for Ember.\" A beat. \"He said not to tell anyone. I haven't. You're on his team, so I don't think it counts.\""),
+  { choice: [
+    { text: "\"Eleven minutes isn't much.\"", steps: [
+      ME("\"Eleven minutes isn't much.\""),
+      T("georgie", "\"It's six hundred and sixty seconds. That feels like a lot of seconds.\" She considers it. \"Marit says a good finish is a feeling and not a number. I'm still checking.\""),
+    ] },
+    { text: "\"Mind if I walk with you?\"", steps: [
+      ME("\"Mind if I walk with you?\""),
+      T("georgie", "\"Okay.\" She shifts Ember to her other arm to make room. \"Ten up, ten back. You can talk, but you have to keep the count. I lose it if two people lose it.\""),
+    ] },
+    { text: "\"Ember did well today.\"", steps: [
+      ME("\"Ember did well today.\""),
+      T("georgie", "\"She says thank you.\" Georgie holds the dragon a little closer. \"She didn't do anything, but she was there for all of it. That's most of the job.\""),
+    ] }
+  ] },
+  T("georgie", "\"Ten up.\" She starts the strip again. \"I'm allowed one late night. Today counts.\"")
+]);
+
+SD.scene("freya", 2, "ev", [
+  { text: "Freya has the best seat at the fire: back against a driftwood log, boots toward the coals, a battered steel flask upright in the sand beside her and a paperback face-down on one knee. It is not yet ten, and she is behaving accordingly." },
+  T("freya", (s) => "\"Vance.\" Level. \"The Crabs came " + pl("freya")(s) + ". Three boards, three wins. I won mine badly, which is the only way I play before ten. It still counts.\" She lifts the flask. \"To Captain Abel's stopwatch. May it be wrong in everyone's favor.\""),
+  { choice: [
+    { text: "\"Is that coffee in the flask?\"", steps: [
+      ME("\"Is that coffee in the flask?\""),
+      T("freya", "\"Coffee. It is always coffee before ten.\" She passes it over. \"Black. You will hate it, and then you will want more. It is information. It is not a bill.\""),
+    ] },
+    { text: "\"Georgie beat Ashton, you know.\"", steps: [
+      ME("\"Georgie beat Ashton, you know.\""),
+      T("freya", "\"I know. I watched.\" The faintest gleam. \"He built a good turn three and she closed it like a door. I carried the dragon for an hour, Vance. A dragon is not a toy. It is a responsibility with ears.\""),
+    ] },
+    { text: "Sit down on the sand and watch the fire.", steps: [
+      { text: "You settle in on the sand a respectable distance away. Freya glances sideways, says nothing, and nudges the flask an inch toward you." },
+      T("freya", "\"Good.\" Not a flicker. \"Most people talk at a fire. It is why fires have to burn so long.\""),
+    ] }
+  ] },
+  T("freya", "\"Tomorrow is class.\" She picks the paperback up again and lays it, spine open, over her face. \"I will be there, under a book, hearing everything.\"")
+]);
+
+SD.scene("marit", 2, "ev", [
+  { text: "Marit is sitting very still on a log with her chin on her knees. On anyone else it would be rest. On Marit it is an announcement." },
+  T("marit", (s) => "\"Rowan Vance.\" The ordinary voice, no capitals at all. \"I'm between acts. I spent my whole voice on a magpie at five o'clock and it hasn't come back.\" A breath. \"The Crabs finished " + pl("marit")(s) + ". Three boards, three wins.\""),
+  T("marit", "She lifts one arm, very slowly. \"**ACT THREE: THE CRABS TAKE THE SQUARE.**\" It is about a quarter of her usual volume. The arm drops. Ordinary: \"That's all I've got tonight. Georgie won the finale for us, and Freya carried the dragon. I narrated.\""),
+  { choice: [
+    { text: "\"What's the review?\"", steps: [
+      ME("\"What's the review?\""),
+      T("marit", "\"**'A TRIUMPH OF THE SMALL VOICE.'**\" Her mouth twitches. Ordinary: \"I wrote it myself. I'm not above it.\""),
+    ] },
+    { text: "\"Say something big.\"", steps: [
+      ME("\"Go on. Say something big.\""),
+      T("marit", "She draws a breath and aims it at the sea. \"**BEHOLD. THE FIRE.**\" It carries about as far as the nearest log. Ordinary: \"Tomorrow, when it's back, I'll do the whole thing. You can sit in the front.\""),
+    ] },
+    { text: "Sit on the log beside her.", steps: [
+      { text: "You sit on the other end of the log. Marit does not look round. After a moment her chin moves a quarter of an inch, which you decide to count as a nod." },
+      T("marit", "\"Thank you.\" Ordinary, quick. \"I don't say that at full volume. It doesn't fit the room.\""),
+    ] }
+  ] },
+  T("marit", "\"Credit where it's due.\" Her chin goes back on her knees. \"Whatever you did at the square, the back row loved it. I'll put it in the notebook. With your name on.\"")
+]);
+
+// ═══════════ Gideons Team: Eels (Livvie steht in der Küche) ═══════════
+SD.scene("gideon", 2, "ev", [
+  { text: "Gideon sits apart on the dry side of the fire ring, gloves on, notebook shut on one knee, watching the flames the way other people watch an opponent's hand." },
+  T("gideon", (s) => "\"Mr. Vance.\" He does not turn his head. \"" + CAP(ORD(SD.rank("gideon", s))) + ". No failed attempt, no wasted token. I am told it is traditional to enjoy it.\""),
+  T("gideon", (s) => DUEL(s) === "W"
+    ? "\"And you beat me, in front of the whole town.\" He squares the notebook on his knee. \"I have decided to be interested in that, rather than anything else.\""
+    : DUEL(s) === "L"
+      ? "\"You played turn four as if it were a question.\" He squares the notebook on his knee. \"I took it as one. It was not the sort of loss that is a comment on the loser.\""
+      : "\"You and I are owed a game.\" He squares the notebook on his knee. \"The town will have to wait for it.\""),
+  { choice: [
+    { text: "\"No failed attempts. How?\"", steps: [
+      ME("\"No failed attempts. How?\""),
+      T("gideon", "\"Miss Thana priced every risk. Miss Al-Sayed read every rule. I chose which ones to take.\" A glove is tugged straight. \"I declined the draft. One does not pay for what cannot be done twice.\""),
+    ] },
+    { text: "\"Is it hard being the one to beat?\"", steps: [
+      ME("\"Is it hard, being the one everyone wants to beat?\""),
+      T("gideon", "\"It is quiet.\" The flames move on his face. \"That is the only part I do not mind, Mr. Vance.\""),
+    ] },
+    { text: "Sit down on the dry side.", steps: [
+      { text: "You sit down at a polite distance. Gideon's eyes move once, to your shoes, and back to the fire." },
+      T("gideon", "\"You may stay. You need not entertain me. I have my own.\" He taps the notebook, very lightly, with one finger."),
+    ] }
+  ] },
+  T("gideon", "\"Good night, Mr. Vance.\" It is, you suspect, the closest thing to warmth he owns. \"Do try not to get lost between here and bed.\"")
+]);
+
+SD.scene("noor", 2, "ev", [
+  { text: "Noor sits on a flat rock at the edge of the firelight with the Charter open on her knee and a pencil in her hand, tilting the page toward the flames to read." },
+  T("noor", (s) => "\"Rowan.\" She marks her place and closes the book on the pencil. \"The Eels came " + pl("noor")(s) + ". No failed attempts. I should like to call it a rule-bound triumph. It was only a tidy one.\""),
+  T("noor", "\"Regulation seven applied to me at last. A token, by the harbor wall, found by my own foot, with two witnesses.\" A small exhale, which in someone else might be a laugh. \"It is the second best thing that has happened to me this week.\""),
+  { choice: [
+    { text: "\"Was the Gauntlet fair?\"", steps: [
+      ME("\"Was the Gauntlet fair?\""),
+      T("noor", "\"Entirely. I watched the clocks on all three tables.\" She looks at the fire. \"That is not praise for either of you. It is a finding.\""),
+    ] },
+    { text: "\"And the best thing?\"", steps: [
+      ME("\"And the best thing?\""),
+      T("noor", "\"The customs house.\" She does not even pause. \"Cargo manifests with a contradiction in each. I have not been so happy since the Charter arrived by post.\""),
+    ] },
+    { text: "Tilt the page toward the firelight for her.", steps: [
+      { text: "You lean over and tilt the open Charter toward the flames, so that she has both hands free. Noor looks at the page, then at you, then at the page." },
+      T("noor", "\"Thank you.\" Plainly. \"Light was the one regulation nobody thought to draft.\""),
+    ] }
+  ] },
+  T("noor", "\"To be precise —\" She stops herself. \"No. Good night, Rowan. That one needs no correction.\"")
+]);
+
+// ═══════════ Inyas Team: Eberhart geht um das Feuer ═══════════
+SD.scene("eberhart", 2, "ev", [
+  { text: "Eberhart is walking the fire: east side, south side, west, north, at a pace that would be slow for anyone else and is, for him, deliberately slower." },
+  T("eberhart", (s) => "\"Vance.\" He does not stop. \"Fourth lap. I am cooling down. Bell is running the shore, which is also cooling down, in her way. The Gulls came " + pl("eberhart")(s) + ". Two failed attempts. I own one of them: a manifest does not fence back.\""),
+  T("eberhart", "\"Bell wished to be ahead of Pryce. She was not.\" The path bends; so does he. \"I told her exactness is not cheating. She said that is the problem with exactness.\""),
+  { choice: [
+    { text: "\"Mind if I walk with you?\"", steps: [
+      ME("\"Mind if I walk with you?\""),
+      T("eberhart", "\"On the outside. At my pace.\" He slows by exactly one step. \"One does not overtake at a fire. That is the courtesy.\""),
+    ] },
+    { text: "\"Did the Gulls enjoy it?\"", steps: [
+      ME("\"Did the Gulls enjoy it?\""),
+      T("eberhart", "\"Two boards of three. A fair result.\" He thinks. \"One does not enjoy a fair result. One checks it. Enjoyment was Brandt's. She enjoyed the harbor bylaws.\""),
+    ] },
+    { text: "Stand by the fire and count his laps.", steps: [
+      { text: "You stand with your back to the coals and count. When he passes you for the ninth time you say it aloud." },
+      ME("\"Nine.\""),
+      T("eberhart", "\"Correct.\" He does not break stride. It may be the warmest thing he has said all day. \"I thought no one was keeping it.\""),
+    ] }
+  ] },
+  T("eberhart", "\"The regimen has a line for tomorrow. It says: rest.\" He completes the corner. \"I am not good at that line. Until a quarter past ten, I walk.\"")
+]);
+})(defineWorld, defineScene);
+</script>
+
+<script>/* 93-talk-sd2-c.js */
+// TAGES-DIALOGE TAG 2, ABEND NACH DER RALLYE, GRUPPE C (Strand der Commons; Pläne: 91u-plans-d2.js; Bausteine: 93-talk-sd.js; Pilot: 93-talk-sd2.js).
+// Je eine einmalige Szene sd_<figur>_2_ev für victoria, ashton, maisie, junho, branden, trixie, cas, tomi, anni. Rowans eigener Platz ist variabel:
+// Plätze nur über SD.rank(figur, s) (Platz des Teams der Figur, 1–12), SD.RANK(s) (Rowans Team) und die Fassungen unten. Feste Rallye-Fakten (Code, 97-rally.js):
+// Lobsters (Maisie, Dmitri, Junho): drei Fehlversuche; Sprats (Branden, Trixie, Cas): drei Fehlversuche; Gulls (Inya, Eberhart, Anni): zwei Fehlversuche, Anni las eine Klausel falsch.
+// Querverweise: Trixies Käfer (seit der ersten Station in der Tasche) kennen Cas und Trixie; Brandens Zeilen-Messen mit der Hand kennen Branden und Cas.
+(function (world, scene) {
+const SD = STORY.sd, T = SD.say, ME = SD.me;
+const ORD = (n) => ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth"][n] || (n + "th");
+const R = (id, s) => SD.rank(id, s) || 6;               // Platz des Teams der Figur (Rückfall: Mitte)
+const P = (id, s) => ORD(R(id, s));                     // ... als Ordnungszahl
+const RW = (s) => SD.RANK(s) || 6;                      // Rowans Platz
+const Cap = (t) => t.replace(/^./, (c) => c.toUpperCase());
+const N = (text, o) => Object.assign({ text }, o || {});
+
+// ═══════════ Victoria: nüchterne Nachbesprechung auf dem Felsen ═══════════
+SD.scene("victoria", 2, "ev", [
+  N("Victoria sits very upright on a flat rock above the tideline, parasol shut across her knees, the team sheet spread over it. She is touching a tiny wet brush to the fifth painted circle."),
+  T("victoria", "\"Rowan. Please stay on that side; the paint is not dry. I am holding a debrief. Until a moment ago, attendance was one.\" A pause. \"I did not intend that as a joke. I shall keep it anyway.\""),
+  T("victoria", (s) => "\"We finished " + P("victoria", s) + " of twelve. I have written it in the corner of the sheet, at the same size as the marbles.\"" + (R("victoria", s) <= 3 ? " She looks at it. \"I wrote it twice, very carefully, to be sure that it would stay.\"" : " She looks at it. \"It is not the order I would have chosen. It is the order that happened, and I wrote it that way.\"")),
+  { choice: [
+    { text: "\"Which part went best?\"", steps: [
+      ME("\"Which part went best?\""),
+      T("victoria", "\"The auction. A man held up a fish and eleven people wanted it, and every one of them was polite about wanting it. I had not known that was possible.\""),
+    ] },
+    { text: "\"That was a great game against Sunny.\"", steps: [
+      ME("\"That was a great game against Sunny.\""),
+      T("victoria", "\"Thank you. She told me that it was slow, and she laughed. I had prepared for her to be angry.\" The brush dips. \"I shall prepare for less, next time.\""),
+    ] },
+    { text: "\"Would you do it again?\"", steps: [
+      ME("\"Would you do it again?\""),
+      T("victoria", "\"Yes. I wrote that down before I wrote the place, so that the place could not change it.\""),
+    ] },
+  ] },
+  T("victoria", "\"That concludes the debrief. Mr. Beaumont-Lyle is writing a letter a little way along the beach. Please do not ask how long it is. I shall paint until the light goes.\"")
+]);
+
+// ═══════════ Ashton: Brief an Clemmie auf dem Treibholz ═══════════
+SD.scene("ashton", 2, "ev", [
+  N("Ashton sits on a driftwood log with a sheet of cream paper clipped to a hardback atlas, writing in a large, looping hand. There is dried mud on both cuffs, and he has given up pretending there is not."),
+  T("ashton", "\"Vance. Don't read over my shoulder. It's a draft, and the critic is merciless.\" He does not look up. \"Clemmie marks them out of ten. The best I've had is a nine, and I have been chasing it ever since.\""),
+  ME("\"How long is it?\""),
+  T("ashton", (s) => "\"Page one is the lobster pot, which was dignified.\" " + (RW(s) === 1
+    ? "He taps the nib. \"Page two is the part where we won, and I'm told I must describe that modestly. I've used 'unavoidably' three times.\""
+    : RW(s) <= 3
+      ? "He taps the nib. \"Page two is the podium. I've explained that it was the first podium in the family with no horse on it. She'll want a diagram.\""
+      : "He taps the nib. \"Page two is where we finished " + P("ashton", s) + " of twelve, which I'm calling character-building. She'll give it a six for honesty.\"")),
+  { choice: [
+    { text: "\"What will she give it?\"", steps: [
+      ME("\"What will she give it?\""),
+      T("ashton", "\"A seven, if I leave out the mud. An eight, if I put it in. She likes mud. It's the one subject on which she and I have never needed a mediator.\""),
+    ] },
+    { text: "\"Put the Gauntlet in.\"", steps: [
+      ME("\"Put the Gauntlet in.\""),
+      T("ashton", "\"Page three. Georgie held her hand on turn four, Vance. Nobody holds on turn four unless she's read the replays. I'd like to know whose.\" He looks up, a little pink. \"Don't tell Clemmie I said I enjoyed losing.\""),
+    ] },
+    { text: "\"Tell her the Herrings were all right.\"", steps: [
+      ME("\"Tell her the Herrings were all right.\""),
+      T("ashton", "\"'The Herrings were all right.' She'll be appalled. She'll quote it for a week.\" He writes it down. \"Done. Credited to a gray-collared source.\""),
+    ] },
+  ] },
+  T("ashton", "\"Now go and loiter somewhere else, would you? I have two pages to go and a pen with perhaps six lines left in it.\"")
+]);
+
+// ═══════════ Maisie: Planke auf zwei Kisten, fünf Lavaglas-Murmeln ═══════════
+SD.scene("maisie", 2, "ev", [
+  N("Maisie has laid a plank across two fish crates at the top of the beach and is rolling a screwdriver shaft along it, nudging five glass marbles into a line. Her sleeves are up. There is a black smear on her forehead."),
+  T("maisie", "\"Hold that a sec, love.\" She puts a hand lamp in yours without looking. \"Not that end, that's the hot bit. Ta.\""),
+  T("maisie", "\"Five lava-glass marbles and not one of 'em out of true. Whoever made these knew what they were about. Pretty things, mind. I'd not trust one with a sum.\""),
+  { choice: [
+    { text: "\"How did the Lobsters do?\"", steps: [
+      ME("\"How did the Lobsters do?\""),
+      T("maisie", (s) => R("maisie", s) <= 6
+        ? "\"We came " + P("maisie", s) + ", love. Top half! Three duff goes at stations, fifteen minutes apiece, and still top half. Me dad'll want that on a postcard.\""
+        : "\"We came " + P("maisie", s) + ", love. Three duff goes at stations, fifteen minutes apiece, that's what did us. We got all five marbles home, though, and I'll take that.\""),
+    ] },
+    { text: "\"Did you fix anything today?\"", steps: [
+      ME("\"Did you fix anything today?\""),
+      T("maisie", "\"A crank, at one of the stations. Great naked flywheel on it and no guard. I stood in front of it till a man put one up. Bit of wire and tin. Not pretty.\" A beat. \"Champion, though.\""),
+    ] },
+    { text: "\"You've got something on your forehead.\"", steps: [
+      ME("\"You've got something on your forehead.\""),
+      T("maisie", "\"Have I? Ta.\" She wipes it and moves the smear to her ear. \"Solder. It's always solder. I'll have it out of me hair by Friday.\""),
+    ] },
+  ] },
+  T("maisie", "\"Right, you can set that lamp down, love. Tonight it's marbles. Tomorrow I've a table that's been sulking since Monday, and it'll not mend itself.\"")
+]);
+
+// ═══════════ Junho: der Bericht der Lobsters ═══════════
+SD.scene("junho", 2, "ev", [
+  N("Junho sits cross-legged on the sand a few yards from Maisie's plank, tablet propped on one knee, stylus moving in short, exact strokes. When your shadow reaches the screen he closes the cover halfway, thinks, and opens it again."),
+  T("junho", "\"Rowan. I'm drafting the Lobsters' report. Nobody requested it. It is three pages, and section two is about the rally itself.\""),
+  T("junho", "\"Observation: the scoring is well made. Walking costs nothing, talking costs nothing, and only a failed attempt costs. Nobody is punished for being slow, only for being wrong. Proposed adjustment: none.\""),
+  T("junho", (s) => "\"We finished " + P("junho", s) + ". Three failed attempts, fifteen minutes each, all listed. I checked the arithmetic twice, and once more for Maisie, who asked.\""),
+  { choice: [
+    { text: "\"Which attempt was yours?\"", steps: [
+      ME("\"Which of the three was yours?\""),
+      T("junho", "\"The third. A riddle with two valid readings. I chose the wrong one and defended it for four minutes.\" His ears go careful and even. \"Patch one: take the second reading first.\""),
+    ] },
+    { text: "\"Can I read it?\"", steps: [
+      ME("\"Can I read it?\""),
+      T("junho", "\"Not yet. There is a section called 'Things That Went Well'. It is two lines long. I would like it to be three before anyone reads it.\""),
+    ] },
+    { text: "\"Maisie says you counted everything.\"", steps: [
+      ME("\"Maisie says you counted everything.\""),
+      T("junho", "\"Walking was free, so I counted it anyway, for myself. Two thousand one hundred and six steps between the first station and the second. It is the only line on the page with no failures.\""),
+    ] },
+  ] },
+  T("junho", "\"Thank you for stopping. I would like to finish section two before the light changes. It is changing.\"")
+]);
+
+// ═══════════ Branden: die Tafel im nassen Sand ═══════════
+SD.scene("branden", 2, "ev", [
+  N((s) => "Branden is crouched at the waterline, scratching a grid into the wet sand with a stick: twelve rows, tally marks down one side. The Sprats are on row " + R("branden", s) + ". A long arrow runs from there up to the Crabs near the top."),
+  T("branden", "\"Don't step on the Sprats! That's US! It's a board! It's better than Tomi's, because it's got ARROWS!\""),
+  T("branden", (s) => "\"Petra's register says three failed attempts. I say three practices. Practice doesn't count.\" He jabs the stick at the sand. \"The Crabs are " + Math.max(1, R("branden", s) - R("georgie", s)) + " rows up. I measured it with my hand.\" Much smaller: \"Don't write that down.\""),
+  T("branden", "\"ANYWAY! Did you SEE the marbles?! Glass! From a VOLCANO!\""),
+  { choice: [
+    { text: "\"Three practices is a lot of practice.\"", hint: "Dry", steps: [
+      ME("\"Three practices is a lot of practice.\""),
+      T("branden", "\"It's the RIGHT amount! You can't be good at a thing till you've been bad at it three times. Somebody smart said that. Not me. I'm borrowing it. A borrowed rule is MINE now.\""),
+    ] },
+    { text: "\"Which volcano is it from?\"", steps: [
+      ME("\"Which volcano is it from?\""),
+      T("branden", "\"It's crater glass! From the crater! A volcano that gave up, and the glass kept going! I respect that more than anything.\""),
+    ] },
+    { text: "\"Draw the Herrings in.\"", steps: [
+      ME("\"Draw the Herrings in.\""),
+      T("branden", (s) => "\"You're row " + RW(s) + "! The ancient one gets a LINE!\" He scratches it in with a tiny " + (RW(s) === 1 ? "crown" : "flag") + " on the end. \"Don't stand on it.\""),
+    ] },
+  ] },
+  T("branden", "\"Next I'm measuring the whole beach. Don't help. Helping ruins the number.\"")
+]);
+
+// ═══════════ Trixie: ein Käfer in der Tasche ═══════════
+SD.scene("trixie", 2, "ev", [
+  N("Trixie comes along the tide line at a slow, careful walk, one hand cupped in front of her as if she were carrying soup. When she sees you she does not speed up. She just changes direction."),
+  T("trixie", "\"Rowan! Hello! Shh, don't — \" She opens her fingers a crack. \"A beetle. He climbed into my pocket at the very first station, and I didn't find him until the ride home. He's been ever so good about it.\""),
+  T("trixie", (s) => "\"We came " + P("trixie", s) + ". Branden says it's a rounding error. Cas narrated the whole route under his breath, even the queues, and honestly I think the beetle liked it.\""),
+  T("trixie", "\"Are you all right, though? Properly? That square was ever so loud.\""),
+  { choice: [
+    { text: "\"Loud, but good.\"", steps: [
+      ME("\"Loud, but good.\""),
+      T("trixie", "\"Loud-but-good. I like that one. It's how a hive sounds on a warm day. You can stand right next to it.\""),
+    ] },
+    { text: "\"Honestly? A bit wrung out.\"", hint: "Honest", steps: [
+      ME("\"Honestly? A bit wrung out.\""),
+      T("trixie", "\"Thank you for saying it properly. Most people say fine. Sit a second, slowly, so he doesn't wobble. We can just be quiet for a bit.\""),
+    ] },
+    { text: "\"What's the beetle's name?\"", steps: [
+      ME("\"What's the beetle's name?\""),
+      T("trixie", "\"He hasn't said yet. I'm waiting. It's rude to hurry a name.\""),
+    ] },
+  ] },
+  T("trixie", "\"Back round the palms, I think. The moths are about to come out.\" She nods at something small and pale over your shoulder. \"Hello, you.\"")
+]);
+
+// ═══════════ Cas: die Sendung für das Meer ═══════════
+SD.scene("cas", 2, "ev", [
+  N("Cas stands knee-deep in the shallows with his shoes in one hand and a pocket recorder in the other, giving the sea a play-by-play of the afternoon. He sees you and does not stop."),
+  T("cas", "\"...and the Sprats come home to a polite round of applause, one heckling gull, and the sound of Tomi's pencil, folks, which is very much the sound of a man doing arithmetic.\""),
+  T("cas", "He lowers the recorder. \"Off air: Hello, Rowan. Sorry. I was telling the sea. It's a good listener. It doesn't interrupt.\""),
+  T("cas", (s) => "\"The Sprats finished " + P("cas", s) + ". The tape says so, anyway. Branden has measured the gap to the top with his hand, and Trixie has a beetle in her pocket, so we're a very well-informed team.\""),
+  { choice: [
+    { text: "\"Can I hear the tape?\"", steps: [
+      ME("\"Can I hear the tape?\""),
+      T("cas", "\"Off air: It's mostly Branden. B-Branden and a gull. I'd keep it, though.\""),
+    ] },
+    { text: "\"Do the sunset.\"", hint: "Request", steps: [
+      ME("\"Do the sunset.\""),
+      T("cas", "The recorder comes up. \"And the sun goes down on Caldera Key, folks, a deserved one, a clean entry behind the palms. In the foreground, the Wildcard, looking like a man who has been asked to describe a sunset.\""),
+    ] },
+    { text: "\"You called the whole route out loud?\"", steps: [
+      ME("\"You called the whole route out loud?\""),
+      T("cas", "\"Off air: Every step. Station, queue, riddle. Branden said it helped him count. Trixie said it helped the beetle. I think the beetle was being polite.\""),
+    ] },
+  ] },
+  T("cas", "\"Off air: Good to see you. I'll hand back to the sea now. It's been very patient.\"")
+]);
+
+// ═══════════ Tomi: das Buch wird geschlossen ═══════════
+SD.scene("tomi", 2, "ev", [
+  N("Tomi paces a ten-step stretch of dry sand, chalk to the wrists, flipping through a ledger with a fresh tab stuck in it. He stops mid-turn when he sees you, and keeps the pencil moving anyway."),
+  T("tomi", "\"Wildcard! Perfect timing. I'm closing the book.\" He snaps the ledger shut. \"Rally's done, debts paid first, as always. Nobody sleeps owing on my page.\""),
+  T("tomi", (s) => RW(s) === 1
+    ? "\"Eleven to one on you, and it came in. The handling fee is the only reason I'm still standing. Barely.\" He taps the pencil against his teeth. \"Don't tell the Tower I said that.\""
+    : RW(s) <= 3
+      ? "\"Eleven to one on you, and it didn't quite come in. A podium isn't a payout, Wildcard. It's a story, and stories don't cover the handling fee.\""
+      : "\"Eleven to one on you, and it didn't come in. I'll take that as a compliment to the market. I'd have taken the other as a compliment to you.\""),
+  { choice: [
+    { text: "\"Who won big?\"", steps: [
+      ME("\"Who won big?\""),
+      T("tomi", "\"Information is inventory, Wildcard.\" The pencil taps. \"A Commons kid with a coin on the Gulls at three to one is going to bed rich. That's all you're getting. Level.\""),
+    ] },
+    { text: "\"Did the board come out right?\"", steps: [
+      ME("\"Did the board come out right?\""),
+      T("tomi", "\"Twelve lines, one smudge. Petra checked it twice against the register and never found the smudge. I did. It's mine. It goes in the third ledger as an expense.\""),
+    ] },
+    { text: "\"What's tomorrow's line?\"", steps: [
+      ME("\"What's tomorrow's line?\""),
+      T("tomi", "\"Tomorrow's a school day. Odds on pudding at lunch in the Mess: evens. Odds on Nathan being early: I don't take that one. It would be cruel to the other side.\""),
+    ] },
+  ] },
+  T("tomi", "\"Now excuse me. There are people on this beach who think they're square with me, and I have a page that says they are. I'd like to be early to the good news.\"")
+]);
+
+// ═══════════ Anni: der Bericht in neun Absätzen ═══════════
+SD.scene("anni", 2, "ev", [
+  N("Anni sits bolt upright on a folded blanket with a notebook on her knees, one red pen in her hand and a second tucked behind her ear for emergencies. She is not writing, which for Anni is the same as staring out to sea."),
+  T("anni", "\"Mr. Vance. Good evening.\" She closes the notebook on the pen, to keep the place. \"I am drafting the rally report. Nobody asked for it. It is nine paragraphs.\""),
+  T("anni", (s) => "\"The Gulls finished " + P("anni", s) + ". Miss Bell regards that as a loss, and is running laps on the shore, which is the permitted way to be upset. I have checked.\""),
+  T("anni", "\"We had two failed attempts. One was mine: I misread a clause. It is recorded in full, in the same size as everything else. That is the rule for one's own errors.\""),
+  { choice: [
+    { text: "\"Does the report mention my team?\"", steps: [
+      ME("\"Does the report mention my team?\""),
+      T("anni", "\"There is an appendix. Mr. Beaumont-Lyle, on the quay, is paragraph seven. Miss Capulet committed nothing at all; I have never written that sentence before. You are in it too, Mr. Vance. Your entry says 'present'.\""),
+    ] },
+    { text: "\"What did the Gulls do right?\"", steps: [
+      ME("\"What did the Gulls do right?\""),
+      T("anni", "\"They kept to the map. Mr. Eberhart read the sky, I read the map, and Miss Bell read the pair of us. It is a division of labor I would recommend to any team.\""),
+    ] },
+    { text: "\"Can I read the nine paragraphs?\"", steps: [
+      ME("\"Can I read the nine paragraphs?\""),
+      T("anni", "\"Paragraph one is a table of contents. Paragraph nine is a table of corrections. You may have the middle, once it is fair-copied.\""),
+    ] },
+  ] },
+  T("anni", "\"Lights-out on my floor is half past ten, Mr. Vance. I mention it only because I am on a beach, and cannot enforce it.\"")
+]);
+})(defineWorld, defineScene);
+</script>
+
+<script>/* 93-talk-sd2-d.js */
+// TAGES-DIALOGE TAG 2, ABEND NACH DER RALLYE, GRUPPE D (Küste, commons_shore; Pläne: 91u-plans-d2.js; Bausteine: 93-talk-sd.js; Pilot: 93-talk-sd2.js).
+// Figuren: sunny, magnus (Marlins), rana, viktor, mikoto (Urchins), sammy, eloise (Anchovies), dmitri (Lobsters), jessica (Oysters), freddie (ohne Team, sieht zu).
+// Jede Szene: eine Erzählzeile, Rede, genau eine Auswahl, kurzer Abschluss. Plätze nie fest: SD.rank(id, s) (Team der Figur), SD.RANK(s) (Rowans Team); lesbar von Platz 1 bis 12.
+// Rallye-Allgemeines, das hier vorkommt: Murmeln aus Lavaglas, Fischauktion um 18:00 (Rally Tokens), Gauntlet am Market Square, Siegerehrung, Customs House, Arcade, Hafen.
+(function (world, scene) {
+const SD = STORY.sd, T = SD.say, ME = SD.me;
+const ORD = (n) => ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth"][n] || (n + "th");
+const CAP = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const PL = (n) => (n ? ORD(n) : "somewhere in the middle");                     // Platz als Wort (Sicherung, falls kein Stand vorliegt)
+const TR = (id, s) => SD.rank(id, s) || 0;                                       // Platz des Teams der Figur
+const RK = (s) => SD.RANK(s) || 0;                                               // Platz von Rowans Team (Herrings)
+const FL = (s) => (s && s.flags) || {};
+
+// ═══════════ Sunny: zählt Boote ═══════════
+SD.scene("sunny", 2, "ev", [
+  { text: "Sunny sits on the sea wall with her bare feet over the drop, pointing at the dinghies tied off along the Commons end, one finger per hull. Her lips move." },
+  T("sunny", "\"Eleven. Eleven boats, and one of them wasn't here at breakfast.\" She looks round, and the grin arrives half a second after her eyes. \"Wildcard! Sorry. Occupational. Sit, I'm done counting. Probably.\""),
+  T("sunny", (s) => "\"The " + SD.fish("sunny") + " came " + PL(TR("sunny", s)) + ". Magnus has a graph open to decide if that's good news. I decided already: it's great. And I lost my board to your Victoria, table two, and I want a rematch. Tell her I said so.\""),
+  { choice: [
+    { text: "\"Why count the boats?\"", steps: [
+      ME("\"Why count the boats?\""),
+      T("sunny", "\"If I know how many are out, I know how many ought to be in.\" Short and calm, and then the grin comes back, a little slower than usual. \"Habit. Heads on a beach, boats on a wall. Same job.\""),
+    ] },
+    { text: "\"Did Victoria beat you fair?\"", steps: [
+      ME("\"Did Victoria beat you fair?\""),
+      T("sunny", "\"Fair as a ruler. She played like she was reading me the rules out loud, and then the rules won.\" She laughs at the sea. \"Best loss I've had since I got here. Fair's fair.\""),
+    ] },
+    { text: "\"Is Ashton's dinner still on?\"", steps: [
+      ME("\"Is Ashton's dinner still on, Saturday?\""),
+      T("sunny", "\"Tablecloths! Yes!\" She holds up one finger. \"I'm ordering everything. Not a threat. A promise. Tell him to bring cash and a sense of humor.\""),
+    ] }
+  ] },
+  T("sunny", "\"Go and eat before the kitchen shuts, Wildcard. I'll sit here a bit longer.\" Her eyes are already back on the boats. \"Somebody should watch them.\"")
+]);
+
+// ═══════════ Magnus: das Modell und die Rallye ═══════════
+SD.scene("magnus", 2, "ev", [
+  { text: "Magnus stands at the far end of the sea wall with the tablet held at arm's length, as if the sea might read it. The graph on the screen has a dotted line, a solid line, and one point a long way from both." },
+  T("magnus", (s) => "\"Vance.\" He does not look up. \"Marlins: modeled third, finished " + PL(TR("magnus", s)) + ". I said the error bars were wide. They were not wide enough.\""),
+  T("magnus", (s) => {
+    const r = RK(s);
+    if (r && r < 6) return "\"You were modeled sixth. You finished " + ORD(r) + ". That's " + (6 - r) + (6 - r === 1 ? " place" : " places") + " outside the interval, in your favor.\" A swipe. \"I'd like it noted that I said 'wide'.\"";
+    if (r === 6) return "\"You: modeled sixth, finished sixth.\" A swipe. \"It validates nothing. One sample. I'm irritated anyway.\"";
+    return "\"You: modeled sixth, finished " + PL(r) + ".\" A swipe, not unkind. \"That's noise. Probably. I'd assume the same, if I were you.\"";
+  }),
+  { choice: [
+    { text: "\"Sounds like noise to me.\"", steps: [
+      ME("\"Sounds like noise to me.\""),
+      T("magnus", "\"That's my line.\" A long swipe. \"…Noted. I'm going to say it came from the model.\""),
+    ] },
+    { text: "\"What did the model miss?\"", steps: [
+      ME("\"What did the model miss?\""),
+      T("magnus", "\"Baylee, in front of one crate at the Customs House. A long time of nothing, then the right answer.\" He types. \"The model had no cell for 'stands quietly near the truth'. I'm adding one.\""),
+    ] },
+    { text: "\"You bid up to your number and stopped.\"", steps: [
+      ME("\"You bid up to your number and stopped. At the auction.\""),
+      T("magnus", "\"Expected value. Not a token over.\" He looks up, which is an event. \"Discipline is the one part of this I don't have to model.\""),
+    ] }
+  ] }
+]);
+
+// ═══════════ Rana: das Ende des Strands ═══════════
+SD.scene("rana", 2, "ev", [
+  { text: "Rana sits at the far end of the shore, back against the seawall, a sleeve of crackers on one knee, her thumb flicking the same three cards to the top of her hand. It is, obviously, the farthest end there is." },
+  T("rana", "\"…You found it.\" She doesn't look up. \"The end of the beach. Congratulations. Don't make it a landmark.\""),
+  T("rana", (s) => "\"Urchins. " + CAP(PL(TR("rana", s))) + ".\" A weather report. \"Hale read a tide table for a card shop. Yamaguchi apologized to a pigeon. Three times. It left anyway.\""),
+  { choice: [
+    { text: "\"Mind if I sit?\"", steps: [
+      ME("\"Mind if I sit here?\""),
+      T("rana", "\"It's a beach.\" A cracker slides across the sand and stops against your shoe. \"Don't talk.\""),
+    ] },
+    { text: "\"The route was good.\"", steps: [
+      ME("\"Whoever built the route, it was good.\""),
+      T("rana", "\"Harbor first, while the tide was out. The arcade last, because Yamaguchi's good at puzzles and bad at queues, and if you do a puzzle tired, it —\" She stops. \"Whatever. It was a route.\""),
+    ] }
+  ] },
+  T("rana", "\"Late supper's on. Mama counts.\" Back to the cards. \"Go.\"")
+]);
+
+// ═══════════ Viktor: der Boden unter dem Meer ═══════════
+SD.scene("viktor", 2, "ev", [
+  { text: "Viktor sits on an upturned dinghy with a small sketchbook on his knee, drawing the line where the seawall meets the sand in hard, patient pencil. Not the sea. The ground under it." },
+  T("viktor", (s) => "\"Rowan.\" He keeps drawing. \"Urchins, " + PL(TR("viktor", s)) + ". Three went out. Three came back.\" The pencil does not pause. \"That is the result I keep.\""),
+  T("viktor", "\"Port Mulligan has more stairs than it admits to. Two flights were on no map in that square. We used both.\""),
+  { choice: [
+    { text: "\"Which station was the worst?\"", steps: [
+      ME("\"Which station was the worst?\""),
+      T("viktor", "\"The harbor steps.\" Flat. \"Green below the third. We took a different station. Rana didn't argue. That's how I knew.\""),
+    ] },
+    { text: "\"Can I see the drawing?\"", steps: [
+      ME("\"Can I see the drawing?\""),
+      T("viktor", "\"Seawall.\" He turns the book: forty-odd meters of it, stone by stone. \"Wrong by a foot at the east end. The tide is hiding the rest.\" He tilts it a degree. \"Don't lean on it. It's damp.\""),
+    ] },
+    { text: "\"Did you and Rana agree on the route?\"", steps: [
+      ME("\"Did you and Rana agree on the route?\""),
+      T("viktor", "\"No.\" A pause. \"It worked. That's different.\""),
+    ] }
+  ] },
+  T("viktor", "\"Mm.\" He closes the book on the pencil to keep the page. \"Wind's gone round to the east. That's all the news. Go and eat.\"")
+]);
+
+// ═══════════ Mikoto: Liste und Möwe ═══════════
+SD.scene("mikoto", 2, "ev", [
+  { text: "Mikoto sits on the sea wall with his notebook open on his knees and a pencil behind one ear. A gull stands a polite distance off and watches the notebook as if it owed her money." },
+  T("mikoto", (s) => "\"" + (FL(s).mikoto_rowrow ? "Row-Row" : "Rowan") + "! Hi! Sorry. Don't mind her, that's Mrs. Pemberton, she followed me from the harbor. I think she wants the list.\""),
+  T("mikoto", (s) => "\"We came " + PL(TR("mikoto", s)) + "! Out of twelve! Number one on the list of what could go wrong was 'we come last'. Number two was 'I laugh at the board'. Neither happened. I'm framing the page.\""),
+  { choice: [
+    { text: "\"What's on the nice list today?\"", steps: [
+      ME("\"What's on the nice list today?\""),
+      T("mikoto", "\"One: a man in the fish hall who said 'take your time' when I dropped a token under a bench. Two: Rana said 'Yamaguchi' and it didn't sound like a complaint. Three —\" He looks at his shoes. \"Three's that you asked. Thank you. I mean — thank you. Not sorry.\""),
+    ] },
+    { text: "\"You didn't laugh at the board?\"", steps: [
+      ME("\"You didn't laugh at the board? Not once?\""),
+      T("mikoto", "\"Not once! Well, not at the board.\" He glances sideways, pink. \"Rana noticed. She didn't say a word. She pushed me a cracker. I'm fairly sure that's the highest honor in her country.\""),
+    ] }
+  ] }
+]);
+
+// ═══════════ Sammy: Letzter, und glücklich ═══════════
+SD.scene("sammy", 2, "ev", [
+  { text: "Sammy paces the same four strides of shore in his long coat: four strides, turn, four strides, turn, like a man waiting for an ominous tide that has not yet been told." },
+  T("sammy", (s) => "\"The Anchovies.\" Low, slow, to the horizon. \"" + (TR("sammy", s) >= 12 ? "Last." : CAP(PL(TR("sammy", s))) + ".") + "\" Then ordinary, all at once: \"Sorry! That was meant to land harder. We lost every board, and it was the best day I've had here.\""),
+  T("sammy", "\"Leona read the rule sheet standing up the whole way. Eloise painted a gull on her hand during the Gauntlet. I held doors. Fourteen doors.\" Ordinary, pleased. \"Nobody looked at me once when we were losing. They were looking at the board.\""),
+  { choice: [
+    { text: "\"Sounds like a good day.\"", steps: [
+      ME("\"Sounds like a good day.\""),
+      T("sammy", "\"It was.\" Low, then caught by surprise, ordinary: \"It really was. I mean, I was mysterious. Mostly. But nobody checked, and it was so much lighter.\""),
+    ] },
+    { text: "\"Got a new line, haven't you?\"", steps: [
+      ME("\"You've got a new line, haven't you?\""),
+      T("sammy", "\"Thirty-eight.\" Low, to the sea. \"'Last is only first, seen from behind.'\" Ordinary: \"Did that land? It sounded better at the auction.\""),
+      ME("\"It landed.\""),
+      T("sammy", "\"Really? Oh. Good. I'll keep it.\" Low, instantly: \"…Thank you.\" Ordinary: \"Sorry. Both of those.\""),
+    ] }
+  ] }
+]);
+
+// ═══════════ Eloise: Farben und Notizen auf der Hand ═══════════
+SD.scene("eloise", 2, "ev", [
+  { text: "Eloise sits cross-legged in the sand with a panel the size of a playing card propped on one knee, painting the last of the light with a brush that has maybe four hairs left. Her free hand is covered in small colored notes." },
+  T("eloise", "\"Oh — the berry. Rowan.\" She doesn't look up. \"Stand just there. No, I've lost it. Stay anyway, you're a good color to have near.\""),
+  T("eloise", (s) => "She holds out her palm. In careful orange: ANCHOVIES — " + PL(TR("eloise", s)).toUpperCase() + ". \"Sammy wrote it so I'd know what we were. I thought we'd done well. Leona said that was the wrong word, but she smiled, so I kept it.\""),
+  T("eloise", "\"The red marble at the auction was the best part. The inside of a cherry. I wanted to look at it for an hour, honey, and a man with a bell kept saying it was for points.\""),
+  { choice: [
+    { text: "\"What are you painting?\"", steps: [
+      ME("\"What are you painting?\""),
+      T("eloise", "\"The harbor, just before the square.\" She tilts the panel: a thin wedge of gray-green with one orange spark. \"The water was doing something. I'm trying to get what it was doing, not how it looked.\""),
+    ] },
+    { text: "\"Do you know what day it is?\"", steps: [
+      ME("\"Do you know what day it is?\""),
+      T("eloise", "\"Tuesday.\" She checks her hand, where a small blue word has half washed off. \"I believe. It felt like one. A bit olive.\""),
+    ] }
+  ] }
+]);
+
+// ═══════════ Dmitri: der Abend beginnt ═══════════
+SD.scene("dmitri", 2, "ev", [
+  { text: "Dmitri sits at the end of the sea wall in his striped blanket with a thermos between his boots, watching the water as if somebody had to. By the time you reach him, one eye is entirely open." },
+  T("dmitri", "\"Rowan.\" He shifts along without being asked. \"You came back from the town in one piece. I count that as a result. Sit. The tea is only a little cold.\""),
+  T("dmitri", (s) => "\"The Lobsters finished " + PL(TR("dmitri", s)) + ". Maisie spoke to every machine in Port Mulligan, and two of them answered her. Junho wrote down all of it, including the answers.\""),
+  T("dmitri", "\"I attended. Some of me. The part that attended was useful at the stations. The rest slept in a doorway by the harbor for a while. Nobody noticed. It was efficient.\""),
+  { choice: [
+    { text: "\"Was it fun?\"", steps: [
+      ME("\"Was it fun?\""),
+      T("dmitri", "\"It was loud. It was very honest.\" He considers the thermos. \"At the end, twelve teams stood in one square and found out how much they wanted it. I do not often see so many people want something in the open.\""),
+    ] },
+    { text: "\"Staying out here tonight?\"", steps: [
+      ME("\"Are you staying out here tonight?\""),
+      T("dmitri", "\"For a while. Somebody on the row ought to be awake, and tonight it is easy. They are all tired in the good way.\" He unscrews the cap of the thermos and holds it out to you."),
+    ] }
+  ] },
+  T("dmitri", "\"The evening blend.\" He pours. \"It is mostly sugar. Drink it before it remembers it is tea.\"")
+]);
+
+// ═══════════ Jessica: Meeresluft und Clémence ═══════════
+SD.scene("jessica", 2, "ev", [
+  { text: "Jessica stands at the edge of the sand with her parasol furled and planted like a flag, one fingertip on the small enamel bird at her collar, watching the sea go slowly to slate." },
+  T("jessica", (s) => "\"Mr. Vance.\" The smallest of nods. \"The Oysters placed " + PL(TR("jessica", s)) + ". Mr. Whisper is in the common room, composing a case against the board. Miss Lund is photographing it, for the record. I said I would take the sea air.\""),
+  T("jessica", "\"Clémence slept through all of it.\" A touch to the bird. \"I bid once, at 'going twice'. A lady is never in a hurry. It is a pity auctioneers are.\""),
+  { choice: [
+    { text: "\"You and Ashton were very civil.\"", steps: [
+      ME("\"You and Ashton were very civil to each other.\""),
+      T("jessica", "\"Mr. Beaumont-Lyle bowed, and then regretted it.\" The head tilts one degree. \"I thought it was the most honest thing anyone did in that street all day.\""),
+    ] },
+    { text: "\"Nathan says oysters make pearls.\"", steps: [
+      ME("\"Nathan says oysters make pearls.\""),
+      T("jessica", "\"He does. I should like it noted that oysters make pearls out of irritation.\" Dry. \"I have decided to take it as a compliment to the whole team, and to Mr. Whisper in particular.\""),
+    ] },
+    { text: "\"Did you enjoy it?\"", steps: [
+      ME("\"Did you enjoy it?\""),
+      T("jessica", "\"I laughed twice. Out loud. In a public street.\" She looks briefly at the sky. \"Miss Lund photographed it. I am hoping the film was overexposed.\""),
+    ] }
+  ] }
+]);
+
+// ═══════════ Freddie: kein Team, aber alles gehört ═══════════
+SD.scene("freddie", 2, "ev", [
+  { text: "Freddie lies on her stomach on the sea wall with her chin over the edge and her goggles pushed up on her forehead, watching something in the water that you cannot see at all." },
+  T("freddie", (s) => "\"" + (FL(s).freddie_held_jacket ? "Jacket man" : "Rowan") + "! Shh — there's a — no. It's gone. A wrasse. It looked at me like I was late.\" She rolls over. \"Everyone's been telling me everything since the carts came in. All at once.\""),
+  T("freddie", (s) => "\"And the Herrings came " + PL(RK(s)) + "!\" She says it as if she had always known. \"FACT: a school of herring turns as one fish. Nobody's in charge. Who was in charge of you?\""),
+  { choice: [
+    { text: "\"Did you swim round the island?\"", steps: [
+      ME("\"Did you swim round the island?\""),
+      T("freddie", "\"NOT YET.\" She flops onto her back. \"I asked the mayor. He said yes before he understood the question. Then Mama Odalys said not in the dark and not on an empty plate. So: tomorrow, before breakfast.\""),
+    ] },
+    { text: "\"Victoria had the sheet. Ashton had the charm.\"", steps: [
+      ME("\"Nobody, really. Victoria had the sheet. Ashton had the charm.\""),
+      T("freddie", "\"That's a school! That's exactly a school!\" She points at you with a goggle strap. \"Nobody's in charge, and everybody knows when to turn. You're an octopus who's been hanging around with fish.\""),
+    ] }
+  ] }
+]);
+})(defineWorld, defineScene);
+</script>
+
 <script>/* 93-talk-sd2.js */
 // TAGES-DIALOGE TAG 2, ABEND NACH DER RALLYE (Pläne: 91u-plans-d2.js). Pilot: Inya.
 (function (world, scene) {
@@ -91584,7 +92456,7 @@ SD.scene("inya", 2, "ev", [
       T("inya", "\"Since the ferry stop.\" She points one finger at the sea. \"Two laps of this, then supper. Come on the third one if you want to be useful.\""),
     ] }
   ] },
-  T("inya", "\"Ranked tomorrow at two.\" She is already turning back to the water. \"Not before. Tonight I run it off.\"")
+  T("inya", "\"Class tomorrow, the fair after.\" She is already turning back to the water. \"Tonight I run it off.\"")
 ]);
 })(defineWorld, defineScene);
 </script>
