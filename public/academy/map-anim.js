@@ -10,12 +10,21 @@
 //     ruhiges Wasser.
 //   • Kielwasser der Fähre (Map mit ship_base_0): der ganze Schaum ist Animation, im Sprite steht keiner mehr — fließender
 //     Schaumteppich hinter dem Heck, Schaumsaum an der Bordwand, Polster am Bug und die beiden auslaufenden Bugwellen-Kämme.
+//   • Fahnen im Wind (world.json › c5.alt, Art flag; tools/mapgen/c5_flags.py): die Karten-Sprites tragen nur den Mast, das Tuch
+//     ist eine Bildfolge auf demselben Blatt (acht Bilder, die Welle läuft nach außen). Takt nach dem Wetter (weather.js, ppWind):
+//     ruhig 6 Bilder/s, Regen/Schnee/Hagel 12, Sturm 20. Fahnenmasten, Wimpel am Pool, Flagge am Heck der Fähre, Randfahnen der Arena.
+//   • Spieler an den Duelltischen (Art lay): alle paar Sekunden legt einer der beiden eine Karte (Arm über dem Tisch), dazu leise
+//     der Kartenton (placement) — nur wenn der Tisch im Bild steht. Projektion der Holo-Tische (Art cyc): vier Bilder, Abtastzeile.
+//   • Gründerbrunnen des Quad (Sprites fount_s0…, c5.fount): fünf Wasserstrahlen aus den Speiern der Trommel ins untere Becken,
+//     Aufschlag und Ringe, Ringe um den Sockel; die Wasserflächen selbst glitzern wie jedes Wasser in den Dingen (PX_WATER).
+//     Der Brunnen ist in aufrechte Scheiben geschnitten (jede mit eigenem Fußpunkt): die Animation wird je Scheibe beschnitten.
 // Stil (CLAUDE.md): ein Kartenpixel = eine Zelle, ganze Pixel, kein Alpha (Auflösen als 4×4-Bayer-Raster), ruhiger Takt
 // (8 Bilder/s, Wasser 12), feste Farbreihen je Tageszeit (Tag, Dämmerung, Nacht/dunkler Raum): Rauch und Dampf aus
 // data/palette.json, das Kielwasser in den Wasser- und Schaumtönen der Kartenpalette. Die Uhrzeiger nehmen ihre Farbe aus
 // dem gerade gezeigten Chipset (ein Pixel des Sprites), passen also zu jeder Tageszeit.
 // Alles ist eine reine Funktion der Zeit (keine Partikel-Zustände): nichts flackert beim Neuzeichnen, nichts läuft weiter,
 // wenn die Karte nicht gezeichnet wird, und gezeichnet wird nur, was im Bildausschnitt liegt.
+// Ton: Fahnen und Brunnen bewusst stumm (Dauer-Kulisse wie Rauch und Kielwasser; Wind und Regen klingen schon über weather.js).
 // Ton: bewusst stumm. Rauch, Dampf, Kielwasser, Flammenflackern und Wasserglitzern sind Dauer-Kulisse ohne Aufbruch/Aufprall (ein Dauerton je Quelle würde
 // Musik und Wetter überlagern). Die Uhr tickt nicht hörbar: der einzige passende Klang in public/sounds (doom_tick) ist ein
 // 0,6 s langer, tonaler Schlag — im Sekundentakt neben jeder Wanduhr würde er stören.
@@ -99,6 +108,8 @@
     clock_tower_se: [{px:9,py:-121,t:1,k:0.73,s:-1,lm:8,lh:5,ls:0,y0:-135,rows:[[12,14],[11,15],[10,15],[9,16],[8,16],[7,16],[6,16],[6,16],[5,16],[5,16],[4,15],[4,15],[4,15],[3,15],[3,13],[2,14],[2,13],[2,13],[1,12],[1,12],[1,12],[1,10],[1,9],[1,9],[1,7],[2,6],[4,6]],fix:[8,-129,8,-131,8,-128,8,-130,8,-127,6,-127,8,-126,6,-126,8,-125,6,-125,8,-124,6,-124,8,-123,6,-123,8,-122,6,-122,8,-121,6,-121,8,-120,6,-120,9,-131,11,-131,9,-130,9,-132,9,-129,7,-129,9,-128,7,-128,9,-127,7,-127,9,-126,7,-126,9,-125,7,-125,9,-124,7,-124,9,-123,7,-123,9,-122,7,-122,9,-121,7,-121,10,-122,10,-124,10,-121,10,-123,11,-122,11,-124,11,-121,11,-123,12,-122,12,-124,12,-121,12,-123],hc:[8,-129],sc:[15,-121]},{px:-14,py:-119,t:1,k:0.79,s:1,lm:7,lh:4,ls:0,y0:-131,rows:[[-18,-18],[-20,-16],[-21,-15],[-21,-14],[-21,-13],[-21,-12],[-21,-12],[-21,-11],[-21,-10],[-20,-10],[-20,-9],[-20,-9],[-19,-9],[-19,-8],[-18,-8],[-18,-8],[-18,-7],[-17,-7],[-16,-7],[-16,-7],[-15,-7],[-14,-7],[-13,-7],[-12,-8],[-10,-9]],fix:[-14,-126,-14,-128,-14,-125,-14,-127,-14,-124,-16,-124,-14,-123,-16,-123,-14,-122,-16,-122,-14,-121,-16,-121,-14,-120,-16,-120,-14,-119,-16,-119,-14,-118,-16,-118,-13,-117,-13,-119,-13,-116,-13,-118,-12,-115,-12,-117,-12,-114,-12,-116,-11,-113,-11,-115,-11,-112,-11,-114],hc:[-14,-125],sc:[-17,-112]}],
     clock_tower_sw: [{px:-10,py:-122,t:1,k:0.77,s:1,lm:8,lh:5,ls:0,y0:-135,rows:[[-15,-13],[-16,-12],[-16,-11],[-17,-10],[-17,-9],[-17,-8],[-17,-7],[-17,-7],[-17,-6],[-17,-6],[-16,-5],[-16,-5],[-16,-5],[-16,-4],[-15,-4],[-15,-3],[-15,-3],[-14,-3],[-13,-2],[-13,-2],[-13,-2],[-12,-2],[-11,-2],[-10,-2],[-9,-2],[-8,-3],[-7,-5]],fix:[-10,-130,-10,-132,-10,-129,-10,-131,-10,-128,-12,-128,-10,-127,-12,-127,-10,-126,-12,-126,-10,-125,-12,-125,-10,-124,-12,-124,-10,-123,-12,-123,-10,-122,-12,-122,-10,-121,-12,-121,-9,-130,-11,-130,-9,-129,-9,-131,-9,-128,-11,-128,-9,-127,-11,-127,-9,-126,-11,-126,-9,-125,-11,-125,-9,-124,-11,-124,-9,-123,-11,-123,-9,-122,-11,-122,-9,-121,-11,-121,-9,-120,-11,-120,-8,-119,-8,-121,-8,-118,-8,-120,-8,-117,-10,-117,-7,-117,-7,-119,-7,-116,-7,-118,-6,-115,-6,-117,-6,-114,-6,-116],hc:[-10,-129],sc:[-12,-113]},{px:13,py:-119,t:1,k:0.79,s:-1,lm:7,lh:4,ls:0,y0:-131,rows:[[17,17],[15,19],[14,20],[13,20],[12,20],[11,20],[11,20],[10,20],[9,20],[9,18],[8,19],[8,18],[8,18],[7,18],[7,17],[7,17],[6,17],[6,16],[6,15],[6,14],[6,14],[6,12],[6,11],[7,11],[8,9]],fix:[13,-127,15,-127,13,-126,13,-128,13,-125,11,-125,13,-124,11,-124,13,-123,11,-123,13,-122,11,-122,13,-121,11,-121,13,-120,11,-120,13,-119,11,-119,13,-117,11,-117,14,-119,14,-121,14,-118,14,-120,15,-119,15,-121,15,-118,15,-120,16,-119,16,-121,16,-118,16,-120],hc:[13,-127],sc:[19,-119]}],
     clock_tower_w: [{px:0,py:-111,t:2,k:1.0,s:0,lm:7,lh:4,ls:7,y0:-120,rows:[[-3,4],[-5,6],[-6,7],[-7,8],[-8,9],[-8,9],[-9,10],[-9,10],[-9,10],[-9,10],[-9,10],[-9,10],[-9,10],[-8,9],[-8,9],[-7,8],[-6,7],[-5,6],[-3,4]],fix:[0,-118,0,-120,0,-117,0,-119,0,-116,-2,-116,0,-115,-2,-115,0,-114,-2,-114,0,-113,-2,-113,0,-112,-2,-112,0,-111,-2,-111,0,-110,-2,-110,1,-119,-1,-119,1,-118,1,-120,1,-117,-1,-117,1,-116,-1,-116,1,-115,-1,-115,1,-114,-1,-114,1,-113,-1,-113,1,-112,-1,-112,1,-111,-1,-111,1,-109,-1,-109,2,-110,2,-112,2,-109,2,-111,3,-109,3,-111,3,-108,3,-110,4,-109,4,-111,4,-107,2,-107,5,-108,5,-110,5,-107,5,-109],hc:[0,-118],sc:[0,-101]}],
+    // der Uhrturm im Figurenmaßstab (tools/mapgen/w4_buildings.py: k5_clock_tower; vermessen am gebauten Sprite, Zeiger 2 px breit)
+    k5_clock_tower: [{px:-1,py:-164,t:2,k:1.0,s:0,lm:12,lh:8,ls:13,y0:-178,rows:[[-3,2],[-6,5],[-8,7],[-9,8],[-10,9],[-11,10],[-12,11],[-13,12],[-13,12],[-14,13],[-14,13],[-14,13],[-14,13],[-14,13],[-14,13],[-14,13],[-14,13],[-14,13],[-14,13],[-14,13],[-13,12],[-13,12],[-12,11],[-11,10],[-10,9],[-9,8],[-8,7],[-6,5],[-3,2]],fix:[6,-174,5,-175,4,-173,3,-174,5,-173,4,-174,4,-172,3,-173,5,-172,6,-173,3,-171,2,-172,4,-171,3,-172,3,-170,2,-171,4,-170,5,-171,2,-169,1,-170,3,-169,2,-170,-7,-168,-8,-169,1,-168,0,-169,2,-168,1,-169,-7,-167,-8,-168,-6,-167,-5,-168,-5,-167,-6,-168,1,-167,0,-168,2,-167,3,-168,-6,-166,-7,-165,-5,-166,-4,-167,-4,-166,-3,-167,0,-166,-1,-167,1,-166,0,-167,-4,-165,-3,-166,-3,-165,-2,-166,-2,-165,-3,-166,0,-165,-1,-166,1,-165,2,-166,-3,-164,-4,-163,-2,-164,-1,-165,-1,-164,-2,-163,0,-164,-1,-165,-1,-163,-2,-162],hc:[-1,-164],sc:[-1,-180]}],
     i_clock: [{px:-1,py:-20,t:1,k:1,s:0,lm:3,lh:2,ls:0,y0:-23,rows:[[-3,2],[-3,2],[-3,2],[-4,2],[-3,2],[-3,2],[-1,-1]],fix:[-1,-23,-3,-23,-1,-22,-3,-22,-1,-21,-3,-21,0,-20,0,-22,1,-20,1,-22],hc:[-1,-23],sc:[-1,-20],blink:1}]
   };
 
@@ -414,7 +425,7 @@
   const PX_OPEN = /^(bonfire|torch|i_torch|i_brazier|i_fire|i_candles|i_xcandelabra|i_xforge)/;
   const PX_BOX = /^(i_stove|i_ystove|i_xkachel|i_ykachel|i_xpotbelly|i_ypotbelly|i_xsmoker)/;
   const PX_GLOW = /^(i_xlantern|st_gaslamp)/;
-  const PX_WATER = /^(trough|pump|well$|i_tub|i_xtub|i_ytub|i_sink|i_ysink|i_ywashstand|i_xwashstand|i_xaquarium|i_xfont|i_xwaterbarrel|spring)/;
+  const PX_WATER = /^(fount_s|c5_birdbath|c5_lilybasin|c5_fishfount|i_c5_prismfount|trough|pump|well$|i_tub|i_xtub|i_ytub|i_sink|i_ysink|i_ywashstand|i_xwashstand|i_xaquarium|i_xfont|i_xwaterbarrel|spring)/;
   const pxKind = (n) => PX_OPEN.test(n) ? 'open' : PX_BOX.test(n) ? 'box' : PX_GLOW.test(n) ? 'glow' : PX_WATER.test(n) ? 'water' : null;
   // Glut einer offenen Feuerstelle ohne eigene Quelle: Funken über der Flamme (Mitte und Breite der Maske)
   const PX_EMBER = /^(i_firex|i_xforge)/;
@@ -428,7 +439,7 @@
   // Maske am Tagblatt: [{ dx, up, r (Reihe), k (Stufe 0…3), in (Innenpixel), a1/a2 (darüber darf gezüngelt werden) }]
   function pxMask(D, day, i, kind) {
     const m = D.ometa[i], C = D.fxCols, map = new Map();
-    const rows = kind === 'water' ? (/^spring/.test(D.names[i]) ? ['glass'] : ['sea', 'deep']) : ['lava', 'yellow'];
+    const rows = kind === 'water' ? (/^(spring|i_c5_prism)/.test(D.names[i]) ? ['glass'] : ['sea', 'deep']) : ['lava', 'yellow'];
     rows.forEach((r, ri) => C[r].forEach((c, k) => map.set(rgbKey(c[0], c[1], c[2]), [ri, k])));
     const px = rectPixels(day, m[0], m[1], m[2], m[3]), w = m[2], h = m[3];
     const at = (x, y) => { if (x < 0 || y < 0 || x >= w || y >= h) return null; const o = (y * w + x) * 4; return px[o + 3] ? map.get(rgbKey(px[o], px[o + 1], px[o + 2])) || null : null; };
@@ -499,6 +510,68 @@
     }
   }
 
+  // ───────── Runde 5: Bildfolgen neben dem Sprite (Fahnen, Kartenlegen, Projektion) und der Gründerbrunnen ─────────
+  // world.json › c5.alt: { Sprite: [[Art, Name der Bildfolge, dx (ab Anker = Fußpunkt-x), dy (ab oberster Zeile des Sprites), Bildbreite, Bildhöhe, …]] }
+  // (der Anker liegt zu jeder Tageszeit gleich, die linke Kante nicht: Schatten und der Rand der Arena verbreitern das Sprite).
+  // Die Bildfolge liegt auf dem Blatt ihres Sprites (sheets.py), also im selben Bild `img`; ihre Lage steht in der Tabelle der
+  // gerade gezeigten Tageszeit. Liegt sie (ungenutztes Sprite) auf einem anderen Blatt, bleibt das Sprite still.
+  const FLAG_STEP = [166, 83, 50];                      // ms je Bild: ruhig, Wind (Regen, Schnee, Hagel), Sturm
+  const windLevel = () => { try { return typeof window.ppWind === 'function' ? window.ppWind() : 0; } catch (e) { return 0; } };
+  const laid = new Map();                               // Tisch+Seite → { c: Umlauf, t: zuletzt gezeichnet } (Ton genau einmal je Karte)
+  function drawAlt(g, alt, tab, ob, m, img, lx, ty, time, windy) {   // lx: Anker-x auf der Leinwand, ty: oberste Zeile
+    for (let k = 0; k < alt.length; k++) {
+      const a = alt[k], am = tab[a.ai]; if (!am || am[11] !== m[11]) continue;
+      if (a.kind === 'flag') {
+        const f = mod(Math.floor(time / FLAG_STEP[windy ? windLevel() : 0]) + ob[1] * 3 + ob[2] + k * 5, a.n);
+        g.drawImage(img, am[0] + f * a.fw, am[1], a.fw, a.fh, lx + a.dx, ty + a.dy, a.fw, a.fh);
+      } else if (a.kind === 'cyc') {
+        const f = mod(Math.floor(time / a.step) + ob[1], a.n);
+        if (f) g.drawImage(img, am[0] + f * a.fw, am[1], a.fw, a.fh, lx + a.dx, ty + a.dy, a.fw, a.fh);
+      } else if (a.kind === 'lay') {
+        const seed = ob[1] * 7 + ob[2] * 13, P = 9000 + (seed % 5) * 1300, tt = time + seed * 137 + a.side * (P >> 1), c = Math.floor(tt / P), ph = tt - c * P;
+        const key = ob[1] + ',' + ob[2] + ',' + a.side, L = laid.get(key) || { c: -1, t: -1e9 }, live = time - L.t < 300;   // live: der Tisch wurde eben noch gezeichnet (nicht das einmalige Kartenbild hinter einem Gespräch)
+        if (ph < 660) {
+          g.drawImage(img, am[0], am[1], a.fw, a.fh, lx + a.dx, ty + a.dy, a.fw, a.fh);
+          if (L.c !== c) {
+            if (live && ph < 200 && lx + a.dx < g.canvas.width && lx + a.dx + a.fw > 0 && ty < g.canvas.height && ty + m[3] > 0 && typeof sfx === 'function') {
+              try { sfx('placement', 0.1, { rate: 1.3 + (seed % 3) * 0.08 }); } catch (e) {}
+            }
+            L.c = c;
+          }
+        }
+        L.t = time; laid.set(key, L);
+      }
+    }
+  }
+  // Gründerbrunnen: Koordinaten im ungeschnittenen Bild (c5_marks.FOUNT); xa, top: linke obere Ecke der Scheibe darin
+  function drawFount(g, F, sl, w, lx, ty, t, tone) {
+    const C = FOAM[tone], f = Math.floor(t / WSTEP), f8 = Math.floor(t / STEP), xa = sl[0], top = sl[1];
+    const dot = (x, y, c) => { if (x >= xa && x < xa + w && y >= top) { g.fillStyle = c; g.fillRect(lx + x - xa, ty + y - top, 1, 1); } };
+    const e1 = F.e1, e2 = F.e2, e4 = F.e4;
+    // Ringe um den Sockel im oberen Becken (vordere Hälfte)
+    for (let j = 0; j < 2; j++) {
+      const a = mod(f8 + j * 6, 12) / 12, rx = e4[2] + 2 + a * 5, ry = e4[3] + 1 + a * 2, cy = e4[1] + F.wall4 - 1;
+      for (let i = 2; i < 30; i++) { if ((i + j + (a > 0.5 ? f8 : 0)) % 2) continue; const an = i * 0.1047; dot(Math.round(e4[0] + rx * Math.cos(an)), Math.round(cy + ry * Math.sin(an)), a < 0.5 ? C[0] : C[1]); }
+    }
+    // die Strahlen aus den Speiern und ihr Aufschlag
+    const tri = mod(f8, 40) / 40, pulse = tri < 0.5 ? tri * 2 : 2 - tri * 2;
+    for (let k = 0; k < F.spouts.length; k++) {
+      const an = F.spouts[k], cs = Math.cos(an), sn = Math.sin(an);
+      const x0 = e2[0] + e2[2] * cs, y0 = e2[1] + e2[3] * sn + 7, r = 0.74 + 0.08 * pulse, x1 = e1[0] + e1[2] * r * cs, y1 = e1[1] + e1[3] * r * sn + 2, n = 24;
+      let px = -1, py = -1, c = 0;
+      for (let i = 0; i <= n; i++) {
+        const u = i / n, x = Math.round(x0 + (x1 - x0) * u * (1.4 - 0.4 * u)), y = Math.round(y0 + (y1 - y0) * u * u - (2 + 2 * pulse) * 4 * u * (1 - u) * (1 - u));
+        if (x === px && y === py) continue; px = x; py = y; c++;
+        const q = mod(c - f - k * 3, 6); if (q > 3) continue;
+        dot(x, y, q < 2 ? C[0] : C[1]);
+      }
+      const X = Math.round(x1), Y = Math.round(y1), p = (f8 + k) & 1;
+      dot(X - 1, Y, C[0]); dot(X, Y, C[0]); dot(X + 1, Y, C[0]); dot(X + (p ? -1 : 1), Y - 1, C[0]);
+      const a = mod(f8 + k * 3, 8) / 8, rr = 2 + a * 4;
+      for (let i = 0; i < 16; i++) { if ((i + k) % 2 && a > 0.4) continue; const q = i * 0.3927; dot(Math.round(X + rr * Math.cos(q)), Math.round(Y + rr * 0.45 * Math.sin(q)), a < 0.5 ? C[1] : C[2]); }
+    }
+  }
+
   const HOOKS = [];
   // ───────── Anbindung an die Engine ─────────
   // create({ D, T, minutes }) → { enter(A), obj(g, o, m, img, cam, time, tone, windy), flat(…), over(…) }
@@ -517,7 +590,17 @@
       overOf[i] = over.length ? over : null;
       const pk = DAY && D.fxCols ? pxKind(n) : null;
       let hook = null; for (const h of HOOKS) { hook = h(D, n); if (hook) break; }   // eigene Zeichner je Sprite (z. B. arena-board.js)
+      const c5 = D.c5 || {}, ar = c5.alt && c5.alt[n], fs = c5.fount && c5.fount.slices && c5.fount.slices[n] || null;
+      const alt = ar ? ar.map(q => ({ kind: q[0], ai: D.names.indexOf(q[1]), dx: q[2], dy: q[3], fw: q[4], fh: q[5], n: q[6], side: q[6], step: q[7] || 250 })).filter(q => q.ai >= 0) : null;
+      if (alt && alt.length || fs) return (fxOf[i] = { hook, clock: CLOCK[n] || null, pole: POLE[n] || null, own, fount: false, pk, i, ember: false, alt: alt && alt.length ? alt : null, fs });
       return (fxOf[i] = CLOCK[n] || POLE[n] || own.length || n === 'fountain' || pk || hook ? { hook, clock: CLOCK[n] || null, pole: POLE[n] || null, own, fount: n === 'fountain', pk, i, ember: pk === 'open' && !EMIT[n] && PX_EMBER.test(n) } : null);
+    }
+    // die Tabelle der Tageszeit, aus der die Zeile m des Sprites i stammt (dort liegt auch seine Bildfolge)
+    const tabs = new WeakMap();
+    function tableOf(m, i) {
+      let t = tabs.get(m); if (t) return t;
+      t = D.ometa; if (D.ometaP) for (const P of D.ometaP) if (P && P[i] === m) { t = P; break; }
+      tabs.set(m, t); return t;
     }
     let cur = null;                                    // die Karte, auf der wir stehen: { over: [[x, y, Quelle, seed]], wake }
     function enter(A) {
@@ -582,9 +665,11 @@
         const bx = ob[1] - cam.x, by = ob[2] - cam.y;
         if (fx.hook) fx.hook(g, ob, m, bx - m[8], by - m[3], time, tone);   // linke obere Ecke des Sprites auf der Leinwand
         if (fx.fount) drawFountain(g, bx, by, time, tone, (ob[1] * 7 + ob[2]) % 40);
+        if (fx.alt) drawAlt(g, fx.alt, tableOf(m, ob[0]), ob, m, img, bx, by - m[3], time, windy);
         if (fx.clock) drawClock(g, fx.clock, img, m[0] + m[8], m[1] + m[3], bx, by, minutes(), time);
         if (fx.pole) drawPole(g, fx.pole, m, img, bx, by, time);
         if (fx.pk && (m[11] == null || typeof m[11] === 'number')) drawPx(g, fx, m, img, bx, by, time, ob[1] * 31 + ob[2] * 17 + 3, tone, windy);
+        if (fx.fs) drawFount(g, D.c5.fount, fx.fs, m[2], bx - m[8], by - m[3], time, tone);   // nach dem Wasserglitzern der Scheibe
         for (const q of fx.own) emit(g, bx + q[1], by - q[2], q, ob[1] * 31 + ob[2] * 17 + 3, time, tone, windy);
       },
       // nach den flachen Dingen, vor den Figuren: Kielwasser

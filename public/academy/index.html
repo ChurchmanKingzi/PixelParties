@@ -107128,6 +107128,37 @@ scene("rl_finale", { steps: [
 })();
 </script>
 
+<script>/* 99y-ladder-terraces.js */
+// Zweite Ranglisten-Tafel auf dem Vorplatz der Duel Terraces (campus_west): dieselbe Tafel (Sprite ladder_board aus
+// 50-orientation.js) und dieselbe Stelle (Szene lad_board des Ladder-Moduls 50l-ladder.js, ab Tag 3) wie am Uhrturm des Quad.
+// Die Zellen wählt und prüft der Kartengenerator (tools/mapgen/c5_plan.py › ladder, world.json › c5.ladder: Karte, linke Zelle x, y):
+// frei, keine Figurenzelle, kein Weg abgeschnitten. Nichts vom Ladder-Modul wird nachgebaut; ohne Tafel-Sprite oder Zellen bleibt
+// diese Datei ohne Wirkung. Muss nach 50-orientation.js laden (die Tafel wird dort gezeichnet).
+if (typeof window !== "undefined") {
+  let LT_AT = null;                                        // [Karte, x, y] sobald die Tafel steht
+  window.ppWorldPatches = window.ppWorldPatches || [];
+  window.ppWorldPatches.push((D) => {
+    const at = D && D.c5 && D.c5.ladder, m = at && at.length === 3 && D.maps && D.maps[at[0]];
+    if (!m || D.__ladderBoard2 || !Array.isArray(m.objs)) return D;
+    const i = D.names.indexOf("ladder_board"); if (i < 0) return D;
+    D.__ladderBoard2 = true;
+    const x = at[1], y = at[2];
+    m.objs.push([i, (x + 1) * 16, y * 16 + 16]);
+    const str = typeof m.block === "string", B = str ? Uint8Array.from(atob(m.block), (ch) => ch.charCodeAt(0)) : Uint8Array.from(m.block);
+    B[y * m.w + x] = 1; B[y * m.w + x + 1] = 1;
+    if (str) { let t = ""; for (let k = 0; k < B.length; k++) t += String.fromCharCode(B[k]); m.block = btoa(t); } else m.block = B;
+    LT_AT = [at[0], x, y];
+    return D;
+  });
+  window.ppSpotProviders = window.ppSpotProviders || [];
+  window.ppSpotProviders.push(() => {
+    const st = (typeof S !== "undefined") ? S : null;
+    if (!LT_AT || !st || st.day < 3) return [];
+    return [{ id: "terraces:lad_board", label: "The ladder board", map: LT_AT[0], tx: LT_AT[1] + 1, ty: LT_AT[2] + 1, lid: "duel_terraces", action: { id: "lad_board", scene: "lad_board" } }];
+  });
+}
+</script>
+
 <script>/* 99z-ladder-event.js */
 // Teil des Ladder-Moduls (50l-ladder.js): die Herausforderung an Rowan in der freien Zeit. Steht als LETZTES Ereignis in der Liste, damit
 // jedes Ereignis der Geschichte, das zur selben Zeit fällig ist, vorgeht. Story-Autoren brauchen diese Datei nicht.
@@ -108134,6 +108165,21 @@ function zoneNews(){
   try { sfx('ping', .5); toast('up', n - was > 1 ? 'New areas open' : 'New area open', esc(names.charAt(0).toUpperCase() + names.slice(1))); } catch (e) {}
 }
 let zoneSaid = 0;
+// Türen mit einer Regel aus den Kartendaten (world.json: maps[raum].lock, gesetzt vom Karten-Generator export.py):
+//   lock: 'empty' → der Raum ist zu, solange niemand darin steht (CMAP.people: wer laut Zeitplan gerade im Raum ist). So ist das
+//   Schulhaus (church_hill__9) nur offen, wenn dort jemand ist; ein Satz (maps[raum].lockText) sagt es, wie bei den LOCKS aus
+//   91-ambient.js. Regelt eine Story-Datei den Raum selbst (STORY.ambient.LOCKS[raum]), gilt allein deren Regel.
+let doorShutAt = { to: null, t: 0 };
+function doorShut(to, from){
+  const m = CMAP && CMAP.D && CMAP.D.maps[to];
+  if (!m || m.lock !== 'empty') return false;
+  if (STORY.ambient && STORY.ambient.LOCKS && STORY.ambient.LOCKS[to]) return false;
+  if ((CMAP.people || []).some(p => p.map === to)) return false;
+  const now = Date.now();
+  if (doorShutAt.to !== to || now - doorShutAt.t > 2500) { try { CMAP.say(typeof PN === 'function' ? PN() : 'Rowan', m.lockText || "The door is locked. Nobody's in.", true); } catch (e) {} }
+  doorShutAt = { to, t: now };
+  return true;
+}
 function zoneBlocked(to, from){
   const r = zoneRule(); if (!r || !r.ok(from) || r.ok(to)) return false;   // nur das Verlassen des erlaubten Gebiets wird gesperrt
   if (Date.now() - zoneSaid > 2500) { zoneSaid = Date.now(); try { if (CMAP && CMAP.say) CMAP.say(PN(), r.say, true); } catch (e) {} }
@@ -108276,7 +108322,7 @@ async function initMap(){
       overlay: (...a) => { if (window.ppWeatherOverlay) window.ppWeatherOverlay(...a); },
       minutes: () => (S ? S.minutes : 0),   // Spielzeit für die Uhren der Karte (map-anim.js)
       phase: S ? mapPhase(S.minutes) : 2,   // gleich in der Tageszeit des Spielstands beginnen: sonst lüde die Karte erst die Nachmittagsblätter und dann die richtigen
-      canEnter: (to, from) => !zoneBlocked(to, from) && !(STORY.ambient && STORY.ambient.blocked && STORY.ambient.blocked(to, from)),
+      canEnter: (to, from) => !zoneBlocked(to, from) && !(STORY.ambient && STORY.ambient.blocked && STORY.ambient.blocked(to, from)) && !doorShut(to, from),
       onTalk: (npc) => { if (DATA.followers[npc.id]) { if (view === 'map') { sfx('ui_prompt_open', .4); talkFollower(npc.id); } return; } const all = Object.entries(W.locations).flatMap(([lid, l]) => (l.objects || []).map(o => Object.assign({}, o, { at: lid }))); const o = all.find(x => x.id === npc.id); if (o && view === 'map') { sfx('ui_prompt_open', .4); talkTo(o); } },
     });
     CMAP.pause(true);
