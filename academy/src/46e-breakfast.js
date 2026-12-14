@@ -174,7 +174,6 @@ scene("bf_4", {
     N("Thursday, ten past seven. The kitchen is quiet in a way it has not been yet: cups, forks, and the kind of silence you get at a table where half of the people were somewhere else at midnight."),
     SAY("odalys", "\"Sit.\" She doesn't shout it. \"Some of you have sand in the cuffs. I found it on the floor at one in the morning. I don't ask. I count jars.\""),
     SAY("odalys", "\"Nine jars from my pantry. They were on the beach. They come back washed.\""),
-    { when: (s) => !!(STORY.haunting && STORY.haunting.after(s)), scene: "haunt_ask" },
     // Wer fehlt: Viktor (Nachtweg)
     N("A place at the end of the bench is covered with a tea towel and a fork laid on top, like a lid."),
     SAY("odalys", "\"Viktor Hale left at six. Walked out in the dark, with a rope. Back by noon, he says. He says that every time.\""),

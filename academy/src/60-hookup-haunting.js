@@ -8,8 +8,7 @@
 //   Bungalow 2 aus Westen, zieht im Bogen am Fenster von Bungalow 7 vorbei und verschwindet nach Nordosten (zum Hauptcampus), bevor Rowan am Fenster ist.
 //
 // SCHNITTSTELLE
-//   STORY.haunting.due(s)   Spielt heute Nacht das rosa Licht? (die Nacht von Tag 2 auf 3; schlief Rowan da nicht in Bungalow 7,
-//                           ersatzweise die nächste Nacht dort). sleep (45-days.js) ruft danach die Szene "haunt_light" zwischen
+//   STORY.haunting.due(s)   Spielt heute Nacht das rosa Licht? (immer und nur die Nacht von Tag 2 auf 3). sleep (45-days.js) ruft danach die Szene "haunt_light" zwischen
 //                           „You sleep“ und dem Morgen; die Szene setzt die Uhr auf 02:50 des Aufwach-Tags (vars.sleep_wake,
 //                           siehe sleep).
 //   STORY.haunting.morning(s)  Am Morgen danach eine Zeile (Szene "haunt_morning", sleep ruft sie nach dem Tageswechsel).
@@ -28,7 +27,7 @@
 const V = (s) => s.vars || (s.vars = {});
 const F = (k) => (s) => !!(s.flags || {})[k];
 const NIGHT = (s) => s.minutes < 720 ? s.day - 1 : s.day;                 // der Abend, mit dem diese Nacht begann
-const due = (s) => !(s.flags || {}).haunt_light_done && !!(s.flags || {}).pp_day2_note && (NIGHT(s) === 2 || NIGHT(s) === 3);
+const due = (s) => !(s.flags || {}).haunt_light_done && !!(s.flags || {}).pp_day2_note && NIGHT(s) === 2;   // immer die Nacht von Tag 2 auf 3 (Spielgestalter 14.12.2026: möglichst wenig Zufall, kein Ersatztermin)
 const morning = (s) => !!(s.flags || {}).haunt_light_done && !(s.flags || {}).haunt_morning_done && (V(s).haunt_night || 0) === s.day - 1;
 STORY.haunting = { due, morning, after: () => false };   // after: unten (nach den Szenen) ersetzt
 
