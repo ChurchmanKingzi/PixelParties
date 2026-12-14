@@ -10,6 +10,9 @@
 //    780–860   weit offen, zittert; 860 = BISS_MS: ZUSCHNAPPEN (Zähne greifen ineinander) — hier fällt der Schaden (= BISS_NACH_MS im Skript)
 //    860–1040  Kiefer halten zu, Blut-/Wassertropfen spritzen; 1040–1240 Kiefer sinken ab und lösen sich per Dither auf
 //    1200–1280 Flosse taucht am Ziel wieder auf; 1280–1840 sie schwimmt zurück zur eigenen Zone (Kielwasser); –1960 taucht dort ab
+//   • `play_salt_ray_summon` `{ from, to }` — Salt Ray: der Rochen (Idle-Sheet `salt-ray.png`) fliegt zur eben beschworenen Creature, schwebt darüber und streut Salz;
+//     eine Salzkruste wächst auf ihr, SCHLÄGT bei RO_TREFFER_MS zu (80 Schaden, = TREFFER_NACH_MS in salt-ray.js), reißt auf und zerfällt; der Rochen fliegt heim.
+//     0–560 Hinflug (Körner fallen aus dem Flug); 600–800 Salzregen, Kruste wächst; 800 Treffer (Blitz, Ring, Splitter); 1000 Heimflug (Server wartet bis hierher); 1500–1640 Ausblenden per Dither.
 //   • `play_salt_worm_heal` `{ to }` — Salzkristalle regnen auf den Wurm, die Heilung blitzt auf (Salz-Ring, grüne Plus-Zeichen, Eckmarken).
 //  Ablauf Heilung (GESAMT_MS_SALZ = 1200): 0–500 Kristalle fallen und zerstieben beim Aufprall; 520 = HEIL_MS: Blitz + Plus-Zeichen steigen; bis 1200 Ausklang.
 //  Der Server wartet dieselben Zeiten (ANIM_MS / BISS_NACH_MS / HEIL_NACH_MS in salt-shark.js bzw. salt-worm.js) — bei Änderung gemeinsam anpassen.
@@ -24,6 +27,9 @@
   const AUF_MS = 1200, RUECK_MS = 1280, HEIM_MS = 1840;   // Heimweg: Flosse taucht auf (1200–1280), schwimmt zurück (–1840), taucht am Hai ab (–1960)
   const WARTE_MS_BISS = RUECK_MS;                          // so lange blockiert der Server das Spiel; der Heimweg läuft danach „nebenher"
   const GESAMT_MS_SALZ = 1200, HEIL_MS = 520;
+  // Salt Ray: Rochen fliegt zur neuen Creature, streut Salz, die Kruste schlägt zu (80 Schaden bei RO_TREFFER_MS), er fliegt heim
+  const GESAMT_MS_ROCHEN = 1640, RO_FLUG_MS = 560, RO_STREU_MS = 600, RO_TREFFER_MS = 800, RO_ZERFALL_MS = 1000, RO_HEIM_MS = 1500;
+  const RO_WARTE_MS = RO_ZERFALL_MS;                       // so lange blockiert der Server das Spiel; der Heimflug läuft danach „nebenher"
   const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
   const k01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
   const rd = Math.round;
@@ -35,8 +41,12 @@
     grau: '#929292', grauHell: '#b9b9b9', grauDunkel: '#535353', rot: '#e92f38', rotDunkel: '#780014',
     gruen: '#3ddc57', gruenDunkel: '#167927',
   };
+  const RO_SHEET = '/data/creature-animations/salt-ray.png';
+  const RO_W = 50, RO_H = 37, RO_FRAMES = 48, RO_FRAME_MS = 45;
+  const RO_BLICKT_LINKS = true;                            // Blickrichtung des Idle-Sheets (Kopf links)
   let ST = null;
   let bild = null, bildFertig = false, bildLaedt = false;
+  let roBild = null, roFertig = false, roLaedt = false;
 
   function klang(name, opts) { try { if (root.playSFX) root.playSFX(name, { dedupe: 0, category: null, ...opts }); } catch (e) { /* stumm */ } }
   function erlaubt() { return !(root.__ppFx98Aus || root.__ppFxAlt || root.PP_RETRO || root._playAnimations === false); }
@@ -50,7 +60,15 @@
     im.onerror = () => { bildLaedt = false; };
     im.src = SHEET;
   }
-  if (typeof window !== 'undefined') (root.requestIdleCallback || ((f) => setTimeout(f, 1500)))(ladeBild, { timeout: 4000 });
+  function ladeRochen() {
+    if (roLaedt) return;
+    roLaedt = true;
+    const im = new Image();
+    im.onload = () => { roBild = im; roFertig = true; };
+    im.onerror = () => { roLaedt = false; };
+    im.src = RO_SHEET;
+  }
+  if (typeof window !== 'undefined') (root.requestIdleCallback || ((f) => setTimeout(() => { f(); }, 1500)))(() => { ladeBild(); ladeRochen(); }, { timeout: 4000 });
 
   function aufraeumen() {
     const s = ST;
@@ -78,6 +96,7 @@
     try {
       if (!erlaubt() || !o || !o.to || !o.to.el) return false;
       if (art === 'biss') { ladeBild(); if (!bildFertig) return false; }
+      if (art === 'rochen') { ladeRochen(); if (!roFertig) return false; }
       if (ST) aufraeumen();
       const S = Math.max(2, rd(root.ppFxHeldPixel ? root.ppFxHeldPixel(o.to.el).px : 3));
       const W = Math.max(64, window.innerWidth), Hh = Math.max(64, window.innerHeight);
@@ -386,6 +405,159 @@
     return true;
   }
 
+  // ───────────────────────── Salt Ray: Salzkruste ─────────────────────────
+  /** Rochen-Sprite (Idle-Sheet) in ganzen Zellen; `links`: Sprite blickt von Haus aus nach links, sonst gespiegelt; `sicht` < 1: Bayer-Dither (Ausblenden). */
+  function maleRochen(s, px, py, links, sicht, t) {
+    const { g, S } = s;
+    const frame = Math.floor(t / RO_FRAME_MS) % RO_FRAMES, bx = px - rd(RO_W / 2), by = py - rd(RO_H / 2);
+    g.save();
+    if (!links) { g.translate((2 * bx + RO_W) * S, 0); g.scale(-1, 1); }
+    g.drawImage(roBild, frame * RO_W, 0, RO_W, RO_H, bx * S, by * S, RO_W * S, RO_H * S);
+    g.restore();
+    if (sicht < 0.99) {
+      for (let y = 0; y < RO_H; y++) for (let x = 0; x < RO_W; x++) if (!dichtOk(bx + x, by + y, sicht)) g.clearRect((bx + x) * S, (by + y) * S, S, S);
+    }
+  }
+
+  /** Salzkruste auf dem Ziel: wächst von unten (u = 0–1), gedithert, schwarzer Rand, Glanz oben links, Salzkörnchen-Sprenkel; `sicht` blendet per Dither aus; `riss` = Länge der Risse (0–1). */
+  function malKruste(g, S, bm, u, sicht, riss) {
+    const l = rd(bm.l / S) + 1, tt = rd(bm.t / S) + 1, w = Math.max(6, rd(bm.w / S) - 2), h = Math.max(6, rd(bm.h / S) - 2);
+    const zeilen = rd(h * u);
+    if (zeilen <= 0) return;
+    const drin = (x, y) => {                       // Zelle (x, y) relativ zum Feld; Ecken rund abgeschnitten, Oberkante wellig
+      if (x < 0 || x >= w || y < 0 || y >= h) return false;
+      const ecke = 3, dx = Math.min(x, w - 1 - x), dy = Math.min(y, h - 1 - y);
+      if (dx + dy < ecke) return false;
+      return y >= h - zeilen + (((x * 5) % 3 === 0) ? 1 : 0);
+    };
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (!drin(x, y)) continue;
+      const gx = l + x, gy = tt + y;
+      if (!dichtOk(gx, gy, sicht)) continue;
+      const rand = !drin(x - 1, y) || !drin(x + 1, y) || !drin(x, y - 1) || !drin(x, y + 1);
+      let c;
+      if (rand) c = F.schwarz;
+      else {
+        // Salzkristalle: Blöcke aus 3×3 Zellen, je Block ein Grundton; obere/linke Zeile = Glanz, untere/rechte = Schatten (facettiert)
+        const bx = Math.floor(x / 3), by = Math.floor(y / 3), ix = x - bx * 3, iy = y - by * 3, bi = (bx * 7 + by * 13 + ((bx * by) % 3)) % 4;
+        const grund = bi === 1 ? F.hell : bi === 3 ? F.wasser : F.weiss;
+        if (ix === 0 || iy === 0) c = bi === 3 ? F.hell : F.weiss;
+        else if (ix === 2 || iy === 2) c = bi === 3 ? F.grau : F.grauHell;
+        else c = grund;
+        if (bi === 2 && ix === 1 && iy === 1) c = F.hell;
+      }
+      g.fillStyle = c; g.fillRect(gx * S, gy * S, S, S);
+    }
+    if (riss > 0) {                                // zackiger Riss von oben durch die Mitte, ein Seitenast
+      const n = rd(h * riss);
+      g.fillStyle = F.schwarz;
+      for (let i = 0; i < n; i++) {
+        const gx = l + rd(w / 2) + (((i >> 1) & 1) ? 1 : -1) * ((i >> 2) & 1), gy = tt + i;
+        if (drin(gx - l, gy - tt)) g.fillRect(gx * S, gy * S, S, S);
+        if (i > h * 0.3 && i < h * 0.7) { const ax = gx + (i - rd(h * 0.3)), ay = gy; if (drin(ax - l, ay - tt)) g.fillRect(ax * S, ay * S, S, S); }
+      }
+    }
+  }
+
+  const KOERNER = (() => {
+    const a = []; let r = 11;
+    for (let i = 0; i < 40; i++) { r = (r * 67 + 23) % 103; const x = (r % 23) - 11; r = (r * 59 + 5) % 101; a.push({ x, start: i * 5, fall: 170 + (r % 70), blink: r & 1 }); }
+    return a;
+  })();
+
+  function zeichneRochen(s, t) {
+    const { g, S } = s;
+    const bm = lage(s, s.o.to);
+    if (!bm) return false;
+    const von = lage(s, s.o.from);
+    const cx = rd(bm.x / S), cy = rd(bm.y / S), halbH = rd(bm.h / S / 2);
+    const sx = von ? rd(von.x / S) : cx - 60, sy = von ? rd(von.y / S) : cy;
+    const hx = cx, hy = Math.max(rd(RO_H / 2) + 2, rd(bm.t / S) - 10);        // Schwebepunkt über der Zielzone
+    const hin = hx <= sx, heim = sx <= hx;                                    // Flugrichtung nach links?
+    const gleite = (u, ax, ay, bx, by, bogen) => { const e = u * u * (3 - 2 * u); return { x: rd(ax + (bx - ax) * e), y: rd(ay + (by - ay) * e - Math.sin(Math.PI * u) * bogen) }; };
+    const streu = (u, ax, ay, bx, by, bogen) => {                             // Salzkörner fallen aus dem Flug (ältere dünner per Dither)
+      for (let k = 1; k <= 8; k++) {
+        const uk = u - k * 0.05; if (uk < 0) break;
+        const q = gleite(uk, ax, ay, bx, by, bogen), alt = k / 8;
+        for (let i = 0; i < 2; i++) {
+          const gx = q.x + (i ? 5 : -4) + ((k * 3 + i) % 5), gy = q.y + 8 + rd(k * 1.6) + i * 2;
+          if (!dichtOk(gx, gy, 1 - alt * 0.85)) continue;
+          g.fillStyle = (k + i) & 1 ? F.weiss : F.hell; g.fillRect(gx * S, gy * S, 2 * S, S);
+        }
+      }
+    };
+
+    // 1) Kruste unter dem Salzregen (wächst von unten, Treffer bei RO_TREFFER_MS, dann Risse und Zerfall)
+    if (t >= RO_STREU_MS + 40 && t < RO_ZERFALL_MS + 200) {
+      const u = k01((t - (RO_STREU_MS + 40)) / (RO_TREFFER_MS - RO_STREU_MS - 40));
+      const zer = t > RO_TREFFER_MS + 80 ? k01((t - RO_TREFFER_MS - 80) / (RO_ZERFALL_MS + 200 - RO_TREFFER_MS - 80)) : 0;
+      const riss = t > RO_TREFFER_MS + 40 ? k01((t - RO_TREFFER_MS - 40) / 120) : 0;
+      const zit = t >= RO_TREFFER_MS && t < RO_TREFFER_MS + 120 ? ((Math.floor(t / TAKT) & 1) ? 1 : -1) : 0;
+      g.save(); g.translate(zit * S, 0);
+      malKruste(g, S, bm, u, 1 - zer * 0.95, riss);
+      g.restore();
+    }
+
+    // 2) Rochen: Hinflug → Schweben und Streuen → Heimflug (taucht zuhause per Dither aus dem Bild)
+    if (t < RO_FLUG_MS) {
+      const u = k01(t / RO_FLUG_MS);
+      streu(u, sx, sy, hx, hy, 8);
+      const p = gleite(u, sx, sy, hx, hy, 8);
+      maleRochen(s, p.x, p.y, hin === RO_BLICKT_LINKS, 1, t);
+    } else if (t < RO_ZERFALL_MS) {
+      const bob = rd(Math.sin(t / 80) * 1.5);
+      maleRochen(s, hx, hy + bob, hin === RO_BLICKT_LINKS, 1, t);
+      if (t >= RO_STREU_MS) {                      // Salz rieselt aus dem Bauch auf das Ziel
+        KOERNER.forEach((k) => {
+          const a = t - RO_STREU_MS - k.start; if (a < 0) return;
+          const uk = a / k.fall; if (uk >= 1) return;
+          const gx = hx + k.x, gy = rd(hy + 8 + (cy - halbH + 4 - (hy + 8)) * uk * uk) + 0;
+          g.fillStyle = F.schwarz; g.fillRect((gx - 1) * S, (gy - 1) * S, 5 * S, 5 * S);
+          g.fillStyle = k.blink ? F.weiss : F.hell; g.fillRect(gx * S, gy * S, 3 * S, 3 * S);
+          g.fillStyle = F.grauHell; g.fillRect((gx + 2) * S, (gy + 1) * S, S, 2 * S); g.fillRect((gx + 1) * S, (gy + 2) * S, S, S);
+        });
+      }
+    } else if (t < RO_HEIM_MS) {
+      const u = k01((t - RO_ZERFALL_MS) / (RO_HEIM_MS - RO_ZERFALL_MS));
+      streu(u, hx, hy, sx, sy, 8);
+      const p = gleite(u, hx, hy, sx, sy, 8);
+      maleRochen(s, p.x, p.y, heim === RO_BLICKT_LINKS, 1, t);
+    } else {
+      const u = k01((t - RO_HEIM_MS) / (GESAMT_MS_ROCHEN - RO_HEIM_MS));
+      if (u < 1) maleRochen(s, sx, sy, heim === RO_BLICKT_LINKS, 1 - u, t);
+    }
+
+    // 3) Treffer: Blitz (gedithert), Salz-Ring, Splitter
+    const a = t - RO_TREFFER_MS;
+    if (a >= 0 && a < 600) {
+      if (a < 140) {
+        const l = rd(bm.l / S), tt = rd(bm.t / S), w = rd(bm.w / S), h = rd(bm.h / S);
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          if (!dichtOk(l + x, tt + y, 0.75 * (1 - a / 140))) continue;
+          g.fillStyle = a < 70 ? F.weiss : F.hell; g.fillRect((l + x) * S, (tt + y) * S, S, S);
+        }
+      }
+      if (a < 360) {
+        const rr = 6 + rd(a / 12), dicke = a < 120 ? 4 : 2, dich = 1 - a / 360;
+        for (let y = -rr; y <= rr; y++) for (let x = -rr * 2; x <= rr * 2; x++) {
+          const dd = Math.hypot(x / 2, y * 0.8);
+          if (dd > rr || dd < rr - dicke) continue;
+          if (!dichtOk(cx + x, cy + y, dich)) continue;
+          g.fillStyle = a < 100 ? F.weiss : F.hell; g.fillRect((cx + x) * S, (cy + y) * S, S, S);
+        }
+      }
+      for (let j = 0; j < 20; j++) {
+        const ang = (j / 20) * Math.PI * 2 + 0.2, v = 0.07 + (j % 4) * 0.03;
+        const x = cx + rd(Math.cos(ang) * v * a * 1.3), y = cy + rd(Math.sin(ang) * v * a * 0.9 + (a * a) / 4800);
+        if (a > 380 && ((j + (a >> 5)) & 1)) continue;
+        g.fillStyle = j % 3 === 0 ? F.weiss : j % 3 === 1 ? F.hell : F.wasser;
+        const n = a < 180 ? 2 : 1;
+        g.fillRect(x * S, y * S, n * S, n * S);
+      }
+    }
+    return true;
+  }
+
   // ───────────────────────── öffentliche Schnittstelle ─────────────────────────
   /** `o`: { from: { el, sel }, to: { el, sel } } — false, wenn nichts gezeigt werden kann (der Server wartet trotzdem). */
   root.ppFx98Biss = function (o) {
@@ -412,6 +584,20 @@
       zt(HEIL_MS, 'heal', { volume: 0.7 });
       zt(HEIL_MS + 60, 'booster_glitter', { volume: 0.3 });
     }, zeichneSalz);
+  };
+  /** `o`: { from: { el, sel }, to: { el, sel } } — der Rochen fliegt von `from` zu `to`; false, wenn nichts gezeigt werden kann (der Server wartet trotzdem). */
+  root.ppFx98Rochen = function (o) {
+    return starte('rochen', o, GESAMT_MS_ROCHEN, (zt) => {
+      zt(0, 'booster_card_whoosh', { rate: 0.75, volume: 0.3 });
+      zt(RO_STREU_MS, 'pull_sparkle', { rate: 1.4, volume: 0.25 });
+      zt(RO_STREU_MS + 90, 'pull_sparkle', { rate: 1.7, volume: 0.25 });
+      zt(RO_STREU_MS + 170, 'pull_sparkle', { rate: 2.0, volume: 0.25 });
+      zt(RO_TREFFER_MS, 'heavy_impact', { rate: 1.2, volume: 0.5 });
+      zt(RO_TREFFER_MS, 'pull_crack', { rate: 1.6, volume: 0.4 });
+      zt(RO_TREFFER_MS + 40, 'damage', { rate: 1.0, volume: 0.35 });
+      zt(RO_TREFFER_MS + 130, 'booster_glitter', { volume: 0.25 });
+      zt(RO_ZERFALL_MS, 'booster_card_whoosh', { rate: 0.6, volume: 0.25 });
+    }, zeichneRochen);
   };
   root.ppFx98Aktiv = () => !!(ST && !ST.tot);
 })(window);

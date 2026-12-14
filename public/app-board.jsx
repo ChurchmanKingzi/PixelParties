@@ -53535,6 +53535,14 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       } catch (e) { /* nur Optik */ }
     };
     socket.on('play_salt_worm_heal', onSaltWormHeal);
+    const onSaltRaySummon = (d) => {
+      try {
+        if (!d || !window.ppFx98Rochen || !d.to) return;
+        const to = saltZone(d.to), from = d.from ? saltZone(d.from) : null;
+        if (to.el) window.ppFx98Rochen({ from: from && from.el ? from : null, to });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_salt_ray_summon', onSaltRaySummon);
 
     // ── Chaorc Interception: der Wurf (Als Vorgabe 26.9.) ──────────────
     // „Der geopferte Chaorc wird STATT DER GENERISCHEN SACRIFICE-ANIMATION
@@ -55365,6 +55373,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_salt_grappler_grab', onSaltGrapplerGrab);
       socket.off('play_salt_shark_bite', onSaltSharkBite);
       socket.off('play_salt_worm_heal', onSaltWormHeal);
+      socket.off('play_salt_ray_summon', onSaltRaySummon);
       socket.off('play_chaorc_wurf', onChaorcWurf);
       socket.off('birthday_present_reveal_start', onBdayPresentStart);
       socket.off('birthday_present_pick_resolved', onBdayPresentResolved);

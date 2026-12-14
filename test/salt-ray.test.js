@@ -21,12 +21,14 @@ function neu({ hand = ['Salt Grappler'], turn = 5 } = {}) {
   gs.players[0].supportZones[0][0] = [CARD];
   const e = new GameEngine({ gameState: gs }, null, () => {});
   e.io = { to: () => ({ emit() {} }), emit() {} };
-  e.sync = () => {}; e._delay = async () => {}; e._broadcastEvent = () => {};
+  e.sync = () => {}; const verzoegert = []; e._delay = async (ms) => { verzoegert.push(ms); };
   e.isPuzzle = true; e._cpuPlayerIdx = 0;
   e.performKettenfenster = async () => ({ negated: false });
   e._trackCard('I0', 0, 'hero', 0);
   e._trackCard('G0', 1, 'hero', 0);
   const w = e._trackCard(CARD, 0, 'support', 0, 0); w.turnPlayed = turn - 1;
+  const ereignisse = [];
+  e._broadcastEvent = (name, d) => ereignisse.push([name, d]);
   const fragen = [];
   const wahl = { karte: null };   // null = Standard (erste Karte), 'nein' = abbrechen
   e.promptGeneric = async (pi, p) => {
@@ -40,7 +42,7 @@ function neu({ hand = ['Salt Grappler'], turn = 5 } = {}) {
     await e._flushDeferredReactionSummons();
   };
   const imBrett = (name) => e.cardInstances.find(c => c.name === name && c.zone === 'support' && c.owner === 0);
-  return { e, gs, w, fragen, wahl, schaden, imBrett };
+  return { e, gs, w, fragen, wahl, schaden, imBrett, ereignisse, verzoegert };
 }
 
 test('Kartendaten: Creature, Lv1, Decay/Summoning, 50 HP, Archetyp Salt', () => {
@@ -133,4 +135,24 @@ test('CPU: nur HP-starke Creature (> 80) wird beschworen', () => {
   const e = { _getCardDB: () => ({ A: { hp: 60 }, B: { hp: 200 } }) };
   assert.equal(sc.cpuResponse(e, 'generic', { title: CARD, type: 'cardGallery', cards: [{ name: 'A', source: 'hand' }] }), null);
   assert.deepEqual(sc.cpuResponse(e, 'generic', { title: CARD, type: 'cardGallery', cards: [{ name: 'A', source: 'hand' }, { name: 'B', source: 'hand' }] }), { cardName: 'B', source: 'hand' });
+});
+
+test('Animation: play_salt_ray_summon von der Rochen-Zone zur neuen Creature, Schaden erst nach 800 ms, Rest bis 1000 ms', async () => {
+  const t = neu();
+  await t.schaden(20);
+  const ev = t.ereignisse.filter(([n]) => n === 'play_salt_ray_summon');
+  assert.equal(ev.length, 1);
+  const d = ev[0][1];
+  assert.deepEqual(d.from, { owner: 0, heroIdx: 0, zoneSlot: 0 });
+  const hund = t.imBrett('Salt Grappler');
+  assert.deepEqual(d.to, { owner: 0, heroIdx: hund.heroIdx, zoneSlot: hund.zoneSlot });
+  assert.equal(d.ms, 1000);
+  const i = t.verzoegert.indexOf(800);
+  assert.ok(i >= 0 && t.verzoegert.includes(200), 'wartet 800 ms bis zum Treffer, dann den Rest');
+});
+
+test('Animation: ohne Beschwörung kein Ereignis', async () => {
+  const t = neu(); t.wahl.karte = 'nein';
+  await t.schaden(20);
+  assert.equal(t.ereignisse.filter(([n]) => n === 'play_salt_ray_summon').length, 0);
 });

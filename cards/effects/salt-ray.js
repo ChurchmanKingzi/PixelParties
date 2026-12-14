@@ -24,6 +24,8 @@
 //  eigener Todes-Effekt ist negiert (`_todEffekteGesperrt`, ausgewertet in
 //  `_jungle-shared.js` `wallSperrtTod` / `moatTodEinsatz`, dieselbe Stelle
 //  wie Jungle Wall): auch der Tod durch diese 80 Schaden loest ihn nicht aus.
+//  Animation `play_salt_ray_summon` (public/app-fx-98.jsx): Rochen fliegt zur neuen Creature und streut Salz, eine Kruste
+//  waechst, schlaegt zu (Schaden bei TREFFER_NACH_MS) und zerfaellt, der Rochen fliegt heim.
 //  Der Merker haelt, solange die Creature auf dem Brett steht. Andere Karten,
 //  die auf „eine Creature fiel" lauschen, bleiben unberuehrt.
 // ═══════════════════════════════════════════
@@ -32,6 +34,8 @@ const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Salt Ray';
 const SCHADEN = 80;
+const ANIM_MS = 1000;          // = RO_ZERFALL_MS in public/app-fx-98.jsx (Hinflug, Salzregen, Kruste; der Heimflug läuft danach nebenher)
+const TREFFER_NACH_MS = 800;   // = RO_TREFFER_MS dort: die Salzkruste schlägt zu, der Schaden fällt
 
 function istCreature(cd) {
   return !!cd && (cd.cardType === 'Creature' || String(cd.cardType || '').split('/').includes('Creature'));
@@ -93,9 +97,18 @@ async function loeseAus(ctx, inst) {
 
   // Todes-Effekte negiert — VOR dem Schaden, denn auch der Tod durch diese 80 Schaden loest nichts aus.
   neu._todEffekteGesperrt = true;
+  // Animation (`play_salt_ray_summon` → app-fx-98): Rochen fliegt zur neuen Creature, Salzkruste; der Schaden fällt beim Zuschlagen.
+  const seite = (c) => (typeof engine.physicalSide === 'function' ? engine.physicalSide(c) : c.owner);
+  engine._broadcastEvent('play_salt_ray_summon', {
+    from: { owner: seite(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot },
+    to: { owner: seite(neu), heroIdx: neu.heroIdx, zoneSlot: neu.zoneSlot },
+    ms: ANIM_MS,
+  });
+  await engine._delay(TREFFER_NACH_MS);
   if (neu.zone === 'support' && engine.creatureCurrentHp(neu) > 0) {
     await engine.actionDealCreatureDamage({ name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx }, neu, SCHADEN, 'creature', { sourceOwner: pi, canBeNegated: true });
   }
+  await engine._delay(Math.max(0, ANIM_MS - TREFFER_NACH_MS));
   await engine.runHooks('onAnyActionResolved', {
     actionType: 'creature', playerIdx: pi, cardName: res.cardName, playedCardName: res.cardName, heroIdx: zone.heroIdx,
     isAdditional: true, isInherent: false, isFree: false, _skipReactionCheck: true,
