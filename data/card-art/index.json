@@ -5906,5 +5906,9 @@
 "Salt Worm": {
 "id": "Salt_Worm",
 "kind": "a"
+},
+"Salt Grappler": {
+"id": "Salt_Grappler",
+"kind": "a"
 }
 }
