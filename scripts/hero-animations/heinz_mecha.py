@@ -20,8 +20,8 @@ Was ist was (x/y im 79×65-Bild):
 
 Ablauf (48 Frames à 70 ms = 3,4 s; Frame 0 = Original):
 * Fliegen: der ganze Mecha steigt und sinkt durchgehend (zwei Wellen je Loop, bis 2 px) — er schwebt auf seinem Düsenantrieb.
-* Flammen lodern Frame für Frame aus Kugeln gebaut (siehe Abschnitt „Feuer“): Kugeln quellen unten aus dem Flammenkörper, wandern
-  nach unten, wachsen, schrumpfen und lösen sich ab; Farbe aus der Form (Rand rot, unten röter, heller Kern mit welligem Gelb).
+* Flammen lodern KOMPLETT Frame für Frame aus Kugeln gebaut (siehe Abschnitt „Feuer“): der ganze Flammenbereich besteht aus Kugeln,
+  die nach unten strömen, wachsen, schrumpfen und vergehen — Umriss, Zungen und Kern ändern sich in jedem Frame; Farbe aus der Form.
 * Beine baumeln leicht: die Unterschenkel schwingen ab dem Knie gegeneinander bis 1 px seitlich und hängen dem Steigen/Sinken nach.
 * Bohrer dreht sich: die Streifen jeder Bohrerzeile laufen 1 px je Frame zur Seite (Drehung).
 * Brust: die roten Elemente leuchten pulsierend auf (dunkel → rot → hell); über das Gold läuft zweimal je Loop ein schräger Glanz.
@@ -165,44 +165,56 @@ FEUER_MASKE = FIRE[:, :, 3] > 0
 KOERPER_MASKE = BODY[:, :, 3] > 0
 
 
-# --- Feuer: Frame für Frame aus Kugeln gebaut (wie im Feuer-Tutorial des Nutzers) ------------------------------------------
-# Die Flamme strömt aus den Flügeldüsen nach UNTEN. Oben bleibt der Flammenkörper (die gezeichnete Flamme ohne ihre untersten 5 px)
-# stehen; unten wachsen aus ihm Kugeln heraus, wandern nach unten, werden erst größer, dann kleiner (asymmetrisch: schnell groß,
-# langsam klein) und lösen sich ab — zusammen mit dem Körper ergeben sie zerfranste S-/C-förmige Zungen, die in jedem Frame eine
-# eigene Form haben. Der Flammenkörper behält die gezeichneten Farbbänder (im hellen Kern läuft ein welliges Gelb nach unten); die
-# Kugeln bekommen ihre Farbe jedes Frame aus der Form: Rand rot → orange → gelb → heller Kern, die untersten Pixel röter.
+# --- Feuer: KOMPLETT Frame für Frame aus Kugeln gebaut (wie im Feuer-Tutorial des Nutzers) --------------------------------
+# Nichts an der Flamme ist starr: der ganze Bereich der gezeichneten Flamme ist dicht mit Kugel-Quellen belegt (Raster 3 px). Jede Kugel
+# strömt nach unten (die Düsen schieben nach unten), wird schnell groß und langsam klein, pendelt leicht seitlich und vergeht; jede
+# Quelle hat ihren eigenen Takt (12 oder 16 Frames, teilen den Loop) und ihre eigene Phase. Die Vereinigung aller Kugeln ist in jedem
+# Frame eine neue Flammenform — Umriss, Zungen und Kern bewegen sich. Die Form bleibt in der Hülle der gezeichneten Flamme (2 px Spiel,
+# unten 6 px für Zungen). Farbe aus der Form: Abstand zum freien Rand → rot, orange, gelb, heller Kern; unten röter; im Kern laufen
+# wellige Gelbstreifen nach unten.
 _UNTEN = {x: int(np.nonzero(FEUER_MASKE[:, x])[0].max()) for x in range(SW) if FEUER_MASKE[:, x].any()}
-_LANG = {x for x in _UNTEN if FEUER_MASKE[:, x].sum() >= 10}
-FEUER_KOERPER = FEUER_MASKE.copy()
-for x in _LANG:
-    FEUER_KOERPER[_UNTEN[x] - 4:, x] = False
-# Quellen der Kugeln: (x, y, Periode, Phase)
-KUGEL_QUELLEN = []
-for k, x in enumerate([1, 3, 5, 7, 9, 11, 13, 15, 17]):
-    KUGEL_QUELLEN.append((x, _UNTEN[x] - 5, (12, 16)[k % 2], (k * 5) % 12))
-for k, x in enumerate([74, 72, 70, 68, 66, 64, 62, 60, 58]):
-    KUGEL_QUELLEN.append((x, _UNTEN[x] - 5, (16, 12)[k % 2], (k * 7 + 3) % 12))
 
 
-def _radius(u):
+def _dehne(m, n, unten=0):
+    out = m.copy()
+    for _ in range(n):
+        p = np.pad(out, 1)
+        out = out | p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
+    for _ in range(unten):
+        out[1:] |= out[:-1].copy()
+    return out
+
+
+HUELLE = _dehne(FEUER_MASKE, 2) | _dehne(FEUER_MASKE, 1, unten=6)      # 2 px Spiel rundum, unten 6 px für die Zungen
+# Innerer Kern (gezeichnete Flamme 4 px nach innen geschrumpft): bleibt gefüllt, damit die Flamme nie löchrig wird; sein Rand liegt
+# tief im Inneren — der ganze sichtbare Umriss und alle Farbbänder entstehen aus den Kugeln.
+KERN = ~_dehne(~FEUER_MASKE & ~KOERPER_MASKE, 4) & FEUER_MASKE
+QUELLEN = []
+for y in range(0, SH, 3):
+    for x in range(0, SW, 3):
+        if FEUER_MASKE[y, x] or (y + 1 < SH and FEUER_MASKE[y + 1, x]):
+            k = len(QUELLEN)
+            per = (12, 16)[int(rnd(k, 1) * 2)]
+            QUELLEN.append((x + 0.5 * rnd(k, 2), y - 2.0, per, int(rnd(k, 3) * per), 2.8 + 1.4 * rnd(k, 4), 4 + 4 * rnd(k, 5), k))
+
+
+def _radius(u, r0):
     """Kugelgröße über die Lebenszeit u ∈ [0, 1): schnell groß (Spitze bei u = 0,3), dann langsam kleiner."""
-    return 2.0 + 1.8 * (u / 0.3) if u < 0.3 else 0.5 + 3.3 * (1 - (u - 0.3) / 0.7)
+    return r0 * (0.45 + 0.55 * u / 0.3) if u < 0.3 else r0 * (1 - 0.7 * (u - 0.3) / 0.7)
 
 
 def flammen(i, steigt):
-    m = FEUER_KOERPER.copy()
-    for k, (x0, y0, per, ph) in enumerate(KUGEL_QUELLEN):
-        for zweite in ((0, 1) if k % 2 == 0 else (0,)):     # jede zweite Quelle hat eine zweite, kleinere Kugel (halbe Periode versetzt)
-            a = (i + ph + zweite * per // 2) % per
-            u = a / per
-            weg = 9 + (2 if steigt else 0)
-            cy = y0 + u * weg
-            cx = x0 + 0.9 * math.sin(2 * math.pi * u + k * 1.7) * (1 if zweite == 0 else -1)
-            r = _radius(u) * (1.0 if zweite == 0 else 0.75)
-            for yy in range(int(cy - r - 1), int(cy + r + 2)):
-                for xx in range(int(cx - r - 1), int(cx + r + 2)):
-                    if 0 <= yy < SH and 0 <= xx < SW and (xx - cx) ** 2 + ((yy - cy) * 1.15) ** 2 <= r * r:
-                        m[yy, xx] = True
+    m = KERN.copy()
+    for x0, y0, per, ph, r0, weg, k in QUELLEN:
+        u = ((i + ph) % per) / per
+        cy = y0 + u * (weg + (1.5 if steigt else 0))
+        cx = x0 + 0.8 * math.sin(2 * math.pi * u + k * 1.7)
+        r = _radius(u, r0)
+        for yy in range(max(0, int(cy - r - 1)), min(SH, int(cy + r + 2))):
+            for xx in range(max(0, int(cx - r - 1)), min(SW, int(cx + r + 2))):
+                if (xx - cx) ** 2 + ((yy - cy) * 1.2) ** 2 <= r * r:
+                    m[yy, xx] = True
+    m &= HUELLE
     # Abstand zum freien Rand (Körper zählt nicht als Rand: dort geht das Feuer dahinter weiter)
     frei = ~m & ~KOERPER_MASKE
     d = np.full((SH, SW), 99)
@@ -223,19 +235,10 @@ def flammen(i, steigt):
     f = np.zeros_like(FIRE)
     t = 2 * math.pi * i
     for y, x in zip(*np.nonzero(m)):
-        if FEUER_KOERPER[y, x]:                                    # Flammenkörper: die gezeichneten Farbbänder bleiben
-            c = farbe(FIRE, x, y)
-            if c == F_KERN:
-                welle = math.sin(0.55 * y - t / 8 + 0.45 * x + 1.6 * math.sin(0.35 * x - t / 16))
-                if welle > 0.93:
-                    c = F_GELB                                     # wellige Gelbstreifen im Kern, laufen nach unten
-            f[y, x] = c
-            continue
         dd = int(d[y, x])
-        unten = x in _UNTEN and y >= _UNTEN[x] - 2               # nur die untersten Pixel röter
-        if unten:
+        if x in _UNTEN and y >= _UNTEN[x] - 6:                   # unteres Drittel der Zungen: röter
             dd -= 1
-        if dd <= 1:                                                # breitere Bänder wie in der gezeichneten Flamme
+        if dd <= 1:
             c = F_ROT
         elif dd == 2:
             c = F_ORANGE
@@ -243,7 +246,7 @@ def flammen(i, steigt):
             c = F_GELB
         else:
             welle = math.sin(0.55 * y - t / 8 + 0.45 * x + 1.6 * math.sin(0.35 * x - t / 16))
-            c = F_GELB if welle > 0.93 else F_KERN                 # vereinzelte wellige Gelbstreifen im Kern, laufen nach unten
+            c = F_GELB if welle > 0.9 else F_KERN                # wellige Gelbstreifen im Kern, laufen nach unten
         f[y, x] = c
     return f
 
