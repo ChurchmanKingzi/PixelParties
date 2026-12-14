@@ -375,7 +375,8 @@ function PpFx59Leinwand(props) {
     const wPlatz = sFig && sFig.hp.platz !== platz ? sFig.hp.platz : null;                                  // Werfer (Rückstoß)
     const shakeAn = !phone && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) && !window.__ppFx59KeinShake;
     P.shake = shakeAn ? 1 : 0;
-    const board = shakeAn ? document.querySelector('.board-center') : null;
+    const _bc = shakeAn ? document.querySelector('.board-center') : null;
+    const board = (_bc && window.ppFxBrettStil) ? { style: window.ppFxBrettStil(_bc) } : null;   // Kinder statt Kasten (app-fx-60 `ppFxBrettStil`, Befund 14.12.2026: Heldenfiguren sprangen beim Schütteln zur Seite)
     const wurzel = wurzelRef.current;
     const alt = { clip: zone ? zone.style.clipPath : '', kTrans: karte ? karte.style.transform : '', kOrig: karte ? karte.style.transformOrigin : '', kFilter: karte ? karte.style.filter : '', vis: platz ? platz.style.visibility : '', tr: board ? board.style.translate : '', wTr: wPlatz ? wPlatz.style.translate : '' };
     let kx = 1, ky = 1;                                                                                     // Zellen → lokale Pixel der Karte (geneigte Brettebene)

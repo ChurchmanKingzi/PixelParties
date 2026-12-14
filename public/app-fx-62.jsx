@@ -553,7 +553,8 @@ function PpFx62Leinwand({ geo, zoneEl, vonEl }) {
     const BAY = window.PpFx57.BAY, snapA = window.PpFx57.snap, C = FX.C;
     const ruhig = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     const shakeAn = !phone && !ruhig && !window.__ppFx62KeinShake;
-    const board = shakeAn ? document.querySelector('.board-center') : null;
+    const _bc = shakeAn ? document.querySelector('.board-center') : null;
+    const board = (_bc && window.ppFxBrettStil) ? { style: window.ppFxBrettStil(_bc) } : null;   // Kinder statt Kasten (app-fx-60 `ppFxBrettStil`, Befund 14.12.2026: Heldenfiguren sprangen beim Schütteln zur Seite)
     const wurzel = wurzelRef.current;
     // Figurbeschreibung: Sprite, Heimmaß (Zellen je Sprite-Pixel), Fußpunkt (Zelle), Abstand Linkskante → Fuß in Sprite-Pixeln
     const beschreibe = (fg, e) => {
