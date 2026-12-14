@@ -21,10 +21,22 @@ const { aktionFrei } = require('./_extra-summon-shared');   // Nr. 82: „ist di
 //  reines Risiko.
 // ═══════════════════════════════════════════
 
-function hasTribute(engine, pi) {
-  const turn = engine.gs.turn;
+// ── Tribut-Richtlinie je Karte ──
+// Standard (Guardian/Archer/Warrior/Suspicious Monster): eine Kreatur, die NICHT in diesem Zug beschworen wurde. Karten mit abweichendem Wortlaut melden sich
+// an (`registerTribute`): White Dragoneer opfert ein „Dragonegg" — auch ein frisch beschworenes (das Ei ist ja gerade dafuer da). `fresh: true` hebt die
+// Zug-Klausel auf, `filter(engine, inst)` schraenkt zusaetzlich ein. Ohne Eintrag bleibt alles wie bisher.
+const TRIBUTE_POLICY = Object.create(null);
+function registerTribute(cardName, policy) { TRIBUTE_POLICY[cardName] = policy; }
+function tributeOk(engine, inst, cardName) {
+  const pol = cardName ? TRIBUTE_POLICY[cardName] : null;
+  if (!(pol && pol.fresh) && (inst.turnPlayed || 0) >= (engine.gs.turn || 0)) return false;   // in diesem Zug beschworen
+  if (pol && pol.filter && !pol.filter(engine, inst)) return false;
+  return true;
+}
+
+function hasTribute(engine, pi, cardName) {
   return engine._collectSacrificeCandidates(pi, {
-    filter: c => c.inst.turnPlayed !== turn,
+    filter: c => tributeOk(engine, c.inst, cardName),
   }).length > 0;
 }
 
@@ -68,7 +80,7 @@ function findOccupant(engine, pi, heroIdx, slotIdx, CARD_NAME_ARG, heroOwner = p
     c.zone === 'support' && (c.controller ?? c.owner) === pi && c.owner === heroOwner
     && c.heroIdx === heroIdx && c.zoneSlot === slotIdx && !c.faceDown);
   if (!inst) return null;
-  if ((inst.turnPlayed || 0) >= (gs.turn || 0)) return null; // summoned this turn
+  if (!tributeOk(engine, inst, CARD_NAME_ARG)) return null; // summoned this turn (Standard) bzw. Tribut-Richtlinie der Karte
   // Engine helper drops Cardinal Beasts / immovables / "cannot be sacrificed".
   if (!engine.getSacrificableCreatures(pi).some(c => c.inst.id === inst.id)) return null;
   return inst;
@@ -79,9 +91,8 @@ function findOccupant(engine, pi, heroIdx, slotIdx, CARD_NAME_ARG, heroOwner = p
  *  Styx 28.9.: geliehene Helden der Gegenspalte — auch Plaetze von Helden,
  *  die `pi` dort kontrolliert (eigene, vom Gegner kontrollierte nicht). */
 function sacrificeableSlots(engine, pi, CARD_NAME_ARG) {
-  const turn = engine.gs.turn;
   return engine.getSacrificableCreatures(pi)
-    .filter(c => c.inst.zone === 'support' && c.inst.turnPlayed !== turn
+    .filter(c => c.inst.zone === 'support' && tributeOk(engine, c.inst, CARD_NAME_ARG)
       && engine.zoneFreiNachKostenzahlung(c.inst.owner ?? pi, c.inst.heroIdx, c.inst.zoneSlot)   // W17a: nur Zonen mit exakt einer Karte
       && heroCanSummon(engine, pi, c.inst.heroIdx, CARD_NAME_ARG, c.inst.owner ?? pi))
     .map(c => ({ heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot, owner: c.inst.owner ?? pi, cardName: c.cardName, inst: c.inst }));
@@ -418,6 +429,8 @@ async function sacrificeSelf(engine, inst, pi) {
 
 
 module.exports = {
+  registerTribute,
+  tributeOk,
   regulaerOffen,
   specialErzwungen,
   frageSpecial,

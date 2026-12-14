@@ -186,7 +186,30 @@ function eiTodNuetzt(engine, inst) {
   return engine.gs.activePlayer === (inst.controller ?? inst.owner);
 }
 
+/**
+ * „Dragonegg"-Kreatur (White Dragoneer): der Kartenname traegt „Dragonegg" (Teilstring wie bei „Drago", `_drago-shared`) UND die Karte ist eine Kreatur.
+ * Heute: Icy / Flaming / Shimmering Dragonegg. Ein Zusatzname (Shroomasaur) zaehlt mit.
+ */
+const { anyName } = require('./_alias-name');
+const DRAGONEGG = 'Dragonegg';
+function isDragoneggName(cardName) { return String(cardName || '').includes(DRAGONEGG); }
+function isDragoneggCreatureName(engine, cardName) {
+  if (!isDragoneggName(cardName)) return false;
+  const cd = engine._getCardDB()[cardName];
+  return !!cd && hasCardType(cd, 'Creature');
+}
+/** Instanz auf dem Brett, die als „Dragonegg"-Kreatur zaehlt. */
+function isDragoneggInst(engine, inst) {
+  if (!inst || !anyName(inst, n => isDragoneggName(n))) return false;
+  const cd = engine.getEffectiveCardData?.(inst) || engine._getCardDB()[inst.name];
+  return !!cd && hasCardType(cd, 'Creature');
+}
+
 module.exports = {
+  DRAGONEGG,
+  isDragoneggName,
+  isDragoneggCreatureName,
+  isDragoneggInst,
   eiTodNuetzt,
   EI_STATUS,
   controlsAnyCreature,

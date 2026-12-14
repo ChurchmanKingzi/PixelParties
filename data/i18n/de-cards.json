@@ -5738,6 +5738,10 @@
 "name": "Wirbelwindschlag",
 "effect": "Wähle bis zu 2 Helden, die dein Gegner kontrolliert. Füge diesen Helden und allen Kreaturen in ihren Unterstützungszonen Schaden in Höhe des Angriffswerts des Angreifers zu."
 },
+"White Dragoneer": {
+"name": "Weißer Dragoneer",
+"effect": "Du darfst eine \"Dragonegg\"-Kreatur, die du kontrollierst, opfern, um diese Kreatur als zusätzliche Aktion zu beschwören. Wenn diese Kreatur beschworen wird, darfst du eine \"Dragonegg\"-Kreatur aus deinem Deck offen deiner Hand hinzufügen, außer einer Kopie derjenigen, die du geopfert hast. Wird diese Kreatur geopfert, um eine \"Drago\"-Kreatur zu beschwören, ziehe eine Karte."
+},
 "White Sacrificial Bull": {
 "name": "Weißer Opferstier",
 "effect": "Solange diese Kreatur auf dem Spielfeld bleibt, gilt sie auch als Held (hat aber keine Fähigkeiten oder Unterstützungszonen)."
@@ -6495,6 +6499,7 @@
 "Wavilion": "m",
 "Weapon Collecting Wight": "m",
 "Wendy, the Shy Girl": "n",
+"White Dragoneer": "m",
 "White Sacrificial Bull": "m",
 "Wildur, the Shining Coolness": "w",
 "Willy, the Valiant Leprechaun": "m",
