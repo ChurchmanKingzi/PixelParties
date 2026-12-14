@@ -273,7 +273,7 @@ function abwurfTags(engine, pi, kosten) {
 }
 
 /**
- * `karten` — andere Karten-Mittel: `quelle` 'ablage' / 'deck' (aus Ablage/Deck löschen oder zurückmischen: The Bonegrinder, Potion Juggler) → `gering`;
+ * `karten` — andere Karten-Mittel: `quelle` 'ablage' / 'deck' (aus Ablage/Deck löschen oder zurückmischen: The Bonegrinder, Potion Juggler, Priest of Luna/Tempeste) → `gering`;
  * 'hand', 'brett' (eigene Karte vom Brett), 'ueberraschung' (Surprises abwerfen: Spinnen), 'zaehler' (Doom Counter: Jaguar, Eagle) → `verlust`;
  * 'brett-gegner' (eine gegnerische Karte löschen: Mountain Boars) → `egal` (der Preis nützt). `kosten`: { karte, quelle, anzahl }.
  */

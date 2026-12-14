@@ -5,7 +5,7 @@
 // Phase bieten Karten mit „you may <Kosten> to … as an additional Action" die Zusatzaktion weiter an — „Ja" zahlt, die Hauptaktion bleibt frei;
 // „Nein" = die Hauptaktion zahlt, keine Kosten. Bezahlt eine Gewährung das Spiel oder sperrt Duigno Zusatzaktionen: kein Angebot.
 // Je Familie ein Vertreter: Archer of Teocuilatl (Special/Normal), Brain Spider (Surprise), Archer (Pfeil-Abwurf, sonst inhärent),
-// Board of Kings (Zauber, Opfer); Goldify (Bedingung (c) ohne Kostenwahl) bekommt kein Angebot.
+// Board of Kings (Zauber, Opfer), Priest of Luna (Ablage zurückmischen); Goldify (Bedingung (c) ohne Kostenwahl) bekommt kein Angebot.
 const path = require('path');
 process.env.PP_ST_SIM = '1';
 if (!process.env.NODE_ENV) process.env.NODE_ENV = 'production';
@@ -71,6 +71,7 @@ async function lauf({ karte, art, hand, ab0, vorher, kosten, heroIdx = 0, zoneSl
       return { cardName: t.gs.players[pi].hand[i], handIndex: i };
     }
     if (data?.type === 'pickSurprise') return { selectedSurprises: data.surprises.slice(0, data.selectCount) };
+    if (data?.type === 'cardGallery' && data.title === karte) return { cardName: data.cards[0].name };
     return _pg(pi, data);
   };
   const handIndex = t.ps.hand.indexOf(karte);
@@ -103,6 +104,12 @@ const FAELLE = {
     karte: 'Archer', art: 'creature', hand: ['Archer', 'Flame Arrow'],
     vorher: () => {},
     kosten: (t) => !t.ps.hand.includes('Flame Arrow'),
+  },
+  // Priester (`_priest-shared`): 5 Creatures verschiedener Namen aus der Ablage zurückmischen (Muster Archer).
+  priestOfLuna: {
+    karte: 'Priest of Luna', art: 'creature',
+    vorher: (t) => { t.ps.discardPile = ['Nimble Monkee', 'Cute Dog', 'Cavalry', 'Archer', 'Brain Spider']; },
+    kosten: (t) => t.ps.discardPile.length === 0,
   },
   // Zauber (`board-of-kings.js`): Opfer einer „of Kings"-Kreatur.
   boardOfKings: {

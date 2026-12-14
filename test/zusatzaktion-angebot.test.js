@@ -27,8 +27,6 @@ const RE_TOR = /zusatzaktionAngebotOffen|angebotGilt|hauptaktionsFall/;
 
 // Treffer des Textmusters, die KEIN eigenes Angebot beim Ausspielen dieser Karte sind.
 const AUSNAHMEN = {
-  'Priest of Luna': 'Zusatzweg gilt laut Kartentext erst nach der ersten Aktion (`_priest-shared`), als erste Aktion zahlt immer die Hauptaktion',
-  'Priest of Tempeste': 'wie Priest of Luna (`_priest-shared`)',
   'Calamitusk, the Chaorc War Chief': 'Geber: gewährt die Zusatzaktion einer ANDEREN Karte (Gewährung, kein eigenes Ausspielen)',
   'Chaorc Friendly Fireballer': 'Aktiv-Effekt der Kreatur auf dem Brett („have this Creature perform …"), kein Ausspielen aus der Hand',
   'Skeleton Priest': 'Aktiv-Effekt der Kreatur auf dem Brett („have … perform …"), kein Ausspielen aus der Hand',
@@ -184,7 +182,7 @@ test('Spielweg: Angebot als erste Aktion (Ja/Nein), keins unter Duigno oder Gew�
   const zeile = (r.stdout || '').split('\n').find(z => z.startsWith('ERGEBNIS '));
   assert.ok(zeile, `kein Ergebnis: ${r.stdout}\n${r.stderr}`);
   const out = JSON.parse(zeile.slice('ERGEBNIS '.length));
-  for (const name of ['archerOfTeocuilatl', 'brainSpider', 'archer', 'boardOfKings']) {
+  for (const name of ['archerOfTeocuilatl', 'brainSpider', 'archer', 'boardOfKings', 'priestOfLuna']) {
     const f = out[name];
     const z = (k) => `${name}.${k}: ${JSON.stringify(f[k])}`;
     // „Ja": Kosten gezahlt, Zusatzaktion, die Hauptaktion bleibt frei (die Phase läuft weiter).
