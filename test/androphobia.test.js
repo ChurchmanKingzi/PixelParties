@@ -222,3 +222,14 @@ test('Animation app-fx-103: Anbindung, Klänge vorhanden, Zeiten wie im Server, 
   assert.match(fx, /DAUER_MS = 1000/); assert.match(fx, /BLASEN_MS = 620/);
   assert.match(lies('public/app-shared.jsx'), /key: 'androphobia', icon: '🚫'/);
 });
+
+test('Auf dem Brett als Attachment: Renderer-Variante `anh=1`, Bild und Tooltip zeigen den Untertyp „Attachment“', () => {
+  const r = lies('public/card-render.js'), shim = lies('public/card-image-shim.js'), board = lies('public/app-board.jsx');
+  assert.match(r, /o\.anh \? anhaengselKarte\(card\)/);
+  assert.match(r, /function anhaengselKarte\(c\) \{ return Object\.assign\(\{\}, c, \{ subtype: 'Attachment' \}\); \}/);
+  assert.match(shim, /anh=1/); assert.match(shim, /\|a=1/); assert.match(shim, /if \(m\.anh\) opts\.anh = true;/);
+  assert.match(board, /PP_ALS_ANHAENGSEL_AUF_BRETT = \{ 'Androphobia': true \}/);
+  assert.match(board, /bildParams\.push\('anh=1'\)/);
+  assert.match(board, /subtype: 'Attachment', _skinUrl: imgUrl \? imgUrl \+ '\?anh=1'/);
+  assert.match(board, /alsAnhaengsel=\{!!PP_ALS_ANHAENGSEL_AUF_BRETT\[cards\[cards\.length-1\]\]\}/);
+});

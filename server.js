@@ -19657,6 +19657,19 @@ io.on('connection', (socket) => {
       }
     }
 
+    // ── HELDEN-AUFBAU IM PUZZLE (Vertrag `puzzleAufbau`) ──
+    // Heldenpassive, die ihren Zustand sonst ueber Eintritts-Hooks aufbauen (Future Tech Mecha Pilot Heinz: +100 Max-HP je verschiedener Ausruestung), sehen im Puzzle nur
+    // fertig gesetzte Karten — kein Hook feuert. Ein Heldenskript mit `puzzleAufbau(engine, seite, heroIdx)` gleicht seinen Zustand hier auf den Bestand ab.
+    for (let pi = 0; pi < (gs.players || []).length; pi++) {
+      (gs.players[pi]?.heroes || []).forEach((hero, hi) => {
+        if (!hero?.name || hero.hp <= 0) return;
+        const hs = room.engine.heroScript ? room.engine.heroScript(hero) : null;
+        if (typeof hs?.puzzleAufbau !== 'function') return;
+        try { hs.puzzleAufbau(room.engine, pi, hi); }
+        catch (err) { console.error('[Puzzle] puzzleAufbau ' + hero.name + ' threw:', err.message); }
+      });
+    }
+
     // ── Apply player-state starting debuffs ──
     // The Puzzle Creator stores `playerDebuffs` as `[meDebuffs, oppDebuffs]`,
     // each an array of registry keys. Most simply set a player flag the
