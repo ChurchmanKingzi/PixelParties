@@ -209,6 +209,20 @@ test('Zweiter Lauf entfällt: andere Form, tot, negiert, Ausrüstung weg', async
   assert.deepEqual(await lauf((t) => { t.insts[0].zone = 'discard'; }), { ok: false, n: 0 });
 });
 
+test('Puzzle-Beginn: Heinz mit Ausrüstungen bekommt den HP-Zuschlag sofort (`puzzleAufbau`, vom Server aufgerufen)', () => {
+  const t = neu({ equips: ['Pocket Catapult', 'Future Tech Gun', 'Pocket Catapult'] });
+  t.held.name = CARD; t.held.hp = 600; t.held.maxHp = 600;
+  assert.equal(typeof S.puzzleAufbau, 'function');
+  S.puzzleAufbau(t.e, 0, 0);
+  assert.equal(t.held._heinzHp, 200, '2 verschiedene Ausrüstungen');
+  assert.equal(t.held.maxHp, 800); assert.equal(t.held.hp, 800);
+  S.puzzleAufbau(t.e, 0, 0);                                                   // idempotent
+  assert.equal(t.held.maxHp, 800);
+  const src = lies('server.js');
+  assert.match(src, /puzzleAufbau\(room\.engine, pi, hi\)/, 'Server ruft den Vertrag nach dem Puzzle-Aufbau');
+  assert.ok(src.indexOf('puzzleAufbau(room.engine') > src.indexOf('room.engine.init();'));
+});
+
 test('Server ruft den zweiten Lauf nur nach einem vollzogenen ersten Lauf (Abbruch = keine Verdopplung)', () => {
   const src = lies('server.js');
   const i = src.indexOf('async function doActivateEquipEffect');

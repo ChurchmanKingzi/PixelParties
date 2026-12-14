@@ -186,6 +186,11 @@ module.exports = {
     await engine._delay(350);
   },
 
+  // Puzzle-Aufbau (server.js, Vertrag `puzzleAufbau`): die Ausrüstungen liegen schon da, kein Eintritts-Hook feuert — der Zuschlag wird zu Puzzle-Beginn auf den Bestand gebucht.
+  puzzleAufbau(engine, seite, heroIdx) {
+    hpAbgleich(engine, seite, heroIdx, null);   // gleicht auf den Bestand ab (Zähler `_heinzHp` startet bei 0; mehrfacher Aufruf ist harmlos)
+  },
+
   // Beim Aufstieg: Zuschlag neu anlegen (Zähler zurück, dann auf den Bestand gleichen).
   onAscendSetup(gs, hs, heroIdx, engine) {
     const hero = gs.players[hs]?.heroes?.[heroIdx];
