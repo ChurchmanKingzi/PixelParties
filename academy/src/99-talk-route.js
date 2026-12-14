@@ -111,6 +111,8 @@
     // dscene (Tagesplan, 91s-schedule.js): die einmalige Tages-Szene des Abschnitts, solange sie nicht gespielt ist; danach (oder ohne sie) die Stufen-Szene des Tages
     const sceneOf = { configurable: true, enumerable: true, get() { const s = cur();
       if (t.dscene && SC[t.dscene] && s && !(s.scenesDone || {})[t.dscene]) return wrapOf(id, t.dscene, 'talkw_' + t.dscene);
+      // Abendabschnitt, Tages-Szene schon gespielt: Ortssatz plus Wiedersehens-Teil der Stufen-Szene (eve_<id>_<stufe>, Abendregel), nicht deren Hauptteil
+      if (t.dscene && t.eve && s) { const e = 'eve_' + id + '_' + STORY.epoch(s); if (SC[e]) return wrapOf(id, e, 'talkw_' + e); }
       const k = s && (!t.own || t.dscene) && talkScene(id, s, t.lid); return k ? wrapOf(id, k) : (t.scene || ('amb_' + id)); } };
     const a = Object.assign({}, base, { id: key, label: alias, when: (s) => !!t.when(s) && !(s.flags || {})['met_' + id] });
     const b = Object.assign({}, base, { id: key + '_m', label: name, when: (s) => !!t.when(s) && !!(s.flags || {})['met_' + id] });

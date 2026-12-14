@@ -95,7 +95,7 @@ kind: freetime
 
 **Bibel-Tagesplan** (`cast.CAST.pippa.schedule`): weekday: Morning broadcast_studio, Midday classroom, Afternoon quad, Evening rare_common_room, Night rare_room · weekend: Morning tide_pools, Midday card_shop, Afternoon maintenance_tunnels, Evening rare_common_room, Night rare_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 6): `great_arena` (g3_pp), `main_gate` (g3_e1), `quad` (g3_cf), `bonfire_pit` (g3_bf), `night_market` (g3_nm), `beach_cove` (g3_bd)
+**Plätze im Spiel** (`STORY.talkAt`, 7): `great_arena` (g3_pp), `main_gate` (g3_e1), `quad` (g3_cf), `bonfire_pit` (g3_bf), `night_market` (g3_nm), `beach_cove` (g3_bd), `commons_room` (sd2_ev)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js pippa --day N`.
 

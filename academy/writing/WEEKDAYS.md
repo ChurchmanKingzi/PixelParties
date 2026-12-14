@@ -192,6 +192,6 @@ lunch, end })` trägt einen Tag ein; Tage **ohne Eintrag** laufen unverändert (
 
 * Unterrichtsstunden **echt entwerfen** (eine zur Zeit, mit Mechaniken; Stubs ersetzen).
 * Ortspläne und frische Zeilen der freien Stunde und der Nachmittage für **alle** Figuren (jeder Wochentag, jeder Tag).
-* Figurenbewegung auf der Karte (Abschnitt 8).
+* Tagespläne (`STORY.sched`) und Tages-Dialoge für die übrigen Abschnitte: Tag 2 abends ist geschrieben (`91u-plans-d2.js`, `93-talk-sd2*.js`); offen: Tag 3 (Morgen, Abend), Tag 4, Tag 5; Abschnitte nach dem Club Fair, Truth or Dare und der Geister-Szene erst, wenn diese Szenen stehen.
 * Schwänzen: Inhalt des leeren Campus (Woche 2).
 * Frühstücke, Mittage und Wachszenen ab Tag 6/8.

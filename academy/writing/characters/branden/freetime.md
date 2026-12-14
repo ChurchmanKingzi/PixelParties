@@ -77,7 +77,7 @@ kind: freetime
 
 **Bibel-Tagesplan** (`cast.CAST.branden.schedule`): weekday: Morning lecture_hall, Midday cafeteria, Afternoon duel_terraces, Evening quad, Night spectral_suite · weekend: Morning beach_cove, Midday cafeteria, Afternoon duel_terraces, Evening quad, Night spectral_suite
 
-**Plätze im Spiel** (`STORY.talkAt`, 9): `spectral_lobby` (g4_32), `spectral_lobby` (g4_33), `quad` (g4_34), `quad` (g4_35), `bonfire_pit` (g4_36), `arcade` (g4_37), `beach_cove` (g4_38), `main_gate` (q_branden_bench), `bonfire_pit` (q_branden_fire)
+**Plätze im Spiel** (`STORY.talkAt`, 10): `spectral_lobby` (g4_32), `spectral_lobby` (g4_33), `quad` (g4_34), `quad` (g4_35), `bonfire_pit` (g4_36), `arcade` (g4_37), `beach_cove` (g4_38), `main_gate` (q_branden_bench), `bonfire_pit` (q_branden_fire), `commons_beach` (sd2_ev)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js branden --day N`.
 

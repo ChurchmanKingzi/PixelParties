@@ -109,7 +109,7 @@ Vorrat (neu; Feldname `w:` wie in `POOL.mikoto`):
 
 **Bibel-Tagesplan** (`cast.CAST.mikoto.schedule`): weekday: Morning design_lab, Midday classroom, Afternoon rare_common_room, Evening student_lounge, Night rare_room · weekend: Morning rare_room, Midday card_shop, Afternoon arcade, Evening rare_common_room, Night rare_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 8): `main_gate` (g3_pp), `main_gate` (g3_e1), `quad` (g3_brd), `quad` (g3_cf), `bonfire_pit` (g3_bf), `night_market` (g3_nm), `beach_cove` (g3_bd), `main_gate` (g3_steps)
+**Plätze im Spiel** (`STORY.talkAt`, 9): `main_gate` (g3_pp), `main_gate` (g3_e1), `quad` (g3_brd), `quad` (g3_cf), `bonfire_pit` (g3_bf), `night_market` (g3_nm), `beach_cove` (g3_bd), `main_gate` (g3_steps), `commons_shore` (sd2_ev)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js mikoto --day N`.
 

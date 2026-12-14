@@ -109,7 +109,7 @@ Vorrat (neu):
 
 **Bibel-Tagesplan** (`cast.CAST.freddie.schedule`): weekday: Morning beach_cove, Midday design_lab, Afternoon tide_pools, Evening campus_store, Night spectral_suite · weekend: Morning beach_cove, Midday fish_market, Afternoon tide_pools, Evening commons_shore, Night spectral_terrace
 
-**Plätze im Spiel** (`STORY.talkAt`, 8): `tide_pools` (g2_freddie_post), `commons_shore` (g2_freddie_eve), `quad` (g2_freddie_fair), `bonfire_pit` (g2_freddie_bonf), `fish_market` (g2_freddie_town), `beach_cove` (g2_freddie_beach), `commons_shore` (g2_freddie_swim), `spectral_terrace` (g2_freddie_terrace)
+**Plätze im Spiel** (`STORY.talkAt`, 9): `tide_pools` (g2_freddie_post), `commons_shore` (g2_freddie_eve), `quad` (g2_freddie_fair), `bonfire_pit` (g2_freddie_bonf), `fish_market` (g2_freddie_town), `beach_cove` (g2_freddie_beach), `commons_shore` (g2_freddie_swim), `spectral_terrace` (g2_freddie_terrace), `commons_shore` (sd2_ev)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js freddie --day N`.
 

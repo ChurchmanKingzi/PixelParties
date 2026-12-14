@@ -114,7 +114,7 @@ Vorratszeilen:
 
 **Bibel-Tagesplan** (`cast.CAST.nathan.schedule`): weekday: Morning lecture_hall, Midday classroom, Afternoon cafeteria, Evening bonfire_pit, Night commons_room · weekend: Morning commons_room, Midday arcade, Afternoon trial_dome, Evening bonfire_pit, Night commons_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 11): `commons_beach` (g2_nathan_eve), `quad` (g2_nathan_fair), `bonfire_pit` (g2_nathan_bonf), `main_street` (g2_nathan_town), `night_market` (g2_nathan_market), `beach_cove` (g2_nathan_beach), `quad` (g2_nathan_board), `duel_terraces` (g2_nathan_terr), `commons_beach` (g2_nathan_row), `commons_kitchen` (g2_nathan_kitchen), `bonfire_pit` (g2_nathan_pit)
+**Plätze im Spiel** (`STORY.talkAt`, 12): `commons_beach` (g2_nathan_eve), `quad` (g2_nathan_fair), `bonfire_pit` (g2_nathan_bonf), `main_street` (g2_nathan_town), `night_market` (g2_nathan_market), `beach_cove` (g2_nathan_beach), `quad` (g2_nathan_board), `duel_terraces` (g2_nathan_terr), `commons_beach` (g2_nathan_row), `commons_kitchen` (g2_nathan_kitchen), `bonfire_pit` (g2_nathan_pit), `commons_room` (sd2_ev)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js nathan --day N`.
 

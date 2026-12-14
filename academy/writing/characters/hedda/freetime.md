@@ -113,7 +113,7 @@ Freetime-Hedda ist mitten in einer Kampagne: Sie hat ein Projekt in der Hand (Kl
 
 **Bibel-Tagesplan** (`cast.CAST.hedda.schedule`): weekday: Morning design_lab, Midday classroom, Afternoon quad, Evening commons_kitchen, Night commons_room · weekend: Morning commons_beach, Midday fish_market, Afternoon greenhouse, Evening bonfire_pit, Night commons_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 8): `quad` (g1_2), `commons_beach` (g1_11), `quad` (g1_25), `commons_shore` (g1_26), `quad` (g1_34), `bonfire_pit` (g1_43), `harbor` (g1_51), `beach_cove` (g1_63)
+**Plätze im Spiel** (`STORY.talkAt`, 9): `quad` (g1_2), `commons_beach` (g1_11), `quad` (g1_25), `commons_shore` (g1_26), `quad` (g1_34), `bonfire_pit` (g1_43), `harbor` (g1_51), `beach_cove` (g1_63), `commons_kitchen` (sd2_ev)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js hedda --day N`.
 

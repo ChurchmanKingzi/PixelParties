@@ -101,7 +101,7 @@ Vorrat (neu; Feldname `w:` wie in `POOL.eberhart`):
 
 **Bibel-Tagesplan** (`cast.CAST.eberhart.schedule`): weekday: Morning gym, Midday lecture_hall, Afternoon duel_terraces, Evening rare_common_room, Night rare_room · weekend: Morning gym, Midday cliff_path, Afternoon trial_dome, Evening rare_common_room, Night rare_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 5): `gym` (g3_pp), `main_gate` (g3_e1), `quad` (g3_brd), `quad` (g3_cf), `gym` (g3_dawn)
+**Plätze im Spiel** (`STORY.talkAt`, 6): `gym` (g3_pp), `main_gate` (g3_e1), `quad` (g3_brd), `quad` (g3_cf), `gym` (g3_dawn), `bonfire_pit` (sd2_ev)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js eberhart --day N`.
 

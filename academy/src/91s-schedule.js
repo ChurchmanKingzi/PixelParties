@@ -15,6 +15,8 @@
 //        { from: "14:30", to: "16:00", lid: "<Ort der Geschichte>", spot: [karte, tx, ty],  // wie STORY.talkAt
 //          slot: "pm",                  // Name für die Szenen-Id (Standard: Beginn ohne Doppelpunkt, "1430")
 //          walk: STORY.sched.loop(...), // optional: die Figur geht (siehe unten)
+//          eve: true,                   // nach der Tages-Szene den Abend-Wiedersehensteil der Stufen-Szene (eve_<figur>_<stufe>) spielen; Standard: ab 18:00 ja
+//          when: (s) => …,              // optional zusätzliche Bedingung (z. B. Rallye gespielt)
 //          note: "joggt die Runde um den Quad" }   // Absichtsnotiz für Autoren (Prüfwerkzeug), nicht im Spiel
 //   loop(punkte, o) / ping(punkte, o) / once(punkte, o)   Wege: Zellen [[tx, ty], …] auf der Karte des Platzes; Rundlauf, Hin und Her, einmal.
 //        o: { speed (Pixel/s, Standard 30), jog: true (62), pause: [min, max] Sekunden an jedem Punkt }
@@ -41,8 +43,8 @@ function set(id, tag, list) {
   PLANS[id][tag] = list.map((a) => Object.assign({}, a));
   for (const a of PLANS[id][tag]) {
     const from = HM(a.from), to = HM(a.to), dscene = sceneId(id, tag, a);
-    STORY.stageAt.push({ id, lid: a.lid, spot: a.spot, walk: a.walk || undefined, own: true, dscene, tag: "sd" + tag + "_" + slotName(a),
-      when: (s) => s.day === tag && s.minutes >= from && s.minutes < to && !(s.flags || {})["follow_" + id] });
+    STORY.stageAt.push({ id, lid: a.lid, spot: a.spot, walk: a.walk || undefined, own: true, dscene, eve: a.eve != null ? !!a.eve : from >= 1080, tag: "sd" + tag + "_" + slotName(a),
+      when: (s) => s.day === tag && s.minutes >= from && s.minutes < to && !(s.flags || {})["follow_" + id] && (!a.when || !!a.when(s)) });
   }
 }
 const day = (id, tag) => (PLANS[id] && PLANS[id][tag]) || [];

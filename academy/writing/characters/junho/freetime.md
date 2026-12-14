@@ -113,7 +113,7 @@ Entwicklung über Akt 1: Woche 1 verbessert er alles, Woche 2 übt er „none“
 
 **Bibel-Tagesplan** (`cast.CAST.junho.schedule`): weekday: Morning design_lab, Midday classroom, Afternoon design_lab, Evening rare_common_room, Night rare_room · weekend: Morning rare_common_room, Midday card_shop, Afternoon design_lab, Evening student_lounge, Night rare_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 5): `quad` (g3_pp), `quad` (g3_e1), `quad` (g3_brd), `quad` (g3_cf), `beach_cove` (g3_bd)
+**Plätze im Spiel** (`STORY.talkAt`, 6): `quad` (g3_pp), `quad` (g3_e1), `quad` (g3_brd), `quad` (g3_cf), `beach_cove` (g3_bd), `commons_beach` (sd2_ev)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js junho --day N`.
 

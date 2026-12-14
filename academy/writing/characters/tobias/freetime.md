@@ -112,7 +112,7 @@ Vorratszeilen (für `P_TOBIAS`, `93-talk-g2.js`):
 
 **Bibel-Tagesplan** (`cast.CAST.tobias.schedule`): weekday: Morning lecture_hall, Midday classroom, Afternoon gym, Evening commons_kitchen, Night commons_room · weekend: Morning commons_beach, Midday pawn_shop, Afternoon main_street, Evening bonfire_pit, Night spectral_lobby
 
-**Plätze im Spiel** (`STORY.talkAt`, 7): `ferry_dock` (g2_tobias_post), `commons_beach` (g2_tobias_eve), `quad` (g2_tobias_fair), `bonfire_pit` (g2_tobias_bonf), `main_street` (g2_tobias_town), `beach_cove` (g2_tobias_beach), `gym` (g2_tobias_gym)
+**Plätze im Spiel** (`STORY.talkAt`, 8): `ferry_dock` (g2_tobias_post), `commons_beach` (g2_tobias_eve), `quad` (g2_tobias_fair), `bonfire_pit` (g2_tobias_bonf), `main_street` (g2_tobias_town), `beach_cove` (g2_tobias_beach), `gym` (g2_tobias_gym), `commons_kitchen` (sd2_ev)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js tobias --day N`.
 

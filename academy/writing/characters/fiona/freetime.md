@@ -152,7 +152,7 @@ Schlüssel mit „(neu)“ sind Vorschläge.
 
 **Bibel-Tagesplan** (`cast.CAST.fiona.schedule`): weekday: Morning lecture_hall, Midday classroom, Afternoon duel_terraces, Evening commons_kitchen, Night commons_beach · weekend: Morning commons_room, Midday boutique, Afternoon old_observatory, Evening bonfire_pit, Night commons_beach
 
-**Plätze im Spiel** (`STORY.talkAt`, 7): `bonfire_pit` (g1_8), `commons_beach` (g1_17), `commons_beach` (g1_31), `quad` (g1_39), `bonfire_pit` (g1_49), `main_street` (g1_57), `beach_cove` (g1_65)
+**Plätze im Spiel** (`STORY.talkAt`, 8): `bonfire_pit` (g1_8), `commons_beach` (g1_17), `commons_beach` (g1_31), `quad` (g1_39), `bonfire_pit` (g1_49), `main_street` (g1_57), `beach_cove` (g1_65), `bonfire_pit` (sd2_ev)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js fiona --day N`.
 

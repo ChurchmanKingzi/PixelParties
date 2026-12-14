@@ -160,6 +160,12 @@ Keine eigenen Szenen (Daten/Helfer).
 
 Keine eigenen Szenen (Daten/Helfer).
 
+## `91u-plans-d2.js`
+
+TAGESPLÄNE TAG 2 (Dienstag), ABEND NACH DER RALLYE (Spielgestalter 14.12.2026: frische Dialoge je Abschnitt, laufende Figuren, feste Pläne). Schnittstelle: STORY.sched (91s-schedule.js). Die einmaligen Gespräche dieses Abschnitts heißen sd_<figur>_2_ev und stehen in 93-talk-sd2*.js (sie dürfen sich auf die Rallye beziehen: STORY.rally.rank(s), Mannschaften STORY.rally.TEAMS, Fischnamen STORY.rall…
+
+Keine eigenen Szenen (Daten/Helfer).
+
 ## `92-farewell-lines.js`
 
 Abschiedszeilen je Figur für das geschlossene Modul 92-farewell.js (Abschied bei Zeitschwelle). Story-Autoren müssen diese Datei NICHT lesen. Format: id: { to: [3 Zeilen mit {to} = Zielwendung samt Präposition: „home“, „to bed“, „to the Library“, „back to my room“ …], plain: [2 ohne Ziel], duel: [1 nach einem Duell im selben Gespräch] }. Neue Figuren: hier einen Eintrag in ihrer Stimme anlegen.
