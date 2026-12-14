@@ -267,7 +267,6 @@ test('„place" ist nie eine Helden-Aktion: jedes Helden-Tor lässt den Place du
     'Divine Gift of Skill': (t) => { t.ps.heroes[1]._skillLockTurn = t.gs.turn; },
     'Friedhelm/Sol Rym': (t) => { t.ps.heroes[1]._maxActionsPerTurn = 1; t.ps.heroes[1]._actionsThisTurn = 1; },
     "Treasure Hunter's Backpack": (t) => { t.ps.heroes[1]._actionLockedTurn = t.gs.turn; },
-    'Kent/Chalice': (t) => { t.ps._playerActionLockedTurn = t.gs.turn; },
     'Berserk': (t) => { t.ps.heroes[1].statuses.berserked = { duration: 1 }; },
   };
   for (const [name, setzen] of Object.entries(sperren)) {
@@ -286,6 +285,56 @@ test('„place" ist nie eine Helden-Aktion: jedes Helden-Tor lässt den Place du
     assert.ok(liste.includes('500 Piranhas in a Monster Suit') && !liste.includes('Nimble Monkee'), `${name}: Spielbarkeitsliste ${JSON.stringify(liste)}`);
   }
   assert.equal(require('../cards/effects/saint-nicolas').canPlayCard({ players: [{ hand: [], heroes: [{ name: 'Saint Nicolas' }] }] }, 0, 0, {}, null, { platzieren: true }), true, 'Saint Nicolas: kein Potion-Tor für einen Place');
+});
+
+test('Kent/Overflowing Chalice sperren den SPIELER — auch ein „place" (Spielgestalter 14.12.2026)', () => {
+  // Nachtrag: „you cannot perform Actions" sperrt Handspiele ganz; nur die Helden-Tore (`heldAktionGesperrt`) übergeht ein Place.
+  const sperren = { Kent: (t) => { t.ps._playerActionLockedTurn = t.gs.turn; }, 'Overflowing Chalice': (t) => { t.ps.actionLocked = true; } };
+  for (const [name, setzen] of Object.entries(sperren)) {
+    const t = neu();
+    t.ps.hand = ['500 Piranhas in a Monster Suit', 'Nimble Monkee'];
+    t.ps.abilityZones[1] = [['Summoning Magic'], [], []];
+    t.gs.players[1].supportZones[0][0] = ['Nimble Monkee'];
+    t.e._trackCard('Nimble Monkee', 1, 'support', 0, 0);
+    assert.equal(t.e.validateActionPlay(0, '500 Piranhas in a Monster Suit', 0, 1, ['Creature'], { zoneSlot: 0 })?.istPlatzieren, true, `${name}: ohne Sperre ein Place`);
+    setzen(t);
+    assert.equal(t.e.areActionsBlocked(0), true, name);
+    assert.equal(t.e.heldAktionGesperrt(0, 0, 1), false, `${name}: keine Helden-Sperre`);
+    assert.equal(t.e.validateActionPlay(0, '500 Piranhas in a Monster Suit', 0, 1, ['Creature'], { zoneSlot: 0 }), null, `${name}: der Place ist gesperrt`);
+    assert.equal(t.e.validateActionPlay(0, 'Nimble Monkee', 1, 1, ['Creature'], { zoneSlot: 0 }), null, `${name}: die Beschwörung ist gesperrt`);
+    assert.deepEqual(t.e.getHeroPlayableCards(0)?.own?.[1] || [], [], `${name}: keine Handkarte spielbar`);
+  }
+});
+
+test('Rangfolge: inhärent frei > enge Gewährung — Client-Feld `inherentFreiPlaetze` (Spielgestalter 14.12.2026)', () => {
+  // „Inherently free tops the narrow (granted) Action, which in turn tops the normal Action." Der Client bietet für einen freien Wurf keinen Geber an.
+  const t = neu();
+  t.ps.hand = ['Elusive Hind', 'Nimble Monkee', 'Archer', 'Deepsea Spores'];
+  const frei = t.e.inherentFreiPlaetze(0);
+  assert.ok((frei['Elusive Hind'] || []).includes('1:0'), JSON.stringify(frei));
+  assert.equal(frei['Nimble Monkee'], undefined, 'normale Kreatur');
+  assert.equal(frei['Archer'], undefined, 'freiwillige Zusatzaktion gegen Kosten ist nicht „inhärent frei"');
+  assert.equal(frei['Deepsea Spores'], undefined, 'kein Spell');
+});
+
+test('Wolflesia: die Gewährung „with this Creature" zahlt nur ihren eigenen Guss (Spielgestalter 14.12.2026)', () => {
+  const t = neu();
+  t.ps.hand = ['Brilliant Idea'];
+  t.ps.mainDeck = ['Quick Attack'];   // Brilliant Idea braucht ein Deck
+  const w = t.e._trackCard('Wolflesia, the Canine Flower', 0, 'support', 0, 1); t.ps.supportZones[0][1] = ['Wolflesia, the Canine Flower'];
+  w.counters.attachedHero = 'Rafflesia, the Poison Princess';
+  require('../cards/effects/wolflesia-the-canine-flower').onAttachHero(t.e, { card: w, _engine: t.e });
+  const typ = `creature_spell_cast_${w.id}`;
+  assert.equal(t.e._additionalActionTypes[typ]?.kreaturGebunden, true);
+  assert.equal(t.e.findAdditionalActionForCard(0, 'Brilliant Idea', 0), null, 'Held der Spalte: kein Geber');
+  assert.equal(t.e.engeZusatzaktionFuer(0, 'Brilliant Idea', 0), null, 'kein „Gewährungen zuerst" für den Helden');
+  assert.equal(t.e.findAdditionalActionForCard(0, 'Brilliant Idea', 0, 0, { kreaturWirkerId: w.id }), typ, 'Wolflesia wirkt selbst');
+  assert.equal(t.e.engeZusatzaktionFuer(0, 'Brilliant Idea', 0, 0, { anbieterId: w.id, kreaturWirkerId: w.id })?.typeId, typ);
+  assert.equal(t.e.canBypassCasterRequirementForSpell(0, 0, t.e._getCardDB()['Brilliant Idea'], 'Brilliant Idea'), false, 'kein Stufen-Bypass für den Helden');
+  assert.equal(t.e.validateActionPlay(0, 'Brilliant Idea', 0, 0, ['Spell']), null, 'Held ohne Support Magic kann nicht wirken');
+  assert.ok(t.e.validateActionPlay(0, 'Brilliant Idea', 0, 0, ['Spell'], { kreaturWirkerId: w.id }), 'Wolflesia wirkt ohne Schule');
+  assert.ok(!t.e.getAdditionalActions(0).some(a => a.typeId === typ), 'kein Helden-Geber in der Anzeige');
+  assert.deepEqual(t.e.getCreatureSpellCasters(0).map(c => c.creatureInstId), [w.id], 'als Kreatur-Wirker sichtbar');
 });
 
 test('Gewährungen zuerst: Enge der Geber und Reihenfolge', () => {
@@ -373,6 +422,25 @@ test('Spielweg: Quick Attack nimmt zuerst die Hauptaktion, Gewährungen zahlen d
   // Fire Bolts als erste Aktion: Wahl angeboten (Gerrymander kann umleiten); „Ja" lässt die Hauptaktion offen, „Nein" zahlt sie.
   assert.deepEqual(e.fireBoltsJa, { gespielt: true, fragen: [{ pi: 0, umleitung: true }], folge: [false], hauptaktionFrei: true, gehandelt: [], phase: 3, hpHeld0: 400 });
   assert.deepEqual(e.fireBoltsNein, { gespielt: true, fragen: [{ pi: 0, umleitung: true }], folge: [true], hauptaktionFrei: false, gehandelt: [0], phase: 4, hpHeld0: 550 });
+  // ★★ Rangfolge (Spielgestalter 14.12.2026: „Inherently free tops the narrow (granted) Action"): Quick Attack / Elusive Hind lassen eine passende enge Gewährung
+  // unberührt — Action Phase: die Hauptaktion zahlt (wie vor „Gewährungen zuerst"); Main Phase: frei.
+  assert.deepEqual(e.rang_quick3, { gespielt: true, ladung: 1, folge: [true], gehandelt: [0] });
+  assert.deepEqual(e.rang_quick2, { gespielt: true, ladung: 1, folge: [], gehandelt: [] });
+  assert.deepEqual(e.rang_hind3, { gespielt: true, ladung: 1, folge: [true], gehandelt: [1], frei10: true });
+  assert.deepEqual(e.rang_hind2, { gespielt: true, ladung: 1, folge: [], gehandelt: [], frei10: true });
+  // ★ Wolflesia „with this Creature": der normale Guss des Helden ihrer Spalte nimmt die Hauptaktion bzw. ist in der Main Phase nicht möglich — ihre Gewährung bleibt;
+  // wirkt SIE (viaCreatureInstId), zahlt ihre Gewährung (Action Phase: Hauptaktion bleibt offen).
+  assert.deepEqual(e.wolf_heldAP, { gespielt: true, ladung: 1, folge: [true], gehandelt: [0], hand: ['Nimble Monkee'] });
+  assert.deepEqual(e.wolf_heldMP, { gespielt: false, ladung: 1, folge: [], gehandelt: [], hand: ['Brilliant Idea'] });
+  assert.deepEqual(e.wolf_viaAP, { gespielt: true, ladung: 0, folge: [false], gehandelt: [], hand: ['Nimble Monkee'] });
+  assert.deepEqual(e.wolf_viaMP, { gespielt: true, ladung: 0, folge: [], gehandelt: [], hand: ['Nimble Monkee'] });
+  // ★ Kent/Chalice sperren auch den Place; Plant Golem (Helden-Sperre) nicht.
+  assert.deepEqual(e.sperre_kent, { gespielt: false, liste: [] });
+  assert.deepEqual(e.sperre_chalice, { gespielt: false, liste: [] });
+  assert.deepEqual(e.sperre_golem, { gespielt: true, liste: ['500 Piranhas in a Monster Suit'] });
+  // ★ Temple of Sacrifice: „No Sacrifice" nur im Hauptaktions-Fall (dann spielt die Hauptaktion Temple ohne Opfer); Main Phase: Standard („Cancel"), die Karte bleibt auf der Hand.
+  assert.deepEqual(e.temple_haupt, { knopf: 'No Sacrifice', folge: [true], imSpiel: true });
+  assert.deepEqual(e.temple_main, { knopf: null, folge: [], imSpiel: false });
 });
 
 test('„place" löst keine Aktions-Zuhörer aus: Bleed, Flashbang, Zugzähler, Aktionsfolge — Madame Guillotine hört „places a Creature"', async () => {

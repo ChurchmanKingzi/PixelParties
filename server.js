@@ -7397,6 +7397,9 @@ function sendGameState(room, playerIdx, extra) {
       }
       return result;
     })(),
+    // ★ Spielgestalter 14.12.2026 („Inherently free tops the narrow (granted) Action"): `{ Kartenname: ['held:platz', …] }` — Beschwörungen, die auf diesen Platz von
+    // sich aus frei sind; der Client bietet dafür keinen Zusatzaktions-Geber an (`engine.inherentFreiPlaetze`).
+    inherentFreiPlaetze: room.engine ? room.engine.inherentFreiPlaetze(playerIdx) : {},
     unactivatableArtifacts: room.engine ? room.engine.getUnactivatableArtifacts(playerIdx) : [],
     blockedSpells: room.engine ? room.engine.getBlockedSpells(playerIdx) : [],
     activatableAbilities: room.engine ? room.engine.getActivatableAbilities(playerIdx) : [],
@@ -8090,6 +8093,7 @@ function sendSpectatorGameState(room) {
     additionalActionsSpent: [],
     inherentActionCards: [],
     inherentActionHeroes: {},
+    inherentFreiPlaetze: {},
     unactivatableArtifacts: [],
     blockedSpells: [],
     activatableAbilities: [],
@@ -10068,8 +10072,16 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   // Karten/Kartentypen/Helden: Idej Sword - Muras, Friendship, Wolflesia, Heart-Shaped Bow, Mana Beacon, Rafflesia, Lizbeth …), zahlt sie VOR der offenen Hauptaktion;
   // unter mehreren die engste (`engine.engeZusatzaktionFuer`). Wirkt eine Kreatur den Spell (Wolflesia), zählt nur IHRE Gewährung. Das Spiel ist dann eine freie
   // Aktion der Aktionsfolge (verschwendet die „second Action" — gewollt), die Hauptaktion bleibt offen.
-  const _engeGewaehrung = _hauptOffen
-    ? room.engine.engeZusatzaktionFuer(pi, cardName, heroIdx, charmedOwner ?? pi, _viaCreature ? { anbieterId: _viaCreature.id } : {})
+  // ★★ RANGFOLGE DER BEZAHLUNG (Spielgestalter 14.12.2026: „Inherently free tops the narrow (granted) Action, which in turn tops the normal Action."): ist das Spiel
+  // von sich aus frei (`v.isInherentAction`: Quick Attack, Divine Gifts, Berserk, Silence …), verbraucht es NIE eine Gewährung — auch keine enge vor der offenen
+  // Hauptaktion. In der Action Phase bleibt es dann bei „Hauptaktion zuerst" wie vor „Gewährungen zuerst" (#1185); die Gewährung bleibt unberührt. Nicht gemeint:
+  // Karten mit freiwilliger Zusatzaktion gegen Kosten (`freiwilligeZusatzaktion`: Fire Bolts, Temple of Sacrifice …) — die sind erst mit bezahlten Kosten frei, vorher
+  // zahlt die enge Gewährung (#1195: dann kein Angebot) — und der Guss einer Kreatur über ihre eigene Gewährung (Wolflesia: die Gewährung IST ihr Wirken).
+  const _inhaerentFrei = !!v.isInherentAction && script?.freiwilligeZusatzaktion !== true && !_viaCreature;
+  // Wirkt eine Kreatur über ihre kreaturgebundene Gewährung (Wolflesia, `kreaturGebunden`), zählt nur IHRE Gewährung.
+  const _kreaturGeber = _viaCreature ? { anbieterId: _viaCreature.id, kreaturWirkerId: _viaCreature.id } : {};
+  const _engeGewaehrung = (_hauptOffen && !_inhaerentFrei)
+    ? room.engine.engeZusatzaktionFuer(pi, cardName, heroIdx, charmedOwner ?? pi, _kreaturGeber)
     : null;
   const _hauptZuerst = _hauptOffen && !_engeGewaehrung;
   if (_hauptOffen) isInherentAction = false;   // Hauptaktion bzw. enge Gewährung zahlt — die inhärente Freiheit (Quick Attack …) bleibt unberührt
@@ -10088,7 +10100,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   const matchedAddlType = isReactionSubtype
     ? null
     : _engeGewaehrung ? _engeGewaehrung.typeId
-    : room.engine.findAdditionalActionForCard(pi, cardName, heroIdx, charmedOwner ?? pi);
+    : room.engine.findAdditionalActionForCard(pi, cardName, heroIdx, charmedOwner ?? pi, _kreaturGeber);
   // ★ Al 29.10. (Friendship + Overheal Shock mit Support Magic Lv 2): eine Karte, die INHAERENT eine Zusatzaktion ist, kostet ohnehin keine Aktion —
   // ein bevorzugter Geber (Friendship, Idej Muras) darf dann NICHT verbraucht werden (und sein Rider, z. B. Friendships Ziehen, feuert nicht).
   const matchedPrefersAddl = !!_engeGewaehrung || (!!matchedAddlType && !isInherentAction && !_hauptOffen
@@ -10117,7 +10129,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       if (_viaCreature) delete gs._spellCasterOverride;
       return _bail('braucht eine Zusatz-Aktion, aber kein Geber passt zur Karte');
     }
-    consumedInst = room.engine.consumeAdditionalAction(pi, typeId, _engeGewaehrung ? _engeGewaehrung.anbieterId : undefined);
+    consumedInst = room.engine.consumeAdditionalAction(pi, typeId, _engeGewaehrung ? _engeGewaehrung.anbieterId : (_viaCreature ? _viaCreature.id : undefined));
     additionalConsumed = true;
   }
   // ★ Welle 9 (Al, 15.10.2026, A02-deepsea-36): Zusatzaktion in der Action Phase bei NOCH FREIER Hauptaktion (Idej Muras, Wolflesia …) ist gratis —
@@ -12062,7 +12074,11 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // Lunatic Hawk, Legendary Sword, Cute Crown …), zahlt sie VOR der offenen Hauptaktion; unter mehreren die engste (`engine.engeZusatzaktionFuer`). Die Wahl des Spielers
   // (`additionalActionProvider`) gilt, wenn sie eine passende enge Gewährung ist. Das Spiel ist dann eine freie Aktion der Aktionsfolge (verschwendet die „second Action"
   // — gewollt) und die Hauptaktion bleibt offen.
-  const _engeGewaehrung = _hauptOffen
+  // ★★ RANGFOLGE DER BEZAHLUNG (Spielgestalter 14.12.2026, s. `doPlaySpell`): eine von sich aus freie Beschwörung (`v.isInherentAction`: Aggressive Town Guard,
+  // Lunatic Hawk ohne Kreaturen …) verbraucht nie eine Gewährung; in der Action Phase nimmt sie wie vor „Gewährungen zuerst" die Hauptaktion. Ausgenommen die
+  // freiwillige Zusatzaktion gegen Kosten (`freiwilligeZusatzaktion`: Archer, Teocuilatl & Co.) — erst mit bezahlten Kosten frei.
+  const _inhaerentFrei = !!v.isInherentAction && script?.freiwilligeZusatzaktion !== true;
+  const _engeGewaehrung = (_hauptOffen && !_inhaerentFrei)
     ? ((additionalActionProvider != null && room.engine.engeZusatzaktionFuer(pi, cardName, heroIdx, charmedOwner ?? pi, { anbieterId: additionalActionProvider }))
       || room.engine.engeZusatzaktionFuer(pi, cardName, heroIdx, charmedOwner ?? pi))
     : null;
