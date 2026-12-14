@@ -3519,6 +3519,9 @@ class GameEngine {
     // ★ Z2 (A03-02): die Aktion ist aufgeloest → Effekt-Immunitaeten DIESER Aufloesung enden, noch vor Zuhoerern und Bleed
     // (deren Schaden ist ein eigener Effekt).
     if (hookName === 'onAnyActionResolved' && !((this.gs?._spellResolutionDepth || 0) > 0)) this.endeEffektImmunitaeten();
+    // ★ Spielgestalter 14.12.2026 („second Action"): die Aktion in die Aktionsfolge der Action Phase eintragen — VOR den Zuhörern, damit die Zweitaktions-Karten
+    // (`_second-action-shared`, Karian, Giga Steroids) den neuen Stand lesen (`zweiteAktionOffen`).
+    if (hookName === 'onAnyActionResolved') this._aktionsfolgeEintragen(hookCtx);
     const result = await this._runHooksImpl(hookName, hookCtx);
     // ★ Jungle Moat: die gefallene Creature bekommt ihren Einsatz-Effekt jetzt (nach ihren Todes-Zuhörern; mit Jungle Wall gesperrt).
     if (hookName === HOOKS.ON_CREATURE_DEATH && hookCtx.creature && !hookCtx._moatGefeuert) {
@@ -7905,7 +7908,7 @@ class GameEngine {
     if (!ps || gs.activePlayer !== playerIdx) return false;
     const isActionPhase = gs.currentPhase === 3;
 
-    if (isActionPhase && (ps._bonusMainActions || 0) > 0) return true;
+    if (isActionPhase && this.bonusHauptaktionFrei(playerIdx)) return true;   // Spielgestalter 14.12.2026: nur als zweite Aktion nach der bezahlten Hauptaktion
 
     const helden = (typeof heroIdx === 'number')
       ? [heroIdx]
@@ -19297,11 +19300,25 @@ this._deathWatch = (this._deathWatchStack || []).length
     // `ctx._alsZusatzaktion` — z. B. fragt Blue-Ice Dragon dann nicht mehr, ob er als inhaerente Zusatzaktion
     // beschworen werden soll (die Beschwoerung IST schon eine).
     if (alsZusatzaktion) rest.hookExtras = { ...(rest.hookExtras || {}), _alsZusatzaktion: true };
-    const ergebnis = await this._summonCreatureWithHooksKern(cardName, playerIdx, heroIdx, zoneSlot, rest);
+    // ★ Spielgestalter 14.12.2026 (Duigno: „gründlich global abgesichert, damit keine additionals durchs Netz kommen!"; Mission: „Auch die verbrauchen Ladungen."):
+    // eine Beschwörung „as an additional Action" ist eine Zusatzaktion des Beschwörers — unter Duignos Sperre bzw. Mission ohne Ladung findet sie nicht statt
+    // (`zusatzaktionGesperrt`, letzte Sicherung hinter den Angeboten der Karten); unter Mission bucht sie zu Beginn eine Ladung (Abbruch erstattet).
+    const _zusatzBeschwoerer = rest.controller ?? playerIdx;
+    if (alsZusatzaktion && this.zusatzaktionGesperrt(_zusatzBeschwoerer)) {
+      if (!this._inMctsSim && !this._fastMode) this.log('immediate_action_locked', { player: this.gs.players[_zusatzBeschwoerer]?.username, hero: null, by: rest.source || cardName });
+      return null;
+    }
+    const _zusatzLadung = alsZusatzaktion ? this.zusatzaktionVorbuchen(_zusatzBeschwoerer) : null;
+    let ergebnis;
+    try {
+      ergebnis = await this._summonCreatureWithHooksKern(cardName, playerIdx, heroIdx, zoneSlot, rest);
+    } finally {
+      if (ergebnis?.inst) this.zusatzaktionFest(_zusatzLadung); else this.zusatzaktionErstatten(_zusatzLadung);
+    }
     if (alsZusatzaktion && ergebnis?.inst) {
       // Die Aktion gehoert dem BESCHWOERER (`controller`), nicht der
       // Feldseite — bei einem uebernommenen Helden der Gegenspalte (Styx).
-      await this.meldeBeschwoerungAlsAktion(rest.controller ?? playerIdx, heroIdx, cardName, ergebnis.inst, playerIdx);
+      await this.meldeBeschwoerungAlsAktion(rest.controller ?? playerIdx, heroIdx, cardName, ergebnis.inst, playerIdx, { ohneMissionLadung: true });   // Ladung oben gebucht
     }
     return ergebnis;
   }
@@ -19319,8 +19336,16 @@ this._deathWatch = (this._deathWatchStack || []).length
     ScTracking.zusatzaktion(this.gs?._scTracking, playerIdx);
   }
 
-  /** Meldet eine Beschwoerung „as an additional Action" als ausgefuehrte Aktion. */
-  async meldeBeschwoerungAlsAktion(playerIdx, heroIdx, cardName, inst = null, heroOwner = playerIdx) {
+  /**
+   * Meldet eine Beschwoerung „as an additional Action" als ausgefuehrte Aktion.
+   * ★ Spielgestalter 14.12.2026 (Mission: „Auch die verbrauchen Ladungen."): unter Mission of the Light Brigade kostet sie eine Ladung — wie `meldeGussAlsAktion`
+   * (`extra.ladung`: schon zu Beginn gebucht, hier nur verbindlich; `extra.ohneMissionLadung`: der Aufrufer hat selbst gebucht, `summonCreatureWithHooks`).
+   * Gesperrt (Duigno, Mission ohne Ladung) wird VORHER beim Angebot (`zusatzaktionGesperrt`, `eligibleSummonZones`) — hier ist die Kreatur schon da.
+   */
+  async meldeBeschwoerungAlsAktion(playerIdx, heroIdx, cardName, inst = null, heroOwner = playerIdx, extra = {}) {
+    const { ohneMissionLadung = false, ladung = null } = extra || {};
+    if (ladung) this.zusatzaktionFest(ladung);
+    else if (!ohneMissionLadung) this.zusatzaktionVerbuchen(playerIdx);
     await this.runHooks('onAnyActionResolved', {
       // `heroOwner` (Styx 28.9.): Brettseite des beschwoerenden Helden.
       actionType: 'creature', playerIdx, heroIdx, heroOwner, cardName, playedCardName: cardName,
@@ -26896,9 +26921,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       //   `_actionsPlayedThisPhase` (incremented by each play handler) to identify which
       //   slot we're in. The grace slot is available iff we've already played exactly
       //   one action (slot #2) and the flag is set.
+      // ★ Spielgestalter 14.12.2026: beide Bonus-Plätze nur als zweite Aktion nach der bezahlten Hauptaktion (`zweiteAktionOffen`; Karian über `bonusAktionFuer`).
       const hasBonusAction = isActionPhase && this.bonusAktionFuer(playerIdx, hi);
-      const actionsPlayed = ps._actionsPlayedThisPhase || 0;
-      const hasBonusMainAction = isActionPhase && (ps._bonusMainActions || 0) > 0 && actionsPlayed === 1;
+      const hasBonusMainAction = isActionPhase && this.bonusHauptaktionFrei(playerIdx);   // Spielgestalter 14.12.2026 (`zweiteAktionOffen`)
       // W20a (Al, 20.10.): ein abgegebener Held (fremde Kontrolle) wirkt fuer den Besitzer keine Zauber/Attacken (Spiegel von `validateActionPlay`).
       const heroAbgegeben = this.heroSideOf(playerIdx, hero) !== playerIdx;
 
@@ -27196,7 +27221,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
         // v665: Bonus-Slots des handelnden Spielers (siehe eigener Zweig).
         const hasBonusAction = isActionPhase && this.bonusAktionFuer(playerIdx, hi, oppIdx);
-        const hasBonusMainAction = isActionPhase && (ps._bonusMainActions || 0) > 0 && (ps._actionsPlayedThisPhase || 0) === 1;
+        const hasBonusMainAction = isActionPhase && this.bonusHauptaktionFrei(playerIdx);   // Spielgestalter 14.12.2026 (`zweiteAktionOffen`)
 
         const playable = [];
         for (const cd of handCards) {
@@ -29102,6 +29127,13 @@ this._deathWatch = (this._deathWatchStack || []).length
       await this.zeigeFizzle(cardName, { playerIdx, grund: 'cannot_cast_now' });
       return { cancelled: true, fizzled: true };
     }
+    // ★ Spielgestalter 14.12.2026 (Duigno: „gründlich global abgesichert, damit keine additionals durchs Netz kommen!"): ein Guss „as an additional Action" findet unter
+    // Duignos Sperre bzw. Mission ohne Ladung nicht statt — letzte Sicherung hinter den Prüfungen der Aufrufer (`kannSofortWirken`, `effektGussErlaubt`,
+    // `performImmediateAction`). `ohneMissionLadung`: die Ladung hat der Aufrufer schon gebucht (bzw. der Guss ist gratis, Nieht) — dann zählt nur Duigno.
+    if ((opts.alsZusatzaktion || opts.pruefenZusatz) && this.zusatzaktionGesperrt(playerIdx, { ohneMission: !!opts.ohneMissionLadung })) {
+      this.log('immediate_cast_fizzled', { player: ps.username, hero: hero.name, card: cardName, by: opts.by || null, reason: 'additional_actions_locked' });
+      return { cancelled: true, fizzled: true, gesperrt: true };
+    }
     const pool = opts.pool || ps.hand;
     const poolIndex = typeof opts.poolIndex === 'number' ? opts.poolIndex : pool.indexOf(cardName);
     if (poolIndex < 0 || pool[poolIndex] !== cardName) return { cancelled: true };
@@ -30463,6 +30495,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         for (const ps of this.gs.players) {
           if (ps) ps._actionsPlayedThisPhase = 0;
         }
+        // ★ Spielgestalter 14.12.2026: neue Aktionsfolge — die Zählung für die zweite Aktion beginnt mit dieser Action Phase (`zweiteAktionOffen`).
+        this._aktionsfolgeNeu();
         // v1444 Torchure: Zusatz-Action, solange der Held noch vergiftet ist.
         this._torchureZusatz(this.gs.activePlayer);
         // Spielregel des Duells (Academy-Ausdauerduell, server.js academyGoalWrap): `gs.extraActionEachPhase[p]` gibt Seite p in
@@ -30757,12 +30791,16 @@ this._deathWatch = (this._deathWatchStack || []).length
     const gs = this.gs;
     const ps = gs?.players?.[playerIdx];
     if (!ps || gs.result) return false;
+    const _warAktionsphase = gs.currentPhase === PHASES.ACTION;
     if (gs.currentPhase === PHASES.MAIN1) {
       await this.advanceToPhase(playerIdx, PHASES.ACTION);
     }
     if (!ps.heroesActedThisTurn) ps.heroesActedThisTurn = [];
     if (!ps.heroesActedThisTurn.includes(heroIdx)) ps.heroesActedThisTurn.push(heroIdx);
     if (gs.currentPhase === PHASES.ACTION) {
+      // ★ Spielgestalter 14.12.2026: die gratis eingetragene Aktion kostet doch die Aktion — in der Aktionsfolge wird sie bezahlt (bzw. die Hauptaktion der eben
+      // begonnenen Action Phase), damit eine zweite Aktion (Zhigao …) danach offen ist.
+      this._aktionsfolgeNachtraeglichBezahlt(playerIdx, { eigeneAktionInDieserPhase: _warAktionsphase });
       ps._actionsPlayedThisPhase = (ps._actionsPlayedThisPhase || 0) + 1;
       await this.advanceToPhase(playerIdx, PHASES.MAIN2);
     }
@@ -30929,9 +30967,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     // grant, which is the bug.
     if (!opts.manual && current === PHASES.ACTION && targetPhase === PHASES.MAIN2) {
       const ps = this.gs.players[playerIdx];
-      const actionsPlayed = ps?._actionsPlayedThisPhase || 0;
-      if (actionsPlayed === 1) {
-        if (ps?._bonusMainActions > 0) {
+      // ★ Spielgestalter 14.12.2026: nur halten, solange die zweite Aktion wirklich offen ist (`zweiteAktionOffen`: bisher genau die bezahlte Hauptaktion) —
+      // war die erste Aktion der Phase frei, ist der Platz verschwendet, und die Phase endet wie ohne Bonus.
+      if (this.zweiteAktionOffen(playerIdx)) {
+        if (this.bonusHauptaktionFrei(playerIdx)) {
           this.sync();
           return true; // Stay in Action Phase — Torchure-style grace slot
         }
@@ -31605,7 +31644,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // by MAIN2 it is spent or forfeit — either way not spendable here.
     const isActionPhase = (this.gs.currentPhase || 0) === 3;
     if (isActionPhase && !this.mainActionSpent(pi, heroIdx)) return true;
-    if ((ps._bonusMainActions || 0) > 0) return true;
+    if (this.bonusHauptaktionFrei(pi)) return true;   // Spielgestalter 14.12.2026 (`zweiteAktionOffen`)
     if (cardName && this.findAdditionalActionForCard(pi, cardName, heroIdx)) return true;
     return false;
   }
@@ -31629,7 +31668,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       this.sync();
       return true;
     }
-    if ((ps._bonusMainActions || 0) > 0) {
+    if (this.bonusHauptaktionFrei(pi)) {   // Spielgestalter 14.12.2026 (`zweiteAktionOffen`)
       ps._bonusMainActions = 0;
       this.sync();
       return true;
@@ -52309,6 +52348,145 @@ this._deathWatch = (this._deathWatchStack || []).length
     return script?.controlCannotChange === true && !this.isCardPassiveDormant(inst);
   }
 
+  // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  // ★★ DIE ZWEITE AKTION DER ACTION PHASE (Spielgestalter 14.12.2026, wörtlich):
+  //   „Die "second Action" gibt NUR einen Bonus, wenn seit Beginn der Action Phase *erst* die "echte" Main-Action (also eine Action, die nicht additional ist,
+  //    sondern die Ressource 'Action' verbraucht) genutzt wird - und dann sofort als nächstes *noch* so eine "nicht anders bezahlte" Action ausgelöst wird. Diese
+  //    "zweite Main-Action" wird von Duigno, Zhigao und co abgedeckt. Ist die erste oder zweite Action der Action Phase *sowieso schon* frei, verschwendet man damit
+  //    die "second Action" innerhalb der Action Phase."
+  //
+  // Die Engine führt dafür je Spieler die AKTIONSFOLGE der laufenden Action Phase (`ps._aktionsfolge = { nr, eintraege: [{ bezahlt, art, karte }] }`, `nr` =
+  // `gs._aktionsphaseNr`, hochgezählt zu Beginn jeder Action Phase). Eingetragen wird an GENAU EINER Stelle: `runHooks('onAnyActionResolved')` — dem Sammelpunkt,
+  // durch den jeder Aktionsweg läuft (Spell/Attack/Creature aus der Hand, Ability und Heldeneffekt mit Aktionskosten, Sofort-Güsse und -Beschwörungen „as an
+  // additional Action", Coffee & Co.). Gezählt wird alles, was eine Aktion ist (`_bleedTriggersForAction`, dieselbe Abgrenzung wie `_actionsPlayedThisTurn`), auch
+  // freie und zusätzliche Aktionen; `bezahlt` = weder Zusatzaktion noch inhärent noch frei geworden (die Ressource 'Action' ist verbraucht).
+  //
+  // `zweiteAktionOffen(pi)` ist DAS EINE Prädikat für jeden Zweitaktions-Bonus (Zuschläge mit `isSecondActionGrant`: Zhigao, Duigno, Soul Shard Ba, Lunatic Hawk,
+  // Calm Diatribe, Weapon Unleashing, Reiza, Giga Steroids, Swellpnir; der allgemeine Platz `_bonusMainActions`: Torchure, Clausss, Zusatz-Action je Phase;
+  // Karians heldengebundene `bonusActions` mit `zweiteAktion`): wahr genau dann, wenn in dieser Action Phase bisher EINE Aktion lief und diese bezahlt war. Die
+  // Aktion, die den Bonus dann nutzt, ist die zweite; danach (und nach jeder freien ersten oder zweiten Aktion) ist der Platz für diese Phase verbraucht.
+  // Skill Test: eigene Aktionswirtschaft je Held (`st.heroEco`) — dort bleibt die alte Zählung.
+  // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+  /** Aktionsfolge der LAUFENDEN Action Phase von `playerIdx` (Array, nicht verändern) — leer außerhalb oder vor der ersten Aktion. */
+  aktionsfolge(playerIdx) {
+    const f = this.gs?.players?.[playerIdx]?._aktionsfolge;
+    if (!f || f.nr !== (this.gs._aktionsphaseNr || 0)) return [];
+    return f.eintraege || [];
+  }
+
+  /** Beginn einer Action Phase: neue, leere Aktionsfolge für alle Spieler. */
+  _aktionsfolgeNeu() {
+    this.gs._aktionsphaseNr = (this.gs._aktionsphaseNr || 0) + 1;
+    for (const ps of (this.gs.players || [])) if (ps) ps._aktionsfolge = { nr: this.gs._aktionsphaseNr, eintraege: [] };
+  }
+
+  /**
+   * Eine aufgelöste Aktion eintragen — NUR aus `runHooks('onAnyActionResolved')` (vor den Zuhörern, damit sie den neuen Stand lesen). Nur die Action Phase des
+   * aktiven Spielers; Reaktionen (`isReaction`) und Nicht-Aktionen (Artefakt, Trank, Area …) zählen nicht.
+   */
+  _aktionsfolgeEintragen(hookCtx = {}) {
+    const gs = this.gs;
+    if (!gs || gs.skillTest || gs.currentPhase !== PHASES.ACTION) return;
+    const pi = hookCtx.playerIdx;
+    if (pi == null || pi !== gs.activePlayer || hookCtx.isReaction) return;
+    if (!this._bleedTriggersForAction(hookCtx)) return;
+    const ps = gs.players[pi];
+    if (!ps) return;
+    const nr = gs._aktionsphaseNr || 0;
+    if (!ps._aktionsfolge || ps._aktionsfolge.nr !== nr) ps._aktionsfolge = { nr, eintraege: [] };
+    ps._aktionsfolge.eintraege.push({
+      bezahlt: !hookCtx.isAdditional && !hookCtx.isInherent && !hookCtx.isFree,
+      art: String(hookCtx.actionType || ''),
+      karte: hookCtx.playedCardName || hookCtx.cardName || hookCtx.abilityName || null,
+    });
+    // Verschwendet (freie erste/zweite Aktion): ein liegengebliebener allgemeiner Platz (Torchure, Clausss) ist für diese Phase weg — auch in der Anzeige.
+    if ((ps._bonusMainActions || 0) > 0 && this.zweiteAktionVerbraucht(pi)) ps._bonusMainActions = 0;
+  }
+
+  /**
+   * Eine Aktion dieser Action Phase kostet NACHTRÄGLICH doch die Aktion (`burnUpcomingAction`: Pillar of Light ohne Treffer). War die zuletzt eingetragene Aktion
+   * gratis (inhärent gespielt), wird sie zur bezahlten; sonst (die Aktion lief in Main Phase 1, die Action Phase beginnt gerade) kommt ein bezahlter Eintrag dazu.
+   */
+  _aktionsfolgeNachtraeglichBezahlt(playerIdx, { eigeneAktionInDieserPhase = false } = {}) {
+    const gs = this.gs;
+    if (!gs || gs.skillTest || gs.currentPhase !== PHASES.ACTION) return;
+    const ps = gs.players[playerIdx];
+    if (!ps) return;
+    const nr = gs._aktionsphaseNr || 0;
+    if (!ps._aktionsfolge || ps._aktionsfolge.nr !== nr) ps._aktionsfolge = { nr, eintraege: [] };
+    const e = ps._aktionsfolge.eintraege;
+    if (eigeneAktionInDieserPhase && e.length > 0 && !e[e.length - 1].bezahlt) e[e.length - 1].bezahlt = true;
+    else e.push({ bezahlt: true, art: 'burn', karte: null });
+  }
+
+  /**
+   * ★ DAS Zweitaktions-Prädikat (s. Kopf): darf die NÄCHSTE, nicht anders bezahlte Aktion von `playerIdx` den Zweitaktions-Bonus nutzen? Action Phase des aktiven
+   * Spielers, genau eine Aktion bisher, und die war die bezahlte Hauptaktion.
+   */
+  zweiteAktionOffen(playerIdx) {
+    const gs = this.gs;
+    const ps = gs?.players?.[playerIdx];
+    if (!ps) return false;
+    if (gs.skillTest) return (ps._actionsPlayedThisPhase || 0) === 1;   // Skill Test: alte Zählung je Held (s. Kopf)
+    if (gs.currentPhase !== PHASES.ACTION || gs.activePlayer !== playerIdx) return false;
+    const e = this.aktionsfolge(playerIdx);
+    return e.length === 1 && e[0].bezahlt === true;
+  }
+
+  /** Ist der Zweitaktions-Platz dieser Action Phase schon weg (benutzt oder durch eine freie erste/zweite Aktion verschwendet)? */
+  zweiteAktionVerbraucht(playerIdx) {
+    const gs = this.gs;
+    if (!gs || gs.skillTest || gs.currentPhase !== PHASES.ACTION || gs.activePlayer !== playerIdx) return false;
+    return this.aktionsfolge(playerIdx).length >= 1 && !this.zweiteAktionOffen(playerIdx);
+  }
+
+  /**
+   * Sperrt Duigno oder Mission of the Light Brigade gerade einen FREMDEN Zusatzaktions-Bonus (alles außer Missions eigenen Ladungen)? Die Zweitaktions-Plätze
+   * (`_bonusMainActions`, `bonusActions`, `isSecondActionGrant`) sind Zusatzaktionen: Duigno („cannot perform any other additional Actions") sperrt sie, unter Mission
+   * („You cannot perform any other additional Actions this turn") zahlt stattdessen eine Mission-Ladung (ihr Zuschlag, gesperrt bei 0) — Spielgestalter 14.12.2026.
+   */
+  fremderZusatzBonusGesperrt(playerIdx) {
+    return this.zusatzaktionGesperrt(playerIdx) || this.missionLockActive(playerIdx);
+  }
+
+  /** Allgemeiner zweiter Platz (`_bonusMainActions`: Torchure, Clausss, Zusatz-Action je Phase) JETZT einlösbar? */
+  bonusHauptaktionFrei(playerIdx) {
+    const ps = this.gs?.players?.[playerIdx];
+    if (!ps || !((ps._bonusMainActions || 0) > 0)) return false;
+    if (!this.zweiteAktionOffen(playerIdx)) return false;
+    return !this.fremderZusatzBonusGesperrt(playerIdx);
+  }
+
+  /** Bonus-Platz dieses Helden JETZT (Karian/Ghuanjun über `bonusAktionFuer`, oder `_bonusMainActions`) — Ersatz für das frühere Paar „bonusActions || _bonusMainActions". */
+  bonusPlatzFuer(playerIdx, heroIdx, heroOwner = playerIdx) {
+    return this.bonusAktionFuer(playerIdx, heroIdx, heroOwner) || this.bonusHauptaktionFrei(playerIdx);
+  }
+
+  /**
+   * Ist JETZT irgendein Zweitaktions-Bonus einlösbar (für Spielbarkeit/CPU/Phasenriegel)? `_bonusMainActions`, Karians `bonusActions` oder ein lebender
+   * `isSecondActionGrant`-Zuschlag. `heroIdx` (optional): nur Boni, die dieser Held nutzen darf.
+   */
+  zweiterAktionsplatzOffen(playerIdx, heroIdx = null, heroOwner = playerIdx) {
+    if (!this.zweiteAktionOffen(playerIdx) || this.fremderZusatzBonusGesperrt(playerIdx)) return false;
+    if (this.bonusHauptaktionFrei(playerIdx)) return true;
+    const b = this.gs.players[playerIdx]?.bonusActions;
+    if (b?.zweiteAktion && (heroIdx == null || (b.heroIdx === heroIdx && (b.heroOwner ?? playerIdx) === heroOwner))
+        && this.bonusAktionFuer(playerIdx, b.heroIdx, b.heroOwner ?? playerIdx)) return true;
+    for (const inst of this.cardInstances) {
+      if (!this._zusatzAnbieterVon(inst, playerIdx)) continue;
+      for (const [typeId, n] of this._instAAEntries(inst)) {
+        if (!(n > 0)) continue;
+        const config = this._additionalActionTypes?.[typeId];
+        if (!config?.isSecondActionGrant) continue;
+        if (heroIdx != null && config.heroRestricted && (inst.heroIdx !== heroIdx
+            || (inst.counters?._grantSeite != null ? inst.counters._grantSeite !== heroOwner : (inst.zone !== 'hand' && this.physicalSide(inst) !== heroOwner)))) continue;
+        if (this._isSecondActionGrantAvailable(playerIdx, config, heroIdx ?? undefined)) return true;
+      }
+    }
+    return false;
+  }
+
   /**
    * ★ AKTIONSWIRTSCHAFT (Spielgestalter-Entscheidung 16.11.2026): „Alles nach
    * der ersten Aktion, die KEINE Zusatz-Aktion ist, ist eine Zusatz-Aktion."
@@ -53512,6 +53690,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!cardInstance?.counters) return;
     const tid = typeId || cardInstance.counters._aaLastConsumed;
     if (!tid) return;
+    // ★ 14.12.2026: die Aktion über Duignos Zuschlag kam nicht zustande — seine vorläufige Sperre fällt mit (s. `consumeAdditionalAction`).
+    for (const vps of (this.gs.players || [])) {
+      if (vps?._zusatzSperreVorlaeufig?.instId === cardInstance.id) delete vps._zusatzSperreVorlaeufig;
+    }
     if (!cardInstance.counters.aaGrants) cardInstance.counters.aaGrants = {};
     // ★ 14.12.2026: Mission of the Light Brigade hat ZWEI Ladungen und einen führenden Spielerzähler (`_missionCharges`, von `onConsume` gesenkt). Die Rücknahme setzte bisher
     // nur die Instanz auf 1 — der Zähler blieb gesenkt: eine abgebrochene Zusatzaktion (Zielwahl weggeklickt, Kosten nicht bezahlt) kostete trotzdem eine Ladung.
@@ -53559,16 +53741,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     const ps = this.gs.players[playerIdx];
     if (!ps) return false;
-    const isActionPhase = (this.gs.currentPhase || 0) === PHASES.ACTION;
-    const actionsPlayed = ps._actionsPlayedThisPhase || 0;
-    if (!isActionPhase || actionsPlayed !== 1) return false;
-    // ★ v983 (Als Praezisierung 12.9., Duigno): strengere Spielart —
-    // der Zuschlag darf NUR die zweite Aktion des ZUGES sein. Wer in
-    // einer Main Phase schon gehandelt hat (Quick Attack, Dangerous
-    // Knowledge), ist mit der Aktion der Action Phase bereits bei
-    // zwei; dann gibt es hier nichts mehr. Andere Zuschlaege ohne die
-    // Flagge bleiben bei der alten, phasenbezogenen Regel.
-    if (config.secondActionOfTurn && (ps._actionsPlayedThisTurn || 0) !== 1) return false;
+    // ★ Spielgestalter 14.12.2026 („second Action", s. `zweiteAktionOffen`): gezählt wird ab Beginn der Action Phase, freie und zusätzliche Aktionen eingeschlossen —
+    // der Zuschlag gilt nur, wenn bisher genau die bezahlte Hauptaktion lief. Das ersetzt `_actionsPlayedThisPhase === 1` (sah freie Aktionen nicht) und Duignos
+    // frühere Zug-Zählung (`secondActionOfTurn`, v983: Main-Phase-Aktionen zählen laut Spielgestalter nicht mit).
+    if (!this.zweiteAktionOffen(playerIdx)) return false;
+    // Ein Zweitaktions-Zuschlag ist eine Zusatzaktion: Duigno sperrt ihn, unter Mission zahlt stattdessen eine Ladung (`fremderZusatzBonusGesperrt`).
+    if (this.fremderZusatzBonusGesperrt(playerIdx)) return false;
     return true;
   }
 
@@ -53579,6 +53757,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   getAdditionalActions(playerIdx) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return [];
+    if (this.additionalActionsLocked(playerIdx)) return [];   // ★ 14.12.2026: Duigno — dieselbe Sperre wie `findAdditionalActionForCard` (Anzeige)
 
     // Group providers by typeId. Each inst may contribute MULTIPLE
     // grant typeIds (multi-grant model).
@@ -53664,6 +53843,15 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Fire onConsume callback if defined
       const config = this._additionalActionTypes[typeId];
       if (config?.onConsume) config.onConsume(this, playerIdx, inst);
+      // ★ Spielgestalter 14.12.2026 (Duigno: „Das ist korrekt und sollte gründlich global abgesichert sein, damit keine additionals durchs Netz kommen!"): die Sperre
+      // „if you do, you cannot perform any other additional Actions" gilt ab dem BEGINN der Aktion, die Duignos Zuschlag verbraucht — auch eine Zusatzaktion MITTEN in
+      // dieser Aktion (Coffee, Sofort-Güsse …) ist gesperrt. Vorläufig (eine abgebrochene Aktion gibt sie in `restoreAdditionalAction` zurück); fest wird sie in Duignos
+      // `onAdditionalActionUsed` (`_additionalActionsLockedTurn`).
+      if (loadCardEffect(inst.counters?._effectOverride || inst.name)?.sperrtZusatzaktionenNachVerbrauch
+          && !this._instAAEntries(inst).some(([, n]) => n > 0)) {
+        const vps = this.gs.players[playerIdx];
+        if (vps) vps._zusatzSperreVorlaeufig = { turn: this.gs.turn || 0, instId: inst.id };
+      }
       return inst;
     }
     return null;
@@ -53901,7 +54089,12 @@ this._deathWatch = (this._deathWatchStack || []).length
   bonusAktionFuer(playerIdx, heroIdx, heroOwner = playerIdx) {
     const b = this.gs.players[playerIdx]?.bonusActions;
     if (!b || !(b.remaining > 0) || b.heroIdx !== heroIdx) return false;
-    return (b.heroOwner ?? playerIdx) === heroOwner;
+    if ((b.heroOwner ?? playerIdx) !== heroOwner) return false;
+    // ★ Spielgestalter 14.12.2026: eine Bonusaktion ist eine Zusatzaktion — Duigno sperrt sie, unter Mission zahlt stattdessen eine Ladung (`fremderZusatzBonusGesperrt`).
+    if (this.fremderZusatzBonusGesperrt(playerIdx)) return false;
+    // Eine „zweite Aktion" (Karian, `zweiteAktion: true`) gilt nur als die zweite Aktion der Action Phase nach der bezahlten Hauptaktion (`zweiteAktionOffen`).
+    if (b.zweiteAktion && !this.zweiteAktionOffen(playerIdx)) return false;
+    return true;
   }
 
   /**
@@ -54878,6 +55071,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Check if a player has any available additional action covering a specific category.
    */
   hasAdditionalActionForCategory(playerIdx, category) {
+    if (this.additionalActionsLocked(playerIdx)) return false;   // ★ 14.12.2026: Duigno — wie `findAdditionalActionForCategory`
     for (const inst of this.cardInstances) {
       if (!this._zusatzAnbieterVon(inst, playerIdx)) continue;   // Styx 28.9.: nach Kontrolle
       for (const [typeId] of this._instAAEntries(inst)) {
@@ -54892,6 +55086,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // while a second-Action grant is active; clicks then fizzle on
         // the consume-side gate.
         if (!this._isSecondActionGrantAvailable(playerIdx, config)) continue;
+        if (this.missionLockActive(playerIdx) && typeId !== MISSION_AA_TYPE) continue;   // ★ 14.12.2026: Mission sperrt fremde Zuschläge (wie die anderen Sucher)
         if (config?.allowedCategories?.includes(category)) return true;
       }
     }
@@ -54925,6 +55120,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   additionalActionsLocked(playerIdx) {
     const ps = this.gs?.players?.[playerIdx];
     if (!ps) return false;
+    if (ps._zusatzSperreVorlaeufig?.turn === (this.gs?.turn || 0)) return true;   // ★ 14.12.2026: Duignos Aktion läuft (s. `consumeAdditionalAction`)
     return ps._additionalActionsLockedTurn === (this.gs?.turn || 0);
   }
 
@@ -55876,9 +56072,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Heroes WITHOUT the flag remain Main-Phase-only and free.
     const canSpendHeroActionCost = (heroIdx, heroOwner = playerIdx) => {
       if (isActionPhase) {
-        const actionsPlayed = ps._actionsPlayedThisPhase || 0;
-        const hasBonus = this.bonusAktionFuer(playerIdx, heroIdx, heroOwner)
-          || ((ps._bonusMainActions || 0) > 0 && actionsPlayed === 1);
+        const hasBonus = this.bonusPlatzFuer(playerIdx, heroIdx, heroOwner);   // Spielgestalter 14.12.2026 (`zweiteAktionOffen`)
         const actionAlreadyUsed = this.mainActionSpent(playerIdx, heroIdx) && !hasBonus;
         if (!actionAlreadyUsed) return true;
         return !!this.findAdditionalActionForCategory(playerIdx, 'ability_activation', heroIdx, heroOwner);
@@ -56600,8 +56794,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (canActivate && isActionPhase) {
           // Die Grundaktion ist verbraucht? Dann braucht es einen Zusatzaktions-Anbieter.
           const verbraucht = (ps.heroesActedThisTurn?.length || 0) > 0
-            && !this.bonusAktionFuer(playerIdx, actHero, playerIdx)
-            && !((ps._bonusMainActions || 0) > 0 && (ps._actionsPlayedThisPhase || 0) === 1);
+            && !this.bonusPlatzFuer(playerIdx, actHero, playerIdx);   // Spielgestalter 14.12.2026 (`zweiteAktionOffen`)
           if (verbraucht && !this.findAdditionalActionForCategory(playerIdx, 'ability_activation', actHero, playerIdx)) canActivate = false;
         } else if (canActivate) {
           if (!this.findAdditionalActionForCategory(playerIdx, 'ability_activation', actHero, playerIdx)) canActivate = false;
@@ -58498,7 +58691,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Zusatzaktion (Quick Attack) eine Zusatzaktion — sie kostet eine
     // Mission-Ladung. Ohne Ladung ist sie schlicht nicht mehr
     // durchfuehrbar.
-    if (this.missionLockActive(playerIdx) && this.missionChargesLeft(playerIdx) <= 0) return false;
+    // ★ Spielgestalter 14.12.2026 (Duigno: „gründlich global abgesichert, damit keine additionals durchs Netz kommen!"): ebenso unter Duignos Sperre —
+    // `zusatzaktionGesperrt` deckt beides (Duigno, auch während seiner zweiten Aktion; Mission ohne Ladung).
+    if (this.zusatzaktionGesperrt(playerIdx)) return false;
     // Zusatzaktions-Marke der Handkopie (Ancient Guardian Statue): mit `opts.handIndex` zählt genau diese Kopie, ohne Index (Namenslisten) irgendeine Kopie dieses Namens.
     if (cardData.cardType === 'Spell' && !opts?.fromCreation) {
       const hand = gs.players[playerIdx]?.hand || [];
@@ -64397,6 +64592,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Zusatzaktionen — unter der Aktionssperre (Overflowing Chalice, Kents Negativ-Gold-Sperre: `areActionsBlocked`) passiert nichts, die Karte bleibt oben auf dem Stapel.
     // Modnir/Swellpnir (Ausruestung anlegen) sind keine Aktion und bleiben spielbar.
     if ((isSummonable || script.stackPlayIstZusatzaktion === true) && this.areActionsBlocked(playerIdx)) return { aborted: true, reason: 'actions_blocked' };
+    // ★ Spielgestalter 14.12.2026 (Duigno: „gründlich global abgesichert, damit keine additionals durchs Netz kommen!"): ebenso unter Duignos Sperre und Mission of the Light Brigade
+    // ohne Ladung (`zusatzaktionGesperrt`); mit Ladung bucht die Beschwörung sie (`meldeBeschwoerungAlsAktion`).
+    if ((isSummonable || script.stackPlayIstZusatzaktion === true) && this.zusatzaktionGesperrt(playerIdx)) return { aborted: true, reason: 'additional_actions_locked' };
     const inst = this.getCoolnessStackTopInst(playerIdx);
     if (!inst) return { aborted: true, reason: 'no_inst' };
     const ctx = this._createContext(inst, { event: 'playFromCoolnessStack' });

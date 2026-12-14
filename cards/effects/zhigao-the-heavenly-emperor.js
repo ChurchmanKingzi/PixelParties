@@ -19,13 +19,13 @@
 //    Duigno benutzen (`_second-action-shared`) — mit einem
 //    Unterschied:
 //
-//  • ★ ZHIGAO ZAEHLT NUR DIE ACTION PHASE (Als Vorgabe 12.9.).
-//    Duigno traegt `secondActionOfTurn: true` und verlangt damit, dass
-//    im GANZEN ZUG erst eine Aktion lief; eine Zusatzaktion aus einer
-//    Main Phase (Quick Attack, Dangerous Knowledge) verbraucht ihn.
-//    Zhigao laesst die Flagge weg und bleibt bei der Grundregel
-//    „zweite Aktion DIESER Action Phase" — Main-Phase-Aktionen sind
-//    ihm egal.
+//  • ★ GEZAEHLT WIRD DIE ACTION PHASE (Als Vorgabe 12.9.; Spielgestalter
+//    14.12.2026 „second Action", jetzt fuer ALLE Zweitaktions-Karten,
+//    auch Duigno): der Zuschlag gilt nur, wenn in dieser Action Phase
+//    bisher genau die bezahlte Hauptaktion lief (`engine.zweiteAktionOffen`,
+//    Aktionsfolge). War die erste oder zweite Aktion der Phase frei
+//    (Coffee, inhaerente Zusatzaktion …), ist der Platz verschwendet.
+//    Main-Phase-Aktionen zaehlen nicht.
 //
 //  • ★ UND BEIDE MEINEN DIESELBE ZWEITE AKTION. Wer Duignos Zuschlag
 //    einloest, hat seine zweite Aktion verbraucht; Zhigaos Zuschlag

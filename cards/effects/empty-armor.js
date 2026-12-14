@@ -76,8 +76,8 @@ function aktionFrei(engine, pi, heroIdx) {
   if (engine.findAdditionalActionForCard?.(pi, CARD_NAME, heroIdx)) return true;
   if (gs.currentPhase !== 3) return false;
   if ((ps.heroesActedThisTurn || []).length === 0) return true;
-  return (ps.bonusActions?.heroIdx === heroIdx && (ps.bonusActions.heroOwner ?? pi) === pi /* Styx 28.9.: Seite */ && ps.bonusActions.remaining > 0)
-    || ((ps._bonusMainActions || 0) > 0 && (ps._actionsPlayedThisPhase || 0) === 1);
+  // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
+  return engine.bonusPlatzFuer(pi, heroIdx, pi);
 }
 
 /** Die Ruestung als Ziel in der Zielliste der Quelle (oder null). */

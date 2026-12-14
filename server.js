@@ -7231,7 +7231,8 @@ function sendGameState(room, playerIdx, extra) {
       return Number.isFinite(threshold) ? threshold : null;
     })() : null,
     bonusActions: gs.players[playerIdx]?.bonusActions || null,
-    bonusMainActions: gs.players[playerIdx]?._bonusMainActions || 0,
+    // ★ Spielgestalter 14.12.2026: nur ein JETZT nutzbarer zweiter Platz (`bonusHauptaktionFrei`: zweite Aktion offen, nicht unter Duigno/Mission) — der Client nimmt danach die Ausgrauung zurück.
+    bonusMainActions: (gs.currentPhase === 3 && room.engine && !room.engine.bonusHauptaktionFrei(playerIdx)) ? 0 : (gs.players[playerIdx]?._bonusMainActions || 0),
     mulliganPending: gs.mulliganPending || false,
     // Academy-Getränke: zusätzliche Mulligans (Runde, übrig) und die oberste Karte zu Spielbeginn (nur für den Spieler selbst)
     mulliganRound: gs.mulliganRound?.[playerIdx] || 0,
@@ -10033,11 +10034,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   // ★ W16a (Al, Frage 6): auch beim geliehenen/gecharmten Helden zählt die konkrete Handkopie des Kontrolleurs `pi` (Hand und Rabatt des Kontrolleurs, nicht des Helden-Besitzers).
   const wisdomDiscardCost = room.engine.getWisdomDiscardCost(heroOwner, heroIdx, cardData, !fromCreation ? handIndex : undefined, heroOwner !== pi ? pi : undefined);
 
-  const actionsPlayedThisPhase = ps._actionsPlayedThisPhase || 0;
-  const hasBonusAction = isActionPhase && (
-    room.engine.bonusAktionFuer(pi, heroIdx, charmedOwner ?? pi)
-    || ((ps._bonusMainActions || 0) > 0 && actionsPlayedThisPhase === 1)
-  );
+  const hasBonusAction = isActionPhase && room.engine.bonusPlatzFuer(pi, heroIdx, charmedOwner ?? pi);   // ★ Spielgestalter 14.12.2026: Bonus-Platz nur als zweite Aktion nach der bezahlten Hauptaktion (`zweiteAktionOffen`), gesperrt unter Duigno/Mission
   const actionAlreadyUsed = isActionPhase && room.engine.mainActionSpent(pi, heroIdx) && !hasBonusAction;
   // Reaction-subtype Spells / Attacks / Creatures are exempt from the
   // action-economy machinery — they never consume an action slot, never
@@ -10854,6 +10851,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       isAdditional: !!additionalConsumed,
       isInherent: !!isInherentAction,
       isFree: !!becameFreeAction,
+      isReaction: !!isReactionSubtype,   // ★ 14.12.2026: eine Reaktion ist keine Aktion der Aktionsfolge (`zweiteAktionOffen`)
       _missionGebucht: true,   // 14.12.2026: die Mission-Ladung bucht dieser Weg selbst (zu Beginn), nicht der Haken
       _skipReactionCheck: true,
     });
@@ -10957,16 +10955,10 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
           }
           room.engine.sync();
           await room.engine._delay(500);
-          const hasSecondAction = !!(fps2 && (
-            ((fps2._bonusMainActions || 0) > 0)
-            || (fps2.bonusActions?.heroIdx === fumble.heroIdx
-                && fps2.bonusActions.remaining > 0)
-            || room.engine.cardInstances.some(c => {
-              if (c.owner !== fumble.pi || !c.counters?.additionalActionAvail) return false;
-              const config = room.engine._additionalActionTypes?.[c.counters.additionalActionType];
-              return !!config?.isSecondActionGrant;
-            })
-          ));
+          // ★ Spielgestalter 14.12.2026: die verbrauchte Aktion ist die bezahlte Hauptaktion dieser Action Phase (Aktionsfolge); ob danach noch eine zweite offen ist,
+          // sagt das eine Prädikat (`zweiterAktionsplatzOffen`).
+          room.engine._aktionsfolgeNachtraeglichBezahlt(fumble.pi);
+          const hasSecondAction = !!fps2 && room.engine.zweiterAktionsplatzOffen(fumble.pi);
           if (!hasSecondAction && gs.currentPhase === 3) {
             await room.engine.advanceToPhase(fumble.pi, 4);
           }
@@ -10979,6 +10971,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
           room.engine.log('rumor_fumble_consume_main', {
             player: fps?.username,
           });
+          room.engine._aktionsfolgeNachtraeglichBezahlt(fumble.pi, { eigeneAktionInDieserPhase: true });   // ★ 14.12.2026: die gratis eingetragene Aktion kostet doch die Aktion
           if (fps) {
             if (!Array.isArray(fps.heroesActedThisTurn)) fps.heroesActedThisTurn = [];
             if (!fps.heroesActedThisTurn.includes(fumble.heroIdx)) {
@@ -11219,9 +11212,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
   if (isActionCost) {
     if (isActionPhase) {
       const acPs = gs.players[pi];
-      const actionsPlayedThisPhase = acPs._actionsPlayedThisPhase || 0;
-      const hasBonusAlready = room.engine.bonusAktionFuer(pi, actHero, actHeroOwner)
-        || ((acPs._bonusMainActions || 0) > 0 && actionsPlayedThisPhase === 1);
+      const hasBonusAlready = room.engine.bonusPlatzFuer(pi, actHero, actHeroOwner);   // ★ Spielgestalter 14.12.2026: Bonus-Platz nur als zweite Aktion nach der bezahlten Hauptaktion (`zweiteAktionOffen`), gesperrt unter Duigno/Mission
       const actionAlreadyUsed = (acPs.heroesActedThisTurn?.length > 0) && !hasBonusAlready;
       if (actionAlreadyUsed) {
         const typeId = room.engine.findAdditionalActionForCategory(pi, 'ability_activation', actHero, actHeroOwner);
@@ -12066,11 +12057,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // und beendet die Phase wie bisher; `freeInActionPhase` (Cute Crown) bleibt als ausdrückliche Markierung bestehen.
   const _aaCfg = usingAdditional ? room.engine._additionalActionTypes?.[additionalTypeId] : null;
   const additionalIsFree = usingAdditional && !!_aaCfg && (!!_aaCfg.freeInActionPhase || !_aaCfg.isSecondActionGrant);
-  const actionsPlayedThisPhase = ps._actionsPlayedThisPhase || 0;
-  const hasBonusAction = isActionPhase && (
-    room.engine.bonusAktionFuer(pi, heroIdx, charmedOwner ?? pi)
-    || ((ps._bonusMainActions || 0) > 0 && actionsPlayedThisPhase === 1)
-  );
+  const hasBonusAction = isActionPhase && room.engine.bonusPlatzFuer(pi, heroIdx, charmedOwner ?? pi);   // ★ Spielgestalter 14.12.2026: Bonus-Platz nur als zweite Aktion nach der bezahlten Hauptaktion (`zweiteAktionOffen`), gesperrt unter Duigno/Mission
   const actionAlreadyUsed = isActionPhase && room.engine.mainActionSpent(pi, heroIdx) && !hasBonusAction;
   if ((isMainPhase || actionAlreadyUsed) && !usingAdditional && !isInherentAction && !isReactionSubtype) {
     // Feinaufschlüsselung: WARUM stand keine Aktion zur Verfügung?
@@ -12564,6 +12551,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       isAdditional: !!usingAdditional,
       isInherent: !!effectiveIsInherent,
       isFree: false,
+      isReaction: !!isReactionSubtype,   // ★ 14.12.2026: eine Reaktion ist keine Aktion der Aktionsfolge (`zweiteAktionOffen`)
       _missionGebucht: true,   // 14.12.2026: die Mission-Ladung bucht dieser Weg selbst (zu Beginn), nicht der Haken
       _skipReactionCheck: true,
     });
@@ -12722,11 +12710,7 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
   // isSecondActionGrant are honoured by `findAdditionalActionForCategory`,
   // so an unmatched Hero can't sneak past a Soul Shard Ba style grant.
   const actingPs = gs.players[pi];
-  const actionsPlayedThisPhase = actingPs._actionsPlayedThisPhase || 0;
-  const hasBonusActionAlready = isActionPhase && (
-    room.engine.bonusAktionFuer(pi, heroIdx, charmedOwner ?? pi)
-    || ((actingPs._bonusMainActions || 0) > 0 && actionsPlayedThisPhase === 1)
-  );
+  const hasBonusActionAlready = isActionPhase && room.engine.bonusPlatzFuer(pi, heroIdx, charmedOwner ?? pi);   // ★ Spielgestalter 14.12.2026: Bonus-Platz nur als zweite Aktion nach der bezahlten Hauptaktion (`zweiteAktionOffen`), gesperrt unter Duigno/Mission
   const actionAlreadyUsed = isActionPhase
     && room.engine.mainActionSpent(pi, heroIdx)
     && !hasBonusActionAlready;
@@ -13249,9 +13233,7 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
     if (isActionCost) {
       const actingPs = gs.players[pi];
       if (isActionPhase) {
-        const actionsPlayed = actingPs._actionsPlayedThisPhase || 0;
-        const hasBonus = room.engine.bonusAktionFuer(pi, heroIdx, charmedOwner ?? pi)
-          || ((actingPs._bonusMainActions || 0) > 0 && actionsPlayed === 1);
+        const hasBonus = room.engine.bonusPlatzFuer(pi, heroIdx, charmedOwner ?? pi);   // ★ Spielgestalter 14.12.2026: Bonus-Platz nur als zweite Aktion nach der bezahlten Hauptaktion (`zweiteAktionOffen`), gesperrt unter Duigno/Mission
         const actionAlreadyUsed = room.engine.mainActionSpent(pi, heroIdx) && !hasBonus;
         if (actionAlreadyUsed) {
           // Action 2+ in Action Phase — needs a matching additional-
@@ -18111,6 +18093,9 @@ io.on('connection', (socket) => {
     if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated || hero.statuses?.bound) return;
     // Z6 (A08-29): Beschwoerungssperren wie beim Ausspielen aus der Hand (`doPlayCreature`): summonLocked, Teil-Sperre, Grinning Cat.
     if (ps.summonLocked || room.engine.getSummonBlockedFor(pi, cardName)) return;
+    // ★ Spielgestalter 14.12.2026 (Duigno: „keine additionals durchs Netz"): die Beschwörung ist eine Zusatzaktion — unter Duignos Sperre bzw. Mission ohne Ladung nicht
+    // möglich; mit Ladung bucht `meldeBeschwoerungAlsAktion` sie.
+    if (room.engine.zusatzaktionGesperrt(pi)) return;
 
     // Check abilities
     const cardData = getCardDB()[cardName];

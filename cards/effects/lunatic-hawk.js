@@ -70,8 +70,8 @@ async function tier5Grant(ctx) {
   if (countDistinctLunaticCycle(engine) < 5) return;           // tier 5
   const phase = gs.currentPhase || 0;
   if (phase > AKTIONSPHASE) return;                            // Action Phase vorbei
-  if (phase === AKTIONSPHASE
-      && (gs.players[pi]?._actionsPlayedThisPhase || 0) > 1) return; // zweite Aktion schon weg
+  // ★ Spielgestalter 14.12.2026 („second Action"): weg ist sie auch, wenn die erste oder zweite Aktion der Phase frei war (Aktionsfolge).
+  if (phase === AKTIONSPHASE && engine.zweiteAktionVerbraucht(pi)) return; // zweite Aktion schon weg
   // No double-grant guard needed — `secondActionGrant` is idempotent
   // (no-ops if THIS inst's second-action grant is already live) and
   // ADDITIVE (a co-resident tier-4 grant on the same Hawk inst is
