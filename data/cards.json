@@ -22597,7 +22597,7 @@
     "atk": null,
     "cost": null,
     "effect": "While you control no Area, you may deal 50 damage to all targets you control to use this Spell as an additional Action. At the end of each turn, deal 40 damage to all targets on the board, except Creatures summoned this turn. Both players may discard any number of cards from their hands, and if they do, choose that many targets. The chosen targets take no damage from this effect this turn. The turn player discards and chooses targets first.",
-    "archetype": "",
+    "archetype": "Salt",
     "setID": "PP MBS1",
     "banned": "",
     "skilltestLegal": true,

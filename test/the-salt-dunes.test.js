@@ -32,22 +32,30 @@ function neu({ hand0 = [], hand1 = [], area0 = true } = {}) {
   const antwort = { discard0: 0, discard1: 0, ziele: [] };   // wie viele Karten wer abwirft; welche Ziele (IDs) in Reihenfolge
   e.promptGeneric = async (pi, p) => {
     fragen.push([pi, p.type]);
-    if (p.type === 'forceDiscardCancellable') {
+    if (p.type === 'handPick') {
       const k = pi === 0 ? 'discard0' : 'discard1';
-      if (antwort[k] > 0) { antwort[k]--; const i = 0; return { cardName: e.gs.players[pi].hand[i], handIndex: i }; }
-      return { cancelled: true };
+      const n = Math.min(antwort[k], p.maxSelect); antwort[k] = 0;
+      if (n === 0) return { cancelled: true };
+      return { selectedCards: Array.from({ length: n }, (_, i) => ({ handIndex: i, cardName: e.gs.players[pi].hand[i] })) };
     }
-    if (p.type === 'cardGallery') { const id = antwort.ziele.shift(); const c = p.cards.find(x => x.source === id) || p.cards[0]; return { cardName: c.name, source: c.source }; }
     return true;
   };
+  const picker = [];   // [pi, Zielliste, Konfiguration]
+  e.promptEffectTarget = async (pi, ziele, cfg) => {
+    if (cfg._waehlbarProbe) { cfg._waehlbarProbe.ids = ziele.map(z => z.id); return []; }
+    fragen.push([pi, 'effectTarget']); picker.push([pi, ziele, cfg]);
+    const out = [];
+    while (out.length < cfg.maxTotal && antwort.ziele.length) { const id = antwort.ziele.shift(); if (ziele.some(z => z.id === id)) out.push(id); }
+    return out;
+  };
   const ctxEnde = (pi = 0) => e._createContext(area, { cardZone: 'area', activePlayer: pi });
-  return { e, gs, alt, neuC, feind, area, fragen, antwort, ereignisse, verzoegert, ctxEnde };
+  return { e, gs, alt, neuC, feind, area, fragen, picker, antwort, ereignisse, verzoegert, ctxEnde };
 }
 
-test('Kartendaten: Spell/Area, Lv0, Decay Magic, ohne Archetyp', () => {
+test('Kartendaten: Spell/Area, Lv0, Decay Magic, Archetyp Salt', () => {
   const k = karte(CARD);
   assert.equal(k.cardType, 'Spell'); assert.equal(k.subtype, 'Area'); assert.equal(k.level, 0);
-  assert.equal(k.spellSchool1, 'Decay Magic');
+  assert.equal(k.spellSchool1, 'Decay Magic'); assert.equal(k.archetype, 'Salt');
   assert.match(k.effect, /discards and chooses targets first\.$/);
 });
 
@@ -72,30 +80,38 @@ test('Zugende: 40 Schaden an Helden und Kreaturen beider Seiten, nicht an in die
   assert.equal(t.fragen.length, 0, 'ohne Handkarten keine Abfrage');
 });
 
-test('Schonen: Zugspieler zuerst; je abgeworfener Karte ein Ziel; Geschonte nehmen keinen Schaden', async () => {
+test('Schonen: Zugspieler zuerst; ALLE Karten auf einmal abwerfen, dann genauso viele Ziele auf einmal wählen; Geschonte nehmen keinen Schaden', async () => {
   const t = neu({ hand0: ['Fireball'], hand1: ['Fireball', 'Fireball'] });
   t.antwort.discard0 = 1; t.antwort.discard1 = 2;
-  t.antwort.ziele = ['hero-0-0', 'hero-1-0', `creature-${t.feind.id}`];
+  t.antwort.ziele = ['hero-0-0', 'hero-1-0', 'equip-1-0-0'];
   await S.hooks.onTurnEnd(t.ctxEnde(0));
-  assert.equal(t.fragen[0][0], 0, 'der Zugspieler fragt zuerst');
+  assert.deepEqual(t.fragen.map(f => f.join(':')), ['0:handPick', '0:effectTarget', '1:handPick', '1:effectTarget'], 'je Spieler EINE Abwurf- und EINE Zielwahl');
+  assert.equal(t.picker[0][2].maxTotal, 1); assert.equal(t.picker[1][2].maxTotal, 2);
+  assert.equal(t.picker[1][2].minRequired, 2);
   assert.equal(t.gs.players[0].heroes[0].hp, 600, 'geschont');
   assert.equal(t.gs.players[1].heroes[0].hp, 600, 'geschont');
   assert.equal(t.e.creatureCurrentHp(t.feind), karte('Loyal Rottweiler').hp, 'geschont');
   assert.equal(t.e.creatureCurrentHp(t.alt), karte('Cavalry').hp - 40, 'nicht geschont');
   assert.equal(t.gs.players[0].hand.length, 0); assert.equal(t.gs.players[1].hand.length, 0);
-  assert.equal(t.gs.discardPile?.length ?? t.gs.players[0].discardPile.length, 1);
+  assert.equal(t.gs.players[0].discardPile.length, 1); assert.equal(t.gs.players[1].discardPile.length, 2);
 });
 
 test('Schonen: derselbe Zielschutz zählt nicht doppelt — der Zweite sieht das Ziel nicht mehr', async () => {
   const t = neu({ hand0: ['Fireball'], hand1: ['Fireball'] });
   t.antwort.discard0 = 1; t.antwort.discard1 = 1;
-  let zweiteListe = null;
-  const orig = t.e.promptGeneric;
-  let n = 0;
-  t.e.promptGeneric = async (pi, p) => { if (p.type === 'cardGallery' && ++n === 2) zweiteListe = p.cards.map(c => c.source); return orig(pi, p); };
   t.antwort.ziele = ['hero-0-0', 'hero-1-0'];
   await S.hooks.onTurnEnd(t.ctxEnde(0));
-  assert.ok(zweiteListe && !zweiteListe.includes('hero-0-0'));
+  assert.ok(!t.picker[1][1].some(z => z.id === 'hero-0-0'));
+});
+
+test('Schonen: Auswahl wie Book of Doom (Ziel-Picker, keine Galerie); höchstens so viele Karten wie wählbare Ziele', async () => {
+  const t = neu({ hand0: ['Fireball', 'Fireball', 'Fireball', 'Fireball', 'Fireball', 'Fireball'] });
+  t.antwort.discard0 = 99; t.antwort.ziele = ['hero-0-0', 'hero-1-0', 'equip-0-0-0', 'equip-0-0-1', 'equip-1-0-0'];
+  await S.hooks.onTurnEnd(t.ctxEnde(0));
+  assert.ok(!t.fragen.some(f => f[1] === 'cardGallery'));
+  // Kandidaten: 2 Helden + Cavalry + Rottweiler (Cannon Tower ist neu) = 4 → höchstens 4 Karten
+  assert.equal(t.picker[0][2].maxTotal, 4);
+  assert.equal(t.gs.players[0].hand.length, 2);
 });
 
 test('Animation: play_salt_dunes_storm mit Trefferliste und Geschonten, Schaden nach 820 ms', async () => {
@@ -127,6 +143,20 @@ test('Ausspielen ohne Area, Kosten bezahlt: 50 Schaden an ALLEN eigenen Zielen (
   assert.ok(t.ereignisse.some(([n, d]) => n === 'play_salt_dunes_storm' && d.mode === 'cost'));
 });
 
+test('Ausspielen: die Karte erscheint in der Area-Zone, sobald der Salzsturm angekommen ist — VOR dem Schaden', async () => {
+  const t = neu({ area0: false });
+  t.gs.areaZones = [[], []];
+  const inst = t.e._trackCard(CARD, 0, 'hand', -1, -1);
+  const reihenfolge = [];
+  const origPlace = t.e.placeArea.bind(t.e);
+  t.e.placeArea = async (...a) => { reihenfolge.push(['area', t.gs.players[0].heroes[0].hp]); return origPlace(...a); };
+  const ctx = t.e._createContext(inst, { cardZone: 'hand', playedCard: inst, cardOwner: 0, cardHeroIdx: 0 });
+  await S.hooks.onPlay(ctx);
+  assert.deepEqual(reihenfolge, [['area', 600]], 'beim Platzieren ist noch kein Schaden gefallen');
+  assert.equal(t.gs.players[0].heroes[0].hp, 550);
+  assert.equal(t.gs.areaZones[0].filter(n => n === CARD).length, 1, 'genau einmal platziert');
+});
+
 test('Ausspielen ohne Area, Kosten abgelehnt, keine freie Aktion: Spielen wird abgebrochen', async () => {
   const t = neu({ area0: false });
   t.gs.areaZones = [[], []]; t.gs.currentPhase = 2;   // Main Phase: keine reguläre Aktion
@@ -149,11 +179,12 @@ test('Ausspielen ohne Area, Kosten abgelehnt, Action Phase: normale Aktion zahlt
   assert.ok(t.gs.areaZones[0].includes(CARD));
 });
 
-test('CPU: wirft nur ab, wenn ein eigenes Ziel sonst sterben würde', () => {
-  const e = { _cpuPlayerIdx: 0, gs: { players: [{ heroes: [{ name: 'A', hp: 300 }] }] } };
-  assert.equal(S.cpuResponse(e, 'generic', { title: CARD, type: 'forceDiscardCancellable', cpuBedroht: 0 }), null);
-  assert.equal(S.cpuResponse(e, 'generic', { title: CARD, type: 'forceDiscardCancellable', cpuBedroht: 2 }), undefined);
-  assert.deepEqual(S.cpuResponse(e, 'generic', { title: CARD, type: 'cardGallery', cards: [{ name: 'X', source: 'a' }, { name: 'Y', source: 'b', cpuBedroht: true }] }), { cardName: 'Y', source: 'b' });
+test('CPU: wirft nur ab, wenn ein eigenes Ziel sonst sterben würde; wählt zuerst bedrohte eigene Ziele', () => {
+  const e = { _cpuPlayerIdx: 0, gs: { players: [{ hand: ['A', 'B', 'C'], heroes: [{ name: 'A', hp: 300 }] }] } };
+  assert.deepEqual(S.cpuResponse(e, 'generic', { title: CARD, type: 'handPick', cpuBedroht: 0, eligibleIndices: [0, 1, 2] }), { cancelled: true });
+  assert.deepEqual(S.cpuResponse(e, 'generic', { title: CARD, type: 'handPick', cpuBedroht: 2, eligibleIndices: [0, 1, 2] }), { selectedCards: [{ handIndex: 2, cardName: 'C' }, { handIndex: 1, cardName: 'B' }] });
+  const ziele = [{ id: 'a', _eigen: false }, { id: 'b', _eigen: true }, { id: 'c', _eigen: true, _cpuBedroht: true }];
+  assert.deepEqual(S.cpuResponse(e, 'effectTarget', { validTargets: ziele, config: { title: CARD, maxTotal: 2 } }), ['c', 'b']);
   assert.equal(S.cpuResponse(e, 'generic', { title: CARD, type: 'confirm' }), true);
   e.gs.players[0].heroes[0].hp = 55;
   assert.equal(S.cpuResponse(e, 'generic', { title: CARD, type: 'confirm' }), false);

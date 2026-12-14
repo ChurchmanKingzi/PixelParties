@@ -24,11 +24,12 @@
 //  1. Kandidaten = alle Ziele, die den Schaden nähmen: lebende Helden (nicht
 //     „von Areas ausgenommen": Diver Helmet / Shipwrecked) und offene Kreaturen,
 //     NICHT die in diesem Zug beschworenen (`turnPlayed === gs.turn`).
-//  2. Schonen-Runden in Zugreihenfolge, Zugspieler zuerst (Laser-Volley-Muster):
-//     jede Runde = EINE Handkarte abwerfen („Done" beendet), danach EIN Ziel aus
-//     den noch nicht geschonten Kandidaten wählen (Pflichtwahl, die Karte ist
-//     schon fort). Der Zweite sieht die Wahl des Ersten (kein doppeltes Schonen).
-//     Boris (`borisStapel`) darf den Abwurf ignorieren → dann wird nichts geschont.
+//  2. Schonen-Runden in Zugreihenfolge, Zugspieler zuerst: EIN `handPick` („beliebig viele" Handkarten
+//     auf einmal abwerfen, höchstens so viele wie wählbare Ziele, 0 = „None"), danach EIN Ziel-Picker
+//     (`promptEffectTarget`, derselbe Klick-Picker wie Book of Doom — keine Galerie) für genauso viele
+//     Ziele auf einmal (Pflichtwahl, die Karten sind schon fort). Der Zweite sieht die Wahl des Ersten
+//     nicht mehr als wählbar (kein doppeltes Schonen). Boris (`borisVerzicht`) darf den Abwurf
+//     ignorieren → dann wird nichts geschont.
 //  3. Sturm-Animation (`play_salt_dunes_storm` → `public/app-fx-99.jsx`), dann 40
 //     Schaden an allen Kandidaten ohne die Geschonten (`aoeHit`, Typ „other",
 //     `side: 'both'`: Schutz, Interference, Hand-Reaktionen wie bei jedem
@@ -36,8 +37,11 @@
 //  Der Schaden fällt, wenn der Salzsturm die Ziele erreicht (`TREFFER_NACH_MS`
 //  = `TREFFER_MS` in app-fx-99).
 //
-//  CPU: wirft nie ab, außer ein eigenes Ziel würde sonst sterben (HP ≤ 40); dann
-//  schont sie es (`cpuBedroht` an Prompt und Galerie-Einträgen).
+//  Ausspielen mit bezahlten Kosten: die Karte kommt in die Area-Zone, sobald der Salzsturm die Ziele
+//  erreicht hat — VOR dem Schaden (und dessen Animationen/Reaktionen).
+//
+//  CPU: wirft nie ab, außer ein eigenes Ziel würde sonst sterben (HP ≤ 40); dann genau so viele Karten,
+//  wie Ziele bedroht sind, und schont zuerst diese (`cpuBedroht` am Prompt, `_cpuBedroht`/`_eigen` an den Picker-Zielen).
 // ═══════════════════════════════════════════
 
 const { isAreaImmuneHero, isAreaImmuneInst } = require('./_diver-helmet-shared');
@@ -78,54 +82,85 @@ function kandidaten(engine) {
   return out;
 }
 
-/** Eine Schonen-Runde eines Spielers: Abwurf → Zielwahl, bis er aufhört. */
+/** Picker-Eintrag eines Kandidaten (Book-of-Doom-Picker: Held `hero`, Creature `equip`); `_cpuBedroht`/`_eigen` nur für `cpuResponse`. */
+function pickerZiel(engine, t, pi) {
+  const base = t.kind === 'hero'
+    ? { id: `hero-${t.owner}-${t.heroIdx}`, type: 'hero', owner: t.owner, heroIdx: t.heroIdx, cardName: t.cardName }
+    : {
+      id: `equip-${t.owner}-${t.heroIdx}-${t.slotIdx}`, type: 'equip', owner: t.owner, heroIdx: t.heroIdx, slotIdx: t.slotIdx, cardName: t.cardName,
+      cardInstance: engine.cardInstances?.find(c => c.id === t.instId) || undefined,
+    };
+  return { ...base, _kandId: t.id, _eigen: t.controller === pi, _cpuBedroht: t.controller === pi && t.hp <= ZUGENDE_SCHADEN };
+}
+
+/** Zielpicker (wie Book of Doom: direkt auf die Ziele klicken). `probe` → nur die wählbaren Kandidaten-IDs, ohne zu fragen. */
+async function zieleWaehlen(engine, pi, frei, anzahl, nurProbe) {
+  const ziele = frei.map(t => pickerZiel(engine, t, pi)).filter(z => z.type === 'hero' || z.cardInstance);
+  if (nurProbe) {
+    const probe = { ids: null };
+    await engine.promptEffectTarget(pi, ziele, { maxTotal: 1, title: CARD_NAME, _waehlbarProbe: probe, ignoreFirstTurnProtection: true, ignoreBlinded: true });
+    const ok = new Set(probe.ids || []);
+    return ziele.filter(z => ok.has(z.id)).map(z => z._kandId);
+  }
+  const ids = await engine.promptEffectTarget(pi, ziele, {
+    title: CARD_NAME,
+    previewCardName: CARD_NAME,
+    description: `Choose ${anzahl} target${anzahl !== 1 ? 's' : ''} that take${anzahl === 1 ? 's' : ''} no damage from ${CARD_NAME} this turn.`,
+    confirmLabel: 'Protect',
+    confirmClass: 'btn-success',
+    cancellable: false,
+    maxTotal: anzahl,
+    minRequired: anzahl,
+    ignoreFirstTurnProtection: true,
+    ignoreBlinded: true,
+    isBuff: true,
+  });
+  return (ids || []).map(id => ziele.find(z => z.id === id)?._kandId).filter(Boolean);
+}
+
+/** Schonen-Runde eines Spielers: ALLE Karten auf einmal abwerfen, danach genauso viele Ziele auf einmal wählen. */
 async function schonenRunde(engine, pi, cand, geschont) {
   const ps = engine.gs.players[pi];
   if (!ps) return 0;
-  const boris = engine.borisStapel(pi, { source: CARD_NAME, skipVoidsEffect: true });
-  let bezahlt = 0;
-  for (;;) {
-    const frei = cand.filter(t => !geschont.has(t.id));
-    if (frei.length === 0 || (ps.hand?.length || 0) === 0) break;
-    const bedroht = frei.filter(t => t.controller === pi && t.hp <= ZUGENDE_SCHADEN).length;
-    const dRes = await engine.promptGeneric(pi, {
-      type: 'forceDiscardCancellable',
-      title: CARD_NAME,
-      description: `Discard a card to protect 1 target from ${ZUGENDE_SCHADEN} damage this turn. (${bezahlt} discarded so far) — "Done" to stop.`,
-      instruction: 'Click a card in your hand to discard it.',
-      eligibleIndices: (ps.hand || []).map((_, i) => i),
-      cancellable: true,
-      cancelLabel: 'Done',
-      cpuBedroht: bedroht,
-    });
-    if (!dRes || dRes.cancelled || dRes.cardName == null) break;
-    if (await boris(1)) break;     // Boris ignoriert den Abwurf → nichts wird geschont
-    const ok = await engine.actionDiscardHandCard(pi, dRes.cardName, dRes.handIndex, { source: CARD_NAME });
-    if (!ok) break;
-    bezahlt++;
+  const frei = cand.filter(t => !geschont.has(t.id));
+  if (frei.length === 0 || (ps.hand?.length || 0) === 0) return 0;
+  // Höchstens so viele Karten, wie es wählbare Ziele gibt (ein Ziel pro Karte).
+  const waehlbar = await zieleWaehlen(engine, pi, frei, 1, true);
+  const maxKarten = Math.min(waehlbar.length, ps.hand.length);
+  if (maxKarten === 0) return 0;
+  const bedroht = frei.filter(t => t.controller === pi && t.hp <= ZUGENDE_SCHADEN && waehlbar.includes(t.id)).length;
 
-    const wahl = await engine.promptGeneric(pi, {
-      type: 'cardGallery',
-      // Die Client-Antwort trägt nur { cardName, source }: `source` = Ziel-ID, `label` = Platz (gleichnamige Ziele bleiben unterscheidbar).
-      cards: frei.map(t => {
-        const host = engine.gs.players[t.owner]?.heroes?.[t.heroIdx]?.name || '';
-        const kurz = host.split(',')[0].split(' ').slice(-1)[0] || `Hero ${t.heroIdx + 1}`;
-        const seite = t.controller === pi ? 'yours' : 'opponent';
-        return {
-          name: t.cardName, source: t.id, label: t.kind === 'hero' ? `Hero · ${seite}` : `${kurz} · ${t.slotIdx + 1} · ${seite}`,
-          heroIdx: t.heroIdx, cpuBedroht: t.controller === pi && t.hp <= ZUGENDE_SCHADEN,
-        };
-      }),
-      title: CARD_NAME,
-      description: `Choose a target that takes no damage from ${CARD_NAME} this turn.`,
-      confirmLabel: 'Protect',
-      confirmClass: 'btn-success',
-      cancellable: false,
-    });
-    const t = wahl?.cardName ? (frei.find(x => x.id === wahl.source) || frei.find(x => x.cardName === wahl.cardName)) : null;
-    if (t) geschont.add(t.id);
-    else break;
-  }
+  const dRes = await engine.promptGeneric(pi, {
+    type: 'handPick',
+    title: CARD_NAME,
+    description: `Discard any number of cards (up to ${maxKarten}), then choose that many targets that take no damage from ${CARD_NAME} this turn.`,
+    eligibleIndices: (ps.hand || []).map((_, i) => i),
+    minSelect: 0,
+    maxSelect: maxKarten,
+    confirmLabel: 'Discard!',
+    cancellable: true,
+    cancelLabel: 'None',
+    cpuBedroht: bedroht,
+  });
+  const gewaehlt = (!dRes || dRes.cancelled || !Array.isArray(dRes.selectedCards)) ? [] : dRes.selectedCards.slice(0, maxKarten);
+  if (gewaehlt.length === 0) return 0;
+  if (await engine.borisVerzicht(pi, gewaehlt.length, { source: CARD_NAME, skipVoidsEffect: true })) return 0;   // Boris ignoriert den Abwurf → nichts wird geschont
+
+  // Absteigend nach Handplatz, damit sich die Plätze nicht verschieben.
+  let bezahlt = 0;
+  await engine.withDiscardBatch(pi, { source: CARD_NAME }, async () => {
+    for (const { cardName, handIndex } of [...gewaehlt].sort((a, b) => b.handIndex - a.handIndex)) {
+      let idx = handIndex;
+      if (idx == null || idx < 0 || idx >= ps.hand.length || ps.hand[idx] !== cardName) idx = ps.hand.indexOf(cardName);
+      if (idx < 0) continue;
+      if (await engine.actionDiscardHandCard(pi, cardName, idx, { source: CARD_NAME })) bezahlt++;
+    }
+  });
+  if (bezahlt === 0) return 0;
+
+  const anzahl = Math.min(bezahlt, waehlbar.length);
+  const ids = await zieleWaehlen(engine, pi, frei, anzahl, false);
+  for (const id of ids.slice(0, anzahl)) geschont.add(id);
   return bezahlt;
 }
 
@@ -154,6 +189,13 @@ module.exports = {
   },
 
   cpuResponse(engine, kind, payload) {
+    if (kind === 'effectTarget' && payload?.config?.title === CARD_NAME) {
+      // Zielwahl der Schutz-Runde: zuerst eigene Ziele, die den Schaden nicht überleben, dann übrige eigene, dann der Rest.
+      const ziele = (payload.validTargets || []).filter(t => !t.ineligible);
+      const rang = (t) => (t._cpuBedroht ? 0 : t._eigen ? 1 : 2);
+      const n = Math.min(payload.config.maxTotal ?? ziele.length, ziele.length);
+      return [...ziele].sort((a, b) => rang(a) - rang(b)).slice(0, n).map(t => t.id);
+    }
     if (kind !== 'generic' || payload?.title !== CARD_NAME) return undefined;
     if (payload.type === 'confirm') {
       // Kosten zahlen (50 an allen eigenen Zielen), solange kein eigener Held dadurch stirbt.
@@ -161,11 +203,14 @@ module.exports = {
       const heroes = (engine.gs.players[pi]?.heroes || []).filter(h => h?.name && h.hp > 0);
       return heroes.every(h => h.hp > KOSTEN_SCHADEN + 10);
     }
-    if (payload.type === 'forceDiscardCancellable') return payload.cpuBedroht > 0 ? undefined : null;   // nur abwerfen, wenn ein eigenes Ziel sonst stirbt
-    if (payload.type === 'cardGallery') {
-      const cards = payload.cards || [];
-      const c = cards.find(x => x.cpuBedroht) || cards[0];
-      return c ? { cardName: c.name, source: c.source } : null;
+    if (payload.type === 'handPick') {
+      // Nur so viele Karten abwerfen, wie eigene Ziele sonst sterben würden (HP ≤ 40); die jeweils zuletzt gezogenen.
+      const pi = engine._cpuPlayerIdx;
+      const hand = engine.gs.players[pi]?.hand || [];
+      const n = Math.min(payload.cpuBedroht || 0, (payload.eligibleIndices || []).length);
+      if (n <= 0) return { cancelled: true };
+      const idx = [...payload.eligibleIndices].sort((a, b) => b - a).slice(0, n);
+      return { selectedCards: idx.map(i => ({ handIndex: i, cardName: hand[i] })) };
     }
     return undefined;
   },
@@ -179,6 +224,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const ps = gs.players[pi];
 
+      let placiert = false;
       // Keine Area in Kontrolle → die Karte wurde als zusätzliche Aktion klassifiziert; die Kosten anbieten.
       if (kontrolliertKeineArea(engine, pi)) {
         const ja = await engine.promptGeneric(pi, {
@@ -202,6 +248,9 @@ module.exports = {
           for (const e of engine.collectAoeHeroTargets(alle, {})) own.push({ owner: e.owner, heroIdx: e.heroIdx, slotIdx: -1 });
           for (const { inst } of engine.collectAoeCreatureTargets(alle, {}, ['hero', 'creature'])) own.push({ owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot });
           await sturm(engine, 'cost', own, []);
+          // Die Karte erscheint in der Area-Zone, sobald der Salzsturm die Ziele erreicht hat — VOR dem Schaden.
+          await engine.placeArea(pi, ctx.card);
+          placiert = true;
           await ctx.aoeHit({
             side: 'own', damage: KOSTEN_SCHADEN, damageType: 'other', sourceName: CARD_NAME,
             hitDelay: 0, animDelay: 0,
@@ -211,8 +260,8 @@ module.exports = {
         }
       }
 
-      // In die Area-Zone des Spielers legen (Platzierung + `onCardEnterZone`).
-      await engine.placeArea(pi, ctx.card);
+      // In die Area-Zone des Spielers legen (Platzierung + `onCardEnterZone`) — bei bezahlten Kosten schon oben, vor dem Schaden.
+      if (!placiert) await engine.placeArea(pi, ctx.card);
     },
 
     /** Ende JEDES Zuges: 40 Schaden an allen Zielen (ohne in diesem Zug beschworene Kreaturen), vorher die Schonen-Runden. */
