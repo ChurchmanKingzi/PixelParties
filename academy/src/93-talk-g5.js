@@ -327,7 +327,7 @@ TALK("ophelia", "day2@cafeteria", {
 });
 TALK("ophelia", "classes", {
   main: [
-    { when: DAY(3), say: "ophelia", text: (s) => "\"First classes. " + (s.minutes < 780 ? "You've Practicum with Delgado at eleven-thirty." : "You had Practicum with Delgado.") + " She'll tell you your legs are weak. She's right. She's right about everybody's.\"" },
+    { when: DAY(3), say: "ophelia", text: (s) => "\"First classes. " + (s.minutes < 780 ? "You've Practicum with Delgado at twelve-thirty." : "You had Practicum with Delgado.") + " She'll tell you your legs are weak. She's right. She's right about everybody's.\"" },
     { when: DAY(3), ...LEARN("rox_x_weak_legs") },
     { when: DAY(5), say: "ophelia", text: (s) => "\"Card Design with the Founder " + (s.minutes < 630 ? "this morning. He tells stories." : "this morning, if you went. He tells stories.") + " Write down the exercises; forget the stories.\"" },
     { when: DAY(5), ...LEARN("chuck_1") },

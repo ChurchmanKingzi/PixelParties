@@ -110,7 +110,7 @@ Mikoto ist der dünne Junge mit der runden Brille, der sich bei einer Möwe ents
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · GD · rare R101 · Deck „Tiny Bone Friends (Skeletons: healers and mages)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (19)
+### Auftritte in erzählten Szenen (20)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 7 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_watch` (spine/optional, 3 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
@@ -125,6 +125,7 @@ Mikoto ist der dünne Junge mit der runden Brille, der sich bei einer Möwe ents
 - Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
 - Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
 - Tag 86–210 09:00 · `q_mikoto_release` (side/skippable, 6 Zeilen) — Am ersten Besuch in der Sleeve & Binder ab Tag 86 (das Set erscheint am Montag, Tag 85, aber der Laden ist montags zu; nur, wenn die Quest durch ist): Dex schr…
+- Tag ? · `lunch_3` (spine/optional, 3 Zeilen)
 - Kurzauftritte (1–2 Zeilen): `pl_r2_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `w2_brant`, `mn_bex`, `mn_background`
 
 ### Kennenlernen (`met_mikoto`)
@@ -146,7 +147,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `mikoto_x_gull_pemberton` [history] A gull took his sandwich on the ferry and has followed him ever since; he calls her Mrs. Pemberton. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht met_mikoto]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime rafa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
 - `mikoto_x_list_for_rowan` [about_rowan] After the pitch he tore a page from the nice end of his notebook, which he never does, and gave it to Rowan: THINGS THAT WENT RIGHT TODAY. — *möglich*: `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“)
 - `mikoto_x_mother_rules` [family] His mother chose the Academy for him, thinking a place with a lot of rules would suit him; the handbook was only eleven pages. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht (chat_mikoto_1 || !FMET("mikoto")(s)) && (chat_mikoto_2 || !FMET("mi…]
-- `mikoto_x_nice_list` [habit] He keeps a 'nice list' of things that went well, in ink. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht (chat_mikoto_1 || !FMET("mikoto")(s)) && (chat_mikoto_2 || !FMET("mi…]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht isle_mikoto_done › Option „"He carried your trunk before you could a…]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [über isle_mikoto › wenn nicht isle_mikoto_done › wenn CHAL_PRE(s) && !!s.flags[…]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `mikoto_x_nice_list` [habit] He keeps a 'nice list' of things that went well, in ink. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht (chat_mikoto_1 || !FMET("mikoto")(s)) && (chat_mikoto_2 || !FMET("mi…]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht isle_mikoto_done › Option „"He carried your trunk before you could a…]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [über isle_mikoto › wenn nicht isle_mikoto_done › wenn CHAL_PRE(s) && !!s.flags[…]; `lunch_3` (Tag ?) [über lunch_3 › Option „The Rare Hall bench along the wall, where a chef's banda…]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; +1
 - `mikoto_x_private_line` [habit] He has decided there is a line down the middle of Rare Hall 101, for Eberhart's sake; Eberhart doesn't know about it. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht isle_mikoto_done]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `mikoto_x_waits_lights_out` [habit] He sits on the steps until half past ten, so that Eberhart, in bed at a quarter past ten, will not see him awake. — *möglich*: Freetime eberhart [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `mikoto_1` [trait] He gives everyone a cutesy nickname and cannot be talked out of any of them. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht met_mikoto › wenn ship_knows_wildcard]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht met_mikoto › wenn !ship_knows_wildcard]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht (chat_mikoto_1 || !FMET("mikoto")(s)) && (chat_mikoto_2 || !FMET("mi…]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
@@ -236,7 +237,7 @@ Why the makers' major. He is not there for mechanics; he is there because the na
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("mikoto", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (101):
+- Quellen (102):
   - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Laughed with him“ [wenn nicht met_mikoto › Option „"It's a little bit funny. I'm Rowan. And the gu…]
   - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Asked if he was all right“ [wenn nicht met_mikoto › Option „"Don't apologize to the gull. I'm Rowan. Are yo…]
   - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Stayed after the laugh“ [wenn nicht met_mikoto › Option „"Am I on it?"“]
@@ -294,6 +295,7 @@ Why the makers' major. He is not there for mechanics; he is there because the na
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `q_mikoto_release` (Tag 86–210, „Name a Set VI – Set name: M. Yamaguchi“) „Stood with me at the shelf“ [Option „Stand next to him and say nothing.“]
+  - +1 `lunch_3` (Tag ?) „Added to the nice list“ [über lunch_3 › Option „The Rare Hall bench along the wall, where a chef's banda…]
   - -1 Freetime mikoto „Told him to calm down“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime mikoto „Asked about the gull“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +2 Freetime mikoto „Called him a worthy foe“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
@@ -306,8 +308,7 @@ Why the makers' major. He is not there for mechanics; he is there because the na
   - -2 Freetime mikoto „Imitated him“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +2 Freetime mikoto „Offered to walk to Orientation with him“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - -1 Freetime mikoto „Left him behind“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime mikoto „Asked if he had looked“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - … und 31 weitere
+  - … und 32 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

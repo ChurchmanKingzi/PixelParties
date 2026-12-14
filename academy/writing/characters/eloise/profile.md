@@ -102,17 +102,18 @@ Eloise lebt so vollständig im Malen, dass für alles andere wenig Platz bleibt:
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · GD · rare R201 · Deck „Vernissage (illusion Spells; her own hand-painted cards around real Heroes)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (7)
+### Auftritte in erzählten Szenen (11)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 3 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 15:24 · `pl_r3_watch` (spine/optional, 3 Zeilen) — Zuschau- und Danach-Szenen für alle Tische der Runde 3 (viele alternative Paarungen je nach Ast).
 - Tag 1 · `meet_eloise` (character/optional, 93 Zeilen) — Unter einem offenen Fenster der Lounge kniet Eloise auf der Bank und malt den Salon als Farbstreifen; sie bittet Rowan, stillzustehen, weil das Licht durch sei…
-- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `or_tour_rare_tower_talks`
+- Tag 4 07:10 · `bf_4` (frame/mandatory, 5 Zeilen) — Der Morgen nach Fionas Feuer: Wer dabei war, ist leise; wer nicht dabei war (Nathan, Trixie), bohrt, und alle Anwesenden antworten mit Regel eins. Mama bringt …
+- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `or_tour_rare_tower_talks`, `lunch_3`, `lunch_4`, `lunch_5`
 
 ### Kennenlernen (`met_eloise`)
 
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_eloise` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
-- Möglich auch in: `meet_eloise` (Tag 1, „Eloise malt den Salon“), Freetime eloise
+- Möglich auch in: `meet_eloise` (Tag 1, „Eloise malt den Salon“), `bf_4` (Tag 4, „Frühstück, Donnerstag (nach Truth or Dare)“), Freetime eloise
 
 ### Was Rowan über Eloise Lafayette erfahren kann (53 Fakten)
 

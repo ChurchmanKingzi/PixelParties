@@ -94,7 +94,7 @@ Georgie ist vierzehn, weit weg von zu Hause und wird als Kind geschrieben: klug 
 
 **Stammdaten (Bibel):** 14 J. · **weiblich (she/her)** · CP · spectral S1 · Deck „Hatchery (Drago: dragons and eggs)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (26)
+### Auftritte in erzählten Szenen (27)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 6 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 15:24 · `pl_r3_opponents` (spine/optional, 8 Zeilen) — Nach Runde 3 warten alle auf die Karten. Rowans letzter Gegner kommentiert das Spiel, Rana und Nathan nennen ihre Bilanzen, Inya kommt auf ihn zu. Nach den Ran…
@@ -108,6 +108,7 @@ Georgie ist vierzehn, weit weg von zu Hause und wird als Kind geschrieben: klug 
 - Tag 20 14:00 · `cup_f8_a` (main/optional, 3 Zeilen) — Türen um 14:00, Rowan wartet im Tunnel, wo der Lärm am schlimmsten ist; Viertelfinale auf der Arena-Bühne (Duell = Spiel 1, Spiel 2 erzählt). Zuschauer wählen …
 - Tag 20 16:40 · `cup_f8_c` (main/optional, 4 Zeilen) — Finale: Spiel 1 in Zug sechs verloren, weil Rowan den Counter hielt; Spiel 2 gewonnen; das Duell ist Spiel 3. Preisverleihung um 17:30. Gideon zerbricht im Gan…
 - Tag 21–22 19:10 · `pippa_tower_walk` (side/optional, 9 Zeilen) — Pippa und Rowan bringen Georgie vor acht zum Spectral Tower. Unterwegs fragt Georgie ein Verb ab, an der Tür trägt Pippa sie selbst in Thandis grünes Buch ein,…
+- Tag ? · `lunch_4` (spine/optional, 5 Zeilen)
 - Kurzauftritte (1–2 Zeilen): `ferry_docks`, `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `pl_r3_watch`, `rl_finale`, `or_tour_rare_tower_talks`, `pippa_golden_hour`, `q_mikoto_asks`, `cup_practice`, `cup_watch`, `cup_r2`, `cup_r4`, `umb_star_fig`
 
 ### Kennenlernen (`met_georgie`)
@@ -218,7 +219,7 @@ The dark turn is hard on her. She is observant in the way prodigies are, and by 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("georgie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (95):
+- Quellen (97):
   - +3 `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) „Noticed Ember“ [Option „"That dragon of yours. Is the deck dragons?"“ › wenn georgie_ember]
   - +2 `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) „Guessed by accident“ [Option „"You went very quiet when I said 'eggs'. Was I close?"“ › wenn georgie_…]
   - +2 `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) „Asked gently“ [Option „"Would it be all right if I asked what you play? You can say no."“]
@@ -275,6 +276,8 @@ The dark turn is hard on her. She is observant in the way prodigies are, and by 
   - +1 `pippa_tower_walk` (Tag 21–22, „Georgie heimbringen“) „Let me find it myself“ [Option „"What does the book say exactly?"“]
   - -1 `pippa_tower_walk` (Tag 21–22, „Georgie heimbringen“) „Called me a champion instead“ [Option „"Champions don't need verbs, Georgie."“]
   - +1 `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) „Watched her satellite all the way across“ [über umb_star_fig › wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})[k] …]
+  - +1 `lunch_4` (Tag ?) „Answered her question seriously“ [über lunch_4 › Option „The far end, the Tower end, where the napkins are linen.…]
+  - +1 `lunch_4` (Tag ?) „Believed she'd have solved it“ [über lunch_4 › Option „The far end, the Tower end, where the napkins are linen.…]
   - +1 Freetime georgie „Helped with her homework“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Want some…]
   - -1 Freetime georgie „Offered to do her homework for her“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Want some…]
   - -1 Freetime georgie „Picked up Ember without asking“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „Pick Ember…]
@@ -287,9 +290,7 @@ The dark turn is hard on her. She is observant in the way prodigies are, and by 
   - -2 Freetime georgie „Lost my egg“ [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
   - +2 Freetime georgie „Read quietly with me“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „Take a boo…]
   - -1 Freetime georgie „Thought I was lonely“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Want to c…]
-  - -2 Freetime georgie „Lost my egg“ [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
-  - -1 Freetime georgie „Talked about a queue of challengers“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Two chall…]
-  - … und 25 weitere
+  - … und 27 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

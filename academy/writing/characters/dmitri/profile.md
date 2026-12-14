@@ -104,7 +104,7 @@ Dmitri ist der Junge unter der gestreiften Decke, der tagsüber nur halb anwesen
 
 **Stammdaten (Bibel):** 20 J. · **männlich (he/him)** · GD · commons B6 · Deck „Sleepless (Lunatic: moon phases)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (19)
+### Auftritte in erzählten Szenen (22)
 
 - Tag 1 08:00 · `meet_dmitri` (character/optional, 50 Zeilen) — Auf der vordersten Bank liegt ein langer Junge unter einer gestreiften Decke, die Augen offen, und rührt sich nicht. Rowan grüßt, fragt, ob alles in Ordnung is…
 - Tag 1 11:20 · `row_b6` (character/optional, 25 Zeilen) — Auf der Veranda von Bungalow 6, gleich neben Rowans eigenem, halten drei Jungen sorgfältig Abstand voneinander: Sammy brütet im schwarzen Mantel am Rand des Sc…
@@ -115,7 +115,8 @@ Dmitri ist der Junge unter der gestreiften Decke, der tagsüber nur halb anwesen
 - Tag 2 11:00 · `or_tour_stations` (spine/mandatory, 3 Zeilen) — Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, der jeden Namen aufruft („Seventeen of eighteen“, Hale fehlt). Die Quad-Runde en…
 - Tag 6–26 22:30 · `umb_dmitri` (main/optional, 4 Zeilen) — Nachts ist auf der Reihe nur die Veranda von Bungalow 6 hell: Dmitri sitzt unter einer Decke mit Thermoskanne und Notizbuch und hebt eine zweite Tasse ein Stüc…
 - Tag 24 22:00 · `umb_star_fig` (main/optional, 3 Zeilen) — Mittwochnacht öffnet der Astronomieklub die Kuppel. Pippa belichtet eine Platte vierzig Minuten über dem Nordkamm, Georgie zählt Sterne, Noor korrigiert, Dmitr…
-- Kurzauftritte (1–2 Zeilen): `meet_sammy`, `ferry_arrival`, `pl_r2_watch`, `pl_r3_opponents`, `supper_call`, `or_tour_commons_talks`, `tod_night`, `bf_dance`, `bf_embers`, `umb_star_tip`
+- Tag ? · `lunch_3` (spine/optional, 6 Zeilen)
+- Kurzauftritte (1–2 Zeilen): `meet_sammy`, `ferry_arrival`, `pl_r2_watch`, `pl_r3_opponents`, `supper_call`, `or_tour_commons_talks`, `tod_night`, `bf_4`, `bf_5`, `bf_dance`, `bf_embers`, `umb_star_tip`
 
 ### Kennenlernen (`met_dmitri`)
 
@@ -210,7 +211,7 @@ Why the makers' major. Since the three nights by the radio he has been designing
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("dmitri", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (55):
+- Quellen (56):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
   - +1 `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) „Checked on him“ [wenn nicht met_dmitri › Option „"Are you all right?"“]
@@ -232,6 +233,7 @@ Why the makers' major. Since the three nights by the radio he has been designing
   - +1 `bf_embers` (Tag 5, „Glut“) „Sat with me at the embers“ [Option „Sit with the boy under the blanket and watch the last of it.“]
   - +1 `umb_dmitri` (Tag 6–26, „Dmitris Nachtlog“) „Took the second cup“ [wenn s.vars.umb_dmitri_n <= 3]
   - +1 `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) „Sat with him over the log“ [über umb_star_fig › wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})[k] …]
+  - +1 `lunch_3` (Tag ?) „Drank the tea“ [über lunch_3 › Option „The far corner, where [[sammy|the boy in the long black …]
   - +1 Freetime dmitri „Remembered the tea“ [wenn nicht !!s.flags[k] › Option „"Thanks for the tea on the boat."“ › wenn !!s…]
   - -1 Freetime dmitri „Called me lazy“ [wenn nicht !!s.flags[k] › Option „"Lazy afternoon, then?"“]
   - +2 Freetime dmitri „Shared the tea“ [wenn nicht !!s.flags[k] › wenn !!s.flags[k] › Option „Take the tea.“]

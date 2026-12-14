@@ -57,5 +57,5 @@ Kurz und trocken: Fiona als gekränkte Gastgeberin, die trotzdem niemanden ausl�
 **Figuren (Anzahl Redezeilen):** fiona (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `tod_invited` → `sleep` (täglich, „Schlafen und Aufwachen“), `tod_invite_hook` (Tag 3, „Einladung zu Truth or Dare (Auslöser)“), `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“), Logik in 42-truth-or-dare.js, Logik in 45-days.js, Logik in 93-talk-g4.js
+- `tod_invited` → `sleep` (täglich, „Schlafen und Aufwachen“), `tod_invite_hook` (Tag 3, „Einladung zu Truth or Dare (Auslöser)“), `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“), `wake_3` (Tag 3, „Aufwachen, Tag 3 (Mittwoch)“), Logik in 42-truth-or-dare.js, Logik in 45-days.js, +1
 <!-- GEN:END -->

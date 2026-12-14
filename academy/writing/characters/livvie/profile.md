@@ -113,7 +113,7 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · GD · commons B3 · Deck „Crystal Gifts (Crystals)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (22)
+### Auftritte in erzählten Szenen (27)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 10 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_watch` (spine/optional, 4 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
@@ -122,7 +122,9 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 - Tag 1 · `meet_livvie` (character/optional, 129 Zeilen) — An der Galley-Luke zählt Livvie auf ihrem Klemmbrett jede verkaufte Zimtschnecke, ohne selbst eine zu kaufen, und bemerkt Rowans Griff an die linke Tasche. Row…
 - Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
 - Tag 9–63 20:00 · `q_inya_roomies` (side/skippable, 6 Zeilen) — Nach dem Abendessen in Mamas Küche fragt Livvie Rowan, ob Inya etwas gesagt habe: Sie hält das Fenster bei dieser Hitze geschlossen und steht um fünf auf. Ist …
-- Kurzauftritte (1–2 Zeilen): `supper_call`, `table_settle`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `rl_auction`, `or_tour_commons_talks`, `bf_round`, `nm_lanterns`, `nm_last_cart`, `q_mikoto_asks`, `q_inya_dusk`, `q_inya_hutch`, `inya_bday_cake`, `q_mikoto_release`
+- Tag ? · `lunch_3` (spine/optional, 4 Zeilen)
+- Tag ? · `lunch_5` (spine/optional, 4 Zeilen)
+- Kurzauftritte (1–2 Zeilen): `supper_call`, `table_settle`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `rl_auction`, `or_tour_commons_talks`, `bf_3`, `bf_5`, `bf_round`, `nm_lanterns`, `nm_last_cart`, `q_mikoto_asks`, `q_inya_dusk`, `q_inya_hutch`, `inya_bday_cake`, `q_mikoto_release`, `lunch_4`
 
 ### Kennenlernen (`met_livvie`)
 

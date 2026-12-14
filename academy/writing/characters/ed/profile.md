@@ -126,7 +126,7 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · CP · commons B5 · Deck „Monkee Rodeo (Monkees)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (27)
+### Auftritte in erzählten Szenen (31)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 8 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_opponents` (spine/optional, 8 Zeilen) — Zwischen Runde 1 und 2 stehen die fertigen Spielerinnen und Spieler vor und in den Domes. Rowan spricht mit Rox, Rana, Tomi, Hedda, Inya, Ed und anderen; Natha…
@@ -140,7 +140,8 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
 - Tag 13–25 08:00 · `q_nathan_leads` (side/optional, 5 Zeilen) — Solange der Fall offen ist, kann Rowan acht Leute fragen, jeweils als Gesprächsoption bei der Figur, wo immer sie gerade steht. Wer leise und mit Respekt fragt…
 - Tag 16–18 07:00 · `umb_ed_two_ask` (main/skippable, 5 Zeilen) — Ed stürmt morgens die Stufen von Bungalow 7 hinauf: Expedition Nummer zwei geht nach Umbra House, bei Tageslicht, um drei hinter der Sternwarte, „We just LOOK“…
 - Tag 16–18 14:30 · `umb_ed_two` (main/skippable, 9 Zeilen) — Ed (mit geborgtem Seil), Tomi (neutral, aber mit Wettbuch) und Trixie (mit Einmachglas) ziehen mit Rowan bei Tag zu Umbra House. Ed findet die mit Gartendraht …
-- Kurzauftritte (1–2 Zeilen): `ferry_docks`, `pl_r1_watch`, `supper_call`, `day2_morning`, `day2_walk`, `or_tour_commons_talks`, `umb_rollcall`, `bf_dance`, `nm_far_end`, `umb_wrist`, `umb_lore_hint`, `umb_lore10_bell`, `cup_r2`, `umb_ghost_watch`, `umb_last_evening`
+- Tag ? · `lunch_5` (spine/optional, 4 Zeilen)
+- Kurzauftritte (1–2 Zeilen): `ferry_docks`, `pl_r1_watch`, `supper_call`, `day2_morning`, `day2_walk`, `or_tour_commons_talks`, `bf_3`, `umb_rollcall`, `bf_4`, `bf_5`, `bf_dance`, `nm_far_end`, `umb_wrist`, `umb_lore_hint`, `umb_lore10_bell`, `cup_r2`, `umb_ghost_watch`, `umb_last_evening`
 
 ### Kennenlernen (`met_ed`)
 
@@ -250,7 +251,7 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("ed", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (67):
+- Quellen (68):
   - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Worried about him“ [wenn nicht met_ed › Option „"I can see it. Would you mind coming back over the …]
   - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Asked a practical question“ [wenn nicht met_ed › Option „"That's a very long drop. Does that hand ever get t…]
   - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Argued about fences“ [wenn nicht met_ed › Option „"A hole you can walk down into. Are they going to l…]
@@ -282,6 +283,7 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
   - +1 `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) „Asked like it was an adventure“ [Option „"Nathan says you went red. Is it dangerous?"“]
   - +1 `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) „Signed up for Expedition Number Two“ [Option „"I'm in."“]
   - +1 `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) „Found him a better expedition“ [Option „"Forget the fence. I know a ledge over a waterfall."“ › wenn !!(s.flags…]
+  - +1 `lunch_5` (Tag ?) „Looked at the map“ [über lunch_5 › Option „[[tomi|The boy in the yellow bandana]] has a ledger open…]
   - -1 Freetime ed „Wanted to fence off the swing“ [wenn nicht !!s.flags[k] › Option „"Don't."“ › Option „"Next time we ask Mama to…]
   - +1 Freetime ed „Egged me on“ [wenn nicht !!s.flags[k] › Option „"Go on, then. I'll hold your hat."“]
   - -2 Freetime ed „Touched the hat“ [wenn nicht !!s.flags[k] › Option „Reach up and take his hat, so it doesn't get …]

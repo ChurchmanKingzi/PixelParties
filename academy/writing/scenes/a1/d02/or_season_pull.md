@@ -32,7 +32,7 @@ Kurz, gehetzt, komisch.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~61 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `or_season_pull` — 46-day2-breakfast.js:163 · ~61 Wörter
+- `or_season_pull` — 46-day2-breakfast.js:166 · ~61 Wörter
 
 **Auslöser:**
 - Ereignis `or_season_pull` → `or_season_pull`, Tag 2 08:05–08:20

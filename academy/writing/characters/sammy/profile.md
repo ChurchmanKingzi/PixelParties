@@ -85,7 +85,7 @@ Sammy Counts, 18, Auxiliary (CM), Bungalow 6, ist ein schüchterner Junge, der b
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · CM · commons B6 · Deck „Denied (counter control, Natas)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (37)
+### Auftritte in erzählten Szenen (41)
 
 - Tag 1 08:00 · `meet_sammy` (character/optional, 60 Zeilen) — Am Vordeck brütet ein schmächtiger Junge im langen schwarzen Mantel düster auf den Horizont – nur hat sich ein Mantelzipfel an einer Klampe verfangen. Rowan ha…
 - Tag 1 11:20 · `row_b6` (character/optional, 24 Zeilen) — Auf der Veranda von Bungalow 6, gleich neben Rowans eigenem, halten drei Jungen sorgfältig Abstand voneinander: Sammy brütet im schwarzen Mantel am Rand des Sc…
@@ -107,7 +107,8 @@ Sammy Counts, 18, Auxiliary (CM), Bungalow 6, ist ein schüchterner Junge, der b
 - Tag 19 11:50 · `cup_r2` (main/optional, 3 Zeilen) — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Ta…
 - Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
 - Tag 19 14:10 · `cup_r4` (main/optional, 4 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_tour_commons_talks`, `bf_song`, `bf_ghost`, `marit_open_rehearsal`, `as_entrance`, `mn_background`, `cup_f8_b`, `marit_matinee`, `umb_ghost_watch`
+- Tag ? · `lunch_3` (spine/optional, 8 Zeilen)
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_tour_commons_talks`, `bf_3`, `bf_4`, `bf_5`, `bf_song`, `bf_ghost`, `marit_open_rehearsal`, `as_entrance`, `mn_background`, `cup_f8_b`, `marit_matinee`, `umb_ghost_watch`
 
 ### Kennenlernen (`met_sammy`)
 
@@ -233,7 +234,7 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("sammy", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (103):
+- Quellen (105):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
@@ -301,10 +302,10 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
   - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn V(s)["cup_o" + r] === id › Niederlage]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn V(s)["cup_o" + r] === id › Sieg]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn V(s)["cup_o" + r] === id › Niederlage]
+  - +1 `lunch_3` (Tag ?) „Said the line landed“ [über lunch_3 › Option „The far corner, where [[sammy|the boy in the long black …]
+  - +1 `lunch_3` (Tag ?) „Stood up for the coat“ [über lunch_3 › Option „The far corner, where [[sammy|the boy in the long black …]
   - +2 Freetime sammy „Let me use the line“ [wenn nicht !!s.flags[k] › Option „"Use it on me."“]
-  - -2 Freetime sammy „Laughed at my line“ [wenn nicht !!s.flags[k] › Option „Laugh. "'The domes remember'? Seriously?"“]
-  - +1 Freetime sammy „Didn't laugh at the coat“ [wenn nicht !!s.flags[k] › Option „"Isn't it hot in that coat?"“]
-  - … und 33 weitere
+  - … und 35 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

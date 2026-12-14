@@ -98,7 +98,7 @@ Maisie ist neunzehn, Table Tech auf dem Auxiliary-Track und die Tochter von Dere
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CM · commons B4 · Deck „Overdraft Mk. III (Debt-O-Trons)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (23)
+### Auftritte in erzählten Szenen (28)
 
 - Tag 1 08:00 · `meet_maisie` (character/optional, 61 Zeilen) — Auf dem windgeschützten Backbord-Laufgang steht ein Mädchen in öligem Overall auf einem umgedrehten Eimer, den Arm bis zum Ellbogen in einer tickenden Schottla…
 - Tag 1 11:20 · `row_b4` (character/optional, 34 Zeilen) — Auf der Veranda von Bungalow 4 lötet Maisie an den Eingeweiden eines Projektors, Fiona sitzt mit Kerze und Sonnenschirm im tiefen Schatten, und Leona sitzt so …
@@ -112,7 +112,8 @@ Maisie ist neunzehn, Table Tech auf dem Auxiliary-Track und die Tochter von Dere
 - Tag 15–22 21:00 · `mf_toaster_gift` (side/optional, 9 Zeilen) — Maisie übergibt Fiona den fertigen Toaster. Er funkt, Rowan hält die Feuerdecke, und Fiona schenkt Maisie dafür feuerfeste Ärmelschoner.
 - Tag 18–23 19:30 · `fiona_porch_supper` (side/optional, 6 Zeilen) — Auf Fionas Route lädt sie Rowan zum Abendessen auf die Veranda von Bungalow 4 ein; Maisie ist „the staff“, mit Geschirrtuch über dem Arm und Mamas Eintopf. Ein…
 - Tag 20 14:00 · `cup_f8_a` (main/optional, 3 Zeilen) — Türen um 14:00, Rowan wartet im Tunnel, wo der Lärm am schlimmsten ist; Viertelfinale auf der Arena-Bühne (Duell = Spiel 1, Spiel 2 erzählt). Zuschauer wählen …
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_lunch_tables`, `or_tour_commons_talks`, `sf_lesson`, `sf_friends`, `cup_f8_c`
+- Tag ? · `lunch_4` (spine/optional, 4 Zeilen)
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_lunch_tables`, `or_tour_commons_talks`, `bf_3`, `bf_4`, `bf_5`, `sf_lesson`, `sf_friends`, `cup_f8_c`, `lunch_5`
 
 ### Kennenlernen (`met_maisie`)
 
@@ -233,7 +234,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("maisie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (61):
+- Quellen (62):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
   - +1 `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) „Fair question, fairly asked“ [wenn nicht met_maisie › Option „"Are you allowed to take the ship apart?"“]
@@ -266,6 +267,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - -1 `mf_toaster_gift` (Tag 15–22, „Die Übergabe des Toasters“) „Blew on a spark“ [Option „Blow the spark out.“]
   - +1 `fiona_porch_supper` (Tag 18–23, „Abendessen auf der Veranda“) „Sat the staff down“ [Option „Pull out the third chair for Maisie.“]
   - +1 `fiona_porch_supper` (Tag 18–23, „Abendessen auf der Veranda“) „Praised the carrying“ [Option „"The stew's excellent, Maisie."“]
+  - +1 `lunch_4` (Tag ?) „Chose her ledger“ [über lunch_4 › Option „[[fiona|Fiona]] has the parasol furled across the Bungal…]
   - +1 Freetime maisie „Held the lamp“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Need a hand?"“]
   - -1 Freetime maisie „Told her she can't“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What are you building?"“ › Option …]
   - +1 Freetime maisie „Believed in the hologram“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What are you building?"“ › Option …]
@@ -355,6 +357,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 ### Flags rund um Maisie Voltage (gesetzt → gelesen)
 
 - `chal_maisie_no` ← `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) → nirgends gelesen
+- `lt4_ledger_maisie` ← `lunch_4` (Tag ?) → nirgends gelesen
 - `maisie_bench_held` ← Freetime maisie → Freetime maisie
 - `maisie_ferry_holo` ← `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), Freetime maisie
 - `maisie_ferry_met` ← `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Logik in 42-truth-or-dare.js

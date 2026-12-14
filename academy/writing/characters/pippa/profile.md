@@ -105,7 +105,7 @@ Pippa ist die selbsternannte Fotografin des Jahrgangs („Nobody asked me to be;
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · CM · rare R203 · Deck „Slimy Infestation (Slimes)“ · romanceable
 
-### Auftritte in erzählten Szenen (31)
+### Auftritte in erzählten Szenen (35)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 15 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_watch` (spine/optional, 3 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
@@ -126,7 +126,9 @@ Pippa ist die selbsternannte Fotografin des Jahrgangs („Nobody asked me to be;
 - Tag 23–25 14:00 · `pippa_meter_room` (side/optional, 36 Zeilen) — Pippa hat beobachtet, wie Mr. Grieve (Silas) montags hinter der Mess in den Heizraum geht. Mit Rowan findet sie durch die Tunnel den alten Zählerraum und richt…
 - Tag 24 22:00 · `umb_star_fig` (main/optional, 6 Zeilen) — Mittwochnacht öffnet der Astronomieklub die Kuppel. Pippa belichtet eine Platte vierzig Minuten über dem Nordkamm, Georgie zählt Sterne, Noor korrigiert, Dmitr…
 - Tag 25 11:00 · `umb_plate` (main/skippable, 10 Zeilen) — Am Tag nach der Sternennacht zeigt Pippa ihren entwickelten Abzug: Sternspuren wie Rillen einer Schallplatte über dem Nordkamm und im schwarzen Block des Hause…
-- Kurzauftritte (1–2 Zeilen): `pl_r2_watch`, `pippa_lenscap`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `rl_teammates`, `bf_dance`, `nm_band`, `mn_film`, `umb_field`, `cup_r2`, `cup_f8_b`, `lilia_recruit`
+- Tag ? · `lunch_4` (spine/optional, 5 Zeilen)
+- Tag ? · `lunch_5` (spine/optional, 5 Zeilen)
+- Kurzauftritte (1–2 Zeilen): `pl_r2_watch`, `pippa_lenscap`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `rl_teammates`, `pick_5`, `end_5`, `bf_dance`, `nm_band`, `mn_film`, `umb_field`, `cup_r2`, `cup_f8_b`, `lilia_recruit`
 
 ### Kennenlernen (`met_pippa`)
 
@@ -266,7 +268,7 @@ PLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("pippa", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (112):
+- Quellen (116):
   - +1 `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) „Asked about her deck“ [Option „"I've been wondering what a photographer plays. What's yours?"“]
   - +2 `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) „Knew her deck“
   - +1 `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) „Asked what she saw“ [wenn nicht isle_pippa_done › Option „"What did we look like?"“]
@@ -337,7 +339,7 @@ PLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry 
   - +1 `pippa_meter_room` (Tag 23–25, „Der alte Zählerraum“) „Said the room suits me“ [wenn !f(s) › Option „"It suits you."“]
   - +1 `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) „Kept still beside her camera“ [über umb_star_fig › wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})[k] …]
   - +1 `umb_plate` (Tag 25, „Pippas Abzug mit dem Fensterstrich“) „Bought a print“ [Option „"Can I have a print?"“ › wenn !umb_plate_print && !s.vars.umb_plate_q2 …]
-  - … und 42 weitere
+  - … und 46 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -415,7 +417,7 @@ PLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry 
 - `tod_dared_pippa` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - `tod_kissed_pippa` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Freetime pippa, Logik in 42-truth-or-dare.js
 - `tod_named_pippa` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Freetime pippa, Logik in 42-truth-or-dare.js
-- `tod_pippa_golden_hour` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `date_pippa` (Tag 5, „Das Date mit Pippa“), Freetime pippa, Logik in 42-truth-or-dare.js
+- `tod_pippa_golden_hour` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `bf_4` (Tag 4, „Frühstück, Donnerstag (nach Truth or Dare)“), `date_pippa` (Tag 5, „Das Date mit Pippa“), Freetime pippa, +1
 - `tod_pippa_known` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - `tod_pippa_photo` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“), `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Freetime pippa, +2
 - `umb_pippa_lied` ← `umb_plate` (Tag 25, „Pippas Abzug mit dem Fensterstrich“) → `umb_plate` (Tag 25, „Pippas Abzug mit dem Fensterstrich“)

@@ -63,6 +63,6 @@ Förmlich, still, elitär; Wärme nur in der Pünktlichkeit.
 **Figuren (Anzahl Redezeilen):** jessica (6)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `jessica_card_got` → Logik in 46-isle-challenge.js
+- `jessica_card_got` → `bf_4` (Tag 4, „Frühstück, Donnerstag (nach Truth or Dare)“), Logik in 46-isle-challenge.js
 - `jessica_tea_done` → Logik in 46-isle-challenge.js
 <!-- GEN:END -->

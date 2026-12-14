@@ -92,7 +92,7 @@ Kennenlernen ist **nicht sicher** (`met_cas` prüfen; die Fähre ist optional). 
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CM · rare R103 · Deck „Regatta (Race Boats)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (21)
+### Auftritte in erzählten Szenen (22)
 
 - Tag 1 08:00 · `meet_cas` (character/optional, 82 Zeilen) — Am Flaggenstock kommentiert Cas Abernathy das Achterdeck in ein Mikrofon, das an nichts angeschlossen ist – gerade Ashtons Rosenzeilen an Jessica –, nimmt Rowa…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 3 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -100,6 +100,7 @@ Kennenlernen ist **nicht sicher** (`met_cas` prüfen; die Fähre ist optional). 
 - Tag 1 14:40 · `pl_r2_watch` (spine/optional, 4 Zeilen) — Zuschau- und Danach-Szenen für alle Tische der Runde 2.
 - Tag 12 20:25 · `ff_talks` (character/optional, 6 Zeilen) — An der Cove kann Rowan sieben Figuren ansprechen: Freya (vor dem Trinken oder schon laut), Trixie am leuchtenden Wasser, Hedda mit dem Wasserkrug, die Rettungs…
 - Tag 21 11:15 · `marit_matinee` (side/mandatory, 5 Zeilen) — Sonntagsvorstellung von „The Second Storm Cloud“ vor sieben Zuschauern. Marit überspielt Rowans zitternde Hände; er kann ihr die Jacke geben, sie gewinnen lass…
+- Tag ? · `lunch_3` (spine/optional, 3 Zeilen)
 - Kurzauftritte (1–2 Zeilen): `meet_ashton`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `date_marit`, `date_marit_dune`, `bf_crowd`, `bf_song`, `bf_dance`, `nm_far_end`, `marit_open_rehearsal`, `ff_swim`, `marit_rehearsal`, `cup_r1`, `cup_watch`, `lilia_gossip`
 
 ### Kennenlernen (`met_cas`)
@@ -199,7 +200,7 @@ After the first collapse the administration wants calm voices, and his is the ca
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("cas", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (61):
+- Quellen (62):
   - +2 `meet_cas` (Tag 1, „Cas kommentiert das Heck“) „Joined the broadcast“ [wenn nicht met_cas › Option „"Who's winning?"“]
   - +1 `meet_cas` (Tag 1, „Cas kommentiert das Heck“) „Asked the obvious thing“ [wenn nicht met_cas › Option „"Is that microphone plugged into anything?"“]
   - +2 `meet_cas` (Tag 1, „Cas kommentiert das Heck“) „Gave him the real story“ [wenn nicht met_cas › Option „"One season in the city, last spring. It ended by …]
@@ -223,6 +224,7 @@ After the first collapse the administration wants calm voices, and his is the ca
   - +1 `meet_cas` (Tag 1, „Cas kommentiert das Heck“) „Let him call it“ [über isle_cas › wenn nicht isle_cas_done › wenn CHAL_PRE(s) && !!s.flags["met_"…]
   - +1 `ff_talks` (Tag 12, „Gespräche an der Cove“) „Co-commentated with good timing“ [wenn nicht !!ff_t_cas › Option „Co-commentate with him.“]
   - -1 `ff_talks` (Tag 12, „Gespräche an der Cove“) „Asked if he ever switches off“ [wenn nicht !!ff_t_cas › Option „"Do you ever switch off?"“]
+  - +1 `lunch_3` (Tag ?) „Liked the quiet half“ [über lunch_3 › Option „The Rare Hall bench along the wall, where a chef's banda…]
   - +1 Freetime cas „Listened to the replay he had booked“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
   - -2 Freetime cas „Did an impression of his voice“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime cas „Asked about his roommate“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]

@@ -95,11 +95,13 @@ Kennenlernen ist **nicht sicher** (`met_rafa` prüfen). Affection bis Tag 26 hö
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CM · rare R103 · Deck „Secret Recipe (Spices)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (10)
+### Auftritte in erzählten Szenen (12)
 
 - Tag 1 08:00 · `meet_rafa` (character/optional, 80 Zeilen) — Neben dem Gepäckkäfig steht Rafa Okonjo vor der Kombüsentür und schenkt aus dem größten Kessel des Schiffs Ingwer-Zitronen-Honig mit Pfeffer aus – aber nur an …
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 3 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 18:00 · `supper_call` (spine/mandatory, 6 Zeilen) — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, …
+- Tag ? · `lunch_3` (spine/optional, 3 Zeilen)
+- Tag ? · `lunch_5` (spine/optional, 4 Zeilen)
 - Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `bf_figures`, `bf_dance`, `bf_shell`
 
 ### Kennenlernen (`met_rafa`)
@@ -198,7 +200,7 @@ Why the Auxiliary. The bargain was one year at the Academy; nobody said which ma
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("rafa", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (64):
+- Quellen (65):
   - +1 `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) „Brought the plates scraped“ [Option „Scrape the next stack and carry it over.“]
   - +2 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Said what was wrong“ [wenn nicht met_rafa › Option „"A cocoa. Some time before midnight."“]
   - +1 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Asked, then took the mug“ [wenn nicht met_rafa › Option „"Is this official? You don't look like crew."“]
@@ -222,6 +224,7 @@ Why the Auxiliary. The bargain was one year at the Academy; nobody said which ma
   - +1 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Chopped for his game“ [über isle_rafa › wenn nicht isle_rafa_done › wenn CHAL_PRE(s) && !!s.flags["met…]
   - +1 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Played clean“ [über isle_rafa › wenn nicht isle_rafa_done › wenn CHAL_PRE(s) && !!s.flags["met…]
   - +1 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Ate afterwards“ [über isle_rafa › wenn nicht isle_rafa_done › wenn CHAL_PRE(s) && !!s.flags["met…]
+  - +1 `lunch_3` (Tag ?) „Let him feed him“ [über lunch_3 › Option „The Rare Hall bench along the wall, where a chef's banda…]
   - -2 Freetime rafa „Said it's just cooking“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +2 Freetime rafa „Helped with the peppers“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime rafa „Asked why he cooks here“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
@@ -301,6 +304,7 @@ Why the Auxiliary. The bargain was one year at the Academy; nobody said which ma
 
 - `chal_rafa_no` ← `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) → nirgends gelesen
 - `fd_rev_rafa` ← System 96-market.js → nirgends gelesen
+- `lt3_rafa_plate` ← `lunch_3` (Tag ?) → nirgends gelesen
 - `rafa_chopped_together` ← `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) → `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“), Freetime rafa
 - `rafa_fed_rowan` ← `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), Freetime rafa
 - `rafa_knows_table` ← `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) → `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“)

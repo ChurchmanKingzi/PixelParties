@@ -4061,7 +4061,7 @@
      "dur": 20,
      "place": "quad",
      "title": "First bell: timetables out, up the steps",
-     "gm": "The clock-tower bell at twenty to nine. The whole first year crosses the Quad with yesterday's timetable in hand, looking for doors; upper-years go past without looking at theirs. Wednesday for Rowan: Lore & History in the Lecture Hall now, Table Practicum in the Trial Domes at half past eleven. One short answer of finding the way with whoever walks beside him (from the Commons: Nathan and Baylee), ending at the hall door. Staying away is possible, and it is counted. @clock 10–15.",
+     "gm": "The clock-tower bell at twenty to nine. The whole first year crosses the Quad with yesterday's timetable in hand, looking for doors; upper-years go past without looking at theirs. Wednesday for Rowan: Lore & History in the Lecture Hall now, Table Practicum in the Trial Domes at half past twelve (after lunch in the Mess). One short answer of finding the way with whoever walks beside him (from the Commons: Nathan and Baylee), ending at the hall door. Staying away is possible, and it is counted. @clock 10–15.",
      "ev": "classes_begin"
     },
     {
@@ -4075,7 +4075,7 @@
     },
     {
      "id": "cb_pract",
-     "at": "11:30",
+     "at": "12:30",
      "dur": 90,
      "place": "trial_dome",
      "title": "First Table Practicum at the Trial Domes (Coach Rox)",

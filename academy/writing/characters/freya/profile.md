@@ -96,7 +96,7 @@ Freya ist zwanzig, kommt aus Frostmark hoch im Norden und hat ihr Leben so einge
 
 **Stammdaten (Bibel):** 20 J. · **weiblich (she/her)** · CP · commons B2 · Deck „Glacier (Mischief Militia: freeze)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (34)
+### Auftritte in erzählten Szenen (37)
 
 - Tag 1 08:00 · `meet_freya` (character/optional, 52 Zeilen) — Auf der Steuerbordseite liegt eine große Blonde mit Taschenbuch über dem Gesicht auf einer Bank im Schatten; Rowan setzt sich ans Ende, und Freya Nordlicht tax…
 - Tag 1 11:00 · `row_b2` (character/optional, 23 Zeilen) — Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Prote…
@@ -106,6 +106,7 @@ Freya ist zwanzig, kommt aus Frostmark hoch im Norden und hat ihr Leben so einge
 - Tag 2–26 22:00 · `freya_evening` (side/optional, 156 Zeilen) — Ab Tag 2 kann Rowan Freya jeden Abend ab 22:00 auf der Veranda bzw. den Hinterstufen von Bungalow 2 besuchen (ein Besuch pro Abend; am Truth-or-Dare-Abend, Tag…
 - Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 81 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
+- Tag 4 07:10 · `bf_4` (frame/mandatory, 3 Zeilen) — Der Morgen nach Fionas Feuer: Wer dabei war, ist leise; wer nicht dabei war (Nathan, Trixie), bohrt, und alle Anwesenden antworten mit Regel eins. Mama bringt …
 - Tag 4–26 22:00 · `freya_step_back` (side/optional, 10 Zeilen) — Hat Rowan einer Partnerin für den Mixer zugesagt, empfängt Freya ihn beim nächsten Abendbesuch auf der Stufe und sagt ihm einmal, nüchtern, wie es jetzt ist: S…
 - Tag 5 19:50 · `bf_song` (spine/skippable, 3 Zeilen) — Jemand stimmt ein Lied an, dessen Text niemand kennt, und ab der zweiten Strophe dirigiert Freya die ganze Bucht mit einer Flasche. Cas kommentiert Marshmallow…
 - Tag 5 20:05 · `bf_dance` (spine/skippable, 15 Zeilen) — Nach dem Singen tragen Rafa und Baylee ein Bankett auf ausgehängten Bungalowtüren heran, Ed spielt seine drei Akkorde, Jessica holt ihre Geige, Tobias erkennt …
@@ -120,7 +121,8 @@ Freya ist zwanzig, kommt aus Frostmark hoch im Norden und hat ihr Leben so einge
 - Tag 12 22:50 · `ff_late` (side/skippable, 20 Zeilen) — Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich…
 - Tag 13 06:30 · `ff_dawn` (side/optional, 17 Zeilen) — Freya kommt klar und nüchtern aus dem Meer und fragt Rowan, was sie letzte Nacht gesagt hat. Er sagt die Wahrheit über den Vater und den Stuhl und bleibt, scho…
 - Tag 13–105 22:00 · `ff_porch_cold` (side/branch, 5 Zeilen) — Nach dem Fehlschlag an der Tür spielt jeder Abendbesuch auf Freyas Veranda zuerst diese Szene: Freya legt das Buch weg und lässt Rowan sagen, was er zu sagen h…
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `supper_call`, `day2_morning`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `rl_auction`, `or_tour_commons_talks`, `bf_crowd`, `bf_embers`, `ff_procession`, `ff_lecture`
+- Tag ? · `lunch_4` (spine/optional, 6 Zeilen)
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `supper_call`, `day2_morning`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `rl_auction`, `or_tour_commons_talks`, `bf_5`, `bf_crowd`, `bf_embers`, `ff_procession`, `ff_lecture`
 
 ### Kennenlernen (`met_freya`)
 
@@ -272,7 +274,7 @@ Under the noise she is clever, a Mischief Militia player with a real sense of te
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("freya", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (110):
+- Quellen (112):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn $placement_r2 === id › Sieg]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn $placement_r2 === id › Niederlage]
   - +1 `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“) „Checked she was alive“ [wenn nicht met_freya › Option „"Checking you're alive, mostly."“]
@@ -343,7 +345,7 @@ Under the noise she is clever, a Mischief Militia player with a real sense of te
   - -2 `ff_lecture` (Tag 12, „Freya eine Predigt halten“) „Lectured her about drinking at her own party“
   - +1 `ff_swim` (Tag 12, „Nachtschwimmen im Leuchten“) „Knew her voice in the dark“ [wenn s.vars.ff_voice === "freya" › wenn !!ff_swim_guess_right]
   - +1 `ff_swim` (Tag 12, „Nachtschwimmen im Leuchten“) „Shared the quiet in the water“ [wenn s.vars.ff_voice === "freya" › Option „Say nothing. Float beside her a whil…]
-  - … und 40 weitere
+  - … und 42 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

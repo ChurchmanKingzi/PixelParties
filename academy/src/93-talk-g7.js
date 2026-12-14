@@ -587,7 +587,7 @@ scene("talk_hana_day2", {
     { text: "Ms. Kirishima's office: a desk, a kettle, attendance sheets squared to the millimeter, and a printout of this morning's board with one line underlined in red." },
     { say: "hana", text: "\"Mr. Vance. The board put your name up at seven forty-five. I registered it yesterday at the table; it is now a matter of record.\"" },
     LEARN("hana_1"),
-    { say: "hana", text: "\"Classes begin tomorrow. Lore and History at nine, Table Practicum at half past eleven. Rules and Judging is mine, on Thursday at midday. Bring the full Comprehensive Rules.\"" },
+    { say: "hana", text: "\"Classes begin tomorrow. Lore and History at nine, Table Practicum at half past twelve. Rules and Judging is mine, on Thursday at midday. Bring the full Comprehensive Rules.\"" },
     { choice: [
       { text: "\"Could I ask about judging?\"", when: NF("talk_hana_circle"), steps: [ME("\"Could I ask about judging?\""),
         { text: "Something in her face eases by one degree. It is clearly the question she prefers." },
@@ -766,7 +766,7 @@ scene("talk_rox_day2", {
     { when: F("talk_rox_promise"), flag: "talk_rox_came" },
     { when: NF("talk_rox_promise"), say: "rox", text: "\"Rookie. First day of ranked, and you're in my gym instead of at the board. Good instinct.\"" },
     { say: "rox", text: (s) => s.minutes < 540 ? "\"Orientation's at nine. Dr. Vicar will talk forty minutes and I'll talk forty seconds, and you'll remember mine. Go stretch.\"" : "\"Shouldn't you be at Orientation? It runs till about three. Not my whistle, not my problem. Stretch while you're here.\"" },
-    { say: "rox", text: "\"Practicum's mine, from tomorrow: half past eleven, Trial Domes. Table manners. You'll shuffle in front of me until I can't hear it.\"" },
+    { say: "rox", text: "\"Practicum's mine, from tomorrow: half past twelve, Trial Domes. Table manners. You'll shuffle in front of me until I can't hear it.\"" },
     ...ENDR("rox", "talk_rox_day2", ["\"Rookie. Legs.\""])
   ]
 });
@@ -778,7 +778,7 @@ scene("talk_rox_day2@great_arena", {
     ...HEAD("rox", "talk_rox_day2@great_arena", MEET.rox),
     { text: "The Great Arena is nearly empty: a handful of Battle Team players on the stage and Coach Delgado at its edge with a stopwatch." },
     { say: "rox", text: "\"Stands are open, rookie, stage isn't. First day of ranked and half your year challenged the person right above them. Smart. The other half challenged somebody they don't like. Less smart. More fun.\"" },
-    { say: "rox", text: "\"Tomorrow, half past eleven, Trial Domes. Practicum. Don't be late, and don't be early either. Early people stand around.\"" },
+    { say: "rox", text: "\"Tomorrow, half past twelve, Trial Domes. Practicum. Don't be late, and don't be early either. Early people stand around.\"" },
     { choice: [
       { text: "\"Can I come up on the stage for a closer look?\"", steps: [ME("\"Can I come up on the stage for a closer look?\""),
         { say: "rox", text: "\"Stands, rookie.\" She points with the stopwatch, not unkindly. \"The stage is for people who've been invited onto it. Climb, and one day you will be.\"" },
@@ -798,7 +798,7 @@ scene("talk_rox_classes", {
     ...HEAD("rox", "talk_rox_classes", MEET.rox),
     { when: ON(/^campus_west__1$/), jump: "dome" },
     { when: ON(/^campus_west__0$/), jump: "arena" },
-    { say: "rox", text: (s) => s.day === 3 ? "\"Practicum at eleven-thirty, Trial Domes. Table manners. You'll shuffle in front of me until I can't hear it.\"" : "\"Practicum again at eleven-thirty. Wednesday you shuffled like a man defusing a bomb. Today, shuffle like you own the bomb.\"" },
+    { say: "rox", text: (s) => s.day === 3 ? "\"Practicum at twelve-thirty, Trial Domes. Table manners. You'll shuffle in front of me until I can't hear it.\"" : "\"Practicum again at twelve-thirty. Wednesday you shuffled like a man defusing a bomb. Today, shuffle like you own the bomb.\"" },
     { jump: "done" },
     { label: "arena" },
     { say: "rox", text: "\"Friday practice. Watch the reserves' hands, rookie. The cards lie. The hands don't.\"" },

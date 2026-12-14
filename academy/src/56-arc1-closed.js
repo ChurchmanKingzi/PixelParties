@@ -718,21 +718,21 @@ scene("umb_pawn", {
 W.events.push(
   // S04 Lore & History, Tag 3
   { id: "umb_lore_bell", scene: "umb_lore_bell", day: 3, from: "08:40", to: "09:00",
-    when: (s) => !IN_HALL(s) && !s.flags.umb_lore_skip && !(s.scenesDone || {}).umb_rollcall },
+    when: (s) => !(STORY.weekday && STORY.weekday.plan(s)) && !IN_HALL(s) && !s.flags.umb_lore_skip && !(s.scenesDone || {}).umb_rollcall },
   { id: "umb_lore_late", scene: "umb_lore_late", day: 3, from: "09:00", to: "10:00",
-    when: (s) => !IN_HALL(s) && !s.flags.umb_lore_skip && !(s.scenesDone || {}).umb_rollcall },
+    when: (s) => !(STORY.weekday && STORY.weekday.plan(s)) && !IN_HALL(s) && !s.flags.umb_lore_skip && !(s.scenesDone || {}).umb_rollcall },
   // S05 der Rundgang der Kanzlerin (einmal wiederholbar, an einem späteren Tag)
   { id: "umb_vicar_walk", scene: "umb_vicar_walk", at: "quad", from: "07:00", to: "07:40", when: (s) => WEEKDAY(s) && !s.flags.umb_vw1 },
   { id: "umb_vicar_walk2", scene: "umb_vicar_walk2", at: "quad", from: "07:00", to: "07:40",
     when: (s) => WEEKDAY(s) && !!s.flags.umb_vw1 && !s.flags.umb_vw2 && s.day > ((s.vars || {}).umb_vw_day || 0) },
   // S09 Card Design Basics, Tag 5
   { id: "umb_design_bell", scene: "umb_design_bell", day: 5, from: "08:40", to: "09:00",
-    when: (s) => s.location !== "design_lab" && !s.flags.umb_design_skip && !(s.scenesDone || {}).umb_design_class },
+    when: (s) => !(STORY.weekday && STORY.weekday.plan(s)) && s.location !== "design_lab" && !s.flags.umb_design_skip && !(s.scenesDone || {}).umb_design_class },
   { id: "umb_design_late", scene: "umb_design_late", day: 5, from: "09:00", to: "10:00",
-    when: (s) => s.location !== "design_lab" && !s.flags.umb_design_skip && !(s.scenesDone || {}).umb_design_class },
+    when: (s) => !(STORY.weekday && STORY.weekday.plan(s)) && s.location !== "design_lab" && !s.flags.umb_design_skip && !(s.scenesDone || {}).umb_design_class },
   // in den Lab gegangen, ohne die Glocke (schon dort, als sie läutete)
   { id: "umb_design_in", scene: "umb_design_class", day: 5, at: "design_lab", from: "08:40", to: "10:00",
-    when: (s) => !s.flags.umb_design_skip && !(s.scenesDone || {}).umb_design_class }
+    when: (s) => !(STORY.weekday && STORY.weekday.plan(s)) && !s.flags.umb_design_skip && !(s.scenesDone || {}).umb_design_class }
 );
 
 // ═════════════════════ FIGUREN ═════════════════════

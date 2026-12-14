@@ -84,6 +84,7 @@ Ruhiger, sinnlicher Einstieg in zweiter Person mit leiser Selbstironie, dann bri
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `met_nathan` → `or_season_pull` (Tag 2, „Nathan holt Rowan zur Saisoneröffnung“), `or_season` (Tag 2, „Santángel eröffnet Season 1“), Freetime lucas, Freetime keoni, Logik in 58-arc1-inside.js, Logik in 94-town-b.js
+- `met_baylee` → `pick_3` (Tag 3, „Nathan holt ab (Tag 3)“), `pick_4` (Tag 4, „Nathan holt ab (Tag 4)“), `pick_5` (Tag 5, „Abholen am Date-Tag (Tag 5)“), `end_3` (Tag 3, „Ende des Unterrichts, Tag 3 (Trial Domes)“), `end_4` (Tag 4, „Ende des Unterrichts, Tag 4 (Classroom 2B)“)
 - `flag_prologue_done` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), Logik in 00-world.js
 - $aff_nathan → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `follow_nathan` → `deck_rail` (Tag 1, „An der Bugreling“), `deck_collars` (Tag 1, „Kragen zählen auf dem Vordeck“), `deck_lighthouse` (Tag 1, „Der Leuchtturm am Südkliff“), `deck_seasick` (Tag 1, „Seekrankheit spielen“), `lounge_plate` (Tag 1, „Die Messingplakette am Kartentisch“), `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“), +50

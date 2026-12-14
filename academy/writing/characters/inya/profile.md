@@ -124,7 +124,7 @@ Auf der Tafel: Tag 21–25 verliert sie im Ladder-Lauf täglich eine Zeile an je
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · CP · commons B3 · Deck „Hop & Pop (bunnies)“ · romanceable
 
-### Auftritte in erzählten Szenen (61)
+### Auftritte in erzählten Szenen (70)
 
 - Tag 1 09:30 · `inya_finds_rowan` (spine/skippable, 13 Zeilen) — Um halb zehn hat Inya alle anderen gefragt und von allen „after docking“ gehört; sie marschiert zu Rowan, wo immer er an Bord ist, und verlangt, dass er sich s…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 15 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -144,8 +144,10 @@ Auf der Tafel: Tag 21–25 verliert sie im Ladder-Lauf täglich eine Zeile an je
 - Tag 2 15:00 · `bt_practice` (spine/skippable, 4 Zeilen) — In der Great Arena stellt Gani über die Lautsprecher das Battle Team vor, jedes Mitglied mit Deck und Hologramm. Lilia Mann ist nur ein leerer Scheinwerfer mit…
 - Tag 2 15:50 · `rl_start` (spine/mandatory, 18 Zeilen) — Um 15:50 holt Inya Rowan ab, von den Terraces, vom Campus oder aus der Stadt, denn sie will die Rallye gewinnen. Auf dem Market Square erklären Bürgermeister P…
 - Tag 2 · `rl_teammates` (spine/optional, 11 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
+- Tag 3 12:30 · `cp150_d3` (spine/mandatory, 3 Zeilen) — Erste Table-Practicum-Stunde in den Trial Domes. Coach Delgado setzt alle an die Tische („Sit.“), sagt, was die Stunde ist, und lässt paaren. Die Fähren-Partie…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 74 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Tag 4–5 12:00 · `mixer_ask` (side/branch, 9 Zeilen) — Die Kandidatin aus Truth or Dare sucht Rowan selbst auf und fragt ihn, ob er mit ihr zum Bonfire Mixer am Freitag geht. Sagt er ja, ist die Route für Akt 1 fes…
+- Tag 5 07:10 · `bf_5` (frame/mandatory, 4 Zeilen) — Freitag, Ende der ersten Woche: Mama lässt jeden „one good thing“ sagen, verteilt Papierservietten für Chucks Kurs und kündigt Holz um sechs und Feuer um Viert…
 - Tag 5 10:00 · `date_inya` (side/branch, 35 Zeilen) — Inya holt Rowan ab, sobald die Freizeit beginnt, mit einer gerankten Liste für den ganzen Freitag: Tanzautomat in Coin-Op Cove, Möhren auf der Hafenmauer, Deck…
 - Tag 5 20:05 · `bf_dance` (spine/skippable, 3 Zeilen) — Nach dem Singen tragen Rafa und Baylee ein Bankett auf ausgehängten Bungalowtüren heran, Ed spielt seine drei Akkorde, Jessica holt ihre Geige, Tobias erkennt …
 - Tag 5 20:15 · `bf_duels` (spine/skippable, 4 Zeilen) — Teobalt läutet die Feuerschein-Duelle ein: keine Hologramme, keine Uhr, keine Rangliste, „Winner stays“. Inya hält die große Planke sechs Spiele lang, bis Gide…
@@ -172,7 +174,10 @@ Auf der Tafel: Tag 21–25 verliert sie im Ladder-Lauf täglich eine Zeile an je
 - Tag 20 15:30 · `cup_f8_b` (main/optional, 4 Zeilen) — Halbfinale (1–1, das Duell entscheidet). In der Pause der leere Stuhl mit „L. MANN“; Inya setzt sich nach ihrem Halbfinale neben Rowan, wenn er sie an der Tür …
 - Tag 21–26 19:45 · `inya_just_bell` (side/optional, 18 Zeilen) — Nach einem echten Spiel gegen sie nach der Liste und frühestens am Tag nach der Bucht holt Inya Rowan an ihr kleines Feuer in der Bonfire Pit. Sie gibt zu, das…
 - Tag 23–25 12:00 · `inya_gid_lunch` (side/optional, 10 Zeilen) — Mittag in der Mensa. Gideon setzt sich dazu und spricht über Inyas Hand am Bleistift und eine Organisatorin auf dem Festland mit denselben Händen. Wer ihn dana…
-- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_watch`, `pl_r3_watch`, `table_settle`, `day2_morning`, `day2_walk`, `or_tour`, `or_umbra`, `or_lunch_tables`, `bt_fetch`, `rl_auction`, `or_tour_commons_talks`, `bf_round`, `nm_band`, `umb_storm`
+- Tag ? · `lunch_3` (spine/optional, 6 Zeilen)
+- Tag ? · `lunch_4` (spine/optional, 6 Zeilen)
+- Tag ? · `lunch_5` (spine/optional, 10 Zeilen)
+- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_watch`, `pl_r3_watch`, `table_settle`, `day2_morning`, `day2_walk`, `or_tour`, `or_umbra`, `or_lunch_tables`, `bt_fetch`, `rl_auction`, `or_tour_commons_talks`, `bf_3`, `bf_4`, `pick_5`, `end_5`, `bf_round`, `nm_band`, `umb_storm`
 
 ### Kennenlernen (`met_inya`)
 
@@ -209,7 +214,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `inya_x_watched_replays` [history] She has watched Best_Tarleinn's replays online. — *möglich*: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Best_Tarleinn."“]
 - `inya_1` [trait] She asked to be housed in the Commons even though her entrance rank would have put her higher. — *möglich*: `inya_just_bell` (Tag 21–26, „Just Bell: Inya an der Feuerstelle“); Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You're sharing with Rana?"“]
 - `inya_2` [trait] She has kept rabbits since she was five and can list every breed by ear length. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); *möglich*: `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn !(chat_inya_1 && chat_inya_2 && chat_inya_3 && chat_inya_x && (deck_known_…]; `inya_rolls` (Tag 1, „Zimtschnecken mit Inya“) [Option „"How do you tell one breed from another, anyway? Is it the ears?"“]; Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465]
-- `inya_3` [trait] She keeps a tally of every loss in the back of a notebook, with one line on what she should have done. — *möglich*: `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn !(chat_inya_1 && chat_inya_2 && chat_inya_3 && chat_inya_x && (deck_known_…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn nicht !(s.duels["ferry_inya"]==="won")]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn nicht isle_inya_done › wenn ferry_inya_lost]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn nicht isle_inya_done]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › wenn !tod_inya_over && !tod_kissed_inya && !tod_named_inya ›…]; +4
+- `inya_3` [trait] She keeps a tally of every loss in the back of a notebook, with one line on what she should have done. — *möglich*: `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn !(chat_inya_1 && chat_inya_2 && chat_inya_3 && chat_inya_x && (deck_known_…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn nicht !(s.duels["ferry_inya"]==="won")]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn nicht isle_inya_done › wenn ferry_inya_lost]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn nicht isle_inya_done]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › wenn !tod_inya_over && !tod_kissed_inya && !tod_named_inya ›…]; +5
 - `inya_4` [trait] She cannot sleep without noise and leaves a tiny radio on low all night. — *möglich*: `inya_bday_cake` (Tag 18, „Inyas Geburtstagskuchen“); `q_inya_rules` (Tag 9–63, „Under the Bunk – Sechs Regeln“); Freetime inya [wenn nicht !!s.flags[SEEN(id, e)]]
 - `inya_5` [trait] She is afraid of deep water and has never told the pool crowd why she stays in the shallow end. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „"Go and put your hand in the sea. Out past the rocks…]; `mn_inya` (Tag 11, „Neben Inya im Kino“) [wenn AF(s, "inya") >= 5 › wenn nicht KNOWS(s, "inya_5")]
 - `inya_6` [trait] Her first rabbit was called Admiral Buttons; the bunny hairclip was bought the week he died. — *möglich*: `q_inya_hutch` (Tag 13–75, „Under the Bunk V – Commodore“) [Option „"Who's the Admiral?"“ › wenn !KNOWS(s, "inya_6") && !HOSTED(s)]
@@ -333,7 +338,7 @@ Arc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who m
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("inya", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (209):
+- Quellen (211):
   - +3 `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) „Wanted a real game“ [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › Option „"I…]
   - +2 `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) „Took the challenge“ [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › Option „"H…]
   - +2 `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) „Offered to speak for her“ [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › Option „"L…]
@@ -404,7 +409,7 @@ Arc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who m
   - +2 `mixer_ask` (Tag 4–5, „Einladung zum Bonfire Mixer“) „Said yes, no easy wins“ [über mixer_ask › wenn R.candidate(s) === id › Option „"It's a date. And I'm not…]
   - +1 `bf_duels` (Tag 5, „Duelle im Feuerschein“) „Backed me on the plank“ [Option „Put ten Smug Coins on Inya to hold the plank until the shell.“ › wenn (…]
   - +1 `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) „Told the truth about his start“ [Option „Tell them you learned the game on a cracked phone.“]
-  - … und 139 weitere
+  - … und 141 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -469,14 +474,14 @@ Arc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who m
 - `deck_skipped_inya` ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
 - `defended_inya_publicly` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) → `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
 - `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) → `table_payout` (Tag 1, „Tomi zahlt die Wetten aus“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), +5
-- `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) → `table_payout` (Tag 1, „Tomi zahlt die Wetten aus“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), +5
+- `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) → `table_payout` (Tag 1, „Tomi zahlt die Wetten aus“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), +6
 - `flag_inya_played` ← `inya_rematch` (Tag 1, „Bankspiel gegen Inya um Zimtschnecken“) → `inya_rematch` (Tag 1, „Bankspiel gegen Inya um Zimtschnecken“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
 - `inya_accepted_rowan` ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `inya_finds_rowan` (Tag 1, „Inya holt sich ihren Gegner“) → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
 - `inya_after_said` ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
 - `inya_asked_back` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) → `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
 - `inya_asked_first` ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
 - `inya_bday_cake` ← `inya_bday_cake` (Tag 18, „Inyas Geburtstagskuchen“) → `inya_bday_walk` (Tag 18, „Der letzte Abend als Inya Bell“), Logik in 55i-inya-pippa.js
-- `inya_cocoa_owed` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `mixer_ask` (Tag 4–5, „Einladung zum Bonfire Mixer“), `date_inya` (Tag 5, „Das Date mit Inya“), Freetime inya
+- `inya_cocoa_owed` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `mixer_ask` (Tag 4–5, „Einladung zum Bonfire Mixer“), `lunch_5` (Tag ?), `date_inya` (Tag 5, „Das Date mit Inya“), +1
 - `inya_deflected_door` ← Freetime inya → Freetime inya
 - `inya_engaged` ← `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“), +2 → Logik in 00-world.js
 - `inya_equal` ← `inya_just_bell` (Tag 21–26, „Just Bell: Inya an der Feuerstelle“) → `inya_gid_lunch` (Tag 23–25, „Gideon über Hände“), Logik in 55j-cup-week.js, Logik in 93-talk-g1.js

@@ -90,7 +90,7 @@ Branden ist zehn und drei Viertel, zweimal nationaler Champion der Zehn-und-jün
 
 **Stammdaten (Bibel):** 10 J. · **männlich (he/him)** · CP · spectral S8 · Deck „Hot Stuff (burn around Luna Pele: the Burning Inferno structure deck, exactly as it came out of the box)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (19)
+### Auftritte in erzählten Szenen (20)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 9 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_opponents` (spine/optional, 20 Zeilen) — Zwischen Runde 1 und 2 stehen die fertigen Spielerinnen und Spieler vor und in den Domes. Rowan spricht mit Rox, Rana, Tomi, Hedda, Inya, Ed und anderen; Natha…
@@ -105,6 +105,7 @@ Branden ist zehn und drei Viertel, zweimal nationaler Champion der Zehn-und-jün
 - Tag 10–90 16:15 · `q_branden_plan` (side/skippable, 43 Zeilen) — Am Streichtag sitzt Branden auf der Bank unter der Laterne vor der Rare Hall und kippt einen Socken aus: vier Küchenwecker (Henne eine Stunde, Tomate 45, Raket…
 - Tag 11–104 14:00 · `q_branden_game3` (side/skippable, 30 Zeilen) — Partie 3, bis Zug sechs. Branden passt auf: Zum ersten Mal sieht er die schnelle Niederlage kommen, Züge bevor sie da ist („Before, it just CAME.“), oder er hä…
 - Tag 12–128 17:15 · `q_branden_fire` (side/skippable, 11 Zeilen) — Am Freitagsfeuer der Commons röstet Branden Rowan einen Marshmallow (schwarz bis innen). Zwei Zweitsemester setzen sich dazu und fragen mit einem Nicken, wer d…
+- Tag ? · `lunch_4` (spine/optional, 4 Zeilen)
 - Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `or_hall`, `or_tour_stations`, `or_tour_rare_tower_talks`
 
 ### Kennenlernen (`met_branden`)
@@ -192,7 +193,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("branden", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (75):
+- Quellen (76):
   - +3 `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) „Timed his run“ [wenn nicht met_branden › Option „"All right. Rowan, timekeeper. I'll time you. …]
   - +1 `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) „Asked his age“ [wenn nicht met_branden › Option „"How old are you, exactly? I'm Rowan, and I'm …]
   - +1 `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) „Owned up to nineteen“ [wenn nicht met_branden › Option „"Nineteen."“]
@@ -244,6 +245,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +1 `q_branden_game3` (Tag 11–104, „Under Sixteen IV – Sechs, und er sieht es kommen“) „Said yes to the fire“ [Option „"I'll be there."“]
   - +3 `q_branden_fire` (Tag 12–128, „Under Sixteen V – Marshmallows, zuerst angesehen“) „Called me his training partner, at the fire“ [Option „"This is Branden. My training partner."“]
   - +2 `q_branden_fire` (Tag 12–128, „Under Sixteen V – Marshmallows, zuerst angesehen“) „Told them I'm a champion, so I didn't have to“ [Option „"National champion. Ten and under. Two years running."“]
+  - +1 `lunch_4` (Tag ?) „Carried the rematch note“ [über lunch_4 › Option „The far end, the Tower end, where the napkins are linen.…]
   - +1 Freetime branden „Timed the pebble“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „Time the n…]
   - +1 Freetime branden „Asked to see the play“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Burned he…]
   - -1 Freetime branden „Said it was luck“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Turn six?…]
@@ -262,8 +264,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +1 Freetime branden „Accepted the champion's marshmallow“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
   - -1 Freetime branden „Called me annoying“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
   - +1 Freetime branden „Played along“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
-  - +2 Freetime branden „Stayed and dug“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „Help him d…]
-  - … und 5 weitere
+  - … und 6 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -306,6 +307,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `chal_branden_no` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) → nirgends gelesen
 - `deck_skipped_branden` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) → `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“)
 - `flag_branden_game` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) → `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“)
+- `lt4_branden_message` ← `lunch_4` (Tag ?) → `lunch_5` (Tag ?)
 - `pl2_branden` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) → Logik in 47-placement-afternoon.js
 - `pl_branden_after` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) → `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“)
 - `pl_enc_branden` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) → `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)

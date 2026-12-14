@@ -51,8 +51,8 @@ const FRI = (s, a, b) => s.day >= 5 ? b : a;
 const askDue = (s) => !!R.candidate(s) && !s.flags.mixer_asked && !R.committed(s) && !R.none(s);
 
 W.events.push(
-  { id: "pp_mixer_ask", scene: "mixer_ask", day: 4, from: "12:00", to: "22:00", when: askDue },
-  { id: "pp_mixer_ask5", scene: "mixer_ask", day: 5, from: "07:00", to: "17:30", when: askDue }
+  { id: "pp_mixer_ask", scene: "mixer_ask", day: 4, from: "14:00", to: "22:00", when: askDue },
+  { id: "pp_mixer_ask5", scene: "mixer_ask", day: 5, from: "14:00", to: "17:30", when: askDue }
 );
 
 scene("mixer_ask", { steps: CANDS.map(id => ({ when: IS(id), scene: "mixer_ask_" + id })) });

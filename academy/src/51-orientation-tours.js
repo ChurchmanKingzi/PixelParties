@@ -867,7 +867,7 @@ scene("or_s_domes", { steps: [
       T("zeynep", `"Name, opponent, time. Twenty places either way on the ladder. I write it in, I stamp it out." A pause. "You asked before you needed to. Good."`), LEARN("zeynep_x_booking"), AFF("zeynep", 1, "Asked properly")] },
     { text: "Ask the professor what's down there.", steps: [ME(`"What's down there, sir?"`),
       T("helical", `"Projectors, cable, cooling, and a great deal of patience, mostly mine." A tired half-smile. "Magic lanterns with good manners. Thank you for asking instead of looking."`), LEARN("helical_2"), AFF("helical", 1, "Asked instead of looking")] } ] },
-  T("tavita", `"Table Practicum's in here from tomorrow. Some of you have it Wednesday at eleven-thirty. Check your sheet."`),
+  T("tavita", `"Table Practicum's in here from tomorrow. Some of you have it Wednesday at twelve-thirty. Check your sheet."`),
   T("freya", "[[freya|The tall girl with the pale braid]] has sat down on the witness bench and stretched out her legs. \"Comfortable,\" she says, like a verdict."),
   { time: 4 },
   T("tavita", `"Terraces. Then food. I can hear some of you thinking about food."`),

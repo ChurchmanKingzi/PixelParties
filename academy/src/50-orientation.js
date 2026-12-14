@@ -955,7 +955,7 @@ scene("or_hall", {
     LEARN("ashdown_x_on_chuck_tales"),
     SAY("vicar", "\"Thank you, Mr. Kaboom. Mr. Kaboom teaches Card Design Basics on Fridays. His stories are not on any syllabus. Please do not cite them in Professor Ashdown's essays.\""),
     SAY("chuck", "\"Fridays! The Design Lab. Bring scissors.\" He looks around for his notes, sees them on the steps, and decides to let them have the morning off."),
-    N("Timetables come along the rows, one sheet each. Yours: classes start tomorrow, first bell at twenty to nine. WEDNESDAY: Lore and History, here, nine · Table Practicum, the Trial Domes, half past eleven."),
+    N("Timetables come along the rows, one sheet each. Yours: classes start tomorrow, first bell at twenty to nine. WEDNESDAY: Lore and History, here, nine · Table Practicum, the Trial Domes, half past twelve."),
     N("THURSDAY: Tempo and Resource · Rules and Judging. FRIDAY: Card Design Basics, the Design Lab · Table Practicum. MONDAY as Thursday. TUESDAY: Physical Conditioning, the gym · Probability and Game Theory."),
     { flag: "or_timetable" },
     N("Then Pilar again, with a clipboard covered in stickers."),

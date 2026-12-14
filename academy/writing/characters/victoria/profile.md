@@ -96,7 +96,7 @@ Victoria ist genau, was sie sagt: eine Dame, die sich aus den Romanen ihrer vers
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · CM · rare R203 · Deck „Pretty Things (a mishmash chosen for the art)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (25)
+### Auftritte in erzählten Szenen (27)
 
 - Tag 1 08:00 · `meet_victoria` (character/optional, 132 Zeilen) — Unter der einzigen trockenen Markise am Heck sitzt Victoria Capulet mit Spitzenschirm und schaut auf das Kielwasser; sie beantwortet eine Sache nach der andere…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 5 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -115,6 +115,8 @@ Victoria ist genau, was sie sagt: eine Dame, die sich aus den Romanen ihrer vers
 - Tag 2 · `rl_trade` (spine/optional, 9 Zeilen) — Merrick, der Marktschreier, will Guardian Beast Shu, die Ratte, für sein Tierkreis-Deck. Rowan beginnt mit Cute Cheese und tauscht sich durch die Stadt: bei In…
 - Tag 2 · `rl_nell` (spine/optional, 22 Zeilen) — Am Well Court hält die barfüßige Nell Fairweather die goldene Murmel. Sie versteckt sich an einem von sechs Orten und wechselt, wenn Rowan falsch sucht. Die Na…
 - Tag 2 · `rl_teammates` (spine/optional, 4 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
+- Tag ? · `lunch_4` (spine/optional, 4 Zeilen)
+- Tag ? · `lunch_5` (spine/optional, 6 Zeilen)
 - Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `rl_tips`, `date_pippa`, `cup_r1`, `cup_watch`
 
 ### Kennenlernen (`met_victoria`)

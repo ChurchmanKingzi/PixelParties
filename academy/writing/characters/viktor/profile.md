@@ -91,7 +91,7 @@ Viktor Hale, 21, ist der Mann mit dem Kompass. Er kam spät und unter eigenem Na
 
 **Stammdaten (Bibel):** 21 J. · **männlich (he/him)** · GD · commons B5 · Deck „Shifting Sandlands (explorer pile)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (38)
+### Auftritte in erzählten Szenen (41)
 
 - Tag 1 18:00 · `supper_call` (spine/mandatory, 5 Zeilen) — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, …
 - Tag 1 · `meet_viktor` (character/optional, 100 Zeilen) — Ganz vorn am Bug sitzt ein älterer Commons-Student mit Kompass, Seil und Karte und peilt die Insel an; Rowan lernt Viktor Hale kennen, der wenig sagt, die gedr…
@@ -114,7 +114,7 @@ Viktor Hale, 21, ist der Mann mit dem Kompass. Er kam spät und unter eigenem Na
 - Tag 23 18:45 · `umb_storm` (main/skippable, 13 Zeilen) — Der angekündigte Squall fegt über die Commons; Mamas Küche wird zum Rettungsboot. Rowan sucht den Hammer für Baylee, schöpft mit Inya oder kommentiert mit Nath…
 - Tag 24 22:00 · `umb_star_fig` (main/optional, 14 Zeilen) — Mittwochnacht öffnet der Astronomieklub die Kuppel. Pippa belichtet eine Platte vierzig Minuten über dem Nordkamm, Georgie zählt Sterne, Noor korrigiert, Dmitr…
 - Tag 25 22:30 · `umb_door` (main/skippable, 16 Zeilen) — Höhepunkt des Arcs. Donnerstagnacht gehen Viktor und Rowan mit Taschenlampe und Brechstange durch Zaun und Spülküche ins Haus und hinauf. Unter Tür 9 liegt ein…
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_watch`, `or_tour_commons_talks`, `umb_rollcall`, `umb_mulligan_again`, `umb_lore10_bell`, `ed_exped1`, `umb_journal_nudge`, `umb_boat`, `umb_ed_two_ask`, `umb_ed_two`, `umb_ashdown_after`, `umb_sc_leave`, `umb_ghost_watch`, `umb_viktor_sunday`, `umb_last_evening`
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_watch`, `or_tour_commons_talks`, `bf_3`, `umb_rollcall`, `bf_5`, `umb_mulligan_again`, `umb_lore10_bell`, `ed_exped1`, `umb_journal_nudge`, `umb_boat`, `umb_ed_two_ask`, `umb_ed_two`, `umb_ashdown_after`, `umb_sc_leave`, `umb_ghost_watch`, `umb_viktor_sunday`, `umb_last_evening`, `lunch_5`
 
 ### Kennenlernen (`met_viktor`)
 
@@ -247,7 +247,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("viktor", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (125):
+- Quellen (126):
   - +2 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Asked about the bearing“ [wenn nicht met_viktor › Option „"What does the compass say?"“]
   - +2 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Kept quiet first“ [wenn nicht met_viktor › Option „Stand at the rail near him and say nothing for …]
   - +1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Wanted quiet too“ [wenn nicht met_viktor › Option „"Is this the quiet end of the ship? I've been l…]
@@ -318,7 +318,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +1 `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“) „A second night out with him“ [wenn !(s.flags || {})[k]]
   - +1 `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“) „Left him alone with the name“ [wenn nicht !!(s.flags || {})[k] › Option „Leave Viktor to it.“ › wenn s.minutes…]
   - +1 `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) „Kept Ed off the fence“ [Option „"Probably Mr. Grieve. He looks after the place."“ › wenn !!(s.flags || …]
-  - … und 55 weitere
+  - … und 56 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -371,7 +371,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `umb_covered_viktor` ← `umb_lore10_bell` (Tag 10, „Lore, zweite Woche: Rowan deckt Viktor“) → `umb_invite` (Tag 10–26, „Thursday. Dusk. The falls.“), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js
 - `umb_islet_viktor` ← `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“) → nirgends gelesen
 - `umb_named_viktor_ashdown` ← `umb_ashdown_after` (Tag 17–19, „Was in Konservierung liegt“) → nirgends gelesen
-- `umb_rc_viktor` ← `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“) → nirgends gelesen
+- `umb_rc_viktor` ← `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“) → `lunch_3` (Tag ?)
 - `umb_spoke_for_viktor` ← `umb_door` (Tag 25, „Die Tür von Zimmer 9“) → nirgends gelesen
 - `umb_star_eye_viktor` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) → nirgends gelesen
 - `umb_storm_viktor` ← `umb_storm` (Tag 23, „Die Bö und das nasse Tagebuch“) → nirgends gelesen

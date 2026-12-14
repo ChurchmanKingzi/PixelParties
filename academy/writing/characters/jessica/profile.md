@@ -97,7 +97,7 @@ Jessica ist die Dame aus altem Geld, die jeden Morgen beschließt, wer sie heute
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CM · spectral S2 · Deck „Dowry (Gold & Artifacts, Teocuilatl)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (18)
+### Auftritte in erzählten Szenen (19)
 
 - Tag 1 08:00 · `meet_jessica` (character/optional, 126 Zeilen) — Am Heck sitzt Jessica Montclair kerzengerade im Liegestuhl neben drei Lederschatullen und wartet ab, wie Rowan sie anspricht; als Ashton von der Reling aus Zei…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 5 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -110,7 +110,7 @@ Jessica ist die Dame aus altem Geld, die jeden Morgen beschließt, wer sie heute
 - Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 24 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Tag 5 20:05 · `bf_dance` (spine/skippable, 3 Zeilen) — Nach dem Singen tragen Rafa und Baylee ein Bankett auf ausgehängten Bungalowtüren heran, Ed spielt seine drei Akkorde, Jessica holt ihre Geige, Tobias erkennt …
-- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_watch`, `rl_auction`, `or_tour_rare_tower_talks`, `date_fiona`, `bf_crowd`, `bf_round`
+- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_watch`, `rl_auction`, `or_tour_rare_tower_talks`, `date_fiona`, `bf_crowd`, `bf_round`, `lunch_4`
 
 ### Kennenlernen (`met_jessica`)
 
@@ -357,7 +357,7 @@ Dark turn: she is not brave about monsters and does not pretend to be. Once the 
 - `chal_jessica_no` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → nirgends gelesen
 - `deck_skipped_jessica` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → nirgends gelesen
 - `jessica_calls_rowan` ← Freetime jessica → Freetime jessica, Logik in 05-helpers.js, Logik in 93-talk-g4.js
-- `jessica_card_got` ← `jessica_tea` (Tag 2–5, „Tee mit Jessica auf der Spectral Terrace“) → Logik in 46-isle-challenge.js
+- `jessica_card_got` ← `jessica_tea` (Tag 2–5, „Tee mit Jessica auf der Spectral Terrace“) → `bf_4` (Tag 4, „Frühstück, Donnerstag (nach Truth or Dare)“), Logik in 46-isle-challenge.js
 - `jessica_cheesy` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
 - `jessica_ex_known` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - `jessica_game_after_docks` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
