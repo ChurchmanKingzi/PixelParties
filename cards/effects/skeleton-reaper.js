@@ -27,6 +27,33 @@ function hpOf(engine, inst) {
   return cd?.hp ?? 0;
 }
 
+/**
+ * Befund 14.12.2026 (Spielgestalter: „nur Creatures wählen, nur Creatures besiegen"): ist `inst` eine wählbare,
+ * lebende Creature? Wie die Zielwahl (`promptDamageTarget`: wirksame Kartendaten, `isChoosableAsCreature` — Tokens
+ * mit „can still be chosen like one", ein Equip unter Tempeste Moana) und nicht schon im Abgang (`kreaturImAbgang`:
+ * Todesstempel/Opferzahlung, wie `aliveSupport` in _hooks.js) oder auf 0 HP. Früher zählte die Aktivierungsprüfung
+ * JEDE Karte in einer gegnerischen Support Zone (Equips, Attachments, verdeckte Surprises) — der Effekt war dann
+ * ohne echtes Ziel aktivierbar.
+ * Held als Kreatur (Hulijing): die Überlagerung (`heroOverlay`) zählt wie in `collectAoeCreatureTargets`.
+ */
+function istZiel(engine, inst) {
+  if (!inst?.name || inst.faceDown) return false;
+  const ueberlagerung = inst.zone === 'heroOverlay' && inst.counters?._heldKreatur;
+  if (inst.zone !== 'support' && !ueberlagerung) return false;
+  if (inst._deathResolved || engine.kreaturImAbgang?.(inst)) return false;
+  const cd = engine.getEffectiveCardData?.(inst) || engine._getCardDB?.()[inst.name];
+  if (!cd || !engine.isChoosableAsCreature(inst, cd)) return false;
+  return hpOf(engine, inst) > 0;
+}
+
+/** Gibt es eine Creature, die `oi` kontrolliert und die der Reaper treffen kann? */
+function hatZiel(engine, oi) {
+  if (engine.cardInstances.some(c => c.zone === 'support' && engine.kontrolleurVon(c) === oi && istZiel(engine, c))) return true;
+  // Held als Kreatur: dieselbe Sammlung wie die Flächenschläge (Seite, lebender Wirt).
+  return (engine.collectAoeCreatureTargets?.([oi], {}, ['creature']) || [])
+    .some(({ inst }) => inst.zone !== 'support' && istZiel(engine, inst));
+}
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -43,10 +70,8 @@ module.exports = {
     if (ctx._infighting) return true;   // Infighting: die Ziele (andere Creatures des Besitzers) prüft die Karte „Infighting" selbst
     const engine = ctx._engine;
     const oi = engine.opponentOf(ctx.cardOwner);
-    // Need at least one opp creature on board.
-    return engine.cardInstances.some(c =>
-      c.zone === 'support' && (c.controller ?? c.owner) === oi,
-    );
+    // Need at least one opposing CREATURE (not equips/attachments/face-down surprises, not one already leaving).
+    return hatZiel(engine, oi);
   },
 
   async onCreatureEffect(ctx) {
@@ -71,9 +96,11 @@ module.exports = {
       if (!target) break;
       const inst = target.cardInstance || engine.cardInstances.find(c =>
         c.zone === 'support' && c.owner === target.owner
-        && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx,
+        && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
+        && istZiel(engine, c),
       );
-      if (!inst) break;
+      // Nur eine Creature wird getroffen (und kann besiegt werden) — nie ein Equip/Attachment im selben Platz.
+      if (!inst || !istZiel(engine, inst)) break;
 
       // Crescent reap animation: a curved scythe-arc cut drawn across
       // the target. If this hit will defeat the Creature, the client
@@ -124,11 +151,7 @@ module.exports = {
           || engine.isCreatureEffectSuppressed(ctx.card)) break;
 
       // Stop the chain if there are no remaining opp creatures to hit.
-      const oi = engine.opponentOf(pi);
-      const remaining = engine.cardInstances.some(c =>
-        c.zone === 'support' && (c.controller ?? c.owner) === oi,
-      );
-      if (!remaining) break;
+      if (!hatZiel(engine, engine.opponentOf(pi))) break;
     }
 
     return firedAtLeastOnce;
