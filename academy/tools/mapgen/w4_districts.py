@@ -1140,7 +1140,7 @@ def fishers_row(c):
     # stilt houses on the north beach
     c.seq(20, 1, ('f4_stilt_a', [0]), 2, ('f4_stilt_c', [6]), 5, ('f4_stilt_b', [1]), 2, ('f4_stilt_d', [7]), 9, ('f4_stilt_e', [8]), 1, ('f4_stilt_a', [9]), 2, ('f4_stilt_c', [10]), 3,
           ('f4_smoke', [4]), 5, ('f4_stilt_b', [11]))
-    c.seq(14, 38, ('f4_stilt_a', [5]))
+    c.seq(14, 35, ('f4_stilt_a', [5]))                         # clear of the tall house in the row below (verify_clip: front)
     c.spot('smokehouse_door', c.doors[4][0], c.doors[4][1])
     c.prop('fishrack', 50, 22); c.prop('fishrack', 59, 22); c.spot('drying_racks', 52, 22)
     # huts and sheds on the south beach
@@ -1322,10 +1322,17 @@ def campus_quad(M, SM, keep, sheet=None):
             if q[0] != 'lamp_glow' and not SM[q[0]][6]:
                 for x, y in foot(*q):
                     M['block'][y][x] = False
+    place = 'quad_place' in SM                                 # the place as one drawn sprite (w8_campus.quad_place): kerb and paving in a clean curve
+    whole = lambda x, y: all(((x + u - cx) / QUAD_RING[0]) ** 2 + ((y + v - cy) / QUAD_RING[1]) ** 2 <= 0.96 for u in (0, 1) for v in (0, 1))
     for x, y in ring:
         if M['terr'][y][x] >= 2:
-            M['terr'][y][x] = TI['plaza'] if all((x + a, y + b) in ring for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) else TI['cobble']
+            if place:                                          # under it: paving where the cell lies wholly inside or a way leaves, lawn under the rim
+                M['terr'][y][x] = TI['plaza'] if whole(x, y) or abs(x - ax_) <= QUAD_WAY or abs(y - ay_) <= QUAD_WAY else TI['grass']
+            else:
+                M['terr'][y][x] = TI['plaza'] if all((x + a, y + b) in ring for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) else TI['cobble']
             M['deco'][y][x] = 0
+    if place:
+        M['objs'].insert(0, ('quad_place', int(round(cx * 16)), int(round(cy * 16)) + SM['quad_place'][3] // 2))
     for x, y in lawn - ways:                                   # the frame: paving becomes lawn (ponds, beds of earth and the like stay)
         if M['terr'][y][x] == TI['plaza'] and not M['deco'][y][x]:
             M['terr'][y][x] = TI['grass']
@@ -1393,8 +1400,10 @@ def campus_quad(M, SM, keep, sheet=None):
     # a bench west and east of the basin, turned to it
     group(lambda k: k, lambda i, j: [('bench_e', 28 + i, ay_ + 1 + j), ('bench_w', mx(28 + i), ay_ + 1 + j)], near)
     # two benches north of it and two south, beside the ways
-    group(lambda k: 'bench', lambda i, j: [(0, 31 + i, 24 + j), (0, mx(31 + i, 2), 24 + j)], near)
-    group(lambda k: 'bench', lambda i, j: [(0, 31 + i, my(24) + j), (0, mx(31 + i, 2), my(24) + j)], near)
+    # (the northern pair stands out at columns 29 and 41, clear of the statue's fan; the southern pair shows its back: all face the basin)
+    south = 'bench_n' if 'bench_n' in SM else 'bench'
+    group(lambda k: 'bench', lambda i, j: [(0, 29 + i, 24 + j), (0, mx(29 + i, 2), 24 + j)], near)
+    group(lambda k: south, lambda i, j: [(0, 29 + i, my(24) + j), (0, mx(29 + i, 2), my(24) + j)], near)
     for n, x0_, y0_ in QUAD_SET:
         fw = max(1, SM[n][4])
         for dx, dy in sorted(((dx, dy) for dx in range(-3, 4) for dy in range(-2, 3)), key=lambda d: (abs(d[0]) + abs(d[1]), d)):

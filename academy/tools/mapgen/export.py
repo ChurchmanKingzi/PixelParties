@@ -47,6 +47,8 @@ names += sorted(n for n in ometa if n in _w8.NAMES)
 names += sorted(n for n in ometa if n in _w7a.NAMES2)             # the arena before a full house: numbered last
 import w4_buildings as _w4b; _b5 = {_w4b.CLOCK_TOWER}; names = [n for n in names if n not in _b5] + sorted(n for n in ometa if n in _b5)   # the clock tower at the figure's scale: numbered last
 import c5_atlas as _c5, c5_plan; names = [n for n in names if n not in _c5.NAMES] + sorted(n for n in ometa if n in _c5.NAMES)   # round 5, package C (fountain, flags, holo tables, landmarks): numbered last
+_r6 = ('lawn_ab', 'lawn_ba', 'quad_place')                     # round 6 (straight lawn stripes, the Quad's round place): numbered last
+names = [n for n in names if n not in _r6] + [n for n in _r6 if n in ometa]
 ni = {n: i for i, n in enumerate(names)}
 b64 = lambda rows: base64.b64encode(bytes(v for r in rows for v in r)).decode()
 osort = lambda objs: sorted(objs, key=lambda o: (o[0] == 'lamp_glow', o[2], o[1]))      # pools of light last, as in the first export
@@ -166,6 +168,9 @@ for A in areas.AREAS + WIDE:
     for u_ in M.pop('unseen', ()):                         # a figure cell behind a house or a landmark: the plan has to change (verify_figures.py fails the build)
         print('figure not in view:', M['id'], u_)
 print('walk:', _tidy)
+import w11_clip
+for l_ in w11_clip.LEFT:
+    print('clip left:', *l_)
 _rel = 0
 for A in areas.AREAS + WIDE:                               # ... and still no house without a way to its door: tidy closes the cells behind a roof where
     M = built(A)                                           # a figure would vanish, and a path that ran there no longer reaches its door
@@ -268,6 +273,12 @@ FR = rooms.build_room('ferrylounge', 'ferry', ometa, meta['deco'], seed=901)
 maps['ferry__0'] = dict(pack(FR, FR['objs']), name=PP['ferry_lounge']['n'], places=[{'id': 'ferry_lounge', 'name': PP['ferry_lounge']['n'], 'x': FR['w'] // 2, 'y': FR['h'] // 2}],
                         exits={}, inside=True, out=['ferry', fdoor[0], fdoor[1]], spawn=list(FR['spawn']))
 print(nrooms, 'interiors')
+print('rooms unclipped: nudged %d, stood elsewhere %d, taken out %d, left %d' % tuple(rooms.UNCLIP))
+for l_ in rooms.LEFT:
+    print('room clip left:', *l_)
+if os.environ.get('MAPGEN_CLIP'):                         # every piece Room.unclip stood elsewhere or took out
+    for l_ in rooms.UNLOG:
+        print('room clip:', *l_)
 for v_ in rooms.VIEWED:                                    # a piece that stood in front of a figure's cell (rooms.Room.view)
     print('room view:', *v_)
 j = maps['gate']['jetty']

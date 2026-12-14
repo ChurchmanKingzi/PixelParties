@@ -7,7 +7,8 @@ Per outdoor map: the road cells of every exit must be free on both sides of the 
 the same tile of the neighbour), all exits must lie in one walkable region, and doors, places and spots must be
 reachable from it. Also reports how much free ground cannot be reached at all.
 Last: verify_figures.py - every cell the game stands a figure on shows that figure (not hidden behind a house, a tree, a
-stall) and can be stood on and walked to.
+stall) and can be stood on and walked to; verify_clip.py - no two things stand in each other, none reaches into a wall
+or stands in a door.
 """
 import sys, json, base64
 W = json.load(open(sys.argv[1], encoding='utf-8'))
@@ -168,11 +169,20 @@ import os
 if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'obj_natur.png')) or os.path.exists(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'objects.png')):
     import verify_figures
     fbad, fnum = verify_figures.check(sys.argv[1])
-    print('figure cells: %(cells)d on %(maps)d maps and rooms; too hidden %(hidden)d, head hidden %(head)d, closed %(closed)d, unreachable %(unreachable)d (seated: %(seated)d)' % fnum)
+    print('figure cells: %(cells)d on %(maps)d maps and rooms; too hidden %(hidden)d, head hidden %(head)d, closed %(closed)d, unreachable %(unreachable)d (seated: %(seated)d, OPEN: %(open)d)' % fnum)
+    for b_ in verify_figures.OPENED:
+        print('  OPEN: %s (%d,%d) %s: %s' % b_)
     for b_ in fbad:
         print('  ERROR: %s (%d,%d) %s: %s' % b_)
     bad += fbad
+    # no two things stand in each other, nothing reaches into a wall or stands in a door (verify_clip.py)
+    import verify_clip
+    cbad, cnum, _w = verify_clip.check(sys.argv[1])
+    print('clipping: %d pairs on %d maps and rooms%s' % (len(cbad), cnum.pop('maps'), ''.join('; %s %d' % kv for kv in sorted(cnum.items()))))
+    for b_ in cbad:
+        print('  ERROR: %s %s: %s %s / %s %s, %d px' % (b_[0], b_[1], b_[2], b_[4], b_[3], b_[5], b_[6]))
+    bad += cbad
 else:
-    print('  note: no object sheets beside world.json, figure cells not checked')
+    print('  note: no object sheets beside world.json, figure cells and clipping not checked')
 print('OK' if not bad else '%d errors' % len(bad))
 sys.exit(1 if bad else 0)
