@@ -19,11 +19,19 @@
 //     für den höchsten Betrag. Im Zugschluss (nach Main Phase 2) ist der Effekt immer frei,
 //     damit ein bewusst ausgelassener Tausch Siphem nicht den ganzen Zug sperrt.
 //
+//     Ob die Action der Blob wird, spielt die CPU vor Main Phase 1 nach (Spielgestalter 14.12.2026: „im Vorfeld simulieren, wofür
+//     sich die CPU entscheiden würde"): `vorschau` lässt Main Phase 1 samt Tauschen und die Action-Wahl auf einem Schnappschuss
+//     laufen, sobald der Blob bereitliegt und ein Tausch möglich ist; die Wahl dort ist verbindlich. Nur ohne Vorschau (Rollouts späterer Züge) gilt die Schätzung `blobWirdAction`.
+//
 //  Umsetzung:
 //    veto 'karte'        Creature in einen besetzten Platz (Tausch, `aktion.zoneSlot`) in Main
 //                        Phase 1, solange die Action frei ist und sie der Blob sein wird (1).
 //    vorrang 'karte'     Sandy Blob in der Action Phase, wenn deshalb getauscht wurde bzw. noch
 //                        wird (1).
+//    veto 'karte'        Sandy Blob in der Action Phase, wenn die Vorschau eine andere Action
+//                        gewählt hat, darum schon getauscht wurde und diese Action noch geht (1).
+//    veto 'karte'        die von der Vorschau für die Action Phase vorgesehene Deepsea in Main
+//                        Phase 1 (Tausch/Gratis-Beschwörung sperrt ihren Namen) (1).
 //    veto 'heldEffekt'   Siphem ohne Kill, solange noch ein Tausch möglich ist (2).
 //    vorrang 'heldEffektZugschluss'  Siphem mit Countern im Zugschluss (2).
 // ═══════════════════════════════════════════
@@ -133,10 +141,35 @@ function blobBereit(engine, pi) {
   return normalBeschwoerbar(engine, pi, BLOB);
 }
 
-/** Wird die Action dieses Zuges „beschwöre Sandy Blob" sein? (DDG geht vor, ebenso eine Deepsea-Creature für die Action Phase.) */
+/** Schätzung ohne Vorschau: Wird die Action dieses Zuges „beschwöre Sandy Blob" sein? (DDG geht vor, ebenso eine Deepsea-Creature für die Action Phase.) */
 function blobWirdAction(engine, pi) {
   if (!blobBereit(engine, pi) || ddgBeschwoerbar(engine, pi)) return false;
   return !deepseaFuerActionPhase(engine, pi);
+}
+
+/** Die Vorschau dieses Zuges (`vorschau` unten), sonst `null`. `wahl` = in der Action Phase gespielte Karten. */
+function vorschauJetzt(engine, pi) {
+  const v = engine._deepseaVorschau;
+  return v && v.pi === pi && v.turn === engine.gs?.turn && Array.isArray(v.wahl) ? v : null;
+}
+
+/** Kann die CPU die in der Vorschau gewählte Action `name` noch spielen? (Handkarte noch da; Fähigkeiten und Helden-Effekte bleiben.) */
+function nochVerfuegbar(engine, pi, name) {
+  const cd = cardDB(engine)[name];
+  if (!cd || !['Spell', 'Attack', 'Creature'].includes(cd.cardType)) return true;
+  if (!(engine.gs?.players?.[pi]?.hand || []).includes(name)) return false;
+  return cd.cardType !== 'Creature' || !genutzt(engine, pi).has(name);
+}
+
+/**
+ * Wird die Action dieses Zuges der Blob sein? Mit Vorschau genau das, was die CPU nachgespielt gewählt hat (Main Phase 1 mit allen
+ * Tauschen, dann ihre Action-Wahl); ohne Vorschau (Rollouts späterer Züge, Blob erst während Main Phase 1 gezogen) die Schätzung.
+ */
+function blobIstAction(engine, pi) {
+  if (engine._cpuVorschau === 'deepsea') return false;   // in der eigenen Vorschau gilt die Regel nicht: gefragt ist, was OHNE sie geschähe
+  const v = vorschauJetzt(engine, pi);
+  if (v) return v.wahl.includes(BLOB) && blobBereit(engine, pi);
+  return blobWirdAction(engine, pi);
 }
 
 function belegt(engine, pi, heroIdx, zoneSlot, seite = pi) {
@@ -167,16 +200,45 @@ function siphemToetet(engine, pi, counter) {
   return false;
 }
 
+/**
+ * Die Vorschau ist verbindlich: Hat die CPU dort eine andere Action als den Blob gewählt und darum in Main Phase 1 getauscht, bleibt sie in
+ * der Action Phase dabei, solange diese Action noch spielbar ist. Die Suche ist zufallsbehaftet — bei fast gleichwertigen Actions wählte
+ * sie live gelegentlich doch den Blob, dann NACH den Tauschen (gemessen 14.12.2026: Adventurousness vorhergesagt, Blob gespielt).
+ */
+function blobVerworfen(engine, pi, phase) {
+  if (phase !== ACTION || engine._cpuVorschau === 'deepsea') return false;
+  const v = vorschauJetzt(engine, pi);
+  if (!v || v.wahl.length === 0 || v.wahl.includes(BLOB)) return false;
+  if (genutzt(engine, pi).size === 0) return false;            // nichts getauscht: der Blob käme nicht zu spät
+  return nochVerfuegbar(engine, pi, v.wahl[0]);
+}
+
+/**
+ * Ebenso verbindlich: Die Deepsea, die die Vorschau für die Action Phase vorgesehen hat, verbraucht Main Phase 1 nicht (Tausch oder
+ * Gratis-Beschwörung sperren ihren Namen für den Zug). Sonst bliebe für die Action Phase nur der Blob — NACH den Tauschen. Die Vorschau
+ * spielt Main Phase 1 nur so gut wie ein Rollout; live wählte die CPU gelegentlich genau diese Karte als Tauscher (gemessen 14.12.2026:
+ * 4 von 26 Vorschau-Zügen, jedes Mal kam danach der Blob zu spät).
+ */
+function actionKarteGeschuetzt(engine, pi, aktion, phase) {
+  if (phase !== MAIN1 || !aktion.zusatz || verbraucht(engine, pi) || engine._cpuVorschau === 'deepsea') return false;
+  const v = vorschauJetzt(engine, pi);
+  if (!v || v.wahl[0] !== aktion.cardName || v.wahl.includes(BLOB)) return false;
+  try { if (!ds().isDeepseaCreature(aktion.cardName, engine)) return false; } catch { return false; }
+  return blobBereit(engine, pi);
+}
+
 // ── Vertrag ────────────────────────────────────────────────────────────
 function veto(engine, pi, aktion) {
   if (!aktion || !eigenerZug(engine, pi)) return false;
   const phase = engine.gs?.currentPhase;
   if (aktion.art === 'karte') {
-    if (aktion.cardType !== 'Creature' || aktion.cardName === BLOB) return false;
+    if (aktion.cardName === BLOB) return !aktion.zusatz && blobVerworfen(engine, pi, phase);
+    if (aktion.cardType !== 'Creature') return false;
+    if (actionKarteGeschuetzt(engine, pi, aktion, phase)) return true;
     if (aktion.zoneSlot == null || aktion.zoneSlot < 0 || aktion.heroIdx == null) return false;
     if (phase !== MAIN1 || verbraucht(engine, pi)) return false;
     if (!belegt(engine, pi, aktion.heroIdx, aktion.zoneSlot, aktion.heroOwner ?? pi)) return false;
-    if (!blobWirdAction(engine, pi)) return false;
+    if (!blobIstAction(engine, pi)) return false;
     if (!engine._inMctsSim) engine._deepseaBlobPlan = { pi, turn: engine.gs.turn };
     return true;
   }
@@ -193,6 +255,9 @@ function veto(engine, pi, aktion) {
 function vorrang(engine, pi, aktion) {
   if (!aktion || !eigenerZug(engine, pi)) return 0;
   if (aktion.art === 'karte' && aktion.cardName === BLOB && engine.gs?.currentPhase === ACTION && !verbraucht(engine, pi)) {
+    if (engine._cpuVorschau === 'deepsea') return 0;
+    const v = vorschauJetzt(engine, pi);
+    if (v) return v.wahl.includes(BLOB) && blobBereit(engine, pi) ? VORRANG_BLOB : 0;
     const plan = engine._deepseaBlobPlan;
     const geplant = plan && plan.pi === pi && plan.turn === engine.gs.turn;
     if ((geplant || tauschMoeglich(engine, pi)) && blobWirdAction(engine, pi)) return VORRANG_BLOB;
@@ -203,15 +268,32 @@ function vorrang(engine, pi, aktion) {
   return 0;
 }
 
+/**
+ * In Main Phase 1 (echter Zug, vor jedem Schritt, der tauschen kann): Liegt der Blob bereit und ist ein Tausch möglich, spielt die CPU einmal nach, was sie ohne diese Regel
+ * täte — Main Phase 1 mit allen Tauschen, dann ihre Action-Wahl. Wählt sie dort den Blob, kommt er vor die Tausche (Veto oben, Vorrang
+ * in der Action Phase); wählt sie etwas anderes, wird normal getauscht. So wartet sie genau dann, wenn ihre Action wirklich der Blob wird.
+ */
+async function vorschau(engine, pi, werkzeug) {
+  if (engine._deepseaVorschau?.turn === engine.gs?.turn && engine._deepseaVorschau?.pi === pi) return;   // einmal je Zug
+  // Erst wenn die Frage sich stellt: Oft wird der Blob erst in Main Phase 1 beschwörbar (Summoning Magic angelegt, Karte gezogen).
+  if (!eigenerZug(engine, pi) || engine.gs?.currentPhase !== MAIN1 || verbraucht(engine, pi)) return;
+  if (!blobBereit(engine, pi) || !tauschMoeglich(engine, pi) || typeof werkzeug?.actionWahl !== 'function') return;
+  const wahl = await werkzeug.actionWahl({ name: 'deepsea' });   // Kartennamen der Action Phase, `undefined` = keine Vorschau
+  engine._deepseaVorschau = { pi, turn: engine.gs.turn, wahl };
+}
+
 module.exports = {
   name: 'deepsea',
   gilt,
   veto,
   vorrang,
+  vorschau,
   // Bausteine (Tests)
   istTauscher,
   tauschMoeglich,
   deepseaFuerActionPhase,
+  blobBereit,
   blobWirdAction,
+  blobIstAction,
   siphemToetet,
 };
