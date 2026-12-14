@@ -141,6 +141,7 @@ test('Duigno: Sperre gilt ab dem Verbrauch seines Zuschlags (keine Sofortaktion 
   const d = t.e._trackCard('Duigno, the Flaming Phoenix', 0, 'support', 0, 0);
   t.ps.supportZones[0][0] = ['Duigno, the Flaming Phoenix'];
   t.e.grantAdditionalAction(d, 'second_action_duigno_test');
+  await aktion(t, { bezahlt: true });   // Duignos Zuschlag ist die zweite Aktion — die Hauptaktion lief schon (sonst nähme die Sofortaktion sie, „Hauptaktion zuerst")
   t.e.consumeAdditionalAction(0, 'second_action_duigno_test', d.id);
   assert.equal(t.e.zusatzaktionGesperrt(0), true);
   const r = await t.e.performImmediateAction(0, 1, { title: 'Coffee' });
@@ -175,6 +176,110 @@ for (const [name, setzen] of [
     assert.equal(ts.ascensionReactionCondition(t.gs, 0, t.e), false, 'Trample Sounds in the Forest');
   });
 }
+
+// ── Hauptaktion zuerst, „place", Furious Anger (Spielgestalter 14.12.2026) ─────────────────────────────────────────
+
+test('Hauptaktion zuerst: das Prädikat', async () => {
+  let t = neu();
+  assert.equal(t.e.hauptaktionZuerst(0), true, 'Action Phase, nichts gespielt');
+  assert.equal(t.e.hauptaktionZuerst(1), false, 'nicht der aktive Spieler (Reaktion im gegnerischen Zug)');
+  t.ps._hauptaktionLaeuft = true;
+  assert.equal(t.e.hauptaktionZuerst(0), false, 'eine Aktivierung läuft als Hauptaktion');
+  delete t.ps._hauptaktionLaeuft;
+  await aktion(t, { bezahlt: true });
+  assert.equal(t.e.hauptaktionZuerst(0), false, 'Hauptaktion verbraucht');
+  assert.equal(neu({ phase: 2 }).e.hauptaktionZuerst(0), false, 'Main Phase');
+  t = neu(); t.gs.skillTest = { exhaustedHeroes: {} };
+  assert.equal(t.e.hauptaktionZuerst(0), false, 'Skill Test: eigener Aktionshaushalt');
+  // Bei offener Hauptaktion ist die nächste Aktion keine Zusatzaktion — Duigno/Mission sperren sie nicht.
+  t = neu();
+  t.ps._missionLockTurn = t.gs.turn; t.ps._missionCharges = 0;
+  assert.equal(t.e.zusatzaktionGesperrt(0), false);
+});
+
+test('Hauptaktion zuerst: Effekt-Zusatzaktion als erste Aktion nimmt die Hauptaktion (bezahlt, keine Ladung, Phase weiter)', async () => {
+  const t = neu();
+  t.ps._missionLockTurn = t.gs.turn; t.ps._missionCharges = 2;
+  const r = await t.e.summonCreatureWithHooks('Nimble Monkee', 0, 1, 0, { alsZusatzaktion: true, source: 'Test' });
+  assert.ok(r?.inst, 'beschworen');
+  assert.deepEqual(t.e.aktionsfolge(0).map(x => x.bezahlt), [true], 'als bezahlte Hauptaktion eingetragen');
+  assert.equal(t.e.zweiteAktionOffen(0), true, 'die zweite Aktion bleibt offen');
+  assert.equal(t.ps._missionCharges, 2, 'keine Mission-Ladung');
+  assert.deepEqual(t.ps.heroesActedThisTurn, [1]);
+  await t.e._runPostChainActions();
+  assert.equal(t.gs.currentPhase, 4, 'wie nach jeder Hauptaktion: Main Phase 2');
+  // Main Phase: weiter eine Zusatzaktion mit Ladung.
+  const u = neu({ phase: 2 });
+  u.ps._missionLockTurn = u.gs.turn; u.ps._missionCharges = 2;
+  assert.ok((await u.e.summonCreatureWithHooks('Nimble Monkee', 0, 1, 0, { alsZusatzaktion: true, source: 'Test' }))?.inst);
+  assert.equal(u.ps._missionCharges, 1, 'Main Phase: eine Ladung');
+  assert.deepEqual(u.ps.heroesActedThisTurn, []);
+});
+
+test('Hauptaktion zuerst: Beleg — Erstattung nimmt den Zähler zurück, Gussmeldung ist bezahlt', async () => {
+  let t = neu();
+  const b = t.e.zusatzaktionVorbuchen(0, { heroIdx: 2 });
+  assert.equal(b.haupt, true);
+  assert.equal(t.ps._actionsPlayedThisPhase, 1, 'läuft: eine Zusatzaktion darin ist wieder eine echte');
+  assert.equal(t.e.hauptaktionZuerst(0), false);
+  t.e.zusatzaktionErstatten(b);
+  t.e.zusatzaktionErstatten(b);
+  assert.equal(t.ps._actionsPlayedThisPhase, 0, 'idempotent zurück');
+  assert.equal(t.e.hauptaktionZuerst(0), true);
+  t = neu();
+  await t.e.meldeGussAlsAktion(0, 2, 'Quick Attack', {});
+  assert.deepEqual(t.e.aktionsfolge(0).map(x => x.bezahlt), [true]);
+  assert.deepEqual(t.ps.heroesActedThisTurn, [2]);
+  assert.equal(t.e.zusatzaktionVorbuchen(0, { ohneMission: true }).haupt, undefined, 'Nieht bezahlt sich selbst');
+});
+
+test('„place" ist keine Aktion: 500 Piranhas und Deepsea-Tauschplatz', async () => {
+  const t = neu({ phase: 2 });
+  const cd = t.e._getCardDB();
+  assert.equal(t.e.inherentIstPlatzieren('500 Piranhas in a Monster Suit'), true);
+  assert.equal(t.e.inherentIstPlatzieren('Deepsea Werewolf'), true);
+  assert.equal(t.e.inherentIstPlatzieren('Quick Attack'), false);
+  for (const setzen of [(x) => { x.ps._additionalActionsLockedTurn = x.gs.turn; }, (x) => { x.ps._missionLockTurn = x.gs.turn; x.ps._missionCharges = 0; }]) {
+    const u = neu({ phase: 2 });
+    setzen(u);
+    assert.equal(u.e.cardHasInherentAction(0, 0, cd['500 Piranhas in a Monster Suit'], {}), true, 'unter Duigno/Mission spielbar');
+    assert.equal(u.e.cardHasInherentAction(0, 0, cd['Quick Attack'], {}), false);
+    assert.ok((await u.e.summonCreatureWithHooks('Nimble Monkee', 0, 1, 0, { alsZusatzaktion: true, platzieren: true, source: 'Test' }))?.inst, '`platzieren` übergeht das Tor');
+  }
+  const a = neu();
+  await aktion(a, { bezahlt: true });
+  await a.e.runHooks('onAnyActionResolved', { actionType: 'creature', playerIdx: 0, heroIdx: 0, cardName: 'Deepsea Werewolf', isAdditional: false, isInherent: true, isFree: false, platzieren: true, _skipReactionCheck: true, _missionGebucht: true });
+  assert.deepEqual(a.e.aktionsfolge(0).map(x => x.bezahlt), [true], 'kein Eintrag');
+  assert.equal(a.e.zweiteAktionOffen(0), true, 'verschwendet die zweite Aktion nicht');
+  const { eligibleSummonZones } = require('../cards/effects/_summon-eligibility');
+  const g = neu({ phase: 2 }); g.ps._additionalActionsLockedTurn = g.gs.turn;
+  g.ps.abilityZones[1] = [['Summoning Magic'], ['Summoning Magic'], []];
+  assert.deepEqual(eligibleSummonZones(g.e, 0, 'Nimble Monkee'), [], 'als Aktion gesperrt');
+  assert.ok(eligibleSummonZones(g.e, 0, 'Nimble Monkee', { platzieren: true }).length > 0, 'als Place angeboten');
+});
+
+test('Furious Anger: einzige Wirkung ist die Zusatzaktion — unter Sperre nicht spielbar', () => {
+  const fa = require('../cards/effects/furious-anger');
+  const info = { ownerIdx: 0, sourceOwner: 1, fromZone: 'surprise' };
+  const t = neu({ phase: 2 });
+  assert.equal(fa.boardSentToDiscardCondition(t.gs, 0, t.e, info), true);
+  t.ps._additionalActionsLockedTurn = t.gs.turn;
+  assert.equal(fa.boardSentToDiscardCondition(t.gs, 0, t.e, info), false, 'Duigno');
+  const u = neu({ phase: 2 }); u.ps._missionLockTurn = u.gs.turn; u.ps._missionCharges = 0;
+  assert.equal(fa.boardSentToDiscardCondition(u.gs, 0, u.e, info), false, 'Mission ohne Ladung');
+});
+
+// Spielweg (server.js): Hand-Spiele über die echten Handler, in einem eigenen Prozess (der Server bleibt sonst am Leben).
+test('Spielweg: Quick Attack nimmt zuerst die Hauptaktion, 500 Piranhas (place) verschwendet die zweite Aktion nicht', () => {
+  const { spawnSync } = require('child_process');
+  const r = spawnSync(process.execPath, [path.join(__dirname, 'zusatzaktion-tore.spielweg.js')], { encoding: 'utf8', timeout: 120000, env: { ...process.env, PP_ST_SIM: '1' } });
+  const zeile = (r.stdout || '').split('\n').find(z => z.startsWith('ERGEBNIS '));
+  assert.ok(zeile, 'kein Ergebnis:\n' + (r.stdout || '') + (r.stderr || ''));
+  const e = JSON.parse(zeile.slice(9));
+  assert.deepEqual(e.quickAttack, { gespielt: true, folge: [true], gehandelt: [0], phase: 3, zuschlagOffen: true });
+  assert.deepEqual(e.piranhas, { gespielt: true, aufBrett: true, folge: [true], phase: 3, zweiteOffen: true, missionLadungen: 1 });
+  assert.deepEqual(e.geber, { gespielt: true, folge: [true], phase: 4, geberLadung: 1 });
+});
 
 test('ohne Sperre bleiben Triumphant Return und Trample Sounds spielbar', () => {
   const t = neu();
@@ -270,6 +375,26 @@ test('Scan: Reaktionen, die NUR eine Zusatzaktion sind, fragen die Sperre in ihr
   const ohne = dateien.filter(f => /isHeroRevivedReaction:\s*true|isAscensionReaction:\s*true/.test(quelle[f])
     && /performImmediateAction/.test(quelle[f]) && !/zusatzaktionGesperrt/.test(quelle[f]));
   assert.deepEqual(ohne, [], 'unter Duigno/Mission ohne Ladung „besser gar nicht spielbar"');
+});
+
+test('Scan: Kreaturen, deren Handspiel ein „place" ist, sind als Place markiert (keine Aktion)', () => {
+  // Spielgestalter 14.12.2026: „Nur Effekte, die ausdrücklich 'place' sagen, gelten NICHT als verbrauchte Action." Eine Kreatur, die sich laut Text selbst
+  // platziert („… to place this Creature …", „Place this Creature …") und dafür eine inhärente Regel hat, braucht die Place-Marke (`inherentIstPlatzieren`).
+  const { loadCardEffect } = require('../cards/effects/_loader');
+  const db = require('../data/cards.json');
+  const karten = Array.isArray(db) ? db : Object.values(db);
+  const { e } = neu();
+  const ohne = [];
+  const gefunden = [];
+  for (const c of karten) {
+    if (c.cardType !== 'Creature' || !/\bplace this Creature\b/i.test(c.effect || '')) continue;
+    const sc = loadCardEffect(c.name);
+    if (!sc || sc.inherentAction == null) continue;
+    gefunden.push(c.name);
+    if (!e.inherentIstPlatzieren(sc)) ohne.push(c.name);
+  }
+  assert.ok(gefunden.includes('500 Piranhas in a Monster Suit') && gefunden.includes('Deepsea Werewolf'), 'Scan findet die bekannten Place-Kreaturen');
+  assert.deepEqual(ohne, [], 'Place-Kreatur ohne Marke `inherentIstPlatzieren`/`inherentAction.platzieren`');
 });
 
 test('Scan: die zentralen Tore stehen in Engine und Spielweg', () => {

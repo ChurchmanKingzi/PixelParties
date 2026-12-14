@@ -137,6 +137,8 @@ function makeDiscardCostSummon({ cardName, eligible, description, count = 1 }) {
       if (erzwungen(gs, pi, heroIdx, engine)) return await zahleKosten(engine, pi);
 
       // Action Phase mit freier Aktion und bezahlbaren Kosten: beide Wege möglich.
+      // Hauptaktion zuerst (Spielgestalter 14.12.2026): nimmt dieses Spiel die Hauptaktion (`engine.spielNimmtHauptaktion`), gibt es keine Wahl — Special würde nur Kosten zahlen.
+      if (engine.spielNimmtHauptaktion?.(pi, cardName)) return true;
       const wahl = await engine.promptGeneric(pi, {
         type: 'confirm',
         title: cardName,

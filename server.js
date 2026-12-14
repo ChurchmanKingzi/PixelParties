@@ -7325,6 +7325,8 @@ function sendGameState(room, playerIdx, extra) {
     supportStacks: buildSupportStacks(room),
     additionalActions: room.engine ? room.engine.getAdditionalActions(playerIdx) : [],
     additionalActionsSpent: room.engine ? room.engine.getSpentAdditionalActions(playerIdx) : [],
+    // ★ Spielgestalter 14.12.2026 („Hauptaktion zuerst"): die nächste Aktion nimmt die Hauptaktion — der Client bietet dann keinen Zusatzaktions-Geber zur Wahl an.
+    hauptaktionZuerst: room.engine ? room.engine.hauptaktionZuerst(playerIdx) : false,
     // Per-card level reductions contributed by board-wide `reduceCardLevel`
     // hooks (Elven Forager, …). Map of cardName → non-negative reduction.
     // Client subtracts this from the card's raw level before running the
@@ -7361,7 +7363,8 @@ function sendGameState(room, playerIdx, extra) {
         // v601: ueber den Engine-Helfer, damit auch heldenseitige
         // Grants (Baaliel) hier auftauchen.
         const cd_ia = room.engine._getCardDB()[cn];
-        if (s.inherentAction === true) { names.add(cn); continue; }
+        // ★ 14.12.2026: unter Duigno/Mission ohne Ladung ist auch eine stets inhärente Karte keine Zusatzaktion mehr — ausser ein „place" (500 Piranhas).
+        if (s.inherentAction === true) { if (!room.engine.zusatzaktionGesperrt(playerIdx) || room.engine.inherentIstPlatzieren(s)) names.add(cn); continue; }
         for (let hi = 0; hi < (ps2?.heroes || []).length; hi++) {
           if (room.engine.cardHasInherentAction(playerIdx, hi, cd_ia)) { names.add(cn); break; }
         }
@@ -10053,10 +10056,17 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   if ((cardData.subtype || '').toLowerCase() === 'surprise' && gs.currentPhase === 3) {
     return _bail('Surprise in der Action Phase');
   }
+  // ★★ HAUPTAKTION ZUERST (Spielgestalter 14.12.2026: „Der Spieler sollte nicht die Wahl bekommen, die 'second Action' zu verschwenden, während die normale Main-Action
+  // noch zur Verfügung steht. Diese wird by default IMMER als erste konsumiert."): in der Action Phase mit unbenutzter Hauptaktion nimmt JEDES Spiel die Hauptaktion und
+  // ist bezahlt — auch eine inhärente Zusatzaktion (Quick Attack, Divine Gifts, Berserk), ein bevorzugter Geber (Idej Muras, Friendship), Wolflesia als Wirker und eine
+  // Karte, die sich unterwegs zur Zusatzaktion macht (Fire Bolts, Cool Rescue: `_spellFreeAction`). Die andere Quelle bleibt unverbraucht. Reaktionen sind ausgenommen.
+  const _hauptZuerst = !isReactionSubtype && isActionPhase && room.engine.hauptaktionZuerst(pi);
+  if (_hauptZuerst) isInherentAction = false;
   // Wolflesia-style Creature spell-cast: force-consume the bypass
   // additional action regardless of phase, so the play never counts
   // as the host hero's main action even when they had a free slot.
-  const forceAdditional = _viaCreature != null;
+  // (Ausser die Hauptaktion steht noch offen: dann nimmt der Guss sie, s. o.)
+  const forceAdditional = _viaCreature != null && !_hauptZuerst;
   // Match an additional-action provider up front. A type flagged
   // `preferOverMainAction` (Idej Sword - Muras's free first Attack)
   // is used EVEN when the Hero's main turn-Action is still available
@@ -10069,7 +10079,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     : room.engine.findAdditionalActionForCard(pi, cardName, heroIdx, charmedOwner ?? pi);
   // ★ Al 29.10. (Friendship + Overheal Shock mit Support Magic Lv 2): eine Karte, die INHAERENT eine Zusatzaktion ist, kostet ohnehin keine Aktion —
   // ein bevorzugter Geber (Friendship, Idej Muras) darf dann NICHT verbraucht werden (und sein Rider, z. B. Friendships Ziehen, feuert nicht).
-  const matchedPrefersAddl = !!matchedAddlType && !isInherentAction
+  const matchedPrefersAddl = !!matchedAddlType && !isInherentAction && !_hauptZuerst
     && !!room.engine._additionalActionTypes?.[matchedAddlType]?.preferOverMainAction;
   // `!isInherentAction` muss BEIDE Terme decken, nicht nur den
   // Main-Phase-Term. Eine inhärente Zusatz-Aktion ist per Definition
@@ -10221,6 +10231,9 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   // Eine gewählte Zusatzaktion (Mission als Geber) ist oben schon gebucht (`consumeAdditionalAction`). Verbindlich wird die Vorbuchung am Aktions-Haken unten; jeder Ausgang
   // davor (Abbruch der Zielwahl, Negation in der Kette wie bei der gewählten Zusatzaktion, Fehler) gibt sie im `finally` zurück.
   const _missionBeleg = (isInherentAction && !additionalConsumed && !isReactionSubtype) ? room.engine.zusatzaktionVorbuchen(pi) : null;
+  // Hauptaktion zuerst: Karten mit Wahl „zusätzliche Aktion?" (Fire Bolts) fragen nicht (`engine.spielNimmtHauptaktion`).
+  const _hauptSpielVorher = gs._hauptaktionsSpiel;
+  if (_hauptZuerst) gs._hauptaktionsSpiel = { pi, cardName };
 
   try {
     // ★ v1277: `_spellFreeAction` gehoert zu GENAU EINER Aufloesung — jeder
@@ -10345,7 +10358,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
         // the Attack WAS played (the Reaction just negated its
         // effects). By symmetry the Berserk charge — if the
         // inherent grant came from Berserk — is now spent too.
-        if (wasBerserkGranted && !heroless) hero._berserkChargeUsedTurn = gs.turn;
+        if (wasBerserkGranted && !_hauptZuerst && !heroless) hero._berserkChargeUsedTurn = gs.turn;   // Hauptaktion zuerst: die Ladung bleibt
         if (!heroless && hero.ghuanjunAttacksUsed && !hero.ghuanjunAttacksUsed.includes(cardName)) hero.ghuanjunAttacksUsed.push(cardName);
         // Drop any arrows armed for this negated attack — otherwise a
         // follow-up attack this turn would inherit them.
@@ -10528,7 +10541,8 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     if (gs._pendingCardReveal) room.engine._firePendingCardReveal();
     else room.engine._firePendingPlayLog();
 
-    const becameFreeAction = gs._spellFreeAction === true;
+    // Hauptaktion zuerst: „this counts as an additional Action" gibt die genommene Hauptaktion nicht zurück.
+    const becameFreeAction = gs._spellFreeAction === true && !_hauptZuerst;
     delete gs._spellFreeAction;
     if (becameFreeAction && additionalConsumed && consumedInst) {
       room.engine.restoreAdditionalAction(consumedInst);
@@ -10813,7 +10827,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       // inherent on Berserk's behalf (rather than the Attack's own
       // script-level `inherentAction` flag), so the once-per-turn
       // grant is now spent.
-      if (wasBerserkGranted && !heroless) hero._berserkChargeUsedTurn = gs.turn;
+      if (wasBerserkGranted && !_hauptZuerst && !heroless) hero._berserkChargeUsedTurn = gs.turn;   // Hauptaktion zuerst: die Ladung bleibt
     } else if (cardData.cardType === 'Spell') {
       await room.engine.zaehleAlsArt('spell', { pi, heroIdx: heroIdxPub, heroOwner, name: cardName, karte: true });   // W36a: s. o.
     }
@@ -11042,6 +11056,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   } catch (err) {
     console.error('[Engine] doPlaySpell error:', err.message, err.stack);
   } finally {
+    if (_hauptZuerst) { if (_hauptSpielVorher) gs._hauptaktionsSpiel = _hauptSpielVorher; else delete gs._hauptaktionsSpiel; }
     room.engine.zusatzaktionErstatten(_missionBeleg);   // 14.12.2026: nicht verbindlich geworden (Abbruch, Negation in der Kette, Fehler) — Ladung zurück; sonst No-op
     // Safety net: if neither commit nor refund ran (uncaught error,
     // unexpected exit), refund so a marked Potion isn't stranded in
@@ -11293,6 +11308,10 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
   room.engine._lastPromptGerryDeclined = false;
 
   let _spyUndo = null;
+  // ★ Hauptaktion zuerst (Spielgestalter 14.12.2026): diese Aktivierung IST die Hauptaktion, der Zähler läuft aber erst nach der Auflösung hoch — solange sie läuft, ist eine
+  // Aktion „as an additional Action" darin eine echte Zusatzaktion (`engine.hauptaktionZuerst` liest den Merker).
+  const _laufPs = creatureEffectIsMainAction ? gs.players[pi] : null;
+  if (_laufPs) _laufPs._hauptaktionLaeuft = true;
   try {
     // Spy in the Enemy's Camp: Kontrolle für die Dauer des Effekts auf mich stellen (dieselben Felder wie `actionStealCreature`, ohne `onTakeControl` und ohne Immunitätsprüfung).
     if (_spyZugriff) _spyUndo = room.engine._leiheKontrolle(inst, pi);
@@ -11555,6 +11574,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
   } catch (err) {
     console.error('[Engine] doActivateCreatureEffect error:', err.message, '\n' + String(err.stack || '').split('\n').slice(1, 4).join('\n'));
   } finally {
+    if (_laufPs) delete _laufPs._hauptaktionLaeuft;
     if (_spyUndo) { try { _spyUndo(); delete inst.heroOwner; } catch { /* Rückgabe darf nie werfen */ } room.engine.sync(); }
   }
   for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
@@ -12012,7 +12032,15 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     if (room.engine._validateGrund === 'level') aktionAblehnen(room, pi, 'play_creature', 'level');   // 1.12.2026 (Trixie): ueber dem Summoning-Magic-Level des Helden
     return _no('validate-nein', room.engine._validateGrund || null);
   }
-  const { ps, cardData, hero, script, isActionPhase, isMainPhase, isInherentAction } = v;
+  const { ps, cardData, hero, script, isActionPhase, isMainPhase } = v;
+  // ★ Spielgestalter 14.12.2026 („Nur Effekte, die ausdrücklich 'place' sagen, gelten NICHT als verbrauchte Action"): ist dieses Spiel ein PLACE über die inhärente Regel der
+  // Karte (Deepsea-Tauschplatz, 500 Piranhas: `engine.inherentPlatzieren`)? Dann ist es keine Aktion: kein Zähler, kein Eintrag in der Aktionsfolge, keine Mission-Ladung.
+  const _istPlatzieren = !!v.isInherentAction && (cardData.subtype || '').toLowerCase() !== 'reaction'
+    && room.engine.inherentPlatzieren(pi, heroIdx, cardData, { zoneSlot, ...(charmedOwner != null && charmedOwner !== pi ? { charmedOwner, heroOwner: charmedOwner } : {}) });
+  // ★★ HAUPTAKTION ZUERST (Spielgestalter 14.12.2026, s. `doPlaySpell`): in der Action Phase mit unbenutzter Hauptaktion nimmt jede Beschwörung die Hauptaktion — auch eine
+  // inhärente (Aggressive Town Guard …) oder eine mit Geber (Primordium, Mission, Lunatic Hawk …); der Geber bleibt. Nicht für ein Place und nicht für Reaktionen.
+  const _hauptZuerst = !_istPlatzieren && (cardData.subtype || '').toLowerCase() !== 'reaction' && isActionPhase && room.engine.hauptaktionZuerst(pi);
+  const isInherentAction = !!v.isInherentAction && !_hauptZuerst;
 
   // ★ EINMAL PRO SPIEL — AUCH FUER BESCHWOERUNGEN (v1030, Als Auftrag
   // 12.9.). Zauber, Artefakte, Ueberraschungen und (seit v1028)
@@ -12045,7 +12073,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // Reaction-subtype Creatures are exempt from the action-economy
   // machinery — see the Spell/Attack path for the rationale.
   const isReactionSubtype = (cardData.subtype || '').toLowerCase() === 'reaction';
-  const additionalTypeId = (!isInherentAction && !isReactionSubtype)
+  const additionalTypeId = (!isInherentAction && !isReactionSubtype && !_hauptZuerst)
     ? room.engine.findAdditionalActionForCard(pi, cardName, heroIdx, charmedOwner ?? pi)
     : null;
   const usingAdditional = !!additionalTypeId;
@@ -12184,7 +12212,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // the counter and the bonus-action slot.
   let actionCounterIncrementedHere = false;
   let bonusMainActionsConsumedHere = false;
-  if (isActionPhase && !isReactionSubtype && !additionalIsFree) {
+  if (isActionPhase && !isReactionSubtype && !additionalIsFree && !_istPlatzieren) {   // ein Place ist keine Aktion der Phase
     ps._actionsPlayedThisPhase = (ps._actionsPlayedThisPhase || 0) + 1;
     actionCounterIncrementedHere = true;
     if (ps._actionsPlayedThisPhase === 2 && (ps._bonusMainActions || 0) > 0) {
@@ -12239,7 +12267,10 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   let _heroCostFinalized = false;
   // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): wie in `doPlaySpell` — eine INHÄRENTE Beschwörung bucht ihre Mission-Ladung zu Beginn; verbindlich am Aktions-Haken,
   // jeder Ausgang davor (Kosten-/Opferwahl abgebrochen, Negation, kein Platz) gibt sie im `finally` zurück (wie bisher: ohne Haken keine Ladung).
-  let _missionBeleg = (isInherentAction && !isReactionSubtype) ? room.engine.zusatzaktionVorbuchen(pi) : null;
+  let _missionBeleg = (isInherentAction && !isReactionSubtype && !_istPlatzieren) ? room.engine.zusatzaktionVorbuchen(pi) : null;   // Place: keine Ladung
+  // Hauptaktion zuerst: Karten mit Wahl „Special (Kosten, Zusatzaktion) / Normal (Aktion)" fragen nicht (`engine.spielNimmtHauptaktion`).
+  const _hauptSpielVorher = gs._hauptaktionsSpiel;
+  if (_hauptZuerst) gs._hauptaktionsSpiel = { pi, cardName };
 
   try {
     // ★ W63d (Al, 22.10.2026): auch die Beschwörung hat abbrechbare Stellen (Tribut-/Opferwahl, `beforeSummon`-Fragen) VOR dem Landen. Der Auftritt (Flug, Beschwörungsschein, Protokollzeile)
@@ -12384,7 +12415,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     let effectiveIsInherent = isInherentAction;
     if (gs._summonModeUpgradedToInherent === pi) {
       delete gs._summonModeUpgradedToInherent;
-      if (!isInherentAction) {
+      if (!isInherentAction && !_hauptZuerst) {   // Hauptaktion zuerst: die genommene Hauptaktion bleibt verbraucht
         if (additionalConsumed && consumedInst) {
           room.engine.restoreAdditionalAction(consumedInst);
           additionalConsumed = false;
@@ -12398,7 +12429,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
           bonusMainActionsConsumedHere = false;
         }
         effectiveIsInherent = true;
-        if (!_missionBeleg) _missionBeleg = room.engine.zusatzaktionVorbuchen(pi);   // 14.12.2026: jetzt inhärent — die Mission-Ladung (oben zurückgegeben) gleich wieder buchen
+        if (!_missionBeleg && !_istPlatzieren) _missionBeleg = room.engine.zusatzaktionVorbuchen(pi);   // 14.12.2026: jetzt inhärent — die Mission-Ladung (oben zurückgegeben) gleich wieder buchen
       }
     }
 
@@ -12552,6 +12583,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       isInherent: !!effectiveIsInherent,
       isFree: false,
       isReaction: !!isReactionSubtype,   // ★ 14.12.2026: eine Reaktion ist keine Aktion der Aktionsfolge (`zweiteAktionOffen`)
+      ...(_istPlatzieren ? { platzieren: true } : {}),   // ★ 14.12.2026: ein Place ist keine Aktion (kein Eintrag in der Aktionsfolge)
       _missionGebucht: true,   // 14.12.2026: die Mission-Ladung bucht dieser Weg selbst (zu Beginn), nicht der Haken
       _skipReactionCheck: true,
     });
@@ -12566,7 +12598,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     await room.engine._flushSurpriseDrawChecks();
     if (isActionPhase && !usingAdditional && !effectiveIsInherent) {
       await room.engine.advanceToPhase(pi, 4);
-    } else if (isActionPhase && effectiveIsInherent
+    } else if (isActionPhase && effectiveIsInherent && !_istPlatzieren
                && room.engine.inherentCountsAsExtraAction(pi)) {
       // ★ v1019 — siehe doPlaySpell: inhaerent NACH der ersten Aktion
       // ist die zweite Aktion der Phase.
@@ -12607,6 +12639,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   } catch (err) {
     console.error('[Engine] doPlayCreature error:', err.message);
   } finally {
+    if (_hauptZuerst) { if (_hauptSpielVorher) gs._hauptaktionsSpiel = _hauptSpielVorher; else delete gs._hauptaktionsSpiel; }
     room.engine.zusatzaktionErstatten(_missionBeleg);   // 14.12.2026: nicht verbindlich geworden — Ladung zurück; sonst No-op
     if (_meinNormalSlot && ps._requestedNormalSummonSlot === _meinNormalSlot) delete ps._requestedNormalSummonSlot;   // W66b
     if (_meinBounceSlot && ps._requestedBouncePlaceSlot === _meinBounceSlot) delete ps._requestedBouncePlaceSlot;     // W66b
