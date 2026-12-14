@@ -772,7 +772,7 @@ def old_lanes(c):
     c.sign(1, 29, 13)
     for x, y in ((12, 17), (8, 41)):                                           # (the two behind roofs are gone)
         c.prop('clothesline', x, y, block=False)
-    c.spot('washing_lane', 13, 17)
+    c.spot('washing_lane', 13, 18)
     c.spot('back_lane', 44, 17)
     c.sign(0, 34, 31)
     for x0, y0 in ((44, 18), (31, 28), (50, 29)):                              # short flights where a lane drops

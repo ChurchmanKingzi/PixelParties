@@ -126,7 +126,7 @@ const PLAN = [
   ["pippa", "lobby", "rare_lobby", ["gate__0", 18, 14], D2, "18:00", "22:00"],
   ["georgie", "lounge", "student_lounge", ["campus_east__5", 8, 5], D2, "08:00", "11:00"],
   ["georgie", "spectral", "spectral_terrace", ["spectral", 22, 44], D2, "14:00", "18:00"],
-  ["mikoto", "quad", "quad", ["campus_core", 37, 26], D2, "18:00", "22:00"],
+  ["mikoto", "quad", "quad", ["campus_core", 39, 26], D2, "18:00", "22:00"],
   ["inya", "arcade", "arcade", ["harbour__2", 12, 8], D2, "14:00", "18:00"],
   ["inya", "row", "commons_beach", ["commons", 22, 24], D2, "19:00", "23:59"],
   ["gideon", "terraces", "duel_terraces", ["campus_west", 59, 45], D2, "11:00", "14:00"],

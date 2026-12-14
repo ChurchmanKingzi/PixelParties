@@ -37332,7 +37332,7 @@ const FINDS = [
   ["core_pin", "campus", "campus_core", 40, 38, "trinket", "pin", "Dropped off a club fair table and trodden into the grass: an enamel pin. Whatever club it was for, it was having fun.", AFTER(3, "14:30")],
   ["core_fountain", "campus", "campus_core", 37, 22, "coins", 4, "In a crack between two paving stones on the Quad: four Smug Coins. Somebody aimed for the fountain and missed by most of a campus.", DAY(1)],
   ["core_clock", "campus", "campus_core", 24, 22, "card", ["Doom Clock", "common"], "Pinned under the bench at the foot of the clock tower: a card in a scuffed sleeve. Somebody's joke about being late. You're not late. Yet.", DAY(2)],
-  ["core_booster", "campus", "campus_core", 56, 44, "booster", null, "Behind the bench by the reeds, in a paper bag next to half a sandwich: a Booster Pack, still sealed. The sandwich you leave for the gulls.", DAY(2)],
+  ["core_booster", "campus", "campus_core", 57, 45, "booster", null, "Behind the bench by the reeds, in a paper bag next to half a sandwich: a Booster Pack, still sealed. The sandwich you leave for the gulls.", DAY(2)],
   ["east_greenhouse", "campus", "campus_east", 51, 35, "card", ["Paraseed", "common"], "Beside the greenhouse door, somebody has potted a card: upright in the soil, sleeved, watered. It hasn't grown. You rescue it.", DAY(2)],
   ["east_lounge", "campus", "campus_east", 9, 33, "coins", 6, "Under the window of the Student Lounge, six Smug Coins in the flower bed. Somebody tried to pay the vending machine through the glass.", DAY(2)],
   ["sw_pool", "campus", "campus_sw", 40, 12, "card", ["Slippery Pengu", "common"], "In the gutter by the pool fence, dried stiff: a card. Of all the cards to lose by a swimming pool.", DAY(1)],
@@ -37343,7 +37343,7 @@ const FINDS = [
   ["harbour_die", "town", "harbour", 52, 16, "trinket", "die", "On the cobbles near The Mulligan's door lies somebody's lucky die. Their luck has run out. Yours, maybe, is just starting.", DAY(2)],
   ["harbour_fish", "town", "harbour", 14, 22, "coins", 5, "Near the Fish Market: a crate lid with five Smug Coins stuck to it by fish scales. You scrape them off. You will smell this later.", DAY(2)],
   ["harbour_net", "town", "harbour", 29, 34, "card", ["Smuggler's Pier", "common"], "Snagged in a drying net by the harbor, glinting like a fish: a card in a sleeve. On the back, in pencil, an arrow and the word HERE.", DAY(2)],
-  ["harbour_stall", "town", "harbour", 31, 10, "booster", null, "Behind the night market stalls, among flattened boxes: a Booster Pack that slid off a table and under the tarp. Finders, keepers.", AFTER(6, "18:30")],
+  ["harbour_stall", "town", "harbour", 31, 12, "booster", null, "Behind the night market stalls, among flattened boxes: a Booster Pack that slid off a table and under the tarp. Finders, keepers.", AFTER(6, "18:30")],
   ["town_ribbon", "town", "town_north", 47, 15, "trinket", "ribbon", "Fluttering from a railing on Main Street, caught on the iron: something blue.", DAY(2)],
   ["town_cafe", "town", "town_north", 22, 13, "coins", 6, "On the windowsill outside Café Cantrip, under a saucer nobody took in: six Smug Coins. A tip that never made it inside.", DAY(2)],
   ["town_cardshop", "town", "town_north", 24, 32, "card", ["Cool Presents", "rare"], "In the gutter outside The Sleeve & Binder, a card lies face down in a perfect sleeve. You turn it over. Somebody is having a very bad day.", DAY(2)],
@@ -37354,7 +37354,7 @@ const FINDS = [
   ["camp_chest", "wild", "orchard", 53, 44, "chest", { coins: 7, card: ["Treasure Hunter's Backpack", "common"] }, "By the campsite's fire log, half buried: a tin box painted with a skull, the kind every camp has. Somebody's treasure hunt. It has waited a long time for you.", DAY(2)],
   ["jungle_flower", "wild", "jungle", 18, 38, "trinket", "flower", "Pressed in the pages of a field guide somebody dropped on the jungle trail: a flower. The book is ruined. The flower isn't.", DAY(2, "07:00", "19:30")],
   ["jungle_bridge", "wild", "jungle", 41, 26, "card", ["Nimble Monkee", "common"], "Near the rope bridge, hanging from a bush by a bit of string, a card twists in the breeze. Either a monkey left it, or a joker did.", DAY(2, "07:00", "19:30")],
-  ["falls_coin", "wild", "falls", 29, 21, "coins", 15, "By the trail sign below the falls, on a flat rock where people stop to breathe: fifteen Smug Coins in a soggy envelope marked FOR THE CLIMB BACK.", DAY(2, "07:00", "19:30")],
+  ["falls_coin", "wild", "falls", 29, 20, "coins", 15, "By the trail sign below the falls, on a flat rock where people stop to breathe: fifteen Smug Coins in a soggy envelope marked FOR THE CLIMB BACK.", DAY(2, "07:00", "19:30")],
   ["springs_card", "wild", "falls", 44, 29, "card", ["Healing Melody", "common"], "Tucked under a warm rock near the vents: a card in a steamy sleeve. Somebody brought it to soak with them, and forgot it.", DAY(2)],
   ["light_compass", "wild", "lighthouse", 42, 25, "trinket", "compass", "At the foot of the lighthouse, in the yellow flowers: something round and brass.", DAY(2)],
   ["shore_coin", "wild", "north_shore", 29, 21, "coins", 9, "On the North Shore, wedged under a bleached log: nine Smug Coins and a bottle with no message in it. Somebody's picnic, a long time ago.", DAY(2)],
@@ -42275,14 +42275,14 @@ ST.forEach((x, k) => {
   put(x.lid, "tavita", "tavita_" + x.k, [x.map, x.tav[0], x.tav[1]], (s) => G(s) === k, "or_tavita");
   COMMONS.forEach((id, i) => { const o = OFF[i % OFF.length]; put(x.lid, id, id + "_" + x.k, [x.map, sp[0] + o[0], sp[1] + 1 + o[1]], (s) => G(s) === k, "or_m_" + id); });
 });
-const RH_ROUTE = [["library", ["campus_core", 22, 16], 670, 688], ["council_room", ["campus_core", 15, 44], 688, 705],
+const RH_ROUTE = [["library", ["campus_core", 21, 16], 670, 688], ["council_room", ["campus_core", 15, 44], 688, 705],
   ["broadcast_studio", ["campus_east", 37, 18], 705, 720], ["design_lab", ["campus_east", 20, 14], 720, 735], ["theatre", ["campus_east", 26, 41], 735, 746],
   ["trial_dome", ["campus_west", 25, 46], 788, 798], ["duel_terraces", ["campus_west", 57, 44], 798, 806],
   ["pool", ["campus_sw", 41, 15], 806, 816], ["great_arena", ["campus_west", 38, 43], 816, 824], ["main_gate", ["gate", 39, 13], 824, 832],
   ["rare_lobby", ["gate", 21, 19], 832, 840]];
 const TW_ROUTE = [["chancellor_office", ["campus_core", 57, 35], 670, 688], ["great_arena", ["campus_west", 41, 43], 688, 712],
   ["duel_terraces", ["campus_west", 60, 44], 712, 728], ["trial_dome", ["campus_west", 26, 45], 728, 746],
-  ["library", ["campus_core", 30, 16], 788, 800], ["council_room", ["campus_core", 20, 44], 800, 812], ["student_lounge", ["campus_east", 8, 33], 812, 824],
+  ["library", ["campus_core", 30, 16], 788, 800], ["council_room", ["campus_core", 23, 42], 800, 812], ["student_lounge", ["campus_east", 8, 33], 812, 824],
   ["spectral_terrace", ["spectral", 28, 40], 824, 840]];
 const onRoute = (r) => (s) => MISSED(s) && s.minutes >= r[2] && s.minutes < r[3];
 RH_ROUTE.forEach((r, j) => { const [mp, cx, cy] = r[1];
@@ -63584,7 +63584,7 @@ const PLAN = [
   ["pippa", "lobby", "rare_lobby", ["gate__0", 18, 14], D2, "18:00", "22:00"],
   ["georgie", "lounge", "student_lounge", ["campus_east__5", 8, 5], D2, "08:00", "11:00"],
   ["georgie", "spectral", "spectral_terrace", ["spectral", 22, 44], D2, "14:00", "18:00"],
-  ["mikoto", "quad", "quad", ["campus_core", 37, 26], D2, "18:00", "22:00"],
+  ["mikoto", "quad", "quad", ["campus_core", 39, 26], D2, "18:00", "22:00"],
   ["inya", "arcade", "arcade", ["harbour__2", 12, 8], D2, "14:00", "18:00"],
   ["inya", "row", "commons_beach", ["commons", 22, 24], D2, "19:00", "23:59"],
   ["gideon", "terraces", "duel_terraces", ["campus_west", 59, 45], D2, "11:00", "14:00"],
@@ -89990,7 +89990,7 @@ PUT("nell", "night_market", ["harbour", 22, 23], AND(MKT, H("17:00", "22:00")));
 PUT("nell", "main_street", ["town_north", 50, 24], AND(NOT(MKT), H("18:00", "20:30")));
 PUT("tomasz", "fish_market", ["harbour__0", 5, 4], AND(MOSA, H("06:00", "11:00")));
 PUT("tomasz", "w_smokehouse", ["fishers_row__4", 8, 4], AND(MOSA, H("12:00", "16:00")));                    // nachmittags in der Räucherei (Runde 7)
-PUT("hob", "harbor", ["harbour", 10, 13], AND(MOSA, H("08:00", "18:00")));                                   // vor Penhallow's Tackle & Hardware
+PUT("hob", "harbor", ["harbour", 10, 12], AND(MOSA, H("08:00", "18:00")));                                   // vor Penhallow's Tackle & Hardware
 PUT("hob", "harbor", ["harbour", 36, 44], AND(WDAYS(SUN), H("06:00", "11:00")));                             // sonntags auf dem Steg
 PUT("ada", "w_net_green", ["fishers_row", 29, 31], H("09:00", "16:00"));                                      // am Netzgrün in Fishermen's Row (Runde 7)
 PUT("bess", "w_net_green", ["fishers_row", 31, 31], H("09:00", "16:00"));
@@ -105475,7 +105475,7 @@ RL.station({ id: ID, name: "The Red Stall", place: "w_market", host: "merrick", 
 RL.npc("merrick", "w_market", ["market", 44, 32], "rl_trade");
 RL.npc("ines", "main_street", ["town_north", 19, 12], "rl_tr_ines", ON, { tag: "trade" });
 RL.npc("greta", "harbor", ["harbour", 61, 13], "rl_tr_greta", ON, { tag: "trade" });
-RL.npc("hob", "harbor", ["harbour", 10, 13], "rl_tr_hob", ON, { tag: "trade" });
+RL.npc("hob", "harbor", ["harbour", 10, 12], "rl_tr_hob", ON, { tag: "trade" });
 RL.npc("tamsin", "harbor", ["harbour", 34, 30], "rl_tr_tamsin", ON, { tag: "trade" });
 
 // ═══════════ Merrick ═══════════

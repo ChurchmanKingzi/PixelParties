@@ -263,14 +263,14 @@ ST.forEach((x, k) => {
   put(x.lid, "tavita", "tavita_" + x.k, [x.map, x.tav[0], x.tav[1]], (s) => G(s) === k, "or_tavita");
   COMMONS.forEach((id, i) => { const o = OFF[i % OFF.length]; put(x.lid, id, id + "_" + x.k, [x.map, sp[0] + o[0], sp[1] + 1 + o[1]], (s) => G(s) === k, "or_m_" + id); });
 });
-const RH_ROUTE = [["library", ["campus_core", 22, 16], 670, 688], ["council_room", ["campus_core", 15, 44], 688, 705],
+const RH_ROUTE = [["library", ["campus_core", 21, 16], 670, 688], ["council_room", ["campus_core", 15, 44], 688, 705],
   ["broadcast_studio", ["campus_east", 37, 18], 705, 720], ["design_lab", ["campus_east", 20, 14], 720, 735], ["theatre", ["campus_east", 26, 41], 735, 746],
   ["trial_dome", ["campus_west", 25, 46], 788, 798], ["duel_terraces", ["campus_west", 57, 44], 798, 806],
   ["pool", ["campus_sw", 41, 15], 806, 816], ["great_arena", ["campus_west", 38, 43], 816, 824], ["main_gate", ["gate", 39, 13], 824, 832],
   ["rare_lobby", ["gate", 21, 19], 832, 840]];
 const TW_ROUTE = [["chancellor_office", ["campus_core", 57, 35], 670, 688], ["great_arena", ["campus_west", 41, 43], 688, 712],
   ["duel_terraces", ["campus_west", 60, 44], 712, 728], ["trial_dome", ["campus_west", 26, 45], 728, 746],
-  ["library", ["campus_core", 30, 16], 788, 800], ["council_room", ["campus_core", 20, 44], 800, 812], ["student_lounge", ["campus_east", 8, 33], 812, 824],
+  ["library", ["campus_core", 30, 16], 788, 800], ["council_room", ["campus_core", 23, 42], 800, 812], ["student_lounge", ["campus_east", 8, 33], 812, 824],
   ["spectral_terrace", ["spectral", 28, 40], 824, 840]];
 const onRoute = (r) => (s) => MISSED(s) && s.minutes >= r[2] && s.minutes < r[3];
 RH_ROUTE.forEach((r, j) => { const [mp, cx, cy] = r[1];

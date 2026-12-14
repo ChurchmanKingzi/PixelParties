@@ -62,16 +62,7 @@ def veil(solid, paint):
 
 # Cells that fail and can only be mended by moving the cell itself in the scene that names it (a house or a landmark stands
 # before it). They are printed as OPEN, not as errors, so that the build stays usable; every entry is a debt, not an excuse.
-OPEN = {
-    ('campus_core', 20, 44): 'behind the eaves of the council house',
-    ('campus_core', 22, 16): 'behind the wing of the clock tower',
-    ('campus_core', 37, 22): 'behind the card fan of the founder statue (the statue is being redrawn smaller)',
-    ('campus_core', 56, 44): 'behind the eaves of the cafeteria',
-    ('falls', 29, 21): 'behind the signboard that is read from the cell below',
-    ('harbour', 10, 13): 'behind the corner of the fish hall',
-    ('harbour', 31, 10): 'the seller stands behind the market stall: the stall is as tall as the smallest figure',
-    ('old_lanes', 13, 17): 'the named spot lies under the washing line it is known by',
-}
+OPEN = {}
 SEATS = __import__('re').compile(r'chair|stool|bench|pew|ywing|yclub|ybean|xbean|sofa|couch|deckchair')
 HERE = os.path.dirname(os.path.abspath(__file__))
 
