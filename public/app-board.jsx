@@ -686,10 +686,11 @@ function BoardZone({ type, cards, label, faceDown, flipped, stackLabel, children
       onClick={onClick && cards?.length > 0 ? onClick : undefined}
       onMouseEnter={() => hoverPayload && onHoverCard && !window.activeDragData && !window.deckDragState && onHoverCard(hoverPayload)}
       onMouseLeave={() => onHoverCard && onHoverCard(null)}>
-      {/* Zonen-Badge (Doom Clock: Zaehlerstand). Rein informativ,
-          faengt keine Klicks ab. */}
+      {/* Zonen-Badge. Rein informativ, faengt keine Klicks ab. Ein
+          React-Element (Doom Clock: Zaehler-Plakette `PpZaehlerDoom`,
+          app-fx-96.jsx) steht ohne die Badge-Huelle da. */}
       {badge ? (
-        badgeTip ? (
+        React.isValidElement(badge) ? badge : badgeTip ? (
           // Mit Tooltip (Pyramid of Schemers: gezahlter Preis): faengt die Maus, reicht Klicks aber an die Karte darunter durch.
           <span className="board-zone-badge" style={{ pointerEvents: 'auto' }}
             onMouseEnter={(e) => showGameTooltip(e, badgeTip)} onMouseLeave={hideGameTooltip}
@@ -7389,6 +7390,61 @@ const hideGameTooltip = window.hideGameTooltip;
 const GameTooltip = window.GameTooltip;
 const StatusBadges = window.StatusBadges;
 const BuffColumn = window.BuffColumn;
+
+// ═══ ZÄHLER-PLAKETTEN (app-fx-96.jsx) ═══
+// Jeder Zähler, der auf einer Karte am Brett liegt, als Pixel-Plakette wie die Terror-Plakette (Symbol, große Zahl, Stufenfarben/Leiste bei
+// Schwelle). `zkey` muss zu `ppFx96Staende` passen: Kreatur `c:<pi>-<held>-<platz>:<feld>`, Held `h:<pi>:<held>:<feld>`, Styx `styx` —
+// darüber findet die Anstieg-/Verbrauch-Animation die Plakette. Die Hover-Texte sind die der früheren Abzeichen.
+function ppZaehlerTip(text) {
+  return { onEnter: (e) => showGameTooltip(e, text), onLeave: hideGameTooltip };
+}
+/** Zähler einer Kreatur / eines Equips im Support-Platz — eine Reihe unten auf der Karte (über der HP-Zeile). */
+function PpZaehlerKreatur({ cc, cKey }) {
+  const P = window.PpFx96Plakette;
+  if (!cc || !P) return null;
+  const liste = [];
+  const neu = (feld, art, n, text) => liste.push({ feld, art, n, text, zkey: `c:${cKey}:${feld}` });
+  if (cc.bunnyBombCounter > 0) neu('bunnyBombCounter', 'bunny', cc.bunnyBombCounter, `Bomb Counters: ${cc.bunnyBombCounter}. Bunny Bombs deals ${cc.bunnyBombCounter * 20} damage to every target on the board when it is defeated.`);
+  if (cc.skullCounter > 0) neu('skullCounter', 'schaedel', cc.skullCounter, `Skull Counters: ${cc.skullCounter}. At the end of its controller's turn it can be passed on for ${cc.skullCounter} discarded card${cc.skullCounter === 1 ? '' : 's'} — otherwise it explodes for ${50 + 50 * cc.skullCounter} damage to all of that player's targets.`);
+  if (cc.bombCounters > 0) neu('bombCounters', 'bombe', cc.bombCounters, `Bomb Counters: ${cc.bombCounters}. While Time Bomblebee has Bomb Counters, it cannot take damage or be defeated. At the start of the opponent's turn, all Bomb Counters are removed and 150 damage is dealt to a chosen Creature.`);
+  if (cc.pythiaCounters > 0 || cc.pythiaPlan) neu('pythiaCounters', 'kugel', cc.pythiaCounters || 0, `Pythia Counters: ${cc.pythiaCounters || 0}. Pythia places 1 at the beginning of each of her controller's turns. When the third is placed, ${cc.pythiaPlan ? `the chosen target (${cc.pythiaPlan.cardName}) is immediately defeated` : 'nothing happens (the chosen target is gone)'}.`);
+  if (cc.headCounter > 0) neu('headCounter', 'hydra', cc.headCounter, `Head Counters: ${cc.headCounter}. This Creature can hit up to ${cc.headCounter} different targets with its Hydra strike.`);
+  if (cc.demonCounter > 0) neu('demonCounter', 'daemon', cc.demonCounter, `Demon Counters: ${cc.demonCounter}. Horned Demon's strike deals 50 damage per Demon Counter.`);
+  if (cc.changeCounter > 0) neu('changeCounter', 'stern', cc.changeCounter, `Change Counters: ${cc.changeCounter}. Cosmic Depths counters used by Analyzer, Gatherer, Argos and friends.`);
+  if (cc.balance > 0) neu('balance', 'waage', cc.balance, `Balance Counters: ${cc.balance}. Charm of Balance lets you draw this many cards once per turn.`);
+  if (cc.applause > 0) neu('applause', 'applaus', cc.applause, `Applause Counters: ${cc.applause}.`);
+  if (cc.luck > 0) neu('luck', 'klee', cc.luck, 'Luck Counter (Lucky Puppet Laki): when this target is chosen by an opponent\'s card or effect, Laki may remove all Luck Counters to redirect it.');
+  if (cc.preserve > 0) neu('preserve', 'schloss', cc.preserve, 'Preserve Counter (Preserving Puppet Vinny): when an opponent\'s card or effect would affect this Creature, Vinny may remove all Preserve Counters to negate its effects on the preserved Creatures.');
+  // `anzahl`: die Plaketten teilen sich die Kartenbreite (nebeneinander statt nach oben unter die Figur)
+  return liste.length ? <div className="pp-zaehler-reihe">{liste.map(z => <P key={z.feld} art={z.art} count={z.n} zkey={z.zkey} anzahl={liste.length} {...ppZaehlerTip(z.text)} />)}</div> : null;
+}
+/** Zähler eines Helden — Kinder der Reihe `.badge-zaehler-unten` (Als Vorgabe 4.12.: unten zwischen Figur und HP/ATK). */
+function PpZaehlerHeld({ hero, pi, i, styx }) {
+  const P = window.PpFx96Plakette;
+  if (!hero || !hero.name || !P) return null;
+  const liste = [];
+  const neu = (feld, art, n, text) => liste.push({ feld, art, n, text, zkey: feld === 'styx' ? 'styx' : `h:${pi}:${i}:${feld}` });
+  const h = hero;
+  if (h._timeCounters > 0) neu('_timeCounters', 'sanduhr', h._timeCounters, `Time Counters: ${h._timeCounters}. At the end of each of your turns Carris gains 1; at 3 or more, you lose the game.`);
+  if (h.name === 'Pseudonia, the Skill Devourer' || Array.isArray(h._pseudoniaAbsorbiert)) {
+    const l = h._pseudoniaAbsorbiert || [];
+    neu('_pseudoniaAbsorbiert', 'zahn', l.length, `Devoured Hero effects: ${l.length}/3.` + (l.length ? ` ${l.join(' · ')}` : ' Pseudonia may devour the effects of up to three defeated Heroes.'));
+  }
+  if (h.deepseaCounters > 0) neu('deepseaCounters', 'tropfen', h.deepseaCounters, `Deepsea Counters: ${h.deepseaCounters}`);
+  if (h._divinityCounters > 0) neu('_divinityCounters', 'anch', h._divinityCounters, `Divinity Counters: ${h._divinityCounters}. At the end of your turn, Pharaoh sacrifices a target you control, removes 1 counter and you draw 2 cards.`);
+  if (h._evolutionCounters > 0) neu('_evolutionCounters', 'helix', h._evolutionCounters, `Evolution Counters: ${h._evolutionCounters}. Waflav spends them to Ascend into its forms; Descending places them back.`);
+  if (h._investCounters > 0) neu('_investCounters', 'muenze', h._investCounters, `Invest Counters: ${h._investCounters}. At the end of your turn Logan can cash them in for ${h._investCounters} Gold or ${h._investCounters * 5} damage. Drop to 0 Gold and they are all lost.`);
+  if (h._preyCounters > 0) neu('_preyCounters', 'skorpion', h._preyCounters, `Prey Counters: ${h._preyCounters}. Serket's once-per-turn sting deals ${h._preyCounters * 20} damage (20 per counter). Sacrificing a target you control adds 1 counter, a Hero 3.`);
+  if (h._changeCounters > 0) neu('_changeCounters', 'stern', h._changeCounters, `Change Counters: ${h._changeCounters}. Cosmic Depths counters used by Argos and the Cosmic Depths archetype.`);
+  if (h._luckCounter > 0) neu('_luckCounter', 'klee', h._luckCounter, 'Luck Counter (Lucky Puppet Laki): when this target is chosen by an opponent\'s card or effect, Laki may remove all Luck Counters to redirect it to another target you control.');
+  if (styx) neu('styx', 'geist', styx.count || 0, `Heroes revived this game: ${styx.count || 0}`);
+  return liste.length ? <>{liste.map(z => <P key={z.feld} art={z.art} count={z.n} zkey={z.zkey} anzahl={liste.length} {...ppZaehlerTip(z.text)} />)}</> : null;
+}
+/** Doom Clock in der Area-Zone: Doom Counter / 20 (wer den 20. legt, verliert) — unten mittig, Klicks gehen an die Karte. */
+function PpZaehlerDoom({ n }) {
+  const P = window.PpFx96Plakette;
+  return P ? <P art="doom" count={n || 0} unten durch /> : <span className="board-zone-badge">{`☠️${n || 0}/20`}</span>;
+}
 // HeroArtCrop lives in app-screens.jsx (the Singleplayer opponent-picker
 // uses it) — borrowed here to render CPU / avatar-less player portraits
 // next to the hand in-game using the same cropped hero art.
@@ -56397,10 +56453,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   // ★ Klang beim Erhalten von Counters (Baustein `ppZaehlerSummen` oben): Vergleich der Zähler-Summen je Zustand; erster Zustand und Spielwechsel nur merken.
   const prevZaehlerRef = useRef(null);
   useEffect(() => {
-    const jetzt = { raum: gameState.roomId, summen: ppZaehlerSummen(gameState) };
+    // Zähler-Plaketten (app-fx-96.jsx): je Plakette Anstieg (Funken, „+N", Klang) bzw. Verbrauch („−N", Splitter); deren Felder klingen
+    // dort — der Sammelklang hier nur noch für Zähler ohne Plakette (z. B. Applause auf Handkarten zählt nicht, Felder ohne Plakette schon).
+    const jetzt = { raum: gameState.roomId, summen: ppZaehlerSummen(gameState), staende: window.ppFx96Staende ? window.ppFx96Staende(gameState) : null };
     const vorher = prevZaehlerRef.current;
     prevZaehlerRef.current = jetzt;
-    if (vorher && vorher.raum === jetzt.raum && ppZaehlerGestiegen(vorher.summen, jetzt.summen)) ppZaehlerKlang();
+    if (!vorher || vorher.raum !== jetzt.raum) return;
+    const gemeldet = window.ppFx96Melden ? window.ppFx96Melden(vorher.staende, jetzt.staende) : null;
+    const ohne = (m) => { if (!gemeldet || !gemeldet.size) return m; const o = {}; for (const k of Object.keys(m)) if (!gemeldet.has(k)) o[k] = m[k]; return o; };
+    if (ppZaehlerGestiegen(ohne(vorher.summen), ohne(jetzt.summen))) ppZaehlerKlang();
   }, [gameState]);
   const prevHpRef = useRef(null);
   const prevCreatureHpRef = useRef(null);
@@ -59071,214 +59132,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 <div className="badge-zaehler-unten"
                   onMouseEnter={e => { const k = e.currentTarget.parentElement?.querySelector('.board-card'); if (k?._ppTip) { k.classList.add('pp-hover-durch'); setBoardTooltip(k._ppTip); } }}
                   onMouseLeave={e => { const k = e.currentTarget.parentElement?.querySelector('.board-card'); if (k) k.classList.remove('pp-hover-durch'); setBoardTooltip(null); }}>
-                {/* v704 (Puppets, Lucky Puppet Laki): Luck Counter auf dem Helden */}
-                {hero?.name && hero._luckCounter > 0 && (
-                  <div className="status-immune-icon puppet-counter-badge badge-zaehler"
-                    onMouseEnter={e => showGameTooltip(e, 'Luck Counter (Lucky Puppet Laki): when this target is chosen by an opponent\'s card or effect, Laki may remove all Luck Counters to redirect it to another target you control.')}
-                    onMouseLeave={hideGameTooltip}
-                  ><PxIcon z="🍀" />{hero._luckCounter > 1 ? <span className="puppet-counter-num">×{hero._luckCounter}</span> : null}</div>
-                )}
-                {/* ── Deepsea Counter badge (Siphem) ── */}
-                {/* ★ v1472: hier und an den Nachbar-Abzeichen stand
-                    `cursor: 'help'` — der native Pfeil mit Fragezeichen
-                    (Als Befund 28.9.). Jetzt 'default'; style.css
-                    („Global pixel cursor") macht daraus den Pixelpfeil. */}
-                {hero?.name && (hero.deepseaCounters || 0) > 0 && (
-                  <div
-                    className="deepsea-counter-badge badge-zaehler"
-                    style={{
-                      position: 'absolute', top: '6%', right: '6%',
-                      minWidth: 'calc(18px * var(--board-scale))',
-                      height: 'calc(18px * var(--board-scale))',
-                      padding: '0 calc(3px * var(--board-scale))',
-                      borderRadius: 'calc(9px * var(--board-scale))',
-                      background: 'radial-gradient(circle at 30% 30%, #7fdfff, #2b457e)',
-                      color: '#e5f5fa',
-                      fontFamily: 'Pixel Intv, monospace',
-                      fontSize: 'calc(9px * var(--board-scale))',
-                      fontWeight: 'bold', lineHeight: 1,
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      gap: 'calc(1px * var(--board-scale))',
-                      boxShadow: '0 0 calc(5px * var(--board-scale)) #1ac6ff, inset 0 0 calc(2px * var(--board-scale)) #b3e8f9',
-                      border: 'calc(1.5px * var(--board-scale)) solid #12101f',
-                      zIndex: 6, pointerEvents: 'auto', cursor: 'default',
-                    }}
-                    onMouseEnter={e => showGameTooltip(e, `Deepsea Counters: ${hero.deepseaCounters}`)}
-                    onMouseLeave={hideGameTooltip}
-                  >
-                    <PxIcon z="🌊" />{hero.deepseaCounters}
-                  </div>
-                )}
-                {/* ── Time Counter badge (Carris, the Time Keeper) ── */}
-                {hero?.name && (hero._timeCounters || 0) > 0 && (
-                  <div
-                    className="time-counter-badge badge-zaehler"
-                    style={{
-                      position: 'absolute', top: '6%', right: '6%',
-                      minWidth: 'calc(18px * var(--board-scale))',
-                      height: 'calc(18px * var(--board-scale))',
-                      padding: '0 calc(3px * var(--board-scale))',
-                      borderRadius: 'calc(9px * var(--board-scale))',
-                      background: 'radial-gradient(circle at 30% 30%, #f9ecb3, #8b5b04)',
-                      color: '#fff8e8',
-                      fontFamily: 'Pixel Intv, monospace',
-                      fontSize: 'calc(9px * var(--board-scale))',
-                      fontWeight: 'bold', lineHeight: 1,
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      gap: 'calc(1px * var(--board-scale))',
-                      boxShadow: '0 0 calc(5px * var(--board-scale)) #fad54a, inset 0 0 calc(2px * var(--board-scale)) #f7e0b5',
-                      border: 'calc(1.5px * var(--board-scale)) solid #27180c',
-                      zIndex: 6, pointerEvents: 'auto', cursor: 'default',
-                    }}
-                    onMouseEnter={e => showGameTooltip(e, `Time Counters: ${hero._timeCounters}. At the end of each of your turns Carris gains 1; at 3 or more, you lose the game.`)}
-                    onMouseLeave={hideGameTooltip}
-                  >
-                    <PxIcon z="⏳" />{hero._timeCounters}
-                  </div>
-                )}
-                {/* ── Divinity Counter badge (Pharaoh, the Lone Living Being) ── */}
-                {hero?.name && (hero._divinityCounters || 0) > 0 && (
-                  <div
-                    className="divinity-counter-badge badge-zaehler"
-                    style={{
-                      position: 'absolute', top: '6%', right: '6%',
-                      minWidth: 'calc(18px * var(--board-scale))',
-                      height: 'calc(18px * var(--board-scale))',
-                      padding: '0 calc(3px * var(--board-scale))',
-                      borderRadius: 'calc(9px * var(--board-scale))',
-                      background: 'radial-gradient(circle at 30% 30%, #f9ecb3, #a87c00)',
-                      color: '#fff8e8',
-                      fontFamily: 'Pixel Intv, monospace',
-                      fontSize: 'calc(9px * var(--board-scale))',
-                      fontWeight: 'bold', lineHeight: 1,
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      gap: 'calc(1px * var(--board-scale))',
-                      boxShadow: '0 0 calc(6px * var(--board-scale)) #fad54a, inset 0 0 calc(2px * var(--board-scale)) #f9ecb3',
-                      border: 'calc(1.5px * var(--board-scale)) solid #5a3c14',
-                      zIndex: 6, pointerEvents: 'auto', cursor: 'default',
-                    }}
-                    onMouseEnter={e => showGameTooltip(e, `Divinity Counters: ${hero._divinityCounters}. At the end of your turn, Pharaoh sacrifices a target you control, removes 1 counter and you draw 2 cards.`)}
-                    onMouseLeave={hideGameTooltip}
-                  >
-                    <PxIcon z="☥" />{hero._divinityCounters}
-                  </div>
-                )}
-                {/* ── Devour-Zaehler (Pseudonia, the Skill Devourer, v1275) ──
-                    Als Vorgabe 22.9.: oben in der Ecke wie die anderen
-                    Heldenzaehler. Zeigt, wie viele der drei Aufnahmen
-                    verbraucht sind; der Tooltip nennt die Helden. Auch fuer
-                    einen Helden, der Pseudonias Effekt gewonnen hat. */}
-                {hero?.name && (hero.name === 'Pseudonia, the Skill Devourer' || Array.isArray(hero._pseudoniaAbsorbiert)) && (
-                  <div
-                    className="pseudonia-counter-badge badge-zaehler"
-                    onMouseEnter={e => showGameTooltip(e, (() => {
-                      const liste = hero._pseudoniaAbsorbiert || [];
-                      return `Devoured Hero effects: ${liste.length}/3.` + (liste.length ? ` ${liste.join(' · ')}` : ' Pseudonia may devour the effects of up to three defeated Heroes.');
-                    })())}
-                    onMouseLeave={hideGameTooltip}
-                  >
-                    <PxIcon z="🦷" />{(hero._pseudoniaAbsorbiert || []).length}/3
-                  </div>
-                )}
-                {/* ── Evolution Counters (Waflav) ── */}
-                {hero?.name && hero._evolutionCounters > 0 && (
-                  <div className="badge-zaehler"
-                    onMouseEnter={e => showGameTooltip(e, `Evolution Counters: ${hero._evolutionCounters}. Waflav spends them to Ascend into its forms; Descending places them back.`)}
-                    onMouseLeave={hideGameTooltip}
-                    style={{
-                      position: 'absolute', right: '6%', top: '6%',
-                      display: 'flex', alignItems: 'center', gap: 2,
-                      padding: '2px 5px', borderRadius: 8,
-                      background: 'rgba(26,65,40,0.85)',
-                      border: '1px solid #68fdc1', color: '#b3f9cf',
-                      fontSize: '0.72em', fontWeight: 'bold',
-                      pointerEvents: 'auto', zIndex: 6,
-                      textShadow: '0 0 4px #4bcd7c',
-                    }}
-                  >
-                    <PxIcon z="🧬" />{hero._evolutionCounters}
-                  </div>
-                )}
-                {/* ── Invest Counters (Logan, the Investment Monkee) ── */}
-                {hero?.name && hero._investCounters > 0 && (
-                  <div className="badge-zaehler"
-                    onMouseEnter={e => showGameTooltip(e, `Invest Counters: ${hero._investCounters}. At the end of your turn Logan can cash them in for ${hero._investCounters} Gold or ${hero._investCounters * 5} damage. Drop to 0 Gold and they are all lost.`)}
-                    onMouseLeave={hideGameTooltip}
-                    style={{
-                      // Obere rechte Ecke (Als Vorgabe v344 — mittig sah
-                      // nicht gut aus). Kollidiert nicht mit den Evolution-
-                      // und Change-Counters, die dort ebenfalls sitzen:
-                      // die haengen an Waflav bzw. Argos, Logan ist keiner
-                      // von beiden.
-                      position: 'absolute', right: '6%', top: '6%',
-                      display: 'flex', alignItems: 'center', gap: 2,
-                      padding: '2px 5px', borderRadius: 8,
-                      background: 'rgba(51,35,0,0.85)',
-                      border: '1px solid #ffd066', color: '#fffbd2',
-                      fontSize: '0.72em', fontWeight: 'bold',
-                      pointerEvents: 'auto', zIndex: 6,
-                      textShadow: '0 0 4px #c79e05',
-                    }}
-                  >
-                    <PxIcon z="🪙" />{hero._investCounters}
-                  </div>
-                )}
-                {/* ── Prey Counters (Serket, Dread of the Desert) ── */}
-                {hero?.name && hero._preyCounters > 0 && (
-                  <div className="badge-zaehler"
-                    onMouseEnter={e => showGameTooltip(e, `Prey Counters: ${hero._preyCounters}. Serket's once-per-turn sting deals ${hero._preyCounters * 20} damage (20 per counter). Sacrificing a target you control adds 1 counter, a Hero 3.`)}
-                    onMouseLeave={hideGameTooltip}
-                    style={{
-                      position: 'absolute', right: '6%', top: '6%',
-                      display: 'flex', alignItems: 'center', gap: 2,
-                      padding: '2px 5px', borderRadius: 8,
-                      background: 'rgba(49,20,2,0.85)',
-                      border: '1px solid #f29a3e', color: '#fffbd2',
-                      fontSize: '0.72em', fontWeight: 'bold',
-                      pointerEvents: 'auto', zIndex: 6,
-                    }}
-                  >
-                    <PxIcon z="🦂" />{hero._preyCounters}
-                  </div>
-                )}
-                {/* ── Change Counters (Cosmic Depths) ── */}
-                {hero?.name && hero._changeCounters > 0 && (
-                  <div className="badge-zaehler"
-                    onMouseEnter={e => showGameTooltip(e, `Change Counters: ${hero._changeCounters}. Cosmic Depths counters used by Argos and the Cosmic Depths archetype.`)}
-                    onMouseLeave={hideGameTooltip}
-                    style={{
-                      position: 'absolute', left: '6%', top: '6%',
-                      display: 'flex', alignItems: 'center', gap: 2,
-                      padding: '2px 5px',
-                      fontFamily: "'Pixel Intv', 'Press Start 2P', monospace",
-                      fontSize: 'calc(10px * var(--board-scale))',
-                      color: '#f1e5fa',
-                      background: 'linear-gradient(135deg, rgba(112,45,179,0.92), rgba(64,26,102,0.92))',
-                      border: '1px solid #b866ff',
-                      borderRadius: 4,
-                      textShadow: '0 0 3px #000, 1px 1px 0 #000',
-                      boxShadow: '0 0 6px rgba(184,102,255,0.55)',
-                      zIndex: 5, pointerEvents: 'auto',
-                    }}
-                  >
-                    <span style={{ fontSize: 'calc(12px * var(--board-scale))', display: 'inline-flex' }}><PxIcon z="🌌" /></span>
-                    <span style={{ fontWeight: 'bold' }}>×{hero._changeCounters}</span>
-                  </div>
-                )}
+                {/* ★ Zähler-Plaketten (app-fx-96.jsx, wie die Terror-Plakette): Luck, Deepsea (Siphem), Time (Carris, 3 → verloren), Divinity (Pharaoh),
+                    Devour (Pseudonia, höchstens 3), Evolution (Waflav), Invest (Logan), Prey (Serket), Change (Argos) und der Revive-Zähler des eigenen
+                    Basis-Styx (der Server schickt ihn nur dem Besitzer) — alle in dieser Reihe; Anstieg/Verbrauch animiert `ppFx96Melden`. */}
+                {hero?.name ? <PpZaehlerHeld hero={hero} pi={pi} i={i} styx={!isOpp && (gameState.styxReviveCounter?.heroIdxs || []).includes(i) ? gameState.styxReviveCounter : null} /> : null}
                 </div>{/* Ende .badge-zaehler-unten */}
-                {/* ── Revive-Zaehler (Styx, 28.9.) ── unten mittig auf dem
-                    eigenen Basis-Styx, solange „Styx, the Opened Gate" in
-                    Rotation ist. Der Server schickt ihn nur dem Besitzer. */}
-                {!isOpp && hero?.name && (gameState.styxReviveCounter?.heroIdxs || []).includes(i) && (() => {
-                  const z = gameState.styxReviveCounter;
-                  return (
-                    <div className="styx-revive-counter"
-                      onMouseEnter={e => showGameTooltip(e, `Heroes revived this game: ${z.count}`)}
-                      onMouseLeave={hideGameTooltip}>
-                      <PxIcon z="👻" />{z.count}
-                    </div>
-                  );
-                })()}
                 {/* ── Ascension drag highlight ── */}
                 {/* v673: der pickHandCard-Drag auf eine Heldenzone nutzt
                     denselben Schein — aus Spielersicht ist es derselbe
@@ -60620,19 +60478,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                             onMouseLeave={hideGameTooltip}
                           >{ladung.remaining}</div>
                         ) : null}
-                        {/* v704 (Puppets): Luck (Laki) / Preserve (Vinny) Counter */}
-                        {cc?.luck > 0 ? (
-                          <div className="status-immune-icon puppet-counter-badge"
-                            onMouseEnter={e => showGameTooltip(e, 'Luck Counter (Lucky Puppet Laki): when this target is chosen by an opponent\'s card or effect, Laki may remove all Luck Counters to redirect it.')}
-                            onMouseLeave={hideGameTooltip}
-                          ><PxIcon z="🍀" />{cc.luck > 1 ? <span className="puppet-counter-num">×{cc.luck}</span> : null}</div>
-                        ) : null}
-                        {cc?.preserve > 0 ? (
-                          <div className="status-immune-icon puppet-counter-badge puppet-counter-badge-2"
-                            onMouseEnter={e => showGameTooltip(e, 'Preserve Counter (Preserving Puppet Vinny): when an opponent\'s card or effect would affect this Creature, Vinny may remove all Preserve Counters to negate its effects on the preserved Creatures.')}
-                            onMouseLeave={hideGameTooltip}
-                          ><PxIcon z="🔒" />{cc.preserve > 1 ? <span className="puppet-counter-num">×{cc.preserve}</span> : null}</div>
-                        ) : null}
+                        {/* Zähler-Plaketten (app-fx-96.jsx): Luck/Preserve (Puppets), Balance (Charm of Balance) … — eine Reihe unten auf der Karte */}
+                        {cc ? <PpZaehlerKreatur cc={cc} cKey={`${pi}-${i}-${z}`} /> : null}
                         {cc ? <BuffColumn buffs={cc.buffs} statuses={cc} cardName={cards[cards.length-1]} /> : null}
                         {/* Regeneration (Spell-Anhängsel): Stufe, als die sie läuft (60/120/180 HP je Zug) */}
                         {cards[cards.length - 1] === 'Regeneration' && cc?.regenerationLevel > 0 ? (
@@ -60645,16 +60492,6 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                         <span className="head-counter-num">Lv {cc.regenerationLevel}</span>
                       </div>
                     ) : null}
-                        {cc?.balance > 0 ? (
-                          <div className="head-counter-badge"
-                            onMouseEnter={e => showGameTooltip(e, `Balance Counters: ${cc.balance}. Charm of Balance lets you draw this many cards once per turn.`)}
-                            onMouseLeave={hideGameTooltip}
-                            style={{ background: 'linear-gradient(135deg, #ffd066, #a87c00)', borderColor: '#8b5b04', color: '#332300' }}
-                          >
-                            <span className="head-counter-icon">⚖️</span>
-                            <span className="head-counter-num">×{cc.balance}</span>
-                          </div>
-                        ) : null}
                       </>
                     ) : (
                     <>
@@ -60924,75 +60761,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                         </div>
                       );
                     })()}
-                    {cc?.headCounter > 0 ? (
-                      <div className="head-counter-badge"
-                        onMouseEnter={e => showGameTooltip(e, `Head Counters: ${cc.headCounter}. This Creature can hit up to ${cc.headCounter} different targets with its Hydra strike.`)}
-                        onMouseLeave={hideGameTooltip}
-                      >
-                        <span className="head-counter-icon">🐲</span>
-                        <span className="head-counter-num">×{cc.headCounter}</span>
-                      </div>
-                    ) : null}
-                    {cc?.demonCounter > 0 ? (
-                      <div className="head-counter-badge head-counter-badge--raised"
-                        onMouseEnter={e => showGameTooltip(e, `Demon Counters: ${cc.demonCounter}. Horned Demon's strike deals 50 damage per Demon Counter.`)}
-                        onMouseLeave={hideGameTooltip}
-                        style={{ background: 'linear-gradient(135deg, #702db3, #b5171c)', borderColor: '#3a0000' }}
-                      >
-                        <span className="head-counter-icon">😈</span>
-                        <span className="head-counter-num">×{cc.demonCounter}</span>
-                      </div>
-                    ) : null}
-                    {cc?.skullCounter > 0 ? (
-                      <div className="head-counter-badge head-counter-badge--raised"
-                        onMouseEnter={e => showGameTooltip(e, `Skull Counters: ${cc.skullCounter}. At the end of its controller's turn it can be passed on for ${cc.skullCounter} discarded card${cc.skullCounter === 1 ? '' : 's'} — otherwise it explodes for ${50 + 50 * cc.skullCounter} damage to all of that player's targets.`)}
-                        onMouseLeave={hideGameTooltip}
-                        style={{ background: 'linear-gradient(135deg, #ebdcc1, #e92f38)', borderColor: '#291f3d' }}
-                      >
-                        <span className="head-counter-icon">💀</span>
-                        <span className="head-counter-num">×{cc.skullCounter}</span>
-                      </div>
-                    ) : null}
-                    {cc?.bombCounters > 0 ? (
-                      <div className="head-counter-badge"
-                        onMouseEnter={e => showGameTooltip(e, `Bomb Counters: ${cc.bombCounters}. While Time Bomblebee has Bomb Counters, it cannot take damage or be defeated. At the start of the opponent's turn, all Bomb Counters are removed and 150 damage is dealt to a chosen Creature.`)}
-                        onMouseLeave={hideGameTooltip}
-                        style={{ background: 'linear-gradient(135deg, #f9ac20, #ff491a)', borderColor: '#7a1900' }}
-                      >
-                        <span className="head-counter-icon">💣</span>
-                        <span className="head-counter-num">×{cc.bombCounters}</span>
-                      </div>
-                    ) : null}
-                    {(cc?.pythiaCounters > 0 || cc?.pythiaPlan) ? (
-                      <div className="head-counter-badge"
-                        onMouseEnter={e => showGameTooltip(e, `Pythia Counters: ${cc.pythiaCounters || 0}. Pythia places 1 at the beginning of each of her controller's turns. When the third is placed, ${cc.pythiaPlan ? `the chosen target (${cc.pythiaPlan.cardName}) is immediately defeated` : 'nothing happens (the chosen target is gone)'}.`)}
-                        onMouseLeave={hideGameTooltip}
-                        style={{ background: '#3ddc57', borderColor: '#167927', color: '#0f2412' }}
-                      >
-                        <span className="head-counter-icon"><PxIcon z="🔮" /></span>
-                        <span className="head-counter-num">×{cc.pythiaCounters || 0}</span>
-                      </div>
-                    ) : null}
-                    {cc?.changeCounter > 0 ? (
-                      <div className="head-counter-badge"
-                        onMouseEnter={e => showGameTooltip(e, `Change Counters: ${cc.changeCounter}. Cosmic Depths counters used by Analyzer, Gatherer, Argos and friends.`)}
-                        onMouseLeave={hideGameTooltip}
-                        style={{ background: 'linear-gradient(135deg, #702db3, #401a66)', borderColor: '#b866ff', color: '#f1e5fa' }}
-                      >
-                        <span className="head-counter-icon"><PxIcon z="🌌" /></span>
-                        <span className="head-counter-num">×{cc.changeCounter}</span>
-                      </div>
-                    ) : null}
-                    {cc?.balance > 0 ? (
-                      <div className="head-counter-badge"
-                        onMouseEnter={e => showGameTooltip(e, `Balance Counters: ${cc.balance}. Charm of Balance lets you draw this many cards once per turn.`)}
-                        onMouseLeave={hideGameTooltip}
-                        style={{ background: 'linear-gradient(135deg, #ffd066, #a87c00)', borderColor: '#8b5b04', color: '#332300' }}
-                      >
-                        <span className="head-counter-icon">⚖️</span>
-                        <span className="head-counter-num">×{cc.balance}</span>
-                      </div>
-                    ) : null}
+                    {/* ★ Zähler-Plaketten (app-fx-96.jsx, wie die Terror-Plakette): Head/Demon/Skull/Bomb/Pythia/Change/Balance/Bunny-Bomb/Applause/Luck/Preserve
+                        — eine Reihe unten auf der Karte über der HP-Zeile; Anstieg/Verbrauch animiert `ppFx96Melden` aus dem Zustandsvergleich. */}
+                    {cc ? <PpZaehlerKreatur cc={cc} cKey={`${pi}-${i}-${z}`} /> : null}
                     {/* Resilient Monkees Schutzschild (v347). Der Zaehler
                         traegt seine Verfallsrunde; `gs.turn` steht im
                         Zustand, also kann der Client selbst entscheiden,
@@ -61009,16 +60780,6 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     {cc?._zusatzName ? (
                       <div style={{ position: 'absolute', left: 0, right: 0, top: 2, textAlign: 'center', pointerEvents: 'none', zIndex: 6 }}>
                         <span style={{ display: 'inline-block', maxWidth: '94%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', padding: '1px 3px', fontFamily: "'Pixel Intv', 'Press Start 2P', monospace", fontSize: 'calc(8px * var(--board-scale))', lineHeight: 1.1, color: '#b3f9b8', background: '#29663f', border: '1px solid #3ddc57', textShadow: '1px 1px 0 #000' }}>{cc._zusatzName}</span>
-                      </div>
-                    ) : null}
-                    {cc?.bunnyBombCounter > 0 ? (
-                      <div className="head-counter-badge"
-                        onMouseEnter={e => showGameTooltip(e, `Bomb Counters: ${cc.bunnyBombCounter}. Bunny Bombs deals ${cc.bunnyBombCounter * 20} damage to every target on the board when it is defeated.`)}
-                        onMouseLeave={hideGameTooltip}
-                        style={{ background: 'linear-gradient(135deg, #e37435, #b62600)', borderColor: '#6a1c14', color: '#fff8e8' }}
-                      >
-                        <span className="head-counter-icon">🧨</span>
-                        <span className="head-counter-num">×{cc.bunnyBombCounter}</span>
                       </div>
                     ) : null}
                     {(() => { return cc?.additionalActionAvail ? <div className="additional-action-icon"
@@ -61052,7 +60813,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     {!_kreaturFigurDa && cards.length > 0 && ppKreaturStatusSymbole(cc, cards[cards.length - 1], p)
                       ? <HeroStatusSymbole st={ppKreaturStatusSymbole(cc, cards[cards.length - 1], p)} k={ppStatusSymbolK()} links="calc(100% - 4px)" oben="6%" />
                       : null}
-                    {cc?.applause > 0 ? <ApplauseBadge n={cc.applause} akey={`b:${pi}:${i}:${z}`} /> : null}
+                    {/* Applause Counter: Plakette in der Zähler-Reihe (PpZaehlerKreatur); die Hand behält das ApplauseBadge */}
                     {cc?.bleeding ? <BleedingOverlay /> : null}
                     {cc?.frozen ? <FrozenOverlay /> : null}
                     {cc?._zoneAura === 'necro_flicker' ? <NecroFlickerAura /> : null}
@@ -61062,19 +60823,6 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                       karte={cards[cards.length-1]} /> : null}
                     {/* v1143: ohne Handliste, siehe Heldenreihe */}
                     {cc ? <StatusBadges counters={cc} isHero={false} player={p} cardName={cards[cards.length-1]} /> : null}
-                    {/* v704 (Puppets): Luck (Laki) / Preserve (Vinny) Counter */}
-                    {cc?.luck > 0 ? (
-                      <div className="status-immune-icon puppet-counter-badge"
-                        onMouseEnter={e => showGameTooltip(e, 'Luck Counter (Lucky Puppet Laki): when this target is chosen by an opponent\'s card or effect, Laki may remove all Luck Counters to redirect it.')}
-                        onMouseLeave={hideGameTooltip}
-                      ><PxIcon z="🍀" />{cc.luck > 1 ? <span className="puppet-counter-num">×{cc.luck}</span> : null}</div>
-                    ) : null}
-                    {cc?.preserve > 0 ? (
-                      <div className="status-immune-icon puppet-counter-badge puppet-counter-badge-2"
-                        onMouseEnter={e => showGameTooltip(e, 'Preserve Counter (Preserving Puppet Vinny): when an opponent\'s card or effect would affect this Creature, Vinny may remove all Preserve Counters to negate its effects on the preserved Creatures.')}
-                        onMouseLeave={hideGameTooltip}
-                      ><PxIcon z="🔒" />{cc.preserve > 1 ? <span className="puppet-counter-num">×{cc.preserve}</span> : null}</div>
-                    ) : null}
                     {cc ? <BuffColumn buffs={cc.buffs} statuses={cc} cardName={cards[cards.length-1]} /> : null}
                     {ladung ? (
                       <div className={'zone-charge-badge' + (ladung.remaining === 0 ? ' zone-charge-empty' : '')}
@@ -61877,7 +61625,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     className={(myAreaCls + ' area-zone-me').trim()}
                     dataAttrs={{ 'data-area-zone': '1', 'data-area-owner': 'me' }}
                     badge={(gameState.areaZones?.[myIdx] || []).includes('Doom Clock')
-                      ? `☠️${gameState.doomCounters?.[myIdx] || 0}/20` : (gameState.areaBadges?.[myIdx] || null)}
+                      ? <PpZaehlerDoom n={gameState.doomCounters?.[myIdx] || 0} /> : (gameState.areaBadges?.[myIdx] || null)}
                     badgeTip={(gameState.areaZones?.[myIdx] || []).includes('Pyramid of Schemers') ? window.PP_PYRAMID_TIP : null}
                     onClick={onMyAreaClick}
                     renderStack={(cards) => (
@@ -61891,7 +61639,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     className={(oppAreaCls + ' area-zone-opp').trim()}
                     dataAttrs={{ 'data-area-zone': '1', 'data-area-owner': 'opp' }}
                     badge={(gameState.areaZones?.[oppIdx] || []).includes('Doom Clock')
-                      ? `☠️${gameState.doomCounters?.[oppIdx] || 0}/20` : (gameState.areaBadges?.[oppIdx] || null)}
+                      ? <PpZaehlerDoom n={gameState.doomCounters?.[oppIdx] || 0} /> : (gameState.areaBadges?.[oppIdx] || null)}
                     badgeTip={(gameState.areaZones?.[oppIdx] || []).includes('Pyramid of Schemers') ? window.PP_PYRAMID_TIP : null}
                     onClick={onOppAreaClick}
                     renderStack={(cards) => (

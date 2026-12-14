@@ -210,7 +210,7 @@ Why the makers' major. Since the three nights by the radio he has been designing
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("dmitri", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (55):
+- Quellen (58):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
   - +1 `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) „Checked on him“ [wenn nicht met_dmitri › Option „"Are you all right?"“]
@@ -232,6 +232,9 @@ Why the makers' major. Since the three nights by the radio he has been designing
   - +1 `bf_embers` (Tag 5, „Glut“) „Sat with me at the embers“ [Option „Sit with the boy under the blanket and watch the last of it.“]
   - +1 `umb_dmitri` (Tag 6–26, „Dmitris Nachtlog“) „Took the second cup“ [wenn s.vars.umb_dmitri_n <= 3]
   - +1 `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) „Sat with him over the log“ [über umb_star_fig › wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})[k] …]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 Freetime dmitri „Remembered the tea“ [wenn nicht !!s.flags[k] › Option „"Thanks for the tea on the boat."“ › wenn !!s…]
   - -1 Freetime dmitri „Called me lazy“ [wenn nicht !!s.flags[k] › Option „"Lazy afternoon, then?"“]
   - +2 Freetime dmitri „Shared the tea“ [wenn nicht !!s.flags[k] › wenn !!s.flags[k] › Option „Take the tea.“]

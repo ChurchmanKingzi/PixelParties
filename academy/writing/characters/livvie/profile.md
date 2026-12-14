@@ -236,7 +236,7 @@ Dark turn: the curfew (when the collapses multiply; no fixed day) kills her even
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("livvie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (63):
+- Quellen (66):
   - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Told her straight“ [wenn nicht met_livvie › Option „"It's my deck. All of it. I keep making sure it…]
   - +3 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Shared my roll“ [wenn nicht met_livvie › Option „"I'm getting one, and I can't manage a whole on…]
   - +3 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Bought her a roll“ [wenn nicht met_livvie › Option „"Let me buy you one. It's three coins."“ › wenn…]
@@ -263,6 +263,9 @@ Dark turn: the curfew (when the collapses multiply; no fixed day) kills her even
   - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Paid without fuss“ [über isle_livvie › wenn nicht isle_livvie_done › Option „Challenge Livvie to a …]
   - +1 `nm_lanterns` (Tag 6, „Laternen auf dem alten Zollhof“) „Bought a skewer at my stall“ [Option „Buy a skewer from Livvie. (2 Smug Coins)“ › wenn (s.coins || 0) >= 2]
   - +1 `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) „Asked her the price of it“
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 Freetime livvie „Asked to share the work“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Anything on there for two?"“]
   - +1 Freetime livvie „Offered, didn't push“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What's it all for?"“ › Option „"Ca…]
   - -1 Freetime livvie „Told her to rest“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You should rest. It's your first d…]

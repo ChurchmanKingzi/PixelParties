@@ -233,7 +233,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("maisie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (61):
+- Quellen (64):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
   - +1 `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) „Fair question, fairly asked“ [wenn nicht met_maisie › Option „"Are you allowed to take the ship apart?"“]
@@ -266,6 +266,9 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - -1 `mf_toaster_gift` (Tag 15–22, „Die Übergabe des Toasters“) „Blew on a spark“ [Option „Blow the spark out.“]
   - +1 `fiona_porch_supper` (Tag 18–23, „Abendessen auf der Veranda“) „Sat the staff down“ [Option „Pull out the third chair for Maisie.“]
   - +1 `fiona_porch_supper` (Tag 18–23, „Abendessen auf der Veranda“) „Praised the carrying“ [Option „"The stew's excellent, Maisie."“]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 Freetime maisie „Held the lamp“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Need a hand?"“]
   - -1 Freetime maisie „Told her she can't“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What are you building?"“ › Option …]
   - +1 Freetime maisie „Believed in the hologram“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What are you building?"“ › Option …]

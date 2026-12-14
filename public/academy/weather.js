@@ -349,9 +349,33 @@
   // ───────── Klang ─────────
   // Schleifen je Klang (Datei → Audio); die Lautstärken laufen je Datei auf ihr Ziel zu, so blenden Wetterwechsel über
   const LOOPS = ['weather_rain', 'weather_rain_inside', 'weather_hail', 'weather_hail_inside', 'weather_snow'];
+  // Lückenlos (Spielgestalter 14.12.2026: „Der Regen-Sound ist zu laut und loopt nicht sauber“): <audio loop> setzt an der Naht kurz
+  // aus, darum laufen die Schleifen über WebAudio (AudioBufferSourceNode mit loop); die Dateien selbst sind an der Naht überblendet
+  // (Ende → Anfang, 1,2 s). Ohne AudioContext Rückfall auf <audio loop>.
   const loops = {}, vols = {}; LOOPS.forEach(n => { vols[n] = 0; });
+  let wctx = null;
+  function wxCtx() {
+    if (wctx) { if (wctx.state === 'suspended') wctx.resume().catch(() => {}); return wctx; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    try { wctx = new AC(); } catch (e) { wctx = null; } return wctx;
+  }
+  function webLoop(name, c) {
+    const o = { volume: 0, paused: true, src: null, buf: null, loading: false, gain: c.createGain() };
+    o.gain.gain.value = 0; o.gain.connect(c.destination);
+    const start = () => { if (!o.buf || o.src) return; const s = c.createBufferSource(); s.buffer = o.buf; s.loop = true; s.connect(o.gain); s.start(); o.src = s; };
+    o.play = () => { o.paused = false; if (o.buf) start(); else if (!o.loading) { o.loading = true;
+      fetch(SND + name + '.ogg').then(r => r.arrayBuffer()).then(b => new Promise((res, rej) => c.decodeAudioData(b, res, rej))).then(buf => { o.buf = buf; if (!o.paused) start(); }).catch(() => {}); }
+      return null; };
+    o.pause = () => { o.paused = true; if (o.src) { try { o.src.stop(); } catch (e) {} o.src.disconnect(); o.src = null; } };
+    Object.defineProperty(o, 'vol', { set(v) { o.volume = v; try { o.gain.gain.setTargetAtTime(v, c.currentTime, 0.05); } catch (e) { o.gain.gain.value = v; } } });
+    return o;
+  }
   function loopEl(name) {
-    if (!loops[name]) { const a = new Audio(SND + name + '.ogg'); a.loop = true; a.volume = 0; loops[name] = a; }
+    if (!loops[name]) {
+      const c = wxCtx();
+      if (c) loops[name] = webLoop(name, c);
+      else { const a = new Audio(SND + name + '.ogg'); a.loop = true; a.volume = 0; loops[name] = a; }
+    }
     return loops[name];
   }
   let lastSlot = -1;
@@ -359,14 +383,15 @@
     const want = {}; LOOPS.forEach(n => { want[n] = 0; });
     const live = !!S && audioOn && audioUnlocked && !document.hidden && !window.ppDuelOn;
     const st = live ? state(S) : { type: 'clear', k: 0 }, out = live && outdoors();
-    if (WET[st.type]) { const v = (st.type === 'storm' ? 0.42 : 0.3) * st.k; if (out) want.weather_rain = v; else want.weather_rain_inside = v * 0.75; }
-    if (st.type === 'hail') { const v = 0.4 * st.k; if (out) want.weather_hail = v; else want.weather_hail_inside = v * 0.8; }
-    if (st.type === 'snow' && out) want.weather_snow = 0.32 * st.k;
+    // Pegel leiser (Spielgestalter 14.12.2026; vorher Regen 0,3 / Sturm 0,42, Hagel 0,4, Schnee 0,32)
+    if (WET[st.type]) { const v = (st.type === 'storm' ? 0.2 : 0.13) * st.k; if (out) want.weather_rain = v; else want.weather_rain_inside = v * 0.75; }
+    if (st.type === 'hail') { const v = 0.22 * st.k; if (out) want.weather_hail = v; else want.weather_hail_inside = v * 0.8; }
+    if (st.type === 'snow' && out) want.weather_snow = 0.18 * st.k;
     for (const w of LOOPS) {
       const target = want[w], cur = vols[w], next = cur < target ? Math.min(target, cur + 0.03) : Math.max(target, cur - 0.03);
       if (next === cur && !next) continue;
       vols[w] = next; const a = loopEl(w);
-      try { a.volume = next; if (next > 0 && a.paused) { const p = a.play(); if (p && p.catch) p.catch(() => {}); } else if (!next && !a.paused) a.pause(); } catch (e) {}
+      try { if ('vol' in a) a.vol = next; else a.volume = next; if (next > 0 && a.paused) { const p = a.play(); if (p && p.catch) p.catch(() => {}); } else if (!next && !a.paused) a.pause(); } catch (e) {}
     }
     // Donner: einmal je Blitz, 0,4–1,9 s danach; drinnen leiser
     if (live && st.type === 'storm' && st.k >= 0.5) {

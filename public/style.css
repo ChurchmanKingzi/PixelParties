@@ -7525,13 +7525,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   color: #f7e0b5;
 }
 
-/* Hoeher gesetztes Abzeichen (v602, Als Befund: der Demon Counter
-   verdeckte die HP-Leiste des Demons). Sitzt ueber der HP-Leiste statt
-   in der unteren Ecke. Nur fuer Zaehler, die es ausdruecklich tragen —
-   die uebrigen Abzeichen bleiben, wo sie sind. */
-.head-counter-badge.head-counter-badge--raised {
-  bottom: calc(15px * var(--board-scale));
-}
 
 /* ── Konzert (concert_revival, Hymn of Rebirth v631) ─────────────── */
 .anim-concert-cone {
@@ -7930,6 +7923,42 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   0% { opacity: 1; }
   50% { opacity: 0; }
 }
+
+/* ── ZÄHLER-PLAKETTEN (app-fx-96.jsx) ──────────────────────────────
+   Jeder Zähler auf einer Brettkarte als Pixel-Tafel wie die Terror-Plakette.
+   Kreaturen/Equips: eine Reihe unten über der HP-Zeile (die Plaketten teilen
+   sich die Kartenbreite und werden schmaler, statt nach oben unter die Figur
+   umzubrechen); Helden: in `.badge-zaehler-unten`; Doom Clock: unten mittig an
+   der Area. Das Gefahr-Blinken schaltet ein gemeinsamer 2-Hz-Zeitgeber (kein
+   Dauerlauf hier); nur der Anstieg-Blitz ist CSS, einmalig. */
+.pp-zaehler-plakette {
+  position: relative;
+  flex: 0 0 auto;
+  z-index: 6;
+  pointer-events: auto;
+  cursor: url("/cursor-arrow.png?v=4") 2 2, default;
+  line-height: 0;
+}
+.pp-zaehler-plakette.pp-zaehler-unten-mitte {
+  position: absolute;
+  left: 50%;
+  bottom: 2%;
+  transform: translateX(-50%);
+  z-index: 12;
+}
+.pp-zaehler-reihe {
+  position: absolute;
+  left: 1px; right: 1px;
+  bottom: calc(13px * var(--board-scale));
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1px;
+  z-index: 6;
+  pointer-events: none;
+}
+.pp-zaehler-plakette .pp-zaehler-neu { opacity: 0; animation: ppTerrorNeu .6s steps(1) 1; }
 
 @keyframes nomuSparkle {
   0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
@@ -12687,13 +12716,14 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
 .pz-zaehler-unten > .head-counter-badge .head-counter-icon { font-size: calc(13px * var(--board-scale)); }
 .badge-zaehler { order: -1; }
 /* ★ ZÄHLER UNTEN (Als Vorgabe 4.12.): die Zähler eines Helden (Serket, Logan, Siphem, Carris …) stehen in einer Reihe UNTEN auf der Karte, zwischen der
-   animierten Figur und der HP/ATK-Zeile — oben rechts verdeckte sie die Figur. Mehr Zähler als nebeneinander passen brechen nach OBEN um. */
+   animierten Figur und der HP/ATK-Zeile — oben rechts verdeckte sie die Figur. Seit den Zähler-Plaketten (app-fx-96.jsx) teilen sich die Plaketten die
+   Kartenbreite (sie werden schmaler statt umzubrechen — nach oben ständen sie unter der Figur); die Reihe bricht deshalb nicht um. */
 .badge-zaehler-unten {
   position: absolute;
   left: 2px; right: 2px;
   bottom: calc(13px * var(--board-scale));
   display: flex;
-  flex-flow: row wrap-reverse;
+  flex-flow: row nowrap;
   align-items: flex-end;
   justify-content: center;
   gap: 2px;
@@ -19951,9 +19981,6 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   animation: pileUsablePulse 1.4s ease-in-out infinite;
 }
 
-/* v704 (Puppets): Luck-/Preserve-Counter-Badges (Laki / Vinny) */
-.puppet-counter-badge { top: auto; bottom: 4px; left: 4px; right: auto; font-size: 13px; }
-.puppet-counter-badge-2 { left: 24px; }
 
 /* v904 (Vena, the Bounty Huntress): Kopfgeld-Marke auf dem markierten
    Helden. Sitzt oben rechts, damit sie den Status-Abzeichen (oben
@@ -19964,7 +19991,6 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   font-size: 13px;
   box-shadow: 0 0 0 2px rgba(254,81,84,.85), 0 0 8px rgba(254,81,84,.55);
 }
-.puppet-counter-num { font-size: 9px; font-weight: 700; margin-left: 1px; color: #fff; text-shadow: 0 0 3px #000; }
 
 /* v712 (Bleed): persistent red drips on a bleeding Hero/Creature */
 .status-bleeding-overlay {
@@ -22074,31 +22100,6 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   .auth-rumpf .auth-or--konto { margin: 6px 0 6px; }
 }
 
-/* ═══ DEVOUR-ZAEHLER (Pseudonia, v1275) ═══════════════════════════════
-   Oben rechts auf der Heldenkarte, Form wie die anderen Heldenzaehler
-   (Divinity, Evolution). Violett nach Pseudonias Strahl. */
-.pseudonia-counter-badge {
-  position: absolute;
-  top: 6%;
-  right: 6%;
-  display: flex;
-  align-items: center;
-  gap: calc(1px * var(--board-scale));
-  padding: 0 calc(4px * var(--board-scale));
-  height: calc(18px * var(--board-scale));
-  border-radius: 0;
-  background: linear-gradient(135deg, #b38ed7 0 33%, #b278ed 33% 67%, #702db3 67%);
-  border: calc(1.5px * var(--board-scale)) solid #2e0a51;
-  color: #e5edfa;
-  font-family: 'Pixel Intv', monospace;
-  font-size: calc(9px * var(--board-scale));
-  font-weight: bold;
-  line-height: 1;
-  box-shadow: 0 0 calc(6px * var(--board-scale)) #b866ff, inset 0 0 calc(2px * var(--board-scale)) #f1e5fa;
-  z-index: 6;
-  pointer-events: auto;
-  cursor: url("/cursor-arrow.png?v=4") 2 2, default;
-}
 
 /* ═══════════════════════════════════════════════════════════════════════
    ★ v1289 — SPIELERPROFIL-POPUP (Als Vorgabe 23.9.)
@@ -25134,21 +25135,7 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   box-shadow: 0 0 0 1px var(--pp-kontur), 2px 2px 0 rgba(0, 0, 0, .5);
 }
 
-/* ── Styx, the Opened Gate (28.9.) — Tor zur Geisterwelt ── */
-/* ── Styx: Revive-Zaehler unten mittig auf dem Basis-Styx (28.9.) ── */
-.styx-revive-counter {
-  position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%);
-  display: flex; align-items: center; gap: calc(2px * var(--board-scale));
-  min-width: calc(18px * var(--board-scale)); height: calc(18px * var(--board-scale));
-  padding: 0 calc(5px * var(--board-scale)); border-radius: 0;
-  background: linear-gradient(135deg, #77c8ee 0 33%, #405f8c 33% 67%, #14285a 67%);
-  color: #e5f5fa; font-family: 'Pixel Intv', monospace; font-size: calc(9px * var(--board-scale));
-  font-weight: bold; line-height: 1; justify-content: center;
-  border: calc(1.5px * var(--board-scale)) solid #12101f;
-  box-shadow: 0 0 calc(5px * var(--board-scale)) #66d9ff, inset 0 0 calc(2px * var(--board-scale)) #d6b3f9;
-  z-index: 7; pointer-events: auto; cursor: default;
-}
-
+/* ── Styx, the Opened Gate (28.9.): der Revive-Zähler ist eine Zähler-Plakette (app-fx-96.jsx) in `.badge-zaehler-unten` ── */
 
 /* ── Sett, the Adept of Necromancy: totes Flackern (Als Vorgabe 29.9.) ──
    Lila Pixel-Flammen (Sprite `PP_NECROFLAMME`) am Kartenrand plus ein

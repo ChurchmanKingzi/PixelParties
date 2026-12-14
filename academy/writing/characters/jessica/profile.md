@@ -236,7 +236,7 @@ Dark turn: she is not brave about monsters and does not pretend to be. Once the 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("jessica", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (73):
+- Quellen (76):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +2 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Crossed the deck plainly“ [wenn nicht met_jessica › Option „"Hello. I'm Rowan. I only came over to say tha…]
@@ -278,6 +278,9 @@ Dark turn: she is not brave about monsters and does not pretend to be. Once the 
   - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „A wicked dare, well chosen“ [Option „Toward Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › wenn…]
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Asked me to name something“ [Option „Toward Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › wenn…]
   - +1 `bf_crowd` (Tag 5, „Die anderen Wohnheime kommen“) „Asked how she found us“ [Option „Ask Jessica how the other half is looking so far.“]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - -1 Freetime jessica „Said 'must be nice'“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Seven o'c…]
   - +1 Freetime jessica „Very nearly invited me properly“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Come down…]
   - +1 Freetime jessica „Noticed Clémence“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"That's a …]
@@ -304,10 +307,7 @@ Dark turn: she is not brave about monsters and does not pretend to be. Once the 
   - -1 Freetime jessica „Offered to pay“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn s.day === 6 &…]
   - -1 Freetime jessica „Called me precious“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"It's only…]
   - +1 Freetime jessica „Offered to fetch me properly“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Next time…]
-  - +1 Freetime jessica „Asked why“ [wenn nicht jessica_calls_rowan && ((s.vars || {})["jessica_named"] || 0) > 0 &&…]
-  - -1 Freetime jessica „Offered her money“ [wenn nicht jessica_calls_rowan && ((s.vars || {})["jessica_named"] || 0) > 0 &&…]
-  - -1 Freetime jessica „Pitied me“ [wenn nicht jessica_calls_rowan && ((s.vars || {})["jessica_named"] || 0) > 0 &&…]
-  - … und 3 weitere
+  - … und 6 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
