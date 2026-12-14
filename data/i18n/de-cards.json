@@ -1079,6 +1079,11 @@
 "name": "Zukunftstech-Mech",
 "effect": "Du darfst einmal pro Zug ein Ziel wählen und ihm 80 Schaden zufügen. Wiederhole diesen Effekt so oft, wie sich \"Zukunftstech-Mech\"-Karten in deinem Ablagestapel befinden."
 },
+"Future Tech Mecha Pilot Heinz": {
+"name": "Zukunftstech-Mecha-Pilot Heinz",
+"effect": "Du musst diesen Helden aus deiner Hand auf einen \"Visionary Genius Heinz\" spielen, den du kontrollierst, indem du drei verschiedene Ausrüstungs-Artefakte aus seinen Support-Zonen löschst. Die aktuellen und maximalen HP dieses Helden werden für jedes verschiedene Artefakt, das an ihm ausgerüstet ist, um 100 erhöht. Die Einmal-pro-Zug-Effekte von Artefakten, die an diesem Helden ausgerüstet sind, werden ein zweites Mal ausgelöst.",
+"startingAbility1": "Füge ein Ausrüstungs-Artefakt \naus deinem Deck oder Ablagestapel deiner Hand hinzu"
+},
 "Future Tech Organnon": {
 "name": "Zukunftstech-Organnon",
 "effect": "Dieser Zauber kann nur von einem Helden mit Erfinden 3 verwendet werden. Füge allen Zielen, die dein Gegner kontrolliert, Schaden in Höhe des 50-Fachen der Anzahl der \"Zukunftstech-Organnon\"-Karten in deinem Ablagestapel zu. Du kannst in diesem Zug keinen anderen Schaden an Zielen zufügen, die dein Gegner kontrolliert."
@@ -6120,6 +6125,7 @@
 "Future Tech Drone": "w",
 "Future Tech Gunslinger Riffel": "w",
 "Future Tech Mech": "m",
+"Future Tech Mecha Pilot Heinz": "m",
 "Gabby, the Boarding Broad": "w",
 "Gabby, the Pirate Zombie": "w",
 "Gangster Angel": "m",

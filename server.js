@@ -13566,6 +13566,14 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
       hoptReserved = false; // reservation becomes the final consumption
       if (gs._pendingCardReveal) room.engine._firePendingCardReveal();
       else room.engine._firePendingPlayLog();
+      // Future Tech Mecha Pilot Heinz: „The once per turn effects of Artifacts equipped to this Hero trigger a second time" — der Träger-Held
+      // darf den eben vollzogenen Lauf wiederholen (ohne zweite Sperre, ohne Aktion). Ein Abbruch/Fizzle des ZWEITEN Laufs ändert am ersten nichts.
+      try {
+        const _zweit = loadCardEffect(hero.name);
+        if (typeof _zweit?.zweiterEquipLauf === 'function') {
+          await _zweit.zweiterEquipLauf({ engine: room.engine, pi, hero, heroIdx, brett: _brett, inst, script });
+        }
+      } catch (err) { console.error('[doActivateEquipEffect:zweiterLauf]', err.message); }
     } else {
       // Standard cancel rolls HOPT back. Gerrymander veto on a "may"
       // confirm keeps it consumed — the activator committed and opp's

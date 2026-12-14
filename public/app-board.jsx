@@ -53569,6 +53569,23 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       } catch (e) { /* nur Optik */ }
     };
     socket.on('play_echo_dampen', onEchoDampen);
+    // Future Tech Mecha Pilot Heinz: Übertaktung der Ausrüstung vor dem zweiten Lauf + HP-Zuschlag am Helden (app-fx-101)
+    const onHeinzOverdrive = (d) => {
+      try {
+        if (!d || !window.ppFx101Overdrive || !d.to) return;
+        const to = saltZone(d.to);
+        if (to.el) window.ppFx101Overdrive({ to });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_heinz_overdrive', onHeinzOverdrive);
+    const onHeinzBoost = (d) => {
+      try {
+        if (!d || !window.ppFx101Boost) return;
+        const to = saltZone({ owner: d.owner, heroIdx: d.heroIdx, zoneSlot: -1 });
+        if (to.el) window.ppFx101Boost({ to, delta: d.delta });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_heinz_boost', onHeinzBoost);
 
     // ── Chaorc Interception: der Wurf (Als Vorgabe 26.9.) ──────────────
     // „Der geopferte Chaorc wird STATT DER GENERISCHEN SACRIFICE-ANIMATION
@@ -55403,6 +55420,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_salt_dunes_storm', onSaltDunesStorm);
       socket.off('play_echo_summon', onEchoSummon);
       socket.off('play_echo_dampen', onEchoDampen);
+      socket.off('play_heinz_overdrive', onHeinzOverdrive);
+      socket.off('play_heinz_boost', onHeinzBoost);
       socket.off('play_chaorc_wurf', onChaorcWurf);
       socket.off('birthday_present_reveal_start', onBdayPresentStart);
       socket.off('birthday_present_pick_resolved', onBdayPresentResolved);

@@ -8867,6 +8867,24 @@
     "startingAbility2": ""
   },
   {
+    "name": "Future Tech Mecha Pilot Heinz",
+    "cardType": "Ascended Hero",
+    "subtype": "",
+    "level": null,
+    "hp": 600,
+    "atk": 200,
+    "cost": null,
+    "effect": "You must play this Hero from your hand on top of a \"Visionary Genius Heinz\" you control by deleting three different Equipment Artifacts from its Support Zones. This Hero's current and max HP are increased by 100 for every different Artifact equipped to it. The once per turn effects of Artifacts equipped to this Hero trigger a second time.",
+    "archetype": "Future Tech",
+    "setID": "PP MBS1",
+    "banned": "",
+    "skilltestLegal": false,
+    "startingAbility1": "Add an Equipment Artifact \nfrom your deck or discard pile to your hand",
+    "startingAbility2": "",
+    "spellSchool1": "",
+    "spellSchool2": ""
+  },
+  {
     "name": "Future Tech Organnon",
     "cardType": "Spell",
     "subtype": "Normal",
