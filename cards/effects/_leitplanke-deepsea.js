@@ -5,13 +5,13 @@
 //  Vorgaben des Spielgestalters (14.12.2026):
 //
 //  1. Sandy Blob („Up to 3 times per turn, when the on-summon effect of a Creature you
-//     control activates, … deal 50 damage"): Wird die Action dieses Zuges „beschwöre Sandy
-//     Blob" sein, dann VOR dem Tauschen der eigenen Deepseas — jeder Tausch löst einen
-//     On-Summon-Effekt aus, den der Blob in Schaden verwandelt. Dafür fragt die CPU mit Blob
-//     auf der Hand: „Habe ich nach allen jetzt möglichen Tauschen noch eine Deepsea-Creature,
-//     die ich in der Action Phase beschwören kann, oder wird meine Action der Blob sein?"
-//     Wird es der Blob, warten die Tausche bis nach der Action Phase (Main Phase 2), und der
-//     Blob hat in der Action Phase Vorrang.
+//     control activates, … deal 50 damage"): Jeder Tausch löst einen On-Summon-Effekt aus, den
+//     ein liegender Blob in Schaden verwandelt. Wäre der Blob in der Action Phase beschwörbar,
+//     soll die CPU deshalb erst in Main Phase 2 tauschen (Fassung 14.12.2026, ersetzt eine
+//     Vorschau-Simulation, die zu teuer war). Ob die Action dann wirklich der Blob wird,
+//     entscheidet die normale Suche — ihre Rollouts tauschen ebenfalls erst in Main Phase 2 und
+//     sehen so den Ertrag des Blobs. Ausnahme: Es kommt keine Main Phase 2 (Flashbang: „turn
+//     immediately ends after they perform their first Action") — dann wird sofort getauscht.
 //
 //  2. Siphem („remove any number of Deepsea Counters … deal 50 times that number"): früh
 //     NUR, wenn die Counter schon jetzt zum Töten eines Ziels reichen. Sonst erst, nachdem
@@ -21,9 +21,8 @@
 //
 //  Umsetzung:
 //    veto 'karte'        Creature in einen besetzten Platz (Tausch, `aktion.zoneSlot`) in Main
-//                        Phase 1, solange die Action frei ist und sie der Blob sein wird (1).
-//    vorrang 'karte'     Sandy Blob in der Action Phase, wenn deshalb getauscht wurde bzw. noch
-//                        wird (1).
+//                        Phase 1, solange die Action frei ist, der Blob beschwörbar wäre und
+//                        eine Main Phase 2 kommt (1).
 //    veto 'heldEffekt'   Siphem ohne Kill, solange noch ein Tausch möglich ist (2).
 //    vorrang 'heldEffektZugschluss'  Siphem mit Countern im Zugschluss (2).
 // ═══════════════════════════════════════════
@@ -33,8 +32,7 @@
 const BLOB = 'Sandy Blob';
 const SIPHEM = 'Siphem, the Deepsea Demon';
 const DDG = 'Dark Deepsea God';
-const MAIN1 = 2, ACTION = 3, MAIN2 = 4;
-const VORRANG_BLOB = 2;
+const MAIN1 = 2, MAIN2 = 4;
 
 let _loader = null, _ds = null;
 function skript(name) {
@@ -92,39 +90,6 @@ function normalBeschwoerbar(engine, pi, name) {
   return false;
 }
 
-/**
- * „Habe ich nach allen jetzt möglichen Tauschen noch eine Deepsea-Creature, die ich in der Action Phase beschwören kann?"
- * Gierig nachgespielt, und zwar im günstigsten Fall: zuerst Handkarten tauschen, die in der Action Phase ohnehin niemand
- * beschwören könnte, und bevorzugt Creatures zurückholen, die es könnten. Jeder Tausch verbraucht den Namen der gelegten
- * Karte für diesen Zug (Rundenlimit) und bringt die getauschte Creature auf die Hand.
- */
-function deepseaFuerActionPhase(engine, pi) {
-  const ps = engine.gs?.players?.[pi];
-  if (!ps) return false;
-  const used = genutzt(engine, pi);
-  const hand = (ps.hand || []).filter(n => n !== DDG && n !== BLOB && cardDB(engine)[n]?.cardType === 'Creature' && ds().isDeepseaCreature(n, engine));
-  const brett = tauschbar(engine, pi).map(b => b.cardName);
-  const ap = (n) => !used.has(n) && normalBeschwoerbar(engine, pi, n);
-  for (let schritt = 0; schritt < 12 && brett.length > 0; schritt++) {
-    const legbar = hand.filter(n => istTauscher(n) && !used.has(n));
-    if (legbar.length === 0) break;
-    legbar.sort((a, b) => Number(ap(a)) - Number(ap(b)));   // erst die, die ohnehin nicht in die Action Phase taugen
-    const leg = legbar[0];
-    brett.sort((a, b) => Number(ap(b)) - Number(ap(a)));    // bevorzugt eine Creature zurückholen, die in der Action Phase taugt
-    const zurueck = brett.shift();
-    hand.splice(hand.indexOf(leg), 1);
-    used.add(leg);
-    hand.push(zurueck);
-  }
-  return hand.some(ap);
-}
-
-function ddgBeschwoerbar(engine, pi) {
-  const ps = engine.gs?.players?.[pi];
-  if (!ps || !(ps.hand || []).includes(DDG)) return false;
-  try { return !!engine.isCreatureSummonable(DDG, pi); } catch { return false; }
-}
-
 /** Sandy Blob auf der Hand und in der Action Phase beschwörbar? */
 function blobBereit(engine, pi) {
   const ps = engine.gs?.players?.[pi];
@@ -133,10 +98,12 @@ function blobBereit(engine, pi) {
   return normalBeschwoerbar(engine, pi, BLOB);
 }
 
-/** Wird die Action dieses Zuges „beschwöre Sandy Blob" sein? (DDG geht vor, ebenso eine Deepsea-Creature für die Action Phase.) */
-function blobWirdAction(engine, pi) {
-  if (!blobBereit(engine, pi) || ddgBeschwoerbar(engine, pi)) return false;
-  return !deepseaFuerActionPhase(engine, pi);
+/**
+ * Kommt in diesem Zug noch eine Main Phase 2? Nicht unter Flashbang („Your opponent's next turn immediately ends after they perform
+ * their first Action", `_flashbangedDebuff`): dort endet der Zug mit der Action, aufgeschobene Tausche fielen ganz weg.
+ */
+function main2Kommt(engine, pi) {
+  return !engine.gs?.players?.[pi]?._flashbangedDebuff;
 }
 
 function belegt(engine, pi, heroIdx, zoneSlot, seite = pi) {
@@ -176,9 +143,8 @@ function veto(engine, pi, aktion) {
     if (aktion.zoneSlot == null || aktion.zoneSlot < 0 || aktion.heroIdx == null) return false;
     if (phase !== MAIN1 || verbraucht(engine, pi)) return false;
     if (!belegt(engine, pi, aktion.heroIdx, aktion.zoneSlot, aktion.heroOwner ?? pi)) return false;
-    if (!blobWirdAction(engine, pi)) return false;
-    if (!engine._inMctsSim) engine._deepseaBlobPlan = { pi, turn: engine.gs.turn };
-    return true;
+    if (!main2Kommt(engine, pi)) return false;
+    return blobBereit(engine, pi);
   }
   if (aktion.art === 'heldEffekt') {
     if (aktion.cardName !== SIPHEM || aktion.heroIdx == null) return false;
@@ -192,12 +158,6 @@ function veto(engine, pi, aktion) {
 
 function vorrang(engine, pi, aktion) {
   if (!aktion || !eigenerZug(engine, pi)) return 0;
-  if (aktion.art === 'karte' && aktion.cardName === BLOB && engine.gs?.currentPhase === ACTION && !verbraucht(engine, pi)) {
-    const plan = engine._deepseaBlobPlan;
-    const geplant = plan && plan.pi === pi && plan.turn === engine.gs.turn;
-    if ((geplant || tauschMoeglich(engine, pi)) && blobWirdAction(engine, pi)) return VORRANG_BLOB;
-    return 0;
-  }
   if (aktion.art === 'heldEffektZugschluss' && aktion.cardName === SIPHEM && aktion.heroIdx != null
       && engine.gs?.currentPhase === MAIN2 && siphemCounter(engine, pi, aktion.heroIdx) > 0) return 1;
   return 0;
@@ -211,7 +171,7 @@ module.exports = {
   // Bausteine (Tests)
   istTauscher,
   tauschMoeglich,
-  deepseaFuerActionPhase,
-  blobWirdAction,
+  blobBereit,
+  main2Kommt,
   siphemToetet,
 };

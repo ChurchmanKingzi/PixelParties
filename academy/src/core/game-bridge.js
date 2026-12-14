@@ -389,7 +389,7 @@
         const la = localAt(), raw = localStorage.getItem(KEY);
         if (acc.cur && acc.cur.v === 3 && acc.at > la) { localStorage.setItem(KEY, JSON.stringify(expand(acc.cur))); localStorage.setItem(KEY_AT, String(acc.at)); }
         else if (raw) { const loc = JSON.parse(raw); if (loc && loc.v === 3 && (!acc.cur || la > acc.at)) send({ type: 'save', state: compact(loc), at: la || Date.now() }); }
-        for (let n = 1; n <= 6; n++) {
+        for (let n = 1; n <= 20; n++) {
           const se = (acc.slots || [])[n - 1]; let le = null;
           try { le = JSON.parse(localStorage.getItem(slotKey(n)) || 'null'); } catch (e) {}
           if (se && se.state && (!le || !(le.at >= se.at))) localStorage.setItem(slotKey(n), JSON.stringify({ at: se.at, state: expand(se.state) }));

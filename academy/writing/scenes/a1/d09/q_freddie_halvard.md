@@ -17,7 +17,7 @@ status: neu
 Halvard Riis zählt Schiffe am Münzfernrohr der Lookout Terrace. Für Seite 1 findet er den Eintrag der Gwennol, erklärt Deckpeilungen und gibt Rowan eine Abschrift seiner Listen; nach zwei leeren Tauchgängen erklärt er, dass eine Linie durch beide Marken und quer über die Karte geht. Für Seite 2 zeigt er die Randnotizen „red in the water“, für Seite 3 die Schattenlänge je Stunde.
 
 ## Festgelegt
-- Halvard spricht hier zum ersten Mal (Bibel `cast.CAST.halvard`; OPEN O-206): ohne Zusammenziehungen, „Stroke.“; das Fernrohr hat 41 seiner Münzen. Bühnenplatz cliff_walk 20/10, 07:00–12:00 bei laufender Quest Stufe 1–3, nicht im Nebel. `met_halvard`, Fakt `halvard_1`.
+- Halvard spricht hier zum ersten Mal (Bibel `cast.CAST.halvard`; OPEN O-209): ohne Zusammenziehungen, „Stroke.“; das Fernrohr hat 41 seiner Münzen. Bühnenplatz cliff_walk 20/10, 07:00–12:00 bei laufender Quest Stufe 1–3, nicht im Nebel. `met_halvard`, Fakt `halvard_1`.
 - Gwennol (Krabbenboot): „White rings on the bottom, size of a cartwheel. Academy clock in line with the bandstand.“ Peilung: zwei Marken in Linie = eine Linie; zwei Linien = Ort; drei = sicher. Hespers Karte ist „the only honest chart of this coast“. Gegenstand „Halvard's Ship List“ (Abschrift). Fakt `halvard_x_q_transit`.
 - Nach zwei leeren Tauchgängen (`q_freddie_miss1` ≥ 2): „Where three cross. Not near. On.“ (Notiz `halv_cross`).
 - War Rowan auf Seite 1 nicht bei ihm (Seite 1 über Odhran und Senna gelöst), schreibt er die Abschrift auf Seite 2 (`q_freddie_hal_gave2`), sonst hinge das Rätsel fest. Die erste Frage nach den Ringen beruft sich nur dann auf Hob, wenn Rowan Hob gehört hat.
@@ -29,7 +29,7 @@ Halvard Riis zählt Schiffe am Münzfernrohr der Lookout Terrace. Für Seite 1 f
 Trocken, genau, widerwillig komisch; er zeigt mehr, als er erklärt.
 
 ## Offene Fäden
-- Sein Aushang d_ships (Tag 57) kennt ihn noch als Fremden (OPEN O-210).
+- Sein Aushang d_ships (Tag 57) kennt ihn noch als Fremden (OPEN O-213).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

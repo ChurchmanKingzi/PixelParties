@@ -665,7 +665,7 @@ scene("umb_lore10_bell", {
         N("Up the path, past the lamp posts, in at the tall doors with the rest of the first year."),
         { run: (s) => { s.minutes = Math.max(HM(8, 55), s.minutes + (NEAR_HALL(s) ? 2 : 8)); s.location = "lecture_hall"; } },
         { scene: "umb_cover" }] },
-      { text: "Skip it this week.", steps: [{ think: "One week without dead kings. They'll still be dead on Friday." }] }
+      { text: "Skip it this week.", steps: [{ think: "One week without the Cuteness Wars. They'll still be cute on Friday." }] }
     ] }
   ]
 });
@@ -711,7 +711,7 @@ scene("umb_cover", {
     N("Ed looks at you sideways with enormous, silent admiration, and mouths something that is probably WOW and might be COWBOY."),
     { label: "lecture" },
     SAY("ashdown", "\"The surface mosaics are decorative. Probably.\" A slide: a field of small square tiles under grass. \"That's the published view, and it's the one in the exam.\""),
-    N("For an hour and a half she makes dead kings sound like people you could have a drink with, and twice, when she forgets herself, she talks about the tile-makers as if she'd liked them."),
+    N("For an hour and a half she reads the Founder's episodes in the voice of a warranty, and twice, when she forgets herself, she talks about the tile-makers as if she'd liked them."),
     { time: 85 },
     { when: F("umb_covered_viktor"), text: "On the way out Ed walks you all the way to the fountain, telling you what you did, twice: once excitedly, and once in order." },
     { when: F("umb_covered_viktor"), think: "He'll tell Viktor the same way. Twice. Once in order." },

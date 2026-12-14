@@ -106,12 +106,8 @@ scene("sleep", {
     { when: (s)=>!!s.flags["pp_day2_note"], scene: "bedtime" },
     { fx: "fadeout", ms: 700 },
     // erste Nacht (auch wenn first_night über Mitternacht läuft und s.day schon 2 ist): pp_day2_note fehlt noch
-    { when: (s)=>!s.flags["pp_day2_note"], text: "You sleep. Somewhere on the island a bell rings. Somewhere on the row, a chainsaw, friendly, goes on." },
-    { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 0, show: "nathan" },
-    { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 0, text: "You sleep. Across the room Nathan snores, a friendly chainsaw at a great distance." },
-    Object.assign(LEARN("nathan_2"), { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 0 }),
-    { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 1, text: "You sleep. All night long the surf breathes under the stilts." },
-    { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 2, text: "You sleep. Once, somewhere on the row, a door bangs; then there is nothing but the sea." },
+    // Das Nachtstück (46d-wake.js): Schlaf, Traumsplitter, halbes Aufwachen
+    { scene: "night_rest" },
     // Die erste Spuknacht (Hook-Up Haunting, Nacht von Tag 2 auf 3): geschlossenes Modul 60-hookup-haunting.js
     { when: (s)=>!!(STORY.haunting && STORY.haunting.due(s)), scene: "haunt_light" },
     // Morgen: der festgehaltene Aufwach-Tag. Früh wach, wenn ein Modul es verlangt (STORY.earlyWake, z. B. Sunny-Route) oder Teobalt am Strand ist.
@@ -120,6 +116,8 @@ scene("sleep", {
     // Tageswechsel als eigene Überblendung (_tail.html daybreak): Titelkarte „DAY N · Wochentag“, Nacht → Dämmerung → Morgen im Raster
     { fx: "daybreak" },
     { when: (s)=>!s.flags["pp_day2_note"], jump: "first" },
+    // Werktage mit Eintrag (46c-weekday.js): das Aufwachen ist eine eigene Szene (46d-wake.js), danach Frühstück
+    { when: (s)=>!!(STORY.weekday && STORY.weekday.wakeScene(s)), jump: "wk" },
     { when: (s)=>s.minutes < 390, jump: "dawn" },
     { when: (s)=>!!tfMorning(s), text: "Awake before seven, for no reason you can name. Through the shutters the cove is gray and glassy, and very nearly empty." },
     { when: (s)=>s.day === 3, say: "nathan", text: "\"Rowan! CLASSES! First bell's at twenty to nine, they hand the timetables out on the Quad! I've been up since six! I've been dressed since five past six!\"" },
@@ -145,6 +143,9 @@ scene("sleep", {
     // Wetter (weather.js): ein Satz, wenn der Morgen anders ist als der gewohnte Sonnenschein
     { when: (s)=>typeof STORY.weather === 'object' && !!STORY.weather.wake(s), text: (s)=>STORY.weather.wake(s) },
     { end: true },
+    { label: "wk" },
+    { scene: "wake_up" },
+    { end: true },
     { label: "first" },
     { scene: "day2_morning" }
   ]
@@ -166,7 +167,7 @@ scene("commons_supper", {
     { when: (s)=>(s.vars["supper_day"]||0) === s.day, jump: "again" },
     { run: (s)=>{ s.vars["supper_day"] = s.day; s.vars["supper_mark"] = (s.flags["freya_open_secret"] ? 1 : 0) + (s.flags["freya_public_done"] ? 2 : 0); } },
     // Mama sagt den nächsten Tag an (Zeiten aus dem Bibel-Kalender: classes_begin, club_fair, bonfire_mixer, beach_day_1)
-    { when: (s)=>s.day === 2, say: "odalys", text: "\"Tomorrow, classes! The bell goes at twenty to nine, and your timetables are on the Quad. In the afternoon the club fair, round the fountain from half past two, and every one of you joins one thing. One. I don't care what.\"" },
+    { when: (s)=>s.day === 2, say: "odalys", text: "\"Tomorrow, classes! Breakfast first, always, and then the first bell at twenty to nine; your timetables say where. In the afternoon the club fair, round the fountain from half past two, and every one of you joins one thing. One. I don't care what.\"" },
     { when: (s)=>s.day === 4, say: "odalys", text: "\"Tomorrow is Friday, so tomorrow is the bonfire, down at our cove. Wood at six, the fire at quarter to seven, and the other dorms come to us. Our cove, our fire. Everybody carries one log.\"" },
     { when: (s)=>s.day === 6, say: "odalys", text: "\"Tomorrow, the beach, at two. The swimmers and the Commons ask the whole school, and the lifeguard is there till five. Hats! I am not nursing eighteen lobsters.\"" },
     { when: (s)=>s.day >= 4, scene: "freya_open" },

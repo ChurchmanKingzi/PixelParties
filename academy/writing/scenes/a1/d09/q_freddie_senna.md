@@ -17,7 +17,7 @@ status: neu
 Senna Marchetti steht während der Quest morgens an den Stufen am Molenkopf, Bademantel, Messing-Stoppuhr. Beim ersten Mal stellt sie sich vor. Für Seite 1 erzählt sie vom „white wheel on the sand“, für Seite 3 vom Gras hinter der Lücke im Riff, das sich jeden Morgen duckt.
 
 ## Festgelegt
-- Senna spricht hier zum ersten Mal (Bibel `cast.CAST.senna`; OPEN O-206). Bühnenplatz Mole (breakwater 45/29) 07:00–08:15 bei laufender Quest Stufe 1–3, nicht im Sturm. `met_senna`, Fakt `senna_1`.
+- Senna spricht hier zum ersten Mal (Bibel `cast.CAST.senna`; OPEN O-209). Bühnenplatz Mole (breakwater 45/29) 07:00–08:15 bei laufender Quest Stufe 1–3, nicht im Sturm. `met_senna`, Fakt `senna_1`.
 - Seite 1 (`senna1`, `senna_x_q_wheel`): Auf einer Sonntagsrunde mit den Academy-Schwimmern vom Commons-Strand aus, auf die rote Boje zu, den Leuchtturm „right on top of it“, schwamm sie über ein weißes Rad mit Speichen und Spitzenrand. Sie vergaß, die Zugzahl aufzuschreiben, zum einzigen Mal.
 - Seite 3 (`senna3`, `senna_x_q_grass`): Hinter der Boje gibt es im Riff genau eine Lücke; dahinter steht auf dem Sand etwas Dünnes wie Haar und ist jedes Mal weg, bevor sie nah ist. „Nobody believes in mornings anymore.“ Sie verweist auf Maud („The bird woman out on Sandpiper Spit counts every one of them. Ask her when.“), sonst fände man deren Spur nur zufällig (Spiel-QA 14.12.2026).
 - Beim Wiedersehen (schon `met_senna`) eine Erzählzeile vor der Wahl, damit das Gespräch nicht mit einer nackten Auswahl beginnt.
@@ -27,7 +27,7 @@ Senna Marchetti steht während der Quest morgens an den Stufen am Molenkopf, Bad
 Knapp, sportlich, mit Italienisch nur im Rhythmus; die Stoppuhr höchstens einmal je Szene.
 
 ## Offene Fäden
-- Sennas Aushang d_senna (Tag 29) kennt sie noch als Fremde (OPEN O-210).
+- Sennas Aushang d_senna (Tag 29) kennt sie noch als Fremde (OPEN O-213).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

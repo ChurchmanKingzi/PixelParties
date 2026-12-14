@@ -168,6 +168,10 @@ const ENTRIES = [
   'app-fx-97',          // Salt Grappler: Knochenhand greift von oben nach dem Ziel (Stun)
   'app-fx-98',          // Salt Shark: Flosse + Haimaul beißt zu · Salt Worm: Salzregen + Heilblitz
   'app-fx-99',          // The Salt Dunes: Salzsturm fegt über das Brett (Treffer + Salzkuppeln)
+  'app-fx-100',         // Echo, Child of the Salt Dunes: Schallzug zur Kopie + Schadensdämpfung am Helden
+  'app-fx-101',         // Future Tech Mecha Pilot Heinz: Übertaktung der Ausrüstung (zweiter Lauf) + HP-Zuschlag am Helden
+  'app-fx-102',         // Future Tech Laser Cannon: Laserstrahl vom Aufladen bis zum Einschlag
+  'app-fx-103',         // Androphobia: Gedankenblasen mit Verbotszeichen über dem getroffenen Helden
   'app-campaign',
   'app-academy',          // Pixel Academy (Story-Kampagne im iframe, public/academy/)
   'app-skilltest',        // Modus „Skill Test" (Lobby, Vorbereitung, Kampfanzeige)

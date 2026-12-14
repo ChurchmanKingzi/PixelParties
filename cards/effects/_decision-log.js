@@ -396,7 +396,10 @@ function artAusTyp(typ, promptData) {
     // Gegenstand lernen.
     case 'confirm':
       return (promptData && promptData.cancellable) ? 'optIn' : 'ack';          // 116x — das "you may"-Tor
-    case 'optionPicker': return 'mode';      //  56x — welcher von N Effekten
+    // Ausnahme: die Wahl „Kosten zahlen → Zusatzaktion" als Options-Liste (`zusatzaktionKosten.ja/.nein`, Knight of Kings [W], Live Show …)
+    // ist dasselbe „you may"-Tor wie der Confirm — Form 1 lernt sie als optIn (ja = zahlen).
+    case 'optionPicker':
+      return (promptData && promptData.zusatzaktionKosten && promptData.zusatzaktionKosten.ja != null) ? 'optIn' : 'mode';   //  56x — welcher von N Effekten
     case 'cardGallery':                      // 112x
     case 'deckSearchReveal': return 'gallery'; //  31x — eine Karte aus einem Pool
     case 'cardGalleryMulti': return 'set';   //  28x — MENGENwahl (Zi, Lamp, Crestina)
@@ -592,7 +595,9 @@ function instrumentiere(engine) {
         ...(lernTags ? { tags: lernTags } : {}),
         // null = abgelehnt. Bei cancellable Confirms ist das der
         // Normalfall und genau die Information, die bisher fehlte.
-        gewaehlt: antwortKurz(response),
+        gewaehlt: (art === 'optIn' && promptData && promptData.type === 'optionPicker' && promptData.zusatzaktionKosten)
+          ? (response && response.optionId === promptData.zusatzaktionKosten.ja ? 'yes' : null)
+          : antwortKurz(response),
         zusatz: {
           ...absicht(promptData),
           // Groesse der gewaehlten Menge — trennt "2 von 3" (Magic Lamp)

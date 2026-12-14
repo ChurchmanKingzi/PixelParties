@@ -830,7 +830,7 @@ scene("bf_freya_door", {
 // ── Ereignisse ──
 // Dates zuerst (vor die Mixer-Beats, damit sie zur selben Zeit Vorrang haben)
 W.events.unshift(
-  { id: "date_inya", scene: "date_inya", day: 5, from: "10:00", to: "15:00", when: AND(DATE("inya"), NF("date_inya_met")) },
+  { id: "date_inya", scene: "date_inya", day: 5, from: "14:00", to: "15:30", when: AND(DATE("inya"), NF("date_inya_met")) },
   { id: "date_marit", scene: "date_marit", day: 5, from: "14:30", to: "17:30", when: AND(DATE("marit"), NF("date_marit_met")) },
   { id: "date_pippa", scene: "date_pippa", day: 5, from: "16:15", to: "17:30", when: AND(DATE("pippa"), NF("date_pippa_met")) },
   { id: "date_fiona", scene: "date_fiona", day: 5, from: "18:50", to: "19:45", when: AND(DATE("fiona"), NF("date_fiona_met")) },

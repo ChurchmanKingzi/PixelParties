@@ -41,6 +41,7 @@ Fiona Blackwood ist die Tochter eines Bestattungshauses aus Hollowcliff, die aus
 - **Sie ist viel stärker, als ihr Rang sagt** (`fiona_4`): Das merkt man nur am Tisch. Ab Woche 2 darf ein Ranked-Spiel es zeigen (Bibel `fiona_e1`).
 - **Die Blumen:** Sie ahnt seit `tod_night`, dass Tobias davon weiß (sie sieht zum Felsen). Sie wartet, dass er es selbst sagt. Sie stellt ihn nicht bloß.
 - **Princess oder Vessel** (Flag `fiona_blackport_vessel`, `chat_fiona_ferry`): „Ask me again at the end of term.“ Das bleibt offen. In Akt 1 darf sie nur in Richtung der Prinzessin antworten. Bilder vom Geleert- und Gefülltwerden („filled with somebody else“) bleiben in Akt 1 tabu, weil die Figur ein möglicher Wirt des Besuchers ist (Bibel `guest`, Akt 1 `mustNotHint`, „nobody may be singled out“).
+- **Die Geschichte des Heroes Fiona kennt sie auswendig** (`fiona_x_hero_story`, Bibel `CANON.fionaHero`: Lilly, Sids Bande, der Magier Arthor, „The White Eye“, Gehirnwäsche, Fake-Tochter, Ritual, Empty Vessel). In Akt 1 darf sie Sids Bande und den Stein nennen und „I know this one. By heart.“ sagen, mehr nicht; Lore-Stunde 1 (`lore1_frame`): sie wird still und sehr ruhig, nicht laut. Kein Wort über Gehirnwäsche, Ritual oder Leerwerden.
 - **Akt 2 und später, in Akt 1 nicht andeuten:** alles ab Tag 27 (`fiona_e4`), der Krankensaal und Camille (ab Tag 41), das Ungeschminkt-Sein (`fiona_e5`).
 
 ## Wünsche und Ängste
@@ -181,7 +182,7 @@ Fiona Blackwood ist die Tochter eines Bestattungshauses aus Hollowcliff, die aus
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CP · commons B4 · Deck „The Wheel (Cycling Demons)“ · romanceable
 
-### Auftritte in erzählten Szenen (35)
+### Auftritte in erzählten Szenen (43)
 
 - Tag 1 08:00 · `meet_fiona` (character/optional, 66 Zeilen) — Am Heckende des Backbord-Laufgangs sitzt ein Mädchen in schwarzer Spitze unter einem Sonnenschirm und versucht, im Wind eine kleine Sturmlaterne anzuzünden; si…
 - Tag 1 11:20 · `row_b4` (character/optional, 25 Zeilen) — Auf der Veranda von Bungalow 4 lötet Maisie an den Eingeweiden eines Projektors, Fiona sitzt mit Kerze und Sonnenschirm im tiefen Schatten, und Leona sitzt so …
@@ -192,11 +193,15 @@ Fiona Blackwood ist die Tochter eines Bestattungshauses aus Hollowcliff, die aus
 - Tag 2 09:00 · `or_hall` (spine/mandatory, 5 Zeilen) — Rowan wählt einen Platz (bei den Commons, vorn an der Grube, am Gang bei Fiona oder hinten) und erlebt die Orientation in fünf Teilen:
 - Tag 2 11:00 · `or_tour_stations` (spine/mandatory, 3 Zeilen) — Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, der jeden Namen aufruft („Seventeen of eighteen“, Hale fehlt). Die Quad-Runde en…
 - Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
-- Tag 3 07:00 · `tod_invite` (side/branch, 20 Zeilen) — Fiona verteilt unter dem schwarzen Schirm schwarz geränderte Einladungen auf der Bungalow-Reihe und bringt Rowan seine an die Stufen von Bungalow 7, wo Baylee …
+- Tag 3 07:00 · `tod_invite` (side/branch, 21 Zeilen) — Fiona verteilt unter dem schwarzen Schirm schwarz geränderte Einladungen auf der Bungalow-Reihe, aber nur an ausgesuchte Leute (sie geht an manchen Veranden vo…
+- Tag 3 07:10 · `bf_3` (frame/mandatory, 4 Zeilen) — Der Morgen nach der Rallye: Mama Odalys füttert fast alle Commons, die Rallye-Tafel hängt an der Schranktür, Tomi und Nathan rechnen ab, Freddie kommt als Besu…
 - Tag 3 14:30 · `sf_shadow` (side/skippable, 5 Zeilen) — Auf der Club Fair schreitet Fiona durch die Stände, und Sammy folgt ihr zehn Schritte dahinter und ahmt jede Pause nach. Er versteckt sich neben Rowan hinter d…
 - Tag 3 18:00 · `tod_invite_found` (side/branch, 4 Zeilen) — Wer Fionas Runde an Bungalow 7 verpasst hat, wird von ihr aufgespürt, wo er gerade ist: Sie hält ihm die schwarz geränderte Einladung hin, sichtlich verstimmt,…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 107 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
+- Tag 4 07:10 · `bf_4` (frame/mandatory, 5 Zeilen) — Der Morgen nach Fionas Feuer: Wer dabei war, ist leise; wer nicht dabei war (Nathan, Trixie), bohrt, und alle Anwesenden antworten mit Regel eins. Mama bringt …
+- Tag 4 11:15 · `lunch_4_tables` (frame/branch, 7 Zeilen) — Bei Nathan und Baylee wird die Feuerregel geprüft: Hat Rowan am Vortag „alles“ versprochen, fordert Nathan es ein. Bei der Kandidatin aus Truth or Dare (oder o…
 - Tag 4–5 12:00 · `mixer_ask` (side/branch, 14 Zeilen) — Die Kandidatin aus Truth or Dare sucht Rowan selbst auf und fragt ihn, ob er mit ihr zum Bonfire Mixer am Freitag geht. Sagt er ja, ist die Route für Akt 1 fes…
+- Tag 5 11:15 · `lunch_5_tables` (frame/branch, 4 Zeilen) — Bei Nathan und Baylee geht es um die Hausaufgabe (eine Karte fragen, warum man sie liebt) und um Baylees Unbehagen am Wasser. Bei der Partnerin des Mixers (ode…
 - Tag 5 18:50 · `date_fiona` (side/branch, 21 Zeilen) — Fiona erscheint pünktlich zur Dämmerung, steckt Rowan eine getrocknete Rose an den Kragen und kündigt „a long plan“ an. Am Feuer tanzt sie mit ihm einen langsa…
 - Tag 5 21:40 · `bf_ghost` (spine/skippable, 3 Zeilen) — Um zwanzig vor zehn nimmt Mama Nathan die Muschel mitten in der Ziege ab, weil Fiona aufgestanden ist. Fiona erzählt mit dem Feuer im Rücken eine Geschichte vo…
 - Tag 6–8 19:30 · `sf_lesson` (side/optional, 35 Zeilen) — Auf der Veranda von Bungalow 4 gibt Fiona Sammy Unterricht im Unheimlichsein, und Rowan wird als „member of the public“ dazugeholt. Pause, Kerze, Mantel, und z…
@@ -206,14 +211,14 @@ Fiona Blackwood ist die Tochter eines Bestattungshauses aus Hollowcliff, die aus
 - Tag 16–18 21:00 · `sf_friends` (side/optional, 22 Zeilen) — Spätabends auf den Stufen von Bungalow 4 strickt Fiona bei Kerzenlicht einen langen schwarzen Schal, und Sammy hält die Wolle. Die beiden vollenden einander di…
 - Tag 18–23 19:30 · `fiona_porch_supper` (side/optional, 9 Zeilen) — Auf Fionas Route lädt sie Rowan zum Abendessen auf die Veranda von Bungalow 4 ein; Maisie ist „the staff“, mit Geschirrtuch über dem Arm und Mamas Eintopf. Ein…
 - Tag 20 14:00 · `cup_f8_a` (main/optional, 3 Zeilen) — Türen um 14:00, Rowan wartet im Tunnel, wo der Lärm am schlimmsten ist; Viertelfinale auf der Arena-Bühne (Duell = Spiel 1, Spiel 2 erzählt). Zuschauer wählen …
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r2_watch`, `day2_morning`, `day2_walk`, `or_lunch_tables`, `or_tour_commons_talks`, `bf_dance`, `mn_background`, `cup_watch`, `cup_r4`, `umb_ghost_watch`
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r2_watch`, `day2_morning`, `day2_walk`, `or_lunch_tables`, `or_tour_commons_talks`, `lore1_frame`, `bf_5`, `pick_5`, `end_5`, `bf_dance`, `mn_background`, `cup_watch`, `cup_r4`, `umb_ghost_watch`
 
 ### Kennenlernen (`met_fiona`)
 
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Fiona Blackwood **nie wieder vor**.
 - Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“), `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“), `tod_invite_found` (Tag 3, „Fiona findet Rowan doch noch“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), `cup_watch` (Tag 19, „Cup von außen“), `cup_f8_a` (Tag 20, „Tunnel und Viertelfinale“), Freetime fiona
 
-### Was Rowan über Fiona Blackwood erfahren kann (76 Fakten)
+### Was Rowan über Fiona Blackwood erfahren kann (79 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -228,6 +233,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `fiona_x_dorm` [history] She lives in Bungalow 4 in the Commons, with Maisie and Leona. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); *möglich*: `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [über ferry_fiona › wenn nicht met_fiona › wenn !(chat_fiona_ferry_1 && chat_fio…]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen]; `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) [Option „"Is who looking?"“]; Freetime maisie [wenn nicht !!s.flags[SEEN(id, e)]]; +2
 - `fiona_x_first_crossing` [history] The ferry crossing was the first time she ever left the mainland. — *möglich*: `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn nicht met_fiona › Option „"It's broad daylight. What's the candle for?"“]
 - `fiona_x_ghost_light` [hobby] She knows why theaters leave a ghost light burning on the empty stage, and prefers the version with ghosts. — **sicher**: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
+- `fiona_x_hero_story` [history] She knows the whole story of the Hero Fiona by heart, and went still and level when Professor Ashdown named the heist in Lore & History. — *möglich*: `lore1_frame` (Tag 3, „Lore & History, Stunde 1 – Überblick: Spiel, Liga, Academy, Pixel Planet“)
 - `fiona_x_mother_stationery` [family] Her mother sends her the funeral home's black-edged stationery by the ream. — *möglich*: `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“) [wenn fiona_funeral_home]
 - `fiona_x_never_defended` [history, tief] People defend her from herself, but nobody had ever defended her from somebody else until Sammy did. — *möglich*: `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) [wenn nicht sf_defend_hushed]
 - `fiona_x_nineteen` [body] She is nineteen. — **sicher**: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
@@ -257,6 +263,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `fiona_x_real_voice` [trait, tief] Her real voice is light, quick and an octave higher; the low, slow one is put on, and she hates it when it slips. — **sicher**: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); *möglich*: `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn $place…]; `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn nicht met_fiona]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen › wenn !met_fiona]
 - `fiona_x_room_stays_quiet` [trait, tief] When she walks into a room it goes quiet and stays quiet, and nobody comes over. — *möglich*: `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
 - `fiona_x_shortbread` [trait] She brought shortbread, earplugs and a spare candle to share with roommates she had never met. — *möglich*: `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [über ferry_fiona › wenn nicht met_fiona › wenn !(chat_fiona_ferry_1 && chat_fio…]; `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) [wenn nicht sf_defend_hushed › wenn sf_defend_room]; Freetime fiona [wenn nicht !!s.flags[SEEN(id, e)] › Option „"How are your roommates?"“]
+- `fiona_x_black_cards` [event] She brought a stack of black-edged cards to breakfast and passed seven of them down the table to people she had chosen (Hedda, Leona, Maisie, Tobias, Inya, Freya, Sammy); she says they are letters, not bills. Nathan asked for one and was refused; the rest she means to carry out on the row. — **sicher**: `bf_3` (Tag 3, „Frühstück, Mittwoch (Rally-Nachlese)“)
 - `fiona_x_ghost_story` [event] At the Bonfire Mixer she told a proper ghost story from home, with a bell in it and a fair ending. — *möglich*: `bf_ghost` (Tag 5, „Fionas Geistergeschichte“); Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 && s.minutes >= 1140…]; Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn s.day === 5 && s.minutes >= 1140 && s.…]; Freetime fiona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 && s.minutes >= 1140…]; Freetime fiona [wenn nicht !!s.flags[SEEN(id, e)] › wenn s.day === 5 && s.minutes >= 1140 && s.…]; +6
 - `fiona_x_knitting_circle` [event] The knitting circle declined her because black 'is not a color'; she has written them a letter. — *möglich*: Freetime fiona [wenn nicht !!s.flags[SEEN(id, e)]]
 - `fiona_x_placement` [event] She went 2–1 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; Freetime fiona [wenn nicht !!s.flags[SEEN(id, e)] › wenn !WON(id)(s) && !LOST(id)(s)]; Freetime sammy [wenn nicht !!s.flags[k] › wenn f.every(g => g(s))]
@@ -264,11 +271,12 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `fiona_x_placement_r2` [event] She lost to Branden in her second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id] › wenn X2(s) !== "fiona"]
 - `fiona_x_porch_flowers` [event] Somebody keeps leaving unsigned flowers from the Tower planters on her porch, and she means to find out who. — **sicher**: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); *möglich*: `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“) [Option „"'The darkest secrets of everyone on this island.' That's ambitious."“]; Freetime fiona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465]
 - `fiona_x_porch_supper` [event] She gave Rowan supper on the porch of bungalow 4, with Maisie as 'the staff', a tea towel over one arm; a candle caught the tablecloth fringe and Maisie had it out at once. — *möglich*: `fiona_porch_supper` (Tag 18–23, „Abendessen auf der Veranda“)
-- `fiona_x_timed_chancellor` [event] She timed the Chancellor's welcome and the council president's speech with a silver pocket watch: nine minutes each, and neither mentioned death. — *möglich*: `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k]; `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn s.vars.or_seat === k]
+- `fiona_x_timed_chancellor` [event] She timed the Chancellor's welcome and the council president's speech with a silver pocket watch: nine minutes each, and neither mentioned death. — *möglich*: `or_hall` (Tag 2, „Orientation in der Monia Hall“) [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k]; `or_hall` (Tag 2, „Orientation in der Monia Hall“) [wenn s.vars.or_seat === k]
 - `fiona_x_week1_rise` [event] On the first weekly sheet she moved up fourteen places, 'from the back pew to the front'. — *möglich*: Freetime fiona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465]
 - `fiona_x_burial_card` [opinion] The card she would like to be buried with is a Harpyformer Choir, because somebody ought to sing. — *möglich*: `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.v…]
 - `fiona_x_candle_philosophy` [opinion] She says one lights a candle not to be seen lighting it, but because it is going to be dark. — *möglich*: `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“); Freetime fiona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s) › Option „"Why the ca…]
 - `fiona_x_lace_costume` [opinion] She says the lace is entirely a costume; her mother, the undertaker, wears gray wool and sensible shoes. — *möglich*: `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [über ferry_fiona › wenn nicht met_fiona › wenn !(chat_fiona_ferry_1 && chat_fio…]
+- `fiona_x_ring_theory` [opinion] She thinks Professor Santángel turns his finalist's ring when he talks about the second currency because he lost something to it. — *möglich*: `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) [über lt4_love › wenn !ASK(s)]
 - `fiona_x_sammy_shadow` [opinion] She calls Sammy 'a well-meaning shadow' and doesn't mind him; he stands too straight to be ominous. — *möglich*: Freetime fiona [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Does Sammy bother you?"“ › wenn me…]
 - `fiona_x_wheel_dead` [opinion] She calls her deck the wheel because nothing on it stays dead. — **offen**
 - `fiona_want` [want, tief] To be seen under the lace by someone who then stays. — **offen**
@@ -347,7 +355,7 @@ She likes Dmitri Volkov, the insomniac two doors down: genuinely nocturnal, genu
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("fiona", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (94):
+- Quellen (101):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn $place…]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn $place…]
   - +2 `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) „Sheltered the flame“ [wenn nicht met_fiona › Option „Crouch and cup your hands round the lantern.“]
@@ -373,7 +381,7 @@ She likes Dmitri Volkov, the insomniac two doors down: genuinely nocturnal, genu
   - +2 `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) „Matched her deadpan“ [über chat_row_b4 › wenn !(chat_maisie_done && chat_fiona_done && chat_leona_don…]
   - +1 `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) „Beat her in the shade“ [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.v…]
   - +2 `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) „Played to the end“ [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.v…]
-  - +1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Asked about her bet“ [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k › Option „"Who bets …]
+  - +1 `or_hall` (Tag 2, „Orientation in der Monia Hall“) „Asked about her bet“ [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k › Option „"Who bets …]
   - +1 `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“) „Asked properly“ [Option „Ask Fiona what her family's firm does.“]
   - +1 `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) „Asked about the ghost light“ [Option „Ask Fiona why the ghosts need light.“]
   - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Said it, didn't stare“ [Option „"Truth."“ › Option „"Fiona."“ › wenn TOD_AFF(s, id) >= 20]
@@ -391,6 +399,13 @@ She likes Dmitri Volkov, the insomniac two doors down: genuinely nocturnal, genu
   - -1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Pried at my roommate“ [Option „Toward Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › wenn nicht…]
   - +1 `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) „Spoke plainly for him“ [Option „"Stay here. I'll have a word with her."“]
   - +2 `mixer_ask` (Tag 4–5, „Einladung zum Bonfire Mixer“) „Said yes to Friday“ [über mixer_ask › wenn R.candidate(s) === id › Option „"I'd like that. Very much…]
+  - +1 `bf_4` (Tag 4, „Frühstück, Donnerstag (nach Truth or Dare)“) „Was gentle about the circle“ [wenn !!tod_attended › Option „Quietly pass her the sugar. "Anytime you want the…]
+  - -2 `bf_4` (Tag 4, „Frühstück, Donnerstag (nach Truth or Dare)“) „Repeated her secret over breakfast“ [wenn !!tod_attended › Option „"So you miss home. Anyone else ever told you that…]
+  - +1 `bf_4` (Tag 4, „Frühstück, Donnerstag (nach Truth or Dare)“) „Shared his breakfast without making a thing of it“ [wenn !!tod_attended › Option „Say nothing. Put a bit of cheese from your own pl…]
+  - +1 `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) „Liked her ledger“ [über lt4_love › wenn ASK(s) === id › Option „"Two columns, then. That's already…]
+  - +1 `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) „Chose her ledger“ [über lt4_love › wenn !ASK(s) › Option „Pick Fiona's two-column ledger.“]
+  - +1 `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“) „Took her smoke instruction seriously“ [über lt5_love › wenn ROUTE(s) === id › Option „"My shirt will survive smoke."“]
+  - +1 `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“) „Said it plainly“ [über lt5_love › wenn ROUTE(s) === id › Option „"I'm looking forward to it. Real…]
   - -2 `bf_ghost` (Tag 5, „Fionas Geistergeschichte“) „Tried to spoil my ending“ [Option „Lean over and whisper the ending to Sammy before she gets there.“]
   - +1 `date_fiona` (Tag 5, „Das Date mit Fiona“) „Said yes to the long plan“ [Option „"I'm yours until you say otherwise."“]
   - +3 `date_fiona` (Tag 5, „Das Date mit Fiona“) „Caught my laugh and kept it“ [Option „Say nothing about it.“]
@@ -411,14 +426,7 @@ She likes Dmitri Volkov, the insomniac two doors down: genuinely nocturnal, genu
   - +1 `cup_f8_a` (Tag 20, „Tunnel und Viertelfinale“) „A real match on the stage“ [wenn nicht !f(s) › wenn nicht !f(s) › Sieg]
   - +1 `cup_f8_a` (Tag 20, „Tunnel und Viertelfinale“) „A real match on the stage“ [wenn nicht !f(s) › wenn nicht !f(s) › Niederlage]
   - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
-  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
-  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
-  - -1 System 50l-ladder.js „Turned down their ranked challenge“ [Option „"Not today."“]
-  - +1 Freetime fiona „Unfazed“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Do you always sit next to ash?"“]
-  - +1 Freetime fiona „Matched her deadpan“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Do you always sit next to ash?"“ ›…]
-  - -2 Freetime fiona „Told her to smile“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Cheer up. Try a smile, it's a love…]
-  - -1 Freetime fiona „Made the witch joke“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s) › Option „"A candle i…]
-  - … und 24 weitere
+  - … und 31 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -469,6 +477,7 @@ She likes Dmitri Volkov, the insomniac two doors down: genuinely nocturnal, genu
 - Haltung fiona→sammy +1 (Stood beside her when Gideon started) — `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) [wenn sf_defend_hushed]
 - Haltung fiona→maisie +1 (Kept her promise from the fire) — `mf_toaster_gift` (Tag 15–22, „Die Übergabe des Toasters“)
 - Haltung maisie→fiona +1 (Knitted her fireproof sleeves) — `mf_toaster_gift` (Tag 15–22, „Die Übergabe des Toasters“)
+- Haltung fiona→rowan -1 (Repeated what was said at the fire) — `bf_4` (Tag 4, „Frühstück, Donnerstag (nach Truth or Dare)“) [wenn !!tod_attended › Option „"So you miss home. Anyone els…]
 - Haltung fiona→sammy +1 (He thanked her for beating him, and she rather liked it) — `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_fiona_seen]
 - Haltung sammy→fiona +1 (She told him he stands too straight to be ominous) — `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn !(s.relLog || []).some(r => r[0] === "sammy" && r[1] =…]
 - Haltung fiona→branden +1 (He beat her loudly, which she respected) — `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id] › wenn X2(s) !== "fiona"]
@@ -476,17 +485,19 @@ She likes Dmitri Volkov, the insomniac two doors down: genuinely nocturnal, genu
 - Haltung fiona→trixie +1 (Shrieked at exactly the right moment of her ghost story) — Freetime fiona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 …]
 - Haltung georgie→fiona +1 (Not-invited her very nicely, by sealed letter) — Freetime georgie [wenn !s.flags[seen] && !!s.flags["met_" + id]]
 - Haltung bex→fiona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→fiona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- … +13
+- … +14
 
 ### Flags rund um Fiona Blackwood (gesetzt → gelesen)
 
+- `bf4_fiona_blurted` ← `bf_4` (Tag 4, „Frühstück, Donnerstag (nach Truth or Dare)“) → nirgends gelesen
+- `bf4_fiona_kind` ← `bf_4` (Tag 4, „Frühstück, Donnerstag (nach Truth or Dare)“) → nirgends gelesen
+- `bf4_fiona_silent` ← `bf_4` (Tag 4, „Frühstück, Donnerstag (nach Truth or Dare)“) → nirgends gelesen
 - `bf_danced_fiona` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) → nirgends gelesen
 - `chal_fiona_no` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) → nirgends gelesen
 - `date_fiona_laugh` ← `date_fiona` (Tag 5, „Das Date mit Fiona“) → `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“), `date_fiona` (Tag 5, „Das Date mit Fiona“)
 - `date_fiona_met` ← `date_fiona` (Tag 5, „Das Date mit Fiona“) → `date_fiona` (Tag 5, „Das Date mit Fiona“)
 - `date_kiss_fiona` ← `date_fiona` (Tag 5, „Das Date mit Fiona“) → `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“), `fiona_porch_supper` (Tag 18–23, „Abendessen auf der Veranda“)
-- `fiona_blackport` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
+- `fiona_blackport` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“), `lore1_frame` (Tag 3, „Lore & History, Stunde 1 – Überblick: Spiel, Liga, Academy, Pixel Planet“)
 - `fiona_blackport_vessel` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) → nirgends gelesen
 - `fiona_burial_card` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) → Freetime fiona
 - `fiona_ferry_candle` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) → `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“), `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“), `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), +2
@@ -495,6 +506,7 @@ She likes Dmitri Volkov, the insomniac two doors down: genuinely nocturnal, genu
 - `fiona_knows_laundromat` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“)
 - `fiona_said_story_time` ← Freetime fiona → Freetime fiona
 - `fiona_slip` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“), `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“)
+- `lt4_ledger_fiona` ← `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) → nirgends gelesen
 - `pl2_fiona` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) → `placement_r2` (Tag 1, „Placement Runde 2“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Logik in 47-placement-afternoon.js
 - `rel_fiona_leona` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
 - `rel_maisie_fiona` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → nirgends gelesen

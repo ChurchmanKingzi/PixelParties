@@ -5,7 +5,7 @@
 // (sprites/sprites-trinkets.js). Bisher nur für Fänge an der Angel gedacht („Fish landed“; Angeln gibt es noch nicht, 96-food.js).
 // Neu: Arten mit story: true kommen nie an die Angel, sondern werden in einer Szene GESEHEN (unter Wasser, von der Mole). Sie stehen im
 // selben Buch, mit dem Vermerk „seen“ statt „first on Day N“ und mit Freddies Beschriftung (Feld freddie) unter dem Text.
-// Entscheidung (OPEN O-208): EIN Buch für beides; Angelfänge kommen später über PPDex.mark("fish", id) dazu, gesehene Arten zählen mit.
+// Entscheidung (OPEN O-211): EIN Buch für beides; Angelfänge kommen später über PPDex.mark("fish", id) dazu, gesehene Arten zählen mit.
 //
 // SCHNITTSTELLE (STORY.fishbook)
 //   SPECIES               Kennungen der Arten, die nur über die Geschichte ins Buch kommen (Quest „Every Creature in the Sea“)

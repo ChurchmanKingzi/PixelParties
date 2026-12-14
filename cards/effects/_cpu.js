@@ -34,6 +34,7 @@ const { drawBlockedFor } = require('./_draw-block-shared');
 // Deck-/Archetyp-Leitplanken (harte Spielplan-Regeln ganzer Decks, z. B. Guardian Beasts) — siehe `_cpu-leitplanken.js`.
 const Leitplanken = require('./_cpu-leitplanken');
 const EigenSchaden = require('./_cpu-eigenschaden');
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');
 
 // Small pauses between CPU actions / phase advances so a human spectator
 // can actually follow the sequence. Kept deliberately modest — longer
@@ -665,7 +666,7 @@ async function runCpuTurn(engine, helpers) {
   if (!stillCpuTurn(engine, cpuIdx)) return marke(engine, `aus:runCpuTurn#4:still@zug${engine.gs.turn}p${engine.gs.activePlayer}ph${engine.gs.currentPhase}`);
   cpuLog(`→ Action Phase (currentPhase=${gs.currentPhase})`);
   engine._cpuAPFreePlay = false;
-  await runActionPhase(engine, helpers);
+  let _apLetzterDurchgang = await runActionPhase(engine, helpers);
 
   // Combo continuation: keep firing Action-Phase plays while the engine
   // still owes the CPU another action this phase — either a Ghuanjun-
@@ -692,6 +693,10 @@ async function runCpuTurn(engine, helpers) {
   // Clausss, Zusatz-Action je Action Phase aus `gs.extraActionEachPhase`):
   // bisher fehlte er hier, die CPU verliess die Phase nach der ersten
   // Action und liess ihn verfallen (gemessen 7.12.2026: 1 von 25 genutzt).
+  //
+  // ★ Spielgestalter 14.12.2026 („Hauptaktion zuerst"): solange die Hauptaktion unbenutzt ist (`hauptaktionNochFrei`) und der letzte Durchgang etwas
+  // gespielt hat, läuft ein weiterer Durchgang — das deckt jedes Gratis-Spiel vor der Hauptaktion ab (Fire Bolts mit gewählter Zusatzaktion, ein „place"),
+  // auch ohne `_cpuAPFreePlay`.
   let comboSafety = 8;
   while (stillCpuTurn(engine, cpuIdx)
          && engine.gs.currentPhase === 3
@@ -699,11 +704,13 @@ async function runCpuTurn(engine, helpers) {
          && (hasBonusHeroAction(engine, cpuIdx)
              || hasSpendableSecondActionGrant(engine, cpuIdx)
              || hasBonusMainAction(engine, cpuIdx)
-             || engine._cpuAPFreePlay === true)) {
+             || engine._cpuAPFreePlay === true
+             || (!!_apLetzterDurchgang && hauptaktionNochFrei(engine, cpuIdx)))) {
     const bonus = gs.players[cpuIdx]?.bonusActions?.remaining || 0;
-    cpuLog(`→ Action Phase (combo follow-up) bonus=${bonus} secondActionGrant=${hasSpendableSecondActionGrant(engine, cpuIdx)} freePlay=${engine._cpuAPFreePlay === true}`);
+    cpuLog(`→ Action Phase (combo follow-up) bonus=${bonus} secondActionGrant=${hasSpendableSecondActionGrant(engine, cpuIdx)} freePlay=${engine._cpuAPFreePlay === true} hauptaktionFrei=${hauptaktionNochFrei(engine, cpuIdx)}`);
     engine._cpuAPFreePlay = false;
     const did = await runActionPhase(engine, helpers);
+    _apLetzterDurchgang = did;
     if (!did) {
       cpuLog('  (combo follow-up performed no action — stopping loop)');
       break;
@@ -908,6 +915,14 @@ function hasSpendableSecondActionGrant(engine, pi) {
   return false;
 }
 
+// ★ Spielgestalter 14.12.2026 („Hauptaktion zuerst"): ist die Hauptaktion der Action Phase noch unbenutzt? Dann nimmt die NÄCHSTE Aktion sie — gleich welche
+// (inhärent, Geber, Bonus-Platz: alles bleibt für später). Das Prädikat des Spielwegs (`engine.hauptaktionZuerst`); ein Gratis-Spiel davor (Fire Bolts mit gewählter
+// Zusatzaktion, ein „place", eine optionale Gratis-Karte) lässt sie offen, die Action Phase hat dann noch ihre Hauptaktion.
+function hauptaktionNochFrei(engine, pi) {
+  if (typeof engine.hauptaktionZuerst === 'function') return !!engine.hauptaktionZuerst(pi);
+  return engine.gs?.currentPhase === 3 && (engine.gs.players?.[pi]?.heroesActedThisTurn || []).length === 0;   // Rückfall ohne Prädikat
+}
+
 // Offener zweiter Platz der Action Phase (`_bonusMainActions`): die erste Action ist gespielt, die Zusatz-Action noch frei.
 // ★ Spielgestalter 14.12.2026 („second Action"): dasselbe Prädikat wie der Spielweg (`engine.bonusHauptaktionFrei` — Aktionsfolge, Duigno/Mission).
 function hasBonusMainAction(engine, pi) {
@@ -939,6 +954,13 @@ async function runActionPhase(engine, helpers) {
   const gs = engine.gs;
   const ps = gs.players[cpuIdx];
   const cardDB = engine._getCardDB();
+
+  // ★ Kreatur-Wirker (Wolflesia, Spielgestalter 14.12.2026) VOR den Kandidaten: ihr Guss zahlt mit IHRER Gewährung und nie mit der Hauptaktion
+  // (doPlaySpell mit `viaCreatureInstId`), die Hauptaktion bleibt also für den Helden-Zug unten. Ein Guss kann Karten bringen, die dort mitzählen.
+  if (gs.currentPhase === 3) {
+    try { await fireCreatureCasts(engine, helpers); } catch (err) { cpuLog('  ActionPhase: fireCreatureCasts threw:', err.message); }
+    if (!stillCpuTurn(engine, cpuIdx) || gs.currentPhase !== 3) return;
+  }
 
   // Build candidate list: every (cardName, handIdx, heroIdx) that is a legal
   // Action-Phase play right now (Spell/Attack/Creature with a hero able to
@@ -1058,6 +1080,11 @@ async function runActionPhase(engine, helpers) {
       // (Kosten, Bedingung, Wertgate), verfiele die Karte. Die Karte
       // entscheidet in ihrem `onPlay` selbst, ob sie die Aktion kostet
       // (`_spellForcesActionConsume`); die Rollouts bewerten beide Wege mit.
+      //
+      // ★ Spielgestalter 14.12.2026 („Hauptaktion zuerst"): solange die Hauptaktion der Action Phase unbenutzt ist (`engine.hauptaktionZuerst`), ist
+      // `v.isInherentAction` hier KEINE Gratis-Aktion — der Server nimmt die Hauptaktion (doPlaySpell/doPlayCreature); die inhärente Freiheit bleibt für die
+      // Main Phase. Das Überspringen bleibt also richtig (die Karte ist in Main Phase 2 gratis). Eine optionale Karte ist dann eine gewöhnliche bezahlte
+      // Aktion ohne Wahl (ihr Gratis-Weg wird nicht angeboten) — als solche bleibt sie Kandidat.
       if (v.isInherentAction && !script?.cpuMeta?.optionalInherent) continue;
       // ── Karten-Vertrag cpuPlayVeto ──
       // Kartenlokale "dieser Play ist gerade nutzlos"-Prüfung (z. B.
@@ -1423,17 +1450,18 @@ async function runActionPhase(engine, helpers) {
       && gs.hoptUsed?.[abilityHoptKey] === gs.turn
       && hoptBefore !== gs.turn;
     cpuLog(`    ← Action Phase result: shrank=${shrank} phaseChanged=${phaseChanged}${hoptClaimed ? ' hoptClaimed=true' : ''} newPhase=${engine.gs.currentPhase}`);
-    // Optionale Karte kostenlos gespielt (Phase noch offen, Hauptaktion
-    // unverbraucht): der Aufrufer faehrt einen weiteren Durchgang.
-    if (shrank && !phaseChanged && !engine._inMctsSim && loadCardEffect(pick.cardName)?.cpuMeta?.optionalInherent
-        && (gs.players[cpuIdx]?.heroesActedThisTurn || []).length === 0) {
+    // Gespielt, Phase offen, Hauptaktion unverbraucht (optionale Gratis-Karte, Fire Bolts mit gewählter Zusatzaktion, ein „place"): der Aufrufer
+    // fährt einen weiteren Durchgang. ★ Spielgestalter 14.12.2026: dasselbe Prädikat wie der Spielweg (`engine.hauptaktionZuerst`), nicht `heroesActedThisTurn`.
+    // Bezahlte Zusatzaktion (Lernkanal „Kosten → Zusatzaktion“) ist durch dasselbe Prädikat abgedeckt; Marke nur aufräumen.
+    if (engine._zaGezahltZug === gs.turn) delete engine._zaGezahltZug;
+    if (shrank && !phaseChanged && !engine._inMctsSim && hauptaktionNochFrei(engine, cpuIdx)) {
       engine._cpuAPFreePlay = true;
     }
     if (shrank || phaseChanged || hoptClaimed) return true;
     if (pick.cardType === 'Creature' && _gelandet() > _gelandetVorher) {
-      // Gelandet, Phase offen: die Beschwörung lief über eine (in der Action Phase freie) Zusatzaktion. Ist die echte Aktion noch frei,
-      // fährt der Aufrufer einen weiteren Durchgang (wie bei optionalen Gratis-Karten oben).
-      if (!engine._inMctsSim && (gs.players[cpuIdx]?.heroesActedThisTurn || []).length === 0) engine._cpuAPFreePlay = true;
+      // Gelandet, Phase offen: die Beschwörung lief über eine (in der Action Phase freie) Zusatzaktion bzw. war ein Place. Ist die Hauptaktion noch frei,
+      // fährt der Aufrufer einen weiteren Durchgang (wie bei Gratis-Spielen oben).
+      if (!engine._inMctsSim && hauptaktionNochFrei(engine, cpuIdx)) engine._cpuAPFreePlay = true;
       return true;
     }
     // ── Warum ist NICHTS passiert? ────────────────────────────────────
@@ -1761,6 +1789,13 @@ async function runMainPhase(engine, helpers) {
     cpuLog('    → fireAdditionalActions');
     await fireAdditionalActions(engine, helpers);
     cpuLog('    ← fireAdditionalActions');
+    if (!stillCpuTurn(engine, engine._cpuPlayerIdx)) return;
+    if (cpuPastDeadline(engine)) return;
+
+    // Kreatur-Wirker (Wolflesia): eigener Pfad, ihre Gewährung zahlt nur IHREN Guss.
+    cpuLog('    → fireCreatureCasts');
+    await fireCreatureCasts(engine, helpers);
+    cpuLog('    ← fireCreatureCasts');
     if (!stillCpuTurn(engine, engine._cpuPlayerIdx)) return;
     if (cpuPastDeadline(engine)) return;
 
@@ -4555,6 +4590,95 @@ async function fireAdditionalActions(engine, helpers) {
   }
 }
 
+// ─── Kreatur wirkt einen Spell (Wolflesia) ────────────────────────────
+// Spielgestalter 14.12.2026: Wolflesias Gewährung zahlt nur Spells, die SIE
+// wirkt („use … with this Creature as an additional Action", `kreaturGebunden`).
+// `fireAdditionalActions` fragt `findAdditionalActionForCard` ohne Wirker und
+// findet sie darum nicht mehr — vorher spielte die CPU Wolflesias Zauber als
+// normalen Guss eines Helden (der Fehler, den #1200 geschlossen hat), danach
+// gar nicht. Dieser Pfad nennt die Kreatur als Wirker (`viaCreatureInstId`,
+// wie der Client beim Ablegen auf ihren Platz): der Server zahlt mit IHRER
+// Gewährung, hebt Schul-/Level-Bedingung auf und lässt in der Action Phase die
+// Hauptaktion offen — die bleibt für den Helden-Zug.
+// Läuft in der Main Phase (runMainPhase) und zu Beginn der Action Phase
+// (runActionPhase), damit auch die Rollouts den Guss sehen.
+async function fireCreatureCasts(engine, helpers) {
+  const cpuIdx = engine._cpuPlayerIdx;
+  const gs = engine.gs;
+  const ps = gs.players[cpuIdx];
+  if (!ps || typeof engine.getCreatureSpellCasters !== 'function') return;
+  if (typeof helpers?.doPlaySpell !== 'function') return;
+  // Flashbang: wie fireAdditionalActions — der Guss ist eine Aktion und würde
+  // den einmaligen Auslöser vor der Action Phase verbrennen; erst in Main Phase 2.
+  if (isCpuFlashbanged(engine) && gs.currentPhase !== 4) return;
+  const cardDB = engine._getCardDB();
+  const tried = new Set();
+  for (let safety = 0; safety < 6; safety++) {
+    if (!stillCpuTurn(engine, cpuIdx)) return;
+    if (cpuPastDeadline(engine)) return;
+    let casters = [];
+    try { casters = engine.getCreatureSpellCasters(cpuIdx) || []; } catch { casters = []; }
+    let pick = null;
+    for (const c of casters) {
+      if (!c?.eligibleHandCards?.length) continue;
+      const namen = new Set(c.eligibleHandCards);
+      for (let handIdx = 0; handIdx < ps.hand.length && !pick; handIdx++) {
+        const cardName = ps.hand[handIdx];
+        if (!namen.has(cardName)) continue;
+        const schluessel = `${c.creatureInstId}|${cardName}`;
+        if (tried.has(schluessel)) continue;
+        const cd = cardDB[cardName];
+        if (!cd || cd.cardType !== 'Spell') continue;
+        if ((cd.subtype || '').toLowerCase() === 'surprise') continue;
+        const script = loadCardEffect(cardName);
+        if (script?.cpuSkipProactive) continue;
+        if (engine.gs?._cpuSkipProactiveNames?.has?.(cardName)) continue;
+        if (script?.cpuDelayToMainPhase2 && gs.currentPhase === 2) continue;
+        if (!isFirstTurnSafe(engine, cpuIdx, cardName, cd)) continue;
+        if (!cardHasAnyViableEnemyTarget(engine, cpuIdx, cardName, cd)) continue;
+        // Dieselbe Legalität wie der Server (doPlaySpell: `kreaturWirkerId`).
+        const v = engine.validateActionPlay(cpuIdx, cardName, handIdx, c.heroIdx, ['Spell'], { kreaturWirkerId: c.creatureInstId });
+        if (!v) { tried.add(schluessel); continue; }
+        if (typeof script?.cpuPlayVeto === 'function') {
+          let veto = false;
+          try { veto = !!script.cpuPlayVeto(engine, cpuIdx, c.heroIdx, { additional: true }); } catch { veto = false; }
+          if (veto) { tried.add(schluessel); continue; }
+        }
+        if (Leitplanken.veto(engine, cpuIdx, { art: 'karte', cardName, cardType: 'Spell', heroIdx: c.heroIdx, zusatz: true })) { tried.add(schluessel); continue; }
+        pick = { cardName, handIdx, heroIdx: c.heroIdx, viaCreatureInstId: c.creatureInstId, wirker: c.cardName, schluessel, script };
+      }
+      if (pick) break;
+    }
+    if (!pick) return;
+    const handLenBefore = ps.hand.length;
+    cpuLog(`      → creature cast "${pick.cardName}" via ${pick.wirker} (hero=${pick.heroIdx})`);
+    const actionFn = async () => {
+      noteDamageImpact(engine, cpuIdx, pick.cardName);
+      await helpers.doPlaySpell(helpers.room, cpuIdx, {
+        cardName: pick.cardName,
+        handIndex: pick.handIdx,
+        heroIdx: pick.heroIdx,
+        viaCreatureInstId: pick.viaCreatureInstId,
+      });
+    };
+    const forced = (await cpuForcePlay(engine, cpuIdx, pick.cardName, pick.heroIdx)) > 0;
+    const alwaysCommit = !!pick.script?.blockedByHandLock
+      || (typeof pick.script?.cpuMeta?.alwaysCommit === 'function'
+        ? (() => { try { return !!pick.script.cpuMeta.alwaysCommit(engine, cpuIdx, CPU_META_HELPERS); } catch { return false; } })()
+        : !!pick.script?.cpuMeta?.alwaysCommit)
+      || forced;
+    const committed = await mctsGatedActivation(engine, helpers, `creature cast ${pick.cardName} via ${pick.wirker}`, actionFn, {
+      alwaysCommit,
+      evaluateThroughTurnEnd: !!pick.script?.cpuMeta?.evaluateThroughTurnEnd,
+    });
+    const played = ps.hand.length < handLenBefore;
+    swapDiag(engine, `kreatur-guss:${committed ? (played ? 'gespielt' : 'fehlgeschlagen') : 'abgelehnt'}`);
+    cpuLog(`      ← creature cast "${pick.cardName}" ${committed && played ? 'OK' : 'SKIPPED/FAILED'}`);
+    if (!committed || !played) tried.add(pick.schluessel);
+    await pauseAction(engine);
+  }
+}
+
 // Hero selection per spec, given a card. Returns -1 if no hero qualifies.
 // Enumerate every hero that could legally play this Action-Phase card.
 // Returns an array of { hi, freeZones? }. Empty array means no hero is
@@ -6082,6 +6206,10 @@ function resolveAbilitySlot(engine, pi, hi, cardName) {
  */
 function promptHasPinnedAnswer(promptData) {
   try {
+    // Lernkanal „Kosten zahlen → Zusatzaktion" (`_zusatzaktion-kosten-shared.js`): die Antwort gehört dem Kanal (Startwert +
+    // gelernte Regel + Exploration). Plante die Suche den Confirm ein, entschiede sie statt des Kanals — dann fehlte die
+    // Kontrastgruppe, und die Rollouts sehen die gesparte Aktion ohnehin kaum (sie spielen den Zug nicht zu Ende).
+    if (promptData && (promptData.type === 'confirm' || promptData.type === 'optionPicker') && promptData.zusatzaktionKosten) return true;
     if (!promptData || promptData.type !== 'cardGallery') return false;
     const cards = promptData.cards;
     if (!Array.isArray(cards) || cards.length === 0) return false;
@@ -7192,6 +7320,7 @@ function installCpuBrain(engine) {
     // Blinded (Spielgestalter-Entscheidung 16.11.2026): wirkt ein GEBLENDETER Held die Attack/den Spell hinter dieser Wahl, ist Gegnerisches nicht waehlbar. Die Markierung der Engine
     // (`promptEffectTarget`) laeuft fuer die CPU nie — dieser Wrapper kehrt ohne sie zurueck —, also hier vor der `ineligible`-Bereinigung darunter (idempotent).
     engine.markiereBlindGesperrte?.(validTargets, playerIdx, config);
+    engine.markiereAndroGesperrte?.(validTargets, playerIdx, config);
 
     // ── AUSGEGRAUTE (`ineligible`) ZIELE SIND FUER DIE KI NICHT WAEHLBAR ──
     // Geschuetzte Ziele (Butterfly Cloud `untargetable`, Stealth, Invisibility,
@@ -8353,6 +8482,23 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
       const _ek = EigenSchaden.kettenWahl(engine, cpuIdx, promptData, eigenSchadenHelfer());
       if (_ek !== undefined) return _ek;
     } catch (err) { console.error('[CPU] Eigenschaden-Kette:', err.message); }
+  }
+
+  // ── Lernkanal „Kosten zahlen → Zusatzaktion" (Spielgestalter 14.12.2026, Fire Bolts) ──
+  // Karten, deren abbrechbarer Confirm `zusatzaktionKosten` trägt (`_zusatzaktion-kosten-shared.promptFelder`), fragen hier
+  // den Kanal: Veto (letzter Held) > Exploration im Datensammeln > Startwert aus den `za:*`-Tags + gelernte Form-1-Regel.
+  // VOR dem Karten-Override — eine Karte, die sich anschließt, will den Kanal. Gerrymander (wir wählen für den Gegner)
+  // bleibt beim Gerrymander-Zweig oben.
+  // Auch als optionPicker (Knight of Kings [W], Mountain Boars, Live Show, Gather Intel): `zusatzaktionKosten.ja` / `.nein` nennen die Options-IDs.
+  const _zaPicker = type === 'optionPicker' && promptData.zusatzaktionKosten?.ja != null && promptData.zusatzaktionKosten?.nein != null;
+  if ((type === 'confirm' || _zaPicker) && promptData.zusatzaktionKosten && !promptData._gerryRewritten) {
+    const zahlen = ZusatzaktionKosten.entscheide(engine, cpuIdx, promptData, deckProfile);
+    // Action Phase: gezahlt = die Hauptaktion bleibt frei → `runActionPhase` gibt einen weiteren Durchgang frei
+    // (`_cpuAPFreePlay`), sonst erzwänge der Phasenwechsel die gesparte Aktion ungenutzt.
+    if (zahlen && !engine._inMctsSim && engine.gs?.currentPhase === 3 && !engine.gs?._immediateActionContext) engine._zaGezahltZug = engine.gs.turn;
+    cpuLog(`  [Zusatzaktion gegen Kosten] "${promptData.decisionKey}": ${zahlen ? 'zahlen' : 'nicht zahlen'} (${(promptData.lernTags || []).join(' ')})`);
+    if (_zaPicker) return { optionId: zahlen ? promptData.zusatzaktionKosten.ja : promptData.zusatzaktionKosten.nein };
+    return zahlen ? { confirmed: true } : null;
   }
 
   // Per-card override wins over the generic brain. Card authors export
@@ -13639,6 +13785,8 @@ async function applyActionCandidate(engine, helpers, candidate) {
     noteDamageImpact(engine, cpuIdx, cardName);
     await helpers.doPlaySpell(helpers.room, cpuIdx, {
       cardName, handIndex: handIdx, heroIdx,
+      // Kreatur-Wirker-Kandidat (Wolflesia): die Kreatur wirkt, ihre Gewährung zahlt.
+      ...(candidate.viaCreatureInstId != null ? { viaCreatureInstId: candidate.viaCreatureInstId } : {}),
     });
   } else {
     return false;
@@ -13654,6 +13802,11 @@ async function applyActionCandidate(engine, helpers, candidate) {
 async function rolloutRestOfTurn(engine, helpers) {
   if (istAbgebrochen(engine)) return marke(engine, `aus:rolloutRestOfTurn#1:abbruch@zug${engine.gs.turn}p${engine.gs.activePlayer}ph${engine.gs.currentPhase}`);
   const cpuIdx = engine._cpuPlayerIdx;
+  // ★ Spielgestalter 14.12.2026 („Hauptaktion zuerst"): hat der Kandidat die Hauptaktion offen gelassen (Gratis-Spiel davor: Fire Bolts mit gewählter
+  // Zusatzaktion, ein „place"), gehört ihr Gebrauch zur Bewertung — ein Durchgang der Action Phase (in der Simulation heuristisch), statt sie wegzuwerfen.
+  if (engine.gs.currentPhase === 3 && hauptaktionNochFrei(engine, cpuIdx)) {
+    try { await runActionPhase(engine, helpers); } catch (err) { cpuLog(`  [MCTS] rollout runActionPhase threw:`, err.message); }
+  }
   // If phase is still Action (combo mechanics held it open), advance once.
   if (engine.gs.currentPhase === 3) {
     try { await engine.advancePhase(cpuIdx); } catch {}
@@ -15459,4 +15612,4 @@ function cpuHeroWert(engine, pi, hi) {
 }
 
 module.exports = { cpuHeroWert, CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
-  _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos, aktionsPhasePruefPlatz } };
+  _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos, aktionsPhasePruefPlatz, runActionPhase, runMainPhase, fireCreatureCasts } };

@@ -98,7 +98,7 @@ Livvie ist in der Freetime fast immer bei der Arbeit: am Job Board (Glasfenster,
 
 **Bibel-Tagesplan** (`cast.CAST.livvie.schedule`): weekday: Morning design_lab, Midday classroom, Afternoon duel_terraces, Evening commons_kitchen, Night commons_room · weekend: Morning night_market, Midday card_shop, Afternoon duel_terraces, Evening commons_kitchen, Night commons_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 20): `job_board` (g1_5), `commons_kitchen` (g1_14), `quad` (g1_22), `commons_kitchen` (g1_32), `quad` (g1_37), `bonfire_pit` (g1_46), `card_shop` (g1_53), `night_market` (g1_59), `beach_cove` (g1_64), `duel_terraces` (lw_terr), `ferry_dock` (lw_shift_ferry), `w_net_green` (lw_shift_nets), `greenhouse` (lw_shift_grounds), `card_shop` (lw_shift_card_shop), `pawn_shop` (lw_shift_pawn_sort), `spa` (lw_shift_spa), `design_lab` (lw_shift_playtest), `broadcast_studio` (lw_shift_stream_crew), `bar` (lw_shift_bar), `card_shop` (lw_shift_draft_floor)
+**Plätze im Spiel** (`STORY.talkAt`, 22): `job_board` (g1_5), `commons_kitchen` (g1_14), `quad` (g1_22), `commons_kitchen` (g1_32), `quad` (g1_37), `bonfire_pit` (g1_46), `card_shop` (g1_53), `night_market` (g1_59), `beach_cove` (g1_64), `duel_terraces` (lw_terr), `ferry_dock` (lw_shift_ferry), `w_net_green` (lw_shift_nets), `greenhouse` (lw_shift_grounds), `card_shop` (lw_shift_card_shop), `pawn_shop` (lw_shift_pawn_sort), `spa` (lw_shift_spa), `design_lab` (lw_shift_playtest), `broadcast_studio` (lw_shift_stream_crew), `bar` (lw_shift_bar), `card_shop` (lw_shift_draft_floor), `commons_kitchen` (sd2_ev), `commons_kitchen` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js livvie --day N`.
 
@@ -122,7 +122,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:2907` (12 Zeilen):
+`93-talk-g1.js:2908` (12 Zeilen):
 
 - [(s) => !!(STORY.quest && STORY.quest.done(s, "inya"))] \"Quick thing. The rota behind Mama's. Somebody swapped Wednesday and Thursday in pencil and didn't initial it.\" A small sideways look. \"I've initialed it fo…
 - [UPK()] \"Quick thing — … .\" Eyes down. \"I'm only telling you because telling's free.\"

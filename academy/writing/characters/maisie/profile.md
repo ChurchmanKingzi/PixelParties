@@ -98,7 +98,7 @@ Maisie ist neunzehn, Table Tech auf dem Auxiliary-Track und die Tochter von Dere
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CM · commons B4 · Deck „Overdraft Mk. III (Debt-O-Trons)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (23)
+### Auftritte in erzählten Szenen (29)
 
 - Tag 1 08:00 · `meet_maisie` (character/optional, 61 Zeilen) — Auf dem windgeschützten Backbord-Laufgang steht ein Mädchen in öligem Overall auf einem umgedrehten Eimer, den Arm bis zum Ellbogen in einer tickenden Schottla…
 - Tag 1 11:20 · `row_b4` (character/optional, 34 Zeilen) — Auf der Veranda von Bungalow 4 lötet Maisie an den Eingeweiden eines Projektors, Fiona sitzt mit Kerze und Sonnenschirm im tiefen Schatten, und Leona sitzt so …
@@ -106,20 +106,22 @@ Maisie ist neunzehn, Table Tech auf dem Auxiliary-Track und die Tochter von Dere
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 6 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
 - Tag 1 15:13 · `placement_r3` (spine/mandatory, 3 Zeilen) — Die letzte Runde: elf Schritte von der Tür zum Stuhl. Rowans Gegnerin oder Gegner kommt aus der Commons-Reihe oder deren Umfeld (Nathan, Baylee, Leona, Dmitri,…
 - Tag 2 11:00 · `or_tour_stations` (spine/mandatory, 5 Zeilen) — Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, der jeden Namen aufruft („Seventeen of eighteen“, Hale fehlt). Die Quad-Runde en…
+- Tag 3 07:10 · `bf_3` (frame/mandatory, 3 Zeilen) — Der Morgen nach der Rallye: Mama Odalys füttert fast alle Commons, die Rallye-Tafel hängt an der Schranktür, Tomi und Nathan rechnen ab, Freddie kommt als Besu…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 37 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
+- Tag 4 11:15 · `lunch_4_tables` (frame/branch, 4 Zeilen) — Bei Nathan und Baylee wird die Feuerregel geprüft: Hat Rowan am Vortag „alles“ versprochen, fordert Nathan es ein. Bei der Kandidatin aus Truth or Dare (oder o…
 - Tag 5 18:50 · `date_fiona` (side/branch, 3 Zeilen) — Fiona erscheint pünktlich zur Dämmerung, steckt Rowan eine getrocknete Rose an den Kragen und kündigt „a long plan“ an. Am Feuer tanzt sie mit ihm einen langsa…
 - Tag 9–14 21:00 · `mf_toaster_bench` (side/optional, 7 Zeilen) — Abends auf der Veranda von Bungalow 4 baut Maisie den Toaster, den sie Fiona am Truth-or-Dare-Feuer versprochen hat: einer, der nur im Dunkeln toastet. Fiona „…
 - Tag 15–22 21:00 · `mf_toaster_gift` (side/optional, 9 Zeilen) — Maisie übergibt Fiona den fertigen Toaster. Er funkt, Rowan hält die Feuerdecke, und Fiona schenkt Maisie dafür feuerfeste Ärmelschoner.
 - Tag 18–23 19:30 · `fiona_porch_supper` (side/optional, 6 Zeilen) — Auf Fionas Route lädt sie Rowan zum Abendessen auf die Veranda von Bungalow 4 ein; Maisie ist „the staff“, mit Geschirrtuch über dem Arm und Mamas Eintopf. Ein…
 - Tag 20 14:00 · `cup_f8_a` (main/optional, 3 Zeilen) — Türen um 14:00, Rowan wartet im Tunnel, wo der Lärm am schlimmsten ist; Viertelfinale auf der Arena-Bühne (Duell = Spiel 1, Spiel 2 erzählt). Zuschauer wählen …
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_lunch_tables`, `or_tour_commons_talks`, `sf_lesson`, `sf_friends`, `cup_f8_c`
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_lunch_tables`, `or_tour_commons_talks`, `lore1_frame`, `bf_4`, `bf_5`, `lunch_5_tables`, `sf_lesson`, `sf_friends`, `cup_f8_c`
 
 ### Kennenlernen (`met_maisie`)
 
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Maisie Voltage **nie wieder vor**.
 - Möglich auch in: `placement_r3` (Tag 1, „Placement Runde 3“), `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“), `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Freetime maisie
 
-### Was Rowan über Maisie Voltage erfahren kann (57 Fakten)
+### Was Rowan über Maisie Voltage erfahren kann (58 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -153,6 +155,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `maisie_x_dark_toaster` [event] She kept her promise from the Truth or Dare fire and built Fiona a black toaster with a bicycle bell that only toasts in the dark; it sparked on its first night, and Fiona knitted her fireproof sleeves. — *möglich*: `mf_toaster_gift` (Tag 15–22, „Die Übergabe des Toasters“)
 - `maisie_x_fairy_lights` [event] At the Bonfire Mixer she strung fairy lights through the palms off the bungalow four circuit; one bulb went. — *möglich*: Freetime maisie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 && s.minutes >= 1140…]; Freetime maisie [wenn nicht !!s.flags[SEEN(id, e)] › wenn s.day === 5 && s.minutes >= 1140 && s.…]
 - `maisie_x_humming_box` [event] She warned the staff that the junction box at Dome 2 hums flat, and nobody listened. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_maisie_seen]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); Freetime maisie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Is that extension cord allowed?"“]
+- `maisie_x_parkin_tin` [event] Her dad sent her a tin of parkin from home; she rations it, and gives Tobias exactly two pieces and no more until Friday. — **sicher**: `bf_3` (Tag 3, „Frühstück, Mittwoch (Rally-Nachlese)“)
 - `maisie_x_placement` [event] In the placements she lost to Branden and won her second game; her last game decided between 1–2 and 2–1. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn Y3(s) === "maisie"]; Freetime maisie [wenn nicht !!s.flags[SEEN(id, e)]]
 - `maisie_x_placement_r1` [event] She lost to Branden in her first placement game. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl_enc_branden]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_maisie_seen]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
 - `maisie_x_placement_r2` [event] She won her second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
@@ -233,7 +236,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("maisie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (64):
+- Quellen (65):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
   - +1 `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) „Fair question, fairly asked“ [wenn nicht met_maisie › Option „"Are you allowed to take the ship apart?"“]
@@ -260,6 +263,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Took it gently“ [Option „Toward Maisie.“ › wenn !tod_asked_maisie && !tod_dared_maisie › wenn ni…]
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Knew when to hush“ [Option „Toward Maisie.“ › wenn !tod_asked_maisie && !tod_dared_maisie › wenn ni…]
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Let me fix summat“ [über tod_turn › Option „Toward Maisie.“ › wenn !tod_asked_maisie && !tod_dared_…]
+  - +1 `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) „Chose her ledger“ [über lt4_love › wenn !ASK(s) › Option „Pick Maisie's: a spring.“]
   - +1 `mf_toaster_bench` (Tag 9–14, „Maisie baut den Dunkel-Toaster“) „Tested the sensor for me“ [Option „Hold the head torch while she tests it.“]
   - -1 `mf_toaster_bench` (Tag 9–14, „Maisie baut den Dunkel-Toaster“) „Said I should just buy one“ [Option „"Wouldn't it be easier to just buy her one?"“]
   - +1 `mf_toaster_gift` (Tag 15–22, „Die Übergabe des Toasters“) „Smothered it and didn't flap“ [Option „Drop the fire blanket over it.“]
@@ -358,6 +362,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 ### Flags rund um Maisie Voltage (gesetzt → gelesen)
 
 - `chal_maisie_no` ← `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) → nirgends gelesen
+- `lt4_ledger_maisie` ← `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) → nirgends gelesen
 - `maisie_bench_held` ← Freetime maisie → Freetime maisie
 - `maisie_ferry_holo` ← `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), Freetime maisie
 - `maisie_ferry_met` ← `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Logik in 42-truth-or-dare.js

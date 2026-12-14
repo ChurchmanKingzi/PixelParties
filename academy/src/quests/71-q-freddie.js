@@ -25,7 +25,7 @@
 //     Halvard (NEU: Lookout Terrace am Cliff Walk 07:00–12:00 während der Quest): Eintrag der Gwennol in seiner Schiffsliste (Uhrturm der
 //       Academy in Linie mit dem Musikpavillon), erklärt Peilen mit Deckpeilungen; gibt Rowan eine Abschrift (Gegenstand
 //       „Halvard's Ship List“; war Rowan auf Seite 1 nicht bei ihm, gibt er sie auf Seite 2, q_freddie_hal_gave2).
-//     Hesper (Main Street): verkauft die Inselkarte (Gegenstand „Island Map“, 6 SC, Laden-Option, OPEN O-205).
+//     Hesper (Main Street): verkauft die Inselkarte (Gegenstand „Island Map“, 6 SC, Laden-Option, OPEN O-208).
 //     Ansagen (Option bei Freddie „About the Mermaid's Doily…“): Kreuzpeilung auf Hespers Karte (STORY.blankpages.chart). Danach taucht
 //     Freddie am nächsten ruhigen Morgen (07:00 klar oder bewölkt, keine Nässe/Sturm/Nebel seit dem Vorabend 18 Uhr) 07:00–08:30 am
 //     Molenkopf; Rowan schnorchelt an der Oberfläche mit Maske und ihrer orangen Schwimmboje. Nicht ruhig: einmal am Tag ein Gedanke
@@ -55,10 +55,10 @@
 //     laut Wetterplan, BEACH_DAY; Kalender): Rowan wartet, als sie herauskommt. Sie wird still.
 //     Sie nimmt das Skizzenbuch zurück und reißt eine Seite heraus: Rowan als Meerestier-Karte, mit wasserfestem Stift („WAITS ON THE
 //     BEACH“, Gegenstand „Freddie's Drawing“). QUEST.finish (Skill „Well Swum“). Nicht da: am nächsten Morgen steckt die Zeichnung im
-//     Fensterladen, ohne Gespräch (q_freddie_left, Haken nach „dawn“ in sleep; OPEN O-209), ebenfalls QUEST.finish.
+//     Fensterladen, ohne Gespräch (q_freddie_left, Haken nach „dawn“ in sleep; OPEN O-212), ebenfalls QUEST.finish.
 // SICHERHEIT: Freddie taucht nur bei ruhiger See und Tageslicht; Rowan bleibt an der Oberfläche (Maske, Freddies orange Schwimmboje, an der
 //   Boje festhalten), taucht nie; nachts geht niemand ins Wasser. Gezeiten gibt es im Spiel nicht.
-// SPRECHER UND MUNDART (OPEN O-206): Inselmundart nur Hob (Satzbau/Wortwahl; „I'll not“, „lad“). Odhran irisch-weich ohne Liste,
+// SPRECHER UND MUNDART (OPEN O-209): Inselmundart nur Hob (Satzbau/Wortwahl; „I'll not“, „lad“). Odhran irisch-weich ohne Liste,
 //   Halvard norwegisch-trocken („Stroke.“), Senna knapp mit Italienisch darunter, Bess und Maud wie in 94-town-c.js/96-outer.js.
 //   Senna und Halvard sprechen hier zum ersten Mal (Bibel cast.CAST, Sprites vorhanden); sie stehen nur während der Quest auf der Karte.
 // TERMINE UND VERFALL: Kein fester Termin außer der Nacht und dem Strandmorgen. 14 Tage ohne Fortschritt (Stufe, Notiz, Plan, Versuch)

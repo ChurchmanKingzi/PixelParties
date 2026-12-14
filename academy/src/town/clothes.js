@@ -418,9 +418,13 @@
     if (scale === 1) c.ppNative = true;
     return c;
   }
+  // Rowan so, wie er im Stand s aussieht (Speicherstand-Menü): Kleidung und Haarfarbe aus s, nicht aus dem laufenden Spiel
+  function preview(s, dir, scale) {
+    if (!isReady() || !s) return null; const keep = S; try { S = s; return frame(dir, scale, outfit(), hairColor()); } catch (e) { return null; } finally { S = keep; }
+  }
   const key = () => (isReady() ? 'c' : 'x') + ver + ':' + outfit().join(',') + ':' + (hairColor() || '');
 
-  const API = { CAT, SLOTS, give, has, wear, off, worn, outfit, uniform, sync, sheet, frame, key, dye, hairColor, hairColors: () => (meta && meta.hairColors) || null, onLoaded: (fn) => { loadFns.push(fn); }, name: (id) => (CAT[id] || {}).name || id, get ready() { return isReady(); } };
+  const API = { CAT, SLOTS, preview, give, has, wear, off, worn, outfit, uniform, sync, sheet, frame, key, dye, hairColor, hairColors: () => (meta && meta.hairColors) || null, onLoaded: (fn) => { loadFns.push(fn); }, name: (id) => (CAT[id] || {}).name || id, get ready() { return isReady(); } };
   window.PPClothes = STORY.clothes = API;
 
   // ── Pockets › Clothes: die Garderobe ──

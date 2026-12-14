@@ -5899,6 +5899,14 @@
 "id": "Firework_Cannon",
 "kind": "a"
 },
+"Androphobia": {
+"id": "Androphobia",
+"kind": "a"
+},
+"Clash of Champions": {
+"id": "Clash_of_Champions",
+"kind": "a"
+},
 "Tushu, the Knowledge Keeper": {
 "id": "Tushu_the_Knowledge_Keeper",
 "kind": "a"
@@ -5921,6 +5929,14 @@
 },
 "Salt Shark": {
 "id": "Salt_Shark",
+"kind": "a"
+},
+"Echo, Child of the Salt Dunes": {
+"id": "Echo_Child_of_the_Salt_Dunes",
+"kind": "a"
+},
+"Future Tech Mecha Pilot Heinz": {
+"id": "Future_Tech_Mecha_Pilot_Heinz",
 "kind": "a"
 }
 }

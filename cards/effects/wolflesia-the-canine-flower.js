@@ -25,16 +25,19 @@
 //       `allowedCategories: ['spell']`,
 //       `heroRestricted: true`, filter accepting
 //       only the Spells the Creature is allowed
-//       to cast, and `bypassesCasterRequirement:
-//       true`.
+//       to cast, `bypassesCasterRequirement:
+//       true` and `kreaturGebunden: true`.
 //    2. Grant the action to the Creature's
 //       instance.
-//    3. The host hero (whose Support Zone holds
-//       the Creature) acts as the technical
-//       caster — drop the Spell on the host hero.
-//       The engine's `validateActionPlay` honours
-//       the bypass flag automatically, no
-//       per-Creature engine edits needed.
+//    3. The host hero's slot is only the technical
+//       address — the play names the Creature as
+//       caster (`viaCreatureInstId`; drop on her
+//       Support Zone or pick her in the caster
+//       choice). Only then does the grant pay and
+//       the school/level bypass apply
+//       (`kreaturWirktZauber`); a normal cast of
+//       the host hero never uses it
+//       (Spielgestalter 14.12.2026).
 //    4. Refresh the grant on `onTurnStart` so
 //       a new "once per turn" use is available
 //       each turn.
@@ -70,6 +73,10 @@ function setupWolflesiaSpellAction(ctx) {
     // herself doesn't have Decay or Support Magic. The engine's
     // `canBypassCasterRequirementForSpell` reads this flag.
     bypassesCasterRequirement: true,
+    // ★ Spielgestalter 14.12.2026: „use … WITH THIS CREATURE as an additional Action" — die Gewährung zahlt nur Spells, die Wolflesia selbst wirkt
+    // (`viaCreatureInstId` → `kreaturWirkerId`), nie den normalen Guss eines Helden, auch nicht des Helden ihrer Spalte (kein Wirker-Bypass, kein
+    // „Gewährungen zuerst"). Siehe `registerAdditionalActionType` / `_zusatzaktionKandidaten`.
+    kreaturGebunden: true,
     filter: (cardData) => {
       if (!cardData || cardData.cardType !== 'Spell') return false;
       const isDecayOrSupport =

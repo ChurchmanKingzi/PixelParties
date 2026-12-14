@@ -66,8 +66,8 @@ Warm und komisch an den Commons-Tischen, höflich-reserviert am Tower. Jede Tisc
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht met_marit]; `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht isle_marit_done › wenn !met_marit]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +5
 - `met_pippa` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht isle_pippa_done]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; +9
-- `or_charter_signed` ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“)
-- `or_saw_misprint` ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [Option „Read the booklet first. All of it.“ › wenn !or_hall_partial ›…]
+- `or_charter_signed` ← `or_hall` (Tag 2, „Orientation in der Monia Hall“)
+- `or_saw_misprint` ← `or_hall` (Tag 2, „Orientation in der Monia Hall“) [Option „Read the booklet first. All of it.“ › wenn !or_hall_partial ›…]
 
 **Entscheidungen des Spielers:**
 - `or_lt_nathan` Auswahl

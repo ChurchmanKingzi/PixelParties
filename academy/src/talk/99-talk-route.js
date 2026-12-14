@@ -15,6 +15,10 @@
   function talkScene(id, s, lid) {
     const pick = (e) => (lid && SC['talk_' + id + '_' + e + '@' + lid]) ? 'talk_' + id + '_' + e + '@' + lid : (SC['talk_' + id + '_' + e] ? 'talk_' + id + '_' + e : null);
     let e = epoch(s); if (e === 'arrival') return null;
+    // Spielgestalter 14.12.2026: „Spreche ich Marit vor dem Unterricht nochmal an, bekomme ich Post-Unterricht-Dialoge um 8 Uhr morgens.“
+    // Die Stufe „classes“ erzählt vom Unterricht (die Kurse dieses Tages sind gelaufen). An einem Werktag, an dem Unterricht 1 noch
+    // nicht gespielt ist (Frühstück, freie Stunde), gilt noch die Stufe davor: Tag 3 „day2“, Tag 5 „club_fair“ (Tag 4 ist ohnehin „club_fair“/„tod“).
+    if (e === 'classes' && STORY.weekday && STORY.weekday.plan && STORY.weekday.plan(s) && !(s.flags || {})['wd' + s.day + '_c1']) e = s.day === 5 ? 'club_fair' : 'day2';
     let k = pick(e); if (k) return k;
     if (e === 'tod') e = STORY.baseEpoch(s);                           // ohne eigene tod-Szene: die Stufe dieses Tages
     if (e === 'arrival') return null;
@@ -113,8 +117,13 @@
     // stage: true (Bühnenplatz einer Szene, z. B. Quest-Termine): Kennung ohne „talk_“, damit Tagesplan, Gesprächsplätze und Wohnsitze
     // der Figur weichen (sie prüfen andere Plätze nur ohne dieses Präfix); die Abendregel gilt dafür nicht (eigenes Ende im when)
     const objs = (L[t.lid].objects = L[t.lid].objects || []), key = (t.stage ? 'stage_' : 'talk_') + id + '@' + t.lid + (t.tag ? '#' + t.tag : '#' + objs.length);
-    const base = { sprite: id, spot: t.spot, free: t.free !== false };
-    const sceneOf = { configurable: true, enumerable: true, get() { const s = cur(); const k = s && !t.own && talkScene(id, s, t.lid); return k ? wrapOf(id, k) : (t.scene || ('amb_' + id)); } };
+    const base = { sprite: id, spot: t.spot, free: t.free !== false, walk: t.walk || undefined };   // walk: gehende Figur (engine.js strollTick; Tagespläne 91s-schedule.js)
+    // dscene (Tagesplan, 91s-schedule.js): die einmalige Tages-Szene des Abschnitts, solange sie nicht gespielt ist; danach (oder ohne sie) die Stufen-Szene des Tages
+    const sceneOf = { configurable: true, enumerable: true, get() { const s = cur();
+      if (t.dscene && SC[t.dscene] && s && !(s.scenesDone || {})[t.dscene]) return wrapOf(id, t.dscene, 'talkw_' + t.dscene);
+      // Abendabschnitt, Tages-Szene schon gespielt: Ortssatz plus Wiedersehens-Teil der Stufen-Szene (eve_<id>_<stufe>, Abendregel), nicht deren Hauptteil
+      if (t.dscene && t.eve && s) { const e = 'eve_' + id + '_' + STORY.epoch(s); if (SC[e]) return wrapOf(id, e, 'talkw_' + e); }
+      const k = s && (!t.own || t.dscene) && talkScene(id, s, t.lid); return k ? wrapOf(id, k) : (t.scene || ('amb_' + id)); } };
     const a = Object.assign({}, base, { id: key, label: alias, when: (s) => !!t.when(s) && !(s.flags || {})['met_' + id] });
     const b = Object.assign({}, base, { id: key + '_m', label: name, when: (s) => !!t.when(s) && !!(s.flags || {})['met_' + id] });
     Object.defineProperty(a, 'scene', sceneOf); Object.defineProperty(b, 'scene', sceneOf);

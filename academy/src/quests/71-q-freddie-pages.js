@@ -6,7 +6,7 @@
 // Ohne Oberfläche (Prüfläufe im vm) tun die Aufrufe nichts und liefern null; die Szenen behandeln das wie „weggelegt“.
 //
 //  1. chart(s)  Kreuzpeilung auf Hespers Inselkarte (Blatt „The Breakwater Approaches“, 128 × 80 Zellen, Zeichnung frei nach der
-//     Insel, OPEN O-205). Zehn nummerierte Landmarken. Klick auf zwei Marken zieht eine Peillinie durch beide über das ganze Blatt
+//     Insel, OPEN O-208). Zehn nummerierte Landmarken. Klick auf zwei Marken zieht eine Peillinie durch beide über das ganze Blatt
 //     (höchstens drei; „Rub out“ löscht), Klick ins Wasser setzt das Kreuz, „Done“ legt es fest. Lösung: Schnitt der drei Linien
 //     Kirchturm–Molenkopf (Odhran), Leuchtturm–rote Boje (Senna), Uhrturm der Academy–Musikpavillon (Halvards Liste, die Gwennol).
 //     Richtig, wenn das Kreuz höchstens CHART.TOL Zellen vom Schnitt liegt. Ergebnis: { x: [x, y], lines: [[a, b], …], ok, near }.

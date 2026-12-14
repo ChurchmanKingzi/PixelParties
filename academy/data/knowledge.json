@@ -615,9 +615,9 @@
   "chuck_5": {
    "who": "chuck",
    "cat": "trait",
-   "text": "He changed his name from Kowalczyk; he says 'Kaboom' was the sound the idea made.",
+   "text": "He changed his name long ago; he says 'Kaboom' was the sound the idea made.",
    "deep": false,
-   "how": "Ask about the name after earning a little trust, or read the plaque in the card archive.",
+   "how": "Ask about the name after earning a little trust. NEVER the old name (it is Inya's cover; see CANON.chuck and OPEN.md O-192).",
    "sources": []
   },
   "chuck_6": {
@@ -642,7 +642,7 @@
   "chuck_7": {
    "who": "chuck",
    "cat": "trait",
-   "text": "There is a Hero card called 'Chuck, the Crazy Veteran' and he is embarrassed by it: marketing printed it while he was at sea.",
+   "text": "There is a Hero card called 'Chuck, the Crazy Veteran' and he is embarrassed by it: marketing printed it while he was at sea, without asking him. Ever since, every new card has to be approved by him personally and fitted to the world.",
    "deep": false,
    "how": "Show him the card or get it mentioned in class.",
    "sources": []
@@ -661,6 +661,14 @@
    "text": "He buys up Umbra Rares wherever they surface and has never said why.",
    "deep": false,
    "how": "Ask a collector where the Umbras went; or notice the registered parcels that come to his workshop.",
+   "sources": []
+  },
+  "chuck_10": {
+   "who": "chuck",
+   "cat": "trait",
+   "text": "He guards his world like a homeland: no card is printed that he has not read, and he sends back any card that does not fit Pixel Planet (names, places, habits of its peoples) with notes in the margin.",
+   "deep": false,
+   "how": "Card Design Basics, the Design Contest briefing, or anyone who has had a card sent back.",
    "sources": []
   },
   "chuck_like_1": {
@@ -827,7 +835,7 @@
   "chuck_secret": {
    "who": "chuck",
    "cat": "secret",
-   "text": "What he knows, exactly (canon v2). At 24 Charles Kowalczyk was the only survivor of the trawler Agnieszka, lost on the north shore (he built a cairn there for his drowned crewmates). Wandering the lava tubes for a way out, he came into the Vault while the portal stood open, and fell through into the other world. He lived there for YEARS: everything he later put on cards he saw, fought beside or ran from. The journey with Tarleinn the Traveler that he tells in class 'as if he had been there' is a true story. He came back through a later opening, half wild, bearded, with a sack of notebooks, and the boy Silas Grieve took him off the north shore rocks; Silas's keeper's log records the date. Pixel Parties is those notebooks.\nHe built the Academy on this island ON PURPOSE, next to the portal, because he wanted his best students to have the chance to see that world, and he founded Umbra House for the best of the best. In the early years he sent strictly secret expeditions through at openings; only a handful of people knew. Nine years ago the last one, led by Aleksander Hale with eight Umbra students, was stranded when the portal closed far earlier than Imogen Ashdown had computed; it has not opened since. He has carried that ever since. He had meant to give every student who had seen the other world one Umbra Rare as a companion, so that all those dangerous cards would end up in safe hands; instead his agents buy Umbra Rares all over the world and he locks them away (the stadium explosion years ago was the Umbra Rare of Bomb Berserker Bartas; he knows exactly what happened). Madame Oru keeps the portal with his blessing; together they keep the ruins fenced.\nThis spring the mosaics began to warm. He is having Umbra House renovated and is personally inviting students with the strongest bond to the game (Lilia, Kenji, Bex, Wren, others) to become Umbras, because he means to lead an expedition himself at the next opening and bring the nine home. He guards 'his world' jealously: every card that passes the design process is reworked by him so that it fits the other world and belongs there.\nHe is Inya's grandfather; she knows nothing of any of this. After the bang he is among the first to sense that something is wrong with {H}, and he is frightened in a way nobody has seen.",
+   "text": "What he knows, exactly (canon v2). At 24 Charles Bell was the only survivor of the trawler Agnieszka, lost on the north shore (he built a cairn there for his drowned crewmates). Wandering the lava tubes for a way out, he came into the Vault while the portal stood open, and fell through into the other world. He lived there for YEARS: everything he later put on cards he saw, fought beside or ran from. The journey with Tarleinn the Traveler that he tells in class 'as if he had been there' is a true story. He came back through a later opening, half wild, bearded, with a sack of notebooks, and the boy Silas Grieve took him off the north shore rocks; Silas's keeper's log records the date. Pixel Parties is those notebooks.\nHe built the Academy on this island ON PURPOSE, next to the portal, because he wanted his best students to have the chance to see that world, and he founded Umbra House for the best of the best. In the early years he sent strictly secret expeditions through at openings; only a handful of people knew. Nine years ago the last one, led by Aleksander Hale with eight Umbra students, was stranded when the portal closed far earlier than Imogen Ashdown had computed; it has not opened since. He has carried that ever since. He had meant to give every student who had seen the other world one Umbra Rare as a companion, so that all those dangerous cards would end up in safe hands; instead his agents buy Umbra Rares all over the world and he locks them away (the stadium explosion years ago was the Umbra Rare of Bomb Berserker Bartas; he knows exactly what happened). Madame Oru keeps the portal with his blessing; together they keep the ruins fenced.\nThis spring the mosaics began to warm. He is having Umbra House renovated and is personally inviting students with the strongest bond to the game (Lilia, Kenji, Bex, Wren, others) to become Umbras, because he means to lead an expedition himself at the next opening and bring the nine home. He guards 'his world' jealously: every card that passes the design process is reworked by him so that it fits the other world and belongs there.\nHe is Inya's grandfather; she knows nothing of any of this. After the bang he is among the first to sense that something is wrong with {H}, and he is frightened in a way nobody has seen.\nCards (designer, 14.12.2026): 'Chuck, the Crazy Veteran' came about WITHOUT him: marketing printed a Hero after him while he was at sea. That PR stunt is one reason he now watches his world so closely: EVERY new card must be approved by him personally and 'fitted to the world', because the game really does show a world he lived in for years. The Ascended form 'Chuck, the Storyteller' and the Hero 'Card Game Player Inya' he made himself, years later, FOR Inya (the second at her fourteenth year, printed the next).\nName (designer, 14.12.2026): his birth name was BELL, not Kowalczyk. Inya, who is on the island undercover, chose her grandfather's 'real' name on purpose when she enrolled as 'Inya Bell'. The old name is NEVER mentioned in Act 1 before the roster (Day 19), in lessons least of all.",
    "deep": true,
    "how": "",
    "sources": []
@@ -21661,7 +21669,7 @@
   "silas_secret": {
    "who": "silas",
    "cat": "secret",
-   "text": "What he knows, exactly (canon v2). Silas was a boy of thirteen, working his father's boat off the north shore, when they saw a wild, bearded man waving a shirt on the rocks: Charles Kowalczyk, missing for years after the Agnieszka went down, come back from somewhere with a sack of notebooks. The keeper's log (the Grieves have kept the light for four generations) records the day. Silas has been Chuck's friend and keeper of confidences ever since. He knows about the portal, the expeditions and the nine who did not come back; he rowed the families' letters to the ferry for years. He keeps every key on campus, including those of Umbra House, and is now overseeing its renovation. He knows Madame Oru is the keeper and gives her a wide, respectful berth. He will not go near the north ridge after dark when the stones are warm. After the bang the gulls leave the Commons roofs, and he goes to Chuck that morning and says: 'Something's come down that isn't ours, Charlie.'",
+   "text": "What he knows, exactly (canon v2). Silas was a boy of thirteen, working his father's boat off the north shore, when they saw a wild, bearded man waving a shirt on the rocks: Charles Bell, missing for years after the Agnieszka went down, come back from somewhere with a sack of notebooks. The keeper's log (the Grieves have kept the light for four generations) records the day. Silas has been Chuck's friend and keeper of confidences ever since. He knows about the portal, the expeditions and the nine who did not come back; he rowed the families' letters to the ferry for years. He keeps every key on campus, including those of Umbra House, and is now overseeing its renovation. He knows Madame Oru is the keeper and gives her a wide, respectful berth. He will not go near the north ridge after dark when the stones are warm. After the bang the gulls leave the Commons roofs, and he goes to Chuck that morning and says: 'Something's come down that isn't ours, Charlie.'",
    "deep": true,
    "how": "",
    "sources": []
@@ -78873,6 +78881,15 @@
    ],
    "added_by": "k08"
   },
+  "fiona_x_hero_story": {
+   "who": "fiona",
+   "cat": "history",
+   "text": "She knows the whole story of the Hero Fiona by heart, and went still and level when Professor Ashdown named the heist in Lore & History.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k08"
+  },
   "fiona_x_surnames": {
    "who": "fiona",
    "cat": "habit",
@@ -90558,7 +90575,7 @@
   "freya_x_approves_ashdown": {
    "who": "freya",
    "cat": "opinion",
-   "text": "She approves of Professor Ashdown, who made a dead king sound like a man you could have a drink with.",
+   "text": "She approves of Professor Ashdown, who read out 'The Cuteness Wars' with a perfectly straight face.",
    "deep": false,
    "how": "",
    "sources": [
@@ -99222,10 +99239,10 @@
    ],
    "added_by": "k11"
   },
-  "eloise_x_artless_card": {
+  "eloise_x_mosaic_walker": {
    "who": "eloise",
    "cat": "event",
-   "text": "In Lore & History she was shaken by an old card with a frame, a name and no art at all: \"I can't stop thinking about the never.\"",
+   "text": "In Lore & History she was shaken by a slide of a broken mosaic, somebody in a broad hat walking, the destination missing: \"I can't stop thinking about the missing piece.\"",
    "deep": false,
    "how": "",
    "sources": [
@@ -106538,6 +106555,384 @@
    ],
    "added_by": "k46"
   },
+  "nathan_x_bet_herrings": {
+   "who": "nathan",
+   "cat": "event",
+   "text": "On Rally day he bet one Smug Coin on Rowan's team, the Herrings, at Tomi's eleven-to-one odds; he was Tomi's only customer on them.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "hedda_x_club_charter": {
+   "who": "hedda",
+   "cat": "event",
+   "text": "When Trixie tried to found a club at breakfast before the Club Fair, Hedda took the pencil and offered to draft its charter.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "maisie_x_parkin_tin": {
+   "who": "maisie",
+   "cat": "event",
+   "text": "Her dad sent her a tin of parkin from home; she rations it, and gives Tobias exactly two pieces and no more until Friday.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "tomi_x_the_lava_marble": {
+   "who": "tomi",
+   "cat": "event",
+   "text": "One of the forty Rally marbles stayed in his breast pocket; Viktor worked it out at breakfast from the clicking, and Tomi put it on the table.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "freddie_x_swam_round": {
+   "who": "freddie",
+   "cat": "event",
+   "text": "She swam all the way round Caldera Key before breakfast, a little over three hours, and came in by the back door of the Commons kitchen for plantain.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "fiona_x_black_cards": {
+   "who": "fiona",
+   "cat": "event",
+   "text": "She brought a stack of black-edged cards to breakfast and passed seven of them down the table to people she had chosen (Hedda, Leona, Maisie, Tobias, Inya, Freya, Sammy); she says they are letters, not bills. Nathan asked for one and was refused; the rest she means to carry out on the row.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "viktor_x_marble_case": {
+   "who": "viktor",
+   "cat": "event",
+   "text": "His breakfast case, The Case of the Thirty-Nine Marbles: forty were issued at the Square and only thirty-nine came back, and the missing one clicks.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "odalys_x_club_fair_one": {
+   "who": "odalys",
+   "cat": "event",
+   "text": "Mama tells every new student to join one thing at the Club Fair: not nothing, not everything.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "baylee_x_daisy_sleep_talk": {
+   "who": "baylee",
+   "cat": "event",
+   "text": "He talks to his cow Daisy in his sleep; in the night after Truth or Dare he told her, clearly, \"not that gate\".",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "eloise_x_breakfast_light": {
+   "who": "eloise",
+   "cat": "event",
+   "text": "She drops in on the Commons kitchen at half past seven when the wall turns the yellow she wants, and gets fed, whatever day she thinks it is.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "teobalt_x_wood_list": {
+   "who": "teobalt",
+   "cat": "event",
+   "text": "He taped a four-color list to Mama's door at six the morning before the Mixer: WOOD AT SIX, with a column for volunteers and one for people who think they are.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "rowan_x_wood_volunteer": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He put his name down for hauling wood to the Bonfire Mixer at six.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "odalys_x_chuck_napkins": {
+   "who": "odalys",
+   "cat": "event",
+   "text": "Chuck Kaboom has taught Card Design on her paper napkins for twelve years and has never paid for one; she sends first-years with a stack.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "odalys_x_good_thing_friday": {
+   "who": "odalys",
+   "cat": "event",
+   "text": "On Fridays everybody at her breakfast table says one good thing from the week, and the spoon listens.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "anni_x_midnight_count": {
+   "who": "anni",
+   "cat": "event",
+   "text": "After the Truth or Dare fire she counted two Tower first-years back through the gate at ten past midnight, and told them at lunch rather than writing it down.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "baylee_x_card_arms": {
+   "who": "baylee",
+   "cat": "opinion",
+   "text": "His favorite card is a Gigantisaur whose arms are drawn nearly right, which is why he likes it; he says everybody draws them wrong.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "baylee_x_saves_lunch": {
+   "who": "baylee",
+   "cat": "habit",
+   "text": "He wraps half his lunch in a napkin for Branden, who skips meals to play cards.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "baylee_x_theropods": {
+   "who": "baylee",
+   "cat": "event",
+   "text": "He explained at the Mess table that chicken is a theropod, with hollow bones and a wishbone, and held up a drumstick as evidence.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "baylee_x_water_at_night": {
+   "who": "baylee",
+   "cat": "fear",
+   "text": "He is uneasy about the Commons bonfire because it is built near the water; fire does not bother him, the water does.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "cas_x_quiet_here": {
+   "who": "cas",
+   "cat": "event",
+   "text": "After his announcer's roll-call answer in Lore he adds a small, quiet 'here', and he knows Rowan heard it.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "dmitri_x_nine_minute_tea": {
+   "who": "dmitri",
+   "cat": "habit",
+   "text": "His thermos tea is brewed for nine minutes and strong enough to stand a spoon in; he slides a cup to anyone he decides to look after.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "dmitri_x_porch_after_fire": {
+   "who": "dmitri",
+   "cat": "plan",
+   "text": "On the night of Fiona's Truth or Dare he told Rowan he would be on his own porch at about midnight, for anyone who needed seeing home.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "ed_x_map_colours": {
+   "who": "ed",
+   "cat": "hobby",
+   "text": "On his hand-drawn island map red marks a fence, blue a place he has been, and purple a place he was told not to go, and went; one red mark on the ridge still has no blue.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "fiona_x_ring_theory": {
+   "who": "fiona",
+   "cat": "opinion",
+   "text": "She thinks Professor Santángel turns his finalist's ring when he talks about the second currency because he lost something to it.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "freya_x_curry_verdict": {
+   "who": "freya",
+   "cat": "opinion",
+   "text": "Her verdict on the Thursday mystery curry: it is Tuesday's fish, which has been to the Orient.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "freya_x_january_bay": {
+   "who": "freya",
+   "cat": "history",
+   "text": "The cold she knows is a bay at home in January with the lamp out: four minutes, and then you are very awake.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "georgie_x_bottle_odds": {
+   "who": "georgie",
+   "cat": "opinion",
+   "text": "She worked out that a bottle spun on sand does not land evenly, so a game of Truth or Dare may look random without being a fair draw.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "hedda_x_curry_petition": {
+   "who": "hedda",
+   "cat": "event",
+   "text": "Her petition of the week asks the Mess to label the Curry of the Day; Rowan signed it as the fifth name.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "livvie_x_garland_strips": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "She cut the crepe-paper garland for the Friday bonfire herself, in eighty-one strips, and wrote down who helped and how many strips each cut.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "livvie_x_sit_upon": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "She cut fourteen numbered oilcloth sit-upons for the Bonfire Pit, thirteen for the circle and a spare, and lends them free for repeat business.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "nathan_x_no_secrets_left": {
+   "who": "nathan",
+   "cat": "trait",
+   "text": "He says he has no secrets left, because he has told each one to somebody within the hour, so he skipped Truth or Dare.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "noor_x_plank_clause": {
+   "who": "noor",
+   "cat": "plan",
+   "text": "She is drafting a clause for the mixer's winner-stays plank that caps consecutive wins; Rowan helped her pick the number.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "rafa_x_feeds_marit": {
+   "who": "rafa",
+   "cat": "habit",
+   "text": "He sits across from Marit before a performance and does not leave until she has eaten.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "rafa_x_second_plate": {
+   "who": "rafa",
+   "cat": "habit",
+   "text": "He puts a second plate in front of anyone he has seen counting coins on the way to the till, and wants it eaten, not declined.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "rana_x_inya_practice": {
+   "who": "rana",
+   "cat": "event",
+   "text": "She knows Inya has been in the Practicum rooms at six every morning for a week, and says Inya is not nervous, only early for nothing.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "rana_x_no_circles": {
+   "who": "rana",
+   "cat": "opinion",
+   "text": "She does not go to circles, 'people looking at each other in a ring on purpose', and said so when asked to Fiona's Truth or Dare.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "sammy_x_fire_line": {
+   "who": "sammy",
+   "cat": "event",
+   "text": "He rehearsed an opening line for Truth or Dare at lunch, number forty-one, and asked Rowan whether it was too much.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "teobalt_x_wood_count": {
+   "who": "teobalt",
+   "cat": "plan",
+   "text": "His list for the Friday bonfire: three cords of driftwood, one plank and forty-one logs, because Mama's rule is that everybody carries one, and a spare budgeted for Eberhart.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "tomi_x_plank_book": {
+   "who": "tomi",
+   "cat": "hobby",
+   "text": "He keeps a book on how many games in a row the plank holder wins at the mixer, on wins and never on anybody's feelings.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "victoria_x_gave_map": {
+   "who": "victoria",
+   "cat": "event",
+   "text": "She drew Pippa's route to the Tide Pools on a napkin and thanked Rowan for asking Pippa the right question.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "viktor_x_falls_measure": {
+   "who": "viktor",
+   "cat": "event",
+   "text": "He drew the waterfall three hundred meters from where Mr. Kaboom put it and says the falls are where the stream drops, past the bend.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "rowan_x_kept_fire_rule": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "At Thursday lunch he told Nathan that what is said at the fire stays at the fire.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
   "ashdown_x_hale_pause": {
    "who": "ashdown",
    "cat": "event",
@@ -112225,7 +112620,7 @@
   "tamsin_x_last_game": {
    "who": "tamsin",
    "cat": "history",
-   "text": "Tamsin played her last game on a ship's deck sixty years ago and won a ring off her opponent's little finger.",
+   "text": "Tamsin has never played the game, which is younger than her knees; her last hand of ordinary cards was on a ship's deck sixty years ago, when she won a ring off her opponent's little finger.",
    "deep": false,
    "how": "",
    "sources": [

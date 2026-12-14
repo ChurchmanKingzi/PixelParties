@@ -74,6 +74,8 @@ async function zahleOpfer(ctx) {
 }
 
 module.exports = {
+  // ★ Spielgestalter 14.12.2026: die Special/Normal-Wahl bleibt auch als erste Aktion der Action Phase (`T.frageSpecial`) — „Special" spart die Hauptaktion.
+  freiwilligeZusatzaktion: true,
   activeIn: ['hand', 'support'],
 
   // Part 1 — alt summon available while a tribute exists.
@@ -125,7 +127,7 @@ module.exports = {
     // Special/Normal-Wahl (Als Ruling Al 26.10.): nur im Spieler-Weg, mit Opfer-Möglichkeit UND freier regulärer Beschwörung; sonst zwangsweise Special (`inherentAction`).
     let special = !!ctx.isInherentAction;
     if (!special && ctx._isNormalSummon === true && T.hasTribute(engine, pi)) {
-      special = await T.frageSpecial(engine, pi, CARD_NAME, '🗡️ Special (sacrifice a Creature, free Action)');
+      special = await T.frageSpecial(engine, pi, CARD_NAME, '🗡️ Special (sacrifice a Creature, free Action)', null, ctx.heroIdx);
     }
     if (!special) return { kind: 'none' };
     return (await zahleOpfer(ctx)) ? { kind: 'sac', special: true } : false;
@@ -142,7 +144,7 @@ module.exports = {
       if (ps?._requestedNormalSummonSlot) delete ps._requestedNormalSummonSlot;
       const gelandet = pre.kind === 'swap' ? await T.placeAfterSacrificeSwap(engine, pi, pre, CARD_NAME) : true;
       // Special bei schon eingezogener Aktion: server.js erstattet sie (Muster Blue-Ice Dragon).
-      if (gelandet && pre.special && !ctx.isInherentAction) engine.gs._summonModeUpgradedToInherent = pi;
+      if (gelandet && pre.special && !ctx.isInherentAction && T.specialAlsZusatzaktion(engine, pi, ctx.heroIdx, CARD_NAME)) engine.gs._summonModeUpgradedToInherent = pi;
       return gelandet;
     }
 

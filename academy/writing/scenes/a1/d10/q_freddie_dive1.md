@@ -18,10 +18,10 @@ Am ruhigen Morgen setzt Freddie Rowan ihre Ersatzmaske auf; Rowan hält sich an 
 
 ## Festgelegt
 - „When are we diving?“ sagt an einem Vortag eines Sperrtags „Not tomorrow, though. There's a thing on tomorrow.“ statt der Wettervorhersage.
-- Freddie taucht nur bei ruhiger See und Tageslicht; Rowan bleibt an der Oberfläche (OPEN O-204). Bei unruhiger See kommt Rowan einmal am Tag zum Molenkopf und denkt nur „No Freddie“ (q_freddie_rough; bei Nebel eigene Zeile).
+- Freddie taucht nur bei ruhiger See und Tageslicht; Rowan bleibt an der Oberfläche (OPEN O-207). Bei unruhiger See kommt Rowan einmal am Tag zum Molenkopf und denkt nur „No Freddie“ (q_freddie_rough; bei Nebel eigene Zeile).
 - Der zweite (und jeder weitere) Tauchgang hat eine kürzere eigene Einleitung (keine wortgleiche Wiederholung); der Satz über das Abschwimmen der Linien richtet sich nach der Zahl der gezogenen Linien (drei/zwei, eine, keine).
 - Falsch: `q_freddie_miss1` +1, Notiz `miss1`, neu ansagen; +1. Danach werden neue Spuren erreichbar (Hob, beim zweiten Mal Halvard).
-- Richtig: Weißfleck-Kugelfisch ins Fischbuch (`STORY.fishbook.see`, „seen on Day N“; OPEN O-208), Zeichnung auf Seite 1 („IT'S A FISH. IT'S AN ARCHITECT.“; Kartentext „BUILDS SOMETHING SO GOOD THAT SOMEBODY COMES. THEN LEAVES.“), Stufe 2, +3. Fakt `freddie_x_q_doily`. Freddie schickt Rowan zu Bess auf dem Net Green.
+- Richtig: Weißfleck-Kugelfisch ins Fischbuch (`STORY.fishbook.see`, „seen on Day N“; OPEN O-211), Zeichnung auf Seite 1 („IT'S A FISH. IT'S AN ARCHITECT.“; Kartentext „BUILDS SOMETHING SO GOOD THAT SOMEBODY COMES. THEN LEAVES.“), Stufe 2, +3. Fakt `freddie_x_q_doily`. Freddie schickt Rowan zu Bess auf dem Net Green.
 - Die rote Boje liegt jetzt sichtbar vor dem Molenkopf auf der Karte (Atlas „buoy“).
 
 ## Ton

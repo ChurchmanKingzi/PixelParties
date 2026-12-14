@@ -32,7 +32,11 @@
 //    CC'd when sacrificed.
 // ═══════════════════════════════════════════
 
-const { controlsNonRemoraGreatmaw } = require('./_greatmaw-shared');
+const { controlsNonRemoraGreatmaw, isGreatmawCreature } = require('./_greatmaw-shared');
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
+
+/** Bezahlungsquellen der Action Phase, bei denen die Sperre NICHT anfällt, außer der Spieler wählt die Zusatzaktion. */
+const OHNE_KOSTEN_QUELLEN = new Set(['haupt', 'bonus', 'gewaehrung']);
 
 const CARD_NAME = 'Greatmaw Remora';
 
@@ -84,6 +88,38 @@ module.exports = {
     catch { return false; }
   },
 
+  // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion der
+  // Action Phase nimmt die Beschwörung die Hauptaktion („Hauptaktion zuerst", `ctx.isInherentAction` falsch) — früher bot `onPlay` dann trotzdem
+  // „Free (lock)" an bzw. sperrte von selbst, obwohl die Hauptaktion bezahlt hatte. Die Wahl fällt jetzt HIER, vor der Beschwörung: „Ja" =
+  // Zusatzaktion mit Sperre, die Hauptaktion bleibt frei (`freiwilligeZusatzaktion`); „Nein" = normale Beschwörung ohne Sperre. Bezahlt in der
+  // Action Phase eine Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen: keine Frage, keine Sperre. Marke `_remoraWahl` (von `onPlay` gelesen).
+  freiwilligeZusatzaktion: true,
+  async beforeSummon(ctx) {
+    const engine = ctx._engine;
+    const gs = engine.gs;
+    const pi = ctx.cardOwner;
+    const ps = gs.players[pi];
+    if (ps) delete ps._remoraWahl;
+    if (!ps || ctx.isInherentAction || ctx._isNormalSummon !== true || gs.currentPhase !== 3) return true;
+    const b = engine.spielBezahlung?.(pi, CARD_NAME);
+    if (!b || !OHNE_KOSTEN_QUELLEN.has(b.quelle)) return true;
+    if (!controlsNonRemoraGreatmaw(engine, pi)) return true;
+    let ja = false;
+    if (ZusatzaktionKosten.hauptaktionsFall(engine, pi, ctx.cardHeroIdx, CARD_NAME)) {
+      const betroffen = (ps.hand || []).filter(n => n !== CARD_NAME
+        && /Creature/.test(String(engine._getCardDB()[n]?.cardType || '')) && !isGreatmawCreature(n, engine)).length;
+      ja = await ZusatzaktionKosten.anbieten(engine, pi, ctx.cardHeroIdx, {
+        karte: CARD_NAME,
+        message: 'Summon Greatmaw Remora as an additional Action? If you do, you cannot summon non-"Greatmaw" Creatures for the rest of this turn. Otherwise it uses this Hero\'s Action.',
+        confirmLabel: '🦈 Additional Action (lock non-Greatmaw)',
+        kosten: { art: 'nachteil', was: 'beschwoersperre', betroffen },
+      });
+      if (ja) gs._summonModeUpgradedToInherent = pi;   // server.js gibt die Hauptaktion zurück
+    }
+    ps._remoraWahl = { turn: gs.turn, ja };
+    return true;
+  },
+
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;
@@ -92,6 +128,18 @@ module.exports = {
       const heroIdx = ctx.cardHeroIdx;
       const ps = gs.players[pi];
       if (!ps) return;
+
+      // Action Phase: schon in `beforeSummon` entschieden (Zusatzaktion mit Sperre oder Hauptaktion/Gewährung ohne Sperre).
+      const wahl = ps._remoraWahl;
+      if (wahl && ctx._isNormalSummon && wahl.turn === gs.turn) {
+        delete ps._remoraWahl;
+        if (wahl.ja) {
+          ctx.lockSummonsExceptGreatmaw();
+          engine.log('greatmaw_remora_summon_lock', { player: ps.username });
+          engine.sync();
+        }
+        return;
+      }
 
       // The penalty only applies when Remora was summoned via its free
       // additional-Action path — i.e. you control another Greatmaw

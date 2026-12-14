@@ -102,6 +102,7 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 - **Pilar, Sebastian, Octavia (ab Tag 14), Vicar:** Autoritäten, die sie zählt („moved on from three pitches“). Octavia lehnt ihre Petitionen wegen Formfehlern ab, Teobalt (ab Tag 10) macht sie lesbar.
 - **Baylee (ab Tag 12):** Sie wollte einen Milchbauern anschreien und fand einen Mann, der Möwen Namen gibt. Ab Woche 2 zählen sie manchmal zusammen. Wren ist ab Tag 15 ihre Mentorin für das Spiel ohne Töten. Keoni hat ihr einen Pappkegel gebaut, der das Megafon aufs Meer richtet.
 - **Maud, Hattie:** Vorbilder bzw. Verbündete außerhalb der Akademie (Zettel im Versteck, Krähen auf Tuttles Hof). Abel landet Fisch; zweimal hat sie am Fähranleger protestiert.
+- **Hook-Up Haunting, Stand 14.12.2026 (Spielgestalter, geht dem Folgenden vor):** Der Geist besuchte Hedda in der Nacht von Tag 2 auf 3 und legte die Saat zur Verliebtheit; am Frühstück Tag 3 ist sie abwesend und milder als sonst (`haunt_ask`, `bf_3`), nur vage, nichts Ausgesprochenes. Die gesäte „Liebe“ wächst langsam: Hedda ist irritiert und fühlt sich für sie sehr unangenehm warm ums Herz. Eberhart ist der aktive Part und wirbt; sie findet es erst awkward, **sagt aber bis Freitag (Tag 5) einem Date und Tanz zu, verdächtig schnell**. Sie tanzen am Freitag zusammen. Ihr altes „nicht amüsiert, Verfahren“ gilt nur noch für Tag 3–4 und weicht Schritt für Schritt.
 - **Eberhart (Akt-1-Plan „Hook-Up Haunting“, nur Bibel):** Nach dem rosa Licht in der Nacht von Tag 2 auf 3 ist er hoffnungslos in sie verliebt; sie ist nicht amüsiert und reagiert mit Verfahren („I've asked him to put it in writing. He did. It rhymes.“). Eingeführt über Eberharts Freetime (`talk_eberhart_week2`, `eberhart_x_smitten_hedda`); erst wenn Rowan es gesehen hat, sagt Hedda ihren Satz (Vorratszeile in `93-talk-g1.js`). Komödie ohne Erklärung; kein rosa Licht im Code.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
@@ -109,7 +110,7 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · GD · commons B2 · Deck „Elven Vanguard (Elven)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (42)
+### Auftritte in erzählten Szenen (47)
 
 - Tag 1 08:00 · `meet_hedda` (character/optional, 67 Zeilen) — Auf dem schmalen Steuerbord-Seitendeck versperrt eine winzige Grünhaarige mit Blumenkranz, Megafon und Lavendeltopf Rowan den Weg und hält ihm ihre Petition hi…
 - Tag 1 11:00 · `row_b2` (character/optional, 43 Zeilen) — Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Prote…
@@ -120,7 +121,11 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 - Tag 2 11:00 · `or_tour_stations` (spine/mandatory, 3 Zeilen) — Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, der jeden Namen aufruft („Seventeen of eighteen“, Hale fehlt). Die Quad-Runde en…
 - Tag 2 12:30 · `or_lunch_tables` (spine/branch, 4 Zeilen) — Je nach Tischwahl erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan geht es um Tavita und Eds Umbra-Plan. Bei den Bungalows legt Hedda eine Petition gegen…
 - Tag 2–26 22:00 · `freya_evening` (side/optional, 14 Zeilen) — Ab Tag 2 kann Rowan Freya jeden Abend ab 22:00 auf der Veranda bzw. den Hinterstufen von Bungalow 2 besuchen (ein Besuch pro Abend; am Truth-or-Dare-Abend, Tag…
+- Tag 3 07:10 · `bf_3` (frame/mandatory, 9 Zeilen) — Der Morgen nach der Rallye: Mama Odalys füttert fast alle Commons, die Rallye-Tafel hängt an der Schranktür, Tomi und Nathan rechnen ab, Freddie kommt als Besu…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 29 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
+- Tag 4 07:10 · `bf_4` (frame/mandatory, 5 Zeilen) — Der Morgen nach Fionas Feuer: Wer dabei war, ist leise; wer nicht dabei war (Nathan, Trixie), bohrt, und alle Anwesenden antworten mit Regel eins. Mama bringt …
+- Tag 4 11:15 · `lunch_4_tables` (frame/branch, 6 Zeilen) — Bei Nathan und Baylee wird die Feuerregel geprüft: Hat Rowan am Vortag „alles“ versprochen, fordert Nathan es ein. Bei der Kandidatin aus Truth or Dare (oder o…
+- Tag 5 07:10 · `bf_5` (frame/mandatory, 5 Zeilen) — Freitag, Ende der ersten Woche: Mama lässt jeden „one good thing“ sagen, verteilt Papierservietten für Chucks Kurs und kündigt Holz um sechs und Feuer um Viert…
 - Tag 7–26 18:00 · `freya_public` (side/optional, 3 Zeilen) — Beim Commons-Abendessen an Mamas langem Tisch sitzt Freya Rowan gegenüber und lobt vor allen seine Handgelenke. Rowan spielt mit, lenkt auf Mamas Eintopf ab od…
 - Tag 8–78 08:00 · `q_mikoto_asks` (side/optional, 3 Zeilen) — Solange Stufe 1 läuft, kann Rowan dreizehn Leute fragen, jeweils als Gesprächsoption bei der Figur („Two questions, for Mikoto“): welche Karte sie lieben und w…
 - Tag 8–63 · `q_ashton_hedda` (side/optional, 5 Zeilen) — Gesprächsoption bei Hedda (Stufe 1–3): Alte gelbe Kletterer haben kaum Dornen und wollen eine Südmauer. Statt eines Stecklings einen Trieb nehmen, der sich sel…
@@ -133,14 +138,14 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 - Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
 - Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
 - Tag 21–22 09:00 · `cupwk_row` (side/optional, 5 Zeilen) — Am Sonntag nach dem Cup liegt Gebäck „FOR MISS KABOOM“ auf Inyas Stufe; Hedda und Tobias fühlen sich belogen, Nathan zählt ihre Ranked-Niederlagen. Rowan bezie…
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `ferry_docks`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_commons_talks`, `rl_teammates`, `bf_wood`, `bf_crowd`, `bf_song`, `bf_shell`, `bf_round`, `freya_night`, `freya_open`, `trixie_cake`, `ff_swim`, `lilia_recruit`
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `ferry_docks`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_commons_talks`, `rl_teammates`, `lore1_frame`, `bf_wood`, `bf_crowd`, `bf_song`, `bf_shell`, `bf_round`, `freya_night`, `freya_open`, `trixie_cake`, `ff_swim`, `lilia_recruit`
 
 ### Kennenlernen (`met_hedda`)
 
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Hedda Njord **nie wieder vor**.
 - Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `placement_r3` (Tag 1, „Placement Runde 3“), `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“), `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), Freetime hedda
 
-### Was Rowan über Hedda Njord erfahren kann (62 Fakten)
+### Was Rowan über Hedda Njord erfahren kann (64 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -173,7 +178,9 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `hedda_x_megaphone_size` [trait] She is tiny, and uses the megaphone to be 'the right size' in a crowd. — *möglich*: `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn nicht chat_hedda_done && chat_freya_done && chat_trixie_done && !["hedda",…]
 - `hedda_x_never_lies` [trait] She has never once told a lie to anybody's face. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Hedda.“ › wenn !tod_asked_hedda && !tod_dared_hedda › wenn nicht…]
 - `hedda_x_clean_grill` [event] She fought for one clean grill, never touched by meat, at the Bonfire Mixer, and guarded it herself. — *möglich*: `bf_wood` (Tag 5, „Holz für das Feuer“); Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 && s.minutes >= 1080…]; Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn s.day === 5 && s.minutes >= 1080]; Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › Option „"One clean grill?"“]; Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn s.day === 5 && s.minutes >= 1140 && s.…]
+- `hedda_x_club_charter` [event] When Trixie tried to found a club at breakfast before the Club Fair, Hedda took the pencil and offered to draft its charter. — **sicher**: `bf_3` (Tag 3, „Frühstück, Mittwoch (Rally-Nachlese)“)
 - `hedda_x_counts_cups` [event] At Freya's First Friday she counted the cups and every swimmer out and back, twice, and went to bed at half past ten for the gulls. — *möglich*: `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) [wenn nicht !!ff_pit_seen_hedda]; `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_hedda]
+- `hedda_x_curry_petition` [event] Her petition of the week asks the Mess to label the Curry of the Day; Rowan signed it as the fifth name. — *möglich*: `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) [Option „Sign the petition.“]
 - `hedda_x_fair_stall` [event] Her unapproved stall at the Club Fair was moved twice by the council; she moved it back once and called it a dialogue. — *möglich*: Freetime freya [wenn nicht !!s.flags[SEEN(id, e)]]; Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)]]; Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)]]
 - `hedda_x_petition_nathan` [event] On placement day she started a petition against shouting in the domes, aimed at Nathan Whisper. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl_enc_nathan]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_hedda_seen]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `hedda_x_placement` [event] She won at most one of her three placement games. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn Y3(s) === "hedda"]; Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn !WON(id)(s) && !LOST(id)(s)]
@@ -269,7 +276,7 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("hedda", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (109):
+- Quellen (110):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
@@ -311,6 +318,7 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
   - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Let me stop there“ [Option „Toward Hedda.“ › wenn !tod_asked_hedda && !tod_dared_hedda › wenn nicht…]
   - -2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Pushed about home“ [Option „Toward Hedda.“ › wenn !tod_asked_hedda && !tod_dared_hedda › wenn nicht…]
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Let me shout something nice“ [Option „Toward Hedda.“ › wenn !tod_asked_hedda && !tod_dared_hedda › wenn $tod_…]
+  - +1 `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) „Signed on the first ask“ [Option „Sign the petition.“]
   - -1 `bf_song` (Tag 5, „Singen am Feuer“) „Egged Freya on“ [Option „Shout for an encore until Freya does a second song.“]
   - -1 `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) „Lied to the shell“ [Option „Tell them a tall story, and swear it's true.“]
   - +1 `q_ashton_hedda` (Tag 8–63, „A Yellow Rose – Hedda über Rosen“) „Asked me about plants“
@@ -339,8 +347,7 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
   - -1 Freetime hedda „Said it's just how things are“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"It's just how the board works, isn…]
   - -1 Freetime hedda „Called the gulls adorable“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s) › Option „"Need a han…]
   - +1 Freetime hedda „Painted the banner“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s) › Option „"Need a han…]
-  - -1 Freetime hedda „Shrugged off the drain“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s) › Option „"It's a dra…]
-  - … und 39 weitere
+  - … und 40 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -382,7 +389,7 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
 - Haltung hedda→ashton +1 (Told her a plain true thing about her play) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Ashton.“ › wenn !tod_asked_ashton && !tod_da…]
 - Haltung hedda→maisie +1 (Mended her squealing megaphone) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [über tod_turn › Option „Toward Maisie.“ › wenn !tod_asked_m…]
 - Haltung hedda→nathan -1 (He celebrated at full volume in a dome while others were st…) — `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_hedda_seen]
-- Haltung vicar→hedda -1 (Asked about Umbra House in front of the hall) — `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“)
+- Haltung vicar→hedda -1 (Asked about Umbra House in front of the hall) — `or_hall` (Tag 2, „Orientation in der Monia Hall“)
 - Haltung hedda→rowan +1 (Kept Freya in water) — `bf_song` (Tag 5, „Singen am Feuer“) [Option „Sit beside Freya's log and hand her a glass of wate…]
 - Haltung hedda→rowan +1 (Helped get Freya home) — `bf_embers` (Tag 5, „Glut“) [Option „Help Hedda and Trixie get Freya home.“ › wenn !(s.f…]
 - Haltung hedda→rowan -1 (Swam out past the rocks after drinking) — `ff_swim` (Tag 12, „Nachtschwimmen im Leuchten“) [wenn nicht s.vars.ff_voice === "freya"]

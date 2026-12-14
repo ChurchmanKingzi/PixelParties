@@ -19,7 +19,7 @@ Rowan sitzt mit dem Skizzenbuch am Commons-Strand, während Freddie an der roten
 ## Festgelegt
 - Ereignis 07:20–08:05 am Commons-Strand am verabredeten Tag: dem nächsten Tag ohne Sperre, an dem der Wetterplan um 06:40 und 07:30 weder Regen noch Sturm noch Nebel hat (Freddie nennt ihn in q_freddie_eels; das Wetter steht vorher fest). Das Skizzenbuch geht zurück; Gegenstand „Freddie's Drawing“ (Andenken). `QUEST.finish` (Skill „Well Swum“). +5, Flag `q_freddie_waited`, Fakten `freddie_x_nobody_waited`, `freddie_x_q_waited`.
 - Drei Fassungen des Satzes: ohne Teobalt und ohne Vorwissen „At home nobody ever waited on the beach … I didn't know I wanted somebody to“; mit `freddie_x_nobody_waited` „You kept it.“; mit `tf_together` wartet Teobalt für die Bahnen (er stoppte sie um 06:40 hinaus und ging um sieben zu seiner Rota), aber niemand für „the bit where I'm just out there“.
-- Nicht gewartet (q_freddie_left, Haken nach „dawn“ in sleep; OPEN O-209): Zeichnung im Fensterladen, leerer Strand im Textfeld, auf der Rückseite „THE BOOK'S FINISHED. ALL THREE. THANK YOU FOR THE ASKING. — F.“; `freddie_x_q_finished`, +2, ebenfalls `QUEST.finish`.
+- Nicht gewartet (q_freddie_left, Haken nach „dawn“ in sleep; OPEN O-212): Zeichnung im Fensterladen, leerer Strand im Textfeld, auf der Rückseite „THE BOOK'S FINISHED. ALL THREE. THANK YOU FOR THE ASKING. — F.“; `freddie_x_q_finished`, +2, ebenfalls `QUEST.finish`.
 - Danach einmal „The book…“ bei Freddie (neues Skizzenbuch, die Krabbe unter Bungalow 4).
 - Verfall: 14 Tage ohne Fortschritt vor Stufe 4 → still `QUEST.fail`, das Buch geht zurück, einmal „Your sketchbook…“; der Strandmorgen selbst verfällt nicht.
 

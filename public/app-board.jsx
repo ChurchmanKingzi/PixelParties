@@ -446,7 +446,10 @@ function ppKreaturStufe(cc, cardName) {
   const aufKarte = gedruckt != null && ov == null;
   return { gesamt, lethe, delta, ov, aufKarte, boardLevel: aufKarte && Math.max(0, gesamt) !== gedruckt ? Math.max(0, gesamt) : undefined };
 }
-function BoardCard({ cardName, scroll, faceDown, flipped, label, hp, maxHp, atk, hpPosition, style, noTooltip, skins, tooltipCardOverride, tooltipDarunter, tooltipDarunterTitel, inheritedEffects, copiedHeroes, revealTooltipWhenFaceDown, abilities, orbs, effectiveLevel, stampBonus, showLevelBadge, boardLevel, handLevel, handCost, handNotes, abilityLevel, liveCounters, rarity: rarityProp, children }) {
+// Karten, die auf dem Brett als ANHÄNGSEL liegen, obwohl sie von Haus aus etwas anderes sind (Androphobia: Reaction): Untertyp-Symbol und Tooltip-Untertyp lauten dann „Attachment“.
+const PP_ALS_ANHAENGSEL_AUF_BRETT = { 'Androphobia': true };
+window.PP_ALS_ANHAENGSEL_AUF_BRETT = PP_ALS_ANHAENGSEL_AUF_BRETT;
+function BoardCard({ cardName, scroll, alsAnhaengsel, faceDown, flipped, label, hp, maxHp, atk, hpPosition, style, noTooltip, skins, tooltipCardOverride, tooltipDarunter, tooltipDarunterTitel, inheritedEffects, copiedHeroes, revealTooltipWhenFaceDown, abilities, orbs, effectiveLevel, stampBonus, showLevelBadge, boardLevel, handLevel, handCost, handNotes, abilityLevel, liveCounters, rarity: rarityProp, children }) {
   const card = faceDown ? null : CARDS_BY_NAME[cardName];
   // Rarity der Karteninstanz (Prop vor card.rarity; Test-Schalter ?rarity=… vor beidem). Auf dem Brett und in der Hand nur als Standbild (CardFoil, FoilBrettContext).
   const rar = faceDown ? 'common' : ppRarityOf(card, rarityProp);
@@ -470,6 +473,8 @@ function BoardCard({ cardName, scroll, faceDown, flipped, label, hp, maxHp, atk,
   if (abilityLevel != null) bildParams.push('stufe=' + abilityLevel);
   // Tushus Scroll Token: der Spell als grauer Token (Kunst des Spells, Token-Rahmen ohne Werte) — Renderer-Variante `scroll=1`.
   if (scroll) bildParams.push('scroll=1');
+  // Androphobia am Helden: als Anhängsel gedruckt (Renderer-Variante `anh=1`).
+  if (alsAnhaengsel && !scroll) bildParams.push('anh=1');
   const boardImgUrl = ppRarityUrl(imgUrl && bildParams.length ? imgUrl + '?' + bildParams.join('&') : imgUrl, rar);
   // A caller (e.g. Biomancy Token in the puzzle builder) can override what
   // the hover tooltip renders without changing the card image / name by
@@ -495,9 +500,10 @@ function BoardCard({ cardName, scroll, faceDown, flipped, label, hp, maxHp, atk,
     : card;
   // Gewählter Skin gilt auch im Hover-Tooltip (CardTooltipContent liest `_skinUrl`).
   const scrollKarte = (scroll && tooltipCardData && window.CardRender && window.CardRender.scrollTokenKarte) ? window.CardRender.scrollTokenKarte(tooltipCardData) : null;
-  const tooltipBase00 = scrollKarte ? { ...scrollKarte, _skinUrl: imgUrl ? imgUrl + '?scroll=1' : undefined } : (tooltipCardOverride || tooltipCardData);
+  const anhKarte = (alsAnhaengsel && !scrollKarte && tooltipCardData && !tooltipCardOverride) ? { ...tooltipCardData, subtype: 'Attachment', _skinUrl: imgUrl ? imgUrl + '?anh=1' : undefined } : null;
+  const tooltipBase00 = scrollKarte ? { ...scrollKarte, _skinUrl: imgUrl ? imgUrl + '?scroll=1' : undefined } : (anhKarte || tooltipCardOverride || tooltipCardData);
   const tooltipBase0 = tooltipBase00 && rar !== 'common' && tooltipBase00.rarity !== rar ? { ...tooltipBase00, rarity: rar } : tooltipBase00;   // der Tooltip zeigt dieselbe Rarity (animiert)
-  const tooltipBase = (tooltipBase0 && !faceDown && !scrollKarte && skins && skins[cardName] && imgUrl) ? { ...tooltipBase0, _skinUrl: imgUrl } : tooltipBase0;
+  const tooltipBase = (tooltipBase0 && !faceDown && !scrollKarte && !anhKarte && skins && skins[cardName] && imgUrl) ? { ...tooltipBase0, _skinUrl: imgUrl } : tooltipBase0;
   const tooltipTarget0 = (() => {
     if (!tooltipBase) return null;
     const hasLiveAbilities = Array.isArray(abilities) && abilities.length > 0;
@@ -45479,7 +45485,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
           // Check if this play uses an additional action
           const additionalActions = gameState.additionalActions || [];
-          const matchingAAs = additionalActions.filter(aa => aa.eligibleHandCards.includes(prev.cardName));
+          // Hauptaktion zuerst (Spielgestalter 14.12.2026): steht die Hauptaktion offen, nimmt die Beschwörung sie — ★ außer eine ENGE Gewährung passt (nur bestimmte
+          // Karten/Kartentypen/Helden: Primordium, Lunatic Hawk, Legendary Sword, Cute Crown …, Server-Feld `vorHauptaktion`): die zahlt zuerst. Nur diese stehen dann zur
+          // Wahl; die Liste kommt vom Server schon nach Enge sortiert (die engste zuerst).
+          // ★ Rangfolge (Spielgestalter 14.12.2026: „Inherently free tops the narrow (granted) Action"): ist die Beschwörung auf diesen Platz von sich aus frei
+          // (Server-Feld `inherentFreiPlaetze`, 'held:platz'), verbraucht sie keinen Geber — dann gibt es auch keinen zur Wahl.
+          const _inhaerentFrei = prev.charmedOwner == null
+            && (gameState.inherentFreiPlaetze?.[prev.cardName] || []).includes(prev.targetHero + ':' + prev.targetSlot);
+          const matchingAAs = _inhaerentFrei ? [] : additionalActions.filter(aa => aa.eligibleHandCards.includes(prev.cardName)
+            && (!gameState.hauptaktionZuerst || aa.vorHauptaktion));
           const isMainPhase = currentPhase === 2 || currentPhase === 4;
           const needsAdditional = isMainPhase || matchingAAs.length > 0;
 
@@ -53552,6 +53566,58 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       } catch (e) { /* nur Optik */ }
     };
     socket.on('play_salt_dunes_storm', onSaltDunesStorm);
+    // Echo, Child of the Salt Dunes: Schallzug zur Kopie + Schadensdämpfung am Helden (app-fx-100)
+    const onEchoSummon = (d) => {
+      try {
+        if (!d || !window.ppFx100Echo || !d.to) return;
+        const to = saltZone(d.to), from = d.from ? saltZone(d.from) : null;
+        if (to.el) window.ppFx100Echo({ from: from && from.el ? from : null, to });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_echo_summon', onEchoSummon);
+    const onEchoDampen = (d) => {
+      try {
+        if (!d || !window.ppFx100Daempfen) return;
+        const to = saltZone({ owner: d.owner, heroIdx: d.heroIdx, zoneSlot: -1 });
+        if (to.el) window.ppFx100Daempfen({ to });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_echo_dampen', onEchoDampen);
+    // Future Tech Mecha Pilot Heinz: Übertaktung der Ausrüstung vor dem zweiten Lauf + HP-Zuschlag am Helden (app-fx-101)
+    const onHeinzOverdrive = (d) => {
+      try {
+        if (!d || !window.ppFx101Overdrive || !d.to) return;
+        const to = saltZone(d.to);
+        if (to.el) window.ppFx101Overdrive({ to });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_heinz_overdrive', onHeinzOverdrive);
+    const onHeinzBoost = (d) => {
+      try {
+        if (!d || !window.ppFx101Boost) return;
+        const to = saltZone({ owner: d.owner, heroIdx: d.heroIdx, zoneSlot: -1 });
+        if (to.el) window.ppFx101Boost({ to, delta: d.delta });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_heinz_boost', onHeinzBoost);
+    // Future Tech Laser Cannon: Aufladen, Pixel-Laserstrahl zum Ziel, Einschlag (app-fx-102)
+    const onLaserCannonShot = (d) => {
+      try {
+        if (!d || !window.ppFx102Schuss || !d.to) return;
+        const to = saltZone(d.to), from = d.from ? saltZone(d.from) : null;
+        if (to.el) window.ppFx102Schuss({ from, to });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_laser_cannon_shot', onLaserCannonShot);
+    // Androphobia: Gedankenblasen mit Verbotszeichen über dem getroffenen Helden (app-fx-103)
+    const onAndrophobiaDread = (d) => {
+      try {
+        if (!d || !window.ppFx103Furcht) return;
+        const to = saltZone({ owner: d.owner, heroIdx: d.heroIdx, zoneSlot: -1 });
+        if (to.el) window.ppFx103Furcht({ to });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_androphobia_dread', onAndrophobiaDread);
 
     // ── Chaorc Interception: der Wurf (Als Vorgabe 26.9.) ──────────────
     // „Der geopferte Chaorc wird STATT DER GENERISCHEN SACRIFICE-ANIMATION
@@ -55384,6 +55450,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_salt_worm_heal', onSaltWormHeal);
       socket.off('play_salt_ray_summon', onSaltRaySummon);
       socket.off('play_salt_dunes_storm', onSaltDunesStorm);
+      socket.off('play_echo_summon', onEchoSummon);
+      socket.off('play_echo_dampen', onEchoDampen);
+      socket.off('play_heinz_overdrive', onHeinzOverdrive);
+      socket.off('play_heinz_boost', onHeinzBoost);
+      socket.off('play_laser_cannon_shot', onLaserCannonShot);
+      socket.off('play_androphobia_dread', onAndrophobiaDread);
       socket.off('play_chaorc_wurf', onChaorcWurf);
       socket.off('birthday_present_reveal_start', onBdayPresentStart);
       socket.off('birthday_present_pick_resolved', onBdayPresentResolved);
@@ -60537,7 +60609,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                       <>
                         {equipStapelAnzeige
                           ? <EquipStack cards={cards} skins={gameSkins} rarities={rarCards} />
-                          : <BoardCard cardName={cards[cards.length-1]} scroll={!!cc?._scrollToken} skins={gameSkins} rarity={rarCards[cards.length-1] || undefined} />}
+                          : <BoardCard cardName={cards[cards.length-1]} scroll={!!cc?._scrollToken} alsAnhaengsel={!!PP_ALS_ANHAENGSEL_AUF_BRETT[cards[cards.length-1]]} skins={gameSkins} rarity={rarCards[cards.length-1] || undefined} />}
                         {ladung ? (
                           <div className={'zone-charge-badge' + (ladung.remaining === 0 ? ' zone-charge-empty' : '')}
                             onMouseEnter={e => showGameTooltip(e, ladung.max != null

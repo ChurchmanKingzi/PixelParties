@@ -357,7 +357,7 @@
 },
 "Pawn Chain": {
 "name": "Bauernkette",
-"effect": "Spiele diese Karte sofort, wenn eine Kreatur, die du kontrollierst, besiegt wird. Wähle einen \"Bauer der Könige\" aus deiner Hand oder deinem Deck und platziere ihn als zusätzliche Aktion in dieselbe Unterstützungszone wie die besiegte Kreatur. Du kannst nur 1 \"Bauernkette\" pro Zug spielen."
+"effect": "Spiele diese Karte sofort, wenn eine Kreatur, die du kontrollierst, besiegt wird. Wähle einen \"Bauer der Könige\" aus deiner Hand oder deinem Deck und platziere ihn in dieselbe Unterstützungszone wie die besiegte Kreatur. Du kannst nur 1 \"Bauernkette\" pro Zug spielen."
 },
 "Pawn Sacrifice": {
 "name": "Bauernopfer",
@@ -1069,7 +1069,7 @@
 },
 "Future Tech Laser Cannon": {
 "name": "Zukunftstech-Laserkanone",
-"effect": "Die Kosten dieser Karte sind für jedes Exemplar von \"Zukunftstech-Laserkanone\" in deinem Ablagestapel um 20 verringert. Rüste diese Karte an einen Helden aus, den du kontrollierst. Der Angriffswert dieses Helden wird um 100 erhöht."
+"effect": "Die Kosten dieser Karte in deiner Hand sind für jedes Exemplar von \"Zukunftstech-Laserkanone\" in deinem Ablagestapel um 20 verringert. Rüste diese Karte an einen Helden aus, den du kontrollierst. Du darfst einmal pro Zug einem beliebigen Ziel auf dem Brett 100 Schaden zufügen. Du kannst nur 1 \"Zukunftstech-Laserkanone\" gleichzeitig kontrollieren."
 },
 "Future Tech Magic Modifier": {
 "name": "Zukunftstech-Magiemodifikator",
@@ -1078,6 +1078,11 @@
 "Future Tech Mech": {
 "name": "Zukunftstech-Mech",
 "effect": "Du darfst einmal pro Zug ein Ziel wählen und ihm 80 Schaden zufügen. Wiederhole diesen Effekt so oft, wie sich \"Zukunftstech-Mech\"-Karten in deinem Ablagestapel befinden."
+},
+"Future Tech Mecha Pilot Heinz": {
+"name": "Zukunftstech-Mecha-Pilot Heinz",
+"effect": "Du musst diesen Helden aus deiner Hand auf einen \"Visionary Genius Heinz\" spielen, den du kontrollierst, indem du drei verschiedene Ausrüstungs-Artefakte aus seinen Support-Zonen löschst. Die aktuellen und maximalen HP dieses Helden werden für jedes verschiedene Artefakt, das an ihm ausgerüstet ist, um 100 erhöht. Die Einmal-pro-Zug-Effekte von Artefakten, die an diesem Helden ausgerüstet sind, werden ein zweites Mal ausgelöst.",
+"startingAbility1": "Füge ein Ausrüstungs-Artefakt \naus deinem Deck oder Ablagestapel deiner Hand hinzu"
 },
 "Future Tech Organnon": {
 "name": "Zukunftstech-Organnon",
@@ -1290,6 +1295,10 @@
 "The Fourth Circle of Hell": {
 "name": "Der vierte Kreis der Hölle",
 "effect": "Wenn diese Karte durch einen Effekt gelöscht wird und du in diesem Zug noch kein gelöschtes Gebiet gespielt hast, darfst du sofort alle Gebiete löschen, die du kontrollierst, und diesen gelöschten Zauber als zusätzliche Aktion spielen. Wenn diese Karte auf deiner Seite des Spielfelds auf den Ablagestapel gelegt oder gelöscht wird, erhalte Gold in Höhe der Anzahl deiner gelöschten Karten."
+},
+"Echo, Child of the Salt Dunes": {
+"name": "Echo, Kind der Salzdünen",
+"effect": "Jeder Schaden, den dieser Held erleidet, wird um 40 verringert. Einmal pro Zug, während deines Zuges, wenn eine Kreatur, die einer der Spieler kontrolliert, Schaden erleidet und dadurch nicht besiegt wird, darfst du sofort eine Kopie dieser Kreatur von außerhalb des Spiels als zusätzliche Aktion mit diesem Helden beschwören, sofern möglich, aber ihre Effekte werden für den Rest des Zuges negiert."
 },
 "The Salt Dunes": {
 "name": "Die Salzdünen",
@@ -2318,7 +2327,7 @@
 },
 "Androphobia": {
 "name": "Androphobie",
-"effect": "Das Level dieser Karte auf deiner Hand wird um die Anzahl besiegter Helden (deine und die deines Gegners) verringert. Spiele diese Karte sofort, wenn ein Held durch einen Angriff, einen Zauber oder den Effekt eines Helden oder einer Fähigkeit Schaden erleidet. Lege diese Karte an den geschädigten Helden an. Solange diese Karte an einem Helden angelegt ist, kann er keine anderen Helden mit Angriffen, Zaubern oder Effekten als Ziel wählen. Dies zählt als negativer Statuseffekt."
+"effect": "Das Level dieser Karte auf deiner Hand wird um die Anzahl besiegter Helden (deine und die deines Gegners) verringert. Spiele diese Karte sofort, wenn ein Held durch einen Angriff, einen Zauber oder den Effekt eines Helden oder einer Fähigkeit Schaden erleidet. Lege diese Karte als Anhängsel an einen beliebigen Helden an. Solange diese Karte an einem Helden angelegt ist, kann dieser Held keine anderen Helden mit Angriffen, Zaubern, Effekten oder Fähigkeiten als Ziel wählen. Dies zählt als negativer Statuseffekt."
 },
 "Angler Angel": {
 "name": "Anglerengel",
@@ -2800,7 +2809,7 @@
 },
 "Clash of Champions": {
 "name": "Kampf der Champions",
-"effect": "Du kannst diese Karte nur spielen, solange beide Spieler genau 1 Helden kontrollieren und beide Helden mit einem Artefakt ausgerüstet sind. Die Helden greifen einander an und fügen Schaden in Höhe ihres Angriffswerts zu, bis einer oder beide besiegt sind. Jeder Angriff der beiden Helden aufeinander gilt als Angriff gegen den anderen; diese Angriffe können nicht negiert, umgeleitet oder in ihrem Schaden verringert oder negiert werden. Führt dies zu einem Unentschieden, gewinnst du das Spiel."
+"effect": "Du kannst diese Karte nur spielen, solange beide Spieler mindestens 1 Helden kontrollieren, der mit einem Artefakt ausgerüstet ist. Beide Spieler wählen einen ihrer Helden, der mit einem Artefakt ausgerüstet ist. Liegt der Angriffswert eines der beiden unter 80, wird er zu 80. Dann greifen die Helden einander an und fügen Schaden in Höhe ihres Angriffswerts zu, bis zu 3-mal oder bis einer oder beide besiegt sind. Jeder Angriff der beiden Helden aufeinander gilt als Angriff gegen den anderen; diese Angriffe können nicht negiert, umgeleitet oder in ihrem Schaden verringert oder negiert werden. Führt dies zu einem Unentschieden, gewinnst du das Spiel."
 },
 "Cleansing of the Land": {
 "name": "Reinigung des Landes",
@@ -6116,6 +6125,7 @@
 "Future Tech Drone": "w",
 "Future Tech Gunslinger Riffel": "w",
 "Future Tech Mech": "m",
+"Future Tech Mecha Pilot Heinz": "m",
 "Gabby, the Boarding Broad": "w",
 "Gabby, the Pirate Zombie": "w",
 "Gangster Angel": "m",

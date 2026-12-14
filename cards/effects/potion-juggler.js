@@ -32,6 +32,7 @@
 
 const { hasCardType } = require('./_hooks');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // CPU-Lernkanal „Kosten zahlen → Zusatzaktion"
 
 const CARD_NAME = 'Potion Juggler';
 const DELETE_TOP = 2;
@@ -110,6 +111,8 @@ function ziehenMoeglich(engine, pi) {
 
 module.exports = {
   activeIn: ['support'],
+  // ★ Spielgestalter 14.12.2026: die Special/Normal-Wahl bleibt auch als erste Aktion der Action Phase — „Special" spart die Hauptaktion.
+  freiwilligeZusatzaktion: true,
   creatureEffect: true,
   canSummon: () => true,
 
@@ -135,6 +138,11 @@ module.exports = {
     if (erzwungen(gs, pi, heroIdx, engine)) return await zahleKosten(engine, pi);
 
     // Action Phase mit freier Aktion und Potion: beide Wege möglich.
+    // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): auch als erste Aktion
+    // der Action Phase („Hauptaktion zuerst") — „Special" löscht die Potion und die Hauptaktion bleibt frei (`freiwilligeZusatzaktion`). Bezahlt eine
+    // Gewährung/Bonusaktion das Spiel oder sperrt Duigno Zusatzaktionen, gibt es keine Wahl (`zusatzaktionAngebotOffen`).
+    if (!engine.zusatzaktionAngebotOffen?.(pi, heroIdx, CARD_NAME)) return true;
+    const ausAblage = loeschbarePotions(engine, pi).some(e => e.source === 'discard');
     const wahl = await engine.promptGeneric(pi, {
       type: 'confirm',
       title: CARD_NAME,
@@ -144,6 +152,8 @@ module.exports = {
       cancelLabel: '⚔️ Normal (use the Hero\'s Action)',
       cancellable: true,
       gerrymanderEligible: false,
+      // CPU-Lernkanal: eine Potion aus der Ablage ist billig, eine aus der Hand ein echter Verlust.
+      ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'karten', quelle: ausAblage ? 'ablage' : 'hand' }),
     });
     if (!wahl) return true;                                       // normal: die Engine hat die Aktion schon eingezogen
     if (!(await zahleKosten(engine, pi))) return false;

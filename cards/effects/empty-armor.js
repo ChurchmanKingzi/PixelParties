@@ -51,6 +51,7 @@
 
 const { usesLeft, spendUse } = require('./_charges');
 const { heldSeite } = require('./_hooks');   // Als Befund 29.9.: Brettseite geliehener Helden
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 
 const CARD_NAME = 'Empty Armor';
 const PREIS = 100;
@@ -103,6 +104,8 @@ async function preisZahlen(ctx) {
 
 module.exports = {
   activeIn: ['support'],
+  // ★ Spielgestalter 14.12.2026: die Wahl „100 Schaden (Zusatzaktion) / Normal" bleibt auch als erste Aktion der Action Phase.
+  freiwilligeZusatzaktion: true,
 
   // ── ① Zusatzbeschwoerung ─────────────────────────────────────────
   /** Nur ERZWUNGEN (kein Aktionsplatz frei) ist der Weg von vornherein frei. */
@@ -138,6 +141,10 @@ module.exports = {
     }
 
     // Aktionsplatz frei UND volle HP — der Spieler waehlt.
+    // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): auch als erste Aktion
+    // der Action Phase („Hauptaktion zuerst") — 100 Schaden nehmen spart die Hauptaktion (`freiwilligeZusatzaktion`). Bezahlt dort eine
+    // Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen, gibt es keine Wahl (`ZusatzaktionKosten.angebotGilt`).
+    if (!ZusatzaktionKosten.angebotGilt(engine, pi, hi, CARD_NAME)) return true;
     const wahl = await engine.promptGeneric(pi, {
       type: 'confirm',
       title: CARD_NAME,
@@ -147,6 +154,9 @@ module.exports = {
       cancelLabel: '⚔️ Normal (use the Hero\'s Action)',
       cancellable: true,
       _armorHeroHp: hero.hp,
+      // CPU-Lernkanal: 100 fester Schaden am beschwörenden Helden (Lern-Schlüssel `Empty Armor#Zusatzaktion`).
+      ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'schaden-fest', betrag: PREIS,
+        ziel: { owner: ctx.cardHeroOwner ?? pi, heroIdx: hi }, damageType: 'other' }),
     });
     if (!engine._confirmSaidYes(wahl)) return true;    // normal — Aktion ist schon verbucht
     if (!(await preisZahlen(ctx))) return false;

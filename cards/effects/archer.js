@@ -25,6 +25,7 @@
 
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 
 const CARD_NAME    = 'Archer';
 const MAX_USES     = 3;
@@ -71,6 +72,8 @@ module.exports = {
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['support'],
+  // ★ Spielgestalter 14.12.2026: das Pfeil-Angebot bleibt auch als erste Aktion der Action Phase (`beforeSummon`).
+  freiwilligeZusatzaktion: true,
 
   /**
    * Inherent additional Action gate. Returns true iff Archer's
@@ -95,11 +98,27 @@ module.exports = {
    * entirely (return true).
    */
   async beforeSummon(ctx) {
-    if (!ctx.isInherentAction) return true;
-
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     const ps = engine.gs.players[pi];
+    // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion
+    // der Action Phase nimmt die Beschwörung die Hauptaktion („Hauptaktion zuerst", `ctx.isInherentAction` ist dann falsch). Ist der Pfeil-Weg
+    // offen, fragt Archer trotzdem: „Ja" wirft den Pfeil ab und die Hauptaktion bleibt frei (`freiwilligeZusatzaktion`), „Nein" = normale
+    // Beschwörung mit der Hauptaktion, kein Abwurf. Bezahlt eine Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen: keine Frage.
+    let alsZusatz = false;
+    if (!ctx.isInherentAction) {
+      if (ctx._isNormalSummon !== true || !ps) return true;
+      if (controlsAnyCreature(engine, pi) || getArrowIndicesInHand(ps).length === 0) return true;
+      if (!ZusatzaktionKosten.hauptaktionsFall(engine, pi, ctx.cardHeroIdx, CARD_NAME)) return true;
+      const ja = await ZusatzaktionKosten.anbieten(engine, pi, ctx.cardHeroIdx, {
+        karte: CARD_NAME,
+        message: 'Discard an "Arrow" Artifact to summon Archer as an additional Action? Otherwise it uses this Hero\'s Action.',
+        confirmLabel: '⚡ Discard an Arrow (additional Action)',
+        kosten: { art: 'abwurf', anzahl: 1 },
+      });
+      if (!ja) return true;              // Normal: die Hauptaktion ist schon verbucht
+      alsZusatz = true;
+    }
     if (!ps) return false;
 
     const eligibleIndices = getArrowIndicesInHand(ps);
@@ -127,6 +146,7 @@ module.exports = {
     engine.log('archer_alt_summon', {
       player: ps.username, arrow: result.cardName,
     });
+    if (alsZusatz) engine.gs._summonModeUpgradedToInherent = pi;   // server.js gibt die Hauptaktion zurück
     return true;
   },
 

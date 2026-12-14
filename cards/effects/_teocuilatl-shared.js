@@ -1,5 +1,6 @@
 const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 const { aktionFrei } = require('./_extra-summon-shared');   // Nr. 82: „ist die Aktion des Helden noch frei?" (Action Phase)
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal „Kosten zahlen → Zusatzaktion"
 // ═══════════════════════════════════════════
 //  SHARED: Sacrifice-Summon der Teocuilatl-Creatures
 //
@@ -392,8 +393,24 @@ function specialErzwungen(engine, pi, heroIdx, cardName, bezahlbar) {
   return !regulaerOffen(engine, pi, heroIdx, cardName);
 }
 
-/** Wahl-Dialog (Wortlaut/Knöpfe wie `_extra-summon-shared`). `true` = Special (Kosten zahlen, Aktion zurück), `false` = Normal. */
-async function frageSpecial(engine, pi, cardName, specialLabel) {
+/** Opfer-Kandidaten für den Lernkanal (dieselbe Auswahl wie `hasTribute`). */
+function tributeIds(engine, pi, cardName) {
+  try {
+    return engine._collectSacrificeCandidates(pi, { filter: c => tributeOk(engine, c.inst, cardName) })
+      .map(c => c.inst?.id).filter(Boolean);
+  } catch { return []; }
+}
+
+/**
+ * Wahl-Dialog (Wortlaut/Knöpfe wie `_extra-summon-shared`). `true` = Special (Kosten zahlen, Aktion zurück), `false` = Normal.
+ * ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): auch als erste
+ * Aktion der Action Phase, wenn die Hauptaktion die Beschwörung bezahlt — „Special" zahlt die Kosten und die Hauptaktion bleibt frei
+ * (`freiwilligeZusatzaktion` in den Karten). Bezahlt dort eine Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen, gibt es keine Wahl
+ * (`ZusatzaktionKosten.angebotGilt`). `kosten`: Lernkanal-Beschreibung (`art: 'opfer'` / `'karten'`), CPU fragt darüber.
+ */
+async function frageSpecial(engine, pi, cardName, specialLabel, kosten = null, heroIdx = undefined) {
+  if (!ZusatzaktionKosten.angebotGilt(engine, pi, heroIdx, cardName)) return false;
+  const k = kosten || { art: 'opfer', kandidaten: tributeIds(engine, pi, cardName) };
   const wahl = await engine.promptGeneric(pi, {
     type: 'confirm',
     title: cardName,
@@ -404,8 +421,9 @@ async function frageSpecial(engine, pi, cardName, specialLabel) {
     cancellable: true,
     equalButtons: true,                     // zwei gleichwertige Wege: gleich breite Knöpfe
     gerrymanderEligible: false,             // zwei Wege, kein „may" (Muster Potion Juggler / `_extra-summon-shared`)
+    ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: cardName, ...k }),
   });
-  return !!wahl && !wahl.cancelled;
+  return !!engine._confirmSaidYes(wahl);
 }
 
 /** Sacrifice a specific Guardian instance (hand or board): fire the
@@ -450,6 +468,9 @@ module.exports = {
   regulaerOffen,
   specialErzwungen,
   frageSpecial,
+  // Gilt eine Special-Beschwörung (auch der Tausch auf einen belegten Platz) als Zusatzaktion? In der Action Phase nur, wenn die Hauptaktion
+  // bezahlt hätte und Zusatzaktionen offen sind (Duigno, Gewährung: Opfer ja, Aktion bleibt verbraucht); sonst wie bisher.
+  specialAlsZusatzaktion: (engine, pi, heroIdx, cardName) => ZusatzaktionKosten.angebotGilt(engine, pi, heroIdx, cardName),
   hasTribute,
   heroCanSummon,
   findOccupant,

@@ -9737,6 +9737,12 @@ function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isO
       tooltip: 'Shrunk (Shrink): All damage this Hero deals with Attacks becomes 1, and all damage it receives from Attacks is doubled.',
     });
   }
+  if (s.androphobia) {
+    badges.push({
+      key: 'androphobia', icon: '🚫',
+      tooltip: 'Androphobia: This Hero cannot target other Heroes with Attacks, Spells, effects or Abilities.',
+    });
+  }
   if (s.polymorphed) {
     badges.push({
       key: 'polymorphed', icon: '🐱',

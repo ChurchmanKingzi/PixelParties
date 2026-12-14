@@ -137,6 +137,10 @@ function makeDiscardCostSummon({ cardName, eligible, description, count = 1 }) {
       if (erzwungen(gs, pi, heroIdx, engine)) return await zahleKosten(engine, pi);
 
       // Action Phase mit freier Aktion und bezahlbaren Kosten: beide Wege möglich.
+      // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): auch als erste Aktion
+      // der Action Phase („Hauptaktion zuerst") — „Special" zahlt und die Hauptaktion bleibt frei (`freiwilligeZusatzaktion` in der Karte). Bezahlt eine
+      // Gewährung/Bonusaktion das Spiel oder sperrt Duigno Zusatzaktionen, gibt es keine Wahl (`zusatzaktionAngebotOffen`).
+      if (!engine.zusatzaktionAngebotOffen?.(pi, heroIdx, cardName)) return true;
       const wahl = await engine.promptGeneric(pi, {
         type: 'confirm',
         title: cardName,

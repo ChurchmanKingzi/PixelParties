@@ -30,11 +30,11 @@ Freetime-Hedda ist mitten in einer Kampagne: Sie hat ein Projekt in der Hand (Kl
 - Fr: zeigt die Spalte THE BROWN ONE. — "That's not a gull. I don't know what it is. I've never said that out loud before." · Option „"Ask the bird warden?"“ → neu `hedda_x_maud_notes` (Zettel im Versteck am Spit), AFF +2 „Took the brown one seriously“.
 - T: Tag 2 kaum erreichbar; wie Fr.
 
-**classes** (Tag 3/5, Ashdown, Fischereirecht)
+**classes** (Tag 3/5, Ashdown, Cuteness Wars)
 - S: Liste der vernünftigen Erwachsenen (besteht).
 - F: Sie streitet über Delgado. — "Delgado says every card is a tool. A hammer is a tool. I don't put a hammer in a forest." · Option „"So what's in your forest instead?"“ → `hedda_6`, AFF +1 „Asked about the forest“.
 - Fr: die aussortierten Karten. — "I left out three Spells. They win. They're also horrible. I'd rather lose with a straight face." · Option „"Show me which three."“ → neu `hedda_x_three_left_out`, AFF +1 „Respected the box“; Option „"That's why you're stuck at the bottom."“ → AFF −1 „Made it about winning“.
-- T (ab Tag 3): Ashdowns Krieg um Fischrechte trifft sie anders. — "Twenty minutes on a fishing war, and everyone took notes like it was history. It isn't history where I'm from." · Option „Say nothing. Just stay.“ → AFF +2 „Didn't make me explain“ (kein Wissen; Vorstufe zu `hedda_7`).
+- T (ab Tag 3): Ashdowns Cuteness Wars treffen sie anders. — "Wars above the clouds, and everyone took notes like it was history. Nobody asked what the creatures ate. It isn't history where I'm from." (Hintergrund: Ashdown hat Heddas Frage beantwortet: „Love and admiration“; Hedda war überrascht, dass es niemanden kostet.) · Option „Say nothing. Just stay.“ → AFF +2 „Didn't make me explain“ (kein Wissen; Vorstufe zu `hedda_7`).
 
 **club_fair** (Tag 3–4, Stand ohne Genehmigung)
 - S: drei Anliegen, Clubs (besteht).
@@ -113,7 +113,7 @@ Freetime-Hedda ist mitten in einer Kampagne: Sie hat ein Projekt in der Hand (Kl
 
 **Bibel-Tagesplan** (`cast.CAST.hedda.schedule`): weekday: Morning design_lab, Midday classroom, Afternoon quad, Evening commons_kitchen, Night commons_room · weekend: Morning commons_beach, Midday fish_market, Afternoon greenhouse, Evening bonfire_pit, Night commons_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 8): `quad` (g1_2), `commons_beach` (g1_11), `quad` (g1_25), `commons_shore` (g1_26), `quad` (g1_34), `bonfire_pit` (g1_43), `harbor` (g1_51), `beach_cove` (g1_63)
+**Plätze im Spiel** (`STORY.talkAt`, 10): `quad` (g1_2), `commons_beach` (g1_11), `quad` (g1_25), `commons_shore` (g1_26), `quad` (g1_34), `bonfire_pit` (g1_43), `harbor` (g1_51), `beach_cove` (g1_63), `commons_kitchen` (sd2_ev), `commons_shore` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js hedda --day N`.
 
@@ -124,7 +124,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | post_placement | 1 | `Grund` | 29 | 8 | 1 | **0** | 9 Fakten |
 | evening1 | 1 | `Grund` | 16 | 6 | 1 | **0** | 5 Fakten |
 | day2 | 2 | `Grund` `commons_shore` `cafeteria` `gym` `job_board` `commons_laundry` | 55 | 22 | 0 | **0** | 5 Fakten |
-| classes | 3, 5 | `Grund` | 18 | 7 | 0 | **0** | 4 Fakten |
+| classes | 3, 5 | `Grund` | 19 | 7 | 0 | **0** | 4 Fakten |
 | club_fair | 3–4 | `Grund` | 13 | 4 | 0 | **0** | 3 Fakten |
 | bonfire | 5–6 | `Grund` | 19 | 8 | 1 | **0** | 4 Fakten |
 | town | 6–7 | `Grund` | 15 | 6 | 1 | **0** | 4 Fakten |
