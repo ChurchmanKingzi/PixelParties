@@ -463,7 +463,8 @@ function PpFx57Leinwand({ x, y, w, h, zoneEl, welt, kind }) {
     const karte = zone ? zone.querySelector('.board-card') : null;
     const platz = hp.platz || null;
     const phone = ppFx57Phone(), shakeAn = !phone && !ppFx57Ruhig() && !window.__ppFx57KeinShake;
-    const board = shakeAn ? document.querySelector('.board-center') : null;
+    const _bc = shakeAn ? document.querySelector('.board-center') : null;
+    const board = (_bc && window.ppFxBrettStil) ? { style: window.ppFxBrettStil(_bc) } : null;   // Kinder statt Kasten (app-fx-60 `ppFxBrettStil`, Befund 14.12.2026: Heldenfiguren sprangen beim Schütteln zur Seite)
     const wurzel = wurzelRef.current;
     // Merker zum Zurücksetzen
     const alt = { clip: zone ? zone.style.clipPath : '', kTrans: karte ? karte.style.transform : '', kOrig: karte ? karte.style.transformOrigin : '', vis: platz ? platz.style.visibility : '', tr: board ? board.style.translate : '' };

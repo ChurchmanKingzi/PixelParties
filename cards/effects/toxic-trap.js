@@ -11,7 +11,7 @@
 //  different payoff (Poison instead of damage).
 // ═══════════════════════════════════════════
 
-const { isAttackSpellOrCreatureSource, istUngelegteCreatureSurprise } = require('./_hooks');
+const { isAttackSpellOrCreatureSource, istUngelegteCreatureSurprise, resolveAttacker } = require('./_hooks');
 
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -34,17 +34,9 @@ module.exports = {
     if (!isAttackSpellOrCreatureSource(engine, sourceInfo)) return false;
     if (istUngelegteCreatureSurprise(engine, sourceInfo)) return false;   // W46a: Creature-Surprise noch nicht auf dem Brett: kein Angreifer da (nicht ersatzweise ihr Träger-Held)
 
-    // Creature source — check creature is still alive
-    const srcInst = sourceInfo.cardInstance;
-    if (srcInst?.zone === 'support') {
-      const cd = engine._getCardDB()[srcInst.name];
-      const hp = srcInst.counters?.currentHp ?? cd?.hp ?? 1;
-      return hp > 0;
-    }
-
-    // Hero source (spell/attack) — check hero is alive
-    const attacker = gs.players[sourceInfo.owner]?.heroes?.[sourceInfo.heroIdx];
-    return attacker && attacker.hp > 0;
+    // Befund 14.12.2026: „Poison the attacker" braucht den Angreifer auf dem Brett — lebende Creature (nicht im Abgang, nicht
+    // abgelegt; nie ersatzweise ihr Träger-Held) oder lebender Held. Gemeinsamer Helfer `resolveAttacker`.
+    return !!resolveAttacker(engine, sourceInfo);
   },
 
   /**
@@ -99,8 +91,10 @@ module.exports = {
     }
 
     // ── Normal mode: poison the attacker ──
-    const srcInst = sourceInfo.cardInstance;
-    const isCreatureSource = srcInst?.zone === 'support';
+    // Angreifer zentral auflösen (`resolveAttacker`); ist er fort, gibt es nichts zu vergiften.
+    const angreifer = resolveAttacker(engine, sourceInfo);
+    if (!angreifer) return null;
+    const srcInst = angreifer.kreatur || null;
     const defenderHeroIdx = ctx.cardHeroIdx;
 
     // Mushroom animation on the defender (the hero being protected)
@@ -110,7 +104,7 @@ module.exports = {
     });
     await engine._delay(400);
 
-    if (isCreatureSource) {
+    if (srcInst) {
       // ── Creature source: poison the creature ──
       const creatureHp = srcInst.counters?.currentHp ?? engine._getCardDB()[srcInst.name]?.hp ?? 1;
       if (creatureHp <= 0) return null;
