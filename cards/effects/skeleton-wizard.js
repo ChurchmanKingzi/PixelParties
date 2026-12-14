@@ -249,6 +249,8 @@ module.exports = {
     const prevCancelled = gs._spellCancelled;
     gs._spellCancelled = false;
 
+    // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Gusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
+    const _ladung = engine.zusatzaktionVorbuchen(pi);
     let castError = null;
     try {
       const script = loadCardEffect(spellName);
@@ -277,6 +279,7 @@ module.exports = {
     // Abgebrochen oder abgestuerzt → keine Kosten, keine Rundensperre.
     // Der Spell liegt unveraendert auf der Hand (nie gespliced).
     if (cancelled || castError) {
+      engine.zusatzaktionErstatten(_ladung);   // 14.12.2026: die vorgebuchte Mission-Ladung zurück
       engine.sync();
       return false;
     }
@@ -308,7 +311,7 @@ module.exports = {
     // (`spellsPlayedThisTurn`, Teleportal, Eraser Beam …) und als Aktion gemeldet (Madame Guillotine, Bleeding). Vorher blieb ein so gewirktes Divine Gift wiederholbar.
     engine.effektGussVerbuchen(pi, spellName);
     await engine.zaehleAlsArt('spell', { pi, heroIdx, heroOwner: feld, name: spellName, karte: true });
-    await engine.meldeGussAlsAktion(pi, heroIdx, spellName, feld !== pi ? { heroOwner: feld } : {});
+    await engine.meldeGussAlsAktion(pi, heroIdx, spellName, { ...(feld !== pi ? { heroOwner: feld } : {}), ladung: _ladung });
 
     engine.log('skeleton_wizard_cast', { player: ps.username, spell: spellName });
     engine.sync();

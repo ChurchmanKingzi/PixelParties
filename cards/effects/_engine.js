@@ -3552,7 +3552,9 @@ class GameEngine {
     // ausdruecklich gewaehlten Zusatzaktionen bucht die Maschinerie
     // selbst (`consumeAdditionalAction`); der inhaerente Weg kennt
     // keinen Verbrauch — hier wird er nachgeholt.
-    if (hookName === 'onAnyActionResolved' && hookCtx.isInherent
+    // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): die Spielwege (doPlaySpell, doPlayCreature) buchen die inhärente Ladung jetzt zu BEGINN der Aktion
+    // (`zusatzaktionVorbuchen`) und melden das mit `_missionGebucht` — hier nur noch der Rückfall für einen Weg ohne Vorbuchung.
+    if (hookName === 'onAnyActionResolved' && hookCtx.isInherent && !hookCtx._missionGebucht
         && this.missionLockActive(hookCtx.playerIdx)
         && this.missionChargesLeft(hookCtx.playerIdx) > 0) {
       // `consumeAdditionalAction` bucht die Instanz-Ladung und ruft
@@ -26337,6 +26339,10 @@ this._deathWatch = (this._deathWatchStack || []).length
   getHeroEligibleActionCards(playerIdx, heroIdx, heroOwner = null, opts = {}) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return [];
+    // ★ Spielgestalter 14.12.2026 („Auch die verbrauchen Ladungen."): die Liste gilt nur für Zusatzaktionen (geschenkte Sofortaktionen, Effekt-Güsse „as an additional Action") —
+    // unter Mission of the Light Brigade ohne Ladung bzw. unter Duignos Sperre gibt es keine (`zusatzaktionGesperrt`). Damit sind auch Karten, deren Wirkung nur diese Aktion ist
+    // (Sticky Wand, Furious Anger, Heart-Shaped Bow, Legendary Sword …), dann nicht spielbar bzw. bieten nichts an.
+    if (this.zusatzaktionGesperrt(playerIdx)) return [];
     // Als Vorgabe 29.9.: `heroOwner` = Brettseite eines GELIEHENEN Helden.
     // Hand, Sperren und Kosten beim Kontrolleur `playerIdx`; Stufe, Zonen
     // und Heldensperren am Helden (wie der Charme-Zweig in
@@ -28390,6 +28396,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         this.log('immediate_action_reprompt_capped', { by: config.title });
         return { played: false };
       }
+    if (this._sofortaktionGesperrt(playerIdx, hero, config)) return { played: false, gesperrt: true };
     let eligible = this.getHeroEligibleActionCards(playerIdx, heroIdx, hs);
     if (hs !== playerIdx) {
       const _db = this._getCardDB();
@@ -28485,12 +28492,39 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Abbruch des Auswahl-Prompts = „ich will gar keine Aktion".
     if (!actionResult || actionResult.cancelled) return { played: false };
 
-    const ergebnis = await this._resolveImmediateActionPick(
+    const ergebnis = await this._sofortaktionMitLadung(
       playerIdx, heroIdx, hero, actionResult, config, { activatableHeroEffects });
     if (ergebnis?.retry && actionResult.cardName) _bereitsVersucht.push(actionResult.cardName);
     if (!ergebnis?.retry) return ergebnis;
     // sonst: naechste Runde, Auswahl erneut anbieten
     }
+  }
+
+  /**
+   * ★ Spielgestalter 14.12.2026 („Auch die verbrauchen Ladungen."): eine geschenkte Zusatzaktion (`performImmediateAction(AnyHero)`: Coffee, Junshi, Sticky Wand, Overflowing Chalice,
+   * Guardian Beast Hu, Shamanic Curse …) ist unter Mission of the Light Brigade eine ihrer Zusatzaktionen — ohne Ladung findet sie nicht statt; unter Duigno („no other additional Actions")
+   * ebenso (`zusatzaktionGesperrt`). true = gesperrt (mit Logzeile beim ersten Versuch).
+   */
+  _sofortaktionGesperrt(playerIdx, hero, config = {}) {
+    if (!this.zusatzaktionGesperrt(playerIdx)) return false;
+    if (!this._inMctsSim && !this._fastMode) this.log('immediate_action_locked', { player: this.gs.players[playerIdx]?.username, hero: hero?.name || null, by: config.title || null });
+    return true;
+  }
+
+  /**
+   * ★ Spielgestalter 14.12.2026 („Ja, schon am Start verbuchen …"): die gewählte Sofort-Zusatzaktion bucht ihre Mission-Ladung, BEVOR sie aufgelöst wird — ein Effekt in ihr, der
+   * selbst „as an additional Action" wirkt, sieht die Ladung schon verbraucht. Kommt die Aktion nicht zustande (Rückkehr zur Auswahl, Abbruch), geht die Ladung zurück.
+   */
+  async _sofortaktionMitLadung(playerIdx, heroIdx, hero, actionResult, config = {}, angebot = {}) {
+    const ladung = this.zusatzaktionVorbuchen(playerIdx);
+    let ergebnis;
+    try {
+      ergebnis = await this._resolveImmediateActionPick(playerIdx, heroIdx, hero, actionResult, config, { ...angebot, ladung });
+    } finally {
+      if (ergebnis?.played || ergebnis?.verbraucht) this.zusatzaktionFest(ladung);
+      else this.zusatzaktionErstatten(ladung);
+    }
+    return ergebnis;
   }
 
   /**
@@ -28636,7 +28670,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           this._lastPromptGerryDeclined = false;
           this.log('gerrymander_veto', { player: ps.username, ability: abilityName });
           this.sync();
-          return { played: false };
+          return { played: false, verbraucht: true };   // Veto = Verbrauch (auch die Mission-Ladung bleibt weg, `_sofortaktionMitLadung`)
         }
         if (this.negiertSeit(negStand)) {
           // ★ Spielgestalter-Entscheidung 16.11.2026: NACH der Zielwahl negiert ist kein Abbruch — der Einmal-Stempel bleibt verbraucht, die Zusatzaktion bleibt wie bei der Negation in der Kette (oben)
@@ -28784,7 +28818,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         fromZone: 'hand', pool: quelle, poolIndex: handIndex, by: config.title, excludeTargets: config.excludeTargets,
         zusageEintrag: zusage,   // v1303: Auftritt beim BEGINN der Aufloesung
         alsZusatzaktion: true,   // v1352: als ausgefuehrte Aktion melden
-        ohneMissionLadung: true,   // 14.12.2026: die geschenkte Zusatzaktion (Coffee, Junshi …) bucht keine Mission-Ladung — nur Effekt-Güsse, die Mission prüfen (`zusatzaktionGesperrt`)
+        ohneMissionLadung: true,   // die geschenkte Zusatzaktion (Coffee, Junshi …) hat ihre Mission-Ladung schon bei der Wahl gebucht (`performImmediateAction`, Spielgestalter 14.12.2026)
         ...(typeof config.ablageVorspann === 'function' ? { ablageVorspann: config.ablageVorspann } : {}),   // Trample Sounds: legt sich VOR dem Flug dieses Zaubers ab
         ...(_leihSeite != null ? { heroOwner: _leihSeite } : {}),   // Als Vorgabe 29.9.
       });
@@ -28800,6 +28834,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (this.gs._spellFreeAction) {
       delete this.gs._spellFreeAction;
       this.log('free_action_refund', { card: cardName, hero: hero.name, by: config.title });
+      this.zusatzaktionErstatten(angebot.ladung);   // ★ 14.12.2026: die Freiaktion war keine Zusatzaktion — ihre Mission-Ladung zurück; die Nachschlag-Aktion bucht ihre eigene
       // Die Nachschlag-Aktion oeffnet dieselbe Auswahl wie die erste:
       // bei einer AnyHero-Zusatzaktion darf der Spieler den Helden
       // erneut frei waehlen.
@@ -28920,6 +28955,46 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ps = this.gs.players[playerIdx];
     if (!this.consumeAdditionalAction(playerIdx, MISSION_AA_TYPE) && ps) ps._missionCharges = Math.max(0, (ps._missionCharges || 0) - 1);
     return true;
+  }
+
+  /**
+   * ★ Spielgestalter 14.12.2026 („Ja, schon am Start verbuchen und ggf. weitere additional Actions unterdrücken!"): die Mission-Ladung einer Zusatzaktion wird zu BEGINN ihrer
+   * Auflösung gebucht, nicht erst am Ende — sonst nimmt ein Effekt-Guss „as an additional Action" MITTEN in der Aktion die letzte Ladung, und die Aktion selbst bleibt gratis.
+   * Ist die letzte Ladung so weg, sperrt `zusatzaktionGesperrt` jede weitere Zusatzaktion dieser Auflösung (Gusswege, `performImmediateAction`, `getHeroEligibleActionCards`).
+   * Liefert einen Beleg `{ pi, gebucht, fest }`: `zusatzaktionErstatten(beleg)` gibt die Ladung zurück, solange die Aktion nicht verbindlich ist (Abbruch der Kosten-/Zielwahl,
+   * Rückkehr zur Auswahl); `meldeGussAlsAktion(…, { ladung: beleg })` bzw. `zusatzaktionFest(beleg)` macht sie verbindlich (danach erstattet nichts mehr).
+   * Ohne Mission-Sperre (oder `ohneMission`: Nieht) bucht der Beleg nichts.
+   */
+  zusatzaktionVorbuchen(playerIdx, { ohneMission = false } = {}) {
+    return { pi: playerIdx, gebucht: !ohneMission && this.zusatzaktionVerbuchen(playerIdx), fest: false };
+  }
+
+  /** Die Zusatzaktion des Belegs ist verbindlich ausgeführt — ihre Ladung bleibt verbraucht. */
+  zusatzaktionFest(beleg) {
+    if (beleg) beleg.fest = true;
+  }
+
+  /** Abbruch vor der Verbindlichkeit: die vorgebuchte Mission-Ladung zurückgeben (idempotent; ein fester Beleg erstattet nichts). true, wenn eine Ladung zurückging. */
+  zusatzaktionErstatten(beleg) {
+    if (!beleg?.gebucht || beleg.fest) return false;
+    beleg.gebucht = false;
+    this._missionLadungZurueck(beleg.pi);
+    return true;
+  }
+
+  /**
+   * Eine Mission-Ladung zurückgeben: Spielerzähler (führend) UND Ladung an der Instanz (für Menü und `findAdditionalActionForCard`). Nur im Zug der Sperre.
+   * `inst`: die Mission-Instanz, wenn der Aufrufer sie kennt (Rücknahme einer gewählten Zusatzaktion, `restoreAdditionalAction`).
+   */
+  _missionLadungZurueck(playerIdx, inst = null) {
+    const ps = this.gs.players[playerIdx];
+    if (!ps || !this.missionLockActive(playerIdx)) return;
+    ps._missionCharges = (ps._missionCharges || 0) + 1;
+    const traeger = inst || this.cardInstances.find(c => c.counters?.aaGrants && MISSION_AA_TYPE in c.counters.aaGrants && this._zusatzAnbieterVon(c, playerIdx));
+    if (traeger) {
+      traeger.counters.aaGrants[MISSION_AA_TYPE] = (traeger.counters.aaGrants[MISSION_AA_TYPE] || 0) + 1;
+      this._syncAAMirror(traeger);
+    }
   }
 
   /**
@@ -29108,6 +29183,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     // nicht selbst mit („keine Karte zaehlt sich selbst", `zaehleInAblage`).
     const _ablageVorher = this.gs._inAblageGewirkt;
     if (opts.bereitsInAblage) this.gs._inAblageGewirkt = { pi: playerIdx, name: cardName };
+    // ★ Spielgestalter 14.12.2026 („Ja, schon am Start verbuchen und ggf. weitere additional Actions unterdrücken!"): ein Guss „as an additional Action" (`alsZusatzaktion`, Time Distortion
+    // mit `pruefenZusatz`) bucht seine Mission-Ladung JETZT, vor Kette und `onPlay` — ein Effekt darin, der selbst „as an additional Action" wirkt, sieht sie schon verbraucht. Ein Abbruch
+    // gibt sie unten zurück; `ohneMissionLadung`: die Ladung bucht der Aufrufer (`performImmediateAction`) oder der Guss ist gratis (Nieht).
+    const _ladung = ((opts.alsZusatzaktion || opts.pruefenZusatz) && !opts.ohneMissionLadung) ? this.zusatzaktionVorbuchen(playerIdx) : null;
     try {
       // ★ v1323 (Tester-Befund 23.9.: Yukana + Supply Chain zog nur bis 6):
       // waehrend der Aufloesung gilt die Karte als „aufloesend" — Effekte,
@@ -29256,6 +29335,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       this.gussAuftrittBeenden(_auftritt, { abgebrochen: true });   // v1338/v1339
       delete this.gs._pendingPlayLog;
       if (opts.excludeTargets) delete this.gs._spellExcludeTargets;
+      this.zusatzaktionErstatten(_ladung);   // ★ 14.12.2026: abgebrochen = keine Zusatzaktion — die vorgebuchte Mission-Ladung zurück
       this.log('immediate_action_cancelled', { hero: hero.name, card: cardName, by: opts.by || null });
       this.sync();
       return { cancelled: true };
@@ -29365,10 +29445,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     // gemeldet — ein zweiter Haken liesse Bleeding doppelt ticken und
     // zaehlte die Aktion doppelt (`_actionsPlayedThisTurn`).
     if (opts.alsZusatzaktion && !this.gs.result) {
-      await this.meldeGussAlsAktion(playerIdx, heroIdx, cardName, { ...(wirkerSeite !== playerIdx ? { heroOwner: wirkerSeite } : {}), ...(opts.ohneMissionLadung ? { ohneMissionLadung: true } : {}) });
-    } else if (opts.pruefenZusatz && !this.gs.result) {
-      this.zusatzaktionVerbuchen(playerIdx);   // ★ 14.12.2026: Zusatzaktion ohne Aktionsmeldung (Time Distortion) — unter Mission eine Ladung (`zusatzaktionVerbuchen`)
+      await this.meldeGussAlsAktion(playerIdx, heroIdx, cardName, { ...(wirkerSeite !== playerIdx ? { heroOwner: wirkerSeite } : {}), ...(_ladung ? { ladung: _ladung } : { ohneMissionLadung: true }) });
     }
+    // ★ 14.12.2026: Zusatzaktion ohne Aktionsmeldung (Time Distortion, `pruefenZusatz`) — die zu Beginn gebuchte Mission-Ladung ist verbraucht.
+    this.zusatzaktionFest(_ladung);
     // ── Immediately end your turn afterwards: auch beim Sofort-Guss ──
     // Lesson in the Arts, Tanuki Escape, Great Offensive, Spontaneous
     // Reappearance ... setzen `gs._spellEndsTurn`; eingeloest wurde der Reiter
@@ -29415,10 +29495,12 @@ this._deathWatch = (this._deathWatchStack || []).length
   async meldeGussAlsAktion(playerIdx, heroIdx, cardName, extra = {}) {
     if (this.gs.result) return;
     // ★ 14.12.2026: unter Mission of the Light Brigade verbraucht der Guss eine Ladung (`zusatzaktionVerbuchen`); `ohneMissionLadung`: eine Zusatzaktion, die der Effekt selbst
-    // VOR allen anderen Quellen bezahlt (Nieht), oder ein Weg, den Mission nicht prüft (`performImmediateAction`). Verzögerte Güsse (Atta, Ghostly Warning) laufen nie im Zug des
+    // VOR allen anderen Quellen bezahlt (Nieht), oder ein Weg, der seine Ladung selbst bucht (`performImmediateAction`). Verzögerte Güsse (Atta, Ghostly Warning) laufen nie im Zug des
     // Wirkers — dort ist Missions Sperre ohnehin nicht aktiv.
-    const { ohneMissionLadung = false, ...hookExtra } = extra;
-    if (!ohneMissionLadung) this.zusatzaktionVerbuchen(playerIdx);
+    // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): `ladung` = Beleg aus `zusatzaktionVorbuchen` — die Ladung ging schon zu Beginn des Gusses, hier wird sie nur verbindlich.
+    const { ohneMissionLadung = false, ladung = null, ...hookExtra } = extra;
+    if (ladung) this.zusatzaktionFest(ladung);
+    else if (!ohneMissionLadung) this.zusatzaktionVerbuchen(playerIdx);
     const cardData = this._getCardDB()[cardName];
     await this.runHooks('onAnyActionResolved', {
       actionType: String(cardData?.cardType || 'spell').toLowerCase(), playerIdx, heroIdx,
@@ -29454,6 +29536,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   canPerformImmediateActionAnyHero(playerIdx, config = {}) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return false;
+    if (this.zusatzaktionGesperrt(playerIdx)) return false;   // ★ Spielgestalter 14.12.2026: Mission ohne Ladung / Duigno — die geschenkte Zusatzaktion fände nicht statt
     const cardDB = this._getCardDB();
     const eingeschraenkt = !!config.allowedCardTypes || typeof config.cardNameFilter === 'function';
     // ★ W34a (Al, 22.10.2026, Guardian Beast Hu): „any Hero you control" = nach AKTUELLER Kontrolle — `_zusatzaktionsHelden` (eigene Spalte ohne abgegebene Helden + uebernommene
@@ -29520,6 +29603,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         this.log('immediate_action_reprompt_capped', { by: config.title });
         return { played: false };
       }
+    if (this._sofortaktionGesperrt(playerIdx, null, config)) return { played: false, gesperrt: true };
     // Collect eligible cards across ALL alive heroes. Also build a
     // per-card → eligible-hero-indices map so the client knows which
     // Heroes can cast each highlighted card without re-deriving action-
@@ -29645,7 +29729,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const heldObjekt = (antwortSeite != null ? this.gs.players[antwortSeite] : ps).heroes[handelnderHeld];
     if (!heldObjekt?.name || heldObjekt.hp <= 0) return { played: false };
 
-    const ergebnis = await this._resolveImmediateActionPick(
+    const ergebnis = await this._sofortaktionMitLadung(
       playerIdx, handelnderHeld, heldObjekt, actionResult, antwortSeite != null ? { ...config, heroOwner: antwortSeite } : config,
       { activatableHeroEffects, activatableAbilities, chainAnyHero: true });
     if (!ergebnis?.retry) return ergebnis;
@@ -53429,6 +53513,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     const tid = typeId || cardInstance.counters._aaLastConsumed;
     if (!tid) return;
     if (!cardInstance.counters.aaGrants) cardInstance.counters.aaGrants = {};
+    // ★ 14.12.2026: Mission of the Light Brigade hat ZWEI Ladungen und einen führenden Spielerzähler (`_missionCharges`, von `onConsume` gesenkt). Die Rücknahme setzte bisher
+    // nur die Instanz auf 1 — der Zähler blieb gesenkt: eine abgebrochene Zusatzaktion (Zielwahl weggeklickt, Kosten nicht bezahlt) kostete trotzdem eine Ladung.
+    if (tid === MISSION_AA_TYPE) {
+      const seite = cardInstance.controller ?? cardInstance.owner;
+      if (this.missionLockActive(seite)) { this._missionLadungZurueck(seite, cardInstance); return; }
+    }
     cardInstance.counters.aaGrants[tid] = 1;
     this._syncAAMirror(cardInstance);
   }

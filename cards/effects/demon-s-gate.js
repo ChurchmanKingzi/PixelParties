@@ -286,6 +286,8 @@ module.exports = {
     const sofortVorher = gs._immediateActionContext;
     if ((cd.subtype || '').toLowerCase() === 'attachment') gs._immediateActionContext = true;
 
+    // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Gusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
+    const _ladung = engine.zusatzaktionVorbuchen(pi);
     let castError = null;
     try {
       const script = loadCardEffect(spellName);
@@ -319,6 +321,7 @@ module.exports = {
     // Cancelled prompt or thrown cast → no cost paid, no HOPT burned.
     // Spell stays in hand at its original index (we never spliced it).
     if (cancelled || castError) {
+      engine.zusatzaktionErstatten(_ladung);   // 14.12.2026: die vorgebuchte Mission-Ladung zurück
       engine.sync();
       return false;
     }
@@ -366,7 +369,7 @@ module.exports = {
     // ★ 14.12.2026: der Spell ist ein GESPIELTER Spell als Zusatzaktion (wie Chaorc Friendly Fireballer, W36a): Einmal pro Spiel/Thalia verbraucht, gezaehlt und als Aktion gemeldet.
     engine.effektGussVerbuchen(pi, spellName);
     await engine.zaehleAlsArt('spell', { pi, heroIdx, heroOwner: feld, name: spellName, karte: true });
-    await engine.meldeGussAlsAktion(pi, heroIdx, spellName, feld !== pi ? { heroOwner: feld } : {});
+    await engine.meldeGussAlsAktion(pi, heroIdx, spellName, { ...(feld !== pi ? { heroOwner: feld } : {}), ladung: _ladung });
 
     engine.log('demons_gate_cast', {
       player: ps.username, spell: spellName, school,

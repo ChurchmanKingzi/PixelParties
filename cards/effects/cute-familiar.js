@@ -165,6 +165,8 @@ module.exports = {
   requiresTarget: true,
 
   canActivateCreatureEffect(ctx) {
+    // ★ Spielgestalter 14.12.2026 („Auch die verbrauchen Ladungen."): die geschenkte Zusatzaktion fände unter Mission of the Light Brigade ohne Ladung (oder Duignos Sperre) nicht statt.
+    if (ctx._engine.zusatzaktionGesperrt(ctx.cardOwner)) return false;
     return eligibleCharmeHeroes(ctx._engine, ctx.cardOwner).length > 0;
   },
 

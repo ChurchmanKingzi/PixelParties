@@ -146,6 +146,8 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
   gs._spellCancelled = false;   // W13 (Q129): eigener Abbruchmerker für diesen Guss
   let abgebrochen = false;
   let kettenNegiert = false;
+  // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Nachgusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
+  const _ladung = engine.zusatzaktionVorbuchen(ctx.cardOwner);
 
   try {
     // ★ Spielgestalter-Entscheidung 17.11.2026 („performs/uses" = „plays", `engine.performKettenfenster`): der Nachguss öffnet dasselbe Kettenfenster wie ein normal gespielter Spell (Silence, Ghostly
@@ -211,6 +213,7 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
   // ★ Welle 13 (Al, Q129 – allgemeine Regel für „automatische" Zusatzaktionen): Abbruch der Zielwahl → nichts konsumiert. Die Karte lag und liegt in der
   // Ablage; der Einmal-pro-Zug-Stempel (vom Aufrufer, `resolveTrigger`) und der Eintrag in der Doppelt-Sperre dieses Zuges werden frei, keine Wisdom-Kosten.
   if (abgebrochen) {
+    engine.zusatzaktionErstatten(_ladung);   // 14.12.2026: die vorgebuchte Mission-Ladung zurück
     if (eingetragen) hero[CAST_LIST_KEY] = (hero[CAST_LIST_KEY] || []).filter(n => n !== cardName);
     engine.log('archibald_cast_cancelled', { player: gs.players[ctx.cardOwner]?.username, spell: cardName });
     engine.sync();
@@ -221,7 +224,7 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
   await engine.zaehleAlsArt('spell', { pi: ctx.cardOwner, heroIdx: ctx.cardHeroIdx, heroOwner: feld, name: cardName, karte: true });
   // ★ 14.12.2026: Einmal pro Spiel (Divine Gift)/Thalia verbraucht und „as an additional Action" als Aktion gemeldet (Madame Guillotine, Bleeding) — fehlte bisher.
   engine.effektGussVerbuchen(ctx.cardOwner, cardName);
-  await engine.meldeGussAlsAktion(ctx.cardOwner, ctx.cardHeroIdx, cardName, feld !== ctx.cardOwner ? { heroOwner: feld } : {});
+  await engine.meldeGussAlsAktion(ctx.cardOwner, ctx.cardHeroIdx, cardName, { ...(feld !== ctx.cardOwner ? { heroOwner: feld } : {}), ladung: _ladung });
 
   // ★ v1323 (Tester-Befund 23.9.): Wisdom NACH dem Guss — wie im
   // regulaeren Zauber-Weg; ein abgebrochener Guss kostet nichts. Die Hoehe

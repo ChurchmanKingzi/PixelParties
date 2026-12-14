@@ -82,6 +82,9 @@ module.exports = {
   /** Grau, solange kein eigener Held eine passende Handkarte hätte (Stufe prüft die Engine je Held). */
   spellPlayCondition(gs, pi, engine) {
     if (!engine) return true;
+    // ★ Spielgestalter 14.12.2026 („Auch die verbrauchen Ladungen."): unter Mission of the Light Brigade kostet die Karte ZWEI Ladungen — sich selbst („This counts as an additional
+    // Action", zu Beginn gebucht) und die Pflichtaktion. Mit nur einer Ladung verpuffte die Pflichtaktion (Hand trotzdem gesperrt): dann gar nicht spielbar.
+    if (engine.missionLockActive?.(pi) && engine.missionChargesLeft(pi) < 2) return false;
     const heroes = gs.players[pi]?.heroes || [];
     for (let hi = 0; hi < heroes.length; hi++) if (andereKarten(engine, pi, hi, pi).length > 0) return true;
     return false;

@@ -478,6 +478,8 @@ module.exports = {
         // v1339: der innere Spell/Attack wird dem Gegner gezeigt wie beim
         // normalen Spielen (gemeinsamer Engine-Helfer).
         const _auftritt = engine.gussAuftrittBeginnen(chosenName, pi);
+        // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung des Nachgusses JETZT (vor Kette und Wirkung); nicht gemeldet → zurück.
+        const _ladung = engine.zusatzaktionVorbuchen(pi);
         try {
           // ★ Spielgestalter-Entscheidung 17.11.2026 („performs" = „plays", `engine.performKettenfenster`): der performte Spell/die performte Attack öffnet dasselbe Kettenfenster wie ein normal
           // gespielter — Silence, Ghostly Warning, The Master's Plan (die Karte kommt aus der HAND), Hand-Reaktionen auf Attacks … Wirker der Kette ist der geliehene Held. Negiert: der Rumpf läuft nie;
@@ -527,9 +529,10 @@ module.exports = {
             // W35a (Al, Frage 4): eine so gespielte Attack zaehlt wie jede gespielte Attack (Mirjam, Rioting Village, Quick Attack …).
             if (chosenCd.cardType === 'Attack') await engine.zaehleAlsArt('attack', { pi, heroIdx: sel.heroIdx, heroOwner: heroSeite, name: chosenName, karte: true });
             else if (chosenCd.cardType === 'Spell') await engine.zaehleAlsArt('spell', { pi, heroIdx: sel.heroIdx, heroOwner: heroSeite, name: chosenName, karte: true });   // W36a (Al): auch der Spell zaehlt als gespielter Spell
-            await engine.meldeGussAlsAktion(pi, sel.heroIdx, chosenName, { heroOwner: heroSeite });
+            await engine.meldeGussAlsAktion(pi, sel.heroIdx, chosenName, { heroOwner: heroSeite, ladung: _ladung });
           }
         } finally {
+          engine.zusatzaktionErstatten(_ladung);   // nicht gemeldet (Abbruch, Fehler): die Mission-Ladung zurück
           // Stempel des Nachgusses auswerten, den des äußeren Wegs wiederherstellen (s. o.).
           _nachgussSelbstEntsorgt = !!gs._spellPlacedOnBoard;
           if (_placedVorher) gs._spellPlacedOnBoard = true;
