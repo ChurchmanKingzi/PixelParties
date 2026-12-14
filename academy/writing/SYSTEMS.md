@@ -154,6 +154,12 @@ Wer wo steht. Diese Datei läuft als letzte Szenen-Datei: Figuren werden nur ges
 
 Keine eigenen Szenen (Daten/Helfer).
 
+## `91s-schedule.js`
+
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ TAGESPLÄNE DER FIGUREN (GESCHLOSSENES MODUL, Spielgestalter 14.12.2026: „frische Dialoge jeden Nachmittag, laufende NPCs und feste, über Tage verschiedene Pläne/Aufenthaltsorte je Charakter“). Story-Dateien müssen diese Datei NICHT lesen; sie tragen Pläne und Tages-Szenen
+
+Keine eigenen Szenen (Daten/Helfer).
+
 ## `92-farewell-lines.js`
 
 Abschiedszeilen je Figur für das geschlossene Modul 92-farewell.js (Abschied bei Zeitschwelle). Story-Autoren müssen diese Datei NICHT lesen. Format: id: { to: [3 Zeilen mit {to} = Zielwendung samt Präposition: „home“, „to bed“, „to the Library“, „back to my room“ …], plain: [2 ohne Ziel], duel: [1 nach einem Duell im selben Gespräch] }. Neue Figuren: hier einen Eintrag in ihrer Stimme anlegen.

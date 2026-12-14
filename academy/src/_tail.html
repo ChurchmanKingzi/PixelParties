@@ -1070,15 +1070,15 @@ function mapPeople(){
     let spr = smallOf(o.sprite); const alert = o.alert != null && cmpCond(S, o.alert);
     if (alert) spr = bangSprite(spr, alertFrame === 1);
     const spot = o.spot ? (Array.isArray(o.spot) ? o.spot : (window.CalderaIsland && CalderaIsland.SPOTS[o.spot])) : null;
-    list.push({ id: o.id, name: o.label || o.id, sprite: spr, place: lid, who: o.sprite, near: spot || null, room: o.room || null, indoors: !!o.indoors, alert, ready: !!(figs.get(o.sprite) && figs.get(o.sprite).ok) });
+    list.push({ id: o.id, name: o.label || o.id, sprite: spr, place: lid, who: o.sprite, walk: o.walk || null, near: spot || null, room: o.room || null, indoors: !!o.indoors, alert, ready: !!(figs.get(o.sprite) && figs.get(o.sprite).ok) });
   }
   return list;
 }
 // Liste für CMAP.setPeople/placeDry (who: Sprite, damit eine endende Zwischenszene ihre Mitspieler den Plätzen zuordnen kann)
-const peopleSpec = (list) => list.map(p => Object.assign(p.near ? { id: p.id, name: p.name, sprite: p.sprite, near: p.near } : p.room ? { id: p.id, name: p.name, sprite: p.sprite, map: p.room } : { id: p.id, name: p.name, sprite: p.sprite, place: p.place, indoors: p.indoors }, { who: p.who }));
+const peopleSpec = (list) => list.map(p => Object.assign(p.near ? { id: p.id, name: p.name, sprite: p.sprite, near: p.near, walk: p.walk || undefined } : p.room ? { id: p.id, name: p.name, sprite: p.sprite, map: p.room } : { id: p.id, name: p.name, sprite: p.sprite, place: p.place, indoors: p.indoors }, { who: p.who }));
 function refreshMapPeople(force){
   if (!CMAP) return;
-  const list = mapPeople(), key = list.map(p => p.id + '@' + p.place + (p.near ? p.near.join('.') : '') + (p.room || '') + (p.alert ? '!' + alertFrame : '') + (p.ready ? 1 : 0)).join(',');
+  const list = mapPeople(), key = list.map(p => p.id + '@' + p.place + (p.near ? p.near.join('.') : '') + (p.room || '') + (p.walk ? 'w' + JSON.stringify(p.walk) : '') + (p.alert ? '!' + alertFrame : '') + (p.ready ? 1 : 0)).join(',');
   if (!force && key === mapPeopleKey) return; mapPeopleKey = key;
   try { CMAP.setPeople(peopleSpec(list)); } catch (e) { console.warn('setPeople', e); }
 }

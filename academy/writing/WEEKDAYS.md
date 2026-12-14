@@ -133,9 +133,14 @@ Das Frühstück der Commons ist bei **Mama Odalys** (Bungalow 1, „Mama's“); 
   * Alle anderen **wechseln den Ort von Tag zu Tag** (Plan in `academy/src/91-ambient.js`, später mit Wochentag-Schlüssel) und bekommen **frische Zeilen**:
     sie beziehen sich auf aktuelle Ereignisse, stellen Fragen, gratulieren, wenn Rowan mit jemandem zusammenkommt, kommentieren Duelle von heute.
   * Ziel: Die freie Phase soll sich **lebendig** anfühlen.
-* **Bewegung der Figuren (Anforderung, noch nicht gebaut):** Figuren sollen sich auf Karten **bewegen** können: ein wenig hin und her, im Kreis
-  joggen, langsame Runden, bis an den Kartenrand und **auf eine andere Karte** an eine andere Position wechseln. Das ist Engine-Arbeit
-  (Wegpunkte je Figur und Zeitfenster im Ortsplan) und steht als eigener Punkt aus.
+* **Tagespläne und laufende Figuren (gebaut, `academy/src/91s-schedule.js`, `STORY.sched`):** Pro Figur und Tag trägt man Abschnitte ein
+  (`STORY.sched.set("inya", 4, [{ from: "14:30", to: "16:00", lid: "quad", spot: ["campus_core", 33, 30], walk: STORY.sched.loop([[28,29],[36,29],[36,33],[28,33]], { jog: true }) }])`).
+  Der Abschnitt ist zugleich Aufenthaltsort und Gesprächsschlüssel: Er geht dem Bestandsplan vor, und die Figur spricht dort zuerst die einmalige
+  Tages-Szene `sd_<figur>_<tag>_<slot>` (Slot = Beginn ohne Doppelpunkt, z. B. `sd_inya_4_1430`; ohne eigenen `slot` wird er so gebildet), danach wieder
+  ihre Stufen-Szene. `walk` lässt die Figur laufen (`loop` im Kreis, `ping` hin und zurück, `once` einmal; `{ jog: true }` joggt; Engine `strollTick`,
+  nur auf der Karte, auf der Rowan steht; sie hält an, solange er spricht oder ein Menü offen ist).
+  Prüfen: `node academy/tools/sched.js --check` (Überlappungen, Orte, Unterrichtszeit, fehlende Tages-Szenen), `node academy/tools/sched.js <figur> 1-5`
+  (wo steht die Figur wann; `*` = Tagesplan).
 
 ## 9. Tagesende
 
@@ -165,6 +170,7 @@ Wie bisher: Abendessen bei Mama (Abendregel `91-ambient.js`), freie Abende, Schl
 | `academy/src/46e-breakfast.js` | Frühstücke Tag 3–5 (Tag 2: `46-day2-breakfast.js`) |
 | `academy/src/46f-classes.js` | Abholszenen und Unterrichts-Stubs |
 | `academy/src/46g-lunch.js` | Mittagessen mit Platzwahl und Tischszenen |
+| `academy/src/91s-schedule.js` | **Geschlossenes Modul** `STORY.sched`: Tagespläne je Figur und Abschnitt, laufende Figuren, Tages-Dialoge `sd_*` (Prüfung `academy/tools/sched.js`) |
 
 Schnittstelle (Kurzfassung; Einzelheiten im Kopf von `46c-weekday.js`): `STORY.weekday.day(n, { wake, breakfast, pickup, classes: [{ scene, subject, room }, …],
 lunch, end })` trägt einen Tag ein; Tage **ohne Eintrag** laufen unverändert (alter Morgen, kein Abholen), bis sie geschrieben sind. Flags je Tag:
