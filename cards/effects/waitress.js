@@ -43,6 +43,7 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 // ═══════════════════════════════════════════
 
 const { STATUS_EFFECTS, getCleansableStatuses } = require('./_hooks');
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 
 const CARD_NAME = 'Waitress';
 const ANIM_HOLD_MS = 550;
@@ -137,6 +138,8 @@ module.exports = {
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['support'],
+  // ★ Spielgestalter 14.12.2026: das Heil-Angebot bleibt auch als erste Aktion der Action Phase (`beforeSummon`).
+  freiwilligeZusatzaktion: true,
 
   // Inherent additional Action whenever an own Hero has at least
   // one cleansable status — the engine stamps `ctx.isInherentAction`
@@ -182,10 +185,27 @@ module.exports = {
    * for its all-full-slot summon.
    */
   async beforeSummon(ctx) {
-    if (!ctx.isInherentAction) return true;
     const engine = ctx._engine;
     const pi     = ctx.cardOwner;
     const ps     = engine.gs.players[pi];
+    // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion
+    // der Action Phase nimmt die Beschwörung die Hauptaktion („Hauptaktion zuerst", `ctx.isInherentAction` falsch). Hat ein eigener Held einen
+    // Statuseffekt, fragt Waitress trotzdem: „Ja" = heilen wie auf dem inhärenten Weg, die Hauptaktion bleibt frei (`freiwilligeZusatzaktion`);
+    // „Nein" = normale Beschwörung ohne Heilung. Bezahlt eine Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen: keine Frage.
+    let alsZusatz = false;
+    if (!ctx.isInherentAction) {
+      if (ctx._isNormalSummon !== true || !ps) return true;
+      if (buildOwnStatusedHeroes(engine, pi).length === 0) return true;
+      if (!ZusatzaktionKosten.hauptaktionsFall(engine, pi, ctx.cardHeroIdx, CARD_NAME)) return true;
+      const ja = await ZusatzaktionKosten.anbieten(engine, pi, ctx.cardHeroIdx, {
+        karte: CARD_NAME,
+        message: 'Heal a Hero you control from all status effects to summon Waitress as an additional Action? Otherwise it uses this Hero\'s Action.',
+        confirmLabel: '🍺 Cleanse (additional Action)',
+        kosten: { art: 'status', wirkung: 'heilen', eigen: true },   // eigene Helden heilen nützt
+      });
+      if (!ja) return true;              // Normal: die Hauptaktion ist schon verbucht
+      alsZusatz = true;
+    }
     if (!ps) return false;
 
     // ── Step 1: pick the HOST Hero + slot ───────────────────────
@@ -325,6 +345,7 @@ module.exports = {
       host: engine.gs.players[hostSeite]?.heroes?.[hostHeroIdx]?.name,
       cleansed: cleanseTarget.cardName,
     });
+    if (alsZusatz) engine.gs._summonModeUpgradedToInherent = pi;   // server.js gibt die Hauptaktion zurück
     engine.sync();
     return true;
   },

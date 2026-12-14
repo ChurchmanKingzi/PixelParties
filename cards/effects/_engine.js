@@ -29060,7 +29060,9 @@ this._deathWatch = (this._deathWatchStack || []).length
    * VORGABE verschwendet wird. Eine AUSDRÜCKLICHE, freiwillige Wahl der Karte „zahle X, dann zählt das als additional Action" bleibt angeboten, auch als erste Aktion.
    * Das Skript erklärt das mit `freiwilligeZusatzaktion: true` und setzt bei „Ja" wie gewohnt `gs._spellFreeAction`; dann zählt das Spiel als Zusatzaktion und die
    * Hauptaktion bleibt unverbraucht (doPlaySpell, `_castSpellImmediately`, `_resolveImmediateActionPick`). Bei „Nein" zahlt die Hauptaktion.
-   * Heute nur Fire Bolts; die übrigen Karten mit optionalen Kosten (Archer, Board of Kings, Blue-Ice Dragon …) überspringen ihre Wahl noch (Rückfrage beim Spielgestalter).
+   * Spielgestalter 14.12.2026 („Ja, das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): alle Karten mit „you may <Kosten> to …
+   * as an additional Action" tragen das Flag (Fire Bolts, Archer, Board of Kings, Blue-Ice Dragon, Teocuilatl, Spinnen …; Kreaturen stempeln bei „Ja"
+   * `gs._summonModeUpgradedToInherent`). `test/zusatzaktion-angebot.test.js` prüft das je Kartentext.
    */
   freiwilligeZusatzaktionGewaehlt(cardName) {
     return this.gs?._spellFreeAction === true && loadCardEffect(cardName)?.freiwilligeZusatzaktion === true;
@@ -45483,6 +45485,15 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!this._confirmSaidYes(confirmed)) continue;
         // v1155: 2+ moegliche Wirker → Auswahl (Abbruch = keine Reaktion)
         if (!(await this._rxCastWirkerWaehlen(ps, cardName, script, rxCast, { targetHeroIdx: _adZielIdx, targetSeite: zielPhys }))) continue;
+        // `afterDamageChoose` (Androphobia: „Attach this card to ANY Hero"): die Zielwahl des Spielers VOR Entnahme und Zahlung — Abbruch rollt die Reaktion zurueck. Ergebnis geht als `opts._wahl`
+        // an `afterDamageResolve`; `opts._handInst` = die Handkopie (Quelle der Wahl), `opts._rxCast` = der gewaehlte Wirker.
+        let _wahl = null;
+        if (typeof script.afterDamageChoose === 'function') {
+          const _qv = this._rxQuelleFuer(ps, cardName);
+          const _handInst = _qv ? this._findHandInstanceAt(reactorIdx, _qv.idx, _qv.ausVorrat) : null;
+          _wahl = await script.afterDamageChoose(this, reactorIdx, target, targetHeroIdx, source, amount, type, { ...opts, _handInst, _rxCast: rxCast });
+          if (!_wahl) continue;
+        }
 
         // Activate: remove from hand, deduct gold
         const _q = this._rxQuelleFuer(ps, cardName);
@@ -45530,7 +45541,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         let _angelegt = false;
         try {
           if (script.afterDamageResolve) {
-            _angelegt = await script.afterDamageResolve(this, reactorIdx, target, targetHeroIdx, source, amount, type, opts);
+            _angelegt = await script.afterDamageResolve(this, reactorIdx, target, targetHeroIdx, source, amount, type, _wahl ? { ...opts, _wahl } : opts);
           }
         } finally {
           this._inAfterDamageReaction = false;

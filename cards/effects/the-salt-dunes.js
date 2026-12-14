@@ -45,6 +45,7 @@
 // ═══════════════════════════════════════════
 
 const { isAreaImmuneHero, isAreaImmuneInst } = require('./_diver-helmet-shared');
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 
 const CARD_NAME = 'The Salt Dunes';
 const KOSTEN_SCHADEN = 50;
@@ -178,6 +179,8 @@ async function sturm(engine, modus, treffer, geschont) {
 module.exports = {
   // 'hand' für das Ausspielen; 'area' für den Zugende-Schaden.
   activeIn: ['hand', 'area'],
+  // ★ Spielgestalter 14.12.2026: das 50-Schaden-Angebot bleibt auch als erste Aktion der Action Phase (`onPlay`).
+  freiwilligeZusatzaktion: true,
 
   // Zusätzliche Aktion nur, solange der Spieler keine Area kontrolliert.
   inherentAction: (gs, pi, heroIdx, engine) => (gs.areaZones?.[pi] || []).length === 0,
@@ -225,18 +228,30 @@ module.exports = {
       const ps = gs.players[pi];
 
       let placiert = false;
+      // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion
+      // der Action Phase nimmt das Spiel die Hauptaktion („Hauptaktion zuerst", `_spellWasInherent` falsch) — früher kostete „Ja" dann 50 Schaden
+      // für nichts. Jetzt: „Ja" = 50 Schaden, die Hauptaktion bleibt frei (`_spellFreeAction`, `freiwilligeZusatzaktion`); „Nein" = Hauptaktion,
+      // kein Schaden. Bezahlt in der Action Phase eine Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen: keine Frage, kein Schaden.
+      const wasInherent = gs._spellWasInherent === true;
+      const hauptFall = !wasInherent && ZusatzaktionKosten.hauptaktionsFall(engine, pi, ctx.cardHeroIdx, CARD_NAME);
       // Keine Area in Kontrolle → die Karte wurde als zusätzliche Aktion klassifiziert; die Kosten anbieten.
-      if (kontrolliertKeineArea(engine, pi)) {
-        const ja = await engine.promptGeneric(pi, {
+      if (kontrolliertKeineArea(engine, pi) && (gs.currentPhase !== 3 || wasInherent || hauptFall)) {
+        const ja = engine._confirmSaidYes(await engine.promptGeneric(pi, {
           type: 'confirm',
           title: CARD_NAME,
           showCard: CARD_NAME,
-          message: `Deal ${KOSTEN_SCHADEN} damage to all targets you control to play ${CARD_NAME} as an additional Action?`,
+          message: hauptFall
+            ? `Deal ${KOSTEN_SCHADEN} damage to all targets you control to play ${CARD_NAME} as an additional Action? Otherwise it uses this Hero's Action.`
+            : `Deal ${KOSTEN_SCHADEN} damage to all targets you control to play ${CARD_NAME} as an additional Action?`,
           confirmLabel: `${KOSTEN_SCHADEN} Damage!`,
-          cancelLabel: 'No',
+          cancelLabel: hauptFall ? '⚔️ Normal Action' : 'No',
           cancellable: true,
-        });
-        if (!ja) {
+          // CPU-Lernkanal (nur an der echten Wahl): 50 an allen eigenen Zielen.
+          ...(hauptFall ? ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'schaden-alle', betrag: KOSTEN_SCHADEN, damageType: 'other' }) : {}),
+        }));
+        if (!ja && hauptFall) {
+          // Hauptaktions-Fall: „Nein" = normal spielen (die Hauptaktion zahlt ohnehin).
+        } else if (!ja) {
           // Verzicht: ist noch eine reguläre Aktion frei, zahlt sie (Curse-/Temple-Muster); sonst abbrechen, die Karte bleibt auf der Hand.
           const heroIdx = ctx.cardHeroIdx;
           const casterActed = (ps.heroesActedThisTurn || []).includes(heroIdx);
@@ -257,6 +272,7 @@ module.exports = {
           });
           await engine._delay(Math.max(0, WARTE_MS - TREFFER_NACH_MS));
           engine.log('salt_dunes_cost', { player: ps.username, damage: KOSTEN_SCHADEN });
+          if (hauptFall) gs._spellFreeAction = true;   // server.js: Zusatzaktion, die Hauptaktion bleibt frei
         }
       }
 

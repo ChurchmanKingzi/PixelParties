@@ -26,6 +26,7 @@
 
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const { isSkeletonCreature, findSkeletonsInDiscard } = require('./_skeleton-shared');
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 
 const CARD_NAME = 'The Bonegrinder';
 const MAX_DRAWS_PER_TURN = 5;
@@ -37,6 +38,8 @@ module.exports = {
   chargesPerTurn: MAX_DRAWS_PER_TURN,
   chargeKey: USE_KEY,
   activeIn: ['hand', 'area'],
+  // ★ Spielgestalter 14.12.2026: das Skelett-Angebot bleibt auch als erste Aktion der Action Phase (`onPlay`).
+  freiwilligeZusatzaktion: true,
 
   /**
    * Inherent-additional-Action gate. Returns true during a Main Phase
@@ -154,11 +157,14 @@ module.exports = {
         // No `gs._spellFreeAction` here — the inherent-Action path
         // already skipped the regular Action consumption upstream
         // setting `_spellFreeAction` would refund a non-existent Action.
-      } else if (candidates.length > 0) {
+      } else if (candidates.length > 0 && ZusatzaktionKosten.angebotGilt(engine, pi, ctx.cardHeroIdx, CARD_NAME)) {
         // OPTIONAL: cast went through a regular Action / external
         // provider; the deletion is a "may" — refunds the consumed
         // Action via `gs._spellFreeAction`.
-        const wantsRefund = await engine.promptGeneric(pi, {
+        // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): in der Action
+        // Phase nur, wenn die Hauptaktion bezahlt (auch als erste Aktion, „Hauptaktion zuerst": „Ja" spart sie, `freiwilligeZusatzaktion`) und
+        // Zusatzaktionen nicht gesperrt sind; bezahlt dort eine Gewährung/Bonusaktion/ein Effekt, gibt es nichts zu sparen — keine Frage.
+        const wantsRefund = engine._confirmSaidYes(await engine.promptGeneric(pi, {
           type: 'confirm',
           title: CARD_NAME,
           message: 'Delete a "Skeleton" Creature from your discard pile to make this Spell count as an additional Action?',
@@ -166,7 +172,9 @@ module.exports = {
           confirmLabel: '🦴 Sacrifice + cast free!',
           cancelLabel: 'Cast normally',
           cancellable: true,
-        });
+          // CPU-Lernkanal (Schlüssel `The Bonegrinder#Zusatzaktion`): ein Skelett aus der Ablage zu löschen ist billig.
+          ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'karten', quelle: 'ablage' }),
+        }));
         if (wantsRefund) {
           let chosenName = null;
           if (candidates.length === 1) {

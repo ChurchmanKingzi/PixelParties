@@ -4,7 +4,7 @@
 //  Spell (Decay Magic Lv4, Reaction — liegt auf dem Brett als Attachment)
 //
 //  „This card's level in your hand is reduced by the number of defeated Heroes (yours and your opponent's). Play this card immediately when a Hero takes damage from an Attack, Spell,
-//   or the effect of a Hero or Ability. Attach this card to the damaged Hero as an Attachment. While this card is attached to a Hero, that Hero cannot target other Heroes with Attacks,
+//   or the effect of a Hero or Ability. Attach this card to any Hero as an Attachment. While this card is attached to a Hero, that Hero cannot target other Heroes with Attacks,
 //   Spells, effects or Abilities. This counts as a negative status effect."
 //
 //  ── KERN (wie Curse / Shrink) ───────────────────────────────────────────
@@ -14,16 +14,17 @@
 //  UNTERSCHIED zu Curse: die Karte ist NATIV eine Reaction und wird nur AUF DEM BRETT wie ein Anhängsel behandelt.
 //
 //  ── REAKTION (Engine: `_checkAfterDamageHandReactions`) ─────────────────
-//  `isAfterDamageReaction` + drei Engine-Verträge:
-//    • `firesForOpponentHeroDamage` — „when a Hero takes damage": auch der GEGNER des getroffenen Helden darf reagieren (Normalfall dieser Karte: der Treffer eines eigenen Angriffs auf einen
-//      gegnerischen Helden). Die Karte wird nur für Helden angeboten, die der Reagierende NICHT kontrolliert (`afterDamageCondition`) — an den eigenen Helden gelegt wäre sie nur ein Nachteil;
-//      so fragt das Fenster auch nie bei Treffern auf die eigenen Helden.
-//    • `cpuOpponentPass` — die CPU bekommt den Gegnerdurchgang für diese Karte (sonst nie); die Bedingung entscheidet allein.
-//    • `attachesToTarget` — die Engine schiebt die Karte NICHT in die Ablage: `afterDamageResolve` legt sie als Anhängsel an den getroffenen Helden und meldet `true`. Scheitert das
-//      Anlegen (Anti Magic, Resistance, Effekt-Immunität, Charme-Schutz), geht die Karte wie jede Reaktion in die Ablage.
-//  Trifft der Schaden den Helden tödlich (`defeated`), bleibt die Karte auf der Hand (kein `firesOnLethalDamage`): ein besiegter Held trägt nichts mehr.
-//  Als Auslöser zählen Attacks, Spells und Effekte von Helden oder Abilities; NICHT Kreaturen, Artefakte, Tränke und Statusschaden (Burn/Poison). Bedingung: der Held trägt Androphobia noch nicht
-//  und hat eine freie Support Zone.
+//  „Play this card immediately when a Hero takes damage … Attach this card to ANY Hero as an Attachment": der Spieler wählt den Wirt FREI (jeder lebende Held beider Seiten mit freier
+//  Support Zone, der Androphobia noch nicht trägt) — nicht nur den getroffenen. `isAfterDamageReaction` + vier Engine-Verträge:
+//    • `firesForOpponentHeroDamage` — „when a Hero takes damage": beide Spieler werden bei jedem Treffer auf einen Helden gefragt (Besitzer des Getroffenen und sein Gegner).
+//    • `firesOnLethalDamage` — auch ein TÖDLICHER Treffer löst aus: der Wirt ist ja frei wählbar (ein anderer Held), der besiegte Held muss nichts tragen.
+//    • `cpuOpponentPass` — die CPU bekommt den Gegnerdurchgang für diese Karte (sonst nie); die Bedingung entscheidet allein (CPU: nur wenn ein GEGNERISCHER Held als Wirt in Frage kommt, nie eigene).
+//    • `afterDamageChoose` — die Wirtswahl vor Entnahme und Zahlung (Abbruch = keine Reaktion, die Karte bleibt auf der Hand). Die Wahl nutzt `pickAttachmentHost` (Held oder konkrete Zone,
+//      Blinded-Sperre, Drop-Hinweise aus); die Treffer-Fenster gegen die Wirtswahl (Surprises, Umlenker) entfallen — die Karte IST selbst die Antwort auf einen Treffer. Anti Magic, Resistance,
+//      Effekt-Immunität und Charme-Schutz des Wirts greifen weiter (`placeAttachment`).
+//    • `attachesToTarget` — die Engine schiebt die Karte NICHT in die Ablage: `afterDamageResolve` legt sie als Anhängsel an den gewählten Helden und meldet `true`. Scheitert das Anlegen
+//      (Anti Magic, Resistance, Effekt-Immunität, Charme-Schutz), geht die Karte wie jede Reaktion in die Ablage.
+//  Als Auslöser zählen Attacks, Spells und Effekte von Helden oder Abilities; NICHT Kreaturen, Artefakte, Tränke und Statusschaden (Burn/Poison).
 //
 //  ── STUFE ───────────────────────────────────────────────────────────────
 //  `reduceCardLevel`: −1 je besiegtem Helden BEIDER Seiten (Held mit Namen, HP ≤ 0), nur für die Handkopie (Brett-/Stapelkopien melden 0; bei mehreren Handkopien zählt nur eine, der
@@ -40,7 +41,7 @@
 //  zittert (Pixel-Raster); Klänge `jumpscare`, `elem_dark`, `debuff`.
 // ═══════════════════════════════════════════
 
-const { anhaengselStatusHooks, placeAttachment, statusErgebnisBuchen } = require('./_attachment-shared');
+const { anhaengselStatusHooks, placeAttachment, statusErgebnisBuchen, pickAttachmentHost, candidateHosts } = require('./_attachment-shared');
 const { selbstsenkungZaehlt } = require('./_hooks');
 
 const CARD_NAME = 'Androphobia';
@@ -58,11 +59,19 @@ function besiegteHeldenGesamt(engine) {
   return n;
 }
 
-/** Hat der Held eine freie Support Zone? */
-function hatFreieZone(ps, heroIdx) {
-  const zonen = ps?.supportZones?.[heroIdx] || [[], [], []];
-  for (let i = 0; i < 3; i++) if ((zonen[i] || []).length === 0) return true;
-  return false;
+function sitze(engine) {
+  return Array.from({ length: engine.playerCount() }, (_, i) => i);
+}
+
+/** Alle Wirte: lebende Helden beider Seiten mit freier Support Zone, die Androphobia noch nicht tragen (`candidateHosts` liefert einen Eintrag je freier Zone). */
+function moeglicheWirte(engine, pi) {
+  return candidateHosts(engine.gs, pi, engine, { sides: sitze(engine), heroFilter: (h) => !h.statuses?.[STATUS_NAME] });
+}
+
+/** Grober Wert eines Wirts für die CPU (hoch = lohnt sich mehr): wer viel Schaden macht, leidet am meisten. */
+function wirtWert(engine, side, hi) {
+  const h = engine.gs.players[side]?.heroes?.[hi];
+  return (h?.atk || 0) * 2 + (h?.hp || 0) / 10;
 }
 
 /**
@@ -115,6 +124,7 @@ module.exports = {
   // ── Reaktion ─────────────────────────────────────────────────────────
   isAfterDamageReaction: true,
   firesForOpponentHeroDamage: true,
+  firesOnLethalDamage: true,
   cpuOpponentPass: true,
   attachesToTarget: true,
 
@@ -127,44 +137,63 @@ module.exports = {
     return besiegteHeldenGesamt(engine);
   },
 
-  /** Nur für einen Helden, den der Reagierende nicht kontrolliert, der noch lebt, die Karte noch nicht trägt und eine freie Support Zone hat — und nur nach Attack, Spell oder Heldeneffekt/Ability. */
+  /**
+   * Nach Attack, Spell oder Heldeneffekt/Ability auf einen Helden — und nur, wenn es einen Wirt gibt (irgendein lebender Held mit freier Support Zone ohne Androphobia). Die CPU legt sie nur an
+   * GEGNERISCHE Helden und nur, wenn einer in Frage kommt.
+   */
   afterDamageCondition(gs, pi, engine, target, targetHeroIdx, source, amount, type) {
-    if (!target?.name || target.hp <= 0) return false;
-    const zielPhys = gs.players.findIndex(ps => (ps.heroes || []).includes(target));
-    if (zielPhys < 0) return false;
-    if (engine.heroSideOf(zielPhys, target) === pi) return false;           // eigene Helden: nie (nur ein Nachteil)
-    if (target.statuses?.[STATUS_NAME]) return false;                        // trägt Androphobia schon
-    if (!hatFreieZone(gs.players[zielPhys], targetHeroIdx)) return false;    // kein Platz zum Anlegen
-    return quelleZaehlt(engine, source, type);
+    if (!quelleZaehlt(engine, source, type)) return false;
+    const wirte = moeglicheWirte(engine, pi);
+    if (wirte.length === 0) return false;
+    if (engine.isCpuPlayer?.(pi)) return wirte.some(w => engine.heroSideOf(w.side, gs.players[w.side].heroes[w.heroIdx]) !== pi);
+    return true;
   },
 
-  /** Anlegen an den getroffenen Helden. `true` = liegt am Helden (die Engine legt sie dann NICHT ab); `false` → Ablage. */
-  async afterDamageResolve(engine, pi, target, targetHeroIdx) {
+  /** Wirtswahl VOR Entnahme/Zahlung: der Mensch wählt frei, die CPU nimmt den gegnerischen Helden mit dem größten Schaden (`cpuResponse`). `null` = abgebrochen. */
+  async afterDamageChoose(engine, pi, target, targetHeroIdx, source, amount, type, opts = {}) {
+    const rx = opts._rxCast || {};
+    const ctx = { _engine: engine, cardOwner: pi, card: opts._handInst || null, cardHeroOwner: rx.casterSeite ?? pi, cardHeroIdx: typeof rx.casterIdx === 'number' ? rx.casterIdx : -1 };
     const gs = engine.gs;
-    const seite = gs.players.findIndex(ps => (ps.heroes || []).includes(target));
-    if (seite < 0) return false;
-    if (!target?.name || target.hp <= 0) return false;
+    const hadCancel = gs._spellCancelled;
+    const host = await pickAttachmentHost(ctx, CARD_NAME, {
+      sides: sitze(engine), heroFilter: (h) => !h.statuses?.[STATUS_NAME],
+      ignoreDropHints: true, skipHitWindows: true,
+      description: 'Attach Androphobia to any Hero. That Hero cannot target other Heroes with Attacks, Spells, effects or Abilities.',
+      confirmLabel: '🚫 Androphobia!', confirmClass: 'btn-danger',
+    });
+    gs._spellCancelled = hadCancel;   // die Wahl liegt in einem Reaktionsfenster, kein Spell-Abbruch
+    return host || null;
+  },
 
-    engine._broadcastEvent('play_androphobia_dread', { owner: seite, heroIdx: targetHeroIdx });
+  /** Anlegen an den gewählten Helden. `true` = liegt am Helden (die Engine legt sie dann NICHT ab); `false` → Ablage. */
+  async afterDamageResolve(engine, pi, target, targetHeroIdx, source, amount, type, opts = {}) {
+    const gs = engine.gs;
+    const wahl = opts._wahl;
+    if (!wahl) return false;
+    const seite = wahl.owner, hi = wahl.heroIdx;
+    const wirt = gs.players[seite]?.heroes?.[hi];
+    if (!wirt?.name || wirt.hp <= 0) return false;
+
+    engine._broadcastEvent('play_androphobia_dread', { owner: seite, heroIdx: hi });
     await engine._delay(ANIM_VOR_MS);
 
     const ctx = { _engine: engine, cardOwner: pi, card: null };
-    const inst = await placeAttachment(ctx, CARD_NAME, { owner: seite, heroIdx: targetHeroIdx, slotIdx: 0 }, { skipEnterHook: true });
+    const inst = await placeAttachment(ctx, CARD_NAME, { owner: seite, heroIdx: hi, slotIdx: wahl.slotIdx ?? 0 }, { skipEnterHook: true });
     if (!inst) {
-      engine.log('androphobia_blocked', { player: gs.players[pi]?.username, hero: target.name });
+      engine.log('androphobia_blocked', { player: gs.players[pi]?.username, hero: wirt.name });
       await engine._delay(ANIM_MS - ANIM_VOR_MS);
       return false;
     }
-    const gesetzt = await androAnlegen(engine, pi, seite, targetHeroIdx);
-    statusErgebnisBuchen(engine, inst, gesetzt, seite, targetHeroIdx, STATUS_NAME);   // Status-Immunität → Karte ruht, bis die Immunität endet
+    const gesetzt = await androAnlegen(engine, pi, seite, hi);
+    statusErgebnisBuchen(engine, inst, gesetzt, seite, hi, STATUS_NAME);   // Status-Immunität → Karte ruht, bis die Immunität endet
     engine.sync();
     await engine._delay(ANIM_MS - ANIM_VOR_MS);
 
     await engine.runHooks('onCardEnterZone', {
-      enteringCard: inst, toZone: 'support', toHeroIdx: targetHeroIdx,
+      enteringCard: inst, toZone: 'support', toHeroIdx: hi,
       _skipReactionCheck: true, _anhaengselAnleger: pi,
     });
-    engine.log('androphobia_attached', { player: gs.players[pi]?.username, hero: target.name, applied: gesetzt });
+    engine.log('androphobia_attached', { player: gs.players[pi]?.username, hero: wirt.name, applied: gesetzt });
     engine.sync();
     return true;
   },
@@ -180,5 +209,18 @@ module.exports = {
     // Aufräumen (Heilen wirft die Karte ab; Abgang nimmt den Status): geteilter Baustein. Das Anlegen übernimmt die Karte selbst (s. `androAnlegen`).
     onStatusRemoved: statusHooks.onStatusRemoved,
     onCardLeaveZone: statusHooks.onCardLeaveZone,
+  },
+
+  /** CPU: den gegnerischen Helden mit dem größten Schaden (ATK, HP) belegen; eigene Helden nie. */
+  cpuResponse(engine, kind, promptData) {
+    if (kind !== 'effectTarget') return undefined;
+    const { validTargets, config, playerIdx } = promptData || {};
+    if (config?.title !== CARD_NAME || !Array.isArray(validTargets)) return undefined;
+    const helden = validTargets.filter(t => !t.ineligible && t.type === 'hero');
+    const fremd = helden.filter(t => (engine.zielSeite ? engine.zielSeite(t) : t.owner) !== playerIdx);
+    if (fremd.length === 0) return [];
+    let best = fremd[0], bestV = -Infinity;
+    for (const t of fremd) { const v = wirtWert(engine, t.owner, t.heroIdx); if (v > bestV) { bestV = v; best = t; } }
+    return [best.id];
   },
 };

@@ -47,9 +47,12 @@
 // v875: Namensvergleiche ueber den BASISNAMEN (siehe CARD_API).
 const { baseCardName } = require('./_hooks');
 
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 const CARD_NAME = 'Spreading Rumor';
 
 module.exports = {
+  // ★ Spielgestalter 14.12.2026: die Wahl „Zusatzaktion (Sperre) / normale Aktion" bleibt auch als erste Aktion der Action Phase (`onPlay`).
+  freiwilligeZusatzaktion: true,
   // CPU: wie bisher immer als Zusatzaktion zählen lassen (mit Sperre) — die Frage kommt nur, wenn danach noch eine Aktion nutzbar wäre (Ruling Al 26.10.).
   cpuResponse(engine, kind, promptData) {
     if (kind === 'generic' && promptData?.type === 'confirm' && promptData?.title === CARD_NAME) return { confirmed: true };
@@ -204,6 +207,22 @@ module.exports = {
             gs._spellForcesActionConsume = true;       // normale Aktion: die nächste verfügbare wird bezahlt (server.js, wie Curse / Forbidden Curse of Aging)
             engine.log('rumor_normal_action', { player: ps.username });
           }
+        } else if (!sofort && ZusatzaktionKosten.hauptaktionsFall(engine, pi, heroIdx, CARD_NAME)) {
+          // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion
+          // der Action Phase nimmt das Spiel die Hauptaktion („Hauptaktion zuerst", `_spellWasInherent` falsch). Die Wahl bleibt: „Ja" = Zusatzaktion
+          // mit Sperre, die Hauptaktion bleibt frei (`_spellFreeAction`, `freiwilligeZusatzaktion`); „Nein" = Hauptaktion, keine Sperre.
+          const ja = await engine.promptGeneric(pi, {
+            type: 'confirm',
+            title: CARD_NAME,
+            message: `${discarded} card${discarded === 1 ? '' : 's'} discarded. Count ${CARD_NAME} as an additional Action? If you do, you cannot interact with your opponent's hand for the rest of the turn.`,
+            showCard: CARD_NAME,
+            confirmLabel: 'Additional Action',
+            cancelLabel: 'Normal Action',
+            cancellable: true,
+            ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'nachteil', was: 'gegnerhand' }),
+          });
+          zusatzaktion = engine._confirmSaidYes(ja);
+          if (zusatzaktion) gs._spellFreeAction = true;
         } else if (!sofort) {
           zusatzaktion = false;                          // schon als normale Aktion bezahlt (kein Zusatzaktions-Weg) — keine Sperre
         }

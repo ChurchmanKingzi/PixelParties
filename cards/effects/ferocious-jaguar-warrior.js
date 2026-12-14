@@ -21,6 +21,8 @@ const CARD_NAME = 'Ferocious Jaguar Warrior';
 const DAMAGE = 50;
 
 module.exports = {
+  // ★ Spielgestalter 14.12.2026: die Special/Normal-Wahl bleibt auch als erste Aktion der Action Phase (`T.frageSpecial`) — „Special" spart die Hauptaktion.
+  freiwilligeZusatzaktion: true,
   activeIn: ['hand', 'support'],
   requiresTarget: true,
 
@@ -39,7 +41,7 @@ module.exports = {
     // Wahl Special/Normal nur im Spieler-Weg (`_isNormalSummon`) mit Counter UND freier regulärer Beschwörung; fremde „as an additional Action"-Beschwörungen (Ushabti …) fragen nicht.
     let special = !!ctx.isInherentAction;
     if (!special && ctx._isNormalSummon === true && !ctx._alsZusatzaktion && D.clocksWithCounters(engine).length > 0) {
-      special = await T.frageSpecial(engine, pi, CARD_NAME, '🐆 Special (remove 1 Doom Counter, free Action)');
+      special = await T.frageSpecial(engine, pi, CARD_NAME, '🐆 Special (remove 1 Doom Counter, free Action)', { art: 'karten', quelle: 'zaehler' }, ctx.heroIdx);
     }
     if (!special) return true;
 
