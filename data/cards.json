@@ -18250,6 +18250,24 @@
     "spellSchool2": ""
   },
   {
+    "name": "Salt Worm",
+    "cardType": "Creature",
+    "subtype": "Normal",
+    "level": 2,
+    "hp": 100,
+    "atk": null,
+    "cost": null,
+    "effect": "Whenever this Creature takes damage and is not defeated by it, choose a random card from your opponent's hand and add it to your hand OR discard a card from your hand to fully heal this Creature's HP.",
+    "archetype": "Salt",
+    "setID": "PP MBS1",
+    "banned": "",
+    "skilltestLegal": true,
+    "spellSchool1": "Decay Magic",
+    "spellSchool2": "Summoning Magic",
+    "startingAbility1": "",
+    "startingAbility2": ""
+  },
+  {
     "name": "Salute to the Fallen",
     "cardType": "Spell",
     "subtype": "Normal",
