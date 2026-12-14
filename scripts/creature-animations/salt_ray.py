@@ -22,7 +22,7 @@ Ablauf (48 Frames à 70 ms = 3,4 s; Frame 0 = Original):
 * Flügelschlag (Periode 16 → dreimal je Loop): der linke Flügel schlägt auf und ab (Spaltenversatz, wächst zur Spitze, bis 4 px, Wellenlauf),
   der rechte gleichzeitig nach außen und zurück (Zeilenversatz, wächst zur Spitze, bis 3 px).
 * Stachelschwanz schlackert: Zeilenversatz, wächst zur Spitze (bis 2 px), läuft als Welle nach oben (Periode 24), Stachel folgt der Spitze.
-* Mandibeln klacken: zweimal je Loop schnappen sie zweimal kurz hintereinander zusammen (Spitzen je bis 3 px zueinander) und gehen wieder auf.
+* Mandibeln klacken: zweimal je Loop schnappen sie zweimal kurz hintereinander zusammen (Spitze der linken Mandibel bis 3 px, der rechten nur 1 px zur Mitte — weiter wirkt die rechte eingeklemmt) und gehen wieder auf.
 Benachbarte Zeilen/Spalten unterscheiden sich höchstens um 1 px (keine Risse).
 """
 import math
@@ -111,6 +111,8 @@ def verformen(a, name, i):
         dx[PT] = dx.get(PT + 1, 0)                              # Stachel (Zeile 0) folgt der Spitze
     elif name in ('md_links', 'md_rechts'):
         k = klacken(i)
+        if name == 'md_rechts':                                 # rechte Mandibel schließt nur halb so weit (sonst wirkt sie eingeklemmt)
+            k //= 2
         piv = (23 if name == 'md_links' else 20) + PT
         rows = list(range(piv, int(ys.max()) + 1))
         s = 1 if name == 'md_links' else -1
