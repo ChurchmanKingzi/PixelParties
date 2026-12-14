@@ -21,7 +21,8 @@ Ablauf (64 Frames à 90 ms = 5,8 s; Frame 0 = Original). Jeder Finger bewegt sic
   Zeilen höchstens 1 px Unterschied) — jeder Finger mit eigener Phase und eigener Geschwindigkeit.
 * Krümmen: jeder Finger zieht sich einmal je Loop zu seiner eigenen Zeit etwas an (die Spitze hebt sich 1–2 px: Zeilen direkt unter
   dem Knöchel entfallen) und streckt sich wieder.
-* Hand und Unterarm bleiben ruhig (die Kreatur ist riesig; nur die Finger leben).
+* Die ganze Hand samt Armstück hebt und senkt sich langsam (eine Welle je Loop, bis 3 px) und pendelt dabei leicht seitlich (1 px, als liegende Acht)
+  — schwer und ruhig, passend zur riesigen Kreatur.
 Offene Kanten an verschobenen Fingern bekommen schwarze Umrisspixel.
 """
 import math
@@ -36,7 +37,7 @@ N, MS = 64, 90
 SLUG, KARTE = 'salt-grappler', 'Salt Grappler'
 spr = L.lade(SLUG)
 sh, sw = spr.shape[:2]
-PL, PR, PT, PB = 3, 3, 2, 3
+PL, PR, PT, PB = 4, 4, 5, 6
 H, W = sh + PT + PB, sw + PL + PR
 SCHWARZ = (0, 0, 0)
 
@@ -150,6 +151,14 @@ def umriss(f):
     return out
 
 
+def hand_versatz(i):
+    """Die ganze Hand samt Armstück hebt und senkt sich langsam (eine Welle je Loop, bis 3 px) und pendelt dabei leicht seitlich (1 px, als liegende Acht)."""
+    p = L.sinus(i, N)
+    dy = -int(round(3.0 * math.sin(p)))
+    dx = int(round(1.2 * math.sin(2 * p)))                 # seitlich doppelt so schnell: sanfte Acht
+    return dx, dy
+
+
 def frame(i):
     f = L.platz(fest, H, W, PL, PT)
     if i == 0:
@@ -158,7 +167,8 @@ def frame(i):
         return f
     for fi in range(len(FINGER)):
         L.einsetzen(f, finger_pose(fi, i), 0, 0)
-    return umriss(f)
+    dx, dy = hand_versatz(i)
+    return L.versetze(umriss(f), dx, dy)
 
 
 if __name__ == '__main__':
