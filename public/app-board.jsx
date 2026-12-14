@@ -53512,6 +53512,47 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     socket.on('play_salt_grappler_grab', onSaltGrapplerGrab);
 
+    // ── Salt Shark: Flosse + Haimaul (Biss) · Salt Worm: Salzregen + Heilblitz (app-fx-98) ──
+    const saltZone = (z) => {
+      const sel = z.zoneSlot < 0
+        ? `[data-hero-zone][data-hero-owner="${ownerLbl(z.owner, myIdx)}"][data-hero-idx="${z.heroIdx}"]`
+        : `[data-support-zone][data-support-owner="${ownerLbl(z.owner, myIdx)}"][data-support-hero="${z.heroIdx}"][data-support-slot="${z.zoneSlot}"]`;
+      return { sel, el: document.querySelector(sel) };
+    };
+    const onSaltSharkBite = (d) => {
+      try {
+        if (!d || !window.ppFx98Biss || !d.to) return;
+        const to = saltZone(d.to), from = d.from ? saltZone(d.from) : null;
+        if (to.el) window.ppFx98Biss({ from: from && from.el ? from : null, to });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_salt_shark_bite', onSaltSharkBite);
+    const onSaltWormHeal = (d) => {
+      try {
+        if (!d || !window.ppFx98Salz || !d.to) return;
+        const to = saltZone(d.to);
+        if (to.el) window.ppFx98Salz({ to });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_salt_worm_heal', onSaltWormHeal);
+    const onSaltRaySummon = (d) => {
+      try {
+        if (!d || !window.ppFx98Rochen || !d.to) return;
+        const to = saltZone(d.to), from = d.from ? saltZone(d.from) : null;
+        if (to.el) window.ppFx98Rochen({ from: from && from.el ? from : null, to });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_salt_ray_summon', onSaltRaySummon);
+    // The Salt Dunes: Salzsturm fegt über das Brett (app-fx-99); `hit` nehmen Schaden, `spared` sind verschont (Salzkuppel)
+    const onSaltDunesStorm = (d) => {
+      try {
+        if (!d || !window.ppFx99Sturm) return;
+        const lies = (arr) => (arr || []).map(saltZone).filter((z) => z.el);
+        window.ppFx99Sturm({ mode: d.mode, hit: lies(d.hit), spared: lies(d.spared) });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_salt_dunes_storm', onSaltDunesStorm);
+
     // ── Chaorc Interception: der Wurf (Als Vorgabe 26.9.) ──────────────
     // „Der geopferte Chaorc wird STATT DER GENERISCHEN SACRIFICE-ANIMATION
     //  auf das urspruengliche Ziel geworfen, klatscht dagegen, wird von
@@ -55339,6 +55380,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_reverse_prism', onReversePrism);
       socket.off('play_firework_cannon', onFireworkCannon);
       socket.off('play_salt_grappler_grab', onSaltGrapplerGrab);
+      socket.off('play_salt_shark_bite', onSaltSharkBite);
+      socket.off('play_salt_worm_heal', onSaltWormHeal);
+      socket.off('play_salt_ray_summon', onSaltRaySummon);
+      socket.off('play_salt_dunes_storm', onSaltDunesStorm);
       socket.off('play_chaorc_wurf', onChaorcWurf);
       socket.off('birthday_present_reveal_start', onBdayPresentStart);
       socket.off('birthday_present_pick_resolved', onBdayPresentResolved);
@@ -57668,6 +57713,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (t === 'card_negated') { return <span className="log-info">{cName(entry.card)} was {styledStatus('negated')}!</span>; }
       if (t === 'effect_fizzled') { return <span className="log-info">{cName(entry.card)} fizzled!</span>; }
       if (t === 'immediate_action_none') { return <span className="log-info">{entry.hero} has nothing to use the additional Action{entry.by ? <> from {cName(entry.by)}</> : null} on.</span>; }
+      if (t === 'immediate_action_locked') { return <span className="log-info">{entry.hero ? <>{entry.hero}'s additional Action</> : <>The additional Action</>}{entry.by ? <> from {cName(entry.by)}</> : null} is lost — no other additional Actions can be performed this turn.</span>; }
       if (t === 'effect_negated') { return <span className="log-info">{cName(entry.card)} was {styledStatus('negated')}!</span>; }
       if (t === 'creature_negated') { return <span className="log-info">{cName(entry.creature)}'s effects were {styledStatus('negated')}!</span>; }
       if (t === 'hero_revived') { return <span className="log-heal">{entry.hero} was revived with {entry.hp} HP!</span>; }

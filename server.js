@@ -9594,6 +9594,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
           const result = (placementOwner !== pi && room.engine.ersterZugGeschuetzt(placementOwner, pi))
             ? null : room.engine.safePlaceInSupport(cardName, placementOwner, heroIdx, finalSlot);
           if (!result) {
+            room.engine.rueckkehrVerpufftAblegen(cardName);   // The White Eye: verpufft (nicht negiert) → kehrt auf die Hand zurück
             room.engine.handKartenBesitzerPs(ps, cardName).discardPile.push(cardName);   // W63c: Ablage des permanenten Besitzers (gestohlene Handkarte)
             room.engine.log('equip_fizzle', { card: cardName, reason: (placementOwner !== pi && room.engine.ersterZugGeschuetzt(placementOwner, pi)) ? 'first-turn protection' : 'zone_occupied_by_chain' });
             return true;
@@ -9964,7 +9965,8 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   }
   const heroIdxPub = heroless ? -1 : heroIdx;
 
-  const v = room.engine.validateActionPlay(pi, cardName, handIndex, heroIdx, ['Spell', 'Attack'], { charmedOwner, fromCreation });
+  // ★ 14.12.2026 (Spielgestalter: Kreaturen als Wirker ignorieren Einschränkungen am Helden ihrer Spalte): die gewählte Kreatur (Wolflesia) geht mit in die Prüfung (`kreaturWirkerId`).
+  const v = room.engine.validateActionPlay(pi, cardName, handIndex, heroIdx, ['Spell', 'Attack'], { charmedOwner, fromCreation, ...(viaCreatureInstId != null ? { kreaturWirkerId: viaCreatureInstId } : {}) });
   if (!v) {
     if (room.engine._validateGrund === 'level') aktionAblehnen(room, pi, 'play_spell', 'level');   // 1.12.2026: wie beim Kreaturweg (Trixie)
     return _bail('validateActionPlay: nein (Level/Schule, Sperre, Handindex oder spellPlayCondition)');
@@ -10217,6 +10219,12 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   const _pfeilVorher = gs._pfeilFenster;
   const _pfeilAufraeumen = () => { if (_pfeilVorher) gs._pfeilFenster = _pfeilVorher; else delete gs._pfeilFenster; };
 
+  // ★ Spielgestalter 14.12.2026 („Ja, schon am Start verbuchen und ggf. weitere additional Actions unterdrücken!"): eine INHÄRENTE Zusatzaktion bucht ihre Mission-Ladung jetzt
+  // zu BEGINN (vorher erst in `onAnyActionResolved`) — ein Effekt in ihr, der „as an additional Action" wirkt, sieht die letzte Ladung schon verbraucht und wird gesperrt.
+  // Eine gewählte Zusatzaktion (Mission als Geber) ist oben schon gebucht (`consumeAdditionalAction`). Verbindlich wird die Vorbuchung am Aktions-Haken unten; jeder Ausgang
+  // davor (Abbruch der Zielwahl, Negation in der Kette wie bei der gewählten Zusatzaktion, Fehler) gibt sie im `finally` zurück.
+  const _missionBeleg = (isInherentAction && !additionalConsumed && !isReactionSubtype) ? room.engine.zusatzaktionVorbuchen(pi) : null;
+
   try {
     // ★ v1277: `_spellFreeAction` gehoert zu GENAU EINER Aufloesung — jeder
     // Setzer ist das `onPlay` des Zaubers selbst. Ein Rest aus einem
@@ -10424,6 +10432,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     if (gs._spellForcesActionConsume) {
       isInherentAction = false;
       delete gs._spellForcesActionConsume;
+      room.engine.zusatzaktionErstatten(_missionBeleg);   // 14.12.2026: nicht mehr inhärent — die vorgebuchte Mission-Ladung zurück, der Geber unten bucht neu
       // ★★ v1143 („Forbidden Curse of Aging", Al 17.9.): DIE NAECHSTE
       // VERFUEGBARE AKTION WIRKLICH VERBRAUCHEN.
       //
@@ -10839,11 +10848,13 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     // Lauscher lesen den gespielten Namen deshalb NUR ueber dieses Feld.
     // `heroOwner` (Styx 28.9.): Brettseite des handelnden Helden —
     // `playerIdx` ist bei einem uebernommenen Helden der Kontrolleur.
+    if (isInherentAction) room.engine.zusatzaktionFest(_missionBeleg);   // 14.12.2026: die zu Beginn gebuchte Mission-Ladung ist verbraucht
     await room.engine.runHooks('onAnyActionResolved', {
       actionType: cardData.cardType.toLowerCase(), playerIdx: pi, cardName, playedCardName: cardName, heroIdx: heroIdxPub, heroOwner,
       isAdditional: !!additionalConsumed,
       isInherent: !!isInherentAction,
       isFree: !!becameFreeAction,
+      _missionGebucht: true,   // 14.12.2026: die Mission-Ladung bucht dieser Weg selbst (zu Beginn), nicht der Haken
       _skipReactionCheck: true,
     });
     // ★ v928 (Als Befund 12.9.): Zieh-Surprises NACH dem Aktions-Hook
@@ -11038,6 +11049,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   } catch (err) {
     console.error('[Engine] doPlaySpell error:', err.message, err.stack);
   } finally {
+    room.engine.zusatzaktionErstatten(_missionBeleg);   // 14.12.2026: nicht verbindlich geworden (Abbruch, Negation in der Kette, Fehler) — Ladung zurück; sonst No-op
     // Safety net: if neither commit nor refund ran (uncaught error,
     // unexpected exit), refund so a marked Potion isn't stranded in
     // the player's hand with a stale escrow flag.
@@ -12238,6 +12250,9 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     return _no('summon-fehlgeschlagen');
   }
   let _heroCostFinalized = false;
+  // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): wie in `doPlaySpell` — eine INHÄRENTE Beschwörung bucht ihre Mission-Ladung zu Beginn; verbindlich am Aktions-Haken,
+  // jeder Ausgang davor (Kosten-/Opferwahl abgebrochen, Negation, kein Platz) gibt sie im `finally` zurück (wie bisher: ohne Haken keine Ladung).
+  let _missionBeleg = (isInherentAction && !isReactionSubtype) ? room.engine.zusatzaktionVorbuchen(pi) : null;
 
   try {
     // ★ W63d (Al, 22.10.2026): auch die Beschwörung hat abbrechbare Stellen (Tribut-/Opferwahl, `beforeSummon`-Fragen) VOR dem Landen. Der Auftritt (Flug, Beschwörungsschein, Protokollzeile)
@@ -12396,6 +12411,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
           bonusMainActionsConsumedHere = false;
         }
         effectiveIsInherent = true;
+        if (!_missionBeleg) _missionBeleg = room.engine.zusatzaktionVorbuchen(pi);   // 14.12.2026: jetzt inhärent — die Mission-Ladung (oben zurückgegeben) gleich wieder buchen
       }
     }
 
@@ -12542,11 +12558,13 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     }
     // Universal action-resolved hook (see doPlaySpell for rationale).
     // `heroOwner` (Styx 28.9.): Brettseite des beschwoerenden Helden (Baaliel).
+    if (effectiveIsInherent) room.engine.zusatzaktionFest(_missionBeleg);   // 14.12.2026: die zu Beginn gebuchte Mission-Ladung ist verbraucht
     await room.engine.runHooks('onAnyActionResolved', {
       actionType: 'creature', playerIdx: pi, cardName, playedCardName: cardName, heroIdx, heroOwner,
       isAdditional: !!usingAdditional,
       isInherent: !!effectiveIsInherent,
       isFree: false,
+      _missionGebucht: true,   // 14.12.2026: die Mission-Ladung bucht dieser Weg selbst (zu Beginn), nicht der Haken
       _skipReactionCheck: true,
     });
     // ★ v928 (Als Befund 12.9.): Zieh-Surprises NACH dem Aktions-Hook
@@ -12601,6 +12619,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   } catch (err) {
     console.error('[Engine] doPlayCreature error:', err.message);
   } finally {
+    room.engine.zusatzaktionErstatten(_missionBeleg);   // 14.12.2026: nicht verbindlich geworden — Ladung zurück; sonst No-op
     if (_meinNormalSlot && ps._requestedNormalSummonSlot === _meinNormalSlot) delete ps._requestedNormalSummonSlot;   // W66b
     if (_meinBounceSlot && ps._requestedBouncePlaceSlot === _meinBounceSlot) delete ps._requestedBouncePlaceSlot;     // W66b
     if (gs._pendingCardReveal && gs._pendingCardReveal.stumm && gs._pendingCardReveal.cardName === cardName) delete gs._pendingCardReveal;   // W63d: Sicherheitsnetz (unerwarteter Ausgang)

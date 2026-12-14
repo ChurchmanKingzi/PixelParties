@@ -54,12 +54,12 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //  Haste. Deshalb ist Haste der Standard und wird
 //  nur auf dem selbstgewählten Gratisweg unterdrückt.
 //
-//  Beschwört ein fremder Effekt ihn selbst "as an
-//  additional Action" (Pinta, Kasperov, …;
-//  `ctx._alsZusatzaktion`), ist die Zusatzaktion schon
-//  vergeben: KEINE Rückfrage, und er bekommt Haste,
-//  als wäre eine Aktion für ihn ausgegeben worden
-//  (Als Ruling 10.10.).
+//  Beschwört ein EFFEKT ihn (Salt Ray, Monster in a Bottle,
+//  Pinta, Kasperov, …; `ctx._isNormalSummon !== true` bzw.
+//  `ctx._alsZusatzaktion`), gibt es KEINE Rückfrage: ohne
+//  weitere Aktionskosten, und er erleidet ganz normal
+//  Summoning Sickness (kein Haste; Spielgestalter
+//  14.12.2026, ersetzt Als Ruling 10.10.).
 //
 //  ── ③ Aktiv-Effekt (einmal pro Zug, Main Phase) ──
 //  Ziel auf dem Feld wählen: ist es bereits Frozen,
@@ -301,12 +301,14 @@ module.exports = {
     // ── Beschwörungsart ──
     // `ctx.isInherentAction` ist bereits true, wenn der Gratisweg
     // erzwungen war; dann gibt es nichts zu fragen.
-    // Beschwört ein FREMDER Effekt ihn „as an additional Action" (Pinta, Kasperov …; `ctx._alsZusatzaktion`),
-    // ist die Zusatzaktion schon vergeben: keine Rückfrage, und er zählt NICHT als „by its own effect" —
-    // er bekommt Haste wie nach einer ausgegebenen Aktion (Als Ruling 10.10.).
-    const fremdeZusatzaktion = !!ctx._alsZusatzaktion;
-    let freeSummon = !fremdeZusatzaktion && !!ctx.isInherentAction;
-    if (!freeSummon && !fremdeZusatzaktion) {
+    // Beschwört ein EFFEKT ihn (Salt Ray, Monster in a Bottle, Pinta, Kasperov, Ushabti … — erkennbar daran, dass es KEINE vom Spieler
+    // angestoßene Beschwörung ist: `ctx._isNormalSummon !== true`, oder `ctx._alsZusatzaktion`), gibt es keine Wahl: die Beschwörung kostet
+    // keine weitere Aktion (der Effekt hat sie schon bezahlt bzw. braucht keine) und zählt NICHT als „by its own effect" gewählt —
+    // also KEINE Rückfrage, und er erleidet ganz normal Summoning Sickness (kein Haste, kein Effekt im Beschwörungszug).
+    // (Spielgestalter 14.12.2026; ersetzt Als Ruling 10.10., nach dem Pinta/Kasperov-Beschwörungen Haste bekamen.)
+    const durchEffekt = !!ctx._alsZusatzaktion || ctx._isNormalSummon !== true;
+    let freeSummon = durchEffekt || !!ctx.isInherentAction;
+    if (!freeSummon) {
       const choice = await engine.promptGeneric(pi, {
         type: 'confirm',
         title: CARD_NAME,
@@ -426,8 +428,9 @@ module.exports = {
   hooks: {
     /**
      * Haste stempeln, sofern NICHT über den eigenen Gratisweg
-     * beschworen. Steht kein Merker (Beschwörung durch eine fremde
-     * Karte, die `beforeSummon` überspringt), gilt der Standard: Haste.
+     * beschworen. Effekt-Beschwörungen setzen den Merker in `beforeSummon`
+     * (kein Haste). Steht kein Merker (Weg ohne `beforeSummon`, z. B.
+     * Platzieren), gilt der Standard: Haste.
      */
     onPlay: (ctx) => {
       // NUR beim eigenen Beschwoeren. Die Engine setzt am Summon-Pfad

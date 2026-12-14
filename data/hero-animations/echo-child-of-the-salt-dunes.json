@@ -1,0 +1,15 @@
+{
+  "hero": "Echo, Child of the Salt Dunes",
+  "sheet": "echo-child-of-the-salt-dunes.png",
+  "frameWidth": 26,
+  "frameHeight": 30,
+  "frames": 48,
+  "frameMs": 90,
+  "loop": true,
+  "layout": "horizontal",
+  "padTop": 4,
+  "padLeft": 4,
+  "padRight": 4,
+  "padBottom": 4,
+  "faceX": 14
+}

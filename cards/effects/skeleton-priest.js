@@ -172,6 +172,8 @@ module.exports = {
     const prevCancelled = gs._spellCancelled;
     gs._spellCancelled = false;
 
+    // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Gusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
+    const _ladung = engine.zusatzaktionVorbuchen(pi);
     let castError = null;
     try {
       const script = loadCardEffect(spellName);
@@ -201,6 +203,7 @@ module.exports = {
     // cast threw, treat as cancelled too so a buggy spell doesn't
     // burn the source.
     if (cancelled || castError) {
+      engine.zusatzaktionErstatten(_ladung);   // 14.12.2026: die vorgebuchte Mission-Ladung zurück
       engine.sync();
       return false;
     }
@@ -227,7 +230,7 @@ module.exports = {
     // ★ 14.12.2026: der Spell ist ein benutzter Spell als Zusatzaktion (wie Chaorc Friendly Fireballer, W36a): Einmal pro Spiel/Thalia verbraucht, gezaehlt und als Aktion gemeldet.
     engine.effektGussVerbuchen(pi, spellName);
     await engine.zaehleAlsArt('spell', { pi, heroIdx, heroOwner: feld, name: spellName, karte: true });
-    await engine.meldeGussAlsAktion(pi, heroIdx, spellName, feld !== pi ? { heroOwner: feld } : {});
+    await engine.meldeGussAlsAktion(pi, heroIdx, spellName, { ...(feld !== pi ? { heroOwner: feld } : {}), ladung: _ladung });
 
     engine.log('skeleton_priest_cast', { player: ps.username, spell: spellName });
     engine.sync();
