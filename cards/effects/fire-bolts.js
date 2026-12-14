@@ -20,7 +20,10 @@
 //  (no prompt — it MUST be enhanced to play there).
 //
 //  When played in Action Phase or via an immediate
-//  action (Coffee), the player is prompted to choose.
+//  action (Coffee), the player is prompted to choose —
+//  also as the FIRST Action of the Action Phase
+//  (Spielgestalter 14.12.2026): „Yes" keeps the Main
+//  Action unused, „No" pays it.
 //
 //  Both damage instances are type 'destruction_spell'.
 // ═══════════════════════════════════════════
@@ -124,6 +127,9 @@ module.exports = {
 
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
+  // ★ Spielgestalter 14.12.2026: die 200-Rückstoß-Wahl („you may …, and if you do, this counts as an additional Action") ist eine ausdrückliche, freiwillige
+  // Zusatzaktion — sie gilt auch dann, wenn das Spiel sonst die Hauptaktion nähme (`engine.freiwilligeZusatzaktionGewaehlt`, CARD_API „Hauptaktion zuerst").
+  freiwilligeZusatzaktion: true,
   /**
    * Dynamic inherentAction — returns true only in Main Phase
    * when the casting hero meets the DM3 + first-DM-spell condition.
@@ -173,11 +179,11 @@ module.exports = {
           // Main Phase self-providing play → auto-enhanced (no prompt)
           enhanced = true;
           recoilDamage = 200;
-        } else if (engine.spielNimmtHauptaktion?.(pi, 'Fire Bolts')) {
-          // Hauptaktion zuerst (Spielgestalter 14.12.2026): der Guss hat die Hauptaktion genommen — „counts as an additional Action" gibt nichts zurück, also keine Wahl
-          // (der verstärkte Rückstoß wäre nur Schaden ohne Gegenwert).
         } else {
-          // Action Phase or immediate action → prompt the player
+          // Action Phase or immediate action → prompt the player.
+          // ★ Spielgestalter 14.12.2026 („soll die Additional-Version für 200 Recoil anbieten!"): AUCH als erste Aktion der Action Phase, wenn das Spiel sonst die
+          // Hauptaktion nähme. „Hauptaktion zuerst" verhindert nur, dass eine VORGABE die zweite Aktion verschwendet; diese Wahl ist ausdrücklich und freiwillig
+          // (`freiwilligeZusatzaktion` unten): „Ja" → Zusatzaktion, die Hauptaktion bleibt offen; „Nein" → die Hauptaktion zahlt.
           const confirmed = await engine.promptGeneric(pi, {
             type: 'confirm',
             title: 'Fire Bolts — Enhanced Mode',
