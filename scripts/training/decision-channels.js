@@ -297,6 +297,11 @@ function buildDecisionChannels(spiele, opts = {}) {
       // Praevalenzband und Schrumpfung, s. u.). Alle anderen Schluessel
       // behalten das alte Verhalten: ohne signifikante Grundrate keine Regel
       // — dort waere ein Zustands-Tag allein zu anfaellig fuer Rauschen.
+      // Dieselbe Form haben die Fragen „Kosten zahlen → Zusatzaktion"
+      // (`<Karte>#Zusatzaktion`, Tags `za:*`, Fire Bolts: 200 statt 50
+      // Rueckstoss; cards/effects/_zusatzaktion-kosten-shared.js). Die Laufzeit
+      // addiert den gelernten Punktwert (`deckProfile.optInScore`) auf einen
+      // Startwert aus den Tags („der Preis aendert nichts" = fast sicher ja).
       const eigeneTagMenge = new Set();
       for (const r of rs) if (Array.isArray(r.d.g)) for (const t of r.d.g) if (typeof t === 'string') eigeneTagMenge.add(t);
       const nurBedingt = basis === null && eigeneTagMenge.size > 0;

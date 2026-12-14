@@ -31,6 +31,7 @@
 // ─── HELPERS ─────────────────────────────
 
 const { inFlightSpellMultiset } = require('./_log-scan-shared.js');
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');
 
 /**
  * Caster-aware Destruction Magic level on a specific hero. Routes
@@ -195,6 +196,12 @@ module.exports = {
             // 50 recoil + standard action. Gerrymander redirects which
             // one opp takes.
             gerrymanderEligible: true,
+            // CPU-Lernkanal „Kosten zahlen → Zusatzaktion" (Spielgestalter 14.12.2026): Schlüssel `Fire Bolts#Zusatzaktion`,
+            // Lage-Tags `za:*` (macht 200 statt 50 beim Rückstoß-Ziel einen Unterschied? taugt die gesparte Aktion danach?).
+            // Nur für CPU-Spieler; Menschen sehen die Frage unverändert.
+            ...ZusatzaktionKosten.promptFelder(engine, pi, {
+              karte: 'Fire Bolts', art: 'rueckstoss', basis: 50, erhoeht: 200, damageType: 'destruction_spell',
+            }),
           });
 
           if (engine._confirmSaidYes(confirmed)) {
