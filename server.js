@@ -3572,10 +3572,10 @@ app.get('/api/campaign/deck/:slug', authMiddleware, (req, res) => {
 // Die Academy (public/academy/, eingebettet über app-academy.jsx) schickt ihren Spielstand schon verdichtet:
 // Notizen als Kennungen statt Text, Zuneigungs-Protokoll gekürzt (siehe academy/src/game-bridge.js). Hier wird er
 // zusätzlich mit zlib (deflate-raw, base64) gepackt. Typischer Stand nach Tag 1: wenige KB je Account.
-// Eine Zeile je Account: `cur` (laufendes Spiel + Zeitpunkt `cur_at`) und `slots` (Array mit 6 Plätzen, je
+// Eine Zeile je Account: `cur` (laufendes Spiel + Zeitpunkt `cur_at`) und `slots` (Array mit 20 Plätzen, je
 // { at, state } oder null), beide gepackt.
 const ACADEMY_MAX_PACKED = 96 * 1024;   // je Feld; Schutz gegen aufgeblähte Stände
-const ACADEMY_SLOTS = 6;
+const ACADEMY_SLOTS = 20;                 // Speicherplätze je Account (Academy-Menü „Save / Load“)
 const academyPack = (obj) => zlib.deflateRawSync(Buffer.from(JSON.stringify(obj), 'utf8'), { level: 9 }).toString('base64');
 const academyUnpack = (txt) => { try { return txt ? JSON.parse(zlib.inflateRawSync(Buffer.from(txt, 'base64')).toString('utf8')) : null; } catch { return null; } };
 const academyStateOk = (st) => !!st && typeof st === 'object' && !Array.isArray(st) && st.v === 3;
@@ -3644,7 +3644,7 @@ app.delete('/api/academy/state', authMiddleware, async (req, res) => {
   }
 });
 
-// PUT /api/academy/slot { n: 1..6, entry: { at, state } | null } — ein Speicherplatz.
+// PUT /api/academy/slot { n: 1..20, entry: { at, state } | null } — ein Speicherplatz.
 app.put('/api/academy/slot', authMiddleware, async (req, res) => {
   try {
     const n = Math.floor(Number((req.body || {}).n));
@@ -3655,7 +3655,7 @@ app.put('/api/academy/slot', authMiddleware, async (req, res) => {
     const slots = Array.from({ length: ACADEMY_SLOTS }, (_, i) => ((row && academyUnpack(row.slots)) || [])[i] || null);
     slots[n - 1] = entry ? { at: Math.max(0, Math.floor(Number(entry.at) || Date.now())), state: entry.state } : null;
     const packed = academyPack(slots);
-    if (packed.length > ACADEMY_MAX_PACKED * 2) return res.status(413).json({ error: 'Academy save slots too large' });
+    if (packed.length > ACADEMY_MAX_PACKED * 8) return res.status(413).json({ error: 'Academy save slots too large' });
     await db.run(`INSERT INTO academy_progress (user_id, slots, updated_at) VALUES (?, ?, unixepoch())
       ON CONFLICT(user_id) DO UPDATE SET slots = excluded.slots, updated_at = unixepoch()`, [req.user.userId, packed]);
     res.json({ ok: true, bytes: packed.length });
