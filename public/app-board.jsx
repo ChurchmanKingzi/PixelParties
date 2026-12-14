@@ -7395,11 +7395,17 @@ const BuffColumn = window.BuffColumn;
 // Jeder Zähler, der auf einer Karte am Brett liegt, als Pixel-Plakette wie die Terror-Plakette (Symbol, große Zahl, Stufenfarben/Leiste bei
 // Schwelle). `zkey` muss zu `ppFx96Staende` passen: Kreatur `c:<pi>-<held>-<platz>:<feld>`, Held `h:<pi>:<held>:<feld>`, Styx `styx` —
 // darüber findet die Anstieg-/Verbrauch-Animation die Plakette. Die Hover-Texte sind die der früheren Abzeichen.
-function ppZaehlerTip(text) {
-  return { onEnter: (e) => showGameTooltip(e, text), onLeave: hideGameTooltip };
+// Spielgestalter 14.12.2026: „sie blockieren den On-Hover-Tooltip der darunterliegenden Karte" — wie die Status-Abzeichen (`ppStatusHover`,
+// app-shared.jsx) zeigt der Hover über einer Plakette BEIDE Tooltips: den eigenen Zählertext und den großen Karten-Tooltip.
+function ppZaehlerTip(text, kartenName) {
+  const kartenTip = (kartenName && window.ppStatusHover) ? window.ppStatusHover(kartenName) : null;
+  return {
+    onEnter: (e) => { showGameTooltip(e, text); kartenTip?.showBoardTip(); },
+    onLeave: () => { hideGameTooltip(); kartenTip?.hideBoardTip(); },
+  };
 }
 /** Zähler einer Kreatur / eines Equips im Support-Platz — eine Reihe unten auf der Karte (über der HP-Zeile). */
-function PpZaehlerKreatur({ cc, cKey }) {
+function PpZaehlerKreatur({ cc, cKey, name }) {
   const P = window.PpFx96Plakette;
   if (!cc || !P) return null;
   const liste = [];
@@ -7416,7 +7422,7 @@ function PpZaehlerKreatur({ cc, cKey }) {
   if (cc.luck > 0) neu('luck', 'klee', cc.luck, 'Luck Counter (Lucky Puppet Laki): when this target is chosen by an opponent\'s card or effect, Laki may remove all Luck Counters to redirect it.');
   if (cc.preserve > 0) neu('preserve', 'schloss', cc.preserve, 'Preserve Counter (Preserving Puppet Vinny): when an opponent\'s card or effect would affect this Creature, Vinny may remove all Preserve Counters to negate its effects on the preserved Creatures.');
   // `anzahl`: die Plaketten teilen sich die Kartenbreite (nebeneinander statt nach oben unter die Figur)
-  return liste.length ? <div className="pp-zaehler-reihe">{liste.map(z => <P key={z.feld} art={z.art} count={z.n} zkey={z.zkey} anzahl={liste.length} {...ppZaehlerTip(z.text)} />)}</div> : null;
+  return liste.length ? <div className="pp-zaehler-reihe">{liste.map(z => <P key={z.feld} art={z.art} count={z.n} zkey={z.zkey} anzahl={liste.length} {...ppZaehlerTip(z.text, name)} />)}</div> : null;
 }
 /** Zähler eines Helden — Kinder der Reihe `.badge-zaehler-unten` (Als Vorgabe 4.12.: unten zwischen Figur und HP/ATK). */
 function PpZaehlerHeld({ hero, pi, i, styx }) {
@@ -7438,7 +7444,7 @@ function PpZaehlerHeld({ hero, pi, i, styx }) {
   if (h._changeCounters > 0) neu('_changeCounters', 'stern', h._changeCounters, `Change Counters: ${h._changeCounters}. Cosmic Depths counters used by Argos and the Cosmic Depths archetype.`);
   if (h._luckCounter > 0) neu('_luckCounter', 'klee', h._luckCounter, 'Luck Counter (Lucky Puppet Laki): when this target is chosen by an opponent\'s card or effect, Laki may remove all Luck Counters to redirect it to another target you control.');
   if (styx) neu('styx', 'geist', styx.count || 0, `Heroes revived this game: ${styx.count || 0}`);
-  return liste.length ? <>{liste.map(z => <P key={z.feld} art={z.art} count={z.n} zkey={z.zkey} anzahl={liste.length} {...ppZaehlerTip(z.text)} />)}</> : null;
+  return liste.length ? <>{liste.map(z => <P key={z.feld} art={z.art} count={z.n} zkey={z.zkey} anzahl={liste.length} {...ppZaehlerTip(z.text, h.name)} />)}</> : null;
 }
 /** Doom Clock in der Area-Zone: Doom Counter / 20 (wer den 20. legt, verliert) — unten mittig, Klicks gehen an die Karte. */
 function PpZaehlerDoom({ n }) {
@@ -59577,8 +59583,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                               showGameTooltip(e, `Terror: ${wer} activated ${n} of ${T} differently named cards or effects this turn.`
                                 + (rest === 1 ? ' The next new one ends the turn!' : rest > 1 ? ` ${rest} more and the turn ends.` : '')
                                 + (namen.length ? `\nCounted: ${namen.join(', ')}` : ''));
+                              window.ppStatusHover?.('Terror').showBoardTip();   // Karten-Tooltip bleibt dazu offen (wie die Status-Abzeichen)
                             }}
-                            onLeave={hideGameTooltip} />
+                            onLeave={() => { hideGameTooltip(); window.ppStatusHover?.('Terror').hideBoardTip(); }} />
                         )}
                         {isAbilityHandLockBlocked && <div className="hand-lock-indicator" style={{ fontSize: 32 }}>⦸</div>}
                       </>
@@ -60494,7 +60501,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                           >{ladung.remaining}</div>
                         ) : null}
                         {/* Zähler-Plaketten (app-fx-96.jsx): Luck/Preserve (Puppets), Balance (Charm of Balance) … — eine Reihe unten auf der Karte */}
-                        {cc ? <PpZaehlerKreatur cc={cc} cKey={`${pi}-${i}-${z}`} /> : null}
+                        {cc ? <PpZaehlerKreatur cc={cc} cKey={`${pi}-${i}-${z}`} name={cards[cards.length - 1]} /> : null}
                         {cc ? <BuffColumn buffs={cc.buffs} statuses={cc} cardName={cards[cards.length-1]} /> : null}
                         {/* Regeneration (Spell-Anhängsel): Stufe, als die sie läuft (60/120/180 HP je Zug) */}
                         {cards[cards.length - 1] === 'Regeneration' && cc?.regenerationLevel > 0 ? (
@@ -60778,7 +60785,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     })()}
                     {/* ★ Zähler-Plaketten (app-fx-96.jsx, wie die Terror-Plakette): Head/Demon/Skull/Bomb/Pythia/Change/Balance/Bunny-Bomb/Applause/Luck/Preserve
                         — eine Reihe unten auf der Karte über der HP-Zeile; Anstieg/Verbrauch animiert `ppFx96Melden` aus dem Zustandsvergleich. */}
-                    {cc ? <PpZaehlerKreatur cc={cc} cKey={`${pi}-${i}-${z}`} /> : null}
+                    {cc ? <PpZaehlerKreatur cc={cc} cKey={`${pi}-${i}-${z}`} name={cards[cards.length - 1]} /> : null}
                     {/* Resilient Monkees Schutzschild (v347). Der Zaehler
                         traegt seine Verfallsrunde; `gs.turn` steht im
                         Zustand, also kann der Client selbst entscheiden,

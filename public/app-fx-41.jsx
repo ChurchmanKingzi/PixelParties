@@ -587,10 +587,11 @@ function PpFx41RegenInnen() {
       gw = nw; gh = nh; cv.width = nw; cv.height = nh; cv.style.width = nw * S + 'px'; cv.style.height = nh * S + 'px';
       ctx.imageSmoothingEnabled = false;
       hv.width = nw; hv.height = nh; hv.style.width = nw * S + 'px'; hv.style.height = nh * S + 'px';
-      // Schleier: feiner Bayer-Dither in #1a1a2e, 18 % oben → 30 % unten (vorher `linear-gradient(180deg, rgba(26,26,46,.18), rgba(26,26,46,.30))`)
+      // Schleier: feiner Bayer-Dither in #1a1a2e, 8 % oben → 14 % unten (Spielgestalter 14.12.2026: „das Abdunkeln subtil, um den Spielfluss
+      // nicht zu stören" — vorher 18 → 30 %, davor `linear-gradient(180deg, rgba(26,26,46,.18), rgba(26,26,46,.30))`)
       const hc = hv.getContext('2d'), im = hc.createImageData(nw, nh), c = F.himmel;
       for (let j = 0; j < nh; j++) {
-        const a = 0.18 + 0.12 * (j + 0.5) / nh;
+        const a = 0.08 + 0.06 * (j + 0.5) / nh;
         for (let i = 0; i < nw; i++) if (a > ppBayer(i, j)) { const k = (j * nw + i) * 4; im.data[k] = c[0]; im.data[k + 1] = c[1]; im.data[k + 2] = c[2]; im.data[k + 3] = 255; }
       }
       hc.putImageData(im, 0, 0);
@@ -660,8 +661,8 @@ function PpFx41RegenInnen() {
     const leuchten = () => {
       if (tot) return;
       blitz = { t0: performance.now() };
-      // fernes Donnergrollen, leise und kurz nach dem Licht
-      if (window.playSFX) window.playSFX('weather_thunder', { rate: 0.7, volume: 0.12, delay: 180, dedupe: 400, category: 'effect' });
+      // fernes Donnergrollen, sehr leise und kurz nach dem Licht (Spielgestalter 14.12.2026: „sehr leise", darf den Spielfluss nicht stören)
+      if (window.playSFX) window.playSFX('weather_thunder', { rate: 0.7, volume: 0.04, delay: 180, dedupe: 400, category: 'effect' });
       timer = setTimeout(leuchten, 3500 + Math.random() * 4500);
     };
     let ro = null, io = null;
