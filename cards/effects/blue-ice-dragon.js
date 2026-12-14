@@ -1,4 +1,5 @@
 const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 // ═══════════════════════════════════════════
 //  CARD EFFECT: "Blue-Ice Dragon"
 //  Creature (Destruction Magic + Summoning Magic, Lv3, Normal) —
@@ -213,6 +214,8 @@ async function zahleOpfer(ctx, allFullDrop, req = null) {
 }
 
 module.exports = {
+  // ★ Spielgestalter 14.12.2026: die Wahl „Additional Action / Use your Action" bleibt auch als erste Aktion der Action Phase.
+  freiwilligeZusatzaktion: true,
   // Vertrag fuer Effekte, die eine Creature mit Opferkosten in einen BELEGTEN Platz beschwoeren (Pinta): die
   // Kostenbeschreibung, wie `resolveSacrificeCost` sie versteht. Mit `requiredInstIds` fragt der Effekt per
   // `engine.canSatisfySacrifice`, ob die Creature in einer bestimmten Zone als Opfer taugt.
@@ -307,8 +310,10 @@ module.exports = {
     // (Spielgestalter 14.12.2026; ersetzt Als Ruling 10.10., nach dem Pinta/Kasperov-Beschwörungen Haste bekamen.)
     const durchEffekt = !!ctx._alsZusatzaktion || ctx._isNormalSummon !== true;
     let freeSummon = durchEffekt || !!ctx.isInherentAction;
-    // Hauptaktion zuerst (Spielgestalter 14.12.2026): nimmt dieses Spiel die Hauptaktion (`engine.spielNimmtHauptaktion`), gibt es keine Wahl — Special würde nur Kosten zahlen.
-    if (!freeSummon && !engine.spielNimmtHauptaktion?.(pi, CARD_NAME)) {
+    // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): auch als erste Aktion der
+    // Action Phase („Hauptaktion zuerst") — „Additional Action" spart die Hauptaktion (`freiwilligeZusatzaktion`). Bezahlt dort eine Gewährung/Bonusaktion
+    // oder sperrt Duigno Zusatzaktionen, gibt es keine Wahl (`ZusatzaktionKosten.angebotGilt`); außerhalb der Action Phase wie bisher.
+    if (!freeSummon && ZusatzaktionKosten.angebotGilt(engine, pi, heroIdx, CARD_NAME)) {
       const choice = await engine.promptGeneric(pi, {
         type: 'confirm',
         title: CARD_NAME,
@@ -318,6 +323,8 @@ module.exports = {
         cancelLabel: '⚔️ Use your Action (may use its effect this turn)',
         cancellable: true,
         gerrymanderEligible: true,
+        // CPU-Lernkanal: der Preis ist Tempo (kein Effekt im Beschwörungszug).
+        ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'nachteil', was: 'tempo' }),
       });
       // `cancelled` heißt hier "zweite Beschriftung gewählt", nicht
       // "abgebrochen" — der Abbruchweg ist bereits durch die Opferwahl

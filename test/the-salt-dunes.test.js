@@ -132,6 +132,7 @@ test('Animation: play_salt_dunes_storm mit Trefferliste und Geschonten, Schaden 
 test('Ausspielen ohne Area, Kosten bezahlt: 50 Schaden an ALLEN eigenen Zielen (auch frisch beschworenen), nicht am Gegner; Area liegt danach', async () => {
   const t = neu({ area0: false });
   t.gs.areaZones = [[], []];
+  t.gs._spellWasInherent = true;   // als Zusatzaktion klassifiziert (server.js), nicht über die Hauptaktion
   const inst = t.e._trackCard(CARD, 0, 'hand', -1, -1);
   const c0 = t.e.creatureCurrentHp(t.neuC);
   const ctx = t.e._createContext(inst, { cardZone: 'hand', playedCard: inst, cardOwner: 0, cardHeroIdx: 0 });
@@ -146,6 +147,7 @@ test('Ausspielen ohne Area, Kosten bezahlt: 50 Schaden an ALLEN eigenen Zielen (
 test('Ausspielen: die Karte erscheint in der Area-Zone, sobald der Salzsturm angekommen ist — VOR dem Schaden', async () => {
   const t = neu({ area0: false });
   t.gs.areaZones = [[], []];
+  t.gs._spellWasInherent = true;   // als Zusatzaktion klassifiziert (server.js), nicht über die Hauptaktion
   const inst = t.e._trackCard(CARD, 0, 'hand', -1, -1);
   const reihenfolge = [];
   const origPlace = t.e.placeArea.bind(t.e);
@@ -171,12 +173,46 @@ test('Ausspielen ohne Area, Kosten abgelehnt, keine freie Aktion: Spielen wird a
 test('Ausspielen ohne Area, Kosten abgelehnt, Action Phase: normale Aktion zahlt (kein Schaden)', async () => {
   const t = neu({ area0: false });
   t.gs.areaZones = [[], []];
+  t.gs._spellWasInherent = true;   // als Zusatzaktion klassifiziert (server.js), nicht über die Hauptaktion
   t.e.promptGeneric = async () => false;
   const inst = t.e._trackCard(CARD, 0, 'hand', -1, -1);
   await S.hooks.onPlay(t.e._createContext(inst, { cardZone: 'hand', playedCard: inst, cardOwner: 0, cardHeroIdx: 0 }));
   assert.equal(t.gs._spellForcesActionConsume, true);
   assert.equal(t.gs.players[0].heroes[0].hp, 600);
   assert.ok(t.gs.areaZones[0].includes(CARD));
+});
+
+// ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion der Action Phase
+// zahlt die Hauptaktion („Hauptaktion zuerst") — die Frage bleibt: „Ja" = 50 Schaden und Zusatzaktion (Hauptaktion frei), „Nein" = Hauptaktion ohne Schaden.
+for (const ja of [true, false]) {
+  test(`Ausspielen als erste Aktion (Hauptaktion zahlt), „${ja ? 'Ja' : 'Nein'}"`, async () => {
+    const t = neu({ area0: false });
+    t.gs.areaZones = [[], []];
+    t.e.spielBezahlungSetzen(0, CARD, 'haupt');
+    const fragen = [];
+    t.e.promptGeneric = async (pi, p) => { fragen.push(p); return ja ? { confirmed: true } : null; };
+    const inst = t.e._trackCard(CARD, 0, 'hand', -1, -1);
+    await S.hooks.onPlay(t.e._createContext(inst, { cardZone: 'hand', playedCard: inst, cardOwner: 0, cardHeroIdx: 0 }));
+    assert.equal(fragen.length, 1);
+    assert.equal(t.gs.players[0].heroes[0].hp, ja ? 550 : 600);
+    assert.equal(t.gs._spellFreeAction === true, ja, 'Zusatzaktion nur bei „Ja"');
+    assert.notEqual(t.gs._spellForcesActionConsume, true);
+    assert.ok(t.gs.areaZones[0].includes(CARD));
+  });
+}
+
+test('Ausspielen als erste Aktion unter Duigno: keine Frage, kein Schaden', async () => {
+  const t = neu({ area0: false });
+  t.gs.areaZones = [[], []];
+  t.e.spielBezahlungSetzen(0, CARD, 'haupt');
+  t.gs.players[0]._additionalActionsLockedTurn = t.gs.turn;
+  let fragen = 0;
+  t.e.promptGeneric = async () => { fragen++; return { confirmed: true }; };
+  const inst = t.e._trackCard(CARD, 0, 'hand', -1, -1);
+  await S.hooks.onPlay(t.e._createContext(inst, { cardZone: 'hand', playedCard: inst, cardOwner: 0, cardHeroIdx: 0 }));
+  assert.equal(fragen, 0);
+  assert.equal(t.gs.players[0].heroes[0].hp, 600);
+  assert.notEqual(t.gs._spellFreeAction, true);
 });
 
 test('CPU: wirft nur ab, wenn ein eigenes Ziel sonst sterben würde; wählt zuerst bedrohte eigene Ziele', () => {

@@ -31,7 +31,7 @@ Leicht, trocken; die Angst vor dem Aufruf ist komisch, nicht ernst.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~301 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `wake_4` — 46d-wake.js:101 · ~301 Wörter
+- `wake_4` — 46d-wake.js:102 · ~301 Wörter
 
 **Auslöser:**
 - aufgerufen von `wake_up` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)

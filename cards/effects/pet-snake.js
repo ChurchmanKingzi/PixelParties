@@ -68,7 +68,15 @@ function zahlbareHelden(gs, pi, engine, inst = null) {
   return liste;
 }
 
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
+
+/** Bezahlungsquellen der Action Phase, bei denen die Heilung NICHT anfällt, außer der Spieler wählt sie (Zusatzaktion). */
+const OHNE_KOSTEN_QUELLEN = new Set(['haupt', 'bonus', 'gewaehrung']);
+
 module.exports = {
+  // ★ Spielgestalter 14.12.2026: das Heil-Angebot bleibt auch als erste Aktion der Action Phase (`beforeSummon`).
+  freiwilligeZusatzaktion: true,
+
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   // Im normalen Weg bleibt es bei den Broadcasts im Effekt selbst.
@@ -98,6 +106,43 @@ module.exports = {
     if (eigene.length) return [eigene[0].id];
     const fremde = validTargets.slice().sort((a, b) => stapel(a) - stapel(b));
     return [fremde[0].id];
+  },
+
+  /**
+   * ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion
+   * der Action Phase nimmt die Beschwörung die Hauptaktion („Hauptaktion zuerst", `ctx.isInherentAction` falsch) — früher heilte `onPlay`
+   * dann trotzdem und die Heilung bezahlte nichts. Jetzt fragt Pet Snake dort: „Ja" = Gift heilen, die Hauptaktion bleibt frei
+   * (`freiwilligeZusatzaktion`); „Nein" = normale Beschwörung ohne Heilung. Bezahlt in der Action Phase eine Gewährung/Bonusaktion oder
+   * sperrt Duigno Zusatzaktionen, entfällt die Heilung ohne Frage (Marke `_petSnakeOhneKosten`, von `onPlay` gelesen). Außerhalb der Action
+   * Phase bleibt alles wie bisher.
+   */
+  async beforeSummon(ctx) {
+    const engine = ctx._engine;
+    const gs = engine.gs;
+    const pi = ctx.cardOwner;
+    const ps = gs.players[pi];
+    if (ps) delete ps._petSnakeOhneKosten;
+    if (!ps || ctx.isInherentAction || ctx._isNormalSummon !== true || gs.currentPhase !== 3) return true;
+    const b = engine.spielBezahlung?.(pi, 'Pet Snake');
+    if (!b || !OHNE_KOSTEN_QUELLEN.has(b.quelle)) return true;
+    if (gs.hoptUsed?.[`pet-snake-alt:${pi}`] === gs.turn) return true;
+    const ziele = zahlbareHelden(gs, pi, engine);
+    if (ziele.length === 0) return true;
+    if (ZusatzaktionKosten.hauptaktionsFall(engine, pi, ctx.cardHeroIdx, 'Pet Snake')) {
+      const ja = await ZusatzaktionKosten.anbieten(engine, pi, ctx.cardHeroIdx, {
+        karte: 'Pet Snake',
+        message: 'Heal a Poisoned Hero from its Poison to summon Pet Snake as an additional Action? Otherwise it uses this Hero\'s Action.',
+        confirmLabel: '🐍 Cure Poison (additional Action)',
+        // CPU-Lernkanal: einen eigenen Helden zu heilen nützt, nur gegnerische sind ein Preis.
+        kosten: { art: 'status', wirkung: 'heilen', eigen: ziele.some(t => t.owner === pi) },
+      });
+      if (ja) {
+        gs._summonModeUpgradedToInherent = pi;   // server.js gibt die Hauptaktion zurück; `onPlay` heilt wie gewohnt
+        return true;
+      }
+    }
+    ps._petSnakeOhneKosten = gs.turn;
+    return true;
   },
 
   // [B] On-board active effect.
@@ -183,6 +228,8 @@ module.exports = {
       // additional Action"): per Effekt beschworen/platziert (Barker, Tamed Hell Fox, Living Illusion …)
       // kostet nichts und stempelt den Alt-Beschwoerungs-Zaehler nicht.
       if (!ctx._isNormalSummon) return;
+      // Action Phase: die Hauptaktion/eine Gewährung hat bezahlt und „Zusatzaktion" wurde nicht gewählt (`beforeSummon`) — keine Heilung.
+      if (ps._petSnakeOhneKosten === gs.turn) { delete ps._petSnakeOhneKosten; return; }
 
       // Only fire the alt path on the fresh cast from hand. Skip if:
       //   • HOPT already claimed this turn.

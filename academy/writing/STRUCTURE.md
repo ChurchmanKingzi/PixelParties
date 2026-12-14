@@ -292,7 +292,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Morgen**
 
-- 07:00 [Fionas Einladung zu Truth or Dare](scenes/a1/d03/tod_invite.md) `side` `branch` — Fiona verteilt unter dem schwarzen Schirm schwarz geränderte Einladungen auf der Bungalow-Reihe und bringt Rowan seine an die Stufen von Bungalow 7, wo Baylee einen Stuhl repariert. Branden will auch eine und wird freundlich, aber fest abgewiesen; Baylee übernimmt ihn für den Abend. Rowan sagt zu oder will „nur zusehen“.
+- 07:00 [Fionas Einladung zu Truth or Dare](scenes/a1/d03/tod_invite.md) `side` `branch` — Fiona verteilt unter dem schwarzen Schirm schwarz geränderte Einladungen auf der Bungalow-Reihe, aber nur an ausgesuchte Leute (sie geht an manchen Veranden vorbei) und bringt Rowan seine an die Stufen von Bungalow 7, wo Baylee einen Stuhl repariert. Branden will auch eine (sein Grund: der ganze Tower redet seit gestern Abend davon, Georgie hat gefragt, und er hat am Küchenfenster mitgehört; Fiona: „Word has been out since yesterday evening, which is what comes of consulting three people discreetly“) und wird freundlich, aber fest abgewiesen; Baylee übernimmt ihn für den Abend. Rowan sagt zu oder will „nur zusehen“.
 - 07:00 [Einladung zu Truth or Dare (Auslöser)](scenes/a1/d03/tod_invite_hook.md) `side` `branch` — Technischer Auslöser: Tritt Rowan an Tag 3 zwischen 07:00 und 08:25 vor Bungalow 7 auf die Reihe (oder spricht er nachmittags Baylee, Fiona oder Branden dort an), setzt die Szene den ToD-Tag und spielt `tod_invite`.
 - 07:00 [Aufwachen, Tag 3 (Mittwoch)](scenes/a1/d03/wake_3.md) `frame` `mandatory` — Rowan wacht im Bungalow 7 auf: innerer Gedanke zum ersten richtigen Unterrichtstag, Nathan (längst angezogen, zwei Bleistifte hinter den Ohren) mit Wahl, Baylee in der Tür („Porch chair’s broke“), der Flyer der Club Fair unter der Tür. Dann Mamas Glocke und der Weg in die Küche.
 ### Tag 3–26 (frei im Zeitraum)
@@ -304,7 +304,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Morgen**
 
-- 07:10 [Frühstück, Mittwoch (Rally-Nachlese)](scenes/a1/d03/bf_3.md) `frame` `mandatory` — Der Morgen nach der Rallye: Mama Odalys füttert fast alle Commons, die Rallye-Tafel hängt an der Schranktür, Tomi und Nathan rechnen ab, Freddie schwimmt als Besucherin durch die Hintertür herein, und Rowan wählt Sitzplatz (Lore & History um neun) und Haltung zur Club Fair am Nachmittag. Fionas schwarz geränderte Karten werden nur gezeigt, nicht erklärt.
+- 07:10 [Frühstück, Mittwoch (Rally-Nachlese)](scenes/a1/d03/bf_3.md) `frame` `mandatory` — Der Morgen nach der Rallye: Mama Odalys füttert fast alle Commons, die Rallye-Tafel hängt an der Schranktür, Tomi und Nathan rechnen ab, Freddie kommt als Besucherin direkt vom Schwimmen durch die Vordertür herein, und Rowan wählt Sitzplatz (Lore & History um neun) und Haltung zur Club Fair am Nachmittag. Fionas schwarz geränderte Karten werden nur gezeigt, nicht erklärt; sie gehen nur an von ihr ausgewählte Leute (Nathan fragt und bekommt keine).
 **Bewegung I „Closed“**
 
 - 08:40 [Glocke zur ersten Lore-Stunde](scenes/a1/d03/umb_lore_bell.md) `main` `branch` — Tag 3 (Mittwoch), 08:40: Die Glocke vom Clock Tower ruft zur ersten Stunde Lore & History in der Lecture Hall. Rowan geht hinauf (direkt weiter in `umb_rollcall`) oder schwänzt. Ist er bis 09:00 nicht erreichbar, springt stattdessen `umb_lore_late` ein.
@@ -1298,4 +1298,4 @@ _Stimmung:_ The door opens. The school keeps smiling while a handful of people p
 - [Rahmen des Werktags (Verteiler)](scenes/rahmen/weekday_frame.md) `frame` `branch` — Technischer Rahmen aus 46c-weekday.js: `wake_up` ruft die Aufwachszene des Tages; `wd_bf_n` spielt das Frühstück, `wd_a_n` das Abholen und die erste Stunde, `wd_b_n` Mittag, zweite Stunde und Absetzen. Ab Tag 8 fragt `wd_ask` je Einheit, ob Rowan hingeht (Schwänzen).
 **Nacht**
 
-- [Das Nachtstück (Schlaf, Traum, halbes Aufwachen)](scenes/rahmen/night_rest.md) `frame` `mandatory` — Auf schwarzem Schirm: der Schlaf (je nach Nacht Nathans Schnarchen, die Brandung oder eine Tür), ein Traumsplitter (je Morgen anders, ab Tag 3 festgelegt, sonst drei Ersatzträume), ein halbes Aufwachen gegen vier. Löst die drei „You sleep“-Zeilen der Szene `sleep` ab.
+- [Das Nachtstück (Schlaf, Traum, halbes Aufwachen)](scenes/rahmen/night_rest.md) `frame` `mandatory` — Auf schwarzem Schirm: der Schlaf (je nach Nacht Nathans Schnarchen, die Brandung oder eine Tür), ein Traumsplitter (je Morgen anders, ab Tag 3 festgelegt, sonst drei Ersatzträume), ein halbes Aufwachen („before dawn“; in der Spuknacht entfällt es, dort weckt `haunt_light` um 02:50). Löst die drei „You sleep“-Zeilen der Szene `sleep` ab.

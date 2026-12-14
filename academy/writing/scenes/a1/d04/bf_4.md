@@ -43,7 +43,7 @@ Leise, warm, ein bisschen verkatert; Komik über Regel eins und Daisy. Fionas Ge
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1297 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_4` — 46e-breakfast.js:168 · ~1297 Wörter
+- `bf_4` — 46e-breakfast.js:172 · ~1297 Wörter
 
 **Auslöser:**
 - aufgerufen von `wd_bf_4` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)

@@ -29,6 +29,7 @@ const {
   BOARD, reduceLevelByOfKingsFactory, coveredByBoardOfKings, ofKingsCreatures,
   summonedThisTurn, isOfKingsName, mainActionSlotFree, ofKingsCpuAnswer,
 } = require('./_of-kings-shared');
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 
 const CARD_NAME = BOARD;
 
@@ -48,6 +49,8 @@ function hasTribute(engine, pi) {
 
 module.exports = {
   activeIn: ['hand', 'area'],
+  // ★ Spielgestalter 14.12.2026: das Opfer-Angebot bleibt auch als erste Aktion der Action Phase (`onPlay`).
+  freiwilligeZusatzaktion: true,
 
   reduceCardLevel: reduceLevelByOfKingsFactory(CARD_NAME),
 
@@ -91,20 +94,31 @@ module.exports = {
       if (!ps) { gs._spellCancelled = true; return; }
 
       const wasInherent = gs._spellWasInherent === true;
-      if (wasInherent) {
+      const frageOpfer = async () => !!engine._confirmSaidYes(await engine.promptGeneric(pi, {
+        type: 'confirm', title: CARD_NAME,
+        message: 'Sacrifice an "of Kings" Creature (not summoned this turn) to make playing Board of Kings count as an additional Action? Otherwise it uses this Hero\'s normal Action.',
+        showCard: CARD_NAME,
+        confirmLabel: '♟ Sacrifice → additional Action',
+        cancelLabel: '⚔️ Normal Action',
+        cancellable: true,
+        // Wahl der Aktionsart: kein Gerrymander, gleich grosse Knoepfe (Als Vorgabe 5.10.)
+        gerrymanderEligible: false,
+        equalButtons: true,
+        // CPU-Lernkanal „Kosten zahlen → Zusatzaktion" (Schlüssel `Board of Kings#Zusatzaktion`): Opfer einer „of Kings"-Kreatur.
+        ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'opfer',
+          kandidaten: ofKingsCreatures(engine, pi).filter(i => !summonedThisTurn(engine, i)).map(i => i.id) }),
+      }));
+      // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion
+      // der Action Phase nimmt das Spiel die Hauptaktion („Hauptaktion zuerst", `_spellWasInherent` falsch). Ist ein Opfer möglich, fragt Board of
+      // Kings trotzdem: „Ja" = opfern, die Hauptaktion bleibt frei (`_spellFreeAction`, `freiwilligeZusatzaktion`); „Nein" = Hauptaktion, kein Opfer.
+      // Bezahlt eine Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen: keine Frage.
+      const hauptFall = !wasInherent && hasTribute(engine, pi) && ZusatzaktionKosten.hauptaktionsFall(engine, pi, heroIdx, CARD_NAME);
+      if (wasInherent || hauptFall) {
         let sacrifice = true;
-        if (mainActionSlotFree(engine, pi, heroIdx)) {
-          sacrifice = !!(await engine.promptGeneric(pi, {
-            type: 'confirm', title: CARD_NAME,
-            message: 'Sacrifice an "of Kings" Creature (not summoned this turn) to make playing Board of Kings count as an additional Action? Otherwise it uses this Hero\'s normal Action.',
-            showCard: CARD_NAME,
-            confirmLabel: '♟ Sacrifice → additional Action',
-            cancelLabel: '⚔️ Normal Action',
-            cancellable: true,
-            // Wahl der Aktionsart: kein Gerrymander, gleich grosse Knoepfe (Als Vorgabe 5.10.)
-            gerrymanderEligible: false,
-            equalButtons: true,
-          }));
+        if (hauptFall) {
+          sacrifice = await frageOpfer();
+        } else if (mainActionSlotFree(engine, pi, heroIdx)) {
+          sacrifice = await frageOpfer();
           if (!sacrifice) gs._spellForcesActionConsume = true;
         }
         if (sacrifice) {
@@ -116,6 +130,7 @@ module.exports = {
             return;
           }
           engine.log('board_of_kings_free', { player: ps.username });
+          if (hauptFall) gs._spellFreeAction = true;   // server.js: Zusatzaktion, die Hauptaktion bleibt frei
         }
       }
 
