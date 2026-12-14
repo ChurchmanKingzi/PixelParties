@@ -15,6 +15,10 @@
   function talkScene(id, s, lid) {
     const pick = (e) => (lid && SC['talk_' + id + '_' + e + '@' + lid]) ? 'talk_' + id + '_' + e + '@' + lid : (SC['talk_' + id + '_' + e] ? 'talk_' + id + '_' + e : null);
     let e = epoch(s); if (e === 'arrival') return null;
+    // Spielgestalter 14.12.2026: „Spreche ich Marit vor dem Unterricht nochmal an, bekomme ich Post-Unterricht-Dialoge um 8 Uhr morgens.“
+    // Die Stufe „classes“ erzählt vom Unterricht (die Kurse dieses Tages sind gelaufen). An einem Werktag, an dem Unterricht 1 noch
+    // nicht gespielt ist (Frühstück, freie Stunde), gilt noch die Stufe davor: Tag 3 „day2“, Tag 5 „club_fair“ (Tag 4 ist ohnehin „club_fair“/„tod“).
+    if (e === 'classes' && STORY.weekday && STORY.weekday.plan && STORY.weekday.plan(s) && !(s.flags || {})['wd' + s.day + '_c1']) e = s.day === 5 ? 'club_fair' : 'day2';
     let k = pick(e); if (k) return k;
     if (e === 'tod') e = STORY.baseEpoch(s);                           // ohne eigene tod-Szene: die Stufe dieses Tages
     if (e === 'arrival') return null;

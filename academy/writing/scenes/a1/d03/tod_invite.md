@@ -14,7 +14,7 @@ status: ok
 # Fionas Einladung zu Truth or Dare
 
 ## Kurzfassung
-Fiona verteilt unter dem schwarzen Schirm schwarz geränderte Einladungen auf der Bungalow-Reihe und bringt Rowan seine an die Stufen von Bungalow 7, wo Baylee einen Stuhl repariert. Branden will auch eine und wird freundlich, aber fest abgewiesen; Baylee übernimmt ihn für den Abend. Rowan sagt zu oder will „nur zusehen“.
+Fiona verteilt unter dem schwarzen Schirm schwarz geränderte Einladungen auf der Bungalow-Reihe, aber nur an ausgesuchte Leute (sie geht an manchen Veranden vorbei) und bringt Rowan seine an die Stufen von Bungalow 7, wo Baylee einen Stuhl repariert. Branden will auch eine (sein Grund: der ganze Tower redet seit gestern Abend davon, Georgie hat gefragt, und er hat am Küchenfenster mitgehört; Fiona: „Word has been out since yesterday evening, which is what comes of consulting three people discreetly“) und wird freundlich, aber fest abgewiesen; Baylee übernimmt ihn für den Abend. Rowan sagt zu oder will „nur zusehen“.
 
 ## Festgelegt
 - Termin: Tag 3 (`vars.tod_day` = 3, gesetzt von `tod_invite_hook`), morgens 07:00–08:25 vor Bungalow 7 (Ereignis `pp_tod_invite` und Figuren Fiona/Branden/Baylee), sonst nachmittags 16:45–18:00 nur über die Figuren (vorher ist Fiona bei `sf_shadow` auf dem Quad). Morgen- und Nachmittagstext unterscheiden sich nur im Eingangsbild („Early morning“ / „Late afternoon“) und in Baylees Schlusszeilen („One hand. Then breakfast. Then lectures.“ nur morgens). Wer beide Fenster verpasst, bekommt die Ersatzszene `tod_invite_found`.
@@ -36,8 +36,8 @@ Gotisch-förmlich und trocken komisch: Fiona setzt jede Silbe wie eine Kerze, Br
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~978 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tod_invite` — 42-truth-or-dare.js:171 · ~978 Wörter
+**Code-Szenen** (1, zusammen ~1106 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `tod_invite` — 42-truth-or-dare.js:171 · ~1106 Wörter
 
 **Auslöser:**
 - aufgerufen von `tod_invite_hook` in `tod_invite_hook` (Tag 3, „Einladung zu Truth or Dare (Auslöser)“)
@@ -74,7 +74,7 @@ Gotisch-förmlich und trocken komisch: Fiona setzt jede Silbe wie eine Kerze, Br
 - rowan, fiona, branden bezeugen baylee_2 („He fixes things around the Commons without being asked and gets embar…“)
 - Haltung fiona→baylee +1 (Agreed to mind Branden for her evening)
 
-**Figuren (Anzahl Redezeilen):** fiona (20), branden (9), baylee (5)
+**Figuren (Anzahl Redezeilen):** fiona (21), branden (9), baylee (5)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `tod_invited` → `sleep` (täglich, „Schlafen und Aufwachen“), `tod_invite_hook` (Tag 3, „Einladung zu Truth or Dare (Auslöser)“), `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“), `wake_3` (Tag 3, „Aufwachen, Tag 3 (Mittwoch)“), Logik in 42-truth-or-dare.js, Logik in 45-days.js, +1

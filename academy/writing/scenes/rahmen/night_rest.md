@@ -14,7 +14,7 @@ status: ok
 # Das Nachtstück (Schlaf, Traum, halbes Aufwachen)
 
 ## Kurzfassung
-Auf schwarzem Schirm: der Schlaf (je nach Nacht Nathans Schnarchen, die Brandung oder eine Tür), ein Traumsplitter (je Morgen anders, ab Tag 3 festgelegt, sonst drei Ersatzträume), ein halbes Aufwachen gegen vier. Löst die drei „You sleep“-Zeilen der Szene `sleep` ab.
+Auf schwarzem Schirm: der Schlaf (je nach Nacht Nathans Schnarchen, die Brandung oder eine Tür), ein Traumsplitter (je Morgen anders, ab Tag 3 festgelegt, sonst drei Ersatzträume), ein halbes Aufwachen („before dawn“; in der Spuknacht entfällt es, dort weckt `haunt_light` um 02:50). Löst die drei „You sleep“-Zeilen der Szene `sleep` ab.
 
 ## Festgelegt
 - Die erste Nacht (Tag 1 auf 2) behält ihre Zeile (Glocke, Kettensäge) ohne Traum.

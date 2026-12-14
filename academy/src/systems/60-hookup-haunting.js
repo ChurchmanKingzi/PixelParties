@@ -4,8 +4,11 @@
 // Bibel: plot.ENTITIES.hookup_haunting (start, rules, victims), TIMELINE t_pink_light (Tag 2, Night, commons_room), MYSTERIES
 //   („The light behind the bungalows“). Spielgestalter 8.12.2026: „Sollte nicht in der Nacht von Tag 2 auf 3 die erste
 //   Haunting-Szene spielen? Die kam bei mir nicht.“ — Sie war geplant, aber nie geschrieben; hier ist sie.
-//   Spielgestalter 14.12.2026: DER GEIST IST NIE ZU SEHEN, nur sein Widerschein (rosa Farbe auf Wänden, Sand, Glas, Gras). Er kommt von Heddas
-//   Bungalow 2 aus Westen, zieht im Bogen am Fenster von Bungalow 7 vorbei und verschwindet nach Nordosten (zum Hauptcampus), bevor Rowan am Fenster ist.
+//   Spielgestalter 14.12.2026: DER GEIST IST NIE ZU SEHEN, nur sein Widerschein (rosa Farbe auf Wänden, Sand, Glas, Gras). Er kommt aus
+//   Westen, zieht im Bogen am Fenster von Bungalow 7 vorbei und verschwindet nach Nordosten (zum Hauptcampus), bevor Rowan am Fenster ist.
+//   Spielgestalter 14.12.2026 (Nachtrag): Der Text nennt NUR die Richtung des Lichts, nie Heddas Bungalow oder sonst ein Haus (nichts darf auf Hedda zeigen). Rowan hält das Licht für eine Lampe
+//   (einmal im inneren Monolog gesagt, danach bleibt es „the pink“). Das Kichern ist hell und mühelos, nie atemlos: Der Geist wird nicht müde. Musik: Stück „spectral“ („Tower of Pale Light“: geheimnisvoll,
+//   nicht gefährlich); TODO (Musik): ein eigenes „Mystery beginnt“-Stück wäre besser — bis es das gibt, trägt „spectral" die Szene.
 //
 // SCHNITTSTELLE
 //   STORY.haunting.due(s)   Spielt heute Nacht das rosa Licht? (immer und nur die Nacht von Tag 2 auf 3). sleep (45-days.js) ruft danach die Szene "haunt_light" zwischen
@@ -37,6 +40,7 @@ scene("haunt_light", {
     { flag: "haunt_light_done" },
     { flag: "haunt_light_seen" },
     { run: (s) => { const v = V(s); v.haunt_night = NIGHT(s); s.day = v.sleep_wake || NIGHT(s) + 1; s.minutes = 170; } },
+    { music: "spectral" },   // geheimnisvoll, nicht gefährlich (siehe Kopf: TODO eigenes Stück)
     { fx: "fadein", ms: 600 },
     { text: "You wake all at once, the way you do on a ferry when the engine changes its note. The room is black. The fan has stopped, or you have stopped hearing it." },
     { text: "Across the room Nathan breathes like a slow tide. Baylee, under the window, is a long dark shape that does not move." },
@@ -44,11 +48,12 @@ scene("haunt_light", {
     { sfx: "pull_sparkle" },
     { text: "Light, delighted, a girl's, and moving. It doesn't sound like somebody being funny. It sounds like somebody being pleased." },
     { text: "On the ceiling above your bunk a faint wash of pink slides from the left-hand wall to the right, slow and soft, like the color off a pane of glass that something is passing behind." },
-    { text: "You are at the shutters before you've decided to be. The pink has come round the back of the row from the west, from the direction of bungalow 2, Hedda's, in one long curve. By the time you have the slats open it has already gone by." },
+    { text: "You are at the shutters before you've decided to be. The pink has come round the back of the row out of the west, in one long curve. By the time you have the slats open it has already gone by." },
     { text: "You see it only on things. The sand behind the row, flushed rose. The whitewashed side of the next bungalow, tinted like the inside of a shell. A glint in the rain barrel, and then not." },
     { text: "It slides away over the dunes to the northeast, toward the main campus. Whatever makes it is always a corner ahead: behind a hedge, behind a roof, behind the curve of the dune." },
     { text: "The giggle comes once more, thinner now, and the pink thins with it." },
-    { think: "Five to three, near enough. Who is up at this hour? And who giggles like that, on their own, in the middle of the night?" },
+    { think: "A lamp, that's all it can be. Somebody carrying a lamp with a pink shade round the back of the row, a lantern maybe, and laughing at something." },
+    { think: "Ten to three, near enough. Who is up at this hour? And who giggles like that, on their own, in the middle of the night?" },
     { choice: [
       { text: "Go back to bed.", steps: [
         { text: "You stay a while longer with your forehead against the slats. The last of the color fades off the dune grass. Nothing comes back." },
@@ -70,7 +75,8 @@ scene("haunt_light", {
         { text: "The walk back is the longest part of the night. Bungalow 7's door sticks, and then gives." },
         { text: "From the bunk under the window Baylee says, quite clearly, without waking up: \"Not you, Daisy. Back in the barn.\"" },
         LEARN("baylee_8", "baylee_x_cow_daisy"),
-        { text: "You lie awake for a long time, watching the dark between the slats for any color at all. There isn't any." }
+        { text: "You lie awake for a long time, watching the dark between the slats for any color at all. There isn't any." },
+        { music: "@location" }
       ] },
       { text: "Go after it, fast.", steps: [
         { flag: "haunt_followed" },
@@ -86,10 +92,10 @@ scene("haunt_light", {
         { text: "Up the path past the lamp posts, which are all out. Their glass catches the pink as it goes by and gives it back a moment late, one lamp after another, like something being passed down a line." },
         { bg: "quad" },
         { sfx: "footstep" },
-        { text: "Across the Quad. The fountain is off, and the clock tower is telling a time of its own. The wash of color skims the far side, over the gravel and the dark windows, and away up toward Rare Hall. A giggle bounces back off the buildings, breathless this time." },
+        { text: "Across the Quad. The fountain is off, and the clock tower is telling a time of its own. The wash of color skims the far side, over the gravel and the dark windows, and away up toward Rare Hall. A giggle bounces back off the buildings, as bright as before, with no breath in it at all." },
         { bg: "rare_hall_green" },
         { sfx: "footstep" },
-        { text: "On the Rare Hall green you stop, out of breath, with the grass wet to your ankles." },
+        { text: "On the Rare Hall green you stop, out of breath, with the grass wet to your ankles. The giggling never once ran short of air. That is the part you keep coming back to." },
         { sfx: "pull_sparkle" },
         { text: "The pink runs along the front of the hall, over the dark windows and the pale stone, and is there in the corner of your eye, and is not. Pale, paler. Gone. No door opened. No sound but your own breathing." },
         { think: "She went inside. Or she's flat against a wall somewhere close, holding her breath, waiting for me to go away. Nobody even looked round." },
@@ -101,9 +107,11 @@ scene("haunt_light", {
         { text: "From the bunk under the window Baylee says, quite clearly, without waking up: \"Not you, Daisy. Back in the barn.\"" },
         LEARN("baylee_8", "baylee_x_cow_daisy"),
         { think: "Who was that? And why would anyone be running across the campus at this hour, laughing?" },
-        { text: "You lie awake for a long time, watching the dark between the slats for any color at all. There isn't any." }
+        { text: "You lie awake for a long time, watching the dark between the slats for any color at all. There isn't any." },
+        { music: "@location" }
       ] }
     ] },
+    { music: "@location" },
     { fx: "fadeout", ms: 700 }
   ]
 });
@@ -144,18 +152,17 @@ const AFTER = (s) => !!(s.flags || {}).haunt_light_done && (V(s).haunt_night || 
 STORY.haunting.after = AFTER;
 scene("haunt_ask", {
   steps: [
-    { text: "Hedda's coffee has gone cold. She has been stirring it for some time without noticing, her sleeves are buttoned one button out of true, and for once she is not auditing anybody's toast." },
+    { text: "Hedda is a little quieter than usual this morning, and her coffee has gone cold. Otherwise she is Hedda: she has already audited two people's toast." },
     { when: (s) => !(s.flags || {}).haunt_asked, choice: [
       { text: "Ask the table about last night.", steps: [
         { flag: "haunt_asked" },
         { say: "rowan", text: "\"Did anybody hear a girl giggling out on the row last night? Around three?\"" },
-        { say: "odalys", text: "\"Giggling? At three in the morning, on my island?\" The ladle stops. \"At that hour the only things awake are the owl and the dough.\"" },
+        { say: "odalys", text: "\"Giggling? At three in the morning, on my island?\" The ladle stops. \"At that hour the only things awake are the owl, the dough, and Dmitri.\"" },
         { say: "nathan", text: "\"I didn't hear anything! I was asleep! Was it a good giggle? Was it a case?\"" },
         { say: "trixie", text: "\"Moths click. Bats squeak. I've never heard one giggle.\" She thinks. \"Not on purpose.\"" },
         { say: "inya", text: "\"At three I was asleep. Unlike some people who ask at breakfast.\"" },
-        { say: "hedda", text: "\"I slept very well, thank you.\" She says it to the cup, a beat late, and a shade too evenly. \"Nobody on this row giggles. It isn't in the rules.\"" },
-        { text: "A little color comes up in her ear. She reaches for the toast and puts it down again without taking a bite." },
-        { think: "A girl can go pink for any number of reasons. Nobody here knows what I'm talking about. Or nobody here is saying." }
+        { say: "hedda", text: "\"I slept very well, thank you.\" She says it to her cup. \"Nobody on this row giggles. It isn't in the rules.\"" },
+        { think: "Nobody here knows what I'm talking about. Or nobody here is saying." }
       ] },
       { text: "Say nothing.", steps: [
         { think: "Not at a table full of people with their mouths full. Maybe later, with fewer of them." }

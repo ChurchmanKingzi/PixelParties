@@ -627,9 +627,9 @@ const io = {
   skipped(step){ skipSays(step); },
   show(ids, n){ stageCheck(); for (const id of [].concat(ids)) { const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = Math.max(stayUntil[sp] || -1, hist.length + Math.max(1, n || 2) - 1); addActor(sp); markSeen(sp); } },
   exit(ids){ const sp = [].concat(ids).map(spriteOf); actors = actors.filter(a => !sp.includes(a)); for (const a of sp) { delete stayUntil[a]; convKeep.delete(a); goneNext.delete(a); } renderConv(); },
-  move(){}, face(){}, dim(){}, music(n){ if (MUSIC[n]) { musicOverride = true; setMusic(n); } },
+  move(){}, face(){}, dim(){}, music(n){ if (n === '@location') { musicOverride = false; locationMusic(); } else if (MUSIC[n]) { musicOverride = true; setMusic(n); } },   // "@location": zurück zur Musik des Ortes (Ende einer Szene mit eigenem Stück)
   // fx als Funktion: Zwischenszene auf der Karte, (CUT, S) => Promise (siehe CUT unten)
-  fx: async (name, ms) => { if (typeof name === 'function') { try { await name(CUT, S); } catch (e) { console.error('[Kampagne] fx warf:', e); } return; } const f = $('fade'); if (name === 'fadeout') { blackout = true; f.classList.add('on'); await sleep(Math.min(ms || 400, 900)); $('box').classList.add('overfade'); } else if (name === 'fadein') { blackout = false; $('box').classList.remove('overfade'); f.classList.remove('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'daybreak') { blackout = false; clearStage(); try { await daybreak(); } catch (e) { console.error('[Kampagne] daybreak:', e); $('box').classList.remove('overfade'); f.classList.remove('on'); } } else if (name === 'flash' || name === 'shake') { await sleep(150); } }, revealCards: async () => {},
+  fx: async (name, ms) => { if (typeof name === 'function') { try { await name(CUT, S); } catch (e) { console.error('[Kampagne] fx warf:', e); } return; } const f = $('fade'); if (name === 'fadeout') { blackout = true; f.classList.add('on'); await sleep(Math.min(ms || 400, 900)); $('box').classList.add('overfade'); } else if (name === 'fadein') { blackout = false; $('box').classList.remove('overfade'); f.classList.remove('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'daybreak') { blackout = false; clearStage(); try { await daybreak(); } catch (e) { console.error('[Kampagne] daybreak:', e); $('box').style.visibility = ''; $('box').classList.remove('overfade'); f.classList.remove('on'); } } else if (name === 'flash' || name === 'shake') { await sleep(150); } }, revealCards: async () => {},
   applyReward: async (r) => { mutate(s => { if (r.coins) s.coins = Math.max(0, s.coins + r.coins); for (const f of r.flags || []) s.flags[f] = true; }); },
   duel: (step) => new Promise(res => {
     $('spk').hidden = false; $('spk').textContent = 'DUEL'; $('txt').className = '';
@@ -1170,6 +1170,10 @@ function bgLayer(url, z){ const d = document.createElement('div'); d.style.cssTe
 const loadBg = (f) => new Promise(r => bgPreload(f, r));
 async function daybreak(){
   const stage = $('stage'), conv = $('conv'), fadeEl = $('fade'); if (!stage || !conv) { $('box').classList.remove('overfade'); fadeEl.classList.remove('on'); return; }
+  // Spielgestalter 14.12.2026: „Der Text aus der Nacht steht am Morgen noch da.“ Die Textbox schweigt, solange die Titelkarte und der Morgen
+  // laufen (Text weg, Box unsichtbar); erst am Ende kommt sie leer zurück und die erste Zeile des Morgens füllt sie.
+  const box = $('box'); $('txt').innerHTML = ''; $('spk').hidden = true; $('more').hidden = true; $('choices').innerHTML = ''; box.style.visibility = 'hidden';
+  const showBox = () => { box.style.visibility = ''; box.classList.remove('overfade'); };
   const s = Math.max(2, Math.round(pxScale(Math.max(1, actors.length))));
   const p = bgPainted(curBg), dayUrl = conv.style.backgroundImage;
   const fileUrl = (f) => 'url("assets/bg/' + f + '.png")';
@@ -1198,7 +1202,8 @@ async function daybreak(){
   // 4. Titelkarte rastert weg, die Textbox kommt zurück
   await sleep(250);
   await rasterOut(card, s, 33);
-  $('box').classList.remove('overfade');
+  await sleep(350);   // einen Atemzug Morgen, bevor der Text beginnt
+  showBox();
 }
 const cutActor = (a) => { const id = a.id; cutHide.add(id); loadFig(id); return { id, name: '', sprite: cutSprite(id), at: a.at, face: a.face }; };
 const CUT = {

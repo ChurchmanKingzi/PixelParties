@@ -32,8 +32,8 @@ Kurz und trocken: Fiona als gekränkte Gastgeberin, die trotzdem niemanden ausl�
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~170 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tod_invite_found` — 42-truth-or-dare.js:271 · ~170 Wörter
+**Code-Szenen** (1, zusammen ~171 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `tod_invite_found` — 42-truth-or-dare.js:272 · ~171 Wörter
 
 **Auslöser:**
 - Ereignis `pp_tod_invite_late` → `tod_invite_found`, Tag 3 18:00–21:44

@@ -49,9 +49,9 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~14255 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tod_night` — 42-truth-or-dare.js:292 · ~8494 Wörter
-- `tod_turn` — 42-truth-or-dare.js:1242 · ~5648 Wörter
-- `tod_maisie_fix` — 42-truth-or-dare.js:2305 · ~113 Wörter
+- `tod_night` — 42-truth-or-dare.js:293 · ~8494 Wörter
+- `tod_turn` — 42-truth-or-dare.js:1243 · ~5648 Wörter
+- `tod_maisie_fix` — 42-truth-or-dare.js:2306 · ~113 Wörter
 
 **Auslöser:**
 - aufgerufen von `tod_night_hook` in `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“)
