@@ -1,15 +1,15 @@
 {
   "creature": "Salt Grappler",
   "sheet": "salt-grappler.png",
-  "frameWidth": 57,
-  "frameHeight": 99,
+  "frameWidth": 55,
+  "frameHeight": 97,
   "frames": 64,
   "frameMs": 90,
   "loop": true,
   "layout": "horizontal",
   "padTop": 2,
   "padLeft": 2,
-  "padRight": 3,
+  "padRight": 2,
   "padBottom": 3,
-  "faceX": 28.5
+  "faceX": 27.5
 }

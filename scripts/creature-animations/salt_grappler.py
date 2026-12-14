@@ -21,8 +21,9 @@ Ablauf (64 Frames à 90 ms = 5,8 s; Frame 0 = Original). Jeder Finger bewegt sic
   Zeilen höchstens 1 px Unterschied) — jeder Finger mit eigener Phase und eigener Geschwindigkeit.
 * Krümmen: jeder Finger zieht sich einmal je Loop zu seiner eigenen Zeit etwas an (die Spitze hebt sich 1–2 px: Zeilen direkt unter
   dem Knöchel entfallen) und streckt sich wieder.
-* Die ganze Hand samt Armstück hebt und senkt sich langsam (eine Welle je Loop, bis 3 px) und pendelt dabei leicht seitlich (1 px, als liegende Acht)
-  — schwer und ruhig, passend zur riesigen Kreatur.
+* Wippen auf der Stelle (Squash & Stretch, zweimal je Loop): Fingerspitzen und Mittelhand bleiben am Boden; Unterarm und Handwurzel
+  ducken sich (bis 2 Zeilen weniger), strecken sich hoch (bis 4 Zeilen mehr) und federn zurück. Eingefügt/entfernt wird nur an ruhigen
+  Zeilen (Unterarmschaft y 8/13/18, Handwurzelband y 31), eingefügte Zeilen texturiert (anim_textur).
 Offene Kanten an verschobenen Fingern bekommen schwarze Umrisspixel.
 """
 import math
@@ -32,12 +33,13 @@ from collections import deque
 import numpy as np
 
 import anim_lib as L
+import anim_textur as TX
 
 N, MS = 64, 90
 SLUG, KARTE = 'salt-grappler', 'Salt Grappler'
 spr = L.lade(SLUG)
 sh, sw = spr.shape[:2]
-PL, PR, PT, PB = 4, 4, 5, 6
+PL, PR, PT, PB = 3, 3, 6, 3
 H, W = sh + PT + PB, sw + PL + PR
 SCHWARZ = (0, 0, 0)
 
@@ -151,12 +153,24 @@ def umriss(f):
     return out
 
 
-def hand_versatz(i):
-    """Die ganze Hand samt Armstück hebt und senkt sich langsam (eine Welle je Loop, bis 3 px) und pendelt dabei leicht seitlich (1 px, als liegende Acht)."""
-    p = L.sinus(i, N)
-    dy = -int(round(3.0 * math.sin(p)))
-    dx = int(round(1.2 * math.sin(2 * p)))                 # seitlich doppelt so schnell: sanfte Acht
-    return dx, dy
+# Squash & Stretch von Unterarm und Handwurzel: Zeilen werden NUR oberhalb der Mittelhand eingefügt/entfernt (Fingerspitzen und
+# Mittelhand bleiben am Boden stehen). Eingefügt/entfernt wird an ruhigen Zeilen: Unterarmschaft (gleichförmige Knochenzeilen) und das
+# waagerechte Handwurzelband; die Reihenfolge verteilt den Hub über Arm und Handwurzel.
+STRECK_ZEILEN = [31, 18, 8, 13]                         # Sprite-Zeilen, in dieser Reihenfolge benutzt
+# Wippen auf der Stelle (Periode 32 = zweimal je Loop): ducken (Squash) → hochstrecken (Stretch) → zurückfedern
+WIPPEN = [0, 0, -1, -1, -2, -2, -2, -1, 0, 1, 2, 3, 3, 4, 4, 4, 3, 3, 2, 1, 0, 0, -1, -1, -1, 0, 0, 1, 1, 0, 0, 0]
+
+
+def wippen(i):
+    return WIPPEN[i % len(WIPPEN)]
+
+
+def squash_stretch(f, n):
+    """n > 0: n Zeilen einfügen (Arm/Handwurzel länger, oben wandert hoch); n < 0: |n| Zeilen entfernen (gestaucht)."""
+    zeilen = sorted(STRECK_ZEILEN[:abs(n)], reverse=True)   # von unten nach oben, damit die Zeilennummern oben gültig bleiben
+    for z in zeilen:
+        f = TX.streck_zeile(f, z + PT, 1) if n > 0 else L.streck_zeile(f, z + PT, -1)
+    return f
 
 
 def frame(i):
@@ -167,8 +181,7 @@ def frame(i):
         return f
     for fi in range(len(FINGER)):
         L.einsetzen(f, finger_pose(fi, i), 0, 0)
-    dx, dy = hand_versatz(i)
-    return L.versetze(umriss(f), dx, dy)
+    return squash_stretch(umriss(f), wippen(i))
 
 
 if __name__ == '__main__':
