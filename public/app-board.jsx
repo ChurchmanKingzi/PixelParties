@@ -45479,12 +45479,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
           // Check if this play uses an additional action
           const additionalActions = gameState.additionalActions || [];
-          const matchingAAs = additionalActions.filter(aa => aa.eligibleHandCards.includes(prev.cardName));
+          // Hauptaktion zuerst (Spielgestalter 14.12.2026): steht die Hauptaktion offen, nimmt die Beschwörung sie — ★ außer eine ENGE Gewährung passt (nur bestimmte
+          // Karten/Kartentypen/Helden: Primordium, Lunatic Hawk, Legendary Sword, Cute Crown …, Server-Feld `vorHauptaktion`): die zahlt zuerst. Nur diese stehen dann zur
+          // Wahl; die Liste kommt vom Server schon nach Enge sortiert (die engste zuerst).
+          const matchingAAs = additionalActions.filter(aa => aa.eligibleHandCards.includes(prev.cardName)
+            && (!gameState.hauptaktionZuerst || aa.vorHauptaktion));
           const isMainPhase = currentPhase === 2 || currentPhase === 4;
           const needsAdditional = isMainPhase || matchingAAs.length > 0;
 
-          // Hauptaktion zuerst (Spielgestalter 14.12.2026): steht die Hauptaktion offen, nimmt die Beschwörung sie — kein Geber zur Wahl (der Server ignoriert ihn ohnehin).
-          if (needsAdditional && matchingAAs.length > 0 && !gameState.hauptaktionZuerst) {
+          if (needsAdditional && matchingAAs.length > 0) {
             const allProviders = matchingAAs.flatMap(aa => aa.providers);
             if (allProviders.length > 1) {
               setPendingAdditionalPlay({

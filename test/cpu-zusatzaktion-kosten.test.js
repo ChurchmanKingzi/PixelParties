@@ -48,7 +48,11 @@ async function spiele(e) {
     if (pd.title === 'Fire Bolts — Enhanced Mode') { frage = pd; antwort = a; }
     return a;
   };
+  // Wie doPlaySpell: die normale Hauptaktion zahlt (sonst bietet Fire Bolts den 200er-Weg gar nicht an).
+  const zurueck = e.spielBezahlungSetzen(0, 'Fire Bolts', 'haupt');
+  try {
   await FB.hooks.onPlay({ _engine: e, gameState: e.gs, cardOwner: 0, cardHeroIdx: 0, promptDamageTarget: async () => null });
+  } finally { if (typeof zurueck === 'function') zurueck(); }
   return { frage, ja: e._confirmSaidYes(antwort), entscheid: e._fireBoltsEntscheid };
 }
 
