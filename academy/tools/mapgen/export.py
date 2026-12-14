@@ -49,6 +49,8 @@ import w4_buildings as _w4b; _b5 = {_w4b.CLOCK_TOWER}; names = [n for n in names
 import c5_atlas as _c5, c5_plan; names = [n for n in names if n not in _c5.NAMES] + sorted(n for n in ometa if n in _c5.NAMES)   # round 5, package C (fountain, flags, holo tables, landmarks): numbered last
 _r6 = ('lawn_ab', 'lawn_ba', 'quad_place')                     # round 6 (straight lawn stripes, the Quad's round place): numbered last
 names = [n for n in names if n not in _r6] + [n for n in _r6 if n in ometa]
+import w9_duel as _w9d; _r7 = _w9d.NEW7                           # round 7 (cheeks of the terrace steps, piers of the terrace walls): numbered last
+names = [n for n in names if n not in _r7] + [n for n in _r7 if n in ometa]
 ni = {n: i for i, n in enumerate(names)}
 b64 = lambda rows: base64.b64encode(bytes(v for r in rows for v in r)).decode()
 osort = lambda objs: sorted(objs, key=lambda o: (o[0] == 'lamp_glow', o[2], o[1]))      # pools of light last, as in the first export

@@ -396,8 +396,8 @@ QUAD_GAP = 24                          # the kerb opens for the four ways: so ma
 def quad_place():
     """The round place round the founder's fountain as ONE flat sprite (w4_districts.campus_quad lays it over the ground):
     an ellipse of paving in rings of slabs that follow its outline, and round it a kerb of cut stones one cell wide - a
-    clean curve where the ground's own cells would make steps. The kerb opens the same way at all four ways (QUAD_GAP)
-    and ends there in a head stone."""
+    clean curve where the ground's own cells would make steps. The kerb opens the same way at all four ways (QUAD_GAP);
+    across each opening lies a flush sill of the kerb's stone (round 7)."""
     import w4_districts as W4
     a, b = W4.QUAD_RING[0] * 16, W4.QUAD_RING[1] * 16
     W, H = int(a) * 2 + 2, int(b) * 2 + 2
@@ -417,6 +417,8 @@ def quad_place():
         t = (math.atan2(dy / b, dx / a) + TAU) % TAU
         if ri > 1 and abs(dx) >= QUAD_GAP and abs(dy) >= QUAD_GAP:
             return ('k', int(t / TAU * 72), (ri - 1) / ((ri - 1) + (1 - r) + 1e-9))
+        if ri > 1:                                             # round 7: across each of the four ways a sill - the kerb's stones laid flush
+            return ('t', int(t / TAU * 72), (ri - 1) / ((ri - 1) + (1 - r) + 1e-9))
         k = min(RINGS, int(ri * RINGS))
         n = 6 + 6 * k
         return ('p', k, int((t / TAU + (0.5 / n if k % 2 else 0)) * n) % n)
@@ -427,7 +429,7 @@ def quad_place():
                 continue
             e, s = at(x + 1, y), at(x, y + 1)
             if c[0] == 'k':
-                edge = any(o is None or o[0] != 'k' for o in (e, s, at(x - 1, y), at(x, y - 1)))
+                edge = any(o is None or o[0] == 'p' for o in (e, s, at(x - 1, y), at(x, y - 1)))
                 if edge:
                     col = C('cobble', 0)
                 elif (e is not None and e[0] == 'k' and e[1] != c[1]) or (s is not None and s[0] == 'k' and s[1] != c[1]):
@@ -436,6 +438,15 @@ def quad_place():
                     col = C('cobble', 3)                       # the lit upper edge of a stone
                 else:
                     col = C('cobble', 2)
+            elif c[0] == 't':
+                # the sill: where the rings of the place met the square slabs of the way there was only a change of pattern
+                # along a frayed line. Now a band of the kerb's stone lies across the way, level with the paving (no dark
+                # edge, no lit arris: one walks over it), and closes the round.
+                n4 = (e, s, at(x - 1, y), at(x, y - 1))
+                if any(o is None or o[0] == 'p' for o in n4) or any(o is not None and o[0] == 't' and o[1] != c[1] for o in (e, s)):
+                    col = C('cobble', 2)
+                else:
+                    col = C('cobble', 3) if (c[1] * 5) % 3 else C('plaza', 1)
             else:
                 joint = any(o is not None and o[0] == 'p' and o[1:] != c[1:] for o in (e, s))
                 col = C('plaza', 1) if joint else C('plaza', 3 if (c[1] * 7 + c[2] * 13) % 5 == 0 else 2)

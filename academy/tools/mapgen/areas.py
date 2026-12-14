@@ -572,7 +572,8 @@ def build_area(A0, SM, D, places_pub):
             A['_jetty'] = (jx, y0 - 3)
             if what == 'ferry':
                 fy = min(H - 2, y0 + ln)                     # alongside the jetty, the whole ship in view
-                objs.append(('ferry', (jx - 12) * 16, fy * 16))
+                # her bow lies at the jetty and the gangway's end on its planks (big._gangway; round 7: there was open water between them)
+                objs.append(('ferry', (jx - 1) * 16 + 3 - (SM['ferry'][2] - SM['ferry'][8]), fy * 16))
                 for x in range(jx - 23, jx - 1):
                     for y in range(fy - 9, fy):
                         if inb(x, y):

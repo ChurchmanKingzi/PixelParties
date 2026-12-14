@@ -4,7 +4,7 @@ night) and three palettes (day, dusk, night) for objects and ground. The dusk an
 recoloured colour by colour, so every tile and sprite keeps its exact pixels; lights (lava, flames, lamp heads) keep
 their colour, and window glass turns to lit windows.
 usage: python3 phases.py dist"""
-import sys, os, json, re, subprocess
+import sys, os, json, re, subprocess, math
 import numpy as np
 from PIL import Image
 from pal import RAMP
@@ -33,10 +33,45 @@ SOFT = (set(tuple(c) for c in RAMP['yellow']) | set(tuple(c) for c in RAMP['gold
 LIGHTS = re.compile(r'(lamp|lantern|torch|bonfire|fire|brazier|candle|glow|lighthouse|beacon|lava|rim_crack|spectral|shrine|holo|i_spot|i_lens|sconce|candelabra|stove|kachel|forge|i_tv|i_win_|jukebox|scoreboard|arena)')
 DULL = re.compile(r'(stall|parasol|towel|tent|flag|banner|~ban|clothesline|bed_|beach_ball|swim_ring|deckchair|buoy|flowers|planter|mushroom|bush|tree|hedge|tubs|cart|rug|curtain|umbrella|scarecrow|beehive|honeycart)')
 SPOT = 12
+SPOT_MIN = 4                                              # round 7: ... and of at least so many: one to three yellow pixels on a house front are a flower in a window box or a
+                                                          # speck of texture, not a lamp - at night they stood beside the lit windows as stray yellow dots
+PLASTER = tuple(RAMP['orange'][3])                          # ... and not of this one colour alone: it is the speckle of ocher plaster and brick
+YELLOW = set(tuple(c) for c in RAMP['yellow'])              # (dashes of 4 to 12 pixels all over the town's house fronts); a lamp has a yellow in it
+STALL_GLOW = {'night': (8, 13), 'dusk': (5, 9)}             # the stalls' lanterns: radius of full light, of every other pixel
+LANTERN = set(tuple(c) for c in RAMP['lava'][2:])
 
 
-def shade(c, pal, soft=True):
-    """soft: the yellows keep their light (False: they are paint or cloth here and darken like everything else)."""
+def stall_light(day, out, meta, pal):
+    """The light of a market stall's lantern (f3_c.m_stall) on the stall itself: round the lantern the cloth, the wares and
+    the counter take the dusk's warm tone instead of the night's (at dusk: the day's), in three dithered rings.
+    day: the atlas in the day's colours, out: the recoloured one (changed in place)."""
+    r0, r1 = STALL_GLOW[pal]
+    for n, m in meta.items():
+        if not n.startswith('stall_'):
+            continue
+        x0, y0, w, h = m[0], m[1], m[2], m[3]
+        sub = day[y0:y0 + h, x0:x0 + w]
+        lit = np.zeros(sub.shape[:2], bool)
+        for c in LANTERN:
+            lit |= (sub[:, :, 0] == c[0]) & (sub[:, :, 1] == c[1]) & (sub[:, :, 2] == c[2]) & (sub[:, :, 3] > 0)
+        if not lit.any():
+            continue
+        ys, xs = np.nonzero(lit)
+        cy, cx = ys.mean(), xs.mean()
+        for y in range(max(0, int(cy - r1 - 1)), min(h, int(cy + r1 + 2))):
+            for x in range(max(0, int(cx - r1 - 1)), min(w, int(cx + r1 + 2))):
+                c = tuple(int(v) for v in sub[y, x, :3])
+                if not sub[y, x, 3] or c == SUNSHADE or lit[y, x]:
+                    continue
+                d = math.hypot(x - cx, (y - cy) * 1.3)
+                if d <= r0 or (d <= r1 and (x + y) % 2 == 0):
+                    r, g, b = shade(c, 'dusk', False)       # the evening's tone, warmer still: lamplight, not daylight
+                    out[y0 + y, x0 + x, :3] = (min(255, int(r * 1.04)), int(g * 0.9), int(b * 0.68))
+
+
+def shade(c, pal, soft=True, damp=False):
+    """soft: the yellows keep their light (False: they are paint or cloth here and darken like everything else).
+    damp: an object's colour (the ground sheet's water keeps its night blue)."""
     r, g, b = c
     if pal == 'day':
         return c
@@ -56,7 +91,11 @@ def shade(c, pal, soft=True):
         if 0.3 * r + 0.59 * g + 0.11 * b < 90:
             r, g, b = r * 0.8 + 14, g * 0.8 + 8, b * 0.8 + 18
     else:
-        r, g, b = r * 0.34 + 6, g * 0.42 + 12, b * 0.58 + 30
+        blue = b - (r + min(r, g)) / 2.0 if damp else 0    # round 7: the night tint keeps most of the blue channel, so blue paint and
+        r, g, b = r * 0.34 + 6, g * 0.42 + 12, b * 0.58 + 30   # cloth (awnings, blue roofs, parasols) stayed as loud as by day while
+        if blue > 45:                                      # every other colour sank: a strongly blue or teal colour loses up to 36 % of
+            k = min(1.0, (blue - 45) / 55.0)               # its blue and a little green - still blue, as dark as its neighbours
+            g, b = g * (1 - 0.16 * k), b * (1 - 0.36 * k)
     return (int(max(0, min(255, r))), int(max(0, min(255, g))), int(max(0, min(255, b))))
 
 
@@ -92,7 +131,7 @@ def lights(a, meta):
                             seen[ny, nx] = True
                             st.append((ny, nx))
                             comp.append((ny, nx))
-            if len(comp) <= SPOT:
+            if SPOT_MIN <= len(comp) <= SPOT and any(tuple(int(v) for v in a[y0 + cy, x0 + cx, :3]) in YELLOW for cy, cx in comp):
                 for cy, cx in comp:
                     keep[y0 + cy, x0 + cx] = True
     return keep
@@ -118,13 +157,17 @@ def recolour(im, pal, meta=None, night=False):
     key = (flat[:, 0].astype(np.uint32) << 16) | (flat[:, 1].astype(np.uint32) << 8) | flat[:, 2]
     uniq, inv = np.unique(key, return_inverse=True)
     cols = [(int(k >> 16), int((k >> 8) & 255), int(k & 255)) for k in uniq]
-    lut = np.array([shade(c, pal) for c in cols], dtype=np.uint8)
-    dull = np.array([shade(c, pal, False) for c in cols], dtype=np.uint8)
+    lut = np.array([shade(c, pal, True, meta is not None) for c in cols], dtype=np.uint8)
+    dull = np.array([shade(c, pal, False, meta is not None) for c in cols], dtype=np.uint8)
     out = dull[inv]
     if keep is not None:
         out[keep] = lut[inv][keep]
-    flat[:, :3] = out
-    return Image.fromarray(flat.reshape(a.shape), 'RGBA')
+    res = flat.copy()
+    res[:, :3] = out
+    res = res.reshape(a.shape)
+    if meta is not None:
+        stall_light(a, res, meta, pal)
+    return Image.fromarray(res, 'RGBA')
 
 
 W = json.load(open(os.path.join(out, 'world.json'), encoding='utf-8'))
@@ -147,5 +190,6 @@ for pal in ('day', 'dusk', 'night'):
     recolour(g, pal).save(os.path.join(out, 'ground_%s.png' % pal))
 W['ometaP'] = metas
 W['palOf'] = PAL
+W['sunshade'] = {v: list(shade(SUNSHADE, PAL[p])) for p, v in enumerate(['p0', 'p1', '', 'p3'])}   # colour of the cast shadows' dither per sheet version: sheets.py lifts them off the sprites
 json.dump(W, open(os.path.join(out, 'world.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('world.json', os.path.getsize(os.path.join(out, 'world.json')) // 1024, 'KB')

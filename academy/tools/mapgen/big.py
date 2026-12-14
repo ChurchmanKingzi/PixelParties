@@ -1387,6 +1387,38 @@ def ferry():
         for x in range(236, 244):
             if im.get(x, y)[3]:
                 im.p(x, y, RAMP['blue'][0])               # funnel side
+    return _gangway(im)
+
+
+GANGWAY = 14                                               # pixels the gangway reaches out past the bow (areas.py lays its end on the jetty)
+
+
+def _gangway(ship):
+    """Round 7: the ferry lay with open water between her bow and the jetty and no way aboard. Now the last panel of the
+    bow rail stands open and a gangway runs from the foredeck out over the bow to the jetty: planks on two bearers, a post
+    at either end, a rope between them."""
+    im = Img(ship.w + GANGWAY, ship.h)
+    im.paste(ship, 0, 0)
+    px = im.im.load()
+    for y in range(64, 75):                               # the rail's last panel is taken out
+        for x in range(313, 327):
+            px[x, y] = (0, 0, 0, 0)
+    im.px = px
+    for y in range(66, 75):                               # the rail ends in a post
+        im.p(311, y, OUTLINE); im.p(312, y, RAMP['white'][3]); im.p(313, y, OUTLINE)
+    x0, x1 = 315, im.w - 1
+    for x in range(x0, x1 + 1):
+        im.p(x, 73, OUTLINE if x in (x0, x1) else RAMP['plank'][1] if (x - x0) % 4 == 3 else RAMP['plank'][3])
+        im.p(x, 74, OUTLINE if x in (x0, x1) else RAMP['plank'][1] if (x - x0) % 4 == 3 else RAMP['plank'][2])
+        im.p(x, 75, RAMP['wood'][0] if x > 329 else OUTLINE)
+        if x > 330:
+            im.p(x, 76, OUTLINE)
+    for xp in (x0 + 2, x1 - 2):                           # the posts and the rope
+        for y in range(65, 73):
+            im.p(xp, y, RAMP['wood'][2] if y > 65 else RAMP['wood'][3]); im.p(xp + 1, y, RAMP['wood'][0])
+    n = (x1 - 2) - (x0 + 4)
+    for i in range(n + 1):
+        im.p(x0 + 4 + i, 66 + int(round(2.4 * math.sin(math.pi * i / float(n)))), RAMP['cream'][2] if i % 3 else RAMP['cream'][0])
     return im
 
 

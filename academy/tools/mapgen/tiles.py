@@ -938,6 +938,7 @@ DECO_SPEC += [('lava_e%d' % m, (lambda m=m: lava_edge(m))) for m in range(1, 16)
 import w4_tiles                                                # the pavings of the port's districts: appended, so no older tile moves
 DECO_SPEC += w4_tiles.SPEC
 DECO_SPEC += [('stairs_f%s%s' % (h_, v_), (lambda h_=h_, v_=v_: stairs_flight(h_, v_))) for v_ in 'tmbo' for h_ in 'lmrs'] + [('stfoot', stairs_foot)]   # the flights of the ridges (round 6): numbered last
+DECO_SPEC += w4_tiles.SPEC2                                   # round 7: steps through the retaining walls, wall ends - appended, so no older tile moves
 
 
 def build():
