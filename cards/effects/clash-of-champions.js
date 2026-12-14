@@ -4,13 +4,13 @@
 //  Attack (Fighting Lv2, Normal)
 //
 //  „You can only play this card while both players control at least 1 Hero that is equipped with an Artifact. Both players choose one of their Heroes that is equipped with an
-//   Artifact. If either of their Attack stats is below 40, it becomes 40. Then, the Heroes attack each other, dealing damage equal to their Attack stat, until one or both of them
+//   Artifact. If either of their Attack stats is below 80, it becomes 80. Then, the Heroes attack each other, dealing damage equal to their Attack stat, up to 3 times or until one or both of them
 //   are defeated. Each instance of the two Heroes attacking each other is treated as them performing an Attack against the other, and these Attacks cannot be negated, redirected,
 //   or have their damage reduced or negated. If this results in a draw, you win the game."
 //
 //  ── VORGABE 14.12.2026 ──────────────────────────────────────────────────
 //  Neuer Effekt (vorher: nur mit genau 1 Held je Seite, kein Skript) und Stufe 2. Der Zweikampf läuft über das kartenneutrale Gerüst `_hero-duel-shared.js` (wie Duel), mit drei
-//  Optionen: `wahrerSchaden` (jeder Schlag = unreduzier-/unnegierbarer Schaden), `abbruchOhneFortschritt` (Runden ohne Obergrenze, Schutz gegen Endlosschleifen) und
+//  Optionen: `wahrerSchaden` (jeder Schlag = unreduzier-/unnegierbarer Schaden), `maxRunden: 3` und
 //  `alsHeldenAngriff` (Quellstufe = Fighting-Level des schlagenden Helden, W30a).
 //
 //  ── SPIELBARKEIT ────────────────────────────────────────────────────────
@@ -22,17 +22,16 @@
 //  Beide wählen einen Helden, den sie kontrollieren UND der ein Artifact trägt (auch einen geliehenen: Charme, Love Shot, dauerhaft übernommene). Annahme: wie bei Duel wählt der
 //  GEGNER zuerst, der Spieler danach in Kenntnis seiner Wahl (der Text nennt keine Reihenfolge). Hat ein Spieler nur einen Kandidaten, entfällt die Frage. Keine Abbrechbarkeit.
 //
-//  ── „BECOMES 40" ────────────────────────────────────────────────────────
-//  Liegt der ATK-Wert eines Duellanten unter 40, wird er DAUERHAFT auf 40 gesetzt (der Text nennt keine Dauer) — über das Engine-Tor `actionPermAtk` (ATK-Trichter mit
-//  Aura-Abgleich und Anzeige; Kontroll-Schutz wie Golden Apple greift: ein geschützter übernommener Held bleibt unter 40). Ein Held, dessen ATK gesperrt ist (Fluch, Doomed Pirate: „cannot be increased in any way"), bleibt bei 0 und schlägt mit 0.
+//  ── „BECOMES 80" ────────────────────────────────────────────────────────
+//  Liegt der ATK-Wert eines Duellanten unter 80, wird er DAUERHAFT auf 80 gesetzt (der Text nennt keine Dauer) — über das Engine-Tor `actionPermAtk` (ATK-Trichter mit
+//  Aura-Abgleich und Anzeige; Kontroll-Schutz wie Golden Apple greift: ein geschützter übernommener Held bleibt unter 80). Ein Held, dessen ATK gesperrt ist (Fluch, Doomed Pirate: „cannot be increased in any way"), bleibt bei 0 und schlägt mit 0.
 //
 //  ── DER ZWEIKAMPF ───────────────────────────────────────────────────────
-//  Je Runde schlagen BEIDE Helden gleichzeitig mit ihrem AKTUELLEN Angriffswert (aller Schaden wird verteilt, erst danach fallen die Tode), bis einer oder beide besiegt sind.
+//  Je Runde schlagen BEIDE Helden gleichzeitig mit ihrem AKTUELLEN Angriffswert (aller Schaden wird verteilt, erst danach fallen die Tode), höchstens 3 Runden; fällt vorher einer oder beide, endet das Duell sofort.
 //  • „cannot be negated, redirected": die ganze Auflösung läuft in `engine.ohneAlleReaktionen` — keine Hand-Reaktion, keine Surprise, keine Kette, kein Umleiter (Mean Cute Cat,
 //    Prophecy of Tempeste, Johanna …) darf eingreifen; Zielwahl gibt es nicht, es gibt also auch nichts umzulenken.
 //  • „damage cannot be reduced or negated": `actionDealTrueDamage` (Typ 'attack'): Schilde, Senkungen, Anti Magic, Carris & Co. wirken nicht; Erhöhungen einer Attack (Pfeile, Elixir)
-//    und Quellenboni (Doq & Co. über das Angriffsfenster) bleiben. Absolute Sperren (Erstrunden-Schutz, Immunität gegen Schaden überhaupt) lässt die Karte stehen; bleibt in einer
-//    Runde bei beiden Helden die HP gleich, endet das Duell (kein Sieger, kein Unentschieden).
+//    und Quellenboni (Doq & Co. über das Angriffsfenster) bleiben. Absolute Sperren (Erstrunden-Schutz, Immunität gegen Schaden überhaupt) lässt die Karte stehen; die Obergrenze von 3 Runden verhindert Endlosschleifen. Überleben beide die 3 Runden, gibt es keinen Sieger und kein Unentschieden.
 //  • Marke `attackDamageCannotBeReduced` (R5): Hydra Blood Arrow wird dagegen nicht angeboten.
 //
 //  ── „DRAW" ──────────────────────────────────────────────────────────────
@@ -44,16 +43,17 @@
 //  Wie Duel: die Helden rammen einander (`play_hero_clash`), `duel_clash` malt den Pixelart-Aufprall (Klänge dort). Logs `duel_choose`, `duel_round`, `duel_result`.
 //
 //  ── CPU ─────────────────────────────────────────────────────────────────
-//  Kleine Rechnung bis zum Ende (ATK mindestens 40): als Gegner den Helden, bei dem der Spieler das Beste nicht herausholt; als Spieler den Helden mit dem besten Ausgang
+//  Kleine Rechnung über die drei Runden (ATK mindestens 80): als Gegner den Helden, bei dem der Spieler das Beste nicht herausholt; als Spieler den Helden mit dem besten Ausgang
 //  (Unentschieden = Spielgewinn steht ganz oben).
 // ═══════════════════════════════════════════
 
 const { duell } = require('./_hero-duel-shared');
 const { hasCardType } = require('./_hooks');
+const { zweitwurfSchlaege } = require('./_second-target-shared');   // Wächter `check-zweitwurf-schlaege` („up to 3 times"); die Karte hat `fixedTargetCount`, einen Zweitwurf gibt es nie
 
 const CARD_NAME = 'Clash of Champions';
-const ATK_BODEN = 40;
-const MAX_RUNDEN = 200;     // „until one or both of them are defeated": praktisch ohne Obergrenze (Schutz gegen Endlosschleifen: `abbruchOhneFortschritt`)
+const ATK_BODEN = 80;
+const MAX_RUNDEN = 3;       // „up to 3 times or until one or both of them are defeated" (die Obergrenze verhindert Endlosschleifen durch Schadensverhinderung o. Ä.)
 const FEIER_MS = 2500;
 
 /** Trägt der Held (Brettseite `seite`) ein ARTIFACT als Ausrüstung? Ausgerüstete Helden und Anhängsel zählen nicht. */
@@ -83,7 +83,7 @@ function moeglich(engine, pi, oi, opts = {}) {
   return kandidaten(engine, pi).length > 0 && kandidaten(engine, oi).length > 0;
 }
 
-/** Ausgang aus Sicht des SPIELERS (für die CPU): hoch = gut für ihn; Unentschieden = Spielgewinn. ATK mindestens 40. */
+/** Ausgang aus Sicht des SPIELERS (für die CPU): hoch = gut für ihn; Unentschieden = Spielgewinn. ATK mindestens 80. */
 function bewerte(spielerHeld, gegnerHeld) {
   let hp1 = spielerHeld.hp, hp2 = gegnerHeld.hp;
   const a1 = Math.max(ATK_BODEN, spielerHeld.atk || 0), a2 = Math.max(ATK_BODEN, gegnerHeld.atk || 0);
@@ -93,7 +93,8 @@ function bewerte(spielerHeld, gegnerHeld) {
   }
   if (hp1 <= 0 && hp2 <= 0) return 100;                                   // Unentschieden → der Spieler gewinnt das Spiel
   if (hp2 <= 0) return 60 + 10 * (hp1 / Math.max(1, spielerHeld.maxHp || spielerHeld.hp));
-  return -50;
+  if (hp1 <= 0) return -50;
+  return 10 + (a1 - a2) / 20;                                              // beide überleben die drei Runden: kein Ergebnis, der Stärkere ist im Vorteil
 }
 
 /** Heldenwahl eines Spielers über den Zielwahl-Dialog; ein einziger Kandidat wird ohne Frage genommen. */
@@ -117,7 +118,7 @@ async function waehle(engine, chooser, liste, beschreibung, markierung) {
   return liste.find(k => `hero-${k.side}-${k.heroIdx}` === id) || liste[0];
 }
 
-/** „If either of their Attack stats is below 40, it becomes 40": dauerhaft, über den ATK-Trichter; ein gesperrter Wert bleibt. */
+/** „If either of their Attack stats is below 80, it becomes 80": dauerhaft, über den ATK-Trichter; ein gesperrter Wert bleibt. */
 function atkAufBoden(engine, k, pi) {
   const h = k.hero;
   if (!h?.name || (h.hp || 0) <= 0 || engine._isHeroAtkSuppressed(h)) return false;
@@ -174,7 +175,7 @@ module.exports = {
       }
       engine.log('duel_choose', { player: ps.username, hero: wahlA.hero.name, role: 'caster' });
 
-      // ── „If either of their Attack stats is below 40, it becomes 40." ──
+      // ── „If either of their Attack stats is below 80, it becomes 80." ──
       atkAufBoden(engine, wahlA, pi);
       atkAufBoden(engine, wahlB, pi);
       engine.sync();
@@ -188,8 +189,8 @@ module.exports = {
       let ergebnis;
       try {
         ergebnis = await engine.ohneAlleReaktionen(() => duell(engine, {
-          name: CARD_NAME, a, b, maxRunden: MAX_RUNDEN, animation: 'duel_clash',
-          alsHeldenAngriff: true, meldeAttacken: true, wahrerSchaden: true, abbruchOhneFortschritt: true,
+          name: CARD_NAME, a, b, maxRunden: zweitwurfSchlaege(gs, MAX_RUNDEN), animation: 'duel_clash',
+          alsHeldenAngriff: true, meldeAttacken: true, wahrerSchaden: true,
         }));
       } finally {
         gs._deferGameOverCheck = Math.max(0, (gs._deferGameOverCheck || 1) - 1);
@@ -222,7 +223,7 @@ module.exports = {
     },
   },
 
-  /** CPU: Heldenwahl über die Rechnung bis zum Ende (Unentschieden = Spielgewinn des Spielers). */
+  /** CPU: Heldenwahl über die Drei-Runden-Rechnung (Unentschieden = Spielgewinn des Spielers). */
   cpuResponse(engine, kind, promptData) {
     if (kind !== 'effectTarget') return undefined;
     const cfg = promptData?.config;

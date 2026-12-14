@@ -97,7 +97,6 @@ async function duell(engine, cfg) {
       const A = held(engine, a), B = held(engine, b);
       if (!lebt(A) || !lebt(B)) break;
       runden = r;
-      const hpA = A.hp || 0, hpB = B.hp || 0;
 
       // ── 2. Angriffswerte lesen, Angriffsfenster ──
       const quelleA = angriffsQuelle(name, a, engine, cfg.alsHeldenAngriff), quelleB = angriffsQuelle(name, b, engine, cfg.alsHeldenAngriff);
@@ -137,8 +136,6 @@ async function duell(engine, cfg) {
       if (r === 1) await clearArmedArrows(engine, a.controller);
 
       const A2 = held(engine, a), B2 = held(engine, b);
-      // `cfg.abbruchOhneFortschritt` (Clash of Champions, Runden ohne Obergrenze): fällt in einer Runde bei KEINEM der beiden Helden die HP (Immunität, ATK 0 …), käme das Duell nie zu Ende.
-      if (cfg.abbruchOhneFortschritt && (A2?.hp || 0) >= hpA && (B2?.hp || 0) >= hpB) { engine.log('duel_stalemate', { source: name, round: r }); break; }
       engine.log('duel_round', {
         round: r, source: name,
         a: { player: gs.players[a.controller]?.username, hero: A2?.name, damage: atkA, hp: Math.max(0, A2?.hp || 0) },

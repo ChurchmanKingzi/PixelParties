@@ -1,6 +1,6 @@
 'use strict';
-// Clash of Champions (Attack, Fighting Lv2) — Zweikampf zweier Artifact-Träger; ATK mindestens 40; jeder Schlag unreduzier-/unnegierbar, niemand darf reagieren; Unentschieden = Spielgewinn.
-// Echte Engine: Kartendaten, Spielbarkeit, Wahl, Ablauf (Sieg, Unentschieden, Stillstand), Reaktionssperre, wahrer Schaden, CPU-Wahl.
+// Clash of Champions (Attack, Fighting Lv2) — Zweikampf zweier Artifact-Träger; ATK mindestens 80, höchstens 3 Runden; jeder Schlag unreduzier-/unnegierbar, niemand darf reagieren; Unentschieden = Spielgewinn.
+// Echte Engine: Kartendaten, Spielbarkeit, Wahl, Ablauf (Sieg, Unentschieden, Obergrenze 3 Runden), Reaktionssperre, wahrer Schaden, CPU-Wahl.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -55,11 +55,11 @@ const spiele = async (t) => {
 test('Kartendaten: Stufe 2, neuer Text, Atlas, Deutsch und Academy-Kopien gleich', () => {
   const k = karte(CARD);
   assert.equal(k.cardType, 'Attack'); assert.equal(k.level, 2); assert.equal(k.spellSchool1, 'Fighting');
-  const EN = 'You can only play this card while both players control at least 1 Hero that is equipped with an Artifact. Both players choose one of their Heroes that is equipped with an Artifact. If either of their Attack stats is below 40, it becomes 40. Then, the Heroes attack each other, dealing damage equal to their Attack stat, until one or both of them are defeated. Each instance of the two Heroes attacking each other is treated as them performing an Attack against the other, and these Attacks cannot be negated, redirected, or have their damage reduced or negated. If this results in a draw, you win the game.';
+  const EN = 'You can only play this card while both players control at least 1 Hero that is equipped with an Artifact. Both players choose one of their Heroes that is equipped with an Artifact. If either of their Attack stats is below 80, it becomes 80. Then, the Heroes attack each other, dealing damage equal to their Attack stat, up to 3 times or until one or both of them are defeated. Each instance of the two Heroes attacking each other is treated as them performing an Attack against the other, and these Attacks cannot be negated, redirected, or have their damage reduced or negated. If this results in a draw, you win the game.';
   assert.equal(k.effect, EN);
   const de = require('../data/i18n/de-cards.json')[CARD];
   assert.match(de.effect, /^Du kannst diese Karte nur spielen, solange beide Spieler mindestens 1 Helden kontrollieren, der mit einem Artefakt ausgerüstet ist\./);
-  assert.match(de.effect, /wird er zu 40\./);
+  assert.match(de.effect, /wird er zu 80\./); assert.match(de.effect, /bis zu 3-mal oder bis einer oder beide besiegt sind/);
   for (const p of ['academy/src/generated/cards.json', 'public/academy/cards.json']) {
     const j = lies(p); assert.ok(j.includes(EN), p); assert.ok(j.includes('{"n":"Clash of Champions","t":"Attack","l":2,'), p);
   }
@@ -72,7 +72,7 @@ test('Skript-Verträge: Marken und Zweikampf-Optionen', () => {
   assert.equal(S.fixedTargetCount, true); assert.equal(S.attackDamageCannotBeReduced, true);
   assert.equal(typeof S.spellPlayCondition, 'function'); assert.equal(typeof S.cpuResponse, 'function');
   const src = lies('cards/effects/clash-of-champions.js');
-  assert.ok(/wahrerSchaden: true/.test(src) && /abbruchOhneFortschritt: true/.test(src) && /alsHeldenAngriff: true/.test(src) && /ohneAlleReaktionen/.test(src));
+  assert.ok(/wahrerSchaden: true/.test(src) && /MAX_RUNDEN = 3/.test(src) && /alsHeldenAngriff: true/.test(src) && /ohneAlleReaktionen/.test(src));
 });
 
 test('Spielbarkeit: beide brauchen einen lebenden Helden mit Artifact (Ausrüstung) — Held ohne Artifact, Toter, angelegter Held zählen nicht', () => {
@@ -88,19 +88,27 @@ test('Spielbarkeit: beide brauchen einen lebenden Helden mit Artifact (Ausrüstu
   assert.equal(ok(heldAlsEquip), false, 'ein angelegter Held ist kein Artifact');
 });
 
-test('Ablauf: ATK unter 40 wird dauerhaft 40, die Helden schlagen bis einer fällt, ohne Spielende', async () => {
-  const t = neu({ h0: [{ hp: 130, atk: 60 }], h1: [{ hp: 100, atk: 30 }] });
+test('Ablauf: ATK unter 80 wird dauerhaft 80, die Helden schlagen bis einer fällt, ohne Spielende', async () => {
+  const t = neu({ h0: [{ hp: 200, atk: 100 }], h1: [{ hp: 150, atk: 30 }] });
   await spiele(t);
   const ich = t.gs.players[0].heroes[0], er = t.gs.players[1].heroes[0];
-  assert.equal(er.atk, 40, 'ATK 30 → 40 (bleibt)'); assert.equal(ich.atk, 60);
-  assert.equal(er.hp, 0, 'Gegner: 100 − 60 − 60'); assert.equal(ich.hp, 50, 'Ich: 130 − 40 − 40 (gleichzeitig, zwei Runden)');
+  assert.equal(er.atk, 80, 'ATK 30 → 80 (bleibt)'); assert.equal(ich.atk, 100);
+  assert.equal(er.hp, 0, 'Gegner: 150 − 100 − 100'); assert.equal(ich.hp, 40, 'Ich: 200 − 80 − 80 (gleichzeitig, zwei Runden)');
   assert.equal(t.ereignisse.filter(([n, d]) => n === 'play_hero_clash' && d.phase === 'hit').length, 2, 'zwei Runden');
   assert.equal(t.ereignisse.filter(([n, d]) => n === 'play_hero_clash' && d.phase === 'ende').length, 1);
   assert.ok(!t.gs.result, 'kein Unentschieden');
 });
 
+test('Höchstens 3 Schläge je Held: überleben beide, endet das Duell — kein Sieger, kein Spielende', async () => {
+  const t = neu({ h0: [{ hp: 500, atk: 100 }], h1: [{ hp: 500, atk: 80 }] });
+  await spiele(t);
+  assert.equal(t.gs.players[0].heroes[0].hp, 500 - 3 * 80); assert.equal(t.gs.players[1].heroes[0].hp, 500 - 3 * 100);
+  assert.equal(t.ereignisse.filter(([n, d]) => n === 'play_hero_clash' && d.phase === 'hit').length, 3, 'genau drei Runden');
+  assert.ok(!t.gs.result);
+});
+
 test('Unentschieden: beide fallen im selben Schlag → der Spieler gewinnt das Spiel', async () => {
-  const t = neu({ h0: [{ hp: 80, atk: 40 }], h1: [{ hp: 80, atk: 10 }] });
+  const t = neu({ h0: [{ hp: 160, atk: 80 }], h1: [{ hp: 160, atk: 10 }] });
   await spiele(t);
   assert.equal(t.gs.players[0].heroes[0].hp, 0); assert.equal(t.gs.players[1].heroes[0].hp, 0);
   assert.deepEqual(t.gs.result && { w: t.gs.result.winnerIdx, r: t.gs.result.reason }, { w: 0, r: 'duel_draw' });
@@ -116,13 +124,13 @@ test('Niemand darf reagieren: Reaktionssperre für BEIDE Seiten, nur während de
   assert.equal(t.e._handPlayLockedFor(t.gs.players[1], 'Glass Wall'), false, 'Sperre danach weg');
 });
 
-test('Wahrer Schaden: Schadensimmunität (Multiplikator 0) und Schilde bremsen die Schläge nicht', async () => {
-  const t = neu({ h0: [{ hp: 100, atk: 50 }], h1: [{ hp: 100, atk: 50 }] });
+test('Wahrer Schaden: Schadensimmunität (Multiplikator 0) und halbierter Schaden bremsen die Schläge nicht', async () => {
+  const t = neu({ h0: [{ hp: 160, atk: 80 }], h1: [{ hp: 160, atk: 80 }] });
   t.gs.players[1].heroes[0].buffs = { damage_immune: { damageMultiplier: 0 } };
   t.gs.players[0].heroes[0].buffs = { cloudy: { damageMultiplier: 0.5 } };
   await spiele(t);
   assert.equal(t.gs.players[1].heroes[0].hp, 0, 'trotz Multiplikator 0 gefallen');
-  assert.equal(t.gs.players[0].heroes[0].hp, 0, 'volle 50 je Schlag trotz halbem Schaden');
+  assert.equal(t.gs.players[0].heroes[0].hp, 0, 'volle 80 je Schlag trotz halbem Schaden');
 });
 
 test('Wahl: der Gegner wählt zuerst (mit Prompt), der Spieler danach; ein einziger Kandidat entfällt', async () => {
@@ -133,7 +141,7 @@ test('Wahl: der Gegner wählt zuerst (mit Prompt), der Spieler danach; ein einzi
   assert.equal(t.zielfragen[0][0], 1); assert.equal(t.zielfragen[0][2]._duelPhase, 'opponent'); assert.equal(t.zielfragen[0][2].title, CARD);
   assert.equal(t.zielfragen[1][0], 0); assert.equal(t.zielfragen[1][2]._duelPhase, 'caster');
   assert.equal(t.gs.players[0].heroes[0].hp, 100, 'unbeteiligter Held unberührt'); assert.equal(t.gs.players[1].heroes[0].hp, 100);
-  assert.equal(t.gs.players[0].heroes[1].hp, 0, 'I1 (90 HP) gegen G1 (80 ATK): fällt'); assert.ok(t.gs.players[1].heroes[1].hp <= 0 || t.gs.players[1].heroes[1].hp < 70);
+  assert.equal(t.gs.players[0].heroes[1].hp, 10, 'I1 (90 HP, ATK 80) gegen G1: 90 − 80'); assert.equal(t.gs.players[1].heroes[1].hp, 0, 'G1 (70 HP) fällt in Runde 1');
   const e1 = neu(); await spiele(e1);
   assert.equal(e1.zielfragen.length, 0, 'je ein Kandidat: keine Frage');
   const nur = neu({ h0: [{ hp: 100, atk: 50, art: false }, { hp: 90, atk: 60 }] });
@@ -141,12 +149,12 @@ test('Wahl: der Gegner wählt zuerst (mit Prompt), der Spieler danach; ein einzi
   assert.equal(nur.zielfragen.filter(([pi]) => pi === 0).length, 0, 'nur der Held mit Artifact ist Kandidat');
 });
 
-test('Stillstand: schlagen beide mit 0 (ATK gesperrt), endet das Duell nach einer Runde — kein Sieger, kein Spielende', async () => {
+test('Gesperrte ATK bleibt 0 (kein „becomes 80“): drei Runden ohne Schaden, kein Sieger, kein Spielende', async () => {
   const t = neu({ h0: [{ hp: 100, atk: 0 }], h1: [{ hp: 100, atk: 0 }] });
   t.gs.players[0].heroes[0].atkSperren = [999]; t.gs.players[1].heroes[0].atkSperren = [998];
   await spiele(t);
-  assert.equal(t.gs.players[0].heroes[0].atk, 0, 'gesperrte ATK bleibt 0 (kein „becomes 40")');
-  assert.equal(t.ereignisse.filter(([n, d]) => n === 'play_hero_clash' && d.phase === 'hit').length, 1);
+  assert.equal(t.gs.players[0].heroes[0].atk, 0);
+  assert.equal(t.ereignisse.filter(([n, d]) => n === 'play_hero_clash' && d.phase === 'hit').length, 3);
   assert.equal(t.gs.players[0].heroes[0].hp, 100); assert.equal(t.gs.players[1].heroes[0].hp, 100);
   assert.ok(!t.gs.result);
 });
