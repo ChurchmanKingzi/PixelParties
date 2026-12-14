@@ -20,8 +20,8 @@ Was ist was (x/y im 79×65-Bild):
 
 Ablauf (48 Frames à 70 ms = 3,4 s; Frame 0 = Original):
 * Fliegen: der ganze Mecha steigt und sinkt durchgehend (zwei Wellen je Loop, bis 2 px) — er schwebt auf seinem Düsenantrieb.
-* Flammen lodern: jede Flammenspalte wird unten zufällig 2 px kürzer bis 3 px länger (rote Zungen züngeln), beim Steigen länger;
-  Kern- und Gelbpixel flackern um eine Farbstufe.
+* Flammen lodern als echte Flammen-Frames (siehe `flammen`): jede Zunge wird als glatte Welle länger/kürzer (Farbfolge der gezeichneten
+  Flamme bleibt), die Zungen wandern seitwärts; unter den Zungen lösen sich Glutfunken.
 * Beine baumeln leicht: die Unterschenkel schwingen ab dem Knie gegeneinander bis 1 px seitlich und hängen dem Steigen/Sinken nach.
 * Bohrer dreht sich: die Streifen jeder Bohrerzeile laufen 1 px je Frame zur Seite (Drehung).
 * Brust: die roten Elemente leuchten pulsierend auf (dunkel → rot → hell); über das Gold läuft zweimal je Loop ein schräger Glanz.
@@ -29,7 +29,7 @@ Ablauf (48 Frames à 70 ms = 3,4 s; Frame 0 = Original):
   Laserstrahl (weißlicher Kern, rote Ränder) schräg nach unten — er beginnt IN der Mündungsscheibe (Strahl und Rohr hängen zusammen), dazu viele Funken-Partikel; der Strahl wird danach dünner
   und verlischt, die Funken fliegen weiter und vergehen.
 * Armwaffe: zweimal je Loop (zeitversetzt zum Laser) eine Salve aus drei Kugeln mit Mündungsfeuer, schräg nach rechts oben —
-  genau in Laufrichtung der Waffe (1 : −0,36, aus ihrem Umriss gemessen).
+  genau auf der Laufachse der Waffe (1 : −0,5, aus der Mitte der Bohrung gemessen), Start mittig vor der Mündungsfläche (79 | 15).
 Partikel/Kugeln/Strahl liegen nie auf der Figur (dort werden sie nicht gezeichnet).
 """
 import math
@@ -161,38 +161,46 @@ def koerper(i):
     return out
 
 
+FEUER_MASKE = FIRE[:, :, 3] > 0
+KOERPER_MASKE = BODY[:, :, 3] > 0
+
+
 def flammen(i, steigt):
+    """Echte Flammen-Frames statt Rauschen: Vorlage ist die gezeichnete Flamme. Jede Flammenspalte (ihr unterster zusammenhängender
+    Abschnitt, also die Zunge) wird in jedem Frame auf eine neue Länge gestreckt/gestaucht (Nächster Nachbar, Farbfolge der Spalte bleibt:
+    heller Kern → gelb → orange → rote Spitze). Die Längen folgen zwei glatten Wellen (Periode 12 und 16 Frames, teilen den Loop), die quer
+    über die Spalten laufen — die Zungen wachsen und schrumpfen zusammenhängend und wandern seitwärts, nichts flimmert zufällig.
+    Beim Steigen ist jede Zunge 1 px länger (mehr Schub). Unter einigen Zungenspitzen löst sich ein Glutfunke und fällt weg."""
     f = np.zeros_like(FIRE)
+    t = 2 * math.pi * i
+    spitzen = []
     for x in range(SW):
-        ys = np.nonzero(FIRE[:, x, 3])[0]
+        ys = np.nonzero(FEUER_MASKE[:, x])[0]
         if not len(ys):
             continue
-        # unterste zusammenhängende Strecke der Spalte
         yb = int(ys.max())
         y0 = yb
-        while y0 - 1 >= 0 and FIRE[y0 - 1, x, 3]:
+        while y0 - 1 >= 0 and FEUER_MASKE[y0 - 1, x]:
             y0 -= 1
         for y in ys:
             if y < y0:
                 f[y, x] = FIRE[y, x]
         n = yb - y0 + 1
-        d = int(round(-2 + 5 * rnd(x, i // 2 + (x % 2)) + (1 if steigt else 0)))   # alle 2 Frames neu, Nachbarspalten versetzt
-        m = max(1, n + d)
+        amp = min(1.0, n / 10)                              # kurze Spalten (Rand oben) bewegen sich kaum
+        e = amp * (1.4 + 1.8 * math.sin(t / 12 - 0.75 * x) + 0.9 * math.sin(t / 16 + 1.3 * x)) + (1 if steigt else 0)
+        m = max(1, n + int(round(e)))
         for j in range(m):
-            sy = y0 + min(n - 1, int(j * n / m))
-            c = FIRE[sy, x]
-            if j >= n:                                     # neue Zunge: rot
-                c = np.array(F_ROT)
-            f[y0 + j, x] = c
-    # Flackern um eine Stufe
-    g = f.copy()
-    for y, x in zip(*np.nonzero(g[:, :, 3])):
-        c = farbe(g, x, y)
-        grenze = any(0 <= y + dy < SH and 0 <= x + dx < SW and g[y + dy, x + dx, 3] and farbe(g, x + dx, y + dy) != c
-                     for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-        if c in FEUER[:3] and grenze and rnd(x * 31 + y, i // 2) > 0.85:
-            k = FEUER.index(c)
-            f[y, x] = FEUER[k + 1] if rnd(y, i + 7) > 0.5 else FEUER[max(0, k - 1)]
+            y = y0 + j
+            if y >= SH or KOERPER_MASKE[y, x]:
+                break
+            f[y, x] = FIRE[y0 + min(n - 1, int(j * n / m)), x]
+        spitzen.append((x, y0 + m - 1))
+    for x, yb in spitzen:                                   # Glutfunken: fallen 3 Frames, nur ab und zu
+        k = (i + 7 * x) % 12
+        if k < 3 and x % 3 == 0:
+            y = yb + 2 + 2 * k
+            if y < SH and not KOERPER_MASKE[y, x] and not f[y, x, 3]:
+                f[y, x] = (F_ORANGE, F_ROT, F_ROT)[k]
     return f
 
 
@@ -254,13 +262,13 @@ def laser(out, i, oy):
         setze(out, int(round(px)), int(round(py)), c)
 
 
-KUGEL_DIR = (1.0, -0.36)                                 # Richtung der Armwaffe (schräg rechts oben, aus ihrem Umriss gemessen)
+KUGEL_DIR = (1.0, -0.5)                                  # Laufachse der Armwaffe (Mitte der Bohrung: x 76 → y 15,5, x 74 → 16,5, x 72 → 17,5)
 
 
 def kugeln(out, i, oy):
     n = math.hypot(*KUGEL_DIR)
     dx_, dy_ = KUGEL_DIR[0] / n, KUGEL_DIR[1] / n
-    mx, my = PL + 79.0, PT + oy + 15.0                     # vor der Mündung
+    mx, my = PL + 79.0, PT + oy + 15.0                     # Mitte der Mündungsfläche (x 78, y 14–16)
     for s in BULLETS:
         for start in (s, s + 3, s + 6):
             t = i - start
@@ -281,7 +289,7 @@ def frame(i):
     oy = bob(i)
     steigt = bob((i + 1) % N) < oy
     if i == 0:
-        f, b = FIRE, BODY
+        f, b = flammen(i, False), BODY
     else:
         f, b = flammen(i, steigt), koerper(i)
     for lay in (f, b):
