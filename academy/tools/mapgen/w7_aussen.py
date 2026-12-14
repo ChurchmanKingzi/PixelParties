@@ -562,7 +562,7 @@ SITE_YARD = [
 TIDY_YARD = [
     ('planter_white', -3, 0), ('planter_white', 1, 3),                                              # either side of the door
     ('bed_white', 1, 4), ('bed_purple', 1, 5), ('bed_white', 6, 5),                                  # along the lane down to the gate
-    ('bench', -5, 0), ('bed_purple', -5, -3), ('bed_white', -5, 3),                                  # the lawn on the left
+    ('bench', -6, 0), ('bed_purple', -5, -3), ('bed_white', -5, 3),                                  # the lawn on the left
     ('bench', 9, 5), ('bed_white', 10, -4), ('bed_purple', 10, 5),                                   # ... and on the right, clear of the house and of its shade
 ]
 # the site fence goes with the site: the restored house stands behind iron railings on a stone kerb (same cells)

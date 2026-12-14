@@ -837,17 +837,17 @@ def market(c):
     c.spot('market_fountain', 29, 36)
     c.prop('gazebo', 49, 37)
     c.spot('bandstand', 50, 38)
-    for i, (x, y, col) in enumerate(((43, 31, 'red'), (47, 31, 'blue'), (51, 31, 'yellow'), (43, 34, 'purple'), (47, 34, 'teal'), (16, 35, 'yellow'), (20, 35, 'red'), (51, 24, 'blue'), (17, 23, 'teal'))):
+    for i, (x, y, col) in enumerate(((43, 31, 'red'), (47, 31, 'blue'), (51, 31, 'yellow'), (39, 34, 'purple'), (45, 35, 'teal'), (16, 35, 'yellow'), (20, 35, 'red'), (51, 24, 'blue'), (17, 23, 'teal'))):
         c.prop('stall_' + col, x, y)
     c.spot('red_stall', 44, 32)
-    c.spot('teal_stall', 48, 35)
+    c.spot('teal_stall', 46, 36)
     c.prop('notice', 31, 21); c.spot('town_notices', 31, 22)
     c.prop('pump', 13, 33); c.spot('square_pump', 13, 34)
     c.sign(0, 34, 29)
     c.prop('p4_kiosk', 54, 27); c.prop('p4_kiosk', 24, 24)
     for x, y, col in ((32, 31, 'red'), (35, 32, 'blue'), (32, 34, 'leaf'), (60, 38, 'red'), (63, 38, 'blue'), (31, 9, 'leaf'), (61, 9, 'red'), (23, 21, 'blue')):
         c.prop('p4_cafe_' + col, x, y)
-    for x in (22, 31, 46, 55):
+    for x in (22, 46, 55):                                  # none at 31: it stood in the notice board
         c.prop('flagpole', x, 20)
     for x, y in ((14, 21), (33, 21), (41, 21), (56, 21), (14, 38), (26, 38), (36, 38), (46, 38), (56, 38), (9, 29), (5, 21), (64, 21), (20, 9), (50, 9), (10, 49), (55, 49)):
         c.prop('lamp', x, y)
@@ -905,11 +905,11 @@ def terraces(c):
     c.line('rim_fence_white', 58, 13, 58, 17)
     c.prop('scope', 56, 14); c.place('w_terrace_view', 56, 15); c.spot('belvedere', 55, 15)
     c.prop('bench', 52, 14); c.spot('top_bench', 53, 15)
-    c.prop('flagpole', 57, 13)
+    c.prop('flagpole', 51, 13)                              # left end of the belvedere, clear of the telescope
     c.spot('middle_steps', 30, 20)
     c.spot('lower_steps', 40, 31)
     c.prop('clothesline', 25, 26, block=False); c.spot('washing_line', 26, 27)
-    c.prop('clothesline', 45, 37, block=False); c.prop('clothesline', 20, 16, block=False)
+    c.prop('clothesline', 20, 16, block=False)             # the line at (45, 37) hung in the roof of the beach pavilion
     c.prop('pump', 8, 26)
     c.sign(0, 4, 29)
     # gardens in the gaps and on the green towards the point, trees between the houses
@@ -1363,23 +1363,27 @@ def campus_quad(M, SM, keep, sheet=None):
         mp = w10_walk.Map(M, SM, sheet, keep)
         mp.figs = set(keep)
 
-    def stand(n, x, y):
-        """(sprite, left cell, front row) -> the piece, or None where it may not stand"""
+    inner = lambda x, y: all(((x + u - cx) / QUAD_RING[0]) ** 2 + ((y + v - cy) / QUAD_RING[1]) ** 2 <= 0.80 for u in (0, 1) for v in (0, 1))
+
+    def stand(n, x, y, paved=False):
+        """(sprite, left cell, front row) -> the piece, or None where it may not stand. paved: wholly on the paving, inside the kerb."""
         fw = max(1, SM[n][4])
         q = (n, x * 16 + 8 * fw, (y + 1) * 16)
         cs = foot(*q) or [(x, y)]
         if any(c in keep or c in taken or c not in ring | lawn or c in ways or M['block'][c[1]][c[0]] or M['terr'][c[1]][c[0]] < 2 for c in cs):
             return None
+        if paved and not all(inner(*c) for c in cs):
+            return None
         if mp is not None and w10_walk._hides(mp, q):
             return None
         return q, cs
 
-    def group(n_of, cells, score):
+    def group(n_of, cells, score, paved=False):
         """Stands the best set: cells(i, j) -> [(sprite key, left cell, front row)] for the offsets i, j; all of a set or none."""
         best = None
         for i in range(-2, 3):
             for j in range(-2, 3):
-                got = [stand(n_of(k), x, y) for k, x, y in cells(i, j)]
+                got = [stand(n_of(k), x, y, paved) for k, x, y in cells(i, j)]
                 if all(got) and len(set(c for g in got for c in g[1])) == sum(len(g[1]) for g in got):
                     sc = score(i, j)
                     if best is None or sc < best[0]:
@@ -1402,8 +1406,9 @@ def campus_quad(M, SM, keep, sheet=None):
     # two benches north of it and two south, beside the ways
     # (the northern pair stands out at columns 29 and 41, clear of the statue's fan; the southern pair shows its back: all face the basin)
     south = 'bench_n' if 'bench_n' in SM else 'bench'
-    group(lambda k: 'bench', lambda i, j: [(0, 29 + i, 24 + j), (0, mx(29 + i, 2), 24 + j)], near)
-    group(lambda k: south, lambda i, j: [(0, 29 + i, my(24) + j), (0, mx(29 + i, 2), my(24) + j)], near)
+    # (all four wholly on the paving: none stands across the kerb)
+    group(lambda k: 'bench', lambda i, j: [(0, 30 + i, 25 + j), (0, mx(30 + i, 2), 25 + j)], near, paved=True)
+    group(lambda k: south, lambda i, j: [(0, 30 + i, my(25) + j), (0, mx(30 + i, 2), my(25) + j)], near, paved=True)
     for n, x0_, y0_ in QUAD_SET:
         fw = max(1, SM[n][4])
         for dx, dy in sorted(((dx, dy) for dx in range(-3, 4) for dy in range(-2, 3)), key=lambda d: (abs(d[0]) + abs(d[1]), d)):

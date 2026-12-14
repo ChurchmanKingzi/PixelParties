@@ -50,17 +50,27 @@ import numpy as np
 import verify_figures as vf
 
 T = 16
-GAP = 1                          # pixels of ground that must show between two bases
+GAP = 2                          # pixels of ground that must show between the pictures of two things
+GAP_BED = 3                      # ... between a bed or a sofa and whatever stands at its foot, before it or beside it
+GAP_DUEL = 8                     # ... between a duel table (its stools and players) and any other made thing
 UP = 24                          # rows a sprite must rise above its base to count as upright
 FOOT = 4                         # the lowest rows of a sprite: the columns they take are the foot
 OVER = 12                        # rows above its base in which a thing is still body, not overhead
 EDGE = (0.20, 0.98)
-HIDE = 0.25                      # share of a lamp, stall, sign ... a tree before it may cover
+HIDE = 0.10                      # share of a made thing (lamp, stall, bench, café table ...) the crown of a tree before it may cover
 CROWN, BEFORE, FOOTED, CLEAR = 4, 0.15, 6, 3   # (FOOTED: pixels of a parasol's foot a table may hide; CLEAR: pixels of air between a post and cloth)
 # CROWN, BEFORE:     # a tree over so many pixels of a post; a thing hiding this share of the base of an upright one behind it
 CANOPY = 40                   # a tree over so many pixels of a parasol, a stall or a flag behind it
 POND = 220                    # an inland pond: so many cells of water at most, none on the rim of the map
-FACE, FRONT = 40, 300        # a house in front of another: so many pixels of the rear one's lowest FACE rows hidden
+FACE, FRONT = 40, 1 / 3.0    # a house in front of another: this share of the rear one's face (its lowest FACE rows) hidden at most
+GROUNDALL, DOORHID = 0.25, 0.10 # everything painted over a house together: of its ground floor at most; of a door one walks through at most
+MAT, NEAR = 14, 6                # pixels beside the door mat nothing stands in; pixels within which a chair has its table, a chest its bed
+NOFACE = ('arena', 'gate', 'o4_gate', 'ferry', 'c4_lych', 'watchtower', 'gazebo', 'leanto', 'tent', 'stall')   # no house front
+LONE = re.compile(r'^i_(?!salon).*(chair|stool)')
+ROWGAP = 22                 # seats of one row: at most one seat missing between two of them
+MATE = re.compile(r'^crate$|console|radio|bench|tside|yside|loom|potter|easel|lathe|workbench|sewing|piano|organ|vanity|dresser|spinning|wheel|harp|mirror|salon|typing|drum|cello|guitar')   # what one sits at besides a table
+ADRIFT = re.compile(r'(?<!tool)chest|trunk|suitcase')
+GROUND, WINDOWS = 26, 0.08   # ... and this share of its ground floor (the lowest GROUND rows: the door, the windows beside it)
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 BUILD = ('b_', 'house', 'bungalow', 'tw_', 'dome', 'trial_dome', 'tower', 'arena', 'lighthouse', 'greenhouse', 'clock_tower', 'works', 'spectral', 'chapel', 'observatory',
@@ -83,7 +93,9 @@ POST = re.compile(r'^(lamp|st_gaslamp|flagpole|signpost|torch)')
 CLOTH = re.compile(r'^(parasol_|stall_|c5_flag|c5_banner|flag|tent|p4_kiosk)')
 ONTOP = re.compile(r'^i_(stage|dais|tier)')
 SICKBED = re.compile(r'i_y?hbed')
-BEDSIDE = re.compile(r'i_yside|i_nightstand|i_xlampt|i_xlantern')
+SOFA = re.compile(r'sofa|couch')
+NORUN = re.compile(r'plant|lamp|hatstand|easel|mannequin|i_iv|globe|bust|armor|cello|guitar|statue|candle|torch|brazier|pillar|screen|flowers|vase|coat|harp|flag|banner|stalag')   # upright, but no piece of a wall of furniture
+BIGSEAT = re.compile(r'sofa|couch|i_yarm|i_ywing|i_yclub|i_yrocker|armchair|bean')   # no seats one pushes under a table
 
 # The sets that belong together and may stand against each other. Nothing else is excused.
 #   who                      what is excused                       why
@@ -114,9 +126,14 @@ def allowed(r, f, kind, cols, same, line=False):
     a, b = r['n'], f['n']
     both = lambda rx: bool(rx.search(a) and rx.search(b))
     one = lambda rx, ry: bool((rx.search(a) and ry.search(b)) or (rx.search(b) and ry.search(a)))
-    na, nb = bool(PLANT.search(a) or STONE.search(a)), bool(PLANT.search(b) or STONE.search(b))
-    if a.startswith('duel_') and b.startswith('duel_'):
+    na, nb = r['wild'], f['wild']
+    da, db = a.startswith('duel_'), b.startswith('duel_')
+    if da and db:
         return 'duel table'
+    if (da or db) and kind != 'in' and (RELIEF.search(a) or RELIEF.search(b)):
+        return 'relief'
+    if da or db:                                              # nothing else belongs to a duel table: not the bench, not the parasol
+        return None
     if a.startswith('fount_') and b.startswith('fount_'):
         return 'fountain'
     if a.startswith('gull') or b.startswith('gull'):
@@ -129,7 +146,7 @@ def allowed(r, f, kind, cols, same, line=False):
         return 'wild growth'
     if kind != 'in' and (RELIEF.search(a) or RELIEF.search(b)):
         return 'relief'
-    if one(SEAT, TABLE) and not both(SEAT):
+    if one(SEAT, TABLE) and not both(SEAT) and not (BIGSEAT.search(a) or BIGSEAT.search(b)):
         return 'seat + table'
     if (same or line) and both(ROWSEAT):
         return 'seats of one row'
@@ -141,16 +158,16 @@ def allowed(r, f, kind, cols, same, line=False):
         return 'stack'
     if ONTOP.search(a) or ONTOP.search(b):
         return 'stage'
-    if one(SICKBED, re.compile(r'i_iv|i_screen')):
-        return 'sickbed'
-    if same and both(UNIT):
+    if kind == 'touch' and same and both(UNIT):
         return 'kitchen units'
-    light = kind in ('touch', 'foot') or cols <= 1
-    if light and same and r['up'] and f['up'] and a.startswith('i_') and b.startswith('i_') and not r['plant'] and not f['plant']:
+    if kind == 'touch' and same and is_run(r, f):
         return 'wall run'
-    if light and one(BED, BEDSIDE):
-        return 'bed + bedside'
     return None
+
+
+def is_run(r, f):
+    """Two upright pieces of furniture (cupboards, shelves, a stove, a clock): on one base line they form a wall of furniture"""
+    return bool(r['up'] and f['up'] and r['n'].startswith('i_') and f['n'].startswith('i_') and not NORUN.search(r['n']) and not NORUN.search(f['n']))
 
 
 class Sprites:
@@ -178,7 +195,10 @@ class Sprites:
             wallish = bool(WALLS.search(n))
             up = not LOW.search(n) and (build or wallish or (bot - top + 1) >= D + UP)
             xs = S.any(axis=0).nonzero()[0]
-            s.c[i] = dict(S=S, G=G, L=Lw, up=up, build=build, n=n, m=m, area=int(S.sum()), plant=bool(PLANT.search(n)), wallish=wallish, bot=bot, x0=int(xs.min()), x1=int(xs.max()))
+            plant = bool(PLANT.search(n))
+            s.c[i] = dict(S=S, G=G, L=Lw, up=up, build=build, n=n, m=m, area=int(S.sum()), plant=plant, wallish=wallish, bot=bot, top=top, x0=int(xs.min()), x1=int(xs.max()),
+                          wild=plant or bool(STONE.search(n)), tree=plant and up, bed=bool(BED.search(n)) or bool(SOFA.search(n)), duel=n.startswith('duel_'),
+                          post=bool(POST.search(n)), cloth=bool(CLOTH.search(n)))
         return s.c[i]
 
 
@@ -265,6 +285,57 @@ def _plan(b, B):
     return x0, y1 - m[5] + 1, x0 + m[4] - 1, y1
 
 
+def _within(a, ax, ay, b, bx, by, g):
+    """Pixels of b that lie within g pixels (in a square) of a pixel of a -> count. The masks may lie apart."""
+    x0, y0 = max(ax - g, bx), max(ay - g, by)
+    x1, y1 = min(ax + a.shape[1] + g, bx + b.shape[1]), min(ay + a.shape[0] + g, by + b.shape[0])
+    if x1 <= x0 or y1 <= y0:
+        return 0
+    B = b[y0 - by:y1 - by, x0 - bx:x1 - bx]
+    if not B.any():
+        return 0
+    # a, cut to the window grown by g, then grown by g
+    wx0, wy0, wx1, wy1 = x0 - g, y0 - g, x1 + g, y1 + g
+    A = np.zeros((wy1 - wy0, wx1 - wx0), dtype=bool)
+    sx0, sy0, sx1, sy1 = max(wx0, ax), max(wy0, ay), min(wx1, ax + a.shape[1]), min(wy1, ay + a.shape[0])
+    if sx1 <= sx0 or sy1 <= sy0:
+        return 0
+    A[sy0 - wy0:sy1 - wy0, sx0 - wx0:sx1 - wx0] = a[sy0 - ay:sy1 - ay, sx0 - ax:sx1 - ax]
+    if not A.any():
+        return 0
+    H = A.copy()
+    for d in range(1, g + 1):
+        H[:, d:] |= A[:, :-d]
+        H[:, :-d] |= A[:, d:]
+    V = H.copy()
+    for d in range(1, g + 1):
+        V[d:] |= H[:-d]
+        V[:-d] |= H[d:]
+    return int((V[g:-g, g:-g] & B).sum()) if g else int((V & B).sum())
+
+
+def gap_of(r, f):
+    """Pixels of ground that must show between the pictures of two things"""
+    if r['duel'] != f['duel']:
+        return GAP if (r['wild'] or f['wild']) else GAP_DUEL
+    if r['bed'] != f['bed'] or (r['bed'] and f['bed']):
+        return GAP_BED
+    if (r['post'] and f['n'].startswith('parasol_')) or (f['post'] and r['n'].startswith('parasol_')):
+        return CLEAR
+    return GAP
+
+
+def _strict(r, f, rx, ry, fx, fy):
+    """Two things that are no houses, no fences and not both wild: their pictures share no pixel and keep their gap."""
+    n = _and(f['S'], fx, fy, r['S'], rx, ry)
+    if n[0]:
+        if r['wild'] and not r['up'] and f['up'] and not f['cloth'] and not f['wild'] and not _and(f['L'], fx, fy, r['S'], rx, ry)[0]:
+            return None                                        # (a) the head of a lamp, a sign over a shrub or a stone behind it
+        return ('in' if _and(f['G'], fx, fy, r['G'], rx, ry)[0] else 'on',) + n
+    t = _within(f['S'], fx, fy, r['S'], rx, ry, gap_of(r, f))
+    return ('touch', t, 0) if t else None
+
+
 def pair(SP, R, F, gap=GAP):
     """R painted first, F after it -> (kind, pixels, columns) or None. Ensembles are not looked at here."""
     r, f = SP(R[0]), SP(F[0])
@@ -272,7 +343,8 @@ def pair(SP, R, F, gap=GAP):
         return None
     rx, ry = R[1] - r['m'][8], R[2] - r['m'][3]
     fx, fy = F[1] - f['m'][8], F[2] - f['m'][3]
-    if fx >= rx + r['S'].shape[1] + gap or fx + f['S'].shape[1] + gap <= rx or fy >= ry + r['S'].shape[0] + gap or fy + f['S'].shape[0] + gap <= ry:
+    reach = GAP_DUEL if r['duel'] != f['duel'] else GAP_BED
+    if fx >= rx + r['S'].shape[1] + reach or fx + f['S'].shape[1] + reach <= rx or fy >= ry + r['S'].shape[0] + reach or fy + f['S'].shape[0] + reach <= ry:
         return None
     if r['build'] and f['build']:                              # two houses: their plans share no cell (wall to wall is a row of houses)
         a, b = _plan(r, R), _plan(f, F)
@@ -282,43 +354,65 @@ def pair(SP, R, F, gap=GAP):
         face = r['S'].copy()                                   # the face of the house behind: its lowest FACE rows (doors, windows)
         face[:max(0, r['bot'] - FACE)] = False
         n = _and(f['S'], fx, fy, face, rx, ry)
-        return ('front',) + n if n[0] >= FRONT else None
-    if r['plant'] != f['plant'] and (f if f['plant'] else r)['up']:   # a tree and a made thing
-        t, o, tx, ty, ox, oy = (f, r, fx, fy, rx, ry) if f['plant'] else (r, f, rx, ry, fx, fy)
-        if t is f and not o['build'] and not o['wallish'] and not STONE.search(o['n']) and MARK.search(o['n']):
-            n = _and(f['S'], fx, fy, r['S'], rx, ry)
-            if n[0] >= (CANOPY if CLOTH.search(o['n']) else HIDE * r['area']):
-                return ('hide',) + n
-    if r['plant'] != f['plant'] and (f if f['plant'] else r)['up'] and POST.search((r if f['plant'] else f)['n']):   # a lamp in a crown
-        n = _and(f['S'], fx, fy, r['S'], rx, ry)
-        if n[0] >= (CROWN if f['plant'] else (0.2 if abs(F[1] - R[1]) <= 20 else 0.4) * f['area']):   # (right before the trunk: a fifth)
-            return ('hide',) + n
-    if POST.search(f['n']) and CLOTH.search(r['n']):
-        n = _and(f['S'], fx, fy, r['S'], rx, ry)
-        if n[0] >= 12:
-            return ('cross',) + n
-    if (POST.search(f['n']) and r['n'].startswith('parasol_')) or (POST.search(r['n']) and f['n'].startswith('parasol_')):   # a lamp at the rim of a parasol
-        for d in range(-CLEAR, CLEAR + 1):
-            n = _and(f['S'], fx, fy, r['S'], rx, ry, d, 0)
-            if n[0]:
-                return ('cross',) + n
+        ground = r['S'].copy()                                 # its ground floor: the lowest GROUND rows
+        ground[:max(0, r['bot'] - GROUND)] = False
+        g = _and(f['S'], fx, fy, ground, rx, ry)
+        if n[0] > FRONT * face.sum() or g[0] > WINDOWS * ground.sum():
+            return ('front',) + n
+        return None
     if r['build'] != f['build']:                               # a thing and a house: by the plan of the house and its front line
         (b, B, bx, by), (t, Tt, tx, ty) = ((r, R, rx, ry), (f, F, fx, fy)) if r['build'] else ((f, F, fx, fy), (r, R, rx, ry))
         if t['wallish']:
             return None
         x0, y0, x1, y1 = _plan(b, B)
         ax, ay = Tt[1] // T, (Tt[2] - 1) // T
+        n = _and(f['S'], fx, fy, r['S'], rx, ry)
         if x0 <= ax <= x1 and y0 <= ay <= y1:
             mb = b['m']
             wall = B[2] if mb[9] is None else B[2] - min(mb[10], abs(Tt[1] - (B[1] + mb[9])))
-            n = _and(t['S'], tx, ty, b['S'], bx, by)
             if Tt[2] <= wall and n[0] and t['area'] - n[0] >= 12:   # behind the front line, in the plan, and some of it shows
                 return ('in',) + n
-        if b is f and not t['up'] and not t['plant']:
-            n = _and(f['S'], fx, fy, r['S'], rx, ry)
+        if b is f and not t['wild']:                           # a made thing behind a house: wholly behind it or clear of its roof
+            if EDGE[0] * (r['L'].sum() if t['up'] else r['area']) <= (_and(f['S'], fx, fy, r['L'], rx, ry)[0] if t['up'] else n[0]) and n[0] < EDGE[1] * r['area']:
+                return ('edge',) + n
+        if b is f and t['wild'] and not t['up'] and not t['plant']:
             if EDGE[0] * r['area'] <= n[0] < EDGE[1] * r['area']:
                 return ('edge',) + n
         return None
+    if r['wild'] and f['wild']:
+        return None                                            # wild growth (ENSEMBLE)
+    if r['wallish'] or f['wallish']:
+        return _fence(r, f, rx, ry, fx, fy, R, F)
+    if f['tree'] and not r['wild']:                            # a tree before a made thing
+        n = _and(f['S'], fx, fy, r['S'], rx, ry)
+        if n[0] >= (CROWN if (r['cloth'] or r['post']) else HIDE * r['area']):   # any made thing: a crown is no roof for it
+            return ('hide',) + n
+        g = _and(f['G'], fx, fy, r['G'], rx, ry)
+        if g[0]:
+            return ('in',) + g
+        g = _and(f['L'], fx, fy, r['S'], rx, ry)               # its trunk across the thing
+        if g[0]:
+            return ('on',) + g
+        t = _within(f['G'], fx, fy, r['S'], rx, ry, GAP)
+        return ('touch', t, 0) if t else None
+    if r['tree'] and not f['wild']:                            # a made thing before a tree
+        n = _and(f['S'], fx, fy, r['S'], rx, ry)
+        if (f['post'] or f['cloth']) and n[0] >= CROWN:        # a lamp or a parasol in a crown
+            return ('hide',) + n
+        g = _and(f['G'], fx, fy, r['G'], rx, ry)
+        if g[0]:
+            return ('in',) + g
+        if f['up']:                                            # an upright thing right before the trunk hides it
+            g = _and(f['S'], fx, fy, r['G'], rx, ry)
+            if g[0] >= BEFORE * r['G'].sum():
+                return ('before',) + g
+        t = _within(f['G'], fx, fy, r['G'], rx, ry, GAP)
+        return ('touch', t, 0) if t else None
+    return _strict(r, f, rx, ry, fx, fy)
+
+
+def _fence(r, f, rx, ry, fx, fy, R, F):
+    """A made thing and a fence, a wall, a hedge: it may stand before one and against it, not in it."""
     n = _and(f['G'], fx, fy, r['G'], rx, ry)
     if n[0]:
         return ('in',) + n
@@ -326,26 +420,13 @@ def pair(SP, R, F, gap=GAP):
         n = _and(f['L'], fx, fy, r['S'], rx, ry)
         if n[0]:
             return ('on',) + n
-    if not r['up'] and not f['up'] and not r['plant'] and not f['plant']:   # two low things: the back of a chair over the foot of a bed
-        n = _and(f['S'], fx, fy, r['S'], rx, ry)
-        if n[0] >= 4:
-            return ('on',) + n
-    if r['up'] and r['n'].startswith(('i_', 'parasol_')) and not r['wallish'] and not r['plant'] and not f['plant'] and F[2] > R[2]:   # an armchair before the stove
-        n = _and(f['S'], fx, fy, r['G'], rx, ry)
-        if n[0] >= (FOOTED if r['n'].startswith('parasol_') else BEFORE * r['G'].sum()):
-            return ('before',) + n
-    if not f['up'] and R[2] == F[2]:                           # two low things on one base line: body against body
+    if not f['up'] and R[2] == F[2]:
         n = _and(f['S'], fx, fy, r['G'], rx, ry)
         if n[0]:
             return ('on',) + n
-    for d in range(1, gap + 1):
-        a, b = _and(f['G'], fx, fy, r['G'], rx, ry, d, 0), _and(f['G'], fx, fy, r['G'], rx, ry, -d, 0)
-        if a[0] + b[0]:
-            return ('touch', a[0] + b[0], 0)
-        if not r['up']:
-            a, b, c = _and(f['G'], fx, fy, r['S'], rx, ry, d, 0), _and(f['G'], fx, fy, r['S'], rx, ry, -d, 0), _and(f['G'], fx, fy, r['S'], rx, ry, 0, -d)
-            if a[0] + b[0] + c[0]:
-                return ('foot', a[0] + b[0] + c[0], 0)
+    a, b = _and(f['G'], fx, fy, r['G'], rx, ry, 1, 0), _and(f['G'], fx, fy, r['G'], rx, ry, -1, 0)
+    if a[0] + b[0]:
+        return ('touch', a[0] + b[0], 0)
     return None
 
 
@@ -366,8 +447,8 @@ def near(SP, L, cellsize=64):
             continue
         m = sp['m']
         x0, y0 = o[1] - m[8], o[2] - m[3]
-        for gy in range((y0 - 2) // cellsize, (y0 + m[3] + 2) // cellsize + 1):
-            for gx in range((x0 - 2) // cellsize, (x0 + m[2] + 2) // cellsize + 1):
+        for gy in range((y0 - 4) // cellsize, (y0 + m[3] + 4) // cellsize + 1):
+            for gx in range((x0 - 4) // cellsize, (x0 + m[2] + 4) // cellsize + 1):
                 grid.setdefault((gx, gy), []).append(idx)
     seen = set()
     for cell in grid.values():
@@ -441,6 +522,133 @@ def house_cells(sp, o, w, h):
     return out
 
 
+def facades(SP, N, k, M, L, doors=None, detail=None):
+    """front: what is painted over a house (trees, other houses, things) hides more than FRONT of its face or WINDOWS of its
+    ground floor - counted over ALL of them together; door: ... hides more than DOORHID of a door one walks through."""
+    out = []
+    if doors is None:
+        doors = [((d[5], d[6]) if len(d) > 6 and d[5] is not None else (d[0] * T + 8 + d[3] * 8, d[1] * T + 8 + d[4] * 8)) for d in M.get('doors') or ()]
+    for i, B in enumerate(L):
+        b = SP(B[0])
+        if b is None or not b['build'] or b['m'][2] < 48 or b['n'].startswith(NOFACE):
+            continue
+        bx, by = B[1] - b['m'][8], B[2] - b['m'][3]
+        H, Wd = b['S'].shape
+        cov = np.zeros((H, Wd), dtype=bool)
+        who, each = {}, []
+        for F in L[i + 1:]:
+            f = SP(F[0])
+            if f is None or f['wallish']:
+                continue
+            fx, fy = F[1] - f['m'][8], F[2] - f['m'][3]
+            c = _cut(f['S'], fx, fy, b['S'], bx, by)
+            if c is None or not c[0].any():
+                continue
+            x0, y0 = max(fx, bx) - bx, max(fy, by) - by
+            cov[y0:y0 + c[0].shape[0], x0:x0 + c[0].shape[1]] |= c[0]
+            who[f['n']] = who.get(f['n'], 0) + int((c[0] & c[1]).sum())
+            each.append((F, x0, y0, c[0] & c[1]))
+        if not who:
+            continue
+        cov &= b['S']
+        face = b['S'].copy(); face[:max(0, b['bot'] - FACE)] = False
+        ground = b['S'].copy(); ground[:max(0, b['bot'] - GROUND)] = False
+        worst = max(who, key=who.get)
+        cell = (B[1] // T, (B[2] - 1) // T)
+        nf, ng = int((cov & face).sum()), int((cov & ground).sum())
+        n0 = len(out)
+        if nf > FRONT * face.sum() or ng > GROUNDALL * ground.sum():
+            out.append((k, 'front', N[B[0]], worst, cell, cell, nf, (B[1], B[2]), (B[1], B[2])))
+            if detail is not None:                             # who hides how much of the face (for w11_clip)
+                detail.append((B, [(F, int(g[max(0, b['bot'] - FACE - y0):].sum())) for F, x0, y0, g in each]))
+        for px, py in doors:
+            dx0, dy0 = px - 7 - bx, py - 22 - by
+            if 0 <= dx0 and dx0 + 14 <= Wd and 0 <= dy0 and dy0 + 22 <= H and b['S'][dy0:dy0 + 22, dx0:dx0 + 14].mean() > 0.9:   # a door of THIS house
+                hid = int(cov[dy0:dy0 + 22, dx0:dx0 + 14].sum())
+                if hid > DOORHID * 14 * 22:
+                    out.append((k, 'door', N[B[0]], worst, (px // T, (py - 1) // T), cell, hid, (px, py), (B[1], B[2])))
+                    if detail is not None and len(out) == n0 + 1:
+                        detail.append((B, [(F, int(g[max(0, dy0 - y0):max(0, dy0 + 22 - y0), max(0, dx0 - x0):max(0, dx0 + 14 - x0)].sum())) for F, x0, y0, g in each]))
+    return out
+
+
+def at_mat(sp, x, y, ex, h):
+    """Pixels of the base of a piece (its picture at x, y) on the strip of floor before the door mat and MAT pixels either side"""
+    box = np.ones((T, 2 * T + 2 * MAT), dtype=bool)
+    return _and(sp['G'], x, y, box, (ex - 1) * T - MAT, (h - 2) * T)[0]
+
+
+def has_mate(o, sp, recs):
+    """A chair or stool has something to sit at: a table, desk or counter, a work piece (MATE), or it is one of a row of
+    seats (same base line, at most one seat missing between them; or in file one behind the other)."""
+    x, y = o[1] - sp['m'][8], o[2] - sp['m'][3]
+    for p, sq in recs:
+        if p is o:
+            continue
+        qx, qy = p[1] - sq['m'][8], p[2] - sq['m'][3]
+        row = ROWSEAT.search(sq['n']) and not BIGSEAT.search(sq['n'])
+        if row and p[2] == o[2] and _within(sp['S'], x, y, sq['S'], qx, qy, ROWGAP):
+            return True
+        if (TABLE.search(sq['n']) and not SEAT.search(sq['n'])) or MATE.search(sq['n']) or (row and abs(p[1] - o[1]) <= 1):
+            if _and(sp['S'], x, y, sq['S'], qx, qy)[0] or _within(sp['S'], x, y, sq['S'], qx, qy, NEAR):
+                return True
+    return False
+
+
+_RESV = {}
+
+
+def reserved(k):
+    """The cells of a room the game stands or seats somebody on (data/room_cells.json): a stool there is somebody's seat."""
+    if not _RESV:
+        try:
+            _RESV.update(json.load(open(os.path.join(HERE, 'data', 'room_cells.json'), encoding='utf-8')))
+        except IOError:
+            pass
+        _RESV[''] = []
+    return set(tuple(c) for c in _RESV.get(k.split(' ')[0], ()))
+
+
+def indoors(W, SP, N, k, M, L):
+    """mat: a piece stands right beside the door mat; lone: a chair or stool with no table, desk, counter or bench to sit at;
+    adrift: a chest, a trunk or a suitcase out in the room (not at a wall, not by a bed)."""
+    out = []
+    w, h = M['w'], M['h']
+    sp0 = M.get('spawn')
+    Fl = floor_cells(W, M)
+    recs = [(o, SP(o[0])) for o in L if SP(o[0]) is not None]
+    resv = reserved(k)
+    pos = lambda o, sp: (o[1] - sp['m'][8], o[2] - sp['m'][3])
+    if sp0 and sp0[1] == h - 2:
+        ex = sp0[0]
+        for o, sp in recs:
+            x, y = pos(o, sp)
+            n = at_mat(sp, x, y, ex, h)
+            if n:
+                out.append((k, 'mat', 'mat', N[o[0]], (ex, h - 2), (o[1] // T, (o[2] - 1) // T), n, (ex * T, (h - 1) * T), (o[1], o[2])))
+    for o, sp in recs:
+        n = sp['n']
+        x, y = pos(o, sp)
+        if LONE.search(n) and not BIGSEAT.search(n) and (o[1] // T, (o[2] - 1) // T) not in resv and not has_mate(o, sp, recs):
+            out.append((k, 'lone', 'lone', n, (o[1] // T, (o[2] - 1) // T), (o[1] // T, (o[2] - 1) // T), sp['area'], (o[1], o[2]), (o[1], o[2])))
+        if ADRIFT.search(n) and n.startswith('i_'):
+            fw = max(1, sp['m'][4])
+            cy = (o[2] - 1) // T
+            c0 = (o[1] - 8 * fw) // T
+            cells = [(c, cy) for c in range(c0, c0 + fw)]
+            ok = any(c_ not in Fl for cx, cy_ in cells for c_ in ((cx - 1, cy_), (cx + 1, cy_), (cx, cy_ - 1), (cx, cy_ + 1)))
+            if not ok:
+                for p, sq in recs:
+                    if p is not o and (sq['bed'] and not SOFA.search(sq['n']) or (ADRIFT.search(sq['n']) and False)):
+                        qx, qy = pos(p, sq)
+                        if _within(sp['S'], x, y, sq['S'], qx, qy, NEAR):
+                            ok = True
+                            break
+            if not ok:
+                out.append((k, 'adrift', 'adrift', n, cells[0], cells[0], sp['area'], (o[1], o[2]), (o[1], o[2])))
+    return out
+
+
 def scan(W, SP, k, M, objs, tag=''):
     out = []
     N = W['names']
@@ -480,6 +688,10 @@ def scan(W, SP, k, M, objs, tag=''):
                 c = sorted(house_cells(sp, o, w, h) & P)
                 if c:
                     out.append((k, 'pond', 'pond', N[o[0]], c[0], (o[1] // T, (o[2] - 1) // T), len(c) * T * T, (c[0][0] * T + 8, c[0][1] * T + 16), (o[1], o[2])))
+    if not M.get('inside') and not tag:                          # the face of every house shows: its door, two thirds of its ground floor
+        out += facades(SP, N, k, M, L)
+    if M.get('inside') and not M.get('ship'):
+        out += indoors(W, SP, N, k + tag, M, L)
     if M.get('inside') and not M.get('ship'):
         Fl = floor_cells(W, M)
         for o in L if Fl else ():

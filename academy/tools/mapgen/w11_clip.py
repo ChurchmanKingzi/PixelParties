@@ -138,11 +138,8 @@ def unclip(mp, points=(), late=False):
                 continue
             n['moved'] += 1
             return True
-        if name.startswith(w10.DROP) or name.startswith(MOVES) or name.startswith(('planter', 'deckchair', 'towel_', 'c5_planters', 'c5_tubs', 'st_', 'p4_')) and not name.startswith(w10.STAY):
-            n['gone'] += 1
-            return True
-        mp.set(name, x, y)                                     # no room: it stays where it was planned
-        return False
+        n['gone'] += 1                                         # no room within three cells: a loose thing (kind 2: no landmark, no named
+        return True                                            # spot) goes rather than stand in its neighbour - fewer things, standing clear
 
     def giveway(a, b):
         ka, kb = kind(a), kind(b)
@@ -192,6 +189,24 @@ def unclip(mp, points=(), late=False):
             else:
                 stuck.add((tuple(a), b and tuple(b)))
         if not did:
+            break
+    # the face of every house shows (verify_clip `front`, `door`): of the growth that stands before it, the piece that hides most goes
+    doors = [(d[6], d[7]) if len(d) > 7 and d[6] is not None else (d[2] * T + 8 + d[4] * 8, d[3] * T + 8 + d[5] * 8) for d in mp.M.get('doors') or ()]
+    for _ in range(40):
+        L = vc.order(lambda i: SM[i], lambda i: i, mp.h, sorted(mp.objs, key=lambda o: (o[0] == 'lamp_glow', o[2], o[1])))
+        det = []
+        bad = vc.facades(SP, {o[0]: o[0] for o in L}, mp.M.get('id'), {}, L, doors, det)
+        did = False
+        for B, each in det:
+            for F, px in sorted(each, key=lambda t: -t[1]):
+                if px and F in mp.objs and kind(F) in (1, 2, 3, 4):   # growth goes; a loose thing (a strewn bench) moves or goes
+                    move(F) if kind(F) == 2 else gone(F)
+                    did = True
+                    break
+        if not did:
+            for b_ in bad:
+                LEFT.append((mp.M.get('id'), b_[1], b_[2], b_[3], b_[4]))
+                n['left'] += 1
             break
     for a, b in sorted(stuck, key=str):
         if b is None or (a in [tuple(o) for o in mp.objs] and b in [tuple(o) for o in mp.objs]):

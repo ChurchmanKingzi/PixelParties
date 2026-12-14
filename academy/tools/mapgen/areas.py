@@ -144,7 +144,7 @@ AREAS = [
         extras=[('jetty', 32, 9, 'ferry'), ('patch', 'plaza', 32, 28, 8, 3), ('hedge', 22, 8, 8), ('hedge', 36, 8, 8), ('scatter', 'flowers_white', 22, 14, 6, 8)]),
     dict(id='harbour', name='Port Mulligan: The Harbor', grid=(4, 4), theme='town', beach='sand', sea_depth=12, items=[
         ('b_fish', 12, 18, 'fish_market'), ('b_bar', 46, 12, 'bar'), ('b_arcade', 56, 22, 'arcade'), ('b_inn', 50, 32, 'inn'), ('sign', 34, 30, 'harbor'), ('sign', 30, 12, 'night_market'),
-        ('stall_red', 20, 10), ('stall_blue', 24, 12), ('stall_teal', 28, 10), ('stall_purple', 36, 10), ('stall_yellow', 40, 12), ('net_rack', 20, 28), ('net_rack', 26, 30), ('pot', 22, 31), ('pot', 23, 30), ('pot', 18, 30),
+        ('stall_red', 20, 10), ('stall_blue', 24, 12), ('stall_teal', 28, 9), ('stall_purple', 36, 10), ('stall_yellow', 40, 12), ('net_rack', 20, 28), ('net_rack', 26, 30), ('pot', 22, 31), ('pot', 23, 30), ('pot', 18, 30),
         ('anchor', 40, 30), ('stack', 42, 28), ('barrel', 44, 30), ('barrel', 45, 29), ('crate', 16, 22), ('cart', 10, 24), ('lamp', 28, 20), ('lamp', 36, 20), ('lamp', 20, 20), ('lamp', 44, 20), ('bench', 30, 26), ('house2', 8, 10), ('house4', 56, 10)],
         extras=[('street', 32, 3), ('jetty', 32, 8, 'boats'), ('patch', 'cobble', 32, 28, 20, 3), ('patch', 'cobble', 30, 12, 13, 3)]),
     dict(id='lighthouse', name='Mulligan Point', grid=(5, 4), theme='coast', beach='rock', items=[
