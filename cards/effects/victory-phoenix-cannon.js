@@ -113,7 +113,9 @@ module.exports = {
       // („You cannot perform any OTHER additional Actions“) sperren ihn wie jeden Sofort-Guss (`kannSofortWirken`, Chaos Diamond …).
       // Bisher umging VPC diese Sperre ueber `_castSpellImmediately`: unter Mission liefen VPC + Folgezauber + ein weiterer Zauber
       // = 3 Zusatzaktionen statt hoechstens 2.
-      if (engine.additionalActionsLocked(pi) || engine.missionLockActive(pi)) {
+      // ★ Spielgestalter 14.12.2026 (S03-15, „Ja"): unter Mission verbraucht der Folgezauber stattdessen eine Mission-Ladung (`meldeGussAlsAktion` → `zusatzaktionVerbuchen`);
+      // gesperrt ist er nur noch, wenn Mission auch eine normale Zusatzaktion sperren würde (keine Ladung mehr) — oder unter Duigno (`zusatzaktionGesperrt`).
+      if (engine.zusatzaktionGesperrt(pi)) {
         engine.log('victory_phoenix_cannon_followup_locked', { player: ps.username });
         return;
       }
