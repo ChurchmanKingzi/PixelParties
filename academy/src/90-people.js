@@ -105,7 +105,7 @@ const LATER = [
   ["sf1", "quad", "sammy", "sf_shadow", { spot: ["campus_core", 29, 32] }, 3, 3, 870, 990, (s) => !SFS(s) && !!s.flags["met_sammy"] && !!s.flags["met_fiona"]],
   ["sf2", ROW, "fiona", "sf_lesson", { spot: ["commons", 30, 25] }, 6, 8, 1170, 1260, (s) => SFS(s) === 1],
   ["sf2", ROW, "sammy", "sf_lesson", { spot: ["commons", 28, 25] }, 6, 8, 1170, 1260, (s) => SFS(s) === 1],
-  ["sf3", "quad", "fiona", "sf_defend_hook", { spot: ["campus_core", 39, 31] }, 12, 12, 420, 510, (s) => SFS(s) === 2],
+  ["sf3", "quad", "fiona", "sf_defend_hook", { spot: ["campus_core", 39, 32] }, 12, 12, 420, 510, (s) => SFS(s) === 2],
   ["sf3", "quad", "sammy", "sf_defend_hook", { spot: ["campus_core", 40, 32] }, 12, 12, 420, 510, (s) => SFS(s) === 2],
   ["sf4", ROW, "fiona", "sf_friends", { spot: ["commons", 30, 25] }, 16, 18, 1260, 1350, (s) => SFS(s) === 3],
   ["sf4", ROW, "sammy", "sf_friends", { spot: ["commons", 29, 26] }, 16, 18, 1260, 1350, (s) => SFS(s) === 3],

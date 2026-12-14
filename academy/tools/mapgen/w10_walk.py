@@ -10,6 +10,11 @@ The rules, in the order they are applied (each keeps every cell in `keep` open a
                   (a planter under a gable): it moves aside, or goes. Trees, fences, walls and hedges stay.
   2b. apart       no two loose small things stand in each other's picture, none on the cell of a named spot or where a sign is
                   read, no two lamps within three cells (apart()).
+  2c. figures     every cell the game stands a figure on (data/keep_cells.json, the named spots) shows that figure: it is open
+                  ground (a pond gives the cell back, a loose thing standing on it moves), and nothing drawn in front of it
+                  hides more of the figure than verify_figures.py allows - a tree or shrub in front goes, a lamp, a parasol, a
+                  planter or a stall moves a cell or two along its row. No rule above or below moves a thing to where it
+                  would hide such a cell (_rehome). What is left (a house, a fountain) is printed: the plan has to change.
   3. masses       a cell on which the figure would vanish behind a thing that is not a tree (the body of a tower, the
                   space under a stall's awning, the basin of a fountain) is closed. Things named in BASIN (low and
                   massive: fountains, wells, basins) close every cell their picture covers by half - a NEW big low
@@ -67,7 +72,9 @@ class Map:
         self.block, self.terr, self.deco = M['block'], M['terr'], M['deco']
         self.keep = set(tuple(c) for c in keep)
         self.objs = M['objs']
-        self.n = dict(doors=0, edges=0, apart=0, masses=0, rects=0, opened=0, filled=0)
+        self.n = dict(doors=0, edges=0, apart=0, view=0, masses=0, rects=0, opened=0, filled=0)
+        self.figs = set()                                      # cells a figure of the story stands on (rule 2c)
+        self.left = []                                         # figure cells rule 2c could not bring into view
 
     def inb(self, x, y):
         return 0 <= x < self.w and 0 <= y < self.h
@@ -270,9 +277,11 @@ def _rehome(mp, o, zones, builds, why):
             continue
         if _in_zone(mp, cand, zones) or _hidden_share(mp, cand, builds) > 0.05:
             continue
+        if _hides(mp, cand):                                   # not in front of a cell a figure of the story stands on
+            continue
         bx, by, bw, bh = mp.box(cand)                           # not into another thing standing beside it (a house wall
         a = mp.al(name)                                         # behind it is no hindrance: that is where lamps stand)
-        if (mp.shown(bx, by, bw, bh, cand[2] if why != 'apart' else None, small=why == 'apart') & a).sum() > (0.1 if why != 'apart' else 0.02) * a.sum():
+        if (mp.shown(bx, by, bw, bh, cand[2] if why not in ('apart', 'view') else None, small=why in ('apart', 'view')) & a).sum() > (0.1 if why not in ('apart', 'view') else 0.02) * a.sum():
             continue
         was = [c for c in cs if not mp.block[c[1]][c[0]]]
         n0 = len(mp.objs)
@@ -284,9 +293,9 @@ def _rehome(mp, o, zones, builds, why):
             continue
         break
     else:
-        if why == 'edges' or (why == 'apart' and not name.startswith(DROP)):   # no better place in a narrow lane: a lamp, a washing line or a bench
+        if why == 'edges' or (why == 'apart' and not name.startswith(DROP)) or (why == 'view' and name.startswith(STAY)):   # no better place in a narrow lane: a lamp, a washing line or a bench
             mp.set(name, x, y)                                 # behind a roof's corner stays where it was planned (only what
-            return False                                       # stands in a doorway has to go)
+            return False                                       # stands in a doorway has to go; what hides a figure goes too, unless a place is known by it)
     mp.n[why] += 1
     return True
 
@@ -316,6 +325,7 @@ DROP = ('crate', 'barrel', 'pot', 'log', 'stump', 'woodpile', 'planks', 'st_', '
         'deckchair', 'cart', 'rock', 'grave', 'net_rack', 'fishrack', 'hay')                 # strewn things: if there is no room for one beside its neighbour, it goes
 STAY = ('sign', 'notice', 'scope', 'duel_', 'statue', 'obelisk', 'p4_monument', 'p4_hull', 'crane', 'flagpole', 'p4_boat', 'p4_tomb', 'shrine', 'c5_', 'fount_', 'k5_', 'well', 'fountain',
         'gazebo', 'stall_', 'tent', 'p4_sentry', 'clothesline', 'p4_kiosk', 'p4_lifeguard', 'p4_wagon', 'volley', 'mast', 'milestone', 'torch', 'bonfire', 'pool_')   # what a place is known by: it never gives way
+VIEW_MOVES = ('stall_', 'c5_tubs', 'c5_planters', 'c5_birdbath', 'torch', 'milestone', 'tent')   # of these, what hides a figure of the story may move a cell or two along its row (rule 2c)
 PAIRS = (('crate', 'crate'), ('barrel', 'barrel'), ('hay', 'hay'), ('deckchair', 'towel_'), ('duel_fan', 'duel_'), ('c5_', 'duel_'), ('c5_', 'c5_'), ('p4_cafe', 'p4_cafe'))   # sets that belong together
 
 
@@ -366,6 +376,125 @@ def apart(mp, points=()):
                     break
         if not n:
             break
+
+
+# ───────────────────────── 2c. figures ─────────────────────────
+def fig_hidden(mp, cx, cy, extra=None, skip=None):
+    """What hides a figure standing on the cell, measured as verify_figures.py measures the built world (the game's own
+    order of drawing: engine.js frontY). -> (share of the body hidden, share of head and shoulders hidden, [(pixels, piece)]
+    biggest first). extra: a piece thought to stand there as well; skip: a piece thought away."""
+    import verify_figures as vf
+    FW, FH, UP = vf.FW, vf.FH, vf.UP
+    wx, wy = cx * T + 8, cy * T + 12
+    bx, by = wx - FW // 2, wy - FH + 1
+    g = np.zeros((FH, FW), dtype=bool)
+    who = []
+    for o in (mp.objs if extra is None else list(mp.objs) + [extra]):
+        m = mp.SM[o[0]]
+        if o is skip or m[6] or o[0] == 'lamp_glow':
+            continue
+        ox, oy = o[1] - m[8], o[2] - m[3]
+        if ox >= bx + FW or ox + m[2] <= bx or oy >= by + FH or oy + m[3] <= by:
+            continue
+        if o[0] in ('arena', 'arena_live', 'arena_crowd'):
+            u = (wx - o[1]) / float(vf.DRUM[1])
+            front = -1e9 if abs(u) >= 1 else o[2] - m[3] + vf.DRUM[0] + vf.DRUM[3] + vf.DRUM[2] * (1 - u * u) ** 0.5
+        else:
+            front = o[2] if m[9] is None else o[2] - min(m[10], abs(wx - (o[1] + m[9])))
+        if not front > wy:
+            continue
+        ix0, iy0, ix1, iy1 = max(bx, ox), max(by, oy), min(bx + FW, ox + m[2]), min(by + FH, oy + m[3])
+        part = mp.al(o[0])[iy0 - oy:iy1 - oy, ix0 - ox:ix1 - ox]
+        if part.any():
+            who.append((int((part & ~g[iy0 - by:iy1 - by, ix0 - bx:ix1 - bx]).sum()), o))
+            g[iy0 - by:iy1 - by, ix0 - bx:ix1 - bx] |= part
+    who.sort(key=lambda t: -t[0])
+    return float(g.mean()), float(g[:UP].mean()), [t for t in who if t[0]]
+
+
+def fig_ok(a, u):
+    import verify_figures as vf
+    return 1 - a >= vf.SEEN and 1 - u >= vf.HEAD
+
+
+def _hides(mp, cand):
+    """True if the piece, standing there, would take a figure of the story out of view (or stand on its cell)."""
+    if not mp.figs:
+        return False
+    x0, y0, w, h = mp.box(cand)
+    cells = set(mp.foot(cand)) | {(cand[1] // T, (cand[2] - 1) // T)}
+    for cx in range((x0 - 8) // T, (x0 + w + 8) // T + 1):
+        for cy in range(y0 // T, (cand[2] + 20) // T + 1):
+            if (cx, cy) not in mp.figs:
+                continue
+            if (cx, cy) in cells:
+                return True
+            if not fig_ok(*fig_hidden(mp, cx, cy, extra=cand)[:2]) and fig_ok(*fig_hidden(mp, cx, cy)[:2]):
+                return True
+    return False
+
+
+def figures(mp, terrains):
+    """Rule 2c: see the head of this file."""
+    zones = _door_zones(mp)
+    builds = [o for o in mp.objs if mp.is_build(o) and mp.SM[o[0]][2] >= 48]
+    rim = lambda o: min(o[1] // T, (o[2] - 1) // T, mp.w - 1 - o[1] // T, mp.h - 1 - (o[2] - 1) // T) <= 1
+
+    def gone(o):
+        """A plant leaves; on the map's rim its cell stays closed (both sides of an edge open the same cells)."""
+        cs = mp.take(o)
+        if rim(o):
+            for x, y in cs:
+                if mp.inb(x, y):
+                    mp.block[y][x] = True
+        mp.n['view'] += 1
+
+    for cx, cy in sorted(mp.figs):
+        if not mp.inb(cx, cy) or (cx, cy) in mp.reserved:
+            continue
+        edge = min(cx, cy, mp.w - 1 - cx, mp.h - 1 - cy) == 0
+        # a. the cell is ground one can stand on
+        if mp.terr[cy][cx] < 2 and not edge:                   # a pond lies on it: the bank takes the cell back
+            near = [mp.terr[cy + dy][cx + dx] for dx in (-1, 0, 1) for dy in (-1, 0, 1) if mp.inb(cx + dx, cy + dy) and mp.terr[cy + dy][cx + dx] >= 2]
+            if near:
+                mp.terr[cy][cx] = max(set(near), key=near.count)
+                mp.block[cy][cx] = False
+                mp.n['view'] += 1
+        if mp.terr[cy][cx] >= 2 and mp.block[cy][cx] and not edge:
+            on = [o for o in mp.objs if (cx, cy) in mp.foot(o)]
+            for o in on:                                       # a loose thing stands on it: it moves, a plant goes
+                if tuple(o) in mp.fixed or mp.is_build(o) or (o[0].startswith(STAY) and not o[0].startswith(VIEW_MOVES)) or (o[0].startswith(STRUCT) and not o[0].startswith('parasol_')):
+                    continue
+                if o[0].startswith(PLANTS) or o[0].startswith(('rock', 'basalt', 'shard', 'lava_rock', 'boulder')):
+                    gone(o)
+                else:
+                    _rehome(mp, o, zones, builds, 'view')
+            if mp.block[cy][cx] and not mp.deco[cy][cx] and not any((cx, cy) in mp.foot(o) for o in mp.objs):
+                mp.block[cy][cx] = False                       # closed by nothing one sees (a thicket's floor): open
+                mp.n['view'] += 1
+        # b. nothing in front of it hides the figure
+        for _ in range(12):
+            a, u, who = fig_hidden(mp, cx, cy)
+            if fig_ok(a, u):
+                break
+            for px, o in who:
+                if tuple(o) in mp.fixed or mp.is_build(o) or mp.SM[o[0]][2] * mp.SM[o[0]][3] > 12000 and not o[0].startswith(PLANTS):
+                    continue
+                if o[0].startswith(STRUCT) and not o[0].startswith('parasol_'):
+                    continue
+                if o[0].startswith(STAY) and not o[0].startswith(VIEW_MOVES):   # a landmark stays: the plan has to change
+                    continue
+                if o[0].startswith(PLANTS) or o[0].startswith(('rock', 'basalt', 'shard', 'lava_rock', 'boulder')):
+                    gone(o)
+                    break
+                if _rehome(mp, o, zones, builds, 'view'):
+                    break
+            else:
+                mp.left.append((cx, cy, round(1 - a, 2), round(1 - u, 2), [o[0] for px, o in who[:3]]))
+                break
+        else:
+            a, u, who = fig_hidden(mp, cx, cy)
+            mp.left.append((cx, cy, round(1 - a, 2), round(1 - u, 2), [o[0] for px, o in who[:3]]))
 
 
 # ───────────────────────── 3. masses ─────────────────────────
@@ -679,7 +808,7 @@ def unhide_spots(M, SM, sheet, keep, spots, log=None):
     return out
 
 
-def tidy(M, SM, sheet, keep, terrains, states=None, deco=None, points=()):
+def tidy(M, SM, sheet, keep, terrains, states=None, deco=None, points=(), figs=()):
     fixed, reserved = [], set()
     for st in (states or {}).values():                         # what a state of the map (map-states.js) swaps: hands off
         fixed += [tuple(o) for o in st['drop']]
@@ -689,9 +818,13 @@ def tidy(M, SM, sheet, keep, terrains, states=None, deco=None, points=()):
             reserved |= set((cx, cy) for cy in range((y - m[3]) // T, (y - 1) // T + 1) for cx in range((x - m[8]) // T, (x - m[8] + m[2] - 1) // T + 1))
     mp = Map(M, SM, sheet, keep, fixed, reserved)
     mp.stairs = set(v for k, v in (deco or {}).items() if k.startswith('stairs'))   # steps stay clear; other ground pictures (paving) carry things
+    mp.figs = set(tuple(c) for c in figs)                      # where a figure stands: the story's cells and the named spots
     lanes = passages(mp)
     doors_and_edges(mp, lanes)
     apart(mp, points)
+    figures(mp, terrains)
+    if mp.left:
+        M['unseen'] = mp.left
     masses(mp, lanes)
     R = rects(mp, lanes)
     if R:

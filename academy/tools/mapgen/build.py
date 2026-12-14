@@ -3,6 +3,7 @@
 
     python3 academy/tools/mapgen/build.py [target dir]          (needs Pillow and numpy)
 
+Last step: verify_figures.py - a figure cell of the story that is hidden or closed fails the build.
 Steps: export.py (ground sheet, afternoon object atlas, all maps and rooms) -> phases.py (object atlas with the
 shadows of morning, midday, evening and night, dusk and night palettes) -> indoor.py (dark rooms) -> sheets.py (the
 atlas cut into the sheets of the game: obj_<group>[_<version>].png, so that a map loads only what it shows). Rendering all
@@ -45,3 +46,6 @@ if len(sys.argv) < 2:                                     # conversations outdoo
     open(bf, 'w', encoding='utf-8').write(json.dumps(bg, indent=2, ensure_ascii=False) + '\n')
 shutil.rmtree(tmp)
 print('written to', target)
+# last: no figure of the story stands hidden or on closed ground (verify_figures.py). The world is written first, so that
+# what the check names can be looked at; the build fails all the same.
+run('verify_figures.py', os.path.join(target, 'world.json'))

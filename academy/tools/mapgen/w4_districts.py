@@ -1273,17 +1273,26 @@ def campus_clock(M, SM):
 # ───────────────────────── the Quad round its fountain ─────────────────────────
 QUAD_ROW = 31                                               # the last row the founder's fountain stands on (its base line: c5_plan.quad_fountain)
 QUAD_RING = (9.2, 6.9)                                      # the round paved place round it, in cells (half axes)
-QUAD_SET = (('lamp', 27, 25), ('lamp', 44, 25), ('lamp', 27, 34), ('lamp', 44, 34),
-            ('bed_pink', 24, 24), ('bed_yellow', 46, 24), ('bed_purple', 26, 38), ('bed_white', 44, 38),
-            ('towel_red', 23, 36), ('towel_blue', 47, 21))
-QUAD_LOOSE = ('lamp', 'bed_', 'towel_', 'bush', 'flowers_', 'tallgrass', 'planter_')
+QUAD_OUT = (3.0, 2.6)                                       # the lawn that frames it: so much wider than the place
+QUAD_WAY = 1                                                # the four ways through the lawn: so many cells to either side of the axis (three wide)
+QUAD_SET = (('bed_pink', 23, 23), ('bed_yellow', 46, 23), ('bed_purple', 23, 36), ('bed_white', 46, 36),
+            ('towel_red', 23, 38), ('towel_blue', 47, 21))
+QUAD_LOOSE = ('lamp', 'bed_', 'towel_', 'bush', 'flowers_', 'tallgrass', 'planter_', 'bench')
 
 
-def campus_quad(M, SM, keep):
+def campus_quad(M, SM, keep, sheet=None):
     """Round 5b: the founder's fountain is half as big again (c5_marks.FOUNT: nine cells wide on five rows), so the Quad is
-    laid out round it anew - a round paved place, four lamps (the benches stay where they stood: export.auto_spots names them), the flower beds and the towels on
-    the lawn outside the ring. The fountain keeps its centre line; its base line moves two rows south. The place of the
-    Quad lies on the cell before the basin."""
+    laid out round it anew. Round 6: the place reads as a ROUND place, framed on every side.
+
+      * a round paved place round the fountain (QUAD_RING), its outermost cells a kerb of cobbles;
+      * round that a band of lawn (QUAD_OUT): the wide paving that used to run into the place from all four sides ends at
+        the lawn, and only four ways three cells wide cross it, on the axes of the fountain;
+      * the furniture mirrored on both axes: a lamp on each diagonal at the kerb, a bench to the west and to the east facing
+        the basin (bench_e / bench_w), two benches north and two south of it beside the ways - each set where no figure of
+        the story stands and none is hidden by it (keep; w10_walk.fig_hidden), all four (or two) of a set or none;
+      * the flower beds and towels on the lawn outside.
+    The fountain keeps its centre line; its base line lies on QUAD_ROW. The place of the Quad lies on the cell before the
+    basin. The benches lie nearer than twelve cells to the fountain's named spot, so export.auto_spots names none of them."""
     import c5_marks
     old = [o for o in M['objs'] if o[0] == 'fountain']
     if not old:
@@ -1294,8 +1303,13 @@ def campus_quad(M, SM, keep):
     left = (o[1] - F['cx']) // 16
     mask = set((left + dx, QUAD_ROW + dy) for dx, dy in c5_marks.fountain_cells())
     cx, cy = (o[1] / 16.0), QUAD_ROW - 1.5                     # the middle of the place, in cells
-    ring = set((x, y) for y in range(M['h']) for x in range(M['w']) if ((x + 0.5 - cx) / QUAD_RING[0]) ** 2 + ((y + 0.5 - cy) / QUAD_RING[1]) ** 2 <= 1)
-    wide = set((x, y) for y in range(M['h']) for x in range(M['w']) if ((x + 0.5 - cx) / (QUAD_RING[0] + 3.5)) ** 2 + ((y + 0.5 - cy) / (QUAD_RING[1] + 2.5)) ** 2 <= 1)
+    W_, H_ = M['w'], M['h']
+    rr = lambda x, y, ax, ay: ((x + 0.5 - cx) / ax) ** 2 + ((y + 0.5 - cy) / ay) ** 2
+    ring = set((x, y) for y in range(H_) for x in range(W_) if rr(x, y, *QUAD_RING) <= 1)
+    lawn = set((x, y) for y in range(H_) for x in range(W_) if rr(x, y, QUAD_RING[0] + QUAD_OUT[0], QUAD_RING[1] + QUAD_OUT[1]) <= 1) - ring
+    wide = set((x, y) for y in range(H_) for x in range(W_) if rr(x, y, QUAD_RING[0] + 3.5, QUAD_RING[1] + 2.5) <= 1) | lawn
+    ax_, ay_ = int(cx), int(cy)                                # the cell column and row of the axes (the fountain is an odd number of cells wide and high)
+    ways = set((x, y) for x, y in lawn if abs(x - ax_) <= QUAD_WAY or abs(y - ay_) <= QUAD_WAY)
     cell = lambda q: (q[1] // 16, (q[2] - 1) // 16)
 
     def foot(n, px, py):
@@ -1310,29 +1324,91 @@ def campus_quad(M, SM, keep):
                     M['block'][y][x] = False
     for x, y in ring:
         if M['terr'][y][x] >= 2:
-            M['terr'][y][x] = TI['plaza']
+            M['terr'][y][x] = TI['plaza'] if all((x + a, y + b) in ring for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) else TI['cobble']
             M['deco'][y][x] = 0
+    for x, y in lawn - ways:                                   # the frame: paving becomes lawn (ponds, beds of earth and the like stay)
+        if M['terr'][y][x] == TI['plaza'] and not M['deco'][y][x]:
+            M['terr'][y][x] = TI['grass']
+    for x, y in ways:
+        if M['terr'][y][x] >= 2 and not M['block'][y][x] and not M['deco'][y][x]:
+            M['terr'][y][x] = TI['plaza']
+    seen = set()                                               # scraps of paving the lawn has cut off from every road: lawn as well
+    for c0 in sorted(c for c in wide if M['terr'][c[1]][c[0]] == TI['plaza']):
+        if c0 in seen:
+            continue
+        comp, q = {c0}, [c0]
+        while q and len(comp) < 40:
+            x, y = q.pop()
+            for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if 0 <= c[0] < W_ and 0 <= c[1] < H_ and c not in comp and M['terr'][c[1]][c[0]] in (TI['plaza'], TI['cobble']):
+                    comp.add(c)
+                    q.append(c)
+        seen |= comp
+        if len(comp) < 40:
+            for x, y in comp:
+                M['terr'][y][x] = TI['grass']
     for x, y in mask:
         M['block'][y][x] = True
     taken = set(mask)
+    mp = None
+    if sheet is not None:
+        import w10_walk
+        mp = w10_walk.Map(M, SM, sheet, keep)
+        mp.figs = set(keep)
+
+    def stand(n, x, y):
+        """(sprite, left cell, front row) -> the piece, or None where it may not stand"""
+        fw = max(1, SM[n][4])
+        q = (n, x * 16 + 8 * fw, (y + 1) * 16)
+        cs = foot(*q) or [(x, y)]
+        if any(c in keep or c in taken or c not in ring | lawn or c in ways or M['block'][c[1]][c[0]] or M['terr'][c[1]][c[0]] < 2 for c in cs):
+            return None
+        if mp is not None and w10_walk._hides(mp, q):
+            return None
+        return q, cs
+
+    def group(n_of, cells, score):
+        """Stands the best set: cells(i, j) -> [(sprite key, left cell, front row)] for the offsets i, j; all of a set or none."""
+        best = None
+        for i in range(-2, 3):
+            for j in range(-2, 3):
+                got = [stand(n_of(k), x, y) for k, x, y in cells(i, j)]
+                if all(got) and len(set(c for g in got for c in g[1])) == sum(len(g[1]) for g in got):
+                    sc = score(i, j)
+                    if best is None or sc < best[0]:
+                        best = (sc, got)
+        for q, cs in (best[1] if best else ()):
+            M['objs'].append(q)
+            if q[0] == 'lamp' and 'lamp_glow' in SM:
+                M['objs'].append(('lamp_glow', q[1], q[2] + 20))
+            for c in cs:
+                taken.add(c)
+                M['block'][c[1]][c[0]] = True
+        return bool(best)
+    mx = lambda x, w=1: 2 * ax_ - x - (w - 1)                  # the mirrored left cell of a piece w cells wide
+    my = lambda y: 2 * ay_ - y                                 # the mirrored row
+    near = lambda i, j: abs(i) + abs(j) + (0.5 if i < 0 else 0) + (0.25 if j < 0 else 0)
+    # a lamp on each diagonal, at the kerb
+    group(lambda k: 'lamp', lambda i, j: [(0, 29 + i, 24 + j), (0, mx(29 + i), 24 + j), (0, 29 + i, my(24 + j)), (0, mx(29 + i), my(24 + j))], near)
+    # a bench west and east of the basin, turned to it
+    group(lambda k: k, lambda i, j: [('bench_e', 28 + i, ay_ + 1 + j), ('bench_w', mx(28 + i), ay_ + 1 + j)], near)
+    # two benches north of it and two south, beside the ways
+    group(lambda k: 'bench', lambda i, j: [(0, 31 + i, 24 + j), (0, mx(31 + i, 2), 24 + j)], near)
+    group(lambda k: 'bench', lambda i, j: [(0, 31 + i, my(24) + j), (0, mx(31 + i, 2), my(24) + j)], near)
     for n, x0_, y0_ in QUAD_SET:
         fw = max(1, SM[n][4])
         for dx, dy in sorted(((dx, dy) for dx in range(-3, 4) for dy in range(-2, 3)), key=lambda d: (abs(d[0]) + abs(d[1]), d)):
             x, y = x0_ + dx, y0_ + dy
             px, py = x * 16 + 8 * fw, (y + 1) * 16
             cs = foot(n, px, py) or [(x, y)]
-            if any(c in keep or c in taken or M['block'][c[1]][c[0]] or M['terr'][c[1]][c[0]] < 2 for c in cs):
+            if any(c in keep or c in taken or c in ring or c in ways or M['block'][c[1]][c[0]] or M['terr'][c[1]][c[0]] not in (TI['grass'], TI['meadow']) for c in cs):
                 continue
-            if n != 'lamp' and any((c[0], c[1] - 1) in keep for c in cs):      # nothing stands right before a cell the story sets a figure on
-                continue
-            if n == 'lamp' and any((x, y - k) in keep for k in (1, 2, 3)):       # ... and no lamp's head before one
+            if any((c[0], c[1] - 1) in keep for c in cs):      # nothing stands right before a cell the story sets a figure on
                 continue
             break
         else:
             continue
         M['objs'].append((n, px, py))
-        if n == 'lamp' and 'lamp_glow' in SM:
-            M['objs'].append(('lamp_glow', px, py + 20))
         for c in cs:
             taken.add(c)
             if not SM[n][6]:
@@ -1354,7 +1430,7 @@ def quad_specks(M):
     n = 0
     for y in range(1, M['h'] - 1):
         for x in range(1, M['w'] - 1):
-            if ((x + 0.5 - cx) / (QUAD_RING[0] + 3)) ** 2 + ((y + 0.5 - cy) / (QUAD_RING[1] + 3)) ** 2 <= 1 and M['terr'][y][x] != TI['plaza'] and M['terr'][y][x] >= 2 \
+            if ((x + 0.5 - cx) / (QUAD_RING[0] + 3)) ** 2 + ((y + 0.5 - cy) / (QUAD_RING[1] + 3)) ** 2 <= 1 and M['terr'][y][x] not in (TI['plaza'], TI['cobble']) and M['terr'][y][x] >= 2 \
                     and sum(1 for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)) if M['terr'][y + b][x + a] == TI['plaza']) >= 3:
                 M['terr'][y][x] = TI['plaza']
                 M['deco'][y][x] = 0

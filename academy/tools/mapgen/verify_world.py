@@ -6,6 +6,8 @@
 Per outdoor map: the road cells of every exit must be free on both sides of the edge (the game puts the player on
 the same tile of the neighbour), all exits must lie in one walkable region, and doors, places and spots must be
 reachable from it. Also reports how much free ground cannot be reached at all.
+Last: verify_figures.py - every cell the game stands a figure on shows that figure (not hidden behind a house, a tree, a
+stall) and can be stood on and walked to.
 """
 import sys, json, base64
 W = json.load(open(sys.argv[1], encoding='utf-8'))
@@ -161,5 +163,16 @@ for l in warn:
     print('  note:', l)
 for l in bad:
     print('  ERROR:', l)
+# every cell the game stands a figure on shows that figure and can be walked to (verify_figures.py; needs the sheets beside world.json)
+import os
+if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'obj_natur.png')) or os.path.exists(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'objects.png')):
+    import verify_figures
+    fbad, fnum = verify_figures.check(sys.argv[1])
+    print('figure cells: %(cells)d on %(maps)d maps and rooms; too hidden %(hidden)d, head hidden %(head)d, closed %(closed)d, unreachable %(unreachable)d (seated: %(seated)d)' % fnum)
+    for b_ in fbad:
+        print('  ERROR: %s (%d,%d) %s: %s' % b_)
+    bad += fbad
+else:
+    print('  note: no object sheets beside world.json, figure cells not checked')
 print('OK' if not bad else '%d errors' % len(bad))
 sys.exit(1 if bad else 0)
