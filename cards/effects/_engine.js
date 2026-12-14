@@ -1679,6 +1679,8 @@ class GameEngine {
       _switchTurnInFlightKey: this._switchTurnInFlightKey ?? null,
       _switchTurnInFlightInfo: this._switchTurnInFlightInfo ?? null,
       _switchTurnInFlight: this._switchTurnInFlight || false,
+      // The White Eye: Abgangsbuch (`_rueckkehrBuch`) — eine Vormerkung aus einem Rollout (Hand-Abgang, der nie ankam) darf das echte Spiel nicht täuschen.
+      _rueckkehrBuch: (this._rueckkehrBuch || []).map(e => ({ ...e })),
     };
     // Periodic snapshot-size sample for diagnostics. Once every 200
     // snapshots, JSON-serialize the snap and trail-write its size.
@@ -1837,6 +1839,7 @@ class GameEngine {
     // die Simulation und blockiert den echten als vermeintliches
     // Duplikat.
     this._switchTurnInFlightKey = snap._switchTurnInFlightKey ?? null;
+    this._rueckkehrBuch = Array.isArray(snap._rueckkehrBuch) ? snap._rueckkehrBuch.map(e => ({ ...e })) : [];
     this._switchTurnInFlightInfo = snap._switchTurnInFlightInfo ?? null;
     this._switchTurnInFlight = snap._switchTurnInFlight || false;
     // External refs (room, io, sendGameState, onGameOver, _cpuDriver,
@@ -2681,6 +2684,9 @@ class GameEngine {
         }
         if ((delCount ?? 0) > 0) engine._rarityTake(pi, 'hand', start, delCount);   // Rarity-Identitaet: die entfernte Kopie nimmt ihre Rarity mit
         const result = origSplice.call(this, start, delCount, ...items);
+        // The White Eye (`returnsToHandWhenSentToDiscard`): Hand-Abgang vormerken, Rückkehr in eine Hand austragen (`_rueckkehrBuch`).
+        for (const n of result) engine._rueckkehrBuchen(n);
+        for (const n of items) engine._rueckkehrAustragen(n);
         // Rebase every registered field's map on `ps`.
         for (const [fieldName] of engine._handIndexedFields) {
           if (ps[fieldName]) {
@@ -2688,6 +2694,15 @@ class GameEngine {
           }
         }
         return result;
+      },
+    });
+    // The White Eye: kommt eine vorgemerkte Karte per `push` in eine Hand (Diebstahl, Rückholung aus der Ablage …), ist ihr Weg zu Ende.
+    Object.defineProperty(ps.hand, 'push', {
+      configurable: true, writable: true, enumerable: false,
+      value: function(...items) {
+        const r = Array.prototype.push.apply(this, items);
+        if (!engine._rueckkehrEigen && engine._rueckkehrBuch?.length) for (const n of items) engine._rueckkehrAustragen(n);
+        return r;
       },
     });
     Object.defineProperty(ps.hand, '_hasRevealInterceptor', {
@@ -2702,6 +2717,7 @@ class GameEngine {
     }
     const inst = new CardInstance(name, owner, zone, heroIdx, zoneSlot);
     inst.turnPlayed = this.gs.turn || 0;
+    if (zone !== ZONES.HAND && zone !== ZONES.DISCARD && this._rueckkehrBuch?.length) this._rueckkehrAustragen(name);   // The White Eye: aufs Brett gekommen (`_rueckkehrBuch`)
     this._stempleStapelNr(inst);   // Darion: Legereihenfolge im Platz (Namen-Array und Instanzen bleiben so einander zuordenbar)
     this.cardInstances.push(inst);
     // W63c: eine fremde Handkarte (Charme Lv 2, Diebstahl, Geschenk …) betritt das Brett — die Instanz gehoert weiter ihrem BESITZER.
@@ -16236,8 +16252,8 @@ class GameEngine {
     const jetzt = () => engine.gs.turn;
     const def = (name, fn) => Object.defineProperty(arr, name, { value: fn, enumerable: false, configurable: true, writable: true });
     def('_stempelVerfolgt', true);
-    def('push', function (...items) { stamps().push(...items.map(jetzt)); const r = Array.prototype.push.apply(this, items); engine._geloeschtMeldung(pi, items); return r; });
-    def('unshift', function (...items) { stamps().unshift(...items.map(jetzt)); const r = Array.prototype.unshift.apply(this, items); engine._geloeschtMeldung(pi, items); return r; });
+    def('push', function (...items) { stamps().push(...items.map(jetzt)); const r = Array.prototype.push.apply(this, items); for (const n of items) engine._rueckkehrAustragen(n); engine._geloeschtMeldung(pi, items); return r; });
+    def('unshift', function (...items) { stamps().unshift(...items.map(jetzt)); const r = Array.prototype.unshift.apply(this, items); for (const n of items) engine._rueckkehrAustragen(n); engine._geloeschtMeldung(pi, items); return r; });
     def('pop', function () { engine._rarityTake(pi, 'xp', this.length - 1, 1); stamps().pop(); return Array.prototype.pop.call(this); });
     def('shift', function () { engine._rarityTake(pi, 'xp', 0, 1); stamps().shift(); return Array.prototype.shift.call(this); });
     def('splice', function (...args) {
@@ -16526,8 +16542,96 @@ class GameEngine {
       return rest;
     };
     // ★ W14b (Q150): jede Karte, die WIRKLICH in die Ablage gelangt (nach der Root-Umleitung), wird gemeldet (`_ablageMeldung`).
-    def('push', function (...items) { const rest = filtern(items); const r = Array.prototype.push.apply(this, rest); engine._ablageMeldung(pi, rest); return r; });
-    def('unshift', function (...items) { const rest = filtern(items); const r = Array.prototype.unshift.apply(this, rest); engine._ablageMeldung(pi, rest); return r; });
+    def('push', function (...items) { const rest = filtern(items); const r = Array.prototype.push.apply(this, rest); engine._ablageRueckkehrPruefen(pi, this, rest); engine._ablageMeldung(pi, rest); return r; });
+    def('unshift', function (...items) { const rest = filtern(items); const r = Array.prototype.unshift.apply(this, rest); engine._ablageRueckkehrPruefen(pi, this, rest); engine._ablageMeldung(pi, rest); return r; });
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  „SENT TO YOUR DISCARD PILE … EXCEPT FROM YOUR HAND" (Spielgestalter 14.12.2026, The White Eye:
+  //  „jede Bewegung zum Discard Pile, außer von der Hand, holt White Eye zurück")
+  //
+  //  Skript-Vertrag `returnsToHandWhenSentToDiscard: true`. Zentral an der EINEN Stelle, die jeder Weg in die
+  //  Ablage passiert (`push`/`unshift` des Stapels, `_ablageUmleitungVerfolgen`): landet eine solche Karte in der
+  //  Ablage von `pi`, kommt sie gleich danach (Microtask: der Aufrufer bucht seinen Abgang zu Ende — Instanz,
+  //  Log, Flug) wieder auf die Hand von `pi` (Ablage = Besitzer). Vorab umgeleitete Wege bleiben, wie sie sind
+  //  (sie erreichen den Stapel gar nicht): Brett-Abgang `actionMoveCard` (`_returnToHand` aus `onCardLeaveZone`),
+  //  Schadenstod (`onCreatureWouldBeDiscarded`), Mill (`actionMillCards`). Gelöscht/Forsaken/Root: kein Ablegen.
+  //
+  //  Ausnahme „von der Hand": die Hand hat keinen eigenen Ablage-Weg (Kosten, Zwangsabwurf, Hand-Effekte,
+  //  verpuffte/negierte Ausspielung laufen über `hand.splice`/`takeFromPile` + Stapel-Push, teils mit `await`
+  //  dazwischen). Darum das Abgangsbuch `_rueckkehrBuch`: verlässt eine Vertragskarte die Hand (Splice-Abfang der
+  //  Hand) oder die Ablage (`_takeFromPileCore`), wird sie vorgemerkt; ihr nächster Push in eine Ablage verbraucht
+  //  die Vormerkung und bleibt liegen (Handabwurf; Rücklage nach geplatztem Griff in die Ablage). Kommt sie
+  //  woanders an (Hand, Deck, Gelöscht, Brett: `_trackCard`), wird ausgetragen. Vormerkungen gelten nur im
+  //  laufenden Zug. CPU-Was-wäre-wenn (Push, Bewertung, Pop) bleibt unberührt: der Microtask prüft, ob die Karte
+  //  noch daliegt.
+  // ═══════════════════════════════════════════════════════════════
+
+  _hatRueckkehrVertrag(name) {
+    if (typeof name !== 'string' || !name) return false;
+    try { return !!loadCardEffect(name)?.returnsToHandWhenSentToDiscard; } catch { return false; }
+  }
+
+  /** Vertragskarte verlässt Hand oder Ablage: vormerken. */
+  _rueckkehrBuchen(name) {
+    if (!this._hatRueckkehrVertrag(name)) return;
+    const t = this.gs?.turn || 0;
+    this._rueckkehrBuch = (this._rueckkehrBuch || []).filter(e => e.t === t);
+    this._rueckkehrBuch.push({ n: name, t });
+  }
+
+  /** Eine Vormerkung dieses Namens entfernen (aus dem laufenden Zug); true, wenn es eine gab. */
+  _rueckkehrAustragen(name) {
+    const buch = this._rueckkehrBuch;
+    if (!buch || !buch.length || !this._hatRueckkehrVertrag(name)) return false;
+    const t = this.gs?.turn || 0;
+    const i = buch.findIndex(e => e.n === name && e.t === t);
+    if (i >= 0) buch.splice(i, 1);
+    if (buch.some(e => e.t !== t)) this._rueckkehrBuch = buch.filter(e => e.t === t);
+    return i >= 0;
+  }
+
+  /** Aus `push`/`unshift` der Ablage von `pi` (nach den Lösch-Umleitungen): Vertragskarten zurück auf die Hand, außer vom Handabwurf. */
+  _ablageRueckkehrPruefen(pi, arr, items) {
+    if (!items?.length) return;
+    let zurueck = null;
+    for (const n of items) {
+      if (!this._hatRueckkehrVertrag(n)) continue;
+      if (this._rueckkehrAustragen(n)) continue;   // kam von der Hand (bzw. war schon in der Ablage): bleibt liegen
+      (zurueck || (zurueck = new Map())).set(n, (zurueck.get(n) || 0) + 1);
+    }
+    if (!zurueck) return;
+    for (const [name, anzahl] of zurueck) {
+      const soll = arr.reduce((a, x) => a + (x === name ? 1 : 0), 0);   // Bestand gleich nach dem Push
+      queueMicrotask(() => this._ablageRueckkehrEinloesen(pi, arr, name, anzahl, soll));
+    }
+  }
+
+  _ablageRueckkehrEinloesen(pi, arr, name, anzahl, soll) {
+    const ps = this.gs?.players?.[pi];
+    if (!ps || ps.discardPile !== arr) return;   // Zustand inzwischen ersetzt (Zurückspulen, Probe)
+    const ist = arr.reduce((a, x) => a + (x === name ? 1 : 0), 0);
+    // Was der Aufrufer schon wieder herausgenommen hat (Was-wäre-wenn mit `pop`, eigene Rückholung), zählt nicht mit.
+    let n = Math.min(anzahl, ist - (soll - anzahl));
+    if (!(n > 0)) return;
+    if (!ps.hand) ps.hand = [];
+    for (; n > 0; n--) {
+      const idx = arr.lastIndexOf(name);
+      if (idx < 0) break;
+      arr.splice(idx, 1);
+      const waise = this.cardInstances.find(c => c.zone === ZONES.DISCARD && c.name === name && (c.originalOwner ?? c.owner) === pi);
+      if (waise) this._untrackCard(waise.id);
+      this._rueckkehrEigen = true;
+      try { ps.hand.push(name); } finally { this._rueckkehrEigen = false; }
+      this._trackCard(name, pi, ZONES.HAND);
+      this._autoRevealOnEnterHand(pi, ps.hand.length - 1, name);
+      this._broadcastEvent('play_pile_transfer', {
+        owner: pi, cardName: name, from: 'discard', to: 'hand',
+        toHandIdx: ps.hand.length - 1, finalHandSize: ps.hand.length,
+      });
+      this.log('card_added_to_hand', { player: ps.username, card: name, by: 'Rückkehr statt Ablage' });
+    }
+    this.sync();
   }
 
   /**
@@ -17438,6 +17542,13 @@ class GameEngine {
     // jedes Ziel — Deleted Pile, Deck, Ablage.
     if (cardInstance._returnToHand && toZone !== ZONES.HAND) {
       delete cardInstance._returnToHand;
+      // The White Eye (`_returnToHandBesitzer`, 14.12.2026): „sent to YOUR discard pile … add it to your hand" — die Ablage wäre die des
+      // BESITZERS gewesen (W63c), also auch seine Hand; wie Heldentod- und Schadenstod-Weg. Ohne Marke bleibt es beim Bounce an den Kontrolleur (W64c).
+      if (cardInstance._returnToHandBesitzer) {
+        delete cardInstance._returnToHandBesitzer;
+        const _besitzer = this.kartenBesitzerVon(cardInstance);
+        if (Number.isInteger(_besitzer) && _besitzer >= 0 && this.gs.players[_besitzer]) opts = { ...opts, toPlayer: _besitzer };
+      }
       toZone    = ZONES.HAND;
       toHeroIdx = -1;
       toSlot    = -1;
@@ -25005,6 +25116,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   _takeFromPileCore(pi, ps, arr, pile, idx, name, opts) {
     this._letheTakeAt(ps, pile, idx);   // v1443: Stempel GENAU dieses Platzes
     arr.splice(idx, 1);
+    if (pile === 'discard') this._rueckkehrBuchen(name);   // The White Eye: zurück in die Ablage (geplatzter Griff) ist kein neues Ablegen (`_rueckkehrBuch`)
     // ★★ v1222: Verlaesst eine Karte die HAND, wird sofort abgeglichen.
     // Der Client verdeckt den Startplatz einer abfliegenden Handkarte
     // nur, solange die Hand noch so gross ist wie beim Abflug; bleibt
@@ -25070,6 +25182,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     const arr = this._pileArray(ps, pile);
     if (!arr || !name) return false;
     this._vergissHandZugangUnterwegs(pi, name, pile);   // W72a: die Karte geht doch nicht auf die Hand
+    // The White Eye (`_rueckkehrBuch`): zurück an den alten Platz ist kein neues Ablegen — mit Index (Splice, ohne Stapel-Überlagerung) hier austragen;
+    // ohne Index verbraucht der Push der Ablage die Vormerkung selbst. Hand: ihr Abfang trägt aus.
+    if (pile !== 'hand' && !(pile === 'discard' && !(idx != null && idx >= 0 && idx <= arr.length))) this._rueckkehrAustragen(name);
     // Mit Index: exakt dorthin zurueck (Zustand wie vor der Entnahme,
     // kein Mischen). Ohne Index: ans Ende, Deck wird gemischt.
     if (idx != null && idx >= 0 && idx <= arr.length) { arr.splice(idx, 0, name); return true; }
@@ -25569,6 +25684,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     else if (pi >= 0 && pile === 'deleted') this._geloeschtVerfolgen(pi);
     const arr = this._pileArray(ps, pile);
     if (!arr || pile === 'hand') return 0;   // Hand: `handZugang(Sync)` / `returnToPile(pi, 'hand', …)`
+    if (pile !== 'discard' && pile !== 'deleted') for (const n of liste) this._rueckkehrAustragen(n);   // The White Eye: angekommen (Ablage/Gelöscht: ihre Überlagerung)
     if (Number.isInteger(opts.index) && opts.index >= 0 && opts.index <= arr.length) arr.splice(opts.index, 0, ...liste);
     else if (opts.oben && (pile === 'deck' || pile === 'potionDeck' || pile === 'sideDeck')) arr.unshift(...liste);
     else arr.push(...liste);
