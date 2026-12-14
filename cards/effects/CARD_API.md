@@ -27790,3 +27790,5 @@ Ausrüstung mit Heldenpreis: Skript-Hook `equipCostMultiplier(gs, pi, heroOwner,
 **CPU:** wählt die Vorlage mit den meisten HP, erste freie Zone.
 
 **Animation (`public/app-fx-100.jsx`):** `play_echo_summon` `{ from, to, ms }` (Ringe an der Vorlage, laufender Ringzug zur Zielzone, Blitz mit drei Echo-Ringen) und `play_echo_dampen` (kontrahierende Ringe, 480 ms). Server-Konstanten `ANIM_MS = 1300` / `ECHO_NACH_MS = 800` müssen `GESAMT_MS` / `ECHO_MS` in der Datei entsprechen (Test `echo-child-of-the-salt-dunes`). Klänge: `pull_sparkle`, `elem_wind`, `booster_glitter`, `negate`. Kartenbild und Held-Idle-Sprite fehlen noch.
+
+**Echo – Kunst:** `data/card-art/native/Echo_Child_of_the_Salt_Dunes.png` (76×50, aus dem gelieferten 610×400-Bild im 8-px-Raster zurückgerechnet, Zellenmedian) + Eintrag in `data/card-art/index.json`, Atlas neu gepackt (`scripts/grafik/build-card-art.py`; danach `node scripts/value/build-vocab.js`). Ein Held-Idle-Sprite fehlt weiterhin.
