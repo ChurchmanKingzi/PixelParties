@@ -538,7 +538,8 @@ async function choose(c){
     stageCheck(); applyDepartures(null);
     const box = $('choices'); box.innerHTML = ''; box.classList.remove('cardpick'); review = null; speakerId = null; renderConv(); affNow = {};
     clearTimeout(typeTimer); typingDone = true;
-    c.options.forEach((o, i) => { const b = document.createElement('button'); const who = (o.who || []).filter(met).map(w => callName(w)); b.innerHTML = renderSegs(parseInline(sub(o.text)), 9999) + ((o.hint || who.length) ? '<small>' + esc((who.length ? 'with ' + who.join(', ') : '') + (who.length && o.hint ? ' · ' : '') + (o.hint || '')) + '</small>' : ''); b.onclick = (e) => { e.stopPropagation(); unlockAudio(); sfx('ui_click', .4); box.innerHTML = ''; box.classList.remove('cardpick'); $('box').classList.remove('cardpick'); res(i); }; box.appendChild(b); });
+    c.options.forEach((o, i) => { const b = document.createElement('button'); const who = (o.who || []).filter(met).map(w => callName(w)); b.innerHTML = renderSegs(parseInline(sub(o.text)), 9999) + ((o.hint || who.length) ? '<small>' + esc((who.length ? 'with ' + who.join(', ') : '') + (who.length && o.hint ? ' · ' : '') + (o.hint || '')) + '</small>' : ''); if (o.clothes && STORY.clothes && STORY.clothes.iconInto) { try { const ic = document.createElement('canvas'); ic.className = 'opt-ic'; ic.dataset.clKeep = '1'; STORY.clothes.iconInto(ic, o.clothes, 44, 56); const lab = document.createElement('span'); lab.className = 'opt-lab'; lab.innerHTML = b.innerHTML; b.innerHTML = ''; b.classList.add('opt-cl'); b.append(ic, lab); } catch (e) {} } if (o.art && window.PPShopUI && window.PPShopUI.sprite) { try { const ic = window.PPShopUI.sprite(o.art, 3); if (ic) { const lab = document.createElement('span'); lab.className = 'opt-lab'; lab.innerHTML = b.innerHTML; b.innerHTML = ''; b.classList.add('opt-art'); b.append(ic, lab); } } catch (e) {} }   // Schalter und Formulare (Option { art }, shop-ui.js sprite): kleines Pixel-Sprite neben dem Text; Kleidung kaufen: das Stück als Pixel-Symbol neben dem Namen
+      b.onclick = (e) => { e.stopPropagation(); unlockAudio(); sfx('ui_click', .4); box.innerHTML = ''; box.classList.remove('cardpick'); $('box').classList.remove('cardpick'); res(i); }; box.appendChild(b); });
     // Kartenwahl: haben ALLE Optionen eine Karte (o.card: Name oder (s) => Name), zeigt die Auswahl die Kartenbilder nebeneinander
     // (Bild wie bei gewonnenen Karten, cards-ui.js io.cardPic), Text darunter. Die Textbox wird dafür höher (#box.cardpick).
     const cardOf = (o) => { try { const v = typeof o.card === 'function' ? o.card(S) : o.card; return v ? String(v) : ''; } catch (e) { return ''; } };
@@ -1529,6 +1530,7 @@ function askName(){
 </script>
 
 <script src="rarities.js"></script>
+<script src="shop-ui.js"></script>
 <script src="cards-ui.js"></script>
 <script src="profile-ui.js"></script>
 <script src="save-ui.js"></script>
@@ -1563,3 +1565,4 @@ function askName(){
 <script src="fnd.js"></script>
 <script src="voices-data.js"></script>
 <script src="voices.js"></script>
+<script src="minimap-mini.js"></script>

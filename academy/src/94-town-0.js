@@ -318,7 +318,7 @@ const WEAR_HAS = (s, id) => !!(s.clothes && s.clothes.own && s.clothes.own[id] !
 // show(s): zusätzliche Bedingung, z. B. ROTA (Tagesauswahl eines Ladens)
 const WEAR = (text, price, id, name, steps, show) => O(text, [{ coins: -price },
   { run: (s) => { const C = STORY.clothes; if (C && C.give) C.give(id, s); else { const L = (s.vars.clothes_owed = s.vars.clothes_owed || []); if (L.indexOf(id) < 0) L.push(id); } } },
-  ...(steps || []), { text: "(" + name + ". It is in your Pockets, under Clothes.)" }], { when: (s) => !WEAR_HAS(s, id) && (s.coins || 0) >= price && (!show || show(s)) });
+  ...(steps || []), { text: "(" + name + ". It is in your Pockets, under Clothes.)" }], { clothes: id, when: (s) => !WEAR_HAS(s, id) && (s.coins || 0) >= price && (!show || show(s)) });
 // Tagesauswahl (Spielgestalter 7.12.2026, viele neue Stücke): von den Stücken in ids, die Rowan noch nicht hat, liegen jeden Tag n
 // andere aus (fester Wechsel nach Tag und Laden). ROTA(ids, n, salt, dayOf) → (id) → show(s); dayOf(s) zählt die Tage (Standard s.day).
 const ROTA = (ids, n, salt, dayOf) => (id) => (s) => {

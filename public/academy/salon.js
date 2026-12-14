@@ -38,8 +38,8 @@
 
   // ── Farbrad aus Palettenfarben: Farbton rundum, Sättigung nach außen, Helligkeit in Stufen ──
   const LIGHT = [18, 32, 46, 60, 74, 88];                  // Helligkeitsstufen (CIE-L*) des Rads
-  const WR = 8, WC = 12;                                    // Rad: Radius in Zellen, Zellgröße in px (groß genug für den Finger)
-  const WN = 2 * WR + 1;
+  const WR = 8, WN = 2 * WR + 1;                           // Rad: Radius und Kantenlänge in Zellen
+  let WC = 12;                                              // Zellgröße in px (ganzzahlig, beim Öffnen nach Bildschirmhöhe: groß genug für den Finger, klein genug für ein Bild)
   const labOf = (() => {
     const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }, m = new Map();
     return (h) => {
@@ -145,19 +145,24 @@
     const o = $('overlay'); o.hidden = false;
     const cur = C.hairColor();
     let lt = 2; if (cur) for (let l = 0; l < LIGHT.length; l++) if (wheel(l).includes(cur)) { lt = l; break; }
-    let h = '<div class="sl-win"><h2>' + esc(NAME) + ' — Price List</h2><div class="note">' + HOURS.replace(/\.$/, '') + ' · You have <span class="ppc-coin" data-sl-coins="1"></span></div>'
-      + '<div class="cl-wrap sl-wrap"><div class="cl-stage sl-stage"><canvas class="cl-big" data-sl-big="1"></canvas>'
+    WC = window.innerHeight < 700 || window.innerWidth < 640 ? 8 : 10;
+    // EIN Bild: links die Figur mit den Richtungen, rechts oben die Frisuren (scrollt in sich), rechts unten die angepinnte Farbwahl
+    // (immer sichtbar), ganz unten die Rechnung. Das Fenster hat feste Höhe; nur die Frisurenliste rollt.
+    let h = '<div class="sl-win"><div class="sl-head"><h2>' + esc(NAME) + '</h2><div class="note">' + HOURS.replace(/\.$/, '') + ' · You have <span class="ppc-coin" data-sl-coins="1"></span></div></div>'
+      + '<div class="sl-main"><div class="sl-stage"><canvas class="cl-big" data-sl-big="1"></canvas>'
       + '<div class="cl-rot"><button data-sl-rot="-1" title="Turn left">&lt;</button><span data-sl-rotn="1"></span><button data-sl-rot="1" title="Turn right">&gt;</button></div>'
-      + (hatOn() ? '<div class="note sl-hat">Shown without your hat.</div>' : '') + '</div><div class="cl-side">';
-    h += '<div class="hh">CUT · ' + MIN_CUT + ' MIN</div><div class="note">New cut ' + PRICE_CUT_NEW + ' SC · a cut you have had before ' + PRICE_CUT_AGAIN + ' SC · back to your own curls ' + PRICE_CUT_OWN + ' SC</div><div class="cl-grid sl-grid">';
+      + (hatOn() ? '<div class="note sl-hat">Shown without your hat.</div>' : '') + '</div><div class="sl-side">';
+    h += '<section class="sl-box sl-cut"><div class="sl-bh"><span>CUT · ' + MIN_CUT + ' MIN</span><span class="note">new ' + PRICE_CUT_NEW + ' · had before ' + PRICE_CUT_AGAIN + ' · own curls ' + PRICE_CUT_OWN + ' SC</span></div><div class="sl-scroll"><div class="cl-grid sl-grid">';
     for (const id of HAIR) h += '<button class="cl-t sl-t" data-sl-hair="' + id + '"><canvas data-sl-icon="' + id + '" width="36" height="72"></canvas><span class="sl-nm">' + esc(CAT[id].name) + '</span><span class="sl-p"></span></button>';
-    h += '</div><div class="pk-det cl-det" data-sl-det="1"></div>';
-    h += '<div class="hh">COLOR · ' + MIN_DYE + ' MIN</div><div class="note">Classic shade ' + PRICE_DYE_CLASSIC + ' SC · any color from the wheel ' + PRICE_DYE_WHEEL + ' SC · wash out to natural ' + PRICE_DYE_NATURAL + ' SC · cut and color together ' + MIN_BOTH + ' min</div><div class="sl-dye">';
-    for (const p of P.presets) h += '<button class="sl-swb" data-sl-dye="' + (p.base || '') + '" title="' + esc(p.name) + '">' + swatch(p.base) + '</button>';
-    h += '</div><div class="sl-wheel"><canvas data-sl-wheel="1" tabindex="0" width="' + WN * WC + '" height="' + WN * WC + '" title="Pick a color (arrow keys move)"></canvas><div class="sl-light">';
+    h += '</div></div><div class="pk-det cl-det sl-det" data-sl-det="1"></div></section>';
+    h += '<section class="sl-box sl-col"><div class="sl-bh"><span>COLOR · ' + MIN_DYE + ' MIN</span><span class="note">classic ' + PRICE_DYE_CLASSIC + ' · wheel ' + PRICE_DYE_WHEEL + ' · natural ' + PRICE_DYE_NATURAL + ' SC</span></div><div class="sl-colbody">'
+      + '<div class="sl-wheel"><canvas data-sl-wheel="1" tabindex="0" width="' + WN * WC + '" height="' + WN * WC + '" title="Pick a color (arrow keys move)"></canvas><div class="sl-light">';
     for (let i = LIGHT.length - 1; i >= 0; i--) h += '<button class="sl-lt" data-sl-lt="' + i + '" title="' + (i === LIGHT.length - 1 ? 'Lightest' : i === 0 ? 'Darkest' : 'Lighter / darker') + '"><i data-sl-ltc="' + i + '"></i></button>';
-    h += '</div></div></div></div>'
+    h += '</div></div><div class="sl-dye">';
+    for (const p of P.presets) h += '<button class="sl-swb" data-sl-dye="' + (p.base || '') + '" title="' + esc(p.name) + '">' + swatch(p.base) + '</button>';
+    h += '</div></div></section></div></div>'
       + '<div class="sl-bill"><div class="sl-rows" data-sl-bill="1"></div><p><button data-sl-pay="1"></button> <button id="ovok">Leave</button></p></div></div>';
+    
     o.innerHTML = h;
     const box = o.firstChild;
     win = { box, hair: C.worn('hair'), color: cur, dir: 0, lt, cur: [WR, WR], msg: '', spent: false };
@@ -187,26 +192,35 @@
   C.onLoaded(() => { if (win && win.box.isConnected) { paintTiles(); paintBig(); } });
 
   const css = document.createElement('style');
-  css.textContent = '#overlay>.sl-win{padding-top:0;padding-bottom:0}.sl-win h2{padding-top:14px}.sl-win .sl-stage{position:sticky;top:0;z-index:2;background:var(--panel);padding:6px 4px 0;margin:0 -4px;box-shadow:0 6px 0 var(--panel)}.sl-hat{font-size:15px;margin-top:4px}'
+  css.textContent = '#overlay>.sl-win{display:flex;flex-direction:column;gap:8px;max-width:880px;height:min(94vh,780px);overflow:hidden;padding:10px 14px}'
+    + '.sl-head{flex:0 0 auto;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.sl-head h2{margin:0}.sl-head .note{font-size:16px}'
+    + '.sl-main{flex:1 1 auto;min-height:0;display:flex;gap:14px}'
+    + '.sl-stage{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;width:min(190px,28%)}.sl-stage .cl-big{max-width:100%;height:auto;max-height:calc(100% - 60px)}.sl-hat{font-size:15px;text-align:center}'
+    + '.sl-side{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:10px}'
+    + '.sl-box{display:flex;flex-direction:column;min-height:0;background:#12101f;box-shadow:0 0 0 2px #3e3e51;padding:6px 8px 6px}'
+    + '.sl-bh{flex:0 0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--title);font-size:13px;letter-spacing:.08em;color:var(--gold);padding-bottom:4px}.sl-bh .note{font-family:var(--body);letter-spacing:0;font-size:15px}'
+    + '.sl-cut{flex:1 1 0}.sl-scroll{flex:1 1 0;min-height:0;overflow-y:auto;padding:4px 6px 4px 2px;scrollbar-color:var(--gold) var(--edge);scrollbar-width:thin}'
+    + '.sl-det{flex:0 0 auto;margin:6px 0 0;padding:4px 8px;font-size:15px;line-height:1.05}'
+    + '.sl-col{flex:0 0 auto}.sl-colbody{display:flex;gap:14px;align-items:flex-start}'
     + '.sl-t{display:flex;flex-direction:column;align-items:center;width:88px;padding:4px 2px;line-height:1.05;text-align:center;font-size:15px}.sl-t canvas{margin:0 auto 2px}'
     + '.sl-nm{display:block;min-height:32px;color:var(--text)}.sl-p{display:block;color:var(--gold)}.sl-t.now .sl-p{color:var(--dim)}'
     + '.sl-t.now:not(.on){box-shadow:0 0 0 2px #9ba3ca}'
-    + '.sl-dye{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.sl-swb{display:flex;padding:4px;background:#1a1a2e;border:0;box-shadow:0 0 0 2px #3e3e51}'
+    + '.sl-dye{flex:1 1 auto;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}.sl-swb{display:flex;padding:4px;background:#1a1a2e;border:0;box-shadow:0 0 0 2px #3e3e51}'
     + '.sl-swb i{display:block;width:9px;height:28px}.sl-swb.on{box-shadow:0 0 0 2px #fbc86a,0 0 0 4px #12101f}'
     + '.sl-sw{display:inline-flex;vertical-align:middle;padding:2px;background:#1a1a2e;box-shadow:0 0 0 2px #3e3e51}.sl-sw i{display:block;width:5px;height:12px}'
-    + '.sl-wheel{display:flex;align-items:flex-start;gap:12px;margin:4px 0 8px}.sl-wheel canvas{image-rendering:pixelated;cursor:pointer;background:#1a1a2e;padding:4px;box-shadow:0 0 0 2px #3e3e51;max-width:calc(100% - 60px);touch-action:manipulation}'
+    + '.sl-wheel{flex:0 0 auto;display:flex;align-items:flex-start;gap:8px}.sl-wheel canvas{image-rendering:pixelated;cursor:pointer;background:#1a1a2e;padding:4px;box-shadow:0 0 0 2px #3e3e51;touch-action:manipulation}'
     + '.sl-wheel canvas:focus-visible{outline:none;box-shadow:0 0 0 2px #fbc86a}'
-    + '.sl-light{display:flex;flex-direction:column;gap:6px}.sl-lt{padding:3px;line-height:0;background:#1a1a2e;border:0;box-shadow:0 0 0 2px #3e3e51}.sl-lt i{display:block;width:30px;height:23px}'
+    + '.sl-light{display:flex;flex-direction:column;gap:5px}.sl-lt{padding:3px;line-height:0;background:#1a1a2e;border:0;box-shadow:0 0 0 2px #3e3e51}.sl-lt i{display:block;width:26px;height:18px}'
     + '.sl-lt.on{box-shadow:0 0 0 2px #fbc86a,0 0 0 4px #12101f}'
-    + '.sl-bill{position:sticky;bottom:0;z-index:3;background:var(--panel);box-shadow:0 -2px 0 var(--edge);padding:6px 0 14px;margin-top:8px}.sl-bill p{margin:6px 0 0}'
-    + '.sl-row{display:flex;gap:10px;align-items:center;font-size:18px}.sl-row>span:first-child{flex:0 0 52px;color:var(--dim)}.sl-v{flex:1 1 auto;min-width:0}.sl-n{flex:0 0 auto;color:var(--gold)}'
-    + '.sl-sum{margin-top:2px;box-shadow:0 -2px 0 var(--edge)}.sl-sum .sl-v{color:var(--dim)}.sl-why{min-height:20px}'
-    + '@media (max-width:560px){.sl-win .sl-wrap{gap:6px}.sl-t{width:calc(33.3% - 4px)}}'
-    // niedriger Bildschirm (Handy quer): Titel und Rechnung je in einer Zeile, damit Figur und Liste Platz behalten
-    + '@media (max-height:520px){.sl-win h2{display:inline-block;margin:0 10px 2px 0;padding-top:8px}.sl-win>.note{display:inline;font-size:15px}'
-    + '.sl-bill{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;padding:4px 0 8px;margin-top:4px}.sl-rows{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;flex:1 1 300px}'
-    + '.sl-row{font-size:16px;gap:6px}.sl-row>span:first-child{flex:0 0 auto}.sl-v{flex:0 1 auto}.sl-sum{box-shadow:none;margin:0}'
-    + '.sl-why{flex:1 1 100%;font-size:15px;min-height:0}.sl-bill p{margin:0;flex:0 0 auto}}';
+    + '.sl-bill{flex:0 0 auto;box-shadow:0 -2px 0 var(--edge);padding:6px 0 0;display:flex;gap:16px;align-items:flex-end}.sl-rows{flex:1 1 auto;min-width:0}.sl-bill p{margin:0;flex:0 0 auto;display:flex;gap:8px}'
+    + '.sl-row{display:flex;gap:10px;align-items:center;font-size:18px;line-height:1.15}.sl-row>span:first-child{flex:0 0 52px;color:var(--dim)}.sl-v{flex:1 1 auto;min-width:0}.sl-n{flex:0 0 auto;color:var(--gold)}'
+    + '.sl-sum{margin-top:2px;box-shadow:0 -2px 0 var(--edge)}.sl-sum .sl-v{color:var(--dim)}.sl-why{min-height:18px;font-size:15px}'
+    + '@media (max-width:640px){.sl-main{flex-direction:column}.sl-stage{flex-direction:row;width:auto;align-items:center}.sl-stage .cl-big{max-height:150px}.sl-colbody{flex-wrap:wrap}.sl-t{width:calc(33.3% - 4px)}.sl-bill{flex-wrap:wrap}}'
+    // niedriger Bildschirm (Handy quer): kleinere Kacheln, Rechnung in Zeilen nebeneinander
+    + '@media (max-height:620px){#overlay>.sl-win{height:98vh;padding:6px 10px;gap:4px}.sl-head h2{font-size:16px}.sl-head .note{font-size:14px}.sl-t{width:72px}.sl-nm{min-height:26px;font-size:13px}.sl-bh .note{display:none}'
+    + '.sl-row{font-size:15px}.sl-why{display:none}.sl-stage{width:104px}.sl-stage .cl-big{max-height:130px}.sl-box{padding:4px 6px}.sl-det{display:none}'
+    + '.sl-stage .cl-rot span{display:none}.sl-stage .cl-rot{gap:12px;margin-top:2px}.sl-side{flex-direction:row;gap:8px}.sl-cut{flex:1 1 0;min-width:0}.sl-col{flex:0 0 232px}.sl-colbody{flex-direction:column;gap:6px}.sl-dye{gap:4px}.sl-swb{padding:2px}.sl-swb i{width:6px;height:14px}.sl-lt i{width:20px;height:11px}'
+    + '.sl-bill{padding-top:4px;gap:10px;align-items:center}.sl-rows{display:flex;flex-wrap:wrap;gap:0 14px}.sl-sum{box-shadow:none;margin:0}.sl-row>span:first-child{flex:0 0 auto}.sl-v{flex:0 1 auto}}';
   document.head.append(css);
 
   // Der Stuhl als Stelle auf der Karte; außerhalb der Öffnungszeiten trägt er nur den Hinweis

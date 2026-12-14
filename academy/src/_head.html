@@ -148,6 +148,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .pamap.two .pam-wrap { flex-direction: row; align-items: flex-start; }
 .pamap .mapbox { aspect-ratio: auto; max-height: none; margin: 0; flex: 0 0 auto; box-sizing: content-box; border: 2px solid var(--edge); box-shadow: 0 0 0 2px #000; background: #0c2130; touch-action: manipulation; overflow: hidden; }
 .pamap .mapbox canvas { position: absolute; inset: auto; left: 0; top: 0; image-rendering: pixelated; }
+.pamap .pam-lay { position: absolute; left: 0; top: 0; will-change: transform; }
+.pamap .pam-top { pointer-events: none; z-index: 3; }
+.pamap .pam-top[hidden] { display: none; }
+.pamap .pam-sc { z-index: 4; }
+.pamap .pam-box { overscroll-behavior: contain; user-select: none; -webkit-user-select: none; }
 .pamap .pin { position: absolute; transform: none; padding: 0; margin: 0; min-height: 0; background: none; border: 0; box-shadow: none; animation: none; cursor: pointer; overflow: visible; z-index: 2; font-size: 15px; }
 .pamap .pin::before { content: ""; position: absolute; inset: var(--pad, 0); }
 .pamap .pin:hover, .pamap .pin:focus-visible { outline: none; box-shadow: 0 0 0 2px #0d0b14, 0 0 0 4px #f6f2e6; z-index: 7; }

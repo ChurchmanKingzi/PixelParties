@@ -25,7 +25,7 @@
   const ORDER = R ? R.ORDER : ['common', 'uncommon', 'rare', 'prismatic', 'super', 'storm', 'spectral', 'stained', 'umbra'];
   const LABEL = R ? R.LABEL : { common: 'Common' };
   const VALUE = { common: 1, uncommon: 4, rare: 12, prismatic: 30, super: 70, storm: 140, spectral: 280, stained: 520, umbra: 1000 };
-  const PACK_PRICE = 45, MARKUP = 1.6, SELL_RATE = 0.5, BOOSTER = 'Booster Pack';
+  const PACK_PRICE = 45, MARKUP = 1.6, BOOSTER = 'Booster Pack';
   // Pack-Typen des Spiels (data/shop/Boosterpacks/boosters.json; Pools wie rarities.js cardsOfPack). w = Gewicht beim Zufall.
   const PACKS = [
     { id: 'clash', name: 'Clash of Heroes', w: 16 }, { id: 'monia', name: 'Rise of Monia', w: 14 }, { id: 'future', name: 'Dreadful Future', w: 12 },
@@ -48,8 +48,8 @@
   const NICOLAS = 'Nicolas, the Hidden Alchemist';
   // Läden: die Ware ist dieselbe wie in Pixel Academy (Q.system.SHOPS); freigeschaltet über ein Flag (shop_open_<id>).
   const SHOPS = {
-    campus_store: { name: 'The Campus Store', packs: true, singles: 0, buys: 0, note: 'Boosters and sleeves. No singles, and the store does not buy cards.' },
-    card_shop: { name: 'The Sleeve & Binder', packs: 'all', singles: 10, buys: SELL_RATE, note: 'Singles change every day. Dex and Mika buy cards at half their value.' },
+    campus_store: { name: 'The Campus Store', packs: true, singles: 0, buys: 0, note: 'Boosters, sleeves, gifts and campus wear. No singles, and the store does not buy cards.' },
+    card_shop: { name: 'The Sleeve & Binder', packs: 'all', singles: 10, buys: true, note: 'Singles change every day. Dex and Mika also buy the cards you do not play.' },
   };
   let CDB = null, POOL = null, loading = null, ART = null, MASKS = null, GART = null;
   const POOLS = {};
@@ -436,36 +436,78 @@
     return t.length ? '<div class="note">' + esc(t.join(' ')) + '</div>' : ''; };
   // Werbetext des Community-Sets: Chucks Satz von seinem Aushang (QUESTS.md › Mikoto; STORY.setname.BLURB), solange es im Regal liegt
   const blurb = (list) => { const n = setName(); return n && n.BLURB && list.some(p => p.id === 'community') ? '<div class="note">' + esc(packLabel(PACK_BY_ID.community) + ': "' + n.BLURB + '" (Chuck Kaboom)') + '</div>' : ''; };
+  // ── Läden (grafisch: shop-ui.js) ──
+  // Verkaufspreise (Balancing 14.12.2026): fester Satz statt Anteil vom Wert. Ein Booster kostet 45 SC; verkauft man ihn komplett
+  // wieder, bringt er im Mittel nur etwa 34 SC (20 000 simulierte Packs). Kaufen und Verkaufen darf sich nie lohnen (früher ≈ 157 SC je Pack, SC-Farmen).
+  const SELL_VALUE = { common: 1, uncommon: 1, rare: 2, prismatic: 3, super: 6, storm: 13, spectral: 26, stained: 48, umbra: 90 };
+  const GIFT_PRICE = 8, SLEEVE_PRICE = 30;
+  // Gegenstände im Campus Store: Geschenke, die dort verkauft werden (Feld shop der Geschenke) plus Sonnencreme
+  const campusGifts = () => { const g = (window.PPSPR && window.PPSPR.gifts) || {}; return Object.keys(g).filter(k => /campus store/i.test(g[k].shop || '') || k === 'g1_sunscreen').map(k => Object.assign({ id: k }, g[k])); };
+  // Sleeves im Regal: vier je Tag (fest je Tag, auch schon gekaufte bleiben bis Tagesende liegen)
+  const campusSleeves = () => { const all = (window.PPSleeves || []).slice(), r = rng(S.day * 7757 + 3); for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; } const have = (window.PPSleeveBox && window.PPSleeveBox.has) || (() => false);
+    const fresh = all.filter(x => !have(x.id) || ((S.shopSleeves || {})[S.day] || []).includes(x.id)); return fresh.slice(0, 4); };
+  const wearStock = (id) => { try { return window.PPClothes && window.PPClothes.shopItems ? window.PPClothes.shopItems(id) : []; } catch (e) { return []; } };
+  // Freie Kopien je Seltenheit: die im Deck benutzten Karten zählen zu den wertvollsten Exemplaren (die guten bleiben, was verkauft wird, sind die schlechtesten)
+  function sellable() {
+    const out = [];
+    for (const n of Object.keys(S.owned || {}).sort()) {
+      let u = used(n); const have = S.owned[n];
+      for (const r of ORDER.slice().reverse()) { const k = have[r] || 0; if (!k) continue; const keep = Math.min(k, u); u -= keep; if (k - keep > 0) out.push({ n, r, free: k - keep, price: SELL_VALUE[r] }); }
+    }
+    return out;
+  }
+  const KEEPER = (id) => {
+    if (id === 'card_shop') return { id: 'dex', lines: ['"Look around. Prices are on the tags, and yes, I did the math."', '"Fresh singles every morning. Don\'t ask me how they pick."', '"Anything you do not play, I will happily take off your hands."'] };
+    return { id: (S.minutes >= 1020 && S.minutes < 1200) ? 'freddie' : 'cati', lines: ['"Sleeves, sunscreen and the occasional miracle. What can I get you?"', '"The boosters change every day. The sleeves, too."', '"Sunscreen is not optional. Ask anyone who skipped it."'] };
+  };
   async function shop(id) {
     unlockAudio(); sfx('ui_prompt_open', .35); ensure(); await load();
-    const s = SHOPS[id], o = $('overlay'); o.hidden = false;
-    const draw = () => {
-      o.innerHTML = '<div><h2>' + esc(s.name) + '</h2><div class="note">' + esc(s.note) + ' · You have <span class="ppc-coin">' + S.coins + ' SC</span></div>'
-        + (s.packs ? '<div class="hh">BOOSTERS</div>' + relNote() + blurb(shopPacks(id)) + '<div class="ppc-packs">' + shopPacks(id).map(p => '<button data-buy="' + p.id + '"' + (S.coins < PACK_PRICE ? ' disabled' : '') + '>' + esc(packLabel(p)) + ' — ' + PACK_PRICE + ' SC</button>').join('') + '</div>' : '')
-        + (s.singles ? '<div class="hh">SINGLES TODAY</div><div class="ppc-grid" id="ppcS"></div>' : '')
-        + (s.buys ? '<div class="hh">SELL</div><div class="note">Only copies your deck does not use. They pay ' + Math.round(s.buys * 100) + ' % of a card\'s value.</div><div id="ppcSell"></div>' : '')
-        + '<div class="ppc-detail" id="ppcDet" hidden></div><p><button id="ovok">Leave the shop</button></p></div>';
-      $('ovok').onclick = () => { o.hidden = true; o.innerHTML = ''; };
-      const det = $('ppcDet');
-      if (s.packs) o.querySelectorAll('[data-buy]').forEach(b => { b.onclick = () => { const p = PACK_BY_ID[b.dataset.buy]; if (!p || S.coins < PACK_PRICE) return; const k = packItem(p); mutate(x => { x.coins -= PACK_PRICE; x.items[k] = (x.items[k] || 0) + 1; }); sfx('shop_purchase', .5); draw(); }; });
-      if (s.singles) for (const c of singles(id)) {
-        const t = cardTile(c.name, c.sold ? 'sold' : LABEL[c.rarity] + ' · ' + c.price + ' SC', c.rarity, (n) => showDetail(det, n));
-        if (!c.sold) { const b = document.createElement('button'); b.textContent = 'Buy'; b.disabled = S.coins < c.price; b.onclick = (e) => { e.stopPropagation(); mutate(x => { x.coins -= c.price; const ow = (x.owned[c.name] = x.owned[c.name] || {}); ow[c.rarity] = (ow[c.rarity] || 0) + 1; x.collection[c.name] = (x.collection[c.name] || 0) + 1; x.shopSold = x.shopSold || {}; (x.shopSold[id + '|' + x.day] = x.shopSold[id + '|' + x.day] || []).push(c.i); }); sfx('shop_purchase', .5); draw(); }; t.append(b); }
-        $('ppcS').append(t);
-      }
-      if (s.buys) {
-        const box = $('ppcSell');
-        for (const n of Object.keys(S.owned).sort()) for (const r of ORDER) {
-          const k = (S.owned[n] || {})[r] || 0, free = ownedTotal(n) - used(n); if (!k || free <= 0) continue;
-          const price = Math.max(1, Math.floor(VALUE[r] * s.buys)), row = document.createElement('div'); row.className = 'ppc-row';
-          row.innerHTML = '<span class="n">' + Math.min(k, free) + '</span><span class="nm">' + esc(n) + ' ' + rtag(r) + '</span>';
-          row.querySelector('.nm').onclick = () => showDetail(det, n);
-          const b = document.createElement('button'); b.textContent = 'Sell for ' + price + ' SC'; b.onclick = () => { mutate(x => { x.owned[n][r]--; if (!x.owned[n][r]) delete x.owned[n][r]; if (!Object.keys(x.owned[n]).length) delete x.owned[n]; x.coins += price; x.collection[n] = Math.max(0, (x.collection[n] || 0) - 1); }); draw(); };
-          row.append(b); box.append(row);
-        }
-      }
+    const U = window.PPShopUI, s = SHOPS[id], pxSvg = (rows, k) => U.html('span', 'sx-svg', window.PPSPR.svg(rows, k || 5));
+    const packShelf = (ctl) => {
+      const list = shopPacks(id), body = ctl.body;
+      const items = list.map(p => U.item({ name: packLabel(p), sub: '9 cards', price: PACK_PRICE, state: S.coins < PACK_PRICE ? 'poor' : 'ok', art: U.packArt(p.id),
+        tip: () => U.html('div', '', '<b>' + esc(packLabel(p)) + '</b><br>Nine cards from this set. It goes straight into your pockets: open it whenever you like.'),
+        onClick: () => { if (S.coins < PACK_PRICE) { ctl.msg('Not enough SC for a pack.', 'bad'); sfx('ui_cancel', .3); return; } const k = packItem(p); mutate(x => { x.coins -= PACK_PRICE; x.items[k] = (x.items[k] || 0) + 1; }); sfx('shop_purchase', .5); ctl.msg(packLabel(p) + ' is in your pockets. Open it from Pockets › Packs.', 'good'); ctl.draw(); } }));
+      return U.shelf(id === 'campus_store' ? 'BOOSTERS · THREE A DAY' : 'ALL BOOSTERS', items, {});
     };
-    draw();
+    const sleeveShelf = (ctl) => U.shelf('SLEEVES · ' + SLEEVE_PRICE + ' SC', campusSleeves().map(x => { const own = window.PPSleeveBox.has(x.id);
+      return U.item({ name: x.name, sub: 'card sleeve', price: SLEEVE_PRICE, state: own ? 'owned' : S.coins < SLEEVE_PRICE ? 'poor' : 'ok', stamp: 'IN YOUR POCKETS', art: U.sleeveArt(x.id),
+        onClick: () => { if (S.coins < SLEEVE_PRICE) { ctl.msg('Not enough SC for a sleeve.', 'bad'); sfx('ui_cancel', .3); return; } mutate(z => { z.coins -= SLEEVE_PRICE; window.PPSleeveBox.give(x.id); z.shopSleeves = z.shopSleeves || {}; (z.shopSleeves[z.day] = z.shopSleeves[z.day] || []).push(x.id); }); sfx('shop_purchase', .5); ctl.msg(x.name + ' is yours. Pick it in Pockets › Sleeves.', 'good'); ctl.draw(); } }); }));
+    const giftShelf = (ctl) => U.shelf('GIFTS & SUNDRIES · ' + GIFT_PRICE + ' SC', campusGifts().map(g => U.item({ name: g.name, sub: g.for && g.for.length ? 'a gift' : '', price: GIFT_PRICE, state: S.coins < GIFT_PRICE ? 'poor' : 'ok', art: pxSvg(g.px, 5), count: (S.items || {})[g.name] || 0,
+      tip: () => U.html('div', '', '<b>' + esc(g.name) + '</b><br>' + esc(g.text)),
+      onClick: () => { if (S.coins < GIFT_PRICE) { ctl.msg('Not enough SC.', 'bad'); sfx('ui_cancel', .3); return; } mutate(z => { z.coins -= GIFT_PRICE; z.items[g.name] = (z.items[g.name] || 0) + 1; }); sfx('shop_purchase', .5); ctl.msg(g.name + ' goes in your pockets.', 'good'); ctl.draw(); } })));
+    const wearShelf = (ctl) => { const st = wearStock(id); if (!st.length) return null; const C = window.PPClothes;
+      return U.shelf('CAMPUS WEAR · only sold here', st.map(w => { const own = C.has(w.id), cv = document.createElement('canvas'); cv.className = 'sx-wear'; cv.dataset.clKeep = '1'; C.iconInto(cv, w.id, 88, 104);
+        return U.item({ name: w.name, sub: w.sub || '', price: w.price, state: own ? 'owned' : S.coins < w.price ? 'poor' : 'ok', stamp: 'IN YOUR WARDROBE', art: cv,
+          onClick: () => { if (S.coins < w.price) { ctl.msg('Not enough SC.', 'bad'); sfx('ui_cancel', .3); return; } mutate(z => { z.coins -= w.price; C.give(w.id); }); sfx('shop_purchase', .5); ctl.msg(w.name + ' is in your wardrobe. Try it on there.', 'good'); ctl.draw(); } }); })); };
+    const singleShelf = (ctl) => U.shelf('SINGLES TODAY', singles(id).map(c => U.item({ name: c.name, sub: rtag(c.rarity), price: c.price, state: c.sold ? 'sold' : S.coins < c.price ? 'poor' : 'ok', art: U.cardArt(c.name, 2), cls: 'sx-single ppc-r-' + c.rarity,
+      tip: () => U.tipCard(c.name),
+      onClick: () => { if (S.coins < c.price) { ctl.msg('Not enough SC for ' + c.name + '.', 'bad'); sfx('ui_cancel', .3); return; } mutate(x => { x.coins -= c.price; const ow = (x.owned[c.name] = x.owned[c.name] || {}); ow[c.rarity] = (ow[c.rarity] || 0) + 1; x.collection[c.name] = (x.collection[c.name] || 0) + 1; x.shopSold = x.shopSold || {}; (x.shopSold[id + '|' + x.day] = x.shopSold[id + '|' + x.day] || []).push(c.i); }); sfx('shop_purchase', .5); ctl.msg(c.name + ' (' + LABEL[c.rarity] + ') added to your collection.', 'good'); ctl.draw(); } })), { note: 'New every morning. Hover a card to read it, click it to buy it.' });
+    const sellTab = (ctl, body) => {
+      const entries = sellable();
+      const n0 = entries.reduce((a, x) => a + x.free, 0);
+      const p = U.picker({ entries, basketTitle: 'TO SELL', empty: 'Every card you own is in your deck, or you have none yet.',
+        hintEmpty: 'Click cards on the left to put them here. Cards your deck uses are not listed.',
+        onConfirm: (pairs, total) => {
+          const ok = sellable(); let sum = 0; const take = [];
+          for (const [n, r] of pairs) { const e = ok.find(x => x.n === n && x.r === r); if (!e) continue; e.free--; sum += SELL_VALUE[r]; take.push([n, r]); }
+          if (!take.length) return;
+          mutate(x => { for (const [n, r] of take) { x.owned[n][r]--; if (!x.owned[n][r]) delete x.owned[n][r]; if (!Object.keys(x.owned[n]).length) delete x.owned[n]; x.collection[n] = Math.max(0, (x.collection[n] || 0) - 1); } x.coins += sum; });
+          sfx('shop_purchase', .5); ctl.say(sum >= 20 ? '"Now that is a decent haul. Pleasure doing business."' : '"Spare change for spare cards. Pleasure."'); ctl.msg('Sold ' + take.length + (take.length === 1 ? ' card' : ' cards') + ' for ' + sum + ' SC.', 'good'); ctl.draw();
+        } });
+      body.append(U.html('div', 'sx-shnote', 'Dex and Mika only take cards your deck does not use, and they pay little: ' + ORDER.map(r => LABEL[r] + ' ' + SELL_VALUE[r]).join(' · ') + ' SC.'));
+      body.classList.add('sx-bodypick'); body.append(p);
+    };
+    const tabs = s.buys ? [{ id: 'buy', label: 'Buy' }, { id: 'sell', label: 'Sell' }] : null;
+    U.open({ cls: id === 'card_shop' ? 'sx-binder' : 'sx-campus', title: s.name, sub: s.note, accent: id === 'card_shop' ? ['#6d9bf8', '#f7e0b5'] : ['#e92f38', '#f7e0b5'], keeper: KEEPER(id), tabs, tab: 'buy',
+      render: (ctl, body, tab) => {
+        body.classList.remove('sx-bodypick');
+        if (tab === 'sell') return sellTab(ctl, body);
+        body.insertAdjacentHTML('beforeend', relNote() + (s.packs === true ? blurb(shopPacks(id)) : ''));
+        body.append(packShelf(ctl));
+        if (id === 'campus_store') { body.append(sleeveShelf(ctl), giftShelf(ctl)); const w = wearShelf(ctl); if (w) body.append(w); }
+        if (s.singles) body.append(singleShelf(ctl));
+      } });
   }
 
   // ── Anbindung an den Host ──
@@ -549,6 +591,24 @@
   for (const id of Object.keys(SHOPS)) if (W.locations[id]) Object.assign(W.locations[id], { shop: id });
   const t0 = setInterval(() => { if (S) { ensure(); save(); clearInterval(t0); } }, 200);
   load();
+  // ── Pockets › Packs: die ungeöffneten Booster mit großem Packbild; ein Klick öffnet (Spielgestalter 14.12.2026: „Öffnen soll eine große Sache sein“) ──
+  (window.PPPocketsExtra = window.PPPocketsExtra || []).push({ id: 'packs', label: 'Packs', after: 'gifts',
+    show: () => packCount() > 0 || !!(S && S.flags && S.flags.packs_opened), count: () => packCount(),
+    html: () => '<div class="note">Unopened boosters. Pick one and tear it open: nine cards, straight into your collection.</div><div class="pkp-grid" id="pkpGrid"></div>',
+    bind: (o, redraw) => {
+      const U = window.PPShopUI, g = o.querySelector('#pkpGrid'); if (!g || !U) return;
+      const keys = packKeys();
+      if (!keys.length) { g.innerHTML = '<div class="note">No packs on you. Boosters come from the Campus Store and the Sleeve &amp; Binder, and sometimes from people who like you.</div>'; return; }
+      for (const [k, n] of keys) {
+        const p = PACK_BY_ITEM[k] || PACK_BY_ID.clash, b = document.createElement('button'); b.className = 'pkp-tile'; b.type = 'button';
+        b.append(U.packArt(p.id), U.h('span', 'pkp-nm', packLabel(PACK_BY_ITEM[k] ? p : { id: 'clash', name: 'Booster Pack' })), U.h('i', 'sx-count', '×' + n), U.h('span', 'pkp-go', 'TEAR IT OPEN'));
+        b.onclick = () => {
+          if (b.dataset.busy) return; b.dataset.busy = '1'; b.classList.add('shake'); sfx('reveal', .5);
+          setTimeout(() => { mutate(s => { s.flags.packs_opened = true; }); openBooster(() => redraw(), k); }, 520);
+        };
+        g.append(b);
+      }
+    } });
   window.PPCards = { ensure, problems, open, shop, openBooster, load, SHOPS, decks, setDecks, syncDecks: () => syncDecks(S), artCss, artInto,
     PACKS, packItem, packLabel, label, packFor, isPack, packKeys, packCount, poolOf, unlocked, openPacks, nextRelease, RELEASE, weighted,
     card, artDiv, rtag, showDetail, cardTile, LABEL, maskFn,

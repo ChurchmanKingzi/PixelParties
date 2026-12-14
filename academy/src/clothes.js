@@ -117,6 +117,10 @@
     shirt_white: { slot: 'top', name: 'White shirt', text: 'Plain white with gray buttons, crisp until lunchtime. A classic. Aurèle approves, grudgingly.', from: 'On the shirt shelf at Maison Topdeck, six coins each.', shop: true },
     wilf_neckerchief: { slot: 'neck', name: 'Red neckerchief', text: 'A carter\'s neckerchief from Wilf, knotted the way they do it on the island roads.', from: 'A carter might give you one.' },
     aurele_scarf: { slot: 'neck', name: 'Silk scarf', text: 'Cut by Aurèle himself, in teal with a gold edge. He tied it on you twice before he was satisfied.', from: 'Aurèle cuts these for very few people.' },
+    // Nur im Campus Store (Spielgestalter 14.12.2026): campus: Preis in SC; PPClothes.shopItems('campus_store') listet sie für den Laden
+    campus_shirt: { slot: 'top', name: 'Academy shirt', text: 'Navy cotton with gold buttons and a collar that has never once been ironed. The store sells them to first-years by the dozen.', from: 'Only sold at the Campus Store.', campus: 14, sub: 'shirt' },
+    campus_scarf: { slot: 'neck', name: 'Academy scarf', text: 'Navy wool with gold ends, long enough to wrap twice. Every upperclassman owns one and pretends not to.', from: 'Only sold at the Campus Store.', campus: 12, sub: 'scarf' },
+    campus_beanie: { slot: 'head', name: 'Academy beanie', text: 'Navy knit with a gold band and a gold bobble. Warm on the ferry, and it announces which school you belong to.', from: 'Only sold at the Campus Store.', campus: 10, sub: 'hat' },
     wool_scarf: { slot: 'neck', name: 'Wool scarf', text: 'Long, rust red, cream at the ends. Long enough to wrap twice when the wind comes off the sea.', from: 'On the rail at Maison Topdeck.', shop: true },
     sunglasses: { slot: 'face', name: 'Sunglasses', text: 'Left behind by a sailor, says the Proprietor. Very dark. Very cool. Slightly scratched.', from: 'In the tray by the till at Second Draw Pawn & Loan.', shop: true },
     party_shades: { slot: 'face', name: 'Party shades', text: 'Pink frames, pink lenses. Nobody has ever worn them quietly.', from: 'In the tray by the till at Second Draw Pawn & Loan.', shop: true },
@@ -324,7 +328,7 @@
   }
   // nach jedem geladenen Layer (gebündelt): neu zusammensetzen, Held auf der Karte und offene Garderobe neu zeichnen
   let soon = 0; const loadFns = [];
-  function loaded() { if (soon) return; soon = setTimeout(() => { soon = 0; cache.clear(); changed(); try { const o = document.querySelector('.cl-wrap'); if (o) paint(o); } catch (e) {} for (const f of loadFns) { try { f(); } catch (e) {} } }, 0); }
+  function loaded() { if (soon) return; soon = setTimeout(() => { soon = 0; cache.clear(); changed(); try { const o = document.querySelector('.cl-wrap'); if (o) paint(o); } catch (e) {} for (const f of loadFns.slice()) { try { f(); } catch (e) {} } }, 0); }
   // bereit, wenn die Grundlayer, die getragene Frisur und Tasche da sind (ohne sie stünde Rowan kurz mit Glatze da)
   const isReady = () => !!(meta && layer('body') && layer('tee_solo') && layer('academy_jacket') && ['hair', 'bag'].every(sl => !LAY.has(worn(sl)) || layer(worn(sl))));
   // Zusammensetzen: body (Glatze, ohne Tasche), Grundfigur (graues T-Shirt bzw. Jacke + Darunter), Tasche, Frisur (lange Haare fallen über den Rücken),
@@ -418,9 +422,38 @@
     if (scale === 1) c.ppNative = true;
     return c;
   }
+  // Symbol eines Stücks: Rowan mit dem Stück, zugeschnitten auf die Stelle, die sich gegenüber „ohne“ ändert (plus ein Rand), ganzzahlig
+  // vergrößert (längste Kante ≈ px Bildpunkte). So bleibt es erkennbar (ein Layer allein sieht nach wenigen Pixeln aus). Für die Kaufoptionen
+  // in den Läden und für Listen; null, solange Layer laden. Haarfarbe und übrige Kleidung wie getragen.
+  const icons = new Map();
+  function itemIcon(id, px) {
+    id = OLD[id] || id; px = px || 44; const x = CAT[id]; if (!x || !isReady()) return null;
+    const k0 = id + '|' + px + '|' + key(); if (icons.has(k0)) return icons.get(k0);
+    const sl = x.slot, jk = uniform() || (sl === 'top' && id !== 'tee') ? ['academy_jacket'] : [];
+    const rest = jk.concat(outfit().filter(o => CAT[o].slot !== sl && CAT[o].slot !== 'uniform')), want = layer(id);
+    if (!want && LAY.has(id)) return null;                         // Layer lädt noch
+    const A = frame(0, 1, rest.concat([id])), B = frame(0, 1, rest); if (!A || !B) return null;
+    const w = A.width, h = A.height, da = A.getContext('2d').getImageData(0, 0, w, h).data, db = B.getContext('2d').getImageData(0, 0, w, h).data;
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let i = 0; i < w * h; i++) { let d = false; for (let c = 0; c < 4; c++) if (da[i * 4 + c] !== db[i * 4 + c]) d = true; if (d) { const px_ = i % w, py = (i / w) | 0; if (px_ < x0) x0 = px_; if (px_ > x1) x1 = px_; if (py < y0) y0 = py; if (py > y1) y1 = py; } }
+    if (x1 < 0) { x0 = 0; y0 = 0; x1 = w - 1; y1 = h - 1; }          // nichts sichtbar (z. B. Hemd unter der Jacke): ganze Figur
+    const m = 3; x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(w - 1, x1 + m); y1 = Math.min(h - 1, y1 + m);
+    const cw = x1 - x0 + 1, ch = y1 - y0 + 1, k = Math.max(1, Math.floor(px / Math.max(cw, ch))), c = document.createElement('canvas'); c.width = cw * k; c.height = ch * k;
+    const o = c.getContext('2d'); o.imageSmoothingEnabled = false; o.drawImage(A, x0, y0, cw, ch, 0, 0, cw * k, ch * k);
+    icons.set(k0, c); if (icons.size > 80) icons.delete(icons.keys().next().value); return c;
+  }
+  // Symbol in eine Leinwand zeichnen (auf einer festen Kachel, mittig); lädt das Layer noch, zeichnet es nach dem Laden nach
+  function iconInto(cv, id, px, tile) {
+    tile = tile || 56;
+    const draw = () => { const ic = itemIcon(id, px); if (!ic) return false; cv.width = tile; cv.height = tile; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, tile, tile); g.drawImage(ic, (tile - ic.width) >> 1, (tile - ic.height) >> 1); return true; };
+    cv.width = tile; cv.height = tile; cv.dataset.clIconFor = id;
+    if (!draw()) { const f = () => { if (!cv.isConnected && !cv.dataset.clKeep) { const i = loadFns.indexOf(f); if (i >= 0) loadFns.splice(i, 1); return; } if (draw()) { const i = loadFns.indexOf(f); if (i >= 0) loadFns.splice(i, 1); } }; loadFns.push(f); try { layer(id); } catch (e) {} }
+    return cv;
+  }
   const key = () => (isReady() ? 'c' : 'x') + ver + ':' + outfit().join(',') + ':' + (hairColor() || '');
 
-  const API = { CAT, SLOTS, give, has, wear, off, worn, outfit, uniform, sync, sheet, frame, key, dye, hairColor, hairColors: () => (meta && meta.hairColors) || null, onLoaded: (fn) => { loadFns.push(fn); }, name: (id) => (CAT[id] || {}).name || id, get ready() { return isReady(); } };
+  const shopItems = (shopId) => shopId === 'campus_store' ? Object.keys(CAT).filter(k => CAT[k].campus).map(k => ({ id: k, name: CAT[k].name, price: CAT[k].campus, sub: CAT[k].sub || '' })) : [];
+  const API = { shopItems, CAT, SLOTS, give, has, wear, off, worn, outfit, uniform, sync, sheet, frame, key, dye, hairColor, hairColors: () => (meta && meta.hairColors) || null, onLoaded: (fn) => { loadFns.push(fn); }, name: (id) => (CAT[id] || {}).name || id, itemIcon, iconInto, get ready() { return isReady(); } };
   window.PPClothes = STORY.clothes = API;
 
   // ── Pockets › Clothes: die Garderobe ──
@@ -432,8 +465,9 @@
     sync();
     const c = st(), all = GRID(), own = all.filter(has), uni = uniform();
     let h = '<div class="cl-wrap"><div class="cl-stage"><canvas class="cl-big" data-cl-big="1"></canvas>'
-      + '<div class="cl-rot"><button data-cl-rot="-1" title="Turn left">&lt;</button><span>' + esc(DIRN[dir]) + '</span><button data-cl-rot="1" title="Turn right">&gt;</button></div></div><div class="cl-side">';
-    h += '<div class="note">Clothes you have collected: ' + own.length + ' / ' + all.length + '. Click to put something on; click a worn bag, hat, scarf or pair of glasses again to take it off. Your own trousers and shoes are always there to go back to. You wear them on the map, too.</div>'
+      + '<div class="cl-rot"><button data-cl-rot="-1" title="Turn left">&lt;</button><span data-cl-dir="1">' + esc(DIRN[dir]) + '</span><button data-cl-rot="1" title="Turn right">&gt;</button></div>'
+      + '<div class="pk-det cl-det" data-cl-det="1"></div></div><div class="cl-side">';
+    h += '<div class="note">Collected: ' + own.length + ' / ' + all.length + '. Click a piece to put it on; click a worn bag, hat, scarf or pair of glasses again to take it off. Trousers and shoes are always there to go back to.</div>'
       + '<div class="note">' + (uni ? 'The red Competitive Play jacket is your school uniform: it stays on. Tops are what you wear under it.'
         : 'You are in the gray T-shirt you came in. Once the Academy issues your jacket, tops are what you wear under it.') + '</div>';
     for (const sl of SLOTS) {
@@ -441,7 +475,7 @@
       h += '<div class="hh">' + esc(SLOT_NAME[sl].toUpperCase()) + '</div><div class="cl-grid">';
       // Frisuren: nur die, die man schon hatte, als Übersicht ohne Klick (geschnitten und gefärbt wird im Salon, salon.js)
       if (sl === 'hair') {
-        for (const id of ids) if (has(id)) h += '<span class="cl-t cl-ro' + (worn(sl) === id ? ' on' : '') + '" title="' + esc(CAT[id].name) + '"><canvas data-cl-icon="' + id + '" width="36" height="72"></canvas></span>';
+        for (const id of ids) if (has(id)) h += '<span class="cl-t cl-ro' + (worn(sl) === id ? ' on' : '') + '" data-cl-hair="' + id + '" title="' + esc(CAT[id].name) + '"><canvas data-cl-icon="' + id + '" width="36" height="72"></canvas></span>';
         h += '</div>' + hairNote(); continue;
       }
       for (const id of ids) {
@@ -452,9 +486,6 @@
       }
       h += '</div>';
     }
-    const x = pick && CAT[pick];
-    if (x) h += '<div class="pk-det cl-det"><div><b>' + esc(has(pick) ? x.name : '???') + '</b>' + (worn(x.slot) === pick ? ' <span class="note">(wearing)</span>' : x.slot === 'top' && !uni && has(pick) ? ' <span class="note">(goes under the Academy jacket)</span>' : '') + '<br>'
-      + esc(has(pick) ? x.text : 'Not yet yours. ' + (x.from || '')) + '</div></div>';
     return h + '</div></div>';
   }
   // Haare in der Garderobe: nur Auskunft (Frisur, Farbe) und der Hinweis auf den Salon
@@ -479,9 +510,31 @@
     if (big) { const f = frame(dir, 6); if (f) { big.width = f.width; big.height = f.height; const g = big.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(f, 0, 0); } }
     o.querySelectorAll('[data-cl-icon]').forEach(cv => { if (io && !cv.dataset.clSeen) io.observe(cv); else icon(cv, cv.dataset.clIcon); });
   }
-  function bind(o, redraw) {
+  // Detailfeld unter der Figur (immer sichtbar, auch wenn die Liste gerollt ist)
+  function detHtml() {
+    const x = pick && CAT[pick], uni = uniform();
+    if (!x) return '<div class="note">Click a piece to see it here.</div>';
+    return '<div><b>' + esc(has(pick) ? x.name : '???') + '</b>' + (worn(x.slot) === pick ? ' <span class="note">(wearing)</span>' : x.slot === 'top' && !uni && has(pick) ? ' <span class="note">(goes under the Academy jacket)</span>' : '') + '<br>'
+      + esc(has(pick) ? x.text : 'Not yet yours. ' + (x.from || '')) + '</div>';
+  }
+  // Nach einem Klick NICHT das ganze Fenster neu bauen (das ließ alle Kacheln kurz leer blitzen): Markierungen, Detail und Bildchen
+  // an Ort und Stelle nachziehen. Die Bildchen zeichnen synchron in dieselbe Leinwand (kein Zwischenbild), die noch nicht sichtbaren
+  // kommen später über den IntersectionObserver mit der neuen Kleidung.
+  function upd(o) {
+    const c = st();
+    o.querySelectorAll('[data-cl]').forEach(b => {
+      const id = b.dataset.cl, x = CAT[id]; b.classList.toggle('on', worn(x.slot) === id); b.classList.toggle('sel', pick === id);
+      if (c && !c.nu[id]) { const nw = b.querySelector('.cl-new'); if (nw) nw.remove(); }
+    });
+    o.querySelectorAll('.cl-ro').forEach(b => b.classList.toggle('on', worn('hair') === b.dataset.clHair));
+    const d = o.querySelector('[data-cl-det]'); if (d) d.innerHTML = detHtml();
+    const dn = o.querySelector('[data-cl-dir]'); if (dn) dn.textContent = DIRN[dir];
     paint(o);
-    o.querySelectorAll('[data-cl-rot]').forEach(b => b.onclick = () => { dir = (dir + Number(b.dataset.clRot) + 8) % 8; try { sfx('ui_click', .3); } catch (e) {} redraw(); });
+  }
+  function bind(o, redraw) {
+    const d = o.querySelector('[data-cl-det]'); if (d) d.innerHTML = detHtml();
+    paint(o);
+    o.querySelectorAll('[data-cl-rot]').forEach(b => b.onclick = () => { dir = (dir + Number(b.dataset.clRot) + 8) % 8; try { sfx('ui_click', .3); } catch (e) {} upd(o); });
     o.querySelectorAll('[data-cl]').forEach(b => b.onclick = () => {
       const id = b.dataset.cl, x = CAT[id]; pick = id;
       if (has(id)) {
@@ -489,13 +542,13 @@
         try { sfx('booster_card_whoosh', .22); } catch (e) {}
       } else { try { sfx('ui_cancel', .3); } catch (e) {} }
       const c = st(); if (c) delete c.nu[id];
-      redraw();
+      upd(o);
     });
     // „NEW“ bleibt am Stück, bis man es anklickt oder anzieht
   }
   (window.PPPocketsExtra = window.PPPocketsExtra || []).push({ id: 'clothes', label: 'Clothes', count: () => GRID().filter(has).length, html, bind });
   const css = document.createElement('style');
-  css.textContent = '.cl-wrap{display:flex;gap:16px;align-items:flex-start}.cl-stage{flex:0 0 auto;text-align:center}'
+  css.textContent = '.cl-wrap{display:flex;gap:16px;align-items:flex-start}.cl-stage{flex:0 0 190px;width:190px;text-align:center;position:sticky;top:6px}.cl-det{margin:8px 0 0;text-align:left;font-size:15px;line-height:1.05;display:block}.cl-det b{font-size:14px}.cl-big{max-width:100%;height:auto}'
     + '.cl-big{image-rendering:pixelated;display:block;background:#1a1a2e;box-shadow:0 0 0 2px #3e3e51;padding:8px;margin:0 auto}'
     + '.cl-rot{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px}.cl-rot span{min-width:84px;font-size:13px;color:var(--dim)}'
     + '.cl-side{flex:1 1 auto;min-width:0}.cl-grid{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}'
@@ -503,6 +556,7 @@
     + '.cl-t.on{box-shadow:0 0 0 2px #fbc86a,0 0 0 4px #12101f}.cl-t.sel:not(.on){box-shadow:0 0 0 2px #9ba3ca}'
     + '.cl-new{position:absolute;right:-4px;top:-6px;font-style:normal;font-size:10px;line-height:1;padding:2px 3px;background:#fbc86a;color:#12101f}'
     + '.cl-ro{display:inline-block}.cl-hc{margin:0 0 6px}.cl-sw{display:inline-flex;vertical-align:middle;margin-left:4px;padding:2px;background:#1a1a2e;box-shadow:0 0 0 2px #3e3e51}.cl-sw i{display:block;width:5px;height:12px}'
+    + '.opt-cl{display:flex!important;align-items:center;gap:12px}.opt-ic{flex:0 0 auto;width:56px;height:56px;image-rendering:pixelated;background:#1a1a2e;box-shadow:0 0 0 2px #3e3e51}.opt-cl:hover .opt-ic,.opt-cl:focus-visible .opt-ic{box-shadow:0 0 0 2px #fbc86a}'
     + '@media (max-width:560px){.cl-wrap{flex-direction:column;align-items:stretch}}';
   document.head.append(css);
 

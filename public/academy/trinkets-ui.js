@@ -98,9 +98,16 @@
 
   const st = document.createElement('style');
   st.textContent = [
-    '.pk-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}',
-    '.pk-tab{padding:3px 8px;background:var(--panel2);color:var(--dim);border:0;font-family:var(--title);font-size:12px;cursor:pointer;box-shadow:0 0 0 2px var(--edge)}',
-    '.pk-tab small{font-family:var(--body);font-size:14px;margin-left:4px}.pk-tab:hover,.pk-tab:focus-visible{color:var(--text)}.pk-tab.on{color:var(--gold);box-shadow:0 0 0 2px var(--gold)}',
+    // festes Fenster (gleiche Höhe in jedem Reiter), gleich große Reiter im Raster, nur der Inhalt rollt
+    '#overlay>.pk-win{display:flex;flex-direction:column;height:min(90vh,660px);max-width:800px;overflow:hidden}',
+    '.pk-win>h2{flex:0 0 auto}',
+    '.pk-tabs{flex:0 0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:2px 0 8px}',
+    '.pk-tab{height:30px;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px;background:var(--panel2);color:var(--dim);border:0;font-family:var(--title);font-size:12px;cursor:pointer;white-space:nowrap;overflow:hidden;box-shadow:0 0 0 2px var(--edge)}',
+    '.pk-tab small{font-family:var(--body);font-size:14px;margin:0;color:var(--gold)}.pk-tab:hover,.pk-tab:focus-visible{color:var(--text)}.pk-tab.on{color:var(--gold);box-shadow:0 0 0 2px var(--gold)}',
+    '.pk-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:6px 8px 4px 6px;scrollbar-color:var(--gold) var(--edge);scrollbar-width:thin}',
+    '.pk-foot{flex:0 0 auto;padding-top:8px;box-shadow:0 -2px 0 var(--edge);margin-top:6px}',
+    '@media (max-width:640px){.pk-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}',
+    '@media (max-height:520px){#overlay>.pk-win{height:98vh}.pk-tab{height:24px}.pk-foot{padding-top:4px;margin-top:2px}}',
     '.pk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:6px 0 4px}',
     '.pk-grid.dex{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}',
     '.pk-t{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 6px;background:var(--panel2);color:var(--text);border:0;font-family:var(--body);font-size:16px;line-height:1.05;text-align:center;cursor:pointer;',
@@ -130,6 +137,17 @@
   ].join('\n');
   document.head.append(st);
 
+  // Reiter erst, wenn es die Mechanik gibt: Käfer (Kescher/Glas oder erster Käfer), Vögel (Futter, Fernrohr, Kamera oder erster Vogel),
+  // Fische (Angel oder erster Fisch), Fotos (Kamera oder ein Foto), Rezepte (Rafas Heft bekannt oder ein Rezept)
+  const hasItem = (...n) => n.some(k => ((S && S.items) || {})[k] > 0);
+  const TAB_OPEN = {
+    bug: () => hasItem('Bug Net', 'Bug Jar') || Object.keys(dexOf('bug')).length > 0,
+    bird: () => hasItem('Birdseed', 'Fruit Feeder Mix', 'Telescope Token', 'Film Camera') || Object.keys(dexOf('bird')).length > 0,
+    fish: () => hasItem('Fishing Rod', 'Bait Tin') || Object.keys(dexOf('fish')).length > 0,
+    photos: () => hasItem('Film Camera') || (S.snaps || []).length > 0,
+    recipes: () => !!(S.flags && S.flags.rc_known) || Object.keys(S.recipes || {}).length > 0,
+  };
+  const tabOpen = (id) => !TAB_OPEN[id] || TAB_OPEN[id]();
   let tab = 'trinkets', sel = null;
   const head = (title, got, all) => '<div class="pk-sum"><span style="flex:1">' + title + '</span>' + (all ? '<span class="pk-bar"><i style="width:' + Math.round(100 * got / all) + '%"></i></span><span style="color:var(--gold)">' + got + ' / ' + all + '</span>' : '') + '</div>';
 
@@ -152,7 +170,7 @@
   }
   function tabBag(items) {
     // Fische (kind "fish") stehen im Sammelbuch; gefangene, die Rowan bei sich trägt (für Ox und die Räucherei), bleiben in der Tasche sichtbar
-    const other = Object.entries(items).filter(([k, n]) => n > 0 && !names.has(k) && !giftIdOf(k));
+    const other = Object.entries(items).filter(([k, n]) => n > 0 && !names.has(k) && !giftIdOf(k) && !(window.PPCards && window.PPCards.isPack && window.PPCards.isPack(k)));   // Booster haben ihren eigenen Reiter (cards-ui.js › Packs)
     const D = window.PPDrinks, top = (drankMsg ? '<div class="pk-det">' + esc(drankMsg) + '</div>' : '') + (D && D.note ? '<div class="note">' + esc(D.note()) + '</div>' : '') + (window.PPSnacks && window.PPSnacks.note() ? '<div class="note">' + esc(window.PPSnacks.note()) + '</div>' : '');
     if (!other.length) return top + '<div class="note">Nothing but what you came with.</div>';
     return top + other.map(([k, n]) => { const x = P().byName ? P().byName(k) : null; return '<div class="pk-row"><span class="n">' + n + '</span>' + sprOf(k) + '<span>' + esc(window.PPCards && window.PPCards.label ? window.PPCards.label(k) : k) + (x && x.text ? '<span class="note"> — ' + esc(x.text) + '</span>' : '') + (x && x.use ? '<span style="display:block;color:var(--gold)">' + esc(x.use) + '</span>' : '') + '</span>' + (window.PPCards && (window.PPCards.isPack ? window.PPCards.isPack(k) : k === 'Booster Pack') ? ' <button data-pkopen="' + esc(k) + '">Open one</button>' : '') + (D && D.isDrink && D.isDrink(k) ? ' <button data-pkdrink="' + esc(k) + '">Drink</button>' : '') + (EAT(k) ? ' <button data-pkeat="' + esc(k) + '">Eat</button>' : '') + '</div>'; }).join('');
@@ -188,7 +206,7 @@
     const own = ownSleeves(), cur = S.sleeve && own.indexOf(S.sleeve) >= 0 ? S.sleeve : null;
     let h = head('Card sleeves you have collected here. Click one to play with it.', own.length, SLEEVES().length);
     h += '<div class="pk-grid sl">' + [null].concat(own).map(id => '<button class="pk-t' + (cur === id ? ' on' : '') + '" data-sleeve="' + (id || '') + '" title="' + esc(id ? sleeveName(id) : 'Standard back') + '">' + sleeveImg(id) + '<span>' + esc(id ? sleeveName(id) : 'Standard back') + '</span>' + (cur === id ? '<span class="use">IN USE</span>' : '') + '</button>').join('') + '</div>';
-    if (!own.length) h += '<div class="note">The Campus Store keeps a rack of sleeves. Whatever you collect here also turns up in your collection back home.</div>';
+    if (!own.length) h += '<div class="note">The Campus Store keeps a rack of sleeves.</div>';
     return h;
   }
   function tabFinds() {
@@ -205,8 +223,9 @@
   function draw(o) {
     const items = S.items || {};
     const cnt = (kind) => Object.keys(dexOf(kind)).filter(id => DEX[kind].list()[id]).length;
-    const XS = (window.PPPocketsExtra || []).filter(x => !x.show || x.show());   // Zusatzreiter; show() = nur zeigen, wenn es etwas gibt (Skill)
+    const XS = (window.PPPocketsExtra || []).filter(x => (!x.show || x.show()) && tabOpen(x.id));   // Zusatzreiter; show() = nur zeigen, wenn es etwas gibt (Skill)
     if (!XS.some(x => x.id === tab) && (window.PPPocketsExtra || []).some(x => x.id === tab)) tab = 'trinkets';
+    if (!tabOpen(tab)) tab = 'trinkets';
     const XTAB = (x) => [x.id, x.label, x.count ? x.count() : null];
     const TABS0 = [
       ['trinkets', 'Trinkets', FD.TIDS.filter(t => (items[T[t].name] || 0) > 0).length],
@@ -214,19 +233,22 @@
       ['bag', 'Bag', null],
       ...(window.PPJobs ? [['jobs', 'Jobs', window.PPJobs.count()]] : []),   // Aushänge (96-jobs.js)
       ...XS.filter(x => !x.after).map(XTAB),   // Zusatzreiter anderer Dateien (95-recipes.js, 96-mail.js): { id, label, count(), html(), bind(o, redraw), show?(), after? (Reiter, hinter dem er steht) }
-      ['bug', 'Bugs', cnt('bug')], ['bird', 'Birds', cnt('bird')], ['fish', 'Fish', cnt('fish')],
-      ['photos', 'Photos', (S.snaps || []).length],
+      ...(tabOpen('bug') ? [['bug', 'Bugs', cnt('bug')]] : []), ...(tabOpen('bird') ? [['bird', 'Birds', cnt('bird')]] : []), ...(tabOpen('fish') ? [['fish', 'Fish', cnt('fish')]] : []),
+      ...(tabOpen('photos') ? [['photos', 'Photos', (S.snaps || []).length]] : []),
       ['sleeves', 'Sleeves', ownSleeves().length],
       ['finds', 'Finds', FD.FINDS.filter(f => (S.flags || {})['find_' + f.id]).length],
     ];
     // Zusatzreiter hinter ihrem Reiter, auch hintereinander (Quests hinter Skill, 70-quests.js); fehlt der Vorgänger (nicht gezeigt), ans Ende
     const TABS = [], placed = new Set(), add = (t) => { TABS.push(t); for (const x of XS) if (x.after === t[0] && !placed.has(x.id)) { placed.add(x.id); add(XTAB(x)); } };
     for (const t of TABS0) add(t); for (const x of XS) if (x.after && !placed.has(x.id)) { placed.add(x.id); TABS.push(XTAB(x)); }   // z. B. Skill gleich hinter Sleeves (skills.js)
-    let h = '<div><h2>Your pockets</h2><div class="pk-tabs">' + TABS.map(([k, l, n]) => '<button class="pk-tab' + (tab === k ? ' on' : '') + '" data-tab="' + k + '">' + l + (n != null ? '<small>' + n + '</small>' : '') + '</button>').join('') + '</div>';
+    const keep = o.querySelector('.pk-body'), keepTab = keep && keep.dataset.tab === tab ? keep.scrollTop : 0;
+    let h = '<div class="pk-win"><h2>Your pockets</h2><div class="pk-tabs">' + TABS.map(([k, l, n]) => '<button class="pk-tab' + (tab === k ? ' on' : '') + '" data-tab="' + k + '">' + l + (n != null ? '<small>' + n + '</small>' : '') + '</button>').join('') + '</div>';
     const XT = XS.find(x => x.id === tab);
+    h += '<div class="pk-body" data-tab="' + tab + '">';
     h += XT ? XT.html() : tab === 'trinkets' ? tabTrinkets(items) : tab === 'gifts' ? tabGifts(items) : tab === 'bag' ? tabBag(items) : tab === 'jobs' && window.PPJobs ? window.PPJobs.html() : DEX[tab] ? tabDex(tab) : tab === 'photos' ? tabPhotos() : tab === 'sleeves' ? tabSleeves() : tabFinds();
-    h += '<p><button id="ovok">Close</button></p></div>';
+    h += '</div><div class="pk-foot"><button id="ovok">Close</button></div></div>';
     o.innerHTML = h; fillFaces(o);
+    { const nb = o.querySelector('.pk-body'); if (nb && keepTab) nb.scrollTop = keepTab; }
     if (XT && XT.bind) { try { XT.bind(o, () => draw(o)); } catch (e) {} }
     $('ovok').onclick = () => { o.hidden = true; o.innerHTML = ''; };
     o.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { if (tab !== b.dataset.tab) { tab = b.dataset.tab; sel = null; try { sfx('ui_click', .3); } catch (e) {} } draw(o); });

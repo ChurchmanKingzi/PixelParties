@@ -209,13 +209,13 @@ scene("post_cati", { steps: [
   { flag: "post_seen" },
   { label: "menu" },
   { prompt: "Cati's mail window:", choice: [
-    { text: "\"Anything for me?\"", hint: "Post", when: (s) => where(s) === "store" && waiting(s).length > 0, steps: [{ scene: "post_pickup" }], goto: "menu" },
-    { text: "\"Anything for me?\"", when: (s) => where(s) === "store" && !waiting(s).length, steps: [{ scene: "post_none" }], goto: "menu" },
-    { text: "\"Anything for me?\"", when: (s) => where(s) === "dock", steps: [ME("\"Anything for me?\""),
+    { text: "\"Anything for me?\"", art: "parcel", hint: "Post", when: (s) => where(s) === "store" && waiting(s).length > 0, steps: [{ scene: "post_pickup" }], goto: "menu" },
+    { text: "\"Anything for me?\"", art: "pigeon", when: (s) => where(s) === "store" && !waiting(s).length, steps: [{ scene: "post_none" }], goto: "menu" },
+    { text: "\"Anything for me?\"", art: "pigeon", when: (s) => where(s) === "dock", steps: [ME("\"Anything for me?\""),
       SAY("cati", "\"It's in the sack, the sack's on my back, and I'm on a gangway.\" She heaves it up a notch. \"Window, after half past nine. Sorted, stamped, alphabetical.\"")], goto: "menu" },
-    { text: "Write home.", hint: "Post", when: canSend, steps: [{ scene: "post_write" }], goto: "menu" },
-    { text: "Write home.", hint: "Post", when: (s) => onDuty(s) && !canSend(s), steps: [{ scene: "post_cant" }], goto: "menu" },
-    { text: "Ask about mainland trades.", hint: "Trade", when: (s) => !!(STORY.trade && STORY.trade.postOpen && STORY.trade.postOpen(s)), steps: [{ scene: "trade_post" }], goto: "menu" },
+    { text: "Write home.", art: "letter", hint: "Post", when: canSend, steps: [{ scene: "post_write" }], goto: "menu" },
+    { text: "Write home.", art: "letter", hint: "Post", when: (s) => onDuty(s) && !canSend(s), steps: [{ scene: "post_cant" }], goto: "menu" },
+    { text: "Ask about mainland trades.", art: "ship", hint: "Trade", when: (s) => !!(STORY.trade && STORY.trade.postOpen && STORY.trade.postOpen(s)), steps: [{ scene: "trade_post" }], goto: "menu" },
     { text: "\"That's all.\"", steps: [ME("\"That's all.\""), { when: (s) => AFFNOW(s, "cati") >= 14, ...SAY("cati", "\"It's never all. Come back Wednesday.\"") }] }
   ] },
 ] });
@@ -238,9 +238,9 @@ scene("post_cant", { steps: [
 scene("post_write", { steps: [
   { run: (s) => { for (const k of ["pw_kind", "pw_stamp", "pw_topic", "pw_money"]) delete s.vars[k]; } },
   { prompt: "A postcard or a letter?", choice: [
-    { text: "A postcard, with your Postcard Stamp.", when: (s) => ((s.items || {})["Postcard Stamp"] || 0) > 0, steps: [{ set: { pw_kind: "card", pw_stamp: 1 } }] },
-    { text: "A postcard (2 SC).", when: (s) => (s.coins || 0) >= 2, steps: [{ set: { pw_kind: "card" } }] },
-    { text: "A letter (4 SC).", when: (s) => (s.coins || 0) >= 4, steps: [{ set: { pw_kind: "letter" } }] },
+    { text: "A postcard, with your Postcard Stamp.", art: "postcard", when: (s) => ((s.items || {})["Postcard Stamp"] || 0) > 0, steps: [{ set: { pw_kind: "card", pw_stamp: 1 } }] },
+    { text: "A postcard (2 SC).", art: "postcard", when: (s) => (s.coins || 0) >= 2, steps: [{ set: { pw_kind: "card" } }] },
+    { text: "A letter (4 SC).", art: "letter", when: (s) => (s.coins || 0) >= 4, steps: [{ set: { pw_kind: "letter" } }] },
     { text: "Not today." }
   ] },
   { when: (s) => !s.vars.pw_kind, end: true },
@@ -255,9 +255,9 @@ scene("post_write", { steps: [
   { when: (s) => s.vars.pw_kind === "letter" && (s.coins || 0) >= 4 + P.cost(s, 5) && P.room(s) >= 5, prompt: "Put a money order in with it?", choice: [
     // Auswahltexte sind feste Strings (die Engine wertet dort keine Funktionen aus): je Kurs eine Fassung.
     ...[2, 1.75, 1.5].flatMap(r => [
-      { text: "Five Bucks by money order (" + Math.ceil(5 * r) + " SC). She'd never take it if you asked.", when: (s) => P.rate(s) === r && (s.coins || 0) >= 4 + P.cost(s, 5) && P.room(s) >= 5, steps: [{ set: { pw_money: 5 } }] },
-      { text: "Ten Bucks (" + Math.ceil(10 * r) + " SC). The stipend can stretch.", when: (s) => P.rate(s) === r && (s.coins || 0) >= 4 + P.cost(s, 10) && P.room(s) >= 10, steps: [{ set: { pw_money: 10 } }] }]),
-    { text: "Just the letter." }
+      { text: "Five Bucks by money order (" + Math.ceil(5 * r) + " SC). She'd never take it if you asked.", art: "order", when: (s) => P.rate(s) === r && (s.coins || 0) >= 4 + P.cost(s, 5) && P.room(s) >= 5, steps: [{ set: { pw_money: 5 } }] },
+      { text: "Ten Bucks (" + Math.ceil(10 * r) + " SC). The stipend can stretch.", art: "order", when: (s) => P.rate(s) === r && (s.coins || 0) >= 4 + P.cost(s, 10) && P.room(s) >= 10, steps: [{ set: { pw_money: 10 } }] }]),
+    { text: "Just the letter.", art: "letter" }
   ] },
   { when: (s) => !!s.vars.pw_money && !s.flags.post_rate_seen, say: "cati", text: "\"Island coins are no good past the arch, so it goes as a money order. Two coins a Buck going out, a hundred Bucks a head a month. The Academy's rule, not mine.\" She fills in the green form without looking up. \"Coming in, it's one for one. Funny, that.\"" },
   { when: (s) => !!s.vars.pw_money && !s.flags.post_rate_seen, flag: "post_rate_seen" },

@@ -227,39 +227,25 @@ scene("cb_kids", { steps: [
   { time: 15 },
 ] });
 
-// Auswahlfenster für den Kasten (Szenenschritt { fx: "cardbox" }); Pixel-UI wie cardgift-ui.js: harte Ringe, nur Oberflächen-Variablen
+// Auswahlfenster für den Kasten (Szenenschritt { fx: "cardbox" }): Ladenfenster-Baukasten shop-ui.js (PPShopUI.picker, ohne Preise):
+// links die freien Karten mit Kartenbild, rechts der Kasten; Ergebnis wie bisher s.vars.cb_pick = [[Name, Seltenheit], …]
 function cardboxPick() {
   return new Promise((res) => {
-    let CDB = {}, sel = [], q = "";
-    const o = $("overlay"); o.hidden = false;
+    const U = window.PPShopUI, room = BOX_MAX - today(S); let done = false;
+    const finish = (pairs) => { if (done) return; done = true; mutate(s => { s.vars.cb_pick = pairs; }); res(); };
     try { sfx("ui_prompt_open", .35); } catch (e) {}
-    const click = () => { try { sfx("ui_click", .4); } catch (e) {} };
-    const list = boxable(S), room = BOX_MAX - today(S);
-    const taken = (n, r) => sel.filter(x => x[0] === n && x[1] === r).length, takenN = (n) => sel.filter(x => x[0] === n).length;
-    const close = (ok) => { o.hidden = true; o.innerHTML = ""; mutate(s => { s.vars.cb_pick = ok ? sel.slice() : []; }); res(); };
-    const draw = () => {
-      o.innerHTML = '<div><h2>The card box</h2><div class="note">Spare copies your deck does not use. Cards a child on the island plays (Uncommon or better) go straight into that child\'s deck. Room in the box today: ' + room + '.</div>'
-        + '<p><input id="cbxQ" placeholder="Search…" value="' + esc(q) + '" style="width:100%"></p><div class="cbx-grid" id="cbxG"></div>'
-        + '<div class="note" id="cbxS"></div><div class="cbx-bar"><button id="cbxGo"' + (sel.length ? "" : " disabled") + '>' + (sel.length ? "Put " + sel.length + " in the box" : "Pick cards") + '</button><button id="cbxNo">Not today</button></div></div>';
-      const G = $("cbxG"), ql = q.toLowerCase();
-      const shown = list.filter(x => !ql || x.n.toLowerCase().indexOf(ql) >= 0).slice(0, 120);
-      if (!shown.length) G.outerHTML = '<div class="note">' + (list.length ? "Nothing matches." : "Every card you own is in your deck right now.") + '</div>';
-      for (const x of shown) {
-        const b = document.createElement("button"), t = taken(x.n, x.r);
-        b.className = "ppc-card ppc-r-" + x.r + (t ? " on" : "");
-        const kid = x.r !== "common" && CG.names ? BOX_KIDS.find(k => CG.names(k).indexOf(x.n) >= 0) : null;
-        b.innerHTML = esc(x.n) + "<br><small>" + esc(LABEL[x.r] || x.r) + " · ×" + x.k + (t ? " · in: " + t : "") + (kid ? " · " + esc(NAME(kid)) : "") + "</small>";
-        b.onclick = (e) => { e.stopPropagation(); click();
-          if (t < x.k && takenN(x.n) < x.spare && sel.length < room) sel.push([x.n, x.r]); else { const i = sel.findIndex(y => y[0] === x.n && y[1] === x.r); if (i >= 0) sel.splice(i, 1); }
-          draw(); };
-        G && G.append(b);
-      }
-      $("cbxS").textContent = sel.length ? "In the box: " + sel.map(x => x[0] + " (" + (LABEL[x[1]] || x[1]) + ")").join(", ") : "";
-      const qi = $("cbxQ"); qi.oninput = () => { q = qi.value; const p = qi.selectionStart; draw(); const n = $("cbxQ"); n.focus(); try { n.setSelectionRange(p, p); } catch (e) {} };
-      $("cbxGo").onclick = (e) => { e.stopPropagation(); if (!sel.length) return; click(); close(true); };
-      $("cbxNo").onclick = (e) => { e.stopPropagation(); click(); close(false); };
-    };
-    draw();
+    const entries = boxable(S).map(x => { const kid = x.r !== "common" && CG.names ? BOX_KIDS.find(k => CG.names(k).indexOf(x.n) >= 0) : null; return { n: x.n, r: x.r, free: x.k, price: 0, hint: kid ? NAME(kid) + " plays it" : "" }; });
+    const ctl = U.open({ cls: "sx-cbox", title: "The card box", sub: "Spare copies your deck does not use. Room in the box today: " + room + ".", accent: ["#886c44", "#f7e0b5"], leave: "Not today",
+      keeper: { id: "bray", lines: ["\"Whatever you can spare. The children will dig through it like pirates.\"", "\"Cards a child plays go straight into that child\'s deck. The rest wait in the box.\""] },
+      onClose: () => finish([]),
+      render: (c, body) => {
+        body.classList.add("sx-bodypick");
+        body.append(U.html("div", "sx-shnote", "Cards a child on the island plays (Uncommon or better) go straight into that child\'s deck. Green names show who it would make happy. Click a card to put it in the box, right-click takes it back."));
+        body.append(U.picker({ entries, price: false, max: room, basketTitle: "IN THE BOX", hintEmpty: "Click cards on the left to put them in the box.", empty: "Every card you own is in your deck right now.",
+          confirm: (t, n) => "Put " + n + (n === 1 ? " card" : " cards") + " in the box", quick: false,
+          onFull: () => c.msg("The box holds " + BOX_MAX + " cards a day. That one is full to the lid.", "bad"),
+          onConfirm: (pairs) => { finish(pairs); ctl.close(); } }));
+      } });
   });
 }
 

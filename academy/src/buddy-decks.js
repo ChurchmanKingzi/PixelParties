@@ -125,9 +125,7 @@
           const [L, M, D] = BOX[hash(e.id) % BOX.length];
           f(x, y0 + 1, 4, 1, L); f(x, y0 + 2, 4, 4, M); f(x, y0 + 3, 4, 1, C.l); f(x + 4, y0 + 1, 1, 6, D); f(x, y0 + 6, 4, 1, D);
         } else if (e.state === 'sold') {
-          f(x, y0 + 1, 5, 5, C.p);
-          f(x + 1, y0 + 2, 1, 1, C.x); f(x + 3, y0 + 2, 1, 1, C.x); f(x + 2, y0 + 3, 1, 1, C.x); f(x + 1, y0 + 4, 1, 1, C.X); f(x + 3, y0 + 4, 1, 1, C.X);
-          f(x + 2, y0 + 6, 1, 1, C.d);                           // Fuß des Schildchens
+          f(x, y0 + 1, 5, 6, C.B); f(x, y0 + 1, 5, 1, C.k);      // gekauft: die Deckbox ist weg, übrig bleibt die dunkle Lücke im Regal
         }
       }
     }
@@ -201,34 +199,36 @@
     redraw();
     return true;
   }
+  // Menü (shop-ui.js): die Deckboxen stehen als Ware im Regal; ein Klick auf die Box wählt sie, ein zweiter Klick kauft (100 SC)
   async function open() {
     try { if (typeof unlockAudio === 'function') unlockAudio(); } catch (e) {}
     await load(); unlockNew(); redraw();
     if (!shopOpen()) { say('Nothing to buy yet.'); return; }
-    const ids = stock(S);
-    if (!ids.length) { say(st(S).on.length ? 'All sold out.' : 'Nothing to buy yet.'); return; }   // nichts freigeschaltet / alles Freigeschaltete gekauft
+    if (!stock(S).length) { say(st(S).on.length ? 'All sold out.' : 'Nothing to buy yet.'); return; }   // nichts freigeschaltet / alles Freigeschaltete gekauft
     try { sfx('ui_prompt_open', .35); } catch (e) {}
-    const o = $('overlay'); o.hidden = false;
-    const draw = async () => {
-      try { if (window.PPCards && window.PPCards.load) await window.PPCards.load(); } catch (e) {}
-      const list = stock(S), decks = await Promise.all(list.map(deckOf));
-      o.innerHTML = '<div><h2>Buddy Decks</h2><div class="note">The decks your friends play, boxed and ready. One of each, ' + PRICE + ' SC. You have <span class="ppc-coin">' + S.coins + ' SC</span></div><div id="ppbList"></div><p><button id="ovok">Leave the shelf</button></p></div>';
-      $('ovok').onclick = () => { o.hidden = true; o.innerHTML = ''; };
-      const box = $('ppbList');
-      if (!list.length) { box.innerHTML = '<div class="note">All sold out.</div>'; return; }
-      list.forEach((id, i) => {
-        const d = decks[i], e = LIST.find(x => x.id === id) || {}, row = document.createElement('div'); row.className = 'ppc-row';
-        row.style.cssText = 'display:flex;gap:10px;align-items:center';
-        row.append(boxPic(id));
-        const t = document.createElement('span'); t.className = 'nm'; t.style.flex = '1 1 auto';
-        t.innerHTML = '<b>' + esc((d && d.name) || e.deck || id) + '</b> · ' + esc(nameOf(id)) + '’s deck' + (d ? '<br><small>' + esc(d.heroes.map(firstName).join(', ')) + ' · ' + countOf(d) + ' cards</small>' : '');
-        row.append(t);
-        const b = document.createElement('button'); b.textContent = 'Buy for ' + PRICE + ' SC'; b.style.whiteSpace = 'nowrap'; b.style.flex = '0 0 auto'; b.disabled = !d || S.coins < PRICE;
-        b.onclick = async () => { b.disabled = true; if (await buy(id)) { if (stock(S).length) draw(); else { o.hidden = true; o.innerHTML = ''; say('All sold out.'); } } else b.disabled = false; };
-        row.append(b); box.append(row);
-      });
+    try { if (window.PPCards && window.PPCards.load) await window.PPCards.load(); } catch (e) {}
+    const U = window.PPShopUI; let armed = null;
+    const ids0 = stock(S).concat(st(S).on.filter(id => sold(S, id) && LIST.some(e => e.id === id))), decks = {};
+    await Promise.all(ids0.map(async id => { decks[id] = await deckOf(id); }));
+    const bigBox = (id, owned) => {   // Gesicht der Figur über ihrer Deckbox, beides ganzzahlig vergrößert
+      const w = document.createElement('span'); w.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:6px';
+      try { const fc = window.PPGifts && window.PPGifts.face ? window.PPGifts.face(id) : null; if (fc) { fc.style.cssText = 'width:48px;height:48px;image-rendering:pixelated;box-shadow:0 0 0 2px #886c44'; w.append(fc); } } catch (e) {}
+      const c = boxPic(id); c.style.width = '50px'; c.style.height = '60px'; if (owned) c.style.filter = 'grayscale(1) brightness(.7)'; w.append(c); return w;
     };
-    await draw();
+    U.open({ cls: 'sx-buddy', title: 'Buddy Decks', sub: 'The decks your friends play, boxed and ready. One of each, ' + PRICE + ' SC. Click a box to pick it, click again to buy.', accent: ['#29663f', '#f7e0b5'],
+      render: (ctl, body) => {
+        const list = stock(S), mine = st(S).on.filter(id => sold(S, id) && LIST.some(e => e.id === id));
+        const mkItem = (id, own) => { const d = decks[id], e = LIST.find(x => x.id === id) || {}, isArmed = armed === id && !own;
+          return U.item({ name: (d && d.name) || e.deck || id, sub: esc(nameOf(id)) + '’s deck' + (d ? '<br>' + countOf(d) + ' cards' : ''), cls: isArmed ? 'armed' : '',
+            price: isArmed ? null : PRICE, note: isArmed ? 'CLICK AGAIN TO BUY' : null, state: own ? 'owned' : !d ? 'sold' : S.coins < PRICE ? 'poor' : 'ok', stamp: own ? 'IN YOUR DECKS' : 'EMPTY BOX', art: bigBox(id, own),
+            tip: () => U.html('div', '', '<b>' + esc((d && d.name) || e.deck || id) + '</b> · ' + esc(nameOf(id)) + '’s deck' + (d ? '<br>' + esc(d.heroes.map(firstName).join(', ')) + '<br>' + countOf(d) + ' cards' : '')),
+            onClick: async () => {
+              if (S.coins < PRICE) { ctl.msg('A deck costs ' + PRICE + ' SC. You have ' + S.coins + '.', 'bad'); sfx('ui_cancel', .3); return; }
+              if (armed !== id) { armed = id; sfx('ui_click', .3); ctl.msg('Click ' + (d ? d.name : 'the box') + ' again to buy it for ' + PRICE + ' SC.', ''); ctl.draw(); return; }
+              armed = null; if (await buy(id)) { ctl.msg((d ? d.name : 'The deck') + ' is yours. Find it in your decks.', 'good'); if (!stock(S).length) { ctl.close(); say('All sold out.'); return; } } ctl.draw(); } }); };
+        body.append(U.shelf('ON THE SHELF', list.map(id => mkItem(id, false)), {}));
+        if (mine.length) body.append(U.shelf('ALREADY YOURS', mine.map(id => mkItem(id, true)), {}));
+      } });
   }
   // Anklickbar: das ganze Regal (eine breite Stelle, engine.js setSpots px/wpx/hpx)
   (window.ppSpotProviders = window.ppSpotProviders || []).push(() => {

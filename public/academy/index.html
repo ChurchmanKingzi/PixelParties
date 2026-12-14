@@ -148,6 +148,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .pamap.two .pam-wrap { flex-direction: row; align-items: flex-start; }
 .pamap .mapbox { aspect-ratio: auto; max-height: none; margin: 0; flex: 0 0 auto; box-sizing: content-box; border: 2px solid var(--edge); box-shadow: 0 0 0 2px #000000; background: #282834; touch-action: manipulation; overflow: hidden; }
 .pamap .mapbox canvas { position: absolute; inset: auto; left: 0; top: 0; image-rendering: pixelated; }
+.pamap .pam-lay { position: absolute; left: 0; top: 0; will-change: transform; }
+.pamap .pam-top { pointer-events: none; z-index: 3; }
+.pamap .pam-top[hidden] { display: none; }
+.pamap .pam-sc { z-index: 4; }
+.pamap .pam-box { overscroll-behavior: contain; user-select: none; -webkit-user-select: none; }
 .pamap .pin { position: absolute; transform: none; padding: 0; margin: 0; min-height: 0; background: none; border: 0; box-shadow: none; animation: none; cursor: pointer; overflow: visible; z-index: 2; font-size: 15px; }
 .pamap .pin::before { content: ""; position: absolute; inset: var(--pad, 0); }
 .pamap .pin:hover, .pamap .pin:focus-visible { outline: none; box-shadow: 0 0 0 2px #08060c, 0 0 0 4px #fff8e8; z-index: 7; }
@@ -90168,7 +90173,7 @@ const WEAR_HAS = (s, id) => !!(s.clothes && s.clothes.own && s.clothes.own[id] !
 // show(s): zusätzliche Bedingung, z. B. ROTA (Tagesauswahl eines Ladens)
 const WEAR = (text, price, id, name, steps, show) => O(text, [{ coins: -price },
   { run: (s) => { const C = STORY.clothes; if (C && C.give) C.give(id, s); else { const L = (s.vars.clothes_owed = s.vars.clothes_owed || []); if (L.indexOf(id) < 0) L.push(id); } } },
-  ...(steps || []), { text: "(" + name + ". It is in your Pockets, under Clothes.)" }], { when: (s) => !WEAR_HAS(s, id) && (s.coins || 0) >= price && (!show || show(s)) });
+  ...(steps || []), { text: "(" + name + ". It is in your Pockets, under Clothes.)" }], { clothes: id, when: (s) => !WEAR_HAS(s, id) && (s.coins || 0) >= price && (!show || show(s)) });
 // Tagesauswahl (Spielgestalter 7.12.2026, viele neue Stücke): von den Stücken in ids, die Rowan noch nicht hat, liegen jeden Tag n
 // andere aus (fester Wechsel nach Tag und Laden). ROTA(ids, n, salt, dayOf) → (id) → show(s); dayOf(s) zählt die Tage (Standard s.day).
 const ROTA = (ids, n, salt, dayOf) => (id) => (s) => {
@@ -94027,39 +94032,25 @@ scene("cb_kids", { steps: [
   { time: 15 },
 ] });
 
-// Auswahlfenster für den Kasten (Szenenschritt { fx: "cardbox" }); Pixel-UI wie cardgift-ui.js: harte Ringe, nur Oberflächen-Variablen
+// Auswahlfenster für den Kasten (Szenenschritt { fx: "cardbox" }): Ladenfenster-Baukasten shop-ui.js (PPShopUI.picker, ohne Preise):
+// links die freien Karten mit Kartenbild, rechts der Kasten; Ergebnis wie bisher s.vars.cb_pick = [[Name, Seltenheit], …]
 function cardboxPick() {
   return new Promise((res) => {
-    let CDB = {}, sel = [], q = "";
-    const o = $("overlay"); o.hidden = false;
+    const U = window.PPShopUI, room = BOX_MAX - today(S); let done = false;
+    const finish = (pairs) => { if (done) return; done = true; mutate(s => { s.vars.cb_pick = pairs; }); res(); };
     try { sfx("ui_prompt_open", .35); } catch (e) {}
-    const click = () => { try { sfx("ui_click", .4); } catch (e) {} };
-    const list = boxable(S), room = BOX_MAX - today(S);
-    const taken = (n, r) => sel.filter(x => x[0] === n && x[1] === r).length, takenN = (n) => sel.filter(x => x[0] === n).length;
-    const close = (ok) => { o.hidden = true; o.innerHTML = ""; mutate(s => { s.vars.cb_pick = ok ? sel.slice() : []; }); res(); };
-    const draw = () => {
-      o.innerHTML = '<div><h2>The card box</h2><div class="note">Spare copies your deck does not use. Cards a child on the island plays (Uncommon or better) go straight into that child\'s deck. Room in the box today: ' + room + '.</div>'
-        + '<p><input id="cbxQ" placeholder="Search…" value="' + esc(q) + '" style="width:100%"></p><div class="cbx-grid" id="cbxG"></div>'
-        + '<div class="note" id="cbxS"></div><div class="cbx-bar"><button id="cbxGo"' + (sel.length ? "" : " disabled") + '>' + (sel.length ? "Put " + sel.length + " in the box" : "Pick cards") + '</button><button id="cbxNo">Not today</button></div></div>';
-      const G = $("cbxG"), ql = q.toLowerCase();
-      const shown = list.filter(x => !ql || x.n.toLowerCase().indexOf(ql) >= 0).slice(0, 120);
-      if (!shown.length) G.outerHTML = '<div class="note">' + (list.length ? "Nothing matches." : "Every card you own is in your deck right now.") + '</div>';
-      for (const x of shown) {
-        const b = document.createElement("button"), t = taken(x.n, x.r);
-        b.className = "ppc-card ppc-r-" + x.r + (t ? " on" : "");
-        const kid = x.r !== "common" && CG.names ? BOX_KIDS.find(k => CG.names(k).indexOf(x.n) >= 0) : null;
-        b.innerHTML = esc(x.n) + "<br><small>" + esc(LABEL[x.r] || x.r) + " · ×" + x.k + (t ? " · in: " + t : "") + (kid ? " · " + esc(NAME(kid)) : "") + "</small>";
-        b.onclick = (e) => { e.stopPropagation(); click();
-          if (t < x.k && takenN(x.n) < x.spare && sel.length < room) sel.push([x.n, x.r]); else { const i = sel.findIndex(y => y[0] === x.n && y[1] === x.r); if (i >= 0) sel.splice(i, 1); }
-          draw(); };
-        G && G.append(b);
-      }
-      $("cbxS").textContent = sel.length ? "In the box: " + sel.map(x => x[0] + " (" + (LABEL[x[1]] || x[1]) + ")").join(", ") : "";
-      const qi = $("cbxQ"); qi.oninput = () => { q = qi.value; const p = qi.selectionStart; draw(); const n = $("cbxQ"); n.focus(); try { n.setSelectionRange(p, p); } catch (e) {} };
-      $("cbxGo").onclick = (e) => { e.stopPropagation(); if (!sel.length) return; click(); close(true); };
-      $("cbxNo").onclick = (e) => { e.stopPropagation(); click(); close(false); };
-    };
-    draw();
+    const entries = boxable(S).map(x => { const kid = x.r !== "common" && CG.names ? BOX_KIDS.find(k => CG.names(k).indexOf(x.n) >= 0) : null; return { n: x.n, r: x.r, free: x.k, price: 0, hint: kid ? NAME(kid) + " plays it" : "" }; });
+    const ctl = U.open({ cls: "sx-cbox", title: "The card box", sub: "Spare copies your deck does not use. Room in the box today: " + room + ".", accent: ["#886c44", "#f7e0b5"], leave: "Not today",
+      keeper: { id: "bray", lines: ["\"Whatever you can spare. The children will dig through it like pirates.\"", "\"Cards a child plays go straight into that child\'s deck. The rest wait in the box.\""] },
+      onClose: () => finish([]),
+      render: (c, body) => {
+        body.classList.add("sx-bodypick");
+        body.append(U.html("div", "sx-shnote", "Cards a child on the island plays (Uncommon or better) go straight into that child\'s deck. Green names show who it would make happy. Click a card to put it in the box, right-click takes it back."));
+        body.append(U.picker({ entries, price: false, max: room, basketTitle: "IN THE BOX", hintEmpty: "Click cards on the left to put them in the box.", empty: "Every card you own is in your deck right now.",
+          confirm: (t, n) => "Put " + n + (n === 1 ? " card" : " cards") + " in the box", quick: false,
+          onFull: () => c.msg("The box holds " + BOX_MAX + " cards a day. That one is full to the lid.", "bad"),
+          onConfirm: (pairs) => { finish(pairs); ctl.close(); } }));
+      } });
   });
 }
 
@@ -99755,13 +99746,13 @@ scene("post_cati", { steps: [
   { flag: "post_seen" },
   { label: "menu" },
   { prompt: "Cati's mail window:", choice: [
-    { text: "\"Anything for me?\"", hint: "Post", when: (s) => where(s) === "store" && waiting(s).length > 0, steps: [{ scene: "post_pickup" }], goto: "menu" },
-    { text: "\"Anything for me?\"", when: (s) => where(s) === "store" && !waiting(s).length, steps: [{ scene: "post_none" }], goto: "menu" },
-    { text: "\"Anything for me?\"", when: (s) => where(s) === "dock", steps: [ME("\"Anything for me?\""),
+    { text: "\"Anything for me?\"", art: "parcel", hint: "Post", when: (s) => where(s) === "store" && waiting(s).length > 0, steps: [{ scene: "post_pickup" }], goto: "menu" },
+    { text: "\"Anything for me?\"", art: "pigeon", when: (s) => where(s) === "store" && !waiting(s).length, steps: [{ scene: "post_none" }], goto: "menu" },
+    { text: "\"Anything for me?\"", art: "pigeon", when: (s) => where(s) === "dock", steps: [ME("\"Anything for me?\""),
       SAY("cati", "\"It's in the sack, the sack's on my back, and I'm on a gangway.\" She heaves it up a notch. \"Window, after half past nine. Sorted, stamped, alphabetical.\"")], goto: "menu" },
-    { text: "Write home.", hint: "Post", when: canSend, steps: [{ scene: "post_write" }], goto: "menu" },
-    { text: "Write home.", hint: "Post", when: (s) => onDuty(s) && !canSend(s), steps: [{ scene: "post_cant" }], goto: "menu" },
-    { text: "Ask about mainland trades.", hint: "Trade", when: (s) => !!(STORY.trade && STORY.trade.postOpen && STORY.trade.postOpen(s)), steps: [{ scene: "trade_post" }], goto: "menu" },
+    { text: "Write home.", art: "letter", hint: "Post", when: canSend, steps: [{ scene: "post_write" }], goto: "menu" },
+    { text: "Write home.", art: "letter", hint: "Post", when: (s) => onDuty(s) && !canSend(s), steps: [{ scene: "post_cant" }], goto: "menu" },
+    { text: "Ask about mainland trades.", art: "ship", hint: "Trade", when: (s) => !!(STORY.trade && STORY.trade.postOpen && STORY.trade.postOpen(s)), steps: [{ scene: "trade_post" }], goto: "menu" },
     { text: "\"That's all.\"", steps: [ME("\"That's all.\""), { when: (s) => AFFNOW(s, "cati") >= 14, ...SAY("cati", "\"It's never all. Come back Wednesday.\"") }] }
   ] },
 ] });
@@ -99784,9 +99775,9 @@ scene("post_cant", { steps: [
 scene("post_write", { steps: [
   { run: (s) => { for (const k of ["pw_kind", "pw_stamp", "pw_topic", "pw_money"]) delete s.vars[k]; } },
   { prompt: "A postcard or a letter?", choice: [
-    { text: "A postcard, with your Postcard Stamp.", when: (s) => ((s.items || {})["Postcard Stamp"] || 0) > 0, steps: [{ set: { pw_kind: "card", pw_stamp: 1 } }] },
-    { text: "A postcard (2 SC).", when: (s) => (s.coins || 0) >= 2, steps: [{ set: { pw_kind: "card" } }] },
-    { text: "A letter (4 SC).", when: (s) => (s.coins || 0) >= 4, steps: [{ set: { pw_kind: "letter" } }] },
+    { text: "A postcard, with your Postcard Stamp.", art: "postcard", when: (s) => ((s.items || {})["Postcard Stamp"] || 0) > 0, steps: [{ set: { pw_kind: "card", pw_stamp: 1 } }] },
+    { text: "A postcard (2 SC).", art: "postcard", when: (s) => (s.coins || 0) >= 2, steps: [{ set: { pw_kind: "card" } }] },
+    { text: "A letter (4 SC).", art: "letter", when: (s) => (s.coins || 0) >= 4, steps: [{ set: { pw_kind: "letter" } }] },
     { text: "Not today." }
   ] },
   { when: (s) => !s.vars.pw_kind, end: true },
@@ -99801,9 +99792,9 @@ scene("post_write", { steps: [
   { when: (s) => s.vars.pw_kind === "letter" && (s.coins || 0) >= 4 + P.cost(s, 5) && P.room(s) >= 5, prompt: "Put a money order in with it?", choice: [
     // Auswahltexte sind feste Strings (die Engine wertet dort keine Funktionen aus): je Kurs eine Fassung.
     ...[2, 1.75, 1.5].flatMap(r => [
-      { text: "Five Bucks by money order (" + Math.ceil(5 * r) + " SC). She'd never take it if you asked.", when: (s) => P.rate(s) === r && (s.coins || 0) >= 4 + P.cost(s, 5) && P.room(s) >= 5, steps: [{ set: { pw_money: 5 } }] },
-      { text: "Ten Bucks (" + Math.ceil(10 * r) + " SC). The stipend can stretch.", when: (s) => P.rate(s) === r && (s.coins || 0) >= 4 + P.cost(s, 10) && P.room(s) >= 10, steps: [{ set: { pw_money: 10 } }] }]),
-    { text: "Just the letter." }
+      { text: "Five Bucks by money order (" + Math.ceil(5 * r) + " SC). She'd never take it if you asked.", art: "order", when: (s) => P.rate(s) === r && (s.coins || 0) >= 4 + P.cost(s, 5) && P.room(s) >= 5, steps: [{ set: { pw_money: 5 } }] },
+      { text: "Ten Bucks (" + Math.ceil(10 * r) + " SC). The stipend can stretch.", art: "order", when: (s) => P.rate(s) === r && (s.coins || 0) >= 4 + P.cost(s, 10) && P.room(s) >= 10, steps: [{ set: { pw_money: 10 } }] }]),
+    { text: "Just the letter.", art: "letter" }
   ] },
   { when: (s) => !!s.vars.pw_money && !s.flags.post_rate_seen, say: "cati", text: "\"Island coins are no good past the arch, so it goes as a money order. Two coins a Buck going out, a hundred Bucks a head a month. The Academy's rule, not mine.\" She fills in the green form without looking up. \"Coming in, it's one for one. Funny, that.\"" },
   { when: (s) => !!s.vars.pw_money && !s.flags.post_rate_seen, flag: "post_rate_seen" },
@@ -107690,7 +107681,8 @@ async function choose(c){
     stageCheck(); applyDepartures(null);
     const box = $('choices'); box.innerHTML = ''; box.classList.remove('cardpick'); review = null; speakerId = null; renderConv(); affNow = {};
     clearTimeout(typeTimer); typingDone = true;
-    c.options.forEach((o, i) => { const b = document.createElement('button'); const who = (o.who || []).filter(met).map(w => callName(w)); b.innerHTML = renderSegs(parseInline(sub(o.text)), 9999) + ((o.hint || who.length) ? '<small>' + esc((who.length ? 'with ' + who.join(', ') : '') + (who.length && o.hint ? ' · ' : '') + (o.hint || '')) + '</small>' : ''); b.onclick = (e) => { e.stopPropagation(); unlockAudio(); sfx('ui_click', .4); box.innerHTML = ''; box.classList.remove('cardpick'); $('box').classList.remove('cardpick'); res(i); }; box.appendChild(b); });
+    c.options.forEach((o, i) => { const b = document.createElement('button'); const who = (o.who || []).filter(met).map(w => callName(w)); b.innerHTML = renderSegs(parseInline(sub(o.text)), 9999) + ((o.hint || who.length) ? '<small>' + esc((who.length ? 'with ' + who.join(', ') : '') + (who.length && o.hint ? ' · ' : '') + (o.hint || '')) + '</small>' : ''); if (o.clothes && STORY.clothes && STORY.clothes.iconInto) { try { const ic = document.createElement('canvas'); ic.className = 'opt-ic'; ic.dataset.clKeep = '1'; STORY.clothes.iconInto(ic, o.clothes, 44, 56); const lab = document.createElement('span'); lab.className = 'opt-lab'; lab.innerHTML = b.innerHTML; b.innerHTML = ''; b.classList.add('opt-cl'); b.append(ic, lab); } catch (e) {} } if (o.art && window.PPShopUI && window.PPShopUI.sprite) { try { const ic = window.PPShopUI.sprite(o.art, 3); if (ic) { const lab = document.createElement('span'); lab.className = 'opt-lab'; lab.innerHTML = b.innerHTML; b.innerHTML = ''; b.classList.add('opt-art'); b.append(ic, lab); } } catch (e) {} }   // Schalter und Formulare (Option { art }, shop-ui.js sprite): kleines Pixel-Sprite neben dem Text; Kleidung kaufen: das Stück als Pixel-Symbol neben dem Namen
+      b.onclick = (e) => { e.stopPropagation(); unlockAudio(); sfx('ui_click', .4); box.innerHTML = ''; box.classList.remove('cardpick'); $('box').classList.remove('cardpick'); res(i); }; box.appendChild(b); });
     // Kartenwahl: haben ALLE Optionen eine Karte (o.card: Name oder (s) => Name), zeigt die Auswahl die Kartenbilder nebeneinander
     // (Bild wie bei gewonnenen Karten, cards-ui.js io.cardPic), Text darunter. Die Textbox wird dafür höher (#box.cardpick).
     const cardOf = (o) => { try { const v = typeof o.card === 'function' ? o.card(S) : o.card; return v ? String(v) : ''; } catch (e) { return ''; } };
@@ -108681,6 +108673,7 @@ function askName(){
 </script>
 
 <script src="rarities.js"></script>
+<script src="shop-ui.js"></script>
 <script src="cards-ui.js"></script>
 <script src="profile-ui.js"></script>
 <script src="save-ui.js"></script>
@@ -108716,5 +108709,6 @@ function askName(){
 <script src="fnd.js"></script>
 <script src="voices-data.js"></script>
 <script src="voices.js"></script>
+<script src="minimap-mini.js"></script>
 
 </body></html>

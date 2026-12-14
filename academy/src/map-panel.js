@@ -184,6 +184,26 @@ var PaMap = (() => {
   const FERRY = ["......SS......", ".....rSSr.....", "...wwwwwwwww..", "..wbwbwbwbwbw.", "wwwwwwwwwwwwww", "RRRRRRRRRRRRRR", ".RRRRRRRRRRRR."], FERRY_T = ["...SS...", ".wwwwww.", "wwbwbwww", "RRRRRRRR"];
   const ROCK = [".tt.", "tssS", "sSSS"], ROCK_L = ["..tt..", ".ttss.", "ttssSS", "tsSSSS"];
   const GULL = ["w.w", ".w."];
+  // Kompassrose und Maßstab auf eine Leinwand (Bild N × NH Punkte): in der Grundansicht ins Bild gebacken, im Zoom als feste Ebene über der Karte
+  const decor = (ctx, V, ppu, N, NH) => {
+    const mid = ppu > 2.6, R = mid ? 11 : N < 200 ? 6 : 9, cx = Math.round(V.comp[0] * N) + R + 3, cy = Math.round(V.comp[1] * N) + R + 6;
+    const fr = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+    fr(HEX.ink, cx - R - 3, cy - R - 7, 2 * R + 7, 2 * R + 11); fr(HEX.sea1, cx - R - 2, cy - R - 6, 2 * R + 5, 2 * R + 9);
+    for (let i = 0; i <= R; i++) {
+      const w = Math.max(0, ((R - i) / 3) | 0);
+      fr(HEX.white, cx - w, cy - i, w + 1, 1); fr(HEX.ro3, cx + 1, cy - i, w, 1);
+      fr(HEX.ro3, cx - w, cy + i, w + 1, 1); fr(HEX.white, cx + 1, cy + i, w, 1);
+      fr(HEX.ro3, cx - i, cy - w, 1, w + 1); fr(HEX.white, cx - i, cy + 1, 1, w);
+      fr(HEX.white, cx + i, cy - w, 1, w + 1); fr(HEX.ro3, cx + i, cy + 1, 1, w);
+    }
+    for (let i = 1; i < R * 0.55; i++) for (const [a, b2] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) fr(HEX.gold, cx + a * i, cy + b2 * i, 1, 1);
+    fr(HEX.roofr, cx, cy - R, 1, 3); fr(HEX.gold, cx, cy, 1, 1);
+    for (const [i, j] of [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [1, 1], [2, 2], [3, 3], [4, 0], [4, 1], [4, 2], [4, 3], [4, 4]]) fr(HEX.gold, cx - 2 + i, cy - R - 5 + (j * 4 / 5 | 0), 1, 1);
+    const sl = Math.round(V.scale[0] * ppu), sx = Math.round(V.sc[0] * N), sy = Math.round(V.sc[1] * NH);
+    fr(HEX.ink, sx - 1, sy - 1, sl + 2, 4);
+    for (let i = 0; i < 4; i++) fr(i % 2 ? HEX.ink : HEX.white, sx + Math.round((sl * i) / 4), sy, Math.round((sl * (i + 1)) / 4) - Math.round((sl * i) / 4), 2);
+    return { sc: [sx, sy, sl], res: [[cx - R - 3, cy - R - 7, cx + R + 4, cy + R + 4], [sx - 2, sy - 5, sx + sl + 26, sy + 5]] };
+  };
   const cache = new Map();
   const render = (vk, N) => {
     const key = vk + ":" + N; if (cache.has(key)) return cache.get(key);
@@ -256,24 +276,8 @@ var PaMap = (() => {
     // Wasserfall-Gischt
     if (M.waterfall) { const [px, py] = toPx(M.waterfall[0], M.waterfall[1] - 0.4); for (let i = -1; i <= 1; i++) for (let j = 0; j < (mid ? 3 : 2); j++) if ((i + j) & 1) dot(px + i, py + j, P.white); }
     ctx.putImageData(img, 0, 0);
-    // Kompassrose und Massstab
-    const R = mid ? 11 : N < 200 ? 6 : 9, cx = Math.round(V.comp[0] * N) + R + 3, cy = Math.round(V.comp[1] * N) + R + 6;
-    const fr = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
-    fr(HEX.ink, cx - R - 3, cy - R - 7, 2 * R + 7, 2 * R + 11); fr(HEX.sea1, cx - R - 2, cy - R - 6, 2 * R + 5, 2 * R + 9);
-    for (let i = 0; i <= R; i++) {
-      const w = Math.max(0, ((R - i) / 3) | 0);
-      fr(HEX.white, cx - w, cy - i, w + 1, 1); fr(HEX.ro3, cx + 1, cy - i, w, 1);
-      fr(HEX.ro3, cx - w, cy + i, w + 1, 1); fr(HEX.white, cx + 1, cy + i, w, 1);
-      fr(HEX.ro3, cx - i, cy - w, 1, w + 1); fr(HEX.white, cx - i, cy + 1, 1, w);
-      fr(HEX.white, cx + i, cy - w, 1, w + 1); fr(HEX.ro3, cx + i, cy + 1, 1, w);
-    }
-    for (let i = 1; i < R * 0.55; i++) for (const [a, b2] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) fr(HEX.gold, cx + a * i, cy + b2 * i, 1, 1);
-    fr(HEX.roofr, cx, cy - R, 1, 3); fr(HEX.gold, cx, cy, 1, 1);
-    for (const [i, j] of [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [1, 1], [2, 2], [3, 3], [4, 0], [4, 1], [4, 2], [4, 3], [4, 4]]) fr(HEX.gold, cx - 2 + i, cy - R - 5 + (j * 4 / 5 | 0), 1, 1);
-    const sl = Math.round(V.scale[0] * ppu), sx = Math.round(V.sc[0] * N), sy = Math.round(V.sc[1] * NH);
-    fr(HEX.ink, sx - 1, sy - 1, sl + 2, 4);
-    for (let i = 0; i < 4; i++) fr(i % 2 ? HEX.ink : HEX.white, sx + Math.round((sl * i) / 4), sy, Math.round((sl * (i + 1)) / 4) - Math.round((sl * i) / 4), 2);
-    cv._sc = [sx, sy, sl]; cv._res = [[cx - R - 3, cy - R - 7, cx + R + 4, cy + R + 4], [sx - 2, sy - 5, sx + sl + 26, sy + 5]];
+    // Zoomebene (Ausschnitt mit Rand zum Verschieben): Kompass und Maßstab liegen als feste Ebene darüber (decor in panel)
+    if (!V.plane) { const d = decor(ctx, V, ppu, N, NH); cv._sc = d.sc; cv._res = d.res; }
     cache.set(key, cv); return cv;
   };
 
@@ -455,22 +459,22 @@ var PaMap = (() => {
   const HIKE = { 1: "A short walk out of bounds", 2: "A proper hike", 3: "A long, hard climb" };
   let ui = { view: null, nm: { island: false, campus: true, town: true, north: true }, sel: null, z: null };
   // Zoom (Spielgestalter 7.12.2026: „reinzoomen können, vor allem der Campus ist sonst unübersichtlich“): Stufe 1–4 je Ansicht,
-  // ui.z = { vk, lvl, cx, cy } (Mitte in Karteneinheiten). Der gezoomte Ausschnitt ist eine eigene, neu gerechnete Ansicht (kein
-  // Hochskalieren: die Insel wird in feinerem Raster gezeichnet), Schlüssel „<ansicht>@<stufe>@<x>@<y>“; höchstens 12 im Speicher.
-  const ZMAX = 4;
-  const zView = (vk) => {
-    const z = ui.z; if (!z || z.vk !== vk || z.lvl <= 1) return vk;
-    const B = VIEWS[vk], [bx, by, bs] = B.r, s = bs / z.lvl, sh = s * ASPECT, bh = bs * ASPECT;
-    const x = Math.round(clamp(z.cx - s / 2, bx, bx + bs - s) * 8) / 8, y = Math.round(clamp(z.cy - sh / 2, by, by + bh - sh) * 8) / 8;
-    z.cx = x + s / 2; z.cy = y + sh / 2;
-    const k = vk + "@" + z.lvl + "@" + x + "@" + y;
+  // ui.z = { vk, lvl, cx, cy, pl } (Mitte in Karteneinheiten). Der gezoomte Ausschnitt ist eine eigene, neu gerechnete Ansicht (kein
+  // Hochskalieren: die Insel wird in feinerem Raster gezeichnet). Gerechnet wird eine „Zoomebene“: der sichtbare Ausschnitt plus Rand
+  // (ZRAND, je Seite ein Fünftel der Bildbreite). Verschieben verrückt nur den Ausschnitt in der Ebene (ganze Bildpunkte, kein Neurechnen);
+  // erst wer über den Rand hinaus schiebt, bekommt eine neue Ebene. Schlüssel „<ansicht>@<stufe>@<x>@<y>“ (Bildpunkte der Stufe);
+  // höchstens 12 im Speicher.
+  const ZMAX = 4, ZRAND = 0.2;
+  // Ansicht der Ebene anlegen: pax/pay = linke obere Ecke in Bildpunkten der Stufe (ab dem Rand der Grundansicht), Np Punkte breit
+  const planeView = (vk, lvl, pax, pay, Np, u) => {
+    const B = VIEWS[vk], [bx, by] = B.r, k = vk + "@" + lvl + "@" + pax + "@" + pay;
     if (!VIEWS[k]) {
       const zk = Object.keys(VIEWS).filter((n) => n.indexOf("@") > 0);
       if (zk.length >= 12) for (const n of zk.slice(0, zk.length - 11)) { delete VIEWS[n]; for (const c of [...cache.keys()]) if (c.startsWith(n + ":")) cache.delete(c); }
       // Maßstab: glatter Wert (50, 100, 200, 250, 500 m, 1 km …) nahe der halben Bildbreite des alten Balkens
-      const bm = parseFloat(B.scale[1]) * (/km/.test(B.scale[1]) ? 1000 : 1), want = bm / z.lvl * 1.5;
+      const bm = parseFloat(B.scale[1]) * (/km/.test(B.scale[1]) ? 1000 : 1), want = bm / lvl * 1.5;
       const m = [50, 100, 200, 250, 500, 1000, 2000].reduce((a, c) => (Math.abs(c - want) < Math.abs(a - want) ? c : a));
-      VIEWS[k] = Object.assign({}, B, { r: [x, y, s], scale: [B.scale[0] * m / bm, m >= 1000 ? m / 1000 + " km" : m + " m"] });
+      VIEWS[k] = Object.assign({}, B, { r: [bx + pax * u, by + pay * u, Np * u], plane: true, scale: [B.scale[0] * m / bm, m >= 1000 ? m / 1000 + " km" : m + " m"] });
     }
     return k;
   };
@@ -508,9 +512,29 @@ var PaMap = (() => {
     const inRect = (vk, x, y, m) => { const [vx, vy, vs] = VIEWS[vk].r; return x > vx + m && y > vy + m && x < vx + vs - m && y < vy + vs * ASPECT - m; };
     const inView = (vk, id) => inRect(vk, M[id][0], M[id][1], 1.2);
     if (ui.fresh !== st.gid + ":" + here) { ui.fresh = st.gid + ":" + here; ui.sel = null; ui.view = "island"; ui.z = null; }
+    // Lage des Ausschnitts in der Zoomebene (planeView): Schlüssel der Ebene, ihre Größe, der Ausschnitt darin (ox, oy in Bildpunkten),
+    // vax/vay = Ausschnitt in Bildpunkten der Stufe, view = Ausschnitt in Karteneinheiten [x, y, Breite]
+    const geom = (vk0) => {
+      const z = ui.z, B = VIEWS[vk0];
+      if (!z || z.vk !== vk0 || z.lvl <= 1) return { vk: vk0, Np: N, NHp: NH, ox: 0, oy: 0, lvl: 1, view: B.r };
+      const [bx, by, bs] = B.r, lvl = z.lvl, u = bs / lvl / N, Wabs = N * lvl, Habs = Math.max(NH, Math.round(bs * ASPECT / u));
+      const vax = clamp(Math.round((z.cx - N * u / 2 - bx) / u), 0, Wabs - N), vay = clamp(Math.round((z.cy - NH * u / 2 - by) / u), 0, Habs - NH);
+      z.cx = bx + (vax + N / 2) * u; z.cy = by + (vay + NH / 2) * u;
+      let pl = z.pl;
+      if (!pl || pl.lvl !== lvl || vax < pl.pax || vay < pl.pay || vax + N > pl.pax + pl.Np || vay + NH > pl.pay + pl.NHp) {
+        const mx = Math.round(N * ZRAND), Np = N + 2 * mx, NHp = Math.round(Np * ASPECT), my = Math.floor((NHp - NH) / 2);
+        pl = z.pl = { lvl, pax: vax - mx, pay: vay - my, Np, NHp };
+      }
+      return { vk: planeView(vk0, lvl, pl.pax, pl.pay, pl.Np, u), Np: pl.Np, NHp: pl.NHp, ox: vax - pl.pax, oy: vay - pl.pay, lvl, vax, vay, Wabs, Habs, u, bx, by, view: [bx + vax * u, by + vay * u, N * u] };
+    };
     const root = el("div", { class: "pamap" + (two ? " two" : "") });
+    // box = fester Rahmen (Ausschnitt), lay = Ebene mit Karte, Symbolen und Namen (wird beim Verschieben ganzzahlig versetzt), top = Kompass und Maßstab im Zoom
     const box = el("div", { class: "mapbox pam-box", style: `width:${W}px;height:${HH}px` });
-    const cv = el("canvas", { width: N, height: NH, style: `width:${W}px;height:${HH}px` }); box.append(cv);
+    const lay = el("div", { class: "pam-lay", style: `width:${W}px;height:${HH}px` });
+    const cv = el("canvas", { width: N, height: NH, style: `width:${W}px;height:${HH}px` }); lay.append(cv); box.append(lay);
+    const cvTop = el("canvas", { class: "pam-top", width: N, height: NH, style: `width:${W}px;height:${HH}px`, hidden: "" }); box.append(cvTop);
+    let curOff = [0, 0];   // Lage der Ebene im Rahmen (Bildpunkte)
+    const setOff = (ox, oy, dx, dy) => { curOff = [ox, oy]; lay.style.transform = ox || oy || dx || dy ? "translate(" + (-ox * S + (dx || 0)) + "px," + (-oy * S + (dy || 0)) + "px)" : ""; };
     const info = el("div", { class: "pam-info" }), bar = el("div", { class: "pam-bar" });
     const hint = el("p", { class: "leise pam-hint" }, "Gray shapes are places you have only heard of. Click a symbol for details.");
     const selId = () => (ui.sel && known[ui.sel] ? ui.sel : hereAnchor || ids[0]);
@@ -543,13 +567,19 @@ var PaMap = (() => {
     };
     let hoverT = 0;
     const draw = () => {
-      const vk0 = ui.view, vk = zView(vk0), [vx, vy, vs] = VIEWS[vk].r, base = render(vk, N), ctx = cv.getContext("2d");
-      ctx.imageSmoothingEnabled = false; ctx.drawImage(base, 0, 0); drawPaths(ctx, vk, N, known);
-      [...box.querySelectorAll(".pin,.pam-rl,.pam-sc,.pam-wm,.pam-you")].forEach((n) => n.remove());
+      const vk0 = ui.view, G = geom(vk0), vk = G.vk, Np = G.Np, NHp = G.NHp, Wp = Np * S, HHp = NHp * S, [vx, vy, vs] = VIEWS[vk].r, base = render(vk, Np), ctx = cv.getContext("2d");
+      if (cv.width !== Np || cv.height !== NHp) { cv.width = Np; cv.height = NHp; cv.style.width = Wp + "px"; cv.style.height = HHp + "px"; lay.style.width = Wp + "px"; lay.style.height = HHp + "px"; }
+      ctx.imageSmoothingEnabled = false; ctx.drawImage(base, 0, 0); drawPaths(ctx, vk, Np, known);
+      setOff(G.ox, G.oy);
+      // Kompass und Maßstab: in der Grundansicht im Bild, im Zoom als feste Ebene über der verschiebbaren Karte
+      let dec;
+      if (G.lvl > 1) { const tg = cvTop.getContext("2d"); tg.clearRect(0, 0, N, NH); dec = decor(tg, VIEWS[vk], Np / vs, N, NH); cvTop.hidden = false; } else { cvTop.hidden = true; dec = { sc: base._sc, res: base._res }; }
+      box.style.touchAction = G.lvl > 1 ? "none" : "pan-x pan-y";
+      [...lay.querySelectorAll(".pin,.pam-rl,.pam-wm,.pam-you")].forEach((n) => n.remove()); [...box.querySelectorAll(".pam-sc")].forEach((n) => n.remove());
       for (const b of bar.querySelectorAll("[data-v]")) b.classList.toggle("an", b.dataset.v === vk0);
       box.classList.toggle("names", !!ui.nm[vk0]); bar.querySelector(".pam-nm").classList.toggle("an", !!ui.nm[vk0]);
       zb.lvl.textContent = "×" + (ui.z && ui.z.vk === vk0 ? ui.z.lvl : 1); zb.minus.disabled = !(ui.z && ui.z.vk === vk0 && ui.z.lvl > 1); zb.plus.disabled = !!(ui.z && ui.z.vk === vk0 && ui.z.lvl >= ZMAX);
-      const pos = (id) => [Math.round(((M[id][0] - vx) / vs) * N), Math.round(((M[id][1] - vy) / vs) * N)];
+      const pos = (id) => [Math.round(((M[id][0] - vx) / vs) * Np), Math.round(((M[id][1] - vy) / vs) * Np)];
       const mo = st.at && GEO.maps && GEO.maps[st.at.map], you = mo ? [mo[0] + st.at.x * GEO.k, mo[1] + st.at.y * GEO.k] : null;
       const youFar = !!you && !(hereAnchor && Math.hypot(M[hereAnchor][0] - you[0], M[hereAnchor][1] - you[1]) < 2.5);   // Rowan steht abseits des Ortes der Geschichte
       const prio = (id) => (id === hereAnchor ? 0 : id === selId() ? 1 : LAND.has(id) ? 1.5 : (C[id].part ? 4 : 2) + (st.visited?.[id] ? 0 : 1));
@@ -560,9 +590,9 @@ var PaMap = (() => {
       for (const [kind, mid, nm, x, y] of GEO.marks || []) {
         if (kind === "p" && known[mid] && C[mid] && M[mid]) continue;                 // schon ein echter Ort mit Symbol (95-places.js)
         if (!inRect(vk, x, y, 0.8) || (kind === "p" && vk0 === "island")) continue;
-        const cx = Math.round(((x - vx) / vs) * N), cy = Math.round(((y - vy) / vs) * N);
+        const cx = Math.round(((x - vx) / vs) * Np), cy = Math.round(((y - vy) / vs) * Np);
         if (kind === "p") { ctx.fillStyle = HEX.ink; ctx.fillRect(cx - 2, cy - 1, 5, 3); ctx.fillRect(cx - 1, cy - 2, 3, 5); ctx.fillStyle = HEX.ro5; ctx.fillRect(cx - 1, cy - 1, 3, 3); ctx.fillStyle = HEX.ro3; ctx.fillRect(cx, cy, 1, 1); }
-        const e = el("div", { class: "pam-wm" + (kind === "a" ? " a" : "") }, nm); box.append(e); wm.push([e, kind, cx, cy]);
+        const e = el("div", { class: "pam-wm" + (kind === "a" ? " a" : "") }, nm); lay.append(e); wm.push([e, kind, cx, cy]);
       }
       const pins = [];
       for (const id of list) {
@@ -603,26 +633,27 @@ var PaMap = (() => {
           // Keine freie Schnellreise mehr (Spielgestalter 6.12.2026): ein Klick wählt nur aus; reisen nur mit Wilfs Karren (rideRow)
           ui.sel = p.id; mark(); showInfo();
         });
-        box.append(b); lab.push([b, p]);
+        lay.append(b); lab.push([b, p]);
       }
       // Unterwegs zwischen den Orten (Wegekarten ohne Ort der Geschichte): die Fahne steht dort, wo Rowan wirklich ist
       if (youFar && inRect(vk, you[0], you[1], 0.3)) {
-        const yx = Math.round(((you[0] - vx) / vs) * N), yy = Math.round(((you[1] - vy) / vs) * N);
+        const yx = Math.round(((you[0] - vx) / vs) * Np), yy = Math.round(((you[1] - vy) / vs) * Np);
         ctx.fillStyle = HEX.ink; ctx.fillRect(yx - 2, yy - 1, 5, 3); ctx.fillRect(yx - 1, yy - 2, 3, 5); ctx.fillStyle = "#ffd24a"; ctx.fillRect(yx - 1, yy - 1, 3, 3);
-        box.append(el("i", { class: "pam-flag pam-you", style: `left:${yx * S}px;top:${yy * S - 22}px;background-image:url(${flagURL()})` }));
+        lay.append(el("i", { class: "pam-flag pam-you", style: `left:${yx * S}px;top:${yy * S - 22}px;background-image:url(${flagURL()})` }));
       }
       // Regionen-Schriftzüge
       const rl = [];
-      for (const [txt, vws, cand, stil] of REGL) if (vws.split(" ").includes(vk0) && (vk === vk0 || cand.some(([ux, uy]) => inRect(vk, ux, uy, 2)))) { const e = el("div", { class: "pam-rl" + (stil ? " " + stil : "") }, txt.split("|").map((t) => el("div", {}, t))); box.append(e); rl.push([e, cand]); }
-      const sc = base._sc; box.append(el("div", { class: "pam-sc", style: `left:${(sc[0] + sc[2] + 4) * S}px;top:${(sc[1] - 4) * S}px` }, VIEWS[vk].scale[1]));
+      for (const [txt, vws, cand, stil] of REGL) if (vws.split(" ").includes(vk0) && (vk === vk0 || cand.some(([ux, uy]) => inRect(vk, ux, uy, 2)))) { const e = el("div", { class: "pam-rl" + (stil ? " " + stil : "") }, txt.split("|").map((t) => el("div", {}, t))); lay.append(e); rl.push([e, cand]); }
+      const sc = dec.sc; box.append(el("div", { class: "pam-sc", style: `left:${(sc[0] + sc[2] + 4) * S}px;top:${(sc[1] - 4) * S}px` }, VIEWS[vk].scale[1]));
       const mark = () => { for (const [b, p] of lab) b.classList.toggle("sel", p.id === selId()); };
       draw.mark = mark;
       // Entzerrung der Beschriftung (einmal messen, dann setzen)
       const place = () => {
         if (!box.isConnected) return;
-        const rects = pins.map((p) => [p.x * S, p.y * S, (p.x + p.w) * S, (p.y + p.h) * S]), used = base._res.map((r) => r.map((v) => v * S));
+        const scE = box.querySelector(".pam-sc"); if (scE) scE.style.left = Math.max(2, Math.min(parseFloat(scE.style.left), W - scE.offsetWidth - 3)) + "px";   // Maßstabstext bleibt im Rahmen
+        const rects = pins.map((p) => [p.x * S, p.y * S, (p.x + p.w) * S, (p.y + p.h) * S]), used = dec.res.map((r) => [(r[0] + G.ox) * S, (r[1] + G.oy) * S, (r[2] + G.ox) * S, (r[3] + G.oy) * S]);
         const hp = pins.find((p) => p.id === hereAnchor); if (hp) used.push([(hp.x + (hp.w >> 1) - 2) * S, hp.y * S - 30, (hp.x + (hp.w >> 1) + 6) * S, hp.y * S]);
-        const free = (r, self) => r[0] >= 2 && r[1] >= 2 && r[2] <= W - 2 && r[3] <= HH - 2 && !used.some((t) => r[0] < t[2] && t[0] < r[2] && r[1] < t[3] && t[1] < r[3]) && !rects.some((t, i) => i !== self && r[0] < t[2] && t[0] < r[2] && r[1] < t[3] && t[1] < r[3]);
+        const free = (r, self) => r[0] >= 2 && r[1] >= 2 && r[2] <= Wp - 2 && r[3] <= HHp - 2 && !used.some((t) => r[0] < t[2] && t[0] < r[2] && r[1] < t[3] && t[1] < r[3]) && !rects.some((t, i) => i !== self && r[0] < t[2] && t[0] < r[2] && r[1] < t[3] && t[1] < r[3]);
         const sizes = lab.map(([b]) => { const s = b.firstChild; return [s.offsetWidth, s.offsetHeight]; }), rsz = rl.map(([e]) => [e.offsetWidth, e.offsetHeight]);
         // 1. aktueller Ort, 2. Regionen, 3. übrige Orte
         const order = lab.map((_, i) => i).sort((a, b) => prio(lab[a][1].id) - prio(lab[b][1].id));
@@ -630,10 +661,10 @@ var PaMap = (() => {
           const [b, p] = lab[i], [w, h] = sizes[i], s = b.firstChild, cxp = (p.x + p.w / 2) * S, top = p.y * S, bot = (p.y + p.h) * S, lf = p.x * S, rt = (p.x + p.w) * S, cyp = (p.y + p.h / 2) * S;
           const cands = [[cxp - w / 2, bot + 1], [cxp - w / 2, top - h - 1], [rt + 3, cyp - h / 2], [lf - w - 3, cyp - h / 2], [rt + 1, bot - 2], [lf - w - 1, bot - 2], [rt + 1, top - h + 2], [lf - w - 1, top - h + 2]];
           for (const [x0, y0] of cands) {
-            const x = clamp(Math.round(x0), 2, W - w - 2), y = clamp(Math.round(y0), 2, HH - h - 2), r = [x, y + 2, x + w, y + h - 2];
+            const x = clamp(Math.round(x0), 2, Wp - w - 2), y = clamp(Math.round(y0), 2, HHp - h - 2), r = [x, y + 2, x + w, y + h - 2];
             if (free(r, i)) { used.push(r); s.style.left = x - lf + "px"; s.style.top = y - top + "px"; b.classList.add("lab"); return true; }
           }
-          const x = clamp(Math.round(cands[0][0]), 2, W - w - 2), y = clamp(Math.round(cands[0][1]), 2, HH - h - 2);
+          const x = clamp(Math.round(cands[0][0]), 2, Wp - w - 2), y = clamp(Math.round(cands[0][1]), 2, HHp - h - 2);
           s.style.left = x - lf + "px"; s.style.top = y - top + "px";
           if (force) { used.push([x, y + 2, x + w, y + h - 2]); b.classList.add("lab"); }
           return false;
@@ -642,7 +673,7 @@ var PaMap = (() => {
         rl.forEach(([e, cand], k) => {
           const [w, h] = rsz[k]; let ok = false;
           for (const [ux, uy] of cand) {
-            const x = clamp(Math.round(((ux - vx) / vs) * W - w / 2), 3, W - w - 3), y = clamp(Math.round(((uy - vy) / vs) * W - h / 2), 3, HH - h - 3), r = [x, y, x + w, y + h];
+            const x = clamp(Math.round(((ux - vx) / vs) * Wp - w / 2), 3, Wp - w - 3), y = clamp(Math.round(((uy - vy) / vs) * Wp - h / 2), 3, HHp - h - 3), r = [x, y, x + w, y + h];
             if (free(r, -1)) { used.push(r); e.style.left = x + "px"; e.style.top = y + "px"; ok = true; break; }
           }
           e.style.visibility = ok ? "" : "hidden";
@@ -667,7 +698,7 @@ var PaMap = (() => {
     const zoomTo = (lvl, ux, uy) => {
       const vk0 = ui.view, cur = ui.z && ui.z.vk === vk0 ? ui.z : null, L = clamp(lvl, 1, ZMAX);
       if (L === (cur ? cur.lvl : 1)) return;
-      const r = VIEWS[zView(vk0)].r;
+      const r = geom(vk0).view;
       if (ux == null) { const id = ui.sel && known[ui.sel] ? ui.sel : null; if (!cur && id && M[id] && inRect(vk0, M[id][0], M[id][1], 0)) { ux = M[id][0]; uy = M[id][1]; } else { ux = r[0] + r[2] / 2; uy = r[1] + r[2] * ASPECT / 2; } }
       ui.z = L > 1 ? { vk: vk0, lvl: L, cx: ux, cy: uy } : null;
       try { if (typeof sfx === "function") sfx("ui_click", .3, { rate: L > (cur ? cur.lvl : 1) ? 1.15 : .85 }); } catch (e) {}
@@ -677,34 +708,79 @@ var PaMap = (() => {
       lvl: el("span", { class: "pam-zl" }, "×1"),
       plus: el("button", { class: "pam-z", title: "Zoom in", onclick: () => zoomTo((ui.z && ui.z.vk === ui.view ? ui.z.lvl : 1) + 1) }, "+") };
     bar.append(el("span", { class: "pam-zg" }, zb.minus, zb.lvl, zb.plus));
-    box.addEventListener("wheel", (e) => {
-      e.preventDefault(); if (Math.abs(e.deltaY) < 1) return;
-      const r = box.getBoundingClientRect(), [vx, vy, vs] = VIEWS[zView(ui.view)].r, ux = vx + ((e.clientX - r.left) / W) * vs, uy = vy + ((e.clientY - r.top) / W) * vs;
-      const cur = ui.z && ui.z.vk === ui.view ? ui.z.lvl : 1, L = cur + (e.deltaY < 0 ? 1 : -1);
+    // Eine Zoomstufe um den Punkt (clientX, clientY) rauf (dir > 0) oder runter; der Punkt unter dem Zeiger bleibt stehen
+    const zoomStep = (dir, clientX, clientY) => {
+      const cur = ui.z && ui.z.vk === ui.view ? ui.z.lvl : 1, L = cur + (dir > 0 ? 1 : -1);
       if (L < 1 || L > ZMAX) return;
-      // der Punkt unter dem Mauszeiger bleibt stehen
-      const s1 = VIEWS[ui.view].r[2] / L, fx = (e.clientX - r.left) / W, fy = (e.clientY - r.top) / HH;
+      const r = box.getBoundingClientRect(), [vx, vy, vs] = geom(ui.view).view;
+      if (!(clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom)) { clientX = r.left + r.width / 2; clientY = r.top + r.height / 2; }
+      const ux = vx + ((clientX - r.left) / W) * vs, uy = vy + ((clientY - r.top) / W) * vs;
+      const s1 = VIEWS[ui.view].r[2] / L, fx = (clientX - r.left) / W, fy = (clientY - r.top) / HH;
       zoomTo(L, ux + (0.5 - fx) * s1, uy + (0.5 - fy) * s1 * ASPECT);
-    }, { passive: false });
+    };
+    // Mausrad und Trackpad: ein Rastschritt (~100) ist eine Stufe; Trackpad und Pinch (Strg+Rad) melden dutzende kleine Werte und werden
+    // gesammelt (sonst sprang jede Meldung eine ganze Stufe samt Neuaufbau). Nach einer Stufe kurz Pause. Strg+Rad (Pinch) wirkt überall im
+    // Fenster nur auf die Karte (nie auf die Seite); das Mausrad zoomt nur über der Karte, daneben scrollt das Fenster wie gewohnt.
+    let wAcc = 0, wT = 0, wLast = 0;
+    const onWheel = (e) => {
+      const inBox = box.contains(e.target); if (!inBox && !e.ctrlKey) return;
+      e.preventDefault();
+      const dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1); if (!dy) return;
+      const now = performance.now(); if (now - wT > 220) wAcc = 0; wT = now;
+      if (now - wLast < 110) return;
+      wAcc += dy; const th = e.ctrlKey ? 24 : 60;
+      if (Math.abs(wAcc) < th) return;
+      const dir = wAcc < 0 ? 1 : -1; wAcc = 0; wLast = now; zoomStep(dir, e.clientX, e.clientY);
+    };
+    (tk || root).addEventListener("wheel", onWheel, { passive: false });
+    // Safari (Trackpad-Pinch als Gestenereignis) und Handy (zwei Finger): ebenfalls nur die Karte zoomen, nie die Seite
+    let gBase = 1;
+    (tk || root).addEventListener("gesturestart", (e) => { e.preventDefault(); gBase = 1; });
+    (tk || root).addEventListener("gesturechange", (e) => { e.preventDefault(); const q = e.scale / gBase; if (q > 1.3) { zoomStep(1, e.clientX, e.clientY); gBase = e.scale; } else if (q < 0.77) { zoomStep(-1, e.clientX, e.clientY); gBase = e.scale; } });
+    // Ziehen verschiebt den Ausschnitt in der Zoomebene: nur die Ebene wandert (ganze Bildpunkte, ein Bild pro Anzeigebild), der Rahmen
+    // bleibt stehen, nichts wird neu gerechnet; erst jenseits des Randes der Ebene entsteht eine neue.
     let drag = null, dragged = false;
-    box.addEventListener("pointerdown", (e) => { if (!(ui.z && ui.z.vk === ui.view && ui.z.lvl > 1) || e.button > 0) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false }; dragged = false; });
+    const pts = new Map(); let pinch = null;
+    const commitView = (ax, ay) => { const G = geom(ui.view); ui.z.cx = G.bx + (ax + N / 2) * G.u; ui.z.cy = G.by + (ay + NH / 2) * G.u; };
+    const applyDrag = () => {
+      if (!drag) return; drag.raf = 0;
+      const g = drag.g, mx = Math.round((drag.lx - drag.x) / S), my = Math.round((drag.ly - drag.y) / S);
+      const ax = clamp(drag.ax - mx, 0, g.Wabs - N), ay = clamp(drag.ay - my, 0, g.Habs - NH), pl = ui.z.pl;
+      if (ax < pl.pax || ay < pl.pay || ax + N > pl.pax + pl.Np || ay + NH > pl.pay + pl.NHp) {
+        // über den Rand der Ebene hinaus: eine neue Ebene um die jetzige Stelle, und von hier weiterziehen
+        commitView(ax, ay); draw(); drag.g = geom(ui.view); drag.ax = ax; drag.ay = ay; drag.x = drag.lx; drag.y = drag.ly; return;
+      }
+      const dx = ax - pl.pax, dy = ay - pl.pay; setOff(dx, dy); drag.cur = [ax, ay];
+    };
+    box.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse") { pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) }; if (drag) { drag = null; box.classList.remove("pam-zieht"); } return; } }
+      if (!(ui.z && ui.z.vk === ui.view && ui.z.lvl > 1) || e.button > 0) return;
+      const g = geom(ui.view); drag = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, id: e.pointerId, on: false, g, ax: g.vax, ay: g.vay, cur: [g.vax, g.vay], raf: 0 }; dragged = false;
+    });
     box.addEventListener("pointermove", (e) => {
+      if (pts.has(e.pointerId)) pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pinch && pts.size >= 2) {
+        const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), q = d / (pinch.d || d);
+        if (q > 1.35 || q < 0.74) { zoomStep(q > 1 ? 1 : -1, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pinch.d = d; }
+        return;
+      }
       if (!drag || e.pointerId !== drag.id) return;
-      const dx = Math.round((e.clientX - drag.x) / S) * S, dy = Math.round((e.clientY - drag.y) / S) * S;
-      if (!drag.on && Math.hypot(dx, dy) < 6) return;
+      drag.lx = e.clientX; drag.ly = e.clientY;
+      if (!drag.on && Math.hypot(drag.lx - drag.x, drag.ly - drag.y) < 6) return;
       if (!drag.on) { drag.on = true; try { box.setPointerCapture(e.pointerId); } catch (er) {} box.classList.add("pam-zieht"); }
-      box.style.transform = "translate(" + dx + "px," + dy + "px)";
+      if (!drag.raf) drag.raf = requestAnimationFrame(applyDrag);
     });
     const dragEnd = (e) => {
+      if (e) { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; }
       if (!drag || (e && e.pointerId !== drag.id)) return;
-      const d = drag; drag = null; box.style.transform = ""; box.classList.remove("pam-zieht");
-      if (!d.on || !e) return;
+      const d = drag; drag = null; box.classList.remove("pam-zieht"); if (d.raf) cancelAnimationFrame(d.raf);
+      if (!d.on) return;
+      if (!e) { const G0 = geom(ui.view); setOff(G0.ox, G0.oy); return; }
+      d.lx = e.clientX; d.ly = e.clientY; drag = d; applyDrag(); drag = null;   // letzte Lage übernehmen
       dragged = true; setTimeout(() => { dragged = false; }, 0);
-      const vs = VIEWS[zView(ui.view)].r[2];
-      ui.z.cx -= ((e.clientX - d.x) / W) * vs; ui.z.cy -= ((e.clientY - d.y) / W) * vs;
-      draw();
+      commitView(d.cur[0], d.cur[1]);
     };
-    box.addEventListener("pointerup", dragEnd); box.addEventListener("pointercancel", () => dragEnd(null));
+    box.addEventListener("pointerup", dragEnd); box.addEventListener("pointercancel", (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; dragEnd(null); });
     box.addEventListener("click", (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); } }, true);
     bar.append(el("span", { class: "pam-luft" }), el("button", { class: "pam-nm", title: "Show names", onclick: (e) => { ui.nm[ui.view] = !ui.nm[ui.view]; box.classList.toggle("names", ui.nm[ui.view]); e.currentTarget.classList.toggle("an", ui.nm[ui.view]); } }, "Names"));
     const legRow = (c, t) => el("div", { class: "pam-lr" }, c, el("span", {}, t));
@@ -723,7 +799,7 @@ var PaMap = (() => {
     // Klick neben ein Symbol: nächstgelegenes Symbol im Umkreis wählen (Tipp-Hilfe)
     box.addEventListener("click", (e) => {
       if (e.target.closest(".pin")) return;
-      const r = box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = 22 * 22;
+      const r = lay.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = 22 * 22;
       for (const b of box.querySelectorAll(".pin")) { const dx = b.offsetLeft + b.offsetWidth / 2 - x, dy = b.offsetTop + b.offsetHeight / 2 - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = b; } }
       if (best) { ui.sel = best.dataset.id; draw.mark && draw.mark(); showInfo(); }
     });

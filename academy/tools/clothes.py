@@ -256,6 +256,8 @@ def shirt(ramp, button):
         return tone(R, 2.5 + s, x, y)
     return under(fn)
 for _k, (_r, _b) in SHIRTS.items(): ITEMS['shirt_' + _k] = shirt(_r, _b)
+# Nur im Campus Store (Spielgestalter 14.12.2026): Academy-Marine mit Gold
+ITEMS['campus_shirt'] = shirt(('#0a1030', '#16245c', '#24408c', '#3c64bc', '#7a9ae0'), '#fad54a')
 
 def render_under(it, f):
     c = ctx_of(f); out = {}
@@ -278,6 +280,7 @@ def neckwear(style, ramp, accent, outline, stripe=None):
     return {'slot': 'neck', 'style': style, 'ramp': ramp, 'acc': accent, 'o': outline, 'stripe': stripe}
 ITEMS['wilf_neckerchief'] = neckwear('kerchief', RAMP('#4a0c14', '#7a1820', '#a82828', '#d03c34', '#ec6a50'), P('#f4f0e4'), P('#2a0a10'))
 ITEMS['aurele_scarf'] = neckwear('silk', RAMP('#0a2a30', '#14484c', '#1f6f6a', '#2f968a', '#6ccab4'), RAMP('#8a5a14', '#d0a030', '#f6dc78'), P('#08181c'))
+ITEMS['campus_scarf'] = neckwear('wool', RAMP('#0a1030', '#16245c', '#24408c', '#3c64bc', '#7a9ae0'), RAMP('#b6761a', '#f29a3e', '#fad54a', '#f7f7ad'), P('#060a1c'))
 ITEMS['wool_scarf'] = neckwear('wool', RAMP('#4a1410', '#7a2a1a', '#a84426', '#cc6434', '#e8925a'), RAMP('#b0987a', '#e2d2b4', '#f6eedc'), P('#2a0c08'))
 
 def render_neck(it, f):
@@ -549,6 +552,10 @@ RED_KNIT = RAMP('#3c0c18', '#6a1824', '#a02a30', '#cc4038', '#ec6a50')
 ITEMS['beanie'] = hat(BEANIE, {'C': {'ramp': RED_KNIT, 'base': 2.4, 'amp': 1.3, 'kind': 'dome', 'tex': 'knit'},
                                'F': {'ramp': RED_KNIT, 'base': 2.0, 'amp': 1.1, 'kind': 'band', 'tex': 'rib'},
                                'P': {'ramp': RAMP('#8c93a6', '#b9bfcc', '#dfe3ea', '#f8f8f4'), 'base': 2.0, 'amp': 1.4, 'kind': 'dome'}}, P('#24080c'), -1)
+NAVY_KNIT = RAMP('#060a1c', '#12204c', '#1f3a80', '#3358b0', '#6a8ae0')
+ITEMS['campus_beanie'] = hat(BEANIE, {'C': {'ramp': NAVY_KNIT, 'base': 2.4, 'amp': 1.3, 'kind': 'dome', 'tex': 'knit'},
+                               'F': {'ramp': RAMP('#b6761a', '#f29a3e', '#fad54a', '#f7f7ad'), 'base': 2.0, 'amp': 1.1, 'kind': 'band', 'tex': 'rib'},
+                               'P': {'ramp': RAMP('#b6761a', '#f29a3e', '#fad54a', '#f7f7ad'), 'base': 2.0, 'amp': 1.4, 'kind': 'dome'}}, P('#060a1c'), -1)
 STRAW = ['......CCCCCC......',
          '.....CCCCCCCC.....',
          '.....CCCCCCCC.....',
