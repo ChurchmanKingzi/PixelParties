@@ -70,6 +70,10 @@ module.exports = {
       if (spellScript.oncePerGame || spellScript.oncePerGameKey) return;
       try { if (typeof spellScript.spellPlayCondition === 'function' && !spellScript.spellPlayCondition(gs, pi, engine)) return; }
       catch (err) { console.error('[Saya] spellPlayCondition', ctx.spellName, err.message); }
+      // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): auch die übrigen Karten- und Heldensperren gelten für den Zweitguss (W5b-B13: vollständiges erneutes Wirken) —
+      // Nasty Prank aus der Kette des Erstgusses („cannot perform another Spell with that name"), Nulled/Silenced, Divine Gift of Creation, `blocksCardPlay`, `canPlayCard` …
+      // Bewusst NICHT Thalia (1 Kopie je Support Spell pro Zug): der Zweitguss ist dieselbe Kopie, keine weitere.
+      if (engine.effektGussKartenSperre(pi, heroIdx, ctx.spellName, { heroOwner: feld })) return;
 
       const confirmed = await ctx.promptConfirmEffect({
         title: CARD_NAME,

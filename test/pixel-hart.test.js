@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const H = require('../public/pixel-hart.js');
-const { hatUnschaerfe } = require('../scripts/check-pixel-anim');
+const { hatUnschaerfe } = require('../scripts/checks/check-pixel-anim');
 
 test('box-shadow: Schein wird 1-2 harte Ringe, nie Unschaerfe', () => {
   const v = H.box('0 0 16px rgba(249,172,32,.8), 0 0 30px rgba(255,139,26,.4), inset 0 0 8px rgba(249,172,32,.3)');

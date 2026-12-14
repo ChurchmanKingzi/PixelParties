@@ -80,6 +80,11 @@ function evaluateEligibility(engine, ps, hero, ctx, cardName) {
   const wisdomCost = engine.getWisdomDiscardCost(feld, ctx.cardHeroIdx, boostedCd);
   if (wisdomCost > 0 && ps.hand.length < wisdomCost) return null;
 
+  // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): die Tore des Spells selbst wie bei jedem Effekt-Guss (`kannSofortWirken`, ohne Hand/Stufe/Wisdom — die regelt
+  // Archibald oben): Einmal pro Spiel (Divine Gift), `spellPlayCondition`, Divine Gift of Creation, Silence, Thalia, Friendship, Nulled/Silenced, Duigno/Mission („as an additional Action") …
+  // `zugUnabhaengig`: „during your turn" prüft der Hook (`gs.activePlayer`); die Ablage kann auch außerhalb der Main/Action Phase passieren.
+  if (!engine.kannSofortWirken(ctx.cardOwner, ctx.cardHeroIdx, cardName, feld, { alsZusatzaktion: true, zugUnabhaengig: true })) return null;
+
   return { cd, boostedCd, boostedLevel, wisdomCost };
 }
 
@@ -214,6 +219,9 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
 
   // W36a (Al, 22.10.2026): der Nachguss ist ein gespielter Spell und zaehlt wie jeder (`spellsPlayedThisTurn`; auch ganz negiert, nur ein Abbruch zaehlt nicht).
   await engine.zaehleAlsArt('spell', { pi: ctx.cardOwner, heroIdx: ctx.cardHeroIdx, heroOwner: feld, name: cardName, karte: true });
+  // ★ 14.12.2026: Einmal pro Spiel (Divine Gift)/Thalia verbraucht und „as an additional Action" als Aktion gemeldet (Madame Guillotine, Bleeding) — fehlte bisher.
+  engine.effektGussVerbuchen(ctx.cardOwner, cardName);
+  await engine.meldeGussAlsAktion(ctx.cardOwner, ctx.cardHeroIdx, cardName, feld !== ctx.cardOwner ? { heroOwner: feld } : {});
 
   // ★ v1323 (Tester-Befund 23.9.): Wisdom NACH dem Guss — wie im
   // regulaeren Zauber-Weg; ein abgebrochener Guss kostet nichts. Die Hoehe

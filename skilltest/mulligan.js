@@ -158,7 +158,7 @@ function respond(engine, seat, pd) {
   if (!plan.elig.length) return null;
   const arms = armsAvailable(plan);
   const sim = !!engine._inMctsSim;
-  const mode = st && st.mullMode && st.mullMode[seat];                    // Messung: erzwungener Arm (scripts/skilltest-mulligan.js)
+  const mode = st && st.mullMode && st.mullMode[seat];                    // Messung: erzwungener Arm (lokales Messskript skilltest-mulligan.js, nicht im Repo)
 
   const decided = (st && st.mullDecided) || (st && (st.mullDecided = {}));
   const dkey = seat + ':' + plan.round + ':' + (pd.title || '');

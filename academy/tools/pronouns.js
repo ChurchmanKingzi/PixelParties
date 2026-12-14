@@ -80,9 +80,10 @@ function jsonStrings(o, out, p) {
 }
 function units() {
   const all = [];
-  for (const f of fs.readdirSync(SRC).sort()) {
+  for (const r of require('./lib').all(SRC)) {
+    const f = path.basename(r);
     if (SKIP.has(f) || !/\.(js|html)$/.test(f)) continue;
-    for (const u of jsStrings(fs.readFileSync(path.join(SRC, f), 'utf8'))) all.push(Object.assign(u, { file: f }));
+    for (const u of jsStrings(fs.readFileSync(path.join(SRC, r), 'utf8'))) all.push(Object.assign(u, { file: f }));
   }
   for (const u of jsonStrings(JSON.parse(fs.readFileSync(path.join(ROOT, 'pa-data.json'), 'utf8')), [], '')) all.push(Object.assign(u, { file: 'pa-data.json' }));
   return all;

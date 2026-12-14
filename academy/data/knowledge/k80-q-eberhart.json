@@ -1,0 +1,46 @@
+{
+ "facts": {
+  "eberhart_x_weights": {
+   "who": "eberhart",
+   "cat": "opinion",
+   "deep": false,
+   "text": "He trains 'with weights': against more than one will meet in earnest, so that the real thing feels light. On the regimen he wrote for you, that meant an extra Action every turn on his side."
+  },
+  "eberhart_x_gym_key": {
+   "who": "eberhart",
+   "cat": "event",
+   "deep": false,
+   "text": "For your seven mornings he asked Coach Delgado in writing for the gym key from five to six; at six the Battle Team takes the gym. 'She gave it to me without looking up.'"
+  },
+  "eberhart_x_regimen_wall": {
+   "who": "eberhart",
+   "cat": "habit",
+   "deep": false,
+   "text": "A typed copy of his regimen hangs on the gym wall between the hoop and the scoreboard, with a drawing pin in each corner, perfectly level."
+  },
+  "eberhart_x_second_action": {
+   "who": "eberhart",
+   "cat": "skill",
+   "deep": false,
+   "text": "With an extra Action, his first goes where the board needs it and the second goes on Toras, every turn, like a rule."
+  },
+  "eberhart_x_asked_criticism": {
+   "who": "eberhart",
+   "cat": "event",
+   "deep": false,
+   "text": "After the formal bout on the last of your seven mornings he bowed and asked you to tell him exactly what he had done wrong: 'Not kindly. Exactly.'"
+  },
+  "eberhart_x_copy_pinned": {
+   "who": "eberhart",
+   "cat": "event",
+   "deep": false,
+   "text": "He pinned a copy of his own regimen with your name on it beside his on the gym wall: 'One does not finish a regimen. One continues it.'"
+  },
+  "eberhart_x_training_partner": {
+   "who": "eberhart",
+   "cat": "event",
+   "deep": false,
+   "text": "When somebody from the Battle Team asked him who Vance on the gym wall was, he said: a training partner."
+  }
+ }
+}

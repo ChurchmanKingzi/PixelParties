@@ -106,7 +106,8 @@ def write(facts, rel, events, an=None):
           'STORY.facts = ' + json.dumps(slim, ensure_ascii=False, separators=(',', ':')) + ';\n'
           'STORY.relBase = ' + json.dumps(rb, ensure_ascii=False, separators=(',', ':')) + ';\n'
           'STORY.anime = ' + json.dumps(an or {'cat': {}, 'knows': {}}, ensure_ascii=False, separators=(',', ':')) + ';\n</script>\n')
-    open('src/07-knowledge.js', 'w', encoding='utf-8').write(js)
+    import srcpath
+    open(srcpath.find('07-knowledge.js'), 'w', encoding='utf-8').write(js)
 
 if __name__ == '__main__':
     an = anime(); facts, rel = base(); events, unknown = merge(facts, rel); american(facts); write(facts, rel, events, an)

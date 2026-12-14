@@ -4,7 +4,7 @@
 // Richtung wechselt je Booster) → Deckbau (Vorschlag + Deck-Builder des Spiels nur mit dem Draft-Pool, Fähigkeiten frei) → drei
 // Swiss-Runden im Pod (echtes Duell oder „schnell ausgespielt“) → Preise. Alles Gedraftete bleibt Rowan („keep what you pick“).
 // Mitspieler: Figuren mit Stufe (strong/mid/weak, aus cast.CAST.<id>.duel.skill und Draft-Eigenheiten); sie draften mit Pick-Profilen
-// und spielen Rowan mit einem gemessenen Deck ihrer Stufe aus dem Pool (fnd-data.js; Decks academy/data/decks/fnd_*.txt, Sprüche
+// und spielen Rowan mit einem gemessenen Deck ihrer Stufe aus dem Pool (fnd-data.js; Decks academy/data/decks/draft/fnd_*.txt, Sprüche
 // der Figur über voice). Am ersten Abend (Tag 26) sitzen laut Bibel Nathan, Inya, Tomi, Kenji und drei Stadtleute am Tisch.
 // Entscheidungen, die die Bibel offenlässt (Entwurf des Spielgestalters steht aus): 3 Booster wie in der Bibel (48 Picks), Eintritt in
 // SC (Spielgestalter: 150, weil alle 48 Picks bleiben), alle Picks gehen in die Sammlung, Hausregel „Hero box“ (unter 3 Starthelden füllt

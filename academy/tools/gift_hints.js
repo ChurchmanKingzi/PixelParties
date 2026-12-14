@@ -7,8 +7,9 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const SRC = path.join(__dirname, '..', 'src');
 const ctx = { console }; ctx.window = ctx; vm.createContext(ctx);
-for (const f of ['sprites-pal.js', ...fs.readdirSync(SRC).filter(f => /^sprites-gifts.*\.js$/.test(f)).sort()]) vm.runInContext(fs.readFileSync(path.join(SRC, f), 'utf8'), ctx, { filename: f });
-const m = fs.readFileSync(path.join(SRC, '07-knowledge.js'), 'utf8').match(/STORY\.facts = (\{.*?\});\n/s);
+const L = require('./lib').all(SRC), FIND = (n) => require('./lib').find(SRC, n);
+for (const f of [...L.filter(f => path.basename(f) === 'sprites-pal.js'), ...L.filter(f => /^sprites-gifts.*\.js$/.test(path.basename(f)))]) vm.runInContext(fs.readFileSync(path.join(SRC, f), 'utf8'), ctx, { filename: path.basename(f) });
+const m = fs.readFileSync(FIND('07-knowledge.js'), 'utf8').match(/STORY\.facts = (\{.*?\});\n/s);
 if (!m) { console.error('STORY.facts nicht gefunden (07-knowledge.js)'); process.exit(1); }
 const FACTS = JSON.parse(m[1]);
 
@@ -49,5 +50,5 @@ for (const [gid, g] of Object.entries(ctx.PPSPR.gifts)) {
 if (process.argv.includes('--list')) console.log(liste.join('\n'));
 const kopf = '// ERZEUGT von tools/gift_hints.js – nicht von Hand ändern.\n' +
   '// window.PPGiftHints[geschenk][figur] = Fakten (STORY.facts), die verraten, dass die Figur das Geschenk mögen würde (Geschenke-Menü, trinkets-ui.js).\n';
-fs.writeFileSync(path.join(SRC, 'gift-hints.js'), kopf + 'window.PPGiftHints = ' + JSON.stringify(out) + ';\n', 'utf8');
+fs.writeFileSync(FIND('gift-hints.js'), kopf + 'window.PPGiftHints = ' + JSON.stringify(out) + ';\n', 'utf8');
 console.log('gift-hints.js: ' + mitHinweis + ' von ' + paare + ' Geschenk-Empfänger-Paaren mit Hinweis-Fakten');

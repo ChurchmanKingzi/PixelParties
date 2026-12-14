@@ -1,0 +1,36 @@
+=== PIXEL PARTIES DECK ===
+Name: Aquatic
+Cover: Silent Water Mizune
+
+== HEROES ==
+Silent Water Mizune
+Kit, the Shark Researcher
+Madaga, the Forsaken Seafarer
+
+== MAIN DECK ==
+5x Adventurousness
+1x Afflicted Pests
+2x Afflicted Vermin
+3x Aquatic Arrows
+4x Booby Trap
+2x Book of Doom
+2x Cactus Creature
+4x Cosmic Skeleton
+4x Cute Cheese
+2x Defending the Gate
+4x Destruction Magic
+4x Golden Ankh
+3x Magnetic Glove
+2x Mummy Maker Machine
+2x Noble Mummy Guards
+1x Rain of Arrows
+2x Spider Avalanche
+4x Summoning Magic
+2x Telekinesis
+1x Treasure Chest
+2x Ushabti of the Great Pharaoh
+4x Water Golem
+
+== POTION DECK ==
+
+== SIDE DECK ==

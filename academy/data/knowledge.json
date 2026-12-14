@@ -113477,6 +113477,123 @@
    "sources": [],
    "added_by": "k78-q-branden"
   },
+  "dmitri_x_one_card": {
+   "who": "dmitri",
+   "cat": "habit",
+   "text": "One card in his brick has never worked. He makes it again every week and throws it away; he calls it only 'the last one', and its corner says 3:00 instead of a minute.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "dmitri_x_three_oclock_card": {
+   "who": "dmitri",
+   "cat": "event",
+   "text": "He tested 'the last one' with you at three in the morning on his porch: first as a card that defeats whatever is tired, played with Midnight Assault as a stand-in.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "dmitri_x_watcher_sleeps": {
+   "who": "dmitri",
+   "cat": "event",
+   "text": "After the half-moon night he turned his three o'clock card round: 'At three o'clock the watcher sleeps.' Nobody hits anybody at three, he says; at three you are the only one awake, waiting.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "dmitri_x_slept_while_watched": {
+   "who": "dmitri",
+   "cat": "event",
+   "text": "On the full-moon night he fell asleep on his porch while you kept watch: three hours and ten minutes, the longest since he was sixteen. 'Do not tell anyone; they will want to try it too.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "dmitri_x_last_line": {
+   "who": "dmitri",
+   "cat": "event",
+   "text": "The last line of his three o'clock card: WHEN IT WAKES, DRAW A CARD. 'Somebody who wakes up should bring something back with them.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "dmitri_x_gave_thermos": {
+   "who": "dmitri",
+   "cat": "event",
+   "text": "He gave you his dented steel thermos, so that the next time somebody falls asleep on a porch, somebody else has the tea. He said he would make do with the lounge kettle and a bad character.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "eberhart_x_weights": {
+   "who": "eberhart",
+   "cat": "opinion",
+   "text": "He trains 'with weights': against more than one will meet in earnest, so that the real thing feels light. On the regimen he wrote for you, that meant an extra Action every turn on his side.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k80-q-eberhart"
+  },
+  "eberhart_x_gym_key": {
+   "who": "eberhart",
+   "cat": "event",
+   "text": "For your seven mornings he asked Coach Delgado in writing for the gym key from five to six; at six the Battle Team takes the gym. 'She gave it to me without looking up.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k80-q-eberhart"
+  },
+  "eberhart_x_regimen_wall": {
+   "who": "eberhart",
+   "cat": "habit",
+   "text": "A typed copy of his regimen hangs on the gym wall between the hoop and the scoreboard, with a drawing pin in each corner, perfectly level.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k80-q-eberhart"
+  },
+  "eberhart_x_second_action": {
+   "who": "eberhart",
+   "cat": "skill",
+   "text": "With an extra Action, his first goes where the board needs it and the second goes on Toras, every turn, like a rule.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k80-q-eberhart"
+  },
+  "eberhart_x_asked_criticism": {
+   "who": "eberhart",
+   "cat": "event",
+   "text": "After the formal bout on the last of your seven mornings he bowed and asked you to tell him exactly what he had done wrong: 'Not kindly. Exactly.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k80-q-eberhart"
+  },
+  "eberhart_x_copy_pinned": {
+   "who": "eberhart",
+   "cat": "event",
+   "text": "He pinned a copy of his own regimen with your name on it beside his on the gym wall: 'One does not finish a regimen. One continues it.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k80-q-eberhart"
+  },
+  "eberhart_x_training_partner": {
+   "who": "eberhart",
+   "cat": "event",
+   "text": "When somebody from the Battle Team asked him who Vance on the gym wall was, he said: a training partner.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k80-q-eberhart"
+  },
   "bram_x_card_bread": {
    "who": "bram",
    "cat": "trait",

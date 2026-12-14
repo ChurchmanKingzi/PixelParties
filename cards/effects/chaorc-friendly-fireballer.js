@@ -50,6 +50,13 @@ function fireballSources(engine, pi) {
   return out;
 }
 
+// ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): „ignoring its level" erlässt nur die Stufe — die Sperren des Fireballs selbst (Divine Gift of Creation, Rioting Village,
+// Silence, Trial of Coolness …) und Duigno/Mission („as an additional Action") gelten wie beim Handspiel. Die Kreatur wirkt, nicht der Held (`kreatur`).
+function fireballErlaubt(engine, pi, inst) {
+  if (!inst) return true;
+  return engine.effektGussErlaubt(pi, inst.heroIdx, FIREBALL, { heroOwner: engine.physicalSide(inst), kreatur: true, alsZusatzaktion: true });
+}
+
 module.exports = {
   activeIn: ['support'],
   creatureEffect: true,
@@ -62,6 +69,7 @@ module.exports = {
     if (!ps) return false;
     // Need a Fireball in hand to perform, and a legal Chaorc sacrifice.
     if (!engine.handUndVorratListe(pi).includes(FIREBALL)) return false;
+    if (!fireballErlaubt(engine, pi, ctx.card)) return false;
     return chaorcFreshSacCandidates(engine, pi, ctx.card.id).length > 0;
   },
 
@@ -72,6 +80,7 @@ module.exports = {
     const ps = gs.players[pi];
     const heroIdx = ctx.cardHeroIdx;
     if (!ps || !engine.handUndVorratListe(pi).includes(FIREBALL)) return false;
+    if (!fireballErlaubt(engine, pi, ctx.card)) return false;
 
     // ★ Als Ruling (Al 26.10.): „Ja, zuerst Ziel wählen, Commit soll Opfer und Feuerball gleichzeitig committen." — erst Fireball-Ziel(e) wählen und bestätigen
     // (abbrechbar), DANN das Opfer bezahlen (`nachZielwahl`, Fireballs `promptMultiTarget`) und den Fireball wirken/löschen. Ein Abbruch irgendwo davor

@@ -4,7 +4,7 @@
 //
 //  Mit `PP_ST_TRAIN_BG=1` (oder einem Rechenanteil wie `0.2`) startet der Server
 //  beim Hochfahren einen Kindprozess, der unablässig CPU-only-Partien mit 2–8
-//  Sitzen spielt (scripts/skilltest-train.js --daemon) und das Profil
+//  Sitzen spielt (scripts/skilltest/skilltest-train.js --daemon) und das Profil
 //  (data/skilltest-profile.json) fortschreibt. Der Prozess läuft mit niedrigster
 //  Priorität und ruht zwischen den Partien, damit der Spielbetrieb nie leidet;
 //  der Server liest das Profil alle ~30 s nach (learn/profile.js).
@@ -26,7 +26,7 @@ function dutyFromEnv() {
 }
 
 function spawnChild(duty) {
-  const script = path.join(__dirname, '..', '..', 'scripts', 'skilltest-train.js');
+  const script = path.join(__dirname, '..', '..', 'scripts', 'skilltest', 'skilltest-train.js');
   child = fork(script, ['--daemon', '--duty', String(duty)], {
     execArgv: ['--max-old-space-size=2048'],
     env: { ...process.env, PP_ST_TRAIN_CHILD: '1' },

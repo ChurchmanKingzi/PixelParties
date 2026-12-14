@@ -40,7 +40,7 @@
 //
 //  ── CPU (Lernkanal „Held als Kreatur", Form 9) ─────────────────────────
 //  Die CPU benutzt den Effekt über einen EIGENEN LERNKANAL (Karten-Vertrag `cpuMeta.heroCreature`, `_deck-profile.js` `heroCreatureDecision`, Trainer FORM 9 in
-//  `scripts/decision-channels.js`, Vokabular `_hero-creature-learn-shared.js`; Doku TRAINING.md): je Held, Zug und Phase EINE Entscheidung „verwandeln — und in WELCHE Kreatur
+//  `scripts/training/decision-channels.js`, Vokabular `_hero-creature-learn-shared.js`; Doku TRAINING.md): je Held, Zug und Phase EINE Entscheidung „verwandeln — und in WELCHE Kreatur
 //  aus Hand oder Deck?" gegen „nicht", gelernt aus den Spielausgängen (Identität der Kreatur, Herkunft, Wirkung, Stufe, HP-Verhältnis, Brett, Stand). Die Entscheidung kommt
 //  VOR dem Gate: `cpuResponse` beantwortet die Galerie mit der vorgemerkten Wahl (`engine._heroCreaturePick`), nie mit einer eigenen. Datensammlung: Exploration (`PP_HULI_EXPLORE`).
 //  OHNE Training gilt ein Startwert: nur DECK-Karten mit sofortigem Nutzen (Einsatz-Effekt oder freier aktiver Effekt), vom Gate geprüft; die Hand bleibt unangetastet.

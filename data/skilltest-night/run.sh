@@ -10,7 +10,7 @@ while [ "$(date +%s)" -lt "$DEADLINE" ] && [ ! -f data/skilltest-night/STOP ]; d
   REMAIN_MIN=$(( (DEADLINE - $(date +%s)) / 60 ))
   [ "$REMAIN_MIN" -ge 1 ] || break
   echo "[run.sh] Start Trainer ($(date -u +%FT%TZ)), noch $REMAIN_MIN min" >> data/skilltest-night/train.log
-  nice -n 5 node --max-old-space-size=4096 scripts/skilltest-train.js --forever --minutes "$REMAIN_MIN" --workers 4 --seats 2-8 --max-turns 1200 \
+  nice -n 5 node --max-old-space-size=4096 scripts/skilltest/skilltest-train.js --forever --minutes "$REMAIN_MIN" --workers 4 --seats 2-8 --max-turns 1200 \
     --bench-every 2500 --bench-games 80 --mcts-bench-every 10000 --mcts-bench-games 30 --milestone-every 5000 \
     --save-every 100 --checkpoint-minutes 60 --progress 300 >> data/skilltest-night/train.log 2>&1
   echo "[run.sh] Trainer beendet (Exit $?) $(date -u +%FT%TZ)" >> data/skilltest-night/train.log
