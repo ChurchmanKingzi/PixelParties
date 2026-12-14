@@ -18250,6 +18250,24 @@
     "spellSchool2": ""
   },
   {
+    "name": "Salt Grappler",
+    "cardType": "Creature",
+    "subtype": "Normal",
+    "level": 2,
+    "hp": 180,
+    "atk": null,
+    "cost": null,
+    "effect": "Whenever this Creature takes damage and is not defeated by it, you may choose a target and Stun it for one turn.",
+    "archetype": "Salt",
+    "setID": "PP MBS1",
+    "banned": "",
+    "skilltestLegal": true,
+    "spellSchool1": "Decay Magic",
+    "spellSchool2": "Summoning Magic",
+    "startingAbility1": "",
+    "startingAbility2": ""
+  },
+  {
     "name": "Salt Worm",
     "cardType": "Creature",
     "subtype": "Normal",

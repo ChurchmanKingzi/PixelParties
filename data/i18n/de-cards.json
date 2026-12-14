@@ -4848,6 +4848,10 @@
 "name": "Saint Nicolas",
 "effect": "Tränke, die beide Spieler verwenden, werden den Händen ihrer jeweiligen Gegner hinzugefügt, statt gelöscht zu werden. Du musst einen Trank aus deiner Hand der Hand deines Gegners hinzufügen, um mit diesem Helden eine Aktion auszuführen."
 },
+"Salt Grappler": {
+"name": "Salzgreifer",
+"effect": "Immer wenn diese Kreatur Schaden erleidet und dadurch nicht besiegt wird, darfst du ein Ziel wählen und es für einen Zug betäuben."
+},
 "Salt Worm": {
 "name": "Salzwurm",
 "effect": "Immer wenn diese Kreatur Schaden erleidet und dadurch nicht besiegt wird, wähle eine zufällige Karte aus der Hand deines Gegners und füge sie deiner Hand hinzu ODER wirf eine Karte aus deiner Hand ab, um die HP dieser Kreatur vollständig zu heilen."
@@ -6345,6 +6349,7 @@
 "Sabrina, the Psychic Witch": "w",
 "Sacred Cattle": "n",
 "Saint Nicolas": "m",
+"Salt Grappler": "m",
 "Salt Worm": "m",
 "Sandy Blob": "m",
 "Santa Klaus": "m",
