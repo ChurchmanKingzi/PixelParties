@@ -311,6 +311,7 @@ async function _playEquip(engine, pi, cardName, cd, cost) {
     // restored). Mirrors doPlayArtifact's negation handling.
     // Immer ablegen: die Kette legt sie nicht selbst ab, und eine gleichnamige Karte, die schon in der Ablage liegt, ist eine ANDERE Kopie
     // (frueher `includes`-Pruefung: die negierte Karte ging dann verloren).
+    engine.rueckkehrNegiertAblegen?.(cardName);   // The White Eye: negiert → bleibt in der Ablage (auch aus dem Deck gespielt)
     engine.legeInStapel(ps, 'discard', cardName);
   }
   return true;
