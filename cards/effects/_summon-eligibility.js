@@ -48,6 +48,10 @@ function heroActionLocked(engine, pi, heroIdx, physOwner = pi) {
   if (engine.heroActionCapReached?.(physOwner, heroIdx)) return true;   // W8: ruht bei Frost/Betäubung/Negation
   if (hero._actionLockedTurn === engine.gs.turn) return true;
   if (engine.areActionsBlocked?.(pi)) return true;
+  // ★ Spielgestalter 14.12.2026 (Duigno: „gründlich global abgesichert, damit keine additionals durchs Netz kommen!"): eine Beschwörung „as an additional
+  // Action" ist unter Duignos Sperre bzw. Mission of the Light Brigade ohne Ladung nicht möglich — dann wird sie gar nicht erst angeboten
+  // (`summonCreatureWithHooks` mit `alsZusatzaktion` sichert dahinter ab).
+  if (engine.zusatzaktionGesperrt?.(pi)) return true;
   return false;
 }
 

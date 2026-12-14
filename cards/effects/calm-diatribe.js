@@ -191,8 +191,10 @@ module.exports = {
       richteZusageEin(ctx._engine, inst);
     },
 
-    onActionUsed: async (ctx) => {
-      await secondActionHooks.onActionUsed(ctx);
+    // ★ Spielgestalter 14.12.2026 („second Action"): Halten/Verpuffen laufen in `secondActionHooks.onAnyActionResolved` (Aktionsfolge der Action Phase);
+    // ist der Zuschlag danach weg (benutzt oder verschwendet), räumt Calm Diatribe ihre Anzeige ab.
+    onAnyActionResolved: async (ctx) => {
+      await secondActionHooks.onAnyActionResolved(ctx);
       const inst = ctx.card;
       if (inst?.counters?._calmGranted && !grantLebt(inst)) entferneCalm(ctx._engine, inst);
     },

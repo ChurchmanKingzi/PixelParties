@@ -169,7 +169,9 @@ function _grantBonusAction(engine, pi, heroIdx, heroOwner = pi) {
   const cur = ps.bonusActions;
   // Don't override another card's grant. Styx 28.9.: Seite des Helden mit.
   if (cur && (cur.heroIdx !== heroIdx || (cur.heroOwner ?? pi) !== heroOwner)) return;
-  ps.bonusActions = { heroIdx, heroOwner, remaining: 1 };
+  // `zweiteAktion`: Spielgestalter 14.12.2026 („second Action") — nur nutzbar, solange die zweite Aktion der Action Phase offen ist
+  // (`engine.bonusAktionFuer` → `zweiteAktionOffen`: bisher genau die bezahlte Hauptaktion).
+  ps.bonusActions = { heroIdx, heroOwner, remaining: 1, zweiteAktion: true };
 }
 
 module.exports = {
@@ -282,49 +284,38 @@ module.exports = {
       delete ctx.hero[SUSPENDED_KEY];
     },
 
-    // Keep the Action Phase open while the Karian-locked bonus is
-    // still unspent. The engine's auto-advance gate
-    // (advanceToPhase, engine.js:8981-8999) only honours
-    // `_bonusMainActions` and `isSecondActionGrant`-tagged provider
-    // instances — hero-locked `ps.bonusActions.remaining` is NOT in
-    // that list. Ghuanjun's combo (ghuanjun-the-undead-martial-
-    // artist.js:107-109) papers over the same gap by stamping
-    // `gs._preventPhaseAdvance = true` from `onActionUsed`; we mirror
-    // that pattern. The flag is one-shot — server.js:3554 deletes it
-    // after the auto-advance check — so we re-stamp on every action
-    // while the bonus is still pending.
+    // Keep the Action Phase open while Karian's second Action is still
+    // reachable. The auto-advance gate does not look at hero-bound
+    // `ps.bonusActions`, so we stamp `gs._preventPhaseAdvance` (one-shot,
+    // re-stamped after every action while the bonus is pending).
     //
-    // Bonus consumption rule: drop `bonusActions.remaining` to 0 only
-    // when KARIAN herself is the actor AND it isn't her first action
-    // of the phase. That keeps the bonus available across:
-    //   • Action 1 by Karian → bonus pending for Action 2.
-    //   • Action 1 by another hero → bonus pending for Karian.
-    //   • Action 1 by Karian + Action 2 via Coffee/Friendship/etc. on
-    //     another hero → bonus still pending for Karian's 3rd Action,
-    //     since her bonus is independent of generic additional-Action
-    //     providers.
-    onActionUsed: (ctx) => {
+    // ★ Spielgestalter 14.12.2026 („second Action"): gezählt wird die
+    // Aktionsfolge der Action Phase. Nach genau der bezahlten Hauptaktion
+    // (egal welcher Held) ist Karians zweite Aktion offen → halten. Sonst ist
+    // der Platz weg — benutzt (der Server zieht `remaining` beim Verbrauch
+    // ab) oder verschwendet (die erste oder zweite Aktion war frei/anders
+    // bezahlt, z. B. Coffee): `remaining` auf 0. Früher blieb der Bonus nach
+    // einer Coffee-Aktion für eine dritte Aktion stehen.
+    // `onAnyActionResolved` statt `onActionUsed`: feuert für JEDE Aktion und
+    // erst nach dem Eintrag in die Aktionsfolge.
+    onAnyActionResolved: (ctx) => {
       const engine = ctx._engine;
       const gs = engine.gs;
       if (gs.currentPhase !== PHASES.ACTION) return;
-      // „you" = Kontrolleur (Styx 28.9.); Karians eigene Aktion = gleiche
-      // Brettseite (`heroOwner`, sonst `playerIdx`) + gleicher Index.
+      // „you" = Kontrolleur (Styx 28.9.).
       if (ctx.playerIdx !== ctx.cardController) return;
       const ps = gs.players[ctx.cardController];
       if (!ps?.bonusActions) return;
       if (ps.bonusActions.heroIdx !== ctx.cardHeroIdx
           || (ps.bonusActions.heroOwner ?? ctx.cardController) !== (ctx.cardHeroOwner ?? ctx.cardController)) return;
       if (!(ps.bonusActions.remaining > 0)) return;
-
-      const wasKarianAction = ctx.heroIdx === ctx.cardHeroIdx
-        && (ctx.heroOwner ?? ctx.playerIdx) === (ctx.cardHeroOwner ?? ctx.cardOriginalOwner);
-      const actionsPlayed = ps._actionsPlayedThisPhase || 0;
-      if (wasKarianAction && actionsPlayed > 1) {
-        ps.bonusActions.remaining = 0;
-      }
-      if (ps.bonusActions.remaining > 0) {
+      if (engine.zweiteAktionOffen(ctx.cardController)) {
         gs._preventPhaseAdvance = true;
+        return;
       }
+      const weg = gs.skillTest ? (ps._actionsPlayedThisPhase || 0) > 1   // Skill Test: alte Zählung (keine Aktionsfolge)
+        : engine.aktionsfolge(ctx.cardController).length > 0;
+      if (weg) ps.bonusActions.remaining = 0;
     },
 
     // Late-applied paralysis (e.g. a Snow Cannon Surprise reacting to her first action, or a Fireball-Frost in the OPPONENT's turn).

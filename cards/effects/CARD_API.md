@@ -11262,6 +11262,36 @@ Wer im `onActionUsed` mit dem Zähler rechnet, muss die laufende Aktion
 selbst dazuzählen.
 
 
+## ★★ DIE ZWEITE AKTION: EIN PRÄDIKAT, AKTIONSFOLGE DER ACTION PHASE (Spielgestalter 14.12.2026)
+
+Ersetzt die beiden Abschnitte darüber (Phase/Zug, `secondActionOfTurn`, Duignos eigenes Verpuffen). Wortlaut: „Die "second Action" gibt NUR einen Bonus,
+wenn seit Beginn der Action Phase *erst* die "echte" Main-Action […] genutzt wird - und dann sofort als nächstes *noch* so eine "nicht anders bezahlte"
+Action ausgelöst wird. […] Ist die erste oder zweite Action der Action Phase *sowieso schon* frei, verschwendet man damit die "second Action"."
+
+* **Aktionsfolge:** `engine.aktionsfolge(pi)` — je Aktion der laufenden Action Phase `{ bezahlt, art, karte }`, eingetragen an EINER Stelle
+  (`runHooks('onAnyActionResolved')`, vor den Zuhörern; nur aktiver Spieler, keine Reaktionen `isReaction`, Abgrenzung `_bleedTriggersForAction`).
+  `bezahlt` = weder `isAdditional` noch `isInherent` noch `isFree`. Neue Aktionswege melden sich wie bisher über `onAnyActionResolved`
+  (`meldeGussAlsAktion`, `meldeBeschwoerungAlsAktion`) — dann zählen sie automatisch.
+* **`engine.zweiteAktionOffen(pi)`** — DAS Prädikat: genau ein Eintrag, und der war bezahlt. `zweiteAktionVerbraucht(pi)` — Platz weg (benutzt oder
+  verschwendet). Darauf stehen `_isSecondActionGrantAvailable` (alle `isSecondActionGrant`-Zuschläge), `bonusHauptaktionFrei` (`_bonusMainActions`:
+  Torchure, Clausss), `bonusAktionFuer` (Karians `bonusActions` mit `zweiteAktion: true`), der Phasenriegel in `advanceToPhase` und
+  `zweiterAktionsplatzOffen(pi, heroIdx?)` (irgendein Zweitaktions-Bonus einlösbar — Pillar of Light, Rumor-Fumble).
+* **Statt `bonusActions … || _bonusMainActions …` von Hand:** `engine.bonusPlatzFuer(pi, heroIdx, heroOwner)` (Spielwege in `server.js`,
+  `aktionFrei`/`_actionSlotAvailable` der Karten).
+* **Halten/Verpuffen** der Zuschläge: `secondActionHooks.onAnyActionResolved` (`_second-action-shared.js`) — nicht mehr `onActionUsed`
+  (feuert VOR dem Eintrag und nicht für jede Aktion). Karten mit eigenem Zuschlag-Leben (Calm Diatribe, Giga Steroids, Karian) hängen am selben Haken.
+* **Duigno/Mission:** Zweitaktions-Boni sind Zusatzaktionen. `fremderZusatzBonusGesperrt(pi)` = Duignos Sperre, Mission ohne Ladung oder Mission
+  aktiv — unter Mission bezahlt Missions eigener Zuschlag die zweite Aktion (Ladung), bei 0 Ladungen gibt es keine. Duignos Sperre gilt schon
+  VORLÄUFIG ab dem Verbrauch seines Zuschlags (`_zusatzSperreVorlaeufig`, Rücknahme bei `restoreAdditionalAction`): eine Sofort-Zusatzaktion IN
+  seiner zweiten Aktion (Coffee) findet nicht statt.
+* **Letzte Sicherungen gegen Zusatzaktionen unter Sperre** (`zusatzaktionGesperrt`): `performImmediateAction*`, `_castSpellImmediately` mit
+  `alsZusatzaktion`/`pruefenZusatz`, `summonCreatureWithHooks` mit `alsZusatzaktion` (bucht dort auch die Mission-Ladung), `eligibleSummonZones`
+  (Angebot), Coolness-Stack, Ushabti, `getAdditionalActions`/`hasAdditionalActionForCategory`, `cardHasInherentAction`.
+  `meldeBeschwoerungAlsAktion` bucht wie `meldeGussAlsAktion` eine Mission-Ladung (`extra.ladung` / `extra.ohneMissionLadung`).
+  Karten, deren EINZIGE Wirkung die Zusatzaktion ist, sind unter Sperre gar nicht spielbar (Triumphant Return, Trample Sounds in the Forest).
+* **Wächter:** `test/zusatzaktion-tore.test.js` (Engine-Prüfungen + statischer Scan der Kartenskripte mit kommentierter Ausnahmeliste).
+
+
 ## ★ ZWEI LÖCHER IM PHASENWECHSEL (v985, Als Befund 12.9.)
 
 Wer Duigno frisch beschwor und dann die zweite Aktion nahm, saß in einer
