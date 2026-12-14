@@ -181,6 +181,7 @@ Zügige Abfolge vieler kleiner Ankünfte: Staunen, nervöse Komik, Verwaltung mi
 **Figuren (Anzahl Redezeilen):** nathan (23), vicar (15), abel (11), baylee (11), octavia (11), gideon (8), inya (7), odalys (7), jessica (5), marit (3), cati (2), ed (1), freddie (1), georgie (1), sunny (1), hedda (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- weiß `georgie_2` („Her dragon plush is called Ember and sits on the table edge at every …“) → `q_georgie_start` (Tag 8–75, „Ember's Wing I – „She's resting.““)
 - `met_cati` → Logik in 96-mail.js
 - $aff_nathan → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - $aff_baylee → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)

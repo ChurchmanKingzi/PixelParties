@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 479 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 73 · side/skippable 69 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
+Karten: 483 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 73 · side/skippable 73 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -601,6 +601,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Nachmittag / Student Lounge**
 
 - 14:00 [Under Sixteen I – Der Brief (bis Zug acht)](scenes/a1/d08/q_branden_start.md) `side` `skippable` — Nachmittags an seinem Duelltisch in der Student Lounge sitzt Branden über einem Brief vom Verband, eine Zeile so oft nachgezogen, dass das Papier glänzt: CATEGORY: UNDER SIXTEEN, Georgies Klasse. Die Großen rollen einen dort in wenigen Zügen über. „Do it like they do. Beat me by turn eight.“ Drei Partien, acht, sieben, sechs; er zählt laut mit und schreibt danach auf, wo er falsch lag.
+### Tag 8–75 (frei im Zeitraum)
+
+**Nachmittag / Spectral Terrace**
+
+- 14:00 [Ember's Wing I – „She's resting.“](scenes/a1/d08/q_georgie_start.md) `side` `skippable` — Auf der Spectral Terrace spielt Georgie eine Übungspartie gegen sich selbst und bietet Rowan die andere Seite an. Mitten im Spiel merkt Rowan, dass die Tischkante leer ist: Ember sitzt nicht dort, sondern unter Georgies zusammengelegter Strickjacke auf dem Stuhl. „She's resting.“ Beim Gehen knöpft Georgie die Jacke über Ember zu und hält die Hand darauf wie einen Deckel.
 ### Tag 8
 
 - 15:00 [Nathan gegen Brant](scenes/a1/d08/w2_brant.md) `side` `optional` — Auf den Terraces luchst Brant Kessler Mikoto eine Rare ab. Nathan stellt sich ihm, spielt Brant, verliert zwei eigene Rares und gewinnt Mikotos zurück. Rowan kann ihn unterstützen, warnen, sich heraushalten oder es abtun.
@@ -638,6 +643,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Gespräch**
 
 - [A Yellow Rose – Hedda über Rosen](scenes/a1/d08/q_ashton_hedda.md) `side` `optional` — Gesprächsoption bei Hedda (Stufe 1–3): Alte gelbe Kletterer haben kaum Dornen und wollen eine Südmauer. Statt eines Stecklings einen Trieb nehmen, der sich selbst bewurzelt hat; mit einer Knospe und drei Tagen echter Sonne geht sie auf.
+### Tag 8–75 (frei im Zeitraum)
+
+**jederzeit / wo Georgie ist**
+
+- [Ember's Wing II – Die Tür](scenes/a1/d08/q_georgie_ask.md) `side` `skippable` — Rowan setzt drei Spuren zusammen: Jessica hat durch die Wand Weinen gehört, auf einem von Pippas Abzügen hängt Embers Flügel schief, und Georgie versteckt Ember auch am nächsten Tag unter der Jacke. Er fragt Georgie, ob es Embers Flügel ist. Dann kommt die Tür: „Would you like help?“ und warten, bis sie selbst ja sagt; oder „Give her here“, und sie gehorcht sofort und nimmt Ember wieder zurück; oder wegsehen.
 ### Tag 9
 
 - 04:30 [Baylee um halb fünf](scenes/a1/d09/baylee_dawn.md) `side` `optional` — Am Morgen, nachdem Rowan in Baylees Freetime „Wake me.“ gesagt hat, weckt Baylee ihn um halb fünf. Auf der Veranda von Bungalow 7 reparieren sie eine lose Stufe, oder Rowan sitzt einfach dabei.
@@ -687,6 +697,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Nachmittag / Gymnasium**
 
 - 14:00 [The Regimen I – Das Blatt](scenes/a1/d09/q_eberhart_start.md) `side` `skippable` — Nachmittags in der Halle räumt Eberhart die Hantelscheiben nach Größe ein. Er hat Rowan viermal spielen sehen, ohne dass Rowan es merkte („One is not meant to.“): „In the second hour you play like a man who would like to sit down.“ Dann faltet er ein getipptes Blatt auf (THE REGIMEN · Rowans Nachname und Initiale): sieben Morgen um fünf in der Halle, zehn Minuten Mischen unter seinen Augen, dann ein Duell „mit Gewichten“, eine Zusatz-Action auf seiner Seite in jeder Runde. „In earnest, nobody will have it. Then it will feel light.“
+### Tag 9–89 (frei im Zeitraum)
+
+**Nachmittag / Turm-Lobby, Maison Topdeck**
+
+- 14:00 [Ember's Wing III – Grün](scenes/a1/d09/q_georgie_out.md) `side` `skippable` — Rowan trägt Georgie bei Thandi im grünen Buch aus; Ember unterschreibt mit „E.“. In der Maison Topdeck hält Rowan Garnrollen aus Tinkas grüner Reihe an Embers Flügel, Tinka zeigt die Stichbahn einmal an einem Stoffrest, und dann zeichnet Rowan mit Kreide, Georgie näht nach. Zurück im Turm schreibt Thandi die Minute auf. Georgie lädt Rowan zum Donnerstag ans Postfenster ein.
 ### Tag 9–13 (frei im Zeitraum)
 
 - 15:00 [Offene Probe der Drama Society](scenes/a1/d09/marit_open_rehearsal.md) `side` `optional` — Die erste Probe von „The Second Storm Cloud“ ohne Romance-Route (Bibel marit_e1). Hat Rowan die Rolle angenommen, spielt er den Stranger; sonst sitzt er in der letzten Reihe und springt einmal für den Auftritt ein.
@@ -794,6 +809,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 08:40 [Lore, zweite Woche: Rowan deckt Viktor](scenes/a1/d10/umb_lore10_bell.md) `main` `skippable` — Tag 10, zweite Lore-Stunde. Auf der Leseliste steht „compiled by Imogen Ashdown“. Beim Namensaufruf bleibt Viktors Platz leer: Rowan deckt ihn (halb wahr: Ruinenfeld; oder wahr: Krankenstation wegen des Handgelenks) oder schweigt, und Ed verplappert sich vor dem ganzen Saal.
 - 15:00 [Eds erste Blowhole-Expedition](scenes/a1/d10/ed_exped1.md) `side` `mandatory` — An den Tide Pools wagt Ed seine erste Expedition zum Blowhole. Rowan hält seinen Gürtel, zählt die Wellen, lässt ihn gehen (Ed schürft sich das Knie, Viktor zieht ihn raus) oder hält ihn ab.
+### Tag 10–96 (frei im Zeitraum)
+
+**Nachmittag / Campus Store, Postfenster**
+
+- 15:00 [Ember's Wing IV – Fünfzehn Wörter](scenes/a1/d10/q_georgie_wire.md) `side` `skippable` — Am Donnerstag kommt das Funktelegramm des Vaters an Catis Schalter: NO WORD LAST WEEK, HOW IS EMBER. Georgie schreibt die Antwort selbst, zählt die Wörter, die Geld kosten, und zahlt mit dem Geld der nächsten Woche fünf Wörter extra: MY FRIEND FIXED HER STOP. Dann gibt sie Rowan eine Zeichnung von Ember: FOR MY FRIEND.
 ### Tag 10–90 (frei im Zeitraum)
 
 **Nachmittag / Rare Hall**

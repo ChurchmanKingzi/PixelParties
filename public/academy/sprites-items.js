@@ -42,6 +42,10 @@
     freddie_drawing: { name: "Freddie's Drawing", kind: 'curio', use: "A keepsake. Freddie drew it for you the morning the last three pages of her sketchbook were finished.",
       text: "A card, drawn in six lines of waterproof pen on a page torn out along the stitching: an octopus with all eight arms folded, one of them holding a towel. Title bar, in capitals: YOU (DEFINITE). Cost: none.",
       px: [".KKKKKKKKKKKKKK.", ".KffffffffffffK.", ".KfKKKKKKKKKKfK.", ".KffffffffffffK.", ".KffffKKKKffffK.", ".KfffKffffKfffK.", ".KfffKfKKfKfffK.", ".KfffKffffKfffK.", ".KffKfKfKfKfKfK.", ".KfKffKffKffKfK.", ".KffKfffKfffKfK.", ".KffffffffffffK.", ".KfKKKKKKKKKKfK.", ".KfKffKKfKKffKK.", ".KfKKKKKKKKKKfK.", ".KKKKKKKKKKKKKK."] },
+    // Georgies Zeichnung (Quest „Ember's Wing“, 71-q-georgie.js): Ember mit genähtem Flügel, darunter FOR MY FRIEND
+    georgie_drawing: { name: "Georgie's Dragon Drawing", kind: 'curio', use: "A keepsake. Georgie drew it for you the Thursday she answered her father's telegram herself.",
+      text: "Ember in green pencil, sitting on a table edge with both wings up, the left one with small careful stitches drawn along it. Underneath, in capitals pressed so hard the paper has gone shiny: FOR MY FRIEND.",
+      px: [".KKKKKKKKKKKKKK.", ".KffffffffffffK.", ".KffffffffdfffK.", ".KffffffffddffK.", ".KffffNNffdNdfK.", ".KfffNKNNfdNNdK.", ".KffNNNNNNNdffK.", ".KfffffNNNNNffK.", ".KffffNNnnNNNfK.", ".KffffNnnnNNfdK.", ".KffffNNNNNNdfK.", ".KfffffNfffNffK.", ".KffffffffffffK.", ".KfuuffuufuufuK.", ".KffffffffffffK.", ".KKKKKKKKKKKKKK."] },
     birdseed: { name: "Birdseed", kind: 'tool', shop: "Hob Penhallow's tackle shop", use: "Scatter it at a feeder to bring seed-eating birds in.",
       text: "A paper sack of millet and sunflower seeds. Every sparrow on the island can hear it rustle.",
       px: ["................", "....z.zz.zz.z...", "...zAFSFBAFABKK.", "...zBFzFBzFBzKK.", "...zBBzBBBzBBK..", "..zAFAFBFFFBBBK.", "..zA1SSSSyy2SFK.", "..zASfjJSSESSAK.", "..zASjEbESJjSFK.", "..zFSJbZbJSSSAK.", "..zASgEbEgSyyFK.", "..zASSgESS2S2FK.", "..zAAFTFAFFFFBK.", "..zAFATAFFFBFBK.", "..zAAFTFFFBBBBK.", ".SbAKKKKKKKKKKF."] },

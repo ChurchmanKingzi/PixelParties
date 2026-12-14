@@ -114223,6 +114223,105 @@
    "sources": [],
    "added_by": "k82-q-freddie"
   },
+  "georgie_x_q_ember_torn": {
+   "who": "georgie",
+   "cat": "event",
+   "text": "Ember's left wing tore at the seam where it joins her back when it caught in the Spectral Tower's heavy self-closing door; Ember was riding on Georgie's bag by that wing. Georgie asked nobody for help.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "georgie_x_q_said_yes": {
+   "who": "georgie",
+   "cat": "about_rowan",
+   "text": "When Rowan asked whether she would like help with Ember, and then waited instead of reaching for her, she said yes herself. 'Yes. Please.'",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "georgie_x_q_green": {
+   "who": "georgie",
+   "cat": "event",
+   "text": "Ember's wing was mended at Maison Topdeck with green thread from Tinka's wall: Rowan chalked the stitch path, Georgie sewed it. Tinka gave the thread for free.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "georgie_x_q_friend": {
+   "who": "georgie",
+   "cat": "about_rowan",
+   "text": "Answering her father's telegram herself at Cati's window, she paid next week's money for five more words: MY FRIEND FIXED HER STOP. It was the first time she called anyone her friend.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "georgie_x_q_drawing": {
+   "who": "georgie",
+   "cat": "event",
+   "text": "She drew Ember for Rowan in green pencil, mended wing and all, and wrote underneath in capitals: FOR MY FRIEND.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "jessica_x_q_heard": {
+   "who": "jessica",
+   "cat": "event",
+   "text": "Through the thin wall between their suites she heard Georgie crying at night. One does not knock on a child's door at midnight, so she left the corridor light on and waited to be asked.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "pippa_x_q_print": {
+   "who": "pippa",
+   "cat": "event",
+   "text": "On one of her Thursday prints of Georgie on the terrace steps, Ember's wing hangs wrong. Georgie saw it first, as Pippa's rule requires, and said only 'Keep it.' Pippa had looked at the light, not the dragon.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "thandi_x_q_signout": {
+   "who": "thandi",
+   "cat": "event",
+   "text": "She signed Georgie out to Maison Topdeck with Rowan in the green book, asked 'Back by when?' first, and had Ember sign too: a very small E.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "tinka_x_q_yarn_wall": {
+   "who": "tinka",
+   "cat": "habit",
+   "text": "Behind the middle rack at Maison Topdeck hangs her pegboard of thread, a row to a color; the green row is the longest, fourteen spools. 'Hold them against the thing, not against the light. The light is a liar.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "tinka_x_q_stitch": {
+   "who": "tinka",
+   "cat": "skill",
+   "text": "She showed Rowan and Georgie how to mend a seam on a scrap, once: one thread, every hole once, knot to knot, across a corner if you like but never across the thread.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "cati_x_q_wire": {
+   "who": "cati",
+   "cat": "habit",
+   "text": "On a telegram form everything counts, STOP included; she counts the words at her window, writes the number in her book and folds the form very straight when it matters.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
   "bram_x_card_bread": {
    "who": "bram",
    "cat": "trait",
