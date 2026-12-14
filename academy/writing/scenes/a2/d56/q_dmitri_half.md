@@ -14,7 +14,7 @@ status: neu
 # The Card at Three O'Clock III – Halber Mond
 
 ## Kurzfassung
-Der halbe Mond ist nach Mitternacht hinter dem Kamm untergegangen; Dmitri hat ihm nachgesehen. Fassung 2 („ONCE PER GAME, AT THREE O'CLOCK: DEFEAT ONE THING THAT IS TIRED.“): Rowan spielt Dmitris Deck mit zwei Midnight Assault gegen sein Deck ohne. Ist es zu langsam? Danach dreht Dmitri die Karte um: um drei schlägt niemand zu, um drei wartet man, und mit Glück schläft man ein.
+Der halbe Mond ist nach Mitternacht hinter der Landzunge (Westen) untergegangen; Dmitri hat ihm nachgesehen. Fassung 2 („ONCE PER GAME, AT THREE O'CLOCK: DEFEAT ONE THING THAT IS TIRED.“): Rowan spielt Dmitris Deck mit zwei Midnight Assault gegen sein Deck ohne. Ist es zu langsam? Danach dreht Dmitri die Karte um: um drei schlägt niemand zu, um drei wartet man, und mit Glück schläft man ein.
 
 ## Festgelegt
 - Nachtrahmen wie in q_dmitri_dark (wach oder geklopft, sonst verpasst).
@@ -31,8 +31,8 @@ Die Wende der Quest, leiser als jede Pointe. Dmitri zählt die dunklen Bungalows
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~661 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_dmitri_half` — 71-q-dmitri.js:302 · ~661 Wörter
+**Code-Szenen** (1, zusammen ~738 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_dmitri_half` — 71-q-dmitri.js:320 · ~738 Wörter
 
 **Auslöser:**
 - aufgerufen von `q_dmitri_night` in `q_dmitri_dark` (Tag 49–88, „The Card at Three O'Clock II – Kein Mond“)

@@ -14,15 +14,16 @@ status: neu
 # The Card at Three O'Clock II – Kein Mond
 
 ## Kurzfassung
-Um Viertel vor drei geht nebenan eine kleine Lampe an. Rowan geht hinüber auf die Veranda von 6, wo die zweite Tasse schon eingeschenkt ist (der Deckel der Thermoskanne). Kein Mond, nur Sterne bis aufs Meer. Fassung 1 der Karte: „AT THREE O'CLOCK, DEFEAT ONE THING THAT IS TIRED. NO ANSWER.“ Ist sie zu stark? Rowan muss gegen Dmitri bestehen, der sich jede Runde eine zweite Action gibt.
+Um Viertel vor drei geht nebenan eine kleine Lampe an. Rowan geht hinüber auf die Veranda von 6, wo die zweite Tasse schon eingeschenkt ist (der Deckel der Thermoskanne). Kein Mond, nur Sterne bis aufs Meer. Fassung 1 der Karte: „AT THREE O'CLOCK, DEFEAT ONE THING THAT IS TIRED. NO ANSWER.“ Ist sie zu stark? Rowan muss gegen Dmitri bestehen, der sich den ersten Zug und jede Runde eine zweite Action gibt.
 
 ## Festgelegt
 - `q_dmitri_night` hängt in `sleep` nach `haunt_light` (gemeinsamer Nachtrahmen auch für Fassung 2 und 3). Läuft nur, wenn Rowan wach ist (Kaffee oder Last Call als erstes Getränk, beim Einschlafen festgehalten) oder Dmitri klopft (zweiter Versuch derselben Phase: dreimal, „I am breaking my rules for you“). Liegenbleiben zählt als verpasst.
-- Verpasst (OPEN O-187): einmal die nächste passende Nacht derselben Phase (1–3 Tage später), dann klopft er; auch die verpasst → er testet allein (`alone`), weiter mit der nächsten Phase. Zwei Phasen allein oder der Vollmond allein: die Quest endet still (`q_dmitri_lapsed`, „The moon does not wait“, −1). Morgens nach einer verschlafenen Nacht brennt die Verandalampe noch, die zweite Tasse steht umgedreht auf dem Geländer.
-- Stellvertreter: drei Midnight Assault mit Zettel „3:00“ (Deck `academy_dmitri_dark`). „Tired“ = 150 oder weniger.
-- Duell `goal: { survive: 6, foe: { extraAction: true } }` (OPEN O-188). Gehalten oder gewonnen → „only loud“; gefallen → „a door“ (Rowan darf die Karte verteidigen, +1). Ausgang in `q_dmitri_r1`. +2 fürs Kommen.
+- Verpasst (OPEN O-187): einmal die nächste passende Nacht derselben Phase (1–3 Tage später; für die dunkle Nacht genügt eine junge Sichel bis 10 %, um drei längst untergegangen), dann klopft er; auch die verpasst → er testet allein (`alone`), weiter mit der nächsten Phase. Zwei Phasen allein oder der Vollmond allein: die Quest endet still (`q_dmitri_lapsed`, „The moon does not wait“, −1). Morgens nach einer verschlafenen Nacht brennt die Verandalampe noch, die zweite Tasse steht umgedreht auf dem Geländer.
+- Stellvertreter: drei Midnight Assault mit Zettel „3:00“ (Deck `academy_dmitri_dark`). „Tired“ = jede Creature oder ein Hero mit 150 oder weniger (wie Midnight Assault).
+- Duell `goal: { survive: 6, foe: { extraAction: true, first: true } }` (OPEN O-188; CPU-Messung: das Durchhalten ist leicht, meist gewinnt Rowan). Gehalten oder gewonnen → „only loud“; gefallen → „a door“ (Rowan darf die Karte verteidigen, +1). Ausgang in `q_dmitri_r1`. +2 fürs Kommen.
 - Danach zurück ins Bett gegen vier; am Tag danach ist Rowan müde (Tagesende eine Stunde früher, nicht an gesperrten Tagen).
 - Wissen `dmitri_x_three_oclock_card`.
+- Jede der drei Nächte hat eigene Zeilen beim Aufwachen, an der Lampe und auf der Veranda (`TONIGHT`), keine wortgleiche Wiederholung.
 
 ## Ton
 Sehr still, kalte Bretter, Brandung unter den Stelzen. Dmitri ist hier zu Hause; Rowan ist Gast in seiner Uhrzeit. Testen, nicht schummeln: „Cheating is when one of us does not know.“
@@ -33,9 +34,9 @@ Sehr still, kalte Bretter, Brandung unter den Stelzen. Dmitri ist hier zu Hause;
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~817 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_dmitri_night` — 71-q-dmitri.js:215 · ~260 Wörter
-- `q_dmitri_dark` — 71-q-dmitri.js:262 · ~557 Wörter
+**Code-Szenen** (2, zusammen ~1072 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_dmitri_night` — 71-q-dmitri.js:224 · ~433 Wörter
+- `q_dmitri_dark` — 71-q-dmitri.js:280 · ~639 Wörter
 
 **Auslöser:**
 - aufgerufen von `sleep` in `sleep` (täglich, „Schlafen und Aufwachen“)

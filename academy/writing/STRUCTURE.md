@@ -1156,12 +1156,12 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 
 **Nacht / Veranda von Bungalow 6**
 
-- 02:45 [The Card at Three O'Clock II – Kein Mond](scenes/a2/d49/q_dmitri_dark.md) `side` `skippable` — Um Viertel vor drei geht nebenan eine kleine Lampe an. Rowan geht hinüber auf die Veranda von 6, wo die zweite Tasse schon eingeschenkt ist (der Deckel der Thermoskanne). Kein Mond, nur Sterne bis aufs Meer. Fassung 1 der Karte: „AT THREE O'CLOCK, DEFEAT ONE THING THAT IS TIRED. NO ANSWER.“ Ist sie zu stark? Rowan muss gegen Dmitri bestehen, der sich jede Runde eine zweite Action gibt.
+- 02:45 [The Card at Three O'Clock II – Kein Mond](scenes/a2/d49/q_dmitri_dark.md) `side` `skippable` — Um Viertel vor drei geht nebenan eine kleine Lampe an. Rowan geht hinüber auf die Veranda von 6, wo die zweite Tasse schon eingeschenkt ist (der Deckel der Thermoskanne). Kein Mond, nur Sterne bis aufs Meer. Fassung 1 der Karte: „AT THREE O'CLOCK, DEFEAT ONE THING THAT IS TIRED. NO ANSWER.“ Ist sie zu stark? Rowan muss gegen Dmitri bestehen, der sich den ersten Zug und jede Runde eine zweite Action gibt.
 ### Tag 56–100 (frei im Zeitraum)
 
 **Nacht / Veranda von Bungalow 6**
 
-- 02:45 [The Card at Three O'Clock III – Halber Mond](scenes/a2/d56/q_dmitri_half.md) `side` `skippable` — Der halbe Mond ist nach Mitternacht hinter dem Kamm untergegangen; Dmitri hat ihm nachgesehen. Fassung 2 („ONCE PER GAME, AT THREE O'CLOCK: DEFEAT ONE THING THAT IS TIRED.“): Rowan spielt Dmitris Deck mit zwei Midnight Assault gegen sein Deck ohne. Ist es zu langsam? Danach dreht Dmitri die Karte um: um drei schlägt niemand zu, um drei wartet man, und mit Glück schläft man ein.
+- 02:45 [The Card at Three O'Clock III – Halber Mond](scenes/a2/d56/q_dmitri_half.md) `side` `skippable` — Der halbe Mond ist nach Mitternacht hinter der Landzunge (Westen) untergegangen; Dmitri hat ihm nachgesehen. Fassung 2 („ONCE PER GAME, AT THREE O'CLOCK: DEFEAT ONE THING THAT IS TIRED.“): Rowan spielt Dmitris Deck mit zwei Midnight Assault gegen sein Deck ohne. Ist es zu langsam? Danach dreht Dmitri die Karte um: um drei schlägt niemand zu, um drei wartet man, und mit Glück schläft man ein.
 
 ## Akt 3: The Other Side (Tag 61–105)
 
