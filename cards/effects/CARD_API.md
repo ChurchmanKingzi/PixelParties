@@ -11371,10 +11371,10 @@ Action ausgelöst wird. […] Ist die erste oder zweite Action der Action Phase 
   „places a Creature" hören (Madame Guillotine).
   **Keine Helden-Aktion** (Spielgestalter 14.12.2026): ein Place wird von keinem Hero ausgeführt — kein Tor und keine Steuer, die an einer Helden-Aktion hängt, gilt dafür.
   Erkannt an EINER Stelle, `engine.spielIstPlatzieren(pi, heroIdx, cardData, { zoneSlot })`; alle Helden-Tore an EINER Stelle, `engine.heldAktionGesperrt(pi, heroOwner,
-  heroIdx)` (Ghuanjuns Kombo, Sol Rym/Friedhelm, Treasure Hunter's Backpack, Divine Gift of Skill, Plant Golem, Saint Nicolas) — eine neue Helden-Sperre
-  gehört dorthin. **Nicht dort:** die SPIELER-Sperre `areActionsBlocked` (Kent, Overflowing Chalice, Gather Intel, Crocodile Race Boat, The Master's Key, Difficulty
-  Lever — „you cannot perform Actions"). Spielgestalter 14.12.2026: sie sperrt auch ein Place von der Hand; `validateActionPlay` und `getHeroPlayableCards` prüfen
-  sie vor der Place-Erkennung (Effekt-Platzierungen bleiben frei, Ruling 28.8.). `validateActionPlay` überspringt sie (und Berserk) für einen Place und meldet `istPlatzieren`; `doPlayCreature` verlangt dann keine
+  heroIdx)` (Spieler-Aktionssperre `areActionsBlocked`, Ghuanjuns Kombo, Sol Rym/Friedhelm, Treasure Hunter's Backpack, Divine Gift of Skill, Plant Golem,
+  Saint Nicolas) — eine neue Helden-Sperre gehört dorthin. ★ Auch die Spieler-Aktionssperre (Kent, Overflowing Chalice, Gather Intel, Crocodile Race Boat,
+  The Master's Key, Difficulty Lever — „you cannot perform Actions") verhindert KEIN Place, global (Spielgestalter 14.12.2026: „Action-Sperre soll NICHT
+  Place-Effekte verhindern"), weder von der Hand noch per Effekt (Ruling 28.8.). `validateActionPlay` überspringt sie (und Berserk) für einen Place und meldet `istPlatzieren`; `doPlayCreature` verlangt dann keine
   `payHeroActionCost` (Saint Nicolas' Potion). `canPlayCard` von Held/Ausrüstung bekommt `herkunft.platzieren`; `canHeroSummon(…, { platzieren: true })` übergeht
   Frost/Betäubung/Netz/Fessel und Berserk.
 * **Wächter:** `test/zusatzaktion-tore.test.js` (Engine-Prüfungen + statischer Scan der Kartenskripte mit kommentierter Ausnahmeliste).
