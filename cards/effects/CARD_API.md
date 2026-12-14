@@ -3330,6 +3330,10 @@ card scripts have to the game engine.
 | `ctx.confirm(message)` | `Promise<bool>` | Low-level confirm dialog |
 | `ctx.performImmediateAction(heroIdx, config)` | `Promise<{played, cardName?, cardType?}>` | Hero-locked additional Action — see below |
 
+### `optionPicker`: how the options look (Effektwahl-Tasten, 14.12.2026)
+
+Each option renders as a numbered pixel key (`OptionPickerListe` in `public/app-board.jsx`, CSS `.pp-wahl` in `style.css`; keys 1–9 pick directly): `label` is the short title (mixed case, keep it short — a leading emoji stays in front), `description` the longer explanation underneath, `color` tints key and frame (default: accent). `disabled: true` greys an option out — display only, the script must still check the answer; the rule stays "offer only what currently works" (`offen`), `disabled` is for the rare case where showing the blocked choice helps (put the reason in `description`).
+
 ### Prompts show the source card's image (automatic)
 
 **Rule:** any prompt that asks the player to **activate an effect, choose between effects, or cancel** displays the prompting card's image, so the player always sees *which* card is asking. This is handled by the engine — you normally do **nothing**:
