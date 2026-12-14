@@ -167,10 +167,11 @@ KOERPER_MASKE = BODY[:, :, 3] > 0
 
 # --- Feuer: KOMPLETT Frame für Frame aus Kugeln gebaut (wie im Feuer-Tutorial des Nutzers) --------------------------------
 # Nichts an der Flamme ist starr: der ganze Bereich der gezeichneten Flamme ist dicht mit Kugel-Quellen belegt (Raster 3 px). Jede Kugel
-# strömt nach unten (die Düsen schieben nach unten), wird schnell groß und langsam klein, pendelt leicht seitlich und vergeht; jede
+# strömt nach unten (Jetpack: der Schub drückt nach unten gegen den Boden; die Kugeln beschleunigen, sind hochkant, die unteren Quellen
+# strömen weit über die gezeichnete Flamme hinaus — der Strahl reicht bis 14 px tiefer), wird schnell groß und langsam klein, pendelt leicht seitlich und vergeht; jede
 # Quelle hat ihren eigenen Takt (12 oder 16 Frames, teilen den Loop) und ihre eigene Phase. Die Vereinigung aller Kugeln ist in jedem
-# Frame eine neue Flammenform — Umriss, Zungen und Kern bewegen sich. Die Form bleibt in der Hülle der gezeichneten Flamme (2 px Spiel,
-# unten 6 px für Zungen). Farbe aus der Form: Abstand zum freien Rand → rot, orange, gelb, heller Kern; unten röter; im Kern laufen
+# Frame eine neue Flammenform — Umriss, Zungen und Kern bewegen sich. Die Form bleibt in der Hülle der gezeichneten Flamme (1 px Spiel,
+# unten 14 px Schubstrahl). Farbe aus der Form: Abstand zum freien Rand → rot, orange, gelb, heller Kern; nach unten verglüht der Strahl; im Kern laufen
 # wellige Gelbstreifen nach unten.
 _UNTEN = {x: int(np.nonzero(FEUER_MASKE[:, x])[0].max()) for x in range(SW) if FEUER_MASKE[:, x].any()}
 
@@ -185,7 +186,7 @@ def _dehne(m, n, unten=0):
     return out
 
 
-HUELLE = _dehne(FEUER_MASKE, 2) | _dehne(FEUER_MASKE, 1, unten=6)      # 2 px Spiel rundum, unten 6 px für die Zungen
+HUELLE = _dehne(FEUER_MASKE, 1) | _dehne(FEUER_MASKE, 1, unten=14)     # kaum seitlich/oben, aber 14 px nach UNTEN (Schubstrahl)
 # Innerer Kern (gezeichnete Flamme 4 px nach innen geschrumpft): bleibt gefüllt, damit die Flamme nie löchrig wird; sein Rand liegt
 # tief im Inneren — der ganze sichtbare Umriss und alle Farbbänder entstehen aus den Kugeln.
 KERN = ~_dehne(~FEUER_MASKE & ~KOERPER_MASKE, 4) & FEUER_MASKE
@@ -195,7 +196,8 @@ for y in range(0, SH, 3):
         if FEUER_MASKE[y, x] or (y + 1 < SH and FEUER_MASKE[y + 1, x]):
             k = len(QUELLEN)
             per = (12, 16)[int(rnd(k, 1) * 2)]
-            QUELLEN.append((x + 0.5 * rnd(k, 2), y - 2.0, per, int(rnd(k, 3) * per), 2.8 + 1.4 * rnd(k, 4), 4 + 4 * rnd(k, 5), k))
+            QUELLEN.append((x + 0.5 * rnd(k, 2), y - 2.0, per, int(rnd(k, 3) * per), 2.8 + 1.4 * rnd(k, 4),
+                            6 + 6 * rnd(k, 5) + (8 if y >= _UNTEN.get(x, 0) - 10 else 0), k))   # untere Quellen strömen weit nach unten
 
 
 def _radius(u, r0):
@@ -207,12 +209,12 @@ def flammen(i, steigt):
     m = KERN.copy()
     for x0, y0, per, ph, r0, weg, k in QUELLEN:
         u = ((i + ph) % per) / per
-        cy = y0 + u * (weg + (1.5 if steigt else 0))
-        cx = x0 + 0.8 * math.sin(2 * math.pi * u + k * 1.7)
+        cy = y0 + (u ** 1.3) * (weg + (2 if steigt else 0))       # beschleunigt nach unten (Schub)
+        cx = x0 + 0.6 * math.sin(2 * math.pi * u + k * 1.7)
         r = _radius(u, r0)
         for yy in range(max(0, int(cy - r - 1)), min(SH, int(cy + r + 2))):
             for xx in range(max(0, int(cx - r - 1)), min(SW, int(cx + r + 2))):
-                if (xx - cx) ** 2 + ((yy - cy) * 1.2) ** 2 <= r * r:
+                if ((xx - cx) * 1.15) ** 2 + ((yy - cy) * 0.75) ** 2 <= r * r:     # hochkant: Zungen zeigen nach unten
                     m[yy, xx] = True
     m &= HUELLE
     # Abstand zum freien Rand (Körper zählt nicht als Rand: dort geht das Feuer dahinter weiter)
@@ -235,9 +237,8 @@ def flammen(i, steigt):
     f = np.zeros_like(FIRE)
     t = 2 * math.pi * i
     for y, x in zip(*np.nonzero(m)):
-        dd = int(d[y, x])
-        if x in _UNTEN and y >= _UNTEN[x] - 6:                   # unteres Drittel der Zungen: röter
-            dd -= 1
+        # Hitze: tief im Inneren und nahe der Düse oben heiß, nach unten kühler (röter) — der Strahl verglüht nach unten
+        dd = int(d[y, x]) - max(0, y - (_UNTEN.get(x, y) - 10)) // 4
         if dd <= 1:
             c = F_ROT
         elif dd == 2:
