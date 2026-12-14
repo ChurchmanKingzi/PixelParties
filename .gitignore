@@ -68,3 +68,6 @@ electron/dist/
 # Pixel Academy: früherer Szenen-Export (tote Kopie, wurde nie geladen; academy/tools/export.js entfällt) und Artefakt-Bau
 /public/campaign/scenes/academy/
 /academy/out/
+
+# Berichte von scripts/netbench.js (bleiben lokal)
+/data/netbench/
