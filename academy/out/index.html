@@ -115158,8 +115158,17 @@ function peoplePanel(sel, draw){
     if (met(sel) && STORY.crafted && STORY.crafted.html) { try { h += STORY.crafted.html(sel, S) || ''; } catch (e) { console.warn('crafted', e); } }   // Vigos Schmiedestück für diese Person (96-lanes.js)
     const bonds = p.bonds.filter(b => knowsRel(sel, b.w) && DATA.people[b.w]);
     if (met(sel)) h += '<div class="hh">RELATIONSHIPS YOU KNOW OF</div>' + (bonds.length ? bonds.map(b => '<div>' + esc(met(b.w) ? shownName(b.w) : aliasName(b.w)) + ' — ' + esc(bondLabel(b)) + '</div>').join('') : '<div class="note">Nothing yet.</div>');
+    // ═══ TEMPORÄRES TEST-FEATURE (Spielgestalter 14.12.2026) — MUSS SPÄTER RAUS ═══════════════════════════════════════════════
+    // „Klickt man im Charakter-Menü auf einen Charakter, so sollte man manuell dessen Affection anpassen können.“ Setzt den Wert
+    // direkt (vars.aff_<id> = Wunsch − Grundwert). Zum Entfernen: diesen Block, die Zeile unten mit #tmpAff und TMP_AFF löschen.
+    h += '<div class="hh" style="color:var(--cyan)">TEST ONLY — SET AFFECTION (temporary, to be removed)</div><div id="tmpAff" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'
+      + '<button class="sm" data-aff="-10">−10</button><button class="sm" data-aff="-1">−1</button><input id="tmpAffIn" type="number" min="0" max="100" value="' + v + '" style="width:5em;font:inherit;background:var(--bg);color:var(--text);border:2px solid var(--edge);padding:2px 6px">'
+      + '<button class="sm" data-aff="1">+1</button><button class="sm" data-aff="10">+10</button><button class="sm" id="tmpAffSet">Set</button><span class="note">now ' + v + ' / 100 · ' + esc(st.name) + '</span></div>';
     h += '</div>'; body.innerHTML = h;
     $('pic').appendChild(headCanvas(sel, 48)); $('pback').onclick = () => draw('people');
+    { const TMP_AFF = (want) => { want = Math.max(0, Math.min(100, Math.round(+want || 0))); S.vars = S.vars || {}; const base = v - (S.vars['aff_' + sel] || 0); S.vars['aff_' + sel] = want - base; save(); draw('people', sel); };
+      $('tmpAffSet').onclick = () => TMP_AFF($('tmpAffIn').value);
+      body.querySelectorAll('[data-aff]').forEach(b => b.onclick = () => TMP_AFF(v + (+b.dataset.aff))); }
     return;
   }
   if (!ids.length) { body.innerHTML = '<div class="note">You have not met anyone yet.</div>'; return; }
