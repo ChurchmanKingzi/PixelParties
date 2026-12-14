@@ -1,6 +1,6 @@
 // Speichern und Laden: zwanzig Speicherplätze je Account (im Browser, am Account gespiegelt), dazu Export/Import als Datei (für einen anderen
 // Browser oder als Sicherung). Jede Karte zeigt Rowan so, wie er im Stand aussieht (Frisur, Kleidung: PPClothes.preview).
-// Testwerkzeug (nur im Entwicklermodus, ?dev): Auf den leeren Plätzen 7–16 liegen Test-Stände zu wichtigen Zeitpunkten (testsaves.json,
+// Testwerkzeug (temporär, immer sichtbar — Server wird nur lokal getestet; vor dem Livegang entfernen): Auf den leeren Plätzen 7–16 liegen Test-Stände zu wichtigen Zeitpunkten (testsaves.json,
 // erzeugt von tools/testsaves.js: Ende jedes Tages kurz vor dem Schlafen, „Unterricht gerade fertig“). Wer einen Platz selbst belegt, sieht seinen eigenen Stand.
 // Gespeichert wird nur, wenn man frei herumlaufen kann (nicht mitten in einem Gespräch), denn der Stand merkt sich keine Stelle
 // innerhalb einer Szene. Laden schreibt den Stand als laufenden Spielstand und startet die Seite neu (wie „Restart“).
@@ -27,11 +27,10 @@
     try { const C = window.PPClothes; if (C && C.preview) { const c = C.preview(state, 0, scale); if (c) return c; } } catch (e) {}
     try { return window.playerSprite ? window.playerSprite(scale, 0) : null; } catch (e) { return null; }
   };
-  const isDev = () => { try { const a = $('app'); return !!(a && a.classList.contains('dev')); } catch (e) { return false; } };
-  // Test-Stände: nur im Entwicklermodus, einmal nachgeladen (eigene Datei, nicht im Spiel selbst)
+  // Test-Stände (TEMPORÄR, siehe CLAUDE.md „Offene Baustellen“): einmal nachgeladen (eigene Datei, nicht im Spiel selbst)
   let TEST = null, testAsked = false;
-  const loadTests = () => { if (testAsked || !isDev()) return; testAsked = true; fetch('testsaves.json').then(r => r.ok ? r.json() : null).then(j => { TEST = j && j.saves ? j.saves : null; const o = $('overlay'); if (TEST && !o.hidden && $('svGrid')) draw(o); }).catch(() => {}); };
-  const testAt = (n) => (isDev() && TEST && TEST.find(t => t.slot === n)) || null;
+  const loadTests = () => { if (testAsked) return; testAsked = true; fetch('testsaves.json').then(r => r.ok ? r.json() : null).then(j => { TEST = j && j.saves ? j.saves : null; const o = $('overlay'); if (TEST && !o.hidden && $('svGrid')) draw(o); }).catch(() => {}); };
+  const testAt = (n) => (TEST && TEST.find(t => t.slot === n)) || null;
   // Ein Test-Stand übernimmt Namen und Haarfarbe des laufenden Spiels, damit man sich selbst wiedererkennt
   const asMine = (st) => { try { if (S && S.vars) { st.vars = st.vars || {}; if (S.vars.pn) st.vars.pn = S.vars.pn; if (S.vars.pl) st.vars.pl = S.vars.pl; } st.flags = st.flags || {}; st.flags.pn_set = true;
     if (S && S.clothes && S.clothes.hc) { st.clothes = st.clothes || {}; st.clothes.hc = S.clothes.hc; } } catch (e) {} return st; };
@@ -54,7 +53,7 @@
     const free = canSave(); loadTests();
     const now = S ? '<div class="sv-now"><div class="sv-pic sv-pic-now" data-pic="now"></div><div><div class="sv-name">' + esc(who(S)) + '</div><div class="sv-when">' + esc(when(S)) + '</div><div class="note">' + esc(placeName(S)) + ' · the game you are playing</div></div></div>' : '';
     let h = '<div class="sv-wrap"><h2>Save and Load</h2>' + now + '<div class="note sv-help">' + (free ? (window.ppAcademyHooks ? 'Your game and these slots are kept on your Pixel Parties account.' : 'Saves stay in this browser. Export a file to keep one somewhere else.') : 'You can save once you are free to walk around, not in the middle of a conversation. Loading works any time.')
-      + (isDev() && TEST ? ' <span class="sv-devnote">Slots ' + TEST_FROM + '–' + (TEST_FROM + TEST.length - 1) + ' hold test saves for key moments while they are empty.</span>' : '') + '</div><div class="sv-grid" id="svGrid">';
+      + (TEST ? ' <span class="sv-devnote">Slots ' + TEST_FROM + '–' + (TEST_FROM + TEST.length - 1) + ' hold test saves for key moments while they are empty.</span>' : '') + '</div><div class="sv-grid" id="svGrid">';
     for (let n = 1; n <= SLOTS; n++) h += card(n, read(n), testAt(n), free);
     h += '</div><div class="hh">FILE</div><p><button id="svExp">Export current game</button> <button id="svImp">Import a save file</button><input id="svFile" type="file" accept=".json,application/json" hidden></p>'
       + '<p class="note" id="svNote"' + (msg ? '' : ' hidden') + '>' + esc(msg) + '</p><p><button id="ovok">Close</button></p></div>';

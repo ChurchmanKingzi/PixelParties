@@ -2,7 +2,7 @@
 // Spielt die Kampagne mit einem Roboter durch (Playwright, erste Option überall) und hält Stände zu Testzeitpunkten fest:
 //   · Ende jedes Tages, kurz vor dem Schlafengehen (letzter freier Moment auf der Karte vor dem Tagesende),
 //   · „Unterricht gerade fertig“ an jedem Werktag mit Unterricht (erster freier Moment nach dem Absetzen, Flag wd<tag>_end).
-// Sie liegen im Menü auf den Plätzen 7 ff. (save-ui.js, nur im Entwicklermodus ?dev, nur solange der Platz leer ist).
+// Sie liegen im Menü auf den Plätzen 7 ff. (save-ui.js, immer sichtbar, nur solange der Platz leer ist).
 // Der Roboter kürzt Stellen ab, die Handarbeit verlangen (Rallye: Murmeln, Finale) — dort setzt er den Ausgang des Spiels
 // direkt (cheat-Tabelle unten). Ein Test-Stand ist deshalb ein Prüfstand für Szenen, kein Beleg für einen echten Durchlauf.
 // Neu erzeugen, wenn sich Szenen, Flags oder Zeiten der ersten Woche ändern (die Stände merken sich ihre Flags).
