@@ -106538,6 +106538,384 @@
    ],
    "added_by": "k46"
   },
+  "nathan_x_bet_herrings": {
+   "who": "nathan",
+   "cat": "event",
+   "text": "On Rally day he bet one Smug Coin on Rowan's team, the Herrings, at Tomi's eleven-to-one odds; he was Tomi's only customer on them.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "hedda_x_club_charter": {
+   "who": "hedda",
+   "cat": "event",
+   "text": "When Trixie tried to found a club at breakfast before the Club Fair, Hedda took the pencil and offered to draft its charter.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "maisie_x_parkin_tin": {
+   "who": "maisie",
+   "cat": "event",
+   "text": "Her dad sent her a tin of parkin from home; she rations it, and gives Tobias exactly two pieces and no more until Friday.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "tomi_x_the_lava_marble": {
+   "who": "tomi",
+   "cat": "event",
+   "text": "One of the forty Rally marbles stayed in his breast pocket; Viktor worked it out at breakfast from the clicking, and Tomi put it on the table.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "freddie_x_swam_round": {
+   "who": "freddie",
+   "cat": "event",
+   "text": "She swam all the way round Caldera Key before breakfast, a little over three hours, and came in by the back door of the Commons kitchen for plantain.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "fiona_x_black_cards": {
+   "who": "fiona",
+   "cat": "event",
+   "text": "She wrote a stack of black-edged cards at breakfast and hid the top one under her saucer; she says they are letters, not bills.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "viktor_x_marble_case": {
+   "who": "viktor",
+   "cat": "event",
+   "text": "His breakfast case, The Case of the Thirty-Nine Marbles: forty were issued at the Square and only thirty-nine came back, and the missing one clicks.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "odalys_x_club_fair_one": {
+   "who": "odalys",
+   "cat": "event",
+   "text": "Mama tells every new student to join one thing at the Club Fair: not nothing, not everything.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "baylee_x_daisy_sleep_talk": {
+   "who": "baylee",
+   "cat": "event",
+   "text": "He talks to his cow Daisy in his sleep; in the night after Truth or Dare he told her, clearly, \"not that gate\".",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "eloise_x_breakfast_light": {
+   "who": "eloise",
+   "cat": "event",
+   "text": "She drops in on the Commons kitchen at half past seven when the wall turns the yellow she wants, and gets fed, whatever day she thinks it is.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "teobalt_x_wood_list": {
+   "who": "teobalt",
+   "cat": "event",
+   "text": "He taped a four-color list to Mama's door at six the morning before the Mixer: WOOD AT SIX, with a column for volunteers and one for people who think they are.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "rowan_x_wood_volunteer": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He put his name down for hauling wood to the Bonfire Mixer at six.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "odalys_x_chuck_napkins": {
+   "who": "odalys",
+   "cat": "event",
+   "text": "Chuck Kaboom has taught Card Design on her paper napkins for twelve years and has never paid for one; she sends first-years with a stack.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "odalys_x_good_thing_friday": {
+   "who": "odalys",
+   "cat": "event",
+   "text": "On Fridays everybody at her breakfast table says one good thing from the week, and the spoon listens.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "anni_x_midnight_count": {
+   "who": "anni",
+   "cat": "event",
+   "text": "After the Truth or Dare fire she counted two Tower first-years back through the gate at ten past midnight, and told them at lunch rather than writing it down.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "baylee_x_card_arms": {
+   "who": "baylee",
+   "cat": "opinion",
+   "text": "His favorite card is a Gigantisaur whose arms are drawn nearly right, which is why he likes it; he says everybody draws them wrong.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "baylee_x_saves_lunch": {
+   "who": "baylee",
+   "cat": "habit",
+   "text": "He wraps half his lunch in a napkin for Branden, who skips meals to play cards.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "baylee_x_theropods": {
+   "who": "baylee",
+   "cat": "event",
+   "text": "He explained at the Mess table that chicken is a theropod, with hollow bones and a wishbone, and held up a drumstick as evidence.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "baylee_x_water_at_night": {
+   "who": "baylee",
+   "cat": "fear",
+   "text": "He is uneasy about the Commons bonfire because it is built near the water; fire does not bother him, the water does.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "cas_x_quiet_here": {
+   "who": "cas",
+   "cat": "event",
+   "text": "After his announcer's roll-call answer in Lore he adds a small, quiet 'here', and he knows Rowan heard it.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "dmitri_x_nine_minute_tea": {
+   "who": "dmitri",
+   "cat": "habit",
+   "text": "His thermos tea is brewed for nine minutes and strong enough to stand a spoon in; he slides a cup to anyone he decides to look after.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "dmitri_x_porch_after_fire": {
+   "who": "dmitri",
+   "cat": "plan",
+   "text": "On the night of Fiona's Truth or Dare he told Rowan he would be on his own porch at about midnight, for anyone who needed seeing home.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "ed_x_map_colours": {
+   "who": "ed",
+   "cat": "hobby",
+   "text": "On his hand-drawn island map red marks a fence, blue a place he has been, and purple a place he was told not to go, and went; one red mark on the ridge still has no blue.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "fiona_x_ring_theory": {
+   "who": "fiona",
+   "cat": "opinion",
+   "text": "She thinks Professor Santángel turns his finalist's ring when he talks about the second currency because he lost something to it.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "freya_x_curry_verdict": {
+   "who": "freya",
+   "cat": "opinion",
+   "text": "Her verdict on the Thursday mystery curry: it is Tuesday's fish, which has been to the Orient.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "freya_x_january_bay": {
+   "who": "freya",
+   "cat": "history",
+   "text": "The cold she knows is a bay at home in January with the lamp out: four minutes, and then you are very awake.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "georgie_x_bottle_odds": {
+   "who": "georgie",
+   "cat": "opinion",
+   "text": "She worked out that a bottle spun on sand does not land evenly, so a game of Truth or Dare may look random without being a fair draw.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "hedda_x_curry_petition": {
+   "who": "hedda",
+   "cat": "event",
+   "text": "Her petition of the week asks the Mess to label the Curry of the Day; Rowan signed it as the fifth name.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "livvie_x_garland_strips": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "She cut the crepe-paper garland for the Friday bonfire herself, in eighty-one strips, and wrote down who helped and how many strips each cut.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "livvie_x_sit_upon": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "She cut fourteen numbered oilcloth sit-upons for the Bonfire Pit, thirteen for the circle and a spare, and lends them free for repeat business.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "nathan_x_no_secrets_left": {
+   "who": "nathan",
+   "cat": "trait",
+   "text": "He says he has no secrets left, because he has told each one to somebody within the hour, so he skipped Truth or Dare.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "noor_x_plank_clause": {
+   "who": "noor",
+   "cat": "plan",
+   "text": "She is drafting a clause for the mixer's winner-stays plank that caps consecutive wins; Rowan helped her pick the number.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "rafa_x_feeds_marit": {
+   "who": "rafa",
+   "cat": "habit",
+   "text": "He sits across from Marit before a performance and does not leave until she has eaten.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "rafa_x_second_plate": {
+   "who": "rafa",
+   "cat": "habit",
+   "text": "He puts a second plate in front of anyone he has seen counting coins on the way to the till, and wants it eaten, not declined.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "rana_x_inya_practice": {
+   "who": "rana",
+   "cat": "event",
+   "text": "She knows Inya has been in the Practicum rooms at six every morning for a week, and says Inya is not nervous, only early for nothing.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "rana_x_no_circles": {
+   "who": "rana",
+   "cat": "opinion",
+   "text": "She does not go to circles, 'people looking at each other in a ring on purpose', and said so when asked to Fiona's Truth or Dare.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "sammy_x_fire_line": {
+   "who": "sammy",
+   "cat": "event",
+   "text": "He rehearsed an opening line for Truth or Dare at lunch, number forty-one, and asked Rowan whether it was too much.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "teobalt_x_wood_count": {
+   "who": "teobalt",
+   "cat": "plan",
+   "text": "His list for the Friday bonfire: three cords of driftwood, one plank and forty-one logs, because Mama's rule is that everybody carries one, and a spare budgeted for Eberhart.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "tomi_x_plank_book": {
+   "who": "tomi",
+   "cat": "hobby",
+   "text": "He keeps a book on how many games in a row the plank holder wins at the mixer, on wins and never on anybody's feelings.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "victoria_x_gave_map": {
+   "who": "victoria",
+   "cat": "event",
+   "text": "She drew Pippa's route to the Tide Pools on a napkin and thanked Rowan for asking Pippa the right question.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "viktor_x_falls_measure": {
+   "who": "viktor",
+   "cat": "event",
+   "text": "He drew the waterfall three hundred meters from where Mr. Kaboom put it and says the falls are where the stream drops, past the bend.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "rowan_x_kept_fire_rule": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "At Thursday lunch he told Nathan that what is said at the fire stays at the fire.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
   "ashdown_x_hale_pause": {
    "who": "ashdown",
    "cat": "event",

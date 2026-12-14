@@ -115,7 +115,7 @@ Odalys Fuentes, 55, Köchin und Hausmutter der Commons (Bungalow 1: Küche und i
 - **Sicher** kennengelernt in: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich "Mama" Odalys Fuentes **nie wieder vor**.
 - Möglich auch in: Freetime odalys
 
-### Was Rowan über "Mama" Odalys Fuentes erfahren kann (48 Fakten)
+### Was Rowan über "Mama" Odalys Fuentes erfahren kann (51 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -144,6 +144,9 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `odalys_8` [trait] She had a son. — **offen**
 - `odalys_x_house_rules` [trait] Her Commons rules: nobody eats alone, nobody skips breakfast, quiet from ten, and if you are sad, tell somebody. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `day2_morning` (Tag 2, „Aufwachen und Pflichtfrühstück bei Mama“); *möglich*: `row_lunch` (Tag 1, „Mittagessen bei Mama Odalys“); `bf_light` (Tag 5, „Mama Odalys zündet das Feuer an“)
 - `odalys_x_kitchen` [trait] Mama Odalys lets students bake in the Commons kitchen outside her cooking hours, as long as they clean up after themselves. — *möglich*: System 96-food.js
+- `odalys_x_chuck_napkins` [event] Chuck Kaboom has taught Card Design on her paper napkins for twelve years and has never paid for one; she sends first-years with a stack. — **sicher**: `bf_5` (Tag 5, „Frühstück, Freitag (one good thing)“)
+- `odalys_x_club_fair_one` [event] Mama tells every new student to join one thing at the Club Fair: not nothing, not everything. — **sicher**: `bf_3` (Tag 3, „Frühstück, Mittwoch (Rally-Nachlese)“)
+- `odalys_x_good_thing_friday` [event] On Fridays everybody at her breakfast table says one good thing from the week, and the spoon listens. — **sicher**: `bf_5` (Tag 5, „Frühstück, Freitag (one good thing)“)
 - `odalys_x_brant_scared` [opinion] She won't say a word against Brant Kessler in her kitchen, only: 'He was a scared boy once. Mind how you go.' — *möglich*: `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“)
 - `odalys_x_loud_one` [opinion] She says Nathan is not the most trouble on the row, only the most noise. — *möglich*: `row_mama` (Tag 1, „Gespräch mit Mama Odalys am Herd“) [Option „"Who is on the row? I'd like to know whose bungalow is whose."“]
 - `odalys_x_on_chancellor` [opinion] She says the Chancellor eats like a bird and talks like a ship's captain; she framed the Chancellor's memo on portion control and hung it in the bathroom. — *möglich*: Freetime odalys [wenn nicht !!s.flags[k] › Option „"What's the Chancellor like?"“]

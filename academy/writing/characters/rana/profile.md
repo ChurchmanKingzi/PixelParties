@@ -122,11 +122,11 @@ Rana ist die Einzige ihres Jahrgangs, die zurückgestellt wurde, und trägt das 
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 9 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
 - Tag 1 18:00 · `supper_call` (spine/mandatory, 6 Zeilen) — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, …
 - Tag 3 07:10 · `bf_3` (frame/mandatory, 3 Zeilen) — Der Morgen nach der Rallye: Mama Odalys füttert fast alle Commons, die Rallye-Tafel hängt an der Schranktür, Tomi und Nathan rechnen ab, Freddie schwimmt als B…
+- Tag 3 11:15 · `lunch_3_tables` (frame/branch, 6 Zeilen) — Je nach Platz erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan und Baylee gibt es ein Gericht-Turnier und das Versprechen, alles vom Feuer zu erzählen. A…
+- Tag 4 11:15 · `lunch_4_tables` (frame/branch, 3 Zeilen) — Bei Nathan und Baylee wird die Feuerregel geprüft: Hat Rowan am Vortag „alles“ versprochen, fordert Nathan es ein. Bei der Kandidatin aus Truth or Dare (oder o…
+- Tag 5 11:15 · `lunch_5_tables` (frame/branch, 7 Zeilen) — Bei Nathan und Baylee geht es um die Hausaufgabe (eine Karte fragen, warum man sie liebt) und um Baylees Unbehagen am Wasser. Bei der Partnerin des Mixers (ode…
 - Tag 16 19:00 · `cup_practice` (side/optional, 9 Zeilen) — Nach der Anmeldung testet die ganze Klasse auf den Terraces: Rowan spielt ein echtes Testduell gegen Inya, Baylee, Noor, Sunny oder Ashton und schaut danach je…
 - Tag 21–22 09:00 · `cupwk_row` (side/optional, 4 Zeilen) — Am Sonntag nach dem Cup liegt Gebäck „FOR MISS KABOOM“ auf Inyas Stufe; Hedda und Tobias fühlen sich belogen, Nathan zählt ihre Ranked-Niederlagen. Rowan bezie…
-- Tag ? · `lunch_3` (spine/optional, 6 Zeilen)
-- Tag ? · `lunch_4` (spine/optional, 3 Zeilen)
-- Tag ? · `lunch_5` (spine/optional, 7 Zeilen)
 - Kurzauftritte (1–2 Zeilen): `pl_r3_watch`, `pl_r3_opponents`, `day2_morning`, `or_tour_stations`, `or_lunch_tables`, `or_tour_commons_talks`, `bf_4`, `bf_5`, `bf_round`, `q_inya_roomies`, `q_inya_hutch`, `inya_bday_cake`, `cup_watch`, `cup_r2`, `cup_r3`
 
 ### Kennenlernen (`met_rana`)
@@ -134,7 +134,7 @@ Rana ist die Einzige ihres Jahrgangs, die zurückgestellt wurde, und trägt das 
 - **Sicher** kennengelernt in: `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Rana Marika **nie wieder vor**.
 - Möglich auch in: `meet_rana` (Tag 1, „Rana auf der Eisentreppe“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), Freetime rana
 
-### Was Rowan über Rana Marika erfahren kann (67 Fakten)
+### Was Rowan über Rana Marika erfahren kann (69 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -172,12 +172,14 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `rana_x_announced_repeating` [event] At the placements her name was read out with 'repeating year' after it. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_rana_done › Option „Sit down on the curb, a few feet away, and s…]; Freetime eberhart [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `rana_x_cup_match_point` [event] In round three of the Freshman Cup she had Freya at match point with lethal in hand, and her hand stalled over the card in front of the whole rail. — *möglich*: `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“); `cup_watch` (Tag 19, „Cup von außen“)
 - `rana_x_hand_froze` [event] In her placement game against Inya her hand froze over a winning line on turn seven. — *möglich*: `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht pl2_rana_done]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht pl2_inya_seen]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [Option „"Standings?"“]
+- `rana_x_inya_practice` [event] She knows Inya has been in the Practicum rooms at six every morning for a week, and says Inya is not nervous, only early for nothing. — *möglich*: `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“) [über lt5_love › wenn ROUTE(s) === id]
 - `rana_x_passed_shell` [event] At the Bonfire Mixer she passed the talking shell without telling a story. — *möglich*: `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“); Freetime rana [wenn nicht !!s.flags[SEEN(id, e)] › wenn s.day === 5 && s.minutes >= 1140 && s.…]; Freetime rana [wenn nicht !!s.flags[SEEN(id, e)] › wenn !AT_FIRE(s)]
 - `rana_x_placement` [event] In the placements she lost to Inya and beat Tomi; her record turned on her first game, against Rowan. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn s.duels["placement_rana"] === "won"]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn !R1W(s)]; `pl_final` (Tag 1, „Rangkarten“) [wenn s.duels["placement_rana"] === "won"]; `pl_final` (Tag 1, „Rangkarten“) [wenn s.duels["placement_rana"] !== "won"]; +2
 - `rana_x_placement_r2` [event] She lost to Inya in her second placement game. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) !== "p1" && !!PL_GAME(s, "rana", 2) && PL_GAME(s, "rana", 2).won …]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht pl2_rana_done]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht pl2_inya_seen]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [Option „"Standings?"“]
 - `rana_x_salt_for_inya` [event] At the first supper Mama made her pass the salt to Inya, in front of everyone. — *möglich*: Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn supper_done]; Freetime rana [wenn nicht !!s.flags[SEEN(id, e)] › wenn f.every(g => g(s))]
 - `rana_x_second_cup_snap` [event] At Practice Night Nathan cheerfully called the Freshman Cup her second. She said 'Say it again', took her deck up to the empty top terrace and tested alone. — *möglich*: `cup_practice` (Tag 16, „Practice Night“)
 - `rana_x_week1_rise` [event] On the first weekly sheet she went up nine places. — *möglich*: Freetime rana [wenn nicht s.minutes >= 1200 && s.day >= 3 › wenn nicht !!s.flags[SEEN(id, e)] …]; Freetime kenji [wenn nicht !s.flags["met_" + id] › wenn nicht !!s.flags[seen]]
+- `rana_x_no_circles` [opinion] She does not go to circles, 'people looking at each other in a ring on purpose', and said so when asked to Fiona's Truth or Dare. — *möglich*: `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“) [Option „"Come anyway. Nobody has to say a word."“]; `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“) [Option „"Fair enough."“]
 - `rana_x_no_clubs` [opinion] She joined four clubs last year and none this year: clubs have biscuits, not trophies. — *möglich*: Freetime rana [wenn nicht s.minutes >= 1200 && s.day >= 3 › wenn nicht !!s.flags[SEEN(id, e)]]
 - `rana_x_no_game_before` [opinion] She will not play anybody before a placement: you take that game in with you. — *möglich*: `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) [über isle_rana › wenn nicht isle_rana_done › wenn CHAL_PRE(s) && !!s.flags["met…]
 - `rana_x_respects_georgie` [opinion] She respects Georgie Santa for saying sorry and not stopping. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht pl2_rana_done › Option „Sit down beside her and watch.“]
@@ -285,6 +287,8 @@ Dark turn: she despised Brant and still goes pale when he is taken. She understa
   - +1 `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) „Found her Locust“ [wenn nicht pl2_rana_done › wenn pl_locust_zeynep && !pl_locust_back]
   - +1 `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) „Sat and said nothing“ [Option „Go and sit across from Rana, and say nothing.“]
   - +1 `bf_3` (Tag 3, „Frühstück, Mittwoch (Rally-Nachlese)“) „Asked where she sits“ [Option „Ask Rana where she's sitting.“]
+  - +1 `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“) „Took her no as an answer“ [Option „"Fair enough."“]
+  - +1 `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“) „Asked her to the fire“ [über lt5_love › wenn !ROUTE(s) && !ASK(s) › Option „"I'm going. I'd like you to…]
   - +1 `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) „Passed the shell, like me“ [Option „Pass it on, the way Rana did.“]
   - +1 `cup_practice` (Tag 16, „Practice Night“) „Sat there and didn't mention it“ [Option „Sit at the end of the bench. Say nothing.“]
   - -1 `cup_practice` (Tag 16, „Practice Night“) „Brought up the Cup anyway“ [Option „"Don't listen to Nathan. You'll smash it this time."“]
@@ -294,8 +298,6 @@ Dark turn: she despised Brant and still goes pale when he is taken. She understa
   - -2 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „Coached me from the rail“ [wenn V(s).cup_rana === "coach"]
   - +1 `cup_watch` (Tag 19, „Cup von außen“) „Did not make it a thing“ [wenn V(s).cup_rana === "steady"]
   - -2 `cup_watch` (Tag 19, „Cup von außen“) „Coached me from the rail“ [wenn V(s).cup_rana === "coach"]
-  - +1 `lunch_3` (Tag ?) „Took her no as an answer“ [über lunch_3 › Option „The window table: [[inya|the girl with the bunny clip]],…]
-  - +1 `lunch_5` (Tag ?) „Asked her to the fire“ [über lunch_5 › Option „[[inya|Inya]] has the Bungalow 3 table by the window, wi…]
   - -1 System 50l-ladder.js „Turned down their ranked challenge“ [Option „"Not today."“]
   - +2 Freetime rana „Asked about her build“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Show me that cut again."“]
   - -1 Freetime rana „Said it was only the placements“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Don't take it so hard. It's only t…]
@@ -351,7 +353,7 @@ Dark turn: she despised Brant and still goes pale when he is taken. She understa
 - `chal_rana_no` ← `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) → nirgends gelesen
 - `deck_skipped_rana` ← `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) → nirgends gelesen
 - `fd_rev_rana` ← System 96-market.js → nirgends gelesen
-- `lt3_rana_pushed` ← `lunch_3` (Tag ?) → nirgends gelesen
+- `lt3_rana_pushed` ← `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“) → nirgends gelesen
 - `pl_nathan_rana` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) → nirgends gelesen
 - `pl_rana_build` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) → nirgends gelesen
 - `pl_rana_hands` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) → nirgends gelesen

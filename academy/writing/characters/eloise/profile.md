@@ -108,14 +108,14 @@ Eloise lebt so vollständig im Malen, dass für alles andere wenig Platz bleibt:
 - Tag 1 15:24 · `pl_r3_watch` (spine/optional, 3 Zeilen) — Zuschau- und Danach-Szenen für alle Tische der Runde 3 (viele alternative Paarungen je nach Ast).
 - Tag 1 · `meet_eloise` (character/optional, 93 Zeilen) — Unter einem offenen Fenster der Lounge kniet Eloise auf der Bank und malt den Salon als Farbstreifen; sie bittet Rowan, stillzustehen, weil das Licht durch sei…
 - Tag 4 07:10 · `bf_4` (frame/mandatory, 5 Zeilen) — Der Morgen nach Fionas Feuer: Wer dabei war, ist leise; wer nicht dabei war (Nathan, Trixie), bohrt, und alle Anwesenden antworten mit Regel eins. Mama bringt …
-- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `or_tour_rare_tower_talks`, `lunch_3`, `lunch_4`, `lunch_5`
+- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `or_tour_rare_tower_talks`, `lunch_3_tables`, `lunch_4_tables`, `lunch_5_tables`
 
 ### Kennenlernen (`met_eloise`)
 
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_eloise` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
 - Möglich auch in: `meet_eloise` (Tag 1, „Eloise malt den Salon“), `bf_4` (Tag 4, „Frühstück, Donnerstag (nach Truth or Dare)“), Freetime eloise
 
-### Was Rowan über Eloise Lafayette erfahren kann (53 Fakten)
+### Was Rowan über Eloise Lafayette erfahren kann (54 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -147,6 +147,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `eloise_x_artless_card` [event] In Lore & History she was shaken by an old card with a frame, a name and no art at all: "I can't stop thinking about the never." — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `eloise_x_beetle_red` [event] She bought a red pigment made from a beetle at the Night Market, and forgot she had. — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `eloise_x_bonfire_paintings` [event] She painted the Bonfire Mixer eleven times with her fingers, having forgotten her brushes; when Marit took her to wash, the sea went orange. — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+- `eloise_x_breakfast_light` [event] She drops in on the Commons kitchen at half past seven when the wall turns the yellow she wants, and gets fed, whatever day she thinks it is. — **sicher**: `bf_4` (Tag 4, „Frühstück, Donnerstag (nach Truth or Dare)“)
 - `eloise_x_first_card` [event] She told Chuck her first card 'wants to look back at you'; he said to make it cost three, and she is trying to find out what three costs, in color. — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `eloise_x_placement` [event] She went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `eloise_x_placement_r1` [event] She beat Mikoto in her first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]

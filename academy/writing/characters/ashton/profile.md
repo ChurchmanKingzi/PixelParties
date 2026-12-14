@@ -132,7 +132,7 @@ Ashton ist neunzehn, der zweite Sohn einer Lösungsmittel-Dynastie, und er führ
 - Tag 19 11:50 · `cup_r2` (main/optional, 3 Zeilen) — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Ta…
 - Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
 - Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
-- Kurzauftritte (1–2 Zeilen): `meet_jessica`, `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `or_tour_rare_tower_talks`, `rl_tips`, `bf_crowd`, `bf_round`, `lunch_4`
+- Kurzauftritte (1–2 Zeilen): `meet_jessica`, `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `or_tour_rare_tower_talks`, `rl_tips`, `lunch_4_tables`, `bf_crowd`, `bf_round`
 
 ### Kennenlernen (`met_ashton`)
 

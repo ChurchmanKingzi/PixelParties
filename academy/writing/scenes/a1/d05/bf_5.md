@@ -60,9 +60,9 @@ Fröhlich und ein wenig feierlich: Ende der Woche, Mama ist stolz. Das Date wird
   - „"Nathan's dancing first."“ → +bf5_mixer_nathan; Affection baylee +1 (Quiet fellow feeling)
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Rowan erfährt odalys_x_chuck_napkins
-- Rowan erfährt odalys_x_good_thing_friday
-- Rowan und 17 Anwesende bezeugen odalys_x_good_thing_friday
+- Rowan erfährt odalys_x_chuck_napkins („Chuck Kaboom has taught Card Design on her paper napkins for twelve years and has never p…“)
+- Rowan erfährt odalys_x_good_thing_friday („On Fridays everybody at her breakfast table says one good thing from the week, and the sp…“)
+- Rowan und 17 Anwesende bezeugen odalys_x_good_thing_friday („On Fridays everybody at her breakfast table says one good thing from …“)
 
 **Figuren (Anzahl Redezeilen):** odalys (10), nathan (6), hedda (5), inya (4), baylee (3), trixie (3), ed (2), leona (2), maisie (2), viktor (2), dmitri (1), fiona (1), freya (1), livvie (1), rana (1), sammy (1), tobias (1)
 

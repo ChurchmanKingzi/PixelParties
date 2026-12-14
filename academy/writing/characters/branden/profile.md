@@ -100,12 +100,12 @@ Branden ist zehn und drei Viertel, zweimal nationaler Champion der Zehn-und-jün
 - Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
 - Tag 3 07:00 · `tod_invite` (side/branch, 9 Zeilen) — Fiona verteilt unter dem schwarzen Schirm schwarz geränderte Einladungen auf der Bungalow-Reihe und bringt Rowan seine an die Stufen von Bungalow 7, wo Baylee …
 - Tag 3 21:45 · `tod_night` (side/mandatory, 4 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
+- Tag 4 11:15 · `lunch_4_tables` (frame/branch, 4 Zeilen) — Bei Nathan und Baylee wird die Feuerregel geprüft: Hat Rowan am Vortag „alles“ versprochen, fordert Nathan es ein. Bei der Kandidatin aus Truth or Dare (oder o…
 - Tag 8–60 14:00 · `q_branden_start` (side/skippable, 57 Zeilen) — Nachmittags an seinem Duelltisch in der Student Lounge sitzt Branden über einem Brief vom Verband, eine Zeile so oft nachgezogen, dass das Papier glänzt: CATEG…
 - Tag 9–74 14:00 · `q_branden_game2` (side/skippable, 29 Zeilen) — Frühestens am Tag nach Partie 1, an seinem Tisch: Partie 2, bis Zug sieben. Danach beugt sich Branden über den Tisch: Training sind nicht nur Partien. Die Groß…
 - Tag 10–90 16:15 · `q_branden_plan` (side/skippable, 43 Zeilen) — Am Streichtag sitzt Branden auf der Bank unter der Laterne vor der Rare Hall und kippt einen Socken aus: vier Küchenwecker (Henne eine Stunde, Tomate 45, Raket…
 - Tag 11–104 14:00 · `q_branden_game3` (side/skippable, 30 Zeilen) — Partie 3, bis Zug sechs. Branden passt auf: Zum ersten Mal sieht er die schnelle Niederlage kommen, Züge bevor sie da ist („Before, it just CAME.“), oder er hä…
 - Tag 12–128 17:15 · `q_branden_fire` (side/skippable, 11 Zeilen) — Am Freitagsfeuer der Commons röstet Branden Rowan einen Marshmallow (schwarz bis innen). Zwei Zweitsemester setzen sich dazu und fragen mit einem Nicken, wer d…
-- Tag ? · `lunch_4` (spine/optional, 4 Zeilen)
 - Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `or_hall`, `or_tour_stations`, `or_tour_rare_tower_talks`
 
 ### Kennenlernen (`met_branden`)
@@ -217,6 +217,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - -1 `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) „Offered to go easy on him“ [wenn nicht isle_branden_done › Option „"I'll play you for practice, if you like…]
   - +2 `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) „Played him first“ [über isle_branden › wenn nicht isle_branden_done › wenn CHAL_PRE(s) && !!s.flag…]
   - +2 `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) „Played him first“ [über isle_branden › wenn nicht isle_branden_done › wenn CHAL_PRE(s) && !!s.flag…]
+  - +1 `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) „Carried the rematch note“ [Option „"I'll tell Baylee."“]
   - +1 `q_branden_start` (Tag 8–60, „Under Sixteen I – Der Brief (bis Zug acht)“) „Asked what I needed“ [Option „"What do you need?"“]
   - -1 `q_branden_start` (Tag 8–60, „Under Sixteen I – Der Brief (bis Zug acht)“) „Told me I'd be fine“ [Option „"You'll be fine. You're a champion."“]
   - +1 `q_branden_start` (Tag 8–60, „Under Sixteen I – Der Brief (bis Zug acht)“) „Told me I'd stopped him“ [wenn R_(n)(s) === r › Option „"No. You stopped me."“]
@@ -245,7 +246,6 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +1 `q_branden_game3` (Tag 11–104, „Under Sixteen IV – Sechs, und er sieht es kommen“) „Said yes to the fire“ [Option „"I'll be there."“]
   - +3 `q_branden_fire` (Tag 12–128, „Under Sixteen V – Marshmallows, zuerst angesehen“) „Called me his training partner, at the fire“ [Option „"This is Branden. My training partner."“]
   - +2 `q_branden_fire` (Tag 12–128, „Under Sixteen V – Marshmallows, zuerst angesehen“) „Told them I'm a champion, so I didn't have to“ [Option „"National champion. Ten and under. Two years running."“]
-  - +1 `lunch_4` (Tag ?) „Carried the rematch note“ [über lunch_4 › Option „The far end, the Tower end, where the napkins are linen.…]
   - +1 Freetime branden „Timed the pebble“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „Time the n…]
   - +1 Freetime branden „Asked to see the play“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Burned he…]
   - -1 Freetime branden „Said it was luck“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Turn six?…]
@@ -307,7 +307,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `chal_branden_no` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) → nirgends gelesen
 - `deck_skipped_branden` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) → `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“)
 - `flag_branden_game` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) → `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“)
-- `lt4_branden_message` ← `lunch_4` (Tag ?) → `lunch_5` (Tag ?)
+- `lt4_branden_message` ← `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) → `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“)
 - `pl2_branden` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) → Logik in 47-placement-afternoon.js
 - `pl_branden_after` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) → `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“)
 - `pl_enc_branden` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) → `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)

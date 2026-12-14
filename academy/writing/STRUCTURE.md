@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 453 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 1 · frame/mandatory 15 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 71 · side/skippable 49 · spine/branch 20 · spine/mandatory 26 · spine/optional 70 · spine/skippable 33
+Karten: 456 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 71 · side/skippable 49 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -317,6 +317,8 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 09:00 [Namensaufruf bei Professor Ashdown](scenes/a1/d03/umb_rollcall.md) `main` `skippable` — Erste Lore-Stunde: Professor Ashdown ruft die Namen auf Papier auf. Bei „Hale“ stockt ihr Bleistift einen Atemzug lang, „Hale, V.“, und aus der hintersten Ecke antwortet Viktor „Present“, ohne dass sie aufsieht. Rowan beobachtet sie, beobachtet Viktor oder schreibt mit; danach ein guter Vortrag über tote Könige, Flavor text als Beweismittel und eine Folie vom Ruinenfeld. Wer zu spät kommt, sitzt allein mit Viktor in der letzten Reihe.
 **Mittag**
 
+- 11:00 [Mittagessen in der Mess (Mittwoch)](scenes/a1/d03/lunch_3.md) `frame` `mandatory` — Das Mittagessen an Tag 3 spielt in der Mess („The Mess“, Ort `cafeteria`) zwischen Lore & History und Table Practicum. Rowan sieht die Tafel (Fish Pie, Lentil Stew, Chef's Gamble), denkt an Ashdowns Namensaufruf zurück und stellt fest, dass überall Fionas schwarz umrandete Einladung zum Bonfire Pit kursiert. Dann wählt er einen von vier Plätzen; die Tischszenen stehen auf der Karte `lunch_3_tables`.
+- 11:15 [Die vier Mittagstische am Mittwoch](scenes/a1/d03/lunch_3_tables.md) `frame` `branch` — Je nach Platz erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan und Baylee gibt es ein Gericht-Turnier und das Versprechen, alles vom Feuer zu erzählen. Am Fenstertisch von Bungalow 3 schneidet Livvie Sitzmatten für die Bonfire Pit zu und Rana lehnt Kreise ab. Bei Sammy, Tobias und Dmitri geht es um Sammys Eröffnungssatz, den Mantel und Dmitris Tee. Am Rare-Hall-Tisch füttert Rafa, Cas sagt seinen Namensaufruf nach, und Mikoto schreibt zwei Listen.
 - 12:30 [Table Practicum, erste Stunde (Coach Delgado)](scenes/a1/d03/cp150_d3.md) `spine` `mandatory` — Erste Table-Practicum-Stunde in den Trial Domes. Coach Delgado setzt alle an die Tische („Sit.“), sagt, was die Stunde ist, und lässt paaren. Die Fähren-Partie bestimmt, wer wen holt (Gideon fordert Rowan, Inya bleibt sitzen, Inya kann einen Weißen Kragen nicht ertragen …). Drei Mock-Züge, dann prüft Delgado Rowans zitternde Hände (Wahl). STUB: die echte Stunde ersetzt sie unter derselben Id.
 **Nachmittag**
 
@@ -370,11 +372,19 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 08:55 [Nathan holt ab (Tag 4)](scenes/a1/d04/pick_4.md) `frame` `mandatory` — Nathan findet Rowan und geht ausnahmsweise nicht, sondern marschiert still vor Angst vor dem Aufruf nach Rang. Baylee hat zum ersten Mal ein Notizbuch dabei.
 - 09:00 [Tempo & Resource, erste Stunde (Santángel)](scenes/a1/d04/cp101_d4.md) `spine` `mandatory` — Lecture Hall: Santángel schreibt „LEDGER“ an die Tafel, erklärt die drei Währungen (Aktionen, Gold, Karten) und ruft nach Ladder-Rang auf, vom untersten an. Rowan wird gefragt, was ein Zug kostet (Wahl). STUB.
+**Mittag**
+
+- 11:00 [Mittagessen in der Mess (Donnerstag)](scenes/a1/d04/lunch_4.md) `frame` `mandatory` — Das Mittagessen an Tag 4 spielt in der Mess zwischen Tempo & Resource (Santángel, Hauptbuch zu jeder Partie) und Rules & Judging. Die Tafel verspricht Curry („ask at your peril“). Wer am Feuer war (`tod_attended`), hat noch Sand im Schuh; wer nicht, spürt, dass alle anderen irgendwo waren. Rowan wählt einen von vier Plätzen. Hat er eine Kandidatin aus Truth or Dare und wurde noch nicht gefragt, kann sein zweiter Platz bei ihr stehen; dort spielt am Ende `mixer_ask`.
 ### Tag 4–7 (frei im Zeitraum)
 
 **Bewegung I „Closed“**
 
 - 11:00 [Ed wartet am Zaun](scenes/a1/d04/umb_fence_ed.md) `main` `optional` — Hat Rowan mit Ed die „buddy“-Abmachung (`talk_ed_buddy`), steht Ed an Tag 4, 5 und 7 mittags selbst am Umbra-Zaun, die Nase im Draht. Ansprechen spielt `umb_fence` in der Fassung mit Ed.
+### Tag 4
+
+**Mittag**
+
+- 11:15 [Die Mittagstische am Donnerstag](scenes/a1/d04/lunch_4_tables.md) `frame` `branch` — Bei Nathan und Baylee wird die Feuerregel geprüft: Hat Rowan am Vortag „alles“ versprochen, fordert Nathan es ein. Bei der Kandidatin aus Truth or Dare (oder ohne Frage bei Bungalow 4) geht es um Santángels Hauptbuch; am Ende steht die Mixer-Frage. Bei Freya, Hedda und Trixie ist es Heddas Curry-Petition. Am Tower-Ende zählt Anni zwei Spätheimkehrer, und Georgie fragt nach der Flasche.
 ### Tag 4–5 (frei im Zeitraum)
 
 **Tagsüber**
@@ -446,6 +456,8 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Mittag**
 
+- 11:00 [Mittagessen in der Mess (Freitag)](scenes/a1/d05/lunch_5.md) `frame` `mandatory` — Das Mittagessen an Tag 5 spielt in der Mess zwischen Card Design Basics (Mr. Kaboom, Hausaufgabe: „ask the card why“) und Table Practicum. Die Mess hat Papierwimpel; heute Abend ist das Commons-Bonfire. Rowan wählt einen von vier Plätzen, und wer eine Mixer-Partnerin hat, kann bei ihr sitzen.
+- 11:15 [Die Mittagstische am Freitag](scenes/a1/d05/lunch_5_tables.md) `frame` `branch` — Bei Nathan und Baylee geht es um die Hausaufgabe (eine Karte fragen, warum man sie liebt) und um Baylees Unbehagen am Wasser. Bei der Partnerin des Mixers (oder ohne Route bei der Girlande von Bungalow 3) bekommt Rowan eine kleine Vorschau auf das Date. Bei Tomi, Ed und Viktor geht es um die Planke. Der Ausschuss aus Rare und Tower bastelt an den Regeln des Abends.
 - 12:30 [Table Practicum, zweite Stunde (die stille Minute)](scenes/a1/d05/cp150_d5.md) `spine` `mandatory` — Trial Domes: Delgado lässt eine stille Minute halten; Rowan wählt, wohin er sieht (Delgado, Nathan, den eigenen Puls). Danach Mischen, Abheben, Karten ansagen. Delgado: „The hands were better.“ STUB.
 **Nachmittag**
 
@@ -1228,9 +1240,3 @@ _Stimmung:_ The door opens. The school keeps smiling while a handful of people p
 **Nacht**
 
 - [Das Nachtstück (Schlaf, Traum, halbes Aufwachen)](scenes/rahmen/night_rest.md) `frame` `mandatory` — Auf schwarzem Schirm: der Schlaf (je nach Nacht Nathans Schnarchen, die Brandung oder eine Tür), ein Traumsplitter (je Morgen anders, ab Tag 3 festgelegt, sonst drei Ersatzträume), ein halbes Aufwachen gegen vier. Löst die drei „You sleep“-Zeilen der Szene `sleep` ab.
-
-## Ohne Tag
-
-- [TODO](scenes/ohne-tag/lunch_3.md) `spine` `optional` — _(Kurzfassung fehlt)_
-- [TODO](scenes/ohne-tag/lunch_4.md) `spine` `optional` — _(Kurzfassung fehlt)_
-- [TODO](scenes/ohne-tag/lunch_5.md) `spine` `optional` — _(Kurzfassung fehlt)_

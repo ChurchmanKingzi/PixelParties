@@ -202,7 +202,7 @@ scene("lt4_nathan", { steps: [
     { text: "\"What's said at the fire stays at the fire.\"", steps: [ME(`"What's said at the fire stays at the fire."`),
       WHEN((s) => F(s, "lt3_nathan_promise"), T("nathan", `Both arms drop. "But I — you — " He stops. For once he has stopped himself. "That's a rule. They had a RULE." A long breath. "Okay. Okay. That's a better promise. I'll swap. I'll take the better one."`)),
       WHEN((s) => !F(s, "lt3_nathan_promise"), T("nathan", `"A RULE. They had a rule." He sits down on the bench, hard. "Okay. That's — okay. That's a good one. I'd have broken it by now."`)),
-      T("baylee", `"Fire's fire."`), LEARN("rowan_x_kept_fire_rule"), TELL("nathan", "rowan_x_kept_fire_rule"), AFF("baylee", 1, "Kept the rule"), AFF("nathan", 1, "Kept the rule, kindly")] },
+      T("baylee", `"Fire's fire."`), TELL("nathan", "rowan_x_kept_fire_rule"), AFF("baylee", 1, "Kept the rule"), AFF("nathan", 1, "Kept the rule, kindly")] },
     { text: "Tell him the loud, public parts: the bottle, the sea, the pole.", steps: [N("You give him the pole, the black water, Ashton and the cartoons, the bottle's name. You leave the quiet parts out. Nathan listens with his entire face and, at the end, gives a long shuddering sigh."),
       T("nathan", `"I'd give a kidney to have been there." Then, quietly, because he's Nathan and cannot help it: "That's not all of it, is it? You left bits out."`), ME(`"Some."`), T("nathan", `"Good. That's — yeah. Good."`), AFF("nathan", 1, "Told the funny parts and kept the rest")] },
     { text: "Tell him everything. Including Fiona's secret.", steps: [N("You tell him all of it, in order, the way you promised. Every name. Every dare. Fiona's candle."),

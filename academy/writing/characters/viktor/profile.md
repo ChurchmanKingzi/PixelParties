@@ -114,14 +114,14 @@ Viktor Hale, 21, ist der Mann mit dem Kompass. Er kam spät und unter eigenem Na
 - Tag 23 18:45 · `umb_storm` (main/skippable, 13 Zeilen) — Der angekündigte Squall fegt über die Commons; Mamas Küche wird zum Rettungsboot. Rowan sucht den Hammer für Baylee, schöpft mit Inya oder kommentiert mit Nath…
 - Tag 24 22:00 · `umb_star_fig` (main/optional, 14 Zeilen) — Mittwochnacht öffnet der Astronomieklub die Kuppel. Pippa belichtet eine Platte vierzig Minuten über dem Nordkamm, Georgie zählt Sterne, Noor korrigiert, Dmitr…
 - Tag 25 22:30 · `umb_door` (main/skippable, 16 Zeilen) — Höhepunkt des Arcs. Donnerstagnacht gehen Viktor und Rowan mit Taschenlampe und Brechstange durch Zaun und Spülküche ins Haus und hinauf. Unter Tür 9 liegt ein…
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_watch`, `or_tour_commons_talks`, `bf_3`, `umb_rollcall`, `bf_5`, `umb_mulligan_again`, `umb_lore10_bell`, `ed_exped1`, `umb_journal_nudge`, `umb_boat`, `umb_ed_two_ask`, `umb_ed_two`, `umb_ashdown_after`, `umb_sc_leave`, `umb_ghost_watch`, `umb_viktor_sunday`, `umb_last_evening`, `lunch_5`
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_watch`, `or_tour_commons_talks`, `bf_3`, `umb_rollcall`, `bf_5`, `lunch_5_tables`, `umb_mulligan_again`, `umb_lore10_bell`, `ed_exped1`, `umb_journal_nudge`, `umb_boat`, `umb_ed_two_ask`, `umb_ed_two`, `umb_ashdown_after`, `umb_sc_leave`, `umb_ghost_watch`, `umb_viktor_sunday`, `umb_last_evening`
 
 ### Kennenlernen (`met_viktor`)
 
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Viktor Hale **nie wieder vor**.
 - Möglich auch in: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“), `umb_rope` (Tag 7–8, „Wer hält ein Seil?“), `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“), `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“), Freetime viktor
 
-### Was Rowan über Viktor Hale erfahren kann (89 Fakten)
+### Was Rowan über Viktor Hale erfahren kann (91 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -174,7 +174,9 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `viktor_x_knows_better` [trait] He won't tell anyone their map is wrong: he likes knowing something they don't. — *möglich*: Freetime viktor [wenn nicht !!s.flags[k] › Option „"Will you tell them their map's wrong?"“]
 - `viktor_x_asked_ridge_path` [event] On the tour he asked where the ridge path goes; past the observatory it is keep-off. — **sicher**: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
 - `viktor_x_counted_initials` [event] On Gull Rock he counted the initials by the bunk without touching them and stopped at A.H.: "Two days' wait. Nine of them. He signed first." — *möglich*: `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“) [über umb_boat › wenn !!(s.flags || {})[k] › wenn f.some(g => g(s)) › Option „As…]
+- `viktor_x_falls_measure` [event] He drew the waterfall three hundred meters from where Mr. Kaboom put it and says the falls are where the stream drops, past the bend. — *möglich*: `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“) [Option „Ask Viktor about the drawing.“]
 - `viktor_x_imogen_line` [event] The last line of his father's journal names 'Imogen', Professor Ashdown's first name: 'Imogen will keep the time and hold the line.' He knows she was his father's graduate student. — *möglich*: `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) [Option „"Imogen. That's Professor Ashdown's first name."“ › wenn { if ((s.flags…]
+- `viktor_x_marble_case` [event] His breakfast case, The Case of the Thirty-Nine Marbles: forty were issued at the Square and only thirty-nine came back, and the missing one clicks. — **sicher**: `bf_3` (Tag 3, „Frühstück, Mittwoch (Rally-Nachlese)“)
 - `viktor_x_not_him` [event] On the observatory catwalk, when a lamp came on in Umbra House, he gripped the rail and said: "That's not me. I'm here." — *möglich*: `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [über umb_star_fig › wenn nicht !!(s.flags || {})[k] › wenn !!viktor_trust && !v…]
 - `viktor_x_notch` [event] He found a notch in the island's outline that the printed map does not show; by ten it had proved to be a valley. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor › Option „Look where the third line points. "What is that…]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn met_viktor › wenn viktor_notch&&!viktor_notch_done&&s.minutes>=600]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done › wenn met_viktor&&viktor_notch_done]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done › wenn met_viktor&&viktor_notch&&!viktor_notch_done]
 - `viktor_x_placement` [event] He won at most one of his three placement games. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime viktor [wenn nicht !!s.flags[k]]
@@ -273,6 +275,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Told me privately, not at the table“ [wenn nicht V(s, "umb_inq_day") === s.day › Option „Keep the Umbra House thing f…]
   - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Brought a real one“ [wenn nicht V(s, "umb_inq_day") === s.day › Option „Bring another case.“ › Optio…]
   - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Brought a real one“ [wenn nicht V(s, "umb_inq_day") === s.day › Option „Bring another case.“ › Optio…]
+  - +1 `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“) „Asked about the drawing“ [Option „Ask Viktor about the drawing.“]
   - -1 `umb_mulligan` (Tag 6–20, „Viktor in der Mulligan“) „Asked Josie about my father“ [Option „Look at the jacket behind the bottles.“ › Option „"Did you know Profess…]
   - -2 `umb_mulligan` (Tag 6–20, „Viktor in der Mulligan“) „Asked Josie about my father“ [Option „Look at the jacket behind the bottles.“ › Option „"Did you know Profess…]
   - +1 `umb_mulligan` (Tag 6–20, „Viktor in der Mulligan“) „Sat with me without talking much“ [Option „Take your drink down the bar and sit by Viktor.“ › wenn !!(s.flags || {…]
@@ -317,7 +320,6 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +2 `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“) „Said nothing when it mattered“ [wenn !!(s.flags || {})[k] › Option „Pass him the coffee. Say nothing.“]
   - +1 `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“) „A second night out with him“ [wenn !(s.flags || {})[k]]
   - +1 `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“) „Left him alone with the name“ [wenn nicht !!(s.flags || {})[k] › Option „Leave Viktor to it.“ › wenn s.minutes…]
-  - +1 `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) „Kept Ed off the fence“ [Option „"Probably Mr. Grieve. He looks after the place."“ › wenn !!(s.flags || …]
   - … und 56 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
@@ -371,7 +373,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `umb_covered_viktor` ← `umb_lore10_bell` (Tag 10, „Lore, zweite Woche: Rowan deckt Viktor“) → `umb_invite` (Tag 10–26, „Thursday. Dusk. The falls.“), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js
 - `umb_islet_viktor` ← `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“) → nirgends gelesen
 - `umb_named_viktor_ashdown` ← `umb_ashdown_after` (Tag 17–19, „Was in Konservierung liegt“) → nirgends gelesen
-- `umb_rc_viktor` ← `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“) → `lunch_3` (Tag ?)
+- `umb_rc_viktor` ← `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“) → `lunch_3` (Tag 3, „Mittagessen in der Mess (Mittwoch)“)
 - `umb_spoke_for_viktor` ← `umb_door` (Tag 25, „Die Tür von Zimmer 9“) → nirgends gelesen
 - `umb_star_eye_viktor` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) → nirgends gelesen
 - `umb_storm_viktor` ← `umb_storm` (Tag 23, „Die Bö und das nasse Tagebuch“) → nirgends gelesen

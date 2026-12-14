@@ -123,6 +123,7 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 - Tag 3 07:10 · `bf_3` (frame/mandatory, 6 Zeilen) — Der Morgen nach der Rallye: Mama Odalys füttert fast alle Commons, die Rallye-Tafel hängt an der Schranktür, Tomi und Nathan rechnen ab, Freddie schwimmt als B…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 29 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Tag 4 07:10 · `bf_4` (frame/mandatory, 5 Zeilen) — Der Morgen nach Fionas Feuer: Wer dabei war, ist leise; wer nicht dabei war (Nathan, Trixie), bohrt, und alle Anwesenden antworten mit Regel eins. Mama bringt …
+- Tag 4 11:15 · `lunch_4_tables` (frame/branch, 6 Zeilen) — Bei Nathan und Baylee wird die Feuerregel geprüft: Hat Rowan am Vortag „alles“ versprochen, fordert Nathan es ein. Bei der Kandidatin aus Truth or Dare (oder o…
 - Tag 5 07:10 · `bf_5` (frame/mandatory, 5 Zeilen) — Freitag, Ende der ersten Woche: Mama lässt jeden „one good thing“ sagen, verteilt Papierservietten für Chucks Kurs und kündigt Holz um sechs und Feuer um Viert…
 - Tag 7–26 18:00 · `freya_public` (side/optional, 3 Zeilen) — Beim Commons-Abendessen an Mamas langem Tisch sitzt Freya Rowan gegenüber und lobt vor allen seine Handgelenke. Rowan spielt mit, lenkt auf Mamas Eintopf ab od…
 - Tag 8–78 08:00 · `q_mikoto_asks` (side/optional, 3 Zeilen) — Solange Stufe 1 läuft, kann Rowan dreizehn Leute fragen, jeweils als Gesprächsoption bei der Figur („Two questions, for Mikoto“): welche Karte sie lieben und w…
@@ -136,7 +137,6 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 - Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
 - Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
 - Tag 21–22 09:00 · `cupwk_row` (side/optional, 5 Zeilen) — Am Sonntag nach dem Cup liegt Gebäck „FOR MISS KABOOM“ auf Inyas Stufe; Hedda und Tobias fühlen sich belogen, Nathan zählt ihre Ranked-Niederlagen. Rowan bezie…
-- Tag ? · `lunch_4` (spine/optional, 6 Zeilen)
 - Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `ferry_docks`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_commons_talks`, `rl_teammates`, `bf_wood`, `bf_crowd`, `bf_song`, `bf_shell`, `bf_round`, `freya_night`, `freya_open`, `trixie_cake`, `ff_swim`, `lilia_recruit`
 
 ### Kennenlernen (`met_hedda`)
@@ -144,7 +144,7 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Hedda Njord **nie wieder vor**.
 - Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `placement_r3` (Tag 1, „Placement Runde 3“), `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“), `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), Freetime hedda
 
-### Was Rowan über Hedda Njord erfahren kann (62 Fakten)
+### Was Rowan über Hedda Njord erfahren kann (64 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -177,7 +177,9 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `hedda_x_megaphone_size` [trait] She is tiny, and uses the megaphone to be 'the right size' in a crowd. — *möglich*: `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn nicht chat_hedda_done && chat_freya_done && chat_trixie_done && !["hedda",…]
 - `hedda_x_never_lies` [trait] She has never once told a lie to anybody's face. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Hedda.“ › wenn !tod_asked_hedda && !tod_dared_hedda › wenn nicht…]
 - `hedda_x_clean_grill` [event] She fought for one clean grill, never touched by meat, at the Bonfire Mixer, and guarded it herself. — *möglich*: `bf_wood` (Tag 5, „Holz für das Feuer“); Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 && s.minutes >= 1080…]; Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn s.day === 5 && s.minutes >= 1080]; Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › Option „"One clean grill?"“]; Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn s.day === 5 && s.minutes >= 1140 && s.…]
+- `hedda_x_club_charter` [event] When Trixie tried to found a club at breakfast before the Club Fair, Hedda took the pencil and offered to draft its charter. — **sicher**: `bf_3` (Tag 3, „Frühstück, Mittwoch (Rally-Nachlese)“)
 - `hedda_x_counts_cups` [event] At Freya's First Friday she counted the cups and every swimmer out and back, twice, and went to bed at half past ten for the gulls. — *möglich*: `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) [wenn nicht !!ff_pit_seen_hedda]; `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_hedda]
+- `hedda_x_curry_petition` [event] Her petition of the week asks the Mess to label the Curry of the Day; Rowan signed it as the fifth name. — *möglich*: `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) [Option „Sign the petition.“]
 - `hedda_x_fair_stall` [event] Her unapproved stall at the Club Fair was moved twice by the council; she moved it back once and called it a dialogue. — *möglich*: Freetime freya [wenn nicht !!s.flags[SEEN(id, e)]]; Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)]]; Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)]]
 - `hedda_x_petition_nathan` [event] On placement day she started a petition against shouting in the domes, aimed at Nathan Whisper. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl_enc_nathan]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_hedda_seen]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `hedda_x_placement` [event] She won at most one of her three placement games. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn Y3(s) === "hedda"]; Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn !WON(id)(s) && !LOST(id)(s)]
@@ -315,6 +317,7 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
   - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Let me stop there“ [Option „Toward Hedda.“ › wenn !tod_asked_hedda && !tod_dared_hedda › wenn nicht…]
   - -2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Pushed about home“ [Option „Toward Hedda.“ › wenn !tod_asked_hedda && !tod_dared_hedda › wenn nicht…]
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Let me shout something nice“ [Option „Toward Hedda.“ › wenn !tod_asked_hedda && !tod_dared_hedda › wenn $tod_…]
+  - +1 `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) „Signed on the first ask“ [Option „Sign the petition.“]
   - -1 `bf_song` (Tag 5, „Singen am Feuer“) „Egged Freya on“ [Option „Shout for an encore until Freya does a second song.“]
   - -1 `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) „Lied to the shell“ [Option „Tell them a tall story, and swear it's true.“]
   - +1 `q_ashton_hedda` (Tag 8–63, „A Yellow Rose – Hedda über Rosen“) „Asked me about plants“
@@ -335,7 +338,6 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cupwk_row` (Tag 21–22, „Die Reihe am Sonntag“) „Gave me a distinction I couldn't argue with“ [Option „"She never lied. She just didn't put it on her jacket."“]
-  - +1 `lunch_4` (Tag ?) „Signed on the first ask“ [über lunch_4 › Option „The Bungalow 2 table by the pillar: [[freya|the tall gir…]
   - +1 Freetime hedda „Signed the round-three petition“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Sign it.“]
   - +1 Freetime hedda „Argued back properly“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What's wrong with round three?"“ ›…]
   - -1 Freetime hedda „Said it's just how things are“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"It's just how the board works, isn…]

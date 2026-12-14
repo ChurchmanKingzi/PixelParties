@@ -62,15 +62,15 @@ Leicht, laut, Mama am Takt; jeder am Tisch bekommt eine kleine Pointe, aber nich
   - „"Maybe nothing, yet."“ → +bf3_club_none
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Rowan und 16 Anwesende bezeugen nathan_x_bet_herrings
+- Rowan und 16 Anwesende bezeugen nathan_x_bet_herrings („On Rally day he bet one Smug Coin on Rowan's team, the Herrings, at T…“)
 - lernt freddie kennen (Freddie Camara) — wenn !s.flags["met_" + id]
-- Rowan erfährt freddie_x_swam_round
-- Rowan und 16 Anwesende bezeugen hedda_x_club_charter
-- Rowan und 16 Anwesende bezeugen maisie_x_parkin_tin
-- Rowan erfährt viktor_x_marble_case
-- Rowan und 16 Anwesende bezeugen tomi_x_the_lava_marble
-- Rowan erfährt fiona_x_black_cards
-- Rowan erfährt odalys_x_club_fair_one
+- Rowan erfährt freddie_x_swam_round („She swam all the way round Caldera Key before breakfast, a little over three hours, and c…“)
+- Rowan und 16 Anwesende bezeugen hedda_x_club_charter („When Trixie tried to found a club at breakfast before the Club Fair, …“)
+- Rowan und 16 Anwesende bezeugen maisie_x_parkin_tin („Her dad sent her a tin of parkin from home; she rations it, and gives…“)
+- Rowan erfährt viktor_x_marble_case („His breakfast case, The Case of the Thirty-Nine Marbles: forty were issued at the Square …“)
+- Rowan und 16 Anwesende bezeugen tomi_x_the_lava_marble („One of the forty Rally marbles stayed in his breast pocket; Viktor wo…“)
+- Rowan erfährt fiona_x_black_cards („She wrote a stack of black-edged cards at breakfast and hid the top one under her saucer;…“)
+- Rowan erfährt odalys_x_club_fair_one („Mama tells every new student to join one thing at the Club Fair: not nothing, not everyth…“)
 
 **Figuren (Anzahl Redezeilen):** odalys (11), nathan (8), freddie (6), hedda (6), tomi (4), leona (3), rana (3), trixie (3), fiona (2), inya (2), maisie (2), sammy (2), tobias (2), viktor (2), ed (1), livvie (1)
 

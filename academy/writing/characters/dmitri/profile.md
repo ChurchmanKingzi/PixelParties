@@ -113,9 +113,9 @@ Dmitri ist der Junge unter der gestreiften Decke, der tagsüber nur halb anwesen
 - Tag 1 15:13 · `placement_r3` (spine/mandatory, 3 Zeilen) — Die letzte Runde: elf Schritte von der Tür zum Stuhl. Rowans Gegnerin oder Gegner kommt aus der Commons-Reihe oder deren Umfeld (Nathan, Baylee, Leona, Dmitri,…
 - Tag 2 07:00 · `day2_morning` (spine/mandatory, 3 Zeilen) — Rowan wacht im Bungalow neben Nathan und Baylee auf; Nathan bittet ihn, auf der Ladder-Tafel nach seiner Zeile zu sehen, weil er es selbst nicht kann. Mamas Gl…
 - Tag 2 11:00 · `or_tour_stations` (spine/mandatory, 3 Zeilen) — Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, der jeden Namen aufruft („Seventeen of eighteen“, Hale fehlt). Die Quad-Runde en…
+- Tag 3 11:15 · `lunch_3_tables` (frame/branch, 6 Zeilen) — Je nach Platz erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan und Baylee gibt es ein Gericht-Turnier und das Versprechen, alles vom Feuer zu erzählen. A…
 - Tag 6–26 22:30 · `umb_dmitri` (main/optional, 4 Zeilen) — Nachts ist auf der Reihe nur die Veranda von Bungalow 6 hell: Dmitri sitzt unter einer Decke mit Thermoskanne und Notizbuch und hebt eine zweite Tasse ein Stüc…
 - Tag 24 22:00 · `umb_star_fig` (main/optional, 3 Zeilen) — Mittwochnacht öffnet der Astronomieklub die Kuppel. Pippa belichtet eine Platte vierzig Minuten über dem Nordkamm, Georgie zählt Sterne, Noor korrigiert, Dmitr…
-- Tag ? · `lunch_3` (spine/optional, 6 Zeilen)
 - Kurzauftritte (1–2 Zeilen): `meet_sammy`, `ferry_arrival`, `pl_r2_watch`, `pl_r3_opponents`, `supper_call`, `or_tour_commons_talks`, `tod_night`, `bf_4`, `bf_5`, `bf_dance`, `bf_embers`, `umb_star_tip`
 
 ### Kennenlernen (`met_dmitri`)
@@ -123,7 +123,7 @@ Dmitri ist der Junge unter der gestreiften Decke, der tagsüber nur halb anwesen
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Dmitri Volkov **nie wieder vor**.
 - Möglich auch in: `placement_r3` (Tag 1, „Placement Runde 3“), `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“), `row_b6` (Tag 1, „Die Veranda von Bungalow 6“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Freetime dmitri
 
-### Was Rowan über Dmitri Volkov erfahren kann (46 Fakten)
+### Was Rowan über Dmitri Volkov erfahren kann (48 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -132,7 +132,9 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `dmitri_x_clubs` [hobby] He joined the astronomy club, which meets on clear Wednesday nights: 'finally, a club with civilized hours'. — *möglich*: Freetime dmitri [wenn nicht !!s.flags[k] › wenn f.every(g => g(s))]; Freetime dmitri [wenn nicht !!s.flags[k] › wenn !f(s)]
 - `dmitri_x_dorm` [history] He lives in Bungalow 6 in the Commons, with Sammy and Tobias. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [wenn !row_b6_seen]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn !s.flags["met_" + id]]; Freetime sammy [wenn nicht !!s.flags[k]]; Freetime tobias [wenn nicht !!s.flags[k]]
 - `dmitri_x_night_person` [habit] He only comes alive after dark. — *möglich*: `umb_star_tip` (Tag 24, „Dmitris Tipp: klare Nacht“); Freetime dmitri [wenn nicht !s.flags["met_" + id] › wenn at(id, s) === k]; Freetime dmitri [wenn nicht !s.flags["met_" + id] › wenn nicht at(id, s) === k › wenn at(id, s) …]; Freetime dmitri [wenn nicht !!s.flags[k]]
+- `dmitri_x_nine_minute_tea` [habit] His thermos tea is brewed for nine minutes and strong enough to stand a spoon in; he slides a cup to anyone he decides to look after. — *möglich*: `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“) [Option „Drink it.“]
 - `dmitri_x_plays_after_midnight` [habit] He will not play cards by day; he says he is only worth beating after midnight. — *möglich*: `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) [wenn nicht !!s.flags[P + "_done"]]
+- `dmitri_x_porch_after_fire` [plan] On the night of Fiona's Truth or Dare he told Rowan he would be on his own porch at about midnight, for anyone who needed seeing home. — *möglich*: `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“)
 - `dmitri_x_porch_light` [habit] He leaves bungalow six's porch light on all night. — *möglich*: `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“) [Option „"Count Dmitri as well. He's awake for every one of them."“ › wenn met_d…]
 - `dmitri_x_quay_all_night` [history] He came on the night train and sat on a bollard on the quay all night, watching, until the ferry left. — *möglich*: `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) [wenn nicht met_dmitri › Option „"You were watching the quay at six in the morni…]; `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) [über ferry_dmitri › wenn nicht met_dmitri › wenn !(chat_dmitri_ferry_1 && chat_…]
 - `dmitri_1` [trait] He sits on his bungalow porch every night with a blanket and a thermos, and seems never to go to bed. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `row_boardwalk` (Tag 1, „Spaziergang über die Bungalow-Reihe“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „At the quiet end.“]; `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) [über ferry_dmitri › wenn nicht met_dmitri › wenn !(chat_dmitri_ferry_1 && chat_…]; `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [wenn !(chat_sammy_done && chat_tobias_done && chat_dmitri_done) || ["sammy", "t…]; +1
@@ -230,10 +232,10 @@ Why the makers' major. Since the three nights by the radio he has been designing
   - +3 `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) „Curious“ [wenn !row_b6_seen › Option „"Why are you in the hammock, Dmitri, and not in a b…]
   - +2 `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) „Asked about his nights“ [wenn !(chat_sammy_done && chat_tobias_done && chat_dmitri_done) || ["sammy", "t…]
   - +3 `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) „Asked about the tea“ [über chat_row_b6 › wenn !(chat_sammy_done && chat_tobias_done && chat_dmitri_do…]
+  - +1 `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“) „Drank the tea“ [Option „Drink it.“]
   - +1 `bf_embers` (Tag 5, „Glut“) „Sat with me at the embers“ [Option „Sit with the boy under the blanket and watch the last of it.“]
   - +1 `umb_dmitri` (Tag 6–26, „Dmitris Nachtlog“) „Took the second cup“ [wenn s.vars.umb_dmitri_n <= 3]
   - +1 `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) „Sat with him over the log“ [über umb_star_fig › wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})[k] …]
-  - +1 `lunch_3` (Tag ?) „Drank the tea“ [über lunch_3 › Option „The far corner, where [[sammy|the boy in the long black …]
   - +1 Freetime dmitri „Remembered the tea“ [wenn nicht !!s.flags[k] › Option „"Thanks for the tea on the boat."“ › wenn !!s…]
   - -1 Freetime dmitri „Called me lazy“ [wenn nicht !!s.flags[k] › Option „"Lazy afternoon, then?"“]
   - +2 Freetime dmitri „Shared the tea“ [wenn nicht !!s.flags[k] › wenn !!s.flags[k] › Option „Take the tea.“]

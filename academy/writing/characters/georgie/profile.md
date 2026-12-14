@@ -104,11 +104,11 @@ Georgie ist vierzehn, weit weg von zu Hause und wird als Kind geschrieben: klug 
 - Tag 1 · `georgie_game` (character/skippable, 10 Zeilen) — Auf einem windgeschützten Stück Deck spielt Rowan ohne Einsatz gegen Georgie; mit den Karten in der Hand ist sie ruhig und sicher und liest sein Deck an den dr…
 - Tag 2 12:30 · `or_lunch_tables` (spine/branch, 3 Zeilen) — Je nach Tischwahl erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan geht es um Tavita und Eds Umbra-Plan. Bei den Bungalows legt Hedda eine Petition gegen…
 - Tag 2 · `rl_teammates` (spine/optional, 4 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
+- Tag 4 11:15 · `lunch_4_tables` (frame/branch, 5 Zeilen) — Bei Nathan und Baylee wird die Feuerregel geprüft: Hat Rowan am Vortag „alles“ versprochen, fordert Nathan es ein. Bei der Kandidatin aus Truth or Dare (oder o…
 - Tag 18 15:30 · `pippa_darkroom` (side/optional, 15 Zeilen) — Donnerstag, Pippas zwei Stunden in der Dunkelkammer des Fotoklubs (Schrank hinter der Pinnwand der Student Lounge). Georgie ist „die Uhr“ und sagt Belichtung, …
 - Tag 20 14:00 · `cup_f8_a` (main/optional, 3 Zeilen) — Türen um 14:00, Rowan wartet im Tunnel, wo der Lärm am schlimmsten ist; Viertelfinale auf der Arena-Bühne (Duell = Spiel 1, Spiel 2 erzählt). Zuschauer wählen …
 - Tag 20 16:40 · `cup_f8_c` (main/optional, 4 Zeilen) — Finale: Spiel 1 in Zug sechs verloren, weil Rowan den Counter hielt; Spiel 2 gewonnen; das Duell ist Spiel 3. Preisverleihung um 17:30. Gideon zerbricht im Gan…
 - Tag 21–22 19:10 · `pippa_tower_walk` (side/optional, 9 Zeilen) — Pippa und Rowan bringen Georgie vor acht zum Spectral Tower. Unterwegs fragt Georgie ein Verb ab, an der Tür trägt Pippa sie selbst in Thandis grünes Buch ein,…
-- Tag ? · `lunch_4` (spine/optional, 5 Zeilen)
 - Kurzauftritte (1–2 Zeilen): `ferry_docks`, `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `pl_r3_watch`, `rl_finale`, `or_tour_rare_tower_talks`, `pippa_golden_hour`, `q_mikoto_asks`, `cup_practice`, `cup_watch`, `cup_r2`, `cup_r4`, `umb_star_fig`
 
 ### Kennenlernen (`met_georgie`)
@@ -116,7 +116,7 @@ Georgie ist vierzehn, weit weg von zu Hause und wird als Kind geschrieben: klug 
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_georgie` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
 - Möglich auch in: `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“), `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), `pippa_darkroom` (Tag 18, „Die Dunkelkammer“), `pippa_tower_walk` (Tag 21–22, „Georgie heimbringen“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), `cup_watch` (Tag 19, „Cup von außen“), `cup_f8_a` (Tag 20, „Tunnel und Viertelfinale“), `cup_f8_c` (Tag 20, „Finale und Preis“), Freetime georgie, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
-### Was Rowan über Georgie Santa erfahren kann (71 Fakten)
+### Was Rowan über Georgie Santa erfahren kann (72 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -166,6 +166,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `georgie_x_placement_r1` [event] She beat Magnus in her first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]
 - `georgie_x_placement_r2` [event] She beat Gideon in her second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
 - `georgie_x_week1` [event] On the first printed sheet she was sixty-four. — *möglich*: Freetime georgie [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]; Freetime gideon [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
+- `georgie_x_bottle_odds` [opinion] She worked out that a bottle spun on sand does not land evenly, so a game of Truth or Dare may look random without being a fair draw. — *möglich*: `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) [Option „"It felt fair. It picked who it picked."“]; `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) [Option „"You'd have spotted the favorite in two spins."“]
 - `georgie_x_next_year` [opinion] She says Branden is very good and that she is looking forward to playing him next year. — **offen**
 - `georgie_x_set_egg` [opinion] Favorite card: Shimmering Dragonegg, 'what you play when you have nothing. Then you have something.' She had no name; Ember would want a fire in it. — *möglich*: `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“)
 - `georgie_x_tell_me` [opinion] She would rather be told what she missed than be told she missed nothing. — *möglich*: Freetime georgie [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"You didn'…]
@@ -265,6 +266,8 @@ The dark turn is hard on her. She is observant in the way prodigies are, and by 
   - +1 `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) „Noticed without making a fuss“ [Option „"You look like somebody who's just been let out of somewhere."“ › wenn …]
   - +1 `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“) „Told her she needn't ask“ [Option „"You don't need to ask. Sit wherever you like."“]
   - +1 `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“) „Talked sandwiches“ [Option „Ask her what she's eating.“]
+  - +1 `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) „Answered her question seriously“ [Option „"It felt fair. It picked who it picked."“]
+  - +1 `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) „Believed she'd have solved it“ [Option „"You'd have spotted the favorite in two spins."“]
   - +1 `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) „Asked about her card“
   - +1 `pippa_darkroom` (Tag 18, „Die Dunkelkammer“) „Counted with me“ [Option „"Can I do the next one?"“]
   - +1 `pippa_darkroom` (Tag 18, „Die Dunkelkammer“) „Asked me, not her“ [Option „"Georgie, how does she know which ones are good?"“]
@@ -276,8 +279,6 @@ The dark turn is hard on her. She is observant in the way prodigies are, and by 
   - +1 `pippa_tower_walk` (Tag 21–22, „Georgie heimbringen“) „Let me find it myself“ [Option „"What does the book say exactly?"“]
   - -1 `pippa_tower_walk` (Tag 21–22, „Georgie heimbringen“) „Called me a champion instead“ [Option „"Champions don't need verbs, Georgie."“]
   - +1 `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) „Watched her satellite all the way across“ [über umb_star_fig › wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})[k] …]
-  - +1 `lunch_4` (Tag ?) „Answered her question seriously“ [über lunch_4 › Option „The far end, the Tower end, where the napkins are linen.…]
-  - +1 `lunch_4` (Tag ?) „Believed she'd have solved it“ [über lunch_4 › Option „The far end, the Tower end, where the napkins are linen.…]
   - +1 Freetime georgie „Helped with her homework“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Want some…]
   - -1 Freetime georgie „Offered to do her homework for her“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Want some…]
   - -1 Freetime georgie „Picked up Ember without asking“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „Pick Ember…]

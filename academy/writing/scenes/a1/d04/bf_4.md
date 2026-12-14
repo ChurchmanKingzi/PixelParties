@@ -59,16 +59,16 @@ Leise, warm, ein bisschen verkatert; Komik über Regel eins und Daisy. Fionas Ge
   - „"So you miss home. Anyone else ever told you that?"“ → +bf4_fiona_blurted; Affection fiona -2 (Repeated her secret over breakfast); Haltung fiona→rowan -1 (Repeated what was said at the fire)
   - „Say nothing. Put a bit of cheese from your own plate on hers.“ → +bf4_fiona_silent; Affection fiona +1 (Shared his breakfast without making a thing of it)
 - Auswahl
-  - „"Put my name down for the wood."“ → +bf4_wood_yes; teobalt erfährt von Rowan rowan_x_wood_volunteer; Affection odalys +1 (Volunteered for the bonfire wood)
+  - „"Put my name down for the wood."“ → +bf4_wood_yes; teobalt erfährt von Rowan rowan_x_wood_volunteer („He put his name down for hauling wood to the Bonfire Mixer at six.“); Affection odalys +1 (Volunteered for the bonfire wood)
   - „"I'll find something else to bring."“ → +bf4_wood_other
   - „Keep your head down. Wood isn't your problem.“ → +bf4_wood_no
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Rowan erfährt baylee_x_daisy_sleep_talk
-- Rowan und 17 Anwesende bezeugen baylee_x_daisy_sleep_talk
+- Rowan erfährt baylee_x_daisy_sleep_talk („He talks to his cow Daisy in his sleep; in the night after Truth or Dare he told her, cle…“)
+- Rowan und 17 Anwesende bezeugen baylee_x_daisy_sleep_talk („He talks to his cow Daisy in his sleep; in the night after Truth or D…“)
 - lernt eloise kennen (Eloise Lafayette) — wenn !s.flags["met_" + id]
-- Rowan erfährt eloise_x_breakfast_light
-- Rowan erfährt teobalt_x_wood_list
+- Rowan erfährt eloise_x_breakfast_light („She drops in on the Commons kitchen at half past seven when the wall turns the yellow she…“)
+- Rowan erfährt teobalt_x_wood_list („He taped a four-color list to Mama's door at six the morning before the Mixer: WOOD AT SI…“)
 
 **Figuren (Anzahl Redezeilen):** odalys (12), nathan (7), eloise (5), fiona (5), hedda (5), freya (3), baylee (2), maisie (2), tobias (2), dmitri (1), ed (1), inya (1), rana (1), sammy (1), tomi (1), trixie (1)
 

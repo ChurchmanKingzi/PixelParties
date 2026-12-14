@@ -116,8 +116,10 @@ Pippa ist die selbsternannte Fotografin des Jahrgangs („Nobody asked me to be;
 - Tag 1 · `ferry_pippa_georgie` (character/optional, 37 Zeilen) — Auf dem Vordeck sitzt ein kleines Mädchen mit Plüschdrachen und Deckbox auf einer Taurolle, umkreist von einer Fotografin: Rowan lernt Georgie Santa und Pippa …
 - Tag 2 09:00 · `or_hall` (spine/mandatory, 5 Zeilen) — Rowan wählt einen Platz (bei den Commons, vorn an der Grube, am Gang bei Fiona oder hinten) und erlebt die Orientation in fünf Teilen:
 - Tag 3 21:45 · `tod_night` (side/mandatory, 31 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
+- Tag 4 11:15 · `lunch_4_tables` (frame/branch, 5 Zeilen) — Bei Nathan und Baylee wird die Feuerregel geprüft: Hat Rowan am Vortag „alles“ versprochen, fordert Nathan es ein. Bei der Kandidatin aus Truth or Dare (oder o…
 - Tag 4–5 12:00 · `mixer_ask` (side/branch, 6 Zeilen) — Die Kandidatin aus Truth or Dare sucht Rowan selbst auf und fragt ihn, ob er mit ihr zum Bonfire Mixer am Freitag geht. Sagt er ja, ist die Route für Akt 1 fes…
 - Tag 4 17:40 · `pippa_golden_hour` (side/optional, 14 Zeilen) — Rowan löst das Truth-or-Dare-Versprechen ein: Pippa holt ihn am Commons Beach ab, und er fotografiert sie, einmal ist sie selbst im Bild. Georgie isst auf der …
+- Tag 5 11:15 · `lunch_5_tables` (frame/branch, 5 Zeilen) — Bei Nathan und Baylee geht es um die Hausaufgabe (eine Karte fragen, warum man sie liebt) und um Baylees Unbehagen am Wasser. Bei der Partnerin des Mixers (ode…
 - Tag 5 16:15 · `date_pippa` (side/branch, 24 Zeilen) — Pippa nimmt Rowan zur Golden Hour mit an die Tide Pools, wo die Felsen orange werden; er trägt den Reflektor und kann ihr die Kamera abnehmen, damit sie einmal…
 - Tag 11 19:30 · `mn_pippa` (character/branch, 21 Zeilen) — Pippa sitzt an der Wand, weil man von dort im Licht der Leinwand die Gesichter sieht. Im Dunkeln fragt sie, ob sie Rowan mit vier Sekunden Belichtung fotografi…
 - Tag 18 15:30 · `pippa_darkroom` (side/optional, 26 Zeilen) — Donnerstag, Pippas zwei Stunden in der Dunkelkammer des Fotoklubs (Schrank hinter der Pinnwand der Student Lounge). Georgie ist „die Uhr“ und sagt Belichtung, …
@@ -126,8 +128,6 @@ Pippa ist die selbsternannte Fotografin des Jahrgangs („Nobody asked me to be;
 - Tag 23–25 14:00 · `pippa_meter_room` (side/optional, 36 Zeilen) — Pippa hat beobachtet, wie Mr. Grieve (Silas) montags hinter der Mess in den Heizraum geht. Mit Rowan findet sie durch die Tunnel den alten Zählerraum und richt…
 - Tag 24 22:00 · `umb_star_fig` (main/optional, 6 Zeilen) — Mittwochnacht öffnet der Astronomieklub die Kuppel. Pippa belichtet eine Platte vierzig Minuten über dem Nordkamm, Georgie zählt Sterne, Noor korrigiert, Dmitr…
 - Tag 25 11:00 · `umb_plate` (main/skippable, 10 Zeilen) — Am Tag nach der Sternennacht zeigt Pippa ihren entwickelten Abzug: Sternspuren wie Rillen einer Schallplatte über dem Nordkamm und im schwarzen Block des Hause…
-- Tag ? · `lunch_4` (spine/optional, 5 Zeilen)
-- Tag ? · `lunch_5` (spine/optional, 5 Zeilen)
 - Kurzauftritte (1–2 Zeilen): `pl_r2_watch`, `pippa_lenscap`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `rl_teammates`, `pick_5`, `end_5`, `bf_dance`, `nm_band`, `mn_film`, `umb_field`, `cup_r2`, `cup_f8_b`, `lilia_recruit`
 
 ### Kennenlernen (`met_pippa`)
@@ -309,6 +309,10 @@ PLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry 
   - +2 `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“) „Kept the golden-hour promise“ [Option „Hold out your hand for the camera.“]
   - -1 `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“) „Turned the camera back round“ [Option „"Actually, let me be in one first. For balance."“]
   - +2 `mixer_ask` (Tag 4–5, „Einladung zum Bonfire Mixer“) „Said yes, as in with me“ [über mixer_ask › wenn R.candidate(s) === id › Option „"Yes. As in with you."“]
+  - +1 `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) „Asked about her first frame“ [über lt4_love › wenn ASK(s) === id › Option „"What would you put in your first …]
+  - +1 `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) „Remembered golden hour“ [über lt4_love › wenn ASK(s) === id › Option „"You've got golden hour at twenty …]
+  - +1 `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“) „Said yes to the reflector“ [über lt5_love › wenn ROUTE(s) === id › Option „"Quarter past four. I'll carry t…]
+  - +1 `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“) „Asked the real question“ [über lt5_love › wenn ROUTE(s) === id › Option „"Is it the light, or the picture…]
   - +3 `date_pippa` (Tag 5, „Das Date mit Pippa“) „Took the camera and took me“ [Option „Hold out your hand for the camera. "Your turn."“]
   - +1 `date_pippa` (Tag 5, „Das Date mit Pippa“) „Honest about my pictures“ [Option „"What are you taking? Show me."“]
   - +2 `date_pippa` (Tag 5, „Das Date mit Pippa“) „Put me in the picture“ [Option „Take the camera off her, hand it to Nathan, and ask her to dance.“]
@@ -335,10 +339,6 @@ PLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry 
   - +1 `pippa_meter_room` (Tag 23–25, „Der alte Zählerraum“) „Gave the room its light“ [Option „Put in the red bulb.“]
   - +1 `pippa_meter_room` (Tag 23–25, „Der alte Zählerraum“) „Found the leak first“ [Option „The old vent, up by the ceiling.“]
   - +1 `pippa_meter_room` (Tag 23–25, „Der alte Zählerraum“) „Kissed me in my own darkroom“ [wenn !!(STORY.romance && STORY.romance.route(s) === id) › Option „Kiss her. Ask…]
-  - +1 `pippa_meter_room` (Tag 23–25, „Der alte Zählerraum“) „Let me have the last look“ [wenn !!(STORY.romance && STORY.romance.route(s) === id) › Option „Pick up the e…]
-  - +1 `pippa_meter_room` (Tag 23–25, „Der alte Zählerraum“) „Said the room suits me“ [wenn !f(s) › Option „"It suits you."“]
-  - +1 `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) „Kept still beside her camera“ [über umb_star_fig › wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})[k] …]
-  - +1 `umb_plate` (Tag 25, „Pippas Abzug mit dem Fensterstrich“) „Bought a print“ [Option „"Can I have a print?"“ › wenn !umb_plate_print && !s.vars.umb_plate_q2 …]
   - … und 46 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)

@@ -64,5 +64,5 @@ Warme, chaotische Komödie; Chuck trägt mit großer Geste und echtem Können. V
 **Figuren (Anzahl Redezeilen):** chuck (5)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `umb_design_attended` → `lunch_5` (Tag ?), `umb_chuck_roof` (Tag 5–22, „Good house. Bad roof.“)
+- `umb_design_attended` → `lunch_5` (Tag 5, „Mittagessen in der Mess (Freitag)“), `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“), `umb_chuck_roof` (Tag 5–22, „Good house. Bad roof.“)
 <!-- GEN:END -->

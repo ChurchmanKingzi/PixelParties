@@ -74,10 +74,10 @@ Trocken-komische Unterrichtsszene, die Ashdown trägt (knapp, klug, warm wider W
 **Figuren (Anzahl Redezeilen):** ashdown (6), viktor (2), baylee (1), ed (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `umb_lore_attended` → `lunch_3` (Tag ?)
-- `umb_rc_ashdown` → `lunch_3` (Tag ?)
-- `umb_rc_viktor` → `lunch_3` (Tag ?)
-- `umb_rc_notes` → `lunch_3` (Tag ?)
+- `umb_lore_attended` → `lunch_3` (Tag 3, „Mittagessen in der Mess (Mittwoch)“), `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“)
+- `umb_rc_ashdown` → `lunch_3` (Tag 3, „Mittagessen in der Mess (Mittwoch)“)
+- `umb_rc_viktor` → `lunch_3` (Tag 3, „Mittagessen in der Mess (Mittwoch)“)
+- `umb_rc_notes` → `lunch_3` (Tag 3, „Mittagessen in der Mess (Mittwoch)“)
 - `umb_lore_late` → `umb_lore_late` (Tag 3, „Zu spät zur ersten Lore-Stunde“), Logik in 56-arc1-closed.js
 - `umb_rollcall_done` → `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“)
 <!-- GEN:END -->

@@ -254,7 +254,7 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 - `tod_marit_hushed` → Freetime marit, Logik in 42-truth-or-dare.js
 - `tod_inya_final` → Freetime inya
 - weiß `inya_dislike_1` („Being let win, or 'going easy'“) → `date_inya` (Tag 5, „Das Date mit Inya“)
-- `inya_cocoa_owed` → `mixer_ask` (Tag 4–5, „Einladung zum Bonfire Mixer“), `lunch_5` (Tag ?), `date_inya` (Tag 5, „Das Date mit Inya“), Freetime inya
+- `inya_cocoa_owed` → `mixer_ask` (Tag 4–5, „Einladung zum Bonfire Mixer“), `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“), `date_inya` (Tag 5, „Das Date mit Inya“), Freetime inya
 - weiß `inya_5` („She is afraid of deep water and has never told the pool crowd why she…“) → `date_inya` (Tag 5, „Das Date mit Inya“), `mn_inya` (Tag 11, „Neben Inya im Kino“)
 - `tod_inya_sea` → `mn_inya` (Tag 11, „Neben Inya im Kino“), Freetime inya
 - `tod_inya_draw` → `date_inya` (Tag 5, „Das Date mit Inya“), Freetime inya

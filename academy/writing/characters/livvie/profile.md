@@ -121,17 +121,17 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 - Tag 1 · `meet_tomi` (character/optional, 4 Zeilen) — Auf der Lehne einer Lounge-Bank führt Tomi das Wettbuch des Schiffs – auch auf Rowan. Rowan kann auf den Tisch wetten, für drei Smug Coins Gideons Spielweise k…
 - Tag 1 · `meet_livvie` (character/optional, 129 Zeilen) — An der Galley-Luke zählt Livvie auf ihrem Klemmbrett jede verkaufte Zimtschnecke, ohne selbst eine zu kaufen, und bemerkt Rowans Griff an die linke Tasche. Row…
 - Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
+- Tag 3 11:15 · `lunch_3_tables` (frame/branch, 4 Zeilen) — Je nach Platz erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan und Baylee gibt es ein Gericht-Turnier und das Versprechen, alles vom Feuer zu erzählen. A…
+- Tag 5 11:15 · `lunch_5_tables` (frame/branch, 4 Zeilen) — Bei Nathan und Baylee geht es um die Hausaufgabe (eine Karte fragen, warum man sie liebt) und um Baylees Unbehagen am Wasser. Bei der Partnerin des Mixers (ode…
 - Tag 9–63 20:00 · `q_inya_roomies` (side/skippable, 6 Zeilen) — Nach dem Abendessen in Mamas Küche fragt Livvie Rowan, ob Inya etwas gesagt habe: Sie hält das Fenster bei dieser Hitze geschlossen und steht um fünf auf. Ist …
-- Tag ? · `lunch_3` (spine/optional, 4 Zeilen)
-- Tag ? · `lunch_5` (spine/optional, 4 Zeilen)
-- Kurzauftritte (1–2 Zeilen): `supper_call`, `table_settle`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `rl_auction`, `or_tour_commons_talks`, `bf_3`, `bf_5`, `bf_round`, `nm_lanterns`, `nm_last_cart`, `q_mikoto_asks`, `q_inya_dusk`, `q_inya_hutch`, `inya_bday_cake`, `q_mikoto_release`, `lunch_4`
+- Kurzauftritte (1–2 Zeilen): `supper_call`, `table_settle`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `rl_auction`, `or_tour_commons_talks`, `bf_3`, `lunch_4_tables`, `bf_5`, `bf_round`, `nm_lanterns`, `nm_last_cart`, `q_mikoto_asks`, `q_inya_dusk`, `q_inya_hutch`, `inya_bday_cake`, `q_mikoto_release`
 
 ### Kennenlernen (`met_livvie`)
 
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Olivia "Livvie" Thana **nie wieder vor**.
 - Möglich auch in: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Freetime livvie, System 96-livvie-work.js, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
-### Was Rowan über Olivia "Livvie" Thana erfahren kann (68 Fakten)
+### Was Rowan über Olivia "Livvie" Thana erfahren kann (70 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -173,12 +173,14 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `livvie_13` [trait] From her first Wednesday she referees the unranked tables on the Duel Terraces in the afternoons, paid by the hour out of Lucas Brennan's floor tin; she may not judge ranked games, because she has no Level-1 ticket. — *möglich*: System 96-livvie-work.js [wenn !lw_terr_seen]; System 96-livvie-work.js [Option „"Who's paying you for this?"“ › wenn !lw_q_pay]; System 96-livvie-work.js [Option „"Could you judge my ranked games?"“ › wenn !lw_q_ranked]; System 96-livvie-work.js [wenn nicht !lw_terr_seen › wenn V(s).lw_terr_day === s.day › wenn !lw_q_pay || …]
 - `livvie_14` [trait] She picks up the shifts on the job board that nobody else has taken that week: the ferry, the nets, the card shop, the pawnshop, the spa, the design lab, the Mulligan. — *möglich*: System 96-livvie-work.js [wenn nicht V(s)[k] === s.day]
 - `livvie_x_beach_drinks` [event] On Beach Day she sold cold drinks from Mama's cool box at a coin a can, for one can in ten. — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 840]
+- `livvie_x_garland_strips` [event] She cut the crepe-paper garland for the Friday bonfire herself, in eighty-one strips, and wrote down who helped and how many strips each cut. — *möglich*: `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“) [über lt5_love › wenn !ROUTE(s) && !ASK(s)]
 - `livvie_x_market_shift` [event] At the Night Market she worked a skewer stall for six an hour and all the burnt ones. — *möglich*: `nm_lanterns` (Tag 6, „Laternen auf dem alten Zollhof“); Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn s.day === 6 && s.minutes >= 1080 && s.…]
 - `livvie_x_placement` [event] She went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)]]
 - `livvie_x_placement_r1` [event] She lost to Gideon in her first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
 - `livvie_x_placement_r2` [event] She won her second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) !== "hedda"]
 - `livvie_x_sells_rare` [event] She took her one rare to town in a hard case to sell it at the Sleeve and Binder, toward next year. — *möglich*: Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 6 && s.minutes >= 1080…]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Going to town?"“]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 6 && s.minutes >= 1080…]
 - `livvie_x_shell_story` [event] At the Bonfire Mixer she told the shell story of her little brother pricing his drawings at a coin each and selling out on their street. — *möglich*: `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“); Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn !AT_FIRE(s)]
+- `livvie_x_sit_upon` [event] She cut fourteen numbered oilcloth sit-upons for the Bonfire Pit, thirteen for the circle and a spare, and lends them free for repeat business. — *möglich*: `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“)
 - `livvie_x_week1_same` [event] On the first weekly sheet she stayed in the same place, which she says doesn't cost anything. — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465]
 - `livvie_x_hungry_design` [opinion] She believes the best cheap cards are designed by people who have had to count. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
 - `livvie_x_set_greed` [opinion] Favorite card: Potion of Greed, about four SC a copy at Dex's. On set names: easy to say at a counter, and 'people buy all'. — *möglich*: `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“)

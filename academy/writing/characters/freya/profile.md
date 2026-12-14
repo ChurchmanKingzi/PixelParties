@@ -107,6 +107,7 @@ Freya ist zwanzig, kommt aus Frostmark hoch im Norden und hat ihr Leben so einge
 - Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 81 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Tag 4 07:10 · `bf_4` (frame/mandatory, 3 Zeilen) — Der Morgen nach Fionas Feuer: Wer dabei war, ist leise; wer nicht dabei war (Nathan, Trixie), bohrt, und alle Anwesenden antworten mit Regel eins. Mama bringt …
+- Tag 4 11:15 · `lunch_4_tables` (frame/branch, 6 Zeilen) — Bei Nathan und Baylee wird die Feuerregel geprüft: Hat Rowan am Vortag „alles“ versprochen, fordert Nathan es ein. Bei der Kandidatin aus Truth or Dare (oder o…
 - Tag 4–26 22:00 · `freya_step_back` (side/optional, 10 Zeilen) — Hat Rowan einer Partnerin für den Mixer zugesagt, empfängt Freya ihn beim nächsten Abendbesuch auf der Stufe und sagt ihm einmal, nüchtern, wie es jetzt ist: S…
 - Tag 5 19:50 · `bf_song` (spine/skippable, 3 Zeilen) — Jemand stimmt ein Lied an, dessen Text niemand kennt, und ab der zweiten Strophe dirigiert Freya die ganze Bucht mit einer Flasche. Cas kommentiert Marshmallow…
 - Tag 5 20:05 · `bf_dance` (spine/skippable, 15 Zeilen) — Nach dem Singen tragen Rafa und Baylee ein Bankett auf ausgehängten Bungalowtüren heran, Ed spielt seine drei Akkorde, Jessica holt ihre Geige, Tobias erkennt …
@@ -121,7 +122,6 @@ Freya ist zwanzig, kommt aus Frostmark hoch im Norden und hat ihr Leben so einge
 - Tag 12 22:50 · `ff_late` (side/skippable, 20 Zeilen) — Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich…
 - Tag 13 06:30 · `ff_dawn` (side/optional, 17 Zeilen) — Freya kommt klar und nüchtern aus dem Meer und fragt Rowan, was sie letzte Nacht gesagt hat. Er sagt die Wahrheit über den Vater und den Stuhl und bleibt, scho…
 - Tag 13–105 22:00 · `ff_porch_cold` (side/branch, 5 Zeilen) — Nach dem Fehlschlag an der Tür spielt jeder Abendbesuch auf Freyas Veranda zuerst diese Szene: Freya legt das Buch weg und lässt Rowan sagen, was er zu sagen h…
-- Tag ? · `lunch_4` (spine/optional, 6 Zeilen)
 - Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `supper_call`, `day2_morning`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `rl_auction`, `or_tour_commons_talks`, `bf_5`, `bf_crowd`, `bf_embers`, `ff_procession`, `ff_lecture`
 
 ### Kennenlernen (`met_freya`)
@@ -129,7 +129,7 @@ Freya ist zwanzig, kommt aus Frostmark hoch im Norden und hat ihr Leben so einge
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Freya Nordlicht **nie wieder vor**.
 - Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“), `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“), Freetime freya, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
-### Was Rowan über Freya Nordlicht erfahren kann (82 Fakten)
+### Was Rowan über Freya Nordlicht erfahren kann (84 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -154,6 +154,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `freya_x_grandmother` [family] Her grandmother, by her account, was nobody's idea of a prim old lady. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“]
 - `freya_x_hedda_labels` [relation] Hedda reads her the ingredients of every bottle; Freya drinks them anyway and lets Hedda win the argument. — *möglich*: Freetime freya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <= 16 && FF…]
 - `freya_x_ice_fishing` [skill] She beat Tobias, a boxer, at arm-wrestling: 'Ice fishing. Forearms.' — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Tobias.“ › wenn !tod_asked_tobias && !tod_dared_tobias › wenn $t…]
+- `freya_x_january_bay` [history] The cold she knows is a bay at home in January with the lamp out: four minutes, and then you are very awake. — *möglich*: `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) [wenn !!F(s, "tod_attended") › Option „"What's colder?"“]
 - `freya_x_morning_swim` [habit] She swims behind the row at half past six, when the sea is 'the only cold thing on this island'. — *möglich*: Freetime freya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540 ›…]
 - `freya_x_night_owl` [habit] She is no fun to anybody before ten at night, and says she is 'wicked by ten'. — *möglich*: `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“) [wenn nicht met_freya]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen › wenn !b2_knew_freya && !supper_done]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen › wenn !b2_knew_freya && supper_done]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn nicht chat_hedda_done && chat_freya_done && chat_trixie_done && !["hedda",…]
 - `freya_x_northern_home` [family] She comes from somewhere far north where snow always wins in the end. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id] › wenn !R2W(s)]; `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) [Option „"Why a cup?"“]; Freetime freya [wenn s.day % 2 === 1]
@@ -191,6 +192,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `freya_x_steep_headland` [event] About one in the morning at her own party she sat down in the sand and announced that the headland had become steeper. — *möglich*: `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
 - `freya_x_week1_rise` [event] On the first weekly ladder sheet her name had a pencil arrow going up. — *möglich*: Freetime freya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <= 16 && FF…]
 - `freya_x_approves_ashdown` [opinion] She approves of Professor Ashdown, who made a dead king sound like a man you could have a drink with. — *möglich*: Freetime freya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540]
+- `freya_x_curry_verdict` [opinion] Her verdict on the Thursday mystery curry: it is Tuesday's fish, which has been to the Orient. — *möglich*: `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“)
 - `freya_want` [want, tief] A full room, a full glass, and — unadmitted — somebody still there in the gray morning. — *möglich*: `ff_dawn` (Tag 13, „Freya im Morgenwasser“) [wenn nicht !!ff_door_fail › wenn nicht !!ff_door_hedda › Option „Tell her. "You…]
 - `freya_x_make_it_summer` [want, tief] Where she comes from there are four months of dark; she says she drinks 'to make it summer', and that it is not a diagnosis. — *möglich*: `ff_dawn` (Tag 13, „Freya im Morgenwasser“) [wenn nicht !!ff_door_fail › wenn nicht !!ff_door_hedda › Option „Tell her. "You…]
 - `freya_x_no_love_story` [want] She says plainly she does not want a love story: a good night and coffee in the morning is the whole offer. — *möglich*: `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1080 › wenn…]; `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Should we talk about last night?"“]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [über bf_dance › Option „Find Freya.“ › wenn !(s.flags || {})[k] › wenn nicht !!…]
@@ -326,6 +328,8 @@ Under the noise she is clever, a Mischief Militia player with a real sense of te
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Dared me to swim“ [Option „Toward Freya.“ › wenn !tod_asked_freya && !tod_dared_freya › wenn $tod_…]
   - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Sneaky, and kind“ [Option „Toward Freya.“ › wenn !tod_asked_freya && !tod_dared_freya › wenn $tod_…]
   - +1 `freya_step_back` (Tag 4–26, „Freya tritt zurück“) „Thanked me for being decent“ [Option „"Thank you. For being decent about it."“]
+  - +1 `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) „Confirmed her verdict“ [Option „Taste the curry and report.“]
+  - +1 `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) „Asked about the cold“ [wenn !!F(s, "tod_attended") › Option „"What's colder?"“]
   - +1 `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) „Stopped at the door“ [Option „"…Actually — not tonight. Sorry."“]
   - +2 `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) „Stayed for coffee“ [Option „Take the coffee and stay.“]
   - +1 `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) „Didn't pretend“ [Option „"Should we talk about last night?"“ › Option „"I don't know yet if it s…]
@@ -343,8 +347,6 @@ Under the noise she is clever, a Mischief Militia player with a real sense of te
   - +1 `ff_talks` (Tag 12, „Gespräche an der Cove“) „Asked her rule, sober“ [wenn nicht s.minutes >= 1320 › Option „"You said to ask about your rule. Before…]
   - +1 `ff_talks` (Tag 12, „Gespräche an der Cove“) „Admired the party“ [wenn nicht s.minutes >= 1320 › Option „"You did all this in twelve days?"“]
   - -2 `ff_lecture` (Tag 12, „Freya eine Predigt halten“) „Lectured her about drinking at her own party“
-  - +1 `ff_swim` (Tag 12, „Nachtschwimmen im Leuchten“) „Knew her voice in the dark“ [wenn s.vars.ff_voice === "freya" › wenn !!ff_swim_guess_right]
-  - +1 `ff_swim` (Tag 12, „Nachtschwimmen im Leuchten“) „Shared the quiet in the water“ [wenn s.vars.ff_voice === "freya" › Option „Say nothing. Float beside her a whil…]
   - … und 42 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)

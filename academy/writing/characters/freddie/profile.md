@@ -130,7 +130,7 @@ Freddie Camara ist das Mädchen, das kopfüber über der Heckreling hängt und e
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Winifred "Freddie" Camara **nie wieder vor**.
 - Möglich auch in: `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `sunny_cove` (Tag 22–25, „Driftwood Cove: Baylee schwimmt, zweite Tauchstunde“), `sunny_reef` (Tag 23–25, „Die Riffkante“), `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“), `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“), `tf_coda` (Tag 10–26, „Bahnen in der Bucht“), `bf_3` (Tag 3, „Frühstück, Mittwoch (Rally-Nachlese)“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Freetime freddie
 
-### Was Rowan über Winifred "Freddie" Camara erfahren kann (78 Fakten)
+### Was Rowan über Winifred "Freddie" Camara erfahren kann (79 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -182,6 +182,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `freddie_x_placement_r1` [event] She beat Tomi in her first placement game. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [Option „"How did yours go?"“]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_freddie_seen]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht pl_enc_freddie]
 - `freddie_x_placement_r2` [event] She lost to Eberhart in her second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht pl_enc_freddie]
 - `freddie_x_reg_401` [event] After her jump, Captain Abel gave her a talking-to about Regulation 401. — *möglich*: `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“) [wenn nicht isle_freddie_done › wenn freddie_jumped]
+- `freddie_x_swam_round` [event] She swam all the way round Caldera Key before breakfast, a little over three hours, and came in by the back door of the Commons kitchen for plantain. — **sicher**: `bf_3` (Tag 3, „Frühstück, Mittwoch (Rally-Nachlese)“)
 - `freddie_x_week1_rise` [event] On the first weekly sheet she went up, beating a second-year on the Terraces (Mizune did it again). — *möglich*: Freetime freddie [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s))]
 - `freddie_x_aquatics_for_looks` [opinion] She plays Aquatic Spells none of her Heroes can cast, because they look gorgeous in her hand. — *möglich*: `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)
 - `freddie_x_loudest_animal` [opinion] She maintains that the loudest animal in the sea is herself. — *möglich*: `tf_coda` (Tag 10–26, „Bahnen in der Bucht“) [wenn tf_together]
