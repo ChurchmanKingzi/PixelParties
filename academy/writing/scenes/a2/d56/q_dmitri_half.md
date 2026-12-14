@@ -32,7 +32,7 @@ Die Wende der Quest, leiser als jede Pointe. Dmitri zählt die dunklen Bungalows
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~738 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_dmitri_half` — 71-q-dmitri.js:320 · ~738 Wörter
+- `q_dmitri_half` — 71-q-dmitri.js:330 · ~738 Wörter
 
 **Auslöser:**
 - aufgerufen von `q_dmitri_night` in `q_dmitri_dark` (Tag 49–88, „The Card at Three O'Clock II – Kein Mond“)

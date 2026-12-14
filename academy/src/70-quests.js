@@ -3,7 +3,7 @@
 // Regeln: academy/writing/QUESTS.md, Abschnitt „Rahmen (für alle gleich)“. Story-Autoren müssen diese Datei NICHT lesen; sie
 // benutzen nur die Schnittstelle unten.
 //
-//   • Start organisch und automatisch: Hat eine Figur 50 Zuneigung (vars.aff_<id>), beginnt ihre Quest von selbst. Die Quest-Datei
+//   • Start organisch und automatisch: Hat eine Figur 50 Zuneigung (wie im People-Fenster: Startwert + vars.aff_<id>), beginnt ihre Quest von selbst. Die Quest-Datei
 //     legt dafür ein Ereignis an (STORY.world.events.push({ id, scene, at, from, to, when: (s) => STORY.quest.ready(s, "<id>") && … })),
 //     die Einstiegsszene ruft als ersten Schritt QUEST.begin("<id>"). Keine Liste verfügbarer Quests; startet eine Quest nicht, sieht
 //     der Spieler nichts.
@@ -50,7 +50,9 @@
     marit: ['cas', 'eloise'], inya: ['gideon', 'rana'], freya: ['hedda', 'tobias', 'trixie'] };
   const V = (s) => s.vars || (s.vars = {});
   const F = (s) => s.flags || (s.flags = {});
-  const aff = (s, id) => Number(V(s)['aff_' + id]) || 0;
+  // Zuneigung wie im People-Fenster: Startwert (DATA.startAff, _head.html) + vars.aff_<id>. Ohne DATA (Prüfskripte im vm) zählt nur die Var.
+  const base = (id) => { try { const A = (typeof DATA !== 'undefined' && DATA && DATA.startAff) || null; if (!A) return 0; return A[id] != null ? A[id] : A['default'] != null ? A['default'] : 8; } catch (e) { return 0; } };
+  const aff = (s, id) => base(id) + (Number(V(s)['aff_' + id]) || 0);
   const st = (s) => { const q = s.quest || (s.quest = {}); q.queue = q.queue || []; q.started = q.started || {}; q.done = q.done || {};
     q.failed = q.failed || {}; q.stage = q.stage || {}; if (q.active === undefined) q.active = null; return q; };
   const peek = (s) => s.quest || {};
@@ -115,7 +117,7 @@
     }
     if (typeof busy !== 'undefined' && busy) return false;
     const o = document.getElementById('overlay'); if (o) { o.hidden = true; o.innerHTML = ''; }
-    mutate(s => { if (aff(s, id) < NEED) V(s)['aff_' + id] = NEED; if (d.cheat) { try { d.cheat(s); } catch (e) { console.warn('quest cheat', e); } } });
+    mutate(s => { if (aff(s, id) < NEED) V(s)['aff_' + id] = NEED - base(id); if (d.cheat) { try { d.cheat(s); } catch (e) { console.warn('quest cheat', e); } } });
     try { if (typeof toast === 'function') toast('quest', 'Quest cheat', escH(d.title) + ' starts now.'); } catch (e) {}
     (async () => { try { await conversation(async () => { await playScene(d.start); }, [], S.location, undefined, { scene: d.start, preset: [], keep: S.location }); } catch (e) { console.warn('quest cheat', e); } })();
     return true;

@@ -3615,6 +3615,7 @@ TALK("dmitri", "beach", [
   SAY("dmitri", `"Beach Day." He has brought the blanket. "I have found the deepest shade on the cove. It is reserved."`)
 ]);
 
+const DM_QUEST = (s) => { try { return !!(STORY.quest && STORY.quest.started(s, "dmitri")); } catch (e) { return false; } };
 TALK("dmitri", "week2", [
   NAR(`Under the thermos there is a small stack of hand-cut index cards, each with a time penciled in one corner.`, { when: NIGHT }),
   Object.assign(LEARN("dmitri_10"), { when: NIGHT }),
@@ -3625,7 +3626,8 @@ TALK("dmitri", "week2", [
   SAY("dmitri", `"Come back after ten. They look better by lamplight. Everything does."`, { when: NOT(NIGHT) }),
   SAY("dmitri", (s) => `"${CAP(UP(s).t)}." Every word paid for. "I will be there. Probably upright."`, { when: UPK() }),
   { choice: [
-    OPT(`"I could be awake at three."`, { when: NF("talk_dmitri_playtest"), steps: [
+    // nach dem Start der Quest „The Card at Three O'Clock“ (71-q-dmitri.js) überholt: Rowan hat schon zugesagt
+    OPT(`"I could be awake at three."`, { when: AND(NF("talk_dmitri_playtest"), NOT(DM_QUEST)), steps: [
       SAY("dmitri", `"…Could you." He looks at you for a long moment, as if checking for a joke. "Then I will put out a second cup."`),
       AFF("dmitri", 2, "Offered to playtest at night"),
       NOTE("dmitri", "Designs cards at night and numbers each hand-cut prototype with the minute he finished it."),
@@ -3640,7 +3642,7 @@ TALK("dmitri", "week2", [
           OPT(`"And this one? Five past four?"`, [
             SAY("dmitri", `"A man who should have gone to bed." A pause. "He made the best card."`) ]),
           // Vorgriff auf die Quest „The Card at Three O'Clock“ (71-q-dmitri.js): die Karte ohne Minute, nur 3:00
-          OPT(`"And the one at the bottom? It just says three o'clock."`, { when: AND(NIGHT, BONDV("dmitri", 1)), steps: [
+          OPT(`"And the one at the bottom? It just says three o'clock."`, { when: AND(NIGHT, BONDV("dmitri", 1), NOT(DM_QUEST)), steps: [
             SAY("dmitri", `"The last one." He slides it back under the others. "Every week I make it again, and every week it is wrong. Ask me some other night."`),
             LEARN("dmitri_x_one_card") ] })
         ] } ]),

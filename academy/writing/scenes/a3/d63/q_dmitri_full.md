@@ -35,9 +35,9 @@ Die Wache ist das Herz: nichts passiert, und genau das ist das Geschenk. Kein Ki
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~1910 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_dmitri_full` — 71-q-dmitri.js:363 · ~1176 Wörter
-- `q_dmitri_dawn` — 71-q-dmitri.js:456 · ~586 Wörter
-- `q_dmitri_step` — 71-q-dmitri.js:506 · ~148 Wörter
+- `q_dmitri_full` — 71-q-dmitri.js:373 · ~1176 Wörter
+- `q_dmitri_dawn` — 71-q-dmitri.js:470 · ~586 Wörter
+- `q_dmitri_step` — 71-q-dmitri.js:521 · ~148 Wörter
 
 **Auslöser:**
 - aufgerufen von `q_dmitri_night` in `q_dmitri_dark` (Tag 49–88, „The Card at Three O'Clock II – Kein Mond“)
@@ -92,6 +92,7 @@ Die Wache ist das Herz: nichts passiert, und genau das ist das Geschenk. Kein Ki
 - set q_dmitri_tday — wenn !!(s.flags || {})[k] (`q_dmitri_full`)
 - set q_dmitri_mday — wenn nicht !!(s.flags || {})[k] › wenn !!(s.flags || {})[k] (`q_dmitri_full`)
 - set q_dmitri_tday — wenn nicht !!(s.flags || {})[k] › wenn !!(s.flags || {})[k] (`q_dmitri_full`)
+- time_set  (`q_dmitri_dawn`)
 - Rowan erfährt dmitri_8 („He has not slept more than three hours together since he was sixteen.“), dmitri_x_slept_while_watched („On the full-moon night he fell asleep on his porch while you kept watch: three hours and …“) (`q_dmitri_dawn`)
 - Rowan erfährt dmitri_x_last_line („The last line of his three o'clock card: WHEN IT WAKES, DRAW A CARD. 'Somebody who wakes …“) (`q_dmitri_dawn`)
 - Rowan erfährt dmitri_x_gave_thermos („He gave you his dented steel thermos, so that the next time somebody falls asleep on a po…“) (`q_dmitri_dawn`)

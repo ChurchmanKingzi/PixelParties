@@ -18,7 +18,7 @@
 //   Dmitri ist weder Wirt noch Opfer eines Wirts (70-quests.js): keine Visitor-Fassung. Akt 2 läuft im Hintergrund; was die Bibel über
 //   Besuch auf seiner Veranda sagt (dmitri_secret), berührt die Quest bewusst nicht (OPEN O-186).
 //
-// DIE NÄCHTE (in sleep eingehängt wie haunt_light, 60-hookup-haunting.js; unten „sleep“):
+// DIE NÄCHTE (in sleep eingehängt nach dem Licht-aus, vor dem Schlafsatz „You sleep. …“; unten „sleep“):
 //   Rowan schläft wie immer in Bungalow 7 ein. Ist es eine Quest-Nacht und ist Rowan wach (erstes Getränk des Tages Coffee oder Last
 //   Call, drinks.js; festgehalten beim Einschlafen, Var q_dmitri_cup) oder klopft Dmitri (zweiter Versuch derselben Phase), spielt
 //   q_dmitri_night um Viertel vor drei: hinüber auf die Veranda von 6 (oder liegen bleiben = verpasst). Dmitri klopft beim ersten Mal
@@ -54,7 +54,7 @@
 // NEUE FLAGS: q_dmitri_told, q_dmitri_watched, q_dmitri_tea (Wache: den Rest Tee getrunken), q_dmitri_woke, q_dmitri_blanket, q_dmitri_noon, q_dmitri_miss_told (false = Nachricht
 //   ausstehend), q_dmitri_lapsed, q_dmitri_lapsed_told, q_dmitri_after_told; Vars q_dmitri_d0, q_dmitri_n1..3 (Abende der Nächte),
 //   q_dmitri_try, q_dmitri_r1..3 (met|won|late|lost|alone), q_dmitri_alone, q_dmitri_seen, q_dmitri_tonight, q_dmitri_go (hinübergegangen), q_dmitri_cup,
-//   q_dmitri_mday/q_dmitri_mkind (Morgen danach: vigil|step|missed|tired), q_dmitri_miss (retry|alone), q_dmitri_tday/q_dmitri_tmin
+//   q_dmitri_mday/q_dmitri_mkind (Morgen danach: vigil|step|missed|tired), q_dmitri_mst (Phase des verschlafenen Morgens), q_dmitri_miss (retry|alone), q_dmitri_tday/q_dmitri_tmin
 //   (Müdigkeit), q_dmitri_fday (Ende), q_dmitri_lapsed.
 // NEUE FAKTEN: data/knowledge/k79-q-dmitri.json.
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
@@ -239,12 +239,22 @@ scene("q_dmitri_night", {
       "At a quarter to three the lamp comes on next door, though tonight it hardly needs to. The moon has already laid the stripes of the shutters across the floor, and the gold line lies down among them."][TONIGHT(s)], { when: AWAKE }),
     N("A moment later, very softly, two knocks on the shutter. He said he wouldn't. He has decided you are owed one.", { when: AND(AWAKE, KNOCK) }),
     // geweckt: zweiter Versuch derselben Phase
-    N("Two knocks on the shutter, very soft. Then a third, softer still, as if apologizing for the first two.", { when: NOT(AWAKE) }),
-    N("You surface slowly. Outside, somebody is standing in the dark with a lamp held low so that it won't shine in.", { when: NOT(AWAKE) }),
-    DM("\"Rowan.\" Barely louder than the surf. \"I said I would knock once. That was three times. I am breaking my rules for you.\"", { when: NOT(AWAKE) }),
+    // jede Klopfnacht ihr eigener Text (Phase der Nacht)
+    N((s) => ["", "Two knocks on the shutter, very soft. Then a third, softer still, as if apologizing for the first two.",
+      "Three knocks on the shutter, evenly spaced, like somebody who has been practicing on the doorframe.",
+      "Knocks on the shutter, very soft. The room is so bright with moonlight that you can see the shadow of a hand on the slats."][TONIGHT(s)], { when: NOT(AWAKE) }),
+    N((s) => ["", "You surface slowly. Outside, somebody is standing in the dark with a lamp held low so that it won't shine in.",
+      "You surface slowly. Outside, the lamp is held low again, turned carefully away from the window.",
+      "You surface slowly. Outside, somebody is standing in the full moon with a lamp he doesn't need."][TONIGHT(s)], { when: NOT(AWAKE) }),
+    DM((s) => ["", "\"Rowan.\" Barely louder than the surf. \"I said I would knock once. That was three times. I am breaking my rules for you.\"",
+      "\"Rowan.\" Barely louder than the surf. \"It is me again, breaking the same rule. It gets easier every time, which worries me.\"",
+      "\"Rowan.\" Barely louder than the surf. \"Full moon. I would not knock for anything less.\""][TONIGHT(s)], { when: NOT(AWAKE) }),
     { choice: [
       OPT("Get up and go next door.", [
-        N("You find yesterday's shirt by feel and ease the door so it doesn't stick. It sticks anyway, and then gives."), SET("q_dmitri_go", 1)]),
+        N((s) => ["", "You find yesterday's shirt by feel and ease the door so it doesn't stick. It sticks anyway, and then gives.",
+          "You find your shoes by feel and carry them. This time you lift the door of seven on its hinges, and it opens without a sound.",
+          "You don't need to feel for anything tonight; the room is light enough to read by. The door sticks, gives, and lets you out into the silver."][TONIGHT(s)]),
+        SET("q_dmitri_go", 1)]),
       OPT("Stay in bed.", [
         N("You stay where you are. After a while the gold line on the floor goes out, and then comes back on, smaller, as if somebody next door has turned the lamp away from your window."),
         SET("q_dmitri_go", 0)], { when: AWAKE }),
@@ -391,7 +401,8 @@ scene("q_dmitri_full", {
     ] },
     { when: F("q_dmitri_woke"), jump: "woke" },
     { when: F("q_dmitri_blanket"), jump: "blanket" },
-    // ── Wache ──
+    // ── Wache ── (Dmitri schläft stumm im Stuhl: sichtbar bis zum Morgen)
+    { show: "dmitri", for: 14 },
     N("You take the notebook off his knee before it can slide, and the pencil from beside your foot. The last page is half full: times down the left side, a word or two after each. No names."),
     N("You write: 03:30. SIX, ASLEEP."),
     // Die Wache erzählt einen klaren Morgen bis nach dem Aufwachen um 06:40 (weather.js: gebucht wie natürliches Wetter)
@@ -400,9 +411,10 @@ scene("q_dmitri_full", {
     N("Four o'clock. The tide turns; you can hear it change its mind under the stilts. The moon has gone over to the west, and every shadow on the row has moved one place along."),
     N("You write: 04:00. TIDE."),
     IF(AND(ML("baylee"), UP("baylee")), CLOCK(4, 30)),
-    IF(AND(ML("baylee"), UP("baylee")), { show: "baylee", for: 3 }),
+    IF(AND(ML("baylee"), UP("baylee")), { show: "baylee", for: 2 }),
     N("At half past four the door of seven opens and Baylee comes out with his boots in his hand, the way he does every morning. He looks at the porch: at Dmitri asleep in his chair, at you with the notebook. He doesn't ask. He nods once, sits on the bottom step to put his boots on, and goes off along the boardwalk toward bungalow 1, where Mama's kitchen light has just come on.", { when: AND(ML("baylee"), UP("baylee")) }),
     N("You write: 04:30. SEVEN, OUT. You leave out the nod.", { when: AND(ML("baylee"), UP("baylee")) }),
+    { exit: "baylee" },
     CLOCK(5, 10),
     N("Somewhere after five the night gets heavy. Your eyes close on their own, once, and open again with a jolt, and the notebook has slid halfway off your knee.", { when: NOT(AWAKE) }),
     N("Somewhere after five the coffee runs out. Your eyes close on their own, once, and open again with a jolt, and the notebook has slid halfway off your knee.", { when: CUP("coffee") }),
@@ -430,6 +442,7 @@ scene("q_dmitri_full", {
     LEARN("dmitri_x_last_line"),
     N("He unscrews the lid of the thermos, finds it empty, and screws it on again. Then he holds the whole thing out to you."),
     DM("\"Take it. Walk home with something in your hands.\" When you hesitate: \"The next time somebody falls asleep on a porch, somebody else should have the tea. I have the lounge kettle and a bad character. I will survive.\""),
+    { show: "dmitri", for: 3 },
     { choice: [
       OPT("\"Thank you.\"", [N("You take it. It's still faintly warm from his hand, and lighter than it looks.")]),
       OPT("\"I'll bring it back full.\"", [DM("\"Do that.\" Almost a smile. \"Then it will be your thermos, with my tea in it. That is the best kind.\""), N("You take it. It's still faintly warm from his hand.")])
@@ -444,6 +457,7 @@ scene("q_dmitri_full", {
     { jump: "end" },
     // ── Decke, ins Bett ──
     { label: "blanket" },
+    { show: "dmitri", for: 2 },
     N("You pull his blanket up from his shoulders to his chin. He doesn't stir. You turn the little lamp over the step away from his face, which seems like the least you can do, and go back to seven."),
     QUEST.stage(ID, 4),
     MORNING("step"),
@@ -457,6 +471,7 @@ scene("q_dmitri_dawn", {
   background: "commons_beach",
   steps: [
     { show: "dmitri" },
+    { run: (s) => { if (s.minutes < MIN(6, 40)) s.minutes = MIN(6, 40); }, _h: ["time_set"] },   // nie vor der Weckzeit (z. B. Wecker aus 96-food.js)
     N("At twenty to seven Dmitri opens one eye. Then, after some thought, the other."),
     N("He looks at the sea, which is full of light. He looks at you, with his notebook on your knee. Then he looks at the sky for a long time, as if it might be a trick."),
     DM("\"Three hours and ten minutes.\" He says it to the sky. \"I counted when I woke up. It is the longest since I was sixteen. Do not tell anyone; they will want to try it too.\""),
@@ -533,14 +548,18 @@ const hookCapture = () => { const sl = STORY.scenes && STORY.scenes.sleep; if (!
 if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
   if (typeof document !== "undefined" && document.readyState === "complete") hookCapture(); else window.addEventListener("load", hookCapture);
 }
-// 2. Die Nacht nach haunt_light; 3. die Morgen nach der Tagesüberblendung; 4. Müdigkeit und verpasste Nacht nach „dawn“
+// 2. Die Nacht nach dem Licht-aus (vor „You sleep.“, Wache: ohne Schlafsatz); 3. die Morgen nach der Tagesüberblendung; 4. Müdigkeit und verpasste Nacht nach „dawn“
 const EVE = (s) => (V(s, "sleep_wake") || s.day) - 1;
 const DUE = (s) => AT_STAGE(1, 2, 3)(s) && (s.minutes >= 720 || s.minutes < MIN(2, 45)) && EVE(s) === NN(s) && V(s, "q_dmitri_seen") !== NN(s) && (AWAKE(s) || KNOCK(s));
 (function () {
   const sl = STORY.scenes && STORY.scenes.sleep, st = sl && sl.steps; if (!Array.isArray(st) || sl._qdmitri) return; sl._qdmitri = true;
+  // Die Nacht gleich nach dem Licht-aus (fadeout nach bedtime), VOR „You sleep. …“: wach liegen kommt vor dem Schlaf, nach der Rückkehr
+  // ins Bett folgt der gewohnte Schlafsatz. Nach der Wache (bis zum Morgen auf der Veranda) fällt der Schlafsatz weg.
   const h = st.findIndex(x => x && x.scene === "haunt_light");
-  if (h < 0) return;
-  st.splice(h + 1, 0, { when: DUE, scene: "q_dmitri_night" });
+  const f = st.findIndex((x, i) => i > st.findIndex(y => y && y.label === "night") && x && x.fx === "fadeout");
+  if (h < 0 || f < 0 || f > h) return;
+  st.splice(h + 1, 0, { label: "q_dmitri_slept" });
+  st.splice(f + 1, 0, { when: DUE, scene: "q_dmitri_night" }, { when: (s) => IS_MORNING("vigil")(s) && s.minutes >= MIN(5) && s.minutes < MIN(7), jump: "q_dmitri_slept" });
   const j = st.findIndex(x => x && x.fx === "daybreak");
   if (j < 0) return;
   st.splice(j + 1, 0,
@@ -550,11 +569,15 @@ const DUE = (s) => AT_STAGE(1, 2, 3)(s) && (s.minutes >= 720 || s.minutes < MIN(
   if (k < 0) return;
   st.splice(k + 1, 0,
     { when: (s) => V(s, "q_dmitri_tday") === s.day && V(s, "q_dmitri_mkind") !== "vigil" && !F("q_dmitri_noon")(s) && V(s, "q_dmitri_fday") !== s.day,
-      text: "You get up with three hours missing from the night and the taste of black tea still at the back of your throat." },
+      text: (s) => TONIGHT(s) === 2 ? "You get up slowly. Some of the night is still behind your eyes: a lamp, a card, a man counting dark bungalows."
+        : "You get up with three hours missing from the night and the taste of black tea still at the back of your throat." },
     { when: (s) => V(s, "q_dmitri_tday") === s.day && V(s, "q_dmitri_fday") === s.day && F("q_dmitri_woke")(s),
-      text: "You get up with three hours missing from the night. On the trunk by your bunk stands a dented steel thermos. So that part happened." },
+      text: "Morning comes too soon. On the trunk by your bunk stands a dented steel thermos. So that part happened." },
+    // jede verschlafene Phase ihr eigener Morgen (q_dmitri_mst: Phase der verpassten Nacht)
     { when: IS_MORNING("missed"),
-      text: "Through the gap in the shutters, the porch lamp of six is still burning, pale against the morning. On the rail stands a second cup, upside down." });
+      text: (s) => ["", "Through the gap in the shutters, the porch lamp of six is still burning, pale against the morning. On the rail stands a second cup, upside down.",
+        "Next door the chair on the porch of six is empty, but the little lamp over the step is still on in the daylight. A second cup stands on the rail, upside down, as it was put there at three.",
+        "The porch of six is bright with morning and nobody is in it. The little lamp is still on. On the rail, a second cup, upside down."][Math.min(3, Math.max(1, Number(V(s, "q_dmitri_mst")) || 1))] });
 })();
 
 // Morgens (STORY.earlyWake; gibt nur am Morgen nach der Wache eine Weckzeit vor, 06:40; vorn eingereiht, damit es jeden Morgen läuft)
@@ -578,7 +601,7 @@ STORY.earlyWake.unshift((s) => {
           QUEST.stage(ID, st + 1).run(s); v.q_dmitri_try = 0; v.q_dmitri_miss = "alone";
         }
         s.flags.q_dmitri_miss_told = false;
-        if (slept && s.day === n + 1) { v.q_dmitri_mday = s.day; v.q_dmitri_mkind = "missed"; }
+        if (slept && s.day === n + 1) { v.q_dmitri_mday = s.day; v.q_dmitri_mkind = "missed"; v.q_dmitri_mst = st; }
       }
       // Sicherung
       if (RUN(s) && s.day - (v.q_dmitri_d0 || s.day) > 30) { LAPSE(s); return null; }
@@ -615,16 +638,18 @@ OPTS.dmitri = [
   // nach einer verpassten Nacht
   { text: "\"About the other night…\"", when: (s) => RUN(s) && (s.flags || {}).q_dmitri_miss_told === false,
     steps: [ME("\"About the other night…\""),
-      DM("\"Your shutter was dark at three.\" No reproach in it, only the time. \"I knocked on nothing. I said I would not.\"", { when: (s) => V(s, "q_dmitri_miss") === "retry" && V(s, "q_dmitri_seen") !== V(s, "q_dmitri_n" + STG(s)) && !V(s, "q_dmitri_cup") }),
+      DM((s) => ["", "\"Your shutter was dark at three.\" No reproach in it, only the time. \"I knocked on nothing. I said I would not.\"",
+        "\"Three o'clock came and your window stayed dark.\" He says it the way he would read out a time. \"I sat with two cups. I drank both. That was a mistake.\"",
+        "\"Full moon, and your shutter dark.\" Only the facts. \"It was a very good moon. I will describe it to you some time.\""][Math.min(3, Math.max(1, STG(s)))], { when: (s) => V(s, "q_dmitri_miss") === "retry" && V(s, "q_dmitri_seen") !== V(s, "q_dmitri_n" + STG(s)) && !V(s, "q_dmitri_cup") }),
       DM("\"You stayed in. That is allowed. Three o'clock is not compulsory, it only feels that way.\"", { when: (s) => V(s, "q_dmitri_miss") === "retry" && !!V(s, "q_dmitri_cup") }),
       DM((s) => "\"" + WHEN_N(s) + " it is still nearly the same sky. This time I will knock. Once.\"", { when: (s) => V(s, "q_dmitri_miss") === "retry" }),
-      DM("\"I played both sides. Both of me lost.\" He doesn't look upset. \"The sky has moved on, so we move on with it.\"", { when: (s) => V(s, "q_dmitri_miss") === "alone" }),
+      DM("\"I played both sides.\" He doesn't look upset. \"It proved nothing. The sky has moved on, so we move on with it.\"", { when: (s) => V(s, "q_dmitri_miss") === "alone" }),
       DM((s) => "\"" + WHEN_N(s) + ". Three o'clock. Coffee.\"", { when: (s) => V(s, "q_dmitri_miss") === "alone" }),
       { flag: "q_dmitri_miss_told" }, { talk: true, time: 1 }] },
   // still beendet
   { text: "\"About the card…\"", when: AND(F("q_dmitri_lapsed"), NF("q_dmitri_lapsed_told")),
     steps: [ME("\"About the card…\""),
-      DM("\"It is in the bin again.\" Mildly. \"The moon does not wait, and I do not ask twice. That is not a reproach. Nights belong to the people who are awake in them.\""),
+      DM("\"It is in the bin again.\" Mildly. \"The moon does not wait, and it turns out I do not either. That is not a reproach. Nights belong to the people who are awake in them.\""),
       AFF("dmitri", -1, "Missed the moon nights"),
       { flag: "q_dmitri_lapsed_told" }, { talk: true, time: 1 }] },
   // danach, einmal
@@ -640,7 +665,7 @@ STORY.talkExtra.push((id) => OPTS[id] || null);
 // ═══════════════ Kalender (die Nacht, die Rowan kennt; ohne Mond) ═══════════════
 const DX = (window.ppDatesExtra = window.ppDatesExtra || []);
 const CAL = (knock) => ({ day: (s) => AT_STAGE(1, 2, 3)(s) && KNOCK(s) === knock && NN(s) + 1 >= s.day ? NN(s) + 1 : null, at: "03:00", short: "Dmitri, 3 a.m.",
-  title: "Three in the morning on Dmitri's porch, Bungalow 6." + (knock ? " He'll knock once." : " He won't knock: a coffee that day."),
+  title: "Three in the morning on Dmitri's porch, Bungalow 6." + (knock ? " He'll knock once." : " He won't knock: coffee the day before, the first thing you drink."),
   place: "commons_beach", known: (s) => AT_STAGE(1, 2, 3)(s) && F("q_dmitri_told")(s) && (s.flags || {}).q_dmitri_miss_told !== false });
 DX.push(CAL(false), CAL(true));
 })(defineWorld, defineScene);
