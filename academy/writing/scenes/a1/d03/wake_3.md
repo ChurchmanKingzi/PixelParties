@@ -33,7 +33,7 @@ Trocken-warm, kleiner Monolog; Nathan überdreht, der Rest ruhig. Kein Vorzeiche
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~313 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `wake_3` — 46d-wake.js:66 · ~313 Wörter
+- `wake_3` — 46d-wake.js:67 · ~313 Wörter
 
 **Auslöser:**
 - aufgerufen von `wake_up` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)

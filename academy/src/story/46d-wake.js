@@ -47,7 +47,8 @@ scene("night_rest", {
     { when: (s) => !!s.flags["pp_day2_note"] && WD(s) % 3 === 2, text: "You sleep. Once, somewhere on the row, a door bangs; then there is nothing but the sea." },
     // der Traumsplitter, nur ab der zweiten Nacht und nur einmal je Morgen
     { when: (s) => !!s.flags["pp_day2_note"], text: (s) => "…" + dream(s) },
-    { when: (s) => !!s.flags["pp_day2_note"], text: "Somewhere around four the dark goes thin. A floorboard, a breath, a gull trying out one note. Then the dark is thick again, and you let it be." }
+    // auf der Spuknacht (Tag 2 auf 3) entfällt es: haunt_light weckt um 02:50 mit dem Kichern (60-hookup-haunting.js)
+    { when: (s) => !!s.flags["pp_day2_note"] && !(STORY.haunting && STORY.haunting.due(s)), text: "Somewhere before dawn the dark goes thin. A floorboard, a breath, a gull trying out one note. Then the dark is thick again, and you let it be." }
   ]
 });
 

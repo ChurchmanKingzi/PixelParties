@@ -31,7 +31,7 @@ Leicht, Vorfreude und Nerven.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~305 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `wake_5` — 46d-wake.js:132 · ~305 Wörter
+- `wake_5` — 46d-wake.js:133 · ~305 Wörter
 
 **Auslöser:**
 - aufgerufen von `wake_up` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)
