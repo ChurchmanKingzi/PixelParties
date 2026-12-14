@@ -65,7 +65,7 @@ def built(A):
             w5_salon.stand(BUILT[A['id']], ometa)
         if A['id'] == _w4d.CLOCK_MAP:                     # the quad's clock tower at the scale of the figure, in the old one's place
             _w4d.campus_clock(BUILT[A['id']], ometa)
-            _w4d.campus_quad(BUILT[A['id']], ometa, set(tuple(c) for c in areas._keep_cells().get(A['id'], ())))   # ... and the Quad round the bigger fountain
+            _w4d.campus_quad(BUILT[A['id']], ometa, set(tuple(c) for c in areas._keep_cells().get(A['id'], ())), osheet)   # ... and the Quad round the bigger fountain
     return BUILT[A['id']]
 SPOT_TEXT = [('fountain', 'rim of the fountain'), ('statue', 'foot of the statue'), ('well', 'the well'), ('notice', 'notice board'), ('bonfire', 'fire ring'),
              ('duel_table', 'open-air duel table'), ('bench', 'bench'), ('tent', 'tent'), ('boat', 'boat pulled up on the shore'), ('log', 'fallen log'), ('stump', 'tree stump')]
@@ -160,8 +160,11 @@ for A in areas.AREAS + WIDE:
     if M['id'] == _w4d.CLOCK_MAP:
         _w4d.quad_specks(M)
     for k_, v_ in w10_walk.tidy(M, ometa, osheet, _keep9(M), meta['terrains'], STATES.get(M['id']), meta['deco'],
-                                   [(s_['x'], s_['y']) for s_ in (SPOTS0.get(M['id']) or M.get('spots') or [])] + [(g_[0], g_[1] + 1) for g_ in M.get('signs', [])]).items():
+                                   [(s_['x'], s_['y']) for s_ in (SPOTS0.get(M['id']) or M.get('spots') or [])] + [(g_[0], g_[1] + 1) for g_ in M.get('signs', [])],
+                                   list(areas._keep_cells().get(M['id'], ())) + [(s_['x'], s_['y']) for s_ in (SPOTS0.get(M['id']) or M.get('spots') or [])]).items():
         _tidy[k_] = _tidy.get(k_, 0) + v_
+    for u_ in M.pop('unseen', ()):                         # a figure cell behind a house or a landmark: the plan has to change (verify_figures.py fails the build)
+        print('figure not in view:', M['id'], u_)
 print('walk:', _tidy)
 _rel = 0
 for A in areas.AREAS + WIDE:                               # ... and still no house without a way to its door: tidy closes the cells behind a roof where
@@ -265,6 +268,8 @@ FR = rooms.build_room('ferrylounge', 'ferry', ometa, meta['deco'], seed=901)
 maps['ferry__0'] = dict(pack(FR, FR['objs']), name=PP['ferry_lounge']['n'], places=[{'id': 'ferry_lounge', 'name': PP['ferry_lounge']['n'], 'x': FR['w'] // 2, 'y': FR['h'] // 2}],
                         exits={}, inside=True, out=['ferry', fdoor[0], fdoor[1]], spawn=list(FR['spawn']))
 print(nrooms, 'interiors')
+for v_ in rooms.VIEWED:                                    # a piece that stood in front of a figure's cell (rooms.Room.view)
+    print('room view:', *v_)
 j = maps['gate']['jetty']
 SG = json.loads(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'sights.json'), encoding='utf-8').read())
 for m_ in maps.values():

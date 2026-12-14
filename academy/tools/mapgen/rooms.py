@@ -796,6 +796,84 @@ class Room:
         s.objs[:] = keep
         s.hung -= gone
 
+    def view(s, flip):
+        """No piece hides a figure the game stands on one of the room's cells (data/room_cells.json; measured as
+        verify_figures.py measures the built room, mirrored as the room will be). A piece standing in front of such a
+        cell moves a row towards the viewer or behind the figure if there is room; otherwise a chair, a stool, a shelf or a cabinet goes.
+        The seat a figure sits on stays (the game paints it over the legs: verify_figures.SEAT)."""
+        if _ALPHA is None or not RESERVED.get(CUR['rid']):
+            return
+        import numpy as np
+        import verify_figures as vf
+        FW, FH, UP = vf.FW, vf.FH, vf.UP
+        mx = lambda x: s.w * 16 - x if flip else x
+
+        def hidden(cx, cy):
+            wx, wy = cx * 16 + 8, cy * 16 + 12
+            bx, by = wx - FW // 2, wy - FH + 1
+            g = np.zeros((FH, FW), dtype=bool)
+            who, seated = [], False
+            for idx, cs, solid in s.stood:
+                n, x, yb = s.objs[idx]
+                m = s.SM[n]
+                if m[6]:
+                    continue
+                x = mx(x)
+                fw, fd = max(1, m[4]), max(1, m[5])
+                xl, row = x // 16 - ((fw - 1) >> 1), (yb - 1) // 16
+                if m[4] <= 2 and m[5] <= 1 and row == cy and xl <= cx < xl + fw and vf.SEATS.search(n):
+                    seated = True
+                if row - fd < cy <= row and (cx < xl or cx >= xl + fw):   # engine.js beside()
+                    continue
+                front = yb if m[9] is None else yb - min(m[10], abs(wx - (x + m[9])))
+                ox, oy = x - m[8], yb - m[3]
+                if not front > wy or ox >= bx + FW or ox + m[2] <= bx or oy >= by + FH or oy + m[3] <= by:
+                    continue
+                ix0, iy0, ix1, iy1 = max(bx, ox), max(by, oy), min(bx + FW, ox + m[2]), min(by + FH, oy + m[3])
+                part = _ALPHA[m[1] + iy0 - oy:m[1] + iy1 - oy, m[0] + ix0 - ox:m[0] + ix1 - ox]
+                if part.any():
+                    who.append((int((part & ~g[iy0 - by:iy1 - by, ix0 - bx:ix1 - bx]).sum()), idx))
+                    g[iy0 - by:iy1 - by, ix0 - bx:ix1 - bx] |= part
+            who.sort(reverse=True)
+            return vf.passes(float(g.mean()), float(g[:UP].mean()), seated), [i for k, i in who if k]
+
+        for c in RESERVED.get(CUR['rid'], ()):
+            cx, cy = c[0], c[1]
+            for _ in range(6):
+                ok, who = hidden(cx, cy)
+                if ok or not who:
+                    break
+                for idx in who:
+                    ent = next(e for e in s.stood if e[0] == idx)
+                    name, x, yb = s.objs[idx]
+                    cs, solid = ent[1], ent[2]
+                    if set(cs) & s.fixed:
+                        continue
+                    was = (name, x, yb, cs, solid, set(c_ for c_ in cs if c_ in s.B), {c_: s.top[c_] for c_ in cs if c_ in s.top})
+                    tx, ty = min(c_[0] for c_ in cs) + (max(1, s.SM[name][4]) - 1) // 2, max(c_[1] for c_ in cs)
+                    s._drop({idx})
+                    strict, s.strict = s.strict, False
+                    moved = False
+                    for ny in (ty + 1, cy - 1):                # a row nearer; else behind the figure, who then stands before it
+                        moved = s.put(name, tx, ny, solid=solid, loose=True)
+                        if moved and (len(s.objs) - 1 in hidden(cx, cy)[1] or len(s._reach(set())) != len(s.F) - len(s.B)):   # it hides the figure from there as well, or shuts floor off
+                            s._drop({len(s.objs) - 1})
+                            moved = False
+                        if moved:
+                            break
+                    s.strict = strict
+                    if moved or _VIEW_DROP.search(name):
+                        VIEWED.append((CUR['rid'], name, 'moved' if moved else 'taken out', (cx, cy)))
+                        break
+                    s.objs.append((name, x, yb))             # a piece the room is known by: it stays; the cell has to move
+                    s.stood.append([len(s.objs) - 1, cs, solid])
+                    s.used.update(cs)
+                    s.O.update(cs)
+                    s.B.update(was[5])
+                    s.top.update(was[6])
+                else:
+                    break
+
     def done(s, flip=False):
         w, h, D = s.w, s.h, s.D
         F = s.F
@@ -823,6 +901,7 @@ class Room:
             lone |= set(i_ for i_ in rock if 'rocker' not in s.objs[i_][0] and not any((c[0] + dx, c[1] + dy) in tab for _i, cs, _s in s.stood if _i == i_ for c in cs for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))))
             lone |= set([i_ for i_ in rock if 'rocker' in s.objs[i_][0]][1:])   # one rocking chair to a house
             s._drop(lone)
+        s.view(flip)
         finds = s.hideouts(flip)
         s._clear_for_window(face)
         wins, wcell = [], []
@@ -895,6 +974,8 @@ _ALPHA, _PROF = None, {}
 _SEAT = __import__('re').compile(r'chair|stool|ybench|bench_in|ypew|ywing|yclub|armchair|ybean|xbean')
 _TABLE = __import__('re').compile(r'table|round|ylong|ycloth|desk|duel|teacher|counter|piano|organ|ykcount|kitchen|workbench|sewing|loom|bar')
 _UNIT = __import__('re').compile(r'i_ystove|i_ysink|i_ykcount|i_yfridge|i_yicebox|i_kitchen|i_xkcount')
+_VIEW_DROP = __import__('re').compile(r'chair|stool|i_books|i_goods|i_cab_|shelf|crate|barrel|plant|i_ybean|i_xbean')   # what gives way before a figure cell (Room.view)
+VIEWED = []                                                 # (room, piece, what happened, figure cell) of Room.view, all rooms of this run
 PARTED = [0, 0]                                             # pieces moved, pieces taken out (all rooms of this run)
 
 
@@ -1066,7 +1147,9 @@ def _excused(a, b):
 def build_room(kind, name, SM, D, seed=0, rid=None):
     import rooms2
     rid = rid or '%s#%d' % (name, seed)
-    CUR.update(rid=rid, flip=None if kind == 'bungalow' else False)
+    # a bungalow is mirrored by its number: the cells the game stands somebody on are kept on the side they will lie on. (They
+    # used to be kept on both sides; in Bungalow 2 that pushed the row of beds together and one of them before the window.)
+    CUR.update(rid=rid, flip=((seed // 4) % 2 == 1) if kind == 'bungalow' else False)
     if kind == 'salon':                                      # Sal's Barbershop: authored by hand (w5_salon.py)
         import w5_salon
         return w5_salon.room(name, rid, SM, D, seed)

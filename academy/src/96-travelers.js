@@ -208,7 +208,7 @@ for (const t of POOL) {
 const SEATS = [
   ["mainst_bench", "town_north", 40, 21, "main_street", true], ["mainst_bench_low", "town_north", 47, 32, "main_street", true],
   ["mainst_table", "town_north", 53, 38, "main_street", true], ["harbor_bench", "harbour", 30, 14, "harbor", true],
-  ["harbor_bench_east", "harbour", 43, 24, "harbor", true], ["harbor_table", "harbour", 60, 19, "harbor", true],
+  ["harbor_bench_east", "harbour", 43, 24, "harbor", true], ["harbor_table", "harbour", 61, 16, "harbor", true],
   ["church_square", "church_hill", 36, 26, "w_church", true], ["terrace_top", "terraces", 53, 15, "w_terrace_view", true],
   ["town_beach", "terraces", 31, 42, "w_terrace_view", true], ["sea_wall", "old_lanes", 27, 13, "w_well_court", true],
   ["row_bench", "fishers_row", 42, 28, "w_net_green", true],

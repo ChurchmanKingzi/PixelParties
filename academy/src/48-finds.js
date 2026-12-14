@@ -133,7 +133,7 @@ const FINDS = [
   ["town_cardshop", "town", "town_north", 24, 32, "card", ["Cool Presents", "rare"], "In the gutter outside The Sleeve & Binder, a card lies face down in a perfect sleeve. You turn it over. Somebody is having a very bad day.", DAY(2)],
   ["town_pawn", "town", "town_north", 44, 32, "coins", 11, "In a crack of the step below the pawn shop's grille: eleven Smug Coins. Second Draw doesn't lend on coins. Somebody dropped them in protest.", DAY(2)],
   // Die wilde Seite der Insel
-  ["orchard_coin", "wild", "orchard", 16, 10, "coins", 7, "At the foot of a dead tree in the orchard, in a ring of mushrooms: seven Smug Coins in a rotten leather purse. The purse stays. The coins don't.", DAY(2)],
+  ["orchard_coin", "wild", "orchard", 17, 10, "coins", 7, "At the foot of a dead tree in the orchard, in a ring of mushrooms: seven Smug Coins in a rotten leather purse. The purse stays. The coins don't.", DAY(2)],
   ["orchard_apple", "wild", "orchard", 16, 7, "card", ["Golden Apple", "common"], "In the long grass between the orchard rows, a card has been left like an offering, with a real apple core beside it. Somebody here has a sense of humor.", DAY(2)],
   ["camp_chest", "wild", "orchard", 53, 44, "chest", { coins: 7, card: ["Treasure Hunter's Backpack", "common"] }, "By the campsite's fire log, half buried: a tin box painted with a skull, the kind every camp has. Somebody's treasure hunt. It has waited a long time for you.", DAY(2)],
   ["jungle_flower", "wild", "jungle", 18, 38, "trinket", "flower", "Pressed in the pages of a field guide somebody dropped on the jungle trail: a flower. The book is ruined. The flower isn't.", DAY(2, "07:00", "19:30")],

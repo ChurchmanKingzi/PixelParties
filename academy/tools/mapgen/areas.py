@@ -1107,6 +1107,23 @@ def build_area(A0, SM, D, places_pub):
                     continue
                 for cx_, cy_ in cut:
                     path[cy_][cx_] = False
+            # two flights that have grown into each other stand on ONE row (they used to meet rows apart: each ended in the
+            # open road, with no wall to either side of the joint). The narrower takes the row of the wider - or of the one
+            # that runs out through the map's edge, where the neighbour's steps lie on that row.
+            for x in sorted(flight):
+                if x + 1 in flight and flight[x + 1] != flight[x]:
+                    la = [x]
+                    while la[-1] - 1 in flight and flight[la[-1] - 1] == flight[x]:
+                        la.append(la[-1] - 1)
+                    lb = [x + 1]
+                    while lb[-1] + 1 in flight and flight[lb[-1] + 1] == flight[x + 1]:
+                        lb.append(lb[-1] + 1)
+                    ea, eb = min(la) == 0, max(lb) == W - 1
+                    stay, go = (lb, la) if (eb and not ea) or (ea == eb and len(lb) > len(la)) else (la, lb)
+                    for xc in go:
+                        lay(xc, flight[stay[0]])
+                    grow = True
+                    break
         for cs in was.values():
             for cx_, cy_ in cs:
                 cliff[cy_][cx_] = block[cy_][cx_] = diag[cy_][cx_] = False
