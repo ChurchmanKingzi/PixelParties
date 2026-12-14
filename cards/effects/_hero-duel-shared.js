@@ -97,6 +97,7 @@ async function duell(engine, cfg) {
       const A = held(engine, a), B = held(engine, b);
       if (!lebt(A) || !lebt(B)) break;
       runden = r;
+      const hpA = A.hp || 0, hpB = B.hp || 0;
 
       // ── 2. Angriffswerte lesen, Angriffsfenster ──
       const quelleA = angriffsQuelle(name, a, engine, cfg.alsHeldenAngriff), quelleB = angriffsQuelle(name, b, engine, cfg.alsHeldenAngriff);
@@ -120,8 +121,13 @@ async function duell(engine, cfg) {
       await engine.beginAoeStrike(1, {});         // Todes-Klammer ohne Flächenfenster (nur zwei Treffer, kein Flächenschlag)
       try {
         const opts = { damageType: 'attack', sourceName: name, hitDelay: 0 };
-        if (lebt(held(engine, b))) await schlag(a, ersterA && r === 1, () => engine.dealDamageToTargets(quelleA, [zielA], { ...opts, damage: atkA }));
-        if (lebt(held(engine, a))) { await schlag(b, ersterB && r === 1, () => engine.dealDamageToTargets(quelleB, [zielB], { ...opts, damage: atkB })); bHatGeschlagen = true; }
+        // `cfg.wahrerSchaden` (Clash of Champions: „cannot be … have their damage reduced or negated"): jeder Schlag ist unreduzier- und unnegierbarer Schaden
+        // (`actionDealTrueDamage`, Typ 'attack', mit den Erhöhungen einer Attack) statt eines gewöhnlichen Treffers.
+        const treffer = (quelle, ziel, betrag) => (cfg.wahrerSchaden
+          ? engine.actionDealTrueDamage(quelle, engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx], betrag, { type: 'attack', angriffsBoni: true })
+          : engine.dealDamageToTargets(quelle, [ziel], { ...opts, damage: betrag }));
+        if (lebt(held(engine, b))) await schlag(a, ersterA && r === 1, () => treffer(quelleA, zielA, atkA));
+        if (lebt(held(engine, a))) { await schlag(b, ersterB && r === 1, () => treffer(quelleB, zielB, atkB)); bHatGeschlagen = true; }
       } finally {
         await engine.endMultiHit();
       }
@@ -131,6 +137,8 @@ async function duell(engine, cfg) {
       if (r === 1) await clearArmedArrows(engine, a.controller);
 
       const A2 = held(engine, a), B2 = held(engine, b);
+      // `cfg.abbruchOhneFortschritt` (Clash of Champions, Runden ohne Obergrenze): fällt in einer Runde bei KEINEM der beiden Helden die HP (Immunität, ATK 0 …), käme das Duell nie zu Ende.
+      if (cfg.abbruchOhneFortschritt && (A2?.hp || 0) >= hpA && (B2?.hp || 0) >= hpB) { engine.log('duel_stalemate', { source: name, round: r }); break; }
       engine.log('duel_round', {
         round: r, source: name,
         a: { player: gs.players[a.controller]?.username, hero: A2?.name, damage: atkA, hp: Math.max(0, A2?.hp || 0) },
