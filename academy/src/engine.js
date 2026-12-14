@@ -1091,11 +1091,19 @@
       } catch (x) { return cv; }
       c[oVar] = { ver, cv: out }; return out;
     }
+    // Meta-Zeile eines Sprites ohne seine Schattenzeilen unter der Fußlinie (m[12]): für die Animationen, die vom Fuß aus rechnen
+    const bodyMetas = new WeakMap();
+    const bodyMeta = m => { let b = bodyMetas.get(m); if (!b) { b = m.slice(); b[3] = m[3] - (m[12] | 0); b[12] = 0; bodyMetas.set(m, b); } return b; };
     function drawObj(o) {
       const m = OMf(o[0]), s = m[11], img = typeof s === 'number' ? (OMp && !OMp[o[0]] ? oDay : oCur)[s] : darkCv(s);   // m[11]: number of the sprite's sheet, or its own picture (things added at runtime)
       if (!img) return;
-      g.drawImage(img, m[0], m[1], m[2], m[3], o[1] - m[8] - cam.x, o[2] - m[3] - cam.y, m[2], m[3]);
-      if (AN && AN.has(o[0])) AN.obj(g, o, m, img, cam, animT, animTone(), animWindy());   // Uhrzeiger, Rauch und Dampf des Objekts in seiner Tiefenordnung
+      // m[12]: Schattenzeilen UNTER der Fußlinie (nur morgens: die Sonne wirft die Schatten bildabwärts, der Sprite ist dann um so
+      // viele Zeilen höher als nachmittags; tools/mapgen/sheets.py). Die Fußlinie des Sprites gehört auf o[2] – ohne den Abzug stand
+      // morgens alles mit solchem Schatten (Duelltische samt Spielern, Sonnenschirme, Fahnen, Felsbrocken …) bis zu 22 px zu hoch,
+      // also über seiner eigenen Sperre und in der Tiefenordnung vor Figuren, die sichtbar davor standen (Spielgestalter 14.12.2026).
+      const dn = m[12] | 0;
+      g.drawImage(img, m[0], m[1], m[2], m[3], o[1] - m[8] - cam.x, o[2] - m[3] + dn - cam.y, m[2], m[3]);
+      if (AN && AN.has(o[0])) AN.obj(g, o, dn ? bodyMeta(m) : m, img, cam, animT, animTone(), animWindy());   // Uhrzeiger, Rauch und Dampf des Objekts in seiner Tiefenordnung
     }
     // Breite einer Figur: Charset (ppDirs Ansichten nebeneinander, je ppFW breit), eigener Sprite (ppNative) oder altes 18×22-Raster
     const figW = (sh) => sh && sh.ppDirs ? sh.ppFW : sh && sh.ppNative ? sh.width : 18;
@@ -1149,7 +1157,7 @@
         const sw = figW(f.sheet), sh = figH(f.sheet);
         f.bx = Math.round(f.x - sw / 2) - 1; f.by = Math.round(f.y - sh) - 1; f.bw = sw + 2; f.bh = sh + 5; f.at = floor; f.again = [];
         for (let i = 0; i < list.length; i++) {
-          const o = list[i], m = OMf(o[0]), ox = o[1] - m[8], oy = o[2] - m[3];
+          const o = list[i], m = OMf(o[0]), ox = o[1] - m[8], oy = o[2] - m[3] + (m[12] | 0);
           if (ox >= f.bx + f.bw || ox + m[2] <= f.bx || oy >= f.by + f.bh || oy + m[3] <= f.by) continue;   // does not touch the figure
           if (beside(o, m, f)) { f.at = Math.max(f.at, i + 1); continue; }
           if (frontY(o, f.x) > f.y) f.again.push(i); else f.at = Math.max(f.at, i + 1);

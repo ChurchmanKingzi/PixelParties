@@ -137,6 +137,13 @@ if os.environ.get('MAPGEN_DEEP'):                         # why a house could no
             print('deep:', d_[0], d_[1], (d_[2], d_[3]), d_[4], d_[5], d_[6])
 import w4_water                                          # both sides of every edge open the same cells (the first maps stay as they are)
 print('edges:', w4_water.seal(BUILT, ometa, set(a['id'] for a in areas.AREAS), meta['terrains']))
+import w10_walk                                           # what one can walk on matches what one sees (doors, masses, pixel rects, ghost cells)
+_tidy = {}
+for A in areas.AREAS + WIDE:
+    M = built(A)
+    for k_, v_ in w10_walk.tidy(M, ometa, osheet, _keep9(M), meta['terrains'], STATES.get(M['id']), meta['deco']).items():
+        _tidy[k_] = _tidy.get(k_, 0) + v_
+print('walk:', _tidy)
 for A in areas.AREAS + WIDE:
     M = built(A)
     objs = osort(M['objs'])
@@ -153,6 +160,8 @@ for A in areas.AREAS + WIDE:
         maps[M['id']]['spots'] = SPOTS0[M['id']]
         maps[M['id']]['grid'] = list(world_plan.GRID[M['id']])
         maps[M['id']]['exits'] = {d: LK[M['id']][d][0] for d in M['exits']}
+    if M.get('rects'):                                     # collision by the pixel (w10_walk.rects; engine.js rectHit)
+        maps[M['id']]['rects'] = M['rects']
 import interior, rooms, m3
 import w3_town as _wt
 for _n in _wt.HOUSES:                                # the houses of the port's quarters are homes

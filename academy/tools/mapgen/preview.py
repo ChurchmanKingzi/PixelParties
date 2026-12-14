@@ -67,7 +67,7 @@ def draw(W, g, o, mid, marks=False):
     objs = M['objs']
     for n, x, y in [q for q in objs if om[q[0]][6]] + sorted([q for q in objs if not om[q[0]][6]], key=lambda q: q[2]):
         m, sp = o.sprite(n)
-        im.paste(sp, (x - m[8], y - m[3]), sp)
+        im.paste(sp, (x - m[8], y - m[3] + (m[12] if len(m) > 12 else 0)), sp)      # [12]: rows of shadow below the foot line (sheets.py)
     if marks:
         dr = ImageDraw.Draw(im)
         blk = grid(M, 'block')

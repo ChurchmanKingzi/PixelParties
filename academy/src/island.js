@@ -267,6 +267,16 @@
       for (const o of m.objs) {
         const n = D.names[o[0]], md = D.ometa[o[0]]; if (!n || !md || md[6] || !SOLID.test(n)) continue;
         const left = o[1] - md[8], y = Math.floor((o[2] - 1) / T); if (y < 0 || y >= m.h) continue;
+        // Die Bildbreite schließt den Schlagschatten ein (ein Schild ist 16 px breit, sein Bild 50): Früher sperrte das neben jedem
+        // Schild und Wegweiser ein bis zwei Zellen, auf denen nichts stand – „etwas Unsichtbares im Weg“ (Spielgestalter 14.12.2026).
+        // Wer eine Stellfläche hat (md[4] × md[5] Zellen, mittig um den Anker), sperrt genau die; nur was keine hat (Volleyballnetz),
+        // sperrt weiter über die Bildbreite. Draußen sperrt der Kartengenerator die Stellflächen ohnehin; dies fängt nur noch ab, was er
+        // bewusst ohne Sperre gesetzt hat (Boote am Strand).
+        if (md[4] > 0 && !m.inside) {                       // (Räume: unverändert, dort stehen die Stücke anders auf ihren Zellen)
+          const x0 = Math.floor((o[1] - 8 * md[4]) / T);
+          for (let cy = y - Math.max(1, md[5]) + 1; cy <= y; cy++) for (let cx = x0; cx < x0 + md[4]; cx++) if (cx >= 0 && cy >= 0 && cx < m.w && cy < m.h && B[cy * m.w + cx] !== 1) { B[cy * m.w + cx] = 1; changed++; }
+          continue;
+        }
         for (let cx = Math.floor((left + 2) / T); cx <= Math.floor((left + md[2] - 3) / T); cx++) if (cx >= 0 && cx < m.w && B[y * m.w + cx] !== 1) { B[y * m.w + cx] = 1; changed++; }
       }
       if (changed) m.block = B;
