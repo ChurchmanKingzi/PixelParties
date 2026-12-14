@@ -177,7 +177,7 @@ scene("tod_invite", {
     { when: (s)=>s.minutes < 720, text: "Early morning. The porch of bungalow 7 is still cool from the night, the row smells of toast from somewhere, and Baylee is on the top step, mending the leg of a chair with a penknife and enormous patience." },
     { when: (s)=>s.minutes >= 720, text: "Late afternoon. The porch of bungalow 7 is in shade, and Baylee is on the top step, mending the leg of a chair with a penknife and enormous patience." },
     { show: "fiona" },
-    { text: "Up the row, under a black parasol, Fiona is working her way along the porches with a stack of black-edged envelopes. She does not stop at every door: some she passes without a glance, and at others she stops and leaves one, as if she were delivering bad news in installments to people she has picked out by hand." },
+    { text: "Up the row, under a black parasol, Fiona is working her way along the porches with what is left of the stack of black-edged envelopes she had at breakfast, a good deal thinner now. She does not stop at every door: some she passes without a glance, and at others she stops and leaves one, as if she were delivering bad news in installments to people she has picked out by hand." },
     { when: (s)=>!!s.flags["tod_branden_new"], show: "branden" },
     { when: (s)=>!!s.flags["tod_branden_new"], text: "Four paces behind her comes a boy of about ten with flame-orange hair and his hands clasped behind his back, in the manner of somebody who believes he is invisible." },
     { when: (s)=>!s.flags["tod_branden_new"], show: "branden" },
