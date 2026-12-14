@@ -37419,6 +37419,91 @@ function OptionPickerDropdown({ ep, respondToPrompt }) {
   );
 }
 
+// ★ Effektwahl-Knöpfe (Spielgestalter 14.12.2026: „Die Knöpfe zur Effektauswahl sind nicht sehr hübsch — bitte komplett überarbeiten"):
+// die Antwortliste des `optionPicker` (Tushu, Secret Room, Alchemic Journal … — jede Karte mit mehreren Effekten). Jede Option ist eine
+// Pixel-Taste: links eine Tastenkappe mit der Nummer (Tasten 1–9 wählen direkt), rechts Titel (`label`, normale Groß-/Kleinschreibung statt
+// Versalien) und darunter die längere Erklärung (`description`). Die Farbe der Option (`opt.color`, sonst die Akzentfarbe) steckt in `--wf`;
+// alle Zustände (Überfahren, Tastaturfokus, gewählt, gesperrt) sind harte Ringe in `style.css` (`.pp-wahl`). `opt.disabled` graut eine Option
+// aus (nur Anzeige — das Kartenskript prüft die Antwort trotzdem; üblich ist weiter, nur Mögliches anzubieten). Klick-Klang wie jeder Knopf
+// (Knopf-Listener in app-shared.jsx). Nach der Wahl blinkt die gewählte Taste, die übrigen treten zurück, bis der Server den Prompt schließt.
+// Der Knopf-Listener erkennt Abbruch-Knöpfe am ANFANG ihres Texts — der beginnt jetzt mit der Tastennummer, deshalb entscheidet das Label
+// („No, keep my discard" klingt wie bisher als Abbruch).
+function ppWahlIstAbbruch(opt) {
+  try { return !!(window.ppIstAbbruchEtikett && window.ppIstAbbruchEtikett(opt && opt.label)); } catch (e) { return false; }
+}
+function OptionPickerListe({ ep, respondToPrompt }) {
+  const options = ep.options || [];
+  const [gewaehlt, setGewaehlt] = useState(null);
+  // Neuer Prompt (andere ID oder andere Optionen) → Wahl zurücksetzen.
+  const schluessel = (ep.promptId != null ? ep.promptId : '') + '|' + options.map(o => o.id).join(',');
+  useEffect(() => { setGewaehlt(null); }, [schluessel]);
+  // Tooltip-Karte je Option: ausdrücklich `opt.tooltipCardName`, sonst der erste Kartenname im Label
+  // („Place 1 Pollution Token" → Pollution Token, „Spawn a Mummy Token" → Mummy Token …).
+  const tooltipKarten = useMemo(() => options.map(opt => {
+    if (opt.tooltipCardName && CARDS_BY_NAME[opt.tooltipCardName]) return CARDS_BY_NAME[opt.tooltipCardName];
+    if (!opt.label) return null;
+    for (const cardName of Object.keys(CARDS_BY_NAME || {})) {
+      if (opt.label.includes(cardName)) return CARDS_BY_NAME[cardName];
+    }
+    return null;
+  }), [schluessel]);   // eslint-disable-line
+  const waehlen = (opt) => {
+    if (!opt || opt.disabled || gewaehlt != null) return;
+    setGewaehlt(opt.id);
+    window._boardTooltipSetter?.(null);
+    respondToPrompt({ optionId: opt.id });
+    // Schließt der Server den Prompt nicht (Antwort verworfen, gleicher Prompt erneut), wird die Liste nach 1,5 s wieder wählbar — nie festhängen.
+    setTimeout(() => setGewaehlt(g => (g === opt.id ? null : g)), 1500);
+  };
+  // Tasten 1–9: Option direkt wählen. Fängt die Taste in der Erfassungsphase ab, damit die Emote-Tasten 1–3 (app-emotes.jsx) nicht zugleich feuern.
+  const optRef = useRef(options); optRef.current = options;
+  const waehlenRef = useRef(waehlen); waehlenRef.current = waehlen;
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!/^[1-9]$/.test(e.key)) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      const opt = optRef.current[Number(e.key) - 1];
+      if (!opt) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (opt.disabled) return;
+      // derselbe Klang wie beim Klick (der Knopf-Listener in app-shared.jsx hört nur auf Klicks)
+      try { if (ppWahlIstAbbruch(opt)) window.playSFX?.('ui_cancel', { dedupe: 250, volume: 1.0 }); else window.playSFX?.('ui_click', { dedupe: 60 }); } catch (er) { /* ohne Klang */ }
+      waehlenRef.current(opt);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, []);
+  const tasten = options.length <= 9;
+  return (
+    <div className={'fcp-liste pp-wahl-liste' + (gewaehlt != null ? ' hat-wahl' : '')} role="group" aria-label={ep.title || 'Choose'}>
+      {options.map((opt, i) => {
+        const tooltipCard = tooltipKarten[i];
+        const istGewaehlt = gewaehlt != null && opt.id === gewaehlt;
+        return (
+          <button key={opt.id} type="button"
+            className={'pp-wahl' + (tooltipCard ? ' option-tooltip-hover' : '') + (istGewaehlt ? ' ist-gewaehlt' : '') + (opt.description ? ' hat-text' : '')}
+            style={{ '--wf': opt.color || 'var(--accent)' }}
+            disabled={!!opt.disabled}
+            aria-keyshortcuts={tasten ? String(i + 1) : undefined}
+            data-sfx={ppWahlIstAbbruch(opt) ? 'cancel' : undefined}
+            onMouseEnter={() => tooltipCard && window._boardTooltipSetter?.(tooltipCard)}
+            onMouseLeave={() => tooltipCard && window._boardTooltipSetter?.(null)}
+            onClick={() => waehlen(opt)}>
+            <span className="pp-wahl-taste" aria-hidden="true">{tasten ? i + 1 : '•'}</span>
+            <span className="pp-wahl-text">
+              <span className="pp-wahl-titel">{opt.label}</span>
+              {opt.description && <span className="pp-wahl-info">{opt.description}</span>}
+            </span>
+            <span className="pp-wahl-pfeil" aria-hidden="true" />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function CardNamePickerPrompt({ ep, onRespond }) {
   const [filter, setFilter] = useState('');
   // Only show cards that have images (exist in AVAILABLE_MAP), exclude Tokens
@@ -63922,32 +64007,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             // ★ X2: Antwortliste (`fcp-liste`) und „Abbrechen" getrennt: Passen Titel + Text + Optionen + Abbrechen nicht in den Bildschirm, scrollt NUR die Liste (und der Text, siehe
             // style.css bei `.fcp-begrenzt`); „Abbrechen" und der Titel bleiben sichtbar.
             <>
-              <div className="fcp-liste" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {(ep.options || []).map(opt => {
-                // Resolve a tooltip card: explicit `opt.tooltipCardName` wins,
-                // else auto-detect any CARDS_BY_NAME key mentioned in the
-                // option label (so "Place 1 Pollution Token" naturally pulls
-                // the Pollution Token tooltip, "Spawn a Mummy Token" pulls
-                // the Mummy Token tooltip, etc.).
-                let tooltipCard = opt.tooltipCardName ? CARDS_BY_NAME[opt.tooltipCardName] : null;
-                if (!tooltipCard && opt.label) {
-                  for (const cardName of Object.keys(CARDS_BY_NAME || {})) {
-                    if (opt.label.includes(cardName)) { tooltipCard = CARDS_BY_NAME[cardName]; break; }
-                  }
-                }
-                return (
-                  <button key={opt.id} className={'btn' + (tooltipCard ? ' option-tooltip-hover' : '')} style={{ padding: '10px 18px', fontSize: 12, borderColor: opt.color || 'var(--accent)', color: opt.color || 'var(--accent)', textAlign: 'left' }}
-                    onMouseEnter={() => tooltipCard && window._boardTooltipSetter?.(tooltipCard)}
-                    onMouseLeave={() => tooltipCard && window._boardTooltipSetter?.(null)}
-                    onClick={() => respondToPrompt({ optionId: opt.id })}>
-                    <div style={{ fontWeight: 600 }}>{opt.label}</div>
-                    {opt.description && <div style={{ fontSize: 10, opacity: .7, marginTop: 2 }}>{opt.description}</div>}
-                  </button>
-                );
-              })}
-              </div>
+              <OptionPickerListe ep={ep} respondToPrompt={respondToPrompt} />
               {ep.cancellable !== false && (
-                <button className="btn" style={{ padding: '8px 18px', fontSize: 11, borderColor: 'var(--danger)', color: 'var(--danger)', marginTop: 12 }}
+                // Abbrechen schmal und mittig unter den Effekt-Tasten — als volle Breite las es sich wie eine weitere Option.
+                <button className="btn" style={{ padding: '8px 28px', fontSize: 11, borderColor: 'var(--danger)', color: 'var(--danger)', marginTop: 16, alignSelf: 'center' }}
                   onClick={() => respondToPrompt({ cancelled: true })}>{ppCancelEsc()}</button>
               )}
             </>
