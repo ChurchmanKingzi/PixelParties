@@ -41243,7 +41243,7 @@ scene("or_hall", {
     // (51-orientation-tours.js, or_tour; stellt die Gruppen selbst am Brunnen auf und setzt or_tour_started).
     N("The first year spreads out around the fountain to wait: six minutes of sun, gulls, spray on the wind, and everybody comparing what they think they heard."),
     { run: (s) => { s.location = "quad"; s.minutes = Math.max(s.minutes, T_END + 1); } },
-    { mapTo: ["campus_core", 35, 31] },
+    { mapTo: ["campus_core", 34, 32] },
     { scene: "or_tour" },
     { end: true }
   ]
@@ -42258,7 +42258,7 @@ function put(lid, id, key, spot, when, scn, extra) {
 const OFF = [[0, 0], [1, 0], [-1, 0], [2, 1], [-2, 1], [0, 1], [1, 2], [-1, 2], [2, -1], [-2, -1], [3, 0], [-3, 0], [0, 2], [3, 2], [-3, 2], [1, -1], [-1, -1]];
 // 10:54–11:00: alle drei Gruppen am Brunnen (Übergabe von 50-orientation.js); Tavita mit „!“
 const PRE = (s) => !!s && s.day === 2 && s.minutes >= 654 && s.minutes < 660 && !F(s, "or_tour_started");
-put("quad", "tavita", "tavita_pre", ["campus_core", 35, 31], PRE, "or_tavita", { alert: (s) => PRE(s) });
+put("quad", "tavita", "tavita_pre", ["campus_core", 34, 32], PRE, "or_tavita", { alert: (s) => PRE(s) });
 COMMONS.forEach((id, i) => { if (id === "viktor") return; const o = OFF[i % OFF.length]; put("quad", id, id + "_pre", ["campus_core", 35 + o[0], 34 + o[1]], PRE, "or_m_" + id); });
 put("quad", "pilar", "pilar_pre", ["campus_core", 28, 31], PRE, "or_r_pilar");
 RARE.forEach((id, i) => { const o = OFF[i]; put("quad", id, id + "_pre", ["campus_core", 28 + o[0], 33 + o[1]], PRE, "or_r_" + id); });
@@ -63359,8 +63359,8 @@ const ISLE = [
   // die Küche
   ["commons_kitchen", "odalys", "isle_odalys", { room: "commons__0" }], ["commons_kitchen", "rafa", "isle_rafa", { room: "commons__0" }],
   // der Quad
-  ["quad", "pippa", "isle_pippa", { spot: ["campus_core", 36, 30] }], ["quad", "teobalt", "isle_teobalt", { spot: ["campus_core", 33, 22] }], ["quad", "noor", "isle_noor", { spot: ["campus_core", 35, 13] }],
-  ["quad", "junho", "isle_junho", { spot: ["campus_core", 32, 28] }], ["quad", "eloise", "isle_eloise", { spot: ["campus_core", 28, 25] }], ["quad", "cas", "isle_cas", { spot: ["campus_core", 38, 28] }],
+  ["quad", "pippa", "isle_pippa", { spot: ["campus_core", 36, 33] }], ["quad", "teobalt", "isle_teobalt", { spot: ["campus_core", 33, 22] }], ["quad", "noor", "isle_noor", { spot: ["campus_core", 35, 13] }],
+  ["quad", "junho", "isle_junho", { spot: ["campus_core", 31, 28] }], ["quad", "eloise", "isle_eloise", { spot: ["campus_core", 28, 25] }], ["quad", "cas", "isle_cas", { spot: ["campus_core", 39, 28] }],
   ["quad", "victoria", "isle_victoria", { spot: ["campus_core", 41, 33] }],
   // vor Rare Hall, am Tor
   ["main_gate", "eberhart", "isle_eberhart", { spot: ["gate", 20, 19] }], ["main_gate", "mikoto", "isle_mikoto", { spot: ["gate", 19, 17] }], ["main_gate", "marit", "isle_marit", { spot: ["gate", 24, 18] }],
@@ -63584,7 +63584,7 @@ const PLAN = [
   ["pippa", "lobby", "rare_lobby", ["gate__0", 18, 14], D2, "18:00", "22:00"],
   ["georgie", "lounge", "student_lounge", ["campus_east__5", 8, 5], D2, "08:00", "11:00"],
   ["georgie", "spectral", "spectral_terrace", ["spectral", 22, 44], D2, "14:00", "18:00"],
-  ["mikoto", "quad", "quad", ["campus_core", 36, 26], D2, "18:00", "22:00"],
+  ["mikoto", "quad", "quad", ["campus_core", 37, 26], D2, "18:00", "22:00"],
   ["inya", "arcade", "arcade", ["harbour__2", 12, 8], D2, "14:00", "18:00"],
   ["inya", "row", "commons_beach", ["commons", 22, 24], D2, "19:00", "23:59"],
   ["gideon", "terraces", "duel_terraces", ["campus_west", 59, 45], D2, "11:00", "14:00"],
@@ -75278,12 +75278,12 @@ const DAY2 = (a, b) => AND(FROM(2), T(a, b));
 const SPOTS = [
   // ── Nathan ── (bis 18:00 in Bungalow 7, 00-world.js; 07:00–07:40 und ab 21:00 im Zimmer, 91-ambient.js)
   ["nathan", "eve", "commons_beach", ["commons", 49, 23], EVE],
-  ["nathan", "fair", "quad", ["campus_core", 32, 30], FAIR],
+  ["nathan", "fair", "quad", ["campus_core", 30, 31], FAIR],
   ["nathan", "bonf", "bonfire_pit", ["commons", 48, 33], BONF],
   ["nathan", "town", "main_street", ["town_north", 34, 23], TOWN],
   ["nathan", "market", "night_market", ["harbour", 33, 17], MARKET],
   ["nathan", "beach", "beach_cove", ["tide", 46, 31], BEACH],
-  ["nathan", "board", "quad", ["campus_core", 37, 31], DAY2(460, 500)],
+  ["nathan", "board", "quad", ["campus_core", 37, 32], DAY2(460, 500)],
   ["nathan", "terr", "duel_terraces", ["campus_west", 57, 48], DAY2(660, 840)],
   ["nathan", "row", "commons_beach", ["commons", 50, 24], DAY2(840, 1080)],
   ["nathan", "kitchen", "commons_kitchen", ["commons__0", 4, 6], DAY2(1080, 1170)],
@@ -79040,12 +79040,12 @@ EV("mikoto", "quad", ["campus_core", 33, 26], BRD, "brd");
 const CF = both(at("club_fair"), FAIR);
 EV("marit", "quad", ["campus_core", 31, 27], CF, "cf");                        // Theater-Club, auf dem Koffer
 EV("eloise", "quad", ["campus_core", 28, 27], CF, "cf");                       // malt das Banner des Theater-Clubs
-EV("teobalt", "quad", ["campus_core", 34, 27], CF, "cf");                      // mit Pilars Klemmbrett
+EV("teobalt", "quad", ["campus_core", 32, 27], CF, "cf");                      // mit Pilars Klemmbrett
 EV("mikoto", "quad", ["campus_core", 38, 27], CF, "cf");                       // zwischen Gartenclub und Swim Squad
-EV("noor", "quad", ["campus_core", 39, 29], CF, "cf");                         // Judge Circle
+EV("noor", "quad", ["campus_core", 40, 29], CF, "cf");                         // Judge Circle
 EV("sunny", "quad", ["campus_core", 42, 31], CF, "cf");                        // Swim Squad, auf dem Rettungsschwimmerstuhl
 EV("cas", "quad", ["campus_core", 46, 29], CF, "cf");                          // am Stand von The Top Deck
-EV("pippa", "quad", ["campus_core", 35, 31], CF, "cf");                        // Foto-Club
+EV("pippa", "quad", ["campus_core", 34, 32], CF, "cf");                        // Foto-Club
 EV("rafa", "quad", ["campus_core", 38, 33], CF, "cf");                         // Maisbrot vom Blech
 EV("junho", "quad", ["campus_core", 24, 30], CF, "cf");                        // Design Guild
 EV("victoria", "quad", ["campus_core", 33, 35], CF, "cf");                     // ihre Bank, so weit weg wie möglich
@@ -82638,14 +82638,14 @@ SCHED("thandi", [
   ["desk", "spectral_lobby", ["spectral", 38, 33], AND(D2, OR(H(7, 9), H(18, 22)))],
 ]);
 SCHED("pilar", [
-  ["fair", "quad", ["campus_core", 36, 31], AND(DAY(3), H(13.5, 17.5))],
-  ["poster", "quad", ["campus_core", 36, 31], AND(DAY(2), H(15, 17))],
+  ["fair", "quad", ["campus_core", 36, 32], AND(DAY(3), H(13.5, 17.5))],
+  ["poster", "quad", ["campus_core", 36, 32], AND(DAY(2), H(15, 17))],
   ["fire", "bonfire_pit", ["commons", 48, 29], AND(DAY(5), H(19, 20.5))],
   ["market", "night_market", ["harbour", 31, 16], AND(DAY(6), H(18, 20))],
   ["minute", "quad", ["campus_core", 31, 34], AND(MONDAY2, H(7.5, 9))],
 ]);
 SCHED("octavia", [
-  ["fair", "quad", ["campus_core", 33, 31], AND(DAY(3), H(15.5, 16.75))],
+  ["fair", "quad", ["campus_core", 33, 32], AND(DAY(3), H(15.5, 16.75))],
   ["cafe", "cafe", ["town_north__0", 15, 10], AND(ON(5), H(10, 13))],
   ["quad", "quad", ["campus_core", 31, 23], AND(ON(1, 2, 4), H(15, 17.5))],
 ]);
@@ -85665,7 +85665,7 @@ const SCHED = [
   ["gani", "domes", "trial_dome", ["campus_west__1", 12, 9], ["day2", "classes", "club_fair", "week2"], WD, 7.5, 9],
   ["gani", "arena", "great_arena", ["campus_west__0", 26, 7], ["day2", "classes", "club_fair", "week2"], AND(WD, (s) => s.day !== 3), 15, 18],
   ["gani", "booth", "theatre", ["campus_east__4", 21, 15], ["day2", "club_fair", "week2"], WD, 18, 21],
-  ["gani", "fair", "quad", ["campus_core", 37, 27], ["club_fair"], DAY(3), 14.5, 17],
+  ["gani", "fair", "quad", ["campus_core", 38, 26], ["club_fair"], DAY(3), 14.5, 17],
   ["gani", "arcade", "arcade", ["harbour__2", 19, 7], ["town", "week2"], AND(WE, (s) => s.day !== 7), 13, 18],
   // Lucas: Practice Tables auf den Terraces; Mittagsschlange in der Mess; Club Fair (Judge Circle); Bonfire-Duelle; Samstags im Sleeve & Binder
   ["lucas", "terr", "duel_terraces", ["campus_west", 57, 43], ["post_placement"], null, 16.5, 18],
@@ -102968,7 +102968,7 @@ const stampCanvas = (r) => { const [c, g] = canvasOf(16, 16); px(g, 2, 1, 12, 14
 // durch; jetzt am Fuß der Kirchentreppe.
 // Neuer Stempelort → hier eine Zelle eintragen (ohne Eintrag gibt es kein Häuschen und damit keinen Stempel).
 const BOOTH = {
-  spectral_lobby: ["spectral", 35, 30], great_arena: ["campus_west", 37, 40], quad: ["campus_core", 30, 29], theatre: ["campus_east", 33, 36],
+  spectral_lobby: ["spectral", 35, 30], great_arena: ["campus_west", 37, 40], quad: ["campus_core", 29, 29], theatre: ["campus_east", 33, 36],
   pool: ["campus_sw", 41, 11], commons_beach: ["commons", 51, 26], main_gate: ["gate", 37, 14], w_bandstand: ["south_walk", 28, 20],
   w_cliff_lookout: ["cliff_walk", 20, 8], w_headland_light: ["headland", 31, 18], w_breakwater_end: ["breakwater", 37, 27],
   main_street: ["town_north", 34, 26], harbor: ["harbour", 40, 33], w_toll_bridge: ["toll_bridge", 44, 19], w_well_court: ["old_lanes", 24, 35],
