@@ -3617,7 +3617,7 @@ class GameEngine {
       // Stempel erst NACH `beforeSummon`, und Karten, die sich dort selbst
       // platzieren, hatten ihre Eintritts-Hooks da laengst gefeuert.
       const _bsf = this._beforeSummonInFlight;
-      if (_bsf) this._pendingTributeSummon = { ..._bsf };
+      if (_bsf) this._tributStempeln(_bsf);
     }
     // Inline heap check every 50 hook invocations (was 500 — tightened
     // after overnight OOMs kept slipping through). setInterval-based
@@ -19486,14 +19486,50 @@ this._deathWatch = (this._deathWatchStack || []).length
    *   dann separat beschwoeren).
    */
   takeTributeSummonExtras(cardName, playerIdx, hookExtras = null) {
-    const pend = this._pendingTributeSummon;
-    // Immer verbrauchen, damit der Stempel nicht auf eine spaetere,
-    // unbeteiligte Beschwoerung durchschlaegt.
-    if (pend) delete this._pendingTributeSummon;
-    const paid = !!(hookExtras && hookExtras._tributePaid)
-      || !!(pend && pend.cardName === cardName
-            && pend.playerIdx === playerIdx && pend.turn === this.gs?.turn);
+    // ★ Fix 14.12.2026 (Rubin + Green Dragoneer): die Stempel liegen als
+    // LISTE vor, je Beschwoerung (Karte + Beschwoerer) einer. Frueher gab es
+    // nur EINEN Stempel, und JEDE Einloesung loeschte ihn — auch die einer
+    // ganz anderen Karte. Eine Beschwoerung, die WAEHREND der Kostenzahlung
+    // dazwischenkommt (das Opfer stirbt → Green Dragoneer setzt sich aus der
+    // Hand aufs Feld, `summonCreatureWithHooks` loest ein), fraß so den
+    // Stempel der Opfer-Beschwoerung (Black-Thorn Dragon), und Rubin feuerte
+    // nicht. Jetzt verbraucht eine Einloesung nur den eigenen Stempel;
+    // fremde bleiben fuer ihre Beschwoerung liegen.
+    const turn = this.gs?.turn;
+    const liste = (this._pendingTributeSummons || []).filter(s => s.turn === turn);
+    let paid = !!(hookExtras && hookExtras._tributePaid);
+    for (let i = liste.length - 1; i >= 0; i--) {
+      if (liste[i].cardName === cardName && liste[i].playerIdx === playerIdx) {
+        liste.splice(i, 1);
+        paid = true;
+        break;
+      }
+    }
+    if (liste.length > 0) this._pendingTributeSummons = liste;
+    else delete this._pendingTributeSummons;
     return paid ? { _tributePaid: true } : {};
+  }
+
+  /**
+   * Tribut-Stempel setzen (aus `runHooks` beim echten Opfer, solange eine
+   * Beschwoerung ihre Kosten zahlt). Ein Stempel je Karte + Beschwoerer:
+   * ein aelterer derselben Beschwoerung (Rest einer abgebrochenen) wird
+   * ersetzt, Stempel anderer Zuege verfallen.
+   */
+  _tributStempeln(frame) {
+    const turn = this.gs?.turn;
+    const liste = (this._pendingTributeSummons || [])
+      .filter(s => s.turn === turn && !(s.cardName === frame.cardName && s.playerIdx === frame.playerIdx));
+    liste.push({ cardName: frame.cardName, playerIdx: frame.playerIdx, turn: frame.turn });
+    this._pendingTributeSummons = liste;
+  }
+
+  /** Tribut-Stempel EINER Beschwoerung verwerfen (Kostenzahlung abgebrochen / Beschwoerung verworfen). */
+  _tributStempelVerwerfen(cardName, playerIdx) {
+    const liste = (this._pendingTributeSummons || [])
+      .filter(s => !(s.cardName === cardName && s.playerIdx === playerIdx));
+    if (liste.length > 0) this._pendingTributeSummons = liste;
+    else delete this._pendingTributeSummons;
   }
 
   /**
@@ -19589,8 +19625,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const res = await _pay.call(script, ctx);
         if (res === false) {
           delete this._tauschPlatz;
-          if (this._pendingTributeSummon && this._pendingTributeSummon.cardName === cardName
-              && this._pendingTributeSummon.playerIdx === playerIdx) delete this._pendingTributeSummon;
+          this._tributStempelVerwerfen(cardName, playerIdx);
           return false;
         }
         this._summonKostenBezahlt = { cardName, playerIdx, turn: this.gs?.turn, data: (res && typeof res === 'object') ? res : {}, tribut: this._tributLog?.n || 0 };
@@ -19732,8 +19767,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!k) return;
     delete this._summonKostenBezahlt;
     delete this._tauschPlatz;
-    const p = this._pendingTributeSummon;
-    if (p && p.cardName === k.cardName && p.playerIdx === k.playerIdx) delete this._pendingTributeSummon;
+    this._tributStempelVerwerfen(k.cardName, k.playerIdx);
   }
 
   async _runBeforeSummon(cardName, playerIdx, heroIdx, hookExtras = {}, reservedSlot = -1) {
@@ -19782,11 +19816,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const res = await script.beforeSummon(ctx);
       // Der Stempel wird beim OPFER gesetzt (siehe runHooks); wurde die
       // Beschwoerung anschliessend doch abgeblasen, gehoert er weg.
-      if (res === false && this._pendingTributeSummon
-          && this._pendingTributeSummon.cardName === cardName
-          && this._pendingTributeSummon.playerIdx === playerIdx) {
-        delete this._pendingTributeSummon;
-      }
+      if (res === false) this._tributStempelVerwerfen(cardName, playerIdx);
       return res !== false;
     } catch (err) {
       console.error(`[beforeSummon] ${cardName} threw:`, err.message);
@@ -26265,10 +26295,83 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Per-Hero-Gate der KARTE (Lesson in the Arts, Living Illusion) gilt auch fuer geschenkte Zusatzaktionen.
       if (script?.canPlayWithHero && !this._mitWirker(playerIdx, heroIdx, fremd ? hs : null,
           () => script.canPlayWithHero(this.gs, playerIdx, heroIdx, cd, this))) continue;
+      // ★ 14.12.2026: die übrigen Karten-/Spielersperren von `validateActionPlay` (Divine Gift of Creation, Friendship, Trial of Coolness, Knife Throw, Nasty Prank,
+      // Rioting Village, Heldenbeschränkungen, Nulled/Silenced …) — EINE Stelle für alle Zusatzaktions-Güsse, siehe `effektGussKartenSperre`.
+      if (this.effektGussKartenSperre(playerIdx, heroIdx, cardName, { heroOwner: hs,
+          ohneStatus: this.canBypassCasterRequirementForSpell(playerIdx, heroIdx, cd, cardName) })) continue;
       seen.add(cardName);
       eligible.push(cardName);
     }
     return eligible;
+  }
+
+  /**
+   * ★ 14.12.2026 (Spielgestalter: „Effekte, die einen Spell benutzen/performen, prüfen dessen Beschränkungen nicht") — Spiegel der Karten- und Spielersperren aus
+   * `validateActionPlay` für Effekt-Güsse und geschenkte Zusatzaktionen (`getHeroEligibleActionCards`: Coffee, Junshi, Yukana, Ellie, Furious Anger, Taio, Tushu …),
+   * die dort bisher fehlten. Bewusst OHNE Zug-, Phasen- und Aktions-Buchhaltung, Hand, Stufe und Wisdom — die regelt jeder Effekt nach seinem Text.
+   * Einmal pro Spiel, `spellPlayCondition`, Eraser Beam, Thalia, Areas und `canPlayWithHero` prüft `getHeroEligibleActionCards` schon selbst.
+   * Wer diese Tore in `validateActionPlay` ändert, zieht sie hier nach.
+   * @param {object} o  { heroOwner (Brettseite des Wirkers), ohneStatus (eine Kreatur wirkt, nicht der Held: Wolflesia — keine Heldenstatus-Tore) }
+   * @returns {boolean} true = gesperrt
+   */
+  effektGussKartenSperre(playerIdx, heroIdx, cardName, { heroOwner = playerIdx, ohneStatus = false } = {}) {
+    const gs = this.gs;
+    const ps = gs.players[playerIdx];
+    const cd = this._getCardDB()[cardName];
+    if (!ps || !cd) return true;
+    const script = loadCardEffect(cardName);
+    if (script?.neverPlayable) return true;
+    if (this.isBorisBlocked(cardName, playerIdx)) return true;
+    // Divine Gift of Creation: „you cannot use those cards … for the rest of the turn"
+    if (ps._creationLockedNames?.has(baseCardName(cardName))) return true;
+    const istZauber = cd.cardType === 'Spell';
+    const istAngriff = cd.cardType === 'Attack';
+    if (!istZauber && !istAngriff) return false;
+    const hero = gs.players[heroOwner]?.heroes?.[heroIdx];
+    if (!hero?.name) return true;
+    if (this.heroPranked(hero, cd.name)) return true;   // Nasty Prank
+    if (istAngriff && ps._soleAttackTurn === gs.turn) return true;   // Knife Throw: „the only Attack you play this turn"
+    if (ps._attackSpellLockedTurn === gs.turn) return true;   // Trial of Coolness
+    if (istZauber && ps.supportSpellLocked && hasSpellSchool(cd, 'Support Magic')) return true;   // Friendship Lv1
+    if (script?.requiresTargetKind && !this.hasRequiredTargetKind(playerIdx, script.requiresTargetKind)) return true;
+    if (script?.blockedByHandLock && ps.handLocked) return true;
+    if (script?.blockedByDrawLock && ps.drawLocked) return true;
+    if (this._cardBlockedBySearchLock(script, cd, ps, playerIdx)) return true;
+    if (script?.blockedByPileLock && this.isPileLockedFor(playerIdx)) return true;
+    // Heldenstatus, die Spells/Attacks verbieten (wie `validateActionPlay`, mit derselben Ausnahme `canPlayDespiteStatuses`).
+    if (!ohneStatus) {
+      const st = hero.statuses || {};
+      const sperrt = (istZauber && (st.nulled || st.magic_silenced || st.frightened || st.polymorphed || st.berserked));
+      if (sperrt) {
+        let trotz = false;
+        if (typeof script?.canPlayDespiteStatuses === 'function') {
+          try { trotz = !!this._mitWirker(playerIdx, heroIdx, heroOwner !== playerIdx ? heroOwner : null, () => script.canPlayDespiteStatuses(gs, playerIdx, heroIdx, cd, this)); }
+          catch { trotz = false; }
+        }
+        if (!trotz) return true;
+      }
+      if (istAngriff && st.berserked && (hero._attacksThisTurn || 0) >= 2) return true;
+    }
+    // Brettweite Spielsperren (Rioting Village …).
+    for (const inst of this.cardInstances) {
+      if (inst.faceDown || !inst.isActiveIn()) continue;
+      const sperre = loadCardEffect(inst.name)?.blocksCardPlay;
+      if (typeof sperre !== 'function') continue;
+      try { if (sperre(gs, playerIdx, cd, this, inst)) return true; }
+      catch (err) { console.error(`[blocksCardPlay] ${inst.name}:`, err.message); }
+    }
+    // Heldenbeschränkungen (Heldenskript und Ausrüstung mit `canPlayCard`) — die Karte kommt aus der Hand.
+    const herkunft = { handIndex: (ps.hand || []).indexOf(cardName), fromHand: (ps.hand || []).includes(cardName), fromCreation: false };
+    const heroScript = this.heroScript(hero);
+    if (heroScript?.canPlayCard && !this.isHeroPassiveDormant(heroOwner, heroIdx)
+        && !heroScript.canPlayCard(gs, heroOwner, heroIdx, cd, this, herkunft)) return true;
+    for (const inst of this.cardInstances) {
+      if (inst.owner !== heroOwner || inst.zone !== 'support' || inst.heroIdx !== heroIdx) continue;
+      if (!inst.counters?.treatAsEquip) continue;
+      const equipScript = loadCardEffect(inst.name);
+      if (equipScript?.canPlayCard && !equipScript.canPlayCard(gs, heroOwner, heroIdx, cd, this, herkunft)) return true;
+    }
+    return false;
   }
 
   /**
@@ -27380,7 +27483,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     const gs = this.gs;
     // ★ W85c: ein VERZÖGERTER Zauber (Ghostly Warning, Atta) wirkt am Ende eines Zuges, in dem sein Wirker NICHT am Zug ist (Atta: Ende des GEGNERZUGES) und in der End-Phase. Ein Sofort-Guss
     // innerhalb davon (Chaos Magic prüft den gefundenen Spell mit `kannSofortWirken`) darf daran nicht scheitern: `gs._verzoegertWirkt` = Sitz des Wirkers, nur während des Gusses gesetzt.
-    const _verzWirkt = !!opts.sofortGuss && gs._verzoegertWirkt === pi;
+    // ★ 14.12.2026: `opts.zugUnabhaengig` (nur mit `sofortGuss`) — der Effekt-Guss darf laut Kartentext in JEDEM Zug laufen („during either player's turn": Rubin). Dann entfallen nur
+    // die Tore „am Zug" und „Main/Action Phase"; alle Karten-, Sperr-, Status- und Bedingungstore bleiben.
+    const _verzWirkt = !!opts.sofortGuss && (gs._verzoegertWirkt === pi || !!opts.zugUnabhaengig);
     this._validateGrund = null;   // Ablehnungsgrund dieser Pruefung (nur einzelne Gruende werden benannt, s. Level-Pruefung)
     if (pi < 0 || (pi !== gs.activePlayer && !_verzWirkt)) return null;
 
@@ -28579,7 +28684,14 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /** Darf dieser Held diesen Spell JETZT wirken (ohne Hand, ohne Stufen)? */
-  kannSofortWirken(playerIdx, heroIdx, cardName, wirkerSeite = playerIdx, { alsZusatzaktion = false } = {}) {
+  /**
+   * ★ 14.12.2026 (Spielgestalter: „Rubin castet Spells ohne ihre Bedingungen zu prüfen") — das ist die EINE Antwort auf „darf dieser Held diesen Spell als EFFEKT-Guss benutzen?"
+   * für jeden Effekt, der einen Spell „performen/benutzen … as an additional Action" lässt: dieselben Tore wie `validateActionPlay` (Einmal pro Spiel/Divine Gift, `spellPlayCondition`
+   * wie Laser Volleys „1 pro Zug", Namenssperren von Divine Gift of Creation, Eraser Beam, Thalia, Friendship, Trial of Coolness, Areas, Heldenbeschränkungen, Nulled/Silenced …),
+   * aber ohne Hand-, Stufen- und Wisdom-Prüfung — die richten sich nach dem Kartentext des Effekts („regardless of its level") und prüft der Aufrufer selbst.
+   * `zugUnabhaengig`: der Effekt läuft laut Text auch außerhalb des eigenen Zuges bzw. der Main/Action Phase.
+   */
+  kannSofortWirken(playerIdx, heroIdx, cardName, wirkerSeite = playerIdx, { alsZusatzaktion = false, zugUnabhaengig = false } = {}) {
     try {
       // Der Guss ist eine ZUSATZAKTION (Chaos-Diamond): Duigno („cannot perform
       // any other additional Actions") und Mission of the Light Brigade sperren sie.
@@ -28594,6 +28706,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
       return !!this.validateActionPlay(playerIdx, cardName, -1, heroIdx, ['Spell'], {
         sofortGuss: true,
+        ...(zugUnabhaengig ? { zugUnabhaengig: true } : {}),
         ...(wirkerSeite !== playerIdx ? { charmedOwner: wirkerSeite } : {}),
       });
     } catch (err) {
@@ -28670,7 +28783,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Moment des Wirkens geprueft — Status (Nulled, Silenced, Frozen, tot),
     // Spell-Sperren (Eraser Beam), Spielbedingungen und Einmal-pro-Spiel.
     // Faellt eine Pruefung durch, fizzelt der Spell: er wird nicht gewirkt.
-    if (opts.pruefen && cardData.cardType === 'Spell' && !this.kannSofortWirken(playerIdx, heroIdx, cardName, wirkerSeite, { alsZusatzaktion: !!opts.pruefenZusatz })) {
+    if (opts.pruefen && cardData.cardType === 'Spell' && !this.kannSofortWirken(playerIdx, heroIdx, cardName, wirkerSeite, { alsZusatzaktion: !!opts.pruefenZusatz, zugUnabhaengig: !!opts.pruefenZugUnabhaengig })) {
       this.log('immediate_cast_fizzled', { player: ps.username, hero: hero.name, card: cardName, by: opts.by || null });
       await this.zeigeFizzle(cardName, { playerIdx, grund: 'cannot_cast_now' });
       return { cancelled: true, fizzled: true };
@@ -28889,14 +29002,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     this.gs._spellCancelled = _cancelVorher;
     // „Only 1 per game" (Hymn of Rebirth, Divine Gift …): auch der Sofort-Guss
     // verbraucht das Einmal-Limit — der regulaere Weg stempelt in server.js.
-    if (!abgebrochen && cardData.cardType === 'Spell') {
-      this.thaliaNotiereSupportZauber(playerIdx, cardName);   // W49a (Thalia): 1 Kopie je Support Spell pro Zug
-      const _opgScript = loadCardEffect(cardName);
-      if (_opgScript?.oncePerGame || _opgScript?.oncePerGameKey) {
-        if (!ps._oncePerGameUsed) ps._oncePerGameUsed = new Set();
-        ps._oncePerGameUsed.add(_opgScript.oncePerGameKey || cardName);
-      }
-    }
+    if (!abgebrochen && cardData.cardType === 'Spell') this.effektGussVerbuchen(playerIdx, cardName);
     if (abgebrochen) {
       // ★ v979: Aus der HAND ist nichts zurueckzulegen — die Karte hat
       // sie nie verlassen, und es ist auch nichts geflogen. Nur der
@@ -29039,6 +29145,23 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     }
     return { cancelled: false };
+  }
+
+  /**
+   * ★ 14.12.2026: die Einmal-Limits eines Effekt-Gusses verbuchen — „Only 1 per game" (Divine Gift, Hymn of Rebirth …: `ps._oncePerGameUsed`) und Thalias „1 Kopie je Support Spell
+   * pro Zug". Der regulaere Weg stempelt in server.js (`doPlaySpell`); jeder Effekt, der einen Spell selbst auffuehrt (`_castSpellImmediately`, Learning, Rubin …), ruft DIESE Stelle,
+   * sobald der Guss nicht abgebrochen wurde (auch negiert: die Aktivierung hat begonnen).
+   */
+  effektGussVerbuchen(playerIdx, cardName) {
+    const ps = this.gs.players[playerIdx];
+    if (!ps) return;
+    if (this._getCardDB()[cardName]?.cardType !== 'Spell') return;
+    this.thaliaNotiereSupportZauber(playerIdx, cardName);   // W49a (Thalia): 1 Kopie je Support Spell pro Zug
+    const sc = loadCardEffect(cardName);
+    if (sc?.oncePerGame || sc?.oncePerGameKey) {
+      if (!ps._oncePerGameUsed) ps._oncePerGameUsed = new Set();
+      ps._oncePerGameUsed.add(sc.oncePerGameKey || cardName);
+    }
   }
 
   /**
@@ -35384,7 +35507,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       spec = { ...spec, requiredInstIds: [...new Set([...(spec.requiredInstIds || []), ...ctx._requiredSacrificeInstIds])] };
     }
     const pi = ctx.cardOwner;
-    const selfId = ctx.card?.id;
+    // `spec.selbstErlaubt`: die zahlende Karte darf sich selbst opfern („sacrifice a Creature you control" eines
+    // Aktiv-Effekts, Green Dragoneer). Sonst wie immer ausgenommen (eine Beschwörung kann sich nicht selbst bezahlen).
+    const selfId = spec?.selbstErlaubt ? null : ctx.card?.id;
     const candidates = this._collectSacrificeCandidates(pi, spec, selfId);
     // ★ v972: Mit Fremdzielen (`spec.extraTargets`) ist „kein gueltiges
     // Opfer vorhanden" KEIN Grund zu verpuffen — der Waehler oeffnet
