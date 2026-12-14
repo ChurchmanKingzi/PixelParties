@@ -113,7 +113,7 @@ def mess(mk):
 
 def cafe(mk):
     """Café Cantrip: the bar with its kitchen behind it and four stools in front, a sofa corner under the chalkboard,
-    four round tables with padded chairs."""
+    three round tables with padded chairs."""
     R = mk(19, 13)
     R.L(6, 3, 'tl')
     R.exit(11)
@@ -126,7 +126,7 @@ def cafe(mk):
     H.p('i_ysofa1_pink_e', 1, 8); H.p('i_xcoffee_wood', 2, 7); H.p('i_plant', 6, 6)
     # the tables
     T, C = 'i_roundtable', 'i_ychair_pink'
-    H.p(T, 2, 11); H.c(C, 1, 11, 'e'); H.c(C, 4, 11, 'w'); H.c(C, 3, 10)      # a row clear of the sofa
+    # (three tables: the fourth stood in the sofa corner, its chair in the sofa - verify_clip.py)
     H.p(T, 7, 8); H.c(C, 6, 8, 'e'); H.c(C, 9, 8, 'w'); H.c(C, 7, 9, 'n'); H.c(C, 8, 7)
     H.p(T, 12, 10); H.c(C, 14, 10, 'w'); H.c(C, 12, 9); H.c(C, 13, 11, 'n')
     H.p(T, 15, 8); H.c(C, 14, 8, 'e'); H.c(C, 17, 8, 'w'); H.c(C, 16, 7)
@@ -284,7 +284,7 @@ def spa(mk):
     H.p('i_ybench_e', 1, 7); H.p('i_xplant_fern', 1, 9)
     H.p('i_ytub', 1, 11); H.p('i_screen', 4, 11); H.p('i_ytub', 6, 11); H.p('i_xbucket', 9, 11, solid=False)
     R.rug('towel_red', 10, 7); R.rug('towel_blue', 10, 11); R.rug('towel_yellow', 2, 5)
-    H.p('i_counter_w', 14, 12); H.opt('i_xplant_snake', 14, 4)
+    H.opt('i_counter_w', 13, 11); H.opt('i_xplant_snake', 14, 4)   # the desk a row up: clear of the door mat
     # the quiet room
     H.w('i_hang_mirror1', 18)
     H.p('i_xplant_palm', 16, 3); H.p('i_xtowels_leaf', 17, 3)     # clear of the head of the cot by the wall

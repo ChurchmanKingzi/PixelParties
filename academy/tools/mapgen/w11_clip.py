@@ -61,6 +61,7 @@ def unclip(mp, points=(), late=False):
     key = lambda o: (o[2], o[1])
     rim = lambda o: min(o[1] // T, (o[2] - 1) // T, mp.w - 1 - o[1] // T, mp.h - 1 - (o[2] - 1) // T) <= 1
     n = dict(gone=0, moved=0, left=0)
+    nostair = set()                                            # cells at the head and foot of steps: move() stands nothing there
 
     def kind(o):
         """0 never moves, 1 wild growth or stone, 2 loose made thing, 3 tree, 4 a strewn thing on the map's rim (goes, its cell stays closed)"""
@@ -74,7 +75,7 @@ def unclip(mp, points=(), late=False):
         if mp.is_build(o) and not vc.NOBUILD.search(name):
             return 0
         if rim(o):
-            return 4 if name.startswith(w10.DROP) or name.startswith('planter') else 0
+            return 4 if name.startswith(w10.DROP) or name.startswith(('planter', 'lamp')) else 0
         if late:
             return 0
         if name.startswith(MOVES):
@@ -119,12 +120,12 @@ def unclip(mp, points=(), late=False):
         for _, dx, dy in cands:
             cand = (name, x + dx * T, y + dy * T)
             cs = mp.foot(cand) or [(cand[1] // T, (cand[2] - 1) // T)]
-            if not all(mp.free(cx, cy) and (cx, cy) not in mp.keep and (cx, cy) not in pts and (cx, cy) not in mp.reserved and mp.deco[cy][cx] not in mp.stairs
+            if not all(mp.free(cx, cy) and (cx, cy) not in mp.keep and (cx, cy) not in pts and (cx, cy) not in mp.reserved and mp.deco[cy][cx] not in mp.stairs and (cx, cy) not in nostair
                        and min(cx, cy, mp.w - 1 - cx, mp.h - 1 - cy) > 1 for cx, cy in cs):
                 continue
             if w10._in_zone(mp, cand, zones) or w10._hidden_share(mp, cand, builds) > 0.05 or w10._hides(mp, cand):
                 continue
-            if hits(cand):
+            if hits(cand) or (nostair and vc.on_stairs(SP(name), cand, *vc.stair_cells(mp.deco, mp.stairs, [o_ for o_ in mp.objs if o_[0].startswith('ter_steps')], SM))):
                 continue
             if name in ('lamp', 'st_gaslamp') and any(p[0] == name and abs(p[1] - cand[1]) < 3 * T and abs(p[2] - cand[2]) < 40 for p in mp.objs):
                 continue
@@ -190,6 +191,35 @@ def unclip(mp, points=(), late=False):
                 stuck.add((tuple(a), b and tuple(b)))
         if not did:
             break
+    # steps stay clear (verify_clip `stairs`): nothing stands on a flight, at its head or at its foot, no crown hangs over it
+    for _ in range(6):
+        ids = mp.stairs
+        Sc, Zc = vc.stair_cells(mp.deco, ids, [o for o in mp.objs if o[0].startswith('ter_steps')], SM)
+        Zc |= vc.passage(mp.objs)                              # ... and nothing in the arch of a gate
+        did = False
+        for o in list(mp.objs):
+            if o not in mp.objs or not vc.on_stairs(SP(o[0]), o, Sc, Zc):
+                continue
+            k = kind(o)
+            if tuple(o) in mp.fixed or (mp.is_build(o) and not vc.NOBUILD.search(o[0])) or vc.WALLS.search(o[0]) or o[0].startswith(('duel_', 'lamp_glow', 'ter_', 'rim_')) or o[0] == 'gate':
+                continue
+            nostair.clear(); nostair.update(Zc)
+            if k in (1, 3, 4) or o[0].startswith(w10.SMALL):
+                gone(o)
+                did = True
+            elif not ((set(mp.foot(o)) | {(o[1] // T, (o[2] - 1) // T)}) & pts):   # a sign, a lamp, a bench: beside the flight
+                n0 = n['gone']
+                move(o)
+                did = True
+        nostair.clear()
+        if not did:
+            break
+    # the row of small things along the map's rim never stands on a road or path
+    road = set(i for i, t_ in enumerate(mp.terrains) if t_ in ('dirt', 'cobble', 'plaza', 'gravel', 'plank')) if getattr(mp, 'terrains', None) else set()
+    for o in list(mp.objs):
+        c = (o[1] // T, (o[2] - 1) // T)
+        if road and o[0].startswith(w10.SMALL) and rim(o) and mp.inb(*c) and mp.terr[c[1]][c[0]] in road and tuple(o) not in mp.fixed:
+            gone(o)
     # the face of every house shows (verify_clip `front`, `door`): of the growth that stands before it, the piece that hides most goes
     doors = [(d[6], d[7]) if len(d) > 7 and d[6] is not None else (d[2] * T + 8 + d[4] * 8, d[3] * T + 8 + d[5] * 8) for d in mp.M.get('doors') or ()]
     for _ in range(40):

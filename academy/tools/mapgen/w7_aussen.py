@@ -556,7 +556,7 @@ SITE_YARD = [
     ('site_wagon', -7, 6), ('site_toilet', -7, 2), ('site_sand', -6, -2), ('site_mixer', -6, 0), ('site_tub', -4, -3), ('site_bags', -5, 1), ('site_barrow', -5, 3),
     ('site_slates', -3, -5), ('site_slates', -2, 5), ('planks', -6, -5),
     ('site_panel', -3, 6), ('site_sign', -2, 6), ('site_sign', 5, 6), ('site_panel', 6, 6), ('site_panel', 7, 6),
-    ('rim_skip_orange', 8, 4), ('site_rubble', 9, 1), ('site_slates', 9, -2), ('planks', 9, -4), ('site_bags', 10, 3), ('site_tub', 7, 3),
+    ('rim_skip_orange', 8, 4), ('site_rubble', 9, 1), ('site_slates', 9, -2), ('planks', 10, -5), ('site_bags', 10, 3), ('site_tub', 7, 3),
 ]
 # ... and what stands there once the work is done: beds along the lane, tubs by the door, a bench
 TIDY_YARD = [

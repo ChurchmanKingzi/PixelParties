@@ -290,7 +290,7 @@ for m_ in maps.values():
         import re as _re
         p_['text'] = PL[p_['id']][1] if p_['id'] in PL else ' '.join(_re.split(r'(?<=[.!?])\s+', SG.get(p_['id'], ''))[:2])
 data = {'tile': 16, 'cols': meta['cols'], 'terrains': meta['terrains'], 'rows': meta['rows'], 'names': names, 'ometa': [ometa[n] for n in names], 'maps': maps,
-        'start': ['gate', j[0], j[1] + 5], 'decoIdx': {k: v for k, v in meta['deco'].items() if k.startswith(('f_', 'w_', 'spring')) or k == 'lava0'}, 'anim': {str(meta['deco']['fall0']): 3, str(meta['deco']['lava0']): 3},
+        'start': ['gate', j[0], j[1] + 5], 'stairIdx': sorted(v for k, v in meta['deco'].items() if k.startswith(__import__('w10_walk').STAIRS)), 'decoIdx': {k: v for k, v in meta['deco'].items() if k.startswith(('f_', 'w_', 'spring')) or k == 'lava0'}, 'anim': {str(meta['deco']['fall0']): 3, str(meta['deco']['lava0']): 3},
         'gridSize': [world_plan.COLS, world_plan.ROWS], 'smoke': SMOKE,
         # rooms built at run time (room-builder.js, island.js) and the engine's texts: older piece -> its figure-sized successor; lift of the new windows
         'replace': {o: n for o, n in sorted(rooms.REPL.items()) if n in ni}, 'winLift': {n: v for n, v in sorted(rooms.WINLIFT.items()) if n in ni},

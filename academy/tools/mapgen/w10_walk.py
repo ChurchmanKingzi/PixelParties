@@ -674,6 +674,7 @@ def rects(mp, lanes):
 FILL = {'rock': ('rock', 'rock2', 'rock3'), 'ash': ('rock', 'rock2', 'rock3'), 'bank': ('rock', 'rock2'), 'sand': ('rock', 'rock2'), 'gravel': ('rock', 'rock2'),
         'dirt': ('bush', 'rock'), 'cobble': ('rock',), 'plaza': ('bush',), 'plank': ('rock',)}
 FILL_DEF = ('bush', 'fern', 'bush')
+STAIRS = ('stairs', 'rws_', 'rw_steps', 'stfoot')            # ground pictures that are steps (verify_clip `stairs`)
 SMALL = ('rock', 'rock2', 'rock3', 'basalt', 'bush', 'bush_f', 'fern', 'stump', 'lava_rock3', 'shard', 'tallgrass', 'junglegrass')
 
 
@@ -833,7 +834,8 @@ def tidy(M, SM, sheet, keep, terrains, states=None, deco=None, points=(), figs=(
             m = SM[n]
             reserved |= set((cx, cy) for cy in range((y - m[3]) // T, (y - 1) // T + 1) for cx in range((x - m[8]) // T, (x - m[8] + m[2] - 1) // T + 1))
     mp = Map(M, SM, sheet, keep, fixed, reserved)
-    mp.stairs = set(v for k, v in (deco or {}).items() if k.startswith('stairs'))   # steps stay clear; other ground pictures (paving) carry things
+    mp.stairs = set(v for k, v in (deco or {}).items() if k.startswith(STAIRS))
+    mp.terrains = list(terrains)   # steps stay clear; other ground pictures (paving) carry things
     mp.figs = set(tuple(c) for c in figs)                      # where a figure stands: the story's cells and the named spots
     lanes = passages(mp)
     doors_and_edges(mp, lanes)

@@ -481,6 +481,8 @@ class Room:
         cd = 1 if chair else 0
         chair = s.v(chair, 'n')                               # chairs in front of a table are seen from behind
         sy = max(sy, -(-(s.SM[name][3] * 2 // 3) // 16) + cd)   # rows far enough apart that a piece hides at most a third of the one behind it
+        if _re.search(r'sofa|couch', name):                   # ... and sofas so that none stands in the one behind it (verify_clip)
+            sy = max(sy, -(-(s.SM[name][3] + 2) // 16))
         nx = min(nx, max(0, (x1 - x0 + 1 - 2 * mx - fw) // sx + 1))
         ny = min(ny, max(0, (y1 - y0 + 1 - 2 * my - fd - cd) // sy + 1))
         ox = x0 + mx + ((x1 - x0 + 1 - 2 * mx) - ((nx - 1) * sx + fw)) // 2
@@ -1034,6 +1036,13 @@ class Room:
             sp = SP(o[0])
             return None if sp is None else vc.in_wall(sp, o, Fl)
 
+        exf = (s.w - s.ex) if flip else s.ex
+
+        def mat(o):
+            """the piece (as it will stand) on the strip beside the door mat"""
+            sp = SP(o[0])
+            return bool(s.ex is not None and sp is not None and not s.SM[o[0]][6] and vc.at_mat(sp, o[1] - sp['m'][8], o[2] - sp['m'][3], exf, s.h))
+
         def ent(i):
             return next((e for e in s.stood if e[0] == i), None)
 
@@ -1064,14 +1073,14 @@ class Room:
                 if (sign and d * sign < 0) or abs(nx - x0) > NUDGE2 + 2:
                     continue
                 cand = (n, nx, y)
-                if wall(fin(cand)) or (cl and not was and _reaches(s.SM, n, nx, y, cl)):
+                if wall(fin(cand)) or mat(fin(cand)) or (cl and not was and _reaches(s.SM, n, nx, y, cl)):
                     continue
                 if mates:                                   # a table takes its chairs along
                     snap = list(s.objs)
                     s.objs[i] = cand
                     for j in mates:
                         s.objs[j] = (s.objs[j][0], s.objs[j][1] + d, s.objs[j][2])
-                    if not hits(i) and not any(hits(j) or wall(fin(s.objs[j])) for j in mates):
+                    if not hits(i) and not any(hits(j) or wall(fin(s.objs[j])) or mat(fin(s.objs[j])) for j in mates):
                         return True
                     s.objs[:] = snap
                     continue
@@ -1186,7 +1195,7 @@ class Room:
                 if o in stuck or ent(i) is None:
                     continue
                 h = [j for j in hits(i) if not (s.objs[j] in stuck and ent(j) is None)]
-                if wall(fin(o)) or h:
+                if wall(fin(o)) or h or (mat(fin(o)) and ent(i) is not None and not set(ent(i)[1]) & s.fixed and not (hn is not None and i < hn)):
                     bad = (i, h)
                     break
             if bad is None:
@@ -1221,12 +1230,8 @@ class Room:
                     face[(x, y)] = 'base'
                 elif (x, y + 2) in F:
                     face[(x, y)] = 'top'
-        dbg = (lambda t: print('done', CUR.get('rid'), t, len(s.objs), sorted(o[0] for o in s.objs if not s.SM[o[0]][6]))) if __import__('os').environ.get('MAPGEN_DBG') == CUR.get('rid') else (lambda t: None)
-        dbg('start')
         s.apart()
-        dbg('apart')
         s.ways(flip)
-        dbg('ways')
         def lonely():                                        # a house: no chair or stool without a table, desk or bench beside it
             tab = set()
             for idx, cs, solid in s.stood:
@@ -1241,11 +1246,8 @@ class Room:
         if getattr(s, 'lonely', False):
             lonely()
         s.unclip(flip)
-        dbg('unclip')
         s.view(flip)
-        dbg('view')
         s.unclip(flip, move=False)
-        dbg('unclip2')
         if getattr(s, 'lonely', False):                      # ... nor one whose table has just been taken out
             lonely()
         s.lone_out(flip)

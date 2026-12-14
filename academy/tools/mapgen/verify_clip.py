@@ -8,41 +8,35 @@ paints: by the cell row of the base line, within a row as listed; a thing before
 the house (engine.js `late`). Flat sprites (rugs, paving, pools of light) lie under everything and are no party here; the
 dithered shadow a sprite casts is no part of it.
 
-What a thing is made of, for this check:
-  body   every solid pixel of the sprite.
-  base   what stands on the ground: the solid pixels of the lowest D rows (D = the depth of its footprint in cells x 16,
-         at least one cell), in the columns its foot takes (the lowest rows of the sprite, so the pole and plate of a
-         parasol, the trunk of a tree, the legs and box of a piece of furniture - not a crown or a canopy overhead).
-         A building: per column, the lowest D rows (its front may run slanted).
-  upright  a thing that shows a front face one can stand another thing against: a building, a fence, wall or hedge, and
-         every sprite that rises UP rows above its own base (a tree, a lamp, a wardrobe, a shelf). Everything else is LOW:
-         one sees it from above (a bed, a table, a chest, a bench, a basin), its whole body is ground it takes.
+The rule (the eye is the yardstick): two things share NO pixel and do not touch - between the bodies of two made things
+lie at least GAP pixels of ground one can see (a bed: GAP_BED, so nothing stands in its outline or right at its foot;
+a duel table with its stools and players: GAP_DUEL). The body is every solid pixel of the sprite; the dithered shadow it
+casts is no part of it.
 
-Rules, for a thing R and a thing F painted after it (F stands before or beside R):
-  in     the bases of the two share pixels; two houses: their plans (footprint cells) share a cell; a thing and a house:
-         the thing stands inside the plan behind the front line and shows.
-  touch  the bases of the two lie side by side with less than GAP pixels of ground between them.
-  on     R is low and the lower body of F (its base and the OVER rows above it; all of F if F is low too) lies over the body of R: the chest in
-         the foot of the bed, the back of a chair over a bed's footboard, a lamp post across the bench behind it.
-  foot   R is low and the base of F ends on the body of R with less than GAP pixels of ground between them.
-  hide   F is a tree and covers a quarter or more of a made thing behind it that a place is known by (a lamp, a stall, a
-         sign, a parasol, a fountain, a bench ...): a tree does not grow before a stall or over a lamp. Cloth (a parasol,
-         a stall, a flag): CANOPY pixels under the tree are enough. A post (lamp,
-         flagpole, signpost): CROWN pixels of it under a tree are enough, and it does not stand before a tree with
-         two fifths of itself either (a fifth where it stands right before the trunk).
-  cross  F is a post (a lamp, a flagpole, a signpost) and stands across cloth behind it (a parasol, a stall's awning, a banner);
-         a post and a parasol keep CLEAR pixels of air between their pictures, whichever stands in front.
-  before R is upright furniture (a stove, a wardrobe, a shelf, a machine) or a parasol (FOOTED pixels of its foot) and F, standing on a line before it, hides BEFORE of its base.
-  pond   outdoors: a cell of an inland pond lies under the picture of a house or on a cell next to it.
-  front  F and R are buildings and F hides FRONT pixels or more of the lowest FACE rows of R (a roof before a door).
-  edge   F is a building and covers between a fifth and all of a small low thing behind it (a crate under a gable).
-  door   a thing stands with its picture over a door, or on the cell one steps out of it.
-  wall   in a room: the base of a thing reaches into the wall beside it.
-Allowed: whatever F shows overhead (above its lower body) may lie over R (a crown, a canopy, a lamp's head, a tall
-cupboard a cell further to the front), and F may stand against an upright R, its base ending on the base line of R (a
-barrel against a house, a chair before a shelf).
+Kinds reported, for a thing R and a thing F painted after it:
+  in      the bases share pixels; two houses: their plans share a cell; a thing inside the plan of a house.
+  on      the bodies share pixels (the chest in the foot of the bed, the lamp across the bench, a parasol over a table).
+  touch   less than the gap between the bodies.
+  hide    a tree and a made thing share pixels (a small thing, a post, cloth, a duel table: one pixel is enough; a big
+          thing such as a stall or a hall: HIDE of it under the crown) - a crown is no roof for a bench or a café table.
+  before  an upright thing stands right before the trunk of a tree.
+  front   houses: what is painted over a house (other houses, trees, things - all together) hides more than FRONT of its
+          face (the lowest FACE rows) or more than GROUNDALL of its ground floor; a house before a house: also WINDOWS.
+  door    more than DOORHID of a door one walks through is painted over, or a thing stands on the cell before it.
+  edge    a made thing behind a house shows only in part (its foot on the edge of a roof): wholly behind it, or clear of it.
+  pond    a cell of an inland pond lies under the picture of a house or next to it.
+  stairs  something stands on steps, on the cell at the head or the three cells at the foot of a flight, in the arch of a
+          gate, or a crown or a cloth hangs OVERSTEP pixels over a flight, its cheeks or its foot.
+  wall    in a room: the body of a piece (with the cloth of a standing flag) reaches into the wall beside it.
+  mat     in a room: a piece stands on the strip of floor beside the door mat.
+  lone    in a room: a chair or stool with nothing to sit at (has_mate) - unless the game seats somebody on its cell.
+  adrift  in a room: a chest, a trunk or a suitcase out on the floor (not at a wall, not by a bed).
 
-ENSEMBLE lists the sets that belong together and may touch (each with its reason); nothing else is excused.
+Allowed without being an ensemble: the upper part of a clearly tall thing over open ground or over low wild growth behind
+it (a crown, a roof, the head of a lamp) - never over a made thing; wild growth and stones among themselves; flat things
+(rugs, towels, paving) under anything.
+
+ENSEMBLE lists the sets that belong together and may touch or overlap (each with its reason); nothing else is excused.
 
 check() -> (violations, numbers). verify_world.py and build.py run it; a violation fails the build."""
 import sys, os, json, re, base64
@@ -63,7 +57,7 @@ CROWN, BEFORE, FOOTED, CLEAR = 4, 0.15, 6, 3   # (FOOTED: pixels of a parasol's 
 CANOPY = 40                   # a tree over so many pixels of a parasol, a stall or a flag behind it
 POND = 220                    # an inland pond: so many cells of water at most, none on the rim of the map
 FACE, FRONT = 40, 1 / 3.0    # a house in front of another: this share of the rear one's face (its lowest FACE rows) hidden at most
-GROUNDALL, DOORHID = 0.25, 0.10 # everything painted over a house together: of its ground floor at most; of a door one walks through at most
+GROUNDALL, DOORHID = 0.12, 0.10 # everything painted over a house together: of its ground floor at most; of a door one walks through at most
 MAT, NEAR = 14, 6                # pixels beside the door mat nothing stands in; pixels within which a chair has its table, a chest its bed
 NOFACE = ('arena', 'gate', 'o4_gate', 'ferry', 'c4_lych', 'watchtower', 'gazebo', 'leanto', 'tent', 'stall')   # no house front
 LONE = re.compile(r'^i_(?!salon).*(chair|stool)')
@@ -75,7 +69,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 BUILD = ('b_', 'house', 'bungalow', 'tw_', 'dome', 'trial_dome', 'tower', 'arena', 'lighthouse', 'greenhouse', 'clock_tower', 'works', 'spectral', 'chapel', 'observatory',
          'windmill', 'watchtower', 'o4_', 'c4_', 'm4_', 't4_', 's4_', 'f4_', 'h4_', 'sb_', 'q4_', 'y4_')
-NOBUILD = re.compile(r'^house_plant')
+NOBUILD = re.compile(r'^(house_plant|cart)')
 WALLS = re.compile(r'^(fence|chainfence|hedge|rim_|ter_|ruin_wall|wall|lowwall|rail|pool_|site_)')
 RELIEF = re.compile(r'^(ter_|rim_bank|rim_scree|rim_reedbelt)')      # steps in the ground: a thing may stand right at their edge
 PLANT = re.compile(r'^(tree|jtree|dtree|bigtree|palm|pine|fruit|banana|p4_lime|p4_cypress|p4_lemon|bush|fern|flowers_|tallgrass|junglegrass|mushrooms|tuft|reeds|lily)')
@@ -95,6 +89,9 @@ ONTOP = re.compile(r'^i_(stage|dais|tier)')
 SICKBED = re.compile(r'i_y?hbed')
 SOFA = re.compile(r'sofa|couch')
 NORUN = re.compile(r'plant|lamp|hatstand|easel|mannequin|i_iv|globe|bust|armor|cello|guitar|statue|candle|torch|brazier|pillar|screen|flowers|vase|coat|harp|flag|banner|stalag')   # upright, but no piece of a wall of furniture
+SOLO = re.compile(r'washstand|i_xclock|kachel')
+STOVE = re.compile(r'i_ystove|i_stove')
+LANDMARK = re.compile(r'^(mast|ruin_|gate|k5_|leanto|c5_stonecircle|crane|p4_gantry|p4_hull)')   # tall or wide landmarks: a crown may hang over HIDE of them
 BIGSEAT = re.compile(r'sofa|couch|i_yarm|i_ywing|i_yclub|i_yrocker|armchair|bean')   # no seats one pushes under a table
 
 # The sets that belong together and may stand against each other. Nothing else is excused.
@@ -102,14 +99,12 @@ BIGSEAT = re.compile(r'sofa|couch|i_yarm|i_ywing|i_yclub|i_yrocker|armchair|bean
 ENSEMBLE = (
     ('seat + table',         'everything',                         'a chair, stool or bench is pushed up to (and under) the table, desk or counter it belongs to'),
     ('seats of one row',     'everything, on one base line or in one column', 'chairs, stools and pews of one row stand shoulder to shoulder (along a long table: one behind the other)'),
-    ('seats in file',        'everything, in one column',          'identical seats one behind the other are the rows of a lounge or a hall (the ferry lounge)'),
+    ('seats in file',        'everything, in one column',          'identical chairs, stools or pews one behind the other along a long table or in a hall (no sofas, nothing outdoors)'),
     ('tables set together',  'everything',                         'plain tables pushed together make one long or U-shaped conference table'),
     ('stack',                'everything',                         'crates, barrels, sacks, baskets, nets and buoys are piled against and on each other'),
-    ('kitchen units',        'everything, on one base line',       'stove, sink, counter, fridge and cupboard form one fitted run'),
-    ('wall run',             'touch; one shared column of outline', 'upright furniture on one base line (shelves, cupboards, lockers) forms a wall of furniture'),
-    ('bed + bedside',        'touch; one shared column of outline', 'the nightstand or bedside lamp stands against its bed'),
+    ('kitchen units',        'touch, on one base line',            'stove, sink, counter, fridge and cupboard form one fitted run, edge to edge'),
+    ('wall run',             'touch, on one base line',            'shelves, cupboards and lockers form a wall of furniture, edge to edge (no washstand, clock or tiled stove; a range only in its kitchen)'),
     ('stage',                'everything',                         'a stage, a dais and the tiers of a lecture hall are floors: things and seats stand ON them'),
-    ('sickbed',              'everything',                         'the drip stand and the folding screen stand at the sickbed they belong to'),
     ('duel table',           'everything',                         'the table, its stone stools, its players and its onlookers are one sprite set'),
     ('fountain',             'everything',                         'the big fountain is cut into slices that are painted in depth order'),
     ('gull',                 'everything',                         'a gull sits on the thing it has landed on'),
@@ -148,9 +143,9 @@ def allowed(r, f, kind, cols, same, line=False):
         return 'relief'
     if one(SEAT, TABLE) and not both(SEAT) and not (BIGSEAT.search(a) or BIGSEAT.search(b)):
         return 'seat + table'
-    if (same or line) and both(ROWSEAT):
+    if (same or line) and both(ROWSEAT) and 'deckchair' not in a + b:   # (sun loungers are no row of seats: each lies clear)
         return 'seats of one row'
-    if line and a == b and SEAT.search(a):
+    if line and a == b and SEAT.search(a) and a.startswith('i_') and not BIGSEAT.search(a):
         return 'seats in file'
     if a.startswith('i_ytable') and b.startswith('i_ytable'):
         return 'tables set together'
@@ -167,7 +162,10 @@ def allowed(r, f, kind, cols, same, line=False):
 
 def is_run(r, f):
     """Two upright pieces of furniture (cupboards, shelves, a stove, a clock): on one base line they form a wall of furniture"""
-    return bool(r['up'] and f['up'] and r['n'].startswith('i_') and f['n'].startswith('i_') and not NORUN.search(r['n']) and not NORUN.search(f['n']))
+    a, b = r['n'], f['n']
+    if SOLO.search(a) or SOLO.search(b) or (STOVE.search(a) and not UNIT.search(b)) or (STOVE.search(b) and not UNIT.search(a)):
+        return False                                           # a washstand, a clock, a tiled stove stand alone; a range only in its kitchen
+    return bool(r['up'] and f['up'] and a.startswith('i_') and b.startswith('i_') and not NORUN.search(a) and not NORUN.search(b))
 
 
 class Sprites:
@@ -202,7 +200,22 @@ class Sprites:
         return s.c[i]
 
 
+CLOTH_X = {'i_xflag_': (0, 17)}   # a cloth that waves beside its staff (c5_flags, world.json c5.alt): from the foot point, so wide
+_ALT = {}                         # ... as the built world says it (world_sprites); the table above serves the generators
+
+
+def cloth_span(name):
+    """-> (dx, width) of the waving cloth of a standing flag, measured from its foot point, or None"""
+    if name in _ALT:
+        return _ALT[name]
+    return next((v for k, v in CLOTH_X.items() if name.startswith(k)), None)
+
+
 def world_sprites(W):
+    for n_, rows in ((W.get('c5') or {}).get('alt') or {}).items():
+        fl = [r for r in rows if r[0] == 'flag']
+        if fl and not HUNG.search(n_):
+            _ALT[n_] = (min(r[2] for r in fl), max(r[2] + r[4] for r in fl) - min(r[2] for r in fl))
     return Sprites(lambda i: W['ometa'][i], W['_alpha'], lambda i: W['names'][i])
 
 
@@ -373,7 +386,7 @@ def pair(SP, R, F, gap=GAP):
             if Tt[2] <= wall and n[0] and t['area'] - n[0] >= 12:   # behind the front line, in the plan, and some of it shows
                 return ('in',) + n
         if b is f and not t['wild']:                           # a made thing behind a house: wholly behind it or clear of its roof
-            if EDGE[0] * (r['L'].sum() if t['up'] else r['area']) <= (_and(f['S'], fx, fy, r['L'], rx, ry)[0] if t['up'] else n[0]) and n[0] < EDGE[1] * r['area']:
+            if 0 < (_and(f['S'], fx, fy, r['L'], rx, ry)[0] if t['up'] else n[0]) and n[0] < EDGE[1] * r['area']:
                 return ('edge',) + n
         if b is f and t['wild'] and not t['up'] and not t['plant']:
             if EDGE[0] * r['area'] <= n[0] < EDGE[1] * r['area']:
@@ -385,7 +398,7 @@ def pair(SP, R, F, gap=GAP):
         return _fence(r, f, rx, ry, fx, fy, R, F)
     if f['tree'] and not r['wild']:                            # a tree before a made thing
         n = _and(f['S'], fx, fy, r['S'], rx, ry)
-        if n[0] >= (CROWN if (r['cloth'] or r['post']) else HIDE * r['area']):   # any made thing: a crown is no roof for it
+        if n[0] >= (HIDE * r['area'] if LANDMARK.search(r['n']) else 1):   # a crown is no roof for a made thing
             return ('hide',) + n
         g = _and(f['G'], fx, fy, r['G'], rx, ry)
         if g[0]:
@@ -397,7 +410,7 @@ def pair(SP, R, F, gap=GAP):
         return ('touch', t, 0) if t else None
     if r['tree'] and not f['wild']:                            # a made thing before a tree
         n = _and(f['S'], fx, fy, r['S'], rx, ry)
-        if (f['post'] or f['cloth']) and n[0] >= CROWN:        # a lamp or a parasol in a crown
+        if n[0] and not LANDMARK.search(f['n']):   # a lamp, a parasol, a bench before a crown or a trunk
             return ('hide',) + n
         g = _and(f['G'], fx, fy, r['G'], rx, ry)
         if g[0]:
@@ -475,7 +488,11 @@ def in_wall(sp, o, Fl):
     while (b + 1, cy) in Fl:
         b += 1
     x0 = o[1] - m[8]
-    l, r = a * T - (x0 + sp['x0']), (x0 + sp['x1']) - ((b + 1) * T - 1)
+    xa, xb = sp['x0'], sp['x1']
+    cl = cloth_span(sp['n'])
+    if cl:                                                     # the cloth of a standing flag waves beside the staff: it is part of the piece
+        xa, xb = min(xa, m[8] + cl[0]), max(xb, m[8] + cl[0] + cl[1] - 1)
+    l, r = a * T - (x0 + xa), (x0 + xb) - ((b + 1) * T - 1)
     if l > 0 or r > 0:
         return (max(l, 0) + max(r, 0), (a - 1, cy) if l > 0 else (b + 1, cy))
     return None
@@ -576,6 +593,86 @@ def at_mat(sp, x, y, ex, h):
     """Pixels of the base of a piece (its picture at x, y) on the strip of floor before the door mat and MAT pixels either side"""
     box = np.ones((T, 2 * T + 2 * MAT), dtype=bool)
     return _and(sp['G'], x, y, box, (ex - 1) * T - MAT, (h - 2) * T)[0]
+
+
+OVERSTEP = 12                # so many pixels of a flight of steps a crown or a cloth may hang over
+
+
+def stair_cells(deco, ids, flats, meta):
+    """-> (cells that are steps, those plus the cell at the head and the cell at the foot of every flight). deco: the map's
+    ground pictures, ids: the numbers of the step tiles, flats: flat step sprites (ter_steps*: name/number, x, y), meta: their ometa."""
+    S = set()
+    ids = set(ids)
+    for y, row in enumerate(deco):
+        for x, d in enumerate(row):
+            if d in ids:
+                S.add((x, y))
+    for o in flats:
+        m = meta[o[0]]
+        x0, y0 = o[1] - m[8], o[2] - m[3]
+        for cy in range((y0 + T // 2) // T, (y0 + m[3] - T // 2) // T + 1):
+            for cx in range((x0 + T // 2) // T, (x0 + m[2] - T // 2) // T + 1):
+                S.add((cx, cy))
+    Z = set(S)
+    for x, y in S:
+        Z.add((x, y - 1))
+        if (x, y + 1) not in S:                                # the foot: the cell before it and the two beside that one
+            Z.update(((x - 1, y + 1), (x, y + 1), (x + 1, y + 1)))
+    return S, Z
+
+
+def passage(objs):
+    """The way through the arch of a gate (objs by name): nothing stands in it"""
+    out = set()
+    for n, x, y in objs:
+        if n == 'gate':
+            c, r = x // T, (y - 1) // T
+            out |= set((cx, cy) for cx in (c - 1, c) for cy in range(r - 4, r + 2))
+    return out
+
+
+def on_stairs(sp, o, S, Z):
+    """A standing thing on a flight of steps, at its head or foot (its base cell), or hanging over the steps -> pixels, else 0"""
+    if sp is None or sp['m'][6] or not Z:
+        return 0
+    m = sp['m']
+    c = (o[1] // T, (o[2] - 1) // T)
+    fw = max(1, m[4])
+    l = (o[1] - 8 * fw) // T if fw > 1 else c[0]
+    if any((l + i, c[1]) in Z for i in range(fw)):
+        return sp['area']
+    if not (sp['wild'] or sp['tree'] or sp['cloth']):          # a post, a sign stands beside a flight; a crown or a cloth does not hang over it
+        return 0
+    x0, y0 = o[1] - m[8], o[2] - m[3]
+    n = 0
+    wide = set(S) | set((cx + d, cy) for cx, cy in S for d in (-1, 1)) | set((cx, cy + 1) for cx, cy in S)   # with the cheeks and the foot
+    for cx, cy in wide:
+        if cx * T < x0 + m[2] and cx * T + T > x0 and cy * T < y0 + m[3] and cy * T + T > y0:
+            a, b = max(0, cx * T - x0), min(m[2], cx * T + T - x0)
+            c_, d = max(0, cy * T - y0), min(m[3], cy * T + T - y0)
+            n += int(sp['S'][c_:d, a:b].sum())
+    return n if n >= OVERSTEP else 0
+
+
+def stairs(W, SP, N, k, M, L):
+    """stairs: something stands on steps, at the head or foot of a flight, or hangs over them"""
+    out = []
+    d = base64.b64decode(M['deco'])
+    w, h = M['w'], M['h']
+    deco = [[d[2 * (y * w + x)] | d[2 * (y * w + x) + 1] << 8 for x in range(w)] for y in range(h)]
+    S, Z = stair_cells(deco, W.get('stairIdx') or (), [o for o in M['objs'] if N[o[0]].startswith('ter_steps')], W['ometa'])
+    Z |= passage([(N[o[0]], o[1], o[2]) for o in M['objs']])
+    if not Z:
+        return out
+    for o in L:
+        sp = SP(o[0])
+        if sp is None or sp['build'] or sp['wallish'] or N[o[0]].startswith(('duel_', 'ter_', 'rim_', 'lamp_glow')) or N[o[0]] == 'gate':
+            continue
+        n = on_stairs(sp, o, S, Z)
+        if n:
+            c = (o[1] // T, (o[2] - 1) // T)
+            out.append((k, 'stairs', 'steps', N[o[0]], c, c, n, (o[1], o[2]), (o[1], o[2])))
+    return out
 
 
 def has_mate(o, sp, recs):
@@ -690,6 +787,7 @@ def scan(W, SP, k, M, objs, tag=''):
                     out.append((k, 'pond', 'pond', N[o[0]], c[0], (o[1] // T, (o[2] - 1) // T), len(c) * T * T, (c[0][0] * T + 8, c[0][1] * T + 16), (o[1], o[2])))
     if not M.get('inside') and not tag:                          # the face of every house shows: its door, two thirds of its ground floor
         out += facades(SP, N, k, M, L)
+        out += stairs(W, SP, N, k, M, L)
     if M.get('inside') and not M.get('ship'):
         out += indoors(W, SP, N, k + tag, M, L)
     if M.get('inside') and not M.get('ship'):

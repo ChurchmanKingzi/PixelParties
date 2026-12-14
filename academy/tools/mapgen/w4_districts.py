@@ -778,7 +778,7 @@ def old_lanes(c):
         c.prop('bollard', x, 12)
     c.prop('anchor', 22, 13)
     c.spot('sea_wall', 27, 13)
-    c.sign(1, 29, 13)
+    c.sign(1, 28, 13)
     for x, y in ((12, 17), (8, 41)):                                           # (the two behind roofs are gone)
         c.prop('clothesline', x, y, block=False)
     c.spot('washing_lane', 13, 18)
@@ -1165,8 +1165,8 @@ def fishers_row(c):
         c.prop('pot', x, y)
     c.spot('lobster_pots', 38, 37)
     c.prop('bench', 40, 28); c.spot('row_bench', 42, 28)
-    for x, y, n_ in ((3, 38, 'p4_boat_mast_red'), (13, 43, 'p4_boat_up_blue'), (27, 40, 'p4_boat_mast_teal'), (44, 41, 'p4_boat_up_red'), (55, 39, 'p4_boat_mast_blue'), (60, 44, 'boat_teal'), (17, 11, 'p4_boat_up_teal'),
-                     (55, 11, 'p4_boat_up_blue'), (36, 22, 'anchor'), (7, 22, 'woodpile'), (16, 29, 'clothesline'), (44, 22, 'p4_fishcrates'), (58, 28, 'p4_fishcrates'),
+    for x, y, n_ in ((3, 38, 'p4_boat_mast_red'), (13, 43, 'p4_boat_up_blue'), (27, 40, 'p4_boat_mast_teal'), (44, 41, 'p4_boat_up_red'), (53, 39, 'p4_boat_mast_blue'), (60, 44, 'boat_teal'), (17, 11, 'p4_boat_up_teal'),
+                     (55, 11, 'p4_boat_up_blue'), (36, 22, 'anchor'), (7, 22, 'woodpile'), (44, 22, 'p4_fishcrates'), (58, 28, 'p4_fishcrates'),
                      (13, 28, 'p4_nets'), (64, 30, 'p4_nets'), (47, 38, 'p4_buoys'), (24, 22, 'p4_buoys'), (65, 21, 'p4_nets')):
         c.prop(n_, x, y)
     trees(c, ((14, 11), (19, 10), (22, 12), (27, 13), (31, 12), (45, 10), (48, 11), (5, 30), (56, 29), (59, 30), (38, 42), (42, 43), (16, 39), (19, 41), (64, 34), (30, 18), (26, 17)),
