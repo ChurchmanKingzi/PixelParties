@@ -53,6 +53,7 @@ module.exports = {
 
   canActivateCreatureEffect(ctx) {
     if (!canUsePuppetActive(ctx)) return false;
+    if (ctx._engine.zusatzaktionGesperrt(ctx.cardOwner)) return false;   // ★ Spielgestalter 14.12.2026: Mission ohne Ladung / Duigno — die Zusatzaktion fände nicht statt
     return creatureInHand(ctx._engine, ctx.cardOwner);
   },
 
