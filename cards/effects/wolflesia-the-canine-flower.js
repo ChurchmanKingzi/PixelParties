@@ -85,10 +85,8 @@ function setupWolflesiaSpellAction(ctx) {
         || cardData.spellSchool2 === 'Decay Magic'
         || cardData.spellSchool2 === 'Support Magic';
       if (!isDecayOrSupport) return false;
-      // Castle of the Light Brigade & Co.: die WIRKSAME Stufe zählt (Verringerungen), nicht die gedruckte.
-      const stufe = ctx?.engine && ctx.playerIdx != null
-        ? ctx.engine.effectiveCardLevel(cardData, ctx.playerIdx, { heroIdx: ctx.heroIdx })
-        : (cardData.level || 0); // stufe-ok: Rückfall ohne Engine (Aufrufer mit Engine nehmen effectiveCardLevel)
+      // Stufen-Regel (16.12.2026): die AKTUELLE Stufe der Handkopie zählt (Castle, Ethan …), nicht die gedruckte.
+      const stufe = ctx?.engine ? ctx.engine.aktuelleStufeFuerFilter(cardData, { ...ctx, heroIdx: undefined }) : (cardData.level || 0);   // stufe-ok: Rückfall ohne Engine-Kontext (alle Aufrufer geben ihn mit)
       if (stufe > 3) return false;
       return true;
     },

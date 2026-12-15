@@ -41,7 +41,9 @@ function eligibleSpells(ps, engine, pi, wirker = null) {
     if (cd.cardType !== 'Spell') continue;
     if ((cd.subtype || '').toLowerCase() !== 'normal') continue;
     if (cd.spellSchool1 !== 'Destruction Magic' && cd.spellSchool2 !== 'Destruction Magic') continue;
-    if (engine.effectiveCardLevel(cd, pi) > 1) continue;
+    // Stufen-Regel (16.12.2026): der Zauber liegt in der ABLAGE — aktuelle Ablage-Stufe (Castle of the Light Brigade gilt ueberall); Ethan („while in hand") und das
+    // Mana Absorbing Crystal (+1 nur auf Handspells) zaehlen dort nicht.
+    if (engine.aktuelleStufe(cd, pi, { pileSide: 'discard' }) > 1) continue;
     // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): nur die Schulstufe ersetzt der Priester — Einmal pro Spiel, Spielbedingung (`spellPlayCondition`), Namenssperren,
     // Rioting Village, Silence … und Duigno/Mission („as an additional Action") gelten wie beim Handspiel (`effektGussErlaubt`, Kreatur als Wirker).
     if (wirker && !engine.effektGussErlaubt(pi, wirker.heroIdx, name, { heroOwner: wirker.feld, kreatur: true, alsZusatzaktion: true })) continue;

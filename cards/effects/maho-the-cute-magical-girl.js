@@ -75,7 +75,8 @@ module.exports = {
   cpuResponse(engine, kind, p) {
     if (kind !== 'generic' || p?.title !== CARD_NAME || p?.type !== 'cardGallery') return undefined;
     const db = engine._getCardDB();
-    const best = [...(p.cards || [])].sort((a, b) => (db[b.name]?.level || 0) - (db[a.name]?.level || 0))[0];   // stufe-ok: CPU-Wahl
+    const stufe = (c) => engine.aktuelleStufe(db[c.name], engine._cpuPlayerIdx, { pileSide: 'deck' });   // aktuelle Stufe im Deck (Castle of the Light Brigade …)
+    const best = [...(p.cards || [])].sort((a, b) => stufe(b) - stufe(a))[0];
     return best ? { cardName: best.name, source: best.source } : undefined;
   },
 };

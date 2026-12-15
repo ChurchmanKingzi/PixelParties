@@ -194,7 +194,7 @@ module.exports = {
       for (const t of validTargets) {
         const cd = cardDB[t.cardName];
         const cost = cd?.cost || 0;
-        const lvl  = cd?.level || 0; // stufe-ok: CPU-Bewertung bzw. Abzug -3 klemmt bei 0
+        const lvl  = cd ? engine.aktuelleStufe(cd, engine._cpuPlayerIdx, t._cardInstance ? { inst: t._cardInstance } : { pileSide: 'deck' }) : 0;   // aktuelle Stufe der Brettkarte
         const hp   = t._cardInstance?.counters?.currentHp || cd?.hp || 0;
         const score = cost * 100 + lvl * 10 + hp / 100;
         if (score < pickScore) { pickScore = score; pickId = t.id; }
@@ -243,7 +243,7 @@ module.exports = {
       const scored = cards.map(c => {
         const cd = cardDB[c.name];
         const cost = cd?.cost || 0;
-        const lvl  = cd?.level || 0; // stufe-ok: CPU-Bewertung bzw. Abzug -3 klemmt bei 0
+        const lvl  = cd ? engine.aktuelleStufe(cd, engine._cpuPlayerIdx, { pileSide: 'deck' }) : 0;   // aktuelle Stufe im Deck
         return { name: c.name, count: c.count || 1, score: cost * 10 + lvl };
       }).sort((a, b) => a.score - b.score);
       const out = [];
@@ -505,7 +505,7 @@ async function runMainEffect(ctx, engine, gs, pi, oi, inst) {
     // (Ability, Artifact, Potion, Hero) are excluded from the rebate
     // by the rules text.
     const cd = cardDB[name];
-    if (cd && (cd.cardType === 'Attack' || cd.cardType === 'Spell' || cd.cardType === 'Creature') && (cd.level || 0) > 0) { // stufe-ok: CPU-Bewertung bzw. Abzug -3 klemmt bei 0
+    if (cd && (cd.cardType === 'Attack' || cd.cardType === 'Spell' || cd.cardType === 'Creature') && engine.aktuelleStufe(cd, pi, { handIdx: newHandIdx, heroIdx: queenHostHeroIdx }) > 0) {   // nur bei aktueller Stufe > 0 gibt es etwas abzuziehen (Abzug klemmt bei 0)
       ps._handLevelOffsetsTransient[newHandIdx] = -3;
       ps._handLevelOffsetHeroFilter[newHandIdx] = queenHostHeroIdx;
     }

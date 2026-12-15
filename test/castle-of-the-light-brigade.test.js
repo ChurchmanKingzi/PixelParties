@@ -180,7 +180,7 @@ test('Wolflesia: der Filter „Stufe ≤ 3" nutzt die wirksame Stufe (Castle sen
   let typ = null;
   const lv4 = (raw.cards || raw).find(c => c.cardType === 'Spell' && c.level === 4 && (c.spellSchool1 === 'Support Magic' || c.spellSchool2 === 'Support Magic') && c.spellSchool1 !== 'Decay Magic' && c.spellSchool2 !== 'Decay Magic');
   assert.ok(lv4, 'Testkarte (Support Lv4) vorhanden');
-  assert.match(lies('cards/effects/wolflesia-the-canine-flower.js'), /effectiveCardLevel\(cardData, ctx\.playerIdx/);
+  assert.match(lies('cards/effects/wolflesia-the-canine-flower.js'), /aktuelleStufeFuerFilter\(cardData/);
   const eng = Object.assign(t.e, { registerAdditionalActionType: (id, cfg) => { typ = cfg; }, grantAdditionalAction() {} });
   w.hooks.onTurnStart({ _engine: eng, card: inst });
   assert.ok(typ, 'Filter registriert');

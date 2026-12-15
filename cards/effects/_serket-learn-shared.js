@@ -89,7 +89,7 @@ function rohKontext(engine, pi, heroIdx, pool) {
     for (const slot of (ps?.supportZones?.[heroIdx] || [])) {
       for (const name of (slot || [])) {
         if (!/creature/i.test(String(db?.[name]?.cardType || ''))) continue;
-        k.sp++; k.sv += Number(db[name].level) || 0;   // stufe-ok: CPU-Merkmalsvektor, Kreaturen
+        k.sp++; k.sv += Number(db[name].level) || 0;   // stufe-ok: Kartenmerkmal gelernter Modelle (gedruckte Kreaturenstufe)
       }
     }
     k.bd = kreaturenAuf(ps, db);
@@ -105,7 +105,7 @@ function rohKontext(engine, pi, heroIdx, pool) {
     for (const c of (pool || []).slice(0, MAX_POOL)) {
       const cd = db[c.name] || {};
       k.pl.push({
-        n: c.name, p: c.pile === 'deck' ? 'd' : 'h', lv: Number.isFinite(Number(c.level)) ? Number(c.level) : (Number(cd.level) || 0),   // stufe-ok: CPU-Merkmalsvektor, Kreaturen
+        n: c.name, p: c.pile === 'deck' ? 'd' : 'h', lv: Number.isFinite(Number(c.level)) ? Number(c.level) : (Number(cd.level) || 0),   // stufe-ok: Kartenmerkmal gelernter Modelle (Identität der Kreatur, gedruckt)
         hp: Math.max(0, Math.round(Number(cd.hp) || 0)), cp: kopien(c.name), on: eigene.has(c.name) ? 1 : 0, ...wirkungsFlags(c.name, loadCardEffect),
       });
     }

@@ -161,5 +161,5 @@ test('Quelltexte: umgestellte Skripte lesen die Stufe über die Engine; „origi
     ['ancient-guardian-statue', /aktuelleStufe/], ['anti-magic', /aktuelleStufe/], ['beato-the-butterfly-witch', /aktuelleStufe/], ['_kreaturen-bilanz', /aktuelleStufe/],
     ['bubbles-the-bouncy-bunny', /_spellLevelAlsQuelle/],
   ]) assert.match(lies(`cards/effects/${f}.js`), muster, f);
-  assert.match(lies('cards/effects/_second-target-shared.js'), /spellData\.level \|\| 0;\s*\/\/ stufe-ok: original level/);
+  assert.match(lies('cards/effects/_second-target-shared.js'), /cfg\.stufe === 'original'\s*\?\s*engine\.originalStufe\(spellData\)/);
 });

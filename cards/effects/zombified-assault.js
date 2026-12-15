@@ -219,7 +219,7 @@ module.exports = {
     }
     await engine._delay(250);
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-    const level = cd?.level ?? 0; // stufe-ok: Kreatur, kein Spell (wiederbelebte Kreatur) / CPU
+    const level = cd?.level ?? 0; // stufe-ok: Kreatur, kein Spell (wiederbelebte Kreatur, Schaden = Stufe wie bisher)
     const treffer = await schlageZurueck(engine, pi, casterIdx, d, level);
     engine.log('zombified_assault', {
       player: ps?.username, card: inst.name, level,
@@ -237,7 +237,7 @@ module.exports = {
       const db = engine._getCardDB();
       let best = null;
       for (const e of payload.cards || []) {
-        const lv = db[e.name]?.level ?? 0; // stufe-ok: Kreatur, kein Spell (wiederbelebte Kreatur) / CPU
+        const lv = db[e.name] ? engine.aktuelleStufe(db[e.name], engine._cpuPlayerIdx, { pileSide: 'discard' }) : 0;   // aktuelle Stufe in der Ablage (Lethe-Stempel …)
         if (!best || lv > best.lv) best = { lv, e };
       }
       return best ? { cardName: best.e.name, source: best.e.source } : undefined;

@@ -46,8 +46,8 @@ const { ablageAusgangGesperrt, deckAusgangGesperrt } = require('./_pfad-shared')
  * Karten ihren eigenen Filter, obwohl alle drei wortgleich
  * "a level 3 or lower Area" sagen.
  */
-function isEligibleArea(cd, engine, pi) {
-  return isTutorableArea(cd, engine, pi);
+function isEligibleArea(cd, engine, pi, opts = {}) {
+  return isTutorableArea(cd, engine, pi, opts);
 }
 
 /**
@@ -69,17 +69,18 @@ function buildAreaGallery(ps, cardDB, engine, pi) {
   const seen = new Set();
 
   const checkSrc = (list, source) => {
-    for (const name of (list || [])) {
+    for (const [i, name] of (list || []).entries()) {
       const key = name + ':' + source;
       if (seen.has(key)) continue;
       const cd = cardDB[name];
-      if (!isEligibleArea(cd, engine, pi)) continue;
+      // Stufen-Regel: „level 3 or lower" liest die AKTUELLE Stufe DIESER Fundstelle (Hand: Kopie `i` mit Ethan/Kristall/Handrabatt; Deck/Ablage: Stapel-Stufe).
+      if (!isEligibleArea(cd, engine, pi, { pileSide: source, handIdx: i })) continue;
       if (engine?.canPlaceAnotherArea && !engine.canPlaceAnotherArea(pi, name)) continue;   // W16f: dieselbe Area liegt schon (Crevice: nur VERSCHIEDENE)
       seen.add(key);
       // Stufen-Regel (16.12.2026): AKTUELLE Stufe je Fundort (Hand: diese Kopie; Deck/Ablage: Stapel-Stufe, ohne Mana-Absorbing-Zuschlag der Hand).
       const lvl = engine?.aktuelleStufe
         ? engine.aktuelleStufe(cd, pi, source === 'hand'
-          ? { handIdx: (ps.hand || []).indexOf(name) }
+          ? { handIdx: i }
           : { pileSide: source })
         : (cd.level || 0);   // stufe-ok: Rückfall ohne Engine (nur Testaufrufe)
       gallery.push({ name, source, level: lvl });

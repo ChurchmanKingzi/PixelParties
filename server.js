@@ -10104,7 +10104,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   const matchedAddlType = isReactionSubtype
     ? null
     : _engeGewaehrung ? _engeGewaehrung.typeId
-    : room.engine.findAdditionalActionForCard(pi, cardName, heroIdx, charmedOwner ?? pi, _kreaturGeber);
+    : room.engine.findAdditionalActionForCard(pi, cardName, heroIdx, charmedOwner ?? pi, { ..._kreaturGeber, handIdx: !fromCreation ? handIndex : undefined });
   // ★ Al 29.10. (Friendship + Overheal Shock mit Support Magic Lv 2): eine Karte, die INHAERENT eine Zusatzaktion ist, kostet ohnehin keine Aktion —
   // ein bevorzugter Geber (Friendship, Idej Muras) darf dann NICHT verbraucht werden (und sein Rider, z. B. Friendships Ziehen, feuert nicht).
   const matchedPrefersAddl = !!_engeGewaehrung || (!!matchedAddlType && !isInherentAction && !_hauptOffen

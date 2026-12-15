@@ -62,7 +62,8 @@ function kidnapZiele(engine, oi) {
 function kreaturWert(engine, t) {
   const inst = t.cardInstance;
   const cd = (inst ? engine.getEffectiveCardData(inst) : null) || engine._getCardDB()[t.cardName] || {};
-  return (cd.level || 0) * 2 + (cd.hp || 0) / 60 + (cd.atk || 0) / 40;   // stufe-ok: CPU-Bewertung einer Kreatur
+  const stufe = inst ? engine.aktuelleStufe(cd, engine.kontrolleurVon(inst), { inst }) : engine.originalStufe(cd);   // aktuelle Stufe der Brettkreatur
+  return stufe * 2 + (cd.hp || 0) / 60 + (cd.atk || 0) / 40;
 }
 
 module.exports = {

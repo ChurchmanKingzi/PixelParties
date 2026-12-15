@@ -235,7 +235,7 @@ module.exports = {
     if (promptData.type === 'optionPicker') return { optionId: 'hand' };
     if (promptData.type === 'cardGalleryMulti') {
       const db = engine._getCardDB();
-      const rang = (promptData.cards || []).map((c, i) => ({ i, name: c.name, lv: db[c.name]?.level || 0 }))   // stufe-ok: CPU-Wahl
+      const rang = (promptData.cards || []).map((c, i) => ({ i, name: c.name, lv: engine.aktuelleStufe(db[c.name], engine._cpuPlayerIdx, { pileSide: 'discard' }) }))   // aktuelle Stufe in der Ablage
         .sort((a, b) => b.lv - a.lv).slice(0, promptData.minSelect >= 1 ? promptData.selectCount : 0);
       return { selectedCards: rang.map(r => r.name), selectedIndices: rang.map(r => r.i) };
     }

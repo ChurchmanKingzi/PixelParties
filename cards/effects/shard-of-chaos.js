@@ -277,7 +277,7 @@ module.exports = {
         if (nimm(cn)) gewaehlt.push(cn);
       }
       if (gewaehlt.length < actualCount) {
-        const staerke = (cn) => (cardDB[cn]?.level || 0) * 10 + (cardDB[cn]?.cost || 0); // stufe-ok: CPU-Bewertung (Rückfall der Auswahl)
+        const staerke = (cn) => (cardDB[cn] ? engine.aktuelleStufe(cardDB[cn], pi, { pileSide: 'discard' }) : 0) * 10 + (cardDB[cn]?.cost || 0);   // aktuelle Stufe in der Ablage
         for (const cn of frei.slice().sort((a, b) => staerke(b) - staerke(a))) {
           if (gewaehlt.length >= actualCount) break;
           gewaehlt.push(cn);

@@ -22,8 +22,8 @@ const path = require('path');
 
 const DIR = path.join(__dirname, '..', '..', 'cards', 'effects');
 const BASIS = path.join(__dirname, 'spell-level-baseline.json');
-// Die Quelle der Rechnung und reine KI-/Messwerkzeuge sind ausgenommen.
-const AUSGENOMMEN = new Set(['_engine.js', '_cpu.js', '_deck-profile.js', '_train-recorder.js', '_demo-recorder.js']);
+// Keine Ausnahmen: Engine, KI (_cpu, _deck-profile) und Messwerkzeuge zählen mit (Spielgestalter 16.12.: KI-Bewertungen müssen der Regel folgen).
+const AUSGENOMMEN = new Set([]);   // keine Ausnahme: auch Engine, KI und Messwerkzeuge folgen der Regel (KI-Bewertungen rechnen mit der AKTUELLEN Stufe)
 
 function ohneKommentare(zeile) {
   return zeile.replace(/\/\*.*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/.*$/, '$1');

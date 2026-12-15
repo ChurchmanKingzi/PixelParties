@@ -168,7 +168,8 @@ module.exports = {
     const db = engine._getCardDB();
     const waehlbar = (promptData.cards || []).filter(c => c.selectable !== false);
     if (waehlbar.length === 0) return undefined;
-    waehlbar.sort((a, b) => (db[b.name]?.level ?? 0) - (db[a.name]?.level ?? 0)); // stufe-ok: CPU-Bewertung
+    const stufe = (c) => engine.aktuelleStufe(db[c.name], engine._cpuPlayerIdx, { pileSide: 'deck' });   // aufgedeckte Spells: aktuelle Stufe wie das Tor oben
+    waehlbar.sort((a, b) => stufe(b) - stufe(a));
     return { cardName: waehlbar[0].name, source: waehlbar[0].source };
   },
 };

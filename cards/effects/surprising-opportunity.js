@@ -77,7 +77,7 @@ function kandidaten(engine, pi, info) {
 /** CPU: der Wert einer Karte für die eigene Hand — teurer und höher im Level ist besser; Ausrüstung vor Kreaturen. */
 function kartenWert(engine, pi, inst) {
   const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name] || {};
-  let w = (cd.cost || 0) + 40 * (cd.level || 0); // stufe-ok: CPU-Bewertung
+  let w = (cd.cost || 0) + 40 * engine.aktuelleStufe(cd, engine.kontrolleurVon(inst), { inst });   // aktuelle Stufe der Brettkarte
   if (hasCardType(cd, 'Artifact')) w += 20;
   else if (hasCardType(cd, 'Hero') || hasCardType(cd, 'Ascended Hero')) w += 60;
   try {

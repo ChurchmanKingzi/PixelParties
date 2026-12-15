@@ -362,7 +362,7 @@ function setupBorrowedFriendship(ctx) {
     label: 'Friendship (Lizbeth)',
     allowedCategories: ['spell'],
     heroRestricted: true,
-    filter: (cardData) => {
+    filter: (cardData, fctx) => {
       if (!cardData || cardData.cardType !== 'Spell' || !hasSpellSchool(cardData, 'Support Magic')) return false;
       const ps = engine.gs.players[pi];
       if (!ps) return false;
@@ -372,7 +372,7 @@ function setupBorrowedFriendship(ctx) {
       if (ps.supportSpellLocked) return false;
       // Lizbeth-as-caster level check.
       // Stufen-Regel (16.12.2026): AKTUELLE Stufe des Spells (Castle of the Light Brigade senkt Support-Magic-Spells).
-      if (engine.aktuelleStufe(cardData, pi, { heroIdx }) > 0) {
+      if (engine.aktuelleStufeFuerFilter(cardData, { ...fctx, playerIdx: pi, heroIdx }) > 0) {
         if (!engine.heroMeetsLevelReq(feld, heroIdx, cardData)) return false;
       }
       return true;

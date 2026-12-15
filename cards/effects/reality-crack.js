@@ -80,9 +80,9 @@ module.exports = {
       // Planet in a Bottle und Cooldin. Vorher stand hier
       // `cardType !== 'Spell'`, was Blood Rock (Area ATTACK) ausschloss,
       // obwohl der Kartentext wortgleich "a level 3 or lower Area" sagt.
-      for (const n of (ps.hand || [])) {
+      for (const [hi, n] of (ps.hand || []).entries()) {
         if (n === ctx.cardName) continue; // Exclude the Reality Crack being played
-        if (!isTutorableArea(cardDB[n], engine, pi)) continue;
+        if (!isTutorableArea(cardDB[n], engine, pi, { pileSide: 'hand', handIdx: hi })) continue;   // Stufen-Regel: aktuelle HAND-Stufe dieser Kopie (Ethan, Kristall, Handrabatt)
         if (!engine.canPlaceAnotherArea(pi, n)) continue;   // Als Fix (Al 27.10.): bleibt nach dem Abraeumen eine Area liegen (Gigalopolis, unentfernbar), ist dort kein Platz — nicht waehlbar
         areaFromHand[n] = (areaFromHand[n] || 0) + 1;
       }

@@ -67,7 +67,7 @@ function buildFilter(engine, pi, heroIdx0, feld = pi) {
 
     // Check if this hero can cast the spell (spell school level requirements)
     // Stufen-Regel (16.12.2026): die AKTUELLE Stufe des Spells (Castle of the Light Brigade senkt Support-Magic-Spells; Stufe 0 braucht keine Heldenprüfung).
-    const spellLevel = engine.aktuelleStufe(cardData, pi, { heroIdx });
+    const spellLevel = engine.aktuelleStufeFuerFilter(cardData, { ...fctx, playerIdx: pi, heroIdx });   // je Handkopie (fctx.handIdx), sonst niedrigste Kopie
     if (spellLevel > 0) {
       const hero = hps.heroes?.[heroIdx];
       if (!hero?.name || hero.hp <= 0) return false;

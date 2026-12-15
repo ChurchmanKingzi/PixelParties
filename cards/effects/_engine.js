@@ -949,7 +949,7 @@ class GameEngine {
       onCardSummonedFromHand: ({ inst, value }) => {
         if (!inst || !value) return;
         if (!inst.counters) inst.counters = {};
-        inst.counters.level = (inst.counters.level || 0) + value;
+        inst.counters.level = (inst.counters.level || 0) + value;   // stufe-ok: Kreaturen-Level-Zähler (counters.level), keine Spell-Stufe
       },
     });
     // Play Money's per-instance per-turn Artifact cost reductions.
@@ -4378,12 +4378,12 @@ class GameEngine {
           const _vorherBeschworen = hookCtx._vorherBeschworen || 0;   // 15.12.2026: s. Zählblock oben (Demonic Invasion)
           // „original level" (Epic Entrance): das gedruckte Level der Kreatur aus der Kartendatenbank (nicht das von Effekten veränderte); Tokens ohne Datenbank-Kreatur: das wirksame Level.
           const _dbCd = this._getCardDB()[enteringCard.name];
-          const _origLevel = (_dbCd && hasCardType(_dbCd, 'Creature') && Number.isFinite(_dbCd.level)) ? _dbCd.level : (Number.isFinite(cd.level) ? cd.level : 0);
+          const _origLevel = (_dbCd && hasCardType(_dbCd, 'Creature') && Number.isFinite(_dbCd.level)) ? _dbCd.level : (Number.isFinite(cd.level) ? cd.level : 0);   // stufe-ok: „original level" einer beschworenen Kreatur (Epic Entrance), bewusst gedruckt; Kreatur, kein Spell
           const _vorherigesFenster = this._summonWindow;
           this._summonWindow = {
             summonerIdx: _sumOwner, heroIdx: enteringCard.heroIdx,
             zoneSlot: enteringCard.zoneSlot, cardName: enteringCard.name,
-            level: cd.level ?? 0, turn: this.gs.turn, vorher: _vorherBeschworen,
+            level: cd.level ?? 0, turn: this.gs.turn, vorher: _vorherBeschworen,   // stufe-ok: Stufe der gerade beschworenen Kreatur (Beschwörungsfenster), kein Spell
             vorherKopien: hookCtx._vorherKopien || 0,   // 15.12.2026 (First Contact): wie viele Kopien dieser Kreatur der Beschwörer im Spiel schon beschworen hatte
             creature: enteringCard,   // 15.12.2026 (Epic Entrance): die beschworene Instanz — die Auflösung einer Hand-Reaktion bekommt nur die Kette
             originalLevel: _origLevel,
@@ -4395,7 +4395,7 @@ class GameEngine {
             summonerIdx: _sumOwner,
             heroIdx: enteringCard.heroIdx,
             zoneSlot: enteringCard.zoneSlot,
-            level: cd.level ?? 0,
+            level: cd.level ?? 0,   // stufe-ok: Stufe der gerade beschworenen Kreatur (Beschwörungsfenster), kein Spell
             originalLevel: _origLevel,   // gedrucktes Level (Epic Entrance)
             vorher: _vorherBeschworen,   // Kreaturen, die in diesem Zug VOR dieser beschworen wurden (beide Spieler)
             vorherKopien: hookCtx._vorherKopien || 0,   // Kopien dieser Kreatur, die der Beschwörer im Spiel VOR dieser beschworen hatte (First Contact)
@@ -7651,7 +7651,7 @@ class GameEngine {
     if (vertrag === false) return true;
     if (typeof vertrag === 'function') {
       try {
-        return !vertrag({ gs: this.gs, engine: this, pi, seite, heroIdx, cardData, kreatur: opts.kreatur || null, level: opts.level ?? null });
+        return !vertrag({ gs: this.gs, engine: this, pi, seite, heroIdx, cardData, kreatur: opts.kreatur || null, level: opts.level ?? null });   // stufe-ok: durchgereichter Wert des Aufrufers, keine Kartenstufe gelesen
       } catch (err) {
         console.error(`[Engine] blindedEigeneZiele "${name}" warf:`, err.message);
         return false;
@@ -8919,8 +8919,9 @@ class GameEngine {
     if (card?.cardType === 'Spell') {
       // ★ 16.12.2026 (Stufen-Regel): Anti Magic & Co. lesen die AKTUELLE Stufe des Spells (Castle, Handrabatte beim Wirken), nicht die gedruckte.
       const g = this.gs?._gewirkteStufe;
-      if (g && g.cardName === sourceName && g.turn === this.gs.turn && typeof g.level === 'number') return g.level;
-      const o = source?.owner ?? source?.cardInstance?.owner;
+      if (g && g.cardName === sourceName && g.turn === this.gs.turn && typeof g.level === 'number') return g.level;   // stufe-ok: schon aktuelle Stufe: Merkzettel der gewirkten Stufe
+      // Wirker: das Quellobjekt, sonst die Seite, die den Guss gerade fährt (`gs._wirkerSeite`) bzw. die aktive Seite — Castle & Co. wirken ohnehin auf beiden Seiten.
+      const o = source?.owner ?? source?.cardInstance?.owner ?? this.gs?._wirkerSeite ?? this.gs?.activePlayer;
       return Number.isInteger(o) ? this.aktuelleStufe(card, o, { pileSide: 'flug' }) : this.originalStufe(card);
     }
     // `treatedAsSpell` gilt nur fuer den Spell-Schaden der Karte selbst (nicht fuer ihre sonstigen Treffer unter demselben Namen).
@@ -8960,9 +8961,9 @@ class GameEngine {
    */
   _deklStufe(decl, source, sourceName, standardSchule) {
     const schule = decl?.school || decl?.ability || standardSchule || null;
-    if (!schule) return Number.isFinite(decl?.level) ? decl.level : 0;
+    if (!schule) return Number.isFinite(decl?.level) ? decl.level : 0;   // stufe-ok: Ability-Stufe bzw. feste Stufe einer veralteten Deklaration, keine Kartenstufe
     const h = this._effektHeld(source, sourceName);
-    if (!h) return Number.isFinite(decl?.level) ? decl.level : 0;
+    if (!h) return Number.isFinite(decl?.level) ? decl.level : 0;   // stufe-ok: Ability-Stufe bzw. feste Stufe einer veralteten Deklaration, keine Kartenstufe
     return this.effectiveSchoolLevelForCaster(schule, h.seite, h.heroIdx, h.seite) || 0;
   }
 
@@ -8988,7 +8989,7 @@ class GameEngine {
     if (dt !== 'attack' && dt !== '') return null;
     const stempel = source?.treatedAsAttack || source?.cardInstance?.treatedAsAttack;
     if (!stempel || typeof stempel !== 'object') return null;
-    return Number.isFinite(stempel.level) ? stempel.level : 0;
+    return Number.isFinite(stempel.level) ? stempel.level : 0;   // stufe-ok: Ability-Stufe des Heldenangriff-Stempels, keine Kartenstufe
   }
 
   /**
@@ -9076,7 +9077,7 @@ class GameEngine {
     if (target.buffs?.magic_immune) {
       const srcLevel = this._spellLevelAlsQuelle(source.name, damageType, source);   // W12 (Q108): auch Alice („treated as a Spell"); W32a: Stufe = Destruction-Level
       if (srcLevel != null) {
-        const buffLevel = target.buffs.magic_immune.level;
+        const buffLevel = target.buffs.magic_immune.level;   // stufe-ok: Stärke des Buffs magic_immune, keine Kartenstufe
         if (typeof buffLevel === 'number' && srcLevel <= buffLevel) {
           const srcScript = loadCardEffect(source.name);
           if (!srcScript?.bypassesMagicImmune) return true;
@@ -9126,7 +9127,7 @@ class GameEngine {
     if (!sourceCardName) return false;
     const srcLevel = this._spellLevelAlsQuelle(sourceCardName);   // W12 (Q108): Spell-Karte ODER `treatedAsSpell`
     if (srcLevel == null) return false;
-    const buffLevel = target.buffs.magic_immune.level;
+    const buffLevel = target.buffs.magic_immune.level;   // stufe-ok: Stärke des Buffs magic_immune, keine Kartenstufe
     if (typeof buffLevel !== 'number') return false;
     if (srcLevel > buffLevel) return false;
     const srcScript = loadCardEffect(sourceCardName);
@@ -10845,7 +10846,7 @@ class GameEngine {
         && source?.name) {
       const srcLevel = this._spellLevelAlsQuelle(source.name, type, source);   // W12 (Q108): auch Alice („treated as a Spell"); W32a: Stufe = Destruction-Level
       if (srcLevel != null) {
-        const buffLevel = target.buffs.magic_immune.level;
+        const buffLevel = target.buffs.magic_immune.level;   // stufe-ok: Stärke des Buffs magic_immune, keine Kartenstufe
         if (typeof buffLevel === 'number' && srcLevel <= buffLevel) {
           const srcScript = loadCardEffect(source.name);
           if (!srcScript?.bypassesMagicImmune) {
@@ -12474,7 +12475,7 @@ class GameEngine {
     // Anti Magic (`magic_immune`): Spell-Stufe <= Stufe des Buffs
     if (hero.buffs?.magic_immune && source?.name) {
       const srcLevel = this._spellLevelAlsQuelle(source.name, type, source);
-      const buffLevel = hero.buffs.magic_immune.level;
+      const buffLevel = hero.buffs.magic_immune.level;   // stufe-ok: Stärke des Buffs magic_immune, keine Kartenstufe
       if (srcLevel != null && typeof buffLevel === 'number' && srcLevel <= buffLevel && !loadCardEffect(source.name)?.bypassesMagicImmune) {
         this._playAntiMagicBlockedAnim(hero);
         return 'magic_immune';
@@ -23806,10 +23807,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (hookCtx.cancelled) return;
 
     const finalDelta = hookCtx.delta || delta;
-    const oldLevel = card.counters.level || 0;
-    card.counters.level = oldLevel + finalDelta;
+    const oldLevel = card.counters.level || 0;   // stufe-ok: Kreaturen-Level-Zähler (counters.level), keine Spell-Stufe
+    card.counters.level = oldLevel + finalDelta;   // stufe-ok: Kreaturen-Level-Zähler (counters.level), keine Spell-Stufe
 
-    this.log('level_change', { card: card.name, owner: card.owner, delta: finalDelta, newLevel: card.counters.level });
+    this.log('level_change', { card: card.name, owner: card.owner, delta: finalDelta, newLevel: card.counters.level });   // stufe-ok: Kreaturen-Level-Zähler (counters.level), keine Spell-Stufe
 
     // Broadcast for frontend popup. `opts.silent` suppresses the
     // floating ±N indicator for level changes that are an intrinsic part
@@ -23820,11 +23821,11 @@ this._deathWatch = (this._deathWatchStack || []).length
       this._broadcastEvent('level_change', {
         cardName: card.name, owner: card.owner,
         heroIdx: card.heroIdx, zoneSlot: card.zoneSlot,
-        delta: finalDelta, newLevel: card.counters.level,
+        delta: finalDelta, newLevel: card.counters.level,   // stufe-ok: Kreaturen-Level-Zähler (counters.level), keine Spell-Stufe
       });
     }
 
-    await this.runHooks(HOOKS.AFTER_LEVEL_CHANGE, { targetCard: card, delta: finalDelta, newLevel: card.counters.level });
+    await this.runHooks(HOOKS.AFTER_LEVEL_CHANGE, { targetCard: card, delta: finalDelta, newLevel: card.counters.level });   // stufe-ok: Kreaturen-Level-Zähler (counters.level), keine Spell-Stufe
     this.sync();
   }
 
@@ -23835,9 +23836,9 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async levelBisZugende(inst, delta, opts = {}) {
     if (!inst || !(delta > 0)) return 0;
-    const vorher = inst.counters.level || 0;
+    const vorher = inst.counters.level || 0;   // stufe-ok: Kreaturen-Level-Zähler (counters.level), keine Spell-Stufe
     await this.actionChangeLevel(inst, delta, opts);
-    const gewonnen = (inst.counters.level || 0) - vorher;
+    const gewonnen = (inst.counters.level || 0) - vorher;   // stufe-ok: Kreaturen-Level-Zähler (counters.level), keine Spell-Stufe
     if (gewonnen > 0) inst.counters._levelBisZugende = (inst.counters._levelBisZugende || 0) + gewonnen;
     return Math.max(0, gewonnen);
   }
@@ -23849,12 +23850,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       const b = inst.counters?._levelBisZugende;
       if (!b) continue;
       delete inst.counters._levelBisZugende;
-      inst.counters.level = (inst.counters.level || 0) - b;
-      if (inst.counters.level === 0) delete inst.counters.level;
+      inst.counters.level = (inst.counters.level || 0) - b;   // stufe-ok: Kreaturen-Level-Zähler (counters.level), keine Spell-Stufe
+      if (inst.counters.level === 0) delete inst.counters.level;   // stufe-ok: Kreaturen-Level-Zähler (counters.level), keine Spell-Stufe
       geaendert = true;
       if (inst.zone === 'support') {
-        this.log('level_change', { card: inst.name, owner: inst.owner, delta: -b, newLevel: inst.counters.level || 0 });
-        this._broadcastEvent('level_change', { cardName: inst.name, owner: inst.owner, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, delta: -b, newLevel: inst.counters.level || 0 });
+        this.log('level_change', { card: inst.name, owner: inst.owner, delta: -b, newLevel: inst.counters.level || 0 });   // stufe-ok: Kreaturen-Level-Zähler (counters.level), keine Spell-Stufe
+        this._broadcastEvent('level_change', { cardName: inst.name, owner: inst.owner, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, delta: -b, newLevel: inst.counters.level || 0 });   // stufe-ok: Kreaturen-Level-Zähler (counters.level), keine Spell-Stufe
       }
     }
     if (geaendert) this.sync();
@@ -28627,7 +28628,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       return true;
     });
     if (kandidaten.length === 0) return { cancelled: true };
-    kandidaten.sort((a, b) => (db[b]?.level || 0) - (db[a]?.level || 0));
+    kandidaten.sort((a, b) => (db[b] ? this.aktuelleStufeFuerFilter(db[b], { playerIdx: pi }) : 0) - (db[a] ? this.aktuelleStufeFuerFilter(db[a], { playerIdx: pi }) : 0));   // AKTUELLE Stufe (Castle/Ethan/Rabatte), niedrigste Handkopie
     const name = kandidaten[0];
     let handIndex = (ps.hand || []).indexOf(name);
     // W82: die Zusatzaktion für JEDEN Helden (`performImmediateActionAnyHero`, Prompt OHNE `heroIdx`) braucht in der Antwort einen Helden — vorher fehlte er,
@@ -29806,6 +29807,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ Spielgestalter 14.12.2026 (Fire Bolts: „es wird von einem anderen Effekt gecastet"): ein Sofort-/Effekt-Guss bezahlt sich nie selbst — kein „zahle X → additional
     // Action"-Angebot (`zusatzaktionAngebotOffen`), auch nicht, wenn die Sofortaktion nach „Hauptaktion zuerst" die Hauptaktion genommen hat.
     const _bezahlungZurueck = this.spielBezahlungSetzen(playerIdx, cardName, 'effekt');
+    // ★ Stufen-Regel (16.12.2026): auch der Sofort-Guss merkt die AKTUELLE Stufe seines Spells (`gs._gewirkteStufe`, wie `doPlaySpell`) — Anti Magic (Nicht-Schadens-Tor `_isHeroSpellProtected`),
+    // Saya, Klaus, Tarleinn, Iceage lesen sie. Hand-Kopie: `handIdx` (Handrabatte, Ethan); Deck/Ablage/Gelöschte: Flug-Stufe (Castle & Co., kein Handzuschlag).
+    const _gewirkteVorher = this.gs._gewirkteStufe;
+    if (cardData.cardType === 'Spell') {
+      try {
+        this.gs._gewirkteStufe = { cardName, turn: this.gs.turn, level: this.effectiveCardLevel(cardData, playerIdx, fromZone === 'hand' && pool === ps.hand ? { heroIdx, handIdx: poolIndex } : { heroIdx, pileSide: 'flug' }) };
+      } catch { /* ohne Merkzettel: Fallback über effectiveCardLevel */ }
+    }
     try {
       // ★ v1323 (Tester-Befund 23.9.: Yukana + Supply Chain zog nur bis 6):
       // waehrend der Aufloesung gilt die Karte als „aufloesend" — Effekte,
@@ -29901,6 +29910,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       delete this.gs._spellNegatedByEffect;
       delete this.gs._negationWhole;
     } finally {
+      if (_gewirkteVorher === undefined) delete this.gs._gewirkteStufe; else this.gs._gewirkteStufe = _gewirkteVorher;
       _bezahlungZurueck();
       if (_wirkerVorher === undefined) delete this.gs._wirkerSeite; else this.gs._wirkerSeite = _wirkerVorher;
       if (_ablageVorher === undefined) delete this.gs._inAblageGewirkt; else this.gs._inAblageGewirkt = _ablageVorher;
@@ -36004,7 +36014,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         || (cd.subtype || '').split('/').includes('Creature');
       if (!isCreature) continue;
       const maxHp = inst.counters?.maxHp ?? cd.hp ?? 0;
-      const level = cd.level || 0;
+      const level = cd.level || 0;   // stufe-ok: Kreatur (Opferkandidat), Stufe zählt wie im Opferpreis; kein Spell
       // `hasLevel`: Artifact Creatures haben KEIN Level (Als Ruling 9.10.) — `level` bleibt 0 fuer
       // die Rechnerei, aber jeder Effekt, der ein Level verlangt, fragt `hasLevel` zuerst.
       results.push({ inst, maxHp, level, hasLevel: hasNumericCreatureLevel(cd), cardName: inst.name, ...(fremd ? { fremd: true } : {}) });
@@ -36041,7 +36051,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (totalHp < minMaxHp) return false;
     }
     if (minSumLevel > 0) {
-      const totalLvl = candidates.reduce((s, c) => s + (c.level || 0), 0);
+      const totalLvl = candidates.reduce((s, c) => s + (c.level || 0), 0);   // stufe-ok: Kreaturen-Wrapper aus Opferkandidaten (Opferpreis-Stufe), kein Spell
       if (totalLvl < minSumLevel) return false;
     }
     return true;
@@ -36076,7 +36086,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!script?.sacrificableFromHand) continue;
       const cd = cardDB[inst.name];
       const maxHp = inst.counters?.maxHp ?? cd?.hp ?? 0;
-      const level = cd?.level || 0;
+      const level = cd?.level || 0;   // stufe-ok: Kreatur (Opferkandidat), Stufe zählt wie im Opferpreis; kein Spell
       out.push({ inst, maxHp, level, hasLevel: hasNumericCreatureLevel(cd), cardName: inst.name, _fromHand: true });
     }
     return out;
@@ -36550,7 +36560,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           owner: c.inst.owner, handIndex: handIdx,
           heroIdx: -1, slotIdx: -1,
           cardName: c.cardName, cardInstance: c.inst,
-          _meta: { maxHp: c.maxHp, level: c.level },
+          _meta: { maxHp: c.maxHp, level: c.level },   // stufe-ok: Kreaturen-Wrapper aus Opferkandidaten (Opferpreis-Stufe), kein Spell
         };
       }
       return {
@@ -36558,7 +36568,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         type: 'equip',
         owner: c.inst.owner, heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot,
         cardName: c.cardName, cardInstance: c.inst,
-        _meta: { maxHp: c.maxHp, level: c.level },
+        _meta: { maxHp: c.maxHp, level: c.level },   // stufe-ok: Kreaturen-Wrapper aus Opferkandidaten (Opferpreis-Stufe), kein Spell
       };
     });
 
@@ -36578,7 +36588,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           owner: c.inst.owner, heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot,
           cardName: c.cardName, cardInstance: c.inst,
           ineligible: true,
-          _meta: { maxHp: c.maxHp, level: c.level, ineligible: true },
+          _meta: { maxHp: c.maxHp, level: c.level, ineligible: true },   // stufe-ok: Kreaturen-Wrapper aus Opferkandidaten (Opferpreis-Stufe), kein Spell
         });
       }
     }
@@ -36613,7 +36623,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const nForced = forced.length;
     const pickable = nForced > 0 ? targets.filter(t => !forced.includes(t)) : targets;
     const restMinHp = Math.max(0, (spec.minMaxHp || 0) - forced.reduce((n, t) => n + (t._meta.maxHp || 0), 0));
-    const restMinLvl = Math.max(0, (spec.minSumLevel || 0) - forced.reduce((n, t) => n + (t._meta.level || 0), 0));
+    const restMinLvl = Math.max(0, (spec.minSumLevel || 0) - forced.reduce((n, t) => n + (t._meta.level || 0), 0));   // stufe-ok: Kreaturen-Wrapper aus Opferkandidaten (Opferpreis-Stufe), kein Spell
     const restMustHero = nForced > 0 && spec.mustIncludeFromHeroIdx != null
       && forced.some(t => t.cardInstance && this._vomPflichtHelden(t.cardInstance, spec));
     // CPU/Schnellmodus: Eine deterministische Auswahl, die die Bedingung verfehlt, wiederholt sich endlos (Skill Test: Steam Dwarf Dragon Pilot,
@@ -36685,7 +36695,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (sumMax < spec.minMaxHp) { if (_cpuGibtAuf()) { this.log('sacrifice_cancelled', { card: ctx.cardName, player: this.gs.players[pi]?.username, cpuGaveUp: true }); return false; } continue; }
       }
       if (spec.minSumLevel) {
-        const sumLvl = chosen.reduce((s, t) => s + (t._meta.level || 0), 0);
+        const sumLvl = chosen.reduce((s, t) => s + (t._meta.level || 0), 0);   // stufe-ok: Kreaturen-Wrapper aus Opferkandidaten (Opferpreis-Stufe), kein Spell
         if (sumLvl < spec.minSumLevel) { if (_cpuGibtAuf()) { this.log('sacrifice_cancelled', { card: ctx.cardName, player: this.gs.players[pi]?.username, cpuGaveUp: true }); return false; } continue; }
       }
       // Required tributes must all be part of the chosen subset.
@@ -38334,7 +38344,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const min = c.minRequired ?? c.minSelect ?? 0;
     if (min > 0 && ids.length < min && min <= frei) return 'min_required';
     if (c.minSumMaxHp != null && c.minSumMaxHp > 0 && sel.reduce((n, t) => n + (t._meta?.maxHp || 0), 0) < c.minSumMaxHp) return 'min_sum_max_hp';
-    if (c.minSumLevel != null && c.minSumLevel > 0 && sel.reduce((n, t) => n + (t._meta?.level || 0), 0) < c.minSumLevel) return 'min_sum_level';
+    if (c.minSumLevel != null && c.minSumLevel > 0 && sel.reduce((n, t) => n + (t._meta?.level || 0), 0) < c.minSumLevel) return 'min_sum_level';   // stufe-ok: Kreaturen-Wrapper aus Opferkandidaten (Opferpreis-Stufe), kein Spell
     if (c.mustIncludeFromHeroIdx != null
         && !sel.some(t => t.type === 'equip' && t.heroIdx === c.mustIncludeFromHeroIdx
           && (c.mustIncludeFromHeroOwner == null || t.owner === c.mustIncludeFromHeroOwner)
@@ -38373,7 +38383,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const musterfuellt = (t) => c.mustIncludeFromHeroIdx != null && t.type === 'equip' && t.heroIdx === c.mustIncludeFromHeroIdx
       && (c.mustIncludeFromHeroOwner == null || t.owner === c.mustIncludeFromHeroOwner)
       && !this._zoneGeteilt(t.owner, t.heroIdx, t.slotIdx);   // W17a
-    const wert = (t) => (c.minSumMaxHp > 0 ? (t._meta?.maxHp || 0) : 0) + (c.minSumLevel > 0 ? (t._meta?.level || 0) : 0);
+    const wert = (t) => (c.minSumMaxHp > 0 ? (t._meta?.maxHp || 0) : 0) + (c.minSumLevel > 0 ? (t._meta?.level || 0) : 0);   // stufe-ok: Kreaturen-Wrapper aus Opferkandidaten (Opferpreis-Stufe), kein Spell
     rest.sort((a, b) => (Number(musterfuellt(b)) - Number(musterfuellt(a))) || (wert(b) - wert(a)));   // stabil: sonst Listenreihenfolge
     for (const t of rest) {
       const test = res.concat(t.id);
@@ -40408,14 +40418,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     const art = o.zoneKind === 'support' ? 'support' : 'ability';
     const slotHeroIdx = o.slotHeroIdx ?? o.heroIdx;
     const heroOwner = o.heroOwner ?? o.pi;
-    if (this._inReactionCheck) return { negated: false, stufe: o.level, pflicht: false, inst: o.inst || null };
+    if (this._inReactionCheck) return { negated: false, stufe: o.level, pflicht: false, inst: o.inst || null };   // stufe-ok: Ability-Zonen-Stufe (Stapelhöhe), keine Kartenstufe
     const kette = await this.executeCardWithChain({
       cardName: o.abilityName, owner: o.pi, heroIdx: o.heroIdx, cardType: 'Ability', goldCost: 0, resolve: null, fromBoard: true,
-      abilityZone: { heroOwner, heroIdx: slotHeroIdx, zoneIdx: o.zoneIdx, zoneKind: art, level: o.level },
+      abilityZone: { heroOwner, heroIdx: slotHeroIdx, zoneIdx: o.zoneIdx, zoneKind: art, level: o.level },   // stufe-ok: Ability-Zonen-Stufe (Stapelhöhe), keine Kartenstufe
     });
     const sup = kette.negated ? null : await this._checkSurpriseOnAbilityActivation(o.pi, slotHeroIdx, o.zoneIdx, o.abilityName, heroOwner, art);
     const negated = !!(kette.negated || sup?.negateEffect);
-    let stufe = o.level;
+    let stufe = o.level;   // stufe-ok: Ability-Zonen-Stufe (Stapelhöhe), keine Kartenstufe
     const st = this.abilityStapelAn(heroOwner, slotHeroIdx, art, o.zoneIdx);
     if (st && st.length > 0 && st[0] === o.abilityName) stufe = st.length;
     // hat die Kette genau die Kopie abgeworfen, mit der aktiviert wurde (alle Kopien heißen gleich), arbeitet die Auflösung mit einer verbliebenen weiter
@@ -40423,7 +40433,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (inst && !(inst.zone === art && inst.owner === heroOwner && inst.heroIdx === slotHeroIdx && inst.zoneSlot === o.zoneIdx)) {
       inst = this.cardInstances.find(c => c.owner === heroOwner && c.zone === art && c.heroIdx === slotHeroIdx && c.zoneSlot === o.zoneIdx && c.name === inst.name) || inst;
     }
-    return { negated, stufe, pflicht: stufe < o.level, inst };
+    return { negated, stufe, pflicht: stufe < o.level, inst };   // stufe-ok: Ability-Zonen-Stufe (Stapelhöhe), keine Kartenstufe
   }
 
   /** ★ W82 (Sinister Idol): führt `fn` als PFLICHT-Auflösung für `pi` aus (`aktiv`): alle Wahlen von `pi` sind ohne Abbruch (Zwangs-Kontext `gs._forcedCommitPlayer`, s. `_promptsForceCommit`). Verschachtelbar. */
@@ -45649,7 +45659,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   kreaturLevelJetzt(inst) {
     if (!inst) return 0;
     const cd = this.getEffectiveCardData(inst) || this._getCardDB()[inst.name];
-    return Math.max(0, (cd?.level || 0) + (inst.counters?.level || 0));
+    return Math.max(0, (cd?.level || 0) + (inst.counters?.level || 0));   // stufe-ok: Kreatur auf dem Brett (Kartendaten + Level-Zähler), kein Spell
   }
 
   /**
@@ -50946,7 +50956,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     try {
       await this.runHooks('afterSpellResolved', {
         spellName: wirkName || name,
-        spellCardData: { name: wirkName || name, cardType: 'Attack', subtype: 'Normal', level: this.heldenAngriffStempel(seite, heroIdx).level, zaehltAlsArt: 'attack' },
+        spellCardData: { name: wirkName || name, cardType: 'Attack', subtype: 'Normal', level: this.heldenAngriffStempel(seite, heroIdx).level, zaehltAlsArt: 'attack' },   // stufe-ok: Ability-Stufe (Fighting) des Heldenangriff-Stempels, keine Kartenstufe
         heroIdx, heroOwner: seite, casterIdx: pi,
         damageTargets: einzig, isSecondCast: false, _alsEffekt: true,
         ...(wdh ? { _wiederholung: true } : (typeof wiederhole === 'function' ? { _wiederhole: wiederhole } : {})),
@@ -54499,11 +54509,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       const config = this._additionalActionTypes[typeId];
       if (!config?.filter) continue;
       const seen = new Set();
-      for (const cardName of (ps.hand || [])) {
+      for (let kopie = 0; kopie < (ps.hand || []).length; kopie++) {
+        const cardName = ps.hand[kopie];
         if (seen.has(cardName)) continue;
         const cardData = allCards[cardName];
-        // Kontext je Anbieter (siehe `findAdditionalActionForCard`): taugt die Karte fuer IRGENDEINEN Anbieter dieses Typs?
-        if (cardData && entry.providers.some(pr => config.filter(cardData, { engine: this, playerIdx, heroIdx: pr.heroIdx }))) {
+        // Kontext je Anbieter (siehe `findAdditionalActionForCard`): taugt DIESE Handkopie fuer IRGENDEINEN Anbieter dieses Typs? (Stufe je Kopie: Ethan, Divine Gift …)
+        if (cardData && entry.providers.some(pr => config.filter(cardData, { engine: this, playerIdx, heroIdx: pr.heroIdx, handIdx: kopie }))) {
           seen.add(cardName);
           entry.eligibleHandCards.push(cardName);
         }
@@ -54767,10 +54778,11 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Mirrors the per-type computation in `getAdditionalActions`.
       const eligibleNames = [];
       const seen = new Set();
-      for (const cn of (ps.hand || [])) {
+      for (let kopie = 0; kopie < (ps.hand || []).length; kopie++) {
+        const cn = ps.hand[kopie];
         if (seen.has(cn)) continue;
         const cd = cardDB[cn];
-        if (cd && (!config.filter || config.filter(cd, { engine: this, playerIdx, heroIdx: inst.heroIdx, provider: inst }))) {
+        if (cd && (!config.filter || config.filter(cd, { engine: this, playerIdx, heroIdx: inst.heroIdx, provider: inst, handIdx: kopie }))) {
           seen.add(cn);
           eligibleNames.push(cn);
         }
@@ -54907,7 +54919,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (config.allowedCategories && !config.allowedCategories.includes(category)) continue;
         // Check specific filter — der 2. Parameter (Kontext) ist rein additiv: Filter, die ihn nicht lesen, merken nichts
         // (Cute Crown: „Cute" gilt mit Cute Wings auch fuer jede andere Kreatur des Trägers).
-        if (config.filter && !config.filter(cardData, { engine: this, playerIdx, heroIdx: inst.heroIdx, provider: inst })) continue;
+        if (config.filter && !config.filter(cardData, { engine: this, playerIdx, heroIdx: inst.heroIdx, provider: inst, handIdx: opts.handIdx })) continue;
         // ★ Spielgestalter 14.12.2026 (Wolflesia: „with this Creature"): eine kreaturgebundene Gewährung zahlt nur, wenn ihr Träger selbst wirkt.
         if (config.kreaturGebunden && opts.kreaturWirkerId !== inst.id) continue;
         const enge = this.zusatzaktionEnge(config);
@@ -55622,7 +55634,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         id: `equip-${playerIdx}-${eintrag.heroIdx}-${eintrag.slotIdx}`,
         type: 'equip', zoneKind: 'support',
         owner: playerIdx, heroIdx: eintrag.heroIdx, slotIdx: eintrag.slotIdx,
-        cardName: eintrag.cardName, level: eintrag.level || 1, cardInstance: eintrag.inst,
+        cardName: eintrag.cardName, level: eintrag.level || 1, cardInstance: eintrag.inst,   // stufe-ok: Ability-Stapelhöhe, keine Kartenstufe
         istEchteAbility: !!eintrag.istEchteAbility,
       });
     }
@@ -59527,7 +59539,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ps = this.gs.players[playerIdx];
     const hero = ps?.heroes?.[heroIdx];
     const lvlPi = (typeof opts.levelSourcePi === 'number') ? opts.levelSourcePi : playerIdx;
-    let rawLevel = cardData.level || 0;
+    let rawLevel = cardData.level || 0;   // stufe-ok: Eingang der Stufenrechnung (_spielRohStufe): Basis, auf die Senkungen/Zuschläge folgen
     // Per-card level override (e.g. Sol Rym treats Chain Lightning as level 0)
     if (hero.levelOverrideCards && cardData.name && this._heroLevelOverride(playerIdx, heroIdx, cardData.name) != null) {
       rawLevel = this._heroLevelOverride(playerIdx, heroIdx, cardData.name);
@@ -59597,7 +59609,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // hand, every Spell in their hand has its level raised by +1.
     // Applied AFTER any per-card reductions so the +1 still bites
     // even on a Sparkfly-Queen-rebated stolen Spell.
-    if (cardData.cardType === 'Spell' && ps_lvr) {
+    if (cardData.cardType === 'Spell' && ps_lvr && !['deck', 'discard', 'deleted', 'flug'].includes(opts.pileSide)) {   // nur Spells IN DER HAND (Cast aus Ablage/Deck: Archibald, Reunion … zählt kein Kristall)
       rawLevel += require('./_crystals-shared').manaAbsorbingHandSpellLevelOffset(this, lvlPi);
     }
     // v1307: Zuschlag fuer eine laufende Aktion (Ellie: „its level is
@@ -60135,7 +60147,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   /** Stufe der Quelle eines Spells IM FLUG (Reaktionsfenster: Glass Wall, Test Flight, Accidental Dodge, Anti Magic Shield, Future Tech Escape Device): wirksame Stufe des Wirkers (`pileSide: 'flug'`: kein Handzuschlag), für Nicht-Spells die gedruckte. */
   spellStufeImFlug(srcData, sourceCard, reaktorPi) {
     if (!srcData) return 0;
-    if (!hasCardType(srcData, 'Spell')) return srcData.level || 0;
+    if (!hasCardType(srcData, 'Spell')) return srcData.level || 0;   // stufe-ok: Nicht-Spell: gedruckte Stufe (Spells gehen über effectiveCardLevel)
     const o = sourceCard?.owner ?? sourceCard?.cardInstance?.owner;
     const wirker = Number.isInteger(o) ? o : (Number.isInteger(reaktorPi) ? this.opponentOf(reaktorPi) : 0);
     return this.effectiveCardLevel(srcData, wirker, { pileSide: 'flug' });
@@ -60154,7 +60166,26 @@ this._deathWatch = (this._deathWatchStack || []).length
    *      Gilt für alle Kartenarten (Attacks/Kreaturen-Senkungen inklusive). Kartenskripte lesen `cd.level` nie roh — der Wächter `scripts/checks/check-spell-level.js` meldet es.
    */
   originalStufe(cd) {
-    return Number(cd?.level) || 0;
+    return Number(cd?.level) || 0;   // stufe-ok: originalStufe selbst: gedruckte Stufe
+  }
+
+  /**
+   * Stufe für Zusatzaktions-Filter (`registerAdditionalActionType({ filter(cardData, ctx) })`, ctx = `{ engine, playerIdx, heroIdx, handIdx? }`): die aktuelle Stufe der
+   * gespielten Handkopie (`ctx.handIdx`); ohne Angabe (Vorschau, Namenssuche) die NIEDRIGSTE aktuelle Stufe aller Handkopien dieser Karte, sonst die Stapel-Stufe.
+   */
+  aktuelleStufeFuerFilter(cd, ctx = {}) {
+    const pi = ctx.playerIdx;
+    if (!cd || !Number.isInteger(pi)) return this.originalStufe(cd);
+    const opts = { heroIdx: ctx.heroIdx };
+    if (ctx.handIdx != null) return this.aktuelleStufe(cd, pi, { ...opts, handIdx: ctx.handIdx });
+    const hand = this.gs.players[pi]?.hand || [];
+    let best = null;
+    hand.forEach((n, i) => {
+      if (n !== cd.name) return;
+      const v = this.aktuelleStufe(cd, pi, { ...opts, handIdx: i });
+      if (best == null || v < best) best = v;
+    });
+    return best != null ? best : this.aktuelleStufe(cd, pi, opts);
   }
 
   aktuelleStufe(cd, pi, opts = {}) {
@@ -60170,7 +60201,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   spellStufeUeberall(cd, pi, pileSide = 'deck') {
     if (!cd) return 0;
-    if (!hasCardType(cd, 'Spell')) return cd.level || 0;
+    if (!hasCardType(cd, 'Spell')) return cd.level || 0;   // stufe-ok: Nicht-Spell: gedruckte Stufe (Spells gehen über effectiveCardLevel)
     return this.effectiveCardLevel(cd, pi, { pileSide });
   }
 
@@ -60181,7 +60212,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   gewirkteSpellStufe(spellName, spellData, pi, heroIdx) {
     const g = this.gs?._gewirkteStufe;
-    if (g && g.cardName === spellName && g.turn === this.gs.turn && typeof g.level === 'number') return g.level;
+    if (g && g.cardName === spellName && g.turn === this.gs.turn && typeof g.level === 'number') return g.level;   // stufe-ok: schon aktuelle Stufe: Merkzettel der gewirkten Stufe
     return this.effectiveCardLevel(spellData, pi, { heroIdx });
   }
 
@@ -60250,7 +60281,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const handIdx = opts.handIdx;
     const pileSide = opts.pileSide;
     const ps = this.gs.players[playerIdx];
-    let raw = cardData.level || 0;
+    let raw = cardData.level || 0;   // stufe-ok: Eingang von effectiveCardLevel: Basis, auf die alle Modulationen folgen
 
     // (1) Per-card hero override.
     if (heroIdx != null) {
@@ -60311,7 +60342,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // (4b) ★ Level-Aenderung der BRETT-Instanz (`inst.counters.level`: Rocky Slime, Unwarranted Burst of Courage …). Wer die Stufe einer Kreatur auf dem Brett mit der Instanz liest (Garius, Betrayal,
     // Capture, Diplomacy, Explosion Toss …), sieht damit ihr AKTUELLES Level, nicht das gedruckte — wie `kreaturLevelJetzt`. Hand-/Stapelkarten (andere Zone) bleiben unberuehrt.
-    if (opts.inst && opts.inst.zone === 'support' && opts.inst.counters?.level) raw = Math.max(0, raw + opts.inst.counters.level);
+    if (opts.inst && opts.inst.zone === 'support' && opts.inst.counters?.level) raw = Math.max(0, raw + opts.inst.counters.level);   // stufe-ok: Kreaturen-Level-Zähler auf dem Brett, kein Spell
 
     // (5) Generic per-instance reducer hooks. Forward `opts` so per-zone
     // reducers (e.g. "level in your hand" only) can skip pile evaluations.
@@ -63292,7 +63323,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Artifact Creatures haben KEIN Level (Als Ruling 9.10.) -> `null`, damit
       // „original level 0"-Schutz (Diamond, Psychic Scout) sie nicht erfasst.
       const _ecd = this.getEffectiveCardData(e.inst) || cd;
-      e.originalLevel = isArtifactCreature(_ecd) ? null : (_ecd?.level ?? 0);
+      e.originalLevel = isArtifactCreature(_ecd) ? null : (_ecd?.level ?? 0);   // stufe-ok: „original level" der Kreatur (Effect-1-Schutz), bewusst gedruckt
       // Track which hero dealt this damage (from source.heroIdx if available)
       if (this.istKlonQuelle(e.source)) e.source = this._klonSicht(e.source);   // Clone: der Klon schlägt zu, nicht der Held
       e.sourceHeroIdx = e.source?.heroIdx ?? -1;

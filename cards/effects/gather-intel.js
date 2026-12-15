@@ -60,9 +60,12 @@ function wirkbar(gs, pi, oi) {
 }
 
 /** Grober Kartenwert für die CPU (Stufe, Kosten, Art). */
-function kartenWert(engine, name) {
+function kartenWert(engine, name, besitzer, handIdx) {
   const cd = engine._getCardDB()[name] || {};
-  let v = (cd.level || 0) * 1.5 + (cd.cost || 0) / 4;   // stufe-ok: CPU-Kartenwert
+  // Stufen-Regel: die Karte liegt in der Hand von `besitzer` — ihre AKTUELLE Stufe zählt (Castle of the Light Brigade, Ethan …).
+  const hand = engine.gs.players?.[besitzer]?.hand || [];
+  const hi = Number.isInteger(handIdx) && hand[handIdx] === name ? handIdx : hand.indexOf(name);
+  let v = (hi >= 0 ? engine.aktuelleStufe(cd, besitzer, { handIdx: hi }) : engine.originalStufe(cd)) * 1.5 + (cd.cost || 0) / 4;
   if (cd.cardType === 'Creature') v += (cd.hp || 0) / 60 + 1;
   else if (cd.cardType === 'Attack' || cd.cardType === 'Spell') v += 1.5;
   else if (cd.cardType === 'Artifact') v += 1;
@@ -246,11 +249,11 @@ module.exports = {
       const hand = engine.gs.players?.[engine.opponentOf(me)]?.hand || [];
       const idxs = (promptData.eligibleIndices && promptData.eligibleIndices.length) ? promptData.eligibleIndices : hand.map((_, i) => i);
       let best = idxs[0] ?? 0, bestV = -1;
-      for (const i of idxs) { const v = kartenWert(engine, hand[i]); if (v > bestV) { bestV = v; best = i; } }
+      for (const i of idxs) { const v = kartenWert(engine, hand[i], engine.opponentOf(me), i); if (v > bestV) { bestV = v; best = i; } }
       return { handIndex: best, cardName: hand[best] || null };
     }
     if (promptData._giPhase === 'decide') {
-      return { optionId: kartenWert(engine, promptData.showCard) >= 3 ? 'draw' : 'give' };
+      return { optionId: kartenWert(engine, promptData.showCard, me) >= 3 ? 'draw' : 'give' };
     }
     return undefined;
   },

@@ -77,6 +77,7 @@ function spellErlaubtZweitziel(spellModul) {
  * @param {'Spell'|'Attack'} cfg.kind
  * @param {string} [cfg.zauberSchule]   Spell-Schule des Spells (nur kind 'Spell'): 'Destruction Magic' | 'Decay Magic'
  * @param {string} cfg.faehigkeit    Fähigkeit, deren Stufe verglichen wird: 'Destruction Magic' | 'Decay Magic' | 'Fighting'
+ * @param {string} [cfg.stufe]  'original' = Kartentext sagt "original level" (Bartas, Andras); sonst die aktuelle Stufe (Grisgar)
  * @param {string} cfg.logTyp        Log-Eintrag des Zweitwurfs ('bartas_second_cast' …)
  * @param {string} cfg.logFeld       'spell' | 'attack' (Feldname des Kartennamens im Log)
  */
@@ -117,7 +118,10 @@ async function zweitzielAngebot(ctx, cfg) {
   if (!spellErlaubtZweitziel(spellModul)) return;
 
   // Originalstufe der Karte < Stufe der Fähigkeit (Performance & Co. zählt `countAbilitiesForSchool` mit)
-  const spellLevel = spellData.level || 0;   // stufe-ok: original level laut Kartentext (Bartas/Grisgar/Andras)
+  // Stufen-Regel (16.12.2026): Bartas und Andras sagen "original level" (`cfg.stufe: 'original'`), Grisgar "whose level is lower" = die AKTUELLE Stufe des gewirkten Spells.
+  const spellLevel = cfg.stufe === 'original'
+    ? engine.originalStufe(spellData)
+    : engine.gewirkteSpellStufe(ctx.spellName, spellData, pi, heroIdx);
   const faehigkeitsStufe = engine.countAbilitiesForSchool(cfg.faehigkeit, gs.players[feld]?.abilityZones?.[heroIdx] || []);
   if (spellLevel >= faehigkeitsStufe) return;
 

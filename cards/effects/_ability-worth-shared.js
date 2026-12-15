@@ -219,27 +219,32 @@ function castableValue(engine, pi, viewPi, zonesBy, params) {
   if (!ps || typeof engine._testLevelReqForZones !== 'function') return 0;
   const db = engine._getCardDB();
   const heroes = (ps.heroes || []).map((h, hi) => ({ h, hi })).filter(x => x.h?.name && (x.h.hp || 0) > 0);
-  const kann = (cd) => {
-    const raw = cd.level || 0;   // stufe-ok: CPU-Bewertung (Ability-Tausch), keine Spielwirkung
+  const kann = (cd, ort) => {
     for (const { h, hi } of heroes) {
       const zones = (zonesBy && zonesBy[hi]) || stapelDesHelden(engine, pi, hi);
-      try { if (engine._testLevelReqForZones(pi, hi, cd, h, raw, zones)) return true; } catch { /* weiter */ }
+      try {
+        // Stufen-Regel: die Spielbarkeit rechnet mit der AKTUELLEN Stufe (Heldenstempel, Handkopie-Offsets, Zuschläge — `_spielRohStufe`), die Senker folgen in `_testLevelReqForZones`.
+        const raw = engine._spielRohStufe ? engine._spielRohStufe(pi, hi, cd, ort) : engine.originalStufe(cd);
+        if (engine._testLevelReqForZones(pi, hi, cd, h, raw, zones, ort)) return true;
+      } catch { /* weiter */ }
     }
     return false;
   };
   let total = 0;
-  const scan = (arr, w) => {
-    for (const n of (arr || [])) {
-      const cd = db[n];
+  const scan = (arr, w, seite) => {
+    const liste = arr || [];
+    for (let i = 0; i < liste.length; i++) {
+      const cd = db[liste[i]];
       if (!cd || !(cd.cardType === 'Spell' || cd.cardType === 'Attack' || cd.cardType === 'Creature')) continue;
       if (lc(cd.subtype) === 'surprise') continue;
-      if (kann(cd)) total += w * (cd.level || 0);   // stufe-ok: CPU-Bewertung (Ability-Tausch), keine Spielwirkung
+      const ort = seite === 'hand' ? { handIdx: i } : { pileSide: seite };
+      if (kann(cd, ort)) total += w * engine.aktuelleStufe(cd, pi, ort);
     }
   };
-  scan(ps.hand, params.fitHand);
+  scan(ps.hand, params.fitHand, 'hand');
   // Eigene Seite: das Deck. Gegner: bekannte Stapel (sein Deck ist verdeckt).
-  if (pi === viewPi) scan(ps.mainDeck, params.fitPile);
-  else { scan(ps.discardPile, params.fitPile * 0.5); scan(ps.deletedPile, params.fitPile * 0.5); }
+  if (pi === viewPi) scan(ps.mainDeck, params.fitPile, 'deck');
+  else { scan(ps.discardPile, params.fitPile * 0.5, 'discard'); scan(ps.deletedPile, params.fitPile * 0.5, 'deleted'); }
   return total;
 }
 
@@ -291,13 +296,17 @@ function swapGain(engine, viewPi, a, b, opts = {}) {
     const hero = ps.heroes?.[ch];
     const zones = nach[viewPi][ch] || stapelDesHelden(engine, viewPi, ch);
     const db = engine._getCardDB();
-    for (const n of (ps.hand || [])) {
+    const handListe = ps.hand || [];
+    for (let hIdx = 0; hIdx < handListe.length; hIdx++) {
+      const n = handListe[hIdx];
       const cd = db[n];
       if (!cd || n === 'Compulsory Body Swap') continue;
       if (!(cd.cardType === 'Spell' || cd.cardType === 'Attack' || cd.cardType === 'Creature')) continue;
       if (lc(cd.subtype) === 'surprise') continue;
       try {
-        if (hero && engine._testLevelReqForZones(viewPi, ch, cd, hero, cd.level || 0, zones)) { extra = params.extraAction; break; }   // stufe-ok: CPU-Bewertung (Ability-Tausch), keine Spielwirkung
+        const ort = { handIdx: hIdx };   // Stufen-Regel: aktuelle Stufe dieser Handkopie
+        const raw = engine._spielRohStufe && hero ? engine._spielRohStufe(viewPi, ch, cd, ort) : engine.originalStufe(cd);
+        if (hero && engine._testLevelReqForZones(viewPi, ch, cd, hero, raw, zones, ort)) { extra = params.extraAction; break; }
       } catch { /* weiter */ }
     }
   }

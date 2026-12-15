@@ -107,9 +107,10 @@ function zugendenBisSpielbar(engine, pi, cd) {
   let k = Infinity;
   (ps?.heroes || []).forEach((h, hi) => {
     if (!h?.name || h.hp <= 0) return;
-    for (let senk = 0; senk <= (cd.level || 0) && senk < k; senk++) {   // stufe-ok: CPU-Schätzung
+    // Simulation der Statuen-Senkung: Basis ist die GEDRUCKTE Stufe minus `senk`; `heroMeetsLevelReq` wendet Castle & Co. danach selbst an (aktuelle Stufe)
+    for (let senk = 0; senk <= engine.originalStufe(cd) && senk < k; senk++) {
       let ok = false;
-      try { ok = engine.heroMeetsLevelReq(pi, hi, { ...cd, level: Math.max(0, (cd.level || 0) - senk) }); } catch { ok = false; }   // stufe-ok: CPU-Schätzung
+      try { ok = engine.heroMeetsLevelReq(pi, hi, { ...cd, level: Math.max(0, engine.originalStufe(cd) - senk) }); } catch { ok = false; }
       if (ok) { k = senk; break; }
     }
   });
@@ -128,7 +129,8 @@ module.exports = {
     galleryValue(engine, pi, eintrag) {
       const cd = engine._getCardDB()[eintrag?.name];
       if (!cd) return 0;
-      const stufe = cd.level || 0;   // stufe-ok: CPU-Bewertung der Galerie
+      const quelle = eintrag?.source === 'discard' || eintrag?.source === 'deleted' ? eintrag.source : 'deck';
+      const stufe = engine.aktuelleStufe(cd, pi, { pileSide: quelle });
       if (stufe <= 0) return -25;
       const k = zugendenBisSpielbar(engine, pi, cd);
       if (k === Infinity) return -40;

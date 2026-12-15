@@ -76,8 +76,8 @@ test('Invader from the Cosmic Depths: „Lv 1–4 Spell abwerfen" und 80 × Stuf
 });
 
 test('Friendship / Lizbeth / Magic Mirror: Stufe über aktuelleStufe bzw. spellStufeImFlug statt cd.level', () => {
-  assert.match(lies('friendship'), /engine\.aktuelleStufe\(cardData, pi, \{ heroIdx \}\)/);
-  assert.match(lies('lizbeth-the-reaper-of-the-light'), /engine\.aktuelleStufe\(cardData, pi, \{ heroIdx \}\)/);
+  assert.match(lies('friendship'), /engine\.aktuelleStufeFuerFilter\(cardData/);
+  assert.match(lies('lizbeth-the-reaper-of-the-light'), /engine\.aktuelleStufeFuerFilter\(cardData/);
   assert.match(lies('magic-mirror'), /engine\.spellStufeImFlug\(sourceCd, sourceInfo, ownerIdx\)/);
 });
 

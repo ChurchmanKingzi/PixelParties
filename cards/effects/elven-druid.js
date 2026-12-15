@@ -121,8 +121,8 @@ module.exports = {
       counts[name] = (counts[name] || 0) + 1;
     }
     const gallery = Object.entries(counts)
-      .map(([name, count]) => ({ name, source: 'deck', count, level: cardDB[name]?.level || 0 }))   // stufe-ok: Elven Creature, Galerie-Sortierung
-      .sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name));   // stufe-ok: Galerie-Sortierung Elven Creatures
+      .map(([name, count]) => ({ name, source: 'deck', count, level: engine.aktuelleStufe(cardDB[name], pi, { pileSide: 'deck' }) }))   // Stufen-Regel: aktuelle Stufe im Deck
+      .sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name));   // stufe-ok: Galerieeintrag (Stufe schon aktuell)
     if (gallery.length === 0) return false;
 
     // ── Prompt ──

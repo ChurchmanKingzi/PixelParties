@@ -124,7 +124,7 @@ module.exports = {
     let bestCreatureScore = -Infinity;
     for (const c of erlaubteKreaturen) {
       const cd = engine.getEffectiveCardData(c.inst) || cardDB[c.name];   // wirksame Daten (Als Sweep 9.10.)
-      const lvl = cd?.level || 0; // stufe-ok: CPU-Bewertung (Kreatur)
+      const lvl = cd ? engine.aktuelleStufe(cd, engine.kontrolleurVon(c.inst), { inst: c.inst }) : 0;   // aktuelle Stufe der Brettkreatur
       const hp = cd?.hp || 0;
       const sc = lvl * 100 + hp;
       if (sc > bestCreatureScore) { bestCreatureScore = sc; bestCreature = c; }

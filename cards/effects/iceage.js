@@ -100,13 +100,15 @@ module.exports = {
       const aktuell = (gemerkt && gemerkt.cardName === CARD_NAME && gemerkt.turn === gs.turn)
         ? gemerkt.level   // stufe-ok: gemerkt.level ist schon die wirksame Stufe (gs._gewirkteStufe)
         : engine.effectiveCardLevel(basis, pi, { heroIdx });
+      // Kartentext „treat this Spell's level as 4“: die GEDRUCKTE Stufe wird auf 4 gesetzt, alle Modulationen (Castle, Ethan …) wirken danach.
+      const stark = engine.effectiveCardLevel({ ...basis, level: (basis.level || 0) + STUFEN_PLUS }, pi, { heroIdx });   // stufe-ok: Setzung der gedruckten Stufe auf 4, Modulationen danach
       if (starkMoeglich) {
         const ja = await engine.promptGeneric(pi, {
           type: 'confirm',
           title: CARD_NAME,
           message: `Increase this Spell's level by ${STUFEN_PLUS} to Freeze for ${DAUER_STARK} turns instead of ${DAUER_NORMAL}?`,
           showCard: CARD_NAME,
-          confirmLabel: `❄️ Level ${aktuell + STUFEN_PLUS}`,
+          confirmLabel: `❄️ Level ${stark}`,
           cancelLabel: `Level ${aktuell}`,
           cancellable: true,
         });

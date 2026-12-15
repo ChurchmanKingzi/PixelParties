@@ -73,10 +73,10 @@ function wirkbar(engine, pi, oi) {
   return (ops.hand || []).length > 0 || andereIndizes(engine, ps).length > 0;
 }
 
-/** Grober Kartenwert für die CPU (Stufe, Kosten, Art). */
-function kartenWert(engine, name) {
+/** Grober Kartenwert für die CPU (aktuelle Stufe der Handkopie, Kosten, Art). `pi` = Besitzer der Hand, `handIdx` = die Kopie. */
+function kartenWert(engine, name, pi, handIdx) {
   const cd = engine._getCardDB()[name] || {};
-  let v = (cd.level || 0) * 1.5 + (cd.cost || 0) / 4;   // stufe-ok: CPU-Kartenwert
+  let v = engine.aktuelleStufe(cd, pi, { handIdx }) * 1.5 + (cd.cost || 0) / 4;
   if (cd.cardType === 'Creature') v += (cd.hp || 0) / 60 + 1;
   else if (cd.cardType === 'Attack' || cd.cardType === 'Spell') v += 1.5;
   else if (cd.cardType === 'Artifact') v += 1;
@@ -286,13 +286,13 @@ module.exports = {
     const ops = engine.gs.players?.[engine.opponentOf(me)];
     if (promptData._lsPhase === 'additional') return { optionId: 'regular' };
     if (promptData._lsPhase === 'give') {
-      const idxs = (promptData.eligibleIndices || []).slice().sort((a, b) => kartenWert(engine, ps.hand[a]) - kartenWert(engine, ps.hand[b]));
+      const idxs = (promptData.eligibleIndices || []).slice().sort((a, b) => kartenWert(engine, ps.hand[a], me, a) - kartenWert(engine, ps.hand[b], me, b));
       const n = promptData.minSelect || 0;
       return { selectedCards: idxs.slice(0, n).map(i => ({ handIndex: i, cardName: ps.hand[i] })) };
     }
     if (promptData._lsPhase === 'take') {
       const hand = ops?.hand || [];
-      const idxs = (promptData.eligibleIndices || hand.map((_, i) => i)).slice().sort((a, b) => kartenWert(engine, hand[b]) - kartenWert(engine, hand[a]));
+      const idxs = (promptData.eligibleIndices || hand.map((_, i) => i)).slice().sort((a, b) => kartenWert(engine, hand[b], engine.opponentOf(me), b) - kartenWert(engine, hand[a], engine.opponentOf(me), a));
       return { selectedIndices: idxs.slice(0, promptData.maxSelect || 0) };
     }
     return undefined;

@@ -178,7 +178,9 @@ module.exports = {
         // No requirement — always qualifies
         drawCount++;
       } else if (level > 0 || cardData.spellSchool1) {
-        if (engine.heroMeetsLevelReq(heroOwner, heroIdx, cardData)) drawCount++;   // 29.9.: Brettseite
+        // 29.9.: Brettseite. Stufen-Regel: die Surprise ist KEINE Handkarte — Ethan („while in hand"), Mana Absorbing Crystal und Handrabatte zaehlen nicht (`pileSide`), die Board-Senkung
+        // (Spider Hive: `surpriseAufBrett`) und Castle of the Light Brigade schon.
+        if (engine.heroMeetsLevelReq(heroOwner, heroIdx, cardData, { pileSide: 'discard', surpriseAufBrett: true })) drawCount++;
       }
     }
 

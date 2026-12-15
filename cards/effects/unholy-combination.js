@@ -149,7 +149,7 @@ module.exports = {
     if (kind === 'generic' && payload?.type === 'cardGallery' && payload.title === CARD_NAME) {
       const cards = payload.cards || [];
       if (cards.length === 0) return undefined;
-      return { cardName: cards.slice().sort((a, b) => (b.level || 0) - (a.level || 0))[0].name }; // stufe-ok: Kreatur, kein Spell bzw. CPU-Bewertung
+      return { cardName: cards.slice().sort((a, b) => (b.level || 0) - (a.level || 0))[0].name }; // stufe-ok: Galerie-Eintrag trägt schon die wirksame Stufe (`buildReplacementGallery`)
     }
     return undefined;
   },
@@ -186,7 +186,7 @@ module.exports = {
       }
 
       // ── Wahl aus dem Deck ──
-      const galerie = buildReplacementGallery(engine, pi, v.heroIdx, v.level + LEVEL_BONUS, v.name, v.seite); // stufe-ok: Kreatur, kein Spell bzw. CPU-Bewertung
+      const galerie = buildReplacementGallery(engine, pi, v.heroIdx, v.level + LEVEL_BONUS, v.name, v.seite); // stufe-ok: v.level ist die schon wirksame Stufe des Opfers (`stufe`)
       if (galerie.length === 0) {
         ende('abort');
         await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'no_target' });
@@ -196,7 +196,7 @@ module.exports = {
         type: 'cardGallery',
         cards: galerie,
         title: CARD_NAME,
-        description: `Choose a Creature of level ${v.level + LEVEL_BONUS} or lower (other than ${v.name}) from your deck. It will be placed into the same Support Zone.`, // stufe-ok: Kreatur, kein Spell bzw. CPU-Bewertung
+        description: `Choose a Creature of level ${v.level + LEVEL_BONUS} or lower (other than ${v.name}) from your deck. It will be placed into the same Support Zone.`, // stufe-ok: v.level ist die schon wirksame Stufe des Opfers (`stufe`)
         confirmLabel: 'Combine!',
         confirmClass: 'btn-success',
         cancellable: false,   // die Kosten sind bezahlt

@@ -1469,10 +1469,12 @@ async function reTriggerOnSummon(engine, enteringInst) {
 function deepseaIgnitionMulliganAdvice(engine, pi, hand) {
   try {
     const cardDB = engine._getCardDB();
-    for (const cardName of (hand || [])) {
+    const handListe = hand || [];
+    for (let hIdx = 0; hIdx < handListe.length; hIdx++) {
+      const cardName = handListe[hIdx];
       const cd = cardDB[cardName];
       if (!cd || !String(cd.cardType || '').includes('Creature')) continue;
-      if ((cd.level || 0) > 1) continue;   // stufe-ok: Kreatur (Bounce-Ziel / CPU-Mulligan)
+      if (engine.aktuelleStufe(cd, pi, { handIdx: hIdx }) > 1) continue;   // Stufen-Regel: aktuelle Stufe der Handkopie
       let sc = null;
       try { sc = require('./_loader').loadCardEffect(cardName); } catch { continue; }
       if (sc && (typeof sc.getBouncePlacementTargets === 'function'

@@ -207,11 +207,14 @@ module.exports.cpuMulliganAdvice = function (engine, pi, hand) {
   try {
     const cardDB = engine._getCardDB();
     const schools = new Set();
-    for (const name of hand || []) {
+    const handListe = hand || [];
+    for (let hIdx = 0; hIdx < handListe.length; hIdx++) {
+      const name = handListe[hIdx];
       const cd = cardDB[name];
       if (!cd) continue;
       if (cd.cardType !== 'Spell' && cd.cardType !== 'Creature') continue;
-      const lvl = typeof cd.level === 'number' ? cd.level : parseInt(cd.level, 10);   // stufe-ok: CPU-Mulligan-Heuristik
+      // Stufen-Regel: die AKTUELLE Stufe der Handkopie (Stufen ohne Zahl bleiben „unbekannt" und zählen mit)
+      const lvl = (typeof cd.level === 'number' || Number.isFinite(parseInt(cd.level, 10))) ? engine.aktuelleStufe(cd, pi, { handIdx: hIdx }) : NaN;   // stufe-ok: nur Prüfung, ob eine Stufe existiert
       if (Number.isFinite(lvl) && lvl > 1) continue; // Witch castet nur Lv1
       if (cd.spellSchool1) schools.add(cd.spellSchool1);
       if (cd.spellSchool2) schools.add(cd.spellSchool2);

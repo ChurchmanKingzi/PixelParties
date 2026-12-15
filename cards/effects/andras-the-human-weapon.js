@@ -46,6 +46,7 @@ module.exports = {
 
   hooks: {
     afterSpellResolved: (ctx) => zweitzielAngebot(ctx, {
+      stufe: 'original',   // Kartentext: "original level"
       heldName: CARD_NAME, kind: 'Attack',
       faehigkeit: 'Fighting',
       logTyp: 'andras_second_hit', logFeld: 'attack',
