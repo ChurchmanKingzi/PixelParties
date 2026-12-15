@@ -6,14 +6,19 @@
 //  Am Boden des Ziels entsteht ein Schwerkraftfeld: ein violetter Ring aus harten Zellen weitet sich in zwei Stufen, die Fläche darin ist Bayer-Dither. Aus dem Feld steigen Pfeil-Zeichen (↑,
 //  5×3 Zellen, Cyan/Lila) in vier Spalten auf. Dann schweben grüne Heil-Kreuze („+", 7×7 Zellen) mit auf — die Heilung ist schwerelos. Auf dem Höhepunkt kippt ihre Farbe (zwei Blinktakte
 //  Weiß), sie werden ROT und schlagen kopfüber auf das Ziel ein: Einschlagsterne, Zittern der Spalte — aus der Heilung wird Schaden. Zuletzt klingt das Feld im Dither aus.
-//  Zeiten (ms ab Start): Feld 0–350 · Aufstieg 250–900 · Kippen 900–1020 · Einschlag 1020–1300 · Ausklang 1300–1500 (`TOTAL_MS`).
+//  DIE FIGUR SCHWEBT MIT: der echte Sprite des Ziels (Held oder Creature, `zone._ppFigurPlatz`, wird für die Dauer verborgen) steigt aus seiner Zone auf, schwebt, kippt in Vierteldrehungen
+//  (0° → 90° → 180°, pixelgenau, keine Zwischenwinkel) auf den Kopf, fällt beschleunigt zurück und schlägt kopfüber auf („Einschlag": Zittern, Staubsterne am Boden), richtet sich dann wieder auf
+//  (180° → 90° → 0°) und wird freigegeben. Beim Kippen blinkt er weiß/dunkelrot, im Fall bleibt er per Bayer-Dither rot (nie Alpha). Der Schaden der Karte fällt, wenn die Figur wieder steht (`WARTE_MS`).
+//  Ohne Figur (verdeckt, Sheet fehlt) läuft der Rest der Animation unverändert.
+//  Zeiten (ms ab Start): Feld 0–350 · Aufstieg 120–900 (Figur) / 250–1060 (Kreuze) · Drehung 1000–1060 · Kippen 1060–1160 · Fall 1160–1450 (Einschlag) · Aufrichten 1530–1580 · frei 1620 · Ausklang bis 1900 (`TOTAL_MS`).
 //  PIXELGRÖSSE: Rasterzelle S = max(2, round(Hero-Pixel)) (`ppFxHeldPixel` am Ziel); Positionen rasten auf S. Kein Drehen, kein Alpha (Ausklang und Dichte per Bayer-Dither), harte Kanten,
 //  Palettenfarben. Rückfall (Animationen aus, Retro, `__ppFx114Aus`): `ppFx114Start` gibt false zurück — der Server wartet gleich lang, die Karte wirkt trotzdem.
-//  Klänge: Feld `elem_wind` (tief) + `pull_swell`; Aufstieg je Kreuz `pull_sparkle` (steigend); Kippen `debuff`; Einschläge `pull_crack` + `heavy_impact`; Ausklang `status_remove`.
+//  Klänge: Feld `elem_wind` (tief) + `pull_swell`; Figur hebt ab `elem_wind` (hoch); Aufstieg je Kreuz `pull_sparkle` (steigend); Kippen `debuff`; Einschläge `pull_crack` + `heavy_impact`; Ausklang `status_remove`.
 // ═════════════════════════════════════════════════════════════════
 (function (root) {
   const TAKT = 1000 / 30;
-  const T_AUF0 = 250, T_KIPP = 900, T_EIN = 1020, T_AUS = 1300, TOTAL_MS = 1500, MAX_MS = 4000;
+  const T_AUF0 = 250, T_KIPP = 1060, T_EIN = 1160, T_AUS = 1540, TOTAL_MS = 1900, MAX_MS = 4500;
+  const T_HEB0 = 120, T_HEB1 = 900, T_DREH = 1000, T_LAND = 1450, T_ZURUECK = 1530, T_AUFRICHT = 1580, T_FREI = 1620;   // Figur: Aufstieg, Vierteldrehung, Aufprall, Aufrichten, Freigabe
   root.PP_FX114 = { TOTAL_MS };
   const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
   const bay = (x, y) => (BAYER[(y + 64) & 3][(x + 64) & 3] + 0.5) / 16;
@@ -42,7 +47,12 @@
     const i = SZENEN.indexOf(s); if (i >= 0) SZENEN.splice(i, 1);
     try { clearTimeout(s.sicher); } catch (e) { /* weg */ }
     (s.zeitgeber || []).forEach((h) => { try { clearTimeout(h); } catch (e) { /* weg */ } });
+    freigeben(s);
     try { s.cvs && s.cvs.remove(); } catch (e) { /* weg */ }
+  }
+  /** Die echte Figur wieder zeigen (nur, wenn WIR sie verborgen haben). */
+  function freigeben(s) {
+    try { if (s.fig && s.fig.versteckt) { s.fig.versteckt = false; const pl = s.fig.platz; if (pl && pl.isConnected && pl.style.visibility === 'hidden') pl.style.visibility = ''; } } catch (e) { /* weg */ }
   }
 
   function zelle(s, x, y, farbe, w, h) { s.g.fillStyle = farbe; s.g.fillRect(x * s.S, y * s.S, (w || 1) * s.S, (h || 1) * s.S); }
@@ -80,6 +90,97 @@
     }
   }
 
+
+  // ── Die schwebende Figur ──────────────────────────────────────────────────────────────────────────────────
+  /** Frame des Sheets in die Arbeitsleinwand lesen (aktueller Idle-Frame der echten Figur). */
+  function frameLesen(fig) {
+    const E = fig.E, meta = E.meta, fw = meta.frameWidth, fh = meta.frameHeight, vert = meta.layout === 'vertical';
+    const frame = fig.platz._ppFrame | 0;
+    fig.fg.clearRect(0, 0, fw, fh);
+    fig.fg.drawImage(E.img, vert ? 0 : frame * fw, vert ? frame * fh : 0, fw, fh, 0, 0, fw, fh);
+  }
+  /** Umriss (Bildpunkte) der Figur im ersten Frame — Drehpunkt = Mitte dieses Kastens, bleibt über die ganze Animation gleich. */
+  function umriss(fig) {
+    const fw = fig.fw, fh = fig.fh, d = fig.fg.getImageData(0, 0, fw, fh).data;
+    let x0 = fw, x1 = -1, y0 = fh, y1 = -1;
+    for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) if (d[(y * fw + x) * 4 + 3] > 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) { x0 = 0; x1 = fw - 1; y0 = 0; y1 = fh - 1; }
+    return { x0, x1: x1 + 1, y0, y1: y1 + 1 };
+  }
+  /** 0 = aufrecht, 1 = Vierteldrehung, 2 = auf dem Kopf. */
+  function pose(t) { return t < T_DREH ? 0 : t < T_KIPP ? 1 : t < T_ZURUECK ? 2 : t < T_AUFRICHT ? 1 : 0; }
+  /** Höhe über dem Boden in Bildschirm-Pixeln (0..hoch): Aufstieg (ease-out), Schweben, beschleunigter Fall. */
+  function hoehe(fig, t, hoch) {
+    if (t < T_HEB0) return 0;
+    if (t < T_HEB1) return hoch * aus((t - T_HEB0) / (T_HEB1 - T_HEB0));
+    const bob = Math.floor(t / 100) % 2 ? fig.P : 0;
+    if (t < T_EIN) return hoch + bob;
+    if (t < T_LAND) { const u = (t - T_EIN) / (T_LAND - T_EIN); return hoch * (1 - u * u); }
+    return 0;
+  }
+  /** Rotierte (um den Umriss-Mittelpunkt) Kopie des aktuellen Frames in `fig.rc`, optional mit Rot-/Weiß-Dither. Winkel nur 0/90/180 → exakte Pixelzuordnung. */
+  function posiere(fig, p, tint) {
+    const { fw, fh, M, box } = fig, rg = fig.rg;
+    const cx0 = rd((box.x0 + box.x1) / 2), cy0 = rd((box.y0 + box.y1) / 2), h = M / 2;
+    rg.setTransform(1, 0, 0, 1, 0, 0); rg.clearRect(0, 0, M, M);
+    if (p === 0) rg.setTransform(1, 0, 0, 1, h - cx0, h - cy0);
+    else if (p === 1) rg.setTransform(0, 1, -1, 0, h + cy0, h - cx0);       // 90° im Uhrzeigersinn
+    else rg.setTransform(-1, 0, 0, -1, h + cx0, h + cy0);                    // 180°
+    rg.drawImage(fig.fc, 0, 0);
+    rg.setTransform(1, 0, 0, 1, 0, 0);
+    if (tint) { rg.globalCompositeOperation = 'source-atop'; rg.drawImage(tint === 'weiss' ? fig.musterW : fig.musterR, 0, 0); rg.globalCompositeOperation = 'source-over'; }
+  }
+  function schatten(s, cx, fuss, halb, dichte) {
+    const ry = Math.max(1, rd(halb * 0.28));
+    for (let y = -ry; y <= ry; y++) {
+      const br = Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry))) * halb;
+      for (let x = -rd(br); x <= rd(br); x++) if (bay(cx + x, fuss + y) <= dichte) zelle(s, cx + x, fuss + y, F.rand);
+    }
+  }
+  /** Boden-Staub beim Aufprall: Sterne wandern nach links/rechts, Dither blendet aus. */
+  function staub(s, cx, fuss, a) {
+    if (a < 0 || a > 380) return;
+    const u = a / 380;
+    for (let n = 0; n < 8; n++) {
+      const seite = n & 1 ? 1 : -1, rad = 3 + rd(aus(u) * (8 + (n >> 1) * 3)), hoch = rd(Math.sin(u * 3.1) * (2 + (n >> 1)));
+      if (bay(n * 5 + rd(a / TAKT), n) > 1 - u) continue;
+      stern(s, cx + seite * rad, fuss - hoch, u < 0.3, n % 3 === 0 ? F.gelb : F.weiss);
+    }
+  }
+  function zeichneFigur(s, t) {
+    const fig = s.fig;
+    if (!fig || fig.weg) return;
+    const pl = fig.platz, cv = pl.isConnected ? pl.querySelector('canvas.hero-idle-canvas') : null;
+    if (!cv) { fig.weg = true; freigeben(s); return; }
+    if (t >= T_FREI) { fig.weg = true; freigeben(s); return; }
+    if (!fig.versteckt && pl.style.visibility !== 'hidden') { pl.style.visibility = 'hidden'; fig.versteckt = true; }
+    const rc = cv.getBoundingClientRect();
+    if (!(rc.width > 0)) return;
+    const P = rc.width / fig.fw; fig.P = P;
+    frameLesen(fig);
+    const p = pose(t);
+    const bw = (fig.box.x1 - fig.box.x0) * P, bh = (fig.box.y1 - fig.box.y0) * P;
+    // Rot: Blinken beim Kippen (weiß/dunkelrot), dann im Fall Dither-Rot bis kurz nach dem Aufprall
+    let tint = null;
+    if (t >= T_KIPP && t < T_EIN) tint = Math.floor((t - T_KIPP) / TAKT) % 2 ? 'weiss' : 'rot';
+    else if (t >= T_EIN && t < T_LAND + 90) tint = 'rot';
+    posiere(fig, p, tint);
+    const hoch = fig.hoch;
+    let lift = hoehe(fig, t, hoch);
+    lift = rd(lift / P) * P;                                                    // ganze Sprite-Pixel
+    const ausBox = p === 1 ? Math.max(0, (bw - bh) / 2) : 0;                    // Vierteldrehung am Boden nicht unter die Fußlinie
+    const pvx = rc.left + rd((fig.box.x0 + fig.box.x1) / 2) * P, pvy = rc.top + rd((fig.box.y0 + fig.box.y1) / 2) * P - lift - ausBox;
+    const zit = t >= T_LAND && t < T_LAND + 150 ? ((Math.floor(t / TAKT) & 1) ? 1 : -1) * Math.max(1, rd(P)) : 0;
+    const dim = Math.max(1, rd(fig.M * P)), dx = rd(pvx - (fig.M / 2) * P) + zit, dy = rd(pvy - (fig.M / 2) * P);
+    // Schatten am Boden: schrumpft mit der Höhe
+    const fussZ = rd((rc.top + fig.box.y1 * P) / s.S), mitteZ = rd((rc.left + (fig.box.x0 + fig.box.x1) / 2 * P) / s.S);
+    const hf = k01(lift / Math.max(1, hoch));
+    schatten(s, mitteZ + (zit ? rd(zit / s.S) : 0), fussZ, Math.max(3, rd(bw / s.S / 2 * (1 - hf * 0.45))), 0.5 - hf * 0.22);
+    s.g.drawImage(fig.rc, 0, 0, fig.M, fig.M, dx, dy, dim, dim);
+    // Aufprall-Staub
+    staub(s, mitteZ, fussZ, t - T_LAND);
+  }
+
   function zeichne(s, t) {
     const { S, g } = s;
     g.clearRect(0, 0, s.W, s.Hh);
@@ -108,6 +209,8 @@
         }
       });
     }
+    // ── Die Figur selbst: schwebt auf, kippt, fällt, schlägt auf ──
+    zeichneFigur(s, t);
     // ── Heil-Kreuze: schweben auf, kippen (grün → weiß-blink → rot), schlagen ein ──
     for (let k = 0; k < KREUZE.length; k++) {
       const kr = KREUZE[k];
@@ -152,6 +255,28 @@
     return true;
   }
 
+
+  /** Echte Figur des Ziels (Held oder Creature) für den Flug vorbereiten; `null`, wenn keine steht. Verbirgt sie noch NICHT (das tut `zeichneFigur` im ersten Takt). */
+  function figurVorbereiten(el) {
+    try {
+      const platz = el._ppFigurPlatz, E = platz && platz._ppEintrag;
+      if (!platz || !platz.isConnected || !E || !E.img || !E.meta || platz.style.display === 'none' || !(E.meta.frameWidth > 0)) return null;
+      const cv = platz.querySelector('canvas.hero-idle-canvas'), rc = cv ? cv.getBoundingClientRect() : null;
+      if (!rc || !(rc.width > 0)) return null;
+      const fw = E.meta.frameWidth, fh = E.meta.frameHeight;
+      const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = false; return [c, x]; };
+      const [fc, fg] = mk(fw, fh);
+      const M = (fw + fh) & ~1;
+      const [rcv, rg] = mk(M, M);
+      const muster = (farbe, dichte) => { const [c, x] = mk(M, M); x.fillStyle = farbe; for (let y = 0; y < M; y++) for (let xx = 0; xx < M; xx++) if (bay(xx, y) <= dichte) x.fillRect(xx, y, 1, 1); return c; };
+      const fig = { platz, E, fw, fh, M, fc, fg, rc: rcv, rg, versteckt: false, weg: false, P: rc.width / fw, box: null, hoch: 0, musterR: muster(F.rotDunkel, 0.3), musterW: muster(F.weiss, 0.45) };
+      frameLesen(fig);
+      fig.box = umriss(fig);
+      fig.hoch = Math.max(30, rd((fig.box.y1 - fig.box.y0) * fig.P * 0.85));
+      return fig;
+    } catch (e) { return null; }
+  }
+
   /** `o`: { targetEl } — false, wenn nichts gezeigt werden kann. */
   root.ppFx114Start = function (o) {
     try {
@@ -165,12 +290,13 @@
       cvs.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${Hh}px;pointer-events:none;z-index:10150;image-rendering:pixelated`;
       document.body.appendChild(cvs);
       const g = cvs.getContext('2d'); g.imageSmoothingEnabled = false;
-      const s = { tot: false, S, W, Hh, cvs, g, zeitgeber: [], t0: null, ziel: { x: tm.x, y: tm.y, w: tm.w, h: tm.h } };
+      const s = { tot: false, S, W, Hh, cvs, g, zeitgeber: [], t0: null, ziel: { x: tm.x, y: tm.y, w: tm.w, h: tm.h }, fig: figurVorbereiten(o.targetEl) };
       SZENEN.push(s);
       s.sicher = setTimeout(() => aufraeumen(s), MAX_MS);
       const T = (ms, name, opts) => { const h = klang(name, opts, ms); if (h) s.zeitgeber.push(h); };
       T(0, 'elem_wind', { rate: 0.7, volume: 0.3 });
       T(60, 'pull_swell', { rate: 0.9, volume: 0.3 });
+      if (s.fig) { T(T_HEB0, 'elem_wind', { rate: 1.35, volume: 0.28 }); T(T_DREH, 'pull_note', { rate: 0.8, volume: 0.25 }); T(T_ZURUECK, 'summon', { rate: 1.7, volume: 0.2 }); }
       KREUZE.forEach((kr, k) => T(kr.t0, 'pull_sparkle', { rate: 1.1 + k * 0.18, volume: 0.28 }));
       T(T_KIPP, 'debuff', { rate: 1.2, volume: 0.4 });
       KREUZE.forEach((kr, k) => {
