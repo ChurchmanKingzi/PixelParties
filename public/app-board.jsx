@@ -64843,6 +64843,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           : baseLabel;
         return (
           <DraggablePanel className="first-choice-panel animate-in" style={{ borderColor: 'rgba(184,102,255,.85)' }}>
+            {/* `showCardLeft` (wie beim zonePick): die betroffene Karte steht LINKS neben dem Text (Champion, the Eye of the Storm: das zu schuetzende Ziel). */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
+              {(() => { const c = ep.showCardLeft && CARDS_BY_NAME[ep.showCardLeft]; return c ? (<div className="panel-zielwahl-vorschau" style={{ width: 90, flex: '0 0 auto' }}><CardMini card={c} inGallery /></div>) : null; })()}
+              <div style={{ flex: '1 1 auto', minWidth: 0 }}>
             <div className="orbit-font" style={{ fontSize: 13, color: '#b866ff', marginBottom: 4 }}>{ep.title || 'Select Cards'}</div>
             <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 10 }}>{ep.description}</div>
             <div style={{ fontSize: 11, color: '#b866ff', opacity: .8, marginBottom: 8 }}>
@@ -64863,6 +64867,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 <button className="btn" style={{ padding: '6px 16px', fontSize: 11, borderColor: 'var(--danger)', color: 'var(--danger)' }}
                   onClick={() => respondToPrompt({ cancelled: true })}>Cancel</button>
               )}
+            </div>
+              </div>
             </div>
           </DraggablePanel>
         );

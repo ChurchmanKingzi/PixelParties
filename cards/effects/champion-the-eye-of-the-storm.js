@@ -115,6 +115,7 @@ module.exports = {
       maxSelect: maxWahl,
       minSelect: 0,
       confirmLabel: '⚡ Shuffle & Reduce',
+      showCardLeft: o.name,   // Karte des zu schützenden Ziels links neben dem Infokasten (handPick-Panel)
       cancellable: false,
       _cpuSchadenNoetig: cpuNoetig,
     });

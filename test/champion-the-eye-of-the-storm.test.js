@@ -155,6 +155,8 @@ test('Schadensfenster: der Kontrolleur mischt 2 Karten zurück → Schaden −10
   assert.equal(f.length, 1); assert.equal(f[0][0], 0, 'Kontrolleur des Ziels wird gefragt');
   assert.equal(f[0][1].maxSelect, 3, 'gedeckelt auf ⌈150/50⌉ = 3');
   assert.equal(f[0][1].minSelect, 0, '„may": auch 0 Karten sind erlaubt');
+  assert.equal(f[0][1].showCardLeft, ziel.name, 'Karte des geschützten Ziels links neben dem Infokasten');
+  assert.match(require('fs').readFileSync(require('path').join(__dirname, '..', 'public', 'app-board.jsx'), 'utf8'), /ep\.showCardLeft && CARDS_BY_NAME\[ep\.showCardLeft\]; return c \? \(<div className="panel-zielwahl-vorschau"/, 'handPick-Panel zeigt showCardLeft');
 });
 
 test('Wahl 0 Karten oder keine Handkarten: Schaden unverändert', async () => {
