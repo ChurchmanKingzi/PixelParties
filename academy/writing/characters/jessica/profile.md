@@ -84,6 +84,7 @@ Jessica ist die Dame aus altem Geld, die jeden Morgen beschließt, wer sie heute
 - **Tag 3, `tod_turn` (Ausbau 9.12.2026):** Dare „Give the bottle a name“: Sie tauft die Flasche „Bertrand“ („came a very long way south … a terrible gossip, and he has never once been wrong“); spricht Rowan dabei nicht mit Namen an (Anrede offen, O-028).
 - Hält ihr Wort schriftlich: gravierte Karte (Schwalbe, violette Tinte, „J. M.“) für Donnerstag 16:00, Tee und eine Partie ohne Einsatz auf der Spectral Terrace (`jessica_tea`); wer nicht kommt, bekommt „I drank both cups.“ Über Ashton: „He plays beautifully until somebody is watching.“
 - **Quest „Ember's Wing“ (Georgie, 71-q-georgie.js):** Jessica hörte Georgie durch die dünne Wand der Suiten nachts weinen, klopfte nicht („One does not knock on a child's door at midnight. One leaves the corridor light on, and waits to be asked.“) und hielt es für das ausgebliebene Telegramm; sie schickte Rowan zu Pippa (`jessica_x_q_heard`).
+- **Terrassenbuch (Quest „The File“):** Hat Rowan an Tag 4 zum Tee auf die Terrasse eingetragen (Zeile im Buch: „Thursday of the first week, 15:50“); im Smalltalk: „I sign for people I'd like to see again. It's a short list.“ Die häufigste Unterschrift in der Gästespalte (Magnus).
 
 ## Beziehungen
 - **Georgie:** Suite nebenan; Haare, Feder, Hausaufgaben, „She always tells me where she'll be. In case.“ Jessica ist die Wand, hinter der Georgie steht, und will niemanden aus ihr ein Maskottchen machen lassen.

@@ -160,6 +160,18 @@ Keine eigenen Szenen (Daten/Helfer).
 
 Szenen (1): `stitch_wall`
 
+## `71-q-gideon-book.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Das Terrassenbuch der Spectral-Terrasse und zwei Kleinigkeiten an der Wand der Welt (Quest „The File“, 71-q-gideon.js; QUESTS.md › Gideon, [NEU]). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Das Buch lag schon immer dort.
+
+Szenen (1): `terracebook_read`
+
+## `71-q-gideon-file.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Die Akte (Quest „The File“, 71-q-gideon.js; QUESTS.md › Gideon, Schritt 3 bis 6). Ein Mann, dem Gideons Familie Geld schuldet, will bis Sonntag ein Papier über Rowan. Rowan und Gideon bauen eine Akte, die ganz wahr und ganz nutzlos ist.
+
+Keine eigenen Szenen (Daten/Helfer).
+
 ## `71-q-inya-hutch.js`
 
 ═════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Kiste, Stall, Kräuter, Wildkaninchen und Mamas Bettwäsche-Runde (Quest „Under the Bunk“, 71-q-inya.js; QUESTS.md › Inya, [NEU]). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Wildkaninchen grasen schon immer in der

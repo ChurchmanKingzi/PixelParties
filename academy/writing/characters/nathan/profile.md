@@ -112,6 +112,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 - **Nachklänge (Freetime, einmal):** Moms Booster genommen („She asks in CAPITALS.“) oder abgelehnt („a LUCKY booster now“); Brant mit Rowan („It's mostly arrows. The arrows are MAD.“) oder ohne („Mikoto got his card back, though.“).
 - **Quest „Name a Set“ (Mikoto):** Vier Harpyformer Choirs, die er für Erstauflage hielt; sie kommen aus der Community. Vorschlag „CARDS TWO“ (`nathan_x_set_choir`). Echo nach dem Release (`q_mikoto_echo_nathan`).
 - **Quest „Under the Bunk“ (Inya):** Gibt Rowan mittags eine halbe Karotte. Namensliste fürs Kaninchen, alle abgelehnt: Sir Hops-a-Lot, General Carrot, Nathan Junior („no offense to me“), General Salad, Lord Wobbles, Kevin (`nathan_x_rabbit_names`); „COMMODORE?“ Donnerstag auf der Rota (drei Ausrufezeichen, Zeichnung). Beim Bettwäsche-Tag liegen seine Socken auf jeder Fläche von Bungalow 7.
+- **Quest „The File“ (Gideon):** Gideon fragte ihn an den Terrassen „Mr. Whisper“, ob Rowan schnarcht und Briefe bekommt; Nathan sagte zu beidem ja und erzählte es Rowan beim ersten Frühstück auf der Koje (er isst zwei, eins auf der Koje, eins bei Mama). Auf „What would you tell a stranger about me?“ (ab Friendly): schnarcht wie ein Kessel, isst zwei Frühstücke, „best friend: me“; ab Friend: „He's nice to me when nobody's looking.“
 
 ## Beziehungen
 - **Baylee:** „Nathan talks; Baylee listens.“ Nathan übersetzt Baylee für alle anderen und liegt dabei oft falsch („I THINK that's Baylee for 'I love you'“). Bei der Kalbgeschichte hat Nathan geweint; er erzählt das selbst, laut.
@@ -128,7 +129,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CP · commons B7 · Deck „War Room (War Counselors)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (154)
+### Auftritte in erzählten Szenen (155)
 
 - Tag 1 08:00 · `ferry_prologue` (spine/mandatory, 22 Zeilen) — Rowan wacht um acht Uhr an der Bugreling der Fähre auf, sieht Caldera Key auftauchen und erinnert sich an Laundromat, Online-Ladder, Wildcard-Sieg, Preisdeck u…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 16 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -190,6 +191,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 - Tag 26–60 07:30 · `q_nathan_fallen` (side/branch, 13 Zeilen) — Fällt Brant im Akt 2, während Nathans Quest noch läuft und die Karten nicht zurück sind, hat jemand den Fall über Nacht zu Ende ermittelt: Auf Brants Tisch lag…
 - Tag 26 18:30 · `fd_sign` (spine/skippable, 3 Zeilen) — Am Freitagabend sind die hinteren Tische der Sleeve & Binder zu zwei langen Reihen geschoben. Dex lost die Pods aus einem Würfelbeutel aus, Mika sitzt als Judg…
 - Tag 26 21:15 · `fd_walk` (spine/skippable, 14 Zeilen) — Nach dem ersten Draft ist der letzte Karren weg; Rowan und Nathan gehen zu Fuß die Hafenstraße und den Hang hinauf. Nathan redet den ganzen Weg über Picks, Brü…
+- Tag 28–56 07:00 · `q_gideon_start` (side/skippable, 6 Zeilen) — Morgens in Bungalow 7 sitzt Nathan mit Toast auf der oberen Koje („first breakfast“) und platzt heraus: „Glove guy asked me if you snore! And if you get letter…
 - täglich · `sleep` (frame/mandatory, 4 Zeilen) — Die allgemeine Schlafszene: Rowan schläft in Bungalow 7 ein und wacht am nächsten Morgen auf, mit einer Nachtzeile, Tageshinweisen der Mitbewohner an bestimmte…
 - täglich · `bedtime` (frame/mandatory, 34 Zeilen) — Zwischen Abendende und „You sleep“ (ab der zweiten Nacht, von `sleep` gerufen): Rowan geht heim nach Bungalow 7, Baylee ist ab 22 Uhr „useless“, Nathan redet n…
 - Kurzauftritte (1–2 Zeilen): `meet_jessica`, `meet_ashton`, `meet_victoria`, `meet_cas`, `meet_sunny`, `meet_marit`, `ferry_freddie`, `meet_rafa`, `ferry_abel`, `meet_rana`, `meet_teobalt`, `meet_hedda`, `meet_freya`, `meet_trixie`, `meet_maisie`, `meet_fiona`, `meet_leona`, `meet_sammy`, `meet_tobias`, `meet_dmitri`, `pl_r1_watch`, `pl_r2_watch`, `pl_r3_watch`, `deck_rail`, `deck_collars`, `deck_lighthouse`, `deck_seasick`, `lounge_plate`, `lounge_watch`, `lounge_galley`, `lounge_benches`, `lounge_binder`, `inya_rematch`, `stern_wake`, `stern_cage`, `bridge_overlook`, `bridge_chart`, `bridge_binoculars`, `meet_ed`, `meet_viktor`, `meet_mikoto`, `meet_branden`, `meet_eberhart`, `meet_gideon`, `meet_tomi`, `meet_anni`, `table_challenge_gideon`, `inya_rolls`, `ferry_pippa_georgie`, `meet_magnus`, `meet_noor`, `meet_livvie`, `meet_junho`, `meet_eloise`, `day2_walk`, `or_season_pull`, `or_season`, `or_tour`, `bt_fetch`, `rl_start`, `freya_evening`, `or_tour_commons_talks`, `umb_lore_bell`, `pick_3`, `cp150_d3`, `end_3`, `pick_4`, `end_4`, `pick_5`, `cp150_d5`, `end_5`, `date_pippa`, `bf_wood`, `bf_figures`, `bf_dance`, `bf_shell`, `bf_round`, `freya_public`, `tf_choice`, `freya_open`, `baylee_dawn`, `umb_tired`, `cup_f8_b`, `cup_f8_c`, `marit_matinee`, `umb_ghost_inside`, `umb_gw_fetch`, `sunny_hold`, `umb_storm`, `umb_after_door`, `fd_rail`, `q_mikoto_release`
@@ -506,6 +508,7 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
 - `or_after_nathan` ← `or_bell` (Tag 2, „Die Glocke ruft zur Orientation“) → `or_bell` (Tag 2, „Die Glocke ruft zur Orientation“)
 - `pl_enc_nathan` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) → `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
 - `pl_nathan_rana` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) → nirgends gelesen
+- `q_gideon_nathan` ← `q_gideon_start` (Tag 28–56, „The File I – Zwei Frühstücke“) → Logik in 71-q-gideon.js
 - `q_mikoto_echo_nathan` ← `q_mikoto_release` (Tag 86–210, „Name a Set VI – Set name: M. Yamaguchi“) → nirgends gelesen
 - `q_nathan_aired` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) → `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“), Logik in 71-q-nathan.js
 - `q_nathan_bex_booked` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) → `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“), Logik in 71-q-nathan.js
@@ -528,8 +531,7 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
 - `q_nathan_rematch` ← `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“) → nirgends gelesen
 - `q_nathan_rowan_plays` ← `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) → nirgends gelesen
 - `q_nathan_stalled` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) → nirgends gelesen
-- `q_nathan_tavita_given` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) → `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“), Logik in 71-q-nathan.js
-- … +9
+- … +10
 
 Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).
 <!-- GEN:END -->
