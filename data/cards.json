@@ -25441,7 +25441,7 @@
     "hp": 400,
     "atk": 80,
     "cost": null,
-    "effect": "Once per turn, during either player's turn, when you summon a Creature by sacrificing one or more other Creatures, you may immediately perform a Destruction Spell from your hand with this Hero as an additional Action.",
+    "effect": "Once per turn, during either player's turn, when you summon a Creature by sacrificing one or more other Creatures, you may immediately perform a Destruction Magic Spell from your hand with this Hero as an additional Action. If you do, you cannot perform other Destruction Magic Spells this turn.",
     "archetype": "Drago",
     "setID": "PP CROSS",
     "banned": "",

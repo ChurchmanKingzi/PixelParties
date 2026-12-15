@@ -4,8 +4,27 @@
 //
 //  "Once per turn, during either player's turn, when you summon a
 //   Creature by sacrificing one or more other Creatures, you may
-//   immediately perform a Destruction Spell from your hand with this
-//   Hero as an additional Action."
+//   immediately perform a Destruction Magic Spell from your hand with
+//   this Hero as an additional Action. If you do, you cannot perform
+//   other Destruction Magic Spells this turn."
+//
+//  ── Die Sperre (Spielgestalter 15.12.2026) ──────────────────────
+//  „If you do, you cannot perform other Destruction Magic Spells this
+//  turn": Hat Rubin gewirkt, setzt er den Zugstempel
+//  `ps._destructionSpellLockTurn` (`engine.destructionSpellSperreSetzen`)
+//  — jeder weitere Destruction Magic Spell dieses Spielers ist bis zum
+//  Zugende unspielbar (Karte grau, kein Verbrauch; Tore in
+//  `validateActionPlay`, `effektGussKartenSperre`, `getBlockedSpells`,
+//  `heroKannZaubern`). Der Stempel kommt NACH dem Guss: der Rubin-Zauber
+//  selbst ist nicht „other". Bricht der Spieler in der Zielwahl ab
+//  (kein Guss), gibt es keine Sperre („if you do").
+//  ★ RÜCKWIRKEND wie die Schadenssperre von Flame Avalanche: wurde in
+//  diesem Zug schon ein Destruction Magic Spell gewirkt (Spell-Karte,
+//  Sofort-Guss oder ein Effekt, der als solcher zählt;
+//  `engine.destructionSpellSchonGewirkt`, Log-Auswertung wie Fire
+//  Bolts), bleibt Rubins Effekt für den Zug aus — er wird nicht einmal
+//  angeboten und die Einmal-pro-Zug-Nutzung bleibt unverbraucht.
+//  Ein gerade AUFLÖSENDER Zauber (in-flight) zählt nicht als früher.
 //
 //  ── Auslöser ────────────────────────────────────────────────────
 //  Der Vertrag `_tributePaid` (Engine, 8.8.) beantwortet „wurde für
@@ -218,6 +237,8 @@ module.exports = {
       const counters = ctx.card?.counters || (ctx.card ? (ctx.card.counters = {}) : null);
       if (!counters) return;
       if (!heldenSperreFrei(gs, 'rubin-dragoneer', pi)) return;   // v1275: pro Spieler (Ruling 22.9.)
+      // 15.12.2026: die Sperre „cannot perform other Destruction Magic Spells this turn" gilt rückwirkend — wurde schon einer gewirkt (oder ist die Sperre gesetzt), bleibt Rubin aus.
+      if (gs.players[pi]?._destructionSpellLockTurn === gs.turn || engine.destructionSpellSchonGewirkt(pi)) return;
 
       const eligible = eligibleHandIndices(engine, pi, heroIdx, feld);
       const eligibleVorrat = eligibleHandIndices(engine, pi, heroIdx, feld, true);
@@ -226,7 +247,7 @@ module.exports = {
       const pick = await engine.promptGeneric(pi, {
         type: 'pickHandCard',
         title: CARD_NAME,
-        description: `Choose a Destruction Spell from your hand to perform with ${hero.name} as an additional Action.`,
+        description: `Choose a Destruction Magic Spell from your hand to perform with ${hero.name} as an additional Action.`,
         eligibleIndices: eligible,
         creationEligibleIndices: eligibleVorrat,
         cancellable: true,
@@ -245,7 +266,9 @@ module.exports = {
       if (!live.some(i => (ausVorrat ? gs.players[pi].creationZone : gs.players[pi].hand)[i] === pickedName)) return;
 
       heldenSperreSetzen(gs, 'rubin-dragoneer', pi);
-      await performSpell(engine, pi, heroIdx, pickedName, feld, ausVorrat);
+      const gewirkt = await performSpell(engine, pi, heroIdx, pickedName, feld, ausVorrat);
+      // „If you do, you cannot perform other Destruction Magic Spells this turn." — nur wenn der Zauber wirklich gewirkt wurde.
+      if (gewirkt) engine.destructionSpellSperreSetzen(pi, CARD_NAME);
     },
   },
 };

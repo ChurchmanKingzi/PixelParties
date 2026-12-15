@@ -32,6 +32,7 @@ const OPFER_REVIVE_HALTEPUNKTE = new Set(['afterAllStatusDamage', 'afterSpellRes
 const STATUS_ABGLEICH_HOOKS = new Set(['onHeroKO', 'onCardEnterZone', 'onCardLeaveZone', 'onTurnStart']);
 const { handSizeWithoutResolving, handIndicesWithoutResolving } = require('./_hand-resolve');   // v1288 (+ Z4: Handindizes ohne aufloesende Karte)
 const { loadCardEffect, nameToFile } = require('./_loader');
+const { schoolSpellSeenThisTurn } = require('./_log-scan-shared');   // Rubin 15.12.2026: „schon ein Spell der Schule diesen Zug?"
 const { isSeat, opponentOfGs, opponentsOfGs, playerCountGs } = require('./_opp');   // N-Spieler-Umbau
 const { gainedNames, heroScriptsOf, heroScriptOf, eigenesHeldenSkript } = require('./_gained-effects-shared');
 const { charges: ladungenLesen } = require('./_charges');
@@ -26586,6 +26587,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (istAngriff && ps._soleAttackTurn === gs.turn) return true;   // Knife Throw: „the only Attack you play this turn"
     if (ps._attackSpellLockedTurn === gs.turn) return true;   // Trial of Coolness
     if (istZauber && ps.supportSpellLocked && hasSpellSchool(cd, 'Support Magic')) return true;   // Friendship Lv1
+    if (istZauber && ps._destructionSpellLockTurn === gs.turn && hasSpellSchool(cd, 'Destruction Magic')) return true;   // Rubin: „cannot perform other Destruction Magic Spells this turn"
     if (script?.requiresTargetKind && !this.hasRequiredTargetKind(playerIdx, script.requiresTargetKind)) return true;
     if (script?.blockedByHandLock && ps.handLocked) return true;
     if (script?.blockedByDrawLock && ps.drawLocked) return true;
@@ -28123,6 +28125,8 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // Support Spell lock (Friendship Lv1 debuff)
     if (ps.supportSpellLocked && cardData.cardType === 'Spell' && hasSpellSchool(cardData, 'Support Magic')) return null;
+    // Rubin, the Dragoneer Champion (15.12.2026): „If you do, you cannot perform other Destruction Magic Spells this turn." Zugstempel, läuft von selbst ab.
+    if (ps._destructionSpellLockTurn === gs.turn && cardData.cardType === 'Spell' && hasSpellSchool(cardData, 'Destruction Magic')) return null;
 
     // Generic Attack/Spell lockout for the rest of the turn (Trial of
     // Coolness sets this on resolve). The locking card is exempt while
@@ -32095,6 +32099,21 @@ this._deathWatch = (this._deathWatchStack || []).length
     return true;
   }
 
+  /**
+   * ★ 15.12.2026 (Rubin, the Dragoneer Champion): „If you do, you cannot perform other Destruction Magic Spells this turn." — Sperre gilt RÜCKWIRKEND:
+   * hat der Spieler in diesem Zug schon einen Destruction Magic Spell gewirkt, bleibt Rubins Effekt für den Zug aus (`destructionSpellSchonGewirkt`, Log-Auswertung wie Fire Bolts).
+   * Die Sperre selbst ist ein Zugstempel `ps._destructionSpellLockTurn` (läuft von selbst ab); Tore: `validateActionPlay`, `effektGussKartenSperre`, `getBlockedSpells`, `heroKannZaubern`.
+   */
+  destructionSpellSchonGewirkt(playerIdx) {
+    return schoolSpellSeenThisTurn(this, playerIdx, 'Destruction Magic');
+  }
+  destructionSpellSperreSetzen(playerIdx, quelle) {
+    const ps = this.gs.players[playerIdx];
+    if (!ps) return;
+    ps._destructionSpellLockTurn = this.gs.turn;
+    this.log('destruction_spell_locked', { player: ps.username, by: quelle || null });
+  }
+
   // `namen`: optional eine andere Quelle als die Hand (Friedhelm prueft damit sein Deck gegen dieselben Sperren).
   getBlockedSpells(playerIdx, namen = null) {
     const ps = this.gs.players[playerIdx];
@@ -32126,6 +32145,14 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (this.areaKarteGesperrt(allCards[cardName], playerIdx)) {   // Als Ruling (Al 27.10.): auch die Reality-Crack-Sperre graut Areas aus
         blocked.push(cardName);
         continue;
+      }
+      // Rubin: keine weiteren Destruction Magic Spells in diesem Zug
+      if (ps._destructionSpellLockTurn === this.gs.turn) {
+        const cd = allCards[cardName];
+        if (cd && cd.cardType === 'Spell' && hasSpellSchool(cd, 'Destruction Magic')) {
+          blocked.push(cardName);
+          continue;
+        }
       }
       // Generic Attack/Spell lock (Trial of Coolness, etc.)
       if (ps._attackSpellLockedTurn === this.gs.turn) {
@@ -58155,6 +58182,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (this._isHeroBlinded(seite, heroIdx) && (opts.blindedName || opts.name) && this.blindedEffektGesperrt(p, seite, heroIdx, opts.blindedName || opts.name, { zielwahl: true })) return false;   // Blinded: s. `heroKannAngreifen`
     const ps = this.gs.players[p];
     if (ps && ps._attackSpellLockedTurn === this.gs.turn) return false;
+    if (ps && ps._destructionSpellLockTurn === this.gs.turn && opts.schule === 'Destruction Magic') return false;   // Rubin: auch Effekte, die als Destruction Magic Spell zählen (Alice)
     if (ps && ps._spellLockTurn === this.gs.turn && ps._silenceBonusSpell !== this.gs.turn) return false;
     if (this._effektKartenSperre(p, seite, heroIdx, this._effektAlsKarte('spell', opts.name, opts.schule, opts.stufe))) return false;
     return true;

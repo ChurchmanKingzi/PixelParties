@@ -27949,3 +27949,11 @@ Neuer Text: Handpreis −20 je Kopie in der Ablage (`selfCostReduction`, unverä
 * **Wahl:** nur Helden mit Artifact; Annahme wie bei Duel: der GEGNER wählt zuerst (Text nennt keine Reihenfolge), ein einziger Kandidat entfällt.
 * **„becomes 80":** dauerhaft (Text nennt keine Dauer), über das Tor `engine.actionPermAtk` (Golden-Apple-Schutz greift); ein ATK-gesperrter Held (Fluch, Doomed Pirate) bleibt bei 0.
 * **Bild:** `duel_clash` wie Duel (Heldenrammen, Pixelart, Klänge dort); Kunst `data/card-art/native/Clash_of_Champions.png` (76×51).
+
+## ★ Rubin, the Dragoneer Champion — Sperre „cannot perform other Destruction Magic Spells this turn" (15.12.2026)
+
+Der Text trägt jetzt den Zusatz „If you do, you cannot perform other Destruction Magic Spells this turn." Umsetzung:
+
+* **Zugstempel `ps._destructionSpellLockTurn = gs.turn`** (`engine.destructionSpellSperreSetzen(pi, quelle)`), gesetzt NACH dem Guss — der Rubin-Zauber selbst ist nicht „other"; bricht die Auswahl/Zielwahl ab (kein Guss), gibt es keine Sperre („if you do"). Der Stempel läuft mit dem Zugwechsel von selbst ab (kein Rücksetzen nötig). Tore (Muster Friendship/`supportSpellLocked`): `validateActionPlay`, `effektGussKartenSperre` (Effekt-Güsse und geschenkte Zusatzaktionen), `getBlockedSpells` (Hand ausgegraut, kein Verbrauch) und `heroKannZaubern` (Effekte, die als Destruction Magic Spell zählen, `opts.schule`).
+* **Rückwirkend** wie die Schadenssperre von Flame Avalanche: `engine.destructionSpellSchonGewirkt(pi)` (Log-Auswertung `schoolSpellSeenThisTurn` in `_log-scan-shared.js`, dieselbe wie Fire Bolts „first Destruction Magic Spell": `spell_played`, `immediate_action`, `effect_counted_as_spell`; der gerade auflösende Zauber zählt nicht als früher). Wurde in diesem Zug schon einer gewirkt, wird Rubins Effekt für den Zug nicht angeboten — die Einmal-pro-Zug-Sperre (`rubin-dragoneer`) bleibt unverbraucht.
+* Neue Sperren dieser Art (andere Schule): Stempel `_<schule>SpellLockTurn` in denselben vier Toren ergänzen. Test: `test/rubin-the-dragoneer-champion.test.js`.

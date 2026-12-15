@@ -901,7 +901,7 @@
 },
 "Rubin, the Dragoneer Champion": {
 "name": "Rubin, der Dragoneer-Champion",
-"effect": "Einmal pro Zug, während des Zuges eines beliebigen Spielers, darfst du, wenn du eine Kreatur beschwörst, indem du eine oder mehrere andere Kreaturen opferst, sofort einen Zerstörungsmagie-Zauber aus deiner Hand mit diesem Helden als zusätzliche Aktion ausführen."
+"effect": "Einmal pro Zug, während des Zuges eines beliebigen Spielers, darfst du, wenn du eine Kreatur beschwörst, indem du eine oder mehrere andere Kreaturen opferst, sofort einen Zerstörungsmagie-Zauber aus deiner Hand mit diesem Helden als zusätzliche Aktion ausführen. Wenn du das tust, kannst du in diesem Zug keine anderen Zerstörungsmagie-Zauber ausführen."
 },
 "Shimmering Dragonegg": {
 "name": "Schimmerndes Drachenei",
