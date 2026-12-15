@@ -7,7 +7,7 @@ block: Abend / Broadcast Studio
 strand: side
 duty: skippable
 thread: quest-maisie
-covers: [q_maisie_show, q_maisie_after]
+covers: [q_maisie_show, q_maisie_show_late, q_maisie_after]
 status: neu
 ---
 
@@ -22,6 +22,8 @@ Maisie holt Rowan zur Sendung. Auf dem Tisch ein Messingkasten: LIMITER. DO NOT 
 - Ganis Satz hängt an der Probenacht (Headset, „Standing by“).
 - Ab Tag 61 steht Marrow hinten im Studio, klatscht nicht und fragt: „Which lens did you use?“ (Vorbote für maisie_e4, sonst nichts).
 - Andenken „Maisie's Fuse“ (Etikett nach der Nacht: DIDN'T BLOW. SOMEBODY SAID WHY. / BLEW. HE SAID DON'T. / BLEW. HE HELD THE LAMP. / BLEW. NOBODY THERE TO SAY.), `maisie_8`, `QUEST.finish` (Skill Overdraft), Flag `maisie_table`, `vars.maisie_table_stage` = 1; Tisch umgebaut (Zustand 2).
+- Mit Wrens und Jun-hos Bildern läuft der Plow so, wie Rowan es Wren beschrieben hat (`vars.q_maisie_feel`: schwer und spät hoch / Kopf wippt zu viel / Arm schwingt, lehnt sich hinein).
+- Kommt Rowan erst nach 19:10 ins Studio, sieht er von hinten, wie Bex auf seinem Stuhl gegen Maisie spielt (`q_maisie_show_late`, Flag gleichen Namens; Spieltest 15.12.2026: vorher stand dort ein dunkler Tisch); am nächsten Tag sagt Maisie „Saw you come in at the back, love.“ statt „You missed it“.
 - Verpasst Rowan die Sendung, ist am Morgen Stufe 4; Maisie erzählt sie auf „How did the show go?“ (`q_maisie_after`) und gibt die Sicherung. Nach sieben Tagen endet die Quest still (`q_maisie_owed`), die Frage bleibt offen.
 
 ## Ton
@@ -34,12 +36,14 @@ Live und laut (Bex: Storm, babe, Anime), dann mitten im Lärm ein stiller Moment
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~1544 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_maisie_show` — 71-q-maisie.js:398 · ~1215 Wörter
-- `q_maisie_after` — 71-q-maisie.js:481 · ~329 Wörter
+**Code-Szenen** (3, zusammen ~1656 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_maisie_show` — 71-q-maisie.js:411 · ~1208 Wörter
+- `q_maisie_show_late` — 71-q-maisie.js:496 · ~98 Wörter
+- `q_maisie_after` — 71-q-maisie.js:509 · ~350 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_maisie_show` → `q_maisie_show` 18:10–19:10
+- Ereignis `ev_q_maisie_show_late` → `q_maisie_show_late` 19:10–20:30
 - aufgerufen von `talkw_maisie_post_placement` in Freetime maisie
 - aufgerufen von `talkw_maisie_evening1` in Freetime maisie
 - aufgerufen von `talkw_maisie_day2` in Freetime maisie
@@ -63,8 +67,7 @@ Live und laut (Bex: Storm, babe, Anime), dann mitten im Lärm ein stiller Moment
 - aufgerufen von `talkw_eve_maisie_bonfire` in Freetime eve
 - aufgerufen von `talkw_eve_maisie_town` in Freetime eve
 - aufgerufen von `talkw_eve_maisie_beach` in Freetime eve
-- aufgerufen von `talkw_eve_maisie_week2` in Freetime eve
-- … und 1 weitere
+- … und 2 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `q_maisie_alone_told` ← `q_maisie_night` (Tag 29–65, „Ordinary Light III – Die Probenacht“)
@@ -91,6 +94,7 @@ Live und laut (Bex: Storm, babe, Anime), dann mitten im Lärm ein stiller Moment
 - set maisie_table_stage (`q_maisie_show`)
 - mtable_phase 2 (`q_maisie_show`)
 - +q_maisie_ended (`q_maisie_show`)
+- +q_maisie_show_late (`q_maisie_show_late`)
 - Rowan erfährt maisie_x_q_walked („On The Top Deck, live, her Scrap Plow walked across the studio table: the first Creature …“), maisie_x_q_not_yet („After the show she put her hand into the walking Scrap Plow and it went straight through …“) (`q_maisie_after`)
 - Rowan erfährt wren_x_q_ninth („Under the eight frames of the walk she put a ninth, face down: the Scrap Plow turning its…“) — wenn !!(s.flags || {})[k] (`q_maisie_after`)
 - set maisie_fuse (`q_maisie_after`)
@@ -102,10 +106,11 @@ Live und laut (Bex: Storm, babe, Anime), dann mitten im Lärm ein stiller Moment
 - mtable_phase 2 (`q_maisie_after`)
 - +q_maisie_ended (`q_maisie_after`)
 
-**Figuren (Anzahl Redezeilen):** maisie (29), bex (6), gani (4), marrow (1)
+**Figuren (Anzahl Redezeilen):** maisie (31), bex (6), gani (4), marrow (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_maisie_show_seen` → Logik in 71-q-maisie.js
 - `maisie_table` → Logik in 71-q-maisie.js, Logik in 93-talk-g1.js, Logik in 93-talk-g2.js
 - `q_maisie_ended` → Logik in 71-q-maisie.js
+- `q_maisie_show_late` → Logik in 71-q-maisie.js
 <!-- GEN:END -->

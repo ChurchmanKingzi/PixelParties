@@ -18,9 +18,9 @@ Zwischen Idee und Sendung sammelt Rowan, was Maisie fehlt, und es gibt mehr Wege
 
 ## Festgelegt
 - Teile über `STORY.studiotable.take` (motor, solder, scanners, prism); jedes Teil einmal. Merrick: 30 SC, oder 20 SC, wenn Bex seinen Namen auf Sendung sagt (`q_maisie_merrick_air`). Lötzinn 6 SC am Tresen (Stelle nur während der zehn Tage). Dex gibt die Scanner nur auf Maisies Namen. Silas: höflich → Prisma (im Leuchtturm sofort, sonst „Come up after four“), grob → „I'll not.“ und an dem Tag nichts mehr.
-- Wren fragt nach Bildzahl (acht) und Gefühl (`vars.q_maisie_feel`), fertig zwei Tage später (`q_maisie_frames`). Jun-ho prüft erst mit den Blättern; gelöst (`q_maisie_junho`) läuft der Plow in der Sendung flüssig, nur mit Wren ruckelt er, ohne Wren ist er hölzern.
+- Wren fragt nach Bildzahl (acht) und Gefühl (`vars.q_maisie_feel`), fertig zwei Tage später, spätestens am Sendetag (`q_maisie_frames`; wer spät fragt, bekommt „Quickly, which I hate.“), das Gefühl prägt den Lauf in der Sendung. Jun-ho prüft erst mit den Blättern; gelöst (`q_maisie_junho`) läuft der Plow in der Sendung flüssig, nur mit Wren ruckelt er, ohne Wren ist er hölzern.
 - Helical öffnet die Anlage nach Keonis Hinweis oder wenn Rowan von Maisies Blick durch das Gitter weiß (`maisie_x_plant_grate`, `maisie_6`); bei festem Licht wechselt er das Thema (`q_maisie_plant`).
-- Sichtbar in der Welt (rückwirkend bzw. solange das Teil da ist): Studiotisch, Projektor vier, Merricks Kinoprojektor am Markt, Dex' Scanner im Sleeve & Binder, Silas' Prismenkiste im Leuchtturm. Begrenzer und Werkbank nur im Text.
+- Sichtbar in der Welt (rückwirkend bzw. solange das Teil da ist): Studiotisch, Projektor vier, Merricks Kinoprojektor auf einer Kiste am Markt (etwas abseits von Merricks Platz, damit er den Klick nicht abfängt), Projektor vier in derselben Dreibein-Form wie die drei anderen der Reihe, Dex' Scanner im Sleeve & Binder, Silas' Prismenkiste im Leuchtturm. Begrenzer und Werkbank nur im Text.
 - Maisies Option „How's the table coming?“ nennt den Stand; Tomis Option nennt die fehlenden Teile als Hinweise; Gani weist auf Merrick.
 
 ## Ton
@@ -33,7 +33,7 @@ Jede Figur in ihrer eigenen Stimme: Merrick Marktschreier mit plötzlichem Flüs
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~50 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_maisie_solder` — 71-q-maisie.js:240 · ~50 Wörter
+- `q_maisie_solder` — 71-q-maisie.js:248 · ~50 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

@@ -47,13 +47,14 @@
 //     dreht den Kopf zu Maisie und hebt einen Arm (nur mit Wrens Blättern), Maisies Hand geht durchs Licht: „Not yet.“, dann leiser. Ab
 //     Tag 61 steht Marrow hinten, klatscht nicht und fragt nach der Linse. Andenken „Maisie's Fuse“ (Etikett nach der Probenacht),
 //     QUEST.finish (Skill „Overdraft“), Flag maisie_table, Zähler maisie_table_stage = 1.
+//   Zu spät (ab 19:10 im Studio): q_maisie_show_late, Rowan sieht von hinten Bex in seinem Stuhl (Flag q_maisie_show_late), sonst wie verpasst.
 //   Verpasst: am Morgen danach Stufe 4, Option „How did the show go?“ (q_maisie_after); nach sieben Tagen endet die Quest still
 //     (q_maisie_owed), die Sicherung wartet auf die Frage.
 // GELESEN: met_*, <id>_hollowed, memories_back_<id>, KNOWS maisie_7/maisie_6/maisie_x_plant_grate, Gegenstände Solder Reel/Solder Wire.
 // NEUE FLAGS: q_maisie_idea_seen, q_maisie_merrick_air, q_maisie_silas_ok, q_maisie_wren, q_maisie_frames, q_maisie_junho,
 //   q_maisie_junho_asked, q_maisie_keoni, q_maisie_plant, q_maisie_tomi, q_maisie_tomi_yes, q_maisie_gani_hint, q_maisie_limiter,
 //   q_maisie_night_alone, q_maisie_alone_told, q_maisie_gani_told, q_maisie_show_seen, q_maisie_show_missed, q_maisie_ended,
-//   q_maisie_owed, maisie_table; Vars q_maisie_d0, q_maisie_show, q_maisie_night, q_maisie_wren_day, q_maisie_feel, q_maisie_silas_no,
+//   q_maisie_owed, q_maisie_show_late, maisie_table; Vars q_maisie_d0, q_maisie_show, q_maisie_night, q_maisie_why, q_maisie_wren_day, q_maisie_feel (prägt den Lauf in der Sendung), q_maisie_silas_no,
 //   maisie_fuse, maisie_table_stage.
 // NEUE FAKTEN: data/knowledge/k86-q-maisie.json. NEUER GEGENSTAND: „Maisie's Fuse“ (sprites-items.js, Text nach vars.maisie_fuse).
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -96,6 +97,8 @@ const DAYS_ = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday
 const DOW = (d) => ((d - 1) % 7 + 7) % 7;                       // 0 = Montag (Tag 1), 1 = Dienstag, 4 = Freitag, 5 = Samstag
 const DAYNAME = (d) => DAYS_[DOW(d)];
 const cap = (t) => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+// Steht Rowan in einem Raum (nicht im Freien)? openAir aus _tail.html; ohne Karte (Prüfwerkzeuge) gilt draußen
+const INDOORS = (s) => { try { return typeof openAir === "function" && !openAir(s.location); } catch (e) { return false; } };
 
 // ═══════════════ Tage ═══════════════
 // Sperrtage für den Start wie in 71-q-livvie.js (Bibel-Kalender) und die Night of Masks; Sendetage und Probenächte siehe Kopf
@@ -127,7 +130,11 @@ const SHOW_LOCS = new Set([...START_LOCS, "great_arena", "gym", "theatre", "tria
 // Probenacht: überall auf dem Campus und in den Commons. Das Studio ist nachts abgeschlossen (91-ambient.js, LOCKS campus_east__1); wer
 // dem Kalender folgt und vor der Studiotür steht, behält als Ort den letzten Platz im Freien (followPlace in _tail.html) — auch dort
 // holt Maisie ihn ab (Gegenlesen 15.12.2026; vorher nur Commons, Lounge, Lab, Studio: vor der Tür verpasste Rowan die Nacht).
-const NIGHT_LOCS = new Set([...SHOW_LOCS, "bonfire_pit", "job_board", "library", "infirmary", "clock_tower", "greenhouse", "rare_common_room", "commons_laundry"]);
+// Spieltest 15.12.2026: dazu die übrigen Campus-Orte, an denen Rowan abends stehen kann (South Walk mit dem Bandstand zwischen Commons und
+// Campus, Klippenweg, Spectral Terrace, Bootshaus und Anleger am Tor, Spa, Musikraum, Archiv, Krankensaal); vorher verpasste er dort die Nacht.
+const NIGHT_LOCS = new Set([...SHOW_LOCS, "bonfire_pit", "job_board", "library", "infirmary", "clock_tower", "greenhouse", "rare_common_room", "commons_laundry",
+  "w_bandstand", "cliff_path", "spectral_terrace", "boathouse", "ferry_dock", "spa", "music_room", "card_archive", "infirmary_ward", "w_cliff_lookout",
+  "w_headland_light", "w_breakwater_end"]);
 
 // ═══════════════ Anmelden ═══════════════
 Q.def(ID, {
@@ -173,6 +180,7 @@ scene("q_maisie_start", {
       : "A young man in black comes in from the gallery with a headset round his neck, counting something under his breath. He looks at the table the way you'd look at a dog that has bitten somebody."),
     MET("gani", "Gani Villaluz"),
     GA(`"Dead. Not resting. Dead."`),
+    { show: "maisie", for: 4 },
     N("He turns to Maisie."),
     GA((s) => `"We're live ${LIVE_WHEN(s)}. Ten days, near enough."`),
     GA(`"Fix it. Don't improve it. And not projector four."`),
@@ -220,7 +228,7 @@ const IDEA_STEPS = (late) => [
   MA(`"For the switching, a projector motor. An old one, the film sort, with a shutter wheel on it. Nobody's made one in forty year."`),
   MA(`"Solder. The good stuff, on the red reel. And eyes for the table: card scanners. Dead's fine, I'll wake 'em. Somebody on this island keeps dead ones, I'd put money on it."`),
   MA(`"And glass. Cut glass, a proper prism, to throw the light where I want it and not where it falls."`),
-  MA(`"Then the power. Keoni wired this porch lovely, and it still won't run a studio table. Not for a whole game."`),
+  MA(`"Then the power. Keoni wired me porch lovely, and it still won't run a studio table. Not for a whole game."`),
   MA(`"The drawing I can't do. The checking I can't do either: one picture out of place and the whole walk limps, and I'll not see it. I see wires."`),
   { think: "A motor, solder, scanners, a prism. Somebody who draws. Somebody who checks. Power. And ten days." },
   MA((s) => `"Night before the show I'll want the studio for a proper run. ${DAYNAME(REH(s))}, ten o'clock. You'll come?"`),
@@ -265,6 +273,7 @@ scene("q_maisie_night", {
   steps: [
     { show: "maisie" },
     { when: (s) => s.location !== "broadcast_studio", ...N((s) => s.location === "commons_room" ? "A knock on the door of bungalow seven. Maisie, goggles pushed up, a torch in her teeth that she takes out to talk."
+      : INDOORS(s) ? "Maisie puts her head round the door, goggles pushed up, a torch in her teeth that she takes out to talk."
       : "Maisie finds you in the dark at a trot, goggles pushed up, a torch in her teeth that she takes out to talk.") },
     { when: (s) => s.location !== "broadcast_studio", ...MA(`"Rowan. Studio. Bring your hands."`) },
     { when: (s) => s.location !== "broadcast_studio", goto: "broadcast_studio", travel: 8 },
@@ -353,7 +362,11 @@ scene("q_maisie_night", {
 });
 
 // ═══════════════ Die Sendung (Broadcast Studio, live) ═══════════════
-const QUALITY = (s) => WREN(s) && JUNHO(s) ? "Then it walks. Treads rolling, front arm swinging, body dipping and coming up: a whole step, and another, as smooth as anything that has ever walked anywhere."
+// Wie es geht, hat Rowan Wren gesagt (q_maisie_feel); vorher blieb die Wahl ohne Folge (Spieltest 15.12.2026)
+const FEEL = (s) => ({ heavy: "body dipping on every step and coming up a beat late, as if it were carrying something",
+  pleased: "head bobbing a little too much, like a dog that has found a stick", busy: "front arm swinging, leaning into it as if it had somewhere to be" })[V(s, "q_maisie_feel")]
+  || "front arm swinging, body dipping and coming up";
+const QUALITY = (s) => WREN(s) && JUNHO(s) ? `Then it walks. Treads rolling, ${FEEL(s)}: a whole step, and another, as smooth as anything that has ever walked anywhere.`
   : WREN(s) ? "Then it walks: a good step, a hitch, a good step, a hitch, like a record with a scratch in it. But it walks."
   : "Then it walks, in three stiff poses one after the other, like a toy moved by somebody's hand. But it walks.";
 // Während der Partie: Der Plow vom Probelauf steht neben dem Spielfeld (die Partie selbst zeigt das Spiel; ob Maisie einen Scrap Plow
@@ -477,11 +490,27 @@ scene("q_maisie_show", {
   ]
 });
 
+// ═══════════════ Zu spät: Die Sendung läuft schon (Studio, Sendetag 19:10–20:30) ═══════════════
+// Spieltest 15.12.2026: Wer nach 19:10 ins Studio kam, fand den Tisch dunkel und keine Sendung, obwohl Maisie am nächsten Tag erzählt, Bex
+// habe gegen sie gespielt. Jetzt sieht er von hinten, was er verpasst; das Ende bleibt q_maisie_after am nächsten Tag.
+scene("q_maisie_show_late", {
+  steps: [
+    { show: ["maisie", "bex"] },
+    N("The ON AIR lamp over the door is lit. You come in at the back, behind the benches, and nobody turns round."),
+    N("On the studio table the game is already running. Maisie sits on one side of it. In the chair Bex booked for you sits Bex herself, headset and all, holding her cards like a sandwich."),
+    N("At Maisie's end of the glass a little Scrap Plow stands at half brightness and shifts its weight from one track to the other."),
+    { think: "That was meant to be me. You don't walk on in the middle of a live game." },
+    { flag: "q_maisie_show_late" },
+    { talk: true, time: 5 }
+  ]
+});
+
 // ═══════════════ Verpasst: „How did the show go?“ ═══════════════
 scene("q_maisie_after", {
   steps: [
     { show: "maisie" },
-    MA(`"You missed it, love." Not cross. Just a fact about the weather. "Bex played me herself, on the table. She's rubbish. It were brilliant."`),
+    MA((s) => F("q_maisie_show_late")(s) ? `"Saw you come in at the back, love. Bex played me herself, in your chair. She's rubbish. It were brilliant."`
+      : `"You missed it, love." Not cross. Just a fact about the weather. "Bex played me herself, on the table. She's rubbish. It were brilliant."`),
     MA((s) => WREN(s) && JUNHO(s) ? `"It walked. Smooth as you like. Bex didn't say a word for a whole sentence. Gani says it's the first time in two years."`
       : WREN(s) ? `"It walked. Bit of a hitch in it, like a scratched record. Bex didn't say a word for a whole sentence."`
       : `"It walked. Stiff as a door, mind. Bex didn't say a word for a whole sentence anyway."`),
@@ -536,7 +565,9 @@ W.events.push(
   { id: "ev_q_maisie_night", scene: "q_maisie_night", from: "21:45", to: "23:15",
     when: (s) => NIGHT_OPEN(s) && NIGHT_LOCS.has(s.location) && UP(ID)(s) },
   { id: "ev_q_maisie_show", scene: "q_maisie_show", from: "18:10", to: "19:10",
-    when: (s) => SHOW_OPEN(s) && NF("q_maisie_show_seen")(s) && SHOW_LOCS.has(s.location) && UP(ID)(s) }
+    when: (s) => SHOW_OPEN(s) && NF("q_maisie_show_seen")(s) && SHOW_LOCS.has(s.location) && UP(ID)(s) },
+  { id: "ev_q_maisie_show_late", scene: "q_maisie_show_late", from: "19:10", to: "20:30",
+    when: (s) => SHOW_OPEN(s) && NF("q_maisie_show_seen")(s) && NF("q_maisie_show_late")(s) && s.location === "broadcast_studio" && UP(ID)(s) }
 );
 
 // ═══════════════ Bühnenplätze (STORY.stageAt) ═══════════════
@@ -674,7 +705,7 @@ OPTS.silas = [
     steps: [ME("\"Mr. Grieve, could I ask you a favor? For Maisie.\""),
       SI(`"Ask, then."`),
       ME("\"She needs a prism. Cut glass. For the studio table.\""),
-      SI(`"Not my business what a girl wants with glass." A long look out to sea. "Not from the lamp. The lamp's not a parts bin."`),
+      SI((s) => `"Not my business what a girl wants with glass." ${s.location === "lighthouse" ? "A long look out to sea." : "A long look at the sky."} "Not from the lamp. The lamp's not a parts bin."`),
       { flag: "q_maisie_silas_ok" },
       { when: (s) => s.location === "lighthouse", jump: "here" },
       SI(`"There's a spare in a crate at the light. Come up after four. I'm there."`),
@@ -693,6 +724,7 @@ OPTS.silas = [
       { talk: true, time: 1 }] }
 ];
 // ── Wren: die Zwischenbilder ──
+const WREN_READY = (s) => Math.max(s.day, Math.min(s.day + 2, SHOW(s)));
 OPTS.wren = [
   { text: "\"Could you draw a Scrap Plow walking? For Maisie's table.\"", when: (s) => OPEN_(s) && F("q_maisie_idea_seen")(s) && NF("q_maisie_wren")(s) && UP("wren")(s),
     steps: [ME("\"Could you draw a Scrap Plow walking? For Maisie's table.\""),
@@ -708,9 +740,11 @@ OPTS.wren = [
         OPT(`"Pleased with itself."`, [SET("q_maisie_feel", "pleased"), WR(`"So the head bobs. A little too much. Like a dog that's found a stick."`)]),
         OPT(`"Like it's got somewhere to be."`, [SET("q_maisie_feel", "busy"), WR(`"Arm swinging. Leaning in. Yes. That one I can see."`)])
       ] },
-      WR((s) => `"${s.day + 2 === SHOW(s) ? "The day after tomorrow. Just in time." : "The day after tomorrow."} Leave me the card. Hold this. By the edges."`),
+      // fertig zwei Tage später, spätestens am Sendetag (Spieltest 15.12.2026: wer am Vortag fragte, bekam die Blätter erst nach der Sendung)
+      WR((s) => { const d = WREN_READY(s) - s.day;
+        return `"${d >= 2 ? (s.day + 2 === SHOW(s) ? "The day after tomorrow. Just in time." : "The day after tomorrow.") : d === 1 ? "Tomorrow, then. Quickly, which I hate." : "Today, then. Quickly, which I hate."} Leave me the card. Hold this. By the edges."`; }),
       N("She gives you a sheet of tracing paper to hold, by the edges, and forgets you're holding it."),
-      { flag: "q_maisie_wren" }, SET("q_maisie_wren_day", (s) => s.day + 2),
+      { flag: "q_maisie_wren" }, SET("q_maisie_wren_day", (s) => WREN_READY(s)),
       AFF("wren", 1, "Asked how it should feel"), LEARN("wren_x_q_frames"),
       { talk: true, time: 3 }] },
   { text: "\"Are the Scrap Plow pictures done?\"", when: (s) => OPEN_(s) && F("q_maisie_wren")(s) && NF("q_maisie_frames")(s) && s.day >= (V(s, "q_maisie_wren_day") || 99) && UP("wren")(s),

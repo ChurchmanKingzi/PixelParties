@@ -34,9 +34,9 @@ Maisie im Laufschritt, begeistert und ein wenig gefährlich, „love“, „summ
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~1493 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_maisie_start` — 71-q-maisie.js:146 · ~597 Wörter
-- `q_maisie_idea` — 71-q-maisie.js:236 · ~459 Wörter
-- `q_maisie_idea_talk` — 71-q-maisie.js:237 · ~437 Wörter
+- `q_maisie_start` — 71-q-maisie.js:153 · ~597 Wörter
+- `q_maisie_idea` — 71-q-maisie.js:244 · ~459 Wörter
+- `q_maisie_idea_talk` — 71-q-maisie.js:245 · ~437 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_maisie_start` → `q_maisie_start` 08:30–10:30

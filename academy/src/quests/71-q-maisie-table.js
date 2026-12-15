@@ -12,8 +12,8 @@
 //     Seite der Messingkasten des Strombegrenzers.
 //   · Projektor vier: der vierte Dreibein-Projektor in der Reihe (rechts, an der Wand), mit Ganis gelbem Zettel „NOT FOUR. —G.“.
 //     Nach der durchgebrannten Probenacht verrußt (Linse schwarz, Zettel angesengt).
-//   · Ein alter Kinoprojektor (zwei Spulen) links neben Merricks roter Bude auf dem Markt (Karte market), mit Preisschild, bis Rowan den
-//     Motor gekauft hat.
+//   · Ein alter Kinoprojektor (zwei Spulen) auf einer umgedrehten Kiste links neben Merricks roter Bude auf dem Markt (Karte market), mit
+//     Preisschild, bis Rowan den Motor gekauft hat (etwas abseits von Merricks Platz, sonst verdeckte er ihn und fing den Klick ab).
 //   · Ein Stapel toter Kartenscanner im Sleeve & Binder (town_north__2, links vor dem Tresen), bis Rowan sie für Maisie geholt hat.
 //   · Eine Kiste mit Lampenersatzteilen im Leuchtturm (lighthouse__0, neben der rechten Kiste), mit Stroh und einem Glasprisma darin, bis
 //     Silas es herausgibt; danach nur noch Stroh.
@@ -110,24 +110,36 @@ function paintTable(c, P, ph) {
     f(26, 12, 5, 4, "k"); f(27, 13, 3, 2, "b"); f(28, 13, 1, 1, "r");
   }
 }
-// Projektor vier (14 × 26): Dreibein, Gehäuse, Linse, gelber Zettel; verrußt: schwarz, Zettel angesengt
-const PW = 14, PHh = 26;
+// Projektor vier (16 × 37): dieselbe Dreibein-Form wie die drei Projektoren der Reihe (Kartenobjekt i_tripod, Pixel für Pixel
+// nachgezeichnet, Spieltest 15.12.2026: vorher halb so groß und wie ein Mikrofonständer), oben Ganis gelber Zettel; verrußt: Gehäuse
+// und Linse schwarz, Zettel angesengt. Buchstaben: a Umriss, b/e Lichtkappe, c/k/l Gehäuse und Beine, d/f Lämpchen, g/h Linsenring, i/j Linse
+const PW = 16, PHh = 37;
+const PROJ = ["....aaaa........", "...abbbbaaaaa...", "..acbbbbccccca..", "..acbbbbccddca..", "..aceeeeccddca..", "..aceeeeccffca..", "..acccccccccca..",
+  "..acccccccccca..", "..acccccccccca..", "..aggccccccgga..", "..aggccccccgga..", "..aggccccccgga..", "..aghhhhhhhhga..", "..aghgiijgghga..",
+  "..aghgjjjgghga..", "...aagjjjggaa...", "....agggggga....", "....akklkkka....", "....acckkkka....", "....ackkckka....", "....ackllcka....",
+  "...acckllkkka...", "...ackkllckka...", "...ackakkacka...", "..acckakkakkka..", "..acckaaaackka..", "..aclka..akkka..", "..acka....akka..",
+  ".accka....ackka.", ".aclka....akkka.", ".acka......akka.", "accka......ackka", "accka......akkka", "ackka......ackka", "acka........acka",
+  ".aa..........aa.", "................"];
+const PROJ_DAY = { a: "#12101f", b: "#ffffff", c: "#59606e", d: "#ff8566", e: "#e6e6e6", f: "#9d342f", g: "#291f3d", h: "#291f3d", i: "#b6eff7", j: "#74b8b8", k: "#3e3e51", l: "#282834" };
+const PROJ_NIGHT = { a: "#170b28", b: "#405f8c", c: "#14285a", d: "#3e3e51", e: "#405f8c", f: "#291f3d", g: "#14285a", h: "#170b28", i: "#89abdc", j: "#2b457e", k: "#291f3d", l: "#170b28" };
+const PROJ_SOOT = { b: "a", e: "h", c: "h", d: "l", f: "l", g: "a", i: "a", j: "h" };      // verrußt: Kappe und Gehäuse schwarz, Linse tot
 function paintProj(c, P, soot) {
-  const f = FILL(c, P); c.getContext("2d").clearRect(0, 0, PW, PHh);
-  f(6, 12, 2, 11, "k"); f(3, 18, 2, 7, "k"); f(9, 18, 2, 7, "k"); f(4, 16, 2, 3, "k"); f(8, 16, 2, 3, "k"); f(2, 24, 2, 2, "k"); f(10, 24, 2, 2, "k");
-  f(3, 2, 8, 11, "k"); f(4, 3, 6, 9, soot ? "x" : "m"); f(4, 3, 6, 1, soot ? "l" : "M");
-  f(5, 8, 4, 3, "k"); f(6, 9, 2, 1, soot ? "k" : "G");                                                  // Linse
-  f(9, 4, 1, 1, soot ? "R" : "r");
-  f(4, 0, 6, 4, "k"); f(5, 0, 4, 3, "y"); f(6, 1, 2, 1, "l"); if (soot) { f(8, 0, 1, 3, "Y"); f(5, 2, 1, 1, "Y"); f(3, 5, 2, 4, "x"); }
+  const g = c.getContext("2d"); g.clearRect(0, 0, PW, PHh);
+  const PP = P === NIGHT ? PROJ_NIGHT : PROJ_DAY;
+  for (let y = 0; y < PHh; y++) for (let x = 0; x < PW; x++) { let k = PROJ[y][x]; if (k === ".") continue;
+    if (soot && y < 17 && PROJ_SOOT[k]) k = PROJ_SOOT[k]; g.fillStyle = PP[k]; g.fillRect(x, y, 1, 1); }
+  const f = FILL(c, P);                                                                                  // Ganis Zettel, flach auf der Kappe
+  f(4, 1, 5, 3, "y"); f(5, 2, 3, 1, "l"); if (soot) { f(8, 1, 1, 3, "Y"); f(4, 3, 1, 1, "Y"); }
 }
-// Kinoprojektor (16 × 14): zwei Spulen auf Armen, Gehäuse, Linse, Preisschild
-const CWc = 16, CHc = 14;
+// Kinoprojektor (16 × 20): zwei Spulen auf Armen, Gehäuse, Linse, Preisschild, auf einer umgedrehten Kiste (wie im Text; Spieltest 15.12.2026)
+const CWc = 16, CHc = 20;
 function paintCine(c, P) {
   const f = FILL(c, P); c.getContext("2d").clearRect(0, 0, CWc, CHc);
   const reel = (x, y) => { f(x + 1, y, 3, 5, "k"); f(x, y + 1, 5, 3, "k"); f(x + 1, y + 1, 3, 3, "S"); f(x + 2, y + 2, 1, 1, "k"); };
   reel(1, 0); reel(8, 1); f(5, 4, 1, 3, "k"); f(9, 5, 1, 2, "k");
   f(1, 7, 13, 7, "k"); f(2, 8, 11, 5, "t"); f(2, 8, 11, 1, "S"); f(13, 9, 3, 3, "k"); f(14, 10, 1, 1, "G");
   f(3, 10, 3, 2, "w"); f(4, 11, 1, 1, "l");
+  f(1, 14, 14, 6, "k"); f(2, 15, 12, 4, "o"); f(2, 17, 12, 1, "O"); f(5, 15, 1, 4, "O"); f(10, 15, 1, 4, "O");               // Kiste
 }
 // Tote Scanner (14 × 12): drei flache Kästen gestapelt, Schlitz, rote Lampe aus
 const SW = 14, SH = 12;
@@ -148,9 +160,9 @@ function paintCrate(c, P, prism) {
 const SPRITES = {
   table: { name: "Broadcast Studio", W: TW, H: TH, px: 152, foot: 106, lid: "broadcast_studio", label: "The studio table", scene: "mtable_look",
     sig: (s) => String(STORY.studiotable.phase(s)), paint: (c, P, s) => paintTable(c, P, STORY.studiotable.phase(s)) },
-  proj4: { name: "Broadcast Studio", W: PW, H: PHh, px: 196, foot: 142, lid: "broadcast_studio", label: "Projector four", scene: "mtable_proj4",
+  proj4: { name: "Broadcast Studio", W: PW, H: PHh, px: 196, foot: 144, lid: "broadcast_studio", label: "Projector four", scene: "mtable_proj4",
     sig: (s) => STORY.studiotable.sooty(s) ? "s" : "", paint: (c, P, s) => paintProj(c, P, STORY.studiotable.sooty(s)) },
-  cine: { map: "market", W: CWc, H: CHc, px: 668, foot: 524, lid: "w_market", label: "An old cine projector", scene: "mtable_cine",
+  cine: { map: "market", W: CWc, H: CHc, px: 650, foot: 528, lid: "w_market", label: "An old cine projector", scene: "mtable_cine",
     show: (s) => !has(s, "motor"), sig: () => "", paint: (c, P) => paintCine(c, P) },
   scanners: { name: "The Sleeve & Binder", W: SW, H: SH, px: 50, foot: 284, lid: "card_shop", label: "Dead card scanners", scene: "mtable_scanners",
     show: (s) => !has(s, "scanners"), sig: () => "", paint: (c, P) => paintScan(c, P) },

@@ -117,7 +117,7 @@ Maisie ist neunzehn, Table Tech auf dem Auxiliary-Track und die Tochter von Dere
 - Tag 20 14:00 · `cup_f8_a` (main/optional, 3 Zeilen) — Türen um 14:00, Rowan wartet im Tunnel, wo der Lärm am schlimmsten ist; Viertelfinale auf der Arena-Bühne (Duell = Spiel 1, Spiel 2 erzählt). Zuschauer wählen …
 - Tag 21–56 08:30 · `q_maisie_start` (side/skippable, 41 Zeilen) — Maisie drückt Rowan an einem Wochenendmorgen ihre Kabeltrommel in die Hand („Hold that a sec“) und nimmt ihn als Gesellschaft für ihren Bereitschaftsdienst mit…
 - Tag 29–65 21:45 · `q_maisie_night` (side/skippable, 17 Zeilen) — Am Vorabend der Sendung holt Maisie Rowan ins dunkle Studio. Der Plow steht auf und macht zwei Schritte, dann fliegt die Sicherung. Maisie will sie „for one mi…
-- Tag 30–66 18:10 · `q_maisie_show` (side/skippable, 29 Zeilen) — Maisie holt Rowan zur Sendung. Auf dem Tisch ein Messingkasten: LIMITER. DO NOT BRIDGE. Vor dem Spiel legt sie den Scrap Plow für die Kamera auf; er läuft, flü…
+- Tag 30–66 18:10 · `q_maisie_show` (side/skippable, 31 Zeilen) — Maisie holt Rowan zur Sendung. Auf dem Tisch ein Messingkasten: LIMITER. DO NOT BRIDGE. Vor dem Spiel legt sie den Scrap Plow für die Kamera auf; er läuft, flü…
 - Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_lunch_tables`, `or_tour_commons_talks`, `lore1_frame`, `bf_4`, `bf_5`, `lunch_5_tables`, `sf_lesson`, `sf_friends`, `cup_f8_c`, `q_maisie_solder`
 
 ### Kennenlernen (`met_maisie`)
@@ -394,6 +394,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `q_maisie_ended` ← `q_maisie_show` (Tag 30–66, „Ordinary Light IV – The Top Deck, live“) → Logik in 71-q-maisie.js
 - `q_maisie_gani_told` ← `q_maisie_night` (Tag 29–65, „Ordinary Light III – Die Probenacht“) → `q_maisie_night` (Tag 29–65, „Ordinary Light III – Die Probenacht“)
 - `q_maisie_limiter` ← `q_maisie_night` (Tag 29–65, „Ordinary Light III – Die Probenacht“) → nirgends gelesen
+- `q_maisie_show_late` ← `q_maisie_show` (Tag 30–66, „Ordinary Light IV – The Top Deck, live“) → `q_maisie_show` (Tag 30–66, „Ordinary Light IV – The Top Deck, live“), Logik in 71-q-maisie.js
 - `q_maisie_won` ← `q_maisie_show` (Tag 30–66, „Ordinary Light IV – The Top Deck, live“) → nirgends gelesen
 - `rel_maisie_fiona` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → nirgends gelesen
 - `rel_maisie_leona` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `meet_leona` (Tag 1, „Leona am Musterplan“) → nirgends gelesen

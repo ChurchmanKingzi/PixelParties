@@ -439,7 +439,7 @@
     Object.defineProperty(it, 'text', { enumerable: true, configurable: true, get: () => {
       let k = null; try { k = typeof S !== 'undefined' && S && S.vars ? S.vars.maisie_fuse : null; } catch (e) {}
       const t = TAG[k]; if (!t) return base;
-      return "A cartridge fuse, " + t[0] + ", soldered into a ring of wire and hung on a cord. The red label tape tied on beside it says: " + t[1];
+      return "A cartridge fuse, " + t[0] + ", soldered into a ring of wire and hung on a cord. The tag on it, punched out of red label tape, says: " + t[1];
     } });
   })();
 })();
