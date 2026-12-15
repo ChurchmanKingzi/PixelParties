@@ -182,7 +182,7 @@ Zügige Abfolge vieler kleiner Ankünfte: Staunen, nervöse Komik, Verwaltung mi
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `georgie_2` („Her dragon plush is called Ember and sits on the table edge at every …“) → `q_georgie_start` (Tag 8–75, „Ember's Wing I – „She's resting.““)
-- `met_cati` → `q_georgie_wire` (Tag 11–96, „Ember's Wing IV – Fünfzehn Wörter“), Logik in 96-mail.js
+- `met_cati` → `q_georgie_wire` (Tag 11–96, „Ember's Wing IV – Fünfzehn Wörter“), Logik in 71-q-livvie.js, Logik in 96-mail.js
 - $aff_nathan → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - $aff_baylee → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `met_vicar` → `umb_vicar_walk` (Tag 3–26, „Der Morgenrundgang der Kanzlerin“)
