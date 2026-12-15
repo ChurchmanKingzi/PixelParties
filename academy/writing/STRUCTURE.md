@@ -1095,7 +1095,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung III „Inside“**
 
 - 17:30 [Eine Lampe halten im Ruinenfeld](scenes/a1/d15/umb_ruins_ask.md) `main` `skippable` — Am Abend von Tag 15 (sonst Tag 17) sitzt Viktor mit Seil und Planrolle auf den Stufen von Bungalow 5: „Tonight. The ruins field. I need somebody to hold a lamp who won't talk to it.“ Rowan sagt zu, fragt erst, was man nachts sieht, oder lehnt ab.
-### Tag 15–30 (frei im Zeitraum)
+### Tag 15–25 (frei im Zeitraum)
 
 **Abend / Mamas Küche, dann Student Council Chamber**
 
@@ -1442,7 +1442,7 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 
 **Donnerstag / Student Council Chamber; Mi/Do / Postschalter im Campus Store**
 
-- 15:30; 17:00 [The Thing That Can't Be Scheduled IX – Für ihn im Rat; die Anrufe](scenes/a2/d31/q_teobalt_council.md) `side` `skippable` — Donnerstagsrat: Octavia leitet, Imara mit dem Kassenbuch, Tavita liest die Zettelliste, Pilar führt das Protokoll, Noor an der Schreiberecke. Auf Teobalts Stuhl eine Karte in teal, FULLINGTON · DELEGATE. Punkt vier, das Reparaturbudget der Commons. Hat Rowan die Budgetseite gelesen: mit dem Ventil anfangen (Ventil und Dachpappe bewilligt, die Maschine „not this term“), mit der Maschine anfangen (nur das Ventil) oder alles vorlesen (Imara will die Angebote; hinten im Ordner). Ohne Zahlen: „Deferred to Monday. Noted.“ Das Rohr als Notfall: Imara zahlt gegen Quittung. Bei halbem Vertrauen ruft Teobalt Mittwoch und Donnerstag um fünf am Postschalter an (Cati holt Rowan): der Boilerstand (genau, ungefähr, ehrlich nicht gemacht, „fine“), dann der Rat und ob sonst etwas war (das Rohr sagen oder verschweigen).
+- 15:30; 17:00 [The Thing That Can't Be Scheduled IX – Für ihn im Rat; die Anrufe](scenes/a2/d31/q_teobalt_council.md) `side` `skippable` — Donnerstagsrat: Octavia leitet, Imara mit dem Kassenbuch, Tavita liest die Zettelliste, Pilar führt das Protokoll (alle vier sichtbar), Noor (nicht im Rat) auf der öffentlichen Bank, wenn sie auf der Insel ist. Auf Teobalts Stuhl eine Karte in teal, FULLINGTON · DELEGATE. Punkt vier, das Reparaturbudget der Commons. Hat Rowan die Budgetseite gelesen: mit dem Ventil anfangen (Ventil und Dachpappe bewilligt, die Maschine „not this term“), mit der Maschine anfangen (nur das Ventil) oder alles vorlesen (Imara will die Angebote; hinten im Ordner). Ohne Zahlen: „Deferred to Monday. Noted.“ Das Rohr als Notfall: Imara zahlt gegen Quittung. Bei halbem Vertrauen ruft Teobalt Mittwoch und Donnerstag um fünf am Postschalter an (Cati holt Rowan): der Boilerstand (genau, ungefähr, ehrlich nicht gemacht, „fine“), dann der Rat und ob sonst etwas war (das Rohr sagen oder verschweigen).
 ### Tag 31–140 (frei im Zeitraum)
 
 **Abend / Bungalow 5 (oder wo Rowan Ed trifft)**
@@ -1462,7 +1462,7 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 
 **Donnerstag / Commons, Bungalow 2 und Mamas Treppe**
 
-- ab 07:30 [The Thing That Can't Be Scheduled VIII – Das Rohr](scenes/a2/d32/q_teobalt_pipe.md) `side` `skippable` — Donnerstag früh fällt die Nadel am Boiler, oder Hedda (sonst Trixie) kommt barfuß gerannt: Bungalow 2 ist ein See. Zuerst der Haupthahn: wer den Umschlag des Boilerbuchs oder die Schlüsselseite gelesen hat, weiß „under Mama's kitchen steps, red wheel“; sonst raten (Waschbeckenhahn, Boilerschrank; je fünf Minuten) oder Mama fragen (zehn Minuten). Dann bis zu zwei Helfer holen: Baylee (ab 20), Tobias (ab 35, sonst „Ain't my pipe, Vance.“), Maisie (getroffen, ab 25), Silas (Zettel an der Werkstatt, erst ab zehn). Auf den Stufen von Bungalow 2 plant Rowan den Tag um (Pixel-Tafel `STORY.rota.replan`): je Zeile eine Person oder LEAVE, Überschneidungen blinken rot.
+- ab 07:30 [The Thing That Can't Be Scheduled VIII – Das Rohr](scenes/a2/d32/q_teobalt_pipe.md) `side` `skippable` — Donnerstag früh fällt die Nadel am Boiler, oder Hedda (sonst Trixie) kommt barfuß gerannt: Bungalow 2 ist ein See. Zuerst der Haupthahn: wer den Umschlag des Boilerbuchs oder die Schlüsselseite gelesen hat, weiß „under Mama's kitchen steps, red wheel“; sonst raten (Waschbeckenhahn, Boilerschrank; je fünf Minuten) oder Mama fragen (zehn Minuten). Dann bis zu zwei Helfer holen: Baylee (ab 20), Tobias (ab 35, sonst „Ain't my pipe, Vance.“), Maisie (getroffen, ab 25), Silas (Zettel auf einer Seite aus dem Boilerbuch; Mama legt ihn unter die Zuckerdose, „He comes for his bread at ten“; erst ab zehn). Auf den Stufen von Bungalow 2 plant Rowan den Tag um (Pixel-Tafel `STORY.rota.replan`): je Zeile eine Person oder LEAVE, Überschneidungen blinken rot. „Leave the list as it is“ schließt die Tafel ohne Änderung.
 ### Tag 33–54 (frei im Zeitraum)
 
 **Nachmittag / Duel Terraces**

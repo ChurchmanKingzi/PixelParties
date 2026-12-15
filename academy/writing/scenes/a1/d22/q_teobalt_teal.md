@@ -33,7 +33,7 @@ Leise, genau, Lineal und Stift als Halt. Er schreibt nichts auf, wenn es ankommt
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~481 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_teobalt_teal` — 71-q-teobalt.js:405 · ~481 Wörter
+- `q_teobalt_teal` — 71-q-teobalt.js:408 · ~481 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_teobalt_post_placement` in Freetime teobalt

@@ -14,10 +14,11 @@ status: neu
 # The Thing That Can't Be Scheduled IX – Für ihn im Rat; die Anrufe
 
 ## Kurzfassung
-Donnerstagsrat: Octavia leitet, Imara mit dem Kassenbuch, Tavita liest die Zettelliste, Pilar führt das Protokoll, Noor an der Schreiberecke. Auf Teobalts Stuhl eine Karte in teal, FULLINGTON · DELEGATE. Punkt vier, das Reparaturbudget der Commons. Hat Rowan die Budgetseite gelesen: mit dem Ventil anfangen (Ventil und Dachpappe bewilligt, die Maschine „not this term“), mit der Maschine anfangen (nur das Ventil) oder alles vorlesen (Imara will die Angebote; hinten im Ordner). Ohne Zahlen: „Deferred to Monday. Noted.“ Das Rohr als Notfall: Imara zahlt gegen Quittung. Bei halbem Vertrauen ruft Teobalt Mittwoch und Donnerstag um fünf am Postschalter an (Cati holt Rowan): der Boilerstand (genau, ungefähr, ehrlich nicht gemacht, „fine“), dann der Rat und ob sonst etwas war (das Rohr sagen oder verschweigen).
+Donnerstagsrat: Octavia leitet, Imara mit dem Kassenbuch, Tavita liest die Zettelliste, Pilar führt das Protokoll (alle vier sichtbar), Noor (nicht im Rat) auf der öffentlichen Bank, wenn sie auf der Insel ist. Auf Teobalts Stuhl eine Karte in teal, FULLINGTON · DELEGATE. Punkt vier, das Reparaturbudget der Commons. Hat Rowan die Budgetseite gelesen: mit dem Ventil anfangen (Ventil und Dachpappe bewilligt, die Maschine „not this term“), mit der Maschine anfangen (nur das Ventil) oder alles vorlesen (Imara will die Angebote; hinten im Ordner). Ohne Zahlen: „Deferred to Monday. Noted.“ Das Rohr als Notfall: Imara zahlt gegen Quittung. Bei halbem Vertrauen ruft Teobalt Mittwoch und Donnerstag um fünf am Postschalter an (Cati holt Rowan): der Boilerstand (genau, ungefähr, ehrlich nicht gemacht, „fine“), dann der Rat und ob sonst etwas war (das Rohr sagen oder verschweigen).
 
 ## Festgelegt
 - Zahlen: Ventil 140, Dachpappe B3/B5 230, Waschmaschine zwei 610, zusammen 980, im Topf 420 SC (Annahme, OPEN O-284). `q_teobalt_funded` (valve_felt | valve | none), `q_teobalt_pipe_paid`.
+- Ratsmitglieder werden im Erzähltext beschrieben, nicht benannt, solange Rowan sie nicht kennt (`[[id|alias]]`); am Ende gehen alle ab.
 - Anrufe nur bei halbem Vertrauen (`ev_q_teobalt_ring1/2`, 17:00–20:00, endet im Campus Store); Ergebnis `q_teobalt_ring1/2` (pass | soft | fail). Freitag kein Anruf.
 
 ## Ton
@@ -29,10 +30,10 @@ Octavia ökonomisch, ein „Noted.“; Imara genau, warm, „Show me the receipt
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~751 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_teobalt_j_d2_council` — 71-q-teobalt.js:836 · ~386 Wörter
-- `q_teobalt_ring1` — 71-q-teobalt.js:887 · ~159 Wörter
-- `q_teobalt_ring2` — 71-q-teobalt.js:906 · ~206 Wörter
+**Code-Szenen** (3, zusammen ~786 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_teobalt_j_d2_council` — 71-q-teobalt.js:870 · ~410 Wörter
+- `q_teobalt_ring1` — 71-q-teobalt.js:922 · ~167 Wörter
+- `q_teobalt_ring2` — 71-q-teobalt.js:941 · ~209 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_teobalt_ring1` → `q_teobalt_ring1` 17:00–20:00

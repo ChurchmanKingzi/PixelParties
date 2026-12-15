@@ -1,7 +1,7 @@
 ---
 id: q_teobalt_start
 title: The Thing That Can't Be Scheduled I – Ein Teller für den Ratssaal
-day: 15-30
+day: 15-25
 time: "18:00"
 block: Abend / Mamas Küche, dann Student Council Chamber
 strand: side
@@ -17,7 +17,7 @@ status: neu
 Nach dem Abendessen bei Mama steht ein Teller unter einem Tuch für „the boy from up the hill with the clipboard“. Mama bittet niemanden („Food is not a favor. Food you just bring.“) und sieht Rowan demonstrativ nicht an. Rowan trägt den Teller hinauf in den Ratssaal: Teobalt allein mit vier Stapeln, „Four minutes.“, er braucht elf. Rowan fragt nach zu Hause: sechs Kinder, ein Bad, der Wachsmalkalender mit zehn, Luc führt ihn jetzt. „Nobody has asked me that since the ferry.“ Dann schreibt er Rowan in teal auf seinen Aushang, mit drei Terminen und Uhrzeiten (Aufbau 1).
 
 ## Festgelegt
-- Start der Quest (70-quests.js): 50 Zuneigung, `teobalt_e1` (Flag `teobalt_e1_done`; Ersatz `bf_log`, OPEN O-281), Werktagabend Tag 15–30, 18:00–20:30 in Mamas Küche (Ereignis `ev_q_teobalt_start` oder beim Ansprechen Mamas, talkMood), nicht 18/19/20/23/26/27/29. Nein: frühestens drei Tage später wieder; zweites Nein schließt die Quest (`q_teobalt_closed`).
+- Start der Quest (70-quests.js): 50 Zuneigung, `teobalt_e1` (Flag `teobalt_e1_done`; Ersatz `bf_log`, OPEN O-281), Werktagabend Tag 15–25 (später reicht die Zeit bis zum letzten möglichen Anruftag 44 nicht), 18:00–20:30 in Mamas Küche (Ereignis `ev_q_teobalt_start` oder beim Ansprechen Mamas, talkMood), nicht 18/19/20/23/26/27/29. Nein: frühestens drei Tage später wieder; zweites Nein schließt die Quest (`q_teobalt_closed`).
 - Der Start ist `teobalt_e2` (Flag `teobalt_e2_done`): Essen ungefragt in den Ratssaal, nach zu Hause gefragt. `QUEST.begin`, Stufe 1, Vars `q_teobalt_d0`, `q_teobalt_t1/t2/t3` (nächster Werktag ohne Sperrtag; Boiler auch am Wochenende).
 - Aushang (`STORY.rota`, rückwirkend immer da): Ratsbüro links neben dem Fenster, Mamas Küche über der Arbeitsplatte, Klickstelle „The duty rota“ (`q_teobalt_rota_look`). Rowan steht ab `teobalt_e1` unten als ON CALL in teal. Der Boiler in Mamas Küche (Sprite, Klickstelle „The boiler“, `q_teobalt_boiler_look`): Kladde am Nagel, auf dem Umschlag der Haupthahn der Reihe („under the kitchen steps, red wheel“, Flag `q_teobalt_cover_read`).
 - Fakten: `teobalt_5`, `teobalt_x_q_crayon_calendar`, `teobalt_x_q_rota_teal`; Teobalt weiß `rowan_x_q_turns_up`.
@@ -31,10 +31,10 @@ Mama laut und warm, aber hier knapp, mit Absicht wegsehend; Teobalt höflich, m�
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~825 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_teobalt_start` — 71-q-teobalt.js:173 · ~609 Wörter
-- `q_teobalt_rota_look` — 71-q-teobalt.js:142 · ~98 Wörter
-- `q_teobalt_boiler_look` — 71-q-teobalt.js:162 · ~118 Wörter
+**Code-Szenen** (3, zusammen ~830 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_teobalt_start` — 71-q-teobalt.js:176 · ~609 Wörter
+- `q_teobalt_rota_look` — 71-q-teobalt.js:144 · ~103 Wörter
+- `q_teobalt_boiler_look` — 71-q-teobalt.js:165 · ~118 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_teobalt_start` → `q_teobalt_start` 18:00–20:30

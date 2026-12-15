@@ -35,8 +35,8 @@
 //   TASKS, PIPE, RULES      die Liste der drei Tage, die Rohr-Posten, die Regeln der Umplan-Tafel
 //   hand(mode)              Schritt: Liste verteilen ("full" | "half")                    mode(s)
 //   who(s, id)              wer den Posten hat ("ROWAN" | Name | "LEAVE")                 mine(s, id) Rowan?
-//   state(s, id)            "open" | "done" | "missed" | "left" | "void"                 done(id, by) / miss(id) / leave(id) / skip(id) Schritte
-//                           ("void": entfällt, z. B. Ventil ohne Bewilligung; zählt nirgends mit)
+//   state(s, id)            "open" | "done" | "missed" | "left" | "void"                 done(id, by) / miss(id) / leave(id) / skip(id, why) Schritte
+//                           ("void": entfällt, z. B. Ventil ohne Bewilligung; zählt nirgends mit; why = Vermerk im Ordner, Vorgabe „not funded“)
 //   burst(min)              Schritt: das Rohr ist geplatzt (Minute)                        burstAt(s)
 //   help(id)                Schritt: Helfer geholt (silas | baylee | tobias | maisie)      helpers(s)
 //   replan(s)               im fx-Schritt: Promise { plan } | null (Umplan-Tafel)          pin() Schritt: übernehmen; pinned(s)
@@ -179,8 +179,9 @@ const plain = (w) => String(w).toLowerCase().replace(/\bmama\b/g, "Mama");
 const back = (s) => {
   s = cur(s); const r = peek(s), out = [];
   for (const t of ALL) { const st = (r.st || {})[t.id]; if (!st) continue;
-    if (st[0] === "left") out.push(DAYS[dow(dayOf(s, t.d))] + " " + t.from + " " + plain(t.what) + ": left. Nobody free.");
-    if (st[0] === "missed") out.push(DAYS[dow(dayOf(s, t.d))] + " " + t.from + " " + plain(t.what) + ": not done. Mine."); }
+    const tm = winOf(t, "rowan", s)[0];
+    if (st[0] === "left") out.push(DAYS[dow(dayOf(s, t.d))] + " " + tm + " " + plain(t.what) + ": left. Nobody free.");
+    if (st[0] === "missed") out.push(DAYS[dow(dayOf(s, t.d))] + " " + tm + " " + plain(t.what) + ": not done. Mine."); }
   return out.concat(r.notes || []);
 };
 const dayOf = (s, d) => ((peek(cur(s)).d1) || 0) + d - 1;
@@ -311,9 +312,11 @@ function board(s) {
       const [a, b] = st.sel.map(i => rows[i]);
       if (cl && ((a.key === cl[0] && b.key === cl[1]) || (a.key === cl[1] && b.key === cl[0]))) {
         snd("reveal", 0.4); st.done = true; st.flash = 0;
-        info("Wednesday, half past four: CAMARA at the bay and CAMARA at the Campus Store. A quarter of an hour apart at a run, and Freddie only ever runs to water.");
+        const met = !!((s.flags || {}).met_freddie);
+        info(met ? "Wednesday, half past four: CAMARA at the bay and CAMARA at the Campus Store. A quarter of an hour apart at a run, and Freddie only ever runs to water."
+          : "Wednesday, half past four: CAMARA at the bay and CAMARA at the Campus Store. A quarter of an hour apart at a run. Whoever Camara is, she can't do both.");
         const bar = document.getElementById("roBar"); bar.innerHTML = "";
-        const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = "Freddie can't be in two places"; b2.onclick = () => end({ found: true }); bar.appendChild(b2);
+        const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = met ? "Freddie can't be in two places" : "Nobody can be in two places"; b2.onclick = () => end({ found: true }); bar.appendChild(b2);
         draw(); return;
       }
       const same = a.who === b.who && a.who !== "-" && a.who !== "VOLUNTEERS", sameT = a.day === b.day && a.time === b.time;
@@ -422,6 +425,10 @@ function replan(s) {
     const rb = document.createElement("button"); rb.type = "button"; rb.textContent = "The rules"; rb.style.marginLeft = "6px";
     rb.onclick = () => { snd("ui_click", 0.25); info("Pipe: Mr. Grieve (not before ten), Baylee or Maisie. Council: only you. Ladder: Mr. Grieve is up it, so not him. Lessons: nine till two, nobody free."); };
     bar.appendChild(rb);
+    // Abbrechen: die Liste bleibt, wie sie ist (nichts wird angeheftet; Doppelbelegungen bleiben Rowans Problem)
+    const cb = document.createElement("button"); cb.type = "button"; cb.textContent = "Leave the list as it is"; cb.style.marginLeft = "6px";
+    cb.onclick = () => { snd("discard", 0.25, 0.8); end(null); };
+    bar.appendChild(cb);
     snd("shuffle", 0.3, 1.1); draw(); sync(); if (!clashes().size) info("Click a square to move a job. Then pin it up.");
     window.__ppReplan = { _live: true, rows: () => rows.map(r => r.t.id), cols: () => cols.slice(), plan: () => Object.assign({}, plan), clashes: () => Array.from(clashes()),
       cell: (id, p) => { const i = rows.findIndex(r => r.t.id === id), k = cols.indexOf(p); if (i < 0 || k < 0) return null; return K.scr(CX + k * COLW + 14, RTOP + i * RH + 2); },
@@ -436,7 +443,7 @@ STORY.rota = {
   ITEM, KEEP, TASKS, PIPE, RULES, BY, win: (s, id) => winText(s, id, who(cur(s), id)),
   put, tick, drop, row: (s, k) => row(cur(s), k), clash, found: (s) => found(s), board, record, offDuty, isOffDuty: (s) => !!peek(cur(s)).off,
   hand, mode: (s) => mode(s), who: (s, id) => who(s, id), mine: (s, id) => mine(s, id), state: (s, id) => state(cur(s), id),
-  done: (id, by) => setSt(id, "done", by), miss: (id) => setSt(id, "missed"), leave: (id) => setSt(id, "left"), skip: (id) => setSt(id, "void"),
+  done: (id, by) => setSt(id, "done", by), miss: (id) => setSt(id, "missed"), leave: (id) => setSt(id, "left"), skip: (id, why) => setSt(id, "void", why),
   burst, burstAt: (s) => burstAt(s), help, helpers: (s) => helpers(s), replan, pin, pinned: (s) => pinned(s),
   figures: (s) => figures(cur(s)), readFigures, back: (s) => back(s), note, setD1, dayOf: (s, d) => dayOf(cur(s), d),
   read, write, logLines, logHas: (s, f) => logHas(s, f), surname: (s) => surname(cur(s)),
@@ -470,14 +477,14 @@ const html = () => {
       if (PIPE.indexOf(t) >= 0 && !r.burst) continue;
       const d = r.d1 ? DN[dow(r.d1 + t.d - 1)].slice(0, 3) : "Day " + t.d, w = (r.plan || {})[t.id] || (PIPE.indexOf(t) >= 0 ? "ROWAN" : null), st_ = (r.st || {})[t.id];
       const ww = !w ? "" : w === "ROWAN" ? "you" : w === "LEAVE" ? "nobody" : w.charAt(0) + w.slice(1).toLowerCase();
-      const mark = st_ && st_[0] === "void" ? '<span class="no">not funded</span>' : st_ ? (st_[0] === "done" ? '<span class="ok">done</span>' : '<span class="no">' + (st_[0] === "left" ? "left" : "not done") + '</span>') : '';
+      const mark = st_ && st_[0] === "void" ? '<span class="no">' + (st_[1] || "not funded") + '</span>' : st_ ? (st_[0] === "done" ? '<span class="ok">done</span>' : '<span class="no">' + (st_[0] === "left" ? "left" : "not done") + '</span>') : '';
       h += '<tr><td>' + d + '</td><td>' + t.from + '</td><td>' + esc(plain(t.what).charAt(0).toUpperCase() + plain(t.what).slice(1)) + (PIPE.indexOf(t) >= 0 ? ' <span class="dim">(in your hand)</span>' : '') + '</td><td>' + esc(ww) + '</td><td>' + mark + '</td></tr>';
     }
     h += '</table><p class="dim">' + esc(TASKS[2].text) + '</p>';
   } else if (page === "keys") {
     h += '<h3>Keys</h3><p>Chamber: Miss Sterling, or Miss Estévez for the minute book. Boiler cupboard: Mama, on the hook behind the flour. Rare Hall store: the porter. Gym scoreboard: Coach Rox, who will say it is not her clock. Campus Store back door: Ms. Fagundes, who will say it is not her door.</p><p class="dim">Mains stopcock for the row: under the kitchen steps at Mama\'s, red wheel. Righty-tighty. In case.</p>';
   } else if (page === "numbers") {
-    h += '<h3>Numbers</h3><p>Mr. Grieve (grounds): the workshop bell, or the lighthouse before ten. Ms. Fagundes (post and parcels): the window at the back of the Campus Store, until five. Mama: the kitchen. Miss Camara: the bay. Home: a mountain exchange, two letters and five figures, written out in full and underlined twice.</p>';
+    h += '<h3>Numbers</h3><p>Mr. Grieve (grounds): the lighthouse before ten; after ten, wherever the noise is. Leave word with Mama; he comes for his bread at ten. Ms. Fagundes (post and parcels): the window at the back of the Campus Store, until five. Mama: the kitchen. Miss Camara: the bay. Home: a mountain exchange, two letters and five figures, written out in full and underlined twice.</p>';
   } else if (page === "order") {
     h += '<h3>The order of things</h3><p>1. Anything that is wet, on fire or bleeding. 2. Anything Mama has asked for. 3. Anything with a time on it. 4. Anything with a name on it. 5. The rest, in the order it came in.</p><p class="dim">Under it, in pencil: "If two things are number one, ask Mama which."</p>';
   } else if (page === "budget") {

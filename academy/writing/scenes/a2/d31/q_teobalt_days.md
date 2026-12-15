@@ -32,22 +32,22 @@ Kurz, handfest, jede Szene ein Bild; Teobalts Spuren überall (Zettel, Linien, F
 ## Aus dem Code
 
 **Code-Szenen** (16, zusammen ~840 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_teobalt_j_d1_boiler` — 71-q-teobalt.js:579 · ~40 Wörter
-- `q_teobalt_j_d1_chairs` — 71-q-teobalt.js:588 · ~24 Wörter
-- `q_teobalt_j_d1_crates` — 71-q-teobalt.js:595 · ~70 Wörter
-- `q_teobalt_j_d1_mama` — 71-q-teobalt.js:610 · ~60 Wörter
-- `q_teobalt_j_d1_late` — 71-q-teobalt.js:620 · ~43 Wörter
-- `q_teobalt_j_d2_boiler` — 71-q-teobalt.js:627 · ~51 Wörter
-- `q_teobalt_j_d2_bread` — 71-q-teobalt.js:642 · ~32 Wörter
-- `q_teobalt_j_d2_ladder` — 71-q-teobalt.js:650 · ~84 Wörter
-- `q_teobalt_j_d2_clock` — 71-q-teobalt.js:661 · ~56 Wörter
-- `q_teobalt_j_d2_laundry` — 71-q-teobalt.js:669 · ~44 Wörter
-- `q_teobalt_j_p_bed` — 71-q-teobalt.js:676 · ~31 Wörter
-- `q_teobalt_j_d3_boiler` — 71-q-teobalt.js:683 · ~19 Wörter
-- `q_teobalt_j_d3_order` — 71-q-teobalt.js:691 · ~70 Wörter
-- `q_teobalt_j_d3_valve` — 71-q-teobalt.js:699 · ~43 Wörter
-- `q_teobalt_j_d3_fit` — 71-q-teobalt.js:709 · ~117 Wörter
-- `q_teobalt_j_d3_rota` — 71-q-teobalt.js:723 · ~56 Wörter
+- `q_teobalt_j_d1_boiler` — 71-q-teobalt.js:606 · ~40 Wörter
+- `q_teobalt_j_d1_chairs` — 71-q-teobalt.js:615 · ~24 Wörter
+- `q_teobalt_j_d1_crates` — 71-q-teobalt.js:622 · ~70 Wörter
+- `q_teobalt_j_d1_mama` — 71-q-teobalt.js:637 · ~60 Wörter
+- `q_teobalt_j_d1_late` — 71-q-teobalt.js:647 · ~43 Wörter
+- `q_teobalt_j_d2_boiler` — 71-q-teobalt.js:654 · ~51 Wörter
+- `q_teobalt_j_d2_bread` — 71-q-teobalt.js:669 · ~32 Wörter
+- `q_teobalt_j_d2_ladder` — 71-q-teobalt.js:677 · ~84 Wörter
+- `q_teobalt_j_d2_clock` — 71-q-teobalt.js:688 · ~56 Wörter
+- `q_teobalt_j_d2_laundry` — 71-q-teobalt.js:696 · ~44 Wörter
+- `q_teobalt_j_p_bed` — 71-q-teobalt.js:703 · ~31 Wörter
+- `q_teobalt_j_d3_boiler` — 71-q-teobalt.js:710 · ~19 Wörter
+- `q_teobalt_j_d3_order` — 71-q-teobalt.js:718 · ~70 Wörter
+- `q_teobalt_j_d3_valve` — 71-q-teobalt.js:726 · ~43 Wörter
+- `q_teobalt_j_d3_fit` — 71-q-teobalt.js:736 · ~117 Wörter
+- `q_teobalt_j_d3_rota` — 71-q-teobalt.js:750 · ~56 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

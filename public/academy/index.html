@@ -75823,8 +75823,8 @@ DX.push(
 //   TASKS, PIPE, RULES      die Liste der drei Tage, die Rohr-Posten, die Regeln der Umplan-Tafel
 //   hand(mode)              Schritt: Liste verteilen ("full" | "half")                    mode(s)
 //   who(s, id)              wer den Posten hat ("ROWAN" | Name | "LEAVE")                 mine(s, id) Rowan?
-//   state(s, id)            "open" | "done" | "missed" | "left" | "void"                 done(id, by) / miss(id) / leave(id) / skip(id) Schritte
-//                           ("void": entfällt, z. B. Ventil ohne Bewilligung; zählt nirgends mit)
+//   state(s, id)            "open" | "done" | "missed" | "left" | "void"                 done(id, by) / miss(id) / leave(id) / skip(id, why) Schritte
+//                           ("void": entfällt, z. B. Ventil ohne Bewilligung; zählt nirgends mit; why = Vermerk im Ordner, Vorgabe „not funded“)
 //   burst(min)              Schritt: das Rohr ist geplatzt (Minute)                        burstAt(s)
 //   help(id)                Schritt: Helfer geholt (silas | baylee | tobias | maisie)      helpers(s)
 //   replan(s)               im fx-Schritt: Promise { plan } | null (Umplan-Tafel)          pin() Schritt: übernehmen; pinned(s)
@@ -75967,8 +75967,9 @@ const plain = (w) => String(w).toLowerCase().replace(/\bmama\b/g, "Mama");
 const back = (s) => {
   s = cur(s); const r = peek(s), out = [];
   for (const t of ALL) { const st = (r.st || {})[t.id]; if (!st) continue;
-    if (st[0] === "left") out.push(DAYS[dow(dayOf(s, t.d))] + " " + t.from + " " + plain(t.what) + ": left. Nobody free.");
-    if (st[0] === "missed") out.push(DAYS[dow(dayOf(s, t.d))] + " " + t.from + " " + plain(t.what) + ": not done. Mine."); }
+    const tm = winOf(t, "rowan", s)[0];
+    if (st[0] === "left") out.push(DAYS[dow(dayOf(s, t.d))] + " " + tm + " " + plain(t.what) + ": left. Nobody free.");
+    if (st[0] === "missed") out.push(DAYS[dow(dayOf(s, t.d))] + " " + tm + " " + plain(t.what) + ": not done. Mine."); }
   return out.concat(r.notes || []);
 };
 const dayOf = (s, d) => ((peek(cur(s)).d1) || 0) + d - 1;
@@ -76099,9 +76100,11 @@ function board(s) {
       const [a, b] = st.sel.map(i => rows[i]);
       if (cl && ((a.key === cl[0] && b.key === cl[1]) || (a.key === cl[1] && b.key === cl[0]))) {
         snd("reveal", 0.4); st.done = true; st.flash = 0;
-        info("Wednesday, half past four: CAMARA at the bay and CAMARA at the Campus Store. A quarter of an hour apart at a run, and Freddie only ever runs to water.");
+        const met = !!((s.flags || {}).met_freddie);
+        info(met ? "Wednesday, half past four: CAMARA at the bay and CAMARA at the Campus Store. A quarter of an hour apart at a run, and Freddie only ever runs to water."
+          : "Wednesday, half past four: CAMARA at the bay and CAMARA at the Campus Store. A quarter of an hour apart at a run. Whoever Camara is, she can't do both.");
         const bar = document.getElementById("roBar"); bar.innerHTML = "";
-        const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = "Freddie can't be in two places"; b2.onclick = () => end({ found: true }); bar.appendChild(b2);
+        const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = met ? "Freddie can't be in two places" : "Nobody can be in two places"; b2.onclick = () => end({ found: true }); bar.appendChild(b2);
         draw(); return;
       }
       const same = a.who === b.who && a.who !== "-" && a.who !== "VOLUNTEERS", sameT = a.day === b.day && a.time === b.time;
@@ -76210,6 +76213,10 @@ function replan(s) {
     const rb = document.createElement("button"); rb.type = "button"; rb.textContent = "The rules"; rb.style.marginLeft = "6px";
     rb.onclick = () => { snd("ui_click", 0.25); info("Pipe: Mr. Grieve (not before ten), Baylee or Maisie. Council: only you. Ladder: Mr. Grieve is up it, so not him. Lessons: nine till two, nobody free."); };
     bar.appendChild(rb);
+    // Abbrechen: die Liste bleibt, wie sie ist (nichts wird angeheftet; Doppelbelegungen bleiben Rowans Problem)
+    const cb = document.createElement("button"); cb.type = "button"; cb.textContent = "Leave the list as it is"; cb.style.marginLeft = "6px";
+    cb.onclick = () => { snd("discard", 0.25, 0.8); end(null); };
+    bar.appendChild(cb);
     snd("shuffle", 0.3, 1.1); draw(); sync(); if (!clashes().size) info("Click a square to move a job. Then pin it up.");
     window.__ppReplan = { _live: true, rows: () => rows.map(r => r.t.id), cols: () => cols.slice(), plan: () => Object.assign({}, plan), clashes: () => Array.from(clashes()),
       cell: (id, p) => { const i = rows.findIndex(r => r.t.id === id), k = cols.indexOf(p); if (i < 0 || k < 0) return null; return K.scr(CX + k * COLW + 14, RTOP + i * RH + 2); },
@@ -76224,7 +76231,7 @@ STORY.rota = {
   ITEM, KEEP, TASKS, PIPE, RULES, BY, win: (s, id) => winText(s, id, who(cur(s), id)),
   put, tick, drop, row: (s, k) => row(cur(s), k), clash, found: (s) => found(s), board, record, offDuty, isOffDuty: (s) => !!peek(cur(s)).off,
   hand, mode: (s) => mode(s), who: (s, id) => who(s, id), mine: (s, id) => mine(s, id), state: (s, id) => state(cur(s), id),
-  done: (id, by) => setSt(id, "done", by), miss: (id) => setSt(id, "missed"), leave: (id) => setSt(id, "left"), skip: (id) => setSt(id, "void"),
+  done: (id, by) => setSt(id, "done", by), miss: (id) => setSt(id, "missed"), leave: (id) => setSt(id, "left"), skip: (id, why) => setSt(id, "void", why),
   burst, burstAt: (s) => burstAt(s), help, helpers: (s) => helpers(s), replan, pin, pinned: (s) => pinned(s),
   figures: (s) => figures(cur(s)), readFigures, back: (s) => back(s), note, setD1, dayOf: (s, d) => dayOf(cur(s), d),
   read, write, logLines, logHas: (s, f) => logHas(s, f), surname: (s) => surname(cur(s)),
@@ -76258,14 +76265,14 @@ const html = () => {
       if (PIPE.indexOf(t) >= 0 && !r.burst) continue;
       const d = r.d1 ? DN[dow(r.d1 + t.d - 1)].slice(0, 3) : "Day " + t.d, w = (r.plan || {})[t.id] || (PIPE.indexOf(t) >= 0 ? "ROWAN" : null), st_ = (r.st || {})[t.id];
       const ww = !w ? "" : w === "ROWAN" ? "you" : w === "LEAVE" ? "nobody" : w.charAt(0) + w.slice(1).toLowerCase();
-      const mark = st_ && st_[0] === "void" ? '<span class="no">not funded</span>' : st_ ? (st_[0] === "done" ? '<span class="ok">done</span>' : '<span class="no">' + (st_[0] === "left" ? "left" : "not done") + '</span>') : '';
+      const mark = st_ && st_[0] === "void" ? '<span class="no">' + (st_[1] || "not funded") + '</span>' : st_ ? (st_[0] === "done" ? '<span class="ok">done</span>' : '<span class="no">' + (st_[0] === "left" ? "left" : "not done") + '</span>') : '';
       h += '<tr><td>' + d + '</td><td>' + t.from + '</td><td>' + esc(plain(t.what).charAt(0).toUpperCase() + plain(t.what).slice(1)) + (PIPE.indexOf(t) >= 0 ? ' <span class="dim">(in your hand)</span>' : '') + '</td><td>' + esc(ww) + '</td><td>' + mark + '</td></tr>';
     }
     h += '</table><p class="dim">' + esc(TASKS[2].text) + '</p>';
   } else if (page === "keys") {
     h += '<h3>Keys</h3><p>Chamber: Miss Sterling, or Miss Estévez for the minute book. Boiler cupboard: Mama, on the hook behind the flour. Rare Hall store: the porter. Gym scoreboard: Coach Rox, who will say it is not her clock. Campus Store back door: Ms. Fagundes, who will say it is not her door.</p><p class="dim">Mains stopcock for the row: under the kitchen steps at Mama\'s, red wheel. Righty-tighty. In case.</p>';
   } else if (page === "numbers") {
-    h += '<h3>Numbers</h3><p>Mr. Grieve (grounds): the workshop bell, or the lighthouse before ten. Ms. Fagundes (post and parcels): the window at the back of the Campus Store, until five. Mama: the kitchen. Miss Camara: the bay. Home: a mountain exchange, two letters and five figures, written out in full and underlined twice.</p>';
+    h += '<h3>Numbers</h3><p>Mr. Grieve (grounds): the lighthouse before ten; after ten, wherever the noise is. Leave word with Mama; he comes for his bread at ten. Ms. Fagundes (post and parcels): the window at the back of the Campus Store, until five. Mama: the kitchen. Miss Camara: the bay. Home: a mountain exchange, two letters and five figures, written out in full and underlined twice.</p>';
   } else if (page === "order") {
     h += '<h3>The order of things</h3><p>1. Anything that is wet, on fire or bleeding. 2. Anything Mama has asked for. 3. Anything with a time on it. 4. Anything with a name on it. 5. The rest, in the order it came in.</p><p class="dim">Under it, in pencil: "If two things are number one, ask Mama which."</p>';
   } else if (page === "budget") {
@@ -76324,7 +76331,8 @@ const WALL = [
 //
 // VORAUSSETZUNG: teobalt_e1 (Flag teobalt_e1_done aus rep_leaflets; Ersatz: bf_log, Rowan trug am Feuer Teobalts Holzliste; OPEN O-281).
 //   teobalt_e2 ist der Start selbst (Flag teobalt_e2_done): Rowan bringt ungefragt Essen in den Ratssaal und fragt nach zu Hause.
-// WANN: Start an einem Werktagabend Tag 15–30, 18:00–20:30 in Mamas Küche (Ereignis oder beim Ansprechen Mamas), nicht 18/19/20/23/26/27/29.
+// WANN: Start an einem Werktagabend Tag 15–25, 18:00–20:30 in Mamas Küche (Ereignis oder beim Ansprechen Mamas), nicht 18/19/20/23.
+//   (Ein späterer Start ließe keinen Anruftag mehr zu: Tag 30 brächte die neue Woche erst auf Mittwoch 45.)
 //   Mama hält einen Teller unter einem Tuch für „the one from up the hill with the clipboard“ und bittet niemanden. Nimmt Rowan ihn nicht
 //   mit, frühestens drei Tage später noch einmal; ein zweites Nein schließt die Quest (q_teobalt_closed).
 // ABLAUF
@@ -76343,8 +76351,8 @@ const WALL = [
 //     managed.“ Mehr (MS, der Tag mit fünfzehn) erst ab Trusted (76), sonst bei der Rückkehr.
 //   Stufe 4, Aufbau 4 „Der Ordner“ (q_teobalt_folder, beim Ansprechen): Schlüssel, Nummern, Reihenfolge, Budget; die letzte Seite „things I
 //     could not fix“ blättert er schnell um. „In case I'm hit by a bus. Statistically unlikely. I've done the figures.“
-//   Stufe 5, der Anruf: Dienstag 30 oder 44 (der erste, der mindestens fünf Tage nach Beginn von Stufe 3 liegt; Schritte 3/4 nur bis zum
-//     Sonntag vor der Anrufwoche, danach übersprungen). Abends (19:00, an Tag 44 nach Nathans Kuchen 19:45) holt Freddie Rowan ins
+//   Stufe 5, der Anruf: Dienstag 30 oder 44 (der erste, der mindestens fünf Tage nach Beginn von Stufe 3 liegt, sonst der erste in einer
+//     späteren Woche; Schritte 3/4 nur bis zum Sonntag vor der Anrufwoche, danach übersprungen). Abends (19:00, an Tag 44 nach Nathans Kuchen 19:45) holt Freddie Rowan ins
 //     Ratsbüro: Plan auf vierzehn Leute, Octavia will „the essentials“ an den Rat. Rowan bietet an. VOLLES Vertrauen (alle drei Termine
 //     pünktlich und vollständig, Fehler gemeldet, teal erklärt): der Ordner wortlos über den Tisch, „I'm not going to call to check. I'd
 //     like you to know that's deliberate.“ HALBES: die Hälfte an Rowan, Rest an Anni Brandt, Hedda Njord und Jun-ho; Anrufe Mi/Do 17:00 am
@@ -76359,7 +76367,7 @@ const WALL = [
 //     Küche; die Haken, die Rückseite in Rowans Schrift (STORY.rota.back), bei Fehlern erst der formale Grund, dann die Einsicht; „She's
 //     stable. It's managed.“ und auf Nachfrage mehr. Andenken „Teobalt's Duty Roster“ („VANCE: OFF DUTY, PERMANENTLY“), QUEST.finish
 //     (Skill „On the List“). KEIN harter Fehlschlag in den drei Tagen.
-// VERFALL (STORY.earlyWake): kein Anruftag mehr möglich (Stufe 3 nach Tag 39 begonnen) → zwölf Tage später still beendet (QUEST.fail,
+// VERFALL (STORY.earlyWake): kein Anruftag mehr möglich (Stufe 3 nach Tag 42 begonnen) → zwölf Tage später still beendet (QUEST.fail,
 //   q_teobalt_lapsed); alle drei Termine verpasst → still beendet. Rückkehr verpasst → zwei Tage später still fertig, das Andenken auf Nachfrage.
 // GELESEN: teobalt_e1_done, bf_log, met_*, tf_choice (scenesDone; Anrede Freddie), Zuneigung (DATA.startAff + aff_*), STORY.rota.
 // NEUE FLAGS/VARS: q_teobalt_ + d0, no, closed, t1, t2, t3, r1, r2, r3, t3_got, logmin, logday, log_seen, checked, clash, err (tell|swap|ran),
@@ -76411,6 +76419,7 @@ const HAS = (name) => (s) => ((s.items || {})[name] || 0) > 0;
 const E1 = (s) => { const f = s.flags || {}; return !!(f.teobalt_e1_done || f.bf_log); };
 // Zuneigung als Zahl (Startwert der Bibel + aff_<id>; dieselbe Rechnung wie BOND in 05-helpers.js, nur ohne Stufen)
 const AFFN = (s, id) => { const A = (typeof DATA !== "undefined" && DATA && DATA.startAff) || {}; return (A[id] != null ? A[id] : A["default"] != null ? A["default"] : 8) + (Number((s && s.vars || {})["aff_" + id]) || 0); };
+const MET_FR = (s) => !!(s.flags || {}).met_freddie;
 const FN = (s) => ((s.scenesDone || {}).tf_choice ? "Freddie" : "Miss Camara");          // Teobalts Anrede für Freddie (Profil)
 const COMMONS = ["commons_beach", "commons_room", "commons_kitchen", "commons_laundry", "commons_shore", "bonfire_pit"];
 const IN_COMMONS = (s) => COMMONS.indexOf(s.location) >= 0;
@@ -76428,7 +76437,7 @@ const okWD = (x) => WD(x) && !NO_TASK.has(x);
 const okAny = (x) => !NO_TASK.has(x);
 const after = (d, pred) => { let x = d + 1; while (x < d + 21 && !pred(x)) x++; return x; };
 const CALLS = [30, 44];                                          // Dienstage; Fähre am Mittwoch (Bibel: Second Chance Mi/Sa, 12:00)
-const START_DAY_OK = (s) => s.day >= 15 && s.day <= 30 && WD(s.day) && !NO_START.has(s.day);
+const START_DAY_OK = (s) => s.day >= 15 && s.day <= 25 && WD(s.day) && !NO_START.has(s.day);
 const EVE = (s) => s.minutes >= MIN(18) && s.minutes < MIN(20, 30);
 const START_OK = (s) => START_DAY_OK(s) && E1(s) && UP(ID)(s) && NF("q_teobalt_closed")(s) && (!V(s, "q_teobalt_no") || s.day >= V(s, "q_teobalt_no") + 3);
 const T = (s, k) => V(s, "q_teobalt_" + k) || 0;
@@ -76443,10 +76452,10 @@ const TRUST_FULL = (s) => R(s, 1) === 2 && R(s, 2) === 2 && R(s, 3) === 2 && F("
 Q.def(ID, {
   title: "The Thing That Can't Be Scheduled",
   start: "q_teobalt_start",
-  window: (s) => s.day >= 13 && s.day <= 30 && E1(s) && UP(ID)(s) && NF("q_teobalt_closed")(s),
+  window: (s) => s.day >= 13 && s.day <= 25 && E1(s) && UP(ID)(s) && NF("q_teobalt_closed")(s),
   cheat: (s) => {
     if (s.day < 15) s.day = 15;
-    while (!START_DAY_OK(s) && s.day < 30) s.day++;
+    while (!START_DAY_OK(s) && s.day < 25) s.day++;
     s.minutes = MIN(18, 30);
     s.flags = s.flags || {}; s.vars = s.vars || {};
     for (const id of ["teobalt", "odalys", "freddie", "octavia", "silas", "cati", "baylee", "maisie", "tobias", "hedda"]) s.flags["met_" + id] = true;
@@ -76461,10 +76470,11 @@ scene("q_teobalt_rota_look", {
     { fx: async (C, S) => RO.board(S) },
     RO.record(),
     { when: (s) => RO.found(s) === s.day && AT_STAGE(2)(s) && !V(s, "q_teobalt_err") && (s.day < T(s, "clash") || (s.day === T(s, "clash") && s.minutes < MIN(16, 30))), jump: "found" },
-    { when: (s) => RO.found(s) === s.day && AT_STAGE(2)(s), think: "Freddie in two places on Wednesday. Too late to do anything about it now." },
+    { when: (s) => RO.found(s) === s.day && AT_STAGE(2)(s), think: "…", text: (s) => (MET_FR(s) ? "Freddie" : "Camara") + " in two places on Wednesday. Too late to do anything about it now." },
     { end: true },
     { label: "found" },
-    { think: "Freddie can't be at the bay and at the Campus Store at the same time. She can barely be in one place at a time." },
+    { when: MET_FR, think: "Freddie can't be at the bay and at the Campus Store at the same time. She can barely be in one place at a time." },
+    { when: NOT(MET_FR), think: "Whoever Camara is, she can't be at the bay and at the Campus Store at the same time." },
     { choice: [
       OPT("Tell Teobalt. It's his rota.", [{ think: "He likes being told. Even things he doesn't like being told. Especially those, probably." }, SET("q_teobalt_err", "tell")]),
       OPT("Fix it quietly: put your own name on the crates.", [
@@ -76546,7 +76556,7 @@ scene("q_teobalt_t1", {
   steps: [
     N("Monia Hall at this hour is all echo. The chair store at the back is a cupboard with a door that sticks and twenty-six folding chairs inside, leaning on each other like tired people."),
     { when: (s) => s.minutes <= MIN(7, 55), jump: "ok" },
-    N((s) => `It's already ${Math.floor(s.minutes / 60) === 8 ? "after eight" : "nearly eight"}. Somebody has started without you: six chairs are out in a crooked row, and a first-year you don't know is unfolding a seventh and looking at the door.`),
+    N((s) => `It's already ${Math.floor(s.minutes / 60) === 8 ? "after eight" : "nearly eight"}. Somebody has started without you: six chairs are out in a crooked row, and the lecturer, in early, is unfolding a seventh himself and looking at the door.`),
     N("You do the other fourteen. The row is straight when you leave it. It's just not the row you were asked for."),
     SET("q_teobalt_r1", 1), RO.tick("t1", "half"),
     { time: 20 }, { end: true },
@@ -76666,7 +76676,7 @@ scene("q_teobalt_apology", {
     N("He folds the sheet and puts it away, and then, as if it had only just occurred to him and had in fact occurred to him an hour ago:"),
     TB(`"You found an error in my rota. Nobody finds errors in my rota." A breath. "They just don't turn up."`),
     { think: "He's already written the correction in. Teal, for me. Always teal. One of these days I'm going to ask him why." },
-    RO.drop("clash_b"), RO.put("clash_b2", { day: "WED", time: "16:30", where: "CAMPUS STORE", what: "CRATES IN", who: "NJORD", col: "violet" }),
+    RO.drop("clash_b"), RO.put("clash_b2", { day: "WED", time: "16:30", where: "CAMPUS STORE", what: "CRATES IN", who: "PARK", col: "violet" }),
     { flag: "q_teobalt_apol_done" }, LEARN("teobalt_x_q_error_found"), TELL(ID, "rowan_x_q_told_error"),
     AFF(ID, 3, "Told him about the error in his rota"),
     QUEST.stage(ID, 3), SET("q_teobalt_s3", (s) => s.day),
@@ -76677,7 +76687,7 @@ scene("q_teobalt_swap_crates", {
   background: "campus_store", endAt: "@stay",
   steps: [
     N("The Wednesday crates are stacked by the back door of the Campus Store: tins, bulbs, a sack of something that clinks. You carry them in and stack them where the chalk on the floor says to."),
-    N("Out of the window, down the slope, very small and very far away, Freddie is in the bay with an armful of lane rope, exactly where the other line said she would be."),
+    N("Out of the window, down the slope, very small and very far away, [[freddie|a girl with wet red hair]] is in the bay with an armful of lane rope, exactly where the other line said she would be."),
     { flag: "q_teobalt_swap_done" }, RO.tick("clash_c", "done"),
     { time: 30 }
   ]
@@ -76761,7 +76771,7 @@ scene("q_teobalt_folder", {
   steps: [
     { show: "teobalt" },
     N("Teobalt has a gray ring binder under his arm with colored tabs down the side. On the spine, in label tape: IN CASE."),
-    TB(`"Have you a minute? I need to show this to somebody, and it ought to be somebody teal."`),
+    TB(`"Do you have a minute? I need to show this to somebody, and it ought to be somebody teal."`),
     N("He opens it on the nearest flat surface. Keys. Responsibilities. Telephone numbers. The order of things. Everything he does, written so that somebody who isn't him could do it."),
     TB(`"In case I'm hit by a bus." He says it as if reading out a fire drill. "Statistically unlikely. I've done the figures."`),
     { label: "pages" },
@@ -76787,8 +76797,9 @@ scene("q_teobalt_folder", {
 // ═══════════════ Der Anruf ═══════════════
 scene("q_teobalt_fetch", {
   steps: [
-    { when: UP("freddie"), jump: "fr" },
-    N("Jun-ho finds you, which he has never done before. He's out of breath and apologizing for it."),
+    { when: (s) => UP("freddie")(s) && MET_FR(s), jump: "fr" },
+    { show: "junho" },
+    N("[[junho|Teobalt's roommate]] finds you, which he has never done before. He's out of breath and apologizing for it."),
     SAY("junho", `"Teobalt is in the council chamber. He's been on the telephone in the porter's office and then he went up there. He hasn't written anything in the room document since six. I think you should go."`),
     { jump: "go" },
     { label: "fr" },
@@ -76805,12 +76816,14 @@ scene("q_teobalt_call", {
     { show: "teobalt" },
     N("The chamber, every lamp on. Teobalt sits where he sat with Mama's plate, and in front of him is a sheet with fourteen names down the side, each with one line beside it, and most of the lines have been crossed out."),
     TB(`"Rowan." He doesn't get up. "My mother's had a relapse. My father can't manage the four younger ones on his own; he's tried for two days and he hasn't told me until tonight, which is— that's the part I'm angry about. The ferry goes tomorrow at twelve. I'll be back Friday."`),
+    { when: (s) => s.day === 44, say: "teobalt", text: "\"Friday's papers I'll sit on Monday. The Academy has agreed, in writing; I asked before I sat down.\" Of course he did." },
     TB(`"I'm distributing my week. Fourteen people, one thing each. Nobody has to do much." He looks at the sheet. "Mr. Whisper is on a camping weekend he's invented. Mr. Abernathy doesn't answer his door. Three of them are the same person, I've just noticed. I've never made a list that doesn't work."`),
     { show: "octavia" },
     N("Octavia Sterling is standing by the window with her coat on, as if she had been about to leave for some time."),
     OC(`"Send the essentials to council, Teobalt. We'll cover them." She means it kindly, in her way. "The rest will keep."`),
     N("Teobalt looks at her. You know what 'council' means when Octavia says it: it means a list with nobody's name on it."),
     TB(`"Thank you, Octavia. I'll consider it."`),
+    N("Octavia nods once, buttons her coat to the collar, and leaves the two of you to it."),
     { exit: "octavia" },
     { choice: [
       OPT("\"Give it to me. All of it.\"", []),
@@ -76842,12 +76855,26 @@ scene("q_teobalt_call", {
     { time: 30 }
   ]
 });
-// Verpasst: am nächsten Morgen am Steg (halb), nach zwölf liegt der Ordner bei Mama
+// Verpasst: am nächsten Morgen. Vor elf fängt Teobalt Rowan unterwegs ab (er geht früh zum Steg, wie überall hin); von elf bis zwölf
+// holt Freddie Rowan an den Steg; ab zwölf ist das Boot fort, und Mama hat den Ordner (halbes Vertrauen in allen drei Fassungen).
 scene("q_teobalt_dawn", {
   steps: [
-    { when: (s) => s.minutes >= MIN(11, 45), jump: "mama" },
+    { when: (s) => s.minutes >= MIN(12), jump: "mama" },
+    { when: (s) => s.minutes >= MIN(11), jump: "dock" },
+    { show: "teobalt" },
+    N("Teobalt comes up the path toward you with one bag over his shoulder and the gray binder under his arm. The ferry isn't until twelve. He is going down to the dock now anyway, because he goes everywhere early."),
+    TB(`"Rowan. Good. I came to your door last night; you weren't in." Very fast, very level. "My mother's had a relapse. I'll be back Friday. I made a plan for fourteen people last night and it fell over."`),
+    TB(`"Half of this is yours, if you'll have it. The other half I've given to Miss Brandt, Miss Njord and Jun-ho."`),
+    { choice: [ OPT("\"I'll have it.\"", []) ] },
+    TB(`"Wednesday and Thursday I'll ring at five. The post window." He takes half the pages out and gives you the binder. "The council is Thursday at half past three. Read the budget first."`),
+    { run: (s) => takeHalf(s), _h: ["q_teobalt_half_dawn"] }, { item: ITEM },
+    LEARN("teobalt_x_q_called_home"), AFF(ID, 2, "Took half his list"),
+    N("Then he goes down the hill toward the harbor at exactly walking pace, binder-less, and doesn't look back, which is how you know he wanted to."),
+    { exit: "teobalt" },
+    { talk: true, time: 5 }, { end: true },
+    { label: "dock" },
     { when: UP("freddie"), show: "freddie" },
-    { when: UP("freddie"), say: "freddie", text: "\"ROWAN.\" Freddie, at a run. \"He's going on the noon boat. His mother. He was looking for you last night. Come on.\"" },
+    { when: UP("freddie"), say: "freddie", text: "\"ROWAN.\" [[freddie|A red-haired girl]], at a run. \"He's going on the noon boat. His mother. He was looking for you last night. Come on.\"" },
     { when: NOT(UP("freddie")), text: "A note has been pushed under the door of Bungalow 7, in teal: Ferry dock before twelve, if you can. T. F." },
     { goto: "ferry_dock", travel: 10 },
     { show: "teobalt" },
@@ -76855,13 +76882,12 @@ scene("q_teobalt_dawn", {
     TB(`"My mother's had a relapse. I'll be back Friday." Very fast, very level. "I made a plan for fourteen people last night and it fell over. Half of this is yours, if you'll have it. The other half I've given to Miss Brandt, Miss Njord and Jun-ho."`),
     { choice: [ OPT("\"I'll have it.\"", []) ] },
     TB(`"Wednesday and Thursday I'll ring at five. The post window." He takes half the pages out and gives you the binder. "The council is Thursday at half past three. Read the budget first."`),
-    SET("q_teobalt_trust", "half"), RO.hand("half"), { item: ITEM }, { flag: "q_teobalt_called" }, { flag: "q_teobalt_late" },
-    SET("q_teobalt_d1", (s) => s.day), RO.setD1((s) => s.day),
+    { run: (s) => takeHalf(s), _h: ["q_teobalt_half_dock"] }, { item: ITEM },
     LEARN("teobalt_x_q_called_home"), AFF(ID, 2, "Took half his list"),
-    QUEST.stage(ID, 6),
-    N("The horn goes. He's up the gangplank without looking back, which is how you know he wanted to."),
+    { run: (s) => { if (s.minutes < MIN(12)) s.minutes = MIN(12); }, _h: ["q_teobalt_noon"] },
+    N("At twelve the horn goes. He's up the gangplank without looking back, which is how you know he wanted to."),
     { exit: "teobalt" },
-    { when: UP("freddie"), jump: "fred" },
+    { when: (s) => UP("freddie")(s) && !!(s.flags || {}).met_freddie, jump: "fred" },
     { time: 15 }, { end: true },
     { label: "fred" },
     N("Freddie stands at the end of the dock until the Second Chance is a smudge. She doesn't wave. When she turns round she isn't shouting, and there's nothing in capitals anywhere in her voice."),
@@ -76869,15 +76895,23 @@ scene("q_teobalt_dawn", {
     { flag: "q_teobalt_fred" }, LEARN("freddie_x_q_he_picked_you"),
     { time: 15 }, { end: true },
     { label: "mama" },
+    N("Somebody on the row shouts that Mama wants you in her kitchen. Now, she said, which from Mama is a whole speech."),
+    { goto: "commons_kitchen", travel: 10 },
     { show: "odalys" },
-    MA(`"Ay, there you are." Mama, with a gray binder held against her apron like a tray. "The clipboard boy went on the noon boat. His mother. He sat in my kitchen at seven this morning and did not eat and left you this." She puts it in your hands. "Half. The other half he gave to the girl with the megaphone and the tall one and his roommate. He said you would know what to do. I said you would know better than him. He did not argue, which is how I knew."`),
-    SET("q_teobalt_trust", "half"), RO.hand("half"), { item: ITEM }, { flag: "q_teobalt_called" }, { flag: "q_teobalt_late" },
-    SET("q_teobalt_d1", (s) => s.day), RO.setD1((s) => s.day),
+    MA(`"Ay, there you are." Mama, with a gray binder held against her apron like a tray. "The clipboard boy went on the noon boat. His mother. He sat in my kitchen at seven this morning and did not eat and left you this." She puts it in your hands. "Half. The other half he gave to the girl with the megaphone, and the thin one with the glasses who I am going to feed, and his roommate. He said you would know what to do. I said you would know better than him. He did not argue, which is how I knew."`),
+    { run: (s) => takeHalf(s), _h: ["q_teobalt_half_mama"] }, { item: ITEM },
     LEARN("teobalt_x_q_called_home"),
-    QUEST.stage(ID, 6),
     { talk: true, time: 3 }
   ]
 });
+// Halbes Vertrauen über den verpassten Abend: die Liste läuft ab heute (Mittwoch)
+function takeHalf(s) {
+  s.vars = s.vars || {}; s.flags = s.flags || {};
+  s.vars.q_teobalt_trust = "half"; RO.hand("half").run(s);
+  s.flags.q_teobalt_called = true; s.flags.q_teobalt_late = true;
+  s.vars.q_teobalt_d1 = s.day; RO.setD1(s.day).run(s);
+  QUEST.stage(ID, 6).run(s);
+}
 scene("q_teobalt_freddie", {
   steps: [
     { show: "freddie" },
@@ -77081,7 +77115,7 @@ scene("q_teobalt_pipe", {
       OPT("Fetch Baylee.", [{ scene: "q_teobalt_h_baylee" }], { when: (s) => RO.helpers(s).indexOf("baylee") < 0 && !(s.flags || {}).q_teobalt_h_baylee }),
       OPT("Fetch Tobias.", [{ scene: "q_teobalt_h_tobias" }], { when: (s) => RO.helpers(s).indexOf("tobias") < 0 && !(s.flags || {}).q_teobalt_h_tobias }),
       OPT("Fetch Maisie.", [{ scene: "q_teobalt_h_maisie" }], { when: (s) => RO.helpers(s).indexOf("maisie") < 0 && !(s.flags || {}).q_teobalt_h_maisie && !!(s.flags || {}).met_maisie }),
-      OPT("Leave a note at the workshop for Mr. Grieve.", [{ scene: "q_teobalt_h_silas" }], { when: (s) => RO.helpers(s).indexOf("silas") < 0 && !(s.flags || {}).q_teobalt_h_silas }),
+      OPT("Leave a note for Mr. Grieve.", [{ scene: "q_teobalt_h_silas" }], { when: (s) => RO.helpers(s).indexOf("silas") < 0 && !(s.flags || {}).q_teobalt_h_silas }),
       OPT("That'll have to do.", [], { goto: "plan" })
     ] },
     { jump: "help" },
@@ -77091,6 +77125,8 @@ scene("q_teobalt_pipe", {
     RO.pin(),
     { run: (s) => settlePlan(s), _h: ["q_teobalt_settle"] },
     N((s) => planText(s)),
+    { when: (s) => V(s, "q_teobalt_mop") === s.day, text: "Then you take Mama's mop and bucket to Bungalow 2 yourself and push the lake out of the door, one doorway's width at a time, until the floor is only a floor again." },
+    { when: (s) => V(s, "q_teobalt_mop") === s.day, time: 30 },
     { time: 15 }
   ]
 });
@@ -77098,7 +77134,7 @@ const HELP = (id, steps) => scene("q_teobalt_h_" + id, { steps: [{ flag: "q_teob
 HELP("baylee", [
   { when: (s) => !UP("baylee")(s) || AFFN(s, "baylee") < 20, jump: "no" },
   { show: "baylee" },
-  BA(`"A pipe?" Baylee's already pulling his boots on. "We had pipes go every winter at home. You find the joint, you wrap it, you swear at it. I can do two of those."`),
+  BA(`"A pipe." Baylee's already pulling his boots on. "Pipes went every winter at home. Wrap it. Swear at it." A beat. "I can do both."`),
   RO.help("baylee"), { time: 5 }, { end: true },
   { label: "no" },
   N("Baylee's bunk is empty and made. He's gone early somewhere; nobody knows where."), { time: 5 }
@@ -77124,7 +77160,8 @@ HELP("maisie", [
   N("Maisie's workbench is covered with a cloth and her door is shut. She's out."), { time: 5 }
 ]);
 HELP("silas", [
-  N("The workshop is locked; Silas is at the lighthouse before ten. You write it on the slate by the door, in capitals: PIPE, BUNGALOW 2, MAIN SHUT, PLEASE. And your name, and the time."),
+  N("Mr. Grieve is at the lighthouse until ten; the folder says so, and the lighthouse is too far to run to and still be any use here. You write it on a page torn from the back of the boiler book, in capitals: PIPE, BUNGALOW 2, MAIN SHUT, PLEASE. And your name, and the time."),
+  { when: UP("odalys"), say: "odalys", text: "Mama takes it without looking at it and puts it under the sugar tin. \"He comes for his bread at ten,\" she says, as if it were a law of nature." },
   RO.help("silas"), { time: 10 }
 ]);
 // Nach dem Anheften: Helfer und Freiwillige erledigen ihre Zeilen, LEAVE wandert hinten in den Ordner; Rowans Zeilen bleiben Klickstellen
@@ -77136,14 +77173,18 @@ function settlePlan(s) {
     if (st !== "open") continue;
     if (w === "LEAVE") RO.leave(t.id).run(s);
     else if (NAMEOF[w]) RO.done(t.id, w).run(s);
+    else if (w === "ROWAN" && !t.spot) { RO.done(t.id, "ROWAN").run(s); s.vars.q_teobalt_mop = s.day; }   // Wischen: gleich jetzt, ohne Klickstelle
   }
-  const fix = RO.who(s, "p_fix");
+  let fix = RO.who(s, "p_fix");
+  // Nichts angeheftet: wer zum Rohr geholt wurde und Rohre kann, macht es trotzdem
+  if (!RO.pinned(s) && !fix) { const h = RO.helpers(s).find(x => x !== "tobias"); if (h) { fix = h.toUpperCase(); RO.done("p_fix", fix).run(s); } }
   s.vars.q_teobalt_fix = fix || "LEAVE";
   if (fix === "LEAVE" || !fix) RO.note("Thu, B2: no water until somebody could fix the pipe. Hedda and Trixie washed at Mama's.").run(s);
 }
 function planText(s) {
   const fix = V(s, "q_teobalt_fix"), out = [];
   out.push(fix === "SILAS" ? "Mr. Grieve will be at Bungalow 2 at ten with a length of copper and no opinions." : fix === "BAYLEE" ? "Baylee is already up a chair in Bungalow 2 with a rag and a roll of tape, swearing at the joint in a farm accent." : fix === "MAISIE" ? "Maisie is up a chair in Bungalow 2 with her tool roll open, singing at the pipe." : "Nobody can fix the pipe today. Bungalow 2 stays dry and waterless; Hedda and Trixie will wash at Mama's.");
+  if (!RO.pinned(s)) { out.push("You close the folder without moving a single line. The list stays the way he wrote it, and where it says two things at once, you'll find out which one gives."); return out.join(" "); }
   const left = RO.TASKS.concat(RO.PIPE).filter(t => t.d === 2 && RO.state(s, t.id) === "left").length;
   out.push(left ? "The rest is pinned up on the folder's first page in pencil, with your name on most of it and one line, or more, that just says: left." : "The rest is pinned up on the folder's first page in pencil. Every line has a name on it.");
   return out.join(" ");
@@ -77153,8 +77194,9 @@ function planText(s) {
 scene("q_teobalt_j_d2_council", {
   background: "council_room", endAt: "council_room",
   steps: [
-    { show: "octavia" }, { show: "imara" },
-    N("The Thursday council: the horseshoe full, Octavia Sterling at the head of it, Imara Adeyemi with the ledger, Tavita reading out the slip list in a voice built for corridors, Pilar Estévez taking the minute, Noor at the clerk's end with a pencil exactly parallel to the table."),
+    { show: ["octavia", "imara", "tavita", "pilar"], for: 3 }, { show: "noor", for: 2, when: UP("noor") },
+    N("The Thursday council: the horseshoe full, [[octavia|the president]] at the head of it, [[imara|the treasurer]] with the ledger, [[tavita|the head proctor]] reading out the slip list in a voice built for corridors, [[pilar|a girl with a red ribbon]] taking the minute."),
+    { when: UP("noor"), text: "On the public bench, [[noor|a girl in a blue hijab]] sits with a pencil exactly parallel to her notebook, ready to correct the minute afterwards." },
     N("Teobalt's chair has a card on it in teal: FULLINGTON · DELEGATE. You sit on it."),
     OC(`"Mr. Fullington's proxy. Item four, the Commons repair budget. You have three minutes, Rowan."`),
     { when: (s) => !RO.figures(s), jump: "nofig" },
@@ -77182,7 +77224,7 @@ scene("q_teobalt_j_d2_council", {
     { label: "nofig" },
     ME(`"The Commons needs a boiler valve, roof felt, and the laundry machine. It's all in his folder."`),
     OC(`"Figures, Rowan?"`),
-    N("They're in the folder, in the budget section, which you have not read. You open it. Imara watches you turn pages."),
+    N("They're in the folder, in the budget section, which you have not read. You open it. [[imara|The treasurer]] watches you turn pages."),
     OC(`"Deferred to Monday. Noted." Not unkindly. It's simply what happens to things without numbers.`),
     SET("q_teobalt_funded", "none"),
     RO.note("Thu, council: I hadn't read the budget. Item four deferred to Monday. The valve didn't come."),
@@ -77193,8 +77235,8 @@ scene("q_teobalt_j_d2_council", {
         { flag: "q_teobalt_pipe_paid" }]),
       OPT("Leave the pipe for another day.", [])
     ] },
-    N("Pilar writes it all in the minute. At the end of the line, in her shorthand, something that might be FULLINGTON (PROXY)."),
-    { exit: "octavia" }, { exit: "imara" },
+    N("[[pilar|The girl with the red ribbon]] writes it all in the minute. At the end of the line, in her shorthand, something that might be FULLINGTON (PROXY)."),
+    { exit: ["octavia", "imara", "tavita", "pilar", "noor"] },
     DONE("d2_council"),
     { time: 60 }
   ]
@@ -77206,10 +77248,10 @@ scene("q_teobalt_ring1", {
   steps: [
     { when: UP("cati"), show: "cati" },
     { when: UP("cati"), say: "cati", text: "\"Wildcard! There you are. Telephone, at my window. Mountain on the line, very polite. Ha! Come on.\"" },
-    { when: NOT(UP("cati")), text: "A first-year finds you: there's a telephone call for you at the post window in the Campus Store, from a mountain." },
+    { when: NOT(UP("cati")), text: "The upperclassman on the Campus Store rota comes looking for you, aggrieved at the walk: there's a telephone call for you at the post window. From a mountain." },
     { goto: "campus_store", travel: 10 },
     { when: UP("cati"), text: "Cati hands you the receiver and goes and stands six feet away, very obviously not listening." },
-    TB(`"Rowan. It's me. I've three minutes on this card." A line full of wind and somebody small crying in the background. "The boiler this morning. What was the reading?"`),
+    TB(`"Rowan. It's me. I have three minutes on this card." A line full of wind and somebody small crying in the background. "The boiler this morning. What was the reading?"`),
     { choice: [
       OPT("Read him the number from the book.", [ME((s) => `"${V(s, "q_teobalt_read1") || RO.read(D1(s))} bar."`), TB(`"Thank you." You can hear him write it down on a mountain.`), SET("q_teobalt_ring1", "pass")], { when: (s) => RO.state(s, "d1_boiler") === "done" }),
       OPT("\"About one and a half.\"", [TB(`"About." A silence. "I'll take about, this once. It isn't about to the boiler."`), SET("q_teobalt_ring1", "soft")], { when: (s) => RO.state(s, "d1_boiler") === "done" }),
@@ -77225,7 +77267,7 @@ scene("q_teobalt_ring2", {
   steps: [
     { when: UP("cati"), show: "cati" },
     { when: UP("cati"), say: "cati", text: "\"Wildcard! Mountain for you, at my window.\"" },
-    { when: NOT(UP("cati")), text: "The first-year again: telephone, the post window, the mountain." },
+    { when: NOT(UP("cati")), text: "The store-rota upperclassman again, more aggrieved: telephone, the post window, the mountain." },
     { goto: "campus_store", travel: 10 },
     { when: UP("cati"), say: "cati", text: "Quieter, as she hands it over: \"He sounds tired. Tell him something good.\"" },
     TB(`"Rowan. The council."`),
@@ -77325,7 +77367,7 @@ function settleDay(s, d) {
     const w = RO.who(s, t.id) || (t.id.indexOf("p_") === 0 ? "ROWAN" : null);
     if (t.needs === "funded" && /none/.test(V(s, "q_teobalt_funded") || "none")) { RO.skip(t.id).run(s); continue; }
     if (t.needs === "valve" && /none/.test(V(s, "q_teobalt_funded") || "none")) { RO.skip(t.id).run(s); continue; }
-    if (t.needs === "valve" && !(s.flags || {}).q_teobalt_valve) { RO.leave(t.id).run(s); continue; }
+    if (t.needs === "valve" && !(s.flags || {}).q_teobalt_valve) { RO.skip(t.id, "no valve").run(s); continue; }   // Einbau ohne abgeholtes Ventil: kein „Nobody free“
     if (w === "ROWAN") RO.miss(t.id).run(s); else if (w === "LEAVE") RO.leave(t.id).run(s); else if (w) RO.done(t.id, w).run(s);
   }
 }
@@ -77349,6 +77391,7 @@ STORY.talkMood.push(
 // ═══════════════ Gesprächsoptionen ═══════════════
 STORY.talkExtra = STORY.talkExtra || [];
 const OPTS = {};
+const TELL_OPEN = (s) => AT_STAGE(2)(s) && V(s, "q_teobalt_err") === "tell" && NF("q_teobalt_told")(s) && (s.day < T(s, "clash") || (s.day === T(s, "clash") && s.minutes < MIN(16, 30)));
 const NEXT_T = (s) => { for (const k of [1, 2, 3]) { if (R(s, k) == null && T(s, "t" + k) >= s.day && RO.row(s, "t" + k) && RO.row(s, "t" + k).who === "ROWAN") return k; } return 0; };
 const T_TEXT = { 1: "ten to eight, twenty chairs into Monia Hall", 2: "before five, the Commons boiler, read and written in the book", 3: "the house minutes from my pigeonhole to the chamber by five" };
 OPTS.teobalt = [
@@ -77356,8 +77399,10 @@ OPTS.teobalt = [
     steps: [ME("\"About my times on the rota…\""), TB((s) => `"${CAP(WHEN(s, T(s, "t" + NEXT_T(s))))}: ${T_TEXT[NEXT_T(s)]}. It's on the board."`), { talk: true, time: 1 }] },
   { text: "\"You checked my boiler reading.\"", when: (s) => F("q_teobalt_log_seen")(s) && NF("q_teobalt_checked")(s) && AT_STAGE(1, 2, 3, 4)(s),
     steps: [ME("\"You checked my boiler reading. Twenty minutes after me.\""), { scene: "q_teobalt_checked" }] },
-  { text: "\"Your rota has Freddie in two places on Wednesday.\"", when: (s) => AT_STAGE(2)(s) && V(s, "q_teobalt_err") === "tell" && NF("q_teobalt_told")(s) && (s.day < T(s, "clash") || (s.day === T(s, "clash") && s.minutes < MIN(16, 30))),
+  { text: "\"Your rota has Freddie in two places on Wednesday.\"", when: (s) => MET_FR(s) && TELL_OPEN(s),
     steps: [ME("\"Your rota has Freddie in two places on Wednesday. Half past four.\""), { scene: "q_teobalt_tell" }] },
+  { text: "\"Your rota has Camara in two places on Wednesday.\"", when: (s) => !MET_FR(s) && TELL_OPEN(s),
+    steps: [ME("\"Your rota has somebody called Camara in two places on Wednesday. Half past four.\""), { scene: "q_teobalt_tell" }] },
   { text: "\"Why teal?\"", when: (s) => AT_STAGE(3)(s) && (!T(s, "call") || s.day < T(s, "call")),
     steps: [{ when: (s) => IN_RARE(s) && s.minutes >= MIN(18), scene: "q_teobalt_teal" },
       { when: (s) => !(IN_RARE(s) && s.minutes >= MIN(18)), say: "rowan", text: "\"Why teal? Why am I always teal?\"" },
@@ -77385,7 +77430,7 @@ W.events.push(
   { id: "ev_q_teobalt_ring1", scene: "q_teobalt_ring1", from: "17:00", to: "20:00", when: (s) => AT_STAGE(6)(s) && HALF(s) && s.day === D1(s) },
   { id: "ev_q_teobalt_ring2", scene: "q_teobalt_ring2", from: "17:00", to: "20:00", when: (s) => AT_STAGE(6)(s) && HALF(s) && s.day === D2(s) },
   { id: "ev_q_teobalt_pipe", scene: "q_teobalt_pipe", from: "07:30", to: "20:00", when: (s) => AT_STAGE(6)(s) && s.day === D2(s) && !RO.burstAt(s) },
-  { id: "ev_q_teobalt_return", scene: "q_teobalt_return", when: (s) => AT_STAGE(6)(s) && !!D1(s) && ((s.day === D3(s) && s.minutes >= MIN(20, 15)) || (s.day > D3(s) && s.day <= D3(s) + 2 && s.minutes >= MIN(7, 30) && s.minutes < MIN(22))) && UP(ID)(s) }
+  { id: "ev_q_teobalt_return", scene: "q_teobalt_return", when: (s) => AT_STAGE(6)(s) && !!D1(s) && ((s.day === D3(s) && s.minutes >= MIN(20, 15) && s.minutes < MIN(23)) || (s.day > D3(s) && s.day <= D3(s) + 2 && s.minutes >= MIN(7, 30) && s.minutes < MIN(22))) && UP(ID)(s) }
 );
 
 // ═══════════════ Kalender ═══════════════
@@ -77396,8 +77441,8 @@ W.events.push(
     title: "Teobalt's rota: read the Commons boiler before five", place: "commons_kitchen", known: AT_STAGE(1) },
   { day: (s) => AT_STAGE(1)(s) && R(s, 3) == null && RO.row(s, "t3") && RO.row(s, "t3").who === "ROWAN" ? T(s, "t3") : null, at: "16:30", short: "Rota: minutes",
     title: "Teobalt's rota: the house minutes to the council chamber by five", place: "council_room", known: AT_STAGE(1) },
-  { day: (s) => AT_STAGE(2)(s) && V(s, "q_teobalt_err") === "swap" ? T(s, "clash") : null, at: "16:30", short: "Crates (for Freddie)",
-    title: "The Wednesday crates at the Campus Store, in Freddie's place", place: "campus_store", known: AT_STAGE(2) },
+  { day: (s) => AT_STAGE(2)(s) && V(s, "q_teobalt_err") === "swap" ? T(s, "clash") : null, at: "16:30", short: "Rota: crates",
+    title: "The Wednesday crates at the Campus Store, with your name on in pencil", place: "campus_store", known: AT_STAGE(2) },
   { day: (s) => AT_STAGE(6)(s) ? D1(s) : null, at: "12:00", short: "Teobalt's ferry", title: "Teobalt goes home on the noon ferry", place: "ferry_dock", known: AT_STAGE(6) },
   { day: (s) => AT_STAGE(6)(s) && RO.mine(s, "d2_council") ? D2(s) : null, at: "15:30", short: "Council (for Teobalt)",
     title: "Thursday council: sit for Teobalt. Item four, the Commons repair budget", place: "council_room", known: AT_STAGE(6) },
@@ -77438,7 +77483,9 @@ STORY.earlyWake.unshift((s) => {
       return null;
     }
     if (st >= 3 && st <= 5 && !v.q_teobalt_callset) {
-      v.q_teobalt_callset = 1; v.q_teobalt_call = CALLS.find(c => c >= (v.q_teobalt_s3 || s.day) + 5) || 0;
+      v.q_teobalt_callset = 1; const s3 = v.q_teobalt_s3 || s.day;
+      // lieber mit Luft für teal und Ordner (fünf Tage); sonst der nächste Dienstag, der noch in einer späteren Woche liegt (Aufbau 3/4 entfallen dann)
+      v.q_teobalt_call = CALLS.find(c => c >= s3 + 5) || CALLS.find(c => c >= s3 + 2 && WK(c) > WK(s3)) || 0;
     }
     if (st >= 3 && st <= 5) {
       const call = v.q_teobalt_call;

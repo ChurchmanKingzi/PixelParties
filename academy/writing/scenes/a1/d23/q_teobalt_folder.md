@@ -30,8 +30,8 @@ Sachlich wie eine Feuerübung; das Umblättern am Ende ist der einzige Ausrutsch
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~326 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_teobalt_folder` — 71-q-teobalt.js:443 · ~326 Wörter
+**Code-Szenen** (1, zusammen ~327 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_teobalt_folder` — 71-q-teobalt.js:446 · ~327 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_teobalt_post_placement` in Freetime teobalt
