@@ -3297,6 +3297,15 @@ class GameEngine {
         const _n = (_bz && _bz.turn === this.gs.turn) ? _bz.n : 0;
         hookCtx._vorherBeschworen = _n;
         this.gs._beschworenDiesenZug = { turn: this.gs.turn, n: _n + 1 };
+        // ★ 15.12.2026 (First Contact: „which you have not summoned any copies of yet this game"): je Spieler und Basisname (ohne [B]/[W]) mitzählen, wie oft er diese Kreatur im Spiel schon beschworen
+        // hat. `hookCtx._vorherKopien` = Zahl VOR dieser Beschwörung (das On-Summon-Fenster reicht sie als `vorherKopien` durch). Dieselbe Stelle wie der Zugzähler, also jeder Weg (Hand, Effekt, Platzieren).
+        const _sumS = this.gs.players[hookCtx.enteringCard.controller ?? hookCtx.enteringCard.owner];
+        if (_sumS) {
+          const _map = _sumS._beschworenNamen || (_sumS._beschworenNamen = {});
+          const _k = baseCardName(hookCtx.enteringCard.name);
+          hookCtx._vorherKopien = _map[_k] || 0;
+          _map[_k] = (_map[_k] || 0) + 1;
+        }
       }
     }
 
@@ -4348,6 +4357,7 @@ class GameEngine {
             summonerIdx: _sumOwner, heroIdx: enteringCard.heroIdx,
             zoneSlot: enteringCard.zoneSlot, cardName: enteringCard.name,
             level: cd.level ?? 0, turn: this.gs.turn, vorher: _vorherBeschworen,
+            vorherKopien: hookCtx._vorherKopien || 0,   // 15.12.2026 (First Contact): wie viele Kopien dieser Kreatur der Beschwörer im Spiel schon beschworen hatte
             creature: enteringCard,   // 15.12.2026 (Epic Entrance): die beschworene Instanz — die Auflösung einer Hand-Reaktion bekommt nur die Kette
             originalLevel: _origLevel,
           };
@@ -4361,6 +4371,7 @@ class GameEngine {
             level: cd.level ?? 0,
             originalLevel: _origLevel,   // gedrucktes Level (Epic Entrance)
             vorher: _vorherBeschworen,   // Kreaturen, die in diesem Zug VOR dieser beschworen wurden (beide Spieler)
+            vorherKopien: hookCtx._vorherKopien || 0,   // Kopien dieser Kreatur, die der Beschwörer im Spiel VOR dieser beschworen hatte (First Contact)
             _initialCard: {
               cardName: enteringCard.name, owner: _sumOwner,
               cardType: cd.cardType || 'Creature',
