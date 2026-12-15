@@ -198,13 +198,22 @@
       }
     }
   }
+  /** Bayer-Muster (Zellgröße S) für den Bildschirmblitz, je Stufe 0..2 (42 % / 24 % / 10 % der Zellen), einmal je Szene angelegt. */
+  function flashMuster(s, stufe) {
+    s.flash = s.flash || [];
+    if (s.flash[stufe]) return s.flash[stufe];
+    const d = [0.42, 0.24, 0.1][stufe], c = document.createElement('canvas'); c.width = 4 * s.S; c.height = 4 * s.S;
+    const x = c.getContext('2d'); x.fillStyle = F.weiss;
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) if (bay(i, j) <= d) x.fillRect(i * s.S, j * s.S, s.S, s.S);
+    return (s.flash[stufe] = s.g.createPattern(c, 'repeat'));
+  }
   /** LUFT-Teil (nach der Figur gemalt): Bildschirmblitz, Sternenblitz am Aufschlagpunkt, Splitter. */
   function aufprallLuft(s, cx, fuss, halb, a) {
     if (a < 0) return;
     const gross = Math.max(14, halb);
-    if (a < 100) {                                                       // Bildschirmblitz: weißer Dither, 3 Bilder
-      const d = a < 34 ? 0.42 : a < 68 ? 0.24 : 0.1;
-      for (let y = 0; y < s.Hh / s.S; y++) for (let x = 0; x < s.W / s.S; x++) if (bay(x, y) <= d) zelle(s, x, y, F.weiss);
+    if (a < 100) {                                                       // Bildschirmblitz: weißer Dither, 3 Bilder (ein Musterfüllen statt 200 000 Zellen)
+      const d = a < 34 ? 0 : a < 68 ? 1 : 2, mu = flashMuster(s, d);
+      if (mu) { s.g.fillStyle = mu; s.g.fillRect(0, 0, s.W, s.Hh); }
     }
     // Sternenblitz: acht dicke Strahlen (2 Zellen), 220 ms
     if (a < 220) {
@@ -228,7 +237,7 @@
   }
   /** Brett-Wackeln beim Aufprall (nur Desktop, nicht bei reduzierter Bewegung): ganze Pixel, klingt in ~300 ms ab. */
   function wackeln(s, a) {
-    const b = s.brett; if (!b) return;
+    const b = s.brett; if (!b || !b.style) return;
     const tot = 420;
     if (a >= 0 && a < tot) {
       const j = Math.floor(a / TAKT), amp = 16 * Math.pow(1 - a / tot, 1.2);
@@ -305,7 +314,7 @@
     // ── Die Figur selbst: schwebt auf, kippt, fällt, schlägt auf ──
     zeichneFigur(s, t);
     if (!s.fig) { const cxz = rd(s.ziel.x / S), fz = rd((s.ziel.y + s.ziel.h * 0.38) / S); { const hz = Math.max(8, rd(s.ziel.w / S / 3)); aufprallBoden(s, cxz, fz, hz, t - T_LAND); aufprallLuft(s, cxz, fz, hz, t - T_LAND); } }
-    wackeln(s, t - T_LAND);
+    try { wackeln(s, t - T_LAND); } catch (e) { s.brett = null; }   // nur Optik: nie die Animation abbrechen
     // ── Heil-Kreuze: schweben auf, kippen (grün → weiß-blink → rot), schlagen ein ──
     for (let k = 0; k < KREUZE.length; k++) {
       const kr = KREUZE[k];
@@ -377,7 +386,8 @@
     try {
       const handy = root.matchMedia && root.matchMedia('(pointer: coarse)').matches, ruhig = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (handy || ruhig || root.__ppFx114KeinShake || !root.ppFxBrettStil) return null;
-      return root.ppFxBrettStil(document.querySelector('.board-center'));
+      const stil = root.ppFxBrettStil(document.querySelector('.board-center'));
+      return stil ? { style: stil } : null;   // wie app-fx-59: `ppFxBrettStil` liefert das Stil-Objekt SELBST (Kinder-`translate`), darum in `{ style }` hüllen
     } catch (e) { return null; }
   }
 

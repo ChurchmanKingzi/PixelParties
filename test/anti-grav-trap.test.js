@@ -145,3 +145,9 @@ test('Client: Handler und Animation (app-fx-114) sind verdrahtet', () => {
   assert.match(lies('public/index.html'), /app-fx-114\.js/);
   assert.match(lies('public/app-fx-114.jsx'), /ppFx114Start/);
 });
+
+test('Client: das Brett-Wackeln nutzt ppFxBrettStil als { style } (sonst wirft der Aufprall und die ganze Animation bricht ab)', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'public/app-fx-114.jsx'), 'utf8');
+  assert.match(src, /return stil \? \{ style: stil \} : null/, 'ppFxBrettStil liefert das Stil-Objekt selbst — in { style } hüllen wie app-fx-59');
+  assert.match(src, /try \{ wackeln\(s, t - T_LAND\); \} catch/, 'Wackeln ist nur Optik und darf die Animation nie abbrechen');
+});
