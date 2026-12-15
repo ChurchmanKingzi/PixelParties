@@ -7,7 +7,7 @@ block: Montagnachmittag / Campus Store, Catis Schalter
 strand: side
 duty: skippable
 thread: quest-tobias
-covers: [q_tobias_post, q_tobias_nell_tin]
+covers: [q_tobias_post, q_tobias_nell_tin, q_tobias_owed]
 status: neu
 ---
 
@@ -19,7 +19,8 @@ An Catis Schalter füllt Tobias die Postanweisung über fünfzig Bucks aus. Rowa
 ## Festgelegt
 - Ereignis `ev_q_tobias_post` 14:00–16:45 am Tag P (Ersatz P+1) auf der Karte am Haupttor.
 - Die drei Zeilen stehen immer fest: FOR THE TRIP. GO ON. — T. (falsche Vorschläge streicht Tobias).
-- Darlehen wird zurückgezahlt. `STORY.glasscase.fill` am Morgen danach; Nells Reaktion `q_tobias_nell_tin`.
+- Tobias hat mit den Hallenböden unter der Woche mehr als hundert (Schichten + 45); „Rest's spoken for“.
+- Darlehen wird zurückgezahlt (ohne Rowan an der Post: `q_tobias_owed`). `STORY.glasscase.fill` am Morgen danach, aber erst nach dem Nell-Abend (Tobias muss wissen, wem es schlechter geht; nie auf dem Pryor-Weg); Nells Reaktion `q_tobias_nell_tin`.
 
 ## Ton
 Tobias unbeholfen mit Worten, Cati liest alles.
@@ -30,15 +31,38 @@ Tobias unbeholfen mit Worten, Cati liest alles.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~698 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_post` — 71-q-tobias.js:758 · ~613 Wörter
-- `q_tobias_nell_tin` — 71-q-tobias.js:853 · ~85 Wörter
+**Code-Szenen** (3, zusammen ~730 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_tobias_post` — 71-q-tobias.js:811 · ~604 Wörter
+- `q_tobias_nell_tin` — 71-q-tobias.js:938 · ~85 Wörter
+- `q_tobias_owed` — 71-q-tobias.js:930 · ~41 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_tobias_post` → `q_tobias_post` 14:00–16:45
 - aufgerufen von `talkw_nell_day2` in Freetime nell
 - aufgerufen von `talkw_nell_day2@main_street` in Freetime nell
 - aufgerufen von `talkw_home_nell_day2` in Freetime home
+- aufgerufen von `talkw_tobias_post_placement` in Freetime tobias
+- aufgerufen von `talkw_tobias_evening1` in Freetime tobias
+- aufgerufen von `talkw_tobias_day2` in Freetime tobias
+- aufgerufen von `talkw_tobias_day2@quad` in Freetime tobias
+- aufgerufen von `talkw_tobias_day2@cafeteria` in Freetime tobias
+- aufgerufen von `talkw_tobias_day2@gym` in Freetime tobias
+- aufgerufen von `talkw_tobias_day2@boathouse` in Freetime tobias
+- aufgerufen von `talkw_tobias_day2@harbor` in Freetime tobias
+- aufgerufen von `talkw_tobias_day2@commons_beach` in Freetime tobias
+- aufgerufen von `talkw_tobias_classes` in Freetime tobias
+- aufgerufen von `talkw_tobias_club_fair` in Freetime tobias
+- aufgerufen von `talkw_tobias_bonfire` in Freetime tobias
+- aufgerufen von `talkw_tobias_town` in Freetime tobias
+- aufgerufen von `talkw_tobias_beach` in Freetime tobias
+- aufgerufen von `talkw_tobias_week2` in Freetime tobias
+- aufgerufen von `talkw_tobias_tod` in Freetime tobias
+- aufgerufen von `talkw_eve_tobias_post_placement` in Freetime eve
+- aufgerufen von `talkw_eve_tobias_evening1` in Freetime eve
+- aufgerufen von `talkw_eve_tobias_day2` in Freetime eve
+- aufgerufen von `talkw_eve_tobias_classes` in Freetime eve
+- aufgerufen von `talkw_eve_tobias_club_fair` in Freetime eve
+- … und 5 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `q_tobias_form` ← `q_tobias_form` (Tag 22–93, „Keeley XI – Ein Schlüssel in der Tasche“)
@@ -63,6 +87,7 @@ Tobias unbeholfen mit Worten, Cati liest alles.
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - set q_tobias_post (`q_tobias_post`)
 - set q_tobias_post_t (`q_tobias_post`)
+- +q_tobias_loan_back — wenn !!((s.vars || {}).q_tobias_loan) && !(s.flags || {}).q_tobias_loan_back (`q_tobias_post`)
 - set q_tobias_share (`q_tobias_post`)
 - Rowan erfährt tobias_x_q_post („He sent Keeley fifty Bucks for her school trip with three lines on the money order: FOR T…“) (`q_tobias_post`)
 - Affection tobias +3 (Helped him write to Keeley) (`q_tobias_post`)
@@ -70,9 +95,11 @@ Tobias unbeholfen mit Worten, Cati liest alles.
 - Notiz tobias: „Sent Keeley fifty Bucks for her school trip with three lines on the money order: FOR THE …“ (`q_tobias_post`)
 - +q_tobias_nell_tin (`q_tobias_nell_tin`)
 - Affection nell +1 (Shared a sweet) (`q_tobias_nell_tin`)
+- +q_tobias_loan_back — wenn !!((s.vars || {}).q_tobias_loan) && !(s.flags || {}).q_tobias_loan_back (`q_tobias_owed`)
 
 **Figuren (Anzahl Redezeilen):** tobias (20), cati (2), nell (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- `q_tobias_loan_back` → Logik in 71-q-tobias.js
 - `q_tobias_nell_tin` → Logik in 71-q-tobias.js
 <!-- GEN:END -->

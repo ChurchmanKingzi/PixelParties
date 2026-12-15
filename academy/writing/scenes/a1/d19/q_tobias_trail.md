@@ -18,10 +18,10 @@ Tobias geht mit Rowan (Begleiter) den Weg des Decks: Bonbonpapier von De Wit's i
 
 ## Festgelegt
 - Ereignis `ev_q_tobias_trail` 08:30–15:00 am Spurtag T auf der Hafenkarte; Flag `follow_tobias` bis zur Lösung.
-- Fundstellen: Kaimauer 08–18 Uhr, Außentreppe 08–19 Uhr (Klickstellen), Bram vormittags (Gesprächsoption nach dem Bonbonpapier).
+- Fundstellen erst, wenn Tobias mitgeht (`q_tobias_trail_on`): Kaimauer 08–18 Uhr, Außentreppe 08–19 Uhr (Klickstellen), Bram vormittags (Gesprächsoption nach dem Bonbonpapier; er nennt Sonntag und Uhrzeit des Kaufs, „Last Sunday“/„Sunday before last“ je nach Abstand).
 - Raten erst nach Bram oder Murmel; richtig: das Mädchen über der Netzloft (`q_tobias_deduced`, Nell am selben Abend).
 - Murmel als Gegenstand „Leo's Blue Marble“, geht an Leo zurück.
-- Verpasst: Tobias findet sie allein, Dämmerung am Tag danach (`q_tobias_found_alone`).
+- Verpasst: Tobias findet sie allein, Dämmerung am Tag danach, sonst in der nächsten freien Nacht (`q_tobias_found_alone`).
 
 ## Ton
 Ruhige Detektivarbeit, Tobias' Kodex: niemanden in die Enge treiben.
@@ -32,12 +32,12 @@ Ruhige Detektivarbeit, Tobias' Kodex: niemanden in die Enge treiben.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~1090 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_trail` — 71-q-tobias.js:470 · ~70 Wörter
-- `q_tobias_wall` — 71-q-tobias.js:481 · ~269 Wörter
-- `q_tobias_stair` — 71-q-tobias.js:493 · ~282 Wörter
-- `q_tobias_bram` — 71-q-tobias.js:505 · ~237 Wörter
-- `q_tobias_with` — 71-q-tobias.js:517 · ~232 Wörter
+**Code-Szenen** (5, zusammen ~1091 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_tobias_trail` — 71-q-tobias.js:503 · ~70 Wörter
+- `q_tobias_wall` — 71-q-tobias.js:514 · ~269 Wörter
+- `q_tobias_stair` — 71-q-tobias.js:526 · ~282 Wörter
+- `q_tobias_bram` — 71-q-tobias.js:538 · ~238 Wörter
+- `q_tobias_with` — 71-q-tobias.js:552 · ~232 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_tobias_trail` → `q_tobias_trail` 08:30–15:00

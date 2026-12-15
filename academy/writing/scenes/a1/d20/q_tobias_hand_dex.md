@@ -19,7 +19,7 @@ Rowan bringt die Abschrift zu jemandem, dessen Wort am Hafen zählt: Dex, Mika o
 ## Festgelegt
 - Gesprächsoption ab N+1, sieben Tage; `q_tobias_hand` = dex | mika | dot | self (verpasst).
 - Glaskasten leer (`STORY.glasscase.clear`), `enzo_x_q_returned`.
-- Pryor schreibt „NO JUVENILE NAMED“.
+- Pryor schreibt „NO JUVENILE NAMED“. Mika regelt es noch am selben Abend mit Enzo, Leo bekommt das Deck am Tag danach.
 
 ## Ton
 Erwachsene, die verstehen, ohne zu fragen.
@@ -30,10 +30,10 @@ Erwachsene, die verstehen, ohne zu fragen.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~376 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_hand_dex` — 71-q-tobias.js:659 · ~146 Wörter
-- `q_tobias_hand_mika` — 71-q-tobias.js:671 · ~112 Wörter
-- `q_tobias_hand_dot` — 71-q-tobias.js:683 · ~118 Wörter
+**Code-Szenen** (3, zusammen ~381 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_tobias_hand_dex` — 71-q-tobias.js:712 · ~146 Wörter
+- `q_tobias_hand_mika` — 71-q-tobias.js:724 · ~117 Wörter
+- `q_tobias_hand_dot` — 71-q-tobias.js:736 · ~118 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_dex_post_placement` in Freetime dex

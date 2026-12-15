@@ -17,7 +17,7 @@ status: neu
 Rowan und Tobias entladen mit Abel die Samstagsfähre (30 SC je Kopf) und stapeln danach für Ox Kisten auf den Räucherkarren (20 SC). Tobias schätzt jede Ladung auf ihren Wert und arbeitet härter als alle.
 
 ## Festgelegt
-- Ereignis `ev_q_tobias_ferry` 06:30–07:45 am Tag A auf der Karte am Haupttor; danach Fischmarkt (Ende 10:25).
+- Ereignis `ev_q_tobias_ferry` 06:30–07:45 am Tag A auf der Karte am Haupttor; danach Fischmarkt (Ende zwischen 10:25 und 11:10). Keine fest erzählte Uhrzeit („Saturday, early“, „Two hours later“).
 - Rowan bekommt 50 SC; Tobias zählt `q_tobias_sum` mit (in Worten).
 - Verpasst: Tobias macht beides allein (+50), erzählt es (`q_tobias_missed1`).
 
@@ -30,9 +30,9 @@ Arbeit, Fischgeruch, trockene Bemerkungen. Abel gemütlich in Inselmundart, Ox e
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~435 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_ferry` — 71-q-tobias.js:300 · ~405 Wörter
-- `q_tobias_missed1` — 71-q-tobias.js:820 · ~30 Wörter
+**Code-Szenen** (2, zusammen ~437 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_tobias_ferry` — 71-q-tobias.js:332 · ~407 Wörter
+- `q_tobias_missed1` — 71-q-tobias.js:874 · ~30 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_tobias_ferry` → `q_tobias_ferry` 06:30–07:45
@@ -63,7 +63,7 @@ Arbeit, Fischgeruch, trockene Bemerkungen. Abel gemütlich in Inselmundart, Ox e
 - … und 2 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- nichts
+- `q_tobias_missed1_told` ← `q_tobias_start` (Tag 10–60, „Keeley I – Ein Brief mit zwei Poststempeln“) [wenn STG(s) > 0]
 
 **Entscheidungen des Spielers:**
 - keine

@@ -19,6 +19,7 @@ Leo bekommt sein Deck in der Box mit der Murmel zurück und will sofort spielen,
 ## Festgelegt
 - Ab dem Tag nach der Übergabe: Gespräch mit Leo (talkMood) oder Ereignis am Hafen/Main Street, wo Leo steht; Tobias kommt dazu.
 - Duell `q_tobias_leo` ohne Einsatz, Deck `leo_trex` (mit Triceras) oder Leos eigenes.
+- Baylee sagt kein Wort (QUESTS.md „wortlos“), tippt nur auf den Nackenschild der Karte.
 - `baylee_x_q_gave_leo`. Verpasst (H+8): erledigt ohne Rowan.
 
 ## Ton
@@ -30,8 +31,8 @@ Kinderjubel, Baylee wortkarg und genau.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~380 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_leo_back` — 71-q-tobias.js:696 · ~380 Wörter
+**Code-Szenen** (1, zusammen ~406 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_tobias_leo_back` — 71-q-tobias.js:749 · ~406 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_tobias_leo` → `q_tobias_leo_back` 10:00–18:30
@@ -58,9 +59,9 @@ Kinderjubel, Baylee wortkarg und genau.
 - Affection luz +2 (Got his deck back)
 - Notiz leo: „Got his deck back, in the box with LEO on it, and his blue marble too.“
 - Notiz leo: „Baylee gave him a Gigantisaur Triceras without a word, so his King Trex can come out.“ — wenn !!(s.flags || {})[k]
-- Rowan erfährt baylee_x_q_gave_leo („He gave Leo a Gigantisaur Triceras without a word, so Leo's King Trex can come out; the c…“) — wenn !!(s.flags || {})[k]
+- Rowan erfährt baylee_x_q_gave_leo („He gave Leo a Gigantisaur Triceras without a word, so Leo's King Trex can come out.“) — wenn !!(s.flags || {})[k]
 
-**Figuren (Anzahl Redezeilen):** leo (6), luz (3), tobias (2), baylee (1)
+**Figuren (Anzahl Redezeilen):** leo (6), luz (3), tobias (2), baylee (0)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

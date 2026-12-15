@@ -14,12 +14,12 @@ status: neu
 # Keeley I – Ein Brief mit zwei Poststempeln
 
 ## Kurzfassung
-Cati bringt Tobias einen weitergeleiteten Brief. Keeley schreibt von allem und fragt um nichts; zwischen den Zeilen eine Klassenfahrt nach Harlow für 45 Pfund, „not bothered anyway“. Tobias denkt an Ashtons Manschettenknöpfe. Rowan sagt „It has to be clean.“, bietet Geld an (abgelehnt, als Darlehen zehn) oder schweigt; dann liegen die Knöpfe am nächsten Tag wieder auf Ashtons Kissen. Tobias nennt den Namen seiner Schwester und plant ehrliche Schichten.
+Cati bringt Tobias einen weitergeleiteten Brief. Keeley schreibt von allem und fragt um nichts; zwischen den Zeilen eine Klassenfahrt nach Harlow für 45 Bucks, „not bothered anyway“. Tobias denkt an Ashtons Manschettenknöpfe. Rowan sagt „It has to be clean.“, bietet Geld an (abgelehnt, als Darlehen zehn) oder schweigt; dann liegen die Knöpfe am nächsten Tag wieder auf Ashtons Kissen. Tobias nennt den Namen seiner Schwester und plant ehrliche Schichten.
 
 ## Festgelegt
 - Start (70-quests.js): Zuneigung 50, `tobias_e2_done`, Werktag ab Tag 10, 14:00–16:45 auf der Karte am Haupttor, nicht an Sperrtagen (18, 19, 20, 23, 26, 27, 29, 33, 40, 47–49, 52, 54, 60, 61, 66).
-- Termine aus dem Starttag d0: Schicht 1 Samstag A, Schicht 2 Sonntag A+1, Stand Mittwoch SW (Ersatz Freitag SF), Post Montag P (Ersatz Dienstag).
-- Ziel 100 SC = 50 Bucks am Schalter (Catis Kurs 2:1); 40 hat er diesen Monat schon geschickt. Darlehen 10 SC (`q_tobias_loan`), zurück bei der Post.
+- Termine aus dem Starttag d0: Schicht 1 Samstag A, Schicht 2 Sonntag A+1, Stand Mittwoch SW (Ersatz Freitag SF), Post Montag P (Ersatz Dienstag). Tobias nennt Tage ab sieben Tagen Abstand als „Wednesday week“. Schweigen-Weg: Läge die Fähre schon am Tag nach dem Start (Freitag), rückt der Plan eine Woche (`REPLAN_SILENT`); die Manschettenknöpfe kommen in jeder Stufe, solange Rowan sie nicht gehört hat.
+- Ziel 100 SC = 50 Bucks am Schalter (Catis Kurs 2:1); 40 hat er diesen Monat schon geschickt, die Post nimmt höchstens hundert Bucks im Monat (plot.CANON.money). Darlehen 10 SC (`q_tobias_loan`), zurück bei der Post oder, wenn sie ohne Rowan lief, beim nächsten Ansprechen (`q_tobias_owed`, `q_tobias_loan_back`).
 - Keeleys Name (`tobias_x_q_keeley`), Klassenfahrt nach Harlow im Mai; Schweigen-Weg: `tobias_x_q_cufflinks` („I never. Couldn't. Her name's on everything I nick, ain't it.“). Nie das Wort „Liste“.
 
 ## Ton
@@ -31,9 +31,9 @@ Tobias liest zweimal und sagt wenig. Cati laut und warm, dann weg. Keine Rührun
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~874 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_start` — 71-q-tobias.js:232 · ~662 Wörter
-- `q_tobias_cufflinks` — 71-q-tobias.js:284 · ~212 Wörter
+**Code-Szenen** (2, zusammen ~903 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_tobias_start` — 71-q-tobias.js:257 · ~671 Wörter
+- `q_tobias_cufflinks` — 71-q-tobias.js:309 · ~232 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_tobias_start` → `q_tobias_start` 14:00–16:45
@@ -78,7 +78,7 @@ Tobias liest zweimal und sagt wenig. Cati laut und warm, dann weg. Keine Rührun
   - „"Seven, Saturday. I'll be there."“ → Affection tobias +1 (Said he'd come)
   - „"You'll have it before Monday."“
   - „Nod.“
-- `q_tobias_cufflinks` Auswahl
+- `q_tobias_cufflinks` Auswahl [wenn nicht STG(s) > 0]
   - „"Seven, Saturday. I'll be there."“ → Affection tobias +1 (Said he'd come)
   - „"You'll have it before Monday."“
   - „Nod.“
@@ -92,10 +92,12 @@ Tobias liest zweimal und sagt wenig. Cati laut und warm, dann weg. Keine Rührun
 - Affection tobias +2 (Heard about the cufflinks) (`q_tobias_cufflinks`)
 - Notiz tobias: „His sister is called Keeley. He went up for Ashton's cufflinks for her school trip and pu…“ (`q_tobias_cufflinks`)
 - +q_tobias_cuff (`q_tobias_cufflinks`)
-- +q_tobias_plan_told (`q_tobias_cufflinks`)
+- +q_tobias_plan_told — wenn nicht STG(s) > 0 (`q_tobias_cufflinks`)
+- +q_tobias_missed1_told — wenn STG(s) > 0 (`q_tobias_cufflinks`)
 
-**Figuren (Anzahl Redezeilen):** tobias (20), cati (1)
+**Figuren (Anzahl Redezeilen):** tobias (21), cati (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_tobias_cuff` → Logik in 71-q-tobias.js
+- `q_tobias_missed1_told` → `q_tobias_ferry` (Tag 12–66, „Keeley II – Fähre und Fischmarkt“)
 <!-- GEN:END -->

@@ -112872,7 +112872,7 @@
   "enzo_x_buys_from_nell": {
    "who": "enzo",
    "cat": "history",
-   "text": "Enzo buys shiny cards from Nell, pays her more than his usual rate, and does not ask where they come from.",
+   "text": "Enzo buys shiny cards from Nell and does not ask where they come from; he says he pays her more than his usual rate.",
    "deep": true,
    "how": "",
    "sources": [
@@ -115315,7 +115315,7 @@
   "baylee_x_q_gave_leo": {
    "who": "baylee",
    "cat": "event",
-   "text": "He gave Leo a Gigantisaur Triceras without a word, so Leo's King Trex can come out; the card gets the frill wrong.",
+   "text": "He gave Leo a Gigantisaur Triceras without a word, so Leo's King Trex can come out.",
    "deep": false,
    "how": "",
    "sources": [],

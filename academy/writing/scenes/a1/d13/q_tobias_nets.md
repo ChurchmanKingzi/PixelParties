@@ -17,7 +17,8 @@ status: neu
 Netze für die Kalloway-Schwestern. Auf der Kaimauer sitzen Leo und Luz Ruiz mit einer leeren Box, auf der LEO steht: Das Deck lag gestern um halb zehn auf der Mauer, während sie Brams Brot zu den Booten liefen, mitsamt der blauen Glücksmurmel. Tobias hört zu und steht auf.
 
 ## Festgelegt
-- Ereignis `ev_q_tobias_nets` 07:45–09:30 am Tag A+1 auf der Hafenkarte. 25 SC.
+- Ereignis `ev_q_tobias_nets` 07:45–09:30 am Tag A+1 auf der Hafenkarte. 25 SC. Ada korrigiert die Jahreszahl ihrer Schwester (`ada_habit`).
+- Kennt Rowan die Zwillinge schon, stellt Luz sich nicht noch einmal vor.
 - Leos Monster liegen ab hier in Enzos Glaskasten (`STORY.glasscase.stock`).
 - Leos Vater fegt den Hafen (Kanon `leo_x_father_dropout`, nur gezeigt).
 - Verpasst: Tobias erzählt es (`q_tobias_leo_told`).
@@ -31,9 +32,9 @@ Die Zwillinge laut und traurig, Luz beendet Leos Sätze. Tobias still.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~685 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_nets` — 71-q-tobias.js:353 · ~597 Wörter
-- `q_tobias_leo_told` — 71-q-tobias.js:382 · ~88 Wörter
+**Code-Szenen** (2, zusammen ~708 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_tobias_nets` — 71-q-tobias.js:386 · ~620 Wörter
+- `q_tobias_leo_told` — 71-q-tobias.js:415 · ~88 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_tobias_nets` → `q_tobias_nets` 07:45–09:30
@@ -90,7 +91,7 @@ Die Zwillinge laut und traurig, Luz beendet Leos Sätze. Tobias still.
 - +q_tobias_leo_told (`q_tobias_leo_told`)
 - glasscase stock (`q_tobias_leo_told`)
 
-**Figuren (Anzahl Redezeilen):** tobias (8), leo (4), luz (4), ada (2)
+**Figuren (Anzahl Redezeilen):** tobias (8), luz (5), leo (4), ada (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_tobias_leo_seen` → Logik in 71-q-tobias.js

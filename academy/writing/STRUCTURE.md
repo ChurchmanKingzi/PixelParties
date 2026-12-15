@@ -817,7 +817,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Werktagnachmittag / Haupttor vor dem Campus Store**
 
-- 14:00 [Keeley I – Ein Brief mit zwei Poststempeln](scenes/a1/d10/q_tobias_start.md) `side` `skippable` — Cati bringt Tobias einen weitergeleiteten Brief. Keeley schreibt von allem und fragt um nichts; zwischen den Zeilen eine Klassenfahrt nach Harlow für 45 Pfund, „not bothered anyway“. Tobias denkt an Ashtons Manschettenknöpfe. Rowan sagt „It has to be clean.“, bietet Geld an (abgelehnt, als Darlehen zehn) oder schweigt; dann liegen die Knöpfe am nächsten Tag wieder auf Ashtons Kissen. Tobias nennt den Namen seiner Schwester und plant ehrliche Schichten.
+- 14:00 [Keeley I – Ein Brief mit zwei Poststempeln](scenes/a1/d10/q_tobias_start.md) `side` `skippable` — Cati bringt Tobias einen weitergeleiteten Brief. Keeley schreibt von allem und fragt um nichts; zwischen den Zeilen eine Klassenfahrt nach Harlow für 45 Bucks, „not bothered anyway“. Tobias denkt an Ashtons Manschettenknöpfe. Rowan sagt „It has to be clean.“, bietet Geld an (abgelehnt, als Darlehen zehn) oder schweigt; dann liegen die Knöpfe am nächsten Tag wieder auf Ashtons Kissen. Tobias nennt den Namen seiner Schwester und plant ehrliche Schichten.
 ### Tag 10
 
 - 15:00 [Eds erste Blowhole-Expedition](scenes/a1/d10/ed_exped1.md) `side` `mandatory` — An den Tide Pools wagt Ed seine erste Expedition zum Blowhole. Rowan hält seinen Gürtel, zählt die Wellen, lässt ihn gehen (Ed schürft sich das Knie, Viktor zieht ihn raus) oder hält ihn ab.
@@ -1226,7 +1226,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Dämmerung / Fishermen's Row, Dach der Netzloft**
 
-- 19:00 [Keeley VI – Das Mädchen auf dem Dach](scenes/a1/d19/q_tobias_nell.md) `side` `skippable` — Nell sitzt auf dem Dach der Netzloft und zählt Münzen in eine Dose mit Fährfahrplan. Sie hat das Deck „gefunden“ und Enzo für drei Münzen gebracht, ohne hinzusehen, wem es gehört. Rowan bringt sie zu Constable Pryor (Tobias geht, die Quest endet ohne Form), lässt sie laufen und nimmt Enzo, oder holt sie dazu.
+- 19:00 [Keeley VI – Das Mädchen auf dem Dach](scenes/a1/d19/q_tobias_nell.md) `side` `skippable` — Nell sitzt auf dem Dach der Netzloft und zählt Münzen in eine Dose mit Fährfahrplan. Sie hat das Deck „gefunden“ und Enzo für drei Münzen gebracht, ohne hinzusehen, wem es gehört. Rowan bringt sie zur Polizistin (Constable Pryor) (Tobias geht, die Quest endet ohne Form), lässt sie laufen und nimmt Enzo, oder holt sie dazu.
 **Nacht / alter Zollhof (Night Market)**
 
 - 22:15 [Keeley VII – Ein Dieb lässt dich dir selbst](scenes/a1/d19/q_tobias_yard.md) `side` `skippable` — Nachts im Schuppen am Zollhof: Kassette finden, Tobias öffnet das Schloss, Rowan schreibt Seiten des Ankaufsbuchs ab, bevor der Hofwächter um halb zwölf vorbeigeht und um zehn vor zwölf die Kette kommt. Nichts wird genommen. Tobias streicht jedes „N.“.

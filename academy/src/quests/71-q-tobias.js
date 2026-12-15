@@ -10,40 +10,48 @@
 //   tobias_dislike_4, kein e2, die Quest beginnt nie. Danach: einmal den Boxsack halten im Gym (q_tobias_spar, Gesprächsoption).
 // ABLAUF (Stufen über STORY.quest.stage; Termine aus dem Starttag d0, Sperrtage NO_DAY):
 //   Start  q_tobias_start: Werktagnachmittag (14:00–16:45, Cati am Schalter) auf der Karte am Haupttor. Cati bringt Tobias einen
-//          weitergeleiteten Brief. Keeley schreibt von allem und fragt um nichts; zwischen den Zeilen eine Klassenfahrt für 45 Pfund,
+//          weitergeleiteten Brief. Keeley schreibt von allem und fragt um nichts; zwischen den Zeilen eine Klassenfahrt für 45 Bucks,
 //          „not bothered anyway“. Erster Gedanke: Ashtons Manschettenknöpfe auf der Terrassenmauer (nie das Wort „Liste“). Drei Wege:
-//          „It has to be clean.“ (clean) · Geld anbieten (money; abgelehnt, als Darlehen nimmt er zehn) · nichts sagen (silent: er geht;
-//          am nächsten Tag q_tobias_cufflinks, die Knöpfe liegen wieder auf Ashtons Kissen). In jedem Weg nennt er „Keeley“ (Friend).
+//          „It has to be clean.“ (clean) · Geld anbieten (money; abgelehnt, als Darlehen nimmt er zehn, zurück an der Post oder beim
+//          nächsten Ansprechen, q_tobias_loan_back) · nichts sagen (silent: er geht; am nächsten Tag q_tobias_cufflinks, die Knöpfe liegen
+//          wieder auf Ashtons Kissen; liegt die Fähre schon dann, rückt der Plan eine Woche, REPLAN_SILENT). In jedem Weg nennt er „Keeley“.
 //          Ziel: 100 SC bis zur Montagspost (50 Bucks am Schalter, Catis Kurs 2:1; 40 hat er diesen Monat schon geschickt).
 //   0→1    Schicht 1, Samstag A 07:00 am Academy-Fähranleger: Fähre entladen mit Abel, dann Kisten für Ox am Fischmarkt (50 SC).
 //   1→2    Schicht 2, Sonntag A+1 08:00 am Hafen: Netze für die Kalloway-Schwestern (25 SC). Leo auf der Kaimauer mit der leeren
 //          Box „LEO“, Luz beendet seine Sätze; Tobias hört zu und steht auf. Verpasst: Tobias erzählt es (q_tobias_leo_told).
 //   2→3    Der Stand: Mittwoch SW (oder Freitag SF) 19:00–22:00, Enzos Stand am Hafen. Leos Monster im Glaskasten, das L. Rowan kann
 //          Enzo ablenken (Tobias liest den Zettel am Klemmbrett: „N. – 3“, Hinweis note). Verpasst: q_tobias_stand_told.
-//   3→4    Die Spur, Spurtag T (nächster freier Sa/So): Tobias geht mit (Begleiter, follow_tobias). Fundstellen: die Kaimauer (Bonbon-
+//   3→4    Die Spur, Spurtag T (nächster freier Sa/So; nie ein Night-Market-Samstag oder eine Story-Nacht, nightOk, weil Nell-Abend und
+//          Zollhof-Nacht am selben Tag liegen): Tobias geht mit (Begleiter, follow_tobias; Fundstellen und Bram erst dann). Fundstellen: die Kaimauer (Bonbon-
 //          papier von De Wit's, 08–18), Bram in der Bäckerei (nur vormittags, bis 11:45: „Half past nine. The Fairweather girl.“),
 //          die Außentreppe der Netzloft (Leos blaue Murmel, 08–19). Raten, wer: falsch kostet eine halbe Stunde, richtig = das
-//          Mädchen über der Netzloft. Verpasst: Tobias findet sie allein, Dämmerung am Tag danach (N = T+1).
+//          Mädchen über der Netzloft. Verpasst: Tobias findet sie allein, Dämmerung am Tag danach (N = T+1, sonst nächste freie Nacht).
 //   4→5    Nell (Tag N, 19:00–21:30, Fishermen's Row): auf dem Dach der Netzloft mit der Dose. Wahl: zu Constable Pryor (pryor:
 //          Tobias geht, Ende ohne Form, Zuneigung −6, QUEST.finish) · laufen lassen, Enzo nehmen (enzo) · Nell macht mit (nell).
+//          Verpasst: ein zweiter Abend gleich danach (q_tobias_nell_late), sonst erledigt Tobias alles allein (Verfall).
 //   5→6    Der Beweis, Nacht N 22:15–23:15 am Zollhof: Pixel-Oberfläche STORY.lockup (71-q-tobias-lockup.js). Nichts genommen, nur
-//          abgeschrieben; Tobias streicht jedes „N.“. Verpasst: er geht allein (proof_alone). Danach Schlaf.
+//          abgeschrieben; Tobias streicht jedes „N.“. Verpasst: er geht allein (proof_alone); nichts Brauchbares: er geht die Nacht darauf
+//          noch einmal allein (proof_again). In beiden Fällen gibt er Rowan die Abschrift beim nächsten Ansprechen (q_tobias_pages_told,
+//          Flag q_tobias_pages); erst damit gibt es die Übergabe-Optionen. Danach Schlaf.
 //   6→7    Übergabe ab N+1 (sieben Tage): Gesprächsoption bei Dex, Mika oder Dot. Enzo gibt Leos Deck und alles „Gefundene“ zurück
 //          (STORY.glasscase.clear). Verpasst: Tobias gibt es Dex selbst (hand = "self").
 //   7      Leo zurück (Tag ≥ H, wo Leo steht): Box mit dem Filzstift-LEO, er will sofort spielen; ohne kleinen Gigantisaur kein King
 //          Trex. Kennt Rowan Baylees Deck: Baylee holen, er gibt Leo wortlos einen (Deck leo_trex). Optional ein Spiel ohne Einsatz.
 //   Post   Montag P (Ersatz: Dienstag) 14:00–16:45 am Campus Store: die Postanweisung, drei Zeilen („For the trip. Go on. — T.“),
-//          danach „Rest's spoken for“; am Morgen darauf liegt in Nells Dose mehr Geld (STORY.glasscase.fill). Verpasst: allein.
+//          danach „Rest's spoken for“; am Morgen darauf (frühestens nach dem Nell-Abend, nie auf dem Pryor-Weg) liegt in Nells Dose mehr
+//          Geld (STORY.glasscase.fill). Verpasst: allein (Darlehen dann über q_tobias_owed).
 //   Form   Sind Post und Leo erledigt (oder allein erledigt): q_tobias_form auf dem Campus. Der Schlüssel zu Enzos Kassette in
 //          Rowans Tasche („Key to Enzo's Cash Box“), QUEST.finish (Skill „Light Fingers“).
 // VERFALL (STORY.earlyWake, nie eine Weckzeit): jeder verpasste Termin hat einen Ersatz (s. o.); verpasst Rowan auch die Dämmerung
-//   bei Nell, erledigt Tobias alles allein: still QUEST.fail mit q_tobias_lapsed. Kein Termin liegt auf NO_DAY.
-// GELESEN: tobias_e2_done, met_*, Zuneigung (DATA.startAff + aff_*), KNOWS (tobias_6, baylee_deck, baylee_4, nell_*), STORY.glasscase,
+//   bei Nell auch am zweiten Abend, erledigt Tobias alles allein: still QUEST.fail mit q_tobias_lapsed (q_tobias_lapsed_talk gibt Darlehen
+//   und Murmel zurück). Kein Termin liegt auf NO_DAY; Nell-Abend und Zollhof-Nacht nie auf einem Markt-Samstag oder in BUSYNIGHT.
+// GELESEN: tobias_e2_done, met_*, Zuneigung (DATA.startAff + aff_*), KNOWS (tobias_6, baylee_deck, baylee_4, nell_*, enzo_x_buys_from_nell),
+//   t8_enzo_returned (94-town-d.js: Enzo versprach, von Nell nur noch Muscheln zu kaufen; Nell und Rowan sagen es), STORY.glasscase,
 //   STORY.lockup, STORY.talkHelp.place.
 // NEUE FLAGS/VARS: tobias_e2_done, q_tobias_ + e2 (quiet|helped|grass), e2_seen, spar, d0, A, P, SW, SF, T, N, H, way (clean|money|
 //   silent), loan, sum, cuff, r1, r2, leo_seen, leo_told, stand, stand_told, note, c_wall, c_bram, c_stair, wrong, deduced,
-//   found_alone, route (pryor|enzo|nell), yard, proof_alone, hand (dex|mika|dot|self), leo_back, baylee, leo_duel, post, share,
-//   tin_seen, nell_tin, form, lapsed, lapsed_told, cold.
+//   found_alone, nell_late, route (pryor|enzo|nell), yard, proof_alone, proof_again, pages, hand (dex|mika|dot|self), leo_back, baylee,
+//   leo_duel, post, share, loan_back, tin_seen, nell_tin, form, lapsed, lapsed_told, cold.
 // NEUE FAKTEN: data/knowledge/k89-q-tobias.json. NEUER GEGENSTAND: „Key to Enzo's Cash Box“ (sprites-items.js). DECK: leo_trex.
 // NEU AUF DER KARTE: Enzos Glaskasten mit Kassette, Nells Dose auf dem Dach der Netzloft (71-q-tobias-case.js).
 // ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -84,7 +92,8 @@ const UP = (id) => (s) => !(s.flags || {})[id + "_hollowed"] && NOT_HOST(id)(s);
 const DAYS_ = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const DOW = (d) => ((d - 1) % 7 + 7) % 7;                       // 0 = Montag (Tag 1)
 const DAYNAME = (d) => DAYS_[DOW(d)];
-const WHEN = (s, d) => d === s.day ? "today" : d === s.day + 1 ? "tomorrow" : DAYNAME(d);
+// „Wednesday“ bis sechs Tage voraus, „Wednesday week“ ab sieben (Gegenlesen 15.12.2026: Termine liegen nach Sperrtagen bis zu zwei Wochen weg)
+const WHEN = (s, d) => d === s.day ? "today" : d === s.day + 1 ? "tomorrow" : d - s.day >= 7 ? DAYNAME(d) + " week" : DAYNAME(d);
 const CAP = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const MAP = () => { try { return typeof CMAP !== "undefined" && CMAP && CMAP.A ? CMAP.A.id : null; } catch (e) { return null; } };
 const BASEMAP = () => String(MAP() || "").replace(/__\d+$/, "");
@@ -100,6 +109,8 @@ const ON_CAMPUS = (s) => { const m = MAP(); if (!m) return IN_COMMONS(s);
   try { while (CMAP.D.maps[id] && CMAP.D.maps[id].inside && CMAP.D.maps[id].out && n++ < 4) id = CMAP.D.maps[id].out[0]; } catch (e) {}
   return C.indexOf(String(id).replace(/__\d+$/, "")) >= 0; };
 const KEY = "Key to Enzo's Cash Box";
+const HAS_MARBLE = (s) => ((s.items || {})["Leo's Blue Marble"] || 0) > 0;
+const OWED = (s) => !!((s.vars || {}).q_tobias_loan) && !(s.flags || {}).q_tobias_loan_back;
 
 // ═══════════════ Tage ═══════════════
 // Keine Termine an: 19/20 (Cup), 23 (Sturm), 26/27 (die Nacht an der Tür), 29 (Versammlung), 33 (Tryouts), 40 (Brants Fall),
@@ -107,8 +118,15 @@ const KEY = "Key to Enzo's Cash Box";
 const NO_DAY = new Set([19, 20, 23, 26, 27, 29, 33, 40, 47, 48, 49, 52, 54, 60, 61, 66]);
 const NO_START = new Set([18].concat(Array.from(NO_DAY)));
 const okDay = (d) => !NO_DAY.has(d);
+// Nächte, die Nell (Dämmerung) und der Zollhof (22:15–23:55) nicht bekommen dürfen (Gegenlesen 15.12.2026): Night-Market-Samstage (Enzo
+// steht bis 23:30 am Stand, Nell auf dem Markt; 94-town-0.js MARKET) und Nächte mit fester Szene der Hauptgeschichte (Viktors Ruinen 15/17,
+// Geisterwache Tag 22, Tür von Zimmer 9 Tag 25; vgl. BUSYNIGHT in 71-q-freddie.js).
+const MKT_DAYS = [6, 20, 34, 48, 62, 76, 90, 104, 111, 125, 139, 153, 167, 181, 195, 209];
+const BUSYNIGHT = new Set([15, 17, 22, 25]);
+const nightOk = (d) => okDay(d) && MKT_DAYS.indexOf(d) < 0 && !BUSYNIGHT.has(d);
 const nextDow = (from, dw) => { let d = from; while (d < from + 35 && (DOW(d) !== dw || !okDay(d))) d++; return d; };
-const nextWeekend = (from) => { let d = from; while (d < from + 21 && (DOW(d) < 5 || !okDay(d))) d++; return d; };
+// Spurtag: Samstag oder Sonntag, an dem auch der Abend (Nell) und die Nacht (Zollhof) frei sind
+const nextWeekend = (from) => { let d = from; while (d < from + 21 && (DOW(d) < 5 || !nightOk(d))) d++; return d; };
 const D = (s, k) => V(s, "q_tobias_" + k) || 0;
 const E2 = (s) => !!(s.flags || {}).tobias_e2_done;
 const START_DAY_OK = (s) => s.day >= 10 && DOW(s.day) <= 4 && !NO_START.has(s.day);
@@ -121,15 +139,20 @@ const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "ei
   "sixteen", "seventeen", "eighteen", "nineteen"], TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
 const WORD = (n) => { n = Math.max(0, Math.round(n)); if (n >= 100) return n === 100 ? "a hundred" : "a hundred and " + WORD(n - 100);
   return n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? "-" + ONES[n % 10] : ""); };
-const GOAL = 100;
+const GOAL = 100, FLOORS = 45;   // Hallenböden unter der Woche: Tobias' Anteil über die Schichten hinaus
 // „Monday“/„Monday week“ vom Starttag aus
 const POSTWORD = (s) => { const p = D(s, "P"), d = s.day; return p - d <= 7 ? "Monday" : p - d <= 14 ? "Monday week" : "the Monday after"; };
 const ASHTON = (s) => !!(s.flags || {}).met_ashton;
 
-// Pläne beim Start festlegen
+// Pläne beim Start festlegen (base: erster Tag, an dem die Fähre frühestens sein darf, minus eins)
+const PLAN_FROM = (s, base) => { const v = s.vars;
+  v.q_tobias_A = nextDow(base + 1, 5); v.q_tobias_P = nextDow(v.q_tobias_A + 8, 0);
+  v.q_tobias_SW = nextDow(v.q_tobias_A + 3, 2); v.q_tobias_SF = okDay(v.q_tobias_SW + 2) ? v.q_tobias_SW + 2 : v.q_tobias_SW; };
 const PLAN = { run: (s) => { s.vars = s.vars || {}; const v = s.vars, d0 = s.day;
-  v.q_tobias_d0 = d0; v.q_tobias_A = nextDow(d0 + 1, 5); v.q_tobias_P = nextDow(v.q_tobias_A + 8, 0);
-  v.q_tobias_SW = nextDow(v.q_tobias_A + 3, 2); v.q_tobias_SF = okDay(v.q_tobias_SW + 2) ? v.q_tobias_SW + 2 : v.q_tobias_SW; v.q_tobias_sum = v.q_tobias_sum || 0; } };
+  v.q_tobias_d0 = d0; PLAN_FROM(s, d0); v.q_tobias_sum = v.q_tobias_sum || 0; } };
+// Weg „nichts sagen“: Rowan hört erst am Tag danach (Manschettenknöpfe) von den Schichten. Läge die Fähre schon dann (Start am Freitag),
+// rückt alles eine Woche, damit die Fähre nicht am Morgen der Erzählung liegt (Gegenlesen 15.12.2026).
+const REPLAN_SILENT = { run: (s) => { s.vars = s.vars || {}; if (D(s, "A") <= s.day + 1) PLAN_FROM(s, s.day + 1); } };
 const SETT = { run: (s) => { s.vars = s.vars || {}; if (!s.vars.q_tobias_T) s.vars.q_tobias_T = nextWeekend(Math.max(s.day + 1, D(s, "SW") + 1)); } };
 const EARN = (n) => ({ run: (s) => { s.vars = s.vars || {}; s.vars.q_tobias_sum = (s.vars.q_tobias_sum || 0) + n; } });
 
@@ -153,9 +176,11 @@ Q.def(ID, {
 // (Gewöhnliche Klicks auf Tobias treffen Figuren mit eigener id wie "talk_tobias@…"; nur der Begleiter heißt "tobias".)
 const WITH_ON = (s) => !!(s && s.flags && s.flags.follow_tobias && !s.flags.d2_walk && s.flags.q_tobias_trail_on) && RUN(s);
 if (typeof DATA !== "undefined" && DATA && DATA.followers) {
-  const before = DATA.followers.tobias || "d2walk_tobias";
+  let before = DATA.followers.tobias || "d2walk_tobias";
+  // Setter: spätere Zuweisungen (andere Dateien) ändern den gewöhnlichen Eintrag, statt still zu verpuffen oder im strict mode zu werfen
   Object.defineProperty(DATA.followers, "tobias", { enumerable: true, configurable: true,
-    get: () => { try { return (typeof S !== "undefined" && WITH_ON(S)) ? "q_tobias_with" : before; } catch (e) { return before; } } });
+    get: () => { try { return (typeof S !== "undefined" && WITH_ON(S)) ? "q_tobias_with" : before; } catch (e) { return before; } },
+    set: (v) => { if (v) before = v; } });
 }
 
 // ═══════════════ Vorher: „The whole rule“ (Bibel tobias_e2) ═══════════════
@@ -179,7 +204,7 @@ scene("q_tobias_e2", {
       ], { hint: "Keep his secret" }),
       OPT("\"Next time, take me.\"", [
         TO(`"Next time's now." From his jacket he takes a card in a clean sleeve and holds it out. "Bunk by the door. Pillow. Don't read the name, then it ain't your business."`),
-        N("Bungalow 5's back window is open a hand's width. It's easier than it should be. Four breathers in the dark, one of them talking about horses. The bunk by the door. You put the card on the pillow, face down, and come out the way you went in."),
+        N("Bungalow 5's back window is open a hand's width. It's easier than it should be. Slow breathing in the dark, and somebody talking about horses in his sleep. The bunk by the door. You put the card on the pillow, face down, and come out the way you went in."),
         TO(`"Never made the floor creak once." Something close to approval. "Somebody taught you something, Vance."`),
         TO(`"Pillows are a good place for things." Level. "People look at their pillow, yeah? Never at who put it there."`),
         SET("q_tobias_e2", "helped"), AFF(ID, 3, "Lent a hand, once")
@@ -202,7 +227,7 @@ scene("q_tobias_e2", {
     ] },
     { flag: "tobias_e2_done" }, LEARN("tobias_6"),
     NOTE(ID, "Somebody puts the cards Brant takes back on their owners' pillows at night. Tobias never says yes to it."),
-    TO(`"Gym's open Saturdays. Eleven." He's already going. "Bring your hands. Bag needs holding, yeah?"`, { when: (s) => V(s, "q_tobias_e2") !== "grass" }),
+    TO(`"Gym. Eleven, most days." He's already going. "Bring your hands. Bag needs holding, yeah?"`, { when: (s) => V(s, "q_tobias_e2") !== "grass" }),
     { exit: "tobias" },
     { talk: true, time: 5 }
   ]
@@ -218,10 +243,10 @@ scene("q_tobias_spar", {
 });
 
 // ═══════════════ Start: Keeleys Brief (Haupttor, Werktagnachmittag) ═══════════════
-const LETTER = "*…and Year 11 are going to the castle at Harlow for three days in May, with a coach and a museum and a night in a hostel, but it's forty-five pounds and the form has to be back by the end of the month, so I'm not going. I'm not bothered anyway. Castles are just old walls.*";
+const LETTER = "*…and Year 11 are going to the castle at Harlow for three days in May, with a coach and a museum and a night in a hostel, but it's forty-five Bucks and the form has to be back by the end of the month, so I'm not going. I'm not bothered anyway. Castles are just old walls.*";
 const PLAN_LINES = [
   TO((s) => `"Saturday, ferry wants hands at seven. Abel pays thirty a head, cash, no mither. After, Ox wants crates shifting at the fish market. Sunday morning, the Kalloways' nets."`),
-  TO((s) => `"Fifty quid's a hundred of your coins at Cati's window. Post goes ${POSTWORD(s)}." He counts it on his fingers, which he doesn't need to. "Forty I sent her already this month. Fifty's all the post'll take off me on top. So fifty it is, yeah?"`),
+  TO((s) => `"Fifty quid's a hundred of your coins at Cati's window. Post goes ${POSTWORD(s)}." He counts it on his fingers, which he doesn't need to. "Forty I sent her already this month. Post won't take more than a hundred a month off nobody. Trip and a bit over, so fifty it is, yeah?"`),
   { choice: [
     OPT("\"Seven, Saturday. I'll be there.\"", [TO(`"Wear something you don't mind smelling of fish." A pause. "Cheers, Vance."`), AFF(ID, 1, "Said he'd come")]),
     OPT("\"You'll have it before Monday.\"", [TO(`"I'll have it Saturday, if Abel's in a good mood. Abel's always in a good mood. Ain't natural."`)]),
@@ -258,7 +283,7 @@ scene("q_tobias_start", {
         { choice: [
           OPT("\"A loan, then. Ten. You pay me back.\"", [
             N("He looks at the coins in your hand for a long time, as if they might be a trick. Then he takes them, counts them, and puts them in an inside pocket that zips."),
-            TO(`"Ten. Paid back Monday week, yeah?" That's all. No speech, no thanks. It's somehow better.`),
+            TO((s) => `"Ten. Paid back ${POSTWORD(s)}, at the post, yeah?" That's all. No speech, no thanks. It's somehow better.`),
             { coins: -10 }, SET("q_tobias_loan", 10), EARN(10), AFF(ID, 1, "A loan without a speech")
           ], { when: COINS(10), hint: "No speech" }),
           OPT("\"Fair enough.\"", [TO(`"It is fair." He stands up. "There's graft about. There's always graft, if you ain't fussy."`)])
@@ -268,7 +293,7 @@ scene("q_tobias_start", {
       OPT("Say nothing.", [
         N("You don't say anything. He doesn't seem to expect you to. He puts the letter inside his jacket, gets up, and walks off up the avenue toward the Terraces with his hands in his pockets."),
         { exit: "tobias" },
-        SET("q_tobias_way", "silent"),
+        SET("q_tobias_way", "silent"), REPLAN_SILENT,
         { talk: true, time: 5 }, { end: true }
       ], { hint: "Stay out of it" })
     ] },
@@ -291,7 +316,14 @@ scene("q_tobias_cufflinks", {
     LEARN("tobias_x_q_keeley", "tobias_x_q_cufflinks", "tobias_8", "tobias_x_sister_sixteen"), AFF(ID, 2, "Heard about the cufflinks"),
     NOTE(ID, "His sister is called Keeley. He went up for Ashton's cufflinks for her school trip and put them back: her name is on everything he takes."),
     { flag: "q_tobias_cuff" },
+    // Später (die Fähre ist schon vorbei, weil Rowan ihn tagelang nicht traf): nur, was als Nächstes ansteht
+    { when: (s) => STG(s) > 0, jump: "cuff_later" },
     ...PLAN_LINES,
+    { jump: "cuff_done" },
+    { label: "cuff_later" },
+    TO(`"Did the ferry on my own, and Ox's crates. Fifty. Ain't the point."`), { flag: "q_tobias_missed1_told" },
+    TO((s) => REMIND(s), { when: (s) => STG(s) === 1 && !!REMIND(s) }),
+    { label: "cuff_done" },
     { talk: true, time: 6 }
   ]
 });
@@ -302,7 +334,7 @@ scene("q_tobias_ferry", {
   steps: [
     SET("q_tobias_r1", "with"), QUEST.stage(ID, 1),
     { show: ["tobias", "abel"] },
-    N("Seven o'clock, and the ferry is already tied up and breathing diesel. Tobias is on the dock before you, sleeves rolled, looking at the stack on the foredeck the way a man looks at a bill."),
+    N("Saturday, early, and the ferry is already tied up and breathing diesel. Tobias is on the dock before you, sleeves rolled, looking at the stack on the foredeck the way a man looks at a bill."),
     AB(`"Morning, the both of you. Wind from the southwest, and two more hands than I had at six." He counts you, which takes no time. "Crates to the shed, sacks to Cati's cart, and anything that says FRAGILE goes past me first."`),
     { when: NOT(MET_("abel")), ...MET("abel", "Captain Abel Stroud") },
     N("It's honest work and there's a lot of it: flour, tins, a crate of lemons, a chair somebody ordered from the mainland and nobody has collected, a coil of new rope that weighs exactly as much as you do."),
@@ -313,7 +345,7 @@ scene("q_tobias_ferry", {
     TO(`"Thirty." He puts it in the inside pocket that zips. "Seventy to go, yeah?"`, { when: (s) => !D(s, "loan") }),
     TO(`"Forty with yours. Sixty to go, yeah?"`, { when: (s) => !!D(s, "loan") }),
     { time: 135 },
-    N("By half past nine you're walking down the harbor road behind him, and at the fish market Ox is waiting in the doorway in his rubber apron with a face like he's already been told something untrue."),
+    N("Two hours later, your arms aching, you walk down the harbor road behind him, and at the fish market Ox is waiting in the doorway in his rubber apron with a face like he's already been told something untrue."),
     { goto: "fish_market", travel: 15 },
     { show: ["tobias", "tomasz"] },
     OX(`"Two of you! I asked for one. One is plenty. Two is a crowd and a crowd is a market and I am the only market here." He points at a wall of empty crates. "Those to the smokehouse cart. Stacked. Not thrown. Last boy threw."`),
@@ -337,13 +369,14 @@ const LEO_STORY = [
     OPT("Go and sit by them.", [N("You sit on the wall, one stone along. Nobody tells you to go away, which with nine-year-olds is a kind of invitation.")]),
     OPT("\"Everything all right?\"", [N("The boy shakes his head without looking up. The girl looks at you hard, as if deciding whether you count.")])
   ] },
-  LU(`"I'm Luz. He's Leo. It says on the box." She says it as if you're slow. "Ruiz. We're twins. I'm older."`),
+  LU(`"I'm Luz. He's Leo. It says on the box." She says it as if you're slow. "Ruiz. We're twins. I'm older."`, { when: (s) => !MET_("leo")(s) && !MET_("luz")(s) }),
+  LU(`"Oh. It's you." Flat, for a nine-year-old. "Don't look at the box. Everybody looks at the box."`, { when: (s) => MET_("leo")(s) || MET_("luz")(s) }),
   MET("leo", "Leo Ruiz"), MET("luz", "Luz Ruiz"),
   LE(`"My deck's gone. The whole thing. The biggest monster in the whole—"`),
   LU(`"—the biggest monster in the whole game. Gigantisaur King Trex. He's got two. He can't even play it yet."`),
   LE(`"We were running Bram's bread to the boats. Half past nine. I put the box on the wall so I wouldn't drop it in the—"`),
   LU(`"—in the water. And when we came back it was just the box. Shut. Empty. Like a magic trick."`),
-  LU(`"Yesterday was Night Market day. Everybody was busy carrying lanterns, and nobody saw anything."`, { when: (s) => DOW(s.day - 1) === 5 && [6, 20, 34, 48, 62, 76, 90, 104, 111, 125].indexOf(s.day - 1) >= 0 }),
+  LU(`"Yesterday was Night Market day. Everybody was busy carrying lanterns, and nobody saw anything."`, { when: (s) => MKT_DAYS.indexOf(s.day - 1) >= 0 }),
   LE(`"My marble was in it too. The blue one. It's lucky." A pause. "It wasn't very lucky."`),
   N("Tobias has stopped coiling. He doesn't say anything. He listens the whole way through with a net over his arm, the way he listens to everything, as if it might be the only time it gets said."),
   N("Then he puts the net down on the stones, very neatly, and stands up."),
@@ -355,11 +388,11 @@ scene("q_tobias_nets", {
   steps: [
     SET("q_tobias_r2", "with"), QUEST.stage(ID, 2),
     { show: ["tobias", "ada"] },
-    N("Sunday, eight o'clock, the harbor still gray and smelling of last night's tide. The Kalloway sisters' nets come off two boats in sodden heaps, and every heap has to go up the steps and along the quay to the green before nine, when the sisters sit down to mend."),
-    AD(`"Two strong backs. Good. Our father had three, and that was in nineteen fifty-two." Her sister mutters something. "Fifty-three. Fifty-three, then. Lift from the knees."`),
+    N("Sunday morning, the harbor still gray and smelling of last night's tide. The Kalloway sisters' nets come off two boats in sodden heaps, and every heap has to go up the steps and along the quay to the green before the sisters sit down to mend."),
+    AD(`"Two strong backs. Good. Our father had three, and that was in nineteen fifty-three." Her sister, from the boat, says fifty-two. "Fifty-THREE. The year of the big ice. Lift from the knees."`),
     N("A wet net is the heaviest thing in the world that isn't a piano. Tobias takes the end with the floats on it, because the floats catch on everything, and doesn't mention it."),
     ...LEO_STORY,
-    TO(`"Eight o'clock and the box is shut, yeah? Whoever it was, they never wanted the box." Quiet, to you, not to them. "Wanted what was in it."`),
+    TO(`"Box was shut when they got back, yeah? Whoever it was, they never wanted the box." Quiet, to you, not to them. "Wanted what was in it."`),
     { choice: [
       OPT("\"Who'd take a nine-year-old's deck?\"", [TO(`"Somebody who knows a bloke who'll buy it." He looks along the quay, toward where the market stalls stand on a Saturday. "There's only one on this island buys off a kid and never asks."`)]),
       OPT("\"We'll find it.\"", [
@@ -372,7 +405,7 @@ scene("q_tobias_nets", {
     AD(`"Twenty-five each, and you can tell Abel the Kalloways pay better." She counts it out of a purse with a clasp. "We don't. But tell him."`),
     { coins: 25 }, EARN(25),
     TO((s) => `"${CAP(WORD(SUM(s)))}. ${GOAL - SUM(s) > 0 ? CAP(WORD(GOAL - SUM(s))) + " to go. Gym floors in the week'll do the rest, yeah?" : "That's the lot, yeah?"}" He says it like it's the least interesting thing that happened this morning.`),
-    TO((s) => `"Bloke with the sunglasses sets up on the quay ${DAYNAME(D(s, "SW"))} night. Seven o'clock. We'll have a look in his glass, yeah?"`),
+    TO((s) => `"Bloke with the sunglasses sets up on the quay of an evening. ${CAP(WHEN(s, D(s, "SW")))}, seven o'clock. We'll have a look in his glass, yeah?"`),
     AFF(ID, 1, "Hauled nets with him"), AFF("leo", 2, "Sat with him on the wall"), AFF("luz", 1, "Listened"),
     { exit: ["leo", "luz", "ada"] },
     { time: 110 }
@@ -403,7 +436,7 @@ scene("q_tobias_stand", {
     N("Back row, middle, on their own: Gigantisaur King Trex, thirty. Cardinal Beast Qinglong, twenty-five. Great Vanguard Demon, twenty. On the corner of one sleeve, small, in felt pen: L."),
     EN(`"Ah, a man of taste! The monsters." He spreads his hands over the glass like a priest. "Fresh this week. They go quick, these. Night Market's only every second Saturday, so in between I sell to collectors on the mainland, by catalog. One goes on Thursday, maybe two."`),
     TO(`"Enzo Bassi." Under his breath, while Enzo turns to a customer. "Buys cheap, sells dear, never asks. Dodgy as they come."`, { when: NOT(MET_("enzo")) }),
-    { when: NOT(MET_("enzo")), run: (s) => { s.names = s.names || {}; if (!s.names.enzo) s.names.enzo = "Enzo Bassi"; s.flags.met_enzo = true; } },
+    { when: NOT(MET_("enzo")), ...MET("enzo", "Enzo Bassi") },
     N("There's a clipboard on the table by his elbow, face down, with a pencil on a string."),
     { choice: [
       OPT("Keep him talking. \"What's the story with the counterfeit sleeves?\"", [
@@ -505,7 +538,7 @@ scene("q_tobias_stair", {
 scene("q_tobias_bram", {
   steps: [
     ME("\"Who's been buying lemon drops with coins? A kid, this last week.\""),
-    BR(`"Last Sunday. First thing." He says it before he's thought about it, the way he says everything. "A whole bag. In coins, which she never has."`),
+    BR((s) => `"${SUNDAYAGO(s)}. Ten past seven." He gives the time before anybody asked for it, the way he always does. "A whole bag. In coins, which she never has."`),
     BR(`"The Fairweather girl. From over the net loft." He wipes his hands. "Coins and a bag. I remember because she said thank you. Usually she says nothing and takes two."`),
     { when: F("follow_tobias"), ...TO(`"There it is." Quiet. Not pleased.`) },
     { flag: "q_tobias_c_bram" }, LEARN("nell_4"),
@@ -513,6 +546,8 @@ scene("q_tobias_bram", {
     { talk: true, time: 2 }
   ]
 });
+// Bram: der Sonntag nach dem Diebstahl (Tag A+1), von heute aus gesehen
+const SUNDAYAGO = (s) => { const n = s.day - (D(s, "A") + 1); return n <= 7 ? "Last Sunday" : n <= 14 ? "Sunday before last" : "A Sunday, a while back"; };
 // Begleiter Tobias (Klick auf ihn, solange er mitgeht)
 scene("q_tobias_with", {
   steps: [
@@ -535,7 +570,8 @@ scene("q_tobias_nell", {
     QUEST.stage(ID, 5),
     { show: "tobias" },
     N("Dusk on Fishermen's Row. The smokehouse breathes, the nets on the green have gone gray, and somebody's radio is playing an accordion through an open window."),
-    { when: (s) => F("q_tobias_found_alone")(s) && NF("q_tobias_found_told")(s), ...TO(`"Vance. Walked it on my own. Kid lives up top, twelve. Brung the deck to the bloke." Quiet. "She comes home at dusk, yeah? We wait."`) },
+    { when: (s) => F("q_tobias_found_alone")(s) && NF("q_tobias_found_told")(s) && NF("q_tobias_nell_late")(s), ...TO(`"Vance. Walked it on my own. Kid lives up top, twelve. Brung the deck to the bloke." Quiet. "She comes home at dusk, yeah? We wait."`) },
+    { when: F("q_tobias_nell_late"), ...TO(`"Waited here last night. She come up, and you never." No blame in it. "Second go, Vance. There ain't a third."`) },
     N("You wait with Tobias at the foot of the outside stair. You hear her before you see her: bare feet on the rungs, quick and sure. Then a thin shape in a fisherman's jacket three sizes too big goes up over the gutter and onto the net-loft roof like it's a staircase."),
     { show: "nell" },
     N("She sits against the chimney with a tin on her knees and counts coins into it, one by one, moving her lips. There is a ferry timetable glued to the lid."),
@@ -547,10 +583,13 @@ scene("q_tobias_nell", {
     NE(`"I DID find it." Hot, all at once. "It was on the wall. Nobody's. Things on walls are nobody's, everybody knows that. And the man gave me three, and—"`),
     N("She stops. She looks at the tin on her knees, and then at the dark where the harbor is, and then at nothing."),
     NE(`"…It was the little Ruiz boy's?" Smaller. "I didn't look. You don't look. If you look, it's somebody's."`),
+    // Stadt-Geschichte 94-town-d.js: Rowan hat Enzo dazu gebracht, Nells Karten bei der Polizei abzugeben und nur noch Muscheln zu kaufen
+    NE(`"And he SAID. He said only shells now, shells and sea glass. Then I had a whole deck, and he said a deck's different. A deck's like a shell you find."`, { when: F("t8_enzo_returned") }),
+    { when: F("t8_enzo_returned"), think: "Shells are honest, he told me. He kept his word for exactly as long as it cost him nothing." },
     N("Tobias has gone very still. Not the stillness before he hits something. The other kind."),
     LEARN("nell_x_q_three_coins", "nell_x_q_roof", "nell_2"),
     { choice: [
-      OPT("\"We should take this to Constable Pryor.\"", [
+      OPT("\"We should take this to the constable.\"", [
         TO(`"I never snitched on a kid in my life." Not angry. Just tired, and very far away. "You do what you want, Vance. I ain't stopping you."`),
         N("He walks off down the row with his hands in his pockets, and doesn't look back, and the accordion goes on playing."),
         { exit: "tobias" },
@@ -587,11 +626,15 @@ scene("q_tobias_pryor", {
     N("Nell comes down off the roof only because you wait at the bottom of the stair for twenty minutes and don't go away. She walks beside you up into town with her hands in her jacket and her face shut like a door."),
     { goto: "main_street", travel: 15 },
     { show: ["nell", "dot"] },
-    N("Constable Pryor is doing her evening round on Main Street, wheeling her bicycle at a very slow pace. She looks at Nell, then at you, and gets out her notebook on its string."),
+    N("[[dot|The island's one police officer]] is doing her evening round on Main Street, wheeling her bicycle at a very slow pace. She looks at Nell, then at you, and gets out her notebook on its string."),
+    DO(`"Constable Pryor. Dot. Only police on the island, so whatever this is, it's me."`, { when: NOT(MET_("dot")) }),
+    { when: NOT(MET_("dot")), ...MET("dot", "Dorothea \"Dot\" Pryor") },
     DO(`"Form eleven. Recovery of property, juvenile, no charge." She writes. "I know, Nell. I've known for a year. One thing more than the usual, and here we are."`),
     DO(`"Three coins back to Mr. Bassi, and Mr. Bassi gives the Ruiz boy his deck back by tomorrow night, and we all have a very boring conversation about where things come from." A glance at you. "Thank you. It's the right thing. It's never the nice thing."`),
     NE(`"…I'm not crying. It's the smokehouse. It gets in your eyes."`),
     N("She counts three coins out of the tin into the constable's palm, slowly, one at a time, and doesn't look at you once."),
+    { when: HAS_MARBLE, ...N("You give the constable the blue marble from the stair, too. She writes it down as a marble, blue, one, and puts it in an envelope with the boy's name on it.") },
+    { when: HAS_MARBLE, item: "Leo's Blue Marble", n: -1 },
     LEARN("dot_x_knows_nell"), AFF("dot", 2, "Brought it to her"), AFF("nell", -3, "Took her to the constable"), AFF(ID, -6, "Took a kid to the law"),
     GC.clear(), LEARN("enzo_x_q_returned", "tobias_x_q_never_snitched"),
     NOTE(ID, "Walked off when Rowan took Nell to Constable Pryor. He has never snitched on a kid in his life."),
@@ -603,6 +646,9 @@ scene("q_tobias_pryor", {
 });
 
 // ═══════════════ Der Beweis (Nacht N, alter Zollhof) ═══════════════
+const OPENED = (s) => !!(LK.last(s) || {}).opened || ((LK.last(s) || {}).pages || []).length > 0;
+const COPIED = (s) => ((LK.last(s) || {}).pages || []).length > 0;
+
 scene("q_tobias_yard", {
   background: "night_market", endAt: "commons_beach",
   steps: [
@@ -610,7 +656,10 @@ scene("q_tobias_yard", {
     { show: "tobias" },
     { when: (s) => V(s, "q_tobias_route") === "nell", show: "nell" },
     N("The old customs yard at night is a different place: the lantern strings are bare wire, the bonded sheds are black blocks against a blacker sky, and one of them has a line of yellow under its door."),
-    N("Inside, somebody is counting out loud in Italian and singing between the numbers. Badly. Nell was right about that, or would have been."),
+    N("Inside, somebody is counting out loud in Italian and singing between the numbers. Badly."),
+    { when: (s) => V(s, "q_tobias_route") === "nell", ...N("Nell was right about that, too.") },
+    TO(`"Tells everybody he never writes nothing down, that bloke." Barely a breath. "Blokes who say that write every coin down, yeah? In a little book. Every time."`),
+    { when: (s) => KNOWS(s, "enzo_x_buys_from_nell"), think: "Fair coins, he told me once. More than seventy-five." },
     TO(`"Eleven." He's crouched against the wall beside you, hood up, completely comfortable. "Then he goes. Then the yard bloke walks his round at half eleven, by the gate and back. We're in and out before the chain goes on."`),
     N("At five past eleven the yellow line goes out. Enzo comes out with a jangle of keys, padlocks the shed, tries the padlock twice, and walks off toward the harbor whistling the same song he was singing."),
     TO(`"Ninety seconds." Tobias is at the padlock before you've stood up. It takes him forty.`),
@@ -620,27 +669,30 @@ scene("q_tobias_yard", {
     { run: (s) => { const l = LK.last(s); if (l && l.min) s.minutes = Math.max(s.minutes, Math.min(l.min, MIN(23, 55))); } },
     N("Outside, the air is cold and smells of tar. Tobias snaps the padlock shut behind you, tries it twice exactly the way Enzo did, and wipes it with his sleeve."),
     { when: (s) => LK.proof(s) === 2, ...TO(`"Leo's page and the kid's pennies. That's enough to hang a man's reputation on." He folds the copies into his jacket. "Clean job, Vance."`) },
-    { when: (s) => LK.proof(s) === 1, ...TO(`"Half of what we want." Level. "It'll do, if the right bloke reads it. I'll fill the rest in another night. Quicker on my own."`) },
+    { when: (s) => LK.proof(s) === 1, ...TO(`"Half of what we want." Level. "It'll do, if the right bloke reads it out loud. Thin ain't the same as nothing."`) },
     { when: (s) => LK.proof(s) === 0, ...TO(`"Nothing we can use." No blame in it. "I'll go back tomorrow night. On my own. Quicker, and nobody to mind."`) },
     { when: (s) => LK.proof(s) === 0, flag: "q_tobias_proof_again" },
+    { when: (s) => LK.proof(s) > 0, flag: "q_tobias_pages" },
     { when: (s) => (LK.last(s) || {}).near, ...TO(`"And the lamp at half eleven." The crooked half-smile. "Never mind. He never looked. They never look."`) },
     { choice: [
       OPT("\"There was money in that box.\"", [
         TO(`"There was." He doesn't even pretend he didn't count it. "Hundred and sixty, in notes, and change. Bloke's doing well."`),
         TO(`"A thief leaves you yourself, Vance. Take one coin off a bloke and he's got something on you for ever. Take nothing, and all he's got is his own book."`),
         LEARN("tobias_x_q_leaves_yourself"), AFF(ID, 2, "Asked, and listened")
-      ]),
+      ], { when: OPENED }),
       OPT("\"You didn't even look at the money.\"", [
         TO(`"Looked. Counted it out of habit." He shrugs. "Never touched it. A thief leaves you yourself, Vance. That's the only rule worth having."`),
         LEARN("tobias_x_q_leaves_yourself"), AFF(ID, 2, "Noticed")
-      ]),
+      ], { when: OPENED }),
       OPT("Say nothing.", [N("You walk out of the yard beside him, and neither of you says anything until the harbor road.")])
     ] },
-    N("Under the last lamp on the harbor road he takes the copied pages out, and a pencil, and goes down them line by line. Every N. gets one hard black stroke through it, until there's nothing left but a bar."),
-    TO(`"Nobody's name in no book." He folds them again. "That's for the kid, yeah? The rest's for the bloke."`),
-    { when: (s) => V(s, "q_tobias_route") === "nell", ...N("Nell, at the corner, watches him do it. Then she's gone up the row without a sound.") },
+    N("Under the last lamp on the harbor road he takes the copied pages out, and a pencil, and goes down them line by line. Every N. gets one hard black stroke through it, until there's nothing left but a bar.", { when: COPIED }),
+    TO(`"Nobody's name in no book." He folds them again. "That's for the kid, yeah? The rest's for the bloke."`, { when: COPIED }),
+    { when: (s) => COPIED(s) && V(s, "q_tobias_route") === "nell", ...N("Nell, at the corner, watches him do it. Then she's gone up the row without a sound.") },
+    { when: (s) => !COPIED(s) && V(s, "q_tobias_route") === "nell", ...N("Nell, at the corner, shrugs at you both as if she expected nothing else. Then she's gone up the row without a sound.") },
     { exit: ["nell", "tobias"] },
-    SET("q_tobias_H0", (s) => s.day + 1), QUEST.stage(ID, 6), LEARN("enzo_x_q_ledger", "enzo_x_q_pays_nell"),
+    SET("q_tobias_H0", (s) => s.day + (LK.proof(s) > 0 ? 1 : 2)), QUEST.stage(ID, 6), LEARN("enzo_x_q_ledger"),
+    { when: COPIED, ...LEARN("enzo_x_q_pays_nell") },
     NOTE("enzo", "Keeps a buying ledger with initials in a green cash box under his stall and locks it in a shed on the old customs yard at night. Pays Nell pennies for what she brings."),
     N("It's close to midnight when you come down the row. Bungalow 6's back window is open a hand's width. Tobias goes in through it without a sound."),
     { goto: "commons_beach", travel: 0 },
@@ -655,7 +707,8 @@ const HAND_COMMON = (who) => [
   LEARN("enzo_x_q_returned"), AFF(ID, 1, "Took it where it counts"),
   { flag: "q_tobias_handed" }
 ];
-const PROOF_WEAK = (s) => LK.proof(s) < 2 && !F("q_tobias_proof_alone")(s);
+// Dünn ist der Beweis nur, wenn Rowan selbst nur eine Hälfte abschrieb (Tobias allein bringt beides)
+const PROOF_WEAK = (s) => LK.proof(s) === 1 && NF("q_tobias_proof_alone")(s) && NF("q_tobias_proof_again")(s);
 scene("q_tobias_hand_dex", {
   steps: [
     ME("\"There's something you should read. About Enzo.\""),
@@ -674,7 +727,7 @@ scene("q_tobias_hand_mika", {
     N("Mika reads the pages with her chin on her hand and her eyes half shut, as if she's about to fall asleep on them. She doesn't fall asleep."),
     MK(`"Huh." A slow blink. "He always said I was the competition. Turns out I was the competition and he was a fence with a nice table." She taps one of the black bars. "Who's this?"`),
     ME("\"Nobody.\""),
-    MK(`"Mm. Nobody's had a busy year." She slides the pages into her apron. "Enzo and I have a drink at the Mulligan every Sunday. This week he's buying, and then he's giving things back. Tell the little Ruiz boy tomorrow."`),
+    MK(`"Mm. Nobody's had a busy year." She slides the pages into her apron. "Enzo and I have an understanding about prices. Tonight we're having a new one, about this. He'll buy the drinks, and then he'll give things back. Tell the little Ruiz boy tomorrow."`),
     AFF("mika", 2, "Trusted her with it"),
     ...HAND_COMMON("mika"),
     { talk: true, time: 6 }
@@ -683,7 +736,7 @@ scene("q_tobias_hand_mika", {
 scene("q_tobias_hand_dot", {
   steps: [
     ME("\"Constable. This is about Enzo Bassi's stall.\""),
-    N("Constable Pryor reads it under the street lamp with her notebook already open on its string. When she gets to the black bars she stops and looks at you for a long moment."),
+    N("Constable Pryor reads it standing beside her bicycle, with her notebook already open on its string. When she gets to the black bars she stops and looks at you for a long moment."),
     DO(`"Somebody's been tidying." Not a question. "Form nine, then. Recovery of property, dealer, no juvenile named." She writes NO JUVENILE NAMED in capitals and underlines it twice. "That'll do me."`),
     DO(`"Mr. Bassi and I will have a very boring conversation tonight. The Ruiz boy gets his deck by tomorrow. Everything else in that book that matches a lost-property slip goes back where it came from." A pause. "How you got this, I'm not asking. Gladys isn't asking either."`),
     AFF("dot", 2, "Brought it to her, without a name"),
@@ -715,8 +768,8 @@ scene("q_tobias_leo_back", {
         { show: "baylee" },
         N("He crouches in front of Leo so they're the same height, which takes most of him. He looks at the deck for a while. Then he takes a card out of his own box and holds it out."),
         N("Gigantisaur Triceras. Leo takes it with both hands."),
-        BA(`"Three horns. The real one had a frill like a shield." A pause. "The card gets the frill wrong."`),
-        N("He gets up and goes. That's the whole speech. Leo stares after him as if a dinosaur had walked through the harbor."),
+        N("Baylee taps the frill on the art, once, with one big finger, and frowns at it as if the artist owes him an apology. Then he gets up and goes. He hasn't said a word. Leo stares after him as if a dinosaur had walked past."),
+        { when: (s) => KNOWS(s, "baylee_4"), think: "He'll be thinking the real one's frill was a different shape. He won't say it to a nine-year-old with a new card." },
         { flag: "q_tobias_baylee" }, AFF("baylee", 1, "Fetched him for it"), AFF("leo", 2, "Brought Baylee"), { exit: "baylee" }, { time: 25 }
       ], { when: (s) => (KNOWS(s, "baylee_deck") || KNOWS(s, "baylee_4")) && UP("baylee")(s), hint: "Gigantisaurs" }),
       OPT("\"Next time.\"", [LE(`"Next time I'll have TWO small ones."`)])
@@ -730,7 +783,7 @@ scene("q_tobias_leo_back", {
         { when: (s) => (s.duels || {}).q_tobias_leo !== "won", ...LU(`"—against an Academy student, I SAW, I'm standing right here."`) },
         { flag: "q_tobias_leo_duel" }
       ], { hint: "Duel" }),
-      OPT("\"Another day. Go and show your dad.\"", [N("They go off up the quay at a run, the box held between them like a trophy, and the man with the broom stops sweeping.")])
+      OPT("\"Another day. Go and show your dad.\"", [N("They go off at a run, the box held between them like a trophy, the way you'd carry something that might still get away.")])
     ] },
     AFF("leo", 3, "Got his deck back"), AFF("luz", 2, "Got his deck back"),
     NOTE("leo", "Got his deck back, in the box with LEO on it, and his blue marble too."),
@@ -763,8 +816,8 @@ scene("q_tobias_post", {
     N("Tobias is waiting outside the Campus Store with his hands in his pockets, the way people wait outside a dentist's. He sees you and takes them out."),
     TO(`"Vance. Need your hand. Writing, not graft." He holds the door. "I'm good at graft."`),
     N("At the back of the store, at Cati's window, he counts coins onto the brass scale tray in stacks of ten. Cati watches him do it and for once doesn't say anything."),
-    TO((s) => `"${CAP(WORD(SUM(s)))}." He doesn't look at you. "Hundred for her, yeah? Rest's spoken for."`, { when: (s) => SUM(s) >= GOAL }),
-    { when: (s) => SUM(s) < GOAL, ...TO(`"Hundred." He doesn't look at you. "Gym floors made the rest. Ain't nobody short."`) },
+    // q_tobias_sum = Schichten (und das Darlehen); den Rest bis über hundert machen die Hallenböden unter der Woche (O-302)
+    TO((s) => `"${CAP(WORD(SUM(s) + FLOORS))}." He doesn't look at you. "Gym floors done the rest. Hundred for her, yeah? Rest's spoken for."`),
     CA(`"Fifty Bucks, then, to a Miss Keeley Crowe, Saltgate." She fills in the top of the form and turns it round. "And a message? Twenty words for free. Most people write 'Love' and their name, and then they stand there for ten minutes thinking."`),
     N("Tobias picks up the pen. He holds it over the box for the message the way you'd hold a match over something you aren't sure is wet."),
     TO(`"Never wrote her nothing on one of these." Quiet. "I put the money in, she gets the money. Ain't nothing to say about money."`),
@@ -790,9 +843,10 @@ scene("q_tobias_post", {
     N("FOR THE TRIP. GO ON. — T. Three lines that don't say anything about a ferry, or a dock, or a quay wall at half past nine. Cati reads them, because she reads everything, and stamps the form very gently."),
     CA(`"Wednesday's ferry. She'll have it by Friday, no?" She looks at him. "Nice brother."`),
     TO(`"Ain't nice. It's owed."`),
-    { when: (s) => !!D(s, "loan"), ...N("Outside, on the step, he takes ten coins out of the inside pocket that zips and puts them in your hand without counting them in front of you, because he counted them twice already.") },
-    { when: (s) => !!D(s, "loan"), ...TO(`"Ten. Like I said. Cheers, Vance."`) },
-    { when: (s) => !!D(s, "loan"), coins: 10 },
+    { when: OWED, ...N("Outside, on the step, he takes ten coins out of the inside pocket that zips and puts them in your hand without counting them in front of you, because he counted them twice already.") },
+    { when: OWED, ...TO(`"Ten. Like I said. Cheers, Vance."`) },
+    { when: OWED, coins: 10 },
+    { when: OWED, flag: "q_tobias_loan_back" },
     TO(`"Rest's spoken for." He's looking down the hill, toward the harbor and the row. "Somebody's always worse off, yeah? That's the rule, the whole of it."`),
     SET("q_tobias_share", (s) => s.day),
     LEARN("tobias_x_q_post"), AFF(ID, 3, "Helped him write to Keeley"), AFF("cati", 1, "Came with him"),
@@ -834,11 +888,33 @@ scene("q_tobias_found_told", {
     { talk: true, time: 2 }
   ]
 });
+// Zollhof verpasst oder nichts Brauchbares abgeschrieben: Tobias war (noch einmal) allein drin und gibt Rowan die Abschrift
+scene("q_tobias_pages_told", {
+  steps: [
+    { show: "tobias" },
+    TO(`"Vance. Waited by the wall till gone eleven. You never came, so I went in on my own." Level, no blame in it.`, { when: F("q_tobias_proof_alone") }),
+    TO(`"Went back on my own, like I said. Lamp low, in and out before the bloke's round."`, { when: (s) => NF("q_tobias_proof_alone")(s) && F("q_tobias_proof_again")(s) }),
+    N("He hands you two pages folded in four, copied out in leaning capitals: a sixty-card deck for three coins, and under it the monsters, one by one, each with the price Enzo sells it for. Every N. on them has a hard black bar through it."),
+    TO(`"Never took nothing, and nobody's name's in it." He looks at you. "Copy wants reading by somebody the quay listens to. Dex, or the girl in his shop, or Pryor. Your pick, Vance."`),
+    { flag: "q_tobias_pages" }, LEARN("enzo_x_q_ledger", "enzo_x_q_pays_nell"),
+    { talk: true, time: 2 }
+  ]
+});
+// Das Darlehen (Weg „Geld anbieten“) kommt immer zurück, auch wenn die Post ohne Rowan lief (OWED oben)
+const LOANBACK = [
+  { when: OWED, ...N("He takes ten coins out of the inside pocket that zips and puts them in your hand. He counted them before; he doesn't count them again.") },
+  { when: OWED, coins: 10 },
+  { when: OWED, flag: "q_tobias_loan_back" }
+];
 scene("q_tobias_lapsed_talk", {
   steps: [
     { show: "tobias" },
     TO(`"Vance." A nod. "Sorted it. The kid's got his box back, and the bloke with the sunglasses had a boring conversation. Keeley's got her trip."`),
-    TO(`"You was busy. Ain't nothing owed either way, yeah?"`),
+    TO(`"You was busy. Ain't nothing owed either way, yeah?"`, { when: NOT(OWED) }),
+    TO(`"You was busy. Ain't nothing owed now, neither."`, { when: OWED }),
+    ...LOANBACK,
+    { when: HAS_MARBLE, ...TO(`"Kid's marble. Blue one." He holds out his hand. "I'll see he gets it, yeah?"`) },
+    { when: HAS_MARBLE, item: "Leo's Blue Marble", n: -1 },
     { flag: "q_tobias_lapsed_told" },
     { talk: true, time: 1 }
   ]
@@ -847,6 +923,15 @@ scene("q_tobias_cold_talk", {
   steps: [
     { show: "tobias" },
     TO(`"Vance." A nod. Nothing else. He looks past you at something that isn't there.`),
+    ...LOANBACK,
+    { talk: true, time: 1 }
+  ]
+});
+scene("q_tobias_owed", {
+  steps: [
+    { show: "tobias" },
+    TO(`"Vance. Post's gone off without you. Fifty, for the trip." Level. "Owe you ten, yeah?"`),
+    ...LOANBACK,
     { talk: true, time: 1 }
   ]
 });
@@ -863,13 +948,15 @@ scene("q_tobias_nell_tin", {
 
 STORY.talkMood = STORY.talkMood || [];
 STORY.talkMood.push(
-  { id: ID, when: (s) => !!s && AT_STAGE(0)(s) && V(s, "q_tobias_way") === "silent" && NF("q_tobias_cuff")(s) && s.day > D(s, "d0"), scene: "q_tobias_cufflinks" },
+  { id: ID, when: (s) => !!s && RUN(s) && V(s, "q_tobias_way") === "silent" && NF("q_tobias_cuff")(s) && s.day > D(s, "d0"), scene: "q_tobias_cufflinks" },
   { id: ID, when: (s) => !!s && AT_STAGE(1)(s) && V(s, "q_tobias_r1") === "alone" && NF("q_tobias_missed1_told")(s), scene: "q_tobias_missed1" },
   { id: ID, when: (s) => !!s && AT_STAGE(2, 3)(s) && V(s, "q_tobias_r2") === "alone" && NF("q_tobias_leo_told")(s), scene: "q_tobias_leo_told" },
   { id: ID, when: (s) => !!s && AT_STAGE(3)(s) && V(s, "q_tobias_stand") === "alone" && NF("q_tobias_stand_told")(s), scene: "q_tobias_stand_told" },
   { id: ID, when: (s) => !!s && AT_STAGE(4)(s) && F("q_tobias_found_alone")(s) && NF("q_tobias_found_told")(s), scene: "q_tobias_found_told" },
+  { id: ID, when: (s) => !!s && AT_STAGE(6)(s) && NF("q_tobias_pages")(s) && s.day >= D(s, "H0"), scene: "q_tobias_pages_told" },
   { id: ID, when: (s) => !!s && F("q_tobias_lapsed")(s) && NF("q_tobias_lapsed_told")(s), scene: "q_tobias_lapsed_talk" },
   { id: ID, when: (s) => !!s && !!V(s, "q_tobias_cold") && s.day <= V(s, "q_tobias_cold") + 7, scene: "q_tobias_cold_talk" },
+  { id: ID, when: (s) => !!s && V(s, "q_tobias_post") === "alone" && OWED(s) && (!V(s, "q_tobias_cold") || s.day > V(s, "q_tobias_cold") + 7) && NF("q_tobias_lapsed")(s), scene: "q_tobias_owed" },
   { id: "nell", when: (s) => !!s && GC.filled(s) > 0 && NF("q_tobias_nell_tin")(s), scene: "q_tobias_nell_tin" },
   // Leo bekommt sein Deck, wo Rowan ihn trifft (Tobias holt Rowan ein); dazu das Ereignis an Hafen und Main Street
   { id: "leo", when: (s) => !!s && LEO_READY(s), scene: "q_tobias_leo_back" }
@@ -886,6 +973,7 @@ const REMIND = (s) => {
   if (st === 3) return `"${CAP(WHEN(s, D(s, "T")))}, morning, the quay wall where the kid sat. We walk where it went, yeah?"`;
   if (st === 4) return `"Dusk, ${WHEN(s, D(s, "N"))}. Foot of the net-loft stair. Nobody gets cornered."`;
   if (st === 5) return `"Half ten. Old customs yard, the wall at the back."`;
+  if (st === 6 && !F("q_tobias_pages")(s)) return `"Going back to the bloke's shed on my own tonight. Quicker, and nobody to mind."`;
   if (st === 6) return `"Copy wants reading by somebody the quay listens to. Dex, or the girl in his shop, or Pryor. Your pick, Vance."`;
   if (st === 7 && !V(s, "q_tobias_post")) return `"Post, ${WHEN(s, D(s, "P"))}, Cati's window. After your classes. I need your hand for the writing."`;
   if (st === 7) return `"Kid's box wants handing back. He's about town of a weekend, him and his sister."`;
@@ -896,11 +984,11 @@ OPTS.tobias = [
     steps: [ME("\"About Keeley's money…\""), TO((s) => REMIND(s)), { talk: true, time: 1 }] },
   { text: "Hold the bag for him.", hint: "Gym", when: (s) => E2(s) && NF("q_tobias_spar")(s) && PLACE(ID, s) === "gym", steps: [{ scene: "q_tobias_spar" }] }
 ];
-const HAND_OK = (s) => AT_STAGE(6)(s) && s.day >= D(s, "H0");
+const HAND_OK = (s) => AT_STAGE(6)(s) && s.day >= D(s, "H0") && F("q_tobias_pages")(s);
 OPTS.dex = [{ text: "Show him the copied pages.", when: HAND_OK, steps: [{ scene: "q_tobias_hand_dex" }] }];
 OPTS.mika = [{ text: "Show her the copied pages.", when: HAND_OK, steps: [{ scene: "q_tobias_hand_mika" }] }];
 OPTS.dot = [{ text: "Show her the copied pages.", when: HAND_OK, steps: [{ scene: "q_tobias_hand_dot" }] }];
-OPTS.bram = [{ text: "\"Who's been buying lemon drops with coins?\"", when: (s) => AT_STAGE(3)(s) && s.day === D(s, "T") && F("q_tobias_c_wall")(s) && NF("q_tobias_c_bram")(s),
+OPTS.bram = [{ text: "\"Who's been buying lemon drops with coins?\"", when: (s) => AT_STAGE(3)(s) && s.day === D(s, "T") && F("q_tobias_trail_on")(s) && F("q_tobias_c_wall")(s) && NF("q_tobias_c_bram")(s),
   steps: [{ scene: "q_tobias_bram" }] }];
 STORY.talkExtra.push((id) => OPTS[id] || null);
 
@@ -923,12 +1011,12 @@ W.events.push(
   { id: "ev_q_tobias_start", scene: "q_tobias_start", from: "14:00", to: "16:45",
     when: (s) => START_DAY_OK(s) && E2(s) && Q.ready(s, ID) && AT_GATE() && UP(ID)(s) && nextDow(s.day + 1, 5) <= s.day + 7 },
   { id: "ev_q_tobias_cufflinks", scene: "q_tobias_cufflinks", from: "07:00", to: "22:00",
-    when: (s) => AT_STAGE(0)(s) && V(s, "q_tobias_way") === "silent" && NF("q_tobias_cuff")(s) && s.day > D(s, "d0") && IN_COMMONS(s) },
+    when: (s) => RUN(s) && V(s, "q_tobias_way") === "silent" && NF("q_tobias_cuff")(s) && s.day > D(s, "d0") && IN_COMMONS(s) && UP(ID)(s) },
   { id: "ev_q_tobias_ferry", scene: "q_tobias_ferry", from: "06:30", to: "07:45",
     when: (s) => AT_STAGE(0)(s) && s.day === D(s, "A") && AT_GATE() && (V(s, "q_tobias_way") !== "silent" || F("q_tobias_cuff")(s)) },
   { id: "ev_q_tobias_nets", scene: "q_tobias_nets", from: "07:45", to: "09:30",
     when: (s) => AT_STAGE(1)(s) && s.day === D(s, "A") + 1 && AT_HARBOUR() },
-  { id: "ev_q_tobias_stand", scene: "q_tobias_stand", from: "19:00", to: "22:00",
+  { id: "ev_q_tobias_stand", scene: "q_tobias_stand", from: "19:00", to: "21:30",
     when: (s) => AT_STAGE(2)(s) && (s.day === D(s, "SW") || s.day === D(s, "SF")) && AT_HARBOUR() && GC.out(s) === "harbor" },
   { id: "ev_q_tobias_trail", scene: "q_tobias_trail", from: "08:30", to: "15:00",
     when: (s) => TRAIL_DAY(s) && NF("q_tobias_trail_on")(s) && AT_HARBOUR() },
@@ -951,6 +1039,7 @@ const KNOWN = (s) => RUN(s) && (V(s, "q_tobias_way") !== "silent" || F("q_tobias
     known: (s) => AT_STAGE(2)(s) && (F("q_tobias_leo_seen")(s) || F("q_tobias_leo_told")(s)) },
   { day: (s) => AT_STAGE(3)(s) && D(s, "T") ? D(s, "T") : null, at: "09:00", short: "The quay (Tobias)", title: "Walk where Leo's deck went, with Tobias", place: "harbor", known: AT_STAGE(3) },
   { day: (s) => AT_STAGE(4)(s) ? D(s, "N") : null, at: "19:00", short: "Net loft (Tobias)", title: "Dusk at the foot of the net-loft stair", place: "w_net_green", known: AT_STAGE(4) },
+  { day: (s) => AT_STAGE(5)(s) ? D(s, "N") : null, at: "22:30", short: "Customs yard (Tobias)", title: "The old customs yard, by the wall at the back, with Tobias", place: "night_market", known: AT_STAGE(5) },
   { day: (s) => RUN(s) && !V(s, "q_tobias_post") && STG(s) >= 1 ? D(s, "P") : null, at: "14:00", short: "Post (Tobias)", title: "Keeley's money order at Cati's window", place: "campus_store", known: KNOWN }
 );
 
@@ -961,19 +1050,21 @@ STORY.earlyWake.unshift((s) => {
     const v = s.vars = s.vars || {}, f = s.flags = s.flags || {};
     // Der Begleiter geht abends nach Hause
     if (f.follow_tobias && f.q_tobias_trail_on && !f.d2_walk && (!RUN(s) || s.day !== D(s, "T") || STG(s) !== 3)) f.follow_tobias = false;
-    // Nells Dose: am Morgen nach der Post
-    if (v.q_tobias_share && s.day > v.q_tobias_share && !GC.filled(s)) GC.fill().run(s);
+    // Nells Dose: am Morgen nach der Post, aber erst, wenn Tobias weiß, wem es schlechter geht (Nell-Abend ohne Pryor; die Post kann vor
+    // der Spur liegen, dann wartet „Rest's spoken for“ bis zum Morgen nach dem Dach)
+    if (v.q_tobias_share && s.day > v.q_tobias_share && !GC.filled(s) && (v.q_tobias_route === "enzo" || v.q_tobias_route === "nell")) GC.fill().run(s);
     if (!RUN(s)) return null;
     const st = STG(s), sw = (n) => { s.quest.stage[ID] = n; };
     if (st === 0 && s.day > D(s, "A")) { v.q_tobias_r1 = "alone"; v.q_tobias_sum = (v.q_tobias_sum || 0) + 50; sw(1); }
     if (STG(s) === 1 && s.day > D(s, "A") + 1) { v.q_tobias_r2 = "alone"; v.q_tobias_sum = (v.q_tobias_sum || 0) + 25; sw(2); }
     if (STG(s) === 2 && s.day > D(s, "SF")) { v.q_tobias_stand = "alone"; GC.stock().run(s); v.q_tobias_T = nextWeekend(s.day); sw(3); }
     if (STG(s) === 3 && D(s, "T") && s.day > D(s, "T")) {
-      // Tobias hat sie allein gefunden: Dämmerung heute (Sonntag) oder am nächsten freien Wochenendtag
-      f.q_tobias_found_alone = true; v.q_tobias_N = nextWeekend(s.day) === s.day ? s.day : (okDay(s.day) ? s.day : nextWeekend(s.day)); sw(4);
+      // Tobias hat sie allein gefunden: Dämmerung heute, wenn die Nacht frei ist, sonst am nächsten freien Wochenendtag
+      f.q_tobias_found_alone = true; v.q_tobias_N = nightOk(s.day) ? s.day : nextWeekend(s.day); sw(4);
     }
     if (STG(s) === 4 && s.day > D(s, "N")) {
-      if (!f.q_tobias_found_alone && okDay(s.day) && s.day === D(s, "N") + 1) { v.q_tobias_N = s.day; f.q_tobias_found_alone = true; }
+      // Abend bei Nell verpasst: ein zweiter Abend gleich danach (q_tobias_nell_late), danach erledigt Tobias alles allein
+      if (!f.q_tobias_nell_late && nightOk(s.day) && s.day === D(s, "N") + 1) { v.q_tobias_N = s.day; f.q_tobias_nell_late = true; }
       else { f.q_tobias_lapsed = true; GC.clear().run(s); QUEST.fail(ID).run(s); return null; }
     }
     if (STG(s) === 5 && s.day > D(s, "N")) { v.q_tobias_yard = "alone"; f.q_tobias_proof_alone = true; v.q_tobias_H0 = s.day; sw(6); }
@@ -988,7 +1079,7 @@ STORY.earlyWake.unshift((s) => {
 const WALL = { map: "harbour", tx: 12, ty: 26, lid: "harbor" }, STAIR = { map: "fishers_row", tx: 38, ty: 21, lid: "w_net_green" };
 if (typeof window !== "undefined") {
   (window.ppSpotProviders = window.ppSpotProviders || []).push(() => {
-    const s = (typeof S !== "undefined") ? S : null; if (!s || !TRAIL_DAY(s)) return [];
+    const s = (typeof S !== "undefined") ? S : null; if (!s || !TRAIL_DAY(s) || NF("q_tobias_trail_on")(s)) return [];   // erst, wenn Tobias mitgeht
     const out = [];
     if (NF("q_tobias_c_wall")(s) && IN_WIN(s, MIN(8), MIN(18))) out.push({ id: "q_tobias:wall", label: "The quay wall where the twins sat", map: WALL.map, tx: WALL.tx, ty: WALL.ty, lid: WALL.lid,
       action: { id: "q_tobias_wall", scene: "q_tobias_wall" } });

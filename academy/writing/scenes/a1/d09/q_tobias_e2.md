@@ -31,9 +31,9 @@ Nachts, leise, kein Wort zu viel. Tobias testet, ob Rowan hinsieht und ob er den
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~479 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_e2` — 71-q-tobias.js:163 · ~397 Wörter
-- `q_tobias_spar` — 71-q-tobias.js:210 · ~82 Wörter
+**Code-Szenen** (2, zusammen ~481 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_tobias_e2` — 71-q-tobias.js:188 · ~399 Wörter
+- `q_tobias_spar` — 71-q-tobias.js:235 · ~82 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_tobias_e2` → `q_tobias_e2` 22:00–23:45

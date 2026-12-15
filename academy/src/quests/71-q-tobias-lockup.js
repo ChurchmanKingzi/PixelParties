@@ -16,7 +16,7 @@
 // SCHNITTSTELLE (STORY.lockup)
 //   open(s, { nell })  Oberfläche öffnen (für { fx: async (C, S) => STORY.lockup.open(S, {...}) }); liefert ein Ergebnis oder null
 //   record()           Schritt danach: Ergebnis in den Spielstand übernehmen (ohne Ergebnis: „out“ mit nichts)
-//   last(s)            { pages: [nr], leo, pattern, near, min, out } des letzten Versuchs oder null
+//   last(s)            { pages: [nr], leo, pattern, near, min, out, opened } des letzten Versuchs oder null
 //   proof(s)           0 = nichts Brauchbares, 1 = nur Leos Seite oder nur das Muster, 2 = Leos Seite und das Muster
 //   PAGES, BOX         Daten (Seiten mit Zeilen; Index der Kiste mit der Kassette)
 // SPIELSTAND (nur hier geschrieben): s.vars.lockup = { pending, last, tries }.
@@ -48,7 +48,7 @@ const proofOf = (l) => !l ? 0 : (l.leo && l.pattern) ? 2 : (l.leo || l.pattern) 
 function record() {
   return { run: (s) => { const r = SV(s); const p = r.pending || { pages: [], near: false, min: 0, out: "fled" }; r.pending = null; r.tries = (r.tries || 0) + 1;
     const pages = [].concat(p.pages || []);
-    r.last = { pages, leo: pages.indexOf(LEO) >= 0, pattern: PATTERN.some(i => pages.indexOf(i) >= 0), near: !!p.near, min: p.min || 0, out: p.out || "done", day: s.day }; },
+    r.last = { pages, leo: pages.indexOf(LEO) >= 0, pattern: PATTERN.some(i => pages.indexOf(i) >= 0), near: !!p.near, min: p.min || 0, out: p.out || "done", opened: !!p.opened, day: s.day }; },
     _h: ["lockup_record"] };
 }
 
@@ -155,7 +155,7 @@ function open(s, opts) {
       if (st.lamp) dith(LAMP.x - 6, LAMP.y - 6, 20, 4, C.goldD);
       // Uhr
       R(CWD - 34, CHT - 14, 31, 11, C.K); T(CWD - 32, CHT - 11, HM(st.min), st.min >= CHAIN - 5 ? (st.blink % 2 ? C.bad : C.clock) : C.clock);
-      T(CWD - 76, CHT - 11, st.passed ? "ROUND GONE" : "ROUND 23:30", C.dim);
+      T(CWD - 80, CHT - 11, st.passed ? "ROUND GONE" : "ROUND 23:30", C.dim);
       // Buch
       if (st.open) {
         R(BOOK.x - 1, BOOK.y - 1, BOOK.w + 2, BOOK.h + 2, C.K); R(BOOK.x, BOOK.y, BOOK.w, BOOK.h, st.lamp ? C.paper : "#535353");
@@ -257,7 +257,7 @@ function open(s, opts) {
       }
       say(out === "chain" ? "OUT. THE CHAIN GOES ON BEHIND YOU." : "OUT. THE DOOR LOCKED AS YOU FOUND IT.", out === "chain" ? C.hov : C.good); draw();
       snd("footstep", 0.3, 1.1); await wait(900);
-      end({ pages: st.copied.slice().sort((a, b) => a - b), near: st.near, min: st.min, out });
+      end({ pages: st.copied.slice().sort((a, b) => a - b), near: st.near, min: st.min, out, opened: st.open });
     };
     const chain = async () => { info("Ten to midnight. Somewhere across the yard a chain rattles: the gate. Tobias doesn't hurry, and he doesn't let you leave it open either."); await finish("chain"); };
     const PAGE_HINT = {

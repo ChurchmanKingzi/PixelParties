@@ -17,7 +17,7 @@ status: neu
 Im Glaskasten an Enzos Stand liegen King Trex, Qinglong und Great Vanguard Demon, auf einer Hülle ein kleines L. Enzo verkauft zwischen den Märkten per Katalog, es eilt. Rowan lenkt Enzo ab, und Tobias liest den Zettel am Klemmbrett: „N. – 3“.
 
 ## Festgelegt
-- Ereignis `ev_q_tobias_stand` 19:00–22:00 am Tag SW (Ersatz SF), nur wenn Enzos Stand am Hafen steht; Tobias holt Rowan an dem Werktagabend in die Stadt (`STORY.weekday.townOpen`).
+- Ereignis `ev_q_tobias_stand` 19:00–21:30 am Tag SW (Ersatz SF), nur wenn Enzos Stand am Hafen steht; Tobias holt Rowan an dem Werktagabend in die Stadt (`STORY.weekday.townOpen`).
 - Preise 30/25/20; Kaufen verhindert Tobias („Only a mug pays twice for one card.“).
 - Hinweis `q_tobias_note` nur über die Ablenkung. Glaskasten (`glasscase_look`) rückwirkend immer da.
 - Verpasst: Tobias sieht allein nach (`q_tobias_stand_told`).
@@ -26,18 +26,18 @@ Im Glaskasten an Enzos Stand liegen King Trex, Qinglong und Great Vanguard Demon
 Halbstarke Ruhe, Enzo gönnerhaft charmant.
 
 ## Offene Fäden
-- Spurtag `q_tobias_T` (nächster freier Samstag/Sonntag).
+- Spurtag `q_tobias_T` (nächster freier Samstag/Sonntag, nie ein Night-Market-Samstag: Nell-Abend und Zollhof-Nacht liegen am selben Tag).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~687 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_stand` — 71-q-tobias.js:394 · ~531 Wörter
-- `q_tobias_stand_told` — 71-q-tobias.js:436 · ~52 Wörter
+- `q_tobias_stand` — 71-q-tobias.js:427 · ~531 Wörter
+- `q_tobias_stand_told` — 71-q-tobias.js:469 · ~52 Wörter
 - `glasscase_look` — 71-q-tobias-case.js:43 · ~104 Wörter
 
 **Auslöser:**
-- Ereignis `ev_q_tobias_stand` → `q_tobias_stand` 19:00–22:00
+- Ereignis `ev_q_tobias_stand` → `q_tobias_stand` 19:00–21:30
 - aufgerufen von `talkw_tobias_post_placement` in Freetime tobias
 - aufgerufen von `talkw_tobias_evening1` in Freetime tobias
 - aufgerufen von `talkw_tobias_day2` in Freetime tobias
@@ -65,7 +65,7 @@ Halbstarke Ruhe, Enzo gönnerhaft charmant.
 - … und 2 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_enzo` ← System 94-town-d.js [wenn nicht !!(s.flags || {})[k]]
+- nichts
 
 **Entscheidungen des Spielers:**
 - `q_tobias_stand` Auswahl
@@ -75,6 +75,7 @@ Halbstarke Ruhe, Enzo gönnerhaft charmant.
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - set q_tobias_stand (`q_tobias_stand`)
+- lernt enzo kennen (Enzo Bassi) — wenn !f(s) (`q_tobias_stand`)
 - +q_tobias_stand_seen (`q_tobias_stand`)
 - Rowan erfährt enzo_1 („He buys cards at seventy-five percent of value.“), enzo_x_q_monsters („He had Leo's King Trex, Qinglong and Great Vanguard Demon in his glass case at thirty, tw…“) (`q_tobias_stand`)
 - Affection tobias +1 (Went to look with him) (`q_tobias_stand`)

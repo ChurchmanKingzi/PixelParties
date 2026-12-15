@@ -14,10 +14,12 @@ status: neu
 # Keeley VI – Das Mädchen auf dem Dach
 
 ## Kurzfassung
-Nell sitzt auf dem Dach der Netzloft und zählt Münzen in eine Dose mit Fährfahrplan. Sie hat das Deck „gefunden“ und Enzo für drei Münzen gebracht, ohne hinzusehen, wem es gehört. Rowan bringt sie zu Constable Pryor (Tobias geht, die Quest endet ohne Form), lässt sie laufen und nimmt Enzo, oder holt sie dazu.
+Nell sitzt auf dem Dach der Netzloft und zählt Münzen in eine Dose mit Fährfahrplan. Sie hat das Deck „gefunden“ und Enzo für drei Münzen gebracht, ohne hinzusehen, wem es gehört. Rowan bringt sie zur Polizistin (Constable Pryor) (Tobias geht, die Quest endet ohne Form), lässt sie laufen und nimmt Enzo, oder holt sie dazu.
 
 ## Festgelegt
-- Ereignis `ev_q_tobias_nell` 19:00–21:30 am Tag N auf Fishermen's Row.
+- Ereignis `ev_q_tobias_nell` 19:00–21:30 am Tag N auf Fishermen's Row. Verpasst: ein zweiter Abend am Tag danach (`q_tobias_nell_late`, „Second go, Vance. There ain't a third.“), dann Verfall.
+- Hat Rowan Enzo in der Stadtgeschichte schon zu „nur noch Muscheln“ gebracht (`t8_enzo_returned`), sagt Nell, dass er für ein ganzes Deck sein Wort brach.
+- Pryor-Weg: Rowan gibt die blaue Murmel mit ab; kennt er Pryor noch nicht, stellt sie sich vor.
 - `q_tobias_route` = pryor | enzo | nell. Pryor: Form elf, drei Münzen zurück, Enzo gibt das Deck über die Polizei zurück, Tobias −6 und eine Woche wortkarg (`q_tobias_cold`), Quest beendet ohne Schlüssel.
 - Enzo-Satz mit „as well“ statt „an' all“ (Maisies Merkmal).
 - Nell (route nell) kennt Kassette, Schuppen und Zählzeit; ihr Name steht in keinem Buch.
@@ -32,10 +34,10 @@ Nell schnell und frech, dann klein. Tobias sehr still, erkennt sich.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~872 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_nell` — 71-q-tobias.js:532 · ~594 Wörter
-- `q_tobias_pryor` — 71-q-tobias.js:583 · ~185 Wörter
-- `q_tobias_found_told` — 71-q-tobias.js:828 · ~46 Wörter
+**Code-Szenen** (4, zusammen ~992 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_tobias_nell` — 71-q-tobias.js:567 · ~665 Wörter
+- `q_tobias_pryor` — 71-q-tobias.js:622 · ~234 Wörter
+- `q_tobias_found_told` — 71-q-tobias.js:882 · ~46 Wörter
 - `magpie_tin_look` — 71-q-tobias-case.js:52 · ~47 Wörter
 
 **Auslöser:**
@@ -67,11 +69,11 @@ Nell schnell und frech, dann klein. Tobias sehr still, erkennt sich.
 - … und 2 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- nichts
+- `t8_enzo_returned` ← System 94-town-d.js [wenn nicht !open(s) › Option „"Some of your stock comes from a barefo…]
 
 **Entscheidungen des Spielers:**
 - `q_tobias_nell` Auswahl
-  - „"We should take this to Constable Pryor."“ → set q_tobias_route
+  - „"We should take this to the constable."“ → set q_tobias_route
   - „"Let her be. It's the dealer we want."“ → set q_tobias_route; Affection tobias +3 (Let the kid go, went after the dealer); Affection nell +1 (Didn't take her to Pryor)
   - „"Help us instead. You know where he keeps things."“ → set q_tobias_route; Affection tobias +3 (Asked the kid in, not out); Affection nell +3 (Asked for her help); Rowan erfährt enzo_x_q_ledger („He writes every purchase in a little black ledger with the seller's initials, keeps it in…“)
 
@@ -83,7 +85,7 @@ Nell schnell und frech, dann klein. Tobias sehr still, erkennt sich.
 - +q_tobias_found_told (`q_tobias_found_told`)
 - +magpie_tin_seen (`magpie_tin_look`)
 
-**Figuren (Anzahl Redezeilen):** nell (10), tobias (10), dot (2)
+**Figuren (Anzahl Redezeilen):** nell (11), tobias (11), dot (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_tobias_found_told` → Logik in 71-q-tobias.js
