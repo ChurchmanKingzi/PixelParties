@@ -1,7 +1,7 @@
 'use strict';
 // ═══════════════════════════════════════════
 //  CARD EFFECT: "Clash of Champions"
-//  Attack (Fighting Lv2, Normal)
+//  Attack (Fighting Lv3, Normal)
 //
 //  „You can only play this card while both players control at least 1 Hero that is equipped with an Artifact. Both players choose one of their Heroes that is equipped with an
 //   Artifact. If either of their Attack stats is below 80, it becomes 80. Then, the Heroes attack each other, dealing damage equal to their Attack stat, up to 3 times or until one or both of them

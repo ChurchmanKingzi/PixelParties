@@ -46784,7 +46784,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // seit der Doomsday Bomb (`intensity: 'heavy'`), aber NIEMAND hoerte
     // zu — das Ereignis verpuffte still. Jetzt wackelt die Spielflaeche
     // (`.game-layout`) kurz; die Klasse wird per Reflow neu gestartet.
-    const onScreenShake = ({ intensity }) => {
+    const onScreenShake = ({ intensity, sfx }) => {
+      // Optionaler Begleitklang des Stoßes (z. B. Hammer Horse: dumpfer Hammerschlag) — `sfx: { name, rate, volume }`.
+      if (sfx && sfx.name && window.playSFX) window.playSFX(sfx.name, { rate: sfx.rate, volume: sfx.volume, dedupe: 0, category: null });
       // ★ Trailer-Look (app-fx-67.jsx): Wackeln in ganzen Pixeln auf Brett und Effektschichten statt der weichen CSS-Fassung auf dem ganzen Spielfeld (samt Hand); aus → alte Fassung unten
       if (window.ppFx67EngineWackeln && window.ppFx67EngineWackeln(intensity)) return;
       const el = document.querySelector('.game-layout');
@@ -53620,6 +53622,38 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       } catch (e) { /* nur Optik */ }
     };
     socket.on('play_androphobia_dread', onAndrophobiaDread);
+    // Demonic Invasion: Riss in die Höllendimension nahe des Ziels, Horned Demons crashen hinein (app-fx-104)
+    const onDemonicInvasion = (d) => {
+      try {
+        if (!d || !window.ppFx104Invasion) return;
+        const to = saltZone({ owner: d.owner, heroIdx: d.heroIdx, zoneSlot: d.zoneSlot });
+        if (to.el) window.ppFx104Invasion({ to, anzahl: d.anzahl });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_demonic_invasion', onDemonicInvasion);
+    // Epic Entrance: der wirkende Held springt hoch, dreht sich um 180° und kracht kopfüber auf die Kreatur (app-fx-105)
+    const onEpicEntrance = (d) => {
+      try {
+        if (!d || !window.ppFx105Start || !d.zone) return;
+        const heroEl = document.querySelector(`[data-hero-zone][data-hero-owner="${ownerLbl(d.owner, myIdx)}"][data-hero-idx="${d.heroIdx}"]`);
+        const tgtSel = d.zone.zoneSlot < 0
+          ? `[data-hero-zone][data-hero-owner="${ownerLbl(d.zone.owner, myIdx)}"][data-hero-idx="${d.zone.heroIdx}"]`
+          : `[data-support-zone][data-support-owner="${ownerLbl(d.zone.owner, myIdx)}"][data-support-hero="${d.zone.heroIdx}"][data-support-slot="${d.zone.zoneSlot}"]`;
+        const tgtEl = document.querySelector(tgtSel);
+        if (heroEl && tgtEl) window.ppFx105Start({ heroEl, tgtEl, tgtSel });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_epic_entrance', onEpicEntrance);
+    // First Contact: dasselbe Höllenportal wie Demonic Invasion öffnet sich neben der beschworenen Kreatur, die Kopien strömen in ihre Zonen (app-fx-106; Phasen open/copy/close)
+    const onFirstContact = (d) => {
+      try {
+        if (!d || !window.ppFx106Open) return;
+        if (d.phase === 'open' && d.zone) { const z = saltZone(d.zone); if (z.el) window.ppFx106Open(z); }
+        else if (d.phase === 'copy' && d.zone) { const z = saltZone(d.zone); if (z.el) window.ppFx106Copy(z, d.cardName); }
+        else if (d.phase === 'close') window.ppFx106Close();
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_first_contact', onFirstContact);
 
     // ── Chaorc Interception: der Wurf (Als Vorgabe 26.9.) ──────────────
     // „Der geopferte Chaorc wird STATT DER GENERISCHEN SACRIFICE-ANIMATION
@@ -55458,6 +55492,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_heinz_boost', onHeinzBoost);
       socket.off('play_laser_cannon_shot', onLaserCannonShot);
       socket.off('play_androphobia_dread', onAndrophobiaDread);
+      socket.off('play_demonic_invasion', onDemonicInvasion);
+      socket.off('play_first_contact', onFirstContact);
+      socket.off('play_epic_entrance', onEpicEntrance);
       socket.off('play_chaorc_wurf', onChaorcWurf);
       socket.off('birthday_present_reveal_start', onBdayPresentStart);
       socket.off('birthday_present_pick_resolved', onBdayPresentResolved);

@@ -224,8 +224,7 @@ module.exports = {
       });
       // Fire enter-zone hooks (Ingo, Maya, Layn, Summoning Circle, etc.)
       await engine.runHooks('onCardEnterZone', {
-        enteringCard: inst, toZone: 'support', toHeroIdx: destHeroIdx,
-        _skipReactionCheck: true, ...engine.deckLandung(inst, _taken_deckIdx),   // v1393
+        enteringCard: inst, toZone: 'support', toHeroIdx: destHeroIdx, ...engine.deckLandung(inst, _taken_deckIdx),   // v1393
       });
 
       // Lock summoning for rest of turn

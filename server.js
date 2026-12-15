@@ -18329,7 +18329,7 @@ io.on('connection', (socket) => {
     (async () => {
       try {
         await room.engine.runHooks('onPlay', { _onlyCard: inst, playedCard: inst, cardName, zone: 'support', heroIdx, zoneSlot: freeSlot, _skipReactionCheck: true, ..._tribExtra });
-        await room.engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx, _skipReactionCheck: true, ..._tribExtra });
+        await room.engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx, ..._tribExtra });
         // Fire Bakhm's onSurpriseCreaturePlaced for surprise creature summons
         await room.engine.runHooks('onSurpriseCreaturePlaced', {
           surpriseCardName: cardName, surpriseOwner: pi, heroIdx,

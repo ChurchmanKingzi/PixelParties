@@ -172,6 +172,10 @@ const ENTRIES = [
   'app-fx-101',         // Future Tech Mecha Pilot Heinz: Übertaktung der Ausrüstung (zweiter Lauf) + HP-Zuschlag am Helden
   'app-fx-102',         // Future Tech Laser Cannon: Laserstrahl vom Aufladen bis zum Einschlag
   'app-fx-103',         // Androphobia: Gedankenblasen mit Verbotszeichen über dem getroffenen Helden
+  'app-fx-104',         // Demonic Invasion: Höllenriss nahe des Ziels, Horned Demons crashen hinein
+  'app-fx-105',         // Epic Entrance: der Held springt, dreht sich um 180° und kracht kopfüber auf die Kreatur
+  'app-fx-106',         // First Contact: dasselbe Höllenportal wie Demonic Invasion, aus dem die Kopien in ihre Support Zones strömen
+  'app-fx-107',         // Embodiment of Aeterna: Beschwörung aus der Ablage (flashigere Necromancy: Blitz, Lichtschacht, Ringe, Sterne)
   'app-campaign',
   'app-academy',          // Pixel Academy (Story-Kampagne im iframe, public/academy/)
   'app-skilltest',        // Modus „Skill Test" (Lobby, Vorbereitung, Kampfanzeige)

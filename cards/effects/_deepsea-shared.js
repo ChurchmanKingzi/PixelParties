@@ -815,7 +815,6 @@ async function tryBouncePlace(ctx) {
   });
   await engine.runHooks('onCardEnterZone', {
     enteringCard: newInst, toZone: 'support', toHeroIdx: bouncedHeroIdx,
-    _skipReactionCheck: true,
     _bypassDeadHeroFilter: landedOnDeadHero,
   });
 
@@ -1024,7 +1023,6 @@ async function landeNachBounce(ctx, data) {
   });
   await engine.runHooks('onCardEnterZone', {
     enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx,
-    _skipReactionCheck: true,
     _bypassDeadHeroFilter: landedOnDeadHero,
   });
   if (lockSummonsAfter) {
@@ -1420,7 +1418,6 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
   });
   await engine.runHooks('onCardEnterZone', {
     enteringCard: newInst, toZone: 'support', toHeroIdx: bouncedHeroIdx,
-    _skipReactionCheck: true,
     _bypassDeadHeroFilter: landedOnDeadHero2,
   });
   engine.sync();

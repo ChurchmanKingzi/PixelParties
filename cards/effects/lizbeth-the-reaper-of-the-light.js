@@ -498,7 +498,6 @@ async function handleBiomancyMirror(ctx) {
 
   await engine.runHooks('onCardEnterZone', {
     enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx,
-    _skipReactionCheck: true,
   });
 
   ctx.setFlag('placed', true);

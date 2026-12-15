@@ -3286,7 +3286,56 @@ class GameEngine {
     return true;
   }
 
+  /** Embodiment of Aeterna: `inst` ist soeben aus einer Ablage aufs Feld gekommen — meldet es allen Handkarten (und Crestinas Vorrat) beider Spieler, deren Skript `beiAblageBeschwoerungInHand` hat. */
+  _ablageBeschwoerungInHandMelden(inst) {
+    try {
+      const players = this.gs.players || [];
+      for (let pl = 0; pl < players.length; pl++) {
+        const ps = players[pl];
+        if (!ps) continue;
+        const namen = new Set(ps.hand || []);
+        for (const ci of this.cardInstances || []) if (ci.zone === 'creationZone' && ci.owner === pl) namen.add(ci.name);
+        for (const name of namen) {
+          const sk = loadCardEffect(name);
+          if (typeof sk?.beiAblageBeschwoerungInHand !== 'function') continue;
+          try { if (sk.beiAblageBeschwoerungInHand(this, pl, inst)) this.sync(); } catch (err) { console.error('[beiAblageBeschwoerungInHand]', name, err.message); }
+        }
+      }
+    } catch (err) { console.error('[_ablageBeschwoerungInHandMelden]', err.message); }
+  }
+
   async runHooks(hookName, hookCtx = {}) {
+    // ★ 15.12.2026 (Demonic Invasion: „the number of Creatures summoned before it this turn"): EIN Zähler über BEIDE Spieler und jeden Weg (Hand, Effekt, Platzierung), GANZ AM ANFANG von
+    // `runHooks` (vor den Zuhörern: Kreaturen, die die neue Kreatur selbst beschwört, zählen danach) und unabhängig von den Reaktionsfenstern (die bei verschachtelten Ketten ausfallen). `hookCtx._vorherBeschworen` = wie viele Kreaturen in diesem Zug (Zugnummer, jede Halbrunde
+    // zählt neu) VOR dieser aufs Feld kamen. Umsetzen (`_isMove`) ist keine Beschwörung und zählt nicht.
+    if (hookName === 'onCardEnterZone' && hookCtx.toZone === 'support' && hookCtx.enteringCard && !hookCtx._isMove && !hookCtx.enteringCard.faceDown) {
+      const _cdZ = this.getEffectiveCardData(hookCtx.enteringCard);   // wirksame Kartendaten: Biomancy-/Boulder-Tokens sind per Override `Creature/Token`
+      if (_cdZ && hasCardType(_cdZ, 'Creature')) {
+        const _bz = this.gs._beschworenDiesenZug;
+        const _n = (_bz && _bz.turn === this.gs.turn) ? _bz.n : 0;
+        hookCtx._vorherBeschworen = _n;
+        this.gs._beschworenDiesenZug = { turn: this.gs.turn, n: _n + 1 };
+        // ★ 15.12.2026 (First Contact: „which you have not summoned any copies of yet this game"): je Spieler und Basisname (ohne [B]/[W]) mitzählen, wie oft er diese Kreatur im Spiel schon beschworen
+        // hat. `hookCtx._vorherKopien` = Zahl VOR dieser Beschwörung (das On-Summon-Fenster reicht sie als `vorherKopien` durch). Dieselbe Stelle wie der Zugzähler, also jeder Weg (Hand, Effekt, Platzieren).
+        const _sumS = this.gs.players[hookCtx.enteringCard.controller ?? hookCtx.enteringCard.owner];
+        if (_sumS) {
+          const _map = _sumS._beschworenNamen || (_sumS._beschworenNamen = {});
+          const _k = baseCardName(hookCtx.enteringCard.name);
+          hookCtx._vorherKopien = _map[_k] || 0;
+          _map[_k] = (_map[_k] || 0) + 1;
+        }
+      }
+    }
+
+    // ★ 15.12.2026 (Embodiment of Aeterna: „Whenever either player summons one or more Creatures from their discard pile, reduce this card's level by the number of Creatures summoned"; Spielgestalter:
+    // „Hier zählen explizit auch ‚place'-Effekte, solange das Ziel aus dem Discard kommt"): JEDE Ankunft einer Creature aus der Ablage (Beschwören UND Platzieren; `revive` ohne Hooks nicht) wird an die
+    // Handkarten BEIDER Spieler gemeldet, deren Skript `beiAblageBeschwoerungInHand` anbietet. Dieselbe Stelle wie die Zähler oben, also unabhängig von Reaktionsfenstern und von jedem Weg.
+    if (hookName === 'onCardEnterZone' && hookCtx.toZone === 'support' && hookCtx.enteringCard && !hookCtx._isMove && !hookCtx.enteringCard.faceDown
+        && (hookCtx._summonedFromDiscard || hookCtx._summonedFromPile === 'discard')) {
+      const _cdA = this.getEffectiveCardData(hookCtx.enteringCard);
+      if (_cdA && hasCardType(_cdA, 'Creature')) this._ablageBeschwoerungInHandMelden(hookCtx.enteringCard);
+    }
+
     if (this.gs?._spellDamageLog && TREFFER_BEOBACHTER.has(hookName)) this._trefferBeobachten(hookName, hookCtx);   // Firework Cannon: „hits other targets“
     // ★ Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): zurückgestellte Wiederbelebungen geopferter Extra-Life-Träger kehren an den Haltepunkten
     // zurück, nachdem der Effekt der Karte gelaufen ist, die das Opfer verlangte (`_loeseOpferWiederbelebungen`) — vor den Zuhörern, damit z. B. ein Elixir of Immortality sie nicht
@@ -4287,11 +4336,17 @@ class GameEngine {
     }
 
     // After hooks, check for equip/summon/ability-triggered surprises
-    if (hookName === 'onCardEnterZone' && !this._surpriseNestingBlocked() && !hookCtx._skipReactionCheck) {
+    // ★ 15.12.2026 (Demonic Invasion: „either player summons a Creature", auch Platzieren): das On-Summon-Fenster (Surprise-on-Summon + `onCreatureSummoned`) gehört zu JEDER
+    // Beschwörung einer Kreatur (Ruling 3.10) — auch wenn der Aufrufer `_skipReactionCheck: true` setzt, um die allgemeine Reaktionskette für `onCardEnterZone` zu sparen (so tun es fast
+    // alle Platzier-/Deck-/Token-Pfade der Kartenskripte). Ausgenommen: Umsetzen (`_isMove`), verdeckt Gesetztes (`faceDown`) und ausdrücklich Stummes (`_keinFenster`: Puppets).
+    const _fensterTrotzSkip = hookName === 'onCardEnterZone' && hookCtx._skipReactionCheck === true && !hookCtx._isMove && !hookCtx._keinFenster
+      && hookCtx.toZone === 'support' && !!hookCtx.enteringCard && !hookCtx.enteringCard.faceDown
+      && (() => { const _cdF = this.getEffectiveCardData(hookCtx.enteringCard); return !!(_cdF && hasCardType(_cdF, 'Creature')); })();
+    if (hookName === 'onCardEnterZone' && !this._surpriseNestingBlocked() && (!hookCtx._skipReactionCheck || _fensterTrotzSkip)) {
       const enteringCard = hookCtx.enteringCard;
       const toZone = hookCtx.toZone;
       if (enteringCard && toZone === 'support') {
-        const cd = this._getCardDB()[enteringCard.name];
+        const cd = this.getEffectiveCardData(enteringCard);
         if (cd && !hasCardType(cd, 'Creature')) {
           // Styx 28.9.: Ausruestender nach Kontrolle (an einem uebernommenen
           // Helden handelt die Ausruestung fuer den Uebernehmer).
@@ -4320,11 +4375,18 @@ class GameEngine {
           // pi, null, null, chain, idx)`). Ohne diesen Merker koennte
           // Old Couple beim Wirken nicht mehr nachsehen, worauf es
           // ueberhaupt reagiert hat.
+          const _vorherBeschworen = hookCtx._vorherBeschworen || 0;   // 15.12.2026: s. Zählblock oben (Demonic Invasion)
+          // „original level" (Epic Entrance): das gedruckte Level der Kreatur aus der Kartendatenbank (nicht das von Effekten veränderte); Tokens ohne Datenbank-Kreatur: das wirksame Level.
+          const _dbCd = this._getCardDB()[enteringCard.name];
+          const _origLevel = (_dbCd && hasCardType(_dbCd, 'Creature') && Number.isFinite(_dbCd.level)) ? _dbCd.level : (Number.isFinite(cd.level) ? cd.level : 0);
           const _vorherigesFenster = this._summonWindow;
           this._summonWindow = {
             summonerIdx: _sumOwner, heroIdx: enteringCard.heroIdx,
             zoneSlot: enteringCard.zoneSlot, cardName: enteringCard.name,
-            level: cd.level ?? 0, turn: this.gs.turn,
+            level: cd.level ?? 0, turn: this.gs.turn, vorher: _vorherBeschworen,
+            vorherKopien: hookCtx._vorherKopien || 0,   // 15.12.2026 (First Contact): wie viele Kopien dieser Kreatur der Beschwörer im Spiel schon beschworen hatte
+            creature: enteringCard,   // 15.12.2026 (Epic Entrance): die beschworene Instanz — die Auflösung einer Hand-Reaktion bekommt nur die Kette
+            originalLevel: _origLevel,
           };
           try {
           await this.runHooks('onCreatureSummoned', {
@@ -4334,6 +4396,9 @@ class GameEngine {
             heroIdx: enteringCard.heroIdx,
             zoneSlot: enteringCard.zoneSlot,
             level: cd.level ?? 0,
+            originalLevel: _origLevel,   // gedrucktes Level (Epic Entrance)
+            vorher: _vorherBeschworen,   // Kreaturen, die in diesem Zug VOR dieser beschworen wurden (beide Spieler)
+            vorherKopien: hookCtx._vorherKopien || 0,   // Kopien dieser Kreatur, die der Beschwörer im Spiel VOR dieser beschworen hatte (First Contact)
             _initialCard: {
               cardName: enteringCard.name, owner: _sumOwner,
               cardType: cd.cardType || 'Creature',
@@ -14838,6 +14903,8 @@ class GameEngine {
     if (!opts._borisGefragt && await this.borisVerzicht(playerIdx, toDiscard, { source: opts.source, sourceOwner: opts.sourceOwner })) return;
     if (opts.source) await this.effectSourceGlow(opts.sourceOwner ?? playerIdx, opts.source);
     await this._paceHandDiscard();   // v696: Abstand zum vorigen Hand-Abwurf
+    // ★ Hammer Horse: genau 1 Karte (blind, die letzte Handkarte) → zurück ins Deck mischen + 1 ziehen.
+    if (toDiscard === 1 && (this.gs._batchDiscardDepth || 0) === 0 && await this._hammerHorseErsatz(playerIdx, ps.hand[ps.hand.length - 1], { source: opts.source, handIdx: ps.hand.length - 1 })) return;
     const _abwurfOp = toDiscard > 1 ? this._neueAbwurfVorgangsId() : undefined;   // W16b (A03-futuretech-07): ein Vorgang
     for (let i = 0; i < toDiscard; i++) {
       const cardName = ps.hand.splice(ps.hand.length - 1, 1)[0];   // per splice (nicht pop): Herkunft des Platzes wird so mitgefuehrt
@@ -18334,6 +18401,60 @@ this._deathWatch = (this._deathWatchStack || []).length
    *   (Champions Windsturm-Kaskade, Draws Gleichschritt). Gestempelt
    *   wird trotzdem, damit der NÄCHSTE Abwurf Abstand hält.
    */
+  /**
+   * ★ Hammer Horse: „Up to 3 times per turn, when you would discard exactly 1 card, you may shuffle that card back into your deck instead and then draw 1 card."
+   * Aufgerufen von den Hand-Abwurf-Primitiven, wenn GENAU 1 Karte abgeworfen würde (nicht in einem Stapel, nicht beim Handlimit). Verlangt eine eigene, wirksame Hammer Horse auf dem Brett
+   * mit Rest-Nutzungen im Zug (je Instanz bis 3) und ein freies Mischen ins Deck (Distracting Crystal sperrt). Ja → Karte ins Deck ihres Besitzers (gemischt), danach 1 Karte ziehen;
+   * `true` = der Abwurf ist ersetzt (kein onDiscard, die Karte liegt nicht in der Ablage); der Aufrufer behandelt ihn als erledigt (Kosten bezahlt: `gs._abwurfErsetztZaehler`).
+   * @param {{source?:string, handIdx?:number, schonEntnommen?:boolean, inst?:object}} o  `schonEntnommen`: der Aufrufer hat die Karte schon aus `ps.hand` genommen.
+   */
+  async _hammerHorseErsatz(playerIdx, cardName, o = {}) {
+    try {
+      const ps = this.gs.players[playerIdx];
+      if (!ps || !cardName || this._aborted) return false;
+      const pferd = this.cardInstances.find(i => i.name === 'Hammer Horse' && i.zone === ZONES.SUPPORT && !i.faceDown
+        && this.kontrolleurVon(i) === playerIdx && this.isCardEffectActive(i)
+        && !(i.counters?._hammerHorse && i.counters._hammerHorse.turn === this.gs.turn && i.counters._hammerHorse.n >= 3));
+      if (!pferd) return false;
+      if (require('./_crystals-shared').shuffleIntoDeckBlocked(this, playerIdx)) return false;
+      if (!o.schonEntnommen && !(ps.hand || []).includes(cardName)) return false;
+      const ja = await this.promptGeneric(playerIdx, {
+        type: 'confirm', title: 'Hammer Horse', showCard: 'Hammer Horse', cancellable: true, gerrymanderEligible: false, _cpuAutoConfirm: true,
+        message: `Shuffle ${cardName} back into your deck instead of discarding it, and then draw 1 card?`,
+      });
+      if (!ja || ja.cancelled || ja.confirmed === false) return false;
+      pferd.counters = pferd.counters || {};
+      const z = pferd.counters._hammerHorse;
+      pferd.counters._hammerHorse = { turn: this.gs.turn, n: (z && z.turn === this.gs.turn ? z.n : 0) + 1 };
+      let idx = o.handIdx;
+      if (!o.schonEntnommen) {
+        if (idx == null || idx < 0 || idx >= ps.hand.length || ps.hand[idx] !== cardName) idx = ps.hand.indexOf(cardName);
+        if (idx < 0) return false;
+      }
+      await this.effectSourceGlow(playerIdx, 'Hammer Horse');
+      // Hammerschlag: dumpfer Schlag + Bildschirmwackeln (Spielgestalter 15.12.2026) bei jeder Aktivierung.
+      this._broadcastEvent('play_screen_shake', { intensity: 'medium', sfx: { name: 'heavy_impact', rate: 0.55, volume: 1 } });
+      const deckBesitzer = this._handCardPileOwner(playerIdx, cardName);   // gestohlene Karten gehen ins Deck ihres Besitzers
+      this._broadcastEvent('play_pile_transfer', { owner: playerIdx, cardName, from: 'hand', to: 'deck', ...(Number.isInteger(idx) && idx >= 0 ? { fromHandIdx: idx } : {}),
+        ...(deckBesitzer !== playerIdx ? { fromOwner: playerIdx, toOwner: deckBesitzer } : {}) });
+      if (!o.schonEntnommen) ps.hand.splice(idx, 1);
+      const inst = o.inst || this._pickHandInstByOrigin(playerIdx, cardName, deckBesitzer !== playerIdx);
+      if (inst && this.cardInstances.includes(inst)) this._untrackCard(inst.id);
+      this.returnToPile(deckBesitzer, 'deck', cardName);   // ans Ende + mischen
+      this.gs._abwurfErsetztZaehler = (this.gs._abwurfErsetztZaehler || 0) + 1;
+      this._stampHandDiscard();
+      this.log('hammer_horse_shuffle', { player: ps.username, card: cardName, uses: pferd.counters._hammerHorse.n });
+      this.sync();
+      await this._delay(500);
+      await this.actionDrawCards(playerIdx, 1, { source: 'Hammer Horse' });
+      this.sync();
+      return true;
+    } catch (err) {
+      console.error('[_hammerHorseErsatz]', err.message);
+      return false;
+    }
+  }
+
   async actionDiscardHandCard(playerIdx, cardName, handIdx, opts = {}) {
     // Als Kosmetik-Ruling: auch Einzel-Abwürfe mit Effekt-Quelle
     // kündigen sich per Glow an; das Dedupe-Fenster in
@@ -18387,6 +18508,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       idx = ps.hand.indexOf(cardName);
       if (idx < 0) return false;
     }
+    // ★ Hammer Horse: „when you would discard exactly 1 card" — Einzel-Abwurf außerhalb eines Stapels (Batch) darf zurück ins Deck gemischt werden (+ 1 ziehen); der Abwurf gilt als erledigt.
+    if ((this.gs._batchDiscardDepth || 0) === 0 && !opts._kein1Ersatz && await this._hammerHorseErsatz(playerIdx, cardName, { source: opts.source, handIdx: idx })) return true;
     ps.hand.splice(idx, 1);
     // ── ABLAGE-ROUTING FÜR GESTOHLENE KARTEN (1.8., Als Ruling) ──────
     // Eine gestohlene Karte gehört beim Ablegen ins Deck ihres
@@ -19680,6 +19803,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       await this.runHooks('onCardEnterZone', {
         enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx,
         _skipReactionCheck: opts.skipReactionCheck === true,
+        _keinFenster: opts.skipReactionCheck === true,   // Puppets: ausdrücklich ohne On-Summon-Fenster
         _bypassDeadHeroFilter: onDeadHero || isPlacement,
         _isPlacement: isPlacement,
         ...(opts.hookExtras || {}),
@@ -21869,6 +21993,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
         let actuallyDiscarded = false;
         let rescuedFromDelete = false;
+        let _hhErsetzt = false;   // Hammer Horse hat den Abwurf ersetzt (Karte zurück im Deck, 1 gezogen)
         let resolvedCardName = null;
         let resolvedInst = null;
         // Capture the source hand index — needed for the broadcast
@@ -21900,7 +22025,12 @@ this._deathWatch = (this._deathWatchStack || []).length
                 source: opts.source || 'forced-delete',
               });
             }
-            if (!rescuedFromDelete) {
+            if (!rescuedFromDelete && !deleteMode && toDiscard === 1 && (this.gs._batchDiscardDepth || 0) === 1) {
+              // ★ Hammer Horse: „when you would discard exactly 1 card" — anstelle des Abwurfs zurück ins Deck mischen + 1 ziehen (die Karte ist schon aus der Hand genommen).
+              _hhErsetzt = await this._hammerHorseErsatz(playerIdx, cardName, { source: opts.source, handIdx: resolvedHandIdx, schonEntnommen: true, inst: resolvedInst });
+              if (_hhErsetzt) abgeworfen.push(cardName);
+            }
+            if (!rescuedFromDelete && !_hhErsetzt) {
               // Gestohlene Karten zurück ins Ursprungs-Deck (1.8.).
               const _po = this._handCardPileOwner(playerIdx, cardName);
               (this.gs.players[_po] || ps)[pileKey].push(cardName);
@@ -21936,7 +22066,11 @@ this._deathWatch = (this._deathWatchStack || []).length
               source: opts.source || 'forced-delete',
             });
           }
-          if (!rescuedFromDelete) {
+          if (!rescuedFromDelete && !deleteMode && toDiscard === 1 && (this.gs._batchDiscardDepth || 0) === 1) {
+            _hhErsetzt = await this._hammerHorseErsatz(playerIdx, result.cardName, { source: opts.source, handIdx: resolvedHandIdx, schonEntnommen: true, inst: resolvedInst });   // ★ Hammer Horse (s. oben)
+            if (_hhErsetzt) abgeworfen.push(result.cardName);
+          }
+          if (!rescuedFromDelete && !_hhErsetzt) {
             // Gestohlene Karten zurück ins Ursprungs-Deck (1.8.).
             const _po = this._handCardPileOwner(playerIdx, result.cardName);
             (this.gs.players[_po] || ps)[pileKey].push(result.cardName);
@@ -22035,7 +22169,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // the discards themselves. Delete-rescued cards (Cute Hydra)
         // never landed in the destination pile, so their on-delete
         // listeners shouldn't fire either way.
-        if (!rescuedFromDelete && resolvedInst) {
+        if (!rescuedFromDelete && !_hhErsetzt && resolvedInst) {
           resolvedInst.zone = destZone;
           // v1469: die Instanz folgt der Karte auf den FREMDEN Stapel
           // (wie in `actionDiscardHandCard`) — der Name lag schon richtig,
@@ -35328,6 +35462,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       await this.runHooks('onCardEnterZone', {
         enteringCard: inst, toZone: ZONES.SUPPORT, toHeroIdx: heroIdx,
         _skipReactionCheck: opts.skipReactionCheck === true,   // Platzierung = Beschwoerung fuer On-Summon-Trigger (Ruling 3.10.)
+        _keinFenster: opts.skipReactionCheck === true,
         _bypassDeadHeroFilter: true,
         _isPlacement: true,
         ...discardSummonExtras,
@@ -35336,7 +35471,6 @@ this._deathWatch = (this._deathWatchStack || []).length
     } else if (opts.fireHooks !== false && opts.negateEffects) {
       await this.runHooks('onCardEnterZone', {
         enteringCard: inst, toZone: ZONES.SUPPORT, toHeroIdx: heroIdx,
-        _skipReactionCheck: true,
         _bypassDeadHeroFilter: true,
         _isPlacement: true,
         ...discardSummonExtras,
@@ -60389,9 +60523,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps) return { bezahlt: false, erlassen: false };
     const stempelVor = this._borisStempelHeute(pi);
     const vor = (ps.hand || []).length;
+    const ersetztVor = this.gs._abwurfErsetztZaehler || 0;
     await this.actionPromptForceDiscard(pi, count, { selfInflicted: true, ...opts });
     const erlassen = !stempelVor && this._borisStempelHeute(pi);
-    return { bezahlt: erlassen || (ps.hand || []).length < vor, erlassen };
+    const ersetzt = (this.gs._abwurfErsetztZaehler || 0) > ersetztVor;   // Hammer Horse: Hand blieb gleich groß (Karte ins Deck, 1 gezogen), die Kosten sind trotzdem bezahlt
+    return { bezahlt: erlassen || ersetzt || (ps.hand || []).length < vor, erlassen };
   }
 
   /**

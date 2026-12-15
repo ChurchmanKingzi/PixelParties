@@ -190,7 +190,7 @@ async function placeBiomancyToken(engine, pi, heroIdx, potionName, level, opts =
       player: engine.gs.players[pi]?.username, hero: engine.gs.players[feld]?.heroes?.[heroIdx]?.name, potion: potionName,
       level: st.level, hp: st.hp, damage: st.damage, source: opts.sourceName || 'Biomancy',
     });
-    await engine.runHooks('onCardEnterZone', { enteringCard: tokenInst, toZone: 'support', toHeroIdx: heroIdx, _skipReactionCheck: true });
+    await engine.runHooks('onCardEnterZone', { enteringCard: tokenInst, toZone: 'support', toHeroIdx: heroIdx });
     return { inst: tokenInst, slot: actualSlot };
   }
   const placeResult = engine.safePlaceInSupport(potionName, feld, heroIdx, opts.slot ?? -1,
@@ -226,12 +226,10 @@ async function placeBiomancyToken(engine, pi, heroIdx, potionName, level, opts =
     source: opts.sourceName || 'Biomancy',
   });
 
-  // Eintritts-Hooks nachziehen (Pes'zet und Verwandte). `_skipReactionCheck`
-  // wie im urspruenglichen Biomancy-Pfad — die Platzierung ist kein
-  // eigener Aktivierungszeitpunkt.
+  // Eintritts-Hooks nachziehen (Pes'zet und Verwandte). Ohne `_skipReactionCheck`:
+  // die Platzierung des Tokens ist eine Beschwörung und öffnet das On-Summon-Fenster.
   await engine.runHooks('onCardEnterZone', {
     enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx,
-    _skipReactionCheck: true,
   });
 
   return { inst, slot: actualSlot };

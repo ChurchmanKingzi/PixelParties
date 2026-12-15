@@ -182,7 +182,6 @@ module.exports = {
     // deshalb ueber den zentralen Filter stumm). Platzier-Form wie Staff of Illusions.
     await engine.runHooks('onCardEnterZone', {
       enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx,
-      _skipReactionCheck: true,
       _bypassDeadHeroFilter: true,
       _isPlacement: true,
     });
