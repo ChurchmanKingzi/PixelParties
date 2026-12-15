@@ -202,3 +202,22 @@ test('Gegnerrunde: ein im Tausch geopfertes Ei löst weiterhin nichts aus (Rulin
   await beschwoere(t, 0);
   assert.equal(t.ps.gold, 0);
 });
+
+// ★ 15.12.2026 (Demonic Invasion): die Opfer-Beschwörung öffnet das On-Summon-Fenster (`onCreatureSummoned`) mit dem Zähler „vorher beschworen" — auch im Tausch-Weg (Dragoneer auf das Ei-Feld).
+for (const [name, tausch] of [['Tausch-Weg', true], ['Sonderfall im freien Feld', false]]) {
+  test(`${name}: On-Summon-Fenster öffnet, Zähler kennt das zuvor beschworene Ei`, async () => {
+    const t = neu({ brett: [{ name: 'Shimmering Dragonegg', turn: 5 }, ...(tausch ? [] : [])], deck: [EIER[0]] });
+    const fenster = [];
+    const orig = t.e.runHooks.bind(t.e);
+    t.e.runHooks = async (h, c) => { if (h === 'onCreatureSummoned') fenster.push({ vorher: c.vorher, name: c.cardName }); return orig(h, c); };
+    // Das Ei wurde "gerade eben" beschworen (Zähler: 1 Kreatur in diesem Zug)
+    await orig('onCardEnterZone', { _engine: t.e, toZone: 'support', enteringCard: t.inst[0], cardOwner: 0, _skipReactionCheck: true });
+    t.antw.galerie = EIER[0];
+    if (tausch) t.ps._requestedBouncePlaceSlot = { heroIdx: 0, slotIdx: 0, heroOwner: 0 };
+    const r = await beschwoere(t, tausch ? 0 : 1);
+    assert.ok(r && r.inst, 'Dragoneer beschworen');
+    const f = fenster.find(x => x.name === CARD);
+    assert.ok(f, 'Fenster für den Dragoneer geöffnet');
+    assert.equal(f.vorher, 1, 'das Ei zählt als zuvor beschworen');
+  });
+}

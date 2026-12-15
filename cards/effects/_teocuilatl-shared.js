@@ -217,9 +217,11 @@ async function sacrificeSummonIntoSlot(engine, pi, req, CARD_NAME_ARG) {
     zone: 'support', heroIdx, zoneSlot: slotIdx,
     _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero,
   });
+  // ★ 15.12.2026 (Demonic Invasion): auch die Opfer-Beschwörung öffnet das On-Summon-Fenster (`onCreatureSummoned`, Ruling 3.10: jede Beschwörung) — wie `summonCreatureWithHooks`
+  // ohne `_skipReactionCheck` auf `onCardEnterZone` (nur `onPlay` oben bleibt beim alten Standard).
   await engine.runHooks('onCardEnterZone', {
     enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx,
-    _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero,
+    _bypassDeadHeroFilter: onDeadHero,
   });
   engine.sync();
   return true; // placement consumed
@@ -362,9 +364,11 @@ async function placeAfterSacrificeSwap(engine, pi, data, CARD_NAME_ARG) {
     zone: 'support', heroIdx, zoneSlot: slotIdx,
     _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero,
   });
+  // ★ 15.12.2026 (Demonic Invasion): auch die Opfer-Beschwörung öffnet das On-Summon-Fenster (`onCreatureSummoned`, Ruling 3.10: jede Beschwörung) — wie `summonCreatureWithHooks`
+  // ohne `_skipReactionCheck` auf `onCardEnterZone` (nur `onPlay` oben bleibt beim alten Standard).
   await engine.runHooks('onCardEnterZone', {
     enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx,
-    _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero,
+    _bypassDeadHeroFilter: onDeadHero,
   });
   engine.sync();
   return true; // placement consumed

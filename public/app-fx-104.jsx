@@ -69,7 +69,7 @@
   /** Der Höllenriss: gezackter senkrechter Spalt um (rx, ry); `k` ∈ 0..1 = Öffnungsgrad (wächst von der Mitte aus), `t` für das Flackern. */
   function riss(s, rx, ry, hoehe, k, t) {
     if (k <= 0.02) return;
-    const halbH = Math.max(2, rd((hoehe / 2) * k)), breit = Math.max(2, rd(9 * Math.min(1, k * 1.15)));
+    const halbH = Math.max(2, rd((hoehe / 2) * k)), breit = Math.max(2, rd(16 * Math.min(1, k * 1.15)));
     const flacker = ((t / (TAKT * 2)) | 0) & 1;
     // dunkelroter Dither-Hof um den Spalt
     for (let dy = -halbH - 3; dy <= halbH + 3; dy++) {
@@ -98,10 +98,10 @@
       }
     }
     // Funkenschlag: kurze gezackte Linien vom Rand nach außen (wechseln im 2-Bild-Takt)
-    const arme = 5;
+    const arme = 7;
     for (let a = 0; a < arme; a++) {
       if (((t / (TAKT * 3)) | 0) % arme === a) continue;
-      const dy0 = rd((hash(a, 3) - 0.5) * halbH * 1.5), seite = a & 1 ? 1 : -1;
+      const dy0 = rd((hash(a, 3) - 0.5) * halbH * 1.6), seite = a & 1 ? 1 : -1;
       let x = seite * (breit - 1), y = dy0;
       for (let i = 0; i < 6 + (a % 3) * 2; i++) {
         zelle(s, rx + x, ry + y, i < 3 ? F.gelb : F.orange);
@@ -170,8 +170,8 @@
     const maxX = Math.floor(s.W / S), maxY = Math.floor(s.Hh / S);
     // Riss nahe am Ziel: auf der Seite mit mehr Platz, etwas höher als die Mitte; ganz im Bild
     const seite = cx < maxX / 2 ? 1 : -1;
-    const hoehe = Math.max(26, Math.min(48, rd(h * 1.5)));
-    const rx = Math.max(16, Math.min(maxX - 16, cx + seite * (rd(w / 2) + 12)));
+    const hoehe = Math.max(64, Math.min(92, rd(h * 2.6)));      // Riss größer als ein Dämon (Sprite 39 Zellen hoch)
+    const rx = Math.max(22, Math.min(maxX - 22, cx + seite * (rd(w / 2) + 18)));
     const ry = Math.max(rd(hoehe / 2) + 2, Math.min(maxY - rd(hoehe / 2) - 6, cy - 3));
     const tLetzt = treffer(n - 1);
 
@@ -184,7 +184,7 @@
     if (k > 0.2) {
       for (let e = 0; e < 22; e++) {
         const t0 = hash(e, 31) * 900, alter = ((t + t0) % 900) / 900;
-        const ex = rx + rd((hash(e, 32) - 0.5) * 14) + rd(Math.sin(alter * 6 + e) * 2), ey = ry + rd((hash(e, 33) - 0.5) * hoehe * 0.6) - rd(alter * 20);
+        const ex = rx + rd((hash(e, 32) - 0.5) * 26) + rd(Math.sin(alter * 6 + e) * 2), ey = ry + rd((hash(e, 33) - 0.5) * hoehe * 0.6) - rd(alter * 30);
         if (dichtOk(ex, ey, 1 - alter)) zelle(s, ex, ey, alter < 0.4 ? F.gelb : alter < 0.75 ? F.orange : F.hell);
       }
     }
@@ -193,13 +193,13 @@
     for (let i = 0; i < n; i++) {
       const tAb = RISS_MS + i * STAFFEL_MS, tAn = treffer(i);
       if (t < tAb - 170 || t >= tAn) continue;
-      if (t < tAb) { daemon(s, rx, ry + 12, k01((t - (tAb - 170)) / 170), t); continue; }      // tritt aus dem Riss (Dither herein)
+      if (t < tAb) { daemon(s, rx, ry + 18, k01((t - (tAb - 170)) / 170), t); continue; }      // tritt aus dem Riss (Dither herein)
       const p = ein((t - tAb) / FLUG_MS) * 0.55 + k01((t - tAb) / FLUG_MS) * 0.45;           // beschleunigt
       const zx = rd(rx + (cx - rx) * p), bogen = rd(-Math.sin(Math.PI * p) * 7);
-      const zy = rd((ry + 12) + (cy + 10 - (ry + 12)) * p) + bogen;
+      const zy = rd((ry + 18) + (cy + 10 - (ry + 18)) * p) + bogen;
       for (let sp = 1; sp <= 4; sp++) {                                                        // Glutschweif
         const pp = Math.max(0, p - sp * 0.07);
-        const tx = rd(rx + (cx - rx) * pp), ty = rd((ry + 12) + (cy + 10 - (ry + 12)) * pp) + rd(-Math.sin(Math.PI * pp) * 7) - 14;
+        const tx = rd(rx + (cx - rx) * pp), ty = rd((ry + 18) + (cy + 10 - (ry + 18)) * pp) + rd(-Math.sin(Math.PI * pp) * 7) - 14;
         if (dichtOk(tx, ty, 0.85 - sp * 0.18)) block(s, tx - 2, ty - 2, 5 - sp, 5 - sp, sp < 3 ? F.orange : F.rot);
       }
       daemon(s, zx, zy, 1, t);
