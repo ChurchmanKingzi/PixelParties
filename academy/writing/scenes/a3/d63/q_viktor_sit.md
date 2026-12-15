@@ -7,7 +7,7 @@ block: Nachmittag (werktags) / Vormittag (Wochenende) / Klippenpfad, Wasserfall 
 strand: side
 duty: skippable
 thread: quest-viktor
-covers: [q_viktor_sit, q_viktor_ed, q_viktor_monkey, q_viktor_eloise, q_viktor_felix, q_viktor_leona, q_viktor_father]
+covers: [q_viktor_sit, q_viktor_ed, q_viktor_monkey, q_viktor_eloise, q_viktor_felix, q_viktor_felix_ask, q_viktor_leona, q_viktor_father]
 status: neu
 ---
 
@@ -18,9 +18,10 @@ Jeden zweiten Tag sitzt Rowan Viktor Modell, werktags um drei, am Wochenende um 
 
 ## Festgelegt
 - Punkte und Stufen in `71-q-viktor-likeness.js` (STORY.likeness, Schwellen 4/8/12): Thema je +2 (je einmal), Fall zurückgeben +2 (einmal, braucht `viktor_case_*`), still sitzen +1, Grundwert +1, Labor +1, Felix danach +1 je Sitzung; „Was suchst du hier?“ beendet die Sitzung früh (−1, Zuneigung −1), Drängen −1. Stufe 2 Höhenlinien (`viktor_x_q_contours`), Stufe 3 Augen, Stufe 4 fertig → Abgabe am nächsten möglichen Tag.
-- Sitzungstage bis 94, nicht 66, 89–91, 93; verpasste Sitzungen rücken auf den nächsten möglichen Tag (OPEN O-333). Regen streicht Klippen, Wasserfall und Steg, Sturm alles außer Labor; Labor nicht an Tag 74, 75, 79, 82.
+- Sitzungstage bis 94, nicht 66, 89–91, 93; verpasste Sitzungen rücken auf den nächsten möglichen Tag (OPEN O-333). Regen, Schnee, Gewitter und Hagel streichen jede Sitzung im Freien (auch Stufen von Bungalow 7 und Terrassen: Viktor sitzt dort im Freien); Ausweichen ins Labor, nicht an Tag 74, 75, 79, 82. Eds Plane hilft nur bei Regen, nicht bei Gewitter oder Hagel.
 - Ed (ab der zweiten Sitzung, ohne Helfer, nicht während seiner eigenen Quest-Krise): Duell mit seinem Deck. Ed gewinnt → Viktor zeichnet ihn zuerst (Affe mit Cowboyhut, `ed_x_q_monkey`), Rowans nächste Sitzung rückt einen Tag. Rowan gewinnt → Ed trägt Staffelei und Kocher und hält einmal bei Regen die Plane (`ed_x_q_carried`).
-- Eloise (+2, Farbe in der Zeichnung, „Nobody's lines are where their color is“), Felix (+1, `viktor_4`, `felix_x_q_drawing_talk`), Leona (+2, Zeugin auf dem Markt, `leona_x_q_witness`, Viktors erstes Lachen `viktor_x_q_laughed`).
+- Bühnenplätze (Kartenrunde 8 geprüft): Klippenpfad am Treppenkopf unter dem Spectral-Point-Schild, Wasserfall am Sandrand des Beckens, Fährsteg halb den Steg hinunter, Stufen von Bungalow 7 auf dem Steg davor, Terrassen am Treppenkopf zwischen zwei Tischen.
+- Eloise (+2, Farbe in der Zeichnung, „Nobody's lines are where their color is“; nicht an Tag 84 Geburtstag und 87 Ausstellung, dann zur Sitzung danach), Felix (+1, `viktor_4`, `felix_x_q_drawing_talk`; Rowan fragt ihn im Design Lab, `q_viktor_felix_ask`, dabei ggf. erstes Kennenlernen mit Händedruck), Leona (+2, Zeugin auf dem Markt, `leona_x_q_witness`, Viktors erstes Lachen `viktor_x_q_laughed`).
 - Der Vatersatz (einmal, nur Trusted UND `viktor_journal_seen`, ab Stufe 2, ab der dritten Sitzung, ohne Helfer): „I drew my father once. After. Got the nose wrong. Didn't do faces after that.“ Rowan antwortet nur mit Stillsitzen oder „Mm.“ (`viktor_x_q_father_nose`).
 
 ## Ton
@@ -32,17 +33,33 @@ Ruhig, im Freien, viel Wind. Viktor redet in Geländebegriffen und schaut, wenn 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (7, zusammen ~2428 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_viktor_sit` — 71-q-viktor.js:246 · ~1334 Wörter
-- `q_viktor_ed` — 71-q-viktor.js:418 · ~290 Wörter
-- `q_viktor_monkey` — 71-q-viktor.js:466 · ~59 Wörter
-- `q_viktor_eloise` — 71-q-viktor.js:482 · ~178 Wörter
-- `q_viktor_felix` — 71-q-viktor.js:498 · ~254 Wörter
-- `q_viktor_leona` — 71-q-viktor.js:520 · ~227 Wörter
-- `q_viktor_father` — 71-q-viktor.js:541 · ~86 Wörter
+**Code-Szenen** (8, zusammen ~2546 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_viktor_sit` — 71-q-viktor.js:257 · ~1376 Wörter
+- `q_viktor_ed` — 71-q-viktor.js:438 · ~290 Wörter
+- `q_viktor_monkey` — 71-q-viktor.js:487 · ~59 Wörter
+- `q_viktor_eloise` — 71-q-viktor.js:503 · ~176 Wörter
+- `q_viktor_felix` — 71-q-viktor.js:519 · ~254 Wörter
+- `q_viktor_felix_ask` — 71-q-viktor.js:829 · ~62 Wörter
+- `q_viktor_leona` — 71-q-viktor.js:541 · ~227 Wörter
+- `q_viktor_father` — 71-q-viktor.js:562 · ~102 Wörter
 
 **Auslöser:**
-- (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
+- aufgerufen von `talkw_felix_day2` in Freetime felix
+- aufgerufen von `talkw_felix_day2@rare_common_room` in Freetime felix
+- aufgerufen von `talkw_felix_classes` in Freetime felix
+- aufgerufen von `talkw_felix_club_fair` in Freetime felix
+- aufgerufen von `talkw_felix_bonfire` in Freetime felix
+- aufgerufen von `talkw_felix_town` in Freetime felix
+- aufgerufen von `talkw_felix_beach` in Freetime felix
+- aufgerufen von `talkw_felix_week2` in Freetime felix
+- aufgerufen von `talkw_felix_tod` in Freetime felix
+- aufgerufen von `talkw_eve_felix_day2` in Freetime eve
+- aufgerufen von `talkw_eve_felix_classes` in Freetime eve
+- aufgerufen von `talkw_eve_felix_club_fair` in Freetime eve
+- aufgerufen von `talkw_eve_felix_bonfire` in Freetime eve
+- aufgerufen von `talkw_eve_felix_town` in Freetime eve
+- aufgerufen von `talkw_eve_felix_beach` in Freetime eve
+- aufgerufen von `talkw_eve_felix_week2` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - Affection viktor Stufe>=3 ← (Motor/Hülle oder nie gesetzt)
@@ -88,12 +105,15 @@ Ruhig, im Freien, viel Wind. Viktor redet in Geländebegriffen und schaut, wenn 
 - Rowan erfährt viktor_x_q_contours („He found the only way he could draw a face: as a survey, with contour lines closing in on…“) — wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); return !SHELTER[k] &&… (`q_viktor_sit`)
 - set q_viktor_hand — wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); return !SHELTER[k] &&… (`q_viktor_sit`)
 - set q_viktor_next — wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); return !SHELTER[k] &&… (`q_viktor_sit`)
-- +q_viktor_tarp — wenn nicht V(s, "q_viktor_sday") === s.day › wenn { const w = WX(s), k = HERE(s); return !SHELTER[k] && (w ==… (`q_viktor_sit`)
-- Affection ed +1 (Held the tarp) — wenn nicht V(s, "q_viktor_sday") === s.day › wenn { const w = WX(s), k = HERE(s); return !SHELTER[k] && (w ==… (`q_viktor_sit`)
+- +q_viktor_tarp — wenn nicht V(s, "q_viktor_sday") === s.day › wenn { const w = WX(s), k = HERE(s); return !SHELTER[k] && !!WET… (`q_viktor_sit`)
+- set q_viktor_tarpday — wenn nicht V(s, "q_viktor_sday") === s.day › wenn { const w = WX(s), k = HERE(s); return !SHELTER[k] && !!WET… (`q_viktor_sit`)
+- Affection ed +1 (Held the tarp) — wenn nicht V(s, "q_viktor_sday") === s.day › wenn { const w = WX(s), k = HERE(s); return !SHELTER[k] && !!WET… (`q_viktor_sit`)
+- set q_viktor_edday — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_ed`)
 - set q_viktor_ed — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_ed`)
 - Affection ed +2 (Best bet he ever lost) — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_ed`)
 - Rowan erfährt ed_x_q_carried („He lost a bet with you and, as agreed, carried Viktor's easel and stove to every sitting:…“) — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_ed`)
 - likeness_monkey  — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_monkey`)
+- set q_viktor_edday — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_monkey`)
 - Rowan erfährt ed_x_q_monkey („He won a bet with you to be drawn first, and Viktor drew him as a monkey in a cowboy hat.…“) — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_monkey`)
 - likeness_color  — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_eloise`)
 - likeness_add 2 — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_eloise`)
@@ -110,15 +130,17 @@ Ruhig, im Freien, viel Wind. Viktor redet in Geländebegriffen und schaut, wenn 
 - Affection felix +1 (Asked him to come and watch) — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_felix`)
 - set q_viktor_help — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_felix`)
 - +q_viktor_h_felix — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_felix`)
+- lernt felix kennen (Felix Okoro) — wenn !f(s) (`q_viktor_felix_ask`)
+- set q_viktor_help (`q_viktor_felix_ask`)
 - likeness_add 2 — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_leona`)
-- Rowan erfährt leona_x_q_witness („She once had a witness who could not describe a man's face but walked his whole route acr…“), viktor_x_q_laughed („He laughed out loud while drawing you, at Leona's witness who could walk a man's route to…“) — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_leona`)
+- Rowan erfährt leona_x_q_witness („She knows a case from an old book of trials: a witness who could not describe a man's fac…“), viktor_x_q_laughed („He laughed out loud while drawing you, at Leona's witness who could walk a man's route to…“) — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_leona`)
 - Affection leona +1 (Asked her for a case) — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_leona`)
 - set q_viktor_help — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_leona`)
 - +q_viktor_h_leona — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_leona`)
 - +q_viktor_father — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_father`)
 - Rowan erfährt viktor_x_q_father_nose („He drew his father once, afterwards, and got the nose wrong. He did not draw faces after …“) — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_father`)
 
-**Figuren (Anzahl Redezeilen):** viktor (47), ed (12), felix (5), leona (5), eloise (2)
+**Figuren (Anzahl Redezeilen):** viktor (45), ed (12), felix (7), leona (5), eloise (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_viktor_case` → Logik in 71-q-viktor.js

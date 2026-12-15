@@ -17,7 +17,7 @@ status: neu
 Felix steht an der Kritikwand und sieht abwechselnd Rowan und die Zeichnung an. Nach dem Leben gezeichnet (Ende A): „First face you've drawn. It's still a survey. It's also him.“, mit Auszeichnung; Viktor gibt Rowan die Höhenlinien-Studie und sieht ihn dabei an. Nach dem Foto (Ende B): „This is a photograph's face.“, knapp bestanden; Viktor gibt das Foto zurück: „Mm.“
 
 ## Festgelegt
-- Abgabe am Tag nach Stufe 4 bzw. vier Tage nach dem Foto, 16:00 im Design Lab (am Tag 94 wegen der Review Clinics 17:30), nie an 89–91 oder 93.
+- Abgabe am Tag nach Stufe 4 bzw. vier Tage nach dem Foto, 16:00 im Design Lab (am Tag 94 wegen der Review Clinics 17:30), nie an 89–91 oder 93. Felix und Viktor stehen vor den Pinbrettern der Kritikwand (links oben im Lab).
 - Ende A: Gegenstand „Viktor's Survey“, Zuneigung +3, `felix_x_q_verdict`; Ende B: „Holm Portrait“ (und die Studie, wenn Viktor schon Höhenlinien hatte), `felix_x_q_photograph`. Beide: Quest abgeschlossen, Skill und Andenken über den Rahmen. Das Blatt hängt danach an der Kritikwand (q_viktor_wall).
 - Verpasst Rowan die Abgabe, gibt Viktor allein ab; das Ergebnis erzählt er auf Nachfrage („Did Felix see the drawing?“) und reicht Studie bzw. Foto nach.
 
@@ -31,8 +31,8 @@ Felix langsam und warm, nimmt sich Zeit; ein leiser Höhepunkt ohne Jubel. Vikto
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~378 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_viktor_hand` — 71-q-viktor.js:611 · ~305 Wörter
-- `q_viktor_alone_ask` — 71-q-viktor.js:754 · ~73 Wörter
+- `q_viktor_hand` — 71-q-viktor.js:632 · ~305 Wörter
+- `q_viktor_alone_ask` — 71-q-viktor.js:775 · ~73 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_viktor_hand` → `q_viktor_hand` 15:30–19:00

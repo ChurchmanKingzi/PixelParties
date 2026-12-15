@@ -30,7 +30,7 @@ Ein Blick, ein Gedanke.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~76 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_viktor_wall` — 71-q-viktor.js:655 · ~76 Wörter
+- `q_viktor_wall` — 71-q-viktor.js:676 · ~76 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

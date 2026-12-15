@@ -384,7 +384,7 @@ function open(s, o) {
     const stA = stageOf(from), stB = stageOf(target);
     const cell = cellOf(CW, CH);
     ov.hidden = false;
-    const title = o.title || (mode === "ed" ? "Ed, by Viktor" : mode === "study" ? "Viktor's Survey" : mode === "photo" ? "Holm Portrait" : mode === "wall" ? "Viktor's sheet" : "Viktor's drawing");
+    const title = o.title || (mode === "ed" ? "Ed, by Viktor" : mode === "study" ? "Viktor's Survey" : mode === "photo" ? "Holm Portrait" : mode === "wall" ? ((s && s.flags && s.flags.met_viktor) ? "Viktor's sheet" : "On the critique wall") : "Viktor's drawing");
     ov.innerHTML = '<div style="max-width:min(96vw,' + Math.max(420, CW * cell + 40) + 'px);margin:0 auto"><h2>' + esc(title) + '</h2>'
       + '<div id="vkCv"></div><p id="vkInfo" style="min-height:3em;margin:12px 0 6px"></p></div>';
     const c = document.createElement("canvas"); c.width = CW; c.height = CH; const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
@@ -466,7 +466,8 @@ if (!hasDOM) return;
   setInterval(() => { try { redraw(); } catch (e) {} }, 1000);
   (window.ppSpotProviders = window.ppSpotProviders || []).push(() => {
     const s = cur(null); if (!MAP || !up(s)) return [];
-    return [{ id: "design_lab:viktor_sheet", label: "Viktor's sheet", map: MAP, tx: PX >> 4, ty: 2, px: PX, wpx: SW + 4, hpx: SH + 4, lid: "design_lab",
+    const met = !!(s && s.flags && s.flags.met_viktor);   // Namen erst nach dem Kennenlernen
+    return [{ id: "design_lab:viktor_sheet", label: met ? "Viktor's sheet" : "A sheet with an empty oval", map: MAP, tx: PX >> 4, ty: 2, px: PX, wpx: SW + 4, hpx: SH + 4, lid: "design_lab",
       action: { id: "viktor_sheet", scene: "q_viktor_wall" } }];
   });
   // Pockets › Survey: die Höhenlinien-Studie und Gretas Abzug (nur Anzeige, solange Rowan sie hat)

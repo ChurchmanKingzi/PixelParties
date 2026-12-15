@@ -33,7 +33,8 @@
 //   Abgabe q_viktor_hand (Stufe 4 oder Foto): am nächsten möglichen Tag 16:00–17:30 im Design Lab mit Felix. A (nach dem Leben):
 //     „First face you've drawn. It's still a survey. It's also him.“, Auszeichnung, Studie an Rowan, Viktor sieht ihn an. B (Foto):
 //     „This is a photograph's face.“, knapp bestanden, Viktor gibt das Foto zurück: „Mm.“
-//   C (nicht fertig): Tag 95 ab 17:00 auf dem Campus (q_viktor_oval): das leere Oval über Rowans Boden, drittes F; ab Tag 99 die Anhörung
+//   C (nicht fertig): Tag 95 ab 17:00 auf dem Campus (q_viktor_oval): das leere Oval über Rowans Boden, sein zweites F (GD140 ist einer
+//     der zwei Kurse aus viktor_5; Bibel: zwei F = Probezeit); ab Tag 99 die Anhörung
 //     bei der Kanzlerin als Gesprächsoption („Mm.“ … „Probation.“ … „I'm still here.“; OPEN O-331).
 // VERFALL/STILLE ENDEN (STORY.earlyWake): verpasste Sitzung → nächster möglicher Tag; verpasste Abgabe → Viktor gibt allein ab (A/B,
 //   Option „Did Felix see it?“); 14 Tage ohne Sitzung oder die Frist vorbei → C ohne Szene (Option „Your sheet…“).
@@ -97,20 +98,24 @@ const HAND_SAY = (d) => d === 94 ? "Five thirty" : "Four";
 const WIN = (d) => WEEKEND(d) ? [MIN(10), MIN(11, 45)] : [MIN(15), MIN(16, 45)];
 const PLACES = {
   cliffs: { lid: "cliff_path", spot: ["spectral", 24, 11], say: "The cliff path, below the tower.", at: "on the cliff path" },
-  falls: { lid: "waterfall", spot: ["falls", 31, 25], say: "The falls.", at: "at the falls" },
-  dock: { lid: "ferry_dock", spot: ["gate", 39, 35], say: "The jetty.", at: "on the jetty" },
+  falls: { lid: "waterfall", spot: ["falls", 23, 22], say: "The falls.", at: "at the falls" },          // am Sandrand des Beckens
+  dock: { lid: "ferry_dock", spot: ["gate", 36, 42], say: "The jetty.", at: "on the jetty" },           // halb den Steg hinunter
   porch: { lid: "commons_beach", spot: ["commons", 47, 25], say: "Your steps.", at: "on the steps of Bungalow 7" },
   terraces: { lid: "duel_terraces", spot: ["campus_west", 57, 46], say: "The Terraces.", at: "on the Terraces" },
   lab: { lid: "design_lab", spot: ["campus_east__0", 18, 8], say: "The Lab.", at: "in the Design Lab" }
 };
-const SHELTER = { porch: 1, terraces: 1, lab: 1 };        // Verandadach, Markisen, Wände
+// Abgabe an der Kritikwand (Pinbretter links oben im Lab, Viktors Blatt am mittleren): Felix und Viktor stehen davor
+const WALL_SPOT = { viktor: ["campus_east__0", 5, 4], felix: ["campus_east__0", 3, 4] };
+// Nur Wände halten Regen ab (Gegenlesen 15.12.2026: Viktor sitzt an den Stufen von Bungalow 7 und auf den Terrassen im Freien)
+const SHELTER = { lab: 1 };
 const OWN = (s) => V(s, "q_viktor_own") || null;
 const placeFor = (s, d) => OWN(s) || (WEEKEND(d) ? "falls" : "cliffs");
 const SCHED = (gap) => ({ run: (s) => { s.vars = s.vars || {}; const d = nextSit(s.day + gap); s.vars.q_viktor_next = d; s.vars.q_viktor_where = d ? placeFor(s, d) : null; }, _h: ["set", "q_viktor_next"] });
 const WHENW = (s, d) => d === s.day ? "Today" : d === s.day + 1 ? "Tomorrow" : d === s.day + 2 ? "Day after tomorrow" : DAYN[DOWN(d)];
+const WHENL = (s, d) => d === s.day ? "today" : d === s.day + 1 ? "tomorrow" : d === s.day + 2 ? "the day after tomorrow" : "on " + DAYN[DOWN(d)];
 const NEXT_SAY = (s) => { const d = V(s, "q_viktor_next"), k = V(s, "q_viktor_where");
   if (!d) return "\"That was the last one before Thursday.\" A pause. \"There aren't any more days.\"";
-  const t = WEEKEND(d) ? "Ten" : "Three", pl = OWN(s) ? "Same ground." : PLACES[k].say;
+  const t = WEEKEND(d) ? "Ten" : "Three", pl = PLACES[k].say;
   return "\"" + WHENW(s, d) + ". " + t + ". " + pl + "\""; };
 const PHOTO = (s) => V(s, "q_viktor_photo");
 const HAND = (s) => V(s, "q_viktor_hand") || 0;
@@ -122,17 +127,23 @@ const SIT_NOW = (k) => (s) => RUN(s) && !BUSY(s) && V(s, "q_viktor_next") === s.
 const STAYS = (k) => (s) => RUN(s) && SAT_TODAY(s) && V(s, "q_viktor_swhere") === k && s.minutes < WIN(s.day)[1] + 90 && UP(ID)(s);
 const HERE = (s) => V(s, "q_viktor_swhere") || V(s, "q_viktor_where") || "cliffs";
 const IN_LAB = (s) => HERE(s) === "lab";
-const RAINY = (s) => { const w = WX(s), k = HERE(s); return !SHELTER[k] && (w === "storm" || w === "rain"); };
+const WET_WX = { rain: 1, snow: 1, storm: 1, hail: 1 };
+const RAINY = (s) => { const w = WX(s), k = HERE(s); return !SHELTER[k] && !!WET_WX[w]; };
+const PLAIN_RAIN = (s) => { const w = WX(s); return w === "rain" || w === "snow"; };   // Eds Plane hält Regen ab, kein Gewitter und keinen Hagel
 const ED_WON = (s) => V(s, "q_viktor_ed") === "won";      // Rowan hat die Wette gewonnen
 const ED_LOST = (s) => V(s, "q_viktor_ed") === "lost";
-const TARP_OK = (s) => ED_WON(s) && NF("q_viktor_tarp")(s) && UP("ed")(s);
-const HELP = (id) => (s) => V(s, "q_viktor_help") === id && UP(id)(s);
+const TARP_OK = (s) => ED_WON(s) && NF("q_viktor_tarp")(s) && PLAIN_RAIN(s) && UP("ed")(s);
+const TARP_NOW = (s) => V(s, "q_viktor_tarpday") === s.day;
+// Eloise hat an Tag 84 Geburtstag (15:00, Theater) und an Tag 87 ihre Ausstellung (14:00–17:30): sie kommt zur Sitzung danach
+const HELP_AWAY = { eloise: [84, 87] };
+const HELP = (id) => (s) => V(s, "q_viktor_help") === id && UP(id)(s) && (HELP_AWAY[id] || []).indexOf(s.day) < 0;
 const NO_HELP = (s) => !V(s, "q_viktor_help");
 const ALONE = (s) => !V(s, "q_viktor_hnow");                // in dieser Sitzung kam kein Helfer
 const ED_COLD = (s) => { try { return Q.running(s, "ed") && [3, 4].indexOf(Q.stage(s, "ed")) >= 0; } catch (e) { return false; } };
 const ED_BET = (s) => !V(s, "q_viktor_ed") && (V(s, "q_viktor_n") || 0) >= 2 && !IN_LAB(s) && ALONE(s) && UP("ed")(s) && MET_("ed")(s) && !ED_COLD(s);
 const ED_PIC = (s) => ED_LOST(s) && !(s.vars.likeness || {}).ed && UP("ed")(s);
-const FATHER = (s) => NF("q_viktor_father")(s) && F("viktor_journal_seen")(s) && BONDV("viktor", 3)(s) && STAGE(s) >= 2 && ALONE(s) && (V(s, "q_viktor_n") || 0) >= 3;
+const FATHER = (s) => NF("q_viktor_father")(s) && F("viktor_journal_seen")(s) && BONDV("viktor", 3)(s) && STAGE(s) >= 2 && ALONE(s) && (V(s, "q_viktor_n") || 0) >= 3
+  && V(s, "q_viktor_edday") !== s.day && !TARP_NOW(s);
 // nächste Sitzung: jeden zweiten Tag; hat Ed die Wette gewonnen, rückt die erste danach einen Tag (Viktor zeichnet zuerst ihn)
 const NEXT_SIT = { run: (s) => { if (ED_LOST(s) && !V(s, "q_viktor_edgap")) { s.vars.q_viktor_edgap = 1; SCHED(3).run(s); } else SCHED(2).run(s); }, _h: ["set", "q_viktor_next"] };
 const CASES = ["ferry", "strand", "brackwater", "ashbeck"];
@@ -160,10 +171,10 @@ scene("q_viktor_start", {
   steps: [
     QUEST.begin(ID), QUEST.stage(ID, 1), SET("q_viktor_d0", (s) => s.day),
     N("On your way across campus you notice one window of the Design Lab still lit, low down at the far end.", { when: (s) => s.location !== "design_lab" }),
-    N("The Design Lab is empty, which it never is, and dim, which it always is by this hour. The cutting mats are bare. Somebody's noodles have gone cold on a windowsill."),
-    N("The only light is one lamp at the far end, over the last table, like a ship's light on a dark quay."),
+    N("The Design Lab has nearly emptied for the evening, and it's dim, which it always is by this hour. The cutting mats are bare. Somebody's noodles have gone cold on a windowsill."),
+    N("At the far end, over the last table, one lamp is on, like a ship's light on a dark quay."),
     { show: "viktor" },
-    N("Viktor sits under it in front of a board with a single sheet pinned to it. It's a card background, finished: the cliff path below the Spectral Tower, every ledge and nesting hole where it really is, the sea ruled flat behind."),
+    N("Viktor sits under it in front of a board with a single sheet pinned to it, the one that usually hangs on the critique wall. It's a card background, finished: the cliff path below the Spectral Tower, every ledge and nesting hole where it really is, the sea ruled flat behind."),
     N("In the middle, where a Hero's face would go, there's an oval in pencil. Nothing in it. He has a pencil in his hand. He isn't using it."),
     VK(`"Rowan."` + " He doesn't look round."),
     { choice: [
@@ -183,7 +194,7 @@ scene("q_viktor_start", {
     VK(`"Every Hero has a face. I hand in the ground and an oval. Three times now."`),
     LEARN("viktor_9", "viktor_13"),
     { choice: [
-      OPT(`"What happens if the oval's still empty on Thursday?"`, [VK(`"A third F this term."`), VK(`A pause. "Then I'm a name on a list in the Chancellor's office."`),
+      OPT(`"What happens if the oval's still empty on Thursday?"`, [VK(`"An F. My second this term."`), VK(`A pause. "Two's probation. A name on a list in the Chancellor's office."`),
         { think: "He says it the way he'd say the tide's out." }, LEARN("viktor_5")]),
       OPT(`"Why can't you draw faces?"`, [VK(`"Faces move."` + " He looks at the window, where there's nothing to see but his own lamp."), VK(`"Ground holds still. That's the trick."`)])
     ] },
@@ -230,10 +241,10 @@ scene("q_viktor_idle", {
 // ═══════════════ Sitzungen ═══════════════
 const INTRO = {
   cliffs: "Viktor has set up on the cliff path below the tower, on the one shelf of rock wide enough for a folding stool and an easel. He has put the stool with its back to the sea. For you.",
-  falls: "Viktor is on the flat rock beside the pool at the falls, easel planted, the spray drifting past him in slow sheets. He points you to a second rock with the falls behind it.",
-  dock: "Viktor is halfway down the jetty with his easel lashed to a pile, as if he expected the jetty to leave. He puts you on an upturned crate, with the arch and the sea behind you.",
-  porch: "Viktor is sitting on the boardwalk below Bungalow 7 with his easel against the rail. He points with the pencil: second step. You sit on the second step.",
-  terraces: "Viktor has taken an empty table under a striped awning on the Terraces and turned it into a drawing desk. He puts you on the step below, with the terraces falling away behind you."
+  falls: "Viktor is on the sand at the edge of the pool below the falls, easel planted, the spray drifting past him in slow sheets. He points you to a flat stone with the falls behind it.",
+  dock: "Viktor is halfway down the jetty with his easel lashed to a pile, as if he expected the jetty to leave. He puts you on an upturned crate, with the planks and the sea behind you.",
+  porch: "Viktor is sitting on the boardwalk below Bungalow 7 with his easel planted on the boards. He points with the pencil: the steps. You sit on the second one.",
+  terraces: "Viktor has set up at the top of the steps on the Terraces, easel planted between two tables. He puts you on the step below, with the terraces falling away behind you."
 };
 const TALKS = (s) => F("q_viktor_talks")(s) && V(s, "q_viktor_tday") !== s.day && !V(s, "q_viktor_mode");
 const TALKLINES = [
@@ -250,7 +261,7 @@ scene("q_viktor_sit", {
     { run: (s) => { s.vars = s.vars || {}; s.vars.q_viktor_swhere = s.vars.q_viktor_where || "cliffs"; s.vars.q_viktor_mode = null; }, _h: ["set", "q_viktor_swhere"] },
     { when: RAINY, jump: "rain" },
     { label: "go" },
-    SET("q_viktor_sday", (s) => s.day), SET("q_viktor_st0", (s) => STAGE(s)), { run: (s) => { const h = V(s, "q_viktor_help"); s.vars.q_viktor_hnow = h && UP(h)(s) ? h : null; if (h && !s.vars.q_viktor_hnow) s.vars.q_viktor_help = null; }, _h: ["set", "q_viktor_hnow"] }, SET("q_viktor_n", (s) => (V(s, "q_viktor_n") || 0) + 1),
+    SET("q_viktor_sday", (s) => s.day), SET("q_viktor_st0", (s) => STAGE(s)), { run: (s) => { const h = V(s, "q_viktor_help"); s.vars.q_viktor_hnow = h && HELP(h)(s) ? h : null; if (h && !UP(h)(s)) s.vars.q_viktor_help = null; }, _h: ["set", "q_viktor_hnow"] }, SET("q_viktor_n", (s) => (V(s, "q_viktor_n") || 0) + 1),
     { run: (s) => { if (!LK) return; LK.setGround(V(s, "q_viktor_where") || "cliffs").run(s); }, _h: ["likeness_ground"] },
     // Ort und Anfang
     N((s) => INTRO[HERE(s)] || INTRO.cliffs, { when: (s) => !IN_LAB(s) && V(s, "q_viktor_n") === 1 }),
@@ -259,10 +270,15 @@ scene("q_viktor_sit", {
     N("In the Lab, he pulls the board to the end of the last table and puts you on a stool against the wall. There's no window behind you. You watch him notice that.", { when: IN_LAB }),
     N("The note from Felix is still clipped to his folder. The orange pencil has smudged a little at THURSDAY.", { when: AND(IN_LAB, F("q_viktor_note")) }),
     // Eds Wettschuld: er trägt
-    N("Ed has carried the easel and the stove and, for reasons of his own, a second stool nobody asked for. He sets it all down very carefully, as instructed, and goes off to climb something until he's needed.",
-      { when: (s) => ED_WON(s) && !IN_LAB(s) && NF("q_viktor_ed_carry")(s) && UP("ed")(s) }),
-    { when: (s) => ED_WON(s) && !IN_LAB(s) && UP("ed")(s), flag: "q_viktor_ed_carry" },
-    N("The stove is already lit when you arrive. Ed waves from somewhere higher than he should be, and stays there.", { when: (s) => ED_WON(s) && !IN_LAB(s) && F("q_viktor_ed_carry")(s) && (V(s, "q_viktor_n") || 0) % 2 === 0 && UP("ed")(s) }),
+    { when: (s) => ED_WON(s) && !IN_LAB(s) && !TARP_NOW(s) && NF("q_viktor_ed_carry")(s) && UP("ed")(s), jump: "carry" },
+    N("The stove is already lit when you arrive. Ed waves from somewhere higher than he should be, and stays there.", { when: (s) => ED_WON(s) && !IN_LAB(s) && !TARP_NOW(s) && F("q_viktor_ed_carry")(s) && (V(s, "q_viktor_n") || 0) % 2 === 0 && UP("ed")(s) }),
+    { jump: "helpers" },
+    { label: "carry" },
+    { show: "ed" },
+    N("Ed has carried the easel and the stove and, for reasons of his own, a second stool nobody asked for. He sets it all down very carefully, as instructed, and goes off to climb something until he's needed."),
+    { exit: "ed" },
+    { flag: "q_viktor_ed_carry" },
+    { label: "helpers" },
     // Eds Bild (er hat die Wette gewonnen)
     { when: ED_PIC, scene: "q_viktor_monkey" },
     // Helfer
@@ -336,8 +352,8 @@ scene("q_viktor_sit", {
     N("When the light changes, he turns the board round so you can see."),
     { fx: async (C, S) => LK.open(S, { grow: true }) }, LK.seen(),
     // Stufe erreicht
-    { when: (s) => V(s, "q_viktor_st0") < 2 && STAGE(s) === 2, jump: "s2" },
-    { when: (s) => V(s, "q_viktor_st0") < 3 && STAGE(s) === 3, jump: "s3" },
+    { when: (s) => V(s, "q_viktor_st0") < 2 && STAGE(s) >= 2, jump: "s2" },
+    { when: (s) => V(s, "q_viktor_st0") < 3 && STAGE(s) >= 3, jump: "s3" },
     { when: (s) => V(s, "q_viktor_st0") < 4 && STAGE(s) === 4, jump: "s4" },
     N("A little more of you than last time. Not much. Enough that you can tell where he was looking.", { when: (s) => !V(s, "q_viktor_mode") }),
     N("The ground behind you is beautiful. You are where you were.", { when: (s) => V(s, "q_viktor_mode") === "push" }),
@@ -346,16 +362,18 @@ scene("q_viktor_sit", {
     N("It's you, but not the way a mirror has you: rings closing in on the tip of your nose, the hollows of your eyes drawn as two small valleys, your brow a ridge with the ground falling away below it. A survey of a face."),
     VK(`"Contours."`), VK(`A pause. "It's the only way in I could find."`),
     LEARN("viktor_x_q_contours"),
+    { when: (s) => STAGE(s) >= 3, jump: "s3" },
     { jump: "next" },
     { label: "s3" },
     N("Over the rings, now, there are features. Eyes in the valleys. A mouth where the ground flattens. Your hair, outlined like the edge of a wood on a map."),
     VK(`"Eyes."`), VK(`A pause. "I've never got as far as eyes."`),
+    { when: (s) => STAGE(s) >= 4, jump: "s4" },
     { jump: "next" },
     { label: "s4" },
     N((s) => "He stops, and looks at the paper, and then at you, and doesn't go back to the paper. It's you, as a Hero: your face, your hair the way you're wearing it this week, and behind you, measured to the meter, " + GNAME(s) + "."),
     VK(`"Done."`),
     SET("q_viktor_hand", (s) => handDay(s.day + 1)), QUEST.stage(ID, 2),
-    VK((s) => "\"Felix sees it " + WHENW(s, HAND(s)).toLowerCase().replace("day after tomorrow", "the day after tomorrow") + ". " + HAND_SAY(HAND(s)) + ". The Lab.\" A pause. \"Come. He'll want to look at both.\""),
+    VK((s) => "\"Felix sees it " + WHENL(s, HAND(s)) + ". " + HAND_SAY(HAND(s)) + ". The Lab.\" A pause. \"Come. He'll want to look at both.\""),
     { end: true },
     { label: "next" },
     NEXT_SIT,
@@ -371,16 +389,18 @@ scene("q_viktor_sit", {
     // Regen
     { label: "rain" },
     N((s) => HERE(s) === "falls" ? "The pool at the falls is pocked all over with rain. Viktor is under the trees at the edge of the clearing with the board wrapped in oilcloth against his chest."
-      : HERE(s) === "dock" ? "Rain is coming down the jetty in gray sheets. Viktor is under the WELCOME arch with the board wrapped in oilcloth against his chest."
+      : HERE(s) === "dock" ? "Rain is coming down the jetty in gray sheets. Viktor stands with his back to it, the board wrapped in oilcloth against his chest."
       : HERE(s) === "cliffs" ? "Rain is blowing up the cliff path off the sea. Viktor is pressed under the overhang with the board wrapped in oilcloth against his chest."
-      : "It's coming down too hard for any roof. Viktor stands with the board wrapped in oilcloth against his chest."),
+      : HERE(s) === "porch" ? "Rain is drumming on the boardwalk and running off the steps of Bungalow 7. Viktor stands under the eaves with the board wrapped in oilcloth against his chest."
+      : HERE(s) === "terraces" ? "The Terraces are empty, every umbrella streaming. Viktor stands under the nearest one with the board wrapped in oilcloth against his chest."
+      : "It's coming down too hard to draw. Viktor stands with the board wrapped in oilcloth against his chest."),
     { when: TARP_OK, jump: "tarp" },
     VK(`"Rain."`), VK(`A pause. "Paper won't take it."`),
     { choice: [
       OPT(`"The Design Lab, then. It's dry."`, [
         VK(`"Walls."` + " He looks at the rain as if it had been unfair on purpose."), VK(`"Fine."`),
         N("You go up through the wet together, him with the board under his coat, you with the stool."),
-        { time: 20 }, { goto: "design_lab", travel: 0 }
+        { time: 20 }, { goto: "design_lab", travel: 0 }, { mapTo: ["campus_east__0", 17, 9] }, { show: "viktor" }
       ], { when: (s) => !LAB_BUSY.has(s.day), goto: "labgo" }),
       OPT(`"The Design Lab? It's dry."`, [
         VK(`"Full today."` + " A pause. " + `"Everybody and their card."`),
@@ -398,7 +418,7 @@ scene("q_viktor_sit", {
     N("Ed is already there, which nobody arranged. He has a green tarp the size of a tent and is holding two corners of it up on a pair of fishing rods, grinning, with rain running off his hat brim in a little waterfall of its own."),
     SAY("ed", `"I FOUND a tarp! Viktor said bring the tarp. Get under, get under, I've got it."`),
     VK(`"He's got it."` + " Under the tarp it's dry and green-lit and loud with rain. Viktor unwraps the board."),
-    { flag: "q_viktor_tarp" }, AFF("ed", 1, "Held the tarp"),
+    { flag: "q_viktor_tarp" }, SET("q_viktor_tarpday", (s) => s.day), AFF("ed", 1, "Held the tarp"),
     { jump: "go" },
     // schon gesessen
     { label: "again" },
@@ -437,6 +457,7 @@ scene("q_viktor_ed", {
     { label: "duel" },
     VK(`"One game."` + " He sets the pencil down. " + `"I'll draw the rocks."`),
     N("You deal on whatever is flattest, with Ed's hat brim nodding over his cards like a second, smaller audience."),
+    SET("q_viktor_edday", (s) => s.day),
     { duel: "q_viktor_ed", opponent: "ed", opponentName: "Ed Venture", lines: DUEL_LINES, mustWin: false },
     SET("q_viktor_ed", (s) => ((s.duels || {}).q_viktor_ed === "won" ? "won" : "lost")),
     { when: ED_LOST, jump: "edwins" },
@@ -456,7 +477,7 @@ scene("q_viktor_ed", {
     { exit: "ed" },
     { jump: "end" },
     { label: "no" },
-    SET("q_viktor_ed", "declined"),
+    SET("q_viktor_ed", "declined"), SET("q_viktor_edday", (s) => s.day),
     SAY("ed", `"Okay! Okay. That's fair. I'll ask him again. Twelve."`),
     N("He goes off along the path, already looking at something higher."),
     { exit: "ed" },
@@ -469,7 +490,7 @@ scene("q_viktor_monkey", {
     N("Ed is there before either of you, with a rolled sheet under his arm and the face of somebody holding a winning ticket."),
     SAY("ed", `"LOOK at it."`),
     { fx: async (C, S) => LK.open(S, { mode: "ed", caption: "A monkey in a cowboy hat, drawn with enormous care. Every whisker is where it belongs. The brim sits at exactly the angle Ed wears it." }) },
-    LK.monkey(),
+    LK.monkey(), SET("q_viktor_edday", (s) => s.day),
     SAY("ed", `"It's ME. It's SO me. He got the HAT."`),
     VK(`"Hats hold still."`),
     N("Ed goes off to show it to somebody, at a run, holding it out in front of him like a flag."),
@@ -484,7 +505,7 @@ scene("q_viktor_eloise", {
     { show: "eloise" },
     N("Eloise comes along with a paintbox under one arm and her other hand held up, palm out, reading it: VIKTOR — ROWAN in green, and a time in blue."),
     SAY("eloise", `"Oh. Here. I'm here."`),
-    N("She sits down beside Viktor's stool, on the ground, opens the box, and says nothing else for a long while."),
+    N("She sits down beside Viktor's stool, cross-legged, opens the box, and says nothing else for a long while."),
     N("She paints you the way she paints everyone: not a face, but stripes. A brown-red, a strip of something paler, a blue that comes and goes. Viktor watches her brush more than he watches his own pencil."),
     N("After a while she holds her sheet out to him without looking up."),
     SAY("eloise", `"You're drawing where he stops. Look where the color changes instead."` + " She stops, and looks at you. " + `"Under the eye it goes... violet. A little violet. Nobody's lines are where their color is."`),
@@ -545,7 +566,7 @@ scene("q_viktor_father", {
     VK(`A pause. "Got the nose wrong."`),
     VK(`A pause. "Didn't do faces after that."`),
     { choice: [
-      OPT(`Sit still.`, [N("You sit still. The wind does what it does. After a while the pencil starts again, slower than before.")]),
+      OPT(`Sit still.`, [N((s) => IN_LAB(s) ? "You sit still. The lamp hums. After a while the pencil starts again, slower than before." : "You sit still. The wind does what it does. After a while the pencil starts again, slower than before.")]),
       OPT(`"Mm."`, [N("He looks up at that. At you, not past you, for about as long as it takes a wave to come in. Then back to the paper.")])
     ] },
     { flag: "q_viktor_father" }, LEARN("viktor_x_q_father_nose")
@@ -557,7 +578,7 @@ scene("q_viktor_photo", {
   steps: [
     { show: "viktor" },
     N("Viktor is outside Holm Photographic with his hands in his jacket pockets, reading the window display as if it were a tide table."),
-    VK(`"Half past four."`),
+    VK(`"She said half past four."` + " He looks at the door, not at you. " + `"She won't wait."`),
     { show: "greta" },
     N("Inside it smells of vinegar and old paper. Greta Holm is waiting behind the counter, as if she'd been told the time too.", { when: MET_("greta") }),
     N("Inside it smells of vinegar and old paper. A slender woman with a white bob and a loupe on a cord is waiting behind the counter, as if she'd been told the time too.", { when: NOT(MET_("greta")) }),
@@ -573,7 +594,7 @@ scene("q_viktor_photo", {
     SET("q_viktor_photo", "taken"), SET("q_viktor_hand", (s) => handDay(s.day + 4)), QUEST.stage(ID, 3),
     VK((s) => "\"" + DAYN[DOWN(HAND(s))] + ". " + HAND_SAY(HAND(s)) + ". The Lab.\" A pause. \"Felix.\""),
     LEARN("greta_x_q_portrait"),
-    { time: 30 }
+    { time: 20 }
   ]
 });
 
@@ -631,12 +652,12 @@ scene("q_viktor_hand", {
 scene("q_viktor_oval", {
   steps: [
     { show: "viktor" },
-    N("Viktor finds you a little after five. He has his folder under his arm, and it's flat; there's nothing in it now."),
-    VK(`"Pinned."`),
+    N("Viktor finds you. He has his folder under his arm, and it's flat; there's nothing in it now."),
+    VK(`"Pinned. Five o'clock."`),
     VK((s) => "A pause. \"The ground's yours. " + GNAME(s).charAt(0).toUpperCase() + GNAME(s).slice(1) + ". Every meter.\""),
     LK.end("C"), SET("q_viktor_end", "C"),
     { fx: async (C, S) => LK.open(S, { mode: "wall", title: "On the critique wall", caption: "Your ground, measured to the meter. In the middle, the oval. Nothing in it." }) },
-    VK(`"The oval's empty."`), VK(`A pause. "Third F. The grades go up on Monday."`),
+    VK(`"The oval's empty."`), VK(`A pause. "Second F. The grades go up on Monday."`),
     { choice: [
       OPT(`"I'm sorry."`, [VK(`"You sat. I didn't draw."`), VK(`A pause. "That's mine."`)]),
       OPT(`Say nothing, and stand there with him.`, [N("He stands next to you for a while, which from Viktor is most of a conversation."), AFF(ID, 1, "Stood with him")])
@@ -645,7 +666,7 @@ scene("q_viktor_oval", {
     VK(`"Keep this. It's the part I could do."`, { when: (s) => !!LK.study(s) }),
     { when: (s) => !!LK.study(s), item: "Viktor's Survey" },
     { flag: "q_viktor_c_told" },
-    NOTE("viktor", "Handed in the empty oval over my ground. Third F; the Chancellor's office sees the list on Monday."),
+    NOTE("viktor", "Handed in the empty oval over my ground. His second F this term; that means probation, and the Chancellor's office on Monday."),
     QUEST.finish(ID),
     { talk: true, time: 3 }
   ]
@@ -689,20 +710,20 @@ STORY.stageAt.push({ id: ID, lid: "design_lab", spot: PLACES.lab.spot, tag: "q_v
   when: (s) => { try { return !!s && STAYS("lab")(s); } catch (e) { return false; } } });
 STORY.stageAt.push({ id: ID, lid: "design_lab", spot: PLACES.lab.spot, tag: "q_viktor_lamp", own: true, scene: "q_viktor_idle",
   when: (s) => { try { return !!s && RUN(s) && V(s, "q_viktor_d0") === s.day && s.minutes < MIN(19, 30) && !SAT_TODAY(s); } catch (e) { return false; } } });
-STORY.stageAt.push({ id: ID, lid: "design_lab", spot: PLACES.lab.spot, tag: "q_viktor_hand", own: true, scene: "q_viktor_hand",
+STORY.stageAt.push({ id: ID, lid: "design_lab", spot: WALL_SPOT.viktor, tag: "q_viktor_hand", own: true, scene: "q_viktor_hand",
   when: (s) => { try { return !!s && RUN(s) && HAND(s) === s.day && HAND_NOW(s); } catch (e) { return false; } } });
-STORY.stageAt.push({ id: "felix", lid: "design_lab", spot: ["campus_east__0", 20, 7], tag: "q_viktor_felix", own: true, scene: "q_viktor_hand",
+STORY.stageAt.push({ id: "felix", lid: "design_lab", spot: WALL_SPOT.felix, tag: "q_viktor_felix", own: true, scene: "q_viktor_hand",
   when: (s) => { try { return !!s && RUN(s) && HAND(s) === s.day && HAND_NOW(s) && UP("felix")(s); } catch (e) { return false; } } });
 // Fototermin: Samstag vor Holm Photographic (Greta steht laut Tagesplan davor)
 STORY.stageAt.push({ id: ID, lid: "harbor", spot: ["harbour", 59, 14], tag: "q_viktor_photo", own: true, scene: "q_viktor_photo",
-  when: (s) => { try { return !!s && RUN(s) && PHOTO(s) === "agreed" && V(s, "q_viktor_pday") === s.day && s.minutes >= MIN(16) && s.minutes < MIN(17); } catch (e) { return false; } } });
+  when: (s) => { try { return !!s && RUN(s) && PHOTO(s) === "agreed" && V(s, "q_viktor_pday") === s.day && s.minutes >= MIN(16) && s.minutes < MIN(16, 40); } catch (e) { return false; } } });
 
 // ═══════════════ Kalender (nur feste Innen- und Ladentermine; Sitzungen nicht, sie hängen am Wetter) ═══════════════
 (window.ppDatesExtra = window.ppDatesExtra || []).push(
   { day: (s) => RUN(s) && !HAND(s) ? DEADLINE : null, at: "17:00", short: "Viktor's deadline", title: "Viktor's face from life on the critique wall", place: "design_lab" },
   { day: (s) => RUN(s) && HAND(s) && HAND(s) !== 94 ? HAND(s) : null, at: "16:00", short: "Felix (Viktor)", title: "Felix looks at Viktor's drawing", place: "design_lab" },
   { day: (s) => RUN(s) && HAND(s) === 94 ? 94 : null, at: "17:30", short: "Felix (Viktor)", title: "Felix looks at Viktor's drawing", place: "design_lab" },
-  { day: (s) => RUN(s) && PHOTO(s) === "agreed" ? V(s, "q_viktor_pday") : null, at: "16:30", short: "Holm Photographic", title: "Greta Holm takes your photograph for Viktor", place: "harbor" }
+  { day: (s) => RUN(s) && PHOTO(s) === "agreed" ? V(s, "q_viktor_pday") : null, at: "16:30", short: "Holm Photographic", title: "Holm Photographic: your photograph for Viktor", place: "harbor" }
 );
 
 // ═══════════════ Morgens: verpasste Termine, stille Enden (STORY.earlyWake; liefert nie eine Weckzeit) ═══════════════
@@ -735,13 +756,13 @@ const HELP_ASK = (id) => (s) => RUN(s) && !BUSY(s) && NO_HELP(s) && NF("q_viktor
 const PHOTO_ASK = (s) => RUN(s) && !BUSY(s) && STAGE(s) < 4;
 const PHOTO_DAY = (s) => PHOTO_DAYS.find((d) => d > s.day || (d === s.day && s.minutes < MIN(16))) || null;
 scene("q_viktor_photo_ask", {
-  steps: [ME("\"What if Greta Holm took a photograph of me? You could draw from that.\""),
+  steps: [ME((s) => MET_("greta")(s) ? "\"What if Greta Holm took a photograph of me? You could draw from that.\"" : "\"What if somebody at Holm Photographic took a photograph of me? You could draw from that.\""),
       { when: (s) => s.day < 83, jump: "no" },
       { when: (s) => !PHOTO_DAY(s), jump: "late" },
       N("He doesn't answer for a while. He looks at the folder, where Felix's note is."),
       VK(`"Felix said from life."`), VK(`A pause. "Felix also said Thursday."`),
       SET("q_viktor_photo", "agreed"), SET("q_viktor_pday", (s) => PHOTO_DAY(s)),
-      VK((s) => "\"" + (V(s, "q_viktor_pday") === s.day ? "Today" : "Saturday") + ". Half past four. Holm's, on the harbor.\" A pause. \"No more sittings, then. I'll draw from the paper.\""),
+      VK((s) => "\"" + (V(s, "q_viktor_pday") === s.day ? "Today" : DOWN(s.day) === 5 ? "Next Saturday" : "Saturday") + ". Half past four. Holm's, on the harbor.\" A pause. \"No more sittings, then. I'll draw from the paper.\""),
       { talk: true, time: 2 }, { end: true },
       { label: "no" },
       VK(`"Felix said from life."`), VK(`A pause. "There's time."`),
@@ -777,11 +798,12 @@ OPTS.viktor = [
     steps: [ME("\"Saturday at Holm's?\""), VK(`"Half past four. She closes at five. She won't wait."`), { talk: true, time: 1 }] },
   { text: "\"When does Felix see it?\"", when: (s) => RUN(s) && !!HAND(s),
     steps: [ME("\"When does Felix see it?\""), VK((s) => "\"" + (HAND(s) === s.day ? "Today" : WHENW(s, HAND(s))) + ". " + HAND_SAY(HAND(s)) + ". The Lab.\""), { talk: true, time: 1 }] },
-  { text: "\"What if Greta Holm took a photograph of me?\"", when: PHOTO_ASK, steps: [{ scene: "q_viktor_photo_ask" }] },
+  { text: "\"What if Greta Holm took a photograph of me?\"", when: AND(PHOTO_ASK, MET_("greta")), steps: [{ scene: "q_viktor_photo_ask" }] },
+  { text: "\"What if Holm Photographic took a photograph of me?\"", when: AND(PHOTO_ASK, NOT(MET_("greta"))), steps: [{ scene: "q_viktor_photo_ask" }] },
   { text: "\"Did Felix see the drawing?\"", when: AND(F("q_viktor_alone"), NF("q_viktor_alone_told")), steps: [{ scene: "q_viktor_alone_ask" }] },
   { text: "\"Your sheet. On the critique wall.\"", when: (s) => (F("q_viktor_c_quiet")(s) || F("q_viktor_lapsed")(s)) && NF("q_viktor_c_told")(s),
     steps: [ME("\"Your sheet. On the critique wall.\""),
-      VK(`"I stopped waiting at the ground."` + " A pause. " + `"Pinned it early. Saves Felix the walk."`, { when: F("q_viktor_lapsed") }),
+      VK(`"Nobody sat. So I pinned what I had."` + " A pause. " + `"Saves Felix the walk."`, { when: F("q_viktor_lapsed") }),
       VK(`"The oval's empty."` + " A pause. " + `"The ground's yours."`),
       { when: (s) => !!LK.study(s), item: "Viktor's Survey" },
       VK(`"Keep that. It's the part I could do."`, { when: (s) => !!LK.study(s) }),
@@ -799,13 +821,18 @@ OPTS.eloise = [
       SET("q_viktor_help", "eloise"), { talk: true, time: 2 }] }
 ];
 OPTS.felix = [
-  { text: "\"Viktor's drawing me for your deadline. Would you come and watch?\"", when: HELP_ASK("felix"),
-    steps: [ME("\"Viktor's drawing me for your deadline. Would you come and watch?\""),
+  { text: "\"Viktor's drawing me for your deadline. Would you come and watch?\"", when: AND(HELP_ASK("felix"), MET_("felix")),
+    steps: [{ scene: "q_viktor_felix_ask" }] },
+  { text: "\"Are you Felix? From the studio? Viktor's drawing me for your deadline.\"", when: AND(HELP_ASK("felix"), NOT(MET_("felix"))),
+    steps: [{ scene: "q_viktor_felix_ask" }] }
+];
+scene("q_viktor_felix_ask", {
+  steps: [ME((s) => MET_("felix")(s) ? "\"Viktor's drawing me for your deadline. Would you come and watch?\"" : "\"Are you Felix? From the studio? Viktor's drawing me for your deadline.\""),
       SAY("felix", `"Felix."` + " He holds out a hand with paint on two knuckles. " + `"And you'd be the face."`, { when: NOT(MET_("felix")) }),
       { when: NOT(MET_("felix")), run: (s, io) => MET("felix", "Felix Okoro").run(s, io), _h: ["met", "felix", "Felix Okoro"] },
       SAY("felix", `"He's drawing you."` + " A slow smile. " + `"From life. I'll come and be furniture. I won't help; he'd hate it, and he'd be right."`),
-      SET("q_viktor_help", "felix"), { talk: true, time: 2 }] }
-];
+      SET("q_viktor_help", "felix"), { talk: true, time: 2 }]
+});
 OPTS.leona = [
   { text: "\"Viktor's trying to draw a face. Have you got a case for him?\"", when: AND(HELP_ASK("leona"), MET_("leona")),
     steps: [ME("\"Viktor's trying to draw a face. Have you got a case for him?\""),

@@ -1658,7 +1658,7 @@ _Stimmung:_ The door opens. The school keeps smiling while a handful of people p
 
 **Abend / Campus**
 
-- 17:00 [A Face from Life V – Das leere Oval an der Wand](scenes/a3/d95/q_viktor_oval.md) `side` `skippable` — Ist am Donnerstag um fünf nichts fertig, findet Viktor Rowan auf dem Campus: Er hat das Blatt angepinnt, Rowans Boden metergenau, in der Mitte das leere Oval. Das dritte F. Er gibt Rowan, was er konnte (die Studie, falls es sie gibt). Tage später: „Probation. I'm still here.“
+- 17:00 [A Face from Life V – Das leere Oval an der Wand](scenes/a3/d95/q_viktor_oval.md) `side` `skippable` — Ist am Donnerstag um fünf nichts fertig, findet Viktor Rowan auf dem Campus: Er hat das Blatt angepinnt, Rowans Boden metergenau, in der Mitte das leere Oval. Sein zweites F in diesem Trimester (Bibel: zwei F = Probezeit; OPEN O-331). Er gibt Rowan, was er konnte (die Studie, falls es sie gibt). Tage später: „Probation. I'm still here.“
 
 ## Rahmen (täglich)
 

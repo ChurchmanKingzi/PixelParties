@@ -14,7 +14,7 @@ status: neu
 # A Face from Life V – Das leere Oval an der Wand
 
 ## Kurzfassung
-Ist am Donnerstag um fünf nichts fertig, findet Viktor Rowan auf dem Campus: Er hat das Blatt angepinnt, Rowans Boden metergenau, in der Mitte das leere Oval. Das dritte F. Er gibt Rowan, was er konnte (die Studie, falls es sie gibt). Tage später: „Probation. I'm still here.“
+Ist am Donnerstag um fünf nichts fertig, findet Viktor Rowan auf dem Campus: Er hat das Blatt angepinnt, Rowans Boden metergenau, in der Mitte das leere Oval. Sein zweites F in diesem Trimester (Bibel: zwei F = Probezeit; OPEN O-331). Er gibt Rowan, was er konnte (die Studie, falls es sie gibt). Tage später: „Probation. I'm still here.“
 
 ## Festgelegt
 - Ende C: Tag 95 ab 17:00 auf dem Campus; sonst still am Morgen danach, ebenso bei 14 Tagen ohne Sitzung (Verfall, OPEN O-335). Nachgereicht über die Option „Your sheet. On the critique wall.“
@@ -29,8 +29,8 @@ Leise, ohne Vorwurf. „You sat. I didn't draw. That's mine.“
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~95 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_viktor_oval` — 71-q-viktor.js:631 · ~95 Wörter
+**Code-Szenen** (1, zusammen ~93 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_viktor_oval` — 71-q-viktor.js:652 · ~93 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_viktor_oval` → `q_viktor_oval` 17:00–20:00
@@ -47,7 +47,7 @@ Leise, ohne Vorwurf. „You sat. I didn't draw. That's mine.“
 - likeness_end C
 - set q_viktor_end
 - +q_viktor_c_told
-- Notiz viktor: „Handed in the empty oval over my ground. Third F; the Chancellor's office sees the list o…“
+- Notiz viktor: „Handed in the empty oval over my ground. His second F this term; that means probation, an…“
 
 **Figuren (Anzahl Redezeilen):** viktor (8)
 
