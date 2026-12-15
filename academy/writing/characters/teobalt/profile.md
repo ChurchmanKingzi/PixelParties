@@ -36,10 +36,10 @@ Teobalt ist der Mann mit dem Klemmbrett, der sich um Dinge kümmert, die nicht s
 - Wenn Teobalt vom Licht im Waschsalon weiß (`rowan_x_laundromat_light`, `bf_round`): "Somebody keeps a light on for you. Good. I've wondered who does that, for people who do it for others."
 
 ## Geheimnisse
-- **Familie (tief):** Kleine Bergstadt, Ältester von sechs; die Mutter hat Multiple Sklerose, er ist seit zehn der „Projektleiter“ der Familie. Mit fünfzehn hatte sie an einem Tag einen Schub, an dem er „everything under control“ hatte; seitdem traut er keinem Plan ganz und macht nur mehr davon. Auf der Insel weiß es niemand. Bekannt ist nur `teobalt_5` (sechs Kinder, ein Bad, Wachsmalrota mit zehn). Die MS und der Schub dürfen frühestens ab **Trusted** und **Woche 3** heraus, nicht beiläufig, am besten nachdem Rowan etwas ungefragt für ihn getan hat (Bibel `teobalt_e2`). Schlüssel neu (Vorschlag): `teobalt_x_mother_ms`, `teobalt_x_relapse_fifteen`.
-- **Die Farben sind Geschwister (privater Witz):** Die Rota-Farben sind nach den Temperamenten seiner Geschwister benannt; Orange ist sein Bruder Luc. **Teal ist kein Temperament** (Spielgestalter 10.12.2026): Es ist seine Schwester Teal, die zweite der sechs, die jung gestorben ist (wie und wann offen). Er benutzt die Farbe in Gedenken an sie, für Sorgen und für Leute, die tun, was sie gesagt haben; daher „Nobody ever notices the teal“ (`37-bridge.js`). Er erzählt es kaum jemandem; Rowan erfährt es in seiner Quest. Da Rowan in `chat_teobalt` „orange“ war, ist das ein kleines Geschenk ab **Friend**. Schlüssel neu (Vorschlag): `teobalt_x_orange_luc`.
-- **„Things I could not fix“ (`teobalt_8`, offen):** private Liste, länger als er zugibt; nur **Trusted**. Nicht mit der öffentlichen Liste unerklärter Dinge (`teobalt_x_unexplained_list`) verwechseln.
-- **Er bittet nie um Hilfe für sich (`teobalt_7`, offen):** Rowan kann es ab **Friend** bemerken („his lists have everybody's name on them but one“).
+- **Familie (tief):** Kleine Bergstadt, Ältester von sechs; die Mutter hat Multiple Sklerose, er ist seit zehn der „Projektleiter“ der Familie. Mit fünfzehn hatte sie an einem Tag einen Schub, an dem er „everything under control“ hatte; seitdem traut er keinem Plan ganz und macht nur mehr davon. Auf der Insel weiß es niemand außer Rowan nach der Quest. Gebaut (Quest „The Thing That Can't Be Scheduled“, 15.12.2026): `teobalt_x_mother_ms`, `teobalt_x_relapse_fifteen` erfährt Rowan in `q_teobalt_teal` ab 76 Zuneigung, sonst in `q_teobalt_return` auf Nachfrage; vorher nur „She has a condition. It's managed.“
+- **Die Farben sind Geschwister (privater Witz):** Die Rota-Farben sind nach den Temperamenten seiner Geschwister benannt; Orange ist sein Bruder Luc. **Teal ist kein Temperament** (Spielgestalter 10.12.2026): Es ist seine Schwester Teal, die zweite der sechs, ein Jahr jünger als er, mit sieben an einer Hirnhautentzündung gestorben („ill on a Tuesday and gone on the Thursday“; Festlegung beim Bau der Quest, OPEN O-282). Sie stand immer schon mit Schuhen an der Tür. Er benutzt die Farbe in Gedenken an sie, für Sorgen und für Leute, die tun, was sie gesagt haben; daher „Nobody ever notices the teal“ (`37-bridge.js`). Rowan erfährt es in `q_teobalt_teal` (`teobalt_x_q_teal_sister`, tief; `teobalt_x_orange_luc`). Die übrigen Geschwisterfarben bleiben offen.
+- **„Things I could not fix“ (`teobalt_8`):** private Liste, länger als er zugibt; liegt als letzte Seite im Ordner IN CASE (`q_teobalt_folder`), er blättert schnell weiter. Nach der Quest steht dort auch Rowans Handschrift. Nicht mit der öffentlichen Liste unerklärter Dinge (`teobalt_x_unexplained_list`) verwechseln.
+- **Er bittet nie um Hilfe für sich (`teobalt_7`):** Rowan kann es ab **Friend** bemerken („his lists have everybody's name on them but one“). In `q_teobalt_call` gibt er seine Liste zum ersten Mal ab (an Rowan ganz oder halb).
 - **Freddie** ist kein Geheimnis, nur für ihn selbst eines; alle anderen (Baylee, Marit, Nathan, Jun-ho) sehen es.
 - **Gesperrt in Akt 1:** Ereignisprotokoll, Oktavias Vertuschung, Marrow, das Leck an Bex (Bibel-Arc ab Akt 2). Höchstens: Er bewundert Octavias Effizienz (ab Tag 12) und mag keine Geheimnisse der Leitung vor den Studierenden (`teobalt_dislike_4`).
 
@@ -85,8 +85,11 @@ Teobalt ist der Mann mit dem Klemmbrett, der sich um Dinge kümmert, die nicht s
 - Teobalt & Freddie (`tf_*`, Faden `teobalt-freddie`): goldene Spalte (Gold = Farbe ihrer Jacke), Plan mit leerem Anhang B, Morgenstrand 06:40, Bahnen aus Seil, „06:40. FREDDIE + TEOBALT. EVERY DAY. NO END DATE.“ oder ihr Zettel „IF YOU ARE GOING TO TIME ME YOU CAN JOLLY WELL GET IN“, Rennen und „well swum“-Regel (gestritten wird nach dem Frühstück).
 - Umbra: Dach dreimal gepeilt, „Level, level, level.“; Häuser nach Seltenheit benannt; als Delegierter: keine Akte für Umbra House, LOCKS AND PAINT seit neun Jahren, RESTORATION WORKS „to be met by the Founder, personally“, Initialen des Kanzlerbüros.
 
+- Quest „The Thing That Can't Be Scheduled“ (`q_teobalt_*`, Faden `quest-teobalt`, Modul `71-q-teobalt-rota.js`): Rowan brachte ihm Essen in den Ratssaal und fragte nach zu Hause (`teobalt_e2_done`); drei Termine in teal (Stühle, Boiler, Protokolle); er prüfte Rowans Boilerzeile („it's how I sleep“); Rowan fand den Doppeltermin Freddie (Bucht/Campus Store) und sagte es ihm, tauschte still oder ließ es laufen (`q_teobalt_err`); nummerierte Entschuldigung an der Tür; „Why teal?“ im Rare-Aufenthaltsraum; der Ordner IN CASE; der Anruf (Mutter, Schub), Rowan übernahm drei Tage die Liste ganz (`q_teobalt_trust` full, „I'm not going to call to check“) oder halb (Anrufe am Postschalter); das Rohr in Bungalow 2, die Ratssitzung als sein Vertreter; Rückkehr Freitagabend, „sit down and eat“, Rückseite in Rowans Schrift, Andenken „Teobalt's Duty Roster“ (VANCE: OFF DUTY, PERMANENTLY; „still on call“). Rowan steht auf dem Aushang in Mamas Küche und im Ratssaal (`STORY.rota`).
+
 **Entscheidungs-Flags, auf die künftiger Text reagieren MUSS:**
 - `tf_helped` / `tf_talk` / `tf_discouraged` (Anhang B, Rat), `tf_stayed` / `tf_left_towel` / `tf_freddie_knows_towel`, `tf_sums` (Krabbenkarte offen), `tf_appointment` / `tf_told_her` / `tf_open`, `tf_together`, `tf_slow_way`, `tf_race_done`: Ab Woche 2 jede Freetime-Zeile zu Freddie danach staffeln. Rowan, der Anhang B mitgeschrieben hat, ist für ihn Mitautor.
+- Quest: `q_teobalt_err` (tell | swap | ran), `q_teobalt_trust` (full | half), `q_teobalt_funded` (Rat: valve_felt | valve | none), `q_teobalt_fix` (Rohr repariert von), `q_teobalt_ms` (Mutter schon erzählt), fertig: `STORY.quest.done(s, "teobalt")`. Nach der Quest nie wieder eine Prüfzeile unter Rowans Boilerwert; ein „off duty“-Witz ist erlaubt, Mitleid nicht.
 - `talk_teobalt_bday` (Geburtstag gewünscht oder nicht), `teobalt_thursday` (Spiel versprochen; es findet nirgends statt, siehe unten), `teobalt_teal_noticed`, `talk_teobalt_row`.
 - Affection-Fehlgriffe: „bossy“ (−2), „very you“, „It's easy to drop out“, „We'll see“ zum Donnerstag: Er vergisst so etwas nicht, trägt es aber nicht nach; eine spätere Zeile darf es trocken aufgreifen.
 
@@ -111,7 +114,7 @@ Teobalt ist der Mann mit dem Klemmbrett, der sich um Dinge kümmert, die nicht s
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · GD · rare R102 · Deck „Order of Tusca (Tuscans, control)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (31)
+### Auftritte in erzählten Szenen (39)
 
 - Tag 1 08:00 · `meet_teobalt` (character/optional, 114 Zeilen) — Vor der Steuerhaustür fragt ein Junge mit Klemmbrett Rowan, in welcher Reihenfolge das Gepäck von Bord geht; er stellt sich als Teobalt Fullington vor, hat ein…
 - Tag 1 08:00 · `teobalt_stapler` (character/optional, 11 Zeilen) — Unterszene von `meet_teobalt`: Rowan gibt Teobalt den schweren türkisfarbenen Tacker zurück, den er in der Lounge hinter einem Seesack gefunden hat. Teobalt, d…
@@ -128,6 +131,14 @@ Teobalt ist der Mann mit dem Klemmbrett, der sich um Dinge kümmert, die nicht s
 - Tag 10–26 06:30 · `tf_coda` (side/optional, 11 Zeilen) — Ein Morgen in der Bucht, nachdem Teobalt und Freddie zusammengefunden haben: Entweder schwimmt Teobalt schon in Freddies Seilbahnen und sie stoppen sich gegens…
 - Tag 12–26 06:30 · `tf_race` (side/optional, 7 Zeilen) — Rowan ist Schiedsrichter bei einem Wettschwimmen über eine Bahn. Freddie gewinnt haushoch, Teobalt bestreitet das Ergebnis und stapft im nassen Mantel davon. E…
 - Tag 12–23 12:00 · `umb_teobalt_list` (main/optional, 13 Zeilen) — Teobalt ist neuerdings Delegierter und hat eine Box mit Akten bekommen. Im Council Chamber oder am Brunnen erzählt er Rowan drei Dinge: der Boiler der Commons …
+- Tag 15–25 18:00 · `q_teobalt_start` (side/skippable, 8 Zeilen) — Nach dem Abendessen bei Mama steht ein Teller unter einem Tuch für „the boy from up the hill with the clipboard“. Mama bittet niemanden („Food is not a favor. …
+- Tag 16–33 07:50 · `q_teobalt_tasks` (side/skippable, 7 Zeilen) — Drei kleine Termine mit Uhrzeit, je eine kurze Szene: zwanzig Stühle um 07:50 in Monia Hall (pünktlich bis 07:55; später hat ein Erstsemester schon angefangen)…
+- Tag 19–40 nach dem dritten Termin · `q_teobalt_error` (side/skippable, 20 Zeilen) — Am Morgen nach dem dritten Termin hängt die neue Woche. Teobalt bittet einmal, sie anzusehen („Especially if anything's wrong.“). Im Aushang steht Freddie (CAM…
+- Tag 22–43 ab 18:00 · `q_teobalt_teal` (side/skippable, 9 Zeilen) — Abends im Rare-Aufenthaltsraum fragt Rowan, warum ausgerechnet teal. Die Farben sind seine Geschwister (privater Witz, ein Temperament je Kind, seit er zehn wa…
+- Tag 23–42 beim Ansprechen · `q_teobalt_folder` (side/skippable, 6 Zeilen) — Teobalt zeigt Rowan einen grauen Ringordner, IN CASE auf dem Rücken: Schlüssel, Zuständigkeiten, Telefonnummern, die Reihenfolge der Dinge, das Budget. „In cas…
+- Tag 30–44 19:00 · `q_teobalt_call` (side/skippable, 15 Zeilen) — Dienstagabend holt Freddie Rowan (ohne Freddie: Jun-ho): Teobalt hatte einen Anruf und sitzt im Ratssaal. Die Mutter hatte einen Schub, der Vater schafft die v…
+- Tag 31–46 15:30; 17:00 · `q_teobalt_council` (side/skippable, 12 Zeilen) — Donnerstagsrat: Octavia leitet, Imara mit dem Kassenbuch, Tavita liest die Zettelliste, Pilar führt das Protokoll (alle vier sichtbar), Noor (nicht im Rat) auf…
+- Tag 33–49 20:15 · `q_teobalt_return` (side/skippable, 16 Zeilen) — Freitagabend kommt Teobalt mit dem Abendboot, die Tasche noch auf der Schulter, grau im Gesicht, und will sofort den Ordner. Rowan sagt ihm, er soll sich setze…
 - Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `or_umbra`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `rl_teammates`, `umb_fence_teobalt`, `lunch_5_tables`, `bf_figures`, `bf_light`, `bf_crowd`, `bf_dance`, `bf_duels`, `nm_cart_out`, `nm_last_cart`, `rep_result`, `sunfred_count`
 
 ### Kennenlernen (`met_teobalt`)
@@ -135,7 +146,7 @@ Teobalt ist der Mann mit dem Klemmbrett, der sich um Dinge kümmert, die nicht s
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_teobalt` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
 - Möglich auch in: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“), `tf_coda` (Tag 10–26, „Bahnen in der Bucht“), `bf_figures` (Tag 5, „Kurze Worte am Feuer“), `umb_fence_teobalt` (Tag 4–7, „Teobalt am Tor von Umbra House“), Freetime teobalt
 
-### Was Rowan über Teobalt Fullington erfahren kann (78 Fakten)
+### Was Rowan über Teobalt Fullington erfahren kann (91 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -154,10 +165,17 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `teobalt_x_judge_circle_minutes` [plan] He is thinking of joining the Judge Circle, 'for the minutes'. — *möglich*: Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime noor [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `teobalt_x_looks_after_commons` [plan] He means to look after the Commons row although it is not his dorm; he checked twice that this was no reason not to. — *möglich*: Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `teobalt_x_measures` [habit] He counts, paces and times things: the Quad is a hundred and ninety paces corner to corner, and Orientation ran nine minutes over. — **sicher**: `or_hall` (Tag 2, „Orientation in der Monia Hall“); *möglich*: Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+- `teobalt_x_mother_ms` [history, tief] His mother has multiple sclerosis; he has managed the family calendar around it since he was a boy. — *möglich*: `q_teobalt_teal` (Tag 22–43, „The Thing That Can't Be Scheduled IV – Wer teal ist“) [wenn nicht AFFN(s, ID) < 76]; `q_teobalt_return` (Tag 33–49, „The Thing That Can't Be Scheduled X – Setz dich. Iss.“) [wenn nicht !!(s.flags || {})[k]]
+- `teobalt_x_orange_luc` [habit] The colors of his rota are his brothers and sisters; orange is his brother Luc, who has a history. — *möglich*: `q_teobalt_teal` (Tag 22–43, „The Thing That Can't Be Scheduled IV – Wer teal ist“)
 - `teobalt_x_paces` [habit] He paces out distances and writes them down: Rare Hall to the middle of the Quad is 212 paces. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht isle_teobalt_done]
 - `teobalt_x_pen_click` [tic] He clicks his pen and stows it behind his ear; Jun-ho has listed the clicking under "Sounds". — *möglich*: Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})["met_" + id]]; Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime teobalt [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]; Freetime teobalt [wenn !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn !(s.flags …]
 - `teobalt_x_pocket_watch` [habit] He plays with a pocket watch open on the felt and plays the clock. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [Option „"What's the book saying?"“]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime cas [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `teobalt_x_pool_lanes` [skill] He swims adequately in a pool with lanes, but not in the sea: it has no lanes. — *möglich*: `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“); `tf_coda` (Tag 10–26, „Bahnen in der Bucht“) [wenn nicht tf_together]
+- `teobalt_x_q_checks` [habit] He checks other people's work: twenty minutes after Rowan read the Commons boiler, he read it again and wrote the same value under Rowan's line. — *möglich*: `q_teobalt_tasks` (Tag 16–33, „The Thing That Can't Be Scheduled II – Teal bekommt Termine“)
+- `teobalt_x_q_crayon_calendar` [history] At ten he ran his family's calendar in crayon, a color for each of the six children, with a bathroom rota in ten-minute blocks; his brother Luc runs it now. — *möglich*: `q_teobalt_start` (Tag 15–25, „The Thing That Can't Be Scheduled I – Ein Teller für den Ratssaal“)
+- `teobalt_x_q_in_case` [habit] He keeps a gray binder labeled IN CASE with keys, responsibilities, telephone numbers and the order of things, in case he is hit by a bus; at the back is a sheet titled 'things I could not fix'. — *möglich*: `q_teobalt_folder` (Tag 23–42, „The Thing That Can't Be Scheduled V – Der Ordner“) [Option „"What's the last page?"“]
+- `teobalt_x_q_rota_teal` [habit] He gives people who turn up times on his duty rota, in teal; his rota hangs on Mama's kitchen wall and on the board in the council chamber. — *möglich*: `q_teobalt_start` (Tag 15–25, „The Thing That Can't Be Scheduled I – Ein Teller für den Ratssaal“)
+- `teobalt_x_q_teal_sister` [history, tief] Teal was his sister, the second of the six children and a year younger than him. She died of meningitis at seven. He uses her color for worries and for people who turn up. — *möglich*: `q_teobalt_teal` (Tag 22–43, „The Thing That Can't Be Scheduled IV – Wer teal ist“)
 - `teobalt_x_roommate_junho` [relation] He shares a room in Rare Hall with Park Jun-ho, and sent Jun-ho's room document back with eleven numbered comments; Jun-ho took nine of them. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht isle_teobalt_done]; `tf_advice` (Tag 4–5, „Plan für einen Zufall“) [wenn tf_silent && !rel_junho_teobalt]
 - `teobalt_x_rotas` [habit] He draws up rotas for everything: lunch for people who forget it, the bonfire firewood, the sun cream on the beach. — *möglich*: `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); `bf_wood` (Tag 5, „Holz für das Feuer“); Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime teobalt [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]; +1
 - `teobalt_x_says_miss_camara` [tic] He finds it hard to call Freddie by her first name out loud, and says 'Miss Camara'. — *möglich*: `tf_advice` (Tag 4–5, „Plan für einen Zufall“) [Option „"Who?"“]
@@ -171,10 +189,10 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `teobalt_2` [trait] He ran for first-year representative in week two and campaigned with a repair list. — **sicher**: `rep_ballot` (Tag 11, „Wahl des First-Year-Rep“); *möglich*: `rep_leaflets` (Tag 9–10, „Flugblätter am Uhrturm“) [wenn nicht !V(s, "rep_lf") › wenn nicht V(s, "rep_lf") === "pencil"]
 - `teobalt_3` [trait] He organizes volunteer repair days for the Commons bungalows, which are not even his dorm. — **offen**
 - `teobalt_4` [trait] He designs board states on graph paper and plays a deck that wins by patiently running things properly. — **offen**
-- `teobalt_5` [trait] He is the eldest of six and ran the household calendar from the age of ten. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht (chat_teobalt_1 || ASHORE(s)) && chat_teobalt_2 && chat_teobalt_3 &&…]; `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) [Option „"Teobalt, tell her about the bathroom rota."“ › wenn chat_teobalt_2 && …]
+- `teobalt_5` [trait] He is the eldest of six and ran the household calendar from the age of ten. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht (chat_teobalt_1 || ASHORE(s)) && chat_teobalt_2 && chat_teobalt_3 &&…]; `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) [Option „"Teobalt, tell her about the bathroom rota."“ › wenn chat_teobalt_2 && …]; `q_teobalt_start` (Tag 15–25, „The Thing That Can't Be Scheduled I – Ein Teller für den Ratssaal“)
 - `teobalt_6` [trait] He cannot leave a crooked picture alone and has been thrown out of the faculty wing for it. — **offen**
-- `teobalt_7` [trait] He has never asked anyone for help with anything of his own. — **offen**
-- `teobalt_8` [trait] He keeps a private list titled 'things I could not fix' and it is longer than he lets on. — **offen**
+- `teobalt_7` [trait] He has never asked anyone for help with anything of his own. — *möglich*: `q_teobalt_call` (Tag 30–44, „The Thing That Can't Be Scheduled VI – Der Anruf“)
+- `teobalt_8` [trait] He keeps a private list titled 'things I could not fix' and it is longer than he lets on. — *möglich*: `q_teobalt_folder` (Tag 23–42, „The Thing That Can't Be Scheduled V – Der Ordner“) [Option „"What's the last page?"“]
 - `teobalt_9` [trait] He is a truly bad loser: whenever he loses anything, he finds procedural reasons why it was unfair or does not count, and sulks. — *möglich*: `tf_race` (Tag 12–26, „Teobalt verliert ein Rennen“); Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `teobalt_10` [trait] He knows it is his worst trait and cannot stop it in the moment; afterwards he always comes back, sheepish, and apologizes at great length. — *möglich*: `tf_race` (Tag 12–26, „Teobalt verliert ein Rennen“)
 - `teobalt_11` [trait] Freddie, who grew up losing at everything to five brothers, is teaching him to lose: loudly, at once, and then breakfast. — *möglich*: `tf_race` (Tag 12–26, „Teobalt verliert ein Rennen“)
@@ -189,6 +207,10 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `teobalt_x_no_umbra_file` [event] As a council delegate he found that the council keeps a file on every building except Umbra House, while the grounds budget pays every year for 'ridge property: locks and paint', and this year's restoration works are to be met by the Founder personally. — *möglich*: `umb_teobalt_list` (Tag 12–23, „Keine Akte für Umbra House“)
 - `teobalt_x_placement` [event] He went 2–1 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime junho [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `teobalt_x_placement_r1` [event] He beat Cas in his first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `teobalt_x_q_called_home` [event, tief] His mother had a relapse and his father could not manage the four younger children alone; he went home on the Wednesday ferry for three days and left his list with Rowan. — *möglich*: `q_teobalt_call` (Tag 30–44, „The Thing That Can't Be Scheduled VI – Der Anruf“); `q_teobalt_call` (Tag 30–44, „The Thing That Can't Be Scheduled VI – Der Anruf“) [wenn nicht s.minutes >= MIN(12) › wenn nicht s.minutes >= MIN(11)]; `q_teobalt_call` (Tag 30–44, „The Thing That Can't Be Scheduled VI – Der Anruf“) [wenn nicht s.minutes >= MIN(12) › wenn s.minutes >= MIN(11)]; `q_teobalt_call` (Tag 30–44, „The Thing That Can't Be Scheduled VI – Der Anruf“) [wenn s.minutes >= MIN(12)]
+- `teobalt_x_q_didnt_ring` [event] Coming back on the Friday boat, he stood next to the ship's telephone and did not use it. — *möglich*: `q_teobalt_return` (Tag 33–49, „The Thing That Can't Be Scheduled X – Setz dich. Iss.“)
+- `teobalt_x_q_error_found` [event] Rowan found a real error in his rota (Freddie booked at the bay and the Campus Store at the same time). Nobody, he says, finds errors in his rota; they just don't turn up. — *möglich*: `q_teobalt_error` (Tag 19–40, „The Thing That Can't Be Scheduled III – Der Fehler im Plan“)
+- `teobalt_x_q_off_duty` [event] When he came back he read Rowan's back page in his folder and gave Rowan a strip of his rota: off duty, permanently. Still on call. — *möglich*: `q_teobalt_return` (Tag 33–49, „The Thing That Can't Be Scheduled X – Setz dich. Iss.“)
 - `teobalt_x_ran_club_fair` [event] Pilar handed him the council events clipboard for 'one minute' at the Club Fair; he ran the fair until five and confiscated a megaphone, with a receipt. — *möglich*: Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime pilar [wenn nicht !s.flags["met_" + id] › wenn nicht !!s.flags[seen] › wenn f.every(g …]
 - `teobalt_x_signed_hedda` [event] He signed Hedda's petition only after telling her that her margins were uneven and ruling her new ones. — *möglich*: `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [über ferry_hedda › wenn nicht met_hedda › wenn nicht chat_hedda_ferry_1 && chat…]
 - `teobalt_x_stapler` [event] He lost a stapler stenciled with his name on the ferry and drew up a list of suspects. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [über ferry_teobalt › wenn nicht met_teobalt › Option „"May I see the list? I'd …]; `teobalt_stapler` (Tag 1, „Teobalts Tacker kommt zurück“)
@@ -200,6 +222,8 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `teobalt_x_why_lists` [opinion] He makes lists because things go wrong in an order, and if you know the order you can stand in front of it. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht (chat_teobalt_1 || ASHORE(s)) && chat_teobalt_2 && chat_teobalt_3 &&…]
 - `teobalt_want` [want, tief] For things to work, and for the people in his care to be all right. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht (chat_teobalt_1 || ASHORE(s)) && chat_teobalt_2 && chat_teobalt_3 &&…]; `tf_coda` (Tag 10–26, „Bahnen in der Bucht“) [wenn tf_together › Option „"You look happy, Teobalt."“]
 - `teobalt_fear` [fear, tief] The thing that cannot be scheduled around. — *möglich*: `tf_advice` (Tag 4–5, „Plan für einen Zufall“) [Option „"I'd leave it, Teobalt. It might not go the way the plan says."“]
+- `teobalt_x_q_how_i_sleep` [fear, tief] He checks everyone and himself, and says it isn't personal: it's how he sleeps. — *möglich*: `q_teobalt_tasks` (Tag 16–33, „The Thing That Can't Be Scheduled II – Teal bekommt Termine“)
+- `teobalt_x_relapse_fifteen` [fear, tief] When he was fifteen his mother had a relapse on a morning when he had everything under control; he has not trusted a plan since, he only makes more of them. — *möglich*: `q_teobalt_teal` (Tag 22–43, „The Thing That Can't Be Scheduled IV – Wer teal ist“) [wenn nicht AFFN(s, ID) < 76]; `q_teobalt_return` (Tag 33–49, „The Thing That Can't Be Scheduled X – Setz dich. Iss.“) [wenn nicht !!(s.flags || {})[k]]
 - `teobalt_like_1` [like] Punctuality and people who do what they signed up for — **offen**
 - `teobalt_like_2` [like] Being asked to organize something difficult — **offen**
 - `teobalt_like_3` [like] Volunteers — **offen**
@@ -243,6 +267,11 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
 - `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
 - `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
 - `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
+- `rowan_x_q_turns_up` He turns up when he says he will; Teobalt has given him times on the rota. — `q_teobalt_start` (Tag 15–25, „The Thing That Can't Be Scheduled I – Ein Teller für den Ratssaal“)
+- `rowan_x_q_told_error` He told Teobalt about an error in his rota instead of letting it run. — `q_teobalt_error` (Tag 19–40, „The Thing That Can't Be Scheduled III – Der Fehler im Plan“)
+- `rowan_x_q_knows_teal` He knows why Teobalt colors him teal. — `q_teobalt_teal` (Tag 22–43, „The Thing That Can't Be Scheduled IV – Wer teal ist“)
+- `rowan_x_q_took_list` He took over Teobalt's list for the three days Teobalt was at home. — `q_teobalt_call` (Tag 30–44, „The Thing That Can't Be Scheduled VI – Der Anruf“)
+- `rowan_x_q_off_duty` Teobalt has written him off duty, permanently, on a strip of the rota; he is still on call. — `q_teobalt_return` (Tag 33–49, „The Thing That Can't Be Scheduled X – Setz dich. Iss.“)
 - `eloise_x_writes_on_hand` She writes what she must not forget on her hands, in paint. — Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
 - `junho_x_rota_joke` He signed Teobalt's sun-cream rota in the wrong column on purpose, as a joke: his first, he says. — Freetime junho [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) ›…]
 
@@ -250,7 +279,7 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("teobalt", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (68):
+- Quellen (78):
   - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Apologized for not knowing“ [wenn nicht met_teobalt › Option „"No, I'm sorry. I came aboard late, and I don'…]
   - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Saw the difficulty“ [wenn nicht met_teobalt › Option „"Does it come off in an order?"“]
   - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Asked why it matters“ [wenn nicht met_teobalt › Option „"Why does it matter which bag comes off first?…]
@@ -288,6 +317,16 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
   - +1 `rep_leaflets` (Tag 9–10, „Flugblätter am Uhrturm“) „Caught my typo before anyone else did“ [wenn nicht !V(s, "rep_lf") › wenn nicht V(s, "rep_lf") === "pencil" › Option „"…]
   - +2 `rep_leaflets` (Tag 9–10, „Flugblätter am Uhrturm“) „Turned up and handed out leaflets“ [wenn nicht !V(s, "rep_lf") › wenn nicht V(s, "rep_lf") === "pencil"]
   - +1 `umb_teobalt_list` (Tag 12–23, „Keine Akte für Umbra House“) „Asked the useful question“ [Option „"Who signs that line?"“]
+  - +3 `q_teobalt_start` (Tag 15–25, „The Thing That Can't Be Scheduled I – Ein Teller für den Ratssaal“) „Brought him supper unasked, and asked about home“
+  - +1 `q_teobalt_tasks` (Tag 16–33, „The Thing That Can't Be Scheduled II – Teal bekommt Termine“) „Didn't mind being checked“ [Option „"Then check. I'll keep getting it right."“]
+  - +3 `q_teobalt_error` (Tag 19–40, „The Thing That Can't Be Scheduled III – Der Fehler im Plan“) „Told him about the error in his rota“
+  - +1 `q_teobalt_error` (Tag 19–40, „The Thing That Can't Be Scheduled III – Der Fehler im Plan“) „Fixed his rota quietly“
+  - +3 `q_teobalt_teal` (Tag 22–43, „The Thing That Can't Be Scheduled IV – Wer teal ist“) „Asked why teal“
+  - +2 `q_teobalt_folder` (Tag 23–42, „The Thing That Can't Be Scheduled V – Der Ordner“) „Looked at the folder with him“ [Option „"What's the last page?"“]
+  - +4 `q_teobalt_call` (Tag 30–44, „The Thing That Can't Be Scheduled VI – Der Anruf“) „Took his list“
+  - +2 `q_teobalt_call` (Tag 30–44, „The Thing That Can't Be Scheduled VI – Der Anruf“) „Took half his list“ [wenn nicht s.minutes >= MIN(12) › wenn nicht s.minutes >= MIN(11)]
+  - +2 `q_teobalt_call` (Tag 30–44, „The Thing That Can't Be Scheduled VI – Der Anruf“) „Took half his list“ [wenn nicht s.minutes >= MIN(12) › wenn s.minutes >= MIN(11)]
+  - +5 `q_teobalt_return` (Tag 33–49, „The Thing That Can't Be Scheduled X – Setz dich. Iss.“) „Ran his list for three days“
   - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
@@ -311,14 +350,7 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
   - +2 Freetime teobalt „Told him to sit down, and meant it“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
   - -1 Freetime teobalt „Said the fire could look after itself“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
   - -1 Freetime teobalt „Asked for chaos“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
-  - -1 Freetime teobalt „Said I'd wander off“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
-  - +1 Freetime teobalt „Let him write the times on his hand“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - -1 Freetime teobalt „Said the gate could manage“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +2 Freetime teobalt „Signed the sun-cream rota“ [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
-  - -1 Freetime teobalt „Scoffed at the rota“ [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
-  - +1 Freetime teobalt „Knew about his birthday“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +2 Freetime teobalt „Remembered his birthday“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +2 Freetime teobalt „Wished him a happy birthday“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - … und 8 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -388,6 +420,40 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
 
 - `chal_teobalt_no` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) → nirgends gelesen
 - `deck_skipped_teobalt` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) → nirgends gelesen
+- `q_teobalt_after` ← `q_teobalt_return` (Tag 33–49, „The Thing That Can't Be Scheduled X – Setz dich. Iss.“) → Logik in 71-q-teobalt.js
+- `q_teobalt_budget` ← `q_teobalt_folder` (Tag 23–42, „The Thing That Can't Be Scheduled V – Der Ordner“) → `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“)
+- `q_teobalt_burst` ← `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“) → nirgends gelesen
+- `q_teobalt_called` ← `q_teobalt_call` (Tag 30–44, „The Thing That Can't Be Scheduled VI – Der Anruf“) → Logik in 71-q-teobalt.js
+- `q_teobalt_checked` ← `q_teobalt_tasks` (Tag 16–33, „The Thing That Can't Be Scheduled II – Teal bekommt Termine“) → Logik in 71-q-teobalt.js
+- `q_teobalt_closed` ← `q_teobalt_start` (Tag 15–25, „The Thing That Can't Be Scheduled I – Ein Teller für den Ratssaal“) → Logik in 71-q-teobalt.js
+- `q_teobalt_counted` ← `q_teobalt_days` (Tag 31–47, „The Thing That Can't Be Scheduled VII – Die Liste“) → nirgends gelesen
+- `q_teobalt_cover_read` ← `q_teobalt_start` (Tag 15–25, „The Thing That Can't Be Scheduled I – Ein Teller für den Ratssaal“), `q_teobalt_folder` (Tag 23–42, „The Thing That Can't Be Scheduled V – Der Ordner“), `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“) → nirgends gelesen
+- `q_teobalt_excuse` ← `q_teobalt_return` (Tag 33–49, „The Thing That Can't Be Scheduled X – Setz dich. Iss.“) → nirgends gelesen
+- `q_teobalt_f_keys` ← `q_teobalt_folder` (Tag 23–42, „The Thing That Can't Be Scheduled V – Der Ordner“) → nirgends gelesen
+- `q_teobalt_f_order` ← `q_teobalt_folder` (Tag 23–42, „The Thing That Can't Be Scheduled V – Der Ordner“) → nirgends gelesen
+- `q_teobalt_fit` ← `q_teobalt_days` (Tag 31–47, „The Thing That Can't Be Scheduled VII – Die Liste“) → Logik in 71-q-teobalt.js
+- `q_teobalt_folder` ← `q_teobalt_folder` (Tag 23–42, „The Thing That Can't Be Scheduled V – Der Ordner“) → Logik in 71-q-teobalt.js
+- `q_teobalt_fred` ← `q_teobalt_call` (Tag 30–44, „The Thing That Can't Be Scheduled VI – Der Anruf“) → Logik in 71-q-teobalt.js
+- `q_teobalt_h_baylee` ← `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“) → `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“)
+- `q_teobalt_h_maisie` ← `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“) → `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“)
+- `q_teobalt_h_silas` ← `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“) → `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“)
+- `q_teobalt_h_tobias` ← `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“) → `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“)
+- `q_teobalt_lamp` ← `q_teobalt_days` (Tag 31–47, „The Thing That Can't Be Scheduled VII – Die Liste“) → nirgends gelesen
+- `q_teobalt_ms` ← `q_teobalt_teal` (Tag 22–43, „The Thing That Can't Be Scheduled IV – Wer teal ist“) → `q_teobalt_return` (Tag 33–49, „The Thing That Can't Be Scheduled X – Setz dich. Iss.“)
+- `q_teobalt_pipe_paid` ← `q_teobalt_council` (Tag 31–46, „The Thing That Can't Be Scheduled IX – Für ihn im Rat; die Anrufe“) → nirgends gelesen
+- `q_teobalt_ran_q` ← `q_teobalt_error` (Tag 19–40, „The Thing That Can't Be Scheduled III – Der Fehler im Plan“) → Logik in 71-q-teobalt.js
+- `q_teobalt_ran_said` ← `q_teobalt_error` (Tag 19–40, „The Thing That Can't Be Scheduled III – Der Fehler im Plan“) → nirgends gelesen
+- `q_teobalt_returned` ← `q_teobalt_return` (Tag 33–49, „The Thing That Can't Be Scheduled X – Setz dich. Iss.“) → Logik in 71-q-teobalt.js
+- `q_teobalt_rota_hint` ← `q_teobalt_error` (Tag 19–40, „The Thing That Can't Be Scheduled III – Der Fehler im Plan“) → Logik in 71-q-teobalt.js
+- `q_teobalt_swap_q` ← `q_teobalt_error` (Tag 19–40, „The Thing That Can't Be Scheduled III – Der Fehler im Plan“) → Logik in 71-q-teobalt.js
+- `q_teobalt_t3_got` ← `q_teobalt_tasks` (Tag 16–33, „The Thing That Can't Be Scheduled II – Teal bekommt Termine“) → `q_teobalt_tasks` (Tag 16–33, „The Thing That Can't Be Scheduled II – Teal bekommt Termine“)
+- `q_teobalt_teal` ← `q_teobalt_teal` (Tag 22–43, „The Thing That Can't Be Scheduled IV – Wer teal ist“) → Logik in 71-q-teobalt.js
+- `q_teobalt_told` ← `q_teobalt_error` (Tag 19–40, „The Thing That Can't Be Scheduled III – Der Fehler im Plan“) → `q_teobalt_error` (Tag 19–40, „The Thing That Can't Be Scheduled III – Der Fehler im Plan“), Logik in 71-q-teobalt.js
+- `q_teobalt_took` ← `q_teobalt_start` (Tag 15–25, „The Thing That Can't Be Scheduled I – Ein Teller für den Ratssaal“) → Logik in 71-q-teobalt.js
+- `q_teobalt_valve` ← `q_teobalt_days` (Tag 31–47, „The Thing That Can't Be Scheduled VII – Die Liste“) → Logik in 71-q-teobalt.js
+- `q_teobalt_w0` ← `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“) → nirgends gelesen
+- `q_teobalt_w1` ← `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“) → nirgends gelesen
+- `q_teobalt_w2` ← `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“) → nirgends gelesen
 - `rel_junho_teobalt` ← `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“), `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“), `tf_advice` (Tag 4–5, „Plan für einen Zufall“) → `tf_advice` (Tag 4–5, „Plan für einen Zufall“), Freetime teobalt
 - `rel_teobalt_freddie` ← `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“), `tf_coda` (Tag 10–26, „Bahnen in der Bucht“) → nirgends gelesen
 - `t8_hesper_teobalt` ← System 94-town-a.js → nirgends gelesen

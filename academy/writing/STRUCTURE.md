@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 504 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 73 · side/skippable 94 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
+Karten: 514 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 73 · side/skippable 104 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -1095,6 +1095,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung III „Inside“**
 
 - 17:30 [Eine Lampe halten im Ruinenfeld](scenes/a1/d15/umb_ruins_ask.md) `main` `skippable` — Am Abend von Tag 15 (sonst Tag 17) sitzt Viktor mit Seil und Planrolle auf den Stufen von Bungalow 5: „Tonight. The ruins field. I need somebody to hold a lamp who won't talk to it.“ Rowan sagt zu, fragt erst, was man nachts sieht, oder lehnt ab.
+### Tag 15–25 (frei im Zeitraum)
+
+**Abend / Mamas Küche, dann Student Council Chamber**
+
+- 18:00 [The Thing That Can't Be Scheduled I – Ein Teller für den Ratssaal](scenes/a1/d15/q_teobalt_start.md) `side` `skippable` — Nach dem Abendessen bei Mama steht ein Teller unter einem Tuch für „the boy from up the hill with the clipboard“. Mama bittet niemanden („Food is not a favor. Food you just bring.“) und sieht Rowan demonstrativ nicht an. Rowan trägt den Teller hinauf in den Ratssaal: Teobalt allein mit vier Stapeln, „Four minutes.“, er braucht elf. Rowan fragt nach zu Hause: sechs Kinder, ein Bad, der Wachsmalkalender mit zehn, Luc führt ihn jetzt. „Nobody has asked me that since the ferry.“ Dann schreibt er Rowan in teal auf seinen Aushang, mit drei Terminen und Uhrzeiten (Aufbau 1).
 ### Tag 15–22 (frei im Zeitraum)
 
 - 21:00 [Die Übergabe des Toasters](scenes/a1/d15/mf_toaster_gift.md) `side` `optional` — Maisie übergibt Fiona den fertigen Toaster. Er funkt, Rowan hält die Feuerdecke, und Fiona schenkt Maisie dafür feuerfeste Ärmelschoner.
@@ -1113,6 +1118,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Morgen / Commons-Strand**
 
 - 07:20 [Every Creature in the Sea VIII – Waits on the Beach](scenes/a1/d16/q_freddie_beach.md) `side` `skippable` — Rowan sitzt mit dem Skizzenbuch am Commons-Strand, während Freddie an der roten Boje zeichnet. Sie schwimmt herein, steht im Flachen auf und sieht, dass jemand wartet. Sie wird still, sagt den Satz über das Warten und zeichnet Rowan als Karte: ein Oktopus am Strand, YOU (DEFINITE), Cost: none, WAITS ON THE BEACH. Ist Rowan nicht da, steckt die Zeichnung am Morgen danach im Fensterladen, mit leerem Strand.
+### Tag 16–33 (frei im Zeitraum)
+
+**Morgen / Monia Hall; Nachmittag / Mamas Küche; Rare-Hall-Theke und Ratsbüro**
+
+- 07:50 [The Thing That Can't Be Scheduled II – Teal bekommt Termine](scenes/a1/d16/q_teobalt_tasks.md) `side` `skippable` — Drei kleine Termine mit Uhrzeit, je eine kurze Szene: zwanzig Stühle um 07:50 in Monia Hall (pünktlich bis 07:55; später hat ein Erstsemester schon angefangen), der Boiler der Commons vor fünf (ganze Zeile oder nur die Zahl), die Hausprotokolle aus Teobalts Fach an der Rare-Hall-Theke bis fünf ins Ratsbüro (dort sagt er, dass am nächsten Morgen die neue Woche hängt). Beim nächsten Blick ins Boilerbuch steht unter Rowans Zeile eine zweite, zwanzig Minuten später, derselbe Wert, T. F. Angesprochen: „I check everyone. I check myself. It isn't personal. It's … it's how I sleep.“
 ### Tag 16–18 (frei im Zeitraum)
 
 **Bewegung III „Inside“**
@@ -1180,6 +1190,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 19–24 (frei im Zeitraum)
 
 - 18:00 [Inya in der Bucht](scenes/a1/d19/cupwk_cove.md) `side` `optional` — Nach der Liste sitzt Inya abends in der Driftwood Cove und spielt schlechter. Rowan findet sie dort (ein Tower-Junge verbeugt sich gerade). Wer sie behandelt wie vorher, neckt sie oder spielt ein ganz normales Duell mit Tischpreis, wird ihr dauerhaft wichtig; Ehrfurcht, Fragen nach dem Großvater, ein Gefallen oder Mitleid schließen die Bucht.
+### Tag 19–40 (frei im Zeitraum)
+
+**Aushang (Ratsbüro oder Mamas Küche); Gespräch; Bungalow 7 abends**
+
+- nach dem dritten Termin [The Thing That Can't Be Scheduled III – Der Fehler im Plan](scenes/a1/d19/q_teobalt_error.md) `side` `skippable` — Am Morgen nach dem dritten Termin hängt die neue Woche. Teobalt bittet einmal, sie anzusehen („Especially if anything's wrong.“). Im Aushang steht Freddie (CAMARA) am Mittwoch um 16:30 an der Bucht (Bahnseile, gold) und im Campus Store (Kisten, orange). Rowan vergleicht zwei Zeilen auf der Pixel-Tafel und findet es. Wahl: es ihm sagen, still tauschen (Rowans Name auf die Kisten) oder laufen lassen. Gesagt: Er findet erst einen formalen Grund (Freddie habe die Zeit falsch eingetragen), „Noted.“, geht; eine Stunde später an Rowans Tür die Entschuldigung in drei Teilen, der dritte leer: „Three is the part I can't number, which is that I'm sorry.“ Dann: „You found an error in my rota. Nobody finds errors in my rota. They just don't turn up.“ Getauscht: Er merkt es am Bleistiftstrich und fragt, warum Rowan nichts gesagt hat. Gelaufen: Die Kisten standen bis sechs unquittiert vor dem Laden; er schreibt es rot (Rot ist für seine eigenen Fehler).
 ### Tag 20
 
 - 10:00 [Auslosung und Wooden Spoon](scenes/a1/d20/cup_draw.md) `main` `optional` — Top 8: Auslosung in der Arena mit Hana; Gani führt über die Bühne, Georgie zählt Schritte. Wer draußen ist, spielt auf den Terraces in Nathans Wooden-Spoon-Klammer ein lockeres Duell.
@@ -1252,6 +1267,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 21:30 [Wache unter dem Baum, während der Quad zusieht](scenes/a1/d22/umb_ghost_inside.md) `main` `branch` — Fassung B: Rowan folgt Viktor um halb zehn hinauf und hält unter dem Baum Wache, während Viktor mit der Lampe durch das Erdgeschoss geht. Unten auf dem Quad blitzt zwischen den Taschenlampen Nathans Pfanne. Viktor löscht das Licht und wartet, bis den Zuschauern langweilig wird – elf Minuten.
 - 21:50 [Nathan holt Rowan ab](scenes/a1/d22/umb_gw_fetch.md) `main` `skippable` — Um kurz vor zehn steht Nathan mit Pfanne, zwei Decken und einer knisternden Tüte im Bungalow: „The ghost won't wait! Probably!“ Rowan kommt mit oder geht schlafen.
 - 22:15 [Geisterwache auf dem Quad](scenes/a1/d22/umb_ghost_watch.md) `main` `branch` — Fassung A: Auf den Nordstufen des Quads sitzt ein kleines Publikum in Decken und starrt zum Kamm. Um 22:40 wandert ein Lichtschlitz durch das Erdgeschoss von Umbra House. Tavita kommt mit Laterne und Kakao: „That's not a ghost. Ghosts don't need matches.“ Rowan schiebt es auf Mr. Grieve, spinnt mit Nathan Geistertheorien oder beobachtet Tavita.
+### Tag 22–43 (frei im Zeitraum)
+
+**Abend / Rare Hall, Aufenthaltsraum**
+
+- ab 18:00 [The Thing That Can't Be Scheduled IV – Wer teal ist](scenes/a1/d22/q_teobalt_teal.md) `side` `skippable` — Abends im Rare-Aufenthaltsraum fragt Rowan, warum ausgerechnet teal. Die Farben sind seine Geschwister (privater Witz, ein Temperament je Kind, seit er zehn war); Orange ist Luc, „Luc has a history“. Teal nicht: Teal war seine Schwester, die zweite der sechs, ein Jahr jünger, mit sieben an einer Hirnhautentzündung gestorben, „ill on a Tuesday and gone on the Thursday“. Sie stand immer schon mit Schuhen an der Tür. Darum Sorgen und Leute, die kommen: dieselbe Farbe. „Nobody ever notices the teal.“ Dann die Mutter: „She has a condition. It's managed.“ Ab Trusted mehr: MS, der Mittwoch mit fünfzehn, an dem er alles im Griff hatte.
 ### Tag 23–25 (frei im Zeitraum)
 
 - 07:00 [Die Riffkante](scenes/a1/d23/sunny_reef.md) `side` `optional` — Ein einziges Klopfen um sieben (die neuen Regeln halten). Dritte Tauchstunde an der Riffkante auf sieben Meter; Sunny lässt Rowan die Kante allein sehen. Ein Wadenkrampf, harmlos.
@@ -1284,6 +1304,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung III „Inside“**
 
 - 18:45 [Die Bö und das nasse Tagebuch](scenes/a1/d23/umb_storm.md) `main` `skippable` — Der angekündigte Squall fegt über die Commons; Mamas Küche wird zum Rettungsboot. Rowan sucht den Hammer für Baylee, schöpft mit Inya oder kommentiert mit Nathan. Kennt er das Tagebuch, kommt Viktor durchnässt herein, das Buch unter dem Arm: Im Hinterzimmer trocknen sie Seite für Seite, und Viktor liest Zeilen seines Vaters in einer fremden, älteren Stimme.
+### Tag 23–42 (frei im Zeitraum)
+
+**wo Teobalt gerade ist**
+
+- beim Ansprechen [The Thing That Can't Be Scheduled V – Der Ordner](scenes/a1/d23/q_teobalt_folder.md) `side` `skippable` — Teobalt zeigt Rowan einen grauen Ringordner, IN CASE auf dem Rücken: Schlüssel, Zuständigkeiten, Telefonnummern, die Reihenfolge der Dinge, das Budget. „In case I'm hit by a bus. Statistically unlikely. I've done the figures.“ Er muss ihn irgendwem zeigen, und Rowan ist teal. Ganz hinten ein gefaltetes Blatt, THINGS I COULD NOT FIX; er blättert es schnell um: „It's longer than it looks.“
 ### Tag 24
 
 **Bewegung IV „The Door“**
@@ -1403,11 +1428,23 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 **Abend / Broadcast Studio**
 
 - 18:10 [Ordinary Light IV – The Top Deck, live](scenes/a2/d30/q_maisie_show.md) `side` `skippable` — Maisie holt Rowan zur Sendung. Auf dem Tisch ein Messingkasten: LIMITER. DO NOT BRIDGE. Vor dem Spiel legt sie den Scrap Plow für die Kamera auf; er läuft, flüssig, ruckelnd oder hölzern, je nachdem, wer gezeichnet und geprüft hat. Bex vergisst einen Satz lang zu reden: „BREAKING. It walked.“ Dann eine ganze Partie unter Last gegen Maisies Show-Deck („no credit on live telly“: Steam Dwarfs statt Debt-O-Trons); der Plow vom Testlauf steht die ganze Partie am Rand des Glases. Nach dem Spiel dreht er den Kopf zu Maisie und hebt einen Arm (Wrens neuntes Blatt). Maisie streckt die Hand aus, sie geht durchs Licht: „Not yet.“ Dann noch einmal, leiser. Sie schenkt Rowan die Sicherung als Anhänger mit Etikett und teilt Bex' vierzig Coins mit Tomi.
+### Tag 30–44 (frei im Zeitraum)
+
+**Abend / Student Council Chamber; Mittwoch / Fährsteg**
+
+- 19:00 [The Thing That Can't Be Scheduled VI – Der Anruf](scenes/a2/d30/q_teobalt_call.md) `side` `skippable` — Dienstagabend holt Freddie Rowan (ohne Freddie: Jun-ho): Teobalt hatte einen Anruf und sitzt im Ratssaal. Die Mutter hatte einen Schub, der Vater schafft die vier Jüngeren nicht; die Fähre geht morgen um zwölf, zurück Freitag. Vor ihm ein Plan auf vierzehn Leute, der beim Schreiben zusammenbricht (erfundenes Campingwochenende, keiner öffnet, dreimal dieselbe Person). Octavia will „the essentials“ an den Rat, also an niemanden. Rowan bietet an. Volles Vertrauen: Teobalt schiebt den Ordner wortlos über den Tisch, „I'm not going to call to check. I'd like you to know that's deliberate.“ Halbes: die Hälfte an Rowan, den Rest an Anni Brandt, Hedda Njord und Jun-ho; er ruft Mittwoch und Donnerstag um fünf am Postschalter an. Am Mittwochnachmittag sagt Freddie leise, ohne Großbuchstaben: „He picked you. He's never picked anyone.“
 ### Tag 31–140 (frei im Zeitraum)
 
 **Nachmittag / Gull Stacks**
 
 - 13:00 [The Last Red Cross III – Der Kamin](scenes/a2/d31/q_ed_edge.md) `side` `skippable` — Hinter dem Schild DANGER · UNFENCED CLIFF EDGE sitzt ein alter Eisenring im Fels, darunter spaltet sich die Klippe zu einem Kamin bis zum Sims der Möwen. Ed macht alles richtig: Palstek, Knoten am Ring, das Seil um Rowans Rücken. Dann setzt er sich an die Kante und bricht zusammen. Cody ging immer zuerst und wurde nie verletzt, bis auf einer County Fair ein Bulle auf ihn fiel; Ed war dreizehn und hielt seine Jacke. Seitdem hält Ed nichts mehr für gefährlich. Jetzt will er gar nichts mehr tun. Rowan fordert ihn heraus: Wer aufhören will, muss ihn erst schlagen.
+### Tag 31–46 (frei im Zeitraum)
+
+**Donnerstag / Student Council Chamber; Mi/Do / Postschalter im Campus Store**
+
+- 15:30; 17:00 [The Thing That Can't Be Scheduled IX – Für ihn im Rat; die Anrufe](scenes/a2/d31/q_teobalt_council.md) `side` `skippable` — Donnerstagsrat: Octavia leitet, Imara mit dem Kassenbuch, Tavita liest die Zettelliste, Pilar führt das Protokoll (alle vier sichtbar), Noor (nicht im Rat) auf der öffentlichen Bank, wenn sie auf der Insel ist. Auf Teobalts Stuhl eine Karte in teal, FULLINGTON · DELEGATE. Punkt vier, das Reparaturbudget der Commons. Hat Rowan die Budgetseite gelesen: mit dem Ventil anfangen (Ventil und Dachpappe bewilligt, die Maschine „not this term“), mit der Maschine anfangen (nur das Ventil) oder alles vorlesen (Imara will die Angebote; hinten im Ordner). Ohne Zahlen: „Deferred to Monday. Noted.“ Das Rohr als Notfall: Imara zahlt gegen Quittung. Bei halbem Vertrauen ruft Teobalt Mittwoch und Donnerstag um fünf am Postschalter an (Cati holt Rowan): der Boilerstand (genau, ungefähr, ehrlich nicht gemacht, „fine“), dann der Rat und ob sonst etwas war (das Rohr sagen oder verschweigen).
+### Tag 31–140 (frei im Zeitraum)
+
 **Abend / Bungalow 5 (oder wo Rowan Ed trifft)**
 
 - 16:00 [The Last Red Cross IV – Die Grenze](scenes/a2/d31/q_ed_rift.md) `side` `skippable` — Hat Rowan das Duell an der Kante verloren, sitzt Ed am selben Abend auf seiner Koje, die Stiefel noch an, wie er gesagt hat. Er springt nicht auf, ruft Rowans Namen nicht. Leise, ohne einen Großbuchstaben: „You made Cody a card game.“ Niemand dared ihn wegen Cody. „I'd like it if you went now. Please.“ Ab dem nächsten Tag kann Rowan sich entschuldigen; Ed: „Ask me again. Not with cards. Just ask.“ Hat Rowan an der Kante „Let's go home“ gesagt, fragt er am Tag danach einfach nach den Gull Stacks.
@@ -1416,6 +1453,16 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 **Sonntagabend / Spectral-Terrasse**
 
 - 19:20 [The File V – Beide Abschriften](scenes/a2/d31/q_gideon_end.md) `side` `skippable` — Sonntagabend nach dem Anruf (ab Tag 61: nach der Übergabe im sechsten Stock; Sonntag 63 erst nach dem Empfang auf der Terrasse, ab 21:20) kommt Gideon auf die Terrasse. Er erzählt, was hinausging: sauber „He said: ‚Dull boy.‘“, sonst, was drin geblieben ist. Dann zieht er den linken Handschuh aus, wischt die feuchte Handfläche an der Hose ab und gibt Rowan zum ersten Mal die Hand: „For once, both copies are the same.“ Den Handschuh schenkt er ihm: „I'll know where it is.“
+### Tag 31–47 (frei im Zeitraum)
+
+**Campus (Mamas Küche, Monia Hall, Campus Store, Rare Hall, the Mess, Gym, Bungalow 8, Haupttor)**
+
+- Mi–Fr, 07:30–22:30 [The Thing That Can't Be Scheduled VII – Die Liste](scenes/a2/d31/q_teobalt_days.md) `side` `skippable` — Rowan arbeitet Teobalts Liste ab, Klickstelle für Klickstelle, jede eine kurze Szene. Mittwoch: Boiler (keine Prüfzeile mehr darunter), Stühle, die Kisten gegen Catis Zettel (elf statt zwölf: aufschreiben), Mamas zwei Kisten, das Spätbuch in Rare Hall. Donnerstag: Boiler (die Nadel fällt → das Rohr), Brot aus the Mess, Silas' Leiter am Lobbyfenster („He wrote me a note about this window in September. Three colors. I kept it.“), Rat, Hallenuhr (ein alter Zettel THANK YOU in teal), Waschmaschine zwei, nasse Bettwäsche aus Bungalow 2. Freitag: Boiler, Mamas Bestellung an den Stadtkarren, das Ventil abholen (nur bewilligt), Silas baut es ein (Lampe halten, nicht reden), die nächste Woche an Mamas Wand.
+### Tag 32–46 (frei im Zeitraum)
+
+**Donnerstag / Commons, Bungalow 2 und Mamas Treppe**
+
+- ab 07:45 [The Thing That Can't Be Scheduled VIII – Das Rohr](scenes/a2/d32/q_teobalt_pipe.md) `side` `skippable` — Donnerstag früh fällt die Nadel am Boiler, oder Hedda (sonst Trixie) kommt barfuß gerannt: Bungalow 2 ist ein See. Zuerst der Haupthahn: wer den Umschlag des Boilerbuchs oder die Schlüsselseite gelesen hat, weiß „under Mama's kitchen steps, red wheel“; sonst raten (Waschbeckenhahn, Boilerschrank; je fünf Minuten) oder Mama fragen (zehn Minuten). Dann bis zu zwei Helfer holen: Baylee (ab 20), Tobias (ab 35, sonst „Ain't my pipe, Vance.“), Maisie (getroffen, ab 25), Silas (Zettel auf einer Seite aus dem Boilerbuch; Mama legt ihn unter die Zuckerdose, „He comes for his bread at ten“; erst ab zehn). Auf den Stufen von Bungalow 2 plant Rowan den Tag um (Pixel-Tafel `STORY.rota.replan`): je Zeile eine Person oder LEAVE, Überschneidungen blinken rot. „Leave the list as it is“ schließt die Tafel ohne Änderung.
 ### Tag 33–54 (frei im Zeitraum)
 
 **Nachmittag / Duel Terraces**
@@ -1426,6 +1473,11 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 **Friday Night Draft**
 
 - 19:00 [Zusehen an späteren Freitagen](scenes/a2/d33/fd_rail_any.md) `spine` `optional` — An jedem späteren Draft-Freitag (ab Tag 33, außer an Sonderabenden) kann Rowan statt mitzuspielen vom Geländer zusehen: Folienrascheln, Tomi preist Packs aus, Mika entscheidet vom Hocker; drei Runden später leert sich der Laden.
+### Tag 33–49 (frei im Zeitraum)
+
+**Freitagabend / wo Rowan ist, dann Mamas Küche**
+
+- 20:15 [The Thing That Can't Be Scheduled X – Setz dich. Iss.](scenes/a2/d33/q_teobalt_return.md) `side` `skippable` — Freitagabend kommt Teobalt mit dem Abendboot, die Tasche noch auf der Schulter, grau im Gesicht, und will sofort den Ordner. Rowan sagt ihm, er soll sich setzen und essen; er hört, dass es ernst gemeint ist. Mamas Küche, zwei Schüsseln. Dann der Ordner: die Haken, und hinten auf der Seite „things I could not fix“ in Rowans Schrift, was liegen blieb, darunter das Rohr. Ging etwas schief, findet er erst den formalen Grund, warum es nicht Rowans Schuld war („The list was over-full. By design.“), und merkt, dass das seine eigene Ausrede ist: „It counts. You wrote it down.“ Die Mutter: „She's stable. It's managed.“, und auf Nachfrage mehr. Dann reißt er den unteren Streifen der Woche ab und schreibt in teal: VANCE: OFF DUTY, PERMANENTLY. „You're still on call. That's a different color.“
 ### Tag 34–80 (frei im Zeitraum)
 
 **Morgen**

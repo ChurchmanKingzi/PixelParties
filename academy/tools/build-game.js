@@ -39,6 +39,7 @@ if (!/<\/html>\s*$/.test(html)) html += '\n</body></html>\n';
 fs.writeFileSync(path.join(dst, 'index.html'), html, 'utf8');
 for (const f of support(src).filter(f => f.includes('/'))) fs.copyFileSync(path.join(src, f), path.join(dst, path.basename(f)));   // Beidateien in Unterordnern (flach ausgeliefert)
 for (const f of fs.readdirSync(src).filter(f => /\.(js|json)$/.test(f) && !/^\d/.test(f))) fs.copyFileSync(path.join(src, f), path.join(dst, f));
+require('./keep-cells').write(dst);   // Figurenzellen des Kartengenerators für die Laufzeit (loot-spawn.js, bungalow-items.js)
 // Assets: aus files/assets (Arbeitskopie mit allen Originalen). Fehlt der Ordner (Quelle im Repo unter academy/), bleiben die
 // schon ausgelieferten Dateien in public/academy/assets und public/academy/fonts unverändert.
 const A = path.join(root, 'files', 'assets'), AD = path.join(dst, 'assets');

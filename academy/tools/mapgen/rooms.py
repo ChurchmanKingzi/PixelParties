@@ -58,6 +58,7 @@ class Room:
         s.fixed = set()                                      # cells whose piece ways() never takes out (a seat the game uses)
         s.winres, s.winwall = set(), set()                   # floor cells under a window kept for it (window_bay), and its wall cells
         s.strict = True                                      # put() keeps the walkways free (see lanes())
+        s.clean = False                                      # put() stands a piece only where its picture clips no other (verify_clip.py), a few pixels off its cell if need be
 
     def reserve(s, rid, flip):
         for x, y in RESERVED.get(rid, ()):
@@ -277,8 +278,37 @@ class Room:
             s._tk = s._reach(s.O) & T
         return s._tk <= s._reach(s.O | set(cs))
 
-    def put(s, name, tx, ty, solid=True, loose=False):
-        """Stands a piece with its footprint's front row on (tx, ty). False if it does not fit there."""
+    def _fits(s, name, x, yb, skip=None):
+        """Does the piece, stood at (x, yb), clip no other piece and reach into no side wall - by verify_clip.py, on the room
+        as it stands and as it stands mirrored (done(flip) decides later; the sprites are not mirrored)?"""
+        import verify_clip as vc
+        SP = vc.atlas_sprites(_SHEET, s.SM)
+        if SP(name) is None:
+            return True
+        W16 = s.w * 16
+        key = (len(s.F), id(s.F))
+        if getattr(s, '_fk', None) != key:
+            s._fk, s._Fm = key, set((s.w - 1 - cx, cy) for cx, cy in s.F)
+        for flip in ((CUR['flip'],) if CUR.get('flip') in (True, False) else (False, True)):   # (a room whose side is settled: as it will stand)
+            o = (name, W16 - x if flip else x, yb)
+            if vc.in_wall(SP(name), o, s._Fm if flip else s.F):
+                return False
+            if s.ex is not None and vc.at_mat(SP(name), o[1] - s.SM[name][8], yb - s.SM[name][3], s.w - s.ex if flip else s.ex, s.h):
+                return False                                 # nothing stands right beside the door mat
+            for j, p in enumerate(s.objs):
+                if j == skip or abs(p[2] - yb) > 100 or abs(p[1] - x) > 140 or SP(p[0]) is None:
+                    continue
+                q = (p[0], W16 - p[1] if flip else p[1], p[2])
+                R, F = (q, o) if (q[2], q[1]) <= (o[2], o[1]) else (o, q)
+                if vc.clip(SP, R, F):
+                    return False
+        return True
+
+    def put(s, name, tx, ty, solid=True, loose=False, pull=0, reach=None, shift=None):
+        """Stands a piece with its footprint's front row on (tx, ty). False if it does not fit there.
+        A clean room (s.clean): the piece stands only where its picture clips no other and keeps its gap (verify_clip.py) -
+        up to PUTOFF pixels beside the middle of its cells if that makes room; pull (-1, 1): as far to that side as it fits
+        (a nightstand towards its bed); shift: exactly so many pixels beside it (the chairs of a table that was moved)."""
         name = s.nm(name)
         if name is None or name not in s.SM:
             return False
@@ -290,16 +320,35 @@ class Room:
         x, yb = tx * 16 + (8 if fw % 2 else 16), ty * 16 + 16
         if solid and m[3] > LOWRISE and s.winres and s.winres & set(cs):
             return False                                     # the stretch of wall kept for the window (window_bay)
+        clean = s.clean and not m[6] and _SHEET is not None
+        if clean and s.ex is not None and any(c in ((s.ex - 2, s.h - 2), (s.ex + 1, s.h - 2)) for c in cs):
+            return False                                     # nothing stands right beside the door mat
+        if clean and ADRIFT.search(name) and not any(n_ not in s.F for cx, cy in cs for n_ in ((cx - 1, cy), (cx + 1, cy), (cx, cy - 1))) \
+                and not any(BED_.search(s.objs[i][0]) and any(abs(cx - bx) + abs(cy - by) == 1 for cx, cy in cs for bx, by in bc) for i, bc, _so in s.stood):
+            return False                                     # a chest, a trunk, a suitcase: at a wall or by a bed, never adrift in the room
+        offs = [shift or 0]
+        if clean and shift is None:
+            r_ = PUTOFF if reach is None else reach
+            offs = [pull * d for d in range(r_, -1, -1)] + [-pull * d for d in range(1, r_ + 1)] if pull else [0] + [d * sg for d in range(1, r_ + 1) for sg in (1, -1)]
         if s.strict and not m[6]:
             clear = s.lanes()
-            if any(c in clear or c in s.keep for c in cs) or (_ALPHA is not None and _reaches(s.SM, name, x, yb, clear)):
+            if any(c in clear or c in s.keep for c in cs):
                 return False
+            if _ALPHA is not None:
+                offs = [d for d in offs if not _reaches(s.SM, name, x + d, yb, clear)]
+                if not offs:
+                    return False
         if solid and not loose:
             free = len(s.F) - len(s.B) - len(cs)
             if len(s._reach(set(cs))) != free:
                 return False
         if s.strict and not m[6] and not s._lane_ok(cs):
             return False
+        if clean:
+            d = next((d for d in offs if s._fits(name, x + d, yb)), None)
+            if d is None:
+                return False
+            x += d
         s.objs.append((name, x, yb))
         s.stood.append([len(s.objs) - 1, tuple(cs), solid])
         s.used.update(cs)
@@ -311,6 +360,13 @@ class Room:
             for c in cs:
                 s.top[c] = ty * 16 + 16 - m[3]
         return True
+
+    def offset(s, i=-1):
+        """Pixels the piece i stands beside the middle of its cells (Room.put in a clean room)"""
+        n, x, y = s.objs[i]
+        fw = max(1, s.SM[n][4])
+        cs = next(e[1] for e in s.stood if e[0] == (i if i >= 0 else len(s.objs) + i))
+        return x - (min(c[0] for c in cs) * 16 + fw * 8)
 
     def putl(s, name, xl, ty, **k):
         name = s.nm(name)
@@ -425,6 +481,8 @@ class Room:
         cd = 1 if chair else 0
         chair = s.v(chair, 'n')                               # chairs in front of a table are seen from behind
         sy = max(sy, -(-(s.SM[name][3] * 2 // 3) // 16) + cd)   # rows far enough apart that a piece hides at most a third of the one behind it
+        if _re.search(r'sofa|couch', name):                   # ... and sofas so that none stands in the one behind it (verify_clip)
+            sy = max(sy, -(-(s.SM[name][3] + 2) // 16))
         nx = min(nx, max(0, (x1 - x0 + 1 - 2 * mx - fw) // sx + 1))
         ny = min(ny, max(0, (y1 - y0 + 1 - 2 * my - fd - cd) // sy + 1))
         ox = x0 + mx + ((x1 - x0 + 1 - 2 * mx) - ((nx - 1) * sx + fw)) // 2
@@ -528,8 +586,15 @@ class Room:
             rows.setdefault(q[3], []).append(q)
         dead = set()
         def ov(a, b):                                       # also as it stands when the room is mirrored (done(flip): x -> w*16 - x,
-            o1, o2 = overlap(SM, a[1], a[2], b[1], b[2]), overlap(SM, a[1], -a[2], b[1], -b[2])   # sprites are not mirrored, odd widths shift by a pixel)
+            o1, o2 = overlap(SM, a[1], a[2], b[1], b[2], _prof2), overlap(SM, a[1], -a[2], b[1], -b[2], _prof2)   # sprites are not mirrored, odd widths shift by a pixel)
+            if s.clean and CUR.get('flip') in (True, False):   # a clean room whose side is settled: as it will stand (Room._fits measured the same)
+                return o2 if CUR['flip'] else o1
             return max(o1, o2)
+
+        def run(a, b):                                      # two upright pieces of furniture on one base line: a wall of furniture
+            import verify_clip as vc
+            SP = vc.atlas_sprites(_SHEET, s.SM)
+            return a[0] >= 0 and b[0] >= 0 and SP(a[1]) is not None and SP(b[1]) is not None and vc.is_run(SP(a[1]), SP(b[1]))
 
         def pairs(g):
             g = sorted((q for q in g if q[0] not in dead), key=lambda q: q[2])
@@ -554,8 +619,9 @@ class Room:
                     if _excused(a[1], b[1]):
                         continue
                     o = ov(a, b)
-                    need = o - 1
-                    if need > 0 or (need < 0 and need >= -9 and _UNIT.search(a[1]) and _UNIT.search(b[1])):
+                    unit = bool(_UNIT.search(a[1]) and _UNIT.search(b[1]))
+                    need = o + (-1 if a[0] < 0 or b[0] < 0 else 0 if unit or run(a, b) else 3 if BED_.search(a[1]) or BED_.search(b[1]) else 2)   # verify_clip: GAP, GAP_BED; a fitted run stands edge to edge
+                    if need > 0 or (need < 0 and need >= -9 and unit):
                         da = need // 2 if need > 0 else -((-need) // 2)
                         got = -shift(a, -da) if da else 0
                         got += shift(b, need - got)
@@ -565,7 +631,7 @@ class Room:
                 if not moved:
                     break
             while True:                                     # what could not be parted: the lesser piece goes
-                bad = [(a, b) for a, b in pairs(g) if not _excused(a[1], b[1]) and ov(a, b) > 1]
+                bad = [(a, b) for a, b in pairs(g) if not _excused(a[1], b[1]) and ov(a, b) > (1 if a[0] < 0 or b[0] < 0 else 0 if (_UNIT.search(a[1]) and _UNIT.search(b[1])) or run(a, b) else -2)]
                 if not bad:
                     break
                 a, b = bad[0]
@@ -796,6 +862,473 @@ class Room:
         s.objs[:] = keep
         s.hung -= gone
 
+    def _clips(s, k, flip):
+        """Does piece k stand in another piece or in a wall (verify_clip.py, on the room as it will stand)?"""
+        if _SHEET is None:
+            return False
+        import verify_clip as vc
+        SP = vc.atlas_sprites(_SHEET, s.SM)
+        W16 = s.w * 16
+        fin = lambda o: (o[0], W16 - o[1] if flip else o[1], o[2])
+        o = fin(s.objs[k])
+        if SP(o[0]) is None:
+            return False
+        if vc.in_wall(SP(o[0]), o, set((s.w - 1 - x, y) for x, y in s.F) if flip else s.F):
+            return True
+        for j, p in enumerate(s.objs):
+            if j == k or abs(p[2] - o[2]) > 96:
+                continue
+            q = fin(p)
+            if abs(q[1] - o[1]) > 130 or SP(q[0]) is None:
+                continue
+            R, F = (o, q) if ((o[2], o[1]), k) <= ((q[2], q[1]), j) else (q, o)
+            if vc.clip(SP, R, F):
+                return True
+        return False
+
+    LOWMAX = 48   # (view) taller pieces are not drawn lower: they would stand in the floor
+
+    def view(s, flip):
+        """No piece hides a figure the game stands on one of the room's cells (data/room_cells.json; measured as
+        verify_figures.py measures the built room, mirrored as the room will be). A piece standing in front of such a
+        cell moves a row towards the viewer or behind the figure if there is room; otherwise a chair, a stool, a shelf or a cabinet goes.
+        The seat a figure sits on stays (the game paints it over the legs: verify_figures.SEAT)."""
+        if _ALPHA is None or not RESERVED.get(CUR['rid']):
+            return
+        import numpy as np
+        import verify_figures as vf
+        FW, FH, UP = vf.FW, vf.FH, vf.UP
+        mx = lambda x: s.w * 16 - x if flip else x
+
+        def hidden(cx, cy):
+            wx, wy = cx * 16 + 8, cy * 16 + 12
+            bx, by = wx - FW // 2, wy - FH + 1
+            g = np.zeros((FH, FW), dtype=bool)
+            who, seated = [], False
+            for idx, cs, solid in s.stood:
+                n, x, yb = s.objs[idx]
+                m = s.SM[n]
+                if m[6]:
+                    continue
+                x = mx(x)
+                fw, fd = max(1, m[4]), max(1, m[5])
+                xl, row = x // 16 - ((fw - 1) >> 1), (yb - 1) // 16
+                if m[4] <= 2 and m[5] <= 1 and row == cy and xl <= cx < xl + fw and vf.SEATS.search(n):
+                    seated = True                              # the game paints the figure over the seat of its cell (engine.js onSeat)
+                    continue
+                if row - fd < cy <= row and (cx < xl or cx >= xl + fw):   # engine.js beside()
+                    continue
+                front = yb if m[9] is None else yb - min(m[10], abs(wx - (x + m[9])))
+                ox, oy = x - m[8], yb - m[3]
+                if not front > wy or ox >= bx + FW or ox + m[2] <= bx or oy >= by + FH or oy + m[3] <= by:
+                    continue
+                ix0, iy0, ix1, iy1 = max(bx, ox), max(by, oy), min(bx + FW, ox + m[2]), min(by + FH, oy + m[3])
+                part = _ALPHA[m[1] + iy0 - oy:m[1] + iy1 - oy, m[0] + ix0 - ox:m[0] + ix1 - ox]
+                if part.any():
+                    who.append((int((part & ~g[iy0 - by:iy1 - by, ix0 - bx:ix1 - bx]).sum()), idx))
+                    g[iy0 - by:iy1 - by, ix0 - bx:ix1 - bx] |= part
+            who.sort(reverse=True)
+            return vf.passes(*vf.shares(g)), [i for k, i in who if k]
+
+        def lower(idx, cx, cy):
+            """Round 8: a low piece that has to stay where it is (a counter, a duel table, a shop's shelf of goods) is drawn up to
+            half a cell lower, until the whole head of the figure behind it shows. Its cell stays the same."""
+            name, x, yb = s.objs[idx]
+            if s.SM[name][3] > s.LOWMAX:
+                return False
+            for d in range(1, 9):
+                s.objs[idx] = (name, x, yb + d)
+                if (hidden(cx, cy)[0] or idx not in hidden(cx, cy)[1]) and not s._clips(idx, flip):
+                    VIEWED.append((CUR['rid'], name, 'drawn %d px lower' % d, (cx, cy)))
+                    return True
+            s.objs[idx] = (name, x, yb)
+            return False
+
+        for round_ in range(2):                              # (twice: what moved for a later cell may stand before an earlier one)
+            for c in RESERVED.get(CUR['rid'], ()):
+                cx, cy = c[0], c[1]
+                for _ in range(6):
+                    ok, who = hidden(cx, cy)
+                    if ok or not who:
+                        break
+                    for idx in who:
+                        ent = next(e for e in s.stood if e[0] == idx)
+                        name, x, yb = s.objs[idx]
+                        cs, solid = ent[1], ent[2]
+                        if set(cs) & s.fixed:
+                            if lower(idx, cx, cy):
+                                break
+                            continue
+                        was = (name, x, yb, cs, solid, set(c_ for c_ in cs if c_ in s.B), {c_: s.top[c_] for c_ in cs if c_ in s.top})
+                        tx, ty = min(c_[0] for c_ in cs) + (max(1, s.SM[name][4]) - 1) // 2, max(c_[1] for c_ in cs)
+                        s._drop({idx})
+                        strict, s.strict = s.strict, False
+                        moved = False
+                        spots_ = [(tx, ty + 1), (tx, cy - 1)]      # a row nearer; else behind the figure, who then stands before it
+                        if len(cs) <= 2 and CUR.get('kind') != 'bungalow':   # (round 8) a small piece: any free place up to three cells off
+                            spots_ += sorted(((fx_, fy_) for fx_, fy_ in s.F if (fx_, fy_) not in spots_ and abs(fx_ - tx) + abs(fy_ - ty) <= 3), key=lambda c_: (abs(c_[0] - tx) + abs(c_[1] - ty), c_))
+                        if CUR.get('kind') == 'bungalow':          # the residents' things are never taken out: any free place in the room will do
+                            spots_ += sorted(((fx_, fy_) for fx_, fy_ in s.F if (fx_, fy_) not in spots_), key=lambda c_: (abs(c_[0] - tx) + abs(c_[1] - ty), c_))
+                        if len(cs) >= 3 and sum(1 for o_ in s.objs if o_[0] == name) >= 2 and CUR.get('kind') != 'bungalow':
+                            spots_ = []                            # one of several rows of seats: moved, it would stand in the next row - it goes
+                        for nx_, ny in spots_:
+                            moved = s.put(name, nx_, ny, solid=solid, loose=True)
+                            if moved and (len(s.objs) - 1 in hidden(cx, cy)[1] or len(s._reach(set())) != len(s.F) - len(s.B) or s._clips(len(s.objs) - 1, flip)):   # it hides the figure from there as well, shuts floor off or stands in another piece
+                                s._drop({len(s.objs) - 1})
+                                moved = False
+                            if moved:
+                                break
+                        s.strict = strict
+                        many = sum(1 for o_ in s.objs if o_[0] == name) >= (2 if len(cs) >= 3 else 3)          # (round 8) one of a row of the same pieces may go
+                        if moved or (CUR.get('kind') != 'bungalow' and (_VIEW_DROP.search(name) or many or (len(cs) <= 2 and CUR.get('kind') in __import__('rooms2').KINDS))):   # in a house of the island a table gives way as well
+                            VIEWED.append((CUR['rid'], name, 'moved' if moved else 'taken out', (cx, cy)))
+                            break
+                        s.objs.append((name, x, yb))             # a piece the room is known by: it stays; the cell has to move
+                        s.stood.append([len(s.objs) - 1, cs, solid])
+                        s.used.update(cs)
+                        s.O.update(cs)
+                        s.B.update(was[5])
+                        s.top.update(was[6])
+                        if lower(len(s.objs) - 1, cx, cy):
+                            break
+                    else:
+                        break
+                else:
+                    ok, who = hidden(cx, cy)                     # moved about and still hidden: what hides it now is drawn lower
+                    for idx in ([] if ok else who):
+                        if lower(idx, cx, cy):
+                            break
+        # round 8, last: a cell still hidden after all that - what hides it is drawn lower; one of a row of the same pieces goes
+        for c in RESERVED.get(CUR['rid'], ()):
+            cx, cy = c[0], c[1]
+            for _ in range(4):
+                ok, who = hidden(cx, cy)
+                if ok or not who:
+                    break
+                for idx in who:
+                    name = s.objs[idx][0]
+                    cs = next(e for e in s.stood if e[0] == idx)[1]
+                    if lower(idx, cx, cy):
+                        break
+                    if sum(1 for o_ in s.objs if o_[0] == name) >= 3 and not (set(cs) & s.fixed) and CUR.get('kind') != 'bungalow':
+                        s._drop({idx})
+                        VIEWED.append((CUR['rid'], name, 'taken out (one of a row)', (cx, cy)))
+                        break
+                else:
+                    VIEWED.append((CUR['rid'], s.objs[who[0]][0], 'LEFT in front', (cx, cy)))
+                    if _os.environ.get('ROOMVIEW_DEBUG'):
+                        print('room view left:', CUR['rid'], (cx, cy), [(s.objs[i_], s.SM[s.objs[i_][0]][2:6], bool(set(next(e for e in s.stood if e[0] == i_)[1]) & s.fixed)) for i_ in who])
+                    break
+
+    def under(s):
+        """Round 8: no piece rises over the upper edge of the wall it stands against (verify_clip 'top': above the wall's
+        face is its cap and the black outside). A piece a few pixels too tall is drawn that much lower - it stands a hand
+        off the wall; its cell stays the same. Taller ones are a fault of the sprite (w6_home: pipes, towers)."""
+        if _ALPHA is None:
+            return
+        for idx, cs, solid in s.stood:
+            name, x, yb = s.objs[idx]
+            m = s.SM[name]
+            if m[6] or _re.search(r'hang_|win_|^i_painting|^i_notice', name):
+                continue
+            lim = None
+            for cx, cy in cs:
+                y = cy
+                while (cx, y) in s.F:
+                    y -= 1
+                if y == cy or (cx, y - 1) in s.F or (cx, y - 2) in s.F:      # (a wall with a face of two rows: y - 1, y)
+                    continue
+                lim = (y - 1) * 16 if lim is None else max(lim, (y - 1) * 16)
+            if lim is None:
+                continue
+            a = _ALPHA[m[1]:m[1] + m[3], m[0]:m[0] + m[2]]
+            rows = a.any(axis=1)
+            blank = int(rows.argmax()) if rows.any() else 0
+            over = lim - (yb - m[3] + blank)
+            if 0 < over <= 10:
+                s.objs[idx] = (name, x, yb + over)
+
+    def seat_round(s, flip):
+        """Round 8: a round table never stands without a seat (verify_clip 'bare'). One the rules above left alone gets a
+        stool of its wood before it, else beside or behind it - where that is free floor, closes no way and clips nothing.
+        Where there is no room for a seat the table goes (unless the game uses its cells)."""
+        import verify_clip as vc
+        again = True
+        while again:
+            again = False
+            for idx, cs, solid in list(s.stood):
+                name = s.objs[idx][0]
+                if not vc.ROUND.search(name):
+                    continue
+                near = set((c[0] + dx, c[1] + dy) for c in cs for dx in (-1, 0, 1) for dy in (-1, 0, 1)) - set(cs)
+                if any(vc.SEAT.search(s.objs[i][0]) and set(c_) & near for i, c_, _s in s.stood):
+                    continue
+                wood = name.rsplit('_', 1)[-1]
+                stool = next((n for n in ('i_ystool_' + wood, 'i_ystool_wood', 'i_stool') if n in s.SM), None)
+                tx, ty = min(c[0] for c in cs), max(c[1] for c in cs)
+                x1 = max(c[0] for c in cs)
+                done = False
+                for nx_, ny in ((tx, ty + 1), (x1, ty + 1), (tx - 1, ty), (x1 + 1, ty), (tx, ty - 1), (x1, ty - 1)) if stool else ():
+                    if (nx_, ny) not in s.F or (nx_, ny) in s.used or not s.put(stool, nx_, ny, solid=False, loose=True):
+                        continue
+                    if len(s._reach(set())) != len(s.F) - len(s.B) or s._clips(len(s.objs) - 1, flip) or not vc.SEAT.search(s.objs[-1][0]):
+                        s._drop({len(s.objs) - 1})
+                        continue
+                    done = True
+                    break
+                if not done and not (set(cs) & s.fixed) and not (near & s.resv):
+                    s._drop({idx})
+                    again = True
+                    break
+
+    def lone_out(s, flip):
+        """Any room: a chair or stool with nothing to sit at (verify_clip.has_mate: no table, desk, counter or work piece,
+        no row of seats) is taken out - unless the game seats somebody on it."""
+        if _SHEET is None or not s.stood:
+            return
+        import verify_clip as vc
+        SP = vc.atlas_sprites(_SHEET, s.SM)
+        W16 = s.w * 16
+        fin = (lambda o: (o[0], W16 - o[1], o[2])) if flip is True else (lambda o: o)
+        for _ in range(8):
+            recs = [(fin(o), SP(o[0])) for o in s.objs if SP(o[0]) is not None and not s.SM[o[0]][6]]
+            lone = set()
+            for idx, cs, solid in s.stood:
+                n = s.objs[idx][0]
+                if not vc.LONE.search(n) or vc.BIGSEAT.search(n) or set(cs) & (s.fixed | s.resv) or SP(n) is None:
+                    continue
+                o = fin(s.objs[idx])
+                if not vc.has_mate(o, SP(n), [r_ for r_ in recs if r_[0] != o]):
+                    lone.add(idx)
+            if not lone:
+                break
+            s._drop(lone)
+
+    def unclip(s, flip, move=True):
+        """No two pieces stand in each other, none reaches into the wall beside it - by the rule and the pixels of
+        verify_clip.py, on the room as it will stand (mirrored or not). In this order: a piece wider than its cells is
+        pushed out of the side wall; of two pieces that clip, the lesser one (a seat before furniture, the smaller before
+        the bigger; never a seat the game uses) is nudged sideways by up to NUDGE2 pixels, else stood on another free cell
+        of the same kind of place (against the back wall if it stood there), else taken out. In a bungalow nothing is taken
+        out (the residents' things): there the other piece gives way, or the pair is left for the build to report.
+        Pieces set by hand (rooms3) are only nudged, and so is the furniture (two cells and more) of the rooms laid out
+        piece by piece in this file. move=False: nudge or take out, never stand elsewhere."""
+        if _SHEET is None or not s.stood:
+            return
+        import verify_clip as vc
+        SP = vc.atlas_sprites(_SHEET, s.SM)
+        W16 = s.w * 16
+        fx = (lambda x: W16 - x) if flip else (lambda x: x)
+        fin = lambda o: (o[0], fx(o[1]), o[2])
+        Fl = set((s.w - 1 - x, y) for x, y in s.F) if flip else s.F
+        key = lambda o: (o[2], o[1])
+        personal = CUR.get('kind') == 'bungalow'
+        import rooms2
+        authored = CUR.get('kind') not in rooms2.KINDS         # a room of the Academy or the first town, laid out piece by piece: its furniture stays
+        hn = getattr(s, 'handn', None)
+        stuck = set()
+
+        def hits(i, o=None):
+            o = o or fin(s.objs[i])
+            out = []
+            if SP(o[0]) is None:
+                return out
+            for j, p in enumerate(s.objs):
+                if j == i or abs(p[2] - o[2]) > 96:
+                    continue
+                q = fin(p)
+                if abs(q[1] - o[1]) > 130 or SP(q[0]) is None:
+                    continue
+                R, F = (o, q) if (key(o), i) <= (key(q), j) else (q, o)
+                c = vc.clip(SP, R, F)
+                if c:
+                    out.append(j)
+            return out
+
+        def wall(o):
+            sp = SP(o[0])
+            return None if sp is None else vc.in_wall(sp, o, Fl)
+
+        exf = (s.w - s.ex) if flip else s.ex
+
+        def mat(o):
+            """the piece (as it will stand) on the strip beside the door mat"""
+            sp = SP(o[0])
+            return bool(s.ex is not None and sp is not None and not s.SM[o[0]][6] and vc.at_mat(sp, o[1] - sp['m'][8], o[2] - sp['m'][3], exf, s.h))
+
+        def ent(i):
+            return next((e for e in s.stood if e[0] == i), None)
+
+        def nominal(e, name):
+            fw = max(1, s.SM[name][4])
+            cx0 = min(c[0] for c in e[1])
+            return cx0 * 16 + (8 if fw % 2 else 16) + (fw - 1) // 2 * 16
+
+        def nudge(i, depth=2, sign=0, avoid=()):
+            """Moves piece i sideways to where it clips nothing; depth: so many neighbours in a row may be pushed along."""
+            e = ent(i)
+            if e is None or set(e[1]) & s.fixed:
+                return False
+            n, x, y = s.objs[i]
+            x0 = nominal(e, n)
+            cl = s.lanes() if s.strict else set()
+            was = bool(cl) and _reaches(s.SM, n, x, y, cl)
+            w = wall(fin(s.objs[i]))
+            first = []
+            if w:                                           # out of the wall first: exactly as far as it reaches in
+                o = fin(s.objs[i])
+                d = w[0] if w[1][0] * 16 < o[1] else -w[0]
+                first = [-d if flip else d]
+            mates = [j for j, cs_, so_ in s.stood if not so_ and j != i and _SEAT.search(s.objs[j][0]) and not set(cs_) & s.fixed
+                     and any(abs(a_[0] - b_[0]) + abs(a_[1] - b_[1]) == 1 for a_ in cs_ for b_ in e[1])] if _TABLE.search(n) and not _SEAT.search(n) else []
+            for d in first + [k * sg for k in range(1, NUDGE2 + 1) for sg in (1, -1)]:
+                nx = x + d
+                if (sign and d * sign < 0) or abs(nx - x0) > NUDGE2 + 2:
+                    continue
+                cand = (n, nx, y)
+                if wall(fin(cand)) or mat(fin(cand)) or (cl and not was and _reaches(s.SM, n, nx, y, cl)):
+                    continue
+                if mates:                                   # a table takes its chairs along
+                    snap = list(s.objs)
+                    s.objs[i] = cand
+                    for j in mates:
+                        s.objs[j] = (s.objs[j][0], s.objs[j][1] + d, s.objs[j][2])
+                    if not hits(i) and not any(hits(j) or wall(fin(s.objs[j])) or mat(fin(s.objs[j])) for j in mates):
+                        return True
+                    s.objs[:] = snap
+                    continue
+                H = hits(i, fin(cand))
+                if not H:
+                    s.objs[i] = cand
+                    return True
+                if not depth or any(j in avoid or ent(j) is None for j in H):
+                    continue
+                snap = list(s.objs)
+                s.objs[i] = cand
+                if all(nudge(j, depth - 1, 1 if s.objs[j][1] >= nx else -1, avoid + (i,)) for j in H) and not hits(i):
+                    return True
+                s.objs[:] = snap
+            return False
+
+        def outofwall(i):
+            """The piece is pushed out of the wall whatever stands beside it (that gives way next) -> True if it has the room"""
+            o = fin(s.objs[i])
+            w = wall(o)
+            d = w[0] if w[1][0] * 16 < o[1] else -w[0]
+            cand = (o[0], s.objs[i][1] + (-d if flip else d), o[2])
+            if wall(fin(cand)):
+                return False
+            s.objs[i] = cand
+            return True
+
+        def rest(i):
+            """the piece's own state, to put it back"""
+            e = ent(i)
+            return (s.objs[i], tuple(e[1]), e[2], set(c for c in e[1] if c in s.B), {c: s.top[c] for c in e[1] if c in s.top})
+
+        def back(st):
+            o, cs, solid, b, top = st
+            s.objs.append(o)
+            s.stood.append([len(s.objs) - 1, cs, solid])
+            s.used.update(cs)
+            if not s.SM[o[0]][6]:
+                s.O.update(cs)
+            s.B.update(b)
+            s.top.update(top)
+            s._tk = None
+
+        def elsewhere(i, near=False):
+            """near: no further than two cells to the side and one row (the furniture of a room laid out by hand)"""
+            e = ent(i)
+            n, x, y = s.objs[i]
+            if e is None or _SEAT.search(n) and not e[2]:
+                return False
+            cs, solid = e[1], e[2]
+            tx, ty = min(c[0] for c in cs) + (max(1, s.SM[n][4]) - 1) // 2, max(c[1] for c in cs)
+            top = min(c[1] for c in cs)
+            atwall = any((c[0], top - 1) not in s.F for c in cs)
+            st = rest(i)
+            s._drop({i})
+            cands = sorted(((abs(cx - tx) + 2 * abs(cy - ty), cx, cy) for cx, cy in s.F if (cx, cy) != (tx, ty) and abs(cx - tx) <= (2 if near else 5) and abs(cy - ty) <= (1 if near else 4)))
+            for _, cx, cy in cands:
+                if atwall != any((c[0], min(c_[1] for c_ in s.cells(n, cx, cy)) - 1) not in s.F for c in s.cells(n, cx, cy)):
+                    continue
+                if not s.put(n, cx, cy, solid=solid):
+                    continue
+                k = len(s.objs) - 1
+                if wall(fin(s.objs[k])) or hits(k):
+                    s._drop({k})
+                    continue
+                return True
+            back(st)
+            return None                                      # stands where it stood, as the last piece of the list
+
+        def lesser(i, j):
+            def rank(k):
+                e = ent(k)
+                if e is None:
+                    return (9,)
+                n = s.objs[k][0]
+                return (bool(set(e[1]) & (s.fixed | s.resv)), hn is not None and k < hn, e[2], bool(BED_.search(n)), len(e[1]), s.SM[n][2] * s.SM[n][3], -k)
+            return sorted((i, j), key=rank)
+
+        def idx(o):
+            return next((k for k in range(len(s.objs) - 1, -1, -1) if s.objs[k] == o and ent(k) is not None), None)
+
+        def giveway(o):
+            """nudged, stood elsewhere or taken out -> True"""
+            k = idx(o)
+            if k is None:
+                return False
+            if nudge(k):
+                UNCLIP[0] += 1
+                return True
+            e = ent(k)
+            if set(e[1]) & s.fixed:
+                return False
+            kept = (authored and hn is not None and k < hn) or (authored and len(e[1]) >= 2)   # set by hand: a cell or two aside at most, never out
+            hand = authored and hn is not None and k < hn
+            if move and (authored or personal) and (elsewhere(k, near=kept) or (kept and not hand and elsewhere(idx(o)))):   # furniture no hand has set may cross the room if it must
+                                                             # (a house of the island: a piece that has no room where it was meant to stand goes - it means nothing elsewhere)
+                UNCLIP[1] += 1
+                UNLOG.append((CUR.get('rid'), 'elsewhere', o[0], s.objs[-1][1] // 16, (s.objs[-1][2] - 1) // 16))
+                return True
+            k = idx(o)
+            if kept or personal or set(ent(k)[1]) & s.resv:
+                return False
+            s._drop({k})
+            UNCLIP[2] += 1
+            UNLOG.append((CUR.get('rid'), 'out', o[0], o[1] // 16, (o[2] - 1) // 16))
+            return True
+
+        for _ in range(400):
+            bad = None
+            for i in range(len(s.objs)):
+                o = s.objs[i]
+                if o in stuck or ent(i) is None:
+                    continue
+                h = [j for j in hits(i) if not (s.objs[j] in stuck and ent(j) is None)]
+                if wall(fin(o)) or h or (mat(fin(o)) and ent(i) is not None and not set(ent(i)[1]) & s.fixed and not (hn is not None and i < hn)):
+                    bad = (i, h)
+                    break
+            if bad is None:
+                break
+            i, h = bad
+            two = [s.objs[k] for k in (lesser(i, h[0]) if h else [i])]
+            if any(nudge(idx(o)) for o in two if idx(o) is not None):
+                UNCLIP[0] += 1
+                continue
+            if wall(fin(s.objs[i])) and outofwall(i):         # the piece beside it gives way in the next round
+                UNCLIP[0] += 1
+                continue
+            if not any(giveway(o) for o in two):
+                stuck.update(two)
+                if __import__('os').environ.get('MAPGEN_CLIP'):
+                    print('unclip stuck:', CUR.get('rid'), two, [(ent(idx(o))[1], bool(set(ent(idx(o))[1]) & s.fixed), bool(set(ent(idx(o))[1]) & s.resv)) for o in two if idx(o) is not None], hn, authored)
+        UNCLIP[3] += len(stuck)
+        if stuck:
+            LEFT.append((CUR.get('rid'), sorted(stuck)))
+
     def done(s, flip=False):
         w, h, D = s.w, s.h, s.D
         F = s.F
@@ -812,7 +1345,7 @@ class Room:
                     face[(x, y)] = 'top'
         s.apart()
         s.ways(flip)
-        if getattr(s, 'lonely', False):                      # a house: no chair or stool without a table, desk or bench beside it
+        def lonely():                                        # a house: no chair or stool without a table, desk or bench beside it
             tab = set()
             for idx, cs, solid in s.stood:
                 if solid and _TABLE.search(s.objs[idx][0]) or _re.search(r'bench|tside|yside|loom|potter|easel|lathe', s.objs[idx][0]):
@@ -823,6 +1356,29 @@ class Room:
             lone |= set(i_ for i_ in rock if 'rocker' not in s.objs[i_][0] and not any((c[0] + dx, c[1] + dy) in tab for _i, cs, _s in s.stood if _i == i_ for c in cs for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))))
             lone |= set([i_ for i_ in rock if 'rocker' in s.objs[i_][0]][1:])   # one rocking chair to a house
             s._drop(lone)
+        if getattr(s, 'lonely', False):
+            lonely()
+        s.unclip(flip)
+        s.view(flip)
+        s.under()
+        s.unclip(flip, move=False)
+        if getattr(s, 'lonely', False):                      # ... nor one whose table has just been taken out
+            lonely()
+        s.lone_out(flip)
+        s.seat_round(flip)
+        if CUR.get('kind') == 'bungalow':                    # every resident keeps a footlocker: one the rules above took out (it stood in the
+            beds = sum(1 for o in s.objs if BED_.search(o[0]))   # way, or against a bed) comes back on the nearest free floor where it clips nothing
+            have = sum(1 for o in s.objs if o[0] == s.nm('i_chest'))
+            mid = (s.w // 2, 6)
+            for cx_, cy_ in sorted(s.F, key=lambda c_: (abs(c_[1] - 3) * 2 + abs(c_[0] - mid[0]) * 0.1, c_)) if 0 < beds <= 3 else ():
+                if have >= beds:
+                    break
+                if (cx_, cy_ - 1) in s.resv or (cx_, cy_ + 1) in s.resv or not s.put('i_chest', cx_, cy_):
+                    continue
+                if s._clips(len(s.objs) - 1, flip):
+                    s._drop({len(s.objs) - 1})
+                    continue
+                have += 1
         finds = s.hideouts(flip)
         s._clear_for_window(face)
         wins, wcell = [], []
@@ -891,20 +1447,30 @@ STYLE = {
 
 # ── side profiles of the sprites (for Room.apart): set_sheet() is called once with the sheet the rooms are built for ──
 NUDGE = 8
-_ALPHA, _PROF = None, {}
+NUDGE2 = 8                                                  # px a piece may be moved off its cells by Room.unclip
+PUTOFF = 7                                                  # px beside the middle of its cells Room.put may stand a piece in a clean room
+ADRIFT = __import__('re').compile(r'(?<!tool)chest|trunk|suitcase')   # what never stands free in a room
+LEFT, UNLOG = [], []                                        # Room.unclip: what it could not part; what it stood elsewhere or took out
+UNCLIP = [0, 0, 0, 0]                                       # Room.unclip, all rooms of this run: nudged, stood elsewhere, taken out, left clipping
+_ALPHA, _PROF, _SHEET = None, {}, None
+BED_ = __import__('re').compile(r'bed|cot$')
 _SEAT = __import__('re').compile(r'chair|stool|ybench|bench_in|ypew|ywing|yclub|armchair|ybean|xbean')
 _TABLE = __import__('re').compile(r'table|round|ylong|ycloth|desk|duel|teacher|counter|piano|organ|ykcount|kitchen|workbench|sewing|loom|bar')
 _UNIT = __import__('re').compile(r'i_ystove|i_ysink|i_ykcount|i_yfridge|i_yicebox|i_kitchen|i_xkcount')
+_VIEW_DROP = __import__('re').compile(r'chair|stool|i_books|i_goods|i_cab_|shelf|crate|barrel|plant|i_ybean|i_xbean')   # what gives way before a figure cell (Room.view)
+VIEWED = []                                                 # (room, piece, what happened, figure cell) of Room.view, all rooms of this run
 PARTED = [0, 0]                                             # pieces moved, pieces taken out (all rooms of this run)
 
 
 def set_sheet(sheet):
     """sheet: the object sheet (pal.Img or a PIL image) whose sprites the ometa rows point into."""
-    global _ALPHA
+    global _ALPHA, _SHEET
+    _SHEET = sheet
     import numpy as np
     im = getattr(sheet, 'im', sheet)
     _ALPHA = np.array(im.convert('RGBA'))[:, :, 3] > 40
     _PROF.clear()
+    _PROF2.clear()
 
 
 def _prof(SM, name):
@@ -920,10 +1486,29 @@ def _prof(SM, name):
     return _PROF[name]
 
 
-def overlap(SM, a, ax, b, bx):
+_PROF2 = {}
+
+
+def _prof2(SM, name):
+    """_prof() of the solid picture: without the shadow the piece casts (verify_clip measures the same pixels)."""
+    if name not in _PROF2:
+        import verify_clip as vc
+        sp = vc.atlas_sprites(_SHEET, SM)(name) if name in SM and not name.startswith('__') else None
+        if sp is None:
+            return _prof(SM, name)
+        out = []
+        for r in range(sp['S'].shape[0] - 1, -1, -1):
+            xs = sp['S'][r].nonzero()[0]
+            out.append((int(xs[0]), int(xs[-1])) if len(xs) else None)
+        _PROF2[name] = out
+    return _PROF2[name]
+
+
+def overlap(SM, a, ax, b, bx, prof=None):
     """Pixel columns two sprites on one base line share at their widest overlap (0 or less: they do not touch; the
     value is then minus the gap)."""
-    pa, pb = _prof(SM, a), _prof(SM, b)
+    prof = prof or _prof
+    pa, pb = prof(SM, a), prof(SM, b)
     la, lb = ax - SM[a][8], bx - SM[b][8]
     best, x0, x1 = -99, None, None
     for ra, rb in zip(pa, pb):
@@ -1066,7 +1651,9 @@ def _excused(a, b):
 def build_room(kind, name, SM, D, seed=0, rid=None):
     import rooms2
     rid = rid or '%s#%d' % (name, seed)
-    CUR.update(rid=rid, flip=None if kind == 'bungalow' else False)
+    # a bungalow is mirrored by its number: the cells the game stands somebody on are kept on the side they will lie on. (They
+    # used to be kept on both sides; in Bungalow 2 that pushed the row of beds together and one of them before the window.)
+    CUR.update(rid=rid, kind=kind, flip=((seed // 4) % 2 == 1) if kind == 'bungalow' else False)
     if kind == 'salon':                                      # Sal's Barbershop: authored by hand (w5_salon.py)
         import w5_salon
         return w5_salon.room(name, rid, SM, D, seed)
@@ -1238,10 +1825,11 @@ def build_room(kind, name, SM, D, seed=0, rid=None):
             R.putl('i_table', x, 7)
         R.put(R.v('i_table', 'e'), 7, 9)
         R.put(R.v('i_table', 'w'), 12, 9)
-        R.seat('i_chair', [(x, 6) for x in range(8, 12)])
-        R.seat('i_chair', [(6, 8), (6, 9)], 'e')
-        R.seat('i_chair', [(13, 8), (13, 9)], 'w')
-        R.seat('i_chair', [(x, 11) for x in (4, 5, 6, 7, 11, 12, 13, 14)], 'n')
+        # round 8: fewer chairs - four behind the table, two a side and eight before it stood in one another
+        R.seat('i_chair', [(8, 6), (10, 6)])
+        R.seat('i_chair', [(6, 9)], 'e')
+        R.seat('i_chair', [(13, 9)], 'w')
+        R.seat('i_chair', [(x, 11) for x in (4, 6, 13, 15)], 'n')
         R.put('i_plant', 1, 12)
         R.put('i_plant', 17, 12)
     elif kind == 'offices':
@@ -1420,9 +2008,9 @@ def build_room(kind, name, SM, D, seed=0, rid=None):
             R.side('main', 'R', ['crate', 'barrel', 'i_coil'], 8, 11)
             R.side('main', 'L', ['i_anchor', 'barrel'], 9, 11)
             R.putl('i_counter', 10, 9)                          # the end stall
-            R.put('crate', 4, 11)                               # the crate the cards are played on
-            R.put('i_stool', 3, 11, solid=False)
-            R.put('i_stool', 5, 11, solid=False)
+            R.put('crate', 4, 10)                               # the crate the cards are played on, clear of the door mat
+            R.put('i_stool', 3, 10, solid=False)
+            R.put('i_stool', 5, 10, solid=False)
         elif name == 'b_store':
             # The Campus Store as before (box with a niche each side), and to the right through the right niche the aisle of the Buddy
             # Decks (Spielgestalter 10.12.2026): one long shelf on its back wall. The shelf itself is drawn at runtime, so that it fills
@@ -1513,10 +2101,9 @@ def build_room(kind, name, SM, D, seed=0, rid=None):
         R.putl('i_tv', 12, 7)
         R.put('i_bed_blue', 17, 4)                          # twin room: two beds, two desks, a sink
         R.putl('i_desk', 18, 3)
-        R.put('i_sink', 20, 3)
-        R.putl('i_desk', 21, 3)
+        R.put('i_sink', 21, 3)                              # one desk between the beds: a second one stood in the bed at the wall (verify_clip.py)
         R.put('i_bed_teal', 23, 4)
-        R.seat('i_chair', [(18, 4), (22, 4)], 'n')
+        R.seat('i_chair', [(18, 4)], 'n')
         R.rug('i_rug_teal', 20, 7)
         R.putl('i_mail', 1, 11)                             # wall of mailboxes
         R.putl('i_mail', 4, 11)
@@ -1524,8 +2111,8 @@ def build_room(kind, name, SM, D, seed=0, rid=None):
         R.hang('i_gatebars', 14, 10)                        # the lift
         R.putl('i_trophy', 17, 11)
         R.putl('i_counter', 20, 13)                         # the desk
-        R.put(R.v('i_sofa_blue', 'e'), 1, 15)
-        R.putl('i_coffee', 2, 14)
+        R.put(R.v('i_sofa_blue', 'e'), 1, 16)               # clear of the mailboxes above it
+        R.putl('i_coffee', 2, 15)
         R.put('i_plant', 23, 15)
         R.put('i_plant', 23, 11)
         R.rug('i_rug_blue', R.ex, 13)
@@ -1647,20 +2234,30 @@ def build_room(kind, name, SM, D, seed=0, rid=None):
             R.walls(['i_notice', 'i_clock'], 1)
         else:                                                # one long plank room: three beds, three footlockers, the desk by the window
             R.exit(7)
+            R.clean = True                                   # every piece stands where its picture has room (Room.put)
             foot = v % 2 == 1
-            for i in range(3):
-                x = 1 + i * 4
+            near = lambda x: any((x + d, r) in R.resv for d in (-1, 0, 1) for r in (3, 4))
+            slots = next((sl for sl in ((1, 5, 9), (4, 7, 10), (5, 8, 11), (3, 6, 9)) if not any(near(x) for x in sl)), (1, 5, 9))
+            for i in range(3):                               # three residents, three beds: a bed beside a cell the story stands somebody on would be taken out
+                x = slots[i]                                 # again (its picture reaches into that cell), so the row of beds moves along the wall
                 R.put('i_bed_' + cols[(seed + i) % 3], x, 4)
-                R.put('i_chest', x, 5) if foot else R.put('i_chest', x + 1, 3)
-                if foot and i < 2:
-                    R.put('i_nightstand', x + 1, 3) if i == v // 2 else None
+                # the footlocker: before the bed with a strip of floor between, or at the wall beside it - never in the bed's
+                # outline (verify_clip.py: a chest on the cell at the foot of a bed lies over its footboard)
+                # (at the wall first: a locker out in the room takes the floor the residents' own things stand on)
+                # (round 7: the locker stands at the wall right beside its bed, a strip of floor between them - never out in the room)
+                stand_ = foot and i < 2 and i == v // 2          # this bed gets a nightstand on its right
+                if stand_:
+                    R.put('i_nightstand', x + 1, 3, pull=-1) or R.put('i_nightstand', x + 2, 3, pull=-1)
+                any(R.put('i_chest', cx_, 3, pull=pl_) for cx_, pl_ in (((x - 1, 1), (x + 2, -1), (x + 3, -1), (x - 2, 1)) if stand_ else ((x + 1, -1), (x - 1, 1), (x + 2, -1), (x - 2, 1)))) \
+                    or any(R.put('i_chest', cx_, 3) for cx_ in sorted(range(1, 14), key=lambda c_: abs(c_ - x)))   # every resident has one: the nearest free wall
             R.hang('i_window_curtain', 13, 2)
             R.putl('i_desk', 12, 3)
             R.seat('i_chair', [(12, 4)], 'n')
             R.hang('i_poster%d' % (seed % 4), 3 if foot else 7, 2)
             R.hang('i_window_curtain', 7 if foot else 3, 2)
-            R.put(('i_shoes', 'i_plant', 'i_lowshelf', 'i_floorlamp')[v], 13 if v != 2 else 12, 8)
-            R.put(('i_floorlamp', 'i_shoes', 'i_plant', 'i_shoes')[v], 1, 8)
+            if rid not in __import__('rooms3').BUNGALOW:      # (the bungalows of the row: every such thing by hand, rooms3.BUNGALOW)
+                R.put(('i_shoes', 'i_plant', 'i_lowshelf', 'i_floorlamp')[v], 13 if v != 2 else 12, 8)
+                R.put(('i_floorlamp', 'i_shoes', 'i_plant', 'i_shoes')[v], 1, 8)
             R.rug('i_rug_' + cols[(seed + 2) % 3], R.ex + 2, 7)
     elif kind == 'towerroom':
         R = mk(13, 13, windows=False)
@@ -1671,13 +2268,13 @@ def build_room(kind, name, SM, D, seed=0, rid=None):
             R.back('mid', ['i_map', 'i_stairs'])
             R.side('main', 'L', ['i_coil', 'barrel'], 6, 9)
             R.side('main', 'R', ['i_console', 'crate'][1:], 6, 9)
-            R.putl('i_desk', 8, 5)                              # the keeper's log
+            R.putl('i_desk', 9, 6)                              # the keeper's log, clear of the foot of the stairs
         elif name == 'mast':
             R.back('mid', ['i_radio', 'i_map', 'i_stairs'])
             R.side('main', 'L', ['i_console', 'i_shelf_metal'][:1], 6, 7)
             R.putl('i_console', 1, 7)
             R.putl('i_shelf_metal', 10, 8)
-            R.put(R.v('i_chair', 'n'), 4, 5, solid=False)
+            R.put(R.v('i_chair', 'n'), 4, 4, solid=False)       # at the set, not out in the room
             R.put('crate', 2, 10)
             R.putl('i_desk', 9, 10)                             # the logbook
             R.put(R.v('i_chair', 'n'), 8, 10, solid=False)
@@ -1702,7 +2299,7 @@ def build_room(kind, name, SM, D, seed=0, rid=None):
         for i, x in enumerate((2, 4, 6, 12, 14)):           # the captains' portraits
             R.hang(P4[i % 4], x, 2)
         R.hang('i_scoreboard', 16, 2)                       # the residents' board
-        R.put('fountain', 9, 10) or R.put('i_vase', 9, 9)
+        R.put('i_c5_prismfount', 9, 10) or R.put('i_vase', 9, 9)
         R.putl('i_counter', 1, 5)                           # concierge
         R.put(R.v('i_sofa_blue', 'e'), 1, 11)
         R.put(R.v('i_sofa_teal', 'w'), 17, 13)
@@ -1919,11 +2516,15 @@ def build_room(kind, name, SM, D, seed=0, rid=None):
         for x, y in fc:
             if k < 6 and R.put(('i_stalag', 'rock', 'i_crystal', 'shard')[k % 4], x, y):
                 k += 1
-        R.put('i_chest', 5, 6) or R.put('crate', 5, 6)
+        any(R.put('i_chest', x_, y_) for x_, y_ in sorted(R.F, key=lambda c_: (abs(c_[0] - 5) + abs(c_[1] - 6), c_)) if (x_, y_ - 1) not in R.F) or R.put('crate', 5, 6)   # the chest stands at the rock wall, not out on the floor
         R.walls(['i_torch_in', 'i_torch_in'], 2)
         if not R.has('i_torch_in'):
             R.put('torch', 8, 5)
             R.put('torch', 14, 5)
     rooms2.dress(R, kind, name, rid)
-    __import__('rooms3').dense(R, kind, name, rid)
+    R.clean = True                                           # what is set into the open floor now stands only where its picture has room (Room.put)
+    if rid in __import__('rooms3').BUNGALOW and name != 'bungalow7':
+        __import__('rooms3').bungalow(R, rid, flip)
+    else:
+        __import__('rooms3').dense(R, kind, name, rid)
     return R.done(flip)

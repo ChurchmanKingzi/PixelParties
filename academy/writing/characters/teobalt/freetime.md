@@ -118,7 +118,7 @@ Rowan bekommt je Stufe: Stranger Termine und Tipps; Friendly die Listen und Leut
 
 **Bibel-Tagesplan** (`cast.CAST.teobalt.schedule`): weekday: Morning design_lab, Midday classroom, Afternoon council_room, Evening rare_common_room, Night rare_room · weekend: Morning commons_beach, Midday campus_store, Afternoon council_room, Evening rare_common_room, Night rare_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 9): `commons_beach` (g3_pp), `quad` (g3_e1), `quad` (g3_brd), `quad` (g3_cf), `bonfire_pit` (g3_bf), `main_gate` (g3_tw), `beach_cove` (g3_bd), `rare_lobby` (g3_eve), `bonfire_pit` (sd2_ev)
+**Plätze im Spiel** (`STORY.talkAt`, 11): `commons_beach` (g3_pp), `quad` (g3_e1), `quad` (g3_brd), `quad` (g3_cf), `bonfire_pit` (g3_bf), `main_gate` (g3_tw), `beach_cove` (g3_bd), `rare_lobby` (g3_eve), `council_room` (q_teobalt_eve0), `commons_kitchen` (q_teobalt_back), `bonfire_pit` (sd2_ev)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js teobalt --day N`.
 

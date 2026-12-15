@@ -133,10 +133,10 @@ PUT("leo", "harbor", ["harbour", 8, 26], AND(MOFR, H("15:00", "18:30")));
 PUT("luz", "harbor", ["harbour", 10, 26], AND(MOFR, H("15:00", "18:30")));
 PUT("nell", "harbor", ["harbour", 16, 27], AND(NOT(MKT), H("08:00", "18:00")));
 PUT("nell", "night_market", ["harbour", 22, 23], AND(MKT, H("17:00", "22:00")));
-PUT("nell", "main_street", ["town_north", 50, 24], AND(NOT(MKT), H("18:00", "20:30")));
+PUT("nell", "main_street", ["town_north", 51, 24], AND(NOT(MKT), H("18:00", "20:30")));
 PUT("tomasz", "fish_market", ["harbour__0", 5, 4], AND(MOSA, H("06:00", "11:00")));
 PUT("tomasz", "w_smokehouse", ["fishers_row__4", 8, 4], AND(MOSA, H("12:00", "16:00")));                    // nachmittags in der Räucherei (Runde 7)
-PUT("hob", "harbor", ["harbour", 10, 13], AND(MOSA, H("08:00", "18:00")));                                   // vor Penhallow's Tackle & Hardware
+PUT("hob", "harbor", ["harbour", 10, 12], AND(MOSA, H("08:00", "18:00")));                                   // vor Penhallow's Tackle & Hardware
 PUT("hob", "harbor", ["harbour", 36, 44], AND(WDAYS(SUN), H("06:00", "11:00")));                             // sonntags auf dem Steg
 PUT("ada", "w_net_green", ["fishers_row", 29, 31], H("09:00", "16:00"));                                      // am Netzgrün in Fishermen's Row (Runde 7)
 PUT("bess", "w_net_green", ["fishers_row", 31, 31], H("09:00", "16:00"));

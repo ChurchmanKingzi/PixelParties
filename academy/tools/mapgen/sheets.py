@@ -27,6 +27,13 @@ world.json afterwards:
   ometa    every row gets the number of its sheet at [11]: [x, y, w, h, footW, footD, flat, door, anchorX, vx, vd, sheet]
            (x, y: on that sheet; the dark-room versions share the afternoon layout). ometaP likewise, per time of day.
            [11] is also where the game puts the canvas of a sprite it makes itself — so [11] is always "where the picture is".
+           ometaP rows may carry [12]: rows of shadow below the foot line at that time of day (see split()).
+           [13] (ometa and ometaP): [x, y, w, h, dx, dy] - the sprite's CAST SHADOW, cut out of it (round 7): the loose dither
+           the sun throws on open ground lies on the sheet as a picture of its own (x, y, w, h), to be painted dx, dy from
+           the sprite's top left corner. The game paints all shadows on the ground first, then figures and things in the
+           order of their depth - so a shadow never lies over a figure, nor over a thing that stands in front of it
+           (engine.js draw). The sprite's own rectangle no longer holds that dither. Flat sprites and furniture (i_) keep
+           theirs: they lie on the ground anyway, or stand in rooms.
 The sprite numbers (names) never change."""
 import sys, os, json
 from PIL import Image
@@ -77,6 +84,10 @@ def groups(W):
             g[i] = 'schiff' if all(maps[k].get('ship') for k in u) else 'raum'
         else:
             g[i] = 'raum2' if n.startswith('i_') else 'rest'
+    ni = {n: i for i, n in enumerate(names)}
+    for i, n in enumerate(names):                             # the frames of a sprite's animation (<base>~<x>, c5_atlas.py) lie on its sheet
+        if '~' in n and n.split('~')[0] in ni:
+            g[i] = g[ni[n.split('~')[0]]]
     return g
 
 
@@ -118,9 +129,9 @@ def diagonals(W, big):
             w, h = md[2], md[3]
             left, top = o[1] - md[8], o[2] - h
             if o[0] not in alpha:
-                alpha[o[0]] = big.crop((md[0], md[1], md[0] + w, md[1] + h)).getchannel('A').load()
+                alpha[o[0]] = big.crop((md[0], md[1], md[0] + w, md[1] + h)).convert('RGBA').load()
             a = alpha[o[0]]
-            op = lambda x, y: 0 <= x < w and 0 <= y < h and a[x, y] > 0
+            op = lambda x, y: 0 <= x < w and 0 <= y < h and a[x, y][3] > 0 and a[x, y][:3] != (26, 22, 38)   # the wall itself, not its dithered shadow on the ground (nobody sees an obstacle there)
             for cy in range(top // T, (o[2] - 1) // T + 1):
                 for cx in range(left // T, (left + w - 1) // T + 1):
                     if cx < 0 or cy < 0 or cx >= M['w'] or cy >= M['h']:
@@ -137,20 +148,59 @@ def diagonals(W, big):
             M['diag'] = sorted(out)
 
 
+SHADOW_V = ('', 'p0', 'p1', 'p3')                                   # versions with cast shadows (the night has none, rooms neither)
+SH_KEY = 1 << 20                                                    # packing key of a sprite's shadow picture: SH_KEY + sprite number
+
+
+def _shadow(crop, col):
+    """The cast shadow of a sprite, lifted off it: the pixels of the shadow's colour that touch nothing (the loose dither on
+    open ground - the same test phases.recolour uses to take the sun's shadows away at night; what lies against the piece
+    stays, as the dark at its foot). -> (sprite without it, shadow picture, dx, dy) or None."""
+    import numpy as np
+    a = np.array(crop)
+    sh = (a[:, :, 0] == col[0]) & (a[:, :, 1] == col[1]) & (a[:, :, 2] == col[2]) & (a[:, :, 3] > 0)
+    if not sh.any():
+        return None
+    op = np.pad(a[:, :, 3] > 0, 1)
+    lone = sh & ~op[:-2, 1:-1] & ~op[2:, 1:-1] & ~op[1:-1, :-2] & ~op[1:-1, 2:]
+    if not lone.any():
+        return None
+    ys, xs = np.nonzero(lone)
+    x0, x1, y0, y1 = int(xs.min()), int(xs.max()) + 1, int(ys.min()), int(ys.max()) + 1
+    s = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+    s[lone[y0:y1, x0:x1]] = (col[0], col[1], col[2], 255)
+    a[lone] = 0
+    return Image.fromarray(a, 'RGBA'), Image.fromarray(s, 'RGBA'), x0, y0
+
+
 def _cut(job):
-    """One version of the atlas cut into its sheets (a process of its own per version). -> {sheet id: ({sprite: (x, y)}, height)}"""
-    d, v, src, mine = job
+    """One version of the atlas cut into its sheets (a process of its own per version).
+    -> {sheet id: ({sprite: (x, y)}, height, {sprite: [x, y, w, h, dx, dy] of its shadow picture})}"""
+    d, v, src, mine, col, solid = job
     big = Image.open(os.path.join(d, BIG[v])).convert('RGBA')
     res = {}
     for s, idx in mine.items():
-        pos, h = pack([(i, src[i][2], src[i][3]) for i in idx])
-        assert h <= HARD, (s, v, h)
-        im = Image.new('RGBA', (WIDTH, h))
+        pics, shd = {}, {}
         for i in idx:
             m = src[i]
-            im.paste(big.crop((m[0], m[1], m[0] + m[2], m[1] + m[3])), pos[i])
+            pics[i] = big.crop((m[0], m[1], m[0] + m[2], m[1] + m[3]))
+            cut = _shadow(pics[i], col) if col and i in solid else None
+            if cut:
+                pics[i], pics[SH_KEY + i], dx, dy = cut
+                shd[i] = (dx, dy)
+        # the sprites first, exactly as without shadows: the rooms' versions with the lights off have none and are read with
+        # the afternoon's rows, so a sprite must lie at the same place on all three. The shadow pictures follow below.
+        pos, h = pack([(k, p.size[0], p.size[1]) for k, p in pics.items() if k < SH_KEY])
+        if shd:
+            pos2, h2 = pack([(k, p.size[0], p.size[1]) for k, p in pics.items() if k >= SH_KEY])
+            pos.update((k, (x, y + h)) for k, (x, y) in pos2.items())
+            h += h2
+        assert h <= HARD, (s, v, h)
+        im = Image.new('RGBA', (WIDTH, h))
+        for k, p in pics.items():
+            im.paste(p, pos[k])
         im.save(os.path.join(d, file_of(s, v)))
-        res[s] = (pos, h)
+        res[s] = ({i: pos[i] for i in idx}, h, {i: [pos[SH_KEY + i][0], pos[SH_KEY + i][1], pics[SH_KEY + i].size[0], pics[SH_KEY + i].size[1], dx, dy] for i, (dx, dy) in shd.items()})
     return res
 
 
@@ -166,7 +216,7 @@ def split(d):
     parts = 1
     while rest:
         cut = [rest[k * len(rest) // parts:(k + 1) * len(rest) // parts] for k in range(parts)]
-        if all(pack([(i, omP[tall][i][2], omP[tall][i][3]) for i in c])[1] <= HMAX - 64 for c in cut):
+        if all(pack([(i, omP[tall][i][2], omP[tall][i][3]) for i in c])[1] <= (HMAX - 64) * 0.8 for c in cut):   # 0.8: room for the shadow pictures (_shadow)
             for k, c in enumerate(cut):
                 for i in c:
                     g[i] = 'rest%d' % (k + 1)
@@ -177,8 +227,14 @@ def split(d):
     sheets = [{'id': s, 'n': sum(1 for i in g if g[i] == s), 'size': {}} for s in ids]
     new_om = [list(m) + [num[g[i]]] for i, m in enumerate(om)]
     new_omP = [[list(m) + [num[g[i]]] for i, m in enumerate(P)] for P in omP]
+    for P in new_omP:                                      # [12]: rows of shadow BELOW the sprite's foot line. The morning sun throws the shadows down
+        for i, m in enumerate(P):                          # the screen, so those sprites are taller than in the afternoon; the game draws every
+            if m[3] - om[i][3] >= 2:                       # sprite with its foot line on the object's y (engine.js drawObj), or the whole thing
+                m.append(m[3] - om[i][3])                  # would stand that many pixels too high in the morning
     mine = {s: [i for i in range(len(names)) if g[i] == s] for s in ids}
-    jobs = [(d, v, omP[PHASE_V.index(v)] if v in PHASE_V else om, mine) for v in VERSIONS]   # per version: where the sprites lie on its atlas
+    cols = W.get('sunshade') or {}                         # colour of the cast shadows' dither per version (phases.py)
+    solid = set(i for i, m in enumerate(om) if not m[6] and not names[i].startswith('i_'))
+    jobs = [(d, v, omP[PHASE_V.index(v)] if v in PHASE_V else om, mine, cols.get(v) if v in SHADOW_V else None, solid) for v in VERSIONS]   # per version: where the sprites lie on its atlas
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor(max_workers=min(len(jobs), os.cpu_count() or 1)) as ex:
         done = list(ex.map(_cut, jobs))
@@ -187,11 +243,15 @@ def split(d):
         if v == '':
             rows.append(new_om)
         for s in ids:
-            pos, h = res[s]
+            pos, h, shd = res[s]
             sheets[num[s]]['size'][v] = [WIDTH, h]
             for R in rows:
                 for i in mine[s]:
                     R[i][0], R[i][1] = pos[i]
+                    if i in shd:                           # [13]: the sprite's cast shadow as a picture of its own
+                        while len(R[i]) < 13:
+                            R[i].append(0)
+                        R[i].append(shd[i])
     big = Image.open(os.path.join(d, BIG['']))
     diagonals(W, big.convert('RGBA'))
     big.close()

@@ -220,6 +220,12 @@ Keine eigenen Szenen (Daten/Helfer).
 
 Szenen (2): `crossing_board` `crossing_saoirse`
 
+## `71-q-teobalt-rota.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Teobalts Dienstplan, sein Ordner und das Boilerbuch der Commons (Quest „The Thing That Can't Be Scheduled“, 71-q-teobalt.js; QUESTS.md › Teobalt). Story-Dateien müssen diese Datei NICHT lesen; sie benutzen nur die Schnittstelle unten.
+
+Keine eigenen Szenen (Daten/Helfer).
+
 ## `90-people.js`
 
 Wer wo steht. Diese Datei läuft als letzte Szenen-Datei: Figuren werden nur gesetzt, wenn es ihre Szene gibt. Fähre: die sechzehn First-Years, die bisher erst auf der Insel auftauchten (alle 38 sind an Bord). Insel, Tag 1 (Mittag bis zum Abendessen): alle First-Years an ihrem Platz; Szene isle_<id>, für die Bungalows 2, 4 und 6 die Gruppen-Szenen row_b2/4/6.
@@ -411,6 +417,12 @@ Szenen (7): `dprize_petra` `dprize_wilf` `talk_petra_day2` `talk_wilf_day2` `lw_
 DURCHREISENDE (Runde 7, Spielgestalter 6.12.2026): „Statt einen festen Platz zu haben, wo ein Gegner sitzt, wäre eine Reihe von Plätzen, wo täglich insgesamt *mindestens ein Gegner* sitzt, besser. Der Pool muss dann natürlich relativ groß sein.“ · POOL: 32 Reisende (je einer pro Deck der Freitags-Drafts, public/campaign/decks/academy_fnd_*.txt; Stärke = Stufe des Decks:
 
 Szenen (33): `trav_hendrik` `trav_meena` `trav_bertil` `trav_cyril` `trav_mei` `trav_juniper` `trav_quentin` `trav_rufus` `trav_odile` `trav_kasimir` `trav_winifred` `trav_matthias` `trav_peg` `trav_zsofia` `trav_cuthbert` `trav_lotte` `trav_pascal` `trav_dag` `trav_linfeng` `trav_hester` `trav_heinrich` `trav_rosa` `trav_sven` `trav_nesta` `trav_celeste` … +8
+
+## `99y-ladder-terraces.js`
+
+Zweite Ranglisten-Tafel auf dem Vorplatz der Duel Terraces (campus_west): dieselbe Tafel (Sprite ladder_board aus 50-orientation.js) und dieselbe Stelle (Szene lad_board des Ladder-Moduls 50l-ladder.js, ab Tag 3) wie am Uhrturm des Quad. Die Zellen wählt und prüft der Kartengenerator (tools/mapgen/c5_plan.py › ladder, world.json › c5.ladder: Karte, linke Zelle x, y):
+
+Keine eigenen Szenen (Daten/Helfer).
 
 ## `99z-ladder-event.js`
 

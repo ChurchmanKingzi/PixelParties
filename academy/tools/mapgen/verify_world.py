@@ -6,6 +6,9 @@
 Per outdoor map: the road cells of every exit must be free on both sides of the edge (the game puts the player on
 the same tile of the neighbour), all exits must lie in one walkable region, and doors, places and spots must be
 reachable from it. Also reports how much free ground cannot be reached at all.
+Last: verify_figures.py - every cell the game stands a figure on shows that figure (not hidden behind a house, a tree, a
+stall) and can be stood on and walked to; verify_clip.py - no two things stand in each other, none reaches into a wall
+or stands in a door.
 """
 import sys, json, base64
 W = json.load(open(sys.argv[1], encoding='utf-8'))
@@ -18,7 +21,9 @@ def blk(M):
     b = base64.b64decode(M['block'])
     t = base64.b64decode(M['terr'])
     w, h = M['w'], M['h']
-    return [[bool(b[y * w + x]) or t[y * w + x] < 2 for x in range(w)] for y in range(h)]
+    R = M.get('rects') or []                              # collision by the pixel (w10_walk): a cell counts as the game counts it,
+    hit = lambda x, y: any(x * 16 + 11 >= r[0] and x * 16 + 5 < r[0] + r[2] and y * 16 + 12 >= r[1] and y * 16 + 8 < r[1] + r[3] for r in R)   # by the figure's foot box on its middle
+    return [[bool(b[y * w + x]) or t[y * w + x] < 2 or (bool(R) and hit(x, y)) for x in range(w)] for y in range(h)]
 
 
 def flood(B, starts):
@@ -159,5 +164,25 @@ for l in warn:
     print('  note:', l)
 for l in bad:
     print('  ERROR:', l)
+# every cell the game stands a figure on shows that figure and can be walked to (verify_figures.py; needs the sheets beside world.json)
+import os
+if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'obj_natur.png')) or os.path.exists(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'objects.png')):
+    import verify_figures
+    fbad, fnum = verify_figures.check(sys.argv[1])
+    print('figure cells: %(cells)d on %(maps)d maps and rooms; too hidden %(hidden)d, head hidden %(head)d, closed %(closed)d, unreachable %(unreachable)d (seated: %(seated)d, OPEN: %(open)d)' % fnum)
+    for b_ in verify_figures.OPENED:
+        print('  OPEN: %s (%d,%d) %s: %s' % b_)
+    for b_ in fbad:
+        print('  ERROR: %s (%d,%d) %s: %s' % b_)
+    bad += fbad
+    # no two things stand in each other, nothing reaches into a wall or stands in a door (verify_clip.py)
+    import verify_clip
+    cbad, cnum, _w = verify_clip.check(sys.argv[1])
+    print('clipping: %d pairs on %d maps and rooms%s' % (len(cbad), cnum.pop('maps'), ''.join('; %s %d' % kv for kv in sorted(cnum.items()))))
+    for b_ in cbad:
+        print('  ERROR: %s %s: %s %s / %s %s, %d px' % (b_[0], b_[1], b_[2], b_[4], b_[3], b_[5], b_[6]))
+    bad += cbad
+else:
+    print('  note: no object sheets beside world.json, figure cells and clipping not checked')
 print('OK' if not bad else '%d errors' % len(bad))
 sys.exit(1 if bad else 0)

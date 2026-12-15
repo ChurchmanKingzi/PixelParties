@@ -89,6 +89,12 @@ def rugat(R, name, x, y, wide=False):
         R.objs.append((name, x * 16 + (16 if wide else 8), y * 16 + 16 + R.SM[name][3] // 2 - 8))
 
 
+def bedside(R, name, x, y, pull):
+    """The nightstand or bedside lamp: at the wall beside the bed, as near to it as the strip of floor between them allows
+    (verify_clip.GAP_BED) - on the cell next to the bed or, pulled back towards it, on the one after."""
+    return R.put(name, x, y, pull=pull) or R.put(name, x - pull, y, pull=pull)
+
+
 def table_set(R, P, z, kind='tcloth|tround|tcoffee', chairs=2, dx=0, dy=0, chair='chair'):
     x0, y0, x1, y1 = zrect(R, z)
     t = P(kind)
@@ -96,11 +102,12 @@ def table_set(R, P, z, kind='tcloth|tround|tcoffee', chairs=2, dx=0, dy=0, chair
     if p and chairs:
         fw = R.SM[t][4]
         c = P(chair)
+        d = R.offset()                                       # the chairs stand where the table stands (Room.put may have set it a few pixels aside)
         for k in range(min(chairs, fw)):                     # in front of the table: seen from behind
-            R.put(R.v(c, 'n'), p[0] + k, p[1] + 1, solid=False)
+            R.put(R.v(c, 'n'), p[0] + k, p[1] + 1, solid=False, shift=d)
         if chairs > fw:                                      # at its ends: turned to the table
-            R.put(R.v(c, 'e'), p[0] - 1, p[1], solid=False)
-            R.put(R.v(c, 'w'), p[0] + fw, p[1], solid=False)
+            R.put(R.v(c, 'e'), p[0] - 1, p[1], solid=False, shift=d)
+            R.put(R.v(c, 'w'), p[0] + fw, p[1], solid=False, shift=d)
     return p
 
 
@@ -147,14 +154,14 @@ def r_bed(R, P, z, rich=1, double=None):
             bx = x1 - 1 if right else x0
             ok = (bx, y0 - 1) not in R.F and (bx + 1, y0 - 1) not in R.F and R.putl(b, bx, y0 + 1)
             if ok:
-                R.put(P('tside|lampt'), x1 - 2 if right else x0 + 2, y0)
+                bedside(R, P('tside|lampt'), x1 - 2 if right else x0 + 2, y0, 1 if right else -1)
         if not ok:
             double = False
             b = P('bed|cot' if not rich else 'bed')
             bx = x1 if right else x0
             ok = (bx, y0 - 1) not in R.F and R.put(b, bx, y0 + 1)
             if ok:
-                R.put(P('tside|lampt'), x1 - 1 if right else x0 + 1, y0)
+                bedside(R, P('tside|lampt'), x1 - 1 if right else x0 + 1, y0, 1 if right else -1)
         if ok:
             break
     if not ok:
@@ -187,7 +194,7 @@ def r_study(R, P, z, rich=1):
     R.back(z, [P('books'), P('books|vitrine|apothecary'), P('filing|safe|clock'), P('books')][:max(2, (x1 - x0 + 1) // 2)])
     p = near(R, P('study_typing|i_desk|tlong'), (x0 + x1) // 2 - 1, (y0 + y1) // 2 + 1)
     if p:
-        R.put(R.v(P('chair|stool'), 'n'), p[0], p[1] + 1, solid=False)
+        R.put(R.v(P('chair|stool'), 'n'), p[0], p[1] + 1, solid=False, shift=R.offset())
     R.put(P('study_globe|bust'), x1, y0 + 2)
     R.put(P('armchair'), x0, y1)
     R.put(P('lampf'), x0 + 1, y1) or R.put(P('lampf'), x1, y1)
@@ -503,6 +510,7 @@ def home(name, rid, SM, D, seed):
     k = n // len(pool) + rr.randrange(2)
     mat, floor = walls[k % len(walls)], floors[(k + n // 3) % len(floors)]
     R, zones = lay(lambda w, h: Room(w, h, mat, floor, SM, D, seed, True), rr)
+    R.clean = True                                           # every piece stands where its picture has room (Room.put)
     main = zones[0]
     ex_want = (zrect(R, main)[0] + zrect(R, main)[2] + 1) // 2
     R.exit(ex_want)
@@ -604,6 +612,7 @@ def trade(kind, name, rid, SM, D, seed):
     def mk(w, h, mats, floors, wins, windows=True):
         R = Room(w, h, mats[n % len(mats)], floors[n % len(floors)], SM, D, seed, windows)
         R.winstyle = wins
+        R.clean = kind not in __import__('rooms3').TRADE     # (a room furnished by hand keeps every piece: Room.unclip nudges there)
         st['R'] = R
         return R
     P = None

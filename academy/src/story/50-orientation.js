@@ -974,7 +974,7 @@ scene("or_hall", {
     // (51-orientation-tours.js, or_tour; stellt die Gruppen selbst am Brunnen auf und setzt or_tour_started).
     N("The first year spreads out around the fountain to wait: six minutes of sun, gulls, spray on the wind, and everybody comparing what they think they heard."),
     { run: (s) => { s.location = "quad"; s.minutes = Math.max(s.minutes, T_END + 1); } },
-    { mapTo: ["campus_core", 35, 31] },
+    { mapTo: ["campus_core", 34, 32] },
     { scene: "or_tour" },
     { end: true }
   ]

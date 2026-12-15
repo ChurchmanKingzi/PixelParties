@@ -225,6 +225,47 @@
     [/^flagpole$/, 'A flagpole. The halyard taps against it in the wind.'],
     [/^statue/, 'A statue of the founder, card in hand. Pigeons have opinions about him.'],
     [/^fountain/, 'The fountain on the Quad. Someone always throws in a common for luck.'],
+    // Runde 5, Paket C (tools/mapgen/c5_marks.py, c5_holo.py): der Brunnen des Quad in Scheiben, was anderswo an seine Stelle trat,
+    // die Gartenstücke anstelle der kleinen Brunnen, ein Wahrzeichen je Wegekarte, die Holo-Tische der Trial Domes
+    [/^fount_s/, 'The founder in bronze on the Quad fountain, a fan of cards in his raised hand. Someone always throws in a common for luck.'],
+    [/^c5_armillary/, 'An armillary sphere of brass rings on a stone column. The rings still turn if you push them, and squeak about it.'],
+    [/^c5_lilybasin/, 'A low stone basin full of water lilies. A frog on the rim pretends to be part of the stonework.'],
+    [/^c5_fishfount/, 'The market fountain: a bronze fish on a column, spitting a thin arc of water into the basin below.'],
+    [/^i_c5_prismfount/, 'A glass prism in a marble bowl. Water runs down its faces and throws small rainbows on the floor.'],
+    [/^c5_birdbath/, 'A stone bird bath. A small blue bird is taking its time.'],
+    [/^c5_sundial/, 'A sundial. The shadow is close enough to the right hour to be polite.'],
+    [/^c5_planters/, 'Terracotta pots, three sizes, all in flower. Someone waters them faithfully.'],
+    [/^c5_urn/, 'A stone urn on a foot, spilling over with flowers.'],
+    [/^c5_tubs/, 'Two half barrels planted with flowers. A watering can stands ready.'],
+    [/^c5_windharp/, 'A wind harp: a tall frame of taut wires. It hums one low note when the sea breeze finds it.'],
+    [/^c5_waycross/, 'A weathered stone cross where the roads meet. Travelers have left a few flowers at its foot.'],
+    [/^c5_tollbox/, 'A sentry box with a striped barrier, and a strongbox chained to the post. Nobody has asked for a toll in years.'],
+    [/^c5_boatwreck/, 'A fishing boat, keel up and long past mending. Something small lives underneath.'],
+    [/^c5_buoys/, 'Three channel buoys hauled out for painting: red, yellow, green. They are taller than you are.'],
+    [/^c5_saltheaps/, 'Raked heaps of sea salt drying in the sun, with a wooden rake and a barrow beside them.'],
+    [/^c5_weatherstation/, 'A white louvered box on stilts with a wind gauge on top. The cups spin whether anyone reads them or not.'],
+    [/^c5_whalebone/, 'Two great jawbones set up as an arch. They were here before the town was.'],
+    [/^c5_lookout/, 'A bench and a brass telescope bolted to a post. The lens points at the horizon and nothing else.'],
+    [/^c5_stormbell/, 'The storm bell in its frame. A notice says: RING ONLY FOR WEATHER.'],
+    [/^c5_beehives/, 'Straw hives in a row under a thatched roof. The air around them hums.'],
+    [/^c5_shrinepost/, 'A small wayside shrine on a post. Behind the glass, someone has propped a card where a picture would go.'],
+    [/^c5_stonecircle/, 'A ring of standing stones, older than any map of the island. The grass inside grows shorter.'],
+    [/^c5_millwheel/, 'An old mill wheel, propped against its stone cradle. Moss has taken the lower half.'],
+    [/^c5_honeycart/, 'A handcart loaded with honey jars and a price slate. The cash tin trusts you.'],
+    [/^c5_handcar/, 'A pump handcar on a short stretch of rail. The rails stop a few steps either way.'],
+    [/^c5_semaphore/, 'A semaphore mast with two red arms. It is still signaling something to nobody.'],
+    [/^c5_ropewinch/, 'A rope winch under a little roof, with a bucket on the line. The rope goes down a long way.'],
+    [/^c5_ashtree/, 'A dead tree, burned black. Someone has tied bright ribbons to its branches.'],
+    [/^c5_lavabomb/, 'A lava bomb the size of a cart, split in two. The inside glitters with dark crystals.'],
+    [/^c5_derrick/, 'A quarry derrick with a cut block hanging from its hook. The block has hung there for a while.'],
+    [/^c5_totem/, 'A carved post, three weathered faces one above the other. All three look out to sea.'],
+    [/^c5_figurehead/, 'A ship\u2019s figurehead set up on a rock, paint flaking. She still leans into the wind.'],
+    [/^c5_lightningrod/, 'A tall iron rod guyed to a cairn. The stones around its foot are scorched.'],
+    [/^c5_gauge/, 'A surveyor\u2019s tripod with a brass gauge over a vent, and a logbook in a tin. The needle trembles.'],
+    [/^c5_dryrack/, 'Drying racks: leaves and peppers spread out on woven trays in the sun.'],
+    [/^c5_scarecrow/, 'A scarecrow in an old Academy jacket, holding a hand of cards. The crows are not impressed.'],
+    [/^i_holo_p/, 'Two students from the upper years at a holo table. Light figures face each other over the glass; neither player looks up.'],
+    [/^i_holo/, 'A holo duel table: metal and dark glass, the zones drawn in light. The projectors hum.'],
     [/^bench/, null], [/^lamp$/, null],
     [/^stall_/, 'A market stall. The owner is somewhere near; the prices are on a card.'],
     [/^boat_/, 'A small boat, pulled up above the tide line.'],
@@ -348,6 +389,7 @@
       a.drums = []; for (const o of m.objs) { const d = DRUM[o[0]]; if (d) a.drums.push({ cx: o[1], top: o[2] - D.ometa[o[0]][3] + d[0], rx: d[1], ry: d[2], wall: d[3] }); }
       return (ready[id] = a);
     }
+    const cameBy = {};                                    // Raum -> [Außenkarte, Zelle x, y] der Tür, durch die man ihn zuletzt betrat
     let A = null, people = [], here, alive = true, paused = false, followers = [], trail = [], spots = [];   // spots: anklickbare Stellen (Aktionen des Ortes)
     const tv = (x, y) => A.terr[Math.min(A.h - 1, Math.max(0, y)) * A.w + Math.min(A.w - 1, Math.max(0, x))];
     const solidIn = (a, tx, ty) => tx < 0 || ty < 0 || tx >= a.w || ty >= a.h || a.block[ty * a.w + tx] === 1 || a.terr[ty * a.w + tx] < WATER;
@@ -1042,10 +1084,10 @@
       if (!pending || !pending.to) {
         if (mx && !hit(P.x + mx, P.y)) { P.x += mx; P.moving = true; }
         if (my && !hit(P.x, P.y + my)) { P.y += my; P.moving = true; }
-        if (!pending && A.inside && dy > 0 && P.y > A.h * T - 5 && (!opt.canEnter || opt.canEnter(A.out[0], A.id))) { pending = { to: A.out[0], x: A.out[1] * T + 8, y: A.out[2] * T + 12 }; fade = 0.001; }
+        if (!pending && A.inside && dy > 0 && P.y > A.h * T - 5 && (!opt.canEnter || opt.canEnter(A.out[0], A.id))) { const o = cameBy[A.id] && cameBy[A.id][0] === A.out[0] ? cameBy[A.id] : A.out; pending = { to: A.out[0], x: o[1] * T + 8, y: o[2] * T + 12 }; fade = 0.001; }   // hinaus durch die Tür, durch die man kam (Räume mit zwei Türen)
         if (!pending && (dx || dy)) {
           const fx = P.x / T, fy = (P.y - 4) / T, cx = Math.floor(fx), cy = Math.floor(fy);
-          for (const d of A.doors) if ((d[5] != null ? Math.hypot(P.x - d[5], P.y - 3 - d[6]) < 15 : (cx === d[0] && cy === d[1] && (fx - cx - 0.5) * d[3] + (fy - cy - 0.5) * d[4] > 0.1)) && dx * d[3] + dy * d[4] > 0.3 && (!opt.canEnter || opt.canEnter(d[2], A.id))) { const B = area(d[2]); pending = { to: d[2], x: B.spawn[0] * T, y: B.spawn[1] * T + 10 }; fade = 0.001; break; }
+          for (const d of A.doors) if ((d[5] != null ? Math.hypot(P.x - d[5], P.y - 3 - d[6]) < 15 : (cx === d[0] && cy === d[1] && (fx - cx - 0.5) * d[3] + (fy - cy - 0.5) * d[4] > 0.1)) && dx * d[3] + dy * d[4] > 0.3 && (!opt.canEnter || opt.canEnter(d[2], A.id))) { const B = area(d[2]); cameBy[d[2]] = [A.id, d[0], d[1]]; pending = { to: d[2], x: B.spawn[0] * T, y: B.spawn[1] * T + 10 }; fade = 0.001; break; }
         }
         if (!pending && !A.inside) {
           if (P.x < EDGE && dx < 0) leave('W'); else if (P.x > A.w * T - EDGE && dx > 0) leave('E');
@@ -1074,8 +1116,17 @@
     }
 
     // ── drawing ──
-    function drawGround(frame) {
+    function drawGround(frame, time) {
       const x0 = Math.floor(cam.x / T), y0 = Math.floor(cam.y / T), x1 = x0 + Math.ceil(VW / T) + 1, y1 = y0 + Math.ceil(VH / T) + 1;
+      // Die Fähre fährt (Bug unten): die See selbst zieht nach oben vorbei, im Takt des Kielwassers (map-anim.js, 83 ms je Pixel).
+      // Rund um den Rumpf liegt nur tiefes Wasser, das Deck verdeckt der Rumpf: also nur die volle Wasserkachel, um ganze Pixel
+      // versetzt; nach zwei Kacheln (32 px) steht das Muster wieder am Anfang. Stumm: Dauerlauf wie das Kielwasser.
+      if (D.maps[A.id] && D.maps[A.id].ship) {
+        const deep = D.terrains.indexOf('deep'), rows = rowsOf[deep], row = rows[frame % rows.length], off = Math.floor((time || 0) / 83) % (2 * T);
+        for (let y = y0 - 1; y <= y1 + 3; y++) for (let x = x0; x <= x1 + 1; x++)
+          g.drawImage(gCur, (16 + (x & 1) + 2 * (y & 1)) * T, row * T, T, T, x * T - 8 - cam.x, y * T - 8 - cam.y - off, T, T);
+        return;
+      }
       for (let y = y0; y <= y1 + 1; y++) for (let x = x0; x <= x1 + 1; x++) {
         const a = tv(x - 1, y - 1), b = tv(x, y - 1), c = tv(x - 1, y), d = tv(x, y);
         const lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d), px = x * T - 8 - cam.x, py = y * T - 8 - cam.y;
@@ -1099,6 +1150,12 @@
     const beside = (o, m, f) => { if (!A.inside || m[9] != null || DRUM[o[0]]) return false;
       const fw = Math.max(1, m[4]), fd = Math.max(1, m[5]), xl = Math.floor(o[1] / T) - ((fw - 1) >> 1), row = Math.floor((o[2] - 1) / T), fx = Math.floor(f.x / T), fy = Math.floor(f.y / T);
       return fy <= row && fy > row - fd && (fx < xl || fx >= xl + fw); };
+    // Sitz auf der eigenen Zelle (Stuhl, Hocker, Bank, höchstens 2×1 Zellen): Die Figur wird NACH ihm gemalt – wer sitzt, erscheint vor
+    // bzw. auf dem Hocker statt dahinter (tools/mapgen/verify_figures.py SEATS misst genauso).
+    const SEAT_RE = /chair|stool|bench|pew|ywing|yclub|ybean|xbean|sofa|couch|deckchair/;
+    const onSeat = (o, m, f) => { if (m[4] > 2 || m[5] > 1 || m[9] != null || !SEAT_RE.test(D.names[o[0]] || '')) return false;
+      const fw = Math.max(1, m[4]), xl = Math.floor(o[1] / T) - ((fw - 1) >> 1), fx = Math.floor(f.x / T);
+      return Math.floor((o[2] - 1) / T) === Math.floor(f.y / T) && fx >= xl && fx < xl + fw; };
     const frontY = (o, px) => { const d = DRUM[o[0]]; if (d) { const u = (px - o[1]) / d[1]; return Math.abs(u) >= 1 ? -1e9 : o[2] - OMf(o[0])[3] + d[0] + d[3] + d[2] * Math.sqrt(1 - u * u); }   // Trommel: vordere Ellipse
       const m = OMf(o[0]); return m[9] == null ? o[2] : o[2] - Math.min(m[10], Math.abs(px - (o[1] + m[9]))); };
     // Farbton der Animationen: 0 Tag oder heller Raum, 1 Dämmerung, 2 Nacht oder dunkler Raum; Wind nur im Freien und an Deck
@@ -1125,11 +1182,48 @@
       } catch (x) { return cv; }
       c[oVar] = { ver, cv: out }; return out;
     }
+    // Meta-Zeile eines Sprites ohne seine Schattenzeilen unter der Fußlinie (m[12]): für die Animationen, die vom Fuß aus rechnen
+    const bodyMetas = new WeakMap();
+    const bodyMeta = m => { let b = bodyMetas.get(m); if (!b) { b = m.slice(); b[3] = m[3] - (m[12] | 0); b[12] = 0; bodyMetas.set(m, b); } return b; };
     function drawObj(o) {
       const m = OMf(o[0]), s = m[11], img = typeof s === 'number' ? (OMp && !OMp[o[0]] ? oDay : oCur)[s] : darkCv(s);   // m[11]: number of the sprite's sheet, or its own picture (things added at runtime)
       if (!img) return;
-      g.drawImage(img, m[0], m[1], m[2], m[3], o[1] - m[8] - cam.x, o[2] - m[3] - cam.y, m[2], m[3]);
-      if (AN && AN.has(o[0])) AN.obj(g, o, m, img, cam, animT, animTone(), animWindy());   // Uhrzeiger, Rauch und Dampf des Objekts in seiner Tiefenordnung
+      // m[12]: Schattenzeilen UNTER der Fußlinie (nur morgens: die Sonne wirft die Schatten bildabwärts, der Sprite ist dann um so
+      // viele Zeilen höher als nachmittags; tools/mapgen/sheets.py). Die Fußlinie des Sprites gehört auf o[2] – ohne den Abzug stand
+      // morgens alles mit solchem Schatten (Duelltische samt Spielern, Sonnenschirme, Fahnen, Felsbrocken …) bis zu 22 px zu hoch,
+      // also über seiner eigenen Sperre und in der Tiefenordnung vor Figuren, die sichtbar davor standen (Spielgestalter 14.12.2026).
+      const dn = m[12] | 0;
+      g.drawImage(img, m[0], m[1], m[2], m[3], o[1] - m[8] - cam.x, o[2] - m[3] + dn - cam.y, m[2], m[3]);
+      if (AN && AN.has(o[0])) AN.obj(g, o, dn ? bodyMeta(m) : m, img, cam, animT, animTone(), animWindy());   // Uhrzeiger, Rauch und Dampf des Objekts in seiner Tiefenordnung
+    }
+    // Schlagschatten eines Sprites (m[13] = [x, y, b, h, dx, dy], tools/mapgen/sheets.py): Das lose Raster, das die Sonne auf den
+    // Boden wirft, liegt als eigenes Bild auf dem Blatt und wird VOR allen Figuren und stehenden Dingen gemalt. Früher steckte es
+    // im Sprite: Stand eine Figur im Schatten eines Hauses, dessen Fuß tiefer lag, wurde das Raster über sie gemalt und sie sah wie
+    // ein Darstellungsfehler aus (Spielgestalter-Kritik 14.12.2026). Schatten liegen auf dem Boden, nie auf Figuren oder Dingen davor.
+    function drawShadow(o, g2) {
+      const m = OMf(o[0]), q = m[13]; if (!q || roomDark || litRoom()) return;   // Räume ohne Licht (…_in_dusk/night): Blätter ohne Schattenbilder; in Innenräumen scheint keine Sonne: Kisten, Fässer, Pflanzkübel (Außen-Sprites, die auch drinnen stehen) werfen dort keinen Schlagschatten (an Deck der Fähre schon)
+      const s = m[11], img = typeof s === 'number' ? (OMp && !OMp[o[0]] ? oDay : oCur)[s] : null; if (!img) return;
+      (g2 || g).drawImage(img, q[0], q[1], q[2], q[3], o[1] - m[8] + q[4] - cam.x, o[2] - m[3] + (m[12] | 0) + q[5] - cam.y, q[2], q[3]);
+    }
+    // Schlagschatten auf hellem Boden (Pflaster, Sand): Das 1:1-Raster in der dunklen Schattenfarbe ist dort ein hartes Schachbrett,
+    // das beim Laufen flimmert. Die Schatten werden erst auf eine eigene Ebene gemalt; über hellen Bodenkacheln bekommt das Raster
+    // den dunkleren Ton dieser Kachel (world.json softShade, aus der Palette, phases.py) – gleiches Raster, harte Pixel, kein Alpha.
+    let shCv = null, shG = null;
+    function drawShadows(r0, r1, xa, xb) {
+      const soft = D.softShade && !A.inside && shownPhase <= 3 ? D.softShade[shownPhase === 3 ? 1 : 0] : null;
+      if (!soft) { for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (OMf(o[0])[13] && o[1] > xa && o[1] < xb) drawShadow(o); return; }
+      if (!shCv || shCv.width !== VW || shCv.height !== VH) { shCv = document.createElement('canvas'); shCv.width = VW; shCv.height = VH; shG = shCv.getContext('2d'); shG.imageSmoothingEnabled = false; }
+      shG.globalCompositeOperation = 'source-over'; shG.clearRect(0, 0, VW, VH);
+      let any = false;
+      for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (OMf(o[0])[13] && o[1] > xa && o[1] < xb) { drawShadow(o, shG); any = true; }
+      if (!any) return;
+      shG.globalCompositeOperation = 'source-atop';
+      const x0 = Math.max(0, Math.floor(cam.x / T)), y0 = Math.max(0, Math.floor(cam.y / T)), x1 = Math.min(A.w - 1, Math.floor((cam.x + VW) / T)), y1 = Math.min(A.h - 1, Math.floor((cam.y + VH) / T));
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const k = A.deco[y * A.w + x], dv = k ? soft.d[k] : undefined, tone = dv !== undefined ? dv : soft.t[A.terr[y * A.w + x]];
+        if (tone) { shG.fillStyle = tone; shG.fillRect(x * T - cam.x, y * T - cam.y, T, T); }
+      }
+      g.drawImage(shCv, 0, 0);
     }
     // Breite einer Figur: Charset (ppDirs Ansichten nebeneinander, je ppFW breit), eigener Sprite (ppNative) oder altes 18×22-Raster
     const figW = (sh) => sh && sh.ppDirs ? sh.ppFW : sh && sh.ppNative ? sh.width : 18;
@@ -1158,9 +1252,10 @@
     function draw(time) {
       const frame = Math.floor(time / 380); animT = time;
       g.fillStyle = A.inside ? '#0e0c16' : '#1b2a5c'; g.fillRect(0, 0, VW, VH);
-      drawGround(frame);
+      drawGround(frame, time);
       const r0 = Math.max(0, Math.floor(cam.y / T) - 1), r1 = Math.min(A.h, Math.floor((cam.y + VH) / T) + 30), xa = cam.x - 330, xb = cam.x + VW + 330;
       for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (OMf(o[0])[6] && o[1] > xa && o[1] < xb && (o[0] !== glowIdx || (shownPhase >= 3 && !A.inside))) drawObj(o);   // Lichtkreise der Laternen nur abends und nachts
+      drawShadows(r0, r1, xa, xb);   // Schlagschatten: auf dem Boden, unter allem, was steht
       if (AN) AN.flat(g, VW, VH, cam, time, animTone());   // Kielwasser und Bugwelle der Fähre: über dem Wasser, unter den Figuren
       // the figures (player and people) among the standing things. A figure is drawn after everything that stands behind it and
       // touches it on screen; whatever stands in front of it but had to be drawn earlier (the drawing order of the things follows
@@ -1183,9 +1278,9 @@
         const sw = figW(f.sheet), sh = figH(f.sheet);
         f.bx = Math.round(f.x - sw / 2) - 1; f.by = Math.round(f.y - sh) - 1; f.bw = sw + 2; f.bh = sh + 5; f.at = floor; f.again = [];
         for (let i = 0; i < list.length; i++) {
-          const o = list[i], m = OMf(o[0]), ox = o[1] - m[8], oy = o[2] - m[3];
+          const o = list[i], m = OMf(o[0]), ox = o[1] - m[8], oy = o[2] - m[3] + (m[12] | 0);
           if (ox >= f.bx + f.bw || ox + m[2] <= f.bx || oy >= f.by + f.bh || oy + m[3] <= f.by) continue;   // does not touch the figure
-          if (beside(o, m, f)) { f.at = Math.max(f.at, i + 1); continue; }
+          if (beside(o, m, f) || onSeat(o, m, f)) { f.at = Math.max(f.at, i + 1); continue; }
           if (frontY(o, f.x) > f.y) f.again.push(i); else f.at = Math.max(f.at, i + 1);
         }
         floor = f.at;
@@ -1243,6 +1338,7 @@
       for (let y = 0; y < B.h; y++) for (let i = 0; i < B.w; i++) { const k = B.deco[y * B.w + i]; if (k) x.drawImage(ground, (k % COLS) * T, Math.floor(k / COLS) * T, T, T, i * T, y * T, T, T); }
       const put = o => { const m = D.ometa[o[0]], im = srcOf(m); if (!im) return; x.drawImage(im, m[0], m[1], m[2], m[3], o[1] - m[8], o[2] - m[3], m[2], m[3]); if (AN && AN.has(o[0])) AN.obj(x, o, m, im, { x: 0, y: 0 }, performance.now(), 0, false); };
       for (const o of B.objs) if (D.ometa[o[0]][6]) put(o);
+      for (const o of B.objs) { const m = D.ometa[o[0]], q = m[13], im = q && srcOf(m); if (im) x.drawImage(im, q[0], q[1], q[2], q[3], o[1] - m[8] + q[4], o[2] - m[3] + q[5], q[2], q[3]); }   // Schlagschatten (m[13]) auf den Boden
       for (const o of B.objs.filter(o => !D.ometa[o[0]][6]).sort((a, b) => a[2] - b[2])) put(o);
       return c;
     }

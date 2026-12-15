@@ -396,7 +396,7 @@ def stove(col='white', flue=False):
     M.box(1, 8, 17.5, 1.5, 1.2, 1, tex=K('dark', 2.2))
     M.box(9.6, 8, 17.5, 1.5, 1.2, 1, tex=K('dark', 2.2))
     if flue:
-        M.cyl(16.5, 2.5, 15, 2.6, 28, tex=lambda u, v: ('slate', 1.5 if int(v) % 7 == 6 else 2.6), top=K('dark', 0.4))
+        M.cyl(16.5, 2.5, 15, 2.6, 20, tex=lambda u, v: ('slate', 1.5 if int(v) % 7 == 6 else 2.6), top=K('dark', 0.4))
         M.cyl(16.5, 2.5, 15, 3.4, 1.5, tex=K('slate', 2.9))
     else:
         M.box(0, 0, 15, W, 1.5, 8, tex=K(col, 2.2), top=K(col, 2.6), front=lambda u, v: (col, 3.1 if v < 1 else 2.7))
@@ -427,7 +427,7 @@ def potbelly():
     M.cyl(10, 7.5, 5.5, 9, 11, tex=belly, top=iron(1.5))
     M.cyl(10, 7.5, 16.5, 6.5, 3.5, tex=iron(1.8), top=iron(1.6))
     M.cyl(10, 7.5, 20, 7.5, 1.5, tex=iron(2.8), top=lambda u, v: ('dark', 2.2) if math.hypot(u - 7.5, v - 9) < 2.6 else ('slate', 2.0))
-    M.cyl(10, 5, 21.5, 2.4, 22, tex=lambda u, v: ('slate', 1.4 if int(v) % 7 == 6 else 2.5), top=K('dark', 0.4))
+    M.cyl(10, 5, 21.5, 2.4, 12, tex=lambda u, v: ('slate', 1.4 if int(v) % 7 == 6 else 2.5), top=K('dark', 0.4))
     M.box(1.5, 12, 0, 6, 4, 0.8, tex=K('cobble', 2.0), top=lambda u, v: ('dark', 2.0) if (int(u) + int(v)) % 2 else ('cobble', 1.6))   # ash
     return M
 
@@ -783,18 +783,18 @@ def organ():
     gb = _brass(M)
     wd = 'wood'
     for x in (0, W - 7):
-        M.box(x, 0, 0, 7, 9, 36, tex=F.vl(wd, 2.3, 4, 0.4), front=F.framed(7, 36, wd, 2.6, 1), top=K(wd, 2.4))
-        M.box(x - 0.5, -0.5, 36, 8, 10, 2, tex=K(wd, 2.7), top=K(wd, 2.5))
-        M.cone(x + 3.5, 4.5, 38, 3, 5, tex=K(gb, 2.4))
+        M.box(x, 0, 0, 7, 9, 29, tex=F.vl(wd, 2.3, 4, 0.4), front=F.framed(7, 29, wd, 2.6, 1), top=K(wd, 2.4))
+        M.box(x - 0.5, -0.5, 29, 8, 10, 2, tex=K(wd, 2.7), top=K(wd, 2.5))
+        M.cone(x + 3.5, 4.5, 31, 3, 4, tex=K(gb, 2.4))
     M.box(7, 0, 0, W - 14, 8, 20, tex=K(wd, 2.2), front=lambda u, v: (wd, 1.3) if min(u - 2, W - 16 - u, v - 6, 18 - v) in (0, 1) and v >= 6 else (wd, 2.0 if v >= 6 else 2.6))
     n = 11
     for i in range(n):                                                        # the pipes
         x = 8.6 + i * 2.9
-        h = 24 - abs(i - n // 2) * 2.6
+        h = 17 - abs(i - n // 2) * 1.8                                     # (round 8: the organ stays under the wall's upper edge)
         mouth = lambda u, v, h=h: ('dark', 1.8) if h - 5 <= v < h - 3.6 and 3.2 < u < 6 else (gb, 3.2 if u < 4 else 2.6)
         M.cyl(x + 0.6, 3.5, 20, 1.5, h, tex=mouth, top=K('dark', 1.6))
-    M.box(7, 0.3, 20, W - 14, 1.2, 27, tex=K(wd, 1.6), front=lambda u, v: ('dark', 2.2) if v > 4 else (wd, 2.0))      # the dark case behind them
-    M.box(6.5, 0, 46, W - 13, 2, 2, tex=K(wd, 2.7), top=K(wd, 2.5))
+    M.box(7, 0.3, 20, W - 14, 1.2, 20, tex=K(wd, 1.6), front=lambda u, v: ('dark', 2.2) if v > 4 else (wd, 2.0))      # the dark case behind them
+    M.box(6.5, 0, 39, W - 13, 2, 2, tex=K(wd, 2.7), top=K(wd, 2.5))
 
     def keys(u, v):
         if u < 1 or u >= W - 15:
