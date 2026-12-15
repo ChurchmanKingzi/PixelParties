@@ -673,3 +673,34 @@ function AcademyScreen() {
 }
 
 window.AcademyScreen = AcademyScreen;
+
+// ── Karten-Editor der Pixel Academy (Entwickler-Werkzeug): Hauptmenü, viermal die 3 ──
+// Liegt unter public/academy/mapedit/ und läuft in einem iframe; Speichern geht über /api/mapedit/* (mapedit-api.js, nur lokal bzw. PP_MAPEDIT=1).
+// Verlassen: { type:'mapedit-exit' } vom Editor führt zurück ins Hauptmenü.
+function MapEditorScreen() {
+  const { setScreen, setBgmMode } = useContext(AppContext);
+  const frameRef = useRef(null);
+  useEffect(() => {
+    const onMsg = (e) => {
+      if (e.origin !== window.location.origin || !e.data || e.data.type !== 'mapedit-exit') return;
+      if (window.playSFX) window.playSFX('ui_click');
+      setBgmMode && setBgmMode('menu');
+      setScreen('menu');
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
+  return (
+    <div className="mapedit-root" style={{ position: 'fixed', inset: 0, zIndex: 40, background: '#12101f' }}>
+      <iframe
+        ref={frameRef}
+        className="mapedit-frame"
+        src="/academy/mapedit/index.html"
+        title="Karten-Editor"
+        style={{ width: '100%', height: '100%', border: 0, display: 'block' }}
+        onLoad={() => { try { frameRef.current.focus(); } catch (e) {} }}
+      />
+    </div>
+  );
+}
+window.MapEditorScreen = MapEditorScreen;

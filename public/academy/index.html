@@ -550,6 +550,7 @@ function cmpDepartures(text, speaker, names) {
 <script src="map-geo.js"></script>
 <script src="map-panel.js"></script>
 <script src="map-states.js"></script>
+<script src="map-events.js"></script>
 <script src="keep-cells.js"></script>
 <script src="loot-tables.js"></script>
 <script src="loot-spawn.js"></script>
@@ -127876,6 +127877,7 @@ function mapPeople(){
     const spot = o.spot ? (Array.isArray(o.spot) ? o.spot : (window.CalderaIsland && CalderaIsland.SPOTS[o.spot])) : null;
     list.push({ id: o.id, name: o.label || o.id, sprite: spr, place: lid, who: o.sprite, walk: o.walk || null, near: spot || null, room: o.room || null, indoors: !!o.indoors, alert, ready: !!(figs.get(o.sprite) && figs.get(o.sprite).ok) });
   }
+  if (window.ppMapEvents) { try { list.push(...ppMapEvents.people(S, smallOf, (id) => figs.get(id) && figs.get(id).ok)); } catch (e) { console.warn('map events people', e); } }   // Figuren aus dem Karten-Editor
   return list;
 }
 // Liste für CMAP.setPeople/placeDry (who: Sprite, damit eine endende Zwischenszene ihre Mitspieler den Plätzen zuordnen kann)
@@ -127914,15 +127916,18 @@ async function initMap(){
   if (!window.CalderaMap) { return; }
   try {
     let world = await fetch('assets/map/world.json').then(r => { if (!r.ok) throw new Error('world.json ' + r.status); return r.json(); });
+    // Im Karten-Editor bearbeitete Karten (public/academy/mapedit/, assets/map/maps/_bundle.json) ersetzen die aus world.json; fehlt die Datei, bleibt alles wie es ist
+    try { const b = await fetch('assets/map/maps/_bundle.json').then(r => r.ok ? r.json() : null).catch(() => null); if (b && b.maps) for (const [mid, rec] of Object.entries(b.maps)) if (rec && rec.w && rec.h) world.maps[mid] = rec; } catch (e) { console.warn('map bundle', e); }
     if (window.CalderaIsland) world = CalderaIsland.patch(world);
     if (window.CalderaIsland && CalderaIsland.ship) world = await CalderaIsland.ship(world, 'assets/map/');
     // weitere Änderungen der Weltdaten vor dem Start der Engine (z. B. die Stempel-Häuschen des Inselpasses, 96-travel.js): (D) => D
     for (const fn of (window.ppWorldPatches || [])) { try { world = fn(world) || world; } catch (e) { console.warn('world patch', e); } }
+    if (window.ppMapEvents) { try { ppMapEvents.install(world); } catch (e) { console.warn('map events', e); } }   // Figuren, Dialoge, Wege aus dem Karten-Editor (map-events.js)
     CMAP = await window.CalderaMap.create({ stage: $('mapRoot'), base: 'assets/map/', world, hero: blankSprite('#e8c170'), minimap: false, german: false,
       look: window.CalderaIsland ? Object.entries(CalderaIsland.LOOK).map(([k, v]) => [new RegExp('^' + k), v]) : [],
       canAct: () => view === 'map' && !busy && !introHold && $('overlay').hidden,
       onPlace: (p) => { near = p; followPlace(p); updateBar(); renderTop(); },
-      onArea: (A, via) => { const from = curArea; curArea = A; if (S) renderTop(); walkedInto(A, from, via); if (!busy && introPlaces(A)) introHold = true; setTimeout(() => areaIntro(A), busy ? 900 : 450); },
+      onArea: (A, via) => { const from = curArea; curArea = A; if (S) renderTop(); walkedInto(A, from, via); mapEventsAuto(A); if (!busy && introPlaces(A)) introHold = true; setTimeout(() => areaIntro(A), busy ? 900 : 450); },
       onSpot: (sp) => { if (view === 'map' && !busy) spotAct(sp); },
       // Türen gesperrter Räume (91-ambient.js: STORY.ambient.blocked zeigt Rowans Satz und hält die Tür zu)
       // Licht in Räumen am Abend und in der Nacht: es brennt, wo jemand ist (Leute im Raum oder Begleiter); ein leerer Raum
@@ -127932,7 +127937,8 @@ async function initMap(){
       minutes: () => (S ? S.minutes : 0),   // Spielzeit für die Uhren der Karte (map-anim.js)
       phase: S ? mapPhase(S.minutes) : 2,   // gleich in der Tageszeit des Spielstands beginnen: sonst lüde die Karte erst die Nachmittagsblätter und dann die richtigen
       canEnter: (to, from) => !zoneBlocked(to, from) && !(STORY.ambient && STORY.ambient.blocked && STORY.ambient.blocked(to, from)) && !doorShut(to, from),
-      onTalk: (npc) => { if (DATA.followers[npc.id]) { if (view === 'map') { sfx('ui_prompt_open', .4); talkFollower(npc.id); } return; } const all = Object.entries(W.locations).flatMap(([lid, l]) => (l.objects || []).map(o => Object.assign({}, o, { at: lid }))); const o = all.find(x => x.id === npc.id); if (o && view === 'map') { sfx('ui_prompt_open', .4); talkTo(o); } },
+      onTalk: (npc) => { if (window.ppMapEvents && String(npc.id).indexOf('mev:') === 0) { const t = ppMapEvents.talk(npc.id, S); if (t && view === 'map') { sfx('ui_prompt_open', .4); talkTo({ id: t.id, sprite: t.sprite, free: true, scene: t.scene }); } return; }
+        if (DATA.followers[npc.id]) { if (view === 'map') { sfx('ui_prompt_open', .4); talkFollower(npc.id); } return; } const all = Object.entries(W.locations).flatMap(([lid, l]) => (l.objects || []).map(o => Object.assign({}, o, { at: lid }))); const o = all.find(x => x.id === npc.id); if (o && view === 'map') { sfx('ui_prompt_open', .4); talkTo(o); } },
     });
     CMAP.pause(true);
     setInterval(() => { if (CMAP && S && CMAP.setTime) CMAP.setTime(mapPhase(S.minutes), view !== 'map'); if (CMAP && CMAP.relight) CMAP.relight(); if (view === 'map') { alertFrame ^= 1; refreshMapPeople(); zoneNews(); stipendNews(); } }, 500);
@@ -128111,6 +128117,12 @@ const SPOT_POS = {
   'commons_laundry:fold': ['commons__7', 9, 8],
 };
 window.ppSpotProviders = window.ppSpotProviders || [];   // weitere Stellen (z. B. Läden aus cards-ui.js): () => [{ id, label, map, tx, ty, act }]
+// Unsichtbare Ereignisse des Karten-Editors (map-events.js) sind anklickbare Stellen; „Beim Betreten“ läuft einmal beim ersten Betreten der Karte.
+window.ppSpotProviders.push(() => (S && window.ppMapEvents) ? ppMapEvents.spots(S, (t) => talkTo({ id: t.id, sprite: null, free: true, scene: t.scene })) : []);
+function mapEventsAuto(A){
+  if (!window.ppMapEvents || !S || view !== 'map') return;
+  setTimeout(() => { if (busy || view !== 'map' || !CMAP || CMAP.A !== A) return; const t = ppMapEvents.auto(A.id, S); if (!t) return; mutate(s => { s.flags[t.flag] = true; }); talkTo({ id: t.id, sprite: t.sprite, free: true, scene: t.scene }); }, 900);
+}
 let spotKey = '';
 function mapSpots(){
   const out = [];

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Karten-Editor – Pixel Academy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <button id="bExit" class="btn" title="Zurück ins Hauptmenü (Esc im Auswahl-Werkzeug)">&larr; Menü</button>
+    <button id="bMap" class="btn big" title="Karte öffnen (Strg+O)"><span id="mapName">Karte wählen …</span> <small>&#9662;</small></button>
+    <span class="sep"></span>
+    <button id="bUndo" class="btn" title="Rückgängig (Strg+Z)" disabled>Rückgängig</button>
+    <button id="bRedo" class="btn" title="Wiederholen (Strg+Y)" disabled>Wiederholen</button>
+    <span class="sep"></span>
+    <button id="bZoomOut" class="btn sq" title="Verkleinern (−)">&minus;</button>
+    <button id="bZoom" class="btn" title="Auf 100 % (0) · Einpassen (F)">100 %</button>
+    <button id="bZoomIn" class="btn sq" title="Vergrößern (+)">+</button>
+    <button id="bFit" class="btn" title="Karte einpassen (F)">Einpassen</button>
+    <span class="sep"></span>
+    <label class="tog" title="Raster ein/aus (G)"><input type="checkbox" id="tGrid" checked><span>Raster</span></label>
+    <label class="tog" title="Kollision anzeigen (C)"><input type="checkbox" id="tColl"><span>Kollision</span></label>
+    <label class="tog" title="Orte, Türen, Startpunkt, Fußabdrücke anzeigen"><input type="checkbox" id="tMarks" checked><span>Markierungen</span></label>
+    <label class="tog" title="Events anzeigen"><input type="checkbox" id="tEvents" checked><span>Events</span></label>
+    <select id="selPhase" class="btn" title="Tageszeit der Vorschau">
+      <option value="0">Morgen</option><option value="1">Mittag</option><option value="2" selected>Nachmittag</option><option value="3">Abend</option><option value="4">Nacht</option>
+    </select>
+    <span class="grow"></span>
+    <button id="bHelp" class="btn sq" title="Tastenkürzel (?)">?</button>
+    <span id="dirty" class="dirty" hidden>&#9679; geändert</span>
+    <button id="bSave" class="btn primary" title="Speichern (Strg+S)" disabled>Speichern</button>
+  </header>
+
+  <nav id="tools">
+    <button class="tool" data-tool="select" title="Auswählen &amp; verschieben (V)"><b>V</b><span>Auswahl</span></button>
+    <button class="tool" data-tool="brush" title="Hintergrund malen: Gelände, Böden, Wände (B)"><b>B</b><span>Boden</span></button>
+    <button class="tool" data-tool="object" title="Objekte setzen (O)"><b>O</b><span>Objekte</span></button>
+    <button class="tool" data-tool="erase" title="Radierer (E)"><b>E</b><span>Radierer</span></button>
+    <button class="tool" data-tool="coll" title="Kollision malen (K)"><b>K</b><span>Kollision</span></button>
+    <button class="tool" data-tool="event" title="Events: Figuren, Dialoge, Routen (N)"><b>N</b><span>Events</span></button>
+    <button class="tool" data-tool="mark" title="Orte, Türen, Startpunkt (M)"><b>M</b><span>Marken</span></button>
+    <button class="tool" data-tool="hand" title="Ansicht verschieben (H, oder Leertaste halten)"><b>H</b><span>Hand</span></button>
+  </nav>
+
+  <aside id="left">
+    <section id="secBg">
+      <h3>Hintergründe <button class="plus" id="bAddBg" title="Hintergründe aus der Galerie hinzufügen">+</button></h3>
+      <div class="hint" id="bgHint">Böden, Wasser, Wände dieser Karte.</div>
+      <div id="bgGrid" class="grid"></div>
+      <div id="bgVariants" class="variants" hidden></div>
+    </section>
+    <section id="secObj">
+      <h3>Objekte <button class="plus" id="bAddObj" title="Objekte aus der Galerie hinzufügen">+</button></h3>
+      <div class="hint" id="objHint">Möbel, Bäume, Gebäude, die auf der Karte stehen dürfen.</div>
+      <input id="objFilter" class="search" placeholder="Im Tileset filtern …" autocomplete="off">
+      <div id="objGrid" class="grid"></div>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <canvas id="cv"></canvas>
+    <div id="optbar"></div>
+    <div id="toast" hidden></div>
+    <div id="mini"><canvas id="miniCv"></canvas></div>
+    <div id="empty">Wähle oben eine Karte (Strg+O).</div>
+  </main>
+
+  <aside id="right"><div id="insp"></div></aside>
+
+  <footer id="status"><span id="stPos">–</span><span id="stHint" class="grow"></span><span id="stInfo"></span></footer>
+</div>
+<div id="modal" hidden></div>
+
+<script src="tilepack.js"></script>
+<script src="core.js"></script>
+<script src="render.js"></script>
+<script src="galleries.js"></script>
+<script src="tools.js"></script>
+<script src="events.js"></script>
+<script src="panels.js"></script>
+<script>PPME.boot();</script>
+</body>
+</html>
