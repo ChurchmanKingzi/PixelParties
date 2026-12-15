@@ -11249,6 +11249,14 @@ class GameEngine {
       }
     }
 
+    // ★ Champion, the Eye of the Storm: ganz am Ende aller Senkungen (danach senkt nichts mehr den Betrag); unreduzierbarer Schaden bleibt außen vor.
+    if (target && target.hp !== undefined && hookCtx.amount > 0 && !hookCtx.cannotBeReduced) {
+      const _augeNeu = await this._sturmAugeSchadenFenster('hero', target, hookCtx.amount);
+      if (_augeNeu < hookCtx.amount) {
+        this._kettenSenkung(opts?.vollOut, hookCtx.amount, _augeNeu);
+        hookCtx.amount = _augeNeu;
+      }
+    }
     const actualAmount = Math.max(0, hookCtx.amount);
     // Pfeilsalve (nur Darstellung): die Salve zeigt den REELLEN Schaden Pfeil fuer Pfeil (auch die 0 von Hydra Blood Arrow); der HP-Abzug folgt nach ihrer Dauer.
     const _salveGespielt = (type === 'attack' && target && target.hp !== undefined && target.hp > 0 && !this._inMctsSim && !this._fastMode)
@@ -12867,7 +12875,21 @@ class GameEngine {
   // galt als „fehlt“ und wurde zu 400.
   /** Die max HP, die `hero` nach einer Wiederbelebung mit `opts` hätte. */
   reviveMaxHp(hero, opts = {}) {
+    if (opts && opts.maxHpCap != null && this.heroIgnoresMaxHpReduction(hero)) opts = { ...opts, maxHpCap: null };   // Eye of the Storm: die feste max HP der Karte gilt nicht
     return require('./_revive-shared').reviveMaxHp(hero, opts);
+  }
+
+  /**
+   * ★ Champion, the Eye of the Storm: „ignore any effect that would reduce its max HP". Skript-Flag `ignoreMaxHpReduction` am Helden-Skript (nicht negiert, gleich ob lebend).
+   * Gilt für Karteneffekte (Senkung mit Quelle, feste max HP bei der Wiederbelebung, `actionSetHeroHp` mit kleinerem Maximum); reine Buchhaltung ohne Quelle bleibt.
+   */
+  heroIgnoresMaxHpReduction(hero) {
+    if (!hero?.name) return false;
+    if (!this.heroScript(hero)?.ignoreMaxHpReduction) return false;
+    const seite = this._findHeroOwner(hero);
+    if (seite < 0) return false;
+    const hi = (this.gs.players[seite]?.heroes || []).indexOf(hero);
+    return hi >= 0 && !this._isHeroEffectSilenced(seite, hi);
   }
 
   /**
@@ -12917,6 +12939,8 @@ class GameEngine {
    */
   zaehleHeldenWiederbelebung(hero, quelle) {
     this.gs.heroRevivalCount = (this.gs.heroRevivalCount || 0) + 1;
+    // Je Held mitzählen (Champion, the Eye of the Storm: „has been revived at least once this game") — am Helden-Objekt, überlebt den Aufstieg nicht (neue Form, neues Spiel).
+    if (hero && typeof hero === 'object') hero.wiederbelebtAnzahl = (hero.wiederbelebtAnzahl || 0) + 1;
     this.log('hero_revival_count', {
       hero: hero?.name || null, by: quelle || null, count: this.gs.heroRevivalCount,
     });
@@ -12987,7 +13011,7 @@ class GameEngine {
     delete hero._forceKillSource;
     this.zaehleHeldenWiederbelebung(hero, opts.source);
 
-    if (opts.maxHpCap != null) {
+    if (opts.maxHpCap != null && !this.heroIgnoresMaxHpReduction(hero)) {
       hero.maxHp = opts.maxHpCap;
       hero.maxHpCapped = opts.maxHpCap;
       // ★ Die max HP sind jetzt ein FESTER Wert der Karte (Divine Gift of Death/Equality, Paraseed Control, Resuscitation Potion): was Toughness vorher
@@ -13493,6 +13517,11 @@ class GameEngine {
     if (!hero || hero.hp === undefined) return 0;
     // ★ Ruling 1.12.2026: nur mit ausdrücklicher Quellen-Seite (der Abgang einer eigenen Toughness läuft ohne sie und bleibt).
     const _dSeite = opts.sourceOwner ?? opts._wSeite;
+    // ★ Champion, the Eye of the Storm: „ignore any effect that would reduce its max HP" — nur Karteneffekte (mit Quellen-Seite), nicht die Buchhaltung ohne Quelle.
+    if (typeof _dSeite === 'number' && this.heroIgnoresMaxHpReduction(hero)) {
+      this.log('max_hp_blocked', { hero: this._heroLabel(hero), amount: -amount, reason: 'ignores_max_hp_reduction' });
+      return 0;
+    }
     if (typeof _dSeite === 'number' && this.eigeneWirkungPralltAb(hero, _dSeite, this._wQuelleAus(opts) ?? opts.source ?? null)) {
       this.log('max_hp_blocked', { hero: this._heroLabel(hero), amount: -amount, reason: 'charmed' });
       return 0;
@@ -13554,6 +13583,12 @@ class GameEngine {
   async actionSetHeroHp(hero, werte = {}, opts = {}) {
     if (!hero?.name) return false;
     if (!opts.torGeprueft && await this.heldWertGesperrt(hero, opts)) return false;
+    // ★ Champion, the Eye of the Storm: ein kleineres Maximum wird ignoriert (die HP-Angabe bleibt, gedeckelt auf das alte Maximum).
+    if (werte.maxHp != null && werte.maxHp < (hero.maxHp || 0) && this.heroIgnoresMaxHpReduction(hero)) {
+      this.log('max_hp_blocked', { hero: this._heroLabel(hero), amount: werte.maxHp - hero.maxHp, reason: 'ignores_max_hp_reduction' });
+      werte = { ...werte }; delete werte.maxHp;
+      if (werte.hp != null) werte.hp = Math.min(werte.hp, hero.maxHp);
+    }
     if (werte.maxHp != null) hero.maxHp = werte.maxHp;
     if (werte.hp != null) hero.hp = werte.hp;
     return true;
@@ -14741,6 +14776,39 @@ class GameEngine {
    * `source` — beides bleibt hier erhalten, damit sich an den
    * bestehenden Karten nichts aendert.
    */
+  /**
+   * ★ Champion, the Eye of the Storm („Whenever any target would take damage, its controller may shuffle any number of cards from their hand back into their deck to reduce the damage
+   * by 50 for each card returned"): das Fenster steht am Ende der Schadensberechnung (Heldenpfad `actionDealDamage`, Kreaturenpfad im Schadensstapel). Je Ziel EINZELN (Flächenschaden
+   * ruft es je Treffer). Ohne aktiven Eye auf dem Brett: sofort der unveränderte Betrag.
+   * @param {'hero'|'creature'} art
+   * @param {object} ziel  Held-Objekt bzw. Karteninstanz der Kreatur
+   * @param {number} betrag
+   * @returns {Promise<number>} neuer Betrag (≤ betrag)
+   */
+  async _sturmAugeSchadenFenster(art, ziel, betrag) {
+    try {
+      if (!(betrag > 0) || this._inMctsSim || this._fastMode || this._aborted) return betrag;
+      const sk = loadCardEffect('Champion, the Eye of the Storm');
+      if (!sk?.hatAktivesAuge?.(this)) return betrag;
+      let kontrolleur; let hp; let name; let zone;
+      if (art === 'hero') {
+        if (!(ziel.hp > 0)) return betrag;
+        const phys = this._findHeroOwner(ziel);
+        if (phys < 0) return betrag;
+        kontrolleur = this.heroSideOf(phys, ziel); hp = ziel.hp; name = ziel.name;
+        zone = { owner: phys, heroIdx: (this.gs.players[phys]?.heroes || []).indexOf(ziel), zoneSlot: -1 };
+      } else {
+        kontrolleur = this.kontrolleurVon(ziel); hp = ziel.counters?.currentHp ?? 0; name = ziel.name;
+        zone = { owner: this.physicalSide(ziel), heroIdx: ziel.heroIdx, zoneSlot: ziel.zoneSlot };
+      }
+      if (typeof kontrolleur !== 'number') return betrag;
+      return await sk.schadenFenster(this, { art, ziel, betrag, kontrolleur, hp, name, zone });
+    } catch (err) {
+      console.error('[_sturmAugeSchadenFenster]', err.message);
+      return betrag;
+    }
+  }
+
   async announceHookActivation(cardName, ownerIdx, opts = {}) {
     return this.showTriggeredEffect(cardName, {
       playerIdx: ownerIdx,
@@ -18431,7 +18499,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (idx == null || idx < 0 || idx >= ps.hand.length || ps.hand[idx] !== cardName) idx = ps.hand.indexOf(cardName);
         if (idx < 0) return false;
       }
-      await this.effectSourceGlow(playerIdx, 'Hammer Horse');
+      this.effectSourceGlow(playerIdx, 'Hammer Horse');   // bewusst OHNE await (sonst +500 ms zwischen „Yes" und Wirkung): Glanz und Hammerschlag laufen sofort, parallel zum Kartenflug
       // Hammerschlag: dumpfer Schlag + Bildschirmwackeln (Spielgestalter 15.12.2026) bei jeder Aktivierung.
       this._broadcastEvent('play_screen_shake', { intensity: 'medium', sfx: { name: 'heavy_impact', rate: 0.55, volume: 1 } });
       const deckBesitzer = this._handCardPileOwner(playerIdx, cardName);   // gestohlene Karten gehen ins Deck ihres Besitzers
@@ -18445,7 +18513,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       this._stampHandDiscard();
       this.log('hammer_horse_shuffle', { player: ps.username, card: cardName, uses: pferd.counters._hammerHorse.n });
       this.sync();
-      await this._delay(500);
+      await this._delay(400);   // Flug Hand → Deck anlaufen lassen, dann ziehen
       await this.actionDrawCards(playerIdx, 1, { source: 'Hammer Horse' });
       this.sync();
       return true;
@@ -63634,6 +63702,17 @@ this._deathWatch = (this._deathWatchStack || []).length
         }
       }
 
+      // ★ Champion, the Eye of the Storm: Schadensfenster des Kontrolleurs (am Ende der Senkungen; unreduzierbarer Schaden ausgenommen).
+      if (actualAmount > 0 && (e.inst.counters.currentHp || 0) > 0 && !(e.cannotBeReduced || e.trueDamage === true || e._unreduzierbar === true)) {
+        const _augeKr = await this._sturmAugeSchadenFenster('creature', e.inst, actualAmount);
+        if (_augeKr < actualAmount) {
+          this._kettenSenkung(e.vollOut, actualAmount, _augeKr);
+          actualAmount = _augeKr;
+          e._augeGesenkt = true;
+          if (actualAmount < (e.inst.counters.currentHp || 0) && e.inst.counters._dyingThisBatch) delete e.inst.counters._dyingThisBatch;
+        }
+      }
+
       if (actualAmount === 0) {
         // Damage was reduced/absorbed all the way to zero (Loyal
         // Labradoodle's flat reduction, Flame Avalanche's
@@ -63739,7 +63818,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           // (`info.amountOverride`, die Reaktion setzt ihn in `creaturePreDefeatResolve`): reicht der neue Betrag weiter, stirbt sie trotzdem.
           const _pdInfo = {};
           const saved = await this._checkCreaturePreDefeatHandReactions(e.inst, e.source, actualAmount, e.type, _pdInfo);
-          if (!saved && Number.isFinite(_pdInfo.amountOverride) && _pdInfo.amountOverride >= 0 && _pdInfo.amountOverride < actualAmount) {
+          if (!saved && !e._augeGesenkt && Number.isFinite(_pdInfo.amountOverride) && _pdInfo.amountOverride >= 0 && _pdInfo.amountOverride < actualAmount) {   // Eye of the Storm: bereits so gesenkter Schaden lässt sich nicht weiter senken
             this.log('creature_pre_defeat_amount_override', { creature: e.inst.name, original: actualAmount, override: _pdInfo.amountOverride });
             this._kettenSenkung(e.vollOut, actualAmount, _pdInfo.amountOverride);   // W50a: Cloud in a Bottle halbiert
             actualAmount = _pdInfo.amountOverride;
@@ -66634,12 +66713,17 @@ this._deathWatch = (this._deathWatchStack || []).length
     const newBaseMaxHp = newCardData.hp || oldBaseMaxHp;
     let ascensionDelta = newBaseMaxHp - oldBaseMaxHp;
     // W16d (A08-05): „cannot be increased in any way" (Paraseed Control, Divine Gift of Death …) gilt auch für den Aufstiegszuschlag.
+    // ★ Skript-Flag `ignoreMaxHpReduction` (Champion, the Eye of the Storm): „When you Ascend this Hero, ignore any effect that would reduce its max HP, and heal its HP completely" —
+    // die feste Obergrenze (Resuscitation Potion …) fällt weg, die max HP kehren auf mindestens den gedruckten Wert der Basis zurück, die HP werden voll geheilt.
+    const _ignoriertSenkung = !!ascendedScript?.ignoreMaxHpReduction;
+    if (_ignoriertSenkung) delete hero.maxHpCapped;
     if (ascensionDelta > 0 && hero.maxHpCapped != null) {
       ascensionDelta = Math.max(0, Math.min(ascensionDelta, hero.maxHpCapped - (hero.maxHp || oldBaseMaxHp)));
     }
-    const newMaxHp = Math.max(1, (hero.maxHp || oldBaseMaxHp) + ascensionDelta);
+    const _basisMax = _ignoriertSenkung ? Math.max(hero.maxHp || 0, oldBaseMaxHp) : (hero.maxHp || oldBaseMaxHp);
+    const newMaxHp = Math.max(1, _basisMax + ascensionDelta);
     // `opts.keepHp` (True Form): die AKTUELLEN HP bleiben unberührt — nur max HP wechselt (aktuelle HP über max HP sind erlaubt).
-    const newHp = opts.keepHp ? (hero.hp || 0) : Math.max(1, (hero.hp || 0) + ascensionDelta);
+    const newHp = _ignoriertSenkung ? newMaxHp : (opts.keepHp ? (hero.hp || 0) : Math.max(1, (hero.hp || 0) + ascensionDelta));
 
     hero.name = cardName;
     hero.hp = newHp;

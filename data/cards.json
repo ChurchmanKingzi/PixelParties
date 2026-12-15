@@ -3110,7 +3110,7 @@
     "hp": 700,
     "atk": 120,
     "cost": null,
-    "effect": "You must play this Hero from your hand on top of a \"Champion, the Stormbringer\" you control that is equipped with \"The Stormblade\" and has been revived at least once this game. When you Ascend this Hero, ignore any effect that would reduce its max HP, and heal its HP completely. Whenever any target would take damage, its controller may shuffle any number of cards from their hand back into their deck to reduce the damage by 50 for each card returned. Damage reduced that way cannot be reduced by other effects.",
+    "effect": "You must play this Hero from your hand on top of a \"Champion, the Stormbringer\" you control that is equipped with \"The Stormblade\" and has been revived at least once this game. When you Ascend this Hero, ignore any effect that would reduce its max HP and heal its HP completely. Whenever any target would take damage, its controller may shuffle any number of cards from their hand back into their deck to reduce the damage by 50 for each card returned. Damage reduced that way cannot be reduced by other effects.",
     "archetype": "",
     "setID": "PP MSHW",
     "banned": "",

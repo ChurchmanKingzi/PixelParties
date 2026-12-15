@@ -2760,7 +2760,7 @@
 },
 "Champion, the Eye of the Storm": {
 "name": "Champion, das Auge des Sturms",
-"effect": "Du musst diesen Helden aus deiner Hand auf einen \"Champion, der Sturmbringer\" spielen, den du kontrollierst und der mit \"Die Sturmklinge\" ausgerüstet ist und in diesem Spiel mindestens einmal wiederbelebt wurde. Wenn du diesen Helden aufsteigen lässt, ignoriere jeden Effekt, der seine max. LP verringern würde, und heile seine LP vollständig. Immer wenn ein Ziel Schaden erleiden würde, darf sein Kontrolleur beliebig viele Karten aus seiner Hand zurück in sein Deck mischen, um den Schaden für jede zurückgelegte Karte um 50 zu verringern. So verringerter Schaden kann nicht durch andere Effekte verringert werden."
+"effect": "Du musst diesen Helden aus deiner Hand auf einen \"Champion, der Sturmbringer\" spielen, den du kontrollierst und der mit \"Die Sturmklinge\" ausgerüstet ist und in diesem Spiel mindestens einmal wiederbelebt wurde. Wenn du diesen Helden aufsteigen lässt, ignoriere jeden Effekt, der seine max. LP verringern würde und heile seine LP vollständig. Immer wenn ein Ziel Schaden erleiden würde, darf sein Kontrolleur beliebig viele Karten aus seiner Hand zurück in sein Deck mischen, um den Schaden für jede zurückgelegte Karte um 50 zu verringern. So verringerter Schaden kann nicht durch andere Effekte verringert werden."
 },
 "Champion, the Stormbringer": {
 "name": "Champion, der Sturmbringer",
