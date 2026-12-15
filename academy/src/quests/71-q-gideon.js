@@ -18,7 +18,7 @@
 //     anything about me?“): „Now I'm selling you that I sold it. Same price.“ Drei Coins oder ein Gefallen (q_gideon_tomi,
 //     q_gideon_tomi_favor). Zwei Spuren genügen (Nathan zählt); fehlen Anni und Tomi beide, genügt Nathan ab dem Tag danach.
 //     Stellen: Option bei Gideon „You've been asking about me.“ nur abends (18:00–22:30) auf der Spectral-Terrasse (sonst „We need to
-//     talk.“ → „The terrace, after eight.“). q_gideon_confront: Die Terrasse ist abends nie leer. Vor Zeugen leugnet er makellos
+//     talk.“ → „The terrace, any evening.“). q_gideon_confront: Die Terrasse ist abends nie leer. Vor Zeugen leugnet er makellos
 //     (q_gideon_denied, Var q_gideon_deny = Tag; nächster Versuch erst am nächsten Abend). „A word, Gideon. Not here.“: ans Ende der
 //     Balustrade hinter den Cabanas; Geständnis, die vier Wege, „A file that's entirely true and entirely useless.“, sechs Überschriften, vier Regeln, sechs Quellen,
 //     Karteikarten (STORY.gfile.start), er trägt Rowan ins Terrassenbuch ein (erster Gast, den er je eingetragen hat). Fällig: der erste
@@ -495,6 +495,24 @@ const END_STEPS = (late) => [
 scene("q_gideon_end", { background: "spectral_terrace", endAt: "spectral_terrace", steps: END_STEPS(false) });
 scene("q_gideon_after", { steps: END_STEPS(true) });
 
+// ═══════════════ Sonntag, kurz vor sieben: Gideon in der Lobby (der Anruf; ab Tag 61 der Aufzug zum Mann) ═══════════════
+// Spieltest 15.12.2026: Laut Text kommt er um 19:20 „durch die Terrassentür“; bis dahin stand er laut Tagesplan sichtbar auf der Terrasse.
+// Jetzt wartet er ab 18:45 vor der Glastür des Towers (Atrium; Telefon, ab Tag 61 bis sieben der Aufzug) und kommt um 19:20 auf die Terrasse;
+// am Empfangsabend (Tag 63) ist er beim Empfang.
+const PHONE = (s) => AT_STAGE(2, 3)(s) && !!DUE(s) && DUE(s) === s.day && DUE(s) !== RECEPTION && NF("q_gideon_ended")(s) && UP(ID)(s)
+  && s.minutes >= MIN(18, 45) && s.minutes < (MR(s) ? MIN(19) : END_FROM(s));
+scene("q_gideon_phone", {
+  steps: [
+    { show: "gideon" },
+    N((s) => MR(s) ? "Gideon is standing by the glass doors of the Tower, very straight, with a sheet of paper folded once in his gloved hand. Behind the glass the lift is coming down for him; he watches the numbers."
+      : s.minutes < MIN(19) ? "Gideon is standing by the glass doors of the Tower, a little apart from everybody, with a small black phone in his gloved hand, screen down, as if it might look at him if he turned it over."
+      : "Gideon is by the glass doors of the Tower with a small black phone to his ear. He isn't saying anything. He is listening, very straight, the way he sits at a table while the other player thinks."),
+    GI(`"Not now, Mr. Vance." Quietly. "Seven o'clock is his. The terrace, afterwards."`, { when: (s) => s.minutes < MIN(19) }),
+    N("He lifts one gloved finger, without looking at you: not now. Afterwards.", { when: (s) => s.minutes >= MIN(19) }),
+    { talk: true, time: 1 }
+  ]
+});
+
 // ═══════════════ Ereignisse ═══════════════
 W.events.push(
   { id: "ev_q_gideon_start", scene: "q_gideon_start", from: "07:00", to: "08:40",
@@ -510,6 +528,8 @@ W.events.push(
 STORY.stageAt = STORY.stageAt || [];
 STORY.stageAt.push({ id: ID, lid: "library", spot: ["campus_core__0", 11, 11], tag: "q_gideon_draft", own: true, scene: "q_gideon_draft",
   when: (s) => { try { return !!s && (DRAFT_OPEN(s) || (NOTICE(s) && AT_STAGE(2)(s) && DRAFT_DAY(s) && s.minutes >= DRAFT_FROM && s.minutes < DRAFT_TO)); } catch (e) { return false; } } });
+STORY.stageAt.push({ id: ID, lid: "spectral_lobby", spot: ["spectral", 33, 31], tag: "q_gideon_phone", own: true, scene: "q_gideon_phone",
+  when: (s) => { try { return !!s && PHONE(s); } catch (e) { return false; } } });
 STORY.stageAt.push({ id: ID, lid: "spectral_terrace", spot: ["spectral", 31, 43], tag: "q_gideon_end", own: true, scene: "q_gideon_end",
   when: (s) => { try { return !!s && END_DUE(s); } catch (e) { return false; } } });
 
@@ -574,7 +594,7 @@ OPTS.nathan = [
     [NA(`"I'd tell them you're my roommate! And then I'd sort of run out." He looks genuinely upset about it. "I don't know you that well yet, Rowan. I'm WORKING on it."`)],
     [NA(`"A STRANGER? Easy. One: he snores. Not like me. Like a kettle that's thinking about it. And he eats two breakfasts, which, fine, so do I."`),
      NA(`"Two, and put this in big letters: best friend, me. Nathan Whisper. Bungalow seven, top bunk."`),
-     N("He thinks. You can see him thinking; it moves his whole face."),
+     N("He thinks. You can see him thinking; it moves his whole face.", { when: (s) => BONDN(s, "nathan") >= 2 }),
      NA(`"Three. He's nice to me when nobody's looking. That's not for the stranger. That's for you."`, { when: (s) => BONDN(s, "nathan") >= 2 })],
     ["snores", "bestfriend"]) }
 ];
@@ -665,7 +685,7 @@ OPTS.gideon = [
     steps: [{ scene: "q_gideon_confront" }] },
   { text: "\"We need to talk. About Nathan.\"", when: (s) => CAN_CONFRONT(s) && !ON_TERRACE_EVE(s),
     steps: [ME("\"We need to talk. About Nathan.\""),
-      GI(`"Mr. Whisper." Unhurried. "Everybody needs to talk about Mr. Whisper eventually. The terrace, after eight. I'm always there."`),
+      GI(`"Mr. Whisper." Unhurried. "Everybody needs to talk about Mr. Whisper eventually. The terrace, any evening. I'm always there."`),
       { talk: true, time: 1 }] },
   { text: "\"About the file…\"", when: (s) => AT_STAGE(2)(s) && !SENT_TIME(s) && !COLD(s),
     steps: [ME("\"About the file…\""),

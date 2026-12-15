@@ -211,6 +211,8 @@ const WHY_SRC = {
   sea: "\"Before six, looking at the sea.\" For a moment he doesn't say anything at all. \"It's the best thing in the file. Nobody wrote it down. Keep it that way, and take it out.\"",
   snores: "\"Mr. Whisper's evidence.\" Dry. \"Mr. Whisper is not a source; he is a megaphone. Nobody wrote it down, so he can't check it, and what he can't check, he goes and looks at himself.\""
 };
+// Namen der Karten, die er schon hat, im Einwand zur Polsterregel (Spieltest 15.12.2026: aus den Großbuchstaben-Titeln wurde „Aunt dee“)
+const PADN = { aunt: "Aunt Dee", assist_family: "Aunt Dee", one_deck: "one deck for two years", laundry: "the laundromat", top10: "top ten", bestfriend: "Mr. Whisper" };
 function objection(s, r) {
   r = r || (peek(cur(s)).last) || null; s = cur(s); if (!r) return "";
   if (r.ok) return "";
@@ -223,7 +225,8 @@ function objection(s, r) {
   }
   if (r.rule === "untrue") return "\"It isn't true.\" He says it without any weight at all. \"He checks everything against a second source. A lie in the file and he reads the rest as lies too.\"";
   if (r.rule === "unsourced") return WHY_SRC[k] || "\"Who wrote that down?\" He waits. \"Nobody. Then he can't check it, and what he can't check, he goes and looks at himself.\"";
-  if (r.rule === "padding") return "\"" + LBL(s, r.k2).charAt(0) + LBL(s, r.k2).slice(1).toLowerCase() + " and " + LBL(s, k).toLowerCase() + ". He has both already.\" He taps them in turn. \"One thing he has, he forgives; it looks like honesty. Two, and he counts padding.\"";
+  if (r.rule === "padding") { const A = PADN[r.k2] || LBL(s, r.k2).toLowerCase(), B = PADN[k] || LBL(s, k).toLowerCase();
+    return "\"" + A.charAt(0).toUpperCase() + A.slice(1) + ", and " + B + ". He has both already.\" He taps them in turn. \"One thing he has, he forgives; it looks like honesty. Two, and he counts padding.\""; }
   return "";
 }
 // Hinweis, wenn die Lösung noch nicht im Kasten liegt (Friends: das Terrassenbuch; sonst die Quelle, die noch zu holen ist)

@@ -7,7 +7,7 @@ block: Sonntagabend / Spectral-Terrasse
 strand: side
 duty: skippable
 thread: quest-gideon
-covers: [q_gideon_end, q_gideon_after]
+covers: [q_gideon_end, q_gideon_after, q_gideon_phone]
 status: neu
 ---
 
@@ -18,6 +18,7 @@ Sonntagabend nach dem Anruf (ab Tag 61: nach der Übergabe im sechsten Stock; So
 
 ## Festgelegt
 - Um 19:00 schickt Gideon die beste Fassung (wenigste Verstöße, bei Gleichstand die spätere; `STORY.gfile.send`), ohne jeden Entwurf seine eigene, wahre Akte (Waschsalon, Nathan, Schnarchen, Top ten, zitternde Hände). Gespeichert für spätere Szenen: `STORY.gfile.result/quote/lever/exposed`.
+- Vor dem Anruf: Am Fälligkeitstag steht Gideon 18:45 bis 19:20 (Empfangsfall Tag 61–62: bis 19:00) nicht auf der Terrasse, sondern an der Glastür im Atrium des Towers (`q_gideon_phone`, Stage-Platz): vor 19:00 mit dem Telefon in der Hand („Seven o'clock is his. The terrace, afterwards.“), danach mit dem Telefon am Ohr und erhobenem Finger, ohne ein Wort; im Empfangsfall mit dem gefalteten Blatt vor dem Lift. Kein „sir“ (das bleibt `gideon_e2`).
 - Ereignis an der Fälligkeit 19:20–22:45 auf der Terrasse (und Klick auf Gideon). Später (Option „How did Sunday go?“, `q_gideon_after`) dieselben Fassungen ohne Terrasse; fragt Rowan sieben Tage nicht, endet die Quest still als geschafft (Flag `q_gideon_owed`), Handschuh und Händedruck warten auf die Frage.
 - Unsauber nennt Gideon bis zu zwei Folgen: Hebel (Miete der Tante, Geld nach Hause, ein Paket mit Telefon, „a man who helps with nerves“, ein Sponsor, die Nummer für die Sonntagsanrufe), bloßgestellte Figur, leere Überschrift, Ungeprüftes, Polsterung.
 - Händedruck: Zuneigung +3 (sauber) oder +1, Fakten `gideon_x_sweats`, `gideon_x_q_glove`, er weiß `rowan_x_q_shook_hand`. Gegenstand „Gideon's Left Glove“ (curio). `QUEST.finish`: Skill „Adjourned“.
@@ -32,9 +33,10 @@ Still, trocken, beinahe zärtlich ohne ein weiches Wort. Die nasse Hand ist das 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~882 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (3, zusammen ~1019 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_gideon_end` — 71-q-gideon.js:495 · ~525 Wörter
 - `q_gideon_after` — 71-q-gideon.js:496 · ~357 Wörter
+- `q_gideon_phone` — 71-q-gideon.js:504 · ~137 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_gideon_end` → `q_gideon_end` 19:20–22:45
@@ -75,14 +77,14 @@ Still, trocken, beinahe zärtlich ohne ein weiches Wort. Die nasse Hand ist das 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - Affection gideon +3 (Shook my hand) — wenn nicht GF.count(s) === 0 › wenn nicht COLD(s) || NOTICE(s) › wenn RES(s).clean (`q_gideon_end`)
 - Affection gideon +1 (Shook my hand) — wenn nicht GF.count(s) === 0 › wenn nicht COLD(s) || NOTICE(s) › wenn !RES(s).clean (`q_gideon_end`)
-- Rowan erfährt gideon_x_sweats („His palms sweat. He wipes the left one on his trousers before he shakes a hand; it is one…“), gideon_x_q_glove („After the Sunday call he gave Rowan his left glove. 'I'll know where it is.'“) — wenn nicht GF.count(s) === 0 › wenn nicht COLD(s) || NOTICE(s) (`q_gideon_end`)
+- Rowan erfährt gideon_x_sweats („His palms sweat. He wipes the left one on his trousers before he shakes a hand; it is one…“), gideon_x_q_glove („He gave Rowan his left glove, the week the file went out.“) — wenn nicht GF.count(s) === 0 › wenn nicht COLD(s) || NOTICE(s) (`q_gideon_end`)
 - gideon erfährt von Rowan rowan_x_q_shook_hand („He shook Gideon's bare hand on the Spectral terrace the Sunday the file went out.“) — wenn nicht GF.count(s) === 0 › wenn nicht COLD(s) || NOTICE(s) (`q_gideon_end`)
 - Notiz gideon: „Took off his left glove after the Sunday call, wiped his palm and shook your hand for the…“ — wenn nicht GF.count(s) === 0 › wenn nicht COLD(s) || NOTICE(s) (`q_gideon_end`)
 - +q_gideon_ended — wenn nicht GF.count(s) === 0 › wenn nicht COLD(s) || NOTICE(s) (`q_gideon_end`)
 - +q_gideon_noticed — wenn nicht GF.count(s) === 0 › wenn COLD(s) || NOTICE(s) (`q_gideon_end`)
 - +q_gideon_cold — wenn nicht GF.count(s) === 0 › wenn COLD(s) || NOTICE(s) (`q_gideon_end`)
 - Affection gideon -2 (Gave you the glove and nothing else) — wenn nicht GF.count(s) === 0 › wenn COLD(s) || NOTICE(s) (`q_gideon_end`)
-- Rowan erfährt gideon_x_q_glove („After the Sunday call he gave Rowan his left glove. 'I'll know where it is.'“) — wenn nicht GF.count(s) === 0 › wenn COLD(s) || NOTICE(s) (`q_gideon_end`)
+- Rowan erfährt gideon_x_q_glove („He gave Rowan his left glove, the week the file went out.“) — wenn nicht GF.count(s) === 0 › wenn COLD(s) || NOTICE(s) (`q_gideon_end`)
 - Notiz gideon: „Sent the file on Sunday without you. Gave you his left glove without a word, and went ins…“ — wenn nicht GF.count(s) === 0 › wenn COLD(s) || NOTICE(s) (`q_gideon_end`)
 - +q_gideon_ended — wenn nicht GF.count(s) === 0 › wenn COLD(s) || NOTICE(s) (`q_gideon_end`)
 - Affection gideon -2 (Left me to send the truth) — wenn GF.count(s) === 0 (`q_gideon_end`)
@@ -91,14 +93,14 @@ Still, trocken, beinahe zärtlich ohne ein weiches Wort. Die nasse Hand ist das 
 - +q_gideon_lapsed — wenn GF.count(s) === 0 (`q_gideon_end`)
 - Affection gideon +3 (Shook my hand) — wenn nicht GF.count(s) === 0 › wenn nicht COLD(s) || NOTICE(s) › wenn RES(s).clean (`q_gideon_after`)
 - Affection gideon +1 (Shook my hand) — wenn nicht GF.count(s) === 0 › wenn nicht COLD(s) || NOTICE(s) › wenn !RES(s).clean (`q_gideon_after`)
-- Rowan erfährt gideon_x_sweats („His palms sweat. He wipes the left one on his trousers before he shakes a hand; it is one…“), gideon_x_q_glove („After the Sunday call he gave Rowan his left glove. 'I'll know where it is.'“) — wenn nicht GF.count(s) === 0 › wenn nicht COLD(s) || NOTICE(s) (`q_gideon_after`)
+- Rowan erfährt gideon_x_sweats („His palms sweat. He wipes the left one on his trousers before he shakes a hand; it is one…“), gideon_x_q_glove („He gave Rowan his left glove, the week the file went out.“) — wenn nicht GF.count(s) === 0 › wenn nicht COLD(s) || NOTICE(s) (`q_gideon_after`)
 - gideon erfährt von Rowan rowan_x_q_shook_hand („He shook Gideon's bare hand on the Spectral terrace the Sunday the file went out.“) — wenn nicht GF.count(s) === 0 › wenn nicht COLD(s) || NOTICE(s) (`q_gideon_after`)
 - Notiz gideon: „Took off his left glove after the Sunday call, wiped his palm and shook your hand for the…“ — wenn nicht GF.count(s) === 0 › wenn nicht COLD(s) || NOTICE(s) (`q_gideon_after`)
 - +q_gideon_ended — wenn nicht GF.count(s) === 0 › wenn nicht COLD(s) || NOTICE(s) (`q_gideon_after`)
 - +q_gideon_noticed — wenn nicht GF.count(s) === 0 › wenn COLD(s) || NOTICE(s) (`q_gideon_after`)
 - +q_gideon_cold — wenn nicht GF.count(s) === 0 › wenn COLD(s) || NOTICE(s) (`q_gideon_after`)
 - Affection gideon -2 (Gave you the glove and nothing else) — wenn nicht GF.count(s) === 0 › wenn COLD(s) || NOTICE(s) (`q_gideon_after`)
-- Rowan erfährt gideon_x_q_glove („After the Sunday call he gave Rowan his left glove. 'I'll know where it is.'“) — wenn nicht GF.count(s) === 0 › wenn COLD(s) || NOTICE(s) (`q_gideon_after`)
+- Rowan erfährt gideon_x_q_glove („He gave Rowan his left glove, the week the file went out.“) — wenn nicht GF.count(s) === 0 › wenn COLD(s) || NOTICE(s) (`q_gideon_after`)
 - Notiz gideon: „Sent the file on Sunday without you. Gave you his left glove without a word, and went ins…“ — wenn nicht GF.count(s) === 0 › wenn COLD(s) || NOTICE(s) (`q_gideon_after`)
 - +q_gideon_ended — wenn nicht GF.count(s) === 0 › wenn COLD(s) || NOTICE(s) (`q_gideon_after`)
 - Affection gideon -2 (Left me to send the truth) — wenn GF.count(s) === 0 (`q_gideon_after`)
@@ -106,7 +108,7 @@ Still, trocken, beinahe zärtlich ohne ein weiches Wort. Die nasse Hand ist das 
 - +q_gideon_ended — wenn GF.count(s) === 0 (`q_gideon_after`)
 - +q_gideon_lapsed — wenn GF.count(s) === 0 (`q_gideon_after`)
 
-**Figuren (Anzahl Redezeilen):** gideon (16)
+**Figuren (Anzahl Redezeilen):** gideon (17)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_gideon_ended` → Logik in 71-q-gideon.js

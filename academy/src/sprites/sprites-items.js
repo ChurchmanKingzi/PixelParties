@@ -47,7 +47,8 @@
       text: "Ember in green pencil, sitting on a table edge with both wings up, the left one with small careful stitches drawn along it. Underneath, in capitals pressed so hard the paper has gone shiny: FOR MY FRIEND.",
       px: [".KKKKKKKKKKKKKK.", ".KffffffffffffK.", ".KffffffffdfffK.", ".KffffffffddffK.", ".KffffNNffdNdfK.", ".KfffNKNNfdNNdK.", ".KffNNNNNNNdffK.", ".KfffffNNNNNffK.", ".KffffNNnnNNNfK.", ".KffffNnnnNNfdK.", ".KffffNNNNNNdfK.", ".KfffffNfffNffK.", ".KffffffffffffK.", ".KfuuffuufuufuK.", ".KffffffffffffK.", ".KKKKKKKKKKKKKK."] },
     // Gideons linker Handschuh (Quest „The File“, 71-q-gideon.js): nach dem Sonntagsanruf ausgezogen, Rowan in die Hand gegeben
-    gideon_glove: { name: "Gideon's Left Glove", kind: 'curio', use: "A keepsake. Gideon took it off to shake your hand the Sunday the file went out. \"I'll know where it is.\"",
+    // (Text gilt für alle Fassungen: mit Händedruck, kalt ohne, oder erst auf die spätere Nachfrage; Spieltest 15.12.2026)
+    gideon_glove: { name: "Gideon's Left Glove", kind: 'curio', use: "A keepsake. Gideon took it off and gave it to you, the week the file went out.",
       text: "A white cotton glove for the left hand, very clean, folded once along the fingers. Inside the cuff, in small upright ink: G. P. It still keeps the shape of a hand that holds cards very carefully.",
       px: ["................", ".....K.K.K......", "....KWKHKWK.....", "....KWKWKWKK....", "....KHKWKWKWK...", ".K..KWKWKWKWK...", "KWK.KWKW9W9WK...", "KHWKKWWWWWW9K...", ".KWHKWWWWWW9K...", "..KWWW9WWW91K...", "...KWWWWW9W1K...", "...K1WWWW9Y1K...", "....K11WW1YK....", "....KYYYY22K....", "....KY2Y2Y2K....", "....KKKKKKKK...."] },
     birdseed: { name: "Birdseed", kind: 'tool', shop: "Hob Penhallow's tackle shop", use: "Scatter it at a feeder to bring seed-eating birds in.",
