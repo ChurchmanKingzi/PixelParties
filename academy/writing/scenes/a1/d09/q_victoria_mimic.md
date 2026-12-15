@@ -14,10 +14,10 @@ status: neu
 # The Whole Truth – Brant in der Lobby (rückwirkend)
 
 ## Kurzfassung
-Abends in der Lobby der Rare Hall äfft Brant für zwei Zweitjährige Victorias Stimme nach und lacht einen Takt vor den anderen. Victoria liest drüben im grünen Sessel und blättert genau dann um, wann sie wollte. Rowan kann nicht sagen, ob sie es gehört hat.
+Abends in der Lobby der Rare Hall äfft Brant für zwei Zweitjährige Victorias Stimme nach und lacht einen Takt vor den anderen. Ist Victoria in der Lobby (abends ab 20:00), liest sie am Fenster im Stehen und blättert genau dann um, wann sie wollte; sonst ist sie nicht da, und Brant macht sie trotzdem nach. Rowan kann nicht sagen, ob sie es gehört hat.
 
 ## Festgelegt
-- Läuft einmal beim Ansprechen Brants, solange er abends in der Lobby steht (Tag ≥ 9, vor dem Start der Quest, `q_victoria_mimic_seen`).
+- Läuft einmal beim Ansprechen Brants (erst nach `met_brant`), solange er abends in der Lobby steht (Tag ≥ 9, vor dem Start der Quest, `q_victoria_mimic_seen`).
 - Brants Satz: „Relax. It's a joke. She doesn't even know it's a joke. That's the joke.“
 - Rowan lernt hier nichts über Ophelias Liste; die Szene ist nur der sichtbare Vorlauf zum Clip.
 
@@ -30,8 +30,8 @@ Beiläufig, unangenehm, kurz. Brant laut, Victoria still.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~162 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_mimic` — 71-q-victoria.js:183 · ~162 Wörter
+**Code-Szenen** (1, zusammen ~198 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_victoria_mimic` — 71-q-victoria.js:198 · ~198 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_brant_day2` in Freetime brant

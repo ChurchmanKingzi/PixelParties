@@ -17,7 +17,7 @@ status: neu
 Bex nimmt Victoria ohne Schnitt auf, mit dem Telefon auf Kinnhöhe. Victoria beschreibt vier Minuten lang den Moonlight Butterfly. Auf die Frage, ob es sie störte, dass sie lachten: „They laughed, and I was describing a very good painting.“ Bex fragt nicht nach Ophelia.
 
 ## Festgelegt
-- Am Abend I 19:00–21:00, Rowan im Studio. Verpasst: Pippa saß daneben (`q_victoria_interview` = pippa).
+- Am Abend I 18:50–19:30, Rowan im Studio (später: verpasst). Verpasst: Pippa saß daneben (`q_victoria_interview` = pippa).
 - Victoria kam um 18:54.
 
 ## Ton
@@ -30,10 +30,10 @@ Still, ein kleines Licht, Bex ausnahmsweise wortlos.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~295 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_interview` — 71-q-victoria.js:727 · ~295 Wörter
+- `q_victoria_interview` — 71-q-victoria.js:766 · ~295 Wörter
 
 **Auslöser:**
-- Ereignis `ev_q_victoria_interview` → `q_victoria_interview` 19:00–21:00
+- Ereignis `ev_q_victoria_interview` → `q_victoria_interview` 18:50–19:30
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - nichts

@@ -17,7 +17,8 @@ status: neu
 Ophelia fängt Rowan abends ab: „Don't.“ Victoria würde vor dem Ausschuss alles sagen, auch was Ophelias ist. Rowan verspricht, sie herauszuhalten (Ophelia verzichtet auf Zeugen), oder weigert sich. Victoria kann es Ophelia selbst sagen (Ophelia hinter dem dritten Pfeiler: „Don't.“ – „I am going to.“). Wer versprochen hat, kann es Victoria gestehen.
 
 ## Festgelegt
-- Abendereignis 18:00–21:30 an freien Abenden ab d0+1 bis H−2 auf dem Campus.
+- Abendereignis 18:00–21:30 an freien Abenden ab d0+1 bis H−2 auf dem Campus, nur draußen (sie fällt neben Rowan in Schritt).
+- Sitzt Victoria im Ruheraum der Krankenstation (`q_victoria_hidden`), sagt sie es Ophelia dort (Ophelia wartet vor der Tür).
 - `q_victoria_side` = ophelia (Versprechen: Ende C „kept“, Ophelia +2) oder victoria.
 - Gestehen (`broke`): Victoria geht doch, Ophelia −3.
 - Sagt Victoria es Ophelia nicht selbst, fragt Ophelia am Morgen vor H−1 und erfährt alles samt Rowans Hilfe; hat Rowan geholfen (Regeln oder Antrag), ist sie einmal kühl zu ihm.
@@ -32,11 +33,11 @@ Ophelia knapp, mit Zusammenziehungen, „Meaning what.“; Victoria eben und unb
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~733 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_dont` — 71-q-victoria.js:473 · ~279 Wörter
-- `q_victoria_tell` — 71-q-victoria.js:443 · ~319 Wörter
-- `q_victoria_confess` — 71-q-victoria.js:431 · ~96 Wörter
-- `q_victoria_oph_cold` — 71-q-victoria.js:948 · ~39 Wörter
+**Code-Szenen** (4, zusammen ~831 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_victoria_dont` — 71-q-victoria.js:506 · ~279 Wörter
+- `q_victoria_tell` — 71-q-victoria.js:473 · ~417 Wörter
+- `q_victoria_confess` — 71-q-victoria.js:461 · ~96 Wörter
+- `q_victoria_oph_cold` — 71-q-victoria.js:989 · ~39 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_victoria_dont` → `q_victoria_dont` 18:00–21:30, wiederholbar
@@ -90,7 +91,7 @@ Ophelia knapp, mit Zusammenziehungen, „Meaning what.“; Victoria eben und unb
 - Affection ophelia -3 (Broke his word to me) (`q_victoria_confess`)
 - +q_victoria_oph_cold_told (`q_victoria_oph_cold`)
 
-**Figuren (Anzahl Redezeilen):** ophelia (16), victoria (10)
+**Figuren (Anzahl Redezeilen):** ophelia (16), victoria (11)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_victoria_dont` → Logik in 71-q-victoria.js

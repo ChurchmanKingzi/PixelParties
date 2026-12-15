@@ -52,7 +52,8 @@ function renderTop(){
 function whereText(){
   const loc = W.locations[S.location] || {}, name = loc.name || S.location, A = CMAP && CMAP.A;
   if (!A) return name;
-  if (A.inside) { const own = (A.places || []).some(p => p.id === S.location); return own || !A.name ? name : A.name; }
+  // Drinnen: der Raum; hat eine Szene Rowan aber mitten im Gespräch an einen anderen Ort gebracht (goto, z. B. Pippa holt ihn zur Anhörung), dieser Ort
+  if (A.inside) { const own = (A.places || []).some(p => p.id === S.location), moved = view !== 'map' && hereLoc && S.location !== hereLoc; return own || moved || !A.name ? name : A.name; }
   if (view !== 'map') return name;
   if (near && near.id) return (W.locations[near.id] && W.locations[near.id].name) || near.name || A.name;
   return A.name || name;

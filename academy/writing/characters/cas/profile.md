@@ -78,7 +78,7 @@ Kennenlernen ist **nicht sicher** (`met_cas` prüfen; die Fähre ist optional). 
 
 **Bisher von niemandem gelesen (Anknüpfungspunkte):** `chal_cas_no` („next week, prime time“: Revanche in Woche 2, im Studio); `cas_said_history`; `rel_rafa_cas`; die *Second W*; die Kassette aus `chain_7`; Bex' Satz „a Commons voice“ für Rowan.
 
-- **Quest „The Whole Truth“ (Victoria, gebaut 15.12.2026):** Er lieh Ophelia nachts um 22:40 seinen Studioschlüssel („parasol“; „Is it for anything I should know about?“ – „Bring it back by breakfast.“). Mit Rowan einmal (`q_victoria_cas_talk`): eine Sendezeile („And Abernathy, tragically, handed it over.“), dann off air: „I didn't know. I really didn't.“ Fällt in der Anhörung die Schlüsselfrage ohne Rowans Frage danach, wird er gerügt (`q_victoria_cas_warned`), sonst entlastet.
+- **Quest „The Whole Truth“ (Victoria, gebaut 15.12.2026):** Er lieh Ophelia nachts um 22:40 seinen Studioschlüssel („parasol“; „Is it for anything I should know about?“ – „Bring it back by breakfast.“; sie gab ihn um 07:19 in the Mess zurück). Ist Cas gefallen, nahm Ophelia Victorias eigenen Schlüssel vom Haken am Kommentarpult. Mit Rowan einmal (`q_victoria_cas_talk`): eine Sendezeile („And Abernathy, tragically, handed it over.“), dann off air: „I didn't know. I really didn't.“ Fällt in der Anhörung die Schlüsselfrage ohne Rowans Frage danach, wird er gerügt (`q_victoria_cas_warned`), sonst entlastet.
 
 ## Beziehungen
 - **Rafa:** Zimmer 103; Rafa kocht, Cas beschreibt, Rafa richtet inzwischen für den Kommentar an. Das Zimmer, in dem er nicht „on“ sein muss. Rafa bemerkt das Hängenbleiben nicht oder lässt es durch.

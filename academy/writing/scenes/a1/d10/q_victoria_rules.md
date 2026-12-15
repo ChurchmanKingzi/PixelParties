@@ -19,9 +19,9 @@ Ms. Kirishima kennt die Anhörungsordnung auswendig: Nach Artikel vier werden di
 ## Festgelegt
 - Kirishima ist Protokollführerin des Ausschusses (liest die Fragen vor), werktags 14–17 im Faculty Wing (`STORY.stageAt`).
 - Antrag bis M 17:00: `q_victoria_motion` = hers (Victoria schreibt, +2) oder rowan (Rowan schreibt, sie unterschreibt, −1). Ohne Antrag läuft die Anhörung gewöhnlich (zu laut → Ende C).
-- Die Fragen des Ausschusses kommen am Werktag nach dem Antrag um 14:00 zu Victoria.
+- Victoria bringt den Antrag selbst um 16:50 zu Ms. Kirishima: am selben Tag, wenn es ein Werktag vor 16:50 ist, sonst am nächsten Werktag (`q_victoria_motion_d`). Die Fragen des Ausschusses kommen am Werktag danach um 14:00 zu Victoria.
 - Eigene Fragen (`STORY.hearing`): bis H−1 17:00, höchstens zwei, Platz in der Liste frei; was zuletzt eingereicht wurde, gilt.
-- Kirishima: „Procedure is the only thing that never once lied to me.“ (elf Jahre Schiedsrichterin).
+- Kirishima: „Procedure is the only thing that never once lied to me.“ (drei Jahre Schiedsrichterin, nachdem sie wegen des Handgelenks nicht mehr spielen konnte; Bibel).
 
 ## Ton
 Knapp, trocken, Ms. Kirishima in vollen Sätzen. Victoria liest das Formular zweimal, das zweite Mal mit dem Finger unter der Zeile.
@@ -32,10 +32,10 @@ Knapp, trocken, Ms. Kirishima in vollen Sätzen. Victoria liest das Formular zwe
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~683 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_rules` — 71-q-victoria.js:247 · ~311 Wörter
-- `q_victoria_motion` — 71-q-victoria.js:271 · ~295 Wörter
-- `q_victoria_lodge` — 71-q-victoria.js:749 · ~77 Wörter
+**Code-Szenen** (3, zusammen ~721 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_victoria_rules` — 71-q-victoria.js:265 · ~318 Wörter
+- `q_victoria_motion` — 71-q-victoria.js:289 · ~326 Wörter
+- `q_victoria_lodge` — 71-q-victoria.js:788 · ~77 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_hana_day2` in Freetime hana
@@ -71,7 +71,7 @@ Knapp, trocken, Ms. Kirishima in vollen Sätzen. Victoria liest das Formular zwe
 - lernt hana kennen (Ms. Hana Kirishima) (`q_victoria_lodge`)
 - vhearing_record  (`q_victoria_lodge`)
 
-**Figuren (Anzahl Redezeilen):** hana (16), victoria (4)
+**Figuren (Anzahl Redezeilen):** hana (16), victoria (5)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_victoria_rules` → Logik in 71-q-victoria.js

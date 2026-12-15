@@ -20,6 +20,7 @@ Pippa holt Rowan. Mit Antrag liest Ms. Kirishima die Fragen der Reihe nach, Vict
 - Enden: A (Zusammenhang vor der Liste, Bex hat abgeschwächt, mehr als die Hälfte zurück: Verwarnung und Stunden im Studio, Ophelia sitzt daneben); B (Liste ohne Zusammenhang: Probezeit, keine offiziellen Spiele); B2 (Zusammenhang, Klage stand: Verwarnung, Probezeit, darf spielen); C (kein Antrag oder Ophelias Verzicht: Probezeit, keine Spiele). Kein Ausschluss.
 - Fiel die Schlüsselfrage ohne Rowans Frage danach, wird Mr. Abernathy gerügt (`q_victoria_cas_warned`).
 - Jedes Ende: „Victoria's Ribbon“ in der Farbe des Wochentags der Anhörung, Skill „All the Pretty Things“ (QUEST.finish). A/B/B2: Victoria bittet Ophelia, Samstag um elf mit zu Maison Topdeck zu kommen.
+- Pippa holt Rowan 15:30–16:00 nur auf dem Campus; die Szene wechselt den Ort (`goto` Büro der Kanzlerin, Ortsanzeige dort, danach `goto` Quad), die Anhörung beginnt um 16:00.
 - Verpasst: Pippa saß daneben, Ergebnis gleich, Nachgespräch beim nächsten Ansprechen. Versprechen an Ophelia: Victoria: „You decided for me. You were kind. You decided for me.“
 - Flag `ophelia_probation` außer bei A.
 
@@ -27,19 +28,19 @@ Pippa holt Rowan. Mit Antrag liest Ms. Kirishima die Fragen der Reihe nach, Vict
 Feierlich still, eine Stimme zur Zeit; die Bank danach fast ohne Worte.
 
 ## Offene Fäden
-- Ende B2 (OPEN O-317); Probezeit wird nirgends gelesen (OPEN O-321).
+- Ende B2 (OPEN O-317); Probezeit wird nirgends gelesen (OPEN O-323).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
 **Code-Szenen** (4, zusammen ~2449 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_hearing` — 71-q-victoria.js:789 · ~1433 Wörter
-- `q_victoria_after` — 71-q-victoria.js:859 · ~699 Wörter
-- `q_victoria_after_kept` — 71-q-victoria.js:917 · ~140 Wörter
-- `q_victoria_after_missed` — 71-q-victoria.js:931 · ~177 Wörter
+- `q_victoria_hearing` — 71-q-victoria.js:828 · ~1433 Wörter
+- `q_victoria_after` — 71-q-victoria.js:900 · ~699 Wörter
+- `q_victoria_after_kept` — 71-q-victoria.js:958 · ~140 Wörter
+- `q_victoria_after_missed` — 71-q-victoria.js:972 · ~177 Wörter
 
 **Auslöser:**
-- Ereignis `ev_q_victoria_hearing` → `q_victoria_hearing` 15:30–16:30
+- Ereignis `ev_q_victoria_hearing` → `q_victoria_hearing` 15:30–16:00
 - aufgerufen von `talkw_victoria_post_placement` in Freetime victoria
 - aufgerufen von `talkw_victoria_evening1` in Freetime victoria
 - aufgerufen von `talkw_victoria_day2` in Freetime victoria

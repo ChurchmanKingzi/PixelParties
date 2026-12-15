@@ -722,7 +722,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Abend / Rare Hall, Lobby**
 
-- 18:00 [The Whole Truth – Brant in der Lobby (rückwirkend)](scenes/a1/d09/q_victoria_mimic.md) `side` `skippable` — Abends in der Lobby der Rare Hall äfft Brant für zwei Zweitjährige Victorias Stimme nach und lacht einen Takt vor den anderen. Victoria liest drüben im grünen Sessel und blättert genau dann um, wann sie wollte. Rowan kann nicht sagen, ob sie es gehört hat.
+- 18:00 [The Whole Truth – Brant in der Lobby (rückwirkend)](scenes/a1/d09/q_victoria_mimic.md) `side` `skippable` — Abends in der Lobby der Rare Hall äfft Brant für zwei Zweitjährige Victorias Stimme nach und lacht einen Takt vor den anderen. Ist Victoria in der Lobby (abends ab 20:00), liest sie am Fenster im Stehen und blättert genau dann um, wann sie wollte; sonst ist sie nicht da, und Brant macht sie trotzdem nach. Rowan kann nicht sagen, ob sie es gehört hat.
 ### Tag 9–14 (frei im Zeitraum)
 
 **Bewegung II „Rope“**
@@ -910,10 +910,10 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Nachmittag / Quad**
 
-- 14:00 [The Whole Truth – Die Fragen und die Probe](scenes/a1/d11/q_victoria_list.md) `side` `skippable` — Victoria sagt die Fragen des Ausschusses der Reihe nach auf. In der Probe antwortet sie genau so, wie sie am Tag antworten wird: Auf „Has your sister done anything like this before?“ kommt die ganze Liste heraus, elf Namen in einem grünen Notizbuch, Brant dreimal. Wer sie bittet, etwas wegzulassen, hört: „You are asking me to be less than true. I cannot be less.“ Mr. Abernathy fürchtet, als der Junge mit dem Schlüssel genannt zu werden.
+- 14:00 [The Whole Truth – Die Fragen und die Probe](scenes/a1/d11/q_victoria_list.md) `side` `skippable` — Victoria sagt die Fragen des Ausschusses der Reihe nach auf. In der Probe antwortet sie genau so, wie sie am Tag antworten wird: Auf „Has your sister done anything like this before?“ kommt die ganze Liste heraus: ein grünes Notizbuch, elf Einträge in sechs Jahren, acht aus Wellbourne, drei auf der Insel, alle drei Brant. Wer sie bittet, etwas wegzulassen, hört: „You are asking me to be less than true. I cannot be less.“ Mr. Abernathy fürchtet, als der Junge mit dem Schlüssel genannt zu werden; Rowan kennt seinen Namen schon aus dem Start (Gesprächsoption bei Cas offen).
 **Nachmittag / Quad; Krankenstation**
 
-- 15:00 [The Whole Truth – Die Frager](scenes/a1/d11/q_victoria_askers.md) `side` `skippable` — Nathan, Marit und Ravi kommen an je einem Tag an Victorias Bank und fragen nach der Schwester. Rowan kann sie abfangen; sonst erzählt Victoria alles, samt Liste, und die Kanzlerin hört davon (zusätzliche Frage V_LIST). Victoria kann selbst darauf kommen, nicht gefragt zu werden: „I must answer what I am asked. I am not obliged to be asked.“
+- 15:00 [The Whole Truth – Die Frager](scenes/a1/d11/q_victoria_askers.md) `side` `skippable` — Nathan, Marit und Ravi kommen an je einem Tag an Victorias Bank und fragen nach der Schwester. Rowan kann sie abfangen, bevor die Frage ganz gestellt ist; sonst erzählt Victoria alles, samt Liste, und die Kanzlerin hört davon (zusätzliche Frage V_LIST). Victoria kann selbst darauf kommen, nicht gefragt zu werden: „I must answer what I am asked. I am not obliged to be asked.“
 ### Tag 11
 
 **Nachmittag**

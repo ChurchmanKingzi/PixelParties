@@ -18,10 +18,10 @@ Victoria kennt keine Gesichter, aber das Telefon: goldene Hülle, Kratzer, Bulld
 
 ## Festgelegt
 - Name bei Bex nur mit `q_victoria_c_cut` und `q_victoria_c_phone`; Brant als Wahl nur, wenn Rowan ihn kennt oder Trixies Hinweis hat; falscher Name (Cas, Ravi) kostet eine halbe Stunde.
-- Ist Brant gefallen, zeigt Camille die Hülle nur mit Grund (`q_victoria_c_infirmary`); ohne das glaubt Bex nicht.
+- Ist Brant gefallen (`brant_hollowed`, Kanon Tag 40), zeigt Camille die Hülle nur mit Grund (`q_victoria_c_infirmary`; Option nur, wenn Rowan Brant kennt oder Trixies Hinweis hat); ohne das glaubt Bex nicht. Dann lag sein Telefon bis zum Morgen nach der Löschnacht in seinem Zimmer im dritten Stock, jemand von seinem Flur benutzte es und lacht „wie er“ (Trixie: „Like they're keeping his chair warm.“); Camille: „It came down from his room … this morning“ (Annahme O-325).
 - Bex: Clip war ihr Schnitt, nach neun Stunden heruntergenommen, in DEAD AIR. Sie hat ihn nicht wieder hochgeladen; Ophelia glaubte es.
 - Handel `q_victoria_deal` = soften (nur wirksam, wenn Helical mehr als die Hälfte zurückholt) oder strike (B_BEFORE fällt weg).
-- Interview: Rowan fragt Victoria (sie sagt ja) oder sagt für sie zu (`deal_promised`, −2 beim Erfahren). Termin I am nächsten freien Abend außer Di/Fr (Sendeabende) 19:00 im Studio.
+- Interview: Rowan fragt Victoria (sie sagt ja) oder sagt für sie zu (`deal_promised`, −2 beim Erfahren). Termin I am nächsten freien Abend vor der Anhörung außer Di/Fr (Sendeabende), Night-Market-Samstagen, Story-Nächten und Tag 39 (Bex' Geburtstagssendung), 19:00 im Studio; gibt es keinen mehr, sagt Victoria: „after the hearing, not before“ (O-324).
 - Brants Upload: Konto ging um 20:41 im dritten Stock der Rare Hall online (Wissen `brant_x_q_upload`).
 
 ## Ton
@@ -33,14 +33,14 @@ Knobeln ohne Pfeil; Bex laut, schnell, verletzt. Pippa und Trixie je ein Satz Hi
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (7, zusammen ~1134 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_phone` — 71-q-victoria.js:372 · ~102 Wörter
-- `q_victoria_bex_cut` — 71-q-victoria.js:649 · ~119 Wörter
-- `q_victoria_pippa` — 71-q-victoria.js:585 · ~76 Wörter
-- `q_victoria_trixie` — 71-q-victoria.js:594 · ~55 Wörter
-- `q_victoria_camille` — 71-q-victoria.js:616 · ~151 Wörter
-- `q_victoria_name` — 71-q-victoria.js:665 · ~450 Wörter
-- `q_victoria_ask_interview` — 71-q-victoria.js:384 · ~181 Wörter
+**Code-Szenen** (7, zusammen ~1266 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_victoria_phone` — 71-q-victoria.js:401 · ~102 Wörter
+- `q_victoria_bex_cut` — 71-q-victoria.js:688 · ~119 Wörter
+- `q_victoria_pippa` — 71-q-victoria.js:623 · ~76 Wörter
+- `q_victoria_trixie` — 71-q-victoria.js:632 · ~103 Wörter
+- `q_victoria_camille` — 71-q-victoria.js:655 · ~167 Wörter
+- `q_victoria_name` — 71-q-victoria.js:704 · ~489 Wörter
+- `q_victoria_ask_interview` — 71-q-victoria.js:413 · ~210 Wörter
 
 **Auslöser:**
 - aufgerufen von `q_victoria_menu` in `q_victoria_start` (Tag 10–84, „The Whole Truth – Die Vorladung“)
@@ -106,7 +106,7 @@ Knobeln ohne Pfeil; Bex laut, schnell, verletzt. Pippa und Trixie je ein Satz Hi
 - +q_victoria_deal_on (`q_victoria_ask_interview`)
 - Rowan erfährt bex_x_q_interview_asked („Her price for helping Ophelia was an uncut interview with Victoria on The Top Deck.“) (`q_victoria_ask_interview`)
 
-**Figuren (Anzahl Redezeilen):** bex (19), victoria (11), camille (3), pippa (2), trixie (1)
+**Figuren (Anzahl Redezeilen):** bex (19), victoria (12), camille (3), pippa (2), trixie (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_victoria_deal_on` → Logik in 71-q-victoria.js

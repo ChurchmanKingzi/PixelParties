@@ -21,6 +21,7 @@ Professor Helical erklärt, dass Gelöschtes nur vergessen ist, bis etwas darüb
 - Der graue Turm steht im Studio, rote Lampe 18:30–20:00 jeden Abend, solange Bex sendet (Sendung Di/Fr, sonst eine Stunde Chat).
 - Bex hört nur auf das Argument der Rechnung, nicht „for Ophelia“. Zettel über der Lampe: DO NOT RECORD. NOT EVEN ME. —B.
 - Fehlt der Turm (Zustand 3), heißt die Stelle „Where the archive machine stood“.
+- Abholen und Zurückbringen laufen auch nach Abschluss oder Verfall der Quest weiter (Turm fehlt nie für immer).
 
 ## Ton
 Helical entschuldigend und genau; Bex einmal leise.
@@ -32,8 +33,8 @@ Helical entschuldigend und genau; Bex einmal leise.
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~550 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_helical` — 71-q-victoria.js:635 · ~133 Wörter
-- `q_victoria_stop` — 71-q-victoria.js:705 · ~183 Wörter
+- `q_victoria_helical` — 71-q-victoria.js:674 · ~133 Wörter
+- `q_victoria_stop` — 71-q-victoria.js:744 · ~183 Wörter
 - `varchive_look` — 71-q-victoria-archive.js:69 · ~234 Wörter
 
 **Auslöser:**
@@ -79,5 +80,5 @@ Helical entschuldigend und genau; Bex einmal leise.
 **Figuren (Anzahl Redezeilen):** helical (4), bex (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `q_victoria_h_told` → Logik in 71-q-victoria.js
+- nirgends (noch)
 <!-- GEN:END -->
