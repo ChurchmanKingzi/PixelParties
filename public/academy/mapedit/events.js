@@ -61,7 +61,7 @@
       }
       g.globalAlpha = 1;
       g.lineWidth = (on ? 2 : 1) / z; g.strokeStyle = on ? '#ffffff' : (e.template ? '#9ba3ca' : '#fbc86a'); g.strokeRect(e.x * T + .5, e.y * T + .5, T - 1, T - 1);
-      const trigs = [...new Set(e.pages.map(pg => pg.trig || e.trigger || 'talk'))].map(k => ({ talk: 'A', touch: 'B', auto: 'S' }[k])).join('');
+      const trigs = [...new Set((e.pages.length ? e.pages : [{ trig: 'talk' }]).map(pg => pg.trig || e.trigger || 'talk'))].map(k => TRIG_LETTER[k]).join('');
       if (z >= 0.9 || on) {
         const tag = evTitle(e) + ' ·' + trigs; g.font = '10px "Pixelify Sans", monospace'; g.textAlign = 'center'; g.textBaseline = 'bottom';
         const wd = g.measureText(tag).width + 6, tx = e.x * T + 8, ty = e.y * T - tall - 1;
@@ -73,10 +73,14 @@
   // ───────── Bearbeiten ─────────
   const newEvent = (cx, cy, look, pages, extra) => Object.assign({ id: uid(), name: '', x: cx, y: cy, look, who: look.k === 'person' ? look.who : null, route: null, pages }, extra || {});
   const PRESETS = [
-    { k: 'person', t: 'Person', d: 'Eine Figur mit Dialog, Laufweg und Befehlen. Man spricht sie an.', icon: '♥' },
+    { k: 'npc', t: 'Figur aus dem Fundus', d: 'Eine Figur der Kampagne mit ALLEM, was sie sagen kann (Gesprächsstufen, Fragen, Duell, Geschenke) – einfach absetzen. Eigene Seiten darüber setzen Ausnahmen.', icon: '★' },
+    { k: 'person', t: 'Person', d: 'Eine Figur mit eigenem Dialog, Laufweg und Befehlen. Man spricht sie an.', icon: '♥' },
     { k: 'drop', t: 'Gegenstand am Boden', d: 'Ein Fundstück wie die täglichen Funde: aufheben gibt Münzen, Gegenstand, Karte … und es verschwindet.', icon: '●' },
     { k: 'tele', t: 'Teleporter / Tür', d: 'Unsichtbar. Wer das Feld betritt, wird auf eine andere Karte (oder ein anderes Feld) versetzt.', icon: '→' },
     { k: 'obj', t: 'Objekt mit Aktion', d: 'Ein sichtbares Objekt (Truhe, Schild, Hebel …), das man untersuchen kann.', icon: '■' },
+    { k: 'door', t: 'Verschlossene Tür', d: 'Teleporter, der nur mit Schlüssel (Gegenstand) funktioniert; sonst eine Meldung. Wählt danach den Gegenstand und das Ziel.', icon: '→' },
+    { k: 'shop', t: 'Händler / Laden', d: 'Eine Figur, bei der man Waren gegen SC kaufen kann (Gegenstände, Karten, Kleidung).', icon: '●' },
+    { k: 'chest', t: 'Truhe', d: 'Ein Objekt, das man einmal öffnet: gibt etwas und ist danach leer (zweite Seite).', icon: '■' },
     { k: 'trig', t: 'Unsichtbarer Auslöser', d: 'Nichts zu sehen: startet beim Berühren, Ansprechen oder beim Betreten der Karte.', icon: '◆' },
   ];
   ev.create = (cx, cy) => {
@@ -86,14 +90,27 @@
   function make(kind, cx, cy) {
     E.begin();
     const pg = (trig, cmds) => [{ cond: {}, trig, cmds: cmds || [] }];
+    if (kind === 'npc') { E.end(); ev.pickPersonFor(id => makeNpc(id, cx, cy)); return; }
     const e = kind === 'person' ? newEvent(cx, cy, { k: 'person', who: null }, pg('talk'))
       : kind === 'drop' ? newEvent(cx, cy, { k: 'drop', art: 'loot_coins' }, pg('talk', [{ t: 'coins', act: 'add', n: 10 }, { t: 'evctl', id: 'this', act: 'remove' }]), { name: 'Fundstück' })
       : kind === 'tele' ? newEvent(cx, cy, { k: 'none' }, pg('touch', [{ t: 'teleport', map: '', x: 0, y: 0 }]), { name: 'Teleporter' })
       : kind === 'obj' ? newEvent(cx, cy, { k: 'sprite', name: null }, pg('talk', [{ t: 'text', text: '' }]))
+      : kind === 'door' ? newEvent(cx, cy, { k: 'none' }, [{ cond: {}, trig: 'touch', cmds: [{ t: 'text', text: 'It is locked.' }] }, { cond: { all: [{ k: 'item', name: '', op: '>=', val: 1 }] }, trig: 'touch', cmds: [{ t: 'item', act: 'remove', name: '', n: 1 }, { t: 'sound', kind: 'sfx', name: 'ui_click' }, { t: 'teleport', map: '', x: 0, y: 0 }] }], { name: 'Verschlossene Tür' })
+      : kind === 'shop' ? newEvent(cx, cy, { k: 'person', who: null }, pg('talk', [{ t: 'say', text: 'Take a look.' }, { t: 'shop', title: 'For sale', items: [{ kind: 'item', name: '', price: 10 }] }]))
+      : kind === 'chest' ? (() => { const fid = 'chest_' + E.M.id + '_' + uid(); return newEvent(cx, cy, { k: 'sprite', name: null }, [{ cond: {}, trig: 'talk', cmds: [{ t: 'text', text: 'You open the chest.' }, { t: 'coins', act: 'add', n: 20 }, { t: 'flag', name: fid, val: true }] }, { cond: { flag: fid }, trig: 'talk', cmds: [{ t: 'text', text: 'The chest is empty.' }] }], { name: 'Truhe' }); })()
       : newEvent(cx, cy, { k: 'none' }, pg('touch'));
     E.M.events.push(e); E.sel = { objs: new Set(), ev: e.id, mark: null }; ev.page = 0; E.touch(); E.end(); E.ui.refreshInspector(); E.invalidate();
-    if (kind === 'person') ev.pickPerson(e); else if (kind === 'obj') ev.pickSprite(e);
+    if (kind === 'person' || kind === 'shop') ev.pickPerson(e); else if (kind === 'obj' || kind === 'chest') ev.pickSprite(e);
+    else if (kind === 'door') E.toast('Trage unten den Schlüssel-Gegenstand ein (Bedingung und Befehl) und wähle das Teleport-Ziel.', false, 6000);
     else if (kind === 'tele') E.toast('Wähle im Inspektor das Teleport-Ziel („Ziel wählen …“).', false, 5000);
+  }
+  /** Figur aus dem Fundus: erbt die Seiten von „npc_<id>“ (gemeinsame Events) und hat das Aussehen der Figur; eigene Seiten kommen dazu */
+  function makeNpc(who, cx, cy) {
+    E.begin();
+    const has = (E.commonEvents || []).some(c => c.id === 'npc_' + who);
+    const e = newEvent(cx, cy, { k: 'person', who }, has ? [] : [{ cond: {}, trig: 'talk', cmds: [{ t: 'npcTalk', who }] }], has ? { use: 'npc_' + who, name: '' } : {});
+    E.M.events.push(e); E.sel = { objs: new Set(), ev: e.id, mark: null }; ev.page = 0; E.touch(); E.end(); E.ui.refreshInspector(); E.invalidate();
+    E.toast(ev.personName(who) + ' steht jetzt hier mit allem, was die Kampagne für ' + ev.personName(who) + ' vorsieht.', false, 4000);
   }
   ev.remove = id => { E.edit(() => { E.M.events = E.M.events.filter(e => e.id !== id); }); E.sel.ev = null; E.routeMode = false; E.ui.refreshInspector(); E.invalidate(); };
   ev.routeClick = (m, back) => {
@@ -160,6 +177,20 @@
       root.append(rc);
     }
 
+    // Erbe aus dem Fundus
+    if (e.use) {
+      const base = (E.commonEvents || []).find(c => c.id === e.use), bn = base ? (base.pages || []).length : 0;
+      root.append(el('div', { class: 'card' }, el('h5', { style: 'margin:0' }, 'Aus dem Fundus: ' + e.use),
+        el('div', { class: 'muted' }, base ? 'Erbt ' + bn + ' Seite' + (bn === 1 ? '' : 'n') + ' des gemeinsamen Events (zuerst geprüft). Deine eigenen Seiten unten kommen danach – bei gleichem Auslöser gewinnt die letzte passende Seite, du kannst also Ausnahmen setzen (z. B. „auf dieser Karte, ab 20:00: sage X“).' : 'Das gemeinsame Event gibt es (noch) nicht – dann gilt nur, was hier steht.'),
+        el('div', { class: 'row' }, el('button', { class: 'btn small', onclick: async () => { const id = e.use; await E.open('_common'); const c = E.M.events.find(x => x.id === id); if (c) { E.sel = { objs: new Set(), ev: c.id, mark: null }; ev.page = 0; E.ui.refreshInspector(); E.invalidate(); } } }, 'Vorlage im Fundus öffnen …'),
+          el('button', { class: 'btn small danger', title: 'Löst die Verbindung zum Fundus: die geerbten Seiten werden als eigene Seiten kopiert', onclick: redo(() => { if (base) e.pages = E.clone(base.pages).concat(e.pages || []); delete e.use; }) }, 'Ablösen (Seiten kopieren)'))));
+      if (lk.k === 'person') root.append(el('label', { class: 'tog', title: 'Die Kampagne stellt diese Figur sonst zu ihren üblichen Zeiten an ihren üblichen Plätzen auf die Karte. Mit diesem Haken verschwindet dieses Original, solange das Event hier sichtbar ist.' }, el('input', { type: 'checkbox', checked: !!e.hideNatural, onchange: ev2 => { E.edit(() => { e.hideNatural = ev2.target.checked; }); } }), el('span', {}, 'Die Original-Figur der Kampagne ausblenden, solange dieses Event sichtbar ist')));
+    }
+    if (!e.pages.length) {
+      root.append(el('h5', { style: 'margin:0' }, 'Eigene Seiten'), el('div', { class: 'muted' }, 'Noch keine – es gilt allein, was vom Fundus geerbt wird.'),
+        el('button', { class: 'btn small primary', onclick: redo(() => { e.pages.push({ cond: {}, trig: 'talk', cmds: [] }); ev.page = 0; }) }, '+ Eigene Seite (Ausnahme)'));
+      return root;
+    }
     // Seiten
     const pg = Math.min(ev.page, e.pages.length - 1), pageObj = e.pages[pg];
     const trigOf = p => p.trig || e.trigger || 'talk';
@@ -176,7 +207,7 @@
       el('label', { class: 'tog' }, el('input', { type: 'checkbox', checked: !!pageObj.once, onchange: ev2 => { E.edit(() => { pageObj.once = ev2.target.checked; }); } }), el('span', {}, 'Nur einmal ausführen (danach gilt diese Seite nicht mehr)')),
       el('div', { class: 'muted' }, 'Leer = immer. Beispiel: Seite 1 ohne Bedingung, Seite 2 ab 20:00 (Abendtext).'),
       el('div', { class: 'row' }, el('button', { class: 'btn small primary', title: 'Startet das Spiel auf dieser Karte und führt diese Seite sofort aus (echte Duelle, Ton, Szenen)', onclick: () => E.playtest({ x: Math.max(0, Math.min(E.M.w - 1, e.x)), y: Math.max(0, Math.min(E.M.h - 1, e.y + 1)), run: { ev: e.id, page: pg } }) }, '▶ Diese Seite im Spiel testen'),
-        e.pages.length > 1 ? el('button', { class: 'btn small danger', onclick: redo(() => { e.pages.splice(pg, 1); ev.page = Math.max(0, pg - 1); }) }, 'Diese Seite löschen') : null)));
+        e.pages.length > 1 || e.use ? el('button', { class: 'btn small danger', onclick: redo(() => { e.pages.splice(pg, 1); ev.page = Math.max(0, pg - 1); }) }, 'Diese Seite löschen') : null)));
     root.append(el('h5', { style: 'margin:0' }, 'Ablauf von Seite ' + (pg + 1)), E.cmds.list(pageObj.cmds, { ev: e }, 0));
     return root;
   };

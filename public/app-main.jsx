@@ -2468,6 +2468,53 @@ function _bgmCtxHolen() {
   try { _bgmEigenerCtx = new AC(); } catch { return null; }
   return _bgmEigenerCtx;
 }
+// ═══ MUSIK-EFFEKTBUS (Academy, Karten-Ereignisse: Befehl „Musik“) ═══
+// Alle Hintergrundmusik läuft über einen Eingang (inN): inN → [Effekt] → vol (Lautstärke) → Ausgang. Der Effekt wird bei Bedarf umgebaut
+// (echo | reverb | mono | muffled | telephone | none); Lautstärke und Tempo (playbackRate aller laufenden Quellen) werden weich gefahren.
+const _ppMusicBus = { c: null, inN: null, vol: null, nodes: [], effect: 'none', rate: 1 };
+function _ppMusicBusIn(c) {
+  const b = _ppMusicBus;
+  if (b.c === c && b.inN) return b.inN;
+  b.c = c; b.inN = c.createGain(); b.vol = c.createGain(); b.vol.connect(c.destination); b.effect = 'none'; b.nodes = []; b.inN.connect(b.vol);
+  return b.inN;
+}
+function _ppImpulse(c, sec) {
+  const n = Math.floor(c.sampleRate * sec), buf = c.createBuffer(2, n, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.4); }
+  return buf;
+}
+function _ppMusicEffect(name) {
+  const b = _ppMusicBus, c = b.c; if (!c || !b.inN || b.effect === name) return;
+  try { b.inN.disconnect(); } catch {}
+  for (const n of b.nodes) { try { n.disconnect(); } catch {} }
+  b.nodes = []; b.effect = name;
+  const g = (v) => { const x = c.createGain(); x.gain.value = v; b.nodes.push(x); return x; };
+  if (name === 'echo') {
+    const d = c.createDelay(1.5); d.delayTime.value = 0.3; const fb = g(0.42), wet = g(0.55), dry = g(1); b.nodes.push(d);
+    b.inN.connect(dry); dry.connect(b.vol); b.inN.connect(d); d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(b.vol);
+  } else if (name === 'reverb') {
+    const cv = c.createConvolver(); cv.buffer = _ppImpulse(c, 2.4); b.nodes.push(cv); const dry = g(0.8), wet = g(0.65);
+    b.inN.connect(dry); dry.connect(b.vol); b.inN.connect(cv); cv.connect(wet); wet.connect(b.vol);
+  } else if (name === 'mono') {
+    const m = g(1); m.channelCount = 1; m.channelCountMode = 'explicit'; b.inN.connect(m); m.connect(b.vol);
+  } else if (name === 'muffled') {
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 650; b.nodes.push(f); b.inN.connect(f); f.connect(b.vol);
+  } else if (name === 'telephone') {
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 450; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; b.nodes.push(hp, lp);
+    const up = g(1.4); b.inN.connect(hp); hp.connect(lp); lp.connect(up); up.connect(b.vol);
+  } else b.inN.connect(b.vol);
+}
+window._ppMusicBusIn = _ppMusicBusIn;
+window._ppMusicFxApply = (o) => {
+  o = o || {}; const c = _bgmCtxHolen(); if (!c) return;
+  const b = _ppMusicBus; if (!b.inN) _ppMusicBusIn(c);
+  const t = c.currentTime, ms = Math.max(0, Number(o.ms) || 0) / 1000;
+  const ramp = (p, v) => { try { p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(v, t + Math.max(0.02, ms)); } catch {} };
+  if (o.reset) { o.volume = 1; o.rate = 1; o.effect = 'none'; }
+  if (o.volume != null) ramp(b.vol.gain, Math.max(0, Math.min(1, Number(o.volume))));
+  if (o.rate != null) { b.rate = Math.max(0.25, Math.min(3, Number(o.rate) || 1)); for (const g of GaplessBgm._alle) if (g._node) ramp(g._node.playbackRate, b.rate); }
+  if (o.effect != null) _ppMusicEffect(String(o.effect));
+};
 class GaplessBgm {
   constructor(url) {
     this._url = url || '';
@@ -2596,11 +2643,12 @@ class GaplessBgm {
     // currentTime-Setter neu positioniert, dann kam er ueber _stopNode.
     if (this._node && this._nodeBuf === buf) return;
     this._stopNode();
-    if (!this._gain) { this._gain = c.createGain(); this._gain.connect(c.destination); }
+    if (!this._gain) { this._gain = c.createGain(); this._gain.connect(_ppMusicBusIn(c)); }
     this._gain.gain.value = this._vol;
     const s = c.createBufferSource();
     s.buffer = buf;
     s.loop = !!this.loop;
+    s.playbackRate.value = _ppMusicBus.rate || 1;
     s.connect(this._gain);
     const off = buf.duration > 0 ? (this._offset % buf.duration) : 0;
     try { s.start(0, off); } catch { return; }

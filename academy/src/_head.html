@@ -479,7 +479,7 @@ function cmpMakeRunner(io) {
     // mapTo: [kartenId, kachelX, kachelY] – wo Rowan nach dem Gespräch auf der Karte steht (z. B. im Dome statt davor)
     if (step.mapTo && io.mapTo) await io.mapTo(step.mapTo);
     // tpNow: Teleport des Spielers mitten im Ablauf – beendet Szene und Gespräch sofort (wie SIG_STOP), die Karte wechselt danach
-    if (step.tpNow) { if (io.mapTo) await io.mapTo(step.tpNow); return SIG_STOP; }
+    if (step.tpNow) { if (step.fx && typeof window !== 'undefined') window.ppFxKind = step.fx; if (io.mapTo) await io.mapTo(step.tpNow); return SIG_STOP; }
     if (step.gameOver) { await io.gameOver(step.gameOver); return SIG_STOP; }
     if (step.jump) return { jump: step.jump };
     if (step.end) return SIG_END;
@@ -555,6 +555,7 @@ function cmpDepartures(text, speaker, names) {
 <script src="map-geo.js"></script>
 <script src="map-panel.js"></script>
 <script src="map-states.js"></script>
+<script src="ppfx.js"></script>
 <script src="map-events.js"></script>
 <script src="keep-cells.js"></script>
 <script src="loot-tables.js"></script>

@@ -34,7 +34,7 @@
 
   // ───────── Kartenliste ─────────
   ui.openMapList = () => {
-    const list = E.mapList(), q = el('input', { class: 'search', placeholder: 'Karte suchen … (Name oder ID)', style: 'margin:0' });
+    const list = E.mapList(true), q = el('input', { class: 'search', placeholder: 'Karte suchen … (Name oder ID)', style: 'margin:0' });
     const box = el('div', { class: 'maplist', style: 'overflow:auto;flex:1;min-height:200px' });
     let only = 'all';
     const names = new Map(list.map(m => [m.id, m.name]));
@@ -46,7 +46,7 @@
       // Außenkarten mit ihren Innenräumen darunter
       const parents = rows.filter(m => !m.inside).sort((a, b) => a.name.localeCompare(b.name)), kids = {};
       for (const m of rows) if (m.inside) (kids[m.out || '?'] = kids[m.out || '?'] || []).push(m);
-      const row = (m, sub) => el('div', { class: 'li' + (E.M && E.M.id === m.id ? ' on' : ''), style: sub ? 'padding-left:24px' : '', onclick: () => { ui.closeModal(); E.open(m.id); } }, el('span', {}, m.name), el('small', {}, m.id + (m.mine ? ' · ★ eigene Karte' : m.edited ? ' · ✎ bearbeitet' : '')));
+      const row = (m, sub) => el('div', { class: 'li' + (E.M && E.M.id === m.id ? ' on' : ''), style: sub ? 'padding-left:24px' : '', onclick: () => { ui.closeModal(); E.open(m.id); } }, el('span', {}, m.name), el('small', {}, m.id + (m.virtual ? ' · Vorlagen für alle Karten' : m.mine ? ' · ★ eigene Karte' : m.edited ? ' · ✎ bearbeitet' : '')));
       for (const p of parents) { box.append(row(p)); (kids[p.id] || []).sort((a, b) => a.id.localeCompare(b.id)).forEach(k => box.append(row(k, true))); delete kids[p.id]; }
       for (const k in kids) { if (!parents.length || s) { box.append(el('div', { class: 'grp' }, (names.get(k) || k) + ' – Innenräume')); kids[k].forEach(m => box.append(row(m, true))); } }
       if (!box.children.length) box.append(el('div', { class: 'muted', style: 'padding:12px' }, 'Keine Karte gefunden.'));
@@ -245,11 +245,18 @@
   const redoMap = fn => () => { E.edit(fn); ui.refreshInspector(); };
   function mapPanel() {
     const M = E.M, box = el('div', { style: 'display:flex;flex-direction:column;gap:10px' });
+    if (M.virtual) {
+      box.append(el('h4', {}, 'Gemeinsame Events (Fundus)'),
+        el('div', { class: 'card' }, el('div', { class: 'muted' }, 'Das sind keine Orte auf einer Karte, sondern Vorlagen und Unterprogramme für alle Karten. Auf dieser Fläche legst du Events an (Werkzeug N); ihre Lage ist egal. ' +
+          '„Figur aus dem Fundus“ auf einer Karte erbt die Seiten eines Events „npc_<Figur>“ von hier; „Event aufrufen“ führt eine Seite mit dem Auslöser „Aufgerufen“ aus. Änderungen hier wirken überall, wo das Event benutzt wird.')),
+        E.events.listPanel());
+      return box;
+    }
     box.append(el('h4', {}, 'Karte'));
     box.append(el('div', { class: 'card' }, row('Name', textIn(M.name, v => { M.name = v; $('#mapName').textContent = v || M.id; }, M.id)),
       row('Größe', el('b', {}, M.w + ' × ' + M.h), el('button', { class: 'btn small', onclick: openResize }, 'Größe ändern …')),
       el('div', { class: 'muted' }, M.w * T + '×' + M.h * T + ' px · ' + (E.outdoor ? 'Außenkarte (5 Tageszeiten)' : 'Innenraum') + ' · ID ' + M.id)));
-    if (!E.origIds.has(M.id)) box.append(el('div', { class: 'card' }, el('h5', { style: 'margin:0' }, 'Eigene Karte'),
+    if (!E.origIds.has(M.id) && !M.virtual) box.append(el('div', { class: 'card' }, el('h5', { style: 'margin:0' }, 'Eigene Karte'),
       el('div', { class: 'row' }, el('button', { class: 'btn small', onclick: E.renameMapId }, 'Kennung ändern …'), el('button', { class: 'btn small danger', onclick: E.deleteMap }, 'Karte löschen …')),
       el('div', { class: 'muted' }, 'Diese Karte hast du angelegt. Umbenennen zieht alle Verweise nach; Löschen entfernt Karte und Tileset vom Server.')));
     const ex = M.exits || {};

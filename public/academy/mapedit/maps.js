@@ -258,5 +258,25 @@
       cell, el('div', { class: 'row' }, el('label', {}, 'Spielstand'), base)),
       [el('span', { class: 'grow' }), el('button', { class: 'btn', onclick: ui.closeModal }, 'Abbrechen'), el('button', { class: 'btn primary', onclick: go }, '▶ Testen')]), { esc: ui.closeModal, enter: go });
   };
+  // ───────── Fundus: gemeinsame Ereignisse (als Pseudo-Karte „_common“) ─────────
+  // Vorlagen und Aufrufziele für alle Karten (Befehl „Event aufrufen“, Erben per „use“). Sie leben nicht auf einer Karte; der Editor zeigt sie
+  // auf einer kleinen leeren Fläche, damit alle Werkzeuge (Events, Inspektor, Befehle, Verlauf) wie gewohnt gehen. Gespeichert wird in
+  // maps/_bundle.json › common (PUT /api/mapedit/common).
+  E.makeCommon = () => {
+    const rec = enc(indoorRecord(16, 10, 'wood', 'f_wood0', 7));
+    Object.assign(rec, { name: 'Gemeinsame Events (Fundus)', objs: [], places: [], exits: {}, doors: [], inside: true, virtual: true, events: JSON.parse(JSON.stringify(E.commonEvents || [])) });
+    delete rec.spawn; E.D.maps._common = rec;
+  };
+  E.saveCommon = async () => {
+    const btn = document.querySelector('#bSave'); btn.disabled = true;
+    try {
+      if (!E.canSave) throw Object.assign(new Error('Dieser Server speichert nicht (nur lokal oder mit PP_MAPEDIT=1).'), { nosave: true });
+      const events = JSON.parse(JSON.stringify(E.M.events || [])); for (const e of events) delete e.__map;
+      const r = await fetch('/api/mapedit/common', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ events }) });
+      if (!r.ok) throw new Error('Server: ' + r.status + ' ' + ((await r.text()).slice(0, 200)));
+      E.commonEvents = events; E.D.maps._common.events = JSON.parse(JSON.stringify(events));
+      E.dirty = false; E.forceSave = false; E.dirtyChanged(); E.toast('Gespeichert: Gemeinsame Events (' + events.length + ')');
+    } catch (e) { console.error(e); btn.disabled = false; ui.saveFailed(e); }
+  };
   E.isNewMap = id => !!(E.newMaps && E.newMaps.has(id) && !E.bundle[id]);
 })();

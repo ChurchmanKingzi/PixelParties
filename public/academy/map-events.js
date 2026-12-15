@@ -8,6 +8,8 @@
   'use strict';
   const EV = window.ppMapEvents = { byNpc: new Map(), list: [], base: [] };
   const T = 16;
+  const COMMON = '_common';
+  EV.fxTemp = new Set();   // gemeinsame Ereignisse (bundle.common): keine Karte, nur Vorlagen/Aufrufziele; Ereignisse einer Karte erben per ev.use
   const HM = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; };
   const npcId = (map, id) => 'mev:' + map + ':' + id;
   const stKey = (map, id) => map + ':' + id;
@@ -39,6 +41,14 @@
       case 'duel': return (s.duels && s.duels[c.name]) === (c.res || 'won');
       case 'cloth': { let on = false; try { on = PPClothes.outfit().indexOf(c.name) >= 0; } catch (e) {} return c.not ? !on : on; }
       case 'event': { const x = ST(s)[c.name]; const g = !!(x && goneNow(x, s)); return c.res === 'gone' ? g : !g; }
+      // aktuelle Karte (wo der Spieler steht): Kennung oder Teil des Namens; Ort der Geschichte; Wochentag (Tag 1 = Montag); Gesprächsstufe; gespielte Szene; wo eine Figur laut Geschichte steht
+      case 'map': { const on = !!(CMAP && CMAP.A && CMAP.A.id === c.id); return c.not ? !on : on; }
+      case 'mapname': { const nm = String((CMAP && CMAP.A && CMAP.A.name) || '').toLowerCase(), on = !!c.text && nm.indexOf(String(c.text).toLowerCase()) >= 0; return c.not ? !on : on; }
+      case 'loc': { const on = s.location === c.id; return c.not ? !on : on; }
+      case 'weekday': { const d = ((s.day || 1) - 1) % 7; return (c.days || []).indexOf(d) >= 0; }
+      case 'epoch': { let e = ''; try { e = STORY.epoch ? STORY.epoch(s) : ''; } catch (er) {} const on = (c.is || []).indexOf(e) >= 0; return c.not ? !on : on; }
+      case 'scene': { const on = !!(s.scenesDone && s.scenesDone[c.id]); return c.not ? !on : on; }
+      case 'npcAt': { let p = null; try { p = STORY.talkHelp && STORY.talkHelp.place ? STORY.talkHelp.place(c.who, s) : null; } catch (er) {} const on = !!c.loc && p === c.loc; return c.not ? !on : on; }
     }
     return true;
   };
@@ -82,7 +92,7 @@
   };
 
   // ───────── Befehle → Szenenschritte ─────────
-  const DIALOG = new Set(['say', 'text', 'think', 'choice', 'duel', 'portrait', 'sidechar', 'screen', 'camera', 'playerMove', 'playerFace', 'evMove', 'scene', 'shop']);
+  const DIALOG = new Set(['say', 'text', 'think', 'choice', 'duel', 'portrait', 'sidechar', 'screen', 'camera', 'playerMove', 'playerFace', 'evMove', 'scene', 'shop', 'npcTalk']);
   let uniq = 0;
   const lab = (p) => 'mev_' + p + (++uniq);
   const fxs = (fn) => ({ fx: async () => { try { await fn(); } catch (e) { console.warn('[Karten-Ereignis]', e); } } });
@@ -122,8 +132,10 @@
           try { refresh(); } catch (e) {} })); break;
         case 'duel': { const id = 'mev_duel_' + ctx.map + '_' + ev.id + '_' + (++ctx.n); if (c.opp) out.push({ duel: id, opponent: c.opp, mustWin: !!c.mustWin, onWin: steps(c.win, ctx), onLose: steps(c.lose, ctx) }); break; }
         // Teleport des Spielers: bricht das laufende Gespräch sofort ab (SIG_STOP) und hat Vorrang vor allem, was noch folgte
-        case 'teleport': case 'goto': if (c.map) out.push({ tpNow: [c.map, c.x | 0, c.y | 0], fade: c.fade || undefined }); break;     // goto: älteres Format
+        case 'teleport': case 'goto': if (c.map) out.push({ tpNow: [c.map, c.x | 0, c.y | 0], fx: c.fx || undefined }); break;     // goto: älteres Format
         case 'call': out.push({ sceneFn: () => EV.callScene(c, ctx) }); break;
+        // die Figur sagt das, was die Kampagne gerade für sie vorsieht (Gesprächsstufe, Ort, Tageszeit, Fragen, Duell, Geschenke …)
+        case 'npcTalk': { const who = c.who || ev.who || (ev.look && ev.look.k === 'person' && ev.look.who); if (who) out.push({ sceneFn: () => (window.ppNpcScene ? window.ppNpcScene(who) : null) }); break; }
         case 'screen': out.push(fxs(() => H.screen(c))); break;
         case 'camera': out.push(fxs(() => H.camera(c, ctx))); break;
         case 'lock': out.push(fxs(async () => { if (!CMAP || !CMAP.lock) return; const on = c.on !== false; CMAP.lock(on); EV.keepLock = on && !!c.keep; if (!on) EV.keepLock = false; })); break;
@@ -137,9 +149,38 @@
         case 'spawn': out.push(fxs(async () => H.spawn(c, ctx))); if (c.what === 'event') out.push({ sceneFn: () => EV.lastClone ? EV.triggerSceneRec(EV.lastClone, 'spawn') : null }); break;
         case 'playerMove': out.push(fxs(() => H.playerMove(c, ctx))); break;
         case 'playerFace': out.push(fxs(async () => { if (CUT.on) CUT.face('rowan', c.dir || 'S'); })); break;
-        case 'sound': if (c.name) out.push(c.kind === 'music' ? { music: c.name } : { sfx: c.name }); break;
+        case 'sound': if (c.name) { if (c.kind === 'music') out.push({ music: c.name }); else if ((c.vol != null && c.vol !== '' && Number(c.vol) !== 100) || (c.rate != null && c.rate !== '' && Number(c.rate) !== 1)) out.push(fxs(async () => window.ppSfxEx(c.name, (c.vol == null || c.vol === '' ? 100 : Number(c.vol)) / 100 * 0.45, Number(c.rate) || 1))); else out.push({ sfx: c.name }); } break;
         case 'wait': out.push({ wait: Math.max(50, Math.min(20000, Number(c.ms) || 500)) }); break;
-        case 'fade': out.push({ fx: c.dir === 'in' ? 'fadein' : 'fadeout', ms: Number(c.ms) || 400 }); break;
+        case 'fade':
+          if (c.kind && c.kind !== 'fade' && window.ppFx) out.push(fxs(() => c.dir === 'in' ? window.ppFx.uncover(c.kind, Number(c.ms) || 600) : window.ppFx.cover(c.kind, Number(c.ms) || 600)));
+          else out.push({ fx: c.dir === 'in' ? 'fadein' : 'fadeout', ms: Number(c.ms) || 400 });
+          break;
+        // Bildschirmeffekte (ppfx.js): Tönung, Vignette, Scanlines, Balken (dauerhaft bis „aus“ bzw. bis zum Ende des Ablaufs), Wackeln, Blitz
+        case 'screenFx': out.push(fxs(async () => {
+          const F = window.ppFx, k = c.fx; if (!F) return;
+          if (k === 'shake') { const p = F.shake(Number(c.ms) || 500, Number(c.strength) || 4); if (c.wait !== false) await p; }
+          else if (k === 'flash') await F.flash(c.color || '#f1e5fa', Number(c.ms) || 400);
+          else if (k === 'clear') { F.reset(); EV.fxTemp.clear(); }
+          else { const on = c.on !== false; F.set(k, on, { preset: c.preset }); if (on && !c.keep) EV.fxTemp.add(k); else EV.fxTemp.delete(k); }
+        })); break;
+        case 'weather': out.push(fxs(async () => {
+          const Wx = typeof STORY !== 'undefined' && STORY.weather; if (!Wx) return;
+          if (c.kind === 'release') mutate(s => { try { Wx.unforce(s); } catch (e) {} });
+          else { const m = Math.max(10, Math.min(1440, Number(c.min) || 120)); mutate(s => { try { Wx.force(s, c.kind || 'rain', s.minutes, s.minutes + m); } catch (e) {} }); }
+        })); break;
+        // Musik: spielen / Ortsmusik zurück / stumm / Lautstärke / Tempo / Effekt (echo, reverb, mono, muffled, telephone, none); ohne „bleibt bestehen“ endet es mit dem Ablauf
+        case 'music': {
+          const ms = Math.max(0, Number(c.ms) || 0), keep = !!c.keep, tmp = () => { if (!keep) EV.musicTemp = true; };
+          if (c.act === 'play' && c.track) out.push({ music: c.track });
+          else if (c.act === 'location') out.push({ music: '@location' });
+          else if (c.act === 'stop') out.push(fxs(async () => { tmp(); window.ppMusicFx({ volume: 0, ms: ms || 800 }); }));
+          else if (c.act === 'volume') out.push(fxs(async () => { tmp(); window.ppMusicFx({ volume: Math.max(0, Math.min(1, (Number(c.vol == null ? 100 : c.vol)) / 100)), ms: ms || 500 }); }));
+          else if (c.act === 'speed') out.push(fxs(async () => { tmp(); window.ppMusicFx({ rate: Math.max(0.25, Math.min(3, Number(c.rate) || 1)), ms: ms || 500 }); }));
+          else if (c.act === 'effect') out.push(fxs(async () => { tmp(); window.ppMusicFx({ effect: c.effect || 'none', ms: ms || 400 }); }));
+          else if (c.act === 'reset') out.push(fxs(async () => { window.ppMusicFx({ reset: true, ms: ms || 400 }); EV.musicTemp = false; }));
+          break;
+        }
+        case 'shop': out.push(fxs(() => H.shop(c, ctx))); break;
         case 'menu': out.push(fxs(() => H.menu(c))); break;
         case 'scene': if (c.id) out.push({ scene: c.id }); break;
         case 'end': out.push({ end: true }); break;
@@ -190,9 +231,23 @@
   /** nimmt die Ereignisse aller Karten der Weltdaten auf und legt ihre Szenen an */
   EV.install = (world) => {
     EV.byNpc.clear(); EV.list = []; EV.base = [];
-    for (const [map, m] of Object.entries((world && world.maps) || {})) {
-      for (const ev of m.events || []) {
-        if (!ev || !Array.isArray(ev.pages)) continue;
+    const all = Object.entries((world && world.maps) || {}).map(([map, m]) => [map, m.events || []]);
+    const common = (world && world.common && world.common.events) || [];
+    const cm = new Map(common.filter(e => e && e.id).map(e => [e.id, e]));
+    all.push([COMMON, common]);
+    for (const [map, evs] of all) {
+      for (const ev of evs) {
+        if (!ev) continue;
+        // Erbe: ev.use = Kennung eines gemeinsamen Ereignisses. Wirksam sind dessen Seiten, danach die eigenen (die späteren gewinnen,
+        // eigene Seiten überschreiben also die Vorlage); das Aussehen kommt von der Vorlage, wenn das Ereignis keines hat.
+        if (ev.use && map !== COMMON) {
+          const b = cm.get(ev.use);
+          if (!ev.__own) ev.__own = ev.pages || [];
+          ev.pages = ((b && b.pages) || []).concat(ev.__own); ev.__off = ((b && b.pages) || []).length;
+          if (b && (!ev.look || !ev.look.k || ev.look.k === 'none') && b.look) ev.look = JSON.parse(JSON.stringify(b.look));
+          if (b && !ev.name && b.name) ev.name = b.name;
+        }
+        if (!Array.isArray(ev.pages)) continue;
         ev.__map = map;
         const rec = { map, ev, id: npcId(map, ev.id) };
         EV.base.push(rec); EV.byNpc.set(rec.id, rec); EV.list.push(rec); register(rec);
@@ -218,7 +273,7 @@
     EV.clones(s);
     const out = [];
     for (const r of EV.list) {
-      const ev = r.ev, lk = EV.look(ev, s); if (lk.k !== 'person' || !lk.who) continue;
+      const ev = r.ev, lk = EV.look(ev, s); if (lk.k !== 'person' || !lk.who || r.map === COMMON) continue;
       if (!EV.visible(r, s)) continue;
       try { if (cutHide.has(lk.who) || cutHideFix.has(lk.who)) continue; } catch (e) {}
       const x = EV.st(s, r.map, ev.id), pos = EV.pos(ev, s), rt = x.route === false ? null : ev.route;
@@ -229,6 +284,8 @@
     return out;
   };
 
+  /** blendet ein sichtbares Ereignis dieser Karte mit hideNatural die Original-Figur der Kampagne aus? */
+  EV.hides = (who, map, s) => EV.list.some(r => r.map === map && r.ev.hideNatural && EV.look(r.ev, s).who === who && EV.visible(r, s));
   // ───────── Gespräch, Stellen, Auslöser ─────────
   /** { sprite, scene, id, silent } für den Auslöser kind (talk/touch/auto) oder null (keine passende Seite) */
   EV.run = (id, s, kind) => {
@@ -245,11 +302,14 @@
     try {
       if (t.silent) await playSilent(t.scene);
       else await talkTo({ id: t.id, sprite: t.sprite, free: true, scene: t.scene });
-    } finally { if (CMAP && CMAP.locked && !EV.keepLock) CMAP.lock(false); }   // eine Sperre gilt nur für den Ablauf (außer „bleibt bestehen“)
+    } finally {
+      if (CMAP && CMAP.locked && !EV.keepLock) CMAP.lock(false);   // eine Sperre gilt nur für den Ablauf (außer „bleibt bestehen“)
+      try { if (window.ppFx) { window.ppFx.clear(); for (const k of EV.fxTemp) window.ppFx.set(k, false); EV.fxTemp.clear(); } if (EV.musicTemp) { EV.musicTemp = false; window.ppMusicFx({ reset: true, ms: 600 }); } } catch (e) {}   // vorübergehende Effekte enden mit dem Ablauf
+    }
   };
   /** Eine Seite eines Ereignisses von Hand starten (Karten-Editor: „Diesen Ablauf testen“) */
   EV.fireScene = (map, evId, page) => {
-    EV.clones(S); const r = findRec(map, evId); if (!r || !r.ev.pages[page]) return null;
+    EV.clones(S); const r = findRec(map, evId); page = (page | 0) + (r && r.ev.__off | 0); if (!r || !r.ev.pages[page]) return null;
     const lk = EV.look(r.ev, S);
     return EV.fire({ sprite: lk.k === 'person' ? lk.who : null, scene: sceneId(map, r.ev, page), id: r.id, page, silent: silentOk(r.ev.pages[page].cmds, map, r.ev) });
   };
@@ -258,7 +318,7 @@
     EV.clones(s);
     const out = [];
     for (const r of EV.list) {
-      const ev = r.ev, lk = EV.look(ev, s); if (lk.k === 'person' || !EV.visible(r, s)) continue;
+      const ev = r.ev, lk = EV.look(ev, s); if (lk.k === 'person' || r.map === COMMON || !EV.visible(r, s)) continue;
       const t = EV.talk(r.id, s); if (!t) continue;
       const pos = EV.pos(ev, s);
       out.push({ id: r.id, label: ev.name || (lk.k === 'drop' ? 'Something on the ground' : 'Look closer'), map: r.map, tx: pos[0], ty: pos[1], hidden: lk.k === 'drop', act: () => act(t) });
@@ -480,6 +540,29 @@
       if (c.instant) { CUT.place([{ id: 'rowan', at: to, face: c.face || undefined }]); return; }
       const p = CMAP.cutWalk([{ id: 'rowan', to, face: c.face || undefined }], { speed: c.fast ? 2 : 1 });
       if (c.wait !== false) await p;
+    },
+    /** Laden: Auswahl aus Waren (Gegenstand, Karte, Kleidung) mit Preis in SC; Lagerbestand je Ware merkt sich der Spielstand (S.mev.shop) */
+    async shop(c, ctx) {
+      const items = (c.items || []).filter(i => i && i.name), key = (i) => ctx.map + ':' + ctx.ev.id + ':' + (i.kind || 'item') + ':' + i.name, bought = (i) => ((S.mev && S.mev.shop && S.mev.shop[key(i)]) || 0);
+      const left = (i) => (Number(i.stock) > 0 ? Number(i.stock) - bought(i) : Infinity);
+      for (let guard = 0; guard < 60; guard++) {
+        const avail = items.filter(i => left(i) > 0), price = (i) => Math.max(0, Math.round(Number(i.price) || 0));
+        if (!avail.length) { await io.say({ text: c.soldOut || 'There is nothing left to buy.' }); return; }
+        const label = (i) => i.kind === 'cloth' ? ((window.PPClothes && PPClothes.CAT && PPClothes.CAT[i.name] && PPClothes.CAT[i.name].name) || i.name) : i.name;
+        const opts = avail.map(i => ({ text: label(i) + ' – ' + price(i) + ' SC', hint: (Number(i.stock) > 0 ? left(i) + ' left' : '') + (S.coins < price(i) ? (Number(i.stock) > 0 ? ' · ' : '') + 'not enough SC' : '') }));
+        opts.push({ text: c.leave || 'Never mind.' });
+        const pick = await io.choose({ prompt: (c.title || 'For sale') + ' (you have ' + S.coins + ' SC)', options: opts });
+        if (pick >= avail.length || pick < 0) return;
+        const it = avail[pick];
+        if (S.coins < price(it)) { await io.say({ text: c.poor || "That's more than you have." }); continue; }
+        mutate(s => {
+          s.coins -= price(it); s.mev = s.mev || {}; s.mev.shop = s.mev.shop || {}; s.mev.shop[key(it)] = bought(it) + 1;
+          if (it.kind === 'card') { s.collection = s.collection || {}; s.collection[it.name] = (s.collection[it.name] || 0) + 1; }
+          else if (it.kind !== 'cloth') { s.items = s.items || {}; s.items[it.name] = (s.items[it.name] || 0) + 1; }
+        });
+        if (it.kind === 'cloth' && window.PPClothes) { try { PPClothes.give(it.name); } catch (e) {} }
+        try { sfx('shop_purchase', .5); } catch (e) {}
+      }
     },
     async menu(c) {
       const btn = { people: 'bPeople', cards: 'bDeck', map: 'bMap', log: 'bLog', flags: 'bDebug' }[c.name];

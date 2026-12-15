@@ -31,6 +31,9 @@
     if (n === 'cards') return g.cards || [];
     if (n === 'clothes') return Object.keys(g.clothes || {}).sort();
     if (n === 'sprites') return E.D.names.slice().sort();
+    if (n === 'flags') return g.flags || [];
+    if (n === 'music') return g.music || [];
+    if (n === 'sounds') return g.sounds || [];
     return [];
   }
   const peopleOpts = (none) => [['', none || '–']].concat([['rowan', 'Rowan (Spieler)']], (gd().people || []).filter(p => p[0] !== 'rowan').slice().sort((a, b) => a[1].localeCompare(b[1])).map(p => [p[0], p[1] + ' (' + p[0] + ')']));
@@ -38,6 +41,17 @@
   const events = () => (E.M ? E.M.events : []);
   const evName = e => e.name || (e.look && e.look.k === 'person' && E.events.personName(e.look.who)) || (e.who && E.events.personName(e.who)) || e.id;
   const eventSel = (o, k, withThis, ctx) => sel(o, k, (withThis ? [['this', 'Dieses Event']] : []).concat(events().filter(e => !ctx || !ctx.ev || e.id !== ctx.ev.id || !withThis).map(e => [e.id, evName(e) + ' (' + e.id + ', ' + e.x + '/' + e.y + ')'])), withThis ? 'this' : (events()[0] || {}).id);
+  /** Aufrufziel: Event dieser Karte oder gemeinsames Event (Fundus) → setzt c.id und c.map ('_common') */
+  const callSel = (c, ctx) => {
+    const here = events().filter(e => !(ctx && ctx.ev && e.id === ctx.ev.id)).map(e => ['m:' + e.id, evName(e) + ' (' + e.id + ')']);
+    const com = (E.commonEvents || []).filter(e => e.id).map(e => ['c:' + e.id, e.name || e.id]);
+    const s = el('select', {}, el('option', { value: '' }, '– wählen –'), ctx && ctx.ev ? el('option', { value: 'm:this' }, 'Dieses Event') : null,
+      el('optgroup', { label: 'Events dieser Karte' }, here.map(([v, l]) => el('option', { value: v }, l))), el('optgroup', { label: 'Gemeinsame Events (Fundus)' }, com.map(([v, l]) => el('option', { value: v }, l))));
+    s.value = c.map === '_common' ? 'c:' + c.id : c.id ? 'm:' + c.id : '';
+    if (s.value !== (c.map === '_common' ? 'c:' + c.id : c.id ? 'm:' + c.id : '')) s.value = '';
+    s.addEventListener('change', () => { E.edit(() => { const v = s.value; if (v.startsWith('c:')) { c.map = '_common'; c.id = v.slice(2); } else { delete c.map; c.id = v.slice(2); } }); ui.refreshInspector(); });
+    return s;
+  };
   const mapName = id => (E.D.maps[id] && E.D.maps[id].name) || id;
   /** Feld auf dieser Karte (x, y) mit Knopf „Auf Karte wählen“ */
   function cellRow(o, label, kx, ky) {
@@ -82,16 +96,23 @@
   }
 
   // ───────── Bedingungen ─────────
-  const CONDS = [['flag', 'Merker'], ['var', 'Variable'], ['item', 'Gegenstand (Anzahl)'], ['card', 'Karte (Anzahl)'], ['coins', 'Smug Coins'], ['day', 'Spieltag'], ['time', 'Uhrzeit'], ['aff', 'Zuneigung'], ['duel', 'Duell'], ['cloth', 'Kleidung getragen'], ['event', 'Event entfernt']];
-  const condMake = k => ({ flag: { k, name: '', not: false }, var: { k, name: '', op: '=', val: 0 }, item: { k, name: '', op: '>=', val: 1 }, card: { k, name: '', op: '>=', val: 1 }, coins: { k, op: '>=', val: 10 }, day: { k, op: '>=', val: 2 }, time: { k, from: '', to: '' }, aff: { k, who: '', op: '>=', val: 30 }, duel: { k, name: '', res: 'won' }, cloth: { k, name: '', not: false }, event: { k, name: '', res: 'gone' } }[k]);
+  const CONDS = [['flag', 'Merker'], ['var', 'Variable'], ['item', 'Gegenstand (Anzahl)'], ['card', 'Karte (Anzahl)'], ['coins', 'Smug Coins'], ['day', 'Spieltag'], ['time', 'Uhrzeit'], ['aff', 'Zuneigung'], ['duel', 'Duell'], ['cloth', 'Kleidung getragen'], ['event', 'Event entfernt'], ['map', 'Aktuelle Karte (ID)'], ['mapname', 'Aktuelle Karte (Name enthält)'], ['loc', 'Ort der Geschichte'], ['weekday', 'Wochentag'], ['epoch', 'Gesprächsstufe der Kampagne'], ['scene', 'Szene gespielt'], ['npcAt', 'Figur steht (laut Kampagne) bei …']];
+  const condMake = k => ({ flag: { k, name: '', not: false }, var: { k, name: '', op: '=', val: 0 }, item: { k, name: '', op: '>=', val: 1 }, card: { k, name: '', op: '>=', val: 1 }, coins: { k, op: '>=', val: 10 }, day: { k, op: '>=', val: 2 }, time: { k, from: '', to: '' }, aff: { k, who: '', op: '>=', val: 30 }, duel: { k, name: '', res: 'won' }, cloth: { k, name: '', not: false }, event: { k, name: '', res: 'gone' }, map: { k, id: '', not: false }, mapname: { k, text: '', not: false }, loc: { k, id: '', not: false }, weekday: { k, days: [0, 1, 2, 3, 4] }, epoch: { k, is: [], not: false }, scene: { k, id: '', not: false }, npcAt: { k, who: '', loc: '', not: false } }[k]);
   function condRow(list, i) {
     const c = list[i], kind = sel(c, 'k', CONDS, 'flag'); kind.onchange = null;
     kind.addEventListener('change', () => { E.edit(() => { list[i] = condMake(kind.value); }); ui.refreshInspector(); });
     const op = () => sel(c, 'op', OPS, '>=');
-    const body = { flag: () => [txt(c, 'name', 'z. B. met_lena'), bool(c, 'not', [[false, 'ist gesetzt'], [true, 'fehlt']], false)], var: () => [txt(c, 'name', 'Name', '110px'), op(), num(c, 'val', -9999, 9999)], item: () => [named(c, 'name', 'allitems', 'Gegenstand'), op(), num(c, 'val', 0, 999)],
+    const body = { flag: () => [named(c, 'name', 'flags', 'z. B. met_lena'), bool(c, 'not', [[false, 'ist gesetzt'], [true, 'fehlt']], false)], var: () => [txt(c, 'name', 'Name', '110px'), op(), num(c, 'val', -9999, 9999)], item: () => [named(c, 'name', 'allitems', 'Gegenstand'), op(), num(c, 'val', 0, 999)],
       card: () => [named(c, 'name', 'cards', 'Kartenname'), op(), num(c, 'val', 0, 99)], coins: () => [op(), num(c, 'val', 0, 99999)], day: () => [op(), num(c, 'val', 1, 99)], time: () => [timeIn(c, 'from'), el('span', {}, 'bis'), timeIn(c, 'to')],
       aff: () => [person(c, 'who', '– Figur –'), op(), num(c, 'val', 0, 100)], duel: () => [txt(c, 'name', 'Duell-ID'), sel(c, 'res', [['won', 'gewonnen'], ['lost', 'verloren']], 'won')], cloth: () => [named(c, 'name', 'clothes', 'Kleidungs-ID'), bool(c, 'not', [[false, 'wird getragen'], [true, 'wird nicht getragen']], false)],
-      event: () => [eventSel(c, 'name', false), sel(c, 'res', [['gone', 'ist entfernt'], ['here', 'ist noch da']], 'gone')] }[c.k];
+      event: () => [eventSel(c, 'name', false), sel(c, 'res', [['gone', 'ist entfernt'], ['here', 'ist noch da']], 'gone')],
+      map: () => [sel(c, 'id', [['', '– Karte wählen –']].concat(E.mapList().sort((a, b) => a.name.localeCompare(b.name)).map(m => [m.id, m.name + ' (' + m.id + ')'])), ''), bool(c, 'not', [[false, 'ist die aktuelle Karte'], [true, 'ist es nicht']], false)],
+      mapname: () => [txt(c, 'text', 'z. B. Quad, Library, Dome'), bool(c, 'not', [[false, 'Name enthält das'], [true, 'Name enthält das nicht']], false)],
+      loc: () => [sel(c, 'id', [['', '– Ort wählen –']].concat((gd().locations || []).slice().sort((a, b) => a[1].localeCompare(b[1])).map(l => [l[0], l[1] + ' (' + l[0] + ')'])), ''), bool(c, 'not', [[false, 'Rowan ist dort'], [true, 'Rowan ist nicht dort']], false)],
+      weekday: () => ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((n, d) => { const i = el('input', { type: 'checkbox' }); i.checked = (c.days || []).includes(d); i.addEventListener('change', () => { E.edit(() => { const s = new Set(c.days || []); i.checked ? s.add(d) : s.delete(d); c.days = [...s].sort(); }); }); return el('label', { class: 'tog', style: 'min-width:0' }, i, el('span', {}, n)); }).concat([el('span', { class: 'muted' }, 'Tag 1 = Montag')]),
+      epoch: () => (gd().epochs || []).map(ep => { const i = el('input', { type: 'checkbox' }); i.checked = (c.is || []).includes(ep); i.addEventListener('change', () => { E.edit(() => { const s = new Set(c.is || []); i.checked ? s.add(ep) : s.delete(ep); c.is = [...s]; }); }); return el('label', { class: 'tog', style: 'min-width:0' }, i, el('span', {}, ep)); }).concat([bool(c, 'not', [[false, 'gilt jetzt'], [true, 'gilt jetzt nicht']], false)]),
+      scene: () => [txt(c, 'id', 'Szenen-ID (z. B. a5_bonfire)'), bool(c, 'not', [[false, 'wurde gespielt'], [true, 'wurde noch nicht gespielt']], false)],
+      npcAt: () => [person(c, 'who', '– Figur –'), sel(c, 'loc', [['', '– Ort wählen –']].concat((gd().locations || []).slice().sort((a, b) => a[1].localeCompare(b[1])).map(l => [l[0], l[1]])), ''), bool(c, 'not', [[false, 'steht dort'], [true, 'steht nicht dort']], false)] }[c.k];
     const r = el('div', { class: 'row', style: 'flex-wrap:wrap;gap:4px' }, kind, ...(body ? body() : []), el('span', { class: 'ib', title: 'Bedingung entfernen', style: 'padding:0 6px;border:2px solid var(--line);cursor:pointer', onclick: redo(() => { list.splice(i, 1); }) }, '✕'));
     return r;
   }
@@ -100,15 +121,16 @@
     opts = opts || {}; cond.all = cond.all || [];
     const box = el('div', { style: 'display:flex;flex-direction:column;gap:4px' });
     if (opts.time) box.append(el('div', { class: 'row' }, el('label', {}, 'Uhrzeit'), timeIn(cond, 'from'), el('span', {}, 'bis'), timeIn(cond, 'to')));
-    if (opts.flags) box.append(field('Merker da', txt(cond, 'flag', 'z. B. met_lena')), field('Merker fehlt', txt(cond, 'notFlag', 'z. B. met_lena')));
+    if (opts.flags) box.append(field('Merker da', named(cond, 'flag', 'flags', 'z. B. met_lena')), field('Merker fehlt', named(cond, 'notFlag', 'flags', 'z. B. met_lena')));
     cond.all.forEach((_, i) => box.append(condRow(cond.all, i)));
     box.append(el('button', { class: 'btn small', onclick: redo(() => { cond.all.push(condMake('flag')); }) }, '+ Bedingung'));
     return box;
   };
-  const condText = c => (c.all || []).map(x => ({ flag: (x.not ? 'nicht ' : '') + (x.name || '?'), var: (x.name || '?') + ' ' + x.op + ' ' + x.val, item: (x.name || '?') + ' ' + x.op + ' ' + x.val, card: (x.name || '?') + ' ' + x.op + ' ' + x.val, coins: 'SC ' + x.op + ' ' + x.val, day: 'Tag ' + x.op + ' ' + x.val, time: (x.from || '') + '–' + (x.to || ''), aff: (x.who || '?') + ' ' + x.op + ' ' + x.val, duel: 'Duell ' + (x.name || '?'), cloth: x.name || '?', event: x.name + ' ' + x.res }[x.k])).join(' und ') || 'immer';
+  const condText = c => (c.all || []).map(x => ({ flag: (x.not ? 'nicht ' : '') + (x.name || '?'), var: (x.name || '?') + ' ' + x.op + ' ' + x.val, item: (x.name || '?') + ' ' + x.op + ' ' + x.val, card: (x.name || '?') + ' ' + x.op + ' ' + x.val, coins: 'SC ' + x.op + ' ' + x.val, day: 'Tag ' + x.op + ' ' + x.val, time: (x.from || '') + '–' + (x.to || ''), aff: (x.who || '?') + ' ' + x.op + ' ' + x.val, duel: 'Duell ' + (x.name || '?'), cloth: x.name || '?', event: x.name + ' ' + x.res, map: (x.not ? 'nicht auf ' : 'auf ') + mapName(x.id), mapname: (x.not ? 'Karte ohne „' : 'Karte mit „') + (x.text || '') + '“', loc: (x.not ? 'nicht in ' : 'in ') + (x.id || '?'), weekday: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].filter((_, d) => (x.days || []).includes(d)).join('/'), epoch: (x.not ? 'nicht ' : '') + (x.is || []).join('/'), scene: (x.not ? 'nicht ' : '') + (x.id || '?'), npcAt: (x.who || '?') + (x.not ? ' nicht bei ' : ' bei ') + (x.loc || '?') }[x.k])).join(' und ') || 'immer';
 
   // ───────── Aussehen eines Events ─────────
   const ARTS = [['loot_coins', 'Münzen'], ['loot_pouch', 'Beutel'], ['loot_card', 'Karte'], ['loot_card_gold', 'Goldene Karte'], ['loot_parcel', 'Päckchen'], ['loot_bag', 'Tüte']];
+  const FXK = [['', 'Abblenden (schwarz)'], ['dither', 'Raster-Auflösung (Bayer)'], ['blocks', 'Klötzchen'], ['wipe_l', 'Wischen von links'], ['wipe_r', 'Wischen von rechts'], ['wipe_u', 'Wischen von oben'], ['wipe_d', 'Wischen von unten'], ['iris', 'Iris (Kreis schließt sich)'], ['blinds', 'Jalousie'], ['pixelate', 'Verpixeln']];
   const LAYERS = [['below', 'unter dem Spieler (darüber laufen)'], ['same', 'gleiche Ebene (mit Sperre)'], ['above', 'über dem Spieler (darunter laufen)']];
   C.look = (e) => (e.look && e.look.k) ? e.look : (e.who ? { k: 'person', who: e.who } : { k: 'none' });
   const spriteGallery = (done) => {
@@ -169,7 +191,7 @@
     // Kampf
     duel: { g: 'Kampf', n: 'Duell', make: () => ({ t: 'duel', opp: '', mustWin: false, win: [], lose: [] }), sum: c => 'gegen ' + (c.opp || '?'), ui: (c, ctx, d) => [field('Gegner', sel(c, 'opp', [['', '– Gegner wählen –']].concat((gd().duelOpponents || []).map(id => [id, ((gd().people || []).find(p => p[0] === id) || [id, id])[1] + ' (' + id + ')'])), ''), chk(c, 'mustWin', 'muss gewonnen werden (Niederlage = Spielende)')), el('div', { class: 'muted' }, 'Ein echtes Kartenduell mit dem Deck der Figur. Rowan spielt sein aktuelles Deck.'), nested(c.win, ctx, 'Bei Sieg:', d), nested(c.lose, ctx, 'Bei Niederlage:', d)] },
     // Karte & Bewegung
-    teleport: { g: 'Karte & Bewegung', n: 'Teleport', make: () => ({ t: 'teleport', map: '', x: 0, y: 0 }), sum: c => c.map ? '→ ' + mapName(c.map) + ' ' + (c.x | 0) + '/' + (c.y | 0) : 'kein Ziel', ui: c => [targetRow(c), el('div', { class: 'muted' }, 'Blendet ab, setzt den Spieler um und blendet auf. Ein Teleport bricht das laufende Gespräch sofort ab: Befehle danach laufen nicht mehr. Gleiches Ziel auf einer anderen Karte funktioniert ebenso.')] },
+    teleport: { g: 'Karte & Bewegung', n: 'Teleport', make: () => ({ t: 'teleport', map: '', x: 0, y: 0 }), sum: c => c.map ? '→ ' + mapName(c.map) + ' ' + (c.x | 0) + '/' + (c.y | 0) : 'kein Ziel', ui: c => [targetRow(c), field('Übergang', sel(c, 'fx', FXK, '')), el('div', { class: 'muted' }, 'Blendet ab, setzt den Spieler um und blendet auf. Ein Teleport bricht das laufende Gespräch sofort ab: Befehle danach laufen nicht mehr. Gleiches Ziel auf einer anderen Karte funktioniert ebenso.')] },
     camera: { g: 'Karte & Bewegung', n: 'Kamera', make: () => ({ t: 'camera', to: 'cell', x: 0, y: 0, snap: false }), sum: c => (c.snap ? 'springt zu ' : 'fährt zu ') + ({ cell: 'Feld ' + (c.x | 0) + '/' + (c.y | 0), event: 'Event ' + (c.id || '?'), player: 'Spieler', dir: (c.n || 0) + ' Felder ' + ({ N: 'hoch', S: 'runter', W: 'links', E: 'rechts' }[c.dir] || '') }[c.to]), ui: (c, ctx) => [
       field('Ziel', sel(c, 'to', [['cell', 'Feld'], ['event', 'Event / Figur'], ['dir', 'um X Felder in eine Richtung'], ['player', 'zurück zum Spieler (zentrieren)']], 'cell', true)),
       c.to === 'cell' ? cellRow(c, 'Feld') : c.to === 'event' ? field('Event', eventSel(c, 'id', true, ctx)) : c.to === 'dir' ? field('Weg', sel(c, 'dir', DIRS, 'N'), num(c, 'n', 0, 200), el('span', {}, 'Felder')) : null,
@@ -191,9 +213,11 @@
       c.act === 'route' ? field('Route', bool(c, 'on', [[true, 'laufen'], [false, 'stehen bleiben']], true)) : null,
       c.act === 'look' ? C.lookEditor(c.look || (c.look = { k: 'none' }), l => { E.edit(() => { c.look = l; }); ui.refreshInspector(); }, E.events.pickPersonFor) : null] },
     evMove: { g: 'Events & Objekte', n: 'Event laufen lassen', make: () => ({ t: 'evMove', id: 'this', x: 0, y: 0 }), sum: c => (c.id === 'this' ? 'dieses' : c.id || '?') + ' → ' + (c.x | 0) + '/' + (c.y | 0), ui: (c, ctx) => [field('Event', eventSel(c, 'id', true, ctx)), cellRow(c, 'Ziel'), field('Art', bool(c, 'fast', [[false, 'gehen'], [true, 'rennen']], false)), el('div', { class: 'muted' }, 'Die Figur läuft sichtbar (Cutscene-Ansicht) und bleibt danach dort stehen. Objekte und unsichtbare Events springen.')] },
-    call: { g: 'Events & Objekte', n: 'Event aufrufen', make: () => ({ t: 'call', id: '', page: '' }), sum: c => (c.map ? mapName(c.map) + ': ' : '') + (c.id === 'this' ? 'dieses' : c.id || '?'), ui: (c, ctx) => [
-      field('Event', eventSel(c, 'id', true, ctx)),
-      field('Seite', sel(c, 'page', [['', 'passende Seite mit Auslöser „Aufgerufen“']].concat(((events().find(e => e.id === (c.id === 'this' ? ctx.ev.id : c.id)) || ctx.ev).pages || []).map((p, i) => [String(i), 'Seite ' + (i + 1)])), '')),
+    npcTalk: { g: 'Text & Dialog', n: 'Figur spricht (Kampagnen-Dialog)', make: () => ({ t: 'npcTalk', who: '' }), sum: c => (c.who ? E.events.personName(c.who) : 'Figur dieses Events'), ui: c => [field('Figur', person(c, 'who', '(die Figur dieses Events)')),
+      el('div', { class: 'muted' }, 'Spielt genau das, was die Kampagne für diese Figur gerade vorsieht: Gesprächsstufe, Ort, Uhrzeit, Fragerunden, Duell- und Geschenkmenü. Damit steckt jeder bisherige Dialog der Figur in einem einzigen Befehl.')] },
+    call: { g: 'Events & Objekte', n: 'Event aufrufen', make: () => ({ t: 'call', id: '', page: '' }), sum: c => (c.map === '_common' ? 'Fundus: ' : c.map ? mapName(c.map) + ': ' : '') + (c.id === 'this' ? 'dieses' : c.id || '?'), ui: (c, ctx) => [
+      field('Event', callSel(c, ctx)),
+      field('Seite', sel(c, 'page', [['', 'passende Seite mit Auslöser „Aufgerufen“']].concat((((c.map === '_common' ? (E.commonEvents || []) : events()).find(e => e.id === (c.id === 'this' ? ctx.ev.id : c.id)) || ctx.ev).pages || []).map((p, i) => [String(i), 'Seite ' + (i + 1)])), '')),
       el('div', { class: 'muted' }, 'Führt eine Seite des anderen Events direkt hier aus (wie ein Unterprogramm) und läuft danach weiter. Die Seite braucht den Auslöser „Aufgerufen“. Ein Teleport darin beendet alles.')] },
     spawn: { g: 'Events & Objekte', n: 'Objekt oder Event erzeugen', make: () => ({ t: 'spawn', what: 'event', src: '', x: 0, y: 0 }), sum: c => c.what === 'event' ? 'Kopie von ' + (c.src || '?') + ' bei ' + (c.x | 0) + '/' + (c.y | 0) : (c.name || '?') + ' bei ' + (c.x | 0) + '/' + (c.y | 0), ui: (c, ctx) => [
       field('Was', sel(c, 'what', [['event', 'Kopie eines Events (Vorlage)'], ['object', 'Objekt (Dekoration)']], 'event', true)),
@@ -202,13 +226,36 @@
     // Darstellung
     portrait: { g: 'Darstellung', n: 'Porträt (Gesprächsbild)', make: () => ({ t: 'portrait', act: 'enter', who: '' }), sum: c => ({ enter: 'zeigen', exit: 'entfernen', active: 'aktiv', dim: 'inaktiv', bounce: 'animieren' }[c.act]) + ' ' + (c.who || ''), ui: c => [field('Aktion', sel(c, 'act', [['enter', 'anzeigen'], ['exit', 'entfernen'], ['active', 'aktiv setzen (hervorheben)'], ['dim', 'alle inaktiv setzen'], ['bounce', 'animieren (hüpfen)']], 'enter', true)), c.act !== 'dim' && c.act !== 'bounce' ? field('Figur', person(c, 'who', '– Figur wählen –')) : null] },
     sidechar: { g: 'Darstellung', n: 'Figur neben der Textbox', make: () => ({ t: 'sidechar', act: 'show', who: '' }), sum: c => (c.act === 'hide' ? 'entfernen' : 'zeigen ' + (c.who || '?')), ui: c => [field('Aktion', sel(c, 'act', [['show', 'anzeigen'], ['hide', 'entfernen']], 'show', true)), c.act !== 'hide' ? field('Figur', person(c, 'who', '– Figur wählen –')) : null, el('div', { class: 'muted' }, 'Nur in der Cutscene-Ansicht (Karte): ein Porträt links neben dem Text, statt des Sprechers.')] },
-    fade: { g: 'Darstellung', n: 'Überblenden', make: () => ({ t: 'fade', dir: 'out', ms: 400 }), sum: c => c.dir === 'in' ? 'aufblenden' : 'abblenden', ui: c => [field('Aktion', sel(c, 'dir', [['out', 'abblenden (schwarz)'], ['in', 'aufblenden']], 'out')), field('Dauer', num(c, 'ms', 100, 900, 50, '80px'), el('span', { class: 'muted' }, 'ms'))] },
-    sound: { g: 'Darstellung', n: 'Ton / Musik', make: () => ({ t: 'sound', kind: 'sfx', name: '' }), sum: c => (c.kind === 'music' ? 'Musik ' : 'Klang ') + (c.name || '?'), ui: c => [field('Art', sel(c, 'kind', [['sfx', 'Klang'], ['music', 'Musik (Schlüssel)']], 'sfx')), field('Name', txt(c, 'name', 'z. B. reveal, ping, victory')), el('div', { class: 'muted' }, 'Klänge: z. B. reveal, ping, buff, debuff, victory, shop_purchase, pull_sparkle, ui_prompt_open. Musik: Schlüssel aus der Kampagne; „@location“ stellt die Ortsmusik wieder her.')] },
+    fade: { g: 'Darstellung', n: 'Überblenden / Übergang', make: () => ({ t: 'fade', dir: 'out', ms: 600 }), sum: c => (c.dir === 'in' ? 'aufdecken' : 'zudecken') + (c.kind ? ' (' + c.kind + ')' : ''), ui: c => [field('Aktion', sel(c, 'dir', [['out', 'zudecken (abblenden)'], ['in', 'aufdecken (aufblenden)']], 'out')), field('Art', sel(c, 'kind', FXK, '')), field('Dauer', num(c, 'ms', 100, 900, 50, '80px'), el('span', { class: 'muted' }, 'ms'))] },
+    sound: { g: 'Ton & Effekte', n: 'Klang / Musikstück', make: () => ({ t: 'sound', kind: 'sfx', name: '' }), sum: c => (c.kind === 'music' ? 'Musik ' : 'Klang ') + (c.name || '?'), ui: c => [field('Art', sel(c, 'kind', [['sfx', 'Klang'], ['music', 'Musik (Schlüssel)']], 'sfx', true)), field('Name', named(c, 'name', c.kind === 'music' ? 'music' : 'sounds', 'z. B. reveal, ping, victory')), c.kind !== 'music' ? field('Lautstärke', num(c, 'vol', 0, 200, 5, '70px'), el('span', { class: 'muted' }, '% (leer = 100)'), el('label', { style: 'min-width:0' }, 'Tempo'), num(c, 'rate', 0.25, 4, 0.05, '70px'), el('span', { class: 'muted' }, '× (Tonhöhe folgt)')) : null, el('div', { class: 'muted' }, 'Klänge: z. B. reveal, ping, buff, debuff, victory, shop_purchase, pull_sparkle, ui_prompt_open. Musik: Schlüssel aus der Kampagne; „@location“ stellt die Ortsmusik wieder her.')] },
+    music: { g: 'Ton & Effekte', n: 'Musik (spielen, Lautstärke, Tempo, Effekt)', make: () => ({ t: 'music', act: 'play', track: '' }), sum: c => ({ play: 'spielen: ' + (c.track || '?'), location: 'Ortsmusik zurück', stop: 'ausblenden (stumm)', volume: 'Lautstärke ' + (c.vol == null ? 100 : c.vol) + ' %', speed: 'Tempo ×' + (c.rate || 1), effect: 'Effekt ' + (c.effect || 'aus'), reset: 'alles zurücksetzen' }[c.act]), ui: c => [
+      field('Aktion', sel(c, 'act', [['play', 'Musikstück spielen'], ['location', 'Ortsmusik wiederherstellen'], ['stop', 'ausblenden (stumm)'], ['volume', 'Lautstärke ändern'], ['speed', 'Tempo ändern'], ['effect', 'Effekt (Echo, Hall, Mono …)'], ['reset', 'Lautstärke, Tempo und Effekt zurücksetzen']], 'play', true)),
+      c.act === 'play' ? field('Stück', named(c, 'track', 'music', 'Musik-Schlüssel')) : null,
+      c.act === 'volume' ? field('Lautstärke', num(c, 'vol', 0, 100, 5, '70px'), el('span', { class: 'muted' }, '% der normalen')) : null,
+      c.act === 'speed' ? field('Tempo', num(c, 'rate', 0.25, 3, 0.05, '70px'), el('span', { class: 'muted' }, '× (1 = normal; Tonhöhe folgt dem Tempo)')) : null,
+      c.act === 'effect' ? field('Effekt', sel(c, 'effect', [['none', 'aus'], ['echo', 'Echo'], ['reverb', 'Hall'], ['mono', 'Mono'], ['muffled', 'Gedämpft (wie durch eine Wand)'], ['telephone', 'Telefon']], 'none')) : null,
+      ['stop', 'volume', 'speed', 'effect', 'reset'].includes(c.act) ? field('Dauer', num(c, 'ms', 0, 20000, 100, '80px'), el('span', { class: 'muted' }, 'ms (weich überblenden)')) : null,
+      ['stop', 'volume', 'speed', 'effect'].includes(c.act) ? chk(c, 'keep', 'bleibt über das Ende dieses Ablaufs hinaus bestehen') : null,
+      el('div', { class: 'muted' }, 'Lautstärke, Tempo und Effekt gelten ohne „bleibt bestehen“ nur bis zum Ende dieses Ablaufs (dann zurück auf normal). Effekte wirken in der Spielfassung im Hauptfenster; allein im Browser nur Lautstärke und Tempo.')] },
+    screenFx: { g: 'Ton & Effekte', n: 'Bildschirmeffekt (Tönung, Wackeln, Blitz …)', make: () => ({ t: 'screenFx', fx: 'tint', preset: 'night', on: true }), sum: c => ({ tint: 'Tönung ' + (c.preset || ''), vignette: 'Vignette', scanlines: 'Scanlines', bars: 'Kinobalken', shake: 'Wackeln', flash: 'Blitz', clear: 'alle Effekte aus' }[c.fx]) + ((['tint', 'vignette', 'scanlines', 'bars'].includes(c.fx) && c.on === false) ? ' aus' : ''), ui: c => [
+      field('Effekt', sel(c, 'fx', [['tint', 'Tönung (Farbfilter der Karte)'], ['vignette', 'Vignette (dunkle Ränder, Raster)'], ['scanlines', 'Scanlines'], ['bars', 'Kinobalken'], ['shake', 'Bildschirm wackelt'], ['flash', 'Farbblitz'], ['clear', 'alle Effekte beenden']], 'tint', true)),
+      c.fx === 'tint' ? field('Tönung', sel(c, 'preset', [['sepia', 'Sepia'], ['gray', 'Schwarzweiß'], ['night', 'Nacht'], ['dusk', 'Abendrot'], ['red', 'Rot (Alarm)'], ['blue', 'Blau (kalt)'], ['green', 'Grün'], ['invert', 'Negativ'], ['dream', 'Traum'], ['contrast', 'Kontrast'], ['bright', 'Heller'], ['dark', 'Fast dunkel']], 'night')) : null,
+      ['tint', 'vignette', 'scanlines', 'bars'].includes(c.fx) ? field('Zustand', bool(c, 'on', [[true, 'einschalten'], [false, 'ausschalten']], true)) : null,
+      c.fx === 'shake' ? field('Wackeln', num(c, 'ms', 100, 5000, 100, '80px'), el('span', { class: 'muted' }, 'ms · Stärke'), num(c, 'strength', 1, 24, 1, '60px'), chk(c, 'wait', 'warten', false, true)) : null,
+      c.fx === 'flash' ? field('Blitz', txt(c, 'color', '#f1e5fa', '90px'), num(c, 'ms', 100, 3000, 50, '80px'), el('span', { class: 'muted' }, 'ms')) : null,
+      ['tint', 'vignette', 'scanlines', 'bars'].includes(c.fx) && c.on !== false ? chk(c, 'keep', 'bleibt über das Ende dieses Ablaufs hinaus bestehen') : null,
+      el('div', { class: 'muted' }, 'Alles in Pixeloptik: harte Stufen und Raster, keine weichen Verläufe. Ohne „bleibt bestehen“ endet der Effekt mit dem Ablauf.')] },
+    weather: { g: 'Ton & Effekte', n: 'Wetter', make: () => ({ t: 'weather', kind: 'rain', min: 120 }), sum: c => c.kind === 'release' ? 'wieder natürlich' : (c.kind || '?') + ' für ' + (c.min || 120) + ' min', ui: c => [field('Wetter', sel(c, 'kind', [['clear', 'klar'], ['cloudy', 'bewölkt'], ['rain', 'Regen'], ['storm', 'Gewitter'], ['fog', 'Nebel'], ['snow', 'Schnee'], ['hail', 'Hagel'], ['release', 'zurück zum natürlichen Wetter']], 'rain', true)), c.kind !== 'release' ? field('Dauer', num(c, 'min', 10, 1440, 10, '80px'), el('span', { class: 'muted' }, 'Spielminuten ab jetzt')) : null, el('div', { class: 'muted' }, 'Wirkt nur draußen (drinnen gibt es kein Wetter) und bleibt im Spielstand.')] },
+    shop: { g: 'Spielwerte', n: 'Laden (Waren gegen SC)', make: () => ({ t: 'shop', title: 'For sale', items: [{ kind: 'item', name: '', price: 10 }] }), sum: c => (c.items || []).length + ' Waren', ui: (c) => {
+      c.items = c.items || [];
+      const rows = c.items.map((it, i) => el('div', { class: 'row', style: 'flex-wrap:wrap;gap:4px' }, sel(it, 'kind', [['item', 'Gegenstand'], ['card', 'Karte'], ['cloth', 'Kleidung']], 'item', true), named(it, 'name', it.kind === 'card' ? 'cards' : it.kind === 'cloth' ? 'clothes' : 'allitems', 'Name'), num(it, 'price', 0, 99999, 1, '70px'), el('span', { class: 'muted' }, 'SC · Vorrat'), num(it, 'stock', 0, 999, 1, '56px'), el('span', { class: 'ib', style: 'padding:0 6px;border:2px solid var(--line);cursor:pointer', onclick: () => { E.edit(() => { c.items.splice(i, 1); }); ui.refreshInspector(); } }, '✕')));
+      return [field('Überschrift', txt(c, 'title', 'For sale')), ...rows, el('button', { class: 'btn small', onclick: () => { E.edit(() => { c.items.push({ kind: 'item', name: '', price: 10 }); }); ui.refreshInspector(); } }, '+ Ware'),
+        el('div', { class: 'muted' }, 'Der Spieler wählt eine Ware (Preis in SC), kauft so oft er will und geht mit „Never mind.“. Vorrat 0 oder leer = unbegrenzt; was gekauft wurde, merkt sich der Spielstand.')]; } },
     menu: { g: 'Darstellung', n: 'Menü öffnen', make: () => ({ t: 'menu', name: 'pockets' }), sum: c => c.name, ui: c => [field('Menü', sel(c, 'name', [['pockets', 'Pockets (Taschen)'], ['clothes', 'Pockets › Kleidung'], ['cards', 'Cards (Deck)'], ['people', 'People'], ['map', 'Inselkarte'], ['log', 'Log']], 'pockets')), el('div', { class: 'muted' }, 'Der Ablauf wartet, bis das Fenster geschlossen wird.')] },
   };
   C.DEFS = DEFS;
   Object.assign(C, { field, sel, num, txt, chk, bool, cellRow, timeIn, named, person, eventSel, targetRow });
-  const GROUPS = ['Text & Dialog', 'Ablauf', 'Spielwerte', 'Kampf', 'Karte & Bewegung', 'Events & Objekte', 'Darstellung'];
+  const GROUPS = ['Text & Dialog', 'Ablauf', 'Spielwerte', 'Kampf', 'Karte & Bewegung', 'Events & Objekte', 'Darstellung', 'Ton & Effekte'];
 
   function speakerSel(c, e) {
     const s = el('select', { style: 'flex:1' }, el('option', { value: '' }, e.who ? '(' + E.events.personName(e.who) + ')' : '(Erzähler)'));

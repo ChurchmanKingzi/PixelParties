@@ -47,12 +47,13 @@
     let D, lib, people, bundle, st, gdata;
     try { [D, lib, people, bundle, st, gdata] = await Promise.all([j(MAPDIR + 'world.json'), j(MAPDIR + 'lib/lib.json'), j(MAPDIR + 'lib/people.json'), jo(MAPDIR + 'maps/_bundle.json?v=' + Date.now()), jo('/api/mapedit/status'), jo(MAPDIR + 'lib/gamedata.json')]); }
     catch (e) { E.$('#empty').textContent = 'Konnte die Kartendaten nicht laden: ' + e.message; return; }
-    E.D = D; E.lib = lib; E.people = people; E.gamedata = gdata || {}; E.bundle = (bundle && bundle.maps) || {}; E.canSave = !!(st && st.canSave);
+    E.D = D; E.lib = lib; E.people = people; E.gamedata = gdata || {}; E.bundle = (bundle && bundle.maps) || {}; E.canSave = !!(st && st.canSave); E.commonEvents = (bundle && bundle.common && Array.isArray(bundle.common.events)) ? bundle.common.events : [];
     E.D.names.forEach((n, i) => { }); E.byName = new Map(D.names.map((n, i) => [n, i]));
     E.invName = Object.fromEntries(Object.entries(D.decoIdx).map(([n, k]) => [k, n]));
     E.thumbs = E.img(MAPDIR + 'lib/thumbs.png');
     E.thumbsP = E.imgP(MAPDIR + 'lib/thumbs.png');
-    E.origIds = new Set(Object.keys(D.maps));                                 // Karten aus world.json (die lassen sich nicht löschen/umbenennen)
+    E.origIds = new Set(Object.keys(D.maps));
+    if (E.makeCommon) E.makeCommon();                                 // Karten aus world.json (die lassen sich nicht löschen/umbenennen)
     for (const id of Object.keys(E.bundle)) D.maps[id] = E.bundle[id];       // bearbeitete Karten gelten wie im Spiel
     E.ui.init();
     const q = new URLSearchParams(location.search).get('map') || localStorage.getItem('ppme.last');
@@ -64,7 +65,7 @@
   E.mapInfo = id => D().maps[id];
   const D = () => E.D;
   E.isOutdoor = m => !m.inside || !!m.ship;
-  E.mapList = () => Object.entries(E.D.maps).map(([id, m]) => ({ id, name: m.name || id, inside: !!m.inside && !m.ship, out: m.out ? m.out[0] : null, edited: !!E.bundle[id], mine: !E.origIds.has(id) }));
+  E.mapList = (withVirtual) => Object.entries(E.D.maps).filter(([id, m]) => withVirtual || !m.virtual).map(([id, m]) => ({ id, name: m.name || id, inside: !!m.inside && !m.ship, out: m.out ? m.out[0] : null, edited: !!E.bundle[id], mine: !E.origIds.has(id) && !m.virtual, virtual: !!m.virtual }));
 
   /** Datensatz (wie in world.json) -> Karte mit Typed Arrays (terr, block, deco), ohne Ereignisse zu ergänzen */
   E.decode = rec => {
@@ -219,6 +220,7 @@
   // ───────── Speichern ─────────
   E.save = async function () {
     if (!E.M || !E.dirty && !E.forceSave) return;
+    if (E.M.virtual) return E.saveCommon();
     const btn = $('#bSave'); btn.disabled = true;
     const id = E.M.id;
     try {

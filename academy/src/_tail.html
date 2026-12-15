@@ -659,7 +659,10 @@ const io = {
 const runner = cmpMakeRunner(io);
 
 // ───────── Ablauf: Karte = Erkundung, Gespräch = Szene ─────────
-async function fade(fn){ const f = $('fade'); f.classList.add('on'); await sleep(300); await fn(); await sleep(70); $('box').classList.remove('overfade'); f.classList.remove('on'); }
+async function fade(fn){
+  const k = window.ppFxKind; window.ppFxKind = null;   // gewählter Übergang des nächsten Kartenwechsels (Karten-Ereignis „Teleport“, ppfx.js)
+  if (k && k !== 'fade' && window.ppFx) { try { await ppFx.cover(k, 520); await fn(); await sleep(70); $('box').classList.remove('overfade'); await ppFx.uncover(k, 520); return; } catch (e) { console.warn('ppFx', e); ppFx.clear(); } }
+  const f = $('fade'); f.classList.add('on'); await sleep(300); await fn(); await sleep(70); $('box').classList.remove('overfade'); f.classList.remove('on'); }
 function setView(v){ view = v; if (v !== 'cut') cutPort(null); $('app').classList.toggle('mapview', v === 'map'); $('app').classList.toggle('cutview', v === 'cut');
   // Zurück auf der Karte: die Szene davor ist vorbei, also keine offene Textbox mehr (weder die Szenen-Box noch eine Lesebox der Karte)
   if (v === 'map') { $('txt').innerHTML = ''; $('spk').hidden = true; $('choices').innerHTML = ''; $('choices').classList.remove('cardpick'); $('more').hidden = true; $('review').hidden = true; if (CMAP && CMAP.hideSay && !CMAP.panning) CMAP.hideSay(); } $('conv').hidden = v !== 'conv'; $('cactors').hidden = v !== 'conv'; $('mapRoot').hidden = v !== 'map' && v !== 'cut'; if (CMAP) CMAP.pause(v !== 'map'); renderTop(); }
@@ -1093,6 +1096,7 @@ function mapPeople(){
     let spr = smallOf(o.sprite); const alert = o.alert != null && cmpCond(S, o.alert);
     if (alert) spr = bangSprite(spr, alertFrame === 1);
     const spot = o.spot ? (Array.isArray(o.spot) ? o.spot : (window.CalderaIsland && CalderaIsland.SPOTS[o.spot])) : null;
+    if (window.ppMapEvents && ppMapEvents.hides(o.sprite, spot ? spot[0] : o.room, S)) continue;   // ein Karten-Event ersetzt die Original-Figur (Editor: „ausblenden“)
     list.push({ id: o.id, name: o.label || o.id, sprite: spr, place: lid, who: o.sprite, walk: o.walk || null, near: spot || null, room: o.room || null, indoors: !!o.indoors, alert, ready: !!(figs.get(o.sprite) && figs.get(o.sprite).ok) });
   }
   if (window.ppMapEvents) { try { list.push(...ppMapEvents.people(S, smallOf, (id) => figs.get(id) && figs.get(id).ok)); } catch (e) { console.warn('map events people', e); } }   // Figuren aus dem Karten-Editor
@@ -1135,7 +1139,7 @@ async function initMap(){
   try {
     let world = await fetch('assets/map/world.json').then(r => { if (!r.ok) throw new Error('world.json ' + r.status); return r.json(); });
     // Im Karten-Editor bearbeitete Karten (public/academy/mapedit/, assets/map/maps/_bundle.json) ersetzen die aus world.json; fehlt die Datei, bleibt alles wie es ist
-    try { const b = await fetch('assets/map/maps/_bundle.json').then(r => r.ok ? r.json() : null).catch(() => null); if (b && b.maps) for (const [mid, rec] of Object.entries(b.maps)) if (rec && rec.w && rec.h) world.maps[mid] = rec; } catch (e) { console.warn('map bundle', e); }
+    try { const b = await fetch('assets/map/maps/_bundle.json').then(r => r.ok ? r.json() : null).catch(() => null); if (b && b.maps) for (const [mid, rec] of Object.entries(b.maps)) if (rec && rec.w && rec.h) world.maps[mid] = rec; if (b && b.common && Array.isArray(b.common.events)) world.common = b.common; } catch (e) { console.warn('map bundle', e); }
     if (window.CalderaIsland) world = CalderaIsland.patch(world);
     if (window.CalderaIsland && CalderaIsland.ship) world = await CalderaIsland.ship(world, 'assets/map/');
     // weitere Änderungen der Weltdaten vor dem Start der Engine (z. B. die Stempel-Häuschen des Inselpasses, 96-travel.js): (D) => D
@@ -1347,6 +1351,36 @@ function mapEventsAuto(A){
   }, 900);
 }
 // Ablauf eines Karten-Ereignisses ohne Gesprächsansicht (nur Zustandsänderungen, Teleport …): kein Wechsel auf das Gesprächsbild. Ein Teleport blendet ab, setzt Rowan um und blendet auf.
+// Musik und Klänge regeln (Karten-Ereignisse, Befehle „Musik“/„Klang“): Lautstärke, Tempo, Effekt. In der Spielfassung spielt das Hauptfenster die Musik;
+// dorthin geht { type: 'music_fx' } (app-academy.jsx › GaplessBgm-Bus in app-main.jsx); allein im Browser wirkt es auf das Musikelement (ohne Effekte).
+window.ppMusicFx = function (o) {
+  o = o || {};
+  try { if (window.ppAcademyFxSend) window.ppAcademyFxSend(o); } catch (e) {}
+  try { if (!window.ppAcademyFxSend && musicEl) { if (o.volume != null) fadeTo(musicEl, 0.3 * Math.max(0, Math.min(1, o.volume)), o.ms || 300); if (o.rate != null) musicEl.playbackRate = Math.max(0.25, Math.min(3, o.rate)); if (o.reset) { musicEl.playbackRate = 1; musicEl.volume = 0.3; } } } catch (e) {}
+};
+// Klang mit Lautstärke und Tempo (Tonhöhe folgt dem Tempo)
+window.ppSfxEx = function (name, vol, rate) {
+  if (!audioOn || !audioUnlocked || !name) return;
+  try { const a = new Audio('sounds/' + name + '.ogg'); a.volume = Math.max(0, Math.min(1, vol == null ? 0.45 : vol)); if (rate && rate !== 1) { a.preservesPitch = false; a.playbackRate = Math.max(0.25, Math.min(4, rate)); } const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+};
+// Was eine Figur laut Kampagne jetzt sagt (Karten-Editor, Befehl „Figur spricht“): ihre aktuelle Kartenszene (Gesprächsstufe, Ort, Uhrzeit,
+// Fragen, Duell- und Geschenkmenü), sonst die Szene der Stufe am Ort der Geschichte, sonst ihr Alltagsgespräch. Liefert eine Szenen-ID oder null.
+window.ppNpcScene = function (who) {
+  try {
+    if (DATA.followers && DATA.followers[who] && STORY.scenes[DATA.followers[who]]) return DATA.followers[who];
+    const hits = [];
+    for (const [lid, loc] of Object.entries(W.locations)) for (const o of (loc.objects || [])) {
+      if (o.sprite !== who) continue;
+      let ok = false; try { ok = typeof o.when === 'function' ? !!o.when(S) : cmpCond(S, o.when); } catch (e) {}
+      if (!ok) continue; let sc = null; try { sc = o.scene; } catch (e) {}
+      if (typeof sc === 'string' && STORY.scenes[sc]) hits.push({ sc, here: lid === S.location });
+    }
+    if (hits.length) return (hits.find(h => h.here) || hits[0]).sc;
+    const k = STORY.talkScene ? STORY.talkScene(who, S, S.location) : null, w = k ? 'talkw_' + k.slice(5) : null;
+    if (w && STORY.scenes[w]) return w; if (k && STORY.scenes[k]) return k;
+    return STORY.scenes['amb_' + who] ? 'amb_' + who : null;
+  } catch (e) { console.warn('ppNpcScene', e); return null; }
+};
 async function playSilent(id){
   if (busy) return; const sc = STORY.scenes[id]; if (!sc) return; markPos(); cutPoint(); busy = true; let tp = null;   // Speicherpunkt wie bei Gesprächen: mitten im Ablauf speichert das Spiel den Stand davor
   try {

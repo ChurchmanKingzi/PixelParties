@@ -299,6 +299,9 @@ function AcademyScreen() {
       } else if (m.type === 'reset') {
         saveRef.current.next = null;
         api('/academy/state', { method: 'DELETE' }).catch(() => {}).then(() => post({ type: 'reset_done' }));
+      } else if (m.type === 'music_fx') {
+        // Karten-Ereignisse (Befehl „Musik“): Lautstärke, Tempo, Effekt der Hintergrundmusik (Effektbus in app-main.jsx)
+        if (window._ppMusicFxApply) window._ppMusicFxApply({ volume: m.volume, rate: m.rate, effect: m.effect, reset: m.reset, ms: m.ms });
       } else if (m.type === 'edtest_exit') {
         // Test aus dem Karten-Editor beendet: zurück in den Editor (der Testspielstand verfällt)
         window.__ppAcademyTest = null; setBgmMode && setBgmMode('menu'); setScreen('mapeditor');
@@ -419,7 +422,7 @@ function AcademyScreen() {
       }
     };
     window.addEventListener('message', onMsg);
-    return () => window.removeEventListener('message', onMsg);
+    return () => { window.removeEventListener('message', onMsg); try { if (window._ppMusicFxApply) window._ppMusicFxApply({ reset: true }); } catch (e) {} };
   }, [setScreen, setBgmMode, notify, post]);
 
   // ── Duell-Anbindung (wie im Story-Modus, siehe app-campaign.jsx) ──

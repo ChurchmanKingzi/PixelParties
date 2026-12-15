@@ -5,6 +5,7 @@
 //    GET /api/mapedit/status            → { canSave }
 //    PUT /api/mapedit/sheet/<datei>.png   Tileset-Blatt einer Karte (rohes PNG) → public/academy/assets/map/ts/
 //    PUT /api/mapedit/map/<id>            { map, tileset|null } → maps/<id>.json, ts/<id>.json, maps/_bundle.json
+//    PUT /api/mapedit/common              { events } → maps/_bundle.json › common (Fundus: gemeinsame Ereignisse)
 //    DELETE /api/mapedit/map/<id>         löscht eine selbst angelegte Karte (Originalkarten aus world.json bleiben) samt Tileset
 //    POST /api/mapedit/rename/<id>        { to } benennt die Kennung einer selbst angelegten Karte um und zieht alle Verweise nach
 //
@@ -51,9 +52,34 @@ function world() {
 
 const EVID_RE = /^[A-Za-z0-9_]{1,40}$/;
 const CMD_TYPES = new Set(['say', 'text', 'think', 'choice', 'if', 'flag', 'var', 'wait', 'end', 'scene', 'time', 'aff', 'coins', 'item', 'card', 'clothes', 'duel', 'teleport', 'goto', 'camera', 'lock', 'playerMove', 'playerFace', 'screen',
-  'evctl', 'evMove', 'spawn', 'portrait', 'sidechar', 'fade', 'sound', 'menu', 'call']);   // Befehle der Events (public/academy/mapedit/cmds.js, academy/src/core/map-events.js)
+  'evctl', 'evMove', 'spawn', 'portrait', 'sidechar', 'fade', 'sound', 'menu', 'call', 'npcTalk', 'screenFx', 'weather', 'music', 'shop']);   // Befehle der Events (public/academy/mapedit/cmds.js, academy/src/core/map-events.js)
 const TRIGS = ['talk', 'touch', 'auto', 'spawn', 'remove', 'call', 'arrive', 'start', 'parallel'];
 function b64len(s) { if (typeof s !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(s)) return -1; return Buffer.from(s, 'base64').length; }
+
+/** prüft die Ereignisse einer Karte (oder des Fundus); bad wirft */
+function checkEvents(events, bad) {
+  {
+    if (!Array.isArray(events) || events.length > 400) bad('events ungültig');
+    const ids = new Set(); let nCmd = 0;
+    const walk = (list, depth) => {
+      if (!Array.isArray(list) || depth > 8) bad('events: Befehlsliste ungültig');
+      for (const c of list) {
+        if (!c || typeof c !== 'object' || typeof c.t !== 'string' || !CMD_TYPES.has(c.t)) bad('events: unbekannter Befehl ' + (c && c.t));
+        if (++nCmd > 6000) bad('events: zu viele Befehle');
+        for (const k of ['text', 'name', 'id', 'who', 'map', 'bg']) if (c[k] != null && (typeof c[k] !== 'string' || c[k].length > 4000)) bad('events: Feld ' + k + ' ungültig');
+        for (const k of ['then', 'else', 'win', 'lose']) if (c[k] != null) walk(c[k], depth + 1);
+        if (c.opts != null) { if (!Array.isArray(c.opts) || c.opts.length > 30) bad('events: Antworten ungültig'); for (const o of c.opts) { if (!o || typeof o !== 'object') bad('events: Antwort ungültig'); walk(o.cmds || [], depth + 1); } }
+      }
+    };
+    for (const e of events) {
+      if (!e || typeof e !== 'object' || typeof e.id !== 'string' || !EVID_RE.test(e.id) || !Number.isInteger(e.x) || !Number.isInteger(e.y) || !Array.isArray(e.pages) || (e.pages.length < 1 && typeof e.use !== 'string') || e.pages.length > 60) bad('events: ungültiger Eintrag');
+      if (e.use != null && (typeof e.use !== 'string' || !EVID_RE.test(e.use))) bad('events: use ungültig');
+      if (ids.has(e.id)) bad('events: doppelte ID ' + e.id); ids.add(e.id);
+      if (e.look != null && (typeof e.look !== 'object' || !['person', 'sprite', 'drop', 'none'].includes(e.look.k))) bad('events: Aussehen ungültig');
+      for (const pg of e.pages) { if (!pg || typeof pg !== 'object') bad('events: Seite ungültig'); if (pg.trig != null && !TRIGS.includes(pg.trig)) bad('events: Auslöser ungültig'); walk(pg.cmds || [], 0); }
+    }
+  }
+}
 
 /** prüft einen Kartendatensatz (wie in world.json + events/tileset); wirft bei Fehlern */
 function checkMap(id, m) {
@@ -68,26 +94,7 @@ function checkMap(id, m) {
   const nNames = world().names;
   for (const o of m.objs) if (!Array.isArray(o) || o.length !== 3 || !o.every(Number.isFinite) || o[0] < 0 || o[0] >= nNames || !Number.isInteger(o[0])) bad('objs: ungültiger Eintrag');
   if (typeof m.name !== 'string' || m.name.length > 120) bad('name ungültig');
-  if (m.events != null) {
-    if (!Array.isArray(m.events) || m.events.length > 400) bad('events ungültig');
-    const ids = new Set(); let nCmd = 0;
-    const walk = (list, depth) => {
-      if (!Array.isArray(list) || depth > 8) bad('events: Befehlsliste ungültig');
-      for (const c of list) {
-        if (!c || typeof c !== 'object' || typeof c.t !== 'string' || !CMD_TYPES.has(c.t)) bad('events: unbekannter Befehl ' + (c && c.t));
-        if (++nCmd > 6000) bad('events: zu viele Befehle');
-        for (const k of ['text', 'name', 'id', 'who', 'map', 'bg']) if (c[k] != null && (typeof c[k] !== 'string' || c[k].length > 4000)) bad('events: Feld ' + k + ' ungültig');
-        for (const k of ['then', 'else', 'win', 'lose']) if (c[k] != null) walk(c[k], depth + 1);
-        if (c.opts != null) { if (!Array.isArray(c.opts) || c.opts.length > 30) bad('events: Antworten ungültig'); for (const o of c.opts) { if (!o || typeof o !== 'object') bad('events: Antwort ungültig'); walk(o.cmds || [], depth + 1); } }
-      }
-    };
-    for (const e of m.events) {
-      if (!e || typeof e !== 'object' || typeof e.id !== 'string' || !EVID_RE.test(e.id) || !Number.isInteger(e.x) || !Number.isInteger(e.y) || !Array.isArray(e.pages) || e.pages.length < 1 || e.pages.length > 60) bad('events: ungültiger Eintrag');
-      if (ids.has(e.id)) bad('events: doppelte ID ' + e.id); ids.add(e.id);
-      if (e.look != null && (typeof e.look !== 'object' || !['person', 'sprite', 'drop', 'none'].includes(e.look.k))) bad('events: Aussehen ungültig');
-      for (const pg of e.pages) { if (!pg || typeof pg !== 'object') bad('events: Seite ungültig'); if (pg.trig != null && !TRIGS.includes(pg.trig)) bad('events: Auslöser ungültig'); walk(pg.cmds || [], 0); }
-    }
-  }
+  if (m.events != null) checkEvents(m.events, bad);
   if (m.inside != null && typeof m.inside !== 'boolean') bad('inside ungültig');
   if (m.out != null && !(Array.isArray(m.out) && m.out.length === 3 && typeof m.out[0] === 'string' && Number.isInteger(m.out[1]) && Number.isInteger(m.out[2]))) bad('out ungültig');
   if (m.spawn != null && !(Array.isArray(m.spawn) && m.spawn.length === 2 && m.spawn.every(Number.isInteger))) bad('spawn ungültig');
@@ -159,6 +166,15 @@ module.exports = function registerMapedit(app, express) {
       if (body.tileset) atomicWrite(path.join(MAPDIR, 'ts', id + '.json'), JSON.stringify(body.tileset));
       atomicWrite(path.join(MAPDIR, 'maps', '_bundle.json'), JSON.stringify(b));
     }).then(() => res.json({ ok: true }), e => res.status(500).json({ error: String(e.message || e) }));
+  });
+
+  // Fundus: gemeinsame Ereignisse (bundle.common.events), Vorlagen und Aufrufziele für alle Karten
+  app.put('/api/mapedit/common', (req, res) => {
+    if (!allowed(req)) return res.status(403).json({ error: 'Speichern ist hier ausgeschaltet.' });
+    const events = (req.body || {}).events;
+    try { checkEvents(events, msg => { const e = new Error(msg); e.status = 400; throw e; }); } catch (e) { return res.status(e.status || 400).json({ error: e.message }); }
+    serial(() => { const b = readBundle(); b.common = { events }; atomicWrite(path.join(MAPDIR, 'maps', '_bundle.json'), JSON.stringify(b)); })
+      .then(() => res.json({ ok: true }), e => res.status(500).json({ error: String(e.message || e) }));
   });
 
   // Eine selbst angelegte Karte (nicht in world.json) löschen: Datensatz, Tileset und Blätter, Eintrag im Bündel

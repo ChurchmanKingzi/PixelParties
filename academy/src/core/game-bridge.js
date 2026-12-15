@@ -57,6 +57,7 @@
     try { if (musicEl) { musicEl.pause(); musicEl = null; } } catch (e) {}
     send({ type: 'music', track: trackOf(key) });
   };
+  window.ppAcademyFxSend = (o) => send(Object.assign({ type: 'music_fx' }, o));   // Lautstärke/Tempo/Effekt der Musik im Hauptfenster (Karten-Ereignisse)
   const resendMusic = () => send({ type: 'music', track: trackOf(curMusic) });
   // ── Ton-Knopf = Stummschaltung des Spiels ──
   // Die Musik läuft über das Spiel; ein eigener Schalter hier wusste nichts davon: War sie im Hauptmenü stumm, zeigte der Knopf
