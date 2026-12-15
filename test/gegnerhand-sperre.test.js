@@ -98,3 +98,27 @@ test('Zentral: actionTransferCardToOppHand legt unter der Sperre nichts in die G
 test('Ziehen bleibt erlaubt: die Sperre betrifft nur das Hinzufügen/Legen, nicht den Gegner-Zug (Draw)', () => {
   assert.doesNotMatch(lies('cards/effects/_gegnerhand-sperre.js'), /drawLocked/);
 });
+
+test('Saint Nicolas: unter der Sperre kann er nicht agieren (wie ohne Potion), sonst schon', () => {
+  const nicolas = require('../cards/effects/saint-nicolas');
+  const t = neu(['Fireball', 'Elixir of Immortality']);
+  t.gs.players[0].heroes[0].name = 'Saint Nicolas';
+  t.e._trackCard('Saint Nicolas', 0, 'hero', 0);
+  const db = t.e._getCardDB();
+  const potion = Object.keys(db).find(n => db[n].cardType === 'Potion');
+  t.gs.players[0].hand = ['Fireball', potion];
+  assert.equal(nicolas.canPerformAction(t.gs, 0, 0, t.e), true, 'Potion in der Hand: Aktion möglich');
+  sperren(t.gs);
+  assert.equal(nicolas.canPerformAction(t.gs, 0, 0, t.e), false, 'Sperre: nicht aktivierbar');
+  assert.equal(nicolas.canPlayCard(t.gs, 0, 0, db['Fireball'], t.e), false, 'Sperre: Spell nicht spielbar');
+});
+
+test('Santa Klaus: unter der Sperre nicht spielbar', () => {
+  const santa = require('../cards/effects/santa-klaus');
+  const t = neu(['Fireball', 'Heal', 'Fireball', 'Heal']);
+  t.gs.players[0].heroes[0].name = 'Santa Klaus';
+  const db = t.e._getCardDB();
+  assert.equal(santa.canPlayCard(t.gs, 0, 0, db['Fireball'], t.e), true);
+  sperren(t.gs);
+  assert.equal(santa.canPlayCard(t.gs, 0, 0, db['Fireball'], t.e), false);
+});

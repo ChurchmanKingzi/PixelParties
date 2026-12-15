@@ -56,6 +56,7 @@
 //  it again, perpetuating the cycle.
 // ═══════════════════════════════════════════
 
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');
 const CARD_NAME = 'Saint Nicolas';
 
 /**
@@ -83,6 +84,7 @@ function heldUndHand(gs, pi, hi) {
  */
 function _gegnerKannAnnehmen(engine, gs, ps) {
   const ctrl = (gs.players || []).indexOf(ps);
+  if (ctrl >= 0 && gegnerHandGesperrt(gs, ctrl)) return false;   // Spielgestalter 16.12.: Sperre der Gegnerhand (Slow, At the Source of the Light ...) - Nicolas kann nicht agieren, wie ohne Potion
   if (ctrl < 0 || !engine?._isSearchBlocked) return true;
   return !engine._isSearchBlocked(engine.opponentOf(ctrl), {}, 'deck');
 }
