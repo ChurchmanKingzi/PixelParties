@@ -1600,6 +1600,7 @@ TALK("gideon", "post_placement", {
 TALK("gideon", "evening1", {
   main: [
     N("On the Spectral terrace the pool glows green from below. Gideon sits at the marble bar with a glass of water he has not touched, his notebook closed beside it, angled so that he can see the whole terrace and the stairs."),
+    N("By the terrace door stands a wooden lectern with a leather book on it and a pen on a brass chain. His eyes go to it once as you come past, and back to you."),
     GI(`"Mr. Vance. Residents and their guests." He lets the word settle. "You are not a guest. Somebody let you up. I should be interested to know who."`),
     { choice: [
       OPT(`"Nobody. The door was open."`, [
@@ -1690,6 +1691,7 @@ TALK("gideon", "day2@card_shop", {
 TALK("gideon", "day2@spectral_terrace", {
   main: [
     N("At the end of the marble bar on the Spectral terrace, Gideon sits with a glass of water he has not touched, writing in his black notebook in a small, upright hand and covering each line with his glove as he finishes it."),
+    N("Once he gets up, turns back a page of the leather book on the lectern by the terrace door, reads the last lines there, and sits down again without having written anything."),
     GI(`"Mr. Vance. The first ranked day, entered." He closes the notebook. "Nearly forty results, two disputes, one tear. The tear was in Rare Hall. I shan't say whose."`),
     GI(`"The Tower climbed, on the whole. Rare Hall held. The cove gave away a little and made a great deal of noise about it." A thin smile. "Each house plays exactly as it eats."`),
     { choice: [

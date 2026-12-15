@@ -1089,6 +1089,7 @@ scene("amb_georgie", {
     { label: "spectral" },
     { say: "georgie", text: "\"I'm allowed out till six. Thandi wrote it in the book. I'm only on the terrace, so it doesn't really count as out.\"" },
     LEARN("thandi_1"),
+    { when: (s)=>!!(s.flags || {}).tbook_read, say: "georgie", text: "\"I can't sign anybody in, either. You have to be sixteen. I read the rule twice in case it had a gap.\" A pause. \"It didn't.\"" },
     { jump: "out" },
     { label: "any" },
     { say: "georgie", text: "\"Hello.\" Barely above a whisper, but she means it." },
@@ -1204,6 +1205,7 @@ scene("amb_magnus", {
     { label: "spectral" },
     { say: "magnus", text: "\"I'm logging the ladder. The first year is moving point-four places a day on average. You'll want to beat the average. Most people don't.\"" },
     LEARN("magnus_x_logs"),
+    { when: (s)=>EVEN(s) && !!(s.flags || {}).tbook_read, say: "magnus", text: (s)=>"\"I logged the terrace book too. Guest column. Most signatures: Montclair. Fewest: Pryce. " + ((s.flags || {}).q_gideon_admit ? "One. Recently.\" He doesn't look up. \"I notice outliers, Vance.\"" : "Zero.\" He doesn't look up. \"I notice outliers, Vance.\"") },
     { jump: "out" },
     { label: "terraces" },
     { when: ODD, say: "magnus", text: "\"Ranked rematch, any time. I'm not saying I'll win. I'm saying I've modeled it.\" He checks the tablet. \"I'll win.\"" },
@@ -1286,6 +1288,7 @@ scene("amb_jessica", {
     { say: "jessica", text: "\"The Mess at dinner is a theater in the round. Everyone performs; nobody admits to the audience.\" She lets the silence sit. \"You're performing too. Not badly.\"" },
     { jump: "out" },
     { label: "any" },
+    { when: (s)=>!!(s.scenesDone || {}).jessica_tea && !!(s.flags || {}).tbook_read && ODD(s), say: "jessica", text: "\"You're in the terrace book, you know. Under my name, the first Thursday. I sign for people I'd like to see again.\" A small smile. \"It's a short list.\"" },
     { say: "jessica", text: (s) => "\"" + JV(s) + ".\" Unhurried, warm, finished." },
     ...DONE
   ]

@@ -95,6 +95,7 @@ Tomi ist der Buchmacher und Händler der Commons: Er sitzt auf der Stufe von Bun
 - Movie Night: erinnert sich an Rowans Wette auf Inya an den Ringen („I adjust.“).
 
 **Practice Night (Tag 16, `cup_practice`):** Buch auf den Cup schon am Dienstag, dieselben Linien und Variablen wie am Cup-Morgen; eine Wette je Kunde (am Freitag nur noch „You're in the book already“). Geerbte stehende Linie auf der Rückseite des Binders: welche Erstsemester die Kapitänin als Erste aus der Nähe sieht, 10:1, 5 SC (`tomi_x_captain_line`, `vars.cup_cap_bet`); zahlt nach der Rekrutierung (`cup_cap_pays`, `cup_cap_paid`).
+- **Quest „The File“ (Gideon):** Verkaufte Gideon, was Rowan mit der Post bekommt („I sold him the truth; it's policy“), und Rowan dann, dass er es verkauft hat, zum selben Preis: drei SC oder ein Gefallen (`q_gideon_tomi_favor`, noch nicht eingelöst). Verkauft auch Leona, dass Gideon über Rowan gekauft hat (`tomi_x_q_sold_gideon`).
 
 ## Beziehungen
 - **Livvie:** Partnerin im Rechnen; sie prüft seine Bücher für eine Münze die Seite und macht ihm Preise, die er nie herunterhandelt ("Partner price is the same as the price"). Er würde jeden plattmachen, der sie betrügt; Rowans „Livvie gibt mir Freundespreis“ trifft ihn (`tomi_dislike_6`).
@@ -144,7 +145,7 @@ Tomi ist der Buchmacher und Händler der Commons: Er sitzt auf der Stufe von Bun
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Tomás "Tomi" Reyes **nie wieder vor**.
 - Möglich auch in: `meet_tomi` (Tag 1, „Tomi und sein Buch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `mn_tomi` (Tag 11, „Neben Tomi im Kino“), `mn_film` (Tag 11, „Der Piratenfilm“), Freetime tomi, `rl_start` (Tag 2, „Auslosung der Rallye-Teams auf dem Market Square“)
 
-### Was Rowan über Tomás "Tomi" Reyes erfahren kann (64 Fakten)
+### Was Rowan über Tomás "Tomi" Reyes erfahren kann (65 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -181,6 +182,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `tomi_x_placement` [event] He went 0–3 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); Freetime tomi [wenn nicht !!s.flags[k] › Option „"How did yours go?"“]
 - `tomi_x_placement_r1` [event] He lost to Freddie in his first placement game. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [Option „"How did yours go?"“]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_freddie_seen]
 - `tomi_x_placement_r2` [event] He lost to Dmitri in his second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
+- `tomi_x_q_sold_gideon` [event] He sold Gideon what Rowan gets in the post, then sold Rowan the fact that he had sold it, at the same price. 'You're not my only customer this week.' — **offen**
 - `tomi_x_the_lava_marble` [event] One of the forty Rally marbles stayed in his breast pocket; Viktor worked it out at breakfast from the clicking, and Tomi put it on the table. — **sicher**: `bf_3` (Tag 3, „Frühstück, Mittwoch (Rally-Nachlese)“)
 - `tomi_x_tour_book` [event] On the orientation tour he ran a book on whether somebody from the Commons would go missing before lunch, knowing Ed. — *möglich*: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) [Option „"Ten on 'somebody'."“ › wenn (s.coins || 0) >= 10]; `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) [Option „"Ten on 'nobody'."“ › wenn (s.coins || 0) >= 10]
 - `tomi_x_umbra_book` [event] He opened a book on which first-year would be first through the Umbra House fence: Ed at evens. — **sicher**: `or_umbra` (Tag 2, „Der Blick auf Umbra House am Ende der Quad-Runde“)

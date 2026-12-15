@@ -1,0 +1,667 @@
+<script>/* 71-q-gideon.js */
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// FIGUREN-QUEST: GIDEON — „The File“ (QUESTS.md › Gideon; Rahmen 70-quests.js). Ein Mann, dem Gideons Familie Geld schuldet, will von ihm
+// zu jedem auffälligen Erstjahr ein Papier über Hebel: was jemand braucht, was er fürchtet, wen er liebt. Rowans Seite ist leer, und
+// sie ist am Sonntag fällig. Die Quest nennt den Mann NIE beim Namen („a man I owe“); vor Tag 61 ruft er sonntags um sieben an, ab Tag 61
+// ist er auf der Insel und will das Papier sonntags um sieben in der Hand (sechster Stock des Towers, nur angedeutet). Das bereitet
+// gideon_e2 („By whom“) vor, ohne es vorwegzunehmen. Kein Duell. Geschlossene Module: die Akte STORY.gfile (71-q-gideon-file.js) und
+// das Terrassenbuch STORY.terracebook (71-q-gideon-book.js). Szenen q_gideon_…, Flags/Vars q_gideon_…. KEIN Questlog, keine Toasts.
+//
+// WANN: Tag 28–80 (Akt 2: die Quest legt Gideons Auftraggeber offen; Akt 1 erlaubt nur den Schatten), nicht an BLOCK-Tagen. Start morgens
+//   in Bungalow 7 (07:00–08:40), Nathan zu Hause; ist Nathan ausgehöhlt, sagt es Baylee auf der Veranda. In Inya-Läufen ist Gideon
+//   Opfer: der Rahmen sperrt den Start ab Tag 26 bis memories_back_gideon; eine laufende Quest schützt ihn. Gideon ist nie Wirt.
+// ABLAUF
+//   Start q_gideon_start: Nathan, laut, beim ersten Frühstück auf der Koje: „Glove guy asked me if you snore! And if you get letters!
+//     I said yes to both, was that wrong?“ (Spur 1, q_gideon_nathan). Stufe 1.
+//   STUFE 1, Merken. Spur Anni (Option „Has Gideon been anywhere he doesn't usually go?“): ihr Buch, Mr. Pryce zweimal nach neun aus
+//     dem Tower, Sand an den Schuhen, die Commons sind „out of pattern“ (q_gideon_anni). Spur Tomi (Option „Has anybody been buying
+//     anything about me?“): „Now I'm selling you that I sold it. Same price.“ Drei Coins oder ein Gefallen (q_gideon_tomi,
+//     q_gideon_tomi_favor). Zwei Spuren genügen (Nathan zählt); fehlen Anni und Tomi beide, genügt Nathan ab dem Tag danach.
+//     Stellen: Option bei Gideon „You've been asking about me.“ nur abends (18:00–22:30) auf der Spectral-Terrasse (sonst „We need to
+//     talk.“ → „The terrace, after eight.“). q_gideon_confront: vor Zeugen (Terrasse voll bis 21:30) leugnet er makellos
+//     (q_gideon_denied, Var q_gideon_deny = Tag; nächster Versuch erst am nächsten Abend). Warten, bis die Terrasse leer ist (21:40):
+//     Geständnis, die vier Wege, „A file that's entirely true and entirely useless.“, sechs Überschriften, vier Regeln, sechs Quellen,
+//     Karteikarten (STORY.gfile.start), er trägt Rowan ins Terrassenbuch ein (erster Gast, den er je eingetragen hat). Fällig: der erste
+//     Sonntag mindestens drei Tage später (DUE_FROM; sonst der nächste, und er sagt es). Stufe 2, Kalender.
+//   STUFE 2, Material und Entwürfe. Option „What would you tell a stranger about me?“ bei Nathan, Baylee, Anni, Georgie, Pippa (ab
+//     Friendly; darunter „I don't know you that well yet“, an dem Tag nicht noch einmal), Magnus, Cati, Zeynep (öffentliche Bücher,
+//     ohne Schwelle). Jede Antwort ist eine Karteikarte (STORY.gfile.give). Das Terrassenbuch gibt „Mr. Pryce“ (Friends), sobald Rowan es
+//     liest. Entwurf: abends 19:00–21:45 im Lesesaal der Library (Gideon am Tisch, STORY.stageAt), einer je Abend, am Tag vor dem Sonntag
+//     zuletzt: q_gideon_draft öffnet die Akte (Pixel-Oberfläche), Gideon nennt genau einen Einwand; ein sauberer Entwurf beendet die
+//     Abende (q_gideon_clean). Hat Rowan „Mr. Pryce“ unter Friends gelegt: „You'd put me in it.“ — „You're the one person he can't get
+//     any more out of.“ (q_gideon_pryce_said, einmal).
+//     Leona (q_gideon_leona, Library 18:00–21:20, an einem Abend NACH dem ersten Entwurf, wenn sie dort sitzt): „You and Mr. Pryce were in
+//     here till ten, writing about you. Idle interest.“ Schweigen (q_gideon_leona_kept), andeuten (Flag leona_files_lead) oder Gideon
+//     nennen (Flag leona_knows_gideon). Genannt: beim nächsten Treffen merkt Gideon es („You've told someone something about me. I can see
+//     it on them.“), nimmt die Akte und macht sie allein fertig (q_gideon_cold, Var q_gideon_cold_day; Zuneigung −3).
+//   ENDE q_gideon_end (Sonntag, Spectral-Terrasse, 19:20–22:45; Ereignis beim Betreten und Klick auf Gideon): er hat um sieben die beste
+//     Fassung geschickt (STORY.gfile.send). Sauber: „He said: ‚Dull boy.‘“; sonst nennt er, was drin geblieben ist (Hebel, Name, leere
+//     Überschrift, Ungeprüftes). Dann zieht er den linken Handschuh aus, wischt die Handfläche an der Hose ab (gideon_x_sweats) und
+//     gibt Rowan zum ersten Mal die Hand: „For once, both copies are the same.“ Den Handschuh gibt er ihm: „I'll know where it is.“
+//     QUEST.finish (Skill „Adjourned“), Gegenstand „Gideon's Left Glove“. Kalt (Leona genannt): Handschuh wortlos, kein Händedruck,
+//     QUEST.finish, Zuneigung −2. Ohne jeden Entwurf: „I sent what I had. It was all true.“ QUEST.fail (q_gideon_lapsed), seine
+//     eigene, wahre Akte geht hinaus (STORY.gfile.send("own")).
+//     Nicht da am Sonntagabend: ab dann Option „How did Sunday go?“ (q_gideon_after, gleiche Fassungen ohne Terrasse). Fragt Rowan
+//     sieben Tage nicht, endet die Quest still als geschafft (q_gideon_owed); der Handschuh wartet weiter auf die Frage.
+// FOLGEN (für marrow_e1, marrow_e2, marrow_e3, leona_e2, gideon_e2; im Code noch nicht gebaut, QUESTS.md › Gideon „Gebaut“):
+//   STORY.gfile.quote(s) (harmloser Eintrag, den der Mann ab Tag 61 zitiert), .lever(s) (rent | money_home | phone | stage_fright | pride
+//   | aunt_phone), .exposed(s) (Figur, die er ansprechen wird); Flags leona_files_lead, leona_knows_gideon, q_gideon_leona_kept,
+//   q_gideon_cold, q_gideon_clean, q_gideon_lapsed.
+// TERMINE UND VERFALL: Stufe 1 verfällt nach 14 Tagen ohne Fortschritt still (QUEST.fail, q_gideon_lapsed; er schickt seine eigene
+//   Akte). Stufe 2 verfällt nicht: der Sonntag kommt; ohne Entwurf siehe oben. Sperrtage über BLOCK.
+// STIMMUNG (talkMood): sieben Tage nach q_gideon_cold grüßt Gideon nur „Mr. Vance.“ (q_gideon_cold_mood); am Tag nach dem Leugnen eine
+//   Zeile zu höflich (q_gideon_denied_mood).
+// GELESEN: met_*, <id>_hollowed, memories_back_<id>, s.post (home, n, out), KNOWS cati_7, s.duels (Placements, Partien gegen Georgie),
+//   Zuneigung (BOND), jessica_tea (Terrassenbuch), dee_sent_40.
+// NEUE FLAGS: q_gideon_nathan, q_gideon_anni, q_gideon_tomi, q_gideon_tomi_favor, q_gideon_denied, q_gideon_admit, q_gideon_pryce_said,
+//   q_gideon_ask_<id>, q_gideon_leona_done, q_gideon_leona_kept, leona_files_lead, leona_knows_gideon, q_gideon_noticed, q_gideon_cold,
+//   q_gideon_clean, q_gideon_ended, q_gideon_lapsed, q_gideon_owed, q_gideon_unsent, q_gideon_book_seen; Vars q_gideon_d0, q_gideon_deny, q_gideon_admit_day,
+//   q_gideon_due, q_gideon_dday, q_gideon_no_<id>, q_gideon_cold_day, q_gideon_fday, q_gideon_sig, q_gideon_sigday.
+// NEUE FAKTEN: data/knowledge/k84-q-gideon.json. NEUER GEGENSTAND: „Gideon's Left Glove“ (sprites-items.js).
+// NEU AUF DER KARTE: das Terrassenbuch (Pult), Catis Waage und Heft, Zeyneps Klapptisch mit Ledger (71-q-gideon-book.js).
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+(function(world, scene){
+const W = STORY.world, Q = STORY.quest, GF = STORY.gfile, TB = STORY.terracebook;
+const ID = "gideon";
+const F = (k) => (s) => !!(s.flags || {})[k], NF = (k) => (s) => !(s.flags || {})[k];
+const AND = (...f) => (s) => f.every(g => g(s)), OR = (...f) => (s) => f.some(g => g(s)), NOT = (f) => (s) => !f(s);
+const V = (s, k) => (s.vars || {})[k];
+const AL = (id) => (typeof DATA !== "undefined" && DATA.alias && DATA.alias[id]) || undefined;
+const SAY = (id, text, o) => { const st = Object.assign({ say: id, text }, o || {});
+  if (!("alias" in st)) Object.defineProperty(st, "alias", { enumerable: true, configurable: true, get: () => AL(id) }); return st; };
+const ME = (t) => ({ say: "rowan", text: t });
+const N = (t, o) => Object.assign({ text: t }, o || {});
+const OPT = (t, steps, o) => Object.assign({ text: t, steps: (t.charAt(0) === "\"" ? [ME(t)] : []).concat(steps || []) }, o || {});
+const SET = (k, v) => ({ run: (s) => { s.vars = s.vars || {}; s.vars[k] = typeof v === "function" ? v(s) : v; }, _h: ["set", k] });
+const GI = (t, o) => SAY("gideon", t, o);
+const NA = (t, o) => SAY("nathan", t, o);
+const BA = (t, o) => SAY("baylee", t, o);
+const AN = (t, o) => SAY("anni", t, o);
+const TO = (t, o) => SAY("tomi", t, o);
+const LE = (t, o) => SAY("leona", t, o);
+const RUN = (s) => Q.running(s, ID);
+const STG = (s) => Q.stage(s, ID);
+const AT_STAGE = (...n) => (s) => RUN(s) && n.indexOf(STG(s)) >= 0;
+const MIN = (h, m) => h * 60 + (m || 0);
+const AT_LEAST = (m) => ({ run: (s) => { if (s.minutes < m) s.minutes = m; }, _h: ["at_least", m] });
+const NOT_HOST = (id) => (s) => { try { return !!(s.flags || {})["memories_back_" + id]
+  || !(s.day >= 27 && typeof STORY.visitorHost === "function" && STORY.visitorHost(s) === id); } catch (e) { return true; } };
+const UP = (id) => (s) => !(s.flags || {})[id + "_hollowed"] && NOT_HOST(id)(s);
+const PLACE = (id, s) => { try { const P = STORY.talkHelp && STORY.talkHelp.place; return P ? P(id, s) : null; } catch (e) { return null; } };
+const MET_ = (id) => (s) => !!(s.flags || {})["met_" + id];
+const BONDN = (s, id) => { try { return BOND(s, id); } catch (e) { return 1; } };
+const KN = (k) => (s) => KNOWS(s, k);
+const GLOVE = "Gideon's Left Glove";
+const DAYS_ = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const DOW = (d) => ((d - 1) % 7 + 7) % 7;                       // 0 = Montag (Tag 1), 6 = Sonntag
+const DAYNAME = (d) => DAYS_[DOW(d)];
+const WHEN = (s, d) => d === s.day ? "Tonight" : d === s.day + 1 ? "Tomorrow" : DAYNAME(d);
+const MR = (s) => s.day >= 61;                                   // ab Tag 61 ist der Mann auf der Insel (Bibel: marrow, Gästesuite)
+
+// ═══════════════ Tage ═══════════════
+const BLOCK = new Set([12, 19, 20, 23, 26, 27, 47]);
+const START_OK = (s) => s.day >= 28 && s.day <= 80 && !BLOCK.has(s.day) && UP(ID)(s) && (UP("nathan")(s) || UP("baylee")(s));
+// Fälligkeit: der erste Sonntag mindestens drei Tage nach dem Geständnis (zwei Abende für Entwürfe), kein Sperrtag
+const DUE_FROM = (d) => { let x = d + 1; while (DOW(x) !== 6) x++; if (x - d < 3) x += 7; while (BLOCK.has(x)) x += 7; return x; };
+const FIRST_SUN = (d) => { let x = d + 1; while (DOW(x) !== 6) x++; return x; };
+const DUE = (s) => V(s, "q_gideon_due") || 0;
+const DRAFT_FROM = MIN(19), DRAFT_TO = MIN(21, 45), END_FROM = MIN(19, 20), END_TO = MIN(22, 45);
+const COLD = F("q_gideon_cold");
+const NOTICE = (s) => F("leona_knows_gideon")(s) && NF("q_gideon_noticed")(s);
+const SENT_TIME = (s) => AT_STAGE(2, 3)(s) && !!DUE(s) && (s.day > DUE(s) || (s.day === DUE(s) && s.minutes >= END_FROM));
+const DRAFT_DAY = (s) => AT_STAGE(2)(s) && !!DUE(s) && s.day > (V(s, "q_gideon_admit_day") || 0) && s.day < DUE(s) && !COLD(s) && !GF.clean(s);
+const DRAFT_OPEN = (s) => DRAFT_DAY(s) && s.minutes >= DRAFT_FROM && s.minutes < DRAFT_TO && UP(ID)(s);
+const END_DUE = (s) => AT_STAGE(2, 3)(s) && DUE(s) === s.day && s.minutes >= END_FROM && s.minutes <= END_TO && NF("q_gideon_ended")(s);
+
+// ═══════════════ Anmelden ═══════════════
+Q.def(ID, {
+  title: "The File",
+  start: "q_gideon_start",
+  window: START_OK,
+  cheat: (s) => {
+    if (s.day < 28) s.day = 29;
+    while (!START_OK(s) && s.day < 80) s.day++;
+    s.minutes = MIN(7, 20);
+    s.flags = s.flags || {}; s.vars = s.vars || {};
+    s.flags.met_gideon = true;
+  }
+});
+
+// ═══════════════ Spuren ═══════════════
+const ANNI_OK = (s) => MET_("anni")(s) && UP("anni")(s);
+const TOMI_OK = (s) => UP("tomi")(s);
+const TRACES = (s) => (F("q_gideon_nathan")(s) ? 1 : 0) + (F("q_gideon_anni")(s) ? 1 : 0) + (F("q_gideon_tomi")(s) ? 1 : 0);
+const CAN_CONFRONT = (s) => AT_STAGE(1)(s) && (TRACES(s) >= 2 || (!ANNI_OK(s) && !TOMI_OK(s) && s.day > (V(s, "q_gideon_d0") || s.day)))
+  && V(s, "q_gideon_deny") !== s.day;
+const ON_TERRACE_EVE = (s) => s.location === "spectral_terrace" && s.minutes >= MIN(18) && s.minutes < MIN(22, 30);
+const WITNESSES = (s) => s.minutes < MIN(21, 30);
+const D0 = (s) => V(s, "q_gideon_d0") || s.day;
+
+// ═══════════════ Start (Bungalow 7, morgens) ═══════════════
+scene("q_gideon_start", {
+  background: "commons_room", endAt: "@stay",   // Nathan im Zimmer oder Baylee auf der Veranda: Rowan bleibt, wo das Ereignis ihn fand
+  steps: [
+    QUEST.begin(ID), QUEST.stage(ID, 1), SET("q_gideon_d0", (s) => s.day),
+    { when: NOT(UP("nathan")), jump: "baylee" },
+    { show: "nathan" },
+    N("Nathan is sitting up in the top bunk with a plate of toast balanced on his knees, which is against two of Mama's rules and one of physics. First breakfast, he calls it. Second breakfast is at Mama's, and he intends to be on time for that as well."),
+    NA(`"Oh! ROWAN! I forgot to tell you!" Crumbs, everywhere. "Glove guy asked me if you snore! And if you get letters! I said yes to both, was that wrong?"`),
+    { choice: [
+      OPT(`"Gideon asked you that? When?"`, [
+        NA(`"Yesterday! At the Terraces! He was really polite about it, which is how I knew it was weird. He said 'Mr. Whisper.' Nobody says Mr. Whisper. My DAD doesn't say Mr. Whisper."`) ]),
+      OPT(`"Did he say why?"`, [
+        NA(`"No! I asked! He said he takes an interest. In what, I said. 'In everything, Mr. Whisper.' And then he WROTE something down. In front of me!"`) ]),
+      OPT(`"Yes to both is fine."`, [
+        NA(`"Good! Because it's TRUE. You snore like a kettle that's thinking about it." A beat. "No offense."`) ])
+    ] },
+    NA(`"Then he asked what the letters smell like. I said soap! Because they DO! Your aunt's letters smell like a whole laundromat."`),
+    N("He looks at the toast for a moment, and when he goes on it's at about half his usual volume."),
+    NA(`"That's not a normal thing to ask. Is it."`),
+    { think: "Gideon doesn't ask anything for nothing. And he wrote it down." },
+    LEARN("gideon_x_q_asked_nathan"),
+    NOTE(ID, "Asked Nathan whether you snore and whether you get letters, and what the letters smell like. Politely. Then wrote it down."),
+    { flag: "q_gideon_nathan" },
+    { time: 10 },
+    { end: true },
+    { label: "baylee" },
+    { bg: "commons_beach" },
+    { show: "baylee" },
+    N("Baylee is on the porch step with his coffee, the way he is every morning, looking at the sea as though it might need him."),
+    BA(`"Glove fella came by the steps yesterday."`),
+    N("A pause."),
+    BA(`"Asked if you get letters."`),
+    N("A long pause."),
+    BA(`"Said I didn't know." He drinks his coffee. "I know."`),
+    { think: "Gideon doesn't ask anything for nothing." },
+    LEARN("gideon_x_q_asked_nathan"),
+    NOTE(ID, "Asked Baylee whether you get letters. Baylee said he didn't know."),
+    { flag: "q_gideon_nathan" },
+    { time: 10 }
+  ]
+});
+
+// ═══════════════ Stellen (Spectral-Terrasse, abends) ═══════════════
+const DUE_SAY = (s) => { const d = DUE(s), first = FIRST_SUN(s.day);
+  const when = MR(s) ? "Sunday at seven he holds out his hand, and something has to be in it." : "He telephones on Sundays at seven.";
+  return d === first ? `"${when} This Sunday. That leaves ${["no", "one", "two", "three", "four", "five", "six"][d - s.day - 1]} ${d - s.day === 2 ? "evening" : "evenings"} for drafts."`
+    : `"${when} Not this Sunday; it's too close. I've told him the one after. He allows that once."`; };
+scene("q_gideon_confront", {
+  background: "spectral_terrace", endAt: "spectral_terrace",
+  steps: [
+    { show: "gideon" },
+    { when: NOT(WITNESSES), jump: "alone" },
+    N("Gideon has his end of the marble bar, a glass of water he hasn't touched and his notebook closed beside it, angled so that he can see the whole terrace and the stairs. The terrace is still half full: towels on the loungers, somebody's music, a game at the far table, Anni on her bench with her book."),
+    GI(`"Mr. Vance." Courteous. "Residents and their guests. You have the look of a man with a question."`),
+    { choice: [
+      OPT("Say it here, in front of the terrace.", [
+        ME(`"You've been asking Nathan about me. And buying things from Tomi."`),
+        GI(`"Mr. Whisper," pleasantly, and just loud enough for the nearest loungers, "will tell anybody anything, at volume, before they've finished asking. I asked him whether the cove sleeps well. He told me about you. I could hardly stop him."`),
+        GI(`"And Mr. Reyes sells everything that isn't nailed down, and a few things that are. If I bought anything from him, Mr. Vance, it was a rumor about the price of sleeves."`),
+        N("Somebody at the next table laughs. Gideon smiles at you, very kindly, the way one smiles at a player who has just shown his hand."),
+        { think: "Flawless. He won't give an inch with anyone listening. Another night, then, and wait until they've gone." },
+        { flag: "q_gideon_denied" }, SET("q_gideon_deny", (s) => s.day),
+        NOTE(ID, "Denied everything on the terrace, in front of half the Tower, without a single wrong note."),
+        { time: 15 },
+        { end: true } ]),
+      OPT("Sit down at the far end and wait for the terrace to empty.", [
+        N("You take the last lounger by the rail and wait. Gideon doesn't look at you once, which is how you know he knows you're there."),
+        AT_LEAST(MIN(21, 32)),
+        N("One by one the terrace empties. The music goes. The game at the far table ends in an argument about the rules and goes indoors to finish it. At half past nine Anni closes her book and goes in to get ready for her round at ten. The pool lights stay on for nobody.") ])
+    ] },
+    { label: "alone" },
+    { show: "gideon" },
+    N("Gideon is alone at the end of the marble bar. The pool throws green light up under the lamps."),
+    ME((s) => `"You've been asking about me. Nathan${F("q_gideon_tomi")(s) ? ". Tomi" : ""}.${F("q_gideon_anni")(s) ? " And Anni has your hours in her book." : ""}"`),
+    N("He doesn't deny it. He doesn't do anything at all for a moment, and then he moves his glass an inch to the left."),
+    GI(`"Sit down, Mr. Vance. Not there; there. The lamp should be behind you, not behind me."`),
+    GI(`"There is a man I owe." He says it to the pool. "My family owes him, strictly speaking. A great deal. I don't know how much, which is rather the point."`),
+    GI((s) => MR(s) ? `"He's on the island now. He likes to see the work. Sunday at seven, he holds out his hand."` : `"He telephones on Sundays at seven. Every Sunday. I tell him things."`),
+    GI(`"He wants a paper on every first-year worth noticing. What they need. What they're afraid of. Whom they love." A pause. "You were written in by hand, Mr. Vance. You are the most noticeable person on this island, and your page is empty. It's the only empty page I have."`),
+    GI(`"Consider the position." He sets the glass in the middle of the table, like a card. "If I send nothing, he sends somebody less careful than I am."`),
+    GI(`"If I send lies, he finds out. He checks everything against a second source. Then he sends somebody less careful, and he looks at me differently."`),
+    GI(`"If I send the truth, you live with whatever he does with it."`),
+    N("He takes a black notebook out of his inside pocket, and then a second one, identical, and lays them side by side. He opens both. The left-hand pages are the same in each. The right-hand pages are not."),
+    GI(`"There is a fourth way, and I can't do it alone. A file that's entirely true and entirely useless."`),
+    { choice: [
+      OPT(`"Why tell me?"`, [
+        GI(`"Because you asked alone." The thin smile. "And because I can't do the fourth way without the person it's about. I know what's true about you. I don't know what's useless."`) ]),
+      OPT(`"You could have just refused him."`, [
+        GI(`"I could." Evenly. "And then I would be the empty page."`) ]),
+      OPT(`"All right. Let's write it."`, [
+        GI(`"Good." He says it the way other people say thank you.`) ])
+    ] },
+    GI(`"Six headings. Family, Money, Habits, Game, Friends, Weakness. He likes the same six for everybody; it saves him reading."`),
+    GI(`"Four rules. One: an entry under every heading. He sends empty headings back, and then he asks somebody else."`),
+    GI(`"Two: nothing he can use. No money trouble he could pay. No fear he could promise to cure. No name he could reach somebody through."`),
+    GI(`"Three: everything true, and written down somewhere he already reads. Your admission file; don't ask me how he has it, I didn't. Miss Brandt's corridor book. The ladder board."`),
+    GI(`"Miss Arslan's ledger. Miss Fagundes's post book; she weighs every letter. And that." He nods at the lectern by the terrace door. "The terrace book."`),
+    GI(`"Four: at most one thing he already has. One looks like honesty. Two, and he counts padding."`),
+    N("He slides a packet of white index cards across the marble, unlined, the cellophane still on."),
+    GI(`"Write down what you'd say about yourself. Then ask people what they'd tell a stranger about you. It's a normal question. Friends ask it."`),
+    GF.start(),
+    { flag: "q_gideon_admit" }, SET("q_gideon_admit_day", (s) => s.day), SET("q_gideon_due", (s) => DUE_FROM(s.day)),
+    GI((s) => DUE_SAY(s)),
+    GI(`"The reading room in the Library, any evening from seven. Bring the cards. One draft an evening; I read slowly, and so does he. I'll tell you what's wrong with it, one thing at a time."`),
+    N((s) => `On your way out he stops at the lectern by the terrace door, takes the pen on its brass chain, and writes in a small upright hand. You read it upside down: G. Pryce. Guest: ${INIT(s)}. Vance. And the time, to the minute.`),
+    TB.sign("gideon_rowan", null, "G. Pryce"),
+    GI(`"Now you're a guest." Not quite a smile. "It's the first time I've signed for anybody. Don't make a habit of it."`),
+    QUEST.stage(ID, 2),
+    AFF(ID, 2, "Asked me alone, and listened"),
+    LEARN("gideon_x_q_man_owed", "gideon_x_q_four_ways", "gideon_x_q_two_notebooks", "gideon_x_q_first_signed"),
+    TELL(ID, "rowan_x_q_asked_alone"),
+    NOTE(ID, "There is a man his family owes. He wants a paper on you by Sunday. Gideon would rather send one that's entirely true and entirely useless, and needs you to write it."),
+    { time: 10 },
+    TB.out("gideon_rowan")
+  ]
+});
+
+// ═══════════════ Stimmung (STORY.talkMood) ═══════════════
+scene("q_gideon_denied_mood", {
+  steps: [
+    { show: "gideon" },
+    GI(`"Mr. Vance." A shade more courteous than yesterday, which is the only sign that anything happened at all. "Good day to you."`),
+    { time: 1, talk: true }
+  ]
+});
+scene("q_gideon_cold_mood", {
+  steps: [
+    { show: "gideon" },
+    N("Gideon says \"Mr. Vance,\" exactly as he always has, and nothing else. His notebook stays shut. You are aware of it being shut."),
+    { time: 1, talk: true }
+  ]
+});
+STORY.talkMood = STORY.talkMood || [];
+STORY.talkMood.push(
+  { id: ID, when: (s) => COLD(s) && s.day - (V(s, "q_gideon_cold_day") || 0) <= 7 && s.day > (V(s, "q_gideon_cold_day") || 0), scene: "q_gideon_cold_mood" },
+  { id: ID, when: (s) => AT_STAGE(1)(s) && V(s, "q_gideon_deny") === s.day - 1, scene: "q_gideon_denied_mood" }
+);
+
+// ═══════════════ Stufe 2: das Terrassenbuch gibt die Karte „Mr. Pryce“ ═══════════════
+scene("q_gideon_book", {
+  steps: [
+    N((s) => `At the bottom of the last page with any writing on it, in a small upright hand you know: G. Pryce. Guest: ${INIT(s)}. Vance. The time in, to the minute, and the time out.`),
+    { when: NF("q_gideon_book_seen"), think: "That's me. As his guest. True, and written down where anybody with a reason can read it." },
+    { flag: "q_gideon_book_seen" },
+    GF.give("pryce")
+  ]
+});
+TB.after({ when: (s) => AT_STAGE(2, 3)(s) && !GF.has(s, "pryce") && !!TB.signed(s, "gideon_rowan"), scene: "q_gideon_book" });   // Schritt am Ende von terracebook_read
+
+// ═══════════════ Entwürfe (Library, Lesesaal, abends) ═══════════════
+const ASSISTS = (s) => [].concat((GF.last(s) || {}).assist || []);
+const ASSIST_SAY = (s, i) => GF.said(s, ASSISTS(s)[i] || "").replace(/^Gideon: /, "");
+const DRAFTED_TODAY = (s) => V(s, "q_gideon_dday") === s.day;
+const LAST_EVE = (s) => s.day + 1 >= DUE(s);
+scene("q_gideon_draft", {
+  background: "library", endAt: "library",
+  steps: [
+    { show: "gideon" },
+    { when: NOTICE, jump: "notice" },
+    { when: DRAFTED_TODAY, jump: "again" },
+    N("Gideon has the reading table under the green lamp, two black notebooks squared to its edge, his gloves folded on top of them. The Library is nearly empty; somewhere behind the stacks a trolley squeaks.", { when: (s) => GF.count(s) === 0 }),
+    N("Same table, same lamp, the two notebooks squared to the edge. He takes his gloves off to turn pages and puts them on again when he's finished.", { when: (s) => GF.count(s) > 0 }),
+    GI((s) => GF.count(s) === 0 ? `"Show me."` : `"Again, then."`),
+    { fx: async (C, S) => GF.open(S) },
+    GF.record(),
+    { when: (s) => !GF.last(s), jump: "none" },
+    SET("q_gideon_dday", (s) => s.day),
+    // „Mr. Pryce“ unter Friends, beim ersten Mal
+    { when: (s) => GF.lastDraftHas(s, "pryce") && NF("q_gideon_pryce_said")(s), jump: "pryce" },
+    { label: "verdict" },
+    { when: (s) => !!(GF.last(s) || {}).ok, jump: "clean" },
+    N("He reads the draft once, then again, the way he goes over a game afterwards, move by move. Then he puts one gloved finger on one card."),
+    GI((s) => GF.objection(s)),
+    GI((s) => GF.hint(s), { when: (s) => !!GF.hint(s) }),
+    { when: (s) => !!(GF.last(s) || {}).assist, jump: "assist" },
+    { label: "close" },
+    GI((s) => LAST_EVE(s) ? `"That was the last evening. On Sunday I'll send the best of them."` : `"One thing at a time. Tomorrow evening."`),
+    AT_LEAST(MIN(21, 30)),
+    { time: 15 },
+    { exit: "gideon" },
+    { end: true },
+    { label: "assist" },
+    N((s) => ASSISTS(s).length > 1 ? `He takes ${["", "one", "two", "three", "four", "five"][ASSISTS(s).length]} cards from your packet, writes on each in his small upright hand, and slides them across.` : "He takes a card from your packet, writes on it in his small upright hand, and slides it across."),
+    GI((s) => ASSIST_SAY(s, 0)), GI((s) => ASSIST_SAY(s, 1), { when: (s) => ASSISTS(s).length > 1 }), GI((s) => ASSIST_SAY(s, 2), { when: (s) => ASSISTS(s).length > 2 }),
+    GI(`"From a source I know he reads. Use it or don't."`),
+    { jump: "close" },
+    { label: "pryce" },
+    N("Under Friends, Gideon stops."),
+    GI(`"You'd put me in it."`),
+    { choice: [
+      OPT(`"You're the one person he can't get any more out of."`, [
+        N("He looks at the card for a long moment. Then he takes off his left glove, turns the card a degree straighter with a bare fingertip, and puts the glove back on."),
+        AFF(ID, 1, "Put me in my own file") ]),
+      OPT(`"It's true. It's written down. You signed it yourself."`, [
+        GI(`"So I did." Very dry. "How resourceful."`) ])
+    ] },
+    { flag: "q_gideon_pryce_said" }, LEARN("gideon_x_q_put_me_in"),
+    { jump: "verdict" },
+    { label: "clean" },
+    N("He reads it three times. Then he opens both black notebooks and copies the six lines into each, one after the other, in the same small upright hand, and turns them round so you can see."),
+    N("The left-hand pages are the same. So, for once, are the right."),
+    GI(`"True. Every line." He blots it. "And nothing in it."`),
+    GI((s) => `"It goes on Sunday. You needn't come to the reading room again." A pause. "${MR(s) ? "Afterwards, the terrace. I'll come down." : "Afterwards, the terrace. I'll come out after the call."}"`),
+    { flag: "q_gideon_clean" },
+    AFF(ID, 2, "Built a useless file with me"),
+    LEARN("gideon_x_q_clean"),
+    NOTE(ID, "Finished the file with him in the Library reading room: six lines, every one true, nothing in it a man could use. He copied it into both notebooks."),
+    AT_LEAST(MIN(21, 30)),
+    { time: 15 },
+    { exit: "gideon" },
+    { end: true },
+    { label: "none" },
+    GI(`"Not tonight, then." He doesn't seem to mind. "The cards will keep. So will I."`),
+    { talk: true, time: 2 },
+    { end: true },
+    { label: "again" },
+    GI(`"One draft an evening, Mr. Vance. I'm still reading this one."`),
+    { talk: true, time: 1 },
+    { end: true },
+    { label: "notice" },
+    N("Gideon looks up when you come in. Then he looks past you, at the corner table by the archive door, where Leona is reading with her steel watch turned to the inside of her wrist. Then back at you."),
+    GI(`"You've told someone something about me." Quite quietly. "I can see it on them."`),
+    N("He doesn't ask whom. He doesn't ask what. He squares the two notebooks, puts them away in his inside pocket, and stands."),
+    GI(`"I'll finish it myself. Good evening, Mr. Vance."`),
+    { flag: "q_gideon_noticed" }, { flag: "q_gideon_cold" }, SET("q_gideon_cold_day", (s) => s.day),
+    AFF(ID, -3, "Told someone about me"),
+    LEARN("gideon_x_q_noticed"),
+    NOTE(ID, "Saw on Leona that you had told her about him. Took the file back to finish alone."),
+    { exit: "gideon" },
+    { time: 10 }
+  ]
+});
+
+// ═══════════════ Leona (Library, an einem späteren Abend) ═══════════════
+const LEONA_DUE = (s) => AT_STAGE(2)(s) && GF.count(s) >= 1 && NF("q_gideon_leona_done")(s)
+  && MET_("leona")(s) && UP("leona")(s) && PLACE("leona", s) === "library" && s.minutes >= MIN(18) && s.minutes <= MIN(21, 20) && !COLD(s);
+scene("q_gideon_leona", {
+  background: "library", endAt: "library",
+  steps: [
+    { show: "leona" },
+    N("Leona is at the corner table of the reading room, by the archive door, with a detective novel face down and a cup of tea she made herself. She doesn't look up until you're level with her, and then she looks up as if she'd been waiting."),
+    LE(`"Mr. Reyes sells me things too. This week he sold me that Mr. Pryce has been buying. About you, mostly."`),
+    LE((s) => `"Rowan. You and Mr. Pryce were in here till ten${GF.count(s) >= 2 ? ", again" : ""}, writing about you." She turns a page of the novel she isn't reading. "Idle interest."`),
+    { choice: [
+      OPT("Say nothing. Smile, and keep walking.", [
+        N("You smile. You don't stop."),
+        LE(`"You keep other people's secrets." A small nod, as if a column had come out right. "That's rarer than you'd think."`),
+        { flag: "q_gideon_leona_kept" }, AFF("leona", 1, "Kept someone else's secret"),
+        LEARN("leona_x_q_reading_room"), TELL("leona", "rowan_x_q_discreet") ]),
+      OPT(`"Someone's collecting files on first-years."`, [
+        LE(`"Is someone." It isn't a question. She doesn't write anything down; she doesn't need to. "Thank you, Rowan. I'll look where you aren't pointing."`),
+        { flag: "leona_files_lead" }, AFF("leona", 1, "Told me about the files"),
+        LEARN("leona_x_q_reading_room") ]),
+      OPT(`"Gideon's being made to write one. About me."`, [
+        LE(`"Thank you, Rowan."`),
+        N("She writes nothing down, which is somehow worse. Her eyes go once to the reading table under the green lamp, and stay there a moment longer than they need to."),
+        LE(`"Made by whom, I wonder." She doesn't ask you. She goes back to the novel.`),
+        { flag: "leona_knows_gideon" }, AFF("leona", 2, "Told me about Gideon"),
+        LEARN("leona_x_q_reading_room") ])
+    ] },
+    { flag: "q_gideon_leona_done" },
+    NOTE("leona", "Noticed you and Gideon writing in the reading room in the evenings. 'Idle interest.'"),
+    { talk: true, time: 3 }
+  ]
+});
+
+// ═══════════════ Ende (Sonntag, Spectral-Terrasse) ═══════════════
+const RES = (s) => GF.result(s) || {};
+const LEFT = (s) => { const r = RES(s); const bits = [];
+  if (r.levers && r.levers.length) bits.push({ rent: "Your aunt's laundromat was still in it. He noticed. He always notices money first.",
+    money_home: "The money going home was still in it. He'll do the sum.", phone: "The phone was still in it. Expect a parcel, and don't open it.",
+    stage_fright: "Your hands were still in it. He asked me, very kindly, whether you'd like to meet a man who helps with nerves.",
+    pride: "The ranking was still in it. He asked whether you'd like a sponsor.", aunt_phone: "Your Sunday calls were still in it. He asked for the number." }[r.levers[0]] || "There was a handle left in it.");
+  if (r.exposed && r.exposed.length) bits.push("He asked who " + ({ nathan: "Nathan Whisper", georgie: "Georgie Santa", freya: "Freya Nordlicht", tobias: "Tobias Crowe", inya: "Inya Bell", fiona: "Fiona Blackwood", maisie: "Maisie Voltage" }[r.exposed[0]] || "your friend") + " is. I told him what's in the admission file. He'll ask somebody else for the rest.");
+  if (r.empty) bits.push("There was an empty heading. He'll ask somebody else to fill it.");
+  if (r.unver) bits.push("Some of it was nowhere written down. He'll go and look himself.");
+  if (r.pad) bits.push("He said it was padded.");
+  return bits.slice(0, 2).join(" "); };
+const END_STEPS = (late) => [
+  { run: (s) => { if (!GF.sent(s)) GF.send(GF.count(s) ? "draft" : "own").run(s); } },
+  { run: (s) => { if (RUN(s) && STG(s) < 3) QUEST.stage(ID, 3).run(s); } },
+  { show: "gideon" },
+  { when: (s) => GF.count(s) === 0, jump: "none" },
+  { when: (s) => COLD(s) || NOTICE(s), jump: "cold" },
+  late ? N("Gideon looks at you for a moment as if deciding where to begin, and then begins at the end, the way he always does.")
+    : N((s) => s.minutes > MIN(19, 40) ? "Gideon is at his end of the marble bar with a glass of water he hasn't touched. The call is over; you can tell by the way he's sitting, which is very straight." : MR(s) ? "Gideon comes out through the terrace door at twenty past seven with the look of a man who has just come down six floors in a lift with somebody he owes, and been very polite the whole way."
+      : "Gideon comes out through the terrace door at twenty past seven with the look of a man who has just been on the telephone and been very polite for a long time."),
+  GI((s) => RES(s).clean ? `"Sent." He sits down. "He read it twice. Then he said: 'Dull boy.'" A pause. "He said it fondly. I've never heard him say anything fondly."` : `"Sent. The best of the drafts." He sits down. "${LEFT(s)}"`),
+  N("Then he takes off his left glove, finger by finger, and wipes his palm on his trousers, twice, quickly, the way you'd wipe down a card table before a game. His hand is damp. He holds it out anyway."),
+  GI(`"For once, both copies are the same."`),
+  { choice: [
+    OPT("Shake his hand.", [
+      N("His grip is brief and exact, and damp, and he doesn't apologize for it.") ]),
+    OPT(`"Your hand's wet."`, [
+      GI(`"Yes." He doesn't take it back. "That's what the gloves are for."`),
+      N("You shake it. Brief, exact, damp. He doesn't apologize for it.") ])
+  ] },
+  N("He looks at the glove in his other hand as if it belonged to somebody else, and holds it out to you."),
+  GI(`"Keep it." The thin smile. "I'll know where it is."`),
+  { item: GLOVE },
+  { when: (s) => RES(s).clean, ...AFF(ID, 3, "Shook my hand") },
+  { when: (s) => !RES(s).clean, ...AFF(ID, 1, "Shook my hand") },
+  LEARN("gideon_x_sweats", "gideon_x_q_glove"),
+  TELL(ID, "rowan_x_q_shook_hand"),
+  NOTE(ID, "Took off his left glove after the Sunday call, wiped his palm and shook your hand for the first time: \"For once, both copies are the same.\" Gave you the glove. \"I'll know where it is.\""),
+  { flag: "q_gideon_ended" },
+  { run: (s) => { if (RUN(s)) QUEST.finish(ID).run(s); } },
+  { time: 20 },
+  { end: true },
+  { label: "cold" },
+  N((s) => late || s.minutes > MIN(19, 40) ? "Gideon gets up when he sees you, as if he'd been waiting to be able to leave." : "Gideon comes out through the terrace door at twenty past seven, and sees you, and doesn't stop."),
+  GI(`"You've told someone something about me. I can see it on them."`, { when: NOTICE }),
+  { flag: "q_gideon_noticed" }, { flag: "q_gideon_cold" },
+  N("He takes off his left glove as he passes, folds it once, and puts it into your hand without a word. Then he goes back inside."),
+  { exit: "gideon" },
+  { think: "He gave me the glove. He didn't give me his hand." },
+  { item: GLOVE },
+  AFF(ID, -2, "Gave you the glove and nothing else"),
+  LEARN("gideon_x_q_glove"),
+  NOTE(ID, "Sent the file on Sunday without you. Gave you his left glove without a word, and went inside."),
+  { flag: "q_gideon_ended" },
+  { run: (s) => { if (RUN(s)) QUEST.finish(ID).run(s); } },
+  { time: 5 },
+  { end: true },
+  { label: "none" },
+  GI(`"I sent what I had." Quietly. "It was all true."`),
+  N("He doesn't say anything else. He doesn't need to. He goes back in through the terrace door, and the lamp over the lectern swings a little in the draft behind him."),
+  { exit: "gideon" },
+  AFF(ID, -2, "Left me to send the truth"),
+  NOTE(ID, "Sent his own file on Sunday, because you never brought him a draft. \"It was all true.\""),
+  { flag: "q_gideon_ended" }, { flag: "q_gideon_lapsed" },
+  { run: (s) => { if (RUN(s)) QUEST.fail(ID).run(s); } },
+  { time: 5 }
+];
+scene("q_gideon_end", { background: "spectral_terrace", endAt: "spectral_terrace", steps: END_STEPS(false) });
+scene("q_gideon_after", { steps: END_STEPS(true) });
+
+// ═══════════════ Ereignisse ═══════════════
+W.events.push(
+  { id: "ev_q_gideon_start", scene: "q_gideon_start", from: "07:00", to: "08:40",
+    when: (s) => START_OK(s) && Q.ready(s, ID) && (UP("nathan")(s) ? (s.location === "commons_room" && PLACE("nathan", s) === "commons_room")
+      : (s.location === "commons_beach" && PLACE("baylee", s) === "commons_beach")) },
+  { id: "ev_q_gideon_leona", scene: "q_gideon_leona", from: "18:00", to: "21:20",
+    when: (s) => LEONA_DUE(s) && s.location === "library" && V(s, "q_gideon_dday") !== s.day },
+  { id: "ev_q_gideon_end", scene: "q_gideon_end", from: "19:20", to: "22:45",
+    when: (s) => END_DUE(s) && s.location === "spectral_terrace" }
+);
+
+// ═══════════════ Bühnenplätze (STORY.stageAt) ═══════════════
+STORY.stageAt = STORY.stageAt || [];
+STORY.stageAt.push({ id: ID, lid: "library", spot: ["campus_core__0", 11, 11], tag: "q_gideon_draft", own: true, scene: "q_gideon_draft",
+  when: (s) => { try { return !!s && (DRAFT_OPEN(s) || (NOTICE(s) && AT_STAGE(2)(s) && DRAFT_DAY(s) && s.minutes >= DRAFT_FROM && s.minutes < DRAFT_TO)); } catch (e) { return false; } } });
+STORY.stageAt.push({ id: ID, lid: "spectral_terrace", spot: ["spectral", 31, 43], tag: "q_gideon_end", own: true, scene: "q_gideon_end",
+  when: (s) => { try { return !!s && END_DUE(s); } catch (e) { return false; } } });
+
+// ═══════════════ Morgens: Verfall, Sonntag verpasst (STORY.earlyWake; liefert nie eine Weckzeit) ═══════════════
+const LAPSE_DAYS = 14;
+STORY.earlyWake = STORY.earlyWake || [];
+STORY.earlyWake.unshift((s) => {
+  try {
+    if (!RUN(s)) return null;
+    const v = s.vars, f = s.flags || {};
+    // Sonntag vorbei: abgeschickt ist abgeschickt; nach sieben Tagen ohne Nachfrage endet die Quest still (der Handschuh wartet)
+    if (STG(s) >= 2 && v.q_gideon_due && s.day > v.q_gideon_due) {
+      if (!GF.sent(s)) GF.send(GF.count(s) ? "draft" : "own").run(s);
+      if (STG(s) < 3) QUEST.stage(ID, 3).run(s);
+      if (!GF.count(s)) { f.q_gideon_lapsed = true; f.q_gideon_unsent = true; v.q_gideon_fday = s.day - 1; QUEST.fail(ID).run(s); return null; }
+      if (s.day - v.q_gideon_due >= 7) { f.q_gideon_owed = true; QUEST.finish(ID).run(s); }
+      return null;
+    }
+    if (STG(s) !== 1) return null;
+    const sig = [STG(s), f.q_gideon_anni ? 1 : 0, f.q_gideon_tomi ? 1 : 0, f.q_gideon_denied ? 1 : 0, v.q_gideon_deny || "-"].join(":");
+    if (v.q_gideon_sig !== sig) { v.q_gideon_sig = sig; v.q_gideon_sigday = s.day; return null; }
+    if (s.day - (v.q_gideon_sigday || s.day) < LAPSE_DAYS) return null;
+    f.q_gideon_lapsed = true; v.q_gideon_fday = s.day - 1;
+    GF.send("own").run(s);
+    QUEST.fail(ID).run(s);
+  } catch (e) {}
+  return null;
+});
+
+// ═══════════════ Kalender (nur der feste Termin, den Rowan kennt) ═══════════════
+(window.ppDatesExtra = window.ppDatesExtra || []).push(
+  { day: (s) => AT_STAGE(2)(s) && DUE(s) ? DUE(s) : null, at: "19:20", short: "Gideon: Sunday",
+    title: "Gideon sends the file at seven. Afterwards, the Spectral terrace", place: "spectral_terrace",
+    known: (s) => AT_STAGE(2)(s) && !!DUE(s) }
+);
+
+// ═══════════════ Gesprächsoptionen (99-talk-route.js, STORY.talkExtra) ═══════════════
+STORY.talkExtra = STORY.talkExtra || [];
+const OPTS = {};
+const ASK = "\"What would you tell a stranger about me?\"";
+const ASKABLE = (id) => (s) => AT_STAGE(2)(s) && !SENT_TIME(s) && !COLD(s) && NF("q_gideon_ask_" + id)(s) && V(s, "q_gideon_no_" + id) !== s.day && UP(id)(s);
+// Antwort mit Karte(n) oder, unter Friendly, die Absage (an dem Tag nicht noch einmal)
+const ANSWER = (id, gate, no, yes, keys) => [
+  ME(ASK),
+  { when: (s) => !gate(s), jump: "no_" + id },
+  ...yes,
+  ...keys.map(k => GF.give(k)),
+  { flag: "q_gideon_ask_" + id },
+  { talk: true, time: 2 },
+  { end: true },
+  { label: "no_" + id },
+  ...no,
+  SET("q_gideon_no_" + id, (s) => s.day),
+  { talk: true, time: 1 }
+];
+const LOST_G = (s) => { const d = s.duels || {}; const ks = Object.keys(d).filter(k => k.indexOf("georgie") >= 0); return ks.some(k => d[k] === "lost") && !ks.some(k => d[k] === "won"); };
+const B1 = (id) => (s) => BONDN(s, id) >= 1;
+OPTS.nathan = [
+  { text: ASK, when: ASKABLE("nathan"), steps: ANSWER("nathan", B1("nathan"),
+    [NA(`"I'd tell them you're my roommate! And then I'd sort of run out." He looks genuinely upset about it. "I don't know you that well yet, Rowan. I'm WORKING on it."`)],
+    [NA(`"A STRANGER? Easy. One: he snores. Not like me. Like a kettle that's thinking about it. And he eats two breakfasts, which, fine, so do I."`),
+     NA(`"Two, and put this in big letters: best friend, me. Nathan Whisper. Bungalow seven, top bunk."`),
+     N("He thinks. You can see him thinking; it moves his whole face."),
+     NA(`"Three. He's nice to me when nobody's looking. That's not for the stranger. That's for you."`, { when: (s) => BONDN(s, "nathan") >= 2 })],
+    ["snores", "bestfriend"]) }
+];
+OPTS.baylee = [
+  { text: ASK, when: ASKABLE("baylee"), steps: ANSWER("baylee", B1("baylee"),
+    [BA(`"Don't know you that well yet."`), N("A pause."), BA(`"Getting there."`)],
+    [N("Baylee thinks about it for so long that you start to think he hasn't heard."),
+     BA(`"Gets up before six."`), N("A pause."), BA(`"Looks at the sea."`), N("A long pause."), BA(`"That's all a stranger gets."`)],
+    ["sea"]) }
+];
+OPTS.anni = [
+  { text: ASK, when: ASKABLE("anni"), steps: ANSWER("anni", B1("anni"),
+    [AN(`"I do not know you that well yet, Mr. Vance. I would not describe a person I do not know. I would show a stranger the book, and you are on two lines of it."`)],
+    [AN(`"I would tell a stranger nothing." She takes out the book anyway, and finds the page without looking for it. "I would show them this."`),
+     AN(`"Mr. Vance: off Spectral Point before my round at ten. Every time. Not once after." She closes it. "It is the only thing about you I have written down. It is also the most useful thing anyone can say about a guest."`)],
+    ["round"]) }
+];
+OPTS.georgie = [
+  { text: ASK, when: ASKABLE("georgie"), steps: ANSWER("georgie", B1("georgie"),
+    [SAY("georgie", `"I don't know you that well yet." Very precisely. Then, in case it was rude: "I know your deck."`)],
+    [SAY("georgie", `"Your turn three is usually wrong."`), N("She considers whether that was rude, and decides it was accurate."),
+     SAY("georgie", `"It's in your replays. Everyone's replays are public. I watched forty."`),
+     SAY("georgie", `"And you've never beaten me." Very quietly, to Ember. "Zeynep wrote it down each time."`, { when: LOST_G }),
+     { when: LOST_G, ...GF.give("never_georgie") }],
+    ["turn3"]) }
+];
+OPTS.pippa = [
+  { text: ASK, when: (s) => ASKABLE("pippa")(s) && s.day >= 12, steps: ANSWER("pippa", B1("pippa"),
+    [SAY("pippa", `"I don't know you that well yet! I've got you a bit soft round the edges." The grin arrives a little late. "Give it a roll or two."`)],
+    [SAY("pippa", `"A stranger? I wouldn't TELL them anything. I'd show them one." She's already in the satchel, among the paper envelopes. "Here. The truest one I've got."`),
+     N((s) => { const x = GF.said(s, "photo").replace(/^Pippa: a print/, "A print").split(". \"")[0]; return x + ", caught mid-sentence, neither of you looking at the camera."; }),
+     SAY("pippa", `"There's a rule: I show people their pictures first. So you're the first to see it."`)],
+    ["photo"]) }
+];
+OPTS.magnus = [
+  { text: ASK, when: (s) => ASKABLE("magnus")(s) && MET_("magnus")(s), steps: ANSWER("magnus", () => true, [],
+    [SAY("magnus", `"A stranger? I'd tell them the numbers. Numbers are the only part a stranger can check." He swipes. He doesn't look up.`),
+     SAY("magnus", `"Worst matchup on the ladder: slow control decks. Forty-four point one, over two hundred and six games." A swipe. "It's on the board, Vance. Anyone can read it. I read it every morning."`)],
+    ["worst_rate"]) }
+];
+OPTS.cati = [
+  { text: ASK, when: (s) => ASKABLE("cati")(s) && MET_("cati")(s), steps: ANSWER("cati", () => true, [],
+    [SAY("cati", `"A stranger? Wildcard, I'm the post. I'd tell a stranger the grams." She opens the small notebook beside the brass scale and runs a finger down a column.`),
+     SAY("cati", (s) => GF.said(s, "grams").replace(/^Cati: /, "").replace(/ It's in my book\."$/, "\"")),
+     SAY("cati", `"It's all in my book. Sealed things are none of my business. Weights are."`)],
+    ["grams"]) }
+];
+OPTS.zeynep = [
+  { text: ASK, when: (s) => ASKABLE("zeynep")(s) && MET_("zeynep")(s), steps: ANSWER("zeynep", () => true, [],
+    [SAY("zeynep", `"Nothing." She doesn't look up from the ledger. "I would show them the ledger. What is stamped happened. What is not, did not."`),
+     SAY("zeynep", (s) => `"Placement afternoon: ${["a Resuscitation Potion", "fifteen Smug Coins from the council tin", "one Booster Pack", "two Booster Packs and a prismatic Gathering Storm"][["placement_rana", "placement_r2", "placement_r3"].filter(k => (s.duels || {})[k] === "won").length]}. It is the only payment to you that is written anywhere on this island."`)],
+    ["prize"]) }
+];
+// Stufe 1: Spuren
+OPTS.anni.push(
+  { text: "\"Has Gideon been anywhere he doesn't usually go?\"", when: (s) => AT_STAGE(1)(s) && NF("q_gideon_anni")(s) && ANNI_OK(s),
+    steps: [ME("\"Has Gideon been anywhere he doesn't usually go?\""),
+      N("Anni looks at you for a moment as if deciding which paragraph applies. Then she takes a small book out of her jacket, ruled in red, and opens it at a page she doesn't have to look for."),
+      AN(`"I am not noting it. I am telling you."`),
+      AN((s) => `"${DAYNAME(D0(s) - 3)}: Mr. Pryce out of the Tower at 20:51, in at 21:47. ${DAYNAME(D0(s) - 1)}: out at 20:58, in at 21:52. Both nights there was sand on the stairs after him. Commons sand; it is coarser."`),
+      AN(`"He does not go to the Commons. He told the whole terrace so in the first week: only for a debt of honor. It is out of pattern."`),
+      AN(`"I keep his hours, Mr. Vance. They are not in any timetable."`),
+      N("She closes the book, squares it, and puts it away."),
+      { flag: "q_gideon_anni" }, LEARN("anni_x_q_gideon_hours"),
+      NOTE("anni", "Keeps Gideon's hours in a red-ruled book. Twice in one week he went out to the Commons after nine and came back with sand on his shoes. \"It is out of pattern.\""),
+      { talk: true, time: 3 }] }
+);
+OPTS.tomi = [
+  { text: "\"Has anybody been buying anything about me?\"", when: (s) => AT_STAGE(1)(s) && NF("q_gideon_tomi")(s) && TOMI_OK(s),
+    steps: [ME("\"Has anybody been buying anything about me?\""),
+      TO(`"Wildcard. Okay. Policy talk." He opens the binder from the back, where the notebook lives. "Glove-boy bought what you get in the post. I sold him the truth; it's policy. What comes in on the boat is public, the boat's public."`),
+      TO(`"Now I'm selling you that I sold it. Same price."`),
+      TO(`"Three coins. Or a favor, I'm flexible. I write favors down."`),
+      { choice: [
+        OPT("Pay him three Smug Coins.", [{ coins: -3 }], { when: (s) => (s.coins || 0) >= 3, goto: "told" }),
+        OPT(`"Put it down as a favor."`, [{ flag: "q_gideon_tomi_favor" }, TO(`"Favor it is." He writes a line. "I'll know which one when I see it."`)], { goto: "told" }),
+        OPT(`"Never mind."`, [TO(`"Offer stands. Prices don't."`), { talk: true, time: 1 }, { end: true }])
+      ] },
+      { label: "told" },
+      TO((s) => `"Two visits. He asked what comes for you: your aunt's letters, every other boat, they smell like soap, I gave him that one free. He asked if money comes. ${F("dee_sent_40")(s) ? "I said once. I don't round." : "I said no. I don't round."}"`),
+      TO((s) => `"And this one's on the house, because it isn't about you: you're not my only customer this week." He shuts the binder. "That's all you get for ${F("q_gideon_tomi_favor")(s) ? "a favor" : "three"}."`),
+      { flag: "q_gideon_tomi" }, LEARN("tomi_x_q_sold_gideon"),
+      NOTE("tomi", "Sold Gideon what you get in the post, then sold you that he'd sold it. Same price."),
+      { talk: true, time: 3 }] }
+];
+OPTS.gideon = [
+  { text: "\"You've been asking about me.\"", when: (s) => CAN_CONFRONT(s) && ON_TERRACE_EVE(s),
+    steps: [{ scene: "q_gideon_confront" }] },
+  { text: "\"We need to talk. About Nathan.\"", when: (s) => CAN_CONFRONT(s) && !ON_TERRACE_EVE(s),
+    steps: [ME("\"We need to talk. About Nathan.\""),
+      GI(`"Mr. Whisper." Unhurried. "Everybody needs to talk about Mr. Whisper eventually. The terrace, after eight. I'm always there."`),
+      { talk: true, time: 1 }] },
+  { text: "\"About the file…\"", when: (s) => AT_STAGE(2)(s) && !SENT_TIME(s) && !COLD(s),
+    steps: [ME("\"About the file…\""),
+      GI((s) => GF.clean(s) ? `"It's finished. ${WHEN(s, DUE(s))} at seven it goes. Afterwards, the terrace."`
+        : `"${WHEN(s, DUE(s))} at seven. The reading room, any evening from seven until then.${GF.count(s) ? "" : " You haven't shown me a draft yet."}"`),
+      { choice: [
+        OPT(`"Tell me the rules again."`, [
+          GI(`"An entry under every heading. Nothing he can pay for, cure, or reach somebody through. Everything true and written down where he already reads. At most one thing he has already."`) ]),
+        OPT(`"Where would any of this be written down?"`, [
+          GI(`"Your admission file. Miss Brandt's corridor book. The ladder board. Miss Arslan's ledger. Miss Fagundes's post book. The book by the terrace door." He counts them on gloved fingers. "Six. He reads all six."`) ]),
+        OPT(`"Never mind."`, [])
+      ] },
+      { talk: true, time: 1 }] },
+  { text: "\"How did Sunday go?\"", when: (s) => AT_STAGE(2, 3)(s) && SENT_TIME(s) && NF("q_gideon_ended")(s) && !END_DUE(s),
+    steps: [ME("\"How did Sunday go?\""), { scene: "q_gideon_after" }] },
+  { text: "\"How did Sunday go?\"", when: (s) => !RUN(s) && NF("q_gideon_ended")(s) && (F("q_gideon_owed")(s) || (F("q_gideon_unsent")(s) && s.day - DUE(s) < 14)),
+    steps: [ME("\"How did Sunday go?\""), { scene: "q_gideon_after" }] }
+];
+STORY.talkExtra.push((id) => OPTS[id] || null);
+})(defineWorld, defineScene);
+</script>

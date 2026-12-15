@@ -114322,6 +114322,168 @@
    "sources": [],
    "added_by": "k83-q-georgie"
   },
+  "gideon_x_q_asked_nathan": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "In Rowan's second month he asked Nathan, very politely and at the Duel Terraces, whether Rowan snores and whether he gets letters, and what the letters smell like. Then he wrote it down.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "anni_x_q_gideon_hours": {
+   "who": "anni",
+   "cat": "habit",
+   "text": "She keeps Gideon's hours in her red-ruled book although they are in no timetable. Twice in one week he went out to the Commons after nine and came back with sand on his shoes; she called it out of pattern.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "tomi_x_q_sold_gideon": {
+   "who": "tomi",
+   "cat": "event",
+   "text": "He sold Gideon what Rowan gets in the post, then sold Rowan the fact that he had sold it, at the same price. 'You're not my only customer this week.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_man_owed": {
+   "who": "gideon",
+   "cat": "secret",
+   "text": "There is a man his family owes a great deal of money. Gideon sends him a paper on every first-year worth noticing: what they need, what they fear, whom they love. On Sundays at seven.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_four_ways": {
+   "who": "gideon",
+   "cat": "opinion",
+   "text": "He thinks there are four ways to answer the man he owes: send nothing, send lies, send the truth, or send a file that is entirely true and entirely useless. Only the fourth needs the person it is about.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_two_notebooks": {
+   "who": "gideon",
+   "cat": "habit",
+   "text": "He carries two identical black notebooks. The left-hand pages are the same in both; the right-hand pages are not.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_first_signed": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "He had never signed anyone into the Spectral terrace book until he signed in Rowan, the night he told him about the file.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_never_signed": {
+   "who": "gideon",
+   "cat": "habit",
+   "text": "In the Spectral terrace book his name never appears in the guest column. Residents sign their guests in; he has never had one.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_put_me_in": {
+   "who": "gideon",
+   "cat": "about_rowan",
+   "text": "Rowan put Gideon himself under Friends in the file: true, written down in the terrace book, and the one person the man can't get any more out of.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_clean": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "He and Rowan built a file about Rowan in the Library reading room that was entirely true and useless to the man it was for. He copied it into both notebooks; for once the right-hand pages matched.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_sweats": {
+   "who": "gideon",
+   "cat": "body",
+   "text": "His palms sweat. He wipes the left one on his trousers before he shakes a hand; it is one of the things the gloves are for.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_glove": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "After the Sunday call he gave Rowan his left glove. 'I'll know where it is.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_noticed": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "He saw on Leona that Rowan had told her something about him, took the file back and finished it alone.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "leona_x_q_reading_room": {
+   "who": "leona",
+   "cat": "event",
+   "text": "She noticed Rowan and Gideon writing in the Library reading room in the evenings and asked about it. 'Idle interest.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "tbook_x_rule": {
+   "who": "thandi",
+   "cat": "lore",
+   "text": "Spectral terrace rule, typed inside the cover of the terrace book by the terrace door: residents and their guests; after six, residents over sixteen sign for their guests, with time in, time out and initials.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "rowan_x_q_asked_alone": {
+   "who": "rowan",
+   "cat": "about_rowan",
+   "text": "He waited until the Spectral terrace was empty before he asked Gideon why he had been asking about him.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "rowan_x_q_shook_hand": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He shook Gideon's bare hand on the Spectral terrace the Sunday the file went out.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "rowan_x_q_discreet": {
+   "who": "rowan",
+   "cat": "about_rowan",
+   "text": "Asked by Leona what he and Gideon were writing in the reading room, he smiled and said nothing.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
   "bram_x_card_bread": {
    "who": "bram",
    "cat": "trait",
