@@ -9,22 +9,23 @@
 //  DIE FIGUR SCHWEBT MIT: der echte Sprite des Ziels (Held oder Creature, `zone._ppFigurPlatz`, wird für die Dauer verborgen) steigt aus seiner Zone auf, schwebt, kippt in Vierteldrehungen
 //  (0° → 90° → 180°, pixelgenau, keine Zwischenwinkel) auf den Kopf, fällt beschleunigt zurück und schlägt kopfüber auf („Einschlag": Zittern, Staubsterne am Boden), richtet sich dann wieder auf
 //  (180° → 90° → 0°) und wird freigegeben. Beim Kippen blinkt er weiß/dunkelrot, im Fall bleibt er per Bayer-Dither rot (nie Alpha). Der Schaden der Karte fällt, wenn die Figur wieder steht (`WARTE_MS`).
-//  AUFPRALL (T_LAND): weißer Dither-Blitz auf der Figur, Sternenblitz am Aufschlagpunkt, zwei Druckwellen (Ellipsen-Ringe am Boden), Bodenrisse, Splitter im Bogen, Staub, Brett-Wackeln
-//  (Desktop; `ppFxBrettStil`, ganze Pixel, klingt in 300 ms ab; `__ppFx114KeinShake` schaltet es ab) und ein tiefer, lauter Schlag.
+//  AUFPRALL (T_LAND, Befund 15.12.2026: vorher zu sanft): weißer Bildschirmblitz (Dither, 3 Bilder), weiß/rot blinkende Figur im Kopfstand (350 ms Hold, DANN erst Aufrichten), dicker Sternenblitz,
+//  zwei dicke Druckwellen (Ellipsen-Ringe), Bodenrisse, 22 große Splitter im Bogen, sechs Staubwolken, Brett-Wackeln (Desktop; `ppFxBrettStil`, ganze Pixel, ±16 px, 420 ms; `__ppFx114KeinShake` aus)
+//  und vier übereinandergelegte tiefe Schläge (`heavy_impact` ×2, `attack_ram`, `critical_strike`) + Splittern + Rissknacken.
 //  Ohne Figur (verdeckt, Sheet fehlt) läuft der Rest der Animation unverändert.
-//  Zeiten (ms ab Start): Feld 0–350 · Aufstieg 120–900 (Figur) / 250–1060 (Kreuze) · Drehung 1000–1060 · Kippen 1060–1160 · Fall 1160–1450 (Einschlag) · Aufrichten 1530–1580 · frei 1620 · Ausklang bis 1900 (`TOTAL_MS`).
+//  Zeiten (ms ab Start): Feld 0–350 · Aufstieg 120–900 (Figur) / 250–1060 (Kreuze) · Drehung 1000–1060 · Kippen 1060–1160 · Fall 1160–1450 (Einschlag) · Kopfstand-Hold mit Treffer-Blinken 1450–1800 · Aufrichten 1800–1860 · frei 1940 · Ausklang bis 2200 (`TOTAL_MS`).
 //  PIXELGRÖSSE: Rasterzelle S = max(2, round(Hero-Pixel)) (`ppFxHeldPixel` am Ziel); Positionen rasten auf S. Kein Drehen, kein Alpha (Ausklang und Dichte per Bayer-Dither), harte Kanten,
 //  Palettenfarben. Rückfall (Animationen aus, Retro, `__ppFx114Aus`): `ppFx114Start` gibt false zurück — der Server wartet gleich lang, die Karte wirkt trotzdem.
 //  Klänge: Feld `elem_wind` (tief) + `pull_swell`; Figur hebt ab `elem_wind` (hoch); Aufstieg je Kreuz `pull_sparkle` (steigend); Kippen `debuff`; Kreuz-Einschläge `pull_crack`; AUFPRALL der Figur `heavy_impact` (tief, laut) + `pull_shatter` + Nachschlag + `pull_crack`; Ausklang `status_remove`.
 // ═════════════════════════════════════════════════════════════════
 (function (root) {
   const TAKT = 1000 / 30;
-  const T_AUF0 = 250, T_KIPP = 1060, T_EIN = 1160, T_AUS = 1540, TOTAL_MS = 1900, MAX_MS = 4500;
-  const T_HEB0 = 120, T_HEB1 = 900, T_DREH = 1000, T_LAND = 1450, T_ZURUECK = 1530, T_AUFRICHT = 1580, T_FREI = 1620;   // Figur: Aufstieg, Vierteldrehung, Aufprall, Aufrichten, Freigabe
+  const T_AUF0 = 250, T_KIPP = 1060, T_EIN = 1160, T_AUS = 1540, T_FELD = 1800, TOTAL_MS = 2200, MAX_MS = 5000;
+  const T_HEB0 = 120, T_HEB1 = 900, T_DREH = 1000, T_LAND = 1450, T_ZURUECK = 1800, T_AUFRICHT = 1860, T_FREI = 1940;   // Figur: Aufstieg, Vierteldrehung, Aufprall, Aufrichten, Freigabe
   root.PP_FX114 = { TOTAL_MS };
   const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
   const bay = (x, y) => (BAYER[(y + 64) & 3][(x + 64) & 3] + 0.5) / 16;
-  const F = { lila: '#a040ff', hellLila: '#d6b3f9', cyan: '#66d9ff', gruen: '#4ceb70', gruenHell: '#b3f9b8', rot: '#ff491a', rotDunkel: '#8f0000', weiss: '#ffffff', rand: '#1f0f04', gelb: '#fad54a' };
+  const F = { grau: '#a8a8a8', hellGrau: '#e6e6e6', orange: '#ff7d00', lila: '#a040ff', hellLila: '#d6b3f9', cyan: '#66d9ff', gruen: '#4ceb70', gruenHell: '#b3f9b8', rot: '#ff491a', rotDunkel: '#8f0000', weiss: '#ffffff', rand: '#1f0f04', gelb: '#fad54a' };
   const rd = Math.round;
   const k01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
   const aus = (u) => 1 - (1 - k01(u)) * (1 - k01(u));
@@ -141,80 +142,100 @@
     }
   }
 
-  // ── Der Aufprall: Druckwellen, Bodenrisse, Sternenblitz, Splitter, Kamera-Wackeln ─────────────────────────
-  const RISSE = 7;
-  const SPLITTER = Array.from({ length: 10 }, (_, n) => ({ ang: -0.35 - (n / 9) * (Math.PI - 0.7), v: 0.55 + hash(n, 3) * 0.55, farbe: n % 3 === 0 ? 0 : n % 3 === 1 ? 1 : 2 }));
-  const SPLITTER_FARBE = ['#a8a8a8', '#6b4a2a', '#e6e6e6'];
+  // ── Der Aufprall: Bildschirmblitz, Sternenblitz, dicke Druckwellen, Bodenrisse, Splitter, Staubwolken, Kamera-Wackeln ──────────
+  const RISSE = 8;
+  const SPLITTER = Array.from({ length: 22 }, (_, n) => ({ ang: -0.15 - hash(n, 1) * (Math.PI - 0.3), v: 0.5 + hash(n, 3) * 0.7, farbe: n % 4, gr: 3 + (n % 3 === 0 ? 1 : 0) }));
+  const SPLITTER_FARBE = ['#ffffff', '#fad54a', '#ff7d00', '#a8a8a8'];
   /** Ellipsen-Ring auf dem Boden (Zellen), Rand `dick` Zellen, per Dither ausgeblendet (`sicht` 0..1). */
   function ring(s, cx, cy, r, dick, farbe, sicht) {
-    const ry = Math.max(1, rd(r * 0.34));
-    for (let y = -ry - dick; y <= ry + dick; y++) for (let x = -r - dick; x <= r + dick; x++) {
-      const e = Math.sqrt((x * x) / (r * r) + (y * y) / (ry * ry));
-      if (Math.abs(e - 1) * Math.min(r, ry * 2.4) > dick * 0.9) continue;
+    const ry = Math.max(3, rd(r * 0.36)), ri = Math.max(1, r - dick), ryi = Math.max(1, ry - Math.max(1, rd(dick * 0.6)));
+    for (let y = -ry; y <= ry; y++) for (let x = -r; x <= r; x++) {
+      if ((x * x) / (r * r) + (y * y) / (ry * ry) > 1) continue;
+      if ((x * x) / (ri * ri) + (y * y) / (ryi * ryi) < 1) continue;
       if (sicht < 0.99 && bay(cx + x, cy + y) > sicht) continue;
       zelle(s, cx + x, cy + y, farbe);
     }
   }
-  function aufprall(s, cx, fuss, halb, a) {
+  /** Staubwolke: Scheibe aus Zellen, unten dunkler, per Dither ausgeblendet. */
+  function wolke(s, cx, cy, r, sicht) {
+    for (let y = -r; y <= r; y++) for (let x = -Math.ceil(r * 1.4); x <= Math.ceil(r * 1.4); x++) {
+      if ((x * x) / 1.96 + y * y > r * r) continue;
+      if (bay(cx + x, cy + y) > sicht) continue;
+      zelle(s, cx + x, cy + y, y > r * 0.35 ? F.grau : (x + y) & 1 ? F.weiss : F.hellGrau);
+    }
+  }
+  /** BODEN-Teil (vor der Figur gemalt): Bodenrisse, zwei Druckwellen, Staubwolken an den Füßen. */
+  function aufprallBoden(s, cx, fuss, halb, a) {
     if (a < 0) return;
-    const ende = 520, dissolve = a < 330 ? 1 : 1 - k01((a - 330) / (ende - 330));
-    // Bodenrisse: strahlen aus dem Aufschlagpunkt, wachsen in 150 ms, bleiben bis zum Ausblenden
+    const gross = Math.max(14, halb);
+    const ende = 700, aus0 = 450, dissolve = a < aus0 ? 1 : 1 - k01((a - aus0) / (ende - aus0));
+    // Bodenrisse: strahlen aus dem Aufschlagpunkt, wachsen in 160 ms
     if (dissolve > 0) {
       for (let n = 0; n < RISSE; n++) {
-        const richtung = (n / (RISSE - 1)) * Math.PI, laenge = (halb * 0.9 + hash(n, 7) * halb * 0.7) * aus(a / 150);
+        const richtung = (n / (RISSE - 1)) * Math.PI, laenge = (gross * 0.9 + hash(n, 7) * gross * 0.8) * aus(a / 160);
         let px = 0, py = 0;
         for (let q = 0; q < laenge; q++) {
           const w = richtung + (hash(n, q >> 1) - 0.5) * 0.9;
-          px += Math.cos(w); py += Math.sin(w) * 0.34;
-          const gx = cx + rd(px), gy = fuss + rd(py) - 0;
+          px += Math.cos(w); py += Math.sin(w) * 0.36;
+          const gx = cx + rd(px), gy = fuss + rd(py);
           if (dissolve < 0.99 && bay(gx, gy) > dissolve) continue;
-          zelle(s, gx, gy + 1, F.rand); zelle(s, gx, gy, q % 5 === 0 ? F.gelb : F.rand);
+          zelle(s, gx, gy + 1, F.rand); zelle(s, gx, gy, q % 4 === 0 ? F.gelb : F.rand);
         }
       }
     }
-    // Zwei Druckwellen (die zweite folgt mit 70 ms Versatz): weiß, dann gelb, dithern aus
+    // Zwei Druckwellen, die zweite mit 90 ms Versatz: weiß → gelb → orange, dithern aus
     for (let w = 0; w < 2; w++) {
-      const u = (a - w * 70) / 360;
+      const u = (a - w * 90) / 480;
       if (u < 0 || u > 1) continue;
-      ring(s, cx, fuss, 2 + rd(aus(u) * halb * (2.1 - w * 0.5)), w === 0 ? 2 : 1, u < 0.35 ? F.weiss : F.gelb, 1 - u);
+      ring(s, cx, fuss, 4 + rd(aus(u) * gross * (3 - w * 0.8)), 3 - w, u < 0.25 ? F.weiss : u < 0.6 ? F.gelb : F.orange, k01(1.2 - u));
     }
-    // Sternenblitz am Aufschlagpunkt (erste 4 Bilder): Strahlen in acht Richtungen
-    if (a < 134) {
-      const l = 3 + rd(aus(a / 134) * 9), f = a < 70 ? F.weiss : F.gelb;
-      for (let i = 1; i <= l; i++) {
-        zelle(s, cx - i, fuss, f); zelle(s, cx + i, fuss, f); zelle(s, cx, fuss - i, f); zelle(s, cx, fuss - rd(i * 0.5) - 1, f);
-        if (i < l * 0.7) { const d = rd(i * 0.7); zelle(s, cx - d, fuss - d, f); zelle(s, cx + d, fuss - d, f); }
+    // Staubwolken an den Füßen: vier Stück, wandern nach links/rechts, dithern aus
+    if (a < 520) {
+      for (let n = 0; n < 4; n++) {
+        const seite = n & 1 ? 1 : -1, u = k01((a - n * 25) / 480);
+        if (u <= 0 || u >= 1) continue;
+        wolke(s, cx + seite * rd(gross * 0.6 + aus(u) * gross * (0.9 + (n >> 1) * 0.7)), fuss - 2 - rd(u * 5), 3 + (n >> 1) + rd(u * 2), k01(1.1 - u * 1.1));
       }
     }
-    // Splitter: fliegen im Bogen auf, fallen zurück (2×2-Zellen)
-    if (a < 560) {
+  }
+  /** LUFT-Teil (nach der Figur gemalt): Bildschirmblitz, Sternenblitz am Aufschlagpunkt, Splitter. */
+  function aufprallLuft(s, cx, fuss, halb, a) {
+    if (a < 0) return;
+    const gross = Math.max(14, halb);
+    if (a < 100) {                                                       // Bildschirmblitz: weißer Dither, 3 Bilder
+      const d = a < 34 ? 0.42 : a < 68 ? 0.24 : 0.1;
+      for (let y = 0; y < s.Hh / s.S; y++) for (let x = 0; x < s.W / s.S; x++) if (bay(x, y) <= d) zelle(s, x, y, F.weiss);
+    }
+    // Sternenblitz: acht dicke Strahlen (2 Zellen), 220 ms
+    if (a < 220) {
+      const l = 4 + rd(aus(a / 160) * gross * 1.2), f = a < 70 ? F.weiss : a < 140 ? F.gelb : F.orange, sicht = a < 140 ? 1 : 1 - (a - 140) / 80;
+      for (let i = 1; i <= l; i++) {
+        if (sicht < 1 && bay(i, rd(a / TAKT)) > sicht) continue;
+        const dg = rd(i * 0.72);
+        zelle(s, cx - i, fuss - 1, f, 1, 2); zelle(s, cx + i, fuss - 1, f, 1, 2);
+        zelle(s, cx - 1, fuss - i, f, 2, 1); zelle(s, cx - dg, fuss - dg, f, 2, 2); zelle(s, cx + dg - 1, fuss - dg, f, 2, 2);
+      }
+      zelle(s, cx - 3, fuss - 4, F.weiss, 6, 6);
+    }
+    // Splitter: fliegen im Bogen auf, fallen zurück; 3×3 mit Schatten
+    if (a < 720) {
       SPLITTER.forEach((sp, n) => {
-        const u = a / 560, x = cx + rd(Math.cos(sp.ang) * sp.v * halb * 2.2 * u), y = fuss + rd(Math.sin(sp.ang) * sp.v * halb * 1.5 * u + 18 * u * u * sp.v * 2);
-        if (u > 0.85 && bay(n, rd(a / TAKT)) > 1 - (u - 0.85) / 0.15) return;
-        zelle(s, x + 1, y + 1, F.rand, 2, 2); zelle(s, x, y, SPLITTER_FARBE[sp.farbe], 2, 2);
+        const u = a / 720, x = cx + rd(Math.cos(sp.ang) * sp.v * gross * 4.5 * u), y = fuss + rd(Math.sin(sp.ang) * sp.v * gross * 7 * u + gross * 7.5 * u * u * sp.v);
+        if (u > 0.8 && bay(n, rd(a / TAKT)) > 1 - (u - 0.8) / 0.2) return;
+        zelle(s, x + 1, y + 1, F.rand, sp.gr, sp.gr); zelle(s, x, y, SPLITTER_FARBE[sp.farbe], sp.gr, sp.gr);
       });
     }
   }
   /** Brett-Wackeln beim Aufprall (nur Desktop, nicht bei reduzierter Bewegung): ganze Pixel, klingt in ~300 ms ab. */
   function wackeln(s, a) {
     const b = s.brett; if (!b) return;
-    const tot = 300;
+    const tot = 420;
     if (a >= 0 && a < tot) {
-      const j = Math.floor(a / TAKT), amp = 7 * Math.pow(1 - a / tot, 1.3);
+      const j = Math.floor(a / TAKT), amp = 16 * Math.pow(1 - a / tot, 1.2);
       if (amp >= 1) b.style.translate = `${rd((j % 2 ? -1 : 1) * amp * 0.4)}px ${rd((j % 2 ? -0.7 : 1) * amp)}px`;
     } else if (a >= tot && !s.brettFrei) { b.style.translate = ''; s.brettFrei = true; }
   }
 
-  /** Boden-Staub beim Aufprall: Sterne wandern nach links/rechts, Dither blendet aus. */
-  function staub(s, cx, fuss, a) {
-    if (a < 0 || a > 380) return;
-    const u = a / 380;
-    for (let n = 0; n < 8; n++) {
-      const seite = n & 1 ? 1 : -1, rad = 3 + rd(aus(u) * (8 + (n >> 1) * 3)), hoch = rd(Math.sin(u * 3.1) * (2 + (n >> 1)));
-      if (bay(n * 5 + rd(a / TAKT), n) > 1 - u) continue;
-      stern(s, cx + seite * rad, fuss - hoch, u < 0.3, n % 3 === 0 ? F.gelb : F.weiss);
-    }
-  }
   function zeichneFigur(s, t) {
     const fig = s.fig;
     if (!fig || fig.weg) return;
@@ -232,24 +253,25 @@
     let tint = null;
     if (t >= T_KIPP && t < T_EIN) tint = Math.floor((t - T_KIPP) / TAKT) % 2 ? 'weiss' : 'rot';
     else if (t >= T_EIN && t < T_LAND) tint = 'rot';
-    else if (t >= T_LAND && t < T_LAND + 70) tint = 'weiss';            // Aufprall: weißer Dither-Blitz
-    else if (t >= T_LAND + 70 && t < T_LAND + 150) tint = 'rot';
+    else if (t >= T_LAND && t < T_LAND + 70) tint = 'weiss';            // Aufprall: weißer Blitz, dann Treffer-Blinken weiß/rot, solange der Kopfstand hält
+    else if (t >= T_LAND + 70 && t < T_LAND + 320) tint = Math.floor((t - T_LAND - 70) / (TAKT * 2)) % 2 ? 'weiss' : 'rot';
+    else if (t >= T_LAND + 320 && t < T_ZURUECK) tint = null;
     posiere(fig, p, tint);
     const hoch = fig.hoch;
     let lift = hoehe(fig, t, hoch);
     lift = rd(lift / P) * P;                                                    // ganze Sprite-Pixel
     const ausBox = p === 1 ? Math.max(0, (bw - bh) / 2) : 0;                    // Vierteldrehung am Boden nicht unter die Fußlinie
     const pvx = rc.left + rd((fig.box.x0 + fig.box.x1) / 2) * P, pvy = rc.top + rd((fig.box.y0 + fig.box.y1) / 2) * P - lift - ausBox;
-    const zit = t >= T_LAND + 70 && t < T_LAND + 220 ? ((Math.floor(t / TAKT) & 1) ? 1 : -1) * Math.max(1, rd(P)) : 0;
+    const zit = t >= T_LAND + 70 && t < T_LAND + 250 ? ((Math.floor(t / TAKT) & 1) ? 1 : -1) * Math.max(1, rd(P)) : 0;
     const dim = Math.max(1, rd(fig.M * P)), dx = rd(pvx - (fig.M / 2) * P) + zit, dy = rd(pvy - (fig.M / 2) * P);
     // Schatten am Boden: schrumpft mit der Höhe
     const fussZ = rd((rc.top + fig.box.y1 * P) / s.S), mitteZ = rd((rc.left + (fig.box.x0 + fig.box.x1) / 2 * P) / s.S);
     const hf = k01(lift / Math.max(1, hoch));
     schatten(s, mitteZ + (zit ? rd(zit / s.S) : 0), fussZ, Math.max(3, rd(bw / s.S / 2 * (1 - hf * 0.45))), 0.5 - hf * 0.22);
+    aufprallBoden(s, mitteZ, fussZ, Math.max(6, rd(bw / s.S / 2)), t - T_LAND);
     s.g.drawImage(fig.rc, 0, 0, fig.M, fig.M, dx, dy, dim, dim);
     // Aufprall: Druckwellen, Risse, Sternenblitz, Splitter, Staub, Wackeln
-    aufprall(s, mitteZ, fussZ, Math.max(6, rd(bw / s.S / 2)), t - T_LAND);
-    staub(s, mitteZ, fussZ, t - T_LAND);
+    aufprallLuft(s, mitteZ, fussZ, Math.max(6, rd(bw / s.S / 2)), t - T_LAND);
   }
 
   function zeichne(s, t) {
@@ -257,16 +279,16 @@
     g.clearRect(0, 0, s.W, s.Hh);
     const cx = rd(s.ziel.x / S), fuss = rd((s.ziel.y + s.ziel.h * 0.38) / S), kopf = rd((s.ziel.y - s.ziel.h * 0.42) / S);
     const halb = Math.max(8, rd(s.ziel.w / S / 2));
-    const ausK = t < T_AUS ? 1 : 1 - k01((t - T_AUS) / (TOTAL_MS - T_AUS));
+    const ausK = t < T_FELD ? 1 : 1 - k01((t - T_FELD) / (TOTAL_MS - T_FELD));
     // ── Feld am Boden: zwei Ringe, der äußere folgt mit 120 ms Versatz ──
     const w1 = aus(t / 350), w2 = aus((t - 120) / 350);
-    const zit = t >= T_EIN && t < T_AUS ? (Math.floor(t / TAKT) % 2 ? 1 : 0) : 0;
+    const zit = t >= T_LAND && t < T_FELD ? (Math.floor(t / TAKT) % 2 ? 1 : 0) : 0;
     if (t < TOTAL_MS) {
       feld(s, cx + zit, fuss, rd(halb * 0.9 * w2) + 1, ausK * 0.9, F.hellLila);
       feld(s, cx + zit, fuss, rd(halb * 0.6 * w1) + 1, ausK, F.lila);
     }
     // ── Pfeile steigen in vier Spalten auf ──
-    if (t > 60 && t < T_AUS + 100) {
+    if (t > 60 && t < T_FELD) {
       SPALTEN.forEach((fx, i) => {
         for (let n = 0; n < 2; n++) {
           const dauer = 700 + i * 70, versatz = i * 110 + n * 330;
@@ -282,7 +304,7 @@
     }
     // ── Die Figur selbst: schwebt auf, kippt, fällt, schlägt auf ──
     zeichneFigur(s, t);
-    if (!s.fig) { const cxz = rd(s.ziel.x / S), fz = rd((s.ziel.y + s.ziel.h * 0.38) / S); aufprall(s, cxz, fz, Math.max(8, rd(s.ziel.w / S / 3)), t - T_LAND); staub(s, cxz, fz, t - T_LAND); }
+    if (!s.fig) { const cxz = rd(s.ziel.x / S), fz = rd((s.ziel.y + s.ziel.h * 0.38) / S); { const hz = Math.max(8, rd(s.ziel.w / S / 3)); aufprallBoden(s, cxz, fz, hz, t - T_LAND); aufprallLuft(s, cxz, fz, hz, t - T_LAND); } }
     wackeln(s, t - T_LAND);
     // ── Heil-Kreuze: schweben auf, kippen (grün → weiß-blink → rot), schlagen ein ──
     for (let k = 0; k < KREUZE.length; k++) {
@@ -382,13 +404,15 @@
       KREUZE.forEach((kr, k) => T(kr.t0, 'pull_sparkle', { rate: 1.1 + k * 0.18, volume: 0.28 }));
       T(T_KIPP, 'debuff', { rate: 1.2, volume: 0.4 });
       KREUZE.forEach((kr, k) => T(T_EIN + (T_AUS - T_EIN - 100 + k * 25) * 0.95, 'pull_crack', { rate: 0.9 + k * 0.12, volume: 0.3 }));
-      // Aufprall der Figur: tiefer, lauter Schlag + zweiter Nachschlag, Splittern und Rissknacken
-      T(T_LAND, 'heavy_impact', { rate: 0.7, volume: 0.75 });
-      T(T_LAND + 15, 'pull_shatter', { rate: 0.85, volume: 0.4 });
-      T(T_LAND + 45, 'heavy_impact', { rate: 1.0, volume: 0.4 });
-      T(T_LAND + 70, 'pull_crack', { rate: 0.6, volume: 0.4 });
-      T(T_LAND + 130, 'pull_crack', { rate: 0.8, volume: 0.25 });
-      T(T_AUS, 'status_remove', { rate: 0.9, volume: 0.3 });
+      // Aufprall der Figur: mehrere laute Schläge übereinander (tief), Splittern, Rissknacken
+      T(T_LAND, 'heavy_impact', { rate: 0.55, volume: 1.2 });
+      T(T_LAND, 'attack_ram', { rate: 0.75, volume: 0.9 });
+      T(T_LAND, 'critical_strike', { rate: 0.7, volume: 0.8 });
+      T(T_LAND + 20, 'pull_shatter', { rate: 0.8, volume: 0.65 });
+      T(T_LAND + 110, 'heavy_impact', { rate: 0.85, volume: 0.8 });
+      T(T_LAND + 60, 'pull_crack', { rate: 0.6, volume: 0.6 });
+      T(T_LAND + 170, 'pull_crack', { rate: 0.75, volume: 0.45 });
+      T(T_ZURUECK + 120, 'status_remove', { rate: 0.9, volume: 0.3 });
       s.t0 = performance.now();
       const raf = root.ppTaktRaf || root.requestAnimationFrame;
       let nr = -1;

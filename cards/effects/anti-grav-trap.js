@@ -18,11 +18,11 @@
 //
 //  ── Bild und Klang ──
 //  `play_anti_grav` `{ owner, heroIdx, zoneSlot }` (Client `app-fx-114.jsx`, Pixelart): Schwerkraftfeld am Boden, Pfeile steigen auf, grüne Heil-Kreuze schweben mit, kippen rot und schlagen
-//  als Schaden ein. Der Schaden fällt, wenn die Figur nach Flug, Kopfstand und Aufprall wieder steht (`WARTE_MS`, `T_FREI` in app-fx-114.jsx), der Rest der Animation (`TOTAL_MS` = 1900) klingt währenddessen aus. Logs `anti_grav_trap`, `heal_reversed`.
+//  als Schaden ein. Der Schaden fällt, wenn die Figur nach Flug, Kopfstand und Aufprall wieder steht (`WARTE_MS`, `T_FREI` in app-fx-114.jsx), der Rest der Animation (`TOTAL_MS` = 2200) klingt währenddessen aus. Logs `anti_grav_trap`, `heal_reversed`.
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Anti Grav Trap';
-const WARTE_MS = 1640;   // Figur ist wieder aufgerichtet und freigegeben (`T_FREI` = 1620 in app-fx-114.jsx); danach läuft der Schaden und die Animation klingt aus
+const WARTE_MS = 1960;   // Figur ist wieder aufgerichtet und freigegeben (`T_FREI` = 1940 in app-fx-114.jsx); danach läuft der Schaden und die Animation klingt aus
 
 module.exports = {
   isSurprise: true,
