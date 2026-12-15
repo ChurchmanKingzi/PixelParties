@@ -19,6 +19,7 @@ Am Vorabend der Sendung holt Maisie Rowan ins dunkle Studio. Der Plow steht auf 
 ## Festgelegt
 - `vars.q_maisie_night` = why / dont / held / alone. why: Zuneigung +3 (+1 für den Grund des Vaters), `q_maisie_limiter`. dont: Maisie −1, Gani −1. held: Gani −2. Durchgebrannt: Projektor vier verrußt (`STORY.studiotable.soot`, Sprite), Fakten `maisie_x_q_burned`, `maisie_fear`.
 - Verpasst Rowan die Nacht, tut Maisie es allein (alone) und erzählt es am nächsten Tag (`q_maisie_alone_mood`): „I'd have liked somebody to tell me no, love. With a reason.“ Gani erzählt nach jedem Brand von seinem Headset (`q_maisie_gani_mood`, `gani_x_q_headset`).
+- Maisie holt Rowan überall auf dem Campus ab, wo er nachts sein kann (auch vor der verschlossenen Studiotür: draußen auf `campus_east` bleibt der letzte Freiluft-Ort stehen), nicht nur an den Show-Orten (`NIGHT_LOCS`; Gegenlesen 15.12.2026, O-264).
 - Kein Teil macht Licht fest. Danach Stufe 3; Rowan geht gegen Mitternacht zurück zu den Commons.
 
 ## Ton
@@ -31,9 +32,9 @@ Dunkel, Arbeitslicht, Taschenlampe zwischen den Zähnen. Maisie entzückt („TW
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~1120 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_maisie_night` — 71-q-maisie.js:256 · ~975 Wörter
-- `q_maisie_alone_mood` — 71-q-maisie.js:476 · ~81 Wörter
-- `q_maisie_gani_mood` — 71-q-maisie.js:487 · ~64 Wörter
+- `q_maisie_night` — 71-q-maisie.js:264 · ~975 Wörter
+- `q_maisie_alone_mood` — 71-q-maisie.js:503 · ~81 Wörter
+- `q_maisie_gani_mood` — 71-q-maisie.js:514 · ~64 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_maisie_night` → `q_maisie_night` 21:45–23:15

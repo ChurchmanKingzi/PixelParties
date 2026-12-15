@@ -39,7 +39,11 @@
 //     bzw. −2 (Lampe). Verpasst: sie tut es allein (q_maisie_night = "alone"), erzählt es am nächsten Tag. Stufe 3.
 //   SENDUNG q_maisie_show (Sendetag 18:10–19:10; Maisie holt Rowan auf dem Campus): Scrap Plow für die Kamera, er läuft (flüssig mit
 //     Wren und Junho, ruckelnd nur mit Wren, hölzern ohne; fehlende Teile, fehlende Anlage erzählt); Bex vergisst einen Satz lang zu
-//     reden. Duell gegen Maisies Deck (academy_maisie, Overdraft Mk. III), normale Regeln, Skills gelten, mustWin: false. Ende: der Plow
+//     reden. Duell gegen Maisies Show-Deck „Live Wire“ (Quest-Fassung academy/data/decks/figures/maisie_show.txt: Steam Dwarfs unter
+//     Magenta, Layn und Alice, dazu 3 Scrap Plow und 2 Damage Fees; „no credit on live telly“), normale Regeln, Skills gelten, mustWin:
+//     false. Warum nicht das Bibel-Deck: Die CPU geht nie freiwillig ins Minus, also kommen Debt-O-Tron-Modelle nie aufs Brett; Matchup
+//     CPU gegen CPU (PP_TRAIN, horizon 2) gegen Rowans Startdeck „Gather That Storm!“: Overdraft Mk. III 0 von 24, Live Wire 42 von 96
+//     (Rowan 56 %, Ziel 55–70 %; mit Kent statt Layn 23 von 96, Rowan 76 %; O-261). Während der Partie steht der Plow vom Probelauf am Rand (PLOW_WATCH). Ende: der Plow
 //     dreht den Kopf zu Maisie und hebt einen Arm (nur mit Wrens Blättern), Maisies Hand geht durchs Licht: „Not yet.“, dann leiser. Ab
 //     Tag 61 steht Marrow hinten, klatscht nicht und fragt nach der Linse. Andenken „Maisie's Fuse“ (Etikett nach der Probenacht),
 //     QUEST.finish (Skill „Overdraft“), Flag maisie_table, Zähler maisie_table_stage = 1.
@@ -120,7 +124,10 @@ const HASP = (p) => (s) => T.has(s, p), MISSP = (p) => (s) => !T.has(s, p);
 const START_LOCS = new Set(["commons_beach", "commons_room", "commons_kitchen", "chuck_workshop", "design_lab", "quad", "campus_store", "student_lounge",
   "broadcast_studio", "cafeteria", "main_gate", "library", "duel_terraces"]);
 const SHOW_LOCS = new Set([...START_LOCS, "great_arena", "gym", "theatre", "trial_dome", "rare_lobby", "spectral_lobby", "commons_shore", "pool"]);
-const NIGHT_LOCS = new Set(["commons_beach", "commons_room", "commons_kitchen", "commons_shore", "bonfire_pit", "broadcast_studio", "student_lounge", "design_lab"]);
+// Probenacht: überall auf dem Campus und in den Commons. Das Studio ist nachts abgeschlossen (91-ambient.js, LOCKS campus_east__1); wer
+// dem Kalender folgt und vor der Studiotür steht, behält als Ort den letzten Platz im Freien (followPlace in _tail.html) — auch dort
+// holt Maisie ihn ab (Gegenlesen 15.12.2026; vorher nur Commons, Lounge, Lab, Studio: vor der Tür verpasste Rowan die Nacht).
+const NIGHT_LOCS = new Set([...SHOW_LOCS, "bonfire_pit", "job_board", "library", "infirmary", "clock_tower", "greenhouse", "rare_common_room", "commons_laundry"]);
 
 // ═══════════════ Anmelden ═══════════════
 Q.def(ID, {
@@ -162,7 +169,8 @@ scene("q_maisie_start", {
     BX(`"…Chat, that was not a play."`),
     N("The ON AIR lamp clicks off. One of the second-years says a word you couldn't put on a stream."),
     { show: "gani", for: 3 },
-    N("A young man in black comes in from the gallery with a headset round his neck, counting something under his breath. He looks at the table the way you'd look at a dog that has bitten somebody."),
+    N((s) => (s.flags || {}).met_gani ? "Gani comes in from the gallery with his headset round his neck, counting something under his breath. He looks at the table the way you'd look at a dog that has bitten somebody."
+      : "A young man in black comes in from the gallery with a headset round his neck, counting something under his breath. He looks at the table the way you'd look at a dog that has bitten somebody."),
     MET("gani", "Gani Villaluz"),
     GA(`"Dead. Not resting. Dead."`),
     N("He turns to Maisie."),
@@ -348,6 +356,16 @@ scene("q_maisie_night", {
 const QUALITY = (s) => WREN(s) && JUNHO(s) ? "Then it walks. Treads rolling, front arm swinging, body dipping and coming up: a whole step, and another, as smooth as anything that has ever walked anywhere."
   : WREN(s) ? "Then it walks: a good step, a hitch, a good step, a hitch, like a record with a scratch in it. But it walks."
   : "Then it walks, in three stiff poses one after the other, like a toy moved by somebody's hand. But it walks.";
+// Während der Partie: Der Plow vom Probelauf steht neben dem Spielfeld (die Partie selbst zeigt das Spiel; ob Maisie einen Scrap Plow
+// ausspielt, weiß die Szene nicht, darum wird das nicht behauptet; Gegenlesen 15.12.2026)
+const PLOW_WATCH = "All game the Scrap Plow from the test walk stands at Maisie's end of the glass, off the squares. Whenever she draws, it shifts its weight from one track to the other, and every time it does, Bex forgets to talk.";
+// Duell-Sprüche zur Quest-Fassung (die der Bibel reden vom Kreditdeck „Overdraft Mk. III“)
+const SHOW_LINES = {
+  greeting: "Live Wire, love! Show deck. No credit on the telly, Gani says. Stand back a bit, it's meant to hum.",
+  victory: "Brilliant! Not a fuse gone, and on the telly and all!",
+  defeat: "There it goes. Lovely game, love. Table held, any road.",
+  heroKilled: "Oi! Hold that a sec... no, that bit's on fire. Blast."
+};
 const FLAWS = (s) => {
   const out = [];
   if (!T.has(s, "motor")) out.push("The old motor ticks, and the walk is slow, as if it were wading.");
@@ -380,19 +398,25 @@ const ENDING = [
 scene("q_maisie_show", {
   steps: [
     { when: (s) => s.location !== "broadcast_studio", show: "maisie" },
-    { when: (s) => s.location !== "broadcast_studio", ...MA((s) => s.minutes < MIN(18, 30) ? `"There you are! We're on at half past, love, and Bex has been saying your name to chat like a threat."`
-      : `"There you are! We're on, love! We're ON!"`) },
+    { when: (s) => s.location !== "broadcast_studio", ...MA((s) => s.minutes < MIN(18, 30) ? `"There you are! Bex wants you in the chair by half past, love. On air at seven. She's been saying your name all afternoon like a threat."`
+      : `"There you are! Doors are open, love, and we're on at seven!"`) },
     { when: (s) => s.location !== "broadcast_studio", goto: "broadcast_studio", travel: 6 },
     { flag: "q_maisie_show_seen" },
     { show: ["bex", "maisie", "gani"] },
-    N("The ON AIR lamp is lit. The studio table sits in the middle of the room with its side panel back on and a brass box screwed to the rim: LIMITER. DO NOT BRIDGE."),
+    N("The studio is filling up: benches, cushions, a row of Commons kids on the floor at the front. The studio table sits in the middle of the room with its side panel back on and a brass box screwed to the rim: LIMITER. DO NOT BRIDGE."),
     { when: BURNT, ...N("Projector four stands black at the end of the row. Under Gani's yellow note there's a second one now: STILL NOT FOUR.") },
     GA(`"You owe me a headset." That's to Maisie. To you, after a moment: "You held the light." That's all he says.`, { when: (s) => NIGHT(s) === "held" }),
     GA(`"You owe me a headset." That's to Maisie. To you, after a moment: "You were there." He leaves it at that.`, { when: (s) => NIGHT(s) === "dont" }),
     GA(`"She told me before I asked." To nobody in particular. "That's the only reason she's still on my crew."`, { when: (s) => NIGHT(s) === "alone" }),
-    MA(`"You never came last night, love. So I did it on me own, and it went bang." Quietly, under the countdown. "I'll tell you after."`,
+    MA(`"You didn't come last night, love. So I did it on me own, and it went bang." Quietly, under the countdown. "I'll tell you after."`,
       { when: (s) => NIGHT(s) === "alone" && NF("q_maisie_alone_told")(s) }),
     N(`Gani looks at the brass box for a long moment, then at Maisie, then at you. "Standing by," he says into the headset, and it sounds like a compliment.`, { when: (s) => NIGHT(s) === "why" }),
+    // Sendung um sieben (Bibel, 51-orientation-tours.js): wer früher abgeholt wird, wartet die Einlasszeit mit ab
+    N("Bex runs through her cards twice. Gani counts the lamps under his breath, and then the people on the benches, and then the lamps again."),
+    { when: (s) => s.minutes < MIN(18, 30), time: 15 }, { when: (s) => s.minutes < MIN(18, 45), time: 15 }, { when: (s) => s.minutes < MIN(18, 55), time: 10 },
+    // Gani braucht hier eine eigene Zeile: Wer in der Szene nichts mehr sagt, verlässt die Bühne nach seiner letzten Zeile (_tail.html)
+    GA(`"Live in five." One hand up, the fingers folding down one at a time, and the room goes quiet with them.`),
+    N("At seven the ON AIR lamp comes on."),
     BX(`"Good evening, Mulligan Island! It's The Top Deck, it's live, and tonight we have a table that died on camera and came back. Chat, I've seen this anime. It ends in tears or a sequel."`),
     BX(`"In the blue corner, the girl who built it: Maisie Voltage. In the other blue corner, because it's a table, babe, they're both blue: the Wildcard. Storm. Rowan Vance."`),
     { when: F("q_maisie_merrick_air"), ...BX(`"Tonight's motor comes to you courtesy of Merrick Sloane, honest man." A beat. "He made me promise to say that."`) },
@@ -404,19 +428,22 @@ scene("q_maisie_show", {
     N("Bex opens her mouth to say something into the microphone, and for a whole sentence's worth of time nothing comes out."),
     BX(`"BREAKING." A pause. "It walked."`),
     LEARN("maisie_x_q_walked", "bex_x_q_speechless"),
+    MA(`"Brought me show deck, love. Not the robots. They run on credit, and Gani says no credit on live telly."`),
+    N("Steam Dwarfs, then, that get bigger every time she throws a card away. The Scrap Plow is in there too, three of him, for luck."),
     N("Then it's cards. Normal rules. A whole game, under load, live."),
-    { duel: "q_maisie_show", opponent: "maisie", opponentName: "Maisie Voltage", mustWin: false,
+    // Quest-Fassung „Live Wire“ (academy/data/decks/figures/maisie_show.txt), weil die CPU das Bibel-Deck nicht spielen kann (O-261)
+    { duel: "q_maisie_show", opponent: "maisie", opponentName: "Maisie Voltage", deckId: "maisie_show", lines: SHOW_LINES, mustWin: false,
       onWin: [{ show: ["maisie", "bex"], for: 3 }, { flag: "q_maisie_won" },
-        N("Every time Maisie put a Scrap Plow down, it walked across the glass to its place, and every time it did, Bex forgot to talk."),
-        MA(`"Bill came due, love. Same as me dad's van." She's grinning. "Lovely game."`),
+        N(PLOW_WATCH),
+        MA(`"Table held, love. A whole game under load." She's grinning. "Lovely game."`),
         BX(`"The Wildcard takes it! And the table's still standing. Chat, I don't know which of those I'm more excited about."`)],
       onLose: [{ show: ["maisie", "bex"], for: 3 },
-        N("Every time Maisie put a Scrap Plow down, it walked across the glass to its place, and every time it did, Bex forgot to talk."),
-        MA(`"Robots paid off! On the telly and all!" She stops herself. "Good game, love. Proper good."`),
+        N(PLOW_WATCH),
+        MA(`"Me dwarfs paid off! On the telly and all!" She stops herself. "Good game, love. Proper good."`),
         BX(`"Maisie Voltage beats the Wildcard on the table she built. Chat, that's either poetry or a conflict of interest."`)] },
     { time: 40 },
     { show: ["maisie", "bex"] },
-    N("Bex is doing the outro to camera, the long one with the ladder results. Maisie's last Scrap Plow is still standing on the glass, where the game left it."),
+    N("Bex is doing the outro to camera, the long one with the ladder results. The Scrap Plow from the test walk is still standing at Maisie's end of the glass, where it stood all game."),
     { when: WREN, ...N("Then it turns its head. Not to the camera: to Maisie. And it lifts one arm, the way you'd lift a hand to somebody across a street.") },
     { when: WREN, ...N("Nobody programmed that. There were eight frames for a step in Wren's folder. There was a ninth, face down.") },
     { when: WREN, think: "Wren drew it a hello, and didn't tell her." },
@@ -476,7 +503,7 @@ scene("q_maisie_after", {
 scene("q_maisie_alone_mood", {
   steps: [
     { show: "maisie" },
-    MA(`"You never came last night." It isn't a complaint. "So I did it on me own. Bridged the fuse. Projector four smoked like a kipper, and Gani's spare cans melted on the hook."`),
+    MA(`"You didn't come last night." It isn't a complaint. "So I did it on me own. Bridged the fuse. Projector four smoked like a kipper, and Gani's spare cans melted on the hook."`),
     MA(`"Nobody hurt. Nobody there." She turns a fuse over in her fingers, black at one end. "I sat on the floor a while. Then I built a limiter. Half bright, all the way."`),
     MA(`"I'd have liked somebody to tell me no, love. With a reason. I'd have listened."`),
     { flag: "q_maisie_alone_told" },
@@ -543,7 +570,7 @@ STORY.earlyWake.unshift((s) => {
   { day: (s) => AT_STAGE(1, 2)(s) && F("q_maisie_idea_seen")(s) ? REH(s) : null, at: "22:00", short: "Maisie: test run",
     title: "Maisie's first full run on the studio table. Broadcast Studio, ten o'clock", place: "broadcast_studio", known: F("q_maisie_idea_seen") },
   { day: (s) => AT_STAGE(1, 2, 3)(s) && SHOW(s) ? SHOW(s) : null, at: "18:30", short: "Top Deck: vs. Maisie",
-    title: "The Top Deck, live: you against Maisie on the studio table. Broadcast Studio, half past six", place: "broadcast_studio", known: (s) => AT_STAGE(1, 2, 3)(s) }
+    title: "The Top Deck, live: you against Maisie on the studio table. Broadcast Studio, doors half past six, on air at seven", place: "broadcast_studio", known: (s) => AT_STAGE(1, 2, 3)(s) }
 );
 
 // ═══════════════ Stelle: der Tresen im Campus Store (nur während der zehn Tage, solange das Lötzinn fehlt) ═══════════════
@@ -601,7 +628,8 @@ OPTS.gani = [
 // ── Merrick: der Kinoprojektor an der roten Bude ──
 const BUY_MOTOR = (n, air) => OPT(`Pay ${WORDS(n)} coins.`, [{ coins: -n }, T.take("motor"), ...(air ? [{ flag: "q_maisie_merrick_air" }] : []),
   MK(air ? `"Sold! And my name on the air, my friend! Merrick Sloane, honest man. Say it slow."` : `"Sold, to the young man with the trustworthy eyebrows!"`),
-  N("He has the motor out of the housing in two minutes with a screwdriver from his apron, and wraps it in yesterday's paper. You take it straight round to bungalow four."),
+  N((s) => s.location === "w_market" ? "He has the motor out of the housing in two minutes with a screwdriver from his apron, and wraps it in yesterday's paper. You take it straight round to bungalow four."
+    : "\"It's under the tarp at the stall. I'll have it out tonight.\" In the morning it's on Maisie's bench at bungalow four, wrapped in yesterday's paper, with a tag on a string: M. SLOANE, HONEST MAN."),
   AFF(ID, 1, "Brought the motor")], { when: (s) => (s.coins || 0) >= n });
 OPTS.merrick = [
   { text: "\"That old cine projector. Does the motor still turn?\"", when: (s) => OPEN_(s) && F("q_maisie_idea_seen")(s) && MISSP("motor")(s),
@@ -764,7 +792,7 @@ OPTS.tomi = [
       TO((s) => `"${TOMI_HINT(s).join(" ")}"`),
       TO(`"And when Bex pays her for the table, I'll want my half. That's not a price. That's tradition."`),
       { choice: [
-        OPT(`"You'll get your half."`, [{ flag: "q_maisie_tomi_yes" }, TO(`"Wildcard. It's not your money to promise." He grins. "Write it down anyway."`)]),
+        OPT(`"You'll get your half."`, [{ flag: "q_maisie_tomi_yes" }, TO(`"It's not your money to promise." He grins. "Write it down anyway."`)]),
         OPT(`"Ask Maisie."`, [TO(`"Already did. She said 'Course.' I just like hearing it twice."`), AFF("tomi", 1, "Didn't promise what wasn't mine")])
       ] },
       { flag: "q_maisie_tomi" },

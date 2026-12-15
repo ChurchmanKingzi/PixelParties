@@ -1372,7 +1372,7 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 
 **Abend / Broadcast Studio**
 
-- 18:10 [Ordinary Light IV – The Top Deck, live](scenes/a2/d30/q_maisie_show.md) `side` `skippable` — Maisie holt Rowan zur Sendung. Auf dem Tisch ein Messingkasten: LIMITER. DO NOT BRIDGE. Vor dem Spiel legt sie den Scrap Plow für die Kamera auf; er läuft, flüssig, ruckelnd oder hölzern, je nachdem, wer gezeichnet und geprüft hat. Bex vergisst einen Satz lang zu reden: „BREAKING. It walked.“ Dann eine ganze Partie unter Last gegen Maisies Deck. Nach dem Spiel dreht der letzte Plow den Kopf zu Maisie und hebt einen Arm (Wrens neuntes Blatt). Maisie streckt die Hand aus, sie geht durchs Licht: „Not yet.“ Dann noch einmal, leiser. Sie schenkt Rowan die Sicherung als Anhänger mit Etikett und teilt Bex' vierzig Coins mit Tomi.
+- 18:10 [Ordinary Light IV – The Top Deck, live](scenes/a2/d30/q_maisie_show.md) `side` `skippable` — Maisie holt Rowan zur Sendung. Auf dem Tisch ein Messingkasten: LIMITER. DO NOT BRIDGE. Vor dem Spiel legt sie den Scrap Plow für die Kamera auf; er läuft, flüssig, ruckelnd oder hölzern, je nachdem, wer gezeichnet und geprüft hat. Bex vergisst einen Satz lang zu reden: „BREAKING. It walked.“ Dann eine ganze Partie unter Last gegen Maisies Show-Deck („no credit on live telly“: Steam Dwarfs statt Debt-O-Trons); der Plow vom Testlauf steht die ganze Partie am Rand des Glases. Nach dem Spiel dreht er den Kopf zu Maisie und hebt einen Arm (Wrens neuntes Blatt). Maisie streckt die Hand aus, sie geht durchs Licht: „Not yet.“ Dann noch einmal, leiser. Sie schenkt Rowan die Sicherung als Anhänger mit Etikett und teilt Bex' vierzig Coins mit Tomi.
 ### Tag 31–140 (frei im Zeitraum)
 
 **Nachmittag / Gull Stacks**

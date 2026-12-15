@@ -9,7 +9,7 @@
 // DAS RÄTSEL (fest): acht Bilder 0–7 eines Schritts. Woran man die Reihenfolge erkennt: die Nieten der Ketten wandern oben je Bild einen
 //   Pixel nach vorn und unten einen zurück (die Kette läuft rund), der vordere Arm schwingt vor und zurück, der Rumpf wippt. Start-Stapel:
 //   0 1 5 3 4 2 6 7 (Blatt 3 und 6 vertauscht); gelöst ist 0 1 2 3 4 5 6 7. Nach einem falschen CHECK nennt Junho die erste Stelle, an der
-//   die Nieten springen; nach dem zweiten auch die zweite. Kein Formularfeld, nur Maus (und Escape).
+//   die Nieten springen; ab dem dritten auch den nächsten Sprung, der nicht am ersten hängt (also das zweite falsche Blatt). Kein Formularfeld, nur Maus (und Escape).
 // GRAFIK/TON (CLAUDE.md): Leinwand in Palettenfarben, Rasterzelle = Heldenpixel der Karte (cellOf), harte box-shadow-Ringe, 3×5-Schrift,
 //   Blinken im 400-ms-Takt, Vorschau als Schleife mit acht Bildern je Sekunde in ganzen Pixeln (dreifach vergrößert). Klänge: Öffnen
 //   (booster_strip), Blatt anheben (ui_click), Tauschen (draw), Kettenschritt der Vorschau (footstep, leise, bei Bild 0 und 4), falscher
@@ -127,7 +127,7 @@ function open(s) {
       tries: v.tries || 0, newTries: 0, solved: !!v.solved, said: null };
     const cell = cellOf(CW, CH);
     o.hidden = false;
-    o.innerHTML = '<div style="max-width:min(96vw,' + Math.max(560, CW * cell + 40) + 'px);margin:0 auto"><h2>Junho\'s Check</h2>'
+    o.innerHTML = '<div style="max-width:min(96vw,' + Math.max(560, CW * cell + 40) + 'px);margin:0 auto"><h2>Jun-ho\'s Check</h2>'
       + '<div id="mfCv"></div><p id="mfInfo" style="height:4.6em;overflow-y:auto;margin:12px 0 6px"></p></div>';
     const c = document.createElement("canvas"); c.width = CW; c.height = CH; const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
     c.style.cssText = "display:block;margin:0 auto;image-rendering:pixelated;cursor:pointer;touch-action:none;width:" + CW * cell + "px;height:" + CH * cell + "px;box-shadow:0 0 0 3px " + C.frame + ",0 0 0 6px " + C.deskL + ",0 0 0 9px " + C.frame;
@@ -179,9 +179,11 @@ function open(s) {
       const j = jumps(st.order);
       if (!j.length) { st.solved = true; snd("reveal", 0.35, 1); show(); draw(); return; }
       st.tries++; st.newTries++; snd("ui_error", 0.3, 1);
+      // zweiter Hinweis: der nächste Sprung, der nicht direkt am ersten hängt (sonst zeigten beide Hinweise auf dasselbe Blatt)
+      const j2 = j.find((i) => i !== j[0] && i !== (j[0] + 1) % 8);
       const n = (i) => String(i + 1) + " to " + String(((i + 1) % 8) + 1);
       st.said = st.tries === 1 ? "Jun-ho: \"It hitches. Watch the rivets on the tracks, not the arm. They should only ever go one way.\""
-        : "Jun-ho: \"Frame " + n(j[0]) + ": the rivets jump." + (j[1] != null && st.tries > 2 ? " And frame " + n(j[1]) + "." : "") + " Patch that.\"";
+        : "Jun-ho: \"Frame " + n(j[0]) + ": the rivets jump." + (j2 != null && st.tries > 2 ? " And frame " + n(j2) + "." : "") + " Patch that.\"";
       show(); draw();
     }
     const outside = (e) => { if (e.target === o) end(); };

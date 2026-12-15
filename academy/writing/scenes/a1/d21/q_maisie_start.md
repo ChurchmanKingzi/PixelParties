@@ -33,10 +33,10 @@ Maisie im Laufschritt, begeistert und ein wenig gefährlich, „love“, „summ
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~1460 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_maisie_start` — 71-q-maisie.js:139 · ~564 Wörter
-- `q_maisie_idea` — 71-q-maisie.js:228 · ~459 Wörter
-- `q_maisie_idea_talk` — 71-q-maisie.js:229 · ~437 Wörter
+**Code-Szenen** (3, zusammen ~1493 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_maisie_start` — 71-q-maisie.js:146 · ~597 Wörter
+- `q_maisie_idea` — 71-q-maisie.js:236 · ~459 Wörter
+- `q_maisie_idea_talk` — 71-q-maisie.js:237 · ~437 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_maisie_start` → `q_maisie_start` 08:30–10:30
@@ -67,7 +67,7 @@ Maisie im Laufschritt, begeistert und ein wenig gefährlich, „love“, „summ
 - … und 2 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- nichts
+- `met_gani` ← `cup_draw` (Tag 20, „Auslosung und Wooden Spoon“) [wenn !(s.flags || {})["met_" + id]]; Freetime gani [wenn !s.flags["met_" + id]]
 
 **Entscheidungen des Spielers:**
 - `q_maisie_start` Auswahl
