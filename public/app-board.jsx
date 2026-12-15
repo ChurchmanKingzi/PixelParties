@@ -53575,6 +53575,16 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     socket.on('play_anti_grav', onAntiGrav);
 
+    // ── Arms Trade: grüne $ über dem alten Träger der Ausrüstung (app-fx-115) ──
+    const onArmsTrade = (d) => {
+      try {
+        if (!d || !window.ppFx115Start) return;
+        const targetEl = document.querySelector(`[data-hero-zone][data-hero-owner="${ownerLbl(d.owner, myIdx)}"][data-hero-idx="${d.heroIdx}"]`);
+        if (targetEl) window.ppFx115Start({ targetEl, amount: d.amount });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_arms_trade', onArmsTrade);
+
     // ── Salt Grappler: Knochenhand greift von oben nach dem Ziel (app-fx-97) ──
     const onSaltGrapplerGrab = (d) => {
       try {
@@ -55545,6 +55555,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_elixir_rage', onElixirRage);
       socket.off('play_search_leader', onSearchLeader);
       socket.off('play_anti_grav', onAntiGrav);
+      socket.off('play_arms_trade', onArmsTrade);
       socket.off('play_salt_grappler_grab', onSaltGrapplerGrab);
       socket.off('play_salt_shark_bite', onSaltSharkBite);
       socket.off('play_salt_worm_heal', onSaltWormHeal);
@@ -57771,6 +57782,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (t === 'masterpiece_none') { const p = playerByName(entry.player); return <span className="log-status">🖼️ {pName(p.name, p.color)}'s {cName('Masterpiece')} found no Surprise in the deck.</span>; }
       if (t === 'glass_wall_negate') { const p = playerByName(entry.player); return <span className="log-status">🪟 {pName(p.name, p.color)}'s {cName('Glass Wall')} negated {entry.negated} for {entry.hero}.</span>; }
       if (t === 'glass_wall_shatter') { const p = playerByName(entry.player); return <span className="log-status">🪟 {pName(p.name, p.color)}'s {cName('Glass Wall')} shattered: {entry.hero} is unaffected by {entry.negated}.</span>; }
+      if (t === 'arms_trade_move') { const p = playerByName(entry.player); return <span className="log-status">💰 {pName(p.name, p.color)}'s {cName('Arms Trade')} moved {cName(entry.card)} from {entry.fromHero} to {entry.toHero}.</span>; }
       if (t === 'inheritance_move') { const p = playerByName(entry.player); return <span className="log-status">🕊️ {pName(p.name, p.color)}'s {cName('Inheritance Ceremony')} moved {cName(entry.card)} from {entry.from} to {entry.to}.</span>; }
       if (t === 'inheritance_hp') { const p = playerByName(entry.player); return <span className="log-status">🕊️ {pName(p.name, p.color)}'s {cName('Inheritance Ceremony')}: {entry.from} gave {entry.paid} HP, {entry.to} healed {entry.healed} HP.</span>; }
       if (t === 'looting') { const p = playerByName(entry.player); return <span className="log-status">🎒 {pName(p.name, p.color)}'s {cName('Looting')}: {entry.hero} equipped {cName(entry.card)} from {entry.from}'s discard pile.</span>; }

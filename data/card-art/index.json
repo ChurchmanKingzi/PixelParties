@@ -5839,6 +5839,10 @@
 "id": "Anti_Grav_Trap",
 "kind": "a"
 },
+"Arms Trade": {
+"id": "Arms_Trade",
+"kind": "a"
+},
 "Unlikely Encounter": {
 "id": "Unlikely_Encounter",
 "kind": "a"

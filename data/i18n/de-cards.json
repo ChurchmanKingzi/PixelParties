@@ -2395,7 +2395,7 @@
 },
 "Arms Trade": {
 "name": "Waffenhandel",
-"effect": "Wähle ein Artefakt, das an einem anderen Helden ausgerüstet ist, den du kontrollierst, und rüste es an den Anwender aus. Du erhältst Gold in Höhe der Kosten des Artefakts. Hat der Anwender mindestens Unterstützungsmagie 2, zählt dies als zusätzliche Aktion. Du kannst nur 1 \"Waffenhandel\" pro Zug spielen."
+"effect": "Wähle ein Artefakt, das an einem anderen Helden ausgerüstet ist, den du kontrollierst, und rüste es an den Anwender aus. Du erhältst Gold in Höhe der Basiskosten des Artefakts. Hat der Anwender mindestens Unterstützungsmagie 2, zählt dies als zusätzliche Aktion. Du kannst nur 1 \"Waffenhandel\" pro Zug spielen."
 },
 "Arnold, the Maximum Lotl": {
 "name": "Arnold, der Maximal-Lotl",

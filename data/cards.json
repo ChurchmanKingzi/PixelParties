@@ -925,7 +925,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "Choose an Artifact equipped to another Hero you control and equip it to the user. You gain Gold equal to the Artifact's Cost. If the user has at least Support Magic 2, this counts as an additional Action. You can only play 1 \"Arms Trade\" per turn.",
+    "effect": "Choose an Artifact equipped to another Hero you control and equip it to the user. You gain Gold equal to the Artifact's base Cost. If the user has at least Support Magic 2, this counts as an additional Action. You can only play 1 \"Arms Trade\" per turn.",
     "archetype": "",
     "setID": "PP DRF",
     "banned": "",
