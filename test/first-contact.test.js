@@ -89,9 +89,12 @@ test('Bedingung: eigene Beschwörung, erste Kopie, eigener Zug, nicht im ersten 
   const zweite = await beschwoere(t, 0, KREATUR, 1);
   assert.equal(S.reactionCondition(t.gs, 0, t.e, kette(zweite.fenster)), false, 'schon eine Kopie beschworen');
 
-  const t1 = neu({ turn: 1 });
+  const t1 = neu({ turn: 1 }); t1.e.isPuzzle = false;
   const e1 = await beschwoere(t1, 0, KREATUR);
   assert.equal(S.reactionCondition(t1.gs, 0, t1.e, kette(e1.fenster)), false, 'erster eigener Zug');
+  const tp = neu({ turn: 1 }); tp.e.isPuzzle = true;
+  const ep = await beschwoere(tp, 0, KREATUR);
+  assert.equal(S.reactionCondition(tp.gs, 0, tp.e, kette(ep.fenster)), true, 'Puzzle: Sperre des ersten Zuges aufgehoben');
   const t2 = neu({ turn: 2 }); t2.gs.activePlayer = 1;   // Zug 2 gehört dem Gegner: für Spieler 0 kein eigener Zug
   const e2 = await beschwoere(t2, 0, KREATUR);
   assert.equal(S.reactionCondition(t2.gs, 0, t2.e, kette(e2.fenster)), false, 'Gegnerzug');

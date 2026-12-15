@@ -15,7 +15,7 @@
 //  ── AUSLEGUNG (nicht im Text) ───────────────────────────────────────────
 //  · Spielbar nur im EIGENEN Zug (Main/Action Phase): „Your turn immediately ends afterwards" und „during your first turn" meinen den eigenen Zug. Bei der Beschwörung im Gegnerzug
 //    (Fun-Fun Circus Clown …) ist die Karte nicht ankettbar.
-//  · „Your first turn" = der erste ECHTE eigene Zug (`echterEigenerZugIndex`, ein übersprungener Zug zählt nicht).
+//  · „Your first turn" = der erste ECHTE eigene Zug (`echterEigenerZugIndex`, ein übersprungener Zug zählt nicht). IM PUZZLE (`engine.isPuzzle`) gilt die Sperre nicht (Spielgestalter 15.12.2026).
 //  · „3/2/1 depending on the Creature's level": Level 0–1 → 3, Level 2 → 2, Level 3 und höher → 1 (wirksames Level der beschworenen Kreatur beim Beschwören).
 //  · Die Karte ist nur ankettbar, wenn mindestens EINE Kopie in der Hand liegt und regulär beschworen werden kann (Zone frei, tauglicher Beschwörer); sonst bliebe nur der Nachteil
 //    (Gegner-Aktion, Zugende) übrig. „Up to": vor jeder Kopie wird gefragt, jederzeit abbrechbar — auch vor der ersten.
@@ -75,8 +75,11 @@ module.exports = {
     if (!h || h.summonerIdx !== pi) return false;                       // „when YOU summon"
     if ((h.vorherKopien || 0) > 0) return false;                        // „not summoned any copies of yet this game"
     if (gs.activePlayer !== pi || ![2, 3, 4].includes(gs.currentPhase)) return false;   // eigener Zug (das Zugende gilt ihm)
-    const nr = engine.echterEigenerZugIndex(pi, gs.turn);
-    if (nr == null || nr < 2) return false;                             // „cannot play this card during your first turn"
+    // „cannot play this card during your first turn" — im Puzzle (Spielgestalter 15.12.2026) aufgehoben: dort läuft nur ein Zug, die Sperre machte die Karte unspielbar.
+    if (!engine.isPuzzle) {
+      const nr = engine.echterEigenerZugIndex(pi, gs.turn);
+      if (nr == null || nr < 2) return false;
+    }
     const name = h.cardName || h.creature?.name;
     if (!name) return false;
     return kopieBeschwoerbar(engine, pi, name);
