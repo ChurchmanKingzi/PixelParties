@@ -141,3 +141,44 @@ test('Verdrahtung: Build-Liste, index.html, Brett-Ereignis, Klänge existieren, 
   assert.ok(js.includes('/data/creature-animations/horned-demon.png'));
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'data/creature-animations/horned-demon.png')));
 });
+
+// ── Beschwörungspfade: jeder Weg einer Kreatur ins Support-Feld öffnet das Fenster (auch mit `_skipReactionCheck: true`, wie Platzieren/Tokens/Tausch) ──
+async function pfad(extra, { zuerst = 1 } = {}) {
+  const t = neu();
+  const fenster = [];
+  const orig = t.e.runHooks.bind(t.e);
+  t.e.runHooks = async (h, c) => { if (h === 'onCreatureSummoned') fenster.push({ vorher: c.vorher, name: c.cardName }); return orig(h, c); };
+  await beschwoere(t, 0, zuerst);
+  const inst = t.e._trackCard(KREATUR, 1, 'support', 0, 1);
+  await t.e.runHooks('onCardEnterZone', { _engine: t.e, enteringCard: Object.assign(inst, extra.karte || {}), toZone: 'support', toHeroIdx: 0, ...extra.ctx });
+  return { t, fenster: fenster.slice(zuerst) };
+}
+test('Beschwörungspfade: Platzieren mit _skipReactionCheck öffnet das Fenster und kennt die vorherigen Kreaturen', async () => {
+  const { fenster } = await pfad({ ctx: { _skipReactionCheck: true, _isPlacement: true } }, { zuerst: 2 });
+  assert.equal(fenster.length, 1); assert.equal(fenster[0].vorher, 2);
+});
+test('Beschwörungspfade: Umsetzen, verdeckt Gesetztes und Puppets (_keinFenster) öffnen keins und zählen nicht', async () => {
+  for (const extra of [{ ctx: { _skipReactionCheck: true, _isMove: true } }, { ctx: { _skipReactionCheck: true }, karte: { faceDown: true } }, { ctx: { _skipReactionCheck: true, _keinFenster: true } }]) {
+    const { t, fenster } = await pfad(extra);
+    assert.equal(fenster.length, 0);
+    if (!extra.ctx._keinFenster) assert.equal(t.gs._beschworenDiesenZug.n, 1, 'nicht mitgezählt');
+  }
+});
+test('Beschwörungspfade: Nicht-Kreaturen (Anhängsel/Ausrüstung) öffnen kein Beschwörungsfenster', async () => {
+  const t = neu();
+  const fenster = [];
+  const orig = t.e.runHooks.bind(t.e);
+  t.e.runHooks = async (h, c) => { if (h === 'onCreatureSummoned') fenster.push(c); return orig(h, c); };
+  const inst = t.e._trackCard('Fireball', 0, 'support', 0, 2);
+  await t.e.runHooks('onCardEnterZone', { _engine: t.e, enteringCard: inst, toZone: 'support', toHeroIdx: 0, _skipReactionCheck: true });
+  assert.equal(fenster.length, 0);
+});
+test('Beschwörungspfade: Reaktion wird auch bei einer Platzier-Beschwörung angeboten', async () => {
+  const t = neu();
+  const fragen = [];
+  t.e.promptGeneric = async (pi, d) => { fragen.push([pi, d]); return { cancelled: true }; };
+  await beschwoere(t, 0, 1);
+  const inst = t.e._trackCard(KREATUR, 0, 'support', 0, 1);
+  await t.e.runHooks('onCardEnterZone', { _engine: t.e, enteringCard: inst, toZone: 'support', toHeroIdx: 0, _skipReactionCheck: true, _isPlacement: true });
+  assert.ok(fragen.some(([pi, d]) => pi === 1 && /Demonic Invasion/.test(JSON.stringify(d))), 'Gegner wird gefragt');
+});

@@ -3290,7 +3290,7 @@ class GameEngine {
     // ★ 15.12.2026 (Demonic Invasion: „the number of Creatures summoned before it this turn"): EIN Zähler über BEIDE Spieler und jeden Weg (Hand, Effekt, Platzierung), GANZ AM ANFANG von
     // `runHooks` (vor den Zuhörern: Kreaturen, die die neue Kreatur selbst beschwört, zählen danach) und unabhängig von den Reaktionsfenstern (die bei verschachtelten Ketten ausfallen). `hookCtx._vorherBeschworen` = wie viele Kreaturen in diesem Zug (Zugnummer, jede Halbrunde
     // zählt neu) VOR dieser aufs Feld kamen. Umsetzen (`_isMove`) ist keine Beschwörung und zählt nicht.
-    if (hookName === 'onCardEnterZone' && hookCtx.toZone === 'support' && hookCtx.enteringCard && !hookCtx._isMove) {
+    if (hookName === 'onCardEnterZone' && hookCtx.toZone === 'support' && hookCtx.enteringCard && !hookCtx._isMove && !hookCtx.enteringCard.faceDown) {
       const _cdZ = this._getCardDB()[hookCtx.enteringCard.name];
       if (_cdZ && hasCardType(_cdZ, 'Creature')) {
         const _bz = this.gs._beschworenDiesenZug;
@@ -4300,7 +4300,13 @@ class GameEngine {
     }
 
     // After hooks, check for equip/summon/ability-triggered surprises
-    if (hookName === 'onCardEnterZone' && !this._surpriseNestingBlocked() && !hookCtx._skipReactionCheck) {
+    // ★ 15.12.2026 (Demonic Invasion: „either player summons a Creature", auch Platzieren): das On-Summon-Fenster (Surprise-on-Summon + `onCreatureSummoned`) gehört zu JEDER
+    // Beschwörung einer Kreatur (Ruling 3.10) — auch wenn der Aufrufer `_skipReactionCheck: true` setzt, um die allgemeine Reaktionskette für `onCardEnterZone` zu sparen (so tun es fast
+    // alle Platzier-/Deck-/Token-Pfade der Kartenskripte). Ausgenommen: Umsetzen (`_isMove`), verdeckt Gesetztes (`faceDown`) und ausdrücklich Stummes (`_keinFenster`: Puppets).
+    const _fensterTrotzSkip = hookName === 'onCardEnterZone' && hookCtx._skipReactionCheck === true && !hookCtx._isMove && !hookCtx._keinFenster
+      && hookCtx.toZone === 'support' && !!hookCtx.enteringCard && !hookCtx.enteringCard.faceDown
+      && (() => { const _cdF = this._getCardDB()[hookCtx.enteringCard.name]; return !!(_cdF && hasCardType(_cdF, 'Creature')); })();
+    if (hookName === 'onCardEnterZone' && !this._surpriseNestingBlocked() && (!hookCtx._skipReactionCheck || _fensterTrotzSkip)) {
       const enteringCard = hookCtx.enteringCard;
       const toZone = hookCtx.toZone;
       if (enteringCard && toZone === 'support') {
@@ -19695,6 +19701,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       await this.runHooks('onCardEnterZone', {
         enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx,
         _skipReactionCheck: opts.skipReactionCheck === true,
+        _keinFenster: opts.skipReactionCheck === true,   // Puppets: ausdrücklich ohne On-Summon-Fenster
         _bypassDeadHeroFilter: onDeadHero || isPlacement,
         _isPlacement: isPlacement,
         ...(opts.hookExtras || {}),
@@ -35343,6 +35350,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       await this.runHooks('onCardEnterZone', {
         enteringCard: inst, toZone: ZONES.SUPPORT, toHeroIdx: heroIdx,
         _skipReactionCheck: opts.skipReactionCheck === true,   // Platzierung = Beschwoerung fuer On-Summon-Trigger (Ruling 3.10.)
+        _keinFenster: opts.skipReactionCheck === true,
         _bypassDeadHeroFilter: true,
         _isPlacement: true,
         ...discardSummonExtras,
