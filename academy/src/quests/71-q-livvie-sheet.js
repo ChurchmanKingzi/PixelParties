@@ -109,6 +109,7 @@ STORY.columns = {
   cash: (key, bucks, who, text) => step((s, v) => { const n = typeof bucks === "function" ? bucks(s) : bucks; if (!(n > 0)) return;
     v.cash[key] = (v.cash[key] || 0) + n; if (who) v.kind.push([typeof who === "function" ? who(s) : who, typeof text === "function" ? text(s) : text]); }, ["lcol_cash", key]),
   crew: () => step((s, v) => { if (v.crewAt.indexOf(s.day) >= 0) return; const pot = v.gift + v.earn;
+    if (v.gid === true && ((plan(s) || {}).short || 0) > 0) return;                     // Gideon 1:1 ist billiger als 3 für 2
     const b = Math.min(CREW_MAX, Math.floor(pot / 3) * 2, Math.floor(Math.max(0, NEED - cashB(s)) / 2) * 2); if (b <= 0) return;
     const sc = b * 3 / 2; let fromE = Math.min(v.earn, sc); v.earn -= fromE; v.gift -= (sc - fromE);
     v.cash.crew = (v.cash.crew || 0) + b; v.crewAt.push(s.day); }, ["lcol_crew"]),
@@ -192,16 +193,17 @@ function rows(s) {
   if (c.dex) L.push(["DEX'S BUYER", c.dex + " B", "A collector on the mainland pays Mom directly. Dex took his commission first.", "cash"]);
   if (v.gid === true) L.push(["MR. PRYCE", "1 : 1", "Gideon changes coins one for one, no limit. A small favor, later.", "gid"]);
   if (v.gid === false) L.push(["MR. PRYCE", "NO", "Gideon's one for one. Crossed out.", "nogid"]);
-  L.push(["NAMES", v.slots.length + " X 100", "A hundred Bucks a head a month at the harbor counter: " + v.slots.map(id => nameOf(s, id)).join(", ") + "." + (v.slots.indexOf("rowan") >= 0 ? " " + nameOf(s, "rowan") + "'s goes last." : ""), "names"]);
+  L.push(["NAMES", v.slots.length + " X 100", "A hundred Bucks a head a month at the harbor counter: " + v.slots.map(id => nameOf(s, id)).join(", ") + "." + (v.slots.indexOf("rowan") >= 0 ? " " + nameOf(s, "rowan") + "'s goes last" + (!r && room(s) < SLOT ? ", and only " + room(s) + " of his month is free." : ".") : ""), "names"]);
   if (!r) L.push(["IN THE TIN", n0((v.gift || 0) + (v.earn || 0)) + " SC", "Given: " + n0(v.gift || 0) + ". Earned: " + n0(v.earn || 0) + ". Coins still have to get past the arch.", "pot"]);
   else L.push(["THE TIN", "EMPTY", "Given: " + n0(v.gift || 0) + ". Earned: " + n0(v.earn || 0) + ". All of it went with the boat" + (r.back || r.mum ? ", except what's on the other lines." : "."), "pot"]);
   if (r) {
     L.push(["SENT", "800 B", "Gone with the boat: " + [r.out.cash ? r.out.cash + " in Bucks" : "", r.out.gid ? r.out.gid + " through Mr. Pryce" : "", r.out.slots ? r.out.slots + " under the names" : "", r.out.bursar ? r.out.bursar + " from the office" : ""].filter(Boolean).join(", ") + ".", "sent"]);
     if (r.mum) L.push(["FOR MOM, NEXT", n0(r.mum) + " SC", (r.taken > 0 ? "Given for Mom and couldn't get out this boat." : "Given for Mom, over the eight hundred.") + " It goes next month. It doesn't go in the other column.", "mum"]);
-  } else L.push(["SHORT", p.short ? p.short + " B" : "NONE", p.short ? "If the boat went today, this much would come out of next year." : "If the boat went today, next year wouldn't be touched.", "short"]);
+  } else L.push(["SHORT", p.short ? p.short + " B" : "NONE", p.short ? "If the boat went today, this much would come out of next year." + (p.mum || p.back ? " The tin holds more than the names can carry: a hundred a head." : "") : "If the boat went today, next year wouldn't be touched.", "short"]);
   RR.push(["MARCH", n0(YEAR0), "What she started the year with. In ink.", "year"]);
   if (v.miss) RR.push(["WARD", "-" + n0(v.miss), "Two days on the ward: no tables, no pay. Camille's idea, not hers.", "taken"]);
   if (r) {
+    RR.push(["BOAT DAY", n0(base(r.day) - (v.miss || 0)), "What was in the column the morning of the boat.", "year"]);
     RR.push(["TAKEN", "-" + n0(r.taken), "Out of next year for the boat. In ink, and underlined.", "taken"]);
     if (r.back) RR.push(["BACK", "+" + n0(r.back), "Earned in the ten days and not needed. It went back in.", "back"]);
     RR.push(["NOW", n0(yearNow(s)), "What's in the column today.", "now"]);
@@ -233,7 +235,7 @@ function open(s) {
     const HEAD = "HOME - 800 BY " + due((peek(s) || {}).ferry);
     const cell = cellOf(CWD, CHT);
     o.hidden = false;
-    o.innerHTML = '<div style="max-width:min(96vw,' + Math.max(560, CWD * cell + 40) + 'px);margin:0 auto"><h2>Two Columns</h2>'
+    o.innerHTML = '<div style="max-width:min(96vw,' + Math.max(560, CWD * cell + 40) + 'px);margin:0 auto"><h2>Livvie\'s Sheet</h2>'
       + '<div id="lcCv"></div><p id="lcInfo" style="height:4.6em;overflow-y:auto;margin:12px 0 6px"></p></div>';
     const c = document.createElement("canvas"); c.width = CWD; c.height = CHT; const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
     c.style.cssText = "display:block;margin:0 auto;image-rendering:pixelated;cursor:pointer;touch-action:none;width:" + CWD * cell + "px;height:" + CHT * cell + "px;box-shadow:0 0 0 3px " + C.frame + ",0 0 0 6px " + C.doorL + ",0 0 0 9px " + C.frame;
@@ -261,7 +263,8 @@ function open(s) {
       R(g, 8, 13, textW(HEAD), 1, C.pencil); R(g, 122, 13, textW("NEXT YEAR"), 1, C.pencil);
       text(g, 8, 17, "BUCKS AND COINS", C.pencilL); text(g, 122, 17, "SC", C.pencilL);
       const row = (r, i, x0, k) => { const y = 26 + i * ROW_H + 2, sel = st.pick === k, hov = st.hover === k;
-        if (sel || hov) { R(g, x0 - 2, y - 2, COL_W + 8, ROW_H - 1, sel ? (st.blink % 2 ? C.sel : C.hov) : C.hov); R(g, x0 - 1, y - 1, COL_W + 6, ROW_H - 3, C.paper); }
+        if (sel || hov) { const hw = Math.min(COL_W + 8, CWD - 3 - (x0 - 2));                 // rechte Spalte: nicht über den Papierrand
+          R(g, x0 - 2, y - 2, hw, ROW_H - 1, sel ? (st.blink % 2 ? C.sel : C.hov) : C.hov); R(g, x0 - 1, y - 1, hw - 2, ROW_H - 3, C.paper); }
         const col = r[3] === "short" && /B$/.test(r[1]) ? C.red : r[3] === "nogid" ? C.dim : C.pencil;
         text(g, x0, y, r[0], col); rtext(g, x0 + COL_W, y, r[1], r[3] === "taken" ? C.red : col);
         if (r[3] === "if" && r[1] !== "0") { R(g, x0 + COL_W - textW(r[1]) - 1, y + 2, textW(r[1]) + 2, 1, C.red); }

@@ -29,9 +29,9 @@ Livvie sagt drei Zahlen wie drei Zeilen einer Spalte. Tomi ehrlich bis zur Unhö
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~421 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_livvie_well` — 71-q-livvie.js:376 · ~321 Wörter
-- `q_livvie_crew` — 71-q-livvie.js:489 · ~100 Wörter
+**Code-Szenen** (2, zusammen ~445 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_livvie_well` — 71-q-livvie.js:379 · ~320 Wörter
+- `q_livvie_crew` — 71-q-livvie.js:492 · ~125 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_livvie_post_placement` in Freetime livvie
@@ -74,7 +74,7 @@ Livvie sagt drei Zahlen wie drei Zeilen einer Spalte. Tomi ehrlich bis zur Unhö
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +q_livvie_well_done (`q_livvie_well`)
 - Rowan erfährt livvie_x_q_well („In the week of her mom's rent she put her best card, the Crystal Well, up for sale.“) (`q_livvie_well`)
-- set q_livvie_crewseen (`q_livvie_crew`)
+- set q_livvie_crewseen — wenn nicht V(s, "q_livvie_crewseen") === s.day (`q_livvie_crew`)
 
 **Figuren (Anzahl Redezeilen):** livvie (8), tomi (2)
 

@@ -31,7 +31,7 @@
 //     Zeichentisch um (liegen der Tag oder der Folgetag auf Sperrtagen wie den Prüfungen 47–49: Questtag 7 oder 8, sonst gar nicht;
 //     Camille, zwei verlorene Tage ohne Lohn, die der Spalte fehlen; Rana sagt es Rowan, q_livvie_faint, an einem der beiden Tage).
 //     Lohn: ihr gewöhnlicher Terrassenlohn steckt im Zuwachs der Spalte (STORY.columns.base); in die Dose geht nur Imaras Aufschlag.
-//     Brant (q_livvie_brant, Questtag 3 oder 4, nur werktags, Terraces während Livvies Dienst): „Eight hundred. You call my games my way
+//     Brant (q_livvie_brant, die ersten zwei Werktage ab Questtag 3 bis 6, Terraces während Livvies Dienst): „Eight hundred. You call my games my way
 //     till end of term. And you say thank you. Out loud.“ — „No.“ Rowan hält sich heraus oder fordert ihn nach der Charter (Lucas als
 //     Zeuge; Einsatz Brants 800 gegen Rowans beste übrige Karte, ohne Karte hundert Coins). Gewinn: abends 21:00 zählt Gideon die 800 am
 //     Tor der Rare Hall ab und schreibt den dritten Schuldschein (q_livvie_prize; Flag gideon_brant_iou3); Rowan gibt sie Livvie (oder
@@ -126,8 +126,11 @@ const FERRY = (s) => V(s, "q_livvie_ferry") || C.ferry(s) || 0;
 const QDAY = (s) => s.day - D0(s) + 1;                            // Questtag (Starttag = 1)
 const TEN = (s) => AT_STAGE(1)(s) && s.day <= FERRY(s);            // die zehn Tage (bis zum Fährmorgen)
 const OPEN_ = (s) => TEN(s) && !(s.day === FERRY(s) && s.minutes >= MIN(9, 30));
-// Brant: Questtag 3 oder 4, nur werktags (Lucas Brennan ist dann Floor Judge auf den Terraces), nicht an Sperrtagen
-const BRANT_DAYS = (s) => [D0(s) + 2, D0(s) + 3].filter(d => DOW(d) <= 4 && !BLOCK.has(d));
+// Brant: die ersten zwei Werktage ab Questtag 3 (bis Questtag 6), nicht an Sperrtagen und nicht auf Livvies Krankenstation
+// (Lucas Brennan ist werktags Floor Judge auf den Terraces). Start Samstag: Questtag 3 und 4 wie im Entwurf; Start Mittwoch:
+// Freitag und Montag. Ohne Ausweichen fiel Brant bei Start Tag 24/45 (Freitag gesperrt) ganz aus (O-248).
+const BRANT_DAYS = (s) => { const f = FAINT_DAY(s);
+  return [2, 3, 4, 5].map(k => D0(s) + k).filter(d => DOW(d) <= 4 && !BLOCK.has(d) && !(f && (d === f || d === f + 1))).slice(0, 2); };
 const BRANT_OK = (s) => !(s.flags || {}).brant_hollowed && UP("brant")(s);
 // Mamas Dose: frühestens am Tag nach der Bitte, nicht an Abenden mit eigenem Programm in den Commons (Bibel-Kalender) und nicht an
 // Livvies Tagen auf der Krankenstation
@@ -294,7 +297,7 @@ scene("q_livvie_prize", {
   steps: [
     { when: NOT(UP("gideon")), jump: "lucas" },
     { show: "gideon" },
-    N((s) => s.location === "rare_lobby" || s.location === "main_gate" ? "At nine the door of Rare Hall opens, and it isn't Brant who comes out. It's Gideon Pryce, gloves on, with a small cloth bag that clinks when he sets it down on the low wall by the steps."
+    N((s) => s.location === "rare_lobby" || s.location === "main_gate" ? (s.minutes < MIN(21) ? "A few minutes before nine" : "At nine") + " the door of Rare Hall opens, and it isn't Brant who comes out. It's Gideon Pryce, gloves on, with a small cloth bag that clinks when he sets it down on the low wall by the steps."
       : "Gideon Pryce has a small cloth bag in his gloved hand, and he sets it down between you without being asked what it is."),
     GI(`"Mr. Kessler sends his regrets. He sends them through me. He has nothing else to send."`),
     N("He counts it out without a word: eight hundred, in stacks of fifty, onto your palms and then into your pockets. He doesn't hurry, and he doesn't miscount."),
@@ -308,7 +311,7 @@ scene("q_livvie_prize", {
     { label: "lucas" },
     { show: "lucas" },
     N((s) => (s.location === "rare_lobby" || s.location === "main_gate") && V(s, "q_livvie_payday") === s.day && s.minutes >= MIN(20, 45)
-      ? "At nine Lucas Brennan comes out of Rare Hall with a thick envelope held in both hands, as if it might go off."
+      ? (s.minutes < MIN(21) ? "A few minutes before nine" : "At nine") + " Lucas Brennan comes out of Rare Hall with a thick envelope held in both hands, as if it might go off."
       : "Lucas Brennan takes a thick envelope out from under his clipboard and holds it in both hands, as if it might go off."),
     SAY("lucas", `"Mr. Kessler borrowed it from somebody. I didn't ask who." He holds it out. "The Charter's the Charter. Here."`),
     { exit: "lucas" },
@@ -334,7 +337,7 @@ const TIN_RUN = { run: (s) => {
   if ((s.flags || {}).q_livvie_tin_done) return;
   const g = tinGivers(s);
   C.gift(50, "Mama", "fifty coins in the tin first, before anybody else").run(s);
-  for (const id of g) C.gift(5 + 5 * Math.max(1, BONDN(s, id)), NM(id), (5 + 5 * Math.max(1, BONDN(s, id))) + " coins in Mama's tin").run(s);
+  for (const id of g) C.gift(5 + 5 * Math.max(1, BONDN(s, id)), NM(id), WORDS(5 + 5 * Math.max(1, BONDN(s, id))) + " coins in Mama's tin").run(s);
   for (const id of tinSlots(s)) { C.slot(id).run(s); C.kind(NM(id), "their name at the harbor counter, offered over dinner").run(s); }
   C.set("tin").run(s); s.flags.q_livvie_tin_done = true; }, _h: ["q_livvie_tin"] };
 const TIN_OPEN = (s) => TEN(s) && F("q_livvie_mama")(s) && NF("q_livvie_tin_done")(s) && V(s, "q_livvie_mama_day") === s.day
@@ -343,7 +346,7 @@ scene("q_livvie_tin", {
   background: "commons_kitchen", endAt: "commons_kitchen",
   steps: [
     { show: ["odalys", "livvie"] },
-    N("Dinner at six, and the long table is full: elbows, plates, Nathan explaining something with a fork. Livvie comes in last from her shift and sits at the end of the bench with her pencil still behind her ear."),
+    N((s) => "Dinner at six, and the long table is full: elbows, plates, " + (UP("nathan")(s) ? "Nathan" : "somebody") + " explaining something with a fork. Livvie comes in last from her shift and sits at the end of the bench with her pencil still behind her ear."),
     N("When the plates are clean Mama puts an old biscuit tin on the table, a slot cut in the lid with a knife, and pushes it toward the nearest elbow. She doesn't make a speech. She goes back to the stove and starts singing at the pans."),
     N((s) => { const g = tinGivers(s).map(NM); return g.length ? "The tin goes down the table. Nobody says what it's for; everybody knows. " + (g.length > 2 ? g.slice(0, -1).join(", ") + " and " + g[g.length - 1] : g.join(" and ")) + ": coins in, and pass it on. Somebody puts in a button by mistake and takes it back out." : "The tin goes down the table, and the table is thin tonight. It comes back light. Mama looks at it and puts in fifty of her own, without hurrying, before it reaches the end."; }),
     { choice: [
@@ -352,7 +355,7 @@ scene("q_livvie_tin", {
     ] },
     N("At the end of the bench the tin stops in front of Livvie. She looks at it for a while. Then she takes out the sheet from her cardigan pocket and, one by one, writes every name down."),
     { when: (s) => tinSlots(s).length > 0, ...N((s) => { const L = tinSlots(s).map(NM); return (L.length > 1 ? L.slice(0, -1).join(", ") + " and " + L[L.length - 1] : L[0]) + ", passing the salt, without looking up: \"Put my name down at the counter as well.\" She writes " + (L.length > 1 ? "those" : "that") + " in the other column."; }) },
-    LI(`"Thank you." To the whole table, once, plain. Nobody claps. Nathan starts to and Baylee puts a hand on his arm.`),
+    LI((s) => `"Thank you." To the whole table, once, plain. Nobody claps.${UP("nathan")(s) && UP("baylee")(s) && tinGivers(s).indexOf("nathan") >= 0 && tinGivers(s).indexOf("baylee") >= 0 ? " Nathan starts to and Baylee puts a hand on his arm." : ""}`),
     SAY("odalys", `"Eat," Mama says, and puts a second plate in front of her. "Now you have nothing to count. Eat."`),
     TIN_RUN,
     { flag: "q_livvie_tin_seen" },
@@ -377,7 +380,7 @@ scene("q_livvie_well", {
   steps: [
     { show: "livvie" }, MOOD_MARK("well"),
     LI(`"Quick thing." She has a card in her hand, in a sleeve, and she isn't looking at it. "I'm selling the Crystal Well. Tomi'll give me sixty. He says it's worth a hundred and ten, and he hasn't got a hundred and ten, and he's not lying about either."`),
-    LI(`"It's the best card in the deck. It's sixty coins. It's ten days." She says them like three lines in a column.`),
+    LI((s) => `"It's the best card in the deck. It's sixty coins. It's ${FERRY(s) - s.day === 1 ? "one day" : WORDS(Math.max(1, FERRY(s) - s.day)) + " days"}." She says them like three lines in a column.`),
     { choice: [
       OPT(`"It's your card."`, [
         LI(`"It is."`), N("She puts the card back in her pocket, to take to Tomi the minute you're done, before she can change her mind. She never says how it went; the sheet says it later, in pencil: CRYSTAL WELL, 60."),
@@ -464,7 +467,7 @@ scene("q_livvie_ward", {
     { when: F("q_livvie_ward_seen"), jump: "again" },
     { show: ["livvie", "camille"] },
     N("The infirmary blinds are half down. Livvie is sitting up in the second bed with the temperature chart off its hook and on her knees, drawing on the back of it."),
-    SAY("camille", `"She told me she had breakfast." Nurse Camille doesn't lower her voice. "She told me very fast. When people tell me very fast, I take the toast round myself."`),
+    SAY("camille", `"She told me she had breakfast." Nurse Moreau doesn't lower her voice. "She told me very fast. When people tell me very fast, I take the toast round myself."`),
     SAY("camille", `"Two days. I'm not asking."`),
     LI(`"Two days is two afternoons of tables." She doesn't look up from the chart. "Twelve coins. I've done the sum."`),
     { choice: [
@@ -489,11 +492,16 @@ const CREW_SEEN = (s) => TEN(s) && C.crewDone(s, s.day) && V(s, "q_livvie_crewse
 scene("q_livvie_crew", {
   steps: [
     { show: "livvie" },
+    { when: (s) => V(s, "q_livvie_crewseen") === s.day, jump: "again" },
     N("The Second Chance is tied up and steaming gently. At the bottom of the gangway Livvie is doing business with two deckhands in salt-white jerseys, a pencil in her teeth and the coins counted out on an upturned crate in stacks of three."),
     N("Each stack of three becomes two mainland notes, smoothed flat and folded into the sheet. The deckhands seem to find it very funny that anybody would want their paper. Livvie doesn't find anything funny before eight."),
     LI(`"Three for two." Round the pencil. "I'd do this every boat if I could. They only want what they can drink."`),
     SET("q_livvie_crewseen", (s) => s.day),
-    { time: 10 }
+    { time: 10 },
+    { end: true },
+    { label: "again" },
+    N("Livvie is still at the crate, counting in threes. She lifts the pencil an inch without looking up: not now, not before the boat's gone."),
+    { talk: true, time: 1 }
   ]
 });
 
@@ -516,30 +524,36 @@ const END_STEPS = (late) => [
     if (o.cash) L.push(o.cash + " Bucks that were already Bucks");
     if (o.gid) L.push(o.gid + " Bucks that came by way of Gideon Pryce");
     if (o.bursar) L.push(o.bursar + " Bucks from the Academy office, against next year's fees");
-    return (late ? "It went on the boat: " : "It goes out in pieces: ") + (L.length > 1 ? L.slice(0, -1).join("; ") + "; and " + L[L.length - 1] : L[0] || "eight hundred Bucks") + ". Eight hundred, to the Bucks, to an address in Kilnworth."; }),
-  { when: (s) => !late && RES(s).out.rowan > 0, ...N((s) => "Under your name: " + RES(s).out.rowan + " Bucks, at two coins a Buck. Your month at the window goes with it.") },
+    return (late ? "It went on the boat: " : "It goes out in pieces: ") + (L.length > 2 ? L.slice(0, -1).join("; ") + "; and " + L[L.length - 1] : L.length === 2 ? L.join(", and ") : L[0] || "eight hundred Bucks") + ". Eight hundred, to the Bucks, to an address in Kilnworth."; }),
+  { when: (s) => RES(s).out.rowan > 0, ...N((s) => late ? "Under your name: " + RES(s).out.rowan + " Bucks, at two coins a Buck. Your month at the window went with it."
+    : "Under your name: " + RES(s).out.rowan + " Bucks, at two coins a Buck. Your month at the window goes with it.") },
   LI((s) => { const t = RES(s).taken; return t <= 0 ? `"Next year's not touched." She says it twice, as if the first time might have been a rounding error.`
     : t < 500 ? `"Next year's ${n0(t)} lighter." She writes it in ink. "I can carry ${n0(t)}."`
     : `"${n0(t)} out of next year." Flat. "I said I'd do it, and I've done it. It's a column. It comes back."`; }),
   { when: (s) => RES(s).back > 0, ...LI((s) => `"And ${n0(RES(s).back)} I earned this week goes back in. That's the first time it's gone that way in a fortnight."`) },
   { when: (s) => RES(s).mum > 0, ...LI((s) => RES(s).taken > 0 ? `"There's ${n0(RES(s).mum)} given for Mom that couldn't get out on this boat. No name left to send it under. It goes on the next. It was given for her."`
     : `"And ${n0(RES(s).mum)} over. Given for Mom, so it goes to Mom, on the next boat. Not in my column. It was given for her."`) },
+  { when: (s) => !RES(s).out.slots && C.slots(s).length > 1, ...LI((s) => `"The names stayed on the list. ${RES(s).out.gid ? "Mr. Pryce was a coin a Buck; the window's two" : "There was nothing left to send under them"}. I'll not pay double for a stamp."${C.hasSlot(s, "tomi") ? " A beat. \"Tell Tomi his gran's not waiting.\"" : ""}`) },
   { when: F("livvie_owes_gideon"), ...LI(`"And I owe Gideon Pryce a favor. Later. It's on the sheet, in its own box, with a line round it."`) },
   { when: NF("q_livvie_true"), fx: async (C0, S0) => C.open(S0) },
-  N("Then she takes a sheet of plain paper out of the back of her clipboard and writes to her mother, standing at the counter, without stopping. You've watched her write letters home before: quick and cheerful, two minutes, done. This one takes longer."),
-  N("At the end she reads the first line to herself. Then, after a moment, to you."),
+  late ? N("Then she takes a sheet of plain paper out of the back of her clipboard: her copy of the letter that went with the money, written at the harbor counter while the boat was in. You've watched her write letters home before: quick and cheerful, two minutes, done. This one runs to both sides.")
+  : N("Then she takes a sheet of plain paper out of the back of her clipboard and writes to her mother, standing at the counter, without stopping. You've watched her write letters home before: quick and cheerful, two minutes, done. This one takes longer."),
+  late ? N("She finds the first line with her pencil and reads it to herself. Then, after a moment, to you.") : N("At the end she reads the first line to herself. Then, after a moment, to you."),
   LI(`"'Mom. It's hard here. It's harder than I've been saying. I'm not on my own.'"`),
   N("She looks at it."),
   LI(`"That's the first true one. The rest are true as well. They're just less."`),
   { flag: "q_livvie_true" },
-  N((s) => RES(s).out.rowan > 0 ? "Before she hands the letter over she takes the counter slip for the money order in your name, turns it over, and draws on the back of it in pencil, fast, the way she draws on receipts."
+  late ? N((s) => RES(s).out.rowan > 0 ? "Then she takes the counter slip for the money order in your name out from behind the letter, turns it over, and draws on the back of it in pencil, fast, the way she draws on receipts."
+    : "Then she takes the harbor counter's receipt out from behind the letter, turns it over, and draws on the back of it in pencil, fast, the way she draws on receipts.")
+  : N((s) => RES(s).out.rowan > 0 ? "Before she hands the letter over she takes the counter slip for the money order in your name, turns it over, and draws on the back of it in pencil, fast, the way she draws on receipts."
     : "Before she hands the letter over she asks the clerk for a receipt, for nothing, for the counter's own sake. She turns it over and draws on the back of it in pencil, fast, the way she draws on receipts."),
   LI(`"It's a card. For you." She holds it out. "It costs nothing and it does nothing on its own. It's waiting for its friend. Don't read anything into that."`),
   { item: RECEIPT },
   AFF(ID, 3, "Ten days"),
   LEARN("livvie_9", "livvie_x_q_true_line"),
-  TELL(ID, "rowan_x_q_livvie_columns"),
-  NOTE(ID, "Sent eight hundred Bucks home on the boat, under every name on her list. Wrote her mom the first true letter: \"It's hard here. It's harder than I've been saying. I'm not on my own.\""),
+  TELL(ID, late ? "rowan_x_q_livvie_columns_late" : "rowan_x_q_livvie_columns"),
+  { when: (s) => !!RES(s).out.slots, ...NOTE(ID, "Sent eight hundred Bucks home on the boat, under every name on her list. Wrote her mom the first true letter: \"It's hard here. It's harder than I've been saying. I'm not on my own.\"") },
+  { when: (s) => !RES(s).out.slots, ...NOTE(ID, "Sent eight hundred Bucks home on the boat. Wrote her mom the first true letter: \"It's hard here. It's harder than I've been saying. I'm not on my own.\"") },
   { run: (s) => { if (!(s.flags || {}).q_livvie_home_sent && GAVE(s) && STORY.post && STORY.post.send) { s.flags.q_livvie_home_sent = true; HOME_POST(s); } } },
   { flag: "q_livvie_ended" },
   { run: (s) => { if (RUN(s)) QUEST.finish(ID).run(s); } },
@@ -568,7 +582,7 @@ const PO = STORY.post = STORY.post || {};                    // 96-mail.js lädt
   const dee = ((s.post || {}).homeTo || {}).dee || 0;
   if (!(dee > 0) || dee !== (s.vars || {}).q_livvie_dee_at) return;
   f.q_livvie_dee_noticed = true;
-  L.push("*No money order in your last one. Good. Keep it. Whatever you did with it, I hope it was for a person and not for a pair of shoes.*");
+  L.push("*No money order from you this month. Good. Keep it. Whatever you did with it, I hope it was for a person and not for a pair of shoes.*");
 });
 
 // ═══════════════ Ereignisse ═══════════════
@@ -814,7 +828,7 @@ OPTS.tinka = [
       { talk: true, time: 2 }] },
   { text: "\"I've got a hat stand for you. Livvie spotted it.\"", when: (s) => F("q_livvie_hatstand")(s) && NF("q_livvie_hatstand_sold")(s) && AT_STAGE(1)(s) && s.day <= FERRY(s),
     steps: [ME("\"I've got a hat stand for you. Livvie spotted it.\""),
-      SAY("tinka", `"Since the FIRST WEEK I want this hat stand!" She takes it off you with both arms. "Merrick wanted fifty. Merrick wants fifty for air. Forty, and I carry it myself."`),
+      SAY("tinka", `"Since the FIRST WEEK I want this hat stand!" She takes it off you with both arms. "Merrick would want fifty. Merrick wants fifty for air. Forty, and I carry it myself."`),
       N("She doesn't carry it herself. You put it where she points, twice, and then back where it was."),
       C.earn(40), { flag: "q_livvie_hatstand_sold" },
       { talk: true, time: 3 }] }
@@ -843,7 +857,7 @@ OPTS.dex = [
   { text: "\"Sell a card to your buyer. The money goes to Livvie's mom.\"", when: (s) => OPEN_(s) && F("q_livvie_dex_hint")(s) && NF("q_livvie_dex_card")(s) && !!BEST(s),
     steps: [ME("\"Sell a card to your buyer. The money goes to Livvie's mom.\""),
       { run: (s) => { const b = BEST(s); s.vars.q_livvie_dex_c = b ? b[0] : null; s.vars.q_livvie_dex_r = b ? b[1] : null; } },
-      SAY("dex", (s) => `"Let's see what you've got that you're not using." He goes through your spares without comment until he stops at one. "The ${RLAB[V(s, "q_livvie_dex_r")] || "Rare"} ${V(s, "q_livvie_dex_c")}. ${BUCKS_OF[V(s, "q_livvie_dex_r")] || 20} Bucks to her mother, after mine. I name a price once."`),
+      SAY("dex", (s) => `"Let's see what you've got that you're not using." He goes through your spares without comment until he stops at one. "The ${RLAB[V(s, "q_livvie_dex_r")] || "Rare"} ${V(s, "q_livvie_dex_c")}. ${cap(WORDS(BUCKS_OF[V(s, "q_livvie_dex_r")] || 20))} Bucks to her mother, after mine. I name a price once."`),
       { choice: [
         OPT("Hand it over.", [
           { run: (s) => { TAKE_CARD(s, V(s, "q_livvie_dex_c"), V(s, "q_livvie_dex_r")); } },
@@ -918,7 +932,7 @@ OPTS.nathan = [NAMEASK("nathan",
   [SAY("nathan", `"I would! I WOULD! But I don't know if I'm allowed, and I don't know you that well yet, and Mama says never sign anything you can't read upside down."`)])];
 OPTS.tobias = [NAMEASK("tobias",
   [SAY("tobias", `"Her coins, my name." A level look. "Ain't nothing to it. Put it down."`), SAY("tobias", `"And you never asked me, Vance. Yeah?"`)],
-  [SAY("tobias", `"Ain't my business, Vance. Never met her proper."`)])];
+  [SAY("tobias", `"Ain't my business, Vance. I ain't lending my name to a bloke I barely know."`)])];
 STORY.talkExtra.push((id) => OPTS[id] || null);
 })(defineWorld, defineScene);
 </script>

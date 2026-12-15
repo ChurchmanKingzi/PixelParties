@@ -129,7 +129,7 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 - Tag 27–61 07:00 · `q_livvie_well` (side/skippable, 8 Zeilen) — Ab Questtag 4 grüßt Livvie Rowan mit einer Karte in der Hülle: Sie verkauft den Crystal Well an Tomi für sechzig, er sagt selbst, er sei hundertzehn wert. Rowa…
 - Tag 29–57 10:30 · `q_livvie_faint` (side/skippable, 3 Zeilen) — Hat bis Questtag 5 niemand für Livvies Essen gesorgt (Mama, Rafa oder zweimal Rowans „I made too much“), fällt sie am ersten passenden Morgen von Questtag 6 bi…
 - Tag 33–54 15:00 · `q_livvie_brant` (side/skippable, 5 Zeilen) — An Livvies Unranked-Tischen auf den Terraces wirft Brant Kessler eine Rolle Coins auf ihr Scoresheet: „Eight hundred. You call my games my way till end of term…
-- Tag 34–62 07:00 · `q_livvie_end` (side/skippable, 20 Zeilen) — Der Postschalter am Hafen öffnet an Fährmorgen um sieben. Livvie steht schon mit ihrer Liste da. Das Geld geht in Stücken hinaus: Postanweisungen unter jedem N…
+- Tag 34–62 07:00 · `q_livvie_end` (side/skippable, 22 Zeilen) — Der Postschalter am Hafen öffnet an Fährmorgen um sieben. Livvie steht schon mit ihrer Liste da. Das Geld geht in Stücken hinaus: Postanweisungen unter jedem N…
 - Kurzauftritte (1–2 Zeilen): `supper_call`, `table_settle`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `rl_auction`, `or_tour_commons_talks`, `bf_3`, `lunch_4_tables`, `bf_5`, `bf_round`, `nm_lanterns`, `nm_last_cart`, `q_mikoto_asks`, `q_inya_dusk`, `q_inya_hutch`, `inya_bday_cake`, `q_livvie_tin`, `q_mikoto_release`
 
 ### Kennenlernen (`met_livvie`)
@@ -248,6 +248,7 @@ Dark turn: the curfew (when the collapses multiply; no fixed day) kills her even
 - `rowan_x_ff_door` After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her t… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
 - `rowan_x_q_livvie_letter` He was at the Campus Store post window when Livvie read the letter about her mom's rent, and she told him str… — `q_livvie_start` (Tag 24–52, „Two Columns I – Der Brief am Postfenster“)
 - `rowan_x_q_livvie_columns` He was at the harbor counter the morning Livvie sent eight hundred Bucks home, and she gave him the receipt w… — `q_livvie_end` (Tag 34–62, „Two Columns VI – Der Fährmorgen“)
+- `rowan_x_q_livvie_columns_late` He missed the boat the morning Livvie sent eight hundred Bucks home, and asked her after; she gave him the re… — `q_livvie_end` (Tag 34–62, „Two Columns VI – Der Fährmorgen“)
 - `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minut…]
 - `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)]]
 

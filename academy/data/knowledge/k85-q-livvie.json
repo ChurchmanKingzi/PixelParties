@@ -54,6 +54,12 @@
    "deep": false,
    "text": "He was at the harbor counter the morning Livvie sent eight hundred Bucks home, and she gave him the receipt with a card drawn on the back."
   },
+  "rowan_x_q_livvie_columns_late": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He missed the boat the morning Livvie sent eight hundred Bucks home, and asked her after; she gave him the receipt with a card drawn on the back."
+  },
   "cati_x_q_crew": {
    "who": "cati",
    "cat": "trait",

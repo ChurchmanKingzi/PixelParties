@@ -18,7 +18,7 @@ Der Postschalter am Hafen öffnet an Fährmorgen um sieben. Livvie steht schon m
 
 ## Festgelegt
 - Kein Fehlschlag: Das Geld geht immer pünktlich hinaus. `STORY.columns.settle` rechnet ab; was fehlt, kommt aus der Spalte für nächstes Jahr (`taken`), übrig Verdientes geht zurück (`back`), übriges Geschenktes geht im nächsten Monat zu Mom.
-- Gegenstand „Livvie's Receipt“; Fakten `livvie_9`, `livvie_x_q_true_line`; Livvie weiß `rowan_x_q_livvie_columns`. `QUEST.finish` (Skill „Earned“). Fragt Rowan sieben Tage nicht nach, endet die Quest still (`q_livvie_owed`).
+- Gegenstand „Livvie's Receipt“; Fakten `livvie_9`, `livvie_x_q_true_line`; Livvie weiß `rowan_x_q_livvie_columns` (verpasster Morgen: `rowan_x_q_livvie_columns_late`). In `q_livvie_after` erzählt die Szene in der Vergangenheit: Livvie zeigt ihre Abschrift des Briefs, der am Schalter geschrieben wurde, und zeichnet auf den Beleg, der schon da ist. `QUEST.finish` (Skill „Earned“). Fragt Rowan sieben Tage nicht nach, endet die Quest still (`q_livvie_owed`).
 - Hat Rowan selbst beigetragen, schreibt Carol ihm zwei Fähren später, mit Dannys Zeichnung („POSTAGE 1 BUCK. DANNY.“). Wurde Rowans Monat gebraucht und hat er Dee schon Geld geschickt, merkt Dees nächster Brief den leeren Monat.
 - Seit dem Ende hängen Livvies Postkarten am Ständer im Campus Store, wenn Cati sie bestellt hat (Sprite).
 
@@ -31,9 +31,9 @@ Leise, früh, Hafenkälte. Livvie liest erst sich selbst den Satz vor, dann Rowa
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~959 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_livvie_end` — 71-q-livvie.js:548 · ~491 Wörter
-- `q_livvie_after` — 71-q-livvie.js:549 · ~468 Wörter
+**Code-Szenen** (2, zusammen ~1044 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_livvie_end` — 71-q-livvie.js:562 · ~531 Wörter
+- `q_livvie_after` — 71-q-livvie.js:563 · ~513 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_livvie_end` → `q_livvie_end` 07:00–09:20
@@ -76,17 +76,19 @@ Leise, früh, Hafenkälte. Livvie liest erst sich selbst den Satz vor, dann Rowa
 - Affection livvie +3 (Ten days) (`q_livvie_end`)
 - Rowan erfährt livvie_9 („She has never been further from home than this and has not told her mom how hard it is.“), livvie_x_q_true_line („On the morning the money went home she wrote her mom the first true letter: "It's hard he…“) (`q_livvie_end`)
 - livvie erfährt von Rowan rowan_x_q_livvie_columns („He was at the harbor counter the morning Livvie sent eight hundred Bucks home, and she ga…“) (`q_livvie_end`)
-- Notiz livvie: „Sent eight hundred Bucks home on the boat, under every name on her list. Wrote her mom th…“ (`q_livvie_end`)
+- Notiz livvie: „Sent eight hundred Bucks home on the boat, under every name on her list. Wrote her mom th…“ — wenn !!RES(s).out.slots (`q_livvie_end`)
+- Notiz livvie: „Sent eight hundred Bucks home on the boat. Wrote her mom the first true letter: "It's har…“ — wenn !RES(s).out.slots (`q_livvie_end`)
 - +q_livvie_ended (`q_livvie_end`)
 - livvie_owes_gideon  (`q_livvie_after`)
 - +q_livvie_true (`q_livvie_after`)
 - Affection livvie +3 (Ten days) (`q_livvie_after`)
 - Rowan erfährt livvie_9 („She has never been further from home than this and has not told her mom how hard it is.“), livvie_x_q_true_line („On the morning the money went home she wrote her mom the first true letter: "It's hard he…“) (`q_livvie_after`)
-- livvie erfährt von Rowan rowan_x_q_livvie_columns („He was at the harbor counter the morning Livvie sent eight hundred Bucks home, and she ga…“) (`q_livvie_after`)
-- Notiz livvie: „Sent eight hundred Bucks home on the boat, under every name on her list. Wrote her mom th…“ (`q_livvie_after`)
+- livvie erfährt von Rowan rowan_x_q_livvie_columns_late („He missed the boat the morning Livvie sent eight hundred Bucks home, and asked her after;…“) (`q_livvie_after`)
+- Notiz livvie: „Sent eight hundred Bucks home on the boat, under every name on her list. Wrote her mom th…“ — wenn !!RES(s).out.slots (`q_livvie_after`)
+- Notiz livvie: „Sent eight hundred Bucks home on the boat. Wrote her mom the first true letter: "It's har…“ — wenn !RES(s).out.slots (`q_livvie_after`)
 - +q_livvie_ended (`q_livvie_after`)
 
-**Figuren (Anzahl Redezeilen):** livvie (20)
+**Figuren (Anzahl Redezeilen):** livvie (22)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_livvie_true` → Logik in 71-q-livvie.js

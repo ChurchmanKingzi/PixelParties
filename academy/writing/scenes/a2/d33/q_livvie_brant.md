@@ -17,7 +17,7 @@ status: neu
 An Livvies Unranked-Tischen auf den Terraces wirft Brant Kessler eine Rolle Coins auf ihr Scoresheet: „Eight hundred. You call my games my way till end of term. And you say thank you. Out loud.“ Livvie schiebt sie genau so weit zurück, wie sie gekommen ist: „No.“ Rowan hält sich heraus oder fordert Brant laut nach der Charter; Lucas Brennan ist Zeuge. Livvie: „Prize money's not a gift. It's a result.“ Gewinnt Rowan, zählt am Abend um neun Gideon Pryce die 800 am Tor der Rare Hall ab und schreibt einen dritten Schuldschein auf Brants Namen (`q_livvie_prize`): „Mr. Kessler sends his regrets. He sends them through me.“ Verliert Rowan, nimmt Brant seinen Einsatz; Livvie sagt erst am nächsten Tag etwas (`q_livvie_lost_mood`): „You lost a card for me. That's going in the other column as well.“ Verpasst Rowan den Auftritt, erzählt Livvie ihn am nächsten Tag (`q_livvie_brant_mood`).
 
 ## Festgelegt
-- Nur Questtag 3 oder 4, werktags (Lucas als Floor Judge), 15:00–17:40 während Livvies Dienst; entfällt bei `brant_hollowed` oder wenn Brant Wirt ist.
+- Nur an den ersten zwei Werktagen ab Questtag 3 (bis Questtag 6; nicht gesperrt, nicht auf der Krankenstation), Lucas als Floor Judge, 15:00–17:40 während Livvies Dienst; entfällt bei `brant_hollowed` oder wenn Brant Wirt ist.
 - Einsatz: Brants 800 gegen Rowans wertvollste übrige Karte (nie aus seinen Decks), ohne Karte hundert Coins. Duell `q_livvie_charter` gegen die Quest-Fassung `academy_brant_charter` (Brants „Pyre“, für die Charter verstärkt; Rowans Startdeck gewinnt CPU gegen CPU etwa 75 %), `mustWin: false`.
 - Gewinn: Rowan bekommt 800 Coins und entscheidet im Gespräch mit Livvie, ob er sie ihr gibt („It's both, a gift and a result. Thank you.“). Flags `q_livvie_won`, `q_livvie_prize`, `gideon_brant_iou3`; ohne Gideon bringt Lucas das Geld.
 - Verlust: `q_livvie_lost`, die Karte oder die Coins sind weg; Eintrag in der Spalte der Freundlichkeiten.
@@ -32,11 +32,11 @@ Brant laut, für drei Tische, lacht einen Takt zu früh. Livvie ein Wort, dann d
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~805 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_livvie_brant` — 71-q-livvie.js:239 · ~480 Wörter
-- `q_livvie_prize` — 71-q-livvie.js:293 · ~234 Wörter
-- `q_livvie_lost_mood` — 71-q-livvie.js:408 · ~45 Wörter
-- `q_livvie_brant_mood` — 71-q-livvie.js:418 · ~46 Wörter
+**Code-Szenen** (4, zusammen ~815 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_livvie_brant` — 71-q-livvie.js:242 · ~480 Wörter
+- `q_livvie_prize` — 71-q-livvie.js:296 · ~244 Wörter
+- `q_livvie_lost_mood` — 71-q-livvie.js:411 · ~45 Wörter
+- `q_livvie_brant_mood` — 71-q-livvie.js:421 · ~46 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_livvie_brant` → `q_livvie_brant` 15:00–17:40

@@ -32,8 +32,8 @@ Livvie knapp und flach wie eine abgelesene Zahl, „Ta“, „I'd not“, „Mom
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~616 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_livvie_start` — 71-q-livvie.js:179 · ~534 Wörter
-- `q_livvie_sheet` — 71-q-livvie.js:224 · ~82 Wörter
+- `q_livvie_start` — 71-q-livvie.js:182 · ~534 Wörter
+- `q_livvie_sheet` — 71-q-livvie.js:227 · ~82 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_livvie_start` → `q_livvie_start` 09:30–17:00

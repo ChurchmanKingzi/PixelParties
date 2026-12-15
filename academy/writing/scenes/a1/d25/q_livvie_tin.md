@@ -21,7 +21,7 @@ Rowan hat Mama Odalys gefragt. Beim Abendessen stellt sie eine alte Keksdose mit
 - Mama gibt fünfzig; wer aus den Commons Rowan oder Livvie kennt und nicht ausgehöhlt ist, gibt nach Zuneigung (Livvies Zimmergenossinnen Rana und Inya immer). Alles ist Geschenk („für Mom“). Mamas Blechdose steht seitdem mit Livvies Zettel auf dem Küchentresen (Sprite, immer da).
 
 ## Ton
-Laut und voll, dann still um die Dose. Niemand klatscht; Nathan will und Baylee legt ihm die Hand auf den Arm.
+Laut und voll, dann still um die Dose. Niemand klatscht; Nathan will und Baylee legt ihm die Hand auf den Arm (nur wenn beide da sind und gegeben haben; sonst nennt die Erzählung beim Essen „somebody“ statt Nathan).
 
 ## Offene Fäden
 - keine
@@ -29,9 +29,9 @@ Laut und voll, dann still um die Dose. Niemand klatscht; Nathan will und Baylee 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~298 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_livvie_tin` — 71-q-livvie.js:342 · ~264 Wörter
-- `q_livvie_tin_mood` — 71-q-livvie.js:427 · ~34 Wörter
+**Code-Szenen** (2, zusammen ~288 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_livvie_tin` — 71-q-livvie.js:345 · ~254 Wörter
+- `q_livvie_tin_mood` — 71-q-livvie.js:430 · ~34 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_livvie_tin` → `q_livvie_tin` 18:00–19:45

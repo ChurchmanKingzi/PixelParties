@@ -31,8 +31,8 @@ Camille sagt es laut und bittet nicht. Livvie rechnet sogar im Bett.
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~313 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_livvie_faint` — 71-q-livvie.js:446 · ~106 Wörter
-- `q_livvie_ward` — 71-q-livvie.js:462 · ~207 Wörter
+- `q_livvie_faint` — 71-q-livvie.js:449 · ~106 Wörter
+- `q_livvie_ward` — 71-q-livvie.js:465 · ~207 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_livvie_faint` → `q_livvie_faint` 10:30–20:00
