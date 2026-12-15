@@ -31,6 +31,7 @@
 'use strict';
 const { baseCardName } = require('./_hooks');
 const { opponentOfGs } = require('./_opp');
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');   // ★ 16.12.2026: Sperre der Gegnerhand (Slow & Co.)
 
 const CARD_NAME = 'At the Source of the Light';
 const EVENT = 'play_source_light';
@@ -52,12 +53,6 @@ function regulaereAktionOffen(gs, pi, engine) {
   return false;
 }
 
-/** Gesperrt für den Wirker? („cannot interact with your opponent's hand", Slow/Spreading Rumor/diese Karte) */
-function handGesperrt(gs, pi) {
-  const ps = gs.players[pi];
-  return !!ps && (!!ps.oppHandLocked || ps._oppHandInteractionLockedTurn === gs.turn);
-}
-
 /** Stehlbare Handplätze des Gegners (ohne eine Karte, die er gerade auflöst). */
 function gegnerPlaetze(engine, oi) {
   const ops = engine.gs.players[oi];
@@ -76,7 +71,7 @@ module.exports = {
 
   spellPlayCondition(gs, pi, engine) {
     if (!engine) return true;
-    if (handGesperrt(gs, pi)) return false;
+    if (gegnerHandGesperrt(gs, pi)) return false;
     if (engine.handZugangGesperrt?.(pi)) return false;
     if (gegnerPlaetze(engine, engine.opponentOf(pi)).length === 0) return false;   // nutzlos ohne Gegnerhand
     return regulaereAktionOffen(gs, pi, engine);
@@ -108,7 +103,7 @@ module.exports = {
       const ops = gs.players[oi];
       if (!ps || !ops) { gs._spellCancelled = true; return; }
       // Nach einem früheren Slow/Spreading Rumor/dieser Karte in diesem Zug: die Gegnerhand ist tabu.
-      if (handGesperrt(gs, pi)) { gs._spellCancelled = true; return; }
+      if (gegnerHandGesperrt(gs, pi)) { gs._spellCancelled = true; return; }
 
       const cardDB = engine._getCardDB();
       const alleNamen = Object.keys(cardDB)

@@ -53587,7 +53587,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
     // ── At the Source of the Light: riesige lila Lichtsäule aus der Feldmitte zur Oberkante (app-fx-116) ──
     const onSourceLight = (d) => {
-      try { if (window.ppFx116Start) window.ppFx116Start({}); } catch (e) { /* nur Optik */ }
+      try { if (window.ppFx116Start) window.ppFx116Start({ variant: d && d.variant }); } catch (e) { /* nur Optik */ }
     };
     socket.on('play_source_light', onSourceLight);
 

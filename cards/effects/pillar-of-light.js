@@ -56,9 +56,12 @@
 
 const { baseCardName } = require('./_hooks');
 const { opponentOfGs } = require('./_opp');
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');   // ★ 16.12.2026: Sperre der Gegnerhand (Slow & Co.)
 
 const CARD_NAME = 'Pillar of Light';
 const HOPT_KEY = 'pillar-of-light';
+const SAEULE_MS = 2100;        // spiegelt PP_FX116.TOTAL_MS (app-fx-116.jsx)
+const SAEULE_VOR_MS = 900;     // so lange steht die Säule, bevor die Karte aus dem Gegnerdeck fliegt
 const MAIN1 = 2;
 const AKTIONSPHASE = 3;
 const MAIN2 = 4;
@@ -110,6 +113,7 @@ module.exports = {
   // Karte gar nicht spielbar. Dazu die Einmal-je-Zug-Grenze.
   spellPlayCondition: (gs, pi, engine) => {
     if (gs.hoptUsed?.[`${HOPT_KEY}:${pi}`] === gs.turn) return false;
+    if (gegnerHandGesperrt(gs, pi)) return false;   // Gegnerhand gesperrt: der Gegner müsste eine Karte auf SEINE Hand nehmen
     return regulaereAktionOffen(gs, pi, engine);
   },
 
@@ -143,6 +147,7 @@ module.exports = {
       const ps = gs.players[pi];
       const ops = gs.players[oi];
       if (!ps || !ops) { gs._spellCancelled = true; return; }
+      if (gegnerHandGesperrt(gs, pi)) { gs._spellCancelled = true; return; }
 
       const cardDB = engine._getCardDB();
       const alleNamen = Object.keys(cardDB)
@@ -162,6 +167,11 @@ module.exports = {
       // Einmal je Zug — ab hier hat die Karte aufgeloest.
       if (!gs.hoptUsed) gs.hoptUsed = {};
       gs.hoptUsed[`${HOPT_KEY}:${pi}`] = gs.turn;
+
+      // ★ Animation (16.12.2026): dieselbe Lichtsäule wie At the Source of the Light (`play_source_light`, app-fx-116, schlankere Fassung `variant: 'pillar'`) steht, bevor der Gegner sucht.
+      if (gs._pendingCardReveal) engine._firePendingCardReveal();
+      engine._broadcastEvent('play_source_light', { owner: pi, variant: 'pillar', duration: SAEULE_MS });
+      await engine._delay(SAEULE_VOR_MS);
 
       // ── Der Gegner sucht ────────────────────────────────────────
       const trifft = (n) => baseCardName(n) === baseCardName(genannt);   // v875

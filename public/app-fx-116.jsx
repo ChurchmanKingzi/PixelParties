@@ -2,9 +2,10 @@
 //  app-fx-116 — At the Source of the Light   (Pixelart, eine fensterfüllende Leinwand, 30 Hz)
 //
 //  Ereignis (Server → Client, Handler in app-board.jsx): `play_source_light` `{ owner, duration }` (cards/effects/at-the-source-of-the-light.js, `ANIM_MS` = `PP_FX116.TOTAL_MS`).
-//  Eine riesige LILA LICHTSÄULE („Pillar of Light", Kartenbild: breiter Halo, helle Mitte mit Schachbrett-Rand) beginnt in der MITTE des Spielfeldes (`.board-center`) und steigt bis zur
+//  Eine riesige LILA LICHTSÄULE („Pillar of Light", Kartenbild: breiter Halo, helle Mitte mit Schachbrett-Rand) beginnt in der MITTE des Spielfeldes (Mitte aller Helden-/Support-Zonen) und steigt bis zur
 //  Oberkante des Bildschirms auf. Die Säule ist sehr breit (rund 40 % der Spielfeldbreite): Außenhalo, Mittelband, weißlila Kern; die Stirn der wachsenden Säule leuchtet heller; am Fuß
 //  liegt ein flacher Lichtring, Funken und kleine Kreuze steigen im Licht auf; die Streifen wandern aufwärts und flackern leicht. Danach schmilzt die Säule im Dither weg.
+//  `variant: 'pillar'` (Pillar of Light, `cards/effects/pillar-of-light.js`): dieselbe Säule, schlanker (≈ 30 % der Spielfeldbreite).
 //  Zeiten (ms ab Start): Wachsen 0–520 · Halten bis 1500 · Verblassen bis 2100 (`TOTAL_MS`).
 //  PIXELGRÖSSE: Rasterzelle S = max(2, round(Hero-Pixel)) (`ppFxHeldPixel` in der Feldmitte); die Säule wird in einer kleinen Zellen-Leinwand gerechnet (eine Zelle = S×S Pixel) und ganzzahlig
 //  hochgezogen (`imageSmoothingEnabled = false`). Kein Drehen, kein Alpha (Verläufe und Ausblenden als Bayer-Dither), harte Kanten, Palettenfarben (`anwenden.js` rastet die Hex-Werte).
@@ -114,18 +115,30 @@
     return true;
   }
 
-  /** `o`: { }; Mitte = `.board-center` (sonst Fenstermitte) — false, wenn nichts gezeigt werden kann. */
+  /** Mitte des Spielfeldes: Rechteck um ALLE Helden- und Support-Zonen beider Seiten (die Zonen liegen auf der geneigten Plane; `.board-center` selbst ist größer/versetzt). */
+  function feldMitte() {
+    let l = 1e9, t = 1e9, r = -1e9, b = -1e9;
+    document.querySelectorAll('[data-hero-zone],[data-support-zone]').forEach((el) => {
+      const q = el.getBoundingClientRect();
+      if (!(q.width > 4 && q.height > 4)) return;
+      if (q.left < l) l = q.left; if (q.top < t) t = q.top; if (q.right > r) r = q.right; if (q.bottom > b) b = q.bottom;
+    });
+    if (r > l && b > t) return { x: (l + r) / 2, y: (t + b) / 2, w: r - l };
+    const bc = document.querySelector('.board-center'), q = bc ? bc.getBoundingClientRect() : null;
+    if (q && q.width > 50 && q.height > 50) return { x: q.left + q.width / 2, y: q.top + q.height / 2, w: q.width };
+    return { x: window.innerWidth / 2, y: window.innerHeight / 2, w: window.innerWidth };
+  }
+
+  /** `o`: { variant }; Mitte = Rechteck um alle Helden-/Support-Zonen (`feldMitte`, sonst `.board-center`, sonst Fenstermitte) — false, wenn nichts gezeigt werden kann. */
   root.ppFx116Start = function (o) {
     try {
       if (!erlaubt()) return false;
-      const bc = document.querySelector('.board-center');
-      const r = bc ? bc.getBoundingClientRect() : null;
-      const mx = r && r.width > 50 ? r.left + r.width / 2 : window.innerWidth / 2;
-      const my = r && r.height > 50 ? r.top + r.height / 2 : window.innerHeight / 2;
-      const bw = r && r.width > 50 ? r.width : window.innerWidth;
+      const fm = feldMitte();
+      const mx = fm.x, my = fm.y, bw = fm.w;
+      const schlank = !!(o && o.variant === 'pillar');   // Pillar of Light: dieselbe Säule, etwas schlanker
       const ph = root.ppFxHeldPixel ? root.ppFxHeldPixel({ x: mx, y: my }).px : 3, S = Math.max(2, rd(ph));
       const W = Math.max(64, window.innerWidth), Hh = Math.max(64, window.innerHeight);
-      const halb = Math.max(18, rd((bw * 0.2) / S));           // halbe Säulenbreite in Zellen (≈ ein Drittel des Spielfelds)
+      const halb = Math.max(18, rd((bw * (schlank ? 0.15 : 0.2)) / S));           // halbe Säulenbreite in Zellen (≈ ein Drittel des Spielfelds)
       const cols = halb * 2 + 12, rows = Math.ceil(Hh / S) + 1;
       const basis = Math.max(8, Math.min(rows - 1, rd(my / S)));
       const cvs = document.createElement('canvas');

@@ -39,6 +39,8 @@ const { baseCardName } = require('./_hooks');
 
 const CARD_NAME = 'Cool Presents';
 
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');   // ★ 16.12.2026: Sperre der Gegnerhand (Slow & Co.)
+
 module.exports = {
   // ★ Welle 11 (Q66, Al: „Karte schenken“ gegen den Erste-Runden-geschützten Spieler uneinsetzbar): Geben ist der einzige Effekt.
   blockedByFirstTurnProtection: true,
@@ -55,6 +57,7 @@ module.exports = {
     const ps = gs.players?.[pi];
     if (!ps) return false;
     if (ps.handLocked) return false;
+    if (gegnerHandGesperrt(gs, pi)) return false;
     // W5b-B6 (Al, Welle 5): Geben ist der EINZIGE Effekt – ist die Gegnerhand gesperrt (Hand-/Such-Sperre:
     // „cannot search or add cards to the hand"), würde er versagen, also ist die Karte gar nicht aktivierbar.
     if (engine && engine._isSearchBlocked(engine.opponentOf(pi), {}, 'deck')) return false;

@@ -34314,6 +34314,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!toPs) return false;
     if (handIdx < 0 || handIdx >= (fromPs.hand?.length || 0)) return false;
     if (this._isSearchBlocked(toPi, opts, 'deck')) return false;   // v1068
+    // ★ Spielgestalter 16.12.2026: die Sperre der Gegnerhand (Slow, Spreading Rumor, At the Source of the Light) verbietet auch, ihm Karten auf die Hand zu legen.
+    if (require('./_gegnerhand-sperre').gegnerHandGesperrt(this.gs, fromPi)) { this.log('hand_gift_blocked', { player: fromPs.username, reason: 'opponent hand locked', by: opts.source || opts.sourceName || null }); return false; }
     // ★ Spielgestalter-Entscheidung 16.11.2026: Erste-Runden-Immunitaet — dem Geschuetzten kann keine Karte auf die Hand gelegt werden (Welle 11); die Karte verpufft (Cool Presents: gespielt, Preis bezahlt).
     if (this.ersterZugGeschuetzt(toPi, fromPi)) { this.log('hand_gift_blocked', { player: fromPs.username, reason: 'first-turn protection', by: opts.source || opts.sourceName || null }); return false; }
 
