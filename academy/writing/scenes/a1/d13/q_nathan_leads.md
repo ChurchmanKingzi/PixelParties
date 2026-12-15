@@ -129,6 +129,7 @@ Klein und menschlich: Jeder hat einen eigenen Grund, sich zu schämen oder zu sc
 **Figuren (Anzahl Redezeilen):** tomi (10), dex (7), trixie (6), sammy (6), ed (5), hedda (5), gideon (4), odalys (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- weiß `tobias_6` („Things that went missing from the bully of Rare Hall have a way of tu…“) → `q_tobias_e2` (Tag 9–39, „Keeley 0 – The whole rule (tobias_e2)“)
 - `q_nathan_hedda_signed` → `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“), `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
 - `q_nathan_dex_shut` → Logik in 71-q-nathan.js
 - `q_nathan_mama` → `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“), `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“), Logik in 71-q-nathan.js

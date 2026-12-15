@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 514 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 73 · side/skippable 104 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
+Karten: 526 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 73 · side/skippable 116 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -729,6 +729,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 9–14 (frei im Zeitraum)
 
 - 21:00 [Maisie baut den Dunkel-Toaster](scenes/a1/d09/mf_toaster_bench.md) `side` `optional` — Abends auf der Veranda von Bungalow 4 baut Maisie den Toaster, den sie Fiona am Truth-or-Dare-Feuer versprochen hat: einer, der nur im Dunkeln toastet. Fiona „spezifiziert“. Rowan findet die beiden zusammen.
+### Tag 9–39 (frei im Zeitraum)
+
+**Nacht / Bungalowreihe am Commons Beach**
+
+- 22:00 [Keeley 0 – The whole rule (tobias_e2)](scenes/a1/d09/q_tobias_e2.md) `side` `skippable` — Spät auf der Bungalowreihe kommt Tobias hinter Bungalow 5 hervor, eine Karte in der Hülle, die Hände zuerst leer gezeigt. Rowan schweigt („Saw what?“), hilft einmal mit (legt die Karte durchs Rückfenster auf ein Kissen) oder fragt nach; wer mit Teobalt droht, verliert ihn. Danach darf Rowan im Gym den Boxsack halten.
 ### Tag 9
 
 - [Sunny gibt Rat](scenes/a1/d09/talk_sunny_advice.md) `side` `optional` — Rowan fragt Sunny ernsthaft um Rat zu einem Matchup. Sie rät „Storm waits; go first, go hard“ – und merkt erst danach, dass sie jemand gefragt hat, was sie *denkt*.
@@ -808,6 +813,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Nachmittag / Turm-Lobby, Maison Topdeck**
 
 - 14:00 [Ember's Wing III – Grün](scenes/a1/d10/q_georgie_out.md) `side` `skippable` — Rowan trägt Georgie bei Thandi im grünen Buch aus; Ember unterschreibt mit „E.“. In der Maison Topdeck hält Rowan Garnrollen aus Tinkas grüner Reihe an Embers Flügel, Tinka zeigt die Stichbahn einmal an einem Stoffrest, und dann zeichnet Rowan mit Kreide, Georgie näht nach. Zurück im Turm schreibt Thandi die Minute auf. Georgie lädt Rowan zum Donnerstag ans Postfenster ein.
+### Tag 10–60 (frei im Zeitraum)
+
+**Werktagnachmittag / Haupttor vor dem Campus Store**
+
+- 14:00 [Keeley I – Ein Brief mit zwei Poststempeln](scenes/a1/d10/q_tobias_start.md) `side` `skippable` — Cati bringt Tobias einen weitergeleiteten Brief. Keeley schreibt von allem und fragt um nichts; zwischen den Zeilen eine Klassenfahrt nach Harlow für 45 Bucks, „not bothered anyway“. Tobias denkt an Ashtons Manschettenknöpfe. Rowan sagt „It has to be clean.“, bietet Geld an (abgelehnt, als Darlehen zehn) oder schweigt; dann liegen die Knöpfe am nächsten Tag wieder auf Ashtons Kissen. Tobias nennt den Namen seiner Schwester und plant ehrliche Schichten.
 ### Tag 10
 
 - 15:00 [Eds erste Blowhole-Expedition](scenes/a1/d10/ed_exped1.md) `side` `mandatory` — An den Tide Pools wagt Ed seine erste Expedition zum Blowhole. Rowan hält seinen Gürtel, zählt die Wellen, lässt ihn gehen (Ed schürft sich das Knie, Viktor zieht ihn raus) oder hält ihn ab.
@@ -925,6 +935,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Morgen**
 
 - 06:30 [Teobalt verliert ein Rennen](scenes/a1/d12/tf_race.md) `side` `optional` — Rowan ist Schiedsrichter bei einem Wettschwimmen über eine Bahn. Freddie gewinnt haushoch, Teobalt bestreitet das Ergebnis und stapft im nassen Mantel davon. Eine Stunde später entschuldigt er sich in vier nummerierten Punkten, und Freddie führt die „well swum“-Regel ein.
+### Tag 12–66 (frei im Zeitraum)
+
+**Samstagmorgen / Academy-Fähranleger, dann Fischmarkt**
+
+- 07:00 [Keeley II – Fähre und Fischmarkt](scenes/a1/d12/q_tobias_ferry.md) `side` `skippable` — Rowan und Tobias entladen mit Abel die Samstagsfähre (30 SC je Kopf) und stapeln danach für Ox Kisten auf den Räucherkarren (20 SC). Tobias schätzt jede Ladung auf ihren Wert und arbeitet härter als alle.
 ### Tag 12
 
 **Morgen**
@@ -1011,6 +1026,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **frei**
 
 - 08:00 [The Evidence II – Wer was verloren hat](scenes/a1/d13/q_nathan_leads.md) `side` `optional` — Solange der Fall offen ist, kann Rowan acht Leute fragen, jeweils als Gesprächsoption bei der Figur, wo immer sie gerade steht. Wer leise und mit Respekt fragt, bekommt die ganze Geschichte; wer drängt, nur einen Teil. Die Spuren widersprechen sich teilweise (Trixies „Leihgabe“ gegen Dex' Verkaufsversuch, Sammys „Dunkelheit“ ohne Tag und Ort, Eds zurückgekehrte Karte), erst zusammen ergeben sie das Muster: Terraces, mittags, Goldkette, „a loan“.
+### Tag 13–67 (frei im Zeitraum)
+
+**Sonntagmorgen / Hafen, Kaimauer**
+
+- 08:00 [Keeley III – Netze und ein leerer Deckkasten](scenes/a1/d13/q_tobias_nets.md) `side` `skippable` — Netze für die Kalloway-Schwestern. Auf der Kaimauer sitzen Leo und Luz Ruiz mit einer leeren Box, auf der LEO steht: Das Deck lag gestern um halb zehn auf der Mauer, während sie Brams Brot zu den Booten liefen, mitsamt der blauen Glücksmurmel. Tobias hört zu und steht auf.
 ### Tag 13
 
 **Bewegung II „Rope“**
@@ -1139,6 +1159,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 16
 
 - 19:00 [Practice Night](scenes/a1/d16/cup_practice.md) `side` `optional` — Nach der Anmeldung testet die ganze Klasse auf den Terraces: Rowan spielt ein echtes Testduell gegen Inya, Baylee, Noor, Sunny oder Ashton und schaut danach jemandem zu (Gideon gegen Georgie, Ashtons Galerie). Nathan nennt Rana fröhlich „Cup veteran“, sie geht allein auf die oberste Terrasse; Rowan kann ihr folgen (Haltespiel: fünf Züge überstehen) oder sich am Tisch etwas beibringen lassen. Tomis Wettbuch und seine geerbte Linie, wer die Kapitänin als Erster aus der Nähe sieht.
+### Tag 16–70 (frei im Zeitraum)
+
+**Mittwoch- oder Freitagabend / Hafen, Enzos Stand**
+
+- 19:00 [Keeley IV – Zwei Sekunden am Glaskasten](scenes/a1/d16/q_tobias_stand.md) `side` `skippable` — Im Glaskasten an Enzos Stand liegen King Trex, Qinglong und Great Vanguard Demon, auf einer Hülle ein kleines L. Enzo verkauft zwischen den Märkten per Katalog, es eilt. Rowan lenkt Enzo ab, und Tobias liest den Zettel am Klemmbrett: „N. – 3“.
 ### Tag 16–18 (frei im Zeitraum)
 
 **Abend**
@@ -1183,6 +1208,13 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 07:40 [KABOOM, Inya](scenes/a1/d19/cup_roster.md) `main` `optional` — Zeynep pinnt die Cup-Liste in Klarnamen an die Arenatüren: „KABOOM, Inya.“ Eine Menge bildet sich, Magnus hält die Heldenkarte neben ihr Gesicht, Gideon sagt „Miss Bell“ wie immer. Wie Rowan sie in dieser Stunde behandelt, zählt viel.
 - 09:00 [Cup, Einchecken und Runde 1](scenes/a1/d19/cup_r1.md) `main` `optional` — Einchecken bei Lucas und Anni am Richtertisch, Pilars Armbinden und Tomis Wettbuch (eine Wette, 5/10/20 SC; Georgie hat keine Linie). Dann Spielerbesprechung und Rowans erstes Turnierduell; danach auf dem Schirm die zweite Desk: Cas kommentiert, Victoria beschreibt die Karten, Nathan sagt seine Hand laut an und verliert.
+### Tag 19–76 (frei im Zeitraum)
+
+**Wochenende / Hafen, De Wit's, Fishermen's Row**
+
+- 09:00 [Keeley V – Wo das Deck hinging](scenes/a1/d19/q_tobias_trail.md) `side` `skippable` — Tobias geht mit Rowan (Begleiter) den Weg des Decks: Bonbonpapier von De Wit's in der Kaimauer, Bram erinnert sich an das Fairweather-Mädchen mit Münzen, an der Außentreppe der Netzloft liegt Leos blaue Murmel. Wer war es? Falsch geraten kostet eine halbe Stunde.
+### Tag 19
+
 - 10:40 [Cup von außen](scenes/a1/d19/cup_watch.md) `main` `optional` — Ohne Anmeldung sieht Rowan den Cup von außen: Pilars Läuferjob (20 SC), Tomis Buch, die zweite Desk, Rana am Geländer, der Cut.
 - 11:50 [Cup, Runde 2 und Mittag](scenes/a1/d19/cup_r2.md) `main` `optional` — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Tabelle, Tisch-Wahl und einem Tipp zum nächsten Gegner.
 - 13:20 [Cup, Runde 3 und Rana](scenes/a1/d19/cup_r3.md) `main` `optional` — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Blick oder zwei Wörter halten sie; Coaching bringt „Hold.“
@@ -1190,6 +1222,14 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 19–24 (frei im Zeitraum)
 
 - 18:00 [Inya in der Bucht](scenes/a1/d19/cupwk_cove.md) `side` `optional` — Nach der Liste sitzt Inya abends in der Driftwood Cove und spielt schlechter. Rowan findet sie dort (ein Tower-Junge verbeugt sich gerade). Wer sie behandelt wie vorher, neckt sie oder spielt ein ganz normales Duell mit Tischpreis, wird ihr dauerhaft wichtig; Ehrfurcht, Fragen nach dem Großvater, ein Gefallen oder Mitleid schließen die Bucht.
+### Tag 19–77 (frei im Zeitraum)
+
+**Dämmerung / Fishermen's Row, Dach der Netzloft**
+
+- 19:00 [Keeley VI – Das Mädchen auf dem Dach](scenes/a1/d19/q_tobias_nell.md) `side` `skippable` — Nell sitzt auf dem Dach der Netzloft und zählt Münzen in eine Dose mit Fährfahrplan. Sie hat das Deck „gefunden“ und Enzo für drei Münzen gebracht, ohne hinzusehen, wem es gehört. Rowan bringt sie zur Polizistin (Constable Pryor) (Tobias geht, die Quest endet ohne Form), lässt sie laufen und nimmt Enzo, oder holt sie dazu.
+**Nacht / alter Zollhof (Night Market)**
+
+- 22:15 [Keeley VII – Ein Dieb lässt dich dir selbst](scenes/a1/d19/q_tobias_yard.md) `side` `skippable` — Nachts im Schuppen am Zollhof: Kassette finden, Tobias öffnet das Schloss, Rowan schreibt Seiten des Ankaufsbuchs ab, bevor der Hofwächter um halb zwölf vorbeigeht und um zehn vor zwölf die Kette kommt. Nichts wird genommen. Tobias streicht jedes „N.“.
 ### Tag 19–40 (frei im Zeitraum)
 
 **Aushang (Ratsbüro oder Mamas Küche); Gespräch; Bungalow 7 abends**
@@ -1210,6 +1250,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 20–25 (frei im Zeitraum)
 
 - [Nachtschwimmen an der Driftwood Cove](scenes/a1/d20/sunny_swim.md) `side` `optional` — Das erste Date der Sunny-Route: Nachtschwimmen innerhalb der Felsen, ein Wettrennen zur Boje oder gemeinsames Treiben, und am Ende ihr ehrliches „You right?“.
+### Tag 20–84 (frei im Zeitraum)
+
+**Tagsüber / Card Shop oder Main Street**
+
+- [Keeley VIII – Die Abschrift](scenes/a1/d20/q_tobias_hand_dex.md) `side` `skippable` — Rowan bringt die Abschrift zu jemandem, dessen Wort am Hafen zählt: Dex, Mika oder Constable Pryor. Enzo gibt Leos Deck und alles „Gefundene“ zurück.
 ### Tag 21–25 (frei im Zeitraum)
 
 - 05:45 [Pool um sechs: erste Tauchstunde](scenes/a1/d21/sunny_dawn.md) `side` `optional` — Am Morgen nach dem Nachtschwimmen klopft Sunny um Viertel vor sechs an Bungalow 7 und holt Rowan zum Pool. Erste Tauchstunde am Beckenrand: Atemanhalten von 34 auf 58 Sekunden, Regel „never alone“, dann „Same time tomorrow?“.
@@ -1233,6 +1278,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 12:30 [Zettel an Bungalow 7](scenes/a1/d21/sunny_notes.md) `side` `optional` — Vier Zettel von Sunny an der Tür von Bungalow 7 („Not worried. Counting.“, eine große Eins). Nathan liest sie alle vor und legt eine ROMANCE-Seite an.
 - 13:30 [Die verpasste Matinee](scenes/a1/d21/marit_matinee_missed.md) `side` `optional` — Rowan hat die Matinee verpasst. Cas hat den Stranger vom Blatt gelesen; Marit sagt es ihm in der großen Stimme und meint es in der kleinen.
+### Tag 21–80 (frei im Zeitraum)
+
+**Montagnachmittag / Campus Store, Catis Schalter**
+
+- 14:00 [Keeley X – For the trip. Go on. — T.](scenes/a1/d21/q_tobias_post.md) `side` `skippable` — An Catis Schalter füllt Tobias die Postanweisung über fünfzig Bucks aus. Rowan hilft bei drei Zeilen, die nichts darüber sagen, woher das Geld kommt. Den Rest teilt Tobias; am nächsten Morgen ist mehr Geld in Nells Dose, und Nell ist empört.
 ### Tag 21–26 (frei im Zeitraum)
 
 - 17:00 [Die Möwe](scenes/a1/d21/sunfred_gull.md) `side` `optional` — Das Zählen ist Alltag geworden: 350 s, Sunny sagt 345. Freddie hat Sunny als Karte gezeichnet, als Möwe, die laut ist, alles zählt und Pommes klaut („a safety chip“). Auf Sunnys Route verrät Freddie, dass Sunny dauernd von Rowan redet.
@@ -1247,6 +1297,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **frei / Campus, Stadt, Leuchtturm**
 
 - [Ordinary Light II – Die zehn Tage](scenes/a1/d21/q_maisie_solder.md) `side` `skippable` — Zwischen Idee und Sendung sammelt Rowan, was Maisie fehlt, und es gibt mehr Wege als Zeit. Teile: der Motor aus Merricks altem Kinoprojektor (rote Bude, Markttage), das gute Lötzinn unter dem Glas im Campus Store (`q_maisie_solder`, oder eine Solder Reel/Solder Wire aus den Taschen), Dex' drei tote Scanner („Depends who's asking.“) und das Ersatzprisma aus Silas' Kiste im Leuchtturm, nur höflich erbeten. Bewegung: Wren zeichnet acht Zwischenbilder (und legt ein neuntes verdeckt dazu), Jun-ho prüft den Takt (Pixel-Rätsel `STORY.frames`). Strom: Keoni verweist auf die Anlage unter den Domes, Helical gibt sie frei: „Make it move. That's plenty for one year.“ Tomi weiß, was noch fehlt, und will die Hälfte von Bex' Honorar.
+### Tag 21–92 (frei im Zeitraum)
+
+**Hafen oder Main Street**
+
+- [Keeley IX – LEO in Filzstift](scenes/a1/d21/q_tobias_leo_back.md) `side` `skippable` — Leo bekommt sein Deck in der Box mit der Murmel zurück und will sofort spielen, kann King Trex aber nicht beschwören. Kennt Rowan Baylees Deck, holt er Baylee, der Leo wortlos eine Gigantisaur Triceras gibt. Optional ein Spiel ohne Einsatz.
 ### Tag 22–24 (frei im Zeitraum)
 
 - 07:30 [Der Herold: Die Kapitänin kommt](scenes/a1/d22/lilia_herald.md) `main` `skippable` — Am Morgen des Rekrutierungstags erzählt Zeynep, die Kapitänin habe alle Game Sheets von Rowan angefordert; Willas sagt im Vorbeigehen: „She's coming to look at you. Don't be weird about it.“
@@ -1272,6 +1327,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Abend / Rare Hall, Aufenthaltsraum**
 
 - ab 18:00 [The Thing That Can't Be Scheduled IV – Wer teal ist](scenes/a1/d22/q_teobalt_teal.md) `side` `skippable` — Abends im Rare-Aufenthaltsraum fragt Rowan, warum ausgerechnet teal. Die Farben sind seine Geschwister (privater Witz, ein Temperament je Kind, seit er zehn war); Orange ist Luc, „Luc has a history“. Teal nicht: Teal war seine Schwester, die zweite der sechs, ein Jahr jünger, mit sieben an einer Hirnhautentzündung gestorben, „ill on a Tuesday and gone on the Thursday“. Sie stand immer schon mit Schuhen an der Tür. Darum Sorgen und Leute, die kommen: dieselbe Farbe. „Nobody ever notices the teal.“ Dann die Mutter: „She has a condition. It's managed.“ Ab Trusted mehr: MS, der Mittwoch mit fünfzehn, an dem er alles im Griff hatte.
+### Tag 22–93 (frei im Zeitraum)
+
+**Campus**
+
+- [Keeley XI – Ein Schlüssel in der Tasche](scenes/a1/d22/q_tobias_form.md) `side` `skippable` — Sind Post und Leo erledigt, findet Rowan in der Jackentasche neben seinen Münzen einen kleinen Messingschlüssel: den zu Enzos Kassette. Ende der Quest. Daneben die Nachklänge bei Verfall und nach dem Pryor-Weg.
 ### Tag 23–25 (frei im Zeitraum)
 
 - 07:00 [Die Riffkante](scenes/a1/d23/sunny_reef.md) `side` `optional` — Ein einziges Klopfen um sieben (die neuen Regeln halten). Dritte Tauchstunde an der Riffkante auf sieben Meter; Sunny lässt Rowan die Kante allein sehen. Ein Wadenkrampf, harmlos.

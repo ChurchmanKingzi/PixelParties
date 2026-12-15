@@ -112,7 +112,7 @@ Vorratszeilen (für `P_TOBIAS`, `93-talk-g2.js`):
 
 **Bibel-Tagesplan** (`cast.CAST.tobias.schedule`): weekday: Morning lecture_hall, Midday classroom, Afternoon gym, Evening commons_kitchen, Night commons_room · weekend: Morning commons_beach, Midday pawn_shop, Afternoon main_street, Evening bonfire_pit, Night spectral_lobby
 
-**Plätze im Spiel** (`STORY.talkAt`, 9): `ferry_dock` (g2_tobias_post), `commons_beach` (g2_tobias_eve), `quad` (g2_tobias_fair), `bonfire_pit` (g2_tobias_bonf), `main_street` (g2_tobias_town), `beach_cove` (g2_tobias_beach), `gym` (g2_tobias_gym), `commons_kitchen` (sd2_ev), `commons_laundry` (sd3_fh)
+**Plätze im Spiel** (`STORY.talkAt`, 18): `ferry_dock` (g2_tobias_post), `commons_beach` (g2_tobias_eve), `quad` (g2_tobias_fair), `bonfire_pit` (g2_tobias_bonf), `main_street` (g2_tobias_town), `beach_cove` (g2_tobias_beach), `gym` (g2_tobias_gym), `ferry_dock` (q_tobias_ferry), `harbor` (q_tobias_nets), `harbor` (q_tobias_stand), `harbor` (q_tobias_trail), `w_net_green` (q_tobias_nell), `night_market` (q_tobias_yard), `campus_store` (q_tobias_post), `main_street` (q_tobias_leo), `harbor` (q_tobias_leo), `commons_kitchen` (sd2_ev), `commons_laundry` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js tobias --day N`.
 

@@ -73,7 +73,7 @@ const NO_ROUND = new Set([19, 26, 27, 47]);
 const UP = (s) => !(s.flags || {}).anni_hollowed;
 const roundOn = (s, d) => { d = d == null ? s.day : d; return d >= 8 && DOWOF(d) <= 4 && !NO_ROUND.has(d) && UP(s); };
 // Annis Runde: [von, bis (ausschließlich), Raum, Platz in gate__0]
-const ROUND = [[MIN(17), MIN(17, 15), "L", [12, 11]], [MIN(17, 15), MIN(17, 30), "C", [7, 4]], [MIN(17, 30), MIN(17, 45), "L", [17, 12]]];
+const ROUND = [[MIN(17), MIN(17, 15), "L", [12, 11]], [MIN(17, 15), MIN(17, 30), "C", [5, 4]], [MIN(17, 30), MIN(17, 45), "L", [17, 12]]];
 const room = (m) => { for (const r of ROUND) if (m >= r[0] && m < r[1]) return r[2]; return null; };
 const annHere = (s, sp) => roundOn(s) && room(s.minutes) === SPOTS[sp].room;
 

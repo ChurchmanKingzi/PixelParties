@@ -1,0 +1,106 @@
+{
+ "facts": {
+  "tobias_x_q_keeley": {
+   "who": "tobias",
+   "cat": "family",
+   "deep": false,
+   "text": "His sister is called Keeley. She writes every other Sunday about everything except what she can't have, and says she's not bothered."
+  },
+  "tobias_x_q_clean": {
+   "who": "tobias",
+   "cat": "opinion",
+   "deep": true,
+   "text": "Money for Keeley has to be clean, so that she can ask where it came from; for her he works instead of taking."
+  },
+  "tobias_x_q_cufflinks": {
+   "who": "tobias",
+   "cat": "event",
+   "deep": true,
+   "text": "He went up for the cufflinks off the terrace wall for Keeley's school trip and put them back on their owner's pillow: her name is on everything he takes."
+  },
+  "tobias_x_q_graft": {
+   "who": "tobias",
+   "cat": "habit",
+   "deep": false,
+   "text": "He works like the job has insulted him: whatever pays down at the harbor of a weekend, nets, crates, the ferry, and gym floors in the week."
+  },
+  "tobias_x_q_leaves_yourself": {
+   "who": "tobias",
+   "cat": "opinion",
+   "deep": true,
+   "text": "'A thief leaves you yourself': he counted the money in Enzo's cash box out of habit and never touched it."
+  },
+  "tobias_x_q_never_snitched": {
+   "who": "tobias",
+   "cat": "opinion",
+   "deep": false,
+   "text": "He has never snitched on a kid in his life, and walks away from anyone who takes one to the law."
+  },
+  "tobias_x_q_post": {
+   "who": "tobias",
+   "cat": "event",
+   "deep": false,
+   "text": "He sent Keeley fifty Bucks for her school trip with three lines on the money order: FOR THE TRIP. GO ON. — T."
+  },
+  "tobias_x_q_key": {
+   "who": "tobias",
+   "cat": "event",
+   "deep": false,
+   "text": "After Enzo's ledger was handed in, the key to Enzo's cash box turned up in Rowan's pocket, next to coins that were all still there."
+  },
+  "leo_x_q_lost_deck": {
+   "who": "leo",
+   "cat": "event",
+   "deep": false,
+   "text": "His deck went missing off the quay wall while he and Luz ran Bram's bread to the boats; he kept the empty box with LEO on it in felt pen."
+  },
+  "leo_x_q_blue_marble": {
+   "who": "leo",
+   "cat": "like",
+   "deep": false,
+   "text": "He keeps a lucky blue marble with a white twist in his deck box."
+  },
+  "nell_x_q_three_coins": {
+   "who": "nell",
+   "cat": "event",
+   "deep": false,
+   "text": "She took Leo's deck off the quay wall without looking whose it was and sold it to Enzo for three coins."
+  },
+  "nell_x_q_roof": {
+   "who": "nell",
+   "cat": "habit",
+   "deep": false,
+   "text": "At dusk she climbs onto the net-loft roof and counts her coins into a tin with a ferry timetable glued to the lid."
+  },
+  "enzo_x_q_monsters": {
+   "who": "enzo",
+   "cat": "event",
+   "deep": false,
+   "text": "He had Leo's King Trex, Qinglong and Great Vanguard Demon in his glass case at thirty, twenty-five and twenty, and sells to mainland collectors by catalog between markets."
+  },
+  "enzo_x_q_ledger": {
+   "who": "enzo",
+   "cat": "habit",
+   "deep": false,
+   "text": "He writes every purchase in a little black ledger with the seller's initials, keeps it in a green cash box and counts it in a shed on the old customs yard at eleven."
+  },
+  "enzo_x_q_pays_nell": {
+   "who": "enzo",
+   "cat": "secret",
+   "deep": true,
+   "text": "He buys from Nell for pennies, line after line marked 'N.' in his ledger, and sells for ten times as much."
+  },
+  "enzo_x_q_returned": {
+   "who": "enzo",
+   "cat": "event",
+   "deep": false,
+   "text": "He gave Leo's deck back, and everything in his ledger that matched a lost thing, as 'found'."
+  },
+  "baylee_x_q_gave_leo": {
+   "who": "baylee",
+   "cat": "event",
+   "deep": false,
+   "text": "He gave Leo a Gigantisaur Triceras without a word, so Leo's King Trex can come out."
+  }
+ }
+}

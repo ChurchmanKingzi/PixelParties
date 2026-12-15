@@ -52,6 +52,7 @@ Ruhig, wiederkehrend, gemütlich; ein Ritual mit kleinen Variationen.
 - aufgerufen von `umb_ghost_inside` in `umb_ghost_inside` (Tag 22, „Wache unter dem Baum, während der Quad zusieht“)
 - aufgerufen von `umb_door` in `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
 - aufgerufen von `q_baylee_wrap` in `q_baylee_calf` (Tag 11–69, „Before the Storm IV – Rund und langsam“)
+- aufgerufen von `q_tobias_yard` in `q_tobias_yard` (Tag 19–77, „Keeley VII – Ein Dieb lässt dich dir selbst“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `baylee_dawn_done` ← `baylee_dawn` (Tag 9, „Baylee um halb fünf“)
