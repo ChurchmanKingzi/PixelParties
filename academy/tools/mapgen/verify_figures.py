@@ -187,7 +187,7 @@ def find_cells():
         src = os.path.join(HERE, '..', '..', 'src')
         pat = re.compile(r'"([a-z_0-9]+)", ?(\d+), ?(\d+)\b')
         seen = {}
-        for f in sorted(glob.glob(os.path.join(src, '*.js'))):
+        for f in sorted(glob.glob(os.path.join(src, '**', '*.js'), recursive=True)):
             try:
                 txt = open(f, encoding='utf-8').read()
             except IOError:

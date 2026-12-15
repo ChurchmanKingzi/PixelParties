@@ -9,14 +9,16 @@ const path = require('path');
 const vm = require('vm');
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'academy', 'src');
-const C = require(path.join(SRC, 'loot-spawn.js'));
-const TB = require(path.join(SRC, 'loot-tables.js'));
+// src/ ist in Unterordner gegliedert: Datei nach Namen suchen (erste Fundstelle).
+const find = (name, dir = SRC) => { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isFile() && e.name === name) return p; if (e.isDirectory()) { const r = find(name, p); if (r) return r; } } return null; };
+const C = require(find('loot-spawn.js'));
+const TB = require(find('loot-tables.js'));
 const D = JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'academy', 'assets', 'map', 'world.json'), 'utf8'));
 const T = 16;
 
 // Feste Stellen der Geschichte (nur die Zellen, kein Text): SPOT_POS aus _tail.html
 function spotPos() {
-  const s = fs.readFileSync(path.join(SRC, '_tail.html'), 'utf8'), a = s.indexOf('const SPOT_POS = {'), b = s.indexOf('\n};', a), out = {};
+  const s = fs.readFileSync(find('_tail.html'), 'utf8'), a = s.indexOf('const SPOT_POS = {'), b = s.indexOf('\n};', a), out = {};
   assert.ok(a > 0 && b > a, 'SPOT_POS nicht gefunden');
   for (const m of s.slice(a, b).matchAll(/\[\s*'([\w]+)'\s*,\s*(\d+)\s*,\s*(\d+)\s*\]/g)) (out[m[1]] = out[m[1]] || []).push([+m[2], +m[3]]);
   return out;
@@ -24,12 +26,12 @@ function spotPos() {
 const EXT = { keep: require(path.join(ROOT, 'academy', 'tools', 'keep-cells.js')).data(), spots: spotPos() };
 const IDS = Object.keys(D.maps);
 const CAND = {}; for (const id of IDS) CAND[id] = C.candidates(D, id, EXT);
-const CARDS = require(path.join(SRC, 'cards.json')).filter(c => c.art && c.t !== 'Ascended Hero');
+const CARDS = require(find('cards.json')).filter(c => c.art && c.t !== 'Ascended Hero');
 const POOLS = C.cardPools(CARDS, TB);
 const PPSPR = (() => {
   const window = {}; const ctx = vm.createContext({ window, console });
   for (const f of ['sprites-pal.js', 'sprites-gifts-1.js', 'sprites-gifts-2.js', 'sprites-gifts-3.js', 'sprites-items.js'])
-    vm.runInContext(fs.readFileSync(path.join(SRC, f), 'utf8'), ctx, { filename: f });
+    vm.runInContext(fs.readFileSync(find(f), 'utf8'), ctx, { filename: f });
   return window.PPSPR;
 })();
 const NAMES = { gift: k => (PPSPR.gifts[k] && PPSPR.gifts[k].name) || null, item: k => (PPSPR.items[k] && PPSPR.items[k].name) || null };
@@ -164,10 +166,10 @@ test('Loot: Inhalt eines Fundstücks ist gültig, der Tagesertrag bleibt klein',
 
 test('Loot- und Bungalow-Sprites: gleich breite Zeilen, nur Palettenfarben; jedes persönliche Stück hat einen Text', () => {
   for (const f of ['loot-spawn.js', 'bungalow-items.js', 'loot-tables.js']) {
-    const s = fs.readFileSync(path.join(SRC, f), 'utf8');
+    const s = fs.readFileSync(find(f), 'utf8');
     for (const m of s.matchAll(/#[0-9a-fA-F]{6}\b/g)) assert.ok(PALETTE.has(m[0].toLowerCase()), f + ': ' + m[0] + ' ist keine Palettenfarbe');
   }
-  const loot = fs.readFileSync(path.join(SRC, 'loot-spawn.js'), 'utf8'), seen = [];
+  const loot = fs.readFileSync(find('loot-spawn.js'), 'utf8'), seen = [];
   for (const m of loot.matchAll(/^\s+(loot_\w+): (\[[^\]]+\]),$/gm)) { const rows = vm.runInNewContext(m[2]); seen.push(m[1]); assert.ok(rows.length <= 16 && rows.every(r => r.length === rows[0].length && r.length <= 16), m[1]); }
   assert.equal(seen.length, 6);
   const window = { CalderaIsland: { LOOK: {} } };
