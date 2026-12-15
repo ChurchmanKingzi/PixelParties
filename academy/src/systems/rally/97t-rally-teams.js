@@ -536,9 +536,9 @@ scene("rl_tm_gideon", { steps: [
   X(AT(4), NO("\"The girl in the big jacket. Nell. She hides in plain sight and the whole street knows where. They tell you if you ask nicely. Regulation nothing. Manners.\"")),
   // Regel sieben: Wer den Token zuerst sieht, dem gehört er. Rowan sieht ihn, Noor hält sich selbst gegen ihr Team an die Regel
   X((s) => !(s.vars || {}).rl_noor_tok, N("Something glints in the gutter by your shoe: a brass token with the town crest. You see it first. Noor sees you see it.")),
-  X((s) => !(s.vars || {}).rl_noor_tok, NO("\"Regulation seven!\" She points at the token, then at you. \"Found on the ground, by you. I watched you find it.\" She sounds delighted. \"It's yours. Those are the rules.\"")),
+  X((s) => !(s.vars || {}).rl_noor_tok, NO("\"Regulation seven!\" She points at the token, then at you. \"Found on the ground, by you. I watched you find it.\" She sounds delighted. \"It is yours. Those are the rules.\"")),
   X((s) => !(s.vars || {}).rl_noor_tok, GI("\"Noor.\" A short pause. \"It was by your foot as well.\"")),
-  X((s) => !(s.vars || {}).rl_noor_tok, NO("\"Regulation seven doesn't care about feet, Gideon. It cares about finding.\"")),
+  X((s) => !(s.vars || {}).rl_noor_tok, NO("\"Regulation seven does not care about feet, Gideon. It cares about finding.\"")),
   X((s) => !(s.vars || {}).rl_noor_tok, N("You pick it up. Gideon writes something in his notebook and underlines it twice.")),
   X((s) => !(s.vars || {}).rl_noor_tok, RL.TOKENS(1, "Noor's regulation seven")),
   X((s) => !(s.vars || {}).rl_noor_tok, { set: { rl_noor_tok: 1 } }),

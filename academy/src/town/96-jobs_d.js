@@ -349,7 +349,7 @@ scene("job_d_referee", { steps: [
   SAY("ansel", "\"They play. You rule. I grind.\" He doesn't move. He isn't grinding."),
   N("It goes well for twenty minutes. Then, on the same breath, both children shout the name of a Spell, and both slap a card down."),
   SAY("leo", "\"I SAID IT FIRST!\""), SAY("luz", "\"You said it SECOND, but LOUDER!\""),
-  N("Behind you, very quietly, the miller makes a sound like a man who has heard this exact sentence before, twelve years ago, in front of half the town."),
+  N("Behind you, very quietly, the miller makes a sound like a man who has stood between two players at a table before, twelve years ago, with half the town watching."),
   { choice: [
     { text: "\"Nobody saw it clearly. Play the turn again.\"", steps: [ME("\"Nobody saw it clearly, so nobody wins it. Take the cards back and play the turn again.\""),
       N("Both children groan, then do it. The second time, it isn't close."),

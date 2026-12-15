@@ -208,6 +208,12 @@ Keine eigenen Szenen (Daten/Helfer).
 
 Keine eigenen Szenen (Daten/Helfer).
 
+## `71-q-noor-ruling.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Noors Akte zum Inselfinale und der nachgestellte Zug (Quest „The Ruling“, 71-q-noor.js; QUESTS.md › Noor). Story-Dateien müssen diese Datei NICHT lesen; sie benutzen nur die Schnittstelle unten.
+
+Keine eigenen Szenen (Daten/Helfer).
+
 ## `71-q-sunny-board.js`
 
 ═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Die Kreidetafel „Bay Crossing“ im Bootshaus (Quest „Forty Seconds“, 71-q-sunny.js; QUESTS.md › Sunny, [NEU]) Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Die Tafel hing schon immer an der Wand des Bootshauses (Karte
