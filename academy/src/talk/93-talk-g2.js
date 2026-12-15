@@ -4058,12 +4058,12 @@ const DAY2 = (a, b) => AND(FROM(2), T(a, b));
 const SPOTS = [
   // ── Nathan ── (bis 18:00 in Bungalow 7, 00-world.js; 07:00–07:40 und ab 21:00 im Zimmer, 91-ambient.js)
   ["nathan", "eve", "commons_beach", ["commons", 49, 23], EVE],
-  ["nathan", "fair", "quad", ["campus_core", 32, 30], FAIR],
+  ["nathan", "fair", "quad", ["campus_core", 30, 31], FAIR],
   ["nathan", "bonf", "bonfire_pit", ["commons", 48, 33], BONF],
   ["nathan", "town", "main_street", ["town_north", 34, 23], TOWN],
   ["nathan", "market", "night_market", ["harbour", 33, 17], MARKET],
   ["nathan", "beach", "beach_cove", ["tide", 46, 31], BEACH],
-  ["nathan", "board", "quad", ["campus_core", 37, 31], DAY2(460, 500)],
+  ["nathan", "board", "quad", ["campus_core", 37, 32], DAY2(460, 500)],
   ["nathan", "terr", "duel_terraces", ["campus_west", 57, 48], DAY2(660, 840)],
   ["nathan", "row", "commons_beach", ["commons", 50, 24], DAY2(840, 1080)],
   ["nathan", "kitchen", "commons_kitchen", ["commons__0", 4, 6], DAY2(1080, 1170)],

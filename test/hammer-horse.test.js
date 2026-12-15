@@ -198,3 +198,35 @@ test('Hammerschlag: jede Aktivierung schickt Bildschirmwackeln mit dumpfem Schla
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'public/sounds/heavy_impact.ogg')));
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'public/app-board.jsx'), 'utf8'), /onScreenShake = \(\{ intensity, sfx \}\)/, 'Client spielt den Begleitklang');
 });
+
+test('Potion: geht ins POTION Deck (gemischt) und die Nachziehkarte kommt aus dem Potion Deck', async () => {
+  const t = neu({ hand: ['Fireball', 'Acid Vial'], deck: ['M1', 'M2'] });
+  ps0(t).potionDeck = ['Bottled Flame', 'Bottled Lightning'];
+  const ok = await t.e.actionDiscardHandCard(0, 'Acid Vial', 1, { source: 'Test' });
+  assert.equal(ok, true);
+  assert.deepEqual(ps0(t).discardPile, [], 'nicht abgeworfen');
+  assert.deepEqual(ps0(t).mainDeck, ['M1', 'M2'], 'Main Deck unberührt');
+  assert.equal(ps0(t).potionDeck.length, 2, 'Potion Deck: +1 Acid Vial, −1 gezogen');
+  assert.equal(ps0(t).hand.length, 2);
+  assert.ok(ps0(t).hand.some(n => ['Bottled Flame', 'Bottled Lightning', 'Acid Vial'].includes(n) && n !== 'Acid Vial') || ps0(t).hand.filter(n => n === 'Acid Vial').length === 1, 'eine Potion aus dem Potion Deck gezogen');
+  const flug = t.ereignisse.find(([n]) => n === 'play_pile_transfer');
+  assert.equal(flug[1].to, 'potionDeck', 'Flug Hand → Potion Deck');
+});
+
+test('Potion: bei leerem Potion Deck (nur die zurückgemischte Karte) kommt dieselbe Potion wieder; das Main Deck bleibt unberührt', async () => {
+  const t = neu({ hand: ['Fireball', 'Acid Vial'], deck: ['M1', 'M2'] });
+  ps0(t).potionDeck = [];
+  await t.e.actionDiscardHandCard(0, 'Acid Vial', 1, { source: 'Test' });
+  assert.deepEqual(ps0(t).mainDeck, ['M1', 'M2']);
+  assert.deepEqual(ps0(t).hand.slice().sort(), ['Acid Vial', 'Fireball']);
+  assert.deepEqual(ps0(t).potionDeck, []);
+});
+
+test('Nicht-Potion bleibt beim Main Deck (Regression)', async () => {
+  const t = neu({ hand: ['Fireball', 'Heal'], deck: ['M1', 'M2'] });
+  ps0(t).potionDeck = ['Bottled Flame'];
+  await t.e.actionDiscardHandCard(0, 'Heal', 1, { source: 'Test' });
+  assert.deepEqual(ps0(t).potionDeck, ['Bottled Flame'], 'Potion Deck unberührt');
+  assert.equal(ps0(t).mainDeck.length, 2);
+  assert.equal(t.ereignisse.find(([n]) => n === 'play_pile_transfer')[1].to, 'deck');
+});

@@ -1387,6 +1387,38 @@ def ferry():
         for x in range(236, 244):
             if im.get(x, y)[3]:
                 im.p(x, y, RAMP['blue'][0])               # funnel side
+    return _gangway(im)
+
+
+GANGWAY = 14                                               # pixels the gangway reaches out past the bow (areas.py lays its end on the jetty)
+
+
+def _gangway(ship):
+    """Round 7: the ferry lay with open water between her bow and the jetty and no way aboard. Now the last panel of the
+    bow rail stands open and a gangway runs from the foredeck out over the bow to the jetty: planks on two bearers, a post
+    at either end, a rope between them."""
+    im = Img(ship.w + GANGWAY, ship.h)
+    im.paste(ship, 0, 0)
+    px = im.im.load()
+    for y in range(64, 75):                               # the rail's last panel is taken out
+        for x in range(313, 327):
+            px[x, y] = (0, 0, 0, 0)
+    im.px = px
+    for y in range(66, 75):                               # the rail ends in a post
+        im.p(311, y, OUTLINE); im.p(312, y, RAMP['white'][3]); im.p(313, y, OUTLINE)
+    x0, x1 = 315, im.w - 1
+    for x in range(x0, x1 + 1):
+        im.p(x, 73, OUTLINE if x in (x0, x1) else RAMP['plank'][1] if (x - x0) % 4 == 3 else RAMP['plank'][3])
+        im.p(x, 74, OUTLINE if x in (x0, x1) else RAMP['plank'][1] if (x - x0) % 4 == 3 else RAMP['plank'][2])
+        im.p(x, 75, RAMP['wood'][0] if x > 329 else OUTLINE)
+        if x > 330:
+            im.p(x, 76, OUTLINE)
+    for xp in (x0 + 2, x1 - 2):                           # the posts and the rope
+        for y in range(65, 73):
+            im.p(xp, y, RAMP['wood'][2] if y > 65 else RAMP['wood'][3]); im.p(xp + 1, y, RAMP['wood'][0])
+    n = (x1 - 2) - (x0 + 4)
+    for i in range(n + 1):
+        im.p(x0 + 4 + i, 66 + int(round(2.4 * math.sin(math.pi * i / float(n)))), RAMP['cream'][2] if i % 3 else RAMP['cream'][0])
     return im
 
 
@@ -1476,19 +1508,17 @@ def arena():
     for i in range(18):
         a = math.pi * (i + 0.5) / 18
         fx_, fy_ = int(cx - rx * 0.97 * math.cos(a)), int(cy - ry * 0.97 * math.sin(a))
-        line(im, fx_, fy_, fx_, fy_ - 16, RAMP['slate'][2])
-        col = ('red', 'gold', 'blue', 'teal')[i % 4]
-        for k in range(10):
-            for j in range(6 - k // 3):
-                im.p(fx_ + 1 + k, fy_ - 16 + j + (k // 4), RAMP[col][2 if j < 3 else 1])
+        line(im, fx_, fy_, fx_, fy_ - 16, RAMP['slate'][2])   # the mast only: its cloth waves at run time (c5_flags.py, map-anim.js)
     # the grand entrance: a flight of steps, three doors under a pediment, long banners either side
     ex, ey = int(cx), int(cy + ry + wallh)
-    for i, col in enumerate(('gold', 'red', 'blue', 'blue', 'red', 'gold')):
-        bx = ex - 150 + i * 52 + (36 if i > 2 else 0)
-        box(im, bx, ey - 58, 14, 40, col, 2.4)
-        for k in range(7):
-            im.p(bx + k, ey - 18 + (k if k < 4 else 6 - k) // 1 - 3, RAMP[col][1])
-        blob(im, bx + 7, ey - 44, 4, 5, 'white', 2.0, 3.0)
+    for col, bx, by in arena_banners():                   # the rods only, on two brackets: the banners hang free and move (c5_flags.py, map-anim.js)
+        for x in range(bx - 2, bx + 16):
+            im.p(x, by - 3, RAMP['slate'][3 if x < bx + 9 else 2])
+            im.p(x, by - 2, RAMP['slate'][0])
+        for x in (bx - 3, bx + 16):
+            im.p(x, by - 4, RAMP['gold'][3]); im.p(x, by - 3, RAMP['gold'][2]); im.p(x, by - 2, RAMP['gold'][1])
+        for x in (bx + 1, bx + 12):
+            im.p(x, by - 5, RAMP['slate'][0]); im.p(x, by - 4, RAMP['slate'][1])
     box(im, ex - 52, ey - 62, 104, 62, 'cream', 2.6, tex=wall_tex('stone'))
     for k in range(18):
         for x in range(ex - 60 + k * 3, ex + 60 - k * 3):
@@ -1508,6 +1538,20 @@ def arena():
             im.p(x, ey + k * 3 + 2, RAMP['cobble'][0])
     im.outline()
     return _arena_shadow(im, cx, cy, rx, ry, wallh)
+
+
+ARENA_GEO = (320.0, 196.0, 316.0, 188.0, 64)              # cx, cy, rx, ry, height of the wall: as in arena()
+
+
+def arena_banners():
+    """The six banners at the entrance, three either side of the porch (none behind it): -> [(colour, x, y)], the top
+    left corner of each cloth (14 x 40) in the arena's own picture. They follow the round of the wall."""
+    cx, cy, rx, ry, wallh = ARENA_GEO
+    out = []
+    for col, dx in zip(('gold', 'red', 'blue', 'blue', 'red', 'gold'), (-162, -118, -74, 60, 104, 148)):
+        bx = int(cx) + dx
+        out.append((col, bx, int(cy + ry * math.sqrt(1 - ((bx + 7 - cx) / rx) ** 2)) + wallh - 60))
+    return out
 
 
 def _arena_shadow(im, cx, cy, rx, ry, wallh):

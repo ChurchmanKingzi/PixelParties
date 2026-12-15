@@ -430,6 +430,12 @@ DURCHREISENDE (Runde 7, Spielgestalter 6.12.2026): „Statt einen festen Platz z
 
 Szenen (33): `trav_hendrik` `trav_meena` `trav_bertil` `trav_cyril` `trav_mei` `trav_juniper` `trav_quentin` `trav_rufus` `trav_odile` `trav_kasimir` `trav_winifred` `trav_matthias` `trav_peg` `trav_zsofia` `trav_cuthbert` `trav_lotte` `trav_pascal` `trav_dag` `trav_linfeng` `trav_hester` `trav_heinrich` `trav_rosa` `trav_sven` `trav_nesta` `trav_celeste` … +8
 
+## `99y-ladder-terraces.js`
+
+Zweite Ranglisten-Tafel auf dem Vorplatz der Duel Terraces (campus_west): dieselbe Tafel (Sprite ladder_board aus 50-orientation.js) und dieselbe Stelle (Szene lad_board des Ladder-Moduls 50l-ladder.js, ab Tag 3) wie am Uhrturm des Quad. Die Zellen wählt und prüft der Kartengenerator (tools/mapgen/c5_plan.py › ladder, world.json › c5.ladder: Karte, linke Zelle x, y):
+
+Keine eigenen Szenen (Daten/Helfer).
+
 ## `99z-ladder-event.js`
 
 Teil des Ladder-Moduls (50l-ladder.js): die Herausforderung an Rowan in der freien Zeit. Steht als LETZTES Ereignis in der Liste, damit jedes Ereignis der Geschichte, das zur selben Zeit fällig ist, vorgeht. Story-Autoren brauchen diese Datei nicht. Außerdem: die Schiedsrichter im Dienst (Rotation, 50l-ladder.js) als Zeilen des Bevölkerungsplans (91-ambient.js, vorn eingereiht,

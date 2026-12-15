@@ -3355,7 +3355,7 @@ const BOARD2 = DAY(2), BOARD8 = DAY(8), FAIR = ALL(DAY(3), H(14.5, 17));
 const Q = "campus_core";
 // Das Atrium (spectral__0) ist für Rowan immer zu (91-ambient.js, LOCKS); alle Tower-Plätze stehen draußen: vor dem Eingang oder auf der Terrasse.
 // Georgie: abends auf der Terrasse (zählt laut Thandi nicht als „draußen“), morgens mit Jessica vor dem Eingang, mittags in der Bibliothek
-SPOT("georgie", "spectral_terrace", ["spectral", 20, 43], EP("evening1"), H(18, 19.5));   // Thandi: „in bed by eight“
+SPOT("georgie", "spectral_terrace", ["spectral", 19, 43], EP("evening1"), H(18, 19.5));   // Thandi: „in bed by eight“
 SPOT("georgie", "spectral_lobby", ["spectral", 35, 32], FROM(2), H(7, 8), (s) => !((s.day === 2 || s.day === 8) && s.minutes >= 450));
 SPOT("georgie", "quad", [Q, 44, 33], DAY(2, 8), H(7.5, 9));
 SPOT("georgie", "library", ["campus_core__0", 27, 12], FROM(2), H(11.5, 14), NOT(DAY(6)));
@@ -3364,7 +3364,7 @@ SPOT("georgie", "quad", [Q, 21, 28], FAIR);
 SPOT("georgie", "cafe", ["town_north__0", 2, 11], DAY(6), H(10.5, 13.5));
 SPOT("georgie", "beach_cove", ["tide", 45, 31], DAY(7), H(14, 17.5));
 // Jessica
-SPOT("jessica", "spectral_terrace", ["spectral", 21, 42], EP("evening1"), H(18, 21.5));
+SPOT("jessica", "spectral_terrace", ["spectral", 21, 40], EP("evening1"), H(18, 21.5));
 SPOT("jessica", "spectral_lobby", ["spectral", 34, 32], FROM(2), (s) => H(7, 8)(s) && !(s.day === 2 && s.minutes >= 450));   // Tag 2 ab 07:30 an der Tafel (50-orientation.js)
 SPOT("jessica", "quad", [Q, 43, 25], FAIR);
 SPOT("jessica", "bonfire_pit", ["commons", 43, 32], DAY(5), H(19, 22));
@@ -3377,7 +3377,7 @@ SPOT("anni", "library", ["campus_core__0", 11, 12], FROM(2), H(12, 14), NOT(DAY(
 SPOT("anni", "quad", [Q, 23, 33], FAIR);
 SPOT("anni", "night_market", ["harbour", 30, 17], DAY(6), H(19, 21.5));
 // Ashton
-SPOT("ashton", "spectral_terrace", ["spectral", 26, 42], EP("evening1"), H(18, 23));
+SPOT("ashton", "spectral_terrace", ["spectral", 26, 40], EP("evening1"), H(18, 23));
 SPOT("ashton", "quad", [Q, 27, 35], FAIR);
 SPOT("ashton", "bonfire_pit", ["commons", 48, 32], DAY(5), H(19, 22));
 SPOT("ashton", "main_street", ["town_north", 44, 16], DAY(6), H(13, 17));

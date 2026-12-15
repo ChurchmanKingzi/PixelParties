@@ -480,6 +480,59 @@ def stairs(material):
     return im
 
 
+# Steps up a rock face (areas.py, the ridges). A flight stands in the wall's two rows; it used to be drawn in the wall's own
+# rock with even bands, and read as a shutter let into the cliff. Now: dressed stone one step lighter than the face
+# ('cobble' on 'rock'), every step with a light nosing, its tread and a dark riser with the line of its shadow; the steps
+# grow taller towards the foot (nearer the eye), so up and down differ; a cheek of cap stones closes the flight on either
+# side, with a post at head and foot, and still fills its cell to the edge, so the wall meets it without a gap; the head
+# is a landing slab on the line of the cliff's lip, the foot ends in a shadow.
+#   h: 'l' left column, 'm' inner, 'r' right column, 's' a flight one cell wide (both cheeks)
+#   v: 't' upper row, 'b' lower row, 'm' a row between, 'o' a flight one row high
+_STEPS = {'t': (4, 4, 4), 'm': (5, 5, 6), 'b': (5, 5, 6), 'o': (4, 4, 4)}
+
+
+def stairs_flight(h, v):
+    im = Img(T, T)
+    C, R = RAMP['cobble'], RAMP['rock']
+    rows, tread = [], {}                                  # per pixel row: colour of the step there; tread rows -> number of their step
+    if v in ('t', 'o'):
+        rows += [C[3], C[3], C[0], R[1]]                  # the landing slab at the head and its riser
+    for i, n in enumerate(_STEPS[v]):
+        for j in range(1, 1 + (n - 3 if n < 6 else 2)):
+            tread[len(rows) + j] = i + (0 if v in ('t', 'o') else 1)
+        rows += [C[3]] + [C[2]] * (n - 3 if n < 6 else 2) + [C[1]] * (1 if n < 6 else 2) + [R[1]]
+    if v in ('b', 'o'):
+        rows[-2], rows[-1] = R[1], R[0]                   # the foot: the last riser stands in its own shadow
+    lc, rc = h in ('l', 's'), h in ('r', 's')
+    for y in range(T):
+        for x in range(T):
+            c = rows[y]
+            if y in tread and (x + tread[y] * 5 + (3 if h == 'm' else 0)) % 8 == 6 and 3 < x < 12:
+                c = C[1]                                  # joints between the slabs of a tread, staggered step by step
+            if lc and x == 3 and c in (C[2], C[3]):
+                c = C[1] if c == C[2] else C[2]           # the left cheek's shadow on the steps (light from the top left)
+            if (lc and x < 3) or (rc and x > 12):
+                d = x if lc and x < 3 else T - 1 - x      # 0 = the outer edge
+                post = (v in ('t', 'o') and y < 5) or (v in ('b', 'o') and y > 10)
+                if d == 0:
+                    c = R[0]
+                elif post:
+                    yy = y if y < 5 else y - 11
+                    c = R[0] if yy == 4 else C[3] if yy == 0 or (d == 1 and lc and x < 3) else C[2]
+                else:
+                    c = R[1] if y % 8 == (2 if v == 'b' else 7) else (C[2] if d == 1 else C[1]) if lc and x < 3 else (C[1] if d == 1 else C[2])
+            im.p(x, y, c)
+    return im
+
+
+def stairs_foot():
+    """The shadow a flight's foot throws on the ground below it: an overlay, dithered."""
+    im = Img(T, T)
+    for x in range(T):
+        im.p(x, 0, RAMP['dark'][1] if x % 2 == 0 else None)
+    return im
+
+
 def waterfall(frame):
     im = Img(T, T)
     for y in range(T):
@@ -884,6 +937,8 @@ DECO_SPEC += [('lava_e%d' % m, (lambda m=m: lava_edge(m))) for m in range(1, 16)
 
 import w4_tiles                                                # the pavings of the port's districts: appended, so no older tile moves
 DECO_SPEC += w4_tiles.SPEC
+DECO_SPEC += [('stairs_f%s%s' % (h_, v_), (lambda h_=h_, v_=v_: stairs_flight(h_, v_))) for v_ in 'tmbo' for h_ in 'lmrs'] + [('stfoot', stairs_foot)]   # the flights of the ridges (round 6): numbered last
+DECO_SPEC += w4_tiles.SPEC2                                   # round 7: steps through the retaining walls, wall ends - appended, so no older tile moves
 
 
 def build():

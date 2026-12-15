@@ -77,8 +77,8 @@ const ISLE = [
   // die Küche
   ["commons_kitchen", "odalys", "isle_odalys", { room: "commons__0" }], ["commons_kitchen", "rafa", "isle_rafa", { room: "commons__0" }],
   // der Quad
-  ["quad", "pippa", "isle_pippa", { spot: ["campus_core", 36, 30] }], ["quad", "teobalt", "isle_teobalt", { spot: ["campus_core", 33, 22] }], ["quad", "noor", "isle_noor", { spot: ["campus_core", 35, 13] }],
-  ["quad", "junho", "isle_junho", { spot: ["campus_core", 32, 28] }], ["quad", "eloise", "isle_eloise", { spot: ["campus_core", 28, 25] }], ["quad", "cas", "isle_cas", { spot: ["campus_core", 38, 28] }],
+  ["quad", "pippa", "isle_pippa", { spot: ["campus_core", 36, 33] }], ["quad", "teobalt", "isle_teobalt", { spot: ["campus_core", 33, 22] }], ["quad", "noor", "isle_noor", { spot: ["campus_core", 35, 13] }],
+  ["quad", "junho", "isle_junho", { spot: ["campus_core", 31, 28] }], ["quad", "eloise", "isle_eloise", { spot: ["campus_core", 28, 25] }], ["quad", "cas", "isle_cas", { spot: ["campus_core", 39, 28] }],
   ["quad", "victoria", "isle_victoria", { spot: ["campus_core", 41, 33] }],
   // vor Rare Hall, am Tor
   ["main_gate", "eberhart", "isle_eberhart", { spot: ["gate", 20, 19] }], ["main_gate", "mikoto", "isle_mikoto", { spot: ["gate", 19, 17] }], ["main_gate", "marit", "isle_marit", { spot: ["gate", 24, 18] }],
@@ -105,7 +105,7 @@ const LATER = [
   ["sf1", "quad", "sammy", "sf_shadow", { spot: ["campus_core", 29, 32] }, 3, 3, 870, 990, (s) => !SFS(s) && !!s.flags["met_sammy"] && !!s.flags["met_fiona"]],
   ["sf2", ROW, "fiona", "sf_lesson", { spot: ["commons", 30, 25] }, 6, 8, 1170, 1260, (s) => SFS(s) === 1],
   ["sf2", ROW, "sammy", "sf_lesson", { spot: ["commons", 28, 25] }, 6, 8, 1170, 1260, (s) => SFS(s) === 1],
-  ["sf3", "quad", "fiona", "sf_defend_hook", { spot: ["campus_core", 39, 31] }, 12, 12, 420, 510, (s) => SFS(s) === 2],
+  ["sf3", "quad", "fiona", "sf_defend_hook", { spot: ["campus_core", 39, 32] }, 12, 12, 420, 510, (s) => SFS(s) === 2],
   ["sf3", "quad", "sammy", "sf_defend_hook", { spot: ["campus_core", 40, 32] }, 12, 12, 420, 510, (s) => SFS(s) === 2],
   ["sf4", ROW, "fiona", "sf_friends", { spot: ["commons", 30, 25] }, 16, 18, 1260, 1350, (s) => SFS(s) === 3],
   ["sf4", ROW, "sammy", "sf_friends", { spot: ["commons", 29, 26] }, 16, 18, 1260, 1350, (s) => SFS(s) === 3],

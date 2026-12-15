@@ -556,14 +556,14 @@ SITE_YARD = [
     ('site_wagon', -7, 6), ('site_toilet', -7, 2), ('site_sand', -6, -2), ('site_mixer', -6, 0), ('site_tub', -4, -3), ('site_bags', -5, 1), ('site_barrow', -5, 3),
     ('site_slates', -3, -5), ('site_slates', -2, 5), ('planks', -6, -5),
     ('site_panel', -3, 6), ('site_sign', -2, 6), ('site_sign', 5, 6), ('site_panel', 6, 6), ('site_panel', 7, 6),
-    ('rim_skip_orange', 8, 4), ('site_rubble', 9, 1), ('site_slates', 9, -2), ('planks', 9, -4), ('site_bags', 10, 3), ('site_tub', 7, 3),
+    ('rim_skip_orange', 8, 4), ('site_rubble', 9, 1), ('site_slates', 9, -2), ('planks', 10, -5), ('site_bags', 10, 3), ('site_tub', 7, 3),
 ]
 # ... and what stands there once the work is done: beds along the lane, tubs by the door, a bench
 TIDY_YARD = [
     ('planter_white', -3, 0), ('planter_white', 1, 3),                                              # either side of the door
-    ('bed_white', 1, 4), ('bed_purple', 1, 6), ('bed_white', 6, 6),                                  # along the lane down to the gate
-    ('bench', -5, 0), ('bed_purple', -5, -3), ('bed_white', -5, 3),                                  # the lawn on the left
-    ('bench', 9, 5), ('bed_white', 10, -4), ('bed_purple', 10, 6),                                   # ... and on the right, clear of the house and of its shade
+    ('bed_white', 1, 4), ('bed_purple', 1, 5), ('bed_white', 6, 5),                                  # along the lane down to the gate
+    ('bench', -6, 0), ('bed_purple', -5, -3), ('bed_white', -5, 3),                                  # the lawn on the left
+    ('bench', 9, 5), ('bed_white', 10, -4), ('bed_purple', 10, 5),                                   # ... and on the right, clear of the house and of its shade
 ]
 # the site fence goes with the site: the restored house stands behind iron railings on a stone kerb (same cells)
 TIDY_FENCE = {'chainfence_v': 'rim_fence_iron_s'}

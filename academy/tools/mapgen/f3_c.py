@@ -1325,6 +1325,13 @@ def m_stall(col='red'):
             return (col, 1.6) if int(u // 6) % 2 == 0 else ('white', 2.0)
         return (col, 2.6) if int(u // 6) % 2 == 0 else ('white', 3.0)
     M.box(-3, 12.2, 24.5, 52, 1, 3.6, tex=val)                                   # hanging front edge
+    # round 7: a lantern hangs under the front edge - the harbor's stalls are a night market and stood in the dark. Its
+    # panes are lava tones, the one light colour that is never paint: phases.py leaves them lit at dusk and at night and
+    # lays their light on the stall round them (phases.stall_light).
+    M.box(22.6, 13.8, 22.6, 0.8, 0.8, 2.0, fl('slate', 1.0))
+    M.box(21.1, 12.8, 22.0, 3.8, 2.8, 0.9, fl('slate', 1.4), top=fl('slate', 2.4))
+    M.box(21.6, 13.2, 18.6, 2.8, 2.0, 3.4, fl('lava', 3.0), top=fl('lava', 3.0))
+    M.box(21.1, 12.8, 17.8, 3.8, 2.8, 0.8, fl('slate', 1.2))
     M.foot = (0, 0, 46, 12)
     return M
 

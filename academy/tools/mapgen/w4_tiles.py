@@ -1154,6 +1154,78 @@ SPEC += [('pv_rose%d%d' % (i, j), (lambda i=i, j=j: _tile(rosette, i * 16, j * 1
 FOUR = set(n[:-2] for n, _ in SPEC[:19 * 4])
 
 
+# ── round 7: flights of steps through the retaining walls, and the walls' ends ───────────────────────────────────
+# The steps used to be one flat tile of thin courses (rw_steps): a piece of wall with narrower stones, not a stair, and
+# with no join to the wall left and right of it. Now, built like the flights of the rock ridges (tiles.stairs_flight):
+# every step a light nosing, its tread and a dark riser, the steps taller towards the foot (nearer the eye); a pier of
+# the wall's own masonry closes the flight on either side - its cap carries on the wall's coping, its courses lie on the
+# wall's courses, and it fills its cell to the edge, so wall and stair are one piece of building; the head is a landing
+# slab on the line of the coping, the foot stands in its own shadow.
+#   rws_<h><v>   h: 'l' left column, 'm' inner, 'r' right column, 's' a flight one cell wide
+#                v: 't' the wall's upper row, 'b' its lower row, 'o' a flight one row high (a lane that drops a step or two)
+#   rwe_<l|r><t|b><0|1>   the wall's free end, left or right, upper or lower row, for an even or odd column: the wall's own
+#                tile with a pier at the end - the wall used to stop like a cut cake
+_SZ = R(('cream', 0), 'plaza', ('white', 3))                # 0 shadow, 1 riser, 2..4 stone, 5 the light nosing
+_RSTEPS = {'t': (4, 4, 4), 'b': (5, 5, 6), 'o': (4, 4, 4)}
+
+
+def _pier(im, x0, v):
+    """A pier 4 px wide in the columns x0..x0+3 of a wall tile (v: 't' upper row, 'b' lower row, 'o' one row high)."""
+    for y in range(T):
+        for i in range(4):
+            x = x0 + i
+            if v in ('t', 'o') and y < 5:                 # the cap: one stone on the line of the coping
+                c = _SZ[5] if y == 0 else _SZ[0] if y == 4 else (_SZ[2] if i == 3 else _SZ[5] if i == 0 else _SZ[4])
+            else:
+                yy = y + (16 if v == 'b' else 0)
+                joint = (yy - 5) % 6 == 5
+                c = RAMP['sand'][0] if i == 3 and x0 == 0 else _SZ[1] if (joint or i == 3) else _SZ[4] if i == 0 else _SZ[3]
+                if v in ('b', 'o') and y >= 13:
+                    c = _SZ[0] if (y == 15 or i == 3) else _SZ[1] if joint else _SZ[2]   # the plinth, damp at the foot
+            im.p(x, y, c)
+    return im
+
+
+def rw_stair(h, v):
+    im = Img(T, T)
+    # round 8: the steps read as a banded wall (riser and shadow one tone under the tread). Every step now ends in a dark
+    # riser and a line of deep shadow under its nosing, so that the flight shows as steps at the size of the game
+    RI, SH = RAMP['cream'][0], RAMP['wood'][2]            # riser, and the line of shadow under it
+    rows, tread = [], {}
+    if v in ('t', 'o'):
+        rows += [_SZ[5], _SZ[4], RI, SH]                  # the landing slab on the line of the coping, and its riser
+    for i, n in enumerate(_RSTEPS[v]):
+        body = n - 3 if n < 6 else 2
+        for j in range(1, 1 + body):
+            tread[len(rows) + j] = i + (0 if v != 'b' else 3)
+        rows += [_SZ[5]] + [_SZ[4]] * body + [RI] * (1 if n < 6 else 2) + [SH]
+    if v in ('b', 'o'):
+        rows[-1] = _SZ[1]                                 # the foot: the last riser stands in its own shadow
+    lc, rc = h in ('l', 's'), h in ('r', 's')
+    for y in range(T):
+        for x in range(T):
+            c = rows[y]
+            if y in tread and (x + tread[y] * 5 + (3 if h == 'm' else 0)) % 8 == 6:
+                c = _SZ[3]                                # joints between the slabs of a tread, staggered step by step
+            if lc and x in (4, 5):                        # the left pier's shadow on the steps (light from the top left)
+                c = {_SZ[5]: _SZ[3] if x == 4 else _SZ[4], _SZ[4]: _SZ[3], _SZ[3]: _SZ[2], RI: RAMP['sand'][0] if x == 4 else RI}.get(c, c)
+            im.p(x, y, c)
+    if lc:
+        _pier(im, 0, v)
+    if rc:
+        _pier(im, 12, v)
+    return im
+
+
+def rw_end(side, v, par):
+    im = _tile(rwall('top' if v == 't' else 'base'), par * 16, 0)
+    return _pier(im, 0 if side == 'l' else 12, v)
+
+
+SPEC2 = [('rws_%s%s' % (h_, v_), (lambda h_=h_, v_=v_: rw_stair(h_, v_))) for v_ in 'tbo' for h_ in 'lmrs']
+SPEC2 += [('rwe_%s%s%d' % (s_, v_, p_), (lambda s_=s_, v_=v_, p_=p_: rw_end(s_, v_, p_))) for s_ in 'lr' for v_ in 'tb' for p_ in (0, 1)]
+
+
 def at(D, name, x, y):
     """Deco number of paving `name` for the cell (x, y)."""
     return D['%s%d%d' % (name, x % 2, y % 2)] if name in FOUR else D[name]

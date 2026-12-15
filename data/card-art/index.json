@@ -3663,6 +3663,10 @@
 "id": "Resistance",
 "kind": "a"
 },
+"Reunion": {
+"id": "Reunion",
+"kind": "a"
+},
 "Resuscitation Potion": {
 "id": "Resuscitation_Potion",
 "kind": "a"
@@ -3737,6 +3741,10 @@
 },
 "Sabrina, the Psychic Witch": {
 "id": "Sabrina_the_Psychic_Witch",
+"kind": "a"
+},
+"Sacred Cattle": {
+"id": "Sacred_Cattle",
 "kind": "a"
 },
 "Sacred Hammer of the Volcano": {

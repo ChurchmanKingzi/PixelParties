@@ -550,6 +550,10 @@ function cmpDepartures(text, speaker, names) {
 <script src="map-geo.js"></script>
 <script src="map-panel.js"></script>
 <script src="map-states.js"></script>
+<script src="keep-cells.js"></script>
+<script src="loot-tables.js"></script>
+<script src="loot-spawn.js"></script>
+<script src="bungalow-items.js"></script>
 <script src="arena-board.js"></script>
 <script src="bg-index.js"></script>
 <script src="bg-anim.js"></script>
@@ -38913,7 +38917,7 @@ const FINDS = [
   ["core_pin", "campus", "campus_core", 40, 38, "trinket", "pin", "Dropped off a club fair table and trodden into the grass: an enamel pin. Whatever club it was for, it was having fun.", AFTER(3, "14:30")],
   ["core_fountain", "campus", "campus_core", 37, 22, "coins", 4, "In a crack between two paving stones on the Quad: four Smug Coins. Somebody aimed for the fountain and missed by most of a campus.", DAY(1)],
   ["core_clock", "campus", "campus_core", 24, 22, "card", ["Doom Clock", "common"], "Pinned under the bench at the foot of the clock tower: a card in a scuffed sleeve. Somebody's joke about being late. You're not late. Yet.", DAY(2)],
-  ["core_booster", "campus", "campus_core", 56, 44, "booster", null, "Behind the bench by the reeds, in a paper bag next to half a sandwich: a Booster Pack, still sealed. The sandwich you leave for the gulls.", DAY(2)],
+  ["core_booster", "campus", "campus_core", 57, 45, "booster", null, "Behind the bench by the reeds, in a paper bag next to half a sandwich: a Booster Pack, still sealed. The sandwich you leave for the gulls.", DAY(2)],
   ["east_greenhouse", "campus", "campus_east", 51, 35, "card", ["Paraseed", "common"], "Beside the greenhouse door, somebody has potted a card: upright in the soil, sleeved, watered. It hasn't grown. You rescue it.", DAY(2)],
   ["east_lounge", "campus", "campus_east", 9, 33, "coins", 6, "Under the window of the Student Lounge, six Smug Coins in the flower bed. Somebody tried to pay the vending machine through the glass.", DAY(2)],
   ["sw_pool", "campus", "campus_sw", 40, 12, "card", ["Slippery Pengu", "common"], "In the gutter by the pool fence, dried stiff: a card. Of all the cards to lose by a swimming pool.", DAY(1)],
@@ -38924,18 +38928,18 @@ const FINDS = [
   ["harbour_die", "town", "harbour", 52, 16, "trinket", "die", "On the cobbles near The Mulligan's door lies somebody's lucky die. Their luck has run out. Yours, maybe, is just starting.", DAY(2)],
   ["harbour_fish", "town", "harbour", 14, 22, "coins", 5, "Near the Fish Market: a crate lid with five Smug Coins stuck to it by fish scales. You scrape them off. You will smell this later.", DAY(2)],
   ["harbour_net", "town", "harbour", 29, 34, "card", ["Smuggler's Pier", "common"], "Snagged in a drying net by the harbor, glinting like a fish: a card in a sleeve. On the back, in pencil, an arrow and the word HERE.", DAY(2)],
-  ["harbour_stall", "town", "harbour", 31, 10, "booster", null, "Behind the night market stalls, among flattened boxes: a Booster Pack that slid off a table and under the tarp. Finders, keepers.", AFTER(6, "18:30")],
+  ["harbour_stall", "town", "harbour", 30, 12, "booster", null, "Behind the night market stalls, among flattened boxes: a Booster Pack that slid off a table and under the tarp. Finders, keepers.", AFTER(6, "18:30")],
   ["town_ribbon", "town", "town_north", 47, 15, "trinket", "ribbon", "Fluttering from a railing on Main Street, caught on the iron: something blue.", DAY(2)],
   ["town_cafe", "town", "town_north", 22, 13, "coins", 6, "On the windowsill outside Café Cantrip, under a saucer nobody took in: six Smug Coins. A tip that never made it inside.", DAY(2)],
   ["town_cardshop", "town", "town_north", 24, 32, "card", ["Cool Presents", "rare"], "In the gutter outside The Sleeve & Binder, a card lies face down in a perfect sleeve. You turn it over. Somebody is having a very bad day.", DAY(2)],
   ["town_pawn", "town", "town_north", 44, 32, "coins", 11, "In a crack of the step below the pawn shop's grille: eleven Smug Coins. Second Draw doesn't lend on coins. Somebody dropped them in protest.", DAY(2)],
   // Die wilde Seite der Insel
-  ["orchard_coin", "wild", "orchard", 16, 10, "coins", 7, "At the foot of a dead tree in the orchard, in a ring of mushrooms: seven Smug Coins in a rotten leather purse. The purse stays. The coins don't.", DAY(2)],
+  ["orchard_coin", "wild", "orchard", 17, 10, "coins", 7, "At the foot of a dead tree in the orchard, in a ring of mushrooms: seven Smug Coins in a rotten leather purse. The purse stays. The coins don't.", DAY(2)],
   ["orchard_apple", "wild", "orchard", 16, 7, "card", ["Golden Apple", "common"], "In the long grass between the orchard rows, a card has been left like an offering, with a real apple core beside it. Somebody here has a sense of humor.", DAY(2)],
   ["camp_chest", "wild", "orchard", 53, 44, "chest", { coins: 7, card: ["Treasure Hunter's Backpack", "common"] }, "By the campsite's fire log, half buried: a tin box painted with a skull, the kind every camp has. Somebody's treasure hunt. It has waited a long time for you.", DAY(2)],
   ["jungle_flower", "wild", "jungle", 18, 38, "trinket", "flower", "Pressed in the pages of a field guide somebody dropped on the jungle trail: a flower. The book is ruined. The flower isn't.", DAY(2, "07:00", "19:30")],
   ["jungle_bridge", "wild", "jungle", 41, 26, "card", ["Nimble Monkee", "common"], "Near the rope bridge, hanging from a bush by a bit of string, a card twists in the breeze. Either a monkey left it, or a joker did.", DAY(2, "07:00", "19:30")],
-  ["falls_coin", "wild", "falls", 29, 21, "coins", 15, "By the trail sign below the falls, on a flat rock where people stop to breathe: fifteen Smug Coins in a soggy envelope marked FOR THE CLIMB BACK.", DAY(2, "07:00", "19:30")],
+  ["falls_coin", "wild", "falls", 29, 20, "coins", 15, "By the trail sign below the falls, on a flat rock where people stop to breathe: fifteen Smug Coins in a soggy envelope marked FOR THE CLIMB BACK.", DAY(2, "07:00", "19:30")],
   ["springs_card", "wild", "falls", 44, 29, "card", ["Healing Melody", "common"], "Tucked under a warm rock near the vents: a card in a steamy sleeve. Somebody brought it to soak with them, and forgot it.", DAY(2)],
   ["light_compass", "wild", "lighthouse", 42, 25, "trinket", "compass", "At the foot of the lighthouse, in the yellow flowers: something round and brass.", DAY(2)],
   ["shore_coin", "wild", "north_shore", 29, 21, "coins", 9, "On the North Shore, wedged under a bleached log: nine Smug Coins and a bottle with no message in it. Somebody's picnic, a long time ago.", DAY(2)],
@@ -42941,7 +42945,7 @@ scene("or_hall", {
     // (51-orientation-tours.js, or_tour; stellt die Gruppen selbst am Brunnen auf und setzt or_tour_started).
     N("The first year spreads out around the fountain to wait: six minutes of sun, gulls, spray on the wind, and everybody comparing what they think they heard."),
     { run: (s) => { s.location = "quad"; s.minutes = Math.max(s.minutes, T_END + 1); } },
-    { mapTo: ["campus_core", 35, 31] },
+    { mapTo: ["campus_core", 34, 32] },
     { scene: "or_tour" },
     { end: true }
   ]
@@ -44081,7 +44085,7 @@ function put(lid, id, key, spot, when, scn, extra) {
 const OFF = [[0, 0], [1, 0], [-1, 0], [2, 1], [-2, 1], [0, 1], [1, 2], [-1, 2], [2, -1], [-2, -1], [3, 0], [-3, 0], [0, 2], [3, 2], [-3, 2], [1, -1], [-1, -1]];
 // 10:54–11:00: alle drei Gruppen am Brunnen (Übergabe von 50-orientation.js); Tavita mit „!“
 const PRE = (s) => !!s && s.day === 2 && s.minutes >= 654 && s.minutes < 660 && !F(s, "or_tour_started");
-put("quad", "tavita", "tavita_pre", ["campus_core", 35, 31], PRE, "or_tavita", { alert: (s) => PRE(s) });
+put("quad", "tavita", "tavita_pre", ["campus_core", 34, 32], PRE, "or_tavita", { alert: (s) => PRE(s) });
 COMMONS.forEach((id, i) => { if (id === "viktor") return; const o = OFF[i % OFF.length]; put("quad", id, id + "_pre", ["campus_core", 35 + o[0], 34 + o[1]], PRE, "or_m_" + id); });
 put("quad", "pilar", "pilar_pre", ["campus_core", 28, 31], PRE, "or_r_pilar");
 RARE.forEach((id, i) => { const o = OFF[i]; put("quad", id, id + "_pre", ["campus_core", 28 + o[0], 33 + o[1]], PRE, "or_r_" + id); });
@@ -44098,14 +44102,14 @@ ST.forEach((x, k) => {
   put(x.lid, "tavita", "tavita_" + x.k, [x.map, x.tav[0], x.tav[1]], (s) => G(s) === k, "or_tavita");
   COMMONS.forEach((id, i) => { const o = OFF[i % OFF.length]; put(x.lid, id, id + "_" + x.k, [x.map, sp[0] + o[0], sp[1] + 1 + o[1]], (s) => G(s) === k, "or_m_" + id); });
 });
-const RH_ROUTE = [["library", ["campus_core", 22, 16], 670, 688], ["council_room", ["campus_core", 18, 44], 688, 705],
+const RH_ROUTE = [["library", ["campus_core", 21, 16], 670, 688], ["council_room", ["campus_core", 15, 44], 688, 705],
   ["broadcast_studio", ["campus_east", 37, 18], 705, 720], ["design_lab", ["campus_east", 20, 14], 720, 735], ["theatre", ["campus_east", 26, 41], 735, 746],
   ["trial_dome", ["campus_west", 25, 46], 788, 798], ["duel_terraces", ["campus_west", 57, 44], 798, 806],
   ["pool", ["campus_sw", 41, 15], 806, 816], ["great_arena", ["campus_west", 38, 43], 816, 824], ["main_gate", ["gate", 39, 13], 824, 832],
   ["rare_lobby", ["gate", 21, 19], 832, 840]];
 const TW_ROUTE = [["chancellor_office", ["campus_core", 57, 35], 670, 688], ["great_arena", ["campus_west", 41, 43], 688, 712],
   ["duel_terraces", ["campus_west", 60, 44], 712, 728], ["trial_dome", ["campus_west", 26, 45], 728, 746],
-  ["library", ["campus_core", 30, 16], 788, 800], ["council_room", ["campus_core", 20, 44], 800, 812], ["student_lounge", ["campus_east", 11, 33], 812, 824],
+  ["library", ["campus_core", 30, 16], 788, 800], ["council_room", ["campus_core", 23, 42], 800, 812], ["student_lounge", ["campus_east", 8, 33], 812, 824],
   ["spectral_terrace", ["spectral", 28, 40], 824, 840]];
 const onRoute = (r) => (s) => MISSED(s) && s.minutes >= r[2] && s.minutes < r[3];
 RH_ROUTE.forEach((r, j) => { const [mp, cx, cy] = r[1];
@@ -44633,7 +44637,7 @@ scene("or_s_arena", { steps: [
     { text: "Say nothing.", steps: [T("ed", `Answering for everybody: "He NEVER takes me."`), T("viktor", `"That's the idea."`)] } ] },
 
   // die Tower-Gruppe kommt um die Rundung
-  CROWD("sebastian", TOWER, "campus_west", [8, 43]),
+  CROWD("sebastian", TOWER, "campus_west", [8, 46]),
   GOING((c) => CROWD_GO(c, ["sebastian"].concat(TOWER), [29, 42], [28, 44])),
   N("Round the curve of the arena comes a knot of white collars behind the silver star pin."),
   ARRIVED(),
@@ -79364,8 +79368,8 @@ const ISLE = [
   // die Küche
   ["commons_kitchen", "odalys", "isle_odalys", { room: "commons__0" }], ["commons_kitchen", "rafa", "isle_rafa", { room: "commons__0" }],
   // der Quad
-  ["quad", "pippa", "isle_pippa", { spot: ["campus_core", 36, 30] }], ["quad", "teobalt", "isle_teobalt", { spot: ["campus_core", 33, 22] }], ["quad", "noor", "isle_noor", { spot: ["campus_core", 35, 13] }],
-  ["quad", "junho", "isle_junho", { spot: ["campus_core", 32, 28] }], ["quad", "eloise", "isle_eloise", { spot: ["campus_core", 28, 25] }], ["quad", "cas", "isle_cas", { spot: ["campus_core", 38, 28] }],
+  ["quad", "pippa", "isle_pippa", { spot: ["campus_core", 36, 33] }], ["quad", "teobalt", "isle_teobalt", { spot: ["campus_core", 33, 22] }], ["quad", "noor", "isle_noor", { spot: ["campus_core", 35, 13] }],
+  ["quad", "junho", "isle_junho", { spot: ["campus_core", 31, 28] }], ["quad", "eloise", "isle_eloise", { spot: ["campus_core", 28, 25] }], ["quad", "cas", "isle_cas", { spot: ["campus_core", 39, 28] }],
   ["quad", "victoria", "isle_victoria", { spot: ["campus_core", 41, 33] }],
   // vor Rare Hall, am Tor
   ["main_gate", "eberhart", "isle_eberhart", { spot: ["gate", 20, 19] }], ["main_gate", "mikoto", "isle_mikoto", { spot: ["gate", 19, 17] }], ["main_gate", "marit", "isle_marit", { spot: ["gate", 24, 18] }],
@@ -79392,7 +79396,7 @@ const LATER = [
   ["sf1", "quad", "sammy", "sf_shadow", { spot: ["campus_core", 29, 32] }, 3, 3, 870, 990, (s) => !SFS(s) && !!s.flags["met_sammy"] && !!s.flags["met_fiona"]],
   ["sf2", ROW, "fiona", "sf_lesson", { spot: ["commons", 30, 25] }, 6, 8, 1170, 1260, (s) => SFS(s) === 1],
   ["sf2", ROW, "sammy", "sf_lesson", { spot: ["commons", 28, 25] }, 6, 8, 1170, 1260, (s) => SFS(s) === 1],
-  ["sf3", "quad", "fiona", "sf_defend_hook", { spot: ["campus_core", 39, 31] }, 12, 12, 420, 510, (s) => SFS(s) === 2],
+  ["sf3", "quad", "fiona", "sf_defend_hook", { spot: ["campus_core", 39, 32] }, 12, 12, 420, 510, (s) => SFS(s) === 2],
   ["sf3", "quad", "sammy", "sf_defend_hook", { spot: ["campus_core", 40, 32] }, 12, 12, 420, 510, (s) => SFS(s) === 2],
   ["sf4", ROW, "fiona", "sf_friends", { spot: ["commons", 30, 25] }, 16, 18, 1260, 1350, (s) => SFS(s) === 3],
   ["sf4", ROW, "sammy", "sf_friends", { spot: ["commons", 29, 26] }, 16, 18, 1260, 1350, (s) => SFS(s) === 3],
@@ -79589,7 +79593,7 @@ const PLAN = [
   ["pippa", "lobby", "rare_lobby", ["gate__0", 18, 14], D2, "18:00", "22:00"],
   ["georgie", "lounge", "student_lounge", ["campus_east__5", 8, 5], D2, "08:00", "11:00"],
   ["georgie", "spectral", "spectral_terrace", ["spectral", 22, 44], D2, "14:00", "18:00"],
-  ["mikoto", "quad", "quad", ["campus_core", 36, 26], D2, "18:00", "22:00"],
+  ["mikoto", "quad", "quad", ["campus_core", 39, 26], D2, "18:00", "22:00"],
   ["inya", "arcade", "arcade", ["harbour__2", 12, 8], D2, "14:00", "18:00"],
   ["inya", "row", "commons_beach", ["commons", 22, 24], D2, "19:00", "23:59"],
   ["gideon", "terraces", "duel_terraces", ["campus_west", 59, 45], D2, "11:00", "14:00"],
@@ -91469,12 +91473,12 @@ const DAY2 = (a, b) => AND(FROM(2), T(a, b));
 const SPOTS = [
   // ── Nathan ── (bis 18:00 in Bungalow 7, 00-world.js; 07:00–07:40 und ab 21:00 im Zimmer, 91-ambient.js)
   ["nathan", "eve", "commons_beach", ["commons", 49, 23], EVE],
-  ["nathan", "fair", "quad", ["campus_core", 32, 30], FAIR],
+  ["nathan", "fair", "quad", ["campus_core", 30, 31], FAIR],
   ["nathan", "bonf", "bonfire_pit", ["commons", 48, 33], BONF],
   ["nathan", "town", "main_street", ["town_north", 34, 23], TOWN],
   ["nathan", "market", "night_market", ["harbour", 33, 17], MARKET],
   ["nathan", "beach", "beach_cove", ["tide", 46, 31], BEACH],
-  ["nathan", "board", "quad", ["campus_core", 37, 31], DAY2(460, 500)],
+  ["nathan", "board", "quad", ["campus_core", 37, 32], DAY2(460, 500)],
   ["nathan", "terr", "duel_terraces", ["campus_west", 57, 48], DAY2(660, 840)],
   ["nathan", "row", "commons_beach", ["commons", 50, 24], DAY2(840, 1080)],
   ["nathan", "kitchen", "commons_kitchen", ["commons__0", 4, 6], DAY2(1080, 1170)],
@@ -95236,12 +95240,12 @@ EV("mikoto", "quad", ["campus_core", 33, 26], BRD, "brd");
 const CF = both(at("club_fair"), FAIR);
 EV("marit", "quad", ["campus_core", 31, 27], CF, "cf");                        // Theater-Club, auf dem Koffer
 EV("eloise", "quad", ["campus_core", 28, 27], CF, "cf");                       // malt das Banner des Theater-Clubs
-EV("teobalt", "quad", ["campus_core", 34, 27], CF, "cf");                      // mit Pilars Klemmbrett
+EV("teobalt", "quad", ["campus_core", 32, 27], CF, "cf");                      // mit Pilars Klemmbrett
 EV("mikoto", "quad", ["campus_core", 38, 27], CF, "cf");                       // zwischen Gartenclub und Swim Squad
-EV("noor", "quad", ["campus_core", 39, 29], CF, "cf");                         // Judge Circle
+EV("noor", "quad", ["campus_core", 40, 29], CF, "cf");                         // Judge Circle
 EV("sunny", "quad", ["campus_core", 42, 31], CF, "cf");                        // Swim Squad, auf dem Rettungsschwimmerstuhl
 EV("cas", "quad", ["campus_core", 46, 29], CF, "cf");                          // am Stand von The Top Deck
-EV("pippa", "quad", ["campus_core", 35, 31], CF, "cf");                        // Foto-Club
+EV("pippa", "quad", ["campus_core", 34, 32], CF, "cf");                        // Foto-Club
 EV("rafa", "quad", ["campus_core", 38, 33], CF, "cf");                         // Maisbrot vom Blech
 EV("junho", "quad", ["campus_core", 24, 30], CF, "cf");                        // Design Guild
 EV("victoria", "quad", ["campus_core", 33, 35], CF, "cf");                     // ihre Bank, so weit weg wie möglich
@@ -98658,7 +98662,7 @@ const BOARD2 = DAY(2), BOARD8 = DAY(8), FAIR = ALL(DAY(3), H(14.5, 17));
 const Q = "campus_core";
 // Das Atrium (spectral__0) ist für Rowan immer zu (91-ambient.js, LOCKS); alle Tower-Plätze stehen draußen: vor dem Eingang oder auf der Terrasse.
 // Georgie: abends auf der Terrasse (zählt laut Thandi nicht als „draußen“), morgens mit Jessica vor dem Eingang, mittags in der Bibliothek
-SPOT("georgie", "spectral_terrace", ["spectral", 20, 43], EP("evening1"), H(18, 19.5));   // Thandi: „in bed by eight“
+SPOT("georgie", "spectral_terrace", ["spectral", 19, 43], EP("evening1"), H(18, 19.5));   // Thandi: „in bed by eight“
 SPOT("georgie", "spectral_lobby", ["spectral", 35, 32], FROM(2), H(7, 8), (s) => !((s.day === 2 || s.day === 8) && s.minutes >= 450));
 SPOT("georgie", "quad", [Q, 44, 33], DAY(2, 8), H(7.5, 9));
 SPOT("georgie", "library", ["campus_core__0", 27, 12], FROM(2), H(11.5, 14), NOT(DAY(6)));
@@ -98667,7 +98671,7 @@ SPOT("georgie", "quad", [Q, 21, 28], FAIR);
 SPOT("georgie", "cafe", ["town_north__0", 2, 11], DAY(6), H(10.5, 13.5));
 SPOT("georgie", "beach_cove", ["tide", 45, 31], DAY(7), H(14, 17.5));
 // Jessica
-SPOT("jessica", "spectral_terrace", ["spectral", 21, 42], EP("evening1"), H(18, 21.5));
+SPOT("jessica", "spectral_terrace", ["spectral", 21, 40], EP("evening1"), H(18, 21.5));
 SPOT("jessica", "spectral_lobby", ["spectral", 34, 32], FROM(2), (s) => H(7, 8)(s) && !(s.day === 2 && s.minutes >= 450));   // Tag 2 ab 07:30 an der Tafel (50-orientation.js)
 SPOT("jessica", "quad", [Q, 43, 25], FAIR);
 SPOT("jessica", "bonfire_pit", ["commons", 43, 32], DAY(5), H(19, 22));
@@ -98680,7 +98684,7 @@ SPOT("anni", "library", ["campus_core__0", 11, 12], FROM(2), H(12, 14), NOT(DAY(
 SPOT("anni", "quad", [Q, 23, 33], FAIR);
 SPOT("anni", "night_market", ["harbour", 30, 17], DAY(6), H(19, 21.5));
 // Ashton
-SPOT("ashton", "spectral_terrace", ["spectral", 26, 42], EP("evening1"), H(18, 23));
+SPOT("ashton", "spectral_terrace", ["spectral", 26, 40], EP("evening1"), H(18, 23));
 SPOT("ashton", "quad", [Q, 27, 35], FAIR);
 SPOT("ashton", "bonfire_pit", ["commons", 48, 32], DAY(5), H(19, 22));
 SPOT("ashton", "main_street", ["town_north", 44, 16], DAY(6), H(13, 17));
@@ -98825,7 +98829,7 @@ SCHED("shirin", [
 ]);
 SCHED("imara", [
   ["fair", "quad", ["campus_core", 39, 27], FAIR],
-  ["bank", "main_street", ["town_north", 28, 20], AND(ON(5), H(10, 13))],
+  ["bank", "main_street", ["town_north", 28, 19], AND(ON(5), H(10, 13))],
 ]);
 SCHED("thandi", [
   ["fair", "quad", ["campus_core", 41, 24], FAIR],
@@ -98836,14 +98840,14 @@ SCHED("thandi", [
   ["desk", "spectral_lobby", ["spectral", 38, 33], AND(D2, OR(H(7, 9), H(18, 22)))],
 ]);
 SCHED("pilar", [
-  ["fair", "quad", ["campus_core", 36, 31], AND(DAY(3), H(13.5, 17.5))],
-  ["poster", "quad", ["campus_core", 36, 31], AND(DAY(2), H(15, 17))],
+  ["fair", "quad", ["campus_core", 36, 32], AND(DAY(3), H(13.5, 17.5))],
+  ["poster", "quad", ["campus_core", 36, 32], AND(DAY(2), H(15, 17))],
   ["fire", "bonfire_pit", ["commons", 48, 29], AND(DAY(5), H(19, 20.5))],
   ["market", "night_market", ["harbour", 31, 16], AND(DAY(6), H(18, 20))],
   ["minute", "quad", ["campus_core", 31, 34], AND(MONDAY2, H(7.5, 9))],
 ]);
 SCHED("octavia", [
-  ["fair", "quad", ["campus_core", 33, 31], AND(DAY(3), H(15.5, 16.75))],
+  ["fair", "quad", ["campus_core", 33, 32], AND(DAY(3), H(15.5, 16.75))],
   ["cafe", "cafe", ["town_north__0", 15, 10], AND(ON(5), H(10, 13))],
   ["quad", "quad", ["campus_core", 31, 23], AND(ON(1, 2, 4), H(15, 17.5))],
 ]);
@@ -101863,7 +101867,7 @@ const SCHED = [
   ["gani", "domes", "trial_dome", ["campus_west__1", 12, 9], ["day2", "classes", "club_fair", "week2"], WD, 7.5, 9],
   ["gani", "arena", "great_arena", ["campus_west__0", 26, 7], ["day2", "classes", "club_fair", "week2"], AND(WD, (s) => s.day !== 3), 15, 18],
   ["gani", "booth", "theatre", ["campus_east__4", 21, 15], ["day2", "club_fair", "week2"], WD, 18, 21],
-  ["gani", "fair", "quad", ["campus_core", 37, 27], ["club_fair"], DAY(3), 14.5, 17],
+  ["gani", "fair", "quad", ["campus_core", 38, 26], ["club_fair"], DAY(3), 14.5, 17],
   ["gani", "arcade", "arcade", ["harbour__2", 19, 7], ["town", "week2"], AND(WE, (s) => s.day !== 7), 13, 18],
   // Lucas: Practice Tables auf den Terraces; Mittagsschlange in der Mess; Club Fair (Judge Circle); Bonfire-Duelle; Samstags im Sleeve & Binder
   ["lucas", "terr", "duel_terraces", ["campus_west", 57, 43], ["post_placement"], null, 16.5, 18],
@@ -107988,10 +107992,10 @@ PUT("leo", "harbor", ["harbour", 8, 26], AND(MOFR, H("15:00", "18:30")));
 PUT("luz", "harbor", ["harbour", 10, 26], AND(MOFR, H("15:00", "18:30")));
 PUT("nell", "harbor", ["harbour", 16, 27], AND(NOT(MKT), H("08:00", "18:00")));
 PUT("nell", "night_market", ["harbour", 22, 23], AND(MKT, H("17:00", "22:00")));
-PUT("nell", "main_street", ["town_north", 50, 24], AND(NOT(MKT), H("18:00", "20:30")));
+PUT("nell", "main_street", ["town_north", 51, 24], AND(NOT(MKT), H("18:00", "20:30")));
 PUT("tomasz", "fish_market", ["harbour__0", 5, 4], AND(MOSA, H("06:00", "11:00")));
 PUT("tomasz", "w_smokehouse", ["fishers_row__4", 8, 4], AND(MOSA, H("12:00", "16:00")));                    // nachmittags in der Räucherei (Runde 7)
-PUT("hob", "harbor", ["harbour", 10, 13], AND(MOSA, H("08:00", "18:00")));                                   // vor Penhallow's Tackle & Hardware
+PUT("hob", "harbor", ["harbour", 10, 12], AND(MOSA, H("08:00", "18:00")));                                   // vor Penhallow's Tackle & Hardware
 PUT("hob", "harbor", ["harbour", 36, 44], AND(WDAYS(SUN), H("06:00", "11:00")));                             // sonntags auf dem Steg
 PUT("ada", "w_net_green", ["fishers_row", 29, 31], H("09:00", "16:00"));                                      // am Netzgrün in Fishermen's Row (Runde 7)
 PUT("bess", "w_net_green", ["fishers_row", 31, 31], H("09:00", "16:00"));
@@ -117996,7 +118000,7 @@ const MARKET_DAY = AND(WDAYS(WED, SAT), H("08:00", "14:00"));
 const STALL = AND(WDAYS(TUE, WED, THU, FRI, SAT), H("09:00", "17:00"));
 if (HOST) {
   HOST("merrick", MKT, ["market", 44, 32], MARKET_DAY);                     // rote Bude (red_stall)
-  HOST("farida", MKT, ["market", 48, 35], STALL);                           // türkise Bude (teal_stall)
+  HOST("farida", MKT, ["market", 46, 36], STALL);                           // türkise Bude (teal_stall)
 }
 const AT_STALL = (s) => present("merrick", s, "market");
 
@@ -120985,7 +120989,7 @@ const stampCanvas = (r) => { const [c, g] = canvasOf(16, 16); px(g, 2, 1, 12, 14
 // durch; jetzt am Fuß der Kirchentreppe.
 // Neuer Stempelort → hier eine Zelle eintragen (ohne Eintrag gibt es kein Häuschen und damit keinen Stempel).
 const BOOTH = {
-  spectral_lobby: ["spectral", 35, 30], great_arena: ["campus_west", 37, 40], quad: ["campus_core", 30, 29], theatre: ["campus_east", 33, 36],
+  spectral_lobby: ["spectral", 35, 30], great_arena: ["campus_west", 37, 40], quad: ["campus_core", 29, 29], theatre: ["campus_east", 33, 36],
   pool: ["campus_sw", 41, 11], commons_beach: ["commons", 51, 26], main_gate: ["gate", 37, 14], w_bandstand: ["south_walk", 28, 20],
   w_cliff_lookout: ["cliff_walk", 20, 8], w_headland_light: ["headland", 31, 18], w_breakwater_end: ["breakwater", 37, 27],
   main_street: ["town_north", 34, 26], harbor: ["harbour", 40, 33], w_toll_bridge: ["toll_bridge", 44, 19], w_well_court: ["old_lanes", 24, 35],
@@ -121625,7 +121629,7 @@ for (const t of POOL) {
 const SEATS = [
   ["mainst_bench", "town_north", 40, 21, "main_street", true], ["mainst_bench_low", "town_north", 47, 32, "main_street", true],
   ["mainst_table", "town_north", 53, 38, "main_street", true], ["harbor_bench", "harbour", 30, 14, "harbor", true],
-  ["harbor_bench_east", "harbour", 43, 24, "harbor", true], ["harbor_table", "harbour", 60, 19, "harbor", true],
+  ["harbor_bench_east", "harbour", 43, 24, "harbor", true], ["harbor_table", "harbour", 61, 16, "harbor", true],
   ["church_square", "church_hill", 36, 26, "w_church", true], ["terrace_top", "terraces", 53, 15, "w_terrace_view", true],
   ["town_beach", "terraces", 31, 42, "w_terrace_view", true], ["sea_wall", "old_lanes", 27, 13, "w_well_court", true],
   ["row_bench", "fishers_row", 42, 28, "w_net_green", true],
@@ -123492,7 +123496,7 @@ RL.station({ id: ID, name: "The Red Stall", place: "w_market", host: "merrick", 
 RL.npc("merrick", "w_market", ["market", 44, 32], "rl_trade");
 RL.npc("ines", "main_street", ["town_north", 19, 12], "rl_tr_ines", ON, { tag: "trade" });
 RL.npc("greta", "harbor", ["harbour", 61, 13], "rl_tr_greta", ON, { tag: "trade" });
-RL.npc("hob", "harbor", ["harbour", 10, 13], "rl_tr_hob", ON, { tag: "trade" });
+RL.npc("hob", "harbor", ["harbour", 10, 12], "rl_tr_hob", ON, { tag: "trade" });
 RL.npc("tamsin", "harbor", ["harbour", 34, 30], "rl_tr_tamsin", ON, { tag: "trade" });
 
 // ═══════════ Merrick ═══════════
@@ -125163,6 +125167,37 @@ scene("rl_finale", { steps: [
 })();
 </script>
 
+<script>/* 99y-ladder-terraces.js */
+// Zweite Ranglisten-Tafel auf dem Vorplatz der Duel Terraces (campus_west): dieselbe Tafel (Sprite ladder_board aus
+// 50-orientation.js) und dieselbe Stelle (Szene lad_board des Ladder-Moduls 50l-ladder.js, ab Tag 3) wie am Uhrturm des Quad.
+// Die Zellen wählt und prüft der Kartengenerator (tools/mapgen/c5_plan.py › ladder, world.json › c5.ladder: Karte, linke Zelle x, y):
+// frei, keine Figurenzelle, kein Weg abgeschnitten. Nichts vom Ladder-Modul wird nachgebaut; ohne Tafel-Sprite oder Zellen bleibt
+// diese Datei ohne Wirkung. Muss nach 50-orientation.js laden (die Tafel wird dort gezeichnet).
+if (typeof window !== "undefined") {
+  let LT_AT = null;                                        // [Karte, x, y] sobald die Tafel steht
+  window.ppWorldPatches = window.ppWorldPatches || [];
+  window.ppWorldPatches.push((D) => {
+    const at = D && D.c5 && D.c5.ladder, m = at && at.length === 3 && D.maps && D.maps[at[0]];
+    if (!m || D.__ladderBoard2 || !Array.isArray(m.objs)) return D;
+    const i = D.names.indexOf("ladder_board"); if (i < 0) return D;
+    D.__ladderBoard2 = true;
+    const x = at[1], y = at[2];
+    m.objs.push([i, (x + 1) * 16, y * 16 + 16]);
+    const str = typeof m.block === "string", B = str ? Uint8Array.from(atob(m.block), (ch) => ch.charCodeAt(0)) : Uint8Array.from(m.block);
+    B[y * m.w + x] = 1; B[y * m.w + x + 1] = 1;
+    if (str) { let t = ""; for (let k = 0; k < B.length; k++) t += String.fromCharCode(B[k]); m.block = btoa(t); } else m.block = B;
+    LT_AT = [at[0], x, y];
+    return D;
+  });
+  window.ppSpotProviders = window.ppSpotProviders || [];
+  window.ppSpotProviders.push(() => {
+    const st = (typeof S !== "undefined") ? S : null;
+    if (!LT_AT || !st || st.day < 3) return [];
+    return [{ id: "terraces:lad_board", label: "The ladder board", map: LT_AT[0], tx: LT_AT[1] + 1, ty: LT_AT[2] + 1, lid: "duel_terraces", action: { id: "lad_board", scene: "lad_board" } }];
+  });
+}
+</script>
+
 <script>/* 99z-ladder-event.js */
 // Teil des Ladder-Moduls (50l-ladder.js): die Herausforderung an Rowan in der freien Zeit. Steht als LETZTES Ereignis in der Liste, damit
 // jedes Ereignis der Geschichte, das zur selben Zeit fällig ist, vorgeht. Story-Autoren brauchen diese Datei nicht.
@@ -126176,6 +126211,21 @@ function zoneNews(){
   try { sfx('ping', .5); toast('up', n - was > 1 ? 'New areas open' : 'New area open', esc(names.charAt(0).toUpperCase() + names.slice(1))); } catch (e) {}
 }
 let zoneSaid = 0;
+// Türen mit einer Regel aus den Kartendaten (world.json: maps[raum].lock, gesetzt vom Karten-Generator export.py):
+//   lock: 'empty' → der Raum ist zu, solange niemand darin steht (CMAP.people: wer laut Zeitplan gerade im Raum ist). So ist das
+//   Schulhaus (church_hill__9) nur offen, wenn dort jemand ist; ein Satz (maps[raum].lockText) sagt es, wie bei den LOCKS aus
+//   91-ambient.js. Regelt eine Story-Datei den Raum selbst (STORY.ambient.LOCKS[raum]), gilt allein deren Regel.
+let doorShutAt = { to: null, t: 0 };
+function doorShut(to, from){
+  const m = CMAP && CMAP.D && CMAP.D.maps[to];
+  if (!m || m.lock !== 'empty') return false;
+  if (STORY.ambient && STORY.ambient.LOCKS && STORY.ambient.LOCKS[to]) return false;
+  if ((CMAP.people || []).some(p => p.map === to)) return false;
+  const now = Date.now();
+  if (doorShutAt.to !== to || now - doorShutAt.t > 2500) { try { CMAP.say(typeof PN === 'function' ? PN() : 'Rowan', m.lockText || "The door is locked. Nobody's in.", true); } catch (e) {} }
+  doorShutAt = { to, t: now };
+  return true;
+}
 function zoneBlocked(to, from){
   const r = zoneRule(); if (!r || !r.ok(from) || r.ok(to)) return false;   // nur das Verlassen des erlaubten Gebiets wird gesperrt
   if (Date.now() - zoneSaid > 2500) { zoneSaid = Date.now(); try { if (CMAP && CMAP.say) CMAP.say(PN(), r.say, true); } catch (e) {} }
@@ -126318,7 +126368,7 @@ async function initMap(){
       overlay: (...a) => { if (window.ppWeatherOverlay) window.ppWeatherOverlay(...a); },
       minutes: () => (S ? S.minutes : 0),   // Spielzeit für die Uhren der Karte (map-anim.js)
       phase: S ? mapPhase(S.minutes) : 2,   // gleich in der Tageszeit des Spielstands beginnen: sonst lüde die Karte erst die Nachmittagsblätter und dann die richtigen
-      canEnter: (to, from) => !zoneBlocked(to, from) && !(STORY.ambient && STORY.ambient.blocked && STORY.ambient.blocked(to, from)),
+      canEnter: (to, from) => !zoneBlocked(to, from) && !(STORY.ambient && STORY.ambient.blocked && STORY.ambient.blocked(to, from)) && !doorShut(to, from),
       onTalk: (npc) => { if (DATA.followers[npc.id]) { if (view === 'map') { sfx('ui_prompt_open', .4); talkFollower(npc.id); } return; } const all = Object.entries(W.locations).flatMap(([lid, l]) => (l.objects || []).map(o => Object.assign({}, o, { at: lid }))); const o = all.find(x => x.id === npc.id); if (o && view === 'map') { sfx('ui_prompt_open', .4); talkTo(o); } },
     });
     CMAP.pause(true);

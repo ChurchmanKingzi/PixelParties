@@ -571,7 +571,7 @@ const stampCanvas = (r) => { const [c, g] = canvasOf(16, 16); px(g, 2, 1, 12, 14
 // durch; jetzt am Fuß der Kirchentreppe.
 // Neuer Stempelort → hier eine Zelle eintragen (ohne Eintrag gibt es kein Häuschen und damit keinen Stempel).
 const BOOTH = {
-  spectral_lobby: ["spectral", 35, 30], great_arena: ["campus_west", 37, 40], quad: ["campus_core", 30, 29], theatre: ["campus_east", 33, 36],
+  spectral_lobby: ["spectral", 35, 30], great_arena: ["campus_west", 37, 40], quad: ["campus_core", 29, 29], theatre: ["campus_east", 33, 36],
   pool: ["campus_sw", 41, 11], commons_beach: ["commons", 51, 26], main_gate: ["gate", 37, 14], w_bandstand: ["south_walk", 28, 20],
   w_cliff_lookout: ["cliff_walk", 20, 8], w_headland_light: ["headland", 31, 18], w_breakwater_end: ["breakwater", 37, 27],
   main_street: ["town_north", 34, 26], harbor: ["harbour", 40, 33], w_toll_bridge: ["toll_bridge", 44, 19], w_well_court: ["old_lanes", 24, 35],

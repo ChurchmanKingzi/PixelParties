@@ -52,7 +52,7 @@ RL.station({ id: ID, name: "The Red Stall", place: "w_market", host: "merrick", 
 RL.npc("merrick", "w_market", ["market", 44, 32], "rl_trade");
 RL.npc("ines", "main_street", ["town_north", 19, 12], "rl_tr_ines", ON, { tag: "trade" });
 RL.npc("greta", "harbor", ["harbour", 61, 13], "rl_tr_greta", ON, { tag: "trade" });
-RL.npc("hob", "harbor", ["harbour", 10, 13], "rl_tr_hob", ON, { tag: "trade" });
+RL.npc("hob", "harbor", ["harbour", 10, 12], "rl_tr_hob", ON, { tag: "trade" });
 RL.npc("tamsin", "harbor", ["harbour", 34, 30], "rl_tr_tamsin", ON, { tag: "trade" });
 
 // ═══════════ Merrick ═══════════

@@ -101,7 +101,7 @@ SCHED("shirin", [
 ]);
 SCHED("imara", [
   ["fair", "quad", ["campus_core", 39, 27], FAIR],
-  ["bank", "main_street", ["town_north", 28, 20], AND(ON(5), H(10, 13))],
+  ["bank", "main_street", ["town_north", 28, 19], AND(ON(5), H(10, 13))],
 ]);
 SCHED("thandi", [
   ["fair", "quad", ["campus_core", 41, 24], FAIR],
@@ -112,14 +112,14 @@ SCHED("thandi", [
   ["desk", "spectral_lobby", ["spectral", 38, 33], AND(D2, OR(H(7, 9), H(18, 22)))],
 ]);
 SCHED("pilar", [
-  ["fair", "quad", ["campus_core", 36, 31], AND(DAY(3), H(13.5, 17.5))],
-  ["poster", "quad", ["campus_core", 36, 31], AND(DAY(2), H(15, 17))],
+  ["fair", "quad", ["campus_core", 36, 32], AND(DAY(3), H(13.5, 17.5))],
+  ["poster", "quad", ["campus_core", 36, 32], AND(DAY(2), H(15, 17))],
   ["fire", "bonfire_pit", ["commons", 48, 29], AND(DAY(5), H(19, 20.5))],
   ["market", "night_market", ["harbour", 31, 16], AND(DAY(6), H(18, 20))],
   ["minute", "quad", ["campus_core", 31, 34], AND(MONDAY2, H(7.5, 9))],
 ]);
 SCHED("octavia", [
-  ["fair", "quad", ["campus_core", 33, 31], AND(DAY(3), H(15.5, 16.75))],
+  ["fair", "quad", ["campus_core", 33, 32], AND(DAY(3), H(15.5, 16.75))],
   ["cafe", "cafe", ["town_north__0", 15, 10], AND(ON(5), H(10, 13))],
   ["quad", "quad", ["campus_core", 31, 23], AND(ON(1, 2, 4), H(15, 17.5))],
 ]);

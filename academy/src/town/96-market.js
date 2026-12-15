@@ -33,7 +33,7 @@ const MARKET_DAY = AND(WDAYS(WED, SAT), H("08:00", "14:00"));
 const STALL = AND(WDAYS(TUE, WED, THU, FRI, SAT), H("09:00", "17:00"));
 if (HOST) {
   HOST("merrick", MKT, ["market", 44, 32], MARKET_DAY);                     // rote Bude (red_stall)
-  HOST("farida", MKT, ["market", 48, 35], STALL);                           // türkise Bude (teal_stall)
+  HOST("farida", MKT, ["market", 46, 36], STALL);                           // türkise Bude (teal_stall)
 }
 const AT_STALL = (s) => present("merrick", s, "market");
 

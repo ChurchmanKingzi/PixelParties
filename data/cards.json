@@ -17753,7 +17753,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "You can only play this card while you control no Creatures. Choose up to 4 Creatures with different names from your discard pile whose combined levels do not exceed 1/2/3 and place them into the Support Zones of any Heroes you control, but negate their effects until the end of the turn.",
+    "effect": "You can only play this card while you control no Creatures. Choose up to 4 Creatures with different names from your discard or Deleted pile whose combined levels do not exceed 1/2/3 and place them into the Support Zones of any Heroes you control, but negate their effects until the end of the turn.",
     "archetype": "",
     "setID": "PP MSJP",
     "banned": "",

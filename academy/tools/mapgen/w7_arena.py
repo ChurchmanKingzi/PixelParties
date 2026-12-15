@@ -460,7 +460,10 @@ HAIR = (('dark', 2), ('wood', 1), ('wood', 2), ('thatch', 2), ('red', 0), ('whit
 def _crowd(im, cells, cmeta, stairs, cx, cy, rx, ry, rimshade):
     """A full house: one spectator to a seat (a few stay empty) - head and hair in the upper rows of the seat, the body below in
     the block's colour in the fan blocks, mixed elsewhere; scarves, signs and flags held up; stewards on the stairs; people
-    on the concourse."""
+    on the concourse. Of a flag only the stick stands in the picture, a knob in the flag's colour on top (drawn last, so
+    nobody covers it): its cloth flies at run time from every stick (c5_flags.fan_sticks, map-anim.js)."""
+    sticks = []
+    del PEOPLE[:]
     for key in sorted(cells):
         pts = cells[key]
         upper, row, k = key
@@ -489,17 +492,13 @@ def _crowd(im, cells, cmeta, stairs, cx, cy, rx, ry, rimshade):
                 continue
             im.p(x, y, c)
         xi = int(xm)
+        PEOPLE.append((xi, y0))
         if h1 < 0.05:                                     # a sign held up
             for q in range(3):
                 for p_ in range(4):
                     im.p(xi - 2 + p_, y0 - 3 + q, RAMP['white'][3] if (q, p_) != (1, 1) and (q, p_) != (1, 2) else RAMP[SHIRTS[1 + int(h3 * 5)]][2])
         elif fan and h1 < 0.11 or h1 < 0.065:             # a flag on a stick
-            fc = ramp if fan else 'teal'
-            for q in range(5):
-                im.p(xi + 1, y0 - 1 - q, RAMP['wood'][3])
-            for q in range(3):
-                for p_ in range(4):
-                    im.p(xi + 2 + p_, y0 - 5 + q, RAMP[fc][3] if (p_ + q) % 3 else RAMP['white'][3])
+            sticks.append((xi + 1, y0, ramp if fan else 'teal'))
         elif h1 < 0.17:                                   # arms up
             im.p(xi - 2, y0, RAMP['skin'][skin]); im.p(xi + 2, y0, RAMP['skin'][skin])
     for key in sorted(stairs):                            # stewards in orange vests, every third step
@@ -529,6 +528,71 @@ def _crowd(im, cells, cmeta, stairs, cx, cy, rx, ry, rimshade):
         im.p(x, y, RAMP['dark'][2]); im.p(x + 1, y, RAMP['dark'][1])
         if (x + y) % 2 == 0:
             im.p(x + 2, y, RAMP['dark'][1])               # a scrap of shadow
+    wood = RAMP['wood'][3]
+    # the sticks of the flags. Round 6: about thirty of them, well apart and on longer sticks - their cloths are 9 x 6 now
+    # and outlined (c5_flags.fan_strip); 120 little ones were a flicker over the whole bowl
+    far = lambda a, b, d: abs(a[0] - b[0]) >= d or abs(a[1] - b[1]) >= d * 0.6
+    chosen = []
+    for d in (64, 52, 44):
+        for s_ in sorted(sticks, key=lambda s_: hsh(s_[0], s_[1], 97)):
+            if len(chosen) < STICKS and s_ not in chosen and all(far(s_, c_, d) for c_ in chosen):
+                chosen.append(s_)
+    for x, y0, fc in sorted(chosen):
+        for q in range(1, 9):
+            im.p(x, y0 - q, wood)
+        im.p(x, y0 - 9, RAMP[fc][3])
+
+
+STICKS = 30
+PEOPLE = []                                               # the spectators of the full house: (x, y) of the middle of each head's top row, in the arena's own picture
+
+
+def people():
+    """-> PEOPLE, also when the arena's sprite came out of the atlas cache (then the bowl is laid once more, on scrap)."""
+    if not PEOPLE:
+        import big
+        from pal import Img
+        cx, cy, rx, ry = big.ARENA_GEO[:4]
+        bowl(Img(int(cx * 2), int(cy * 2) + 8), cx, cy, rx, ry, 'crowd')
+    return list(PEOPLE)
+
+
+def cloths(cx=None, cy=None, rx=None, ry=None):
+    """The cloths spread over the top rows of the stands (bowl() paints them: the striped banners of the fan blocks, the
+    block flags of the blue ranks), each as the list of its pixels in the arena's own picture.
+    -> [(pixels, upright?)]  upright: the ranks rise up the picture there (the wave lifts the cloth up and down)"""
+    if cx is None:
+        import big
+        cx, cy, rx, ry = big.ARENA_GEO[:4]
+    out = {}
+    for y in range(int(cy - ry), int(cy + ry) + 1):
+        for x in range(int(cx - rx), int(cx + rx) + 1):
+            dx, dy = (x - cx) / rx, (y - cy) / ry
+            d = dx * dx + dy * dy
+            if d > 0.80 or d < R_CONC * R_CONC:
+                continue
+            r = math.sqrt(d)
+            ang = math.atan2(dy, dx)
+            loc = math.hypot(rx * math.sin(ang), ry * math.cos(ang))
+            a16 = (ang + math.pi) / (2 * math.pi) * 16
+            sector = int(a16) % 16
+            da = min(a16 % 1.0, 1 - a16 % 1.0) * (2 * math.pi / 16) * r * loc
+            dm = abs(a16 % 1.0 - 0.5) * (2 * math.pi / 16) * r * loc
+            ramp = SECT[sector % 8]
+            row = int((r - R_CONC) / PITCH)
+            key = None
+            if row >= 6 and 4 < dm < 13 and ramp != 'blue' and da >= 3.6:
+                key = ('fan', sector, a16 % 1.0 < 0.5)
+            if row >= 7 and ramp == 'blue' and sector % 2 == 0 and dm < 7:
+                key = ('block', sector, 0)
+            if key:
+                out.setdefault(key, []).append((x, y))
+    res = []
+    for key in sorted(out):
+        pts = out[key]
+        mx, my = sum(p[0] for p in pts) / float(len(pts)) - cx, sum(p[1] for p in pts) / float(len(pts)) - cy
+        res.append((pts, abs(my) * rx >= abs(mx) * ry))
+    return res
 
 
 def register(reg):

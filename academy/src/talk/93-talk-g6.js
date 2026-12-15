@@ -67,7 +67,7 @@ const SCHED = [
   ["gani", "domes", "trial_dome", ["campus_west__1", 12, 9], ["day2", "classes", "club_fair", "week2"], WD, 7.5, 9],
   ["gani", "arena", "great_arena", ["campus_west__0", 26, 7], ["day2", "classes", "club_fair", "week2"], AND(WD, (s) => s.day !== 3), 15, 18],
   ["gani", "booth", "theatre", ["campus_east__4", 21, 15], ["day2", "club_fair", "week2"], WD, 18, 21],
-  ["gani", "fair", "quad", ["campus_core", 37, 27], ["club_fair"], DAY(3), 14.5, 17],
+  ["gani", "fair", "quad", ["campus_core", 38, 26], ["club_fair"], DAY(3), 14.5, 17],
   ["gani", "arcade", "arcade", ["harbour__2", 19, 7], ["town", "week2"], AND(WE, (s) => s.day !== 7), 13, 18],
   // Lucas: Practice Tables auf den Terraces; Mittagsschlange in der Mess; Club Fair (Judge Circle); Bonfire-Duelle; Samstags im Sleeve & Binder
   ["lucas", "terr", "duel_terraces", ["campus_west", 57, 43], ["post_placement"], null, 16.5, 18],

@@ -145,7 +145,7 @@ NEW = [
                 ('upper_cairn', 44, 13, 'cairn on the upper terrace'), ('south_lantern', 54, 45, 'stone lantern below the lower steps')]),
     dict(id='pine_stair', name='The Pine Stair', theme='pinewood', zone=2, bg='observatory_path', ridges=[15, 35],
          pl={'w_pine_chapel': ('The Wayside Chapel', 'A whitewashed chapel the size of a garden shed, halfway up the hill, its bell rope worn smooth.')},
-         items=[('chapel', 22, 27, 'w_pine_chapel'), ('milestone', 41, 30), ('picnic', 54, 10), ('bench', 50, 11), ('b_hut', 52, 44), ('woodpile', 57, 45), ('stump', 48, 46), ('stump', 16, 44), ('well', 28, 30)],
+         items=[('chapel', 22, 27, 'w_pine_chapel'), ('milestone', 41, 30), ('picnic', 54, 10), ('bench', 50, 11), ('b_hut', 45, 44), ('woodpile', 57, 45), ('stump', 38, 46), ('stump', 16, 44), ('well', 28, 30)],
          extras=[('trail', 54, 12), ('trail', 22, 29), ('trail', 52, 46), ('scatter', 'mushrooms', 14, 24, 8, 8), ('scatter', 'flowers_white', 24, 31, 6, 8), ('scatter', 'fern', 56, 26, 8, 12)],
          signs=[(36, 26, 'UP: UMBRA HEIGHTS · DOWN: THE GREAT ARENA · WEST: HIGH MEADOW · EAST: FOOTHILL TRAIL')],
          spots=[('chapel_door', 22, 29, 'door of the wayside chapel'), ('milestone', 41, 31, 'milestone at the halfway turn'), ('top_picnic', 54, 12, 'picnic table on the top terrace'),

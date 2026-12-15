@@ -4763,7 +4763,7 @@
 },
 "Reunion": {
 "name": "Wiedersehen",
-"effect": "Du kannst diese Karte nur spielen, solange du keine Kreaturen kontrollierst. Wähle bis zu 4 Kreaturen mit unterschiedlichen Namen aus deinem Ablagestapel, deren Level zusammen nicht mehr als 1/2/3 betragen, und platziere sie in die Unterstützungszonen beliebiger Helden, die du kontrollierst, aber negiere ihre Effekte bis zum Ende des Zuges."
+"effect": "Du kannst diese Karte nur spielen, solange du keine Kreaturen kontrollierst. Wähle bis zu 4 Kreaturen mit unterschiedlichen Namen aus deinem Ablagestapel oder dem Stapel gelöschter Karten, deren Level zusammen nicht mehr als 1/2/3 betragen, und platziere sie in die Unterstützungszonen beliebiger Helden, die du kontrollierst, aber negiere ihre Effekte bis zum Ende des Zuges."
 },
 "Reverse Prism": {
 "name": "Umgekehrtes Prisma",
