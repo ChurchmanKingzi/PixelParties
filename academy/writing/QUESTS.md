@@ -107,7 +107,7 @@ Innerhalb der Gruppe zuerst, was ein **Zeitfenster** hat: Nathan (Start nur vor 
 | Eberhart | The Regimen | Sieben-Tage-Serie, `extraAction`-Duelle | – |
 | Ed | The Last Red Cross | vier Orte finden | Kletterstelle, Codys Messer neu |
 | Freddie | Every Creature in the Sea | Hinweisbuch, Kreuzpeilung, Anweg-Raster | gebaut; Fischbuch per Story (`STORY.fishbook`), nicht über Angeln |
-| Georgie | Ember's Wing | Näh-Linienrätsel „Stichbahn“ | Tinkas Garnwand neu; kein Zimmer nötig |
+| Georgie | Ember's Wing | Näh-Linienrätsel „Stichbahn“ | gebaut; Tinkas Garnwand neu (`STORY.stitch`), kein Zimmer nötig |
 | Gideon | The File | Logikrätsel „Akte bauen“ | Folgen hängen an `marrow_e1–3`, `gideon_e2`, `leona_e2` (nur Bibel) |
 | Livvie | Two Columns | Postanweisungen unter fremden Namen, Spalten-Konto | Merricks Trödel (Rahmen) ist nur Beiwerk |
 | Maisie | Ordinary Light | Teile/Bewegung/Strom, Studiotisch-Stufen | die Rarity-O-Mat-Stufen folgen mit Gruppe 3 |
@@ -374,15 +374,7 @@ Der Rahmen ist gebaut: `academy/src/quests/70-quests.js` (geschlossenes Modul, `
 - **Form:** ein Trinkspruch auf Rowan vor allen („Skål“), dazu ein Blechbecher mit Gravur.
 
 ### Georgie (Hatchery) – Kind, Inhalte entsprechend
-- **Quest „Ember's Wing“:** Embers Flügel ist eingerissen. Georgie sagt niemandem etwas; sie kann nicht einmal um das Salz bitten.
-  - **Merken:** Bei ihrem nächsten Spiel sitzt Ember nicht an der Tischkante. Georgie sagt, Ember „ruht sich aus“. Jessica (Suite nebenan) hat nachts Weinen gehört; auf einem von Pippas Fotos hängt der Flügel schief. Rowan setzt das zusammen.
-  - **Kern:** Georgie lernt, um Hilfe zu bitten. Rowan darf ihr die Reparatur nicht einfach abnehmen; er muss ihr die Tür aufhalten (Wahl im Gespräch: „Would you like help?“ statt „Give it here“ oder Wegsehen), damit sie selbst ja sagen kann.
-  - **Ausflug:** Für den Weg in die Stadt trägt Rowan sie bei Thandi ins Austragebuch ein (Kanon: unter achtzehn, Ort, Begleitung, Uhrzeit).
-  - **Faden (kleiner Entscheidungsraum):** Bei Tinka in der Maison Topdeck hängt eine Wand mit Garnrollen. Embers Grün gibt es nicht genau; Rowan wählt aus mehreren sehr ähnlichen Grüntönen den passendsten (Ember, der grüne Plüschdrache, liegt daneben). Die Wahl ändert Georgies Reaktion, nicht den Erfolg.
-  - **Näh-Puzzle ⚙ „Stichbahn“:** Tinka zeigt es einmal, dann nähen Rowan und Georgie zusammen: Er führt die Nadel, sie hält Ember. Der Riss ist ein Raster aus Stichlöchern; ein einziger Faden muss durch jedes Loch genau einmal, ohne sich zu kreuzen, vom Anfangs- zum Endknoten (ein Linienrätsel). Spätere Abschnitte haben feste Nähte und einen Flicken. Erfolg ist messbar (Auftrennen, Neuanfänge); er ändert Zuneigung und Dialog, die Quest scheitert nie.
-  - **Ende:** Am Abend kommt ein Funktelegramm ihres Vaters an Catis Postschalter (Kanon: Telegramme über den Schiffsfunk). Georgie diktiert Cati die Antwort, Ember im Arm, und zählt die Wörter, weil jedes Geld kostet. Für ein Wort zahlt sie extra: „MY FRIEND FIXED HER STOP“. Zum ersten Mal sagt sie „friend“ über jemanden.
-  - Kein Duell (kein tragfähiger Grund; Georgie gewinnt, weil sie so gut ist, nicht weil sie muss).
-- **Neu / sichtbar machen (rückwirkend):** **[NEU]** Tinkas Garnwand in der Maison (bisher nur Kleiderständer). **Nur Text:** Ember selbst als Sprite (Plüschdrache, grün); das Nähset „to mend Ember's wing“ gibt es als Geschenk-Sprite. **Korrektur Ende:** Einen Live-Funkruf gibt es im Kanon nicht; die Nachrichten ihres Vaters kommen als Funktelegramme über Catis Postschalter (Bibel). Entschieden 10.12.2026: überall Telegramme, nie Telefon (Bibel, Figurenakte, Anime-Gewohnheit und Spieltext sind angeglichen).
+- **Gebaut (14.12.2026):** Quest „Ember's Wing“: `academy/src/quests/71-q-georgie.js` (Ablauf im Kopfblock) mit dem geschlossenen Modul `71-q-georgie-stitch.js` (`STORY.stitch`: Tinkas Garnwand in der Maison Topdeck, rückwirkend immer da, die grüne Reihe als Pixel-Oberfläche, Linienrätsel „Stichbahn“ auf Embers Flügel; Ember als Pixel-Sprite in beiden Oberflächen). Szenenkarten `scenes/a1/d08/q_georgie_start.md`, `d08/q_georgie_ask.md`, `d10/q_georgie_out.md`, `d11/q_georgie_wire.md`. Neu sichtbar: Garnwand (Klickstelle „Tinka's yarn wall“), Gegenstand „Georgie's Dragon Drawing“ (Sprite). Kein Duell. Annahmen: OPEN O-215 bis O-219.
 - **Skill „Hatchling“** (B): Immer wenn eine deiner Creatures während deines eigenen Zugs stirbt, ziehst du eine Karte. (Ihre Eier schlüpfen, wenn etwas zerbricht.)
 - **Form:** eine Drachenzeichnung „for my friend“. Andenken.
 

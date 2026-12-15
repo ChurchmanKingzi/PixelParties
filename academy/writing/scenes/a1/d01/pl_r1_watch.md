@@ -166,6 +166,7 @@ Panorama des Jahrgangs, kurze, pointierte Tischszenen.
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `plw1_pippa-victoria` → `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“)
 - `plw1_teobalt-cas` → `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“)
+- weiß `georgie_2` („Her dragon plush is called Ember and sits on the table edge at every …“) → `q_georgie_start` (Tag 8–75, „Ember's Wing I – „She's resting.““)
 - `pl_georgie_bench` → `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“), `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“), `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), Logik in 47-placement-afternoon.js
 - `plw1_georgie-magnus` → `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“)
 - `pla1_pippa-victoria` → `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“)

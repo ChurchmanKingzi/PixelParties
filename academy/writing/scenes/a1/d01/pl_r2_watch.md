@@ -160,5 +160,6 @@ Wie Pause 1.
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `plw2_cas-victoria` → `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“)
+- weiß `georgie_2` („Her dragon plush is called Ember and sits on the table edge at every …“) → `q_georgie_start` (Tag 8–75, „Ember's Wing I – „She's resting.““)
 - `pl_georgie_bench` → `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“), `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“), `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), Logik in 47-placement-afternoon.js
 <!-- GEN:END -->

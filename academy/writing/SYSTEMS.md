@@ -154,6 +154,12 @@ Keine eigenen Szenen (Daten/Helfer).
 
 Keine eigenen Szenen (Daten/Helfer).
 
+## `71-q-georgie-stitch.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Tinkas Garnwand und die Stichbahn (Quest „Ember's Wing“, 71-q-georgie.js; QUESTS.md › Georgie). Story-Dateien müssen diese Datei NICHT lesen; sie benutzen nur die Schnittstelle unten. Beide Oberflächen sind eigene kleine
+
+Szenen (1): `stitch_wall`
+
 ## `71-q-inya-hutch.js`
 
 ═════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Kiste, Stall, Kräuter, Wildkaninchen und Mamas Bettwäsche-Runde (Quest „Under the Bunk“, 71-q-inya.js; QUESTS.md › Inya, [NEU]). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Wildkaninchen grasen schon immer in der

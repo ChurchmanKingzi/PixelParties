@@ -83,6 +83,7 @@ Jessica ist die Dame aus altem Geld, die jeden Morgen beschließt, wer sie heute
 - **Ungelesene Flags (Anknüpfung):** `chal_jessica_no`, `deck_skipped_jessica`, `rel_ashton_jessica`, `rl_tm_jessica`; `jessica_game_promised` (offen seit Tag 1).
 - **Tag 3, `tod_turn` (Ausbau 9.12.2026):** Dare „Give the bottle a name“: Sie tauft die Flasche „Bertrand“ („came a very long way south … a terrible gossip, and he has never once been wrong“); spricht Rowan dabei nicht mit Namen an (Anrede offen, O-028).
 - Hält ihr Wort schriftlich: gravierte Karte (Schwalbe, violette Tinte, „J. M.“) für Donnerstag 16:00, Tee und eine Partie ohne Einsatz auf der Spectral Terrace (`jessica_tea`); wer nicht kommt, bekommt „I drank both cups.“ Über Ashton: „He plays beautifully until somebody is watching.“
+- **Quest „Ember's Wing“ (Georgie, 71-q-georgie.js):** Jessica hörte Georgie durch die dünne Wand der Suiten nachts weinen, klopfte nicht („One does not knock on a child's door at midnight. One leaves the corridor light on, and waits to be asked.“) und hielt es für das ausgebliebene Telegramm; sie schickte Rowan zu Pippa (`jessica_x_q_heard`).
 
 ## Beziehungen
 - **Georgie:** Suite nebenan; Haare, Feder, Hausaufgaben, „She always tells me where she'll be. In case.“ Jessica ist die Wand, hinter der Georgie steht, und will niemanden aus ihr ein Maskottchen machen lassen.
@@ -117,7 +118,7 @@ Jessica ist die Dame aus altem Geld, die jeden Morgen beschließt, wer sie heute
 - **Sicher** kennengelernt in: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Jessica Montclair **nie wieder vor**.
 - Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), Freetime jessica
 
-### Was Rowan über Jessica Montclair erfahren kann (66 Fakten)
+### Was Rowan über Jessica Montclair erfahren kann (67 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -158,6 +159,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `jessica_x_placement` [event] She went 2–1 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); Freetime jessica [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
 - `jessica_x_placement_r1` [event] She beat Ashton in her first placement game. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_ashton_seen]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_jessica_seen]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id] › wenn X2(s) === "jessica"]
 - `jessica_x_placement_r2` [event] She lost to Branden in her second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id] › wenn X2(s) !== "jessica"]
+- `jessica_x_q_heard` [event] Through the thin wall between their suites she heard Georgie crying at night. One does not knock on a child's door at midnight, so she left the corridor light on and waited to be asked. — **offen**
 - `jessica_x_week1_rise` [event] On the first printed sheet she moved up nine places and told nobody but Rowan. — *möglich*: Freetime jessica [wenn nicht jessica_calls_rowan && ((s.vars || {})["jessica_named"] || 0) > 0 &&…]
 - `jessica_x_ashton_rehearsed` [opinion] She thinks Ashton is not a bad man, only a rehearsed one. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]
 - `jessica_x_ashton_watched` [opinion] Of Ashton she says he plays beautifully until somebody is watching, and then plays to be watched. She received his 'beautifully' through Rowan, who paid a lost bet with it. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done › Option „"Ashton asked me to tell you he played b…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn isle_jessica_done › wenn ashton_owed_word && !KNOWS(s, "jessica_x_ashton_w…]; Freetime jessica [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Ashton as…]

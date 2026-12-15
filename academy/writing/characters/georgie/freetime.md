@@ -69,7 +69,7 @@ kind: freetime
 - [ ] Der Vorrat wiederholt in jeder Stufe dieselben acht Zeilen; Wochen 3/4 brauchen eigene.
 
 **Vorratszeilen:**
-- `{ when: AND(DOW(3), EVE), t: "\"It's Thursday.\" She is sitting very near the lobby phone, not looking at it. \"I'm only reading.\"" }`
+- `{ when: AND(DOW(3), EVE), t: "\"It's Thursday.\" She is sitting very near the Tower door, where the telegrams come up the hill, not looking at it. \"I'm only reading.\"" }`
 - `{ when: AND(BONDV("georgie", 2), NOON), t: "\"Ember gives the pudding a six. She says the skin was rude. I gave it an eight; I'm less strict.\"" }`
 - `{ when: FROM(15), t: "\"Tomi has a sheet with my name at the top and nobody's money next to it. I asked if that's bad. He said it's the opposite of bad, but for him it's bad.\"" }`
 - `{ when: FROM(21), t: "\"People say 'well done' in the corridor now. I say 'thank you' and walk faster. Jessica says that's correct for a lady. I didn't ask to be a lady.\"" }`
@@ -85,7 +85,7 @@ kind: freetime
 
 **Bibel-Tagesplan** (`cast.CAST.georgie.schedule`): weekday: Morning lecture_hall, Midday library, Afternoon trial_dome, Evening spectral_lobby, Night spectral_suite · weekend: Morning spectral_suite, Midday library, Afternoon card_shop, Evening spectral_lobby, Night spectral_suite
 
-**Plätze im Spiel** (`STORY.talkAt`, 10): `spectral_terrace` (g4_0), `spectral_lobby` (g4_1), `quad` (g4_2), `library` (g4_3), `spectral_terrace` (g4_4), `quad` (g4_5), `cafe` (g4_6), `beach_cove` (g4_7), `bonfire_pit` (sd2_ev), `main_gate` (sd3_fh)
+**Plätze im Spiel** (`STORY.talkAt`, 12): `spectral_terrace` (g4_0), `spectral_lobby` (g4_1), `quad` (g4_2), `library` (g4_3), `spectral_terrace` (g4_4), `quad` (g4_5), `cafe` (g4_6), `beach_cove` (g4_7), `spectral_lobby` (q_georgie_out), `campus_store` (q_georgie_wire), `bonfire_pit` (sd2_ev), `main_gate` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js georgie --day N`.
 
