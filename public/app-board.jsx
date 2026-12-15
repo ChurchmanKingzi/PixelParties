@@ -53585,6 +53585,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     socket.on('play_arms_trade', onArmsTrade);
 
+    // ── At the Source of the Light: riesige lila Lichtsäule aus der Feldmitte zur Oberkante (app-fx-116) ──
+    const onSourceLight = (d) => {
+      try { if (window.ppFx116Start) window.ppFx116Start({}); } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_source_light', onSourceLight);
+
     // ── Salt Grappler: Knochenhand greift von oben nach dem Ziel (app-fx-97) ──
     const onSaltGrapplerGrab = (d) => {
       try {
@@ -55556,6 +55562,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_search_leader', onSearchLeader);
       socket.off('play_anti_grav', onAntiGrav);
       socket.off('play_arms_trade', onArmsTrade);
+      socket.off('play_source_light', onSourceLight);
       socket.off('play_salt_grappler_grab', onSaltGrapplerGrab);
       socket.off('play_salt_shark_bite', onSaltSharkBite);
       socket.off('play_salt_worm_heal', onSaltWormHeal);
@@ -58485,6 +58492,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         ? <span className="log-status">{pName(p.name, p.color)} named {cName(entry.declared)} — {entry.opponent} found it and takes it to hand.</span>
         : <span className="log-info">{pName(p.name, p.color)} named {cName(entry.declared)} — {entry.opponent} has none.</span>; }
       if (t === 'pillar_of_light_cost') { const p = playerByName(entry.player); return <span className="log-info">{cName('Pillar of Light')} missed — it costs {pName(p.name, p.color)} an Action after all.</span>; }
+      if (t === 'source_of_light') { const p = playerByName(entry.player); return entry.added
+        ? <span className="log-status">{pName(p.name, p.color)} called {cName(entry.declared)} out of the light — <span className="log-amount">{entry.added}</span> from {entry.opponent}'s hand join theirs.</span>
+        : <span className="log-info">{pName(p.name, p.color)} called {cName(entry.declared)} — nothing came into the light.</span>; }
+      if (t === 'source_of_light_cost') { const p = playerByName(entry.player); return <span className="log-info">{cName('At the Source of the Light')} found nothing — it costs {pName(p.name, p.color)} an Action after all.</span>; }
+      if (t === 'source_of_light_lock') { const p = playerByName(entry.player); return <span className="log-info">{pName(p.name, p.color)} cannot interact with their opponent's hand for the rest of the turn.</span>; }
       if (t === 'mission_light_brigade') { const p = playerByName(entry.player); return <span className="log-status">{pName(p.name, p.color)} sounds the charge — <span className="log-amount">{entry.count}</span> additional Actions, and no others this turn.</span>; }
       if (t === 'breaking_strike') { const p = playerByName(entry.player); return <span className="log-damage">{cName('Breaking Strike')} — {pName(p.name, p.color)} shattered <span className="log-amount">{entry.discarded}</span> Artifact(s) for <span className="log-amount">{entry.damage}</span> damage ({entry.atk} × {entry.discarded}).</span>; }
       if (t === 'aurora_borealis') { const p = playerByName(entry.player); return <span className="log-info">{cName('Aurora Borealis')} lit the sky for {pName(p.name, p.color)} — {(entry.cards || []).map((c, i) => <span key={i}>{i > 0 ? ', ' : ''}{cName(c)}</span>)} to hand (Magic Arts {entry.level}).</span>; }
