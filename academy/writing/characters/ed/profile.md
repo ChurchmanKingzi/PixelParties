@@ -131,7 +131,7 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · CP · commons B5 · Deck „Monkee Rodeo (Monkees)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (36)
+### Auftritte in erzählten Szenen (37)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 8 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_opponents` (spine/optional, 8 Zeilen) — Zwischen Runde 1 und 2 stehen die fertigen Spielerinnen und Spieler vor und in den Domes. Rowan spricht mit Rox, Rana, Tomi, Hedda, Inya, Ed und anderen; Natha…
@@ -151,7 +151,7 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
 - Tag 31–140 13:00 · `q_ed_edge` (side/skippable, 38 Zeilen) — Hinter dem Schild DANGER · UNFENCED CLIFF EDGE sitzt ein alter Eisenring im Fels, darunter spaltet sich die Klippe zu einem Kamin bis zum Sims der Möwen. Ed ma…
 - Tag 31–140 16:00 · `q_ed_rift` (side/skippable, 19 Zeilen) — Hat Rowan das Duell an der Kante verloren, sitzt Ed am selben Abend auf seiner Koje, die Stiefel noch an, wie er gesagt hat. Er springt nicht auf, ruft Rowans …
 - Tag 63–94 15:00 · `q_viktor_sit` (side/skippable, 12 Zeilen) — Jeden zweiten Tag sitzt Rowan Viktor Modell, werktags um drei, am Wochenende um zehn, an Viktors oder Rowans Ort. Rowan wählt, worüber geredet wird (Tante Dee,…
-- Kurzauftritte (1–2 Zeilen): `ferry_docks`, `pl_r1_watch`, `supper_call`, `day2_morning`, `day2_walk`, `or_tour_commons_talks`, `bf_3`, `umb_rollcall`, `bf_4`, `bf_5`, `bf_dance`, `nm_far_end`, `umb_wrist`, `umb_lore_hint`, `umb_lore10_bell`, `cup_r2`, `umb_ghost_watch`, `umb_last_evening`
+- Kurzauftritte (1–2 Zeilen): `ferry_docks`, `pl_r1_watch`, `supper_call`, `day2_morning`, `day2_walk`, `or_tour_commons_talks`, `bf_3`, `umb_rollcall`, `bf_4`, `bf_5`, `bf_dance`, `nm_far_end`, `umb_wrist`, `umb_lore_hint`, `umb_lore10_bell`, `cup_r2`, `umb_ghost_watch`, `umb_last_evening`, `q_viktor_hand`
 
 ### Kennenlernen (`met_ed`)
 
@@ -211,7 +211,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `ed_x_placement_r2` [event] He won his second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) !== "sammy"]
 - `ed_x_q_carried` [event] He lost a bet with you and, as agreed, carried Viktor's easel and stove to every sitting: 'Best bet I ever lost!' — *möglich*: `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) [über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { c…]
 - `ed_x_q_knife` [event] His bone-handled pocketknife was Cody's, given to him at eight with 'Dare ya to keep it sharp.' He cut the old rope off the ring at the Gull Stacks with it and gave it to you: 'Dare ya.' — *möglich*: `q_ed_edge` (Tag 31–140, „The Last Red Cross III – Der Kamin“) [wenn nicht !!(s.flags || {})[k] › wenn nicht ROCK(s) !== "won"]; `q_ed_edge` (Tag 31–140, „The Last Red Cross III – Der Kamin“) [wenn !!(s.flags || {})[k]]
-- `ed_x_q_monkey` [event] He won a bet with you to be drawn first, and Viktor drew him as a monkey in a cowboy hat. Ed thinks it is the best likeness ever made. — *möglich*: `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) [über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { c…]
+- `ed_x_q_monkey` [event] He won a bet with you to be drawn first, and Viktor drew him as a monkey in a cowboy hat. Ed thinks it is the best likeness ever made. — *möglich*: `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) [über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { c…]; `q_viktor_hand` (Tag 70–96, „A Face from Life IV – Felix sieht hin“) [wenn !!(s.flags || {})[k]]
 - `ed_x_q_scared` [event] At the Gull Stacks he climbed down the chimney on your rope, properly frightened for the first time in five years, and did it anyway. 'It was AWFUL. I'd do it again.' — *möglich*: `q_ed_edge` (Tag 31–140, „The Last Red Cross III – Der Kamin“) [wenn nicht !!(s.flags || {})[k] › wenn nicht ROCK(s) !== "won"]; `q_ed_edge` (Tag 31–140, „The Last Red Cross III – Der Kamin“) [wenn !!(s.flags || {})[k]]
 - `ed_x_slept_through_tod` [event] He slept through Fiona's Truth or Dare night, asleep at nine, and is wounded that nobody woke him. — *möglich*: Freetime ed [wenn nicht !!s.flags[k]]
 - `ed_x_came_for_volcano` [opinion] He says he would have come to Caldera Key for the word alone, because caldera means volcano. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed › Option „"Your secret's safe. What is a ranch hand doing at …]

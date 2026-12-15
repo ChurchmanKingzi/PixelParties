@@ -1049,7 +1049,9 @@ function walkedInto(A, from, via){
   if (!S || busy || view !== 'map' || !CMAP || CMAP.A !== A) return;
   if (!A.inside && !(from && from.inside)) { areaPlace(A); if (via && via.edge) edgeTime(A, via.from); return; }   // Kartenrand: den Ort nachziehen, der Weg kostet eine Minute (Türen siehe unten)
   let p = null;
-  if (A.inside) p = (A.places || []).find(x => W.locations[x.id]) || null;
+  // Räume ohne eigenen Ort (die meisten: Design Lab, Student Lounge, Library …): der Ort draußen, dessen Tür hierher führt
+  // (Befund 15.12.2026: sonst blieb beim Hineingehen der letzte Ort im Freien stehen, und Ereignisse „im Lab“ liefen nie an)
+  if (A.inside) p = (A.places || []).find(x => W.locations[x.id]) || (() => { const o = A.out && CMAP.D && CMAP.D.maps[A.out[0]]; return o ? (o.places || []).find(x => W.locations[x.id] && CMAP.inner(x.id) === A.id) || null : null; })();
   else { let bd = 5 * 5; for (const x of A.places || []) { if (!W.locations[x.id]) continue; const d = (x.x - CMAP.P.x / 16) ** 2 + (x.y - CMAP.P.y / 16) ** 2; if (d < bd) { bd = d; p = x; } } }
   if (!p || p.id === S.location) return;
   const id = p.id, loc = W.locations[id];

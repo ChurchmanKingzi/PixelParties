@@ -30,7 +30,7 @@ Leise, ohne Vorwurf. „You sat. I didn't draw. That's mine.“
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~93 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_viktor_oval` — 71-q-viktor.js:652 · ~93 Wörter
+- `q_viktor_oval` — 71-q-viktor.js:667 · ~93 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_viktor_oval` → `q_viktor_oval` 17:00–20:00

@@ -33,15 +33,15 @@ Ruhig, im Freien, viel Wind. Viktor redet in Geländebegriffen und schaut, wenn 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (8, zusammen ~2546 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_viktor_sit` — 71-q-viktor.js:257 · ~1376 Wörter
-- `q_viktor_ed` — 71-q-viktor.js:438 · ~290 Wörter
-- `q_viktor_monkey` — 71-q-viktor.js:487 · ~59 Wörter
-- `q_viktor_eloise` — 71-q-viktor.js:503 · ~176 Wörter
-- `q_viktor_felix` — 71-q-viktor.js:519 · ~254 Wörter
-- `q_viktor_felix_ask` — 71-q-viktor.js:829 · ~62 Wörter
-- `q_viktor_leona` — 71-q-viktor.js:541 · ~227 Wörter
-- `q_viktor_father` — 71-q-viktor.js:562 · ~102 Wörter
+**Code-Szenen** (8, zusammen ~2575 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_viktor_sit` — 71-q-viktor.js:257 · ~1403 Wörter
+- `q_viktor_ed` — 71-q-viktor.js:442 · ~290 Wörter
+- `q_viktor_monkey` — 71-q-viktor.js:491 · ~59 Wörter
+- `q_viktor_eloise` — 71-q-viktor.js:507 · ~178 Wörter
+- `q_viktor_felix` — 71-q-viktor.js:523 · ~254 Wörter
+- `q_viktor_felix_ask` — 71-q-viktor.js:844 · ~62 Wörter
+- `q_viktor_leona` — 71-q-viktor.js:545 · ~227 Wörter
+- `q_viktor_father` — 71-q-viktor.js:566 · ~102 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_felix_day2` in Freetime felix
@@ -140,7 +140,7 @@ Ruhig, im Freien, viel Wind. Viktor redet in Geländebegriffen und schaut, wenn 
 - +q_viktor_father — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_father`)
 - Rowan erfährt viktor_x_q_father_nose („He drew his father once, afterwards, and got the nose wrong. He did not draw faces after …“) — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_father`)
 
-**Figuren (Anzahl Redezeilen):** viktor (45), ed (12), felix (7), leona (5), eloise (2)
+**Figuren (Anzahl Redezeilen):** viktor (46), ed (12), felix (7), leona (5), eloise (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_viktor_case` → Logik in 71-q-viktor.js

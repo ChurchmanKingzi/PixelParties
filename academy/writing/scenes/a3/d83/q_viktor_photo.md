@@ -31,8 +31,8 @@ Essig und altes Papier, Gretas kühle Genauigkeit; Viktor still und ein wenig er
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~318 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_viktor_photo` — 71-q-viktor.js:577 · ~219 Wörter
-- `q_viktor_photo_ask` — 71-q-viktor.js:758 · ~99 Wörter
+- `q_viktor_photo` — 71-q-viktor.js:581 · ~219 Wörter
+- `q_viktor_photo_ask` — 71-q-viktor.js:773 · ~99 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_viktor_post_placement` in Freetime viktor

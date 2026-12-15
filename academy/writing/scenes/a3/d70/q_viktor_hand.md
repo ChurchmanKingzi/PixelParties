@@ -19,6 +19,7 @@ Felix steht an der Kritikwand und sieht abwechselnd Rowan und die Zeichnung an. 
 ## Festgelegt
 - Abgabe am Tag nach Stufe 4 bzw. vier Tage nach dem Foto, 16:00 im Design Lab (am Tag 94 wegen der Review Clinics 17:30), nie an 89–91 oder 93. Felix und Viktor stehen vor den Pinbrettern der Kritikwand (links oben im Lab).
 - Ende A: Gegenstand „Viktor's Survey“, Zuneigung +3, `felix_x_q_verdict`; Ende B: „Holm Portrait“ (und die Studie, wenn Viktor schon Höhenlinien hatte), `felix_x_q_photograph`. Beide: Quest abgeschlossen, Skill und Andenken über den Rahmen. Das Blatt hängt danach an der Kritikwand (q_viktor_wall).
+- Hat Ed die Wette in genau der Sitzung gewonnen, in der das Blatt fertig wurde, zeichnet Viktor am Tag danach zuerst ihn („Ed's tomorrow.“); die Abgabe rückt dann einen Tag weiter, und Ed zeigt seinen Affen mit Hut an der Kritikwand, bevor Felix Rowans Blatt ansieht (Flag `q_viktor_ed_hand`; sonst zeigt Ed ihn in der nächsten Sitzung).
 - Verpasst Rowan die Abgabe, gibt Viktor allein ab; das Ergebnis erzählt er auf Nachfrage („Did Felix see the drawing?“) und reicht Studie bzw. Foto nach.
 
 ## Ton
@@ -30,9 +31,9 @@ Felix langsam und warm, nimmt sich Zeit; ein leiser Höhepunkt ohne Jubel. Vikto
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~378 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_viktor_hand` — 71-q-viktor.js:632 · ~305 Wörter
-- `q_viktor_alone_ask` — 71-q-viktor.js:775 · ~73 Wörter
+**Code-Szenen** (2, zusammen ~442 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_viktor_hand` — 71-q-viktor.js:636 · ~369 Wörter
+- `q_viktor_alone_ask` — 71-q-viktor.js:790 · ~73 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_viktor_hand` → `q_viktor_hand` 15:30–19:00
@@ -61,13 +62,15 @@ Felix langsam und warm, nimmt sich Zeit; ein leiser Höhepunkt ohne Jubel. Vikto
 - aufgerufen von `talkw_eve_viktor_tod` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- nichts
+- `q_viktor_ed_hand` ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
 - keine
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - lernt felix kennen (Felix Okoro) — wenn !f(s) (`q_viktor_hand`)
+- likeness_monkey  — wenn ED_LOST(s) && !(s.vars.likeness || {}).ed && UP("ed")(s) (`q_viktor_hand`)
+- Rowan erfährt ed_x_q_monkey („He won a bet with you to be drawn first, and Viktor drew him as a monkey in a cowboy hat.…“) — wenn !!(s.flags || {})[k] (`q_viktor_hand`)
 - likeness_seen  — wenn nicht PHOTO(s) === "taken" (`q_viktor_hand`)
 - likeness_end A — wenn nicht PHOTO(s) === "taken" (`q_viktor_hand`)
 - set q_viktor_end — wenn nicht PHOTO(s) === "taken" (`q_viktor_hand`)
@@ -86,7 +89,7 @@ Felix langsam und warm, nimmt sich Zeit; ein leiser Höhepunkt ohne Jubel. Vikto
 - +q_viktor_alone_told — wenn nicht V(s, "q_viktor_end") === "B" (`q_viktor_alone_ask`)
 - +q_viktor_alone_told — wenn V(s, "q_viktor_end") === "B" (`q_viktor_alone_ask`)
 
-**Figuren (Anzahl Redezeilen):** felix (7), viktor (5)
+**Figuren (Anzahl Redezeilen):** felix (7), viktor (6), ed (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)
