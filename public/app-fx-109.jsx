@@ -11,7 +11,7 @@
 //     150–700   Anlauf zum Ziel (Tempo wächst, Hopser im Schritt, Staubspur, Hufschläge)
 //     700       AUFPRALL (`AUFPRALL_MS`, dort fällt der Stun): Pixel-Blitz, Kreuz, Staubwolke; die Figur federt eine Zelle zurück
 //     850–1370  heim: Rücktrab (`ende: 'heim'`)   ·   850–1210 auflösen im Schachbrett-Dither mit Staubwölkchen (`ende: 'weg'`)
-//  PIXELGRÖSSE: Rasterzelle S = Hero-Pixel der Zielreihe (`ppFxHeldPixel`, gerundet, mind. 2); die Figur im Creature-Maßstab des Brettes (`meta.boardScale` × Hero-Pixel, auf 1/8 gerundet).
+//  PIXELGRÖSSE: Rasterzelle S = Hero-Pixel der Zielreihe (`ppFxHeldPixel` an einem Fensterpunkt der Reihe, nicht an der Figur der Zone; gerundet, mind. 2); die Figur im Creature-Maßstab des Brettes (`meta.boardScale` × Hero-Pixel, auf 1/8 gerundet).
 //  Positionen rasten auf S, kein Drehen, kein Alpha (Auflösen als Bayer-Dither), eine fensterfüllende Leinwand, nur beim Bildwechsel gezeichnet.
 //  Rückfall (Animationen aus, Retro, `__ppFx109Aus`, Zonen/Sheet fehlen): `ppFx109Start` gibt false zurück — der Server wartet dieselbe Zeit, der Stun fällt trotzdem.
 //  Klänge (jeder Bildzeitpunkt hat einen): Scharren `placement` (tief ×2), Anlauf `attack_ram` (tief), Hufschläge `placement`, Aufprall `heavy_impact` (tief), Rücktrab `placement`, Auflösen `status_remove`.
@@ -125,18 +125,23 @@
   function starte(o, eintrag) {
     const E = platzierung(eintrag);
     const ende = o.ende === 'weg' ? 'weg' : 'heim';
-    const ptZiel = root.ppFxHeldPixel ? root.ppFxHeldPixel(o.tgtEl).px : 3;
-    const phHeim = root.ppFxHeldPixel ? root.ppFxHeldPixel(o.srcEl).px : ptZiel;
-    const S = Math.max(2, rd(ptZiel));
+    // Hero-Pixel je REIHE, gemessen an einem Fensterpunkt (nie an der Figur der Zone selbst): eine Creature-Figur im Ziel (Maßstab ≈ 3/4) oder ein gerade
+    // hervorgehobener Held im Ziel darf die Zielgröße nicht verfälschen. Quelle und Ziel stehen oft in verschiedenen Reihen (Opfer-Stun: Rind eigene Reihe → Gegnerziel).
     const zm = mitte(o.srcEl), Z0 = mitte(o.tgtEl);
+    const reihe = (m) => (root.ppFxHeldPixel ? root.ppFxHeldPixel({ x: m.x, y: m.y }).px : 3);
+    const ptZiel = reihe(Z0);
+    const phHeim = reihe(zm);
+    const S = Math.max(2, rd(ptZiel));
     const live = echteFigur(o.srcEl);
     let P0, off;
-    if (live) {                                                // Rind steht noch: genau seine Lage und sein Maßstab
+    const Perw = phHeim * E.massstab;                           // erwartete Größe des Rindes in seiner Reihe (Creature-Maßstab)
+    const liveP = live ? live.rc.width / platzierung(live.eintrag).fw : 0;
+    if (live && liveP > 0 && Math.abs(liveP / Perw - 1) <= 0.12) {   // Rind steht noch: genau seine Lage und sein Maßstab
       const E0 = platzierung(live.eintrag);
-      P0 = live.rc.width / E0.fw;
+      P0 = liveP;
       off = { x: live.rc.left + E0.mitteX * P0 - zm.x, y: live.rc.top + E0.fussY * P0 - zm.y };
-    } else {                                                   // Geist: Creature-Maßstab der Reihe, Fußpunkt wie die Nachbarfiguren
-      P0 = phHeim * E.massstab;
+    } else {                                                   // Geist (oder die Figur wird gerade verformt/gemessen falsch, z. B. beim Opfern): Creature-Maßstab der Reihe
+      P0 = Perw;
       off = { x: 0, y: zm.h * fussAnteil(o.srcEl) };
     }
     const P1 = P0 * (ptZiel / Math.max(0.5, phHeim));
