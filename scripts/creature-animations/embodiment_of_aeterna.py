@@ -26,7 +26,9 @@ Ablauf (96 Frames à 70 ms = 6,7 s; Frame 0 = Ruhe: Maul wie gezeichnet, Seelen 
 * Frame 32–40: das Maul geht langsam weit auf.
 * Frame 38–64: Aeterna saugt die Seelen nacheinander ein: jede verlässt die Bahn, fliegt beschleunigt ins Maul, wird dabei in
   Flugrichtung gestreckt und schrumpft auf einen Punkt.
-* Frame 64–80: das Maul schließt sich langsam, Aeterna kaut (Maul zu – halb – zu); die Augen leuchten hell, das lila Licht flammt auf.
+* Frame 64–80: das Maul schließt sich, Aeterna kaut kräftig: drei tiefe Bisse, dazwischen reißt er das Maul weit auf (der Körper ruckt
+  dabei 1 px hoch), der Unterkiefer mahlt seitlich; die Augen leuchten hell, das lila Licht flammt auf und pulsiert dabei kräftig weiter.
+* Körper: Steintextur aus Quaderlagen mit Licht von links oben und Bayer-Dithering (siehe Abschnitt „Steintextur“).
 * Frame 80–95: das Maul geht wieder auf, Aeterna spuckt die Seelen nacheinander aus (er belebt Creatures wieder): sie schießen aus dem Maul,
   wachsen wieder auf ihre Größe und fliegen zurück auf ihre Bahn — genau dorthin, wo sie in Frame 0 stehen (nahtlose Schleife).
 """
@@ -87,12 +89,74 @@ MAUL_MY = 41.5
 MAUL_MITTE = (54.0, 41.5)
 
 
-def haut(y):
-    """Hautfarbe der Pyramide in Zeile y, links neben dem Maul (füllt frei werdende Maulstellen)."""
-    return farbe(spr, 37, y)
+# --- Steintextur: Quaderlagen, Licht von links oben, Bayer-Dithering ----------------------------------------------------
+# Der gezeichnete Körper ist ein glatter Verlauf (hell oben → dunkel unten). Daraus wird eine Tonleiter aus 12 Farben DES VERLAUFS
+# (nur Quellfarben) und jedes Körperpixel bekommt einen Tonwert: Verlauf (Zeile) + Licht von links (rechts dunkler) + Quaderlagen
+# (Lagen 5 px hoch, versetzte Stoßfugen alle 10 px, Fugen dunkler, Oberkante jedes Quaders heller, jeder Quader leicht eigen) —
+# gerastert mit 4×4-Bayer zwischen den Nachbartönen. Augen, Maul und Außenkante bleiben wie gezeichnet.
+_op = spr[..., 3] > 0
+_p = np.pad(_op, 1)
+AUSSENKANTE = _op & ~(_p[:-2, 1:-1] & _p[2:, 1:-1] & _p[1:-1, :-2] & _p[1:-1, 2:])
+AUGEN = np.zeros_like(_op)
+for _y in range(20, 33):
+    for _x in range(36, 72):
+        if farbe(spr, _x, _y) in ((28, 0, 0), (130, 0, 0)):
+            AUGEN[_y, _x] = True
+_zeilen = {}
+for _y in range(sh):
+    for _x in (54, 30, 78, 25, 83):
+        if _op[_y, _x] and not AUSSENKANTE[_y, _x] and not AUGEN[_y, _x] and not (36 <= _y <= 47 and 39 <= _x <= 68):
+            _zeilen[_y] = farbe(spr, _x, _y)
+            break
+_lum = lambda c: 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+_verlauf = sorted(set(_zeilen.values()), key=_lum, reverse=True)
+TOENE = [_verlauf[int(round(k * (len(_verlauf) - 1) / 11))] for k in range(12)]   # 0 = hellster
+_TL = [_lum(c) for c in TOENE]
 
 
-def maul(a, k):
+def _tonwert(c):
+    l = _lum(c)
+    for k in range(len(_TL) - 1):
+        if _TL[k] >= l >= _TL[k + 1]:
+            return k + (_TL[k] - l) / max(1e-6, _TL[k] - _TL[k + 1])
+    return 0.0 if l > _TL[0] else len(_TL) - 1.0
+
+
+def _textur():
+    t = spr.copy()
+    for y in range(sh):
+        basis = _tonwert(_zeilen.get(y, _zeilen[min(_zeilen, key=lambda z: abs(z - y))]))
+        for x in range(sw):
+            if not _op[y, x] or AUSSENKANTE[y, x]:
+                continue
+            lage = y // 5
+            versatz = 5 if lage % 2 else 0
+            v = basis + 1.1 * (x - 54) / 54                      # Licht von links: rechts dunkler
+            if y % 5 == 4:
+                v += 1.3                                          # Lagerfuge
+            elif (x + versatz) % 10 == 0:
+                v += 1.0                                          # Stoßfuge
+            elif y % 5 == 0:
+                v -= 0.5                                          # Oberkante des Quaders hell
+            quader = (lage * 31 + (x + versatz) // 10 * 17) % 7
+            v += (quader - 3) * 0.12                              # jeder Quader leicht eigen
+            b = (BAYER[y % 4, x % 4] - 0.5) * 0.95
+            k = int(math.floor(v + b + 0.5))
+            t[y, x] = (*TOENE[max(0, min(len(TOENE) - 1, k))], 255)
+    return t
+
+
+TEX = _textur()                                              # Steinhaut überall (auch unter Maul/Augen: füllt frei werdende Stellen)
+BASIS = TEX.copy()
+_orig = AUGEN | MAUL | AUSSENKANTE
+BASIS[_orig] = spr[_orig]
+
+
+def haut(x, y):
+    return tuple(int(v) for v in TEX[y, x, :3])
+
+
+def maul(a, k, mahlen=0):
     """k > 0: Kiefer schließen sich (obere Hälfte k px runter, untere k px hoch; frei werdende Stellen am Rand in Hautfarbe);
     k < 0: Maul weiter auf (Hälften |k| px auseinander, Spalt in der Mitte Schlund)."""
     if k == 0:
@@ -103,11 +167,12 @@ def maul(a, k):
     for y, x in zip(ys, xs):
         oben = y < MAUL_MY
         ny = y + k if oben else y - k
+        nx = x if oben else x + mahlen                         # Unterkiefer mahlt beim Kauen seitlich
         if (ny < MAUL_MY) == oben:                             # über die Mitte hinaus geschoben → verschwindet dahinter
-            ziel[(x, ny)] = src[y, x]
+            ziel[(nx, ny)] = src[y, x]
     if k > 0:
         for y, x in zip(ys, xs):
-            a[y, x] = (*haut(y), 255)
+            a[y, x] = (*haut(x, y), 255)
     else:
         lo, hi = int(MAUL_MY - 0.5) + k + 1, int(MAUL_MY + 0.5) - k - 1
         for y, x in zip(ys, xs):
@@ -118,13 +183,17 @@ def maul(a, k):
             a[y, x] = c
 
 
+KAUEN = [0, 2, 4, 5, 5, 2, -1, -2, 1, 4, 5, 5, 1, -2, 2, 5]
+MAHLEN = [0, 0, 1, 1, 1, 0, 0, 0, 0, -1, -1, -1, 0, 0, 0, 1]
+
+
 def maul_k(i):
     if 32 <= i < 41:
         return -int(round(2 * (i - 32) / 8))                  # langsam weit auf
     if 41 <= i < 64:
         return -2
-    if 64 <= i < 80:                                         # langsam zu, kauen
-        return [-1, 0, 1, 2, 3, 4, 5, 5, 4, 5, 5, 3, 5, 5, 5, 4][i - 64]
+    if 64 <= i < 80:                                         # zu und kräftig kauen: drei tiefe Bisse, dazwischen weit auf
+        return KAUEN[i - 64]
     if 80 <= i < 96:                                         # langsam wieder auf, ausspucken, zurück in Ruhe
         return [3, 1, -1, -2, -2, -2, -2, -2, -2, -2, -1, -1, -1, 0, 0, 0][i - 80]
     return 0
@@ -140,10 +209,10 @@ LICHT_DX, LICHT_DY = -34, -35                                # Lichtbild-Pixel (
 def glut(i):
     """Stärke des Leuchtens 0…1,3: schwaches Pulsieren beim Kreisen, Aufflammen beim Kauen, Blitz beim Ausspucken."""
     basis = 0.55 + 0.15 * math.sin(2 * math.pi * i / 24)
-    if 62 <= i < 80:
-        basis = 0.6 + 0.6 * min(1.0, (i - 62) / 6)
+    if 62 <= i < 80:                                         # Aufflammen beim Kauen — pulsiert kräftig weiter (Periode 5)
+        basis = 0.6 + 0.45 * min(1.0, (i - 62) / 4) + 0.35 * min(1.0, (i - 62) / 4) * math.sin(2 * math.pi * (i - 62) / 5)
     elif 80 <= i < 90:
-        basis = 1.2 - 0.6 * (i - 80) / 10
+        basis = 1.0 - 0.4 * (i - 80) / 10 + 0.25 * math.sin(2 * math.pi * (i - 80) / 5)
     return basis
 
 
@@ -263,22 +332,21 @@ def seele_setzen(f, img, x, y):
 
 
 def frame(i):
-    p = spr.copy()
-    maul(p, maul_k(i))
+    p = BASIS.copy()
+    maul(p, maul_k(i), MAHLEN[i - 64] if 64 <= i < 80 else 0)
     g = glut(i)
     for x, y in AUGEN_KERN:
         if g > 0.9:
             p[y, x] = (*AUGE_GLUT, 255)
         elif g > 0.55:
             p[y, x] = (*AUGE_HELL, 255)
-    if i == 0:
-        p = spr.copy()
     zust = [seele_zustand(j, i) for j in range(8)]
     f = L.leer(H, W)
     for j, z in enumerate(zust):                             # hinten: hinter der Pyramide
         if z and not z[4]:
             seele_setzen(f, seele_bild(j, i, z), z[0], z[1])
-    pyr = L.platz(p, H, W, PL, PT)
+    ruck = -1 if 64 <= i < 80 and KAUEN[i - 64] <= -1 else 0  # beim weiten Aufreißen zwischen den Bissen ruckt der Körper 1 px hoch
+    pyr = L.platz(p, H, W, PL, PT + ruck)
     m = pyr[..., 3] > 0
     f[m] = pyr[m]
     lic = licht_ebene(i)

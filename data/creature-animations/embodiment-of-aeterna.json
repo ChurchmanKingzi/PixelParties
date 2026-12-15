@@ -7,10 +7,10 @@
   "frameMs": 70,
   "loop": true,
   "layout": "horizontal",
-  "padTop": 6,
+  "padTop": 2,
   "padLeft": 6,
   "padRight": 1,
-  "padBottom": 8,
+  "padBottom": 7,
   "faceX": 80.0,
   "kern": {
     "x": 26,
