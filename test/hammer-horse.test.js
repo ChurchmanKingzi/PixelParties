@@ -139,3 +139,47 @@ test('Nur der Kontrolleur: die Horse des Gegners ersetzt MEINEN Abwurf nicht', a
   await t.e.actionDiscardHandCard(0, 'Heal', 1, { source: 'Test' });
   assert.deepEqual(ps0(t).discardPile, ['Heal']);
 });
+
+test('Bottled Flame (Abwurfkette, jeder Schritt = genau 1 Karte): Horse ersetzt jeden Abwurf, die Kette läuft weiter', async () => {
+  const { runDiscardChain } = require('../cards/effects/_bottled-shared');
+  const t = neu({ hand: ['Fireball', 'Heal', 'Slow'], deck: ['A1', 'A2', 'A3', 'A4', 'A5'] });
+  // Gegner (Spieler 1) ist der Tranksbesitzer; die Kette beginnt bei Spieler 0 (mit Horse).
+  const gegnerHand = ['Cure', 'Wheels', 'Teleport'];
+  t.gs.players[1].hand = [...gegnerHand];
+  for (const n of gegnerHand) t.e._trackCard(n, 1, 'hand', -1, -1);
+  const fragen = []; let schritt = 0;
+  t.e.promptGeneric = async (pi, d) => {
+    fragen.push([pi, d.type]);
+    if (d.type === 'confirm') return { confirmed: true, cancelled: false };
+    if (d.type === 'forceDiscardCancellable') {
+      schritt++;
+      if (schritt > 3) return { cancelled: true };            // 4. Schritt: „Take it!"
+      const h = t.gs.players[pi].hand;
+      return { cardName: h[0], handIndex: 0 };
+    }
+    return { cancelled: true };
+  };
+  const ende = await runDiscardChain(t.e, 1, 'Bottled Flame');
+  // Schritt 1: Spieler 0 (Horse) → ersetzt; Schritt 2: Spieler 1 → normal abgeworfen; Schritt 3: Spieler 0 → ersetzt; Schritt 4: Spieler 1 nimmt den Effekt.
+  assert.equal(ende, 1, 'Spieler 1 hat „Take it!" gewählt');
+  assert.deepEqual(ps0(t).discardPile, [], 'beide Abwürfe von Spieler 0 wurden ersetzt');
+  assert.equal(ps0(t).hand.length, 3, 'je −1 +1');
+  assert.equal(t.horse.counters._hammerHorse.n, 2, 'zwei Ersatz-Abwürfe');
+  assert.equal(t.gs.players[1].discardPile.length, 1, 'Spieler 1 hat keine Horse: normal abgeworfen');
+  assert.equal(ps0(t).mainDeck.length, 5, 'Deck: +2 Karten zurück, −2 gezogen');
+  assert.equal(fragen.filter(([, ty]) => ty === 'confirm').length, 2, 'zweimal Hammer-Horse-Angebot');
+});
+
+test('Bottled Flame: Ablehnen des Angebots → normaler Abwurf', async () => {
+  const { runDiscardChain } = require('../cards/effects/_bottled-shared');
+  const t = neu({ hand: ['Fireball', 'Heal'] });
+  t.gs.players[1].hand = ['Cure']; t.e._trackCard('Cure', 1, 'hand', -1, -1);
+  t.e.promptGeneric = async (pi, d) => {
+    if (d.type === 'confirm') return { confirmed: false, cancelled: true };
+    if (d.type === 'forceDiscardCancellable') return pi === 0 ? { cardName: 'Fireball', handIndex: 0 } : { cancelled: true };
+    return { cancelled: true };
+  };
+  await runDiscardChain(t.e, 1, 'Bottled Flame');
+  assert.deepEqual(ps0(t).discardPile, ['Fireball']);
+  assert.ok(!t.horse.counters._hammerHorse);
+});

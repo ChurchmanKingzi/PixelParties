@@ -108,6 +108,17 @@ async function runDiscardChain(engine, potionOwner, potionName) {
 
 
     if (handIndex >= 0 && handIndex < hand.length && hand[handIndex] === cardName && erlaubt.includes(handIndex)) {
+      // ★ Hammer Horse: jeder Schritt der Kette ist ein Abwurf von GENAU 1 Karte. Wer einen
+      // eigenen, wirksamen Hammer Horse hat, darf die Karte stattdessen ins Deck mischen und 1 ziehen
+      // (kein onDiscard, nichts in der Ablage); die Kette läuft danach normal beim anderen Spieler weiter.
+      const ersetzt = await engine._hammerHorseErsatz?.(currentPlayer, cardName, { source: potionName, handIdx: handIndex });
+      if (ersetzt) {
+        engine.log('bottled_discard', { player: ps.username, card: cardName, by: potionName, replaced: 'Hammer Horse' });
+        engine.sync();
+        await engine._delay(engine.isCpuPlayer?.(currentPlayer) ? 1000 : 300);
+        currentPlayer = gegenueber(currentPlayer);
+        continue;
+      }
       engine.takeFromPileSync(currentPlayer, 'hand', handIndex);   // v1394: Stapel-Schicht
       const _ablagePs = engine.handKartenBesitzerPs(ps, cardName);   // W63c: Ablage des permanenten Besitzers (gestohlene Handkarte)
       engine.legeInStapel(_ablagePs, 'discard', cardName);
