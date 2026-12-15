@@ -199,3 +199,15 @@ test('Celia/Shamanic Curse: der +1-Zuschlag liegt NACH der Castle-Senkung und he
   assert.equal(t.e.effectiveCardLevel(hm, 0, { heroIdx: 0 }), 2, '1 (Castle) + 1 (Zuschlag) = gedruckte Stufe 2');
   t.e._levelZuschlaege = [];
 });
+
+test('spellStufeImFlug: der Merkzettel (Stufe zum Zeitpunkt der Aktivierung, inkl. Ethan/Kristall) gewinnt; fremder Wirker oder alter Zug nicht', () => {
+  const t = neu();
+  const hm = karte('Healing Melody');
+  t.gs._gewirkteStufe = { cardName: 'Healing Melody', turn: t.gs.turn, pi: 0, level: 1 };
+  assert.equal(t.e.spellStufeImFlug(hm, { owner: 0 }, 1), 1, 'Merkzettel (z. B. Ethan −1)');
+  t.gs._gewirkteStufe.level = 3;
+  assert.equal(t.e.spellStufeImFlug(hm, { owner: 0 }, 1), 3, 'Merkzettel (z. B. Kristall +1)');
+  assert.equal(t.e.spellStufeImFlug(hm, { owner: 1 }, 0), 2, 'anderer Wirker: Merkzettel gilt nicht');
+  t.gs._gewirkteStufe.turn = t.gs.turn + 5;
+  assert.equal(t.e.spellStufeImFlug(hm, { owner: 0 }, 1), 2, 'alter Merkzettel wird ignoriert');
+});

@@ -243,13 +243,15 @@ const SZENEN = {
 
   // Glass Wall löst nur bei GEWÄHLTEN Zielen aus (kein Flächenzauber): Heal (Support Magic) auf Lv2 gesetzt — nur im Testprozess —, damit Castle (−1) die Schwelle „Stufe 1 oder niedriger" kreuzt.
   glassWall: (mod) => heilen(mod, (t) => { t.surprise('Glass Wall', 0); t.pb.abilityZones[0][0].push('Magic Arts'); t.e._trackCard('Magic Arts', 1, 'ability', 0, 0); }),
+  // Mana Absorbing Crystal in der Hand des Wirkers (+1): die Stufe im Flug ist die zum Zeitpunkt der Aktivierung → Castle/Ethan (−1) heben sich mit dem Kristall auf, Glass Wall (Magic Arts 1) darf nicht
+  glassWallKristall: (mod) => heilen(mod, (t) => { KRISTALL(t); t.surprise('Glass Wall', 0); t.pb.abilityZones[0][0].push('Magic Arts'); t.e._trackCard('Magic Arts', 1, 'ability', 0, 0); }),
   testFlight: (mod) => energyDrain(mod, (t) => { t.pb.hand.push('Test Flight'); t.e._trackCard('Test Flight', 1, 'hand', -1, -1); for (let k = 0; k < 2; k++) t.e._trackCard('Magic Arts', 1, 'ability', 0, 0); t.pb.abilityZones[0][0].push('Magic Arts', 'Magic Arts'); }),
   accidentalDodge: (mod) => energyDrain(mod, (t) => { t.pb.hand.push('Accidental Dodge'); t.pb.abilityZones[0][0].push('Luck', 'Fighting'); t.e._trackCard('Luck', 1, 'ability', 0, 0); t.e._trackCard('Fighting', 1, 'ability', 0, 0); }),
   escapeDevice: (mod) => energyDrain(mod, (t) => { t.pb.hand.push('Future Tech Escape Device'); t.pb.discardPile.push('Future Tech Escape Device'); }),
   antiMagicShield: (mod) => energyDrain(mod, (t) => { t.pb.hand.push('Anti Magic Shield'); t.pb.abilityZones[0][0].push('Magic Arts'); t.e._trackCard('Magic Arts', 1, 'ability', 0, 0); }),   // Magic Arts 1: reicht gegen Lv1, nicht gegen Lv2
 };
 module.exports.SZENEN = SZENEN;
-const MODS_JE = { skeletonWizardKristall: ['ohne', 'ethan'] };   // sonst alle vier: ohne | castle (Castle auf der Gegenseite) | ethan (Ethan auf der eigenen Seite) | beide
+const MODS_JE = { skeletonWizardKristall: ['ohne', 'ethan'], glassWallKristall: ['ohne', 'castle', 'ethan', 'beide'] };   // sonst alle vier: ohne | castle (Castle auf der Gegenseite) | ethan (Ethan auf der eigenen Seite) | beide
 
 if (require.main === module) (async () => {
   const out = {};

@@ -29812,7 +29812,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _gewirkteVorher = this.gs._gewirkteStufe;
     if (cardData.cardType === 'Spell') {
       try {
-        this.gs._gewirkteStufe = { cardName, turn: this.gs.turn, level: this.effectiveCardLevel(cardData, playerIdx, fromZone === 'hand' && pool === ps.hand ? { heroIdx, handIdx: poolIndex } : { heroIdx, pileSide: 'flug' }) };
+        this.gs._gewirkteStufe = { cardName, turn: this.gs.turn, pi: playerIdx, level: this.effectiveCardLevel(cardData, playerIdx, fromZone === 'hand' && pool === ps.hand ? { heroIdx, handIdx: poolIndex } : { heroIdx, pileSide: 'flug' }) };
       } catch { /* ohne Merkzettel: Fallback über effectiveCardLevel */ }
     }
     try {
@@ -60144,12 +60144,19 @@ this._deathWatch = (this._deathWatchStack || []).length
     return Math.max(0, rawLevel - total);
   }
 
-  /** Stufe der Quelle eines Spells IM FLUG (Reaktionsfenster: Glass Wall, Test Flight, Accidental Dodge, Anti Magic Shield, Future Tech Escape Device): wirksame Stufe des Wirkers (`pileSide: 'flug'`: kein Handzuschlag), für Nicht-Spells die gedruckte. */
+  /**
+   * Stufe der Quelle eines Spells IM FLUG (Reaktionsfenster: Glass Wall, Test Flight, Accidental Dodge, Anti Magic Shield, Future Tech Escape Device).
+   * Spielgestalter 16.12.2026: „Der Spell hat im Moment des Wirkens das AKTUELLE Level vom Zeitpunkt der Aktivierung" — also der Merkzettel des Servers
+   * (`gs._gewirkteStufe`, vor der Entnahme aus der Hand gemerkt: Castle −1, Ethan −1, Mana Absorbing Crystal +1, Handrabatte, Heldenpassive). Ohne passenden Merkzettel
+   * (Spell nicht aus der Hand gewirkt, Kopie) die wirksame Stufe des Wirkers (`pileSide: 'flug'`: kein Handzuschlag). Für Nicht-Spells die gedruckte Stufe.
+   */
   spellStufeImFlug(srcData, sourceCard, reaktorPi) {
     if (!srcData) return 0;
     if (!hasCardType(srcData, 'Spell')) return srcData.level || 0;   // stufe-ok: Nicht-Spell: gedruckte Stufe (Spells gehen über effectiveCardLevel)
     const o = sourceCard?.owner ?? sourceCard?.cardInstance?.owner;
     const wirker = Number.isInteger(o) ? o : (Number.isInteger(reaktorPi) ? this.opponentOf(reaktorPi) : 0);
+    const g = this.gs?._gewirkteStufe;
+    if (g && g.cardName === srcData.name && g.turn === this.gs.turn && typeof g.level === 'number' && (g.pi == null || g.pi === wirker)) return g.level;   // stufe-ok: Merkzettel = aktuelle Stufe zum Zeitpunkt der Aktivierung
     return this.effectiveCardLevel(srcData, wirker, { pileSide: 'flug' });
   }
 

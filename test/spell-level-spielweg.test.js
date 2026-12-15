@@ -23,9 +23,9 @@ const CASTLE = m => m === 'castle' || m === 'beide';
 const ETHAN = m => m === 'ethan' || m === 'beide';
 const fragen = (n, m) => E[n + '_' + m].fragen;
 
-test('Reaktionen (Glass Wall, Test Flight, Accidental Dodge, Future Tech Escape Device, Anti Magic Shield): Fenster nur mit Castle', () => {
+test('Reaktionen (Glass Wall, Test Flight, Accidental Dodge, Future Tech Escape Device, Anti Magic Shield): Fenster nur, wenn die Stufe zum Zeitpunkt der Aktivierung (Castle/Ethan −1) passt', () => {
   for (const m of MODS) {
-    const c = CASTLE(m);
+    const c = CASTLE(m) || ETHAN(m);
     // Glass Wall: Spell im Flug Lv1 (Heal Lv2 − Castle) → Hero mit Magic Arts 1 darf; ohne Castle bleibt Lv2 → nicht
     const gw = E['glassWall_' + m];
     assert.equal(gw.hpB[0], c ? 100 : 300, 'Glass Wall ' + m);
@@ -43,8 +43,12 @@ test('Reaktionen (Glass Wall, Test Flight, Accidental Dodge, Future Tech Escape 
     assert.deepEqual(ams.hpB, c ? [400, 400, 400] : [350, 350, 350], 'Anti Magic Shield ' + m);
     assert.equal(ams.fragen.length > 0, c);
   }
-  // Ethan senkt nur „in der Hand": im Flug bleibt die Stufe → keine Reaktion (Ist-Zustand, siehe Bericht)
   assert.equal(fragen('antiMagicShield', 'beide').length, 2, 'Ethan: zusätzlich Heldenwahl beim Anti Magic Shield in der Hand');
+  // Mana Absorbing Crystal (+1 in der Hand) zählt mit: Lv2 −1 +1 = 2 → Glass Wall (Magic Arts 1) darf nicht; Castle UND Ethan zusammen: Lv1 → darf
+  assert.equal(E.glassWallKristall_ohne.gespielt, false, 'Heal Lv3 ist mit Support Magic 2 nicht spielbar');
+  assert.equal(E.glassWallKristall_castle.hpB[0], 300);
+  assert.equal(E.glassWallKristall_ethan.hpB[0], 300);
+  assert.equal(E.glassWallKristall_beide.hpB[0], 100);
 });
 
 test('Aurora Borealis: dritter Spell nur, wenn die Stufe nach Modulation passt', () => {
@@ -105,7 +109,7 @@ test('Timeless King Zi: Stufe-4-Spells im Deck erst mit Castle', () => {
   }
 });
 
-test('Saya und Tarleinn lesen die gewirkte (gestempelte) Stufe', () => {
+test('Saya und Tarleinn lesen die gewirkte (gestempelte) Stufe — dieselbe, die die Reaktionen im Flug sehen', () => {
   assert.equal(E.saya_ohne.angebote.length, 1);
   for (const m of ['castle', 'ethan', 'beide']) assert.equal(E['saya_' + m].angebote.length, 2, 'Saya ' + m);
   assert.equal(E.tarleinn_ohne.beschreibung, 'Heal a target you control by 80.');

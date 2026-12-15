@@ -10213,7 +10213,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   // Karten, die ihr Level im Text nennen (Iceage), lesen es hier.
   try {
     gs._gewirkteStufe = {
-      cardName, turn: gs.turn,
+      cardName, turn: gs.turn, pi,
       level: room.engine.effectiveCardLevel(cardData, pi, { heroIdx, handIdx: fromCreation ? undefined : handIndex }),
     };
   } catch { delete gs._gewirkteStufe; }
