@@ -60,6 +60,7 @@
     }
     return a[ly * r[2] + lx];
   }
+  E.spriteAlpha = alphaAt;
   /** oberstes Objekt unter dem Punkt (Karten-Pixel); nach Pixeln, nicht nach Rechteck. Gibt den Index in M.objs zurück oder -1 */
   E.objAt = (px, py, skip) => {
     const list = E.drawList();

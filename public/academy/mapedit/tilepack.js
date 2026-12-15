@@ -65,6 +65,7 @@
         walk(c.then); walk(c.else); walk(c.win); walk(c.lose); for (const o of c.opts || []) walk(o.cmds); } };
       for (const e of m.events) { if (e.look && e.look.k === 'sprite' && e.look.name) add(e.look.name); for (const pg of e.pages || []) walk(pg.cmds); }
     }
+    if (byName && byName.nBase != null) for (const i of [...s]) if (i >= byName.nBase) s.delete(i);   // Laufzeit-Sprites (Editor) brauchen kein Tileset
     return s;
   }
 

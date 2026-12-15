@@ -187,14 +187,17 @@
         if (hitEv) { E.sel.objs = new Set(); E.sel.ev = hitEv.id; E.sel.mark = null; d.kind = 'event'; d.ev = hitEv; d.from = [hitEv.x, hitEv.y]; E.ui.refreshInspector(); return; }
         const mk = E.markAt && $('#tMarks').checked ? E.markAt(m) : null;
         if (mk) { E.sel.objs = new Set(); E.sel.ev = null; E.sel.mark = mk; d.kind = 'mark'; d.mark = mk; d.from = E.markPos(mk); E.ui.refreshInspector(); return; }
+        const gh = E.ghostAt && E.ghostAt(m.px, m.py);
+        if (gh) { E.sel.objs = new Set(); E.sel.ev = null; E.sel.mark = null; E.sel.ghost = gh.key; d.kind = 'none'; E.ui.refreshInspector(); E.invalidate(); return; }
         const i = E.objAt(m.px, m.py);
         if (i >= 0) {
+          E.sel.ghost = null;
           if (ev.shiftKey) { if (E.sel.objs.has(i)) E.sel.objs.delete(i); else E.sel.objs.add(i); }
           else if (!E.sel.objs.has(i)) E.sel.objs = new Set([i]);
           E.sel.ev = null; E.sel.mark = null; d.kind = 'objs'; d.orig = [...E.sel.objs].map(k => [k, M.objs[k][1], M.objs[k][2]]); d.moved = false;
           E.ui.refreshInspector(); return;
         }
-        d.kind = 'band'; if (!ev.shiftKey) { E.sel.objs = new Set(); E.sel.ev = null; E.sel.mark = null; E.ui.refreshInspector(); }
+        d.kind = 'band'; if (!ev.shiftKey) { E.sel.objs = new Set(); E.sel.ev = null; E.sel.mark = null; E.sel.ghost = null; E.ui.refreshInspector(); }
       },
       move(m, d, ev) {
         const M = E.M;
@@ -302,8 +305,33 @@
     if (!E.mouse.in) return; g.lineWidth = 1.5 / z; g.strokeStyle = col || '#fbc86a'; g.fillStyle = 'rgba(251,200,106,.15)';
     for (const [x, y] of cells) { if (!E.inMap(x, y)) continue; g.fillRect(x * T, y * T, T, T); g.strokeRect(x * T + .5 / z, y * T + .5 / z, T - 1 / z, T - 1 / z); }
   }
+  /** Dinge, die der Code des Spiels zur Laufzeit auf diese Karte setzt (Stempel-Häuschen, Tafeln, Möbel …), soweit sie noch nicht übernommen sind */
+  E.ghosts = () => {
+    const M = E.M, rt = E.rt && E.rt.objs && E.rt.objs[M.id]; if (!rt || M.rt) return [];
+    const hid = new Set((M.rtHide || []).map(h => h[0] + ',' + h[1] + ',' + h[2]));
+    return rt.add.filter(a => !hid.has(a[0] + ',' + a[1] + ',' + a[2]) && E.byName.has(a[0])).map(a => ({ key: a[0] + ',' + a[1] + ',' + a[2], g: a, idx: E.byName.get(a[0]) }));
+  };
+  E.ghostAt = (px, py) => {
+    for (const gh of E.ghosts()) { const b = E.objBox([gh.idx, gh.g[1], gh.g[2]]), s = E.sprite(gh.idx); if (s && px >= b.x && py >= b.y && px < b.x + b.w && py < b.y + b.h && E.spriteAlpha(s, Math.floor(px - b.x), Math.floor(py - b.y)) > 30) return gh; }
+    return null;
+  };
+  /** übernimmt ein Spiel-Objekt: es wird ein normales Objekt dieser Karte (verschiebbar, löschbar); das Spiel setzt das eigene dort nicht mehr */
+  E.adoptGhost = (gh) => {
+    const M = E.M; E.begin();
+    const o = gh.g[4] ? [gh.idx, gh.g[1], gh.g[2], { stamp: gh.g[4] }] : [gh.idx, gh.g[1], gh.g[2]];
+    M.objs.push(o); M.rtHide = M.rtHide || []; M.rtHide.push([gh.g[0], gh.g[1], gh.g[2], gh.g[3] || []]);
+    const f = E.footprint(o); if (f) for (let y = f.y0; y < f.y0 + f.h; y++) for (let x = f.x0; x < f.x0 + f.w; x++) E.setBlock(x, y, 1);
+    E.touch(); E.end(); E.sel = { objs: new Set([M.objs.length - 1]), ev: null, mark: null, ghost: null }; E.ui.refreshInspector(); E.invalidate(true);
+    E.toast('Übernommen: „' + gh.g[0] + '“ ist jetzt ein Objekt dieser Karte.');
+  };
   E.drawOverlay = function (g, z) {
     const M = E.M, t = TOOLS[E.tool];
+    for (const gh of E.ghosts()) {   // Spiel-Objekte: blass mit gestricheltem Rand
+      const s = E.sprite(gh.idx), b = E.objBox([gh.idx, gh.g[1], gh.g[2]]); if (!s) continue; const on = E.sel.ghost === gh.key;
+      g.globalAlpha = 0.6; g.drawImage(s.img, s.row[0], s.row[1], s.row[2], s.row[3], b.x, b.y, b.w, b.h); g.globalAlpha = 1;
+      g.lineWidth = (on ? 2 : 1) / z; g.strokeStyle = on ? '#ffffff' : '#8fc1e8'; g.setLineDash([4 / z, 3 / z]); g.strokeRect(b.x - .5, b.y - .5, b.w + 1, b.h + 1); g.setLineDash([]);
+      for (const c of gh.g[3] || []) { g.fillStyle = 'rgba(143,193,232,.25)'; g.fillRect(c[0] * T, c[1] * T, T, T); }
+    }
     // Auswahl
     g.lineWidth = 1.5 / z; g.strokeStyle = '#fbc86a'; g.setLineDash([4 / z, 3 / z]);
     for (const i of E.sel.objs) { const o = M.objs[i]; if (!o) continue; const b = E.objBox(o); g.strokeRect(b.x - .5, b.y - .5, b.w + 1, b.h + 1); }

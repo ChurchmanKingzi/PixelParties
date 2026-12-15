@@ -95,6 +95,17 @@ function checkMap(id, m) {
   for (const o of m.objs) if (!Array.isArray(o) || o.length !== 3 || !o.every(Number.isFinite) || o[0] < 0 || o[0] >= nNames || !Number.isInteger(o[0])) bad('objs: ungültiger Eintrag');
   if (typeof m.name !== 'string' || m.name.length > 120) bad('name ungültig');
   if (m.events != null) checkEvents(m.events, bad);
+  // Laufzeit-Objekte (Editor › Spezial): nach Namen, mit Fußzellen der Sperre; rtHide = was der Code setzt und hier wegfällt; rt = Datensatz ersetzt die Karte nach den Code-Patches
+  const NAME_RE = /^[A-Za-z0-9_~.\-]{1,80}$/;
+  if (m.xobjs != null) {
+    if (!Array.isArray(m.xobjs) || m.xobjs.length > 5000) bad('xobjs ungültig');
+    for (const o of m.xobjs) if (!Array.isArray(o) || typeof o[0] !== 'string' || !NAME_RE.test(o[0]) || !Number.isInteger(o[1]) || !Number.isInteger(o[2]) || (o[3] != null && (typeof o[3] !== 'object' || (o[3].stamp != null && !EVID_RE.test(String(o[3].stamp)))))) bad('xobjs: ungültiger Eintrag');
+  }
+  if (m.rtHide != null) {
+    if (!Array.isArray(m.rtHide) || m.rtHide.length > 5000) bad('rtHide ungültig');
+    for (const o of m.rtHide) if (!Array.isArray(o) || typeof o[0] !== 'string' || !NAME_RE.test(o[0]) || !Number.isInteger(o[1]) || !Number.isInteger(o[2]) || !Array.isArray(o[3] || []) || (o[3] || []).some(c => !Array.isArray(c) || !Number.isInteger(c[0]) || !Number.isInteger(c[1]))) bad('rtHide: ungültiger Eintrag');
+  }
+  if (m.rt != null && m.rt !== 1) bad('rt ungültig');
   if (m.inside != null && typeof m.inside !== 'boolean') bad('inside ungültig');
   if (m.out != null && !(Array.isArray(m.out) && m.out.length === 3 && typeof m.out[0] === 'string' && Number.isInteger(m.out[1]) && Number.isInteger(m.out[2]))) bad('out ungültig');
   if (m.spawn != null && !(Array.isArray(m.spawn) && m.spawn.length === 2 && m.spawn.every(Number.isInteger))) bad('spawn ungültig');
@@ -216,4 +227,4 @@ module.exports = function registerMapedit(app, express) {
     }).then(n => res.json({ ok: true, refs: n }), e => res.status(500).json({ error: String(e.message || e) }));
   });
 };
-module.exports._test = { checkMap, checkTileset, SHEET_RE };
+module.exports._test = { checkMap, checkTileset, checkEvents, SHEET_RE };

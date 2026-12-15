@@ -450,6 +450,47 @@
     }
   };
 
+  // ───────── Laufzeit-Änderungen aus dem Editor (nach allen Code-Patches der Weltdaten, vor ppMapEvents.install) ─────────
+  // Der Code des Spiels baut zur Laufzeit an den Karten (Fähre, Bungalow-Räume, Domes, Stempel-Häuschen, Tafeln, Möbel). Der Editor zeigt und ändert das:
+  //   rec.rt = 1       der Datensatz ersetzt die Karte NACH den Patches (z. B. die gebackene Fähre mit allen Teilen)
+  //   rec.xobjs        [[Sprite-Name, x, y, { stamp: Ort }?]] Objekte nach Namen – auch Laufzeit-Sprites, die erst der Code erzeugt (assets/map/lib/runtime.json/.png)
+  //   rec.rtHide       [[Sprite-Name, x, y, [[zx, zy]…]]] Objekte, die der Code gesetzt hat und die hier wegfallen (samt ihren gesperrten Zellen)
+  // Stempel-Häuschen (Name stampbooth_*, { stamp }): die Stelle zum Stempeln (STORY.travel.booths) folgt dem Häuschen.
+  EV.rtApply = async (world, bundle) => {
+    const maps = (bundle && bundle.maps) || {}; if (!world || !world.maps) return;
+    for (const [id, rec] of Object.entries(maps)) if (rec && rec.rt && rec.w && rec.h) world.maps[id] = rec;
+    const missing = new Set();
+    for (const rec of Object.values(maps)) for (const o of (rec && rec.xobjs) || []) if (world.names.indexOf(o[0]) < 0) missing.add(o[0]);
+    if (missing.size) {
+      try {
+        const img = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src; });
+        const [reg, day, night] = await Promise.all([fetch('assets/map/lib/runtime.json').then(r => r.json()), img('assets/map/lib/runtime.png'), img('assets/map/lib/runtime_night.png').catch(() => null)]);
+        const cut = (im, sp) => { const c = document.createElement('canvas'); c.width = sp.w; c.height = sp.h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, sp.x, sp.y, sp.w, sp.h, 0, 0, sp.w, sp.h); c.setAttribute('data-pp-px', 'aus'); return c; };
+        for (const name of missing) {
+          const sp = reg.sprites[name]; if (!sp) { console.warn('[Laufzeit] unbekanntes Sprite', name); continue; }
+          const r = sp.row, row = (c) => { const m = [0, 0, sp.w, sp.h, r[0], r[1], r[2], r[3], r[4], r[5], r[6], c]; m[12] = r[7] | 0; if (r[8] != null) m[13] = r[8]; return m; };
+          world.names.push(name); const i = world.names.length - 1; world.ometa[i] = row(cut(day, sp));
+          if (night && sp.night && world.ometaP && world.ometaP[4]) world.ometaP[4][i] = row(cut(night, sp));
+        }
+      } catch (e) { console.warn('[Laufzeit] Sprites', e); }
+    }
+    const bytes = (v) => typeof v === 'string' ? Uint8Array.from(atob(v), c => c.charCodeAt(0)) : Uint8Array.from(v);
+    for (const [id, rec] of Object.entries(maps)) {
+      const m = world.maps[id]; if (!m || !Array.isArray(m.objs)) continue;
+      for (const o of (rec && rec.xobjs) || []) {
+        const i = world.names.indexOf(o[0]); if (i < 0) continue;
+        if (!m.objs.some(q => q[0] === i && q[1] === o[1] && q[2] === o[2])) m.objs.push([i, o[1], o[2]]);
+        if (o[3] && o[3].stamp && STORY.travel && STORY.travel.booths) STORY.travel.booths[o[3].stamp] = [id, Math.floor(o[1] / T), Math.floor((o[2] - 1) / T)];
+      }
+      const hide = (rec && rec.rtHide) || [];
+      if (hide.length) {
+        const str = typeof m.block === 'string', B = bytes(m.block);
+        for (const h of hide) { const i = world.names.indexOf(h[0]); m.objs = m.objs.filter(q => !(q[0] === i && q[1] === h[1] && q[2] === h[2])); for (const c of h[3] || []) B[c[1] * m.w + c[0]] = 0; }
+        if (str) { let t = ''; for (let k = 0; k < B.length; k++) t += String.fromCharCode(B[k]); m.block = btoa(t); } else m.block = B;
+      }
+    }
+  };
+
   // ───────── Spielzugriffe der Befehle (Kamera, Figuren, Menüs …) ─────────
   const camTile = { v: null };
   const cellOfPlayer = () => { const w = CMAP.where(); return [Math.floor(w.x / T), Math.floor((w.y - 1) / T)]; };

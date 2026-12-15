@@ -127,7 +127,7 @@ test('mapedit-api: im Produktivbetrieb ohne PP_MAPEDIT=1 wird nichts geschrieben
 // ───────── Karten-Ereignisse im Spiel ─────────
 const plain = x => JSON.parse(JSON.stringify(x));   // Werte aus dem vm-Kontext haben eigene Array-Klassen
 function loadEvents() {
-  const ctx = { window: {}, STORY: { scenes: {} }, console };
+  const ctx = { window: {}, STORY: { scenes: {} }, console, CMAP: null };
   ctx.window.STORY = ctx.STORY; vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'academy', 'src', 'core', 'map-events.js'), 'utf8'), ctx);
   return { EV: ctx.window.ppMapEvents, STORY: ctx.STORY };
@@ -220,7 +220,8 @@ test('Befehlskatalog: Editor, Server und Spiel kennen dieselben Befehle, jeder w
     call: { id: 'x' }, flag: { name: 'f' }, var: { name: 'v', op: 'add', val: 1 }, wait: { ms: 300 }, end: {}, scene: { id: 'x' }, time: { mode: 'add', min: 30 }, aff: { who: 'lena', act: 'add', n: 2 }, coins: { act: 'add', n: 5 },
     item: { name: 'Bag of Flour', act: 'add', n: 1 }, card: { name: 'X', act: 'add', n: 1 }, clothes: { act: 'giveWear', id: 'beanie' }, duel: { opp: 'ansel', win: [], lose: [] }, teleport: { map: 'm', x: 1, y: 2 },
     camera: { to: 'cell', x: 1, y: 1 }, lock: { on: true }, playerMove: { mode: 'dir', dir: 'N', n: 2 }, playerFace: { dir: 'S' }, screen: { to: 'cut' }, evctl: { act: 'hide' }, evMove: { x: 1, y: 1 }, spawn: { what: 'object', sprite: 'bench', x: 1, y: 1 },
-    portrait: { act: 'enter', who: 'lena' }, sidechar: { act: 'show', who: 'lena' }, fade: { dir: 'out' }, sound: { kind: 'sfx', name: 'ding' }, menu: { which: 'cards' } };
+    portrait: { act: 'enter', who: 'lena' }, sidechar: { act: 'show', who: 'lena' }, fade: { dir: 'out' }, sound: { kind: 'sfx', name: 'ding' }, menu: { which: 'cards' },
+    npcTalk: { who: 'inya' }, screenFx: { fx: 'tint', preset: 'sepia' }, weather: { kind: 'rain', min: 60 }, music: { act: 'volume', vol: 50 }, shop: { title: 'x', items: [{ kind: 'item', name: 'Bag of Flour', price: 5 }] } };
   for (const d of defs) {
     assert.ok(sample[d], 'Beispiel für ' + d);
     const out = EV.compile([Object.assign({ t: d }, sample[d])], { ev: { id: 'e', who: 'ansel' }, map: 'm', n: 0 });
@@ -240,4 +241,88 @@ test('Neue Karte: Server nimmt Karten ohne Bündel-Vorlage mit Events (Aussehen,
     assert.equal((await put('test_neu', Object.assign(goodMap(), { events: [m.events[0], m.events[0]] }))).status, 400, 'doppelte Event-ID');
     assert.equal((await put('test_neu', Object.assign(goodMap(), { out: 'draußen' }))).status, 400, 'Ausgang');
   });
+});
+
+// ───────── Runde 3: weitere Auslöser, Fundus, Bedingungen, Laufzeit-Objekte ─────────
+test('map-events: neue Auslöser (Erzeugt, Gelöscht, Aufgerufen, Erreicht Ort, Sobald erfüllt, Parallel) wählen ihre Seite; Aufrufen und Löschen betten Szenen ein', () => {
+  const { EV } = loadEvents();
+  const ev = { id: 'a', x: 1, y: 1, look: { k: 'none' }, pages: [
+    { cond: {}, trig: 'call', cmds: [{ t: 'text', text: 'called' }] }, { cond: {}, trig: 'remove', cmds: [{ t: 'flag', name: 'bye' }] },
+    { cond: {}, trig: 'arrive', watch: 'player', at: [3, 3], cmds: [] }, { cond: {}, trig: 'parallel', every: 2, cmds: [{ t: 'var', name: 'n', op: 'add', val: 1 }] },
+    { cond: {}, trig: 'talk', cmds: [{ t: 'call', id: 'a' }, { t: 'evctl', act: 'remove', id: 'this' }, { t: 'teleport', map: 'm', x: 1, y: 2, fx: 'iris' }] }] };
+  EV.install({ maps: { m: { events: [ev] } } });
+  const S = { minutes: 600, flags: {}, vars: {} };
+  assert.equal(EV.pick(ev, S, 'call'), 0); assert.equal(EV.pick(ev, S, 'remove'), 1); assert.equal(EV.pick(ev, S, 'parallel'), 3); assert.equal(EV.pick(ev, S, 'talk'), 4);
+  const steps = plain(EV.compile(ev.pages[4].cmds, { ev, map: 'm', n: 0 }));
+  assert.equal(steps.length, 4, 'Aufruf, Löschen + eingebettete Szene, Teleport');
+  assert.ok(steps[0].sceneFn === undefined || typeof steps[0] === 'object');
+  assert.deepEqual(steps[3], { tpNow: ['m', 1, 2], fx: 'iris' });
+  assert.equal(EV.run('mev:m:a', S, 'talk').silent, false, 'der Aufruf einer Seite mit Text macht den Ablauf zum Gespräch');
+});
+test('map-events: Fundus – Ereignisse mit use erben die Seiten der gemeinsamen Ereignisse, eigene Seiten kommen danach und gewinnen', () => {
+  const { EV } = loadEvents();
+  const common = [{ id: 'npc_inya', name: 'Inya', x: 0, y: 0, look: { k: 'person', who: 'inya' }, pages: [{ cond: {}, trig: 'talk', cmds: [{ t: 'npcTalk', who: 'inya' }] }] }];
+  const own = { id: 'e1', x: 3, y: 3, use: 'npc_inya', look: { k: 'none' }, pages: [{ cond: { flag: 'late' }, trig: 'talk', cmds: [{ t: 'text', text: 'Own' }] }] };
+  EV.install({ maps: { m: { events: [own] } }, common: { events: common } });
+  const S = { minutes: 600, flags: {}, vars: {} };
+  assert.equal(own.pages.length, 2); assert.equal(own.__off, 1);
+  assert.equal(plain(EV.look(own, S)).who, 'inya', 'Aussehen kommt von der Vorlage'); assert.equal(own.name, 'Inya');
+  assert.equal(EV.pick(own, S, 'talk'), 0, 'ohne Bedingung die geerbte Seite'); S.flags.late = true; assert.equal(EV.pick(own, S, 'talk'), 1, 'eigene Seite überschreibt');
+  assert.equal(EV.people(S, id => 'spr:' + id, () => true).length, 1, 'nur die Figur auf der Karte, nicht die im Fundus');
+});
+test('map-events: Bedingungen Karte, Kartenname, Wochentag, Stufe, Szene, Figur-Ort', () => {
+  const ctx = { window: {}, STORY: { scenes: {}, epoch: () => 'day2', talkHelp: { place: (id) => id === 'inya' ? 'quad' : null } }, console, CMAP: { A: { id: 'campus_core', name: 'Campus: The Quad' } } };
+  ctx.window.STORY = ctx.STORY; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'academy', 'src', 'core', 'map-events.js'), 'utf8'), ctx);
+  const EV = ctx.window.ppMapEvents, S = { day: 3, minutes: 600, flags: {}, location: 'quad', scenesDone: { intro: true } };
+  assert.ok(EV.test1({ k: 'map', id: 'campus_core' }, S) && !EV.test1({ k: 'map', id: 'other' }, S) && EV.test1({ k: 'map', id: 'other', not: true }, S));
+  assert.ok(EV.test1({ k: 'mapname', text: 'quad' }, S) && !EV.test1({ k: 'mapname', text: 'library' }, S));
+  assert.ok(EV.test1({ k: 'weekday', days: [2] }, S) && !EV.test1({ k: 'weekday', days: [0, 1] }, S), 'Tag 3 = Mittwoch');
+  assert.ok(EV.test1({ k: 'epoch', is: ['day2', 'town'] }, S) && EV.test1({ k: 'loc', id: 'quad' }, S) && EV.test1({ k: 'scene', id: 'intro' }, S) && EV.test1({ k: 'scene', id: 'x', not: true }, S));
+  assert.ok(EV.test1({ k: 'npcAt', who: 'inya', loc: 'quad' }, S) && !EV.test1({ k: 'npcAt', who: 'inya', loc: 'library' }, S));
+});
+test('Server: Fundus, Karten löschen und umbenennen, Laufzeit-Objekte (xobjs, rtHide, rt)', async () => {
+  await withApi({ NODE_ENV: 'development', PP_MAPEDIT: null }, async (base, dir) => {
+    const call = (m, u, body) => fetch(base + u, { method: m, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    const cev = [{ id: 'npc_x', name: 'X', x: 0, y: 0, look: { k: 'person', who: 'x' }, pages: [{ cond: {}, trig: 'talk', cmds: [{ t: 'npcTalk', who: 'x' }] }] }];
+    assert.equal((await call('PUT', '/api/mapedit/common', { events: cev })).status, 200);
+    assert.equal((await call('PUT', '/api/mapedit/common', { events: [{ id: 'bad', x: 0, y: 0, pages: [{ cmds: [{ t: 'nope' }] }] }] })).status, 400);
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'maps', '_bundle.json'), 'utf8')).common.events[0].id, 'npc_x');
+    const m = goodMap(); m.name = 'Neu'; m.events = [{ id: 'inst', x: 1, y: 1, use: 'npc_x', look: { k: 'person', who: 'x' }, pages: [] }];
+    m.xobjs = [['stampbooth_academy', 472, 480, { stamp: 'quad' }]]; m.rtHide = [['stampbooth_academy', 456, 480, [[28, 29]]]]; m.rt = 1;
+    assert.equal((await call('PUT', '/api/mapedit/map/test_a', { map: m })).status, 200);
+    assert.equal((await call('PUT', '/api/mapedit/map/test_a', { map: Object.assign(goodMap(), { xobjs: [['x y', 1, 2]] }) })).status, 400, 'Name');
+    assert.equal((await call('PUT', '/api/mapedit/map/test_a', { map: Object.assign(goodMap(), { events: [{ id: 'q', x: 1, y: 1, pages: [] }] }) })).status, 400, 'ohne Seiten und ohne use');
+    // Verweise: eine zweite Karte teleportiert dorthin; Umbenennen zieht sie nach
+    const m2 = goodMap(); m2.events = [{ id: 'tp', x: 1, y: 1, pages: [{ cond: {}, trig: 'touch', cmds: [{ t: 'teleport', map: 'test_a', x: 1, y: 1 }] }] }]; m2.exits = { N: 'test_a' };
+    assert.equal((await call('PUT', '/api/mapedit/map/test_b', { map: m2 })).status, 200);
+    const r = await call('POST', '/api/mapedit/rename/test_a', { to: 'test_c' }); assert.equal(r.status, 200); assert.equal((await r.json()).refs, 2);
+    const b = JSON.parse(fs.readFileSync(path.join(dir, 'maps', '_bundle.json'), 'utf8'));
+    assert.ok(b.maps.test_c && !b.maps.test_a); assert.equal(b.maps.test_b.events[0].pages[0].cmds[0].map, 'test_c'); assert.equal(b.maps.test_b.exits.N, 'test_c');
+    assert.equal((await call('POST', '/api/mapedit/rename/radio__0', { to: 'z' })).status, 409, 'Originalkarten behalten die Kennung');
+    assert.equal((await call('DELETE', '/api/mapedit/map/radio__0')).status, 409, 'Originalkarten lassen sich nicht löschen');
+    assert.equal((await call('DELETE', '/api/mapedit/map/test_c')).status, 200);
+    assert.ok(!JSON.parse(fs.readFileSync(path.join(dir, 'maps', '_bundle.json'), 'utf8')).maps.test_c && !fs.existsSync(path.join(dir, 'maps', 'test_c.json')));
+  });
+});
+test('Fundus und Laufzeit-Daten im Repo: jede Figur hat ein Fundus-Ereignis, runtime.json passt zu runtime.png und zur world.json', () => {
+  const bundle = JSON.parse(fs.readFileSync(path.join(MAP, 'maps', '_bundle.json'), 'utf8'));
+  const gd = JSON.parse(fs.readFileSync(path.join(MAP, 'lib', 'gamedata.json'), 'utf8'));
+  const have = new Set((bundle.common && bundle.common.events || []).map(e => e.id));
+  for (const [id] of gd.people) if (id !== 'rowan') assert.ok(have.has('npc_' + id), 'Fundus ohne ' + id);
+  const bad = []; require('../mapedit-api.js')._test.checkEvents(bundle.common.events, m => bad.push(m)); assert.deepEqual(bad, [], 'Fundus-Ereignisse sind gültig');
+  const rt = JSON.parse(fs.readFileSync(path.join(MAP, 'lib', 'runtime.json'), 'utf8')), png = fs.readFileSync(path.join(MAP, 'lib', 'runtime.png'));
+  const W2 = png.readUInt32BE(16), H2 = png.readUInt32BE(20);
+  assert.equal(rt.base, W.names.length, 'runtime.json gehört zu dieser world.json (sonst neu backen: academy/tools/mapedit/bake-runtime.js)');
+  for (const [n, sp] of Object.entries(rt.sprites)) assert.ok(sp.x + sp.w <= W2 && sp.y + sp.h <= H2, n + ' liegt auf dem Blatt');
+  for (const [id, v] of Object.entries(rt.objs)) for (const a of v.add) assert.ok(rt.sprites[a[0]], id + ': ' + a[0]);
+  for (const [id, v] of Object.entries(rt.maps)) { const r = v.rec; assert.equal(Buffer.from(r.terr, 'base64').length, r.w * r.h, id + ' terr'); for (const o of r.xobjs) assert.ok(rt.sprites[o[0]], id + ': ' + o[0]); }
+  assert.ok(rt.maps.ferry && rt.maps.ferry__1 && rt.objs.campus_core.add.some(a => a[4] === 'quad'), 'Fähre, Wheelhouse und das Stempel-Häuschen am Quad');
+});
+test('Spiel und Editor: neue Skripte sind eingebunden und fehlerfrei (ppfx, Musik-Bus, Test-Modus)', () => {
+  const head = fs.readFileSync(path.join(ROOT, 'academy', 'src', '_head.html'), 'utf8');
+  assert.ok(head.includes('<script src="ppfx.js"></script>') && head.indexOf('ppfx.js') < head.indexOf('map-events.js'));
+  for (const f of ['academy/src/core/ppfx.js', 'academy/src/core/map-events.js', 'public/academy/ppfx.js']) assert.doesNotThrow(() => new vm.Script(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f }), f);
+  const app = fs.readFileSync(path.join(ROOT, 'public', 'app-main.jsx'), 'utf8');
+  assert.match(app, /_ppMusicFxApply/); assert.match(fs.readFileSync(path.join(ROOT, 'public', 'app-academy.jsx'), 'utf8'), /type === 'music_fx'[\s\S]{0,500}_ppMusicFxApply/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'public', 'app-academy.jsx'), 'utf8'), /mapedit-test[\s\S]{0,500}__ppAcademyTest/);
 });

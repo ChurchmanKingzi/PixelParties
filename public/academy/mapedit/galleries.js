@@ -40,7 +40,7 @@
     const objs = [];
     for (const f of fam.values()) {
       f.idxs.sort((a, b) => dirRank(D.names[a], f.key) - dirRank(D.names[b], f.key) || a - b);
-      f.rep = f.idxs[0]; f.cat = catOf(f.key, f.rest); f.name = f.key.replace(/^i_/, '').replace(/_/g, ' '); objs.push(f);
+      f.rep = f.idxs[0]; f.cat = f.rep >= E.nBase ? 'Spezial (vom Spiel gebaut)' : catOf(f.key, f.rest); f.name = f.key.replace(/^i_/, '').replace(/_/g, ' '); objs.push(f);
     }
     objs.sort((a, b) => a.cat.localeCompare(b.cat, 'de') || a.key.localeCompare(b.key));
     // Hintergründe: Gelände, Böden (mit Schattierungsvarianten), Wände (Ober-/Unterteil, Tür), Sonstiges
@@ -71,8 +71,8 @@
     if (!t) { c.width = c.height = 1; return c; }
     const k = Math.max(1, Math.min(scaleMax || 3, Math.floor(Math.min(maxW / t[2], maxH / t[3])))) || 1;
     c.width = t[2] * k; c.height = t[3] * k; c.style.width = c.width + 'px'; c.style.height = c.height + 'px';
-    const paint = () => { const im = E.thumbs || E.img(E.MAPDIR + 'lib/thumbs.png'); if (!im) return false; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, c.width, c.height); g.drawImage(im, t[0], t[1], t[2], t[3], 0, 0, c.width, c.height); return true; };
-    if (!paint()) E.thumbsP.then(() => { E.thumbs = E.img(E.MAPDIR + 'lib/thumbs.png'); paint(); });
+    const paint = () => { const im = idx >= E.nBase ? E.img(E.MAPDIR + 'lib/runtime.png') : (E.thumbs || E.img(E.MAPDIR + 'lib/thumbs.png')); if (!im) return false; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, c.width, c.height); g.drawImage(im, t[0], t[1], t[2], t[3], 0, 0, c.width, c.height); return true; };
+    if (!paint()) (idx >= E.nBase ? E.imgP(E.MAPDIR + 'lib/runtime.png') : E.thumbsP).then(() => { E.thumbs = E.img(E.MAPDIR + 'lib/thumbs.png'); paint(); });
     return c;
   };
   E.tileCanvas = (k, scale, maxPx) => {

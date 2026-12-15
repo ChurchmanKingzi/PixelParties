@@ -44,16 +44,28 @@
     E.$('#empty').textContent = 'Lade Karten und Sprites …';
     const j = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
     const jo = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
-    let D, lib, people, bundle, st, gdata;
-    try { [D, lib, people, bundle, st, gdata] = await Promise.all([j(MAPDIR + 'world.json'), j(MAPDIR + 'lib/lib.json'), j(MAPDIR + 'lib/people.json'), jo(MAPDIR + 'maps/_bundle.json?v=' + Date.now()), jo('/api/mapedit/status'), jo(MAPDIR + 'lib/gamedata.json')]); }
+    let D, lib, people, bundle, st, gdata, rt;
+    try { [D, lib, people, bundle, st, gdata, rt] = await Promise.all([j(MAPDIR + 'world.json'), j(MAPDIR + 'lib/lib.json'), j(MAPDIR + 'lib/people.json'), jo(MAPDIR + 'maps/_bundle.json?v=' + Date.now()), jo('/api/mapedit/status'), jo(MAPDIR + 'lib/gamedata.json'), jo(MAPDIR + 'lib/runtime.json')]); }
     catch (e) { E.$('#empty').textContent = 'Konnte die Kartendaten nicht laden: ' + e.message; return; }
+    // Laufzeit-Sprites (Stempel-Häuschen, Tafeln, Fähren-Teile, Möbel …): zusätzliche Namen hinter den Namen der world.json, Bilder aus lib/runtime.png.
+    // Sie stehen in der Karte als xobjs (nach Namen); im Editor sind sie ganz normale Objekte (E.nBase = erste Laufzeit-Nummer).
+    E.nBase = D.names.length; E.rt = rt || null; E.rtNames = new Set();
+    if (rt && rt.sprites) {
+      D.sheets.push({ id: 'runtime' }); const sh = D.sheets.length - 1; lib.t = lib.t || [];
+      for (const [name, sp] of Object.entries(rt.sprites)) { const r = sp.row; D.names.push(name); const i = D.names.length - 1; const m = [sp.x, sp.y, sp.w, sp.h, r[0], r[1], r[2], r[3], r[4], r[5], r[6], sh]; m[12] = r[7] | 0; if (r[8] != null) m[13] = r[8]; D.ometa[i] = m; lib.t[i] = [sp.x, sp.y, sp.w, sp.h]; E.rtNames.add(name); }
+      if (D.ometaP) for (const tab of D.ometaP) for (let i = E.nBase; i < D.names.length; i++) tab[i] = D.ometa[i];
+    }
+    D.__nBase = E.nBase;
     E.D = D; E.lib = lib; E.people = people; E.gamedata = gdata || {}; E.bundle = (bundle && bundle.maps) || {}; E.canSave = !!(st && st.canSave); E.commonEvents = (bundle && bundle.common && Array.isArray(bundle.common.events)) ? bundle.common.events : [];
-    E.D.names.forEach((n, i) => { }); E.byName = new Map(D.names.map((n, i) => [n, i]));
+    E.D.names.forEach((n, i) => { }); E.byName = new Map(D.names.map((n, i) => [n, i])); E.byName.nBase = E.nBase;
     E.invName = Object.fromEntries(Object.entries(D.decoIdx).map(([n, k]) => [k, n]));
     E.thumbs = E.img(MAPDIR + 'lib/thumbs.png');
     E.thumbsP = E.imgP(MAPDIR + 'lib/thumbs.png');
     E.origIds = new Set(Object.keys(D.maps));
     if (E.makeCommon) E.makeCommon();                                 // Karten aus world.json (die lassen sich nicht löschen/umbenennen)
+    // Karten, die der Code des Spiels ganz umbaut oder erzeugt (Fähre, Wheelhouse, Küche, Waschküche, Bungalow 7, Domes): der Editor zeigt die gebackene Laufzeit-Fassung
+    E.rtMaps = new Set();
+    if (rt && rt.maps) for (const [id, v] of Object.entries(rt.maps)) { if (!E.bundle[id]) { D.maps[id] = JSON.parse(JSON.stringify(v.rec)); } E.rtMaps.add(id); E.origIds.add(id); }
     for (const id of Object.keys(E.bundle)) D.maps[id] = E.bundle[id];       // bearbeitete Karten gelten wie im Spiel
     E.ui.init();
     const q = new URLSearchParams(location.search).get('map') || localStorage.getItem('ppme.last');
@@ -65,7 +77,7 @@
   E.mapInfo = id => D().maps[id];
   const D = () => E.D;
   E.isOutdoor = m => !m.inside || !!m.ship;
-  E.mapList = (withVirtual) => Object.entries(E.D.maps).filter(([id, m]) => withVirtual || !m.virtual).map(([id, m]) => ({ id, name: m.name || id, inside: !!m.inside && !m.ship, out: m.out ? m.out[0] : null, edited: !!E.bundle[id], mine: !E.origIds.has(id) && !m.virtual, virtual: !!m.virtual }));
+  E.mapList = (withVirtual) => Object.entries(E.D.maps).filter(([id, m]) => withVirtual || !m.virtual).map(([id, m]) => ({ id, name: m.name || id, inside: !!m.inside && !m.ship, out: m.out ? m.out[0] : null, edited: !!E.bundle[id], mine: !E.origIds.has(id) && !m.virtual, virtual: !!m.virtual, rtmap: !!(E.rtMaps && E.rtMaps.has(id)) && !E.bundle[id] }));
 
   /** Datensatz (wie in world.json) -> Karte mit Typed Arrays (terr, block, deco), ohne Ereignisse zu ergänzen */
   E.decode = rec => {
@@ -86,6 +98,8 @@
     M.block = typeof rec.block === 'string' ? unb64(rec.block) : Uint8Array.from(rec.block);
     M.deco = typeof rec.deco === 'string' ? new Uint16Array(unb64(rec.deco).buffer) : Uint16Array.from(rec.deco);
     if (M.terr.length !== w * h || M.block.length !== w * h || M.deco.length !== w * h) throw new Error('Karte ' + id + ': Feldgrößen passen nicht');
+    for (const o of M.xobjs || []) { const i = E.byName.get(o[0]); if (i != null) M.objs.push(o[3] ? [i, o[1], o[2], o[3]] : [i, o[1], o[2]]); else console.warn('Laufzeit-Sprite fehlt:', o[0]); }
+    delete M.xobjs; M.rtHide = M.rtHide || [];
     M.events = M.events || [];
     M.places = M.places || []; M.exits = M.exits || {}; M.doors = M.doors || [];
     return M;
@@ -94,8 +108,9 @@
   E.record = () => {
     const M = E.M, r = {};
     for (const k of Object.keys(M)) { if (k === 'id' || k[0] === '_') continue; r[k] = M[k]; }
+    { const base = [], xo = []; for (const o of M.objs) { if (o[0] >= E.nBase) xo.push(o[3] ? [E.D.names[o[0]], o[1], o[2], o[3]] : [E.D.names[o[0]], o[1], o[2]]); else base.push([o[0], o[1], o[2]]); } r.objs = base; if (xo.length) r.xobjs = xo; else delete r.xobjs; if (!r.rtHide || !r.rtHide.length) delete r.rtHide; }
     r.terr = b64(M.terr); r.block = b64(M.block); r.deco = b64(new Uint8Array(M.deco.buffer, M.deco.byteOffset, M.deco.byteLength));
-    r.tileset = { obj: [...E.TS.chosen].sort((a, b) => a - b).map(i => E.D.names[i]) };
+    r.tileset = { obj: [...E.TS.chosen].filter(i => i < E.nBase).sort((a, b) => a - b).map(i => E.D.names[i]) };
     if (!r.events || !r.events.length) delete r.events;
     return clone(r);
   };
@@ -114,6 +129,7 @@
     localStorage.setItem('ppme.last', id);
     history.replaceState(null, '', '?map=' + encodeURIComponent(id));
     E.ui.mapOpened(); E.fit(); E.invalidate(true); E.dirtyChanged();
+    if (E.rtMaps && E.rtMaps.has(id) && !E.bundle[id]) E.toast('Laufzeit-Fassung: Diese Karte baut der Code des Spiels beim Start um. Du siehst das Ergebnis; Speichern legt es als eigene Karte fest (der Code-Umbau wird dann ersetzt).', false, 9000);
     const dr = readDraft(id);
     if (dr && !opts.noDraft) {
       const ok = await E.ui.confirm('Entwurf wiederherstellen?', 'Von dieser Karte gibt es einen nicht gespeicherten Entwurf vom ' + new Date(dr.t).toLocaleString('de-DE') + ' (z. B. nach einem Absturz oder Schließen des Fensters).', 'Entwurf laden', 'Verwerfen');
@@ -135,7 +151,7 @@
   /** sind die gewählten Sprites anders als im gespeicherten Tileset? */
   E.tilesetChanged = () => {
     const all = new Set(E.TS.chosen); for (const i of P.usedIdx(E.M, E.byName)) all.add(i);
-    const want = [...all].map(i => E.D.names[i]);
+    const want = [...all].filter(i => i < E.nBase).map(i => E.D.names[i]);
     const have = E.TS.saved ? E.TS.saved.obj.concat(E.TS.saved.dep || []) : null;
     if (!have) return true;
     const dep = new Set(P.companions(E.D, want).map(i => E.D.names[i]));
@@ -208,6 +224,7 @@
   /** Zeile und Bild eines Sprites in der gezeigten Fassung: aus dem gespeicherten Tileset der Karte, sonst aus dem Gruppenblatt */
   E.sprite = idx => {
     const v = E.version(), ts = E.TS.saved;
+    if (idx >= E.nBase) { const im = E.img(MAPDIR + 'lib/runtime' + (v === 'p4' || v === 'in_night' ? '_night' : '') + '.png'); return im ? { row: E.D.ometa[idx], img: im } : null; }   // Laufzeit-Sprites: eigenes Blatt, kein Tileset
     if (ts) {
       const rv = ts.rows[v] || (v.startsWith('in_') ? ts.rows[''] : null), r = rv && rv[idx];
       if (r) { const im = E.img(MAPDIR + 'ts/' + ts.id + (v ? '_' + v : '') + '.png?v=' + (E.TS.bust || 1)); if (im) return { row: r, img: im }; }
@@ -225,7 +242,7 @@
     const id = E.M.id;
     try {
       const rec = E.record();
-      const outdoor = E.outdoor, chosen = [...E.TS.chosen].map(i => E.D.names[i]);
+      const outdoor = E.outdoor, chosen = [...E.TS.chosen].filter(i => i < E.nBase).map(i => E.D.names[i]);
       const bgNow = { terrain: [...E.TS.bgTerr], tiles: [...E.TS.bgTiles].sort() };
       const { ts, jobs } = P.build(E.D, id, outdoor, chosen, bgNow);
       ts.bg = bgNow;
