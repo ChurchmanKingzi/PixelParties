@@ -1,6 +1,9 @@
 <script>
 const $ = (id) => document.getElementById(id);
-const KEY = 'ppcampaign_preview_v3';
+// Karten-Editor: „Testen“ (?game=1&edtest={…}) spielt auf einer Kopie des Spielstands (eigener Schlüssel, kein Speichern am Account), ab einer Karte/einem Feld
+// oder direkt einem Ablauf; Duelle laufen wie im Spiel über das Hauptfenster (game-bridge.js).
+const EDTEST = (() => { try { const q = new URLSearchParams(location.search).get('edtest'); return q ? (JSON.parse(q) || {}) : null; } catch (e) { return null; } })();
+const KEY = EDTEST ? 'ppcampaign_edtest_v3' : 'ppcampaign_preview_v3';
 const W = STORY.world;
 const WEEK = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 let S = null, busy = false, waiter = null, view = 'conv', speakerId = null, actors = [], hist = [], review = null;
@@ -1345,14 +1348,14 @@ function mapEventsAuto(A){
 }
 // Ablauf eines Karten-Ereignisses ohne Gesprächsansicht (nur Zustandsänderungen, Teleport …): kein Wechsel auf das Gesprächsbild. Ein Teleport blendet ab, setzt Rowan um und blendet auf.
 async function playSilent(id){
-  if (busy) return; const sc = STORY.scenes[id]; if (!sc) return; busy = true; let tp = null;
+  if (busy) return; const sc = STORY.scenes[id]; if (!sc) return; markPos(); cutPoint(); busy = true; let tp = null;   // Speicherpunkt wie bei Gesprächen: mitten im Ablauf speichert das Spiel den Stand davor
   try {
     await runner.runSteps(sc.steps || []);
     mutate(s => { s.scenesDone[id] = true; });
     if (pendingMapTo && CMAP) { tp = pendingMapTo; pendingMapTo = null; }
   } catch (e) { console.error('Scene ' + id, e); }
   if (tp) { try { await fade(async () => { CMAP.goTo(tp[0], tp[1], tp[2]); lastMapLoc = S.location; refreshMapPeople(true); }); } catch (e) { console.warn('teleport', e); } }
-  busy = false; save(); refresh();
+  busy = false; cutSnap = null; save(); refresh();
 }
 let spotKey = '';
 function mapSpots(){
@@ -1570,7 +1573,9 @@ function askName(){
 (async () => {
   // Spielfassung (?game=1): erst den Stand am Account abgleichen (academy/src/game-bridge.js gibt das Startsignal), höchstens 6 s.
   if (new URLSearchParams(location.search).has('game')) await new Promise(res => { window.ppAcademyBootGo = res; setTimeout(res, 6000); });
+  if (EDTEST) { try { await edtestPrepare(); } catch (e) { console.warn('[edtest]', e); } }
   S = load() || newState();
+  if (EDTEST) { S.flags = S.flags || {}; S.flags.pn_set = true; S.vars = S.vars || {}; S.vars.pn = S.vars.pn || 'Rowan'; S.vars.pl = S.vars.pl || 'Vance'; delete S.cut; }
   // Neues Spiel: der Brief ist das Erste, was man sieht. Er geht auf, bevor Deck und Karte gebaut werden (das Overlay ist seit
   // dem Laden schwarz, _head.html); sonst blitzte während initMap() kurz das Schiffsdeck auf.
   const nameP = (!S.flags.pn_set && !(new URLSearchParams(location.search).has('nopn'))) ? askName() : null;
@@ -1582,6 +1587,7 @@ function askName(){
     setBg((W.locations[S.location] || {}).background); setView('conv'); await initMap();
     // Geladener/fortgesetzter Stand: an die gespeicherte Stelle der Karte statt an den Eingang des Ortes
     { const p = S.mapPos; if (CMAP && p && p.loc === S.location && CMAP.D && CMAP.D.maps && CMAP.D.maps[p.map]) pendingMapTo = [p.map, Math.floor(p.x / 16), Math.floor((p.y - 1) / 16)]; }
+    if (EDTEST && EDTEST.map && CMAP && CMAP.D.maps[EDTEST.map]) pendingMapTo = [EDTEST.map, EDTEST.x | 0, EDTEST.y | 0];   // Testen ab diesem Feld
     setMusic(todMusic((W.locations[S.location] || {}).music || 'ship'));
   } finally {
     // Laufender Spielstand: die schwarze Ladeblende weg, sobald die Szene steht (auch wenn der Aufbau scheitert).
@@ -1592,8 +1598,17 @@ function askName(){
   // Neu geladen mitten in einem Gespräch: es beginnt von vorn (Speicherpunkt, siehe cutPoint); Ereignisse folgen danach von selbst.
   const cut = S.cut; delete S.cut;
   if (cut && cut.scene && STORY.scenes[cut.scene]) { convWith = cut.talk || null; talkConv = !!cut.talk; await conversation(async () => { await playScene(cut.scene, true); }, cut.preset || [], cut.keep || S.location, undefined, cut); }
-  else await conversation(async () => { const sc = arriveScene(); if (sc) await playScene(sc, true); }, []);
+  else await conversation(async () => { const sc = EDTEST ? null : arriveScene(); if (sc) await playScene(sc, true); }, []);
+  if (EDTEST && EDTEST.run && window.ppMapEvents) { await sleep(600); try { await ppMapEvents.fireScene(EDTEST.run.map, EDTEST.run.ev, EDTEST.run.page | 0); } catch (e) { console.warn('[edtest] Ablauf', e); } }
 })();
+// Testspielstand: Kopie des gespeicherten Stands dieses Browsers (sonst der neueste „afterClass“-Teststand), damit nichts vom echten Spiel berührt wird
+async function edtestPrepare(){
+  if (EDTEST.fresh === false && localStorage.getItem(KEY)) return;
+  let st = null;
+  if (EDTEST.base !== 'test') { try { const r = JSON.parse(localStorage.getItem('ppcampaign_preview_v3') || 'null'); if (r && r.v === 3) st = r; } catch (e) {} }
+  if (!st) { const j = await fetch('testsaves.json').then(r => r.json()).catch(() => null); const l = j && j.saves ? j.saves.filter(x => /afterClass/.test(x.key)) : []; const pick = l.find(x => x.key === EDTEST.save) || l[l.length - 1] || (j && j.saves && j.saves[0]); st = pick && pick.state; }
+  if (st) { localStorage.setItem(KEY, JSON.stringify(st)); localStorage.setItem(KEY + '_at', String(Date.now())); }
+}
 </script>
 
 <script src="rarities.js"></script>

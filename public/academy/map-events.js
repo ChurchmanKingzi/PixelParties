@@ -82,7 +82,7 @@
   };
 
   // ───────── Befehle → Szenenschritte ─────────
-  const DIALOG = new Set(['say', 'text', 'think', 'choice', 'duel', 'portrait', 'sidechar', 'screen', 'camera', 'playerMove', 'playerFace', 'evMove', 'scene']);
+  const DIALOG = new Set(['say', 'text', 'think', 'choice', 'duel', 'portrait', 'sidechar', 'screen', 'camera', 'playerMove', 'playerFace', 'evMove', 'scene', 'shop']);
   let uniq = 0;
   const lab = (p) => 'mev_' + p + (++uniq);
   const fxs = (fn) => ({ fx: async () => { try { await fn(); } catch (e) { console.warn('[Karten-Ereignis]', e); } } });
@@ -121,15 +121,20 @@
           if (c.act === 'give') C.give(c.id); else if (c.act === 'giveWear') { C.give(c.id); C.wear(c.id); } else if (c.act === 'wear') { if (!C.has(c.id)) C.give(c.id); C.wear(c.id); } else if (c.act === 'off') C.off(c.slot || (C.CAT[c.id] || {}).slot);
           try { refresh(); } catch (e) {} })); break;
         case 'duel': { const id = 'mev_duel_' + ctx.map + '_' + ev.id + '_' + (++ctx.n); if (c.opp) out.push({ duel: id, opponent: c.opp, mustWin: !!c.mustWin, onWin: steps(c.win, ctx), onLose: steps(c.lose, ctx) }); break; }
-        case 'teleport': case 'goto': if (c.map) out.push({ mapTo: [c.map, c.x | 0, c.y | 0] }); break;     // goto: älteres Format
+        // Teleport des Spielers: bricht das laufende Gespräch sofort ab (SIG_STOP) und hat Vorrang vor allem, was noch folgte
+        case 'teleport': case 'goto': if (c.map) out.push({ tpNow: [c.map, c.x | 0, c.y | 0], fade: c.fade || undefined }); break;     // goto: älteres Format
+        case 'call': out.push({ sceneFn: () => EV.callScene(c, ctx) }); break;
         case 'screen': out.push(fxs(() => H.screen(c))); break;
         case 'camera': out.push(fxs(() => H.camera(c, ctx))); break;
-        case 'lock': out.push(fxs(async () => { if (CMAP && CMAP.lock) CMAP.lock(c.on !== false); })); break;
+        case 'lock': out.push(fxs(async () => { if (!CMAP || !CMAP.lock) return; const on = c.on !== false; CMAP.lock(on); EV.keepLock = on && !!c.keep; if (!on) EV.keepLock = false; })); break;
         case 'portrait': out.push(fxs(async () => H.portrait(c))); break;
         case 'sidechar': out.push(fxs(async () => H.sidechar(c))); break;
-        case 'evctl': out.push(fxs(() => H.evctl(c, ctx))); break;
+        case 'evctl':
+          out.push(fxs(() => H.evctl(c, ctx)));
+          if (c.act === 'remove' || c.act === 'show') out.push({ sceneFn: () => EV.triggerScene(ctx, c.id, c.act === 'remove' ? 'remove' : 'spawn') });   // Auslöser „Ereignis wird gelöscht / erzeugt“
+          break;
         case 'evMove': out.push(fxs(() => H.evMove(c, ctx))); break;
-        case 'spawn': out.push(fxs(async () => H.spawn(c, ctx))); break;
+        case 'spawn': out.push(fxs(async () => H.spawn(c, ctx))); if (c.what === 'event') out.push({ sceneFn: () => EV.lastClone ? EV.triggerSceneRec(EV.lastClone, 'spawn') : null }); break;
         case 'playerMove': out.push(fxs(() => H.playerMove(c, ctx))); break;
         case 'playerFace': out.push(fxs(async () => { if (CUT.on) CUT.face('rowan', c.dir || 'S'); })); break;
         case 'sound': if (c.name) out.push(c.kind === 'music' ? { music: c.name } : { sfx: c.name }); break;
@@ -142,8 +147,34 @@
     }
     return out;
   }
-  const silentOk = (cmds) => (cmds || []).every(c => !c || (!DIALOG.has(c.t) && (c.t !== 'if' || (silentOk(c.then) && silentOk(c.else)))));
+  /** läuft die Befehlsfolge ohne Gesprächsansicht? Aufgerufene Seiten (Befehl „Aufrufen“, Auslöser beim Löschen/Erzeugen) zählen mit */
+  const findRec = (map, id) => EV.list.find(r => r.map === map && r.ev.id === id);
+  const pagesSilent = (rec, kind, d) => !rec || (rec.ev.pages || []).every(pg => EV.trigOf(rec.ev, pg) !== kind || silentOk(pg.cmds, rec.map, rec.ev, d + 1));
+  function silentOk(cmds, map, ev, d) {
+    d = d || 0; if (d > 6) return true;
+    return (cmds || []).every(c => {
+      if (!c) return true;
+      if (DIALOG.has(c.t)) return false;
+      if (c.t === 'if') return silentOk(c.then, map, ev, d) && silentOk(c.else, map, ev, d);
+      if (!map) return !(c.t === 'call');
+      const tid = (x) => (x === 'this' || !x) ? ev && ev.id : x;
+      if (c.t === 'call') return pagesSilent(findRec(c.map || map, tid(c.id)), 'call', d);
+      if (c.t === 'evctl' && (c.act === 'remove' || c.act === 'show')) return pagesSilent(findRec(map, tid(c.id)), c.act === 'remove' ? 'remove' : 'spawn', d);
+      if (c.t === 'spawn' && c.what === 'event') return pagesSilent(findRec(map, c.src), 'spawn', d);
+      return true;
+    });
+  }
   EV.compile = steps; EV.silentOk = silentOk;
+  /** Szene einer Seite des Ereignisses mit Auslöser kind, ohne dass es sichtbar sein muss (Aufrufen, Löschen, Erzeugen) */
+  let nCalls = 0;
+  EV.triggerSceneRec = (rec, kind, page) => {
+    if (!rec || ++nCalls > 60) return null;
+    const i = page != null && page >= 0 ? page : EV.pick(rec.ev, S, kind); if (i < 0 || !rec.ev.pages[i]) return null;
+    if (page != null && page >= 0 && EV.trigOf(rec.ev, rec.ev.pages[i]) !== kind && kind !== 'call') return null;
+    return sceneId(rec.map, rec.ev, i);
+  };
+  EV.triggerScene = (ctx, id, kind) => { const eid = id === 'this' || !id ? ctx.ev.id : id; return EV.triggerSceneRec(findRec(ctx.map, eid), kind); };
+  EV.callScene = (c, ctx) => { const eid = c.id === 'this' || !c.id ? ctx.ev.id : c.id; return EV.triggerSceneRec(findRec(c.map || ctx.map, eid), 'call', c.page != null && c.page !== '' ? Number(c.page) : null); };
 
   const sceneId = (map, ev, i) => 'mev_' + map + '_' + ev.id + '_' + i;
   EV.sceneId = sceneId;
@@ -151,8 +182,8 @@
     const ev = rec.ev; if (typeof STORY === 'undefined' || !STORY.scenes) return;
     ev.pages.forEach((pg, i) => {
       const id = sceneId(rec.map, ev, i), st = steps(pg.cmds, { ev, map: rec.map, n: 0 });
-      if (pg.once) st.push({ flag: onceFlag(ev, i) });
-      STORY.scenes[id] = { id, free: true, steps: st, silent: silentOk(pg.cmds) };
+      if (pg.once) st.unshift({ flag: onceFlag(ev, i) });   // vorn: auch ein Teleport mitten im Ablauf zählt als ausgeführt
+      STORY.scenes[id] = { id, free: true, steps: st, rec, page: i };
     });
   }
 
@@ -204,14 +235,23 @@
     const r = EV.byNpc.get(id); if (!r) return null;
     const i = EV.pick(r.ev, s, kind); if (i < 0) return null;
     const sc = sceneId(r.map, r.ev, i), lk = EV.look(r.ev, s), def = typeof STORY !== 'undefined' && STORY.scenes && STORY.scenes[sc];
-    return { sprite: lk.k === 'person' ? lk.who : null, scene: sc, id, page: i, silent: !!(def && def.silent) };
+    return { sprite: lk.k === 'person' ? lk.who : null, scene: sc, id, page: i, silent: !!def && silentOk(r.ev.pages[i].cmds, r.map, r.ev) };
   };
   EV.talk = (id, s) => EV.run(id, s, 'talk');
   /** Ablauf starten (Ansprechen, Berühren, Betreten): Seiten ohne Text laufen ohne Gesprächsansicht */
-  EV.fire = (t) => {
+  EV.fire = async (t) => {
     if (!t) return;
-    if (t.silent) return playSilent(t.scene);
-    return talkTo({ id: t.id, sprite: t.sprite, free: true, scene: t.scene });
+    nCalls = 0;
+    try {
+      if (t.silent) await playSilent(t.scene);
+      else await talkTo({ id: t.id, sprite: t.sprite, free: true, scene: t.scene });
+    } finally { if (CMAP && CMAP.locked && !EV.keepLock) CMAP.lock(false); }   // eine Sperre gilt nur für den Ablauf (außer „bleibt bestehen“)
+  };
+  /** Eine Seite eines Ereignisses von Hand starten (Karten-Editor: „Diesen Ablauf testen“) */
+  EV.fireScene = (map, evId, page) => {
+    EV.clones(S); const r = findRec(map, evId); if (!r || !r.ev.pages[page]) return null;
+    const lk = EV.look(r.ev, S);
+    return EV.fire({ sprite: lk.k === 'person' ? lk.who : null, scene: sceneId(map, r.ev, page), id: r.id, page, silent: silentOk(r.ev.pages[page].cmds, map, r.ev) });
   };
   /** Ereignisse ohne Figur als anklickbare Stellen (window.ppSpotProviders): [{ id, label, map, tx, ty, act }] */
   EV.spots = (s, act) => {
@@ -257,24 +297,83 @@
     touching.clear(); now.forEach(i => touching.add(i));
     return hit;
   };
+  // Weitere Auslöser, im selben Takt geprüft (jede Seite einzeln, nicht „letzte gewinnt“):
+  //   arrive   – das beobachtete Ereignis (watch: 'this' | Ereignis-ID | 'player') erreicht das Feld at: [x, y] (einmal je Ankunft)
+  //   start    – sobald die Bedingungen der Seite erfüllt sind (einmal, wieder scharf, wenn sie nicht mehr gelten); blockiert wie ein Gespräch
+  //   parallel – läuft alle every Sekunden im Hintergrund, solange die Bedingungen gelten; nur Befehle ohne Gespräch (Merker, Zeit, Zuneigung …)
+  const armed = {}, lastPar = {}, parBusy = new Set();
+  const watchCell = (r, pg) => {
+    const w = pg.watch;
+    if (w === 'player') { const P = CMAP.P; return [Math.floor(P.x / T), Math.floor((P.y - 1) / T)]; }
+    const t = !w || w === 'this' ? r : findRec(r.map, w); if (!t) return null;
+    const p = (CMAP.peopleNow ? CMAP.peopleNow() : []).find(q => q && q.id === t.id);
+    return p ? [p.tx, p.ty] : EV.pos(t.ev, S);
+  };
+  const pageDone = (r, i) => !!(r.ev.pages[i].once && S.flags && S.flags[onceFlag(r.ev, i)]);
+  EV.extraTick = (idle) => {
+    if (!CMAP || !S || !CMAP.A || view !== 'map') return null;
+    const map = CMAP.A.id; let hit = null; const now = performance.now();
+    for (const r of EV.list) {
+      if (r.map !== map && r.map !== '_common') continue;
+      const x = ST(S)[stKey(r.map, r.ev.id)] || {};
+      if (!r.ev.__clone && r.ev.template) continue;
+      if (goneNow(x, S) || x.off) continue;
+      (r.ev.pages || []).forEach((pg, i) => {
+        const kind = EV.trigOf(r.ev, pg); if (kind !== 'arrive' && kind !== 'start' && kind !== 'parallel') return;
+        const key = sceneId(r.map, r.ev, i), ok = EV.pageOk(pg.cond, S) && !pageDone(r, i);
+        if (kind === 'parallel') {
+          if (!ok || busy || parBusy.has(key) || now - (lastPar[key] || 0) < Math.max(0.1, Number(pg.every) || 1) * 1000) return;
+          if (!silentOk(pg.cmds, r.map, r.ev)) return;
+          lastPar[key] = now; parBusy.add(key);
+          const sc = STORY.scenes[key]; Promise.resolve().then(() => runner.runSteps((sc && sc.steps) || [])).catch(e => console.warn('[Karten-Ereignisse] parallel', e)).finally(() => parBusy.delete(key));
+          return;
+        }
+        if (!idle) return;
+        let ok2 = ok;
+        if (ok && kind === 'arrive') { const c = watchCell(r, pg), at = pg.at; ok2 = !!(c && at && c[0] === (at[0] | 0) && c[1] === (at[1] | 0)); }
+        const was = armed[key]; armed[key] = ok2;
+        if (ok2 && !was && !hit && idle) hit = { sprite: null, scene: key, id: r.id, page: i, silent: silentOk(pg.cmds, r.map, r.ev) };
+      });
+    }
+    return hit;
+  };
   EV.start = () => {
     if (EV.timer) return;
-    EV.timer = setInterval(() => { try { const t = EV.touchTick(); if (t) EV.fire(t); EV.objSync(); } catch (e) { console.warn('[Karten-Ereignisse]', e); } }, 100);
+    EV.timer = setInterval(() => {
+      try {
+        let t = EV.touchTick(); const idle = !busy && !introHold && view === 'map' && (() => { const ov = document.getElementById('overlay'); return !ov || ov.hidden; })();
+        const x = EV.extraTick(idle); if (!t) t = x;
+        if (t) EV.fire(t);
+        EV.objSync();
+        if (CMAP && CMAP.locked && !busy && !EV.keepLock) CMAP.lock(false);   // Sperre ohne laufenden Ablauf kann nicht bestehen bleiben
+      } catch (e) { console.warn('[Karten-Ereignisse]', e); }
+    }, 100);
   };
 
   // ───────── Objekte am Boden (Aussehen „Objekt“ / „Gegenstand“, erzeugte Objekte) ─────────
   const ARTS = ['loot_card', 'loot_card_gold', 'loot_coins', 'loot_pouch', 'loot_parcel', 'loot_bag'];
   EV.arts = ARTS;
   const objSig = {};
+  const LAYER = { below: 'b', above: 'a' };
+  const solidSig = {};
   EV.objSync = () => {
     if (!CMAP || !CMAP.D || !S || !CMAP.D.names) return;
     EV.clones(S);
-    const D = CMAP.D, want = {}, idx = (n) => D.names.indexOf(n), add = (m, o) => { if (o[0] >= 0 && D.maps[m]) (want[m] = want[m] || []).push(o); };
+    const D = CMAP.D, want = {}, solid = {}, idx = (n) => D.names.indexOf(n), add = (m, o) => { if (o[0] >= 0 && D.maps[m]) (want[m] = want[m] || []).push(o); };
     for (const r of EV.list) {
       if (!D.maps[r.map] || !EV.visible(r, S)) continue;
       const lk = EV.look(r.ev, S), pos = EV.pos(r.ev, S);
-      if (lk.k === 'sprite' && lk.name) add(r.map, [idx(lk.name), pos[0] * T + 8, (pos[1] + 1) * T, 'ev']);
-      else if (lk.k === 'drop') add(r.map, [idx(ARTS.indexOf(lk.art) >= 0 ? lk.art : 'loot_' + (lk.art || 'coins')), pos[0] * T + 8, pos[1] * T + 14, 'ev']);
+      let o = null;
+      if (lk.k === 'sprite' && lk.name) o = [idx(lk.name), pos[0] * T + 8, (pos[1] + 1) * T, 'ev'];
+      else if (lk.k === 'drop') o = [idx(ARTS.indexOf(lk.art) >= 0 ? lk.art : 'loot_' + (lk.art || 'coins')), pos[0] * T + 8, pos[1] * T + 14, 'ev'];
+      if (!o) continue;
+      const layer = lk.layer || (lk.k === 'sprite' ? 'same' : 'below');   // Ebene: below (man läuft darüber), same (gleiche Ebene wie der Spieler: Sperre), above (man läuft darunter)
+      if (LAYER[layer]) o[4] = LAYER[layer];
+      add(r.map, o);
+      if (layer === 'same' && !lk.nosolid && lk.k === 'sprite') {
+        const sw = Math.max(1, Math.min(12, lk.sw | 0 || 1)), sh = Math.max(1, Math.min(12, lk.sh | 0 || 1));
+        (solid[r.map] = solid[r.map] || []).push([pos[0] * T + 8 - sw * 8, (pos[1] - sh + 1) * T, sw * T, sh * T]);
+      }
     }
     for (const o of (S.mev && S.mev.objs) || []) add(o.map, [idx(o.name), o.x * T + 8, (o.y + 1) * T, 'ev']);
     for (const id of new Set(Object.keys(want).concat(Object.keys(objSig)))) {
@@ -284,6 +383,10 @@
       m.objs = m.objs.filter(o => o[3] !== 'ev').concat(w);
       if (sig) objSig[id] = sig; else delete objSig[id];
       if (CMAP.addMap) CMAP.addMap(id, m);
+    }
+    if (CMAP.setSolids) for (const id of new Set(Object.keys(solid).concat(Object.keys(solidSig)))) {
+      const sig = JSON.stringify(solid[id] || []); if ((solidSig[id] || '[]') === sig) continue;
+      if (sig === '[]') delete solidSig[id]; else solidSig[id] = sig; CMAP.setSolids(id, solid[id]);
     }
   };
 
@@ -358,7 +461,9 @@
       const map = ctx.map;
       if (c.what === 'event') {
         const src = EV.base.find(r => r.map === map && r.ev.id === c.src); if (!src) return;
-        mutate(s => { s.mev = s.mev || {}; s.mev.clones = s.mev.clones || []; s.mev.cn = (s.mev.cn || 0) + 1; s.mev.clones.push({ id: c.src + '_c' + s.mev.cn, map, src: c.src, x: c.x | 0, y: c.y | 0 }); });
+        let nid = null;
+        mutate(s => { s.mev = s.mev || {}; s.mev.clones = s.mev.clones || []; s.mev.cn = (s.mev.cn || 0) + 1; nid = c.src + '_c' + s.mev.cn; s.mev.clones.push({ id: nid, map, src: c.src, x: c.x | 0, y: c.y | 0 }); });
+        EV.clones(S); EV.lastClone = EV.list.find(r => r.map === map && r.ev.id === nid) || null;   // für den Auslöser „Wird erzeugt“
       } else if (c.name) {
         mutate(s => { s.mev = s.mev || {}; s.mev.objs = s.mev.objs || []; s.mev.objs.push({ map, name: c.name, x: c.x | 0, y: c.y | 0 }); });
       }

@@ -5,6 +5,8 @@
 //    GET /api/mapedit/status            → { canSave }
 //    PUT /api/mapedit/sheet/<datei>.png   Tileset-Blatt einer Karte (rohes PNG) → public/academy/assets/map/ts/
 //    PUT /api/mapedit/map/<id>            { map, tileset|null } → maps/<id>.json, ts/<id>.json, maps/_bundle.json
+//    DELETE /api/mapedit/map/<id>         löscht eine selbst angelegte Karte (Originalkarten aus world.json bleiben) samt Tileset
+//    POST /api/mapedit/rename/<id>        { to } benennt die Kennung einer selbst angelegten Karte um und zieht alle Verweise nach
 //
 //  Das ist ein Entwickler-Werkzeug: es schreibt in den Quellbaum (public/academy/assets/map/). Es ist deshalb nur AN, wenn
 //  PP_MAPEDIT=1 gesetzt ist, oder (ohne Produktivmodus) für Anfragen von localhost. Sonst gibt status { canSave: false } zurück
@@ -49,7 +51,8 @@ function world() {
 
 const EVID_RE = /^[A-Za-z0-9_]{1,40}$/;
 const CMD_TYPES = new Set(['say', 'text', 'think', 'choice', 'if', 'flag', 'var', 'wait', 'end', 'scene', 'time', 'aff', 'coins', 'item', 'card', 'clothes', 'duel', 'teleport', 'goto', 'camera', 'lock', 'playerMove', 'playerFace', 'screen',
-  'evctl', 'evMove', 'spawn', 'portrait', 'sidechar', 'fade', 'sound', 'menu']);   // Befehle der Events (public/academy/mapedit/cmds.js, academy/src/core/map-events.js)
+  'evctl', 'evMove', 'spawn', 'portrait', 'sidechar', 'fade', 'sound', 'menu', 'call']);   // Befehle der Events (public/academy/mapedit/cmds.js, academy/src/core/map-events.js)
+const TRIGS = ['talk', 'touch', 'auto', 'spawn', 'remove', 'call', 'arrive', 'start', 'parallel'];
 function b64len(s) { if (typeof s !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(s)) return -1; return Buffer.from(s, 'base64').length; }
 
 /** prüft einen Kartendatensatz (wie in world.json + events/tileset); wirft bei Fehlern */
@@ -82,7 +85,7 @@ function checkMap(id, m) {
       if (!e || typeof e !== 'object' || typeof e.id !== 'string' || !EVID_RE.test(e.id) || !Number.isInteger(e.x) || !Number.isInteger(e.y) || !Array.isArray(e.pages) || e.pages.length < 1 || e.pages.length > 60) bad('events: ungültiger Eintrag');
       if (ids.has(e.id)) bad('events: doppelte ID ' + e.id); ids.add(e.id);
       if (e.look != null && (typeof e.look !== 'object' || !['person', 'sprite', 'drop', 'none'].includes(e.look.k))) bad('events: Aussehen ungültig');
-      for (const pg of e.pages) { if (!pg || typeof pg !== 'object') bad('events: Seite ungültig'); if (pg.trig != null && !['talk', 'touch', 'auto'].includes(pg.trig)) bad('events: Auslöser ungültig'); walk(pg.cmds || [], 0); }
+      for (const pg of e.pages) { if (!pg || typeof pg !== 'object') bad('events: Seite ungültig'); if (pg.trig != null && !TRIGS.includes(pg.trig)) bad('events: Auslöser ungültig'); walk(pg.cmds || [], 0); }
     }
   }
   if (m.inside != null && typeof m.inside !== 'boolean') bad('inside ungültig');
@@ -102,6 +105,28 @@ function readBundle() {
   const f = path.join(MAPDIR, 'maps', '_bundle.json');
   try { const j = JSON.parse(fs.readFileSync(f, 'utf8')); if (j && j.maps) return j; } catch (e) { /* neu */ }
   return { v: 1, maps: {} };
+}
+
+/** Dateien des Tilesets einer Karte (ts/<id>.json und die Blätter in allen Fassungen) */
+function tsFiles(id) {
+  let l = []; try { l = fs.readdirSync(path.join(MAPDIR, 'ts')); } catch (e) { }
+  return l.filter(f => { const m = SHEET_RE.exec(f); return f === id + '.json' || (m && m[1] === id); });
+}
+/** ändert in einem Kartendatensatz (oder dem gemeinsamen Bündel) jeden Verweis auf die Karte from zu to; liefert die Zahl der Änderungen */
+function rewriteRefs(m, from, to) {
+  let n = 0;
+  const walk = x => {
+    if (Array.isArray(x)) { x.forEach(walk); return; }
+    if (!x || typeof x !== 'object') return;
+    for (const k of Object.keys(x)) {
+      if ((k === 'map') && x[k] === from) { x[k] = to; n++; } else walk(x[k]);
+    }
+  };
+  walk(m.events);
+  if (Array.isArray(m.doors)) for (const d of m.doors) if (d && d[2] === from) { d[2] = to; n++; }
+  if (m.exits) for (const k of Object.keys(m.exits)) if (m.exits[k] === from) { m.exits[k] = to; n++; }
+  if (Array.isArray(m.out) && m.out[0] === from) { m.out[0] = to; n++; }
+  return n;
 }
 
 module.exports = function registerMapedit(app, express) {
@@ -134,6 +159,45 @@ module.exports = function registerMapedit(app, express) {
       if (body.tileset) atomicWrite(path.join(MAPDIR, 'ts', id + '.json'), JSON.stringify(body.tileset));
       atomicWrite(path.join(MAPDIR, 'maps', '_bundle.json'), JSON.stringify(b));
     }).then(() => res.json({ ok: true }), e => res.status(500).json({ error: String(e.message || e) }));
+  });
+
+  // Eine selbst angelegte Karte (nicht in world.json) löschen: Datensatz, Tileset und Blätter, Eintrag im Bündel
+  app.delete('/api/mapedit/map/:id', (req, res) => {
+    if (!allowed(req)) return res.status(403).json({ error: 'Speichern ist hier ausgeschaltet.' });
+    const id = String(req.params.id || '');
+    if (!ID_RE.test(id)) return res.status(400).json({ error: 'Karten-ID ungültig' });
+    if (world().ids.has(id)) return res.status(409).json({ error: 'Das ist eine Originalkarte des Spiels – sie kann nicht gelöscht werden.' });
+    serial(() => {
+      const b = readBundle(); delete b.maps[id];
+      for (const f of tsFiles(id)) fs.rmSync(path.join(MAPDIR, 'ts', f), { force: true });
+      fs.rmSync(path.join(MAPDIR, 'maps', id + '.json'), { force: true });
+      atomicWrite(path.join(MAPDIR, 'maps', '_bundle.json'), JSON.stringify(b));
+    }).then(() => res.json({ ok: true }), e => res.status(500).json({ error: String(e.message || e) }));
+  });
+
+  app.post('/api/mapedit/rename/:id', (req, res) => {
+    if (!allowed(req)) return res.status(403).json({ error: 'Speichern ist hier ausgeschaltet.' });
+    const id = String(req.params.id || ''), to = String((req.body || {}).to || '');
+    if (!ID_RE.test(id) || !ID_RE.test(to)) return res.status(400).json({ error: 'Karten-ID ungültig' });
+    if (world().ids.has(id)) return res.status(409).json({ error: 'Originalkarten behalten ihre Kennung (Geschichte und Orte verweisen darauf). Den Namen kannst du ändern.' });
+    const b0 = readBundle();
+    if (!b0.maps[id]) return res.status(404).json({ error: 'Karte nicht gespeichert' });
+    if (world().ids.has(to) || b0.maps[to]) return res.status(409).json({ error: 'Es gibt schon eine Karte mit dieser Kennung.' });
+    serial(() => {
+      const b = readBundle(); const m = b.maps[id]; delete b.maps[id]; b.maps[to] = m;
+      let n = 0;
+      for (const [k, v] of Object.entries(b.maps)) { n += rewriteRefs(v, id, to); }
+      if (b.common) n += rewriteRefs(b.common, id, to);
+      for (const f of tsFiles(id)) {
+        const nf = to + f.slice(id.length);
+        if (/\.json$/.test(f)) { const ts = JSON.parse(fs.readFileSync(path.join(MAPDIR, 'ts', f), 'utf8')); ts.id = to; atomicWrite(path.join(MAPDIR, 'ts', nf), JSON.stringify(ts)); fs.rmSync(path.join(MAPDIR, 'ts', f), { force: true }); }
+        else fs.renameSync(path.join(MAPDIR, 'ts', f), path.join(MAPDIR, 'ts', nf));
+      }
+      fs.rmSync(path.join(MAPDIR, 'maps', id + '.json'), { force: true });
+      for (const [k, v] of Object.entries(b.maps)) atomicWrite(path.join(MAPDIR, 'maps', k + '.json'), JSON.stringify(v));
+      atomicWrite(path.join(MAPDIR, 'maps', '_bundle.json'), JSON.stringify(b));
+      return n;
+    }).then(n => res.json({ ok: true, refs: n }), e => res.status(500).json({ error: String(e.message || e) }));
   });
 };
 module.exports._test = { checkMap, checkTileset, SHEET_RE };

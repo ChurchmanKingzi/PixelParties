@@ -172,7 +172,91 @@
     E.D.maps[id] = rec; E.newMaps = E.newMaps || new Set(); E.newMaps.add(id);
     await E.open(id, { force: true, noDraft: true });
     E.forceSave = true; E.dirty = true; E.dirtyChanged();
-    E.toast('Karte „' + rec.name + '“ angelegt – sie wird erst mit „Speichern“ Teil des Spiels.', false, 5000);
+    // Sofort einmal speichern: die Karte existiert dann dauerhaft (Datei, Tileset, Bündel), auch wenn der Editor gleich zugeht
+    if (E.canSave) { await E.save(); }
+    else E.toast('Karte „' + rec.name + '“ angelegt – dieser Server speichert nicht; sie bleibt nur als Entwurf im Browser.', true, 6000);
   }
+  /** Verweise anderer Karten auf die Karte id: [{ map, what }] (Türen, Ränder, Ausgänge, Event-Befehle) */
+  E.refsTo = id => {
+    const out = [];
+    for (const [k, m] of Object.entries(E.D.maps)) {
+      if (k === id) continue;
+      for (const d of m.doors || []) if (d && d[2] === id) out.push({ map: k, what: 'Tür' });
+      for (const [dir, v] of Object.entries(m.exits || {})) if (v === id) out.push({ map: k, what: 'Rand ' + dir });
+      if (m.out && m.out[0] === id) out.push({ map: k, what: 'Ausgang' });
+      const walk = x => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') for (const key of Object.keys(x)) { if (key === 'map' && x[key] === id) out.push({ map: k, what: 'Event-Befehl' }); else walk(x[key]); } };
+      walk(m.events);
+    }
+    return out;
+  };
+  E.deleteMap = async () => {
+    const M = E.M, id = M.id;
+    if (E.origIds.has(id)) { E.toast('Das ist eine Originalkarte des Spiels – sie bleibt. (Änderungen lassen sich per Git zurücknehmen.)', true, 5000); return; }
+    const refs = E.refsTo(id), names = [...new Set(refs.map(r => (E.D.maps[r.map].name || r.map)))];
+    const ok = await ui.confirm('Karte „' + (M.name || id) + '“ löschen?', 'Die Karte samt Tileset wird vom Server entfernt.' + (refs.length ? '\n\nAchtung: ' + refs.length + ' Verweis(e) in ' + names.slice(0, 6).join(', ') + (names.length > 6 ? ' …' : '') + ' zeigen auf sie (Teleports, Türen, Ränder) und laufen dann ins Leere. Prüfe sie danach.' : '') + '\n\nDas lässt sich nicht rückgängig machen.', 'Löschen', 'Abbrechen');
+    if (!ok) return;
+    if (E.canSave && E.bundle[id]) {
+      const r = await fetch('/api/mapedit/map/' + encodeURIComponent(id), { method: 'DELETE' });
+      if (!r.ok) { E.toast('Löschen fehlgeschlagen: ' + ((await r.json().catch(() => ({}))).error || r.status), true, 6000); return; }
+    }
+    delete E.D.maps[id]; delete E.bundle[id]; E.newMaps && E.newMaps.delete(id); E.dirty = false; E.forceSave = false;
+    try { localStorage.removeItem('ppme.draft.' + id); } catch (e) { }
+    E.toast('Karte gelöscht.');
+    const next = E.D.maps.campus_core ? 'campus_core' : Object.keys(E.D.maps)[0];
+    await E.open(next, { force: true }); E.ui.mapListDirty = true;
+  };
+  E.renameMapId = async () => {
+    const M = E.M, id = M.id;
+    if (E.origIds.has(id)) { E.toast('Originalkarten behalten ihre Kennung, weil Geschichte und Orte darauf verweisen. Den Namen kannst du ändern.', true, 6000); return; }
+    if (E.dirty && !(await ui.confirm('Erst speichern?', 'Die Kennung lässt sich nur ändern, wenn nichts Ungespeichertes offen ist. Jetzt speichern und fortfahren?', 'Speichern und weiter', 'Abbrechen'))) return;
+    if (E.dirty) await E.save();
+    const inp = el('input', { type: 'text', value: id, style: 'width:100%' }), err = el('div', { style: 'color:#ef9a8c;min-height:1.2em' });
+    const go = async () => {
+      const to = inp.value.trim();
+      if (!/^[a-z0-9_]{1,64}$/.test(to)) { err.textContent = 'Nur a–z, 0–9 und _.'; return; }
+      if (to === id) { ui.closeModal(); return; }
+      if (E.D.maps[to]) { err.textContent = 'Diese Kennung gibt es schon.'; return; }
+      const r = await fetch('/api/mapedit/rename/' + encodeURIComponent(id), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { err.textContent = j.error || ('Fehler ' + r.status); return; }
+      ui.closeModal(); E.dirty = false; try { localStorage.setItem('ppme.last', to); } catch (e) { }
+      location.href = location.pathname + '?map=' + encodeURIComponent(to);
+    };
+    ui.openModal(ui.win('Kennung ändern', el('div', { style: 'display:flex;flex-direction:column;gap:8px;width:min(440px,90vw)' }, el('div', { class: 'muted' }, 'Die Kennung (ID) steckt in Dateinamen und Verweisen. Alle Teleports, Türen, Ränder und Ausgänge in deinen gespeicherten Karten werden mitgezogen (' + E.refsTo(id).length + ' gefunden).'), inp, err),
+      [el('span', { class: 'grow' }), el('button', { class: 'btn', onclick: ui.closeModal }, 'Abbrechen'), el('button', { class: 'btn primary', onclick: go }, 'Umbenennen')]), { esc: ui.closeModal, enter: go });
+    setTimeout(() => { inp.focus(); inp.select(); }, 30);
+  };
+  // ───────── Testen im Spiel ─────────
+  /** Spielt die gespeicherte Karte im echten Spiel (Duelle laufen echt): o = { x, y, run: { ev, page } }; speichert vorher, falls nötig */
+  E.playtest = async (o) => {
+    o = o || {};
+    if (window.parent === window) { E.toast('Testen geht nur im Spiel: Hauptmenü, viermal die 3.', true, 5000); return; }
+    if (!E.M) return;
+    if ((E.dirty || E.forceSave)) {
+      if (!E.canSave) { E.toast('Dieser Server speichert nicht – zum Testen müsste die Karte gespeichert sein.', true, 6000); return; }
+      if (!(await ui.confirm('Erst speichern?', 'Das Spiel lädt die gespeicherte Karte. Jetzt speichern und testen?', 'Speichern und testen', 'Abbrechen'))) return;
+      await E.save(); if (E.dirty) return;
+    }
+    const M = E.M, sp = M.spawn || [Math.floor(M.w / 2), Math.floor(M.h / 2)];
+    const st = o.x != null ? { x: o.x, y: o.y } : { x: sp[0], y: sp[1] };
+    const base = localStorage.getItem('ppme.testbase') || 'save';
+    try { localStorage.setItem('ppme.last', M.id); } catch (e) { }
+    window.parent.postMessage({ type: 'mapedit-test', test: { map: M.id, x: st.x, y: st.y, base, run: o.run ? { map: M.id, ev: o.run.ev, page: o.run.page | 0 } : null } }, '*');
+  };
+  E.openPlaytest = async (at) => {
+    const M = E.M; if (!M) return;
+    const sp = M.spawn || [Math.floor(M.w / 2), Math.floor(M.h / 2)], o = at || { x: sp[0], y: sp[1] };
+    const base = el('select', {}, el('option', { value: 'save' }, 'Kopie meines Spielstands (Fortschritt bleibt unberührt)'), el('option', { value: 'test' }, 'Teststand: Tag 5, nach dem Unterricht')); base.value = localStorage.getItem('ppme.testbase') || 'save';
+    base.addEventListener('change', () => localStorage.setItem('ppme.testbase', base.value));
+    const nx = el('input', { type: 'number', value: o.x, min: 0, max: M.w - 1, style: 'width:64px;flex:none' }), ny = el('input', { type: 'number', value: o.y, min: 0, max: M.h - 1, style: 'width:64px;flex:none' });
+    nx.addEventListener('input', () => { o.x = +nx.value || 0; }); ny.addEventListener('input', () => { o.y = +ny.value || 0; });
+    const pk = el('button', { class: 'btn small', onclick: async () => { const r = await E.pickTarget({ only: M.id, map: M.id, x: o.x, y: o.y, title: 'Startfeld wählen', hint: 'Hier startet der Test.' }); E.openPlaytest(r ? { x: r.x, y: r.y } : o); } }, 'Auf Karte wählen …');
+    const cell = el('div', { class: 'row' }, el('label', {}, 'Startfeld'), nx, ny, pk);
+    const go = () => { ui.closeModal(); E.playtest({ x: o.x, y: o.y }); };
+    ui.openModal(ui.win('Karte im Spiel testen', el('div', { style: 'display:flex;flex-direction:column;gap:8px;width:min(520px,92vw)' },
+      el('div', { class: 'muted' }, 'Das echte Spiel startet auf „' + (M.name || M.id) + '“ am gewählten Feld – mit echten Duellen, Gesprächen, Ton. Der Test läuft auf einer Kopie; nichts davon landet in deinem Spielstand. „Back to editor“ oben im Spiel führt hierher zurück.'),
+      cell, el('div', { class: 'row' }, el('label', {}, 'Spielstand'), base)),
+      [el('span', { class: 'grow' }), el('button', { class: 'btn', onclick: ui.closeModal }, 'Abbrechen'), el('button', { class: 'btn primary', onclick: go }, '▶ Testen')]), { esc: ui.closeModal, enter: go });
+  };
   E.isNewMap = id => !!(E.newMaps && E.newMaps.has(id) && !E.bundle[id]);
 })();

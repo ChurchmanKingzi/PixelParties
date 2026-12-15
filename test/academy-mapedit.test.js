@@ -147,7 +147,7 @@ test('map-events: letzte passende Seite gilt (Uhrzeit auch über Mitternacht, Me
   const sc = STORY.scenes.mev_radio_ev1_0; assert.ok(sc, 'Szene fehlt');
   assert.deepEqual(plain(sc.steps[0]), { say: 'ansel', text: 'Hi' }, 'ohne Sprecher spricht die Figur selbst');
   assert.deepEqual(plain(sc.steps[1].choice[0].steps), [{ flag: 'f1' }]);
-  assert.deepEqual(plain(sc.steps[2]), { mapTo: ['radio', 3, 4] });
+  assert.deepEqual(plain(sc.steps[2]), { tpNow: ['radio', 3, 4] }, 'Teleport bricht den Ablauf sofort ab');
   const ppl = EV.people(S, id => 'spr:' + id, () => true);
   assert.equal(ppl.length, 1);
   assert.deepEqual(plain(ppl[0].near), ['radio', 5, 6, 'fest']);
@@ -193,8 +193,9 @@ test('map-events: Ansprechen und Berühren sind getrennte Auslöser mit eigener 
   assert.equal(EV.pick(ev, S, 'talk'), 2, 'späte Ansprech-Seite');
   assert.equal(EV.pick(ev, S, 'touch'), 1, 'Berühren bleibt unberührt davon');
   assert.equal(EV.pick(ev, S, 'auto'), -1, 'kein Betreten-Auslöser');
-  assert.ok(STORY.scenes.mev_m_p_1.silent, 'reine Merker-Seite läuft ohne Gespräch');
-  assert.ok(!STORY.scenes.mev_m_p_0.silent, 'Dialog öffnet das Gespräch');
+  S.flags.late = false;
+  assert.equal(EV.run('mev:m:p', S, 'touch').silent, true, 'reine Merker-Seite läuft ohne Gespräch');
+  assert.equal(EV.run('mev:m:p', S, 'talk').silent, false, 'Dialog öffnet das Gespräch');
 });
 test('map-events: Bedingungen (Merker, Zahl, Gegenstand, Tageszeit, Verknüpfung)', () => {
   const { EV } = loadEvents();
@@ -216,7 +217,7 @@ test('Befehlskatalog: Editor, Server und Spiel kennen dieselben Befehle, jeder w
   for (const d of defs) { assert.ok(server.has(d), d + ' fehlt im Server'); assert.ok(runtime.has(d), d + ' fehlt im Spiel'); }
   const { EV } = loadEvents();
   const sample = { say: { text: 'x' }, text: { text: 'x' }, think: { text: 'x' }, choice: { opts: [{ text: 'a', cmds: [{ t: 'text', text: 'y' }] }] }, if: { cond: { flag: 'a' }, then: [{ t: 'text', text: 't' }], else: [{ t: 'text', text: 'e' }] },
-    flag: { name: 'f' }, var: { name: 'v', op: 'add', val: 1 }, wait: { ms: 300 }, end: {}, scene: { id: 'x' }, time: { mode: 'add', min: 30 }, aff: { who: 'lena', act: 'add', n: 2 }, coins: { act: 'add', n: 5 },
+    call: { id: 'x' }, flag: { name: 'f' }, var: { name: 'v', op: 'add', val: 1 }, wait: { ms: 300 }, end: {}, scene: { id: 'x' }, time: { mode: 'add', min: 30 }, aff: { who: 'lena', act: 'add', n: 2 }, coins: { act: 'add', n: 5 },
     item: { name: 'Bag of Flour', act: 'add', n: 1 }, card: { name: 'X', act: 'add', n: 1 }, clothes: { act: 'giveWear', id: 'beanie' }, duel: { opp: 'ansel', win: [], lose: [] }, teleport: { map: 'm', x: 1, y: 2 },
     camera: { to: 'cell', x: 1, y: 1 }, lock: { on: true }, playerMove: { mode: 'dir', dir: 'N', n: 2 }, playerFace: { dir: 'S' }, screen: { to: 'cut' }, evctl: { act: 'hide' }, evMove: { x: 1, y: 1 }, spawn: { what: 'object', sprite: 'bench', x: 1, y: 1 },
     portrait: { act: 'enter', who: 'lena' }, sidechar: { act: 'show', who: 'lena' }, fade: { dir: 'out' }, sound: { kind: 'sfx', name: 'ding' }, menu: { which: 'cards' } };
@@ -226,7 +227,7 @@ test('Befehlskatalog: Editor, Server und Spiel kennen dieselben Befehle, jeder w
     assert.ok(out.length >= (d === 'end' || d === 'if' ? 1 : 1), d + ' ergibt Schritte');
   }
   const out = plain(EV.compile([{ t: 'teleport', map: 'm', x: 1, y: 2 }, { t: 'item', name: 'K', act: 'remove', n: 2 }, { t: 'aff', who: 'lena', act: 'sub', n: 3 }], { ev: { id: 'e' }, map: 'm', n: 0 }));
-  assert.deepEqual(out, [{ mapTo: ['m', 1, 2] }, { item: 'K', n: -2 }, { add: { aff_lena: -3 } }]);
+  assert.deepEqual(out, [{ tpNow: ['m', 1, 2] }, { item: 'K', n: -2 }, { add: { aff_lena: -3 } }]);
 });
 test('Neue Karte: Server nimmt Karten ohne Bündel-Vorlage mit Events (Aussehen, Auslöser, Befehle) an und weist Unfug ab', async () => {
   await withApi({ NODE_ENV: 'development', PP_MAPEDIT: null }, async (base) => {

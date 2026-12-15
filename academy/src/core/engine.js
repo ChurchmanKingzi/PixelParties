@@ -432,7 +432,8 @@
     const solidIn = (a, tx, ty) => tx < 0 || ty < 0 || tx >= a.w || ty >= a.h || a.block[ty * a.w + tx] === 1 || a.terr[ty * a.w + tx] < WATER;
     // rects: pixelgenaue Sperrflächen [x, y, w, h] in Kartenpixeln, wo eine Grafik nicht an der Kachelgrenze endet (sonst stünde
     // man eine halbe Kachel vor ihr still). Geprüft wird derselbe Fußkasten wie bei den Kacheln (x ± 3, y − 4 … y).
-    const rectHit = (a, x, y) => { const R = a.rects; if (!R || !R.length) return false; for (const r of R) if (x + 3 >= r[0] && x - 3 < r[0] + r[2] && y >= r[1] && y - 4 < r[1] + r[3]) return true; return false; };
+    const solids = {};   // Kartenkennung -> Sperrflächen, die zur Laufzeit dazukommen (Karten-Ereignisse mit Ebene „gleich“): CMAP.setSolids
+    const rectHit = (a, x, y) => { for (const R of [a.rects, solids[a.id]]) { if (!R || !R.length) continue; for (const r of R) if (x + 3 >= r[0] && x - 3 < r[0] + r[2] && y >= r[1] && y - 4 < r[1] + r[3]) return true; } return false; };
     const drumHit = (a, x, y) => { const R = a.drums; if (!R || !R.length) return false; for (const d of R) if (inDrum(d, x - 3, y) || inDrum(d, x + 3, y) || inDrum(d, x - 3, y - 4) || inDrum(d, x + 3, y - 4)) return true; return false; };
     const hitIn = (a, x, y) => rectHit(a, x, y) || drumHit(a, x, y) || solidIn(a, Math.floor((x - 3) / T), Math.floor((y - 4) / T)) || solidIn(a, Math.floor((x + 3) / T), Math.floor((y - 4) / T)) || solidIn(a, Math.floor((x - 3) / T), Math.floor(y / T)) || solidIn(a, Math.floor((x + 3) / T), Math.floor(y / T));
     const hitPerson = (x, y) => people.some(p => p.map === A.id && Math.abs(p.x - x) < 9 && Math.abs(p.y - y) < 7);
@@ -1311,7 +1312,8 @@
       figs.sort((a, b) => a.y - b.y);
       const drawFig = f => f.cut ? drawFigure(f.sheet, walkFrame(f.sheet, f.p.moving, f.p.step), f.p.x, f.p.y, f.p.face, f.p.dir) : f.me ? drawFigure(hero, walkFrame(hero, P.moving, P.step), P.x, P.y, P.face, P.dir) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : f.p.walk ? walkFrame(f.p.sprite, f.p.moving, f.p.step) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face, f.p.dir);
       const list = [];
-      for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (!OMf(o[0])[6] && o[1] > xa && o[1] < xb) list.push(o);
+      const lowL = [], highL = [];   // Ebene eines Karten-Ereignisses (o[4]): 'b' unter allem (man läuft darüber), 'a' über allem (man läuft darunter)
+      for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (!OMf(o[0])[6] && o[1] > xa && o[1] < xb) { if (o[4] === 'b') lowL.push(o); else if (o[4] === 'a') highL.push(o); else list.push(o); }
       let floor = 0;
       for (const f of figs) {
         const sw = figW(f.sheet), sh = figH(f.sheet);
@@ -1330,9 +1332,11 @@
         const late = f.again.filter(i => i < f.at); if (!late.length) return;
         g.save(); g.beginPath(); g.rect(f.bx - cam.x, f.by - cam.y, f.bw, f.bh); g.clip(); for (const i of late) drawObj(list[i]); g.restore();
       };
+      for (const o of lowL) drawObj(o);
       for (let i = 0; i < list.length; i++) { while (fi < figs.length && figs[fi].at <= i) place(figs[fi++]); drawObj(list[i]); }
       while (fi < figs.length) place(figs[fi++]);
       for (const f of overFigs) drawFig(f);
+      for (const o of highL) drawObj(o);
       // Rauch und Dampf von Dächern, Schloten und Spalten (map-anim.js): über den Figuren, unter dem Wetter (Regen fällt davor)
       if (AN) AN.over(g, VW, VH, cam, time, animTone(), animWindy());
       // Wetter des Gastgebers (weather.js): über allen Figuren, unter den Markierungen; ganze Kartenpixel, Palette, Raster statt Alpha
@@ -1505,6 +1509,8 @@
       // Eingabe sperren/freigeben (Karten-Editor, Befehl „Steuerung unterdrücken“): der Spieler steht still, die Figuren der Karte laufen weiter
       lock(v) { locked = !!v; if (locked) { keys.clear(); pointer = null; } },
       get locked() { return locked; },
+      // Sperrflächen [x, y, w, h] (Kartenpixel) einer Karte, die zur Laufzeit gelten (nicht in world.json); leer = aufheben
+      setSolids(id, rects) { if (rects && rects.length) solids[id] = rects; else delete solids[id]; },
       // Kamerafahrt über Kachelpunkte [[tx, ty], …], msPer je Strecke; endet wieder beim Spieler. Liefert ein Promise.
       // msPer: Mindestdauer je Strecke; längere Strecken fahren mit höchstens pxPerS Pixeln je Sekunde; an jedem Ort holdMs Halt.
       pan(tiles, msPer, opt) {

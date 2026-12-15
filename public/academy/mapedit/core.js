@@ -52,6 +52,7 @@
     E.invName = Object.fromEntries(Object.entries(D.decoIdx).map(([n, k]) => [k, n]));
     E.thumbs = E.img(MAPDIR + 'lib/thumbs.png');
     E.thumbsP = E.imgP(MAPDIR + 'lib/thumbs.png');
+    E.origIds = new Set(Object.keys(D.maps));                                 // Karten aus world.json (die lassen sich nicht löschen/umbenennen)
     for (const id of Object.keys(E.bundle)) D.maps[id] = E.bundle[id];       // bearbeitete Karten gelten wie im Spiel
     E.ui.init();
     const q = new URLSearchParams(location.search).get('map') || localStorage.getItem('ppme.last');
@@ -63,7 +64,7 @@
   E.mapInfo = id => D().maps[id];
   const D = () => E.D;
   E.isOutdoor = m => !m.inside || !!m.ship;
-  E.mapList = () => Object.entries(E.D.maps).map(([id, m]) => ({ id, name: m.name || id, inside: !!m.inside && !m.ship, out: m.out ? m.out[0] : null, edited: !!E.bundle[id] }));
+  E.mapList = () => Object.entries(E.D.maps).map(([id, m]) => ({ id, name: m.name || id, inside: !!m.inside && !m.ship, out: m.out ? m.out[0] : null, edited: !!E.bundle[id], mine: !E.origIds.has(id) }));
 
   /** Datensatz (wie in world.json) -> Karte mit Typed Arrays (terr, block, deco), ohne Ereignisse zu ergänzen */
   E.decode = rec => {

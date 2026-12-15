@@ -233,6 +233,7 @@ const acadSetSound = (on) => {
 
 function AcademyScreen() {
   const { setScreen, notify, setBgmMode, user } = useContext(AppContext);
+  const [edTest] = useState(() => window.__ppAcademyTest || null);   // Test aus dem Karten-Editor ({ map, x, y, run }) oder null
   const frameRef = useRef(null);
   const pendingRef = useRef(null);    // { duelId } solange ein Duell angefragt oder im Gange ist
   const outcomeRef = useRef(null);    // true/false aus campaign_duel_result
@@ -298,6 +299,9 @@ function AcademyScreen() {
       } else if (m.type === 'reset') {
         saveRef.current.next = null;
         api('/academy/state', { method: 'DELETE' }).catch(() => {}).then(() => post({ type: 'reset_done' }));
+      } else if (m.type === 'edtest_exit') {
+        // Test aus dem Karten-Editor beendet: zurück in den Editor (der Testspielstand verfällt)
+        window.__ppAcademyTest = null; setBgmMode && setBgmMode('menu'); setScreen('mapeditor');
       } else if (m.type === 'exit') {
         if (window.playSFX) window.playSFX('ui_click');
         setBgmMode('menu');
@@ -578,7 +582,7 @@ function AcademyScreen() {
         <iframe
           ref={frameRef}
           className="academy-frame"
-          src="/academy/index.html?game=1"
+          src={'/academy/index.html?game=1' + (edTest ? '&edtest=' + encodeURIComponent(JSON.stringify(edTest)) : '')}
           title="Pixel Academy"
           style={{ width: '100%', height: '100%', border: 0, display: 'block' }}
           onLoad={() => { try { frameRef.current.focus(); } catch (e) {} }}
@@ -682,7 +686,12 @@ function MapEditorScreen() {
   const frameRef = useRef(null);
   useEffect(() => {
     const onMsg = (e) => {
-      if (e.origin !== window.location.origin || !e.data || e.data.type !== 'mapedit-exit') return;
+      if (e.origin !== window.location.origin || !e.data) return;
+      if (e.data.type === 'mapedit-test' && e.data.test && typeof e.data.test === 'object') {
+        // „Testen“ im Editor: die Academy startet auf einer Kopie des Spielstands (Karte/Feld/Ablauf aus e.data.test), Duelle laufen echt
+        window.__ppAcademyTest = e.data.test; setScreen('academy'); return;
+      }
+      if (e.data.type !== 'mapedit-exit') return;
       if (window.playSFX) window.playSFX('ui_click');
       setBgmMode && setBgmMode('menu');
       setScreen('menu');

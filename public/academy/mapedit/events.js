@@ -7,8 +7,15 @@
 (function () {
   'use strict';
   const E = window.PPME, T = E.T, el = E.el;
-  const TRIG = [['talk', 'Ansprechen'], ['touch', 'Berühren'], ['auto', 'Beim Betreten']];
-  const TRIG_HELP = { talk: 'Startet, wenn der Spieler davorsteht und die Aktionstaste (Leertaste/Klick) drückt.', touch: 'Startet, sobald der Spieler das Feld betritt (bei Figuren: an sie herantritt). Erneut erst nach dem Weggehen.', auto: 'Startet einmal, wenn der Spieler die Karte betritt.' };
+  const TRIG = [['talk', 'Ansprechen'], ['touch', 'Berühren'], ['auto', 'Beim Betreten'], ['spawn', 'Wird erzeugt'], ['remove', 'Wird gelöscht'], ['call', 'Aufgerufen'], ['arrive', 'Erreicht Ort'], ['start', 'Sobald erfüllt'], ['parallel', 'Parallel']];
+  const TRIG_LETTER = { talk: 'A', touch: 'B', auto: 'S', spawn: 'E', remove: 'L', call: 'C', arrive: 'O', start: 'R', parallel: 'P' };
+  const TRIG_HELP = { talk: 'Startet, wenn der Spieler davorsteht und die Aktionstaste (Leertaste/Klick) drückt.', touch: 'Startet, sobald der Spieler das Feld betritt (bei Figuren: an sie herantritt). Erneut erst nach dem Weggehen.', auto: 'Startet einmal, wenn der Spieler die Karte betritt.',
+    spawn: 'Startet, wenn dieses Event neu entsteht (Befehl „Objekt oder Event erzeugen“ als Kopie, oder „Event wieder zeigen“). Gut für Auftritte mit Effekt.',
+    remove: 'Startet, wenn dieses Event gelöscht wird (Befehl „Event steuern › entfernen“) – nach dem Löschen, z. B. Abschiedstext oder Beute.',
+    call: 'Startet nur, wenn ein anderes Event es per Befehl „Event aufrufen“ anstößt (wie ein Unterprogramm). Das Event braucht kein Aussehen.',
+    arrive: 'Startet, sobald das beobachtete Event (oder der Spieler) das gewählte Feld erreicht – einmal je Ankunft. Für laufende Figuren mit Route: „Wenn Inya an der Tür ist, …“.',
+    start: 'Startet von selbst, sobald alle Bedingungen erfüllt sind (einmal; scharf wieder, wenn sie nicht mehr gelten). Blockiert wie ein Gespräch – für Cutscenes, die vom Spielstand abhängen.',
+    parallel: 'Läuft im Hintergrund alle paar Sekunden, solange die Bedingungen gelten – ohne Spiel zu unterbrechen. Nur Befehle ohne Dialog (Merker, Zahlen, Zeit, Zuneigung, Ton …).' };
   const MODES = [['loop', 'Schleife'], ['ping', 'Hin und zurück'], ['once', 'Einmal']];
   const ev = E.events = { page: 0 };
   E.routeMode = false;
@@ -156,17 +163,20 @@
     // Seiten
     const pg = Math.min(ev.page, e.pages.length - 1), pageObj = e.pages[pg];
     const trigOf = p => p.trig || e.trigger || 'talk';
-    const tabs = el('div', { class: 'tabs' }, e.pages.map((p, i) => el('button', { class: i === pg ? 'on' : '', title: TRIG.find(t => t[0] === trigOf(p))[1], onclick: () => { ev.page = i; E.ui.refreshInspector(); } }, 'Seite ' + (i + 1) + ' · ' + ({ talk: 'A', touch: 'B', auto: 'S' }[trigOf(p)]))),
+    const tabs = el('div', { class: 'tabs' }, e.pages.map((p, i) => el('button', { class: i === pg ? 'on' : '', title: TRIG.find(t => t[0] === trigOf(p))[1], onclick: () => { ev.page = i; E.ui.refreshInspector(); } }, 'Seite ' + (i + 1) + ' · ' + TRIG_LETTER[trigOf(p)])),
       el('button', { title: 'Neue Seite', onclick: redo(() => { e.pages.push({ cond: {}, trig: trigOf(pageObj), cmds: [] }); ev.page = e.pages.length - 1; }) }, '+'));
-    root.append(el('h5', { style: 'margin:0' }, 'Seiten'), el('div', { class: 'muted' }, 'A = Ansprechen · B = Berühren · S = Beim Betreten. Für jeden Auslöser gilt die letzte Seite, deren Bedingungen stimmen – so kann eine Figur beim Berühren etwas anderes tun als beim Ansprechen.'), tabs);
+    root.append(el('h5', { style: 'margin:0' }, 'Seiten'), el('div', { class: 'muted' }, 'A = Ansprechen · B = Berühren · S = Beim Betreten · E = Erzeugt · L = Gelöscht · C = Aufgerufen · O = Erreicht Ort · R = Sobald erfüllt · P = Parallel. Für jeden Auslöser gilt die letzte Seite, deren Bedingungen stimmen – so kann eine Figur beim Berühren etwas anderes tun als beim Ansprechen.'), tabs);
     const cd = pageObj.cond || (pageObj.cond = {});
     root.append(el('div', { class: 'card' }, el('h5', { style: 'margin:0' }, 'Seite ' + (pg + 1) + ': Auslöser und Bedingungen'),
       el('div', { class: 'row' }, el('label', {}, 'Auslöser'), seg(TRIG, trigOf(pageObj), k => { E.edit(() => { pageObj.trig = k; }); E.ui.refreshInspector(); E.invalidate(); })),
       el('div', { class: 'muted' }, TRIG_HELP[trigOf(pageObj)]),
+      trigOf(pageObj) === 'arrive' ? el('div', { class: 'card2' }, E.cmds.field('Beobachtet', E.cmds.sel(pageObj, 'watch', [['this', 'dieses Event'], ['player', 'den Spieler']].concat(E.M.events.filter(x => x.id !== e.id).map(x => [x.id, evTitle(x) + ' (' + x.id + ')'])), 'this')), E.cmds.cellRow({ get x() { return pageObj.at ? pageObj.at[0] : 0; }, set x(v) { pageObj.at = [v === undefined ? 0 : v, pageObj.at ? pageObj.at[1] : 0]; }, get y() { return pageObj.at ? pageObj.at[1] : 0; }, set y(v) { pageObj.at = [pageObj.at ? pageObj.at[0] : 0, v === undefined ? 0 : v]; } }, 'Ort')) : null,
+      trigOf(pageObj) === 'parallel' ? E.cmds.field('Alle', E.cmds.num(pageObj, 'every', 0.1, 600, 0.5, '72px'), el('span', { class: 'muted' }, 'Sekunden (leer = 1)')) : null,
       E.cmds.condBox(cd, { time: true, flags: true }),
       el('label', { class: 'tog' }, el('input', { type: 'checkbox', checked: !!pageObj.once, onchange: ev2 => { E.edit(() => { pageObj.once = ev2.target.checked; }); } }), el('span', {}, 'Nur einmal ausführen (danach gilt diese Seite nicht mehr)')),
       el('div', { class: 'muted' }, 'Leer = immer. Beispiel: Seite 1 ohne Bedingung, Seite 2 ab 20:00 (Abendtext).'),
-      e.pages.length > 1 ? el('button', { class: 'btn small danger', onclick: redo(() => { e.pages.splice(pg, 1); ev.page = Math.max(0, pg - 1); }) }, 'Diese Seite löschen') : null));
+      el('div', { class: 'row' }, el('button', { class: 'btn small primary', title: 'Startet das Spiel auf dieser Karte und führt diese Seite sofort aus (echte Duelle, Ton, Szenen)', onclick: () => E.playtest({ x: Math.max(0, Math.min(E.M.w - 1, e.x)), y: Math.max(0, Math.min(E.M.h - 1, e.y + 1)), run: { ev: e.id, page: pg } }) }, '▶ Diese Seite im Spiel testen'),
+        e.pages.length > 1 ? el('button', { class: 'btn small danger', onclick: redo(() => { e.pages.splice(pg, 1); ev.page = Math.max(0, pg - 1); }) }, 'Diese Seite löschen') : null)));
     root.append(el('h5', { style: 'margin:0' }, 'Ablauf von Seite ' + (pg + 1)), E.cmds.list(pageObj.cmds, { ev: e }, 0));
     return root;
   };

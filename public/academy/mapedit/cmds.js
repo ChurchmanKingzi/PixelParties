@@ -109,6 +109,7 @@
 
   // ───────── Aussehen eines Events ─────────
   const ARTS = [['loot_coins', 'Münzen'], ['loot_pouch', 'Beutel'], ['loot_card', 'Karte'], ['loot_card_gold', 'Goldene Karte'], ['loot_parcel', 'Päckchen'], ['loot_bag', 'Tüte']];
+  const LAYERS = [['below', 'unter dem Spieler (darüber laufen)'], ['same', 'gleiche Ebene (mit Sperre)'], ['above', 'über dem Spieler (darunter laufen)']];
   C.look = (e) => (e.look && e.look.k) ? e.look : (e.who ? { k: 'person', who: e.who } : { k: 'none' });
   const spriteGallery = (done) => {
     const Cat = E.catalog(), items = Cat.objs.map(f => ({ key: f.key, name: f.name, cat: f.cat, vn: f.idxs.length, fam: f }));
@@ -125,9 +126,11 @@
     } else if (look.k === 'sprite') {
       const idx = look.name != null ? E.byName.get(look.name) : null;
       box.append(el('div', { class: 'row' }, idx != null ? E.thumbCanvas(idx, 72, 60, 2) : el('span', { class: 'muted' }, 'kein Objekt'), el('b', { style: 'flex:1' }, look.name || ''), el('button', { class: 'btn small', onclick: () => spriteGallery(n => set({ k: 'sprite', name: n })) }, idx != null ? 'Anderes Objekt …' : 'Objekt wählen …')),
-        el('div', { class: 'muted' }, 'Das Objekt steht auf dem Feld des Events, ist aber nicht fest (keine Kollision). Ideal für Truhen, Schilder, Hebel.'));
+        field('Ebene', sel(look, 'layer', LAYERS, 'same', true)),
+        el('div', { class: 'muted' }, ({ below: 'Unter dem Spieler: man läuft darüber (Teppich, Fleck, Pfütze). Keine Sperre.', same: 'Auf der Ebene des Spielers: man läuft dahinter oder davor (je nach Position) und kann nicht hindurch. Ideal für Truhen, Schilder, Hebel, Möbel.', above: 'Über dem Spieler: man läuft darunter hindurch (Baumkrone, Torbogen, Banner). Keine Sperre.' }[look.layer || 'same'])),
+        (look.layer || 'same') === 'same' ? el('div', { class: 'row' }, chk(look, 'nosolid', 'ohne Sperre (man kann hindurchgehen)', true, false), el('label', { style: 'min-width:0' }, 'Sperrfläche'), num(look, 'sw', 1, 12, 1, '52px'), el('span', {}, '×'), num(look, 'sh', 1, 12, 1, '52px'), el('span', { class: 'muted' }, 'Felder (Breite × Tiefe)')) : null);
     } else if (look.k === 'drop') {
-      box.append(el('div', { class: 'row' }, el('label', {}, 'Sieht aus wie'), sel(look, 'art', ARTS, 'loot_coins', true)), el('div', { class: 'muted' }, 'Wie die täglichen Fundstücke: kleines Bodensprite mit Funkeln, aufgehoben mit der Aktionstaste. Was man bekommt, legst du in den Befehlen fest (Gegenstand, Münzen, Karte …) und „Event entfernen“.'));
+      box.append(el('div', { class: 'row' }, el('label', {}, 'Sieht aus wie'), sel(look, 'art', ARTS, 'loot_coins', true)), field('Ebene', sel(look, 'layer', LAYERS, 'below', true)), el('div', { class: 'muted' }, 'Wie die täglichen Fundstücke: kleines Bodensprite mit Funkeln, aufgehoben mit der Aktionstaste. Was man bekommt, legst du in den Befehlen fest (Gegenstand, Münzen, Karte …) und „Event entfernen“.'));
     } else box.append(el('div', { class: 'muted' }, 'Man sieht nichts – gut für Teleporter, Türen und Auslöser am Boden.'));
     return box;
   };
@@ -166,13 +169,13 @@
     // Kampf
     duel: { g: 'Kampf', n: 'Duell', make: () => ({ t: 'duel', opp: '', mustWin: false, win: [], lose: [] }), sum: c => 'gegen ' + (c.opp || '?'), ui: (c, ctx, d) => [field('Gegner', sel(c, 'opp', [['', '– Gegner wählen –']].concat((gd().duelOpponents || []).map(id => [id, ((gd().people || []).find(p => p[0] === id) || [id, id])[1] + ' (' + id + ')'])), ''), chk(c, 'mustWin', 'muss gewonnen werden (Niederlage = Spielende)')), el('div', { class: 'muted' }, 'Ein echtes Kartenduell mit dem Deck der Figur. Rowan spielt sein aktuelles Deck.'), nested(c.win, ctx, 'Bei Sieg:', d), nested(c.lose, ctx, 'Bei Niederlage:', d)] },
     // Karte & Bewegung
-    teleport: { g: 'Karte & Bewegung', n: 'Teleport', make: () => ({ t: 'teleport', map: '', x: 0, y: 0 }), sum: c => c.map ? '→ ' + mapName(c.map) + ' ' + (c.x | 0) + '/' + (c.y | 0) : 'kein Ziel', ui: c => [targetRow(c), el('div', { class: 'muted' }, 'Blendet ab, setzt den Spieler um und blendet auf. Bei Seiten mit Text geschieht es am Ende des Gesprächs.')] },
+    teleport: { g: 'Karte & Bewegung', n: 'Teleport', make: () => ({ t: 'teleport', map: '', x: 0, y: 0 }), sum: c => c.map ? '→ ' + mapName(c.map) + ' ' + (c.x | 0) + '/' + (c.y | 0) : 'kein Ziel', ui: c => [targetRow(c), el('div', { class: 'muted' }, 'Blendet ab, setzt den Spieler um und blendet auf. Ein Teleport bricht das laufende Gespräch sofort ab: Befehle danach laufen nicht mehr. Gleiches Ziel auf einer anderen Karte funktioniert ebenso.')] },
     camera: { g: 'Karte & Bewegung', n: 'Kamera', make: () => ({ t: 'camera', to: 'cell', x: 0, y: 0, snap: false }), sum: c => (c.snap ? 'springt zu ' : 'fährt zu ') + ({ cell: 'Feld ' + (c.x | 0) + '/' + (c.y | 0), event: 'Event ' + (c.id || '?'), player: 'Spieler', dir: (c.n || 0) + ' Felder ' + ({ N: 'hoch', S: 'runter', W: 'links', E: 'rechts' }[c.dir] || '') }[c.to]), ui: (c, ctx) => [
       field('Ziel', sel(c, 'to', [['cell', 'Feld'], ['event', 'Event / Figur'], ['dir', 'um X Felder in eine Richtung'], ['player', 'zurück zum Spieler (zentrieren)']], 'cell', true)),
       c.to === 'cell' ? cellRow(c, 'Feld') : c.to === 'event' ? field('Event', eventSel(c, 'id', true, ctx)) : c.to === 'dir' ? field('Weg', sel(c, 'dir', DIRS, 'N'), num(c, 'n', 0, 200), el('span', {}, 'Felder')) : null,
       field('Art', bool(c, 'snap', [[false, 'fließend'], [true, 'sofort (harter Schnitt)']], false), chk(c, 'wait', 'warten, bis sie angekommen ist', false, true)),
       el('div', { class: 'muted' }, 'Die Kamera wechselt dazu in den Zwischenszenen-Modus (Karte mit Textbox darüber). Am Ende des Gesprächs kehrt alles zum Spieler zurück.')] },
-    lock: { g: 'Karte & Bewegung', n: 'Steuerung sperren / freigeben', make: () => ({ t: 'lock', on: true }), sum: c => c.on === false ? 'freigeben' : 'sperren', ui: c => [field('Aktion', bool(c, 'on', [[true, 'Steuerung sperren'], [false, 'Steuerung freigeben']], true)), el('div', { class: 'muted', style: 'color:#ef9a8c' }, 'Eine Sperre gilt auch nach dem Ende der Seite, bis ein „freigeben“ folgt (ein Neuladen hebt sie auf). Immer ein Gegenstück einplanen!')] },
+    lock: { g: 'Karte & Bewegung', n: 'Steuerung sperren / freigeben', make: () => ({ t: 'lock', on: true }), sum: c => c.on === false ? 'freigeben' : 'sperren', ui: (c, ctx, d) => [field('Aktion', bool(c, 'on', [[true, 'Steuerung sperren'], [false, 'Steuerung freigeben']], true, true)), c.on !== false ? chk(c, 'keep', 'bleibt über das Ende dieses Ablaufs hinaus bestehen (z. B. für Szenen aus mehreren Events)', true) : null, el('div', { class: 'muted' }, c.on !== false && c.keep ? 'Achtung: Du musst später „freigeben“ einplanen. Nach einem Neuladen ist die Sperre immer weg; in Zwischenszenen speichert das Spiel nie, sie beginnt dann wieder von vorn.' : 'Die Sperre endet automatisch mit dem Ablauf (auch bei Teleport oder Fehlern); mitten in der Szene hebt „freigeben“ sie früher auf.')] },
     playerMove: { g: 'Karte & Bewegung', n: 'Spieler bewegen', make: () => ({ t: 'playerMove', to: 'by', dir: 'S', n: 2 }), sum: c => ({ by: (c.n || 0) + ' Felder ' + ({ N: 'hoch', S: 'runter', W: 'links', E: 'rechts' }[c.dir] || ''), cell: 'zu Feld ' + (c.x | 0) + '/' + (c.y | 0), event: 'zu Event ' + (c.id || '?') }[c.to]) + (c.instant ? ' (sofort)' : ''), ui: (c, ctx) => [
       field('Ziel', sel(c, 'to', [['by', 'um X Felder'], ['cell', 'zu einem Feld'], ['event', 'zu einem Event']], 'by', true)),
       c.to === 'cell' ? cellRow(c, 'Feld') : c.to === 'event' ? field('Event', eventSel(c, 'id', true, ctx)) : field('Weg', sel(c, 'dir', DIRS, 'S'), num(c, 'n', 0, 200), el('span', {}, 'Felder')),
@@ -188,6 +191,10 @@
       c.act === 'route' ? field('Route', bool(c, 'on', [[true, 'laufen'], [false, 'stehen bleiben']], true)) : null,
       c.act === 'look' ? C.lookEditor(c.look || (c.look = { k: 'none' }), l => { E.edit(() => { c.look = l; }); ui.refreshInspector(); }, E.events.pickPersonFor) : null] },
     evMove: { g: 'Events & Objekte', n: 'Event laufen lassen', make: () => ({ t: 'evMove', id: 'this', x: 0, y: 0 }), sum: c => (c.id === 'this' ? 'dieses' : c.id || '?') + ' → ' + (c.x | 0) + '/' + (c.y | 0), ui: (c, ctx) => [field('Event', eventSel(c, 'id', true, ctx)), cellRow(c, 'Ziel'), field('Art', bool(c, 'fast', [[false, 'gehen'], [true, 'rennen']], false)), el('div', { class: 'muted' }, 'Die Figur läuft sichtbar (Cutscene-Ansicht) und bleibt danach dort stehen. Objekte und unsichtbare Events springen.')] },
+    call: { g: 'Events & Objekte', n: 'Event aufrufen', make: () => ({ t: 'call', id: '', page: '' }), sum: c => (c.map ? mapName(c.map) + ': ' : '') + (c.id === 'this' ? 'dieses' : c.id || '?'), ui: (c, ctx) => [
+      field('Event', eventSel(c, 'id', true, ctx)),
+      field('Seite', sel(c, 'page', [['', 'passende Seite mit Auslöser „Aufgerufen“']].concat(((events().find(e => e.id === (c.id === 'this' ? ctx.ev.id : c.id)) || ctx.ev).pages || []).map((p, i) => [String(i), 'Seite ' + (i + 1)])), '')),
+      el('div', { class: 'muted' }, 'Führt eine Seite des anderen Events direkt hier aus (wie ein Unterprogramm) und läuft danach weiter. Die Seite braucht den Auslöser „Aufgerufen“. Ein Teleport darin beendet alles.')] },
     spawn: { g: 'Events & Objekte', n: 'Objekt oder Event erzeugen', make: () => ({ t: 'spawn', what: 'event', src: '', x: 0, y: 0 }), sum: c => c.what === 'event' ? 'Kopie von ' + (c.src || '?') + ' bei ' + (c.x | 0) + '/' + (c.y | 0) : (c.name || '?') + ' bei ' + (c.x | 0) + '/' + (c.y | 0), ui: (c, ctx) => [
       field('Was', sel(c, 'what', [['event', 'Kopie eines Events (Vorlage)'], ['object', 'Objekt (Dekoration)']], 'event', true)),
       c.what === 'object' ? field('Objekt', named(c, 'name', 'sprites', 'Sprite-Name'), el('button', { class: 'btn small', onclick: () => spriteGallery(n => { E.edit(() => { c.name = n; }); ui.refreshInspector(); }) }, 'Galerie …')) : field('Vorlage', eventSel(c, 'src', false, ctx)),
@@ -200,6 +207,7 @@
     menu: { g: 'Darstellung', n: 'Menü öffnen', make: () => ({ t: 'menu', name: 'pockets' }), sum: c => c.name, ui: c => [field('Menü', sel(c, 'name', [['pockets', 'Pockets (Taschen)'], ['clothes', 'Pockets › Kleidung'], ['cards', 'Cards (Deck)'], ['people', 'People'], ['map', 'Inselkarte'], ['log', 'Log']], 'pockets')), el('div', { class: 'muted' }, 'Der Ablauf wartet, bis das Fenster geschlossen wird.')] },
   };
   C.DEFS = DEFS;
+  Object.assign(C, { field, sel, num, txt, chk, bool, cellRow, timeIn, named, person, eventSel, targetRow });
   const GROUPS = ['Text & Dialog', 'Ablauf', 'Spielwerte', 'Kampf', 'Karte & Bewegung', 'Events & Objekte', 'Darstellung'];
 
   function speakerSel(c, e) {

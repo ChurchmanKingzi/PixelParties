@@ -46,7 +46,7 @@
       // Außenkarten mit ihren Innenräumen darunter
       const parents = rows.filter(m => !m.inside).sort((a, b) => a.name.localeCompare(b.name)), kids = {};
       for (const m of rows) if (m.inside) (kids[m.out || '?'] = kids[m.out || '?'] || []).push(m);
-      const row = (m, sub) => el('div', { class: 'li' + (E.M && E.M.id === m.id ? ' on' : ''), style: sub ? 'padding-left:24px' : '', onclick: () => { ui.closeModal(); E.open(m.id); } }, el('span', {}, m.name), el('small', {}, m.id + (m.edited ? ' · ✎ bearbeitet' : '')));
+      const row = (m, sub) => el('div', { class: 'li' + (E.M && E.M.id === m.id ? ' on' : ''), style: sub ? 'padding-left:24px' : '', onclick: () => { ui.closeModal(); E.open(m.id); } }, el('span', {}, m.name), el('small', {}, m.id + (m.mine ? ' · ★ eigene Karte' : m.edited ? ' · ✎ bearbeitet' : '')));
       for (const p of parents) { box.append(row(p)); (kids[p.id] || []).sort((a, b) => a.id.localeCompare(b.id)).forEach(k => box.append(row(k, true))); delete kids[p.id]; }
       for (const k in kids) { if (!parents.length || s) { box.append(el('div', { class: 'grp' }, (names.get(k) || k) + ' – Innenräume')); kids[k].forEach(m => box.append(row(m, true))); } }
       if (!box.children.length) box.append(el('div', { class: 'muted', style: 'padding:12px' }, 'Keine Karte gefunden.'));
@@ -249,6 +249,9 @@
     box.append(el('div', { class: 'card' }, row('Name', textIn(M.name, v => { M.name = v; $('#mapName').textContent = v || M.id; }, M.id)),
       row('Größe', el('b', {}, M.w + ' × ' + M.h), el('button', { class: 'btn small', onclick: openResize }, 'Größe ändern …')),
       el('div', { class: 'muted' }, M.w * T + '×' + M.h * T + ' px · ' + (E.outdoor ? 'Außenkarte (5 Tageszeiten)' : 'Innenraum') + ' · ID ' + M.id)));
+    if (!E.origIds.has(M.id)) box.append(el('div', { class: 'card' }, el('h5', { style: 'margin:0' }, 'Eigene Karte'),
+      el('div', { class: 'row' }, el('button', { class: 'btn small', onclick: E.renameMapId }, 'Kennung ändern …'), el('button', { class: 'btn small danger', onclick: E.deleteMap }, 'Karte löschen …')),
+      el('div', { class: 'muted' }, 'Diese Karte hast du angelegt. Umbenennen zieht alle Verweise nach; Löschen entfernt Karte und Tileset vom Server.')));
     const ex = M.exits || {};
     box.append(el('div', { class: 'card' }, el('h5', { style: 'margin:0' }, 'Tileset dieser Karte'),
       el('div', { class: 'muted' }, E.tsBgFams().length + ' Hintergründe · ' + E.tsObjFams().length + ' Objekte (' + E.TS.chosen.size + ' Sprites)' + (E.tilesetChanged() ? ' – wird beim Speichern neu gebaut.' : ' – gespeichert.')),
@@ -322,7 +325,7 @@
     const bind = (id, fn) => $(id).addEventListener('click', fn);
     bind('#bExit', ui.exit); bind('#bMap', ui.openMapList); bind('#bUndo', () => E.undo()); bind('#bRedo', () => E.redo());
     bind('#bZoomIn', () => E.zoomTo(E.view.z * 1.25)); bind('#bZoomOut', () => E.zoomTo(E.view.z / 1.25)); bind('#bZoom', () => E.zoomTo(1)); bind('#bFit', () => E.fit());
-    bind('#bHelp', ui.openHelp); bind('#bNew', () => E.openNewMap()); bind('#bSave', () => E.save()); bind('#bAddBg', E.openBgGallery); bind('#bAddObj', E.openObjGallery);
+    bind('#bHelp', ui.openHelp); bind('#bNew', () => E.openNewMap()); bind('#bTest', () => E.openPlaytest()); bind('#bSave', () => E.save()); bind('#bAddBg', E.openBgGallery); bind('#bAddObj', E.openObjGallery);
     for (const c of ['#tGrid', '#tColl', '#tMarks', '#tEvents']) $(c).addEventListener('change', () => E.invalidate());
     $('#selPhase').addEventListener('change', e => { if (E.outdoor) E.view.phase = +e.target.value; else E.view.dark = +e.target.value; E.invalidate(true); });
     for (const b of document.querySelectorAll('.tool')) b.addEventListener('click', () => ui.setTool(b.dataset.tool));
