@@ -52,10 +52,19 @@
   }
 
   /** Alle Sprites, die eine Karte zeigt: Objekte und Zustände (drop/add). → Menge von Spritenummern */
-  function usedIdx(m) {
+  function usedIdx(m, byName) {
     const s = new Set();
     for (const o of m.objs || []) s.add(o[0]);
     for (const st of Object.values(m.states || {})) for (const o of (st.drop || []).concat(st.add || [])) s.add(o[0]);
+    // Sprites, die Events zeigen oder erzeugen (Aussehen „Objekt“, Befehle „Objekt erzeugen“ / „Aussehen ändern“): Namen -> Nummern (byName: Map Name -> Nummer)
+    if (byName && (m.events || []).length) {
+      const add = n => { const i = byName.get(n); if (i != null) s.add(i); };
+      const walk = cmds => { for (const c of cmds || []) { if (!c) continue;
+        if (c.t === 'spawn' && c.what !== 'event' && c.name) add(c.name);
+        if (c.t === 'evctl' && c.look && c.look.k === 'sprite' && c.look.name) add(c.look.name);
+        walk(c.then); walk(c.else); walk(c.win); walk(c.lose); for (const o of c.opts || []) walk(o.cmds); } };
+      for (const e of m.events) { if (e.look && e.look.k === 'sprite' && e.look.name) add(e.look.name); for (const pg of e.pages || []) walk(pg.cmds); }
+    }
     return s;
   }
 

@@ -44,10 +44,10 @@
     E.$('#empty').textContent = 'Lade Karten und Sprites …';
     const j = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
     const jo = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
-    let D, lib, people, bundle, st;
-    try { [D, lib, people, bundle, st] = await Promise.all([j(MAPDIR + 'world.json'), j(MAPDIR + 'lib/lib.json'), j(MAPDIR + 'lib/people.json'), jo(MAPDIR + 'maps/_bundle.json?v=' + Date.now()), jo('/api/mapedit/status')]); }
+    let D, lib, people, bundle, st, gdata;
+    try { [D, lib, people, bundle, st, gdata] = await Promise.all([j(MAPDIR + 'world.json'), j(MAPDIR + 'lib/lib.json'), j(MAPDIR + 'lib/people.json'), jo(MAPDIR + 'maps/_bundle.json?v=' + Date.now()), jo('/api/mapedit/status'), jo(MAPDIR + 'lib/gamedata.json')]); }
     catch (e) { E.$('#empty').textContent = 'Konnte die Kartendaten nicht laden: ' + e.message; return; }
-    E.D = D; E.lib = lib; E.people = people; E.bundle = (bundle && bundle.maps) || {}; E.canSave = !!(st && st.canSave);
+    E.D = D; E.lib = lib; E.people = people; E.gamedata = gdata || {}; E.bundle = (bundle && bundle.maps) || {}; E.canSave = !!(st && st.canSave);
     E.D.names.forEach((n, i) => { }); E.byName = new Map(D.names.map((n, i) => [n, i]));
     E.invName = Object.fromEntries(Object.entries(D.decoIdx).map(([n, k]) => [k, n]));
     E.thumbs = E.img(MAPDIR + 'lib/thumbs.png');
@@ -64,6 +64,16 @@
   const D = () => E.D;
   E.isOutdoor = m => !m.inside || !!m.ship;
   E.mapList = () => Object.entries(E.D.maps).map(([id, m]) => ({ id, name: m.name || id, inside: !!m.inside && !m.ship, out: m.out ? m.out[0] : null, edited: !!E.bundle[id] }));
+
+  /** Datensatz (wie in world.json) -> Karte mit Typed Arrays (terr, block, deco), ohne Ereignisse zu ergänzen */
+  E.decode = rec => {
+    const w = rec.w, h = rec.h, M = clone(rec);
+    M.terr = typeof rec.terr === 'string' ? unb64(rec.terr) : Uint8Array.from(rec.terr);
+    M.block = typeof rec.block === 'string' ? unb64(rec.block) : Uint8Array.from(rec.block);
+    M.deco = typeof rec.deco === 'string' ? new Uint16Array(unb64(rec.deco).buffer) : Uint16Array.from(rec.deco);
+    if (M.terr.length !== w * h || M.block.length !== w * h || M.deco.length !== w * h) throw new Error('Feldgrößen passen nicht');
+    return M;
+  };
 
   function model(id) {
     const rec = clone(E.D.maps[id]);
@@ -110,7 +120,7 @@
   };
 
   function initTileset(ts) {
-    const M = E.M, used = P.usedIdx(M);
+    const M = E.M, used = P.usedIdx(M, E.byName);
     const chosen = new Set();
     const names = (M.tileset && M.tileset.obj) || (ts && ts.obj) || [];
     for (const n of names) { const i = E.byName.get(n); if (i != null) chosen.add(i); }
@@ -122,7 +132,7 @@
   const sig = names => names.slice().sort().join('|');
   /** sind die gewählten Sprites anders als im gespeicherten Tileset? */
   E.tilesetChanged = () => {
-    const all = new Set(E.TS.chosen); for (const i of P.usedIdx(E.M)) all.add(i);
+    const all = new Set(E.TS.chosen); for (const i of P.usedIdx(E.M, E.byName)) all.add(i);
     const want = [...all].map(i => E.D.names[i]);
     const have = E.TS.saved ? E.TS.saved.obj.concat(E.TS.saved.dep || []) : null;
     if (!have) return true;
@@ -161,7 +171,7 @@
   function applyRecord(rec) {
     const id = E.M.id, keep = E.D.maps[id];
     E.D.maps[id] = rec; E.M = model(id); E.D.maps[id] = keep;
-    initTileset(E.TSsaved); E.TS.chosen = new Set((rec.tileset && rec.tileset.obj || []).map(n => E.byName.get(n)).filter(i => i != null)); for (const i of P.usedIdx(E.M)) E.TS.chosen.add(i);
+    initTileset(E.TSsaved); E.TS.chosen = new Set((rec.tileset && rec.tileset.obj || []).map(n => E.byName.get(n)).filter(i => i != null)); for (const i of P.usedIdx(E.M, E.byName)) E.TS.chosen.add(i);
     E.outdoor = E.isOutdoor(E.M);
   }
   window.addEventListener('beforeunload', e => { if (E.dirty) { e.preventDefault(); e.returnValue = ''; } });
@@ -238,7 +248,7 @@
       if (!r.ok) throw new Error('Server: ' + r.status + ' ' + (await r.text()).slice(0, 200));
       E.bundle[id] = rec; E.D.maps[id] = clone(rec);
       if (tsNew) { E.TSsaved = ts; E.TS.saved = ts; E.TS.bust = Date.now(); for (const u of [...imgs.keys()]) if (u.includes('/ts/' + id)) { imgs.delete(u); } }
-      E.dirty = false; E.dirtyChanged(); clearDraft(id); E.ui.mapListDirty = true;
+      E.dirty = false; E.forceSave = false; E.dirtyChanged(); clearDraft(id); E.ui.mapListDirty = true;
       E.toast('Gespeichert: ' + (E.M.name || id) + (tsNew ? ' (Tileset neu gebaut)' : ''));
       E.invalidate(true); E.ui.mapOpened(true);
     } catch (e) {

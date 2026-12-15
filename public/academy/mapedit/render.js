@@ -6,12 +6,10 @@
   const alphaCache = new Map();
 
   // ───────── Bodenebene ─────────
-  function buildGround() {
-    const M = E.M, D = E.D, gimg = E.img(E.MAPDIR + E.groundFile());
-    if (!gimg) return false;
-    if (!gl) gl = document.createElement('canvas');
-    gl.width = M.w * T; gl.height = M.h * T;
-    const g = gl.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, gl.width, gl.height);
+  /** Bodenebene (Gelände + Kacheln) einer Karte M (entschlüsselt: terr, deco als Typed Arrays) in das Canvas cv malen */
+  function paintGround(M, cv, gimg) {
+    const D = E.D; cv.width = M.w * T; cv.height = M.h * T;
+    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height);
     const COLS = D.cols, rowsOf = D.terrains.map(n => D.rows[n]), w = M.w, h = M.h;
     const tv = (x, y) => M.terr[Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))];
     for (let y = 0; y <= h; y++) for (let x = 0; x <= w; x++) {
@@ -26,6 +24,13 @@
       const k = M.deco[y * w + x]; if (!k) continue;
       g.drawImage(gimg, (k % COLS) * T, Math.floor(k / COLS) * T, T, T, x * T, y * T, T, T);
     }
+  }
+  E.paintGround = paintGround;
+  function buildGround() {
+    const gimg = E.img(E.MAPDIR + E.groundFile());
+    if (!gimg) return false;
+    if (!gl) gl = document.createElement('canvas');
+    paintGround(E.M, gl, gimg);
     return true;
   }
 

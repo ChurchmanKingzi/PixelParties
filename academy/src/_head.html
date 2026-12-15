@@ -37,6 +37,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .ca.px{aspect-ratio:auto;bottom:3%}
 .ca canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
 .ca.dim{filter:brightness(.55) saturate(.8)}
+.ca.mev-bounce canvas{animation:mevb .3s steps(2) 2}@keyframes mevb{50%{transform:translateY(-8px)}}   /* Befehl „Porträt animieren“ (Karten-Editor) */
 /* Sprechende Figur: Squash-and-Stretch in ganzen Sprite-Pixeln (eine Zeile höher / eine Zeile flacher und eine Spalte breiter),
    am Boden verankert, im Bildtakt per steps(1). --sy/--qy/--qx setzt renderConv je Sprite aus seiner Größe. */
 .ca.talk canvas{transform-origin:50% 100%;animation:talk .64s steps(1) infinite}

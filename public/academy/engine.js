@@ -427,7 +427,7 @@
       return (ready[id] = a);
     }
     const cameBy = {};                                    // Raum -> [Außenkarte, Zelle x, y] der Tür, durch die man ihn zuletzt betrat
-    let A = null, people = [], here, alive = true, paused = false, followers = [], trail = [], spots = [];   // spots: anklickbare Stellen (Aktionen des Ortes)
+    let A = null, people = [], here, alive = true, paused = false, locked = false, followers = [], trail = [], spots = [];   // spots: anklickbare Stellen (Aktionen des Ortes)
     const tv = (x, y) => A.terr[Math.min(A.h - 1, Math.max(0, y)) * A.w + Math.min(A.w - 1, Math.max(0, x))];
     const solidIn = (a, tx, ty) => tx < 0 || ty < 0 || tx >= a.w || ty >= a.h || a.block[ty * a.w + tx] === 1 || a.terr[ty * a.w + tx] < WATER;
     // rects: pixelgenaue Sperrflächen [x, y, w, h] in Kartenpixeln, wo eine Grafik nicht an der Kachelgrenze endet (sonst stünde
@@ -631,7 +631,7 @@
     }
     const onKeyDown = e => {
       if (alive && camPan && (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape')) { cancelPan(); e.preventDefault(); return; }
-      if (!alive || paused || (opt.canAct && !opt.canAct())) return;
+      if (!alive || paused || locked || (opt.canAct && !opt.canAct())) return;
       const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
       if (!elSay.hidden) { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { closeSay(); e.preventDefault(); } return; }
       if ((e.key === 'm' || e.key === 'M') && opt.minimap) { toggleMap(); return; }
@@ -644,7 +644,7 @@
     const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale }; };
     root.addEventListener('pointerdown', e => {
       if (camPan) { cancelPan(); return; }
-      if (paused || (opt.canAct && !opt.canAct()) || e.target.closest('.cm-map,.cm-mapbtn')) return;
+      if (paused || locked || (opt.canAct && !opt.canAct()) || e.target.closest('.cm-map,.cm-mapbtn')) return;
       if (!elSay.hidden) { closeSay(); return; }
       const p = pt(e), t = targetAt(p.x + cam.x, p.y + cam.y);
       if (t && near(t)) { act(t); return; }
@@ -1103,7 +1103,7 @@
         return;
       }
       let dx = 0, dy = 0;
-      const frozen = paused || !elSay.hidden || (opt.canAct && !opt.canAct());
+      const frozen = paused || locked || !elSay.hidden || (opt.canAct && !opt.canAct());
       if (!frozen) {
         if (keys.has('arrowleft') || keys.has('a')) dx -= 1;
         if (keys.has('arrowright') || keys.has('d')) dx += 1;
@@ -1123,7 +1123,7 @@
       if (!pending || !pending.to) {
         if (mx && !hit(P.x + mx, P.y)) { P.x += mx; P.moving = true; }
         if (my && !hit(P.x, P.y + my)) { P.y += my; P.moving = true; }
-        if (!pending && A.inside && dy > 0 && P.y > A.h * T - 5 && (!opt.canEnter || opt.canEnter(A.out[0], A.id))) { const o = cameBy[A.id] && cameBy[A.id][0] === A.out[0] ? cameBy[A.id] : A.out; pending = { to: A.out[0], x: o[1] * T + 8, y: o[2] * T + 12 }; fade = 0.001; }   // hinaus durch die Tür, durch die man kam (Räume mit zwei Türen)
+        if (!pending && A.inside && A.out && dy > 0 && P.y > A.h * T - 5 && (!opt.canEnter || opt.canEnter(A.out[0], A.id))) { const o = cameBy[A.id] && cameBy[A.id][0] === A.out[0] ? cameBy[A.id] : A.out; pending = { to: A.out[0], x: o[1] * T + 8, y: o[2] * T + 12 }; fade = 0.001; }   // hinaus durch die Tür, durch die man kam (Räume mit zwei Türen)
         if (!pending && (dx || dy)) {
           const fx = P.x / T, fy = (P.y - 4) / T, cx = Math.floor(fx), cy = Math.floor(fy);
           for (const d of A.doors) if ((d[5] != null ? Math.hypot(P.x - d[5], P.y - 3 - d[6]) < 15 : (cx === d[0] && cy === d[1] && (fx - cx - 0.5) * d[3] + (fy - cy - 0.5) * d[4] > 0.1)) && dx * d[3] + dy * d[4] > 0.3 && (!opt.canEnter || opt.canEnter(d[2], A.id))) { const B = area(d[2]); cameBy[d[2]] = [A.id, d[0], d[1]]; pending = { to: d[2], x: B.spawn[0] * T, y: B.spawn[1] * T + 10 }; fade = 0.001; break; }
@@ -1502,6 +1502,9 @@
       // registers (or replaces) a map made at runtime: same fields as a map in world.json; terr/block/deco may be typed arrays
       addMap(id, m) { D.maps[id] = m; delete ready[id]; delete needOf[id]; for (const p of m.places || []) if (!placeOf[p.id]) placeOf[p.id] = [id, p]; if (A && A.id === id) { A = area(id); applySheets(); if (AN) AN.enter(A); } },
       pause(v) { paused = !!v; if (paused) { keys.clear(); pointer = null; } },
+      // Eingabe sperren/freigeben (Karten-Editor, Befehl „Steuerung unterdrücken“): der Spieler steht still, die Figuren der Karte laufen weiter
+      lock(v) { locked = !!v; if (locked) { keys.clear(); pointer = null; } },
+      get locked() { return locked; },
       // Kamerafahrt über Kachelpunkte [[tx, ty], …], msPer je Strecke; endet wieder beim Spieler. Liefert ein Promise.
       // msPer: Mindestdauer je Strecke; längere Strecken fahren mit höchstens pxPerS Pixeln je Sekunde; an jedem Ort holdMs Halt.
       pan(tiles, msPer, opt) {

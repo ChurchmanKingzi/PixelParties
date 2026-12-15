@@ -37,6 +37,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .ca.px{aspect-ratio:auto;bottom:3%}
 .ca canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
 .ca.dim{filter:brightness(.55) saturate(.8)}
+.ca.mev-bounce canvas{animation:mevb .3s steps(2) 2}@keyframes mevb{50%{transform:translateY(-8px)}}   /* Befehl „Porträt animieren“ (Karten-Editor) */
 /* Sprechende Figur: Squash-and-Stretch in ganzen Sprite-Pixeln (eine Zeile höher / eine Zeile flacher und eine Spalte breiter),
    am Boden verankert, im Bildtakt per steps(1). --sy/--qy/--qx setzt renderConv je Sprite aus seiner Größe. */
 .ca.talk canvas{transform-origin:50% 100%;animation:talk .64s steps(1) infinite}
@@ -127198,12 +127199,14 @@ function bgClock(){
 
 // ───────── Text: Typewriter, Auszeichnung, Verlauf ─────────
 function parseInline(raw){
-  const segs = []; let i = 0, bold = false, italic = false, color = null, buf = '';
-  const flush = () => { if (buf) { segs.push({ t: buf, b: bold, i: italic, c: color }); buf = ''; } };
+  const segs = []; let i = 0, bold = false, italic = false, color = null, buf = '', under = false, wob = false;
+  const flush = () => { if (buf) { segs.push({ t: buf, b: bold, i: italic, c: color, u: under, w: wob }); buf = ''; } };
   while (i < raw.length) {
     if (raw[i] === '{' && !color) { const close = raw.indexOf(':', i + 1); if (close > i + 1) { flush(); color = raw.slice(i + 1, close); i = close + 1; continue; } }
     if (raw[i] === '}' && color) { flush(); color = null; i++; continue; }
-    if (raw[i] === '*' && raw[i + 1] === '*') { flush(); bold = !bold; i += 2; }
+    if (raw[i] === '_' && raw[i + 1] === '_') { flush(); under = !under; i += 2; }          // __unterstrichen__ (Karten-Editor)
+    else if (raw[i] === '~' && raw[i + 1] === '~') { flush(); wob = !wob; i += 2; }         // ~~wackelnd~~
+    else if (raw[i] === '*' && raw[i + 1] === '*') { flush(); bold = !bold; i += 2; }
     else if (raw[i] === '*') { flush(); italic = !italic; i++; }
     else { buf += raw[i]; i++; }
   }
@@ -127215,7 +127218,8 @@ function renderSegs(segs, count, shake){
   for (const s of segs) {
     if (left <= 0) break; const part = s.t.slice(0, left); left -= part.length;
     let h = '';
-    if (shake) { for (const ch of part) h += '<span class="sk" style="animation-delay:' + ((k++ * 0.073) % 0.4).toFixed(2) + 's">' + (ch === '\n' ? '<br>' : esc(ch)) + '</span>'; } else h = esc(part);
+    if (shake || s.w) { for (const ch of part) h += '<span class="sk" style="animation-delay:' + ((k++ * 0.073) % 0.4).toFixed(2) + 's">' + (ch === '\n' ? '<br>' : esc(ch)) + '</span>'; } else h = esc(part);
+    if (s.u) h = '<u>' + h + '</u>';
     if (s.i) h = '<em>' + h + '</em>'; if (s.b) h = '<strong>' + h + '</strong>';
     if (s.c) h = '<span style="color:' + s.c + '">' + h + '</span>';
     out += h;
@@ -127246,7 +127250,7 @@ function cutPort(who){
 function showLine(h, old){
   clearTimeout(typeTimer);
   $('spk').hidden = !h.name; $('spk').textContent = h.name || '';
-  cutPort(h.who);
+  cutPort(window.ppSidePort || h.who);
   $('txt').className = (h.think ? 'think ' : '') + (old ? 'old' : '');
   const segs = parseInline(h.text);
   fitLine = { segs, shake: h.shake }; fitTxt();
@@ -127581,6 +127585,7 @@ async function conversation(fn, preset, keepLoc, instantBg, replay){
   const fg = farewellCheck(fw, keepLoc); convObj = null;
   if (fg) { try { await farewellSay(fg); } catch (e) { console.warn(e); } }
   convWith = null; talkConv = false; talkView = null; talkAt = null; hereView = null; hereLoc = null;
+  window.ppSidePort = null;   // Figur neben der Textbox (Befehl „Charakter neben Textbox“) gilt nur für diese Szene
   const toMap = () => { actors = []; speakerId = null; $('choices').innerHTML = ''; $('choices').classList.remove('cardpick'); $('box').classList.remove('choosing', 'picklive', 'cardpick', 'overfade'); setView('map'); syncMap(pos, keepLoc); };
   if (fg && fg.walk && pos && view === 'conv' && !(CMAP && CMAP.cutActive) && CMAP && CMAP.cutSeen) await farewellWalk(fg, pos, toMap);   // Abschied: sichtbar weggehen
   else if (CMAP && CMAP.cutActive && view === 'cut') await cutLeave(toMap);   // Zwischenszene auf der Karte: die Leute gehen auseinander, dann Raster-Übergang
@@ -127922,7 +127927,7 @@ async function initMap(){
     if (window.CalderaIsland && CalderaIsland.ship) world = await CalderaIsland.ship(world, 'assets/map/');
     // weitere Änderungen der Weltdaten vor dem Start der Engine (z. B. die Stempel-Häuschen des Inselpasses, 96-travel.js): (D) => D
     for (const fn of (window.ppWorldPatches || [])) { try { world = fn(world) || world; } catch (e) { console.warn('world patch', e); } }
-    if (window.ppMapEvents) { try { ppMapEvents.install(world); } catch (e) { console.warn('map events', e); } }   // Figuren, Dialoge, Wege aus dem Karten-Editor (map-events.js)
+    if (window.ppMapEvents) { try { ppMapEvents.install(world); ppMapEvents.start(); } catch (e) { console.warn('map events', e); } }   // Figuren, Dialoge, Wege aus dem Karten-Editor (map-events.js)
     CMAP = await window.CalderaMap.create({ stage: $('mapRoot'), base: 'assets/map/', world, hero: blankSprite('#e8c170'), minimap: false, german: false,
       look: window.CalderaIsland ? Object.entries(CalderaIsland.LOOK).map(([k, v]) => [new RegExp('^' + k), v]) : [],
       canAct: () => view === 'map' && !busy && !introHold && $('overlay').hidden,
@@ -127937,7 +127942,7 @@ async function initMap(){
       minutes: () => (S ? S.minutes : 0),   // Spielzeit für die Uhren der Karte (map-anim.js)
       phase: S ? mapPhase(S.minutes) : 2,   // gleich in der Tageszeit des Spielstands beginnen: sonst lüde die Karte erst die Nachmittagsblätter und dann die richtigen
       canEnter: (to, from) => !zoneBlocked(to, from) && !(STORY.ambient && STORY.ambient.blocked && STORY.ambient.blocked(to, from)) && !doorShut(to, from),
-      onTalk: (npc) => { if (window.ppMapEvents && String(npc.id).indexOf('mev:') === 0) { const t = ppMapEvents.talk(npc.id, S); if (t && view === 'map') { sfx('ui_prompt_open', .4); talkTo({ id: t.id, sprite: t.sprite, free: true, scene: t.scene }); } return; }
+      onTalk: (npc) => { if (window.ppMapEvents && String(npc.id).indexOf('mev:') === 0) { const t = ppMapEvents.talk(npc.id, S); if (t && view === 'map') { sfx('ui_prompt_open', .4); ppMapEvents.fire(t); } return; }
         if (DATA.followers[npc.id]) { if (view === 'map') { sfx('ui_prompt_open', .4); talkFollower(npc.id); } return; } const all = Object.entries(W.locations).flatMap(([lid, l]) => (l.objects || []).map(o => Object.assign({}, o, { at: lid }))); const o = all.find(x => x.id === npc.id); if (o && view === 'map') { sfx('ui_prompt_open', .4); talkTo(o); } },
     });
     CMAP.pause(true);
@@ -128118,10 +128123,26 @@ const SPOT_POS = {
 };
 window.ppSpotProviders = window.ppSpotProviders || [];   // weitere Stellen (z. B. Läden aus cards-ui.js): () => [{ id, label, map, tx, ty, act }]
 // Unsichtbare Ereignisse des Karten-Editors (map-events.js) sind anklickbare Stellen; „Beim Betreten“ läuft einmal beim ersten Betreten der Karte.
-window.ppSpotProviders.push(() => (S && window.ppMapEvents) ? ppMapEvents.spots(S, (t) => talkTo({ id: t.id, sprite: null, free: true, scene: t.scene })) : []);
+window.ppSpotProviders.push(() => (S && window.ppMapEvents) ? ppMapEvents.spots(S, (t) => ppMapEvents.fire(t)) : []);
 function mapEventsAuto(A){
   if (!window.ppMapEvents || !S || view !== 'map') return;
-  setTimeout(() => { if (busy || view !== 'map' || !CMAP || CMAP.A !== A) return; const t = ppMapEvents.auto(A.id, S); if (!t) return; mutate(s => { s.flags[t.flag] = true; }); talkTo({ id: t.id, sprite: t.sprite, free: true, scene: t.scene }); }, 900);
+  setTimeout(async () => {
+    for (let n = 0; n < 8; n++) {   // nacheinander, solange es Ereignisse gibt, deren Seite noch nicht lief
+      if (busy || view !== 'map' || !CMAP || CMAP.A !== A) return; const t = ppMapEvents.auto(A.id, S); if (!t) return;
+      mutate(s => { s.flags[t.flag] = true; }); await ppMapEvents.fire(t); await sleep(300);
+    }
+  }, 900);
+}
+// Ablauf eines Karten-Ereignisses ohne Gesprächsansicht (nur Zustandsänderungen, Teleport …): kein Wechsel auf das Gesprächsbild. Ein Teleport blendet ab, setzt Rowan um und blendet auf.
+async function playSilent(id){
+  if (busy) return; const sc = STORY.scenes[id]; if (!sc) return; busy = true; let tp = null;
+  try {
+    await runner.runSteps(sc.steps || []);
+    mutate(s => { s.scenesDone[id] = true; });
+    if (pendingMapTo && CMAP) { tp = pendingMapTo; pendingMapTo = null; }
+  } catch (e) { console.error('Scene ' + id, e); }
+  if (tp) { try { await fade(async () => { CMAP.goTo(tp[0], tp[1], tp[2]); lastMapLoc = S.location; refreshMapPeople(true); }); } catch (e) { console.warn('teleport', e); } }
+  busy = false; save(); refresh();
 }
 let spotKey = '';
 function mapSpots(){

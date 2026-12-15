@@ -1,91 +1,387 @@
-// Karten-Ereignisse aus dem Karten-Editor (public/academy/mapedit/): Figuren mit Dialog und Laufweg, unsichtbare Auslöser.
-// Die Daten stehen im Kartendatensatz (world.maps[id].events, geschrieben vom Editor nach assets/map/maps/_bundle.json); das Format steht oben in
-// public/academy/mapedit/events.js. Hier: Seitenwahl (letzte passende Seite gewinnt), Übersetzung der Befehle in Szenen (STORY.scenes['mev_…']),
-// Figuren-Liste für CMAP.setPeople (mapPeople() in _tail.html) und Auslöser. Reiner Spiel-Teil, nichts davon läuft im Editor.
+// Karten-Ereignisse aus dem Karten-Editor (public/academy/mapedit/): Figuren, Gegenstände am Boden, unsichtbare Auslöser, Teleporter.
+// Die Daten stehen im Kartendatensatz (world.maps[id].events, vom Editor nach assets/map/maps/_bundle.json geschrieben); das Format steht oben in
+// public/academy/mapedit/events.js. Hier: Seitenwahl je Auslöser (talk = Ansprechen, touch = Berühren, auto = beim Betreten), Übersetzung der Befehle
+// in Szenenschritte (STORY.scenes['mev_…'], Läufer in _head.html), Figuren-Liste für CMAP.setPeople, Stellen (Spots), Berührung (Abfrage im Takt),
+// Objekte am Boden (Aussehen „Gegenstand/Objekt“) und alles, was Befehle zur Laufzeit am Ereignis ändern (Zustand S.mev). Reiner Spiel-Teil.
+// Zugriff auf das Spiel über die gemeinsamen Namen aus _tail.html (S, CMAP, CUT, io, view, busy, mutate, talkTo, refreshMapPeople …).
 (function () {
   'use strict';
-  const EV = window.ppMapEvents = { byNpc: new Map(), list: [] };
+  const EV = window.ppMapEvents = { byNpc: new Map(), list: [], base: [] };
+  const T = 16;
   const HM = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; };
-  const npcId = (map, ev) => 'mev:' + map + ':' + ev.id;
+  const npcId = (map, id) => 'mev:' + map + ':' + id;
+  const stKey = (map, id) => map + ':' + id;
 
-  /** gilt die Seite jetzt? (Uhrzeit von/bis – über Mitternacht erlaubt –, Merker da / fehlt) */
-  EV.pageOk = (cond, s) => {
-    cond = cond || {};
-    const f = HM(cond.from), t = HM(cond.to), now = ((s && s.minutes) || 0) % 1440;
-    if (f != null && t != null) { if (f <= t ? !(now >= f && now < t) : !(now >= f || now < t)) return false; }
-    else if (f != null && now < f) return false;
-    else if (t != null && now >= t) return false;
-    const fl = (s && s.flags) || {};
-    if (cond.flag && !fl[cond.flag]) return false;
-    if (cond.notFlag && fl[cond.notFlag]) return false;
+  // ───────── Zustand (S.mev): was Befehle am Ereignis geändert haben ─────────
+  //   S.mev.ev[<karte>:<id>] = { gone: true | { day }, off: true, pos: [x, y], look: {…}, route: false }
+  //   S.mev.clones = [{ id, map, src, x, y }]     (Kopien aus Vorlagen, Befehl „Ereignis erzeugen“)
+  //   S.mev.objs   = [{ map, name, x, y }]        (Befehl „Objekt erzeugen“)
+  const ST = (s) => (s && s.mev && s.mev.ev) || {};
+  EV.st = (s, map, id) => ST(s)[stKey(map, id)] || {};
+  const patch = (map, id, p) => mutate(s => { s.mev = s.mev || {}; s.mev.ev = s.mev.ev || {}; const k = stKey(map, id); s.mev.ev[k] = Object.assign(s.mev.ev[k] || {}, p); });
+  EV.patch = patch;
+  const goneNow = (st, s) => !!st.gone && (st.gone === true || st.gone.day === s.day);
+
+  // ───────── Bedingungen ─────────
+  const cmp = (a, op, b) => op === '!=' ? a !== b : op === '>' ? a > b : op === '>=' ? a >= b : op === '<' ? a < b : op === '<=' ? a <= b : a === b;
+  /** eine Einzelbedingung { k, … } gegen den Spielstand */
+  EV.test1 = (c, s) => {
+    if (!c) return true; const fl = s.flags || {}, v = s.vars || {};
+    switch (c.k) {
+      case 'flag': return c.not ? !fl[c.name] : !!fl[c.name];
+      case 'var': return cmp(Number(v[c.name]) || 0, c.op || '=', Number(c.val) || 0);
+      case 'item': return cmp((s.items && s.items[c.name]) || 0, c.op || '>=', c.val == null ? 1 : Number(c.val));
+      case 'card': return cmp((s.collection && s.collection[c.name]) || 0, c.op || '>=', c.val == null ? 1 : Number(c.val));
+      case 'coins': return cmp(s.coins || 0, c.op || '>=', Number(c.val) || 0);
+      case 'day': return cmp(s.day || 1, c.op || '>=', Number(c.val) || 1);
+      case 'time': { const f = HM(c.from), t = HM(c.to), now = ((s.minutes) || 0) % 1440; if (f == null && t == null) return true; if (f != null && t != null) return f <= t ? now >= f && now < t : now >= f || now < t; return f != null ? now >= f : now < t; }
+      case 'aff': { let a = 0; try { a = affection(c.who); } catch (e) {} return cmp(a, c.op || '>=', Number(c.val) || 0); }
+      case 'duel': return (s.duels && s.duels[c.name]) === (c.res || 'won');
+      case 'cloth': { let on = false; try { on = PPClothes.outfit().indexOf(c.name) >= 0; } catch (e) {} return c.not ? !on : on; }
+      case 'event': { const x = ST(s)[c.name]; const g = !!(x && goneNow(x, s)); return c.res === 'gone' ? g : !g; }
+    }
     return true;
   };
-  EV.pick = (ev, s) => { for (let i = (ev.pages || []).length - 1; i >= 0; i--) if (EV.pageOk(ev.pages[i].cond, s)) return i; return -1; };
+  /** Seitenbedingung: { from, to, flag, notFlag, all: [Einzelbedingung] } (Uhrzeit von/bis über Mitternacht erlaubt) */
+  EV.pageOk = (cond, s) => {
+    cond = cond || {}; s = s || {};
+    if (!EV.test1({ k: 'time', from: cond.from, to: cond.to }, s)) return false;
+    const fl = s.flags || {};
+    if (cond.flag && !fl[cond.flag]) return false;
+    if (cond.notFlag && fl[cond.notFlag]) return false;
+    for (const c of cond.all || []) if (!EV.test1(c, s)) return false;
+    return true;
+  };
+  EV.trigOf = (ev, pg) => (pg && pg.trig) || ev.trigger || 'talk';
+  const onceFlag = (ev, i) => 'mevdone_' + ev.__map + '_' + ev.id + '_' + i;
+  /** letzte Seite, deren Bedingungen gelten – für einen Auslöser (kind) oder (ohne kind) für irgendeinen */
+  EV.pick = (ev, s, kind) => {
+    for (let i = (ev.pages || []).length - 1; i >= 0; i--) {
+      const pg = ev.pages[i];
+      if (kind && EV.trigOf(ev, pg) !== kind) continue;
+      if (!EV.pageOk(pg.cond, s)) continue;
+      if (pg.once && s.flags && s.flags[onceFlag(ev, i)]) continue;
+      return i;
+    }
+    return -1;
+  };
 
-  const sceneId = (map, ev, i) => 'mev_' + map + '_' + ev.id + '_' + i;
-  /** Befehle → Szenenschritte (_head.html runSteps) */
-  function steps(cmds, ev) {
-    const out = [];
+  // ───────── Aussehen ─────────
+  /** { k: 'person', who } | { k: 'sprite', name } | { k: 'drop', art } | { k: 'none' } */
+  EV.look = (ev, s) => {
+    const x = s && ST(s)[stKey(ev.__map, ev.id)]; if (x && x.look) return x.look;
+    if (ev.look && ev.look.k) return ev.look;
+    return ev.who ? { k: 'person', who: ev.who } : { k: 'none' };
+  };
+  EV.pos = (ev, s) => { const x = s && ST(s)[stKey(ev.__map, ev.id)]; return x && x.pos ? x.pos : [ev.x, ev.y]; };
+  EV.visible = (r, s) => {
+    const ev = r.ev, x = ST(s)[stKey(r.map, ev.id)] || {};
+    if (ev.template && !ev.__clone) return false;
+    if (goneNow(x, s) || x.off) return false;
+    return (ev.pages || []).some(pg => EV.pageOk(pg.cond, s));
+  };
+
+  // ───────── Befehle → Szenenschritte ─────────
+  const DIALOG = new Set(['say', 'text', 'think', 'choice', 'duel', 'portrait', 'sidechar', 'screen', 'camera', 'playerMove', 'playerFace', 'evMove', 'scene']);
+  let uniq = 0;
+  const lab = (p) => 'mev_' + p + (++uniq);
+  const fxs = (fn) => ({ fx: async () => { try { await fn(); } catch (e) { console.warn('[Karten-Ereignis]', e); } } });
+  const side = (n) => Math.max(1, Math.round(Number(n) || 1));
+  /** Befehle → Schritte. ctx = { ev, map, n } */
+  function steps(cmds, ctx) {
+    const out = [], ev = ctx.ev;
     for (const c of cmds || []) {
       if (!c) continue;
-      if (c.t === 'say') { const who = c.who || ev.who; out.push(who ? { say: who, text: c.text || '' } : { text: c.text || '' }); }
-      else if (c.t === 'text') out.push({ text: c.text || '' });
-      else if (c.t === 'flag') { if (c.name) out.push(c.val === false ? { unflag: c.name } : { flag: c.name }); }
-      else if (c.t === 'goto') { if (c.map) out.push({ mapTo: [c.map, c.x | 0, c.y | 0] }); }
-      else if (c.t === 'choice') out.push({ choice: (c.opts || []).map(o => ({ text: o.text || '…', steps: steps(o.cmds, ev) })) });
+      switch (c.t) {
+        case 'say': { const who = c.who || ev.who || (ev.look && ev.look.k === 'person' && ev.look.who); const st = who ? { say: who, text: c.text || '' } : { text: c.text || '' }; if (c.speed) st.speed = c.speed; out.push(st); break; }
+        case 'text': out.push({ text: c.text || '' }); break;
+        case 'think': out.push({ think: c.text || '…' }); break;
+        case 'choice': out.push({ choice: (c.opts || []).map(o => ({ text: o.text || '…', steps: steps(o.cmds, ctx) })) }); break;
+        case 'if': {
+          const cond = c.cond || {}, el = lab('else'), en = lab('end'), hasElse = (c.else || []).length > 0;
+          out.push({ jump: el, when: (s) => !EV.pageOk(cond, s) });
+          out.push(...steps(c.then, ctx));
+          if (hasElse) out.push({ jump: en });
+          out.push({ label: el });
+          if (hasElse) { out.push(...steps(c.else, ctx)); out.push({ label: en }); }
+          break;
+        }
+        case 'flag': if (c.name) out.push(c.val === false ? { unflag: c.name } : { flag: c.name }); break;
+        case 'var': if (c.name) out.push({ run: (s) => { const v = (s.vars = s.vars || {}), n = Number(c.val) || 0, o = Number(v[c.name]) || 0; v[c.name] = c.op === 'add' ? o + n : c.op === 'sub' ? o - n : n; } }); break;
+        case 'time':
+          if (c.mode === 'set') { const t = HM(c.at); if (t != null) out.push(fxs(async () => { const d = ((t - (S.minutes % 1440)) + 1440) % 1440; if (d) addTime(d, 'explicit'); })); }
+          else { const m = Math.max(1, Math.round(Number(c.min) || 0)); out.push({ time: m }); }
+          break;
+        case 'aff': if (c.who) out.push({ add: { ['aff_' + c.who]: (c.act === 'sub' ? -1 : 1) * Math.abs(Number(c.n) || 1) } }); break;
+        case 'item': if (c.name) out.push({ item: c.name, n: (c.act === 'remove' ? -1 : 1) * side(c.n) }); break;
+        case 'coins': { const n = Math.abs(Number(c.n) || 0); if (n) out.push({ coins: c.act === 'sub' ? -n : n }); break; }
+        case 'card': if (c.name) out.push({ card: c.name, n: (c.act === 'remove' ? -1 : 1) * side(c.n), rarity: c.rarity || 'common' }); break;
+        case 'clothes': if (c.id || c.slot) out.push(fxs(async () => {
+          const C = window.PPClothes; if (!C) return;
+          if (c.act === 'give') C.give(c.id); else if (c.act === 'giveWear') { C.give(c.id); C.wear(c.id); } else if (c.act === 'wear') { if (!C.has(c.id)) C.give(c.id); C.wear(c.id); } else if (c.act === 'off') C.off(c.slot || (C.CAT[c.id] || {}).slot);
+          try { refresh(); } catch (e) {} })); break;
+        case 'duel': { const id = 'mev_duel_' + ctx.map + '_' + ev.id + '_' + (++ctx.n); if (c.opp) out.push({ duel: id, opponent: c.opp, mustWin: !!c.mustWin, onWin: steps(c.win, ctx), onLose: steps(c.lose, ctx) }); break; }
+        case 'teleport': case 'goto': if (c.map) out.push({ mapTo: [c.map, c.x | 0, c.y | 0] }); break;     // goto: älteres Format
+        case 'screen': out.push(fxs(() => H.screen(c))); break;
+        case 'camera': out.push(fxs(() => H.camera(c, ctx))); break;
+        case 'lock': out.push(fxs(async () => { if (CMAP && CMAP.lock) CMAP.lock(c.on !== false); })); break;
+        case 'portrait': out.push(fxs(async () => H.portrait(c))); break;
+        case 'sidechar': out.push(fxs(async () => H.sidechar(c))); break;
+        case 'evctl': out.push(fxs(() => H.evctl(c, ctx))); break;
+        case 'evMove': out.push(fxs(() => H.evMove(c, ctx))); break;
+        case 'spawn': out.push(fxs(async () => H.spawn(c, ctx))); break;
+        case 'playerMove': out.push(fxs(() => H.playerMove(c, ctx))); break;
+        case 'playerFace': out.push(fxs(async () => { if (CUT.on) CUT.face('rowan', c.dir || 'S'); })); break;
+        case 'sound': if (c.name) out.push(c.kind === 'music' ? { music: c.name } : { sfx: c.name }); break;
+        case 'wait': out.push({ wait: Math.max(50, Math.min(20000, Number(c.ms) || 500)) }); break;
+        case 'fade': out.push({ fx: c.dir === 'in' ? 'fadein' : 'fadeout', ms: Number(c.ms) || 400 }); break;
+        case 'menu': out.push(fxs(() => H.menu(c))); break;
+        case 'scene': if (c.id) out.push({ scene: c.id }); break;
+        case 'end': out.push({ end: true }); break;
+      }
     }
     return out;
+  }
+  const silentOk = (cmds) => (cmds || []).every(c => !c || (!DIALOG.has(c.t) && (c.t !== 'if' || (silentOk(c.then) && silentOk(c.else)))));
+  EV.compile = steps; EV.silentOk = silentOk;
+
+  const sceneId = (map, ev, i) => 'mev_' + map + '_' + ev.id + '_' + i;
+  EV.sceneId = sceneId;
+  function register(rec) {
+    const ev = rec.ev; if (typeof STORY === 'undefined' || !STORY.scenes) return;
+    ev.pages.forEach((pg, i) => {
+      const id = sceneId(rec.map, ev, i), st = steps(pg.cmds, { ev, map: rec.map, n: 0 });
+      if (pg.once) st.push({ flag: onceFlag(ev, i) });
+      STORY.scenes[id] = { id, free: true, steps: st, silent: silentOk(pg.cmds) };
+    });
   }
 
   /** nimmt die Ereignisse aller Karten der Weltdaten auf und legt ihre Szenen an */
   EV.install = (world) => {
-    EV.byNpc.clear(); EV.list = [];
+    EV.byNpc.clear(); EV.list = []; EV.base = [];
     for (const [map, m] of Object.entries((world && world.maps) || {})) {
       for (const ev of m.events || []) {
         if (!ev || !Array.isArray(ev.pages)) continue;
-        const rec = { map, ev, id: npcId(map, ev) };
-        EV.byNpc.set(rec.id, rec); EV.list.push(rec);
-        ev.pages.forEach((pg, i) => { if (typeof STORY !== 'undefined' && STORY.scenes) STORY.scenes[sceneId(map, ev, i)] = { id: sceneId(map, ev, i), free: true, steps: steps(pg.cmds, ev) }; });
+        ev.__map = map;
+        const rec = { map, ev, id: npcId(map, ev.id) };
+        EV.base.push(rec); EV.byNpc.set(rec.id, rec); EV.list.push(rec); register(rec);
       }
+    }
+    EV.world = world; EV.cloneKey = '';
+  };
+  /** Kopien aus Vorlagen (S.mev.clones) in die Liste aufnehmen */
+  EV.clones = (s) => {
+    const cl = (s && s.mev && s.mev.clones) || [], key = JSON.stringify(cl); if (key === EV.cloneKey) return; EV.cloneKey = key;
+    for (const r of EV.list) if (r.ev.__clone) EV.byNpc.delete(r.id);
+    EV.list = EV.base.slice();
+    for (const c of cl) {
+      const src = EV.base.find(r => r.map === c.map && r.ev.id === c.src); if (!src) continue;
+      const ev = JSON.parse(JSON.stringify(src.ev)); ev.id = c.id; ev.x = c.x; ev.y = c.y; ev.__clone = true; ev.__map = c.map; ev.template = false;
+      const rec = { map: c.map, ev, id: npcId(c.map, c.id) }; EV.list.push(rec); EV.byNpc.set(rec.id, rec); register(rec);
     }
   };
 
+  // ───────── Figuren ─────────
   /** sichtbare Figuren (mit Platz und Laufweg) für mapPeople(): [{ id, name, sprite, near, walk, who, … }] */
   EV.people = (s, spriteOf, readyOf) => {
+    EV.clones(s);
     const out = [];
     for (const r of EV.list) {
-      const ev = r.ev; if (!ev.who) continue;
-      if (EV.pick(ev, s) < 0) continue;
+      const ev = r.ev, lk = EV.look(ev, s); if (lk.k !== 'person' || !lk.who) continue;
+      if (!EV.visible(r, s)) continue;
+      try { if (cutHide.has(lk.who) || cutHideFix.has(lk.who)) continue; } catch (e) {}
+      const x = EV.st(s, r.map, ev.id), pos = EV.pos(ev, s), rt = x.route === false ? null : ev.route;
       let walk = null;
-      if (ev.route && ev.route.pts && ev.route.pts.length) walk = { to: ev.route.pts.map(p => [p[0], p[1]]), mode: ev.route.mode || 'loop', speed: Math.round(30 * (ev.route.speed || 1)), pause: [Math.max(0, ev.route.pause != null ? ev.route.pause : 1), Math.max(0, ev.route.pause != null ? ev.route.pause : 1) + 1.5] };
-      out.push({ id: r.id, name: ev.name || ev.who, sprite: spriteOf(ev.who), place: null, who: ev.who, walk, near: [r.map, ev.x, ev.y, 'fest'], room: null, indoors: false, alert: false, ready: readyOf ? !!readyOf(ev.who) : true });
+      if (rt && rt.pts && rt.pts.length) walk = { to: rt.pts.map(p => [p[0], p[1]]), mode: rt.mode || 'loop', speed: Math.round(30 * (rt.speed || 1)), pause: [Math.max(0, rt.pause != null ? rt.pause : 1), Math.max(0, rt.pause != null ? rt.pause : 1) + 1.5] };
+      out.push({ id: r.id, name: ev.name || lk.who, sprite: spriteOf(lk.who), place: null, who: lk.who, walk, near: [r.map, pos[0], pos[1], 'fest'], room: null, indoors: false, alert: false, ready: readyOf ? !!readyOf(lk.who) : true });
     }
     return out;
   };
-  /** Gespräch mit einer Event-Figur: { sprite, scene } oder null (Seite ohne Befehle) */
-  EV.talk = (id, s) => {
+
+  // ───────── Gespräch, Stellen, Auslöser ─────────
+  /** { sprite, scene, id, silent } für den Auslöser kind (talk/touch/auto) oder null (keine passende Seite) */
+  EV.run = (id, s, kind) => {
     const r = EV.byNpc.get(id); if (!r) return null;
-    const i = EV.pick(r.ev, s); if (i < 0 || !(r.ev.pages[i].cmds || []).length) return null;
-    return { sprite: r.ev.who || null, scene: sceneId(r.map, r.ev, i), id };
+    const i = EV.pick(r.ev, s, kind); if (i < 0) return null;
+    const sc = sceneId(r.map, r.ev, i), lk = EV.look(r.ev, s), def = typeof STORY !== 'undefined' && STORY.scenes && STORY.scenes[sc];
+    return { sprite: lk.k === 'person' ? lk.who : null, scene: sc, id, page: i, silent: !!(def && def.silent) };
   };
-  /** unsichtbare Ereignisse als anklickbare Stellen (window.ppSpotProviders): [{ id, label, map, tx, ty, act }] */
+  EV.talk = (id, s) => EV.run(id, s, 'talk');
+  /** Ablauf starten (Ansprechen, Berühren, Betreten): Seiten ohne Text laufen ohne Gesprächsansicht */
+  EV.fire = (t) => {
+    if (!t) return;
+    if (t.silent) return playSilent(t.scene);
+    return talkTo({ id: t.id, sprite: t.sprite, free: true, scene: t.scene });
+  };
+  /** Ereignisse ohne Figur als anklickbare Stellen (window.ppSpotProviders): [{ id, label, map, tx, ty, act }] */
   EV.spots = (s, act) => {
+    EV.clones(s);
     const out = [];
     for (const r of EV.list) {
-      const ev = r.ev; if (ev.who || ev.trigger === 'auto') continue;
+      const ev = r.ev, lk = EV.look(ev, s); if (lk.k === 'person' || !EV.visible(r, s)) continue;
       const t = EV.talk(r.id, s); if (!t) continue;
-      out.push({ id: r.id, label: ev.name || 'Look closer', map: r.map, tx: ev.x, ty: ev.y, act: () => act(Object.assign({}, t, { sprite: null })) });
+      const pos = EV.pos(ev, s);
+      out.push({ id: r.id, label: ev.name || (lk.k === 'drop' ? 'Something on the ground' : 'Look closer'), map: r.map, tx: pos[0], ty: pos[1], hidden: lk.k === 'drop', act: () => act(t) });
     }
     return out;
   };
   /** Ereignisse mit Auslöser „Beim Betreten“ auf dieser Karte: das erste, dessen Seite noch nicht lief → { scene, flag, sprite, id } */
   EV.auto = (mapId, s) => {
+    EV.clones(s);
     for (const r of EV.list) {
-      if (r.map !== mapId || r.ev.trigger !== 'auto') continue;
-      const t = EV.talk(r.id, s); if (!t) continue;
+      if (r.map !== mapId || !EV.visible(r, s)) continue;
+      const t = EV.run(r.id, s, 'auto'); if (!t) continue;
       const flag = 'mev_seen_' + t.scene; if (s.flags && s.flags[flag]) continue;
       return Object.assign({ flag }, t);
     }
     return null;
+  };
+  /** Berührung (Takt ~10×/s): löst aus, wenn der Spieler ein Ereignis mit einer Seite „Berühren“ gerade erreicht hat; erneut erst nach dem Weggehen */
+  const touching = new Set(); let touchMap = '';
+  EV.touchTick = () => {
+    if (!CMAP || !S || !CMAP.A || view !== 'map' || busy || introHold) return null;
+    const ov = document.getElementById('overlay'); if (ov && !ov.hidden) return null;
+    const map = CMAP.A.id; if (map !== touchMap) { touchMap = map; touching.clear(); }
+    EV.clones(S);
+    const P = CMAP.P, pc = [Math.floor(P.x / T), Math.floor((P.y - 1) / T)], now = new Set(); let hit = null;
+    for (const r of EV.list) {
+      if (r.map !== map || !EV.visible(r, S)) continue;
+      const tp = EV.run(r.id, S, 'touch'); if (!tp) continue;
+      const lk = EV.look(r.ev, S), pos = EV.pos(r.ev, S); let near = false;
+      if (lk.k === 'person') {
+        const p = (CMAP.people || []).find(q => q && q.id === r.id), px = p ? p.x : pos[0] * T + 8, py = p ? p.y : pos[1] * T + 12;
+        near = Math.hypot(P.x - px, P.y - py) < 19;
+      } else near = pc[0] === pos[0] && pc[1] === pos[1];
+      if (near) { now.add(r.id); if (!touching.has(r.id) && !hit) hit = tp; }
+    }
+    touching.clear(); now.forEach(i => touching.add(i));
+    return hit;
+  };
+  EV.start = () => {
+    if (EV.timer) return;
+    EV.timer = setInterval(() => { try { const t = EV.touchTick(); if (t) EV.fire(t); EV.objSync(); } catch (e) { console.warn('[Karten-Ereignisse]', e); } }, 100);
+  };
+
+  // ───────── Objekte am Boden (Aussehen „Objekt“ / „Gegenstand“, erzeugte Objekte) ─────────
+  const ARTS = ['loot_card', 'loot_card_gold', 'loot_coins', 'loot_pouch', 'loot_parcel', 'loot_bag'];
+  EV.arts = ARTS;
+  const objSig = {};
+  EV.objSync = () => {
+    if (!CMAP || !CMAP.D || !S || !CMAP.D.names) return;
+    EV.clones(S);
+    const D = CMAP.D, want = {}, idx = (n) => D.names.indexOf(n), add = (m, o) => { if (o[0] >= 0 && D.maps[m]) (want[m] = want[m] || []).push(o); };
+    for (const r of EV.list) {
+      if (!D.maps[r.map] || !EV.visible(r, S)) continue;
+      const lk = EV.look(r.ev, S), pos = EV.pos(r.ev, S);
+      if (lk.k === 'sprite' && lk.name) add(r.map, [idx(lk.name), pos[0] * T + 8, (pos[1] + 1) * T, 'ev']);
+      else if (lk.k === 'drop') add(r.map, [idx(ARTS.indexOf(lk.art) >= 0 ? lk.art : 'loot_' + (lk.art || 'coins')), pos[0] * T + 8, pos[1] * T + 14, 'ev']);
+    }
+    for (const o of (S.mev && S.mev.objs) || []) add(o.map, [idx(o.name), o.x * T + 8, (o.y + 1) * T, 'ev']);
+    for (const id of new Set(Object.keys(want).concat(Object.keys(objSig)))) {
+      const m = D.maps[id]; if (!m || !Array.isArray(m.objs)) continue;
+      const w = want[id] || [], sig = w.map(o => o.join(',')).join(';');
+      if ((objSig[id] || '') === sig) continue;
+      m.objs = m.objs.filter(o => o[3] !== 'ev').concat(w);
+      if (sig) objSig[id] = sig; else delete objSig[id];
+      if (CMAP.addMap) CMAP.addMap(id, m);
+    }
+  };
+
+  // ───────── Spielzugriffe der Befehle (Kamera, Figuren, Menüs …) ─────────
+  const camTile = { v: null };
+  const cellOfPlayer = () => { const w = CMAP.where(); return [Math.floor(w.x / T), Math.floor((w.y - 1) / T)]; };
+  /** Zelle eines Ereignisses auf der aktuellen Karte (laufende Figuren: wo sie gerade stehen) */
+  function cellOfEvent(id, ctx) {
+    const eid = id === 'this' || !id ? ctx.ev.id : id, r = EV.list.find(q => q.map === CMAP.A.id && q.ev.id === eid); if (!r) return null;
+    const p = (CMAP.peopleNow ? CMAP.peopleNow() : []).find(q => q.id === r.id); return p ? [p.tx, p.ty] : EV.pos(r.ev, S).slice();
+  }
+  async function ensureCut() {
+    if (!CMAP) return false;
+    if (!CUT.on) { await CUT.start({ map: CMAP.where().map, at: cellOfPlayer() }); camTile.v = null; }
+    else if (view === 'conv') await CUT.map();
+    camTile.v = camTile.v || cellOfPlayer();
+    return CUT.on;
+  }
+  const H = EV.host = {
+    async screen(c) {
+      if (c.to === 'conv') { if (CUT.on && view !== 'conv') await CUT.conv(c.bg || undefined); }
+      else await ensureCut();                    // 'cut' und 'map': Karte mit Textbox darüber
+    },
+    async camera(c, ctx) {
+      await ensureCut(); if (!CUT.on) return;
+      const o = { snap: !!c.snap }; let p = null;
+      if (c.to === 'player') { camTile.v = cellOfPlayer(); p = CUT.cam('rowan', o); }
+      else {
+        let t = null;
+        if (c.to === 'cell') t = [c.x | 0, c.y | 0];
+        else if (c.to === 'event') t = cellOfEvent(c.id, ctx);
+        else if (c.to === 'dir') { const b = camTile.v || cellOfPlayer(), n = Math.max(0, Number(c.n) || 0), d = { N: [0, -1], S: [0, 1], W: [-1, 0], E: [1, 0] }[c.dir || 'N'] || [0, 0]; t = [b[0] + d[0] * n, b[1] + d[1] * n]; }
+        if (!t) return;
+        t = [Math.max(0, Math.min(CMAP.A.w - 1, t[0])), Math.max(0, Math.min(CMAP.A.h - 1, t[1]))]; camTile.v = t; p = CUT.cam(t, o);
+      }
+      if (c.wait !== false) await p;
+    },
+    portrait(c) {
+      const sp = c.who; if (!sp) return;
+      if (c.act === 'enter') io.enter(sp);
+      else if (c.act === 'exit') io.exit(sp);
+      else if (c.act === 'active') { io.enter(sp); speakerId = spriteOf(sp); renderConv(); }
+      else if (c.act === 'dim') { speakerId = null; renderConv(); }
+      else if (c.act === 'bounce') { document.querySelectorAll('#cactors .ca').forEach(e => { e.classList.remove('mev-bounce'); void e.offsetWidth; e.classList.add('mev-bounce'); setTimeout(() => e.classList.remove('mev-bounce'), 700); }); }
+    },
+    sidechar(c) { window.ppSidePort = c.act === 'hide' ? null : (c.who || null); try { cutPort(window.ppSidePort); } catch (e) {} },
+    async evctl(c, ctx) {
+      const id = c.id === 'this' || !c.id ? ctx.ev.id : c.id, map = ctx.map, r = EV.list.find(q => q.map === map && q.ev.id === id);
+      if (!r) return;
+      if (c.act === 'remove') patch(map, id, { gone: c.until === 'tomorrow' ? { day: S.day } : true });
+      else if (c.act === 'show') patch(map, id, { off: false, gone: false });
+      else if (c.act === 'hide') patch(map, id, { off: true });
+      else if (c.act === 'move') patch(map, id, { pos: [c.x | 0, c.y | 0] });
+      else if (c.act === 'look') patch(map, id, { look: c.look || { k: 'none' } });
+      else if (c.act === 'route') patch(map, id, { route: c.on !== false });
+      refreshMapPeople(true); EV.objSync(); try { refreshSpots(); } catch (e) {}
+    },
+    /** Figur laufen lassen (in einer Zwischenszene sichtbar, sonst sofort) und ihren Platz merken */
+    async evMove(c, ctx) {
+      const id = c.id === 'this' || !c.id ? ctx.ev.id : c.id, map = ctx.map, r = EV.list.find(q => q.map === map && q.ev.id === id); if (!r) return;
+      const lk = EV.look(r.ev, S), to = [c.x | 0, c.y | 0];
+      if (lk.k === 'person' && CMAP.A.id === map) {
+        await ensureCut(); await CUT.map();
+        const from = cellOfEvent(id, ctx), who = lk.who;
+        CUT.add([{ id: who, at: from }]); refreshMapPeople(true);
+        await CMAP.cutWalk([{ id: who, to }], { speed: c.fast ? 2 : 1 });
+        patch(map, id, { pos: to }); CUT.remove(who);
+      } else patch(map, id, { pos: to });
+      refreshMapPeople(true); EV.objSync();
+    },
+    spawn(c, ctx) {
+      const map = ctx.map;
+      if (c.what === 'event') {
+        const src = EV.base.find(r => r.map === map && r.ev.id === c.src); if (!src) return;
+        mutate(s => { s.mev = s.mev || {}; s.mev.clones = s.mev.clones || []; s.mev.cn = (s.mev.cn || 0) + 1; s.mev.clones.push({ id: c.src + '_c' + s.mev.cn, map, src: c.src, x: c.x | 0, y: c.y | 0 }); });
+      } else if (c.name) {
+        mutate(s => { s.mev = s.mev || {}; s.mev.objs = s.mev.objs || []; s.mev.objs.push({ map, name: c.name, x: c.x | 0, y: c.y | 0 }); });
+      }
+      refreshMapPeople(true); EV.objSync(); try { refreshSpots(); } catch (e) {}
+    },
+    async playerMove(c, ctx) {
+      await ensureCut(); if (!CUT.on) return; await CUT.map();
+      const me = CMAP.cutWhere('rowan') || ['', ...cellOfPlayer()];
+      let to = null;
+      if (c.to === 'cell') to = [c.x | 0, c.y | 0];
+      else if (c.to === 'event') to = cellOfEvent(c.id, ctx);
+      else if (c.to === 'by') { const n = Math.max(0, Number(c.n) || 0), d = { N: [0, -1], S: [0, 1], W: [-1, 0], E: [1, 0] }[c.dir || 'S']; to = [me[1] + d[0] * n, me[2] + d[1] * n]; }
+      if (!to) return; to = [Math.max(0, Math.min(CMAP.A.w - 1, to[0])), Math.max(0, Math.min(CMAP.A.h - 1, to[1]))];
+      if (c.instant) { CUT.place([{ id: 'rowan', at: to, face: c.face || undefined }]); return; }
+      const p = CMAP.cutWalk([{ id: 'rowan', to, face: c.face || undefined }], { speed: c.fast ? 2 : 1 });
+      if (c.wait !== false) await p;
+    },
+    async menu(c) {
+      const btn = { people: 'bPeople', cards: 'bDeck', map: 'bMap', log: 'bLog', flags: 'bDebug' }[c.name];
+      if (c.name === 'pockets' || c.name === 'clothes') { if (window.openPockets) window.openPockets(c.name === 'clothes' ? 'clothes' : undefined); }
+      else if (btn && document.getElementById(btn)) document.getElementById(btn).click();
+      else return;
+      await new Promise(res => { const ov = document.getElementById('overlay'), tick = () => { const open = (ov && !ov.hidden) || document.getElementById('pamHost'); if (!open) res(); else setTimeout(tick, 150); }; setTimeout(tick, 300); });
+    },
   };
 })();

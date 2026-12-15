@@ -135,3 +135,8 @@ textarea { width: 100%; background: var(--bg); border: 2px solid var(--line); co
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: var(--dark); }
 ::-webkit-scrollbar-thumb { background: var(--line); border: 2px solid var(--dark); }
+
+/* Befehle: Textvorschau mit Auszeichnung, Wackeln */
+.tprev{background:#08060c;border:2px solid var(--line);padding:6px 8px;font-size:15px;line-height:1.35;min-height:24px;color:#f1e5fa;white-space:pre-wrap}
+.tprev .wob{display:inline-block;animation:wob .4s steps(2) infinite}
+@keyframes wob{50%{transform:translateY(-2px)}}

@@ -152,8 +152,8 @@ test('map-events: letzte passende Seite gilt (Uhrzeit auch über Mitternacht, Me
   assert.equal(ppl.length, 1);
   assert.deepEqual(plain(ppl[0].near), ['radio', 5, 6, 'fest']);
   assert.deepEqual(plain(ppl[0].walk), { to: [[5, 9], [8, 9]], mode: 'ping', speed: 60, pause: [3, 4.5] });
-  assert.deepEqual(plain(EV.talk('mev:radio:ev1', S)), { sprite: 'ansel', scene: 'mev_radio_ev1_0', id: 'mev:radio:ev1' });
-  S.flags.seen = true; assert.equal(EV.talk('mev:radio:ev1', S), null, 'Seite ohne Befehle: kein Gespräch');
+  assert.deepEqual(plain(EV.talk('mev:radio:ev1', S)), { sprite: 'ansel', scene: 'mev_radio_ev1_0', id: 'mev:radio:ev1', page: 0, silent: false });
+  S.flags.seen = true; assert.equal(EV.talk('mev:radio:ev1', S).silent, true, 'Seite ohne Befehle: läuft still, ohne Gespräch');
 });
 test('map-events: unsichtbare Ereignisse sind Stellen; „Beim Betreten“ läuft nur einmal', () => {
   const { EV } = loadEvents();
@@ -176,4 +176,67 @@ test('Editor-Skripte sind syntaktisch in Ordnung, und das Hauptmenü öffnet ihn
   const menu = fs.readFileSync(path.join(ROOT, 'public', 'app-screens.jsx'), 'utf8');
   assert.match(menu, /slice\(-4\) === '3333'[\s\S]{0,120}setScreen\('mapeditor'\)/);
   assert.match(fs.readFileSync(path.join(ROOT, 'public', 'app-main.jsx'), 'utf8'), /screen === 'mapeditor' \? <MapEditorScreen \/>/);
+});
+
+// ───────── Runde 2: Auslöser, Bedingungen, Befehlskatalog, neue Karten ─────────
+test('map-events: Ansprechen und Berühren sind getrennte Auslöser mit eigener Seitenwahl', () => {
+  const { EV, STORY } = loadEvents();
+  const ev = { id: 'p', x: 4, y: 4, look: { k: 'person', who: 'ansel' }, pages: [
+    { cond: {}, trig: 'talk', cmds: [{ t: 'say', text: 'Hello' }] },
+    { cond: {}, trig: 'touch', cmds: [{ t: 'flag', name: 'bumped' }] },
+    { cond: { flag: 'late' }, trig: 'talk', cmds: [{ t: 'text', text: 'Late' }] }] };
+  EV.install({ maps: { m: { events: [ev] } } });
+  const S = { minutes: 600, flags: {}, vars: {}, items: {} };
+  assert.equal(EV.pick(ev, S, 'talk'), 0);
+  assert.equal(EV.pick(ev, S, 'touch'), 1, 'Berühren findet seine eigene Seite');
+  S.flags.late = true;
+  assert.equal(EV.pick(ev, S, 'talk'), 2, 'späte Ansprech-Seite');
+  assert.equal(EV.pick(ev, S, 'touch'), 1, 'Berühren bleibt unberührt davon');
+  assert.equal(EV.pick(ev, S, 'auto'), -1, 'kein Betreten-Auslöser');
+  assert.ok(STORY.scenes.mev_m_p_1.silent, 'reine Merker-Seite läuft ohne Gespräch');
+  assert.ok(!STORY.scenes.mev_m_p_0.silent, 'Dialog öffnet das Gespräch');
+});
+test('map-events: Bedingungen (Merker, Zahl, Gegenstand, Tageszeit, Verknüpfung)', () => {
+  const { EV } = loadEvents();
+  const S = { minutes: 600, flags: { a: true }, vars: { n: 3 }, items: { Key: 1 }, coins: 10 };
+  assert.ok(EV.pageOk({ flag: 'a' }, S) && !EV.pageOk({ notFlag: 'a' }, S));
+  assert.ok(EV.pageOk({ all: [{ k: 'flag', name: 'a' }, { k: 'var', name: 'n', op: '>=', val: 3 }] }, S));
+  assert.ok(!EV.pageOk({ all: [{ k: 'flag', name: 'a' }, { k: 'var', name: 'n', op: '>', val: 3 }] }, S));
+  assert.ok(EV.pageOk({ all: [{ k: 'item', name: 'Key' }, { k: 'coins', op: '>=', val: 10 }, { k: 'flag', name: 'zz', not: true }] }, S));
+  assert.ok(EV.pageOk({ from: '08:00', to: '12:00' }, S) && !EV.pageOk({ from: '13:00', to: '14:00' }, S));
+});
+test('Befehlskatalog: Editor, Server und Spiel kennen dieselben Befehle, jeder wird zu Schritten', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'academy', 'src', 'core', 'map-events.js'), 'utf8');
+  const cmds = fs.readFileSync(path.join(ROOT, 'public', 'academy', 'mapedit', 'cmds.js'), 'utf8');
+  const api = fs.readFileSync(path.join(ROOT, 'mapedit-api.js'), 'utf8');
+  const defs = [...cmds.slice(cmds.indexOf('const DEFS = {')).matchAll(/^    (\w+): \{ g:/gm)].map(m => m[1]);
+  assert.ok(defs.length >= 30, 'DEFS gefunden: ' + defs.length);
+  const server = new Set([...api.match(/const CMD_TYPES = new Set\(\[([^\]]*)\]/)[1].matchAll(/'(\w+)'/g)].map(m => m[1]));
+  const runtime = new Set([...src.matchAll(/case '(\w+)'/g)].map(m => m[1]));
+  for (const d of defs) { assert.ok(server.has(d), d + ' fehlt im Server'); assert.ok(runtime.has(d), d + ' fehlt im Spiel'); }
+  const { EV } = loadEvents();
+  const sample = { say: { text: 'x' }, text: { text: 'x' }, think: { text: 'x' }, choice: { opts: [{ text: 'a', cmds: [{ t: 'text', text: 'y' }] }] }, if: { cond: { flag: 'a' }, then: [{ t: 'text', text: 't' }], else: [{ t: 'text', text: 'e' }] },
+    flag: { name: 'f' }, var: { name: 'v', op: 'add', val: 1 }, wait: { ms: 300 }, end: {}, scene: { id: 'x' }, time: { mode: 'add', min: 30 }, aff: { who: 'lena', act: 'add', n: 2 }, coins: { act: 'add', n: 5 },
+    item: { name: 'Bag of Flour', act: 'add', n: 1 }, card: { name: 'X', act: 'add', n: 1 }, clothes: { act: 'giveWear', id: 'beanie' }, duel: { opp: 'ansel', win: [], lose: [] }, teleport: { map: 'm', x: 1, y: 2 },
+    camera: { to: 'cell', x: 1, y: 1 }, lock: { on: true }, playerMove: { mode: 'dir', dir: 'N', n: 2 }, playerFace: { dir: 'S' }, screen: { to: 'cut' }, evctl: { act: 'hide' }, evMove: { x: 1, y: 1 }, spawn: { what: 'object', sprite: 'bench', x: 1, y: 1 },
+    portrait: { act: 'enter', who: 'lena' }, sidechar: { act: 'show', who: 'lena' }, fade: { dir: 'out' }, sound: { kind: 'sfx', name: 'ding' }, menu: { which: 'cards' } };
+  for (const d of defs) {
+    assert.ok(sample[d], 'Beispiel für ' + d);
+    const out = EV.compile([Object.assign({ t: d }, sample[d])], { ev: { id: 'e', who: 'ansel' }, map: 'm', n: 0 });
+    assert.ok(out.length >= (d === 'end' || d === 'if' ? 1 : 1), d + ' ergibt Schritte');
+  }
+  const out = plain(EV.compile([{ t: 'teleport', map: 'm', x: 1, y: 2 }, { t: 'item', name: 'K', act: 'remove', n: 2 }, { t: 'aff', who: 'lena', act: 'sub', n: 3 }], { ev: { id: 'e' }, map: 'm', n: 0 }));
+  assert.deepEqual(out, [{ mapTo: ['m', 1, 2] }, { item: 'K', n: -2 }, { add: { aff_lena: -3 } }]);
+});
+test('Neue Karte: Server nimmt Karten ohne Bündel-Vorlage mit Events (Aussehen, Auslöser, Befehle) an und weist Unfug ab', async () => {
+  await withApi({ NODE_ENV: 'development', PP_MAPEDIT: null }, async (base) => {
+    const put = (id, map) => fetch(base + '/api/mapedit/map/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ map }) });
+    const m = goodMap(); m.name = 'Neu'; m.out = ['radio__0', 3, 3]; m.spawn = [2, 2];
+    m.events = [{ id: 'tp', name: 'Tür', x: 1, y: 1, look: { k: 'none' }, pages: [{ cond: { all: [{ k: 'flag', name: 'a' }] }, trig: 'touch', cmds: [{ t: 'teleport', map: 'radio__0', x: 3, y: 3 }] }] },
+      { id: 'drop', x: 2, y: 2, look: { k: 'drop', art: 'loot_coins' }, pages: [{ cond: {}, trig: 'talk', cmds: [{ t: 'coins', act: 'add', n: 5 }, { t: 'evctl', act: 'remove' }] }] }];
+    assert.equal((await put('test_neu', m)).status, 200);
+    assert.equal((await put('test_neu', Object.assign(goodMap(), { events: [{ id: 'x', x: 1, y: 1, pages: [{ cond: {}, cmds: [{ t: 'rm_rf' }] }] }] }))).status, 400, 'unbekannter Befehl');
+    assert.equal((await put('test_neu', Object.assign(goodMap(), { events: [m.events[0], m.events[0]] }))).status, 400, 'doppelte Event-ID');
+    assert.equal((await put('test_neu', Object.assign(goodMap(), { out: 'draußen' }))).status, 400, 'Ausgang');
+  });
 });

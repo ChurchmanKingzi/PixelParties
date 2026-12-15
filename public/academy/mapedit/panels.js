@@ -13,7 +13,7 @@
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); modalKeys.esc && modalKeys.esc(); }
     else if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && modalKeys.enter) { e.preventDefault(); modalKeys.enter(); }
   }, true);
-  const win = (title, body, footer, cls) => el('div', { class: 'win ' + (cls || '') }, el('header', {}, el('h2', {}, title)), el('div', { class: 'body' }, body), footer ? el('footer', {}, footer) : null);
+  const win = ui.win = (title, body, footer, cls) => el('div', { class: 'win ' + (cls || '') }, el('header', {}, el('h2', {}, title)), el('div', { class: 'body' }, body), footer ? el('footer', {}, footer) : null);
   ui.confirm = (title, text, okLabel, cancelLabel) => new Promise(res => {
     const done = v => { ui.closeModal(); res(v); };
     ui.openModal(win(title, el('div', { style: 'max-width:460px;white-space:pre-wrap' }, text), [el('span', { class: 'grow' }), el('button', { class: 'btn', onclick: () => done(false) }, cancelLabel || 'Abbrechen'), el('button', { class: 'btn primary', onclick: () => done(true) }, okLabel || 'OK')]), { esc: () => done(false), enter: () => done(true) });
@@ -52,7 +52,7 @@
       if (!box.children.length) box.append(el('div', { class: 'muted', style: 'padding:12px' }, 'Keine Karte gefunden.'));
     };
     q.addEventListener('input', draw); draw();
-    ui.openModal(win('Karte öffnen', [q, tabs, box], [el('span', { class: 'muted' }, list.length + ' Karten'), el('span', { class: 'grow' }), el('button', { class: 'btn', onclick: ui.closeModal }, E.M ? 'Schließen' : 'Abbrechen')], ''), { esc: ui.closeModal, enter: () => { const f = box.querySelector('.li'); if (f) f.click(); } });
+    ui.openModal(win('Karte öffnen', [q, tabs, box], [el('span', { class: 'muted' }, list.length + ' Karten'), el('span', { class: 'grow' }), el('button', { class: 'btn', onclick: () => { ui.closeModal(); E.openNewMap(); } }, '+ Neue Karte …'), el('button', { class: 'btn', onclick: ui.closeModal }, E.M ? 'Schließen' : 'Abbrechen')], ''), { esc: ui.closeModal, enter: () => { const f = box.querySelector('.li'); if (f) f.click(); } });
     box.parentElement.style.cssText = 'width:min(640px,96vw);height:min(720px,88vh)';
     setTimeout(() => q.focus(), 30);
   };
@@ -242,6 +242,7 @@
     return box;
   }
 
+  const redoMap = fn => () => { E.edit(fn); ui.refreshInspector(); };
   function mapPanel() {
     const M = E.M, box = el('div', { style: 'display:flex;flex-direction:column;gap:10px' });
     box.append(el('h4', {}, 'Karte'));
@@ -252,8 +253,19 @@
     box.append(el('div', { class: 'card' }, el('h5', { style: 'margin:0' }, 'Tileset dieser Karte'),
       el('div', { class: 'muted' }, E.tsBgFams().length + ' Hintergründe · ' + E.tsObjFams().length + ' Objekte (' + E.TS.chosen.size + ' Sprites)' + (E.tilesetChanged() ? ' – wird beim Speichern neu gebaut.' : ' – gespeichert.')),
       el('div', { class: 'row' }, el('button', { class: 'btn small', onclick: E.openBgGallery }, '+ Hintergründe'), el('button', { class: 'btn small', onclick: E.openObjGallery }, '+ Objekte')),
-      el('button', { class: 'btn small', title: 'Entfernt alle Objekte aus dem Tileset, die nicht auf der Karte stehen', onclick: () => { const used = new Set(E.P.usedIdx(M)); E.edit(() => { for (const i of [...E.TS.chosen]) if (!used.has(i)) E.TS.chosen.delete(i); }); ui.refreshSides(); ui.refreshInspector(); } }, 'Ungenutzte Objekte entfernen')));
-    if (Object.keys(ex).length) box.append(el('div', { class: 'card' }, el('h5', { style: 'margin:0' }, 'Nachbarkarten'), ...['N', 'E', 'S', 'W'].filter(k => ex[k]).map(k => el('div', { class: 'row' }, el('label', {}, { N: 'Norden', E: 'Osten', S: 'Süden', W: 'Westen' }[k]), el('span', { class: 'li', style: 'cursor:pointer;color:var(--gold)', onclick: () => E.open(ex[k]) }, (E.D.maps[ex[k]] ? E.D.maps[ex[k]].name : ex[k]))))));
+      el('button', { class: 'btn small', title: 'Entfernt alle Objekte aus dem Tileset, die nicht auf der Karte stehen', onclick: () => { const used = new Set(E.P.usedIdx(M, E.byName)); E.edit(() => { for (const i of [...E.TS.chosen]) if (!used.has(i)) E.TS.chosen.delete(i); }); ui.refreshSides(); ui.refreshInspector(); } }, 'Ungenutzte Objekte entfernen')));
+    if (E.outdoor && !(M.inside && !M.ship)) {
+      const maps = E.mapList().filter(m => m.id !== M.id && !m.inside).sort((a, b) => a.name.localeCompare(b.name));
+      const sels = ['N', 'E', 'S', 'W'].map(k => { const sl = el('select', { style: 'flex:1' }, el('option', { value: '' }, '– keine –'), ...maps.map(m => el('option', { value: m.id }, m.name))); sl.value = ex[k] || ''; sl.addEventListener('change', () => { E.edit(() => { if (!M.exits) M.exits = {}; if (sl.value) M.exits[k] = sl.value; else delete M.exits[k]; }); ui.refreshInspector(); }); return row({ N: 'Norden', E: 'Osten', S: 'Süden', W: 'Westen' }[k], sl, ex[k] ? el('button', { class: 'btn small', onclick: () => E.open(ex[k]) }, 'Öffnen') : null); });
+      box.append(el('div', { class: 'card' }, el('h5', { style: 'margin:0' }, 'Kartenränder (Nachbarkarten)'), ...sels, el('div', { class: 'muted' }, 'Wer über den Rand läuft, kommt in die Nachbarkarte (am Gegenrand, gleiche Höhe/Breite). Trage die Verbindung in beiden Karten ein. Beliebige Verbindungen an Stellen mitten in der Karte baust du mit Teleporter-Events.')));
+    } else if (M.inside) {
+      const o = M.out;
+      box.append(el('div', { class: 'card' }, el('h5', { style: 'margin:0' }, 'Ausgang des Raums'),
+        el('div', { class: 'row' }, el('span', { style: 'flex:1' }, o ? (E.D.maps[o[0]] ? E.D.maps[o[0]].name : o[0]) + ' · Feld ' + o[1] + ' / ' + o[2] : 'keiner (nur per Teleport erreichbar/verlassbar)'),
+          el('button', { class: 'btn small', onclick: async () => { const r = await E.pickTarget({ title: 'Wohin führt der Ausgang?', hint: 'Das Feld, an dem man wieder erscheint, wenn man unten über die Fußmatte läuft.', map: o ? o[0] : undefined, x: o ? o[1] : undefined, y: o ? o[2] : undefined }); if (r) { E.edit(() => { M.out = [r.map, r.x, r.y]; }); ui.refreshInspector(); } } }, o ? 'Ändern …' : 'Wählen …'),
+          o ? el('button', { class: 'btn small', onclick: redoMap(() => { delete M.out; }) }, 'Entfernen') : null),
+        el('div', { class: 'muted' }, 'Der Startpunkt (Marken › Startpunkt) ist das Feld, an dem man beim Betreten über eine Tür erscheint.')));
+    }
     box.append(E.events.listPanel());
     box.append(markList());
     return box;
@@ -310,7 +322,7 @@
     const bind = (id, fn) => $(id).addEventListener('click', fn);
     bind('#bExit', ui.exit); bind('#bMap', ui.openMapList); bind('#bUndo', () => E.undo()); bind('#bRedo', () => E.redo());
     bind('#bZoomIn', () => E.zoomTo(E.view.z * 1.25)); bind('#bZoomOut', () => E.zoomTo(E.view.z / 1.25)); bind('#bZoom', () => E.zoomTo(1)); bind('#bFit', () => E.fit());
-    bind('#bHelp', ui.openHelp); bind('#bSave', () => E.save()); bind('#bAddBg', E.openBgGallery); bind('#bAddObj', E.openObjGallery);
+    bind('#bHelp', ui.openHelp); bind('#bNew', () => E.openNewMap()); bind('#bSave', () => E.save()); bind('#bAddBg', E.openBgGallery); bind('#bAddObj', E.openObjGallery);
     for (const c of ['#tGrid', '#tColl', '#tMarks', '#tEvents']) $(c).addEventListener('change', () => E.invalidate());
     $('#selPhase').addEventListener('change', e => { if (E.outdoor) E.view.phase = +e.target.value; else E.view.dark = +e.target.value; E.invalidate(true); });
     for (const b of document.querySelectorAll('.tool')) b.addEventListener('click', () => ui.setTool(b.dataset.tool));

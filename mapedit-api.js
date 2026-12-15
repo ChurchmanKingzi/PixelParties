@@ -47,6 +47,9 @@ function world() {
   return worldCache;
 }
 
+const EVID_RE = /^[A-Za-z0-9_]{1,40}$/;
+const CMD_TYPES = new Set(['say', 'text', 'think', 'choice', 'if', 'flag', 'var', 'wait', 'end', 'scene', 'time', 'aff', 'coins', 'item', 'card', 'clothes', 'duel', 'teleport', 'goto', 'camera', 'lock', 'playerMove', 'playerFace', 'screen',
+  'evctl', 'evMove', 'spawn', 'portrait', 'sidechar', 'fade', 'sound', 'menu']);   // Befehle der Events (public/academy/mapedit/cmds.js, academy/src/core/map-events.js)
 function b64len(s) { if (typeof s !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(s)) return -1; return Buffer.from(s, 'base64').length; }
 
 /** prüft einen Kartendatensatz (wie in world.json + events/tileset); wirft bei Fehlern */
@@ -64,8 +67,28 @@ function checkMap(id, m) {
   if (typeof m.name !== 'string' || m.name.length > 120) bad('name ungültig');
   if (m.events != null) {
     if (!Array.isArray(m.events) || m.events.length > 400) bad('events ungültig');
-    for (const e of m.events) if (!e || typeof e !== 'object' || typeof e.id !== 'string' || !Number.isInteger(e.x) || !Number.isInteger(e.y) || !Array.isArray(e.pages)) bad('events: ungültiger Eintrag');
+    const ids = new Set(); let nCmd = 0;
+    const walk = (list, depth) => {
+      if (!Array.isArray(list) || depth > 8) bad('events: Befehlsliste ungültig');
+      for (const c of list) {
+        if (!c || typeof c !== 'object' || typeof c.t !== 'string' || !CMD_TYPES.has(c.t)) bad('events: unbekannter Befehl ' + (c && c.t));
+        if (++nCmd > 6000) bad('events: zu viele Befehle');
+        for (const k of ['text', 'name', 'id', 'who', 'map', 'bg']) if (c[k] != null && (typeof c[k] !== 'string' || c[k].length > 4000)) bad('events: Feld ' + k + ' ungültig');
+        for (const k of ['then', 'else', 'win', 'lose']) if (c[k] != null) walk(c[k], depth + 1);
+        if (c.opts != null) { if (!Array.isArray(c.opts) || c.opts.length > 30) bad('events: Antworten ungültig'); for (const o of c.opts) { if (!o || typeof o !== 'object') bad('events: Antwort ungültig'); walk(o.cmds || [], depth + 1); } }
+      }
+    };
+    for (const e of m.events) {
+      if (!e || typeof e !== 'object' || typeof e.id !== 'string' || !EVID_RE.test(e.id) || !Number.isInteger(e.x) || !Number.isInteger(e.y) || !Array.isArray(e.pages) || e.pages.length < 1 || e.pages.length > 60) bad('events: ungültiger Eintrag');
+      if (ids.has(e.id)) bad('events: doppelte ID ' + e.id); ids.add(e.id);
+      if (e.look != null && (typeof e.look !== 'object' || !['person', 'sprite', 'drop', 'none'].includes(e.look.k))) bad('events: Aussehen ungültig');
+      for (const pg of e.pages) { if (!pg || typeof pg !== 'object') bad('events: Seite ungültig'); if (pg.trig != null && !['talk', 'touch', 'auto'].includes(pg.trig)) bad('events: Auslöser ungültig'); walk(pg.cmds || [], 0); }
+    }
   }
+  if (m.inside != null && typeof m.inside !== 'boolean') bad('inside ungültig');
+  if (m.out != null && !(Array.isArray(m.out) && m.out.length === 3 && typeof m.out[0] === 'string' && Number.isInteger(m.out[1]) && Number.isInteger(m.out[2]))) bad('out ungültig');
+  if (m.spawn != null && !(Array.isArray(m.spawn) && m.spawn.length === 2 && m.spawn.every(Number.isInteger))) bad('spawn ungültig');
+  if (m.exits != null && (typeof m.exits !== 'object' || Array.isArray(m.exits) || !Object.entries(m.exits).every(([k, v]) => ['N', 'S', 'W', 'E'].includes(k) && typeof v === 'string'))) bad('exits ungültig');
   if (m.tileset != null && (!m.tileset || !Array.isArray(m.tileset.obj))) bad('tileset ungültig');
 }
 

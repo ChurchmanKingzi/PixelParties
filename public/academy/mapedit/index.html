@@ -12,6 +12,7 @@
   <header id="top">
     <button id="bExit" class="btn" title="Zurück ins Hauptmenü (Esc im Auswahl-Werkzeug)">&larr; Menü</button>
     <button id="bMap" class="btn big" title="Karte öffnen (Strg+O)"><span id="mapName">Karte wählen …</span> <small>&#9662;</small></button>
+    <button id="bNew" class="btn" title="Neue Karte anlegen (Innenraum oder Außenkarte)">+ Neue Karte</button>
     <span class="sep"></span>
     <button id="bUndo" class="btn" title="Rückgängig (Strg+Z)" disabled>Rückgängig</button>
     <button id="bRedo" class="btn" title="Wiederholen (Strg+Y)" disabled>Wiederholen</button>
@@ -79,7 +80,9 @@
 <script src="render.js"></script>
 <script src="galleries.js"></script>
 <script src="tools.js"></script>
+<script src="cmds.js"></script>
 <script src="events.js"></script>
+<script src="maps.js"></script>
 <script src="panels.js"></script>
 <script>PPME.boot();</script>
 </body>
