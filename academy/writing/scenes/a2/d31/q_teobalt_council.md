@@ -31,9 +31,9 @@ Octavia ökonomisch, ein „Noted.“; Imara genau, warm, „Show me the receipt
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~786 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_teobalt_j_d2_council` — 71-q-teobalt.js:870 · ~410 Wörter
-- `q_teobalt_ring1` — 71-q-teobalt.js:922 · ~167 Wörter
-- `q_teobalt_ring2` — 71-q-teobalt.js:941 · ~209 Wörter
+- `q_teobalt_j_d2_council` — 71-q-teobalt.js:878 · ~410 Wörter
+- `q_teobalt_ring1` — 71-q-teobalt.js:930 · ~167 Wörter
+- `q_teobalt_ring2` — 71-q-teobalt.js:950 · ~209 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_teobalt_ring1` → `q_teobalt_ring1` 17:00–20:00

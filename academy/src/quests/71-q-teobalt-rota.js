@@ -86,7 +86,7 @@ const LEGEND = [["teal", "WORRIES. AND PEOPLE WHO TURN UP"], ["orange", "ORDINAR
 // ═══════════════ Die drei Tage (Mi–Fr) ═══════════════
 // d: Tag 1–3; from/to: Fenster; lid + spot: Ort und Klickstelle; half: Freiwilliger bei halbem Vertrauen; only: nur Rowan.
 const TASKS = [
-  { id: "d1_boiler", d: 1, from: "07:30", to: "08:45", where: "COMMONS", what: "BOILER, READ", lid: "commons_kitchen", spot: ["commons__8", 13, 9],
+  { id: "d1_boiler", d: 1, from: "07:30", to: "08:45", where: "COMMONS", what: "BOILER, READ", lid: "commons_kitchen", spot: ["commons__0", 10, 14],
     text: "Read the Commons boiler and write it in the book. Date, time, reading, initials." },
   { id: "d1_chairs", d: 1, from: "07:45", to: "08:55", where: "MONIA HALL", what: "CHAIRS, TWENTY", lid: "lecture_hall", spot: ["campus_core__1", 12, 9], half: "BRANDT",
     text: "Twenty chairs from the store at the back of Monia Hall into the front rows. Somebody's revision lecture; nobody has told me whose." },
@@ -96,11 +96,11 @@ const TASKS = [
     text: "Two crates for Mama (flour, tins) from the Campus Store to her kitchen before supper." },
   { id: "d1_late", d: 1, from: "21:30", to: "22:30", where: "RARE LOBBY", what: "LATE BOOK", lid: "rare_lobby", spot: ["gate__0", 20, 13], half: "PARK",
     text: "The late book at the Rare Hall counter: who is out, who is back. Initial every line." },
-  { id: "d2_boiler", d: 2, from: "07:30", to: "08:45", where: "COMMONS", what: "BOILER, READ", lid: "commons_kitchen", spot: ["commons__8", 13, 9],
+  { id: "d2_boiler", d: 2, from: "07:30", to: "08:45", where: "COMMONS", what: "BOILER, READ", lid: "commons_kitchen", spot: ["commons__0", 10, 14],
     text: "Boiler, as Wednesday." },
   { id: "d2_bread", d: 2, from: "07:45", to: "08:30", where: "MESS-MAMA", what: "BREAD TO MAMA", lid: "cafeteria", spot: ["campus_core__7", 9, 5], half: "NJORD",
     text: "The Thursday bread from the Mess kitchen door down to Mama's. The baker leaves it at half past seven." },
-  { id: "d2_ladder", d: 2, from: "15:00", to: "16:00", where: "RARE LOBBY", what: "HOLD THE LADDER", lid: "rare_lobby", spot: ["gate__0", 3, 4],
+  { id: "d2_ladder", d: 2, from: "15:00", to: "16:00", where: "RARE LOBBY", what: "HOLD THE LADDER", lid: "rare_lobby", spot: ["gate__0", 22, 10],
     text: "Mr. Grieve is reglazing the cracked lobby window in Rare Hall. Somebody holds the ladder. He will say he doesn't need it." },
   { id: "d2_council", d: 2, from: "15:30", to: "16:30", where: "CHAMBER", what: "COUNCIL: SIT", lid: "council_room", spot: ["campus_core__6", 9, 9], only: true,
     text: "Council, Thursday. Item four is the Commons repair budget. My figures are in the budget section. Read them first; Miss Sterling will not wait." },
@@ -108,15 +108,15 @@ const TASKS = [
     text: "The gym scoreboard clock loses four minutes a day. New battery from the store cupboard; set it by the chapel bell." },
   { id: "d2_laundry", d: 2, from: "17:30", to: "18:30", where: "BUNGALOW 8", what: "MACHINE TWO LIST", lid: "commons_laundry", spot: ["commons__7", 4, 3], half: "NJORD",
     text: "The list for machine two in Bungalow 8. It takes four loads a night if nobody leaves wet socks in it overnight." },
-  { id: "d3_boiler", d: 3, from: "07:30", to: "08:45", where: "COMMONS", what: "BOILER, READ", lid: "commons_kitchen", spot: ["commons__8", 13, 9],
+  { id: "d3_boiler", d: 3, from: "07:30", to: "08:45", where: "COMMONS", what: "BOILER, READ", lid: "commons_kitchen", spot: ["commons__0", 10, 14],
     text: "Boiler, as Wednesday." },
   { id: "d3_order", d: 3, from: "07:45", to: "08:55", where: "MAIN GATE", what: "MAMA'S ORDER OUT", lid: "main_gate", spot: ["gate", 35, 12], half: "PARK",
     text: "Mama's order for the week to the town cart at the main gate. The carter does not wait past nine." },
   { id: "d3_valve", d: 3, from: "14:15", to: "15:30", where: "CAMPUS STORE", what: "VALVE, COLLECT", lid: "campus_store", spot: ["gate__1", 12, 6], needs: "funded",
     text: "If the council funds it: the new safety valve for the boiler, ordered in, at the Campus Store. Ms. Fagundes will want a signature." },
-  { id: "d3_fit", d: 3, from: "15:30", to: "17:30", where: "COMMONS", what: "VALVE, FIT", lid: "commons_kitchen", spot: ["commons__8", 13, 9], needs: "valve",
+  { id: "d3_fit", d: 3, from: "15:30", to: "17:30", where: "COMMONS", what: "VALVE, FIT", lid: "commons_kitchen", spot: ["commons__0", 10, 14], needs: "valve",
     text: "Mr. Grieve fits the valve. Somebody holds the lamp and does not talk to him while he does it." },
-  { id: "d3_rota", d: 3, from: "18:00", to: "20:00", where: "COMMONS", what: "NEXT WEEK, PIN UP", lid: "commons_kitchen", spot: ["commons__8", 7, 3],
+  { id: "d3_rota", d: 3, from: "18:00", to: "20:00", where: "COMMONS", what: "NEXT WEEK, PIN UP", lid: "commons_kitchen", spot: ["commons__0", 12, 3],
     text: "Next week's rota, in my folder under R, onto Mama's wall and the chamber board. Same colors." }
 ];
 // Das Rohr (Tag 2, Bungalow 2): drei Posten kommen dazu. FIX hat bei Silas ein anderes Fenster (er kommt erst um zehn).
@@ -514,10 +514,13 @@ const PAL = { k: "#12101f", p: "#fff8e8", r: "#c0141c", C: "#07aec5", O: "#f8742
   "3": "#535353", "4": "#323232", H: "#ffffff", X: "#ae264c", x: "#710122" };
 const paintRows = (c, rows) => { const g = c.getContext("2d"); g.clearRect(0, 0, c.width, c.height);
   rows.forEach((ln, y) => { for (let x = 0; x < ln.length; x++) { const k = ln[x]; if (k === "." || !PAL[k]) continue; g.fillStyle = PAL[k]; g.fillRect(x, y, 1, 1); } }); };
+// Lage im Spiel geprüft (Spieltest 15.12.2026): Ratsbüro links neben dem Fenster (Stelle 8/3), Mamas Küche = Bungalow 1 (commons__0) über
+// der zweiten Arbeitsplatte (Stelle 12/3) und Boiler links neben der Tür (Stelle 10/14). Wer die Karten umbaut, zieht diese Pixel und die
+// Klickstellen in 71-q-teobalt.js (K_ROTA, K_BOILER) sowie die Spots in TASKS mit.
 const WALL = [
   { key: "rota_chamber", map: "campus_core__6", px: 124, foot: 40, rows: SHEET },
-  { key: "rota_kitchen", map: "commons__8", px: 113, foot: 40, rows: SHEET },
-  { key: "commons_boiler", map: "commons__8", px: 208, foot: 136, rows: BOILER }
+  { key: "rota_kitchen", map: "commons__0", px: 197, foot: 34, rows: SHEET },
+  { key: "commons_boiler", map: "commons__0", px: 168, foot: 238, rows: BOILER }
 ];
 (window.ppWorldPatches = window.ppWorldPatches || []).push((D) => {
   if (!D || !D.maps || !D.names || !D.ometa || D.__teobaltRota) return D;

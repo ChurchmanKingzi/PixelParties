@@ -431,7 +431,7 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
 - `q_teobalt_excuse` ← `q_teobalt_return` (Tag 33–49, „The Thing That Can't Be Scheduled X – Setz dich. Iss.“) → nirgends gelesen
 - `q_teobalt_f_keys` ← `q_teobalt_folder` (Tag 23–42, „The Thing That Can't Be Scheduled V – Der Ordner“) → nirgends gelesen
 - `q_teobalt_f_order` ← `q_teobalt_folder` (Tag 23–42, „The Thing That Can't Be Scheduled V – Der Ordner“) → nirgends gelesen
-- `q_teobalt_fit` ← `q_teobalt_days` (Tag 31–47, „The Thing That Can't Be Scheduled VII – Die Liste“) → nirgends gelesen
+- `q_teobalt_fit` ← `q_teobalt_days` (Tag 31–47, „The Thing That Can't Be Scheduled VII – Die Liste“) → Logik in 71-q-teobalt.js
 - `q_teobalt_folder` ← `q_teobalt_folder` (Tag 23–42, „The Thing That Can't Be Scheduled V – Der Ordner“) → Logik in 71-q-teobalt.js
 - `q_teobalt_fred` ← `q_teobalt_call` (Tag 30–44, „The Thing That Can't Be Scheduled VI – Der Anruf“) → Logik in 71-q-teobalt.js
 - `q_teobalt_h_baylee` ← `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“) → `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“)
@@ -449,7 +449,7 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
 - `q_teobalt_t3_got` ← `q_teobalt_tasks` (Tag 16–33, „The Thing That Can't Be Scheduled II – Teal bekommt Termine“) → `q_teobalt_tasks` (Tag 16–33, „The Thing That Can't Be Scheduled II – Teal bekommt Termine“)
 - `q_teobalt_teal` ← `q_teobalt_teal` (Tag 22–43, „The Thing That Can't Be Scheduled IV – Wer teal ist“) → Logik in 71-q-teobalt.js
 - `q_teobalt_told` ← `q_teobalt_error` (Tag 19–40, „The Thing That Can't Be Scheduled III – Der Fehler im Plan“) → `q_teobalt_error` (Tag 19–40, „The Thing That Can't Be Scheduled III – Der Fehler im Plan“), Logik in 71-q-teobalt.js
-- `q_teobalt_took` ← `q_teobalt_start` (Tag 15–25, „The Thing That Can't Be Scheduled I – Ein Teller für den Ratssaal“) → nirgends gelesen
+- `q_teobalt_took` ← `q_teobalt_start` (Tag 15–25, „The Thing That Can't Be Scheduled I – Ein Teller für den Ratssaal“) → Logik in 71-q-teobalt.js
 - `q_teobalt_valve` ← `q_teobalt_days` (Tag 31–47, „The Thing That Can't Be Scheduled VII – Die Liste“) → Logik in 71-q-teobalt.js
 - `q_teobalt_w0` ← `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“) → nirgends gelesen
 - `q_teobalt_w1` ← `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“) → nirgends gelesen

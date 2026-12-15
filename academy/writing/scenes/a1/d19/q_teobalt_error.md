@@ -17,8 +17,9 @@ status: neu
 Am Morgen nach dem dritten Termin hängt die neue Woche. Teobalt bittet einmal, sie anzusehen („Especially if anything's wrong.“). Im Aushang steht Freddie (CAMARA) am Mittwoch um 16:30 an der Bucht (Bahnseile, gold) und im Campus Store (Kisten, orange). Rowan vergleicht zwei Zeilen auf der Pixel-Tafel und findet es. Wahl: es ihm sagen, still tauschen (Rowans Name auf die Kisten) oder laufen lassen. Gesagt: Er findet erst einen formalen Grund (Freddie habe die Zeit falsch eingetragen), „Noted.“, geht; eine Stunde später an Rowans Tür die Entschuldigung in drei Teilen, der dritte leer: „Three is the part I can't number, which is that I'm sorry.“ Dann: „You found an error in my rota. Nobody finds errors in my rota. They just don't turn up.“ Getauscht: Er merkt es am Bleistiftstrich und fragt, warum Rowan nichts gesagt hat. Gelaufen: Die Kisten standen bis sechs unquittiert vor dem Laden; er schreibt es rot (Rot ist für seine eigenen Fehler).
 
 ## Festgelegt
+- Teobalts Hinweis auf die neue Woche (`q_teobalt_rota_hint`, beim ersten Ansprechen in Stufe 2) nur bis Mittwoch 16:30; danach gleich `q_teobalt_ran_q` bzw. die Fragen nach Tausch oder Meldung.
 - Fehlerpaar `clash_a`/`clash_b` (`STORY.rota.clash`), Ablenker: MACHINE TWO LIST (NJORD) zur selben Zeit, Bahnseile dienstags. Fund: `STORY.rota.found` (Tag).
-- Var `q_teobalt_err` (tell | swap | ran), `q_teobalt_clash` (Mittwoch ≥ zwei Tage nach der neuen Woche). Bis Mittwoch 16:30 nicht gesagt: ran. Entschuldigung als Ereignis in den Commons (`ev_q_teobalt_apology`, ab einer Stunde danach), sonst am nächsten Tag beim Ansprechen. Tausch: Klickstelle „The Wednesday crates“ im Campus Store 16:15–17:30.
+- Var `q_teobalt_err` (tell | swap | ran), `q_teobalt_clash` (Mittwoch ≥ zwei Tage nach der neuen Woche). Bis Mittwoch 16:30 nicht gesagt: ran. Entschuldigung als Ereignis in den Commons (`ev_q_teobalt_apology`, ab einer Stunde danach), sonst am nächsten Tag beim Ansprechen. Klopfen an der Tür von Bungalow 7 nur, wenn Rowan dort ist; in Mamas Küche oder der Wäscherei kommt er zur Tür herein, sonst die Reihe entlang. Tausch: Klickstelle „The Wednesday crates“ im Campus Store 16:15–17:30.
 - Gemeldet zählt für volles Vertrauen (`q_teobalt_told`). Danach Stufe 3 (`q_teobalt_s3`); nach fünf Tagen über den Mittwoch hinaus auch ohne Gespräch.
 - Fakten: `teobalt_x_q_error_found`; Teobalt weiß `rowan_x_q_told_error`.
 
@@ -31,13 +32,13 @@ Teobalts Niederlagen-Reflex in klein: gleichmäßige Stimme, Verfahren statt Per
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~823 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_teobalt_rota_hint` — 71-q-teobalt.js:317 · ~31 Wörter
-- `q_teobalt_tell` — 71-q-teobalt.js:325 · ~123 Wörter
-- `q_teobalt_apology` — 71-q-teobalt.js:342 · ~233 Wörter
-- `q_teobalt_swap_crates` — 71-q-teobalt.js:362 · ~74 Wörter
-- `q_teobalt_swap_q` — 71-q-teobalt.js:371 · ~200 Wörter
-- `q_teobalt_ran_q` — 71-q-teobalt.js:389 · ~162 Wörter
+**Code-Szenen** (6, zusammen ~885 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_teobalt_rota_hint` — 71-q-teobalt.js:321 · ~31 Wörter
+- `q_teobalt_tell` — 71-q-teobalt.js:329 · ~123 Wörter
+- `q_teobalt_apology` — 71-q-teobalt.js:346 · ~295 Wörter
+- `q_teobalt_swap_crates` — 71-q-teobalt.js:367 · ~74 Wörter
+- `q_teobalt_swap_q` — 71-q-teobalt.js:376 · ~200 Wörter
+- `q_teobalt_ran_q` — 71-q-teobalt.js:394 · ~162 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_teobalt_post_placement` in Freetime teobalt

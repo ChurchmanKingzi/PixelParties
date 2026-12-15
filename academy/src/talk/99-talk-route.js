@@ -47,6 +47,7 @@
     // passende Eintrag gewinnt. Einträge müssen vor dieser Datei stehen (Quest-Dateien 71-q-*.js).
     const moods = (STORY.talkMood || []).filter(m => m && m.id === id && m.scene);
     const moodOf = (s) => moods.find(m => { try { return !!m.when(s); } catch (e) { return false; } }) || null;
+    let moodPick = null;
     if (!chat && !deck && !give && !duel && !cgift && !extra.length && !moods.length) { wrapped[sc] = null; return sc; }
     const chatOpen = (s) => !!chat && s.day === 1 && !s.flags['chat_' + id + '_done'];   // die Fragerunden handeln von Fähre und Ankunft: nur an Tag 1
     const deckOpen = (s) => !!deck && !s.flags['deck_known_' + id] && !s.flags['shop_' + id + '_done'];
@@ -58,8 +59,10 @@
     const name = nm || ('talkw_' + sc.slice(5));
     defineScene(name, { steps: [
       ...(sgift ? [{ run: (s) => SG.mark(s, id) }] : []),
-      ...moods.map(m => ({ when: (s) => moodOf(s) === m, scene: m.scene })),
-      { when: (s) => !moodOf(s), scene: sc },
+      // Die Weiche entscheidet einmal zu Beginn: Beendet die Stimmungsszene ihre eigene Bedingung (Quest-Stufe weiter, Flag gesetzt),
+      // folgt sonst gleich danach noch die gewöhnliche Stufen-Szene (doppelter Gruß). Der erste Eintrag merkt sich die Wahl.
+      ...moods.map((m, i) => ({ when: (s) => { if (i === 0) moodPick = moodOf(s); return moodPick === m; }, scene: m.scene })),
+      { when: (s) => !(moods.length ? moodPick : moodOf(s)), scene: sc },
       ...(sgift ? [{ when: (s) => SG.due(s, id), scene: sgift }] : []),
       { when: (s) => !!s.flags['met_' + id] && (chatOpen(s) || deckOpen(s) || giveOpen(s) || duelOpen(s) || cgiftOpen(s) || extraOpen(s)), choice: [
         ...extra,

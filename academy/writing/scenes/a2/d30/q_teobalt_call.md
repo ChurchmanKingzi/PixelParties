@@ -19,7 +19,8 @@ Dienstagabend holt Freddie Rowan (ohne Freddie: Jun-ho): Teobalt hatte einen Anr
 ## Festgelegt
 - Anruftag: Dienstag 30 oder 44, der erste mindestens fünf Tage nach Beginn von Stufe 3 (`q_teobalt_call`); sonst der nächste Dienstag in einer späteren Woche, mindestens zwei Tage danach (Teal und Ordner entfallen dann); keiner möglich → zwölf Tage später still beendet. Ab Montag der Anrufwoche Stufe 5. Ereignis `ev_q_teobalt_call` ab 19:00 (Tag 44 ab 19:45, nach Nathans Kuchen) bis 23:30. Am Tag 44 sagt Teobalt, dass die Akademie ihm die Midterms (Freitag, Tag 47) schriftlich auf Montag verschoben hat.
 - Volles Vertrauen = alle drei Termine 2, Fehler gemeldet, teal erklärt; sonst halb (`q_teobalt_trust`). `STORY.rota.hand`, Gegenstand „Teobalt's Folder“, `q_teobalt_d1` = Mittwoch, Stufe 6.
-- Verpasst (`q_teobalt_dawn`, immer halbes Vertrauen, `q_teobalt_late`): vor 11:00 fängt Teobalt Rowan unterwegs ab (kein Ortswechsel); 11:00–11:59 holt Freddie (ohne Freddie: Zettel unter der Tür, „T. F.“) Rowan an den Fährsteg, die Uhr springt auf 12:00, Horn; Freddies „He picked you“ dort nur, wenn Rowan sie kennt (`met_freddie`), sonst später über `q_teobalt_freddie`; ab 12:00 ruft jemand Rowan in Mamas Küche, Mama gibt den Ordner. Teobalt ist Mittwoch 12:00 bis Freitag 20:15 von der Karte, seine fremden Ereignisse ruhen.
+- Holen nur auf dem Campus samt Commons (`ON_CAMPUS`): Ist Rowan am Anrufabend in der Stadt oder draußen, wartet das Holen bis zur Rückkehr (bis 23:30); ebenso der Morgen danach und Catis Anrufe Mi/Do.
+- Verpasst (`q_teobalt_dawn`, immer halbes Vertrauen, `q_teobalt_late`): vor 11:00 fängt Teobalt Rowan unterwegs ab (kein Ortswechsel; ist Rowan in Bungalow 7, klopft er an die Tür; „I looked for you last night and didn't find you“); 11:00–11:59 holt Freddie (ohne Freddie: Zettel unter der Tür, „T. F.“) Rowan an den Fährsteg, die Uhr springt auf 12:00, Horn; Freddies „He picked you“ dort nur, wenn Rowan sie kennt (`met_freddie`), sonst später über `q_teobalt_freddie`; ab 12:00 ruft jemand Rowan in Mamas Küche, Mama gibt den Ordner. Teobalt ist Mittwoch 12:00 bis Freitag 20:15 von der Karte, seine fremden Ereignisse ruhen.
 - Freddie heißt im Erzähltext erst nach `met_freddie` beim Namen (sonst „a red-haired girl“); ohne Freddie holt Jun-ho Rowan in den Ratssaal.
 - Fakten: `teobalt_x_q_called_home`, `teobalt_7`, `freddie_x_q_he_picked_you`; Teobalt weiß `rowan_x_q_took_list`.
 
@@ -32,11 +33,11 @@ Teobalt sehr gleichmäßig, wütend nur auf den Vater, der zwei Tage nichts gesa
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~1181 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_teobalt_fetch` — 71-q-teobalt.js:474 · ~103 Wörter
-- `q_teobalt_call` — 71-q-teobalt.js:489 · ~511 Wörter
-- `q_teobalt_dawn` — 71-q-teobalt.js:536 · ~494 Wörter
-- `q_teobalt_freddie` — 71-q-teobalt.js:591 · ~73 Wörter
+**Code-Szenen** (4, zusammen ~1229 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_teobalt_fetch` — 71-q-teobalt.js:479 · ~103 Wörter
+- `q_teobalt_call` — 71-q-teobalt.js:494 · ~511 Wörter
+- `q_teobalt_dawn` — 71-q-teobalt.js:542 · ~542 Wörter
+- `q_teobalt_freddie` — 71-q-teobalt.js:599 · ~73 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_teobalt_call` → `q_teobalt_fetch`

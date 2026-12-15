@@ -31,7 +31,7 @@ Sachlich wie eine Feuerübung; das Umblättern am Ende ist der einzige Ausrutsch
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~327 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_teobalt_folder` — 71-q-teobalt.js:446 · ~327 Wörter
+- `q_teobalt_folder` — 71-q-teobalt.js:451 · ~327 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_teobalt_post_placement` in Freetime teobalt

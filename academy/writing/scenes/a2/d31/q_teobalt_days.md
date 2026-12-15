@@ -20,6 +20,7 @@ Rowan arbeitet Teobalts Liste ab, Klickstelle für Klickstelle, jede eine kurze 
 - Liste `STORY.rota.TASKS` (Uhrzeitfenster, Ort, Klickstelle, Freiwillige bei halbem Vertrauen: Brandt Stühle/Uhr, Njord Mamas Kisten/Brot/Waschmaschine, Park Spätbuch/Bestellung). Klickstellen nur für Rowans Zeilen im Fenster; der Ordner (Pockets › Folder) zeigt die Liste mit Haken.
 - Abrechnung jeden Morgen (earlyWake) und bei der Rückkehr: Freiwillige und Helfer erledigt, Rowans offene Zeilen „not done“, LEAVE „left“; beides steht hinten im Ordner in Rowans Schrift (`STORY.rota.back`). Ventil und Einbau nur, wenn der Rat das Ventil bewilligt hat (`q_teobalt_funded`), Einbau nur mit abgeholtem Ventil (`q_teobalt_valve`).
 - Die Liste ist bewusst zu voll (Fenster überschneiden sich; Tag 33 liegen die Tryouts dazwischen).
+- Orte: Boiler und Aushang in Mamas Küche (`commons__0`), Leiter am Lobbyfenster der Rare Hall (`gate__0` 22/10, rechts neben der Trophäenvitrine). Silas steht Donnerstag 15:00–16:00 an der Leiter und Freitag im Fenster „Valve, fit“ am Boiler auf der Karte (Bühnenplätze).
 - Fakt: `silas_x_q_kept_note`.
 
 ## Ton
@@ -31,23 +32,23 @@ Kurz, handfest, jede Szene ein Bild; Teobalts Spuren überall (Zettel, Linien, F
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (16, zusammen ~840 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_teobalt_j_d1_boiler` — 71-q-teobalt.js:606 · ~40 Wörter
-- `q_teobalt_j_d1_chairs` — 71-q-teobalt.js:615 · ~24 Wörter
-- `q_teobalt_j_d1_crates` — 71-q-teobalt.js:622 · ~70 Wörter
-- `q_teobalt_j_d1_mama` — 71-q-teobalt.js:637 · ~60 Wörter
-- `q_teobalt_j_d1_late` — 71-q-teobalt.js:647 · ~43 Wörter
-- `q_teobalt_j_d2_boiler` — 71-q-teobalt.js:654 · ~51 Wörter
-- `q_teobalt_j_d2_bread` — 71-q-teobalt.js:669 · ~32 Wörter
-- `q_teobalt_j_d2_ladder` — 71-q-teobalt.js:677 · ~84 Wörter
-- `q_teobalt_j_d2_clock` — 71-q-teobalt.js:688 · ~56 Wörter
-- `q_teobalt_j_d2_laundry` — 71-q-teobalt.js:696 · ~44 Wörter
-- `q_teobalt_j_p_bed` — 71-q-teobalt.js:703 · ~31 Wörter
-- `q_teobalt_j_d3_boiler` — 71-q-teobalt.js:710 · ~19 Wörter
-- `q_teobalt_j_d3_order` — 71-q-teobalt.js:718 · ~70 Wörter
-- `q_teobalt_j_d3_valve` — 71-q-teobalt.js:726 · ~43 Wörter
-- `q_teobalt_j_d3_fit` — 71-q-teobalt.js:736 · ~117 Wörter
-- `q_teobalt_j_d3_rota` — 71-q-teobalt.js:750 · ~56 Wörter
+**Code-Szenen** (16, zusammen ~835 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_teobalt_j_d1_boiler` — 71-q-teobalt.js:614 · ~40 Wörter
+- `q_teobalt_j_d1_chairs` — 71-q-teobalt.js:623 · ~24 Wörter
+- `q_teobalt_j_d1_crates` — 71-q-teobalt.js:630 · ~70 Wörter
+- `q_teobalt_j_d1_mama` — 71-q-teobalt.js:645 · ~60 Wörter
+- `q_teobalt_j_d1_late` — 71-q-teobalt.js:655 · ~43 Wörter
+- `q_teobalt_j_d2_boiler` — 71-q-teobalt.js:662 · ~51 Wörter
+- `q_teobalt_j_d2_bread` — 71-q-teobalt.js:677 · ~32 Wörter
+- `q_teobalt_j_d2_ladder` — 71-q-teobalt.js:685 · ~84 Wörter
+- `q_teobalt_j_d2_clock` — 71-q-teobalt.js:696 · ~56 Wörter
+- `q_teobalt_j_d2_laundry` — 71-q-teobalt.js:704 · ~44 Wörter
+- `q_teobalt_j_p_bed` — 71-q-teobalt.js:711 · ~31 Wörter
+- `q_teobalt_j_d3_boiler` — 71-q-teobalt.js:718 · ~19 Wörter
+- `q_teobalt_j_d3_order` — 71-q-teobalt.js:726 · ~65 Wörter
+- `q_teobalt_j_d3_valve` — 71-q-teobalt.js:734 · ~43 Wörter
+- `q_teobalt_j_d3_fit` — 71-q-teobalt.js:744 · ~117 Wörter
+- `q_teobalt_j_d3_rota` — 71-q-teobalt.js:758 · ~56 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
@@ -94,4 +95,5 @@ Kurz, handfest, jede Szene ein Bild; Teobalts Spuren überall (Zettel, Linien, F
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_teobalt_valve` → Logik in 71-q-teobalt.js
+- `q_teobalt_fit` → Logik in 71-q-teobalt.js
 <!-- GEN:END -->

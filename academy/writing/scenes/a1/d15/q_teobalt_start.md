@@ -20,6 +20,8 @@ Nach dem Abendessen bei Mama steht ein Teller unter einem Tuch für „the boy f
 - Start der Quest (70-quests.js): 50 Zuneigung, `teobalt_e1` (Flag `teobalt_e1_done`; Ersatz `bf_log`, OPEN O-281), Werktagabend Tag 15–25 (später reicht die Zeit bis zum letzten möglichen Anruftag 44 nicht), 18:00–20:30 in Mamas Küche (Ereignis `ev_q_teobalt_start` oder beim Ansprechen Mamas, talkMood), nicht 18/19/20/23/26/27/29. Nein: frühestens drei Tage später wieder; zweites Nein schließt die Quest (`q_teobalt_closed`).
 - Der Start ist `teobalt_e2` (Flag `teobalt_e2_done`): Essen ungefragt in den Ratssaal, nach zu Hause gefragt. `QUEST.begin`, Stufe 1, Vars `q_teobalt_d0`, `q_teobalt_t1/t2/t3` (nächster Werktag ohne Sperrtag; Boiler auch am Wochenende).
 - Aushang (`STORY.rota`, rückwirkend immer da): Ratsbüro links neben dem Fenster, Mamas Küche über der Arbeitsplatte, Klickstelle „The duty rota“ (`q_teobalt_rota_look`). Rowan steht ab `teobalt_e1` unten als ON CALL in teal. Der Boiler in Mamas Küche (Sprite, Klickstelle „The boiler“, `q_teobalt_boiler_look`): Kladde am Nagel, auf dem Umschlag der Haupthahn der Reihe („under the kitchen steps, red wheel“, Flag `q_teobalt_cover_read`).
+- Aushang in Mamas Küche (Bungalow 1, Karte `commons__0`) über der zweiten Arbeitsplatte, Stelle 12/3; Boiler links neben der Tür, Stelle 10/14 (`commons__8` ist das verschlossene Steward's House).
+- Nach der Szene sitzt Teobalt bis 21:00 im Ratsbüro (Bühnenplatz `q_teobalt_eve0`), wo die Szene ihn lässt.
 - Fakten: `teobalt_5`, `teobalt_x_q_crayon_calendar`, `teobalt_x_q_rota_teal`; Teobalt weiß `rowan_x_q_turns_up`.
 
 ## Ton
@@ -31,10 +33,10 @@ Mama laut und warm, aber hier knapp, mit Absicht wegsehend; Teobalt höflich, m�
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~830 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_teobalt_start` — 71-q-teobalt.js:176 · ~609 Wörter
-- `q_teobalt_rota_look` — 71-q-teobalt.js:144 · ~103 Wörter
-- `q_teobalt_boiler_look` — 71-q-teobalt.js:165 · ~118 Wörter
+**Code-Szenen** (3, zusammen ~828 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_teobalt_start` — 71-q-teobalt.js:178 · ~609 Wörter
+- `q_teobalt_rota_look` — 71-q-teobalt.js:146 · ~103 Wörter
+- `q_teobalt_boiler_look` — 71-q-teobalt.js:167 · ~116 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_teobalt_start` → `q_teobalt_start` 18:00–20:30
@@ -80,5 +82,6 @@ Mama laut und warm, aber hier knapp, mit Absicht wegsehend; Teobalt höflich, m�
 **Figuren (Anzahl Redezeilen):** teobalt (8), odalys (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- `q_teobalt_took` → Logik in 71-q-teobalt.js
 - `q_teobalt_closed` → Logik in 71-q-teobalt.js
 <!-- GEN:END -->

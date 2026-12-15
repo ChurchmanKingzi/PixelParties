@@ -75874,7 +75874,7 @@ const LEGEND = [["teal", "WORRIES. AND PEOPLE WHO TURN UP"], ["orange", "ORDINAR
 // ═══════════════ Die drei Tage (Mi–Fr) ═══════════════
 // d: Tag 1–3; from/to: Fenster; lid + spot: Ort und Klickstelle; half: Freiwilliger bei halbem Vertrauen; only: nur Rowan.
 const TASKS = [
-  { id: "d1_boiler", d: 1, from: "07:30", to: "08:45", where: "COMMONS", what: "BOILER, READ", lid: "commons_kitchen", spot: ["commons__8", 13, 9],
+  { id: "d1_boiler", d: 1, from: "07:30", to: "08:45", where: "COMMONS", what: "BOILER, READ", lid: "commons_kitchen", spot: ["commons__0", 10, 14],
     text: "Read the Commons boiler and write it in the book. Date, time, reading, initials." },
   { id: "d1_chairs", d: 1, from: "07:45", to: "08:55", where: "MONIA HALL", what: "CHAIRS, TWENTY", lid: "lecture_hall", spot: ["campus_core__1", 12, 9], half: "BRANDT",
     text: "Twenty chairs from the store at the back of Monia Hall into the front rows. Somebody's revision lecture; nobody has told me whose." },
@@ -75884,11 +75884,11 @@ const TASKS = [
     text: "Two crates for Mama (flour, tins) from the Campus Store to her kitchen before supper." },
   { id: "d1_late", d: 1, from: "21:30", to: "22:30", where: "RARE LOBBY", what: "LATE BOOK", lid: "rare_lobby", spot: ["gate__0", 20, 13], half: "PARK",
     text: "The late book at the Rare Hall counter: who is out, who is back. Initial every line." },
-  { id: "d2_boiler", d: 2, from: "07:30", to: "08:45", where: "COMMONS", what: "BOILER, READ", lid: "commons_kitchen", spot: ["commons__8", 13, 9],
+  { id: "d2_boiler", d: 2, from: "07:30", to: "08:45", where: "COMMONS", what: "BOILER, READ", lid: "commons_kitchen", spot: ["commons__0", 10, 14],
     text: "Boiler, as Wednesday." },
   { id: "d2_bread", d: 2, from: "07:45", to: "08:30", where: "MESS-MAMA", what: "BREAD TO MAMA", lid: "cafeteria", spot: ["campus_core__7", 9, 5], half: "NJORD",
     text: "The Thursday bread from the Mess kitchen door down to Mama's. The baker leaves it at half past seven." },
-  { id: "d2_ladder", d: 2, from: "15:00", to: "16:00", where: "RARE LOBBY", what: "HOLD THE LADDER", lid: "rare_lobby", spot: ["gate__0", 3, 4],
+  { id: "d2_ladder", d: 2, from: "15:00", to: "16:00", where: "RARE LOBBY", what: "HOLD THE LADDER", lid: "rare_lobby", spot: ["gate__0", 22, 10],
     text: "Mr. Grieve is reglazing the cracked lobby window in Rare Hall. Somebody holds the ladder. He will say he doesn't need it." },
   { id: "d2_council", d: 2, from: "15:30", to: "16:30", where: "CHAMBER", what: "COUNCIL: SIT", lid: "council_room", spot: ["campus_core__6", 9, 9], only: true,
     text: "Council, Thursday. Item four is the Commons repair budget. My figures are in the budget section. Read them first; Miss Sterling will not wait." },
@@ -75896,15 +75896,15 @@ const TASKS = [
     text: "The gym scoreboard clock loses four minutes a day. New battery from the store cupboard; set it by the chapel bell." },
   { id: "d2_laundry", d: 2, from: "17:30", to: "18:30", where: "BUNGALOW 8", what: "MACHINE TWO LIST", lid: "commons_laundry", spot: ["commons__7", 4, 3], half: "NJORD",
     text: "The list for machine two in Bungalow 8. It takes four loads a night if nobody leaves wet socks in it overnight." },
-  { id: "d3_boiler", d: 3, from: "07:30", to: "08:45", where: "COMMONS", what: "BOILER, READ", lid: "commons_kitchen", spot: ["commons__8", 13, 9],
+  { id: "d3_boiler", d: 3, from: "07:30", to: "08:45", where: "COMMONS", what: "BOILER, READ", lid: "commons_kitchen", spot: ["commons__0", 10, 14],
     text: "Boiler, as Wednesday." },
   { id: "d3_order", d: 3, from: "07:45", to: "08:55", where: "MAIN GATE", what: "MAMA'S ORDER OUT", lid: "main_gate", spot: ["gate", 35, 12], half: "PARK",
     text: "Mama's order for the week to the town cart at the main gate. The carter does not wait past nine." },
   { id: "d3_valve", d: 3, from: "14:15", to: "15:30", where: "CAMPUS STORE", what: "VALVE, COLLECT", lid: "campus_store", spot: ["gate__1", 12, 6], needs: "funded",
     text: "If the council funds it: the new safety valve for the boiler, ordered in, at the Campus Store. Ms. Fagundes will want a signature." },
-  { id: "d3_fit", d: 3, from: "15:30", to: "17:30", where: "COMMONS", what: "VALVE, FIT", lid: "commons_kitchen", spot: ["commons__8", 13, 9], needs: "valve",
+  { id: "d3_fit", d: 3, from: "15:30", to: "17:30", where: "COMMONS", what: "VALVE, FIT", lid: "commons_kitchen", spot: ["commons__0", 10, 14], needs: "valve",
     text: "Mr. Grieve fits the valve. Somebody holds the lamp and does not talk to him while he does it." },
-  { id: "d3_rota", d: 3, from: "18:00", to: "20:00", where: "COMMONS", what: "NEXT WEEK, PIN UP", lid: "commons_kitchen", spot: ["commons__8", 7, 3],
+  { id: "d3_rota", d: 3, from: "18:00", to: "20:00", where: "COMMONS", what: "NEXT WEEK, PIN UP", lid: "commons_kitchen", spot: ["commons__0", 12, 3],
     text: "Next week's rota, in my folder under R, onto Mama's wall and the chamber board. Same colors." }
 ];
 // Das Rohr (Tag 2, Bungalow 2): drei Posten kommen dazu. FIX hat bei Silas ein anderes Fenster (er kommt erst um zehn).
@@ -76302,10 +76302,13 @@ const PAL = { k: "#12101f", p: "#fff8e8", r: "#c0141c", C: "#07aec5", O: "#f8742
   "3": "#535353", "4": "#323232", H: "#ffffff", X: "#ae264c", x: "#710122" };
 const paintRows = (c, rows) => { const g = c.getContext("2d"); g.clearRect(0, 0, c.width, c.height);
   rows.forEach((ln, y) => { for (let x = 0; x < ln.length; x++) { const k = ln[x]; if (k === "." || !PAL[k]) continue; g.fillStyle = PAL[k]; g.fillRect(x, y, 1, 1); } }); };
+// Lage im Spiel geprüft (Spieltest 15.12.2026): Ratsbüro links neben dem Fenster (Stelle 8/3), Mamas Küche = Bungalow 1 (commons__0) über
+// der zweiten Arbeitsplatte (Stelle 12/3) und Boiler links neben der Tür (Stelle 10/14). Wer die Karten umbaut, zieht diese Pixel und die
+// Klickstellen in 71-q-teobalt.js (K_ROTA, K_BOILER) sowie die Spots in TASKS mit.
 const WALL = [
   { key: "rota_chamber", map: "campus_core__6", px: 124, foot: 40, rows: SHEET },
-  { key: "rota_kitchen", map: "commons__8", px: 113, foot: 40, rows: SHEET },
-  { key: "commons_boiler", map: "commons__8", px: 208, foot: 136, rows: BOILER }
+  { key: "rota_kitchen", map: "commons__0", px: 197, foot: 34, rows: SHEET },
+  { key: "commons_boiler", map: "commons__0", px: 168, foot: 238, rows: BOILER }
 ];
 (window.ppWorldPatches = window.ppWorldPatches || []).push((D) => {
   if (!D || !D.maps || !D.names || !D.ometa || D.__teobaltRota) return D;
@@ -76414,7 +76417,9 @@ const WHEN = (s, d) => d === s.day ? "today" : d === s.day + 1 ? "tomorrow" : DA
 const CAP = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const WK = (d) => Math.floor((d - 1) / 7);
 const MAP = () => { try { return typeof CMAP !== "undefined" && CMAP && CMAP.A ? CMAP.A.id : null; } catch (e) { return null; } };
-const KITCHEN = () => MAP() === "commons__8";
+const IN_CHAMBER = ["campus_core__6", 9, 10];                       // im Ratsbüro vor dem Tisch (mapTo nach Szenen, die dorthin führen)
+const AT_WINDOW = ["gate__1", 12, 7];                               // Campus Store, vor Catis Schalter
+const KITCHEN = () => MAP() === "commons__0";                  // Bungalow 1, Mamas Küche (commons__8 ist das verschlossene Steward's House)
 const HAS = (name) => (s) => ((s.items || {})[name] || 0) > 0;
 const E1 = (s) => { const f = s.flags || {}; return !!(f.teobalt_e1_done || f.bf_log); };
 // Zuneigung als Zahl (Startwert der Bibel + aff_<id>; dieselbe Rechnung wie BOND in 05-helpers.js, nur ohne Stufen)
@@ -76488,7 +76493,7 @@ scene("q_teobalt_rota_look", {
 });
 scene("q_teobalt_boiler_look", {
   steps: [
-    N("Mama's boiler sits in the corner by the back door like a squat iron stove that has given up on cooking: a dial with a cracked glass, a pipe going up through the ceiling, a pipe going down through the floor, and a smell of warm dust."),
+    N("Mama's boiler squats in the corner beside the door like an iron stove that has given up on cooking: a dial with a cracked glass, a pipe going up through the ceiling, a pipe going down through the floor, and a smell of warm dust."),
     N("A school exercise book hangs on a nail beside it, on a loop of string. On the cover, in four colors: COMMONS BOILER. READ DAILY. DATE · TIME · READING · INITIALS. Underneath, smaller: Mains stopcock for the row: under the kitchen steps, red wheel."),
     N((s) => { const L = RO.logLines(s, 3); return L.length ? "The last lines: " + L.join(" ") : "Every line on the open page is in the same small upright hand, and every one of them has initials: T. F."; }),
     { flag: "q_teobalt_cover_read" },
@@ -76546,6 +76551,8 @@ scene("q_teobalt_start", {
     TB((s) => `"${CAP(WHEN(s, T(s, "t2")))}, before five: the Commons boiler, read and written in the book. ${CAP(WHEN(s, T(s, "t3")))}: the house minutes from my pigeonhole at the Rare Hall counter to this room by five o'clock."`),
     TB(`"It's on the rota. Mama's wall and the board here. If a time doesn't suit, say so before, not after. After is a different conversation."`),
     LEARN("teobalt_x_q_rota_teal"), TELL(ID, "rowan_x_q_turns_up"),
+    // Rowan bleibt im Ratsbüro (der Platz „council_room“ liegt an der Außentür auf dem Quad; ohne mapTo stünde Rowan danach draußen)
+    { when: F("q_teobalt_took"), mapTo: IN_CHAMBER },
     { time: 30 }
   ]
 });
@@ -76665,7 +76672,8 @@ scene("q_teobalt_tell", {
 // Eine Stunde später an Rowans Tür (Commons); sonst am nächsten Tag beim Ansprechen
 scene("q_teobalt_apology", {
   steps: [
-    { when: (s) => s.day === T(s, "apol_day"), text: "A knock on the door of Bungalow 7: three knocks, evenly spaced. When you open it Teobalt is on the step with the rota in one hand and a sheet of lined paper in the other, already numbered." },
+    { when: (s) => s.day === T(s, "apol_day") && s.location === "commons_room", text: "A knock on the door of Bungalow 7: three knocks, evenly spaced. When you open it Teobalt is on the step with the rota in one hand and a sheet of lined paper in the other, already numbered." },
+    { when: (s) => s.day === T(s, "apol_day") && s.location !== "commons_room", text: (s) => (s.location === "commons_kitchen" ? "The kitchen door opens and Teobalt comes in" : s.location === "commons_laundry" ? "The laundry door opens and Teobalt comes in" : "Teobalt comes along the row") + " at exactly walking pace, the rota in one hand and a sheet of lined paper in the other, already numbered. He stops in front of you the way you'd stop at a door you meant to knock on." },
     { when: (s) => s.day !== T(s, "apol_day"), text: "Teobalt has a sheet of lined paper in his hand that has been folded and unfolded so often it has gone soft." },
     { show: "teobalt" },
     { when: (s) => s.day !== T(s, "apol_day"), say: "teobalt", text: "\"I came to your door last night. You weren't in. I've had a night to improve it, which I've resisted.\"" },
@@ -76852,6 +76860,7 @@ scene("q_teobalt_call", {
     AFF(ID, 4, "Took his list"),
     QUEST.stage(ID, 6),
     { exit: "teobalt" },
+    { mapTo: IN_CHAMBER },
     { time: 30 }
   ]
 });
@@ -76862,8 +76871,10 @@ scene("q_teobalt_dawn", {
     { when: (s) => s.minutes >= MIN(12), jump: "mama" },
     { when: (s) => s.minutes >= MIN(11), jump: "dock" },
     { show: "teobalt" },
-    N("Teobalt comes up the path toward you with one bag over his shoulder and the gray binder under his arm. The ferry isn't until twelve. He is going down to the dock now anyway, because he goes everywhere early."),
-    TB(`"Rowan. Good. I came to your door last night; you weren't in." Very fast, very level. "My mother's had a relapse. I'll be back Friday. I made a plan for fourteen people last night and it fell over."`),
+    // In Bungalow 7 (Ereignis gleich nach dem Aufwachen) klopft er; sonst kommt er Rowan auf dem Weg entgegen
+    { when: (s) => s.location === "commons_room", text: "A knock at the door of Bungalow 7, two short raps. Teobalt is on the step with one bag over his shoulder and the gray binder under his arm. The ferry isn't until twelve. He is going down to the dock now anyway, because he goes everywhere early." },
+    { when: (s) => s.location !== "commons_room", text: "Teobalt comes up the path toward you with one bag over his shoulder and the gray binder under his arm. The ferry isn't until twelve. He is going down to the dock now anyway, because he goes everywhere early." },
+    TB(`"Rowan. Good. I looked for you last night and didn't find you." Very fast, very level. "My mother's had a relapse. I'll be back Friday. I made a plan for fourteen people last night and it fell over."`),
     TB(`"Half of this is yours, if you'll have it. The other half I've given to Miss Brandt, Miss Njord and Jun-ho."`),
     { choice: [ OPT("\"I'll have it.\"", []) ] },
     TB(`"Wednesday and Thursday I'll ring at five. The post window." He takes half the pages out and gives you the binder. "The council is Thursday at half past three. Read the budget first."`),
@@ -77042,7 +77053,7 @@ scene("q_teobalt_j_d3_boiler", {
 scene("q_teobalt_j_d3_order", {
   background: "main_gate", endAt: "@stay",
   steps: [
-    N("Mama's order for the week is two sheets in her big round hand: forty pounds of rice, beans, onions, the good oil, NOT the other oil. The town cart is at the gate at a quarter to nine and the carter is already looking at his watch."),
+    N("Mama's order for the week is two sheets in her big round hand: forty pounds of rice, beans, onions, the good oil, NOT the other oil. The town cart is at the gate and the carter is already looking at his watch."),
     N("He reads it, grunts, and puts it in his breast pocket. \"Tell her not the other oil,\" he says. \"I know,\" you say."),
     DONE("d3_order"), { time: 15 }
   ]
@@ -77259,6 +77270,7 @@ scene("q_teobalt_ring1", {
       OPT("\"It was fine.\"", [TB(`"Fine." He doesn't write anything down. "Fine isn't a number, Rowan."`), SET("q_teobalt_ring1", "fail")], { when: (s) => RO.state(s, "d1_boiler") !== "done" })
     ] },
     TB(`"Tomorrow, five o'clock. I have to go; my father's trying to cook."`),
+    { mapTo: AT_WINDOW },   // drinnen am Postschalter bleiben (der Platz „campus_store“ liegt an der Außentür)
     { time: 10 }
   ]
 });
@@ -77279,6 +77291,7 @@ scene("q_teobalt_ring2", {
     ] },
     { when: (s) => !RO.burstAt(s), text: "There's nothing else. He sounds as if he doesn't believe it, and then as if he wants to." },
     TB(`"Friday, the evening boat. I won't ring tomorrow. I'll just come."`),
+    { mapTo: AT_WINDOW },   // drinnen am Postschalter bleiben (der Platz „campus_store“ liegt an der Außentür)
     { time: 10 }
   ]
 });
@@ -77288,7 +77301,8 @@ scene("q_teobalt_return", {
   background: "@view", endAt: "commons_kitchen",
   steps: [
     { show: "teobalt" },
-    { when: (s) => s.day === D3(s), text: "Teobalt comes up from the evening boat with his bag still on his shoulder and the color gone out of his face, gray as the binder. He has walked straight from the dock to wherever you are, as if you were on the way." },
+    { when: (s) => s.day === D3(s) && s.minutes < MIN(21), text: "Teobalt comes up from the evening boat with his bag still on his shoulder and the color gone out of his face, gray as the binder. He has walked straight from the dock to wherever you are, as if you were on the way." },
+    { when: (s) => s.day === D3(s) && s.minutes >= MIN(21), text: "Teobalt finds you with his bag still on his shoulder and the color gone out of his face, gray as the binder. The evening boat was in a while ago; he has been looking for you since, as if you were on the way." },
     { when: (s) => s.day !== D3(s), text: "Teobalt finds you. He's been back since last night; he looks as if he hasn't slept since the mountain." },
     TB(`"Rowan. The folder. May I—"`),
     { choice: [
@@ -77332,7 +77346,7 @@ scene("q_teobalt_return", {
     TB(`"When I was fifteen I had everything under control. And on a Wednesday morning she couldn't stand up. I've made more plans ever since. Better ones. It never once made it a plan that worked on the day."`),
     LEARN("teobalt_x_mother_ms", "teobalt_x_relapse_fifteen"),
     { label: "more2" },
-    TB(`"This time she can stand. She was cross with me for coming. My father cooked twice; we'll none of us speak of it." He breathes out. "Luc's running the calendar. He's added a color. I've decided not to have an opinion."`),
+    TB(`"This time she can stand. She was cross with me for coming. My father cooked twice; none of us will speak of it." He breathes out. "Luc's running the calendar. He's added a color. I've decided not to have an opinion."`),
     TB(`"And I didn't make a plan for here. I gave it to you." He says it as if he's surprised by the sentence. "It's the first time I've come back from anything and not been afraid of what I'd find."`),
     { when: HALF, say: "teobalt", text: "\"I rang twice. There's a telephone on the boat.\" He makes a face at himself. \"I didn't use it.\"" },
     { when: FULL, say: "teobalt", text: "\"I didn't ring. There's a telephone on the boat.\" He makes a face at himself. \"I stood next to it for an hour.\"" },
@@ -77341,7 +77355,7 @@ scene("q_teobalt_return", {
     N((s) => `${SUR(s)}: OFF DUTY, PERMANENTLY.`),
     TB(`"You're still on call." The corner of his mouth moves. "That's a different color."`),
     { item: KEEP }, { item: ITEM, n: -1 }, RO.offDuty(),
-    { flag: "q_teobalt_returned" }, TELL(ID, "rowan_x_q_off_duty"), LEARN("teobalt_x_q_off_duty"),
+    { flag: "q_teobalt_returned" }, SET("q_teobalt_rday", (s) => s.day), TELL(ID, "rowan_x_q_off_duty"), LEARN("teobalt_x_q_off_duty"),
     NOTE(ID, "Came back on the Friday boat. His mother is stable. He read your back page, found an excuse for you, and noticed it was the one he uses on himself."),
     AFF(ID, 5, "Ran his list for three days"),
     QUEST.finish(ID),
@@ -77381,7 +77395,8 @@ function doneText(s) {
 STORY.talkMood = STORY.talkMood || [];
 STORY.talkMood.push(
   { id: "odalys", when: (s) => !!s && START_OK(s) && EVE(s) && KITCHEN() && Q.ready(s, ID), scene: "q_teobalt_start" },
-  { id: ID, when: (s) => AT_STAGE(2)(s) && NF("q_teobalt_rota_hint")(s) && s.day > T(s, "t3"), scene: "q_teobalt_rota_hint" },
+  // Hinweis auf die neue Woche nur, solange der Fehler noch bevorsteht (bis Mittwoch 16:30); danach gleich die Frage nach dem Gelaufenen
+  { id: ID, when: (s) => AT_STAGE(2)(s) && NF("q_teobalt_rota_hint")(s) && s.day > T(s, "t3") && (s.day < T(s, "clash") || (s.day === T(s, "clash") && s.minutes < MIN(16, 30))), scene: "q_teobalt_rota_hint" },
   { id: ID, when: (s) => AT_STAGE(2)(s) && F("q_teobalt_told")(s) && NF("q_teobalt_apol_done")(s) && s.day > T(s, "apol_day"), scene: "q_teobalt_apology" },
   { id: ID, when: (s) => AT_STAGE(2)(s) && V(s, "q_teobalt_err") === "swap" && (s.day > T(s, "clash") || (s.day === T(s, "clash") && s.minutes >= MIN(17, 30))), scene: "q_teobalt_swap_q" },
   { id: ID, when: (s) => AT_STAGE(2)(s) && V(s, "q_teobalt_err") === "ran" && s.day > T(s, "clash"), scene: "q_teobalt_ran_q" },
@@ -77416,21 +77431,32 @@ STORY.talkExtra.push((id) => OPTS[id] || null);
 const LOG_DUE = (s) => !!T(s, "logday") && NF("q_teobalt_log_seen")(s) && AT_STAGE(1, 2, 3)(s) && KITCHEN()
   && (s.day > T(s, "logday") || s.minutes >= T(s, "logmin") + 60);
 const CALL_FROM = (s) => s.day === 44 ? MIN(19, 45) : MIN(19);
+// Rowan auf dem Campus samt Commons (Gebiete wie der Werktag-Nachmittag, 46c-weekday.js CAMPUS), nicht in der Stadt oder draußen
+const CAMPUS_ = ["campus_west", "campus_core", "campus_east", "campus_sw", "commons", "gate", "spectral", "south_walk", "cliff_walk", "headland", "breakwater"];
+const ON_CAMPUS = (s) => { const m = MAP(); if (!m) return COMMONS.indexOf(s.location) >= 0;
+  const C = (STORY.weekday && STORY.weekday.CAMPUS) || CAMPUS_; let id = m, n = 0;
+  try { while (CMAP.D.maps[id] && CMAP.D.maps[id].inside && CMAP.D.maps[id].out && n++ < 4) id = CMAP.D.maps[id].out[0]; } catch (e) {}
+  return C.indexOf(String(id).replace(/__\d+$/, "")) >= 0; };
 W.events.push(
   { id: "ev_q_teobalt_start", scene: "q_teobalt_start", from: "18:00", to: "20:30", when: (s) => START_OK(s) && Q.ready(s, ID) && s.location === "commons_kitchen" && KITCHEN() },
   { id: "ev_q_teobalt_log2", scene: "q_teobalt_log2", when: LOG_DUE },
   { id: "ev_q_teobalt_apology", scene: "q_teobalt_apology", to: "23:00",
     when: (s) => AT_STAGE(2)(s) && F("q_teobalt_told")(s) && NF("q_teobalt_apol_done")(s) && s.day === T(s, "apol_day") && s.minutes >= T(s, "apol") && IN_COMMONS(s) && UP(ID)(s) },
   { id: "ev_q_teobalt_call", scene: "q_teobalt_fetch", to: "23:30",
-    when: (s) => AT_STAGE(5)(s) && s.day === T(s, "call") && s.minutes >= CALL_FROM(s) && NF("q_teobalt_called")(s) },
+    when: (s) => AT_STAGE(5)(s) && s.day === T(s, "call") && s.minutes >= CALL_FROM(s) && NF("q_teobalt_called")(s) && ON_CAMPUS(s) },
   { id: "ev_q_teobalt_dawn", scene: "q_teobalt_dawn", from: "07:00", to: "20:00",
-    when: (s) => AT_STAGE(5)(s) && !!T(s, "call") && s.day === T(s, "call") + 1 && NF("q_teobalt_called")(s) },
+    when: (s) => AT_STAGE(5)(s) && !!T(s, "call") && s.day === T(s, "call") + 1 && NF("q_teobalt_called")(s) && ON_CAMPUS(s) },
   { id: "ev_q_teobalt_freddie", scene: "q_teobalt_freddie", from: "13:00", to: "21:00",
     when: (s) => AT_STAGE(6)(s) && s.day === D1(s) && NF("q_teobalt_fred")(s) && UP("freddie")(s) && !!(s.flags || {}).met_freddie },
-  { id: "ev_q_teobalt_ring1", scene: "q_teobalt_ring1", from: "17:00", to: "20:00", when: (s) => AT_STAGE(6)(s) && HALF(s) && s.day === D1(s) },
-  { id: "ev_q_teobalt_ring2", scene: "q_teobalt_ring2", from: "17:00", to: "20:00", when: (s) => AT_STAGE(6)(s) && HALF(s) && s.day === D2(s) },
-  { id: "ev_q_teobalt_pipe", scene: "q_teobalt_pipe", from: "07:30", to: "20:00", when: (s) => AT_STAGE(6)(s) && s.day === D2(s) && !RO.burstAt(s) },
-  { id: "ev_q_teobalt_return", scene: "q_teobalt_return", when: (s) => AT_STAGE(6)(s) && !!D1(s) && ((s.day === D3(s) && s.minutes >= MIN(20, 15) && s.minutes < MIN(23)) || (s.day > D3(s) && s.day <= D3(s) + 2 && s.minutes >= MIN(7, 30) && s.minutes < MIN(22))) && UP(ID)(s) }
+  // Holen (Freddie/Jun-ho zum Anruf, Cati zum Telefon, Teobalt am Morgen) nur auf dem Campus: Wege von zehn Minuten, wie bei der Rückkehr
+  { id: "ev_q_teobalt_ring1", scene: "q_teobalt_ring1", from: "17:00", to: "20:00", when: (s) => AT_STAGE(6)(s) && HALF(s) && s.day === D1(s) && ON_CAMPUS(s) },
+  { id: "ev_q_teobalt_ring2", scene: "q_teobalt_ring2", from: "17:00", to: "20:00", when: (s) => AT_STAGE(6)(s) && HALF(s) && s.day === D2(s) && ON_CAMPUS(s) },
+  // Ab 07:45: Die Viertelstunde davor gehört dem Boiler (Mamas Küche), damit dessen „Fall“-Fassung (j_d2_boiler → Rohr) erreichbar
+  // bleibt. Nur auf dem Campus: Hedda/Trixie holen Rowan nicht in der Stadt ab.
+  { id: "ev_q_teobalt_pipe", scene: "q_teobalt_pipe", from: "07:45", to: "20:00", when: (s) => AT_STAGE(6)(s) && s.day === D2(s) && !RO.burstAt(s) && ON_CAMPUS(s) },
+  // Nur auf dem Campus: Er kommt vom Steg her und findet Rowan auf dem Weg; in der Stadt (Friday Night Draft) oder draußen
+  // wartet die Rückkehr, bis Rowan zurück ist (bis 23:00, sonst die zwei Tage danach).
+  { id: "ev_q_teobalt_return", scene: "q_teobalt_return", when: (s) => AT_STAGE(6)(s) && !!D1(s) && ((s.day === D3(s) && s.minutes >= MIN(20, 15) && s.minutes < MIN(23)) || (s.day > D3(s) && s.day <= D3(s) + 2 && s.minutes >= MIN(7, 30) && s.minutes < MIN(22))) && UP(ID)(s) && ON_CAMPUS(s) }
 );
 
 // ═══════════════ Kalender ═══════════════
@@ -77510,17 +77536,19 @@ STORY.earlyWake.unshift((s) => {
 
 // ═══════════════ Klickstellen: Aushänge, Boiler, Termine, die drei Tage ═══════════════
 const IN_WIN = (s, from, to) => s.minutes >= MIN(+from.slice(0, 2), +from.slice(3)) && s.minutes < MIN(+to.slice(0, 2), +to.slice(3));
-const SPOT = (id, label, map, tx, ty, lid, sc) => ({ id: "q_teobalt:" + id, label, map, tx, ty, lid, action: { id: sc, scene: sc } });
+const SPOT = (id, label, map, tx, ty, lid, sc, x) => Object.assign({ id: "q_teobalt:" + id, label, map, tx, ty, lid, action: { id: sc, scene: sc } }, x || {});
+// Mamas Küche (commons__0): der Aushang hängt über der zweiten Arbeitsplatte (px 197), der Boiler steht links neben der Tür (Zelle 10/14)
+const K_ROTA = { px: 197, wpx: 18, hpx: 42 }, K_BOILER = ["commons__0", 10, 14], K_B = { hpx: 26 };
 if (typeof window !== "undefined") {
   (window.ppSpotProviders = window.ppSpotProviders || []).push(() => {
     const s = (typeof S !== "undefined") ? S : null; if (!s) return [];
     const out = [SPOT("rota_c", "The duty rota", "campus_core__6", 8, 3, "council_room", "q_teobalt_rota_look"),
-      SPOT("rota_k", "The duty rota", "commons__8", 7, 4, "commons_kitchen", "q_teobalt_rota_look")];
+      SPOT("rota_k", "The duty rota", "commons__0", 12, 3, "commons_kitchen", "q_teobalt_rota_look", K_ROTA)];
     let boilerTask = false;
     if (AT_STAGE(1)(s)) {
       const mine = (k) => R(s, k) == null && s.day === T(s, "t" + k) && RO.row(s, "t" + k) && RO.row(s, "t" + k).who === "ROWAN";
       if (mine(1) && IN_WIN(s, "07:30", "08:55")) out.push(SPOT("t1", "The chair store", "campus_core__1", 12, 9, "lecture_hall", "q_teobalt_t1"));
-      if (mine(2) && IN_WIN(s, "14:00", "19:00")) { boilerTask = true; out.push(SPOT("t2", "The boiler: today's reading", "commons__8", 13, 9, "commons_kitchen", "q_teobalt_t2")); }
+      if (mine(2) && IN_WIN(s, "14:00", "19:00")) { boilerTask = true; out.push(SPOT("t2", "The boiler: today's reading", K_BOILER[0], K_BOILER[1], K_BOILER[2], "commons_kitchen", "q_teobalt_t2", K_B)); }
       if (mine(3) && !(s.flags || {}).q_teobalt_t3_got && IN_WIN(s, "08:00", "17:00")) out.push(SPOT("t3a", "Teobalt's pigeonhole", "gate__0", 20, 13, "rare_lobby", "q_teobalt_t3_get"));
       if (mine(3) && (s.flags || {}).q_teobalt_t3_got && IN_WIN(s, "08:00", "20:00")) out.push(SPOT("t3b", "The minute book", "campus_core__6", 10, 9, "council_room", "q_teobalt_t3_give"));
     }
@@ -77533,13 +77561,37 @@ if (typeof window !== "undefined") {
         if (t.needs === "funded" && /none/.test(V(s, "q_teobalt_funded") || "none")) continue;
         if (t.needs === "valve" && !(s.flags || {}).q_teobalt_valve) continue;
         const w = RO.win(s, t.id); if (!IN_WIN(s, w[0], w[1])) continue;
-        if (t.spot[0] === "commons__8" && t.spot[1] === 13 && t.spot[2] === 9) boilerTask = true;
-        out.push(SPOT("j_" + t.id, CAP(t.what.toLowerCase().replace(/\bmama\b/g, "Mama")), t.spot[0], t.spot[1], t.spot[2], t.lid, "q_teobalt_j_" + t.id));
+        const isB = t.spot[0] === K_BOILER[0] && t.spot[1] === K_BOILER[1] && t.spot[2] === K_BOILER[2], isR = t.id === "d3_rota";
+        if (isB) boilerTask = true;
+        if (isR) { const k = out.findIndex(x => x.id === "q_teobalt:rota_k"); if (k >= 0) out.splice(k, 1); }   // das Anheften ersetzt das Lesen am selben Blatt
+        out.push(SPOT("j_" + t.id, CAP(t.what.toLowerCase().replace(/\bmama\b/g, "Mama")), t.spot[0], t.spot[1], t.spot[2], t.lid, "q_teobalt_j_" + t.id, isB ? K_B : isR ? K_ROTA : null));
       }
     }
-    if (!boilerTask) out.push(SPOT("boiler", "The boiler", "commons__8", 13, 9, "commons_kitchen", "q_teobalt_boiler_look"));
+    if (!boilerTask) out.push(SPOT("boiler", "The boiler", K_BOILER[0], K_BOILER[1], K_BOILER[2], "commons_kitchen", "q_teobalt_boiler_look", K_B));
     return out;
   });
+}
+
+// ═══════════════ Bühnenplätze (STORY.stageAt) ═══════════════
+// Wo eine Quest-Szene eine Figur hinstellt, steht sie danach auch auf der Karte (vor Tagesplan und Abendregel):
+// Teobalt am Startabend im Ratsbüro (die Startszene endet dort mit ihm am Tisch), bis 21:00, und am Abend der Rückkehr bei Mama
+// (die Rückkehrszene endet dort mit ihm am Tisch), bis 23:00; Silas Donnerstag 15:00–16:00 auf der
+// Leiter am Lobbyfenster der Rare Hall (j_d2_ladder) und Freitag im Fenster „Valve, fit“ am Boiler in Mamas Küche (j_d3_fit).
+{
+  const ON = (f) => (s) => { try { return !!s && !!f(s); } catch (e) { return false; } };
+  const JOB = (s, id) => { const t = RO.TASKS.find(x => x.id === id); if (!t || !D1(s) || s.day !== D1(s) + t.d - 1 || RO.state(s, id) !== "open") return false;
+    const w = RO.win(s, id); return IN_WIN(s, w[0], w[1]); };
+  STORY.stageAt = STORY.stageAt || [];
+  STORY.stageAt.push(
+    { id: ID, lid: "council_room", spot: ["campus_core__6", 11, 8], tag: "q_teobalt_eve0",
+      when: ON((s) => AT_STAGE(1)(s) && (s.flags || {}).q_teobalt_took && s.day === T(s, "d0") && s.minutes < MIN(21)) },
+    { id: ID, lid: "commons_kitchen", spot: ["commons__0", 14, 11], tag: "q_teobalt_back",
+      when: ON((s) => !!(s.flags || {}).q_teobalt_returned && s.day === T(s, "rday") && s.minutes < MIN(23)) },
+    { id: "silas", lid: "rare_lobby", spot: ["gate__0", 21, 10], tag: "q_teobalt_ladder",
+      when: ON((s) => AT_STAGE(6)(s) && !!D1(s) && s.day === D2(s) && IN_WIN(s, "15:00", "16:00")) },
+    { id: "silas", lid: "commons_kitchen", spot: ["commons__0", 11, 13], tag: "q_teobalt_fit",
+      when: ON((s) => AT_STAGE(6)(s) && !!(s.flags || {}).q_teobalt_valve && JOB(s, "d3_fit")) }
+  );
 }
 
 // ═══════════════ Abwesenheit: Teobalt ist von der Karte, seine Ereignisse ruhen ═══════════════
@@ -123279,6 +123331,7 @@ scene("rl_finale", { steps: [
     // passende Eintrag gewinnt. Einträge müssen vor dieser Datei stehen (Quest-Dateien 71-q-*.js).
     const moods = (STORY.talkMood || []).filter(m => m && m.id === id && m.scene);
     const moodOf = (s) => moods.find(m => { try { return !!m.when(s); } catch (e) { return false; } }) || null;
+    let moodPick = null;
     if (!chat && !deck && !give && !duel && !cgift && !extra.length && !moods.length) { wrapped[sc] = null; return sc; }
     const chatOpen = (s) => !!chat && s.day === 1 && !s.flags['chat_' + id + '_done'];   // die Fragerunden handeln von Fähre und Ankunft: nur an Tag 1
     const deckOpen = (s) => !!deck && !s.flags['deck_known_' + id] && !s.flags['shop_' + id + '_done'];
@@ -123290,8 +123343,10 @@ scene("rl_finale", { steps: [
     const name = nm || ('talkw_' + sc.slice(5));
     defineScene(name, { steps: [
       ...(sgift ? [{ run: (s) => SG.mark(s, id) }] : []),
-      ...moods.map(m => ({ when: (s) => moodOf(s) === m, scene: m.scene })),
-      { when: (s) => !moodOf(s), scene: sc },
+      // Die Weiche entscheidet einmal zu Beginn: Beendet die Stimmungsszene ihre eigene Bedingung (Quest-Stufe weiter, Flag gesetzt),
+      // folgt sonst gleich danach noch die gewöhnliche Stufen-Szene (doppelter Gruß). Der erste Eintrag merkt sich die Wahl.
+      ...moods.map((m, i) => ({ when: (s) => { if (i === 0) moodPick = moodOf(s); return moodPick === m; }, scene: m.scene })),
+      { when: (s) => !(moods.length ? moodPick : moodOf(s)), scene: sc },
       ...(sgift ? [{ when: (s) => SG.due(s, id), scene: sgift }] : []),
       { when: (s) => !!s.flags['met_' + id] && (chatOpen(s) || deckOpen(s) || giveOpen(s) || duelOpen(s) || cgiftOpen(s) || extraOpen(s)), choice: [
         ...extra,
