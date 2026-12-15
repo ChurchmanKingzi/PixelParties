@@ -108,14 +108,18 @@ function passendeZauber(engine, pi) {
       try { ok = !!skript.spellPlayCondition(engine.gs, pi, engine); } catch { ok = true; }
       if (!ok) continue;
     }
+    // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): nur anbieten, was ein fähiger Held auch wirklich wirken darf (`kannSofortWirken`, ohne Hand/Stufe/Wisdom):
+    // Einmal pro Spiel (Divine Gift — fehlte, der Guss fizzelte danach und die Galerie öffnete sich neu), Divine Gift of Creation, Silence, Thalia, Friendship, Nulled/Silenced, Nasty Prank,
+    // Heldenbeschränkungen, Duigno/Mission („as an additional Action") …
+    if (faehigeHelden(engine, pi, name).length === 0) continue;
     gesehen.add(name);
     out.push({ name, source: 'hand', level: cd.level || 0 });
   }
   return out;
 }
 
-/** Helden, die den Zauber ausfuehren koennen. */
-function faehigeHelden(engine, pi) {
+/** Helden, die den Zauber ausfuehren koennen (`zauber`: nur Helden, die genau diesen Spell jetzt wirken duerfen). */
+function faehigeHelden(engine, pi, zauber = null) {
   const ps = engine.gs.players[pi];
   const out = [];
   for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
@@ -129,6 +133,7 @@ function faehigeHelden(engine, pi) {
     const s = hero.statuses || {};
     if (s.frozen || s.stunned || s.webbed || s.negated) continue;
     if (hero._actionLockedTurn === engine.gs.turn) continue;
+    if (zauber && !engine.kannSofortWirken(pi, hi, zauber, pi, { alsZusatzaktion: true })) continue;
     out.push({ id: `hero-${pi}-${hi}`, type: 'hero', owner: pi, heroIdx: hi, cardName: hero.name });
   }
   return out;
@@ -229,7 +234,7 @@ module.exports = {
       }
 
       if (schritt === 'hero') {
-        const helden = faehigeHelden(engine, pi);      // das Brett kann sich aendern
+        const helden = faehigeHelden(engine, pi, zauber);      // das Brett kann sich aendern; nur Helden, die genau diesen Spell wirken duerfen
         heldenZahl = helden.length;
         if (heldenZahl === 0) return { cancelled: true };
         if (heldenZahl === 1) {

@@ -108,7 +108,7 @@ Zeilenvorrat-Ideen (Form `P_TOMI`, `93-talk-g2.js`):
 
 **Bibel-Tagesplan** (`cast.CAST.tomi.schedule`): weekday: Morning broadcast_studio, Midday classroom, Afternoon student_lounge, Evening commons_kitchen, Night commons_room · weekend: Morning night_market, Midday card_shop, Afternoon pawn_shop, Evening bonfire_pit, Night commons_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 8): `commons_beach` (g2_tomi_post), `commons_beach` (g2_tomi_eve), `quad` (g2_tomi_fair), `bonfire_pit` (g2_tomi_bonf), `main_street` (g2_tomi_town), `night_market` (g2_tomi_market), `beach_cove` (g2_tomi_beach), `commons_beach` (g2_tomi_steps)
+**Plätze im Spiel** (`STORY.talkAt`, 10): `commons_beach` (g2_tomi_post), `commons_beach` (g2_tomi_eve), `quad` (g2_tomi_fair), `bonfire_pit` (g2_tomi_bonf), `main_street` (g2_tomi_town), `night_market` (g2_tomi_market), `beach_cove` (g2_tomi_beach), `commons_beach` (g2_tomi_steps), `commons_beach` (sd2_ev), `quad` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js tomi --day N`.
 
@@ -132,7 +132,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:1523` (13 Zeilen):
+`93-talk-g2.js:1523` (14 Zeilen):
 
 - [UPK()] "Inside information, Wildcard: …. Free of charge." A wink. "First one's always free."
 - [(s) => s.minutes >= 660 && s.minutes < 840] "Lounge, eleven till two. That's where the binder lives. Bring your spares and your patience."
@@ -144,6 +144,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [(s) => s.day >= 4 && !!s.flags["met_livvie"]] met_livvie … "Livvie checked my book last night. Found three coins I'd lost since the ferry, charged me one, and told me the other two were 'tuition'." A grin.…
 - [(s) => s.day >= 4] "Free sample: a real Alpha common went on the mainland last year for more than a Commons kid's whole tuition." He lets that land. "The rest of the story costs …
 - [(s) => s.day >= 8] "Rumor of the week, half price: my quiet roommate's a treasure hunter. Mud to the knee, maps in the pack, gold in the ruins." A shrug. "I don't believe it. I'm…
+- [(s) => !!s.flags["maisie_table"] && !(STORY.quest && STORY.quest.running(s, "maisie"))] maisie_table … )), t: ` … He pats the binder.
 - [immer] "Rule of the binder: nobody cheats a Commons kid." Flat and quick, no patter in it. "That's not policy. That's me."
 - [(s) => s.day >= 8 && !s.flags["brant_hollowed"] && !(STORY.casebook && STORY.casebook.isR…] brant_hollowed … )), t: `
 - [(s) => !!(STORY.casebook && STORY.casebook.isReturned(s) && STORY.casebook.has(s, "tomi"))] )), t: ` … He pats it.

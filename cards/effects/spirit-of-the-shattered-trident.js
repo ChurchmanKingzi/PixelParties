@@ -45,6 +45,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, heldSeite } = require('./_hooks');
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 
 const CARD_NAME = 'Spirit of the Shattered Trident';
 const TRIDENT = 'Shattered Trident, Treasure of the Deepsea';
@@ -81,6 +82,8 @@ function spiritSteht(engine, pi) {
 
 module.exports = {
   activeIn: ['support'],
+  // ★ Spielgestalter 14.12.2026: das Lösch-Angebot bleibt auch als erste Aktion der Action Phase (`beforeSummon`).
+  freiwilligeZusatzaktion: true,
   seesEquipLeaveOnHeroDeath: true,   // N3-12 (W24): auch der Abgang der Ausruestung mit dem Heldentod (`handleHeroDeathCleanup`) wird gemeldet
 
   cpuMeta: { dealsDamage: false, castTriggersDraw: true },
@@ -119,7 +122,27 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps) return true;
 
-    if (!ctx.isInherentAction) return true;          // regulaer bezahlt, nichts zu tun
+    // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion der
+    // Action Phase nimmt die Beschwörung die Hauptaktion („Hauptaktion zuerst", `ctx.isInherentAction` falsch). Trägt der Beschwörer ein Artefakt,
+    // fragt der Spirit trotzdem: „Ja" = löschen, die Hauptaktion bleibt frei (`freiwilligeZusatzaktion`); „Nein" = Hauptaktion, nichts gelöscht.
+    // Bezahlt eine Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen: keine Frage.
+    let alsZusatz = false;
+    if (!ctx.isInherentAction) {
+      if (ctx._isNormalSummon !== true) return true;   // regulaer bezahlt, nichts zu tun
+      if (ausruestungAm(engine, ctx.cardHeroOwner ?? pi, heroIdx).length === 0) return true;
+      if (!ZusatzaktionKosten.hauptaktionsFall(engine, pi, heroIdx, CARD_NAME)) return true;
+      const ja = await engine.promptGeneric(pi, {
+        type: 'confirm', title: CARD_NAME,
+        message: `Delete an Artifact equipped to ${gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[heroIdx]?.name || 'this Hero'} to summon this as an additional Action? Otherwise it costs the Hero's Action as usual.`,
+        showCard: CARD_NAME,
+        confirmLabel: '🔱 Delete one',
+        cancelLabel: 'Use the Action',
+        cancellable: true,
+        ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'karten', quelle: 'brett' }),
+      });
+      if (!engine._confirmSaidYes(ja)) return true;   // Hauptaktion zahlt
+      alsZusatz = true;
+    }
 
     const kandidaten = ausruestungAm(engine, ctx.cardHeroOwner ?? pi, heroIdx);   // Styx 28.9.: Brettseite
     if (kandidaten.length === 0) return true;        // sollte `inherentAction` verhindern
@@ -127,12 +150,12 @@ module.exports = {
     // Stand diesem Helden noch eine regulaere Aktion offen?
     // W16e (C04-04): die Aktionsphase kennt EINE Aktion je Spieler (nicht je Held) — hat ein anderer Held
     // sie verbraucht, ist die Loeschung PFLICHT (Bauform Potion Juggler `aktionFrei`; Bonus-Aktion zaehlt als frei).
-    const bonusFrei = (ps.bonusActions?.heroIdx === heroIdx && (ps.bonusActions.heroOwner ?? pi) === pi && ps.bonusActions.remaining > 0)
-      || ((ps._bonusMainActions || 0) > 0);
+    // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
+    const bonusFrei = engine.bonusPlatzFuer(pi, heroIdx, pi);
     const hatteAktion = gs.currentPhase === 3
       && ((ps.heroesActedThisTurn || []).length === 0 || bonusFrei);
 
-    if (hatteAktion) {
+    if (hatteAktion && !alsZusatz) {
       const ja = await engine.promptGeneric(pi, {
         type: 'confirm', title: CARD_NAME,
         message: `Delete an Artifact equipped to ${gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[heroIdx]?.name || 'this Hero'} to summon this as an additional Action? Otherwise it costs the Hero's Action as usual.`,
@@ -180,6 +203,7 @@ module.exports = {
     } finally {
       engine._tridentPayingCost = false;
     }
+    if (alsZusatz) gs._summonModeUpgradedToInherent = pi;   // server.js gibt die Hauptaktion zurück
     engine.sync();
     return true;
   },

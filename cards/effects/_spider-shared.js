@@ -16,6 +16,7 @@
 // ═══════════════════════════════════════════
 
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // CPU-Lernkanal „Kosten zahlen → Zusatzaktion"
 const SPIDER_ARCHETYPE = 'Spiders';
 
 /** Is this card a Spider Creature? */
@@ -251,15 +252,14 @@ async function forceActivateSurprise(engine, playerIdx, heroIdx, surpriseCardNam
 // ═══════════════════════════════════════════
 
 /** Is the Action-Phase Action slot still available right now? */
-function _actionSlotAvailable(gs, pi, heroIdx) {
+function _actionSlotAvailable(gs, pi, heroIdx, engine) {
   if (gs.currentPhase !== 3) return false;
   const ps = gs.players[pi];
   if (!ps) return false;
   const actedAny = (ps.heroesActedThisTurn || []).length > 0;
   if (!actedAny) return true;
-  const hasBonus = (ps.bonusActions?.heroIdx === heroIdx && (ps.bonusActions.heroOwner ?? pi) === pi /* Styx 28.9.: Seite */ && ps.bonusActions.remaining > 0)
-    || ((ps._bonusMainActions || 0) > 0);
-  return !!hasBonus;
+  // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
+  return !!engine?.bonusPlatzFuer?.(pi, heroIdx, pi);
 }
 
 /** Hero satisfies Lv1 Summoning Magic without any bypass. */
@@ -313,10 +313,12 @@ function makeSurpriseCostSummon(surpriseCost, cardName) {
   function isForcedSpecial(gs, engine, pi, heroIdx) {
     const isMain = gs.currentPhase === 2 || gs.currentPhase === 4;
     if (isMain) return true;
-    if (!_actionSlotAvailable(gs, pi, heroIdx)) return true;
+    if (!_actionSlotAvailable(gs, pi, heroIdx, engine)) return true;
     return false;
   }
   return {
+    // Spielgestalter 14.12.2026: die Special/Normal-Wahl gilt auch als erste Aktion der Action Phase (server.js erstattet dann die Hauptaktion).
+    freiwilligeZusatzaktion: true,
     inherentAction(gs, pi, heroIdx, engine) {
       if (!engine) return false;
       if (!specialEligible(engine, pi)) return false;
@@ -338,6 +340,10 @@ function makeSurpriseCostSummon(surpriseCost, cardName) {
       }
 
       // Ambiguous — both paths viable, let the player pick.
+      // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): auch als erste Aktion
+      // der Action Phase („Hauptaktion zuerst") — „Special" zahlt und die Hauptaktion bleibt frei (`freiwilligeZusatzaktion` unten). Bezahlt eine
+      // Gewährung/Bonusaktion das Spiel oder sperrt Duigno Zusatzaktionen, gibt es keine Wahl (`zusatzaktionAngebotOffen`).
+      if (!engine.zusatzaktionAngebotOffen?.(pi, heroIdx, cardName)) return true;
       const costLabel = surpriseCost === 1 ? '1 Surprise' : `${surpriseCost} Surprises`;
       const choice = await engine.promptGeneric(pi, {
         type: 'confirm',
@@ -347,8 +353,10 @@ function makeSurpriseCostSummon(surpriseCost, cardName) {
         confirmLabel: `🕷️ Special (send ${costLabel}, free Action)`,
         cancelLabel: '⚔️ Normal (use the Hero\'s Action)',
         cancellable: true,
+        // CPU-Lernkanal (Schlüssel `<Karte>#Zusatzaktion`): Surprises abzugeben ist ein echter Verlust.
+        ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: cardName, art: 'karten', quelle: 'ueberraschung', anzahl: surpriseCost }),
       });
-      if (!choice) return true; // Engine already took the Action.
+      if (!engine._confirmSaidYes(choice)) return true; // Engine already took the Action.
       const paid = await paySurpriseCostToSummon(engine, pi, surpriseCost, cardName, heroIdx);
       if (!paid) return false;
       gs._summonModeUpgradedToInherent = pi;

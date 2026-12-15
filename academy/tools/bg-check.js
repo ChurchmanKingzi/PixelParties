@@ -19,7 +19,7 @@ function assetsDir(repo){
 }
 function pngList(dir){
   if (dir) return fs.readdirSync(path.join(dir, 'bg')).filter(f => /\.png$/.test(f)).map(f => f.slice(0, -4));
-  const t = fs.readFileSync(path.join(ROOT, 'src', 'bg-index.js'), 'utf8'), m = /window\.PA_BG\s*=\s*(\{[\s\S]*\});/.exec(t);
+  const t = fs.readFileSync(require('./lib').find(path.join(ROOT, 'src'), 'bg-index.js'), 'utf8'), m = /window\.PA_BG\s*=\s*(\{[\s\S]*\});/.exec(t);
   return m ? JSON.parse(m[1]).png : [];
 }
 function check(repo){
@@ -60,7 +60,7 @@ function check(repo){
     walk(sc.steps, where);
   }
   // Zwischenszenen (fx-Funktionen) und Tabellen: Bildnamen als Literale im Quelltext
-  for (const f of fs.readdirSync(path.join(ROOT, 'src')).filter(f => /^\d.*\.js$/.test(f))) {
+  for (const f of require('./lib').files(path.join(ROOT, 'src'))) {
     const t = fs.readFileSync(path.join(ROOT, 'src', f), 'utf8'), rx = /\b(?:INSIDE|conv)\(\s*"([^"]+)"\s*\)/g; let m;
     while ((m = rx.exec(t))) look(f + ' (Innenraum ' + m[0].split('(')[0] + ')', m[1]);
   }

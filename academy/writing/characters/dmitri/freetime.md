@@ -107,7 +107,7 @@ Vorrat (neu):
 
 **Bibel-Tagesplan** (`cast.CAST.dmitri.schedule`): weekday: Morning design_lab, Midday commons_room, Afternoon commons_room, Evening commons_kitchen, Night commons_beach · weekend: Morning commons_room, Midday commons_room, Afternoon night_market, Evening bonfire_pit, Night commons_beach
 
-**Plätze im Spiel** (`STORY.talkAt`, 7): `commons_shore` (g2_dmitri_post), `commons_beach` (g2_dmitri_eve), `quad` (g2_dmitri_fair), `bonfire_pit` (g2_dmitri_bonf), `night_market` (g2_dmitri_market), `beach_cove` (g2_dmitri_beach), `commons_beach` (g2_dmitri_porch)
+**Plätze im Spiel** (`STORY.talkAt`, 9): `commons_shore` (g2_dmitri_post), `commons_beach` (g2_dmitri_eve), `quad` (g2_dmitri_fair), `bonfire_pit` (g2_dmitri_bonf), `night_market` (g2_dmitri_market), `beach_cove` (g2_dmitri_beach), `commons_beach` (g2_dmitri_porch), `commons_shore` (sd2_ev), `commons_shore` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js dmitri --day N`.
 
@@ -123,7 +123,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | bonfire | 5–6 | `Grund` | 13 | 6 | 0 | **0** | 5 Fakten |
 | town | 6–7 | `Grund` | 11 | 3 | 0 | **0** | 1 Fakten |
 | beach | 7 | `Grund` | 14 | 7 | 0 | **0** | 4 Fakten |
-| week2 | ab 8 | `Grund` | 14 | 5 | 0 | **0** | 3 Fakten |
+| week2 | ab 8 | `Grund` | 15 | 6 | 0 | **0** | 4 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 14 | 6 | 0 | **0** | 3 Fakten |
 | ambient | — | `Grund` | 5 | 0 | 0 | **0** | 3 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -131,7 +131,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:3251` (8 Zeilen):
+`93-talk-g2.js:3253` (8 Zeilen):
 
 - [UPK()] "…." Every word paid for. "I mention it. Then I sleep."
 - [(s) => s.minutes >= 660 && s.minutes < 900] "Hammock. Behind the row. Eleven till three." A pause. "Wake me if the island sinks."

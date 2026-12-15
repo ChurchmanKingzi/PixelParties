@@ -1,9 +1,9 @@
 'use strict';
-// W86z: Pixelart-Pipeline fuer Bewegung (public/pixel-anim.js, reine Funktionen) + Wächter scripts/check-pixel-anim.js.
+// W86z: Pixelart-Pipeline fuer Bewegung (public/pixel-anim.js, reine Funktionen) + Wächter scripts/checks/check-pixel-anim.js.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const P = require('../public/pixel-anim.js').rein;
-const check = require('../scripts/check-pixel-anim');
+const check = require('../scripts/checks/check-pixel-anim');
 
 test('Dither-Stufen: 0 = weg, 16 = voll, dazwischen 1..15; Kachel hat genau Stufe-viele gesetzte Zellen', () => {
   assert.equal(P.ditherStufe(0), 0);
@@ -112,8 +112,8 @@ test('Wächter-Selbsttest: Muster werden gezaehlt, pp-ok und Vierteldrehungen ni
   assert.ok(!check.hatUnschaerfe('0 0 0 3px red'));
 });
 
-test('Keine neuen Nicht-Pixelart-Muster in Animationen (scripts/pixel-anim-baseline.json)', () => {
+test('Keine neuen Nicht-Pixelart-Muster in Animationen (scripts/checks/pixel-anim-baseline.json)', () => {
   const r = check.pruefe();
   assert.deepEqual(r.verstoesse.map(v => `${v.id}: ${v.muster} ${v.bekannt} -> ${v.ist}`), [],
-    'neue Weichzeichner/Verlaeufe/Drehungen in Animationen — Pixelart bauen oder geprueft mit `pp-ok: <muster>` markieren (node scripts/check-pixel-anim.js --unit <Einheit>)');
+    'neue Weichzeichner/Verlaeufe/Drehungen in Animationen — Pixelart bauen oder geprueft mit `pp-ok: <muster>` markieren (node scripts/checks/check-pixel-anim.js --unit <Einheit>)');
 });

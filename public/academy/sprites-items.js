@@ -22,6 +22,50 @@
     branden_turn_sheet: { name: "Branden's Turn Sheet", kind: 'paper', use: "A keepsake. Three training games, and what it says on the back.",
       text: "A page from a school notebook, folded in four so often it has gone soft as cloth. Three games in pencil capitals on the front. On the back, gone over twice: TRAINING PARTNER.",
       px: ["................", "..KKKKKKKKKKKK..", ".KHHXWWWWYWWW1K.", "..KWX434W14W41K.", ".KDDXDDDDYDDDDK.", "..KWX3W43Y34W1K.", ".KDDXDDDDYDDDDK.", "..KWX4434Y4W31K.", ".KYYXYYYYYYYYYK.", "..KWX43W4Y434WK.", ".KDDXDDDDYDDDDK.", "..KWX434WY4W41K.", ".KDDXDDDDYDDDDK.", "..KWXWWWWYWWW1K.", ".KK1X111111111K.", "..KKKKKKKKKKKKK."] },
+    livvie_receipt: { name: "Livvie's Receipt", kind: 'paper', use: "A keepsake. The slip from the harbor counter, the morning the boat took eight hundred Bucks to Kilnworth.",
+      text: "A thin till receipt from the harbor post counter, curling at the ends. On the back, in pencil, fast and exact: a card that costs nothing and does nothing on its own. In the corner, very small: WAITING FOR ITS FRIEND.",
+      px: ["................", "....KKKKKKKK....", "....KHHHHHHK....", "....KH2YY2SK....", "....KHHHHHHK....", "....KHYYYYSK....", "....KHY2Y2SK....", "....KHHHHHHK....", "....KH3333SK....", "....KH3HJ3SK....", "....KH3HH3SK....", "....KH3YY3SK....", "....KH3333SK....", "....KHHHHHSK....", "....KHKHKHKS....", ".....K.K.K.K...."] },
+    dmitri_thermos: { name: "Dmitri's Thermos", kind: 'curio', use: "A keepsake. The thermos from the porch of bungalow 6; the lid is the cup.",
+      text: "Dented steel, one dent deep enough to rest a thumb in. The lid screws off and is the cup. It still smells faintly of black tea strong enough to stand a night in.",
+      px: ["................", ".....KKKKKK.....", "....K1HYY23K....", "....K1HYY23K....", "....KKKKKKKK....", "....K433334K....", "....K1HYY23K....", "....K1HYY23K....", "....K1HY323K....", "....K1H3123K....", "....K1HYY23K....", "....K1HYY23K....", "....K1HYY23K....", "....K1HYY23K....", "....K222233K....", ".....KKKKKK....."] },
+    eberhart_regimen: { name: "Eberhart's Regimen", kind: 'paper', use: "A keepsake. Seven mornings at five in the gym, one word in pencil for each.",
+      text: "A typed sheet, folded along one perfectly straight crease. Seven lines, I to VII, and beside each one a word in his pencil capitals. The last one says BOUT.",
+      px: ["................", "..KKKKKKKKKKKK..", "..KHHHHXHHHH1K..", "..KH4444444H1K..", "..KHHHHHHHHH1K..", "..KH2H333Hyy1K..", "..KHHHHHHHHH1K..", "..KH2H33HHyy1K..", "..KHHHHHHHHH1K..", "..KH2H333Hyy1K..", "..KHHHHHHHHH1K..", "..KH2H3H3HHy1K..", "..KHHHHHHHHH1K..", "..KHHHHHHyyy1K..", "..K1111111111K..", "..KKKKKKKKKKKK.."] },
+    cody_pocketknife: { name: "Cody's Pocketknife", kind: 'curio', use: "A keepsake. Ed carried it every day for five years; at the top of the Gull Chimney he gave it to you.",
+      text: "An old bone-handled pocketknife, worn smooth as a creek stone, with a brass bolster and one small nick in the blade. Kept very sharp. Dare ya.",
+      px: [".............KK.", "............K12K", "...........K1Y2K", "..........K1Y2K.", ".........K1Y2K..", "........K1Y2K...", ".......Kgg1K....", "......KgGKK.....", ".....KSASK......", "....KS3SK.......", "...KSASK........", "..KS3SK.........", ".KSASK..........", "..KSK...........", "...K............", "................"] },
+    // Quest „Ordinary Light“ (71-q-maisie.js): die Sicherung aus der Probenacht als Anhänger; der Text folgt dem Etikett (vars.maisie_fuse, Getter unten)
+    maisie_fuse: { name: "Maisie's Fuse", kind: 'curio', use: "A keepsake. Maisie keeps a tin of every part that ever failed on her, with what it taught her. This one she gave away.",
+      text: "A cartridge fuse soldered into a ring of wire and hung on a cord. A strip of red label tape is tied on beside it, punched out letter by letter.",
+      px: ["......bbbb......", ".....b....b.....", "....b......b....", "....b......b....", ".....b....b.....", "......YbbY......", ".....Y....Y.....", "......YKKY......", ".....KK11KKKKKK.", ".....K1122KXHXK.", ".....KIccIKXXXK.", ".....KIY4IKXHXK.", ".....KIc4IKKKKK.", ".....KIccIK.....", ".....K4432K.....", "......KKKK......"] },
+    // Quest „Every Creature in the Sea“ (71-q-freddie.js): Book Seven geliehen (Hinweisbuch, 71-q-freddie-book.js; nach dem Schluss zurück
+    // an Freddie), Halvards Abschrift der Randnotizen (Rätsel der zweiten Seite, 71-q-freddie-pages.js), das Andenken (Zeichnung)
+    freddie_sketchbook: { name: "Freddie's Sketchbook", kind: 'paper', use: "Lent to you by Freddie. In your Pockets, under Sketchbook: the three blank pages and everything anyone has told you about them.",
+      text: "Book Seven of seven: waterproof paper, a rubber cover the color of a rock pool, and an elastic band that has been round it twice. Most pages are full of animals in about six strokes each. Three pages have only a title.",
+      px: ["................", "..KKKKKKKKKKK...", ".KCCCCCCCCCC8K..", ".KC8888888CC8KJ.", ".KC8CCCCC8CC8KJ.", ".KC8CHCCC8CC8KJ.", ".KC8CCCCC8CC8KJ.", ".KC8888888CC8KJ.", "KKKKKKKKKKKKKKJ.", "KWWWWWWWWWWWWKj.", ".KCCCCCCCCCC8K..", ".KC88CCCCCCC8K..", ".KCCCCCCCCCC8K..", ".KCCCCCCCCCC8K..", ".K88888888888K..", "..KKKKKKKKKKK..."] },
+    halvard_ship_list: { name: "Halvard's Ship List", kind: 'paper', use: "Thirty years of margin notes about something red in the water, copied out for you by Halvard Riis. He keeps two of everything; this one is for lending.",
+      text: "A long sheet ruled in a precise, old-fashioned hand: date, hour, weather by day, weather by night, and what was seen. Halvard has copied the margins of thirty years of tally books for you and checked it twice.",
+      px: ["................", "..KKKKKKKKKKKK..", "..KSSSSSSSSSSK..", "..KS2S2SSS2SSK..", "..KSSSSSSSSSSK..", "..KS2222S2222K..", "..KSSSSSSSSSSK..", "..KS2S22SSXXSK..", "..KSSSSSSSXSSK..", "..KS22S2S2SSSK..", "..KSSSSSSSSSSK..", "..KS2S222SXXSK..", "..KSSSSSSSXSSK..", "..KS222S2S2SSK..", "..KAAAAAAAAAAK..", "..KKKKKKKKKKKK.."] },
+    freddie_drawing: { name: "Freddie's Drawing", kind: 'curio', use: "A keepsake. Freddie drew it for you the morning the last three pages of her sketchbook were finished.",
+      text: "A card, drawn in six lines of waterproof pen on a page torn out along the stitching: an octopus with all eight arms folded, one of them holding a towel. Title bar, in capitals: YOU (DEFINITE). Cost: none.",
+      px: [".KKKKKKKKKKKKKK.", ".KffffffffffffK.", ".KfKKKKKKKKKKfK.", ".KffffffffffffK.", ".KffffKKKKffffK.", ".KfffKffffKfffK.", ".KfffKfKKfKfffK.", ".KfffKffffKfffK.", ".KffKfKfKfKfKfK.", ".KfKffKffKffKfK.", ".KffKfffKfffKfK.", ".KffffffffffffK.", ".KfKKKKKKKKKKfK.", ".KfKffKKfKKffKK.", ".KfKKKKKKKKKKfK.", ".KKKKKKKKKKKKKK."] },
+    // Georgies Zeichnung (Quest „Ember's Wing“, 71-q-georgie.js): Ember mit genähtem Flügel, darunter FOR MY FRIEND
+    georgie_drawing: { name: "Georgie's Dragon Drawing", kind: 'curio', use: "A keepsake. Georgie drew it for you the Thursday she answered her father's telegram herself.",
+      text: "Ember in green pencil, sitting on a table edge with both wings up, the left one with small careful stitches drawn along it. Underneath, in capitals pressed so hard the paper has gone shiny: FOR MY FRIEND.",
+      px: [".KKKKKKKKKKKKKK.", ".KffffffffffffK.", ".KffffffffdfffK.", ".KffffffffddffK.", ".KffffNNffdNdfK.", ".KfffNKNNfdNNdK.", ".KffNNNNNNNdffK.", ".KfffffNNNNNffK.", ".KffffNNnnNNNfK.", ".KffffNnnnNNfdK.", ".KffffNNNNNNdfK.", ".KfffffNfffNffK.", ".KffffffffffffK.", ".KfuuffuufuufuK.", ".KffffffffffffK.", ".KKKKKKKKKKKKKK."] },
+    // Gideons linker Handschuh (Quest „The File“, 71-q-gideon.js): nach dem Sonntagsanruf ausgezogen, Rowan in die Hand gegeben
+    // (Text gilt für alle Fassungen: mit Händedruck, kalt ohne, oder erst auf die spätere Nachfrage; Spieltest 15.12.2026)
+    gideon_glove: { name: "Gideon's Left Glove", kind: 'curio', use: "A keepsake. Gideon took it off and gave it to you, the week the file went out.",
+      text: "A white cotton glove for the left hand, very clean, folded once along the fingers. Inside the cuff, in small upright ink: G. P. It still keeps the shape of a hand that holds cards very carefully.",
+      px: ["................", ".....K.K.K......", "....KWKHKWK.....", "....KWKWKWKK....", "....KHKWKWKWK...", ".K..KWKWKWKWK...", "KWK.KWKW9W9WK...", "KHWKKWWWWWW9K...", ".KWHKWWWWWW9K...", "..KWWW9WWW91K...", "...KWWWWW9W1K...", "...K1WWWW9Y1K...", "....K11WW1YK....", "....KYYYY22K....", "....KY2Y2Y2K....", "....KKKKKKKK...."] },
+    // Quest „The Ruling“ (71-q-noor.js): Noors Akte zum Inselfinale (Pockets › Case Notes, 71-q-noor-ruling.js; am Ende zurück an Noor)
+    // und das Andenken, die Abschrift des Urteils mit Rowan als Zeuge (Text mit Spielernamen: Getter unten)
+    noor_case_notes: { name: "Noor's Case Notes", kind: 'paper', use: "Lent to you by Noor. In your Pockets, under Case Notes: who said what about the island final, in their own words.",
+      text: "A sheet folded out of the back of a fresh notebook. Across the top, in the neatest hand on the island: THE ISLAND FINAL. Four card texts underneath, and a great deal of room.",
+      px: ['................', '.KKKKKKKKKKKKKK.', '.KffffffffffKppK', '.KfddddddddfKgEK', '.KffffffffffKgEK', '.KfEfXfYfYffKgEK', '.Kfgfxf2f2ffKgEK', '.KffffffffffKgEK', '.Kf33f333fffKgEK', '.KffffffffffKgEK', '.Kf333f33fffKgEK', '.KffffffffffKgEK', '.Kf3333ffffAKAAK', '.KffffffffAAK34K', '.KKKKKKKKKKKKKK.', '................'] },
+    noor_ruling: { name: "Noor's Ruling", kind: 'paper', use: "A keepsake. Noor's ruling on the island final, in fair copy, with your name on it as witness.",
+      text: "Two sheets, folded once, the fold pressed with a thumbnail. IN THE MATTER OF THE ISLAND FINAL. At the bottom: N. Al-Sayed, Judge.",
+      px: ['....KKKKKKKKKKK.', '....K111111111K.', '.KKKKKKKKKKK11K.', '.KHHHHHHHHHK11K.', '.KH3333333HK11K.', '.KHHHHHHHHHK11K.', '.KH2222H22HK11K.', '.KH22H2222HK11K.', '.KH222H222HK11K.', '.KHHHHHHHHHK11K.', '.KH22222HHHK11K.', '.KHHHHHHHHHK11K.', '.KHdHdHHgEHK11K.', '.KHHdHdgEJHKKKK.', '.KHHHHHHgHHK....', '.KKKKKKKKKKK....'] },
     birdseed: { name: "Birdseed", kind: 'tool', shop: "Hob Penhallow's tackle shop", use: "Scatter it at a feeder to bring seed-eating birds in.",
       text: "A paper sack of millet and sunflower seeds. Every sparrow on the island can hear it rustle.",
       px: ["................", "....z.zz.zz.z...", "...zAFSFBAFABKK.", "...zBFzFBzFBzKK.", "...zBBzBBBzBBK..", "..zAFAFBFFFBBBK.", "..zA1SSSSyy2SFK.", "..zASfjJSSESSAK.", "..zASjEbESJjSFK.", "..zFSJbZbJSSSAK.", "..zASgEbEgSyyFK.", "..zASSgESS2S2FK.", "..zAAFTFAFFFFBK.", "..zAFATAFFFBFBK.", "..zAAFTFFFBBBBK.", ".SbAKKKKKKKKKKF."] },
@@ -40,8 +84,9 @@
     metal_detector: { name: "Metal Detector", kind: 'tool', shop: "Hob Penhallow's tackle shop", use: "Beeps over buried coins and finds on the beaches.",
       text: "A secondhand detector with a cracked dial and a hopeful beep. It loves bottle caps most of all.",
       px: ["................", "............4kK.", "...........43kkK", "..........3YK4K.", ".........3YK....", "........3YK4444K", ".......3YKyWXW2K", "......3YK.41yW2K", ".....31K..4X3y3K", "....3YK...KKKKKK", "...3YK..........", ".kk4Y44kkK......", "kEjEkkEEg6K.....", "KgEGGGgg66K.....", ".KKKKKKKKK......", "................"] },
-    island_map: { name: "Island Map", kind: 'paper', shop: "Hesper Quigley's stationery", use: "Unlocks the minimap.",
-      text: "A folding map of Caldera Key, hand-tinted, with the volcano in the middle and sea serpents in the margins.",
+    // Hespers „proper one“ (Quest „Every Creature in the Sea“, 71-q-freddie.js: Kreuzpeilung); keine Minikarte dahinter
+    island_map: { name: "Island Map", kind: 'paper', shop: "Hesper Quigley's stationery", use: "The only honest chart of the island and its approaches. Good for taking bearings.",
+      text: "Hesper Quigley's survey sheet of Caldera Key, on heavy rag paper that won't stretch when it's damp. Every rock is where the rock is and every steeple is where the steeple is. No sea serpents.",
       px: ["................", ".BFBFBFBFBFBFBK.", "zAIIDIDUDIDDDDAK", "zFIDIDDUAAADDDFK", "zADIDDAFNNLADDAK", "zFDIDANdbbTNADFK", "zAIUDATzXobTADAK", "zFDIDATdbzbdAUFK", "zAIDDATdTddAUDAK", "zFIDUDAFdTAUDUFK", "zADuDUuFAAUDUDAK", "zFuDuuDuUDUUDUFK", "zADUDUD8UDUU8UAK", "zBAFAFAFAFAFAFBK", ".KKKKKKKKKKKKKK.", "................"] },
     film_camera: { name: "Film Camera", kind: 'tool', shop: "Greta Holm's photo studio", use: "Take photos of people, birds and places; needs film.",
       text: "A heavy rangefinder camera with a leather strap. The shutter goes clack, which is half the fun.",
@@ -393,4 +438,25 @@
       px: ["................", "................", "................", ".....KKKKKK.....", "....KWWWWWWK....", "...KKKKKKKKKK...", "...KIDDDDDDUK...", "...KKKKKKKKKK...",
         "...KDVVVVVVuK...", "...KVVKKKKVuK...", "...KVVKEEKVuK...", "...KVVKKKKVuK...", "...KVVVVVVVuK...", "...KuuuuuuuuK...", "...KKKKKKKKKK...", "................"] },
   });
+  // „Maisie's Fuse“: das Etikett hängt an der Probenacht (71-q-maisie.js, vars.maisie_fuse: why/dont/held/alone). Getter erst hier, weil
+  // Object.assign oben Getter beim Kopieren auswerten würde.
+  (function () {
+    const it = P.items.maisie_fuse, base = it.text;
+    const TAG = { why: ["clean at both ends", "DIDN'T BLOW. SOMEBODY SAID WHY."], dont: ["black at one end", "BLEW. HE SAID DON'T."],
+      held: ["black at one end", "BLEW. HE HELD THE LAMP."], alone: ["black at one end", "BLEW. NOBODY THERE TO SAY."] };
+    Object.defineProperty(it, 'text', { enumerable: true, configurable: true, get: () => {
+      let k = null; try { k = typeof S !== 'undefined' && S && S.vars ? S.vars.maisie_fuse : null; } catch (e) {}
+      const t = TAG[k]; if (!t) return base;
+      return "A cartridge fuse, " + t[0] + ", soldered into a ring of wire and hung on a cord. The tag on it, punched out of red label tape, says: " + t[1];
+    } });
+  })();
+  // „Noor's Ruling“: unter Noors Unterschrift steht Rowan als Zeuge (Initiale und Nachname nach Wahl des Spielers, INIT/LNAME aus 05-helpers.js)
+  (function () {
+    const it = P.items.noor_ruling, base = it.text;
+    Object.defineProperty(it, 'text', { enumerable: true, configurable: true, get: () => {
+      let w = null; try { if (typeof S !== 'undefined' && S && typeof INIT === 'function' && typeof LNAME === 'function') w = INIT(S) + '. ' + LNAME(S); } catch (e) {}
+      const t = w ? base + ' And under it, in the same hand: Witness: ' + w + '.' : base;
+      try { return typeof sub === 'function' ? sub(t) : t; } catch (e) { return t; }   // Anzeige des gewählten Namens (sub in _tail.html)
+    } });
+  })();
 })();

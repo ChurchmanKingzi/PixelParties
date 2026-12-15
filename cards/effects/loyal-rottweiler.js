@@ -180,17 +180,16 @@ module.exports = {
     engine._broadcastEvent('deck_search_add', { cardName: loyalName, playerIdx: pi });
 
     // Entry hooks — fire onPlay + onCardEnterZone so Hountriever et al.
-    // pick up the placement. _skipReactionCheck mirrors the post-summon
-    // hook ctx other tutors use (Treasure Hunter's Backpack, Elven
-    // Rider) — placement is not a chain trigger.
+    // pick up the placement. onCardEnterZone bewusst OHNE `_skipReactionCheck`:
+    // Platzieren ist eine Beschwörung und öffnet das On-Summon-Fenster
+    // (Demonic Invasion, Old Couple …) — siehe CARD_API „Place ist Beschwörung".
     await engine.runHooks('onPlay', {
       _onlyCard: placedInst, playedCard: placedInst, cardName: loyalName,
       zone: 'support', heroIdx: ownHeroIdx, zoneSlot: actualSlot,
       _skipReactionCheck: true, ...engine.deckHookExtras(),   // v1393
     });
     await engine.runHooks('onCardEnterZone', {
-      enteringCard: placedInst, toZone: 'support', toHeroIdx: ownHeroIdx,
-      _skipReactionCheck: true, ...engine.deckHookExtras(),
+      enteringCard: placedInst, toZone: 'support', toHeroIdx: ownHeroIdx, ...engine.deckHookExtras(),
     });
 
     // Reveal modal to opponent (standard deck-search etiquette).

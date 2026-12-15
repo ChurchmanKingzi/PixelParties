@@ -23,7 +23,7 @@
 //  4. Zähler, die als Hook (ON_TURN_START/ON_TURN_END, Spielerauftrag mit `>`/`>=`-Vergleich) laufen, brauchen nichts: der Skip führt diese Hooks nicht aus.
 //
 //  Neue Karten mit Zugnummern-Fristen: `fristBeginn: true` setzen, wenn der Text „until the beginning/start of your next turn" lautet; sonst nichts.
-//  Eigene Zugnummern-Speicher (nicht `expiresAtTurn`) tragen sich unten in `fristenNachSkip` ein (Prüfung: `scripts/check-zugfristen.js`).
+//  Eigene Zugnummern-Speicher (nicht `expiresAtTurn`) tragen sich unten in `fristenNachSkip` ein (Prüfung: `scripts/checks/check-zugfristen.js`).
 // ═══════════════════════════════════════════════════════════════════════════
 
 /** Besitzer der Zugnummer `n` (strenger Wechsel ab dem laufenden Zug; Zwei-Spieler-Spiel). */

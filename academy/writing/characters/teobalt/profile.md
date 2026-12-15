@@ -111,7 +111,7 @@ Teobalt ist der Mann mit dem Klemmbrett, der sich um Dinge kümmert, die nicht s
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · GD · rare R102 · Deck „Order of Tusca (Tuscans, control)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (30)
+### Auftritte in erzählten Szenen (31)
 
 - Tag 1 08:00 · `meet_teobalt` (character/optional, 114 Zeilen) — Vor der Steuerhaustür fragt ein Junge mit Klemmbrett Rowan, in welcher Reihenfolge das Gepäck von Bord geht; er stellt sich als Teobalt Fullington vor, hat ein…
 - Tag 1 08:00 · `teobalt_stapler` (character/optional, 11 Zeilen) — Unterszene von `meet_teobalt`: Rowan gibt Teobalt den schweren türkisfarbenen Tacker zurück, den er in der Lounge hinter einem Seesack gefunden hat. Teobalt, d…
@@ -128,14 +128,14 @@ Teobalt ist der Mann mit dem Klemmbrett, der sich um Dinge kümmert, die nicht s
 - Tag 10–26 06:30 · `tf_coda` (side/optional, 11 Zeilen) — Ein Morgen in der Bucht, nachdem Teobalt und Freddie zusammengefunden haben: Entweder schwimmt Teobalt schon in Freddies Seilbahnen und sie stoppen sich gegens…
 - Tag 12–26 06:30 · `tf_race` (side/optional, 7 Zeilen) — Rowan ist Schiedsrichter bei einem Wettschwimmen über eine Bahn. Freddie gewinnt haushoch, Teobalt bestreitet das Ergebnis und stapft im nassen Mantel davon. E…
 - Tag 12–23 12:00 · `umb_teobalt_list` (main/optional, 13 Zeilen) — Teobalt ist neuerdings Delegierter und hat eine Box mit Akten bekommen. Im Council Chamber oder am Brunnen erzählt er Rowan drei Dinge: der Boiler der Commons …
-- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `or_umbra`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `rl_teammates`, `umb_fence_teobalt`, `bf_figures`, `bf_light`, `bf_crowd`, `bf_dance`, `bf_duels`, `nm_cart_out`, `nm_last_cart`, `rep_result`, `sunfred_count`
+- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `or_umbra`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `rl_teammates`, `umb_fence_teobalt`, `lunch_5_tables`, `bf_figures`, `bf_light`, `bf_crowd`, `bf_dance`, `bf_duels`, `nm_cart_out`, `nm_last_cart`, `rep_result`, `sunfred_count`
 
 ### Kennenlernen (`met_teobalt`)
 
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_teobalt` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
 - Möglich auch in: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“), `tf_coda` (Tag 10–26, „Bahnen in der Bucht“), `bf_figures` (Tag 5, „Kurze Worte am Feuer“), `umb_fence_teobalt` (Tag 4–7, „Teobalt am Tor von Umbra House“), Freetime teobalt
 
-### Was Rowan über Teobalt Fullington erfahren kann (76 Fakten)
+### Was Rowan über Teobalt Fullington erfahren kann (78 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -153,7 +153,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `teobalt_x_inspection_panel` [plan] He sits on the room-inspection panel for the Commons on the fourteenth: corners, and under the beds. — *möglich*: Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
 - `teobalt_x_judge_circle_minutes` [plan] He is thinking of joining the Judge Circle, 'for the minutes'. — *möglich*: Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime noor [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `teobalt_x_looks_after_commons` [plan] He means to look after the Commons row although it is not his dorm; he checked twice that this was no reason not to. — *möglich*: Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-- `teobalt_x_measures` [habit] He counts, paces and times things: the Quad is a hundred and ninety paces corner to corner, and Orientation ran nine minutes over. — **sicher**: `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“); *möglich*: Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+- `teobalt_x_measures` [habit] He counts, paces and times things: the Quad is a hundred and ninety paces corner to corner, and Orientation ran nine minutes over. — **sicher**: `or_hall` (Tag 2, „Orientation in der Monia Hall“); *möglich*: Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
 - `teobalt_x_paces` [habit] He paces out distances and writes them down: Rare Hall to the middle of the Quad is 212 paces. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht isle_teobalt_done]
 - `teobalt_x_pen_click` [tic] He clicks his pen and stows it behind his ear; Jun-ho has listed the clicking under "Sounds". — *möglich*: Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})["met_" + id]]; Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime teobalt [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]; Freetime teobalt [wenn !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn !(s.flags …]
 - `teobalt_x_pocket_watch` [habit] He plays with a pocket watch open on the felt and plays the clock. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [Option „"What's the book saying?"“]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime cas [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
@@ -166,6 +166,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `teobalt_x_teal` [habit] He color-codes the people on his lists, and Rowan is teal. — *möglich*: Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `teobalt_x_unexplained_list` [habit] He keeps a list of everything nobody at the Academy has explained yet; at the top, that no noticeboard says what changed. — *möglich*: `umb_teobalt_roof` (Tag 4–7, „Level, level, level“); `umb_teobalt_list` (Tag 12–23, „Keine Akte für Umbra House“); Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `teobalt_x_warm_towel` [relation] He keeps a towel warm inside his buttoned coat for Freddie. — *möglich*: `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) [wenn !tf_helped && !tf_talk › Option „Let him go.“]; `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) [Option „"Did you bring her a towel as well, Teobalt?"“]
+- `teobalt_x_wood_count` [plan] His list for the Friday bonfire: three cords of driftwood, one plank and forty-one logs, because Mama's rule is that everybody carries one, and a spare budgeted for Eberhart. — *möglich*: `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“)
 - `teobalt_1` [trait] He has a color-coded rota for the Rare common room and it works. — *möglich*: Freetime teobalt
 - `teobalt_2` [trait] He ran for first-year representative in week two and campaigned with a repair list. — **sicher**: `rep_ballot` (Tag 11, „Wahl des First-Year-Rep“); *möglich*: `rep_leaflets` (Tag 9–10, „Flugblätter am Uhrturm“) [wenn nicht !V(s, "rep_lf") › wenn nicht V(s, "rep_lf") === "pencil"]
 - `teobalt_3` [trait] He organizes volunteer repair days for the Commons bungalows, which are not even his dorm. — **offen**
@@ -193,6 +194,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `teobalt_x_stapler` [event] He lost a stapler stenciled with his name on the ferry and drew up a list of suspects. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [über ferry_teobalt › wenn nicht met_teobalt › Option „"May I see the list? I'd …]; `teobalt_stapler` (Tag 1, „Teobalts Tacker kommt zurück“)
 - `teobalt_x_tuba` [event] An unclaimed tuba in the ferry's luggage cage worried him; he meant to carry it up himself. — *möglich*: `teobalt_stapler` (Tag 1, „Teobalts Tacker kommt zurück“) [wenn !chat_teobalt_1 && teobalt_list_told]; `teobalt_stapler` (Tag 1, „Teobalts Tacker kommt zurück“) [wenn !chat_teobalt_1 && !teobalt_list_told]; `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht (chat_teobalt_1 || ASHORE(s)) && chat_teobalt_2 && chat_teobalt_3 &&…]
 - `teobalt_x_unloading_order` [event] He asked the captain three times about the unloading order, the third time with a diagram. — *möglich*: `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“) [wenn nicht abel_t_dock && abel_t_jokes && abel_game_may && has_snapper && abel_…]; `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht met_teobalt]
+- `teobalt_x_wood_list` [event] He taped a four-color list to Mama's door at six the morning before the Mixer: WOOD AT SIX, with a column for volunteers and one for people who think they are. — **sicher**: `bf_4` (Tag 4, „Frühstück, Donnerstag (nach Truth or Dare)“)
 - `teobalt_x_bonfire_on_time` [opinion] He was moved that the Commons bonfire ran to schedule within four minutes without a rota. — *möglich*: `bf_light` (Tag 5, „Mama Odalys zündet das Feuer an“) [wenn s.minutes <= HM(18, 50)]; Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime junho [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
 - `teobalt_x_rarity_houses` [opinion] He noticed that the houses are named up the rarity table, Commons, Rare, Spectral, Umbra, that the top one was closed, and that nobody has said for whom it is being reopened. — *möglich*: `or_umbra` (Tag 2, „Der Blick auf Umbra House am Ende der Quad-Runde“) [wenn !!V(s, "ort_rh_wait")]; `umb_teobalt_roof` (Tag 4–7, „Level, level, level“) [wenn !f(s)]
 - `teobalt_x_why_lists` [opinion] He makes lists because things go wrong in an order, and if you know the order you can stand in front of it. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht (chat_teobalt_1 || ASHORE(s)) && chat_teobalt_2 && chat_teobalt_3 &&…]
@@ -234,6 +236,7 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
 - `maisie_1` She has a workbench of projector parts on her bungalow porch, running off an extension cord nobody approved. — `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht isle_teobalt_done › Option „"A workbench on an extension c…]
 - `rowan_x_covered_branden` He backed up Branden's lifebuoy 'exercise' in front of the captain: eleven seconds, he said. — `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]
 - `rowan_x_photographed_pippa` He took Pippa's own photograph with her camera as the island arrived. — `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]
+- `rowan_x_wood_volunteer` He put his name down for hauling wood to the Bonfire Mixer at six. — `bf_4` (Tag 4, „Frühstück, Donnerstag (nach Truth or Dare)“) [Option „"Put my name down for the wood."“]
 - `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
 - `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
 - `rowan_2` Learned the game on a cracked phone between folding shifts. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
@@ -247,7 +250,7 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("teobalt", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (65):
+- Quellen (68):
   - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Apologized for not knowing“ [wenn nicht met_teobalt › Option „"No, I'm sorry. I came aboard late, and I don'…]
   - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Saw the difficulty“ [wenn nicht met_teobalt › Option „"Does it come off in an order?"“]
   - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Asked why it matters“ [wenn nicht met_teobalt › Option „"Why does it matter which bag comes off first?…]
@@ -285,6 +288,9 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
   - +1 `rep_leaflets` (Tag 9–10, „Flugblätter am Uhrturm“) „Caught my typo before anyone else did“ [wenn nicht !V(s, "rep_lf") › wenn nicht V(s, "rep_lf") === "pencil" › Option „"…]
   - +2 `rep_leaflets` (Tag 9–10, „Flugblätter am Uhrturm“) „Turned up and handed out leaflets“ [wenn nicht !V(s, "rep_lf") › wenn nicht V(s, "rep_lf") === "pencil"]
   - +1 `umb_teobalt_list` (Tag 12–23, „Keine Akte für Umbra House“) „Asked the useful question“ [Option „"Who signs that line?"“]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - -2 Freetime teobalt „Called him bossy“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime teobalt „Asked why he would not report it“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime teobalt „Stood up for Maisie's bench“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]

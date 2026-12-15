@@ -187,6 +187,7 @@ Sehr leise, scheu und rührend, mit plötzlicher klarer Schärfe, sobald es um K
 - `georgie_wants_game_now` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `georgie_game` (Tag 1, „Fährspiel gegen Georgie“)
 - `georgie_gave_egg` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), Logik in 93-talk-g4.js
 - `chat_georgie_1` → `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“)
+- weiß `georgie_2` („Her dragon plush is called Ember and sits on the table edge at every …“) → `q_georgie_start` (Tag 8–75, „Ember's Wing I – „She's resting.““)
 - weiß `georgie_4` („She does her ordinary school lessons by correspondence in the evening…“) → Freetime georgie
 - `georgie_thinks_dragons` → `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“)
 - `chat_georgie_4` → `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“)

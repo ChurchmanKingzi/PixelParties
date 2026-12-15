@@ -234,8 +234,7 @@ module.exports = {
       // Fire enter-zone hooks so passive listeners (Ingo, Maya, Layn's own
       // aura, archetype-counters, etc.) react to the placement.
       await engine.runHooks('onCardEnterZone', {
-        enteringCard: inst, toZone: 'support', toHeroIdx: destHeroIdx,
-        _skipReactionCheck: true, ...ablageExtras,
+        enteringCard: inst, toZone: 'support', toHeroIdx: destHeroIdx, ...ablageExtras,
       });
 
       placedCount++;

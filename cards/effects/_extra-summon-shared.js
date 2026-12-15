@@ -29,20 +29,19 @@
 // ═══════════════════════════════════════════
 
 /** Ist die Aktion des Helden noch frei? Nur die Action Phase kennt sie (Bauform Big Gwen Guard / `doPlayCreature`). */
-function aktionFrei(gs, pi, heroIdx) {
+function aktionFrei(gs, pi, heroIdx, engine) {
   if (gs.currentPhase !== 3) return false;
   const ps = gs.players[pi];
   if (!ps) return false;
   if ((ps.heroesActedThisTurn || []).length === 0) return true;
-  const bonus = (ps.bonusActions?.heroIdx === heroIdx && (ps.bonusActions.heroOwner ?? pi) === pi && ps.bonusActions.remaining > 0)
-    || ((ps._bonusMainActions || 0) > 0);
-  return !!bonus;
+  // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
+  return !!engine?.bonusPlatzFuer?.(pi, heroIdx, pi);
 }
 
 /** Zwang zur Zusatzaktion: Main Phase oder keine freie Aktion in der Action Phase. */
-function erzwungen(gs, pi, heroIdx) {
+function erzwungen(gs, pi, heroIdx, engine) {
   const main = gs.currentPhase === 2 || gs.currentPhase === 4;
-  return main || !aktionFrei(gs, pi, heroIdx);
+  return main || !aktionFrei(gs, pi, heroIdx, engine);
 }
 
 function makeDiscardCostSummon({ cardName, eligible, description, count = 1 }) {
@@ -123,7 +122,7 @@ function makeDiscardCostSummon({ cardName, eligible, description, count = 1 }) {
     inherentAction(gs, pi, heroIdx, engine) {
       if (!engine) return false;
       if (!bezahlbar(engine, pi)) return false;
-      return erzwungen(gs, pi, heroIdx);
+      return erzwungen(gs, pi, heroIdx, engine);
     },
 
     async beforeSummon(ctx) {
@@ -135,9 +134,13 @@ function makeDiscardCostSummon({ cardName, eligible, description, count = 1 }) {
       if (ctx._isNormalSummon !== true) return true;
       if (!bezahlbar(engine, pi)) return true;                    // ohne Kosten: normaler Weg
 
-      if (erzwungen(gs, pi, heroIdx)) return await zahleKosten(engine, pi);
+      if (erzwungen(gs, pi, heroIdx, engine)) return await zahleKosten(engine, pi);
 
       // Action Phase mit freier Aktion und bezahlbaren Kosten: beide Wege möglich.
+      // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): auch als erste Aktion
+      // der Action Phase („Hauptaktion zuerst") — „Special" zahlt und die Hauptaktion bleibt frei (`freiwilligeZusatzaktion` in der Karte). Bezahlt eine
+      // Gewährung/Bonusaktion das Spiel oder sperrt Duigno Zusatzaktionen, gibt es keine Wahl (`zusatzaktionAngebotOffen`).
+      if (!engine.zusatzaktionAngebotOffen?.(pi, heroIdx, cardName)) return true;
       const wahl = await engine.promptGeneric(pi, {
         type: 'confirm',
         title: cardName,

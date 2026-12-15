@@ -109,7 +109,7 @@ Vorrat (neu; Feldname `w:` wie in `POOL.mikoto`):
 
 **Bibel-Tagesplan** (`cast.CAST.mikoto.schedule`): weekday: Morning design_lab, Midday classroom, Afternoon rare_common_room, Evening student_lounge, Night rare_room · weekend: Morning rare_room, Midday card_shop, Afternoon arcade, Evening rare_common_room, Night rare_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 8): `main_gate` (g3_pp), `main_gate` (g3_e1), `quad` (g3_brd), `quad` (g3_cf), `bonfire_pit` (g3_bf), `night_market` (g3_nm), `beach_cove` (g3_bd), `main_gate` (g3_steps)
+**Plätze im Spiel** (`STORY.talkAt`, 10): `main_gate` (g3_pp), `main_gate` (g3_e1), `quad` (g3_brd), `quad` (g3_cf), `bonfire_pit` (g3_bf), `night_market` (g3_nm), `beach_cove` (g3_bd), `main_gate` (g3_steps), `commons_shore` (sd2_ev), `commons_shore` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js mikoto --day N`.
 
@@ -133,7 +133,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:488` (8 Zeilen):
+`93-talk-g3.js:493` (8 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … Oh! Did you know? … + e.when + … + e.where +
 - [immer] eberhart … eberhart … \"Ebi's in the gym till six, if you're looking for him. Sorry. Eberhart. That's a coin. He hits the bag as if it owes him an apology.\"

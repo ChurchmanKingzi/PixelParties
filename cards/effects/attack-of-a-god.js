@@ -38,7 +38,7 @@ async function sturz(engine, target) {
 }
 
 module.exports = {
-  neverMultiTarget: true,   // „can never hit more than 1 target" (Text-Wächter `scripts/check-never-multi-target.js`)
+  neverMultiTarget: true,   // „can never hit more than 1 target" (Text-Wächter `scripts/checks/check-never-multi-target.js`)
   requiresTarget: true,
 
   spellPlayCondition: (gs, pi, engine) => {

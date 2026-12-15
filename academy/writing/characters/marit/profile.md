@@ -121,7 +121,7 @@ Marit ist die lauteste Person der Insel, und zwar mit Absicht: Sie macht aus jed
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CM · rare R201 · Deck „Phoenix Encore (Cute, Cute Phoenix)“ · romanceable
 
-### Auftritte in erzählten Szenen (30)
+### Auftritte in erzählten Szenen (35)
 
 - Tag 1 08:00 · `meet_marit` (character/optional, 117 Zeilen) — Auf einem Poller am Heck rezitiert Marit Solberg mit unsichtbarem Schwert für die Möwen, begrüßt Rowan als „AUDIENCE!“ und „BROODING STRANGER“, gründet für ihn…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 8 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -131,8 +131,10 @@ Marit ist die lauteste Person der Insel, und zwar mit Absicht: Sie macht aus jed
 - Tag 2 09:00 · `or_hall` (spine/mandatory, 3 Zeilen) — Rowan wählt einen Platz (bei den Commons, vorn an der Grube, am Gang bei Fiona oder hinten) und erlebt die Orientation in fünf Teilen:
 - Tag 2 · `rl_teammates` (spine/optional, 3 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 45 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
+- Tag 4 11:15 · `lunch_4_tables` (frame/branch, 6 Zeilen) — Bei Nathan und Baylee wird die Feuerregel geprüft: Hat Rowan am Vortag „alles“ versprochen, fordert Nathan es ein. Bei der Kandidatin aus Truth or Dare (oder o…
 - Tag 4–5 12:00 · `mixer_ask` (side/branch, 8 Zeilen) — Die Kandidatin aus Truth or Dare sucht Rowan selbst auf und fragt ihn, ob er mit ihr zum Bonfire Mixer am Freitag geht. Sagt er ja, ist die Route für Akt 1 fes…
 - Tag 4–5 12:00 · `tf_advice` (side/optional, 3 Zeilen) — Mittags auf dem Quad bittet Teobalt Rowan um vier Minuten für ein „logistisches Problem“: Er hat gemerkt, dass er Freddie mag, und einen Plan für ein zufällige…
+- Tag 5 11:15 · `lunch_5_tables` (frame/branch, 6 Zeilen) — Bei Nathan und Baylee geht es um die Hausaufgabe (eine Karte fragen, warum man sie liebt) und um Baylees Unbehagen am Wasser. Bei der Partnerin des Mixers (ode…
 - Tag 5 14:30 · `date_marit` (side/branch, 23 Zeilen) — Marit holt Rowan zur Probe ins leere Little Theater: Ihr gemeinsamer Auftritt die Düne hinunter wird elfmal geprobt, Rowan bekommt eine Zeile. Beim ersten Tanz…
 - Tag 5 19:10 · `date_marit_dune` (side/branch, 3 Zeilen) — In der Dämmerung kommt Marit mit Laterne und Umhang zu Rowan – einen Augenblick lang sieht sie verängstigt aus, weil sie nicht sicher war, ob er kommt. Dann st…
 - Tag 8–78 08:00 · `q_mikoto_asks` (side/optional, 3 Zeilen) — Solange Stufe 1 läuft, kann Rowan dreizehn Leute fragen, jeweils als Gesprächsoption bei der Figur („Two questions, for Mikoto“): welche Karte sie lieben und w…
@@ -143,7 +145,7 @@ Marit ist die lauteste Person der Insel, und zwar mit Absicht: Sie macht aus jed
 - Tag 14–18 15:00 · `marit_rehearsal` (side/optional, 40 Zeilen) — Marit holt Rowan zur Probe ins Little Theater: Er ist der Brooding Stranger in ihrem Stück „The Second Storm Cloud“. Cas spielt den Herold, Sammy „berät“, Rowa…
 - Tag 21 11:15 · `marit_matinee` (side/mandatory, 28 Zeilen) — Sonntagsvorstellung von „The Second Storm Cloud“ vor sieben Zuschauern. Marit überspielt Rowans zitternde Hände; er kann ihr die Jacke geben, sie gewinnen lass…
 - Tag 21–25 13:30 · `marit_matinee_missed` (side/optional, 5 Zeilen) — Rowan hat die Matinee verpasst. Cas hat den Stranger vom Blatt gelesen; Marit sagt es ihm in der großen Stimme und meint es in der kleinen.
-- Kurzauftritte (1–2 Zeilen): `pl_r3_watch`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `sf_shadow`, `bf_crowd`, `bf_dance`, `nm_far_end`, `tf_choice`, `tf_coda`, `lilia_gossip`
+- Kurzauftritte (1–2 Zeilen): `pl_r3_watch`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `lore1_frame`, `sf_shadow`, `pick_5`, `end_5`, `bf_crowd`, `bf_dance`, `nm_far_end`, `tf_choice`, `tf_coda`, `lilia_gossip`
 
 ### Kennenlernen (`met_marit`)
 
@@ -272,7 +274,7 @@ She flirts first, fast and as a production — declarations, nicknames, a staged
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("marit", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (130):
+- Quellen (137):
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Stopped to listen“ [wenn nicht met_marit › Option „"Too much for whom? The gulls were following it.…]
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Gave an honest note“ [wenn nicht met_marit › Option „"A bit. Promises aren't gray."“]
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Asked what happens next“ [wenn nicht met_marit › Option „"What happens in that hour? You stopped before t…]
@@ -301,7 +303,7 @@ She flirts first, fast and as a production — declarations, nicknames, a staged
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Carried the stage“ [wenn nicht isle_marit_done › Option „Carry the other end of the trunk up the st…]
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Played to the echo“ [über isle_marit › wenn nicht isle_marit_done › Option „Challenge Marit to a due…]
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Played to the echo“ [über isle_marit › wenn nicht isle_marit_done › Option „Challenge Marit to a due…]
-  - +1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Talked staging with her“ [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k › Option „"You'd hav…]
+  - +1 `or_hall` (Tag 2, „Orientation in der Monia Hall“) „Talked staging with her“ [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k › Option „"You'd hav…]
   - +3 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Got past the act“ [Option „"Truth."“ › Option „"Marit."“ › wenn TOD_AFF(s, id) >= 20]
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Kissed me, not the scene“ [Option „"Dare."“ › Option „Ask Marit, across the fire, if she'll let you.“ › we…]
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Helped me hold the quiet“ [Option „Catch her eye, and shake your head, very slightly.“]
@@ -312,6 +314,10 @@ She flirts first, fast and as a production — declarations, nicknames, a staged
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Gave me the microphone“ [Option „Toward Marit.“ › wenn !tod_asked_marit && !tod_dared_marit › wenn $tod_…]
   - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „A wicked dare, well chosen“ [Option „Toward Marit.“ › wenn !tod_asked_marit && !tod_dared_marit › wenn $tod_…]
   - +2 `mixer_ask` (Tag 4–5, „Einladung zum Bonfire Mixer“) „Said yes to the real line“ [über mixer_ask › wenn R.candidate(s) === id › Option „"Not as a bit. Yes."“]
+  - +1 `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) „Gave her the title“ [über lt4_love › wenn ASK(s) === id › Option „"Put the first one down as 'Debut.…]
+  - +1 `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) „Asked for the real one“ [über lt4_love › wenn ASK(s) === id › Option „"Your first line should be the rea…]
+  - +1 `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“) „Promised to be on time“ [über lt5_love › wenn ROUTE(s) === id › Option „"I'll be on time."“]
+  - +1 `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“) „Asked about the line“ [über lt5_love › wenn ROUTE(s) === id › Option „"What do I say, in the scene?"“]
   - +1 `bf_crowd` (Tag 5, „Die anderen Wohnheime kommen“) „Praised the entrance“ [Option „Tell Marit that was a proper entrance.“ › wenn !(s.flags || {})[k]]
   - +2 `date_marit` (Tag 5, „Das Date mit Marit“) „Asked gently, and waited“ [Option „"What are you like when nobody's watching?"“ › wenn !KNOWS(s, "marit_8")]
   - +2 `date_marit` (Tag 5, „Das Date mit Marit“) „Remembered, and asked gently“ [Option „"You said you're quiet when nobody's watching. What do you do?"“ › wenn…]
@@ -339,11 +345,7 @@ She flirts first, fast and as a production — declarations, nicknames, a staged
   - +1 `mn_marit` (Tag 11, „Neben Marit im Kino“) „Let her lean on him in the dark“ [wenn !mn_marit_toomuch && (AF(s, "marit") >= 6 || !!tod_kissed_marit || !!tod_n…]
   - +1 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Called me director“ [Option „"Lead the way, director."“]
   - +1 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Played along, fully“ [Option „Brood. Chin down, collar up, a long look at the village.“]
-  - +1 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Didn't act“ [Option „Just walk on, as yourself.“]
-  - +2 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Took the last step“ [Option „Take the last step yourself.“]
-  - +1 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Flirted back“ [Option „"Is the back row allowed to have notes?"“]
-  - +2 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Offered me the win“ [Option „"Stack them so she wins. It's her play."“]
-  - … und 60 weitere
+  - … und 67 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

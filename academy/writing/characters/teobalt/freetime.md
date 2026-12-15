@@ -118,7 +118,7 @@ Rowan bekommt je Stufe: Stranger Termine und Tipps; Friendly die Listen und Leut
 
 **Bibel-Tagesplan** (`cast.CAST.teobalt.schedule`): weekday: Morning design_lab, Midday classroom, Afternoon council_room, Evening rare_common_room, Night rare_room · weekend: Morning commons_beach, Midday campus_store, Afternoon council_room, Evening rare_common_room, Night rare_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 8): `commons_beach` (g3_pp), `quad` (g3_e1), `quad` (g3_brd), `quad` (g3_cf), `bonfire_pit` (g3_bf), `main_gate` (g3_tw), `beach_cove` (g3_bd), `rare_lobby` (g3_eve)
+**Plätze im Spiel** (`STORY.talkAt`, 9): `commons_beach` (g3_pp), `quad` (g3_e1), `quad` (g3_brd), `quad` (g3_cf), `bonfire_pit` (g3_bf), `main_gate` (g3_tw), `beach_cove` (g3_bd), `rare_lobby` (g3_eve), `bonfire_pit` (sd2_ev)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js teobalt --day N`.
 
@@ -142,7 +142,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:805` (10 Zeilen):
+`93-talk-g3.js:810` (10 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … + e.what + … + e.when + … + e.where + … He taps the clipboard. \"It's on the rota. Everything is on the rota.\"
 - [immer] \"Council session this afternoon, two till five, in the chamber. Open to any student. … Thursdays are petitions and rulings. … Mondays are the agenda. … Nobody…

@@ -1,5 +1,6 @@
 const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 const { aktionFrei } = require('./_extra-summon-shared');   // Nr. 82: „ist die Aktion des Helden noch frei?" (Action Phase)
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal „Kosten zahlen → Zusatzaktion"
 // ═══════════════════════════════════════════
 //  SHARED: Sacrifice-Summon der Teocuilatl-Creatures
 //
@@ -21,10 +22,22 @@ const { aktionFrei } = require('./_extra-summon-shared');   // Nr. 82: „ist di
 //  reines Risiko.
 // ═══════════════════════════════════════════
 
-function hasTribute(engine, pi) {
-  const turn = engine.gs.turn;
+// ── Tribut-Richtlinie je Karte ──
+// Standard (Guardian/Archer/Warrior/Suspicious Monster): eine Kreatur, die NICHT in diesem Zug beschworen wurde. Karten mit abweichendem Wortlaut melden sich
+// an (`registerTribute`): White Dragoneer opfert ein „Dragonegg" — auch ein frisch beschworenes (das Ei ist ja gerade dafuer da). `fresh: true` hebt die
+// Zug-Klausel auf, `filter(engine, inst)` schraenkt zusaetzlich ein. Ohne Eintrag bleibt alles wie bisher.
+const TRIBUTE_POLICY = Object.create(null);
+function registerTribute(cardName, policy) { TRIBUTE_POLICY[cardName] = policy; }
+function tributeOk(engine, inst, cardName) {
+  const pol = cardName ? TRIBUTE_POLICY[cardName] : null;
+  if (!(pol && pol.fresh) && (inst.turnPlayed || 0) >= (engine.gs.turn || 0)) return false;   // in diesem Zug beschworen
+  if (pol && pol.filter && !pol.filter(engine, inst)) return false;
+  return true;
+}
+
+function hasTribute(engine, pi, cardName) {
   return engine._collectSacrificeCandidates(pi, {
-    filter: c => c.inst.turnPlayed !== turn,
+    filter: c => tributeOk(engine, c.inst, cardName),
   }).length > 0;
 }
 
@@ -68,7 +81,7 @@ function findOccupant(engine, pi, heroIdx, slotIdx, CARD_NAME_ARG, heroOwner = p
     c.zone === 'support' && (c.controller ?? c.owner) === pi && c.owner === heroOwner
     && c.heroIdx === heroIdx && c.zoneSlot === slotIdx && !c.faceDown);
   if (!inst) return null;
-  if ((inst.turnPlayed || 0) >= (gs.turn || 0)) return null; // summoned this turn
+  if (!tributeOk(engine, inst, CARD_NAME_ARG)) return null; // summoned this turn (Standard) bzw. Tribut-Richtlinie der Karte
   // Engine helper drops Cardinal Beasts / immovables / "cannot be sacrificed".
   if (!engine.getSacrificableCreatures(pi).some(c => c.inst.id === inst.id)) return null;
   return inst;
@@ -79,9 +92,8 @@ function findOccupant(engine, pi, heroIdx, slotIdx, CARD_NAME_ARG, heroOwner = p
  *  Styx 28.9.: geliehene Helden der Gegenspalte — auch Plaetze von Helden,
  *  die `pi` dort kontrolliert (eigene, vom Gegner kontrollierte nicht). */
 function sacrificeableSlots(engine, pi, CARD_NAME_ARG) {
-  const turn = engine.gs.turn;
   return engine.getSacrificableCreatures(pi)
-    .filter(c => c.inst.zone === 'support' && c.inst.turnPlayed !== turn
+    .filter(c => c.inst.zone === 'support' && tributeOk(engine, c.inst, CARD_NAME_ARG)
       && engine.zoneFreiNachKostenzahlung(c.inst.owner ?? pi, c.inst.heroIdx, c.inst.zoneSlot)   // W17a: nur Zonen mit exakt einer Karte
       && heroCanSummon(engine, pi, c.inst.heroIdx, CARD_NAME_ARG, c.inst.owner ?? pi))
     .map(c => ({ heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot, owner: c.inst.owner ?? pi, cardName: c.cardName, inst: c.inst }));
@@ -193,14 +205,7 @@ async function sacrificeSummonIntoSlot(engine, pi, req, CARD_NAME_ARG) {
     fromOwner: heroOwner, fromHeroIdx: heroIdx, fromZoneSlot: slotIdx,
     toZone: 'discard', _skipReactionCheck: true,
   });
-  await engine.runHooks('onCreatureDeath', {
-    creature: {
-      name: occName, owner: occ.owner, originalOwner: occ.originalOwner,
-      heroIdx, zoneSlot: slotIdx, instId: occ.id,   // war faelschlich `heroIdx: slotIdx`
-    },
-    source: { name: CARD_NAME_ARG, owner: pi, heroIdx },
-    _skipReactionCheck: true,
-  });
+  await feuereTributTod(engine, occ, { heroIdx, slotIdx, heroOwner, source: { name: CARD_NAME_ARG, owner: pi, heroIdx } });
   engine.opferExtraLebenVormerken(occ, { heroIdx, zoneSlot: slotIdx });   // Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): Extra Life des Geopferten
   engine._untrackCard(occ.id);
 
@@ -213,8 +218,7 @@ async function sacrificeSummonIntoSlot(engine, pi, req, CARD_NAME_ARG) {
     _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero,
   });
   await engine.runHooks('onCardEnterZone', {
-    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx,
-    _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero,
+    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx, _bypassDeadHeroFilter: onDeadHero,
   });
   engine.sync();
   return true; // placement consumed
@@ -267,17 +271,40 @@ async function paySacrificeSwap(engine, pi, req, CARD_NAME_ARG) {
     fromOwner: heroOwner, fromHeroIdx: heroIdx, fromZoneSlot: slotIdx,
     toZone: 'discard', _skipReactionCheck: true,
   });
-  await engine.runHooks('onCreatureDeath', {
-    creature: {
-      name: occName, owner: occ.owner, originalOwner: occ.originalOwner,
-      heroIdx, zoneSlot: slotIdx, instId: occ.id,
-    },
-    source: { name: CARD_NAME_ARG, owner: pi, heroIdx },
-    _skipReactionCheck: true,
-  });
+  await feuereTributTod(engine, occ, { heroIdx, slotIdx, heroOwner, source: { name: CARD_NAME_ARG, owner: pi, heroIdx } });
   engine.opferExtraLebenVormerken(occ, { heroIdx, zoneSlot: slotIdx });   // Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): Extra Life des Geopferten
   engine._untrackCard(occ.id);
   return { heroIdx, slotIdx, heroOwner, occName };
+}
+
+/**
+ * `onCreatureDeath` des geopferten Bewohners im Tausch-Weg. Die Todes-Hooks einer Karte laufen NUR, solange sie noch als Kreatur im Brett steht
+ * (`activeIn: ['support']`, so auch im zentralen Todespfad) — hier ist `occ` aber schon in die Ablage gebucht. Ohne diese Klammer verpasste ein
+ * geopferter Bewohner mit Todeseffekt („When this Creature is defeated during your turn" — Dragoneggs) seinen Auftritt. Wir stellen ihn daher
+ * nur fuer die Dauer der Hooks wieder auf seinen Platz (mit `_dying`/`_deathResolved` wie im zentralen Pfad) und buchen ihn danach zurueck.
+ * Die Todesdaten tragen wie dort `controller` (Kontrolleur beim Tod) und `zusatzName`.
+ */
+async function feuereTributTod(engine, occ, { heroIdx, slotIdx, heroOwner, source }) {
+  const alt = { zone: occ.zone, heroIdx: occ.heroIdx, zoneSlot: occ.zoneSlot, dying: occ.counters?._dying, resolved: occ._deathResolved };
+  occ.zone = 'support'; occ.heroIdx = heroIdx; occ.zoneSlot = slotIdx;
+  occ._deathResolved = true;
+  occ.counters = occ.counters || {};
+  occ.counters._dying = 1;
+  try {
+    await engine.runHooks('onCreatureDeath', {
+      creature: {
+        name: occ.name, zusatzName: occ.counters?._zusatzName || null,
+        owner: occ.owner, originalOwner: occ.originalOwner, controller: occ.controller ?? occ.owner,
+        seite: heroOwner, heroIdx, zoneSlot: slotIdx, instId: occ.id,
+      },
+      source,
+      _skipReactionCheck: true,
+    });
+  } finally {
+    occ.zone = alt.zone; occ.heroIdx = alt.heroIdx; occ.zoneSlot = alt.zoneSlot;
+    if (alt.dying === undefined) delete occ.counters._dying; else occ.counters._dying = alt.dying;
+    occ._deathResolved = alt.resolved;
+  }
 }
 
 /** Landung nach dem Fenster (siehe `paySacrificeSwap`). `true` = Platzierung erledigt (Server ueberspringt seine eigene), `false` = Abbruch. */
@@ -335,8 +362,7 @@ async function placeAfterSacrificeSwap(engine, pi, data, CARD_NAME_ARG) {
     _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero,
   });
   await engine.runHooks('onCardEnterZone', {
-    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx,
-    _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero,
+    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx, _bypassDeadHeroFilter: onDeadHero,
   });
   engine.sync();
   return true; // placement consumed
@@ -365,8 +391,24 @@ function specialErzwungen(engine, pi, heroIdx, cardName, bezahlbar) {
   return !regulaerOffen(engine, pi, heroIdx, cardName);
 }
 
-/** Wahl-Dialog (Wortlaut/Knöpfe wie `_extra-summon-shared`). `true` = Special (Kosten zahlen, Aktion zurück), `false` = Normal. */
-async function frageSpecial(engine, pi, cardName, specialLabel) {
+/** Opfer-Kandidaten für den Lernkanal (dieselbe Auswahl wie `hasTribute`). */
+function tributeIds(engine, pi, cardName) {
+  try {
+    return engine._collectSacrificeCandidates(pi, { filter: c => tributeOk(engine, c.inst, cardName) })
+      .map(c => c.inst?.id).filter(Boolean);
+  } catch { return []; }
+}
+
+/**
+ * Wahl-Dialog (Wortlaut/Knöpfe wie `_extra-summon-shared`). `true` = Special (Kosten zahlen, Aktion zurück), `false` = Normal.
+ * ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): auch als erste
+ * Aktion der Action Phase, wenn die Hauptaktion die Beschwörung bezahlt — „Special" zahlt die Kosten und die Hauptaktion bleibt frei
+ * (`freiwilligeZusatzaktion` in den Karten). Bezahlt dort eine Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen, gibt es keine Wahl
+ * (`ZusatzaktionKosten.angebotGilt`). `kosten`: Lernkanal-Beschreibung (`art: 'opfer'` / `'karten'`), CPU fragt darüber.
+ */
+async function frageSpecial(engine, pi, cardName, specialLabel, kosten = null, heroIdx = undefined) {
+  if (!ZusatzaktionKosten.angebotGilt(engine, pi, heroIdx, cardName)) return false;
+  const k = kosten || { art: 'opfer', kandidaten: tributeIds(engine, pi, cardName) };
   const wahl = await engine.promptGeneric(pi, {
     type: 'confirm',
     title: cardName,
@@ -377,8 +419,9 @@ async function frageSpecial(engine, pi, cardName, specialLabel) {
     cancellable: true,
     equalButtons: true,                     // zwei gleichwertige Wege: gleich breite Knöpfe
     gerrymanderEligible: false,             // zwei Wege, kein „may" (Muster Potion Juggler / `_extra-summon-shared`)
+    ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: cardName, ...k }),
   });
-  return !!wahl && !wahl.cancelled;
+  return !!engine._confirmSaidYes(wahl);
 }
 
 /** Sacrifice a specific Guardian instance (hand or board): fire the
@@ -418,9 +461,14 @@ async function sacrificeSelf(engine, inst, pi) {
 
 
 module.exports = {
+  registerTribute,
+  tributeOk,
   regulaerOffen,
   specialErzwungen,
   frageSpecial,
+  // Gilt eine Special-Beschwörung (auch der Tausch auf einen belegten Platz) als Zusatzaktion? In der Action Phase nur, wenn die Hauptaktion
+  // bezahlt hätte und Zusatzaktionen offen sind (Duigno, Gewährung: Opfer ja, Aktion bleibt verbraucht); sonst wie bisher.
+  specialAlsZusatzaktion: (engine, pi, heroIdx, cardName) => ZusatzaktionKosten.angebotGilt(engine, pi, heroIdx, cardName),
   hasTribute,
   heroCanSummon,
   findOccupant,

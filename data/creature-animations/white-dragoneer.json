@@ -1,0 +1,21 @@
+{
+  "creature": "White Dragoneer",
+  "sheet": "white-dragoneer.png",
+  "frameWidth": 37,
+  "frameHeight": 32,
+  "frames": 48,
+  "frameMs": 80,
+  "loop": true,
+  "layout": "horizontal",
+  "padTop": 3,
+  "padLeft": 4,
+  "padRight": 3,
+  "padBottom": 2,
+  "faceX": 22.5,
+  "kern": {
+    "x": 12,
+    "y": 4,
+    "w": 22,
+    "h": 26
+  }
+}

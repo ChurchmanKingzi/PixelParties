@@ -206,7 +206,7 @@ Wärmer und persönlicher als Pause 1; Ranas Verletzlichkeit steht im Zentrum.
 - `pl_rox_asked` → `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
 - `pl_locust_back` → `placement_r2` (Tag 1, „Placement Runde 2“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
 - weiß `rana_x_hung_sheet` („She has hung a sheet round her bed in Bungalow 3 to shut her roommate…“) → Freetime rana
-- weiß `livvie_2` („She is here on a one-year scholarship and has to find next year's tui…“) → `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), Freetime livvie
+- weiß `livvie_2` („She is here on a one-year scholarship and has to find next year's tui…“) → `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `q_livvie_start` (Tag 24–52, „Two Columns I – Der Brief am Postfenster“), Freetime livvie
 - weiß `hedda_4` („She starts a new petition roughly every week and actually collects th…“) → Freetime teobalt
 - weiß `hedda_x_keeps_petitions` („She keeps every petition; somebody has to.“) → Freetime hedda
 - weiß `maisie_x_humming_box` („She warned the staff that the junction box at Dome 2 hums flat, and n…“) → Freetime maisie

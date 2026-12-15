@@ -4,10 +4,10 @@
 #  SSH-Sitzung. Nimmt einen BELIEBIGEN Befehl, optional mit
 #  vorangestellten KEY=WERT-Umgebungsvariablen:
 #
-#    sudo bash deploy/train-run.sh node scripts/train-iterative.js "Frozen Mischief"
-#    sudo bash deploy/train-run.sh node scripts/train-iterative.js "Bone Rush" resume
-#    sudo bash deploy/train-run.sh PP_MCTS_BUDGET_MS=8000 node scripts/train-iterative.js "Big Stomp"
-#    sudo bash deploy/train-run.sh node scripts/train-all-decks.js
+#    sudo bash deploy/train-run.sh node scripts/training/train-iterative.js "Frozen Mischief"
+#    sudo bash deploy/train-run.sh node scripts/training/train-iterative.js "Bone Rush" resume
+#    sudo bash deploy/train-run.sh PP_MCTS_BUDGET_MS=8000 node scripts/training/train-iterative.js "Big Stomp"
+#    sudo bash deploy/train-run.sh node scripts/training/train-all-decks.js
 #
 #  Warum überhaupt ein Wrapper:
 #  · Der Lauf hängt in pixelparties-training.slice und kann dem

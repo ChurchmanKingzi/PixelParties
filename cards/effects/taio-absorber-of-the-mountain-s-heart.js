@@ -190,6 +190,9 @@ function _collectCandidates(engine, pi, heroIdx, kind, feld = pi) {
     if (seen.has(name)) continue;
     const cd = cardDB[name];
     if (!_matchesKind(cd, kind)) continue;
+    // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): dieselben Tore wie ein Effekt-Guss (`kannSofortWirken`): Frost/Betäubung, Duigno/Mission („as an additional Action"),
+    // Rioting Village, Nasty Prank, Divine Gift of Creation, Thalia … — ohne Hand, Stufe und Wisdom (die prüft dieser Sammler selbst).
+    if (!engine.kannSofortWirken(pi, heroIdx, name, feld, { alsZusatzaktion: true })) continue;
     seen.add(name);
     out.push({ name, source: 'hand' });
   }
@@ -223,6 +226,7 @@ function _collectCandidates(engine, pi, heroIdx, kind, feld = pi) {
     }
     if (script?.spellPlayCondition
         && !script.spellPlayCondition(engine.gs, pi, engine)) continue;
+    if (!engine.kannSofortWirken(pi, heroIdx, name, feld, { alsZusatzaktion: true })) continue;   // ★ 14.12.2026: s. o. — vorher fehlten hier alle Karten-/Spielersperren (Creation, Rioting Village, Silence …)
     seen.add(name);
     out.push({ name, source: 'deck' });
   }
@@ -295,6 +299,8 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
   // v1339: dem Gegner zeigen wie beim normalen Spielen – beim Menschen erst am Zusagepunkt (ein Abbruch verrät nichts).
   const _auftritt = engine.gussAuftrittBeginnen(cardName, pi);
   let abgebrochen = false;
+  // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Nachgusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
+  const _ladung = engine.zusatzaktionVorbuchen(pi);
 
   let kettenNegiert = false, kettenGeloescht = false;
   try {
@@ -335,9 +341,11 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
     if (!abgebrochen && (cardData.cardType === 'Attack' || cardData.cardType === 'Spell')) {
       await engine.zaehleAlsArt(cardData.cardType === 'Attack' ? 'attack' : 'spell', { pi, heroIdx, heroOwner: feld, name: cardName, karte: true });
     }
-    if (!abgebrochen) { commit(); await engine.meldeGussAlsAktion(pi, heroIdx, cardName, feld !== pi ? { heroOwner: feld } : {}); }
+    if (!abgebrochen) engine.effektGussVerbuchen(pi, cardName);   // ★ 14.12.2026: Einmal pro Spiel (Divine Gift) und Thalia verbraucht
+    if (!abgebrochen) { commit(); await engine.meldeGussAlsAktion(pi, heroIdx, cardName, { ...(feld !== pi ? { heroOwner: feld } : {}), ladung: _ladung }); }
     delete gs._spellNegatedByEffect;
   } finally {
+    engine.zusatzaktionErstatten(_ladung);   // nicht gemeldet (Abbruch, Fehler): die Mission-Ladung zurück
     if (_wirkerVorher === undefined) delete gs._wirkerSeite; else gs._wirkerSeite = _wirkerVorher;
     // v1476: aeusseres Protokoll zurueck (auch bei Fehler/Abbruch).
     if (_aeussererLog === undefined) delete gs._spellDamageLog;

@@ -98,7 +98,7 @@ Entwicklung: Woche 1 ist Ankommen in Farben (Tümpel, Feuer, Laternen, Fensterwa
 
 **Bibel-Tagesplan** (`cast.CAST.eloise.schedule`): weekday: Morning design_lab, Midday classroom, Afternoon design_lab, Evening rare_common_room, Night rare_room · weekend: Morning rooftop_garden, Midday boutique, Afternoon design_lab, Evening night_market, Night rare_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 7): `tide_pools` (g3_pp), `commons_shore` (g3_e1), `quad` (g3_cf), `bonfire_pit` (g3_bf), `night_market` (g3_nm), `beach_cove` (g3_bd), `commons_shore` (g3_sunset)
+**Plätze im Spiel** (`STORY.talkAt`, 9): `tide_pools` (g3_pp), `commons_shore` (g3_e1), `quad` (g3_cf), `bonfire_pit` (g3_bf), `night_market` (g3_nm), `beach_cove` (g3_bd), `commons_shore` (g3_sunset), `commons_shore` (sd2_ev), `library` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js eloise --day N`.
 
@@ -122,7 +122,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:2251` (8 Zeilen):
+`93-talk-g3.js:2256` (8 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … Somebody told me something like weather today: … + e.when + … + e.where + … She shows you. It is mostly a color.
 - [immer] victoria … boutique … victoria … \"Victoria's in the boutique on Main Street until five, looking at ribbons. She'll know which one by four. She always knows wh…

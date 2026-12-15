@@ -100,7 +100,7 @@ Ashton ist neunzehn, der zweite Sohn einer Lösungsmittel-Dynastie, und er führ
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CP · spectral S4 · Deck „Spell Industrialization (Pollution)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (38)
+### Auftritte in erzählten Szenen (39)
 
 - Tag 1 08:00 · `meet_ashton` (character/optional, 134 Zeilen) — An der Heckreling probiert Ashton Beaumont-Lyle mit einer Rose eine Zeile nach der anderen an Jessica aus, die aufs Meer schaut; Cas kommentiert vom Flaggensto…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 4 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -132,7 +132,7 @@ Ashton ist neunzehn, der zweite Sohn einer Lösungsmittel-Dynastie, und er führ
 - Tag 19 11:50 · `cup_r2` (main/optional, 3 Zeilen) — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Ta…
 - Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
 - Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
-- Kurzauftritte (1–2 Zeilen): `meet_jessica`, `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `or_tour_rare_tower_talks`, `rl_tips`, `bf_crowd`, `bf_round`
+- Kurzauftritte (1–2 Zeilen): `meet_jessica`, `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `or_tour_rare_tower_talks`, `rl_tips`, `lunch_4_tables`, `bf_crowd`, `bf_round`
 
 ### Kennenlernen (`met_ashton`)
 
@@ -252,7 +252,7 @@ Once the collapses begin his real character shows: he is a physical coward and a
 
 - Start: **6** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("ashton", n)` prüft den Zuwachs ab Start (n = Zielwert − 6).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +2 → mindestens 8.
-- Quellen (80):
+- Quellen (83):
   - +1 `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) „Teased him, with wit“ [wenn nicht met_ashton › Option „"How many lines is that since the harbor?"“]
   - +1 `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) „Praised the line“ [wenn nicht met_ashton › Option „"It's a good line. It might be a better one ind…]
   - +1 `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) „Saw the courtesy“ [wenn nicht met_ashton › Option „"That's — actually quite nice."“]
@@ -307,6 +307,9 @@ Once the collapses begin his real character shows: he is a physical coward and a
   - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 Freetime ashton „Asked, and kept it between us“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Did you s…]
   - +1 Freetime ashton „Asked for my gossip“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Who's the…]
   - -1 Freetime ashton „Called me a poor little rich boy“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Seven cou…]
@@ -320,10 +323,7 @@ Once the collapses begin his real character shows: he is a physical coward and a
   - +2 Freetime ashton „Had watched my replays“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"I've watc…]
   - -1 Freetime ashton „Tried to take him hiking“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"What's th…]
   - -1 Freetime ashton „Said the villain part suits me“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"They've g…]
-  - -1 Freetime ashton „Walked off mid-line“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
-  - +1 Freetime ashton „Dared me to be honest“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
-  - +1 Freetime ashton „Teased me with wit“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
-  - … und 10 weitere
+  - … und 13 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

@@ -86,6 +86,7 @@ Kennenlernen ist **nicht sicher** (`met_junho` prüfen). Affection reicht in Akt
 
 **Widerspruch, bis zur Klärung umgehen:** Teobalt sagt, Jun-ho habe *sein* Zimmerdokument mit elf Kommentaren zurückgegeben (`isle_teobalt`); Jun-ho sagt das Umgekehrte (`isle_junho`). Vorschlag: Beide hatten ein Dokument, beide gaben das des anderen mit elf Kommentaren zurück; bis dahin die Richtung nicht nennen.
 - **Quest „Name a Set“ (Mikoto):** Lieblingskarte Inconspicuous Lawn Gnome; ein Setname ist eine Spezifikation, seine: „everyone's“ (`junho_x_set_gnome`). Am Release-Tag findet er seinen Gnom im Set: „I've played that since September.“ (`junho_x_since_september`).
+- **Quest „Ordinary Light“ (Maisie, `71-q-maisie.js`):** Prüft Wrens acht Zwischenbilder des Scrap Plow in einer Schleife (Pixel-Rätsel `STORY.frames`, `71-q-maisie-frames.js`): „It hitches. Find where.“; gelöst: „Clean. Every rivet goes one way now. … Patch one point oh.“ (`q_maisie_junho`, `junho_x_q_timing`, +2). Ohne Blätter: „Observation: I can't check frames I haven't seen.“
 
 ## Beziehungen
 - **Teobalt:** Mitbewohner, Kontrollgruppe für Patches („He gets the old version, so I can compare.“). Jun-ho hat die goldene Spalte als „Column G?“ kommentiert (`tf_advice`, Weg `tf_silent`) und weiß von Freddie. Er kann Teobalt Dinge sagen, die Teobalt sonst übelnimmt.
@@ -99,20 +100,20 @@ Kennenlernen ist **nicht sicher** (`met_junho` prüfen). Affection reicht in Akt
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · GD · rare R102 · Deck „Patch Notes (Creature toolbox; Garius trades placeholders for finished cards)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (12)
+### Auftritte in erzählten Szenen (14)
 
 - Tag 1 13:56 · `pl_r1_watch` (spine/optional, 3 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
 - Tag 1 · `meet_junho` (character/optional, 94 Zeilen) — Am Fenster der Lounge nennt Jun-ho Rowan „the edge case“: die Plakette „WINNER STAYS“ sei an diesem Morgen auf vier Arten gelesen worden, und er schreibt sie u…
 - Tag 2 09:00 · `or_hall` (spine/mandatory, 7 Zeilen) — Rowan wählt einen Platz (bei den Commons, vorn an der Grube, am Gang bei Fiona oder hinten) und erlebt die Orientation in fünf Teilen:
 - Tag 8–78 08:00 · `q_mikoto_asks` (side/optional, 3 Zeilen) — Solange Stufe 1 läuft, kann Rowan dreizehn Leute fragen, jeweils als Gesprächsoption bei der Figur („Two questions, for Mikoto“): welche Karte sie lieben und w…
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r2_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `mn_background`, `mn_film`, `umb_noor_note`, `q_mikoto_release`
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r2_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `lunch_3_tables`, `lunch_5_tables`, `mn_background`, `mn_film`, `umb_noor_note`, `q_mikoto_release`
 
 ### Kennenlernen (`met_junho`)
 
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_junho` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
-- Möglich auch in: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“), `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“), `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“), Freetime junho
+- Möglich auch in: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“), `or_hall` (Tag 2, „Orientation in der Monia Hall“), `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“), Freetime junho
 
-### Was Rowan über Park Jun-ho erfahren kann (57 Fakten)
+### Was Rowan über Park Jun-ho erfahren kann (58 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -127,7 +128,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `junho_x_five_versions` [habit] He keeps five boxed versions of his deck: the current one, and four old ones to see how far it has come. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [über isle_junho › wenn nicht isle_junho_done › wenn CHAL_PRE(s) && !!s.flags["m…]
 - `junho_x_game_design` [history] He studies Game Design. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht met_junho]; `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht isle_junho_done › wenn nicht met_junho]; Freetime junho [wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})["met_" + id]]; Freetime junho [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]; Freetime junho [wenn !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn !(s.flags …]
 - `junho_x_never_bottom` [history] He has never been at the bottom of a list, and thinks it sounds restful. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht isle_junho_done › Option „"I'll be easy to find. Start at the bottom…]
-- `junho_x_notes_games` [habit] He notes every turn of a game on his tablet and goes over it afterward. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn s.vars.or_seat === k › Option „"Do you note everything?"“]
+- `junho_x_notes_games` [habit] He notes every turn of a game on his tablet and goes over it afterward. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `or_hall` (Tag 2, „Orientation in der Monia Hall“) [wenn s.vars.or_seat === k › Option „"Do you note everything?"“]
 - `junho_x_rare_hall` [history] He lives in Rare Hall, room 102. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht met_junho]; `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht isle_junho_done › wenn nicht met_junho]
 - `junho_x_roommate_teobalt` [relation] His roommate is Teobalt Fullington. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht (chat_junho_1 || !(FMET("junho")(s) || isle_junho_done)) && (chat_ju…]; `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht isle_junho_done]
 - `junho_x_rooms_with_teobalt` [relation] He shares a room in Rare Hall with Teobalt Fullington. — *möglich*: `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime junho [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
@@ -146,11 +147,12 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `junho_x_capped_jars` [event] On the ferry he quietly put the lids back on all of Eloise's paint jars. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht (chat_junho_1 || !(FMET("junho")(s) || isle_junho_done)) && (chat_ju…]; `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht met_eloise › wenn met_junho]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
 - `junho_x_counted_logs` [event] He went to the Bonfire Mixer, counted the logs (fourteen) and left; he has a patch scheduled: 'stay past the logs'. — *möglich*: Freetime junho [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime junho [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `junho_x_design_guild` [event] He joined the Design Guild at the Club Fair and redid their sign-up sheet. — *möglich*: Freetime junho [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
-- `junho_x_ladder_minutes` [event] He timed the Ladder explanations on Orientation morning: twenty-six minutes in three pieces. The board explains it in one look, if you already understand it. — *möglich*: `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn s.vars.or_seat === k › Option „"If you already understand it."“]; `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn s.vars.or_seat === k › Option „"You counted the dark?"“]
+- `junho_x_ladder_minutes` [event] He timed the Ladder explanations on Orientation morning: twenty-six minutes in three pieces. The board explains it in one look, if you already understand it. — *möglich*: `or_hall` (Tag 2, „Orientation in der Monia Hall“) [wenn s.vars.or_seat === k › Option „"If you already understand it."“]; `or_hall` (Tag 2, „Orientation in der Monia Hall“) [wenn s.vars.or_seat === k › Option „"You counted the dark?"“]
 - `junho_x_napkin_redesign` [event] In Card Design, Chuck redesigned Jun-ho's first card on a napkin in front of everybody; he said 'thank you, that's correct' and did not speak until lunch. — *möglich*: Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime junho [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime junho [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `junho_x_placement` [event] He went 2–1 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime junho [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime rafa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `junho_x_placement_r1` [event] He lost to Eberhart in his first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime junho [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `junho_x_placement_r2` [event] He beat Rafa in his second placement game. — *möglich*: `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime junho [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `junho_x_q_timing` [event] He checked Wren's eight frames for Maisie's Scrap Plow in a loop until every rivet went the same way: "Version one point oh." — **offen**
 - `junho_x_rewrote_plate` [event] On the ferry he rewrote the card table's "winner stays" plate, unasked. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht met_junho]
 - `junho_x_room_doc` [event] Before meeting his roommate he drafted a shared document for their room, headings only. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht (chat_junho_1 || !(FMET("junho")(s) || isle_junho_done)) && (chat_ju…]; `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht isle_junho_done]
 - `junho_x_since_september` [event] On release day he found his own Inconspicuous Lawn Gnome in the community set: 'That's mine. I've played that since September. It was mine before it was in a set.' — *möglich*: `q_mikoto_release` (Tag 86–210, „Name a Set VI – Set name: M. Yamaguchi“)
@@ -196,7 +198,7 @@ Plot use: he reads rules text the way Noor reads the Charter. Shown one of the u
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("junho", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (59):
+- Quellen (62):
   - +1 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Counted with him“ [wenn nicht met_junho › Option „"Four ways? I only counted two."“ › wenn rowan_s…]
   - +3 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Gave a specific note“ [wenn nicht met_junho › Option „"'Whoever has waited longest.' Who decides that?…]
   - +1 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Read it properly“ [wenn nicht met_junho › Option „"It's clear. I'd have known where I stood."“]
@@ -217,9 +219,12 @@ Plot use: he reads rules text the way Noor reads the Charter. Shown one of the u
   - +1 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Saved the boxes“ [wenn nicht isle_junho_done › Option „"Your boxes are six inches from a fountain…]
   - +1 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Beat the current version“ [über isle_junho › wenn nicht isle_junho_done › wenn CHAL_PRE(s) && !!s.flags["m…]
   - +1 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Took a note well“ [über isle_junho › wenn nicht isle_junho_done › wenn CHAL_PRE(s) && !!s.flags["m…]
-  - +1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Noticed the same thing he did“ [wenn s.vars.or_seat === k › Option „"So did I."“]
-  - +1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Finished his thought better than he had“ [wenn s.vars.or_seat === k › Option „"If you already understand it."“]
+  - +1 `or_hall` (Tag 2, „Orientation in der Monia Hall“) „Noticed the same thing he did“ [wenn s.vars.or_seat === k › Option „"So did I."“]
+  - +1 `or_hall` (Tag 2, „Orientation in der Monia Hall“) „Finished his thought better than he had“ [wenn s.vars.or_seat === k › Option „"If you already understand it."“]
   - +1 `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) „Asked for the specification“
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - -2 Freetime junho „Called him a robot“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime junho „Asked after the index“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +2 Freetime junho „Asked him for feedback“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]

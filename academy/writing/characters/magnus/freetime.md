@@ -76,7 +76,7 @@ kind: freetime
 
 **Bibel-Tagesplan** (`cast.CAST.magnus.schedule`): weekday: Morning lecture_hall, Midday classroom, Afternoon trial_dome, Evening spectral_terrace, Night spectral_suite · weekend: Morning spectral_suite, Midday duel_terraces, Afternoon trial_dome, Evening spectral_terrace, Night spectral_suite
 
-**Plätze im Spiel** (`STORY.talkAt`, 5): `spectral_lobby` (g4_27), `quad` (g4_28), `quad` (g4_29), `quad` (g4_30), `card_shop` (g4_31)
+**Plätze im Spiel** (`STORY.talkAt`, 7): `spectral_lobby` (g4_27), `quad` (g4_28), `quad` (g4_29), `quad` (g4_30), `card_shop` (g4_31), `commons_shore` (sd2_ev), `main_gate` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js magnus --day N`.
 
@@ -94,13 +94,13 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | beach | 7 | `Grund` | 26 | 4 | 0 | **0** | 6 Fakten |
 | week2 | ab 8 | `Grund` | 31 | 6 | 0 | **0** | 9 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | **fehlt** | | | | | |
-| ambient | — | `Grund` | 7 | 0 | 0 | **0** | 4 Fakten |
+| ambient | — | `Grund` | 10 | 0 | 0 | **0** | 4 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
 | week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | **keine eigenen** | | | | |
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:1856` (10 Zeilen):
+`93-talk-g4.js:1858` (10 Zeilen):
 
 - [immer] magnus_recalled_echo … "The Nightfall Open. Game three." He doesn't look up from the tablet. "I'd had it on file for a year. I'd stopped expecting anyone else …
 - [immer] ` + CAP(e.txt) + `, ` + e.when + `. ` + CAP(e.det) + `. … I've estimated attendance. I'm usually within four people.

@@ -107,7 +107,7 @@ Entwicklung über Akt 1: Woche 1 füttert er alle und vergisst sich; Woche 2 bek
 
 **Bibel-Tagesplan** (`cast.CAST.rafa.schedule`): weekday: Morning commons_kitchen, Midday classroom, Afternoon cafeteria, Evening commons_kitchen, Night rare_room · weekend: Morning fish_market, Midday commons_kitchen, Afternoon night_market, Evening bonfire_pit, Night rare_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 8): `commons_kitchen` (g3_pp), `commons_kitchen` (g3_e1), `quad` (g3_cf), `bonfire_pit` (g3_bf), `night_market` (g3_nm), `beach_cove` (g3_bd), `commons_kitchen` (g3_kit), `w_market` (_mk_512)
+**Plätze im Spiel** (`STORY.talkAt`, 10): `commons_kitchen` (g3_pp), `commons_kitchen` (g3_e1), `quad` (g3_cf), `bonfire_pit` (g3_bf), `night_market` (g3_nm), `beach_cove` (g3_bd), `commons_kitchen` (g3_kit), `w_market` (_mk_512), `commons_kitchen` (sd2_ev), `commons_kitchen` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js rafa --day N`.
 
@@ -131,7 +131,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:1666` (8 Zeilen):
+`93-talk-g3.js:1671` (8 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … + CAP(e.what) + … + e.when + … + e.where +
 - [immer] \"Supper's at Mama's from six till seven-thirty. She's doing beans. She's always doing beans. That's not a complaint; that's a religion.\"

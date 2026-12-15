@@ -112,7 +112,7 @@ Erreichbarkeit: Durch `meet_noor` und `table_settle` liegt Friendly schon an Tag
 
 **Bibel-Tagesplan** (`cast.CAST.noor.schedule`): weekday: Morning classroom, Midday trial_dome, Afternoon library, Evening rare_common_room, Night rare_room · weekend: Morning card_shop, Midday card_shop, Afternoon rooftop_garden, Evening library, Night rare_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 7): `rare_lobby` (g3_pp), `main_gate` (g3_pp2), `quad` (g3_e1), `quad` (g3_cf), `bonfire_pit` (g3_bf), `beach_cove` (g3_bd), `w_market` (_mk_514)
+**Plätze im Spiel** (`STORY.talkAt`, 16): `rare_lobby` (g3_pp), `main_gate` (g3_pp2), `quad` (g3_e1), `quad` (g3_cf), `bonfire_pit` (g3_bf), `beach_cove` (g3_bd), `w_market` (_mk_514), `w_well_court` (q_noor_start), `w_well_court` (q_noor_table), `w_well_court` (q_noor_meet_vigo), `w_windmill` (q_noor_meet_mill), `w_windmill` (q_noor_meet_door), `w_well_court` (q_noor_end), `w_well_court` (q_noor_sit), `bonfire_pit` (sd2_ev), `quad` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js noor --day N`.
 
@@ -136,7 +136,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:2539` (9 Zeilen):
+`93-talk-g3.js:2544` (9 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … For the record: … + e.when + … + e.where +
 - [immer] \"Judge Circle tonight, seven o'clock, Seminar Room 2B. Bring a ruling you got wrong. Everybody has one by Monday. That is not a criticism. It is a statistic.\"

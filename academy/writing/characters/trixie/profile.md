@@ -97,7 +97,7 @@ Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am R
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · GD · commons B2 · Deck „Bzzz-BOOM (Bomblebees)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (32)
+### Auftritte in erzählten Szenen (36)
 
 - Tag 1 08:00 · `meet_trixie` (character/optional, 54 Zeilen) — Rowan will an der Steuerbordreling vorbei und wird von einem wippenden Mädchen gestoppt: Direkt unter seiner Hand läuft eine erschöpfte Honigbiene. Trixie Holl…
 - Tag 1 11:00 · `row_b2` (character/optional, 16 Zeilen) — Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Prote…
@@ -106,6 +106,9 @@ Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am R
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 6 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
 - Tag 1 15:13 · `placement_r3` (spine/mandatory, 3 Zeilen) — Die letzte Runde: elf Schritte von der Tür zum Stuhl. Rowans Gegnerin oder Gegner kommt aus der Commons-Reihe oder deren Umfeld (Nathan, Baylee, Leona, Dmitri,…
 - Tag 2–26 22:00 · `freya_evening` (side/optional, 11 Zeilen) — Ab Tag 2 kann Rowan Freya jeden Abend ab 22:00 auf der Veranda bzw. den Hinterstufen von Bungalow 2 besuchen (ein Besuch pro Abend; am Truth-or-Dare-Abend, Tag…
+- Tag 3 07:10 · `bf_3` (frame/mandatory, 3 Zeilen) — Der Morgen nach der Rallye: Mama Odalys füttert fast alle Commons, die Rallye-Tafel hängt an der Schranktür, Tomi und Nathan rechnen ab, Freddie kommt als Besu…
+- Tag 4 11:15 · `lunch_4_tables` (frame/branch, 5 Zeilen) — Bei Nathan und Baylee wird die Feuerregel geprüft: Hat Rowan am Vortag „alles“ versprochen, fordert Nathan es ein. Bei der Kandidatin aus Truth or Dare (oder o…
+- Tag 5 07:10 · `bf_5` (frame/mandatory, 3 Zeilen) — Freitag, Ende der ersten Woche: Mama lässt jeden „one good thing“ sagen, verteilt Papierservietten für Chucks Kurs und kündigt Holz um sechs und Feuer um Viert…
 - Tag 8–78 08:00 · `q_mikoto_asks` (side/optional, 3 Zeilen) — Solange Stufe 1 läuft, kann Rowan dreizehn Leute fragen, jeweils als Gesprächsoption bei der Figur („Two questions, for Mikoto“): welche Karte sie lieben und w…
 - Tag 10 19:00 · `trixie_cake` (side/optional, 5 Zeilen) — Trixies Geburtstag als kleine Familienszene in Mamas Küche, mit Trixie, Mama Odalys und Hedda. Rowan hat es versprochen und kommt (oder nicht).
 - Tag 12 19:30 · `ff_pit` (character/optional, 4 Zeilen) — Am gewöhnlichen Freitagsfeuer der Commons-Pit (19:30–20:25) stehen Freyas „Staff“: Freya hakt mit Heddas Klemmbrett Becher ab (und nennt, nüchtern, auf Nachfra…
@@ -117,7 +120,7 @@ Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am R
 - Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
 - Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
 - Tag 86–210 09:00 · `q_mikoto_release` (side/skippable, 3 Zeilen) — Am ersten Besuch in der Sleeve & Binder ab Tag 86 (das Set erscheint am Montag, Tag 85, aber der Laden ist montags zu; nur, wenn die Quest durch ist): Dex schr…
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_tour_stations`, `or_tour_commons_talks`, `rl_teammates`, `bf_dance`, `bf_embers`, `freya_public`, `freya_open`, `umb_ed_two`, `umb_ghost_watch`
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_tour_stations`, `or_tour_commons_talks`, `rl_teammates`, `bf_4`, `bf_dance`, `bf_embers`, `freya_public`, `freya_open`, `umb_ed_two`, `umb_ghost_watch`
 
 ### Kennenlernen (`met_trixie`)
 
@@ -227,7 +230,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("trixie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (81):
+- Quellen (85):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
@@ -248,6 +251,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
   - +2 `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) „Played on the step“ [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.v…]
   - +1 `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) „Good sport“ [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.v…]
   - +1 `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) „Found her a bee“ [Option „Help Trixie look for a bee.“]
+  - +1 `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) „Told her honestly“ [Option „"Tired. But good tired."“]
   - +1 `bf_embers` (Tag 5, „Glut“) „Helped with Freya“ [Option „Help Hedda and Trixie get Freya home.“ › wenn !(s.flags || {})[k]]
   - +2 `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) „Danced slow for Florence“ [Option „Ask Trixie.“ › wenn !(s.flags || {})[k]]
   - +1 `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) „Asked about her card for Mikoto“
@@ -267,6 +271,9 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
   - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 Freetime trixie „Answered honestly“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Honestly? Tired."“]
   - +1 Freetime trixie „Asked about the insect families“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Honestly? Tired."“ › Option „"Tell…]
   - +1 Freetime trixie „Told her a true thing“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"I'm fine."“ › Option „"The domes w…]
@@ -294,11 +301,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
   - -1 Freetime trixie „Joked about the moth and the fire“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn s.day === 5 && s.minutes >= 1140 && s.…]
   - +1 Freetime trixie „Brought a marshmallow“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn s.day === 5 && s.minutes >= 1140 && s.…]
   - -1 Freetime trixie „Said the bees might still be quiet“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 6 && s.minutes >= 1080…]
-  - +1 Freetime trixie „Asked about home“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 6 && s.minutes >= 1080…]
-  - +1 Freetime trixie „Said it was all right“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 810 ›…]
-  - -1 Freetime trixie „Called her lonely“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 810 ›…]
-  - -1 Freetime trixie „Wanted to take the starfish“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 810 ›…]
-  - … und 11 weitere
+  - … und 15 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

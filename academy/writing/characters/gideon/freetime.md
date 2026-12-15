@@ -85,7 +85,7 @@ kind: freetime
 
 **Bibel-Tagesplan** (`cast.CAST.gideon.schedule`): weekday: Morning lecture_hall, Midday classroom, Afternoon council_room, Evening spectral_lobby, Night spectral_suite · weekend: Morning spectral_terrace, Midday harbor, Afternoon cafe, Evening spectral_lobby, Night spectral_suite
 
-**Plätze im Spiel** (`STORY.talkAt`, 3): `quad` (g4_24), `spectral_terrace` (g4_25), `quad` (g4_26)
+**Plätze im Spiel** (`STORY.talkAt`, 9): `quad` (g4_24), `spectral_terrace` (g4_25), `quad` (g4_26), `library` (q_gideon_draft), `spectral_lobby` (q_gideon_phone), `spectral_terrace` (q_gideon_end), `rare_lobby` (q_livvie_prize), `bonfire_pit` (sd2_ev), `quad` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js gideon --day N`.
 

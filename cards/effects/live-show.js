@@ -41,6 +41,7 @@
 //  vollständig (schlechteste Karten geben, beste nehmen), falls die Karte doch auf anderem Weg gespielt wird.
 // ═══════════════════════════════════════════
 
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 const CARD_NAME = 'Live Show';
 const SHOW_MS = 1300;            // Länge der Animation (deckt sich mit `live_show_spot` im Client)
 const SHOW_VOR_MS = 1450;        // die Animation läuft VOLLSTÄNDIG ab (Länge + 100 ms Einbau-Versatz + Puffer), bevor die Hand aufgedeckt wird (wie bei Gather Intel)
@@ -88,8 +89,7 @@ function kartenWert(engine, name) {
  */
 async function zusatzaktionKlaeren(engine, pi, heroIdx) {
   const gs = engine.gs;
-  if (!engine.hasSpendableActionFor(pi, heroIdx, CARD_NAME)) return true;
-  const wahl = await engine.promptGeneric(pi, {
+  const frage = () => engine.promptGeneric(pi, {
     type: 'optionPicker',
     title: CARD_NAME,
     _lsPhase: 'additional',
@@ -101,7 +101,23 @@ async function zusatzaktionKlaeren(engine, pi, heroIdx) {
       { id: 'additional', label: `Additional Action (give at least ${UEBERSCHUSS} more than you take)` },
       { id: 'regular', label: 'Spend an Action instead' },
     ],
+    // CPU-Lernkanal „Kosten zahlen → Zusatzaktion" (Schlüssel `Live Show#Zusatzaktion`): der Preis ist das Mehr-Geben.
+    ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'nachteil', was: 'geben', ja: 'additional', nein: 'regular' }),
   });
+  // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion der
+  // Action Phase nimmt das Spiel die Hauptaktion („Hauptaktion zuerst", `_spellWasInherent` falsch) — früher galt die Bedingung dann trotzdem bzw.
+  // wurde eine zweite Aktion gebucht. Jetzt: „Additional" = Zusatzaktion mit Bedingung, die Hauptaktion bleibt frei (`_spellFreeAction`,
+  // `freiwilligeZusatzaktion`); „Spend an Action" = die Hauptaktion zahlt, keine Bedingung. Bezahlt eine Gewährung/Bonusaktion oder sperrt Duigno
+  // Zusatzaktionen: keine Frage, keine Bedingung.
+  if ((gs.currentPhase || 0) === 3 && !gs._immediateActionContext && gs._spellWasInherent !== true) {
+    if (!ZusatzaktionKosten.hauptaktionsFall(engine, pi, heroIdx, CARD_NAME)) return false;
+    const w = await frage();
+    if (w?.optionId === 'regular') return false;
+    gs._spellFreeAction = true;
+    return true;
+  }
+  if (!engine.hasSpendableActionFor(pi, heroIdx, CARD_NAME)) return true;
+  const wahl = await frage();
   if (wahl?.optionId !== 'regular') return true;
   // Die Aktion bezahlen: in der Action Phase mit unverbrauchter Hauptaktion über die nachträgliche Buchung (Phasenwechsel nach der Auflösung), sonst über die Bonus-/Geber-Aktion.
   if ((gs.currentPhase || 0) === 3 && !engine.mainActionSpent(pi, heroIdx)) {
@@ -123,6 +139,8 @@ async function mitOffenerGegnerhand(engine, ops, fn) {
 }
 
 module.exports = {
+  // ★ Spielgestalter 14.12.2026: die Wahl „Additional Action / Spend an Action" bleibt auch als erste Aktion der Action Phase (`zusatzaktionKlaeren`).
+  freiwilligeZusatzaktion: true,
   // Spielgestalter-Entscheidung 16.11.2026: trifft nur die Gegnerseite. Der Erste-Runden-Schutz des Gegners sperrt die Karte NICHT mehr (aktivierbar, die Wirkung verpufft) — die Markierung dient nur noch der CPU (`engine.nutzlosErsteRunde`: sie aktiviert sie nicht gegen den Geschuetzten).
   blockedByFirstTurnProtection: true,
   // „You may play this card as an additional Action": nur mit mindestens zwei WEITEREN Karten auf der Hand (sonst nie additional — dann kostet sie die Aktion).

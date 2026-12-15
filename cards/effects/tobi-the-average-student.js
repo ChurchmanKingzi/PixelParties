@@ -20,6 +20,7 @@
 //  ③ „only control 1": `beforeSummon`.
 // ═══════════════════════════════════════════
 const { istDoppelSpell, kontrolliert } = require('./_double-shared');
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 
 const CARD_NAME = 'Tobi, the Average Student';
 
@@ -40,7 +41,27 @@ module.exports = {
     return !!eng && doppelIndizes(eng, pi, false).length > 0;
   },
 
-  async beforeSummon(ctx) { return !kontrolliert(ctx._engine, ctx.cardOwner, CARD_NAME); },
+  // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion der
+  // Action Phase nimmt die Beschwörung die Hauptaktion („Hauptaktion zuerst", `ctx.isInherentAction` falsch). Liegt ein Double Spell auf der Hand,
+  // fragt Tobi trotzdem: „Ja" = Zusatzaktion (Aufdecken in `onAnyActionResolved`, dort `isInherent`), die Hauptaktion bleibt frei; „Nein" =
+  // normale Beschwörung ohne Aufdecken. Bezahlt eine Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen: keine Frage.
+  freiwilligeZusatzaktion: true,
+  async beforeSummon(ctx) {
+    const engine = ctx._engine;
+    const pi = ctx.cardOwner;
+    if (kontrolliert(engine, pi, CARD_NAME)) return false;
+    if (ctx.isInherentAction || ctx._isNormalSummon !== true) return true;
+    if (doppelIndizes(engine, pi, false).length === 0) return true;
+    if (!ZusatzaktionKosten.hauptaktionsFall(engine, pi, ctx.cardHeroIdx, CARD_NAME)) return true;
+    const ja = await ZusatzaktionKosten.anbieten(engine, pi, ctx.cardHeroIdx, {
+      karte: CARD_NAME,
+      message: 'Reveal a Double Spell in your hand to summon Tobi as an additional Action? Otherwise it uses this Hero\'s Action.',
+      confirmLabel: '👀 Reveal (additional Action)',
+      kosten: { art: 'aufdecken' },
+    });
+    if (ja) engine.gs._summonModeUpgradedToInherent = pi;   // server.js gibt die Hauptaktion zurück
+    return true;
+  },
 
   hooks: {
     // ① Das Aufdecken nach der Gratis-Beschwoerung

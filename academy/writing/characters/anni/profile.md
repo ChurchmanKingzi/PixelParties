@@ -86,6 +86,7 @@ Anni ist neunzehn, Auxiliary auf dem Richterweg und hat sich selbst zur Aufsicht
   - `chal_anni_no`: Sie hat abgelehnt, nahe gerichteter Tische zu spielen. Später ein Angebot an einem ungerichteten Tisch, „a friendly, no ledger“.
   - `rel_anni_noor`: Rowan kennt die Rivalität mit Noor. Ein Wiedersehen nach Noors Entscheid.
   - Die Bonfire-Option „snitch“ (−2): sollte später einmal kühl nachklingen („You used a word at the bonfire. I have not forgotten it. I have filed it.“).
+- **Quest „The File“ (Gideon):** Sie führt Gideons Stunden in ihrem rot linierten Buch; zweimal in der Woche vor dem Start ging er nach neun aus dem Tower und kam mit Commons-Sand an den Schuhen zurück, „out of pattern“ (`anni_x_q_gideon_hours`). „I am not noting it. I am telling you.“ Über Rowan steht bei ihr genau eine Zeile: immer vor ihrer Runde um zehn von Spectral Point weg (Karteikarte „Out by ten“). Ab Friendly gibt sie sie her.
 
 ## Beziehungen
 - **Noor:** Sie prüfen gegenseitig ihre Entscheidungen. Respekt ohne Wärme. Anni gönnt Noor den Vorsitz nicht, sagt aber, er sei „correctly chaired“.
@@ -104,13 +105,14 @@ Anni ist neunzehn, Auxiliary auf dem Richterweg und hat sich selbst zur Aufsicht
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CM · spectral S3 · Deck „Man's Best Friends (Loyals)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (10)
+### Auftritte in erzählten Szenen (11)
 
 - Tag 1 13:56 · `pl_r1_opponents` (spine/optional, 6 Zeilen) — Zwischen Runde 1 und 2 stehen die fertigen Spielerinnen und Spieler vor und in den Domes. Rowan spricht mit Rox, Rana, Tomi, Hedda, Inya, Ed und anderen; Natha…
 - Tag 1 14:29 · `placement_r2` (spine/mandatory, 3 Zeilen) — Zweite Runde am selben Feature-Tisch. Je nach Ergebnis gegen Rana spielt Rowan gegen eine von neun festgelegten Gegnerinnen bzw. Gegnern; danach ist er mit 0, …
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 3 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
 - Tag 1 · `meet_anni` (character/optional, 99 Zeilen) — Am Bankende neben dem Kartentisch steht Anni mit Verhaltensbüchlein und rotem Stift und stellt fest, dass Rowan nicht in Uniform ist; je nach Antwort notiert s…
 - Tag 2 · `rl_teammates` (spine/optional, 3 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
+- Tag 4 11:15 · `lunch_4_tables` (frame/branch, 3 Zeilen) — Bei Nathan und Baylee wird die Feuerregel geprüft: Hat Rowan am Vortag „alles“ versprochen, fordert Nathan es ein. Bei der Kandidatin aus Truth or Dare (oder o…
 - Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `meet_tomi`, `or_tour_rare_tower_talks`, `cup_r1`
 
 ### Kennenlernen (`met_anni`)
@@ -118,7 +120,7 @@ Anni ist neunzehn, Auxiliary auf dem Richterweg und hat sich selbst zur Aufsicht
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_anni` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
 - Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `meet_anni` (Tag 1, „Anni und das rote Register“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), System 71-q-branden-ding.js, Freetime anni, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
-### Was Rowan über Anneliese "Anni" Brandt erfahren kann (60 Fakten)
+### Was Rowan über Anneliese "Anni" Brandt erfahren kann (62 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -137,6 +139,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `anni_x_noor_calls` [relation] She and Noor Al-Sayed, the year's other judge, have agreed to check each other's calls: Noor asks what a rule is for, Anni where it is written. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
 - `anni_x_noticeboard_round` [habit] On weekdays at five she reads every noticeboard in the Rare Hall in the same order: the lobby board at five, upstairs at quarter past, the inter-dorm shield at half past, then out to the Commons at quarter to six. — *möglich*: System 71-q-branden-ding.js; Freetime anni [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 - `anni_x_prompter` [plan] The theater asked her to be its prompter, someone who knows every line and says nothing until it is needed; she is considering it. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Joining a…]
+- `anni_x_q_gideon_hours` [habit] She keeps Gideon's hours in her red-ruled book although they are in no timetable. Twice in one week he went out to the Commons after nine and came back with sand on his shoes; she called it out of pattern. — **offen**
 - `anni_x_suite_three` [history] She has suite three in the Spectral Tower. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht isle_anni_done]
 - `anni_x_very_thin` [body] She is extremely thin; her jacket hangs from her shoulders as if from a hanger. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht met_anni]
 - `anni_1` [trait] She has appointed herself monitor of the Spectral first-year floor and walks the corridor at ten each night. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht isle_anni_done]; Freetime jessica [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]; Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
@@ -152,6 +155,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `anni_11` [trait] Her dogs have names, written on the sleeves in red pen: the Shepherd is Blackstone, the Rottweiler Grotius, the two Terriers Ulpian and Gaius, the Beagle Savigny, and Orthos, the Guard Dog, she calls Solon. — **offen**
 - `anni_x_charter_misprint` [event] She found a misprint on page nine of the Charter ('shall' for 'may') and informed the council in writing. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn s.day > 2 || …]
 - `anni_x_collar_count` [event] On the ferry she miscounted the red collars by one: Rowan, without a jacket. She hadn't decided whether he counted. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Bring the…]
+- `anni_x_midnight_count` [event] After the Truth or Dare fire she counted two Tower first-years back through the gate at ten past midnight, and told them at lunch rather than writing it down. — *möglich*: `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“)
 - `anni_x_placement` [event] She went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
 - `anni_x_placement_r1` [event] She lost to Inya in her first placement game. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [Option „"What's the book saying?"“ › wenn PL_OVER(s, "inya", 1)]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_inya_seen]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_anni_seen]
 - `anni_x_week1_rise` [event] On the first printed sheet she moved four places up. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
@@ -206,7 +210,7 @@ And she barely eats. Anni is extremely thin and lives on almost nothing: black t
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("anni", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (52):
+- Quellen (55):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `meet_anni` (Tag 1, „Anni und das rote Register“) „Explained, did not argue“ [wenn nicht met_anni › Option „"I haven't been issued one. The letter says it's …]
@@ -231,6 +235,9 @@ And she barely eats. Anni is extremely thin and lives on almost nothing: black t
   - +2 `meet_anni` (Tag 1, „Anni und das rote Register“) „Said so honestly“ [wenn !(chat_anni_1 && chat_anni_2 && chat_anni_3) › Option „"Do you play, or on…]
   - +2 `meet_anni` (Tag 1, „Anni und das rote Register“) „Told her to ask“ [wenn nicht isle_anni_done › Option „"You could ask her how it's done."“]
   - +2 `meet_anni` (Tag 1, „Anni und das rote Register“) „Was honest at the table“ [wenn nicht isle_anni_done › Option „"She said 'noted' when I told her my hands …]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 Freetime anni „Remembered my question“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Did you g…]
   - -1 Freetime anni „Called me a robot“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"You know …]
   - +1 Freetime anni „Asked about the ruling, not the score“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Which rul…]

@@ -77,7 +77,7 @@ kind: freetime
 
 **Bibel-Tagesplan** (`cast.CAST.branden.schedule`): weekday: Morning lecture_hall, Midday cafeteria, Afternoon duel_terraces, Evening quad, Night spectral_suite · weekend: Morning beach_cove, Midday cafeteria, Afternoon duel_terraces, Evening quad, Night spectral_suite
 
-**Plätze im Spiel** (`STORY.talkAt`, 9): `spectral_lobby` (g4_32), `spectral_lobby` (g4_33), `quad` (g4_34), `quad` (g4_35), `bonfire_pit` (g4_36), `arcade` (g4_37), `beach_cove` (g4_38), `main_gate` (q_branden_bench), `bonfire_pit` (q_branden_fire)
+**Plätze im Spiel** (`STORY.talkAt`, 10): `spectral_lobby` (g4_32), `spectral_lobby` (g4_33), `quad` (g4_34), `quad` (g4_35), `bonfire_pit` (g4_36), `arcade` (g4_37), `beach_cove` (g4_38), `main_gate` (q_branden_bench), `bonfire_pit` (q_branden_fire), `commons_beach` (sd2_ev)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js branden --day N`.
 
@@ -101,7 +101,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:2161` (11 Zeilen):
+`93-talk-g4.js:2163` (11 Zeilen):
 
 - [immer] branden_boost_echo … "Did you open my booster? Was there a fire one?" Narrowly. "If there was a fire one, it's still mine. That's the rule. It's MY rule."
 - [immer] branden_boost_echo … "I've still got the booster. Up my sleeve." He pats it. "I haven't opened it. It's a champion's booster. You don't open those. You HAVE th…

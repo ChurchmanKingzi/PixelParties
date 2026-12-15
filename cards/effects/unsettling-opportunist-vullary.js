@@ -105,6 +105,8 @@ module.exports = {
 
     // Mode B: Mary attached — summon Lv≤3 Creature with bypass.
     if (ps.summonLocked) return false;
+    // ★ Spielgestalter 14.12.2026: „as an additional Action" — unter Duignos Sperre bzw. Mission ohne Ladung nicht möglich (Ladung bucht `meldeBeschwoerungAlsAktion`).
+    if (engine.zusatzaktionGesperrt(ctx.cardOwner)) return false;
     return levelMaxNCreatureNames(engine, ctx.cardOwner, engine.handUndVorratListe(ctx.cardOwner), 3, ctx.cardHeroIdx).length > 0;
   },
 
@@ -129,6 +131,7 @@ module.exports = {
     // Mode B: bypass-summon a Lv≤3 Creature with negate-until-next-turn.
     const pi = ctx.cardOwner;
     const heroIdx = ctx.cardHeroIdx;
+    if (engine.zusatzaktionGesperrt(pi)) return false;   // 14.12.2026: s. `canActivateCreatureEffect`
     const eligible = levelMaxNCreatureNames(engine, pi, engine.handUndVorratListe(pi), 3, heroIdx);   // 12.11.: Hand + Crestinas Vorrat
     if (eligible.length === 0) return false;
 

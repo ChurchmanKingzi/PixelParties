@@ -99,7 +99,7 @@ const HARD_EXCLUDED_TYPES = new Set(['Ascended Hero', 'Token', 'Creature/Token']
 
 // Ausnahmen, mit denen `skilltestLegal` initial auf false gesetzt wird.
 // Danach wird das Feld per Hand in cards.json kuratiert — das Skript
-// scripts/set-skilltest-legal.js überschreibt vorhandene Werte NIE.
+// scripts/skilltest/set-skilltest-legal.js überschreibt vorhandene Werte NIE.
 const INITIAL_ILLEGAL_NAMES = new Set([
   'Divinity',                  // nur als Start-Ability (s. START_ABILITY_BAN_EXEMPT)
   'Performance',

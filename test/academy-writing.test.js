@@ -19,3 +19,10 @@ test('Keine fest verdrahteten Ableitungen des Spielernamens (academy/tools/names
   const r = spawnSync('node', [path.join(ROOT, 'academy', 'tools', 'names.js')], { encoding: 'utf8' });
   assert.equal(r.status, 0, (r.stderr || '') + (r.stdout || ''));
 });
+
+// Pronomen der Karten-Heroes (academy/tools/pronouns.js; Spielgestalter 14.12.2026): Mizune ist männlich (he/him), Tarleinn weiblich
+// (she/her). Bei Rot: Text richtigstellen oder, wenn das Pronomen jemand anderen meint, den Satz in OK des Werkzeugs eintragen.
+test('Mizune he/him, Tarleinn she/her in allen Kampagnentexten (academy/tools/pronouns.js)', () => {
+  const r = spawnSync('node', [path.join(ROOT, 'academy', 'tools', 'pronouns.js')], { encoding: 'utf8' });
+  assert.equal(r.status, 0, (r.stderr || '') + (r.stdout || ''));
+});

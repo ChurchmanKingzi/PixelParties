@@ -1,0 +1,88 @@
+{
+ "facts": {
+  "nathan_x_bet_herrings": {
+   "who": "nathan",
+   "cat": "event",
+   "deep": false,
+   "text": "On Rally day he bet one Smug Coin on Rowan's team, the Herrings, at Tomi's eleven-to-one odds; he was Tomi's only customer on them."
+  },
+  "hedda_x_club_charter": {
+   "who": "hedda",
+   "cat": "event",
+   "deep": false,
+   "text": "When Trixie tried to found a club at breakfast before the Club Fair, Hedda took the pencil and offered to draft its charter."
+  },
+  "maisie_x_parkin_tin": {
+   "who": "maisie",
+   "cat": "event",
+   "deep": false,
+   "text": "Her dad sent her a tin of parkin from home; she rations it, and gives Tobias exactly two pieces and no more until Friday."
+  },
+  "tomi_x_the_lava_marble": {
+   "who": "tomi",
+   "cat": "event",
+   "deep": false,
+   "text": "One of the forty Rally marbles stayed in his breast pocket; Viktor worked it out at breakfast from the clicking, and Tomi put it on the table."
+  },
+  "freddie_x_swam_round": {
+   "who": "freddie",
+   "cat": "event",
+   "deep": false,
+   "text": "She swam all the way round Caldera Key before breakfast, a little over three hours, and came in by the back door of the Commons kitchen for plantain."
+  },
+  "fiona_x_black_cards": {
+   "who": "fiona",
+   "cat": "event",
+   "deep": false,
+   "text": "She brought a stack of black-edged cards to breakfast and passed seven of them down the table to people she had chosen (Hedda, Leona, Maisie, Tobias, Inya, Freya, Sammy); she says they are letters, not bills. Nathan asked for one and was refused; the rest she means to carry out on the row."
+  },
+  "viktor_x_marble_case": {
+   "who": "viktor",
+   "cat": "event",
+   "deep": false,
+   "text": "His breakfast case, The Case of the Thirty-Nine Marbles: forty were issued at the Square and only thirty-nine came back, and the missing one clicks."
+  },
+  "odalys_x_club_fair_one": {
+   "who": "odalys",
+   "cat": "event",
+   "deep": false,
+   "text": "Mama tells every new student to join one thing at the Club Fair: not nothing, not everything."
+  },
+  "baylee_x_daisy_sleep_talk": {
+   "who": "baylee",
+   "cat": "event",
+   "deep": false,
+   "text": "He talks to his cow Daisy in his sleep; in the night after Truth or Dare he told her, clearly, \"not that gate\"."
+  },
+  "eloise_x_breakfast_light": {
+   "who": "eloise",
+   "cat": "event",
+   "deep": false,
+   "text": "She drops in on the Commons kitchen at half past seven when the wall turns the yellow she wants, and gets fed, whatever day she thinks it is."
+  },
+  "teobalt_x_wood_list": {
+   "who": "teobalt",
+   "cat": "event",
+   "deep": false,
+   "text": "He taped a four-color list to Mama's door at six the morning before the Mixer: WOOD AT SIX, with a column for volunteers and one for people who think they are."
+  },
+  "rowan_x_wood_volunteer": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He put his name down for hauling wood to the Bonfire Mixer at six."
+  },
+  "odalys_x_chuck_napkins": {
+   "who": "odalys",
+   "cat": "event",
+   "deep": false,
+   "text": "Chuck Kaboom has taught Card Design on her paper napkins for twelve years and has never paid for one; she sends first-years with a stack."
+  },
+  "odalys_x_good_thing_friday": {
+   "who": "odalys",
+   "cat": "event",
+   "deep": false,
+   "text": "On Fridays everybody at her breakfast table says one good thing from the week, and the spoon listens."
+  }
+ }
+}

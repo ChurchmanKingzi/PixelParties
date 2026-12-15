@@ -8,7 +8,7 @@ const vm = require('vm');
 
 const ctx = { STORY: {} };
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'academy', 'src', 'moon.js'), 'utf8'), ctx);
+vm.runInContext(fs.readFileSync(require('../academy/tools/lib').find(path.join(__dirname, '..', 'academy', 'src'), 'moon.js'), 'utf8'), ctx);
 const M = ctx.STORY.moon;
 
 test('Vollmonde liegen um Tag 3, 33, 62, 92, 121, Neumonde dazwischen', () => {

@@ -40,4 +40,32 @@ function inFlightSpellMultiset(engine) {
   return m;
 }
 
-module.exports = { inFlightSpellMultiset };
+/**
+ * ★ 15.12.2026 (Rubin, Rückwirkung): hat dieser Spieler in DIESEM Zug schon einen Spell der Schule `school` gewirkt?
+ * Dieselbe Log-Auswertung wie Fire Bolts („first Destruction Magic Spell"): gespielte Spell-Karten (`spell_played`), Sofort-Güsse (`immediate_action`)
+ * und Effekte, die als Spell zählen (`effect_counted_as_spell`, Alice) — der Zauber, der GERADE aufgelöst wird (in-flight), zählt nicht als „früher".
+ */
+function schoolSpellSeenThisTurn(engine, playerIdx, school) {
+  const currentTurn = engine.gs.turn;
+  const playerName = engine.gs.players[playerIdx]?.username;
+  const cardDB = engine._getCardDB();
+  const inFlight = inFlightSpellMultiset(engine);
+  const entries = engine.actionLog || [];
+  for (let i = entries.length - 1; i >= 0; i--) {
+    const entry = entries[i];
+    if (entry.turn !== currentTurn) continue;
+    if (entry.type === 'effect_counted_as_spell') {
+      if (entry.player === playerName && entry.school === school) return true;
+      continue;
+    }
+    if (entry.type !== 'spell_played' && entry.type !== 'immediate_action') continue;
+    if (entry.player !== playerName) continue;
+    const cd = cardDB[entry.card];
+    if (!cd || (cd.spellSchool1 !== school && cd.spellSchool2 !== school)) continue;
+    if (inFlight[entry.card] > 0) { inFlight[entry.card]--; continue; }
+    return true;
+  }
+  return false;
+}
+
+module.exports = { inFlightSpellMultiset, schoolSpellSeenThisTurn };

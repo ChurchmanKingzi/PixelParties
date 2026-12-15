@@ -32,8 +32,8 @@ Kurz und trocken: Fiona als gekränkte Gastgeberin, die trotzdem niemanden ausl�
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~170 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tod_invite_found` — 42-truth-or-dare.js:271 · ~170 Wörter
+**Code-Szenen** (1, zusammen ~171 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `tod_invite_found` — 42-truth-or-dare.js:272 · ~171 Wörter
 
 **Auslöser:**
 - Ereignis `pp_tod_invite_late` → `tod_invite_found`, Tag 3 18:00–21:44
@@ -57,5 +57,5 @@ Kurz und trocken: Fiona als gekränkte Gastgeberin, die trotzdem niemanden ausl�
 **Figuren (Anzahl Redezeilen):** fiona (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `tod_invited` → `sleep` (täglich, „Schlafen und Aufwachen“), `tod_invite_hook` (Tag 3, „Einladung zu Truth or Dare (Auslöser)“), `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“), Logik in 42-truth-or-dare.js, Logik in 45-days.js, Logik in 93-talk-g4.js
+- `tod_invited` → `sleep` (täglich, „Schlafen und Aufwachen“), `tod_invite_hook` (Tag 3, „Einladung zu Truth or Dare (Auslöser)“), `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“), `wake_3` (Tag 3, „Aufwachen, Tag 3 (Mittwoch)“), Logik in 42-truth-or-dare.js, Logik in 45-days.js, +1
 <!-- GEN:END -->

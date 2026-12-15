@@ -46,6 +46,7 @@
 const { eligibleSummonZones } = require('./_summon-eligibility');
 const { areaTargetId } = require('./_targeting-shared');
 const { mainActionSlotFree } = require('./_of-kings-shared');
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 
 const CARD_NAME = 'Mountain Boars';
 const PASS_MS = 1700;   // Zeitpunkt, zu dem der letzte Eber die Area passiert hat → dann fliegt sie
@@ -113,6 +114,8 @@ function aktionFrei(engine, pi, heroIdx) {
 }
 
 module.exports = {
+  // ★ Spielgestalter 14.12.2026: die Wahl „Area löschen (Zusatzaktion) / Normal" bleibt auch als erste Aktion der Action Phase.
+  freiwilligeZusatzaktion: true,
   // 'support' = Brett, 'discard' = Ablage-Instanz für den Klick-Weg.
   activeIn: ['support', 'discard'],
   discardEffect: true,
@@ -141,6 +144,11 @@ module.exports = {
     }
 
     // Aktionsplatz frei und Area da — der Spieler wählt.
+    // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): auch als erste Aktion
+    // der Action Phase („Hauptaktion zuerst") — eine Area zu löschen spart die Hauptaktion (`freiwilligeZusatzaktion`). Bezahlt dort eine
+    // Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen, gibt es keine Wahl (`ZusatzaktionKosten.angebotGilt`).
+    if (!ZusatzaktionKosten.angebotGilt(engine, pi, ctx.cardHeroIdx, CARD_NAME)) return true;
+    const gegnerArea = areaZiele(engine).some(z => z.owner !== pi);
     const wahl = await engine.promptGeneric(pi, {
       type: 'optionPicker', title: CARD_NAME,
       message: `Choose how to summon ${CARD_NAME}:`,
@@ -150,6 +158,9 @@ module.exports = {
         { id: 'normal', label: '⚔️ Normal Action', description: 'Uses this Hero\'s Action, no Area is deleted.' },
       ],
       cancellable: true,
+      // CPU-Lernkanal: eine gegnerische Area zu löschen nützt, nur eigene sind ein Preis.
+      ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'karten', quelle: gegnerArea ? 'brett-gegner' : 'brett',
+        ja: 'special', nein: 'normal' }),
     });
     const id = wahl?.optionId;
     if (!wahl || wahl.cancelled) return false;       // Abbrechen-Knopf des Wahlfensters

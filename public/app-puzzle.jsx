@@ -97,6 +97,11 @@ const { GameBoard, CardFoil, FoilBrettContext } = window;
 // auseinander).
 const PZ_BG_KEY = 'pz-creator-backgrounds';
 
+// Karten, die in einer Support Zone zu ANHÄNGSELN werden (Androphobia: von Haus aus eine Reaction, siehe `PP_ALS_ANHAENGSEL_AUF_BRETT` in app-board.jsx): im Editor gelten sie
+// wie ein Attachment — ablegbar in Support Zones, kein Statistik-Dialog, Bild/Tooltip „Attachment".
+const pzAlsAnhaengsel = (name) => !!(name && window.PP_ALS_ANHAENGSEL_AUF_BRETT && window.PP_ALS_ANHAENGSEL_AUF_BRETT[name]);
+const pzSubtypeImBrett = (c) => pzAlsAnhaengsel(c && c.name) ? 'attachment' : ((c && c.subtype) || '').toLowerCase();
+
 // ★★ v1221: Attachments oeffnen keinen Statistik-Dialog — ausser diesen
 // hier, die einen eigenen Schalter mitbringen. „Alliance" steht nicht
 // dabei, weil es schon vorher in seine eigene Verbindungswahl abbiegt.
@@ -2258,7 +2263,7 @@ function PuzzleCreator() {
       // Editor prueft dieselbe Bedingung wie die Engine — Flag am
       // Helden ODER an einem seiner Support-Karten-Artefakte.
       if (c.cardType === 'Ability' && akzeptiertAbilities(p, hi)) return true;
-      return isCreatureLike || c.subtype === 'Equipment' || c.subtype === 'Attachment';
+      return isCreatureLike || c.subtype === 'Equipment' || c.subtype === 'Attachment' || pzAlsAnhaengsel(c.name);
     }
     if (zt === 'surprise') return !!p.heroes[hi] && c.subtype === 'Surprise';
     // ★ v1051: dieselbe Regel wie im Spiel — Platz UND keine Dublette.
@@ -3324,7 +3329,7 @@ function PuzzleCreator() {
       // Zone und haben nichts einzustellen. (Die Abschnitte im Dialog
       // pruefen bis heute `cardType === 'Spell'` und liessen die
       // Attack-Variante deshalb durchrutschen.)
-      if ((c?.subtype || '').toLowerCase() === 'attachment'
+      if (pzSubtypeImBrett(c) === 'attachment'
           && !PZ_ATTACHMENT_MIT_WERTEN.has(cards[0])) return;
       // Alliance: kein Statistik-Dialog, sondern die Verbindungswahl.
       // Eine bestehende Verbindung wird dabei ueberschrieben.
@@ -3798,15 +3803,16 @@ function PuzzleCreator() {
       return n;
     };
     // Direct: a matching spell-school stacked to >= the card's level.
-    if (c.spellSchool1 && countAbility(c.spellSchool1) >= level) return true;
-    if (c.spellSchool2 && countAbility(c.spellSchool2) >= level) return true;
+    // Zwei Schulen zählen zusammen (wie die Engine, `_spellLevelGap`): Salt Shark Lv3 mit Decay 2 + Summoning 1.
+    const schulSumme = (c.spellSchool1 ? countAbility(c.spellSchool1) : 0)
+      + (c.spellSchool2 && c.spellSchool2 !== c.spellSchool1 ? countAbility(c.spellSchool2) : 0);
+    if ((c.spellSchool1 || c.spellSchool2) && schulSumme >= level) return true;
     // Gap coverage: Divinity (free) + Wisdom (paid) stacks act as
     // wildcard level contributors toward either declared school —
     // matches the engine's combined coverage semantics.
     const cover = countAbility('Divinity') + countAbility('Wisdom');
     if (cover > 0) {
-      if (c.spellSchool1 && countAbility(c.spellSchool1) + cover >= level) return true;
-      if (c.spellSchool2 && countAbility(c.spellSchool2) + cover >= level) return true;
+      if ((c.spellSchool1 || c.spellSchool2) && schulSumme + cover >= level) return true;
     }
     return false;
   }, [getCard]);
@@ -3848,7 +3854,7 @@ function PuzzleCreator() {
       const n = karteInZone();
       const c = n ? getCard(n) : null;
       if (!c) return false;
-      const sub = (c.subtype || '').toLowerCase();
+      const sub = pzSubtypeImBrett(c);
       if (c.cardType === 'Ability') return false;
       if (c.cardType === 'Artifact' && sub === 'equipment') return false;
       if (c.cardType === 'Spell' && sub === 'attachment') return false;
@@ -4572,7 +4578,7 @@ function PuzzleCreator() {
                         effect: `You may once per turn deal ${bioStats} damage to any target on the board.`,
                       } : undefined;
                       return <>
-                        <BoardCard cardName={cards[0]} hp={showHp ? hpVal : undefined} maxHp={maxHpVal} hpPosition={showHp ? 'bottom' : undefined} tooltipCardOverride={tooltipOverride} />
+                        <BoardCard cardName={cards[0]} alsAnhaengsel={pzAlsAnhaengsel(cards[0])} hp={showHp ? hpVal : undefined} maxHp={maxHpVal} hpPosition={showHp ? 'bottom' : undefined} tooltipCardOverride={tooltipOverride} />
                         {isBiomancyToken && (
                           <div style={{ position: 'absolute', top: 2, left: 2, background: 'rgba(47,78,29,.9)', color: '#b3f9b8', fontSize: 9, fontWeight: 700, padding: '2px 5px', borderRadius: 3, border: '1px solid rgba(75,205,124,.6)', pointerEvents: 'none' }}>Lv{cs.biomancyLevel}</div>
                         )}
@@ -5466,7 +5472,7 @@ function PuzzleCreator() {
         // ── Kopfzeile: HP (bei Helden auch Max HP / ATK) und alle Counter dieser Karte ──
         // HP-Feld nicht bei Biomancy Tokens, Abilities in Support Zonen (Xal) und reinen Ausrüstungen / Anhängseln (Equipment, Attachments ohne Creature-Subtyp — die haben keine
         // HP; Pollution Spewer & Co. mit Creature-Subtyp behalten sie).
-        const _sub = (_editCard?.subtype || '').toLowerCase();
+        const _sub = pzSubtypeImBrett(_editCard);
         const _subIstCreature = _sub.split('/').map(x => x.trim()).includes('creature');
         const _istAnhaengsel = editTarget.zt === 'support' && _editCard?.cardType === 'Spell' && _sub === 'attachment';
         const _istAusruestung = editTarget.zt === 'support' && _editCard?.cardType === 'Artifact' && _sub === 'equipment';
@@ -5839,7 +5845,7 @@ function PuzzleCreator() {
               const cards = p.supportZones[editTarget.hi]?.[editTarget.slot] || [];
               const c = cards.length ? getCard(cards[0]) : null;
               if (!c) return false;
-              const sub = (c.subtype || '').toLowerCase();
+              const sub = pzSubtypeImBrett(c);
               const isEquip = c.cardType === 'Artifact' && sub === 'equipment';
               const isAttachment = c.cardType === 'Spell' && sub === 'attachment';
               // v770: Eine ABILITY in einer Support Zone (Xal) ist eine
@@ -5915,7 +5921,7 @@ function PuzzleCreator() {
               // v770: Abilities in Support Zones (Xal) tragen ebenfalls
               // keine Buffs.
               if (c && c.cardType === 'Ability') return true;
-              return c && c.cardType === 'Spell' && (c.subtype || '').toLowerCase() === 'attachment';
+              return c && c.cardType === 'Spell' && pzSubtypeImBrett(c) === 'attachment';
             })()) && (
             <div style={{ marginBottom: 14 }}>
               <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text2)', textTransform: 'uppercase', letterSpacing: 1 }}>Buffs</span>

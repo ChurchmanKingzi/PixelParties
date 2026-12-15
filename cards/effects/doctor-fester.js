@@ -44,8 +44,11 @@ const FIGHTING_REQ = 2;
 
 
 const { heldSeite } = require('./_hooks');   // Als Befund 29.9.: Brettseite geliehener Helden
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 module.exports = {
   activeIn: ['support'],
+  // ★ Spielgestalter 14.12.2026: das Bluten-Angebot bleibt auch als erste Aktion der Action Phase (`beforeSummon`).
+  freiwilligeZusatzaktion: true,
   creatureEffect: true,
   requiresTarget: true,
   // v714: der Fighting-2-Bypass ist ein NORMALER Beschwoerungsweg — der
@@ -80,10 +83,21 @@ module.exports = {
    * die erste Handlung des Blutenden → 50 Bleed-Schaden (Engine).
    */
   async beforeSummon(ctx) {
-    if (!ctx.isInherentAction) return true;
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     const hi = ctx.cardHeroIdx;
+    // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion
+    // der Action Phase nimmt die Beschwörung die Hauptaktion („Hauptaktion zuerst", `ctx.isInherentAction` falsch). Blutet niemand, fragt Fester
+    // trotzdem: „Bluten" = Zusatzaktion, die Hauptaktion bleibt frei (`freiwilligeZusatzaktion`); „Normal" = Hauptaktion, kein Bluten.
+    // Bezahlt eine Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen: keine Frage (`ZusatzaktionKosten.hauptaktionsFall`).
+    let alsZusatz = false;
+    if (!ctx.isInherentAction) {
+      if (ctx._isNormalSummon !== true || anyTargetBleeding(engine)) return true;
+      const h = engine.gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[hi];
+      if (!h?.name || h.hp <= 0 || h.statuses?.bleeding) return true;
+      if (!ZusatzaktionKosten.hauptaktionsFall(engine, pi, hi, CARD_NAME)) return true;
+      alsZusatz = true;
+    }
     const hero = engine.gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[hi];   // Styx 28.9.: Brettseite
     if (!hero?.name || hero.hp <= 0) return false;
     if (anyTargetBleeding(engine)) return false;
@@ -91,17 +105,26 @@ module.exports = {
       const ok = await engine.promptGeneric(pi, {
         type: 'confirm',
         title: CARD_NAME,
-        message: `${hero.name} Bleeds for the rest of the game to summon Doctor Fester as an additional Action. Continue?`,
+        message: alsZusatz
+          ? `Let ${hero.name} Bleed for the rest of the game to summon Doctor Fester as an additional Action? Otherwise it uses this Hero's Action.`
+          : `${hero.name} Bleeds for the rest of the game to summon Doctor Fester as an additional Action. Continue?`,
         showCard: CARD_NAME,
-        confirmLabel: '🩸 Bleed & summon',
-        cancelLabel: 'Cancel',
+        confirmLabel: alsZusatz ? '🩸 Bleed (additional Action)' : '🩸 Bleed & summon',
+        cancelLabel: alsZusatz ? '⚔️ Normal Action' : 'Cancel',
         cancellable: true,
+        ...(alsZusatz ? {
+          equalButtons: true,
+          gerrymanderEligible: false,
+          // CPU-Lernkanal: der Preis ist ein dauerhaftes Bluten des eigenen Helden.
+          ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'status', wirkung: 'zufuegen', status: 'bluten' }),
+        } : {}),
       });
-      if (!engine._confirmSaidYes(ok)) return false;
+      if (!engine._confirmSaidYes(ok)) return alsZusatz;   // Nein: im Hauptaktions-Fall normale Beschwörung, sonst Abbruch
       const bled = await bleedHero(engine, ctx.cardHeroOwner ?? pi, hi, CARD_NAME, pi, { animationType: 'bloody_cut', festesZiel: true });   // Selbstkosten (Als Ruling 9.10.); Brettseite des (ggf. geliehenen) Helden, wie `hero` oben
       if (!bled) return false;
     }
     engine.log('doctor_fester_bleed_summon', { player: engine.gs.players[pi]?.username, heroIdx: hi });
+    if (alsZusatz) engine.gs._summonModeUpgradedToInherent = pi;   // server.js gibt die Hauptaktion zurück
     engine.sync();
     return true;
   },

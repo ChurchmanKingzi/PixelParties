@@ -98,6 +98,7 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 **Gesetzt, aber von niemandem gelesen (Anknüpfungspunkte):** `livvie_owes_sleeves`, `livvie_saw_print` (sie hat sein Commons-Deck gesehen und den Druck erkannt), `livvie_tip_odalys` (sie gab ihm einen Tipp über Mama), `wager_isle_livvie_*`, `chal_livvie_no`, `deck_remark_livvie`, `fullname_livvie` (er kennt „Olivia“), `rel_livvie_inya`, `rel_livvie_rana`.
 - **Quest „Name a Set“ (Mikoto):** Lieblingskarte Potion of Greed, etwa vier SC bei Dex; ein Name muss sich am Tresen sagen lassen (`livvie_x_set_greed`).
 - **Quest „Under the Bunk“ (Inya):** Sie merkt das geschlossene Fenster und das Fünf-Uhr-Aufstehen („I've put it down as a no.“); platzt in eine Fütterung („Quick thing. Is that a rabbit.“ – „No.“ – „Okay. I'm putting it down as no.“) und hält dicht. Zeichnet die Fütterungs-Rota für Commodore (Montag sie, Samstag Rowan mit Initiale; „No charge. Write down that there was no charge.“, `livvie_x_rabbit_rota`).
+- **Quest „Two Columns“ (eigene, 71-q-livvie.js, Szenen `q_livvie_*`, Start Tag 24–52 an einem Fährtag; Modul `STORY.columns`):** Brief von zu Hause am Postfenster: Mom Carol hat die Nachtschichten verloren, Danny lag zwei Nächte mit der Brust im Krankenhaus, 800 Bucks Miete bis zu einem festen Datum drei Tage nach der Fähre („The column goes back to March. I've done the sum. I'll do it.“, `livvie_x_q_letter`). Zehn Tage bis zur Fähre; sie nimmt Geld sofort an und führt eine Spalte der Freundlichkeiten unten auf dem Blatt (`livvie_x_q_kind_column`, Pixel-Blatt `STORY.columns.open`). Rowans Socke (`livvie_x_q_sock`), Mamas Dose (`livvie_x_q_tin`), Crystal Well (`livvie_sold_well`, `livvie_well_top`: Rowan kaufte ihn und gab ihn zurück, er liegt oben im Deck), Brants Rolle auf den Terraces („No.“; „Prize money's not a gift. It's a result.“), evtl. Ohnmacht am Zeichentisch und zwei Tage bei Camille (`livvie_fainted`). Gideon bot 1:1 gegen „a small favor, later“; nahm sie an und brauchte die Rechnung seinen Tausch am Fährtag wirklich, schuldet sie ihm den Gefallen (`livvie_owes_gideon`; die Dose geht vorher über die Namen). Fährmorgen: das Geld ging unter allen Namen hinaus; ihr erster wahrer Brief nach Hause: „Mom. It's hard here. It's harder than I've been saying. I'm not on my own.“ (`livvie_9`, `livvie_x_q_true_line`). Rowan hat „Livvie's Receipt“ (Bleistiftkarte „waiting for its friend“). Was die Spalte fürs nächste Jahr kostete: `STORY.columns.taken/back/year` (für „Nine Thousand“).
 
 ## Beziehungen
 - **Inya:** das Radio stört sie weniger, als sie sagt; sie hat Inya das Donnerstags-Ranked verboten, bis sie einen ganzen Film gesehen hat (`mn_inya`) – sie bemuttert, als Regel verkleidet. Inya teilt Karotten und merkt nichts.
@@ -113,7 +114,7 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · GD · commons B3 · Deck „Crystal Gifts (Crystals)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (22)
+### Auftritte in erzählten Szenen (33)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 10 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_watch` (spine/optional, 4 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
@@ -121,15 +122,22 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 - Tag 1 · `meet_tomi` (character/optional, 4 Zeilen) — Auf der Lehne einer Lounge-Bank führt Tomi das Wettbuch des Schiffs – auch auf Rowan. Rowan kann auf den Tisch wetten, für drei Smug Coins Gideons Spielweise k…
 - Tag 1 · `meet_livvie` (character/optional, 129 Zeilen) — An der Galley-Luke zählt Livvie auf ihrem Klemmbrett jede verkaufte Zimtschnecke, ohne selbst eine zu kaufen, und bemerkt Rowans Griff an die linke Tasche. Row…
 - Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
+- Tag 3 11:15 · `lunch_3_tables` (frame/branch, 4 Zeilen) — Je nach Platz erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan und Baylee gibt es ein Gericht-Turnier und das Versprechen, alles vom Feuer zu erzählen. A…
+- Tag 5 11:15 · `lunch_5_tables` (frame/branch, 4 Zeilen) — Bei Nathan und Baylee geht es um die Hausaufgabe (eine Karte fragen, warum man sie liebt) und um Baylees Unbehagen am Wasser. Bei der Partnerin des Mixers (ode…
 - Tag 9–63 20:00 · `q_inya_roomies` (side/skippable, 6 Zeilen) — Nach dem Abendessen in Mamas Küche fragt Livvie Rowan, ob Inya etwas gesagt habe: Sie hält das Fenster bei dieser Hitze geschlossen und steht um fünf auf. Ist …
-- Kurzauftritte (1–2 Zeilen): `supper_call`, `table_settle`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `rl_auction`, `or_tour_commons_talks`, `bf_round`, `nm_lanterns`, `nm_last_cart`, `q_mikoto_asks`, `q_inya_dusk`, `q_inya_hutch`, `inya_bday_cake`, `q_mikoto_release`
+- Tag 24–52 14:00 · `q_livvie_start` (side/skippable, 15 Zeilen) — Am Postfenster des Campus Store steht Livvie mit einem offenen Brief und geht nicht weiter. Ihre Mutter hat die Nachtschichten im Pflegeheim verloren, Danny la…
+- Tag 27–61 07:00 · `q_livvie_well` (side/skippable, 8 Zeilen) — Ab Questtag 4 grüßt Livvie Rowan mit einer Karte in der Hülle: Sie verkauft den Crystal Well an Tomi für sechzig, er sagt selbst, er sei hundertzehn wert. Rowa…
+- Tag 29–57 10:30 · `q_livvie_faint` (side/skippable, 3 Zeilen) — Hat bis Questtag 5 niemand für Livvies Essen gesorgt (Mama, Rafa oder zweimal Rowans „I made too much“), fällt sie am ersten passenden Morgen von Questtag 6 bi…
+- Tag 33–54 15:00 · `q_livvie_brant` (side/skippable, 5 Zeilen) — An Livvies Unranked-Tischen auf den Terraces wirft Brant Kessler eine Rolle Coins auf ihr Scoresheet: „Eight hundred. You call my games my way till end of term…
+- Tag 34–62 07:00 · `q_livvie_end` (side/skippable, 22 Zeilen) — Der Postschalter am Hafen öffnet an Fährmorgen um sieben. Livvie steht schon mit ihrer Liste da. Das Geld geht in Stücken hinaus: Postanweisungen unter jedem N…
+- Kurzauftritte (1–2 Zeilen): `supper_call`, `table_settle`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `rl_auction`, `or_tour_commons_talks`, `bf_3`, `lunch_4_tables`, `bf_5`, `bf_round`, `nm_lanterns`, `nm_last_cart`, `q_mikoto_asks`, `q_inya_dusk`, `q_inya_hutch`, `inya_bday_cake`, `q_livvie_tin`, `q_mikoto_release`
 
 ### Kennenlernen (`met_livvie`)
 
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Olivia "Livvie" Thana **nie wieder vor**.
 - Möglich auch in: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Freetime livvie, System 96-livvie-work.js, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
-### Was Rowan über Olivia "Livvie" Thana erfahren kann (68 Fakten)
+### Was Rowan über Olivia "Livvie" Thana erfahren kann (77 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -149,6 +157,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `livvie_x_pays_in_info` [habit] She writes every kindness down in a column of its own, not as a debt, and pays it back in information when she can: "which is a currency." — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"I'm getting one, and I can't manage a whole on…]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"Let me buy you one. It's three coins."“ › wenn…]
 - `livvie_x_pencil_to_the_end` [habit] She uses a pencil down to the last inch; throwing one away at four inches strikes her as waste. — **offen**
 - `livvie_x_predicted_board` [skill] She predicted the first ladder board in pencil, to the place. — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.minutes < 465]
+- `livvie_x_q_kind_column` [habit] Along the bottom of her sheet she keeps a strip of names: everybody who gave her something honestly, and what it was. It is a column of kindnesses, not of debts. — *möglich*: `q_livvie_start` (Tag 24–52, „Two Columns I – Der Brief am Postfenster“)
 - `livvie_x_rabbit_rota` [habit] She drew up the feeding rota for the rabbit behind Mama's kitchen: one name a day, on squared paper, pinned to the post of the run. — *möglich*: `q_inya_hutch` (Tag 13–75, „Under the Bunk V – Commodore“)
 - `livvie_x_sells_sleeves` [skill] She sells card sleeves at cost and a bit, and will sleeve a deck for two coins. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"Then I'll leave you to your column."“]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
 - `livvie_x_sleeving` [skill] She sleeves decks for people, as a business: 'not a present, advertising'. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [über isle_livvie › wenn nicht isle_livvie_done › Option „Challenge Livvie to a …]
@@ -157,26 +166,34 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `livvie_x_tracks_results` [habit] She keeps a pencil column of every result in both domes, and works out ranks before they are posted. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
 - `livvie_x_trader` [skill] She trades cards, runs lists and plays for five coins a side. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht isle_livvie_done › wenn nicht met_livvie]
 - `livvie_1` [trait] She is on every sign-up sheet on the job board, sometimes twice. — **sicher**: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“); *möglich*: Freetime livvie [wenn nicht !s.flags["met_" + id] › wenn at(id, s) === k]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)]]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.minutes < 465]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465]
-- `livvie_2` [trait] She is here on a one-year scholarship and has to find next year's tuition herself. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht isle_livvie_done › Option „"What'll you do with the twenty?"“]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [Option „"Why pencil?"“]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What's it all for?"“]
+- `livvie_2` [trait] She is here on a one-year scholarship and has to find next year's tuition herself. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht isle_livvie_done › Option „"What'll you do with the twenty?"“]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [Option „"Why pencil?"“]; `q_livvie_start` (Tag 24–52, „Two Columns I – Der Brief am Postfenster“); Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What's it all for?"“]
 - `livvie_3` [trait] She knows the trade value of every card in the Commons binder to the coin. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Do you ever stop?"“]
 - `livvie_4` [trait] She designs cards on the backs of old receipts and they are startlingly good. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]; Freetime livvie [wenn nicht !s.flags["met_" + id] › wenn nicht at(id, s) === k › wenn at(id, s) …]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540]; System 96-livvie-work.js [wenn nicht V(s)[k] === s.day]
 - `livvie_5` [trait] She mends her own clothes and will mend yours if you leave them near her. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s) › Option „"Good night…]
-- `livvie_6` [trait] She has a little brother, Danny, who is nine and sends her drawings of her cards. — *möglich*: `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“); Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You've got a brother?"“]
+- `livvie_6` [trait] She has a little brother, Danny, who is nine and sends her drawings of her cards. — *möglich*: `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“); `q_livvie_start` (Tag 24–52, „Two Columns I – Der Brief am Postfenster“); Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You've got a brother?"“]
 - `livvie_7` [trait] She says she has already eaten far more often than she has. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `day2_morning` (Tag 2, „Aufwachen und Pflichtfrühstück bei Mama“); *möglich*: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „At the end by the mint-green hair.“]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht isle_livvie_done › Option „"And the second plate? Did you eat it?"“]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.minutes < 465 › Option „"Did y…]
 - `livvie_8` [trait] Her deck works by handing her own cards to the opponent, and she says giving things away is the only strategy she ever trusted. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [über ferry_livvie › Option „"Ten a side. Go on."“ › wenn (s.coins||0)>=10 && !f…]
-- `livvie_9` [trait] She has never been further from home than this and has not told her mom how hard it is. — **offen**
+- `livvie_9` [trait] She has never been further from home than this and has not told her mom how hard it is. — *möglich*: `q_livvie_end` (Tag 34–62, „Two Columns VI – Der Fährmorgen“)
 - `livvie_10` [trait] She is frightened of doctors' bills more than of being ill. — **offen**
 - `livvie_11` [trait] She asks nearly everyone she meets whether they have any work for her. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht isle_livvie_done › Option „"And the second plate? Did you eat it?"“]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the foot of th…]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.minutes < 465 › Option „"Did y…]; +1
 - `livvie_12` [trait] She offers to referee or mediate other people's arguments, neutral and with a pen, for a coin each. — *möglich*: `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)]]; Freetime tomi [wenn nicht !!s.flags[k] › wenn f.every(g => g(s))]; System 96-livvie-work.js [wenn !lw_terr_seen]
 - `livvie_13` [trait] From her first Wednesday she referees the unranked tables on the Duel Terraces in the afternoons, paid by the hour out of Lucas Brennan's floor tin; she may not judge ranked games, because she has no Level-1 ticket. — *möglich*: System 96-livvie-work.js [wenn !lw_terr_seen]; System 96-livvie-work.js [Option „"Who's paying you for this?"“ › wenn !lw_q_pay]; System 96-livvie-work.js [Option „"Could you judge my ranked games?"“ › wenn !lw_q_ranked]; System 96-livvie-work.js [wenn nicht !lw_terr_seen › wenn V(s).lw_terr_day === s.day › wenn !lw_q_pay || …]
 - `livvie_14` [trait] She picks up the shifts on the job board that nobody else has taken that week: the ferry, the nets, the card shop, the pawnshop, the spa, the design lab, the Mulligan. — *möglich*: System 96-livvie-work.js [wenn nicht V(s)[k] === s.day]
 - `livvie_x_beach_drinks` [event] On Beach Day she sold cold drinks from Mama's cool box at a coin a can, for one can in ten. — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 840]
+- `livvie_x_garland_strips` [event] She cut the crepe-paper garland for the Friday bonfire herself, in eighty-one strips, and wrote down who helped and how many strips each cut. — *möglich*: `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“) [über lt5_love › wenn !ROUTE(s) && !ASK(s)]
 - `livvie_x_market_shift` [event] At the Night Market she worked a skewer stall for six an hour and all the burnt ones. — *möglich*: `nm_lanterns` (Tag 6, „Laternen auf dem alten Zollhof“); Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn s.day === 6 && s.minutes >= 1080 && s.…]
 - `livvie_x_placement` [event] She went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)]]
 - `livvie_x_placement_r1` [event] She lost to Gideon in her first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
 - `livvie_x_placement_r2` [event] She won her second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) !== "hedda"]
+- `livvie_x_q_fainted` [event] In the week of her mom's rent she fainted at the drawing table in the Design Lab and spent two days in the infirmary with Camille. — *möglich*: `q_livvie_faint` (Tag 29–57, „Two Columns V – Zwei Tage bei Camille“)
+- `livvie_x_q_letter` [event] A letter from home in her first term: her mom lost the night shifts at the care home, Danny spent two nights in hospital with his chest, and the landlord wants eight hundred Bucks inside a fortnight or the house goes. Her plan was to take it out of next year's column. — *möglich*: `q_livvie_start` (Tag 24–52, „Two Columns I – Der Brief am Postfenster“)
+- `livvie_x_q_sock` [event] Rowan gave her the mainland notes from his sock, about thirty Bucks, for her mom's rent. She smoothed them flat one by one, counted them twice and said only "Thank you." — **offen**
+- `livvie_x_q_tin` [event] Mama passed a biscuit tin round the dinner table for her mom's rent, without a speech. Livvie took it in front of everybody and wrote every name down. — *möglich*: `q_livvie_tin` (Tag 25–61, „Two Columns III – Mamas Dose“)
+- `livvie_x_q_true_line` [event] On the morning the money went home she wrote her mom the first true letter: "It's hard here. It's harder than I've been saying. I'm not on my own." — *möglich*: `q_livvie_end` (Tag 34–62, „Two Columns VI – Der Fährmorgen“)
+- `livvie_x_q_well` [event] In the week of her mom's rent she put her best card, the Crystal Well, up for sale. — *möglich*: `q_livvie_well` (Tag 27–61, „Two Columns IV – Der Crystal Well“)
 - `livvie_x_sells_rare` [event] She took her one rare to town in a hard case to sell it at the Sleeve and Binder, toward next year. — *möglich*: Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 6 && s.minutes >= 1080…]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Going to town?"“]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 6 && s.minutes >= 1080…]
 - `livvie_x_shell_story` [event] At the Bonfire Mixer she told the shell story of her little brother pricing his drawings at a coin each and selling out on their street. — *möglich*: `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“); Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn !AT_FIRE(s)]
+- `livvie_x_sit_upon` [event] She cut fourteen numbered oilcloth sit-upons for the Bonfire Pit, thirteen for the circle and a spare, and lends them free for repeat business. — *möglich*: `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“)
 - `livvie_x_week1_same` [event] On the first weekly sheet she stayed in the same place, which she says doesn't cost anything. — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465]
 - `livvie_x_hungry_design` [opinion] She believes the best cheap cards are designed by people who have had to count. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
 - `livvie_x_set_greed` [opinion] Favorite card: Potion of Greed, about four SC a copy at Dex's. On set names: easy to say at a counter, and 'people buy all'. — *möglich*: `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“)
@@ -229,6 +246,9 @@ Dark turn: the curfew (when the collapses multiply; no fixed day) kills her even
 - `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
 - `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
 - `rowan_x_ff_door` After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her t… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
+- `rowan_x_q_livvie_letter` He was at the Campus Store post window when Livvie read the letter about her mom's rent, and she told him str… — `q_livvie_start` (Tag 24–52, „Two Columns I – Der Brief am Postfenster“)
+- `rowan_x_q_livvie_columns` He was at the harbor counter the morning Livvie sent eight hundred Bucks home, and she gave him the receipt w… — `q_livvie_end` (Tag 34–62, „Two Columns VI – Der Fährmorgen“)
+- `rowan_x_q_livvie_columns_late` He missed the boat the morning Livvie sent eight hundred Bucks home, and asked her after; she gave him the re… — `q_livvie_end` (Tag 34–62, „Two Columns VI – Der Fährmorgen“)
 - `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minut…]
 - `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)]]
 
@@ -236,7 +256,7 @@ Dark turn: the curfew (when the collapses multiply; no fixed day) kills her even
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("livvie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (63):
+- Quellen (73):
   - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Told her straight“ [wenn nicht met_livvie › Option „"It's my deck. All of it. I keep making sure it…]
   - +3 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Shared my roll“ [wenn nicht met_livvie › Option „"I'm getting one, and I can't manage a whole on…]
   - +3 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Bought her a roll“ [wenn nicht met_livvie › Option „"Let me buy you one. It's three coins."“ › wenn…]
@@ -263,6 +283,16 @@ Dark turn: the curfew (when the collapses multiply; no fixed day) kills her even
   - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Paid without fuss“ [über isle_livvie › wenn nicht isle_livvie_done › Option „Challenge Livvie to a …]
   - +1 `nm_lanterns` (Tag 6, „Laternen auf dem alten Zollhof“) „Bought a skewer at my stall“ [Option „Buy a skewer from Livvie. (2 Smug Coins)“ › wenn (s.coins || 0) >= 2]
   - +1 `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) „Asked her the price of it“
+  - +2 `q_livvie_tin` (Tag 25–61, „Two Columns III – Mamas Dose“) „Mama's tin“
+  - +2 `q_livvie_well` (Tag 27–61, „Two Columns IV – Der Crystal Well“) „Gave the Crystal Well back“ [Option „"Sell it to me. A hundred and ten."“ › wenn (s.coins || 0) >= 110]
+  - +2 `q_livvie_faint` (Tag 29–57, „Two Columns V – Zwei Tage bei Camille“) „Came to the ward“ [wenn nicht !!(s.flags || {})[k]]
+  - +2 `q_livvie_brant` (Tag 33–54, „Two Columns II – Brants Rolle“) „Played him for it“ [Sieg]
+  - +1 `q_livvie_brant` (Tag 33–54, „Two Columns II – Brants Rolle“) „Played him for it anyway“ [Niederlage]
+  - +3 `q_livvie_end` (Tag 34–62, „Two Columns VI – Der Fährmorgen“) „Ten days“
+  - +3 `q_livvie_end` (Tag 34–62, „Two Columns VI – Der Fährmorgen“) „Ten days“
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 Freetime livvie „Asked to share the work“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Anything on there for two?"“]
   - +1 Freetime livvie „Offered, didn't push“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What's it all for?"“ › Option „"Ca…]
   - -1 Freetime livvie „Told her to rest“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You should rest. It's your first d…]
@@ -297,9 +327,7 @@ Dark turn: the curfew (when the collapses multiply; no fixed day) kills her even
   - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
   - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
   - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
-  - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
-  - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
-  - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
+  - … und 3 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -358,8 +386,19 @@ Dark turn: the curfew (when the collapses multiply; no fixed day) kills her even
 - `livvie_owes_sleeves` ← `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) → nirgends gelesen
 - `livvie_said_design` ← `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) → `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“)
 - `livvie_saw_print` ← `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) → nirgends gelesen
+- `livvie_sold_well` ← `q_livvie_well` (Tag 27–61, „Two Columns IV – Der Crystal Well“) → nirgends gelesen
 - `livvie_tip_odalys` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) → nirgends gelesen
 - `livvie_town_rare` ← Freetime livvie → Freetime inya, Freetime livvie
+- `livvie_well_top` ← `q_livvie_well` (Tag 27–61, „Two Columns IV – Der Crystal Well“) → Logik in 71-q-livvie.js
+- `q_livvie_brant_heard` ← `q_livvie_brant` (Tag 33–54, „Two Columns II – Brants Rolle“) → Logik in 71-q-livvie.js
+- `q_livvie_ended` ← `q_livvie_end` (Tag 34–62, „Two Columns VI – Der Fährmorgen“) → Logik in 71-q-livvie.js
+- `q_livvie_faint_told` ← `q_livvie_faint` (Tag 29–57, „Two Columns V – Zwei Tage bei Camille“) → Logik in 71-q-livvie.js
+- `q_livvie_gave` ← `q_livvie_tin` (Tag 25–61, „Two Columns III – Mamas Dose“), `q_livvie_well` (Tag 27–61, „Two Columns IV – Der Crystal Well“) → Logik in 71-q-livvie.js
+- `q_livvie_lost` ← `q_livvie_brant` (Tag 33–54, „Two Columns II – Brants Rolle“) → `q_livvie_brant` (Tag 33–54, „Two Columns II – Brants Rolle“)
+- `q_livvie_lost_said` ← `q_livvie_brant` (Tag 33–54, „Two Columns II – Brants Rolle“) → `q_livvie_brant` (Tag 33–54, „Two Columns II – Brants Rolle“)
+- `q_livvie_prize` ← `q_livvie_brant` (Tag 33–54, „Two Columns II – Brants Rolle“) → Logik in 71-q-livvie.js
+- `q_livvie_true` ← `q_livvie_end` (Tag 34–62, „Two Columns VI – Der Fährmorgen“) → Logik in 71-q-livvie.js
+- `q_livvie_won` ← `q_livvie_brant` (Tag 33–54, „Two Columns II – Brants Rolle“) → Logik in 71-q-livvie.js
 - `rel_inya_livvie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
 - `rel_livvie_inya` ← `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) → nirgends gelesen
 - `rel_livvie_rana` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen

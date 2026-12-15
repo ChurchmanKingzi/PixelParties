@@ -170,6 +170,8 @@ module.exports = {
       // ★ Welle 13 (Al, Q133): „Nein, absolut nicht. Nur Attacks, Spells, Creatures (inklusive 'place') sowie Effekte wie Adventurousness oder
       // Zi, die explizit eine Action kosten (also auch nicht JEDER aktive Hero-Effekt!)." — `onAnyActionResolved` ist Sammelpunkt auch für Tränke
       // ('potion') und Normal-Artefakte ('artifact'), die keine Aktion sind; Heldeneffekte melden den Haken nur, wenn sie eine Aktion kosten.
+      // ★ Spielgestalter 14.12.2026 (ersetzt „inklusive 'place'"): „'place' gilt nicht als Action" — ein Place (Deepsea-Tauschplatz, 500 Piranhas) erreicht diesen
+      // Haken nicht mehr (`engine.runHooks` hält Meldungen mit `platzieren` zentral zurück).
       if (!['attack', 'spell', 'creature', 'ability_activation', 'hero_effect'].includes(ctx.actionType)) return;
 
       // Disarm immediately so a chain of recursive onActionUsed events

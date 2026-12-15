@@ -1,5 +1,6 @@
 const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 const { erzwungen } = require('./_extra-summon-shared');   // W11b (Q70): Main Phase / keine freie Aktion
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 // ═══════════════════════════════════════════
 //  CARD EFFECT: "Candlestick Squire"
 //  Creature (Summoning Magic Lv 1, 30 HP, Banned)
@@ -104,6 +105,8 @@ module.exports = {
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['support'],
+  // ★ Spielgestalter 14.12.2026: die Special/Normal-Wahl bleibt auch als erste Aktion der Action Phase — „Special" spart die Hauptaktion.
+  freiwilligeZusatzaktion: true,
 
   // Inherent additional Action whenever a Burned target is on the
   // board — engine stamps `ctx.isInherentAction = true` on the summon
@@ -167,6 +170,10 @@ module.exports = {
     let alsSpecial = false;
     if (!ctx.isInherentAction) {
       if (ctx._isNormalSummon !== true || !ps || countBurnedTargets(engine) === 0) return true;   // standard summon path
+      // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): auch als erste Aktion
+      // der Action Phase („Hauptaktion zuerst") — „Special" heilt und die Hauptaktion bleibt frei (`freiwilligeZusatzaktion`). Bezahlt dort eine
+      // Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen, gibt es keine Wahl (`ZusatzaktionKosten.angebotGilt`).
+      if (!ZusatzaktionKosten.angebotGilt(engine, pi, ctx.cardHeroIdx, CARD_NAME)) return true;
       const wahl = await engine.promptGeneric(pi, {
         type: 'confirm',
         title: CARD_NAME,
@@ -177,6 +184,9 @@ module.exports = {
         cancellable: true,
         equalButtons: true,
         gerrymanderEligible: false,
+        // CPU-Lernkanal: einen eigenen Brand zu heilen nützt, nur gegnerische Brände sind ein Preis.
+        ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'status', wirkung: 'heilen',
+          eigen: buildBurnedTargets(engine).some(t => t.owner === pi) }),
       });
       if (!wahl) return true;          // Normal: die Engine hat die Aktion schon eingezogen, keine Heilung
       alsSpecial = true;

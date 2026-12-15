@@ -507,6 +507,13 @@
       const was = new Map(people.map(p => [p.id, p]));
       people = placeList(list);
       for (const p of people) { const o = was.get(p.id); p.dir = o && o.map === p.map && o.x === p.x && o.y === p.y ? o.dir || 0 : 0; }
+      // Gehende Leute (Spielgestalter 14.12.2026: „NPCs sollen sich über die Karten bewegen“): list[i].walk = { to: [[tx, ty], …] (Zellen auf der Karte des Platzes),
+      // mode: 'loop' | 'ping' | 'once', speed: Pixel je Sekunde (Standard 30; Joggen 62), pause: [min, max] Sekunden an jedem Punkt }. Läuft nur auf der Karte, auf der der
+      // Spieler steht, und nur, solange nichts eingefroren ist (Gespräch, Szene). Bleibt die Beschreibung gleich, behält die Figur bei einem neuen setPeople ihren Stand.
+      { const src = new Map((list || []).map(q => [q.id, q]));
+        for (const p of people) { const q = src.get(p.id); if (!q || !q.walk) continue; const sg = JSON.stringify(q.walk), o = was.get(p.id);
+          if (o && o.walk && o.walkSig === sg && o.map === p.map) Object.assign(p, { x: o.x, y: o.y, walk: o.walk, walkSig: sg, wi: o.wi, wd: o.wd, leg: o.leg, pause: o.pause, dir: o.dir, face: o.face, step: o.step, moving: false });
+          else Object.assign(p, { walk: q.walk, walkSig: sg, wi: 0, wd: 1, leg: null, pause: 0.5 + Math.random() * 2, moving: false }); } }
       // never stand on the player
       for (const p of people) if (A && p.map === A.id && Math.abs(p.x - P.x) < 9 && Math.abs(p.y - P.y) < 7) { for (const [dx, dy] of [[0, 16], [16, 0], [-16, 0], [0, -16], [16, 16], [-16, 16]]) if (!hitIn(A, P.x + dx, P.y + dy)) { P.x += dx; P.y += dy; break; } }
     }
@@ -793,6 +800,32 @@
       if (mx || my) o.dir = dirOf(mx, my);
       if (o.x === tx && o.y === ty) { o.path.shift(); if (!o.path.length) { o.moving = false; if (o.endFace) setFace(o, o.endFace); } }
     }
+    // Die gehenden Leute der Karte weiterschieben (siehe setPeople): Weg über cutPath, an jedem Punkt eine Pause, vor dem Spieler anhalten.
+    function strollTick(dt, frozen) {
+      for (const p of people) {
+        if (!p.walk || p.map !== A.id) continue;
+        p.moving = false;
+        if (frozen) { footstep(p, 0); continue; }
+        if (p.pause > 0) { p.pause -= dt; footstep(p, 0); continue; }
+        const pts = p.walk.to || []; if (!pts.length) continue;
+        if (!p.leg || !p.leg.length) {
+          if (p.walk.mode === 'once' && p.wi >= pts.length) continue;
+          const tgt = pts[Math.max(0, Math.min(pts.length - 1, p.wi))];
+          p.leg = cutPath(A, cellOf(p), tgt);
+          const m = p.walk.mode || 'loop';
+          if (m === 'ping') { if (p.wi + p.wd >= pts.length || p.wi + p.wd < 0) p.wd = -p.wd; p.wi += p.wd; } else p.wi = m === 'once' ? p.wi + 1 : (p.wi + 1) % pts.length;
+          if (!p.leg.length) { const pa = p.walk.pause || [1, 3]; p.pause = pa[0] + Math.random() * (pa[1] - pa[0]); continue; }
+        }
+        const [tx, ty] = p.leg[0], sp = (p.walk.speed || 30) * dt, dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy) || 1;
+        const k = Math.min(1, sp / d), nx = p.x + dx * k, ny = p.y + dy * k;
+        if (Math.abs(P.x - nx) < 11 && Math.abs(P.y - ny) < 8 && p.map === A.id) { footstep(p, 0); continue; }   // der Spieler steht im Weg: warten
+        p.x = nx; p.y = ny; p.moving = true; p.step = (p.step || 0) + dt * (4 + (p.walk.speed || 30) / 72 * 3.5);
+        if (Math.abs(dx) > 0.01) p.face = dx < 0 ? -1 : 1;
+        p.dir = dirOf(dx, dy, p.dir);
+        if (Math.hypot(P.x - p.x, P.y - p.y) < 170) footstep(p, p.walk.speed > 45 ? 0.12 : 0.08); else p.stepHeard = -1;
+        if (k >= 1) { p.x = tx; p.y = ty; p.leg.shift(); if (!p.leg.length) { const pa = p.walk.pause || [1, 3]; p.pause = pa[0] + Math.random() * (pa[1] - pa[0]); p.moving = false; } }
+      }
+    }
     // Schritte hörbar (Ton-Regel): ein leiser Schritt, sobald ein Fuß aufsetzt — im Laufzyklus 1-0-2-0 jedes zweite Bild
     // (linker und rechter Fuß vor). Drinnen härter (Holz, Fliesen), draußen weicher, der rechte Fuß etwas tiefer, dazu ein
     // Hauch Zufall, damit es nicht maschinell klingt. Figuren in Zwischensequenzen leiser und nur, solange sie im Bild sind.
@@ -1013,6 +1046,7 @@
     };
     function update(dt) {
       if (cut) { cutUpdate(dt); return; }
+      strollTick(dt, paused || !elSay.hidden || !!pending || !!camPan || !!(opt.canAct && !opt.canAct()));
       if (pending) {
         fade += dt * 4;
         if (pending.to && !sheetsReady(pending.to) && fade >= 1) fade = 1;   // die Blätter der nächsten Karte laden noch: das Bild bleibt so lange zu
@@ -1236,7 +1270,7 @@
         f.x = t[0]; f.y = t[1]; f.face = t[0] < P.x - 1 ? 1 : t[0] > P.x + 1 ? -1 : P.face; figs.push({ y: f.y - 0.01, x: f.x, p: f, walk: true, sheet: f.sprite }); });
       if (noFigs) figs.length = 0;
       figs.sort((a, b) => a.y - b.y);
-      const drawFig = f => f.cut ? drawFigure(f.sheet, walkFrame(f.sheet, f.p.moving, f.p.step), f.p.x, f.p.y, f.p.face, f.p.dir) : f.me ? drawFigure(hero, walkFrame(hero, P.moving, P.step), P.x, P.y, P.face, P.dir) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face, f.p.dir);
+      const drawFig = f => f.cut ? drawFigure(f.sheet, walkFrame(f.sheet, f.p.moving, f.p.step), f.p.x, f.p.y, f.p.face, f.p.dir) : f.me ? drawFigure(hero, walkFrame(hero, P.moving, P.step), P.x, P.y, P.face, P.dir) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : f.p.walk ? walkFrame(f.p.sprite, f.p.moving, f.p.step) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face, f.p.dir);
       const list = [];
       for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (!OMf(o[0])[6] && o[1] > xa && o[1] < xb) list.push(o);
       let floor = 0;

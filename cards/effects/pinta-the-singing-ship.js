@@ -42,7 +42,7 @@
 //     Zusatzaktion (`alsZusatzaktion`): sie meldet sich als Aktion (Bleed,
 //     Madame Guillotine …), und Aktionssperren des Helden/Spielers machen
 //     sie unmoeglich. Beschwoerungsarten, die danach fragen, tun es nicht
-//     mehr (Blue-Ice Dragon: `ctx._alsZusatzaktion`, bekommt Haste).
+//     mehr (Blue-Ice Dragon: `ctx._alsZusatzaktion`, keine Rückfrage, normale Summoning Sickness — Spielgestalter 14.12.2026).
 //
 //     ★ W62a (Al: „Pintas Effekt erkennt Zonen mit bereits liegenden gleichnamigen Creatures nicht"): mit „Alice, the Transfer
 //     Student" (Alice-Teilung des Kontrolleurs: auch bei gefallener/negierter Alice, `_alice-shared.sharingActive`) ist auch eine

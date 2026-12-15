@@ -161,7 +161,7 @@ Knapp, förmlich, deutsch geprägte Satzstellung, ohne Smalltalk; trockene Komik
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
-- `eberhart_shuffle_owed` → Freetime eberhart
+- `eberhart_shuffle_owed` → Freetime eberhart, Logik in 71-q-eberhart.js
 - weiß `eberhart_x_chairs_low` („He thinks the chairs in the domes are too low, and told the floor jud…“) → Freetime eberhart
 - `isle_eberhart_done` → Freetime eberhart
 <!-- GEN:END -->

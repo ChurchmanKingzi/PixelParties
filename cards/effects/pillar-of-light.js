@@ -24,7 +24,7 @@
 //       die Karte dann gar nicht spielbar (`spellPlayCondition`).
 //       Als „verfuegbar\" zaehlt: die Aktion der Action Phase, solange
 //       sie offen ist, und ein EINLOESBARER Zweitaktions-Zuschlag
-//       (Zhigao, Torchure, Duigno).
+//       (Zhigao, Torchure, Duigno; `engine.zweiterAktionsplatzOffen`).
 //
 //    2. AUFLOESUNG: Findet der Gegner die Karte, BLEIBT es eine
 //       Zusatzaktion — die kommende Aktion ist unangetastet. Findet er
@@ -63,14 +63,15 @@ const MAIN1 = 2;
 const AKTIONSPHASE = 3;
 const MAIN2 = 4;
 
-/** Steht ein EINLOESBARER Zweitaktions-Zuschlag offen? */
+/**
+ * Steht ein EINLOESBARER Zweitaktions-Platz offen? ★ Spielgestalter 14.12.2026 („second Action"): EIN Prädikat der Engine
+ * (`zweiterAktionsplatzOffen`) — Aktionsfolge der Action Phase (bisher genau die bezahlte Hauptaktion), dazu ein einlösbarer
+ * Zuschlag (Zhigao, Duigno, Torchure/Clausss, Karian …), nicht unter Duignos Sperre/Mission. Wird Pillar als diese zweite Aktion
+ * gespielt, ist der Platz danach in jedem Fall weg: gefunden → die zweite Aktion war frei und ist damit verschwendet; nicht
+ * gefunden → `burnUpcomingAction` bucht sie nachträglich als bezahlt.
+ */
 function zweiteAktionOffen(engine, pi) {
-  return engine.cardInstances.some(c => {
-    if (c.owner !== pi || !c.counters?.additionalActionAvail) return false;
-    const cfg = engine._additionalActionTypes?.[c.counters.additionalActionType];
-    if (!cfg?.isSecondActionGrant) return false;
-    return engine._isSecondActionGrantAvailable(pi, cfg);
-  });
+  return engine.zweiterAktionsplatzOffen(pi);
 }
 
 /**

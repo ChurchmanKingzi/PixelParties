@@ -34,8 +34,8 @@ Kurz und gemeinschaftlich: Nathans Begeisterung, Baylees stilles Mitgehen.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~252 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `or_bell` — 50-orientation.js:529 · ~252 Wörter
+**Code-Szenen** (1, zusammen ~248 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `or_bell` — 50-orientation.js:529 · ~248 Wörter
 
 **Auslöser:**
 - Ereignis `or_bell` → `or_bell`, Tag 2 08:50–09:00

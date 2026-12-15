@@ -84,6 +84,7 @@ Magnus ist neunzehn, online Prospero_GG, zwei Jahre lang Nummer sechs direkt unt
   - `magnus_told_hand`: Rowan kennt den Zwei-Sekunden-Tell.
   - `magnus_saw_print`, `or_magnus_now`, `chal_magnus_no`, `deck_remark_magnus`, `rl_tm_magnus`, `wager_ferry_magnus_*`.
 - **Quest „Name a Set“ (Mikoto):** Lieblingskarte Sacred Hammer of the Volcano; sein Blatt zu Setnamen: höchstens drei Wörter, ein Ding schlägt ein Gefühl (`magnus_x_set_hammer`). Echo nach dem Release (`q_mikoto_echo_magnus`).
+- **Quest „The File“ (Gideon):** Gibt einem Fremden nur Zahlen: Rowans schlechteste Paarung, langsame Kontrolldecks, 44,1 %, 15 von 34 („It's on the board“). Hat auch die Gästespalte des Terrassenbuchs ausgewertet: am meisten Montclair, am wenigsten Pryce (null, nach der Quest eins).
 
 ## Beziehungen
 - **Gideon:** Nachbarsuite, Freunde im Sinne von „someone else who thinks the Commons qualifier was a mistake“. Magnus hält Gideons Notizbuch für ein Modell ohne Zahlen.
@@ -205,7 +206,7 @@ THE DECK OF THE WEEK (author, 8.12.2026: he really does it): he rotates through 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("magnus", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (61):
+- Quellen (64):
   - +1 `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) „Knew his own row“ [wenn nicht met_magnus › Option „Look at what is on the tablet.“]
   - +3 `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) „Remembered the game“ [wenn nicht met_magnus › Option „"The Nightfall Open, game three. You were on th…]
   - -1 `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) „Was only a decklist“ [wenn nicht met_magnus › Option „"I don't. I'm sorry. I play with the names swit…]
@@ -241,6 +242,9 @@ THE DECK OF THE WEEK (author, 8.12.2026: he really does it): he rotates through 
   - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - -1 System 50l-ladder.js „Turned down their ranked challenge“ [Option „"Not today."“]
   - +1 Freetime magnus „Told me to ask nicely“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Ask her f…]
   - -1 Freetime magnus „Said it was only a ladder“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"So, forty…]

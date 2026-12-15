@@ -44,7 +44,8 @@ for f in sorted(os.listdir(os.path.join(SHOP, 'sleeves'))):
     made += 1
 for f in os.listdir(OUT):
     if f[:-4] not in {c['id'] for c in cat}: os.remove(os.path.join(OUT, f))
-with open(os.path.join(SRC, 'sleeves-data.js'), 'w', encoding='utf-8') as fh:
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import srcpath
+with open(srcpath.find('sleeves-data.js'), 'w', encoding='utf-8') as fh:
     fh.write('// ERZEUGT von tools/sleeves.py – nicht von Hand ändern. Sleeves, die man in der Academy sammeln kann (Vorschau: assets/sleeves/<id>.png).\n')
     fh.write('window.PPSleeves = ' + json.dumps(cat, ensure_ascii=False) + ';\n')
 print('Sleeves: %d im Katalog, %d Vorschauen neu gebacken' % (len(cat), made))

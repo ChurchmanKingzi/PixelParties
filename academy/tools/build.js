@@ -1,5 +1,5 @@
 // Baut out/index.html aus src/: Kopf, Szenen-Dateien (spätere Definition einer Szene ersetzt die frühere, die alte fällt weg), Fuß.
-const fs = require('fs'), path = require('path'), { files, blocks } = require('./lib');
+const fs = require('fs'), path = require('path'), { files, support, blocks } = require('./lib');
 const root = path.join(__dirname, '..'), src = path.join(root, 'src'), out = path.join(root, 'out');
 fs.mkdirSync(out, { recursive: true });
 // Entwürfe zur Durchsicht (noch nicht eingehängt) bleiben aus dem Artefakt (zurzeit keine); check.js und dump.js lesen sie trotzdem
@@ -15,6 +15,7 @@ const html = head + '\n' + body + '\n' + tail;
 fs.writeFileSync(path.join(out, 'index.html'), html, 'utf8');
 console.log('index.html', html.length, 'Bytes;', dropped, 'überschriebene Szenen entfernt');
 // Beidateien: engine.js u. a. aus src/, Assets (nur lokal zum Testen) per Symlink aus files/
+for (const f of support(src).filter(f => f.includes('/'))) fs.copyFileSync(path.join(src, f), path.join(out, path.basename(f)));   // Beidateien in Unterordnern (flach ausgeliefert)
 for (const f of fs.readdirSync(src).filter(f => /\.(js|json)$/.test(f) && !/^\d/.test(f))) fs.copyFileSync(path.join(src, f), path.join(out, f));
 require('./keep-cells').write(out);   // Figurenzellen des Kartengenerators für die Laufzeit (loot-spawn.js, bungalow-items.js)
 for (const d of ['assets', 'sounds', 'music']) { const t = path.join(out, d); try { fs.lstatSync(t); } catch { try { fs.symlinkSync(path.join(root, 'files', d), t); } catch {} } }

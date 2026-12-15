@@ -56,12 +56,15 @@
 //  `aktion` = { art, cardName, heroIdx?, inst? } mit `art`:
 //    'karte'          Spell/Attack/Creature aus der Hand (Action Phase und
 //                     Zusatzaktionen), zusätzlich `cardType`, `zusatz` (bool)
+//                     und bei Zusatz-Beschwörungen `zoneSlot` (Zielplatz; besetzt = Tausch)
 //    'artefakt'       Artefakt aus der Hand (Main Phase)
 //    'kreaturEffekt'  aktiver Effekt einer eigenen Kreatur (`inst`)
 //    'heldEffekt'     Helden-Effekt (`heroIdx`)
 //    'trank'          Trank aus der Hand (Main Phase)
 //    'faehigkeit'     frei aktivierbare Fähigkeit (`heroIdx`, Main Phase)
 //    'faehigkeitAnlegen'  Ability aus der Hand an Held `heroIdx` anlegen (Main Phase)
+//    'heldEffektZugschluss'  nur `vorrang`: Helden-Effekt, der im Zugschluss (nach Main Phase 2) noch einmal
+//                     versucht wird (`engine._cpuZugSchluss` = Runde; Vetos der Leitplanke heben sich dort auf)
 //
 //  Vetos und Vorränge wirken im echten Zug UND in den MCTS-Rollouts, damit
 //  die Simulation dieselbe Reihenfolge spielt wie der echte Zug. Prompt-
@@ -77,6 +80,8 @@ const LEITPLANKEN = [
   require('./_leitplanke-cute-phoenix'),
   require('./_leitplanke-elven-leader'),
   require('./_leitplanke-cosmic-observer'),
+  require('./_leitplanke-dark-deepsea-god'),
+  require('./_leitplanke-deepsea'),
 ];
 
 let _abschalter = null;

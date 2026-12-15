@@ -151,7 +151,7 @@ async function ausloesen(engine, e) {
 
 module.exports = {
   faelligAbarbeiten,
-  neverMultiTarget: true,   // „can never hit more than 1 target" (Text-Wächter `scripts/check-never-multi-target.js`)
+  neverMultiTarget: true,   // „can never hit more than 1 target" (Text-Wächter `scripts/checks/check-never-multi-target.js`)
   // Blinded (und jeder andere Status) ist beim verzögerten Schaden EGAL — die Creatures treffen, nicht der Held (Spielgestalter-Entscheidung). Gilt NUR während der Auslösung,
   // nicht für das Spielen der Karte von der Hand (dort sperren Frozen/Stunned/Blinded wie bei jeder Attack).
   canPlayDespiteStatuses: (gs) => !!gs?._expeditionAusloesung,

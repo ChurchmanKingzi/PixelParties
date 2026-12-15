@@ -1,6 +1,6 @@
 ---
 id: or_hall
-title: Orientation in der Kowalczyk Lecture Hall
+title: Orientation in der Monia Hall
 day: 2
 time: "09:00"
 block: Orientation
@@ -11,7 +11,7 @@ covers: [or_hall]
 status: ok
 ---
 
-# Orientation in der Kowalczyk Lecture Hall
+# Orientation in der Monia Hall
 
 ## Kurzfassung
 Rowan wählt einen Platz (bei den Commons, vorn an der Grube, am Gang bei Fiona oder hinten) und erlebt die Orientation in fünf Teilen:
@@ -118,8 +118,8 @@ Eine lange, gut getaktete Ensembleszene. Die Redner sind trocken-komisch, jede m
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~5919 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `or_hall` — 50-orientation.js:572 · ~5919 Wörter
+**Code-Szenen** (1, zusammen ~5917 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `or_hall` — 50-orientation.js:572 · ~5917 Wörter
 
 **Auslöser:**
 - Ereignis `or_hall` → `or_hall`, Tag 2 08:30–10:54

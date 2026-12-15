@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════
 //  PIXEL PARTIES — LEARNED DECK PROFILES (runtime side)
 //  Loads ML-trained per-deck profiles produced by
-//  scripts/train-deck-profile.js from data/cpu-profiles/*.json and
+//  scripts/training/train-deck-profile.js from data/cpu-profiles/*.json and
 //  answers the CPU brain's questions:
 //
 //    • cardValue(name, turn)      — learned in-hand value of a card
@@ -2691,7 +2691,7 @@ function playOrderPrior(engine, pi, tags) {
 // ═══════════════════════════════════════════════════════════════════
 //  LAUFZEIT DER SECHS ENTSCHEIDUNGSFORMEN
 //
-//  Gegenstueck zu scripts/decision-channels.js. Ohne diesen Teil wuerden
+//  Gegenstueck zu scripts/training/decision-channels.js. Ohne diesen Teil wuerden
 //  die neuen Regelsaetze gelernt und nie benutzt.
 //
 //  DIE TAG-ABLEITUNG MUSS HIER UND IM TRAINER IDENTISCH SEIN — dieselbe
@@ -2746,6 +2746,30 @@ function decisionStateTags(engine, pi) {
 }
 
 /**
+ * FORM 1 — gelernter PUNKTWERT einer Frage (Grundrate + Deltas der Zustands-
+ * und der eigenen Tags, mal Vertrauen), null ohne Regel. `optInDecision`
+ * macht daraus ja/nein/kein Urteil; Kanaele mit eigenem Startwert (Zusatz-
+ * aktion gegen Kosten, `_zusatzaktion-kosten-shared.js`) addieren ihn.
+ */
+function optInScore(engine, pi, key, extraTags) {
+  try {
+    if (!key) return null;
+    const prof = profileFor(engine, pi);
+    const regel = prof?.optInRules?.[key];
+    if (!regel) return null;
+    let score = regel.b || 0;
+    if (regel.d) {
+      for (const g of decisionStateTags(engine, pi)) score += (regel.d[g] || 0);
+      // Eigene Lage-Tags der Frage (`lernTags` am Prompt, z. B. `kost:*`, `za:*`) —
+      // dieselben, die der Recorder an die Zeile haengt und der Trainer
+      // zu den Zustands-Tags addiert.
+      if (Array.isArray(extraTags)) for (const g of extraTags) score += (regel.d[g] || 0);
+    }
+    return score * confidence(prof);
+  } catch { return null; }
+}
+
+/**
  * FORM 1 — 》you may《, PRO KARTE.
  * Liefert 'play' | 'skip' | null (null = kein Urteil, Altverhalten).
  *
@@ -2760,15 +2784,7 @@ function optInDecision(engine, pi, cardName, extraTags) {
     const ruleEps = parseFloat(process.env.PP_RULE_EXPLORE || '0.15');
     const epsRoll = process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < ruleEps;
     if (regel && !epsRoll) {
-      let score = regel.b || 0;
-      if (regel.d) {
-        for (const g of decisionStateTags(engine, pi)) score += (regel.d[g] || 0);
-        // Eigene Lage-Tags der Frage (`lernTags` am Prompt, z. B. `kost:*`) —
-        // dieselben, die der Recorder an die Zeile haengt und der Trainer
-        // zu den Zustands-Tags addiert.
-        if (Array.isArray(extraTags)) for (const g of extraTags) score += (regel.d[g] || 0);
-      }
-      score *= confidence(profileFor(engine, pi));
+      const score = optInScore(engine, pi, cardName, extraTags) || 0;
       if (score >= 3) return 'play';
       if (score <= -3) return 'skip';
       return null;
@@ -2930,7 +2946,7 @@ function areaStandingValue(engine, pi) {
 //  „Die CPU soll Hulijing benutzen — mit einem eigenen Lernkanal."
 //
 //  Eine Entscheidung je Held, Zug und Phase: „verwandeln — und in WELCHE Kreatur aus Hand oder Deck?" gegen „nicht".
-//  Vokabular (Tags) im gemeinsamen Modul `_hero-creature-learn-shared.js`; Trainer: FORM 9 in `scripts/decision-channels.js`.
+//  Vokabular (Tags) im gemeinsamen Modul `_hero-creature-learn-shared.js`; Trainer: FORM 9 in `scripts/training/decision-channels.js`.
 //
 //    heroCreatureDecision(engine, pi, heroIdx)
 //      → null                         kein Pool / kein Karten-Vertrag (der Held ist nicht aktivierbar)
@@ -3058,7 +3074,7 @@ function heroCreatureOutcome(engine, pi, heroIdx, dec) {
 //   gebraucht, ein Held hat seinen Zweck erfüllt (z. B. Willy), ein Held wurde vom Gegner quasi ausgeschaltet (z. B. Abilities entfernt) …"
 //
 //  Eine Entscheidung je Held, Zug und Phase: „opfern — und welche Creature aus Hand/Deck legen?" gegen „nicht". Vokabular im gemeinsamen
-//  Modul `_serket-learn-shared.js`; Trainer: FORM 10 in `scripts/decision-channels.js`; Profil: `serketRules` = { ident[Creature], base, tags[Tag] }.
+//  Modul `_serket-learn-shared.js`; Trainer: FORM 10 in `scripts/training/decision-channels.js`; Profil: `serketRules` = { ident[Creature], base, tags[Tag] }.
 //
 //    serketDecision(engine, pi, heroIdx)
 //      → null                          kein Pool / nie opferbar (letzter lebender Held, Karte nicht spielbar)
@@ -3456,7 +3472,7 @@ function noteAbilityCostChoice(engine, validTargets, config, pi, pickedId) {
 //  Schule das Deck, wie oft wurde sie genutzt, wie viele Karten), und ob
 //  die Zusatzaktion etwas wert ist.
 //
-//  Gebaut auf Form 1 („you may", `scripts/decision-channels.js`), also
+//  Gebaut auf Form 1 („you may", `scripts/training/decision-channels.js`), also
 //  OHNE neues Aufzeichnungsfeld und ohne neuen Trainer-Export: die Frage
 //  traegt einen eigenen Schluessel (`decisionKey`) und ihre Lage-Tags
 //  (`lernTags`); der Recorder schreibt sie als `optIn`-Zeile, der Trainer
@@ -3741,6 +3757,7 @@ module.exports = {
   synergyFamilyName, boardPartnerTags, synergyPrior, noteSynergyTurnStart, noteSynergyTurnEnd,
   decisionStateTags,
   optInDecision,
+  optInScore,
   abilityLossTags,
   abilityLossBaseline,
   abilityLossChoice,

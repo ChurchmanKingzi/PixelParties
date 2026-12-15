@@ -48,6 +48,10 @@ function heroActionLocked(engine, pi, heroIdx, physOwner = pi) {
   if (engine.heroActionCapReached?.(physOwner, heroIdx)) return true;   // W8: ruht bei Frost/Betäubung/Negation
   if (hero._actionLockedTurn === engine.gs.turn) return true;
   if (engine.areActionsBlocked?.(pi)) return true;
+  // ★ Spielgestalter 14.12.2026 (Duigno: „gründlich global abgesichert, damit keine additionals durchs Netz kommen!"): eine Beschwörung „as an additional
+  // Action" ist unter Duignos Sperre bzw. Mission of the Light Brigade ohne Ladung nicht möglich — dann wird sie gar nicht erst angeboten
+  // (`summonCreatureWithHooks` mit `alsZusatzaktion` sichert dahinter ab).
+  if (engine.zusatzaktionGesperrt?.(pi)) return true;
   return false;
 }
 
@@ -73,9 +77,11 @@ function canHeroSummon(engine, pi, heroIdx, cd, opts = {}) {
   const st = hero.statuses || {};
   // Welle 12 (Al, Rueckfrage 2): ein NEGIERTER Held kann „ganz normal Aktionen ausfuehren und also beschwoeren" — `negated` sperrt hier nicht mehr.
   // Sind seine ABILITIES negiert (harte Form), faellt die Summoning Magic weg: `heroMeetsLevelReq` laesst dann nur noch Stufe-0-Kreaturen zu.
-  if (st.frozen || st.stunned || st.webbed || st.bound) return false;
+  // ★ Spielgestalter 14.12.2026: ein „place" (`opts.platzieren`) ist keine Aktion und wird von keinem Hero ausgeführt — der Held ist nur die Adresse der Zone. Dann gelten
+  // weder seine Handlungsunfähigkeit noch Berserk („cannot … summon Creatures"); Spiegel des Handwegs (`engine.spielIstPlatzieren` in `validateActionPlay`).
+  if (!opts.platzieren && (st.frozen || st.stunned || st.webbed || st.bound)) return false;
   // W24a (N1-02): Berserk — "cannot … summon Creatures" gilt auch fuer Effekt-Beschwoerungen (`validateActionPlay` sperrt nur den Handweg).
-  if (st.berserked) return false;
+  if (st.berserked && !opts.platzieren) return false;
   if (!cd) return false;
   if (opts.alsAktion && heroActionLocked(engine, pi, heroIdx, physOwner)) return false;
   // Spielgestalter-Entscheidung 17.11.2026: die Helden-Voraussetzung der Beschwörung („can only be summoned by a Hero equipped with …", Spirits) gilt auf jedem Weg.
@@ -93,13 +99,15 @@ function canHeroSummon(engine, pi, heroIdx, cd, opts = {}) {
  * Standard ist `alsAktion: true` — jeder Aufrufer (Albrecht, Ellie,
  * Nimble/Resilient/Criminal Monkee, Golden Ladybug) beschwoert „as an
  * additional Action". Wer eine Beschwoerung OHNE Aktionskosten baut,
- * uebergibt `{ alsAktion: false }`.
+ * uebergibt `{ alsAktion: false }`; ein Effekt, der ausdruecklich „place"
+ * sagt, `{ platzieren: true }` (Spielgestalter 14.12.2026: „place" ist keine
+ * Aktion — keine Aktionssperre, kein Duigno/Mission).
  */
 function eligibleSummonZones(engine, pi, cardName, opts = {}) {
   const ps = engine?.gs?.players?.[pi];
   const cd = engine?._getCardDB()?.[cardName];
   if (!ps || !cd) return [];
-  const pruef = { alsAktion: opts.alsAktion !== false };
+  const pruef = { alsAktion: opts.alsAktion !== false && !opts.platzieren, platzieren: !!opts.platzieren };
   const out = [];
   // Kontrolle statt Seite (Styx 28.9.): mit `opts.nachKontrolle` zaehlen
   // alle Helden, die `pi` kontrolliert — die Eintraege tragen dann

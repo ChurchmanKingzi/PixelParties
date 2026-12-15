@@ -82,6 +82,8 @@ Kennenlernen ist **nicht sicher** (`met_rafa` prüfen). Affection bis Tag 26 hö
 **Widersprüche, bis zur Klärung umgehen:** (Der frühere Widerspruch „Bibel Tag 4, Code Tag 1“ ist geklärt: Bindung `odalys` ab Tag 1, Mama gibt ihm am ersten Abend die Spüle; der Schäler an Tag 4 ist der nächste Schritt.) Der Fakt `rafa_x_peeler` sagt „second week“, die Zeile „last Thursday“ (Tag 4). Dass Mama den Namen in den Griff ritzt, aber zwei Wochen nicht ausspricht, passt nur, wenn man es als Spur liest: schreiben ja, sagen nein. So weiterschreiben.
 - Mamas Regel ohne Wochenfrist: erst waschen, „all the way down to the pans“; der Schäler kommt am ersten Donnerstag (Tag 4).
 
+- **Quest „Two Columns“ (Livvie):** „I see her plate. I see the plate she doesn't have.“ Kocht in Livvies Woche zu viel, „where she's standing“ (`q_livvie_rafa`); damit fällt sie nicht um.
+
 ## Beziehungen
 - **Cas:** Zimmer 103; beschreibt, was Rafa kocht, Rafa richtet für den Kommentar an. Rafa bringt ihm Brötchen an den Leuchtturm („the sea doesn't feed you“). Er merkt Cas' Hängenbleiben nicht oder lässt es gelten; beides hilft.
 - **Mama Odalys (ab 1):** seit dem ersten Abend ihre Spüle (`supper_dishes`), ab Tag 4 der Schäler; Lehrmeisterin; „Mama does plates“. Rafa hält ihre Wucht für normal. Nie über ihn neckend auf Mama zeigen.
@@ -95,11 +97,13 @@ Kennenlernen ist **nicht sicher** (`met_rafa` prüfen). Affection bis Tag 26 hö
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CM · rare R103 · Deck „Secret Recipe (Spices)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (10)
+### Auftritte in erzählten Szenen (12)
 
 - Tag 1 08:00 · `meet_rafa` (character/optional, 80 Zeilen) — Neben dem Gepäckkäfig steht Rafa Okonjo vor der Kombüsentür und schenkt aus dem größten Kessel des Schiffs Ingwer-Zitronen-Honig mit Pfeffer aus – aber nur an …
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 3 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 18:00 · `supper_call` (spine/mandatory, 6 Zeilen) — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, …
+- Tag 3 11:15 · `lunch_3_tables` (frame/branch, 3 Zeilen) — Je nach Platz erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan und Baylee gibt es ein Gericht-Turnier und das Versprechen, alles vom Feuer zu erzählen. A…
+- Tag 5 11:15 · `lunch_5_tables` (frame/branch, 4 Zeilen) — Bei Nathan und Baylee geht es um die Hausaufgabe (eine Karte fragen, warum man sie liebt) und um Baylees Unbehagen am Wasser. Bei der Partnerin des Mixers (ode…
 - Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `bf_figures`, `bf_dance`, `bf_shell`
 
 ### Kennenlernen (`met_rafa`)
@@ -107,7 +111,7 @@ Kennenlernen ist **nicht sicher** (`met_rafa` prüfen). Affection bis Tag 26 hö
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_rafa` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
 - Möglich auch in: `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“), `bf_figures` (Tag 5, „Kurze Worte am Feuer“), Freetime rafa
 
-### Was Rowan über Rafael "Rafa" Okonjo erfahren kann (57 Fakten)
+### Was Rowan über Rafael "Rafa" Okonjo erfahren kann (59 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -117,12 +121,14 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `rafa_x_commons_rice` [skill] He made the rice for the first Commons supper: toast it in the fat first, then leave it alone. Even Hedda said it was good. — *möglich*: Freetime rafa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
 - `rafa_x_dorm` [history] He lives in Rare Hall. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
 - `rafa_x_event_staff` [history] He is on the Auxiliary event-staff track and means to cater tournaments. — *möglich*: `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) [wenn nicht !!((chat_rafa_1 || ASHORE(s)) && chat_rafa_2 && chat_rafa_3) && !cha…]; Freetime rafa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `rafa_x_feeds_marit` [habit] He sits across from Marit before a performance and does not leave until she has eaten. — *möglich*: `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“) [über lt5_love › wenn ROUTE(s) === id]
 - `rafa_x_forgets_to_eat` [habit] He forgets to eat while he feeds everybody else, and nobody asks him whether he has eaten. — *möglich*: Freetime rafa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime rafa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime rafa [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
 - `rafa_x_kitchen_offer` [relation] After the first Commons supper he washed up without being asked; Mama Odalys asked him three questions about knives, scraps and the stove and gave him her sink, any night he wants it. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
 - `rafa_x_mama_apprentice` [relation] He washes up for Mama Odalys in the Commons kitchen; she teaches nothing until she has watched you wash, and she has said Thursday. — *möglich*: Freetime rafa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime rafa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `rafa_x_red_sauce` [skill] He makes a fierce red sauce that 'takes the paint off a boat'. — *möglich*: `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) [über isle_rafa › wenn nicht isle_rafa_done › wenn CHAL_PRE(s) && !!s.flags["met…]; System 95-recipes.js [Option „"Then can I have one of yours?"“]
 - `rafa_x_roommate_cas` [relation] He shares room 103 in Rare Hall with Cas, who commentates his ladling. — *möglich*: `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) [wenn nicht !!((chat_rafa_1 || ASHORE(s)) && chat_rafa_2 && chat_rafa_3) && !cha…]; Freetime rafa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `rafa_x_salt_shell` [family] He keeps salt in a shell by the stove, the way his grandmother did. — **offen**
+- `rafa_x_second_plate` [habit] He puts a second plate in front of anyone he has seen counting coins on the way to the till, and wants it eaten, not declined. — *möglich*: `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“) [Option „Take both.“]; `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“) [Option „"I'm fine. Honestly."“]
 - `rafa_x_shares_food` [habit] He carries food about and offers it to everyone who walks past. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]
 - `rafa_1` [trait] He cooks for anyone who looks sad, and has an unsettling knack for knowing who that is. — *möglich*: `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) [wenn nicht !!((chat_rafa_1 || ASHORE(s)) && chat_rafa_2 && chat_rafa_3) && !cha…]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to the stern…]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Did you eat anything?"“]; Freetime rafa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
 - `rafa_2` [trait] He lives in Rare Hall but works shifts in the Commons kitchen by choice. — *möglich*: `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) [wenn nicht isle_rafa_done › Option „"You live in Rare Hall. What are you doing …]; `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) [wenn nicht isle_rafa_done › Option „"Does she know you're not one of hers?"“]; Freetime rafa [wenn nicht !s.flags["met_" + id] › wenn nicht at(id, s) === k › wenn at(id, s) …]; Freetime rafa [wenn nicht !s.flags["met_" + id] › wenn nicht at(id, s) === k › wenn nicht at(i…]; Freetime rafa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
@@ -198,7 +204,7 @@ Why the Auxiliary. The bargain was one year at the Academy; nobody said which ma
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("rafa", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (64):
+- Quellen (68):
   - +1 `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) „Brought the plates scraped“ [Option „Scrape the next stack and carry it over.“]
   - +2 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Said what was wrong“ [wenn nicht met_rafa › Option „"A cocoa. Some time before midnight."“]
   - +1 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Asked, then took the mug“ [wenn nicht met_rafa › Option „"Is this official? You don't look like crew."“]
@@ -222,6 +228,10 @@ Why the Auxiliary. The bargain was one year at the Academy; nobody said which ma
   - +1 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Chopped for his game“ [über isle_rafa › wenn nicht isle_rafa_done › wenn CHAL_PRE(s) && !!s.flags["met…]
   - +1 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Played clean“ [über isle_rafa › wenn nicht isle_rafa_done › wenn CHAL_PRE(s) && !!s.flags["met…]
   - +1 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Ate afterwards“ [über isle_rafa › wenn nicht isle_rafa_done › wenn CHAL_PRE(s) && !!s.flags["met…]
+  - +1 `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“) „Let him feed him“ [Option „Take both.“]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - -2 Freetime rafa „Said it's just cooking“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +2 Freetime rafa „Helped with the peppers“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime rafa „Asked why he cooks here“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
@@ -301,6 +311,7 @@ Why the Auxiliary. The bargain was one year at the Academy; nobody said which ma
 
 - `chal_rafa_no` ← `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) → nirgends gelesen
 - `fd_rev_rafa` ← System 96-market.js → nirgends gelesen
+- `lt3_rafa_plate` ← `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“) → nirgends gelesen
 - `rafa_chopped_together` ← `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) → `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“), Freetime rafa
 - `rafa_fed_rowan` ← `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), Freetime rafa
 - `rafa_knows_table` ← `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) → `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“)

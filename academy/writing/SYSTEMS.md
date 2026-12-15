@@ -46,6 +46,12 @@ FUNDSTÜCKE UND TRINKETS (Wunsch des Autors: „Überall sollten Kleinigkeiten v
 
 Szenen (53): `find_ferry_bench` `find_ferry_cap` `find_ferry_lifeboat` `find_ferry_sofa` `find_ferry_chart` `find_dock_feather` `find_dock_anchor` `find_dock_boathouse` `find_dock_bench` `find_gate_bikes` `find_commons_shell` `find_commons_star` `find_commons_log` `find_commons_line` `find_commons_volley` `find_commons_chest` `find_commons_dryer` `find_tide_glass` `find_tide_cove` `find_tide_driftwood` `find_core_pencil` `find_core_pin` `find_core_fountain` `find_core_clock` `find_core_booster` … +28
 
+## `48s-fishbook.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Fischbuch per Geschichte (QUESTS.md › Freddie, „[NEU] Fischbuch“; wie Mauds Löffler im Vogelbuch). Das Fischbuch ist der Reiter „Fish“ in den Pockets (ui/trinkets-ui.js): alle Einträge mit kind "fish" aus PPSPR.items
+
+Keine eigenen Szenen (Daten/Helfer).
+
 ## `49-card-gifts.js`
 
 KARTEN SCHENKEN UND HERAUSFORDERN NACH DEN PLACEMENTS (Wunsch des Autors: „Und jeder, den man anspricht, sollte immer herausgefordert werden können (wobei natürlich nicht jeder immer annimmt), und man sollte Leuten Karten schenken können, um Affection zu erhöhen.“) — Mechanik und Reaktionen der Erstsemester hier; Reaktionen der übrigen Figuren in 49b-card-gifts-staff.js.
@@ -86,13 +92,13 @@ Keine eigenen Szenen (Daten/Helfer).
 
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ LADDER-MODUL (geschlossen). Story-Autoren müssen diese Datei NICHT lesen. Schnittstelle für Story-Dateien: STORY.ladder.rank(s, id) Zeile einer Figur (oder "rowan") STORY.ladder.my(s) Rowans Zeile
 
-Szenen (200): `ladref_open_zeynep` `ladref_talk_zeynep` `ladref_open_lucas` `ladref_talk_lucas` `ladref_open_tavita` `ladref_talk_tavita` `ladref_open_sebastian` `ladref_talk_sebastian` `ladref_open_imara` `ladref_talk_imara` `ladref_open_thandi` `ladref_talk_thandi` `ladref_open_dom` `ladref_talk_dom` `ladref_open_tariq` `ladref_talk_tariq` `ladref_open_baraka` `ladref_talk_baraka` `ladref_open_pilar` `ladref_talk_pilar` `ladref_open_hana` `ladref_talk_hana` `lad_kiri` `ladr_play_saoirse` `ladr_saoirse` … +175
+Szenen (271): `ladref_open_zeynep` `ladref_talk_zeynep` `ladref_open_lucas` `ladref_talk_lucas` `ladref_open_tavita` `ladref_talk_tavita` `ladref_open_sebastian` `ladref_talk_sebastian` `ladref_open_imara` `ladref_talk_imara` `ladref_open_thandi` `ladref_talk_thandi` `ladref_open_dom` `ladref_talk_dom` `ladref_open_tariq` `ladref_talk_tariq` `ladref_open_baraka` `ladref_talk_baraka` `ladref_open_pilar` `ladref_talk_pilar` `ladref_open_hana` `ladref_talk_hana` `lad_kiri` `ladr_play_saoirse` `ladr_saoirse` … +246
 
 ## `60-hookup-haunting.js`
 
 ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ DER HOOK-UP HAUNTING (geschlossenes Modul; erstes Rätsel, Slow Burn). Story-Autoren müssen diese Datei NICHT lesen. Bibel: plot.ENTITIES.hookup_haunting (start, rules, victims), TIMELINE t_pink_light (Tag 2, Night, commons_room), MYSTERIES
 
-Szenen (2): `haunt_light` `haunt_morning`
+Szenen (4): `haunt_light` `haunt_rare` `haunt_morning` `haunt_ask`
 
 ## `60v-visitor-host.js`
 
@@ -124,11 +130,71 @@ Keine eigenen Szenen (Daten/Helfer).
 
 Szenen (9): `ding_s_karaoke` `ding_s_tin` `ding_s_shield` `ding_s_mail` `ding_caught` `ding_lone` `ding_wait_sofa` `ding_wait_window` `ding_anni`
 
+## `71-q-eberhart-plan.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Eberharts Trainingsplan an der Wand der Gymnasium-Halle (Quest „The Regimen“, 71-q-eberhart.js; QUESTS.md › Eberhart, [NEU]). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Sein Plan hing schon immer dort (Karte „The Gymnasium“,
+
+Szenen (1): `regimen_wall`
+
+## `71-q-ed-map.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Eds Gefahrenkarte über seiner Koje und der Eisenring an den Gull Stacks (Quest „The Last Red Cross“, 71-q-ed.js; QUESTS.md › Ed, [NEU] und „Nur Text, braucht Sprite“). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“):
+
+Szenen (2): `dangermap_look` `dangermap_ring`
+
+## `71-q-freddie-book.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Freddies Skizzenbuch als Hinweisbuch (Quest „Every Creature in the Sea“, 71-q-freddie.js; QUESTS.md › Freddie, „⚙ Hinweisbuch: jede Spur eine Notiz mit Quelle; Widersprüche bleiben sichtbar“). Vorbild: Nathans Beweisheft (71-q-nathan-case.js).
+
+Keine eigenen Szenen (Daten/Helfer).
+
+## `71-q-freddie-pages.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Die drei leeren Seiten (Rätsel der Quest „Every Creature in the Sea“, 71-q-freddie.js; QUESTS.md › Freddie). Story-Dateien müssen diese Datei NICHT lesen; sie benutzen nur die Schnittstelle unten. Jede Seite ist eine andere Art Rätsel mit
+
+Keine eigenen Szenen (Daten/Helfer).
+
+## `71-q-georgie-stitch.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Tinkas Garnwand und die Stichbahn (Quest „Ember's Wing“, 71-q-georgie.js; QUESTS.md › Georgie). Story-Dateien müssen diese Datei NICHT lesen; sie benutzen nur die Schnittstelle unten. Beide Oberflächen sind eigene kleine
+
+Szenen (1): `stitch_wall`
+
+## `71-q-gideon-book.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Das Terrassenbuch der Spectral-Terrasse und zwei Kleinigkeiten an der Wand der Welt (Quest „The File“, 71-q-gideon.js; QUESTS.md › Gideon, [NEU]). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Das Buch lag schon immer dort.
+
+Szenen (1): `terracebook_read`
+
+## `71-q-gideon-file.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Die Akte (Quest „The File“, 71-q-gideon.js; QUESTS.md › Gideon, Schritt 3 bis 6). Ein Mann, dem Gideons Familie Geld schuldet, will bis Sonntag ein Papier über Rowan. Rowan und Gideon bauen eine Akte, die ganz wahr und ganz nutzlos ist.
+
+Keine eigenen Szenen (Daten/Helfer).
+
 ## `71-q-inya-hutch.js`
 
 ═════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Kiste, Stall, Kräuter, Wildkaninchen und Mamas Bettwäsche-Runde (Quest „Under the Bunk“, 71-q-inya.js; QUESTS.md › Inya, [NEU]). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Wildkaninchen grasen schon immer in der
 
 Szenen (4): `hutch_herb_0` `hutch_herb_1` `hutch_herb_2` `hutch_herb_3`
+
+## `71-q-livvie-sheet.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Livvies zwei Spalten (Quest „Two Columns“, 71-q-livvie.js; QUESTS.md › Livvie). Ein Brief von zu Hause: 800 Bucks bis zum Stichtag des Vermieters, sonst ist das Haus weg. Das Modul führt die Rechnung, rechnet am Fährtag ab und zeigt Livvies Blatt (Pixel-Oberfläc…
+
+Keine eigenen Szenen (Daten/Helfer).
+
+## `71-q-maisie-frames.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Junhos Takt-Prüfung (Quest „Ordinary Light“, 71-q-maisie.js; QUESTS.md › Maisie). Wren hat die acht Zwischenbilder eines Schritts des Debt-O-Tron Model Scrap Plow gezeichnet; zwei Blätter liegen im Stapel vertauscht, und an der Stelle
+
+Keine eigenen Szenen (Daten/Helfer).
+
+## `71-q-maisie-table.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Der Studiotisch und seine Teile (Quest „Ordinary Light“, 71-q-maisie.js; QUESTS.md › Maisie). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Was die Quest braucht, steht schon immer auf der Karte, als Laufzeit-Sprites in
+
+Szenen (5): `mtable_look` `mtable_proj4` `mtable_cine` `mtable_scanners` `mtable_crate`
 
 ## `71-q-mikoto-set.js`
 
@@ -142,6 +208,12 @@ Keine eigenen Szenen (Daten/Helfer).
 
 Keine eigenen Szenen (Daten/Helfer).
 
+## `71-q-noor-ruling.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Noors Akte zum Inselfinale und der nachgestellte Zug (Quest „The Ruling“, 71-q-noor.js; QUESTS.md › Noor). Story-Dateien müssen diese Datei NICHT lesen; sie benutzen nur die Schnittstelle unten.
+
+Keine eigenen Szenen (Daten/Helfer).
+
 ## `71-q-sunny-board.js`
 
 ═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Die Kreidetafel „Bay Crossing“ im Bootshaus (Quest „Forty Seconds“, 71-q-sunny.js; QUESTS.md › Sunny, [NEU]) Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Die Tafel hing schon immer an der Wand des Bootshauses (Karte
@@ -151,6 +223,24 @@ Szenen (2): `crossing_board` `crossing_saoirse`
 ## `90-people.js`
 
 Wer wo steht. Diese Datei läuft als letzte Szenen-Datei: Figuren werden nur gesetzt, wenn es ihre Szene gibt. Fähre: die sechzehn First-Years, die bisher erst auf der Insel auftauchten (alle 38 sind an Bord). Insel, Tag 1 (Mittag bis zum Abendessen): alle First-Years an ihrem Platz; Szene isle_<id>, für die Bungalows 2, 4 und 6 die Gruppen-Szenen row_b2/4/6.
+
+Keine eigenen Szenen (Daten/Helfer).
+
+## `91s-schedule.js`
+
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ TAGESPLÄNE DER FIGUREN (GESCHLOSSENES MODUL, Spielgestalter 14.12.2026: „frische Dialoge jeden Nachmittag, laufende NPCs und feste, über Tage verschiedene Pläne/Aufenthaltsorte je Charakter“). Story-Dateien müssen diese Datei NICHT lesen; sie tragen Pläne und Tages-Szenen
+
+Keine eigenen Szenen (Daten/Helfer).
+
+## `91u-plans-d2.js`
+
+TAGESPLÄNE TAG 2 (Dienstag), ABEND NACH DER RALLYE (Spielgestalter 14.12.2026: frische Dialoge je Abschnitt, laufende Figuren, feste Pläne). Schnittstelle: STORY.sched (91s-schedule.js). Die einmaligen Gespräche dieses Abschnitts heißen sd_<figur>_2_ev und stehen in 93-talk-sd2*.js (sie dürfen sich auf die Rallye beziehen: STORY.rally.rank(s), Mannschaften STORY.rally.TEAMS, Fischnamen STORY.rall…
+
+Keine eigenen Szenen (Daten/Helfer).
+
+## `91u-plans-d3.js`
+
+TAGESPLÄNE TAG 3 (Mittwoch, erster Schultag), FREIE STUNDE 07:45–08:50 (Spielgestalter 14.12.2026). Schnittstelle: STORY.sched (91s-schedule.js). Die einmaligen Gespräche heißen sd_<figur>_3_fh und stehen in 93-talk-sd3*.js. Die Stunde beginnt nach dem Frühstück (Flag wd3_bf) und endet vor dem Abholen um 08:55 (46c-weekday.js). Ohne Plan bleiben: Fiona, Baylee und Branden (Einladung zu Truth or D…
 
 Keine eigenen Szenen (Daten/Helfer).
 

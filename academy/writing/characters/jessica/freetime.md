@@ -83,7 +83,7 @@ kind: freetime
 
 **Bibel-Tagesplan** (`cast.CAST.jessica.schedule`): weekday: Morning broadcast_studio, Midday classroom, Afternoon spectral_terrace, Evening cafe, Night spectral_suite · weekend: Morning spectral_suite, Midday boutique, Afternoon spa, Evening spectral_terrace, Night spectral_suite
 
-**Plätze im Spiel** (`STORY.talkAt`, 6): `spectral_terrace` (g4_8), `spectral_lobby` (g4_9), `quad` (g4_10), `bonfire_pit` (g4_11), `night_market` (g4_12), `main_street` (g4_13)
+**Plätze im Spiel** (`STORY.talkAt`, 8): `spectral_terrace` (g4_8), `spectral_lobby` (g4_9), `quad` (g4_10), `bonfire_pit` (g4_11), `night_market` (g4_12), `main_street` (g4_13), `commons_shore` (sd2_ev), `quad` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js jessica --day N`.
 
@@ -101,7 +101,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | beach | 7 | `Grund` | 20 | 3 | 0 | **0** | — |
 | week2 | ab 8 | `Grund` | 26 | 5 | 0 | **0** | 5 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 21 | 0 | 0 | **0** | 2 Fakten |
-| ambient | — | `Grund` | 5 | 0 | 0 | **0** | 1 Fakten |
+| ambient | — | `Grund` | 6 | 0 | 0 | **0** | 1 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
 | week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | **keine eigenen** | | | | |
 

@@ -433,6 +433,9 @@ const STATUS_EFFECTS = {
   // `shrunk` (24.10., „Shrink"): Schaden, den der Held mit Attacks macht, wird 1; Schaden, den er von Attacks erleidet, wird verdoppelt (Haken in shrink.js). Der Kartentext sagt ausdruecklich „This is treated
   // as a negative status effect" — negativ und heilbar: geheilt (Juice, Beer, Cure …) faellt Shrink in die Ablage seines Besitzers (`anhaengselStatusHooks`, `heilenWirftAb`).
   shrunk: { negative: true, cleansable: true, label: 'Shrunk', icon: '🤏', immuneKey: 'shrink_immune' },
+  // `androphobia` ("Androphobia"): der Held kann keine ANDEREN Helden mit Attacks, Spells, Effekten oder Abilities als Ziel waehlen (Picker-Filter `engine.markiereAndroGesperrte`, wie Blinded). Der Kartentext sagt
+  // ausdruecklich „This counts as a negative status effect" — negativ und heilbar: geheilt (Juice, Beer, Cure …) faellt die Karte in die Ablage ihres Besitzers (`anhaengselStatusHooks`, `heilenWirftAb`).
+  androphobia: { negative: true, cleansable: true, label: 'Androphobia', icon: '🚫', immuneKey: 'androphobia_immune' },
   // `pranked` (24.10., „Nasty Prank"): der Held darf einzelne Attacks/Spells NAMENTLICH nicht mehr ausführen. Ein Statuseintrag je Held; `names` = { [Kartenname]: { expiresAtTurn, expiresForPlayer,
   // permanent, by } } — jeder Name läuft für sich ab (bis zum Ende des nächsten Zuges des Gegners bzw. für den Rest des Spiels, wenn der Nutzer Magic Arts ≥ 1 hat). Sperren: `engine.heroPranked(hero, name)`
   // in `validateActionPlay`, den Hand-Grau-Schleifen und im Reaktions-/Surprise-Gate. Negativ und heilbar („This counts as a negative status effect"): geheilt fallen alle Namen weg.
@@ -774,6 +777,12 @@ function resolveSourceCreature(engine, source) {
   const cardDB = engine._getCardDB();
   const aliveSupport = (inst) => {
     if (!inst || inst.zone !== 'support') return null;
+    // Befund 14.12.2026 (Flaming Dragonegg / Booby Trap): eine Creature, deren Abgang schon feststeht, ist KEIN Angreifer mehr. Ihre
+    // Todes-Hooks laufen absichtlich, solange die Instanz noch getrackt ist und `zone === 'support'` liest (`actionMoveCard`) — bei
+    // Opfer/Zerstörung sogar mit vollen HP. Wählt ihr Todeseffekt ein Ziel, durfte der Gegner deshalb Booby Trap & Co. gegen eine
+    // Karte aktivieren, die regeltechnisch schon in der Ablage liegt. `kreaturImAbgang` (Engine) kennt Todesstempel und Opferzahlung.
+    if (inst._deathResolved) return null;
+    if (typeof engine.kreaturImAbgang === 'function' && engine.kreaturImAbgang(inst)) return null;
     const hp = inst.counters?.currentHp ?? cardDB[inst.name]?.hp ?? 0;
     return hp > 0 ? inst : null;
   };
@@ -827,9 +836,11 @@ function resolveSourceCreature(engine, source) {
     // er IDENTISCH mit einer lebenden Instanz der Engine ist; sonst
     // greift die Namensauflösung darunter, die ohnehin nur lebende
     // Support-Karten durchlässt.
-    const live = aliveSupport(byId)
-      || (engine.cardInstances.includes(hint) ? aliveSupport(hint) : null);
-    if (live) return live;
+    // Ist die Instanz noch getrackt, entscheidet SIE allein: hat genau diese Karte das Brett verlassen (Hand, Ablage, Abgang), gibt es
+    // keinen Angreifer mehr — die Namenssuche darunter würde sonst eine GLEICHNAMIGE andere Creature desselben Helden treffen.
+    if (byId) return aliveSupport(byId);
+    // Nicht mehr getrackt, aber der Schnappschuss trägt schon den Todesstempel: dieselbe Karte, sie ist fort.
+    if (hint._deathResolved) return null;
   }
 
   // 2. Locate by name + owner + (host hero) among live support cards.
@@ -874,6 +885,30 @@ function isCreatureSource(engine, source) {
   // Unknown name (rare token / no DB entry): a support-zone hint is
   // the only remaining creature signal.
   return source.zone === 'support' || source.cardInstance?.zone === 'support';
+}
+
+/**
+ * Befund 14.12.2026 (Flaming Dragonegg / Booby Trap): DER ANGREIFER einer Quelle, so wie ihn Vergeltungs-Surprises und -Reaktionen
+ * treffen („Deal 100 damage to the attacker", „Burn the attacker", „Inflict 1 Stack of Poison to the attacker" …). EINE Stelle statt
+ * eigener Zonen-Prüfungen je Karte (Firewall, Toxic Trap und Mountain Tear River lasen `cardInstance.zone === 'support'` selbst — eine
+ * Creature im Abgang galt als lebend, eine schon abgelegte fiel auf ihren Träger-Helden zurück):
+ *   • Kreaturen-Quelle (`isCreatureSource`) → `{ kreatur: inst }`, nur solange genau diese Creature lebend auf dem Brett steht
+ *     (`resolveSourceCreature`: nicht im Abgang, nicht abgelegt, nicht als Surprise noch ungelegt). Sonst `null` — NIE ersatzweise
+ *     ihr Träger-Held, der kein Angreifer ist.
+ *   • sonst der handelnde Held `{ held, owner, heroIdx }`, wenn er lebt.
+ * `null` heißt: kein Angreifer auf dem Brett. Surprises, deren Wirkung den Angreifer braucht, öffnen dann nicht; Surprises, die nur
+ * negieren oder anderes tun (Flooding, Crimson Web ohne Anhängen …), fragen diesen Helfer nicht.
+ */
+function resolveAttacker(engine, sourceInfo) {
+  if (!sourceInfo || !engine) return null;
+  if (isCreatureSource(engine, sourceInfo)) {
+    const inst = resolveSourceCreature(engine, sourceInfo);
+    return inst ? { kreatur: inst } : null;
+  }
+  const owner = sourceInfo.owner, heroIdx = sourceInfo.heroIdx;
+  if (owner == null || owner < 0 || heroIdx == null || heroIdx < 0) return null;
+  const held = engine.gs?.players?.[owner]?.heroes?.[heroIdx];
+  return held?.name && held.hp > 0 ? { held, owner, heroIdx } : null;
 }
 
 
@@ -1253,6 +1288,6 @@ module.exports = {
   KONTROLL_RECHTE,
   isOwnSideSummonableCreature,
   isSummonablePileCreature,
-  resolveSourceCreature, isCreatureSource, istUngelegteCreatureSurprise, isAttackSpellOrCreatureSource, zaehltAlsAttackOderSpell, quelleIstAttackOderSpell,
+  resolveSourceCreature, isCreatureSource, resolveAttacker, istUngelegteCreatureSurprise, isAttackSpellOrCreatureSource, zaehltAlsAttackOderSpell, quelleIstAttackOderSpell,
   POISON_BASE_DAMAGE, BURN_BASE_DAMAGE,
 };

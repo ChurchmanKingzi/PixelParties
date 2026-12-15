@@ -52,8 +52,11 @@ module.exports = {
    * — once Trample Sounds is used in a given turn, a second copy in
    * hand can't activate until the next turn rolls around.
    */
-  ascensionReactionCondition(gs, pi) {
+  ascensionReactionCondition(gs, pi, engine) {
     if (gs.hoptUsed?.[`${HOPT_KEY}:${pi}`] === gs.turn) return false;
+    // ★ Spielgestalter 14.12.2026 („Besser gar nicht spielbar."): die Karte IST nur die Zusatzaktion — unter Duignos Sperre bzw. Mission of the Light Brigade
+    // ohne Ladung (`zusatzaktionGesperrt`) wird sie gar nicht erst angeboten (vorher gespielt und verpufft).
+    if (engine?.zusatzaktionGesperrt?.(pi)) return false;
     return true;
   },
 

@@ -38,6 +38,7 @@
 
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // CPU-Lernkanal „Kosten zahlen → Zusatzaktion"
 
 const CARD_NAME = 'Big Gwen Guard';
 
@@ -89,15 +90,14 @@ function _specialSummonEligible(engine, pi) {
  * (`actionAlreadyUsed = isActionPhase && heroesActedThisTurn.length
  * > 0 && !hasBonusAction`).
  */
-function _actionSlotAvailable(gs, pi, heroIdx) {
+function _actionSlotAvailable(gs, pi, heroIdx, engine) {
   if (gs.currentPhase !== 3) return false;
   const ps = gs.players[pi];
   if (!ps) return false;
   const actedAny = (ps.heroesActedThisTurn || []).length > 0;
   if (!actedAny) return true;
-  const hasBonus = (ps.bonusActions?.heroIdx === heroIdx && (ps.bonusActions.heroOwner ?? pi) === pi /* Styx 28.9.: Seite */ && ps.bonusActions.remaining > 0)
-    || ((ps._bonusMainActions || 0) > 0);
-  return !!hasBonus;
+  // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
+  return !!engine?.bonusPlatzFuer?.(pi, heroIdx, pi);
 }
 
 /**
@@ -124,7 +124,7 @@ function _heroCanNormalSummonBgg(engine, pi, heroIdx) {
 function _isForcedSpecial(gs, engine, pi, heroIdx) {
   const isMain = gs.currentPhase === 2 || gs.currentPhase === 4;
   if (isMain) return true;
-  if (!_actionSlotAvailable(gs, pi, heroIdx)) return true;
+  if (!_actionSlotAvailable(gs, pi, heroIdx, engine)) return true;
   if (!_heroCanNormalSummonBgg(engine, pi, heroIdx)) return true;
   return false;
 }
@@ -155,6 +155,8 @@ async function _payDiscardCost(engine, pi) {
 }
 
 module.exports = {
+  // ★ Spielgestalter 14.12.2026: die Special/Normal-Wahl bleibt auch als erste Aktion der Action Phase — „Special" spart die Hauptaktion.
+  freiwilligeZusatzaktion: true,
   activeIn: ['support'],
   canSummon: () => true,
 
@@ -219,6 +221,10 @@ module.exports = {
     }
 
     // Action Phase + slot available + hero meets SM. Both paths viable.
+    // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): auch als erste Aktion
+    // der Action Phase („Hauptaktion zuerst") — „Special" zahlt und die Hauptaktion bleibt frei (`freiwilligeZusatzaktion`). Bezahlt eine
+    // Gewährung/Bonusaktion das Spiel oder sperrt Duigno Zusatzaktionen, gibt es keine Wahl (`zusatzaktionAngebotOffen`).
+    if (!engine.zusatzaktionAngebotOffen?.(pi, heroIdx, CARD_NAME)) return true;
     const choice = await engine.promptGeneric(pi, {
       type: 'confirm',
       title: CARD_NAME,
@@ -227,6 +233,8 @@ module.exports = {
       confirmLabel: '⚡ Special (discard 1 auto-revealed, free Action)',
       cancelLabel: '⚔️ Normal (use the Hero\'s Action)',
       cancellable: true,
+      // CPU-Lernkanal für die Wahl selbst (welche Karte, entscheidet danach der Kosten-Abwurf-Kanal `costFor`).
+      ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'abwurf', anzahl: 1 }),
     });
     if (!choice) {
       // Normal summon — engine already consumed the Action slot.

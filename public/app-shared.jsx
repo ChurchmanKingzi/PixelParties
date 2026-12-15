@@ -4396,6 +4396,21 @@ const ZONE_ANIM_SFX = {
     { name: 'elem_dark', opts: { rate: 0.72, volume: 1.3, category: null, dedupe: 350 } },
     { name: 'elem_dark', opts: { rate: 0.5,  volume: 0.7, delay: 260, category: null, dedupe: 350 } },
   ],
+  // „Embodiment of Aeterna": die flashigere Schwester von Necromancy — Blitz (`elem_holy` hoch), dunkler Grundton, Funkeln beim zweiten Ring und der Schädelaufstieg.
+  // `dedupe` fängt die zwei Broadcasts (Wirker-Zone + Zielplatz) auf einen Klang ab.
+  aeterna_summon: [
+    { name: 'elem_holy', opts: { rate: 1.25, volume: 1.0, category: null, dedupe: 350 } },
+    { name: 'elem_dark', opts: { rate: 0.6,  volume: 1.0, delay: 80,  category: null, dedupe: 350 } },
+    { name: 'pull_sparkle', opts: { rate: 1.1, volume: 0.7, delay: 260, category: null, dedupe: 350 } },
+    { name: 'summon', opts: { rate: 1.3, volume: 0.45, delay: 520, category: null, dedupe: 350 } },
+  ],
+  // „Champion, the Eye of the Storm": Sturmwind-Blase um das Ziel (Wind, tiefer Nachklang, Karten fliegen ins Deck, Schale löst sich auf).
+  eye_storm_bubble: [
+    { name: 'elem_wind', opts: { rate: 1.0, volume: 1.0, category: null, dedupe: 350 } },
+    { name: 'elem_wind', opts: { rate: 0.7, volume: 0.6, delay: 380, category: null, dedupe: 350 } },
+    { name: 'shuffle', opts: { rate: 1.1, volume: 0.6, delay: 420, category: null, dedupe: 350 } },
+    { name: 'status_remove', opts: { rate: 1.3, volume: 0.5, delay: 950, category: null, dedupe: 350 } },
+  ],
   soul_shard_dark_grant:   { name: 'elem_dark' },
   soul_shard_inferno:      { name: 'elem_fire' },
   // ★ `explosion` war STUMM (Als Klangregel verletzt). Die Animation
@@ -6011,7 +6026,7 @@ window.UNLOCKABLE_SKINS = new Set(); // Skins, die nur ueber Ereignisse frei wer
  *
  * Gleiche Bauform wie `CARD_HAND_LIMIT_MODIFIERS` daneben — ein
  * Namens-Register. ★ Damit die Kopie nicht still auseinanderlaeuft,
- * vergleicht `scripts/check-area-limits.js` sie bei jedem Lauf gegen die
+ * vergleicht `scripts/checks/check-area-limits.js` sie bei jedem Lauf gegen die
  * `areaLimit`-Exporte der Kartenskripte.
  *
  * Im LIVE-Spiel wird das Register nicht gebraucht: dort schickt der
@@ -9737,6 +9752,12 @@ function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isO
       tooltip: 'Shrunk (Shrink): All damage this Hero deals with Attacks becomes 1, and all damage it receives from Attacks is doubled.',
     });
   }
+  if (s.androphobia) {
+    badges.push({
+      key: 'androphobia', icon: '🚫',
+      tooltip: 'Androphobia: This Hero cannot target other Heroes with Attacks, Spells, effects or Abilities.',
+    });
+  }
   if (s.polymorphed) {
     badges.push({
       key: 'polymorphed', icon: '🐱',
@@ -10322,7 +10343,7 @@ function TTCallout({ color, title, children }) {
 // Darunter steht fuer jeden erwaehnten Status ein Remindertext (`TTStatusReminders`).
 const TT_STATUS_BOX = '#9aa3b6';
 // Die Remindertexte sind die Definitionen aus den Regeln des Spiels (`RulesScreen`, Abschnitt „Status Effects“ in app-screens.jsx), Wort
-// fuer Wort — `scripts/check-status-terms.js` haelt sie gleich. Negate hat dort keinen eigenen Eintrag; der Text steht nur hier.
+// fuer Wort — `scripts/checks/check-status-terms.js` haelt sie gleich. Negate hat dort keinen eigenen Eintrag; der Text steht nur hier.
 const TT_STATUS_REMINDER = {
   poison: 'The target takes 30 damage during each of its owner\'s Start Phases. Poisoning effects usually revolve around stacking multiple instances, increasing its damage.',
   burn:   'The target takes 60 damage during each of its owner\'s Start Phases.',

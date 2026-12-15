@@ -111,6 +111,7 @@ Leona ist die Figur, die man nicht bemerkt, und genau dafür ist sie da. Sie ist
 - **Tag 3, `tod_turn` (Ausbau 9.12.2026):** Truth „best murderer? In a book.“: Knox' erste Regel, dann Christies „least likely person“ → Hedda („Nobody would ever check the glass.“). Nicht wiederholen.
 - Roger Ackroyd: fragt in Woche 2 nach („You owe me where you guessed wrong.“); die ehrliche Antwort „I trusted the wrong person“ begleicht die Schuld.
 - **Bibel `leona_e1` im Code (`93-talk-g1.js`, LE_AGAIN):** In jedem Wiedersehen ab Tag 2 bis 21 einmal am Tag die Wahl „"Hello, Leona."“ / Echo („Eleven exits, you said …“ mit `leona_x_counts_exits`; „Is real life still cheating?“ mit `leona_rule_asked`, Flag `leona_echoed`) / „Nod to her.“ An drei Tagen mit Namen plus Echo: `leona_e1_done`, „I wasn't counting.“ A pause. „I was counting.“; mit `leona_asked_form` erinnert sie an die Frage auf der Fähre („You haven't asked since.“). Danach sagt sie zuerst „Rowan.“
+- **Quest „The File“ (Gideon):** Von Tomi weiß sie, dass Gideon über Rowan gekauft hat; sie fängt Rowan im Lesesaal ab: „You and Mr. Pryce were in here till ten, writing about you. Idle interest.“ (`leona_x_q_reading_room`). Schweigen → „You keep other people's secrets. That's rarer than you'd think.“ (`q_gideon_leona_kept`, `rowan_x_q_discreet`); Andeutung → `leona_files_lead` (sie verfolgt die Spur selbst, für `marrow_e3`); Name → `leona_knows_gideon` (Gideon merkt es ihr an).
 
 ## Beziehungen
 - **Maisie:** Leona hört sich alles über den Projektor an und mag sie mehr als geplant. Maisie fragt sie offen nach dem Professor (`leona_4`), Leona stimmt zu und ist fertig.
@@ -126,28 +127,31 @@ Leona ist die Figur, die man nicht bemerkt, und genau dafür ist sie da. Sie ist
 
 **Stammdaten (Bibel):** 25 J. · **weiblich (she/her)** · GD · commons B4 · Deck „Borrowed Brilliance (Enigma and Lilly: plays your cards)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (22)
+### Auftritte in erzählten Szenen (27)
 
 - Tag 1 08:00 · `meet_leona` (character/optional, 80 Zeilen) — Am Bug-Ende des Backbord-Laufgangs bemerkt Rowan beim dritten Vorbeigehen ein Mädchen vor dem Rettungsplan – und ahnt, dass sie die beiden Male davor auch scho…
 - Tag 1 11:20 · `row_b4` (character/optional, 26 Zeilen) — Auf der Veranda von Bungalow 4 lötet Maisie an den Eingeweiden eines Projektors, Fiona sitzt mit Kerze und Sonnenschirm im tiefen Schatten, und Leona sitzt so …
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 7 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
 - Tag 1 15:13 · `placement_r3` (spine/mandatory, 3 Zeilen) — Die letzte Runde: elf Schritte von der Tür zum Stuhl. Rowans Gegnerin oder Gegner kommt aus der Commons-Reihe oder deren Umfeld (Nathan, Baylee, Leona, Dmitri,…
 - Tag 1 18:00 · `supper_call` (spine/mandatory, 3 Zeilen) — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, …
+- Tag 3 07:10 · `bf_3` (frame/mandatory, 3 Zeilen) — Der Morgen nach der Rallye: Mama Odalys füttert fast alle Commons, die Rallye-Tafel hängt an der Schranktür, Tomi und Nathan rechnen ab, Freddie kommt als Besu…
 - Tag 3–19 19:30 · `umb_inquest` (main/optional, 8 Zeilen) — Nach dem Abendessen sitzen Viktor und Leona am Ende von Mamas langer Tafel, ein Salzstreuer zwischen ihnen wie eine Schachuhr: Er erzählt alte ungelöste Fälle,…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 24 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Tag 4–26 08:00 · `umb_fence` (main/optional, 4 Zeilen) — Rowan steigt den Kammweg hinauf zum Bauzaun um Umbra House: Gerüst an der Südfront, Bautrupp, vernagelte Fenster, ein zurückgebundener Vorhang, ein frisch geöl…
+- Tag 4 11:15 · `lunch_4_tables` (frame/branch, 6 Zeilen) — Bei Nathan und Baylee wird die Feuerregel geprüft: Hat Rowan am Vortag „alles“ versprochen, fordert Nathan es ein. Bei der Kandidatin aus Truth or Dare (oder o…
 - Tag 19 09:00 · `cup_r1` (main/optional, 3 Zeilen) — Einchecken bei Lucas und Anni am Richtertisch, Pilars Armbinden und Tomis Wettbuch (eine Wette, 5/10/20 SC; Georgie hat keine Linie). Dann Spielerbesprechung u…
 - Tag 19 11:50 · `cup_r2` (main/optional, 3 Zeilen) — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Ta…
 - Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
 - Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r2_watch`, `pl_r3_opponents`, `day2_morning`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `or_tour_commons_talks`, `rl_teammates`
+- Tag 30–62 18:00 · `q_gideon_leona` (side/skippable, 6 Zeilen) — An einem späteren Abend sitzt Leona am Ecktisch des Lesesaals an der Archivtür. Tomi hat ihr verkauft, dass Gideon über Rowan gekauft hat. „You and Mr. Pryce w…
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r2_watch`, `pl_r3_opponents`, `day2_morning`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `or_tour_commons_talks`, `rl_teammates`, `bf_5`, `lunch_5_tables`
 
 ### Kennenlernen (`met_leona`)
 
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Leona Helical **nie wieder vor**.
 - Möglich auch in: `placement_r3` (Tag 1, „Placement Runde 3“), `meet_leona` (Tag 1, „Leona am Musterplan“), `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“), Freetime leona
 
-### Was Rowan über Leona Helical erfahren kann (67 Fakten)
+### Was Rowan über Leona Helical erfahren kann (68 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -193,6 +197,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `leona_x_placement` [event] In the placements she beat Dmitri and lost to Sunny; her last game decided between 2–1 and 1–2. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn Y3(s) === "leona"]; Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn !WON(id)(s) && !LOST(id)(s)]
 - `leona_x_placement_r1` [event] She beat Dmitri in her first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
 - `leona_x_placement_r2` [event] She lost to Sunny in her second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id]]
+- `leona_x_q_reading_room` [event] She noticed Rowan and Gideon writing in the Library reading room in the evenings and asked about it. 'Idle interest.' — *möglich*: `q_gideon_leona` (Tag 30–62, „The File IV – Idle Interest“) [Option „Say nothing. Smile, and keep walking.“]; `q_gideon_leona` (Tag 30–62, „The File IV – Idle Interest“) [Option „"Someone's collecting files on first-years."“]; `q_gideon_leona` (Tag 30–62, „The File IV – Idle Interest“) [Option „"Gideon's being made to write one. About me."“]
 - `leona_x_skipped_bonfire` [event] She skipped the Bonfire Mixer and kept the library company; she heard the singing from the bungalow. — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn s.day === 5 && s.minutes >= 1140 && s.…]; Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn !AT_FIRE(s)]
 - `leona_x_week1_down` [event] On the first weekly sheet she slipped two places, which she calls consistent. — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465]
 - `leona_want` [want, tief] To find the facility, file a clean report, and for once to be the detective who solves it. — **offen**
@@ -259,6 +264,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"My aunt leaves the laundromat light on when I'm out. Same th…]
 - `rowan_x_ff_door` After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her t… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
 - `rowan_x_umbra_fence` He has walked up to the Umbra House fence. — `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) [wenn nicht V(s, "umb_inq_day") === s.day › Option „Put the Umbra Hous…]
+- `rowan_x_q_discreet` Asked by Leona what he and Gideon were writing in the reading room, he smiled and said nothing. — `q_gideon_leona` (Tag 30–62, „The File IV – Idle Interest“) [Option „Say nothing. Smile, and keep walking.“]
 - `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minut…]
 - `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime leona [wenn nicht !!s.flags[SEEN(id, e)]]
 
@@ -266,7 +272,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("leona", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (94):
+- Quellen (101):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $place…]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $place…]
   - +2 `meet_leona` (Tag 1, „Leona am Musterplan“) „Asked what she was doing“ [wenn nicht met_leona › Option „"You counted the lifeboats?"“]
@@ -299,6 +305,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Listened properly“ [wenn nicht V(s, "umb_inq_day") === s.day › Option „Just listen.“]
   - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Remembered my eleven exits“ [wenn nicht V(s, "umb_inq_day") === s.day › Option „Bring another case.“ › Optio…]
   - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Brought a small real puzzle“ [wenn nicht V(s, "umb_inq_day") === s.day › Option „Bring another case.“ › Optio…]
+  - +1 `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) „Chose her ledger“ [über lt4_love › wenn !ASK(s) › Option „Pick Leona's: date, time, place, who saw…]
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn V(s)["cup_o" + r] === id › Sieg]
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn V(s)["cup_o" + r] === id › Niederlage]
   - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn V(s)["cup_o" + r] === id › Sieg]
@@ -307,6 +314,12 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn V(s)["cup_o" + r] === id › Niederlage]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn V(s)["cup_o" + r] === id › Sieg]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn V(s)["cup_o" + r] === id › Niederlage]
+  - +1 `q_gideon_leona` (Tag 30–62, „The File IV – Idle Interest“) „Kept someone else's secret“ [Option „Say nothing. Smile, and keep walking.“]
+  - +1 `q_gideon_leona` (Tag 30–62, „The File IV – Idle Interest“) „Told me about the files“ [Option „"Someone's collecting files on first-years."“]
+  - +2 `q_gideon_leona` (Tag 30–62, „The File IV – Idle Interest“) „Told me about Gideon“ [Option „"Gideon's being made to write one. About me."“]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 Freetime leona „Remembered the novels“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Read any good murders lately?"“ › …]
   - -1 Freetime leona „Sent me to Professor Helical“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What are you looking for in the ma…]
   - -2 Freetime leona „Asked how she got in“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"How did you get in, anyway? Nobody…]
@@ -330,14 +343,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - -1 Freetime leona „Asked if the clock tower's date mattered“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Does it matter? It's a clock."“]
   - -2 Freetime leona „Steered her toward Professor Helical“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540 ›…]
   - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
-  - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
-  - +2 Freetime leona „Remembered my name, and what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › wenn ((s.vars || {})…]
-  - +2 Freetime leona „Offered to join her society“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"I'd join a Mystery Society."“]
-  - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
-  - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
-  - +2 Freetime leona „Remembered my name, and what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › wenn ((s.vars || {})…]
-  - -1 Freetime leona „Called her evening sad“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"A Library on a bonfire night? That…]
-  - … und 24 weitere
+  - … und 31 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -400,11 +406,15 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `leona_book_owed` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → Freetime leona
 - `leona_echoed` ← Freetime leona → Freetime leona, Logik in 93-talk-g1.js
 - `leona_ferry_met` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“)
+- `leona_files_lead` ← `q_gideon_leona` (Tag 30–62, „The File IV – Idle Interest“) → nirgends gelesen
+- `leona_knows_gideon` ← `q_gideon_leona` (Tag 30–62, „The File IV – Idle Interest“) → Logik in 71-q-gideon.js
 - `leona_rule_asked` ← Freetime leona → Freetime leona, Logik in 93-talk-g1.js
 - `leona_said_face` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“)
 - `leona_said_knox` ← `meet_leona` (Tag 1, „Leona am Musterplan“), Freetime leona → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), Freetime leona
 - `leona_said_novels` ← `meet_leona` (Tag 1, „Leona am Musterplan“), Freetime leona → `meet_leona` (Tag 1, „Leona am Musterplan“), Freetime leona, Logik in 93-talk-g1.js
 - `leona_told_b4` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“), `row_b4` (Tag 1, „Die Veranda von Bungalow 4“)
+- `lt4_ledger_leona` ← `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) → nirgends gelesen
+- `q_gideon_leona_kept` ← `q_gideon_leona` (Tag 30–62, „The File IV – Idle Interest“) → nirgends gelesen
 - `rel_fiona_leona` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
 - `rel_leona_viktor` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
 - `rel_maisie_leona` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `meet_leona` (Tag 1, „Leona am Musterplan“) → nirgends gelesen

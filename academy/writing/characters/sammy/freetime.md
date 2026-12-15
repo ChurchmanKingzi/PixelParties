@@ -115,7 +115,7 @@ Vorratszeilen (für `P_SAMMY`, `93-talk-g2.js`):
 
 **Bibel-Tagesplan** (`cast.CAST.sammy.schedule`): weekday: Morning broadcast_studio, Midday classroom, Afternoon duel_terraces, Evening commons_kitchen, Night commons_room · weekend: Morning commons_beach, Midday boutique, Afternoon theatre, Evening bonfire_pit, Night commons_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 9): `commons_beach` (g2_sammy_post), `commons_beach` (g2_sammy_eve), `quad` (g2_sammy_fair), `bonfire_pit` (g2_sammy_bonf), `main_street` (g2_sammy_town), `night_market` (g2_sammy_market), `beach_cove` (g2_sammy_beach), `quad` (g2_sammy_quad), `commons_beach` (g2_sammy_porch)
+**Plätze im Spiel** (`STORY.talkAt`, 11): `commons_beach` (g2_sammy_post), `commons_beach` (g2_sammy_eve), `quad` (g2_sammy_fair), `bonfire_pit` (g2_sammy_bonf), `main_street` (g2_sammy_town), `night_market` (g2_sammy_market), `beach_cove` (g2_sammy_beach), `quad` (g2_sammy_quad), `commons_beach` (g2_sammy_porch), `commons_shore` (sd2_ev), `commons_beach` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js sammy --day N`.
 
@@ -139,7 +139,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:2340` (8 Zeilen):
+`93-talk-g2.js:2342` (8 Zeilen):
 
 - [UPK()] "…." Low and slow, like a prophecy. Then, ordinary: "It's on the noticeboard. I just wanted to say it like that."
 - [(s) => s.minutes >= 840 && s.minutes < 1080] "Afternoons I'm usually in the student lounge. The corner with the bad lamp." Low: "It's very atmospheric."

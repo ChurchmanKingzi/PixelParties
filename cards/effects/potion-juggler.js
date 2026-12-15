@@ -32,6 +32,7 @@
 
 const { hasCardType } = require('./_hooks');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // CPU-Lernkanal „Kosten zahlen → Zusatzaktion"
 
 const CARD_NAME = 'Potion Juggler';
 const DELETE_TOP = 2;
@@ -55,20 +56,19 @@ function loeschbarePotions(engine, pi) {
 const hatPotion = (engine, pi) => loeschbarePotions(engine, pi).length > 0;
 
 /** Ist die Aktion des Helden noch frei? Nur die Action Phase kennt sie (Bauform Big Gwen Guard / `doPlayCreature`). */
-function aktionFrei(gs, pi, heroIdx) {
+function aktionFrei(gs, pi, heroIdx, engine) {
   if (gs.currentPhase !== 3) return false;
   const ps = gs.players[pi];
   if (!ps) return false;
   if ((ps.heroesActedThisTurn || []).length === 0) return true;
-  const bonus = (ps.bonusActions?.heroIdx === heroIdx && (ps.bonusActions.heroOwner ?? pi) === pi && ps.bonusActions.remaining > 0)
-    || ((ps._bonusMainActions || 0) > 0);
-  return !!bonus;
+  // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
+  return !!engine?.bonusPlatzFuer?.(pi, heroIdx, pi);
 }
 
 /** Zwang zur Zusatzaktion: Main Phase oder keine freie Aktion in der Action Phase. */
-function erzwungen(gs, pi, heroIdx) {
+function erzwungen(gs, pi, heroIdx, engine) {
   const main = gs.currentPhase === 2 || gs.currentPhase === 4;
-  return main || !aktionFrei(gs, pi, heroIdx);
+  return main || !aktionFrei(gs, pi, heroIdx, engine);
 }
 
 /** Kosten zahlen: Potion wählen und löschen. `false` = abgebrochen / nicht gezahlt. */
@@ -111,6 +111,8 @@ function ziehenMoeglich(engine, pi) {
 
 module.exports = {
   activeIn: ['support'],
+  // ★ Spielgestalter 14.12.2026: die Special/Normal-Wahl bleibt auch als erste Aktion der Action Phase — „Special" spart die Hauptaktion.
+  freiwilligeZusatzaktion: true,
   creatureEffect: true,
   canSummon: () => true,
 
@@ -121,7 +123,7 @@ module.exports = {
   inherentAction(gs, pi, heroIdx, engine) {
     if (!engine) return false;
     if (!hatPotion(engine, pi)) return false;
-    return erzwungen(gs, pi, heroIdx);
+    return erzwungen(gs, pi, heroIdx, engine);
   },
 
   async beforeSummon(ctx) {
@@ -133,9 +135,14 @@ module.exports = {
     if (ctx._isNormalSummon !== true) return true;
     if (!hatPotion(engine, pi)) return true;                      // ohne Potion: normaler Weg
 
-    if (erzwungen(gs, pi, heroIdx)) return await zahleKosten(engine, pi);
+    if (erzwungen(gs, pi, heroIdx, engine)) return await zahleKosten(engine, pi);
 
     // Action Phase mit freier Aktion und Potion: beide Wege möglich.
+    // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): auch als erste Aktion
+    // der Action Phase („Hauptaktion zuerst") — „Special" löscht die Potion und die Hauptaktion bleibt frei (`freiwilligeZusatzaktion`). Bezahlt eine
+    // Gewährung/Bonusaktion das Spiel oder sperrt Duigno Zusatzaktionen, gibt es keine Wahl (`zusatzaktionAngebotOffen`).
+    if (!engine.zusatzaktionAngebotOffen?.(pi, heroIdx, CARD_NAME)) return true;
+    const ausAblage = loeschbarePotions(engine, pi).some(e => e.source === 'discard');
     const wahl = await engine.promptGeneric(pi, {
       type: 'confirm',
       title: CARD_NAME,
@@ -145,6 +152,8 @@ module.exports = {
       cancelLabel: '⚔️ Normal (use the Hero\'s Action)',
       cancellable: true,
       gerrymanderEligible: false,
+      // CPU-Lernkanal: eine Potion aus der Ablage ist billig, eine aus der Hand ein echter Verlust.
+      ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'karten', quelle: ausAblage ? 'ablage' : 'hand' }),
     });
     if (!wahl) return true;                                       // normal: die Engine hat die Aktion schon eingezogen
     if (!(await zahleKosten(engine, pi))) return false;

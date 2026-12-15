@@ -109,7 +109,7 @@ Erreichbarkeit: Durch `meet_sunny` (Liegestütze +4, „I like you too“ +3) is
 
 **Bibel-Tagesplan** (`cast.CAST.sunny.schedule`): weekday: Morning pool, Midday classroom, Afternoon pool, Evening gym, Night rare_room · weekend: Morning beach_cove, Midday boathouse, Afternoon pool, Evening hot_springs, Night rare_room
 
-**Plätze im Spiel** (`STORY.talkAt`, 6): `commons_shore` (g3_pp), `commons_shore` (g3_e1), `quad` (g3_cf), `bonfire_pit` (g3_bf), `night_market` (g3_nm), `beach_cove` (g3_bd)
+**Plätze im Spiel** (`STORY.talkAt`, 8): `commons_shore` (g3_pp), `commons_shore` (g3_e1), `quad` (g3_cf), `bonfire_pit` (g3_bf), `night_market` (g3_nm), `beach_cove` (g3_bd), `commons_shore` (sd2_ev), `boathouse` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js sunny --day N`.
 
@@ -133,7 +133,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:2789` (19 Zeilen):
+`93-talk-g3.js:2794` (19 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … Heads up: … + e.when + … + e.where +
 - [immer] \"Two k done before breakfast! Pool was empty. Just me and the line on the bottom. Best conversation I've had all day.\"

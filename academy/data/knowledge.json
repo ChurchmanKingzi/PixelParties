@@ -615,9 +615,9 @@
   "chuck_5": {
    "who": "chuck",
    "cat": "trait",
-   "text": "He changed his name from Kowalczyk; he says 'Kaboom' was the sound the idea made.",
+   "text": "He changed his name long ago; he says 'Kaboom' was the sound the idea made.",
    "deep": false,
-   "how": "Ask about the name after earning a little trust, or read the plaque in the card archive.",
+   "how": "Ask about the name after earning a little trust. NEVER the old name (it is Inya's cover; see CANON.chuck and OPEN.md O-192).",
    "sources": []
   },
   "chuck_6": {
@@ -642,7 +642,7 @@
   "chuck_7": {
    "who": "chuck",
    "cat": "trait",
-   "text": "There is a Hero card called 'Chuck, the Crazy Veteran' and he is embarrassed by it: marketing printed it while he was at sea.",
+   "text": "There is a Hero card called 'Chuck, the Crazy Veteran' and he is embarrassed by it: marketing printed it while he was at sea, without asking him. Ever since, every new card has to be approved by him personally and fitted to the world.",
    "deep": false,
    "how": "Show him the card or get it mentioned in class.",
    "sources": []
@@ -661,6 +661,14 @@
    "text": "He buys up Umbra Rares wherever they surface and has never said why.",
    "deep": false,
    "how": "Ask a collector where the Umbras went; or notice the registered parcels that come to his workshop.",
+   "sources": []
+  },
+  "chuck_10": {
+   "who": "chuck",
+   "cat": "trait",
+   "text": "He guards his world like a homeland: no card is printed that he has not read, and he sends back any card that does not fit Pixel Planet (names, places, habits of its peoples) with notes in the margin.",
+   "deep": false,
+   "how": "Card Design Basics, the Design Contest briefing, or anyone who has had a card sent back.",
    "sources": []
   },
   "chuck_like_1": {
@@ -827,7 +835,7 @@
   "chuck_secret": {
    "who": "chuck",
    "cat": "secret",
-   "text": "What he knows, exactly (canon v2). At 24 Charles Kowalczyk was the only survivor of the trawler Agnieszka, lost on the north shore (he built a cairn there for his drowned crewmates). Wandering the lava tubes for a way out, he came into the Vault while the portal stood open, and fell through into the other world. He lived there for YEARS: everything he later put on cards he saw, fought beside or ran from. The journey with Tarleinn the Traveler that he tells in class 'as if he had been there' is a true story. He came back through a later opening, half wild, bearded, with a sack of notebooks, and the boy Silas Grieve took him off the north shore rocks; Silas's keeper's log records the date. Pixel Parties is those notebooks.\nHe built the Academy on this island ON PURPOSE, next to the portal, because he wanted his best students to have the chance to see that world, and he founded Umbra House for the best of the best. In the early years he sent strictly secret expeditions through at openings; only a handful of people knew. Nine years ago the last one, led by Aleksander Hale with eight Umbra students, was stranded when the portal closed far earlier than Imogen Ashdown had computed; it has not opened since. He has carried that ever since. He had meant to give every student who had seen the other world one Umbra Rare as a companion, so that all those dangerous cards would end up in safe hands; instead his agents buy Umbra Rares all over the world and he locks them away (the stadium explosion years ago was the Umbra Rare of Bomb Berserker Bartas; he knows exactly what happened). Madame Oru keeps the portal with his blessing; together they keep the ruins fenced.\nThis spring the mosaics began to warm. He is having Umbra House renovated and is personally inviting students with the strongest bond to the game (Lilia, Kenji, Bex, Wren, others) to become Umbras, because he means to lead an expedition himself at the next opening and bring the nine home. He guards 'his world' jealously: every card that passes the design process is reworked by him so that it fits the other world and belongs there.\nHe is Inya's grandfather; she knows nothing of any of this. After the bang he is among the first to sense that something is wrong with {H}, and he is frightened in a way nobody has seen.",
+   "text": "What he knows, exactly (canon v2). At 24 Charles Bell was the only survivor of the trawler Agnieszka, lost on the north shore (he built a cairn there for his drowned crewmates). Wandering the lava tubes for a way out, he came into the Vault while the portal stood open, and fell through into the other world. He lived there for YEARS: everything he later put on cards he saw, fought beside or ran from. The journey with Tarleinn the Traveler that he tells in class 'as if he had been there' is a true story. He came back through a later opening, half wild, bearded, with a sack of notebooks, and the boy Silas Grieve took him off the north shore rocks; Silas's keeper's log records the date. Pixel Parties is those notebooks.\nHe built the Academy on this island ON PURPOSE, next to the portal, because he wanted his best students to have the chance to see that world, and he founded Umbra House for the best of the best. In the early years he sent strictly secret expeditions through at openings; only a handful of people knew. Nine years ago the last one, led by Aleksander Hale with eight Umbra students, was stranded when the portal closed far earlier than Imogen Ashdown had computed; it has not opened since. He has carried that ever since. He had meant to give every student who had seen the other world one Umbra Rare as a companion, so that all those dangerous cards would end up in safe hands; instead his agents buy Umbra Rares all over the world and he locks them away (the stadium explosion years ago was the Umbra Rare of Bomb Berserker Bartas; he knows exactly what happened). Madame Oru keeps the portal with his blessing; together they keep the ruins fenced.\nThis spring the mosaics began to warm. He is having Umbra House renovated and is personally inviting students with the strongest bond to the game (Lilia, Kenji, Bex, Wren, others) to become Umbras, because he means to lead an expedition himself at the next opening and bring the nine home. He guards 'his world' jealously: every card that passes the design process is reworked by him so that it fits the other world and belongs there.\nHe is Inya's grandfather; she knows nothing of any of this. After the bang he is among the first to sense that something is wrong with {H}, and he is frightened in a way nobody has seen.\nCards (designer, 14.12.2026): 'Chuck, the Crazy Veteran' came about WITHOUT him: marketing printed a Hero after him while he was at sea. That PR stunt is one reason he now watches his world so closely: EVERY new card must be approved by him personally and 'fitted to the world', because the game really does show a world he lived in for years. The Ascended form 'Chuck, the Storyteller' and the Hero 'Card Game Player Inya' he made himself, years later, FOR Inya (the second at her fourteenth year, printed the next).\nName (designer, 14.12.2026): his birth name was BELL, not Kowalczyk. Inya, who is on the island undercover, chose her grandfather's 'real' name on purpose when she enrolled as 'Inya Bell'. The old name is NEVER mentioned in Act 1 before the roster (Day 19), in lessons least of all.",
    "deep": true,
    "how": "",
    "sources": []
@@ -21661,7 +21669,7 @@
   "silas_secret": {
    "who": "silas",
    "cat": "secret",
-   "text": "What he knows, exactly (canon v2). Silas was a boy of thirteen, working his father's boat off the north shore, when they saw a wild, bearded man waving a shirt on the rocks: Charles Kowalczyk, missing for years after the Agnieszka went down, come back from somewhere with a sack of notebooks. The keeper's log (the Grieves have kept the light for four generations) records the day. Silas has been Chuck's friend and keeper of confidences ever since. He knows about the portal, the expeditions and the nine who did not come back; he rowed the families' letters to the ferry for years. He keeps every key on campus, including those of Umbra House, and is now overseeing its renovation. He knows Madame Oru is the keeper and gives her a wide, respectful berth. He will not go near the north ridge after dark when the stones are warm. After the bang the gulls leave the Commons roofs, and he goes to Chuck that morning and says: 'Something's come down that isn't ours, Charlie.'",
+   "text": "What he knows, exactly (canon v2). Silas was a boy of thirteen, working his father's boat off the north shore, when they saw a wild, bearded man waving a shirt on the rocks: Charles Bell, missing for years after the Agnieszka went down, come back from somewhere with a sack of notebooks. The keeper's log (the Grieves have kept the light for four generations) records the day. Silas has been Chuck's friend and keeper of confidences ever since. He knows about the portal, the expeditions and the nine who did not come back; he rowed the families' letters to the ferry for years. He keeps every key on campus, including those of Umbra House, and is now overseeing its renovation. He knows Madame Oru is the keeper and gives her a wide, respectful berth. He will not go near the north ridge after dark when the stones are warm. After the bang the gulls leave the Commons roofs, and he goes to Chuck that morning and says: 'Something's come down that isn't ours, Charlie.'",
    "deep": true,
    "how": "",
    "sources": []
@@ -44878,9 +44886,9 @@
   "thandi_1": {
    "who": "thandi",
    "cat": "trait",
-   "text": "She is the junior warden of Spectral Tower: anyone taking Georgie Santa off campus, or keeping her out after eight, signs the green book at the atrium desk first.",
+   "text": "She is the junior warden of Spectral Tower: anyone taking Georgie Santa (fourteen) or Branden Sunflower (ten) off campus, or keeping Georgie out after eight or Branden after seven, signs the green book at the atrium desk first.",
    "deep": false,
-   "how": "Try to take Georgie anywhere; the desk in the Spectral atrium.",
+   "how": "Try to take Georgie or Branden anywhere; the desk in the Spectral atrium.",
    "sources": [
     {
      "scene": "amb_thandi",
@@ -45279,7 +45287,7 @@
   "thandi_secret": {
    "who": "thandi",
    "cat": "secret",
-   "text": "FUNCTION (use her instead of a nameless warden): Junior Warden of Spectral Tower, welfare officer for residents under eighteen — this year only Georgie Santa (14, a child). She keeps the SIGN-OUT BOOK at the atrium desk: whoever takes Georgie off campus (town, market, beach, an away match) or keeps her out after eight signs her out with place, companion and hour, and signs her back in; Thandi countersigns, checks that she has eaten, holds her consent slips, and can refuse an outing. She answers to the Chancellor's office, not the council. Strictly correct, warm underneath; never patronizes Georgie, who trusts her.\nWHO SHE IS. From a windy bay city in the far south; a night nurse's daughter who ran the house from ten and half-raised her sister Lindiwe. When Thandi left for the Academy, Lindiwe, fifteen, walked out and was missing four days. Wound: she left, and someone small paid for it. Contradiction: she designs games nobody can lose and cannot bear to lose at netball. Her white collar is a warden's bursary, not rank or money.\nSECRET. The book is not clean. Georgie's father consents by ship's radio, and twice the message did not come; Thandi wrote 'consent received' herself so a lonely child could go to the night market with Pippa. If Sebastian's desk or Gideon ever reads the book closely it costs her the post and the room. After the first collapse she turns the cast's unspoken agreement that Georgie is never alone into a penciled rota, and she holds everyone to the by-law that nobody under sixteen may be party to an ante — should the polite first-year {H=@near?from the steps of|from} bungalow 7 offer to walk Georgie home, she refuses, and he accepts at once.\nROUTE: slow; won by reliability with the book.",
+   "text": "FUNCTION (use her instead of a nameless warden): Junior Warden of Spectral Tower, welfare officer for residents under eighteen — this year Georgie Santa (14, a child) and Branden Sunflower (10, the youngest student on the island). Branden is signed in and out the same way and is indoors by seven; where Georgie is never any trouble (in bed before she is asked, sorry after every win), Branden is nothing but (pranks, wandering off, arguing every rule to the letter). She keeps the SIGN-OUT BOOK at the atrium desk: whoever takes Georgie off campus (town, market, beach, an away match) or keeps her out after eight signs her out with place, companion and hour, and signs her back in; Thandi countersigns, checks that she has eaten, holds her consent slips, and can refuse an outing. She answers to the Chancellor's office, not the council. Strictly correct, warm underneath; never patronizes Georgie, who trusts her.\nWHO SHE IS. From a windy bay city in the far south; a night nurse's daughter who ran the house from ten and half-raised her sister Lindiwe. When Thandi left for the Academy, Lindiwe, fifteen, walked out and was missing four days. Wound: she left, and someone small paid for it. Contradiction: she designs games nobody can lose and cannot bear to lose at netball. Her white collar is a warden's bursary, not rank or money.\nSECRET. The book is not clean. Georgie's father consents by ship's radio, and twice the message did not come; Thandi wrote 'consent received' herself so a lonely child could go to the night market with Pippa. If Sebastian's desk or Gideon ever reads the book closely it costs her the post and the room. After the first collapse she turns the cast's unspoken agreement that Georgie is never alone into a penciled rota, and she holds everyone to the by-law that nobody under sixteen may be party to an ante — should the polite first-year {H=@near?from the steps of|from} bungalow 7 offer to walk Georgie home, she refuses, and he accepts at once.\nROUTE: slow; won by reliability with the book.",
    "deep": true,
    "how": "",
    "sources": []
@@ -78873,6 +78881,15 @@
    ],
    "added_by": "k08"
   },
+  "fiona_x_hero_story": {
+   "who": "fiona",
+   "cat": "history",
+   "text": "She knows the whole story of the Hero Fiona by heart, and went still and level when Professor Ashdown named the heist in Lore & History.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k08"
+  },
   "fiona_x_surnames": {
    "who": "fiona",
    "cat": "habit",
@@ -90558,7 +90575,7 @@
   "freya_x_approves_ashdown": {
    "who": "freya",
    "cat": "opinion",
-   "text": "She approves of Professor Ashdown, who made a dead king sound like a man you could have a drink with.",
+   "text": "She approves of Professor Ashdown, who read out 'The Cuteness Wars' with a perfectly straight face.",
    "deep": false,
    "how": "",
    "sources": [
@@ -99222,10 +99239,10 @@
    ],
    "added_by": "k11"
   },
-  "eloise_x_artless_card": {
+  "eloise_x_mosaic_walker": {
    "who": "eloise",
    "cat": "event",
-   "text": "In Lore & History she was shaken by an old card with a frame, a name and no art at all: \"I can't stop thinking about the never.\"",
+   "text": "In Lore & History she was shaken by a slide of a broken mosaic, somebody in a broad hat walking, the destination missing: \"I can't stop thinking about the missing piece.\"",
    "deep": false,
    "how": "",
    "sources": [
@@ -106538,6 +106555,384 @@
    ],
    "added_by": "k46"
   },
+  "nathan_x_bet_herrings": {
+   "who": "nathan",
+   "cat": "event",
+   "text": "On Rally day he bet one Smug Coin on Rowan's team, the Herrings, at Tomi's eleven-to-one odds; he was Tomi's only customer on them.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "hedda_x_club_charter": {
+   "who": "hedda",
+   "cat": "event",
+   "text": "When Trixie tried to found a club at breakfast before the Club Fair, Hedda took the pencil and offered to draft its charter.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "maisie_x_parkin_tin": {
+   "who": "maisie",
+   "cat": "event",
+   "text": "Her dad sent her a tin of parkin from home; she rations it, and gives Tobias exactly two pieces and no more until Friday.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "tomi_x_the_lava_marble": {
+   "who": "tomi",
+   "cat": "event",
+   "text": "One of the forty Rally marbles stayed in his breast pocket; Viktor worked it out at breakfast from the clicking, and Tomi put it on the table.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "freddie_x_swam_round": {
+   "who": "freddie",
+   "cat": "event",
+   "text": "She swam all the way round Caldera Key before breakfast, a little over three hours, and came in by the back door of the Commons kitchen for plantain.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "fiona_x_black_cards": {
+   "who": "fiona",
+   "cat": "event",
+   "text": "She brought a stack of black-edged cards to breakfast and passed seven of them down the table to people she had chosen (Hedda, Leona, Maisie, Tobias, Inya, Freya, Sammy); she says they are letters, not bills. Nathan asked for one and was refused; the rest she means to carry out on the row.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "viktor_x_marble_case": {
+   "who": "viktor",
+   "cat": "event",
+   "text": "His breakfast case, The Case of the Thirty-Nine Marbles: forty were issued at the Square and only thirty-nine came back, and the missing one clicks.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "odalys_x_club_fair_one": {
+   "who": "odalys",
+   "cat": "event",
+   "text": "Mama tells every new student to join one thing at the Club Fair: not nothing, not everything.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "baylee_x_daisy_sleep_talk": {
+   "who": "baylee",
+   "cat": "event",
+   "text": "He talks to his cow Daisy in his sleep; in the night after Truth or Dare he told her, clearly, \"not that gate\".",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "eloise_x_breakfast_light": {
+   "who": "eloise",
+   "cat": "event",
+   "text": "She drops in on the Commons kitchen at half past seven when the wall turns the yellow she wants, and gets fed, whatever day she thinks it is.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "teobalt_x_wood_list": {
+   "who": "teobalt",
+   "cat": "event",
+   "text": "He taped a four-color list to Mama's door at six the morning before the Mixer: WOOD AT SIX, with a column for volunteers and one for people who think they are.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "rowan_x_wood_volunteer": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He put his name down for hauling wood to the Bonfire Mixer at six.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "odalys_x_chuck_napkins": {
+   "who": "odalys",
+   "cat": "event",
+   "text": "Chuck Kaboom has taught Card Design on her paper napkins for twelve years and has never paid for one; she sends first-years with a stack.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "odalys_x_good_thing_friday": {
+   "who": "odalys",
+   "cat": "event",
+   "text": "On Fridays everybody at her breakfast table says one good thing from the week, and the spoon listens.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46e"
+  },
+  "anni_x_midnight_count": {
+   "who": "anni",
+   "cat": "event",
+   "text": "After the Truth or Dare fire she counted two Tower first-years back through the gate at ten past midnight, and told them at lunch rather than writing it down.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "baylee_x_card_arms": {
+   "who": "baylee",
+   "cat": "opinion",
+   "text": "His favorite card is a Gigantisaur whose arms are drawn nearly right, which is why he likes it; he says everybody draws them wrong.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "baylee_x_saves_lunch": {
+   "who": "baylee",
+   "cat": "habit",
+   "text": "He wraps half his lunch in a napkin for Branden, who skips meals to play cards.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "baylee_x_theropods": {
+   "who": "baylee",
+   "cat": "event",
+   "text": "He explained at the Mess table that chicken is a theropod, with hollow bones and a wishbone, and held up a drumstick as evidence.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "baylee_x_water_at_night": {
+   "who": "baylee",
+   "cat": "fear",
+   "text": "He is uneasy about the Commons bonfire because it is built near the water; fire does not bother him, the water does.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "cas_x_quiet_here": {
+   "who": "cas",
+   "cat": "event",
+   "text": "After his announcer's roll-call answer in Lore he adds a small, quiet 'here', and he knows Rowan heard it.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "dmitri_x_nine_minute_tea": {
+   "who": "dmitri",
+   "cat": "habit",
+   "text": "His thermos tea is brewed for nine minutes and strong enough to stand a spoon in; he slides a cup to anyone he decides to look after.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "dmitri_x_porch_after_fire": {
+   "who": "dmitri",
+   "cat": "plan",
+   "text": "On the night of Fiona's Truth or Dare he told Rowan he would be on his own porch at about midnight, for anyone who needed seeing home.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "ed_x_map_colours": {
+   "who": "ed",
+   "cat": "hobby",
+   "text": "On his hand-drawn island map red marks a fence, blue a place he has been, and purple a place he was told not to go, and went; one red mark on the ridge still has no blue.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "fiona_x_ring_theory": {
+   "who": "fiona",
+   "cat": "opinion",
+   "text": "She thinks Professor Santángel turns his finalist's ring when he talks about the second currency because he lost something to it.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "freya_x_curry_verdict": {
+   "who": "freya",
+   "cat": "opinion",
+   "text": "Her verdict on the Thursday mystery curry: it is Tuesday's fish, which has been to the Orient.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "freya_x_january_bay": {
+   "who": "freya",
+   "cat": "history",
+   "text": "The cold she knows is a bay at home in January with the lamp out: four minutes, and then you are very awake.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "georgie_x_bottle_odds": {
+   "who": "georgie",
+   "cat": "opinion",
+   "text": "She worked out that a bottle spun on sand does not land evenly, so a game of Truth or Dare may look random without being a fair draw.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "hedda_x_curry_petition": {
+   "who": "hedda",
+   "cat": "event",
+   "text": "Her petition of the week asks the Mess to label the Curry of the Day; Rowan signed it as the fifth name.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "livvie_x_garland_strips": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "She cut the crepe-paper garland for the Friday bonfire herself, in eighty-one strips, and wrote down who helped and how many strips each cut.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "livvie_x_sit_upon": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "She cut fourteen numbered oilcloth sit-upons for the Bonfire Pit, thirteen for the circle and a spare, and lends them free for repeat business.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "nathan_x_no_secrets_left": {
+   "who": "nathan",
+   "cat": "trait",
+   "text": "He says he has no secrets left, because he has told each one to somebody within the hour, so he skipped Truth or Dare.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "noor_x_plank_clause": {
+   "who": "noor",
+   "cat": "plan",
+   "text": "She is drafting a clause for the mixer's winner-stays plank that caps consecutive wins; Rowan helped her pick the number.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "rafa_x_feeds_marit": {
+   "who": "rafa",
+   "cat": "habit",
+   "text": "He sits across from Marit before a performance and does not leave until she has eaten.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "rafa_x_second_plate": {
+   "who": "rafa",
+   "cat": "habit",
+   "text": "He puts a second plate in front of anyone he has seen counting coins on the way to the till, and wants it eaten, not declined.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "rana_x_inya_practice": {
+   "who": "rana",
+   "cat": "event",
+   "text": "She knows Inya has been in the Practicum rooms at six every morning for a week, and says Inya is not nervous, only early for nothing.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "rana_x_no_circles": {
+   "who": "rana",
+   "cat": "opinion",
+   "text": "She does not go to circles, 'people looking at each other in a ring on purpose', and said so when asked to Fiona's Truth or Dare.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "sammy_x_fire_line": {
+   "who": "sammy",
+   "cat": "event",
+   "text": "He rehearsed an opening line for Truth or Dare at lunch, number forty-one, and asked Rowan whether it was too much.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "teobalt_x_wood_count": {
+   "who": "teobalt",
+   "cat": "plan",
+   "text": "His list for the Friday bonfire: three cords of driftwood, one plank and forty-one logs, because Mama's rule is that everybody carries one, and a spare budgeted for Eberhart.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "tomi_x_plank_book": {
+   "who": "tomi",
+   "cat": "hobby",
+   "text": "He keeps a book on how many games in a row the plank holder wins at the mixer, on wins and never on anybody's feelings.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "victoria_x_gave_map": {
+   "who": "victoria",
+   "cat": "event",
+   "text": "She drew Pippa's route to the Tide Pools on a napkin and thanked Rowan for asking Pippa the right question.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "viktor_x_falls_measure": {
+   "who": "viktor",
+   "cat": "event",
+   "text": "He drew the waterfall three hundred meters from where Mr. Kaboom put it and says the falls are where the stream drops, past the bend.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
+  "rowan_x_kept_fire_rule": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "At Thursday lunch he told Nathan that what is said at the fire stays at the fire.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k46g"
+  },
   "ashdown_x_hale_pause": {
    "who": "ashdown",
    "cat": "event",
@@ -108840,7 +109235,7 @@
   "georgie_x_anime": {
    "who": "georgie",
    "cat": "hobby",
-   "text": "She watches anime with her father over the phone on his long trips, one episode a call; anything with a dragon in it counts double.",
+   "text": "She watches anime with her father while he is away on his long trips: the same episode, him on the ship, and his Thursday telegram says one line about it; anything with a dragon in it counts double.",
    "deep": false,
    "how": "",
    "sources": [
@@ -112225,7 +112620,7 @@
   "tamsin_x_last_game": {
    "who": "tamsin",
    "cat": "history",
-   "text": "Tamsin played her last game on a ship's deck sixty years ago and won a ring off her opponent's little finger.",
+   "text": "Tamsin has never played the game, which is younger than her knees; her last hand of ordinary cards was on a ship's deck sixty years ago, when she won a ring off her opponent's little finger.",
    "deep": false,
    "how": "",
    "sources": [
@@ -113476,6 +113871,1122 @@
    "how": "",
    "sources": [],
    "added_by": "k78-q-branden"
+  },
+  "dmitri_x_one_card": {
+   "who": "dmitri",
+   "cat": "habit",
+   "text": "One card in his brick has never worked. He makes it again every week and throws it away; he calls it only 'the last one', and its corner says 3:00 instead of a minute.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "dmitri_x_three_oclock_card": {
+   "who": "dmitri",
+   "cat": "event",
+   "text": "He tested 'the last one' with you at three in the morning on his porch: first as a card that defeats whatever is tired, played with Midnight Assault as a stand-in.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "dmitri_x_watcher_sleeps": {
+   "who": "dmitri",
+   "cat": "event",
+   "text": "After the half-moon night he turned his three o'clock card round: 'At three o'clock the watcher sleeps.' Nobody hits anybody at three, he says; at three you are the only one awake, waiting.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "dmitri_x_slept_while_watched": {
+   "who": "dmitri",
+   "cat": "event",
+   "text": "On the full-moon night he fell asleep on his porch while you kept watch: three hours and ten minutes, the longest since he was sixteen. 'Do not tell anyone; they will want to try it too.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "dmitri_x_last_line": {
+   "who": "dmitri",
+   "cat": "event",
+   "text": "The last line of his three o'clock card: WHEN IT WAKES, DRAW A CARD. 'Somebody who wakes up should bring something back with them.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "dmitri_x_gave_thermos": {
+   "who": "dmitri",
+   "cat": "event",
+   "text": "He gave you his dented steel thermos, so that the next time somebody falls asleep on a porch, somebody else has the tea. He said he would make do with the lounge kettle and a bad character.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k79-q-dmitri"
+  },
+  "eberhart_x_weights": {
+   "who": "eberhart",
+   "cat": "opinion",
+   "text": "He trains 'with weights': against more than one will meet in earnest, so that the real thing feels light. On the regimen he wrote for you, that meant an extra Action every turn on his side.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k80-q-eberhart"
+  },
+  "eberhart_x_gym_key": {
+   "who": "eberhart",
+   "cat": "event",
+   "text": "For your seven mornings he asked Coach Delgado in writing for the gym key from five to six; at six the Battle Team takes the gym. 'She gave it to me without looking up.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k80-q-eberhart"
+  },
+  "eberhart_x_regimen_wall": {
+   "who": "eberhart",
+   "cat": "habit",
+   "text": "A typed copy of his regimen hangs on the gym wall between the hoop and the scoreboard, with a drawing pin in each corner, perfectly level.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k80-q-eberhart"
+  },
+  "eberhart_x_second_action": {
+   "who": "eberhart",
+   "cat": "skill",
+   "text": "With an extra Action, his first goes where the board needs it and the second goes on Toras, every turn, like a rule.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k80-q-eberhart"
+  },
+  "eberhart_x_asked_criticism": {
+   "who": "eberhart",
+   "cat": "event",
+   "text": "After the formal bout on the last of your seven mornings he bowed and asked you to tell him exactly what he had done wrong: 'Not kindly. Exactly.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k80-q-eberhart"
+  },
+  "eberhart_x_copy_pinned": {
+   "who": "eberhart",
+   "cat": "event",
+   "text": "He pinned a copy of his own regimen with your name on it beside his on the gym wall: 'One does not finish a regimen. One continues it.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k80-q-eberhart"
+  },
+  "eberhart_x_training_partner": {
+   "who": "eberhart",
+   "cat": "event",
+   "text": "When somebody from the Battle Team asked him who Vance on the gym wall was, he said: a training partner.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k80-q-eberhart"
+  },
+  "ed_x_q_four_crosses": {
+   "who": "ed",
+   "cat": "plan",
+   "text": "Four crosses on his map had no tick: three places he had only heard of (a bell under the sea, something still warm, an organ), and one at the Gull Stacks he would not talk about.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k81-q-ed"
+  },
+  "ed_x_q_brother": {
+   "who": "ed",
+   "cat": "family",
+   "text": "He has an older brother called Cody, who 'would have gone down' the chimney at the Gull Stacks on the first day.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k81-q-ed"
+  },
+  "ed_x_q_cody": {
+   "who": "ed",
+   "cat": "history",
+   "text": "His older brother Cody went first at everything and never got hurt, until a bull fell on him at a county fair. Cody was nineteen; Ed was thirteen and holding his jacket.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k81-q-ed"
+  },
+  "ed_x_q_never_scared": {
+   "who": "ed",
+   "cat": "trait",
+   "text": "After Cody died he decided the worst thing had already happened and nothing else could, so for five years he was never properly frightened of anything.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k81-q-ed"
+  },
+  "ed_x_q_scared": {
+   "who": "ed",
+   "cat": "event",
+   "text": "At the Gull Stacks he climbed down the chimney on your rope, properly frightened for the first time in five years, and did it anyway. 'It was AWFUL. I'd do it again.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k81-q-ed"
+  },
+  "ed_x_q_knife": {
+   "who": "ed",
+   "cat": "event",
+   "text": "His bone-handled pocketknife was Cody's, given to him at eight with 'Dare ya to keep it sharp.' He cut the old rope off the ring at the Gull Stacks with it and gave it to you: 'Dare ya.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k81-q-ed"
+  },
+  "ed_x_q_line": {
+   "who": "ed",
+   "cat": "opinion",
+   "text": "Nobody dares him about Cody: not his parents, not his friends. He did not know the line was there until you were standing on it.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k81-q-ed"
+  },
+  "hob_x_margaret_bell": {
+   "who": "hob",
+   "cat": "lore",
+   "text": "The trawler Margaret lies on Mulligan Point, hard against the causeway to the light; her bell is still under the stern and rings when a big swell goes through her.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k81-q-ed"
+  },
+  "tomi_x_warm_rock": {
+   "who": "tomi",
+   "cat": "lore",
+   "text": "The Black Flow has two warm places: the glowing crack behind the DANGER sign, and one that doesn't glow, under the overhang on the far side, warm as a radiator. Viktor showed him.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k81-q-ed"
+  },
+  "silas_x_cave_organ": {
+   "who": "silas",
+   "cat": "lore",
+   "text": "At the back of the Singing Cave the roof is split; when a westerly drives a big sea into the mouth, the air goes up the split and the cave plays two or three notes, 'the organ'.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k81-q-ed"
+  },
+  "freddie_x_q_blank_pages": {
+   "who": "freddie",
+   "cat": "want",
+   "text": "Three pages at the back of her waterproof sketchbook were blank but for a title: the Mermaid's Doily, a Ghost in a Red Scarf and Grass That Ducks. People told her about them; nobody told her what or where.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "freddie_x_q_doily": {
+   "who": "freddie",
+   "cat": "event",
+   "text": "The Mermaid's Doily turned out to be a small white-spotted pufferfish that builds a lace-edged circle in the sand off the end of the breakwater. She drew it: IT'S A FISH. IT'S AN ARCHITECT.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "freddie_x_q_octopus": {
+   "who": "freddie",
+   "cat": "event",
+   "text": "The ghost in the red scarf was a blanket octopus, seen by lantern light off the end of the breakwater at half past two, the night after a storm. It waved. For once she knew no fact about it at all.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "freddie_x_q_eels": {
+   "who": "freddie",
+   "cat": "event",
+   "text": "The grass that ducks is a field of garden eels inside the gap in the reef behind the red buoy. They show only in the forenoon, and only to somebody who keeps still and keeps their shadow off them. She was still.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "freddie_x_q_waited": {
+   "who": "freddie",
+   "cat": "about_rowan",
+   "text": "When she swam in from the red buoy with the last three drawings, Rowan was waiting on the beach. She went quiet, then drew Rowan as a card: YOU (DEFINITE). Cost: none. WAITS ON THE BEACH.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "freddie_x_q_finished": {
+   "who": "freddie",
+   "cat": "about_rowan",
+   "text": "She finished the last three pages of her sketchbook with Rowan doing the asking, and left Rowan a drawing of him as a card, with an empty beach in the text box.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "senna_x_q_wheel": {
+   "who": "senna",
+   "cat": "event",
+   "text": "Once, on a Sunday swim from the Commons beach toward the red buoy with the lighthouse right on top of it, she swam over a white wheel on the sand. She forgot to write down the stroke count, for the only time ever.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "senna_x_q_grass": {
+   "who": "senna",
+   "cat": "habit",
+   "text": "Every morning she swims through the only gap in the reef behind the red buoy, and every morning a field of something thin like hair vanishes into the sand before she gets close.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "halvard_x_q_transit": {
+   "who": "halvard",
+   "cat": "skill",
+   "text": "A retired harbor pilot, he teaches transits: two marks in line give a line, two lines cross where you are, three make you certain. He calls Hesper Quigley's sheet the only honest chart of the coast.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "halvard_x_q_red": {
+   "who": "halvard",
+   "cat": "habit",
+   "text": "He sleeps badly and has watched the breakwater, the Point and the harbor from his window on the Terraces for thirty years, writing down the weather and anything that is not weather, including boxed notes of red in the water.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "halvard_x_q_sun": {
+   "who": "halvard",
+   "cat": "skill",
+   "text": "His rule for shadows: away from the sun, so west in the forenoon; three lengths at nine, two at ten, one at eleven, none at noon.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "hob_x_q_doily": {
+   "who": "hob",
+   "cat": "lore",
+   "text": "He swears mermaids knit doilies on the sea floor and claims to have seen one bigger than his kitchen table. With the pipe out of his mouth he admits it only shows on a flat morning after a still night.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "hob_x_q_port_lamp": {
+   "who": "hob",
+   "cat": "habit",
+   "text": "He goes round the Point to his lobster pots at four every morning but Sundays, port lamp lit red, and has done for thirty years. Halvard has never written him down by name.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "odhran_x_q_rings": {
+   "who": "odhran",
+   "cat": "event",
+   "text": "Once, on a glassy morning, he saw white rings like lace on the sand dead ahead of his stool at the end of the breakwater, the church tower over his left shoulder.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "bess_x_q_ghost": {
+   "who": "bess",
+   "cat": "family",
+   "text": "Her father swore he saw a lady in a red scarf in the water off the breakwater at two in the morning, the night after a big blow, and that she waved. Constance points out he had been at the Mulligan since six.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "maud_x_q_terns": {
+   "who": "maud",
+   "cat": "habit",
+   "text": "For thirty-four years her count has noted terns diving behind the red buoy, inside the reef, only in the forenoon: never before the nine o'clock bell and never after noon.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "georgie_x_q_ember_torn": {
+   "who": "georgie",
+   "cat": "event",
+   "text": "Ember's left wing tore at the seam where it joins her back when it caught in the Spectral Tower's heavy self-closing door; Ember was riding on Georgie's bag by that wing. Georgie asked nobody for help.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "georgie_x_q_said_yes": {
+   "who": "georgie",
+   "cat": "about_rowan",
+   "text": "When Rowan asked whether she would like help with Ember, and then waited instead of reaching for her, she said yes herself. 'Yes. Please.'",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "georgie_x_q_green": {
+   "who": "georgie",
+   "cat": "event",
+   "text": "Ember's wing was mended at Maison Topdeck with green thread from Tinka's wall: Rowan chalked the stitch path, Georgie sewed it. Tinka gave the thread for free.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "georgie_x_q_friend": {
+   "who": "georgie",
+   "cat": "about_rowan",
+   "text": "Answering her father's telegram herself at Cati's window, she paid next week's money for five more words: MY FRIEND FIXED HER STOP. It was the first time she called anyone her friend.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "georgie_x_q_drawing": {
+   "who": "georgie",
+   "cat": "event",
+   "text": "She drew Ember for Rowan in green pencil, mended wing and all, and wrote underneath in capitals: FOR MY FRIEND.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "jessica_x_q_heard": {
+   "who": "jessica",
+   "cat": "event",
+   "text": "Through the thin wall between their suites she heard Georgie crying at night. One does not knock on a child's door at midnight, so she left the corridor light on and waited to be asked.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "pippa_x_q_print": {
+   "who": "pippa",
+   "cat": "event",
+   "text": "On one of her Thursday prints of Georgie on the terrace steps, Ember's wing hangs wrong. Georgie saw it first, as Pippa's rule requires, and said only 'Keep it.' Pippa had looked at the light, not the dragon.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "thandi_x_q_signout": {
+   "who": "thandi",
+   "cat": "event",
+   "text": "She signed Georgie out to Maison Topdeck with Rowan in the green book, asked 'Back by when?' first, and had Ember sign too: a very small E.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "tinka_x_q_yarn_wall": {
+   "who": "tinka",
+   "cat": "habit",
+   "text": "Behind the middle rack at Maison Topdeck hangs her pegboard of thread, a row to a color; the green row is the longest, fourteen spools. 'Hold them against the thing, not against the light. The light is a liar.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "tinka_x_q_stitch": {
+   "who": "tinka",
+   "cat": "skill",
+   "text": "She showed Rowan and Georgie how to mend a seam on a scrap, once: one thread, every hole once, knot to knot, across a corner if you like but never across the thread.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "cati_x_q_wire": {
+   "who": "cati",
+   "cat": "habit",
+   "text": "On a telegram form everything counts, STOP included; she counts the words at her window, writes the number in her book and folds the form very straight when it matters.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "gideon_x_q_asked_nathan": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "In Rowan's second month he asked Nathan, very politely and at the Duel Terraces, whether Rowan snores and whether he gets letters, and what the letters smell like. Then he wrote it down.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "anni_x_q_gideon_hours": {
+   "who": "anni",
+   "cat": "habit",
+   "text": "She keeps Gideon's hours in her red-ruled book although they are in no timetable. Twice in one week he went out to the Commons after nine and came back with sand on his shoes; she called it out of pattern.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "tomi_x_q_sold_gideon": {
+   "who": "tomi",
+   "cat": "event",
+   "text": "He sold Gideon what Rowan gets in the post, then sold Rowan the fact that he had sold it, at the same price. 'You're not my only customer this week.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_man_owed": {
+   "who": "gideon",
+   "cat": "secret",
+   "text": "There is a man his family owes a great deal of money. Gideon sends him a paper on every first-year worth noticing: what they need, what they fear, whom they love. On Sundays at seven.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_four_ways": {
+   "who": "gideon",
+   "cat": "opinion",
+   "text": "He thinks there are four ways to answer the man he owes: send nothing, send lies, send the truth, or send a file that is entirely true and entirely useless. Only the fourth needs the person it is about.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_two_notebooks": {
+   "who": "gideon",
+   "cat": "habit",
+   "text": "He carries two identical black notebooks. The left-hand pages are the same in both; the right-hand pages are not.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_first_signed": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "He had never signed anyone into the Spectral terrace book until he signed in Rowan, the night he told him about the file.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_never_signed": {
+   "who": "gideon",
+   "cat": "habit",
+   "text": "In the Spectral terrace book his name never appears in the guest column. Residents sign their guests in; he has never had one.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_put_me_in": {
+   "who": "gideon",
+   "cat": "about_rowan",
+   "text": "Rowan put Gideon himself under Friends in the file: true, written down in the terrace book, and the one person the man can't get any more out of.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_clean": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "He and Rowan built a file about Rowan in the Library reading room that was entirely true and useless to the man it was for. He copied it into both notebooks; for once the right-hand pages matched.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_sweats": {
+   "who": "gideon",
+   "cat": "body",
+   "text": "His palms sweat. He wipes the left one on his trousers before he shakes a hand; it is one of the things the gloves are for.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_glove": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "He gave Rowan his left glove, the week the file went out.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_noticed": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "He saw on Leona that Rowan had told her something about him, took the file back and sent the best draft they had without him.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "leona_x_q_reading_room": {
+   "who": "leona",
+   "cat": "event",
+   "text": "She noticed Rowan and Gideon writing in the Library reading room in the evenings and asked about it. 'Idle interest.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "tbook_x_rule": {
+   "who": "thandi",
+   "cat": "lore",
+   "text": "Spectral terrace rule, typed inside the cover of the terrace book by the terrace door: residents and their guests; after six, residents over sixteen sign for their guests, with time in, time out and initials.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "rowan_x_q_asked_alone": {
+   "who": "rowan",
+   "cat": "about_rowan",
+   "text": "He asked Gideon for a word away from the others, at the far end of the Spectral terrace balustrade, before he asked why Gideon had been asking about him.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "rowan_x_q_shook_hand": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He shook Gideon's bare hand on the Spectral terrace the Sunday the file went out.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "rowan_x_q_discreet": {
+   "who": "rowan",
+   "cat": "about_rowan",
+   "text": "Asked by Leona what he and Gideon were writing in the reading room, he smiled and said nothing.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "livvie_x_q_letter": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "A letter from home in her first term: her mom lost the night shifts at the care home, Danny spent two nights in hospital with his chest, and the landlord wants eight hundred Bucks inside a fortnight or the house goes. Her plan was to take it out of next year's column.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "rowan_x_q_livvie_letter": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He was at the Campus Store post window when Livvie read the letter about her mom's rent, and she told him straight out.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "livvie_x_q_kind_column": {
+   "who": "livvie",
+   "cat": "habit",
+   "text": "Along the bottom of her sheet she keeps a strip of names: everybody who gave her something honestly, and what it was. It is a column of kindnesses, not of debts.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "livvie_x_q_sock": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "Rowan gave her the mainland notes from his sock, about thirty Bucks, for her mom's rent. She smoothed them flat one by one, counted them twice and said only \"Thank you.\"",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "livvie_x_q_tin": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "Mama passed a biscuit tin round the dinner table for her mom's rent, without a speech. Livvie took it in front of everybody and wrote every name down.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "livvie_x_q_well": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "In the week of her mom's rent she put her best card, the Crystal Well, up for sale.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "livvie_x_q_fainted": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "In the week of her mom's rent she fainted at the drawing table in the Design Lab and spent two days in the infirmary with Camille.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "livvie_x_q_true_line": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "On the morning the money went home she wrote her mom the first true letter: \"It's hard here. It's harder than I've been saying. I'm not on my own.\"",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "rowan_x_q_livvie_columns": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He was at the harbor counter the morning Livvie sent eight hundred Bucks home, and she gave him the receipt with a card drawn on the back.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "rowan_x_q_livvie_columns_late": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He missed the boat the morning Livvie sent eight hundred Bucks home, and asked her after; she gave him the receipt with a card drawn on the back.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "cati_x_q_crew": {
+   "who": "cati",
+   "cat": "trait",
+   "text": "The ferry crew will swap mainland Bucks for island coins at the bottom of the gangway on boat mornings, three coins for two Bucks, about a hundred and fifty Bucks a boat. Cati knows because she works the lines.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "tomi_x_q_heads": {
+   "who": "tomi",
+   "cat": "trait",
+   "text": "He reads the money-order rule as \"a hundred a head, a month, and they look at your face\": any head will do, so a friend can send money home in their own name.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "dex_x_q_buyer": {
+   "who": "dex",
+   "cat": "trait",
+   "text": "His collectors on the mainland pay in Bucks and can pay anybody over there directly; he takes his commission off the top first.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "gideon_x_q_livvie_offer": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "He offered to change Livvie's coins into his mainland notes one for one, with no limit, for a small favor later.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "gideon_x_q_brant_iou": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "He paid Brant Kessler's lost Charter stake of eight hundred coins at the Rare Hall gate and wrote a third IOU in Brant's name.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "maisie_x_q_table_died": {
+   "who": "maisie",
+   "cat": "event",
+   "text": "The studio table of The Top Deck died on camera in the middle of a game. Gani gave her ten days to the live show: \"Fix it. Don't improve it. And not projector four.\" She said \"Aye. Course.\"",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "gani_x_not_four": {
+   "who": "gani",
+   "cat": "habit",
+   "text": "Projector four in the Broadcast Studio stands on its own by the wall with his yellow note taped on top: NOT FOUR. —G. Nobody touches it.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "rowan_x_q_maisie_booked": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "Bex booked him live on The Top Deck against Maisie, on the studio table once Maisie had fixed it: a whole game under load.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "maisie_x_q_inbetween": {
+   "who": "maisie",
+   "cat": "opinion",
+   "text": "She says the island's Creatures only stand and flicker because nobody ever drew the pictures in between; a walk is a lot of pictures flicked fast.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "maisie_x_q_plow_first": {
+   "who": "maisie",
+   "cat": "plan",
+   "text": "The first Creature that ever moves on the island was to be her own Debt-O-Tron Model Scrap Plow, because it has a face and arms.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "merrick_x_q_cine": {
+   "who": "merrick",
+   "cat": "event",
+   "text": "He had an old cine projector from a house clearance off the boat beside his red stall, and sold its motor for Maisie's studio table.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "dex_x_q_scanners": {
+   "who": "dex",
+   "cat": "event",
+   "text": "He keeps three dead card scanners by his counter that are not for sale; when they were asked for in Maisie's name he gave them away for one working by Christmas.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "silas_x_q_spare_prism": {
+   "who": "silas",
+   "cat": "event",
+   "text": "He gave a spare cut-glass prism out of a crate at the lighthouse for Maisie's table, because he was asked properly. The lamp is not a parts bin.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "wren_x_q_frames": {
+   "who": "wren",
+   "cat": "event",
+   "text": "She drew eight frames of a Scrap Plow step for Maisie's studio table, after asking how the walk should feel, not look.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "wren_x_q_ninth": {
+   "who": "wren",
+   "cat": "secret",
+   "text": "Under the eight frames of the walk she put a ninth, face down: the Scrap Plow turning its head and lifting an arm in greeting. She never told Maisie.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "junho_x_q_timing": {
+   "who": "junho",
+   "cat": "event",
+   "text": "He checked Wren's eight frames for Maisie's Scrap Plow in a loop until every rivet went the same way: \"Version one point oh.\"",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "keoni_x_q_power": {
+   "who": "keoni",
+   "cat": "opinion",
+   "text": "He says Maisie's porch is a kettle circuit with a workbench on it; the Broadcast Studio runs on the domes' line, which is Helical's.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "helical_x_q_move": {
+   "who": "helical",
+   "cat": "opinion",
+   "text": "He let Maisie into the plant under the Trial Domes for her studio table: \"Make it move. That's plenty for one year.\" Asked about solid light, he changed the subject.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "maisie_x_q_burned": {
+   "who": "maisie",
+   "cat": "event",
+   "text": "The night before the live show she bridged a blown fuse on the studio table. Projector four smoked and Gani's spare headset melted on its hook. Nobody was hurt; she sat on the floor a long time: \"I took the guard off.\"",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "maisie_x_q_limiter": {
+   "who": "maisie",
+   "cat": "event",
+   "text": "She built a limiter into the studio table, a brass box marked DO NOT BRIDGE: the hologram runs at half brightness, all the way.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "gani_x_q_headset": {
+   "who": "gani",
+   "cat": "event",
+   "text": "Projector four burned out the night before Maisie's show, and his spare headset melted into an S on the hook. She told him herself, before he asked.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "rowan_x_q_maisie_why": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "The night before the show he told Maisie no when she wanted to bridge the fuse, and said why. She put the wire down and built a limiter instead.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "rowan_x_q_maisie_dont": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "The night before the show he only said \"Don't\" when Maisie bridged the fuse. She did it anyway, and projector four burned.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "rowan_x_q_maisie_lamp": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "The night before the show he held the work light while Maisie bridged the fuse, and projector four burned.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "rowan_x_q_maisie_night": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He was in the Broadcast Studio the night projector four burned out.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "maisie_x_q_walked": {
+   "who": "maisie",
+   "cat": "event",
+   "text": "On The Top Deck, live, her Scrap Plow walked across the studio table: the first Creature that ever moved on the island.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "bex_x_q_speechless": {
+   "who": "bex",
+   "cat": "event",
+   "text": "When Maisie's Scrap Plow walked on The Top Deck, Bex forgot to talk for a whole sentence, then said: \"BREAKING. It walked.\"",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "maisie_x_q_not_yet": {
+   "who": "maisie",
+   "cat": "event",
+   "text": "After the show she put her hand into the walking Scrap Plow and it went straight through the light. \"Not yet,\" she said, and once more, quieter.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "rowan_x_q_maisie_show": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He played Maisie live on The Top Deck on the studio table she rebuilt, the night her Scrap Plow walked. She gave him the fuse from her tin.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k86-q-maisie"
+  },
+  "noor_x_q_sundays": {
+   "who": "noor",
+   "cat": "habit",
+   "text": "On Sunday evenings she sits by the window of the Ash and Ante with a pot of tea and judges Swap Night disputes from her seat, one sentence each.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k87-q-noor"
+  },
+  "noor_x_q_review_asked": {
+   "who": "noor",
+   "cat": "opinion",
+   "text": "Seeing the photograph of the island final behind Maeve's bar, she asked whether anyone had ever reviewed the ruling, and said she would not review it unless a party asked.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k87-q-noor"
+  },
+  "maeve_x_q_photo_wall": {
+   "who": "maeve",
+   "cat": "history",
+   "text": "The framed photograph on the wall behind the bar at the Ash and Ante shows the island final twelve years ago: Vigo and Merrick at the corner table, Ansel standing with his eyes shut.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k87-q-noor"
+  },
+  "merrick_x_q_champion": {
+   "who": "merrick",
+   "cat": "history",
+   "text": "He won the island final twelve years ago on Ansel's ruling, and has told it so often he no longer knows which version is true.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k87-q-noor"
+  },
+  "ansel_x_q_reason": {
+   "who": "ansel",
+   "cat": "opinion",
+   "text": "In the island final he ruled Vigo's discard void because he reckoned that Controlled Attack, counting as an additional Action, did not set off Arthor. He was never sure of that reason.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k87-q-noor"
+  },
+  "maeve_x_q_order": {
+   "who": "maeve",
+   "cat": "event",
+   "text": "On the night of the island final she saw who reached first: Toras swung, then Arthor did his trick.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k87-q-noor"
+  },
+  "maeve_x_q_photo": {
+   "who": "maeve",
+   "cat": "event",
+   "text": "She took the photograph of the island final herself. Close up, Vigo holds five cards in gray sleeves and one in red, and Merrick has always played in red.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k87-q-noor"
+  },
+  "vigo_x_q_count": {
+   "who": "vigo",
+   "cat": "history",
+   "text": "He counted two cards in Merrick's hand at the start of his last turn in the island final, and knows Arthor answers every Spell, additional Action or not. He never counted again before the King cast.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k87-q-noor"
+  },
+  "rowan_x_q_courier": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He read the Courier's report of the island final in the bound volumes in the Library. It names the wrong Attack, Heavy Hit, but has Toras swinging before Arthor.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k87-q-noor"
+  },
+  "noor_x_q_ruling": {
+   "who": "noor",
+   "cat": "event",
+   "text": "Her ruling on the island final: Ansel's decision was correct and his reason was not; Vigo was right about Arthor and wrong about the count. One card when the King cast, nothing owed.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k87-q-noor"
+  },
+  "noor_x_q_kind": {
+   "who": "noor",
+   "cat": "fear",
+   "text": "Before reading her ruling to the men it was about, she said she is good at being correct and does not know whether that is the same as being kind.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k87-q-noor"
+  },
+  "vigo_x_q_known": {
+   "who": "vigo",
+   "cat": "event",
+   "text": "Hearing Noor's ruling at the anvil, he said he had known for twelve years. Page forty of the rulebook: an effect that counts cards counts them when it happens.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k87-q-noor"
+  },
+  "ansel_x_q_letter_open": {
+   "who": "ansel",
+   "cat": "event",
+   "text": "He opened the committee's letter after twelve years, with Noor's ruling in his other hand. It said the same, and he laughed: 'Right and wrong at once. That's judging.'",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k87-q-noor"
+  },
+  "rowan_x_q_came_along": {
+   "who": "rowan",
+   "cat": "about_rowan",
+   "text": "He went with Noor when she read her ruling on the island final to the men it was about.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k87-q-noor"
+  },
+  "rowan_x_q_witness": {
+   "who": "rowan",
+   "cat": "about_rowan",
+   "text": "He is named as witness on Noor's ruling on the island final; she gave him the fair copy.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k87-q-noor"
+  },
+  "noor_x_q_hook": {
+   "who": "noor",
+   "cat": "event",
+   "text": "Maeve hung a hook for Noor's teacup at the Ash and Ante, forged by Vigo: five nights at the table, or one ruling. House rule.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k87-q-noor"
+  },
+  "noor_x_q_alone": {
+   "who": "noor",
+   "cat": "opinion",
+   "text": "After going to Vigo alone with her ruling she told Rowan: 'You let me be correct on my own. I am good at that. I did not want to be.'",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k87-q-noor"
   },
   "bram_x_card_bread": {
    "who": "bram",
@@ -119440,6 +120951,13 @@
    "from": 1,
    "label": "mentor",
    "text": "Her charge: fourteen, signed for by the hour, and never once talked down to.",
+   "public": true
+  },
+  "thandi>branden": {
+   "v": 2,
+   "from": 1,
+   "label": "mentor",
+   "text": "Her other charge: ten, indoors by seven, and the only resident who has tried to forge the book. She has never once raised her voice to him.",
    "public": true
   },
   "thandi>pippa": {

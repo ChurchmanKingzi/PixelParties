@@ -382,7 +382,6 @@ module.exports = {
     // this flag without needing the summoned creature's hooks to fire.
     await engine.runHooks('onCardEnterZone', {
       enteringCard: inst, toZone: 'support', toHeroIdx: heroPick.heroIdx,
-      _skipReactionCheck: true,
       ...engine.deckHookExtras(),
       _summonedByCosmic: true,
       _summonedBy: CARD_NAME,

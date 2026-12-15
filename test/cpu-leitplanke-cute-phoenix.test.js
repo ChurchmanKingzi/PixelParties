@@ -381,3 +381,19 @@ test('Heinz antwortet selbst, sobald eine geschützte Karte auf der Hand liegt',
   e.gs.players[0].hand = [PHOENIX];
   assert.deepEqual(Leitplanken.antwort(e, 0, { ...heinz, eligibleIndices: [0] }), { selectedCards: [] }, 'nur die Reserve: nichts abwerfen');
 });
+
+test('Phoenix der Hand bleibt auch, wenn Summoning Magic 3 noch fehlt, aber bald erreichbar ist', () => {
+  // Spielgestalter 14.12.2026: „Ja, das ist eine gute Zusatzregel."
+  const mitStufe = (lvl, opts) => { const e = attrappe(opts); e.heroSchoolLevel = (s, seite, hi) => (hi === 0 ? lvl : 0); return e; };
+  const ohneSM = ['Frolake', BIRD];
+  // SM 2 + eine Summoning Magic auf der Hand → bald.
+  assert.ok(Leitplanken.abwurfWert(mitStufe(2, { hand: [PHOENIX, 'Summoning Magic', 'Frolake'], deck: ohneSM }), 0, PHOENIX, {}) >= 300);
+  // SM 2, keine auf der Hand, aber eine im Deck → bald.
+  assert.ok(Leitplanken.abwurfWert(mitStufe(2, { hand: [PHOENIX, 'Frolake'], deck: [...ohneSM, 'Summoning Magic'] }), 0, PHOENIX, {}) >= 300);
+  // SM 1 und nur eine Summoning Magic auf der Hand: noch zu weit.
+  assert.ok(Leitplanken.abwurfWert(mitStufe(1, { hand: [PHOENIX, 'Summoning Magic', 'Frolake'], deck: [...ohneSM, 'Summoning Magic'] }), 0, PHOENIX, {}) < 300);
+  // SM 1 und zwei auf der Hand (bzw. Performance): schließbar.
+  assert.ok(Leitplanken.abwurfWert(mitStufe(1, { hand: [PHOENIX, 'Summoning Magic', 'Performance'], deck: ohneSM }), 0, PHOENIX, {}) >= 300);
+  // SM 2, aber keine Summoning Magic mehr in Hand oder Deck: nicht bald.
+  assert.ok(Leitplanken.abwurfWert(mitStufe(2, { hand: [PHOENIX, 'Frolake'], deck: ohneSM }), 0, PHOENIX, {}) < 300);
+});

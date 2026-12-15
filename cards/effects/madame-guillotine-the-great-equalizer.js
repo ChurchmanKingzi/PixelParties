@@ -39,6 +39,8 @@
 //     mit und ohne Aktionskosten.
 //   • `onCardEnterZone` mit `_isPlacement` — eine Creature wird in eine
 //     Support Zone des Gegners platziert.
+//   • `onCreaturePlaceResolved` (14.12.2026) — ein Handspiel, das ein
+//     „place" ist (Deepsea-Tauschplatz, 500 Piranhas): keine Aktion mehr.
 //
 //  DER ZUSTAND (Verwahrung, Siegel, Rueckkehr) liegt NICHT hier, sondern
 //  in `_ability-verwahrung-shared.js` + Engine: er muss weiterlaufen, wenn
@@ -132,6 +134,13 @@ module.exports = {
       if (t !== 'spell' && t !== 'attack' && t !== 'creature') return;
       if (t === 'creature' && karteSchonGezaehlt(ctx._engine, ctx.playedCard)) return;
       await fallbeil(ctx, 'performed an Action');
+    },
+    // ★ Spielgestalter 14.12.2026 („'place' gilt nicht als Action"): ein Handspiel, das ein Place ist (Deepsea-Tauschplatz, 500 Piranhas), meldet kein
+    // `onAnyActionResolved` mehr, sondern `onCreaturePlaceResolved` (`engine.runHooks`) — für Madame „places a Creature", wie bisher ein Auslöser.
+    onCreaturePlaceResolved: async (ctx) => {
+      if (!gegnerHandelt(ctx, ctx.playerIdx)) return;
+      if (karteSchonGezaehlt(ctx._engine, ctx.playedCard)) return;
+      await fallbeil(ctx, 'placed a Creature');
     },
     onReactionResolved: async (ctx) => {
       if (!gegnerHandelt(ctx, ctx.playerIdx)) return;

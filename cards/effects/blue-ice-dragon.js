@@ -1,4 +1,5 @@
 const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
+const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 // ═══════════════════════════════════════════
 //  CARD EFFECT: "Blue-Ice Dragon"
 //  Creature (Destruction Magic + Summoning Magic, Lv3, Normal) —
@@ -54,12 +55,12 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //  Haste. Deshalb ist Haste der Standard und wird
 //  nur auf dem selbstgewählten Gratisweg unterdrückt.
 //
-//  Beschwört ein fremder Effekt ihn selbst "as an
-//  additional Action" (Pinta, Kasperov, …;
-//  `ctx._alsZusatzaktion`), ist die Zusatzaktion schon
-//  vergeben: KEINE Rückfrage, und er bekommt Haste,
-//  als wäre eine Aktion für ihn ausgegeben worden
-//  (Als Ruling 10.10.).
+//  Beschwört ein EFFEKT ihn (Salt Ray, Monster in a Bottle,
+//  Pinta, Kasperov, …; `ctx._isNormalSummon !== true` bzw.
+//  `ctx._alsZusatzaktion`), gibt es KEINE Rückfrage: ohne
+//  weitere Aktionskosten, und er erleidet ganz normal
+//  Summoning Sickness (kein Haste; Spielgestalter
+//  14.12.2026, ersetzt Als Ruling 10.10.).
 //
 //  ── ③ Aktiv-Effekt (einmal pro Zug, Main Phase) ──
 //  Ziel auf dem Feld wählen: ist es bereits Frozen,
@@ -98,21 +99,20 @@ function makeSacrificeSpec(engine) {
 }
 
 /** Steht in der Action Phase noch ein Aktionsplatz zur Verfügung? */
-function actionSlotAvailable(gs, pi, heroIdx) {
+function actionSlotAvailable(gs, pi, heroIdx, engine) {
   if (gs.currentPhase !== 3) return false;
   const ps = gs.players[pi];
   if (!ps) return false;
   if ((ps.heroesActedThisTurn || []).length === 0) return true;
-  const hasBonus = (ps.bonusActions?.heroIdx === heroIdx && (ps.bonusActions.heroOwner ?? pi) === pi /* Styx 28.9.: Seite */ && ps.bonusActions.remaining > 0)
-    || ((ps._bonusMainActions || 0) > 0);
-  return !!hasBonus;
+  // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
+  return !!engine?.bonusPlatzFuer?.(pi, heroIdx, pi);
 }
 
 /** Ist der GRATIS-Weg der einzig mögliche? Dann entfällt die Rückfrage. */
-function freeSummonForced(gs, pi, heroIdx) {
+function freeSummonForced(gs, pi, heroIdx, engine) {
   const isMainPhase = gs.currentPhase === 2 || gs.currentPhase === 4;
   if (isMainPhase) return true;
-  return !actionSlotAvailable(gs, pi, heroIdx);
+  return !actionSlotAvailable(gs, pi, heroIdx, engine);
 }
 
 /** Kann dieser Held Blue-Ice Dragon überhaupt beschwören (lebt,
@@ -214,6 +214,8 @@ async function zahleOpfer(ctx, allFullDrop, req = null) {
 }
 
 module.exports = {
+  // ★ Spielgestalter 14.12.2026: die Wahl „Additional Action / Use your Action" bleibt auch als erste Aktion der Action Phase.
+  freiwilligeZusatzaktion: true,
   // Vertrag fuer Effekte, die eine Creature mit Opferkosten in einen BELEGTEN Platz beschwoeren (Pinta): die
   // Kostenbeschreibung, wie `resolveSacrificeCost` sie versteht. Mit `requiredInstIds` fragt der Effekt per
   // `engine.canSatisfySacrifice`, ob die Creature in einer bestimmten Zone als Opfer taugt.
@@ -236,7 +238,7 @@ module.exports = {
   inherentAction(gs, pi, heroIdx, engine) {
     if (!engine) return false;
     if (!engine.canSatisfySacrifice(pi, makeSacrificeSpec(engine))) return false;
-    return freeSummonForced(gs, pi, heroIdx);
+    return freeSummonForced(gs, pi, heroIdx, engine);
   },
 
   // Volle Zonen: die beiden Opfer machen ja gerade Platz. Ein Held mit
@@ -301,12 +303,17 @@ module.exports = {
     // ── Beschwörungsart ──
     // `ctx.isInherentAction` ist bereits true, wenn der Gratisweg
     // erzwungen war; dann gibt es nichts zu fragen.
-    // Beschwört ein FREMDER Effekt ihn „as an additional Action" (Pinta, Kasperov …; `ctx._alsZusatzaktion`),
-    // ist die Zusatzaktion schon vergeben: keine Rückfrage, und er zählt NICHT als „by its own effect" —
-    // er bekommt Haste wie nach einer ausgegebenen Aktion (Als Ruling 10.10.).
-    const fremdeZusatzaktion = !!ctx._alsZusatzaktion;
-    let freeSummon = !fremdeZusatzaktion && !!ctx.isInherentAction;
-    if (!freeSummon && !fremdeZusatzaktion) {
+    // Beschwört ein EFFEKT ihn (Salt Ray, Monster in a Bottle, Pinta, Kasperov, Ushabti … — erkennbar daran, dass es KEINE vom Spieler
+    // angestoßene Beschwörung ist: `ctx._isNormalSummon !== true`, oder `ctx._alsZusatzaktion`), gibt es keine Wahl: die Beschwörung kostet
+    // keine weitere Aktion (der Effekt hat sie schon bezahlt bzw. braucht keine) und zählt NICHT als „by its own effect" gewählt —
+    // also KEINE Rückfrage, und er erleidet ganz normal Summoning Sickness (kein Haste, kein Effekt im Beschwörungszug).
+    // (Spielgestalter 14.12.2026; ersetzt Als Ruling 10.10., nach dem Pinta/Kasperov-Beschwörungen Haste bekamen.)
+    const durchEffekt = !!ctx._alsZusatzaktion || ctx._isNormalSummon !== true;
+    let freeSummon = durchEffekt || !!ctx.isInherentAction;
+    // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): auch als erste Aktion der
+    // Action Phase („Hauptaktion zuerst") — „Additional Action" spart die Hauptaktion (`freiwilligeZusatzaktion`). Bezahlt dort eine Gewährung/Bonusaktion
+    // oder sperrt Duigno Zusatzaktionen, gibt es keine Wahl (`ZusatzaktionKosten.angebotGilt`); außerhalb der Action Phase wie bisher.
+    if (!freeSummon && ZusatzaktionKosten.angebotGilt(engine, pi, heroIdx, CARD_NAME)) {
       const choice = await engine.promptGeneric(pi, {
         type: 'confirm',
         title: CARD_NAME,
@@ -316,6 +323,8 @@ module.exports = {
         cancelLabel: '⚔️ Use your Action (may use its effect this turn)',
         cancellable: true,
         gerrymanderEligible: true,
+        // CPU-Lernkanal: der Preis ist Tempo (kein Effekt im Beschwörungszug).
+        ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'nachteil', was: 'tempo' }),
       });
       // `cancelled` heißt hier "zweite Beschriftung gewählt", nicht
       // "abgebrochen" — der Abbruchweg ist bereits durch die Opferwahl
@@ -426,8 +435,9 @@ module.exports = {
   hooks: {
     /**
      * Haste stempeln, sofern NICHT über den eigenen Gratisweg
-     * beschworen. Steht kein Merker (Beschwörung durch eine fremde
-     * Karte, die `beforeSummon` überspringt), gilt der Standard: Haste.
+     * beschworen. Effekt-Beschwörungen setzen den Merker in `beforeSummon`
+     * (kein Haste). Steht kein Merker (Weg ohne `beforeSummon`, z. B.
+     * Platzieren), gilt der Standard: Haste.
      */
     onPlay: (ctx) => {
       // NUR beim eigenen Beschwoeren. Die Engine setzt am Summon-Pfad

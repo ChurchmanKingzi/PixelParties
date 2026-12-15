@@ -113,7 +113,7 @@ Vorratszeilen (für `P_VIKTOR`, `93-talk-g2.js`):
 
 **Bibel-Tagesplan** (`cast.CAST.viktor.schedule`): weekday: Morning design_lab, Midday ruins_field, Afternoon cliff_path, Evening commons_kitchen, Night campsite · weekend: Morning waterfall, Midday north_shore, Afternoon bar, Evening campsite, Night old_observatory
 
-**Plätze im Spiel** (`STORY.talkAt`, 8): `waterfall` (g2_viktor_post), `commons_kitchen` (g2_viktor_eve), `quad` (g2_viktor_fair), `bonfire_pit` (g2_viktor_bonf), `harbor` (g2_viktor_town), `night_market` (g2_viktor_market), `beach_cove` (g2_viktor_beach), `commons_kitchen` (g2_viktor_map)
+**Plätze im Spiel** (`STORY.talkAt`, 10): `waterfall` (g2_viktor_post), `commons_kitchen` (g2_viktor_eve), `quad` (g2_viktor_fair), `bonfire_pit` (g2_viktor_bonf), `harbor` (g2_viktor_town), `night_market` (g2_viktor_market), `beach_cove` (g2_viktor_beach), `commons_kitchen` (g2_viktor_map), `commons_shore` (sd2_ev), `commons_shore` (sd3_fh)
 
 Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` und `node academy/tools/writing/state.js viktor --day N`.
 
@@ -137,7 +137,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:1945` (8 Zeilen):
+`93-talk-g2.js:1947` (8 Zeilen):
 
 - [UPK()] "…." He checks the compass. "In case."
 - [(s) => s.minutes >= 420 && s.minutes < 840] "Mornings I'm out at the lighthouse on the point. At low water you can see the reef from the rocks under it."

@@ -21,6 +21,9 @@
 //    („1 pro Zug / pro Spiel", `oncePerGame`-Stempel, `spellPlayCondition`) gelten auch dafür.
 //  · Kosten: keine — die Karte ist bereits gespielt; kein Gold, keine
 //    Aktion, keine zweite Karte aus der Hand.
+//  · Spielgestalter 14.12.2026: der Zweitguss ist eine zweite NUTZUNG desselben
+//    Spells und zählt als gespielter Spell (Zähler, `effektGussVerbuchen`); was das
+//    erneute Wirken begrenzt, sperrt ihn (Beispiel des Gestalters: Friendship 1).
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
@@ -70,6 +73,11 @@ module.exports = {
       if (spellScript.oncePerGame || spellScript.oncePerGameKey) return;
       try { if (typeof spellScript.spellPlayCondition === 'function' && !spellScript.spellPlayCondition(gs, pi, engine)) return; }
       catch (err) { console.error('[Saya] spellPlayCondition', ctx.spellName, err.message); }
+      // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): auch die übrigen Karten- und Heldensperren gelten für den Zweitguss (W5b-B13: vollständiges erneutes Wirken) —
+      // Nasty Prank aus der Kette des Erstgusses („cannot perform another Spell with that name"), Nulled/Silenced, Divine Gift of Creation, `blocksCardPlay`, `canPlayCard` …
+      // Bewusst NICHT Thalia (1 Kopie je Support Spell pro Zug): der Zweitguss ist dieselbe Kopie, keine weitere — auch nach der Entscheidung vom 14.12.2026 (zweite NUTZUNG desselben
+      // Spells, keine zweite Kopie). Friendship 1 („you cannot use any other Support Magic Spells this turn", `supportSpellLocked`, gesetzt VOR diesem Hook) sperrt ihn dagegen ausdrücklich.
+      if (engine.effektGussKartenSperre(pi, heroIdx, ctx.spellName, { heroOwner: feld })) return;
 
       const confirmed = await ctx.promptConfirmEffect({
         title: CARD_NAME,
@@ -95,6 +103,13 @@ module.exports = {
           cardName: ctx.spellName, zone: 'hand', heroIdx,
           _skipReactionCheck: true,
         });
+        // ★ Spielgestalter 14.12.2026: „Sayas Spell ist explizit eine zweite Nutzung desselben Spells und zählt als solche." — der Zweitguss ist ein GESPIELTER Spell
+        // (`spellsPlayedThisTurn`/`-Game`, `onEffectCountedAsArt`) und eine Nutzung dieses Spells (Einmal-Limits/Thalia: `effektGussVerbuchen`), auch in der Kette negiert;
+        // nur ein Abbruch in seiner Zielwahl zählt nicht. Die Sperren dafür (Friendship 1, Einmal-Klauseln …) stehen oben VOR dem Angebot.
+        if (!(gs._spellCancelled && !gs._spellNegatedByEffect)) {
+          engine.effektGussVerbuchen(pi, ctx.spellName);
+          await engine.zaehleAlsArt('spell', { pi, heroIdx, heroOwner: feld, name: ctx.spellName, karte: true });
+        }
       } catch (err) {
         console.error(`[Engine] Saya second cast error for "${ctx.spellName}":`, err.message);
       }

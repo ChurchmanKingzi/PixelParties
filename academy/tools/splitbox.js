@@ -3,7 +3,7 @@
 const fs=require('fs'),path=require('path');
 const W=+(process.env.W||80), MAX=+(process.env.MAX||4), WRITE=process.argv.includes('--write'), V=process.argv.includes('-v');
 const lines=t=>{t=t.replace(/\*/g,'');let n=0;for(const para of t.split('\n')){let cur=0;n++;for(const w of para.split(' ')){if(!cur){cur=w.length;continue}if(cur+1+w.length>W){n++;cur=w.length}else cur+=1+w.length}}return n};
-const files=fs.readdirSync('src').filter(f=>/^\d.*\.js$/.test(f)).sort();
+const files=require('./lib').files('src');
 const texts={},owner={};
 for(const f of files){texts[f]=fs.readFileSync(path.join('src',f),'utf-8');const re=/\bscene\("([^"]+)"/g;let m;while((m=re.exec(texts[f])))owner[m[1]]=[f,m.index];}
 function activeRanges(f){const t=texts[f];const re=/\bscene\("([^"]+)"/g;const st=[];let m;while((m=re.exec(t)))st.push([m.index,m[1]]);const r=[];st.forEach(([i,id],k)=>{if(owner[id][0]===f&&owner[id][1]===i)r.push([i,k+1<st.length?st[k+1][0]:t.length])});return r}
