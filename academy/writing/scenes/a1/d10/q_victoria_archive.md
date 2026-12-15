@@ -19,7 +19,7 @@ Professor Helical erklärt, dass Gelöschtes nur vergessen ist, bis etwas darüb
 ## Festgelegt
 - `STORY.archive`: 61 Folgen, Rettung nach Abenden seit der Löschnacht RATE = 92/81/67/52/38/24/11/0 Prozent; ein Abend zählt ab 18:30.
 - Der graue Turm steht im Studio, rote Lampe 18:30–20:00 jeden Abend, solange Bex sendet (Sendung Di/Fr, sonst eine Stunde Chat).
-- Bex hört nur auf das Argument der Rechnung, nicht „for Ophelia“. Zettel über der Lampe: DO NOT RECORD. NOT EVEN ME. —B.
+- Bex hört nur auf das Argument der Rechnung, nicht „for Ophelia“. Zettel über der Lampe: DO NOT RECORD. NOT EVEN ME. —B. Im Studio klebt sie ihn gleich an; trifft Rowan sie draußen, schreibt sie ihn und hält ihn hoch („That goes over the red lamp.“).
 - Fehlt der Turm (Zustand 3), heißt die Stelle „Where the archive machine stood“.
 - Abholen und Zurückbringen laufen auch nach Abschluss oder Verfall der Quest weiter (Turm fehlt nie für immer).
 
@@ -32,9 +32,9 @@ Helical entschuldigend und genau; Bex einmal leise.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~550 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_helical` — 71-q-victoria.js:674 · ~133 Wörter
-- `q_victoria_stop` — 71-q-victoria.js:744 · ~183 Wörter
+**Code-Szenen** (3, zusammen ~599 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_victoria_helical` — 71-q-victoria.js:683 · ~133 Wörter
+- `q_victoria_stop` — 71-q-victoria.js:753 · ~232 Wörter
 - `varchive_look` — 71-q-victoria-archive.js:69 · ~234 Wörter
 
 **Auslöser:**
@@ -77,7 +77,7 @@ Helical entschuldigend und genau; Bex einmal leise.
 - +q_victoria_h_told (`q_victoria_helical`)
 - Rowan erfährt helical_x_q_recover („'Deleted is a promise the machine makes and rarely keeps.' Deleted recordings can be brou…“) (`q_victoria_helical`)
 
-**Figuren (Anzahl Redezeilen):** helical (4), bex (4)
+**Figuren (Anzahl Redezeilen):** bex (5), helical (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

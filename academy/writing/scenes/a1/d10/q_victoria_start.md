@@ -22,7 +22,9 @@ Victoria kommt über den Quad und sagt die Vorladung ihrer Schwester Wort für W
 - Lage: Am Abend vor d0 um 21:08 lief im Gemeinschaftsraum der alte Clip (letzter Frühling, Tag der offenen Tür, 30 Sekunden Victorias Kommentar zum Moonlight Butterfly), neu hochgeladen auf fremdem Konto; erst einer, dann vier machten ihre Stimme nach. Ophelia lieh sich um 22:40 Cas' Studioschlüssel („parasol“; ohne Cas: Victorias Schlüssel vom Haken), ging um 23:52 hinunter, war um 0:26 zurück.
 - Zeiten des Tages d0: Bex verkündet die Löschung um 07:04 in der Mess (auf einem Stuhl stehend; sie sendet nicht morgens). Victoria liest die Vorladung in der Mittagspause um 12:10 (sie hat bis 14:00 Unterricht), Ophelia kommt um 12:15 ihre Bücher holen: „Leave it. It's mine to carry.“ und geht elf Minuten zu früh zum Unterricht (12:30).
 - Ohne Mr. Abernathy (`cas_hollowed`): Victoria sah nur ihren eigenen Schlüssel zum Kommentarpult am Morgen verkehrt herum am Haken hängen. Sonst nennt sie ihn hier schon (`q_victoria_k_cas`: Gesprächsoption bei Cas offen). Kennt Rowan `ophelia_x_kessler_list`, weiß er schon von einer Liste (Rowans Fragen R_LIST/R_KNEW frei).
-- Victoria sitzt bis zur Anhörung werktags 14–17 auf ihrer Bank am Quad.
+- Victoria sitzt bis zur Anhörung werktags 14–17 auf ihrer Bank am Quad (am Tag H nur bis 15:15).
+- Die Vorladung nennt die Löschnacht mit Wochentag und Schultag („on the night of Sunday, the thirty-fifth day of term“, ausgeschrieben).
+- „Ophelia should hear it from you.“: Victoria sagt es ihr an der dritten Säule (vor 14:04 warten beide bis 14:04, die Uhr springt mit) bzw. im Krankensaal; Ophelia geht danach zurück an ihren Platz.
 - Archiv (`STORY.archive.wipe`) und Fragenliste (`STORY.hearing.start`) beginnen hier.
 
 ## Ton
@@ -34,9 +36,9 @@ Ruhig, exakt, Zahlen statt Gefühle. Victoria ohne Zusammenziehungen; Rowan spü
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~778 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_start` — 71-q-victoria.js:214 · ~767 Wörter
-- `q_victoria_menu` — 71-q-victoria.js:1036 · ~11 Wörter
+**Code-Szenen** (2, zusammen ~783 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_victoria_start` — 71-q-victoria.js:215 · ~772 Wörter
+- `q_victoria_menu` — 71-q-victoria.js:1052 · ~11 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_victoria_start` → `q_victoria_start` 14:15–16:45

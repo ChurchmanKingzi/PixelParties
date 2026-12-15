@@ -20,7 +20,8 @@ Nathan, Marit und Ravi kommen an je einem Tag an Victorias Bank und fragen nach 
 - Frager 15:00–16:30 an N1 (Nathan), N2 (Marit), N3 (Ravi), nur wenn Victoria auf dem Quad sitzt. Tag verpasst: Victoria hat es erzählt (`leak`).
 - Rowans Wahl kommt, solange die Frage erst halb ausgesprochen ist („Is it true your sister —“): Eine ganz gestellte Frage beantwortet Victoria immer ganz. „Let him/her ask.“ lässt die Frage zu Ende stellen.
 - Die Ziegen-Lüge an Nathan kostet bei Victoria einen Punkt („You said something untrue so that I would not have to say something true.“).
-- Ausweichen (`q_victoria_hidden`): ab dem Tag sitzt sie nachmittags im Ruheraum der Krankenstation (Nurse Moreau lässt sie), Frager finden sie nicht.
+- Ausweichen (`q_victoria_hidden`): ab dem Tag sitzt sie nachmittags im Ruheraum der Krankenstation (Nurse Moreau lässt sie), Frager finden sie nicht. Wird es an der Bank verabredet, geht sie sichtbar los zur Krankenstation; der Brunnen wird nur auf dem Quad genannt.
+- Solange sie versteckt ist (bis einschließlich Tag H), sitzt Ophelia nachmittags draußen bei der Bank vor der Krankenstation statt hinter der dritten Säule. Sagt Victoria es ihr im Krankensaal, geht Ophelia danach wieder hinaus auf ihre Bank.
 
 ## Ton
 Leicht komisch bei den Fragern, dann ernst; Victoria findet ihren Ausweg selbst.
@@ -31,11 +32,11 @@ Leicht komisch bei den Fragern, dann ernst; Victoria findet ihren Ausweg selbst.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~829 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_ask_nathan` — 71-q-victoria.js:549 · ~271 Wörter
-- `q_victoria_ask_marit` — 71-q-victoria.js:575 · ~205 Wörter
-- `q_victoria_ask_ravi` — 71-q-victoria.js:598 · ~200 Wörter
-- `q_victoria_hide` — 71-q-victoria.js:437 · ~153 Wörter
+**Code-Szenen** (4, zusammen ~867 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_victoria_ask_nathan` — 71-q-victoria.js:558 · ~271 Wörter
+- `q_victoria_ask_marit` — 71-q-victoria.js:584 · ~205 Wörter
+- `q_victoria_ask_ravi` — 71-q-victoria.js:607 · ~200 Wörter
+- `q_victoria_hide` — 71-q-victoria.js:438 · ~191 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_victoria_nathan` → `q_victoria_ask_nathan` 15:00–16:30

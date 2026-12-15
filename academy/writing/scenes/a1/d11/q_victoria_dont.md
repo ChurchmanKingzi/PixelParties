@@ -33,11 +33,11 @@ Ophelia knapp, mit Zusammenziehungen, „Meaning what.“; Victoria eben und unb
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~831 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_dont` — 71-q-victoria.js:506 · ~279 Wörter
-- `q_victoria_tell` — 71-q-victoria.js:473 · ~417 Wörter
-- `q_victoria_confess` — 71-q-victoria.js:461 · ~96 Wörter
-- `q_victoria_oph_cold` — 71-q-victoria.js:989 · ~39 Wörter
+**Code-Szenen** (4, zusammen ~906 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_victoria_dont` — 71-q-victoria.js:515 · ~279 Wörter
+- `q_victoria_tell` — 71-q-victoria.js:476 · ~492 Wörter
+- `q_victoria_confess` — 71-q-victoria.js:464 · ~96 Wörter
+- `q_victoria_oph_cold` — 71-q-victoria.js:1005 · ~39 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_victoria_dont` → `q_victoria_dont` 18:00–21:30, wiederholbar
@@ -91,7 +91,7 @@ Ophelia knapp, mit Zusammenziehungen, „Meaning what.“; Victoria eben und unb
 - Affection ophelia -3 (Broke his word to me) (`q_victoria_confess`)
 - +q_victoria_oph_cold_told (`q_victoria_oph_cold`)
 
-**Figuren (Anzahl Redezeilen):** ophelia (16), victoria (11)
+**Figuren (Anzahl Redezeilen):** ophelia (16), victoria (12)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_victoria_dont` → Logik in 71-q-victoria.js

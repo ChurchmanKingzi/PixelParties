@@ -79859,9 +79859,10 @@ const LODGE_D = (s) => WD(s.day) && s.minutes < MIN(16, 50) ? s.day : (nextWD(s.
 const LIST_DAY = (s) => nextWD(D(s, "motion_d") + 1) || (D(s, "motion_d") + 1);
 const LIST_OUT = (s) => MOTION(s) && (s.day > LIST_DAY(s) || (s.day === LIST_DAY(s) && s.minutes >= MIN(14)));
 const LODGE_OPEN = (s) => RUN(s) && LIST_OUT(s) && VS(s, "side") !== "ophelia" && (s.day < D(s, "H") - 1 || (s.day === D(s, "H") - 1 && s.minutes < MIN(17)));
-const HIDDEN = (s) => !!D(s, "hidden") && s.day < D(s, "H");
+const HIDDEN = (s) => !!D(s, "hidden") && s.day <= D(s, "H");
 const SIDE_OPH = (s) => VS(s, "side") === "ophelia" && !Fq("broke")(s);
 const KNOWS_LIST = (s) => HR.unlocked(s, "list");
+const AT_BENCH_NOW = (s) => ON_QUAD() && DOW(s.day) <= 4 && IN_WIN(s, MIN(14), MIN(17));   // sie sitzt gerade sichtbar auf ihrer Bank
 const CAS_UP = UP("cas");
 // Brant gefallen (Akt 2, Bibel-Flag brant_hollowed; Kanon-Tag 40): sein Telefon lag bis zum Morgen nach der Löschnacht in seinem Zimmer im
 // dritten Stock, jemand von seinem Flur benutzte es (Annahme O-325); dann kam es mit seinen Sachen auf die Krankenstation.
@@ -79898,7 +79899,7 @@ scene("q_victoria_mimic", {
 
 // ═══════════════ Start: die Vorladung ═══════════════
 const LETTER = (s) => `*OFFICE OF THE CHANCELLOR. Miss O. Capulet, Year Two, Rare Hall. You are required to attend a disciplinary hearing in the Chancellor's Office, Administration Building, on ${DAYNAME(D(s, "H"))}, the ${TERMDAY(D(s, "H"))} day of term, at four o'clock in the afternoon.*`;
-const LETTER2 = (s) => `*Matter: entry into the Broadcast Studio without leave on the night of ${NIGHTDAY(s)}, and the deletion of recorded material belonging to Miss R. Calloway. Complainant: Miss R. Calloway. Present: the Chancellor; Ms. V. Laurent. The panel may exclude a student for the remainder of the term.*`;
+const LETTER2 = (s) => `*Matter: entry into the Broadcast Studio without leave on the night of ${NIGHTDAY(s)}, the ${TERMDAY(D(s, "d0") - 1)} day of term, and the deletion of recorded material belonging to Miss R. Calloway. Complainant: Miss R. Calloway. Present: the Chancellor; Ms. V. Laurent. The panel may exclude a student for the remainder of the term.*`;
 scene("q_victoria_start", {
   background: "quad", endAt: "@stay",
   steps: [
@@ -80104,7 +80105,7 @@ scene("q_victoria_ask_interview", {
     ME("\"Bex wants something in return for her help. An interview with you. On The Top Deck. No cuts.\""),
     ...G(Fq("deal_promised"), [
       VI(`"You told her yes. Before you asked me."`),
-      N("She is quiet for a long time, long enough for the fountain to do whatever it does three times over."),
+      N((s) => ON_QUAD() ? "She is quiet for a long time, long enough for the fountain to do whatever it does three times over." : "She is quiet for a long time, long enough to have counted something, and you suspect she did."),
       VI(`"I will do it, because a promise was made in my name, and a promise should stand. But I should have liked to be asked. That is the part I minded."`),
       AFF(ID, -2, "Promised for me")
     ]),
@@ -80127,10 +80128,12 @@ scene("q_victoria_hide", {
     { show: "victoria" },
     ME((s) => `"What will you do if people ask you about it before ${HDAY(s) === "tomorrow" ? "tomorrow" : HDAY(s) === "today" ? "four o'clock" : HDAY(s)}? People are going to ask."`),
     VI(`"I will tell them. All of it. If somebody asks me a question, I answer the question. I cannot do anything else."`),
-    N("She looks at the fountain for a long time. Forty seconds. You count, because she would."),
+    N((s) => ON_QUAD() ? "She looks at the fountain for a long time. Forty seconds. You count, because she would." : "She looks at nothing in particular for a long time. Forty seconds. You count, because she would."),
     VI(`"But I do not have to be where people ask." Slowly, as if she were reading it off something a long way away. "I must answer what I am asked. I am not obliged to be asked."`),
     VI(`"Nurse Moreau has a room at the back with the blinds down. She lets me sit there when the Mess is too loud. I will sit there in the afternoons until it is over. Pippa will write it on the card."`),
     VI(`"Thank you. You did not tell me what to do. You asked me what I would do. Then I knew."`),
+    N("She furls the parasol, stands, and goes, at exactly her usual pace, the long way round the fountain toward the infirmary.", { when: AT_BENCH_NOW }),
+    { exit: "victoria", when: AT_BENCH_NOW },
     SET("hidden", (s) => s.day), AFF(ID, 2, "Let me think of it myself"), LEARN("victoria_x_q_hides"),
     { talk: true, time: 3 }
   ]
@@ -80163,8 +80166,11 @@ scene("q_victoria_tell", {
   steps: [
     { show: "victoria" },
     ME("\"Ophelia should hear it from you. That you're going in.\""),
-    VI(`"Yes. She is behind the third pillar of the colonnade. She has been there since four minutes past two, every day this week. I will call her."`, { when: NOT(HIDDEN) }),
-    VI(`"Yes. She is on the bench outside the door, reading the same page. She has been there every afternoon since I started sitting in here. I will call her."`, { when: HIDDEN }),
+    VI((s) => `"Yes. She is behind the third pillar of the colonnade. She has been there since four minutes past two${s.day > D(s, "d0") ? ", every afternoon since the letter" : ""}. I will call her."`, { when: (s) => !HIDDEN(s) && s.minutes >= MIN(14, 4) }),
+    VI(`"Yes. At four minutes past two she will be behind the third pillar of the colonnade. She is always exactly on time for it. We will wait for her."`, { when: (s) => !HIDDEN(s) && s.minutes < MIN(14, 4) }),
+    N("You wait. Victoria does not look at the colonnade once. At four minutes past two she nods, very slightly, to nobody.", { when: (s) => !HIDDEN(s) && s.minutes < MIN(14, 4) }),
+    { run: (s) => { if (!HIDDEN(s) && s.minutes < MIN(14, 4)) s.minutes = MIN(14, 4); } },
+    VI((s) => `"Yes. She is on the bench outside the door, reading the same page. She has been there ${D(s, "hidden") === s.day ? "since I came in" : "every afternoon since I started sitting in here"}. I will call her."`, { when: HIDDEN }),
     N("She does not raise her voice. She says, at an ordinary volume, \"Ophelia,\" and after a moment her sister comes out from behind the third pillar as if she happened to be passing it, hands on her hips.", { when: NOT(HIDDEN) }),
     N("She does not raise her voice. She says, at an ordinary volume, \"Ophelia,\" and after a moment the door opens and her sister comes in as if she happened to be passing it, hands on her hips.", { when: HIDDEN }),
     { show: ["victoria", "ophelia"] },
@@ -80184,6 +80190,9 @@ scene("q_victoria_tell", {
     OP(`"Four o'clock. Don't be late."`),
     VI(`"I am never late."`),
     OP(`"I know." Not to either of you, particularly.`),
+    N("She stays exactly long enough for it to count, and then goes back to her pillar.", { when: NOT(HIDDEN) }),
+    N("She stays exactly long enough for it to count, and then goes back out to her bench by the door.", { when: HIDDEN }),
+    { exit: "ophelia" },
     SET("side", "victoria"), FL("told"), FL("dont"), AFF(ID, 2, "Let me tell her myself"), AFF("ophelia", -1, "Helped her anyway"),
     LEARN("ophelia_x_q_dont"),
     { talk: true, time: 10 }
@@ -80398,7 +80407,7 @@ scene("q_victoria_name", {
       OPT("\"Brant Kessler. Gold case, a bulldog sticker in a chain, rings on three fingers. He laughed before it got to the funny part.\"", [
         BX(`"Brant's in the infirmary, Storm. Can't ask a guy who can't talk. Show me the case and I'll believe you."`, { when: (s) => BRANT_DOWN(s) && NFq("c_infirmary")(s) }),
         BX((s) => `"Gold case, bulldog." She scrolls, fast, and stops. "That account went live from the third floor of Rare at eight forty-one on ${NIGHTDAY(s)}. Third floor. Gold case." Her jaw sets. "Kessler. Of course it's Kessler."`, { when: NOT(BRANT_DOWN) }),
-        BX((s) => `"The case in Moreau's drawer. Gold, bulldog." She scrolls, fast, and stops. "Account went live from the third floor of Rare at eight forty-one on ${NIGHTDAY(s)}. From that phone. Kessler's been in the ward for weeks, and his phone was lying in his room till the morning after." Her jaw sets. "Somebody on his floor picked up a sick boy's phone and his oldest joke. Kessler's phone, Kessler's clip. That's enough for me."`, { when: (s) => BRANT_DOWN(s) && Fq("c_infirmary")(s) }),
+        BX((s) => `"The case in Moreau's drawer. Gold, bulldog." She scrolls, fast, and stops. "Account went live from the third floor of Rare at eight forty-one on ${NIGHTDAY(s)}. From that phone. Kessler's been in the ward since before any of this, and his phone was lying in his room till the morning after." Her jaw sets. "Somebody on his floor picked up a sick boy's phone and his oldest joke. Kessler's phone, Kessler's clip. That's enough for me."`, { when: (s) => BRANT_DOWN(s) && Fq("c_infirmary")(s) }),
         { when: (s) => !BRANT_DOWN(s) || Fq("c_infirmary")(s), run: (s) => { s.flags.q_victoria_named = true; } },
         Object.assign(LEARN("brant_x_q_upload"), { when: Fq("named") })
       ], { when: (s) => Fq("c_phone")(s) && (MET_("brant")(s) || Fq("c_laugh")(s)) }),
@@ -80438,7 +80447,8 @@ scene("q_victoria_stop", {
       OPT("\"Every night you're on, there's less of the old show to get back. Helical said so.\"", [
         N("She says nothing for a long time, which, for Bex, is a kind of noise."),
         BX(`"Two years." Off-mic, slower, gentle in a way you were not braced for. "The first one's me in a borrowed headset, explaining the rules wrong. I'd like that one back."`),
-        BX(`"Fine. Dark. Till your professor gives it back." She writes on a sheet of paper in marker and tapes it over the red lamp on the gray tower in the corner: DO NOT RECORD. NOT EVEN ME. —B.`),
+        BX(`"Fine. Dark. Till your professor gives it back." She writes on a sheet of paper in marker and tapes it over the red lamp on the gray tower in the corner: DO NOT RECORD. NOT EVEN ME. —B.`, { when: IN_STUDIO }),
+        BX(`"Fine. Dark. Till your professor gives it back." She writes on a sheet of paper in marker, block capitals, and holds it up for you to read: DO NOT RECORD. NOT EVEN ME. —B. "That goes over the red lamp. Now, before I can talk myself out of it."`, { when: NOT(IN_STUDIO) }),
         { run: (s) => AR.stop().run(s) }, LEARN("bex_x_q_dark"), AFF("bex", 1, "Asked me to stop for my own sake")
       ], { hint: "The arithmetic" }),
       OPT("\"For Ophelia.\"", [
@@ -80452,12 +80462,16 @@ scene("q_victoria_stop", {
 
 // ═══════════════ Das Interview (Abend I, Studio) ═══════════════
 scene("q_victoria_interview", {
-  background: "broadcast_studio", endAt: "broadcast_studio",
+  background: "broadcast_studio", endAt: "@stay",
   steps: [
-    { show: ["bex", "victoria"] },
+    SET("iv_early", (s) => s.minutes < MIN(18, 54) ? 1 : 0),
+    { show: ["bex", "victoria"], when: (s) => !VS(s, "iv_early") },
+    { show: "bex", when: (s) => !!VS(s, "iv_early") },
     N((s) => `The studio with the big lights off and one small one on. The desk is dark; ${["the gray tower stands in its corner with its red lamp off for once", "the gray tower stands in its corner with its red lamp off for once",
       "the gray tower is dark under its taped sheet of paper", "where the gray tower stood there is a clean square in the dust", "the gray tower is back in its corner"][AR.state(s)] || "the gray tower hums in its corner"}. Bex is recording on her phone, on a little stand, at the height of Victoria's chin.`),
-    N((s) => `Victoria arrived at six minutes to seven. She is wearing a ${RIBBON[DOW(s.day)]} ribbon that you suspect was chosen in the window light.`),
+    { show: "victoria", when: (s) => !!VS(s, "iv_early") },
+    N((s) => `${VS(s, "iv_early") ? "Victoria arrives at six minutes to seven, exactly." : "Victoria arrived at six minutes to seven."} She is wearing a ${RIBBON[DOW(s.day)]} ribbon that you suspect was chosen in the window light.`),
+    { run: (s) => { if (s.minutes < MIN(19)) s.minutes = MIN(19); } },
     BX(`"Okay. No intro. No music. No cut." She hits record and, for once in her life, says nothing at all for three seconds. "Victoria. Last spring, thirty seconds of you went out on my stream as a joke. What were you actually saying?"`),
     VI(`"I was describing the Moonlight Butterfly. The wings are painted wet into wet, so the blue runs into the silver at the edges, which is very difficult to do on purpose. The painter did it on purpose. You can tell, because the left wing and the right wing run in exactly the same places."`),
     N("She goes on. She describes the wings and the moon behind them and the three white dots the painter put in the dark to show that it was night and not just black, and why that matters. It takes four minutes. Bex doesn't interrupt once."),
@@ -80524,6 +80538,7 @@ scene("q_victoria_hearing", {
     MET("vivienne", "Ms. Vivienne Laurent"), MET("hana", "Ms. Hana Kirishima"), MET("bex", "Bex Calloway"),
     SETTLE,
     N("The Chancellor's office: a long table, a window onto the quad, a clock that is right. The Chancellor in the middle. Ms. Laurent on one side, legs crossed, pen moving before anything has been said. Ms. Kirishima at the end with a folder squared exactly to the edge of the table."),
+    { show: ["bex", "ophelia"], for: 1 },
     N("Bex, at a small table to the side, headset round her neck instead of on her head. Ophelia, standing, hands on her hips, until the Chancellor looks at the chair and she sits in it."),
     { show: ["vicar", "victoria"] },
     // ── ohne Antrag: die Anhörung läuft wie gewöhnlich, der Raum ist zu laut (C) ──
@@ -80553,12 +80568,13 @@ scene("q_victoria_hearing", {
     ...G(MOTION, [
       HA(`"Those are the questions." She closes the folder. "The witness may add one thing, unasked, if she has one."`),
       VI(`"I have one. It is for my sister."`),
+      { show: ["victoria", "ophelia"], for: 3 },
       N("She turns her head. Not toward the panel. Toward Ophelia, who is sitting very straight and looking at the table."),
       VI(`"I saw the clip. I did not mind. They laughed, and I was describing a very good painting. I do not need anyone to stand in front of me. I should like you beside me."`),
       N("Ophelia does not move. Then, very slowly, she looks up. It is the face of somebody hearing, at the same moment, the thing she has been afraid of for eight years and the exact opposite of it."),
       LEARN("victoria_x_q_sentence"),
       N("The panel goes out for eleven minutes. Victoria counts them under her breath. When they come back the Chancellor stays standing."),
-      VC((s) => `"The position is this. Miss Ophelia Capulet entered the studio without leave and destroyed material that was not hers. She has admitted it. The panel has heard why${HR.judge(s).listBare ? ", and it has also heard about a list" : ""}."`),
+      VC((s) => `"The position is this. Miss Ophelia Capulet entered the studio without leave and destroyed material that was not hers. She has admitted it. The panel has heard why."`),
       VC((s) => `"Miss Calloway has asked the panel to treat it as unauthorized entry, and nothing more. Professor Helical has recovered ${NUMW(AR.episodes(s))} of the ${NUMW(AR.TOTAL)} recordings. A formal warning, and ${HOURS(s)} hours in the studio under Ms. Laurent, putting back in order what can be put back."`, { when: END_IS("A") }),
       LA(`"I'll find her a chair, darling," says Ms. Laurent, to Ophelia, and then, apparently to the table: "And a label maker."`, { when: END_IS("A") }),
       VC(`"Miss Calloway's complaint stands as she made it. The panel notes everything the witness has said, which was a great deal, and all of it to the point. A formal warning. Probation for the remainder of the term. Miss Capulet may continue to play."`, { when: END_IS("B2") }),
@@ -80650,7 +80666,7 @@ scene("q_victoria_after_kept", {
     VI(`"She is on probation. No games until the end of term. She carried it on her own, which is what she wanted."`),
     N("She looks at the place beside your ear for a long time."),
     VI(`"You decided for me. You were kind. You decided for me."`),
-    N("Then she unties a ribbon from her hair, the color of the day of the hearing, and holds it out to you anyway."),
+    N((s) => s.day === D(s, "H") ? `Then she unties the ${RIBBON[DOW(D(s, "H"))]} ribbon from her hair and holds it out to you anyway.` : `Then she takes a ${RIBBON[DOW(D(s, "H"))]} ribbon from her bag, folded exactly in four, and holds it out to you anyway. Today's is still in her hair.`),
     VI(`"This is from that day. I sat outside the door for one hour and twelve minutes. I should like you to keep it, so that one of us remembers the day exactly."`),
     ...RIBBON_GIVE(), FL("after"), FL("decided"), LEARN("victoria_x_q_decided"),
     { talk: true, time: 3 }
@@ -80666,7 +80682,7 @@ scene("q_victoria_after_missed", {
     VI(`"Ophelia stays, on probation. She may still play."`, { when: END_IS("B2") }),
     VI(`"Ophelia stays, on probation. No games until the end of term. The list came out with nothing round it. It was true. I am sorry it was true."`, { when: END_IS("B") }),
     VI(`"Ophelia is on probation. No games until the end of term."`, { when: END_IS("C") }),
-    N((s) => `She unties the ${RIBBON[DOW(D(s, "H"))]} ribbon from her hair and holds it out to you.`),
+    N((s) => s.day === D(s, "H") ? `She unties the ${RIBBON[DOW(D(s, "H"))]} ribbon from her hair and holds it out to you.` : `She takes a ${RIBBON[DOW(D(s, "H"))]} ribbon from her bag, folded exactly in four, and holds it out to you. Today's is still in her hair.`),
     VI(`"This is from that day. You were not beside me, but you made it so that somebody could be. I should like you to have it anyway."`, { when: (s) => VS(s, "ending") !== "C" }),
     VI(`"This is from that day. I should like you to keep it, so that I remember there was a day when I did not say it."`, { when: END_IS("C") }),
     ...RIBBON_GIVE(), FL("after"),
@@ -80821,8 +80837,12 @@ STORY.earlyWake.unshift((s) => {
   const LIVE = (s) => RUN(s) && s.day <= D(s, "H");
   STORY.stageAt = STORY.stageAt || [];
   STORY.stageAt.push(
-    { id: ID, lid: "quad", spot: ["campus_core", 33, 35], tag: "q_victoria_bench", when: ON((s) => LIVE(s) && WDAY(s) && !HIDDEN(s) && IN_WIN(s, MIN(14), MIN(17)) && s.day !== D(s, "H")) },
-    { id: ID, lid: "infirmary_ward", spot: ["campus_sw__0", 15, 11], tag: "q_victoria_hide", when: ON((s) => LIVE(s) && WDAY(s) && HIDDEN(s) && IN_WIN(s, MIN(14), MIN(17))) },
+    // am Tag der Anhörung nur bis 15:15 (dann wartet sie vor der Tür der Kanzlerin); sonst stünde sie laut Tagesplan in der Stadt, und wer ihr
+    // dorthin folgt, verpasst die Anhörung
+    { id: ID, lid: "quad", spot: ["campus_core", 33, 35], tag: "q_victoria_bench", when: ON((s) => LIVE(s) && WDAY(s) && !HIDDEN(s) && IN_WIN(s, MIN(14), s.day === D(s, "H") ? MIN(15, 15) : MIN(17))) },
+    { id: ID, lid: "infirmary_ward", spot: ["campus_sw__0", 15, 11], tag: "q_victoria_hide", when: ON((s) => LIVE(s) && WDAY(s) && HIDDEN(s) && IN_WIN(s, MIN(14), s.day === D(s, "H") ? MIN(15, 15) : MIN(17))) },
+    // Ophelia auf der Bank vor der Krankenstation, solange Victoria sich drinnen versteckt (O-320)
+    { id: "ophelia", lid: "infirmary", spot: ["campus_sw", 15, 18], tag: "q_victoria_oph_wait", when: ON((s) => LIVE(s) && WDAY(s) && HIDDEN(s) && IN_WIN(s, MIN(14, 4), s.day === D(s, "H") ? MIN(15, 15) : MIN(17)) && UP("ophelia")(s)) },
     { id: ID, lid: "broadcast_studio", spot: ["campus_east__1", 7, 8], tag: "q_victoria_interview", when: ON((s) => LIVE(s) && Fq("deal_on")(s) && s.day === D(s, "I") && IN_WIN(s, MIN(18, 50), MIN(21))) },
     { id: "bex", lid: "broadcast_studio", spot: ["campus_east__1", 10, 9], tag: "q_victoria_stream", when: ON((s) => LIVE(s) && IN_WIN(s, MIN(18, 30), MIN(21))) },
     { id: "hana", lid: "faculty_wing", spot: ["campus_core__4", 17, 7], tag: "q_victoria_hana", when: ON((s) => LIVE(s) && WDAY(s) && IN_WIN(s, MIN(14), MIN(17))) }

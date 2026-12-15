@@ -31,7 +31,7 @@ Beiläufig, unangenehm, kurz. Brant laut, Victoria still.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~198 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_mimic` — 71-q-victoria.js:198 · ~198 Wörter
+- `q_victoria_mimic` — 71-q-victoria.js:199 · ~198 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_brant_day2` in Freetime brant

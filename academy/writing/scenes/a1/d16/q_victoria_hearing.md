@@ -23,6 +23,9 @@ Pippa holt Rowan. Mit Antrag liest Ms. Kirishima die Fragen der Reihe nach, Vict
 - Pippa holt Rowan 15:30–16:00 nur auf dem Campus; die Szene wechselt den Ort (`goto` Büro der Kanzlerin, Ortsanzeige dort, danach `goto` Quad), die Anhörung beginnt um 16:00.
 - Verpasst: Pippa saß daneben, Ergebnis gleich, Nachgespräch beim nächsten Ansprechen. Versprechen an Ophelia: Victoria: „You decided for me. You were kind. You decided for me.“
 - Flag `ophelia_probation` außer bei A.
+- Bex und Ophelia stehen in der Anhörung kurz auf der Bühne (bei ihrer Erzählzeile und bei Victorias Satz an Ophelia).
+- Am Tag H sitzt Victoria bis 15:15 auf ihrer Bank (bzw. im Krankensaal), danach an der Tür der Kanzlerin.
+- Band an einem späteren Tag (Nachgespräch kept/missed): Victoria nimmt es gefaltet aus der Tasche, das heutige Band bleibt im Haar.
 
 ## Ton
 Feierlich still, eine Stimme zur Zeit; die Bank danach fast ohne Worte.
@@ -33,11 +36,11 @@ Feierlich still, eine Stimme zur Zeit; die Bank danach fast ohne Worte.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~2449 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_hearing` — 71-q-victoria.js:828 · ~1433 Wörter
-- `q_victoria_after` — 71-q-victoria.js:900 · ~699 Wörter
-- `q_victoria_after_kept` — 71-q-victoria.js:958 · ~140 Wörter
-- `q_victoria_after_missed` — 71-q-victoria.js:972 · ~177 Wörter
+**Code-Szenen** (4, zusammen ~2463 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_victoria_hearing` — 71-q-victoria.js:842 · ~1433 Wörter
+- `q_victoria_after` — 71-q-victoria.js:916 · ~699 Wörter
+- `q_victoria_after_kept` — 71-q-victoria.js:974 · ~144 Wörter
+- `q_victoria_after_missed` — 71-q-victoria.js:988 · ~187 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_victoria_hearing` → `q_victoria_hearing` 15:30–16:00
