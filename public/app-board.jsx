@@ -53541,6 +53541,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       } catch (e) { /* nur Optik */ }
     };
     socket.on('play_unholy_combination', onUnholyCombination);
+    // Elixir of Rage: Idle-Sprite des Helden blinkt dunkelrot, Wut-Zeichen (#) und Dampfwolken (app-fx-112)
+    const onElixirRage = (d) => {
+      try {
+        if (!d || !window.ppFx112Start) return;
+        const heroEl = document.querySelector(`[data-hero-zone][data-hero-owner="${ownerLbl(d.owner, myIdx)}"][data-hero-idx="${d.heroIdx}"]`);
+        if (heroEl) window.ppFx112Start({ heroEl, gain: d.gain });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_elixir_rage', onElixirRage);
 
     // ── Salt Grappler: Knochenhand greift von oben nach dem Ziel (app-fx-97) ──
     const onSaltGrapplerGrab = (d) => {
@@ -55509,6 +55518,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_firework_cannon', onFireworkCannon);
       socket.off('play_cattle_ram', onCattleRam);
       socket.off('play_unholy_combination', onUnholyCombination);
+      socket.off('play_elixir_rage', onElixirRage);
       socket.off('play_salt_grappler_grab', onSaltGrapplerGrab);
       socket.off('play_salt_shark_bite', onSaltSharkBite);
       socket.off('play_salt_worm_heal', onSaltWormHeal);

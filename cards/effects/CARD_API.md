@@ -24150,7 +24150,7 @@ Rückstoß = `decay_spell`, Reaktionen/Surprises des Angreifers dürfen reagiere
 | Karte / Weg | Auswahlfenster | Surprise-Sperre vorher | nachher |
 |---|---|---|---|
 | Silence (Bonus-Spell) | heroAction-Prompt nach der Kette (neu; vorher kein Fenster, Token für den Zugrest) | keine; Surprise konnte den Token verbrauchen | gesperrt; Surprise verbraucht den Bonus nie |
-| `performImmediateAction` (Coffee, Elixir of Rage, Junshi, Mana Beacon, Overflowing Chalice, Friendship …) | heroAction-Prompt eines Helden | keine | gesperrt |
+| `performImmediateAction` (Coffee, Junshi, Mana Beacon, Overflowing Chalice, Friendship …) | heroAction-Prompt eines Helden | keine | gesperrt |
 | `performImmediateActionAnyHero` (Guardian Beast Hu, The Master's Plan, Lunar Eclipse, Off Duty, Dream Dust, Shamanic Curse …) | heroAction-Prompt (alle Helden) | keine | gesperrt |
 | Victory Phoenix Cannon | Bestätigung „Cast another Spell?" + Galerie „Choose a … Spell" | keine | gesperrt (beide Prompts) |
 | Yukana, the Scholar on the Run | Galerie Lv-1/2-Spell | keine | gesperrt |
@@ -28027,3 +28027,13 @@ Der Text trägt jetzt den Zusatz „If you do, you cannot perform other Destruct
 * **Wirkung:** Galerie aus dem Deck bis (Stufe des Opfers + 2), anderer Name, legal in der Zone — gemeinsamer Baustein `_reform-shared.js` (`buildReplacementGallery`; Garius trägt noch eine eigene Kopie). Platziert wird über `summonFromDeck … mode:'place'` (place = Beschwörung), `hookExtras._tributePaid`, danach `counters._hasHaste`. `inherentAction: true` = zusätzliche Aktion. Fehlschläge nach den Kosten fizzeln sichtbar (`zeigeFizzle`), kein Ausweichplatz.
 * **Animation** (`public/app-fx-111.jsx`, Ereignis `play_unholy_combination` mit `kind`): `envelop` (während der Opferzahlung, `sacrificeAnimation:false` + `skipPileTransfer:true`: keine Messer-/Einäscherungsbilder; der Client malt den Sprite des Opfers als Geist in die dunkle Magie), `morph` (nach der Wahl, DANN wird platziert; ohne Flug und Zonenbild), `done`/`abort` (Ende, auch bei Negation über die Funktions-`spellVisual`). Verwandlung = Idle→Idle per Zellen-Dither mit welliger Energielinie; `ENVELOP_MS`/`MORPH_MS` im Skript spiegeln `PP_FX111`.
 * Test: `test/unholy-combination.test.js`.
+
+### Elixir of Rage (Potion, Reaction) — HP-Boden 1, ATK + gedeckelter Schaden (15.12.2026)
+
+* **Umbau:** früher eine Normal-Potion („Zusatzaktion mit Spiegel-Effekten", nie als Skript umgesetzt), jetzt eine Reaction: „Play this card immediately when a Hero takes damage during your opponent's turn. That Hero's Attack stat is permanently increased by the damage it took. Additionally, that Hero's HP cannot drop below 1 through that damage."
+* **Fenster:** das SPÄTE Vor-Schaden-Fenster (`isPreDamageReaction`, ohne `preDamageEarly`) — sieht den endgültigen Betrag. Nur im Gegnerzug (`gs.activePlayer !== pi`) und nur für einen Helden, den der Spieler kontrolliert.
+* **Deckel:** `preDamageResolve` liefert `amountOverride = min(Betrag, LP − 1)`. Unaufhaltsamer Schaden (`cannotBeReduced`, Ida/True Damage) wird nicht gedeckelt (die Engine verwirft die Senkung).
+* **NEUER Engine-Vertrag `nachTreffer`:** `preDamageResolve` darf `{ nachTreffer: { karte: 'Name' } }` zurückgeben; `_actionDealDamageImpl` ruft nach dem HP-Abzug und VOR den Nach-Schaden-Hooks `script.nachTreffer(engine, target, { realDealt, amount, source, type })`. Lokal an diesem Treffer (keine Marke am Helden); läuft nur, wenn der Treffer tatsächlich angewendet wird. Wird von der Potion genutzt, weil ihre Instanz beim Auflösen sofort aus der Hand verschwindet (kein `afterDamage`-Hook von ihr mehr).
+* **ATK:** `engine.actionPermAtk(hero, owner, heroIdx, realDealt, 'Elixir of Rage')` — der Zuwachs ist der WIRKLICH erlittene (gedeckelte) Schaden: 10 LP, 100 Schaden → 1 LP, +9 ATK; Held auf 1 LP → Schaden 0, kein Zuwachs; fällt der Held trotzdem (True Damage), nichts.
+* **Animation:** `play_elixir_rage { owner, heroIdx, gain }` (`public/app-fx-112.jsx`, Handler `onElixirRage` in `app-board.jsx`): Idle-Sprite blinkt dunkelrot (Bayer-Dither, nach Helligkeit drei Rottöne), Wut-Zeichen „#" poppen auf dem Sprite, Dampfwolken steigen über dem Kopf auf; `RAGE_MS` im Skript = `PP_FX112.RAGE_MS`. ATK-Zuwachs bei 55 % der Zeit.
+* Test: `test/elixir-of-rage.test.js`.

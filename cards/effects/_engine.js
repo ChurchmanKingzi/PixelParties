@@ -11190,9 +11190,11 @@ class GameEngine {
     //     `damageTargets` tracking all still fire. Bamboo Shield uses
     //     `amountOverride: 0` for "negate the damage but keep everything
     //     else" semantics.
+    let _nachTrefferKarte = null;   // Elixir of Rage: Nachlauf-Karte dieses Treffers (siehe `_checkPreDamageHandReactions`)
     if (target && target.hp !== undefined && hookCtx.amount > 0) {
       const reactRes = await this._checkPreDamageHandReactions(target, source, hookCtx.amount, type,
         { cannotBeNegated: !!hookCtx.cannotBeNegated, cannotBeReduced: !!hookCtx.cannotBeReduced });
+      if (reactRes.nachTreffer) _nachTrefferKarte = reactRes.nachTreffer;
       // Piercing override (Ida etc.) — `cannotBeNegated` vetoes a full
       // negation; `cannotBeReduced` vetoes a reducing amount override
       // (≥-the-current-amount override stays). Cost paid by the
@@ -11297,6 +11299,10 @@ class GameEngine {
     const _isStatusTickSource = source?.name === 'Burn' || source?.name === 'Poison';
     if (!_isStatusTickSource) {
       this.log('damage', { source: source?.name, target: this._heroLabel(target), amount: actualAmount, damageType: type });
+    }
+    if (_nachTrefferKarte) {   // Elixir of Rage: der Treffer ist gelandet — die Karte liest den wirklich erlittenen Schaden (VOR den Nach-Schaden-Hooks, damit kein verschachtelter Treffer dazwischenkommt)
+      try { const _sk = loadCardEffect(_nachTrefferKarte.karte); if (typeof _sk?.nachTreffer === 'function') await _sk.nachTreffer(this, target, { realDealt, amount: actualAmount, source, type }); }
+      catch (err) { console.error(`[nachTreffer] ${_nachTrefferKarte.karte} threw:`, err.message); }
     }
     await this.runHooks(HOOKS.AFTER_DAMAGE, { source: this._klonSicht(source), target, amount: actualAmount, realDealt, type, sourceHeroIdx: this._klonSicht(source)?.heroIdx ?? -1, vollOut: opts?.vollOut });   // W51a: vollOut -> Cloud in a Bottle kuerzt den Ricochet-Kettenbetrag
 
@@ -43548,6 +43554,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       let negated = false;
       let amountOverride;
       let multiplier;
+      let nachTreffer;
       this._inPreDamageReaction = true;
       try {
         if (script.preDamageResolve) {
@@ -43557,6 +43564,9 @@ this._deathWatch = (this._deathWatchStack || []).length
             amountOverride = Math.max(0, result.amountOverride);
           }
           if (result && typeof result.multiplier === 'number') multiplier = result.multiplier;   // W51c (nur FRUEHES Fenster)
+          // ★ Elixir of Rage: die Karte will NACH dem Treffer den wirklich erlittenen Schaden sehen — `{ karte: 'Name' }` → `script.nachTreffer(engine, target, { realDealt, amount, source, type })`
+          // (lokal an diesem Treffer, keine Marke am Helden; läuft nur, wenn der Treffer tatsächlich angewendet wird).
+          if (result && result.nachTreffer && typeof result.nachTreffer.karte === 'string') nachTreffer = result.nachTreffer;
         }
       } catch (err) {
         console.error(`[PreDamageReaction] ${cardName} threw:`, err.message);
@@ -43569,7 +43579,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // (Card was already routed to its destination pile alongside
       // the hand splice above.)
       this.sync();
-      return { negated, amountOverride, multiplier };
+      return { negated, amountOverride, multiplier, nachTreffer };
     }
     return NULL_RESULT;
     } finally {
