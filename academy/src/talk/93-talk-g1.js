@@ -3941,7 +3941,11 @@ const P_MAISIE = [
   { when: (s) => !!s.flags["mf_toaster_gift"], t: "\"Fiona's sleeves are champion, love. Grinder threw a spark right on me elbow this morning. Nowt. Not a mark.\"" },
   { when: RROUTE("fiona"), t: "\"You and Fiona, eh? Don't pull that face, love, I live with her. She hums now. Low, mind. Like a fridge.\"" },
   { when: ALL(RROUTE("fiona"), (s) => s.day >= 17 && s.day <= 23 && !(s.scenesDone || {})["fiona_porch_supper"]), t: "\"She's asked you to supper on our porch? Aye, I'm cooking. Well. I'm carrying. Mama does the cooking bit.\"" },
-  { when: (s) => !!(s.scenesDone || {})["fiona_porch_supper"], t: "\"Proper guest, you, love. Ate what you were given and never once looked at the fire blanket.\"" }
+  { when: (s) => !!(s.scenesDone || {})["fiona_porch_supper"], t: "\"Proper guest, you, love. Ate what you were given and never once looked at the fire blanket.\"" },
+  // Nach der Quest „Ordinary Light“ (71-q-maisie.js): der Studiotisch läuft; „Danach“ sonst offen (OPEN O-257)
+  { when: (s) => !!s.flags["maisie_table"], t: "\"Studio table's still walking, love. Half bright. Gani checks me limiter every morning like it's a dog that might bite.\"" },
+  { when: (s) => !!s.flags["maisie_table"], t: "\"Everybody wants their own Creature walking next. Inya's asked four times. I've said aye four times. I've not said when.\"" },
+  { when: (s) => !!s.flags["maisie_table"] && !!(s.vars || {}).maisie_fuse, t: "\"Still got me fuse, love? Good. It's the only part in that tin that ever went to a good home.\"" }
 ];
 scene("talk_maisie_post_placement", {
   steps: [

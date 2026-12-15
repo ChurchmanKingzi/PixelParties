@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 494 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 73 · side/skippable 84 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
+Karten: 498 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 73 · side/skippable 88 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -1183,6 +1183,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 21–25 (frei im Zeitraum)
 
 - 05:45 [Pool um sechs: erste Tauchstunde](scenes/a1/d21/sunny_dawn.md) `side` `optional` — Am Morgen nach dem Nachtschwimmen klopft Sunny um Viertel vor sechs an Bungalow 7 und holt Rowan zum Pool. Erste Tauchstunde am Beckenrand: Atemanhalten von 34 auf 58 Sekunden, Regel „never alone“, dann „Same time tomorrow?“.
+### Tag 21–56 (frei im Zeitraum)
+
+**Wochenendmorgen / Broadcast Studio**
+
+- 08:30 [Ordinary Light I – Der Tisch stirbt](scenes/a1/d21/q_maisie_start.md) `side` `skippable` — Maisie drückt Rowan an einem Wochenendmorgen ihre Kabeltrommel in die Hand („Hold that a sec“) und nimmt ihn als Gesellschaft für ihren Bereitschaftsdienst mit ins Broadcast Studio. Bex zeichnet das Wochenendspiel zweier Rare-Hall-Zweitjahre auf; mitten in der Partie fällt der Studiotisch aus, die Creatures bleiben einen Atemzug flach stehen und kippen um wie Münzen. Gani: „Fix it. Don't improve it. And not projector four.“ Bex bucht Rowan live gegen Maisie, auf dem reparierten Tisch, zehn Tage später. Am Abend an der Werkbank (`q_maisie_idea`, verpasst: Option „About the studio table…“) erklärt Maisie, warum die Creatures der Insel nur stehen und flackern: Niemand hat die Bilder dazwischen gezeichnet. Der erste, der laufen soll, ist ihr eigener Scrap Plow.
 ### Tag 21–22 (frei im Zeitraum)
 
 - 09:00 [Die Reihe am Sonntag](scenes/a1/d21/cupwk_row.md) `side` `optional` — Am Sonntag nach dem Cup liegt Gebäck „FOR MISS KABOOM“ auf Inyas Stufe; Hedda und Tobias fühlen sich belogen, Nathan zählt ihre Ranked-Niederlagen. Rowan bezieht Stellung, und Rana verrät, wo Inya steckt: in der Bucht.
@@ -1202,6 +1207,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 21–26 (frei im Zeitraum)
 
 - 19:45 [Just Bell: Inya an der Feuerstelle](scenes/a1/d21/inya_just_bell.md) `side` `optional` — Nach einem echten Spiel gegen sie nach der Liste und frühestens am Tag nach der Bucht holt Inya Rowan an ihr kleines Feuer in der Bonfire Pit. Sie gibt zu, dass sie um die Commons gebeten hat, damit niemand sagen kann, der Name habe ihr das Bett gekauft, und schenkt ihm zwei Ersatzhasen: „Equal's equal.“ (Bibel-Quest `q_inya_just_bell`, Schritt 4.)
+### Tag 21–66 (frei im Zeitraum)
+
+**frei / Campus, Stadt, Leuchtturm**
+
+- [Ordinary Light II – Die zehn Tage](scenes/a1/d21/q_maisie_solder.md) `side` `skippable` — Zwischen Idee und Sendung sammelt Rowan, was Maisie fehlt, und es gibt mehr Wege als Zeit. Teile: der Motor aus Merricks altem Kinoprojektor (rote Bude, Markttage), das gute Lötzinn unter dem Glas im Campus Store (`q_maisie_solder`, oder eine Solder Reel/Solder Wire aus den Taschen), Dex' drei tote Scanner („Depends who's asking.“) und das Ersatzprisma aus Silas' Kiste im Leuchtturm, nur höflich erbeten. Bewegung: Wren zeichnet acht Zwischenbilder (und legt ein neuntes verdeckt dazu), Jun-ho prüft den Takt (Pixel-Rätsel `STORY.frames`). Strom: Keoni verweist auf die Anlage unter den Domes, Helical gibt sie frei: „Make it move. That's plenty for one year.“ Tomi weiß, was noch fehlt, und will die Hälfte von Bex' Honorar.
 ### Tag 22–24 (frei im Zeitraum)
 
 - 07:30 [Der Herold: Die Kapitänin kommt](scenes/a1/d22/lilia_herald.md) `main` `skippable` — Am Morgen des Rekrutierungstags erzählt Zeynep, die Kapitänin habe alle Game Sheets von Rowan angefordert; Willas sagt im Vorbeigehen: „She's coming to look at you. Don't be weird about it.“
@@ -1348,11 +1358,21 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 **Abend / Library, Lesesaal**
 
 - 19:00 [The File III – Der Lesesaal](scenes/a2/d29/q_gideon_draft.md) `side` `skippable` — Rowan fragt Leute, was sie einem Fremden über ihn erzählen würden; jede Antwort wird eine Karteikarte. Abends sitzt Gideon im Lesesaal der Library unter der grünen Lampe. Rowan legt die Karten unter die sechs Überschriften (Pixel-Oberfläche, Maus; die Textzeile unter der Leinwand hat feste Höhe, damit das Fenster beim Anheben einer Karte nicht springt), Gideon liest und nennt genau einen Einwand. Ist der Entwurf sauber, schreibt er die sechs Zeilen in beide Notizbücher: „True. Every line. And nothing in it.“
+### Tag 29–65 (frei im Zeitraum)
+
+**Nacht / Broadcast Studio**
+
+- 21:45 [Ordinary Light III – Die Probenacht](scenes/a2/d29/q_maisie_night.md) `side` `skippable` — Am Vorabend der Sendung holt Maisie Rowan ins dunkle Studio. Der Plow steht auf und macht zwei Schritte, dann fliegt die Sicherung. Maisie will sie „for one minute“ mit Kupferdraht überbrücken und Projektor vier dazunehmen. Sagt Rowan nein und warum (Kabeltrommel, Vorhänge, mit `maisie_7` die Schutzvorrichtung ihres Vaters), legt sie den Draht hin und baut einen Strombegrenzer: halbe Helligkeit, den ganzen Weg. Sagt er nur „Don't.“ („Don't's not a reason, love.“) oder hält er die Lampe, tut sie es: die Brücke glüht, Projektor vier raucht, Ganis Ersatz-Headset schmilzt am Haken. Niemand wird verletzt; Maisie sitzt lange am Boden („I took the guard off.“) und baut den Begrenzer doch.
 ### Tag 30–62 (frei im Zeitraum)
 
 **Abend / Library, Lesesaal**
 
 - 18:00 [The File IV – Idle Interest](scenes/a2/d30/q_gideon_leona.md) `side` `skippable` — An einem späteren Abend sitzt Leona am Ecktisch des Lesesaals an der Archivtür. Tomi hat ihr verkauft, dass Gideon über Rowan gekauft hat. „You and Mr. Pryce were in here till ten, writing about you. Idle interest.“ Rowan schweigt, deutet an oder nennt Gideon.
+### Tag 30–66 (frei im Zeitraum)
+
+**Abend / Broadcast Studio**
+
+- 18:10 [Ordinary Light IV – The Top Deck, live](scenes/a2/d30/q_maisie_show.md) `side` `skippable` — Maisie holt Rowan zur Sendung. Auf dem Tisch ein Messingkasten: LIMITER. DO NOT BRIDGE. Vor dem Spiel legt sie den Scrap Plow für die Kamera auf; er läuft, flüssig, ruckelnd oder hölzern, je nachdem, wer gezeichnet und geprüft hat. Bex vergisst einen Satz lang zu reden: „BREAKING. It walked.“ Dann eine ganze Partie unter Last gegen Maisies Deck. Nach dem Spiel dreht der letzte Plow den Kopf zu Maisie und hebt einen Arm (Wrens neuntes Blatt). Maisie streckt die Hand aus, sie geht durchs Licht: „Not yet.“ Dann noch einmal, leiser. Sie schenkt Rowan die Sicherung als Anhänger mit Etikett und teilt Bex' vierzig Coins mit Tomi.
 ### Tag 31–140 (frei im Zeitraum)
 
 **Nachmittag / Gull Stacks**

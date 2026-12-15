@@ -1,0 +1,110 @@
+---
+id: q_maisie_show
+title: Ordinary Light IV – The Top Deck, live
+day: 30-66
+time: "18:10"
+block: Abend / Broadcast Studio
+strand: side
+duty: skippable
+thread: quest-maisie
+covers: [q_maisie_show, q_maisie_after]
+status: neu
+---
+
+# Ordinary Light IV – The Top Deck, live
+
+## Kurzfassung
+Maisie holt Rowan zur Sendung. Auf dem Tisch ein Messingkasten: LIMITER. DO NOT BRIDGE. Vor dem Spiel legt sie den Scrap Plow für die Kamera auf; er läuft, flüssig, ruckelnd oder hölzern, je nachdem, wer gezeichnet und geprüft hat. Bex vergisst einen Satz lang zu reden: „BREAKING. It walked.“ Dann eine ganze Partie unter Last gegen Maisies Deck. Nach dem Spiel dreht der letzte Plow den Kopf zu Maisie und hebt einen Arm (Wrens neuntes Blatt). Maisie streckt die Hand aus, sie geht durchs Licht: „Not yet.“ Dann noch einmal, leiser. Sie schenkt Rowan die Sicherung als Anhänger mit Etikett und teilt Bex' vierzig Coins mit Tomi.
+
+## Festgelegt
+- Duell `q_maisie_show` gegen Maisie (Deck `academy_maisie`, Overdraft Mk. III), normale Regeln, Skills gelten, `mustWin: false`; Bex kommentiert; mit `q_maisie_merrick_air` nennt sie Merrick auf Sendung.
+- Ganis Satz hängt an der Probenacht (Headset, „Standing by“).
+- Ab Tag 61 steht Marrow hinten im Studio, klatscht nicht und fragt: „Which lens did you use?“ (Vorbote für maisie_e4, sonst nichts).
+- Andenken „Maisie's Fuse“ (Etikett nach der Nacht: DIDN'T BLOW. SOMEBODY SAID WHY. / BLEW. HE SAID DON'T. / BLEW. HE HELD THE LAMP. / BLEW. NOBODY THERE TO SAY.), `maisie_8`, `QUEST.finish` (Skill Overdraft), Flag `maisie_table`, `vars.maisie_table_stage` = 1; Tisch umgebaut (Zustand 2).
+- Verpasst Rowan die Sendung, ist am Morgen Stufe 4; Maisie erzählt sie auf „How did the show go?“ (`q_maisie_after`) und gibt die Sicherung. Nach sieben Tagen endet die Quest still (`q_maisie_owed`), die Frage bleibt offen.
+
+## Ton
+Live und laut (Bex: Storm, babe, Anime), dann mitten im Lärm ein stiller Moment. Das Ende ist ein Fast, kein Sieg der Technik.
+
+## Offene Fäden
+- „Danach“ nur in wenigen Freetime-Zeilen auf `maisie_table`; der Rest ist [ausbau] (O-257).
+- Marrows Frage und das Zusammenspiel mit maisie_e4 (O-256).
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus dem Code
+
+**Code-Szenen** (2, zusammen ~1385 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_maisie_show` — 71-q-maisie.js:380 · ~1056 Wörter
+- `q_maisie_after` — 71-q-maisie.js:454 · ~329 Wörter
+
+**Auslöser:**
+- Ereignis `ev_q_maisie_show` → `q_maisie_show` 18:10–19:10
+- aufgerufen von `talkw_maisie_post_placement` in Freetime maisie
+- aufgerufen von `talkw_maisie_evening1` in Freetime maisie
+- aufgerufen von `talkw_maisie_day2` in Freetime maisie
+- aufgerufen von `talkw_maisie_day2@chuck_workshop` in Freetime maisie
+- aufgerufen von `talkw_maisie_day2@quad` in Freetime maisie
+- aufgerufen von `talkw_maisie_day2@gym` in Freetime maisie
+- aufgerufen von `talkw_maisie_day2@harbor` in Freetime maisie
+- aufgerufen von `talkw_maisie_day2@commons_beach` in Freetime maisie
+- aufgerufen von `talkw_maisie_classes` in Freetime maisie
+- aufgerufen von `talkw_maisie_club_fair` in Freetime maisie
+- aufgerufen von `talkw_maisie_bonfire` in Freetime maisie
+- aufgerufen von `talkw_maisie_town` in Freetime maisie
+- aufgerufen von `talkw_maisie_beach` in Freetime maisie
+- aufgerufen von `talkw_maisie_week2` in Freetime maisie
+- aufgerufen von `talkw_maisie_tod` in Freetime maisie
+- aufgerufen von `talkw_eve_maisie_post_placement` in Freetime eve
+- aufgerufen von `talkw_eve_maisie_evening1` in Freetime eve
+- aufgerufen von `talkw_eve_maisie_day2` in Freetime eve
+- aufgerufen von `talkw_eve_maisie_classes` in Freetime eve
+- aufgerufen von `talkw_eve_maisie_club_fair` in Freetime eve
+- aufgerufen von `talkw_eve_maisie_bonfire` in Freetime eve
+- aufgerufen von `talkw_eve_maisie_town` in Freetime eve
+- aufgerufen von `talkw_eve_maisie_beach` in Freetime eve
+- aufgerufen von `talkw_eve_maisie_week2` in Freetime eve
+- … und 1 weitere
+
+**Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `q_maisie_alone_told` ← `q_maisie_night` (Tag 29–65, „Ordinary Light III – Die Probenacht“)
+- `q_maisie_merrick_air` ← (Motor/Hülle oder nie gesetzt)
+- `q_maisie_tomi_yes` ← (Motor/Hülle oder nie gesetzt)
+
+**Entscheidungen des Spielers:**
+- keine
+
+**Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
+- +q_maisie_show_seen (`q_maisie_show`)
+- Rowan erfährt maisie_x_q_walked („On The Top Deck, live, her Scrap Plow walked across the studio table: the first Creature …“), bex_x_q_speechless („When Maisie's Scrap Plow walked on The Top Deck, Bex forgot to talk for a whole sentence,…“) (`q_maisie_show`)
+- +q_maisie_won — Sieg (`q_maisie_show`)
+- Rowan erfährt maisie_x_q_not_yet („After the show she put her hand into the walking Scrap Plow and it went straight through …“) (`q_maisie_show`)
+- Rowan erfährt wren_x_q_ninth („Under the eight frames of the walk she put a ninth, face down: the Scrap Plow turning its…“) — wenn !!(s.flags || {})[k] (`q_maisie_show`)
+- Notiz maisie: „After the show a man in a gray coat asked her which lens she used. He didn't clap.“ — wenn s.day >= 61 (`q_maisie_show`)
+- set maisie_fuse (`q_maisie_show`)
+- Rowan erfährt maisie_8 („She keeps a tin of every component that ever failed on her, labeled with what it taught h…“) (`q_maisie_show`)
+- Affection maisie +3 (The Scrap Plow walked) (`q_maisie_show`)
+- maisie erfährt von Rowan rowan_x_q_maisie_show („He played Maisie live on The Top Deck on the studio table she rebuilt, the night her Scra…“) (`q_maisie_show`)
+- Notiz maisie: „Her Scrap Plow walked on The Top Deck, live: the first Creature that ever moved on the is…“ (`q_maisie_show`)
+- Notiz bex: „Lost her words on air for a whole sentence when Maisie's Scrap Plow walked.“ (`q_maisie_show`)
+- +maisie_table (`q_maisie_show`)
+- set maisie_table_stage (`q_maisie_show`)
+- mtable_phase 2 (`q_maisie_show`)
+- +q_maisie_ended (`q_maisie_show`)
+- Rowan erfährt maisie_x_q_walked („On The Top Deck, live, her Scrap Plow walked across the studio table: the first Creature …“), maisie_x_q_not_yet („After the show she put her hand into the walking Scrap Plow and it went straight through …“) (`q_maisie_after`)
+- Rowan erfährt wren_x_q_ninth („Under the eight frames of the walk she put a ninth, face down: the Scrap Plow turning its…“) — wenn !!(s.flags || {})[k] (`q_maisie_after`)
+- set maisie_fuse (`q_maisie_after`)
+- Rowan erfährt maisie_8 („She keeps a tin of every component that ever failed on her, labeled with what it taught h…“) (`q_maisie_after`)
+- Affection maisie +1 (Asked about the show) (`q_maisie_after`)
+- Notiz maisie: „Her Scrap Plow walked on The Top Deck while you weren't there. She put her hand through i…“ (`q_maisie_after`)
+- +maisie_table (`q_maisie_after`)
+- set maisie_table_stage (`q_maisie_after`)
+- mtable_phase 2 (`q_maisie_after`)
+- +q_maisie_ended (`q_maisie_after`)
+
+**Figuren (Anzahl Redezeilen):** maisie (28), bex (6), gani (3), marrow (1)
+
+**Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- `q_maisie_show_seen` → Logik in 71-q-maisie.js
+- `maisie_table` → Logik in 71-q-maisie.js, Logik in 93-talk-g1.js, Logik in 93-talk-g2.js
+- `q_maisie_ended` → Logik in 71-q-maisie.js
+<!-- GEN:END -->

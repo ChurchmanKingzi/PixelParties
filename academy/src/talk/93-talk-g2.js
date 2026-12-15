@@ -1532,6 +1532,8 @@ const P_TOMI = [
   { when: (s) => s.day >= 4 && !!s.flags["met_livvie"], t: `"Livvie checked my book last night. Found three coins I'd lost since the ferry, charged me one, and told me the other two were 'tuition'." A grin. "Best money I ever lost."` },
   { when: (s) => s.day >= 4, t: `"Free sample: a real Alpha common went on the mainland last year for more than a Commons kid's whole tuition." He lets that land. "The rest of the story costs extra."` },
   { when: (s) => s.day >= 8, t: `"Rumor of the week, half price: my quiet roommate's a treasure hunter. Mud to the knee, maps in the pack, gold in the ruins." A shrug. "I don't believe it. I'm still selling it."` },
+  // Nach der Quest „Ordinary Light“ (71-q-maisie.js): Tomis Hälfte von Bex' Honorar
+  { when: (s) => !!s.flags["maisie_table"], t: `"Twenty coins from Bex's fee, counted out on the desk edge, mine." He pats the binder. "Maisie never once asked if I'd earned it. That's how you know it's halves."` },
   `"Rule of the binder: nobody cheats a Commons kid." Flat and quick, no patter in it. "That's not policy. That's me."`,
   // Brant nimmt freitags eine Binderseite (Bibel brant.secret; Nathans Quest „The Evidence“, 71-q-nathan.js): vorher als Andeutung, danach zurück
   { when: (s) => s.day >= 8 && !s.flags["brant_hollowed"] && !(STORY.casebook && STORY.casebook.isReturned(s) && STORY.casebook.has(s, "tomi")), t: `"Binder's a page lighter again. Fridays are expensive, Wildcard." He doesn't say why. He taps the back of the binder, where the rings are, and changes the subject.` },

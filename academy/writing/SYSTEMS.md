@@ -184,6 +184,18 @@ Szenen (4): `hutch_herb_0` `hutch_herb_1` `hutch_herb_2` `hutch_herb_3`
 
 Keine eigenen Szenen (Daten/Helfer).
 
+## `71-q-maisie-frames.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Junhos Takt-Prüfung (Quest „Ordinary Light“, 71-q-maisie.js; QUESTS.md › Maisie). Wren hat die acht Zwischenbilder eines Schritts des Debt-O-Tron Model Scrap Plow gezeichnet; zwei Blätter liegen im Stapel vertauscht, und an der Stelle
+
+Keine eigenen Szenen (Daten/Helfer).
+
+## `71-q-maisie-table.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Der Studiotisch und seine Teile (Quest „Ordinary Light“, 71-q-maisie.js; QUESTS.md › Maisie). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Was die Quest braucht, steht schon immer auf der Karte, als Laufzeit-Sprites in
+
+Szenen (5): `mtable_look` `mtable_proj4` `mtable_cine` `mtable_scanners` `mtable_crate`
+
 ## `71-q-mikoto-set.js`
 
 ═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Der Name des Community-Sets und Mikotos vierte Spalte (Quest „Name a Set“, 71-q-mikoto.js) Spielgestalter 10.12.2026, QUESTS.md › Mikoto: Ist die Quest durch, trägt das letzte Set des Jahres (cards-ui.js PACKS „community“,

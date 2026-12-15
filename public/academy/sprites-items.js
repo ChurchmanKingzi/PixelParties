@@ -34,6 +34,10 @@
     cody_pocketknife: { name: "Cody's Pocketknife", kind: 'curio', use: "A keepsake. Ed carried it every day for five years; at the top of the Gull Chimney he gave it to you.",
       text: "An old bone-handled pocketknife, worn smooth as a creek stone, with a brass bolster and one small nick in the blade. Kept very sharp. Dare ya.",
       px: [".............KK.", "............K12K", "...........K1Y2K", "..........K1Y2K.", ".........K1Y2K..", "........K1Y2K...", ".......Kgg1K....", "......KgGKK.....", ".....KSASK......", "....KS3SK.......", "...KSASK........", "..KS3SK.........", ".KSASK..........", "..KSK...........", "...K............", "................"] },
+    // Quest „Ordinary Light“ (71-q-maisie.js): die Sicherung aus der Probenacht als Anhänger; der Text folgt dem Etikett (vars.maisie_fuse, Getter unten)
+    maisie_fuse: { name: "Maisie's Fuse", kind: 'curio', use: "A keepsake. Maisie keeps a tin of every part that ever failed on her, with what it taught her. This one she gave away.",
+      text: "A cartridge fuse soldered into a ring of wire and hung on a cord. A strip of red label tape is tied on beside it, punched out letter by letter.",
+      px: ["......bbbb......", ".....b....b.....", "....b......b....", "....b......b....", ".....b....b.....", "......YbbY......", ".....Y....Y.....", "......YKKY......", ".....KK11KKKKKK.", ".....K1122KXHXK.", ".....KIccIKXXXK.", ".....KIY4IKXHXK.", ".....KIc4IKKKKK.", ".....KIccIK.....", ".....K4432K.....", "......KKKK......"] },
     // Quest „Every Creature in the Sea“ (71-q-freddie.js): Book Seven geliehen (Hinweisbuch, 71-q-freddie-book.js; nach dem Schluss zurück
     // an Freddie), Halvards Abschrift der Randnotizen (Rätsel der zweiten Seite, 71-q-freddie-pages.js), das Andenken (Zeichnung)
     freddie_sketchbook: { name: "Freddie's Sketchbook", kind: 'paper', use: "Lent to you by Freddie. In your Pockets, under Sketchbook: the three blank pages and everything anyone has told you about them.",
@@ -426,4 +430,16 @@
       px: ["................", "................", "................", ".....KKKKKK.....", "....KWWWWWWK....", "...KKKKKKKKKK...", "...KIDDDDDDUK...", "...KKKKKKKKKK...",
         "...KDVVVVVVuK...", "...KVVKKKKVuK...", "...KVVKEEKVuK...", "...KVVKKKKVuK...", "...KVVVVVVVuK...", "...KuuuuuuuuK...", "...KKKKKKKKKK...", "................"] },
   });
+  // „Maisie's Fuse“: das Etikett hängt an der Probenacht (71-q-maisie.js, vars.maisie_fuse: why/dont/held/alone). Getter erst hier, weil
+  // Object.assign oben Getter beim Kopieren auswerten würde.
+  (function () {
+    const it = P.items.maisie_fuse, base = it.text;
+    const TAG = { why: ["clean at both ends", "DIDN'T BLOW. SOMEBODY SAID WHY."], dont: ["black at one end", "BLEW. HE SAID DON'T."],
+      held: ["black at one end", "BLEW. HE HELD THE LAMP."], alone: ["black at one end", "BLEW. NOBODY THERE TO SAY."] };
+    Object.defineProperty(it, 'text', { enumerable: true, configurable: true, get: () => {
+      let k = null; try { k = typeof S !== 'undefined' && S && S.vars ? S.vars.maisie_fuse : null; } catch (e) {}
+      const t = TAG[k]; if (!t) return base;
+      return "A cartridge fuse, " + t[0] + ", soldered into a ring of wire and hung on a cord. The red label tape tied on beside it says: " + t[1];
+    } });
+  })();
 })();
