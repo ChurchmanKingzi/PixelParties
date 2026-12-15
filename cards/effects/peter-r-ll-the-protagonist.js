@@ -118,6 +118,7 @@ async function offerAttach(ctx) {
   } else {
     // ★ Welle 14 (Al, Q5): Resistance blockt das Anlegen per Effekt — vor der Kartenbewegung (die Ability bleibt im Deck).
     if (await engine.abilityAnlegenDurchResistanceBlockiert(pi, feld, heroIdx, CARD_NAME)) return;
+    await engine.abilityFlugVonStapel(pi, 'deck', chosenAbility, feld, heroIdx, engine.abilityZielOrt(feld, heroIdx, chosenAbility));   // Flug Deck → Ability Zone, gebucht mit der Landung
     const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', chosenAbility, { source: CARD_NAME });   // v820: Stapel-Schicht
     if (!_taken_deckIdx) return;
 

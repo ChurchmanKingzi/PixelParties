@@ -7,7 +7,7 @@
 //   time afterwards."   (neuer Text, Al 29.8. — cards.json v639)
 //
 //  · Hook `afterSpellResolved` (Bartas-Muster): Caster = Saya, Spell mit
-//    Subtyp Normal und Support Magic als Schule, GEDRUCKTER Level <
+//    Subtyp Normal und Support Magic als Schule, WIRKSAMER Level (Stufe beim Wirken, s. u.) <
 //    Sayas Support-Magic-Level (`countAbilitiesForSchool`), kein zweiter
 //    Guss, Spell nicht negiert, Saya lebt und ist handlungsfaehig.
 //  · „may": Bestaetigungs-Prompt. Der zweite Guss ist ein VOLLER Guss:
@@ -54,7 +54,9 @@ module.exports = {
       if (!spellData || !hasCardType(spellData, 'Spell')) return;
       if ((spellData.subtype || '').toLowerCase() !== 'normal') return;
       if (spellData.spellSchool1 !== SCHOOL && spellData.spellSchool2 !== SCHOOL) return;
-      const spellLevel = spellData.level || 0;
+      // ★ Spielgestalter 16.12.2026 (Castle of the Light Brigade): „level lower than its Support Magic level" liest die WIRKSAME Stufe des gewirkten Spells (alle
+      // Senkungen wie Castle, Handrabatte, Heldenpassive; nie unter 0), nicht die gedruckte. Der Server merkt sie vor der Entnahme aus der Hand (`gs._gewirkteStufe`).
+      const spellLevel = engine.gewirkteSpellStufe(ctx.spellName, spellData, pi, heroIdx);
       const smLevel = engine.countAbilitiesForSchool(SCHOOL, gs.players[feld]?.abilityZones?.[heroIdx] || []);
       if (spellLevel >= smLevel) return;
       const spellScript = loadCardEffect(ctx.spellName);

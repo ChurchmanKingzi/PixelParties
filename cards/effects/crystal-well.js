@@ -27,6 +27,7 @@
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');
 
 const CARD_NAME = 'Crystal Well';
 
@@ -137,6 +138,7 @@ module.exports = {
     const oi = engine.opponentOf(pi);
     const ops = engine.gs.players[oi];
     if (!ops || ops.handLocked) return false;
+    if (gegnerHandGesperrt(engine.gs, pi)) return false;   // Spielgestalter 16.12.2026: Sperre der Gegnerhand
     if (engine.spielerIstVonAreasAusgenommen(oi)) return false;   // W82 (Shipwrecked): die Karte kaeme in die Hand eines Spielers, der von Areas ausgenommen ist
     // D1 (Antwort von Al): Karte-geben ist eigenstaendig - unter Zieh-/Hand-Sperre bleibt die Aktivierung moeglich, nur das Ziehen verpufft
     // (Z6 A08-24 d hatte sie gesperrt).

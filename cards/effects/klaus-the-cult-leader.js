@@ -90,7 +90,8 @@ module.exports = {
 
       // Eligible Creatures: in hand, type Creature, level < spell level.
       const cardDB = engine._getCardDB();
-      const spellLevel = spellData.level || 0;
+      // ★ 16.12.2026: die WIRKSAME Stufe des gewirkten Spells (Castle of the Light Brigade & Co.), nicht die gedruckte.
+      const spellLevel = engine.gewirkteSpellStufe(ctx.spellName, spellData, pi, ctx.heroIdx ?? ctx.cardHeroIdx);
       if (spellLevel <= 0) return; // Lv0 spell -> nothing qualifies.
       const seen = new Set();
       const eligible = [];

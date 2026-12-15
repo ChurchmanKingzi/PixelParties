@@ -41,6 +41,7 @@
 //     Town Guard) und traegt die Handsperren der Gegenseite mit.
 // ═══════════════════════════════════════════
 
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');
 const CARD_NAME = 'Santa Klaus';
 const PREIS = 2;
 
@@ -73,6 +74,7 @@ module.exports = {
     // W7b (H03-14, Al 14.10.): kann die Gegenseite die Pflicht-Karten nicht annehmen (Hand-/Such-Sperre), wuerde der „must"-Preis
     // nie faellig - die Aktion waere gratis. Dann gesperrt (wie Saint Nicolas, Cool Presents).
     if (engine?._isSearchBlocked && engine._isSearchBlocked(engine.opponentOf(gs.players.indexOf(ps)), {}, 'deck')) return false;
+    if (gegnerHandGesperrt(gs, gs.players.indexOf(ps))) return false;   // Spielgestalter 16.12.: Sperre der Gegnerhand
     // Kommt die Karte von der Hand, liegt sie zum Pruefzeitpunkt noch
     // dort und zaehlt nicht als Reserve. Ohne Herkunftsangabe (alte
     // Aufrufer) wird der Hand-Fall angenommen — das ist die sichere

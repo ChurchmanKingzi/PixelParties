@@ -321,6 +321,10 @@ module.exports = {
       // hand. Mirrors the Training-tutor flow end-for-end, with the one
       // difference that we deliberately do NOT flip `abilityGivenThisTurn`
       // — this is explicitly an "additional attachment" per card text.
+      // Flug Deck → Ability Zone (gebucht mit der Landung), auf den Platz, den der Spieler gewählt hat
+      await engine.abilityFlugVonStapel(pi, 'deck', chosenAbility, zielFeld, targetHeroIdx, engine.abilityZielOrt(zielFeld, targetHeroIdx, chosenAbility, {
+        wunschZone: explicitZone, wunschSupport: explicitSupport, wunschArt: explicitSupport >= 0 ? 'support' : undefined,
+      }));
       const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', chosenAbility, { source: CARD_NAME });   // v820: Stapel-Schicht
       if (!_taken_deckIdx) { zurueck(); return; }
 

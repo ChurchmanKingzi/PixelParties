@@ -67,7 +67,7 @@ module.exports = {
     // ③ Attack oder Spell → so viele Karten ziehen, wie der Level sagt.
     const cd = engine._getCardDB()[name];
     const zaehlt = !!cd && (hasCardType(cd, 'Attack') || hasCardType(cd, 'Spell') || hasCardType(cd, 'Creature'));
-    const level = zaehlt ? (Number(cd.level) || 0) : 0;
+    const level = zaehlt ? (Number(engine.spellStufeUeberall(cd, pi, 'deck')) || 0) : 0;   // 16.12.: bei Spells die wirksame Stufe (Castle of the Light Brigade & Co.)
     let gezogen = 0;
     if (level > 0) {
       const vorher = (ps.hand || []).length;

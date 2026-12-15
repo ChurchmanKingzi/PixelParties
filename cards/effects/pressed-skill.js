@@ -215,6 +215,16 @@ module.exports = {
 
     // ── Step 3: route the chosen Ability into hand so the canonical
     //    customPlacement-aware attach helper can place it. ──
+    // Flug Deck/Ablage → Ability Zone (gebucht mit der Landung); das Anlegen unten läuft dann ohne zweiten Flug von der Hand.
+    let ohneHandflug = false;
+    if (source === 'deck' || source === 'discard') {
+      const _ort = engine.abilityZielOrt(zielSeite, targetHeroIdx, abilityName, {
+        wunschZone: explicitZone >= 0 ? explicitZone : undefined,
+        wunschSupport: explicitSupport >= 0 ? explicitSupport : undefined,
+        wunschArt: explicitSupport >= 0 ? 'support' : undefined,
+      });
+      if (_ort) { await engine.abilityFlugVonStapel(pi, source, abilityName, zielSeite, targetHeroIdx, _ort); ohneHandflug = true; }
+    }
     if (source === 'deck') {
       const _taken_idx = await engine.takeFromPile(ps, 'deck', abilityName, { source: CARD_NAME });   // v820: Stapel-Schicht
       if (!_taken_idx) return { cancelled: true };
@@ -237,6 +247,7 @@ module.exports = {
     const res = await engine.attachAbilityFromHand(pi, abilityName, targetHeroIdx, {
       skipAbilityGivenCheck: true,
       resistanzGeprueft: true,   // W14: oben schon gefragt
+      ...(ohneHandflug ? { keinFlug: true } : {}),
       targetZoneSlot: explicitZone >= 0 ? explicitZone : undefined,
       ...(explicitSupport >= 0 ? { targetSupportSlot: explicitSupport, targetZoneArt: 'support' } : {}),
       ...(zielSeite !== pi ? { heroOwner: zielSeite } : {}),

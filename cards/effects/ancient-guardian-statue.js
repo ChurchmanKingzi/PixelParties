@@ -56,7 +56,7 @@ function kandidaten(engine, pi) {
   for (const name of (ps?.mainDeck || [])) {
     if (gesehen.has(name)) continue;
     const cd = db[name];
-    if (!cd || cd.cardType !== 'Spell' || (cd.level || 0) > MAX_STUFE) continue;
+    if (!cd || cd.cardType !== 'Spell' || engine.spellStufeUeberall(cd, pi, 'deck') > MAX_STUFE) continue;   // 16.12.: wirksame Stufe (Castle of the Light Brigade & Co.)
     gesehen.add(name);
     out.push({ name, source: 'deck' });
   }

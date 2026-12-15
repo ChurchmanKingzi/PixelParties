@@ -122,6 +122,7 @@ async function ausDemDeck(engine, pi, feld, heroIdx, heroName, cardName, ortCtx)
     return 'blocked';
   }
   await ortCtx.lehren();
+  await engine.abilityFlugVonStapel(pi, 'deck', cardName, feld, heroIdx, engine.abilityZielOrt(feld, heroIdx, cardName));   // Flug Deck → Ability Zone, gebucht mit der Landung
   const entnommen = await engine.takeFromPile(ps, 'deck', cardName, { source: 'wise-village-elder' });
   if (!entnommen) return 'abbruch';
   const ort = engine.abilityZielOrt(feld, heroIdx, cardName);

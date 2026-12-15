@@ -61,7 +61,7 @@ module.exports = {
         const cd = db[name];
         if (!cd || !hasCardType(cd, 'Spell') || name === CARD_NAME) return false;
         if ((cd.subtype || 'Normal').toLowerCase() !== 'normal') return false;
-        if ((cd.level || 0) > MAX_LEVEL) return false;
+        if (engine.spellStufeUeberall(cd, pi, 'deck') > MAX_LEVEL) return false;   // 16.12.: wirksame Stufe (Castle of the Light Brigade & Co.), auch für die Deckkopie
         // „Only 1 per game" (Divine Gift …): der Sofort-Guss prueft das nicht selbst (S01-11)
         const sc = loadCardEffect(name);
         if ((sc?.oncePerGame || sc?.oncePerGameKey) && ps._oncePerGameUsed?.has(sc.oncePerGameKey || name)) return false;

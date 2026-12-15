@@ -160,7 +160,7 @@ module.exports = {
       return hs != null && hs <= zaehleInAblage(gs, pi, CARD_NAME);
     }
 
-    return (srcData.level || 0) <= zaehleInAblage(gs, pi, CARD_NAME);
+    return engine.spellStufeImFlug(srcData, sourceCard, pi) <= zaehleInAblage(gs, pi, CARD_NAME);   // 16.12.: bei Spells die wirksame Stufe (Castle of the Light Brigade & Co.)
   },
 
   /**

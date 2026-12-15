@@ -14,6 +14,8 @@
 
 const CARD_NAME = 'Chatty Town Guard';
 
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');   // ★ 16.12.2026: Sperre der Gegnerhand (Slow & Co.)
+
 module.exports = {
   activeIn: ['support'],
 
@@ -27,6 +29,7 @@ module.exports = {
     const ops = engine.gs.players[oi];
     if (!ps || !ops) return false;
     if (ps.handLocked) return false;
+    if (gegnerHandGesperrt(engine.gs, pi)) return false;
     // Opp must be able to receive (`actionTransferCardToOppHand`
     // refuses while opp.handLocked).
     if (ops.handLocked) return false;
@@ -41,7 +44,7 @@ module.exports = {
     const oi = engine.opponentOf(pi);
     const ops = engine.gs.players[oi];
     if (!ops) return false;
-    if (ps.handLocked || ops.handLocked) return false;
+    if (ps.handLocked || ops.handLocked || gegnerHandGesperrt(engine.gs, pi)) return false;
 
     // Any card in hand qualifies — no originally-owned filter here
     // (Crystal Well's text uses "originally owned by them"; Chatty's

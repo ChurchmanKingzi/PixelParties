@@ -80,6 +80,8 @@ const USER_BOUND_INTER_DELAY = 700;
 const FLIGHT_DURATION = 700;
 const RESOLVE_ANIM_MS = 200 + USER_BOUND_INTER_DELAY + FLIGHT_DURATION + 200;
 
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');   // ★ 16.12.2026: Sperre der Gegnerhand (Slow & Co.)
+
 module.exports = {
   // ★ Welle 11 (Q66, Al): trifft den Gegner nur mit Nicht-Schadens-Effekten (Karte schenken) — gegen den durch die Erste-Runden-Immunität
   // geschützten Spieler unspielbar (`engine.ersterZugGeschuetzt`, Sperr-Stutzen `_cardBlockedBySearchLock`).
@@ -90,6 +92,7 @@ module.exports = {
   canActivate(gs, pi) {
     const ps = gs.players[pi];
     if (!ps) return false;
+    if (gegnerHandGesperrt(gs, pi)) return false;
     return (ps.mainDeck?.length || 0) >= REVEAL_COUNT;
   },
 
@@ -99,6 +102,7 @@ module.exports = {
     const oppIdx = engine.opponentOf(pi);
     const oppPs  = gs.players[oppIdx];
     if (!ps || !oppPs) return { cancelled: true };
+    if (gegnerHandGesperrt(gs, pi)) return { cancelled: true };
     if ((ps.mainDeck?.length || 0) < REVEAL_COUNT) return { cancelled: true };
     // ★ Spielgestalter-Entscheidung 16.11.2026: „Nutzlose" Aktivierungen sind erlaubt — gegen den Erste-Runden-Geschuetzten (kein Karte-Schenken moeglich) ist die Karte spielbar und verpufft
     // ohne Aufdecken (Karte gespielt, Kosten bezahlt; das Deck bleibt unberuehrt). Frueher: `blockedByFirstTurnProtection` = unspielbar.

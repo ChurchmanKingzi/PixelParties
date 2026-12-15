@@ -6,6 +6,8 @@
 //  to your hand. Deleted after use.
 // ═══════════════════════════════════════════
 
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');   // ★ 16.12.2026: Sperre der Gegnerhand (Slow & Co.)
+
 module.exports = {
   blockedByHandLock: true,
   blockedBySearchLock: true,   // Z6 (M02-19): Deck-Suche ist der ganze Ertrag (Gruppe A, Al 14.9.) - unter der Such-Sperre unspielbar
@@ -15,6 +17,7 @@ module.exports = {
   canActivate(gs, pi) {
     // Not usable on the very first turn of the game
     if ((gs.turn || 1) <= 1) return false;
+    if (gegnerHandGesperrt(gs, pi)) return false;   // Gegnerhand gesperrt: der Gegner müsste eine Karte auf die Hand nehmen
     const ps = gs.players[pi];
     // Need 3+ cards with different names in deck
     const uniqueNames = new Set(ps.mainDeck || []);
@@ -27,6 +30,7 @@ module.exports = {
     const oppIdx = engine.opponentOf(pi);
     const oppPs = gs.players[oppIdx];
     if (!ps || !oppPs) return { cancelled: true };
+    if (gegnerHandGesperrt(gs, pi)) return { cancelled: true };
 
     // Build deduplicated gallery from deck
     const seen = new Set();

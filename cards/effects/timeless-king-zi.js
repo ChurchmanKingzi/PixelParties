@@ -59,8 +59,9 @@ const MAX_TOTAL_LEVEL = 6;
 const REVEAL_ANIM_MS = 600 + (PICK_COUNT * 250) + 600 + 200; // matches Birthday Present
 
 /** Spell level as a number (missing/null level → 0). */
-function spellLevel(cd) {
-  return (cd && typeof cd.level === 'number') ? cd.level : 0;
+function spellLevel(cd, engine, pi) {
+  if (!cd || typeof cd.level !== 'number') return 0;
+  return engine ? engine.spellStufeUeberall(cd, pi, 'deck') : cd.level;   // 16.12.: wirksame Stufe (Castle of the Light Brigade & Co.)
 }
 
 /** Unique-by-name Spells in `pi`'s deck → [{ name, level }] (sorted). */
@@ -79,7 +80,7 @@ function uniqueDeckSpells(engine, pi) {
     const sub = cd.subtype || '';
     if (sub === 'Surprise' || sub === 'Reaction') continue;
     seen.add(baseCardName(name));
-    out.push({ name, level: spellLevel(cd) });
+    out.push({ name, level: spellLevel(cd, engine, pi) });
   }
   out.sort((a, b) => a.name.localeCompare(b.name));
   return out;
@@ -254,7 +255,7 @@ module.exports = {
       chosenSet.add(name);
       chosen.push(name);
     }
-    const totalLvl = chosen.reduce((s, n) => s + spellLevel(cardDB[n]), 0);
+    const totalLvl = chosen.reduce((s, n) => s + spellLevel(cardDB[n], engine, pi), 0);
     if (chosen.length !== PICK_COUNT || totalLvl > MAX_TOTAL_LEVEL) {
       engine.log('timeless_king_zi_invalid_pick', {
         player: ps.username, sent: result.selectedCards, accepted: chosen, totalLvl,

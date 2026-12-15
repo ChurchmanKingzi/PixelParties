@@ -105,6 +105,7 @@ const AREA_OVERLAYS = {
   'Barrel Home':                  { tier: 'opaque',      C: () => <BarrelHomeOverlay /> },   // Welle 6b: riesiges Fass auf der Seite, Abenddämmerung
   'Bottomless Sand Hole':         { tier: 'opaque',      C: () => <BottomlessSandHoleOverlay /> },   // 6.12.: Wüste mit riesigem, kreisendem Sandtrichter
   'Pyramid of Schemers':          { tier: 'opaque',      C: () => <PyramidOfSchemersOverlay /> },
+  'Castle of the Light Brigade':  { tier: 'opaque',      C: () => <CastleOfTheLightBrigadeOverlay /> },   // 16.12.: schneeweißes Prachtschloss mit Burggraben, Wiesenstreifen und grünen Bannern
   'The Salt Dunes':               { tier: 'opaque',      C: () => <TheSaltDunesOverlay /> },   // 14.12.: weiße Salzwüste mit Salzstürmen, Dünen, Salzkruste, treibende Schleier   // 6.12.: umgedrehte Ziegelpyramide in der Wüste, Lichtstrahl mit Mumie, Kaktus
 };
 
@@ -6482,6 +6483,63 @@ const TheSaltDunesOverlay = React.memo(function TheSaltDunesOverlay() {
           76% { opacity: 1; background-position: 100% 0; }
           84%, 100% { opacity: 0; background-position: 100% 0; }
         }
+      `}</style>
+    </PixelScene>
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════
+//  CASTLE OF THE LIGHT BRIGADE — schneeweißes Prachtschloss mit Burggraben (16.12.2026)
+//
+//  Kartenmotiv: ein weißes Schloss von schräg oben (Mauern mit Bogenfenstern, lila Schieferdach mit heller Rampe, Haupttor mit Wegplatten und Holzbrücke),
+//  ringsum tiefblauer Burggraben, ein saftig grüner Wiesenstreifen und überall grüne Banner. Kunsthöhe 100.
+//  Ebenen (public/areas/castle-of-the-light-brigade/): wiese (Kachel 48, Rasen), wehen (Kachel 48, 2 Bilder: Blumen und Halme im Wind), graben (160 breit, 3 Bilder:
+//  Wasser mit wandernden Wellen und Schaumkante), schloss (Versatzstück 160 breit: Insel, Mauern, Dach, Tor, Weg, Sträucher, Brücke), banner (10×20, 3 Bilder:
+//  flatterndes grünes Banner mit Goldwappen), fahne (6×10, 3 Bilder: kleine Dachfahne), twinkle (Funkelsprite, 3 Bilder), taube (9×6, 3 Bilder: Flügelschlag).
+//  Bewegung nur in ganzen Kunstpixeln (steps): Wasser, Blumenwind, Banner und Fahnen, Funkeln auf Wasser, Fenstern und Blüten, zwei Tauben im Überflug.
+// ═════════════════════════════════════════════════════════════════
+const CLB = '/areas/castle-of-the-light-brigade/';
+const CLB_W = 160;
+const CLB_BANNER = [[43, 50], [107, 50]];
+const CLB_FAHNEN = [[58, 0], [105, 0]];
+const CLB_FUNKEL = [[14, 20], [17, 52], [11, 76], [145, 28], [148, 58], [147, 84], [40, 91], [120, 92], [100, 88], [38, 60], [57, 60], [101, 60], [121, 60], [37, 10], [123, 32], [80, 30], [70, 90], [62, 79], [97, 79], [28, 70], [132, 76]];
+const CastleOfTheLightBrigadeOverlay = React.memo(function CastleOfTheLightBrigadeOverlay() {
+  const funkel = useMemo(() => ppDuennVon(CLB_FUNKEL, ([x, y], i) => ({ x, y, dur: [3.6, 4.8, 6.0, 4.2][i % 4], delay: -((i * 7) % 23) / 4 })), []);
+  const tauben = useMemo(() => [{ y: 8, dur: 38, delay: -6, rtl: false }, { y: 20, dur: 52, delay: -31, rtl: true }].slice(0, Math.max(1, Math.min(2, ppAreaN(2)))), []);
+  return (
+    <PixelScene artH={100} bg="#20ac37" className="castle-light-brigade-overlay">
+      <PixelBand src={CLB + 'wiese.png'} />
+      <PixelBand src={CLB + 'wehen.png'} className="clb-wehen" />
+      {/* erstes Bild bleibt stehen (Play Animations: aus), das Wasser läuft in drei Bildern */}
+      <PixelPiece src={CLB + 'graben.png'} w={CLB_W} className="clb-wasser" style={{ backgroundSize: '100% 300%', backgroundPosition: '50% 0%' }} />
+      <PixelPiece src={CLB + 'schloss.png'} w={CLB_W} />
+      {CLB_BANNER.map(([x, y], i) => (
+        <i key={'b' + i} className="clb-banner" style={{ left: ppArtX(x, CLB_W), top: ppArt(y), animationDelay: `${-i * 0.37}s` }} />
+      ))}
+      {CLB_FAHNEN.map(([x, y], i) => (
+        <i key={'f' + i} className="clb-fahne" style={{ left: ppArtX(x, CLB_W), top: ppArt(y), animationDelay: `${-0.2 - i * 0.31}s` }} />
+      ))}
+      {funkel.map((f, i) => (
+        <i key={'t' + i} className="pp-area-dyn clb-funkel" style={{ left: ppArtX(f.x - 2, CLB_W), top: ppArt(f.y - 2), animation: `ppSprite3 .5s steps(1) infinite, clbFunkel ${f.dur}s steps(1) ${f.delay}s infinite` }} />
+      ))}
+      {tauben.map((t, i) => (
+        <div key={'d' + i} className="pp-area-dyn pp-quer" style={{ ...ppQuer(t.y, t.dur, t.delay, t.rtl), ...(t.rtl ? { scale: '-1 1' } : null) }}>
+          <i className="clb-taube" />
+        </div>
+      ))}
+      <PpRandDim />
+      <style>{`
+        /* Wiesenwind: Blumen und Halme in zwei Bildern, ein Kunstpixel versetzt */
+        .clb-wehen { background-size: calc(48 * var(--px)) 200%; background-position: 50% 0%; animation: ppBand2 2.4s steps(1) infinite; }
+        /* Wasser: drei Bilder, die Wellen wandern */
+        .clb-wasser { animation: ppBand3 2.1s steps(1) infinite; }
+        .clb-banner { position: absolute; width: calc(10 * var(--px)); height: calc(20 * var(--px)); background: url(${CLB}banner.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 1.1s steps(1) infinite; }
+        .clb-fahne { position: absolute; width: calc(6 * var(--px)); height: calc(10 * var(--px)); background: url(${CLB}fahne.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 .9s steps(1) infinite; }
+        /* Funkeln: 5×5-Sprite (Punkt, kleines, großes Kreuz) blitzt kurz auf, sonst unsichtbar */
+        .clb-funkel { position: absolute; width: calc(5 * var(--px)); height: calc(5 * var(--px)); background: url(${CLB}twinkle.png) 0 0 / 300% 100% no-repeat; opacity: 0; }
+        @keyframes clbFunkel { 0%, 68% { opacity: 0; } 69%, 79% { opacity: 1; } 80%, 100% { opacity: 0; } }
+        /* Taube: 3 Bilder Flügelschlag, Blick nach rechts (= ppQuerLtr; Rückflug wird gespiegelt) */
+        .clb-taube { display: block; width: calc(9 * var(--px)); height: calc(6 * var(--px)); background: url(${CLB}taube.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 .45s steps(1) infinite, ppBob 2.6s steps(2) infinite alternate; --bob: var(--px); }
       `}</style>
     </PixelScene>
   );

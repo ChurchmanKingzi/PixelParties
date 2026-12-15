@@ -12689,6 +12689,19 @@ class GameEngine {
         e.n++; e.hp += (amount || 0);
       } catch { /* Messung darf nie stoeren */ }
     }
+    // ★ Anti Grav Trap: Fenster „würde geheilt" (nur wenn das Ziel nicht schon für diesen Zug umgekehrt ist), danach wird die Heilung zu Schaden.
+    if (amount > 0 && targetPi >= 0 && !this.healAsDamageActive(target)) {
+      await this._checkSurpriseOnHeal({
+        kind: 'hero', target, targetSeite: targetPi, heroIdx: targetHi, amount,
+        sourceName: (source && typeof source === 'object' ? source.name : source) || null,
+        sourceOwner: (source && typeof source === 'object' && source.owner != null) ? source.owner : this.gs.activePlayer,
+      });
+    }
+    if (amount > 0 && this.healAsDamageActive(target)) {
+      this.log('heal_reversed', { source: source?.name, target: this._heroLabel(target), amount, by: 'Anti Grav Trap' });
+      await this.actionDealDamage(source, target, amount, 'other');
+      return;
+    }
     if (target?.statuses?.healReversed) {
       this.log('heal_reversed', {
         source: source?.name, target: this._heroLabel(target), amount,
@@ -12818,6 +12831,19 @@ class GameEngine {
       const hookCtx = { creature: target, effectType: 'heal', source, cancelled: false, _skipReactionCheck: true };
       await this.runHooks(HOOKS.BEFORE_CREATURE_AFFECTED, hookCtx);
       if (hookCtx.cancelled) return;
+    }
+    // ★ Anti Grav Trap (Kreatur): Fenster „würde geheilt", danach wird die Heilung zu Schaden (Karteninstanz trägt die Zugmarke).
+    if (amount > 0 && target.zone === 'support' && !this.healAsDamageActive(target)) {
+      await this._checkSurpriseOnHeal({
+        kind: 'creature', target, targetSeite: target.owner, heroIdx: target.heroIdx, amount,
+        sourceName: (source && typeof source === 'object' ? source.name : source) || null,
+        sourceOwner: (source && typeof source === 'object' && source.owner != null) ? source.owner : this.gs.activePlayer,
+      });
+    }
+    if (amount > 0 && target.zone === 'support' && this.healAsDamageActive(target)) {
+      this.log('heal_reversed', { source: source?.name, target: target.name, amount, by: 'Anti Grav Trap' });
+      await this.actionDealCreatureDamage(source, target, amount, 'other');
+      return;
     }
     const currentHp = target.counters.currentHp ?? baseHp;
     // Check overheal passive
@@ -34288,6 +34314,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!toPs) return false;
     if (handIdx < 0 || handIdx >= (fromPs.hand?.length || 0)) return false;
     if (this._isSearchBlocked(toPi, opts, 'deck')) return false;   // v1068
+    // ★ Spielgestalter 16.12.2026: die Sperre der Gegnerhand (Slow, Spreading Rumor, At the Source of the Light) verbietet auch, ihm Karten auf die Hand zu legen.
+    if (require('./_gegnerhand-sperre').gegnerHandGesperrt(this.gs, fromPi)) { this.log('hand_gift_blocked', { player: fromPs.username, reason: 'opponent hand locked', by: opts.source || opts.sourceName || null }); return false; }
     // ★ Spielgestalter-Entscheidung 16.11.2026: Erste-Runden-Immunitaet — dem Geschuetzten kann keine Karte auf die Hand gelegt werden (Welle 11); die Karte verpufft (Cool Presents: gespielt, Preis bezahlt).
     if (this.ersterZugGeschuetzt(toPi, fromPi)) { this.log('hand_gift_blocked', { player: fromPs.username, reason: 'first-turn protection', by: opts.source || opts.sourceName || null }); return false; }
 
@@ -39179,10 +39207,26 @@ this._deathWatch = (this._deathWatchStack || []).length
     });
   }
 
+  /** Steht ein aktiver Held mit `potionsToOpponentHand` (Saint Nicolas) im Spiel? Lebendig, nicht Frozen/Stunned/Negated. */
+  _potionAuraAktiv() {
+    for (const ps of (this.gs.players || [])) {
+      for (const hero of (ps?.heroes || [])) {
+        if (!hero?.name || hero.hp <= 0) continue;
+        const st = hero.statuses || {};
+        if (st.frozen || st.stunned || st.negated) continue;
+        if (this.heroScript(hero)?.potionsToOpponentHand) return true;
+      }
+    }
+    return false;
+  }
+
   arePotionsLockedFor(pi) {
     const ps = this.gs.players[pi];
     if (!ps) return false;
     if (ps.potionLocked) return true;
+    // ★ Spielgestalter 16.12.2026: Saint Nicolas' Aura schiebt jeden Trank in die Hand des Gegners. Wer die Gegnerhand nicht anruehren darf
+    // (Slow, Spreading Rumor, At the Source of the Light), spielt darum keine Traenke, solange die Aura aktiv ist (egal wessen Nicolas).
+    if (require('./_gegnerhand-sperre').gegnerHandGesperrt(this.gs, pi) && this._potionAuraAktiv()) return true;
     const gegner = this.opponentOf(pi);
     for (const inst of (this.cardInstances || [])) {
       if (inst.zone !== 'support' || inst.faceDown) continue;
@@ -43042,6 +43086,41 @@ this._deathWatch = (this._deathWatchStack || []).length
       message: () => `${drawPlayerName} drew ${drawnCount} card${drawnCount > 1 ? 's' : ''} outside the Resource Phase!`,
       confirmLabel: '🐪 Activate Surprise!',
     });
+  }
+
+  /**
+   * ★ Anti Grav Trap — Fenster „die HP eines beliebigen Ziels würden geheilt". Öffnet sich in `_actionHealHeroImpl`/`actionHealCreature`, nachdem alle Sperren
+   * (Immunität, Anti Magic, Heilsperren …) die Heilung durchgelassen haben und BEVOR sie wirkt. `info`: `{ kind: 'hero'|'creature', target, targetSeite, heroIdx, amount,
+   * sourceName, sourceOwner }`. Anders als die Gegner-Fenster gehört es BEIDEN Seiten: jede Seite darf ihre Surprises anbieten (der Gegner des aktiven Spielers zuerst).
+   * Die Surprise setzt per `healAsDamageMark(target)` die Marke; danach wird diese und jede weitere Heilung des Ziels bis Zugende zu Schaden. In MCTS-/Schnellläufen kein Fenster.
+   */
+  async _checkSurpriseOnHeal(info) {
+    if (this._surpriseNestingBlocked()) return null;
+    if (this._inMctsSim || this._fastMode) return null;
+    const aktiv = this.gs.activePlayer;
+    const n = this.gs.players.length;
+    const reihe = [];
+    for (let k = 1; k <= n; k++) reihe.push((aktiv + k) % n);   // Gegner zuerst, der aktive Spieler zuletzt
+    const name = info.kind === 'creature' ? (info.target?.name || 'a Creature') : (info.target?.name || 'a Hero');
+    for (const p of reihe) {
+      if (!this.gs.players[p]) continue;
+      const r = await this._scanSurpriseEntriesForPlayer(p, 'surpriseHealTrigger', info, {
+        message: () => `${name} is about to be healed for ${info.amount} HP!`,
+        showCard: (info.sourceName && this._getCardDB()[info.sourceName]) ? info.sourceName : undefined,
+        extra: { _healTargetSeite: info.targetSeite },
+      });
+      if (r) return r;
+    }
+    return null;
+  }
+
+  /** ★ Anti Grav Trap: „any healing that target would receive for the rest of the turn is applied as damage" — Marke am Ziel-Objekt (Held oder Karteninstanz), gilt für den laufenden Zug. */
+  healAsDamageMark(target) {
+    if (!target || typeof target !== 'object') return;
+    (this._antiGravZiele || (this._antiGravZiele = new WeakMap())).set(target, this.gs.turn);
+  }
+  healAsDamageActive(target) {
+    return !!target && typeof target === 'object' && this._antiGravZiele?.get(target) === this.gs.turn;
   }
 
   /**
@@ -54612,7 +54691,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const [tid] of this._instAAEntries(inst)) {
       const c = this._additionalActionTypes[tid];
       if (!c?.bypassesCasterRequirement || !c.allowedCategories?.includes(kategorie)) continue;
-      try { if (!c.filter || c.filter(cardData, { heroIdx })) return true; } catch { /* Filter fehlerhaft: kein Kreatur-Wirker */ }
+      try { if (!c.filter || c.filter(cardData, { engine: this, playerIdx, heroIdx })) return true; } catch { /* Filter fehlerhaft: kein Kreatur-Wirker */ }
     }
     return false;
   }
@@ -54685,7 +54764,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       for (const cn of (ps.hand || [])) {
         if (seen.has(cn)) continue;
         const cd = cardDB[cn];
-        if (cd && (!config.filter || config.filter(cd))) {
+        if (cd && (!config.filter || config.filter(cd, { engine: this, playerIdx, heroIdx: inst.heroIdx, provider: inst }))) {
           seen.add(cn);
           eligibleNames.push(cn);
         }
@@ -58206,6 +58285,23 @@ this._deathWatch = (this._deathWatchStack || []).length
     return true;
   }
 
+  /**
+   * FLUG „Stapel → Ability Zone" für Effekte, die eine Ability aus DECK oder ABLAGE direkt anlegen (Training, Peter Röll, Pressed Skill, Waflav, Wise Village Elder,
+   * Alex, Muscle Training, Sacrifice to Divinity, Ska, Quetzahuitl, Lesson in the Arts, Search for the Leader …). Die Karte fliegt vom Stapel des Spielers `pi` in den Slot `ort`
+   * (aus `abilityZielOrt`) des Helden `heroIdx` auf Brettseite `seite` und wird mit der Landung (80 % der 600 ms) gebucht — der Aufrufer ruft dies VOR `takeFromPile`/`abilityOrtBelegen`
+   * auf und legt danach OHNE zweiten Flug an (`attachAbilityFromHand(…, { keinFlug: true, targetZoneSlot })`). Nie über `deck_search_add` + Handdurchgang fliegen lassen:
+   * das zeigt keinen Flug (direktes Anlegen) bzw. einen von der Hand (Durchgang). `quelle`: 'deck' | 'discard' | 'hand'.
+   */
+  async abilityFlugVonStapel(pi, quelle, cardName, seite, heroIdx, ort) {
+    if (this._fastMode || !ort || !cardName) return;
+    this._broadcastEvent('deck_to_ability_animation', {
+      owner: pi, heroIdx, slotIdx: ort.slot, cardName, count: 1, source: quelle,
+      ...(ort.art === 'support' ? { zoneKind: 'support' } : {}),
+      ...(seite !== pi ? { destOwner: seite } : {}),
+    });
+    await this._delay(480);
+  }
+
   async attachAbilityFromHand(playerIdx, cardName, heroIdx, opts = {}) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return { success: false };
@@ -60030,6 +60126,37 @@ this._deathWatch = (this._deathWatchStack || []).length
     return Math.max(0, rawLevel - total);
   }
 
+  /** Stufe der Quelle eines Spells IM FLUG (Reaktionsfenster: Glass Wall, Test Flight, Accidental Dodge, Anti Magic Shield, Future Tech Escape Device): wirksame Stufe des Wirkers (`pileSide: 'flug'`: kein Handzuschlag), für Nicht-Spells die gedruckte. */
+  spellStufeImFlug(srcData, sourceCard, reaktorPi) {
+    if (!srcData) return 0;
+    if (!hasCardType(srcData, 'Spell')) return srcData.level || 0;
+    const o = sourceCard?.owner ?? sourceCard?.cardInstance?.owner;
+    const wirker = Number.isInteger(o) ? o : (Number.isInteger(reaktorPi) ? this.opponentOf(reaktorPi) : 0);
+    return this.effectiveCardLevel(srcData, wirker, { pileSide: 'flug' });
+  }
+
+  /**
+   * ★ Spielgestalter 16.12.2026 (Castle of the Light Brigade: „überall, auch für Spells in Deck und Discard"): Stufe eines SPELLS außerhalb der Hand (Deck, Ablage, Löschstapel,
+   * oben aufgedeckt) oder im Flug — alle laufenden Senkungen/Zuschläge der Seite `pi` (`effectiveCardLevel` mit `pileSide`), für Nicht-Spells die gedruckte Stufe. Skripte, die
+   * `cd.level` eines Spells aus einem Stapel/Flug lesen, rufen dies statt `cd.level`.
+   */
+  spellStufeUeberall(cd, pi, pileSide = 'deck') {
+    if (!cd) return 0;
+    if (!hasCardType(cd, 'Spell')) return cd.level || 0;
+    return this.effectiveCardLevel(cd, pi, { pileSide });
+  }
+
+  /**
+   * ★ Spielgestalter 16.12.2026 (Castle of the Light Brigade): die WIRKSAME Stufe des Spells, der gerade gewirkt wurde — für Effekte, die „auf das Level eines gewirkten
+   * Spells schauen" (Saya, Klaus). Der Server merkt sie vor der Entnahme aus der Hand (`gs._gewirkteStufe`: alle Senkungen, Handrabatte, Heldenpassive; nie unter 0);
+   * ohne Merkzettel (Zweitguss, Puzzle) wird sie über `effectiveCardLevel` gerechnet.
+   */
+  gewirkteSpellStufe(spellName, spellData, pi, heroIdx) {
+    const g = this.gs?._gewirkteStufe;
+    if (g && g.cardName === spellName && g.turn === this.gs.turn && typeof g.level === 'number') return g.level;
+    return this.effectiveCardLevel(spellData, pi, { heroIdx });
+  }
+
   /**
    * Public effective-level lookup used by every "summon a Creature with
    * level ≤ N" / "cast a Spell with level ≤ N from your hand/deck/discard"
@@ -60137,7 +60264,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
 
     // (3) Mana Absorbing Crystal — Spell only, suppressible.
-    if (cardData.cardType === 'Spell' && ps) {
+    // (Der Kristall wirkt nur auf Spells IN DER HAND: Deck-/Ablage-/Löschstapel-Lesungen (`pileSide`) bekommen den Zuschlag nicht.)
+    if (cardData.cardType === 'Spell' && ps && !(pileSide === 'deck' || pileSide === 'discard' || pileSide === 'deleted' || pileSide === 'flug')) {
       raw += require('./_crystals-shared').manaAbsorbingHandSpellLevelOffset(this, playerIdx);
     }
     raw += this._levelZuschlag(playerIdx, heroIdx, cardData);   // v1307
@@ -60739,7 +60867,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ Ruling 1.12.2026: an einen übernommenen Helden, den die Kontrolle gegen die Karten von `playerIdx` schützt (Golden Apple, Sixth Circle, Charme Lv3, Tree),
     // legt `playerIdx` keine Ability an — weder von der Hand noch per Effekt (Training, Pressed Skill, Alex …).
     if (hero.statuses?.charmed && (this.heroImmunGegenEigene(hs, heroIdx, playerIdx) || this.kontrollSchutzGegenAlle(hero))) return false;
-    if (hs !== playerIdx) {
+    // `opts.beliebigerHeld` (Search for the Leader: „to a Hero that is not the user“): ein Effekt, der an JEDEN Helden anlegt, auch an einen gegnerischen — keine Kontrollprüfung.
+    if (hs !== playerIdx && !opts.beliebigerHeld) {
       const _kr = this.kontrollRechte(hs, heroIdx);
       const _darf = _kr.abilities || (opts.byEffect && (_kr.beschwoeren || _kr.ausruesten));
       if (this.heroSideOf(hs, hero) !== playerIdx || !_darf) return false;

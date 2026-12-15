@@ -141,7 +141,7 @@
 },
 "Search for the Leader": {
 "name": "Suche nach dem Anführer",
-"effect": "Lege bis zu 3 Exemplare von Führungsstärke aus deiner Hand als zusätzliche Anlagen an einen Helden an, der nicht der Anwender ist. Dies zählt als zusätzliche Aktion. Ist das Ziel Gefroren, darfst du Führungsstärke stattdessen aus deinem Deck anlegen."
+"effect": "Lege bis zu 3 Exemplare von Führungsstärke aus deiner Hand als zusätzliche Anlagen an einen Helden an, der nicht der Anwender ist. Dies zählt als zusätzliche Aktion. Ist das Ziel Gefroren, darfst du auch Exemplare von Führungsstärke aus deinem Deck anlegen."
 },
 "Slippery Fridge": {
 "name": "Glitschiger Kühlschrank",
@@ -2395,7 +2395,7 @@
 },
 "Arms Trade": {
 "name": "Waffenhandel",
-"effect": "Wähle ein Artefakt, das an einem anderen Helden ausgerüstet ist, den du kontrollierst, und rüste es an den Anwender aus. Du erhältst Gold in Höhe der Kosten des Artefakts. Hat der Anwender mindestens Unterstützungsmagie 2, zählt dies als zusätzliche Aktion. Du kannst nur 1 \"Waffenhandel\" pro Zug spielen."
+"effect": "Wähle ein Artefakt, das an einem anderen Helden ausgerüstet ist, den du kontrollierst, und rüste es an den Anwender aus. Du erhältst Gold in Höhe der Basiskosten des Artefakts. Hat der Anwender mindestens Unterstützungsmagie 2, zählt dies als zusätzliche Aktion. Du kannst nur 1 \"Waffenhandel\" pro Zug spielen."
 },
 "Arnold, the Maximum Lotl": {
 "name": "Arnold, der Maximal-Lotl",
@@ -2728,7 +2728,7 @@
 },
 "Castle of the Light Brigade": {
 "name": "Burg der Lichtbrigade",
-"effect": "Solange dieser Gebietszauber auf dem Spielfeld bleibt, sind die Level aller Unterstützungsmagie-Zauber um 1 verringert."
+"effect": "Solange dieses Gebiet auf dem Spielfeld bleibt, sind die Level aller Unterstützungsmagie-Zauber um 1 verringert."
 },
 "Cataclysm": {
 "name": "Kataklysmus",

@@ -100,7 +100,7 @@ module.exports = {
         // ── 2. Wählbare Spells: Stufe ≤ 3 und JETZT wirkbar ──
         const wirkbar = (n) => {
           const cd = db[n];
-          if (!cd || cd.cardType !== 'Spell' || (cd.level ?? 0) > MAX_STUFE) return false;
+          if (!cd || cd.cardType !== 'Spell' || engine.spellStufeUeberall(cd, pi, 'deck') > MAX_STUFE) return false;   // 16.12.: wirksame Stufe (Castle of the Light Brigade & Co.)
           if (!performbarerUntertyp(cd)) return false;   // Spielgestalter-Entscheidung 17.11.2026: nur Normal, Area oder Attachment — Reactions und Surprises sind keine legitimen Ziele (in der Galerie ausgegraut)
           return engine.kannSofortWirken(pi, heroIdx, n, heroSeite, { alsZusatzaktion: true });
         };

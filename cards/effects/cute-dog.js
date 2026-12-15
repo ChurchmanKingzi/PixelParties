@@ -59,9 +59,11 @@ const MAX_DISCARD_FOR_TUTOR = 2;
  * meaningfully sit in a deck. Hand-only / non-deck cards are filtered
  * by the caller via the deck walk.
  */
-function isTutorEligible(cd) {
+function isTutorEligible(cd, engine, pi) {
   if (!cd) return false;
-  if ((cd.level || 0) < MIN_TUTOR_LEVEL) return false;
+  // 16.12.: bei Spells zählt die wirksame Stufe im Deck (Castle of the Light Brigade & Co.), nicht die gedruckte.
+  const stufe = (engine && pi >= 0) ? engine.spellStufeUeberall(cd, pi, 'deck') : (cd.level || 0);
+  if (stufe < MIN_TUTOR_LEVEL) return false;
   if (hasCardType(cd, 'Token')) return false;
   return hasCardType(cd, 'Spell') || isPileCreature(cd);
 }
@@ -69,8 +71,9 @@ function isTutorEligible(cd) {
 function distinctTutorNames(engine, ps) {
   const cardDB = engine._getCardDB();
   const names = new Set();
+  const pi = engine.gs.players.indexOf(ps);
   for (const cn of (ps.mainDeck || [])) {
-    if (!isTutorEligible(cardDB[cn])) continue;
+    if (!isTutorEligible(cardDB[cn], engine, pi)) continue;
     names.add(baseCardName(cn));   // v876
   }
   return names;
@@ -79,8 +82,9 @@ function distinctTutorNames(engine, ps) {
 function buildTutorGallery(engine, ps) {
   const cardDB = engine._getCardDB();
   const counts = {};
+  const pi = engine.gs.players.indexOf(ps);
   for (const cn of (ps.mainDeck || [])) {
-    if (!isTutorEligible(cardDB[cn])) continue;
+    if (!isTutorEligible(cardDB[cn], engine, pi)) continue;
     counts[cn] = (counts[cn] || 0) + 1;
   }
   return Object.entries(counts)
@@ -89,7 +93,7 @@ function buildTutorGallery(engine, ps) {
       // Two-key sort below pivots on cardType (Spells first, then
       // Creatures) so the gallery groups visually by type even though
       // they share the same level tier.
-      return { name, source: 'deck', count, level: cd?.level || 0, cardType: cd?.cardType || '' };
+      return { name, source: 'deck', count, level: cd ? engine.spellStufeUeberall(cd, pi, 'deck') : 0, cardType: cd?.cardType || '' };
     })
     .sort((a, b) =>
       a.level - b.level

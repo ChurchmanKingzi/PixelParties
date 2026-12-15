@@ -619,6 +619,10 @@
 "id": "Carris_the_Time_Keeper",
 "kind": "a"
 },
+"Castle of the Light Brigade": {
+"id": "Castle_of_the_Light_Brigade",
+"kind": "a"
+},
 "Castling": {
 "id": "Castling",
 "kind": "a"
@@ -5829,6 +5833,22 @@
 },
 "Elixir of Rage": {
 "id": "Elixir_of_Rage",
+"kind": "a"
+},
+"Search for the Leader": {
+"id": "Search_for_the_Leader",
+"kind": "a"
+},
+"Anti Grav Trap": {
+"id": "Anti_Grav_Trap",
+"kind": "a"
+},
+"Arms Trade": {
+"id": "Arms_Trade",
+"kind": "a"
+},
+"At the Source of the Light": {
+"id": "At_the_Source_of_the_Light",
 "kind": "a"
 },
 "Unlikely Encounter": {

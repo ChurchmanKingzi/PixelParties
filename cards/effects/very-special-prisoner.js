@@ -218,6 +218,11 @@ module.exports = {
       if (idx >= 0) { pile.splice(idx, 1); return true; }
       return false;
     };
+    if (pickedSource === 'deck') {   // Flug Deck → Ability Zone (gebucht mit der Landung)
+      await engine.abilityFlugVonStapel(pi, 'deck', DIVINITY, feld, targetHeroIdx, engine.abilityZielOrt(feld, targetHeroIdx, DIVINITY, {
+        wunschZone: explicitZone, wunschSupport: explicitSupport, wunschArt: explicitSupport >= 0 ? 'support' : undefined,
+      }));
+    }
     let pulled = false;
     let handQuelle = null;   // Hand oder Vorrat — fuer die Rueckgabe unten
     if (pickedSource === 'hand') { handQuelle = engine.handkarteNehmen(pi, DIVINITY); pulled = !!handQuelle; }
