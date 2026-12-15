@@ -58206,6 +58206,23 @@ this._deathWatch = (this._deathWatchStack || []).length
     return true;
   }
 
+  /**
+   * FLUG „Stapel → Ability Zone" für Effekte, die eine Ability aus DECK oder ABLAGE direkt anlegen (Training, Peter Röll, Pressed Skill, Waflav, Wise Village Elder,
+   * Alex, Muscle Training, Sacrifice to Divinity, Ska, Quetzahuitl, Lesson in the Arts, Search for the Leader …). Die Karte fliegt vom Stapel des Spielers `pi` in den Slot `ort`
+   * (aus `abilityZielOrt`) des Helden `heroIdx` auf Brettseite `seite` und wird mit der Landung (80 % der 600 ms) gebucht — der Aufrufer ruft dies VOR `takeFromPile`/`abilityOrtBelegen`
+   * auf und legt danach OHNE zweiten Flug an (`attachAbilityFromHand(…, { keinFlug: true, targetZoneSlot })`). Nie über `deck_search_add` + Handdurchgang fliegen lassen:
+   * das zeigt keinen Flug (direktes Anlegen) bzw. einen von der Hand (Durchgang). `quelle`: 'deck' | 'discard' | 'hand'.
+   */
+  async abilityFlugVonStapel(pi, quelle, cardName, seite, heroIdx, ort) {
+    if (this._fastMode || !ort || !cardName) return;
+    this._broadcastEvent('deck_to_ability_animation', {
+      owner: pi, heroIdx, slotIdx: ort.slot, cardName, count: 1, source: quelle,
+      ...(ort.art === 'support' ? { zoneKind: 'support' } : {}),
+      ...(seite !== pi ? { destOwner: seite } : {}),
+    });
+    await this._delay(480);
+  }
+
   async attachAbilityFromHand(playerIdx, cardName, heroIdx, opts = {}) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return { success: false };

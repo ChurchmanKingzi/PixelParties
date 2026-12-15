@@ -370,6 +370,11 @@ async function performDescent(engine, pi, dyingHero, handInst) {
   const blockiert = await engine.abilityAnlegenDurchResistanceBlockiert(pi, pi, targetHeroIdx, CARD_NAME);
   for (let n = 0; n < (blockiert ? 0 : 3); n++) {
     if (!engine.canAttachAbilityToHero(pi, DIVINITY, targetHeroIdx, { allowRestricted: true })) break;
+    // Flug Deck/Ablage → Ability Zone (gebucht mit der Landung) — nur wenn die Kopie nicht von der Hand/dem Vorrat kommt (dieselbe Reihenfolge wie `pullDivinityFromAnySource`)
+    if (ps.hand.indexOf(DIVINITY) < 0 && vorratReserve.length === 0) {
+      const _quelle = ps.mainDeck.includes(DIVINITY) ? 'deck' : (ps.discardPile.includes(DIVINITY) ? 'discard' : null);
+      if (_quelle) await engine.abilityFlugVonStapel(pi, _quelle, DIVINITY, pi, targetHeroIdx, engine.abilityZielOrt(pi, targetHeroIdx, DIVINITY));
+    }
     const pulledFrom = pullDivinityFromAnySource(ps, engine, vorratReserve);
     if (!pulledFrom) break;
 

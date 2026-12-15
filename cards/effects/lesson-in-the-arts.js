@@ -104,7 +104,11 @@ module.exports = {
         const quelle = (wahl.source === 'hand' || wahl.source === 'deck') && kopien(ps, wahl.source, engine) > 0
           ? wahl.source : galerie[0].source;
 
+        let ohneHandflug = false;
         if (quelle === 'deck') {
+          // Flug Deck → Ability Zone (gebucht mit der Landung), danach Anlegen ohne zweiten Flug von der Hand
+          const _ort = engine.abilityZielOrt(hs, heroIdx, ABILITY);
+          if (_ort) { await engine.abilityFlugVonStapel(pi, 'deck', ABILITY, hs, heroIdx, _ort); ohneHandflug = true; }
           const taken = await engine.takeFromPile(ps, 'deck', ABILITY, { source: CARD_NAME });
           if (!taken) break;
           ausDeck = true;
@@ -112,7 +116,7 @@ module.exports = {
           engine.handZugangSync(ps, ABILITY, { von: 'transit', source: CARD_NAME });
         }
         const res = await engine.attachAbilityFromHand(pi, ABILITY, heroIdx, {
-          skipAbilityGivenCheck: true, resistanzGeprueft: true, ...(hs !== pi ? { heroOwner: hs } : {}),
+          skipAbilityGivenCheck: true, resistanzGeprueft: true, ...(ohneHandflug ? { keinFlug: true } : {}), ...(hs !== pi ? { heroOwner: hs } : {}),
         });
         if (!res?.success) break;
         angelegt++;

@@ -352,6 +352,7 @@ async function doDeckSearch(engine, playerIdx, heroIdx, level, trainingOrt, feld
   }
 
   // Verify the card is in the deck
+  await engine.abilityFlugVonStapel(playerIdx, 'deck', picked.cardName, feld, heroIdx, engine.abilityZielOrt(feld, heroIdx, picked.cardName));   // Flug Deck → Ability Zone, gebucht mit der Landung
   const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', picked.cardName, { source: 'training' });   // v820: Stapel-Schicht
   if (!_taken_deckIdx) return false;
 

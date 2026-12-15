@@ -338,6 +338,7 @@ module.exports = {
       engine.sync();
       return true;
     }
+    await engine.abilityFlugVonStapel(pi, 'deck', chosenAbility, pi, targetHeroIdx, ort);   // Flug Deck → Ability Zone, gebucht mit der Landung
     if (!(await engine.takeFromPile(ps, 'deck', deckIdx, { source: CARD_NAME }))) { engine.sync(); return true; }   // Stapel-Schicht (Knight-[B]-Sperre …)
     engine.verbraucheAbilityAnlegen(pi, targetHeroIdx);   // v1356: KEIN „additional" — verbraucht das Anlegen des Helden
     const inst = engine.abilityOrtBelegen(pi, targetHeroIdx, chosenAbility, ort);
