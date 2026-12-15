@@ -108,32 +108,14 @@ async function runDiscardChain(engine, potionOwner, potionName) {
 
 
     if (handIndex >= 0 && handIndex < hand.length && hand[handIndex] === cardName && erlaubt.includes(handIndex)) {
-      // ★ Hammer Horse: jeder Schritt der Kette ist ein Abwurf von GENAU 1 Karte. Wer einen
-      // eigenen, wirksamen Hammer Horse hat, darf die Karte stattdessen ins Deck mischen und 1 ziehen
-      // (kein onDiscard, nichts in der Ablage); die Kette läuft danach normal beim anderen Spieler weiter.
-      const ersetzt = await engine._hammerHorseErsatz?.(currentPlayer, cardName, { source: potionName, handIdx: handIndex });
-      if (ersetzt) {
-        engine.log('bottled_discard', { player: ps.username, card: cardName, by: potionName, replaced: 'Hammer Horse' });
-        engine.sync();
-        await engine._delay(engine.isCpuPlayer?.(currentPlayer) ? 1000 : 300);
-        currentPlayer = gegenueber(currentPlayer);
-        continue;
-      }
-      engine.takeFromPileSync(currentPlayer, 'hand', handIndex);   // v1394: Stapel-Schicht
-      const _ablagePs = engine.handKartenBesitzerPs(ps, cardName);   // W63c: Ablage des permanenten Besitzers (gestohlene Handkarte)
-      engine.legeInStapel(_ablagePs, 'discard', cardName);
-      const inst = engine.findCards({ owner: currentPlayer, zone: 'hand', name: cardName })[0];
-      if (inst) {
-        inst.zone = 'discard';
-        await engine.runHooks('onDiscard', {
-          playerIdx: currentPlayer,
-          card: inst,
-          cardName,
-          discardedCardName: cardName,
-          _fromHand: true,
-        });
-      }
-      engine.log('bottled_discard', { player: ps.username, card: cardName, by: potionName });
+      // Jeder Kettenschritt ist ein ganz normaler Hand-Abwurf von genau 1 Karte → über die Engine-Primitive
+      // (Hammer-Horse-Ersatz, Stapel-Schicht, Ablage-Routing gestohlener Karten, Flug, on-discard-Haken …).
+      // Nicht selbst spleißen: eigene Abwurf-Wege umgehen jede künftige Abwurf-Regel (so fiel Hammer Horse hier durch).
+      // Boris und Ambush hat die Kette oben schon selbst behandelt (Ambush negiert den GANZEN Trank) → Fenster der Primitive aus.
+      await engine.actionDiscardHandCard(currentPlayer, cardName, handIndex, {
+        source: potionName, selfInflicted: currentPlayer === potionOwner,
+        _skipHandInteractionCheck: true, _noGlow: true,
+      });
       engine.sync();
       // ★ v1263 (Als Befund 21.9.: „Bottled Flame hat den Benutzer als
       // erstes aufgefordert, abzuwerfen"). Die Reihenfolge stimmt —
