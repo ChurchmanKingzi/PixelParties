@@ -130,7 +130,7 @@ const TAV = "w_well_court";
 HOST("maeve", TAV, ["old_lanes__15", 15, 4], TAVERN);                                            // hinter dem Tresen
 HOST("maeve", TAV, ["old_lanes", 50, 19], AND(WDAYS(MON), H("10:00", "17:00")));               // montags auf der Seemauer
 HOST("vigo", TAV, ["old_lanes__16", 9, 6], SMITHY);                                              // am Amboss
-VISIT("vigo", TAV, ["old_lanes__15", 9, 11], AND(WDAYS(TUE, WED, THU, FRI, SAT, SUN), H("18:30", "22:00")));   // Stammtisch
+VISIT("vigo", TAV, ["old_lanes__15", 11, 10], AND(WDAYS(TUE, WED, THU, FRI, SAT, SUN), H("18:30", "22:00")));  // Stammtisch, rechts am runden Tisch (auf 9/11 verdeckte ihn der Hocker; Spieltest 15.12.2026)
 VISIT("merrick", TAV, ["old_lanes__15", 10, 9], AND(WDAYS(WED, SAT, SUN), H("19:00", "22:00")));
 VISIT("dex", TAV, ["old_lanes__15", 7, 10], AND(WDAYS(THU), H("19:00", "22:30")));            // Singleton Night
 VISIT("tinka", TAV, ["old_lanes__15", 10, 10], AND(WDAYS(THU), H("19:00", "22:30")));
@@ -268,6 +268,7 @@ TALK("maeve", {
     "\"Five nights at the table and you get a hook. Nobody gets a hook for free.\"",
     { t: "\"Somebody brought a wet umbrella in.\" She points the chalk at it like a weapon. \"Out. Umbrellas live outside. Like dogs and rules lawyers.\"", learn: LEARN("maeve_dislike_2") },
     "\"Vigo told me a joke this morning. About a horseshoe. I'm still waiting for it to get funny.\"",
+    "\"That picture behind the bar? Island final, twelve years back. Took it myself. People look at it. Nobody asks.\"",
     "\"Sit. Drink. Lose with dignity.\""],
   bye: "\"Night, Maeve.\""
 });
@@ -478,7 +479,7 @@ TALK("vigo", {
       LEARN("vigo_2", "vigo_dislike_3"), DOWN("vigo", "Mentioned the windmill")], { noEcho: false }),
     TOPIC("vg_final", "\"Did you ever play seriously?\"", [
       Vg("\"Hm. The island final. Twelve years ago. Toras, every weapon I owned. I lost it on a ruling.\""),
-      Vg("\"A ruling about a sword. Whether it could be equipped twice in one turn. The judge said no. I said yes. I went home.\""),
+      Vg("\"A ruling about the King. Whether my Spell made him owe me a card. The judge said no. I said yes. I went home.\""),
       LEARN("vigo_5")]),
     TOPIC("vg_just", "\"Could you just fix a bent hook for me?\"", [
       Vg("\"Just.\" He sets the hammer down. \"There is no 'just' in a forge. There is heat, and time, and getting it right. 'Just' is how things break twice.\""),

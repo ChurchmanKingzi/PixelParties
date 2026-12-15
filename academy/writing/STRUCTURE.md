@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 498 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 73 · side/skippable 88 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
+Karten: 504 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 73 · side/skippable 94 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -1049,6 +1049,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 14–18 (frei im Zeitraum)
 
 - 15:00 [Probe: The Second Storm Cloud](scenes/a1/d14/marit_rehearsal.md) `side` `optional` — Marit holt Rowan zur Probe ins Little Theater: Er ist der Brooding Stranger in ihrem Stück „The Second Storm Cloud“. Cas spielt den Herold, Sammy „berät“, Rowan probt Auftritt, Stellung („closer“) und seine eine Zeile.
+### Tag 14–49 (frei im Zeitraum)
+
+**Abend / Ash and Ante (Swap Night)**
+
+- 19:00 [The Ruling I – Das Foto hinter dem Tresen](scenes/a1/d14/q_noor_start.md) `side` `skippable` — Swap Night in der Ash and Ante. Noor sitzt am Fensterende der Bank mit einer Kanne Tee und entscheidet zwei Streitfälle von ihrem Platz aus. Merrick erzählt mit ausgezogenen Stiefeln das Inselfinale; ein Gast am Tresen witzelt, Ansel werde herunterkommen und über die Erzählung urteilen. Vigo legt drei Münzen hin und geht. Noor sieht das Foto an der Wand hinter dem Tresen und fragt: „Has anyone ever reviewed it?“ Maeve: Niemand fragt, man erzählt. Noor richtet nicht ungefragt. Wahl: Merrick fragen (er bittet aus Spaß, dann flüsternd „Please.“), Ansel fragen wollen oder es lassen. Noor legt trotzdem eine Akte an („Anyone may keep a file.“) und gibt sie Rowan.
 ### Tag 14–80 (frei im Zeitraum)
 
 **jederzeit / bei Freddie**
@@ -1074,6 +1079,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Vormittag / The Breakwater, rote Boje**
 
 - 09:00 [Every Creature in the Sea VII – Grass That Ducks](scenes/a1/d15/q_freddie_eels.md) `side` `skippable` — Rowan hält sich am Eisenring der roten Boje fest und sagt Freddie Schritt für Schritt den Anweg an, auf einem kleinen Raster: wo sie schwimmt, wann sie stillhält. Fällt sie oder ihr Schatten auf das Feld oder bewegt sie sich am Rand, verschwindet alles im Sand, und man wartet zwanzig Minuten. Um elf, mit dem Schatten von einer Länge nach Westen, im Bogen ans Feld und dort stillhalten: Hunderte Röhrenaale stehen um sie herum auf.
+### Tag 15–49 (frei im Zeitraum)
+
+**Wochenende / Mühle, Markt, Schmiede, Ash and Ante, Bibliothek**
+
+- 10:00 [The Ruling II – Aussagen](scenes/a1/d15/q_noor_ask.md) `side` `skippable` — Rowan sammelt für Noors Akte, was jeder von jenem Abend sagt, in dessen eigenen Worten. Ansel an der Mühle: „A ruling is a ruling.“, dann seine Begründung (eine zusätzliche Action wecke den King nicht), der ungeöffnete Brief des Komitees, „Tell me if I was right. Don't open it. Tell me.“ Merrick erzählt in drei Fassungen (drei Karten; zwei rote; „the Ankh and a prayer“). Maeve sah, wer zuerst griff: „The big one swung first. Then the king did his trick.“ Das Foto nimmt sie auf Bitte von der Wand: fünf graue Hüllen und eine rote in Vigos Hand. Vigo spricht nur, wenn Rowan über seine Arbeit kommt (Haken drehen, der erste Haken an der Wand, das Mühlenlager): Er zählte zwei Karten zu Beginn des Zuges, und der King löst bei jedem Spell aus. Über das Regelbuch: „Hm. No.“ Im Courier steht die falsche Attack (Heavy Hit), aber die richtige Reihenfolge.
 ### Tag 15–22 (frei im Zeitraum)
 
 **Bewegung I „Closed“**
@@ -1177,6 +1187,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 15:30 [Halbfinale](scenes/a1/d20/cup_f8_b.md) `main` `optional` — Halbfinale (1–1, das Duell entscheidet). In der Pause der leere Stuhl mit „L. MANN“; Inya setzt sich nach ihrem Halbfinale neben Rowan, wenn er sie an der Tür richtig behandelt hat.
 - 16:40 [Finale und Preis](scenes/a1/d20/cup_f8_c.md) `main` `optional` — Finale: Spiel 1 in Zug sechs verloren, weil Rowan den Counter hielt; Spiel 2 gewonnen; das Duell ist Spiel 3. Preisverleihung um 17:30. Gideon zerbricht im Gang einen Stift. Tomi zahlt offene Wetten nach.
 - 17:45 [Where do I stand](scenes/a1/d20/sunny_stand.md) `side` `skippable` — Nach dem Freshman Cup fragt Sunny Rowan geradeheraus, wo sie bei ihm steht – und sagt zuerst selbst, dass sie ihn mag und warum. Rowan antwortet: dieselbe Art, vergeben, Freya, Freund oder ein Herumdrucksen.
+### Tag 20–49 (frei im Zeitraum)
+
+**Abend / Ash and Ante**
+
+- 19:00 [The Ruling III – Der Zug am Tisch](scenes/a1/d20/q_noor_table.md) `side` `skippable` — An einem Wochenendabend sitzt Noor mit zwei Decks und ihrer Kanne am Fenster der Ash and Ante; Vigo isst am Stammtisch und schaut nicht herüber. Rowan liest die Akte vor, dann spielt Rowan Vigos letzten Zug selbst nach (eigene Pixel-Nachstellung `STORY.ruling.table`): zwei Züge (Toras: Thieving Strike, Arthor: Controlled Attack) in Reihenfolge legen und abspielen; Merricks Handzähler zeigt, wie viele Karten er hält, als der King wirkt. Falsche Reihenfolge: zwei Karten, Abwurf geschuldet, das Ankh geht verloren. Noor fragt, welcher Aussage Rowan damit glaubt, und lässt es noch einmal spielen; beim zweiten Fehler stellt sie es selbst richtig. Richtig: eine Karte, nichts geschuldet. „Everyone in that photograph was a little right. Only one of them lost anything.“
 ### Tag 20–25 (frei im Zeitraum)
 
 - [Nachtschwimmen an der Driftwood Cove](scenes/a1/d20/sunny_swim.md) `side` `optional` — Das erste Date der Sunny-Route: Nachtschwimmen innerhalb der Felsen, ein Wettrennen zur Boje oder gemeinsames Treiben, und am Ende ihr ehrliches „You right?“.
@@ -1194,6 +1209,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 21
 
 - 11:15 [Die Matinee](scenes/a1/d21/marit_matinee.md) `side` `mandatory` — Sonntagsvorstellung von „The Second Storm Cloud“ vor sieben Zuschauern. Marit überspielt Rowans zitternde Hände; er kann ihr die Jacke geben, sie gewinnen lassen oder die Kutsche absichtlich verpassen.
+### Tag 21–49 (frei im Zeitraum)
+
+**Tag / wo Noor gerade ist**
+
+- 12:00 [The Ruling IV – Wem zuerst](scenes/a1/d21/q_noor_choice.md) `side` `skippable` — Ab dem Fertig-Tag liest Noor Rowan das Urteil vor, ohne aufs Blatt zu sehen: Ansels Entscheidung richtig, seine Begründung falsch; Vigo hatte die Regel richtig und die Zahl falsch. Sie möchte es beiden zusammen vorlesen, und das wird nicht geschehen. „I am good at being correct, Rowan. I do not know whether that is the same as being kind.“ Wahl: mit ihr samstags zu Vigo in die Schmiede, zuerst zu Ansel (der gebeten hat), oder sie allein gehen lassen.
 ### Tag 21–25 (frei im Zeitraum)
 
 - 12:30 [Zettel an Bungalow 7](scenes/a1/d21/sunny_notes.md) `side` `optional` — Vier Zettel von Sunny an der Tür von Bungalow 7 („Not worried. Counting.“, eine große Eins). Nathan liest sie alle vor und legt eine ROMANCE-Seite an.
@@ -1328,6 +1348,11 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 **frei / bei Livvie**
 
 - 07:00 [Two Columns IV – Der Crystal Well](scenes/a2/d27/q_livvie_well.md) `side` `skippable` — Ab Questtag 4 grüßt Livvie Rowan mit einer Karte in der Hülle: Sie verkauft den Crystal Well an Tomi für sechzig, er sagt selbst, er sei hundertzehn wert. Rowan lässt es geschehen, ringt Tomi den Buchpreis ab („Sixty was what was in my pocket. A hundred and ten is what's in my book.“), kauft die Karte selbst und gibt sie zurück (sie liegt danach oben im Deck) oder schickt sie über Dex' Käufer aufs Festland (50 Bucks direkt an die Mutter). Hat Rowan Livvie von der Fährcrew erzählt, steht sie an jedem Fährmorgen der zehn Tage an der Gangway und tauscht Coins gegen Scheine, drei für zwei (`q_livvie_crew`).
+### Tag 27–56 (frei im Zeitraum)
+
+**Wochenende / Schmiede bzw. Mühle und Schmiede**
+
+- 10:00 [The Ruling V – Am Amboss](scenes/a2/d27/q_noor_deliver.md) `side` `skippable` — Weg Vigo: In der Schmiede liest Vigo das Urteil mit Brille, legt die Zange darauf. „I know. I've known for twelve years.“ – „Then you have known longer than anyone.“ Noors einziges „To be precise —“: „He was right, and not for the reason he gave. And you were right, Mr. Stahl, about everything except the one thing that mattered.“ Vigo nennt Seite vierzig des Regelbuchs, seine rechte Hand zittert; „Sunday. Maeve's. If he comes down, I sit with him. If he does not come down, I go up.“ Draußen dankt Noor: „I would have done it alone. I would have done it correctly. I did not want to.“ Weg Ansel: Erst an der Mühle; Ansel öffnet nach zwölf Jahren den Umschlag mit Noors Urteil in der anderen Hand, das Komitee schreibt dasselbe, er lacht: „Right and wrong at once. That's judging.“ Dann zu Fuß hinunter zu Vigo.
 ### Tag 28–56 (frei im Zeitraum)
 
 **Morgen / Bungalow 7**
@@ -1348,6 +1373,11 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 **Abend / Spectral-Terrasse**
 
 - 18:00 [The File II – Die vierte Möglichkeit](scenes/a2/d28/q_gideon_confront.md) `side` `skippable` — Rowan setzt die Spuren zusammen und stellt Gideon abends auf der Spectral-Terrasse. Die Terrasse ist abends nie leer. Vor Zeugen leugnet Gideon makellos und lacht ihn freundlich aus. Bittet Rowan ihn um ein Wort unter vier Augen, gehen sie ans Ende der Balustrade hinter den Cabanas, und Gideon gibt zu, so viel er muss: Es gibt einen Mann, dem seine Familie viel Geld schuldet. Der will bis Sonntag ein Papier über Rowan. Gideon rechnet die vier Wege vor wie eine Partie und schlägt den vierten vor: eine Akte, die ganz wahr und ganz nutzlos ist. Zum Schluss trägt er Rowan ins Terrassenbuch ein, zum ersten Mal überhaupt jemanden.
+### Tag 28–63 (frei im Zeitraum)
+
+**Abend / Ash and Ante (Swap Night)**
+
+- 19:00 [The Ruling VI – Ein Haken für eine Tasse](scenes/a2/d28/q_noor_end.md) `side` `skippable` — Am Sonntag nach der Übergabe sitzen Vigo und Ansel zum ersten Mal seit zwölf Jahren am selben Ende des Stammtischs und verlieren langsam dieselbe Partie. Ist die Mühle nicht repariert, steht das Lager in Öltuch zu Vigos Füßen; er trägt es am nächsten Morgen selbst hinauf. Im Vigo- oder Allein-Weg zeigt Ansel den geöffneten Brief („Your young judge came up the hill and read hers to me.“). Merrick erzählt das Finale zum ersten Mal richtig und sieht zu Noor: „Yes.“ Maeve hängt einen von Vigo geschmiedeten Haken mit einer kleinen Hammerklinge für Noors Teetasse auf: „Five nights at the table, or one ruling. House rule.“ Noor gibt Rowan die Abschrift des Urteils mit Rowan als Zeuge und nimmt ihre Akte zurück. Allein-Weg: „You let me be correct on my own. I am good at that. I did not want to be.“
 ### Tag 29–57 (frei im Zeitraum)
 
 **Tag / Campus, Krankenstation**

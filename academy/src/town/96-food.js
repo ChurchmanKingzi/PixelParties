@@ -587,7 +587,8 @@ TALK("ansel", {
     { w: (s) => !!(s.flags || {}).mill_fixed && stormy(s), n: "The sails are lashed down tight. The mill creaks in the gusts like a ship.", t: "\"Storm coming. Not a day for milling. Not a day for anything.\"" },
     { w: (s) => !!(s.flags || {}).mill_fixed, n: "The sails stand still in the calm. Ansel is sweeping flour into a neat pile.", t: "\"No wind. No flour. Come back when the trees are talking.\"" },
     { w: (s) => s.minutes >= 960 && s.minutes < 990, n: "Ansel is sitting on a flour sack with a mug of tea and a fig roll, looking at nothing.", t: "\"Four o'clock.\" That seems to be all." },
-    { n: "Ansel licks a finger and holds it up, indoors, as if the mill had its own weather.", t: "\"Afternoon. Or morning. The mill doesn't care which.\"" }],
+    // sonntags sitzt er draußen auf der Bank vor der Mühlentür (Tagesplan), nicht drinnen (Spieltest „The Ruling“ 15.12.2026)
+    { n: (s) => ((s.day - 1) % 7 + 7) % 7 === 6 ? "Ansel sits on the bench by the mill door, licks a finger and holds it up to the wind, as if he did not quite trust it." : "Ansel licks a finger and holds it up, indoors, as if the mill had its own weather.", t: "\"Afternoon. Or morning. The mill doesn't care which.\"" }],
   topics: [
     TOPIC("ansel_sails", "\"Why are the sails tied off?\"", [
       A("\"Main bearing's cracked. The big iron ring the shaft turns in.\" He points up into the dark of the cap. \"Turn her with that, she'd tear herself to pieces in the first good gale.\""),
@@ -630,7 +631,12 @@ TALK("ansel", {
         O("\"Some things can stay in the drawer.\"", [A("\"Mm.\" He puts it back, very gently. \"Some things.\"")])] },
       LEARN("ansel_secret", "ansel_x_letter", "ansel_want"), AFF("ansel", 3, "Let him show you the letter"),
       NOTE("ansel", "Has kept the rules committee's answer about the island final unopened for twelve years, in the drawer under the kitchen clock.")],
-      { noEcho: false, when: (s) => !!(s.flags || {}).mill_fixed && AFFD(s, "ansel") >= 6 && !!(s.flags || {}).t8_ansel_final }),
+      { noEcho: false, when: (s) => !!(s.flags || {}).mill_fixed && AFFD(s, "ansel") >= 6 && !!(s.flags || {}).t8_ansel_final && !(s.flags || {}).q_noor_letter_open }),
+    // nach Noors Quest „The Ruling“ (71-q-noor.js): der Brief ist offen
+    TOPIC("ansel_letter_open", "\"Is the committee's letter still under the clock?\"", [
+      A("\"Under the clock. Open, now.\" He takes it out and lays it flat on the table, and smooths it once with the side of his hand. \"Right decision, wrong reason. Same as the young judge said. Took them a month.\""),
+      A("\"Stahl comes up Wednesdays. We don't talk about it. We play.\" A long pause. \"He's slower than me. Don't tell him.\""),
+      LEARN("ansel_x_q_letter_open")], { when: (s) => !!(s.flags || {}).q_noor_letter_open && !!STORY.quest.done(s, "noor") && KNOWS(s, "ansel_x_letter") }),
     TOPIC("ansel_deck", "\"Do you play, Mr. Pruitt?\"", [
       A("\"Slowly.\" He considers. \"Heavy Heroes. Stone on stone. I don't take risks and I don't hurry, and in the end, everything goes through the mill.\""),
       DECK("ansel"), LEARN("ansel_deck")]),
