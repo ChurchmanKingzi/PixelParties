@@ -361,7 +361,7 @@ scene("q_georgie_out", {
     TI(`"Oh, poor beast." All the speed goes out of Tinka at once. She bends down to Ember's level. "Who did this to you? A door?"`),
     GE(`"A door," Georgie says, surprised. "How did you know?"`),
     TI(`"Doors are the worst. They do it to my sleeves every week." She straightens. "You want her sewn green, yes? Not some stupid beige? Good. Come to the wall."`),
-    N("Behind the middle rack hangs a square of pegboard full of spools, a row to a color. Tinka runs her finger along the green row like a girl along a piano."),
+    N("Left of the middle rack hangs a square of pegboard full of spools, a row to a color. Tinka runs her finger along the green row like a girl along a piano."),
     TI(`"Fourteen greens. Most of them are a lie. Hold them against her, not against the light. The light is a liar too."`),
     LEARN("tinka_x_q_yarn_wall"),
     ST.clear("yarn"),
@@ -596,7 +596,7 @@ STORY.stageAt.push({ id: ID, lid: "spectral_lobby", spot: ["spectral", 35, 32], 
   when: (s) => { try { return !!s && TRIP_DUE(s) && NF("q_georgie_went")(s); } catch (e) { return false; } } });
 STORY.stageAt.push({ id: "thandi", lid: "spectral_lobby", spot: ["spectral", 38, 33], tag: "q_georgie_desk", own: true, scene: "q_georgie_out",
   when: (s) => { try { return !!s && TRIP_DUE(s) && NF("q_georgie_went")(s) && UP("thandi")(s); } catch (e) { return false; } } });
-STORY.stageAt.push({ id: ID, lid: "campus_store", spot: ["gate__1", 10, 5], tag: "q_georgie_wire", own: true, scene: "q_georgie_wire",
+STORY.stageAt.push({ id: ID, lid: "campus_store", spot: ["gate__1", 10, 4], tag: "q_georgie_wire", own: true, scene: "q_georgie_wire",
   when: (s) => { try { return !!s && WIRE_DUE(s) && NF("q_georgie_with")(s); } catch (e) { return false; } } });
 
 // ═══════════════ Morgens: verpasste Termine, Verfall (STORY.earlyWake; liefert nie eine Weckzeit) ═══════════════

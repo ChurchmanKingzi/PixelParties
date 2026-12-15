@@ -349,7 +349,7 @@ function paintCards(c, P, hers) {
       else { f(x + 1, y + 1, 2, 1, "s"); f(x + 1, y + 2, 2, 1, r % 2 ? "g" : "S"); } } }
 }
 const cv = {}; let sig = "-";
-const MAPS = { hats: { name: "Maison Topdeck", px: 86, foot: 158 }, tin: { map: "commons__0", px: 16 * 16 + 27, foot: 13 * 16 + 20, lift: 18 }, cards: { map: "gate__1", px: 262, foot: 112 } };
+const MAPS = { hats: { name: "Maison Topdeck", px: 98, foot: 158 }, tin: { map: "commons__0", px: 16 * 16 + 27, foot: 13 * 16 + 20, lift: 18 }, cards: { map: "gate__1", px: 262, foot: 112 } };
 const redraw = () => {
   const s = cur(null); if (!s || !cv.hats) return;
   const k = [STORY.columns.labels(s) ? 1 : 0, STORY.columns.tin(s) ? 1 : 0, STORY.columns.cards(s) ? 1 : 0].join("");

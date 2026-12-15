@@ -115,7 +115,7 @@ const WAITING = (k) => (s) => DUE(k)(s) && DRY_DAY(k)(s);
 const SITE = {
   bell: { lid: "w_point_wreck", ed: ["point_road", 29, 21], find: ["point_road", 23, 18], label: "Under the stern", place: "the wreck on the Point" },
   warm: { lid: "w_flow_edge", ed: ["black_flow", 26, 24], find: ["black_flow", 55, 30], label: "Under the overhang", place: "the Black Flow" },
-  organ: { lid: "sea_cave", ed: ["sea_cave", 26, 23], find: ["sea_cave__0", 12, 2], label: "The back of the cave", place: "the Singing Cave" },
+  organ: { lid: "sea_cave", ed: ["sea_cave", 26, 24], find: ["sea_cave__0", 12, 2], label: "The back of the cave", place: "the Singing Cave" },
   stacks: { lid: "w_stacks_view", ed: ["gull_stacks", 17, 22], place: "the Gull Stacks" }
 };
 const WHERE = { bell: "the wreck on the Point", warm: "the Black Flow, by the bench", organ: "the mouth of the Singing Cave", stacks: "the Gull Stacks, past the DANGER sign" };

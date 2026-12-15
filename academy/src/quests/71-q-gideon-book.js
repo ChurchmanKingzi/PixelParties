@@ -160,8 +160,8 @@ let sigZ = "-", MAP_BOOK = "spectral";
 const BOOK = { map: "spectral", tx: 41, ty: 30 };
 // Postschalter: auf dem Tresen i_mail (Fuß 184/64, 82 × 46) rechts neben der Schaltermitte; Fuß knapp vor dem Tresen, damit es darüber liegt
 const POST = { map: "gate__1", px: 197, foot: 66, lift: 35 };
-// Klapptisch: links neben Zeyneps Platz (campus_west 54/46)
-const ZTAB = { map: "campus_west", px: 52 * 16 + 12, foot: 46 * 16 + 14 };
+// Klapptisch: rechts neben Zeyneps Platz (campus_west 54/46); links steht seit Kartenrunde 8 der Hocker des großen Duelltischs
+const ZTAB = { map: "campus_west", px: 55 * 16 + 11, foot: 46 * 16 + 14 };
 const redraw = () => {
   if (!cv.zDay) return;
   const s = cur(null); let on = false;

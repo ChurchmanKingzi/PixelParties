@@ -31,8 +31,8 @@ Das Rätsel ist still und konzentriert mitten im Lärm; Hattie brüllt Anweisung
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~493 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_baylee_calf` — 71-q-baylee.js:514 · ~295 Wörter
+**Code-Szenen** (3, zusammen ~495 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_baylee_calf` — 71-q-baylee.js:514 · ~297 Wörter
 - `q_baylee_calf_late` — 71-q-baylee.js:555 · ~81 Wörter
 - `q_baylee_wrap` — 71-q-baylee.js:567 · ~117 Wörter
 
@@ -46,7 +46,7 @@ Das Rätsel ist still und konzentriert mitten im Lärm; Hattie brüllt Anweisung
 
 **Entscheidungen des Spielers:**
 - `q_baylee_calf` Auswahl
-  - „"Take the gap by the well."“ → herd gate well
+  - „"Take the gap by the flower tub."“ → herd gate well
   - „"Take the gap by the cart."“ → herd gate cart
   - „"Take the bridge."“ → herd gate bridge
 
