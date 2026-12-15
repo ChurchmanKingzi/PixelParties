@@ -46784,7 +46784,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // seit der Doomsday Bomb (`intensity: 'heavy'`), aber NIEMAND hoerte
     // zu — das Ereignis verpuffte still. Jetzt wackelt die Spielflaeche
     // (`.game-layout`) kurz; die Klasse wird per Reflow neu gestartet.
-    const onScreenShake = ({ intensity }) => {
+    const onScreenShake = ({ intensity, sfx }) => {
+      // Optionaler Begleitklang des Stoßes (z. B. Hammer Horse: dumpfer Hammerschlag) — `sfx: { name, rate, volume }`.
+      if (sfx && sfx.name && window.playSFX) window.playSFX(sfx.name, { rate: sfx.rate, volume: sfx.volume, dedupe: 0, category: null });
       // ★ Trailer-Look (app-fx-67.jsx): Wackeln in ganzen Pixeln auf Brett und Effektschichten statt der weichen CSS-Fassung auf dem ganzen Spielfeld (samt Hand); aus → alte Fassung unten
       if (window.ppFx67EngineWackeln && window.ppFx67EngineWackeln(intensity)) return;
       const el = document.querySelector('.game-layout');

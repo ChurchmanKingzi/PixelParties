@@ -18432,6 +18432,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (idx < 0) return false;
       }
       await this.effectSourceGlow(playerIdx, 'Hammer Horse');
+      // Hammerschlag: dumpfer Schlag + Bildschirmwackeln (Spielgestalter 15.12.2026) bei jeder Aktivierung.
+      this._broadcastEvent('play_screen_shake', { intensity: 'medium', sfx: { name: 'heavy_impact', rate: 0.55, volume: 1 } });
       const deckBesitzer = this._handCardPileOwner(playerIdx, cardName);   // gestohlene Karten gehen ins Deck ihres Besitzers
       this._broadcastEvent('play_pile_transfer', { owner: playerIdx, cardName, from: 'hand', to: 'deck', ...(Number.isInteger(idx) && idx >= 0 ? { fromHandIdx: idx } : {}),
         ...(deckBesitzer !== playerIdx ? { fromOwner: playerIdx, toOwner: deckBesitzer } : {}) });

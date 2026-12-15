@@ -183,3 +183,18 @@ test('Bottled Flame: Ablehnen des Angebots → normaler Abwurf', async () => {
   assert.deepEqual(ps0(t).discardPile, ['Fireball']);
   assert.ok(!t.horse.counters._hammerHorse);
 });
+
+test('Hammerschlag: jede Aktivierung schickt Bildschirmwackeln mit dumpfem Schlag-Klang; kein Angebot/Ablehnen = kein Schlag', async () => {
+  const t = neu();
+  await t.e.actionDiscardHandCard(0, 'Heal', 1, { source: 'Test' });
+  const w = t.ereignisse.filter(([n]) => n === 'play_screen_shake');
+  assert.equal(w.length, 1);
+  assert.equal(w[0][1].intensity, 'medium');
+  assert.equal(w[0][1].sfx.name, 'heavy_impact');
+  assert.ok(w[0][1].sfx.rate < 0.7, 'tief/dumpf');
+  const n = neu(); n.antwort.ja = false;
+  await n.e.actionDiscardHandCard(0, 'Heal', 1, { source: 'Test' });
+  assert.ok(!n.ereignisse.some(([x]) => x === 'play_screen_shake'), 'abgelehnt: kein Schlag');
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'public/sounds/heavy_impact.ogg')));
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'public/app-board.jsx'), 'utf8'), /onScreenShake = \(\{ intensity, sfx \}\)/, 'Client spielt den Begleitklang');
+});
