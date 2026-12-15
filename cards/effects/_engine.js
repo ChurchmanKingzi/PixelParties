@@ -12689,6 +12689,19 @@ class GameEngine {
         e.n++; e.hp += (amount || 0);
       } catch { /* Messung darf nie stoeren */ }
     }
+    // ★ Anti Grav Trap: Fenster „würde geheilt" (nur wenn das Ziel nicht schon für diesen Zug umgekehrt ist), danach wird die Heilung zu Schaden.
+    if (amount > 0 && targetPi >= 0 && !this.healAsDamageActive(target)) {
+      await this._checkSurpriseOnHeal({
+        kind: 'hero', target, targetSeite: targetPi, heroIdx: targetHi, amount,
+        sourceName: (source && typeof source === 'object' ? source.name : source) || null,
+        sourceOwner: (source && typeof source === 'object' && source.owner != null) ? source.owner : this.gs.activePlayer,
+      });
+    }
+    if (amount > 0 && this.healAsDamageActive(target)) {
+      this.log('heal_reversed', { source: source?.name, target: this._heroLabel(target), amount, by: 'Anti Grav Trap' });
+      await this.actionDealDamage(source, target, amount, 'other');
+      return;
+    }
     if (target?.statuses?.healReversed) {
       this.log('heal_reversed', {
         source: source?.name, target: this._heroLabel(target), amount,
@@ -12818,6 +12831,19 @@ class GameEngine {
       const hookCtx = { creature: target, effectType: 'heal', source, cancelled: false, _skipReactionCheck: true };
       await this.runHooks(HOOKS.BEFORE_CREATURE_AFFECTED, hookCtx);
       if (hookCtx.cancelled) return;
+    }
+    // ★ Anti Grav Trap (Kreatur): Fenster „würde geheilt", danach wird die Heilung zu Schaden (Karteninstanz trägt die Zugmarke).
+    if (amount > 0 && target.zone === 'support' && !this.healAsDamageActive(target)) {
+      await this._checkSurpriseOnHeal({
+        kind: 'creature', target, targetSeite: target.owner, heroIdx: target.heroIdx, amount,
+        sourceName: (source && typeof source === 'object' ? source.name : source) || null,
+        sourceOwner: (source && typeof source === 'object' && source.owner != null) ? source.owner : this.gs.activePlayer,
+      });
+    }
+    if (amount > 0 && target.zone === 'support' && this.healAsDamageActive(target)) {
+      this.log('heal_reversed', { source: source?.name, target: target.name, amount, by: 'Anti Grav Trap' });
+      await this.actionDealCreatureDamage(source, target, amount, 'other');
+      return;
     }
     const currentHp = target.counters.currentHp ?? baseHp;
     // Check overheal passive
@@ -43042,6 +43068,41 @@ this._deathWatch = (this._deathWatchStack || []).length
       message: () => `${drawPlayerName} drew ${drawnCount} card${drawnCount > 1 ? 's' : ''} outside the Resource Phase!`,
       confirmLabel: '🐪 Activate Surprise!',
     });
+  }
+
+  /**
+   * ★ Anti Grav Trap — Fenster „die HP eines beliebigen Ziels würden geheilt". Öffnet sich in `_actionHealHeroImpl`/`actionHealCreature`, nachdem alle Sperren
+   * (Immunität, Anti Magic, Heilsperren …) die Heilung durchgelassen haben und BEVOR sie wirkt. `info`: `{ kind: 'hero'|'creature', target, targetSeite, heroIdx, amount,
+   * sourceName, sourceOwner }`. Anders als die Gegner-Fenster gehört es BEIDEN Seiten: jede Seite darf ihre Surprises anbieten (der Gegner des aktiven Spielers zuerst).
+   * Die Surprise setzt per `healAsDamageMark(target)` die Marke; danach wird diese und jede weitere Heilung des Ziels bis Zugende zu Schaden. In MCTS-/Schnellläufen kein Fenster.
+   */
+  async _checkSurpriseOnHeal(info) {
+    if (this._surpriseNestingBlocked()) return null;
+    if (this._inMctsSim || this._fastMode) return null;
+    const aktiv = this.gs.activePlayer;
+    const n = this.gs.players.length;
+    const reihe = [];
+    for (let k = 1; k <= n; k++) reihe.push((aktiv + k) % n);   // Gegner zuerst, der aktive Spieler zuletzt
+    const name = info.kind === 'creature' ? (info.target?.name || 'a Creature') : (info.target?.name || 'a Hero');
+    for (const p of reihe) {
+      if (!this.gs.players[p]) continue;
+      const r = await this._scanSurpriseEntriesForPlayer(p, 'surpriseHealTrigger', info, {
+        message: () => `${name} is about to be healed for ${info.amount} HP!`,
+        showCard: (info.sourceName && this._getCardDB()[info.sourceName]) ? info.sourceName : undefined,
+        extra: { _healTargetSeite: info.targetSeite },
+      });
+      if (r) return r;
+    }
+    return null;
+  }
+
+  /** ★ Anti Grav Trap: „any healing that target would receive for the rest of the turn is applied as damage" — Marke am Ziel-Objekt (Held oder Karteninstanz), gilt für den laufenden Zug. */
+  healAsDamageMark(target) {
+    if (!target || typeof target !== 'object') return;
+    (this._antiGravZiele || (this._antiGravZiele = new WeakMap())).set(target, this.gs.turn);
+  }
+  healAsDamageActive(target) {
+    return !!target && typeof target === 'object' && this._antiGravZiele?.get(target) === this.gs.turn;
   }
 
   /**

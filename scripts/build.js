@@ -182,6 +182,7 @@ const ENTRIES = [
   'app-fx-111',         // Unholy Combination: dunkle Magie hüllt das Opfer ein, Idle→Idle-Verwandlung in die neue Creature
   'app-fx-112',         // Elixir of Rage: Idle-Sprite blinkt dunkelrot, Wut-Zeichen (#) auf dem Sprite, Dampfwolken darüber
   'app-fx-113',         // Search for the Leader: Clausss und Vullary fliegen kreuz und quer über das Feld und landen beim Ziel-Helden
+  'app-fx-114',         // Anti Grav Trap: Schwerkraftfeld, Heil-Kreuze schweben auf, kippen rot und schlagen als Schaden ein
   'app-campaign',
   'app-academy',          // Pixel Academy (Story-Kampagne im iframe, public/academy/)
   'app-skilltest',        // Modus „Skill Test" (Lobby, Vorbereitung, Kampfanzeige)

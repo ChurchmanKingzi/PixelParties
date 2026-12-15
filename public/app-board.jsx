@@ -53561,6 +53561,20 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     socket.on('play_search_leader', onSearchLeader);
 
+    // ── Anti Grav Trap: Schwerkraftfeld, Heil-Kreuze kippen rot und schlagen ein (app-fx-114) ──
+    const onAntiGrav = (d) => {
+      try {
+        if (!d || !window.ppFx114Start) return;
+        const o = ownerLbl(d.owner, myIdx);
+        const sel = (d.zoneSlot != null && d.zoneSlot >= 0)
+          ? `[data-support-zone][data-support-owner="${o}"][data-support-hero="${d.heroIdx}"][data-support-slot="${d.zoneSlot}"]`
+          : `[data-hero-zone][data-hero-owner="${o}"][data-hero-idx="${d.heroIdx}"]`;
+        const targetEl = document.querySelector(sel);
+        if (targetEl) window.ppFx114Start({ targetEl });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_anti_grav', onAntiGrav);
+
     // ── Salt Grappler: Knochenhand greift von oben nach dem Ziel (app-fx-97) ──
     const onSaltGrapplerGrab = (d) => {
       try {
@@ -55530,6 +55544,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_unholy_combination', onUnholyCombination);
       socket.off('play_elixir_rage', onElixirRage);
       socket.off('play_search_leader', onSearchLeader);
+      socket.off('play_anti_grav', onAntiGrav);
       socket.off('play_salt_grappler_grab', onSaltGrapplerGrab);
       socket.off('play_salt_shark_bite', onSaltSharkBite);
       socket.off('play_salt_worm_heal', onSaltWormHeal);
