@@ -158,3 +158,10 @@ test('CPU: wählt für den Pflicht-Stun eine eigene Creature statt eines Helden'
   assert.deepEqual(r, { selectedIds: ['equip-0-1-1'] });
   assert.equal(s.cpuResponse(e, 'effectTarget', { source: 'Other', validTargets: [] }), null);
 });
+
+test('Kartenbild: Sacred Cattle hat natives Raster (76×51) und Index-Eintrag', () => {
+  const idx = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/card-art/index.json'), 'utf8'));
+  assert.deepEqual(idx['Sacred Cattle'], { id: 'Sacred_Cattle', kind: 'a' });
+  const png = fs.readFileSync(path.join(__dirname, '..', 'data/card-art/native/Sacred_Cattle.png'));
+  assert.equal(png.readUInt32BE(16), 76); assert.equal(png.readUInt32BE(20), 51);
+});
