@@ -19,7 +19,9 @@
 //
 // API: STORY.post.send(s, eintrag) legt eingehende Post an Cati (Fernhandel 96-trade.js, andere Dateien): { type, kind: "card" |
 //   "letter" | "parcel" | "packet", at: Ankunftstag (sonst nächste Fähre), title, cati: [Zeilen, die Cati sagt], lines: [Text],
-//   coins, card: [Name, Seltenheit], pack, recipe, thing (Gegenstandsname), sleeve, aff: { id: n }, flag, log: true (in Letters) }.
+//   coins, card: [Name, Seltenheit], pack, recipe, thing (Gegenstandsname), sleeve, aff: { id: n }, flag, log: true (in Letters),
+//   env (eigener Satz zum Umschlag eines Briefs statt Dees blauem Umschlag) }. STORY.post.deeExtra: Liste (s, zeilen, eintrag) → void,
+//   die einem neuen Dee-Brief Zeilen anhängen darf (71-q-livvie.js: Dee merkt den Monat ohne Postanweisung).
 //   STORY.post.nextFerry(tag), STORY.post.waiting(s) (abholbereit), STORY.post.roll(s) (Pakete würfeln, aus der Szene sleep).
 // ZUSTAND: s.post = { box: [eingehend], out: [{ topic, kind, sent, dep, at }], log: [{ d, t, l }], sent: { thema: n }, n, last,
 //   home (Bucks nach Hause geschickt), rolled (letzter Würfeltag), deeAt (nächster Dee-Brief), deeN, asks: [tag, n] }.
@@ -27,7 +29,7 @@
 //   per Postanweisung (Catis Schalter oder der Postschalter am Hafen, wo Tomi und Tobias ihre schicken). Herein: 1 Buck = 1 SC.
 //   Hinaus: 2 SC je Buck, bei Cati mit Zuneigung ≥ 40 1,75, ≥ 60 1,5 (sie rundet zu Rowans Gunsten); höchstens 100 Bucks je Person
 //   und Monat (Monat = 30-Tage-Block ab Tag 1). API: STORY.post.rate(s), cost(s, bucks), room(s), sendOut(s, bucks, an).
-//   Empfänger („an“): "dee" (bisher der einzige im Code); weitere (Livvies Familie, Tobias' Schwester, Tomis Großmutter) sind geplant
+//   Empfänger („an“): "dee", "livvie" (Livvies Mutter, Quest „Two Columns“, über STORY.columns); weitere (Tobias' Schwester, Tomis Großmutter) sind geplant
 //   (docs-Planung, Rahmen „Geld außerhalb der Insel“). s.post.home zählt Bucks, s.post.homeTo { an: Bucks }, s.post.outM { m, b }.
 // FLAGS: post_seen (einmal am Schalter), dee_pc1 (Postkarte Tag 10 abgeholt), dee_sent_40 (die 40 SC), post_cati_card (Karte
 //   über Cati geschrieben). VARS: post_force (Testschalter: nächstes Aufwachen bringt sicher ein Paket), pw_* (beim Schreiben).
@@ -190,6 +192,7 @@ P.roll = (s) => {
   if (p.deeAt && s.day >= p.deeAt - 3 && !(p.box || []).some(e => e.type === "deeL")) {
     const k = p.deeN = (p.deeN || 0) + 1, L = DEE_LETTERS[(k - 1) % DEE_LETTERS.length].slice(), e = { type: "deeL", kind: "letter", at: p.deeAt, title: "a letter from Aunt Dee", lines: L, log: true };
     if (k === 2 && !s.flags.dee_sent_40) { L.push(D("There's a money order in here for forty Bucks. The big machine had a good month and I don't want to hear one word about it.")); e.coins = 40; e.flag = "dee_sent_40"; }
+    for (const f of (P.deeExtra || [])) { try { f(s, L, e); } catch (x) {} }   // Zusätze aus Quest-Dateien (71-q-livvie.js: der leere Monat)
     p.box.push(Object.assign({ id: (p.uid = (p.uid || 0) + 1) }, e)); p.deeAt = nextFerry(p.deeAt + 14);
   }
   // Zettel unter der Tür: Post liegt seit gestern oder länger bereit
@@ -319,7 +322,7 @@ scene("post_pickup", { steps: [
   { when: lineAt("cati", 4), say: "cati", text: lineTx("cati", 4) },
   { when: lineAt("cati", 5), say: "cati", text: lineTx("cati", 5) },
   { when: (s) => C("card")(s), ...LEARN("cati_2", "cati_habit") },
-  { when: C("letter"), text: (s) => (cur(s).type === "trade" ? "A stiff envelope with a mainland postmark." : "A blue envelope addressed in block capitals that lean uphill.") + " Cati hands it over without so much as a glance at the back. She has never opened a letter in her life." },
+  { when: C("letter"), text: (s) => cur(s).env ? cur(s).env : (cur(s).type === "trade" ? "A stiff envelope with a mainland postmark." : "A blue envelope addressed in block capitals that lean uphill.") + " Cati hands it over without so much as a glance at the back. She has never opened a letter in her life." },
   { when: C("parcel"), text: "A parcel in brown paper, too much tape, and string tied in the laundromat knot nobody else can undo. Cati weighs it before she lets go of it." },
   { when: C("parcel"), say: "cati", text: () => "\"" + pick(["Two kilos four hundred", "One kilo nine hundred", "Two kilos and a bit", "One kilo six hundred"]) + ". Your aunt tapes like she's expecting a storm.\"" },
   { when: C("parcel"), ...LEARN("cati_7") },

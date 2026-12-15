@@ -94,6 +94,7 @@ Rana ist die Einzige ihres Jahrgangs, die zurückgestellt wurde, und trägt das 
 
 **Practice Night (Tag 16, `cup_practice`):** Nathan nennt den Cup fröhlich ihren zweiten („Say it again.“), sie testet allein auf der obersten Terrasse (`rana_x_second_cup_snap`). `vars.cp_rana`: duel (Haltespiel, fünf Züge), sit (Cracker), cup (−1). Allein schließt ihre Hand ohne Stocken (`rana_x_finishes_alone`, gelesen in RANA am Cup-Tag). Am Sonntag danach sagt sie Rowan, wo Bell ist (`cupwk_row`).
 - **Quest „Under the Bunk“ (Inya):** Bestätigt in Mamas Küche nur „And she's up at five.“; beim Einzug in den Auslauf „Whatever. I've got Tuesdays.“ mit dem Wassernapf in der Hand. Dienstag auf der Rota, Haken in schwarzem Filzstift.
+- **Quest „Two Columns“ (Livvie):** Gibt in Mamas Dose; setzt ihren Namen für Livvies Postanweisung („Thana's? … Fine.“) oder sagt, Thana solle selbst fragen. Meldet Livvies Ohnmacht am Zeichentisch als Erste: „Camille says two days. Thana says one. Camille's winning.“
 
 ## Beziehungen
 - **Inya („Bell“):** redet durch das Laken; Rana antwortet ab etwa Woche 3 (Bibel). Rana kauft ihr die halbe Einkaufsliste, damit Inya sich beschweren kann, und zieht Inyas Pfeil auf dem Wochenzettel absichtlich schief zurück. Sie mag Inya, weil Inya nicht absichtlich verlieren kann.
@@ -112,7 +113,7 @@ Rana ist die Einzige ihres Jahrgangs, die zurückgestellt wurde, und trägt das 
 
 **Stammdaten (Bibel):** 20 J. · **weiblich (she/her)** · CP · commons B3 · Deck „Debug Mode (Cybugs)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (28)
+### Auftritte in erzählten Szenen (29)
 
 - Tag 1 08:00 · `meet_rana` (character/optional, 109 Zeilen) — Oben an der Eisentreppe vor dem Steuerhaus sitzt eine Blonde mit zwei Zöpfen und roten Schleifen, sagt „No.“ bevor Rowan etwas fragt, und lässt ihn – wenn er n…
 - Tag 1 08:00 · `answer_rana` (character/optional, 13 Zeilen) — Unterszene von `meet_rana`: Fragt Rowan Rana vorsichtig, was sie spielt („I'm not asking for a game“), nennt sie widerwillig Debug Mode. Rowan zählt die Cybugs…
@@ -127,7 +128,7 @@ Rana ist die Einzige ihres Jahrgangs, die zurückgestellt wurde, und trägt das 
 - Tag 5 11:15 · `lunch_5_tables` (frame/branch, 7 Zeilen) — Bei Nathan und Baylee geht es um die Hausaufgabe (eine Karte fragen, warum man sie liebt) und um Baylees Unbehagen am Wasser. Bei der Partnerin des Mixers (ode…
 - Tag 16 19:00 · `cup_practice` (side/optional, 9 Zeilen) — Nach der Anmeldung testet die ganze Klasse auf den Terraces: Rowan spielt ein echtes Testduell gegen Inya, Baylee, Noor, Sunny oder Ashton und schaut danach je…
 - Tag 21–22 09:00 · `cupwk_row` (side/optional, 4 Zeilen) — Am Sonntag nach dem Cup liegt Gebäck „FOR MISS KABOOM“ auf Inyas Stufe; Hedda und Tobias fühlen sich belogen, Nathan zählt ihre Ranked-Niederlagen. Rowan bezie…
-- Kurzauftritte (1–2 Zeilen): `pl_r3_watch`, `pl_r3_opponents`, `day2_morning`, `or_tour_stations`, `or_lunch_tables`, `or_tour_commons_talks`, `bf_4`, `bf_5`, `bf_round`, `q_inya_roomies`, `q_inya_hutch`, `inya_bday_cake`, `cup_watch`, `cup_r2`, `cup_r3`
+- Kurzauftritte (1–2 Zeilen): `pl_r3_watch`, `pl_r3_opponents`, `day2_morning`, `or_tour_stations`, `or_lunch_tables`, `or_tour_commons_talks`, `bf_4`, `bf_5`, `bf_round`, `q_inya_roomies`, `q_inya_hutch`, `inya_bday_cake`, `cup_watch`, `cup_r2`, `cup_r3`, `q_livvie_faint`
 
 ### Kennenlernen (`met_rana`)
 

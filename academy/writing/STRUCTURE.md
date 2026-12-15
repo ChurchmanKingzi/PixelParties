@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 488 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 73 · side/skippable 78 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
+Karten: 494 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 73 · side/skippable 84 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -1259,12 +1259,28 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung IV „The Door“**
 
 - 07:00 [Dmitris Tipp: klare Nacht](scenes/a1/d24/umb_star_tip.md) `main` `skippable` — Morgen von Tag 24: Dmitri geht mit Thermoskanne und Decke zu Bett, als alle anderen aufstehen, und legt Rowan einen Satz ab: Heute Nacht ist es klar, der Astronomieklub öffnet um zehn die Sternwarte.
+### Tag 24–52 (frei im Zeitraum)
+
+**Nachmittag / Campus Store**
+
+- 14:00 [Two Columns I – Der Brief am Postfenster](scenes/a1/d24/q_livvie_start.md) `side` `skippable` — Am Postfenster des Campus Store steht Livvie mit einem offenen Brief und geht nicht weiter. Ihre Mutter hat die Nachtschichten im Pflegeheim verloren, Danny lag zwei Nächte mit der Brust im Krankenhaus, der Vermieter will 800 Bucks bis Monatsende. Cati nennt die Fähre, die als letzte noch rechtzeitig ankommt. Livvie hat die Rechnung schon gemacht: „The column goes back to March. I've done the sum. I'll do it.“ Dann: „Have you got any work. Any at all. I'm not proud. I've not got room for proud.“ Cati sagt die Regel laut (zwei Coins je Buck, hundert Bucks je Kopf und Monat); Livvie: „The sum's fine. It's the door that's narrow.“ Später zeigt sie Rowan auf Nachfrage ihr Blatt (`q_livvie_sheet`): zwei Spalten mit Bleistiftlinie und unten die Spalte der Freundlichkeiten, als Pixel-Oberfläche.
+### Tag 24
+
+**Bewegung IV „The Door“**
+
 - 22:00 [Sternennacht an der alten Sternwarte](scenes/a1/d24/umb_star_fig.md) `main` `optional` — Mittwochnacht öffnet der Astronomieklub die Kuppel. Pippa belichtet eine Platte vierzig Minuten über dem Nordkamm, Georgie zählt Sterne, Noor korrigiert, Dmitri führt das Beobachtungslog, Viktor steht an der Nordreling. Um 22:40 geht im Endfenster von Umbra House unter der Traufe ein ruhiges Licht an und bleibt. Mit Viktors Vertrauen entscheidet sich hier, ob Rowan morgen mitgeht („Tomorrow night. I'm coming.“), Viktor an Mr. Grieve verweist, ihn bittet, es zu lassen – oder Tavita Bescheid gibt.
 ### Tag 25
 
 **Bewegung IV „The Door“**
 
 - 11:00 [Pippas Abzug mit dem Fensterstrich](scenes/a1/d25/umb_plate.md) `main` `skippable` — Am Tag nach der Sternennacht zeigt Pippa ihren entwickelten Abzug: Sternspuren wie Rillen einer Schallplatte über dem Nordkamm und im schwarzen Block des Hauses ein winziger ununterbrochener Lichtstrich. Rowan fragt, welches Gebäude das ist, kauft einen Abzug, bittet sie, ihn nicht herumzuzeigen, oder sagt einfach, dass er schön ist.
+### Tag 25–61 (frei im Zeitraum)
+
+**Abend / Mama's Kitchen**
+
+- 18:00 [Two Columns III – Mamas Dose](scenes/a1/d25/q_livvie_tin.md) `side` `skippable` — Rowan hat Mama Odalys gefragt. Beim Abendessen stellt sie eine alte Keksdose mit Schlitz im Deckel auf den langen Tisch und geht zurück an den Herd, ohne Rede. Die Dose geht herum, keiner sagt, wofür; Rowan kann zwanzig Coins einwerfen. Am Ende des Tisches bleibt sie vor Livvie stehen; sie schreibt jeden Namen auf. Freunde ab Friend bieten beim Salzreichen ihren Namen am Hafenschalter an. „Thank you.“ An den ganzen Tisch, einmal. Mama: „Now you have nothing to count. Eat.“ Verpasst Rowan das Essen, sagt Livvie es ihm am nächsten Tag (`q_livvie_tin_mood`).
+### Tag 25
+
 **Friday Night Draft**
 
 - 19:00 [Nathan am Vorabend des Drafts](scenes/a1/d25/fd_eve_nathan.md) `spine` `skippable` — Am Donnerstagabend sitzt Nathan in Bungalow 7 mit allen seinen Karten im Fächer auf dem Bett und erinnert Rowan an den Draft morgen. Er fragt, etwas zu spät für beiläufig, ob Rowan die 150 SC hat, und reagiert auf Ja, Vielleicht, Zu-knapp oder „I'll find it somehow“.
@@ -1297,6 +1313,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 _Stimmung:_ The same sunny school with one note out of tune. Excitement about the meteor, then a slow private unease that only someone sharing a room could feel. People start to fall ill in a way medicine cannot touch. The mosaics are warming.
 
+### Tag 27–61 (frei im Zeitraum)
+
+**frei / bei Livvie**
+
+- 07:00 [Two Columns IV – Der Crystal Well](scenes/a2/d27/q_livvie_well.md) `side` `skippable` — Ab Questtag 4 grüßt Livvie Rowan mit einer Karte in der Hülle: Sie verkauft den Crystal Well an Tomi für sechzig, er sagt selbst, er sei hundertzehn wert. Rowan lässt es geschehen, ringt Tomi den Buchpreis ab („Sixty was what was in my pocket. A hundred and ten is what's in my book.“), kauft die Karte selbst und gibt sie zurück (sie liegt danach oben im Deck) oder schickt sie über Dex' Käufer aufs Festland (50 Bucks direkt an die Mutter). Hat Rowan Livvie von der Fährcrew erzählt, steht sie an jedem Fährmorgen der zehn Tage an der Gangway und tauscht Coins gegen Scheine, drei für zwei (`q_livvie_crew`).
 ### Tag 28–56 (frei im Zeitraum)
 
 **Morgen / Bungalow 7**
@@ -1317,6 +1338,11 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 **Abend / Spectral-Terrasse**
 
 - 18:00 [The File II – Die vierte Möglichkeit](scenes/a2/d28/q_gideon_confront.md) `side` `skippable` — Rowan setzt die Spuren zusammen und stellt Gideon abends auf der Spectral-Terrasse. Die Terrasse ist abends nie leer. Vor Zeugen leugnet Gideon makellos und lacht ihn freundlich aus. Bittet Rowan ihn um ein Wort unter vier Augen, gehen sie ans Ende der Balustrade hinter den Cabanas, und Gideon gibt zu, so viel er muss: Es gibt einen Mann, dem seine Familie viel Geld schuldet. Der will bis Sonntag ein Papier über Rowan. Gideon rechnet die vier Wege vor wie eine Partie und schlägt den vierten vor: eine Akte, die ganz wahr und ganz nutzlos ist. Zum Schluss trägt er Rowan ins Terrassenbuch ein, zum ersten Mal überhaupt jemanden.
+### Tag 29–57 (frei im Zeitraum)
+
+**Tag / Campus, Krankenstation**
+
+- 10:30 [Two Columns V – Zwei Tage bei Camille](scenes/a2/d29/q_livvie_faint.md) `side` `skippable` — Hat bis Questtag 5 niemand für Livvies Essen gesorgt (Mama, Rafa oder zweimal Rowans „I made too much“), fällt sie am Morgen von Questtag 6 im Design Lab am Zeichentisch um. Rana sagt es Rowan („Camille says two days. Thana says one. Camille's winning.“), sonst Inya oder Nathan. Auf der Krankenstation zeichnet Livvie auf die Rückseite ihrer Fieberkurve; Camille: „When people tell me very fast, I take the toast round myself.“ Livvie: „Two days is two afternoons of tables.“
 ### Tag 29–62 (frei im Zeitraum)
 
 **Abend / Library, Lesesaal**
@@ -1340,6 +1366,11 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 **Sonntagabend / Spectral-Terrasse**
 
 - 19:20 [The File V – Beide Abschriften](scenes/a2/d31/q_gideon_end.md) `side` `skippable` — Sonntagabend nach dem Anruf (ab Tag 61: nach der Übergabe im sechsten Stock; Sonntag 63 erst nach dem Empfang auf der Terrasse, ab 21:20) kommt Gideon auf die Terrasse. Er erzählt, was hinausging: sauber „He said: ‚Dull boy.‘“, sonst, was drin geblieben ist. Dann zieht er den linken Handschuh aus, wischt die feuchte Handfläche an der Hose ab und gibt Rowan zum ersten Mal die Hand: „For once, both copies are the same.“ Den Handschuh schenkt er ihm: „I'll know where it is.“
+### Tag 33–54 (frei im Zeitraum)
+
+**Nachmittag / Duel Terraces**
+
+- 15:00 [Two Columns II – Brants Rolle](scenes/a2/d33/q_livvie_brant.md) `side` `skippable` — An Livvies Unranked-Tischen auf den Terraces wirft Brant Kessler eine Rolle Coins auf ihr Scoresheet: „Eight hundred. You call my games my way till end of term. And you say thank you. Out loud.“ Livvie schiebt sie genau so weit zurück, wie sie gekommen ist: „No.“ Rowan hält sich heraus oder fordert Brant laut nach der Charter; Lucas Brennan ist Zeuge. Livvie: „Prize money's not a gift. It's a result.“ Gewinnt Rowan, zählt am Abend um neun Gideon Pryce die 800 am Tor der Rare Hall ab und schreibt einen dritten Schuldschein auf Brants Namen (`q_livvie_prize`): „Mr. Kessler sends his regrets. He sends them through me.“ Verliert Rowan, nimmt Brant seinen Einsatz; Livvie sagt erst am nächsten Tag etwas (`q_livvie_lost_mood`): „You lost a card for me. That's going in the other column as well.“ Verpasst Rowan den Auftritt, erzählt Livvie ihn am nächsten Tag (`q_livvie_brant_mood`).
 ### Tag 33–207 (frei im Zeitraum)
 
 **Friday Night Draft**
@@ -1350,6 +1381,11 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 **Morgen**
 
 - 05:30 [Forty Seconds IV – Die Bay Crossing](scenes/a2/d34/q_sunny_race.md) `side` `skippable` — Samstag früh: Noor mit der Startliste am Slip, Baylee mit dem Handtuch, Saoirse barfuß auf dem Dachfirst. Rowan rudert Sunny zum Lighthouse Rock; sie schwimmt zur roten Boje vor dem Bootshaus-Slip. Rowan steuert drei Abschnitte mit dem Arm; bei zwei Dritteln fragt sie „Time?“.
+### Tag 34–62 (frei im Zeitraum)
+
+**Morgen / Hafen, Postschalter**
+
+- 07:00 [Two Columns VI – Der Fährmorgen](scenes/a2/d34/q_livvie_end.md) `side` `skippable` — Der Postschalter am Hafen öffnet an Fährmorgen um sieben. Livvie steht schon mit ihrer Liste da. Das Geld geht in Stücken hinaus: Postanweisungen unter jedem Namen auf ihrer Liste, Bucks, die schon Bucks waren, was über Gideon kam, zuletzt Rowans eigener Monat und, wenn es nicht reicht, das Büro der Akademie gegen die Gebühr fürs nächste Jahr. Livvie sagt, was die Spalte für nächstes Jahr gekostet hat, und zeigt beide Spalten. Dann schreibt sie ihrer Mutter, im Stehen, den ersten wahren Brief: „Mom. It's hard here. It's harder than I've been saying. I'm not on my own.“ — „That's the first true one. The rest are true as well. They're just less.“ Auf die Rückseite eines Kassenbons zeichnet sie Rowan eine Karte: „It's waiting for its friend. Don't read anything into that.“ Verpasst Rowan den Morgen, fragt er sie später „Did the boat go all right?“ (`q_livvie_after`).
 ### Tag 35–90 (frei im Zeitraum)
 
 **Morgen**

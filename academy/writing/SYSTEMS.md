@@ -178,6 +178,12 @@ Keine eigenen Szenen (Daten/Helfer).
 
 Szenen (4): `hutch_herb_0` `hutch_herb_1` `hutch_herb_2` `hutch_herb_3`
 
+## `71-q-livvie-sheet.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Livvies zwei Spalten (Quest „Two Columns“, 71-q-livvie.js; QUESTS.md › Livvie). Ein Brief von zu Hause: 800 Bucks bis Monatsende, sonst ist das Haus weg. Das Modul führt die Rechnung, rechnet am Fährtag ab und zeigt Livvies Blatt (Pixel-Oberfläche).
+
+Keine eigenen Szenen (Daten/Helfer).
+
 ## `71-q-mikoto-set.js`
 
 ═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Der Name des Community-Sets und Mikotos vierte Spalte (Quest „Name a Set“, 71-q-mikoto.js) Spielgestalter 10.12.2026, QUESTS.md › Mikoto: Ist die Quest durch, trägt das letzte Set des Jahres (cards-ui.js PACKS „community“,

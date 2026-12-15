@@ -114484,6 +114484,132 @@
    "sources": [],
    "added_by": "k84-q-gideon"
   },
+  "livvie_x_q_letter": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "A letter from home in her second month: her mom lost the night shifts at the care home, Danny spent two nights in hospital with his chest, and the landlord wants eight hundred Bucks by the end of the month or the house goes. Her plan was to take it out of next year's column.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "rowan_x_q_livvie_letter": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He was at the Campus Store post window when Livvie read the letter about her mom's rent, and she told him straight out.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "livvie_x_q_kind_column": {
+   "who": "livvie",
+   "cat": "habit",
+   "text": "Along the bottom of her sheet she keeps a strip of names: everybody who gave her something honestly, and what it was. It is a column of kindnesses, not of debts.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "livvie_x_q_sock": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "Rowan gave her the mainland notes from his sock, about thirty Bucks, for her mom's rent. She smoothed them flat one by one, counted them twice and said only \"Thank you.\"",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "livvie_x_q_tin": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "Mama passed a biscuit tin round the dinner table for her mom's rent, without a speech. Livvie took it in front of everybody and wrote every name down.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "livvie_x_q_well": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "In the week of her mom's rent she put her best card, the Crystal Well, up for sale.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "livvie_x_q_fainted": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "In the week of her mom's rent she fainted at the drawing table in the Design Lab and spent two days in the infirmary with Camille.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "livvie_x_q_true_line": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "On the morning the money went home she wrote her mom the first true letter: \"It's hard here. It's harder than I've been saying. I'm not on my own.\"",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "rowan_x_q_livvie_columns": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He was at the harbor counter the morning Livvie sent eight hundred Bucks home, and she gave him the receipt with a card drawn on the back.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "cati_x_q_crew": {
+   "who": "cati",
+   "cat": "trait",
+   "text": "The ferry crew will swap mainland Bucks for island coins at the bottom of the gangway on boat mornings, three coins for two Bucks, about a hundred and fifty Bucks a boat. Cati knows because she works the lines.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "tomi_x_q_heads": {
+   "who": "tomi",
+   "cat": "trait",
+   "text": "He reads the money-order rule as \"a hundred a head, a month, and they look at your face\": any head will do, so a friend can send money home in their own name.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "dex_x_q_buyer": {
+   "who": "dex",
+   "cat": "trait",
+   "text": "His collectors on the mainland pay in Bucks and can pay anybody over there directly; he takes his commission off the top first.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "gideon_x_q_livvie_offer": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "He offered to change Livvie's coins into his mainland notes one for one, with no limit, for a small favor later.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "gideon_x_q_brant_iou": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "He paid Brant Kessler's lost Charter stake of eight hundred coins at the Rare Hall gate and wrote a third IOU in Brant's name.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
   "bram_x_card_bread": {
    "who": "bram",
    "cat": "trait",

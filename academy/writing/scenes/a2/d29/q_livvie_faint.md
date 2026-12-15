@@ -1,0 +1,59 @@
+---
+id: q_livvie_faint
+title: Two Columns V – Zwei Tage bei Camille
+day: 29-57
+time: "10:30"
+block: Tag / Campus, Krankenstation
+strand: side
+duty: skippable
+thread: quest-livvie
+covers: [q_livvie_faint, q_livvie_ward]
+status: neu
+---
+
+# Two Columns V – Zwei Tage bei Camille
+
+## Kurzfassung
+Hat bis Questtag 5 niemand für Livvies Essen gesorgt (Mama, Rafa oder zweimal Rowans „I made too much“), fällt sie am Morgen von Questtag 6 im Design Lab am Zeichentisch um. Rana sagt es Rowan („Camille says two days. Thana says one. Camille's winning.“), sonst Inya oder Nathan. Auf der Krankenstation zeichnet Livvie auf die Rückseite ihrer Fieberkurve; Camille: „When people tell me very fast, I take the toast round myself.“ Livvie: „Two days is two afternoons of tables.“
+
+## Festgelegt
+- Zwei verlorene Tage ohne Lohn; Mamas Dose rückt dann nach hinten. Flag `livvie_fainted`, Fakt `livvie_x_q_fainted`.
+- Eine Ohnmacht ist in Akt 1 und 2 erlaubt, nichts bleibt.
+
+## Ton
+Camille sagt es laut und bittet nicht. Livvie rechnet sogar im Bett.
+
+## Offene Fäden
+- Verhältnis zur kanonischen Ohnmacht von Tag 23 (`livvie_e2`, nicht gebaut): O-239.
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus dem Code
+
+**Code-Szenen** (2, zusammen ~313 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_livvie_faint` — 71-q-livvie.js:421 · ~106 Wörter
+- `q_livvie_ward` — 71-q-livvie.js:437 · ~207 Wörter
+
+**Auslöser:**
+- Ereignis `ev_q_livvie_faint` → `q_livvie_faint` 10:30–20:00
+
+**Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- nichts
+
+**Entscheidungen des Spielers:**
+- `q_livvie_ward` Auswahl [wenn nicht !!(s.flags || {})[k]]
+  - „"Then I'll sit here and make it worth twelve coins."“
+  - „"Eat the toast, Livvie."“
+  - „Say nothing. Sit for a bit.“
+
+**Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
+- +q_livvie_faint_told (`q_livvie_faint`)
+- Rowan erfährt livvie_x_q_fainted („In the week of her mom's rent she fainted at the drawing table in the Design Lab and spen…“) (`q_livvie_faint`)
+- +q_livvie_ward_seen — wenn nicht !!(s.flags || {})[k] (`q_livvie_ward`)
+- Affection livvie +2 (Came to the ward) — wenn nicht !!(s.flags || {})[k] (`q_livvie_ward`)
+- Notiz livvie: „Fainted at the drawing table in the Design Lab and spent two days in the infirmary. "Two …“ — wenn nicht !!(s.flags || {})[k] (`q_livvie_ward`)
+
+**Figuren (Anzahl Redezeilen):** livvie (3), inya (2), rana (2), camille (2), nathan (1)
+
+**Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- `q_livvie_faint_told` → Logik in 71-q-livvie.js
+<!-- GEN:END -->

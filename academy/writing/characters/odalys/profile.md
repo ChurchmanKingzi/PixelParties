@@ -70,6 +70,7 @@ Odalys Fuentes, 55, Köchin und Hausmutter der Commons (Bungalow 1: Küche und i
 - **Vor der Insel (abgeglichen 9.12.2026):** zwanzig Jahre Lunch Counter „The Spoon“ in einer heißen, lauten Stadt übers Wasser (Bibel `odalys_6`; so auch `row_mama`); seit zwölf Jahren auf der Insel. Kapitän Stroud schickt ihr seit sechs Jahren den besten Fang (Bibel).
 - **Rowan im Haus:** Rowan schläft in Bungalow 7 (mit Nathan und Baylee), sie in Bungalow 1. Frühstück 06:00, Abendessen 18:00, Ruhe ab 22:00.
 - **Quest „Under the Bunk“ (Inya):** Sie zählt die Greens wie die Teller und wusste vom Kaninchen („I cook for thirty. I count the greens.“, `odalys_x_counts_greens`, Wortlaut aus QUESTS.md; O-158). Hinter ihrer Küche der alte Auslauf (auf der Karte schon immer da, ohne Dach) „from before the fox. We do not talk about the fox.“ (`odalys_x_old_run`); fünfte Hausregel „Five! Everybody feeds the rabbit!“ Bettwäsche-Runde: montags ab acht von Bungalow 2 aufwärts, donnerstags von 7 abwärts, zwanzig Minuten je Haus, Kreide an der Küchentür, sie schaut unter jedes Bett (`odalys_x_sheets_round`, O-159). Sonntags füttert sie Commodore (Löffelfleck auf der Rota, Salat in der Streu, den Inya nicht mag).
+- **Quest „Two Columns“ (Livvie):** Weiß es schon, bevor Rowan fragt („I know everything in this kitchen before it is in this kitchen.“). Lässt beim Abendessen eine alte Keksdose mit Schlitz herumgehen, ohne Rede, gibt selbst fünfzig zuerst und beobachtet ab dann Livvies Teller (`q_livvie_mama`, `q_livvie_tin_done`); „Now you have nothing to count. Eat.“ Die Blechdose steht seitdem auf ihrem Tresen.
 
 ## Beziehungen
 - **Nathan:** „Loud, hungry, rude: exactly her kind of boy.“ Ihr Liebling, den sie nie so nennt; er liest ihr am Montag die ganze Rangliste vor.
@@ -88,7 +89,7 @@ Odalys Fuentes, 55, Köchin und Hausmutter der Commons (Bungalow 1: Küche und i
 
 **Stammdaten (Bibel):** 55 J. · **weiblich (she/her)** · null B1 (kitchen and quarters) · Deck „The Spoon (her late son Rafael's Spice deck around Zamorin)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (27)
+### Auftritte in erzählten Szenen (28)
 
 - Tag 1 08:00 · `meet_rafa` (character/optional, 4 Zeilen) — Neben dem Gepäckkäfig steht Rafa Okonjo vor der Kombüsentür und schenkt aus dem größten Kessel des Schiffs Ingwer-Zitronen-Honig mit Pfeffer aus – aber nur an …
 - Tag 1 10:40 · `ferry_docks` (spine/mandatory, 7 Zeilen) — Kapitän Stroud zählt alle von Bord, Rowan betritt den Steg und lernt Cati von der Post kennen. Auf dem Quad begrüßt Kanzlerin Vicar den Jahrgang, Octavia Sterl…
@@ -108,7 +109,7 @@ Odalys Fuentes, 55, Köchin und Hausmutter der Commons (Bungalow 1: Küche und i
 - Tag 12–75 18:30 · `q_inya_leg` (side/skippable, 7 Zeilen) — Das Bein ist verheilt, aber schief: Es schiebt nicht mehr. Draußen wäre er ein langsames Kaninchen unter einem Bussard, auf die Fähre will Inya ihn nicht geben…
 - Tag 18 19:00 · `inya_bday_cake` (side/optional, 4 Zeilen) — Inyas Geburtstag in Mamas Küche: Tres leches mit einem streng blickenden Spritzhasen, Livvie schenkt Batterien fürs Radio, Rana einen Bleistift an einer Schnur…
 - täglich 18:00 · `commons_supper` (frame/optional, 4 Zeilen) — Ab Tag 2 steht Mama Odalys von 18:00 bis 19:30 in der Küche und gibt Abendessen aus. An bestimmten Abenden kündigt sie den nächsten Tag an; sonst gibt es eines…
-- Kurzauftritte (1–2 Zeilen): `bf_figures`, `bf_song`, `bf_shell`, `bf_embers`, `freya_public`, `trixie_cake`, `q_nathan_leads`, `lilia_recruit`, `umb_storm`
+- Kurzauftritte (1–2 Zeilen): `bf_figures`, `bf_song`, `bf_shell`, `bf_embers`, `freya_public`, `trixie_cake`, `q_nathan_leads`, `lilia_recruit`, `umb_storm`, `q_livvie_tin`
 
 ### Kennenlernen (`met_odalys`)
 
@@ -197,7 +198,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - Start: **12** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("odalys", n)` prüft den Zuwachs ab Start (n = Zielwert − 12).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 12.
-- Quellen (32):
+- Quellen (33):
   - +1 `day2_morning` (Tag 2, „Aufwachen und Pflichtfrühstück bei Mama“) „Backed up the house rule“ [Option „"Eat your eggs. The board can wait ten minutes."“]
   - +1 `bf_4` (Tag 4, „Frühstück, Donnerstag (nach Truth or Dare)“) „Volunteered for the bonfire wood“ [Option „"Put my name down for the wood."“]
   - +1 `bf_5` (Tag 5, „Frühstück, Freitag (one good thing)“) „Named her table as the best part of the week“ [Option „"This table."“]
@@ -214,6 +215,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - -1 `umb_tea` (Tag 11, „Tee mit Mama“) „Missed my tea“ [wenn s.day > 11]
   - +1 `q_inya_leg` (Tag 12–75, „Under the Bunk IV – Das Bein, und Mama Odalys“) „Let her ask for herself“ [Option „Say nothing. Stand there.“]
   - -1 `q_inya_leg` (Tag 12–75, „Under the Bunk IV – Das Bein, und Mama Odalys“) „Lied to my face, nicely“ [Option „"It was my idea to keep it quiet."“]
+  - +1 `q_livvie_tin` (Tag 25–61, „Two Columns III – Mamas Dose“) „Asked me for the tin“
   - +2 Freetime odalys „Helped with supper without being asked“ [wenn nicht !!s.flags[k] › Option „Pick up a knife and help with the plantains.“…]
   - -1 Freetime odalys „Called my kitchen 'facilities'“ [wenn nicht !!s.flags[k] › Option „"So this is the Commons kitchen facilities?"“]
   - -1 Freetime odalys „Agreed with the memo“ [wenn nicht !!s.flags[k] › Option „"What's the Chancellor like?"“ › Option „"May…]
