@@ -63,5 +63,6 @@ Leicht, trocken, Verfahrenshumor; Teobalt trägt die Szene, Gideon ein höfliche
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `rep_leafleted` → `rep_result` (Tag 12, „Teobalt gewinnt die Wahl“)
+- `teobalt_e1_done` → Logik in 71-q-teobalt-rota.js, Logik in 71-q-teobalt.js
 - `rep_leaflet_pencil` → `rep_result` (Tag 12, „Teobalt gewinnt die Wahl“)
 <!-- GEN:END -->

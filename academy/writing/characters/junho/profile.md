@@ -87,6 +87,7 @@ Kennenlernen ist **nicht sicher** (`met_junho` prüfen). Affection reicht in Akt
 **Widerspruch, bis zur Klärung umgehen:** Teobalt sagt, Jun-ho habe *sein* Zimmerdokument mit elf Kommentaren zurückgegeben (`isle_teobalt`); Jun-ho sagt das Umgekehrte (`isle_junho`). Vorschlag: Beide hatten ein Dokument, beide gaben das des anderen mit elf Kommentaren zurück; bis dahin die Richtung nicht nennen.
 - **Quest „Name a Set“ (Mikoto):** Lieblingskarte Inconspicuous Lawn Gnome; ein Setname ist eine Spezifikation, seine: „everyone's“ (`junho_x_set_gnome`). Am Release-Tag findet er seinen Gnom im Set: „I've played that since September.“ (`junho_x_since_september`).
 - **Quest „Ordinary Light“ (Maisie, `71-q-maisie.js`):** Prüft Wrens acht Zwischenbilder des Scrap Plow in einer Schleife (Pixel-Rätsel `STORY.frames`, `71-q-maisie-frames.js`): „It hitches. Find where.“; gelöst: „Clean. Every rivet goes one way now. … Patch one point oh.“ (`q_maisie_junho`, `junho_x_q_timing`, +2). Ohne Blätter: „Observation: I can't check frames I haven't seen.“
+- **Quest „The Thing That Can't Be Scheduled“ (Teobalt):** Holt Rowan am Anrufabend, wenn Freddie nicht kann; bei halbem Vertrauen übernimmt er (PARK) das Spätbuch in Rare Hall und Mamas Bestellung an den Stadtkarren.
 
 ## Beziehungen
 - **Teobalt:** Mitbewohner, Kontrollgruppe für Patches („He gets the old version, so I can compare.“). Jun-ho hat die goldene Spalte als „Column G?“ kommentiert (`tf_advice`, Weg `tf_silent`) und weiß von Freddie. Er kann Teobalt Dinge sagen, die Teobalt sonst übelnimmt.
@@ -100,13 +101,13 @@ Kennenlernen ist **nicht sicher** (`met_junho` prüfen). Affection reicht in Akt
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · GD · rare R102 · Deck „Patch Notes (Creature toolbox; Garius trades placeholders for finished cards)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (14)
+### Auftritte in erzählten Szenen (15)
 
 - Tag 1 13:56 · `pl_r1_watch` (spine/optional, 3 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
 - Tag 1 · `meet_junho` (character/optional, 94 Zeilen) — Am Fenster der Lounge nennt Jun-ho Rowan „the edge case“: die Plakette „WINNER STAYS“ sei an diesem Morgen auf vier Arten gelesen worden, und er schreibt sie u…
 - Tag 2 09:00 · `or_hall` (spine/mandatory, 7 Zeilen) — Rowan wählt einen Platz (bei den Commons, vorn an der Grube, am Gang bei Fiona oder hinten) und erlebt die Orientation in fünf Teilen:
 - Tag 8–78 08:00 · `q_mikoto_asks` (side/optional, 3 Zeilen) — Solange Stufe 1 läuft, kann Rowan dreizehn Leute fragen, jeweils als Gesprächsoption bei der Figur („Two questions, for Mikoto“): welche Karte sie lieben und w…
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r2_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `lunch_3_tables`, `lunch_5_tables`, `mn_background`, `mn_film`, `umb_noor_note`, `q_mikoto_release`
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r2_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `lunch_3_tables`, `lunch_5_tables`, `mn_background`, `mn_film`, `umb_noor_note`, `q_teobalt_call`, `q_mikoto_release`
 
 ### Kennenlernen (`met_junho`)
 

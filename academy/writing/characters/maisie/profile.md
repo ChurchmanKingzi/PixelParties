@@ -81,6 +81,7 @@ Maisie ist neunzehn, Table Tech auf dem Auxiliary-Track und die Tochter von Dere
 - **Woche 2–3, Zweier-Begegnung mit Fiona (`mf_toaster_bench`, Tag 9–14; `mf_toaster_gift`, Tag 15–22; jeweils 21:00 an der Veranda von Bungalow 4, nur nach `tod_attended`):** Versprechen **eingelöst**. Erst baut sie ihn an der Verandabank mit Stirnlampe aus einem Toaster aus einem Skip am Hafen („nowt wrong with it but its manners“), Fiona „consulting“ (Ofenschwärze aus Mamas Schrank, Fahrradklingel, Sensor absichtlich verkehrt; „Fortnight, give or take. And a fire, give or take.“); Rowan kann die Stirnlampe halten (+1) oder „just buy her one“ sagen (−1). Dann die Übergabe: Rowan hält die Löschdecke, der Toaster funkt beim ersten Mal (Decke drauf +1 „Proper drill“, Pusten −1), Toast schwarz/golden. Fiona schenkt ihr **feuerfeste Strickärmel** („I'll be unstoppable.“) und zieht sie sofort an (`maisie_x_dark_toaster`).
 - **Auf Fionas Route (Ausbau 9.12.2026; nur Alltag und Komik):** Mixer-Abend: hängt an der Bonfire Pit Lichterketten in eine Palme, war Fionas Probepuppe für die Rosennadel („Me overalls are like a colander.“); wartet nach dem Date im Morgenmantel unter der Verandalampe („I weren't waiting up, love. Lamp were flickering.“), Tür einen Zoll offen, „Well?“. Toaster mit zwei Schlitzen, zweiter Teller im Schrank. **`fiona_porch_supper`** (Tag 18–23, 19:30): „I'm the staff, love. I've a tea towel and everything.“; Mamas Eintopf getragen („Carrying's half of cooking, mind.“), Tischtuchfransen fangen Feuer und sind sofort aus (mit den Ärmeln per Ellbogen; „Small ones don't count.“); Rowan kann ihr den dritten Stuhl anbieten (Geschichte: Dad startet einen Leichenwagen mit Zaundraht im Regen). „I'm FINE!“ aus der Küche. Will eine Bewertung am Morgen. Vorrat-Zeilen in `P_MAISIE` (Kerzentablett, Ärmel-Funke, „She hums now … Like a fridge“, „never once looked at the fire blanket“).
 - **Quest „Ordinary Light“ (Tag 21–66, `71-q-maisie.js`):** Der Studiotisch von The Top Deck stirbt bei einer Aufzeichnung; Gani: „Fix it. Don't improve it. And not projector four.“ Sie baut ihn so um, dass ihr Scrap Plow als erste Creature der Insel läuft (Motor von Merrick, Lötzinn, Dex' Scanner, Silas' Prisma, Wrens acht Bilder, Jun-hos Takt, Helicals Anlage). In der Probenacht will sie die Sicherung überbrücken: Ein Nein **mit Grund** hält sie auf (Begrenzer, halbe Helligkeit); „Don't“ allein ist für sie kein Grund („Don't's a noise“). Brennt es durch, sitzt sie lange am Boden: „I took the guard off.“ Nach der Sendung geht ihre Hand durchs Licht: „Not yet.“, dann leiser. Andenken: die Sicherung aus ihrer Dose mit Etikett (`vars.maisie_fuse`). Danach Flag `maisie_table`, `vars.maisie_table_stage`; der Tisch läuft mit Messingkasten LIMITER. DO NOT BRIDGE. Ab Tag 61 fragt Marrow nach der Linse. Bex' vierzig Coins teilt sie genau mit Tomi. Auf Sendung spielt sie ihr Show-Deck „Live Wire“ (Steam Dwarfs, drei Scrap Plows „for luck“): „They run on credit, and Gani says no credit on live telly.“
+- **Quest „The Thing That Can't Be Scheduled“ (Teobalt):** Beim Rohrbruch in Bungalow 2 kommt sie (getroffen, Zuneigung ab 25) mit Werkzeug und kann das Rohr flicken (`q_teobalt_h_maisie`); warm-ländlich wie immer.
 
 ## Beziehungen
 - **Fiona:** Mitbewohnerin. Den Spitzenvorhang hat Maisie zweimal angezündet, als Entschuldigung die Kerzenhalterung neu verdrahtet. Fionas Stimme spielt sie nie nach. Sie ist stolz, wenn Fiona in die Sonne geht.
@@ -99,7 +100,7 @@ Maisie ist neunzehn, Table Tech auf dem Auxiliary-Track und die Tochter von Dere
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CM · commons B4 · Deck „Overdraft Mk. III (Debt-O-Trons)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (33)
+### Auftritte in erzählten Szenen (34)
 
 - Tag 1 08:00 · `meet_maisie` (character/optional, 61 Zeilen) — Auf dem windgeschützten Backbord-Laufgang steht ein Mädchen in öligem Overall auf einem umgedrehten Eimer, den Arm bis zum Ellbogen in einer tickenden Schottla…
 - Tag 1 11:20 · `row_b4` (character/optional, 34 Zeilen) — Auf der Veranda von Bungalow 4 lötet Maisie an den Eingeweiden eines Projektors, Fiona sitzt mit Kerze und Sonnenschirm im tiefen Schatten, und Leona sitzt so …
@@ -118,7 +119,7 @@ Maisie ist neunzehn, Table Tech auf dem Auxiliary-Track und die Tochter von Dere
 - Tag 21–56 08:30 · `q_maisie_start` (side/skippable, 41 Zeilen) — Maisie drückt Rowan an einem Wochenendmorgen ihre Kabeltrommel in die Hand („Hold that a sec“) und nimmt ihn als Gesellschaft für ihren Bereitschaftsdienst mit…
 - Tag 29–65 21:45 · `q_maisie_night` (side/skippable, 17 Zeilen) — Am Vorabend der Sendung holt Maisie Rowan ins dunkle Studio. Der Plow steht auf und macht zwei Schritte, dann fliegt die Sicherung. Maisie will sie „for one mi…
 - Tag 30–66 18:10 · `q_maisie_show` (side/skippable, 31 Zeilen) — Maisie holt Rowan zur Sendung. Auf dem Tisch ein Messingkasten: LIMITER. DO NOT BRIDGE. Vor dem Spiel legt sie den Scrap Plow für die Kamera auf; er läuft, flü…
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_lunch_tables`, `or_tour_commons_talks`, `lore1_frame`, `bf_4`, `bf_5`, `lunch_5_tables`, `sf_lesson`, `sf_friends`, `cup_f8_c`, `q_maisie_solder`
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_lunch_tables`, `or_tour_commons_talks`, `lore1_frame`, `bf_4`, `bf_5`, `lunch_5_tables`, `sf_lesson`, `sf_friends`, `cup_f8_c`, `q_maisie_solder`, `q_teobalt_pipe`
 
 ### Kennenlernen (`met_maisie`)
 
@@ -396,6 +397,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `q_maisie_limiter` ← `q_maisie_night` (Tag 29–65, „Ordinary Light III – Die Probenacht“) → nirgends gelesen
 - `q_maisie_show_late` ← `q_maisie_show` (Tag 30–66, „Ordinary Light IV – The Top Deck, live“) → `q_maisie_show` (Tag 30–66, „Ordinary Light IV – The Top Deck, live“), Logik in 71-q-maisie.js
 - `q_maisie_won` ← `q_maisie_show` (Tag 30–66, „Ordinary Light IV – The Top Deck, live“) → nirgends gelesen
+- `q_teobalt_h_maisie` ← `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“) → `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“)
 - `rel_maisie_fiona` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → nirgends gelesen
 - `rel_maisie_leona` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `meet_leona` (Tag 1, „Leona am Musterplan“) → nirgends gelesen
 - `tod_asked_maisie` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Freetime maisie
