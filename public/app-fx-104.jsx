@@ -264,4 +264,6 @@
     } catch (err) { return false; }
   };
   root.ppFx104Aktiv = () => !!(SH && !SH.tot);
+  // Bausteine für verwandte Effekte (app-fx-106, First Contact: dasselbe Höllenportal): Riss, Palette, Dither, Zonenlage.
+  root.ppFx104Teile = { riss, F, dichtOk, hash, zelle, block, lage, klang, erlaubt, TAKT, k01, aus, ein, rd, RISS_MS, ZU_MS };
 })(window);

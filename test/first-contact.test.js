@@ -166,3 +166,46 @@ test('Zugende gilt nur dem Zug der Karte', async () => {
   await t.e._runPostChainActions();
   assert.ok(!aufrufe.includes('phase'));
 });
+
+test('Bild: Portal öffnet neben der Kreatur, je Kopie ein Strom in die gewählte Zone, danach schließt es', async () => {
+  const t = neu();
+  const g = await beschwoere(t, 0, KREATUR);
+  t.e._summonWindow = g.fenster._fenster;
+  t.gs.players[0].hand = [CARD, KREATUR, KREATUR];
+  t.gs.players[0].heroesActedThisTurn = [0];
+  t.e.promptGeneric = jaUndErsteZone();
+  await S.resolve(t.e, 0, null, null, [{ casterOwner: 0, casterHeroIdx: 0 }], 0);
+  const fc = t.ereignisse.filter(x => x[0] === 'play_first_contact').map(x => x[1]);
+  assert.deepEqual(fc.map(x => x.phase), ['open', 'copy', 'copy', 'close']);
+  assert.deepEqual(fc[0].zone, { owner: 0, heroIdx: 0, zoneSlot: 0 }, 'Portal neben der ursprünglich beschworenen Kreatur');
+  for (const c of [fc[1], fc[2]]) { assert.equal(c.cardName, KREATUR); assert.equal(c.zone.owner, 0); assert.ok(c.zone.zoneSlot >= 1); }
+  assert.notEqual(fc[1].zone.zoneSlot, fc[2].zone.zoneSlot, 'jede Kopie in ihre eigene Zone');
+});
+
+test('Bild: lehnt der Spieler die erste Kopie ab, öffnet sich kein Portal', async () => {
+  const t = neu();
+  const g = await beschwoere(t, 0, KREATUR);
+  t.e._summonWindow = g.fenster._fenster;
+  t.e.promptGeneric = async () => ({ cancelled: true });
+  await S.resolve(t.e, 0, null, null, [{ casterOwner: 0, casterHeroIdx: 0 }], 0);
+  assert.equal(t.ereignisse.filter(x => x[0] === 'play_first_contact').length, 0);
+});
+
+test('Bild: Zeiten deckeln sich mit dem Client, Verdrahtung (Bundle, index.html, Board, Klänge, Teile aus app-fx-104)', () => {
+  const fx = lies('public/app-fx-106.jsx'), fx104 = lies('public/app-fx-104.jsx');
+  assert.match(fx, new RegExp(`EMERGE_MS = 160, FLUG_MS = 360, LAND_MS = EMERGE_MS \\+ FLUG_MS`));
+  assert.equal(S._test.LANDUNG_MS, 160 + 360);
+  assert.match(fx104, /RISS_MS = 520/); assert.equal(S._test.RISS_MS, 520);
+  assert.match(fx104, /ZU_MS = 320/); assert.equal(S._test.ZU_MS, 320);
+  assert.match(fx104, /root\.ppFx104Teile = \{/);
+  assert.match(lies('scripts/build.js'), /'app-fx-106'/);
+  assert.match(lies('public/index.html'), /\/dist\/app-fx-106\.js/);
+  const board = lies('public/app-board.jsx');
+  assert.match(board, /socket\.on\('play_first_contact', onFirstContact\)/);
+  assert.match(board, /socket\.off\('play_first_contact', onFirstContact\)/);
+  for (const n of ['elem_dark', 'pull_crack', 'summon', 'heavy_impact', 'pull_shatter']) {
+    assert.match(fx + fx104, new RegExp(`'${n}'`));
+    assert.ok(fs.existsSync(path.join(__dirname, '..', 'public/sounds', n + '.ogg')), n);
+  }
+  assert.doesNotMatch(fx, /rotate\(|box-shadow|filter:|globalAlpha/);
+});

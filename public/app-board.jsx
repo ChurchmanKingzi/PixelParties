@@ -53642,6 +53642,16 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       } catch (e) { /* nur Optik */ }
     };
     socket.on('play_epic_entrance', onEpicEntrance);
+    // First Contact: dasselbe Höllenportal wie Demonic Invasion öffnet sich neben der beschworenen Kreatur, die Kopien strömen in ihre Zonen (app-fx-106; Phasen open/copy/close)
+    const onFirstContact = (d) => {
+      try {
+        if (!d || !window.ppFx106Open) return;
+        if (d.phase === 'open' && d.zone) { const z = saltZone(d.zone); if (z.el) window.ppFx106Open(z); }
+        else if (d.phase === 'copy' && d.zone) { const z = saltZone(d.zone); if (z.el) window.ppFx106Copy(z, d.cardName); }
+        else if (d.phase === 'close') window.ppFx106Close();
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_first_contact', onFirstContact);
 
     // ── Chaorc Interception: der Wurf (Als Vorgabe 26.9.) ──────────────
     // „Der geopferte Chaorc wird STATT DER GENERISCHEN SACRIFICE-ANIMATION
@@ -55481,6 +55491,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_laser_cannon_shot', onLaserCannonShot);
       socket.off('play_androphobia_dread', onAndrophobiaDread);
       socket.off('play_demonic_invasion', onDemonicInvasion);
+      socket.off('play_first_contact', onFirstContact);
       socket.off('play_epic_entrance', onEpicEntrance);
       socket.off('play_chaorc_wurf', onChaorcWurf);
       socket.off('birthday_present_reveal_start', onBdayPresentStart);

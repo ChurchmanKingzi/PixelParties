@@ -21,6 +21,11 @@
 //    (Gegner-Aktion, Zugende) übrig. „Up to": vor jeder Kopie wird gefragt, jederzeit abbrechbar — auch vor der ersten.
 //  · Jede Kopie ist eine GANZ NORMALE Beschwörung als Zusatzaktion (`sofortAusHandBeschwoeren`: tauglicher Held, Zone wählbar, eigene On-Summon-Effekte und -Fenster).
 //
+//  ── BILD (app-fx-106) ───────────────────────────────────────────────────
+//  Dasselbe Höllenportal wie bei Demonic Invasion (app-fx-104): `play_first_contact` `{ phase: 'open', zone }` öffnet den Riss NEBEN der ursprünglich beschworenen Kreatur (nach der ersten Zusage, 520 ms);
+//  je Kopie `{ phase: 'copy', zone, cardName }` — nach der Zonenwahl (`nachZonenwahl`): die Kopie tritt aus dem Riss, strömt in einem Bogen in ihre Support Zone und landet (`LANDUNG_MS`), erst DANN wird sie beschworen;
+//  zuletzt `{ phase: 'close' }` (Riss schnurrt zusammen). Zeiten decken sich mit `app-fx-106` / `app-fx-104`.
+//
 //  ── DANACH (nach der Kette: `queuePostChainAction`) ─────────────────────
 //  Das Kartenspiel ist in der Auflösung der Kette gesperrt; darum laufen beide Folgeschritte, sobald das Brett ruht:
 //   1. Der Gegner darf SOFORT eine zusätzliche Aktion mit einem beliebigen seiner Helden ausführen (`performImmediateActionAnyHero`, abbrechbar). Bei mehreren Gegnern reihum.
@@ -32,6 +37,9 @@ const { baseCardName } = require('./_hooks');
 const { eligibleSummonZones, sofortAusHandBeschwoeren } = require('./_summon-eligibility');
 
 const CARD_NAME = 'First Contact';
+
+// Zeiten der Animation (deckt sich mit `app-fx-106`/`app-fx-104`): Riss öffnet 520 ms, Kopie 160 ms Austritt + 360 ms Flug, Riss schließt 320 ms; +100 ms Einbau-Versatz des Clients.
+const RISS_MS = 520, LANDUNG_MS = 160 + 360, ZU_MS = 320, VERSATZ_MS = 100;
 
 /** „3/2/1 depending on the Creature's level". */
 function kopienFuerLevel(level) {
@@ -84,8 +92,15 @@ module.exports = {
     const zugDerKarte = gs.turn;
     const base = baseCardName(name);
 
+    // Ort des Portals: neben der ursprünglich beschworenen Kreatur (steht sie nicht mehr, entfällt nur das Bild)
+    const ursprung = fenster.creature;
+    const ursprungsZone = ursprung && ursprung.zone === 'support' && Number.isInteger(ursprung.zoneSlot) && ursprung.zoneSlot >= 0
+      ? { owner: engine.physicalSide ? engine.physicalSide(ursprung) : (ursprung.controller ?? ursprung.owner), heroIdx: ursprung.heroIdx, zoneSlot: ursprung.zoneSlot } : null;
+    let portalOffen = false;
+
     // ── Bis zu `max` Kopien aus der Hand, je eine Zusatzaktion ──
     let beschworen = 0;
+    try {
     for (let i = 0; i < max; i++) {
       if (gs.result || !kopieBeschwoerbar(engine, pi, name)) break;
       const ja = await engine.promptGeneric(pi, {
@@ -94,10 +109,30 @@ module.exports = {
         confirmLabel: '🤝 Summon', cancelLabel: i === 0 ? 'None' : 'Stop here', cancellable: true,
       });
       if (!engine._confirmSaidYes(ja)) break;
-      const ok = await sofortAusHandBeschwoeren(engine, pi, name, { source: CARD_NAME });
+      if (!portalOffen && ursprungsZone) {
+        portalOffen = true;
+        engine._broadcastEvent('play_first_contact', { phase: 'open', zone: ursprungsZone });
+        await engine._delay(RISS_MS + VERSATZ_MS);
+      }
+      const ok = await sofortAusHandBeschwoeren(engine, pi, name, {
+        source: CARD_NAME,
+        // Nach der Zonenwahl strömt die Kopie aus dem Portal in ihre Zone; erst nach der Landung wird sie beschworen.
+        nachZonenwahl: async (ziel) => {
+          if (portalOffen) {
+            engine._broadcastEvent('play_first_contact', { phase: 'copy', cardName: name, zone: { owner: ziel.owner ?? pi, heroIdx: ziel.heroIdx, zoneSlot: ziel.slotIdx } });
+            await engine._delay(LANDUNG_MS + VERSATZ_MS);
+          }
+        },
+      });
       if (!ok) break;
       beschworen++;
       await engine._delay(250);
+    }
+    } finally {
+      if (portalOffen) {
+        engine._broadcastEvent('play_first_contact', { phase: 'close' });
+        await engine._delay(ZU_MS + VERSATZ_MS);
+      }
     }
     engine.log('first_contact', { player: ps.username, creature: name, copies: beschworen, max });
     engine.sync();
@@ -128,5 +163,5 @@ module.exports = {
     return true;
   },
 
-  _test: { kopienFuerLevel },
+  _test: { kopienFuerLevel, RISS_MS, LANDUNG_MS, ZU_MS },
 };
