@@ -48,7 +48,7 @@ const me = (s) => { try { return INIT(s) + ". " + LNAME(s); } catch (e) { return
 // ═══════════════ Die Einträge ═══════════════
 const NOTES = {
   cards: { src: "The cards, copied out by Noor", kept: true,
-    text: "Arthor, the King of Blackport: \"Whenever this Hero casts a Spell while your opponent has more than 1 card in their hand, they must discard 1 card of their choice.\" Thieving Strike: \"If a target your opponent controls takes damage from this Attack, you may choose a random card from your opponent's hand and add it to your hand.\" Controlled Attack: \"This counts as an additional Action.\" Golden Ankh: \"Choose a defeated Hero you control and revive it with 100 HP. At the end of this turn, that Hero is defeated again.\"",
+    text: "Arthor, the King of Blackport: \"Whenever this Hero casts a Spell while your opponent has more than 1 card in their hand, they must discard 1 card of their choice.\" Thieving Strike: \"If a target your opponent controls takes damage from this Attack, you may choose a random card from your opponent's hand and add it to your hand.\" Controlled Attack (a Spell): \"Choose a Hero your opponent controls. You may use that Hero's Abilities and active effect this turn as if you controlled it. This counts as an additional Action.\" Golden Ankh: \"Choose a defeated Hero you control and revive it with 100 HP. At the end of this turn, that Hero is defeated again. That effect cannot be negated.\"",
     note: "The text is the text. Nothing on the King's card says 'unless'." },
   ansel: { src: "Ansel Pruitt, the judge", kept: true,
     text: "He called it at the table: the discard was void, the Ankh went back to Mr. Sloane's hand, play on. His reason: Controlled Attack counts as an additional Action, so it does not set off the King. He was not sure of the reason, which is why he wrote to the committee.",
@@ -89,7 +89,7 @@ const right = (s) => { const l = peek(cur(s)).last; return !!l && l.order[0] ===
 const sure = (s) => (has(s, "photo") && peek(cur(s)).firstRight) ? 2 : 1;
 function text(s) {
   s = cur(s); if (!s) return "";
-  const v = s.vars || {}, by = v.q_noor_req === "merrick" ? "Mr. Sloane, and then Mr. Pruitt" : "Mr. Pruitt";
+  const v = s.vars || {}, f = s.flags || {}, by = v.q_noor_req === "merrick" ? (f.q_noor_ansel ? "Mr. Sloane, and then Mr. Pruitt" : "Mr. Sloane") : "Mr. Pruitt";
   const S2 = sure(s) === 2;
   return "IN THE MATTER OF THE ISLAND FINAL, TWELVE YEARS AGO: STAHL AGAINST SLOANE, GAME THREE. Review asked for by " + by + ". "
     + (S2 ? "Finding: " : "Finding, on the balance of what could be found: ")

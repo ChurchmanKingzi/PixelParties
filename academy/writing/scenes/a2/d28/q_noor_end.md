@@ -14,10 +14,10 @@ status: neu
 # The Ruling VI – Ein Haken für eine Tasse
 
 ## Kurzfassung
-Am Sonntag nach der Übergabe sitzen Vigo und Ansel zum ersten Mal seit zwölf Jahren am selben Ende des Stammtischs und verlieren langsam dieselbe Partie. Ist die Mühle nicht repariert, steht das Lager in Öltuch zu Vigos Füßen; er trägt es am nächsten Morgen selbst hinauf. Im Vigo- oder Allein-Weg zeigt Ansel den geöffneten Brief („Stahl brought hers up the hill.“). Merrick erzählt das Finale zum ersten Mal richtig und sieht zu Noor: „Yes.“ Maeve hängt einen von Vigo geschmiedeten Haken mit einer kleinen Hammerklinge für Noors Teetasse auf: „Five nights at the table, or one ruling. House rule.“ Noor gibt Rowan die Abschrift des Urteils mit Rowan als Zeuge und nimmt ihre Akte zurück. Allein-Weg: „You let me be correct on my own. I am good at that. I did not want to be.“
+Am Sonntag nach der Übergabe sitzen Vigo und Ansel zum ersten Mal seit zwölf Jahren am selben Ende des Stammtischs und verlieren langsam dieselbe Partie. Ist die Mühle nicht repariert, steht das Lager in Öltuch zu Vigos Füßen; er trägt es am nächsten Morgen selbst hinauf. Im Vigo- oder Allein-Weg zeigt Ansel den geöffneten Brief („Your young judge came up the hill and read hers to me.“). Merrick erzählt das Finale zum ersten Mal richtig und sieht zu Noor: „Yes.“ Maeve hängt einen von Vigo geschmiedeten Haken mit einer kleinen Hammerklinge für Noors Teetasse auf: „Five nights at the table, or one ruling. House rule.“ Noor gibt Rowan die Abschrift des Urteils mit Rowan als Zeuge und nimmt ihre Akte zurück. Allein-Weg: „You let me be correct on my own. I am good at that. I did not want to be.“
 
 ## Festgelegt
-- Noor am Fenster (stageAt), Ansel am Stammtisch (8/10) 18:45–22:00; Rückfall-Ereignis `ev_q_noor_end`. `QUEST.finish` (Skill „Called Turn“).
+- Noor am Fenster (stageAt), Beginn 19:00–22:00 (so kommt Rowan an Tag 35, 42 und 56 auch nach Ashtons Party, Fionas Geburtstag bzw. Marits Vorstellung noch hin; sie sitzt bis 22:30, die Szene kostet 30 Minuten), Ansel am Stammtisch (8/10) 18:45–22:00; Rückfall-Ereignis `ev_q_noor_end`. `QUEST.finish` (Skill „Called Turn“).
 - Mühle: `q_noor_carry` → am Morgen danach `mill_fixed`, Job `mill_part` entfällt (`STORY.jobs.drop`, `up` am Job), ein „Mill Bearing“ in der Tasche nimmt Vigo schon am Abend an sich. Die Umschlag-Szene `ansel_letter` (96-food.js) erscheint danach nicht mehr; stattdessen `ansel_letter_open`.
 - Gegenstand „Noor's Ruling“ (Andenken, Text mit `INIT`/`LNAME`); „Noor's Case Notes“ geht zurück.
 - Verpasst oder kein Ende-Sonntag mehr: still fertig (`q_noor_missed_end`); `q_noor_after` bei Noor gibt die Abschrift nach.
@@ -32,12 +32,12 @@ Die Kneipe wird stufenweise still; Merrick einmal leise; Maeve trocken; Noor wor
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~873 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_noor_end` — 71-q-noor.js:525 · ~685 Wörter
-- `q_noor_after` — 71-q-noor.js:587 · ~188 Wörter
+**Code-Szenen** (2, zusammen ~880 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_noor_end` — 71-q-noor.js:551 · ~691 Wörter
+- `q_noor_after` — 71-q-noor.js:613 · ~189 Wörter
 
 **Auslöser:**
-- Ereignis `ev_q_noor_end` → `q_noor_end` 19:00–21:30
+- Ereignis `ev_q_noor_end` → `q_noor_end` 19:00–22:00
 - aufgerufen von `talkw_noor_post_placement` in Freetime noor
 - aufgerufen von `talkw_noor_evening1` in Freetime noor
 - aufgerufen von `talkw_noor_day2` in Freetime noor

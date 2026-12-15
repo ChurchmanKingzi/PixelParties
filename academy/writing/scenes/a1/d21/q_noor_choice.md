@@ -18,7 +18,7 @@ Ab dem Fertig-Tag liest Noor Rowan das Urteil vor, ohne aufs Blatt zu sehen: Ans
 
 ## Festgelegt
 - Option bei Noor „Is the ruling written?“ ab `q_noor_ready`; vorher „How's the ruling coming?“.
-- Var `q_noor_route` (vigo | ansel | alone), `q_noor_meet`: Vigo samstags 10:00 Schmiede; Ansel samstags 10:00 in der Mühle oder sonntags 11:00 an der Mühlentür; allein der nächste Wochenendtag (offscreen). Kalendereintrag für die beiden begleiteten Wege.
+- Var `q_noor_route` (vigo | ansel | alone), `q_noor_meet`: Vigo samstags 10:00 Schmiede; Ansel samstags 10:00 in der Mühle oder sonntags 11:00 an der Mühlentür; allein der nächste Wochenendtag (offscreen). Nie an Tag 20, 27, 48, 49, 63 (Cup, Morgen nach der Nacht an der Tür, Zwischenprüfungen, Scrimmage); heute nur, wenn der Termin noch nicht begonnen hat. Noor nennt den Tag („Saturday“, „tomorrow“, „the Saturday after next“). Kalendereintrag für die beiden begleiteten Wege; Erinnerung bei Noor „About reading the ruling…“.
 - Stufe 4. Zehn Tage nicht abgeholt → Noor geht allein. Termin verpasst → allein (`q_noor_stood_up`, −1).
 - `q_noor_quiet_mood`: Im Allein-Weg grüßt sie bis zum Ende-Sonntag kürzer.
 - Fakt `noor_x_q_kind`.
@@ -32,9 +32,9 @@ Leise, ein einziges Zögern; „Yes.“ kommt ihr zu schnell, wenn Rowan mitgeht
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~406 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_noor_choice` — 71-q-noor.js:423 · ~385 Wörter
-- `q_noor_quiet_mood` — 71-q-noor.js:605 · ~21 Wörter
+**Code-Szenen** (2, zusammen ~419 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_noor_choice` — 71-q-noor.js:450 · ~398 Wörter
+- `q_noor_quiet_mood` — 71-q-noor.js:631 · ~21 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_noor_post_placement` in Freetime noor
@@ -62,13 +62,12 @@ Leise, ein einziges Zögern; „Yes.“ kommt ihr zu schnell, wenn Rowan mitgeht
 
 **Entscheidungen des Spielers:**
 - `q_noor_choice` Auswahl
-  - „"I'll come with you to Vigo. Saturday, at the forge."“ → set q_noor_route
-  - „"Take it to Ansel first. He asked for it."“ → set q_noor_route
-  - „"It's your ruling. You should do it yourself."“ → set q_noor_route
+  - „"I'll come with you to Vigo. To the forge."“ → set q_noor_route; set q_noor_meet
+  - „"Take it to Ansel first. He asked for it."“ → set q_noor_route; set q_noor_meet
+  - „"It's your ruling. You should do it yourself."“ → set q_noor_route; set q_noor_meet
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- set q_noor_meet (`q_noor_choice`)
-- Rowan erfährt noor_x_q_kind („Before reading her ruling to Vigo she said she is good at being correct and does not know…“) (`q_noor_choice`)
+- Rowan erfährt noor_x_q_kind („Before reading her ruling to the men it was about, she said she is good at being correct …“) (`q_noor_choice`)
 
 **Figuren (Anzahl Redezeilen):** noor (9)
 

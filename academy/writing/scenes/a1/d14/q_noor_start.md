@@ -34,8 +34,8 @@ Laut, verraucht, Merrick auf Marktlautstärke; Noor leise und genau, Maeve knapp
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~883 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_noor_start` — 71-q-noor.js:150 · ~813 Wörter
-- `q_noor_hint` — 71-q-noor.js:139 · ~70 Wörter
+- `q_noor_start` — 71-q-noor.js:169 · ~813 Wörter
+- `q_noor_hint` — 71-q-noor.js:158 · ~70 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_noor_start` → `q_noor_start` 19:00–21:30
@@ -72,7 +72,7 @@ Laut, verraucht, Merrick auf Marktlautstärke; Noor leise und genau, Maeve knapp
 - set q_noor_d0 (`q_noor_start`)
 - set q_noor_sit (`q_noor_start`)
 - set q_noor_left (`q_noor_start`)
-- Rowan erfährt noor_x_rules_when_asked („She gives rulings only when someone asks her for one.“), noor_x_q_review_asked („Seeing the photograph of the island final behind Maeve's bar, she asked whether anyone ha…“), maeve_x_q_photo_wall („The framed photograph above the till at the Ash and Ante shows the island final twelve ye…“) (`q_noor_start`)
+- Rowan erfährt noor_x_rules_when_asked („She gives rulings only when someone asks her for one.“), noor_x_q_review_asked („Seeing the photograph of the island final behind Maeve's bar, she asked whether anyone ha…“), maeve_x_q_photo_wall („The framed photograph on the wall behind the bar at the Ash and Ante shows the island fin…“) (`q_noor_start`)
 - ruling cards (`q_noor_start`)
 - set q_noor_case_seen (`q_noor_start`)
 - Affection noor +1 (Didn't laugh at the joke) (`q_noor_start`)

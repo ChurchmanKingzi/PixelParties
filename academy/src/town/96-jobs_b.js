@@ -188,7 +188,7 @@ scene("job_mill_smithy", { steps: [
   { choice: [
     { text: "\"What happened twelve years ago?\"", steps: [ME("\"What happened twelve years ago?\""),
       SAY("vigo", "\"Harvest Cup. The final, at Maeve's, the corner table, half the town watching. Me and Sloane from the market.\" The hammer rests on the anvil. \"My King made him discard. He called the judge.\""),
-      SAY("vigo", "\"The judge was Pruitt. He gave Sloane the card back, and the cup with it.\" A long breath through the nose. \"I never once said he cheated. I said he rules faster than he reads.\""),
+      SAY("vigo", "\"The judge was Pruitt. He gave Sloane the card back, and the cup with it.\" A long breath through the nose. \"I never once said he was crooked. I said he ruled on a card he had not read to the end.\""),
       { flag: "mill_heard_vigo" }] },
     { text: "Just take the bearing.", steps: [SAY("vigo", "\"Good. Mind the doorframe. The doorframe's older than both of us and twice as stubborn.\"")] }
   ] },

@@ -29,17 +29,17 @@
 //   Stufe 2, Beweise (Pockets › Case Notes): Merrick (drei Fassungen, je Tag eine; Markt oder Kneipe), Maeve (Reihenfolge), das Foto
 //     (nur in der Kneipe: sie nimmt es von der Wand), Vigo (nur richtig angegangen: über seine Arbeit, den Haken oder das Lager; über
 //     das Regelbuch nie, dann an dem Tag nicht mehr), der Courier (Bibliothek, Bände an der Westwand). Nachstellen: Sa/So 19:00–21:30 am
-//     Stammtisch, sobald Ansels Aussage und zwei weitere Beweise da sind (Noor sitzt dann dort): q_noor_table mit STORY.ruling.table.
+//     Stammtisch (nicht Tag 27), sobald Ansels Aussage und zwei weitere Beweise da sind (Noor sitzt dann dort): q_noor_table mit STORY.ruling.table.
 //     Falsche Reihenfolge: Noor fragt, welcher Aussage Rowan damit glaubt, und lässt es noch einmal spielen; ein zweiter Fehler: sie stellt
 //     es selbst richtig. Das Urteil ist fertig am Tag danach, ohne Foto oder nach falscher erster Reihenfolge einen Tag später und weniger
 //     sicher formuliert (STORY.ruling.sure).
 //   Stufe 3 → 4: Noor ansprechen ab dem Fertig-Tag (q_noor_choice): Sie liest es vor und zögert (Vigo verliert ein zweites Mal). Wahl:
 //     mit ihr zu Vigo (Samstag, Schmiede, 10:00), zuerst zu Ansel (Sa Mühle / So Mühlentür, dann hinunter zu Vigo), oder sie allein gehen
-//     lassen (sie tut es am nächsten Wochenendtag). Kalender für den Termin.
+//     lassen (sie tut es am nächsten Wochenendtag). Nie an MEET_BAD (20, 27, 48, 49, 63); heute nur vor Beginn des Termins. Kalender für den Termin.
 //   q_noor_deliver (Stufe 5): bei Vigo: „I know. I've known for twelve years.“ — „Then you have known longer than anyone.“ und Noors
 //     Satz „To be precise — he was right, and not for the reason he gave …“. Bei Ansel zuerst: er öffnet den Umschlag (das Komitee schreibt
 //     dasselbe samt Anmerkung zu Arthor) und lacht: „Right and wrong at once. That's judging.“; dann hinunter zu Vigo.
-//   q_noor_end (Ende, der nächste Sonntag nach der Übergabe, 19:00–21:30, Kneipe): Vigo und Ansel am selben Ende des Stammtischs; ohne
+//   q_noor_end (Ende, der nächste Sonntag nach der Übergabe, 19:00–22:00, Kneipe): Vigo und Ansel am selben Ende des Stammtischs; ohne
 //     reparierte Mühle hat Vigo das Lager dabei und trägt es am nächsten Morgen hinauf (mill_fixed, der Job mill_part entfällt; ein
 //     Lager in Rowans Tasche nimmt er an sich). Merrick erzählt es richtig und sieht zu Noor. Maeve hängt einen neuen Haken für Noors
 //     Teebecher, von Vigo geschmiedet. Noor gibt Rowan die Abschrift (Gegenstand „Noor's Ruling“) und nimmt ihre Akte zurück.
@@ -52,7 +52,8 @@
 // NEUE FLAGS: q_noor_req (Var: merrick | ansel), q_noor_ansel, q_noor_vigo_no (Var Tag), q_noor_mk_day (Var), q_noor_hint, q_noor_table_done,
 //   q_noor_wrong, q_noor_route (Var: vigo | ansel | alone), q_noor_meet (Var Tag), q_noor_ready (Var Tag), q_noor_delivered (Var Tag),
 //   q_noor_end_day (Var), q_noor_ended, q_noor_carry, q_noor_letter_open, q_noor_missed_end, q_noor_stood_up, q_noor_lapsed, q_noor_self,
-//   q_noor_left (Var Tag: Vigo ging am Startabend), q_noor_d0, q_noor_sig/q_noor_sigday, q_noor_after_done, q_noor_sit (Var Tag: Noor bleibt am Abend in der Kneipe), q_noor_case_seen, q_noor_from_mill, q_noor_vigo_carried.
+//   q_noor_left (Var Tag: Vigo ging am Startabend), q_noor_d0, q_noor_sig/q_noor_sigday, q_noor_after_done, q_noor_sit (Var Tag: Noor bleibt am Abend in der Kneipe), q_noor_case_seen, q_noor_from_mill, q_noor_vigo_carried,
+//   q_noor_tries0 (Var: Versuche am Tisch vor dem Öffnen der Oberfläche).
 // NEUE FAKTEN: data/knowledge/k87-q-noor.json. NEUE GEGENSTÄNDE: „Noor's Case Notes“, „Noor's Ruling“ (sprites-items.js).
 // NEU AUF DER KARTE: das gerahmte Foto vom Finaltisch an der Wand hinter dem Tresen der Ash and Ante (rückwirkend immer da) und die Klickstelle
 //   „The Courier, twelve years back“ in der Bibliothek (nur in der Quest).
@@ -95,26 +96,44 @@ const HAS = (name) => (s) => ((s.items || {})[name] || 0) > 0;
 const WEEKEND = (d) => DOW(d) === SAT || DOW(d) === SUN;
 
 // ═══════════════ Tage ═══════════════
-// Sonntage ohne Kneipenabend der Quest: 35 (Ashtons Party auf der Tower-Terrasse, Bibel AGENDA 35), 63 (Empfang, AGENDA 63).
+// Sonntage ohne Start: 35 (Ashtons Party auf der Tower-Terrasse, Bibel AGENDA 35), 63 (Empfang, AGENDA 63). Ohne Ende nur 63 (Empfang
+// bis 21:15, danach bliebe keine Zeit); an 35 endet die Party um neun, das Ende geht bis zehn (END_EVE).
 // Letzter Abend in der Stadt: 63 (ab Tag 67 Ausgangssperre, „all students in their own dorms from nightfall“, wie O-231).
 const BLOCK = new Set([35, 63]);
+const END_BLOCK = new Set([63]);
 const LAST_EVE = 63;
 const START_DAY_OK = (s) => s.day >= 14 && s.day <= 49 && DOW(s.day) === SUN && !BLOCK.has(s.day);
 const EVE = (s) => s.minutes >= MIN(19) && s.minutes < MIN(21, 30);
+// Das Ende beginnt bis 22:00 (Vigo und Merrick sitzen bis dahin am Stammtisch): an Tag 35 (Ashtons Party), 42 (Fionas Geburtstag) und
+// 56 (Marits Vorstellung) kann Rowan danach noch kommen; Noor bleibt an dem Abend bis halb elf. Nachstellen nie an Tag 27 (der Morgen nach der Nacht an der Tür, wie die Sperrtage der anderen Quests).
+const END_EVE = (s) => s.minutes >= MIN(19) && s.minutes < MIN(22);
+const NO_TABLE = new Set([27]);
 const START_OK = (s) => START_DAY_OK(s) && UP(ID)(s);
 // Ende: der erste Sonntag nach der Übergabe, kein Sperrtag, höchstens LAST_EVE; sonst keiner (stilles Ende)
-const END_OF = (d) => { let x = d + 1; while (DOW(x) !== SUN) x++; while (BLOCK.has(x)) x += 7; return x <= LAST_EVE ? x : 0; };
+const END_OF = (d) => { let x = d + 1; while (DOW(x) !== SUN) x++; while (END_BLOCK.has(x)) x += 7; return x <= LAST_EVE ? x : 0; };
 // Termin der Übergabe: Vigo nur samstags in der Schmiede (10:00–17:30); Ansel samstags in der Mühle (08:00–17:30), sonntags an der
 // Mühlentür (10:00–16:00); allein: der nächste Wochenendtag
+// Keine Übergabe an: 20 (Cup, Top Eight), 27 (der Morgen nach der Nacht an der Tür, Suche am Nordhang), 48/49 (Zwischenprüfungen
+// Sa/So vormittags, Bibel AGENDA), 63 (Scrimmage, Noor stellt die Bretter auf). Heute nur, wenn der Termin noch nicht begonnen hat.
+const MEET_BAD = new Set([20, 27, 48, 49, 63]);
 const MEET_OF = (route, d, m) => {
-  for (let x = d; x < d + 8; x++) {
+  for (let x = d; x < d + 22; x++) {
     const w = DOW(x), today = x === d;
-    if (route === "vigo") { if (w === SAT && (!today || m < MIN(17))) return x; continue; }
-    if (route === "ansel") { if ((w === SAT && (!today || m < MIN(17))) || (w === SUN && (!today || m < MIN(15, 30)))) return x; continue; }
+    if (MEET_BAD.has(x)) continue;
+    if (route === "vigo") { if (w === SAT && (!today || m < MIN(9, 30))) return x; continue; }
+    if (route === "ansel") { if ((w === SAT && (!today || m < MIN(9, 30))) || (w === SUN && (!today || m < MIN(10, 30)))) return x; continue; }
     if (WEEKEND(x)) return x;
   }
   return d + 1;
 };
+// „Saturday“, „tomorrow“, „the Saturday after next“ (Termin weiter als eine Woche, weil ein Sperrtag dazwischen lag)
+const WHEN2 = (s, d) => d - s.day > 7 ? "the " + DAYNAME(d) + " after next" : d - s.day === 7 ? "next " + DAYNAME(d) : WHEN(s, d);
+// Zahlen in Noors Rede ausgeschrieben (sie spricht in ganzen Sätzen)
+const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen",
+  "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+const TENS = ["", "", "twenty", "thirty", "forty", "fifty"];
+const WORD = (n) => n < 20 ? ONES[n] : n < 60 ? TENS[Math.floor(n / 10)] + (n % 10 ? "-" + ONES[n % 10] : "") : String(n);
+const CAP = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const MEET = (s) => V(s, "q_noor_meet") || 0;
 const ROUTE = (s) => V(s, "q_noor_route") || null;
 const READY = (s) => V(s, "q_noor_ready") || 0;
@@ -139,7 +158,7 @@ Q.def(ID, {
 scene("q_noor_hint", {
   steps: [
     { show: "noor" },
-    NO(`"Rowan." She marks her page before she looks up. "Mrs. Tolland at the Ash and Ante has asked for a judge on Sunday evenings. Swap Night produces more disputes than the Trial Domes, and better ones."`),
+    NO(`"Rowan." She marks her page before she looks up. "Ms. Tolland at the Ash and Ante has asked for a judge on Sunday evenings. Swap Night produces more disputes than the Trial Domes, and better ones."`),
     NO(`"If you are in town on a Sunday, I am the one by the window with the tea. I do not drink anything else there. I mention it so that nobody has to wonder."`),
     { flag: "q_noor_hint" }, LEARN("noor_x_q_sundays"),
     { talk: true, time: 1 }
@@ -195,7 +214,7 @@ scene("q_noor_start", {
     { item: CASE }, RU.add("cards"),
     N("Pockets, Case Notes: a folded sheet with four card texts on it, and a great deal of room underneath.", { when: (s) => !V(s, "q_noor_case_seen") }),
     SET("q_noor_case_seen", 1),
-    NO(`"The photograph would help. Mrs. Tolland would have to take it down, and she would have to want to. And the Courier will have printed something; the Courier always prints something. The bound volumes are in the Library, along the west wall."`),
+    NO(`"The photograph would help. Ms. Tolland would have to take it down, and she would have to want to. And the Courier will have printed something; the Courier always prints something. The bound volumes are in the Library, along the west wall."`),
     AFF(ID, 1, "Didn't laugh at the joke"),
     NOTE(ID, "Asked whether anyone ever reviewed the island final, and keeps a file on it in case somebody asks her to."),
     NOTE("merrick", "Won the island final twelve years ago, on Ansel Pruitt's ruling. Tells it differently every time."),
@@ -265,7 +284,7 @@ scene("q_noor_maeve", {
   steps: [
     { show: "maeve" },
     ME(`"Maeve. The night of the final. Who moved first, in Vigo's last turn?"`),
-    N("Maeve taps the chalk twice and looks at the corner table as if it were twelve years ago and somebody had spilled something."),
+    N("Maeve puts the chalk behind her ear and looks at the corner table as if it were twelve years ago and somebody had spilled something."),
     MV(`"I don't know cards from coasters when I'm pouring. I know who reaches first. You learn that, or you get your arm knocked."`),
     MV(`"The big one swung first. Then the king did his trick." She goes back to the slate. "Then everybody shouted, and Ansel stood there like a heron, and I took a picture, because nobody was going to move for a while."`),
     RU.add("maeve"), LEARN("maeve_x_q_order"),
@@ -355,7 +374,7 @@ scene("q_noor_courier", {
 });
 
 // ═══════════════ Stufe 2: der Zug am Stammtisch ═══════════════
-const TABLE_DUE = (s) => AT_STAGE(2)(s) && RU.has(s, "ansel") && RU.count(s) >= 2 && NF("q_noor_table_done")(s) && WEEKEND(s.day) && EVE(s) && UP(ID)(s);
+const TABLE_DUE = (s) => AT_STAGE(2)(s) && RU.has(s, "ansel") && RU.count(s) >= 2 && NF("q_noor_table_done")(s) && WEEKEND(s.day) && !NO_TABLE.has(s.day) && EVE(s) && UP(ID)(s);
 const SET_READY = SET("q_noor_ready", (s) => s.day + 1 + (SURE(s) ? 0 : 1));
 scene("q_noor_table", {
   background: "bar", endAt: "@stay",
@@ -369,9 +388,11 @@ scene("q_noor_table", {
       : `"No photograph. Then we have only what people remember, and people remember stories."`),
     NO(`"Now play Mr. Stahl's turn. You, not I. I have already decided what I think, and I do not trust it until somebody else has moved the cards."`),
     { label: "play" },
+    SET("q_noor_tries0", (s) => RU.tries(s)),
     { fx: async (C, S) => RU.table(S) },
     RU.record(),
-    { when: (s) => !RU.last(s) || (RU.last(s).day !== s.day), jump: "none" },
+    // nichts abgespielt („Not now“, auch beim zweiten Mal nach einem Fehler): an einem anderen Abend weiter
+    { when: (s) => RU.tries(s) === (V(s, "q_noor_tries0") || 0), jump: "none" },
     { when: (s) => RU.right(s), jump: "right" },
     { when: (s) => RU.tries(s) >= 2, jump: "self" },
     N("Merrick's last card goes to Vigo's side of the table. The Ankh is gone."),
@@ -393,7 +414,13 @@ scene("q_noor_table", {
     { jump: "play" },
     { label: "self" },
     N("Noor watches the Ankh go a second time. Then she takes the two moves off the table herself, without comment, and lays the Strike down first."),
-    NO(`"Toras first. Then the King. Mrs. Tolland saw it, and the Courier saw it, and the red card in the photograph cannot have got into Mr. Stahl's hand any other way."`),
+    NO((s) => { const w = [];
+      if (RU.has(s, "maeve")) w.push("Ms. Tolland saw it");
+      if (RU.has(s, "courier")) w.push("the Courier saw it");
+      const saw = w.length ? " " + w.join(", and ").replace(/^./, (c) => c.toUpperCase()) + "." : "";
+      const why = RU.has(s, "photo") ? " The red card in the photograph cannot have got into Mr. Stahl's hand any other way."
+        : " Mr. Stahl counted two at the start of the turn. Something took one before the King cast, and in that turn only the Strike takes cards.";
+      return `"Toras first. Then the King.${saw}${why}"`; }),
     N("She plays it through. One card when the King casts. Nothing owed. The Ankh stays where it is."),
     { flag: "q_noor_self" },
     { jump: "after" },
@@ -434,19 +461,18 @@ scene("q_noor_choice", {
     N("She turns the folded sheets over, and back."),
     NO(`"I am good at being correct, Rowan. I do not know whether that is the same as being kind. I have never known."`),
     { choice: [
-      OPT(`"I'll come with you to Vigo. Saturday, at the forge."`, [
-        SET("q_noor_route", "vigo"),
-        NO(`"Yes." It comes out faster than she meant it to. "Yes. Saturday, at the smithy. Ten o'clock. He will be working, and he will not want to stop, and I shall not ask him to."`) ]),
+      OPT(`"I'll come with you to Vigo. To the forge."`, [
+        SET("q_noor_route", "vigo"), SET("q_noor_meet", (s) => MEET_OF("vigo", s.day, s.minutes)),
+        NO((s) => `"Yes." It comes out faster than she meant it to. "Yes. ${CAP(WHEN2(s, MEET(s)))}, at the smithy. Ten o'clock; he does not open on Sundays. He will be working, and he will not want to stop, and I shall not ask him to."`) ]),
       OPT(`"Take it to Ansel first. He asked for it."`, [
-        SET("q_noor_route", "ansel"),
+        SET("q_noor_route", "ansel"), SET("q_noor_meet", (s) => MEET_OF("ansel", s.day, s.minutes)),
         NO(`"He did ask." She weighs it. "Then he hears it first, and we take it down the hill to Mr. Stahl after, the same day. The mill, then."`) ]),
       OPT(`"It's your ruling. You should do it yourself."`, [
-        SET("q_noor_route", "alone"),
+        SET("q_noor_route", "alone"), SET("q_noor_meet", (s) => MEET_OF("alone", s.day, s.minutes)),
         NO(`"Yes." A pause, very slightly too long. "That is what I would have said."`),
-        NO(`"I shall go this weekend. Thank you, Rowan." She puts the sheets in the rulebook, between two pages that she does not need to look for.`) ])
+        NO((s) => `"I shall go ${WHEN2(s, MEET(s))}. Thank you, Rowan." She puts the sheets in the rulebook, between two pages that she does not need to look for.`) ])
     ] },
-    SET("q_noor_meet", (s) => MEET_OF(ROUTE(s), s.day, s.minutes)),
-    NO((s) => ROUTE(s) === "ansel" ? (DOW(MEET(s)) === SUN ? `"${WHEN(s, MEET(s)).charAt(0).toUpperCase() + WHEN(s, MEET(s)).slice(1)}, then. On Sundays he sits outside the mill door from ten until four. Eleven o'clock."` : `"${WHEN(s, MEET(s)).charAt(0).toUpperCase() + WHEN(s, MEET(s)).slice(1)}, then. The mill, ten o'clock."`) : "", { when: (s) => ROUTE(s) === "ansel" }),
+    NO((s) => DOW(MEET(s)) === SUN ? `"${CAP(WHEN2(s, MEET(s)))}, then. On Sundays he sits outside the mill door from ten until four. Eleven o'clock."` : `"${CAP(WHEN2(s, MEET(s)))}, then. The mill, ten o'clock."`, { when: (s) => ROUTE(s) === "ansel" }),
     QUEST.stage(ID, 4),
     LEARN("noor_x_q_kind"),
     { talk: true, time: 5 }
@@ -455,7 +481,7 @@ scene("q_noor_choice", {
 
 // ═══════════════ Übergabe ═══════════════
 const DELIVER_VIGO = [
-  { show: "noor" }, { show: "vigo" },
+  { show: "noor" }, { show: "vigo", for: 16 },                     // sonntags steht Vigo nicht auf der Karte: Porträt bis zu seinem Abgang
   N((s) => !V(s, "q_noor_from_mill") ? "The smithy door stands open on heat and noise. Vigo is at the anvil, drawing out a bar of iron, every blow in the same place."
     : DOW(s.day) === SUN ? "Down the hill and into the Old Lanes. The smithy door stands half open, Sunday or not, and Vigo is at the anvil, working on something nobody has ordered."
     : "Down the hill and into the Old Lanes. The smithy door stands open on heat and noise, and Vigo is at the anvil, every blow in the same place."),
@@ -496,7 +522,7 @@ scene("q_noor_deliver", {
     AN(`"Twelve years I couldn't open this, because I'd be alone with what it said." He turns it over once. "Now I've a second opinion in my hand. Two can't both be wrong the same way."`),
     N("He opens it with his thumb. The paper inside is typed, a single page. He reads it, and then he reads it again, and then he hands it to Noor."),
     N("THE RULES COMMITTEE · RE: YOUR LETTER OF THE 14TH · The discard was not owed: the opponent held one card when the effect applied. The card is returned. The Committee notes that the King's effect applies to every Spell he casts, including one that counts as an additional Action."),
-    NO(`"The same." She sounds almost disappointed in it. "The same as mine. They took a month. I took nine days."`),
+    NO((s) => { const n = Math.max(2, (READY(s) || s.day) - (V(s, "q_noor_d0") || s.day)); return `"The same." She sounds almost disappointed in it. "The same as mine. They took a month. I took ${WORD(n)} days."`; }),
     N("And Ansel laughs. It comes out of him rusty and surprised, like a sail catching for the first time in a season, and he has to put a hand on the doorframe."),
     AN(`"Right and wrong at once." He wipes his eyes with a floury thumb. "That's judging."`),
     AN(`"Go on down to him. Go on. I've had my turn."`),
@@ -513,14 +539,14 @@ scene("q_noor_deliver", {
     TELL(ID, "rowan_x_q_came_along"),
     { label: "done" },
     SET("q_noor_delivered", (s) => s.day), SET("q_noor_end_day", (s) => END_OF(s.day)), QUEST.stage(ID, 5),
-    NO((s) => END_DAY(s) ? `"Sunday, then. The Ash and Ante, from seven. I should like you to be there, Rowan. I should like a witness."` : `"I should like you to have been there for the rest of it. It will happen without us; things do."`),
+    NO((s) => END_DAY(s) ? `"${CAP(WHEN2(s, END_DAY(s)))}, then. The Ash and Ante, from seven. I should like you to be there, Rowan. I should like a witness."` : `"I should like you to have been there for the rest of it. It will happen without us; things do."`),
     NOTE(ID, "Read her ruling to Vigo herself, with you beside her."),
     { time: 30 }
   ]
 });
 
 // ═══════════════ Ende (Ash and Ante, der nächste Sonntag) ═══════════════
-const END_DUE = (s) => AT_STAGE(5)(s) && END_DAY(s) === s.day && EVE(s) && NF("q_noor_ended")(s);
+const END_DUE = (s) => AT_STAGE(5)(s) && END_DAY(s) === s.day && END_EVE(s) && NF("q_noor_ended")(s);
 const MILL_OPEN = (s) => !(s.flags || {}).mill_fixed;
 scene("q_noor_end", {
   background: "bar", endAt: "@stay",
@@ -545,7 +571,7 @@ scene("q_noor_end", {
     { flag: "q_noor_carry" },
     { label: "story" },
     { when: (s) => ROUTE(s) !== "ansel", text: "Ansel takes a soft yellow envelope out of his coat, open now, and lays it on the table in front of Vigo without a word. Vigo reads it with his spectacles on, and nods once, and gives it back." },
-    AN(`"Stahl brought hers up the hill. I opened mine with it in my other hand." He tucks the envelope away. "Right and wrong at once. That's judging."`, { when: (s) => ROUTE(s) !== "ansel" }),
+    AN(`"Your young judge came up the hill and read hers to me. I opened mine with it in my other hand." He tucks the envelope away. "Right and wrong at once. That's judging."`, { when: (s) => ROUTE(s) !== "ansel" }),
     { show: "merrick" },
     N("Merrick, who has been quiet for nearly a minute, which is a record, stands up with his mug."),
     MK(`"My friends! The island final! Twelve years ago, at this very table!" The room groans. "Two cards in my hand, the Ankh and a Beer. Toras swings, my friend, and takes the Beer. Then the King, and the big man says 'Discard' —"`),
@@ -574,7 +600,7 @@ scene("q_noor_end", {
     NOTE("maeve", "Hung a hook for Noor: five nights at the table, or one ruling. House rule."),
     AFF("maeve", 1, "Was there when the hook went up"),
     QUEST.finish(ID),
-    { time: 60 },
+    { time: 30 },
     { end: true },
     { label: "alone" },
     N("Noor sits back down by the window. She is very still, even for Noor. When the room has forgotten about her, she says it to you, not loudly."),
@@ -588,8 +614,8 @@ scene("q_noor_after", {
   steps: [
     { show: "noor" },
     ME(`"The ruling. I wasn't there for the end of it."`),
-    NO(`"You did." A finding, not a complaint. "Mr. Stahl and Mr. Pruitt sat at the same end of the table. Mr. Sloane told it right, once, and looked at me to check. Mrs. Tolland hung a hook for my teacup. One ruling instead of five nights."`, { when: (s) => !!END_DAY(s) }),
-    NO(`"There was no Sunday left for it. The term saw to that." A finding, not a complaint. "Mr. Stahl went up the hill on a weekday, on his own. Mrs. Tolland has hung a hook for my teacup, I am told. One ruling instead of five nights."`, { when: (s) => !END_DAY(s) }),
+    NO(`"You were not." A finding, not a complaint. "Mr. Stahl and Mr. Pruitt sat at the same end of the table. Mr. Sloane told it right, once, and looked at me to check. Ms. Tolland hung a hook for my teacup. One ruling instead of five nights."`, { when: (s) => !!END_DAY(s) }),
+    NO(`"There was no Sunday left for it. The term saw to that." A finding, not a complaint. "Mr. Stahl went up the hill on a weekday, on his own. Ms. Tolland has hung a hook for my teacup, I am told. One ruling instead of five nights."`, { when: (s) => !END_DAY(s) }),
     { when: (s) => !!(s.flags || {}).q_noor_carry, text: "\"Mr. Stahl carried the bearing up to the mill himself the next morning. I am told it turns.\"" },
     N((s) => "She takes two folded sheets out of her rulebook: a fair copy of the ruling, and at the bottom, under her signature: Witness: " + INIT(s) + ". " + LNAME(s) + "."),
     NO(`"I wrote your name before I knew you would not be there. I have decided that it still applies. You saw the cards played."`),
@@ -656,7 +682,7 @@ const MISSING = (s) => {
     : `"Nobody has asked me. If Mr. Pruitt asks, I shall take it. He is at the mill most days; on Sundays he sits outside the door."`;
   const miss = [];
   if (!RU.has(s, "vigo")) miss.push("Mr. Stahl, who will not talk about the rulebook and might talk about something else");
-  if (!RU.has(s, "maeve")) miss.push("Mrs. Tolland, who was behind the bar");
+  if (!RU.has(s, "maeve")) miss.push("Ms. Tolland, who was behind the bar");
   if (!RU.has(s, "photo")) miss.push("the photograph");
   if (RU.count(s) >= 2) return `"We have enough to play the turn through. A weekend evening, the corner table at the Ash and Ante, from seven. I shall be there until half past nine."${miss.length ? " A pause. \"More would be better. " + miss[0].charAt(0).toUpperCase() + miss[0].slice(1) + ".\"" : ""}`;
   return `"Mr. Pruitt's reasons, yes. Now the others. ${miss.length ? miss.slice(0, 2).map(x => x.charAt(0).toUpperCase() + x.slice(1)).join(". ") + "." : ""} And Mr. Sloane, if you can bear it; I should like to hear what he says when he is not performing."`;
@@ -669,8 +695,8 @@ OPTS.noor = [
   { text: "\"How's the ruling coming?\"", when: (s) => AT_STAGE(3)(s) && s.day < READY(s),
     steps: [ME("\"How's the ruling coming?\""), NO((s) => `"Slowly, and correctly. ${DAYNAME(READY(s))}."`), { talk: true, time: 1 }] },
   { text: "\"Is the ruling written?\"", when: (s) => AT_STAGE(3)(s) && s.day >= READY(s) && UP(ID)(s), steps: [ME("\"Is the ruling written?\""), { scene: "q_noor_choice" }] },
-  { text: "\"About Saturday…\"", when: (s) => AT_STAGE(4)(s) && ROUTE(s) !== "alone",
-    steps: [ME("\"About Saturday…\""), NO((s) => ROUTE(s) === "ansel" ? `"${WHEN(s, MEET(s)).charAt(0).toUpperCase() + WHEN(s, MEET(s)).slice(1)}, the mill, ${DOW(MEET(s)) === SUN ? "eleven" : "ten"} o'clock. Then down the hill."` : `"${WHEN(s, MEET(s)).charAt(0).toUpperCase() + WHEN(s, MEET(s)).slice(1)}, the smithy, ten o'clock. I shall be early. You need not be."`), { talk: true, time: 1 }] },
+  { text: "\"About reading the ruling…\"", when: (s) => AT_STAGE(4)(s) && ROUTE(s) !== "alone",
+    steps: [ME("\"About reading the ruling…\""), NO((s) => ROUTE(s) === "ansel" ? `"${CAP(WHEN2(s, MEET(s)))}, the mill, ${DOW(MEET(s)) === SUN ? "eleven" : "ten"} o'clock. Then down the hill."` : `"${CAP(WHEN2(s, MEET(s)))}, the smithy, ten o'clock. I shall be early. You need not be."`), { talk: true, time: 1 }] },
   { text: "\"About the ruling, and Sunday…\"", when: (s) => !RUN(s) && Q.done(s, ID) && NF("q_noor_ended")(s) && NF("q_noor_after_done")(s), steps: [{ scene: "q_noor_after" }] }
 ];
 STORY.talkExtra.push((id) => OPTS[id] || null);
@@ -679,7 +705,7 @@ STORY.talkExtra.push((id) => OPTS[id] || null);
 W.events.push(
   { id: "ev_q_noor_start", scene: "q_noor_start", from: "19:00", to: "21:30",
     when: (s) => START_OK(s) && Q.ready(s, ID) && s.location === TAV && INSIDE() },
-  { id: "ev_q_noor_end", scene: "q_noor_end", from: "19:00", to: "21:30",
+  { id: "ev_q_noor_end", scene: "q_noor_end", from: "19:00", to: "22:00",
     when: (s) => END_DUE(s) && s.location === TAV && INSIDE() }
 );
 
@@ -703,7 +729,7 @@ STORY.stageAt.push(
     when: (s) => { try { return !!s && END_DUE(s); } catch (e) { return false; } } },
   // Noor bleibt am Abend einer Kneipenszene (Start, Tisch, Ende) bis halb zehn am Fenster sitzen (gewöhnliches Gespräch)
   { id: ID, lid: TAV, spot: ["old_lanes__15", 2, 6], tag: "q_noor_sit",
-    when: (s) => { try { return !!s && V(s, "q_noor_sit") === s.day && s.minutes < MIN(21, 30); } catch (e) { return false; } } },
+    when: (s) => { try { return !!s && V(s, "q_noor_sit") === s.day && s.minutes < (END_DAY(s) === s.day ? MIN(22, 30) : MIN(21, 30)); } catch (e) { return false; } } },
   // Ansel am Abend des Endes am Stammtisch
   { id: "ansel", lid: TAV, spot: ["old_lanes__15", 8, 10], tag: "q_noor_end_ansel",
     when: (s) => { try { return !!s && AT_STAGE(5)(s) && END_DAY(s) === s.day && s.minutes >= MIN(18, 45) && s.minutes < MIN(22); } catch (e) { return false; } } },
@@ -784,7 +810,7 @@ const hasDOM = typeof document !== "undefined" && typeof window !== "undefined";
 scene("q_noor_photo_look", {
   background: "bar", endAt: "@stay",
   steps: [
-    N("On the wall behind the bar, in a dark wooden frame, a photograph: the corner table under hard lamps, two men across it, and a third standing beside them with his hand on his chin and his eyes shut. A red card lies on the felt."),
+    N("On the wall behind the bar, in a dark wooden frame, a photograph: the corner table under hard lamps, two men across it, and a third standing beside them with his hand on his chin and his eyes shut. Somewhere in the middle of it, a fleck of red."),
     { when: (s) => !GATHER(s) || RU.has(s, "photo"), text: "The glass has been wiped so often that the corners have gone cloudy and the middle is perfectly clear." },
     { when: (s) => GATHER(s) && !RU.has(s, "photo") && MAEVE_IN(s), choice: [
       OPT("Ask Maeve to take it down.", [{ scene: "q_noor_photo" }]),

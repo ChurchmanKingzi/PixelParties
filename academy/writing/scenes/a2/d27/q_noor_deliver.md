@@ -18,7 +18,7 @@ Weg Vigo: In der Schmiede liest Vigo das Urteil mit Brille, legt die Zange darau
 
 ## Festgelegt
 - Noor steht zum Termin per `STORY.stageAt` in der Schmiede (old_lanes__16, 7/7) bzw. in der Mühle (fields__0, 8/6) oder an der Mühlentür (fields 53/21); Klick auf Noor spielt die Szene.
-- Stufe 5, `q_noor_delivered`, `q_noor_end_day` = nächster Sonntag (nicht 35/63, höchstens 63; sonst kein Ende-Abend).
+- Stufe 5, `q_noor_delivered`, `q_noor_end_day` = nächster Sonntag (nicht 63, sonst kein Ende-Abend); Noor nennt ihn („Tomorrow“, „Sunday“).
 - Weg Ansel: `q_noor_letter_open`; Ende der Szene an der Ash and Ante/Old Lanes (`goto w_well_court`).
 - Fakten: `vigo_x_q_known`, `vigo_secret`, `ansel_x_q_letter_open`, `ansel_secret`; Noor erfährt `rowan_x_q_came_along`.
 
@@ -31,8 +31,8 @@ Vigo kaum Worte, Werkstattgeräusche; Ansel rostiges Lachen. Noor bleibt genau.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1206 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_noor_deliver` — 71-q-noor.js:480 · ~1206 Wörter
+**Code-Szenen** (1, zusammen ~1199 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_noor_deliver` — 71-q-noor.js:506 · ~1199 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
@@ -63,7 +63,7 @@ Vigo kaum Worte, Werkstattgeräusche; Ansel rostiges Lachen. Noor bleibt genau.
 - set q_noor_end_day
 - Notiz noor: „Read her ruling to Vigo herself, with you beside her.“
 
-**Figuren (Anzahl Redezeilen):** noor (15), vigo (8), ansel (3)
+**Figuren (Anzahl Redezeilen):** noor (16), vigo (8), ansel (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_noor_letter_open` → Logik in 71-q-noor.js, Logik in 96-food.js
