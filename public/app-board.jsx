@@ -38289,9 +38289,10 @@ function CardGalleryMultiPrompt({ ep, onRespond }) {
                         : entry.source === 'discard' ? 'rgba(126,65,186,.85)'
                         : entry.source === 'stack' ? 'rgba(127,223,255,.9)'
                         : entry.source === 'outside' ? 'rgba(251,200,106,.9)'
+                        : entry.source === 'deleted' ? 'rgba(181,23,28,.85)'
                         : 'rgba(78,130,203,.85)',
                     }}>
-                      {entry.source === 'hand' ? 'HAND' : entry.source === 'discard' ? 'DISCARD' : entry.source === 'stack' ? 'STACK' : entry.source === 'outside' ? 'OUTSIDE' : 'DECK'}
+                      {entry.source === 'hand' ? 'HAND' : entry.source === 'discard' ? 'DISCARD' : entry.source === 'stack' ? 'STACK' : entry.source === 'outside' ? 'OUTSIDE' : entry.source === 'deleted' ? 'DELETED' : 'DECK'}
                     </div>
                   )}
                   {mehrereQuellen && entry.count > 1 && (

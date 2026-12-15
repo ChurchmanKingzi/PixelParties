@@ -178,6 +178,7 @@ const ENTRIES = [
   'app-fx-107',         // Embodiment of Aeterna: Beschwörung aus der Ablage (flashigere Necromancy: Blitz, Lichtschacht, Ringe, Sterne)
   'app-fx-108',         // Champion, the Eye of the Storm: Sturmwind-Blase um das Ziel, wenn Schaden durch zurückgemischte Karten sinkt
   'app-fx-109',         // Sacred Cattle: der Sprite des Rindes rammt das zu betäubende Ziel (Aufprall-Blitz, danach heim oder Auflösen)
+  'app-fx-110',         // Reunion: warmes, fröhliches Wiedersehen der Creature-Familie (Ankunft je Creature + gemeinsame Schlussszene)
   'app-campaign',
   'app-academy',          // Pixel Academy (Story-Kampagne im iframe, public/academy/)
   'app-skilltest',        // Modus „Skill Test" (Lobby, Vorbereitung, Kampfanzeige)

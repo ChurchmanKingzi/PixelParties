@@ -4404,6 +4404,17 @@ const ZONE_ANIM_SFX = {
     { name: 'pull_sparkle', opts: { rate: 1.1, volume: 0.7, delay: 260, category: null, dedupe: 350 } },
     { name: 'summon', opts: { rate: 1.3, volume: 0.45, delay: 520, category: null, dedupe: 350 } },
   ],
+  // „Reunion": warmes Wiedersehen — sanftes Glockenfunkeln (`pull_sparkle` hoch) und Wärme (`heal`) je Ankunft; die Schlussszene der ganzen Familie klingt voller und heller.
+  reunion_arrival: [
+    { name: 'heal', opts: { rate: 1.15, volume: 0.8, category: null, dedupe: 120 } },
+    { name: 'pull_sparkle', opts: { rate: 1.4, volume: 0.6, delay: 140, category: null, dedupe: 120 } },
+  ],
+  reunion_family: [
+    { name: 'heal', opts: { rate: 0.95, volume: 1.0, category: null, dedupe: 350 } },
+    { name: 'elem_holy', opts: { rate: 1.5, volume: 0.6, delay: 120, category: null, dedupe: 350 } },
+    { name: 'pull_sparkle', opts: { rate: 1.6, volume: 0.8, delay: 380, category: null, dedupe: 350 } },
+    { name: 'pull_sparkle', opts: { rate: 1.9, volume: 0.5, delay: 620, category: null, dedupe: 350 } },
+  ],
   // „Champion, the Eye of the Storm": Sturmwind-Blase um das Ziel (Wind, tiefer Nachklang, Karten fliegen ins Deck, Schale löst sich auf).
   eye_storm_bubble: [
     { name: 'elem_wind', opts: { rate: 1.0, volume: 1.0, category: null, dedupe: 350 } },
