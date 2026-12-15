@@ -107,7 +107,7 @@ Pippa ist die selbsternannte Fotografin des Jahrgangs („Nobody asked me to be;
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · CM · rare R203 · Deck „Slimy Infestation (Slimes)“ · romanceable
 
-### Auftritte in erzählten Szenen (35)
+### Auftritte in erzählten Szenen (37)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 15 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_watch` (spine/optional, 3 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
@@ -130,7 +130,7 @@ Pippa ist die selbsternannte Fotografin des Jahrgangs („Nobody asked me to be;
 - Tag 23–25 14:00 · `pippa_meter_room` (side/optional, 36 Zeilen) — Pippa hat beobachtet, wie Mr. Grieve (Silas) montags hinter der Mess in den Heizraum geht. Mit Rowan findet sie durch die Tunnel den alten Zählerraum und richt…
 - Tag 24 22:00 · `umb_star_fig` (main/optional, 6 Zeilen) — Mittwochnacht öffnet der Astronomieklub die Kuppel. Pippa belichtet eine Platte vierzig Minuten über dem Nordkamm, Georgie zählt Sterne, Noor korrigiert, Dmitr…
 - Tag 25 11:00 · `umb_plate` (main/skippable, 10 Zeilen) — Am Tag nach der Sternennacht zeigt Pippa ihren entwickelten Abzug: Sternspuren wie Rillen einer Schallplatte über dem Nordkamm und im schwarzen Block des Hause…
-- Kurzauftritte (1–2 Zeilen): `pl_r2_watch`, `pippa_lenscap`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `rl_teammates`, `pick_5`, `end_5`, `bf_dance`, `nm_band`, `mn_film`, `umb_field`, `cup_r2`, `cup_f8_b`, `lilia_recruit`
+- Kurzauftritte (1–2 Zeilen): `pl_r2_watch`, `pippa_lenscap`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `rl_teammates`, `pick_5`, `end_5`, `bf_dance`, `nm_band`, `q_victoria_clip`, `mn_film`, `umb_field`, `q_victoria_hearing`, `cup_r2`, `cup_f8_b`, `lilia_recruit`
 
 ### Kennenlernen (`met_pippa`)
 

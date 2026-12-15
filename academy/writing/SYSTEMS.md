@@ -238,6 +238,18 @@ Szenen (2): `glasscase_look` `magpie_tin_look`
 
 Keine eigenen Szenen (Daten/Helfer).
 
+## `71-q-victoria-archive.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Bex' Archiv-Rechner (Quest „The Whole Truth“, 71-q-victoria.js; QUESTS.md › Victoria, „Das Archiv retten“). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Der Rechner steht schon immer im Broadcast Studio, als Laufzeit-Sprite in
+
+Szenen (1): `varchive_look`
+
+## `71-q-victoria-hearing.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Die schriftlichen Fragen der Anhörung (Quest „The Whole Truth“, 71-q-victoria.js; QUESTS.md › Victoria, Schritt 3 und 4). Story-Dateien müssen diese Datei NICHT lesen; sie benutzen nur die Schnittstelle unten.
+
+Keine eigenen Szenen (Daten/Helfer).
+
 ## `90-people.js`
 
 Wer wo steht. Diese Datei läuft als letzte Szenen-Datei: Figuren werden nur gesetzt, wenn es ihre Szene gibt. Fähre: die sechzehn First-Years, die bisher erst auf der Insel auftauchten (alle 38 sind an Bord). Insel, Tag 1 (Mittag bis zum Abendessen): alle First-Years an ihrem Platz; Szene isle_<id>, für die Bungalows 2, 4 und 6 die Gruppen-Szenen row_b2/4/6.

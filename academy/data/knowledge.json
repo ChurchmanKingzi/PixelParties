@@ -115321,6 +115321,204 @@
    "sources": [],
    "added_by": "k89-q-tobias"
   },
+  "victoria_x_q_summons": {
+   "who": "victoria",
+   "cat": "event",
+   "text": "She read the summons for her sister's hearing because it lay face up, and can say it back word for word, down to the V of the signature going below the line.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k90-q-victoria"
+  },
+  "victoria_x_q_my_turn": {
+   "who": "victoria",
+   "cat": "opinion",
+   "text": "About Ophelia's hearing: 'She has looked after me for eight years. It is my turn.'",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k90-q-victoria"
+  },
+  "ophelia_x_q_deleted": {
+   "who": "ophelia",
+   "cat": "secret",
+   "text": "After an old clip of Victoria was played in the Rare Hall common room, she let herself into the Broadcast Studio that night with a borrowed key and deleted every episode of The Top Deck: sixty-one.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k90-q-victoria"
+  },
+  "ophelia_x_q_carry": {
+   "who": "ophelia",
+   "cat": "habit",
+   "text": "When anyone asks her why she did something for Victoria, she says: 'Leave it. It's mine to carry.'",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k90-q-victoria"
+  },
+  "hana_x_q_article_four": {
+   "who": "hana",
+   "cat": "habit",
+   "text": "She knows the Hearing Order by heart, Article four included: questions in writing, one voice at a time, a companion beside the witness. 'Procedure is the only thing that never once lied to me.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k90-q-victoria"
+  },
+  "victoria_x_q_motion": {
+   "who": "victoria",
+   "cat": "event",
+   "text": "She lodged a motion of her own for written questions at Ophelia's hearing: she cannot follow more than two people speaking, and will answer everything she is asked.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k90-q-victoria"
+  },
+  "ophelia_x_q_list_eleven": {
+   "who": "ophelia",
+   "cat": "secret",
+   "text": "Her list is a green notebook in the second drawer of her desk: eleven entries in six years, with dates, eight from Wellbourne and three on Brant Kessler. She writes a name down so that she does not have to do anything about it.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k90-q-victoria"
+  },
+  "victoria_x_q_phone": {
+   "who": "victoria",
+   "cat": "trait",
+   "text": "She does not keep faces, but she remembers everything else: the telephone the clip was played on had a gold case, a scratch and a bulldog sticker, and the hand that held it wore rings on three fingers.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k90-q-victoria"
+  },
+  "bex_x_q_interview_asked": {
+   "who": "bex",
+   "cat": "event",
+   "text": "Her price for helping Ophelia was an uncut interview with Victoria on The Top Deck.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k90-q-victoria"
+  },
+  "victoria_x_q_hides": {
+   "who": "victoria",
+   "cat": "habit",
+   "text": "'I must answer what I am asked. I am not obliged to be asked.' When she does not want to be asked something, she sits in the back room of the infirmary.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k90-q-victoria"
+  },
+  "ophelia_x_q_dont": {
+   "who": "ophelia",
+   "cat": "opinion",
+   "text": "She did not want Victoria anywhere near her hearing: 'They'll ask her what I've done before. She'll tell them.'",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k90-q-victoria"
+  },
+  "cas_x_q_key": {
+   "who": "cas",
+   "cat": "event",
+   "text": "He lent Ophelia his studio key the night the archive was wiped. She said it was for Victoria's parasol, and he believed her.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k90-q-victoria"
+  },
+  "helical_x_q_recover": {
+   "who": "helical",
+   "cat": "opinion",
+   "text": "'Deleted is a promise the machine makes and rarely keeps.' Deleted recordings can be brought back, unless something new has been written over them.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k90-q-victoria"
+  },
+  "bex_x_q_cut": {
+   "who": "bex",
+   "cat": "event",
+   "text": "The clip of Victoria was her own cut from last spring's open day. She took it down after nine hours and filed it in DEAD AIR.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k90-q-victoria"
+  },
+  "brant_x_q_upload": {
+   "who": "brant",
+   "cat": "secret",
+   "text": "The old clip of Victoria went back up on a new account the evening before the studio was wiped, from his gold-cased telephone.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k90-q-victoria"
+  },
+  "bex_x_q_deal": {
+   "who": "bex",
+   "cat": "opinion",
+   "text": "She never put the clip back up. She took it down for Ophelia last spring, and Ophelia thought it was her.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k90-q-victoria"
+  },
+  "bex_x_q_dark": {
+   "who": "bex",
+   "cat": "event",
+   "text": "She went dark so that Professor Helical could recover her archive. 'The first one's me in a borrowed headset, explaining the rules wrong. I'd like that one back.'",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k90-q-victoria"
+  },
+  "bex_x_q_interview": {
+   "who": "bex",
+   "cat": "event",
+   "text": "Her uncut interview with Victoria is four minutes about the Moonlight Butterfly. She did not ask about Ophelia: 'That's not mine.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k90-q-victoria"
+  },
+  "victoria_x_q_sentence": {
+   "who": "victoria",
+   "cat": "opinion",
+   "text": "To her sister, at the hearing: 'I saw the clip. I did not mind. I do not need anyone to stand in front of me. I should like you beside me.'",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k90-q-victoria"
+  },
+  "ophelia_x_q_asked": {
+   "who": "ophelia",
+   "cat": "event",
+   "text": "After the hearing Victoria asked her to come to Maison Topdeck and help choose a new ribbon. She said yes, and asked what time.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k90-q-victoria"
+  },
+  "ophelia_x_q_beside": {
+   "who": "ophelia",
+   "cat": "event",
+   "text": "After the hearing she sat down on Victoria's bench: not behind it, not at the far end, beside her.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k90-q-victoria"
+  },
+  "victoria_x_q_decided": {
+   "who": "victoria",
+   "cat": "opinion",
+   "text": "When Rowan agreed with Ophelia to keep her out of the hearing: 'You decided for me. You were kind. You decided for me.'",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k90-q-victoria"
+  },
   "bram_x_card_bread": {
    "who": "bram",
    "cat": "trait",
