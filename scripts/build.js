@@ -179,6 +179,7 @@ const ENTRIES = [
   'app-fx-108',         // Champion, the Eye of the Storm: Sturmwind-Blase um das Ziel, wenn Schaden durch zurückgemischte Karten sinkt
   'app-fx-109',         // Sacred Cattle: der Sprite des Rindes rammt das zu betäubende Ziel (Aufprall-Blitz, danach heim oder Auflösen)
   'app-fx-110',         // Reunion: warmes, fröhliches Wiedersehen der Creature-Familie (Ankunft je Creature + gemeinsame Schlussszene)
+  'app-fx-111',         // Unholy Combination: dunkle Magie hüllt das Opfer ein, Idle→Idle-Verwandlung in die neue Creature
   'app-campaign',
   'app-academy',          // Pixel Academy (Story-Kampagne im iframe, public/academy/)
   'app-skilltest',        // Modus „Skill Test" (Lobby, Vorbereitung, Kampfanzeige)

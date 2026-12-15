@@ -24001,7 +24001,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "Sacrifice a Creature you control and discard a Potion in your hand to play this card. Choose a Creature up to 1 level higher, but with a different name from your deck and place it into the same Support Zone the sacrificed Creature occupied. That Creature may use its active effect this turn. This counts as an additional Action.",
+    "effect": "Sacrifice a Creature you control and discard a Potion in your hand to play this card. Choose a Creature up to 2 levels higher, but with a different name from your deck and place it into the same Support Zone the sacrificed Creature occupied. That Creature may use its active effect this turn. This counts as an additional Action.",
     "archetype": "",
     "setID": "PP MSJP",
     "banned": "",

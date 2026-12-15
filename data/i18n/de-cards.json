@@ -5641,7 +5641,7 @@
 },
 "Unholy Combination": {
 "name": "Unheilige Kombination",
-"effect": "Opfere eine Kreatur, die du kontrollierst, und wirf einen Trank aus deiner Hand ab, um diese Karte zu spielen. Wähle aus deinem Deck eine Kreatur mit einem um bis zu 1 höheren Level, aber einem anderen Namen, und platziere sie in dieselbe Unterstützungszone, welche die geopferte Kreatur belegt hat. Diese Kreatur darf in diesem Zug ihren aktiven Effekt verwenden. Dies zählt als zusätzliche Aktion."
+"effect": "Opfere eine Kreatur, die du kontrollierst, und wirf einen Trank aus deiner Hand ab, um diese Karte zu spielen. Wähle aus deinem Deck eine Kreatur mit einem um bis zu 2 höheren Level, aber einem anderen Namen, und platziere sie in dieselbe Unterstützungszone, welche die geopferte Kreatur belegt hat. Diese Kreatur darf in diesem Zug ihren aktiven Effekt verwenden. Dies zählt als zusätzliche Aktion."
 },
 "Unlikely Encounter": {
 "name": "Unwahrscheinliche Begegnung",

@@ -53531,6 +53531,17 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     socket.on('play_cattle_ram', onCattleRam);
 
+    // ── Unholy Combination: dunkle Magie hüllt das Opfer ein, sein Idle-Sprite verwandelt sich in die neue Creature (app-fx-111) ──
+    const onUnholyCombination = (d) => {
+      try {
+        if (!d || !window.ppFx111Ereignis || d.zoneSlot == null || d.zoneSlot < 0) return;
+        const sel = `[data-support-zone][data-support-owner="${ownerLbl(d.owner, myIdx)}"][data-support-hero="${d.heroIdx}"][data-support-slot="${d.zoneSlot}"]`;
+        const el = document.querySelector(sel);
+        if (el) window.ppFx111Ereignis({ kind: d.kind, el, sel, von: d.from, nach: d.to });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_unholy_combination', onUnholyCombination);
+
     // ── Salt Grappler: Knochenhand greift von oben nach dem Ziel (app-fx-97) ──
     const onSaltGrapplerGrab = (d) => {
       try {
@@ -55497,6 +55508,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_reverse_prism', onReversePrism);
       socket.off('play_firework_cannon', onFireworkCannon);
       socket.off('play_cattle_ram', onCattleRam);
+      socket.off('play_unholy_combination', onUnholyCombination);
       socket.off('play_salt_grappler_grab', onSaltGrapplerGrab);
       socket.off('play_salt_shark_bite', onSaltSharkBite);
       socket.off('play_salt_worm_heal', onSaltWormHeal);
