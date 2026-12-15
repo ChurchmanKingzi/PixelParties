@@ -60739,7 +60739,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ Ruling 1.12.2026: an einen übernommenen Helden, den die Kontrolle gegen die Karten von `playerIdx` schützt (Golden Apple, Sixth Circle, Charme Lv3, Tree),
     // legt `playerIdx` keine Ability an — weder von der Hand noch per Effekt (Training, Pressed Skill, Alex …).
     if (hero.statuses?.charmed && (this.heroImmunGegenEigene(hs, heroIdx, playerIdx) || this.kontrollSchutzGegenAlle(hero))) return false;
-    if (hs !== playerIdx) {
+    // `opts.beliebigerHeld` (Search for the Leader: „to a Hero that is not the user“): ein Effekt, der an JEDEN Helden anlegt, auch an einen gegnerischen — keine Kontrollprüfung.
+    if (hs !== playerIdx && !opts.beliebigerHeld) {
       const _kr = this.kontrollRechte(hs, heroIdx);
       const _darf = _kr.abilities || (opts.byEffect && (_kr.beschwoeren || _kr.ausruesten));
       if (this.heroSideOf(hs, hero) !== playerIdx || !_darf) return false;

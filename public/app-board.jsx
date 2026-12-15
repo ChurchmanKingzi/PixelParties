@@ -53550,6 +53550,16 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       } catch (e) { /* nur Optik */ }
     };
     socket.on('play_elixir_rage', onElixirRage);
+    // Search for the Leader: Clausss und Vullary suchen kreuz und quer über das Feld und landen beim Ziel-Helden (app-fx-113)
+    const onSearchLeader = (d) => {
+      try {
+        if (!d || !d.target || !window.ppFx113Start) return;
+        const sel = (o, hi) => `[data-hero-zone][data-hero-owner="${ownerLbl(o, myIdx)}"][data-hero-idx="${hi}"]`;
+        const casterEl = document.querySelector(sel(d.owner, d.heroIdx)), targetEl = document.querySelector(sel(d.target.owner, d.target.heroIdx));
+        if (casterEl && targetEl) window.ppFx113Start({ casterEl, targetEl });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_search_leader', onSearchLeader);
 
     // ── Salt Grappler: Knochenhand greift von oben nach dem Ziel (app-fx-97) ──
     const onSaltGrapplerGrab = (d) => {
@@ -55519,6 +55529,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_cattle_ram', onCattleRam);
       socket.off('play_unholy_combination', onUnholyCombination);
       socket.off('play_elixir_rage', onElixirRage);
+      socket.off('play_search_leader', onSearchLeader);
       socket.off('play_salt_grappler_grab', onSaltGrapplerGrab);
       socket.off('play_salt_shark_bite', onSaltSharkBite);
       socket.off('play_salt_worm_heal', onSaltWormHeal);

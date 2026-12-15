@@ -181,6 +181,7 @@ const ENTRIES = [
   'app-fx-110',         // Reunion: warmes, fröhliches Wiedersehen der Creature-Familie (Ankunft je Creature + gemeinsame Schlussszene)
   'app-fx-111',         // Unholy Combination: dunkle Magie hüllt das Opfer ein, Idle→Idle-Verwandlung in die neue Creature
   'app-fx-112',         // Elixir of Rage: Idle-Sprite blinkt dunkelrot, Wut-Zeichen (#) auf dem Sprite, Dampfwolken darüber
+  'app-fx-113',         // Search for the Leader: Clausss und Vullary fliegen kreuz und quer über das Feld und landen beim Ziel-Helden
   'app-campaign',
   'app-academy',          // Pixel Academy (Story-Kampagne im iframe, public/academy/)
   'app-skilltest',        // Modus „Skill Test" (Lobby, Vorbereitung, Kampfanzeige)

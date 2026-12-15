@@ -18527,7 +18527,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "Attach up to 3 copies of Leadership from your hand to a Hero that is not the user as additional attachments. This counts as an additional Action. If the target is Frozen, you may attach Leadership from your deck instead.",
+    "effect": "Attach up to 3 copies of Leadership from your hand to a Hero that is not the user as additional attachments. This counts as an additional Action. If the target is Frozen, you may attach copies of Leadership from your deck as well.",
     "archetype": "",
     "setID": "PP MSRU",
     "banned": "",
