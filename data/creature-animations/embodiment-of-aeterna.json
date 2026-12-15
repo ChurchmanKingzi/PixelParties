@@ -1,0 +1,21 @@
+{
+  "creature": "Embodiment of Aeterna",
+  "sheet": "embodiment-of-aeterna.png",
+  "frameWidth": 160,
+  "frameHeight": 100,
+  "frames": 96,
+  "frameMs": 70,
+  "loop": true,
+  "layout": "horizontal",
+  "padTop": 2,
+  "padLeft": 6,
+  "padRight": 1,
+  "padBottom": 7,
+  "faceX": 80.0,
+  "kern": {
+    "x": 26,
+    "y": 22,
+    "w": 108,
+    "h": 54
+  }
+}
