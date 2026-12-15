@@ -153,6 +153,25 @@ test('spellPlayCondition: ohne passendes Paar ausgegraut', () => {
   assert.equal(script.spellPlayCondition(t.gs, 0, t.e), true);
 });
 
+test('Nutzer-Tor: nur Helden, die ein Equip eines ANDEREN eigenen Helden übernehmen können (nicht der einzige Held mit Equips)', () => {
+  const t = neu({ equips: [[1, 0, 'Anti-Magnetic Armor']] });   // nur Held 1 trägt Ausrüstung
+  const ok = (h) => script.canPlayWithHero(t.gs, 0, h, {}, t.e);
+  assert.equal(ok(0), true, 'Held 0 (ohne Equip) darf Held 1s Equip nehmen');
+  assert.equal(ok(2), true);
+  assert.equal(ok(1), false, 'Held 1 ist der einzige eigene Held mit Equips: kein Nutzer');
+  const z = neu({ equips: [[1, 0, 'Anti-Magnetic Armor'], [2, 0, 'Anti-Magnetic Armor']] });
+  assert.equal(script.canPlayWithHero(z.gs, 0, 1, {}, z.e), true, 'mit einem zweiten Equip-Träger ist Held 1 als Nutzer erlaubt');
+  const leer = neu({ equips: [] });
+  assert.equal(script.canPlayWithHero(leer.gs, 0, 0, {}, leer.e), false);
+});
+
+test('Animation: große „$", Druckwelle, Gold-Klänge', () => {
+  const fx = lies('public/app-fx-115.jsx');
+  assert.match(fx, /K = 2/);
+  assert.match(fx, /ring\(s, cx, mid/);
+  assert.match(fx, /'gold_gain'/);
+});
+
 test('Zusatzaktion nur mit Support Magic ≥ 2 des Anwenders', () => {
   const ohne = neu({ supportMagic: 1 });
   assert.equal(script.inherentAction(ohne.gs, 0, 0, ohne.e), false);
@@ -175,5 +194,5 @@ test('Client: Handler, Build und Animation (app-fx-115) sind verdrahtet; Brett-L
   assert.match(lies('public/index.html'), /app-fx-115\.js/);
   const fx = lies('public/app-fx-115.jsx');
   assert.match(fx, /ppFx115Start/);
-  assert.match(fx, /TOTAL_MS = 1400/);
+  assert.match(fx, /TOTAL_MS = 1900/);
 });

@@ -2,17 +2,17 @@
 //  app-fx-115 — Arms Trade   (Pixelart, eine fensterfüllende Leinwand, 30 Hz)
 //
 //  Ereignis (Server → Client, Handler in app-board.jsx): `play_arms_trade` `{ owner, heroIdx, toHeroIdx, amount, duration }` (cards/effects/arms-trade.js, `ANIM_MS` = `PP_FX115.TOTAL_MS`).
-//  Über dem ALTEN Träger (`owner`/`heroIdx`) der Ausrüstung steigen drei grüne Pixel-„$" auf (7×10 Zellen, dunkler Rand, helle Kante oben links), versetzt, mit leichtem Wiegen von
+//  Über dem ALTEN Träger (`owner`/`heroIdx`) der Ausrüstung platzt erst eine grün-goldene Druckwelle mit Münzfunken auf, dann steigen fünf (ab 8 Gold sieben) große grüne Pixel-„$" auf (7×10 Musterzellen, je K=2 Rasterzellen, dunkler Rand, helle Kante oben links), versetzt, mit leichtem Wiegen von
 //  Zelle zu Zelle, blenden per Bayer-Dither ein und aus; Funkelsterne (Gelb/Weiß) umkreisen sie. Je höher die Summe, desto mehr Glanz (ab 5 Gold zusätzliche Sterne, ab 8 ein viertes „$").
 //  Der Flug der Ausrüstung selbst kommt vom gemeinsamen Umhänge-Baustein (`play_card_transfer`, `fuehreUmhaengenAus`) und läuft gleichzeitig.
-//  Zeiten (ms ab Start): „$" erscheinen bei 0 / 140 / 280 (ggf. 420), steigen je 900 ms, Ausklang bis 1400 (`TOTAL_MS`).
+//  Zeiten (ms ab Start): Druckwelle 0–700, „$" erscheinen im Abstand von 120 ms, steigen je 1250 ms, Ausklang bis 1900 (`TOTAL_MS`).
 //  PIXELGRÖSSE: Rasterzelle S = max(2, round(Hero-Pixel)) (`ppFxHeldPixel` am Träger); Positionen rasten auf S. Kein Drehen, kein Alpha (Ein-/Ausblenden per Bayer-Dither), harte Kanten,
 //  Palettenfarben. Rückfall (Animationen aus, Retro, `__ppFx115Aus`): `ppFx115Start` gibt false zurück — der Server wartet gleich lang, die Karte wirkt trotzdem.
 //  Klänge: je „$" `pull_sparkle` (steigend); Beginn `buff` (leise, hoch). Das Gold-Geräusch spielt die Gold-Anzeige selbst, wenn das Gold ankommt.
 // ═════════════════════════════════════════════════════════════════
 (function (root) {
   const TAKT = 1000 / 30;
-  const STEIG_MS = 900, TOTAL_MS = 1400, MAX_MS = 4000;
+  const STEIG_MS = 1250, TOTAL_MS = 1900, MAX_MS = 4500, K = 2;   // K: jede „$"-Musterzelle = K×K Rasterzellen (großes, gut sichtbares Zeichen)
   root.PP_FX115 = { TOTAL_MS };
   const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
   const bay = (x, y) => (BAYER[(y + 64) & 3][(x + 64) & 3] + 0.5) / 16;
@@ -40,15 +40,24 @@
     try { s.cvs && s.cvs.remove(); } catch (e) { /* weg */ }
   }
   function zelle(s, x, y, farbe, w, h) { s.g.fillStyle = farbe; s.g.fillRect(x * s.S, y * s.S, (w || 1) * s.S, (h || 1) * s.S); }
-  /** „$" malen: dunkler Schatten eine Zelle unten rechts, Füllung grün, Kante oben/links hell; `dichte` 0..1 als Bayer-Dither. */
+  /** „$" malen (K-fach vergrößert): dunkler Schatten K Zellen unten rechts, Füllung grün, Kante oben/links hell; `dichte` 0..1 als Bayer-Dither. */
   function dollar(s, zx, zy, dichte) {
-    const d = DOLLAR, ok = (i, j) => dichte >= 0.99 || bay(zx + i, zy + j) <= dichte;
-    for (let j = 0; j < d.length; j++) for (let i = 0; i < d[j].length; i++) if (d[j][i] === '#' && ok(i, j)) zelle(s, zx + i + 1, zy + j + 1, F.rand);
+    const d = DOLLAR, ok = (i, j) => dichte >= 0.99 || bay(zx + i * K, zy + j * K) <= dichte;
+    for (let j = 0; j < d.length; j++) for (let i = 0; i < d[j].length; i++) if (d[j][i] === '#' && ok(i, j)) zelle(s, zx + (i + 1) * K, zy + (j + 1) * K, F.rand, K, K);
     for (let j = 0; j < d.length; j++) for (let i = 0; i < d[j].length; i++) {
       if (d[j][i] !== '#' || !ok(i, j)) continue;
       const hell = (i === 0 || d[j][i - 1] !== '#' || j === 0 || (j > 0 && d[j - 1][i] !== '#'));
       const dunkel = (i === d[j].length - 1 || d[j][i + 1] !== '#') && (j === d.length - 1 || d[j + 1][i] !== '#');
-      zelle(s, zx + i, zy + j, hell ? F.gruenHell : dunkel ? F.gruenDunkel : F.gruen);
+      zelle(s, zx + i * K, zy + j * K, hell ? F.gruenHell : dunkel ? F.gruenDunkel : F.gruen, K, K);
+    }
+  }
+  /** Ring aus harten Zellen (Bayer-Dither statt Alpha) um (cx, cy) mit Radius r (in Zellen), Dicke dick. */
+  function ring(s, cx, cy, r, dick, farbe, dichte) {
+    const n = Math.max(12, Math.round(r * 5));
+    for (let a = 0; a < n; a++) {
+      const w = (a / n) * Math.PI * 2, x = rd(cx + Math.cos(w) * r), y = rd(cy + Math.sin(w) * r * 0.62);
+      if (dichte < 0.99 && bay(x, y) > dichte) continue;
+      zelle(s, x, y, farbe, dick, dick);
     }
   }
   function stern(s, zx, zy, gross, farbe) {
@@ -60,23 +69,36 @@
   function zeichne(s, t) {
     const { S, g } = s;
     g.clearRect(0, 0, s.W, s.Hh);
-    const cx = rd(s.ziel.x / S), kopf = rd((s.ziel.y - s.ziel.h * 0.42) / S);
+    const cx = rd(s.ziel.x / S), mid = rd(s.ziel.y / S), kopf = rd((s.ziel.y - s.ziel.h * 0.42) / S);
+    // Auftakt: grün-goldene Druckwelle um den Träger + Münzfunken, die nach oben spritzen und fallen
+    if (t < 700) {
+      const u = t / 700, r = 4 + u * 26, dichte = 1 - u * 0.9;
+      ring(s, cx, mid, r, 2, F.gruen, dichte);
+      if (t > 60) ring(s, cx, mid, r * 0.62, 2, F.gelb, dichte);
+      if (t > 140) ring(s, cx, mid, r * 0.34, 1, F.weiss, dichte);
+      for (let k = 0; k < 14; k++) {
+        const ang = (k / 14) * Math.PI * 2 + hash(k, 3), v = 14 + hash(k, 7) * 18, a = t / 1000;
+        const x = rd(cx + Math.cos(ang) * v * a * 2.2), y = rd(mid - 6 + Math.sin(ang) * v * a * 1.2 - 22 * a + 46 * a * a);
+        if (u > 0.7 && bay(x, y) > (1 - u) / 0.3) continue;
+        zelle(s, x, y, (k & 1) ? F.gelb : F.gruenHell, 2, 2);
+      }
+    }
     s.dollars.forEach((d, n) => {
       const a = t - d.t0;
-      if (a < 0 || a > STEIG_MS + 300) return;
+      if (a < 0 || a > STEIG_MS + 400) return;
       const u = k01(a / STEIG_MS), lauf = 1 - (1 - u) * (1 - u);
-      const sicht = a < 160 ? a / 160 : a > STEIG_MS - 150 ? k01(1 - (a - (STEIG_MS - 150)) / 450) : 1;
+      const sicht = a < 140 ? a / 140 : a > STEIG_MS - 200 ? k01(1 - (a - (STEIG_MS - 200)) / 500) : 1;
       if (sicht <= 0.03) return;
-      const wiegen = rd(Math.sin(a / 170 + n * 1.7) * 1.4);
-      const zx = cx + d.dx + wiegen - 3, zy = kopf - 4 - 10 - rd(lauf * d.hoch) + (n & 1 ? 0 : 0);
+      const wiegen = rd(Math.sin(a / 190 + n * 1.7) * 2.2);
+      const zx = cx + d.dx + wiegen - 3 * K, zy = kopf - 6 - 10 * K - rd(lauf * d.hoch);
       dollar(s, zx, zy, sicht);
-      // Funkelsterne um das „$": wandern auf kleiner Bahn, blinken in Zweitakt
+      // Funkelsterne um das „$": wandern auf Bahnen, blinken im Zweitakt
       if (sicht > 0.5) {
-        for (let k = 0; k < (s.glanz ? 3 : 2); k++) {
-          const ph = (a / 260 + k * 0.33 + hash(n, k)) % 1;
-          if (ph > 0.6) continue;
-          const ang = (k * 2.1 + n) , rad = 6 + k * 2;
-          stern(s, zx + 3 + rd(Math.cos(ang + a / 400) * rad), zy + 5 + rd(Math.sin(ang + a / 400) * rad * 0.8), ph < 0.25 && k === 0, (Math.floor(a / TAKT) + k) % 2 ? F.gelb : F.weiss);
+        for (let k = 0; k < (s.glanz ? 4 : 3); k++) {
+          const ph = (a / 240 + k * 0.27 + hash(n, k)) % 1;
+          if (ph > 0.65) continue;
+          const ang = k * 1.7 + n, rad = 9 + k * 3;
+          stern(s, zx + 3 * K + rd(Math.cos(ang + a / 350) * rad), zy + 5 * K + rd(Math.sin(ang + a / 350) * rad * 0.8), ph < 0.3 && k < 2, (Math.floor(a / TAKT) + k) % 2 ? F.gelb : F.weiss);
         }
       }
     });
@@ -98,14 +120,16 @@
       document.body.appendChild(cvs);
       const g = cvs.getContext('2d'); g.imageSmoothingEnabled = false;
       const amount = Number(o.amount) || 0;
-      const dollars = [{ t0: 0, dx: -9, hoch: 14 }, { t0: 140, dx: 0, hoch: 20 }, { t0: 280, dx: 9, hoch: 12 }];
-      if (amount >= 8) dollars.push({ t0: 420, dx: -4, hoch: 26 });
+      const dollars = [{ t0: 0, dx: -26, hoch: 26 }, { t0: 120, dx: 0, hoch: 38 }, { t0: 240, dx: 26, hoch: 22 }, { t0: 360, dx: -13, hoch: 48 }, { t0: 480, dx: 14, hoch: 42 }];
+      if (amount >= 8) dollars.push({ t0: 600, dx: -36, hoch: 40 }, { t0: 720, dx: 36, hoch: 36 });
       const s = { tot: false, S, W, Hh, cvs, g, zeitgeber: [], ziel: { x: tm.x, y: tm.y, w: tm.w, h: tm.h }, dollars, glanz: amount >= 5, t0: null };
       SZENEN.push(s);
       s.sicher = setTimeout(() => aufraeumen(s), MAX_MS);
       const T = (ms, name, opts) => { const h = klang(name, opts, ms); if (h) s.zeitgeber.push(h); };
-      T(0, 'buff', { rate: 1.5, volume: 0.2 });
-      dollars.forEach((d, n) => T(d.t0, 'pull_sparkle', { rate: 1.0 + n * 0.16, volume: 0.3 }));
+      T(0, 'buff', { rate: 1.3, volume: 0.45 });
+      T(0, 'gold_gain', { rate: 1.1, volume: 0.5 });
+      T(180, 'gold_gain', { rate: 1.35, volume: 0.4 });
+      dollars.forEach((d, n) => T(d.t0, 'pull_sparkle', { rate: 1.0 + n * 0.12, volume: 0.5 }));
       s.t0 = performance.now();
       const raf = root.ppTaktRaf || root.requestAnimationFrame;
       let nr = -1;

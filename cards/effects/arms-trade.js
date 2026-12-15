@@ -30,7 +30,7 @@ const { istUmhaengbaresEquip, darfAn, umhaengFreieZonen, fuehreUmhaengenAus } = 
 const CARD_NAME = 'Arms Trade';
 const HOPT_KEY = 'arms-trade';
 const EVENT = 'play_arms_trade';
-const ANIM_MS = 1400;         // spiegelt PP_FX115.TOTAL_MS (app-fx-115.jsx)
+const ANIM_MS = 1900;         // spiegelt PP_FX115.TOTAL_MS (app-fx-115.jsx)
 
 /** Voller Base-Cost aus der Kartendatenbank; ohne festen Zahlenwert 0. Verringerungen (Future Tech Laser Cannon …) bleiben außen vor. */
 function baseCost(engine, cardName) {
@@ -90,6 +90,15 @@ module.exports = {
     if (!engine) return true;
     return engine.heroesControlledBy(pi).some(({ physOwner, heroIdx, hero }) =>
       hero?.name && hero.hp > 0 && kandidaten(engine, pi, { seite: physOwner, heroIdx, hero }).length > 0);
+  },
+
+  // Nutzer-Tor pro Held: nur ein Held, der ein Equip eines ANDEREN eigenen Helden übernehmen kann, darf die Karte spielen — ist er der einzige eigene Held mit
+  // Ausrüstung (oder ist keine Zone frei, oder die Ausrüstung ist nicht umhängbar), bleibt die Karte bei ihm ausgegraut.
+  canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
+    if (!engine) return true;
+    const seite = heldSeite(gs, pi, heroIdx);
+    const hero = gs.players[seite]?.heroes?.[heroIdx];
+    return kandidaten(engine, pi, { seite, heroIdx, hero }).length > 0;
   },
 
   // Gespielt = Limit verbraucht, auch wenn die Karte fizzelt oder negiert wird (Engine: `_noteFizzledPlay`).
