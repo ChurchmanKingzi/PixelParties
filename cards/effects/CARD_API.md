@@ -28094,3 +28094,13 @@ Wer eine Ability aus **Deck oder Ablage** an einen Helden legt (Training, Peter 
 **Effekte, die auf die Stufe eines GEWIRKTEN Spells schauen**, lesen die wirksame Stufe über `engine.gewirkteSpellStufe(spellName, spellData, pi, heroIdx)` (Merkzettel `gs._gewirkteStufe` des Servers vor der Entnahme, sonst `effectiveCardLevel`) statt `spellData.level`: **Saya, the Plant Princess** („level lower than its Support Magic level") und **Klaus, the Cult Leader** („Creature whose level is lower than that Spell's"). Bewusst NICHT umgestellt: der Zweitziel-Baustein `_second-target-shared.js` (dort ist ausdrücklich die Originalstufe der Karte gemeint). Neue Karten dieser Art: `gewirkteSpellStufe` benutzen.
 
 **Hintergrund:** `CastleOfTheLightBrigadeOverlay` in `public/app-areas.jsx` (Registry `'Castle of the Light Brigade'`, Tier `opaque`), Bilder in `public/areas/castle-of-the-light-brigade/`: Rasenkachel `wiese.png` + Blumen/Halme im Wind `wehen.png` (2 Bilder), Burggraben `graben.png` (3 Bilder, Wellen wandern, Schaumkante), Versatzstück `schloss.png` (weißes Schloss, lila Schieferdach mit Rampe, Haupttor, Wegplatten, Sträucher, Holzbrücke), flatternde grüne Banner `banner.png` und Dachfähnchen `fahne.png` (je 3 Bilder), Funkeln `twinkle.png`, zwei Tauben im Überflug `taube.png`. Alle Bewegung `steps()` in ganzen Kunstpixeln; unter `:root.no-animations` bleibt das erste Bild.
+
+### Stufe eines Spells in Deck/Ablage/Flug (Castle of the Light Brigade & Co.)
+
+Stufenverringerungen (`reduceCardLevel`) gelten **überall**, nicht nur beim Wirken aus der Hand. Skripte, die die Stufe eines Spells aus Deck, Ablage oder einem laufenden Zauber lesen, nehmen nicht das rohe `cd.level`, sondern:
+
+* `engine.spellStufeUeberall(cd, pi, pileSide = 'deck')` — Karte in Deck/Ablage/Löschstapel (Spell: wirksame Stufe ohne den Handkristall-Aufschlag; sonst gedruckte Stufe).
+* `engine.spellStufeImFlug(srcData, sourceCard, reaktorPi)` — der gerade gewirkte Spell in einem Reaktionsfenster (Wirker aus `sourceCard.owner`).
+* `engine.gewirkteSpellStufe(spellName, spellData, pi, heroIdx)` — in `afterSpellResolved`-Hooks (Saya, Klaus, Tarleinn).
+
+Absichtlich „original level" bleiben Difficulty Lever, Bomb Berserker, Grisgar und `_second-target-shared.js`.

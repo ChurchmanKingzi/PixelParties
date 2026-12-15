@@ -125,7 +125,7 @@ module.exports = {
       const schools = distinctSchoolsOnHero(engine, casterPs, casterHeroIdx);
       if (schools.size < 2) return;
 
-      const lvl = sd.level || 0;
+      const lvl = engine.gewirkteSpellStufe(sd.name, sd, pi, casterHeroIdx);   // 16.12.: wirksame Stufe des gewirkten Spells (Castle of the Light Brigade & Co.)
       const healAmt = HEAL_BY_LEVEL[Math.min(3, Math.max(0, lvl))] || HEAL_BY_LEVEL[1];
 
       // ── Build heal-target list (own heroes + own creatures) ──

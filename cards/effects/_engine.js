@@ -60126,6 +60126,26 @@ this._deathWatch = (this._deathWatchStack || []).length
     return Math.max(0, rawLevel - total);
   }
 
+  /** Stufe der Quelle eines Spells IM FLUG (Reaktionsfenster: Glass Wall, Test Flight, Accidental Dodge, Anti Magic Shield, Future Tech Escape Device): wirksame Stufe des Wirkers (`pileSide: 'flug'`: kein Handzuschlag), für Nicht-Spells die gedruckte. */
+  spellStufeImFlug(srcData, sourceCard, reaktorPi) {
+    if (!srcData) return 0;
+    if (!hasCardType(srcData, 'Spell')) return srcData.level || 0;
+    const o = sourceCard?.owner ?? sourceCard?.cardInstance?.owner;
+    const wirker = Number.isInteger(o) ? o : (Number.isInteger(reaktorPi) ? this.opponentOf(reaktorPi) : 0);
+    return this.effectiveCardLevel(srcData, wirker, { pileSide: 'flug' });
+  }
+
+  /**
+   * ★ Spielgestalter 16.12.2026 (Castle of the Light Brigade: „überall, auch für Spells in Deck und Discard"): Stufe eines SPELLS außerhalb der Hand (Deck, Ablage, Löschstapel,
+   * oben aufgedeckt) oder im Flug — alle laufenden Senkungen/Zuschläge der Seite `pi` (`effectiveCardLevel` mit `pileSide`), für Nicht-Spells die gedruckte Stufe. Skripte, die
+   * `cd.level` eines Spells aus einem Stapel/Flug lesen, rufen dies statt `cd.level`.
+   */
+  spellStufeUeberall(cd, pi, pileSide = 'deck') {
+    if (!cd) return 0;
+    if (!hasCardType(cd, 'Spell')) return cd.level || 0;
+    return this.effectiveCardLevel(cd, pi, { pileSide });
+  }
+
   /**
    * ★ Spielgestalter 16.12.2026 (Castle of the Light Brigade): die WIRKSAME Stufe des Spells, der gerade gewirkt wurde — für Effekte, die „auf das Level eines gewirkten
    * Spells schauen" (Saya, Klaus). Der Server merkt sie vor der Entnahme aus der Hand (`gs._gewirkteStufe`: alle Senkungen, Handrabatte, Heldenpassive; nie unter 0);
@@ -60244,7 +60264,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
 
     // (3) Mana Absorbing Crystal — Spell only, suppressible.
-    if (cardData.cardType === 'Spell' && ps) {
+    // (Der Kristall wirkt nur auf Spells IN DER HAND: Deck-/Ablage-/Löschstapel-Lesungen (`pileSide`) bekommen den Zuschlag nicht.)
+    if (cardData.cardType === 'Spell' && ps && !(pileSide === 'deck' || pileSide === 'discard' || pileSide === 'deleted' || pileSide === 'flug')) {
       raw += require('./_crystals-shared').manaAbsorbingHandSpellLevelOffset(this, playerIdx);
     }
     raw += this._levelZuschlag(playerIdx, heroIdx, cardData);   // v1307

@@ -136,3 +136,39 @@ test('Hintergrund: Registry-Eintrag und alle Bilddateien liegen vor', () => {
     assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'areas', 'castle-of-the-light-brigade', name)), name);
   }
 });
+
+test('„Überall": Spells in Deck, Ablage und im Flug sind ebenfalls um 1 niedriger (spellStufeUeberall / spellStufeImFlug), Nicht-Spells nicht', () => {
+  const t = neu();
+  const hm = karte('Healing Melody');
+  assert.equal(t.e.spellStufeUeberall(hm, 0, 'deck'), 2);
+  assert.equal(t.e.spellStufeUeberall(hm, 0, 'discard'), 2);
+  assert.equal(t.e.spellStufeImFlug(hm, { name: 'Healing Melody', owner: 1 }, 0), 2);
+  t.castle(1);
+  assert.equal(t.e.spellStufeUeberall(hm, 0, 'deck'), 1, 'Deck');
+  assert.equal(t.e.spellStufeUeberall(hm, 0, 'discard'), 1, 'Ablage');
+  assert.equal(t.e.spellStufeUeberall(hm, 1, 'deleted'), 1, 'Löschstapel');
+  assert.equal(t.e.spellStufeImFlug(hm, { name: 'Healing Melody', owner: 0 }, 1), 1, 'Spell im Flug (Reaktionsfenster)');
+  const kreatur = (raw.cards || raw).find(c => c.cardType === 'Creature' && c.level >= 1);
+  assert.equal(t.e.spellStufeUeberall(kreatur, 0, 'deck'), kreatur.level, 'Kreaturen: gedruckte Stufe');
+  const ohneSupport = (raw.cards || raw).find(c => c.cardType === 'Spell' && c.level >= 1 && c.spellSchool1 !== 'Support Magic' && c.spellSchool2 !== 'Support Magic');
+  assert.equal(t.e.spellStufeUeberall(ohneSupport, 0, 'deck'), ohneSupport.level, 'andere Schulen: unverändert');
+});
+
+test('Mana Absorbing Crystal (+1 nur in der Hand) zählt nicht auf Deck-/Ablage-/Flug-Lesungen', () => {
+  const t = neu();
+  t.gs.players[0].hand = ['Mana Absorbing Crystal'];
+  t.e._trackCard('Mana Absorbing Crystal', 0, 'hand', -1, -1);
+  const hm = karte('Healing Melody');
+  assert.equal(t.e.effectiveCardLevel(hm, 0, {}), 3, 'ohne pileSide: Kristall zählt (Handlesung)');
+  assert.equal(t.e.spellStufeUeberall(hm, 0, 'deck'), 2, 'Deck: kein Kristall');
+  assert.equal(t.e.spellStufeImFlug(hm, { owner: 0 }, 1), 2, 'Flug: kein Kristall');
+});
+
+test('Kartenskripte lesen die Stufe eines Spells aus Deck/Flug über die wirksame Stufe (kein rohes cd.level)', () => {
+  for (const [f, muster] of [
+    ['ancient-guardian-statue', /spellStufeUeberall/], ['call-for-help', /spellStufeUeberall/], ['chaos-magic', /spellStufeUeberall/], ['time-distortion', /spellStufeUeberall/],
+    ['time-tyrant', /spellStufeUeberall/], ['buttap', /spellStufeUeberall/], ['timeless-king-zi', /spellStufeUeberall/], ['cute-dog', /spellStufeUeberall/],
+    ['glass-wall', /spellStufeImFlug/], ['test-flight', /spellStufeImFlug/], ['accidental-dodge', /spellStufeImFlug/], ['future-tech-escape-device', /spellStufeImFlug/],
+    ['anti-magic-shield', /spellStufeImFlug/], ['tarleinn-the-traveler', /gewirkteSpellStufe/],
+  ]) assert.match(lies(`cards/effects/${f}.js`), muster, f);
+});
