@@ -27971,3 +27971,11 @@ Der Text trägt jetzt den Zusatz „If you do, you cannot perform other Destruct
   * Die Engine hat zusätzlich ein Sicherheitsnetz (`_fensterTrotzSkip` in `runHooks`): auch bei `_skipReactionCheck: true` öffnet das Fenster für jede Kreatur im Support-Feld. Wirksame Kartendaten (`getEffectiveCardData`) zählen: Biomancy-/Boulder-/Buddy-Tokens sind per `_cardDataOverride` Kreaturen.
   * Ausnahmen, die KEINE Beschwörung sind: Umsetzen (`_isMove: true`), verdeckt Gesetztes (`faceDown`; erst das Aufdecken ist die Beschwörung), `_keinFenster: true` (Puppets via `summonCreatureWithHooks({ skipReactionCheck: true })`) und Tokens, die laut Text keine Kreaturen sind (Scroll Token, Pollution Token).
   * Wer einen NEUEN Platzier-/Beschwör-Pfad baut, übernimmt das; wer etwas umsetzt, setzt `_isMove: true`. Tests: `test/demonic-invasion.test.js` („Beschwörungspfade"), `test/white-dragoneer.test.js`.
+
+## ★ Epic Entrance — Attack-Reaktion auf die Beschwörung eines Gegners, Schaden = 50 × gedrucktes Level (15.12.2026)
+
+„Play this card immediately when your opponent summons a Creature. Deal damage equal to 50 times that Creature's original level to it." (Die frühere Zeile „A Hero can only use 1 … per game" ist gestrichen.)
+
+* **Fenster:** `onCreatureSummoned` (alle Beschwörungswege, siehe „Place ist Beschwörung"). Der Hook-Kontext / `engine._summonWindow` trägt jetzt zusätzlich `creature` (die beschworene Instanz) und `originalLevel` (gedrucktes Level aus der Kartendatenbank; Tokens: wirksames Level). `reactionCondition`: Beschwörer ist Gegner des Reagierenden, `originalLevel >= 1` (sonst 0 Schaden = nicht spielbar), Kreatur steht noch. Kein Ziel zu wählen.
+* **Schaden:** ein Treffer `attack` über `actionDealCreatureDamage` mit dem wirkenden Helden als Quelle (ohne dessen ATK); steht die Kreatur bei der Auflösung nicht mehr, verpufft die Karte.
+* **Bild:** `play_epic_entrance { owner, heroIdx, zone }` → `public/app-fx-105.jsx`: der wirkende Held (sein echter Platz wird verborgen) springt hoch, dreht sich um 180° (Pixelart-Drehung in 22,5°-Schritten auf Sprite-Auflösung, nächster Nachbar — nur vorhandene Farben), kracht kopfüber in die Kreatur (Aufprall-Bild) und springt zurück. Zeiten (`SPRUNG_MS`, `FLUG_MS`) stehen in Skript und Client; Test `test/epic-entrance.test.js`.

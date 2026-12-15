@@ -4340,11 +4340,16 @@ class GameEngine {
           // Old Couple beim Wirken nicht mehr nachsehen, worauf es
           // ueberhaupt reagiert hat.
           const _vorherBeschworen = hookCtx._vorherBeschworen || 0;   // 15.12.2026: s. Zählblock oben (Demonic Invasion)
+          // „original level" (Epic Entrance): das gedruckte Level der Kreatur aus der Kartendatenbank (nicht das von Effekten veränderte); Tokens ohne Datenbank-Kreatur: das wirksame Level.
+          const _dbCd = this._getCardDB()[enteringCard.name];
+          const _origLevel = (_dbCd && hasCardType(_dbCd, 'Creature') && Number.isFinite(_dbCd.level)) ? _dbCd.level : (Number.isFinite(cd.level) ? cd.level : 0);
           const _vorherigesFenster = this._summonWindow;
           this._summonWindow = {
             summonerIdx: _sumOwner, heroIdx: enteringCard.heroIdx,
             zoneSlot: enteringCard.zoneSlot, cardName: enteringCard.name,
             level: cd.level ?? 0, turn: this.gs.turn, vorher: _vorherBeschworen,
+            creature: enteringCard,   // 15.12.2026 (Epic Entrance): die beschworene Instanz — die Auflösung einer Hand-Reaktion bekommt nur die Kette
+            originalLevel: _origLevel,
           };
           try {
           await this.runHooks('onCreatureSummoned', {
@@ -4354,6 +4359,7 @@ class GameEngine {
             heroIdx: enteringCard.heroIdx,
             zoneSlot: enteringCard.zoneSlot,
             level: cd.level ?? 0,
+            originalLevel: _origLevel,   // gedrucktes Level (Epic Entrance)
             vorher: _vorherBeschworen,   // Kreaturen, die in diesem Zug VOR dieser beschworen wurden (beide Spieler)
             _initialCard: {
               cardName: enteringCard.name, owner: _sumOwner,

@@ -53629,6 +53629,19 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       } catch (e) { /* nur Optik */ }
     };
     socket.on('play_demonic_invasion', onDemonicInvasion);
+    // Epic Entrance: der wirkende Held springt hoch, dreht sich um 180° und kracht kopfüber auf die Kreatur (app-fx-105)
+    const onEpicEntrance = (d) => {
+      try {
+        if (!d || !window.ppFx105Start || !d.zone) return;
+        const heroEl = document.querySelector(`[data-hero-zone][data-hero-owner="${ownerLbl(d.owner, myIdx)}"][data-hero-idx="${d.heroIdx}"]`);
+        const tgtSel = d.zone.zoneSlot < 0
+          ? `[data-hero-zone][data-hero-owner="${ownerLbl(d.zone.owner, myIdx)}"][data-hero-idx="${d.zone.heroIdx}"]`
+          : `[data-support-zone][data-support-owner="${ownerLbl(d.zone.owner, myIdx)}"][data-support-hero="${d.zone.heroIdx}"][data-support-slot="${d.zone.zoneSlot}"]`;
+        const tgtEl = document.querySelector(tgtSel);
+        if (heroEl && tgtEl) window.ppFx105Start({ heroEl, tgtEl, tgtSel });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_epic_entrance', onEpicEntrance);
 
     // ── Chaorc Interception: der Wurf (Als Vorgabe 26.9.) ──────────────
     // „Der geopferte Chaorc wird STATT DER GENERISCHEN SACRIFICE-ANIMATION
@@ -55468,6 +55481,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_laser_cannon_shot', onLaserCannonShot);
       socket.off('play_androphobia_dread', onAndrophobiaDread);
       socket.off('play_demonic_invasion', onDemonicInvasion);
+      socket.off('play_epic_entrance', onEpicEntrance);
       socket.off('play_chaorc_wurf', onChaorcWurf);
       socket.off('birthday_present_reveal_start', onBdayPresentStart);
       socket.off('birthday_present_pick_resolved', onBdayPresentResolved);

@@ -7451,7 +7451,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "Play this card immediately when your opponent summons a Creature. Deal damage equal to 50 times that Creature's original level to it. A Hero can only use 1 \"Epic Entrance\" per game.",
+    "effect": "Play this card immediately when your opponent summons a Creature. Deal damage equal to 50 times that Creature's original level to it.",
     "archetype": "",
     "setID": "PP MSHW",
     "banned": "",

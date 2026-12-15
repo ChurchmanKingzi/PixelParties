@@ -173,6 +173,7 @@ const ENTRIES = [
   'app-fx-102',         // Future Tech Laser Cannon: Laserstrahl vom Aufladen bis zum Einschlag
   'app-fx-103',         // Androphobia: Gedankenblasen mit Verbotszeichen über dem getroffenen Helden
   'app-fx-104',         // Demonic Invasion: Höllenriss nahe des Ziels, Horned Demons crashen hinein
+  'app-fx-105',         // Epic Entrance: der Held springt, dreht sich um 180° und kracht kopfüber auf die Kreatur
   'app-campaign',
   'app-academy',          // Pixel Academy (Story-Kampagne im iframe, public/academy/)
   'app-skilltest',        // Modus „Skill Test" (Lobby, Vorbereitung, Kampfanzeige)
