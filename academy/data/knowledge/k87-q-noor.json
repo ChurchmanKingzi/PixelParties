@@ -1,0 +1,106 @@
+{
+ "facts": {
+  "noor_x_q_sundays": {
+   "who": "noor",
+   "cat": "habit",
+   "deep": false,
+   "text": "On Sunday evenings she sits by the window of the Ash and Ante with a pot of tea and judges Swap Night disputes from her seat, one sentence each."
+  },
+  "noor_x_q_review_asked": {
+   "who": "noor",
+   "cat": "opinion",
+   "deep": false,
+   "text": "Seeing the photograph of the island final behind Maeve's bar, she asked whether anyone had ever reviewed the ruling, and said she would not review it unless a party asked."
+  },
+  "maeve_x_q_photo_wall": {
+   "who": "maeve",
+   "cat": "history",
+   "deep": false,
+   "text": "The framed photograph above the till at the Ash and Ante shows the island final twelve years ago: Vigo and Merrick at the corner table, Ansel standing with his eyes shut."
+  },
+  "merrick_x_q_champion": {
+   "who": "merrick",
+   "cat": "history",
+   "deep": false,
+   "text": "He won the island final twelve years ago on Ansel's ruling, and has told it so often he no longer knows which version is true."
+  },
+  "ansel_x_q_reason": {
+   "who": "ansel",
+   "cat": "opinion",
+   "deep": true,
+   "text": "In the island final he ruled Vigo's discard void because he reckoned that Controlled Attack, counting as an additional Action, did not set off Arthor. He was never sure of that reason."
+  },
+  "maeve_x_q_order": {
+   "who": "maeve",
+   "cat": "event",
+   "deep": false,
+   "text": "On the night of the island final she saw who reached first: Toras swung, then Arthor did his trick."
+  },
+  "maeve_x_q_photo": {
+   "who": "maeve",
+   "cat": "event",
+   "deep": false,
+   "text": "She took the photograph of the island final herself. Close up, Vigo holds five cards in gray sleeves and one in red, and Merrick has always played in red."
+  },
+  "vigo_x_q_count": {
+   "who": "vigo",
+   "cat": "history",
+   "deep": true,
+   "text": "He counted two cards in Merrick's hand at the start of his last turn in the island final, and knows Arthor answers every Spell, additional Action or not. He never counted again before the King cast."
+  },
+  "rowan_x_q_courier": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He read the Courier's report of the island final in the bound volumes in the Library. It names the wrong Attack, Heavy Hit, but has Toras swinging before Arthor."
+  },
+  "noor_x_q_ruling": {
+   "who": "noor",
+   "cat": "event",
+   "deep": false,
+   "text": "Her ruling on the island final: Ansel's decision was correct and his reason was not; Vigo was right about Arthor and wrong about the count. One card when the King cast, nothing owed."
+  },
+  "noor_x_q_kind": {
+   "who": "noor",
+   "cat": "fear",
+   "deep": true,
+   "text": "Before reading her ruling to Vigo she said she is good at being correct and does not know whether that is the same as being kind."
+  },
+  "vigo_x_q_known": {
+   "who": "vigo",
+   "cat": "event",
+   "deep": true,
+   "text": "Hearing Noor's ruling at the anvil, he said he had known for twelve years. Page forty of the rulebook: an effect that counts cards counts them when it happens."
+  },
+  "ansel_x_q_letter_open": {
+   "who": "ansel",
+   "cat": "event",
+   "deep": true,
+   "text": "He opened the committee's letter after twelve years, with Noor's ruling in his other hand. It said the same, and he laughed: 'Right and wrong at once. That's judging.'"
+  },
+  "rowan_x_q_came_along": {
+   "who": "rowan",
+   "cat": "about_rowan",
+   "deep": false,
+   "text": "He went with Noor when she read her ruling on the island final to the men it was about."
+  },
+  "rowan_x_q_witness": {
+   "who": "rowan",
+   "cat": "about_rowan",
+   "deep": false,
+   "text": "He is named as witness on Noor's ruling on the island final; she gave him the fair copy."
+  },
+  "noor_x_q_hook": {
+   "who": "noor",
+   "cat": "event",
+   "deep": false,
+   "text": "Maeve hung a hook for Noor's teacup at the Ash and Ante, forged by Vigo: five nights at the table, or one ruling. House rule."
+  },
+  "noor_x_q_alone": {
+   "who": "noor",
+   "cat": "opinion",
+   "deep": true,
+   "text": "After going to Vigo alone with her ruling she told Rowan: 'You let me be correct on my own. I am good at that. I did not want to be.'"
+  }
+ }
+}

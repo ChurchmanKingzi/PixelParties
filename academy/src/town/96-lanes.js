@@ -268,6 +268,7 @@ TALK("maeve", {
     "\"Five nights at the table and you get a hook. Nobody gets a hook for free.\"",
     { t: "\"Somebody brought a wet umbrella in.\" She points the chalk at it like a weapon. \"Out. Umbrellas live outside. Like dogs and rules lawyers.\"", learn: LEARN("maeve_dislike_2") },
     "\"Vigo told me a joke this morning. About a horseshoe. I'm still waiting for it to get funny.\"",
+    "\"That picture behind the bar? Island final, twelve years back. Took it myself. People look at it. Nobody asks.\"",
     "\"Sit. Drink. Lose with dignity.\""],
   bye: "\"Night, Maeve.\""
 });
@@ -478,7 +479,7 @@ TALK("vigo", {
       LEARN("vigo_2", "vigo_dislike_3"), DOWN("vigo", "Mentioned the windmill")], { noEcho: false }),
     TOPIC("vg_final", "\"Did you ever play seriously?\"", [
       Vg("\"Hm. The island final. Twelve years ago. Toras, every weapon I owned. I lost it on a ruling.\""),
-      Vg("\"A ruling about a sword. Whether it could be equipped twice in one turn. The judge said no. I said yes. I went home.\""),
+      Vg("\"A ruling about the King. Whether my Spell made him owe me a card. The judge said no. I said yes. I went home.\""),
       LEARN("vigo_5")]),
     TOPIC("vg_just", "\"Could you just fix a bent hook for me?\"", [
       Vg("\"Just.\" He sets the hammer down. \"There is no 'just' in a forge. There is heat, and time, and getting it right. 'Just' is how things break twice.\""),

@@ -630,7 +630,12 @@ TALK("ansel", {
         O("\"Some things can stay in the drawer.\"", [A("\"Mm.\" He puts it back, very gently. \"Some things.\"")])] },
       LEARN("ansel_secret", "ansel_x_letter", "ansel_want"), AFF("ansel", 3, "Let him show you the letter"),
       NOTE("ansel", "Has kept the rules committee's answer about the island final unopened for twelve years, in the drawer under the kitchen clock.")],
-      { noEcho: false, when: (s) => !!(s.flags || {}).mill_fixed && AFFD(s, "ansel") >= 6 && !!(s.flags || {}).t8_ansel_final }),
+      { noEcho: false, when: (s) => !!(s.flags || {}).mill_fixed && AFFD(s, "ansel") >= 6 && !!(s.flags || {}).t8_ansel_final && !(s.flags || {}).q_noor_letter_open }),
+    // nach Noors Quest „The Ruling“ (71-q-noor.js): der Brief ist offen
+    TOPIC("ansel_letter_open", "\"Is the committee's letter still under the clock?\"", [
+      A("\"Under the clock. Open, now.\" He takes it out and lays it flat on the table, and smooths it once with the side of his hand. \"Right decision, wrong reason. Same as the young judge said. Took them a month.\""),
+      A("\"Stahl comes up Wednesdays. We don't talk about it. We play.\" A long pause. \"He's slower than me. Don't tell him.\""),
+      LEARN("ansel_x_q_letter_open")], { when: (s) => !!(s.flags || {}).q_noor_letter_open && !!STORY.quest.done(s, "noor") }),
     TOPIC("ansel_deck", "\"Do you play, Mr. Pruitt?\"", [
       A("\"Slowly.\" He considers. \"Heavy Heroes. Stone on stone. I don't take risks and I don't hurry, and in the end, everything goes through the mill.\""),
       DECK("ansel"), LEARN("ansel_deck")]),

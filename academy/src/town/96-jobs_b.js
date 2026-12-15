@@ -14,8 +14,9 @@
 //   nets         Netze flicken mit den Kalloway-Schwestern auf dem Net Green (fishers_row 31/33), Di/Do/Sa 07–09 Uhr (vor dem Kai), 15 SC,
 //                wöchentlich; drei Hafengeschichten reihum, Zuneigung +1 für die Schwester, zu der Rowan hält.
 //   mill_part    Mühlenteil holen (einmalig, 25 SC). Ansel Pruitt (Müller) und Vigo Stahl (Schmied) reden seit zwölf Jahren kein Wort:
-//                Finale des Harvest Cup auf dem Market Square, Vigos Magic Hammer gegen Ansels Tengu Windstorm, Streit, wer zuerst
-//                angesagt hat; ein Gastschiedsrichter von der Fähre gab es Ansel. Stufe 0: Schmiede (old_lanes 36/29, Mo–Sa 8–18 Uhr) →
+//                Finale des Harvest Cup in der Ash and Ante, Vigo gegen Merrick Sloane, Ansel als Schiedsrichter gab Merrick die abgeworfene
+//                Karte zurück (Arthor-Abwurf; Kanon der Bibel, Quest „The Ruling“, 71-q-noor.js). Entfällt, wenn Vigo das Lager nach Noors
+//                Quest selbst hinaufträgt (mill_fixed, `up`). Stufe 0: Schmiede (old_lanes 36/29, Mo–Sa 8–18 Uhr) →
 //                Gegenstand „Mill Bearing“; Stufe 1: Windmühle (fields 50/21, 7–19 Uhr) → Flag mill_fixed (Agent „Essen“: Mehl).
 //                Nachhall: mill_heard_vigo (Vigo erzählte seine Seite), mill_feud_word (Rowan richtete Ansel Vigos Satz wörtlich aus).
 //   scarecrows   Vogelscheuchen neu einkleiden für Hattie Tuttle (einmalig, 20 SC). Stufe 0: Hof (fields 22/21); Stufe 1: Stoffreste bei
@@ -168,7 +169,7 @@ scene("job_nets", { steps: [
 ] });
 
 // ═══════════════ Mühlenteil holen (Ansel und Vigo) ═══════════════
-J.add({ id: "mill_part", color: "green", title: "PART TO COLLECT · THE WINDMILL", by: "ansel", pay: 25,
+J.add({ id: "mill_part", color: "green", title: "PART TO COLLECT · THE WINDMILL", by: "ansel", pay: 25, up: (s) => !(s.flags || {}).mill_fixed,
   place: "The smithy in the Old Lanes, then the windmill in Mulligan Fields", hours: "smithy Mon–Sat 8 AM–6 PM, mill 7 AM–7 PM",
   slip: "PART TO COLLECT · ONE BRONZE BEARING, PAID FOR, FROM THE SMITHY IN THE OLD LANES · CARRY IT TO THE WINDMILL, MULLIGAN FIELDS · HEAVY · 25 SC · A. PRUITT. Underlined twice: DO NOT DISCUSS ME WITH THE SMITH.",
   cards: ["Magic Hammer", "Tengu Windstorm", "Wheels", "Future Tech Gear", "Dark Gear", "Whirlwind Strike", "Hammer Throw"],
@@ -186,8 +187,8 @@ scene("job_mill_smithy", { steps: [
   SAY("vigo", "\"Paid for. Best bearing on the island. It'll outlast the mill, and it'll outlast him, and it'll outlast me. That's the only thing in this I'm sorry about.\""),
   { choice: [
     { text: "\"What happened twelve years ago?\"", steps: [ME("\"What happened twelve years ago?\""),
-      SAY("vigo", "\"Harvest Cup. The final, on the Market Square, half the town watching. My Magic Hammer against his Tengu Windstorm.\" The hammer rests on the anvil. \"I declared first. He says he did.\""),
-      SAY("vigo", "\"Visiting judge off the ferry, didn't know either of us from a lamppost. Gave it to him.\" A long breath through the nose. \"I never once said he cheated. I said he talks faster than the truth.\""),
+      SAY("vigo", "\"Harvest Cup. The final, at Maeve's, the corner table, half the town watching. Me and Sloane from the market.\" The hammer rests on the anvil. \"My King made him discard. He called the judge.\""),
+      SAY("vigo", "\"The judge was Pruitt. He gave Sloane the card back, and the cup with it.\" A long breath through the nose. \"I never once said he cheated. I said he rules faster than he reads.\""),
       { flag: "mill_heard_vigo" }] },
     { text: "Just take the bearing.", steps: [SAY("vigo", "\"Good. Mind the doorframe. The doorframe's older than both of us and twice as stubborn.\"")] }
   ] },
@@ -210,7 +211,7 @@ scene("job_mill_deliver", { steps: [
     { text: "Tell him exactly what Vigo said.", when: F("mill_heard_vigo"), steps: [
       ME("\"He said it'll outlast the mill, and you, and him. And that that's the only thing in it he's sorry about.\""),
       N("Ansel is quiet for a long time. Flour drifts down through the sunlight between you."),
-      SAY("ansel", "\"The Harvest Cup. You'll have heard it was a ruling. It was a ruling. I said 'Windstorm' while his hand was still in the air.\" He turns the old bearing over in his hands. \"Or it was the other way round. You'd think, after twelve years, a man would know.\""),
+      SAY("ansel", "\"The Harvest Cup. You'll have heard it was a ruling. It was my ruling. I gave Sloane his card back, and Stahl went home.\" He turns the old bearing over in his hands. \"Whether I was right. You'd think, after twelve years, a man would know.\""),
       { flag: "mill_feud_word" }, AFF1("ansel", "passed on the smith's words")] },
     { text: "\"He said it's the best bearing on the island.\"", steps: [ME("\"He said it's the best bearing on the island.\""), SAY("ansel", "\"It is.\" Grudgingly. \"Don't you dare tell him I said so.\"")] },
     { text: "\"Not a word.\"", steps: [ME("\"Not a word.\""), SAY("ansel", "\"No. He wouldn't.\" Something that is nearly a smile. \"Neither would I.\"")] }

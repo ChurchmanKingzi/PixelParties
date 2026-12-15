@@ -58,6 +58,14 @@
     gideon_glove: { name: "Gideon's Left Glove", kind: 'curio', use: "A keepsake. Gideon took it off and gave it to you, the week the file went out.",
       text: "A white cotton glove for the left hand, very clean, folded once along the fingers. Inside the cuff, in small upright ink: G. P. It still keeps the shape of a hand that holds cards very carefully.",
       px: ["................", ".....K.K.K......", "....KWKHKWK.....", "....KWKWKWKK....", "....KHKWKWKWK...", ".K..KWKWKWKWK...", "KWK.KWKW9W9WK...", "KHWKKWWWWWW9K...", ".KWHKWWWWWW9K...", "..KWWW9WWW91K...", "...KWWWWW9W1K...", "...K1WWWW9Y1K...", "....K11WW1YK....", "....KYYYY22K....", "....KY2Y2Y2K....", "....KKKKKKKK...."] },
+    // Quest „The Ruling“ (71-q-noor.js): Noors Akte zum Inselfinale (Pockets › Case Notes, 71-q-noor-ruling.js; am Ende zurück an Noor)
+    // und das Andenken, die Abschrift des Urteils mit Rowan als Zeuge (Text mit Spielernamen: Getter unten)
+    noor_case_notes: { name: "Noor's Case Notes", kind: 'paper', use: "Lent to you by Noor. In your Pockets, under Case Notes: who said what about the island final, in their own words.",
+      text: "A sheet folded out of the back of a fresh notebook. Across the top, in the neatest hand on the island: THE ISLAND FINAL. Four card texts underneath, and a great deal of room.",
+      px: ['................', '.KKKKKKKKKKKKKK.', '.KffffffffffKppK', '.KfddddddddfKgEK', '.KffffffffffKgEK', '.KfEfXfYfYffKgEK', '.Kfgfxf2f2ffKgEK', '.KffffffffffKgEK', '.Kf33f333fffKgEK', '.KffffffffffKgEK', '.Kf333f33fffKgEK', '.KffffffffffKgEK', '.Kf3333ffffAKAAK', '.KffffffffAAK34K', '.KKKKKKKKKKKKKK.', '................'] },
+    noor_ruling: { name: "Noor's Ruling", kind: 'paper', use: "A keepsake. Noor's ruling on the island final, in fair copy, with your name on it as witness.",
+      text: "Two sheets, folded once, the fold pressed with a thumbnail. IN THE MATTER OF THE ISLAND FINAL. At the bottom: N. Al-Sayed, Judge.",
+      px: ['....KKKKKKKKKKK.', '....K111111111K.', '.KKKKKKKKKKK11K.', '.KHHHHHHHHHK11K.', '.KH3333333HK11K.', '.KHHHHHHHHHK11K.', '.KH2222H22HK11K.', '.KH22H2222HK11K.', '.KH222H222HK11K.', '.KHHHHHHHHHK11K.', '.KH22222HHHK11K.', '.KHHHHHHHHHK11K.', '.KHdHdHHgEHK11K.', '.KHHdHdgEJHKKKK.', '.KHHHHHHgHHK....', '.KKKKKKKKKKK....'] },
     birdseed: { name: "Birdseed", kind: 'tool', shop: "Hob Penhallow's tackle shop", use: "Scatter it at a feeder to bring seed-eating birds in.",
       text: "A paper sack of millet and sunflower seeds. Every sparrow on the island can hear it rustle.",
       px: ["................", "....z.zz.zz.z...", "...zAFSFBAFABKK.", "...zBFzFBzFBzKK.", "...zBBzBBBzBBK..", "..zAFAFBFFFBBBK.", "..zA1SSSSyy2SFK.", "..zASfjJSSESSAK.", "..zASjEbESJjSFK.", "..zFSJbZbJSSSAK.", "..zASgEbEgSyyFK.", "..zASSgESS2S2FK.", "..zAAFTFAFFFFBK.", "..zAFATAFFFBFBK.", "..zAAFTFFFBBBBK.", ".SbAKKKKKKKKKKF."] },
@@ -440,6 +448,15 @@
       let k = null; try { k = typeof S !== 'undefined' && S && S.vars ? S.vars.maisie_fuse : null; } catch (e) {}
       const t = TAG[k]; if (!t) return base;
       return "A cartridge fuse, " + t[0] + ", soldered into a ring of wire and hung on a cord. The tag on it, punched out of red label tape, says: " + t[1];
+    } });
+  })();
+  // „Noor's Ruling“: unter Noors Unterschrift steht Rowan als Zeuge (Initiale und Nachname nach Wahl des Spielers, INIT/LNAME aus 05-helpers.js)
+  (function () {
+    const it = P.items.noor_ruling, base = it.text;
+    Object.defineProperty(it, 'text', { enumerable: true, configurable: true, get: () => {
+      let w = null; try { if (typeof S !== 'undefined' && S && typeof INIT === 'function' && typeof LNAME === 'function') w = INIT(S) + '. ' + LNAME(S); } catch (e) {}
+      const t = w ? base + ' And under it, in the same hand: Witness: ' + w + '.' : base;
+      try { return typeof sub === 'function' ? sub(t) : t; } catch (e) { return t; }   // Anzeige des gewählten Namens (sub in _tail.html)
     } });
   })();
 })();
