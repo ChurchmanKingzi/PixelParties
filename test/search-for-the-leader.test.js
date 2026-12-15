@@ -32,7 +32,7 @@ function neu({ hand = 3, deck = 0, frozen = false, stapel = 0 } = {}) {
   for (let i = 0; i < hand; i++) e._trackCard('Leadership', 0, 'hand', -1, -1);
   if (frozen) gs.players[1].heroes[0].statuses.frozen = { duration: 2 };
   if (stapel > 0) { for (let i = 0; i < stapel; i++) gs.players[0].abilityZones[1][0].push('Leadership'); }
-  const t = { e, gs, ereignisse, ziel: null, kombi: 0, zielFragen: 0, kombiFragen: 0, optionen: null, cancelZiel: false, cancelKombi: false };
+  const t = { e, gs, ereignisse, ziel: null, zielFragen: 0, kombiFragen: 0, galerie: null, antwort: null, cancelZiel: false, cancelKombi: false };
   e.promptEffectTarget = async (_pi, liste) => {
     t.zielFragen++; t.zielListe = liste;
     if (t.cancelZiel) return [];
@@ -40,10 +40,13 @@ function neu({ hand = 3, deck = 0, frozen = false, stapel = 0 } = {}) {
     return z ? [z.id] : [];
   };
   e.promptGeneric = async (_pi, o) => {
-    if (o.type === 'optionPicker') {
-      t.kombiFragen++; t.optionen = o.options;
+    if (o.type === 'cardGalleryMulti') {
+      // Galerie der einzelnen Kopien: Standard = wie die CPU (so viele wie möglich, Hand zuerst); t.antwort überschreibt (Indizes) oder liefert Rohantwort
+      t.kombiFragen++; t.galerie = o;
       if (t.cancelKombi) return { cancelled: true };
-      return { optionId: o.options[t.kombi].id };
+      if (t.antwort) return typeof t.antwort === 'function' ? t.antwort(o) : t.antwort;
+      const idx = o.cards.map((_, i) => i).slice(0, o.selectCount);
+      return { selectedCards: idx.map(i => o.cards[i].name), selectedIndices: idx };
     }
     return { confirmed: true };
   };
@@ -86,7 +89,7 @@ test('Alle drei Kopien landen am gewählten eigenen Helden (nicht am Anwender), 
   await t.spiele(0);
   assert.equal(stapelVon(t.gs, 0, 1), 3);
   assert.equal(stapelVon(t.gs, 0, 0), 0);
-  assert.equal(t.kombiFragen, 1);   // 1, 2 oder 3 Kopien → Mengenwahl (Standard: die größte)
+  assert.equal(t.kombiFragen, 1);   // 3 Kopien → Galerie der einzelnen Kopien (Standard: alle)
   const ev = t.ereignisse.find(([n]) => n === 'play_search_leader');
   assert.ok(ev);
   assert.deepEqual(ev[1], { owner: 0, heroIdx: 0, target: { owner: 0, heroIdx: 1 } });
@@ -102,15 +105,15 @@ test('Gegnerischer Held als Ziel: Kopien aus MEINER Hand an seine Ability Zone',
   assert.deepEqual(t.ereignisse.find(([n]) => n === 'play_search_leader')[1].target, { owner: 1, heroIdx: 0 });
 });
 
-test('Mengenwahl: weniger als alle Kopien anlegen', async () => {
+test('Galerie: weniger als alle Kopien anklicken', async () => {
   const t = neu({ hand: 3 });
-  t.ziel = 'hero-0-1'; t.kombi = 2;   // Optionen: 3, 2, 1 → Index 2 = 1 Kopie
+  t.ziel = 'hero-0-1'; t.antwort = { selectedCards: ['Leadership'], selectedIndices: [2] };   // nur die dritte Kopie
   await t.spiele(0);
   assert.equal(stapelVon(t.gs, 0, 1), 1);
   assert.equal(t.gs.players[0].hand.filter(n => n === 'Leadership').length, 2);
 });
 
-test('Nur eine Kopie in der Hand: kein Mengen-Dialog', async () => {
+test('Nur eine Kopie in der Hand: keine Galerie', async () => {
   const t = neu({ hand: 1 });
   t.ziel = 'hero-0-1';
   await t.spiele(0);
@@ -130,10 +133,35 @@ test('Frozen-Ziel: Deck-Kopien dürfen zusätzlich angelegt werden (Hand + Deck,
   const t = neu({ hand: 1, deck: 3, frozen: true });
   t.ziel = 'hero-1-0';
   await t.spiele(0);
-  assert.ok(t.optionen.some(o => /deck/.test(o.label)));
-  assert.equal(stapelVon(t.gs, 1, 0), 3);   // größte Kombination: 1 Hand + 2 Deck
+  assert.deepEqual(t.galerie.cards.map(c => c.source), ['hand', 'deck', 'deck', 'deck']);   // je Kopie ein Eintrag, Quelle sichtbar
+  assert.equal(t.galerie.selectCount, 3);
+  assert.deepEqual(t.galerie.sourceMax, { hand: 1, deck: 3 });
+  assert.ok(!t.galerie.exclusiveSources);   // Hand und Deck dürfen gemischt werden
+  assert.equal(stapelVon(t.gs, 1, 0), 3);   // Standard: 1 Hand + 2 Deck
   assert.equal(t.gs.players[0].mainDeck.filter(n => n === 'Leadership').length, 1);
   assert.equal(t.gs.players[0].hand.filter(n => n === 'Leadership').length, 0);
+});
+
+test('Galerie: Auswahl aus Hand UND Deck per Klick zusammenstellen (zwei Deck-Kopien, keine aus der Hand)', async () => {
+  const t = neu({ hand: 2, deck: 3, frozen: true });
+  t.ziel = 'hero-1-0'; t.antwort = { selectedCards: ['Leadership', 'Leadership'], selectedIndices: [4, 2] };   // Einträge: h h d d d → zwei Deck-Kopien
+  await t.spiele(0);
+  assert.equal(stapelVon(t.gs, 1, 0), 2);
+  assert.equal(t.gs.players[0].hand.filter(n => n === 'Leadership').length, 2);
+  assert.equal(t.gs.players[0].mainDeck.filter(n => n === 'Leadership').length, 1);
+});
+
+test('Galerie: ungültige Antwort (zu viele, doppelter oder fremder Index, leer) legt nichts an und bricht den Zauber ab', async () => {
+  for (const antwort of [
+    { selectedIndices: [0, 1, 2, 3] }, { selectedIndices: [0, 0] }, { selectedIndices: [9] }, { selectedCards: [], selectedIndices: [] }, null,
+  ]) {
+    const t = neu({ hand: 3, stapel: 1 });   // Platz für 2
+    t.ziel = 'hero-0-1'; t.antwort = antwort ?? { cancelled: true };
+    const ctx = await t.spiele(0);
+    assert.equal(stapelVon(t.gs, 0, 1), 1, JSON.stringify(antwort));
+    assert.equal(t.gs._spellCancelled, true);
+    assert.equal(t.gs.players[0].hand.filter(n => n === 'Leadership').length, 3);
+  }
 });
 
 test('Frozen-Ziel ohne Handkopien: nur aus dem Deck', async () => {

@@ -8922,6 +8922,20 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
       _logGalleryPick(engine, promptData, cpuIdx, wahl.map(e => e.name));
       return { selectedCards: wahl.map(e => e.name), selectedIndices: wahl.map(e => e.i), selectedSources: wahl.map(e => e.quelle) };
     }
+    // `cpuMaximum`: „bis zu N" heißt für die CPU „so viele wie möglich" (gleichnamige Kopien, Quelle je Eintrag; Search for the Leader) —
+    // Galerie-Reihenfolge (Hand vor Deck), je Quelle höchstens `sourceMax`.
+    if (promptData.cpuMaximum) {
+      const cap = Math.max(1, promptData.selectCount || cards.length);
+      const used = {}, idxs = [];
+      cards.forEach((c, i) => {
+        if (idxs.length >= cap) return;
+        const lim = promptData.sourceMax?.[c.source];
+        if (lim != null && (used[c.source] || 0) >= lim) return;
+        used[c.source] = (used[c.source] || 0) + 1; idxs.push(i);
+      });
+      _logGalleryPick(engine, promptData, cpuIdx, idxs.map(i => cards[i].name));
+      return { selectedCards: idxs.map(i => cards[i].name), selectedIndices: idxs, selectedSources: idxs.map(i => cards[i].source) };
+    }
     const plan = cpuGalleryMultiPlan(promptData);
     if (plan.hardCount) {
       // EXACT-count prompt (Timeless King Zi / Magic Lamp / Crestina).

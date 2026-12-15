@@ -10,7 +10,7 @@
 //      an den mindestens eine Kopie passt (`canAttachAbilityToHero` mit `beliebigerHeld: true` — neuer Schalter: keine Kontrollprüfung, der Rest bleibt: Stapel < 3, Zonen frei,
 //      Charme-Schutz) und für den es Kopien gibt (Hand; bei einem GEFRORENEN Ziel auch Deck). Ein Ziel → automatisch, sonst Brett-Klick (`promptEffectTarget`, grün: Wohltat).
 //   2. Resistance des Ziels (Anlegen per Effekt, `abilityAnlegenDurchResistanceBlockiert`) fängt den Effekt ab: Karte verbraucht, Animation läuft trotzdem.
-//   3. Menge/Quelle: `optionPicker` über alle Kombinationen (Hand n + Deck m, Summe 1…min(3, Platz am Ziel)); ohne Wahl (genau eine Kombination) kein Dialog. Alle Kopien an DENSELBEN Helden.
+//   3. Kopien: Galerie `cardGalleryMulti` der einzelnen Kopien (bis 3 aus der Hand, bei Frozen bis 3 aus dem Deck; Summe ≤ min(3, Platz am Ziel)), per Klick zusammengestellt; bei nur einer möglichen Kopie kein Dialog. Alle Kopien an DENSELBEN Helden.
 //   4. Animation (`play_search_leader`, `public/app-fx-113.jsx`): Clausss und Vullary fliegen kreuz und quer („suchen") und landen beim Ziel; erst danach werden die Kopien angelegt.
 //   5. Anlegen: erst die Handkopien, dann je Deck-Kopie (Deck → Hand im Durchgang, danach anlegen; Deck gemischt, Gegner sieht die Deck-Suche). „As additional attachments": `skipAbilityGivenCheck: true`,
 //      das Ability-Anlegen des Helden bleibt frei. An einen gegnerischen Helden geht die Karte mit `heroOwner` (Instanz gehört der Seite des Helden, `originalOwner` = Kartenbesitzer).
@@ -59,19 +59,35 @@ function ziele(engine, pi, casterSeite, casterIdx) {
   return out;
 }
 
-/** Alle (Hand, Deck)-Kombinationen mit Summe 1…max, größte Summe zuerst, Handkopien bevorzugt. */
-function kombinationen(z) {
+/**
+ * Galerie der einzelnen Kopien: bis zu 3 aus der Hand (Quelle HAND) und – nur bei einem Frozen-Ziel – bis zu 3 aus dem Deck (Quelle DECK),
+ * zusammen nie mehr als `z.max` wählbar. Gleichnamige Einträge werden über ihren Galerie-Index unterschieden.
+ */
+function galerieKarten(z) {
   const out = [];
-  for (let n = z.max; n >= 1; n--) {
-    for (let h = Math.min(n, z.hand); h >= 0; h--) {
-      const d = n - h;
-      if (d > z.deck) continue;
-      out.push({ h, d });
-    }
-  }
+  for (let i = 0; i < Math.min(MAX_COPIES, z.hand, z.max); i++) out.push({ name: ABILITY, source: 'hand' });
+  for (let i = 0; i < Math.min(MAX_COPIES, z.deck, z.max); i++) out.push({ name: ABILITY, source: 'deck' });
   return out;
 }
-const kombiLabel = ({ h, d }) => (d === 0 ? `${h} from your hand` : h === 0 ? `${d} from your deck` : `${h} from your hand + ${d} from your deck`);
+
+/** Antwort der Galerie prüfen → { h, d } oder null (Abbruch/ungültig). Indizes zählen, sonst Namen der Reihe nach. */
+function auswerten(res, karten, max) {
+  if (!res || res.cancelled) return null;
+  let idx = Array.isArray(res.selectedIndices) ? res.selectedIndices.map(Number) : null;
+  if (!idx || !idx.length) {
+    const n = Array.isArray(res.selectedCards) ? res.selectedCards.length : 0;
+    idx = []; for (let i = 0; i < karten.length && idx.length < n; i++) idx.push(i);
+  }
+  const gesehen = new Set();
+  let h = 0, d = 0;
+  for (const i of idx) {
+    if (!Number.isInteger(i) || i < 0 || i >= karten.length || gesehen.has(i)) return null;
+    gesehen.add(i);
+    if (karten[i].source === 'deck') d++; else h++;
+  }
+  if (h + d < 1 || h + d > max) return null;
+  return { h, d };
+}
 
 module.exports = {
   requiresTarget: true,
@@ -131,21 +147,27 @@ module.exports = {
         if (!ziel) { gs._spellCancelled = true; return; }
       }
 
-      // ② Menge und Quelle (genau eine Kombination → kein Dialog)
-      const kombis = kombinationen(ziel);
-      let wahl = kombis[0];
-      if (kombis.length > 1) {
+      // ② Kopien wählen: Galerie der einzelnen Kopien (Hand/Deck), per Klick zusammenstellen (nur eine mögliche Kopie → kein Dialog)
+      const karten = galerieKarten(ziel);
+      let wahl = { h: karten.filter(k => k.source === 'hand').length, d: karten.filter(k => k.source === 'deck').length };
+      if (karten.length > 1) {
         const res = await engine.promptGeneric(pi, {
-          type: 'optionPicker',
+          type: 'cardGalleryMulti',
+          cards: karten,
           title: CARD_NAME,
-          description: `Attach how many copies of ${ABILITY} to ${ziel.hero.name}?${ziel.frozen ? ' (Frozen: copies from your deck are allowed as well.)' : ''}`,
-          options: kombis.map((k, i) => ({ id: `k${i}`, label: kombiLabel(k), description: `${k.h + k.d} cop${k.h + k.d === 1 ? 'y' : 'ies'} of ${ABILITY}`, color: k.d > 0 ? '#ffd700' : '#44aaff' })),
+          description: `Choose up to ${ziel.max} cop${ziel.max === 1 ? 'y' : 'ies'} of ${ABILITY} to attach to ${ziel.hero.name}.${ziel.frozen ? ' (Frozen: copies from your deck are allowed as well.)' : ''}`,
+          selectCount: ziel.max,
+          maxSelect: ziel.max,
+          minSelect: 1,
+          sourceMax: { hand: Math.min(MAX_COPIES, ziel.hand), deck: Math.min(MAX_COPIES, ziel.deck) },
+          cpuMaximum: true,
+          confirmLabel: 'Attach!',
+          confirmClass: 'btn-info',
           cancellable: true,
         });
-        if (!res || res.cancelled || res.optionId == null) { gs._spellCancelled = true; return; }
-        const i = parseInt(String(res.optionId).replace(/^k/, ''), 10);
-        if (!(i >= 0 && i < kombis.length)) { gs._spellCancelled = true; return; }
-        wahl = kombis[i];
+        const w = auswerten(res, karten, ziel.max);
+        if (!w) { gs._spellCancelled = true; return; }
+        wahl = w;
       }
 
       // ③ Resistance fängt das Anlegen per Effekt ab (Karte verbraucht, Animation läuft trotzdem)
