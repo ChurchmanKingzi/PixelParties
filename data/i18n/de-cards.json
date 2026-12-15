@@ -3243,7 +3243,7 @@
 },
 "Elixir of Rage": {
 "name": "Elixier der Wut",
-"effect": "Wähle einen Helden, den du kontrollierst. Dieser Held darf sofort als zusätzliche Aktion einen Angriff oder Zauber ausführen, der genau 1 Ziel wählt, das dein Gegner kontrolliert, aber alle Effekte, die dieser Angriff oder Zauber auf sein Ziel hat, werden auch auf den Anwender angewendet."
+"effect": "Spiele diese Karte sofort, wenn ein Held während des Zuges deines Gegners Schaden nimmt. Der Angriffswert dieses Helden wird dauerhaft um den erlittenen Schaden erhöht. Außerdem kann die LP dieses Helden durch diesen Schaden nicht unter 1 sinken."
 },
 "Elixir of Recovery": {
 "name": "Elixier der Erholung",
@@ -5641,7 +5641,7 @@
 },
 "Unholy Combination": {
 "name": "Unheilige Kombination",
-"effect": "Opfere eine Kreatur, die du kontrollierst, und wirf einen Trank aus deiner Hand ab, um diese Karte zu spielen. Wähle aus deinem Deck eine Kreatur mit einem um bis zu 1 höheren Level, aber einem anderen Namen, und platziere sie in dieselbe Unterstützungszone, welche die geopferte Kreatur belegt hat. Diese Kreatur darf in diesem Zug ihren aktiven Effekt verwenden. Dies zählt als zusätzliche Aktion."
+"effect": "Opfere eine Kreatur, die du kontrollierst, und wirf einen Trank aus deiner Hand ab, um diese Karte zu spielen. Wähle aus deinem Deck eine Kreatur mit einem um bis zu 2 höheren Level, aber einem anderen Namen, und platziere sie in dieselbe Unterstützungszone, welche die geopferte Kreatur belegt hat. Diese Kreatur darf in diesem Zug ihren aktiven Effekt verwenden. Dies zählt als zusätzliche Aktion."
 },
 "Unlikely Encounter": {
 "name": "Unwahrscheinliche Begegnung",
