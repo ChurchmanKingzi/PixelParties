@@ -48,6 +48,18 @@ const QUEUE_KEY       = '_archibaldDiscardQueue';
  * re-validate) is reflected. Filters: alive + functional hero, not
  * already cast this turn, Normal Spell, level passes with +1 boost.
  */
+/**
+ * „increase its level by 1 for the duration of this use": ein ZUSCHLAG von +1, der NACH allen Senkungen liegt (wie Celia/Shamanic Curse/Ellie, `_levelZuschlaege`) —
+ * nicht „gedruckte Stufe + 1, dann senken" (Stufen-Regel 16.12.2026: Castle & Co. senken zuerst, die Erhöhung hebt sie danach wieder auf).
+ * `fn` läuft mit dem Zuschlag; er wird danach wieder entfernt.
+ */
+function erhoehtUm1(engine, ctx, cardName, fn) {
+  const z = { pi: ctx.cardOwner, heroIdx: ctx.cardHeroIdx, amount: 1, filter: (c) => c?.name === cardName };
+  if (!engine._levelZuschlaege) engine._levelZuschlaege = [];
+  engine._levelZuschlaege.push(z);
+  try { return fn(); } finally { engine._levelZuschlaege = engine._levelZuschlaege.filter(x => x !== z); }
+}
+
 function evaluateEligibility(engine, ps, hero, ctx, cardName) {
   if (!cardName) return null;
   const cardDB = engine._getCardDB();
@@ -61,12 +73,13 @@ function evaluateEligibility(engine, ps, hero, ctx, cardName) {
   const cast = hero[CAST_LIST_KEY] || [];
   if (cast.includes(cardName)) return null;
 
-  const boostedLevel = (cd.level || 0) + 1;
-  const boostedCd = { ...cd, level: boostedLevel };
+  const boostedCd = cd;   // der Zuschlag (+1) wird NACH den Senkungen aufgeschlagen (`erhoehtUm1`), die Karte selbst bleibt unverändert
+  const boostedLevel = (cd.level || 0) + 1;   // stufe-ok: Rohwert der Heldenüberschreibung (`levelOverrideCards`); Castle & Co. senken ihn danach in effectiveCardLevel/heroMeetsLevelReq, die Abwurf-Kopie zählt als aktuelle Stufe +1
   // Styx 28.9.: Stufe/Wisdom am Helden der Brettseite, Hand beim Kontrolleur.
   const feld = ctx.cardHeroOwner ?? ctx.cardOwner;
-  if (!engine.heroMeetsLevelReq(feld, ctx.cardHeroIdx, boostedCd,
-    feld !== ctx.cardOwner ? { levelSourcePi: ctx.cardOwner } : undefined)) return null;
+  // Stufen-Regel (16.12.2026): der Spell liegt in der ABLAGE (`pileSide: 'discard'`) — Ethan („Spells in den Händen, nur solange sie in der Hand sind") senkt ihn nicht, Castle schon.
+  if (!erhoehtUm1(engine, ctx, cardName, () => engine.heroMeetsLevelReq(feld, ctx.cardHeroIdx, boostedCd,
+    { pileSide: 'discard', ...(feld !== ctx.cardOwner ? { levelSourcePi: ctx.cardOwner } : {}) }))) return null;
 
   // Wisdom affordability gate. If the cast can ONLY clear the level
   // requirement via a Wisdom discard cost (which is the normal case
@@ -77,7 +90,7 @@ function evaluateEligibility(engine, ps, hero, ctx, cardName) {
   // "spell leaves hand on cast" adjustment that the regular spell-
   // play candidate filter uses). 0 cards in hand → no wisdom can
   // be paid → the cast is illegal.
-  const wisdomCost = engine.getWisdomDiscardCost(feld, ctx.cardHeroIdx, boostedCd);
+  const wisdomCost = erhoehtUm1(engine, ctx, cardName, () => engine.getWisdomDiscardCost(feld, ctx.cardHeroIdx, boostedCd, undefined, undefined, { pileSide: 'discard' }));
   if (wisdomCost > 0 && ps.hand.length < wisdomCost) return null;
 
   // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): die Tore des Spells selbst wie bei jedem Effekt-Guss (`kannSofortWirken`, ohne Hand/Stufe/Wisdom — die regelt
@@ -85,7 +98,9 @@ function evaluateEligibility(engine, ps, hero, ctx, cardName) {
   // `zugUnabhaengig`: „during your turn" prüft der Hook (`gs.activePlayer`); die Ablage kann auch außerhalb der Main/Action Phase passieren.
   if (!engine.kannSofortWirken(ctx.cardOwner, ctx.cardHeroIdx, cardName, feld, { alsZusatzaktion: true, zugUnabhaengig: true })) return null;
 
-  return { cd, boostedCd, boostedLevel, wisdomCost };
+  // Anzeige: gedruckte Stufe +1, danach alle Modulationen (Castle & Co.) — die Stufe, mit der der Spell tatsächlich gewirkt wird.
+  const angezeigteStufe = erhoehtUm1(engine, ctx, cardName, () => engine.effectiveCardLevel(boostedCd, feld, { heroIdx: ctx.cardHeroIdx, pileSide: 'discard' }));
+  return { cd, boostedCd, boostedLevel, angezeigteStufe, wisdomCost };
 }
 
 /**
@@ -115,9 +130,9 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
 
   // Temporary per-card level override so any nested level check
   // mid-cast sees the boosted value.
-  if (!hero.levelOverrideCards) hero.levelOverrideCards = {};
-  const prevOverride = hero.levelOverrideCards[cardName];
-  hero.levelOverrideCards[cardName] = boostedLevel;
+  const _zuschlag = { pi: ctx.cardOwner, heroIdx: ctx.cardHeroIdx, amount: 1, filter: (c) => c?.name === cardName };
+  if (!engine._levelZuschlaege) engine._levelZuschlaege = [];
+  engine._levelZuschlaege.push(_zuschlag);
 
   // Synthesize a cast-context instance. The original copy is
   // already in the discard pile — DO NOT push another copy when the
@@ -203,8 +218,7 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
     // v1476: aeusseres Protokoll zurueck (auch bei Fehler/Abbruch).
     if (_aeussererLog === undefined) delete gs._spellDamageLog;
     else gs._spellDamageLog = _aeussererLog;
-    if (prevOverride === undefined) delete hero.levelOverrideCards[cardName];
-    else hero.levelOverrideCards[cardName] = prevOverride;
+    engine._levelZuschlaege = (engine._levelZuschlaege || []).filter(x => x !== _zuschlag);
     engine._untrackCard(synthInst.id);
     engine.gussAuftrittBeenden(_auftritt, { abgebrochen: abgebrochen || !!gs._spellCancelled });
     gs._spellCancelled = _cancelVorher;
@@ -229,7 +243,7 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
   // ★ v1323 (Tester-Befund 23.9.): Wisdom NACH dem Guss — wie im
   // regulaeren Zauber-Weg; ein abgebrochener Guss kostet nichts. Die Hoehe
   // richtet sich weiter nach dem GEHOBENEN Level.
-  const wisdomCost = engine.getWisdomDiscardCost(feld, ctx.cardHeroIdx, boostedCd);
+  const wisdomCost = erhoehtUm1(engine, ctx, cardName, () => engine.getWisdomDiscardCost(feld, ctx.cardHeroIdx, boostedCd, undefined, undefined, { pileSide: 'discard' }));   // Stufen-Regel: Karte kommt aus der Ablage (Ethan wirkt nicht)
   if (wisdomCost > 0 && !gs.result && !gs._spellCancelled && !kettenNegiert) {
     gs._archibaldCasting = true;
     try {
@@ -299,7 +313,7 @@ async function resolveTrigger(ctx, candidateNames) {
     const confirmed = await engine.promptSpellAuswahl(ctx.cardOwner, {   // W48a: Zeitfenster der Spell-Auswahl (keine Surprise aktivierbar)
       type: 'confirm',
       title: CARD_NAME,
-      message: `${name} was just discarded — cast it as an additional Action with ${hero.name}? (Level becomes ${ev.boostedLevel}.)`,
+      message: `${name} was just discarded — cast it as an additional Action with ${hero.name}? (Level becomes ${ev.angezeigteStufe}.)`,
       showCard: name,
       confirmLabel: '✨ Cast!',
       cancelLabel: 'No',
@@ -313,7 +327,7 @@ async function resolveTrigger(ctx, candidateNames) {
       name, source: 'discard',
       // boostedLevel is informational — the gallery's badge formatter
       // ignores unknown keys but cost / level / count are honoured.
-      level: ev.boostedLevel,
+      level: ev.angezeigteStufe,
     }));
     const result = await engine.promptSpellAuswahl(ctx.cardOwner, {   // W48a: Zeitfenster der Spell-Auswahl
       type: 'cardGallery',

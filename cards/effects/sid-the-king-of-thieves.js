@@ -213,9 +213,12 @@ module.exports = {
           // filter map; the transient map evaporates the moment the
           // card leaves the hand.
           const cd = cardDB[name];
+          // Stufen-Regel 16.12.: „level 3 or lower" meint die AKTUELLE Stufe (Spells: Castle of the Light Brigade & Co.; Attacks/Creatures: gedruckt).
+          const _sidGedruckt = (cd && typeof cd.level === 'number') ? cd.level : null;   // stufe-ok: Abzug unten klemmt bei 0; hier nur Vorbedingung „hat eine Stufe"
+          const _sidStufe = (cd && cd.cardType === 'Spell') ? engine.aktuelleStufe(cd, pi, { handIdx: newHandIdx }) : _sidGedruckt;
           if (cd && (cd.cardType === 'Attack' || cd.cardType === 'Spell' || cd.cardType === 'Creature')
-              && typeof cd.level === 'number' && cd.level >= 1 && cd.level <= 3) {
-            ps._handLevelOffsetsTransient[newHandIdx] = -cd.level;
+              && _sidGedruckt !== null && _sidGedruckt >= 1 && _sidStufe <= 3) {
+            ps._handLevelOffsetsTransient[newHandIdx] = -cd.level;   // stufe-ok: Abzug bis auf 0 (klemmt bei 0), unabhängig von Senkungen
             ps._handLevelOffsetHeroFilter[newHandIdx] = sidHeroIdx;
           }
 

@@ -183,12 +183,12 @@ module.exports = {
     // Need a lvl+1 (= Lv4) CD Creature in deck. Lv4 is Invader, and
     // Life-Searcher IS a Cosmic card, so the Invader gate passes.
     const cardDB = engine._getCardDB();
-    const myLvl = cardDB[CARD_NAME]?.level ?? 3;
+    const myLvl = cardDB[CARD_NAME]?.level ?? 3;   // stufe-ok: eigene Kreatur
     const targetLvl = myLvl + 1;
     const upgrades = (ps.mainDeck || []).filter(n => {
       if (!COSMIC_DEPTHS_CREATURES.has(n)) return false;
       const cd = cardDB[n];
-      if (!cd || (cd.level ?? 0) !== targetLvl) return false;
+      if (!cd || (cd.level ?? 0) !== targetLvl) return false;   // stufe-ok: Kreatur
       // 1-Invader-Limit schon bei der Auswahl, sonst geht die Karte beim Platzieren verloren.
       return canSummonInvaderViaSource(n, CARD_NAME) && invaderLimitAllows(engine, pi, n);
     });
@@ -214,12 +214,12 @@ module.exports = {
     if (!engine.zoneFreiNachKostenzahlung(seite, inst.heroIdx, inst.zoneSlot, inst)) return false;   // W64a: Alice-Stapel kein Ziel (s. canActivateCreatureEffect)
 
     const cardDB = engine._getCardDB();
-    const myLvl = cardDB[CARD_NAME]?.level ?? 3;
+    const myLvl = cardDB[CARD_NAME]?.level ?? 3;   // stufe-ok: eigene Kreatur
     const targetLvl = myLvl + 1;
     const upgrades = (ps.mainDeck || []).filter(n => {
       if (!COSMIC_DEPTHS_CREATURES.has(n)) return false;
       const cd = cardDB[n];
-      if (!cd || (cd.level ?? 0) !== targetLvl) return false;
+      if (!cd || (cd.level ?? 0) !== targetLvl) return false;   // stufe-ok: Kreatur
       // 1-Invader-Limit schon bei der Auswahl, sonst geht die Karte beim Platzieren verloren.
       return canSummonInvaderViaSource(n, CARD_NAME) && invaderLimitAllows(engine, pi, n);
     });

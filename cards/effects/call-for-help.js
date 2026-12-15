@@ -57,11 +57,14 @@ module.exports = {
 
       const feld = ctx.cardHeroOwner ?? pi;   // Brettseite des Wirkers (geliehener Held)
       const kannWirken = engine.canHeroPerformAction(feld, heroIdx) && !engine.areActionsBlocked(pi);
-      const eligible = (name) => {
+      // 16.12.: „level 2 or lower" = AKTUELLE Stufe der Karte (Stufen-Regel). Handkopie (`source 'hand'`, `idx` = Handindex): mit Handrabatten/-zuschlägen (Ethan −1, Mana Absorbing Crystal +1,
+      // Rocky Slime …); Deckkopie: Stapel-Stufe (Castle of the Light Brigade & Co., aber kein Handeffekt).
+      const eligible = (name, source = 'deck', idx = -1) => {
         const cd = db[name];
         if (!cd || !hasCardType(cd, 'Spell') || name === CARD_NAME) return false;
         if ((cd.subtype || 'Normal').toLowerCase() !== 'normal') return false;
-        if (engine.spellStufeUeberall(cd, pi, 'deck') > MAX_LEVEL) return false;   // 16.12.: wirksame Stufe (Castle of the Light Brigade & Co.), auch für die Deckkopie
+        const stufe = (source === 'hand' && idx >= 0) ? engine.aktuelleStufe(cd, pi, { handIdx: idx, heroIdx }) : engine.spellStufeUeberall(cd, pi, 'deck');
+        if (stufe > MAX_LEVEL) return false;
         // „Only 1 per game" (Divine Gift …): der Sofort-Guss prueft das nicht selbst (S01-11)
         const sc = loadCardEffect(name);
         if ((sc?.oncePerGame || sc?.oncePerGameKey) && ps._oncePerGameUsed?.has(sc.oncePerGameKey || name)) return false;
@@ -75,8 +78,9 @@ module.exports = {
         return gs.hoptUsed?.[usedKey(pi, name)] !== gs.turn;
       };
       const cards = [];
-      for (const n of (ps.hand || [])) if (eligible(n) && !cards.some(c => c.name === n && c.source === 'hand')) cards.push({ name: n, source: 'hand' });
-      for (const n of (ps.mainDeck || [])) if (eligible(n) && !cards.some(c => c.name === n && c.source === 'deck')) cards.push({ name: n, source: 'deck' });
+      const handIdxVon = new Map();   // Name → Handindex der (ersten) wählbaren Kopie: gleichnamige Kopien können verschiedene aktuelle Stufen haben
+      (ps.hand || []).forEach((n, i) => { if (!cards.some(c => c.name === n && c.source === 'hand') && eligible(n, 'hand', i)) { cards.push({ name: n, source: 'hand' }); handIdxVon.set(n, i); } });
+      for (const n of (ps.mainDeck || [])) if (eligible(n, 'deck') && !cards.some(c => c.name === n && c.source === 'deck')) cards.push({ name: n, source: 'deck' });
       if (cards.length === 0) { engine.log('call_for_help_none', { player: ps.username }); return; }
       cards.sort((a, b) => a.name.localeCompare(b.name) || a.source.localeCompare(b.source));
 
@@ -89,12 +93,12 @@ module.exports = {
       const name = picked.cardName;
       const source = picked.source === 'deck' ? 'deck' : (picked.source === 'hand' ? 'hand' : (ps.hand.includes(name) ? 'hand' : 'deck'));
       const pool = source === 'deck' ? ps.mainDeck : ps.hand;
-      const poolIndex = pool.indexOf(name);
+      const poolIndex = (source === 'hand' && pool[handIdxVon.get(name)] === name) ? handIdxVon.get(name) : pool.indexOf(name);
       if (poolIndex < 0) return;
       // Der Zusatz-Guss braucht einen handlungsfaehigen Helden und darf
       // keine Sperre umgehen, die auch die normale Aktion traefe (Friendship-
       // Support-Lock, Aktionsblock). Level/Schule sind per Text egal.
-      if (!eligible(name)) return;   // ★ 14.12.2026: dieselben Tore wie die Auswahl (kann sich durch die Abfrage nicht geändert haben, aber sicher ist sicher)
+      if (!eligible(name, source, poolIndex)) return;   // ★ 14.12.2026: dieselben Tore wie die Auswahl (kann sich durch die Abfrage nicht geändert haben, aber sicher ist sicher)
 
       // v646 (Al): direkt aus Hand ODER Deck giessen, „als waere sie Teil
       // der Hand" — kein Umweg ueber die Hand. Der Guss laeuft ueber den

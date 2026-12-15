@@ -34,7 +34,7 @@ module.exports = {
         // Puppets (nur „waehlbar als Creature") und Artifact Creatures (kein
         // Level — Als Ruling 9.10.) zaehlen nicht als „Creature mit Level 0".
         const c = (t.cardInstance ? engine.getEffectiveCardData(t.cardInstance) : null) || cardDB[t.cardName];
-        if (c && hasCardType(c, 'Creature') && !isArtifactCreature(c) && (c.level || 0) === 0) uniqueNames.add(t.cardName);
+        if (c && hasCardType(c, 'Creature') && !isArtifactCreature(c) && (c.level || 0) === 0) uniqueNames.add(t.cardName); // stufe-ok: Kreatur, kein Spell
       }
 
       const count = uniqueNames.size;

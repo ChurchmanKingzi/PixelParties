@@ -73,7 +73,7 @@ function sendables(engine, pi, heroIdx) {
 
 function abilityCardCount(abilities) {
   // v805: `level` = Stapelhoehe, auch fuer echte Stapel in Support Zones (Xalibur).
-  return abilities.reduce((n, a) => n + (a.level || 1), 0);
+  return abilities.reduce((n, a) => n + (a.level || 1), 0); // stufe-ok: Ability-Stapel bzw. Probe-Stufe für heroMeetsLevelReq (rechnet Senkungen selbst)
 }
 
 // ── Level-Simulation ─────────────────────────────────────────────
@@ -99,7 +99,7 @@ function withCastZones(engine, pi, heroIdx, zonesAtCast, fn) {
 // W20c (Al 20.10.): `pi` = Brettseite des Helden (Spalte), `actor` = der Spieler, der die Karte wirkt (Kontrolleur; Standard `pi`).
 // Bei einem uebernommenen Zielheld der Gegenspalte zaehlen SEINE Zonen, aber Hand/Rabatte des Kontrolleurs (`levelSourcePi`).
 function meetsWith(engine, pi, heroIdx, cd, k, zonesAtCast, actor = pi) {
-  const probe = { ...cd, level: Math.max(0, (cd.level || 0) - k) };
+  const probe = { ...cd, level: Math.max(0, (cd.level || 0) - k) }; // stufe-ok: Ability-Stapel bzw. Probe-Stufe für heroMeetsLevelReq (rechnet Senkungen selbst)
   return withCastZones(engine, pi, heroIdx, zonesAtCast,
     () => engine.heroMeetsLevelReq(pi, heroIdx, probe, { noPlacementBypass: true, ...(actor !== pi ? { levelSourcePi: actor } : {}) }));
 }
@@ -107,7 +107,7 @@ function meetsWith(engine, pi, heroIdx, cd, k, zonesAtCast, actor = pi) {
 // Wisdom-Abwurf, der bei k geschickten Abilities noch faellig waere
 // (0 = keine Luecke oder Divinity deckt sie).
 function wisdomFor(engine, pi, heroIdx, cd, k, zonesAtCast, actor = pi) {
-  const probe = { ...cd, level: Math.max(0, (cd.level || 0) - k) };
+  const probe = { ...cd, level: Math.max(0, (cd.level || 0) - k) }; // stufe-ok: Ability-Stapel bzw. Probe-Stufe für heroMeetsLevelReq (rechnet Senkungen selbst)
   return withCastZones(engine, pi, heroIdx, zonesAtCast,
     () => Math.max(0, engine.getWisdomDiscardCost(pi, heroIdx, probe, undefined, actor !== pi ? actor : undefined)));
 }

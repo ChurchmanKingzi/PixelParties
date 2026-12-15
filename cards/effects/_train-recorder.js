@@ -280,7 +280,7 @@ function attachTrainingRecorder(engine, { pinnedIdx, pinnedName, opponentName, f
           if (!cd) continue;
           if (String(cd.cardType || '').includes('Creature')) {
             n++;
-            lvl += cd.level || 0;
+            lvl += cd.level || 0;   // stufe-ok: Trainingsmerkmal `crlvl` (Brett-Fingerprint gelernter Modelle) beschreibt die Kreatur als Identität; keine KI-Bewertung
             hp += (inst.hp != null ? inst.hp : (cd.hp || 0));
             atk += cd.atk || 0;
             // ★ Bounce-Material: nur Kreaturen aus VORRUNDEN sind
@@ -334,7 +334,9 @@ function attachTrainingRecorder(engine, { pinnedIdx, pinnedName, opponentName, f
           }
           return best;
         };
-        for (const cardName of (ps.hand || [])) {
+        const _handListe = ps.hand || [];
+        for (let _hIdx = 0; _hIdx < _handListe.length; _hIdx++) {
+          const cardName = _handListe[_hIdx];
           const cd = cardDB[cardName];
           if (!cd) continue;
           if (String(cd.cardType || '').includes('Creature')) {
@@ -348,7 +350,7 @@ function attachTrainingRecorder(engine, { pinnedIdx, pinnedName, opponentName, f
             case 'Ability': case 'Potion': playable++; break;
             case 'Artifact': if ((cd.cost || 0) <= gold) playable++; break;
             default: {
-              const lvl = cd.level || 0;
+              const lvl = engine.aktuelleStufe(cd, pinnedIdx, { handIdx: _hIdx });   // Stufen-Regel: aktuelle Stufe dieser Handkopie
               const s1 = cd.spellSchool1 ? schoolLv(cd.spellSchool1) : 0;
               const s2 = cd.spellSchool2 ? schoolLv(cd.spellSchool2) : 0;
               if (lvl <= Math.max(s1, s1 + s2)) playable++;

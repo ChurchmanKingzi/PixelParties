@@ -158,7 +158,7 @@ module.exports = {
     if (kind === 'effectTarget' && (payload?.config?.title === CARD_NAME || payload?.config?.source === CARD_NAME)) {
       const ziele = (payload.validTargets || []).filter(t => !t.ineligible);
       if (!ziele.length) return undefined;
-      ziele.sort((a, b) => (b.level || 0) - (a.level || 0));
+      ziele.sort((a, b) => (b.level || 0) - (a.level || 0)); // stufe-ok: CPU-Bewertung (Ability-Stapel)
       return [ziele[0].id];
     }
     return undefined;

@@ -58,7 +58,7 @@ function _eligibleCreatureNames(engine, ps, maxLevel, pi) {
     seen.add(cn);
     out.push({ name: cn, source: 'discard', level: lvl });
   }
-  out.sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name));
+  out.sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name));   // stufe-ok: Kreaturen-Galerie (wirksame Stufe)
   return out;
 }
 
@@ -245,7 +245,7 @@ module.exports = {
 
       engine.log('forceful_revival', {
         player: ps.username, hero: userHero.name,
-        creature: chosenName, level: cd.level || 0,
+        creature: chosenName, level: cd.level || 0,   // stufe-ok: Kreatur, nur Logeintrag
         selfDamage: maxHp,
       });
       engine.sync();

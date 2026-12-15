@@ -85,7 +85,7 @@ function deckCdCreaturesByLevel(engine, pi) {
     if (!COSMIC_DEPTHS_CREATURES.has(cn)) continue;
     const cd = cardDB[cn];
     if (!cd) continue;
-    const lvl = cd.level ?? 0;
+    const lvl = cd.level ?? 0;   // stufe-ok: Kreatur (Cosmic Depths)
     if (!byLevel[lvl]) byLevel[lvl] = [];
     byLevel[lvl].push(cn);
   }
@@ -332,11 +332,11 @@ module.exports = {
       // could in principle have shifted state (e.g. a freshly placed
       // Cosmic Depths creature triggering a passive that froze a Hero),
       // so we re-check rather than trust the play-time filter.
-      const upgradeLvl = (firstCd.level ?? 0) + 1;
+      const upgradeLvl = (firstCd.level ?? 0) + 1;   // stufe-ok: Kreatur (Cosmic Depths)
       const upgradeNames = (ps.mainDeck || []).filter(cn => {
         if (!COSMIC_DEPTHS_CREATURES.has(cn)) return false;
         const cd = cardDB[cn];
-        if (!cd || (cd.level ?? 0) !== upgradeLvl) return false;
+        if (!cd || (cd.level ?? 0) !== upgradeLvl) return false;   // stufe-ok: Kreatur (Cosmic Depths)
         return isCdSummonableForArrival(engine, pi, cn);
       });
       if (upgradeNames.length === 0) {

@@ -44,10 +44,18 @@ const MAX_LEVEL = 3;
  * +1 in der Hand und jeden kuenftigen Area-Level-Modifikator — ohne die
  * Engine-Funktion faellt es auf den gedruckten Wert zurueck.
  */
-function effectiveLevel(cd, engine, pi) {
+function effectiveLevel(cd, engine, pi, pileSide = 'deck', handIdx = null) {
+  // ★ Stufen-Regel (16.12.2026): Area-Spells lesen ihre AKTUELLE Stufe (Castle of the Light Brigade & Co. gelten auch in Deck/Ablage); Tutoren holen aus Stapeln
+  // (Vorgabe 'deck'; `opts.pileSide` fuer Ablage/Geloeschte). Nicht-Spells (kuenftige Area Creatures) rechnen wie bisher.
+  // HAND (`pileSide: 'hand'`, optional mit `handIdx` der Kopie): die Handlesung — Ethan (−1), Mana Absorbing Crystal (+1) und Handrabatte dieser Kopie zaehlen mit, denn
+  // der Spell in der Hand HAT genau diese aktuelle Stufe (ohne `handIdx`: Handlesung ohne bestimmte Kopie, Handrabatte je Kopie bleiben aussen vor).
+  if (pileSide === 'hand' && cd?.cardType === 'Spell' && engine?.effectiveCardLevel) {
+    return engine.effectiveCardLevel(cd, pi, handIdx != null ? { handIdx } : {});
+  }
+  if (engine?.aktuelleStufe && cd?.cardType === 'Spell') return engine.aktuelleStufe(cd, pi, { pileSide });
   return engine?.effectiveCardLevel
     ? engine.effectiveCardLevel(cd, pi)
-    : (cd.level || 0);
+    : (cd.level || 0);   // stufe-ok: Rückfall ohne Engine
 }
 
 /**
@@ -55,7 +63,7 @@ function effectiveLevel(cd, engine, pi) {
  * @param {object} cd     Kartendaten aus cards.json
  * @param {object} engine Engine (fuer das effektive Level); optional
  * @param {number} pi     Spielerindex; optional
- * @param {object} [opts] `maxLevel` ueberschreibt die Schwelle 3.
+ * @param {object} [opts] `maxLevel` ueberschreibt die Schwelle 3; `pileSide` ('deck'|'discard'|'deleted'|'hand') die Herkunft (Vorgabe 'deck'); `handIdx` Handplatz der Kopie (bei 'hand').
  *
  * ── OHNE SCHWELLE (v944, Aquanian Orkallion) ──────────────────────
  * Die drei Karten oben sagen 》a level 3 or lower Area《; Orkallion sagt
@@ -72,9 +80,9 @@ function isTutorableArea(cd, engine, pi, opts = {}) {
   if ((cd.subtype || '').toLowerCase() !== 'area') return false;
   // Kein Level = nicht tutorbar. Steht VOR der Schwellenpruefung, weil
   // `(null || 0)` sonst als 0 durchginge.
-  if (cd.level === null || cd.level === undefined) return false;
+  if (cd.level === null || cd.level === undefined) return false;   // stufe-ok: Vorhandensein einer Stufe, kein Stufenwert
   const schwelle = opts.maxLevel ?? MAX_LEVEL;
-  if (effectiveLevel(cd, engine, pi) > schwelle) return false;
+  if (effectiveLevel(cd, engine, pi, opts.pileSide || 'deck', opts.handIdx ?? null) > schwelle) return false;
   return true;
 }
 

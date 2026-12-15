@@ -45,7 +45,8 @@ function tauglicheIndizes(gs, pi, engine) {
   const out = [];
   (ps.hand || []).forEach((n, i) => {
     const cd = db[n];
-    if (cd && hasCardType(cd, 'Spell') && (cd.level || 0) > 0) out.push(i);
+    // Stufen-Regel (16.12.2026): „Stufe > 0" = AKTUELLE Stufe dieser Handkopie (Castle of the Light Brigade senkt Support-Magic-Spells).
+    if (cd && hasCardType(cd, 'Spell') && engine.aktuelleStufe(cd, pi, { handIdx: i }) > 0) out.push(i);
   });
   return out;
 }

@@ -79,13 +79,19 @@ module.exports = {
     // Heuristic fallback (sync). Used when MCTS isn't available OR
     // we're already inside an outer rollout (no nested rollouts).
     const heuristicPick = () => {
+      // Stufen-Regel: aktuelle Stufe der Kopie (Hand: erste Kopie dieses Namens, sonst Deck)
+      const stufeVon = (c) => {
+        const cd = cardDB[c.name];
+        if (!cd) return 0;
+        const hIdx = c.source === 'hand' ? (engine.gs.players[cpuIdx]?.hand || []).indexOf(c.name) : -1;
+        return engine.aktuelleStufe(cd, cpuIdx, hIdx >= 0 ? { handIdx: hIdx } : { pileSide: 'deck' });
+      };
       let bestLevel = -Infinity;
       for (const c of cards) {
-        const cd = cardDB[c.name];
-        const lvl = cd?.level || 0;
+        const lvl = stufeVon(c);
         if (lvl > bestLevel) bestLevel = lvl;
       }
-      const top = cards.filter(c => (cardDB[c.name]?.level || 0) === bestLevel);
+      const top = cards.filter(c => stufeVon(c) === bestLevel);
       const pick = top[Math.floor(Math.random() * top.length)];
       return { cardName: pick.name, source: pick.source };
     };

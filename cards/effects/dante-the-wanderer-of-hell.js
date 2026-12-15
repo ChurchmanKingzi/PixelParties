@@ -38,20 +38,19 @@ function spellsInHand(engine, pi) {
   const ps = engine.gs.players[pi];
   const db = engine._getCardDB();
   const out = [];
-  const gesehen = new Set();
-  for (const name of (ps?.hand || [])) {
-    if (gesehen.has(name)) continue;
-    gesehen.add(name);
+  // Stufen-Regel (16.12.2026): „level 3 or lower" = die AKTUELLE Stufe JEDER Handkopie (Ethan −1, Mana Absorbing Crystal +1, Handrabatte wie Divine Gift of Magic, Castle of the Light Brigade) —
+  // `handIdx` statt `pileSide: 'hand'` (das schaltete Ethan und die Kopien-Rabatte ab). Je Kopie ein Eintrag; die Stufe gilt auch fuers Ziehen.
+  (ps?.hand || []).forEach((name, idx) => {
     const cd = db[name];
-    if (!cd || !hasCardType(cd, 'Spell') || hasCardType(cd, 'Attack')) continue;
-    const level = engine.effectiveCardLevel(cd, pi, { pileSide: 'hand' });
-    if (level == null || level > MAX_LEVEL) continue;
+    if (!cd || !hasCardType(cd, 'Spell') || hasCardType(cd, 'Attack')) return;
+    const level = engine.aktuelleStufe(cd, pi, { handIdx: idx });
+    if (level == null || level > MAX_LEVEL) return;
     // Spielgestalter-Entscheidung 18.11.2026 (allgemeine Regel, `_pfad-shared.js`): Weg 1 lebt vom Ziehen („draw cards equal to its level, then delete that many -1") — fällt das Ziehen ganz aus
     // (Hand-/Zieh-Sperre, z. B. Staff of the Teleporter; Tuscan Artist bei genau 2/3), ist der Weg zu: sonst würden Spell und Handkarten ohne Gegenwert gelöscht. Bleibt nur Weg 2 (Areas),
     // wird er genommen (nur mit der kurzen Bestätigung); sind beide zu, ist Dante nicht aktivierbar.
-    if (level >= 1 && ziehenGesperrt(engine, pi, level)) continue;
-    out.push({ name, level });
-  }
+    if (level >= 1 && ziehenGesperrt(engine, pi, level)) return;
+    out.push({ name, level, idx });
+  });
   return out;
 }
 
@@ -61,13 +60,13 @@ function geloeschteAreas(engine, pi) {
   if (engine.spielerIstVonAreasAusgenommen(pi)) return [];   // W82 (Shipwrecked): keine Area ins Spiel bringen — der Area-Weg entfaellt
   const ps = engine.gs.players[pi];
   const db = engine._getCardDB();
-  return [...new Set((ps?.deletedPile || []).filter(n => isTutorableArea(db[n], engine, pi) && engine.areaPlatzNachAbraeumen(pi, n)))];   // Als Fix (Al 27.10.): nur Areas, fuer die nach dem Abraeumen Platz ist (Gigalopolis bleibt liegen)
+  return [...new Set((ps?.deletedPile || []).filter(n => isTutorableArea(db[n], engine, pi, { pileSide: 'deleted' }) && engine.areaPlatzNachAbraeumen(pi, n)))];   // Als Fix (Al 27.10.): nur Areas, fuer die nach dem Abraeumen Platz ist (Gigalopolis bleibt liegen)
 }
 
 /** Eine Handkarte gezielt loeschen (Loesch-Rettung, Flug). true = wirklich geloescht. */
-async function handkarteLoeschen(engine, pi, name) {
+async function handkarteLoeschen(engine, pi, name, kopie = null) {
   const ps = engine.gs.players[pi];
-  const idx = ps.hand.indexOf(name);
+  const idx = (kopie != null && ps.hand[kopie] === name) ? kopie : ps.hand.indexOf(name);   // die gewaehlte Kopie (ihre Stufe zaehlt)
   if (idx < 0) return false;
   const inst = engine.findCards({ owner: pi, zone: 'hand', name })[0] || null;
   engine.takeFromPileSync(pi, 'hand', idx, { source: CARD_NAME });   // Stapel-Schicht (kein direktes Splicen)
@@ -85,8 +84,8 @@ async function handkarteLoeschen(engine, pi, name) {
 /** Spell loeschen, ziehen, Level−1 Karten loeschen. `k` = {name, level}. */
 async function weg1(engine, pi, k) {
   const ps = engine.gs.players[pi];
-  if (!(await handkarteLoeschen(engine, pi, k.name))) return true;       // gerettet: Aktivierung verbraucht, kein Ziehen
-  const n = Math.max(0, k.level);
+  if (!(await handkarteLoeschen(engine, pi, k.name, k.idx))) return true;       // gerettet: Aktivierung verbraucht, kein Ziehen
+  const n = Math.max(0, k.level);   // stufe-ok: k.level ist schon die wirksame Stufe (effectiveCardLevel in der Kandidatenliste)
   if (n > 0) await engine.actionDrawCards(pi, n, { source: CARD_NAME });
   const loeschen = Math.min(Math.max(0, n - 1), (ps.hand || []).length);
   if (loeschen > 0) {
@@ -115,7 +114,7 @@ async function weg2(engine, pi) {
     if (kandidaten.length > 1) {
       const a = await engine.promptGeneric(pi, {
         type: 'cardGallery',
-        cards: kandidaten.map(name => ({ name, source: 'deleted', level: db[name]?.level || 0 })),
+        cards: kandidaten.map(name => ({ name, source: 'deleted', level: db[name] ? engine.aktuelleStufe(db[name], pi, { pileSide: 'deleted' }) : 0 })),   // Stufen-Regel: Areas sind Spells — aktuelle Stufe im Löschstapel (Anzeige)
         title: CARD_NAME,
         description: 'Choose one of your deleted level 3 or lower Areas to bring directly into play.',
         confirmLabel: '🔥 Bring it into play!',
@@ -179,8 +178,7 @@ module.exports = {
     // Direkt in den Handwahl-Modus: gueltige Spells leuchten, alles andere ist ausgegraut. Escape/Cancel bricht
     // ab (Effekt NICHT verbraucht); mit Areas gibt es zusaetzlich den Knopf fuer den zweiten Weg.
     const namen = new Set(spells.map(s => s.name));
-    const erlaubt = [];
-    (ps.hand || []).forEach((n, i) => { if (namen.has(n)) erlaubt.push(i); });
+    const erlaubt = spells.map(s => s.idx);   // nur die Kopien, deren aktuelle Stufe ≤ 3 ist
     const antwort = await engine.promptGeneric(pi, {
       type: 'forceDiscardCancellable',
       title: CARD_NAME,
@@ -198,7 +196,8 @@ module.exports = {
       await engine.showTriggeredEffect?.(CARD_NAME, { playerIdx: pi });
       return await weg2(engine, pi);
     }
-    const k = spells.find(s => s.name === antwort.cardName);
+    const k = spells.find(s => s.name === antwort.cardName && Number.isInteger(antwort.handIndex) && s.idx === antwort.handIndex)
+      || spells.find(s => s.name === antwort.cardName);
     if (!k) return false;
     await engine.showTriggeredEffect?.(CARD_NAME, { playerIdx: pi });
     return await weg1(engine, pi, k);

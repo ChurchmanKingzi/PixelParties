@@ -97,7 +97,7 @@ function teilbaresZielImDeck(engine, pi, heroIdx = null) {
     if (gesehen.has(name)) continue;
     gesehen.add(name);
     const cd = cardDB[name];
-    if (!cd || !hasCardType(cd, 'Creature') || typeof cd.level !== 'number' || cd.level > MAX_LEVEL) continue;
+    if (!cd || !hasCardType(cd, 'Creature') || typeof cd.level !== 'number' || cd.level > MAX_LEVEL) continue; // stufe-ok: Kreatur, kein Spell (nur Creature-Treffer)
     if (nurUnterBedingungBeschwoerbar(cd, name)) continue;
     const geteilt = engine.beschwoerZonenFuer(pi, name, heroIdx == null ? {} : { heroIdx }).filter(z => z.shared);
     if (geteilt.some(z => engine.isCreatureSummonable(name, pi, z.heroIdx))) return true;
@@ -156,7 +156,7 @@ module.exports = {
       while ((ps.mainDeck || []).length > 0 && aufgedeckt < MAX_AUFGEDECKT && wache++ < 200) {
         const name = ps.mainDeck[0];
         const cd = cardDB[name];
-        const lvl = (cd && typeof cd.level === 'number') ? cd.level : 99;
+        const lvl = (cd && typeof cd.level === 'number') ? cd.level : 99; // stufe-ok: Kreatur, kein Spell (nur Creature-Treffer)
         // W49: „appropriate" = Level ≤ 3 und NICHT nur unter Voraussetzung beschwoerbar (Foresta & Co.).
         const nurBedingt = !!cd && nurUnterBedingungBeschwoerbar(cd, name);
         const passt = !!cd && hasCardType(cd, 'Creature') && lvl <= MAX_LEVEL && !nurBedingt;
@@ -253,7 +253,7 @@ module.exports = {
       // ── 3) Differenz zur Support-Magic-Stufe ─────────────────────
       if (platziert) {
         const stufe = engine.effectiveSchoolLevelForCaster('Support Magic', pi, heroIdx) || 0;
-        const lvl = cardDB[gefunden]?.level ?? 0;
+        const lvl = cardDB[gefunden]?.level ?? 0; // stufe-ok: Kreatur, kein Spell (nur Creature-Treffer)
         const diff = Math.max(0, lvl - stufe);
         if (diff > 0) {
           const oi = engine.opponentOf(pi);

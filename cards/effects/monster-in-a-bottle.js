@@ -83,7 +83,7 @@ function getEligibleCreatures(gs, pi, engine = null) {
   const effLvl = (cd, source) =>
     engine?.effectiveCardLevel
       ? engine.effectiveCardLevel(cd, pi, source === 'discard' ? { pileSide: 'discard' } : {})
-      : (cd.level || 0);
+      : (cd.level || 0);   // stufe-ok: Kreatur (Rückfall ohne Engine)
 
   const checkSource = (list, source) => {
     for (const name of list) {

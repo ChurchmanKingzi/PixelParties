@@ -336,7 +336,7 @@ function attachDemoRecorder(engine, opts = {}) {
         name: inst.name,
         hp: inst.hp,
         maxHp: inst.maxHp,
-        level: cardDB[inst.name]?.level ?? null,
+        level: cardDB[inst.name] ? engine.aktuelleStufe(cardDB[inst.name], inst.controller ?? inst.owner ?? owner, { inst }) : null,   // Stufen-Regel: aktuelle Stufe der Brettinstanz
         counters: safeClone(inst.counters || {}),
         faceDown: !!inst.faceDown,
         summonedTurn: inst.summonedTurn,

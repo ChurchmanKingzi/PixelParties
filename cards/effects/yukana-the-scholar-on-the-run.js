@@ -32,7 +32,7 @@ const SPERRE = 'yukana_spell';
 function aktuellesLevel(engine, pi, hi, cd, handIdx) {
   return engine.effectiveCardLevel(cd, pi, { heroIdx: hi, handIdx });
 }
-function passenderSpell(cd, stufe = cd?.level) {
+function passenderSpell(cd, stufe = cd?.level) { // stufe-ok: Vorgabewert nur für Testaufrufe ohne Engine (alle Spielaufrufer reichen die aktuelle Stufe)
   return !!cd && cd.cardType === 'Spell' && (stufe === 1 || stufe === 2);
 }
 
@@ -110,7 +110,10 @@ module.exports = {
   cpuResponse(engine, kind, p) {
     if (kind !== 'generic' || p?.title !== CARD_NAME || p?.type !== 'cardGallery') return undefined;
     const db = engine._getCardDB();
-    const best = [...(p.cards || [])].sort((a, b) => (db[b.name]?.level || 0) - (db[a.name]?.level || 0))[0];
+    const pi = engine._cpuPlayerIdx;
+    const hand = engine.gs.players[pi]?.hand || [];
+    const stufe = (c) => (db[c.name] ? engine.aktuelleStufe(db[c.name], pi, { handIdx: hand.indexOf(c.name) }) : 0);   // aktuelle Stufe der Handkopie
+    const best = [...(p.cards || [])].sort((a, b) => stufe(b) - stufe(a))[0];
     return best ? { cardName: best.name, source: best.source } : undefined;
   },
 

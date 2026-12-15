@@ -42,7 +42,7 @@ function kandidaten(engine, pi) {
       if (gesehen.has(name)) continue;
       const cd = cardDB[name];
       // Strikt `cardType === 'Creature'`: Ablage-Wege zählen Artifact-Creatures nicht (siehe Necromancy).
-      if (!cd || cd.cardType !== 'Creature' || typeof cd.level !== 'number') continue;
+      if (!cd || cd.cardType !== 'Creature' || typeof cd.level !== 'number') continue;   // stufe-ok: Kreatur (cardType Creature)
       if (!engine.darfAusAblageAufsFeld(name)) continue;
       if (engine.effectiveCardLevel(cd, po, { pileSide: 'discard' }) > MAX_LEVEL) continue;
       gesehen.add(name);
@@ -72,7 +72,7 @@ module.exports = {
     const ps = engine.gs.players[besitzer];
     if (!ps) return 0;
     const cd = engine._getCardDB()[CARD_NAME];
-    const druck = (cd && cd.level) || 0;
+    const druck = (cd && cd.level) || 0;   // stufe-ok: eigene gedruckte Stufe der Kreatur
     let n = 0;
     if (ps.hand?.length) {
       if (!ps._handLevelOffsetsTransient) ps._handLevelOffsetsTransient = {};

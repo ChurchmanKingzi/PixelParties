@@ -188,7 +188,7 @@ async function placeBiomancyToken(engine, pi, heroIdx, potionName, level, opts =
     const st = tokenStatsForLevel(level);
     engine.log('biomancy_token_created', {
       player: engine.gs.players[pi]?.username, hero: engine.gs.players[feld]?.heroes?.[heroIdx]?.name, potion: potionName,
-      level: st.level, hp: st.hp, damage: st.damage, source: opts.sourceName || 'Biomancy',
+      level: st.level, hp: st.hp, damage: st.damage, source: opts.sourceName || 'Biomancy',   // stufe-ok: Biomancy-Token-Stufe
     });
     await engine.runHooks('onCardEnterZone', { enteringCard: tokenInst, toZone: 'support', toHeroIdx: heroIdx });
     return { inst: tokenInst, slot: actualSlot };
@@ -222,7 +222,7 @@ async function placeBiomancyToken(engine, pi, heroIdx, potionName, level, opts =
     player: engine.gs.players[pi]?.username,
     hero: engine.gs.players[feld]?.heroes?.[heroIdx]?.name,
     potion: potionName,
-    level: stats.level, hp: stats.hp, damage: stats.damage,
+    level: stats.level, hp: stats.hp, damage: stats.damage,   // stufe-ok: Biomancy-Token-Stufe
     source: opts.sourceName || 'Biomancy',
   });
 

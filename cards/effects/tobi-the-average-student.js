@@ -122,7 +122,8 @@ module.exports = {
     if (kind !== 'generic' || p?.title !== CARD_NAME || p?.type !== 'handPick') return undefined;
     const ps = engine.gs.players[engine._cpuPlayerIdx];
     const db = engine._getCardDB();
-    const i = [...(p.eligibleIndices || [])].sort((a, b) => (db[ps.hand[b]]?.level || 0) - (db[ps.hand[a]]?.level || 0))[0];
+    const stufe = (k) => (db[ps.hand[k]] ? engine.aktuelleStufe(db[ps.hand[k]], engine._cpuPlayerIdx, { handIdx: k }) : 0);   // aktuelle Stufe der Handkopie
+    const i = [...(p.eligibleIndices || [])].sort((a, b) => stufe(b) - stufe(a))[0];
     return i == null ? undefined : { selectedCards: [{ handIndex: i, cardName: ps.hand[i] }] };
   },
 };

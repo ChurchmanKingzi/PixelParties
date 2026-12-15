@@ -266,7 +266,7 @@ async function _zahleTribut(ctx) {
     if (da) {
       // W19a: ein Alice-Stapel (mehrere Karten in EINER Zone) ist EIN Ziel (der Client klickt Zonen): Anklicken gibt alle seine Kreaturen zurück.
       da._insts.push(c.inst);
-      da._meta.level += c.level || 0; da._meta.maxHp += c.maxHp || 0;   // engine-direkt-ok: Zielliste: Summe für die Anzeige (_meta), kein Spielwert
+      da._meta.level += c.level || 0; da._meta.maxHp += c.maxHp || 0;   // engine-direkt-ok: Zielliste: Summe für die Anzeige (_meta), kein Spielwert; stufe-ok: Kreaturen
       continue;
     }
     targets.push({
@@ -274,12 +274,12 @@ async function _zahleTribut(ctx) {
       type: 'equip', owner: c.inst.owner,
       heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot,
       cardName: c.cardName, cardInstance: c.inst, _insts: [c.inst],
-      _meta: { level: c.level || 0, maxHp: c.maxHp || 0 },
+      _meta: { level: c.level || 0, maxHp: c.maxHp || 0 },   // stufe-ok: Kreatur (Tribut), Anzeige
     });
   }
   const hatStapel = targets.some(t => t._insts.length > 1);
   for (const t of targets) if (t._insts.length > 1) t._eigeneStapelWahl = true;   // W20b: die Folgewahl unten ersetzt die Engine-Rückfrage „welche Kopie?"
-  const levelVon = new Map(candidates.map(c => [c.inst.id, c.level || 0]));
+  const levelVon = new Map(candidates.map(c => [c.inst.id, c.level || 0]));   // stufe-ok: Kreaturen (Tribut, „original level“)
 
   let chosenTargets, chosenInsts;
   for (;;) {

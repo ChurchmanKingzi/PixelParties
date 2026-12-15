@@ -93,7 +93,8 @@ function zielObjekt(engine, inst) {
 /** Grober Wert der Beute für die CPU (Kosten). */
 function beuteWert(engine, t) {
   const cd = (t.cardInstance ? engine.getEffectiveCardData(t.cardInstance) : null) || engine._getCardDB()[t.cardName] || {};
-  return (cd.cost || 0) + (hasCardType(cd, 'Spell') ? (cd.level || 0) * 5 : 0);
+  const stufe = t.cardInstance ? engine.aktuelleStufe(cd, engine.kontrolleurVon(t.cardInstance), { inst: t.cardInstance }) : engine.originalStufe(cd);   // aktuelle Stufe der Brettkarte
+  return (cd.cost || 0) + (hasCardType(cd, 'Spell') ? stufe * 5 : 0);
 }
 
 /**

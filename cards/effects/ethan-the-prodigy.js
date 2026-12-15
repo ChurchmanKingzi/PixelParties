@@ -109,7 +109,7 @@ module.exports = {
       const cd = ctx.spellCardData;
       if (!cd || cd.cardType !== 'Spell') return;
       // ★ ORIGINALE Stufe — der gedruckte Wert.
-      if ((cd.level || 0) < AUSLOESE_STUFE) return;
+      if ((cd.level || 0) < AUSLOESE_STUFE) return;   // stufe-ok: original level laut Kartentext
 
       const ps = engine.gs.players[pi];
       if (!ps || !engine._rxQuelleFuer(ps, CARD_NAME)) return;
@@ -167,7 +167,7 @@ module.exports = {
       if (!res?.inst) { engine.handZugangSync(ps, CARD_NAME, { von: 'rueckgabe', ohneInstanz: true }); return; }   // v1395
 
       engine.log('ethan_prodigy_summon', {
-        player: ps.username, trigger: ctx.spellName || null, level: cd.level,
+        player: ps.username, trigger: ctx.spellName || null, level: cd.level,   // stufe-ok: original level laut Kartentext (Logeintrag)
       });
       engine._broadcastEvent('summon_effect', {
         owner: feld, heroIdx: ziel.heroIdx, zoneSlot: ziel.slotIdx,

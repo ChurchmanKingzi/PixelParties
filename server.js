@@ -6237,7 +6237,8 @@ function revealedMitStufe(ps, liste, engine, pi) {
     // 23.10.: absolut gesetzte Stufe der Kopie (Puzzle-Creator, Inconspicuous Lawn Gnome) — die Senkungen wirken darauf weiter.
     const gesetzt = engine?._handLevelSetFor?.(pi, e.name, e.index);
     const basis = typeof gesetzt === 'number' ? gesetzt : cd.level;
-    const stufe = Math.max(0, basis + off);
+    // ★ Stufen-Regel (16.12.2026): die AKTUELLE Stufe der Handkopie (inkl. Castle of the Light Brigade & Co.); ohne Engine wie bisher.
+    const stufe = engine?.aktuelleStufe ? engine.aktuelleStufe(cd, pi, { handIdx: e.index }) : Math.max(0, basis + off);
     if (stufe === cd.level) return e;
     return { ...e, handLevel: stufe };
   });
@@ -10103,7 +10104,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   const matchedAddlType = isReactionSubtype
     ? null
     : _engeGewaehrung ? _engeGewaehrung.typeId
-    : room.engine.findAdditionalActionForCard(pi, cardName, heroIdx, charmedOwner ?? pi, _kreaturGeber);
+    : room.engine.findAdditionalActionForCard(pi, cardName, heroIdx, charmedOwner ?? pi, { ..._kreaturGeber, handIdx: !fromCreation ? handIndex : undefined });
   // ★ Al 29.10. (Friendship + Overheal Shock mit Support Magic Lv 2): eine Karte, die INHAERENT eine Zusatzaktion ist, kostet ohnehin keine Aktion —
   // ein bevorzugter Geber (Friendship, Idej Muras) darf dann NICHT verbraucht werden (und sein Rider, z. B. Friendships Ziehen, feuert nicht).
   const matchedPrefersAddl = !!_engeGewaehrung || (!!matchedAddlType && !isInherentAction && !_hauptOffen
@@ -10212,7 +10213,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   // Karten, die ihr Level im Text nennen (Iceage), lesen es hier.
   try {
     gs._gewirkteStufe = {
-      cardName, turn: gs.turn,
+      cardName, turn: gs.turn, pi,
       level: room.engine.effectiveCardLevel(cardData, pi, { heroIdx, handIdx: fromCreation ? undefined : handIndex }),
     };
   } catch { delete gs._gewirkteStufe; }

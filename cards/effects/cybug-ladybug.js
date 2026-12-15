@@ -167,7 +167,7 @@ module.exports = {
     const fremd = ziele.filter(z => z.owner !== pi);
     const pool = fremd.length > 0 ? fremd : ziele;
     let best = pool[0];
-    for (const z of pool) if ((z.level || 1) > (best.level || 1)) best = z;
+    for (const z of pool) if ((z.level || 1) > (best.level || 1)) best = z;   // stufe-ok: CPU-Wahl, Zielstufe einer Kreatur
     return [best.id];
   },
 

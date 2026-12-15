@@ -60,7 +60,7 @@ function zauberImDeck(engine, pi) {
     const cd = cardDB[name];
     if (!cd || cd.cardType !== 'Spell') continue;
     gesehen.add(name);
-    out.push({ name, source: 'deck', level: cd.level || 0 });
+    out.push({ name, source: 'deck', level: engine.aktuelleStufe(cd, pi, { pileSide: 'deck' }) });   // Stufen-Regel: AKTUELLE Stufe (Castle & Co.) — Anzeige/CPU-Sortierung
   }
   return out;
 }
@@ -112,7 +112,7 @@ module.exports = {
     if (kind !== 'generic' || promptData?.title !== CARD_NAME) return undefined;
     if (promptData.type === 'cardGalleryMulti') {
       const karten = (promptData.cards || []).slice()
-        .sort((a, b) => (b.level || 0) - (a.level || 0));
+        .sort((a, b) => (b.level || 0) - (a.level || 0));   // stufe-ok: Galerieeintrag (Stufe schon aktuell), CPU-Wahl
       const n = promptData.selectCount || 1;
       const wahl = karten.slice(0, n).map(c => c.name);
       return wahl.length > 0 ? { selectedCards: wahl } : undefined;

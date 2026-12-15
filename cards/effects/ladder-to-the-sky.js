@@ -69,7 +69,7 @@ function buildLadderGallery(engine, pi, maxLevel) {
     seen.add(cn);
     out.push({ name: cn, source: 'deck', level: effLvl });
   }
-  out.sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name));
+  out.sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name));   // stufe-ok: Kreaturen-Galerie
   return out;
 }
 
@@ -80,7 +80,7 @@ function ladderSacrificeFilter(engine, pi) {
   return (c) => {
     if (c.inst.turnPlayed === turn) return false;
     if (!c.hasLevel) return false;   // "1 higher than that of the sacrificed Creature": Artifact Creatures haben kein Level (Als Ruling 9.10.)
-    return buildLadderGallery(engine, pi, (c.level || 0) + 1).length > 0;
+    return buildLadderGallery(engine, pi, (c.level || 0) + 1).length > 0;   // stufe-ok: Opferkreatur (c = Brettkreatur)
   };
 }
 
@@ -181,7 +181,7 @@ async function zahleOpfer(engine, pi) {
     confirmClass: 'btn-danger',
     cancellable: true,
     filter: ladderSacrificeFilter(engine, pi),
-    onResolved: (_ctx, picked) => { sacLevel = picked?.[0]?._meta?.level ?? 0; },
+    onResolved: (_ctx, picked) => { sacLevel = picked?.[0]?._meta?.level ?? 0; },   // stufe-ok: Meta der Opferkreatur
   });
   return paid ? sacLevel : null;
 }
@@ -250,7 +250,7 @@ module.exports = {
       if (ps._ladderPending.length === 0) delete ps._ladderPending;
       for (const a of faellig) {
         if (gs.result) return;
-        await doLadderSearch(engine, pi, a.level ?? 0);
+        await doLadderSearch(engine, pi, a.level ?? 0);   // stufe-ok: Opferkreatur
       }
     }
   },

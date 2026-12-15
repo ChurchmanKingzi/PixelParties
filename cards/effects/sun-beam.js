@@ -71,7 +71,7 @@ module.exports = {
           if (sa !== undefined) {
             if (sa) {
               const eigen = (inst.controller ?? inst.owner) === pi;
-              const schafftPlatz = eigen && sa.level <= 1;
+              const schafftPlatz = eigen && sa.level <= 1; // stufe-ok: Ability-Stapel, kein Spell
               if (schafftPlatz) ownSupportAvailable++;
               targets.push({ ...sa, ownSupport: schafftPlatz });
             }

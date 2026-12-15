@@ -49,7 +49,10 @@ function collectAreasFromSource(names, cardDB, source, engine, pi) {
     // Planet in a Bottle und Reality Crack. Cooldin hatte sie als
     // Erster fast richtig (Spell + Attack), aber ohne Creature und ohne
     // den Level-Riegel.
-    if (!isTutorableArea(cd, engine, pi)) continue;
+    // Stufen-Regel: „level 3 or lower" = AKTUELLE Stufe an der Fundstelle (Hand: Kopie `i` mit Ethan/Kristall/Handrabatt — Plaetze hinter der Hand sind Crestinas Vorrat, dort ohne Kopie;
+    // Deck: Stapel-Stufe).
+    const handLen = (engine.gs.players[pi]?.hand || []).length;
+    if (!isTutorableArea(cd, engine, pi, source === 'hand' ? { pileSide: 'hand', handIdx: i < handLen ? i : null } : { pileSide: 'deck' })) continue;
     if (!engine.canPlaceAnotherArea(pi, name)) continue;   // W16c (A04-21): Limit/Dopplung wie der normale Area-Spielweg
     out.push({ name, source, sourceIdx: i });
   }

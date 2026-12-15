@@ -173,12 +173,14 @@ module.exports = {
     // ★ Ruling 2.12.2026: eine Create-Secret-Room-/Ushabti-Karte ohne eigenen Untertyp „Surprise" zählt zwar als Surprise, hat aber keinen Surprise-Effekt —
     // kein Held „could activate it" (`engine.alsSurpriseAktivierbar`), also kein Bonus.
     if (hero && cardData && _traegerKannAusloesen && engine.alsSurpriseAktivierbar(cardName)) {
-      const level = cardData.level || 0;
+      const level = engine.aktuelleStufe(cardData, _discardOwner, { pileSide: 'discard' });   // Stufen-Regel 16.12.: aktuelle Stufe der Surprise
       if (level === 0 && !cardData.spellSchool1) {
         // No requirement — always qualifies
         drawCount++;
       } else if (level > 0 || cardData.spellSchool1) {
-        if (engine.heroMeetsLevelReq(heroOwner, heroIdx, cardData)) drawCount++;   // 29.9.: Brettseite
+        // 29.9.: Brettseite. Stufen-Regel: die Surprise ist KEINE Handkarte — Ethan („while in hand"), Mana Absorbing Crystal und Handrabatte zaehlen nicht (`pileSide`), die Board-Senkung
+        // (Spider Hive: `surpriseAufBrett`) und Castle of the Light Brigade schon.
+        if (engine.heroMeetsLevelReq(heroOwner, heroIdx, cardData, { pileSide: 'discard', surpriseAufBrett: true })) drawCount++;
       }
     }
 

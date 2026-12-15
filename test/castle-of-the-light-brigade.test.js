@@ -180,7 +180,7 @@ test('Wolflesia: der Filter „Stufe ≤ 3" nutzt die wirksame Stufe (Castle sen
   let typ = null;
   const lv4 = (raw.cards || raw).find(c => c.cardType === 'Spell' && c.level === 4 && (c.spellSchool1 === 'Support Magic' || c.spellSchool2 === 'Support Magic') && c.spellSchool1 !== 'Decay Magic' && c.spellSchool2 !== 'Decay Magic');
   assert.ok(lv4, 'Testkarte (Support Lv4) vorhanden');
-  assert.match(lies('cards/effects/wolflesia-the-canine-flower.js'), /effectiveCardLevel\(cardData, ctx\.playerIdx/);
+  assert.match(lies('cards/effects/wolflesia-the-canine-flower.js'), /aktuelleStufeFuerFilter\(cardData/);
   const eng = Object.assign(t.e, { registerAdditionalActionType: (id, cfg) => { typ = cfg; }, grantAdditionalAction() {} });
   w.hooks.onTurnStart({ _engine: eng, card: inst });
   assert.ok(typ, 'Filter registriert');
@@ -198,4 +198,16 @@ test('Celia/Shamanic Curse: der +1-Zuschlag liegt NACH der Castle-Senkung und he
   t.e._levelZuschlaege = [{ pi: 0, heroIdx: 0, amount: 1, filter: (cd) => cd?.name === 'Healing Melody' }];
   assert.equal(t.e.effectiveCardLevel(hm, 0, { heroIdx: 0 }), 2, '1 (Castle) + 1 (Zuschlag) = gedruckte Stufe 2');
   t.e._levelZuschlaege = [];
+});
+
+test('spellStufeImFlug: der Merkzettel (Stufe zum Zeitpunkt der Aktivierung, inkl. Ethan/Kristall) gewinnt; fremder Wirker oder alter Zug nicht', () => {
+  const t = neu();
+  const hm = karte('Healing Melody');
+  t.gs._gewirkteStufe = { cardName: 'Healing Melody', turn: t.gs.turn, pi: 0, level: 1 };
+  assert.equal(t.e.spellStufeImFlug(hm, { owner: 0 }, 1), 1, 'Merkzettel (z. B. Ethan −1)');
+  t.gs._gewirkteStufe.level = 3;
+  assert.equal(t.e.spellStufeImFlug(hm, { owner: 0 }, 1), 3, 'Merkzettel (z. B. Kristall +1)');
+  assert.equal(t.e.spellStufeImFlug(hm, { owner: 1 }, 0), 2, 'anderer Wirker: Merkzettel gilt nicht');
+  t.gs._gewirkteStufe.turn = t.gs.turn + 5;
+  assert.equal(t.e.spellStufeImFlug(hm, { owner: 0 }, 1), 2, 'alter Merkzettel wird ignoriert');
 });

@@ -66,7 +66,7 @@ function aktivierendeCreature(gs, pi) {
 function cpuWahl(engine, oppIdx, inst) {
   const hand = (engine.gs.players[oppIdx]?.hand || []).length;
   const cd = (inst && (engine.getEffectiveCardData?.(inst) || engine._getCardDB()[inst.name])) || null;
-  const stufe = Number.isFinite(cd?.level) ? cd.level : 0;
+  const stufe = Number.isFinite(cd?.level) ? cd.level : 0;   // stufe-ok: CPU-Heuristik, Kreatur
   if (hand >= 6) return OPT_DISCARD;
   if (hand >= 4 && stufe >= 2) return OPT_DISCARD;
   return OPT_FALL;

@@ -92,7 +92,7 @@ module.exports = {
     const scored = validTargets.map(t => {
       const inst = t.cardInstance;
       const cd = cardDB[t.cardName];
-      const level = cd?.level || 0;
+      const level = cd?.level || 0;   // stufe-ok: CPU-Bewertung von Kreaturen
       const hp = inst?.counters?.currentHp ?? cd?.hp ?? 0;
       const sideMult = (t.owner === cpuIdx) ? 1 : 2; // opp first
       return { id: t.id, score: sideMult * (level * 100 + hp) };

@@ -47,7 +47,7 @@ function brettStufen(engine) {
     if (engine.isEquipInZone(inst.name, inst)) continue;
     const cd = engine.getEffectiveCardData(inst);
     if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;
-    const lvl = Number(cd.level);
+    const lvl = Number(cd.level);   // stufe-ok: Kreaturen, Kartentext „original levels“
     if (Number.isFinite(lvl) && lvl > 0) summe += lvl;
   }
   return summe;
@@ -83,7 +83,7 @@ module.exports = {
     // Wird eine Karte AUF DEM BRETT geprüft (Instanz kommt mit), gilt die Senkung nicht — nur „in your hand".
     if (evalOpts?.inst && !['hand', 'creationZone'].includes(evalOpts.inst.zone)) return 0;   // Hand oder Crestinas Vorrat
     if (!selbstsenkungZaehlt(engine, inst, CARD_NAME, ownerIdx)) return 0;
-    const deckel = Math.max(0, (Number(cardData.level) || 0) - 1);      // Mindeststufe 1
+    const deckel = Math.max(0, (Number(cardData.level) || 0) - 1);      // Mindeststufe 1 — stufe-ok: eigene gedruckte Stufe der Kreatur (Handsenkung ‚to a minimum of 1‘)
     return Math.min(brettStufen(engine), deckel);
   },
 

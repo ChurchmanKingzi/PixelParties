@@ -36,7 +36,7 @@ module.exports = {
 
   canBypassLevelReqForCard(gs, playerIdx, heroIdx, cardData) {
     if (!cardData || cardData.cardType !== 'Attack') return false;   // Attacks sind ein eigener cardType
-    return (cardData.level || 0) <= MAX_FREE_ATTACK_LEVEL;
+    return (cardData.level || 0) <= MAX_FREE_ATTACK_LEVEL; // stufe-ok: nur Attacks (cardType Attack), kein Spell
   },
 
   hooks: {

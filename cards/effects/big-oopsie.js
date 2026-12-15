@@ -88,7 +88,7 @@ module.exports = {
       }
       const cd = t.cardInstance ? (engine.getEffectiveCardData(t.cardInstance) || {}) : {};
       const hp = (cd.hp ?? Infinity) - (t.cardInstance?.counters?.damageTaken || 0);
-      return hp <= dmg ? 100 + 40 * (cd.level || 0) : dmg / 2;
+      return hp <= dmg ? 100 + 40 * (cd.level || 0) : dmg / 2;   // stufe-ok: CPU-Wert einer Kreatur
     };
     const eigene = validTargets.filter(t => t.owner === playerIdx && !t.ineligible);
     const liste = (eigene.length ? eigene : validTargets.filter(t => !t.ineligible)).sort((a, b) => verlust(a) - verlust(b));

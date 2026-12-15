@@ -88,7 +88,7 @@ function waehlbareHelden(engine, pi) {
 
 /** Aktuelles Level eines Opferkandidaten (Grundlevel + Aenderungen). */
 function aktuellesLevel(c) {
-  return (c?.level || 0) + (c?.inst?.counters?.level || 0);
+  return (c?.level || 0) + (c?.inst?.counters?.level || 0); // stufe-ok: Kreatur, kein Spell (Opfer-Kreaturen)
 }
 
 const FADEN_MS = 1500;

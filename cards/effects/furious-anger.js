@@ -40,11 +40,14 @@ const CARD_NAME = 'Furious Anger';
 const MAX_LEVEL = 2;
 
 /** Spell mit Level ≤ 2 (wirksames Level fuer diesen Spieler)? */
-function passenderSpell(engine, pi, name) {
+function passenderSpell(engine, pi, name, heroIdx) {
   if (!name || name === CARD_NAME) return false;
   const cd = engine._getCardDB()[name];
   if (!cd || !hasCardType(cd, 'Spell')) return false;
-  const lvl = engine.effectiveCardLevel?.(cd, pi) ?? cd.level ?? 0;
+  // Stufen-Regel (16.12.2026): AKTUELLE Stufe der Handkopie — der Filter kennt nur den Namen, `aktuelleStufeFuerFilter` nimmt die niedrigste aktuelle Stufe aller Kopien
+  // (Ethan, Castle, Handrabatt dieser Kopie wie Divine Gift of Magic, Kristall); vorher blieben die Rabatte je Kopie draussen (`effectiveCardLevel` ohne Handplatz).
+  const lvl = engine.aktuelleStufeFuerFilter ? engine.aktuelleStufeFuerFilter(cd, { playerIdx: pi, heroIdx })
+    : (engine.effectiveCardLevel?.(cd, pi) ?? cd.level ?? 0);   // stufe-ok: Rückfall ohne Engine
   return (lvl ?? 0) <= MAX_LEVEL;
 }
 
@@ -53,7 +56,7 @@ function passenderSpell(engine, pi, name) {
 function folgeSpells(engine, pi, heroIdx, seite = pi) {
   const cardDB = engine._getCardDB();
   return engine.getHeroEligibleActionCards(pi, heroIdx, seite)
-    .filter(n => cardDB[n]?.cardType === 'Spell' && passenderSpell(engine, pi, n));
+    .filter(n => cardDB[n]?.cardType === 'Spell' && passenderSpell(engine, pi, n, heroIdx));
 }
 
 module.exports = {
@@ -98,7 +101,7 @@ module.exports = {
       title: CARD_NAME,
       description: `${held.name} is furious! Use a level ${MAX_LEVEL} or lower Spell from your hand as an additional Action.`,
       allowedCardTypes: ['Spell'],
-      cardNameFilter: (name) => passenderSpell(engine, pi, name),
+      cardNameFilter: (name) => passenderSpell(engine, pi, name, casterIdx),
       skipAbilities: true,
       skipHeroEffects: true,
       cancellable: true,

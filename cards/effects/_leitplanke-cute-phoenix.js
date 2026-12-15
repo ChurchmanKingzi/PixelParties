@@ -230,7 +230,7 @@ function phoenixStufeBald(engine, pi) {
   const cd = cardDB(engine)[PHOENIX];
   if (!ps || !cd) return false;
   const schule = cd.spellSchool1 || 'Summoning Magic';
-  const ziel = Number(cd.level) || 3;
+  const ziel = Number(cd.level) || 3;   // stufe-ok: Kreatur Phoenix
   const hand = ps.hand || [];
   const aufHand = hand.filter(n => n === schule || n === 'Performance').length;
   const imDeck = (ps.mainDeck || []).includes(schule);

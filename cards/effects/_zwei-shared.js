@@ -72,7 +72,7 @@ function eigeneStapel(engine, pi) {
     if (t.type !== 'ability' && !t.istEchteAbility) continue;
     const hero = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
     if (!hero?.name || hero.hp <= 0) continue;
-    if (t.level >= 3) continue;
+    if (t.level >= 3) continue;   // stufe-ok: Ability-Stapelstufe
     const ort = engine.abilityZielOrt(t.owner, t.heroIdx, TRAEGER, t.zoneKind === 'support' ? { wunschSupport: t.slotIdx, wunschArt: 'support' } : { wunschZone: t.slotIdx });
     if (!ort || ort.art !== (t.zoneKind === 'support' ? 'support' : 'ability') || ort.slot !== t.slotIdx) continue;
     out.push(t);

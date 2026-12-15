@@ -120,7 +120,7 @@ module.exports = {
 
     const cd = engine._getCardDB()[CARD_NAME];
     const aktuell = typeof inst.counters?.levelSet === 'number'
-      ? inst.counters.levelSet : (cd?.level || 0);
+      ? inst.counters.levelSet : (cd?.level || 0);   // stufe-ok: Kreatur (Gnom, eigene Stufe in Hand/Brett)
 
     const wahl = await engine.promptGeneric(pi, {
       type: 'optionPicker',
@@ -164,7 +164,7 @@ module.exports = {
     const pi = ctx.cardOwner;                    // Z1 (C03-02): fragen/entscheiden darf der KONTROLLEUR (bei Diebstahl nicht der Besitzer)
     const seite = engine.physicalSide(ich) ?? pi;   // Bild auf die BRETTSEITE
     const cd = engine.getEffectiveCardData(ich) || engine._getCardDB()[CARD_NAME];
-    const aktuell = cd?.level || 0;
+    const aktuell = cd?.level || 0;   // stufe-ok: Kreatur (Gnom auf dem Brett)
 
     const wahl = await engine.promptGeneric(pi, {
       type: 'optionPicker',

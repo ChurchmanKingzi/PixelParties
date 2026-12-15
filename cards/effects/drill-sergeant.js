@@ -60,7 +60,7 @@ function eligibleHandCards(engine, pi) {
     const vorrat = i >= handLaenge;
     const cd = db[name];
     if (!cd || !isSummonablePileCreature(cd)) continue;
-    if (typeof cd.level !== 'number' || engine.effectiveCardLevel(cd, pi, vorrat ? {} : { handIdx: i }) > MAX_LEVEL) continue;   // N3-15: Handstufe nach Senkung
+    if (typeof cd.level !== 'number' || engine.effectiveCardLevel(cd, pi, vorrat ? {} : { handIdx: i }) > MAX_LEVEL) continue;   // N3-15: Handstufe nach Senkung — stufe-ok: Kreatur (isSummonablePileCreature davor), Stufe läuft über effectiveCardLevel
     // N3-08 (Al, Welle 25: „Korrekt"): Elusive Hind / Plant Golem („Summon this card into a free Support Zone of a Hero your opponent controls")
     // werden bei vollem Gegnerbrett gar nicht erst angeboten (wie Psychic Scout / Slave Trader) - nur dieser Teil von `canSummon` gilt beim Platzieren.
     if (loadCardEffect(name)?.playOnOppSideOnly && !engine.isCreatureSummonable(name, pi)) continue;

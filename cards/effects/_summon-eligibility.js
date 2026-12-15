@@ -272,7 +272,7 @@ function heroAgiert(hero, engine = null, pi = null) {
  * @param {number} physOwner Brettseite des Helden · @param {object} cd Kartendaten der Kreatur
  */
 function beschwoerStufeOk(engine, physOwner, heroIdx, cd) {
-  if (!cd || (cd.level || 0) <= 0) return true;
+  if (!cd || (cd.level || 0) <= 0) return true;   // stufe-ok: Kreatur (Beschwörung)
   return !engine.heroAbilityLevelsBlanked(physOwner, heroIdx);
 }
 

@@ -100,7 +100,7 @@ module.exports = {
     // Schule. Eine Artifact-Creature zaehlt beim Beschwoeren als
     // Creature, deshalb `hasCardType` statt eines Gleichheitstests.
     if (!cardData || !hasCardType(cardData, 'Creature')) return { coverable: false, discardCost: 0 };
-    if ((cardData.level ?? 0) > MAX_CREATURE_LEVEL) return { coverable: false, discardCost: 0 };
+    if ((cardData.level ?? 0) > MAX_CREATURE_LEVEL) return { coverable: false, discardCost: 0 }; // stufe-ok: Kreatur, kein Spell (Creature-Filter davor)
     if (gap <= 0) return { coverable: true, discardCost: 0 };
     if (staerke >= gap) return { coverable: true, discardCost: 0 };
     return { coverable: false, discardCost: 0 };

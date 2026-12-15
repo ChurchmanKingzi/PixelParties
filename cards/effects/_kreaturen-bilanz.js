@@ -53,7 +53,7 @@ function kreaturWert(engine, inst, opts = {}) {
   let cd = null;
   try { cd = engine.getEffectiveCardData?.(inst) || engine._getCardDB?.()[inst.name]; } catch { cd = null; }
   cd = cd || {};
-  let lvl = num(cd.level);
+  let lvl = num(cd.level);   // stufe-ok: Kreatur / Anti-Magic-Buffstufe; Spell-Stufe folgt per aktuelleStufe
   try { const l = engine.kreaturLevelJetzt?.(inst); if (Number.isFinite(l)) lvl = l; } catch { /* Basiswert */ }
   const maxHp = num(inst.counters?.maxHp ?? cd.hp);
   const hp = num(inst.counters?.currentHp ?? cd.hp);
@@ -405,7 +405,7 @@ function zweitwurfChance(engine, k) {
       if (!z || z.kind !== typ) continue;
       if (typ === 'Spell' && data.spellSchool1 !== z.zauberSchule && data.spellSchool2 !== z.zauberSchule) continue;
       const stufe = engine.countAbilitiesForSchool(z.faehigkeit, engine.gs.players[physOwner]?.abilityZones?.[heroIdx] || []);
-      if ((data.level || 0) >= stufe) continue;
+      if ((data.level || 0) >= stufe) continue;   // stufe-ok: Kartentext der Zusatzziel-Helden sagt „original level"
       const wirkerBekannt = Number.isInteger(k.heroIdx) && k.heroIdx >= 0 && typeof k.heroOwner === 'number';
       const w = wirkerBekannt ? ((physOwner === k.heroOwner && heroIdx === k.heroIdx) ? 0.85 : 0) : 0.5;
       best = Math.max(best, w);
@@ -582,8 +582,8 @@ function kreaturGeschuetztVor(engine, quelle, inst, art, opts = {}) {
       const am = inst.counters?.buffs?.magic_immune;
       if (am && istZauber && !piercing) {
         let lvl = null, bypass = false;
-        try { lvl = engine._getCardDB()?.[q.name]?.level ?? null; bypass = !!require('./_loader').loadCardEffect(q.name)?.bypassesMagicImmune; } catch { /* unbekannt */ }
-        if (!bypass && (lvl == null || (am.level ?? 99) >= lvl)) return ja('Anti Magic');
+        try { const qcd = engine._getCardDB()?.[q.name]; lvl = qcd?.level ?? null; if (lvl != null && hasCardType(qcd, 'Spell') && Number.isInteger(verursacher) && engine.aktuelleStufe) lvl = engine.aktuelleStufe(qcd, verursacher, { pileSide: 'flug' });   /* Stufen-Regel: Anti Magic liest die AKTUELLE Stufe des Spells */ bypass = !!require('./_loader').loadCardEffect(q.name)?.bypassesMagicImmune; } catch { /* unbekannt */ }   // stufe-ok: Kreatur / Anti-Magic-Buffstufe; Spell-Stufe folgt per aktuelleStufe
+        if (!bypass && (lvl == null || (am.level ?? 99) >= lvl)) return ja('Anti Magic');   // stufe-ok: Kreatur / Anti-Magic-Buffstufe; Spell-Stufe folgt per aktuelleStufe
       }
       if (engine.isDarkOceanActive?.() && !piercing) {
         const durch = dt === 'attack' || dt === 'spell' || dt.endsWith('_spell');

@@ -126,8 +126,10 @@ function predictedDamage(engine, hero, pi, entry, piercing) {
   if (!piercing.cannotBeNegated && hero.buffs?.magic_immune && entry.source?.name) {
     const cd = engine._getCardDB()[entry.source.name];
     if (cd?.cardType === 'Spell') {
-      const stufe = hero.buffs.magic_immune.level;
-      if (typeof stufe === 'number' && (cd.level || 0) <= stufe) {
+      const stufe = hero.buffs.magic_immune.level;   // stufe-ok: Anti-Magic-Buffstufe
+      // Stufen-Regel (16.12.2026): Anti Magic schaut auf die AKTUELLE Stufe des Spells (wie die Engine, `_spellLevelAlsQuelle`: Merkzettel des gewirkten Spells, sonst Flug-Stufe).
+      const quellStufe = engine._spellLevelAlsQuelle ? engine._spellLevelAlsQuelle(entry.source.name, null, entry.source) : null;
+      if (typeof stufe === 'number' && (quellStufe ?? engine.aktuelleStufe(cd, entry?.sourceOwner ?? entry?.source?.owner ?? 0, { pileSide: 'flug' })) <= stufe) {
         const srcScript = loadCardEffect(entry.source.name);
         if (!srcScript?.bypassesMagicImmune) return 0;
       }

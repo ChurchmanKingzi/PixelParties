@@ -148,7 +148,7 @@ module.exports = {
     if (!sourceCd) return null;
 
     // W34a: ein Effekt, der als Spell zählt, hat als Stufe das Ability-Level seines Helden (`_spellLevelAlsQuelle`); eine Spell-Karte ihre gedruckte Stufe.
-    const spellLevel = hasCardType(sourceCd, 'Spell') ? (sourceCd.level || 0)
+    const spellLevel = hasCardType(sourceCd, 'Spell') ? engine.spellStufeImFlug(sourceCd, sourceInfo, ownerIdx)   // 16.12.: wirksame Stufe des Spells im Flug (Castle of the Light Brigade & Co.)
       : (engine._spellLevelAlsQuelle(sourceCard, sourceInfo?.damageType, sourceInfo?.cardInstance || sourceInfo) || 0);
 
     // ── Animation: Magic Mirror shimmer on host Hero ──

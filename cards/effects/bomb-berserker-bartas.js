@@ -45,6 +45,7 @@ module.exports = {
 
   hooks: {
     afterSpellResolved: (ctx) => zweitzielAngebot(ctx, {
+      stufe: 'original',   // Kartentext: "original level"
       heldName: 'Bomb Berserker Bartas', kind: 'Spell',
       zauberSchule: 'Destruction Magic', faehigkeit: 'Destruction Magic',
       logTyp: 'bartas_second_cast', logFeld: 'spell',

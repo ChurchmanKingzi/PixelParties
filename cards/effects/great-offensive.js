@@ -81,7 +81,7 @@ function eigeneAktivKreaturen(engine, pi) {
     const cd = inst.counters?._cardDataOverride
       || engine._getCardDB()[inst.counters?._effectOverride || inst.name];
     if (!hasNumericCreatureLevel(cd)) continue;
-    if (Math.max(0, cd.level + (inst.counters?.level || 0)) > 2) continue;
+    if (Math.max(0, cd.level + (inst.counters?.level || 0)) > 2) continue;   // stufe-ok: Kreatur (Grundstufe + counters.level)
     out.push(inst);
   }
   out.sort((a, b) => (a.heroIdx - b.heroIdx) || (a.zoneSlot - b.zoneSlot));

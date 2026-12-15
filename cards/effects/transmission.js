@@ -64,10 +64,10 @@ function wirkbar(engine, pi, oi) {
   return (ps.discardPile || []).length > 0;
 }
 
-/** Grober Kartenwert für die CPU (hoch = dem Gegner nicht gönnen). */
-function kartenWert(engine, name) {
+/** Grober Kartenwert für die CPU (hoch = dem Gegner nicht gönnen); die Karte liegt in der Ablage von `pi`. */
+function kartenWert(engine, name, pi) {
   const cd = engine._getCardDB()[name] || {};
-  let v = (cd.level || 0) * 1.5 + (cd.cost || 0) / 4;
+  let v = engine.aktuelleStufe(cd, pi, { pileSide: 'discard' }) * 1.5 + (cd.cost || 0) / 4;
   if (cd.cardType === 'Creature') v += (cd.hp || 0) / 60 + 1;
   else if (cd.cardType === 'Attack' || cd.cardType === 'Spell') v += 1.5;
   else if (cd.cardType === 'Artifact') v += 1;
@@ -164,7 +164,7 @@ module.exports = {
     const karten = promptData.cards || [];
     if (karten.length === 0) return undefined;
     let best = karten[0], bestV = Infinity;
-    for (const k of karten) { const v = kartenWert(engine, k.name); if (v < bestV) { bestV = v; best = k; } }
+    for (const k of karten) { const v = kartenWert(engine, k.name, engine._cpuPlayerIdx); if (v < bestV) { bestV = v; best = k; } }
     return { cardName: best.name, source: best.source };
   },
 };

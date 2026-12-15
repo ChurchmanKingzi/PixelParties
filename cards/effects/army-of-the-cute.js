@@ -169,7 +169,7 @@ module.exports = {
       // Per-copy entries; drop any single Creature already over budget
       // (it can never be part of a legal pick — keeps the gallery clean
       // on top of the client-side grey-out).
-      const gallery = cuteGallery(engine, pi, heroIdx, hs).filter(e => (e.level || 0) <= cap);
+      const gallery = cuteGallery(engine, pi, heroIdx, hs).filter(e => (e.level || 0) <= cap);   // stufe-ok: Galerieeintrag einer Kreatur (Stufe schon effektiv)
       if (gallery.length === 0) {
         gs._spellCancelled = true;
         engine.log('army_of_the_cute_fizzle', { player: ps.username, reason: 'no_affordable_cute' });
@@ -212,7 +212,7 @@ module.exports = {
         .filter(p => typeof p.n === 'string' && isArmyPick(engine, cardDB[p.n], pi, heroIdx, hs));
       const chosen = _paare.map(p => p.n);
       const totalLvl = selectedIndices
-        ? selectedIndices.reduce((s, i) => s + (gallery[i]?.level || 0), 0)
+        ? selectedIndices.reduce((s, i) => s + (gallery[i]?.level || 0), 0)   // stufe-ok: Galerieeintrag einer Kreatur (Stufe schon effektiv)
         : chosen.reduce((s, n) => s + (engine.effectiveCardLevel(cardDB[n], pi) || 0), 0);
       if (chosen.length === 0 || totalLvl > cap || (!teilt && chosen.length > free.length)) {
         engine.log('army_of_the_cute_invalid_pick', {

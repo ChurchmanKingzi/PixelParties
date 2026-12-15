@@ -96,7 +96,7 @@ function passendeZauber(engine, pi) {
     const cd = cardDB[name];
     if (!cd || cd.cardType !== 'Spell') continue;
     if (engine.areaKarteGesperrt(cd, pi, { kapazitaet: true })) continue;     // Als Ruling (Al 27.10.): Reality Crack („cannot play another Area") / Shipwrecked — eine Area ist nicht spielbar; Als Fix (Al 27.10.): auch ohne Platz in der Area Zone (Limit 1, Spatial Crevice 3 VERSCHIEDENE) bzw. als Dublette nicht
-    if ((cd.level || 0) > MAX_LEVEL) continue;          // GEDRUCKTES Level
+    if ((cd.level || 0) > MAX_LEVEL) continue;          // GEDRUCKTES Level — stufe-ok: original level laut Kartentext
     const schulen = [cd.spellSchool1, cd.spellSchool2].filter(Boolean);
     if (schulen.length === 0) continue;                 // ohne Schule kein Kandidat
     if (!schulen.some(s => !vorhanden.has(s))) continue;
@@ -113,7 +113,7 @@ function passendeZauber(engine, pi) {
     // Heldenbeschränkungen, Duigno/Mission („as an additional Action") …
     if (faehigeHelden(engine, pi, name).length === 0) continue;
     gesehen.add(name);
-    out.push({ name, source: 'hand', level: cd.level || 0 });
+    out.push({ name, source: 'hand', level: cd.level || 0 });   // stufe-ok: original level laut Kartentext
   }
   return out;
 }
@@ -178,7 +178,7 @@ module.exports = {
       const karten = promptData.cards || [];
       if (karten.length === 0) return undefined;
       let beste = karten[0];
-      for (const k of karten) if ((k.level || 0) > (beste.level || 0)) beste = k;
+      for (const k of karten) if ((k.level || 0) > (beste.level || 0)) beste = k;   // stufe-ok: original level laut Kartentext
       return { cardName: beste.name, source: 'hand' };
     }
     return undefined;
@@ -212,7 +212,7 @@ module.exports = {
       if (schritt === 'spell') {
         const wahl = await engine.promptSpellAuswahl(pi, {   // W48a: Zeitfenster der Spell-Auswahl (keine Surprise aktivierbar)
           type: 'cardGallery',
-          cards: kandidaten.map(k => ({ name: k.name, source: 'hand', level: k.level })),
+          cards: kandidaten.map(k => ({ name: k.name, source: 'hand', level: k.level })),   // stufe-ok: original level laut Kartentext (Anzeige)
           title: CARD_NAME,
           description: 'Choose a Spell from your hand whose Spell School none of your Heroes has. '
             + 'It is cast regardless of its level.',

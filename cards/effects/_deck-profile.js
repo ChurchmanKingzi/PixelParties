@@ -1161,15 +1161,17 @@ function protectionDecision(engine, pi, cardName, meta) {
 function classifyPlacementTags(engine, pi, cardData, heroSchoolLvl) {
   const tags = [];
   try {
-    const slack = Math.max(0, (heroSchoolLvl || 0) - (cardData.level || 0));
+    const slack = Math.max(0, (heroSchoolLvl || 0) - (engine.aktuelleStufeFuerFilter ? engine.aktuelleStufeFuerFilter(cardData, { playerIdx: pi }) : engine.originalStufe(cardData)));
     tags.push('plc:slack:' + (slack >= 2 ? '2+' : String(slack)));
     const ps = engine.gs?.players?.[pi];
     const db = engine._getCardDB ? engine._getCardDB() : null;
     if (ps && db) {
-      for (const n of ps.hand || []) {
+      const handListe = ps.hand || [];
+      for (let hi = 0; hi < handListe.length; hi++) {
+        const n = handListe[hi];
         if (n === cardData.name) continue;
         const cd = db[n];
-        if (cd && cd.cardType === 'Creature' && (cd.level || 0) >= 3) { tags.push('plc:bigwait'); break; }
+        if (cd && cd.cardType === 'Creature' && engine.aktuelleStufe(cd, pi, { handIdx: hi }) >= 3) { tags.push('plc:bigwait'); break; }
       }
     }
   } catch { /* defensiv */ }
@@ -1946,7 +1948,7 @@ function classifyBounceTags(engine, pi, victim) {
       tags.push('bnc:val:' + (val >= 55 ? 'hi' : val >= 25 ? 'mid' : 'lo'));
     }
     // (2) Level (auch ohne Profil verfügbar)
-    const lvl = vCd?.level || 0;
+    const lvl = vCd?.level || 0;   // stufe-ok: Kreatur auf dem Brett, Merkmal des gelernten bnc:lvl-Kanals (Identität des Opfers, gedruckt)
     tags.push('bnc:lvl:' + (lvl >= 3 ? '3+' : String(lvl)));
     // (3) Liegt schon eine Kopie auf der Hand? Dann bringt der Bounce
     // keinen neuen Trigger-Träger, sondern nur eine Dublette.
@@ -1959,7 +1961,7 @@ function classifyBounceTags(engine, pi, victim) {
     let sacs = [];
     try { sacs = engine.getSacrificableCreatures ? (engine.getSacrificableCreatures(pi) || []) : []; } catch {}
     const cnt = sacs.length;
-    const sum = sacs.reduce((a, c) => a + (c.level || 0), 0);
+    const sum = sacs.reduce((a, c) => a + (c.level || 0), 0);   // stufe-ok: Wrapper aus getSacrificableCreatures (Kreaturenstufe wie im Opferpreis, kein Spell)
     // getSacrificableCreatures liefert WRAPPER {inst, level, cardName} —
     // die Identität hängt an c.inst, nicht am Wrapper selbst.
     const inPool = sacs.some(c => {
@@ -2016,7 +2018,7 @@ function sacrificeSpecReady(engine, pi, cardName) {
     if (!(msl > 0)) return false;
     let sacs = [];
     try { sacs = engine.getSacrificableCreatures ? (engine.getSacrificableCreatures(pi) || []) : []; } catch {}
-    const sum = sacs.reduce((a, c) => a + (c.level || 0), 0);
+    const sum = sacs.reduce((a, c) => a + (c.level || 0), 0);   // stufe-ok: Wrapper aus getSacrificableCreatures (Kreaturenstufe wie im Opferpreis, kein Spell)
     if (!(sacs.length >= mcnt && sum >= msl)) return false;
     // ── Die KARTE hat das letzte Wort (Messung 30.7.) ────────────────
     // `getSacrificableCreatures` liefert die ROHE Opfer-Menge ohne die
@@ -2148,7 +2150,7 @@ function classifyPlayOrderTags(engine, pi, cardName) {
     try { cd = engine._getCardDB ? engine._getCardDB()[cardName] : null; } catch { cd = null; }
     if (cd) {
       if (cd.cardType) tags.push('pord:type:' + String(cd.cardType).toLowerCase());
-      if (typeof cd.level === 'number') tags.push('pord:lvl:' + stufe(cd.level, [0, 1, 2], ['0', '1', '2', '3+']));
+      if (typeof cd.level === 'number') tags.push('pord:lvl:' + stufe(cd.level, [0, 1, 2], ['0', '1', '2', '3+']));   // stufe-ok: Kartenmerkmal gelernter Modelle (pord:lvl, gedruckte Stufe als Identität)
     }
 
     // (3) Phase — MP1, Action Phase und MP2 sind voellig verschiedene
@@ -3256,7 +3258,7 @@ function poolFeatureValue(engine, pi, quelle, karte) {
     };
     const merkmale = [];
     if (cd.cardType) merkmale.push('ft:type:' + String(cd.cardType).toLowerCase().replace(/\s+/g, '-'));
-    if (typeof cd.level === 'number') merkmale.push('ft:lvl:' + stufe2(cd.level, [0, 1, 2], ['0', '1', '2', '3+']));
+    if (typeof cd.level === 'number') merkmale.push('ft:lvl:' + stufe2(cd.level, [0, 1, 2], ['0', '1', '2', '3+']));   // stufe-ok: Kartenmerkmal gelernter Modelle (ft:lvl, gedruckte Stufe als Identität)
     if (typeof cd.cost === 'number') merkmale.push('ft:cost:' + stufe2(cd.cost, [0, 2, 5], ['0', '1-2', '3-5', '6+']));
     if (cd.spellSchool1) merkmale.push('ft:school:' + String(cd.spellSchool1).toLowerCase().replace(/\s+/g, '-'));
     if (typeof cd.hp === 'number' && cd.hp > 0) merkmale.push('ft:hp:' + stufe2(cd.hp, [100, 300], ['lo', 'mid', 'hi']));
@@ -3499,7 +3501,7 @@ function abilityLossTags(engine, pi, eintraege, extra = {}) {
   const tags = [];
   try {
     const list = Array.isArray(eintraege) ? eintraege : [];
-    const karten = list.reduce((s, e) => s + Math.max(1, e?.level || 1), 0);
+    const karten = list.reduce((s, e) => s + Math.max(1, e?.level || 1), 0);   // stufe-ok: Ability-Stapelhöhe, keine Kartenstufe
     tags.push(`kost:n:${karten >= 3 ? '3+' : karten}`);
     tags.push(`kost:arten:${list.length >= 3 ? '3+' : list.length}`);
     let kern = false, benutzt = 0, hoechste = 0;
@@ -3507,7 +3509,7 @@ function abilityLossTags(engine, pi, eintraege, extra = {}) {
       if (e?.type === 'ability' && _abilityCostSchoolWeight(engine, pi, e.cardName) >= AC_SCHOOL_CORE) kern = true;
       const u = engine._schoolUse?.[pi]?.[e?.cardName];
       benutzt += (u?.casts || 0) + (u?.activations || 0);
-      hoechste = Math.max(hoechste, e?.level || 1);
+      hoechste = Math.max(hoechste, e?.level || 1);   // stufe-ok: Ability-Stapelhöhe, keine Kartenstufe
     }
     tags.push(`kost:kern:${kern ? 'ja' : 'nein'}`);
     tags.push(`kost:benutzt:${benutzt === 0 ? '0' : (benutzt <= 2 ? '1-2' : '3+')}`);

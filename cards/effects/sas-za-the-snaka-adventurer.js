@@ -159,7 +159,7 @@ module.exports = {
       if (usesLeft(hero, engine.gs, zaehler) <= 0) return;
 
       const cd = engine._getCardDB()[tot.name];
-      const stufe = cd?.level || 0;
+      const stufe = cd?.level || 0; // stufe-ok: Kreatur, kein Spell (gefallene Kreatur)
       if (stufe <= 0) return;                 // Stufe 0 → nichts zu ziehen
 
       // ★ Gezaehlt wird die AUSLOESUNG, nicht die Kartenzahl.

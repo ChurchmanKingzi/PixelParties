@@ -76,7 +76,7 @@ module.exports = {
     if (promptData?.type === 'handPick' && promptData.title === CARD_NAME && !engine._cpuBrainInstalled) {
       const ps = engine.gs.players[engine._cpuPlayerIdx];
       const db = engine._getCardDB();
-      const wert = (i) => { const cd = db[ps?.hand?.[i]] || {}; return (cd.level || 0) * 10 + (cd.cost || 0) + (cd.cardType === 'Ascended Hero' ? 200 : 0); };
+      const wert = (i) => { const cd = db[ps?.hand?.[i]] || {}; return engine.aktuelleStufe(cd, engine._cpuPlayerIdx, { handIdx: i }) * 10 + (cd.cost || 0) + (cd.cardType === 'Ascended Hero' ? 200 : 0); };   // aktuelle Stufe der Handkopie
       const n = promptData.maxSelect || 1;
       const idx = (promptData.eligibleIndices || []).slice().sort((a, b) => wert(a) - wert(b)).slice(0, n);
       return { selectedCards: idx.map(i => ({ handIndex: i, cardName: ps.hand[i] })) };

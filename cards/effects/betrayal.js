@@ -158,7 +158,7 @@ function heldTauglich(engine, pi, heroIdx) {
 function kreaturWert(engine, t) {
   const inst = t.cardInstance;
   const cd = (inst ? engine.getEffectiveCardData(inst) : null) || engine._getCardDB()[t.cardName] || {};
-  return (cd.level || 0) * 2 + (cd.hp || 0) / 60 + (cd.atk || 0) / 40;
+  return (cd.level || 0) * 2 + (cd.hp || 0) / 60 + (cd.atk || 0) / 40;   // stufe-ok: CPU-Wert einer Kreatur
 }
 
 // ── Zahlung und Bilder ──────────────────────────────────────────────────

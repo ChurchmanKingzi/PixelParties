@@ -348,7 +348,8 @@ function loeschAntwort(engine, pi, promptData) {
   // Gegnerische Karten: die für den Gegner wertvollsten zuerst (nimmt ihm Rückhol-Ziele).
   const wertFuerGegner = (name) => {
     try { const v = engine._cpuEstimateHandValue?.(oi, name); if (Number.isFinite(v)) return v; } catch { /* Schätzung optional */ }
-    return engine._getCardDB()[name]?.level || 0;
+    const cd = engine._getCardDB()[name];
+    return cd && typeof engine.aktuelleStufe === 'function' ? engine.aktuelleStufe(cd, oi, { pileSide: 'discard' }) : 0;   // gegnerische Ablage: aktuelle Stufe
   };
   fremde.sort((a, b) => wertFuerGegner(b.name) - wertFuerGegner(a.name));
   const gewaehlt = [...eigene.slice(0, wahl.j), ...fremde.slice(0, wahl.c - wahl.j)];

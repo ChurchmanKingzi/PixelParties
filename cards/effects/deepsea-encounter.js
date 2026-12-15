@@ -102,7 +102,7 @@ module.exports = {
     const handNames = new Set([...(ps.hand || []), ...(engine.isCreationZoneUsable(pi) ? (ps.creationZone || []) : [])]);
     for (const tgt of ownCreatureTargets) {
       const bouncedName = tgt.cardName;
-      const bouncedLevel = cardDB[bouncedName]?.level || 0;
+      const bouncedLevel = cardDB[bouncedName]?.level || 0;   // stufe-ok: Kreatur (Zielwahl nur Kreaturen)
       const maxLevel = bouncedLevel + 1;
       for (const name of handNames) {
         if (baseCardName(name) === baseCardName(bouncedName)) continue;   // v876
@@ -129,7 +129,7 @@ module.exports = {
     if (!tgt) return null;
     const bouncedInst = tgt.cardInstance;
     const bouncedName = bouncedInst.name;
-    const bouncedLevel = cardDB[bouncedName]?.level || 0;
+    const bouncedLevel = cardDB[bouncedName]?.level || 0;   // stufe-ok: Kreatur (Zielwahl nur Kreaturen)
     const maxLevel = bouncedLevel + 1;
     const bouncedHeroIdx = bouncedInst.heroIdx;
     const bouncedSlotIdx = bouncedInst.zoneSlot;

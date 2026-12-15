@@ -736,7 +736,7 @@ function isSummonablePileCreature(cd, cardName) {
  */
 function hasNumericCreatureLevel(cd) {
   if (!cd) return false;
-  return typeof cd.level === 'number' && cd.level >= 0;
+  return typeof cd.level === 'number' && cd.level >= 0;   // stufe-ok: Kreatur: hat sie eine Stufe?
 }
 
 /**

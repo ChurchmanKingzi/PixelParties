@@ -91,7 +91,7 @@ module.exports = {
     const fenster = fensterVon(engine, null);
     if (!ps || !fenster) return false;
     const name = fenster.cardName;
-    const max = kopienFuerLevel(fenster.level);
+    const max = kopienFuerLevel(fenster.level);   // stufe-ok: wirksame Stufe der beschworenen KREATUR aus dem Beschwörungsfenster
     const zugDerKarte = gs.turn;
     const base = baseCardName(name);
 

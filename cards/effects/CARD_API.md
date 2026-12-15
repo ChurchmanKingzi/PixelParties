@@ -28100,9 +28100,18 @@ Wer eine Ability aus **Deck oder Ablage** an einen Helden legt (Training, Peter 
 Stufenverringerungen (`reduceCardLevel`) gelten **überall**, nicht nur beim Wirken aus der Hand. Skripte, die die Stufe eines Spells aus Deck, Ablage oder einem laufenden Zauber lesen, nehmen nicht das rohe `cd.level`, sondern:
 
 * `engine.spellStufeUeberall(cd, pi, pileSide = 'deck')` — Karte in Deck/Ablage/Löschstapel (Spell: wirksame Stufe ohne den Handkristall-Aufschlag; sonst gedruckte Stufe).
-* `engine.spellStufeImFlug(srcData, sourceCard, reaktorPi)` — der gerade gewirkte Spell in einem Reaktionsfenster (Wirker aus `sourceCard.owner`).
+* `engine.spellStufeImFlug(srcData, sourceCard, reaktorPi)` — der gerade gewirkte Spell in einem Reaktionsfenster (Wirker aus `sourceCard.owner`). **Spielgestalter 16.12.2026: der Spell hat im Moment des Wirkens das aktuelle Level vom Zeitpunkt der Aktivierung** — also der Merkzettel `gs._gewirkteStufe` (`{ cardName, turn, pi, level }`, vom Server vor der Entnahme aus der Hand gemerkt): Castle −1, **Ethan −1**, Mana Absorbing Crystal +1, Handrabatte, Heldenpassive. Ohne passenden Merkzettel (Kopie, nicht aus der Hand gewirkt) die wirksame Stufe des Wirkers im Flug (ohne Handzuschlag).
 * `engine.gewirkteSpellStufe(spellName, spellData, pi, heroIdx)` — in `afterSpellResolved`-Hooks (Saya, Klaus, Tarleinn).
 
 Absichtlich „original level" bleiben Difficulty Lever, Bomb Berserker, Grisgar und `_second-target-shared.js`.
 
 Zusatzaktions-Filter (`registerAdditionalActionType(..., { filter })`) bekommen als 2. Parameter immer `{ engine, playerIdx, heroIdx, provider? }` (auch über `kreaturWirktZauber` und den Kreatur-Sammler); Filter, die eine Stufe prüfen (Wolflesia), nutzen `engine.effectiveCardLevel(cd, playerIdx, { heroIdx })`. Celias/Shamanic Curses „+1"-Zuschlag (`_levelZuschlaege`) liegt nach allen Senkungen und hebt z. B. die Castle-Senkung auf.
+
+### Stufen-Regel: originales und aktuelles Level (Spielgestalter 16.12.2026)
+
+„Jeder Spell hat ein originales und ein aktuelles Level. Das aktuelle beginnt beim originalen, wird aber durch Effekte wie Castle of the Light Brigade moduliert. Effekte, die nicht ausdrücklich ‚original level' sagen (Bartas, Ethan, Difficulty Lever, Grisgar …), schauen IMMER aufs aktuelle."
+
+* `engine.aktuelleStufe(cd, pi, { handIdx | pileSide | heroIdx | inst })` — der Normalfall, für jede Position und Kartenart (Vorgabe ohne `handIdx`: `pileSide: 'deck'`; Spell im Flug: `pileSide: 'flug'`; Handkopie: `handIdx`).
+* `engine.originalStufe(cd)` — nur für Karten, deren Text „original level" sagt (Zeile mit `// stufe-ok: original level laut Kartentext` markieren).
+* Kartenskripte lesen die Stufe NIE roh aus `cd.level`. Wächter: `scripts/checks/check-spell-level.js` (Test `test/spell-level-guard.test.js`) vergleicht die rohen `.level`-Lesungen je Skript mit `spell-level-baseline.json`; die Grundlinie enthält nur Lesungen ohne Spell-Bezug (Kreaturen, Abilities, Zähler, Anzeige, KI). Neue Lesung: `aktuelleStufe`/`originalStufe` nehmen oder die Zeile mit `// stufe-ok: <Grund>` markieren.
+* Anti Magic (`_spellLevelAlsQuelle`), Magic Mirror, Glass Wall & Co. vergleichen die aktuelle Stufe des Spells (gerade gewirkt: `gs._gewirkteStufe`, sonst `aktuelleStufe` mit `pileSide: 'flug'`).

@@ -40,7 +40,7 @@ function sendables(engine, pi, heroIdx) {
 function abilityCardCount(abilities) {
   // `level` = Stapelhoehe — in Ability-Zonen UND bei echten Ability-
   // Stapeln in Support Zones (Xal, Xalibur); Cloak-of-Edge-Karten 1.
-  return abilities.reduce((n, a) => n + (a.level || 1), 0);
+  return abilities.reduce((n, a) => n + (a.level || 1), 0);   // stufe-ok: Ability-Stapelstufe, kein Spell
 }
 
 /** W73d (Leafagami Snake): wie viele Kopien dieses Ability-Eintrags wurden in dieser Schleife schon (geschützt) „abgeworfen"? */
@@ -73,7 +73,7 @@ function targetsFor(engine, pi, heroIdx, kinds, heroes) {
   const out = [];
   if (kinds.includes('ability')) {
     for (const a of abilities) {
-      if (a.zoneKind !== 'support' && geschuetzteKopien(engine, a) >= (a.level || 1)) continue;   // alle Kopien dieses Platzes schon „abgeworfen" (geschützt)
+      if (a.zoneKind !== 'support' && geschuetzteKopien(engine, a) >= (a.level || 1)) continue;   // alle Kopien dieses Platzes schon „abgeworfen" (geschützt)   // stufe-ok: Ability-Stapelstufe, kein Spell
       // Support-STAPEL (Xal, Xalibur): je Karte eine Instanz, im Eintrag nur durch EINE vertreten — erst ausblenden, wenn ALLE Kopien des Stapels geschützt sind
       // (sonst bezahlt ein Stapel der Höhe 2 nur einmal, und die Kosten bleiben unvollständig). Eine einzelne Karte (Cloak of Edge) ist der Sonderfall Höhe 1.
       if (a.zoneKind === 'support' && a.cardInstance && engine._laubGeschuetzt && engine._laubGeschuetzt.size) {

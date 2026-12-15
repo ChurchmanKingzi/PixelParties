@@ -162,7 +162,7 @@ module.exports = {
         if (!hero?.name || hero.hp <= 0 || !istAnwender(engine, gs, pi, heroIdx)) return [];
         const hp = hero.hp, db = engine._getCardDB();
         return imOpferZustand(engine, gs, pi, heroIdx, () => taugliche(engine, gs, pi, heroIdx, hp)).map(e => ({
-          name: e.name, pile: e.source, level: Number(db[e.name]?.level) || 0, handIdx: e.source === 'hand' ? ps.hand.indexOf(e.name) : undefined,
+          name: e.name, pile: e.source, level: engine.aktuelleStufe(db[e.name], pi, e.source === 'hand' ? { handIdx: ps.hand.indexOf(e.name) } : { pileSide: 'deck' }), handIdx: e.source === 'hand' ? ps.hand.indexOf(e.name) : undefined,   // aktuelle Stufe der Kopie (wie das Tor „Level ≤ 1 % der HP“ in `taugliche`)
         }));
       },
       /** Steht die Entscheidung fest (gelernte Regel / Exploration), spielt die CPU ohne Wert-Gate (`cpuForcePlay`). */

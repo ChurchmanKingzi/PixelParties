@@ -169,7 +169,7 @@ module.exports = {
     const db = engine._getCardDB();
     const karten = (payload.cards || []).filter(c => c && c.name);
     if (karten.length === 0) return undefined;
-    const lv = (n) => Number(db[n]?.level) || 0;
+    const lv = (n) => Number(db[n]?.level) || 0; // stufe-ok: Kreatur, kein Spell (nur Kreaturen aus dem Deck; CPU-Wahl)
     const sofort = karten.filter(c => lv(c.name) === 0 && moeglicheZonen(engine, pi, c.name).length > 0);
     const pool = sofort.length ? sofort : karten;
     const beste = pool.slice().sort((a, b) => (lv(b.name) - lv(a.name)) || a.name.localeCompare(b.name))[0];

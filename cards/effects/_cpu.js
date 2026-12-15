@@ -1127,7 +1127,7 @@ async function runActionPhase(engine, helpers) {
           candidates.push({
             cardName, handIdx, heroIdx, zoneSlot: z, fromCreation: ausVorrat,
             cardType: cd.cardType,
-            level: cd.level || 0,
+            level: engine.aktuelleStufe(cd, cpuIdx, ausVorrat ? { heroIdx } : { handIdx, heroIdx }),   // Stufen-Regel: aktuelle Stufe der Kopie (Castle/Ethan …)
             typeScore: typePriority[cd.cardType],
             casterAtk,
           });
@@ -1136,7 +1136,7 @@ async function runActionPhase(engine, helpers) {
         candidates.push({
           cardName, handIdx, heroIdx, fromCreation: ausVorrat,
           cardType: cd.cardType,
-          level: cd.level || 0,
+          level: engine.aktuelleStufe(cd, cpuIdx, ausVorrat ? { heroIdx } : { handIdx, heroIdx }),   // Stufen-Regel: aktuelle Stufe der Kopie (Castle/Ethan …)
           typeScore: typePriority[cd.cardType],
           casterAtk,
         });
@@ -1170,7 +1170,7 @@ async function runActionPhase(engine, helpers) {
       if (gs.hoptUsed?.[hoptKey] === gs.turn) continue;
       if (script.canActivateAction && !script.canActivateAction(gs, cpuIdx, hi, slot.length, engine)) continue;
       const prev = actionAbilityBest.get(abilityName);
-      if (!prev || slot.length > prev.level) {
+      if (!prev || slot.length > prev.level) {   // stufe-ok: Ability-Stapelhöhe (kein Spell)
         actionAbilityBest.set(abilityName, { heroIdx: hi, zoneIdx: zi, level: slot.length, zoneKind: _e.zoneKind });
       }
     }
@@ -1180,8 +1180,8 @@ async function runActionPhase(engine, helpers) {
     const script = loadCardEffect(e.abilityName);
     if (!script?.actionCost || !script?.onActivate) continue;
     const prev = actionAbilityBest.get(e.abilityName);
-    if (!prev || e.level > prev.level) {
-      actionAbilityBest.set(e.abilityName, { heroIdx: e.heroIdx, zoneIdx: e.zoneIdx, level: e.level, zoneKind: e.zoneKind, charmedOwner: e.charmedOwner, borrowedFromOwner: e.borrowedFromOwner });
+    if (!prev || e.level > prev.level) {   // stufe-ok: Ability-Stapelhöhe (kein Spell)
+      actionAbilityBest.set(e.abilityName, { heroIdx: e.heroIdx, zoneIdx: e.zoneIdx, level: e.level, zoneKind: e.zoneKind, charmedOwner: e.charmedOwner, borrowedFromOwner: e.borrowedFromOwner });   // stufe-ok: Ability-Stapelhöhe (kein Spell)
     }
   }
   for (const [abilityName, best] of actionAbilityBest) {
@@ -1194,7 +1194,7 @@ async function runActionPhase(engine, helpers) {
       zoneKind: best.zoneKind,
       ...(best.charmedOwner != null ? { charmedOwner: best.charmedOwner } : {}),
       ...(best.borrowedFromOwner != null ? { borrowedFromOwner: best.borrowedFromOwner } : {}),
-      level: best.level,
+      level: best.level,   // stufe-ok: Ability-Stapelhöhe (kein Spell)
       typeScore: 0,
     });
   }
@@ -1374,7 +1374,7 @@ async function runActionPhase(engine, helpers) {
       abilityHoptKey = `hero-effect:${pick.cardName}:${cpuIdx}:${pick.heroIdx}`;
     }
     const hoptBefore = abilityHoptKey ? gs.hoptUsed?.[abilityHoptKey] : null;
-    cpuLog(`    → Action Phase try: ${pick.cardType} "${pick.cardName}" (lvl ${pick.level}) hero=${pick.heroIdx}${pick.scriptedTargetPlan ? ' [scripted targets]' : ''}`);
+    cpuLog(`    → Action Phase try: ${pick.cardType} "${pick.cardName}" (lvl ${pick.level}) hero=${pick.heroIdx}${pick.scriptedTargetPlan ? ' [scripted targets]' : ''}`);   // stufe-ok: Kandidatenfeld, bereits aktuelle Stufe (oben per aktuelleStufe gesetzt)
     noteExploreAttempt(engine, pick.cardName);
     await pausePhase(engine);
     // If MCTS found a better target plan than the heuristic, inject it so the
@@ -2578,13 +2578,13 @@ async function activateFreeAbilities(engine, helpers) {
         // gefundene Name gewinnt) — nur innerhalb desselben Namens wird
         // aufgestuft.
         const kandidat = { heroIdx: hi, zoneIdx: zi, zoneKind: _e.zoneKind, abilityName, key, level: slot.length };
-        if (!pick || (pick.abilityName === abilityName && kandidat.level > pick.level)) {
+        if (!pick || (pick.abilityName === abilityName && kandidat.level > pick.level)) {   // stufe-ok: Ability-Stapelhöhe (kein Spell)
           pick = kandidat;
         }
         // Weiter suchen, solange es noch stärkere Kopien DESSELBEN
         // Namens geben kann; einen anderen Namen übernehmen wir nicht.
       }
-      if (pick && pick.level >= 3) break;
+      if (pick && pick.level >= 3) break;   // stufe-ok: Ability-Stapelhöhe (kein Spell)
     }
     // Fremde Stapel (kontrolliert / geliehen) — nur wenn die eigenen nichts Besseres desselben Namens haben (höchste Stufe je Name gewinnt).
     for (const e of fremdeAbilityEintraege(engine.getFreeActivatableAbilities(cpuIdx))) {
@@ -2598,7 +2598,7 @@ async function activateFreeAbilities(engine, helpers) {
       if (gs.players[cpuIdx]?.handLocked || gs.players[cpuIdx]?.drawLocked) {
         const skip = script.cpuSkipActivationWhenDrawLocked;
         let sperren = false;
-        try { sperren = typeof skip === 'function' ? !!skip(e.level) : !!skip; } catch { sperren = false; }
+        try { sperren = typeof skip === 'function' ? !!skip(e.level) : !!skip; } catch { sperren = false; }   // stufe-ok: Ability-Stapelhöhe (kein Spell)
         if (sperren) continue;
       }
       if (typeof script.cpuMeta?.shouldActivateNow === 'function') {
@@ -2606,12 +2606,12 @@ async function activateFreeAbilities(engine, helpers) {
         try { shouldFire = !!script.cpuMeta.shouldActivateNow(engine, cpuIdx); } catch { shouldFire = true; }
         if (!shouldFire) { tried.add(key); continue; }
       }
-      const kandidat = { ...abilityNutzlast(e), abilityName, key, level: e.level };
-      if (!pick || (pick.abilityName === abilityName && kandidat.level > pick.level)) pick = kandidat;
+      const kandidat = { ...abilityNutzlast(e), abilityName, key, level: e.level };   // stufe-ok: Ability-Stapelhöhe (kein Spell)
+      if (!pick || (pick.abilityName === abilityName && kandidat.level > pick.level)) pick = kandidat;   // stufe-ok: Ability-Stapelhöhe (kein Spell)
     }
     if (!pick) return;
-    if (pick.level > 1) {
-      cpuLog(`      [free-ability] "${pick.abilityName}" Lv${pick.level} auf Held ${pick.heroIdx} gewählt (stärkste Kopie)`);
+    if (pick.level > 1) {   // stufe-ok: Ability-Stapelhöhe (kein Spell)
+      cpuLog(`      [free-ability] "${pick.abilityName}" Lv${pick.level} auf Held ${pick.heroIdx} gewählt (stärkste Kopie)`);   // stufe-ok: Ability-Stapelhöhe (kein Spell)
     }
 
     const hoptKey = `free-ability:${pick.abilityName}:${cpuIdx}`;
@@ -5090,7 +5090,7 @@ function findSpendableSummonGrantPlay(engine, cpuIdx) {
       // Der Fallback `(cd.level||0)*10` griff ebenfalls nie.
       let val = 0;
       try {
-        val = deckProfile.learnedCardValue(engine, cpuIdx, cardName, (cd.level || 0) * 10, 1) || 0;
+        val = deckProfile.learnedCardValue(engine, cpuIdx, cardName, engine.aktuelleStufe(cd, cpuIdx, { handIdx: handIndex, heroIdx }) * 10, 1) || 0;   // Stufen-Regel: aktuelle Stufe der Kopie
       } catch (err) {
         if (process.env.PP_CPU_DEBUG) console.warn('[cpu] Grant-Spender ohne Lernwert:', err.message);
       }
@@ -5259,7 +5259,7 @@ function pickCreatureZoneSlot(engine, pi, heroIdx, cardName) {
   const cdForLevel = engine._getCardDB()[cardName];
   let normalLevelOk = true;
   if (cdForLevel) {
-    const lvl = cdForLevel.level || 0;
+    const lvl = engine.aktuelleStufeFuerFilter(cdForLevel, { playerIdx: pi, heroIdx });   // Stufen-Regel: aktuelle Stufe (niedrigste Handkopie, sonst Stapel)
     const schools = [];
     if (cdForLevel.spellSchool1) schools.push(cdForLevel.spellSchool1);
     if (cdForLevel.spellSchool2 && cdForLevel.spellSchool2 !== cdForLevel.spellSchool1) schools.push(cdForLevel.spellSchool2);
@@ -5590,13 +5590,18 @@ function scoreSpellLevelReducerUnlock(engine, pi, heroIdx, cardName, script, abZ
   if (!placed) return 0;
 
   let unlock = 0;
-  const scan = (arr, weight) => {
-    for (const cn of (arr || [])) {
+  const scan = (arr, weight, seite) => {
+    const liste = arr || [];
+    for (let _i = 0; _i < liste.length; _i++) {
+      const cn = liste[_i];
       const cd = cardDB[cn];
       if (!cd) continue;
       const t = cd.cardType;
       if (t !== 'Spell' && t !== 'Attack' && t !== 'Creature') continue;
-      const rawLevel = cd.level || 0;
+      // Stufen-Regel: Spielbarkeit rechnet mit der AKTUELLEN Stufe dieser Kopie (`_spielRohStufe`: Heldenstempel, Handversätze, Zuschläge); die Senker folgen in `_testLevelReqForZones`.
+      const ort = seite === 'hand' ? { handIdx: _i } : { pileSide: 'deck' };
+      let rawLevel = 0;
+      try { rawLevel = engine._spielRohStufe(pi, heroIdx, cd, ort) || 0; } catch { rawLevel = engine.aktuelleStufe(cd, pi, { heroIdx, ...ort }); }
       if (rawLevel <= 0) continue;
       // Cheap pre-filter: only cards this ability actually reduces.
       let red = 0;
@@ -5604,15 +5609,15 @@ function scoreSpellLevelReducerUnlock(engine, pi, heroIdx, cardName, script, abZ
       if (red <= 0) continue;
       // Already castable here → no unlock credit; only count newly-unlocked.
       let before = true;
-      try { before = engine._testLevelReqForZones(pi, heroIdx, cd, hero, rawLevel, abZones); } catch {}
+      try { before = engine._testLevelReqForZones(pi, heroIdx, cd, hero, rawLevel, abZones, ort); } catch {}
       if (before) continue;
       let after = false;
-      try { after = engine._testLevelReqForZones(pi, heroIdx, cd, hero, rawLevel, simZones); } catch {}
+      try { after = engine._testLevelReqForZones(pi, heroIdx, cd, hero, rawLevel, simZones, ort); } catch {}
       if (after) unlock += rawLevel * weight;
     }
   };
-  scan(ps.hand, 2);
-  scan(ps.mainDeck, 1);
+  scan(ps.hand, 2, 'hand');
+  scan(ps.mainDeck, 1, 'deck');
   return unlock;
 }
 
@@ -5697,13 +5702,16 @@ function scoreAbilityPlacement(engine, pi, heroIdx, cardName, _tiefe = 0) {
   let unlock = 0;
   let maxNeededLevel = 0;
   let scalingValue = 0;
-  const scan = (arr, weight) => {
-    for (const cn of (arr || [])) {
+  const scan = (arr, weight, seite) => {
+    const liste = arr || [];
+    for (let _i = 0; _i < liste.length; _i++) {
+      const cn = liste[_i];
       const cd = cardDB[cn];
       if (!cd) continue;
       const t = cd.cardType;
       if (t !== 'Spell' && t !== 'Attack' && t !== 'Creature') continue;
-      const lvl = cd.level || 0;
+      // Stufen-Regel: Freischaltwert nach der AKTUELLEN Stufe dieser Kopie (Castle/Ethan senken sie)
+      const lvl = engine.aktuelleStufe(cd, pi, seite === 'hand' ? { handIdx: _i, heroIdx } : { pileSide: 'deck', heroIdx });
       const needsThisSchool = (cd.spellSchool1 === cardName || cd.spellSchool2 === cardName);
       if (needsThisSchool && lvl > maxNeededLevel) maxNeededLevel = lvl;
       if (needsThisSchool && lvl > currentLevel && lvl <= newLevel) {
@@ -5728,8 +5736,8 @@ function scoreAbilityPlacement(engine, pi, heroIdx, cardName, _tiefe = 0) {
       }
     }
   };
-  scan(ps.hand, 2);      // hand cards will be played sooner — worth more
-  scan(ps.mainDeck, 1);  // deck cards count too, at half weight
+  scan(ps.hand, 2, 'hand');      // hand cards will be played sooner — worth more
+  scan(ps.mainDeck, 1, 'deck');  // deck cards count too, at half weight
 
   // Saturation gate: if stacking past `currentLevel` unlocks nothing
   // (no card in hand/deck requires this school at level > currentLevel)
@@ -5892,13 +5900,15 @@ function isAbilityStackSaturated(engine, pi, heroIdx, cardName) {
   let hasScaler = false;
   let isSchoolAbility = false;
   const { loadCardEffect } = require('./_loader');
-  const scan = (arr) => {
-    for (const cn of (arr || [])) {
+  const scan = (arr, seite) => {
+    const liste = arr || [];
+    for (let _i = 0; _i < liste.length; _i++) {
+      const cn = liste[_i];
       const cd = cardDB[cn];
       if (!cd) continue;
       if (cd.spellSchool1 === cardName || cd.spellSchool2 === cardName) {
         isSchoolAbility = true;
-        const lvl = cd.level || 0;
+        const lvl = engine.aktuelleStufe(cd, pi, seite === 'hand' ? { handIdx: _i, heroIdx } : { pileSide: 'deck', heroIdx });   // Stufen-Regel: aktuelle Stufe der Kopie
         if (lvl > maxNeededLevel) maxNeededLevel = lvl;
       }
       const meta = loadCardEffect(cn)?.cpuMeta;
@@ -5908,8 +5918,8 @@ function isAbilityStackSaturated(engine, pi, heroIdx, cardName) {
       }
     }
   };
-  scan(ps.hand);
-  scan(ps.mainDeck);
+  scan(ps.hand, 'hand');
+  scan(ps.mainDeck, 'deck');
   if (!isSchoolAbility) return false; // Non-school ability — never gated.
   if (hasScaler) return false;        // Scaling spells want more levels.
   return newLevel > maxNeededLevel;
@@ -7081,7 +7091,7 @@ function installCpuBrain(engine) {
               if (!sk) continue;
               const u = engine._schoolUse[hookCtx.casterIdx][sk] || (engine._schoolUse[hookCtx.casterIdx][sk] = { casts: 0, levels: [] });
               u.casts++;
-              if (u.levels.length < 30) u.levels.push(cdb.level || 0);
+              if (u.levels.length < 30) u.levels.push(engine.gewirkteSpellStufe(nm, cdb, hookCtx.casterIdx, hookCtx.heroIdx));   // Stufen-Regel: Stufe, mit der gewirkt wurde (Castle/Ethan senken sie)
             }
           }
         } else if (hookName === 'afterDamage' && typeof hookCtx.amount === 'number' && hookCtx.amount > 0) {
@@ -7754,7 +7764,13 @@ function cpuPickTargets(engine, validTargets, config, promptedPlayerIdx) {
       let cardLevel = null, bypassesAM = false;
       if (isSpell && config?.title) {
         try {
-          cardLevel = engine._getCardDB()?.[config.title]?.level ?? null;
+          // Stufen-Regel: Anti Magic vergleicht mit der AKTUELLEN Stufe des gewirkten Spells (Castle, Handrabatte) — dieselbe Rechnung wie die Engine.
+          const _wirker = promptedPlayerIdx != null ? promptedPlayerIdx : engine._cpuPlayerIdx;
+          cardLevel = engine._spellLevelAlsQuelle(config.title, config.damageType, { owner: _wirker });
+          if (cardLevel == null) {
+            const _kd = engine._getCardDB()?.[config.title];
+            cardLevel = _kd && Number.isInteger(_wirker) ? engine.aktuelleStufe(_kd, _wirker, { pileSide: 'flug' }) : null;
+          }
           bypassesAM = !!require('./_loader').loadCardEffect(config.title)?.bypassesMagicImmune;
         } catch { }
       }
@@ -7765,7 +7781,7 @@ function cpuPickTargets(engine, validTargets, config, promptedPlayerIdx) {
             ? engine.gs?.players?.[t.owner]?.heroes?.[t.heroIdx]?.buffs
             : t?.cardInstance?.counters?.buffs;
           const am = buffs?.magic_immune;
-          if (am && (cardLevel == null || (am.level ?? 99) >= cardLevel)) return true;
+          if (am && (cardLevel == null || (am.level ?? 99) >= cardLevel)) return true;   // stufe-ok: Stufe des Anti-Magic-Buffs, keine Kartenstufe
         }
         return false;
       };
@@ -10763,7 +10779,7 @@ function candidateCheatBonus(engine, cand) {
 function heuristicCandidateCmp(engine) {
   return (a, b) =>
     (candidateCheatBonus(engine, b) - candidateCheatBonus(engine, a))
-    || (b.level - a.level)
+    || (b.level - a.level)   // stufe-ok: Kandidatenfeld, bereits aktuelle Stufe (oben per aktuelleStufe gesetzt)
     || (b.typeScore - a.typeScore)
     || ((b.casterAtk || 0) - (a.casterAtk || 0));
 }
@@ -10999,11 +11015,13 @@ function recordSpellCast(engine, casterIdx, heroIdx, spellCardData) {
   if (!hero?.name) return;
   const stats = ensureHeroCpuStats(hero);
   stats.spellsCast++;
-  stats.spellLevelsTotal += (spellCardData.level || 0);
+  // Stufen-Regel: gewertet wird die Stufe, mit der der Spell WIRKLICH gewirkt wurde (Castle/Ethan/Handrabatte), nicht die gedruckte.
+  const _gewirkt = engine.gewirkteSpellStufe(spellCardData.name, spellCardData, casterIdx, heroIdx);
+  stats.spellLevelsTotal += _gewirkt;
   // Casting spells generates "value" — fold the level into the per-turn
   // accumulator so a hero that just cast a Lv5 spell registers as more
   // valuable than one that just cast a Lv1.
-  stats.valueThisTurn += (spellCardData.level || 0) * 8;
+  stats.valueThisTurn += _gewirkt * 8;
 }
 
 /**
@@ -11379,7 +11397,7 @@ function mctsEnemyCreatureValue(engine, inst) {
   const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];   // wirksame Daten (Als Sweep 9.10.)
   if (!cd) return 1.0;
   let value = 1.0;
-  const lvl = cd.level || 0;
+  const lvl = engine.aktuelleStufe(cd, inst.controller ?? inst.owner ?? 0, { inst });   // Stufen-Regel: aktuelle Stufe der Brettinstanz
   if (lvl > 0) value += lvl * 0.4;
   const stats = inst.counters?._cpuStats;
   if (stats) {
@@ -11655,14 +11673,15 @@ function abilitySearchUnlockBonus(engine, pi, abilityName) {
         }
       }
       if (!placed) return false;
-      try { return !!engine._testLevelReqForZones(pi, hi, cd, hero, cd.level || 0, simZones); } catch { return false; }
+      // Stufen-Regel: aktuelle Stufe (niedrigste Handkopie: Heldenstempel, Handversätze, Zuschläge — `_spielRohStufe`), die Senker rechnet `_testLevelReqForZones`.
+      try { return !!engine._testLevelReqForZones(pi, hi, cd, hero, engine._spielRohStufe(pi, hi, cd, {}), simZones); } catch { return false; }
     }
     // Fallback ohne Engine-Helfer (ignoriert Reducer/Zweitschulen).
     let lvl = 0;
     for (const slot of alleAbilityStapel(engine, ps, hi)) {
       if (slot && slot[0] === abilityName) lvl = Math.max(lvl, slot.length);
     }
-    return lvl + 1 >= (cd.level || 0);
+    return lvl + 1 >= engine.aktuelleStufeFuerFilter(cd, { playerIdx: pi, heroIdx: hi });   // Stufen-Regel: aktuelle Stufe
   };
   for (const cn of (ps.hand || [])) {
     if (!cn || cn === abilityName || seen.has(cn)) continue;
@@ -13427,7 +13446,7 @@ function evaluateStateRoh(engine, cpuIdx) {
       let sacs = [];
       try { sacs = engine.getSacrificableCreatures ? (engine.getSacrificableCreatures(side) || []) : []; } catch {}
       const cnt = sacs.length;
-      const sum = sacs.reduce((a, c) => a + (c.level || 0), 0);
+      const sum = sacs.reduce((a, c) => a + (c.level || 0), 0);   // stufe-ok: Opferkandidat-Feld aus getSacrificableCreatures (Kreatur)
       bonus += 30 * Math.min(sum, msl);
       if (cnt >= mcnt && sum >= msl) bonus += 40;
       // je Spec-Karte einmal — mehrere Kopien stapeln den Plan nicht
@@ -13908,7 +13927,7 @@ async function mctsRunOneRollout(engine, helpers, candidate, { plan = null, reco
   if (typeof engine._trailWrite === 'function') {
     engine._trailWrite('rollout', {
       cardName: candidateName,
-      note: `${candidate?.cardType || ''} lvl${candidate?.level ?? '?'} hero${candidate?.heroIdx ?? '?'}`,
+      note: `${candidate?.cardType || ''} lvl${candidate?.level ?? '?'} hero${candidate?.heroIdx ?? '?'}`,   // stufe-ok: Kandidatenfeld, bereits aktuelle Stufe (oben per aktuelleStufe gesetzt)
     });
   }
   // Periodic forced GC. Only fires when Node was launched with
@@ -13956,7 +13975,7 @@ async function mctsRunOneRollout(engine, helpers, candidate, { plan = null, reco
   } catch (err) {
     const cn = candidate?.cardName || candidate?.abilityName || 'unknown';
     const ct = candidate?.cardType ? ` ${candidate.cardType}` : '';
-    const lv = candidate?.level != null ? ` lvl${candidate.level}` : '';
+    const lv = candidate?.level != null ? ` lvl${candidate.level}` : '';   // stufe-ok: Kandidatenfeld, bereits aktuelle Stufe (oben per aktuelleStufe gesetzt)
     const hi = candidate?.heroIdx != null && candidate.heroIdx >= 0 ? ` hero${candidate.heroIdx}` : '';
     err.message = `${err.message} [rollout candidate: "${cn}"${ct}${lv}${hi}]`;
     throw err;
@@ -15139,7 +15158,7 @@ async function mctsRankCandidates(engine, helpers, candidates, rollouts = MCTS_R
   cpuLog(`  [MCTS/UCB1] ${candidates.length} cand → ${arms.length} arms, ${totalRollouts} rollouts in ${elapsed}ms${budgetExceeded ? ' [BUDGET]' : ''}:`);
   for (const r of results) {
     const vStr = r.visits > 0 ? `v=${r.visits}` : '(unscored)';
-    cpuLog(`    ${r.avg.toFixed(1).padStart(8)} ${vStr.padStart(6)} — ${r.candidate.cardType} "${r.candidate.cardName}" (lvl ${r.candidate.level}) hero=${r.candidate.heroIdx} ${r.variation.label}${r.bonus ? ` [+${r.bonus} Aktions-Bonus]` : ''}`);
+    cpuLog(`    ${r.avg.toFixed(1).padStart(8)} ${vStr.padStart(6)} — ${r.candidate.cardType} "${r.candidate.cardName}" (lvl ${r.candidate.level}) hero=${r.candidate.heroIdx} ${r.variation.label}${r.bonus ? ` [+${r.bonus} Aktions-Bonus]` : ''}`);   // stufe-ok: Kandidatenfeld, bereits aktuelle Stufe (oben per aktuelleStufe gesetzt)
   }
 
   // De-dupe by candidate identity — keep the best-scoring variation per

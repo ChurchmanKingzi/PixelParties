@@ -125,8 +125,8 @@ function controlsNamed(engine, pi, baseName) {
 /** Level einer Brettkarte: gedruckt + Delta. */
 function boardLevel(engine, inst) {
   const cd = _cd(engine, inst);
-  const printed = Number(cd?.level) || 0;
-  return Math.max(0, printed + (Number(inst?.counters?.level) || 0));
+  const printed = Number(cd?.level) || 0;   // stufe-ok: Kreatur auf dem Brett (Level-Zähler)
+  return Math.max(0, printed + (Number(inst?.counters?.level) || 0));   // stufe-ok: Kreatur auf dem Brett (Level-Zähler)
 }
 
 function rowIndex(heroIdx, slot) { return heroIdx * 3 + slot; }

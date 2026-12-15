@@ -89,7 +89,7 @@ module.exports = {
       if (eligible.length === 0) return;
 
       // Sort by level descending (highest first)
-      eligible.sort((a, b) => b.level - a.level);
+      eligible.sort((a, b) => b.level - a.level);   // stufe-ok: Biomancy-Ability-Stufe
 
       // Der Handflug der Potion (Hand → Gelöscht, 560 ms, `ctx.flugMs`) läuft gerade: die Rückfrage und der Biomancy-Reveal erscheinen erst NACH der Landung — sonst steht das Fenster über der
       // fliegenden Karte und der Reveal verdeckt den Gelöscht-Stapel, auf dem sie landet (Befund 14.11., Nutzer-Prüfung Biomancy). Bei frühem Flug (Life Serum, Acid Vial) ist `flugMs` 0.
@@ -109,7 +109,7 @@ module.exports = {
       for (const entry of eligible) {
         if (ctx.placed) break;
 
-        const stats = tokenStatsForLevel(entry.level).hp;
+        const stats = tokenStatsForLevel(entry.level).hp;   // stufe-ok: Biomancy-Ability-Stufe
 
         const result = await engine.promptGeneric(pi, {
           // Title must stay the bare card name so the CPU brain's
@@ -117,7 +117,7 @@ module.exports = {
           // the level is surfaced in the description instead.
           type: 'confirm',
           title: 'Biomancy',
-          description: `Biomancy Lv${entry.level}: Convert the spent Potion into a Biomancy Token (${stats} HP, ${stats} damage) on ${entry.hero.name}?`,
+          description: `Biomancy Lv${entry.level}: Convert the spent Potion into a Biomancy Token (${stats} HP, ${stats} damage) on ${entry.hero.name}?`,   // stufe-ok: Biomancy-Ability-Stufe
           confirmLabel: '🌿 Create Token!',
           confirmClass: 'btn-success',
           cancellable: true,
@@ -141,7 +141,7 @@ module.exports = {
         // Stelle, aus der auch Kyli ihre Tokens erzeugt. Verhalten
         // unveraendert, nur nicht mehr doppelt gepflegt.
         const placed = await placeBiomancyToken(
-          engine, pi, entry.heroIdx, ctx.potionName, entry.level,
+          engine, pi, entry.heroIdx, ctx.potionName, entry.level,   // stufe-ok: Biomancy-Ability-Stufe
           { sourceName: 'Biomancy', feld: entry.feld, ...(imStapel ? { vonStapel: ctx.pileOwner, onStapelGenommen: () => { imStapel = false; ctx.setFlag('imStapel', false); } } : null) },
         );
         if (!placed) continue;

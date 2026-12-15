@@ -13,7 +13,7 @@
 const { loadCardEffect } = require('./_loader');
 
 /** Hat die Karte ein gedrucktes Level? (Trapping holt nur Surprises mit Level ≤ Stufe; Level null = nicht holbar.) */
-const hatLevel = (cd) => cd?.level != null;
+const hatLevel = (cd) => cd?.level != null;   // stufe-ok: nur Existenzprüfung (Level null = nicht holbar), keine Stufenlesung
 
 module.exports = {
   activeIn: ['ability'],
@@ -47,7 +47,7 @@ module.exports = {
       const cd = cardDB[cn];
       if (!cd || (cd.subtype || '').toLowerCase() !== 'surprise') continue;
       if (!hatLevel(cd)) continue;   // levellose Surprises (Shield of Wisdom) sind nicht holbar
-      if (engine.effectiveCardLevel(cd, aktivierer) > level) continue;
+      if (engine.effectiveCardLevel(cd, aktivierer, { pileSide: 'deck' }) > level) continue;
       if (onlyCreatures && cd.cardType !== 'Creature') continue;
       return true; // At least one eligible surprise exists
     }
@@ -85,7 +85,7 @@ module.exports = {
       const cd = cardDB[cn];
       if (!cd || (cd.subtype || '').toLowerCase() !== 'surprise') continue;
       if (!hatLevel(cd)) continue;   // levellose Surprises (Shield of Wisdom) sind nicht holbar
-      if (engine.effectiveCardLevel(cd, activator) > level) continue;
+      if (engine.effectiveCardLevel(cd, activator, { pileSide: 'deck' }) > level) continue;
       if (onlyCreatures && cd.cardType !== 'Creature') continue;
       seen.add(cn);
       galleryCards.push({ name: cn, source: 'deck' });

@@ -193,7 +193,11 @@ module.exports = {
     for (const c of (p.cards || [])) {
       const cd = db[c.name];
       if (!cd) continue;
-      const wert = (cd.level || 0) * 1000 + (cd.hp || 0) + (c.source === 'discard' ? 1 : 0);
+      // Stufen-Regel: aktuelle Stufe der Kopie (Hand: erste Kopie dieses Namens; Ablage: Ablage-Seite)
+      const me = engine._cpuPlayerIdx;
+      const hIdx = c.source === 'hand' ? (engine.gs.players[me]?.hand || []).indexOf(c.name) : -1;
+      const stufe = engine.aktuelleStufe(cd, me, hIdx >= 0 ? { handIdx: hIdx } : { pileSide: c.source === 'discard' ? 'discard' : 'deck' });
+      const wert = stufe * 1000 + (cd.hp || 0) + (c.source === 'discard' ? 1 : 0);
       if (wert > bestWert) { bestWert = wert; best = c; }
     }
     return best ? { cardName: best.name, source: best.source } : undefined;

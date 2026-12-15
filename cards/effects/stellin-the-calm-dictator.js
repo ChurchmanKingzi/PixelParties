@@ -131,7 +131,7 @@ function levelZeroCreatureNames(engine, playerIdx, source) {
     if (seen.has(cn)) continue;
     const cd = cardDB[cn];
     if (!cd || !isSummonablePileCreature(cd, cn)) continue;
-    const raw = cd.level || 0;
+    const raw = cd.level || 0; // stufe-ok: Kreatur, kein Spell (Level-0-Kreaturen)
     if (raw === 0) { seen.add(cn); result.push(cn); continue; }
     const reduced = engine._applyCardLevelReductions(cd, raw, playerIdx);
     if (reduced === 0) { seen.add(cn); result.push(cn); }

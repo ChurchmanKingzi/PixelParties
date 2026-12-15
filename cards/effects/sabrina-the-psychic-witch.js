@@ -80,7 +80,7 @@ function deckSurpriseLevels(engine, pi) {
     // ★ W76a: ebenso eine Surprise mit verbrauchter Pro-Spiel-Grenze (Tharxian Horse) und eine, die unter frei gewähltem Auslöser nicht auflöst.
     if (!sabrinaKannAktivieren(engine, pi, cn)) continue;
     seen.add(cn);
-    levels.push(cd.level || 0);
+    levels.push(engine.aktuelleStufe(cd, pi, { pileSide: 'deck' }));   // Stufen-Regel 16.12.: aktuelle Stufe der Surprise im Deck
   }
   return levels;
 }
@@ -106,7 +106,7 @@ function ownControlledCreatures(engine, pi) {
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     if (!hasNumericCreatureLevel(cd)) continue;   // das Level der Opfer-Creature zaehlt — Artifact Creatures haben keins (Als Ruling 9.10.)
-    out.push({ inst, level: cd.level || 0 });
+    out.push({ inst, level: cd.level || 0 });   // stufe-ok: Kreatur (Opfer)
   }
   return out;
 }
@@ -146,7 +146,7 @@ module.exports = {
     if (!Number.isFinite(minLvl)) return false;
 
     // ── 1. Pick a Creature to sacrifice ──
-    const candidates = ownControlledCreatures(engine, pi).filter(c => c.level >= minLvl);
+    const candidates = ownControlledCreatures(engine, pi).filter(c => c.level >= minLvl); // stufe-ok: Kreatur, kein Spell (Opfer-Kreatur)
     if (candidates.length === 0) return false;
 
     const sacTargets = candidates.map(c => ({
@@ -157,7 +157,7 @@ module.exports = {
       slotIdx: c.inst.zoneSlot,
       cardName: c.inst.name,
       cardInstance: c.inst,
-      _meta: { level: c.level },
+      _meta: { level: c.level }, // stufe-ok: Kreatur, kein Spell (Opfer-Kreatur)
     }));
 
     const sacIds = await engine.promptEffectTarget(pi, sacTargets, {
@@ -176,7 +176,7 @@ module.exports = {
     const sacInst = sacTarget.cardInstance;
     // ★ v989: wirksame Stufe der INSTANZ — ein Lawn Gnome (gesetzte
     // Stufe) oder ein Token traegt eine andere als seine gedruckte.
-    const sacLevel = engine.getEffectiveCardData(sacInst)?.level || 0;
+    const sacLevel = engine.getEffectiveCardData(sacInst)?.level || 0;   // stufe-ok: Kreatur (Opfer)
 
     // Build the eligible-Surprise list NOW (before sacrifice) — the
     // sacrifice firing hooks shouldn't be able to change deck contents
@@ -194,7 +194,7 @@ module.exports = {
         const cd = cardDB[cn];
         if (!cd) continue;
         if ((cd.subtype || '').toLowerCase() !== 'surprise') continue;
-        if ((cd.level || 0) > sacLevel) continue;
+        if (engine.aktuelleStufe(cd, pi, { pileSide: 'deck' }) > sacLevel) continue;   // Stufen-Regel 16.12.: aktuelle Stufe der Surprise im Deck
         if (!sabrinaKannAktivieren(engine, pi, cn)) continue;   // W75b/W76a: gesperrte (Aquatic Spear) bzw. verbrauchte (Tharxian Horse) Surprise wird nicht angeboten
         seen.add(cn);
         eligibleSurprises.push({ name: cn, source: 'deck' });

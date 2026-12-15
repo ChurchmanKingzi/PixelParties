@@ -339,7 +339,7 @@ module.exports = {
       // path's "drop on Hero → auto-pick free slot" behaviour).
       const summonOrder = selectedCopies
         .slice()
-        .sort((a, b) => (b.cd.level || 0) - (a.cd.level || 0));
+        .sort((a, b) => (b.cd.level || 0) - (a.cd.level || 0));   // stufe-ok: Mischief-Militia-Kreaturen
 
       const summonedNames = [];
       for (let i = 0; i < summonOrder.length; i++) {

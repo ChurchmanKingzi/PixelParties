@@ -80,7 +80,7 @@ module.exports = {
       const inst = t.cardInstance;
       const cd = (inst ? engine.getEffectiveCardData(inst) : null) || engine._getCardDB()[t.cardName] || {};
       if (cd.cardType !== 'Creature') return cd.cost || 0;
-      return 100 + (cd.level || 0) * 10 + (cd.hp || 0) / 50 + (cd.atk || 0) / 50;
+      return 100 + (cd.level || 0) * 10 + (cd.hp || 0) / 50 + (cd.atk || 0) / 50;   // stufe-ok: CPU-Wert einer Kreatur
     };
     return [frei.slice().sort((a, b) => wert(a) - wert(b))[0].id];
   },

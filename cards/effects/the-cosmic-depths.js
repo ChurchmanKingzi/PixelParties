@@ -49,7 +49,7 @@ function getOwnedCreatureLevels(engine, pi) {
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     if (isArtifactCreature(cd)) continue;   // kein Level (Als Ruling 9.10.) — taucht in der Stufen-Menge nicht auf
-    levels.add(cd.level ?? 0);
+    levels.add(cd.level ?? 0); // stufe-ok: Kreatur, kein Spell (nur Kreaturen)
   }
   return levels;
 }
@@ -111,7 +111,7 @@ function getEligibleDeckCreatures(engine, pi, ownedLevels, excludeName) {
     if (excludeName && cn === excludeName) continue;
     const cd = cardDB[cn];
     if (!cd || !isSummonablePileCreature(cd)) continue;
-    if (ownedLevels.has(cd.level ?? 0)) continue;
+    if (ownedLevels.has(cd.level ?? 0)) continue; // stufe-ok: Kreatur, kein Spell (nur Kreaturen)
     // Must be summonable by at least one of the activator's living,
     // unfrozen / unstunned / unbound Heroes with the level + spell
     // school requirement satisfied. Without this gate the search

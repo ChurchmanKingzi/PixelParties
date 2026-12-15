@@ -183,13 +183,14 @@ module.exports = {
         const slotTop = slot[slot.length - 1];
         const cd = cardDB[slotTop];
         if (!cd || cd.cardType !== 'Spell') continue;
-        if ((cd.level || 0) > X) continue;
         const inst = engine.cardInstances.find(c =>
           c.zone === 'support' && c.owner === targetOwner
           && c.heroIdx === targetHeroIdx && c.zoneSlot === si
           && c.name === slotTop
         );
         if (!inst) continue;
+        // Stufen-Regel (16.12.2026): „Spells up to level X" meint die AKTUELLE Stufe des angehängten Spells (Castle of the Light Brigade & Co.).
+        if (engine.aktuelleStufe(cd, targetOwner, { inst }) > X) continue;
         toDetach.push(inst);
       }
       // ★ v1057 („Enhanced Guard Dog"): Zerstoerungs-Klammer. Der Dog

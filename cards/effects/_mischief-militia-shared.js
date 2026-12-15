@@ -259,8 +259,8 @@ function countOwnLv0Creatures(engine, pi) {
     if (!hasCardType(cd, 'Creature')) continue;
     // W16c (A06-04): "level 0 Creatures" = aktuelles Level (gedrucktes Level + Aenderungen, z. B. Calamitusk -1), wie `kreaturLevelJetzt`;
     // Kreaturen ohne numerisches Level (Subtyp-Kreaturen) zaehlen weiter nicht.
-    if (cd.level == null) continue;
-    if (Math.max(0, cd.level + (inst.counters?.level || 0)) !== 0) continue;
+    if (cd.level == null) continue;   // stufe-ok: Kreatur (Brett) / Bear Rider
+    if (Math.max(0, cd.level + (inst.counters?.level || 0)) !== 0) continue;   // stufe-ok: Kreatur (Brett) / Bear Rider
     n++;
   }
   return n;
@@ -299,7 +299,7 @@ function recomputeBearRiderHandLevel(engine, pi) {
   if (!ps?.hand) return;
   const frozenCount = countFrozenTargets(engine);
   const cardDB = engine._getCardDB();
-  const baseLevel = cardDB[BEAR_RIDER_NAME]?.level ?? 2;
+  const baseLevel = cardDB[BEAR_RIDER_NAME]?.level ?? 2;   // stufe-ok: Kreatur (Brett) / Bear Rider
   const desired = -Math.min(frozenCount, baseLevel);
   if (!ps._handLevelOffsetsTransient) ps._handLevelOffsetsTransient = {};
 

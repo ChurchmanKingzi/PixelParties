@@ -64,6 +64,6 @@ module.exports = {
     // an dem sie haengt.
     const kopien = zaehleInAblage(gs, info.heroOwner, CARD_NAME);
     // Al, Welle 9 (Q18): auch bei 0 Kopien gilt „Stufe ≤ Anzahl“ (0 ≤ 0).
-    return (src.level || 0) <= kopien;
+    return (src.level || 0) <= kopien;   // stufe-ok: nur Attacks (cardType Attack), keine Spells
   },
 };
