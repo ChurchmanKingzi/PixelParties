@@ -779,7 +779,7 @@ CGL["tobias"] = {
   tiers: { low: ["\"Cheers.\" He looks it over the way he looks at everything. \"Two coins, on a good day. Dead cheap. Worth more given than sold.\""],
     mid: ["\"That's a fair copy.\" He doesn't put it away at once. \"Twelve, maybe fifteen in town. You know that. Never stopped you giving it.\""],
     high: ["\"You don't hand this to a bloke like me.\" Level. \"Somebody'll say I took it.\" A beat. \"Let them. Thank you, Rowan.\""],
-    top: ["\"I'll not sell it.\" He holds it the way you hold something you are not sure you're allowed to. \"Ever. That's a promise, and I ain't made many.\""] },
+    top: ["\"I won't sell it.\" He holds it the way you hold something you are not sure you're allowed to. \"Ever. That's a promise, and I ain't made many.\""] },
   key: { "Andras, the Human Weapon": "\"Andras.\" Something like approval. \"Hits whatever's in front of him till it stops moving. No speeches. Cheers.\"",
     "Sid, the King of Thieves": "\"Sid.\" The corner of his mouth moves. \"King of Thieves. Looks through your deck before the game and takes the best of it. Fitting, yeah?\"",
     "Alex, Trainer of Heroes": "\"Alex. Trains the others up. Every crew needs somebody who teaches. Cheers.\"" },

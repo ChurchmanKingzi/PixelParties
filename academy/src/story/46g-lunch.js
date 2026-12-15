@@ -464,7 +464,7 @@ scene("lt5_love_inya", { steps: [
 
 scene("lt5_love_fiona", { steps: [
   N("[[fiona|Fiona]] sits with the glass in both hands as if it were a candle, and has not taken a sip. [[maisie|Maisie]] and [[leona|Leona]] are across from her, both looking elsewhere with great purpose."),
-  T("maisie", `"I've hidden the matches, love." To Fiona, kindly, from the other side of a fork. "Not tonight. You'll not need 'em."`), T("fiona", `"I shall be somewhere else entirely, Maisie. The curtains are safe."`), T("maisie", `"They'd best be."`),
+  T("maisie", `"I've hidden the matches, love." To Fiona, kindly, from the other side of a fork. "Not tonight. You won't need 'em."`), T("fiona", `"I shall be somewhere else entirely, Maisie. The curtains are safe."`), T("maisie", `"They'd best be."`),
   T("leona", `Mild. "She's asked me three times when dusk is." She doesn't look at Fiona. "Six forty-nine." Then, without looking up: "I'll tell you the fourth time, too."`),
   T("fiona", `"One merely wishes to be exact," says Fiona, to the glass, in the low voice that a quarter-tone's slip has already taken up an octave. She clears her throat. "I should like to be exact."`),
   { choice: [

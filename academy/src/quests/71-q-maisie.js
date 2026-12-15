@@ -722,7 +722,7 @@ OPTS.silas = [
     steps: [ME("\"Mr. Grieve, could I ask you a favor? For Maisie.\""),
       SI(`"Ask, then."`),
       ME("\"She needs a prism. Cut glass. For the studio table.\""),
-      SI((s) => `"Not my business what a girl wants with glass." ${s.location === "lighthouse" ? "A long look out to sea." : "A long look at the sky."} "Not from the lamp. The lamp's not a parts bin."`),
+      SI((s) => `"What the lass wants with glass is her business, not mine." ${s.location === "lighthouse" ? "A long look out to sea." : "A long look at the sky."} "Not from the lamp. The lamp's not a parts bin."`),
       { flag: "q_maisie_silas_ok" },
       { when: (s) => s.location === "lighthouse", jump: "here" },
       SI(`"There's a spare in a crate at the light. Come up after four. I'm there."`),

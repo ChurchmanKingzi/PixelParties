@@ -331,7 +331,7 @@
       text: "A lumpy brown-paper parcel tied with string, with no return address. It rattles when you walk, and Clementine made you sign for it in full.",
       px: ["................", "......KK.KK.....", ".....KfASAfK....", "..KKKKKKfKKKKKK.", "..KFFFFFfFFXXBK.", "..KFAFFFfFFxxBK.", "..KFFFFFfFFFFBK.", "..KffffffffffAK.", "..KFFFFFfFFFFBK.", "..KFWWWWfFFFFBK.", "..KFWyyWfFAFFBK.", "..KFWWWWfFFFFBK.", "..KBBBBBfBBBBBK.", "..KKKKKKKKKKKKK.", "................", "................"] },
     t8_lisbon_card: { name: "Lisbon Final Card", kind: 'quest', shop: "Second Draw Pawn & Loan (25 Smug Coins)", use: "It belongs with Inês at Café Cantrip.",
-      text: "A card printed for the finalists of a Lisbon final thirty years ago, with a silver edge and two small names under the picture. One of them is Inês's.",
+      text: "A card printed for the finalists of a Lisbon final twenty-seven years ago, with a silver edge and two small names under the picture. One of them is Inês's.",
       px: ["................", "...KKKKKKKKKK...", "...KH111111YK...", "...K1uuuuuuYK...", "...K1u1HH12YK...", "...K1uY1H2uYK...", "...K1uu12uuYK...", "...K1uu12uuYK...", "...K1uY112YYK...", "...K1SSSSSSYK...", "...K1S222SSYK...", "...K1SS222SYK...", "...K1SSSSSSYK...", "...KYYYY2YYYK...", "...KKKKKKKKKK...", "................"] },
     t8_opera_record: { name: "Opera Record", kind: 'quest', shop: "Second Draw Pawn & Loan (8 Smug Coins)", use: "A gift for someone in town who loves Neapolitan songs.",
       text: "An old record of Neapolitan songs in a red sleeve with a gold frame. Scratched on side two. Most of life is.",
