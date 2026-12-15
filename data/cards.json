@@ -2912,7 +2912,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "While this Area Spell remains on the board, the levels of all Support Magic Spells are reduced by 1.",
+    "effect": "While this Area remains on the board, the levels of all Support Magic Spells are reduced by 1.",
     "archetype": "",
     "setID": "PP DRF",
     "banned": "",

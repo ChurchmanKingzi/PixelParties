@@ -60127,6 +60127,17 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * ★ Spielgestalter 16.12.2026 (Castle of the Light Brigade): die WIRKSAME Stufe des Spells, der gerade gewirkt wurde — für Effekte, die „auf das Level eines gewirkten
+   * Spells schauen" (Saya, Klaus). Der Server merkt sie vor der Entnahme aus der Hand (`gs._gewirkteStufe`: alle Senkungen, Handrabatte, Heldenpassive; nie unter 0);
+   * ohne Merkzettel (Zweitguss, Puzzle) wird sie über `effectiveCardLevel` gerechnet.
+   */
+  gewirkteSpellStufe(spellName, spellData, pi, heroIdx) {
+    const g = this.gs?._gewirkteStufe;
+    if (g && g.cardName === spellName && g.turn === this.gs.turn && typeof g.level === 'number') return g.level;
+    return this.effectiveCardLevel(spellData, pi, { heroIdx });
+  }
+
+  /**
    * Public effective-level lookup used by every "summon a Creature with
    * level ≤ N" / "cast a Spell with level ≤ N from your hand/deck/discard"
    * card-script filter. Returns the level a card would WEAR at the moment
