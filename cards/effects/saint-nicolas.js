@@ -147,6 +147,7 @@ function _clearEscrow(engine, pi) {
 
 module.exports = {
   activeIn: ['hero'],
+  potionsToOpponentHand: true,   // Fahne fuer `engine._potionAuraAktiv` (Gegnerhand-Sperre: keine Traenke, solange die Aura steht)
 
   /**
    * Gate hand plays. Spell / Attack / Creature plays under Saint

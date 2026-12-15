@@ -122,3 +122,29 @@ test('Santa Klaus: unter der Sperre nicht spielbar', () => {
   sperren(t.gs);
   assert.equal(santa.canPlayCard(t.gs, 0, 0, db['Fireball'], t.e), false);
 });
+
+test('Crystal Well: unter der Sperre nicht aktivierbar', () => {
+  const well = require('../cards/effects/crystal-well');
+  const t = neu(['Fireball', 'Heal']);
+  const ctx = { _engine: t.e, cardOwner: 0, _activator: 0 };
+  assert.equal(well.canActivateAreaEffect(ctx), true);
+  sperren(t.gs);
+  assert.equal(well.canActivateAreaEffect(ctx), false);
+});
+
+test('Nicolas-Aura: wer die Gegnerhand nicht anruehren darf, spielt keine Traenke (nur solange die Aura aktiv ist)', () => {
+  const t = neu(['Fireball']);
+  assert.equal(t.e.arePotionsLockedFor(0), false);
+  sperren(t.gs);
+  assert.equal(t.e.arePotionsLockedFor(0), false, 'ohne Aura: Traenke bleiben erlaubt');
+  t.gs.players[1].heroes[0].name = 'Saint Nicolas';
+  assert.equal(t.e.arePotionsLockedFor(0), true, 'Aura des GEGNERS aktiv: Gesperrter darf keine Traenke spielen');
+  assert.equal(t.e.arePotionsLockedFor(1), false, 'der Nicht-Gesperrte darf weiter');
+  t.gs.players[1].heroes[0].statuses.negated = true;
+  assert.equal(t.e.arePotionsLockedFor(0), false, 'negierter Nicolas: keine Aura');
+  t.gs.players[1].heroes[0].statuses.negated = false;
+  t.gs.players[0].heroes[0].name = 'Saint Nicolas';
+  assert.equal(t.e.arePotionsLockedFor(0), true, 'eigener Nicolas gilt ebenso');
+  t.gs.players[0].oppHandLocked = false; t.gs.turn = 6;
+  assert.equal(t.e.arePotionsLockedFor(0), false, 'naechster Zug: frei');
+});

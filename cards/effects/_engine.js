@@ -39207,10 +39207,26 @@ this._deathWatch = (this._deathWatchStack || []).length
     });
   }
 
+  /** Steht ein aktiver Held mit `potionsToOpponentHand` (Saint Nicolas) im Spiel? Lebendig, nicht Frozen/Stunned/Negated. */
+  _potionAuraAktiv() {
+    for (const ps of (this.gs.players || [])) {
+      for (const hero of (ps?.heroes || [])) {
+        if (!hero?.name || hero.hp <= 0) continue;
+        const st = hero.statuses || {};
+        if (st.frozen || st.stunned || st.negated) continue;
+        if (this.heroScript(hero)?.potionsToOpponentHand) return true;
+      }
+    }
+    return false;
+  }
+
   arePotionsLockedFor(pi) {
     const ps = this.gs.players[pi];
     if (!ps) return false;
     if (ps.potionLocked) return true;
+    // ★ Spielgestalter 16.12.2026: Saint Nicolas' Aura schiebt jeden Trank in die Hand des Gegners. Wer die Gegnerhand nicht anruehren darf
+    // (Slow, Spreading Rumor, At the Source of the Light), spielt darum keine Traenke, solange die Aura aktiv ist (egal wessen Nicolas).
+    if (require('./_gegnerhand-sperre').gegnerHandGesperrt(this.gs, pi) && this._potionAuraAktiv()) return true;
     const gegner = this.opponentOf(pi);
     for (const inst of (this.cardInstances || [])) {
       if (inst.zone !== 'support' || inst.faceDown) continue;
