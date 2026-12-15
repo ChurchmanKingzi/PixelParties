@@ -4404,6 +4404,13 @@ const ZONE_ANIM_SFX = {
     { name: 'pull_sparkle', opts: { rate: 1.1, volume: 0.7, delay: 260, category: null, dedupe: 350 } },
     { name: 'summon', opts: { rate: 1.3, volume: 0.45, delay: 520, category: null, dedupe: 350 } },
   ],
+  // „Champion, the Eye of the Storm": Sturmwind-Blase um das Ziel (Wind, tiefer Nachklang, Karten fliegen ins Deck, Schale löst sich auf).
+  eye_storm_bubble: [
+    { name: 'elem_wind', opts: { rate: 1.0, volume: 1.0, category: null, dedupe: 350 } },
+    { name: 'elem_wind', opts: { rate: 0.7, volume: 0.6, delay: 380, category: null, dedupe: 350 } },
+    { name: 'shuffle', opts: { rate: 1.1, volume: 0.6, delay: 420, category: null, dedupe: 350 } },
+    { name: 'status_remove', opts: { rate: 1.3, volume: 0.5, delay: 950, category: null, dedupe: 350 } },
+  ],
   soul_shard_dark_grant:   { name: 'elem_dark' },
   soul_shard_inferno:      { name: 'elem_fire' },
   // ★ `explosion` war STUMM (Als Klangregel verletzt). Die Animation

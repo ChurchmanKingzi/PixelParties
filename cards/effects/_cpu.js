@@ -9214,8 +9214,13 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
     }
     const eligible = promptData.eligibleIndices || ps.hand.map((_, i) => i);
     if (!eligible.length) return null;
-    const maxSelect = promptData.maxSelect || 1;
-    const minSelect = promptData.minSelect != null ? promptData.minSelect : 1;
+    let maxSelect = promptData.maxSelect || 1;
+    let minSelect = promptData.minSelect != null ? promptData.minSelect : 1;
+    // Champion, the Eye of the Storm (Schadensfenster): die CPU gibt nur dann Karten her, wenn der Schaden sonst tödlich ist und die Karten ihn abwenden (`_cpuSchadenNoetig` = Anzahl, 0 = keine).
+    if (promptData._cpuSchadenNoetig != null) {
+      if (!(promptData._cpuSchadenNoetig > 0)) return { selectedCards: [] };
+      maxSelect = minSelect = Math.min(promptData._cpuSchadenNoetig, eligible.length);
+    }
     const cardDB = engine._getCardDB();
     // Erzwungen (genau eine wählbare Karte, mindestens eine ist zu wählen): kein Wert fließt ins Ergebnis, die Bewertung entfällt.
     if (eligible.length === 1 && minSelect >= 1 && maxSelect >= 1) {
