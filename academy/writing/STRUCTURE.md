@@ -1297,7 +1297,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 _Stimmung:_ The same sunny school with one note out of tune. Excitement about the meteor, then a slow private unease that only someone sharing a room could feel. People start to fall ill in a way medicine cannot touch. The mosaics are warming.
 
-### Tag 28–80 (frei im Zeitraum)
+### Tag 28–56 (frei im Zeitraum)
 
 **Morgen / Bungalow 7**
 
@@ -1312,17 +1312,17 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 **Nachmittag / Driftwood Cove**
 
 - 14:00 [The Last Red Cross I – Vier Kreuze](scenes/a2/d28/q_ed_start.md) `side` `skippable` — Am Nachmittag sitzt Ed in der Driftwood Cove auf einem Treibholzstamm und klettert auf nichts: Er hat die Karte von der Wand über seiner Koje genommen und schaut sie an wie eine Hand voll Karten. Er hat den Knall in der Nacht verschlafen, als der Himmel aufleuchtete, und will nichts mehr verpassen. Vier Kreuze ohne Haken: drei vom Hörensagen (eine Glocke unter dem Meer von Hob, etwas „still warm“ von Tomi, „the organ“ von Mr. Grieve), und eins an den Gull Stacks, ohne Wort, so oft nachgezogen, dass das Papier weich ist. Darüber geht sein Daumen hinweg. Rowan kommt mit, unter einer Bedingung: ein richtiges Seil und ein Erste-Hilfe-Set, jedes Mal.
-### Tag 28–94 (frei im Zeitraum)
+### Tag 28–60 (frei im Zeitraum)
 
 **Abend / Spectral-Terrasse**
 
-- 18:00 [The File II – Die vierte Möglichkeit](scenes/a2/d28/q_gideon_confront.md) `side` `skippable` — Rowan setzt die Spuren zusammen und stellt Gideon abends auf der Spectral-Terrasse. Vor Zeugen leugnet Gideon makellos und lacht ihn freundlich aus. Wartet Rowan, bis die Terrasse leer ist, gibt Gideon zu, so viel er muss: Es gibt einen Mann, dem seine Familie viel Geld schuldet. Der will bis Sonntag ein Papier über Rowan. Gideon rechnet die vier Wege vor wie eine Partie und schlägt den vierten vor: eine Akte, die ganz wahr und ganz nutzlos ist. Zum Schluss trägt er Rowan ins Terrassenbuch ein, zum ersten Mal überhaupt jemanden.
-### Tag 29–101 (frei im Zeitraum)
+- 18:00 [The File II – Die vierte Möglichkeit](scenes/a2/d28/q_gideon_confront.md) `side` `skippable` — Rowan setzt die Spuren zusammen und stellt Gideon abends auf der Spectral-Terrasse. Die Terrasse ist abends nie leer. Vor Zeugen leugnet Gideon makellos und lacht ihn freundlich aus. Bittet Rowan ihn um ein Wort unter vier Augen, gehen sie ans Ende der Balustrade hinter den Cabanas, und Gideon gibt zu, so viel er muss: Es gibt einen Mann, dem seine Familie viel Geld schuldet. Der will bis Sonntag ein Papier über Rowan. Gideon rechnet die vier Wege vor wie eine Partie und schlägt den vierten vor: eine Akte, die ganz wahr und ganz nutzlos ist. Zum Schluss trägt er Rowan ins Terrassenbuch ein, zum ersten Mal überhaupt jemanden.
+### Tag 29–62 (frei im Zeitraum)
 
 **Abend / Library, Lesesaal**
 
-- 19:00 [The File III – Der Lesesaal](scenes/a2/d29/q_gideon_draft.md) `side` `skippable` — Rowan fragt Leute, was sie einem Fremden über ihn erzählen würden; jede Antwort wird eine Karteikarte. Abends sitzt Gideon im Lesesaal der Library unter der grünen Lampe. Rowan legt die Karten unter die sechs Überschriften (Pixel-Oberfläche, Maus), Gideon liest und nennt genau einen Einwand. Ist der Entwurf sauber, schreibt er die sechs Zeilen in beide Notizbücher: „True. Every line. And nothing in it.“
-### Tag 30–100 (frei im Zeitraum)
+- 19:00 [The File III – Der Lesesaal](scenes/a2/d29/q_gideon_draft.md) `side` `skippable` — Rowan fragt Leute, was sie einem Fremden über ihn erzählen würden; jede Antwort wird eine Karteikarte. Abends sitzt Gideon im Lesesaal der Library unter der grünen Lampe. Rowan legt die Karten unter die sechs Überschriften (Pixel-Oberfläche, Maus; die Textzeile unter der Leinwand hat feste Höhe, damit das Fenster beim Anheben einer Karte nicht springt), Gideon liest und nennt genau einen Einwand. Ist der Entwurf sauber, schreibt er die sechs Zeilen in beide Notizbücher: „True. Every line. And nothing in it.“
+### Tag 30–62 (frei im Zeitraum)
 
 **Abend / Library, Lesesaal**
 
@@ -1335,11 +1335,11 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 **Abend / Bungalow 5 (oder wo Rowan Ed trifft)**
 
 - 16:00 [The Last Red Cross IV – Die Grenze](scenes/a2/d31/q_ed_rift.md) `side` `skippable` — Hat Rowan das Duell an der Kante verloren, sitzt Ed am selben Abend auf seiner Koje, die Stiefel noch an, wie er gesagt hat. Er springt nicht auf, ruft Rowans Namen nicht. Leise, ohne einen Großbuchstaben: „You made Cody a card game.“ Niemand dared ihn wegen Cody. „I'd like it if you went now. Please.“ Ab dem nächsten Tag kann Rowan sich entschuldigen; Ed: „Ask me again. Not with cards. Just ask.“ Hat Rowan an der Kante „Let's go home“ gesagt, fragt er am Tag danach einfach nach den Gull Stacks.
-### Tag 31–108 (frei im Zeitraum)
+### Tag 31–63 (frei im Zeitraum)
 
 **Sonntagabend / Spectral-Terrasse**
 
-- 19:20 [The File V – Beide Abschriften](scenes/a2/d31/q_gideon_end.md) `side` `skippable` — Sonntagabend nach dem Anruf (ab Tag 61: nach der Übergabe im sechsten Stock) kommt Gideon auf die Terrasse. Er erzählt, was hinausging: sauber „He said: ‚Dull boy.‘“, sonst, was drin geblieben ist. Dann zieht er den linken Handschuh aus, wischt die feuchte Handfläche an der Hose ab und gibt Rowan zum ersten Mal die Hand: „For once, both copies are the same.“ Den Handschuh schenkt er ihm: „I'll know where it is.“
+- 19:20 [The File V – Beide Abschriften](scenes/a2/d31/q_gideon_end.md) `side` `skippable` — Sonntagabend nach dem Anruf (ab Tag 61: nach der Übergabe im sechsten Stock; Sonntag 63 erst nach dem Empfang auf der Terrasse, ab 21:20) kommt Gideon auf die Terrasse. Er erzählt, was hinausging: sauber „He said: ‚Dull boy.‘“, sonst, was drin geblieben ist. Dann zieht er den linken Handschuh aus, wischt die feuchte Handfläche an der Hose ab und gibt Rowan zum ersten Mal die Hand: „For once, both copies are the same.“ Den Handschuh schenkt er ihm: „I'll know where it is.“
 ### Tag 33–207 (frei im Zeitraum)
 
 **Friday Night Draft**

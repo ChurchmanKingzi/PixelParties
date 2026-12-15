@@ -84,7 +84,7 @@ Magnus ist neunzehn, online Prospero_GG, zwei Jahre lang Nummer sechs direkt unt
   - `magnus_told_hand`: Rowan kennt den Zwei-Sekunden-Tell.
   - `magnus_saw_print`, `or_magnus_now`, `chal_magnus_no`, `deck_remark_magnus`, `rl_tm_magnus`, `wager_ferry_magnus_*`.
 - **Quest „Name a Set“ (Mikoto):** Lieblingskarte Sacred Hammer of the Volcano; sein Blatt zu Setnamen: höchstens drei Wörter, ein Ding schlägt ein Gefühl (`magnus_x_set_hammer`). Echo nach dem Release (`q_mikoto_echo_magnus`).
-- **Quest „The File“ (Gideon):** Gibt einem Fremden nur Zahlen: Rowans schlechteste Paarung, langsame Kontrolldecks, 44,1 über 206 Partien („It's on the board“). Hat auch die Gästespalte des Terrassenbuchs ausgewertet: am meisten Montclair, am wenigsten Pryce (null, nach der Quest eins).
+- **Quest „The File“ (Gideon):** Gibt einem Fremden nur Zahlen: Rowans schlechteste Paarung, langsame Kontrolldecks, 44,1 %, 15 von 34 („It's on the board“). Hat auch die Gästespalte des Terrassenbuchs ausgewertet: am meisten Montclair, am wenigsten Pryce (null, nach der Quest eins).
 
 ## Beziehungen
 - **Gideon:** Nachbarsuite, Freunde im Sinne von „someone else who thinks the Commons qualifier was a mistake“. Magnus hält Gideons Notizbuch für ein Modell ohne Zahlen.

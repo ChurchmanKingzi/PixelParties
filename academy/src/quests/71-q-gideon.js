@@ -7,7 +7,7 @@
 // gideon_e2 („By whom“) vor, ohne es vorwegzunehmen. Kein Duell. Geschlossene Module: die Akte STORY.gfile (71-q-gideon-file.js) und
 // das Terrassenbuch STORY.terracebook (71-q-gideon-book.js). Szenen q_gideon_…, Flags/Vars q_gideon_…. KEIN Questlog, keine Toasts.
 //
-// WANN: Tag 28–80 (Akt 2: die Quest legt Gideons Auftraggeber offen; Akt 1 erlaubt nur den Schatten), nicht an BLOCK-Tagen. Start morgens
+// WANN: Start Tag 28–56 (Akt 2: die Quest legt Gideons Auftraggeber offen; Akt 1 erlaubt nur den Schatten), nicht an BLOCK-Tagen. Start morgens
 //   in Bungalow 7 (07:00–08:40), Nathan zu Hause; ist Nathan ausgehöhlt, sagt es Baylee auf der Veranda. In Inya-Läufen ist Gideon
 //   Opfer: der Rahmen sperrt den Start ab Tag 26 bis memories_back_gideon; eine laufende Quest schützt ihn. Gideon ist nie Wirt.
 // ABLAUF
@@ -18,9 +18,9 @@
 //     anything about me?“): „Now I'm selling you that I sold it. Same price.“ Drei Coins oder ein Gefallen (q_gideon_tomi,
 //     q_gideon_tomi_favor). Zwei Spuren genügen (Nathan zählt); fehlen Anni und Tomi beide, genügt Nathan ab dem Tag danach.
 //     Stellen: Option bei Gideon „You've been asking about me.“ nur abends (18:00–22:30) auf der Spectral-Terrasse (sonst „We need to
-//     talk.“ → „The terrace, after eight.“). q_gideon_confront: vor Zeugen (Terrasse voll bis 21:30) leugnet er makellos
-//     (q_gideon_denied, Var q_gideon_deny = Tag; nächster Versuch erst am nächsten Abend). Warten, bis die Terrasse leer ist (21:40):
-//     Geständnis, die vier Wege, „A file that's entirely true and entirely useless.“, sechs Überschriften, vier Regeln, sechs Quellen,
+//     talk.“ → „The terrace, after eight.“). q_gideon_confront: Die Terrasse ist abends nie leer. Vor Zeugen leugnet er makellos
+//     (q_gideon_denied, Var q_gideon_deny = Tag; nächster Versuch erst am nächsten Abend). „A word, Gideon. Not here.“: ans Ende der
+//     Balustrade hinter den Cabanas; Geständnis, die vier Wege, „A file that's entirely true and entirely useless.“, sechs Überschriften, vier Regeln, sechs Quellen,
 //     Karteikarten (STORY.gfile.start), er trägt Rowan ins Terrassenbuch ein (erster Gast, den er je eingetragen hat). Fällig: der erste
 //     Sonntag mindestens drei Tage später (DUE_FROM; sonst der nächste, und er sagt es). Stufe 2, Kalender.
 //   STUFE 2, Material und Entwürfe. Option „What would you tell a stranger about me?“ bei Nathan, Baylee, Anni, Georgie, Pippa (ab
@@ -33,7 +33,7 @@
 //     Leona (q_gideon_leona, Library 18:00–21:20, an einem Abend NACH dem ersten Entwurf, wenn sie dort sitzt): „You and Mr. Pryce were in
 //     here till ten, writing about you. Idle interest.“ Schweigen (q_gideon_leona_kept), andeuten (Flag leona_files_lead) oder Gideon
 //     nennen (Flag leona_knows_gideon). Genannt: beim nächsten Treffen merkt Gideon es („You've told someone something about me. I can see
-//     it on them.“), nimmt die Akte und macht sie allein fertig (q_gideon_cold, Var q_gideon_cold_day; Zuneigung −3).
+//     it on them.“), nimmt die Akte zurück und schickt am Sonntag den besten bisherigen Entwurf (q_gideon_cold, Var q_gideon_cold_day; Zuneigung −3).
 //   ENDE q_gideon_end (Sonntag, Spectral-Terrasse, 19:20–22:45; Ereignis beim Betreten und Klick auf Gideon): er hat um sieben die beste
 //     Fassung geschickt (STORY.gfile.send). Sauber: „He said: ‚Dull boy.‘“; sonst nennt er, was drin geblieben ist (Hebel, Name, leere
 //     Überschrift, Ungeprüftes). Dann zieht er den linken Handschuh aus, wischt die Handfläche an der Hose ab (gideon_x_sweats) und
@@ -48,7 +48,9 @@
 //   | aunt_phone), .exposed(s) (Figur, die er ansprechen wird); Flags leona_files_lead, leona_knows_gideon, q_gideon_leona_kept,
 //   q_gideon_cold, q_gideon_clean, q_gideon_lapsed.
 // TERMINE UND VERFALL: Stufe 1 verfällt nach 14 Tagen ohne Fortschritt still (QUEST.fail, q_gideon_lapsed; er schickt seine eigene
-//   Akte). Stufe 2 verfällt nicht: der Sonntag kommt; ohne Entwurf siehe oben. Sperrtage über BLOCK.
+//   Akte), ebenso, wenn kein Fälligkeitssonntag bis Tag 63 mehr ginge (Stellen nur bis Tag 60). Stufe 2 verfällt nicht: der Sonntag
+//   kommt; ohne Entwurf siehe oben. Sperrtage über BLOCK; kein Fälligkeitssonntag 35 (Ashtons Party), Sonntag 63 erst nach dem Empfang
+//   (ab 21:20); ab Tag 67 Ausgangssperre (O-231).
 // STIMMUNG (talkMood): sieben Tage nach q_gideon_cold grüßt Gideon nur „Mr. Vance.“ (q_gideon_cold_mood); am Tag nach dem Leugnen eine
 //   Zeile zu höflich (q_gideon_denied_mood).
 // GELESEN: met_*, <id>_hollowed, memories_back_<id>, s.post (home, n, out), KNOWS cati_7, s.duels (Placements, Partien gegen Georgie),
@@ -56,7 +58,7 @@
 // NEUE FLAGS: q_gideon_nathan, q_gideon_anni, q_gideon_tomi, q_gideon_tomi_favor, q_gideon_denied, q_gideon_admit, q_gideon_pryce_said,
 //   q_gideon_ask_<id>, q_gideon_leona_done, q_gideon_leona_kept, leona_files_lead, leona_knows_gideon, q_gideon_noticed, q_gideon_cold,
 //   q_gideon_clean, q_gideon_ended, q_gideon_lapsed, q_gideon_owed, q_gideon_unsent, q_gideon_book_seen; Vars q_gideon_d0, q_gideon_deny, q_gideon_admit_day,
-//   q_gideon_due, q_gideon_dday, q_gideon_no_<id>, q_gideon_cold_day, q_gideon_fday, q_gideon_sig, q_gideon_sigday.
+//   q_gideon_due, q_gideon_dday, q_gideon_no_<id>, q_gideon_cold_day, q_gideon_fday, q_gideon_sig, q_gideon_sigday, q_gideon_cin (Uhrzeit des Hinaufkommens fürs Terrassenbuch).
 // NEUE FAKTEN: data/knowledge/k84-q-gideon.json. NEUER GEGENSTAND: „Gideon's Left Glove“ (sprites-items.js).
 // NEU AUF DER KARTE: das Terrassenbuch (Pult), Catis Waage und Heft, Zeyneps Klapptisch mit Ledger (71-q-gideon-book.js).
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -96,22 +98,31 @@ const DAYS_ = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday
 const DOW = (d) => ((d - 1) % 7 + 7) % 7;                       // 0 = Montag (Tag 1), 6 = Sonntag
 const DAYNAME = (d) => DAYS_[DOW(d)];
 const WHEN = (s, d) => d === s.day ? "Tonight" : d === s.day + 1 ? "Tomorrow" : DAYNAME(d);
-const MR = (s) => s.day >= 61;                                   // ab Tag 61 ist der Mann auf der Insel (Bibel: marrow, Gästesuite)
-
 // ═══════════════ Tage ═══════════════
 const BLOCK = new Set([12, 19, 20, 23, 26, 27, 47]);
-const START_OK = (s) => s.day >= 28 && s.day <= 80 && !BLOCK.has(s.day) && UP(ID)(s) && (UP("nathan")(s) || UP("baylee")(s));
+// Kein Fälligkeitssonntag: 35 (Ashtons Party auf der Terrasse, nur mit Einladung; Bibel AGENDA 35). Tag 63 (Empfang auf der Terrasse,
+// 19:00–21:15, Bibel AGENDA 63) geht, aber das Ende beginnt erst nach dem Empfang (END_FROM_D). Letzter Fälligkeitssonntag 63: ab Tag 67
+// gilt die Ausgangssperre (Bibel AGENDA 66/67, „all students in their own dorms from nightfall“), dann gibt es keine Abende im Lesesaal
+// und auf der Terrasse mehr (OPEN O-231).
+const NO_DUE = new Set([35]);
+const LAST_DUE = 63;
+const START_OK = (s) => s.day >= 28 && s.day <= 56 && !BLOCK.has(s.day) && UP(ID)(s) && (UP("nathan")(s) || UP("baylee")(s));
 // Fälligkeit: der erste Sonntag mindestens drei Tage nach dem Geständnis (zwei Abende für Entwürfe), kein Sperrtag
-const DUE_FROM = (d) => { let x = d + 1; while (DOW(x) !== 6) x++; if (x - d < 3) x += 7; while (BLOCK.has(x)) x += 7; return x; };
+const DUE_FROM = (d) => { let x = d + 1; while (DOW(x) !== 6) x++; if (x - d < 3) x += 7; while (BLOCK.has(x) || NO_DUE.has(x)) x += 7; return x; };
 const FIRST_SUN = (d) => { let x = d + 1; while (DOW(x) !== 6) x++; return x; };
 const DUE = (s) => V(s, "q_gideon_due") || 0;
-const DRAFT_FROM = MIN(19), DRAFT_TO = MIN(21, 45), END_FROM = MIN(19, 20), END_TO = MIN(22, 45);
+// ab Tag 61 ist der Mann auf der Insel (Bibel: marrow, Gästesuite im sechsten Stock): maßgeblich ist der Fälligkeitssonntag
+const MR = (s) => (DUE(s) || DUE_FROM(s.day)) >= 61;
+const RECEPTION = 63;                                            // Empfang auf der Terrasse bis 21:15: das Ende danach
+const END_FROM_D = (d) => d === RECEPTION ? MIN(21, 20) : MIN(19, 20);
+const DRAFT_FROM = MIN(19), DRAFT_TO = MIN(21, 45), END_TO = MIN(22, 45);
+const END_FROM = (s) => END_FROM_D(DUE(s) || s.day);
 const COLD = F("q_gideon_cold");
 const NOTICE = (s) => F("leona_knows_gideon")(s) && NF("q_gideon_noticed")(s);
-const SENT_TIME = (s) => AT_STAGE(2, 3)(s) && !!DUE(s) && (s.day > DUE(s) || (s.day === DUE(s) && s.minutes >= END_FROM));
+const SENT_TIME = (s) => AT_STAGE(2, 3)(s) && !!DUE(s) && (s.day > DUE(s) || (s.day === DUE(s) && s.minutes >= END_FROM(s)));
 const DRAFT_DAY = (s) => AT_STAGE(2)(s) && !!DUE(s) && s.day > (V(s, "q_gideon_admit_day") || 0) && s.day < DUE(s) && !COLD(s) && !GF.clean(s);
 const DRAFT_OPEN = (s) => DRAFT_DAY(s) && s.minutes >= DRAFT_FROM && s.minutes < DRAFT_TO && UP(ID)(s);
-const END_DUE = (s) => AT_STAGE(2, 3)(s) && DUE(s) === s.day && s.minutes >= END_FROM && s.minutes <= END_TO && NF("q_gideon_ended")(s);
+const END_DUE = (s) => AT_STAGE(2, 3)(s) && DUE(s) === s.day && s.minutes >= END_FROM(s) && s.minutes <= END_TO && NF("q_gideon_ended")(s);
 
 // ═══════════════ Anmelden ═══════════════
 Q.def(ID, {
@@ -120,7 +131,7 @@ Q.def(ID, {
   window: START_OK,
   cheat: (s) => {
     if (s.day < 28) s.day = 29;
-    while (!START_OK(s) && s.day < 80) s.day++;
+    while (!START_OK(s) && s.day < 56) s.day++;   // Fenster Tag 28–56 (danach nur noch Testlauf ohne Stellen)
     s.minutes = MIN(7, 20);
     s.flags = s.flags || {}; s.vars = s.vars || {};
     s.flags.met_gideon = true;
@@ -132,9 +143,8 @@ const ANNI_OK = (s) => MET_("anni")(s) && UP("anni")(s);
 const TOMI_OK = (s) => UP("tomi")(s);
 const TRACES = (s) => (F("q_gideon_nathan")(s) ? 1 : 0) + (F("q_gideon_anni")(s) ? 1 : 0) + (F("q_gideon_tomi")(s) ? 1 : 0);
 const CAN_CONFRONT = (s) => AT_STAGE(1)(s) && (TRACES(s) >= 2 || (!ANNI_OK(s) && !TOMI_OK(s) && s.day > (V(s, "q_gideon_d0") || s.day)))
-  && V(s, "q_gideon_deny") !== s.day;
+  && V(s, "q_gideon_deny") !== s.day && DUE_FROM(s.day) <= LAST_DUE;
 const ON_TERRACE_EVE = (s) => s.location === "spectral_terrace" && s.minutes >= MIN(18) && s.minutes < MIN(22, 30);
-const WITNESSES = (s) => s.minutes < MIN(21, 30);
 const D0 = (s) => V(s, "q_gideon_d0") || s.day;
 
 // ═══════════════ Start (Bungalow 7, morgens) ═══════════════
@@ -181,46 +191,50 @@ scene("q_gideon_start", {
 });
 
 // ═══════════════ Stellen (Spectral-Terrasse, abends) ═══════════════
+const NUMW = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const DUE_SAY = (s) => { const d = DUE(s), first = FIRST_SUN(s.day);
-  const when = MR(s) ? "Sunday at seven he holds out his hand, and something has to be in it." : "He telephones on Sundays at seven.";
-  return d === first ? `"${when} This Sunday. That leaves ${["no", "one", "two", "three", "four", "five", "six"][d - s.day - 1]} ${d - s.day === 2 ? "evening" : "evenings"} for drafts."`
-    : `"${when} Not this Sunday; it's too close. I've told him the one after. He allows that once."`; };
+  const tail = d === RECEPTION ? " There's a reception on the terrace that night, until a quarter past nine. Afterwards, when the lift has taken them all down, come up." : "";
+  if (d === first) return `"This Sunday. That leaves ${NUMW[d - s.day - 1] || "a few"} ${d - s.day === 2 ? "evening" : "evenings"} for drafts.${tail}"`;
+  if (NO_DUE.has(first)) return `"Not this Sunday. This Sunday the terrace belongs to Mr. Beaumont-Lyle's birthday, and I shall be at it, being pleasant. I've told him the one after.${tail}"`;
+  return `"Not this Sunday; it's too close. I've told him the one after. He allows that once.${tail}"`; };
 scene("q_gideon_confront", {
   background: "spectral_terrace", endAt: "spectral_terrace",
   steps: [
     { show: "gideon" },
-    { when: NOT(WITNESSES), jump: "alone" },
-    N("Gideon has his end of the marble bar, a glass of water he hasn't touched and his notebook closed beside it, angled so that he can see the whole terrace and the stairs. The terrace is still half full: towels on the loungers, somebody's music, a game at the far table, Anni on her bench with her book."),
-    GI(`"Mr. Vance." Courteous. "Residents and their guests. You have the look of a man with a question."`),
+    SET("q_gideon_cin", (s) => s.minutes),
+    // Die Terrasse ist abends nie leer (Tagespläne: ab halb neun kommen die Bewohner herauf); allein heißt: ans Ende der Balustrade
+    N((s) => s.minutes < MIN(20, 30)
+      ? "Gideon has his end of the marble bar, a glass of water he hasn't touched and his notebook closed beside it, angled so that he can see the whole terrace and the stairs. The evening is only starting: towels on the loungers, somebody's music, a game being set out at the far table."
+      : "Gideon has his end of the marble bar, a glass of water he hasn't touched and his notebook closed beside it, angled so that he can see the whole terrace and the stairs. The Tower is up for the evening: every lounger taken, somebody's music, a game at the far table with three people watching it."),
+    GI((s) => F("q_gideon_denied")(s) ? `"Mr. Vance. Again." Courteous. "You've the look of a man who has thought of a better question."`
+      : `"Mr. Vance." Courteous. "Residents and their guests. You have the look of a man with a question."`),
     { choice: [
       OPT("Say it here, in front of the terrace.", [
         ME(`"You've been asking Nathan about me. And buying things from Tomi."`),
         GI(`"Mr. Whisper," pleasantly, and just loud enough for the nearest loungers, "will tell anybody anything, at volume, before they've finished asking. I asked him whether the cove sleeps well. He told me about you. I could hardly stop him."`),
         GI(`"And Mr. Reyes sells everything that isn't nailed down, and a few things that are. If I bought anything from him, Mr. Vance, it was a rumor about the price of sleeves."`),
         N("Somebody at the next table laughs. Gideon smiles at you, very kindly, the way one smiles at a player who has just shown his hand."),
-        { think: "Flawless. He won't give an inch with anyone listening. Another night, then, and wait until they've gone." },
+        { think: "Flawless. He won't give an inch with anyone listening. Another evening, then, and not in front of the whole Tower." },
         { flag: "q_gideon_denied" }, SET("q_gideon_deny", (s) => s.day),
         NOTE(ID, "Denied everything on the terrace, in front of half the Tower, without a single wrong note."),
         { time: 15 },
         { end: true } ]),
-      OPT("Sit down at the far end and wait for the terrace to empty.", [
-        N("You take the last lounger by the rail and wait. Gideon doesn't look at you once, which is how you know he knows you're there."),
-        AT_LEAST(MIN(21, 32)),
-        N("One by one the terrace empties. The music goes. The game at the far table ends in an argument about the rules and goes indoors to finish it. At half past nine Anni closes her book and goes in to get ready for her round at ten. The pool lights stay on for nobody.") ])
+      OPT(`"A word, Gideon. Not here."`, [
+        N("He looks at you for exactly as long as it takes to decide something. Then he picks up the glass and the notebook and walks, unhurried, past the cabanas to the far end of the balustrade, where the drop below puts people off and the lamps don't quite reach.") ])
     ] },
-    { label: "alone" },
-    { show: "gideon" },
-    N("Gideon is alone at the end of the marble bar. The pool throws green light up under the lamps."),
+    N("The noise of the terrace stays behind the cabanas. Below the balustrade there is nothing for two hundred feet but dark air and the surf. The pool throws its green light this far and no farther."),
     ME((s) => `"You've been asking about me. Nathan${F("q_gideon_tomi")(s) ? ". Tomi" : ""}.${F("q_gideon_anni")(s) ? " And Anni has your hours in her book." : ""}"`),
-    N("He doesn't deny it. He doesn't do anything at all for a moment, and then he moves his glass an inch to the left."),
-    GI(`"Sit down, Mr. Vance. Not there; there. The lamp should be behind you, not behind me."`),
-    GI(`"There is a man I owe." He says it to the pool. "My family owes him, strictly speaking. A great deal. I don't know how much, which is rather the point."`),
-    GI((s) => MR(s) ? `"He's on the island now. He likes to see the work. Sunday at seven, he holds out his hand."` : `"He telephones on Sundays at seven. Every Sunday. I tell him things."`),
+    N("He doesn't deny it. He doesn't do anything at all for a moment, and then he moves his glass an inch to the left along the stone."),
+    GI(`"Stand there, Mr. Vance. Not there; there. The lamp should be behind you, not behind me."`),
+    GI(`"There is a man I owe." He says it to the dark beyond the balustrade. "My family owes him, strictly speaking. A great deal. I don't know how much, which is rather the point."`),
+    GI((s) => s.day >= 61 ? `"He's on the island now. He likes to see the work. Sundays at seven, he holds out his hand."`
+      : MR(s) ? `"He telephones on Sundays at seven. Every Sunday. I tell him things. This Sunday he'll be here himself; he likes to see the work. He'll hold out his hand."`
+      : `"He telephones on Sundays at seven. Every Sunday. I tell him things."`),
     GI(`"He wants a paper on every first-year worth noticing. What they need. What they're afraid of. Whom they love." A pause. "You were written in by hand, Mr. Vance. You are the most noticeable person on this island, and your page is empty. It's the only empty page I have."`),
-    GI(`"Consider the position." He sets the glass in the middle of the table, like a card. "If I send nothing, he sends somebody less careful than I am."`),
+    GI(`"Consider the position." He sets the glass on the balustrade between you, like a card. "If I send nothing, he sends somebody less careful than I am."`),
     GI(`"If I send lies, he finds out. He checks everything against a second source. Then he sends somebody less careful, and he looks at me differently."`),
     GI(`"If I send the truth, you live with whatever he does with it."`),
-    N("He takes a black notebook out of his inside pocket, and then a second one, identical, and lays them side by side. He opens both. The left-hand pages are the same in each. The right-hand pages are not."),
+    N("He takes a black notebook out of his inside pocket, and then a second one, identical, and lays them side by side on the stone. He opens both. The left-hand pages are the same in each. The right-hand pages are not."),
     GI(`"There is a fourth way, and I can't do it alone. A file that's entirely true and entirely useless."`),
     { choice: [
       OPT(`"Why tell me?"`, [
@@ -236,14 +250,14 @@ scene("q_gideon_confront", {
     GI(`"Three: everything true, and written down somewhere he already reads. Your admission file; don't ask me how he has it, I didn't. Miss Brandt's corridor book. The ladder board."`),
     GI(`"Miss Arslan's ledger. Miss Fagundes's post book; she weighs every letter. And that." He nods at the lectern by the terrace door. "The terrace book."`),
     GI(`"Four: at most one thing he already has. One looks like honesty. Two, and he counts padding."`),
-    N("He slides a packet of white index cards across the marble, unlined, the cellophane still on."),
+    N("He slides a packet of white index cards along the stone to you, unlined, the cellophane still on."),
     GI(`"Write down what you'd say about yourself. Then ask people what they'd tell a stranger about you. It's a normal question. Friends ask it."`),
     GF.start(),
     { flag: "q_gideon_admit" }, SET("q_gideon_admit_day", (s) => s.day), SET("q_gideon_due", (s) => DUE_FROM(s.day)),
     GI((s) => DUE_SAY(s)),
     GI(`"The reading room in the Library, any evening from seven. Bring the cards. One draft an evening; I read slowly, and so does he. I'll tell you what's wrong with it, one thing at a time."`),
-    N((s) => `On your way out he stops at the lectern by the terrace door, takes the pen on its brass chain, and writes in a small upright hand. You read it upside down: G. Pryce. Guest: ${INIT(s)}. Vance. And the time, to the minute.`),
-    TB.sign("gideon_rowan", null, "G. Pryce"),
+    N((s) => `On your way out he stops at the lectern by the terrace door, takes the pen on its brass chain, and writes in a small upright hand. You read it upside down: G. Pryce. Guest: ${INIT(s)}. Vance. And the time you came up, to the minute, though you never once saw him look at a clock.`),
+    TB.sign("gideon_rowan", null, "G. Pryce", (s) => V(s, "q_gideon_cin")),
     GI(`"Now you're a guest." Not quite a smile. "It's the first time I've signed for anybody. Don't make a habit of it."`),
     QUEST.stage(ID, 2),
     AFF(ID, 2, "Asked me alone, and listened"),
@@ -340,7 +354,7 @@ scene("q_gideon_draft", {
     N("He reads it three times. Then he opens both black notebooks and copies the six lines into each, one after the other, in the same small upright hand, and turns them round so you can see."),
     N("The left-hand pages are the same. So, for once, are the right."),
     GI(`"True. Every line." He blots it. "And nothing in it."`),
-    GI((s) => `"It goes on Sunday. You needn't come to the reading room again." A pause. "${MR(s) ? "Afterwards, the terrace. I'll come down." : "Afterwards, the terrace. I'll come out after the call."}"`),
+    GI((s) => `"It goes on Sunday. You needn't come to the reading room again." A pause. "${DUE(s) === RECEPTION ? "Afterwards, the terrace, when the reception has gone down." : MR(s) ? "Afterwards, the terrace. I'll come up when he's finished with me." : "Afterwards, the terrace. I'll come out after the call."}"`),
     { flag: "q_gideon_clean" },
     AFF(ID, 2, "Built a useless file with me"),
     LEARN("gideon_x_q_clean"),
@@ -358,14 +372,15 @@ scene("q_gideon_draft", {
     { talk: true, time: 1 },
     { end: true },
     { label: "notice" },
-    N("Gideon looks up when you come in. Then he looks past you, at the corner table by the archive door, where Leona is reading with her steel watch turned to the inside of her wrist. Then back at you."),
+    N((s) => PLACE("leona", s) === "library" ? "Gideon looks up when you come in. Then he looks past you, at the corner table by the archive door, where Leona is reading with her steel watch turned to the inside of her wrist. Then back at you."
+      : "Gideon looks up when you come in. The corner table by the archive door is empty now; Leona has gone, and left her chair pushed in very exactly. He looks at the chair, and then back at you."),
     GI(`"You've told someone something about me." Quite quietly. "I can see it on them."`),
     N("He doesn't ask whom. He doesn't ask what. He squares the two notebooks, puts them away in his inside pocket, and stands."),
-    GI(`"I'll finish it myself. Good evening, Mr. Vance."`),
+    GI(`"I'll send what we have. Good evening, Mr. Vance."`),
     { flag: "q_gideon_noticed" }, { flag: "q_gideon_cold" }, SET("q_gideon_cold_day", (s) => s.day),
     AFF(ID, -3, "Told someone about me"),
     LEARN("gideon_x_q_noticed"),
-    NOTE(ID, "Saw on Leona that you had told her about him. Took the file back to finish alone."),
+    NOTE(ID, "Saw on Leona that you had told her about him. Took the file back; on Sunday he'll send the best draft you had."),
     { exit: "gideon" },
     { time: 10 }
   ]
@@ -379,7 +394,7 @@ scene("q_gideon_leona", {
   steps: [
     { show: "leona" },
     N("Leona is at the corner table of the reading room, by the archive door, with a detective novel face down and a cup of tea she made herself. She doesn't look up until you're level with her, and then she looks up as if she'd been waiting."),
-    LE(`"Mr. Reyes sells me things too. This week he sold me that Mr. Pryce has been buying. About you, mostly."`),
+    LE(`"Tomi sells me things too." Mild. "This week he sold me that Mr. Pryce has been buying. About you, mostly."`),
     LE((s) => `"Rowan. You and Mr. Pryce were in here till ten${GF.count(s) >= 2 ? ", again" : ""}, writing about you." She turns a page of the novel she isn't reading. "Idle interest."`),
     { choice: [
       OPT("Say nothing. Smile, and keep walking.", [
@@ -423,9 +438,13 @@ const END_STEPS = (late) => [
   { when: (s) => GF.count(s) === 0, jump: "none" },
   { when: (s) => COLD(s) || NOTICE(s), jump: "cold" },
   late ? N("Gideon looks at you for a moment as if deciding where to begin, and then begins at the end, the way he always does.")
-    : N((s) => s.minutes > MIN(19, 40) ? "Gideon is at his end of the marble bar with a glass of water he hasn't touched. The call is over; you can tell by the way he's sitting, which is very straight." : MR(s) ? "Gideon comes out through the terrace door at twenty past seven with the look of a man who has just come down six floors in a lift with somebody he owes, and been very polite the whole way."
+    : N((s) => DUE(s) === RECEPTION ? "The reception is over. The quartet is packing its cases, the silent attendant is collecting glasses, and the last white jackets are going down in the lift in fours. Gideon is at the far balustrade with a glass of water he hasn't touched, and the look of a man who has been very polite for two hours to somebody he owes."
+      : s.minutes > MIN(19, 40) ? (MR(s) ? "Gideon is at his end of the marble bar with a glass of water he hasn't touched. It's done; you can tell by the way he's sitting, which is very straight." : "Gideon is at his end of the marble bar with a glass of water he hasn't touched. The call is over; you can tell by the way he's sitting, which is very straight.")
+      : MR(s) ? "Gideon comes out through the terrace door at twenty past seven with the look of a man who has just been one floor down, in a guest suite, being very polite to somebody he owes."
       : "Gideon comes out through the terrace door at twenty past seven with the look of a man who has just been on the telephone and been very polite for a long time."),
-  GI((s) => RES(s).clean ? `"Sent." He sits down. "He read it twice. Then he said: 'Dull boy.'" A pause. "He said it fondly. I've never heard him say anything fondly."` : `"Sent. The best of the drafts." He sits down. "${LEFT(s)}"`),
+  GI((s) => RES(s).clean ? (MR(s) ? `"Delivered." He sits down. "He read it twice. Then he said: 'Dull boy.'" A pause. "He said it fondly. I've never heard him say anything fondly."`
+      : `"Sent." He sits down. "I read it to him. He had me read it twice. Then he said: 'Dull boy.'" A pause. "He said it fondly. I've never heard him say anything fondly."`)
+    : `"${MR(s) ? "Delivered" : "Sent"}. The best of the drafts." He sits down. "${LEFT(s)}"`),
   N("Then he takes off his left glove, finger by finger, and wipes his palm on his trousers, twice, quickly, the way you'd wipe down a card table before a game. His hand is damp. He holds it out anyway."),
   GI(`"For once, both copies are the same."`),
   { choice: [
@@ -464,7 +483,8 @@ const END_STEPS = (late) => [
   { end: true },
   { label: "none" },
   GI(`"I sent what I had." Quietly. "It was all true."`),
-  N("He doesn't say anything else. He doesn't need to. He goes back in through the terrace door, and the lamp over the lectern swings a little in the draft behind him."),
+  N((s) => s.location === "spectral_terrace" ? "He doesn't say anything else. He doesn't need to. He goes back in through the terrace door, and the lamp over the lectern swings a little in the draft behind him."
+    : "He doesn't say anything else. He doesn't need to. He inclines his head, exactly as far as manners require, and goes."),
   { exit: "gideon" },
   AFF(ID, -2, "Left me to send the truth"),
   NOTE(ID, "Sent his own file on Sunday, because you never brought him a draft. \"It was all true.\""),
@@ -482,7 +502,7 @@ W.events.push(
       : (s.location === "commons_beach" && PLACE("baylee", s) === "commons_beach")) },
   { id: "ev_q_gideon_leona", scene: "q_gideon_leona", from: "18:00", to: "21:20",
     when: (s) => LEONA_DUE(s) && s.location === "library" && V(s, "q_gideon_dday") !== s.day },
-  { id: "ev_q_gideon_end", scene: "q_gideon_end", from: "19:20", to: "22:45",
+  { id: "ev_q_gideon_end", scene: "q_gideon_end", from: "19:20", to: "22:45",   // Tag 63: erst ab 21:20 (END_DUE)
     when: (s) => END_DUE(s) && s.location === "spectral_terrace" }
 );
 
@@ -509,6 +529,8 @@ STORY.earlyWake.unshift((s) => {
       return null;
     }
     if (STG(s) !== 1) return null;
+    // zu spät zum Stellen (kein Fälligkeitssonntag bis LAST_DUE mehr): still zu Ende wie der Verfall
+    if (DUE_FROM(s.day) > LAST_DUE) { f.q_gideon_lapsed = true; v.q_gideon_fday = s.day - 1; GF.send("own").run(s); QUEST.fail(ID).run(s); return null; }
     const sig = [STG(s), f.q_gideon_anni ? 1 : 0, f.q_gideon_tomi ? 1 : 0, f.q_gideon_denied ? 1 : 0, v.q_gideon_deny || "-"].join(":");
     if (v.q_gideon_sig !== sig) { v.q_gideon_sig = sig; v.q_gideon_sigday = s.day; return null; }
     if (s.day - (v.q_gideon_sigday || s.day) < LAPSE_DAYS) return null;
@@ -521,7 +543,7 @@ STORY.earlyWake.unshift((s) => {
 
 // ═══════════════ Kalender (nur der feste Termin, den Rowan kennt) ═══════════════
 (window.ppDatesExtra = window.ppDatesExtra || []).push(
-  { day: (s) => AT_STAGE(2)(s) && DUE(s) ? DUE(s) : null, at: "19:20", short: "Gideon: Sunday",
+  { day: (s) => AT_STAGE(2)(s) && DUE(s) ? DUE(s) : null, at: (s) => DUE(s) === RECEPTION ? "21:20" : "19:20", short: "Gideon: Sunday",
     title: "Gideon sends the file at seven. Afterwards, the Spectral terrace", place: "spectral_terrace",
     known: (s) => AT_STAGE(2)(s) && !!DUE(s) }
 );
@@ -590,7 +612,7 @@ OPTS.pippa = [
 OPTS.magnus = [
   { text: ASK, when: (s) => ASKABLE("magnus")(s) && MET_("magnus")(s), steps: ANSWER("magnus", () => true, [],
     [SAY("magnus", `"A stranger? I'd tell them the numbers. Numbers are the only part a stranger can check." He swipes. He doesn't look up.`),
-     SAY("magnus", `"Worst matchup on the ladder: slow control decks. Forty-four point one, over two hundred and six games." A swipe. "It's on the board, Vance. Anyone can read it. I read it every morning."`)],
+     SAY("magnus", `"Worst matchup on the ladder: slow control decks. Forty-four point one. Fifteen out of thirty-four." A swipe. "It's on the board, Vance. Anyone can read it. I read it every morning."`)],
     ["worst_rate"]) }
 ];
 OPTS.cati = [

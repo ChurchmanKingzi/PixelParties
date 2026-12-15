@@ -1,7 +1,7 @@
 ---
 id: q_gideon_end
 title: The File V – Beide Abschriften
-day: 31-108
+day: 31-63
 time: "19:20"
 block: Sonntagabend / Spectral-Terrasse
 strand: side
@@ -14,7 +14,7 @@ status: neu
 # The File V – Beide Abschriften
 
 ## Kurzfassung
-Sonntagabend nach dem Anruf (ab Tag 61: nach der Übergabe im sechsten Stock) kommt Gideon auf die Terrasse. Er erzählt, was hinausging: sauber „He said: ‚Dull boy.‘“, sonst, was drin geblieben ist. Dann zieht er den linken Handschuh aus, wischt die feuchte Handfläche an der Hose ab und gibt Rowan zum ersten Mal die Hand: „For once, both copies are the same.“ Den Handschuh schenkt er ihm: „I'll know where it is.“
+Sonntagabend nach dem Anruf (ab Tag 61: nach der Übergabe im sechsten Stock; Sonntag 63 erst nach dem Empfang auf der Terrasse, ab 21:20) kommt Gideon auf die Terrasse. Er erzählt, was hinausging: sauber „He said: ‚Dull boy.‘“, sonst, was drin geblieben ist. Dann zieht er den linken Handschuh aus, wischt die feuchte Handfläche an der Hose ab und gibt Rowan zum ersten Mal die Hand: „For once, both copies are the same.“ Den Handschuh schenkt er ihm: „I'll know where it is.“
 
 ## Festgelegt
 - Um 19:00 schickt Gideon die beste Fassung (wenigste Verstöße, bei Gleichstand die spätere; `STORY.gfile.send`), ohne jeden Entwurf seine eigene, wahre Akte (Waschsalon, Nathan, Schnarchen, Top ten, zitternde Hände). Gespeichert für spätere Szenen: `STORY.gfile.result/quote/lever/exposed`.
@@ -32,9 +32,9 @@ Still, trocken, beinahe zärtlich ohne ein weiches Wort. Die nasse Hand ist das 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~683 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_gideon_end` — 71-q-gideon.js:475 · ~381 Wörter
-- `q_gideon_after` — 71-q-gideon.js:476 · ~302 Wörter
+**Code-Szenen** (2, zusammen ~882 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_gideon_end` — 71-q-gideon.js:495 · ~525 Wörter
+- `q_gideon_after` — 71-q-gideon.js:496 · ~357 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_gideon_end` → `q_gideon_end` 19:20–22:45
@@ -106,7 +106,7 @@ Still, trocken, beinahe zärtlich ohne ein weiches Wort. Die nasse Hand ist das 
 - +q_gideon_ended — wenn GF.count(s) === 0 (`q_gideon_after`)
 - +q_gideon_lapsed — wenn GF.count(s) === 0 (`q_gideon_after`)
 
-**Figuren (Anzahl Redezeilen):** gideon (14)
+**Figuren (Anzahl Redezeilen):** gideon (16)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_gideon_ended` → Logik in 71-q-gideon.js

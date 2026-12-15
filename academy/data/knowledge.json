@@ -114433,7 +114433,7 @@
   "gideon_x_q_noticed": {
    "who": "gideon",
    "cat": "event",
-   "text": "He saw on Leona that Rowan had told her something about him, took the file back and finished it alone.",
+   "text": "He saw on Leona that Rowan had told her something about him, took the file back and sent the best draft they had without him.",
    "deep": false,
    "how": "",
    "sources": [],
@@ -114460,7 +114460,7 @@
   "rowan_x_q_asked_alone": {
    "who": "rowan",
    "cat": "about_rowan",
-   "text": "He waited until the Spectral terrace was empty before he asked Gideon why he had been asking about him.",
+   "text": "He asked Gideon for a word away from the others, at the far end of the Spectral terrace balustrade, before he asked why Gideon had been asking about him.",
    "deep": false,
    "how": "",
    "sources": [],

@@ -126,12 +126,12 @@ const CARDS = {
     say: (s) => HOME(s) ? "Cati: \"Your letters home weigh twenty-six grams when there's a money order in. Eighteen when there isn't. It's in my book.\""
       : LETTERS(s) ? "Cati: \"Your letters home weigh eighteen grams. Every one. Paper and nothing else. It's in my book.\""
       : "Cati: \"Not one letter out under your name. Postcards, I read those out, there's nothing in a postcard but weather. It's in my book.\"",
-    avail: (s) => MET(s, "cati") && UP("cati", s), m: "your letters home are very light" },
+    avail: (s) => MET(s, "cati") && UP("cati", s), m: (s) => LETTERS(s) ? "your letters home are very light" : "you send nothing home but postcards" },
   prize: { h: "money", label: "PRIZE", who: "zeynep", src: () => "ledger", tru: T,
     say: (s) => "Zeynep: \"Placement afternoon: " + PRIZE(s) + ". The only money paid to you on this island that is written anywhere. It is in the ledger.\"",
     avail: (s) => MET(s, "zeynep") && UP("zeynep", s), m: "the council paid you a placement prize and nothing else" },
   worst_rate: { h: "weakness", label: "WORST RATE", who: "magnus", src: () => "ladder", tru: T,
-    say: () => "Magnus: \"Worst matchup on the ladder: slow control decks. Forty-four point one over two hundred and six games. It's on the board. Anyone can read it.\"",
+    say: () => "Magnus: \"Worst matchup on the ladder: slow control decks. Forty-four point one. Fifteen out of thirty-four. It's on the board. Anyone can read it.\"",
     avail: (s) => MET(s, "magnus") && UP("magnus", s), m: "you are weakest against slow decks" },
   turn3: { h: "weakness", label: "TURN THREE", who: "georgie", src: () => "ladder", tru: T,
     say: () => "Georgie: \"Your turn three is usually wrong.\" She considers. \"It's in your replays. Everyone's replays are public. I watched forty.\"",
@@ -265,7 +265,8 @@ function summarize(s, slots, how) {
   for (const [h] of HEADS) { const k = slots[h]; if (!k || !CARDS[k]) { empty++; continue; }
     const u = USE(s, k); if (u) { if (u.kind === "name") exposed.push(u.id); else levers.push(u.kind); }
     if (!SRC(s, k) || !TRU(s, k)) unver++; if (CARDS[k].known) kn++; }
-  for (const h of ["habits", "game", "money", "weakness", "friends", "family"]) { const k = slots[h]; if (k && CARDS[k] && CARDS[k].m && !USE(s, k) && SRC(s, k)) { quote = CARDS[k].m; break; } }
+  for (const h of ["habits", "game", "money", "weakness", "friends", "family"]) { const k = slots[h]; if (k && CARDS[k] && CARDS[k].m && !USE(s, k) && SRC(s, k) && TRU(s, k)) {
+    quote = typeof CARDS[k].m === "function" ? CARDS[k].m(s) : CARDS[k].m; break; } }
   return { day: s.day, how, slots: Object.assign({}, slots), clean: judge(s, slots).ok, levers, exposed, empty, unver, pad: kn > 1, quote };
 }
 function send(how) { return { run: (s) => { const g = SV(s); if (g.sent) return;
@@ -326,9 +327,10 @@ function open(s) {
     const o = document.getElementById("overlay"); if (!o) return resolve(null);
     const cell = cellOf(CWD, CHT);
     o.hidden = false;
-    o.innerHTML = '<div style="max-width:min(96vw,' + Math.max(560, CWD * cell + 40) + 'px);margin:0 auto"><h2>' + esc("The File: " + LNAME(s) + ", " + INIT(s) + ".") + '</h2>'
+    // feste Höhe der Textzeile unter der Leinwand: sonst springt das mittig gesetzte Fenster beim Anheben einer Karte unter dem Zeiger weg
+    o.innerHTML = '<div style="max-width:min(96vw,' + Math.max(660, CWD * cell + 40) + 'px);margin:0 auto"><h2>' + esc("The File: " + LNAME(s) + ", " + INIT(s) + ".") + '</h2>'
       + '<p style="margin:0 0 6px">One card under each heading. Click a card, then a heading. Click a card in the file to take it out.</p>'
-      + '<div id="gfCv"></div><p id="gfBar" style="margin:12px 0 6px"></p><p id="gfInfo" style="min-height:3.9em;margin:6px 0"></p></div>';
+      + '<div id="gfCv"></div><p id="gfBar" style="margin:12px 0 6px;white-space:nowrap"></p><p id="gfInfo" style="height:6.6em;overflow-y:auto;margin:6px 0"></p></div>';
     const c = document.createElement("canvas"); c.width = CWD; c.height = CHT; const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
     c.style.cssText = "display:block;margin:0 auto;image-rendering:pixelated;cursor:pointer;touch-action:none;width:" + CWD * cell + "px;height:" + CHT * cell + "px;box-shadow:0 0 0 3px " + C.frame + ",0 0 0 6px " + C.deskL + ",0 0 0 9px " + C.frame;
     c.dataset.ppPx = "aus";

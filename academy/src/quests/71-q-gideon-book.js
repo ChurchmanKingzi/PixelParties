@@ -19,8 +19,9 @@
 //   Ledger, Stempel und Thermosflasche. Nur zu sehen, solange Zeynep dort Dienst hat (STORY.talkHelp.place); nur Sprite, kein Klick.
 //
 // SCHNITTSTELLE (STORY.terracebook)
-//   sign(id, guestText, by) Schritt: einen Eintrag ins Buch setzen (id: eindeutig, z. B. "gideon_rowan"); merkt sich Tag und Uhrzeit.
-//                         Ohne guestText: Rowan als Gast (Initiale über INIT/LNAME). Einträge bleiben für immer.
+//   sign(id, guestText, by, at) Schritt: einen Eintrag ins Buch setzen (id: eindeutig, z. B. "gideon_rowan"); merkt sich Tag und Uhrzeit
+//                         (at: Minuten oder (s) => Minuten, Zeit des Hereinkommens; ohne at die jetzige). Ohne guestText: Rowan als Gast
+//                         (Initiale über INIT/LNAME). Einträge bleiben für immer.
 //   signed(s, id)         Tag des Eintrags oder 0                 entry(s, id)   { day, at, by, guest, out } oder null
 //   out(id)               Schritt: „Gast hinaus“ mit der jetzigen Uhrzeit nachtragen
 //   lines(s)              die sichtbaren Zeilen als Text (für Prüfungen und andere Rätsel: wer wann oben war)
@@ -74,7 +75,8 @@ function lines(s) {
 }
 
 STORY.terracebook = {
-  sign: (id, guest, by) => ({ run: (s) => { const b = TB(s); if (!b[id]) b[id] = { day: s.day, at: s.minutes, by: by || "?", guest: guest || me(s), out: null }; }, _h: ["tbook_sign", id] }),
+  sign: (id, guest, by, at) => ({ run: (s) => { const b = TB(s); if (b[id]) return; const t = typeof at === "function" ? at(s) : at;
+    b[id] = { day: s.day, at: typeof t === "number" && t <= s.minutes ? t : s.minutes, by: by || "?", guest: guest || me(s), out: null }; }, _h: ["tbook_sign", id] }),
   out: (id) => ({ run: (s) => { const e = TB(s)[id]; if (e && !e.out) e.out = s.minutes; }, _h: ["tbook_out", id] }),
   signed: (s, id) => { const e = peek(cur(s))[id]; return e ? e.day : 0; },
   entry: (s, id) => { const e = peek(cur(s))[id]; return e ? Object.assign({}, e) : null; },
@@ -97,7 +99,7 @@ const STEPS = [
   { flag: "tbook_read" },
   LEARN("tbook_x_rule")
 ];
-scene("terracebook_read", { background: "spectral_terrace", endAt: "spectral_terrace", steps: STEPS });
+scene("terracebook_read", { background: "spectral_terrace", endAt: "@stay", steps: STEPS });   // Klick am Pult: Rowan bleibt am Pult
 
 // ═══════════════ Auf der Karte (nur im Browser) ═══════════════
 if (!hasDOM) return;
