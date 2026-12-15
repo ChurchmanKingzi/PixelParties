@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 536 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 73 · side/skippable 126 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
+Karten: 542 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 73 · side/skippable 132 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -1609,6 +1609,11 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 **Nacht / Veranda von Bungalow 6**
 
 - 02:45 [The Card at Three O'Clock II – Kein Mond](scenes/a2/d49/q_dmitri_dark.md) `side` `skippable` — Um Viertel vor drei geht nebenan eine kleine Lampe an. Rowan geht hinüber auf die Veranda von 6, wo die zweite Tasse schon eingeschenkt ist (der Deckel der Thermoskanne). Kein Mond, nur Sterne bis aufs Meer. Fassung 1 der Karte: „AT THREE O'CLOCK, DEFEAT ONE THING THAT IS TIRED. NO ANSWER.“ Ist sie zu stark? Rowan muss gegen Dmitri bestehen, der sich den ersten Zug und jede Runde eine zweite Action gibt.
+### Tag 50–140 (frei im Zeitraum)
+
+**Design Lab / Kritikwand**
+
+- [A Face from Life – Das Blatt an der Kritikwand](scenes/a2/d50/q_viktor_wall.md) `side` `skippable` — Klickstelle „Viktor's sheet“ am mittleren Pinbrett im Design Lab: Vor und während der Quest Viktors altes Blatt (Klippenpfad, leeres Oval), danach das Ergebnis (A Rowans Gesicht nach dem Leben, B das Gesicht vom Foto, C das leere Oval über Rowans Boden).
 ### Tag 56–100 (frei im Zeitraum)
 
 **Nacht / Veranda von Bungalow 6**
@@ -1619,16 +1624,41 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 
 _Stimmung:_ The door opens. The school keeps smiling while a handful of people prepare to walk into a world they have only seen on cards. Wonder and fear in equal measure.
 
+### Tag 62–84 (frei im Zeitraum)
+
+**Spätnachmittag / Design Lab**
+
+- 16:30 [A Face from Life I – Das leere Oval](scenes/a3/d62/q_viktor_start.md) `side` `skippable` — Spätnachmittag auf dem Campus: Im Design Lab brennt nur eine Lampe. Viktor sitzt vor seinem fertigen Hintergrund (der Klippenpfad, metergenau) mit dem leeren Oval in der Mitte und benutzt den Bleistift nicht. Felix' Zettel an der Mappe nennt die letzte Frist: ein Gesicht nach dem Leben, Donnerstag vor den Prüfungen, fünf Uhr, Kritikwand. Viktor bittet nicht; er sagt „You'd have to sit still. And I'd have to look at you.“ Rowan sitzt ihm Modell und darf einen eigenen Ort vorschlagen.
 ### Tag 63–105 (frei im Zeitraum)
 
 **Nacht / Veranda von Bungalow 6, Morgen**
 
 - 02:45 [The Card at Three O'Clock IV – Vollmond und Wache](scenes/a3/d63/q_dmitri_full.md) `side` `skippable` — Vollmond, jeder Bungalow wirft seinen Schatten, eine weiße Straße übers Meer. Rowans eigenes Deck gegen Fassung 3 (Refreshing Night als Stellvertreter: heilen, dann schläft der Hero eine Runde). Danach hält Dmitri den Stift über die leere Zeile, sagt „When it wakes, it—“ und schläft mitten im Satz ein. Rowan hält Wache, weckt ihn oder legt ihm die Decke über.
+### Tag 63–94 (frei im Zeitraum)
+
+**Nachmittag (werktags) / Vormittag (Wochenende) / Klippenpfad, Wasserfall oder Rowans Ort**
+
+- 15:00 [A Face from Life II – Sitzungen](scenes/a3/d63/q_viktor_sit.md) `side` `skippable` — Jeden zweiten Tag sitzt Rowan Viktor Modell, werktags um drei, am Wochenende um zehn, an Viktors oder Rowans Ort. Rowan wählt, worüber geredet wird (Tante Dee, das Licht im Waschsalon, das erste Deck, still sitzen, einen von Viktors Fällen zu Ende gedacht); die Zeichnung wächst sichtbar in vier Stufen. Regen draußen verlegt die Sitzung ins Design Lab, wo es keinen Horizont gibt und Viktor Rowan ansehen muss. Helfer kommen einmal: Eloise malt Farbstreifen, Felix bringt Viktor zum Reden, Leona bringt einen Fall, über den Viktor lacht. Ed wettet um den ersten Platz vor der Staffelei.
+### Tag 70–96 (frei im Zeitraum)
+
+**Nachmittag / Design Lab**
+
+- 16:00 [A Face from Life IV – Felix sieht hin](scenes/a3/d70/q_viktor_hand.md) `side` `skippable` — Felix steht an der Kritikwand und sieht abwechselnd Rowan und die Zeichnung an. Nach dem Leben gezeichnet (Ende A): „First face you've drawn. It's still a survey. It's also him.“, mit Auszeichnung; Viktor gibt Rowan die Höhenlinien-Studie und sieht ihn dabei an. Nach dem Foto (Ende B): „This is a photograph's face.“, knapp bestanden; Viktor gibt das Foto zurück: „Mm.“
+### Tag 83–90 (frei im Zeitraum)
+
+**Samstag / Holm Photographic**
+
+- 16:30 [A Face from Life III – Holm Photographic](scenes/a3/d83/q_viktor_photo.md) `side` `skippable` — Wenn die Frist drückt, schlägt Rowan vor, Greta Holm ein Foto machen zu lassen. Vor Tag 83 lehnt Viktor ab („Felix said from life.“ … „There's time.“), danach sagt er zu. Samstag halb fünf bei Holm Photographic: vier Aufnahmen am Fenster, kein Blitz, „Two days. Not one. Film does not hurry.“ Danach keine Sitzungen mehr; Viktor zeichnet vom Papier.
 ### Tag 86–210 (frei im Zeitraum)
 
 **frei**
 
 - 09:00 [Name a Set VI – Set name: M. Yamaguchi](scenes/a3/d86/q_mikoto_release.md) `side` `skippable` — Am ersten Besuch in der Sleeve & Binder ab Tag 86 (das Set erscheint am Montag, Tag 85, aber der Laden ist montags zu; nur, wenn die Quest durch ist): Dex schreibt den Namen an die Tafel, Junho erkennt seine eigene Karte im Set, Livvie verkauft Einzelkarten im neuen Rahmen, und auf der Rückseite jedes Packs steht klein „Set name: M. Yamaguchi“. Mikoto hält ein Pack mit beiden Händen und schenkt Rowan das zweite. Danach sprechen Trixie, Nathan, Magnus und Eberhart Rowan darauf an; ab der Mittwochsfähre zeigt Mikoto Isoldes Postkarte.
+### Tag 95
+
+**Abend / Campus**
+
+- 17:00 [A Face from Life V – Das leere Oval an der Wand](scenes/a3/d95/q_viktor_oval.md) `side` `skippable` — Ist am Donnerstag um fünf nichts fertig, findet Viktor Rowan auf dem Campus: Er hat das Blatt angepinnt, Rowans Boden metergenau, in der Mitte das leere Oval. Das dritte F. Er gibt Rowan, was er konnte (die Studie, falls es sie gibt). Tage später: „Probation. I'm still here.“
 
 ## Rahmen (täglich)
 

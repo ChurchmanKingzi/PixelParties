@@ -112,6 +112,7 @@ Leona ist die Figur, die man nicht bemerkt, und genau dafür ist sie da. Sie ist
 - Roger Ackroyd: fragt in Woche 2 nach („You owe me where you guessed wrong.“); die ehrliche Antwort „I trusted the wrong person“ begleicht die Schuld.
 - **Bibel `leona_e1` im Code (`93-talk-g1.js`, LE_AGAIN):** In jedem Wiedersehen ab Tag 2 bis 21 einmal am Tag die Wahl „"Hello, Leona."“ / Echo („Eleven exits, you said …“ mit `leona_x_counts_exits`; „Is real life still cheating?“ mit `leona_rule_asked`, Flag `leona_echoed`) / „Nod to her.“ An drei Tagen mit Namen plus Echo: `leona_e1_done`, „I wasn't counting.“ A pause. „I was counting.“; mit `leona_asked_form` erinnert sie an die Frage auf der Fähre („You haven't asked since.“). Danach sagt sie zuerst „Rowan.“
 - **Quest „The File“ (Gideon):** Von Tomi weiß sie, dass Gideon über Rowan gekauft hat; sie fängt Rowan im Lesesaal ab: „You and Mr. Pryce were in here till ten, writing about you. Idle interest.“ (`leona_x_q_reading_room`). Schweigen → „You keep other people's secrets. That's rarer than you'd think.“ (`q_gideon_leona_kept`, `rowan_x_q_discreet`); Andeutung → `leona_files_lead` (sie verfolgt die Spur selbst, für `marrow_e3`); Name → `leona_knows_gideon` (Gideon merkt es ihr an).
+- **Viktors Quest „A Face from Life“ (Akt 3):** Bringt auf Rowans Bitte genau einen Fall zu einer Sitzung: eine Zeugin auf dem Markt, die kein Gesicht beschreiben konnte, aber den Weg des Mannes auf den halben Meter ging, den Blick am Boden („Like you.“, `leona_x_q_witness`). Viktor lacht zum ersten Mal laut. „Rule eight, nearly.“
 
 ## Beziehungen
 - **Maisie:** Leona hört sich alles über den Projektor an und mag sie mehr als geplant. Maisie fragt sie offen nach dem Professor (`leona_4`), Leona stimmt zu und ist fertig.
@@ -127,7 +128,7 @@ Leona ist die Figur, die man nicht bemerkt, und genau dafür ist sie da. Sie ist
 
 **Stammdaten (Bibel):** 25 J. · **weiblich (she/her)** · GD · commons B4 · Deck „Borrowed Brilliance (Enigma and Lilly: plays your cards)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (27)
+### Auftritte in erzählten Szenen (28)
 
 - Tag 1 08:00 · `meet_leona` (character/optional, 80 Zeilen) — Am Bug-Ende des Backbord-Laufgangs bemerkt Rowan beim dritten Vorbeigehen ein Mädchen vor dem Rettungsplan – und ahnt, dass sie die beiden Male davor auch scho…
 - Tag 1 11:20 · `row_b4` (character/optional, 26 Zeilen) — Auf der Veranda von Bungalow 4 lötet Maisie an den Eingeweiden eines Projektors, Fiona sitzt mit Kerze und Sonnenschirm im tiefen Schatten, und Leona sitzt so …
@@ -144,6 +145,7 @@ Leona ist die Figur, die man nicht bemerkt, und genau dafür ist sie da. Sie ist
 - Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
 - Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
 - Tag 30–62 18:00 · `q_gideon_leona` (side/skippable, 6 Zeilen) — An einem späteren Abend sitzt Leona am Ecktisch des Lesesaals an der Archivtür. Tomi hat ihr verkauft, dass Gideon über Rowan gekauft hat. „You and Mr. Pryce w…
+- Tag 63–94 15:00 · `q_viktor_sit` (side/skippable, 5 Zeilen) — Jeden zweiten Tag sitzt Rowan Viktor Modell, werktags um drei, am Wochenende um zehn, an Viktors oder Rowans Ort. Rowan wählt, worüber geredet wird (Tante Dee,…
 - Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r2_watch`, `pl_r3_opponents`, `day2_morning`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `or_tour_commons_talks`, `rl_teammates`, `bf_5`, `lunch_5_tables`
 
 ### Kennenlernen (`met_leona`)
@@ -151,7 +153,7 @@ Leona ist die Figur, die man nicht bemerkt, und genau dafür ist sie da. Sie ist
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Leona Helical **nie wieder vor**.
 - Möglich auch in: `placement_r3` (Tag 1, „Placement Runde 3“), `meet_leona` (Tag 1, „Leona am Musterplan“), `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“), Freetime leona
 
-### Was Rowan über Leona Helical erfahren kann (68 Fakten)
+### Was Rowan über Leona Helical erfahren kann (69 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -167,6 +169,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `leona_x_notices_details` [skill] She notices small details: the room line on a folded letter, a hand that goes into a pocket. — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [über ferry_leona › wenn nicht met_leona › wenn !(chat_leona_ferry_1 && chat_leo…]
 - `leona_x_notices_viktor` [relation] At the first supper Viktor Hale impressed her: he knows the Thornrigg Edge case, not only the rope. She mentioned him twice. — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s) › wenn supper_leona_v…]
 - `leona_x_observant` [skill] She quietly notices everything in a room: who sat where, who looked at whom, who drank how much. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › wenn nicht…]
+- `leona_x_q_witness` [lore] She once had a witness who could not describe a man's face but walked his whole route across a market to the half meter, eyes on the ground the entire time. — *möglich*: `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) [über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { c…]
 - `leona_x_seat_by_door` [habit] She always takes the seat by the door, the best one for watching who comes in late. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)]]; Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn !SUPPED(s)]
 - `leona_x_viktor_cases` [relation] Viktor tells her real cases; she tells him which of Knox's rules each one breaks, and then they agree in silence for an hour. — *möglich*: `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) [wenn nicht V(s, "umb_inq_day") === s.day › wenn nicht V(s, "umb_inq_n") > 1]; Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
 - `leona_x_watch_inherited` [history, tief] Her too-large steel watch belonged to somebody before her, and she will not say whom. — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [über ferry_leona › wenn nicht met_leona › wenn !(chat_leona_ferry_1 && chat_leo…]
@@ -272,7 +275,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("leona", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (101):
+- Quellen (102):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $place…]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $place…]
   - +2 `meet_leona` (Tag 1, „Leona am Musterplan“) „Asked what she was doing“ [wenn nicht met_leona › Option „"You counted the lifeboats?"“]
@@ -317,6 +320,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +1 `q_gideon_leona` (Tag 30–62, „The File IV – Idle Interest“) „Kept someone else's secret“ [Option „Say nothing. Smile, and keep walking.“]
   - +1 `q_gideon_leona` (Tag 30–62, „The File IV – Idle Interest“) „Told me about the files“ [Option „"Someone's collecting files on first-years."“]
   - +2 `q_gideon_leona` (Tag 30–62, „The File IV – Idle Interest“) „Told me about Gideon“ [Option „"Gideon's being made to write one. About me."“]
+  - +1 `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) „Asked her for a case“ [über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { c…]
   - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
@@ -342,8 +346,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +2 Freetime leona „Checked the third almanac for her“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Pull up a chair and check the third…]
   - -1 Freetime leona „Asked if the clock tower's date mattered“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Does it matter? It's a clock."“]
   - -2 Freetime leona „Steered her toward Professor Helical“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540 ›…]
-  - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
-  - … und 31 weitere
+  - … und 32 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -415,6 +418,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `leona_told_b4` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“), `row_b4` (Tag 1, „Die Veranda von Bungalow 4“)
 - `lt4_ledger_leona` ← `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) → nirgends gelesen
 - `q_gideon_leona_kept` ← `q_gideon_leona` (Tag 30–62, „The File IV – Idle Interest“) → nirgends gelesen
+- `q_viktor_h_leona` ← `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) → nirgends gelesen
 - `rel_fiona_leona` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
 - `rel_leona_viktor` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
 - `rel_maisie_leona` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `meet_leona` (Tag 1, „Leona am Musterplan“) → nirgends gelesen

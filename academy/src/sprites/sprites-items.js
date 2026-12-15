@@ -42,6 +42,15 @@
     cody_pocketknife: { name: "Cody's Pocketknife", kind: 'curio', use: "A keepsake. Ed carried it every day for five years; at the top of the Gull Chimney he gave it to you.",
       text: "An old bone-handled pocketknife, worn smooth as a creek stone, with a brass bolster and one small nick in the blade. Kept very sharp. Dare ya.",
       px: [".............KK.", "............K12K", "...........K1Y2K", "..........K1Y2K.", ".........K1Y2K..", "........K1Y2K...", ".......Kgg1K....", "......KgGKK.....", ".....KSASK......", "....KS3SK.......", "...KSASK........", "..KS3SK.........", ".KSASK..........", "..KSK...........", "...K............", "................"] },
+    // Quest „A Face from Life“ (71-q-viktor.js; Bild selbst: 71-q-viktor-likeness.js, Pockets › Survey): die Höhenlinien-Studie und Gretas Abzug
+    viktor_survey: { name: "Viktor's Survey", kind: 'paper', use: "A keepsake. Your face as Viktor surveyed it, before he drew a single feature. In your Pockets, under Survey.",
+      text: "A sheet of tracing paper, folded once. Your face as contour lines, like a hill on a survey map, the tip of your nose a spot height. A grid reference in the corner, a date, and in small capitals: SURVEYED BY V. HALE.",
+      px: ["................", ".KKKKKKKKKKKKK..", ".Kf2f2f2f2f2fK..", ".K2fffBBBBfffK..", ".KffBBffffBBfK..", ".KfBffbbbbffBK..", ".KfBfbffffbfBK..", ".KfBfbfbbfbfBK..",
+        ".KfBfbfbbfbfBK..", ".KfBfbffffbfBK..", ".KffBfbbbbfBfK..", ".KfffBBffBBffK..", ".Kf2ffBBBBffbK..", ".Kff4f4f4f4ffK..", ".KKKKKKKKKKKKKS.", "..SSSSSSSSSSSSS."] },
+    holm_portrait: { name: "Holm Portrait", kind: 'paper', use: "A keepsake. The photograph Greta Holm took of you for Viktor. In your Pockets, under Survey.",
+      text: "A black-and-white print on heavy paper with a white border, still smelling faintly of fixer. Window light from the left, no flash. On the back, in pencil: HOLM, and a number.",
+      px: ["................", "..HHHHHHHHHHHH..", "..H2222222222H..", "..H2223333222H..", "..H2234444322H..", "..H2231111322H..", "..H2214114122H..", "..H2211111122H..",
+        "..H2221441222H..", "..H2222112222H..", "..H2233333322H..", "..H2333333332H..", "..HHHHHHHHHHHH..", "..HHHHHHHHHHHH..", "...YYYYYYYYYYYY.", "................"] },
     // Quest „Ordinary Light“ (71-q-maisie.js): die Sicherung aus der Probenacht als Anhänger; der Text folgt dem Etikett (vars.maisie_fuse, Getter unten)
     maisie_fuse: { name: "Maisie's Fuse", kind: 'curio', use: "A keepsake. Maisie keeps a tin of every part that ever failed on her, with what it taught her. This one she gave away.",
       text: "A cartridge fuse soldered into a ring of wire and hung on a cord. A strip of red label tape is tied on beside it, punched out letter by letter.",

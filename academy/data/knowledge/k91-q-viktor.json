@@ -1,0 +1,76 @@
+{
+ "facts": {
+  "viktor_x_q_contours": {
+   "who": "viktor",
+   "cat": "trait",
+   "deep": false,
+   "text": "He found the only way he could draw a face: as a survey, with contour lines closing in on the nose and the eyes drawn as two small valleys."
+  },
+  "viktor_x_q_laughed": {
+   "who": "viktor",
+   "cat": "event",
+   "deep": false,
+   "text": "He laughed out loud while drawing you, at Leona's witness who could walk a man's route to the half meter but could not describe his face."
+  },
+  "viktor_x_q_father_nose": {
+   "who": "viktor",
+   "cat": "history",
+   "deep": true,
+   "text": "He drew his father once, afterwards, and got the nose wrong. He did not draw faces after that."
+  },
+  "viktor_x_q_probation": {
+   "who": "viktor",
+   "cat": "event",
+   "deep": false,
+   "text": "After his third F he went before the Chancellor's office and was put on probation. He is still at the Academy."
+  },
+  "leona_x_q_witness": {
+   "who": "leona",
+   "cat": "lore",
+   "deep": false,
+   "text": "She once had a witness who could not describe a man's face but walked his whole route across a market to the half meter, eyes on the ground the entire time."
+  },
+  "eloise_x_q_stripes": {
+   "who": "eloise",
+   "cat": "opinion",
+   "deep": false,
+   "text": "She told Viktor that nobody's lines are where their color is: under your eye, she says, your color goes a little violet."
+  },
+  "felix_x_q_drawing_talk": {
+   "who": "felix",
+   "cat": "opinion",
+   "deep": false,
+   "text": "He told Viktor that people will tell you anything if you are drawing while they talk, so the one drawing has to be the one who talks."
+  },
+  "felix_x_q_verdict": {
+   "who": "felix",
+   "cat": "event",
+   "deep": false,
+   "text": "He gave Viktor's first face from life a distinction: 'It's still a survey. It's also him.'"
+  },
+  "felix_x_q_photograph": {
+   "who": "felix",
+   "cat": "event",
+   "deep": false,
+   "text": "He saw at once that Viktor had drawn your face from a photograph, called it 'a photograph's face' and passed it, just."
+  },
+  "greta_x_q_portrait": {
+   "who": "greta",
+   "cat": "event",
+   "deep": false,
+   "text": "She took your portrait for Viktor by the window of Holm Photographic, four frames, no flash, and would not develop it in less than two days."
+  },
+  "ed_x_q_monkey": {
+   "who": "ed",
+   "cat": "event",
+   "deep": false,
+   "text": "He won a bet with you to be drawn first, and Viktor drew him as a monkey in a cowboy hat. Ed thinks it is the best likeness ever made."
+  },
+  "ed_x_q_carried": {
+   "who": "ed",
+   "cat": "event",
+   "deep": false,
+   "text": "He lost a bet with you and, as agreed, carried Viktor's easel and stove to every sitting: 'Best bet I ever lost!'"
+  }
+ }
+}

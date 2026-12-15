@@ -250,6 +250,12 @@ Szenen (1): `varchive_look`
 
 Keine eigenen Szenen (Daten/Helfer).
 
+## `71-q-viktor-likeness.js`
+
+═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Viktors Zeichnung „A Face from Life“ (Quest 71-q-viktor.js; QUESTS.md › Viktor). Rowans Gesicht in Viktors Strich, in vier Stufen, auf dem Boden eines echten Ortes; dazu Viktors Blatt an der Kritikwand des Design Lab (rückwirkend ab Tag 50
+
+Keine eigenen Szenen (Daten/Helfer).
+
 ## `90-people.js`
 
 Wer wo steht. Diese Datei läuft als letzte Szenen-Datei: Figuren werden nur gesetzt, wenn es ihre Szene gibt. Fähre: die sechzehn First-Years, die bisher erst auf der Insel auftauchten (alle 38 sind an Bord). Insel, Tag 1 (Mittag bis zum Abendessen): alle First-Years an ihrem Platz; Szene isle_<id>, für die Bungalows 2, 4 und 6 die Gruppen-Szenen row_b2/4/6.
