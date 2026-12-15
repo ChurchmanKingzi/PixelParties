@@ -18503,18 +18503,24 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Hammerschlag: dumpfer Schlag + Bildschirmwackeln (Spielgestalter 15.12.2026) bei jeder Aktivierung.
       this._broadcastEvent('play_screen_shake', { intensity: 'medium', sfx: { name: 'heavy_impact', rate: 0.55, volume: 1 } });
       const deckBesitzer = this._handCardPileOwner(playerIdx, cardName);   // gestohlene Karten gehen ins Deck ihres Besitzers
-      this._broadcastEvent('play_pile_transfer', { owner: playerIdx, cardName, from: 'hand', to: 'deck', ...(Number.isInteger(idx) && idx >= 0 ? { fromHandIdx: idx } : {}),
+      // Potions gehören ins POTION-Deck (wie `returnHandCardToDeck`), alles andere ins Main Deck.
+      const _istTrank = this._getCardDB()[cardName]?.cardType === 'Potion';
+      const _zielStapel = _istTrank ? 'potionDeck' : 'deck';
+      this._broadcastEvent('play_pile_transfer', { owner: playerIdx, cardName, from: 'hand', to: _zielStapel, ...(Number.isInteger(idx) && idx >= 0 ? { fromHandIdx: idx } : {}),
         ...(deckBesitzer !== playerIdx ? { fromOwner: playerIdx, toOwner: deckBesitzer } : {}) });
       if (!o.schonEntnommen) ps.hand.splice(idx, 1);
       const inst = o.inst || this._pickHandInstByOrigin(playerIdx, cardName, deckBesitzer !== playerIdx);
       if (inst && this.cardInstances.includes(inst)) this._untrackCard(inst.id);
-      this.returnToPile(deckBesitzer, 'deck', cardName);   // ans Ende + mischen
+      this.returnToPile(deckBesitzer, _zielStapel, cardName);   // ans Ende; das Main Deck mischt `returnToPile` selbst, das Potion Deck nicht:
+      if (_istTrank) this.shuffleDeck(deckBesitzer, 'potion');
       this.gs._abwurfErsetztZaehler = (this.gs._abwurfErsetztZaehler || 0) + 1;
       this._stampHandDiscard();
       this.log('hammer_horse_shuffle', { player: ps.username, card: cardName, uses: pferd.counters._hammerHorse.n });
       this.sync();
       await this._delay(400);   // Flug Hand → Deck anlaufen lassen, dann ziehen
-      await this.actionDrawCards(playerIdx, 1, { source: 'Hammer Horse' });
+      // Eine Potion geht ins Potion Deck zurück — dann kommt auch die Nachziehkarte aus dem POTION Deck (sonst wäre es ein Tausch Potion → Main-Deck-Karte).
+      if (_istTrank) await this.actionDrawFromPotionDeck(playerIdx, 1, { source: 'Hammer Horse' });
+      else await this.actionDrawCards(playerIdx, 1, { source: 'Hammer Horse' });
       this.sync();
       return true;
     } catch (err) {
