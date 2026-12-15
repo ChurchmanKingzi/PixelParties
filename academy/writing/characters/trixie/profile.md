@@ -67,6 +67,7 @@ Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am R
 
 ## Kontinuität
 - **Quest „The Evidence“ (Nathan):** Ihr Foil Motharch Squire heißt Sir Dusty und ist seit einem Mittwoch „on loan“ bei Brant (`trixie_x_moth_loan`); sie hat Heddas Petition mit einer Biene unterschrieben. Pool-Zeile „Sir Dusty's on loan“ ab Tag 11, nach der Rückgabe „Sir Dusty's home!“ (93-talk-g1.js). Bibel-Bond Brant↔Trixie gilt jetzt ab Tag 10 (vorher 20), passend zur Quest.
+- **Quest „The Whole Truth“ (Victoria, `q_victoria_clip`):** Weiß, wer vor dem Witz lacht (Brant). Liegt Brant schon im Krankensaal (`brant_hollowed`, O-325): „Brant did that… He's in the ward now. But the boys on his floor still do it. Like they're keeping his chair warm.“
 - **Tag 1, `meet_trixie`:** Belinda, die Biene, kam auf Heddas Haar an Bord. „Who, not what“. „Are you sad, or just thinking?“ „Am I a lot?“ mit Rowans Antworten (`trixie_like_9`, „a week“, Belinda als Zeugin). Deck „Buzz, buzz, bang“; sie entschuldigt sich bei jeder Biene. „Hold your finger out. Flat. Like a twig, not like a question.“ Rowans Deck „weather“, „ever such good enemies“.
 - **Tag 1, `row_b2`, `talk_trixie_post_placement`/`evening1`:** Belinda in einer Streichholzschachtel mit Klee, dann ins Bienenhotel. Der Stock unter dem Laken im Gewächshaus („moved house and can't find the kettle“). Bienenhotel mit gemalter Tür, Honig auf Toast für jeden, der übernachtet. Käfer in einer Streichholzschachtel mit Salat. „Night, bees.“
 - **Tag 2:** Ecke im Gewächshaus. Die Königin heißt Silas, obwohl Silas Grieve das verboten hat (`trixie_x_queen_silas`). Sie sitzt auf den Händen, Hedda soll sie anstoßen. „Slow face“.
@@ -97,7 +98,7 @@ Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am R
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · GD · commons B2 · Deck „Bzzz-BOOM (Bomblebees)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (36)
+### Auftritte in erzählten Szenen (37)
 
 - Tag 1 08:00 · `meet_trixie` (character/optional, 54 Zeilen) — Rowan will an der Steuerbordreling vorbei und wird von einem wippenden Mädchen gestoppt: Direkt unter seiner Hand läuft eine erschöpfte Honigbiene. Trixie Holl…
 - Tag 1 11:00 · `row_b2` (character/optional, 16 Zeilen) — Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Prote…
@@ -120,7 +121,7 @@ Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am R
 - Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
 - Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
 - Tag 86–210 09:00 · `q_mikoto_release` (side/skippable, 3 Zeilen) — Am ersten Besuch in der Sleeve & Binder ab Tag 86 (das Set erscheint am Montag, Tag 85, aber der Laden ist montags zu; nur, wenn die Quest durch ist): Dex schr…
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_tour_stations`, `or_tour_commons_talks`, `rl_teammates`, `bf_4`, `bf_dance`, `bf_embers`, `freya_public`, `freya_open`, `umb_ed_two`, `umb_ghost_watch`
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_tour_stations`, `or_tour_commons_talks`, `rl_teammates`, `bf_4`, `bf_dance`, `bf_embers`, `freya_public`, `freya_open`, `q_victoria_clip`, `umb_ed_two`, `umb_ghost_watch`
 
 ### Kennenlernen (`met_trixie`)
 

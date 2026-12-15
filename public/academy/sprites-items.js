@@ -82,6 +82,11 @@
     teobalt_roster: { name: "Teobalt's Duty Roster", kind: 'paper', use: "A keepsake. The bottom strip of Teobalt's duty rota, torn off and written on for you, the night he came back.",
       text: "A strip torn neatly off the bottom of a duty rota, along a ruler he didn't have. On it, in teal ink, one line.",
       px: ['................', '................', '..KKKKKKKKKKKK..', '.KHHHHHHHHHHHHK.', '.KH2H22H222H2HK.', '.KHHHHHHHHHHHHK.', '.KHCCCHCCCCHCCK.', '.KHCCHCCCHCCCHK.', '.KHHHHHHHHHHHHK.', '.KH1H1HH1HH1HHK.', '.K1K1K1K1K1K1K..', '..K.K.K.K.K.K...', '................', '................', '................', '................'] },
+    // Quest „The Whole Truth“ (71-q-victoria.js): Victorias Haarschleife vom Tag der Anhörung; Farbe nach dem Wochentag (vars.q_victoria_rib,
+    // Getter unten: px und Text)
+    victoria_ribbon: { name: "Victoria's Ribbon", kind: 'curio', use: "A keepsake. Victoria untied it from her hair on the day of her sister's hearing and gave it to you.",
+      text: "A satin hair ribbon, smoothed flat twice and folded once. It still has the crease where the bow was.",
+      px: ['................', '.KK..........KK.', 'KUUKK......KKUUK', 'KUUUUKK..KKUUUUK', 'KUUUUUUKKUUUUUUK', 'KUUUUUuUUuUUUUUK', 'KUUUUuKUUKuUUUUK', 'KUUUUuKUuKuUUUUK', 'KUUUUUuKKuUUUUUK', 'KUUUKKUuuUKKUUUK', '.KKK.KUuKUuK.KK.', '....KUuK.KUuK...', '....KUuK.KUuK...', '...KUuK...KUuK..', '...KuuK...KuuK..', '...KKK.....KKK..'] },
     birdseed: { name: "Birdseed", kind: 'tool', shop: "Hob Penhallow's tackle shop", use: "Scatter it at a feeder to bring seed-eating birds in.",
       text: "A paper sack of millet and sunflower seeds. Every sparrow on the island can hear it rustle.",
       px: ["................", "....z.zz.zz.z...", "...zAFSFBAFABKK.", "...zBFzFBzFBzKK.", "...zBBzBBBzBBK..", "..zAFAFBFFFBBBK.", "..zA1SSSSyy2SFK.", "..zASfjJSSESSAK.", "..zASjEbESJjSFK.", "..zFSJbZbJSSSAK.", "..zASgEbEgSyyFK.", "..zASSgESS2S2FK.", "..zAAFTFAFFFFBK.", "..zAFATAFFFBFBK.", "..zAAFTFFFBBBBK.", ".SbAKKKKKKKKKKF."] },
@@ -454,6 +459,19 @@
       px: ["................", "................", "................", ".....KKKKKK.....", "....KWWWWWWK....", "...KKKKKKKKKK...", "...KIDDDDDDUK...", "...KKKKKKKKKK...",
         "...KDVVVVVVuK...", "...KVVKKKKVuK...", "...KVVKEEKVuK...", "...KVVKKKKVuK...", "...KVVVVVVVuK...", "...KuuuuuuuuK...", "...KKKKKKKKKK...", "................"] },
   });
+  // „Victoria's Ribbon“: Farbe des Wochentags der Anhörung (71-q-victoria.js, vars.q_victoria_rib: green/blue/yellow/lilac/pink/white/gray)
+  (function () {
+    const it = P.items.victoria_ribbon, base = it.text, px = it.px;
+    const COL = { green: ['N', 'd'], blue: ['U', 'u'], yellow: ['E', 'g'], lilac: ['9', 'e'], pink: ['P', 'p'], white: ['W', '1'], gray: ['Y', '2'] };
+    const rib = () => { try { return typeof S !== 'undefined' && S && S.vars ? S.vars.q_victoria_rib : null; } catch (e) { return null; } };
+    Object.defineProperty(it, 'px', { enumerable: true, configurable: true, get: () => {
+      const c = COL[rib()]; if (!c) return px;
+      return px.map(r => r.replace(/U/g, c[0]).replace(/u/g, c[1]));
+    } });
+    Object.defineProperty(it, 'text', { enumerable: true, configurable: true, get: () => {
+      const k = rib(); return COL[k] ? "A " + k + " satin hair ribbon, smoothed flat twice and folded once. It still has the crease where the bow was." : base;
+    } });
+  })();
   // „Maisie's Fuse“: das Etikett hängt an der Probenacht (71-q-maisie.js, vars.maisie_fuse: why/dont/held/alone). Getter erst hier, weil
   // Object.assign oben Getter beim Kopieren auswerten würde.
   (function () {
