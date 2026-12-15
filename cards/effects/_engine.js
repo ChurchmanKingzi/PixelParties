@@ -14903,6 +14903,8 @@ class GameEngine {
     if (!opts._borisGefragt && await this.borisVerzicht(playerIdx, toDiscard, { source: opts.source, sourceOwner: opts.sourceOwner })) return;
     if (opts.source) await this.effectSourceGlow(opts.sourceOwner ?? playerIdx, opts.source);
     await this._paceHandDiscard();   // v696: Abstand zum vorigen Hand-Abwurf
+    // ★ Hammer Horse: genau 1 Karte (blind, die letzte Handkarte) → zurück ins Deck mischen + 1 ziehen.
+    if (toDiscard === 1 && (this.gs._batchDiscardDepth || 0) === 0 && await this._hammerHorseErsatz(playerIdx, ps.hand[ps.hand.length - 1], { source: opts.source, handIdx: ps.hand.length - 1 })) return;
     const _abwurfOp = toDiscard > 1 ? this._neueAbwurfVorgangsId() : undefined;   // W16b (A03-futuretech-07): ein Vorgang
     for (let i = 0; i < toDiscard; i++) {
       const cardName = ps.hand.splice(ps.hand.length - 1, 1)[0];   // per splice (nicht pop): Herkunft des Platzes wird so mitgefuehrt
@@ -18399,6 +18401,58 @@ this._deathWatch = (this._deathWatchStack || []).length
    *   (Champions Windsturm-Kaskade, Draws Gleichschritt). Gestempelt
    *   wird trotzdem, damit der NÄCHSTE Abwurf Abstand hält.
    */
+  /**
+   * ★ Hammer Horse: „Up to 3 times per turn, when you would discard exactly 1 card, you may shuffle that card back into your deck instead and then draw 1 card."
+   * Aufgerufen von den Hand-Abwurf-Primitiven, wenn GENAU 1 Karte abgeworfen würde (nicht in einem Stapel, nicht beim Handlimit). Verlangt eine eigene, wirksame Hammer Horse auf dem Brett
+   * mit Rest-Nutzungen im Zug (je Instanz bis 3) und ein freies Mischen ins Deck (Distracting Crystal sperrt). Ja → Karte ins Deck ihres Besitzers (gemischt), danach 1 Karte ziehen;
+   * `true` = der Abwurf ist ersetzt (kein onDiscard, die Karte liegt nicht in der Ablage); der Aufrufer behandelt ihn als erledigt (Kosten bezahlt: `gs._abwurfErsetztZaehler`).
+   * @param {{source?:string, handIdx?:number, schonEntnommen?:boolean, inst?:object}} o  `schonEntnommen`: der Aufrufer hat die Karte schon aus `ps.hand` genommen.
+   */
+  async _hammerHorseErsatz(playerIdx, cardName, o = {}) {
+    try {
+      const ps = this.gs.players[playerIdx];
+      if (!ps || !cardName || this._aborted) return false;
+      const pferd = this.cardInstances.find(i => i.name === 'Hammer Horse' && i.zone === ZONES.SUPPORT && !i.faceDown
+        && this.kontrolleurVon(i) === playerIdx && this.isCardEffectActive(i)
+        && !(i.counters?._hammerHorse && i.counters._hammerHorse.turn === this.gs.turn && i.counters._hammerHorse.n >= 3));
+      if (!pferd) return false;
+      if (require('./_crystals-shared').shuffleIntoDeckBlocked(this, playerIdx)) return false;
+      if (!o.schonEntnommen && !(ps.hand || []).includes(cardName)) return false;
+      const ja = await this.promptGeneric(playerIdx, {
+        type: 'confirm', title: 'Hammer Horse', showCard: 'Hammer Horse', cancellable: true, gerrymanderEligible: false, _cpuAutoConfirm: true,
+        message: `Shuffle ${cardName} back into your deck instead of discarding it, and then draw 1 card?`,
+      });
+      if (!ja || ja.cancelled || ja.confirmed === false) return false;
+      pferd.counters = pferd.counters || {};
+      const z = pferd.counters._hammerHorse;
+      pferd.counters._hammerHorse = { turn: this.gs.turn, n: (z && z.turn === this.gs.turn ? z.n : 0) + 1 };
+      let idx = o.handIdx;
+      if (!o.schonEntnommen) {
+        if (idx == null || idx < 0 || idx >= ps.hand.length || ps.hand[idx] !== cardName) idx = ps.hand.indexOf(cardName);
+        if (idx < 0) return false;
+      }
+      await this.effectSourceGlow(playerIdx, 'Hammer Horse');
+      const deckBesitzer = this._handCardPileOwner(playerIdx, cardName);   // gestohlene Karten gehen ins Deck ihres Besitzers
+      this._broadcastEvent('play_pile_transfer', { owner: playerIdx, cardName, from: 'hand', to: 'deck', ...(Number.isInteger(idx) && idx >= 0 ? { fromHandIdx: idx } : {}),
+        ...(deckBesitzer !== playerIdx ? { fromOwner: playerIdx, toOwner: deckBesitzer } : {}) });
+      if (!o.schonEntnommen) ps.hand.splice(idx, 1);
+      const inst = o.inst || this._pickHandInstByOrigin(playerIdx, cardName, deckBesitzer !== playerIdx);
+      if (inst && this.cardInstances.includes(inst)) this._untrackCard(inst.id);
+      this.returnToPile(deckBesitzer, 'deck', cardName);   // ans Ende + mischen
+      this.gs._abwurfErsetztZaehler = (this.gs._abwurfErsetztZaehler || 0) + 1;
+      this._stampHandDiscard();
+      this.log('hammer_horse_shuffle', { player: ps.username, card: cardName, uses: pferd.counters._hammerHorse.n });
+      this.sync();
+      await this._delay(500);
+      await this.actionDrawCards(playerIdx, 1, { source: 'Hammer Horse' });
+      this.sync();
+      return true;
+    } catch (err) {
+      console.error('[_hammerHorseErsatz]', err.message);
+      return false;
+    }
+  }
+
   async actionDiscardHandCard(playerIdx, cardName, handIdx, opts = {}) {
     // Als Kosmetik-Ruling: auch Einzel-Abwürfe mit Effekt-Quelle
     // kündigen sich per Glow an; das Dedupe-Fenster in
@@ -18452,6 +18506,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       idx = ps.hand.indexOf(cardName);
       if (idx < 0) return false;
     }
+    // ★ Hammer Horse: „when you would discard exactly 1 card" — Einzel-Abwurf außerhalb eines Stapels (Batch) darf zurück ins Deck gemischt werden (+ 1 ziehen); der Abwurf gilt als erledigt.
+    if ((this.gs._batchDiscardDepth || 0) === 0 && !opts._kein1Ersatz && await this._hammerHorseErsatz(playerIdx, cardName, { source: opts.source, handIdx: idx })) return true;
     ps.hand.splice(idx, 1);
     // ── ABLAGE-ROUTING FÜR GESTOHLENE KARTEN (1.8., Als Ruling) ──────
     // Eine gestohlene Karte gehört beim Ablegen ins Deck ihres
@@ -21935,6 +21991,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
         let actuallyDiscarded = false;
         let rescuedFromDelete = false;
+        let _hhErsetzt = false;   // Hammer Horse hat den Abwurf ersetzt (Karte zurück im Deck, 1 gezogen)
         let resolvedCardName = null;
         let resolvedInst = null;
         // Capture the source hand index — needed for the broadcast
@@ -21966,7 +22023,12 @@ this._deathWatch = (this._deathWatchStack || []).length
                 source: opts.source || 'forced-delete',
               });
             }
-            if (!rescuedFromDelete) {
+            if (!rescuedFromDelete && !deleteMode && toDiscard === 1 && (this.gs._batchDiscardDepth || 0) === 1) {
+              // ★ Hammer Horse: „when you would discard exactly 1 card" — anstelle des Abwurfs zurück ins Deck mischen + 1 ziehen (die Karte ist schon aus der Hand genommen).
+              _hhErsetzt = await this._hammerHorseErsatz(playerIdx, cardName, { source: opts.source, handIdx: resolvedHandIdx, schonEntnommen: true, inst: resolvedInst });
+              if (_hhErsetzt) abgeworfen.push(cardName);
+            }
+            if (!rescuedFromDelete && !_hhErsetzt) {
               // Gestohlene Karten zurück ins Ursprungs-Deck (1.8.).
               const _po = this._handCardPileOwner(playerIdx, cardName);
               (this.gs.players[_po] || ps)[pileKey].push(cardName);
@@ -22002,7 +22064,11 @@ this._deathWatch = (this._deathWatchStack || []).length
               source: opts.source || 'forced-delete',
             });
           }
-          if (!rescuedFromDelete) {
+          if (!rescuedFromDelete && !deleteMode && toDiscard === 1 && (this.gs._batchDiscardDepth || 0) === 1) {
+            _hhErsetzt = await this._hammerHorseErsatz(playerIdx, result.cardName, { source: opts.source, handIdx: resolvedHandIdx, schonEntnommen: true, inst: resolvedInst });   // ★ Hammer Horse (s. oben)
+            if (_hhErsetzt) abgeworfen.push(result.cardName);
+          }
+          if (!rescuedFromDelete && !_hhErsetzt) {
             // Gestohlene Karten zurück ins Ursprungs-Deck (1.8.).
             const _po = this._handCardPileOwner(playerIdx, result.cardName);
             (this.gs.players[_po] || ps)[pileKey].push(result.cardName);
@@ -22101,7 +22167,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // the discards themselves. Delete-rescued cards (Cute Hydra)
         // never landed in the destination pile, so their on-delete
         // listeners shouldn't fire either way.
-        if (!rescuedFromDelete && resolvedInst) {
+        if (!rescuedFromDelete && !_hhErsetzt && resolvedInst) {
           resolvedInst.zone = destZone;
           // v1469: die Instanz folgt der Karte auf den FREMDEN Stapel
           // (wie in `actionDiscardHandCard`) — der Name lag schon richtig,
@@ -60455,9 +60521,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps) return { bezahlt: false, erlassen: false };
     const stempelVor = this._borisStempelHeute(pi);
     const vor = (ps.hand || []).length;
+    const ersetztVor = this.gs._abwurfErsetztZaehler || 0;
     await this.actionPromptForceDiscard(pi, count, { selfInflicted: true, ...opts });
     const erlassen = !stempelVor && this._borisStempelHeute(pi);
-    return { bezahlt: erlassen || (ps.hand || []).length < vor, erlassen };
+    const ersetzt = (this.gs._abwurfErsetztZaehler || 0) > ersetztVor;   // Hammer Horse: Hand blieb gleich groß (Karte ins Deck, 1 gezogen), die Kosten sind trotzdem bezahlt
+    return { bezahlt: erlassen || ersetzt || (ps.hand || []).length < vor, erlassen };
   }
 
   /**
