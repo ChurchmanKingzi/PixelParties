@@ -43328,8 +43328,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }
       return count;
     };
-    if (card.spellSchool1 && countSchool(card.spellSchool1) >= level) return true;
-    if (card.spellSchool2 && countSchool(card.spellSchool2) >= level) return true;
+    // ★ Zwei Schulen ZÄHLEN ZUSAMMEN (Spiegel von `_testLevelReqForZones`/`_spellLevelGap`; gleiche Schule zweimal nur einmal): Salt Shark (Decay/Summoning, Lv3)
+    // geht auf einem Helden mit Decay Magic 2 + Summoning Magic 1. Vorher prüfte der Ziehweg jede Schule einzeln — der Klickweg (Serverwissen) ging, Drag&Drop nicht.
+    const schulSumme = (card.spellSchool1 ? countSchool(card.spellSchool1) : 0)
+      + (card.spellSchool2 && card.spellSchool2 !== card.spellSchool1 ? countSchool(card.spellSchool2) : 0);
+    if ((card.spellSchool1 || card.spellSchool2) && schulSumme >= level) return true;
     // Ability-side gap-coverage — Divinity covers Creature summons up
     // to its stack size for free. Mirrors the engine's
     // `_findLevelGapCoverage` walk on the gap-coverage gate
@@ -43366,8 +43369,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }
       return best;
     })();
-    if (card.spellSchool1 && countSchool(card.spellSchool1) + divinityCount + equipDeckung >= level) return true;
-    if (card.spellSchool2 && countSchool(card.spellSchool2) + divinityCount + equipDeckung >= level) return true;
+    if ((card.spellSchool1 || card.spellSchool2) && schulSumme + divinityCount + equipDeckung >= level) return true;
     // Ohne Schulanforderung genuegt die Deckung allein.
     if (!card.spellSchool1 && !card.spellSchool2 && divinityCount + equipDeckung >= level) return true;
     // Generic hero-level bypass — Ascended Beato, etc. Card-level bypasses
