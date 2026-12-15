@@ -1,0 +1,148 @@
+{
+ "facts": {
+  "maisie_x_q_table_died": {
+   "who": "maisie",
+   "cat": "event",
+   "deep": false,
+   "text": "The studio table of The Top Deck died on camera in the middle of a game. Gani gave her ten days to the live show: \"Fix it. Don't improve it. And not projector four.\" She said \"Aye. Course.\""
+  },
+  "gani_x_not_four": {
+   "who": "gani",
+   "cat": "habit",
+   "deep": false,
+   "text": "Projector four in the Broadcast Studio stands on its own by the wall with his yellow note taped on top: NOT FOUR. —G. Nobody touches it."
+  },
+  "rowan_x_q_maisie_booked": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "Bex booked him live on The Top Deck against Maisie, on the studio table once Maisie had fixed it: a whole game under load."
+  },
+  "maisie_x_q_inbetween": {
+   "who": "maisie",
+   "cat": "opinion",
+   "deep": false,
+   "text": "She says the island's Creatures only stand and flicker because nobody ever drew the pictures in between; a walk is a lot of pictures flicked fast."
+  },
+  "maisie_x_q_plow_first": {
+   "who": "maisie",
+   "cat": "plan",
+   "deep": false,
+   "text": "The first Creature that ever moves on the island was to be her own Debt-O-Tron Model Scrap Plow, because it has a face and arms."
+  },
+  "merrick_x_q_cine": {
+   "who": "merrick",
+   "cat": "event",
+   "deep": false,
+   "text": "He had an old cine projector from a house clearance off the boat beside his red stall, and sold its motor for Maisie's studio table."
+  },
+  "dex_x_q_scanners": {
+   "who": "dex",
+   "cat": "event",
+   "deep": false,
+   "text": "He keeps three dead card scanners by his counter that are not for sale; when they were asked for in Maisie's name he gave them away for one working by Christmas."
+  },
+  "silas_x_q_spare_prism": {
+   "who": "silas",
+   "cat": "event",
+   "deep": false,
+   "text": "He gave a spare cut-glass prism out of a crate at the lighthouse for Maisie's table, because he was asked properly. The lamp is not a parts bin."
+  },
+  "wren_x_q_frames": {
+   "who": "wren",
+   "cat": "event",
+   "deep": false,
+   "text": "She drew eight frames of a Scrap Plow step for Maisie's studio table, after asking how the walk should feel, not look."
+  },
+  "wren_x_q_ninth": {
+   "who": "wren",
+   "cat": "secret",
+   "deep": false,
+   "text": "Under the eight frames of the walk she put a ninth, face down: the Scrap Plow turning its head and lifting an arm in greeting. She never told Maisie."
+  },
+  "junho_x_q_timing": {
+   "who": "junho",
+   "cat": "event",
+   "deep": false,
+   "text": "He checked Wren's eight frames for Maisie's Scrap Plow in a loop until every rivet went the same way: \"Version one point oh.\""
+  },
+  "keoni_x_q_power": {
+   "who": "keoni",
+   "cat": "opinion",
+   "deep": false,
+   "text": "He says Maisie's porch is a kettle circuit with a workbench on it; the Broadcast Studio runs on the domes' line, which is Helical's."
+  },
+  "helical_x_q_move": {
+   "who": "helical",
+   "cat": "opinion",
+   "deep": false,
+   "text": "He let Maisie into the plant under the Trial Domes for her studio table: \"Make it move. That's plenty for one year.\" Asked about solid light, he changed the subject."
+  },
+  "maisie_x_q_burned": {
+   "who": "maisie",
+   "cat": "event",
+   "deep": true,
+   "text": "The night before the live show she bridged a blown fuse on the studio table. Projector four smoked and Gani's spare headset melted on its hook. Nobody was hurt; she sat on the floor a long time: \"I took the guard off.\""
+  },
+  "maisie_x_q_limiter": {
+   "who": "maisie",
+   "cat": "event",
+   "deep": false,
+   "text": "She built a limiter into the studio table, a brass box marked DO NOT BRIDGE: the hologram runs at half brightness, all the way."
+  },
+  "gani_x_q_headset": {
+   "who": "gani",
+   "cat": "event",
+   "deep": false,
+   "text": "Projector four burned out the night before Maisie's show, and his spare headset melted into an S on the hook. She told him herself, before he asked."
+  },
+  "rowan_x_q_maisie_why": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "The night before the show he told Maisie no when she wanted to bridge the fuse, and said why. She put the wire down and built a limiter instead."
+  },
+  "rowan_x_q_maisie_dont": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "The night before the show he only said \"Don't\" when Maisie bridged the fuse. She did it anyway, and projector four burned."
+  },
+  "rowan_x_q_maisie_lamp": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "The night before the show he held the work light while Maisie bridged the fuse, and projector four burned."
+  },
+  "rowan_x_q_maisie_night": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He was in the Broadcast Studio the night projector four burned out."
+  },
+  "maisie_x_q_walked": {
+   "who": "maisie",
+   "cat": "event",
+   "deep": false,
+   "text": "On The Top Deck, live, her Scrap Plow walked across the studio table: the first Creature that ever moved on the island."
+  },
+  "bex_x_q_speechless": {
+   "who": "bex",
+   "cat": "event",
+   "deep": false,
+   "text": "When Maisie's Scrap Plow walked on The Top Deck, Bex forgot to talk for a whole sentence, then said: \"BREAKING. It walked.\""
+  },
+  "maisie_x_q_not_yet": {
+   "who": "maisie",
+   "cat": "event",
+   "deep": true,
+   "text": "After the show she put her hand into the walking Scrap Plow and it went straight through the light. \"Not yet,\" she said, and once more, quieter."
+  },
+  "rowan_x_q_maisie_show": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He played Maisie live on The Top Deck on the studio table she rebuilt, the night her Scrap Plow walked. She gave him the fuse from her tin."
+  }
+ }
+}

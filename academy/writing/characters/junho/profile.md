@@ -86,6 +86,7 @@ Kennenlernen ist **nicht sicher** (`met_junho` prüfen). Affection reicht in Akt
 
 **Widerspruch, bis zur Klärung umgehen:** Teobalt sagt, Jun-ho habe *sein* Zimmerdokument mit elf Kommentaren zurückgegeben (`isle_teobalt`); Jun-ho sagt das Umgekehrte (`isle_junho`). Vorschlag: Beide hatten ein Dokument, beide gaben das des anderen mit elf Kommentaren zurück; bis dahin die Richtung nicht nennen.
 - **Quest „Name a Set“ (Mikoto):** Lieblingskarte Inconspicuous Lawn Gnome; ein Setname ist eine Spezifikation, seine: „everyone's“ (`junho_x_set_gnome`). Am Release-Tag findet er seinen Gnom im Set: „I've played that since September.“ (`junho_x_since_september`).
+- **Quest „Ordinary Light“ (Maisie, `71-q-maisie.js`):** Prüft Wrens acht Zwischenbilder des Scrap Plow in einer Schleife (Pixel-Rätsel `STORY.frames`, `71-q-maisie-frames.js`): „It hitches. Find where.“; gelöst: „Clean. Every rivet goes one way now. … Patch one point oh.“ (`q_maisie_junho`, `junho_x_q_timing`, +2). Ohne Blätter: „Observation: I can't check frames I haven't seen.“
 
 ## Beziehungen
 - **Teobalt:** Mitbewohner, Kontrollgruppe für Patches („He gets the old version, so I can compare.“). Jun-ho hat die goldene Spalte als „Column G?“ kommentiert (`tf_advice`, Weg `tf_silent`) und weiß von Freddie. Er kann Teobalt Dinge sagen, die Teobalt sonst übelnimmt.
@@ -112,7 +113,7 @@ Kennenlernen ist **nicht sicher** (`met_junho` prüfen). Affection reicht in Akt
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_junho` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
 - Möglich auch in: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“), `or_hall` (Tag 2, „Orientation in der Monia Hall“), `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“), Freetime junho
 
-### Was Rowan über Park Jun-ho erfahren kann (57 Fakten)
+### Was Rowan über Park Jun-ho erfahren kann (58 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -151,6 +152,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `junho_x_placement` [event] He went 2–1 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime junho [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime rafa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `junho_x_placement_r1` [event] He lost to Eberhart in his first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime junho [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `junho_x_placement_r2` [event] He beat Rafa in his second placement game. — *möglich*: `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime junho [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `junho_x_q_timing` [event] He checked Wren's eight frames for Maisie's Scrap Plow in a loop until every rivet went the same way: "Version one point oh." — **offen**
 - `junho_x_rewrote_plate` [event] On the ferry he rewrote the card table's "winner stays" plate, unasked. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht met_junho]
 - `junho_x_room_doc` [event] Before meeting his roommate he drafted a shared document for their room, headings only. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht (chat_junho_1 || !(FMET("junho")(s) || isle_junho_done)) && (chat_ju…]; `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht isle_junho_done]
 - `junho_x_since_september` [event] On release day he found his own Inconspicuous Lawn Gnome in the community set: 'That's mine. I've played that since September. It was mine before it was in a set.' — *möglich*: `q_mikoto_release` (Tag 86–210, „Name a Set VI – Set name: M. Yamaguchi“)
