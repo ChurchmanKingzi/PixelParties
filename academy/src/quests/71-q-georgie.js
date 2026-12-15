@@ -49,7 +49,7 @@
 //   q_georgie_lapsed (Var q_georgie_fday); ab dem Tag danach einmal die Option „How's Ember?“ (Thandi hat sie mit schwarzem Garn
 //   genäht). Stufe 3 verfällt nicht (Ersatz q_georgie_late, nach 7 Tagen stilles Ende q_georgie_owed). Sperrtage über BLOCK.
 //   Bettzeit acht im Turm: alles endet vor halb sechs.
-// STIMMUNG (talkMood): nur Stufe 1 (q_georgie_mood, drei Fassungen nach Tag): Georgie ist leiser und Ember nicht zu sehen. Ab Stufe 2
+// STIMMUNG (talkMood): nur Stufe 1 (q_georgie_mood, drei Fassungen reihum nach Tag und Gesprächszahl): Georgie ist leiser und Ember nicht zu sehen. Ab Stufe 2
 //   (sie hat ja gesagt) und nach Ende/Verfall wieder die gewohnte Stufen-Szene.
 //
 // GELESEN: met_georgie, met_jessica, met_pippa, met_thandi, met_tinka, met_cati, <id>_hollowed, memories_back_<id>; s.giftLog
@@ -58,7 +58,7 @@
 //   q_georgie_away, q_georgie_yes, q_georgie_went, q_georgie_late_back, q_georgie_tmiss, q_georgie_tsorry, q_georgie_with, q_georgie_thumiss,
 //   q_georgie_lapsed, q_georgie_lapsed_told, q_georgie_after_told, q_georgie_again_seen, q_georgie_none_seen, q_georgie_owed;
 //   Vars q_georgie_d0, q_georgie_tday, q_georgie_back, q_georgie_late, q_georgie_yarn, q_georgie_grade, q_georgie_restart, q_georgie_help,
-//   q_georgie_mins, q_georgie_thu, q_georgie_fdone, q_georgie_fday, q_georgie_sig, q_georgie_sigday.
+//   q_georgie_mins, q_georgie_thu, q_georgie_fdone, q_georgie_fday, q_georgie_sig, q_georgie_sigday, q_georgie_yday, q_georgie_wat, q_georgie_mc.
 // NEUE FAKTEN: data/knowledge/k83-q-georgie.json. NEUER GEGENSTAND: „Georgie's Dragon Drawing“ (sprites-items.js).
 // NEU AUF DER KARTE: Tinkas Garnwand in der Maison Topdeck (71-q-georgie-stitch.js).
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -100,6 +100,8 @@ const NUMW = ["zero", "one", "two", "three", "four", "five", "six", "seven", "ei
 const WORDN = (n) => n <= 20 ? NUMW[n] : n < 100 ? ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"][Math.floor(n / 10) - 2] + (n % 10 ? "-" + NUMW[n % 10] : "") : String(n);
 const TIMEW = (m) => { const h = Math.floor(m / 60) % 12 || 12, mm = m % 60; return WORDN(h).charAt(0).toUpperCase() + WORDN(h).slice(1)
   + (mm === 0 ? " o'clock" : mm < 10 ? " oh " + WORDN(mm) : " " + WORDN(mm)); };
+// Jessica zählt die Tage seit dem Riss (drei am Starttag), statt einer festen Zahl
+const HELD = (s) => { const n = 3 + Math.max(0, s.day - (V(s, "q_georgie_d0") || s.day)); return n <= 6 ? "For " + WORDN(n) + " days" : n <= 8 ? "For a week now" : "For more than a week"; };
 const SEWN_KIT = (s) => (s.giftLog || []).some(g => g && g[0] === "g1_sewing_kit" && g[1] === ID);
 
 // ═══════════════ Tage ═══════════════
@@ -166,6 +168,7 @@ scene("q_georgie_start", {
       OPT(`"Is Ember all right?"`, [
         GE(`"Yes." It comes out before you've quite finished asking. Then, slower, to the cards: "She's resting."`) ]),
       OPT("Say nothing. Play your turn.", [
+        { show: "georgie" },
         N("You play your turn. Georgie watches the cardigan for a moment, the way she'd watch an opponent's hand, and then she watches your board instead.") ])
     ] },
     { show: "georgie", for: 4 },
@@ -173,7 +176,7 @@ scene("q_georgie_start", {
     N("When she packs up, she puts the cardigan on with Ember still inside it, buttoned over her, and holds her there with one hand flat, like a lid."),
     { think: "Resting. She said it the way people say 'nothing'." },
     LEARN("georgie_2"),
-    N("Then she goes in, counting her steps under her breath."),
+    N("Then she deals out a new practice game against nobody, counting the cards under her breath, and doesn't look at the chair again."),
     NOTE(ID, "Played a practice hand with her on the Spectral Terrace. Ember wasn't on the table edge, where she always sits; she was under Georgie's cardigan. \"She's resting.\""),
     { exit: "georgie" },
     { time: 20 }
@@ -181,13 +184,16 @@ scene("q_georgie_start", {
 });
 
 // ═══════════════ Stufe 1: Georgie leiser (STORY.talkMood) ═══════════════
+// Fassung reihum (Tag + Zahl der Gespräche), damit wiederholtes Ansprechen nicht dieselbe Zeile bringt
+const MOODN = (s) => (s.day + (V(s, "q_georgie_mc") || 0)) % 3;
 scene("q_georgie_mood", {
   steps: [
     { show: "georgie" },
     { when: (s) => s.day > (V(s, "q_georgie_d0") || s.day) && NF("q_georgie_seen2")(s), jump: "again" },
-    N("Georgie says hello in the voice she uses for libraries. Her cardigan is buttoned all the way up, and there's a dragon-shaped bulge under it.", { when: (s) => s.day % 3 === 0 }),
-    N("Georgie looks up, says \"Hello,\" and goes back to looking at her own hands. One of them stays flat on the front of her cardigan the whole time.", { when: (s) => s.day % 3 === 1 }),
-    N("\"Hello.\" Georgie has a book open that she isn't reading. Her other arm is folded across the front of her cardigan, holding something there that isn't a book.", { when: (s) => s.day % 3 === 2 }),
+    N("Georgie says hello in the voice she uses for libraries. Her cardigan is buttoned all the way up, and there's a dragon-shaped bulge under it.", { when: (s) => MOODN(s) === 0 }),
+    N("Georgie looks up, says \"Hello,\" and goes back to looking at her own hands. One of them stays flat on the front of her cardigan the whole time.", { when: (s) => MOODN(s) === 1 }),
+    N("\"Hello.\" Georgie has a book open that she isn't reading. Her other arm is folded across the front of her cardigan, holding something there that isn't a book.", { when: (s) => MOODN(s) === 2 }),
+    SET("q_georgie_mc", (s) => (V(s, "q_georgie_mc") || 0) + 1),
     { time: 1, talk: true },
     { end: true },
     { label: "again" },
@@ -222,7 +228,8 @@ const SAY_YES = [
   GE((s) => { const d = NEXT_TRIP(s.day + 1); return `"The girl who sews is there Tuesday to Saturday. Not Thursday; on Thursdays I'm Pippa's clock. Not Saturday; Thandi has choir. Thandi's at her desk at two if I ask her the day before." She thinks. "${TRIP_SAY(s, d)}"`; }),
   SET("q_georgie_tday", (s) => NEXT_TRIP(s.day + 1)),
   QUEST.stage(ID, 2),
-  GE(`"I'll ask Thandi now." She puts Ember back inside the cardigan, more gently than before, and stands. "Thank you." She says it to you, and then, after a second, to Ember as well.`),
+  SET("q_georgie_yday", (s) => s.day),
+  GE(`"I'll ask Thandi tonight, at her desk." She puts Ember back inside the cardigan, more gently than before. "Thank you." She says it to you, and then, after a second, to Ember as well.`),
   LEARN("georgie_x_q_ember_torn"),
   NOTE(ID, "Ember's left wing tore at the seam when it caught in the Spectral Tower's self-closing door. Georgie asked nobody. When you asked if she'd like help, and waited, she said yes. She wants green thread from the wall at Maison Topdeck."),
   { exit: "georgie" }
@@ -262,7 +269,7 @@ scene("q_georgie_ask", {
     { label: "guess" },
     { choice: [
       OPT(`"Is it your dad's telegram? Did it not come?"`, [
-        GE(`"It came." She looks at you as if you'd said a wrong rule. "It always comes. On Thursday."`),
+        GE(`"It came." She looks at you as if you'd said a wrong rule. "On Thursday. His ship was near a mast."`),
         GE(`"He asked how Ember is." A pause. "I didn't answer that bit."`),
         { flag: "q_georgie_tele" },
         { think: "Not the telegram, then. Something she couldn't write in one." } ], { when: AND(F("q_georgie_jess"), NF("q_georgie_tele")), goto: "guess" }),
@@ -338,6 +345,7 @@ scene("q_georgie_out", {
     { goto: "boutique", travel: 30 },
     { show: "georgie", for: 3 },
     N("Down the hill, past the gate, along the road into the town. Georgie walks on the inside, holding the bag, counting her steps under her breath. She gets to four hundred and something and then stops counting, and looks at the sea instead."),
+    { show: "tinka" },
     N("Maison Topdeck has a bell on the door and too many hats. The bell goes, and a girl with spiky bleached hair, safety pins in her collar and dressmaking shears on her belt comes out from behind a rail at speed."),
     { when: NF("met_tinka"), jump: "tmeet" },
     TI(`"You again! And you brought a small person. Hello, small person."`),
@@ -478,7 +486,7 @@ scene("q_georgie_rebook", {
   steps: [
     { show: "georgie" },
     { when: F("q_georgie_tsorry"), jump: "again" },
-    GE(`"I waited until a quarter to three." Not cross; only exact. "Then Thandi wrote me back in. Next to it she wrote 'not used'."`),
+    GE(`"I waited until a quarter to three." She says it the way she reports a score. "Then Thandi wrote me back in. Next to it she wrote 'not used'."`),
     AFF(ID, -1, "Didn't come to the lobby"),
     { flag: "q_georgie_tsorry" },
     GE((s) => { const d = NEXT_TRIP(s.day + 1); return `"It's all right. We can do it ${d === s.day + 1 ? "tomorrow" : "on " + DAYNAME(d)}. At two. I'll ask Thandi again."`; }),
@@ -507,7 +515,7 @@ scene("q_georgie_wire", {
   background: "campus_store",
   steps: [
     { show: "georgie" }, { show: "cati" },
-    { flag: "q_georgie_with" },
+    { flag: "q_georgie_with" }, SET("q_georgie_wat", (s) => s.minutes),
     N("Georgie is at the mail window at the back of the Campus Store, early, of course, with Ember sitting on the counter beside the brass scale, facing [[cati|the girl behind it]]. The mended wing stands up straight."),
     CA(`"Wildcard! You're her quarter to five? She told me she had a quarter to five." Cati leans on the counter. "Came up from the mast twenty minutes ago. Fresh."`),
     CA(`"Cati. Campus post. I know who gets what. I never know what's in it."`, { when: NF("met_cati") }),
@@ -522,7 +530,7 @@ scene("q_georgie_wire", {
     { choice: [
       OPT(`"Does STOP count as a word?"`, [
         CA(`"Everything counts. I count it. They count it at the other end. There's a lot of counting in this business."`),
-        GE(`"I know. I counted it." Not cross. Exact. "It's ten. With GEORGIE it's eleven, but Papa knows who it's from."`) ]),
+        GE(`"I know. I counted it." Patiently, as if to a younger player. "It's ten. With GEORGIE it's eleven, but Papa knows who it's from."`) ]),
       OPT("Say nothing. Let her count.", [
         N("You stay out of it. She counts it twice and gets ten both times. Her name stays off; her father knows who it's from.") ])
     ] },
@@ -534,7 +542,7 @@ scene("q_georgie_wire", {
     GE(`"Fifteen," Georgie agrees. She doesn't look at you while she says it. Her ears have gone pink.`),
     { choice: [
       OPT(`"Georgie. That's next week's money."`, [
-        GE(`"Next week I'll put ALL WELL. It's two words. I've worked it out."`) ]),
+        GE(`"Next week I'll put ALL WELL STOP. That's three. There are five left; I've worked it out."`) ]),
       OPT(`"You sewed her. I only held the chalk."`, [
         GE(`"You held the door." She says it as if it were obvious, which, to her, it is.`) ]),
       OPT("Say nothing.", [
@@ -549,7 +557,7 @@ scene("q_georgie_wire", {
     LEARN("georgie_x_q_friend", "georgie_x_q_drawing", "cati_x_q_wire"),
     NOTE(ID, "Answered her father's telegram herself at Cati's window, counting every word, and paid next week's money for five more: MY FRIEND FIXED HER STOP. She drew Ember for you: FOR MY FRIEND."),
     NOTE("cati", "Counted Georgie's reply telegram, fifteen words, without a single joke, and put it in the outgoing box very straight."),
-    GE(`"I have to do my correspondence work now." She picks Ember up off the counter. "Thank you for coming at a quarter to five."`),
+    GE((s) => `"I have to do my correspondence work now." She picks Ember up off the counter. ${V(s, "q_georgie_wat") < MIN(16, 40) ? `"Thank you for coming. You were early." She considers. "Early is allowed."` : `"Thank you for coming at a quarter to five."`}`),
     N("She goes out between the shelves with Ember under one arm, mended wing up, where anybody can see it."),
     { exit: "georgie" },
     { time: 20 }
@@ -633,7 +641,7 @@ OPTS.georgie = [
     steps: [ME("\"About Ember…\""), { scene: "q_georgie_ask" }] },
   { text: "\"When are we going to Tinka's?\"", when: (s) => AT_STAGE(2)(s) && !TRIP_MISSED(s),
     steps: [ME("\"When are we going to Tinka's?\""),
-      GE((s) => `"${WHEN(s, TRIP_DAY(s)).charAt(0).toUpperCase() + WHEN(s, TRIP_DAY(s)).slice(1)}. At two. In the Tower lobby." She checks. "Thandi said yes. She wrote it down."`),
+      GE((s) => `"${WHEN(s, TRIP_DAY(s)).charAt(0).toUpperCase() + WHEN(s, TRIP_DAY(s)).slice(1)}. At two. In the Tower lobby." ${V(s, "q_georgie_yday") === s.day && s.minutes < MIN(19) ? `She checks. "I'm asking Thandi tonight. She'll write it down."` : `She checks. "Thandi said yes. She wrote it down."`}`),
       { talk: true, time: 1 }] },
   { text: "\"I'm sorry I didn't come.\"", when: TRIP_MISSED,
     steps: [ME("\"I'm sorry I didn't come.\""), { scene: "q_georgie_rebook" }] },
@@ -643,10 +651,13 @@ OPTS.georgie = [
       { talk: true, time: 1 }] },
   { text: "\"Did your dad's telegram come?\"", when: LATE_OPEN,
     steps: [ME("\"Did your dad's telegram come?\""), { scene: "q_georgie_late" }] },
-  { text: "\"How's Ember?\"", when: (s) => Q.done(s, ID) && s.day > (V(s, "q_georgie_fdone") || 0) && NF("q_georgie_after_told")(s),
+  // erst wenn die Zeichnung übergeben ist (nach „owed“ fragt Rowan zuerst nach dem Telegramm)
+  { text: "\"How's Ember?\"", when: (s) => Q.done(s, ID) && !!V(s, "q_georgie_fdone") && s.day > V(s, "q_georgie_fdone") && NF("q_georgie_after_told")(s),
     steps: [ME("\"How's Ember?\""),
       GE(`"She's on the table edge again. Every match." Georgie turns, so you can see: Ember sitting on the very corner of the nearest flat thing, facing the empty chair, mended wing up.`),
-      GE(`"Papa wrote back. He wrote: GOOD STOP. He paid for one word to say it." She considers. "Two. STOP counts."`, { when: F("q_georgie_with") }),
+      // der Vater telegrafiert nur donnerstags: seine Antwort gibt es erst ab dem nächsten Donnerstag
+      GE(`"Papa wrote back. He wrote: GOOD STOP. He paid for one word to say it." She considers. "Two. STOP counts."`, { when: AND(F("q_georgie_with"), (s) => s.day >= (V(s, "q_georgie_fdone") || 0) + 7) }),
+      GE(`"Papa will have it by now. He answers on Thursday." She considers. "If the ship's near a mast."`, { when: AND(F("q_georgie_with"), (s) => s.day < (V(s, "q_georgie_fdone") || 0) + 7) }),
       { flag: "q_georgie_after_told" }, { talk: true, time: 1 }] },
   { text: "\"How's Ember?\"", when: AND(F("q_georgie_lapsed"), NF("q_georgie_lapsed_told"), (s) => s.day > (V(s, "q_georgie_fday") || 0)),
     steps: [ME("\"How's Ember?\""),
@@ -661,7 +672,7 @@ OPTS.jessica = [
       N("Jessica considers you for a moment, and then the question, and then she touches the swallow at her throat, the way she does before she tells you something true."),
       SAY("jessica", (s) => `"Our suites share a wall, ${JV(s)}. It is a very old wall and not a very thick one. Two nights ago she was crying. Not loudly. One does not cry loudly in the Spectral Tower; it is the sort of building that would tell."`),
       SAY("jessica", `"One does not knock on a child's door at midnight. One leaves the corridor light on, and waits to be asked." A pause. "I have not been asked."`),
-      SAY("jessica", `"In the mornings I do her hair. For three days she has held the dragon the wrong way round, under her arm, as if she were hiding a stain. I assumed the telegram had not come. Her father's. It does not always."`),
+      SAY("jessica", (s) => `"In the mornings I do her hair. ${HELD(s)} she has held the dragon the wrong way round, under her arm, as if she were hiding a stain. I assumed the telegram had not come. Her father's. It does not always."`),
       SAY("jessica", `"Ask Pippa. Pippa photographed her all last week on the terrace. Pippa sees things. It is the most tiring thing about her."`),
       { flag: "q_georgie_jess" }, LEARN("jessica_x_q_heard", "jessica_3"),
       NOTE("jessica", "Heard Georgie crying through the wall of their suites and left the corridor light on. Thinks it's her father's telegram. Sent you to Pippa."),

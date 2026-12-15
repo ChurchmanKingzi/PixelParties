@@ -374,7 +374,7 @@ Der Rahmen ist gebaut: `academy/src/quests/70-quests.js` (geschlossenes Modul, `
 - **Form:** ein Trinkspruch auf Rowan vor allen („Skål“), dazu ein Blechbecher mit Gravur.
 
 ### Georgie (Hatchery) – Kind, Inhalte entsprechend
-- **Gebaut (14.12.2026):** Quest „Ember's Wing“: `academy/src/quests/71-q-georgie.js` (Ablauf im Kopfblock) mit dem geschlossenen Modul `71-q-georgie-stitch.js` (`STORY.stitch`: Tinkas Garnwand in der Maison Topdeck, rückwirkend immer da, die grüne Reihe als Pixel-Oberfläche, Linienrätsel „Stichbahn“ auf Embers Flügel; Ember als Pixel-Sprite in beiden Oberflächen). Szenenkarten `scenes/a1/d08/q_georgie_start.md`, `d08/q_georgie_ask.md`, `d09/q_georgie_out.md`, `d10/q_georgie_wire.md`. Neu sichtbar: Garnwand (Klickstelle „Tinka's yarn wall“), Gegenstand „Georgie's Dragon Drawing“ (Sprite). Kein Duell. Annahmen: OPEN O-215 bis O-219.
+- **Gebaut (14.12.2026):** Quest „Ember's Wing“: `academy/src/quests/71-q-georgie.js` (Ablauf im Kopfblock) mit dem geschlossenen Modul `71-q-georgie-stitch.js` (`STORY.stitch`: Tinkas Garnwand in der Maison Topdeck, rückwirkend immer da, die grüne Reihe als Pixel-Oberfläche, Linienrätsel „Stichbahn“ auf Embers Flügel; Ember als Pixel-Sprite in beiden Oberflächen). Szenenkarten `scenes/a1/d08/q_georgie_start.md`, `d08/q_georgie_ask.md`, `d10/q_georgie_out.md`, `d11/q_georgie_wire.md`. Neu sichtbar: Garnwand (Klickstelle „Tinka's yarn wall“), Gegenstand „Georgie's Dragon Drawing“ (Sprite). Kein Duell. Annahmen: OPEN O-215 bis O-219.
 - **Skill „Hatchling“** (B): Immer wenn eine deiner Creatures während deines eigenen Zugs stirbt, ziehst du eine Karte. (Ihre Eier schlüpfen, wenn etwas zerbricht.)
 - **Form:** eine Drachenzeichnung „for my friend“. Andenken.
 

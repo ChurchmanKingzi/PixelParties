@@ -17,13 +17,13 @@ status: neu
 Rowan setzt drei Spuren zusammen: Jessica hat durch die Wand Weinen gehört, auf einem von Pippas Abzügen hängt Embers Flügel schief, und Georgie versteckt Ember auch am nächsten Tag unter der Jacke. Er fragt Georgie, ob es Embers Flügel ist. Dann kommt die Tür: „Would you like help?“ und warten, bis sie selbst ja sagt; oder „Give her here“, und sie gehorcht sofort und nimmt Ember wieder zurück; oder wegsehen.
 
 ## Festgelegt
-- `q_georgie_mood` (talkMood, nur Stufe 1; drei Fassungen je nach Tag): Georgie grüßt leiser, die Hand auf der Jacke. An einem späteren Tag als dem Start: Ember wieder nicht zu sehen, „She's still resting.“ (Flag `q_georgie_seen2`, zählt als Spur).
-- Spur Jessica (Gesprächsoption, `q_georgie_jess`): gemeinsame Wand der Suiten, vor zwei Nächten geweint; „One does not knock on a child's door at midnight. One leaves the corridor light on.“ Sie macht Georgie morgens die Haare; Ember seit drei Tagen falsch herum unter dem Arm; vermutet das Telegramm des Vaters; schickt Rowan zu Pippa. Fakt `jessica_x_q_heard`.
+- `q_georgie_mood` (talkMood, nur Stufe 1; drei Fassungen reihum nach Tag und Zahl der Gespräche): Georgie grüßt leiser, die Hand auf der Jacke. An einem späteren Tag als dem Start: Ember wieder nicht zu sehen, „She's still resting.“ (Flag `q_georgie_seen2`, zählt als Spur).
+- Spur Jessica (Gesprächsoption, `q_georgie_jess`): gemeinsame Wand der Suiten, vor zwei Nächten geweint; „One does not knock on a child's door at midnight. One leaves the corridor light on.“ Sie macht Georgie morgens die Haare; Ember seit drei Tagen (am Starttag; danach zählt sie weiter: „For a week now“) falsch herum unter dem Arm; vermutet das Telegramm des Vaters; schickt Rowan zu Pippa. Fakt `jessica_x_q_heard`.
 - Spur Pippa (Gesprächsoption ab Tag 12, `q_georgie_pip`; ihre ersten Abzüge gibt es erst nach dem Dunkelkammer-Donnerstag Tag 11): Abzüge vom Donnerstag, Regel „erst dem Abgebildeten zeigen“; Georgie sah ein Bild lange an und sagte „Keep it.“ Darauf hängt Embers linker Flügel an der Wurzel umgeklappt. Pippa: „I look at the light. I didn't look at the dragon.“ Schickt Rowan zu Jessica. Fakt `pippa_x_q_print`.
 - Option „About Ember…“ (`q_georgie_ask`): ohne Spur (oder nur mit Georgies eigener zweiter Spur) nur „She's resting“ bzw. „She's still resting“ und ein Gedanke. Mit Jessicas Spur: „your dad's telegram?“ (falsch: es kam, er fragte nach Ember, sie hat den Teil nicht beantwortet) und „Jessica heard you crying“ (Fehlgriff −1, „I'll be quieter.“). „Is it Ember's wing?“ nur mit Pippas Abzug oder zwei Spuren.
 - Die Tür: „Would you like help?“ → Warten, „…Yes. Please.“ (+3, Fakten `georgie_x_q_said_yes`, `georgie_like_4`, `georgie_x_q_ember_torn`). „Give her here“ → sie reicht Ember sofort hin wie eine Hausaufgabe und nimmt sie zurück, „No. Sorry.“ (−1 einmal, `georgie_dislike_6`); beim zweiten Mal hält sie Ember gleich fest. „She'll be fine“ → „Yes.“, Jacke zu. Falsche Türen beenden nichts; die Option kommt mit neuem Einstieg wieder (`q_georgie_revealed`).
 - Der Riss: linker Flügel am Ansatz, drei Finger breit, Füllung sichtbar. Ember hing an Georgies Tasche an diesem Flügel; die schwere, selbstschließende Turmtür („for fire“) war schneller.
-- Georgie plant selbst: Faden muss grün sein; Thandis Kasten hat Schwarz und Weiß (hat Rowan ihr das Sewing Kit geschenkt: „It has red.“); Maison Topdeck mit einer Wand voller Garn; in die Stadt nur mit jemandem über achtzehn in Thandis Buch. Termin: nächster Di, Mi oder Fr ohne Sperre (donnerstags ist Georgie Pippas „Uhr“, samstags hat Thandi Chor), 14:00 in der Turm-Lobby (Kalender); liegen Sperrtage dazwischen: „Not before. The days before are full; I looked.“ Stufe 2.
+- Georgie plant selbst: Faden muss grün sein; Thandis Kasten hat Schwarz und Weiß (hat Rowan ihr das Sewing Kit geschenkt: „It has red.“); Maison Topdeck mit einer Wand voller Garn; in die Stadt nur mit jemandem über achtzehn in Thandis Buch. Termin: nächster Di, Mi oder Fr ohne Sperre (donnerstags ist Georgie Pippas „Uhr“, samstags hat Thandi Chor), 14:00 in der Turm-Lobby (Kalender); liegen Sperrtage dazwischen: „Not before. The days before are full; I looked.“ Georgie fragt Thandi am Abend an ihrem Pult (nachmittags ist Thandi im Design Lab; die Erinnerungsoption sagt bis dahin „I'm asking Thandi tonight.“) und bleibt dabei auf der Terrasse (kein „geht hinein“, weil ihr Tagesplan sie dort stehen lässt). Stufe 2.
 
 ## Ton
 Georgie präzise und höflich, auch wenn es weh tut; das Warten ist die eigentliche Handlung. Jessica kühl-förmlich und zugewandt, Pippa plappernd, bis der Witz zu spät kommt.
@@ -34,9 +34,9 @@ Georgie präzise und höflich, auch wenn es weh tut; das Warten ist die eigentli
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~931 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_georgie_ask` — 71-q-georgie.js:256 · ~789 Wörter
-- `q_georgie_mood` — 71-q-georgie.js:184 · ~142 Wörter
+**Code-Szenen** (2, zusammen ~935 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_georgie_ask` — 71-q-georgie.js:263 · ~793 Wörter
+- `q_georgie_mood` — 71-q-georgie.js:189 · ~142 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_georgie_evening1` in Freetime georgie
@@ -78,6 +78,7 @@ Georgie präzise und höflich, auch wenn es weh tut; das Warten ist die eigentli
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +q_georgie_none_seen — wenn nicht !!(s.flags || {})[k] (`q_georgie_ask`)
 - +q_georgie_again_seen — wenn !!(s.flags || {})[k] (`q_georgie_ask`)
+- set q_georgie_mc — wenn nicht s.day > (V(s, "q_georgie_d0") || s.day) && NF("q_georgie_seen2")(s) (`q_georgie_mood`)
 - +q_georgie_seen2 — wenn s.day > (V(s, "q_georgie_d0") || s.day) && NF("q_georgie_seen2")(s) (`q_georgie_mood`)
 
 **Figuren (Anzahl Redezeilen):** georgie (21)

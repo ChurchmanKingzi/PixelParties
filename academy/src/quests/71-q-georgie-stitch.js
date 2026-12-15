@@ -19,7 +19,8 @@
 //   Vorher zeigt Tinka es einmal an einem Stoffrest (3 × 2, läuft von selbst ab). Dann drei Abschnitte: Spitze (4 × 3), Mitte (5 × 4,
 //   ein Flicken, eine Naht), Ansatz (6 × 4, drei Flicken, zwei Nähte). Rowan zeichnet mit Schneiderkreide, Georgie näht nach.
 //   Klick (oder Ziehen) auf ein Nachbarloch: Kreidestrich. Klick auf ein früheres Loch des Wegs: bis dorthin auftrennen (zählt als
-//   „Auftrennen“). „Start the section again“: alles weg (zählt als Neuanfang). Nach drei Neuanfängen in einem Abschnitt bietet Tinka an,
+//   „Auftrennen“); Ziehen zurück aufs vorletzte Loch trennt einen Stich auf. Drücken auf das Ende des Wegs setzt nur zum Weiterziehen an.
+//   „Start the section again“: alles weg (zählt als Neuanfang). Nach drei Neuanfängen in einem Abschnitt bietet Tinka an,
 //   ihn selbst zu machen („Let Tinka do this bit“). Das Rätsel scheitert nie. Ergebnis: { ok: true, unpick, restart, help, secs: [...],
 //   grade: "clean"|"good"|"rough", mins }. mins = Zeit am Tisch (die Szene rechnet sie ab).
 //   Lösungszahlen (Prüfung mit Rückverfolgung, LEVELS[i].n): Rest 4, Spitze 8, Mitte 9, Ansatz 6.
@@ -262,7 +263,7 @@
     return new Promise((resolve) => {
       const CW = 120, CH = 64;
       const F = frame("The stitch path", CW, CH,
-        "One thread, from the red knot to the green one, through every hole once. Next hole along, or across a corner. It may not cross itself. Gray seams are already sewn: the thread runs along them. Checked patches have no holes; go round.");
+        "One thread, from the red knot to the green one, through every hole once. Next hole along, or across a corner. It may not cross itself. Gray seams are already sewn: the thread runs along them. Checked patches have no holes; go round. To unpick, click a hole further back on the line, or drag back along it.");
       if (!F) return resolve(null);
       const thread = (peek(cur(s)).yarn || {}).id ? YARNS.find(y => y.id === peek(cur(s)).yarn.id).hex : EMBER;
       const st = { lv: 0, path: [], unpick: 0, restart: 0, help: 0, secs: [], sec: { unpick: 0, restart: 0, help: false }, blink: 0, anim: null, demo: 0, msg: "", over: null };
@@ -340,9 +341,14 @@
       const hole = (e) => { const [x, y] = F.at(e); const hx = Math.round((x - PX0) / SP), hy = Math.round((y - PY0) / SP);
         if (Math.hypot(x - (PX0 + hx * SP), y - (PY0 + hy * SP)) > 4.5) return null; if (hx < 0 || hy < 0 || hx >= L().w || hy >= L().h) return null; return [hx, hy]; };
       let dragging = false, lastHover = null;
-      F.c.onpointerdown = (e) => { const b = hole(e); if (!b) return; dragging = true; lastHover = K(b[0], b[1]); tryStep(b); };
+      // Drücken auf das blinkende Ende des Wegs setzt nur an (zum Weiterziehen), trennt nichts auf; Ziehen zurück auf das vorletzte
+      // Loch trennt einen Stich auf (wie man eine Linie zurückzieht)
+      const isEnd = (b) => { const a = st.path[st.path.length - 1]; return !!a && a[0] === b[0] && a[1] === b[1]; };
+      F.c.onpointerdown = (e) => { const b = hole(e); if (!b) return; dragging = true; lastHover = K(b[0], b[1]); if (isEnd(b)) return; tryStep(b); };
       F.c.onpointermove = (e) => { if (!dragging) return; const b = hole(e); if (!b || K(b[0], b[1]) === lastHover) return; lastHover = K(b[0], b[1]);
-        const a = st.path[st.path.length - 1]; if (a && Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) === 1 && !st.path.some(p => p[0] === b[0] && p[1] === b[1])) tryStep(b); };
+        const a = st.path[st.path.length - 1], pr = st.path[st.path.length - 2];
+        if (pr && pr[0] === b[0] && pr[1] === b[1]) { tryStep(b); return; }
+        if (a && Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) === 1 && !st.path.some(p => p[0] === b[0] && p[1] === b[1])) tryStep(b); };
       const up = () => { dragging = false; lastHover = null; };
       F.c.onpointerup = up; F.c.onpointerleave = up;
       const timer = setInterval(() => { st.blink++; if (!st.anim) draw(); }, 400);

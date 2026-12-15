@@ -34,9 +34,9 @@ Ein kleiner Ausflug mit großer Sorgfalt. Thandi trocken und genau, Tinka schnel
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~1579 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_georgie_out` — 71-q-georgie.js:306 · ~1469 Wörter
-- `q_georgie_rebook` — 71-q-georgie.js:477 · ~110 Wörter
+**Code-Szenen** (2, zusammen ~1584 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_georgie_out` — 71-q-georgie.js:313 · ~1469 Wörter
+- `q_georgie_rebook` — 71-q-georgie.js:485 · ~115 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_georgie_out` → `q_georgie_out` 13:45–14:45
