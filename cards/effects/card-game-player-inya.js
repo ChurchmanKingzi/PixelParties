@@ -232,7 +232,6 @@ module.exports = {
       // Ingo, etc.) react to the Buddy landing in Inya's zone.
       await engine.runHooks('onCardEnterZone', {
         enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx,
-        _skipReactionCheck: true,
       });
 
       engine.log('inya_buddy_summoned', {

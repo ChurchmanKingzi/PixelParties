@@ -182,3 +182,31 @@ test('Beschwörungspfade: Reaktion wird auch bei einer Platzier-Beschwörung ang
   await t.e.runHooks('onCardEnterZone', { _engine: t.e, enteringCard: inst, toZone: 'support', toHeroIdx: 0, _skipReactionCheck: true, _isPlacement: true });
   assert.ok(fragen.some(([pi, d]) => pi === 1 && /Demonic Invasion/.test(JSON.stringify(d))), 'Gegner wird gefragt');
 });
+
+test('Beschwörungspfade: Token mit Kreaturen-Override (Biomancy/Boulder) zählt und öffnet das Fenster', async () => {
+  const t = neu();
+  const fenster = [];
+  const orig = t.e.runHooks.bind(t.e);
+  t.e.runHooks = async (h, c) => { if (h === 'onCreatureSummoned') fenster.push(c.vorher); return orig(h, c); };
+  await beschwoere(t, 0, 1);
+  const tok = t.e._trackCard('Boulder in a Bottle', 0, 'support', 0, 2);
+  tok.counters._cardDataOverride = { name: 'Boulder in a Bottle', cardType: 'Creature/Token', subtype: 'Token', hp: 100 };
+  await t.e.runHooks('onCardEnterZone', { _engine: t.e, enteringCard: tok, toZone: 'support', toHeroIdx: 0, _isPlacement: true });
+  assert.deepEqual(fenster, [0, 1]);
+});
+
+test('Beschwörungspfade: keiner der Platzier-Pfade setzt für Kreaturen noch _skipReactionCheck auf onCardEnterZone', () => {
+  const dir = path.join(__dirname, '..', 'cards', 'effects');
+  const erlaubt = new Set(['_engine.js']);   // _engine: Puppets (`opts.skipReactionCheck === true`) und Nicht-Kreaturen-Zweige
+  for (const f of ['_biomancy-shared.js', '_deepsea-shared.js', '_teocuilatl-shared.js', 'barker-the-monster-tamer.js', 'boulder-in-a-bottle.js', 'card-game-player-inya.js', 'cardinal-beast-xuanwu.js',
+    'create-illusion.js', 'cute-familiar.js', 'layn-master-of-deri-s-relic.js', 'lizbeth-the-reaper-of-the-light.js', 'loyal-rottweiler.js', 'mummy-maker-machine.js', 'mummy-token.js',
+    'omikron-the-faceless-illusionist.js', 'staff-of-illusions.js', 'suspicious-monster.js', 'the-cosmic-depths.js']) {
+    const s = fs.readFileSync(path.join(dir, f), 'utf8');
+    for (const m of s.matchAll(/runHooks\('onCardEnterZone',/g)) {
+      let d = 0, j = s.indexOf('(', m.index);
+      const i = j; for (; j < s.length; j++) { if (s[j] === '(') d++; else if (s[j] === ')' && !--d) break; }
+      const body = s.slice(i, j);
+      if (/toZone: '(support)'/.test(body) && !/_isMove|Anleger/.test(body)) assert.ok(!/_skipReactionCheck/.test(body), `${f}: onCardEnterZone mit _skipReactionCheck`);
+    }
+  }
+});

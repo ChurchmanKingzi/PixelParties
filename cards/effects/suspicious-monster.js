@@ -175,8 +175,7 @@ async function landeNachTausch(engine, pi, data) {
     _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero,
   });
   await engine.runHooks('onCardEnterZone', {
-    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx,
-    _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero,
+    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx, _bypassDeadHeroFilter: onDeadHero,
   });
   engine.sync();
   return false; // placement consumed (`_placementConsumedByCard`) — wie bei den Deepsea-Tauschen `false`: der Server platziert nicht selbst, und Wege mit `summonCreatureWithHooks` (Sofort-Aktion aus der Hand) legen nicht ein zweites Mal (N3-06, W24).
@@ -333,8 +332,7 @@ async function sacrificeSwapAtomar(ctx) {
     _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero,
   });
   await engine.runHooks('onCardEnterZone', {
-    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx,
-    _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero,
+    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx, _bypassDeadHeroFilter: onDeadHero,
   });
   engine.sync();
 

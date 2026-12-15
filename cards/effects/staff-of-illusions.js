@@ -247,7 +247,6 @@ module.exports = {
     // is bypassed unconditionally for placements.
     await engine.runHooks('onCardEnterZone', {
       enteringCard: inst, toZone: 'support', toHeroIdx: destHeroIdx,
-      _skipReactionCheck: true,
       _bypassDeadHeroFilter: true,
       _isPlacement: true,
       ...(_taken_deckIdx ? engine.deckLandung(inst, _taken_deckIdx) : {}),   // v1393

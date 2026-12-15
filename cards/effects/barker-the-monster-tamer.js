@@ -130,7 +130,7 @@ module.exports = {
         inst.counters.isPlacement = 1;
         psp._creaturesSummonedThisTurn = (psp._creaturesSummonedThisTurn || 0) + 1;
         await eng.runHooks('onPlay', { ...(opt.source === 'hand' ? {} : eng.deckHookExtras()), _onlyCard: inst, playedCard: inst, cardName: opt.name, zone: 'support', heroIdx, zoneSlot: slot, _skipReactionCheck: true });
-        await eng.runHooks('onCardEnterZone', { ...(opt.source === 'hand' ? {} : eng.deckHookExtras()), enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx, _skipReactionCheck: true });
+        await eng.runHooks('onCardEnterZone', { ...(opt.source === 'hand' ? {} : eng.deckHookExtras()), enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx });
         return true;
       };
       try {

@@ -3291,7 +3291,7 @@ class GameEngine {
     // `runHooks` (vor den Zuhörern: Kreaturen, die die neue Kreatur selbst beschwört, zählen danach) und unabhängig von den Reaktionsfenstern (die bei verschachtelten Ketten ausfallen). `hookCtx._vorherBeschworen` = wie viele Kreaturen in diesem Zug (Zugnummer, jede Halbrunde
     // zählt neu) VOR dieser aufs Feld kamen. Umsetzen (`_isMove`) ist keine Beschwörung und zählt nicht.
     if (hookName === 'onCardEnterZone' && hookCtx.toZone === 'support' && hookCtx.enteringCard && !hookCtx._isMove && !hookCtx.enteringCard.faceDown) {
-      const _cdZ = this._getCardDB()[hookCtx.enteringCard.name];
+      const _cdZ = this.getEffectiveCardData(hookCtx.enteringCard);   // wirksame Kartendaten: Biomancy-/Boulder-Tokens sind per Override `Creature/Token`
       if (_cdZ && hasCardType(_cdZ, 'Creature')) {
         const _bz = this.gs._beschworenDiesenZug;
         const _n = (_bz && _bz.turn === this.gs.turn) ? _bz.n : 0;
@@ -4305,12 +4305,12 @@ class GameEngine {
     // alle Platzier-/Deck-/Token-Pfade der Kartenskripte). Ausgenommen: Umsetzen (`_isMove`), verdeckt Gesetztes (`faceDown`) und ausdrücklich Stummes (`_keinFenster`: Puppets).
     const _fensterTrotzSkip = hookName === 'onCardEnterZone' && hookCtx._skipReactionCheck === true && !hookCtx._isMove && !hookCtx._keinFenster
       && hookCtx.toZone === 'support' && !!hookCtx.enteringCard && !hookCtx.enteringCard.faceDown
-      && (() => { const _cdF = this._getCardDB()[hookCtx.enteringCard.name]; return !!(_cdF && hasCardType(_cdF, 'Creature')); })();
+      && (() => { const _cdF = this.getEffectiveCardData(hookCtx.enteringCard); return !!(_cdF && hasCardType(_cdF, 'Creature')); })();
     if (hookName === 'onCardEnterZone' && !this._surpriseNestingBlocked() && (!hookCtx._skipReactionCheck || _fensterTrotzSkip)) {
       const enteringCard = hookCtx.enteringCard;
       const toZone = hookCtx.toZone;
       if (enteringCard && toZone === 'support') {
-        const cd = this._getCardDB()[enteringCard.name];
+        const cd = this.getEffectiveCardData(enteringCard);
         if (cd && !hasCardType(cd, 'Creature')) {
           // Styx 28.9.: Ausruestender nach Kontrolle (an einem uebernommenen
           // Helden handelt die Ausruestung fuer den Uebernehmer).
@@ -35359,7 +35359,6 @@ this._deathWatch = (this._deathWatchStack || []).length
     } else if (opts.fireHooks !== false && opts.negateEffects) {
       await this.runHooks('onCardEnterZone', {
         enteringCard: inst, toZone: ZONES.SUPPORT, toHeroIdx: heroIdx,
-        _skipReactionCheck: true,
         _bypassDeadHeroFilter: true,
         _isPlacement: true,
         ...discardSummonExtras,

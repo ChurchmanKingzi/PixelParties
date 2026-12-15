@@ -446,8 +446,7 @@ module.exports = {
         _skipReactionCheck: true, ...ablageExtras,
       });
       await engine.runHooks('onCardEnterZone', {
-        enteringCard: inst, toZone: 'support', toHeroIdx: chosen.heroIdx,
-        _skipReactionCheck: true, ...ablageExtras,
+        enteringCard: inst, toZone: 'support', toHeroIdx: chosen.heroIdx, ...ablageExtras,
       });
 
       engine.log('cute_familiar_eot_revive', {

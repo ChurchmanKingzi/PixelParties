@@ -165,7 +165,6 @@ module.exports = {
     });
     await engine.runHooks('onCardEnterZone', {
       enteringCard: inst, toZone: 'support', toHeroIdx: targetHeroIdx,
-      _skipReactionCheck: true,
     });
 
     engine.sync();

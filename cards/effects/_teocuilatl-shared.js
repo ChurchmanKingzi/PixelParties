@@ -218,8 +218,7 @@ async function sacrificeSummonIntoSlot(engine, pi, req, CARD_NAME_ARG) {
     _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero,
   });
   await engine.runHooks('onCardEnterZone', {
-    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx,
-    _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero,
+    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx, _bypassDeadHeroFilter: onDeadHero,
   });
   engine.sync();
   return true; // placement consumed
@@ -363,8 +362,7 @@ async function placeAfterSacrificeSwap(engine, pi, data, CARD_NAME_ARG) {
     _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero,
   });
   await engine.runHooks('onCardEnterZone', {
-    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx,
-    _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero,
+    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx, _bypassDeadHeroFilter: onDeadHero,
   });
   engine.sync();
   return true; // placement consumed
