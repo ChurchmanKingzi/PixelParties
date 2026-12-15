@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 469 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 71 · side/skippable 61 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
+Karten: 494 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 73 · side/skippable 84 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -591,11 +591,21 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Vormittag**
 
 - 11:00 [Name a Set I – Chucks Zettel](scenes/a1/d08/q_mikoto_start.md) `side` `skippable` — Werktags am späten Vormittag im Design Lab bringt Wren Mikoto einen Zettel von Chuck: „THE BOY WITH THE NAMES. TEN DAYS. DON'T MAKE IT SOUND LIKE A CEREAL.“ Mikoto lacht, entschuldigt sich fast zwei Minuten lang und bittet Rowan, „only for the first bit“ dabei zu sein; er meint alle zehn Tage. Er zeigt die drei Spalten seines Notizbuchs, legt eine vierte an (NAMES OTHER PEOPLE GAVE ME, zehn Zeilen) und bittet Rowan, für ihn zu fragen.
+### Tag 8–70 (frei im Zeitraum)
+
+**Nachmittag / Tide Pools**
+
+- 13:00 [Every Creature in the Sea I – Drei leere Seiten](scenes/a1/d08/q_freddie_start.md) `side` `skippable` — Bei den Tide Pools sitzt Freddie mit dem Skizzenbuch auf den Knien und zeichnet nicht. Hinten im Buch sind drei Seiten leer bis auf einen Titel und das, was man ihr erzählt hat: The Mermaid's Doily (Hob), A Ghost in a Red Scarf (Bess Kalloways Vater), Grass That Ducks (die Schwimmerin mit der Stoppuhr). Wüsste sie wo, wäre sie längst drin; sie kann schwimmen, nicht fragen. Sie leiht Rowan das Buch: Rowan fragt, sie taucht.
 ### Tag 8–60 (frei im Zeitraum)
 
 **Nachmittag / Student Lounge**
 
 - 14:00 [Under Sixteen I – Der Brief (bis Zug acht)](scenes/a1/d08/q_branden_start.md) `side` `skippable` — Nachmittags an seinem Duelltisch in der Student Lounge sitzt Branden über einem Brief vom Verband, eine Zeile so oft nachgezogen, dass das Papier glänzt: CATEGORY: UNDER SIXTEEN, Georgies Klasse. Die Großen rollen einen dort in wenigen Zügen über. „Do it like they do. Beat me by turn eight.“ Drei Partien, acht, sieben, sechs; er zählt laut mit und schreibt danach auf, wo er falsch lag.
+### Tag 8–75 (frei im Zeitraum)
+
+**Nachmittag / Spectral Terrace**
+
+- 14:00 [Ember's Wing I – „She's resting.“](scenes/a1/d08/q_georgie_start.md) `side` `skippable` — Auf der Spectral Terrace spielt Georgie eine Übungspartie gegen sich selbst und bietet Rowan die andere Seite an. Mitten im Spiel merkt Rowan, dass die Tischkante leer ist: Ember sitzt nicht dort, sondern unter Georgies zusammengelegter Strickjacke auf dem Stuhl. „She's resting.“ Beim Gehen knöpft Georgie die Jacke über Ember zu und hält die Hand darauf wie einen Deckel.
 ### Tag 8
 
 - 15:00 [Nathan gegen Brant](scenes/a1/d08/w2_brant.md) `side` `optional` — Auf den Terraces luchst Brant Kessler Mikoto eine Rare ab. Nathan stellt sich ihm, spielt Brant, verliert zwei eigene Rares und gewinnt Mikotos zurück. Rowan kann ihn unterstützen, warnen, sich heraushalten oder es abtun.
@@ -633,6 +643,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Gespräch**
 
 - [A Yellow Rose – Hedda über Rosen](scenes/a1/d08/q_ashton_hedda.md) `side` `optional` — Gesprächsoption bei Hedda (Stufe 1–3): Alte gelbe Kletterer haben kaum Dornen und wollen eine Südmauer. Statt eines Stecklings einen Trieb nehmen, der sich selbst bewurzelt hat; mit einer Knospe und drei Tagen echter Sonne geht sie auf.
+### Tag 8–75 (frei im Zeitraum)
+
+**jederzeit / wo Georgie ist**
+
+- [Ember's Wing II – Die Tür](scenes/a1/d08/q_georgie_ask.md) `side` `skippable` — Rowan setzt drei Spuren zusammen: Jessica hat durch die Wand Weinen gehört, auf einem von Pippas Abzügen hängt Embers Flügel schief, und Georgie versteckt Ember auch am nächsten Tag unter der Jacke. Er fragt Georgie, ob es Embers Flügel ist. Dann kommt die Tür: „Would you like help?“ und warten, bis sie selbst ja sagt; oder „Give her here“, und sie gehorcht sofort und nimmt Ember wieder zurück; oder wegsehen.
 ### Tag 9
 
 - 04:30 [Baylee um halb fünf](scenes/a1/d09/baylee_dawn.md) `side` `optional` — Am Morgen, nachdem Rowan in Baylees Freetime „Wake me.“ gesagt hat, weckt Baylee ihn um halb fünf. Auf der Veranda von Bungalow 7 reparieren sie eine lose Stufe, oder Rowan sitzt einfach dabei.
@@ -656,6 +671,14 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung II „Rope“**
 
 - 07:00 [Wie eine gebrauchte Socke](scenes/a1/d09/umb_tired.md) `main` `skippable` — Am Morgen nach einer langen Nacht eine Zeile Müdigkeit. Nach der Seilnacht: Nathan in der Tür findet, Rowan sehe aus wie eine Socke, „A used one. Did you sleep on the BEACH?“ Nach den anderen Nächten (Ruinen, Spülküche, Geisterwache) im Wechsel nach Tag: Nathan „A sock somebody WORE“ oder Baylee stellt wortlos zwei Becher Kaffee hin.
+### Tag 9–70 (frei im Zeitraum)
+
+**Morgen / The Breakwater**
+
+- 07:00 [Every Creature in the Sea – Senna an der Mole](scenes/a1/d09/q_freddie_senna.md) `side` `optional` — Senna Marchetti steht während der Quest morgens an den Stufen am Molenkopf, Bademantel, Messing-Stoppuhr. Beim ersten Mal stellt sie sich vor. Für Seite 1 erzählt sie vom „white wheel on the sand“, für Seite 3 vom Gras hinter der Lücke im Riff, das sich jeden Morgen duckt.
+**Vormittag / Lookout Terrace**
+
+- 07:00 [Every Creature in the Sea – Halvard am Fernrohr](scenes/a1/d09/q_freddie_halvard.md) `side` `optional` — Halvard Riis zählt Schiffe am Münzfernrohr der Lookout Terrace. Für Seite 1 findet er den Eintrag der Gwennol, erklärt Deckpeilungen und gibt Rowan eine Abschrift seiner Listen; nach zwei leeren Tauchgängen erklärt er, dass eine Linie durch beide Marken und quer über die Karte geht. Für Seite 2 zeigt er die Randnotizen „red in the water“, für Seite 3 die Schattenlänge je Stunde.
 ### Tag 9–78 (frei im Zeitraum)
 
 **frei**
@@ -727,6 +750,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Gespräch**
 
 - [A Yellow Rose – „Who is it for?“ (Duell)](scenes/a1/d09/q_ashton_dare.md) `side` `optional` — Ashton hat gehört, dass Rowan eine gelbe Rose für jemanden besorgt, und will wissen, für wen. Er fordert ein Duell: Gewinnt er, muss Rowan den Namen sagen; gewinnt Rowan, fragt Ashton nie wieder. Verliert Rowan, sagt er es („It's for you, you idiot.“); Ashton ist sprachlos und wird rosa.
+### Tag 9–70 (frei im Zeitraum)
+
+**jederzeit / bei Freddie**
+
+- [Every Creature in the Sea II – Die Kreuzpeilung](scenes/a1/d09/q_freddie_chart.md) `side` `skippable` — Mit Hespers Inselkarte sagt Rowan Freddie an, wo das Deckchen liegt: Peillinien durch je zwei Landmarken, ein Kreuz ins Wasser. Freddie taucht am nächsten ruhigen Morgen am Molenkopf.
 ### Tag 9–63 (frei im Zeitraum)
 
 **Gespräch**
@@ -765,7 +793,23 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung II „Rope“**
 
 - 07:00 [Viktors Bett ist wieder leer](scenes/a1/d10/umb_lore_hint.md) `main` `skippable` — Morgen von Tag 10: Ed steht vor Bungalow 5, zwei Bleistifte hinter jedem Ohr, und meldet fröhlich, Viktors Bett sei schon wieder leer. Wenn Professor Ashdown in Lore fragt, will er „something GOOD“ sagen.
+### Tag 10–70 (frei im Zeitraum)
+
+**Morgen / The Breakwater**
+
+- 07:00 [Every Creature in the Sea III – The Mermaid's Doily](scenes/a1/d10/q_freddie_dive1.md) `side` `skippable` — Am ruhigen Morgen setzt Freddie Rowan ihre Ersatzmaske auf; Rowan hält sich an ihrer orangen Schwimmboje fest und sieht hinunter, Freddie taucht. Ist das Kreuz falsch: Sand, ein beleidigter Lippfisch, „Well swum“. Ist es richtig: ein Kreis so breit wie ein Wagenrad mit Speichen und Spitzenrand, und in der Mitte ein kleiner weißgefleckter Kugelfisch, der ihn baut.
+### Tag 10
+
+**Bewegung II „Rope“**
+
 - 08:40 [Lore, zweite Woche: Rowan deckt Viktor](scenes/a1/d10/umb_lore10_bell.md) `main` `skippable` — Tag 10, zweite Lore-Stunde. Auf der Leseliste steht „compiled by Imogen Ashdown“. Beim Namensaufruf bleibt Viktors Platz leer: Rowan deckt ihn (halb wahr: Ruinenfeld; oder wahr: Krankenstation wegen des Handgelenks) oder schweigt, und Ed verplappert sich vor dem ganzen Saal.
+### Tag 10–89 (frei im Zeitraum)
+
+**Nachmittag / Turm-Lobby, Maison Topdeck**
+
+- 14:00 [Ember's Wing III – Grün](scenes/a1/d10/q_georgie_out.md) `side` `skippable` — Rowan trägt Georgie bei Thandi im grünen Buch aus; Ember unterschreibt mit „E.“. In der Maison Topdeck hält Rowan Garnrollen aus Tinkas grüner Reihe an Embers Flügel, Tinka zeigt die Stichbahn einmal an einem Stoffrest, und dann zeichnet Rowan mit Kreide, Georgie näht nach. Zurück im Turm schreibt Thandi die Minute auf. Georgie lädt Rowan zum Donnerstag ans Postfenster ein.
+### Tag 10
+
 - 15:00 [Eds erste Blowhole-Expedition](scenes/a1/d10/ed_exped1.md) `side` `mandatory` — An den Tide Pools wagt Ed seine erste Expedition zum Blowhole. Rowan hält seinen Gürtel, zählt die Wellen, lässt ihn gehen (Ed schürft sich das Knie, Viktor zieht ihn raus) oder hält ihn ab.
 ### Tag 10–90 (frei im Zeitraum)
 
@@ -834,6 +878,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Nachmittag**
 
 - 15:30 [Tee mit Mama](scenes/a1/d11/umb_tea.md) `side` `skippable` — Tavita löst sein „Two's a cup of tea with Mama“ ein: In Odalys' Küche gibt es Kekse statt Strafe und die Frage „Where were you, bro?“, auf die Rowan auf drei Arten antworten kann.
+### Tag 11–96 (frei im Zeitraum)
+
+**Nachmittag / Campus Store, Postfenster**
+
+- 16:45 [Ember's Wing IV – Fünfzehn Wörter](scenes/a1/d11/q_georgie_wire.md) `side` `skippable` — Am Donnerstag kommt das Funktelegramm des Vaters an Catis Schalter: NOTHING ABOUT EMBER LAST WEEK, HOW IS SHE. Georgie schreibt die Antwort selbst, zählt die Wörter, die Geld kosten, und zahlt mit dem Geld der nächsten Woche fünf Wörter extra: MY FRIEND FIXED HER STOP. Dann gibt sie Rowan eine Zeichnung von Ember: FOR MY FRIEND.
 ### Tag 11–69 (frei im Zeitraum)
 
 **Abend / Mulligan Fields im Gewitter**
@@ -861,6 +910,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Nacht / Mulligan Fields im Gewitter**
 
 - 20:20 [Before the Storm IV – Rund und langsam](scenes/a1/d11/q_baylee_calf.md) `side` `skippable` — Um zwanzig nach acht reißt eine Bö die Vorderhürde vom Pferch, und Lyta steht bockend im Hof. Rowan schickt Baylee an ein Gatter (Brunnen, Karren oder Steg; Baylee rät „Bridge.“) und treibt das Kalb Kachel für Kachel im Bogen zur Scheune, während der Graben überläuft und eine Hürde vor die Scheune weht. Danach Kakao in Hatties Küche und der Heimweg durch die Pfützen.
+### Tag 11–75 (frei im Zeitraum)
+
+**jederzeit / bei Freddie**
+
+- [Every Creature in the Sea IV – Rot im Wasser](scenes/a1/d11/q_freddie_table.md) `side` `skippable` — Mit Halvards Abschrift sucht Rowan in den Randnotizen das Muster: Wann, um wie viel Uhr, wo ist das Rote im Wasser? Stimmt das Wann (die Nacht nach einem Sturm), sagt Halvards Barometer den nächsten Sturm an, und Freddie will in der Nacht danach an Rowans Fensterladen klopfen.
 ### Tag 12–73 (frei im Zeitraum)
 
 **Morgengrauen / Mulligan Fields**
@@ -941,6 +995,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Stadt**
 
 - [A Yellow Rose – Nell: „Your rose is out.“](scenes/a1/d12/q_ashton_nell_news.md) `side` `optional` — Sobald die Knospe offen ist, zupft Nell Rowan in der Stadt am Ärmel (tagsüber am Hafen, abends auf der Main Street): Die gelbe Rose im Topf auf der Mauer ist offen. Sie hat sie nicht angefasst, nur sehr genau angesehen.
+### Tag 13–80 (frei im Zeitraum)
+
+**Nacht / The Breakwater, Point, Harbor**
+
+- 02:00 [Every Creature in the Sea V – A Ghost in a Red Scarf](scenes/a1/d13/q_freddie_night.md) `side` `skippable` — In der Nacht nach dem Sturm klopft Freddie mit einer Laterne an Rowans Fensterladen, zwanzig Minuten vor der verabredeten Zeit; wer noch wach am Ort ist, trifft sie dort. Sie sitzen mit der Laterne über dem Wasser. Am Molenkopf um halb drei kommt der Decken-Oktopus ins Licht, rot und violett, und hebt zwei Arme. Anderswo bleibt das Wasser leer; am Point um vier fährt Hob mit seiner roten Laterne vorbei.
 ### Tag 13
 
 **First Friday**
@@ -990,6 +1049,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 14–18 (frei im Zeitraum)
 
 - 15:00 [Probe: The Second Storm Cloud](scenes/a1/d14/marit_rehearsal.md) `side` `optional` — Marit holt Rowan zur Probe ins Little Theater: Er ist der Brooding Stranger in ihrem Stück „The Second Storm Cloud“. Cas spielt den Herold, Sammy „berät“, Rowan probt Auftritt, Stellung („closer“) und seine eine Zeile.
+### Tag 14–80 (frei im Zeitraum)
+
+**jederzeit / bei Freddie**
+
+- [Every Creature in the Sea VI – Wann duckt sich das Gras?](scenes/a1/d14/q_freddie_when.md) `side` `skippable` — Rowan sagt Freddie die Uhrzeit für das Gras an. Zwanzig vor sieben und nach dem Mittag widerlegt sie sofort; neun, zehn oder elf wird verabredet: ab dem nächsten erlaubten Tag ab dieser Stunde bis zwölf am Molenkopf.
 ### Tag 14–91 (frei im Zeitraum)
 
 **Ortsaktion**
@@ -1005,6 +1069,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Arc 1 Nebenszenen**
 
 - 08:00 [UMBRA II und Gull Rock](scenes/a1/d15/umb_boat.md) `main` `optional` — Im Bootshaus steht ein halb abgeschliffenes Dinghy, unter der neuen Farbe der alte Name UMBRA II. Saoirse liegt darin und hat es dem Hüter für eine Kiste Bier abgekauft; abends flickt Viktor dort Netze und berührt die Buchstaben. Ab Tag 20 rudert Saoirse Rowan (mit Vertrauen auch Viktor) nach Gull Rock, oder, wenn Mr. Grieve es ihm in `umb_locks` angeboten hat, an einem Sonntag der Keeper selbst in seinem Ruderboot: In einer dachlosen Hütte stehen neun Initialenpaare an der Wand, oben A.H., dazu zwei Striche.
+### Tag 15–85 (frei im Zeitraum)
+
+**Vormittag / The Breakwater, rote Boje**
+
+- 09:00 [Every Creature in the Sea VII – Grass That Ducks](scenes/a1/d15/q_freddie_eels.md) `side` `skippable` — Rowan hält sich am Eisenring der roten Boje fest und sagt Freddie Schritt für Schritt den Anweg an, auf einem kleinen Raster: wo sie schwimmt, wann sie stillhält. Fällt sie oder ihr Schatten auf das Feld oder bewegt sie sich am Rand, verschwindet alles im Sand, und man wartet zwanzig Minuten. Um elf, mit dem Schatten von einer Länge nach Westen, im Bogen ans Feld und dort stillhalten: Hunderte Röhrenaale stehen um sie herum auf.
 ### Tag 15–22 (frei im Zeitraum)
 
 **Bewegung I „Closed“**
@@ -1029,6 +1098,15 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung III „Inside“**
 
 - 07:00 [Expedition Number Two](scenes/a1/d16/umb_ed_two_ask.md) `main` `skippable` — Ed stürmt morgens die Stufen von Bungalow 7 hinauf: Expedition Nummer zwei geht nach Umbra House, bei Tageslicht, um drei hinter der Sternwarte, „We just LOOK“. Rowan sagt zu, wendet „keep-off“ ein oder sagt ab. Vertraut Viktor ihm und Rowan sagt zu, bittet Viktor im Vorbeigehen: „The fence on the north side. Keep him off it.“
+### Tag 16–90 (frei im Zeitraum)
+
+**Morgen / Commons-Strand**
+
+- 07:20 [Every Creature in the Sea VIII – Waits on the Beach](scenes/a1/d16/q_freddie_beach.md) `side` `skippable` — Rowan sitzt mit dem Skizzenbuch am Commons-Strand, während Freddie an der roten Boje zeichnet. Sie schwimmt herein, steht im Flachen auf und sieht, dass jemand wartet. Sie wird still, sagt den Satz über das Warten und zeichnet Rowan als Karte: ein Oktopus am Strand, YOU (DEFINITE), Cost: none, WAITS ON THE BEACH. Ist Rowan nicht da, steckt die Zeichnung am Morgen danach im Fensterladen, mit leerem Strand.
+### Tag 16–18 (frei im Zeitraum)
+
+**Bewegung III „Inside“**
+
 - 14:30 [Eds Expedition zum Zaun](scenes/a1/d16/umb_ed_two.md) `main` `skippable` — Ed (mit geborgtem Seil), Tomi (neutral, aber mit Wettbuch) und Trixie (mit Einmachglas) ziehen mit Rowan bei Tag zu Umbra House. Ed findet die mit Gartendraht geflickte Zaunlücke: „Somebody's been IN.“ Rowan lenkt ihn ab (Mr. Grieve), lässt ihn hindurch (am Gürtel zurückziehen oder Silas kommt dazu) oder führt alle zu einem besseren Ziel: dem Felssims über dem Wasserfall.
 ### Tag 16–20 (frei im Zeitraum)
 
@@ -1181,12 +1259,28 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung IV „The Door“**
 
 - 07:00 [Dmitris Tipp: klare Nacht](scenes/a1/d24/umb_star_tip.md) `main` `skippable` — Morgen von Tag 24: Dmitri geht mit Thermoskanne und Decke zu Bett, als alle anderen aufstehen, und legt Rowan einen Satz ab: Heute Nacht ist es klar, der Astronomieklub öffnet um zehn die Sternwarte.
+### Tag 24–52 (frei im Zeitraum)
+
+**Nachmittag / Campus Store**
+
+- 14:00 [Two Columns I – Der Brief am Postfenster](scenes/a1/d24/q_livvie_start.md) `side` `skippable` — Am Postfenster des Campus Store steht Livvie mit einem offenen Brief und geht nicht weiter. Ihre Mutter hat die Nachtschichten im Pflegeheim verloren, Danny lag zwei Nächte mit der Brust im Krankenhaus, der Vermieter will 800 Bucks bis zu einem festen Datum (Fährtag + 3, im Text als Datum genannt; OPEN O-244). Cati nennt die Fähre, die als letzte noch rechtzeitig ankommt. Livvie hat die Rechnung schon gemacht: „The column goes back to March. I've done the sum. I'll do it.“ Dann: „Have you got any work. Any at all. I'm not proud. I've not got room for proud.“ Cati sagt die Regel laut (zwei Coins je Buck, hundert Bucks je Kopf und Monat); Livvie: „The sum's fine. It's the door that's narrow.“ Später zeigt sie Rowan auf Nachfrage ihr Blatt (`q_livvie_sheet`): zwei Spalten mit Bleistiftlinie und unten die Spalte der Freundlichkeiten, als Pixel-Oberfläche.
+### Tag 24
+
+**Bewegung IV „The Door“**
+
 - 22:00 [Sternennacht an der alten Sternwarte](scenes/a1/d24/umb_star_fig.md) `main` `optional` — Mittwochnacht öffnet der Astronomieklub die Kuppel. Pippa belichtet eine Platte vierzig Minuten über dem Nordkamm, Georgie zählt Sterne, Noor korrigiert, Dmitri führt das Beobachtungslog, Viktor steht an der Nordreling. Um 22:40 geht im Endfenster von Umbra House unter der Traufe ein ruhiges Licht an und bleibt. Mit Viktors Vertrauen entscheidet sich hier, ob Rowan morgen mitgeht („Tomorrow night. I'm coming.“), Viktor an Mr. Grieve verweist, ihn bittet, es zu lassen – oder Tavita Bescheid gibt.
 ### Tag 25
 
 **Bewegung IV „The Door“**
 
 - 11:00 [Pippas Abzug mit dem Fensterstrich](scenes/a1/d25/umb_plate.md) `main` `skippable` — Am Tag nach der Sternennacht zeigt Pippa ihren entwickelten Abzug: Sternspuren wie Rillen einer Schallplatte über dem Nordkamm und im schwarzen Block des Hauses ein winziger ununterbrochener Lichtstrich. Rowan fragt, welches Gebäude das ist, kauft einen Abzug, bittet sie, ihn nicht herumzuzeigen, oder sagt einfach, dass er schön ist.
+### Tag 25–61 (frei im Zeitraum)
+
+**Abend / Mama's Kitchen**
+
+- 18:00 [Two Columns III – Mamas Dose](scenes/a1/d25/q_livvie_tin.md) `side` `skippable` — Rowan hat Mama Odalys gefragt. Beim Abendessen stellt sie eine alte Keksdose mit Schlitz im Deckel auf den langen Tisch und geht zurück an den Herd, ohne Rede. Die Dose geht herum, keiner sagt, wofür; Rowan kann zwanzig Coins einwerfen. Am Ende des Tisches bleibt sie vor Livvie stehen; sie schreibt jeden Namen auf. Freunde ab Friend bieten beim Salzreichen ihren Namen am Hafenschalter an. „Thank you.“ An den ganzen Tisch, einmal. Mama: „Now you have nothing to count. Eat.“ Verpasst Rowan das Essen, sagt Livvie es ihm am nächsten Tag (`q_livvie_tin_mood`).
+### Tag 25
+
 **Friday Night Draft**
 
 - 19:00 [Nathan am Vorabend des Drafts](scenes/a1/d25/fd_eve_nathan.md) `spine` `skippable` — Am Donnerstagabend sitzt Nathan in Bungalow 7 mit allen seinen Karten im Fächer auf dem Bett und erinnert Rowan an den Draft morgen. Er fragt, etwas zu spät für beiläufig, ob Rowan die 150 SC hat, und reagiert auf Ja, Vielleicht, Zu-knapp oder „I'll find it somehow“.
@@ -1219,6 +1313,16 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 _Stimmung:_ The same sunny school with one note out of tune. Excitement about the meteor, then a slow private unease that only someone sharing a room could feel. People start to fall ill in a way medicine cannot touch. The mosaics are warming.
 
+### Tag 27–61 (frei im Zeitraum)
+
+**frei / bei Livvie**
+
+- 07:00 [Two Columns IV – Der Crystal Well](scenes/a2/d27/q_livvie_well.md) `side` `skippable` — Ab Questtag 4 grüßt Livvie Rowan mit einer Karte in der Hülle: Sie verkauft den Crystal Well an Tomi für sechzig, er sagt selbst, er sei hundertzehn wert. Rowan lässt es geschehen, ringt Tomi den Buchpreis ab („Sixty was what was in my pocket. A hundred and ten is what's in my book.“), kauft die Karte selbst und gibt sie zurück (sie liegt danach oben im Deck) oder schickt sie über Dex' Käufer aufs Festland (50 Bucks direkt an die Mutter). Hat Rowan Livvie von der Fährcrew erzählt, steht sie an jedem Fährmorgen der zehn Tage an der Gangway und tauscht Coins gegen Scheine, drei für zwei (`q_livvie_crew`).
+### Tag 28–56 (frei im Zeitraum)
+
+**Morgen / Bungalow 7**
+
+- 07:00 [The File I – Zwei Frühstücke](scenes/a2/d28/q_gideon_start.md) `side` `skippable` — Morgens in Bungalow 7 sitzt Nathan mit Toast auf der oberen Koje („first breakfast“) und platzt heraus: „Glove guy asked me if you snore! And if you get letters! I said yes to both, was that wrong?“ Gideon hat ihn am Vortag an den Duel Terraces sehr höflich ausgefragt, auch, wie die Briefe riechen (nach Seife). Am Ende, halb so laut: „That's not a normal thing to ask. Is it.“
 ### Tag 28–120 (frei im Zeitraum)
 
 **Nachmittag / Wreck on the Point, Black Flow, Singing Cave**
@@ -1229,6 +1333,26 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 **Nachmittag / Driftwood Cove**
 
 - 14:00 [The Last Red Cross I – Vier Kreuze](scenes/a2/d28/q_ed_start.md) `side` `skippable` — Am Nachmittag sitzt Ed in der Driftwood Cove auf einem Treibholzstamm und klettert auf nichts: Er hat die Karte von der Wand über seiner Koje genommen und schaut sie an wie eine Hand voll Karten. Er hat den Knall in der Nacht verschlafen, als der Himmel aufleuchtete, und will nichts mehr verpassen. Vier Kreuze ohne Haken: drei vom Hörensagen (eine Glocke unter dem Meer von Hob, etwas „still warm“ von Tomi, „the organ“ von Mr. Grieve), und eins an den Gull Stacks, ohne Wort, so oft nachgezogen, dass das Papier weich ist. Darüber geht sein Daumen hinweg. Rowan kommt mit, unter einer Bedingung: ein richtiges Seil und ein Erste-Hilfe-Set, jedes Mal.
+### Tag 28–60 (frei im Zeitraum)
+
+**Abend / Spectral-Terrasse**
+
+- 18:00 [The File II – Die vierte Möglichkeit](scenes/a2/d28/q_gideon_confront.md) `side` `skippable` — Rowan setzt die Spuren zusammen und stellt Gideon abends auf der Spectral-Terrasse. Die Terrasse ist abends nie leer. Vor Zeugen leugnet Gideon makellos und lacht ihn freundlich aus. Bittet Rowan ihn um ein Wort unter vier Augen, gehen sie ans Ende der Balustrade hinter den Cabanas, und Gideon gibt zu, so viel er muss: Es gibt einen Mann, dem seine Familie viel Geld schuldet. Der will bis Sonntag ein Papier über Rowan. Gideon rechnet die vier Wege vor wie eine Partie und schlägt den vierten vor: eine Akte, die ganz wahr und ganz nutzlos ist. Zum Schluss trägt er Rowan ins Terrassenbuch ein, zum ersten Mal überhaupt jemanden.
+### Tag 29–57 (frei im Zeitraum)
+
+**Tag / Campus, Krankenstation**
+
+- 10:30 [Two Columns V – Zwei Tage bei Camille](scenes/a2/d29/q_livvie_faint.md) `side` `skippable` — Hat bis Questtag 5 niemand für Livvies Essen gesorgt (Mama, Rafa oder zweimal Rowans „I made too much“), fällt sie am ersten passenden Morgen von Questtag 6 bis 8 (nie an gesperrten Tagen wie den Zwischenprüfungen, nie am Tag vor der Fähre) im Design Lab am Zeichentisch um. Rana sagt es Rowan („Camille says two days. Thana says one. Camille's winning.“), sonst Inya oder Nathan. Auf der Krankenstation zeichnet Livvie auf die Rückseite ihrer Fieberkurve; Camille: „When people tell me very fast, I take the toast round myself.“ Livvie: „Two days is two afternoons of tables.“
+### Tag 29–62 (frei im Zeitraum)
+
+**Abend / Library, Lesesaal**
+
+- 19:00 [The File III – Der Lesesaal](scenes/a2/d29/q_gideon_draft.md) `side` `skippable` — Rowan fragt Leute, was sie einem Fremden über ihn erzählen würden; jede Antwort wird eine Karteikarte. Abends sitzt Gideon im Lesesaal der Library unter der grünen Lampe. Rowan legt die Karten unter die sechs Überschriften (Pixel-Oberfläche, Maus; die Textzeile unter der Leinwand hat feste Höhe, damit das Fenster beim Anheben einer Karte nicht springt), Gideon liest und nennt genau einen Einwand. Ist der Entwurf sauber, schreibt er die sechs Zeilen in beide Notizbücher: „True. Every line. And nothing in it.“
+### Tag 30–62 (frei im Zeitraum)
+
+**Abend / Library, Lesesaal**
+
+- 18:00 [The File IV – Idle Interest](scenes/a2/d30/q_gideon_leona.md) `side` `skippable` — An einem späteren Abend sitzt Leona am Ecktisch des Lesesaals an der Archivtür. Tomi hat ihr verkauft, dass Gideon über Rowan gekauft hat. „You and Mr. Pryce were in here till ten, writing about you. Idle interest.“ Rowan schweigt, deutet an oder nennt Gideon.
 ### Tag 31–140 (frei im Zeitraum)
 
 **Nachmittag / Gull Stacks**
@@ -1237,6 +1361,16 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 **Abend / Bungalow 5 (oder wo Rowan Ed trifft)**
 
 - 16:00 [The Last Red Cross IV – Die Grenze](scenes/a2/d31/q_ed_rift.md) `side` `skippable` — Hat Rowan das Duell an der Kante verloren, sitzt Ed am selben Abend auf seiner Koje, die Stiefel noch an, wie er gesagt hat. Er springt nicht auf, ruft Rowans Namen nicht. Leise, ohne einen Großbuchstaben: „You made Cody a card game.“ Niemand dared ihn wegen Cody. „I'd like it if you went now. Please.“ Ab dem nächsten Tag kann Rowan sich entschuldigen; Ed: „Ask me again. Not with cards. Just ask.“ Hat Rowan an der Kante „Let's go home“ gesagt, fragt er am Tag danach einfach nach den Gull Stacks.
+### Tag 31–63 (frei im Zeitraum)
+
+**Sonntagabend / Spectral-Terrasse**
+
+- 19:20 [The File V – Beide Abschriften](scenes/a2/d31/q_gideon_end.md) `side` `skippable` — Sonntagabend nach dem Anruf (ab Tag 61: nach der Übergabe im sechsten Stock; Sonntag 63 erst nach dem Empfang auf der Terrasse, ab 21:20) kommt Gideon auf die Terrasse. Er erzählt, was hinausging: sauber „He said: ‚Dull boy.‘“, sonst, was drin geblieben ist. Dann zieht er den linken Handschuh aus, wischt die feuchte Handfläche an der Hose ab und gibt Rowan zum ersten Mal die Hand: „For once, both copies are the same.“ Den Handschuh schenkt er ihm: „I'll know where it is.“
+### Tag 33–54 (frei im Zeitraum)
+
+**Nachmittag / Duel Terraces**
+
+- 15:00 [Two Columns II – Brants Rolle](scenes/a2/d33/q_livvie_brant.md) `side` `skippable` — An Livvies Unranked-Tischen auf den Terraces wirft Brant Kessler eine Rolle Coins auf ihr Scoresheet: „Eight hundred. You call my games my way till end of term. And you say thank you. Out loud.“ Livvie schiebt sie genau so weit zurück, wie sie gekommen ist: „No.“ Rowan hält sich heraus oder fordert Brant laut nach der Charter; Lucas Brennan ist Zeuge. Livvie: „Prize money's not a gift. It's a result.“ Gewinnt Rowan, zählt am Abend um neun Gideon Pryce die 800 am Tor der Rare Hall ab und schreibt einen dritten Schuldschein auf Brants Namen (`q_livvie_prize`): „Mr. Kessler sends his regrets. He sends them through me.“ Verliert Rowan, nimmt Brant seinen Einsatz; Livvie sagt erst am nächsten Tag etwas (`q_livvie_lost_mood`): „You lost a card for me. That's going in the other column as well.“ Verpasst Rowan den Auftritt, erzählt Livvie ihn am nächsten Tag (`q_livvie_brant_mood`).
 ### Tag 33–207 (frei im Zeitraum)
 
 **Friday Night Draft**
@@ -1247,6 +1381,11 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 **Morgen**
 
 - 05:30 [Forty Seconds IV – Die Bay Crossing](scenes/a2/d34/q_sunny_race.md) `side` `skippable` — Samstag früh: Noor mit der Startliste am Slip, Baylee mit dem Handtuch, Saoirse barfuß auf dem Dachfirst. Rowan rudert Sunny zum Lighthouse Rock; sie schwimmt zur roten Boje vor dem Bootshaus-Slip. Rowan steuert drei Abschnitte mit dem Arm; bei zwei Dritteln fragt sie „Time?“.
+### Tag 34–62 (frei im Zeitraum)
+
+**Morgen / Hafen, Postschalter**
+
+- 07:00 [Two Columns VI – Der Fährmorgen](scenes/a2/d34/q_livvie_end.md) `side` `skippable` — Der Postschalter am Hafen öffnet an Fährmorgen um sieben. Livvie steht schon mit ihrer Liste da. Das Geld geht in Stücken hinaus: Postanweisungen unter jedem Namen auf ihrer Liste, Bucks, die schon Bucks waren, was über Gideon kam, zuletzt Rowans eigener Monat und, wenn es nicht reicht, das Büro der Akademie gegen die Gebühr fürs nächste Jahr. Livvie sagt, was die Spalte für nächstes Jahr gekostet hat, und zeigt beide Spalten. Dann schreibt sie ihrer Mutter, im Stehen, den ersten wahren Brief: „Mom. It's hard here. It's harder than I've been saying. I'm not on my own.“ — „That's the first true one. The rest are true as well. They're just less.“ Auf die Rückseite eines Kassenbons zeichnet sie Rowan eine Karte: „It's waiting for its friend. Don't read anything into that.“ Verpasst Rowan den Morgen, fragt er sie später „Did the boat go all right?“ (`q_livvie_after`).
 ### Tag 35–90 (frei im Zeitraum)
 
 **Morgen**

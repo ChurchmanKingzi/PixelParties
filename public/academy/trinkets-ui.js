@@ -159,7 +159,8 @@
   }
   function tabDex(kind) {
     const D = DEX[kind], list = Object.entries(D.list()), have = dexOf(kind), got = list.filter(([id]) => have[id]).length;
-    const label = { bug: 'Bugs caught and named', bird: 'Birds spotted', fish: 'Fish landed' }[kind];
+    // Fische: auch Arten, die man nur in der Geschichte sieht (story: true, 48s-fishbook.js; Vermerk e.s), stehen im selben Buch
+    const label = { bug: 'Bugs caught and named', bird: 'Birds spotted', fish: list.some(([, x]) => x.story) ? 'Fish landed and seen' : 'Fish landed' }[kind];
     let h = head(label, got, list.length);
     if (kind === 'bird' && P().scopeQuest) { const q = P().scopeQuest, seen = list.filter(([id, b]) => b.scope && have[id]).length; h += '<div class="pk-area"><span class="a">· Through the telescope (' + esc(q.title || 'the brass eye') + ')</span><span class="c">' + seen + ' / ' + list.filter(([, b]) => b.scope).length + '</span></div>'; }
     h += '<div class="pk-grid dex">' + list.map(([id, x]) => { const own = have[id]; return '<button class="pk-t' + (own ? '' : ' no') + (sel === kind + ':' + id ? ' on' : '') + '" data-sel="' + kind + ':' + id + '" title="' + esc(own ? x.name : '???') + '">' + (own ? svgOf(D.rows(x), 3) : shadow(D.rows(x), 3)) + '<span>' + esc(own ? x.name : '???') + '</span></button>'; }).join('') + '</div>';
@@ -170,10 +171,10 @@
         const where = [].concat(x.where || []).map(placeName).join(', '), extra = [];
         if (x.rarity) extra.push(RAR[x.rarity] || x.rarity);
         if (where) extra.push(where + (x.when ? ' ' + (WHEN[x.when] || x.when) : ''));
-        extra.push('first on Day ' + own.d + (own.n > 1 ? ', ' + own.n + ' so far' : ''));
+        extra.push(own.s ? 'seen on Day ' + own.d : 'first on Day ' + own.d + (own.n > 1 ? ', ' + own.n + ' so far' : ''));
         if (kind === 'bug' && own.g) extra.push('given to ' + castName('trixie'));
-        h += '<div class="pk-det">' + svgOf(D.rows(x), 4) + '<div><b>' + esc(x.name) + '</b>' + (x.latin ? ' <i>' + esc(x.latin) + '</i>' : '') + '<br>' + esc(x.text) + '<br><span class="note">' + esc(extra.join(' · ')) + '</span></div></div>';
-      } else h += '<div class="pk-det">' + shadow(D.rows(x), 4) + '<div><b>???</b><br>' + (kind === 'bug' ? 'Not caught yet. A net, a jar and a little patience.' : kind === 'bird' ? 'Not spotted yet. Some only show at the right hour, in the right weather.' : 'Not landed yet. Different water, different fish.') + (x.rarity ? '<br><span class="note">' + esc(RAR[x.rarity] || x.rarity) + '</span>' : '') + '</div></div>';
+        h += '<div class="pk-det">' + svgOf(D.rows(x), 4) + '<div><b>' + esc(x.name) + '</b>' + (x.latin ? ' <i>' + esc(x.latin) + '</i>' : '') + '<br>' + esc(x.text) + (x.freddie && own.s ? '<br><i>' + esc(x.freddie) + '</i>' : '') + '<br><span class="note">' + esc(extra.join(' · ')) + '</span></div></div>';
+      } else h += '<div class="pk-det">' + shadow(D.rows(x), 4) + '<div><b>???</b><br>' + (kind === 'bug' ? 'Not caught yet. A net, a jar and a little patience.' : kind === 'bird' ? 'Not spotted yet. Some only show at the right hour, in the right weather.' : x.story ? 'Not seen yet. Some only show themselves to somebody who knows where and when to look.' : 'Not landed yet. Different water, different fish.') + (x.rarity ? '<br><span class="note">' + esc(RAR[x.rarity] || x.rarity) + '</span>' : '') + '</div></div>';
     }
     return h;
   }

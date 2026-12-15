@@ -3803,15 +3803,16 @@ function PuzzleCreator() {
       return n;
     };
     // Direct: a matching spell-school stacked to >= the card's level.
-    if (c.spellSchool1 && countAbility(c.spellSchool1) >= level) return true;
-    if (c.spellSchool2 && countAbility(c.spellSchool2) >= level) return true;
+    // Zwei Schulen zählen zusammen (wie die Engine, `_spellLevelGap`): Salt Shark Lv3 mit Decay 2 + Summoning 1.
+    const schulSumme = (c.spellSchool1 ? countAbility(c.spellSchool1) : 0)
+      + (c.spellSchool2 && c.spellSchool2 !== c.spellSchool1 ? countAbility(c.spellSchool2) : 0);
+    if ((c.spellSchool1 || c.spellSchool2) && schulSumme >= level) return true;
     // Gap coverage: Divinity (free) + Wisdom (paid) stacks act as
     // wildcard level contributors toward either declared school —
     // matches the engine's combined coverage semantics.
     const cover = countAbility('Divinity') + countAbility('Wisdom');
     if (cover > 0) {
-      if (c.spellSchool1 && countAbility(c.spellSchool1) + cover >= level) return true;
-      if (c.spellSchool2 && countAbility(c.spellSchool2) + cover >= level) return true;
+      if ((c.spellSchool1 || c.spellSchool2) && schulSumme + cover >= level) return true;
     }
     return false;
   }, [getCard]);

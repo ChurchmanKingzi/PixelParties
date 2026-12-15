@@ -82,6 +82,8 @@ Kennenlernen ist **nicht sicher** (`met_rafa` prüfen). Affection bis Tag 26 hö
 **Widersprüche, bis zur Klärung umgehen:** (Der frühere Widerspruch „Bibel Tag 4, Code Tag 1“ ist geklärt: Bindung `odalys` ab Tag 1, Mama gibt ihm am ersten Abend die Spüle; der Schäler an Tag 4 ist der nächste Schritt.) Der Fakt `rafa_x_peeler` sagt „second week“, die Zeile „last Thursday“ (Tag 4). Dass Mama den Namen in den Griff ritzt, aber zwei Wochen nicht ausspricht, passt nur, wenn man es als Spur liest: schreiben ja, sagen nein. So weiterschreiben.
 - Mamas Regel ohne Wochenfrist: erst waschen, „all the way down to the pans“; der Schäler kommt am ersten Donnerstag (Tag 4).
 
+- **Quest „Two Columns“ (Livvie):** „I see her plate. I see the plate she doesn't have.“ Kocht in Livvies Woche zu viel, „where she's standing“ (`q_livvie_rafa`); damit fällt sie nicht um.
+
 ## Beziehungen
 - **Cas:** Zimmer 103; beschreibt, was Rafa kocht, Rafa richtet für den Kommentar an. Rafa bringt ihm Brötchen an den Leuchtturm („the sea doesn't feed you“). Er merkt Cas' Hängenbleiben nicht oder lässt es gelten; beides hilft.
 - **Mama Odalys (ab 1):** seit dem ersten Abend ihre Spüle (`supper_dishes`), ab Tag 4 der Schäler; Lehrmeisterin; „Mama does plates“. Rafa hält ihre Wucht für normal. Nie über ihn neckend auf Mama zeigen.

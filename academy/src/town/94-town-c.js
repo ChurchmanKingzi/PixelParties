@@ -163,6 +163,7 @@ TALK("hob", {
     "\"Caught a shark here once. With a spoon. Hungry spoon.\"",
     "\"Nelson says it'll bite at dusk. Nelson's never wrong. Nelson's glass.\"",
     "\"Patience is bait for the sea. And for people.\"",
+    "\"Mermaids knit, you know. Lace, on the bottom of the bay. Nobody believes an old man about lace.\"",
     { t: "\"Tangled line's the devil's knitting.\"", learn: LEARN("hob_dislike_2") },
     { t: "\"A cold pipe. Gave up the tobacco years ago. Kept the pipe. Keeps my mouth busy between stories.\"", learn: LEARN("hob_like_3") }],
   bye: "\"Thanks, Hob.\""

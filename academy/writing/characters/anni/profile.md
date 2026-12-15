@@ -86,6 +86,7 @@ Anni ist neunzehn, Auxiliary auf dem Richterweg und hat sich selbst zur Aufsicht
   - `chal_anni_no`: Sie hat abgelehnt, nahe gerichteter Tische zu spielen. Später ein Angebot an einem ungerichteten Tisch, „a friendly, no ledger“.
   - `rel_anni_noor`: Rowan kennt die Rivalität mit Noor. Ein Wiedersehen nach Noors Entscheid.
   - Die Bonfire-Option „snitch“ (−2): sollte später einmal kühl nachklingen („You used a word at the bonfire. I have not forgotten it. I have filed it.“).
+- **Quest „The File“ (Gideon):** Sie führt Gideons Stunden in ihrem rot linierten Buch; zweimal in der Woche vor dem Start ging er nach neun aus dem Tower und kam mit Commons-Sand an den Schuhen zurück, „out of pattern“ (`anni_x_q_gideon_hours`). „I am not noting it. I am telling you.“ Über Rowan steht bei ihr genau eine Zeile: immer vor ihrer Runde um zehn von Spectral Point weg (Karteikarte „Out by ten“). Ab Friendly gibt sie sie her.
 
 ## Beziehungen
 - **Noor:** Sie prüfen gegenseitig ihre Entscheidungen. Respekt ohne Wärme. Anni gönnt Noor den Vorsitz nicht, sagt aber, er sei „correctly chaired“.
@@ -119,7 +120,7 @@ Anni ist neunzehn, Auxiliary auf dem Richterweg und hat sich selbst zur Aufsicht
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_anni` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
 - Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `meet_anni` (Tag 1, „Anni und das rote Register“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), System 71-q-branden-ding.js, Freetime anni, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
-### Was Rowan über Anneliese "Anni" Brandt erfahren kann (61 Fakten)
+### Was Rowan über Anneliese "Anni" Brandt erfahren kann (62 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -138,6 +139,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `anni_x_noor_calls` [relation] She and Noor Al-Sayed, the year's other judge, have agreed to check each other's calls: Noor asks what a rule is for, Anni where it is written. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
 - `anni_x_noticeboard_round` [habit] On weekdays at five she reads every noticeboard in the Rare Hall in the same order: the lobby board at five, upstairs at quarter past, the inter-dorm shield at half past, then out to the Commons at quarter to six. — *möglich*: System 71-q-branden-ding.js; Freetime anni [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 - `anni_x_prompter` [plan] The theater asked her to be its prompter, someone who knows every line and says nothing until it is needed; she is considering it. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Joining a…]
+- `anni_x_q_gideon_hours` [habit] She keeps Gideon's hours in her red-ruled book although they are in no timetable. Twice in one week he went out to the Commons after nine and came back with sand on his shoes; she called it out of pattern. — **offen**
 - `anni_x_suite_three` [history] She has suite three in the Spectral Tower. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht isle_anni_done]
 - `anni_x_very_thin` [body] She is extremely thin; her jacket hangs from her shoulders as if from a hanger. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht met_anni]
 - `anni_1` [trait] She has appointed herself monitor of the Spectral first-year floor and walks the corridor at ten each night. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht isle_anni_done]; Freetime jessica [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]; Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]

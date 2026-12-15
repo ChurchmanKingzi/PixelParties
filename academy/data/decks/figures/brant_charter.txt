@@ -1,0 +1,31 @@
+=== PIXEL PARTIES DECK ===
+Name: Pyre
+Cover: Rakah, the Loan Shark
+
+== HEROES ==
+Rakah, the Loan Shark
+Serket, Dread of the Desert
+Calamitusk, the Chaorc War Chief
+
+== MAIN DECK ==
+3x Aggressive Town Guard
+3x Chaorc Cannon Fodder
+4x Chaorc Corpse Cannibal
+4x Chaorc Friendly Fireballer
+2x Chaorc Interception
+3x Chaorc Pyre Grill Master
+4x Chaorc Rider Warg
+4x Chaorc Ruin Mourner
+4x Chosen Sacrifice
+4x Deepsea Idol
+2x Fireball
+2x Golden Ankh
+6x Occultism
+11x Summoning Magic
+4x Suspicious Monster
+
+== POTION DECK ==
+3x Acid Vial
+2x Healing Potion
+
+== SIDE DECK ==

@@ -109235,7 +109235,7 @@
   "georgie_x_anime": {
    "who": "georgie",
    "cat": "hobby",
-   "text": "She watches anime with her father over the phone on his long trips, one episode a call; anything with a dragon in it counts double.",
+   "text": "She watches anime with her father while he is away on his long trips: the same episode, him on the ship, and his Thursday telegram says one line about it; anything with a dragon in it counts double.",
    "deep": false,
    "how": "",
    "sources": [
@@ -114078,6 +114078,546 @@
    "how": "",
    "sources": [],
    "added_by": "k81-q-ed"
+  },
+  "freddie_x_q_blank_pages": {
+   "who": "freddie",
+   "cat": "want",
+   "text": "Three pages at the back of her waterproof sketchbook were blank but for a title: the Mermaid's Doily, a Ghost in a Red Scarf and Grass That Ducks. People told her about them; nobody told her what or where.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "freddie_x_q_doily": {
+   "who": "freddie",
+   "cat": "event",
+   "text": "The Mermaid's Doily turned out to be a small white-spotted pufferfish that builds a lace-edged circle in the sand off the end of the breakwater. She drew it: IT'S A FISH. IT'S AN ARCHITECT.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "freddie_x_q_octopus": {
+   "who": "freddie",
+   "cat": "event",
+   "text": "The ghost in the red scarf was a blanket octopus, seen by lantern light off the end of the breakwater at half past two, the night after a storm. It waved. For once she knew no fact about it at all.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "freddie_x_q_eels": {
+   "who": "freddie",
+   "cat": "event",
+   "text": "The grass that ducks is a field of garden eels inside the gap in the reef behind the red buoy. They show only in the forenoon, and only to somebody who keeps still and keeps their shadow off them. She was still.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "freddie_x_q_waited": {
+   "who": "freddie",
+   "cat": "about_rowan",
+   "text": "When she swam in from the red buoy with the last three drawings, Rowan was waiting on the beach. She went quiet, then drew Rowan as a card: YOU (DEFINITE). Cost: none. WAITS ON THE BEACH.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "freddie_x_q_finished": {
+   "who": "freddie",
+   "cat": "about_rowan",
+   "text": "She finished the last three pages of her sketchbook with Rowan doing the asking, and left Rowan a drawing of him as a card, with an empty beach in the text box.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "senna_x_q_wheel": {
+   "who": "senna",
+   "cat": "event",
+   "text": "Once, on a Sunday swim from the Commons beach toward the red buoy with the lighthouse right on top of it, she swam over a white wheel on the sand. She forgot to write down the stroke count, for the only time ever.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "senna_x_q_grass": {
+   "who": "senna",
+   "cat": "habit",
+   "text": "Every morning she swims through the only gap in the reef behind the red buoy, and every morning a field of something thin like hair vanishes into the sand before she gets close.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "halvard_x_q_transit": {
+   "who": "halvard",
+   "cat": "skill",
+   "text": "A retired harbor pilot, he teaches transits: two marks in line give a line, two lines cross where you are, three make you certain. He calls Hesper Quigley's sheet the only honest chart of the coast.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "halvard_x_q_red": {
+   "who": "halvard",
+   "cat": "habit",
+   "text": "He sleeps badly and has watched the breakwater, the Point and the harbor from his window on the Terraces for thirty years, writing down the weather and anything that is not weather, including boxed notes of red in the water.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "halvard_x_q_sun": {
+   "who": "halvard",
+   "cat": "skill",
+   "text": "His rule for shadows: away from the sun, so west in the forenoon; three lengths at nine, two at ten, one at eleven, none at noon.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "hob_x_q_doily": {
+   "who": "hob",
+   "cat": "lore",
+   "text": "He swears mermaids knit doilies on the sea floor and claims to have seen one bigger than his kitchen table. With the pipe out of his mouth he admits it only shows on a flat morning after a still night.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "hob_x_q_port_lamp": {
+   "who": "hob",
+   "cat": "habit",
+   "text": "He goes round the Point to his lobster pots at four every morning but Sundays, port lamp lit red, and has done for thirty years. Halvard has never written him down by name.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "odhran_x_q_rings": {
+   "who": "odhran",
+   "cat": "event",
+   "text": "Once, on a glassy morning, he saw white rings like lace on the sand dead ahead of his stool at the end of the breakwater, the church tower over his left shoulder.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "bess_x_q_ghost": {
+   "who": "bess",
+   "cat": "family",
+   "text": "Her father swore he saw a lady in a red scarf in the water off the breakwater at two in the morning, the night after a big blow, and that she waved. Constance points out he had been at the Mulligan since six.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "maud_x_q_terns": {
+   "who": "maud",
+   "cat": "habit",
+   "text": "For thirty-four years her count has noted terns diving behind the red buoy, inside the reef, only in the forenoon: never before the nine o'clock bell and never after noon.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k82-q-freddie"
+  },
+  "georgie_x_q_ember_torn": {
+   "who": "georgie",
+   "cat": "event",
+   "text": "Ember's left wing tore at the seam where it joins her back when it caught in the Spectral Tower's heavy self-closing door; Ember was riding on Georgie's bag by that wing. Georgie asked nobody for help.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "georgie_x_q_said_yes": {
+   "who": "georgie",
+   "cat": "about_rowan",
+   "text": "When Rowan asked whether she would like help with Ember, and then waited instead of reaching for her, she said yes herself. 'Yes. Please.'",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "georgie_x_q_green": {
+   "who": "georgie",
+   "cat": "event",
+   "text": "Ember's wing was mended at Maison Topdeck with green thread from Tinka's wall: Rowan chalked the stitch path, Georgie sewed it. Tinka gave the thread for free.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "georgie_x_q_friend": {
+   "who": "georgie",
+   "cat": "about_rowan",
+   "text": "Answering her father's telegram herself at Cati's window, she paid next week's money for five more words: MY FRIEND FIXED HER STOP. It was the first time she called anyone her friend.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "georgie_x_q_drawing": {
+   "who": "georgie",
+   "cat": "event",
+   "text": "She drew Ember for Rowan in green pencil, mended wing and all, and wrote underneath in capitals: FOR MY FRIEND.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "jessica_x_q_heard": {
+   "who": "jessica",
+   "cat": "event",
+   "text": "Through the thin wall between their suites she heard Georgie crying at night. One does not knock on a child's door at midnight, so she left the corridor light on and waited to be asked.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "pippa_x_q_print": {
+   "who": "pippa",
+   "cat": "event",
+   "text": "On one of her Thursday prints of Georgie on the terrace steps, Ember's wing hangs wrong. Georgie saw it first, as Pippa's rule requires, and said only 'Keep it.' Pippa had looked at the light, not the dragon.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "thandi_x_q_signout": {
+   "who": "thandi",
+   "cat": "event",
+   "text": "She signed Georgie out to Maison Topdeck with Rowan in the green book, asked 'Back by when?' first, and had Ember sign too: a very small E.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "tinka_x_q_yarn_wall": {
+   "who": "tinka",
+   "cat": "habit",
+   "text": "Behind the middle rack at Maison Topdeck hangs her pegboard of thread, a row to a color; the green row is the longest, fourteen spools. 'Hold them against the thing, not against the light. The light is a liar.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "tinka_x_q_stitch": {
+   "who": "tinka",
+   "cat": "skill",
+   "text": "She showed Rowan and Georgie how to mend a seam on a scrap, once: one thread, every hole once, knot to knot, across a corner if you like but never across the thread.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "cati_x_q_wire": {
+   "who": "cati",
+   "cat": "habit",
+   "text": "On a telegram form everything counts, STOP included; she counts the words at her window, writes the number in her book and folds the form very straight when it matters.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k83-q-georgie"
+  },
+  "gideon_x_q_asked_nathan": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "In Rowan's second month he asked Nathan, very politely and at the Duel Terraces, whether Rowan snores and whether he gets letters, and what the letters smell like. Then he wrote it down.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "anni_x_q_gideon_hours": {
+   "who": "anni",
+   "cat": "habit",
+   "text": "She keeps Gideon's hours in her red-ruled book although they are in no timetable. Twice in one week he went out to the Commons after nine and came back with sand on his shoes; she called it out of pattern.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "tomi_x_q_sold_gideon": {
+   "who": "tomi",
+   "cat": "event",
+   "text": "He sold Gideon what Rowan gets in the post, then sold Rowan the fact that he had sold it, at the same price. 'You're not my only customer this week.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_man_owed": {
+   "who": "gideon",
+   "cat": "secret",
+   "text": "There is a man his family owes a great deal of money. Gideon sends him a paper on every first-year worth noticing: what they need, what they fear, whom they love. On Sundays at seven.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_four_ways": {
+   "who": "gideon",
+   "cat": "opinion",
+   "text": "He thinks there are four ways to answer the man he owes: send nothing, send lies, send the truth, or send a file that is entirely true and entirely useless. Only the fourth needs the person it is about.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_two_notebooks": {
+   "who": "gideon",
+   "cat": "habit",
+   "text": "He carries two identical black notebooks. The left-hand pages are the same in both; the right-hand pages are not.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_first_signed": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "He had never signed anyone into the Spectral terrace book until he signed in Rowan, the night he told him about the file.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_never_signed": {
+   "who": "gideon",
+   "cat": "habit",
+   "text": "In the Spectral terrace book his name never appears in the guest column. Residents sign their guests in; he has never had one.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_put_me_in": {
+   "who": "gideon",
+   "cat": "about_rowan",
+   "text": "Rowan put Gideon himself under Friends in the file: true, written down in the terrace book, and the one person the man can't get any more out of.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_clean": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "He and Rowan built a file about Rowan in the Library reading room that was entirely true and useless to the man it was for. He copied it into both notebooks; for once the right-hand pages matched.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_sweats": {
+   "who": "gideon",
+   "cat": "body",
+   "text": "His palms sweat. He wipes the left one on his trousers before he shakes a hand; it is one of the things the gloves are for.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_glove": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "He gave Rowan his left glove, the week the file went out.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "gideon_x_q_noticed": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "He saw on Leona that Rowan had told her something about him, took the file back and sent the best draft they had without him.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "leona_x_q_reading_room": {
+   "who": "leona",
+   "cat": "event",
+   "text": "She noticed Rowan and Gideon writing in the Library reading room in the evenings and asked about it. 'Idle interest.'",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "tbook_x_rule": {
+   "who": "thandi",
+   "cat": "lore",
+   "text": "Spectral terrace rule, typed inside the cover of the terrace book by the terrace door: residents and their guests; after six, residents over sixteen sign for their guests, with time in, time out and initials.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "rowan_x_q_asked_alone": {
+   "who": "rowan",
+   "cat": "about_rowan",
+   "text": "He asked Gideon for a word away from the others, at the far end of the Spectral terrace balustrade, before he asked why Gideon had been asking about him.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "rowan_x_q_shook_hand": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He shook Gideon's bare hand on the Spectral terrace the Sunday the file went out.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "rowan_x_q_discreet": {
+   "who": "rowan",
+   "cat": "about_rowan",
+   "text": "Asked by Leona what he and Gideon were writing in the reading room, he smiled and said nothing.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k84-q-gideon"
+  },
+  "livvie_x_q_letter": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "A letter from home in her first term: her mom lost the night shifts at the care home, Danny spent two nights in hospital with his chest, and the landlord wants eight hundred Bucks inside a fortnight or the house goes. Her plan was to take it out of next year's column.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "rowan_x_q_livvie_letter": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He was at the Campus Store post window when Livvie read the letter about her mom's rent, and she told him straight out.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "livvie_x_q_kind_column": {
+   "who": "livvie",
+   "cat": "habit",
+   "text": "Along the bottom of her sheet she keeps a strip of names: everybody who gave her something honestly, and what it was. It is a column of kindnesses, not of debts.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "livvie_x_q_sock": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "Rowan gave her the mainland notes from his sock, about thirty Bucks, for her mom's rent. She smoothed them flat one by one, counted them twice and said only \"Thank you.\"",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "livvie_x_q_tin": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "Mama passed a biscuit tin round the dinner table for her mom's rent, without a speech. Livvie took it in front of everybody and wrote every name down.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "livvie_x_q_well": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "In the week of her mom's rent she put her best card, the Crystal Well, up for sale.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "livvie_x_q_fainted": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "In the week of her mom's rent she fainted at the drawing table in the Design Lab and spent two days in the infirmary with Camille.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "livvie_x_q_true_line": {
+   "who": "livvie",
+   "cat": "event",
+   "text": "On the morning the money went home she wrote her mom the first true letter: \"It's hard here. It's harder than I've been saying. I'm not on my own.\"",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "rowan_x_q_livvie_columns": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He was at the harbor counter the morning Livvie sent eight hundred Bucks home, and she gave him the receipt with a card drawn on the back.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "rowan_x_q_livvie_columns_late": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He missed the boat the morning Livvie sent eight hundred Bucks home, and asked her after; she gave him the receipt with a card drawn on the back.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "cati_x_q_crew": {
+   "who": "cati",
+   "cat": "trait",
+   "text": "The ferry crew will swap mainland Bucks for island coins at the bottom of the gangway on boat mornings, three coins for two Bucks, about a hundred and fifty Bucks a boat. Cati knows because she works the lines.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "tomi_x_q_heads": {
+   "who": "tomi",
+   "cat": "trait",
+   "text": "He reads the money-order rule as \"a hundred a head, a month, and they look at your face\": any head will do, so a friend can send money home in their own name.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "dex_x_q_buyer": {
+   "who": "dex",
+   "cat": "trait",
+   "text": "His collectors on the mainland pay in Bucks and can pay anybody over there directly; he takes his commission off the top first.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "gideon_x_q_livvie_offer": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "He offered to change Livvie's coins into his mainland notes one for one, with no limit, for a small favor later.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
+  },
+  "gideon_x_q_brant_iou": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "He paid Brant Kessler's lost Charter stake of eight hundred coins at the Rare Hall gate and wrote a third IOU in Brant's name.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k85-q-livvie"
   },
   "bram_x_card_bread": {
    "who": "bram",

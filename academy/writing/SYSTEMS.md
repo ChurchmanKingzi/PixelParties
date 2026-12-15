@@ -46,6 +46,12 @@ FUNDSTÜCKE UND TRINKETS (Wunsch des Autors: „Überall sollten Kleinigkeiten v
 
 Szenen (53): `find_ferry_bench` `find_ferry_cap` `find_ferry_lifeboat` `find_ferry_sofa` `find_ferry_chart` `find_dock_feather` `find_dock_anchor` `find_dock_boathouse` `find_dock_bench` `find_gate_bikes` `find_commons_shell` `find_commons_star` `find_commons_log` `find_commons_line` `find_commons_volley` `find_commons_chest` `find_commons_dryer` `find_tide_glass` `find_tide_cove` `find_tide_driftwood` `find_core_pencil` `find_core_pin` `find_core_fountain` `find_core_clock` `find_core_booster` … +28
 
+## `48s-fishbook.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Fischbuch per Geschichte (QUESTS.md › Freddie, „[NEU] Fischbuch“; wie Mauds Löffler im Vogelbuch). Das Fischbuch ist der Reiter „Fish“ in den Pockets (ui/trinkets-ui.js): alle Einträge mit kind "fish" aus PPSPR.items
+
+Keine eigenen Szenen (Daten/Helfer).
+
 ## `49-card-gifts.js`
 
 KARTEN SCHENKEN UND HERAUSFORDERN NACH DEN PLACEMENTS (Wunsch des Autors: „Und jeder, den man anspricht, sollte immer herausgefordert werden können (wobei natürlich nicht jeder immer annimmt), und man sollte Leuten Karten schenken können, um Affection zu erhöhen.“) — Mechanik und Reaktionen der Erstsemester hier; Reaktionen der übrigen Figuren in 49b-card-gifts-staff.js.
@@ -136,11 +142,47 @@ Szenen (1): `regimen_wall`
 
 Szenen (2): `dangermap_look` `dangermap_ring`
 
+## `71-q-freddie-book.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Freddies Skizzenbuch als Hinweisbuch (Quest „Every Creature in the Sea“, 71-q-freddie.js; QUESTS.md › Freddie, „⚙ Hinweisbuch: jede Spur eine Notiz mit Quelle; Widersprüche bleiben sichtbar“). Vorbild: Nathans Beweisheft (71-q-nathan-case.js).
+
+Keine eigenen Szenen (Daten/Helfer).
+
+## `71-q-freddie-pages.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Die drei leeren Seiten (Rätsel der Quest „Every Creature in the Sea“, 71-q-freddie.js; QUESTS.md › Freddie). Story-Dateien müssen diese Datei NICHT lesen; sie benutzen nur die Schnittstelle unten. Jede Seite ist eine andere Art Rätsel mit
+
+Keine eigenen Szenen (Daten/Helfer).
+
+## `71-q-georgie-stitch.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Tinkas Garnwand und die Stichbahn (Quest „Ember's Wing“, 71-q-georgie.js; QUESTS.md › Georgie). Story-Dateien müssen diese Datei NICHT lesen; sie benutzen nur die Schnittstelle unten. Beide Oberflächen sind eigene kleine
+
+Szenen (1): `stitch_wall`
+
+## `71-q-gideon-book.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Das Terrassenbuch der Spectral-Terrasse und zwei Kleinigkeiten an der Wand der Welt (Quest „The File“, 71-q-gideon.js; QUESTS.md › Gideon, [NEU]). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Das Buch lag schon immer dort.
+
+Szenen (1): `terracebook_read`
+
+## `71-q-gideon-file.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Die Akte (Quest „The File“, 71-q-gideon.js; QUESTS.md › Gideon, Schritt 3 bis 6). Ein Mann, dem Gideons Familie Geld schuldet, will bis Sonntag ein Papier über Rowan. Rowan und Gideon bauen eine Akte, die ganz wahr und ganz nutzlos ist.
+
+Keine eigenen Szenen (Daten/Helfer).
+
 ## `71-q-inya-hutch.js`
 
 ═════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Kiste, Stall, Kräuter, Wildkaninchen und Mamas Bettwäsche-Runde (Quest „Under the Bunk“, 71-q-inya.js; QUESTS.md › Inya, [NEU]). Spielgestalter 10.12.2026 („Neue Dinge gibt es rückwirkend“): Wildkaninchen grasen schon immer in der
 
 Szenen (4): `hutch_herb_0` `hutch_herb_1` `hutch_herb_2` `hutch_herb_3`
+
+## `71-q-livvie-sheet.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Livvies zwei Spalten (Quest „Two Columns“, 71-q-livvie.js; QUESTS.md › Livvie). Ein Brief von zu Hause: 800 Bucks bis zum Stichtag des Vermieters, sonst ist das Haus weg. Das Modul führt die Rechnung, rechnet am Fährtag ab und zeigt Livvies Blatt (Pixel-Oberfläc…
+
+Keine eigenen Szenen (Daten/Helfer).
 
 ## `71-q-mikoto-set.js`
 
