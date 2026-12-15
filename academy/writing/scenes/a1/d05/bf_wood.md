@@ -54,7 +54,7 @@ Geschäftiges, komisches Vorspiel. Jede Figur in einem Satz, Baylees Wortkarghei
 **Figuren (Anzahl Redezeilen):** baylee (3), teobalt (3), hedda (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `bf_log` → `bf_light` (Tag 5, „Mama Odalys zündet das Feuer an“)
+- `bf_log` → `bf_light` (Tag 5, „Mama Odalys zündet das Feuer an“), Logik in 71-q-teobalt-rota.js, Logik in 71-q-teobalt.js
 - `bf_log2` → Logik in 52-bonfire.js
 - `bf_no_log` → `bf_light` (Tag 5, „Mama Odalys zündet das Feuer an“)
 <!-- GEN:END -->

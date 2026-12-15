@@ -114988,6 +114988,186 @@
    "sources": [],
    "added_by": "k87-q-noor"
   },
+  "teobalt_x_q_crayon_calendar": {
+   "who": "teobalt",
+   "cat": "history",
+   "text": "At ten he ran his family's calendar in crayon, a color for each of the six children, with a bathroom rota in ten-minute blocks; his brother Luc runs it now.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k88-q-teobalt"
+  },
+  "teobalt_x_q_rota_teal": {
+   "who": "teobalt",
+   "cat": "habit",
+   "text": "He gives people who turn up times on his duty rota, in teal; his rota hangs on Mama's kitchen wall and on the board in the council chamber.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k88-q-teobalt"
+  },
+  "teobalt_x_q_checks": {
+   "who": "teobalt",
+   "cat": "habit",
+   "text": "He checks other people's work: twenty minutes after Rowan read the Commons boiler, he read it again and wrote the same value under Rowan's line.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k88-q-teobalt"
+  },
+  "teobalt_x_q_how_i_sleep": {
+   "who": "teobalt",
+   "cat": "fear",
+   "text": "He checks everyone and himself, and says it isn't personal: it's how he sleeps.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k88-q-teobalt"
+  },
+  "teobalt_x_q_error_found": {
+   "who": "teobalt",
+   "cat": "event",
+   "text": "Rowan found a real error in his rota (Freddie booked at the bay and the Campus Store at the same time). Nobody, he says, finds errors in his rota; they just don't turn up.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k88-q-teobalt"
+  },
+  "teobalt_x_q_teal_sister": {
+   "who": "teobalt",
+   "cat": "history",
+   "text": "Teal was his sister, the second of the six children and a year younger than him. She died of meningitis at seven. He uses her color for worries and for people who turn up.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k88-q-teobalt"
+  },
+  "teobalt_x_orange_luc": {
+   "who": "teobalt",
+   "cat": "habit",
+   "text": "The colors of his rota are his brothers and sisters; orange is his brother Luc, who has a history.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k88-q-teobalt"
+  },
+  "teobalt_x_mother_ms": {
+   "who": "teobalt",
+   "cat": "history",
+   "text": "His mother has multiple sclerosis; he has managed the family calendar around it since he was a boy.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k88-q-teobalt"
+  },
+  "teobalt_x_relapse_fifteen": {
+   "who": "teobalt",
+   "cat": "fear",
+   "text": "When he was fifteen his mother had a relapse on a morning when he had everything under control; he has not trusted a plan since, he only makes more of them.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k88-q-teobalt"
+  },
+  "teobalt_x_q_in_case": {
+   "who": "teobalt",
+   "cat": "habit",
+   "text": "He keeps a gray binder labeled IN CASE with keys, responsibilities, telephone numbers and the order of things, in case he is hit by a bus; at the back is a sheet titled 'things I could not fix'.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k88-q-teobalt"
+  },
+  "teobalt_x_q_called_home": {
+   "who": "teobalt",
+   "cat": "event",
+   "text": "His mother had a relapse and his father could not manage the four younger children alone; he went home on the Wednesday ferry for three days and left his list with Rowan.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k88-q-teobalt"
+  },
+  "teobalt_x_q_didnt_ring": {
+   "who": "teobalt",
+   "cat": "event",
+   "text": "Coming back on the Friday boat, he stood next to the ship's telephone and did not use it.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k88-q-teobalt"
+  },
+  "teobalt_x_q_off_duty": {
+   "who": "teobalt",
+   "cat": "event",
+   "text": "When he came back he read Rowan's back page in his folder and gave Rowan a strip of his rota: off duty, permanently. Still on call.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k88-q-teobalt"
+  },
+  "freddie_x_q_he_picked_you": {
+   "who": "freddie",
+   "cat": "opinion",
+   "text": "She walked Teobalt to the ferry when he went home, and told Rowan quietly afterwards that he had picked Rowan, and had never picked anyone.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k88-q-teobalt"
+  },
+  "silas_x_q_kept_note": {
+   "who": "silas",
+   "cat": "history",
+   "text": "He kept a note Teobalt wrote him in September about the cracked window in the Rare Hall lobby, in three colors.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k88-q-teobalt"
+  },
+  "rowan_x_q_turns_up": {
+   "who": "rowan",
+   "cat": "about_rowan",
+   "text": "He turns up when he says he will; Teobalt has given him times on the rota.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k88-q-teobalt"
+  },
+  "rowan_x_q_told_error": {
+   "who": "rowan",
+   "cat": "about_rowan",
+   "text": "He told Teobalt about an error in his rota instead of letting it run.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k88-q-teobalt"
+  },
+  "rowan_x_q_knows_teal": {
+   "who": "rowan",
+   "cat": "about_rowan",
+   "text": "He knows why Teobalt colors him teal.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k88-q-teobalt"
+  },
+  "rowan_x_q_took_list": {
+   "who": "rowan",
+   "cat": "about_rowan",
+   "text": "He took over Teobalt's list for the three days Teobalt was at home.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k88-q-teobalt"
+  },
+  "rowan_x_q_off_duty": {
+   "who": "rowan",
+   "cat": "about_rowan",
+   "text": "Teobalt has written him off duty, permanently, on a strip of the rota; he is still on call.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k88-q-teobalt"
+  },
   "bram_x_card_bread": {
    "who": "bram",
    "cat": "trait",

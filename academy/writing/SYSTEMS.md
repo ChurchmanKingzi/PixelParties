@@ -220,6 +220,12 @@ Keine eigenen Szenen (Daten/Helfer).
 
 Szenen (2): `crossing_board` `crossing_saoirse`
 
+## `71-q-teobalt-rota.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Teobalts Dienstplan, sein Ordner und das Boilerbuch der Commons (Quest „The Thing That Can't Be Scheduled“, 71-q-teobalt.js; QUESTS.md › Teobalt). Story-Dateien müssen diese Datei NICHT lesen; sie benutzen nur die Schnittstelle unten.
+
+Keine eigenen Szenen (Daten/Helfer).
+
 ## `90-people.js`
 
 Wer wo steht. Diese Datei läuft als letzte Szenen-Datei: Figuren werden nur gesetzt, wenn es ihre Szene gibt. Fähre: die sechzehn First-Years, die bisher erst auf der Insel auftauchten (alle 38 sind an Bord). Insel, Tag 1 (Mittag bis zum Abendessen): alle First-Years an ihrem Platz; Szene isle_<id>, für die Bungalows 2, 4 und 6 die Gruppen-Szenen row_b2/4/6.

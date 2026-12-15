@@ -114,6 +114,7 @@ Baylee ist das mittlere von fünf Kindern auf einer Milchfarm „north of everyt
 - **Quest „Under the Bunk“ (Inya):** Sieht die Kiste unter Rowans Bett am Bettwäsche-Morgen: „Rabbit.“ – „Yes.“ – „Hm.“; stellt seine Stiefel weg und schweigt (`baylee_x_kept_rabbit`). Deckt das Dach des alten Auslaufs hinter Mamas Küche („Roof. Good roof.“, `baylee_x_roofed_run`), flickt später ungefragt den Riegel. Mittwoch auf der Rota.
 - **Quest „The File“ (Gideon):** Ist Nathan ausgehöhlt, sagt Baylee auf der Veranda, dass „Glove fella“ nach Rowans Briefen gefragt hat („Said I didn't know. I know.“). Auf „What would you tell a stranger about me?“ (ab Friendly): „Gets up before six. Looks at the sea. That's all a stranger gets.“
 - **Quest „Two Columns“ (Livvie):** Name am Schalter für Livvie: „Yup. … Name's not doing anything else.“ Legt Nathan bei der Dose die Hand auf den Arm.
+- **Quest „The Thing That Can't Be Scheduled“ (Teobalt):** Wenn das Rohr in Bungalow 2 bricht und Rowan ihn holt (Zuneigung ab 20): „We had pipes go every winter at home. You find the joint, you wrap it, you swear at it.“ Kann auf Rowans Umplan-Tafel das Rohr, das Wischen, die Leiter und die nasse Bettwäsche übernehmen (`q_teobalt_h_baylee`).
 
 ## Beziehungen
 - **Nathan:** „He talks. I listen. It evens out.“ Laute Färse, „good animal, though“. Vorschlag: Bei Nathans Streit mit Brant (Woche 2) steht Baylee hinter ihm und sagt nichts; das reicht.
@@ -130,7 +131,7 @@ Baylee ist das mittlere von fünf Kindern auf einer Milchfarm „north of everyt
 
 **Stammdaten (Bibel):** 20 J. · **männlich (he/him)** · CP · commons B7 · Deck „Big Stomp! (Gigantisaurs)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (117)
+### Auftritte in erzählten Szenen (118)
 
 - Tag 1 08:00 · `ferry_prologue` (spine/mandatory, 11 Zeilen) — Rowan wacht um acht Uhr an der Bugreling der Fähre auf, sieht Caldera Key auftauchen und erinnert sich an Laundromat, Online-Ladder, Wildcard-Sieg, Preisdeck u…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 13 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -159,7 +160,7 @@ Baylee ist das mittlere von fünf Kindern auf einer Milchfarm „north of everyt
 - Tag 12–77 19:00 · `q_baylee_read` (side/skippable, 5 Zeilen) — Abends auf der Veranda von sieben hält Baylee eine Gigantisaur Chimera unter die Lampe: „Long one.“ Er rückt auf der Stufe, die Karte zwischen beiden. Rowan li…
 - Tag 16 19:00 · `cup_practice` (side/optional, 4 Zeilen) — Nach der Anmeldung testet die ganze Klasse auf den Terraces: Rowan spielt ein echtes Testduell gegen Inya, Baylee, Noor, Sunny oder Ashton und schaut danach je…
 - Tag 28–56 07:00 · `q_gideon_start` (side/skippable, 3 Zeilen) — Morgens in Bungalow 7 sitzt Nathan mit Toast auf der oberen Koje („first breakfast“) und platzt heraus: „Glove guy asked me if you snore! And if you get letter…
-- Kurzauftritte (1–2 Zeilen): `meet_jessica`, `meet_ashton`, `meet_victoria`, `meet_cas`, `meet_sunny`, `meet_marit`, `ferry_freddie`, `meet_rafa`, `ferry_abel`, `meet_rana`, `meet_teobalt`, `meet_hedda`, `meet_freya`, `meet_trixie`, `meet_maisie`, `meet_fiona`, `meet_leona`, `meet_sammy`, `meet_tobias`, `meet_dmitri`, `pl_r1_watch`, `pl_r2_watch`, `pl_r3_opponents`, `deck_rail`, `deck_collars`, `deck_lighthouse`, `deck_seasick`, `lounge_plate`, `lounge_watch`, `lounge_galley`, `lounge_benches`, `lounge_binder`, `inya_rematch`, `stern_wake`, `stern_cage`, `bridge_overlook`, `bridge_chart`, `bridge_binoculars`, `bridge_list`, `meet_ed`, `meet_viktor`, `meet_mikoto`, `meet_branden`, `meet_eberhart`, `meet_gideon`, `meet_tomi`, `meet_anni`, `table_challenge_gideon`, `inya_rolls`, `ferry_pippa_georgie`, `meet_magnus`, `meet_noor`, `meet_livvie`, `meet_junho`, `meet_eloise`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_umbra`, `or_lunch_tables`, `tf_notice`, `or_tour_commons_talks`, `wake_3`, `umb_rollcall`, `end_3`, `bf_4`, `bf_figures`, `bf_light`, `bf_dance`, `bf_shell`, `bf_round`, `tf_choice`, `q_mikoto_asks`, `freya_open`, `q_sunny_start`, `q_sunny_lesson`, `q_eberhart_dawn`, `q_inya_rounds`, `q_baylee_steps`, `q_branden_fire`, `q_inya_hutch`, `q_sunny_train`, `cup_watch`, `cup_r2`, `sunny_cove`, `lilia_recruit`, `umb_storm`, `sleep`, `bedtime`
+- Kurzauftritte (1–2 Zeilen): `meet_jessica`, `meet_ashton`, `meet_victoria`, `meet_cas`, `meet_sunny`, `meet_marit`, `ferry_freddie`, `meet_rafa`, `ferry_abel`, `meet_rana`, `meet_teobalt`, `meet_hedda`, `meet_freya`, `meet_trixie`, `meet_maisie`, `meet_fiona`, `meet_leona`, `meet_sammy`, `meet_tobias`, `meet_dmitri`, `pl_r1_watch`, `pl_r2_watch`, `pl_r3_opponents`, `deck_rail`, `deck_collars`, `deck_lighthouse`, `deck_seasick`, `lounge_plate`, `lounge_watch`, `lounge_galley`, `lounge_benches`, `lounge_binder`, `inya_rematch`, `stern_wake`, `stern_cage`, `bridge_overlook`, `bridge_chart`, `bridge_binoculars`, `bridge_list`, `meet_ed`, `meet_viktor`, `meet_mikoto`, `meet_branden`, `meet_eberhart`, `meet_gideon`, `meet_tomi`, `meet_anni`, `table_challenge_gideon`, `inya_rolls`, `ferry_pippa_georgie`, `meet_magnus`, `meet_noor`, `meet_livvie`, `meet_junho`, `meet_eloise`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_umbra`, `or_lunch_tables`, `tf_notice`, `or_tour_commons_talks`, `wake_3`, `umb_rollcall`, `end_3`, `bf_4`, `bf_figures`, `bf_light`, `bf_dance`, `bf_shell`, `bf_round`, `tf_choice`, `q_mikoto_asks`, `freya_open`, `q_sunny_start`, `q_sunny_lesson`, `q_eberhart_dawn`, `q_inya_rounds`, `q_baylee_steps`, `q_branden_fire`, `q_inya_hutch`, `q_sunny_train`, `cup_watch`, `cup_r2`, `sunny_cove`, `lilia_recruit`, `umb_storm`, `q_teobalt_pipe`, `sleep`, `bedtime`
 
 ### Kennenlernen (`met_baylee`)
 
@@ -449,6 +450,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `q_baylee_later` ← `q_baylee_storm` (Tag 11–69, „Before the Storm III – Fünf Aufgaben, drei Paar Hände“) → Logik in 71-q-baylee.js
 - `q_baylee_promised` ← `q_baylee_dawn` (Tag 9–69, „Before the Storm II – Drei Morgen im Heu“) → nirgends gelesen
 - `q_baylee_refused` ← `q_baylee_storm` (Tag 11–69, „Before the Storm III – Fünf Aufgaben, drei Paar Hände“) → Logik in 71-q-baylee.js
+- `q_teobalt_h_baylee` ← `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“) → `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“)
 - `rc_ask_baylee` ← System 95-recipes.js → nirgends gelesen
 - `rel_nathan_baylee` ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) → nirgends gelesen
 - `told_baylee_nerves` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → nirgends gelesen

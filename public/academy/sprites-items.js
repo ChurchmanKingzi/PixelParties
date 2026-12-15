@@ -66,6 +66,14 @@
     noor_ruling: { name: "Noor's Ruling", kind: 'paper', use: "A keepsake. Noor's ruling on the island final, in fair copy, with your name on it as witness.",
       text: "Two sheets, folded once, the fold pressed with a thumbnail. IN THE MATTER OF THE ISLAND FINAL. At the bottom: N. Al-Sayed, Judge.",
       px: ['....KKKKKKKKKKK.', '....K111111111K.', '.KKKKKKKKKKK11K.', '.KHHHHHHHHHK11K.', '.KH3333333HK11K.', '.KHHHHHHHHHK11K.', '.KH2222H22HK11K.', '.KH22H2222HK11K.', '.KH222H222HK11K.', '.KHHHHHHHHHK11K.', '.KH22222HHHK11K.', '.KHHHHHHHHHK11K.', '.KHdHdHHgEHK11K.', '.KHHdHdgEJHKKKK.', '.KHHHHHHgHHK....', '.KKKKKKKKKKK....'] },
+    // Quest „The Thing That Can't Be Scheduled“ (71-q-teobalt.js): Teobalts Ordner für die drei Tage (Pockets › Folder, 71-q-teobalt-rota.js;
+    // bei der Rückkehr zurück an ihn) und das Andenken, ein Streifen seines Dienstplans (Text mit Spielernamen: Getter unten)
+    teobalt_folder: { name: "Teobalt's Folder", kind: 'paper', use: "Lent to you by Teobalt for three days. In your Pockets, under Folder: the list, the keys, the numbers, the budget, and a last page.",
+      text: "A gray ring binder with colored tabs down the side. On the spine, in label tape: IN CASE.",
+      px: ['................', '.KKKKKKKKKKKKK..', '.K22222222222KC.', '.K2KKKKKKKK22KC.', '.K2K1111111K2Ko.', '.K2K1kkkkk1K2Ko.', '.K2K1111111K2KQ.', '.K2KKKKKKKK22KQ.', '.K22222222222KY.', '.K23232323232KY.', '.K22222222222KJ.', '.K22222222222KJ.', '.K22222222222K..', '.K33333333333K..', '.KKKKKKKKKKKKK..', '................'] },
+    teobalt_roster: { name: "Teobalt's Duty Roster", kind: 'paper', use: "A keepsake. The bottom strip of Teobalt's duty rota, torn off and written on for you, the night he came back.",
+      text: "A strip torn neatly off the bottom of a duty rota, along a ruler he didn't have. On it, in teal ink, one line.",
+      px: ['................', '................', '..KKKKKKKKKKKK..', '.KHHHHHHHHHHHHK.', '.KH2H22H222H2HK.', '.KHHHHHHHHHHHHK.', '.KHCCCHCCCCHCCK.', '.KHCCHCCCHCCCHK.', '.KHHHHHHHHHHHHK.', '.KH1H1HH1HH1HHK.', '.K1K1K1K1K1K1K..', '..K.K.K.K.K.K...', '................', '................', '................', '................'] },
     birdseed: { name: "Birdseed", kind: 'tool', shop: "Hob Penhallow's tackle shop", use: "Scatter it at a feeder to bring seed-eating birds in.",
       text: "A paper sack of millet and sunflower seeds. Every sparrow on the island can hear it rustle.",
       px: ["................", "....z.zz.zz.z...", "...zAFSFBAFABKK.", "...zBFzFBzFBzKK.", "...zBBzBBBzBBK..", "..zAFAFBFFFBBBK.", "..zA1SSSSyy2SFK.", "..zASfjJSSESSAK.", "..zASjEbESJjSFK.", "..zFSJbZbJSSSAK.", "..zASgEbEgSyyFK.", "..zASSgESS2S2FK.", "..zAAFTFAFFFFBK.", "..zAFATAFFFBFBK.", "..zAAFTFFFBBBBK.", ".SbAKKKKKKKKKKF."] },
@@ -448,6 +456,14 @@
       let k = null; try { k = typeof S !== 'undefined' && S && S.vars ? S.vars.maisie_fuse : null; } catch (e) {}
       const t = TAG[k]; if (!t) return base;
       return "A cartridge fuse, " + t[0] + ", soldered into a ring of wire and hung on a cord. The tag on it, punched out of red label tape, says: " + t[1];
+    } });
+  })();
+  // „Teobalt's Duty Roster“: die Zeile trägt Rowans Nachnamen in Teobalts Großbuchstaben (LNAME aus 05-helpers.js)
+  (function () {
+    const it = P.items.teobalt_roster, base = it.text;
+    Object.defineProperty(it, 'text', { enumerable: true, configurable: true, get: () => {
+      let n = null; try { if (typeof S !== 'undefined' && S && typeof LNAME === 'function') n = String(LNAME(S)).toUpperCase(); } catch (e) {}
+      return n ? "A strip torn neatly off the bottom of a duty rota, along a ruler he didn't have. On it, in teal ink: " + n + ": OFF DUTY, PERMANENTLY." : base;
     } });
   })();
   // „Noor's Ruling“: unter Noors Unterschrift steht Rowan als Zeuge (Initiale und Nachname nach Wahl des Spielers, INIT/LNAME aus 05-helpers.js)

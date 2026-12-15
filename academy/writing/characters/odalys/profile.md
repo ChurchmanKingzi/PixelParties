@@ -71,6 +71,7 @@ Odalys Fuentes, 55, Köchin und Hausmutter der Commons (Bungalow 1: Küche und i
 - **Rowan im Haus:** Rowan schläft in Bungalow 7 (mit Nathan und Baylee), sie in Bungalow 1. Frühstück 06:00, Abendessen 18:00, Ruhe ab 22:00.
 - **Quest „Under the Bunk“ (Inya):** Sie zählt die Greens wie die Teller und wusste vom Kaninchen („I cook for thirty. I count the greens.“, `odalys_x_counts_greens`, Wortlaut aus QUESTS.md; O-158). Hinter ihrer Küche der alte Auslauf (auf der Karte schon immer da, ohne Dach) „from before the fox. We do not talk about the fox.“ (`odalys_x_old_run`); fünfte Hausregel „Five! Everybody feeds the rabbit!“ Bettwäsche-Runde: montags ab acht von Bungalow 2 aufwärts, donnerstags von 7 abwärts, zwanzig Minuten je Haus, Kreide an der Küchentür, sie schaut unter jedes Bett (`odalys_x_sheets_round`, O-159). Sonntags füttert sie Commodore (Löffelfleck auf der Rota, Salat in der Streu, den Inya nicht mag).
 - **Quest „Two Columns“ (Livvie):** Weiß es schon, bevor Rowan fragt („I know everything in this kitchen before it is in this kitchen.“). Lässt beim Abendessen eine alte Keksdose mit Schlitz herumgehen, ohne Rede, gibt selbst fünfzig zuerst und beobachtet ab dann Livvies Teller (`q_livvie_mama`, `q_livvie_tin_done`); „Now you have nothing to count. Eat.“ Die Blechdose steht seitdem auf ihrem Tresen.
+- **Quest „The Thing That Can't Be Scheduled“ (Teobalt):** Startet sie, ohne zu bitten: ein Teller unter einem Tuch für „the boy from up the hill with the clipboard“, „Food is not a favor. Food you just bring.“, und sieht Rowan dabei demonstrativ nicht an (`q_teobalt_start`). In ihrer Küche hängen jetzt Teobalts Aushang (über der Arbeitsplatte) und der Boiler mit dem Boilerbuch am Nagel; der Haupthahn der Reihe ist das rote Rad unter ihrer Küchentreppe (Rowan kann sie fragen). Während Teobalts drei Tagen zu Hause zwei Kisten vom Tor, Brot aus the Mess, die Bestellung an den Stadtkarren. Verpasst Rowan Teobalt am Mittwoch bis zwölf, gibt sie ihm den halben Ordner in ihrer Küche („He sat in my kitchen at seven this morning and did not eat“); eine Nachricht für Silas legt sie unter die Zuckerdose („He comes for his bread at ten“). Bei der Rückkehr stellt sie zwei Schüsseln hin.
 
 ## Beziehungen
 - **Nathan:** „Loud, hungry, rude: exactly her kind of boy.“ Ihr Liebling, den sie nie so nennt; er liest ihr am Montag die ganze Rangliste vor.
@@ -89,7 +90,7 @@ Odalys Fuentes, 55, Köchin und Hausmutter der Commons (Bungalow 1: Küche und i
 
 **Stammdaten (Bibel):** 55 J. · **weiblich (she/her)** · null B1 (kitchen and quarters) · Deck „The Spoon (her late son Rafael's Spice deck around Zamorin)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (28)
+### Auftritte in erzählten Szenen (33)
 
 - Tag 1 08:00 · `meet_rafa` (character/optional, 4 Zeilen) — Neben dem Gepäckkäfig steht Rafa Okonjo vor der Kombüsentür und schenkt aus dem größten Kessel des Schiffs Ingwer-Zitronen-Honig mit Pfeffer aus – aber nur an …
 - Tag 1 10:40 · `ferry_docks` (spine/mandatory, 7 Zeilen) — Kapitän Stroud zählt alle von Bord, Rowan betritt den Steg und lernt Cati von der Post kennen. Auf dem Quad begrüßt Kanzlerin Vicar den Jahrgang, Octavia Sterl…
@@ -107,9 +108,10 @@ Odalys Fuentes, 55, Köchin und Hausmutter der Commons (Bungalow 1: Küche und i
 - Tag 6 21:45 · `nm_soup` (spine/skippable, 4 Zeilen) — Wer mit dem letzten Karren heimkommt und in die Commons-Küche geht, findet Mama Odalys mit dem Topf, den sie für die Heimkehrer stehen gelassen hat. Sie will s…
 - Tag 11 15:30 · `umb_tea` (side/skippable, 5 Zeilen) — Tavita löst sein „Two's a cup of tea with Mama“ ein: In Odalys' Küche gibt es Kekse statt Strafe und die Frage „Where were you, bro?“, auf die Rowan auf drei A…
 - Tag 12–75 18:30 · `q_inya_leg` (side/skippable, 7 Zeilen) — Das Bein ist verheilt, aber schief: Es schiebt nicht mehr. Draußen wäre er ein langsames Kaninchen unter einem Bussard, auf die Fähre will Inya ihn nicht geben…
+- Tag 15–25 18:00 · `q_teobalt_start` (side/skippable, 4 Zeilen) — Nach dem Abendessen bei Mama steht ein Teller unter einem Tuch für „the boy from up the hill with the clipboard“. Mama bittet niemanden („Food is not a favor. …
 - Tag 18 19:00 · `inya_bday_cake` (side/optional, 4 Zeilen) — Inyas Geburtstag in Mamas Küche: Tres leches mit einem streng blickenden Spritzhasen, Livvie schenkt Batterien fürs Radio, Rana einen Bleistift an einer Schnur…
 - täglich 18:00 · `commons_supper` (frame/optional, 4 Zeilen) — Ab Tag 2 steht Mama Odalys von 18:00 bis 19:30 in der Küche und gibt Abendessen aus. An bestimmten Abenden kündigt sie den nächsten Tag an; sonst gibt es eines…
-- Kurzauftritte (1–2 Zeilen): `bf_figures`, `bf_song`, `bf_shell`, `bf_embers`, `freya_public`, `trixie_cake`, `q_nathan_leads`, `lilia_recruit`, `umb_storm`, `q_livvie_tin`
+- Kurzauftritte (1–2 Zeilen): `bf_figures`, `bf_song`, `bf_shell`, `bf_embers`, `freya_public`, `trixie_cake`, `q_nathan_leads`, `lilia_recruit`, `umb_storm`, `q_livvie_tin`, `q_teobalt_call`, `q_teobalt_days`, `q_teobalt_pipe`, `q_teobalt_return`
 
 ### Kennenlernen (`met_odalys`)
 

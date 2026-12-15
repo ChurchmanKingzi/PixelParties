@@ -78,6 +78,7 @@ Tobias Crowe, 20, Competitive Player, Bungalow 6, ist ein Dieb mit Regeln und ei
 
 **Nach der Cup-Liste (`cupwk_row`, Tag 21/22):** „Name's on every box of them cards. Mine never got on nothing but a list at the docks.“ (`tobias_x_felt_lied_to`).
 - **Quest „Two Columns“ (Livvie):** Setzt seinen Namen für Livvies Postanweisung („Her coins, my name. Ain't nothing to it.“) und will nicht, dass es jemand erfährt („And you never asked me, Vance. Yeah?“).
+- **Quest „The Thing That Can't Be Scheduled“ (Teobalt):** Beim Rohrbruch in Bungalow 2 hilft er ab Zuneigung 35 (wischen, tragen, nicht das Rohr selbst), sonst: „Ain't my pipe, Vance.“ (`q_teobalt_h_tobias`). Jede Zeile mit seinem Merkmal.
 
 ## Beziehungen
 - **Sammy:** schützt ihn, ohne dass Sammy es merken soll; sieht auf, wenn Sammy reinkommt (`tobias_x_watches_for_sammy`). Sammys Mantel ist für ihn Mut, kein Witz.
@@ -94,7 +95,7 @@ Tobias Crowe, 20, Competitive Player, Bungalow 6, ist ein Dieb mit Regeln und ei
 
 **Stammdaten (Bibel):** 20 J. · **männlich (he/him)** · CP · commons B6 · Deck „Smash and Grab (Andras, with Sid)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (28)
+### Auftritte in erzählten Szenen (29)
 
 - Tag 1 08:00 · `meet_tobias` (character/optional, 58 Zeilen) — Auf der mittleren Bank des Vordecks sitzt ein schwarzhaariger Junge mit gebrochener Nase, Hände in den Taschen, neben einer silbernen Deckbox, die nicht ihm ge…
 - Tag 1 11:20 · `row_b6` (character/optional, 29 Zeilen) — Auf der Veranda von Bungalow 6, gleich neben Rowans eigenem, halten drei Jungen sorgfältig Abstand voneinander: Sammy brütet im schwarzen Mantel am Rand des Sc…
@@ -111,7 +112,7 @@ Tobias Crowe, 20, Competitive Player, Bungalow 6, ist ein Dieb mit Regeln und ei
 - Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
 - Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
 - Tag 21–22 09:00 · `cupwk_row` (side/optional, 4 Zeilen) — Am Sonntag nach dem Cup liegt Gebäck „FOR MISS KABOOM“ auf Inyas Stufe; Hedda und Tobias fühlen sich belogen, Nathan zählt ihre Ranked-Niederlagen. Rowan bezie…
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `supper_call`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_lunch_tables`, `or_tour_commons_talks`, `lore1_frame`, `bf_4`, `bf_5`, `date_fiona`, `bf_embers`
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `supper_call`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_lunch_tables`, `or_tour_commons_talks`, `lore1_frame`, `bf_4`, `bf_5`, `date_fiona`, `bf_embers`, `q_teobalt_pipe`
 
 ### Kennenlernen (`met_tobias`)
 
@@ -357,6 +358,7 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
 
 - `chal_tobias_no` ← `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) → nirgends gelesen
 - `pl2_tobias` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) → Freetime tobias, Logik in 47-placement-afternoon.js
+- `q_teobalt_h_tobias` ← `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“) → `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“)
 - `rel_freya_tobias` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → nirgends gelesen
 - `rel_sammy_tobias` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → nirgends gelesen
 - `rel_tobias_dmitri` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
