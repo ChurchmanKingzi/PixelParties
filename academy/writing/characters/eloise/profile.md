@@ -89,6 +89,7 @@ Eloise lebt so vollständig im Malen, dass für alles andere wenig Platz bleibt:
 - **Flags, auf die Text reagieren MUSS:** `met_eloise` (kein sicheres Kennenlernen!), `eloise_time_promise`/`eloise_time_kept`, `eloise_said_lids` (Jun-ho).
 - **Gesetzt, aber nirgends gelesen:** `chal_eloise_no`, `rel_eloise_marit` (Rowan erzählte ihr, Marit sei laut; sie könnte ihm später sagen, dass sie recht hatte, „nearly always a warm color“).
 - Keine Szene für `tod` (sie war nicht am Feuer); keine Story-Szene nach Tag 1.
+- **Viktors Quest „A Face from Life“ (Akt 3):** Auf Rowans Bitte schreibt sie VIKTOR — ROWAN grün auf die Hand und setzt sich zu einer Sitzung stumm dazu; malt Rowan als Farbstreifen und sagt Viktor: „Nobody's lines are where their color is.“ Unter Rowans Auge gehe die Farbe „a little violet“ (`eloise_x_q_stripes`). Danach trägt Viktors Zeichnung Farbe.
 
 ## Beziehungen
 - **Marit** (201): bringt Suppe, die Eloise malt und kalt isst; „louder on Tuesdays and Fridays“ (Studio); Eloise hat sie neunmal gemalt. Am Sturmtag (23) wäre sie diejenige, die das Fenster offen lassen will.
@@ -102,20 +103,20 @@ Eloise lebt so vollständig im Malen, dass für alles andere wenig Platz bleibt:
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · GD · rare R201 · Deck „Vernissage (illusion Spells; her own hand-painted cards around real Heroes)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (11)
+### Auftritte in erzählten Szenen (12)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 3 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 15:24 · `pl_r3_watch` (spine/optional, 3 Zeilen) — Zuschau- und Danach-Szenen für alle Tische der Runde 3 (viele alternative Paarungen je nach Ast).
 - Tag 1 · `meet_eloise` (character/optional, 93 Zeilen) — Unter einem offenen Fenster der Lounge kniet Eloise auf der Bank und malt den Salon als Farbstreifen; sie bittet Rowan, stillzustehen, weil das Licht durch sei…
 - Tag 4 07:10 · `bf_4` (frame/mandatory, 5 Zeilen) — Der Morgen nach Fionas Feuer: Wer dabei war, ist leise; wer nicht dabei war (Nathan, Trixie), bohrt, und alle Anwesenden antworten mit Regel eins. Mama bringt …
-- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `or_tour_rare_tower_talks`, `lunch_3_tables`, `lunch_4_tables`, `lunch_5_tables`
+- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `or_tour_rare_tower_talks`, `lunch_3_tables`, `lunch_4_tables`, `lunch_5_tables`, `q_viktor_sit`
 
 ### Kennenlernen (`met_eloise`)
 
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_eloise` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
 - Möglich auch in: `meet_eloise` (Tag 1, „Eloise malt den Salon“), `bf_4` (Tag 4, „Frühstück, Donnerstag (nach Truth or Dare)“), Freetime eloise
 
-### Was Rowan über Eloise Lafayette erfahren kann (54 Fakten)
+### Was Rowan über Eloise Lafayette erfahren kann (55 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -154,6 +155,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `eloise_x_placement_r2` [event] She lost to Baylee in her second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id]]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `eloise_x_theater_banner` [event] She painted the theater club's banner at the Club Fair instead of joining anything; her letters are not level. — *möglich*: Freetime junho [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime marit [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime felix [wenn nicht !s.flags["met_" + id] › wenn nicht !!s.flags[F] › wenn k.indexOf(WHE…]
 - `eloise_x_tide_pools` [event] After her placements she walked until the island ran out, out to the tide pools, and did not notice the tide coming in round her rock. — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `eloise_x_q_stripes` [opinion] She told Viktor that nobody's lines are where their color is: under your eye, she says, your color goes a little violet. — *möglich*: `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) [über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { c…]
 - `eloise_want` [want, tief] To paint the thing on the other side of the card and have it look back. — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
 - `eloise_fear` [fear, tief] That there is nothing behind the eye; that the fog is all of her. — **offen**
 - `eloise_like_1` [like] Sitting for her, patiently — **offen**
@@ -199,7 +201,7 @@ Her route is gentle and odd: she asks him to pose, forgets he is there, and then
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("eloise", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (66):
+- Quellen (67):
   - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Stood still for her“ [wenn nicht met_eloise › Option „Stand still.“]
   - +1 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Stayed anyway“ [wenn nicht met_eloise › Option „"How long do you need? I'm not good at being lo…]
   - +3 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Said what it felt like“ [wenn nicht met_eloise › Option „"That's how the stairs felt. Everyone a color, …]
@@ -223,6 +225,7 @@ Her route is gentle and odd: she asks him to pose, forgets he is there, and then
   - +2 `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) „Came and stood, as promised“ [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the foot of th…]
   - +1 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Didn't hurry her“ [über isle_eloise › wenn nicht isle_eloise_done › wenn CHAL_PRE(s) && !!s.flags[…]
   - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Didn't hurry her“ [über isle_eloise › wenn nicht isle_eloise_done › wenn CHAL_PRE(s) && !!s.flags[…]
+  - +1 `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) „Asked her to sit with us“ [über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { c…]
   - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
@@ -307,6 +310,7 @@ Her route is gentle and odd: she asks him to pose, forgets he is there, and then
 - `eloise_time_kept` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) → `meet_eloise` (Tag 1, „Eloise malt den Salon“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `eloise_time_promise` ← `meet_eloise` (Tag 1, „Eloise malt den Salon“) → `meet_eloise` (Tag 1, „Eloise malt den Salon“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), Freetime eloise
 - `pl2_eloise` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) → `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Logik in 47-placement-afternoon.js
+- `q_viktor_h_eloise` ← `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) → nirgends gelesen
 - `rel_eloise_marit` ← `meet_eloise` (Tag 1, „Eloise malt den Salon“) → nirgends gelesen
 
 Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).

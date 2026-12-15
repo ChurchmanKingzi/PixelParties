@@ -114,6 +114,7 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
 - **Schaden (Spielgestalter 9.12.2026):** Ed lebt ständig in Gefahr, sich ernsthaft zu verletzen. Verletzungen ohne Folgeschäden sind auch in Akt 1 erlaubt (Platzwunde, Verstauchung, Prellung, ein Besuch auf der Krankenstation, auch als Szene); verboten bleiben Brüche, Koma und alles, was bleibt. Der Verband (Möwe) und die Wall of Fame sind Vergangenheit.
 - **Expedition Nummer eins (`ed_exped1`, Tag 10, Tide Pools):** WHOOM, Tomis Quittungen; Ed will auf den Sims an der Kehle. Gürtel halten (`ed_exp1_belt`) oder Wellen zählen (`ed_exp1_count`) → `ed_exp1_safe` (Bibel `ed_e1`); von oben lachen → aufgeschürftes Knie, Viktor zieht ihn am Kragen heraus (`ed_exp1_graze`); zurückhalten → `ed_exp1_kept`. Spielt `umb_invite` vorher an den Pools, beginnt die Szene nach dem WHOOM.
 - **Nachklänge (Freetime, einmal):** Smug Coin genommen/abgelehnt; Zaun (`umb_ed_kept_out`: „I've decided it was a rescue.“), Gürtel, Silas („lad“), Janitor hole, Wasserfall-Sims, Nein zu Nummer zwei („Number Three. In pen.“); Expedition eins (sicher / Knie).
+- **Viktors Quest „A Face from Life“ (Akt 3):** Ed will auch gezeichnet werden („I asked like nine times.“ – „Eleven.“) und wettet mit Rowan um ein Duell (sein Deck). Gewinnt Ed, zeichnet Viktor ihn zuerst, als Affen mit Cowboyhut, und Ed ist begeistert (`ed_x_q_monkey`). Gewinnt Rowan, trägt Ed Staffelei und Kocher zu jeder Sitzung („Best bet I ever lost!“, `ed_x_q_carried`) und hält einmal im Regen eine grüne Plane auf zwei Angelruten. Kein Auftritt, solange seine eigene Quest nach der Niederlage an den Gull Stacks kalt ist.
 
 ## Beziehungen
 - **Viktor:** Zimmergenosse und Held. Ed geht ihm voraus, seit Viktor ihm das Folgen verboten hat; Viktor trägt eine zweite Wasserflasche.
@@ -130,7 +131,7 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · CP · commons B5 · Deck „Monkee Rodeo (Monkees)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (35)
+### Auftritte in erzählten Szenen (37)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 8 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_opponents` (spine/optional, 8 Zeilen) — Zwischen Runde 1 und 2 stehen die fertigen Spielerinnen und Spieler vor und in den Domes. Rowan spricht mit Rox, Rana, Tomi, Hedda, Inya, Ed und anderen; Natha…
@@ -149,14 +150,15 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
 - Tag 28–75 14:00 · `q_ed_start` (side/skippable, 17 Zeilen) — Am Nachmittag sitzt Ed in der Driftwood Cove auf einem Treibholzstamm und klettert auf nichts: Er hat die Karte von der Wand über seiner Koje genommen und scha…
 - Tag 31–140 13:00 · `q_ed_edge` (side/skippable, 38 Zeilen) — Hinter dem Schild DANGER · UNFENCED CLIFF EDGE sitzt ein alter Eisenring im Fels, darunter spaltet sich die Klippe zu einem Kamin bis zum Sims der Möwen. Ed ma…
 - Tag 31–140 16:00 · `q_ed_rift` (side/skippable, 19 Zeilen) — Hat Rowan das Duell an der Kante verloren, sitzt Ed am selben Abend auf seiner Koje, die Stiefel noch an, wie er gesagt hat. Er springt nicht auf, ruft Rowans …
-- Kurzauftritte (1–2 Zeilen): `ferry_docks`, `pl_r1_watch`, `supper_call`, `day2_morning`, `day2_walk`, `or_tour_commons_talks`, `bf_3`, `umb_rollcall`, `bf_4`, `bf_5`, `bf_dance`, `nm_far_end`, `umb_wrist`, `umb_lore_hint`, `umb_lore10_bell`, `cup_r2`, `umb_ghost_watch`, `umb_last_evening`
+- Tag 63–94 15:00 · `q_viktor_sit` (side/skippable, 12 Zeilen) — Jeden zweiten Tag sitzt Rowan Viktor Modell, werktags um drei, am Wochenende um zehn, an Viktors oder Rowans Ort. Rowan wählt, worüber geredet wird (Tante Dee,…
+- Kurzauftritte (1–2 Zeilen): `ferry_docks`, `pl_r1_watch`, `supper_call`, `day2_morning`, `day2_walk`, `or_tour_commons_talks`, `bf_3`, `umb_rollcall`, `bf_4`, `bf_5`, `bf_dance`, `nm_far_end`, `umb_wrist`, `umb_lore_hint`, `umb_lore10_bell`, `cup_r2`, `umb_ghost_watch`, `umb_last_evening`, `q_viktor_hand`
 
 ### Kennenlernen (`met_ed`)
 
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Ed Venture **nie wieder vor**.
 - Möglich auch in: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), Freetime ed
 
-### Was Rowan über Ed Venture erfahren kann (72 Fakten)
+### Was Rowan über Ed Venture erfahren kann (74 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -207,7 +209,9 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `ed_x_placement` [event] He went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime ed [wenn nicht !!s.flags[k]]
 - `ed_x_placement_r1` [event] He lost to Tobias in his first placement game. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_ed_seen › Option „"How did your game go?"“]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_tobias_seen › Option „"How did your first go?"“]
 - `ed_x_placement_r2` [event] He won his second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) !== "sammy"]
+- `ed_x_q_carried` [event] He lost a bet with you and, as agreed, carried Viktor's easel and stove to every sitting: 'Best bet I ever lost!' — *möglich*: `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) [über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { c…]
 - `ed_x_q_knife` [event] His bone-handled pocketknife was Cody's, given to him at eight with 'Dare ya to keep it sharp.' He cut the old rope off the ring at the Gull Stacks with it and gave it to you: 'Dare ya.' — *möglich*: `q_ed_edge` (Tag 31–140, „The Last Red Cross III – Der Kamin“) [wenn nicht !!(s.flags || {})[k] › wenn nicht ROCK(s) !== "won"]; `q_ed_edge` (Tag 31–140, „The Last Red Cross III – Der Kamin“) [wenn !!(s.flags || {})[k]]
+- `ed_x_q_monkey` [event] He won a bet with you to be drawn first, and Viktor drew him as a monkey in a cowboy hat. Ed thinks it is the best likeness ever made. — *möglich*: `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) [über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { c…]; `q_viktor_hand` (Tag 70–96, „A Face from Life IV – Felix sieht hin“) [wenn !!(s.flags || {})[k]]
 - `ed_x_q_scared` [event] At the Gull Stacks he climbed down the chimney on your rope, properly frightened for the first time in five years, and did it anyway. 'It was AWFUL. I'd do it again.' — *möglich*: `q_ed_edge` (Tag 31–140, „The Last Red Cross III – Der Kamin“) [wenn nicht !!(s.flags || {})[k] › wenn nicht ROCK(s) !== "won"]; `q_ed_edge` (Tag 31–140, „The Last Red Cross III – Der Kamin“) [wenn !!(s.flags || {})[k]]
 - `ed_x_slept_through_tod` [event] He slept through Fiona's Truth or Dare night, asleep at nine, and is wounded that nobody woke him. — *möglich*: Freetime ed [wenn nicht !!s.flags[k]]
 - `ed_x_came_for_volcano` [opinion] He says he would have come to Caldera Key for the word alone, because caldera means volcano. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed › Option „"Your secret's safe. What is a ranch hand doing at …]
@@ -267,7 +271,7 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("ed", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (83):
+- Quellen (85):
   - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Worried about him“ [wenn nicht met_ed › Option „"I can see it. Would you mind coming back over the …]
   - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Asked a practical question“ [wenn nicht met_ed › Option „"That's a very long drop. Does that hand ever get t…]
   - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Argued about fences“ [wenn nicht met_ed › Option „"A hole you can walk down into. Are they going to l…]
@@ -312,6 +316,8 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
   - +2 `q_ed_rift` (Tag 31–140, „The Last Red Cross IV – Die Grenze“) „Apologized properly“ [Option „"I shouldn't have made it a game. It wasn't mine to bet."“]
   - +1 `q_ed_rift` (Tag 31–140, „The Last Red Cross IV – Die Grenze“) „Apologized“ [Option „"I'm sorry. I was trying to help, but I did it wrong."“]
   - +1 `q_ed_rift` (Tag 31–140, „The Last Red Cross IV – Die Grenze“) „Asked what I wanted“ [Option „"Only if you want to. Not for the map."“]
+  - +1 `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) „Held the tarp“ [wenn nicht V(s, "q_viktor_sday") === s.day › wenn { const w = WX(s), k = HERE(s…]
+  - +2 `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) „Best bet he ever lost“ [über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { c…]
   - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
@@ -336,9 +342,7 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
   - +1 Freetime ed „Learned a knot from me“ [wenn nicht !!s.flags[k] › Option „Get him to teach you the bowline.“]
   - -1 Freetime ed „Said be careful as a goodbye“ [wenn nicht !!s.flags[k] › Option „"Be careful walking back in the dark, all rig…]
   - +1 Freetime ed „Let me look“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"You can look…]
-  - -1 Freetime ed „Said the homework was easy“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Nine times? …]
-  - -1 Freetime ed „Tried to sit me down for a talk“ [wenn nicht !!s.flags[k] › Option „"Slow down on the hot dogs."“ › wenn f.every(…]
-  - … und 13 weitere
+  - … und 15 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -403,6 +407,7 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
 - `q_ed_cody_asked` ← `q_ed_hunt` (Tag 28–120, „The Last Red Cross II – Drei Fragezeichen“) → Logik in 71-q-ed.js
 - `q_ed_second` ← `q_ed_rift` (Tag 31–140, „The Last Red Cross IV – Die Grenze“) → `q_ed_edge` (Tag 31–140, „The Last Red Cross III – Der Kamin“)
 - `q_ed_sorry` ← `q_ed_rift` (Tag 31–140, „The Last Red Cross IV – Die Grenze“) → `q_ed_rift` (Tag 31–140, „The Last Red Cross IV – Die Grenze“), Logik in 71-q-ed.js
+- `q_viktor_ed_carry` ← `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) → nirgends gelesen
 - `rel_ed_viktor` ← `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) → nirgends gelesen
 - `t8_gus_ed` ← System 94-town-d.js → nirgends gelesen
 - `umb_ed_belt` ← `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) → Logik in 93-talk-g2.js

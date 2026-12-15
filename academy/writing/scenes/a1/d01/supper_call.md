@@ -178,7 +178,7 @@ Laut, warm, chaotisch-gemütlich; ein Ensemble-Abend, an dem „nothing remotely
 - weiß `fiona_x_says_grace` („She says grace at Mama's table, because somebody has to thank the bea…“) → Freetime fiona
 - weiß `leona_x_seat_by_door` („She always takes the seat by the door, the best one for watching who …“) → Freetime leona
 - weiß `odalys_x_house_rules` („Her Commons rules: nobody eats alone, nobody skips breakfast, quiet f…“) → `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“)
-- `met_viktor` → `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“), `umb_rope` (Tag 7–8, „Wer hält ein Seil?“), Freetime leona, Logik in 93-talk-g2.js
+- `met_viktor` → `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“), `umb_rope` (Tag 7–8, „Wer hält ein Seil?“), Freetime leona, Logik in 71-q-viktor-likeness.js, +1
 - `supper_leona_viktor` → Freetime leona, Freetime viktor
 - `supper_done` → `first_night` (Tag 1, „Die erste Nacht in Bungalow 7“), `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), Freetime inya, Logik in 49-card-gifts.js, Logik in 91-ambient.js, Logik in 93-talk-g1.js, +2
 <!-- GEN:END -->

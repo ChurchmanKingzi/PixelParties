@@ -43,7 +43,7 @@ Viktor Hale, 21, ist der Mann mit dem Kompass. Er kam spät und unter eigenem Na
 - **Wer es weiß:** Ashdown ahnt es seit dem Namensaufruf (sie stockt bei „Hale, V.“, `umb_rc_*`), Silas weiß es (Kinderzeichnung VIKTOR in Zimmer 9, „He knew on the quay“, `umb_door`), Josie behandelt ihn wie jemanden, den sie kennt (Doubles, zerrissener Zettel), sagt nichts. Felix merkt, dass seine Hintergründe Vermessungen sind, und fragt nicht. Ed und Leona wissen nichts; Viktor will das so („Not Ed … Not Leona.“, `umb_journal`).
 - **Die Träume** (`umb_ruins_night`): auf der Insel jede Nacht dieselbe Stimme des Vaters, die zählt; „Vitya, you've got taller“; er wacht mit Stiefeln an auf dem Pfad auf. Nur wer `viktor_journal_seen` hat, hört das. In der Freetime höchstens als Folge („Slept. Boots off.“), nie als Deutung.
 - **Was er nicht weiß und nicht ahnen darf (Akt 1):** Portal, dass der Vater lebt, wer das Paket schickte (Ashdown, offen), was die zwölf fehlenden Blätter enthalten, was hinter der Tür liegt. Er sagt nie etwas, das „crossing“ oder „keep the time“ deutet; er wiederholt den Satz höchstens („Whatever either of those means.“).
-- **Kleinere:** Er schläft nicht in Bungalow 5, wenn er es vermeiden kann (`viktor_1`; „It isn't the snoring.“). Er fällt in zwei Kursen durch (`viktor_5`, noch nirgends gelernt). Er hat die Zaunlücke geschnitten und flickt sie selbst („The groundsman thinks the groundsman did it.“).
+- **Kleinere:** Er schläft nicht in Bungalow 5, wenn er es vermeiden kann (`viktor_1`; „It isn't the snoring.“). Er fällt in zwei Kursen durch (`viktor_5`, gelernt in `q_viktor_start` auf Nachfrage). Er hat die Zaunlücke geschnitten und flickt sie selbst („The groundsman thinks the groundsman did it.“).
 
 ## Wünsche und Ängste
 - **Wunsch** (`viktor_want`): wissen, was wirklich geschah, und heimbringen, was heimzubringen ist. Klein und täglich: das Gelände auf Papier bringen, bevor das Gras zurückkommt („Somebody ought to have it on paper.“).
@@ -77,6 +77,7 @@ Viktor Hale, 21, ist der Mann mit dem Kompass. Er kam spät und unter eigenem Na
 - **Feste Details:** Bett an der Tür in B5, nie benutzt; Mulligan samstags 18:00 (Tag 6, 13, 20), doppelter Kaffee, Zettel „V. HALE“, Josie zerreißt ihn; ab Tag 15 abends 18–20 Netze flicken im Bootshaus; Gull Rock: „He signed first. He would.“ (`umb_islet_viktor`).
 - **Ungelesene Flags als Anknüpfung:** `viktor_case_*` (Rowan hat welchen Fall gehört → später darauf verweisen statt neu erzählen), `viktor_baseline`, `or_viktor_keeper`, `or_viktor_ridgepath`, `umb_rc_viktor`, `umb_boat_viktor` (Finger auf UMBRA II), `umb_islet_viktor`, `umb_star_eye_viktor`, `umb_storm_viktor`, `umb_spoke_for_viktor`, `umb_named_viktor_ashdown`, `chal_viktor_no`, `rel_ed_viktor`, `rel_leona_viktor`; `viktor_warned` hängt an der toten Anhörung.
 - **Freetime-Nachklänge (Arc 1, je einmal, `FWL.viktor` in `93-talk-g2.js`; nie mit `viktor_cut_off`):** Handgelenk bis Tag 16 („Fell out of bed.“ … „Left side.“), Seil („You held the rope … You don't talk about it.“ A pause. „Good.“), Vertrauen („Rowan.“ ohne Pause, die Karte rückt zur Seite), Tagebuch („I read the last page again … It still says the same thing.“). Expedition eins: eigene week2-Zeile, wenn Rowan dabei war.
+- **Quest „A Face from Life“ (eigene, Akt 3, Tag 62–95):** Im Design Lab, eine Lampe, das leere Oval über dem Klippenpfad; Felix' Zettel (orange Stift, „FROM LIFE“, Donnerstag Tag 95, fünf Uhr). Rowan lernt `viktor_9`, `viktor_13`, auf Nachfrage `viktor_5` (GD140 ist einer der zwei Kurse; ein F wäre das zweite → Probezeit, Liste der Kanzlerin). „You'd have to sit still. And I'd have to look at you.“ Sitzungen jeden zweiten Tag (werktags drei, am Wochenende zehn) am Klippenpfad/Wasserfall oder an Rowans Ort (Fährsteg, Stufen von Bungalow 7, Terrassen); Regen → Design Lab. Die Zeichnung: Höhenlinien (`viktor_x_q_contours`), dann Augen („I've never got as far as eyes.“), dann fertig („Done.“). Er lacht einmal laut, über Leonas Zeugin (`viktor_x_q_laughed`). Vatersatz nur bei Trusted + `viktor_journal_seen`: „I drew my father once. After. Got the nose wrong. Didn't do faces after that.“ (`viktor_x_q_father_nose`; auf „After“ geht er nie wieder ein). Ende A: Auszeichnung, Studie an Rowan, er sieht Rowan an; B (Gretas Foto): knapp bestanden, „Mm.“; C: zweites F, Probezeit, „I'm still here.“ (`viktor_x_q_probation`). Danach hängt das Ergebnis an der Kritikwand. Zeichnet Ed als Affen mit Cowboyhut („Hats hold still.“), wenn Ed die Wette gewinnt.
 
 ## Beziehungen
 - **Ed:** Er zählt ihn mit, ohne es zuzugeben („I'm looking at the rocks. He happens to be on them.“), trägt die zweite Flasche, sagt aber „Don't tell Ed“ zu allem, was zählt. Ed bekommt nie das Tagebuch: „He'd go up there with a torch and a song.“
@@ -91,7 +92,7 @@ Viktor Hale, 21, ist der Mann mit dem Kompass. Er kam spät und unter eigenem Na
 
 **Stammdaten (Bibel):** 21 J. · **männlich (he/him)** · GD · commons B5 · Deck „Shifting Sandlands (explorer pile)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (41)
+### Auftritte in erzählten Szenen (46)
 
 - Tag 1 18:00 · `supper_call` (spine/mandatory, 5 Zeilen) — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, …
 - Tag 1 · `meet_viktor` (character/optional, 100 Zeilen) — Ganz vorn am Bug sitzt ein älterer Commons-Student mit Kompass, Seil und Karte und peilt die Insel an; Rowan lernt Viktor Hale kennen, der wenig sagt, die gedr…
@@ -114,6 +115,11 @@ Viktor Hale, 21, ist der Mann mit dem Kompass. Er kam spät und unter eigenem Na
 - Tag 23 18:45 · `umb_storm` (main/skippable, 13 Zeilen) — Der angekündigte Squall fegt über die Commons; Mamas Küche wird zum Rettungsboot. Rowan sucht den Hammer für Baylee, schöpft mit Inya oder kommentiert mit Nath…
 - Tag 24 22:00 · `umb_star_fig` (main/optional, 14 Zeilen) — Mittwochnacht öffnet der Astronomieklub die Kuppel. Pippa belichtet eine Platte vierzig Minuten über dem Nordkamm, Georgie zählt Sterne, Noor korrigiert, Dmitr…
 - Tag 25 22:30 · `umb_door` (main/skippable, 16 Zeilen) — Höhepunkt des Arcs. Donnerstagnacht gehen Viktor und Rowan mit Taschenlampe und Brechstange durch Zaun und Spülküche ins Haus und hinauf. Unter Tür 9 liegt ein…
+- Tag 62–84 16:30 · `q_viktor_start` (side/skippable, 24 Zeilen) — Spätnachmittag auf dem Campus: Im Design Lab brennt nur eine Lampe. Viktor sitzt vor seinem fertigen Hintergrund (der Klippenpfad, metergenau) mit dem leeren O…
+- Tag 63–94 15:00 · `q_viktor_sit` (side/skippable, 46 Zeilen) — Jeden zweiten Tag sitzt Rowan Viktor Modell, werktags um drei, am Wochenende um zehn, an Viktors oder Rowans Ort. Rowan wählt, worüber geredet wird (Tante Dee,…
+- Tag 70–96 16:00 · `q_viktor_hand` (side/skippable, 6 Zeilen) — Felix steht an der Kritikwand und sieht abwechselnd Rowan und die Zeichnung an. Nach dem Leben gezeichnet (Ende A): „First face you've drawn. It's still a surv…
+- Tag 83–90 16:30 · `q_viktor_photo` (side/skippable, 14 Zeilen) — Wenn die Frist drückt, schlägt Rowan vor, Greta Holm ein Foto machen zu lassen. Vor Tag 83 lehnt Viktor ab („Felix said from life.“ … „There's time.“), danach …
+- Tag 95 17:00 · `q_viktor_oval` (side/skippable, 8 Zeilen) — Ist am Donnerstag um fünf nichts fertig, findet Viktor Rowan auf dem Campus: Er hat das Blatt angepinnt, Rowans Boden metergenau, in der Mitte das leere Oval. …
 - Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_watch`, `or_tour_commons_talks`, `bf_3`, `umb_rollcall`, `bf_5`, `lunch_5_tables`, `umb_mulligan_again`, `umb_lore10_bell`, `ed_exped1`, `umb_journal_nudge`, `umb_boat`, `umb_ed_two_ask`, `umb_ed_two`, `umb_ashdown_after`, `umb_sc_leave`, `umb_ghost_watch`, `umb_viktor_sunday`, `umb_last_evening`
 
 ### Kennenlernen (`met_viktor`)
@@ -121,7 +127,7 @@ Viktor Hale, 21, ist der Mann mit dem Kompass. Er kam spät und unter eigenem Na
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Viktor Hale **nie wieder vor**.
 - Möglich auch in: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“), `umb_rope` (Tag 7–8, „Wer hält ein Seil?“), `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“), `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“), Freetime viktor
 
-### Was Rowan über Viktor Hale erfahren kann (91 Fakten)
+### Was Rowan über Viktor Hale erfahren kann (95 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -148,6 +154,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `viktor_x_parcel` [history] His father's field jacket, compass and journal reached him three years ago in a parcel with no letter and no return address. — *möglich*: `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“)
 - `viktor_x_picks_up_oddities` [habit] He picks up things that are where they shouldn't be, because it is usually worth asking how they got there. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"The feather in your hatband. Is that from somewhere too?"“ › wenn !cha…]
 - `viktor_x_plans_climb` [plan] He is reading the winds over the volcano because he means to walk up it. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done › Option „"Everybody else on this beach is looking …]
+- `viktor_x_q_father_nose` [history, tief] He drew his father once, afterwards, and got the nose wrong. He did not draw faces after that. — *möglich*: `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) [über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { c…]
 - `viktor_x_reads_aloud` [habit] He reads his father's handwriting aloud, and his accent changes when he does: 'I learned to talk from a book.' — *möglich*: `umb_storm` (Tag 23, „Die Bö und das nasse Tagebuch“) [wenn nicht !STORM_V(s)]
 - `viktor_x_rope_bridge_night` [habit] He crosses the rope bridge at night, alone past the halfway plank if need be, to reach the ruins field. — *möglich*: `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
 - `viktor_x_rope_on_belt` [body] He carries a coil of real climbing rope at his belt. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „Ask whether the crater is where he's headed first.“ › wenn !chat_ed_2]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor]
@@ -160,18 +167,19 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `viktor_1` [trait] He is almost never in bungalow 5; his bed is made and unslept in, with a rope coiled on it. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done › Option „"Have you been inside your bungalow at al…]; `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht isle_tomi_done]; Freetime ed [wenn nicht !!s.flags[k]]
 - `viktor_2` [trait] He is drawing his own map of the island and it is better than the official one. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Join the crowd at th…]; Freetime viktor [wenn nicht !s.flags["met_" + id] › wenn nicht at(id, s) === k › wenn at(id, s) …]; Freetime viktor [wenn nicht !!s.flags[k]]; Freetime viktor [wenn nicht !!s.flags[k] › Option „"How's the map coming?"“ › wenn KNOWS(s, k)]
 - `viktor_3` [trait] He plays a pile of cards he has found, traded or dug up, and remembers where each came from. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"And the cards? You must have a deck somewhere."“ › wenn !chat_viktor_2]
-- `viktor_4` [trait] He has worked on survey crews on a northern ice sheet and in a southern desert and can sleep anywhere. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"The rope, the compass, the boots. You didn't learn any of that at a ca…]; Freetime viktor [wenn nicht !!s.flags[k] › Option „"Come and swim."“ › wenn f.every(g => g(s))]
-- `viktor_5` [trait] He is failing two courses and does not appear to mind. — **offen**
+- `viktor_4` [trait] He has worked on survey crews on a northern ice sheet and in a southern desert and can sleep anywhere. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"The rope, the compass, the boots. You didn't learn any of that at a ca…]; `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) [über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { c…]; Freetime viktor [wenn nicht !!s.flags[k] › Option „"Come and swim."“ › wenn f.every(g => g(s))]
+- `viktor_5` [trait] He is failing two courses and does not appear to mind. — *möglich*: `q_viktor_start` (Tag 62–84, „A Face from Life I – Das leere Oval“) [Option „"What happens if the oval's still empty on Thursday?"“]
 - `viktor_6` [trait] The field jacket and the compass belonged to someone else, and he checks the compass when he is thinking. — *möglich*: `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“)
 - `viktor_7` [trait] He carries an old leather notebook he reads far more often than he writes in. — *möglich*: `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“)
 - `viktor_8` [trait] He came to the island to find out what happened to someone, and the card game is his cover. — *möglich*: `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“)
-- `viktor_9` [trait] He is studying to be an illustrator, and the one class he never misses is Felix Okoro's Visual Language studio, where he sits at the back and draws ground. — *möglich*: Freetime viktor [wenn nicht !!s.flags[k] › Option „"Is it for a class?"“]; Freetime viktor [wenn nicht !!s.flags[k]]
+- `viktor_9` [trait] He is studying to be an illustrator, and the one class he never misses is Felix Okoro's Visual Language studio, where he sits at the back and draws ground. — *möglich*: `q_viktor_start` (Tag 62–84, „A Face from Life I – Das leere Oval“); Freetime viktor [wenn nicht !!s.flags[k] › Option „"Is it for a class?"“]; Freetime viktor [wenn nicht !!s.flags[k]]
 - `viktor_10` [trait] Every landscape he draws for a card background is a real place on the island, accurate to the meter. — *möglich*: Freetime viktor [wenn nicht !!s.flags[k] › Option „"Is it for a class?"“]
 - `viktor_11` [trait] He and Eloise Lafayette sketch the island side by side at weekends: she paints whoever is in the view, he maps the ground under them. — **offen**
 - `viktor_12` [trait] He collects true crime: strange, unsolved murder cases that he tells flat, like a weather report, whenever a place or a plan strikes him as dangerous (the Saltwren crossing, the Kettlemoor Crater party, the Pennick Strand footprints, Thornrigg Edge). He remembers every name, place and year. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor › Option „"They're issuing it when we land. The letter sa…]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"Bungalow five. You're sharing with Ed, then. The hat, the rail, no fea…]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done]; `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; +4
-- `viktor_13` [trait] He cannot draw a face. Every GD140 piece he hands in is a perfect background, surveyed to the meter, with an empty oval where the face should be; Felix has given him a last deadline. — **offen**
+- `viktor_13` [trait] He cannot draw a face. Every GD140 piece he hands in is a perfect background, surveyed to the meter, with an empty oval where the face should be; Felix has given him a last deadline. — *möglich*: `q_viktor_start` (Tag 62–84, „A Face from Life I – Das leere Oval“)
 - `viktor_x_journal_twelve_pages` [trait] He carries his father's field journal in oilcloth inside his jacket; its last twelve pages were taken out carefully, and the last line left reads: 'Tomorrow, the crossing. Imogen will keep the time and hold the line. If I am right, they are not pictures.' — *möglich*: `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“)
 - `viktor_x_knows_better` [trait] He won't tell anyone their map is wrong: he likes knowing something they don't. — *möglich*: Freetime viktor [wenn nicht !!s.flags[k] › Option „"Will you tell them their map's wrong?"“]
+- `viktor_x_q_contours` [trait] He found the only way he could draw a face: as a survey, with contour lines closing in on the nose and the eyes drawn as two small valleys. — *möglich*: `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) [wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = …]
 - `viktor_x_asked_ridge_path` [event] On the tour he asked where the ridge path goes; past the observatory it is keep-off. — **sicher**: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
 - `viktor_x_counted_initials` [event] On Gull Rock he counted the initials by the bunk without touching them and stopped at A.H.: "Two days' wait. Nine of them. He signed first." — *möglich*: `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“) [über umb_boat › wenn !!(s.flags || {})[k] › wenn f.some(g => g(s)) › Option „As…]
 - `viktor_x_falls_measure` [event] He drew the waterfall three hundred meters from where Mr. Kaboom put it and says the falls are where the stream drops, past the bend. — *möglich*: `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“) [Option „Ask Viktor about the drawing.“]
@@ -181,6 +189,8 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `viktor_x_notch` [event] He found a notch in the island's outline that the printed map does not show; by ten it had proved to be a valley. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor › Option „Look where the third line points. "What is that…]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn met_viktor › wenn viktor_notch&&!viktor_notch_done&&s.minutes>=600]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done › wenn met_viktor&&viktor_notch_done]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done › wenn met_viktor&&viktor_notch&&!viktor_notch_done]
 - `viktor_x_placement` [event] He won at most one of his three placement games. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime viktor [wenn nicht !!s.flags[k]]
 - `viktor_x_placement_r1` [event] He lost to Freya in his first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]
+- `viktor_x_q_laughed` [event] He laughed out loud while drawing you, at Leona's witness who could walk a man's route to the half meter but could not describe his face. — *möglich*: `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) [über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { c…]
+- `viktor_x_q_probation` [event] Felix's studio was his second F of the term. He went before the Chancellor's office and was put on probation. He is still at the Academy. — **offen**
 - `viktor_x_reef_map` [event] On a night reef walk below the cliff path he showed that the official map has the reef about a hundred meters wrong: 'You can't draw a reef from a boat.' — *möglich*: `umb_second_walk` (Tag 9–14, „Riffgang unter dem Cliff Path“)
 - `viktor_x_saw_from_light` [event] He had seen Umbra House from the lighthouse before the tour reached it. — **sicher**: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
 - `viktor_x_skipped_hall` [event] He skipped the morning of Orientation and joined the tour at the Great Arena, walking in from the east, the direction of the Quad and the lighthouse beyond it. — **sicher**: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
@@ -227,9 +237,9 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `ed_4` He cannot hear a warning without wanting to go and look. — `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor › wenn met_ed]
 - `georgie_x_feather_story` She picked up her dark-purple feather on the steps of the hall where she played her first big final, because … — `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"The feather in your hatband. Is that from somewhere too?"“ ›…]
 - `ed_x_crater_plan` He means to walk down into the volcano's crater, and is taking names of who will come. — `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"Bungalow five. You're sharing with Ed, then. The hat, the ra…]
-- `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
-- `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
-- `rowan_2` Learned the game on a cracked phone between folding shifts. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
+- `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]; `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) [wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = W…]
+- `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]; `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) [wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = W…]
+- `rowan_2` Learned the game on a cracked phone between folding shifts. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]; `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) [wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = W…]
 - `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
 - `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
 - `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
@@ -240,7 +250,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `rowan_x_online_handle` Online he plays as Best_Tarleinn and sits in the top ten of the ladder. — `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) [Option „"Online I'm Best_Tarleinn. Top ten."“ › wenn !HEARD(s, "vikto…]; `umb_storm` (Tag 23, „Die Bö und das nasse Tagebuch“) [wenn nicht !STORM_V(s) › wenn f.every(g => g(s)) › Option „"Online I'…]
 - `rowan_fear` Being sent home to the laundromat having proved he only ever belonged on a phone. — `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) [Option „"I'm scared they'll send me home to the laundromat. That I on…]
 - `rowan_x_inside_umbra` He has been inside Umbra House. — `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „"I'm coming in."“]
-- `rowan_1` Raised by his aunt Dee above her laundromat in a rainy northern port town. — `umb_storm` (Tag 23, „Die Bö und das nasse Tagebuch“) [wenn nicht !STORM_V(s) › wenn f.every(g => g(s)) › Option „"My aunt l…]
+- `rowan_1` Raised by his aunt Dee above her laundromat in a rainy northern port town. — `umb_storm` (Tag 23, „Die Bö und das nasse Tagebuch“) [wenn nicht !STORM_V(s) › wenn f.every(g => g(s)) › Option „"My aunt l…]; `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) [wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = W…]
 - `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minut…]
 - `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime viktor [wenn nicht !!s.flags[k]]
 - `rowan_x_at_truth_or_dare` He was at Fiona's Truth or Dare by the fire at the east end of the cove. — Freetime viktor [wenn nicht !!s.flags[k]]
@@ -249,7 +259,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("viktor", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (129):
+- Quellen (144):
   - +2 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Asked about the bearing“ [wenn nicht met_viktor › Option „"What does the compass say?"“]
   - +2 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Kept quiet first“ [wenn nicht met_viktor › Option „Stand at the rail near him and say nothing for …]
   - +1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Wanted quiet too“ [wenn nicht met_viktor › Option „"Is this the quiet end of the ship? I've been l…]
@@ -320,7 +330,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +2 `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“) „Said nothing when it mattered“ [wenn !!(s.flags || {})[k] › Option „Pass him the coffee. Say nothing.“]
   - +1 `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“) „A second night out with him“ [wenn !(s.flags || {})[k]]
   - +1 `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“) „Left him alone with the name“ [wenn nicht !!(s.flags || {})[k] › Option „Leave Viktor to it.“ › wenn s.minutes…]
-  - … und 59 weitere
+  - … und 74 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -366,6 +376,20 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `chal_viktor_no` ← `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) → nirgends gelesen
 - `or_viktor_keeper` ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
 - `or_viktor_ridgepath` ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
+- `q_viktor_alone_told` ← `q_viktor_hand` (Tag 70–96, „A Face from Life IV – Felix sieht hin“) → `q_viktor_hand` (Tag 70–96, „A Face from Life IV – Felix sieht hin“)
+- `q_viktor_c_told` ← `q_viktor_oval` (Tag 95, „A Face from Life V – Das leere Oval an der Wand“) → Logik in 71-q-viktor.js
+- `q_viktor_case` ← `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) → Logik in 71-q-viktor.js
+- `q_viktor_ed_carry` ← `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) → nirgends gelesen
+- `q_viktor_father` ← `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) → `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“), Logik in 71-q-viktor.js
+- `q_viktor_h_eloise` ← `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) → nirgends gelesen
+- `q_viktor_h_felix` ← `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) → nirgends gelesen
+- `q_viktor_h_leona` ← `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) → nirgends gelesen
+- `q_viktor_note` ← `q_viktor_start` (Tag 62–84, „A Face from Life I – Das leere Oval“) → `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“)
+- `q_viktor_t_deck` ← `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) → nirgends gelesen
+- `q_viktor_t_dee` ← `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) → nirgends gelesen
+- `q_viktor_t_laund` ← `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) → nirgends gelesen
+- `q_viktor_talks` ← `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) → Logik in 71-q-viktor.js
+- `q_viktor_tarp` ← `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) → Logik in 71-q-viktor.js
 - `rel_ed_viktor` ← `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) → nirgends gelesen
 - `rel_leona_viktor` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
 - `supper_leona_viktor` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → Freetime leona, Freetime viktor
