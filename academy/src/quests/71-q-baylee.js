@@ -229,7 +229,7 @@ scene("q_baylee_arrive", {
     { goto: "w_windmill", travel: 0 },
     { when: (s) => STG(s) === 3, scene: "q_baylee_steps_farm" },
     { when: (s) => STG(s) === 3, end: true },
-    { mapTo: ["fields", 33, 23] },
+    { mapTo: ["fields", 32, 22] },
     { think: "Hattie's meadow is over the plank bridge, east of the barn.", when: (s) => KOF(s) === 1 }
   ]
 });
@@ -521,10 +521,10 @@ scene("q_baylee_calf", {
     N("Lyta stops in the middle of the yard, splay-legged, bawling, white-eyed at the lightning. Behind her the barn door stands open on the dark, and inside it Maya is calling for her."),
     HA("\"I'll hold the door. You two get her in!\""),
     N("Lyta watches you with one white-rimmed eye. Come within a couple of steps of her and she edges away from you; come right up to her and she bolts, straight, at whatever is in the way."),
-    N("Baylee is at your shoulder, waiting. Which gap he blocks is up to you: the gap by the well, the gap by the cart, or the plank bridge over the ditch."),
+    N("Baylee is at your shoulder, waiting. Which gap he blocks is up to you: the gap by the flower tub, the gap by the cart, or the plank bridge over the ditch."),
     BA("\"Bridge.\""),
     { choice: [
-      OPT("\"Take the gap by the well.\"", [HERD("setGate", "well")]),
+      OPT("\"Take the gap by the flower tub.\"", [HERD("setGate", "well")]),
       OPT("\"Take the gap by the cart.\"", [HERD("setGate", "cart")]),
       OPT("\"Take the bridge.\"", [HERD("setGate", "bridge")])
     ] },
@@ -826,7 +826,7 @@ if (typeof window !== "undefined") (window.ppSpotProviders = window.ppSpotProvid
     && V(s, "q_baylee_after") !== undefined;
   fig("w_windmill", "baylee", "shift", ["fields", 40, 30], "q_baylee_shift", SHIFT_FIG);
   fig("w_windmill", "hattie", "shift", ["fields", 41, 32], "q_baylee_shift", SHIFT_FIG);
-  fig("w_windmill", "baylee", "night", ["fields", 28, 18], "q_baylee_t_ask", BARN);
+  fig("w_windmill", "baylee", "night", ["fields", 28, 19], "q_baylee_t_ask", BARN);
   fig("w_windmill", "hattie", "night", ["fields", 32, 22], "q_baylee_t_hattie", PEN);
   fig("w_windmill", "baylee", "kitchen", ["fields__1", 11, 11], "q_baylee_wrap", KITCHEN);
   fig("w_windmill", "hattie", "kitchen", ["fields__1", 9, 11], "q_baylee_wrap", KITCHEN);

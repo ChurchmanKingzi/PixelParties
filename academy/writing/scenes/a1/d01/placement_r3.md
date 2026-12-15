@@ -118,6 +118,7 @@ Ruhiger, erschöpfter; das Gewicht jedes Spiels ist allen bewusst.
 **Figuren (Anzahl Redezeilen):** hana (38), zeynep (5), baylee (3), dmitri (3), hedda (3), leona (3), maisie (3), nathan (3), sammy (3), trixie (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- weiß `baylee_deck` („Plays Big Stomp! (Gigantisaurs).“) → `q_tobias_leo_back` (Tag 21–92, „Keeley IX – LEO in Filzstift“)
 - `placement_won` → `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“), `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“), +7
 - `placement_lost` → `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“), `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_sunny` (Tag 1, „Sunny auf der Reling“), +3
 <!-- GEN:END -->

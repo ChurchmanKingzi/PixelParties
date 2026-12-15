@@ -572,7 +572,7 @@ W.events.push(
 
 // ═══════════════ Bühnenplätze (STORY.stageAt) ═══════════════
 STORY.stageAt = STORY.stageAt || [];
-STORY.stageAt.push({ id: ID, lid: "broadcast_studio", spot: ["campus_east__1", 9, 8], tag: "q_maisie_show", own: true, scene: "q_maisie_show",
+STORY.stageAt.push({ id: ID, lid: "broadcast_studio", spot: ["campus_east__1", 10, 8], tag: "q_maisie_show", own: true, scene: "q_maisie_show",
   when: (s) => { try { return !!s && SHOW_OPEN(s) && NF("q_maisie_show_seen")(s) && s.minutes >= MIN(18) && s.minutes < MIN(19, 10); } catch (e) { return false; } } });
 STORY.stageAt.push({ id: "gani", lid: "broadcast_studio", spot: ["campus_east__1", 12, 9], tag: "q_maisie_show", own: true, scene: "q_maisie_show",
   when: (s) => { try { return !!s && SHOW_OPEN(s) && NF("q_maisie_show_seen")(s) && s.minutes >= MIN(18) && s.minutes < MIN(19, 10) && UP("gani")(s); } catch (e) { return false; } } });

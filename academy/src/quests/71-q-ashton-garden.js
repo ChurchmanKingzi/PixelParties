@@ -7,8 +7,8 @@
 // Gesprächsoption bei Reverend Bray („Is that your garden, behind the vicarage?“). Story-Dateien müssen diese Datei NICHT lesen.
 //
 // WAS HIER LEBT
-//   · Der Garten (Außenkarte „Church Hill“, nördlich hinter dem Pfarrhaus, Kacheln 63–68 × 8–11, gesperrt; Tor links vorn bei Kachel
-//     64/12, der Baum hinter dem Pfarrhaus steht davor): hinten die Mauer nach Süden mit dem alten gelben Kletterer (fast ohne Dornen),
+//   · Der Garten (Außenkarte „Church Hill“, nördlich hinter dem Pfarrhaus, Kacheln 64–69 × 8–11, gesperrt; Tor links vorn bei Kachel
+//     65/12, rechts neben dem Obstbaum aus Kartenrunde 8, der links vorn davor steht): hinten die Mauer nach Süden mit dem alten gelben Kletterer (fast ohne Dornen),
 //     in der Mitte ein Eisenbogen mit einem verwilderten roten Rambler, gleich innen am Tor ein Hundsrosen-Gestrüpp mit Hagebutten,
 //     vorn die niedrige Mauer mit dem Holztor, mit Gartenschnur zugebunden.
 //   · Der Topf (nur in und nach der Quest): ein Tontopf auf der Mauerkrone hinten, darin ein bewurzelter Absenker mit einer Knospe.
@@ -32,7 +32,7 @@
 const cur = (s) => s || (typeof S !== "undefined" ? S : null);
 const peek = (s) => { s = cur(s); return (s && s.vars && s.vars.vg) || {}; };
 const VG = (s) => { s.vars = s.vars || {}; return s.vars.vg || (s.vars.vg = {}); };
-const GATE = { map: "church_hill", tx: 64, ty: 12, lid: "w_church" };
+const GATE = { map: "church_hill", tx: 65, ty: 12, lid: "w_church" };
 const NEED_SUN = 3, MAX_WAIT = 6, FLOWER_DAYS = 21;
 const CLAIMS = [];
 // War Tag d mittags klar? (ohne Wetter-Baustein, z. B. in den Prüfwerkzeugen: ja)
@@ -207,8 +207,8 @@ const redraw = () => {
   const meta = (c) => [0, 0, GW, GH, 0, 0, 0, 0, GW >> 1, null, null, c];
   const i = D.names.length; D.names.push("vicarage_garden"); D.ometa.push(meta(cv.day));
   if (D.ometaP) for (const [p, c] of [[0, cv.day], [1, cv.day], [3, cv.dusk], [4, cv.night]]) if (D.ometaP[p]) D.ometaP[p][i] = meta(c);
-  // Wiese hinter dem Pfarrhaus: das Tor (Bildspalte 20, gespiegelt) genau über der Stelle (Kachel 64/12), Fuß der Vordermauer unten
-  // in Zeile 11 (der Baum hinter dem Pfarrhaus, Fuß 1080/240, Krone ab y 184, steht davor und deckt nichts zu)
+  // Wiese hinter dem Pfarrhaus: das Tor (Bildspalte 20, gespiegelt) genau über der Stelle (Kachel 65/12), Fuß der Vordermauer unten
+  // in Zeile 11 (der Obstbaum links davor, Fuß 1016/208, deckt nur die linke Ecke; bei 64/12 verdeckte er das Tor)
   const left = GATE.tx * 16 + 8 - 20, base = GATE.ty * 16 - 8;
   m.objs.push([i, left + (GW >> 1), base]);
   // Mauern und Garten sperren (Kacheln unter dem Bild ab der Hinterkante, Zeilen 8–11): Rowan geht nur durchs Tor, in den Szenen

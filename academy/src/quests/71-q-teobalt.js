@@ -1260,9 +1260,9 @@ if (typeof window !== "undefined") {
       when: ON((s) => AT_STAGE(1)(s) && (s.flags || {}).q_teobalt_took && s.day === T(s, "d0") && s.minutes < MIN(21)) },
     { id: ID, lid: "commons_kitchen", spot: ["commons__0", 14, 11], tag: "q_teobalt_back",
       when: ON((s) => !!(s.flags || {}).q_teobalt_returned && s.day === T(s, "rday") && s.minutes < MIN(23)) },
-    { id: "silas", lid: "rare_lobby", spot: ["gate__0", 21, 10], tag: "q_teobalt_ladder",
+    { id: "silas", lid: "rare_lobby", spot: ["gate__0", 21, 11], tag: "q_teobalt_ladder",
       when: ON((s) => AT_STAGE(6)(s) && !!D1(s) && s.day === D2(s) && IN_WIN(s, "15:00", "16:00")) },
-    { id: "silas", lid: "commons_kitchen", spot: ["commons__0", 11, 13], tag: "q_teobalt_fit",
+    { id: "silas", lid: "commons_kitchen", spot: ["commons__0", 11, 13, "fest"], tag: "q_teobalt_fit",
       when: ON((s) => AT_STAGE(6)(s) && !!(s.flags || {}).q_teobalt_valve && JOB(s, "d3_fit")) }
   );
 }

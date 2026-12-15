@@ -604,11 +604,11 @@ W.events.push(
 
 // ═══════════════ Bühnenplätze (STORY.stageAt) ═══════════════
 STORY.stageAt = STORY.stageAt || [];
-STORY.stageAt.push({ id: ID, lid: "campus_store", spot: ["gate__1", 11, 6], tag: "q_livvie_start", own: true, scene: "q_livvie_start",
+STORY.stageAt.push({ id: ID, lid: "campus_store", spot: ["gate__1", 12, 6], tag: "q_livvie_start", own: true, scene: "q_livvie_start",
   when: (s) => { try { return !!s && START_OK(s) && START_WIN(s) && Q.ready(s, ID); } catch (e) { return false; } } });
 STORY.stageAt.push({ id: ID, lid: "harbor", spot: ["harbour", 36, 37], tag: "q_livvie_end", own: true, scene: "q_livvie_end",
   when: (s) => { try { return !!s && END_OPEN(s); } catch (e) { return false; } } });
-STORY.stageAt.push({ id: ID, lid: "commons_kitchen", spot: ["commons__0", 6, 9], tag: "q_livvie_tin", own: true, scene: "q_livvie_tin",
+STORY.stageAt.push({ id: ID, lid: "commons_kitchen", spot: ["commons__0", 6, 11], tag: "q_livvie_tin", own: true, scene: "q_livvie_tin",
   when: (s) => { try { return !!s && TIN_OPEN(s); } catch (e) { return false; } } });
 STORY.stageAt.push({ id: ID, lid: "infirmary", spot: ["campus_sw__0", 4, 6], tag: "q_livvie_ward", own: true, scene: "q_livvie_ward",
   when: (s) => { try { return !!s && TEN(s) && IN_WARD(s); } catch (e) { return false; } } });

@@ -526,7 +526,7 @@ W.events.push(
 
 // ═══════════════ Bühnenplätze (STORY.stageAt) ═══════════════
 STORY.stageAt = STORY.stageAt || [];
-STORY.stageAt.push({ id: ID, lid: "library", spot: ["campus_core__0", 11, 11], tag: "q_gideon_draft", own: true, scene: "q_gideon_draft",
+STORY.stageAt.push({ id: ID, lid: "library", spot: ["campus_core__0", 10, 11], tag: "q_gideon_draft", own: true, scene: "q_gideon_draft",
   when: (s) => { try { return !!s && (DRAFT_OPEN(s) || (NOTICE(s) && AT_STAGE(2)(s) && DRAFT_DAY(s) && s.minutes >= DRAFT_FROM && s.minutes < DRAFT_TO)); } catch (e) { return false; } } });
 STORY.stageAt.push({ id: ID, lid: "spectral_lobby", spot: ["spectral", 33, 31], tag: "q_gideon_phone", own: true, scene: "q_gideon_phone",
   when: (s) => { try { return !!s && PHONE(s); } catch (e) { return false; } } });
