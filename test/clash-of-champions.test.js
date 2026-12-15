@@ -1,5 +1,5 @@
 'use strict';
-// Clash of Champions (Attack, Fighting Lv2) — Zweikampf zweier Artifact-Träger; ATK mindestens 80, höchstens 3 Runden; jeder Schlag unreduzier-/unnegierbar, niemand darf reagieren; Unentschieden = Spielgewinn.
+// Clash of Champions (Attack, Fighting Lv3) — Zweikampf zweier Artifact-Träger; ATK mindestens 80, höchstens 3 Runden; jeder Schlag unreduzier-/unnegierbar, niemand darf reagieren; Unentschieden = Spielgewinn.
 // Echte Engine: Kartendaten, Spielbarkeit, Wahl, Ablauf (Sieg, Unentschieden, Obergrenze 3 Runden), Reaktionssperre, wahrer Schaden, CPU-Wahl.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -52,16 +52,16 @@ const spiele = async (t) => {
   await S.hooks.onPlay(ctx);
 };
 
-test('Kartendaten: Stufe 2, neuer Text, Atlas, Deutsch und Academy-Kopien gleich', () => {
+test('Kartendaten: Stufe 3, neuer Text, Atlas, Deutsch und Academy-Kopien gleich', () => {
   const k = karte(CARD);
-  assert.equal(k.cardType, 'Attack'); assert.equal(k.level, 2); assert.equal(k.spellSchool1, 'Fighting');
+  assert.equal(k.cardType, 'Attack'); assert.equal(k.level, 3); assert.equal(k.spellSchool1, 'Fighting');
   const EN = 'You can only play this card while both players control at least 1 Hero that is equipped with an Artifact. Both players choose one of their Heroes that is equipped with an Artifact. If either of their Attack stats is below 80, it becomes 80. Then, the Heroes attack each other, dealing damage equal to their Attack stat, up to 3 times or until one or both of them are defeated. Each instance of the two Heroes attacking each other is treated as them performing an Attack against the other, and these Attacks cannot be negated, redirected, or have their damage reduced or negated. If this results in a draw, you win the game.';
   assert.equal(k.effect, EN);
   const de = require('../data/i18n/de-cards.json')[CARD];
   assert.match(de.effect, /^Du kannst diese Karte nur spielen, solange beide Spieler mindestens 1 Helden kontrollieren, der mit einem Artefakt ausgerüstet ist\./);
   assert.match(de.effect, /wird er zu 80\./); assert.match(de.effect, /bis zu 3-mal oder bis einer oder beide besiegt sind/);
   for (const p of ['academy/src/generated/cards.json', 'public/academy/cards.json']) {
-    const j = lies(p); assert.ok(j.includes(EN), p); assert.ok(j.includes('{"n":"Clash of Champions","t":"Attack","l":2,'), p);
+    const j = lies(p); assert.ok(j.includes(EN), p); assert.ok(j.includes('{"n":"Clash of Champions","t":"Attack","l":3,'), p);
   }
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'data/card-art/native/Clash_of_Champions.png')));
   assert.equal(require('../data/card-art/index.json')[CARD].id, 'Clash_of_Champions');

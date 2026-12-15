@@ -53620,6 +53620,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       } catch (e) { /* nur Optik */ }
     };
     socket.on('play_androphobia_dread', onAndrophobiaDread);
+    // Demonic Invasion: Riss in die Höllendimension nahe des Ziels, Horned Demons crashen hinein (app-fx-104)
+    const onDemonicInvasion = (d) => {
+      try {
+        if (!d || !window.ppFx104Invasion) return;
+        const to = saltZone({ owner: d.owner, heroIdx: d.heroIdx, zoneSlot: d.zoneSlot });
+        if (to.el) window.ppFx104Invasion({ to, anzahl: d.anzahl });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_demonic_invasion', onDemonicInvasion);
 
     // ── Chaorc Interception: der Wurf (Als Vorgabe 26.9.) ──────────────
     // „Der geopferte Chaorc wird STATT DER GENERISCHEN SACRIFICE-ANIMATION
@@ -55458,6 +55467,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_heinz_boost', onHeinzBoost);
       socket.off('play_laser_cannon_shot', onLaserCannonShot);
       socket.off('play_androphobia_dread', onAndrophobiaDread);
+      socket.off('play_demonic_invasion', onDemonicInvasion);
       socket.off('play_chaorc_wurf', onChaorcWurf);
       socket.off('birthday_present_reveal_start', onBdayPresentStart);
       socket.off('birthday_present_pick_resolved', onBdayPresentResolved);

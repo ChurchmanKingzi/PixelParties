@@ -3287,6 +3287,19 @@ class GameEngine {
   }
 
   async runHooks(hookName, hookCtx = {}) {
+    // ★ 15.12.2026 (Demonic Invasion: „the number of Creatures summoned before it this turn"): EIN Zähler über BEIDE Spieler und jeden Weg (Hand, Effekt, Platzierung), GANZ AM ANFANG von
+    // `runHooks` (vor den Zuhörern: Kreaturen, die die neue Kreatur selbst beschwört, zählen danach) und unabhängig von den Reaktionsfenstern (die bei verschachtelten Ketten ausfallen). `hookCtx._vorherBeschworen` = wie viele Kreaturen in diesem Zug (Zugnummer, jede Halbrunde
+    // zählt neu) VOR dieser aufs Feld kamen. Umsetzen (`_isMove`) ist keine Beschwörung und zählt nicht.
+    if (hookName === 'onCardEnterZone' && hookCtx.toZone === 'support' && hookCtx.enteringCard && !hookCtx._isMove) {
+      const _cdZ = this._getCardDB()[hookCtx.enteringCard.name];
+      if (_cdZ && hasCardType(_cdZ, 'Creature')) {
+        const _bz = this.gs._beschworenDiesenZug;
+        const _n = (_bz && _bz.turn === this.gs.turn) ? _bz.n : 0;
+        hookCtx._vorherBeschworen = _n;
+        this.gs._beschworenDiesenZug = { turn: this.gs.turn, n: _n + 1 };
+      }
+    }
+
     if (this.gs?._spellDamageLog && TREFFER_BEOBACHTER.has(hookName)) this._trefferBeobachten(hookName, hookCtx);   // Firework Cannon: „hits other targets“
     // ★ Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): zurückgestellte Wiederbelebungen geopferter Extra-Life-Träger kehren an den Haltepunkten
     // zurück, nachdem der Effekt der Karte gelaufen ist, die das Opfer verlangte (`_loeseOpferWiederbelebungen`) — vor den Zuhörern, damit z. B. ein Elixir of Immortality sie nicht
@@ -4320,11 +4333,12 @@ class GameEngine {
           // pi, null, null, chain, idx)`). Ohne diesen Merker koennte
           // Old Couple beim Wirken nicht mehr nachsehen, worauf es
           // ueberhaupt reagiert hat.
+          const _vorherBeschworen = hookCtx._vorherBeschworen || 0;   // 15.12.2026: s. Zählblock oben (Demonic Invasion)
           const _vorherigesFenster = this._summonWindow;
           this._summonWindow = {
             summonerIdx: _sumOwner, heroIdx: enteringCard.heroIdx,
             zoneSlot: enteringCard.zoneSlot, cardName: enteringCard.name,
-            level: cd.level ?? 0, turn: this.gs.turn,
+            level: cd.level ?? 0, turn: this.gs.turn, vorher: _vorherBeschworen,
           };
           try {
           await this.runHooks('onCreatureSummoned', {
@@ -4334,6 +4348,7 @@ class GameEngine {
             heroIdx: enteringCard.heroIdx,
             zoneSlot: enteringCard.zoneSlot,
             level: cd.level ?? 0,
+            vorher: _vorherBeschworen,   // Kreaturen, die in diesem Zug VOR dieser beschworen wurden (beide Spieler)
             _initialCard: {
               cardName: enteringCard.name, owner: _sumOwner,
               cardType: cd.cardType || 'Creature',

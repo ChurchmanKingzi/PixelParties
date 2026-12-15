@@ -172,6 +172,7 @@ const ENTRIES = [
   'app-fx-101',         // Future Tech Mecha Pilot Heinz: Übertaktung der Ausrüstung (zweiter Lauf) + HP-Zuschlag am Helden
   'app-fx-102',         // Future Tech Laser Cannon: Laserstrahl vom Aufladen bis zum Einschlag
   'app-fx-103',         // Androphobia: Gedankenblasen mit Verbotszeichen über dem getroffenen Helden
+  'app-fx-104',         // Demonic Invasion: Höllenriss nahe des Ziels, Horned Demons crashen hinein
   'app-campaign',
   'app-academy',          // Pixel Academy (Story-Kampagne im iframe, public/academy/)
   'app-skilltest',        // Modus „Skill Test" (Lobby, Vorbereitung, Kampfanzeige)
