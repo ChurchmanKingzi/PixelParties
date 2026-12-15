@@ -115168,6 +115168,159 @@
    "sources": [],
    "added_by": "k88-q-teobalt"
   },
+  "tobias_x_q_keeley": {
+   "who": "tobias",
+   "cat": "family",
+   "text": "His sister is called Keeley. She writes every other Sunday about everything except what she can't have, and says she's not bothered.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k89-q-tobias"
+  },
+  "tobias_x_q_clean": {
+   "who": "tobias",
+   "cat": "opinion",
+   "text": "Money for Keeley has to be clean, so that she can ask where it came from; for her he works instead of taking.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k89-q-tobias"
+  },
+  "tobias_x_q_cufflinks": {
+   "who": "tobias",
+   "cat": "event",
+   "text": "He went up for the cufflinks off the terrace wall for Keeley's school trip and put them back on their owner's pillow: her name is on everything he takes.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k89-q-tobias"
+  },
+  "tobias_x_q_graft": {
+   "who": "tobias",
+   "cat": "habit",
+   "text": "He works like the job has insulted him: the Saturday ferry with Abel, crates for Ox, the Kalloways' nets, gym floors in the week.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k89-q-tobias"
+  },
+  "tobias_x_q_leaves_yourself": {
+   "who": "tobias",
+   "cat": "opinion",
+   "text": "'A thief leaves you yourself': he counted the money in Enzo's cash box out of habit and never touched it.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k89-q-tobias"
+  },
+  "tobias_x_q_never_snitched": {
+   "who": "tobias",
+   "cat": "opinion",
+   "text": "He has never snitched on a kid in his life, and walks away from anyone who takes one to the law.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k89-q-tobias"
+  },
+  "tobias_x_q_post": {
+   "who": "tobias",
+   "cat": "event",
+   "text": "He sent Keeley fifty Bucks for her school trip with three lines on the money order: FOR THE TRIP. GO ON. — T.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k89-q-tobias"
+  },
+  "tobias_x_q_key": {
+   "who": "tobias",
+   "cat": "event",
+   "text": "After Enzo's ledger was handed in, the key to Enzo's cash box turned up in Rowan's pocket, next to coins that were all still there.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k89-q-tobias"
+  },
+  "leo_x_q_lost_deck": {
+   "who": "leo",
+   "cat": "event",
+   "text": "His deck went missing off the quay wall while he and Luz ran Bram's bread to the boats; he kept the empty box with LEO on it in felt pen.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k89-q-tobias"
+  },
+  "leo_x_q_blue_marble": {
+   "who": "leo",
+   "cat": "like",
+   "text": "He keeps a lucky blue marble with a white twist in his deck box.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k89-q-tobias"
+  },
+  "nell_x_q_three_coins": {
+   "who": "nell",
+   "cat": "event",
+   "text": "She took Leo's deck off the quay wall without looking whose it was and sold it to Enzo for three coins.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k89-q-tobias"
+  },
+  "nell_x_q_roof": {
+   "who": "nell",
+   "cat": "habit",
+   "text": "At dusk she climbs onto the net-loft roof and counts her coins into a tin with a ferry timetable glued to the lid.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k89-q-tobias"
+  },
+  "enzo_x_q_monsters": {
+   "who": "enzo",
+   "cat": "event",
+   "text": "He had Leo's King Trex, Qinglong and Great Vanguard Demon in his glass case at thirty, twenty-five and twenty, and sells to mainland collectors by catalog between markets.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k89-q-tobias"
+  },
+  "enzo_x_q_ledger": {
+   "who": "enzo",
+   "cat": "habit",
+   "text": "He writes every purchase in a little black ledger with the seller's initials, keeps it in a green cash box and counts it in a shed on the old customs yard at eleven.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k89-q-tobias"
+  },
+  "enzo_x_q_pays_nell": {
+   "who": "enzo",
+   "cat": "secret",
+   "text": "He buys from Nell for pennies, line after line marked 'N.' in his ledger, and sells for ten times as much.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "k89-q-tobias"
+  },
+  "enzo_x_q_returned": {
+   "who": "enzo",
+   "cat": "event",
+   "text": "He gave Leo's deck back, and everything in his ledger that matched a lost thing, as 'found'.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k89-q-tobias"
+  },
+  "baylee_x_q_gave_leo": {
+   "who": "baylee",
+   "cat": "event",
+   "text": "He gave Leo a Gigantisaur Triceras without a word, so Leo's King Trex can come out; the card gets the frill wrong.",
+   "deep": false,
+   "how": "",
+   "sources": [],
+   "added_by": "k89-q-tobias"
+  },
   "bram_x_card_bread": {
    "who": "bram",
    "cat": "trait",

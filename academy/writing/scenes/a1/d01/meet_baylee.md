@@ -167,8 +167,10 @@ Langsam, warm, voller Pausen („a comfortable pause, deep and slow, with a gull
 - weiß `baylee_5` („He cannot swim and has never seen the ocean before the ferry.“) → `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“), Freetime baylee, Freetime sunny
 - `baylee_cant_swim` → Freetime baylee, Freetime sunny
 - weiß `baylee_x_dairy_farm` („He comes from a dairy farm with some corn, 'north of everything'.“) → Freetime baylee
+- weiß `baylee_deck` („Plays Big Stomp! (Gigantisaurs).“) → `q_tobias_leo_back` (Tag 21–92, „Keeley IX – LEO in Filzstift“)
 - `baylee_gave_chimera` → `q_baylee_read` (Tag 12–77, „Before the Storm VI – Gigantisaur Chimera, Satz für Satz“), Logik in 93-talk-g2.js
 - `baylee_gift_refused` → Logik in 93-talk-g2.js
 - weiß `baylee_3` („He found the game at nineteen, from a starter deck left on a feed-sto…“) → Freetime baylee
+- weiß `baylee_4` („He knows the real dinosaur behind every Gigantisaur card and what the…“) → `q_tobias_leo_back` (Tag 21–92, „Keeley IX – LEO in Filzstift“)
 - weiß `baylee_1` („He gets up at half past four every morning because he never learned h…“) → Freetime baylee
 <!-- GEN:END -->

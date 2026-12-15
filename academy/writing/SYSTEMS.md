@@ -226,6 +226,18 @@ Szenen (2): `crossing_board` `crossing_saoirse`
 
 Keine eigenen Szenen (Daten/Helfer).
 
+## `71-q-tobias-case.js`
+
+══════════════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Enzos Glaskasten mit der Kassette darunter und Nells Blechdose auf dem Dach der Netzloft (Quest „Keeley“, 71-q-tobias.js; QUESTS.md › Tobias, „Neu / sichtbar machen (rückwirkend)“). Spielgestalter 10.12.2026 („Neue Dinge gibt es
+
+Szenen (2): `glasscase_look` `magpie_tin_look`
+
+## `71-q-tobias-lockup.js`
+
+══════════════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Enzos Lagerschuppen am alten Zollhof, nachts (Quest „Keeley“, 71-q-tobias.js; QUESTS.md › Tobias, Schritt 6 „Der Beweis“). Story-Dateien müssen diese Datei NICHT lesen; sie benutzen nur die Schnittstelle STORY.lockup.
+
+Keine eigenen Szenen (Daten/Helfer).
+
 ## `90-people.js`
 
 Wer wo steht. Diese Datei läuft als letzte Szenen-Datei: Figuren werden nur gesetzt, wenn es ihre Szene gibt. Fähre: die sechzehn First-Years, die bisher erst auf der Insel auftauchten (alle 38 sind an Bord). Insel, Tag 1 (Mittag bis zum Abendessen): alle First-Years an ihrem Platz; Szene isle_<id>, für die Bungalows 2, 4 und 6 die Gruppen-Szenen row_b2/4/6.
