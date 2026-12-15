@@ -26,7 +26,7 @@
 //          und tritt zur Seite, wenn Lyta kommt. Rennt sie in den Graben, holt Baylee sie heraus; läuft sie aus
 //          dem Hof, trottet sie nach einer Weile zurück. Nach drei solchen Fällen oder 60 Schritten trägt Baylee sie selbst hinein,
 //          und er war schon im Graben, bevor Rowan da war (kein hartes Scheitern).
-//       Gatter (Baylee steht, wohin Rowan ihn schickt): "well" (Lücke beim Brunnen, 22/17), "cart" (Lücke beim Karren, 34/17; fängt
+//       Gatter (Baylee steht, wohin Rowan ihn schickt): "well" (Lücke beim Blumenkübel, 22/17; bis Kartenrunde 8 ein Brunnen), "cart" (Lücke beim Karren, 34/17; fängt
 //       das Scheuen vor dem Tor ab), "bridge" (Bohlensteg, 35/26). Wachsende Sperren im Treiben: ab Schritt 14 läuft der Graben über
 //       (Steg unter Wasser, Spalte 35 von Zeile 22 bis 28 wird Graben), ab Schritt 24 liegt ein umgewehtes Gatter vor der Scheune
 //       (25–27/18). Lösbar mit jedem Gatter (kürzester Weg 20 Schritte, im Bogen); geradeaus von Süden geht es nur mit "cart".
@@ -72,7 +72,7 @@ const SPOT = {
   kitchen: { map: "fields", tx: 17, ty: 19, lid: "w_windmill" }         // Hatties Küchentür (Farmhaus, Tür 16/18)
 };
 const GATES = [
-  { id: "well", label: "the gap by the well", at: [22, 17] },
+  { id: "well", label: "the gap by the flower tub", at: [22, 17] },
   { id: "cart", label: "the gap by the cart", at: [34, 17] },
   { id: "bridge", label: "the plank bridge", at: [35, 26] }
 ];

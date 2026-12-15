@@ -840,7 +840,7 @@ scene("q_noor_photo_look", {
 });
 const MAEVE_IN = (s) => { try { const M = STORY.markt; return M && M.present ? !!M.present("maeve", s, "old_lanes__15") : true; } catch (e) { return false; } };
 if (hasDOM) {
-  const PHOTO = { map: "old_lanes__15", px: 251, foot: 31, lift: 0, tx: 15, ty: 1 };
+  const PHOTO = { map: "old_lanes__15", px: 251, foot: 31, lift: 0, tx: 15, ty: 2 };   // Stelle eine Zeile unter dem Bild: von 15/3 hinter dem Tresen aus nutzbar
   const PW = 14, PH = 11;
   const PC = { z: "#3a2412", w: "#6e4421", m: "#ebdcc1", k: "#12101f", g: "#535353", s: "#59606e", l: "#fad54a", L: "#fff196", f: "#29663f", F: "#167927", r: "#ef2929", n: "#7f7f7f", a: "#a8a8a8" };
   const ROWS = [

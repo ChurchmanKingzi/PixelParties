@@ -403,7 +403,7 @@
   scene("stitch_wall", {
     background: "boutique",
     steps: [
-      N("Behind the middle clothes rack, between the rack and the clock, a square of pegboard is hung with spools of thread: one row to a color, the fat wooden spools of somebody who sews every day and won't run out on a Sunday."),
+      N("On the back wall, just left of the middle clothes rack, a square of pegboard is hung with spools of thread: one row to a color, the fat wooden spools of somebody who sews every day and won't run out on a Sunday."),
       N("The green row is the longest. Fourteen spools, and from more than a step away most of them are the same green. From closer they aren't. One is bluer, one is yellower, one has given up and gone gray."),
       { when: (s) => !((s.flags || {}).stitch_wall_seen), think: "Who needs fourteen greens? Somebody does. That's why they're here." },
       { flag: "stitch_wall_seen" }
@@ -412,7 +412,7 @@
 
   // ═══════════════ Das Lochbrett auf der Karte (nur im Browser) ═══════════════
   if (!hasDOM) return;
-  const HOUSE = "Maison Topdeck", PX = 135, FOOT = 88, W = 16, H = 20;   // Rückwand zwischen mittlerem Kleiderständer und Wanduhr
+  const HOUSE = "Maison Topdeck", PX = 72, FOOT = 88, W = 16, H = 20;   // Rückwand links neben dem mittleren Kleiderständer, zwischen erstem Ständer und Pflanzenbord (Kartenrunde 8: Wanduhr weg, Bücherregal rechts vom Ständer)
   const DAY = { k: "#12101f", b: "#e0c085", B: "#a89370", w: "#6e4421", r: "#c0141c", o: "#ff7d00", y: "#ffdd00", u: "#3866f0", m: "#c80480", g1: "#3a5a25", g2: "#2ca058", g3: "#5bbd7e", g4: "#167927", h: "#5a341a" };
   const NIGHT = { k: "#08060c", b: "#3e3e51", B: "#282834", w: "#1a1a2e", r: "#5b0102", o: "#5b0102", y: "#3e3e51", u: "#14285a", m: "#2e0a51", g1: "#1a4128", g2: "#1a4128", g3: "#2f4e1d", g4: "#18300a", h: "#08060c" };
   const paint = (c, night) => {

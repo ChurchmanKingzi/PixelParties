@@ -34,8 +34,8 @@ Ein kleiner Ausflug mit großer Sorgfalt. Thandi trocken und genau, Tinka schnel
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~1584 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_georgie_out` — 71-q-georgie.js:313 · ~1469 Wörter
+**Code-Szenen** (2, zusammen ~1585 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_georgie_out` — 71-q-georgie.js:313 · ~1470 Wörter
 - `q_georgie_rebook` — 71-q-georgie.js:485 · ~115 Wörter
 
 **Auslöser:**
@@ -85,7 +85,7 @@ Ein kleiner Ausflug mit großer Sorgfalt. Thandi trocken und genau, Tinka schnel
 - Rowan erfährt thandi_1 („She is the junior warden of Spectral Tower: anyone taking Georgie Santa (fourteen) or Bra…“) — wenn !(s.flags || {})[k] (`q_georgie_out`)
 - Rowan erfährt thandi_2 („She times every return with a brass pocket watch and writes the minute down, early or lat…“), thandi_x_q_signout („She signed Georgie out to Maison Topdeck with Rowan in the green book, asked 'Back by whe…“) (`q_georgie_out`)
 - lernt tinka kennen (Tinka Horvath) — wenn !(s.flags || {})[k] (`q_georgie_out`)
-- Rowan erfährt tinka_x_q_yarn_wall („Behind the middle rack at Maison Topdeck hangs her pegboard of thread, a row to a color; …“) (`q_georgie_out`)
+- Rowan erfährt tinka_x_q_yarn_wall („Left of the middle rack at Maison Topdeck hangs her pegboard of thread, a row to a color;…“) (`q_georgie_out`)
 - stitch_clear yarn (`q_georgie_out`)
 - Affection georgie +1 (Found the nearest green for Ember) — wenn YARN(s) === "bottle" (`q_georgie_out`)
 - Rowan erfährt tinka_x_q_stitch („She showed Rowan and Georgie how to mend a seam on a scrap, once: one thread, every hole …“) (`q_georgie_out`)

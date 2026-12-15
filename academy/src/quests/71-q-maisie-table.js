@@ -162,7 +162,7 @@ const SPRITES = {
     sig: (s) => String(STORY.studiotable.phase(s)), paint: (c, P, s) => paintTable(c, P, STORY.studiotable.phase(s)) },
   proj4: { name: "Broadcast Studio", W: PW, H: PHh, px: 196, foot: 144, lid: "broadcast_studio", label: "Projector four", scene: "mtable_proj4",
     sig: (s) => STORY.studiotable.sooty(s) ? "s" : "", paint: (c, P, s) => paintProj(c, P, STORY.studiotable.sooty(s)) },
-  cine: { map: "market", W: CWc, H: CHc, px: 650, foot: 528, lid: "w_market", label: "An old cine projector", scene: "mtable_cine",
+  cine: { map: "market", W: CWc, H: CHc, px: 664, foot: 504, lid: "w_market", label: "An old cine projector", scene: "mtable_cine",
     show: (s) => !has(s, "motor"), sig: () => "", paint: (c, P) => paintCine(c, P) },
   scanners: { name: "The Sleeve & Binder", W: SW, H: SH, px: 50, foot: 284, lid: "card_shop", label: "Dead card scanners", scene: "mtable_scanners",
     show: (s) => !has(s, "scanners"), sig: () => "", paint: (c, P) => paintScan(c, P) },
