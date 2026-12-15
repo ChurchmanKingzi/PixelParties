@@ -110,9 +110,9 @@ Tobias Crowe, 20, Competitive Player, Bungalow 6, ist ein Dieb mit Regeln und ei
 - Tag 3 21:45 · `tod_night` (side/mandatory, 26 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Tag 5 20:05 · `bf_dance` (spine/skippable, 3 Zeilen) — Nach dem Singen tragen Rafa und Baylee ein Bankett auf ausgehängten Bungalowtüren heran, Ed spielt seine drei Akkorde, Jessica holt ihre Geige, Tobias erkennt …
 - Tag 9–39 22:00 · `q_tobias_e2` (side/skippable, 12 Zeilen) — Spät auf der Bungalowreihe kommt Tobias hinter Bungalow 5 hervor, eine Karte in der Hülle, die Hände zuerst leer gezeigt. Rowan schweigt („Saw what?“), hilft e…
-- Tag 10–60 14:00 · `q_tobias_start` (side/skippable, 21 Zeilen) — Cati bringt Tobias einen weitergeleiteten Brief. Keeley schreibt von allem und fragt um nichts; zwischen den Zeilen eine Klassenfahrt nach Harlow für 45 Bucks,…
+- Tag 10–60 14:00 · `q_tobias_start` (side/skippable, 28 Zeilen) — Cati bringt Tobias einen weitergeleiteten Brief. Keeley schreibt von allem und fragt um nichts; zwischen den Zeilen eine Klassenfahrt nach Harlow für 45 Bucks,…
 - Tag 12–66 07:00 · `q_tobias_ferry` (side/skippable, 7 Zeilen) — Rowan und Tobias entladen mit Abel die Samstagsfähre (30 SC je Kopf) und stapeln danach für Ox Kisten auf den Räucherkarren (20 SC). Tobias schätzt jede Ladung…
-- Tag 13–67 08:00 · `q_tobias_nets` (side/skippable, 8 Zeilen) — Netze für die Kalloway-Schwestern. Auf der Kaimauer sitzen Leo und Luz Ruiz mit einer leeren Box, auf der LEO steht: Das Deck lag gestern um halb zehn auf der …
+- Tag 13–67 08:00 · `q_tobias_nets` (side/skippable, 12 Zeilen) — Netze für die Kalloway-Schwestern. Auf der Kaimauer sitzen Leo und Luz Ruiz mit einer leeren Box, auf der LEO steht: Das Deck lag gestern um halb zehn auf der …
 - Tag 16–70 19:00 · `q_tobias_stand` (side/skippable, 10 Zeilen) — Im Glaskasten an Enzos Stand liegen King Trex, Qinglong und Great Vanguard Demon, auf einer Hülle ein kleines L. Enzo verkauft zwischen den Märkten per Katalog…
 - Tag 19 09:00 · `cup_r1` (main/optional, 3 Zeilen) — Einchecken bei Lucas und Anni am Richtertisch, Pilars Armbinden und Tomis Wettbuch (eine Wette, 5/10/20 SC; Georgie hat keine Linie). Dann Spielerbesprechung u…
 - Tag 19–76 09:00 · `q_tobias_trail` (side/skippable, 28 Zeilen) — Tobias geht mit Rowan (Begleiter) den Weg des Decks: Bonbonpapier von De Wit's in der Kaimauer, Bram erinnert sich an das Fairweather-Mädchen mit Münzen, an de…
@@ -152,7 +152,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `tobias_x_nose_broken_twice` [body] His nose has been broken twice: once fairly, in a boxing ring, and once not in a ring. — *möglich*: `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) [über ferry_tobias › wenn nicht met_tobias › wenn !(chat_tobias_ferry_1 && chat_…]
 - `tobias_x_one_holdall` [history] Everything he owns is in one holdall; unlike the rich students, he has no house to go back to if this goes wrong. — *möglich*: `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) [über ferry_tobias › wenn nicht met_tobias › wenn !(chat_tobias_ferry_1 && chat_…]
 - `tobias_x_protects_sammy` [relation] He has quietly let it be known that nobody is to bother Sammy. — *möglich*: Freetime tobias [wenn nicht !!s.flags[k] › wenn !!s.flags[k]]
-- `tobias_x_q_graft` [habit] He works like the job has insulted him: the Saturday ferry with Abel, crates for Ox, the Kalloways' nets, gym floors in the week. — *möglich*: `q_tobias_ferry` (Tag 12–66, „Keeley II – Fähre und Fischmarkt“)
+- `tobias_x_q_graft` [habit] He works like the job has insulted him: whatever pays down at the harbor of a weekend, nets, crates, the ferry, and gym floors in the week. — *möglich*: `q_tobias_ferry` (Tag 12–66, „Keeley II – Fähre und Fischmarkt“); `q_tobias_nets` (Tag 13–67, „Keeley III – Netze und ein leerer Deckkasten“) [über q_tobias_nets › wenn !!D(s, "sun")]
 - `tobias_x_q_keeley` [family] His sister is called Keeley. She writes every other Sunday about everything except what she can't have, and says she's not bothered. — *möglich*: `q_tobias_start` (Tag 10–60, „Keeley I – Ein Brief mit zwei Poststempeln“)
 - `tobias_x_quiet_favors` [habit] He does people quiet favors and doesn't want them to know it was him. — *möglich*: Freetime tobias [wenn nicht !s.flags["met_" + id] › wenn at(id, s) === k]
 - `tobias_x_saltgate` [history] He is from Saltgate, and that is all he says about it. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: Freetime tobias [wenn nicht !!s.flags[k] › Option „"Where are you from, Tobias?"“ › wenn !s.flag…]
@@ -256,7 +256,7 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("tobias", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (110):
+- Quellen (113):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn $placement_r2 === id › Sieg]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn $placement_r2 === id › Niederlage]
   - +1 `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) „Saw what he was doing“ [wenn nicht met_tobias › Option „"And you've been guarding it ever since."“]
@@ -298,11 +298,14 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
   - +2 `q_tobias_start` (Tag 10–60, „Keeley I – Ein Brief mit zwei Poststempeln“) „Said it has to be clean“ [Option „"It has to be clean."“]
   - +1 `q_tobias_start` (Tag 10–60, „Keeley I – Ein Brief mit zwei Poststempeln“) „A loan without a speech“ [Option „"I've got some coins. Let me help."“ › Option „"A loan, then. Ten. You …]
   - +2 `q_tobias_start` (Tag 10–60, „Keeley I – Ein Brief mit zwei Poststempeln“) „Told you her name“
-  - +1 `q_tobias_start` (Tag 10–60, „Keeley I – Ein Brief mit zwei Poststempeln“) „Said he'd come“ [Option „"Seven, Saturday. I'll be there."“]
+  - +1 `q_tobias_start` (Tag 10–60, „Keeley I – Ein Brief mit zwei Poststempeln“) „Said he'd come“ [Option „"Seven, Saturday. I'll be there."“ › wenn !f(s)]
+  - +1 `q_tobias_start` (Tag 10–60, „Keeley I – Ein Brief mit zwei Poststempeln“) „Said he'd come“ [Option „"Eight, Sunday. I'll be there."“ › wenn !!D(s, "sun")]
   - +2 `q_tobias_start` (Tag 10–60, „Keeley I – Ein Brief mit zwei Poststempeln“) „Heard about the cufflinks“
-  - +1 `q_tobias_start` (Tag 10–60, „Keeley I – Ein Brief mit zwei Poststempeln“) „Said he'd come“ [wenn nicht STG(s) > 0 › Option „"Seven, Saturday. I'll be there."“]
+  - +1 `q_tobias_start` (Tag 10–60, „Keeley I – Ein Brief mit zwei Poststempeln“) „Said he'd come“ [wenn nicht STG(s) > 0 › Option „"Seven, Saturday. I'll be there."“ › wenn !f(s)]
+  - +1 `q_tobias_start` (Tag 10–60, „Keeley I – Ein Brief mit zwei Poststempeln“) „Said he'd come“ [wenn nicht STG(s) > 0 › Option „"Eight, Sunday. I'll be there."“ › wenn !!D(s, …]
   - +1 `q_tobias_ferry` (Tag 12–66, „Keeley II – Fähre und Fischmarkt“) „Worked the ferry with him“
   - +1 `q_tobias_nets` (Tag 13–67, „Keeley III – Netze und ein leerer Deckkasten“) „Hauled nets with him“
+  - +1 `q_tobias_nets` (Tag 13–67, „Keeley III – Netze und ein leerer Deckkasten“) „Mended nets with him“ [über q_tobias_nets › wenn !!D(s, "sun")]
   - +1 `q_tobias_stand` (Tag 16–70, „Keeley IV – Zwei Sekunden am Glaskasten“) „Went to look with him“
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
@@ -324,10 +327,7 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
   - +1 `q_tobias_hand_dex` (Tag 20–84, „Keeley VIII – Die Abschrift“) „Took it where it counts“
   - +1 `q_tobias_hand_dex` (Tag 20–84, „Keeley VIII – Die Abschrift“) „Took it where it counts“
   - +1 `q_tobias_hand_dex` (Tag 20–84, „Keeley VIII – Die Abschrift“) „Took it where it counts“
-  - +1 `cupwk_row` (Tag 21–22, „Die Reihe am Sonntag“) „Said it straight“ [Option „"She never lied. She just didn't put it on her jacket."“]
-  - +1 `cupwk_row` (Tag 21–22, „Die Reihe am Sonntag“) „Asked the right question“ [Option „"Would you have sat next to her on day one, if you'd known?"“]
-  - +1 `q_tobias_post` (Tag 21–80, „Keeley X – For the trip. Go on. — T.“) „Kept it simple“ [Option „"Say what it's for. Nothing else."“]
-  - … und 40 weitere
+  - … und 43 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -393,7 +393,7 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
 - `q_tobias_leo_duel` ← `q_tobias_leo_back` (Tag 21–92, „Keeley IX – LEO in Filzstift“) → nirgends gelesen
 - `q_tobias_leo_told` ← `q_tobias_nets` (Tag 13–67, „Keeley III – Netze und ein leerer Deckkasten“) → Logik in 71-q-tobias.js
 - `q_tobias_loan_back` ← `q_tobias_post` (Tag 21–80, „Keeley X – For the trip. Go on. — T.“), `q_tobias_form` (Tag 22–93, „Keeley XI – Ein Schlüssel in der Tasche“) → Logik in 71-q-tobias.js
-- `q_tobias_missed1_told` ← `q_tobias_start` (Tag 10–60, „Keeley I – Ein Brief mit zwei Poststempeln“), `q_tobias_ferry` (Tag 12–66, „Keeley II – Fähre und Fischmarkt“) → `q_tobias_ferry` (Tag 12–66, „Keeley II – Fähre und Fischmarkt“)
+- `q_tobias_missed1_told` ← `q_tobias_start` (Tag 10–60, „Keeley I – Ein Brief mit zwei Poststempeln“), `q_tobias_nets` (Tag 13–67, „Keeley III – Netze und ein leerer Deckkasten“), `q_tobias_ferry` (Tag 12–66, „Keeley II – Fähre und Fischmarkt“) → `q_tobias_ferry` (Tag 12–66, „Keeley II – Fähre und Fischmarkt“)
 - `q_tobias_nell_tin` ← `q_tobias_post` (Tag 21–80, „Keeley X – For the trip. Go on. — T.“) → Logik in 71-q-tobias.js
 - `q_tobias_note` ← `q_tobias_stand` (Tag 16–70, „Keeley IV – Zwei Sekunden am Glaskasten“) → nirgends gelesen
 - `q_tobias_pages` ← `q_tobias_yard` (Tag 19–77, „Keeley VII – Ein Dieb lässt dich dir selbst“) → `q_tobias_yard` (Tag 19–77, „Keeley VII – Ein Dieb lässt dich dir selbst“), Logik in 71-q-tobias.js

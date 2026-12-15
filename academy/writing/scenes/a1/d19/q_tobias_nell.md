@@ -24,6 +24,8 @@ Nell sitzt auf dem Dach der Netzloft und zählt Münzen in eine Dose mit Fährfa
 - Enzo-Satz mit „as well“ statt „an' all“ (Maisies Merkmal).
 - Nell (route nell) kennt Kassette, Schuppen und Zählzeit; ihr Name steht in keinem Buch.
 - Dose auf dem Dach rückwirkend 18:00–08:00 sichtbar (`magpie_tin_look`).
+- Tobias nennt den Tag des Verschwindens nach Abstand (`LOSTAGO`: „Saturday“, „last Saturday“, „Saturday before last“, „three Saturdays back“; der Samstag vor dem Netztag), weil die Spur bis zu zwei Wochen nach den Netzen liegen kann. Die Dose „catches what light there is“ (sichtbar auch nachts und frühmorgens).
+- Pryor-Weg endet auf der Main Street (`endAt` von `q_tobias_nell` hängt an `q_tobias_route`); ist die Post schon gelaufen, bleibt `q_tobias_post` stehen.
 
 ## Ton
 Nell schnell und frech, dann klein. Tobias sehr still, erkennt sich.
@@ -34,11 +36,11 @@ Nell schnell und frech, dann klein. Tobias sehr still, erkennt sich.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~992 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_nell` — 71-q-tobias.js:567 · ~665 Wörter
-- `q_tobias_pryor` — 71-q-tobias.js:622 · ~234 Wörter
-- `q_tobias_found_told` — 71-q-tobias.js:882 · ~46 Wörter
-- `magpie_tin_look` — 71-q-tobias-case.js:52 · ~47 Wörter
+**Code-Szenen** (4, zusammen ~991 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_tobias_nell` — 71-q-tobias.js:632 · ~665 Wörter
+- `q_tobias_pryor` — 71-q-tobias.js:688 · ~234 Wörter
+- `q_tobias_found_told` — 71-q-tobias.js:952 · ~46 Wörter
+- `magpie_tin_look` — 71-q-tobias-case.js:52 · ~46 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_tobias_nell` → `q_tobias_nell` 19:00–21:30

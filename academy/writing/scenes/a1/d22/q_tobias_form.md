@@ -31,9 +31,9 @@ Ein stiller Witz am Ende, ohne Wort von Tobias.
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~189 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_form` — 71-q-tobias.js:860 · ~66 Wörter
-- `q_tobias_lapsed_talk` — 71-q-tobias.js:909 · ~83 Wörter
-- `q_tobias_cold_talk` — 71-q-tobias.js:922 · ~40 Wörter
+- `q_tobias_form` — 71-q-tobias.js:930 · ~66 Wörter
+- `q_tobias_lapsed_talk` — 71-q-tobias.js:979 · ~83 Wörter
+- `q_tobias_cold_talk` — 71-q-tobias.js:992 · ~40 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_tobias_form` → `q_tobias_form` 08:00–22:30

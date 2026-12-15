@@ -20,6 +20,7 @@ Rowan und Tobias entladen mit Abel die Samstagsfähre (30 SC je Kopf) und stapel
 - Ereignis `ev_q_tobias_ferry` 06:30–07:45 am Tag A auf der Karte am Haupttor; danach Fischmarkt (Ende zwischen 10:25 und 11:10). Keine fest erzählte Uhrzeit („Saturday, early“, „Two hours later“).
 - Rowan bekommt 50 SC; Tobias zählt `q_tobias_sum` mit (in Worten).
 - Verpasst: Tobias macht beides allein (+50), erzählt es (`q_tobias_missed1`).
+- Nur in der Samstagsfassung; ist der Samstag gesperrt (20, 27), entfällt die Szene (Sonntagsfassung, siehe `q_tobias_nets`).
 
 ## Ton
 Arbeit, Fischgeruch, trockene Bemerkungen. Abel gemütlich in Inselmundart, Ox empört über einen zu vollen Karren.
@@ -31,8 +32,8 @@ Arbeit, Fischgeruch, trockene Bemerkungen. Abel gemütlich in Inselmundart, Ox e
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~437 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_ferry` — 71-q-tobias.js:332 · ~407 Wörter
-- `q_tobias_missed1` — 71-q-tobias.js:874 · ~30 Wörter
+- `q_tobias_ferry` — 71-q-tobias.js:366 · ~407 Wörter
+- `q_tobias_missed1` — 71-q-tobias.js:944 · ~30 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_tobias_ferry` → `q_tobias_ferry` 06:30–07:45
@@ -63,7 +64,7 @@ Arbeit, Fischgeruch, trockene Bemerkungen. Abel gemütlich in Inselmundart, Ox e
 - … und 2 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `q_tobias_missed1_told` ← `q_tobias_start` (Tag 10–60, „Keeley I – Ein Brief mit zwei Poststempeln“) [wenn STG(s) > 0]
+- `q_tobias_missed1_told` ← `q_tobias_start` (Tag 10–60, „Keeley I – Ein Brief mit zwei Poststempeln“) [wenn STG(s) > 0]; `q_tobias_nets` (Tag 13–67, „Keeley III – Netze und ein leerer Deckkasten“) [wenn V(s, "q_tobias_r1") === "alone"]
 
 **Entscheidungen des Spielers:**
 - keine
@@ -71,7 +72,7 @@ Arbeit, Fischgeruch, trockene Bemerkungen. Abel gemütlich in Inselmundart, Ox e
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - set q_tobias_r1 (`q_tobias_ferry`)
 - lernt abel kennen (Captain Abel Stroud) — wenn !f(s) (`q_tobias_ferry`)
-- Rowan erfährt tobias_x_q_graft („He works like the job has insulted him: the Saturday ferry with Abel, crates for Ox, the …“) (`q_tobias_ferry`)
+- Rowan erfährt tobias_x_q_graft („He works like the job has insulted him: whatever pays down at the harbor of a weekend, ne…“) (`q_tobias_ferry`)
 - Affection tobias +1 (Worked the ferry with him) (`q_tobias_ferry`)
 - +q_tobias_missed1_told (`q_tobias_missed1`)
 

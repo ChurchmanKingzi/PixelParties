@@ -17,6 +17,7 @@ status: neu
 Tobias geht mit Rowan (Begleiter) den Weg des Decks: Bonbonpapier von De Wit's in der Kaimauer, Bram erinnert sich an das Fairweather-Mädchen mit Münzen, an der Außentreppe der Netzloft liegt Leos blaue Murmel. Wer war es? Falsch geraten kostet eine halbe Stunde.
 
 ## Festgelegt
+- Rowans Frage an Bram: „A kid, this last week“, liegt die Spur mehr als acht Tage nach den Netzen „these last two weeks“.
 - Ereignis `ev_q_tobias_trail` 08:30–15:00 am Spurtag T auf der Hafenkarte; Flag `follow_tobias` bis zur Lösung.
 - Fundstellen erst, wenn Tobias mitgeht (`q_tobias_trail_on`): Kaimauer 08–18 Uhr, Außentreppe 08–19 Uhr (Klickstellen), Bram vormittags (Gesprächsoption nach dem Bonbonpapier; er nennt Sonntag und Uhrzeit des Kaufs, „Last Sunday“/„Sunday before last“ je nach Abstand).
 - Raten erst nach Bram oder Murmel; richtig: das Mädchen über der Netzloft (`q_tobias_deduced`, Nell am selben Abend).
@@ -32,12 +33,12 @@ Ruhige Detektivarbeit, Tobias' Kodex: niemanden in die Enge treiben.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~1091 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_trail` — 71-q-tobias.js:503 · ~70 Wörter
-- `q_tobias_wall` — 71-q-tobias.js:514 · ~269 Wörter
-- `q_tobias_stair` — 71-q-tobias.js:526 · ~282 Wörter
-- `q_tobias_bram` — 71-q-tobias.js:538 · ~238 Wörter
-- `q_tobias_with` — 71-q-tobias.js:552 · ~232 Wörter
+**Code-Szenen** (5, zusammen ~1165 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_tobias_trail` — 71-q-tobias.js:568 · ~70 Wörter
+- `q_tobias_wall` — 71-q-tobias.js:579 · ~288 Wörter
+- `q_tobias_stair` — 71-q-tobias.js:591 · ~301 Wörter
+- `q_tobias_bram` — 71-q-tobias.js:603 · ~255 Wörter
+- `q_tobias_with` — 71-q-tobias.js:617 · ~251 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_tobias_trail` → `q_tobias_trail` 08:30–15:00

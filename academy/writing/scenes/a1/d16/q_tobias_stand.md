@@ -32,8 +32,8 @@ Halbstarke Ruhe, Enzo gönnerhaft charmant.
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~687 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_stand` — 71-q-tobias.js:427 · ~531 Wörter
-- `q_tobias_stand_told` — 71-q-tobias.js:469 · ~52 Wörter
+- `q_tobias_stand` — 71-q-tobias.js:491 · ~531 Wörter
+- `q_tobias_stand_told` — 71-q-tobias.js:533 · ~52 Wörter
 - `glasscase_look` — 71-q-tobias-case.js:43 · ~104 Wörter
 
 **Auslöser:**

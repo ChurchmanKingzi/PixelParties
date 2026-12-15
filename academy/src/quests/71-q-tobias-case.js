@@ -51,7 +51,7 @@ scene("glasscase_look", {
 });
 scene("magpie_tin_look", {
   steps: [
-    { text: "Up on the roof of the net loft, wedged against the chimney where nobody walking the row would look, something small and tin catches the last of the light. There is a square of paper glued to its lid." },
+    { text: "Up on the roof of the net loft, wedged against the chimney where nobody walking the row would look, something small and tin catches what light there is. There is a square of paper glued to its lid." },
     { think: "Not mine. And not reachable from here, either." },
     { flag: "magpie_tin_seen" },
     { talk: true, time: 1 }

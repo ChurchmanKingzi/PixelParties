@@ -16,8 +16,11 @@
 //          nächsten Ansprechen, q_tobias_loan_back) · nichts sagen (silent: er geht; am nächsten Tag q_tobias_cufflinks, die Knöpfe liegen
 //          wieder auf Ashtons Kissen; liegt die Fähre schon dann, rückt der Plan eine Woche, REPLAN_SILENT). In jedem Weg nennt er „Keeley“.
 //          Ziel: 100 SC bis zur Montagspost (50 Bucks am Schalter, Catis Kurs 2:1; 40 hat er diesen Monat schon geschickt).
+//          Termine (PLAN_DAYS, O-303): erste Schicht am ersten freien Wochenende höchstens 14 Tage nach dem Start; ist dort nur der Sonntag
+//          frei (Samstage 20, 27), die Sonntagsfassung (q_tobias_sun): keine Fähre, Netze und danach Flicken auf dem Netzgrün (q_tobias_mend,
+//          25 + 20 SC, Hallenböden dann 75). Stand Mi/Fr der Woche danach, Post am Montag (gesperrt: Dienstag) acht Tage nach den Netzen.
 //   0→1    Schicht 1, Samstag A 07:00 am Academy-Fähranleger: Fähre entladen mit Abel, dann Kisten für Ox am Fischmarkt (50 SC).
-//   1→2    Schicht 2, Sonntag A+1 08:00 am Hafen: Netze für die Kalloway-Schwestern (25 SC). Leo auf der Kaimauer mit der leeren
+//   1→2    Schicht 2, Sonntag B = A+1 08:00 am Hafen: Netze für die Kalloway-Schwestern (25 SC). Leo auf der Kaimauer mit der leeren
 //          Box „LEO“, Luz beendet seine Sätze; Tobias hört zu und steht auf. Verpasst: Tobias erzählt es (q_tobias_leo_told).
 //   2→3    Der Stand: Mittwoch SW (oder Freitag SF) 19:00–22:00, Enzos Stand am Hafen. Leos Monster im Glaskasten, das L. Rowan kann
 //          Enzo ablenken (Tobias liest den Zettel am Klemmbrett: „N. – 3“, Hinweis note). Verpasst: q_tobias_stand_told.
@@ -37,7 +40,7 @@
 //          (STORY.glasscase.clear). Verpasst: Tobias gibt es Dex selbst (hand = "self").
 //   7      Leo zurück (Tag ≥ H, wo Leo steht): Box mit dem Filzstift-LEO, er will sofort spielen; ohne kleinen Gigantisaur kein King
 //          Trex. Kennt Rowan Baylees Deck: Baylee holen, er gibt Leo wortlos einen (Deck leo_trex). Optional ein Spiel ohne Einsatz.
-//   Post   Montag P (Ersatz: Dienstag) 14:00–16:45 am Campus Store: die Postanweisung, drei Zeilen („For the trip. Go on. — T.“),
+//   Post   Montag P (gesperrt: Dienstag; Ersatz der Tag danach) 14:00–16:45 am Campus Store: die Postanweisung, drei Zeilen („For the trip. Go on. — T.“),
 //          danach „Rest's spoken for“; am Morgen darauf (frühestens nach dem Nell-Abend, nie auf dem Pryor-Weg) liegt in Nells Dose mehr
 //          Geld (STORY.glasscase.fill). Verpasst: allein (Darlehen dann über q_tobias_owed).
 //   Form   Sind Post und Leo erledigt (oder allein erledigt): q_tobias_form auf dem Campus. Der Schlüssel zu Enzos Kassette in
@@ -48,7 +51,7 @@
 // GELESEN: tobias_e2_done, met_*, Zuneigung (DATA.startAff + aff_*), KNOWS (tobias_6, baylee_deck, baylee_4, nell_*, enzo_x_buys_from_nell),
 //   t8_enzo_returned (94-town-d.js: Enzo versprach, von Nell nur noch Muscheln zu kaufen; Nell und Rowan sagen es), STORY.glasscase,
 //   STORY.lockup, STORY.talkHelp.place.
-// NEUE FLAGS/VARS: tobias_e2_done, q_tobias_ + e2 (quiet|helped|grass), e2_seen, spar, d0, A, P, SW, SF, T, N, H, way (clean|money|
+// NEUE FLAGS/VARS: tobias_e2_done, q_tobias_ + e2 (quiet|helped|grass), e2_seen, spar, d0, A, B, sun, P, SW, SF, T, N, H, way (clean|money|
 //   silent), loan, sum, cuff, r1, r2, leo_seen, leo_told, stand, stand_told, note, c_wall, c_bram, c_stair, wrong, deduced,
 //   found_alone, nell_late, route (pryor|enzo|nell), yard, proof_alone, proof_again, pages, hand (dex|mika|dot|self), leo_back, baylee,
 //   leo_duel, post, share, loan_back, tin_seen, nell_tin, form, lapsed, lapsed_told, cold.
@@ -93,7 +96,8 @@ const DAYS_ = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday
 const DOW = (d) => ((d - 1) % 7 + 7) % 7;                       // 0 = Montag (Tag 1)
 const DAYNAME = (d) => DAYS_[DOW(d)];
 // „Wednesday“ bis sechs Tage voraus, „Wednesday week“ ab sieben (Gegenlesen 15.12.2026: Termine liegen nach Sperrtagen bis zu zwei Wochen weg)
-const WHEN = (s, d) => d === s.day ? "today" : d === s.day + 1 ? "tomorrow" : d - s.day >= 7 ? DAYNAME(d) + " week" : DAYNAME(d);
+// „Tuesday fortnight“ ab vierzehn Tagen (Startfenster bis 14 Tage, O-303)
+const WHEN = (s, d) => d === s.day ? "today" : d === s.day + 1 ? "tomorrow" : d - s.day >= 14 ? DAYNAME(d) + " fortnight" : d - s.day >= 7 ? DAYNAME(d) + " week" : DAYNAME(d);
 const CAP = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const MAP = () => { try { return typeof CMAP !== "undefined" && CMAP && CMAP.A ? CMAP.A.id : null; } catch (e) { return null; } };
 const BASEMAP = () => String(MAP() || "").replace(/__\d+$/, "");
@@ -127,9 +131,26 @@ const nightOk = (d) => okDay(d) && MKT_DAYS.indexOf(d) < 0 && !BUSYNIGHT.has(d);
 const nextDow = (from, dw) => { let d = from; while (d < from + 35 && (DOW(d) !== dw || !okDay(d))) d++; return d; };
 // Spurtag: Samstag oder Sonntag, an dem auch der Abend (Nell) und die Nacht (Zollhof) frei sind
 const nextWeekend = (from) => { let d = from; while (d < from + 21 && (DOW(d) < 5 || !nightOk(d))) d++; return d; };
+// Startfenster (O-303, Auftrag 15.12.2026: keine Totzeit an Tag 13–29 und 40–49): Die erste Schicht liegt am ersten freien Wochenende
+// höchstens 14 Tage nach `base`. Samstag A (Fähre und Ox) mit Sonntag B = A+1 (Netze), wenn beide frei sind; ist nur der Sonntag frei
+// (Samstage 20 und 27), die Sonntagsfassung A = B = Sonntag: Netze, danach Flicken mit den Kalloways auf dem Netzgrün (die Fähre fährt nur
+// mittwochs und samstags, Ox steht sonntags nicht am Fischmarkt).
+const FIRST = (base) => { for (let d = base + 1; d <= base + 14; d++) {
+    if (DOW(d) === 5 && okDay(d) && okDay(d + 1)) return { A: d, B: d + 1, sun: 0 };
+    if (DOW(d) === 6 && okDay(d)) return { A: d, B: d, sun: 1 }; }
+  return null; };
+// Stand: Mittwoch und Freitag der Woche nach den Netzen; SW der erste freie, SF der zweite (oder derselbe); beide gesperrt: Woche darauf
+const STAND = (B) => { for (let w = B + 3; w < B + 31; w += 7) { const ds = [w, w + 2].filter(okDay); if (ds.length) return { SW: ds[0], SF: ds[ds.length - 1] }; }
+  return null; };
+// Post: Montag acht Tage nach den Netzen, ist er gesperrt der Dienstag (Ersatz jeweils der Tag danach, wenn frei)
+const POSTDAY = (B) => { for (let d = B + 8; d < B + 36; d++) if (DOW(d) <= 1 && okDay(d)) return d; return null; };
+// Der ganze Plan ab Starttag d0 (pünktlicher Weg; Ersatztermine rechnen dieselben Helfer später nach). null: an d0 kein Start.
+const PLAN_DAYS = (d0) => { const f = FIRST(d0); if (!f) return null; const st = STAND(f.B), P = POSTDAY(f.B); if (!st || !P) return null;
+  const T = nextWeekend(st.SW + 1); return nightOk(T) ? Object.assign({ P, T }, f, st) : null; };
 const D = (s, k) => V(s, "q_tobias_" + k) || 0;
 const E2 = (s) => !!(s.flags || {}).tobias_e2_done;
-const START_DAY_OK = (s) => s.day >= 10 && DOW(s.day) <= 4 && !NO_START.has(s.day);
+const START_DAY_OK = (s) => s.day >= 10 && DOW(s.day) <= 4 && !NO_START.has(s.day) && !!PLAN_DAYS(s.day)
+  && (DOW(s.day) !== 4 || !!PLAN_DAYS(s.day + 1));   // Freitag: auch der Schweige-Weg (REPLAN_SILENT) findet ein Wochenende
 // Rowan sitzt auf der Karte am Haupttor (Campus Store, Fähranleger, Rare Hall davor)
 const AT_GATE = () => BASEMAP() === "gate";
 const AT_HARBOUR = () => MAP() === "harbour";
@@ -139,19 +160,27 @@ const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "ei
   "sixteen", "seventeen", "eighteen", "nineteen"], TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
 const WORD = (n) => { n = Math.max(0, Math.round(n)); if (n >= 100) return n === 100 ? "a hundred" : "a hundred and " + WORD(n - 100);
   return n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? "-" + ONES[n % 10] : ""); };
-const GOAL = 100, FLOORS = 45;   // Hallenböden unter der Woche: Tobias' Anteil über die Schichten hinaus
-// „Monday“/„Monday week“ vom Starttag aus
-const POSTWORD = (s) => { const p = D(s, "P"), d = s.day; return p - d <= 7 ? "Monday" : p - d <= 14 ? "Monday week" : "the Monday after"; };
+const SUNV = (s) => !!D(s, "sun");   // Sonntagsfassung der ersten Schicht (keine Fähre)
+const NETDAY = (s) => D(s, "B") || D(s, "A") + 1;
+// Leos Deck verschwand am Samstag vor dem Netztag (um halb zehn auf der Kaimauer); wie weit das zurückliegt, je nach Tag der Rede
+const LOSTAGO = (s) => { const d = s.day - (NETDAY(s) - 1), k = Math.floor((d - 1) / 7) + 1;
+  return k <= 1 ? (d < 7 ? "Saturday" : "last Saturday") : k === 2 ? "Saturday before last" : (["three", "four", "five"][k - 3] || "a lot of") + " Saturdays back"; };
+// Hallenböden unter der Woche: Tobias' Anteil über die Schichten hinaus (ohne Fähre und Ox fünfundsiebzig, jeden Abend)
+const GOAL = 100, FLOORS = (s) => SUNV(s) ? 75 : 45;
+// „Monday“/„Monday week“/„Tuesday fortnight“ vom heutigen Tag aus (P ist ein Montag oder, wenn der gesperrt ist, der Dienstag)
+const POSTWORD = (s) => WHEN(s, D(s, "P"));
 const ASHTON = (s) => !!(s.flags || {}).met_ashton;
 
-// Pläne beim Start festlegen (base: erster Tag, an dem die Fähre frühestens sein darf, minus eins)
-const PLAN_FROM = (s, base) => { const v = s.vars;
-  v.q_tobias_A = nextDow(base + 1, 5); v.q_tobias_P = nextDow(v.q_tobias_A + 8, 0);
-  v.q_tobias_SW = nextDow(v.q_tobias_A + 3, 2); v.q_tobias_SF = okDay(v.q_tobias_SW + 2) ? v.q_tobias_SW + 2 : v.q_tobias_SW; };
+// Pläne beim Start festlegen (base: erster Tag, an dem die erste Schicht frühestens sein darf, minus eins; FIRST/STAND/POSTDAY oben)
+const PLAN_FROM = (s, base) => { const v = s.vars, f = FIRST(base);
+  if (!f) return;   // kommt nicht vor: der Start prüft PLAN_DAYS, das Schweigen rückt höchstens einen Tag
+  const st = STAND(f.B);
+  v.q_tobias_A = f.A; v.q_tobias_B = f.B; v.q_tobias_sun = f.sun; v.q_tobias_P = POSTDAY(f.B);
+  v.q_tobias_SW = st.SW; v.q_tobias_SF = st.SF; };
 const PLAN = { run: (s) => { s.vars = s.vars || {}; const v = s.vars, d0 = s.day;
   v.q_tobias_d0 = d0; PLAN_FROM(s, d0); v.q_tobias_sum = v.q_tobias_sum || 0; } };
-// Weg „nichts sagen“: Rowan hört erst am Tag danach (Manschettenknöpfe) von den Schichten. Läge die Fähre schon dann (Start am Freitag),
-// rückt alles eine Woche, damit die Fähre nicht am Morgen der Erzählung liegt (Gegenlesen 15.12.2026).
+// Weg „nichts sagen“: Rowan hört erst am Tag danach (Manschettenknöpfe) von den Schichten. Läge die erste Schicht schon dann (Start am
+// Freitag), rückt der Plan auf das nächste freie Wochenende danach (Sonntagsfassung oder eine Woche; Gegenlesen 15.12.2026).
 const REPLAN_SILENT = { run: (s) => { s.vars = s.vars || {}; if (D(s, "A") <= s.day + 1) PLAN_FROM(s, s.day + 1); } };
 const SETT = { run: (s) => { s.vars = s.vars || {}; if (!s.vars.q_tobias_T) s.vars.q_tobias_T = nextWeekend(Math.max(s.day + 1, D(s, "SW") + 1)); } };
 const EARN = (n) => ({ run: (s) => { s.vars = s.vars || {}; s.vars.q_tobias_sum = (s.vars.q_tobias_sum || 0) + n; } });
@@ -245,11 +274,15 @@ scene("q_tobias_spar", {
 // ═══════════════ Start: Keeleys Brief (Haupttor, Werktagnachmittag) ═══════════════
 const LETTER = "*…and Year 11 are going to the castle at Harlow for three days in May, with a coach and a museum and a night in a hostel, but it's forty-five Bucks and the form has to be back by the end of the month, so I'm not going. I'm not bothered anyway. Castles are just old walls.*";
 const PLAN_LINES = [
-  TO((s) => `"Saturday, ferry wants hands at seven. Abel pays thirty a head, cash, no mither. After, Ox wants crates shifting at the fish market. Sunday morning, the Kalloways' nets."`),
-  TO((s) => `"Fifty quid's a hundred of your coins at Cati's window. Post goes ${POSTWORD(s)}." He counts it on his fingers, which he doesn't need to. "Forty I sent her already this month. Post won't take more than a hundred a month off nobody. Trip and a bit over, so fifty it is, yeah?"`),
+  TO((s) => `"${CAP(WHEN(s, D(s, "A")))}, ferry wants hands at seven. Abel pays thirty a head, cash, no mither. After, Ox wants crates shifting at the fish market. Sunday morning, the Kalloways' nets."`, { when: NOT(SUNV) }),
+  // Sonntagsfassung (O-303): Samstag gesperrt, die Fähre fährt sonntags nicht
+  TO((s) => `"Saturday's took, and the ferry ain't running Sundays." Level. "${CAP(WHEN(s, D(s, "A")))}, eight, the Kalloways' nets on the quay, yeah? After, them sisters want hands for the mending on the green."`, { when: SUNV }),
+  TO((s) => `"Fifty quid's a hundred of your coins at Cati's window. Post goes ${POSTWORD(s)}." He counts it on his fingers, which he doesn't need to. "Forty I sent her already this month. Post won't take more than a hundred quid a month off nobody. Trip and a bit over, so fifty it is, yeah?"`),
   { choice: [
-    OPT("\"Seven, Saturday. I'll be there.\"", [TO(`"Wear something you don't mind smelling of fish." A pause. "Cheers, Vance."`), AFF(ID, 1, "Said he'd come")]),
-    OPT("\"You'll have it before Monday.\"", [TO(`"I'll have it Saturday, if Abel's in a good mood. Abel's always in a good mood. Ain't natural."`)]),
+    OPT("\"Seven, Saturday. I'll be there.\"", [TO(`"Wear something you don't mind smelling of fish." A pause. "Cheers, Vance."`), AFF(ID, 1, "Said he'd come")], { when: NOT(SUNV) }),
+    OPT("\"Eight, Sunday. I'll be there.\"", [TO(`"Wear something you don't mind smelling of fish." A pause. "Cheers, Vance."`), AFF(ID, 1, "Said he'd come")], { when: SUNV }),
+    OPT("\"You'll have it in time for the post.\"", [TO(`"I'll have it Saturday, if Abel's in a good mood. Abel's always in a good mood. Ain't natural."`, { when: NOT(SUNV) }),
+      TO(`"Them sisters pay on the nail. It's the mending that takes for ever, yeah?"`, { when: SUNV })]),
     OPT("Nod.", [N("He nods back. That seems to be a contract.")])
   ] },
   { flag: "q_tobias_plan_told" }
@@ -321,7 +354,8 @@ scene("q_tobias_cufflinks", {
     ...PLAN_LINES,
     { jump: "cuff_done" },
     { label: "cuff_later" },
-    TO(`"Did the ferry on my own, and Ox's crates. Fifty. Ain't the point."`), { flag: "q_tobias_missed1_told" },
+    TO(`"Did the ferry on my own, and Ox's crates. Fifty. Ain't the point."`, { when: NOT(SUNV) }),
+    TO(`"Did the nets on my own, and the mending after. Ain't the point."`, { when: SUNV }), { flag: "q_tobias_missed1_told" },
     TO((s) => REMIND(s), { when: (s) => STG(s) === 1 && !!REMIND(s) }),
     { label: "cuff_done" },
     { talk: true, time: 6 }
@@ -378,18 +412,22 @@ const LEO_STORY = [
   LU(`"—in the water. And when we came back it was just the box. Shut. Empty. Like a magic trick."`),
   LU(`"Yesterday was Night Market day. Everybody was busy carrying lanterns, and nobody saw anything."`, { when: (s) => MKT_DAYS.indexOf(s.day - 1) >= 0 }),
   LE(`"My marble was in it too. The blue one. It's lucky." A pause. "It wasn't very lucky."`),
+  { show: "tobias" },
   N("Tobias has stopped coiling. He doesn't say anything. He listens the whole way through with a net over his arm, the way he listens to everything, as if it might be the only time it gets said."),
   N("Then he puts the net down on the stones, very neatly, and stands up."),
   LEARN("leo_x_q_lost_deck", "leo_x_q_blue_marble", "leo_deck"), { flag: "q_tobias_leo_seen" }, GC.stock(),
   NOTE("leo", "His deck went missing off the quay wall while he and Luz ran Bram's bread to the boats. He kept the empty box, with LEO on it in felt pen, and his blue marble is gone too.")
 ];
 scene("q_tobias_nets", {
-  background: "harbor", endAt: "harbor",
+  background: "harbor", endAt: (s) => SUNV(s) ? "w_net_green" : "harbor",   // Sonntagsfassung: endet nach dem Flicken auf dem Netzgrün
   steps: [
     SET("q_tobias_r2", "with"), QUEST.stage(ID, 2),
     { show: ["tobias", "ada"] },
     N("Sunday morning, the harbor still gray and smelling of last night's tide. The Kalloway sisters' nets come off two boats in sodden heaps, and every heap has to go up the steps and along the quay to the green before the sisters sit down to mend."),
     AD(`"Two strong backs. Good. Our father had three, and that was in nineteen fifty-three." Her sister, from the boat, says fifty-two. "Fifty-THREE. The year of the big ice. Lift from the knees."`),
+    // Fähre verpasst, Netze nicht: Tobias sagt es hier statt beim nächsten Ansprechen (q_tobias_missed1 gilt nur auf Stufe 1)
+    { when: (s) => V(s, "q_tobias_r1") === "alone" && NF("q_tobias_missed1_told")(s), ...TO(`"Ferry and Ox, I done on my own yesterday. Fifty." Level, no blame in it. "Grab the other end, yeah?"`) },
+    { when: (s) => V(s, "q_tobias_r1") === "alone", flag: "q_tobias_missed1_told" },
     N("A wet net is the heaviest thing in the world that isn't a piano. Tobias takes the end with the floats on it, because the floats catch on everything, and doesn't mention it."),
     ...LEO_STORY,
     TO(`"Box was shut when they got back, yeah? Whoever it was, they never wanted the box." Quiet, to you, not to them. "Wanted what was in it."`),
@@ -404,11 +442,37 @@ scene("q_tobias_nets", {
     ] },
     AD(`"Twenty-five each, and you can tell Abel the Kalloways pay better." She counts it out of a purse with a clasp. "We don't. But tell him."`),
     { coins: 25 }, EARN(25),
+    AFF(ID, 1, "Hauled nets with him"), AFF("leo", 2, "Sat with him on the wall"), AFF("luz", 1, "Listened"),
+    // Sonntagsfassung (O-303): keine Fähre, dafür das Flicken auf dem Netzgrün (q_tobias_mend)
+    { when: SUNV, ...AD(`"And if those four hands can tie a knot, the green wants them till noon. Same money again, near enough."`) },
+    { when: SUNV, exit: ["leo", "luz", "ada"] },
+    { when: SUNV, time: 100 },
+    { when: SUNV, scene: "q_tobias_mend" },
+    { when: SUNV, end: true },
     TO((s) => `"${CAP(WORD(SUM(s)))}. ${GOAL - SUM(s) > 0 ? CAP(WORD(GOAL - SUM(s))) + " to go. Gym floors in the week'll do the rest, yeah?" : "That's the lot, yeah?"}" He says it like it's the least interesting thing that happened this morning.`),
     TO((s) => `"Bloke with the sunglasses sets up on the quay of an evening. ${CAP(WHEN(s, D(s, "SW")))}, seven o'clock. We'll have a look in his glass, yeah?"`),
-    AFF(ID, 1, "Hauled nets with him"), AFF("leo", 2, "Sat with him on the wall"), AFF("luz", 1, "Listened"),
     { exit: ["leo", "luz", "ada"] },
     { time: 110 }
+  ]
+});
+// Sonntagsfassung: nach den Netzen das Flicken mit Ada und Bess auf dem Netzgrün (beide stehen dort laut Tagesplan 09:00–16:00)
+scene("q_tobias_mend", {
+  background: "w_net_green", endAt: "w_net_green",
+  steps: [
+    { goto: "w_net_green", travel: 10 },
+    { show: ["tobias", "ada", "bess"] },
+    N("The net green at the top of Fishermen's Row is a patch of grass worn bald by forty years of nets. The sisters spread the wet heaps out over the grass and sit down on their upturned crates as if they had never got up."),
+    SAY("bess", `"Sit. Hold this. No, the other end." She puts a wooden needle in your hand without looking. "Over, under, pull. If you pull it crooked I shall know before you do, dear."`),
+    N("Mending is slower than carrying and harder on the eyes. Tobias's first knot is wrong. His fifth isn't. By the twentieth he is working faster than you, and he never once looks up."),
+    TO(`"Same knot as you wrap your hands with, yeah?" Quiet, to you. "Never thought it'd be worth twenty."`),
+    AD(`"Twenty each. Our father paid in herring, so you're lucky. That was nineteen forty-eight."`),
+    SAY("bess", `"Forty-nine."`),
+    { coins: 20 }, EARN(20),
+    TO((s) => `"${CAP(WORD(SUM(s)))}." He flexes his fingers. "${CAP(WORD(GOAL - SUM(s)))} to go, yeah? Them gym floors every night this week, then."`),
+    TO((s) => `"Bloke with the sunglasses sets up on the quay of an evening. ${CAP(WHEN(s, D(s, "SW")))}, seven o'clock. We'll have a look in his glass, yeah?"`),
+    LEARN("tobias_x_q_graft"), AFF(ID, 1, "Mended nets with him"), AFF("bess", 1, "Held the other end"),
+    { exit: "tobias" },
+    { time: 135 }
   ]
 });
 // Schicht 2 verpasst: Tobias erzählt
@@ -484,12 +548,13 @@ const DEDUCE = [
   { when: (s) => CAN_GUESS(s) && NF("q_tobias_deduced")(s), choice: [
     OPT("\"The twins sold it themselves. For sweets.\"", [
       TO(`"Nine years old, sat on a wall in tears for an hour?" He shakes his head once. "Nah. You never seen a kid act that good. I ain't, and I've been one."`),
-      N("You walk the quay end to end twice anyway, to be sure, and are wrong both times."),
+      // ortsneutral (DEDUCE läuft an der Kaimauer, in der Bäckerei, an der Außentreppe und beim Begleiter)
+      N("You go over the twins' morning anyway, minute by minute, until it falls apart in your hands. It takes half an hour, and you are wrong the whole way through."),
       { time: 30 }, { flag: "q_tobias_wrong" }, { flag: "q_tobias_w1" }
     ], { when: NF("q_tobias_w1"), goto: "deduce" }),
     OPT("\"Somebody off the boats.\"", [
-      TO(`"Boats was out at half nine. Every one of them." He points with his chin at the empty moorings. "Fishermen don't nick decks off the wall, Vance, they're at sea."`),
-      N("You check the moorings with the harbormaster's board anyway. He's right, and it takes half an hour to prove it."),
+      TO(`"Boats was out at half nine. Every one of them." He doesn't even have to think about it. "Fishermen don't nick decks off the wall, Vance, they're at sea."`),
+      N("You count the boats off in your head anyway, every mooring you can remember. He's right, and it takes half an hour to prove it to yourself."),
       { time: 30 }, { flag: "q_tobias_wrong" }, { flag: "q_tobias_w2" }
     ], { when: NF("q_tobias_w2"), goto: "deduce" }),
     OPT("\"The girl who lives over the net loft.\"", [
@@ -537,7 +602,7 @@ scene("q_tobias_stair", {
 });
 scene("q_tobias_bram", {
   steps: [
-    ME("\"Who's been buying lemon drops with coins? A kid, this last week.\""),
+    ME((s) => `"Who's been buying lemon drops with coins? A kid, ${s.day - NETDAY(s) <= 8 ? "this last week" : "these last two weeks"}."`),
     BR((s) => `"${SUNDAYAGO(s)}. Ten past seven." He gives the time before anybody asked for it, the way he always does. "A whole bag. In coins, which she never has."`),
     BR(`"The Fairweather girl. From over the net loft." He wipes his hands. "Coins and a bag. I remember because she said thank you. Usually she says nothing and takes two."`),
     { when: F("follow_tobias"), ...TO(`"There it is." Quiet. Not pleased.`) },
@@ -546,8 +611,8 @@ scene("q_tobias_bram", {
     { talk: true, time: 2 }
   ]
 });
-// Bram: der Sonntag nach dem Diebstahl (Tag A+1), von heute aus gesehen
-const SUNDAYAGO = (s) => { const n = s.day - (D(s, "A") + 1); return n <= 7 ? "Last Sunday" : n <= 14 ? "Sunday before last" : "A Sunday, a while back"; };
+// Bram: der Sonntag nach dem Diebstahl (Netztag B), von heute aus gesehen
+const SUNDAYAGO = (s) => { const n = s.day - NETDAY(s); return n <= 7 ? "Last Sunday" : n <= 14 ? "Sunday before last" : "A Sunday, a while back"; };
 // Begleiter Tobias (Klick auf ihn, solange er mitgeht)
 scene("q_tobias_with", {
   steps: [
@@ -565,7 +630,8 @@ scene("q_tobias_with", {
 
 // ═══════════════ Nell (Dämmerung, Tag N) ═══════════════
 scene("q_tobias_nell", {
-  background: "w_net_green", endAt: "w_net_green",
+  // Pryor-Weg: Rowan ist mit Nell auf der Main Street (q_tobias_pryor); das äußere endAt gewinnt, darum hier unterscheiden
+  background: "w_net_green", endAt: (s) => V(s, "q_tobias_route") === "pryor" ? "main_street" : "w_net_green",
   steps: [
     QUEST.stage(ID, 5),
     { show: "tobias" },
@@ -579,7 +645,7 @@ scene("q_tobias_nell", {
     NE(`"Not buying." Fast. A gap where a front tooth should be. "Whatever it is. And I'm not selling, and I'm not anybody, and you didn't see me."`),
     NE(`"Nell." She says it like it's a dare. "Fairweather. Now you know, and it's no use to you."`, { when: NOT(MET_("nell")) }),
     { when: NOT(MET_("nell")), ...MET("nell", "Nell Fairweather") },
-    TO(`"There was a deck on the quay wall Saturday. In a box with LEO on it." Level. "You never meant nothing by it. You found it."`),
+    TO((s) => `"There was a deck on the quay wall ${LOSTAGO(s)}. In a box with LEO on it." Level. "You never meant nothing by it. You found it."`),
     NE(`"I DID find it." Hot, all at once. "It was on the wall. Nobody's. Things on walls are nobody's, everybody knows that. And the man gave me three, and—"`),
     N("She stops. She looks at the tin on her knees, and then at the dark where the harbor is, and then at nothing."),
     NE(`"…It was the little Ruiz boy's?" Smaller. "I didn't look. You don't look. If you look, it's somebody's."`),
@@ -639,7 +705,7 @@ scene("q_tobias_pryor", {
     GC.clear(), LEARN("enzo_x_q_returned", "tobias_x_q_never_snitched"),
     NOTE(ID, "Walked off when Rowan took Nell to Constable Pryor. He has never snitched on a kid in his life."),
     { exit: ["nell", "dot"] },
-    SET("q_tobias_cold", (s) => s.day), SET("q_tobias_post", "alone"), SET("q_tobias_leo_back", "pryor"),
+    SET("q_tobias_cold", (s) => s.day), SET("q_tobias_post", (s) => V(s, "q_tobias_post") || "alone"), SET("q_tobias_leo_back", "pryor"),   // die Post kann schon gelaufen sein
     QUEST.finish(ID),
     { time: 40 }
   ]
@@ -712,7 +778,8 @@ const PROOF_WEAK = (s) => LK.proof(s) === 1 && NF("q_tobias_proof_alone")(s) && 
 scene("q_tobias_hand_dex", {
   steps: [
     ME("\"There's something you should read. About Enzo.\""),
-    N("Dex reads the copied pages at the counter with his glasses pushed up on his forehead and his nose almost on the paper. Every line with a black bar through it, he reads twice."),
+    // Montags ist Dex in seiner Wohnung im Well Court, sonst im Laden (94-town-0.js)
+    N((s) => `Dex reads the copied pages ${PLACE("dex", s) === "w_well_court" ? "under his lamp" : "at the counter"} with his glasses pushed up on his forehead and his nose almost on the paper. Every line with a black bar through it, he reads twice.`),
     DX(`"Initials and pennies." Gravel. "And a nine-year-old's deck for three coins." He puts the pages down very gently, the way you put down something that might go off. "I don't buy hot cards. Never have. Enzo knows that. It's why he sells to the mainland."`),
     { when: PROOF_WEAK, ...DX(`"It's thin. It doesn't have to be thick. It has to be read out loud in front of the right man."`) },
     DX(`"Leave it with me. I'll walk it down to him tonight myself. Between dealers, that's how it's done. Kid'll have his box full by tomorrow, and anything else in that book that somebody lost goes back to the lost-and-found."`),
@@ -736,7 +803,8 @@ scene("q_tobias_hand_mika", {
 scene("q_tobias_hand_dot", {
   steps: [
     ME("\"Constable. This is about Enzo Bassi's stall.\""),
-    N("Constable Pryor reads it standing beside her bicycle, with her notebook already open on its string. When she gets to the black bars she stops and looks at you for a long moment."),
+    // Mittags ist Dot zu Hause in der Küche (Well Court), sonst auf Runde mit Gladys, ihrem Fahrrad
+    N((s) => `Constable Pryor reads it ${PLACE("dot", s) === "w_well_court" ? "at her kitchen table, next to her helmet," : "standing beside her bicycle,"} with her notebook already open on its string. When she gets to the black bars she stops and looks at you for a long moment.`),
     DO(`"Somebody's been tidying." Not a question. "Form nine, then. Recovery of property, dealer, no juvenile named." She writes NO JUVENILE NAMED in capitals and underlines it twice. "That'll do me."`),
     DO(`"Mr. Bassi and I will have a very boring conversation tonight. The Ruiz boy gets his deck by tomorrow. Everything else in that book that matches a lost-property slip goes back where it came from." A pause. "How you got this, I'm not asking. Gladys isn't asking either."`),
     AFF("dot", 2, "Brought it to her, without a name"),
@@ -817,7 +885,7 @@ scene("q_tobias_post", {
     TO(`"Vance. Need your hand. Writing, not graft." He holds the door. "I'm good at graft."`),
     N("At the back of the store, at Cati's window, he counts coins onto the brass scale tray in stacks of ten. Cati watches him do it and for once doesn't say anything."),
     // q_tobias_sum = Schichten (und das Darlehen); den Rest bis über hundert machen die Hallenböden unter der Woche (O-302)
-    TO((s) => `"${CAP(WORD(SUM(s) + FLOORS))}." He doesn't look at you. "Gym floors done the rest. Hundred for her, yeah? Rest's spoken for."`),
+    TO((s) => `"${CAP(WORD(SUM(s) + FLOORS(s)))}." He doesn't look at you. "Gym floors done the rest. Hundred for her, yeah? Rest's spoken for."`),
     CA(`"Fifty Bucks, then, to a Miss Keeley Crowe, Saltgate." She fills in the top of the form and turns it round. "And a message? Twenty words for free. Most people write 'Love' and their name, and then they stand there for ten minutes thinking."`),
     N("Tobias picks up the pen. He holds it over the box for the message the way you'd hold a match over something you aren't sure is wet."),
     TO(`"Never wrote her nothing on one of these." Quiet. "I put the money in, she gets the money. Ain't nothing to say about money."`),
@@ -840,14 +908,16 @@ scene("q_tobias_post", {
       OPT("\"Your brother.\"", [TO(`"She knows I'm her brother, yeah?" Not unkind. "T. She knows which T."`)]),
       OPT("\"Love, Tobias.\"", [TO(`"Ain't never put that on paper in my life." A pause, and something moves in his face. "T. She knows what T means."`)])
     ] },
-    N("FOR THE TRIP. GO ON. — T. Three lines that don't say anything about a ferry, or a dock, or a quay wall at half past nine. Cati reads them, because she reads everything, and stamps the form very gently."),
+    // Sonntagsfassung ohne Fähre
+    N((s) => `FOR THE TRIP. GO ON. — T. Three lines that don't say anything about ${SUNV(s) ? "nets" : "a ferry"}, or a dock, or a quay wall at half past nine. Cati reads them, because she reads everything, and stamps the form very gently.`),
     CA(`"Wednesday's ferry. She'll have it by Friday, no?" She looks at him. "Nice brother."`),
     TO(`"Ain't nice. It's owed."`),
     { when: OWED, ...N("Outside, on the step, he takes ten coins out of the inside pocket that zips and puts them in your hand without counting them in front of you, because he counted them twice already.") },
     { when: OWED, ...TO(`"Ten. Like I said. Cheers, Vance."`) },
     { when: OWED, coins: 10 },
     { when: OWED, flag: "q_tobias_loan_back" },
-    TO(`"Rest's spoken for." He's looking down the hill, toward the harbor and the row. "Somebody's always worse off, yeah? That's the rule, the whole of it."`),
+    // „the row“ (Nells Fishermen's Row) erst nach dem Nell-Abend; die Post kann vor der Spur liegen (Start Tag 36–39)
+    TO((s) => `"Rest's spoken for." He's looking down the hill, toward the harbor${V(s, "q_tobias_route") ? " and the row" : ""}. "Somebody's always worse off, yeah? That's the rule, the whole of it."`),
     SET("q_tobias_share", (s) => s.day),
     LEARN("tobias_x_q_post"), AFF(ID, 3, "Helped him write to Keeley"), AFF("cati", 1, "Came with him"),
     NOTE(ID, "Sent Keeley fifty Bucks for her school trip with three lines on the money order: FOR THE TRIP. GO ON. — T."),
@@ -874,7 +944,7 @@ scene("q_tobias_form", {
 scene("q_tobias_missed1", {
   steps: [
     { show: "tobias" },
-    TO((s) => `"Vance. Ferry and Ox, Saturday. Did it on my own. Fifty." Level, no blame in it. "You was busy, yeah? Nets is ${WHEN(s, D(s, "A") + 1)}, eight, on the quay. If you're about."`),
+    TO((s) => `"Vance. Ferry and Ox, Saturday. Did it on my own. Fifty." Level, no blame in it. "You was busy, yeah? Nets is ${WHEN(s, NETDAY(s))}, eight, on the quay. If you're about."`),
     { flag: "q_tobias_missed1_told" },
     { talk: true, time: 1 }
   ]
@@ -967,8 +1037,9 @@ STORY.talkExtra = STORY.talkExtra || [];
 const OPTS = {};
 const REMIND = (s) => {
   const st = STG(s), d = s.day;
+  if (st === 0 && V(s, "q_tobias_way") !== "silent" && SUNV(s)) return `"Nets, ${WHEN(s, NETDAY(s))}. Eight, on the quay, then the mending. Kalloways don't wait, yeah?"`;
   if (st === 0 && V(s, "q_tobias_way") !== "silent") return `"Ferry, ${WHEN(s, D(s, "A"))}, seven. Then Ox's crates. Sunday, the nets."`;
-  if (st === 1) return `"Nets, ${WHEN(s, D(s, "A") + 1)}. Eight, on the quay. Kalloways don't wait, yeah?"`;
+  if (st === 1) return `"Nets, ${WHEN(s, NETDAY(s))}. Eight, on the quay. Kalloways don't wait, yeah?"`;
   if (st === 2) return D(s, "SW") >= d ? `"Bloke with the sunglasses, ${WHEN(s, D(s, "SW"))}, seven, on the quay. We have a look in his glass."` : `"Bloke with the sunglasses, ${WHEN(s, D(s, "SF"))}, seven, on the quay. Last go before I look on my own."`;
   if (st === 3) return `"${CAP(WHEN(s, D(s, "T")))}, morning, the quay wall where the kid sat. We walk where it went, yeah?"`;
   if (st === 4) return `"Dusk, ${WHEN(s, D(s, "N"))}. Foot of the net-loft stair. Nobody gets cornered."`;
@@ -993,13 +1064,17 @@ OPTS.bram = [{ text: "\"Who's been buying lemon drops with coins?\"", when: (s) 
 STORY.talkExtra.push((id) => OPTS[id] || null);
 
 // ═══════════════ Ereignisse ═══════════════
+// Netztag: Stufe 1 (nach der Fähre) oder, in der Sonntagsfassung, gleich aus Stufe 0
+const NETS_ON = (s) => (AT_STAGE(1)(s) || (AT_STAGE(0)(s) && SUNV(s))) && s.day === NETDAY(s);
 const TRAIL_DAY = (s) => AT_STAGE(3)(s) && s.day === D(s, "T");
 const NELL_DAY = (s) => AT_STAGE(4)(s) && s.day === D(s, "N");
 const YARD_NIGHT = (s) => AT_STAGE(5)(s) && s.day === D(s, "N");
 const LEO_HERE = (s) => { const p = PLACE("leo", s); return (p === "main_street" && BASEMAP() === "town_north") || (p === "harbor" && AT_HARBOUR()); };
 const LEO_READY = (s) => AT_STAGE(7)(s) && !V(s, "q_tobias_leo_back") && s.day > D(s, "H");
 const LEO_DUE = (s) => LEO_READY(s) && LEO_HERE(s);
-const POST_DUE = (s) => RUN(s) && STG(s) >= 1 && STG(s) !== 5 && !V(s, "q_tobias_post") && (s.day === D(s, "P") || s.day === D(s, "P") + 1) && AT_GATE();
+// Posttag P (Montag, sonst Dienstag) und als Ersatz der Tag danach, wenn er frei ist
+const POST_DAY = (s) => s.day === D(s, "P") || (s.day === D(s, "P") + 1 && okDay(s.day));
+const POST_DUE = (s) => RUN(s) && STG(s) >= 1 && STG(s) !== 5 && !V(s, "q_tobias_post") && POST_DAY(s) && AT_GATE();
 // Die Form kommt frühestens anderthalb Stunden nach dem letzten der beiden Schritte (Zeitstempel Tag·1440 + Minute; „alone“ ohne Stempel)
 const NOW = (s) => s.day * 1440 + s.minutes;
 const FORM_DUE = (s) => AT_STAGE(7)(s) && !!V(s, "q_tobias_post") && !!V(s, "q_tobias_leo_back") && NF("q_tobias_form")(s) && ON_CAMPUS(s)
@@ -1009,13 +1084,13 @@ W.events.push(
     when: (s) => s.day >= 9 && s.day <= 39 && !E2_NIGHTS.has(s.day) && NF("tobias_e2_done")(s) && NF("q_tobias_e2_seen")(s) && !!(s.flags || {}).met_tobias
       && AFFN(s, ID) >= 30 && s.location === "commons_beach" && UP(ID)(s) && !Q.started(s, ID) },
   { id: "ev_q_tobias_start", scene: "q_tobias_start", from: "14:00", to: "16:45",
-    when: (s) => START_DAY_OK(s) && E2(s) && Q.ready(s, ID) && AT_GATE() && UP(ID)(s) && nextDow(s.day + 1, 5) <= s.day + 7 },
+    when: (s) => START_DAY_OK(s) && E2(s) && Q.ready(s, ID) && AT_GATE() && UP(ID)(s) },
   { id: "ev_q_tobias_cufflinks", scene: "q_tobias_cufflinks", from: "07:00", to: "22:00",
     when: (s) => RUN(s) && V(s, "q_tobias_way") === "silent" && NF("q_tobias_cuff")(s) && s.day > D(s, "d0") && IN_COMMONS(s) && UP(ID)(s) },
   { id: "ev_q_tobias_ferry", scene: "q_tobias_ferry", from: "06:30", to: "07:45",
-    when: (s) => AT_STAGE(0)(s) && s.day === D(s, "A") && AT_GATE() && (V(s, "q_tobias_way") !== "silent" || F("q_tobias_cuff")(s)) },
+    when: (s) => AT_STAGE(0)(s) && !SUNV(s) && s.day === D(s, "A") && AT_GATE() && (V(s, "q_tobias_way") !== "silent" || F("q_tobias_cuff")(s)) },
   { id: "ev_q_tobias_nets", scene: "q_tobias_nets", from: "07:45", to: "09:30",
-    when: (s) => AT_STAGE(1)(s) && s.day === D(s, "A") + 1 && AT_HARBOUR() },
+    when: (s) => NETS_ON(s) && AT_HARBOUR() && (STG(s) === 1 || V(s, "q_tobias_way") !== "silent" || F("q_tobias_cuff")(s)) },
   { id: "ev_q_tobias_stand", scene: "q_tobias_stand", from: "19:00", to: "21:30",
     when: (s) => AT_STAGE(2)(s) && (s.day === D(s, "SW") || s.day === D(s, "SF")) && AT_HARBOUR() && GC.out(s) === "harbor" },
   { id: "ev_q_tobias_trail", scene: "q_tobias_trail", from: "08:30", to: "15:00",
@@ -1033,8 +1108,8 @@ if (STORY.weekday && STORY.weekday.townOpen) STORY.weekday.townOpen.push((s) => 
 // ═══════════════ Kalender ═══════════════
 const KNOWN = (s) => RUN(s) && (V(s, "q_tobias_way") !== "silent" || F("q_tobias_cuff")(s));
 (window.ppDatesExtra = window.ppDatesExtra || []).push(
-  { day: (s) => AT_STAGE(0)(s) ? D(s, "A") : null, at: "07:00", short: "Ferry (Tobias)", title: "Unload the Saturday ferry with Tobias, then Ox's crates", place: "ferry_dock", known: KNOWN },
-  { day: (s) => AT_STAGE(0, 1)(s) ? D(s, "A") + 1 : null, at: "08:00", short: "Nets (Tobias)", title: "The Kalloways' nets on the quay, with Tobias", place: "harbor", known: KNOWN },
+  { day: (s) => AT_STAGE(0)(s) && !SUNV(s) ? D(s, "A") : null, at: "07:00", short: "Ferry (Tobias)", title: "Unload the Saturday ferry with Tobias, then Ox's crates", place: "ferry_dock", known: KNOWN },
+  { day: (s) => AT_STAGE(0, 1)(s) ? NETDAY(s) : null, at: "08:00", short: "Nets (Tobias)", title: (s) => SUNV(s) ? "The Kalloways' nets on the quay with Tobias, then the mending on the green" : "The Kalloways' nets on the quay, with Tobias", place: "harbor", known: KNOWN },
   { day: (s) => AT_STAGE(2)(s) ? (s.day <= D(s, "SW") ? D(s, "SW") : D(s, "SF")) : null, at: "19:00", short: "Enzo's stall", title: "A look in Enzo's glass case, with Tobias", place: "harbor",
     known: (s) => AT_STAGE(2)(s) && (F("q_tobias_leo_seen")(s) || F("q_tobias_leo_told")(s)) },
   { day: (s) => AT_STAGE(3)(s) && D(s, "T") ? D(s, "T") : null, at: "09:00", short: "The quay (Tobias)", title: "Walk where Leo's deck went, with Tobias", place: "harbor", known: AT_STAGE(3) },
@@ -1055,8 +1130,10 @@ STORY.earlyWake.unshift((s) => {
     if (v.q_tobias_share && s.day > v.q_tobias_share && !GC.filled(s) && (v.q_tobias_route === "enzo" || v.q_tobias_route === "nell")) GC.fill().run(s);
     if (!RUN(s)) return null;
     const st = STG(s), sw = (n) => { s.quest.stage[ID] = n; };
-    if (st === 0 && s.day > D(s, "A")) { v.q_tobias_r1 = "alone"; v.q_tobias_sum = (v.q_tobias_sum || 0) + 50; sw(1); }
-    if (STG(s) === 1 && s.day > D(s, "A") + 1) { v.q_tobias_r2 = "alone"; v.q_tobias_sum = (v.q_tobias_sum || 0) + 25; sw(2); }
+    // Sonntagsfassung: Netze und Flicken an einem Tag (25 + 20), sonst Fähre und Ox (50), dann die Netze (25)
+    if (st === 0 && SUNV(s) && s.day > NETDAY(s)) { v.q_tobias_r2 = "alone"; v.q_tobias_sum = (v.q_tobias_sum || 0) + 45; sw(2); }
+    if (STG(s) === 0 && !SUNV(s) && s.day > D(s, "A")) { v.q_tobias_r1 = "alone"; v.q_tobias_sum = (v.q_tobias_sum || 0) + 50; sw(1); }
+    if (STG(s) === 1 && s.day > NETDAY(s)) { v.q_tobias_r2 = "alone"; v.q_tobias_sum = (v.q_tobias_sum || 0) + 25; sw(2); }
     if (STG(s) === 2 && s.day > D(s, "SF")) { v.q_tobias_stand = "alone"; GC.stock().run(s); v.q_tobias_T = nextWeekend(s.day); sw(3); }
     if (STG(s) === 3 && D(s, "T") && s.day > D(s, "T")) {
       // Tobias hat sie allein gefunden: Dämmerung heute, wenn die Nacht frei ist, sonst am nächsten freien Wochenendtag
@@ -1097,14 +1174,14 @@ if (typeof window !== "undefined") {
   const ON = (f) => (s) => { try { return !!s && !!f(s); } catch (e) { return false; } };
   STORY.stageAt = STORY.stageAt || [];
   STORY.stageAt.push(
-    { id: ID, lid: "ferry_dock", spot: ["gate", 36, 32], tag: "q_tobias_ferry", when: ON((s) => AT_STAGE(0)(s) && s.day === D(s, "A") && IN_WIN(s, MIN(6, 30), MIN(7, 45))) },
-    { id: "abel", lid: "ferry_dock", spot: ["gate", 38, 32], tag: "q_tobias_ferry", when: ON((s) => AT_STAGE(0)(s) && s.day === D(s, "A") && IN_WIN(s, MIN(6, 30), MIN(7, 45))) },
-    { id: ID, lid: "harbor", spot: ["harbour", 14, 27], tag: "q_tobias_nets", when: ON((s) => AT_STAGE(1)(s) && s.day === D(s, "A") + 1 && IN_WIN(s, MIN(7, 45), MIN(9, 30))) },
+    { id: ID, lid: "ferry_dock", spot: ["gate", 36, 32], tag: "q_tobias_ferry", when: ON((s) => AT_STAGE(0)(s) && !SUNV(s) && s.day === D(s, "A") && IN_WIN(s, MIN(6, 30), MIN(7, 45))) },
+    { id: "abel", lid: "ferry_dock", spot: ["gate", 38, 32], tag: "q_tobias_ferry", when: ON((s) => AT_STAGE(0)(s) && !SUNV(s) && s.day === D(s, "A") && IN_WIN(s, MIN(6, 30), MIN(7, 45))) },
+    { id: ID, lid: "harbor", spot: ["harbour", 14, 27], tag: "q_tobias_nets", when: ON((s) => NETS_ON(s) && IN_WIN(s, MIN(7, 45), MIN(9, 30))) },
     { id: ID, lid: "harbor", spot: ["harbour", 51, 23], tag: "q_tobias_stand", when: ON((s) => AT_STAGE(2)(s) && (s.day === D(s, "SW") || s.day === D(s, "SF")) && IN_WIN(s, MIN(18, 30), MIN(22))) },
     { id: ID, lid: "harbor", spot: ["harbour", 12, 27], tag: "q_tobias_trail", when: ON((s) => TRAIL_DAY(s) && NF("q_tobias_trail_on")(s) && IN_WIN(s, MIN(8), MIN(15))) },
     { id: ID, lid: "w_net_green", spot: ["fishers_row", 38, 22], tag: "q_tobias_nell", when: ON((s) => NELL_DAY(s) && IN_WIN(s, MIN(18, 30), MIN(21, 30))) },
     { id: ID, lid: "night_market", spot: ["harbour", 31, 16], tag: "q_tobias_yard", when: ON((s) => YARD_NIGHT(s) && IN_WIN(s, MIN(21, 30), MIN(23, 15))) },
-    { id: ID, lid: "campus_store", spot: ["gate", 52, 18], tag: "q_tobias_post", when: ON((s) => POST_DUE(s) || (RUN(s) && !V(s, "q_tobias_post") && STG(s) >= 1 && (s.day === D(s, "P") || s.day === D(s, "P") + 1) && IN_WIN(s, MIN(14), MIN(16, 45)))) },
+    { id: ID, lid: "campus_store", spot: ["gate", 52, 18], tag: "q_tobias_post", when: ON((s) => POST_DUE(s) || (RUN(s) && !V(s, "q_tobias_post") && STG(s) >= 1 && POST_DAY(s) && IN_WIN(s, MIN(14), MIN(16, 45)))) },
     { id: ID, lid: "main_street", spot: ["town_north", 37, 34], tag: "q_tobias_leo", when: ON((s) => LEO_READY(s) && PLACE("leo", s) === "main_street") },
     { id: ID, lid: "harbor", spot: ["harbour", 9, 27], tag: "q_tobias_leo", when: ON((s) => LEO_READY(s) && PLACE("leo", s) === "harbor") }
   );

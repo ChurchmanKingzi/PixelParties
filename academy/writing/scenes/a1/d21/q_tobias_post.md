@@ -17,6 +17,7 @@ status: neu
 An Catis Schalter füllt Tobias die Postanweisung über fünfzig Bucks aus. Rowan hilft bei drei Zeilen, die nichts darüber sagen, woher das Geld kommt. Den Rest teilt Tobias; am nächsten Morgen ist mehr Geld in Nells Dose, und Nell ist empört.
 
 ## Festgelegt
+- Erzählzeile nennt in der Sonntagsfassung „nets“ statt „a ferry“. „toward the harbor and the row“ erst nach dem Nell-Abend (`q_tobias_route`); bei Start Tag 36–39 liegt die Post vor der Spur.
 - Ereignis `ev_q_tobias_post` 14:00–16:45 am Tag P (Ersatz P+1) auf der Karte am Haupttor.
 - Die drei Zeilen stehen immer fest: FOR THE TRIP. GO ON. — T. (falsche Vorschläge streicht Tobias).
 - Tobias hat mit den Hallenböden unter der Woche mehr als hundert (Schichten + 45); „Rest's spoken for“.
@@ -31,10 +32,10 @@ Tobias unbeholfen mit Worten, Cati liest alles.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~730 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_post` — 71-q-tobias.js:811 · ~604 Wörter
-- `q_tobias_nell_tin` — 71-q-tobias.js:938 · ~85 Wörter
-- `q_tobias_owed` — 71-q-tobias.js:930 · ~41 Wörter
+**Code-Szenen** (3, zusammen ~726 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_tobias_post` — 71-q-tobias.js:879 · ~600 Wörter
+- `q_tobias_nell_tin` — 71-q-tobias.js:1008 · ~85 Wörter
+- `q_tobias_owed` — 71-q-tobias.js:1000 · ~41 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_tobias_post` → `q_tobias_post` 14:00–16:45
