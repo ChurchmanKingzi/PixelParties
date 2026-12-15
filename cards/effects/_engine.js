@@ -3286,6 +3286,24 @@ class GameEngine {
     return true;
   }
 
+  /** Embodiment of Aeterna: `inst` ist soeben aus einer Ablage aufs Feld gekommen — meldet es allen Handkarten (und Crestinas Vorrat) beider Spieler, deren Skript `beiAblageBeschwoerungInHand` hat. */
+  _ablageBeschwoerungInHandMelden(inst) {
+    try {
+      const players = this.gs.players || [];
+      for (let pl = 0; pl < players.length; pl++) {
+        const ps = players[pl];
+        if (!ps) continue;
+        const namen = new Set(ps.hand || []);
+        for (const ci of this.cardInstances || []) if (ci.zone === 'creationZone' && ci.owner === pl) namen.add(ci.name);
+        for (const name of namen) {
+          const sk = loadCardEffect(name);
+          if (typeof sk?.beiAblageBeschwoerungInHand !== 'function') continue;
+          try { if (sk.beiAblageBeschwoerungInHand(this, pl, inst)) this.sync(); } catch (err) { console.error('[beiAblageBeschwoerungInHand]', name, err.message); }
+        }
+      }
+    } catch (err) { console.error('[_ablageBeschwoerungInHandMelden]', err.message); }
+  }
+
   async runHooks(hookName, hookCtx = {}) {
     // ★ 15.12.2026 (Demonic Invasion: „the number of Creatures summoned before it this turn"): EIN Zähler über BEIDE Spieler und jeden Weg (Hand, Effekt, Platzierung), GANZ AM ANFANG von
     // `runHooks` (vor den Zuhörern: Kreaturen, die die neue Kreatur selbst beschwört, zählen danach) und unabhängig von den Reaktionsfenstern (die bei verschachtelten Ketten ausfallen). `hookCtx._vorherBeschworen` = wie viele Kreaturen in diesem Zug (Zugnummer, jede Halbrunde
@@ -3307,6 +3325,15 @@ class GameEngine {
           _map[_k] = (_map[_k] || 0) + 1;
         }
       }
+    }
+
+    // ★ 15.12.2026 (Embodiment of Aeterna: „Whenever either player summons one or more Creatures from their discard pile, reduce this card's level by the number of Creatures summoned"; Spielgestalter:
+    // „Hier zählen explizit auch ‚place'-Effekte, solange das Ziel aus dem Discard kommt"): JEDE Ankunft einer Creature aus der Ablage (Beschwören UND Platzieren; `revive` ohne Hooks nicht) wird an die
+    // Handkarten BEIDER Spieler gemeldet, deren Skript `beiAblageBeschwoerungInHand` anbietet. Dieselbe Stelle wie die Zähler oben, also unabhängig von Reaktionsfenstern und von jedem Weg.
+    if (hookName === 'onCardEnterZone' && hookCtx.toZone === 'support' && hookCtx.enteringCard && !hookCtx._isMove && !hookCtx.enteringCard.faceDown
+        && (hookCtx._summonedFromDiscard || hookCtx._summonedFromPile === 'discard')) {
+      const _cdA = this.getEffectiveCardData(hookCtx.enteringCard);
+      if (_cdA && hasCardType(_cdA, 'Creature')) this._ablageBeschwoerungInHandMelden(hookCtx.enteringCard);
     }
 
     if (this.gs?._spellDamageLog && TREFFER_BEOBACHTER.has(hookName)) this._trefferBeobachten(hookName, hookCtx);   // Firework Cannon: „hits other targets“

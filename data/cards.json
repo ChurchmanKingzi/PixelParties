@@ -7271,7 +7271,7 @@
     "hp": 250,
     "atk": null,
     "cost": null,
-    "effect": "Reveal this card while it is in your hand. Whenever either player summons one or more Creatures from their discard pile, reduce this card's level by 1 for as long as it remains in your hand. You may once per turn choose a level 3 or lower Creature from either player's discard pile and place it into the Support Zone of any Hero you control. That Creature may immediately use its once per turn effect.",
+    "effect": "This card is always revealed while it is in your hand. Whenever either player summons one or more Creatures from their discard pile, reduce this card's level by the number of Creatures summoned for as long as it remains in your hand. You may once per turn choose a level 3 or lower Creature from either player's discard pile and place it into the Support Zone of any Hero you control. That Creature may immediately use its once per turn effect.",
     "archetype": "",
     "setID": "PP MSHW",
     "banned": "",

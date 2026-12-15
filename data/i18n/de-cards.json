@@ -3263,7 +3263,7 @@
 },
 "Embodiment of Aeterna": {
 "name": "Verkörperung von Aeterna",
-"effect": "Decke diese Karte auf, solange sie sich auf deiner Hand befindet. Immer wenn ein Spieler eine oder mehrere Kreaturen von seinem Ablagestapel beschwört, verringere das Level dieser Karte um 1, solange sie auf deiner Hand bleibt. Du darfst einmal pro Zug eine Kreatur mit Level 3 oder niedriger aus dem Ablagestapel eines beliebigen Spielers wählen und sie in die Unterstützungszone eines beliebigen Helden platzieren, den du kontrollierst. Diese Kreatur darf sofort ihren Einmal-pro-Zug-Effekt verwenden."
+"effect": "Diese Karte ist immer aufgedeckt, solange sie sich auf deiner Hand befindet. Immer wenn ein Spieler eine oder mehrere Kreaturen von seinem Ablagestapel beschwört, verringere das Level dieser Karte um die Anzahl der beschworenen Kreaturen, solange sie auf deiner Hand bleibt. Du darfst einmal pro Zug eine Kreatur mit Level 3 oder niedriger aus dem Ablagestapel eines beliebigen Spielers wählen und sie in die Unterstützungszone eines beliebigen Helden platzieren, den du kontrollierst. Diese Kreatur darf sofort ihren Einmal-pro-Zug-Effekt verwenden."
 },
 "Embodiment of Biseria": {
 "name": "Verkörperung von Biseria",

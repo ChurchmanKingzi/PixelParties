@@ -4396,6 +4396,14 @@ const ZONE_ANIM_SFX = {
     { name: 'elem_dark', opts: { rate: 0.72, volume: 1.3, category: null, dedupe: 350 } },
     { name: 'elem_dark', opts: { rate: 0.5,  volume: 0.7, delay: 260, category: null, dedupe: 350 } },
   ],
+  // „Embodiment of Aeterna": die flashigere Schwester von Necromancy — Blitz (`elem_holy` hoch), dunkler Grundton, Funkeln beim zweiten Ring und der Schädelaufstieg.
+  // `dedupe` fängt die zwei Broadcasts (Wirker-Zone + Zielplatz) auf einen Klang ab.
+  aeterna_summon: [
+    { name: 'elem_holy', opts: { rate: 1.25, volume: 1.0, category: null, dedupe: 350 } },
+    { name: 'elem_dark', opts: { rate: 0.6,  volume: 1.0, delay: 80,  category: null, dedupe: 350 } },
+    { name: 'pull_sparkle', opts: { rate: 1.1, volume: 0.7, delay: 260, category: null, dedupe: 350 } },
+    { name: 'summon', opts: { rate: 1.3, volume: 0.45, delay: 520, category: null, dedupe: 350 } },
+  ],
   soul_shard_dark_grant:   { name: 'elem_dark' },
   soul_shard_inferno:      { name: 'elem_fire' },
   // ★ `explosion` war STUMM (Als Klangregel verletzt). Die Animation
