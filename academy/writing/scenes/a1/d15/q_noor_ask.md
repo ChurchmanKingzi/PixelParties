@@ -18,6 +18,7 @@ Rowan sammelt für Noors Akte, was jeder von jenem Abend sagt, in dessen eigenen
 
 ## Festgelegt
 - Stufe 1 → 2 mit `q_noor_ansel` (Option bei Ansel, überall wo er steht). Die Stadt ist werktags zu; das alles geschieht samstags und sonntags.
+- Ansel steht samstags drinnen in der Mühle, sonntags sitzt er auf der Bank vor der Mühlentür; Erzählzeilen (und seine Begrüßung in `96-food.js`) passen sich an. Den Finger im Wind macht nur die Begrüßung, die Quest-Szene nicht noch einmal (Spieltest 15.12.2026). In der Kneipe sitzt Vigo rechts am runden Tisch (11/10, `96-lanes.js`); auf 9/11 verdeckte ihn der Hocker.
 - Merrick: eine Fassung je Tag (`q_noor_mk_day`), Markt (Mi/Sa) oder Kneipe. Vigo: falscher Zugang sperrt den Tag (`q_noor_vigo_no`); Haken nur in der Schmiede, Wand nur in der Kneipe, Lager, sobald Rowan davon weiß. Foto nur in der Kneipe, solange Maeve dort ist (auch über die Klickstelle „The photograph behind the bar“). Courier: Klickstelle in der Bibliothek (08–22 Uhr, nur in der Quest).
 - Akteneinträge in `STORY.ruling` (ansel, merrick_a/b/c, maeve, photo, vigo, courier); Merricks Fassungen und der Courier werden als Beweis verworfen, nicht als Menschen.
 - Fakten: `ansel_x_q_reason`, `merrick_x_q_champion`, `maeve_x_q_order`, `maeve_x_q_photo`, `vigo_x_q_count`, `rowan_x_q_courier`, `ansel_x_letter`.
@@ -32,17 +33,17 @@ Ansel langsam, mit Pausen; Merrick laut, einmal flüsternd; Maeve trocken; Vigo 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (10, zusammen ~1667 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_noor_ansel` — 71-q-noor.js:226 · ~330 Wörter
-- `q_noor_merrick` — 71-q-noor.js:254 · ~221 Wörter
-- `q_noor_maeve` — 71-q-noor.js:283 · ~102 Wörter
-- `q_noor_photo` — 71-q-noor.js:294 · ~195 Wörter
-- `q_noor_photo_look` — 71-q-noor.js:810 · ~70 Wörter
-- `q_noor_vigo_no` — 71-q-noor.js:322 · ~61 Wörter
-- `q_noor_vigo_hook` — 71-q-noor.js:334 · ~203 Wörter
-- `q_noor_vigo_wall` — 71-q-noor.js:344 · ~191 Wörter
-- `q_noor_vigo_bearing` — 71-q-noor.js:354 · ~183 Wörter
-- `q_noor_courier` — 71-q-noor.js:364 · ~111 Wörter
+**Code-Szenen** (10, zusammen ~1698 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_noor_ansel` — 71-q-noor.js:227 · ~361 Wörter
+- `q_noor_merrick` — 71-q-noor.js:257 · ~221 Wörter
+- `q_noor_maeve` — 71-q-noor.js:286 · ~102 Wörter
+- `q_noor_photo` — 71-q-noor.js:297 · ~195 Wörter
+- `q_noor_photo_look` — 71-q-noor.js:829 · ~70 Wörter
+- `q_noor_vigo_no` — 71-q-noor.js:325 · ~61 Wörter
+- `q_noor_vigo_hook` — 71-q-noor.js:337 · ~203 Wörter
+- `q_noor_vigo_wall` — 71-q-noor.js:347 · ~191 Wörter
+- `q_noor_vigo_bearing` — 71-q-noor.js:357 · ~183 Wörter
+- `q_noor_courier` — 71-q-noor.js:367 · ~111 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_ansel_day2` in Freetime ansel

@@ -1,6 +1,6 @@
 // Menüpunkt „Calendar“: die Termine, die Rowan kennt, nach Tagen (heute hervorgehoben, Vergangenes gedämpft).
 // Läuft nach _tail.html (nutzt S, W, $, esc, cmpFmtTime, unlockAudio, sfx, showPanel, met).
-// Neue Termine: einen Eintrag in DATES ergänzen (Story-Dateien, die vorher laden: (window.ppDatesExtra = window.ppDatesExtra || []).push({ … })). day und at dürfen Funktionen des Spielstands sein; known(s) entscheidet,
+// Neue Termine: einen Eintrag in DATES ergänzen (Story-Dateien, die vorher laden: (window.ppDatesExtra = window.ppDatesExtra || []).push({ … })). day, at, title, short, place und note dürfen Funktionen des Spielstands sein; known(s) entscheidet,
 // ob Rowan davon weiß (ohne known: immer bekannt).
 (function () {
   'use strict';
@@ -53,7 +53,7 @@
     const list = DATES.map(d => ({ d, day: val(d.day, S), at: val(d.at, S) })).filter(x => x.day && (!x.d.known || x.d.known(S)) && x.day * 1440 + mins(x.at) > now && x.day <= S.day + 1)
       .sort((a, b) => (a.day * 1440 + mins(a.at)) - (b.day * 1440 + mins(b.at)));
     const x = list[0]; if (!x) return null;
-    return { when: (x.day === S.day ? '' : 'tomorrow ') + x.at, what: x.d.short || x.d.title, where: placeName(x.d.place) };
+    return { when: (x.day === S.day ? '' : 'tomorrow ') + x.at, what: val(x.d.short, S) || val(x.d.title, S), where: placeName(val(x.d.place, S)) };
   };
   function openCalendar() {
     if (!S) return;
@@ -70,7 +70,7 @@
         h += '<div class="hh"' + (today ? ' style="color:var(--cyan)"' : '') + '>DAY ' + x.day + ' · ' + DAYS[(x.day - 1) % 7].toUpperCase() + (today ? ' · TODAY' : '') + '</div>';
       }
       const past = x.day < S.day || (x.day === S.day && mins(x.at) + 60 < S.minutes);
-      h += '<div style="display:flex;gap:10px;' + (past ? 'color:var(--dim)' : '') + '"><b style="font-weight:400;min-width:3.2em;color:' + (past ? 'var(--dim)' : 'var(--gold)') + '">' + esc(x.at) + '</b><span>' + esc(x.d.title) + '<br><span class="note">' + esc(placeName(x.d.place)) + (x.d.note ? ' · ' + esc(x.d.note) : '') + '</span></span></div>';
+      h += '<div style="display:flex;gap:10px;' + (past ? 'color:var(--dim)' : '') + '"><b style="font-weight:400;min-width:3.2em;color:' + (past ? 'var(--dim)' : 'var(--gold)') + '">' + esc(x.at) + '</b><span>' + esc(val(x.d.title, S)) + '<br><span class="note">' + esc(placeName(val(x.d.place, S))) + (val(x.d.note, S) ? ' · ' + esc(val(x.d.note, S)) : '') + '</span></span></div>';
     }
     if (!list.length) h += '<div class="note">Nothing yet.</div>';
     showPanel('Calendar', h);

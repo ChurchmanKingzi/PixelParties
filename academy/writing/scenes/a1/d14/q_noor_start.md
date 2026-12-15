@@ -34,8 +34,8 @@ Laut, verraucht, Merrick auf Marktlautstärke; Noor leise und genau, Maeve knapp
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~883 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_noor_start` — 71-q-noor.js:169 · ~813 Wörter
-- `q_noor_hint` — 71-q-noor.js:158 · ~70 Wörter
+- `q_noor_start` — 71-q-noor.js:170 · ~813 Wörter
+- `q_noor_hint` — 71-q-noor.js:159 · ~70 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_noor_start` → `q_noor_start` 19:00–21:30

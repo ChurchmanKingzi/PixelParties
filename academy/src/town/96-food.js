@@ -587,7 +587,8 @@ TALK("ansel", {
     { w: (s) => !!(s.flags || {}).mill_fixed && stormy(s), n: "The sails are lashed down tight. The mill creaks in the gusts like a ship.", t: "\"Storm coming. Not a day for milling. Not a day for anything.\"" },
     { w: (s) => !!(s.flags || {}).mill_fixed, n: "The sails stand still in the calm. Ansel is sweeping flour into a neat pile.", t: "\"No wind. No flour. Come back when the trees are talking.\"" },
     { w: (s) => s.minutes >= 960 && s.minutes < 990, n: "Ansel is sitting on a flour sack with a mug of tea and a fig roll, looking at nothing.", t: "\"Four o'clock.\" That seems to be all." },
-    { n: "Ansel licks a finger and holds it up, indoors, as if the mill had its own weather.", t: "\"Afternoon. Or morning. The mill doesn't care which.\"" }],
+    // sonntags sitzt er draußen auf der Bank vor der Mühlentür (Tagesplan), nicht drinnen (Spieltest „The Ruling“ 15.12.2026)
+    { n: (s) => ((s.day - 1) % 7 + 7) % 7 === 6 ? "Ansel sits on the bench by the mill door, licks a finger and holds it up to the wind, as if he did not quite trust it." : "Ansel licks a finger and holds it up, indoors, as if the mill had its own weather.", t: "\"Afternoon. Or morning. The mill doesn't care which.\"" }],
   topics: [
     TOPIC("ansel_sails", "\"Why are the sails tied off?\"", [
       A("\"Main bearing's cracked. The big iron ring the shaft turns in.\" He points up into the dark of the cap. \"Turn her with that, she'd tear herself to pieces in the first good gale.\""),

@@ -53,7 +53,8 @@
 //   q_noor_wrong, q_noor_route (Var: vigo | ansel | alone), q_noor_meet (Var Tag), q_noor_ready (Var Tag), q_noor_delivered (Var Tag),
 //   q_noor_end_day (Var), q_noor_ended, q_noor_carry, q_noor_letter_open, q_noor_missed_end, q_noor_stood_up, q_noor_lapsed, q_noor_self,
 //   q_noor_left (Var Tag: Vigo ging am Startabend), q_noor_d0, q_noor_sig/q_noor_sigday, q_noor_after_done, q_noor_sit (Var Tag: Noor bleibt am Abend in der Kneipe), q_noor_case_seen, q_noor_from_mill, q_noor_vigo_carried,
-//   q_noor_tries0 (Var: Versuche am Tisch vor dem Öffnen der Oberfläche).
+//   q_noor_tries0 (Var: Versuche am Tisch vor dem Öffnen der Oberfläche),
+//   q_noor_told_end (Var: Noor hat Rowan auf dem Allein-Weg das Ende angesagt).
 // NEUE FAKTEN: data/knowledge/k87-q-noor.json. NEUE GEGENSTÄNDE: „Noor's Case Notes“, „Noor's Ruling“ (sprites-items.js).
 // NEU AUF DER KARTE: das gerahmte Foto vom Finaltisch an der Wand hinter dem Tresen der Ash and Ante (rückwirkend immer da) und die Klickstelle
 //   „The Courier, twelve years back“ in der Bibliothek (nur in der Quest).
@@ -203,7 +204,7 @@ scene("q_noor_start", {
         AFF("merrick", 1, "Asked whether the final should be looked at") ]),
       OPT(`"Ansel's the one it was about. I'll ask him."`, [
         NO(`"The judge is not a party. He is the ruling." She considers it. "But it is his ruling. If Mr. Pruitt asks for it to be reviewed, he may. A judge may always ask to be told he was wrong."`),
-        NO(`"He would have to ask. You may tell him that someone is willing. You may not tell him what she thinks; she does not think anything yet."`) ]),
+        NO(`"He would have to ask. You may tell him that someone is willing. You may not tell him what I think. I do not think anything yet."`) ]),
       OPT(`"Leave it. It's twelve years old."`, [
         NO(`"Twelve years is not a reason. It is a length." A small exhale that in somebody else might be a laugh. "But you are right that it is not mine to open."`),
         { think: "She's still looking at the photograph." } ])
@@ -229,15 +230,17 @@ scene("q_noor_ansel", {
     ME((s) => V(s, "q_noor_req") === "merrick"
       ? `"Mr. Pruitt, Merrick has asked for the island final to be reviewed. Properly. By Noor Al-Sayed; she's on the judging track at the Academy. She wants your reasons, in your words."`
       : `"Mr. Pruitt, somebody's willing to review the island final. Properly. Noor Al-Sayed, on the judging track at the Academy. But only if you ask her."`),
-    N("Ansel licks a finger and holds it up, indoors, and keeps it there for a long time, as if the answer were coming in from the west."),
+    // nicht noch einmal der Finger im Wind: den hat gerade seine Begrüßung (96-food.js); sonntags sitzt er draußen vor der Mühlentür (Spieltest 15.12.2026)
+    N("For a long time Ansel says nothing. He looks west, the way he does before he lets the sails go, as if the answer might come in from there."),
     AN(`"A ruling is a ruling. That's the whole point of it."`),
-    N("He lowers the finger and looks at it."),
+    N("He brings his eyes down and looks at his hands, which are floury, as always."),
     AN(`"Twelve years nobody's asked what I was thinking. They ask what I decided. Everybody knows what I decided."`),
     AN(`"Third game. Stahl's turn. He did what he does, swung at something; I wasn't watching the something. Then the King, and he says 'Discard,' and Sloane puts down the Ankh like it's a tooth."`),
     AN(`"Start of Sloane's turn, he calls me over, white as flour. I said: the discard's void, the Ankh goes back in his hand, play on. And he played on, and he won."`),
     AN(`"Controlled Attack." He says it carefully, like the name of a man he owes money. "Says on it, plain, it counts as an additional Action. I reckoned an extra Action isn't a proper casting. So the King doesn't wake up for it. So nothing was owed."`),
     AN(`"I wasn't sure. I'm still not." A long pause. "So I wrote to the committee on the mainland."`),
-    { when: NOT(KN("ansel_x_letter")), text: "He nods toward the kitchen, and the clock on the wall there, and the drawer under the clock." },
+    { when: NOT(KN("ansel_x_letter")), text: (s) => DOW(s.day) === SUN ? "He nods over his shoulder at the cottage: the kitchen, the clock on the kitchen wall, and the drawer under the clock."
+      : "He nods toward the kitchen, and the clock on the wall there, and the drawer under the clock." },
     AN((s) => KNOWS(s, "ansel_x_letter") ? `"You've seen it. Still shut."` : `"They wrote back. A month later. It's in that drawer. I never opened it."`),
     LEARN("ansel_x_letter", "ansel_x_q_reason"),
     AN(`"Tell her yes. Tell me if I was right." He looks at you properly for the first time. "Don't open it. Tell me."`),
@@ -564,8 +567,10 @@ scene("q_noor_end", {
     VG(`"Hm." He looks at you, and at your bag. "You have my bearing in there."`),
     N("You do. He holds out his hand for it, and you give it to him, and he sets it at his feet in its oiled cloth like a dog he has brought along."),
     { item: BEARING, n: -1 },
+    { jump: "carry2" },
     { label: "carry" },
     N("At Vigo's feet, wrapped in oiled cloth, sits a bronze ring the size of a dinner plate."),
+    { label: "carry2" },
     VG(`"Tomorrow. Seven o'clock. I carry it up myself." He looks at Ansel. "Nobody young with legs."`),
     AN(`"Mind the sails." Ansel doesn't look up from his cards. "They don't mind you."`),
     { flag: "q_noor_carry" },
@@ -603,7 +608,7 @@ scene("q_noor_end", {
     { time: 30 },
     { end: true },
     { label: "alone" },
-    N("Noor sits back down by the window. She is very still, even for Noor. When the room has forgotten about her, she says it to you, not loudly."),
+    N("Noor sits back down by the window. She is very still, even for Noor. When the noise has come back up around her, she says it to you, not loudly."),
     NO(`"You let me be correct on my own." She turns the cup on the hook a quarter turn, though there is nothing to straighten. "I am good at that. I did not want to be."`),
     LEARN("noor_x_q_alone"),
     { jump: "give" }
@@ -628,17 +633,30 @@ scene("q_noor_after", {
 });
 
 // ═══════════════ Stimmung ═══════════════
+// Allein (gewählt oder versetzt): beim ersten Ansprechen sagt sie, dass es gelesen ist und wann Vigo und Ansel in der Kneipe sitzen
+// (sonst erführe Rowan vom Ende nur aus dem Kalender); danach wechselnde stille Zeilen (Spieltest 15.12.2026).
+const EVE_OF = (s, d) => d === s.day ? "this evening" : d === s.day + 1 ? "tomorrow evening" : WHEN2(s, d) + " evening";
 scene("q_noor_quiet_mood", {
   steps: [
     { show: "noor" },
+    { when: (s) => !V(s, "q_noor_told_end"), jump: "tell" },
+    N((s) => ["Noor looks up when you come over, says your name, and looks down again. She has been on the same page for some time.",
+      "Noor nods to you. She is underlining something in pencil, very straight, and then rubbing it out again.",
+      "Noor says \"Rowan,\" and nods, and goes back to her book a moment sooner than usual. The pencil is not moving."][s.day % 3]),
+    { talk: true, time: 1 },
+    { end: true },
+    { label: "tell" },
     N("Noor says \"Rowan,\" and nods, and goes back to her book a moment sooner than usual. The pencil is not moving."),
+    NO((s) => `"You did not come on ${DAYNAME(MEET(s))}. I went in alone. It was correct; I made sure of that."`, { when: F("q_noor_stood_up") }),
+    NO((s) => `"I have read it to both of them. Mr. Stahl says that he will sit with Mr. Pruitt at the Ash and Ante, ${EVE_OF(s, END_DAY(s))}. I shall be by the window. You need not come."`),
+    SET("q_noor_told_end", 1),
     { talk: true, time: 1 }
   ]
 });
 STORY.talkMood = STORY.talkMood || [];
 STORY.talkMood.push(
   { id: ID, when: (s) => !!s && Q.ready(s, ID) && NF("q_noor_hint")(s) && s.day >= 13 && s.day <= 49 && UP(ID)(s), scene: "q_noor_hint" },
-  { id: ID, when: (s) => AT_STAGE(5)(s) && ROUTE(s) === "alone" && s.day < END_DAY(s), scene: "q_noor_quiet_mood" }
+  { id: ID, when: (s) => AT_STAGE(5)(s) && ROUTE(s) === "alone" && (s.day < END_DAY(s) || (s.day === END_DAY(s) && s.minutes < MIN(19))), scene: "q_noor_quiet_mood" }
 );
 
 // ═══════════════ Kalender ═══════════════
@@ -648,7 +666,8 @@ STORY.talkMood.push(
     title: (s) => ROUTE(s) === "ansel" ? "Noor reads her ruling to Ansel at the mill, then to Vigo" : "Noor reads her ruling to Vigo at the smithy",
     place: (s) => ROUTE(s) === "ansel" ? MILL : TAV, known: (s) => AT_STAGE(4)(s) && ROUTE(s) !== "alone" },
   { day: (s) => AT_STAGE(5)(s) && END_DAY(s) ? END_DAY(s) : null, at: "19:00", short: "Ash and Ante: Noor",
-    title: "Swap Night at the Ash and Ante. Noor asked you to be there", place: TAV, known: (s) => AT_STAGE(5)(s) && !!END_DAY(s) }
+    title: (s) => ROUTE(s) === "alone" ? "Swap Night at the Ash and Ante. Vigo and Ansel at one table; Noor by the window" : "Swap Night at the Ash and Ante. Noor asked you to be there",
+    place: TAV, known: (s) => AT_STAGE(5)(s) && !!END_DAY(s) && (ROUTE(s) !== "alone" || !!V(s, "q_noor_told_end")) }
 );
 
 // ═══════════════ Gesprächsoptionen (99-talk-route.js, STORY.talkExtra) ═══════════════
@@ -693,7 +712,7 @@ OPTS.noor = [
       NO(`"Your notes are in your Pockets. I should like them back at the end."`, { when: (s) => RU.keys(s).length <= 1 }),
       { talk: true, time: 1 }] },
   { text: "\"How's the ruling coming?\"", when: (s) => AT_STAGE(3)(s) && s.day < READY(s),
-    steps: [ME("\"How's the ruling coming?\""), NO((s) => `"Slowly, and correctly. ${DAYNAME(READY(s))}."`), { talk: true, time: 1 }] },
+    steps: [ME("\"How's the ruling coming?\""), NO((s) => `"Slowly, and correctly. ${CAP(WHEN(s, READY(s)))}."`), { talk: true, time: 1 }] },
   { text: "\"Is the ruling written?\"", when: (s) => AT_STAGE(3)(s) && s.day >= READY(s) && UP(ID)(s), steps: [ME("\"Is the ruling written?\""), { scene: "q_noor_choice" }] },
   { text: "\"About reading the ruling…\"", when: (s) => AT_STAGE(4)(s) && ROUTE(s) !== "alone",
     steps: [ME("\"About reading the ruling…\""), NO((s) => ROUTE(s) === "ansel" ? `"${CAP(WHEN2(s, MEET(s)))}, the mill, ${DOW(MEET(s)) === SUN ? "eleven" : "ten"} o'clock. Then down the hill."` : `"${CAP(WHEN2(s, MEET(s)))}, the smithy, ten o'clock. I shall be early. You need not be."`), { talk: true, time: 1 }] },
@@ -710,7 +729,7 @@ W.events.push(
 );
 
 // ═══════════════ Bühnenplätze (STORY.stageAt) ═══════════════
-// Plätze in der Ash and Ante (old_lanes__15): Noor am Fenster (2/6), Ansel am Ende des Stammtischs (8/10); Schmiede (old_lanes__16)
+// Plätze in der Ash and Ante (old_lanes__15): Noor am Fenster (2/6), Ansel am Ende des Stammtischs (10/11, neben Vigo auf 11/10); Schmiede (old_lanes__16)
 // Noor an der Tür (7/7), Vigo am Amboss (9/6); Mühle innen (fields__0) Noor neben Ansel (8/6), sonntags an der Mühlentür (fields 53/21).
 const MEET_NOW = (s) => AT_STAGE(4)(s) && ROUTE(s) !== "alone" && MEET(s) === s.day && UP(ID)(s);
 STORY.stageAt = STORY.stageAt || [];
@@ -730,8 +749,8 @@ STORY.stageAt.push(
   // Noor bleibt am Abend einer Kneipenszene (Start, Tisch, Ende) bis halb zehn am Fenster sitzen (gewöhnliches Gespräch)
   { id: ID, lid: TAV, spot: ["old_lanes__15", 2, 6], tag: "q_noor_sit",
     when: (s) => { try { return !!s && V(s, "q_noor_sit") === s.day && s.minutes < (END_DAY(s) === s.day ? MIN(22, 30) : MIN(21, 30)); } catch (e) { return false; } } },
-  // Ansel am Abend des Endes am Stammtisch
-  { id: "ansel", lid: TAV, spot: ["old_lanes__15", 8, 10], tag: "q_noor_end_ansel",
+  // Ansel am Abend des Endes am Stammtisch, neben Vigo (11/10) vor dem runden Tisch; 8/10 ist der Tisch selbst, 8–9/11 verdecken die Hocker
+  { id: "ansel", lid: TAV, spot: ["old_lanes__15", 10, 11], tag: "q_noor_end_ansel",
     when: (s) => { try { return !!s && AT_STAGE(5)(s) && END_DAY(s) === s.day && s.minutes >= MIN(18, 45) && s.minutes < MIN(22); } catch (e) { return false; } } },
   // Vigo nach dem Witz am Startabend: nicht mehr am Stammtisch, sondern in der Schmiede (sonntags zu; er ist nur „anderswo“)
   { id: "vigo", lid: TAV, spot: ["old_lanes__16", 9, 6], tag: "q_noor_vigo_gone",

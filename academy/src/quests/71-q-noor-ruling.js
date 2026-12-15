@@ -69,7 +69,7 @@ const NOTES = {
     text: "\"The big one swung first. Then the king did his trick.\" She did not see the cards. She saw the table.",
     note: "Order: Toras first, Arthor second. A witness who did not care which card was which is a good witness for order." },
   photo: { src: "The photograph behind the bar", kept: true,
-    text: "Taken while Mr. Pruitt was thinking. Vigo's hand is fanned toward the camera: five cards in plain gray sleeves, and one in red. Only Merrick played in red.",
+    text: "Taken while Mr. Pruitt was thinking. Mr. Stahl's hand is fanned toward the camera: five cards in plain gray sleeves, and one in red. Only Mr. Sloane played in red.",
     note: "A red card in Mr. Stahl's hand. It came out of Mr. Sloane's. The Strike happened, and it happened before anybody called the judge." },
   courier: { src: "The Caldera Courier, the week of the final", kept: false,
     text: "\"STAHL'S KING STRIPS SLOANE; JUDGE PRUITT RULES FOR THE MARKET MAN.\" A quarter column. It has Toras swinging a Heavy Hit.",

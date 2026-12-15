@@ -130,7 +130,7 @@ const TAV = "w_well_court";
 HOST("maeve", TAV, ["old_lanes__15", 15, 4], TAVERN);                                            // hinter dem Tresen
 HOST("maeve", TAV, ["old_lanes", 50, 19], AND(WDAYS(MON), H("10:00", "17:00")));               // montags auf der Seemauer
 HOST("vigo", TAV, ["old_lanes__16", 9, 6], SMITHY);                                              // am Amboss
-VISIT("vigo", TAV, ["old_lanes__15", 9, 11], AND(WDAYS(TUE, WED, THU, FRI, SAT, SUN), H("18:30", "22:00")));   // Stammtisch
+VISIT("vigo", TAV, ["old_lanes__15", 11, 10], AND(WDAYS(TUE, WED, THU, FRI, SAT, SUN), H("18:30", "22:00")));  // Stammtisch, rechts am runden Tisch (auf 9/11 verdeckte ihn der Hocker; Spieltest 15.12.2026)
 VISIT("merrick", TAV, ["old_lanes__15", 10, 9], AND(WDAYS(WED, SAT, SUN), H("19:00", "22:00")));
 VISIT("dex", TAV, ["old_lanes__15", 7, 10], AND(WDAYS(THU), H("19:00", "22:30")));            // Singleton Night
 VISIT("tinka", TAV, ["old_lanes__15", 10, 10], AND(WDAYS(THU), H("19:00", "22:30")));

@@ -32,9 +32,9 @@ Die Kneipe wird stufenweise still; Merrick einmal leise; Maeve trocken; Noor wor
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~880 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_noor_end` — 71-q-noor.js:551 · ~691 Wörter
-- `q_noor_after` — 71-q-noor.js:613 · ~189 Wörter
+**Code-Szenen** (2, zusammen ~882 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_noor_end` — 71-q-noor.js:554 · ~693 Wörter
+- `q_noor_after` — 71-q-noor.js:618 · ~189 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_noor_end` → `q_noor_end` 19:00–22:00

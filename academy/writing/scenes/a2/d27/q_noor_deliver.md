@@ -32,7 +32,7 @@ Vigo kaum Worte, Werkstattgeräusche; Ansel rostiges Lachen. Noor bleibt genau.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1199 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_noor_deliver` — 71-q-noor.js:506 · ~1199 Wörter
+- `q_noor_deliver` — 71-q-noor.js:509 · ~1199 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
