@@ -53516,6 +53516,20 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     socket.on('play_firework_cannon', onFireworkCannon);
 
+    // ── Sacred Cattle: der Sprite des Rindes rammt das zu betäubende Ziel (app-fx-109) ──
+    const onCattleRam = (d) => {
+      try {
+        if (!d || !window.ppFx109Start || !d.from || !d.to) return;
+        const sel = (z) => z.zoneSlot < 0
+          ? `[data-hero-zone][data-hero-owner="${ownerLbl(z.owner, myIdx)}"][data-hero-idx="${z.heroIdx}"]`
+          : `[data-support-zone][data-support-owner="${ownerLbl(z.owner, myIdx)}"][data-support-hero="${z.heroIdx}"][data-support-slot="${z.zoneSlot}"]`;
+        const srcSel = sel(d.from), tgtSel = sel(d.to);
+        const srcEl = document.querySelector(srcSel), tgtEl = document.querySelector(tgtSel);
+        if (srcEl && tgtEl) window.ppFx109Start({ srcEl, srcSel, tgtEl, tgtSel, ende: d.ende });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_cattle_ram', onCattleRam);
+
     // ── Salt Grappler: Knochenhand greift von oben nach dem Ziel (app-fx-97) ──
     const onSaltGrapplerGrab = (d) => {
       try {
@@ -55481,6 +55495,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_stampede', onStampede);
       socket.off('play_reverse_prism', onReversePrism);
       socket.off('play_firework_cannon', onFireworkCannon);
+      socket.off('play_cattle_ram', onCattleRam);
       socket.off('play_salt_grappler_grab', onSaltGrapplerGrab);
       socket.off('play_salt_shark_bite', onSaltSharkBite);
       socket.off('play_salt_worm_heal', onSaltWormHeal);
