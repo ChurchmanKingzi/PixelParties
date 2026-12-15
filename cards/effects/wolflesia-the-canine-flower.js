@@ -77,7 +77,7 @@ function setupWolflesiaSpellAction(ctx) {
     // (`viaCreatureInstId` → `kreaturWirkerId`), nie den normalen Guss eines Helden, auch nicht des Helden ihrer Spalte (kein Wirker-Bypass, kein
     // „Gewährungen zuerst"). Siehe `registerAdditionalActionType` / `_zusatzaktionKandidaten`.
     kreaturGebunden: true,
-    filter: (cardData) => {
+    filter: (cardData, ctx) => {
       if (!cardData || cardData.cardType !== 'Spell') return false;
       const isDecayOrSupport =
         cardData.spellSchool1 === 'Decay Magic'
@@ -85,7 +85,11 @@ function setupWolflesiaSpellAction(ctx) {
         || cardData.spellSchool2 === 'Decay Magic'
         || cardData.spellSchool2 === 'Support Magic';
       if (!isDecayOrSupport) return false;
-      if ((cardData.level || 0) > 3) return false;
+      // Castle of the Light Brigade & Co.: die WIRKSAME Stufe zählt (Verringerungen), nicht die gedruckte.
+      const stufe = ctx?.engine && ctx.playerIdx != null
+        ? ctx.engine.effectiveCardLevel(cardData, ctx.playerIdx, { heroIdx: ctx.heroIdx })
+        : (cardData.level || 0);
+      if (stufe > 3) return false;
       return true;
     },
   });

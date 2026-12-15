@@ -172,3 +172,30 @@ test('Kartenskripte lesen die Stufe eines Spells aus Deck/Flug über die wirksam
     ['anti-magic-shield', /spellStufeImFlug/], ['tarleinn-the-traveler', /gewirkteSpellStufe/],
   ]) assert.match(lies(`cards/effects/${f}.js`), muster, f);
 });
+
+test('Wolflesia: der Filter „Stufe ≤ 3" nutzt die wirksame Stufe (Castle senkt einen Support-Spell Lv4 auf 3)', () => {
+  const t = neu();
+  const w = require('../cards/effects/wolflesia-the-canine-flower');
+  const inst = { id: 'w1', name: 'Wolflesia, the Canine Flower', counters: { attachedHero: 'Rafflesia, the Poison Princess' } };
+  let typ = null;
+  const lv4 = (raw.cards || raw).find(c => c.cardType === 'Spell' && c.level === 4 && (c.spellSchool1 === 'Support Magic' || c.spellSchool2 === 'Support Magic') && c.spellSchool1 !== 'Decay Magic' && c.spellSchool2 !== 'Decay Magic');
+  assert.ok(lv4, 'Testkarte (Support Lv4) vorhanden');
+  assert.match(lies('cards/effects/wolflesia-the-canine-flower.js'), /effectiveCardLevel\(cardData, ctx\.playerIdx/);
+  const eng = Object.assign(t.e, { registerAdditionalActionType: (id, cfg) => { typ = cfg; }, grantAdditionalAction() {} });
+  w.hooks.onTurnStart({ _engine: eng, card: inst });
+  assert.ok(typ, 'Filter registriert');
+  assert.equal(typ.filter(lv4, { engine: t.e, playerIdx: 0, heroIdx: 0 }), false, 'ohne Castle: Lv4 zu hoch');
+  t.castle(0);
+  assert.equal(typ.filter(lv4, { engine: t.e, playerIdx: 0, heroIdx: 0 }), true, 'mit Castle: wirksam Lv3');
+  assert.equal(typ.filter(lv4), false, 'ohne Kontext: gedruckte Stufe');
+});
+
+test('Celia/Shamanic Curse: der +1-Zuschlag liegt NACH der Castle-Senkung und hebt sie auf', () => {
+  const t = neu();
+  t.castle(0);
+  const hm = karte('Healing Melody');
+  assert.equal(t.e.effectiveCardLevel(hm, 0, { heroIdx: 0 }), 1);
+  t.e._levelZuschlaege = [{ pi: 0, heroIdx: 0, amount: 1, filter: (cd) => cd?.name === 'Healing Melody' }];
+  assert.equal(t.e.effectiveCardLevel(hm, 0, { heroIdx: 0 }), 2, '1 (Castle) + 1 (Zuschlag) = gedruckte Stufe 2');
+  t.e._levelZuschlaege = [];
+});

@@ -28104,3 +28104,5 @@ Stufenverringerungen (`reduceCardLevel`) gelten **überall**, nicht nur beim Wir
 * `engine.gewirkteSpellStufe(spellName, spellData, pi, heroIdx)` — in `afterSpellResolved`-Hooks (Saya, Klaus, Tarleinn).
 
 Absichtlich „original level" bleiben Difficulty Lever, Bomb Berserker, Grisgar und `_second-target-shared.js`.
+
+Zusatzaktions-Filter (`registerAdditionalActionType(..., { filter })`) bekommen als 2. Parameter immer `{ engine, playerIdx, heroIdx, provider? }` (auch über `kreaturWirktZauber` und den Kreatur-Sammler); Filter, die eine Stufe prüfen (Wolflesia), nutzen `engine.effectiveCardLevel(cd, playerIdx, { heroIdx })`. Celias/Shamanic Curses „+1"-Zuschlag (`_levelZuschlaege`) liegt nach allen Senkungen und hebt z. B. die Castle-Senkung auf.

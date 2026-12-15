@@ -54691,7 +54691,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const [tid] of this._instAAEntries(inst)) {
       const c = this._additionalActionTypes[tid];
       if (!c?.bypassesCasterRequirement || !c.allowedCategories?.includes(kategorie)) continue;
-      try { if (!c.filter || c.filter(cardData, { heroIdx })) return true; } catch { /* Filter fehlerhaft: kein Kreatur-Wirker */ }
+      try { if (!c.filter || c.filter(cardData, { engine: this, playerIdx, heroIdx })) return true; } catch { /* Filter fehlerhaft: kein Kreatur-Wirker */ }
     }
     return false;
   }
@@ -54764,7 +54764,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       for (const cn of (ps.hand || [])) {
         if (seen.has(cn)) continue;
         const cd = cardDB[cn];
-        if (cd && (!config.filter || config.filter(cd))) {
+        if (cd && (!config.filter || config.filter(cd, { engine: this, playerIdx, heroIdx: inst.heroIdx, provider: inst }))) {
           seen.add(cn);
           eligibleNames.push(cn);
         }
