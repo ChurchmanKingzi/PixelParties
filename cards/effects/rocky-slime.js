@@ -85,7 +85,7 @@ module.exports = {
         const cd = cardDB[cn];
         if (!cd || !isPileCreature(cd)) continue;
         if (!hasNumericCreatureLevel(cd)) continue;
-        const effLevel = (cd.level || 0) + (handOffsets[i] || 0);
+        const effLevel = (cd.level || 0) + (handOffsets[i] || 0); // stufe-ok: Kreatur, kein Spell (Handkreatur/Brettkreatur mit Level-Zähler)
         if (effLevel <= 0) continue;
         validTargets.push({
           id: `hand-${pi}-${i}`,
@@ -105,7 +105,7 @@ module.exports = {
         const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
         if (!cd || !hasCardType(cd, 'Creature')) continue;
         if (!hasNumericCreatureLevel(cd)) continue;
-        const effLevel = (cd.level || 0) + (inst.counters?.level || 0);
+        const effLevel = (cd.level || 0) + (inst.counters?.level || 0); // stufe-ok: Kreatur, kein Spell (Handkreatur/Brettkreatur mit Level-Zähler)
         if (effLevel <= 0) continue;
         validTargets.push({
           id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
@@ -157,7 +157,7 @@ module.exports = {
         await engine.actionChangeLevel(inst, -1);
         engine.log('rocky_slime_reduce_board', {
           player: ps.username, target: inst.name,
-          owner: inst.owner, newLevel: inst.counters.level || 0,
+          owner: inst.owner, newLevel: inst.counters.level || 0, // stufe-ok: Kreatur, kein Spell (Handkreatur/Brettkreatur mit Level-Zähler)
         });
         engine.sync();
       }

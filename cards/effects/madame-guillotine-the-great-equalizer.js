@@ -117,8 +117,8 @@ function cpuWahl(engine, ziele) {
     let wert = 0;
     if (hero?.name && hero.hp > 0) wert += 10;                 // lebender Held handelt noch
     if (SCHULEN.has(t.cardName)) wert += 4;                    // Zauberschule: sperrt Karten
-    wert += (t.level || 1);                                    // hohe Stufe = hohe Karten
-    if ((t.level || 1) === 1) wert += 1.5;                     // letzte Kopie: Schule ganz weg
+    wert += (t.level || 1);                                    // hohe Stufe = hohe Karten — stufe-ok: CPU-Wahl, Ability-Stufe
+    if ((t.level || 1) === 1) wert += 1.5;                     // letzte Kopie: Schule ganz weg — stufe-ok: CPU-Wahl, Ability-Stufe
     if (wert > bestWert) { bestWert = wert; best = t; }
   }
   return best;

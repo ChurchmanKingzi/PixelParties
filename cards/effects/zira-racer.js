@@ -52,7 +52,7 @@ function kostenPlaetze(engine, pi) {
   (ps.hand || []).forEach((name, i) => {
     const cd = db[name];
     if (!cd || !hasCardType(cd, 'Creature')) return;
-    const lv = cd.level;
+    const lv = cd.level; // stufe-ok: Kreatur, kein Spell (abgeworfene Kreatur) / CPU
     if (lv === null || lv === undefined || !Number.isFinite(Number(lv)) || Number(lv) > MAX_LEVEL) return;
     out.push(i);
   });
@@ -96,7 +96,7 @@ module.exports = {
     if (!wahl || wahl.cancelled || wahl.cardName == null) return false;
     if (!eligibleIndices.includes(wahl.handIndex) || ps.hand[wahl.handIndex] !== wahl.cardName) return false;
     const name = wahl.cardName;
-    const level = Number(engine._getCardDB()[name]?.level) || 0;
+    const level = Number(engine._getCardDB()[name]?.level) || 0; // stufe-ok: Kreatur, kein Spell (abgeworfene Kreatur) / CPU
     const schaden = DAMAGE_PER_LEVEL * level;
 
     if (!(await engine.borisVerzicht(pi, 1, { source: CARD_NAME }))) {
@@ -171,7 +171,7 @@ module.exports = {
       const hand = engine.gs.players[pi]?.hand || [];
       const db = engine._getCardDB();
       const idx = (payload.eligibleIndices || []).slice()
-        .sort((a, b) => (Number(db[hand[b]]?.level) || 0) - (Number(db[hand[a]]?.level) || 0));
+        .sort((a, b) => (Number(db[hand[b]]?.level) || 0) - (Number(db[hand[a]]?.level) || 0)); // stufe-ok: Kreatur, kein Spell (abgeworfene Kreatur) / CPU
       if (idx.length === 0) return undefined;
       return { cardName: hand[idx[0]], handIndex: idx[0] };
     }

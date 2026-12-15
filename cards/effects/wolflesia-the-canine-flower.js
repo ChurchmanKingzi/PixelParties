@@ -88,7 +88,7 @@ function setupWolflesiaSpellAction(ctx) {
       // Castle of the Light Brigade & Co.: die WIRKSAME Stufe zählt (Verringerungen), nicht die gedruckte.
       const stufe = ctx?.engine && ctx.playerIdx != null
         ? ctx.engine.effectiveCardLevel(cardData, ctx.playerIdx, { heroIdx: ctx.heroIdx })
-        : (cardData.level || 0);
+        : (cardData.level || 0); // stufe-ok: Rückfall ohne Engine (Aufrufer mit Engine nehmen effectiveCardLevel)
       if (stufe > 3) return false;
       return true;
     },

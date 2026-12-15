@@ -48,7 +48,7 @@ function kandidaten(engine, pi, ausser) {
   for (const n of (engine.gs.players[pi]?.deletedPile || [])) {
     if (n === ausser) continue;
     const cd = db[n];
-    if (!cd || !isSummonablePileCreature(cd) || cd.level !== 0) continue;
+    if (!cd || !isSummonablePileCreature(cd) || cd.level !== 0) continue;   // stufe-ok: Kreatur, „original level of 0“
     zaehler.set(n, (zaehler.get(n) || 0) + 1);
   }
   return [...zaehler.entries()]

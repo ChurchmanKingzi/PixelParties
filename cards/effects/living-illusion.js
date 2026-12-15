@@ -180,7 +180,7 @@ module.exports = {
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([name, count]) => ({
           name, source: 'deck', count,
-          level: effLevels[name] ?? (cardDB[name]?.level || 0),
+          level: effLevels[name] ?? (cardDB[name]?.level || 0),   // stufe-ok: Kreaturen-Galerie (effLevels)
         }));
 
       if (gallery.length === 0) {
@@ -204,7 +204,7 @@ module.exports = {
       }
       const creatureName = picked.cardName;
       const creatureCd = cardDB[creatureName];
-      const creatureLevel = creatureCd?.level || 0;
+      const creatureLevel = creatureCd?.level || 0;   // stufe-ok: Kreatur (Pollution = Level der Kreatur + 1)
 
       // ── Pick which of the user's free slots to place it into ──
       // W63a: Zonen der gewaehlten Karte — geteilte Zone (Alice) zuerst, dahinter die freien.

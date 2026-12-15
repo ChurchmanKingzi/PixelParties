@@ -32,7 +32,7 @@ function buildCreatureGallery(ps, cardDB, engine, pi) {
   const entries = new Map(); // name → {name, source, level}
   const effLvl = (cd) => (engine?.effectiveCardLevel
     ? engine.effectiveCardLevel(cd, pi)
-    : (cd.level ?? 0));
+    : (cd.level ?? 0)); // stufe-ok: Kreatur, kein Spell (Kreaturen aus Deck/Hand)
 
   // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar, `_pfad-shared.js`): unter Knight of Kings [B] darf nichts das Deck verlassen — die Quelle „Deck" ist dann zu (früher angeboten, die Entnahme scheiterte danach).
   for (const cn of (engine && deckAusgangGesperrt(engine, pi) ? [] : (ps.mainDeck || []))) {
@@ -69,7 +69,7 @@ module.exports = {
     // fuer Stufe >= 1 - sie sperrt die Karte unter der Goldsperre daher nicht mehr ganz, sondern laesst nur noch Stufe 0 zu.
     // W4a (F03-13, Al: "Wenn die Kosten fuer lv 0 0 sind, ja."): Auch OHNE Goldsperre ist die Karte unter 10 Gold spielbar,
     // sobald eine waehlbare Kreatur effektiv Stufe 0 hat (Gesamtkosten 0). Kosten > 0 bleiben an Gold gebunden.
-    const hatStufe0 = !!engine && buildCreatureGallery(ps, engine._getCardDB(), engine, pi).some(e => e.level === 0);
+    const hatStufe0 = !!engine && buildCreatureGallery(ps, engine._getCardDB(), engine, pi).some(e => e.level === 0); // stufe-ok: Kreatur, kein Spell (Kreaturen aus Deck/Hand)
     if (ps.goldLocked) {
       if (!hatStufe0) return false;
     } else
@@ -107,7 +107,7 @@ module.exports = {
 
     let gallery = buildCreatureGallery(ps, cardDB, engine, pi);
     // G1 (A09-11): Goldsperre - nur Auswahlen mit Gesamtkosten 0 (Stufe 0) sind waehlbar
-    if (ps.goldLocked) gallery = gallery.filter(e => e.level === 0);
+    if (ps.goldLocked) gallery = gallery.filter(e => e.level === 0); // stufe-ok: Kreatur, kein Spell (Kreaturen aus Deck/Hand)
     if (gallery.length === 0) return { cancelled: true };
 
     const creaturePick = await engine.promptGeneric(pi, {

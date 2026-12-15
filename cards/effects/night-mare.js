@@ -37,7 +37,7 @@ module.exports = {
       }
       const cd = t.cardInstance ? (engine.getEffectiveCardData(t.cardInstance) || {}) : {};
       const hp = (t.cardInstance?.counters?.currentHp ?? cd.hp ?? Infinity);
-      return hp <= DAMAGE ? 100 + 40 * (cd.level || 0) : DAMAGE / 2;
+      return hp <= DAMAGE ? 100 + 40 * (cd.level || 0) : DAMAGE / 2;   // stufe-ok: CPU-Bewertung einer Kreatur
     };
     const liste = validTargets.filter(t => !t.ineligible).sort((a, b) => verlust(a) - verlust(b));
     return liste.slice(0, 1).map(t => t.id);

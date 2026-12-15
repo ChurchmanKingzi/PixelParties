@@ -71,10 +71,10 @@ function getCapturableCreatures(engine, pi) {
       // Cost scales by level → level-less Creatures (Artifact-Creatures,
       // `level: null`) are not valid targets.
       if (!hasNumericCreatureLevel(cd)) continue;
-      const level = cd.level;
+      const level = cd.level;   // stufe-ok: Kreatur auf dem Brett
       const cost = level * BASE_COST;
       if (gold < cost) continue;
-      t.level = level;
+      t.level = level;   // stufe-ok: Kreatur auf dem Brett
       t.cost = cost;
       out.push(t);
     }
@@ -153,7 +153,7 @@ module.exports = {
     // affordability filter in getCapturableCreatures.
     const cardDB = engine._getCardDB();
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-    const level = (cd && cd.level != null) ? cd.level : 1;
+    const level = (cd && cd.level != null) ? cd.level : 1;   // stufe-ok: Kreatur auf dem Brett
     const totalCost = level * BASE_COST;
 
     // Final gold check (state may have shifted since targeting).

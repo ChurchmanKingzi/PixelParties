@@ -75,7 +75,7 @@ const MAX_PLACEMENTS = 3;
 function hasEligibleCreature(ps, cardDB) {
   return (ps.discardPile || []).some(cn => {
     const cd = cardDB[cn];
-    return cd && isSummonablePileCreature(cd) && (cd.level ?? 0) === TARGET_LEVEL;
+    return cd && isSummonablePileCreature(cd) && (cd.level ?? 0) === TARGET_LEVEL;   // stufe-ok: Kreatur (isSummonablePileCreature davor)
   });
 }
 
@@ -125,7 +125,7 @@ module.exports = {
     // W62a: je Karte — die Zone einer gleichnamigen Creature zaehlt mit Alice-Teilung mit.
     return [...new Set(ps.discardPile)].some(cn => {
       const cd = cardDB[cn];
-      return cd && isSummonablePileCreature(cd) && (cd.level ?? 0) === TARGET_LEVEL && collectFreeZones(engine, pi, cn).length > 0;
+      return cd && isSummonablePileCreature(cd) && (cd.level ?? 0) === TARGET_LEVEL && collectFreeZones(engine, pi, cn).length > 0;   // stufe-ok: Kreatur (isSummonablePileCreature davor)
     });
   },
 
@@ -145,7 +145,7 @@ module.exports = {
     for (const cn of (ps.discardPile || [])) {
       if (!engine.darfAusAblageAufsFeld(cn)) continue;   // v1389
       const cd = cardDB[cn];
-      if (!cd || !isSummonablePileCreature(cd) || (cd.level ?? 0) !== TARGET_LEVEL) continue;
+      if (!cd || !isSummonablePileCreature(cd) || (cd.level ?? 0) !== TARGET_LEVEL) continue;   // stufe-ok: Kreatur
       counts[cn] = (counts[cn] || 0) + 1;
     }
     const galleryCards = Object.entries(counts)

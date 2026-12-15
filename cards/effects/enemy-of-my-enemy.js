@@ -59,7 +59,7 @@ function zielListe(engine, pi) {
 /** Wert einer Kreatur für die CPU (Stufe + HP). */
 function wert(engine, inst) {
   const cd = engine.getEffectiveCardData(inst) || {};
-  return (cd.level || 0) * 100 + (cd.hp || 0);
+  return (cd.level || 0) * 100 + (cd.hp || 0);   // stufe-ok: CPU-Bewertung einer Kreatur
 }
 
 module.exports = {

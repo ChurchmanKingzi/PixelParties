@@ -52,7 +52,7 @@ function stacksOf(engine, pi, heroIdx) {
   // Ability-Zonen UND echte Stapel in Support Zones (Xal, Xalibur, v805);
   // Karten, die nur als Ability GELTEN (Cloak of Edge), haben keinen Stapel.
   return engine.getAbilityTargets(pi, { heroIdx })
-    .filter(a => (a.level || 0) >= STACK && (a.zoneKind === 'ability' || a.istEchteAbility));
+    .filter(a => (a.level || 0) >= STACK && (a.zoneKind === 'ability' || a.istEchteAbility)); // stufe-ok: Ability-Stapel, kein Spell
 }
 
 /**

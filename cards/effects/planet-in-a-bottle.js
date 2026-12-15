@@ -76,9 +76,12 @@ function buildAreaGallery(ps, cardDB, engine, pi) {
       if (!isEligibleArea(cd, engine, pi)) continue;
       if (engine?.canPlaceAnotherArea && !engine.canPlaceAnotherArea(pi, name)) continue;   // W16f: dieselbe Area liegt schon (Crevice: nur VERSCHIEDENE)
       seen.add(key);
-      const lvl = engine?.effectiveCardLevel
-        ? engine.effectiveCardLevel(cd, pi)
-        : (cd.level || 0);
+      // Stufen-Regel (16.12.2026): AKTUELLE Stufe je Fundort (Hand: diese Kopie; Deck/Ablage: Stapel-Stufe, ohne Mana-Absorbing-Zuschlag der Hand).
+      const lvl = engine?.aktuelleStufe
+        ? engine.aktuelleStufe(cd, pi, source === 'hand'
+          ? { handIdx: (ps.hand || []).indexOf(name) }
+          : { pileSide: source })
+        : (cd.level || 0);   // stufe-ok: Rückfall ohne Engine (nur Testaufrufe)
       gallery.push({ name, source, level: lvl });
     }
   };
@@ -89,7 +92,7 @@ function buildAreaGallery(ps, cardDB, engine, pi) {
   if (!(engine && deckAusgangGesperrt(engine, pi)))    checkSrc(ps.mainDeck,    'deck');
   if (!(engine && ablageAusgangGesperrt(engine, pi)))  checkSrc(ps.discardPile, 'discard');
 
-  gallery.sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name));
+  gallery.sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name)); // stufe-ok: Galerie-Eintrag trägt schon die aktuelle Stufe
   return gallery;
 }
 

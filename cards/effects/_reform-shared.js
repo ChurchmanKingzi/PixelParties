@@ -26,7 +26,7 @@ function buildReplacementGallery(engine, pi, heroIdx, maxLevel, excludeName, sei
     if (!engine.isCreatureSummonable(cn, seite, heroIdx, { beschwoerer: pi })) continue;
     seen.set(baseCardName(cn), { name: cn, source: 'deck', level });
   }
-  return [...seen.values()].sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name));
+  return [...seen.values()].sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name));   // stufe-ok: Galerie-Sortierung von Kreaturen (Stufe schon effektiv)
 }
 
 module.exports = { buildReplacementGallery };

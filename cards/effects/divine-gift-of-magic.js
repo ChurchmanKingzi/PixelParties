@@ -48,14 +48,16 @@ const CARD_NAME = 'Divine Gift of Magic';
  * Hand indices the player may target — Spells (other than this card)
  * with level >= 1. Excludes level-0 Spells (the discount has no effect).
  */
-function eligibleTargetIndices(ps, cardDB) {
+function eligibleTargetIndices(ps, cardDB, engine, pi) {
   const out = [];
   for (let i = 0; i < (ps.hand || []).length; i++) {
     const cn = ps.hand[i];
     if (cn === CARD_NAME) continue;
     const cd = cardDB[cn];
     if (!cd || cd.cardType !== 'Spell') continue;
-    if ((cd.level || 0) < 1) continue;
+    // Stufen-Regel (16.12.2026): „level-1+“ meint die AKTUELLE Stufe der Handkopie (Castle of the Light Brigade senkt Support-Magic-Spells auf 0 → Senkung wirkungslos).
+    const stufe = engine?.aktuelleStufe ? engine.aktuelleStufe(cd, pi, { handIdx: i }) : (cd.level || 0);   // stufe-ok: Rückfall ohne Engine
+    if (stufe < 1) continue;
     out.push(i);
   }
   return out;
@@ -77,7 +79,7 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps) return false;
     const cardDB = engine?._getCardDB?.() || {};
-    return eligibleTargetIndices(ps, cardDB).length > 0;
+    return eligibleTargetIndices(ps, cardDB, engine, pi).length > 0;
   },
 
   hooks: {
@@ -89,7 +91,7 @@ module.exports = {
       if (!ps) return;
 
       const cardDB = engine._getCardDB();
-      const eligibleIndices = eligibleTargetIndices(ps, cardDB);
+      const eligibleIndices = eligibleTargetIndices(ps, cardDB, engine, pi);
       if (eligibleIndices.length === 0) {
         // spellPlayCondition should have caught this, but defend if
         // hand state shifted between play-time and resolution.

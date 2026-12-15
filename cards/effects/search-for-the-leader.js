@@ -38,7 +38,7 @@ function deckKopien(engine, pi) {
 function platzAm(engine, pi, seite, heroIdx) {
   if (!engine.canAttachAbilityToHero(pi, ABILITY, heroIdx, { heroOwner: seite, byEffect: true, beliebigerHeld: true })) return 0;
   const stapel = engine.abilityStapelOrtVon(seite, heroIdx, ABILITY);
-  return Math.max(0, MAX_COPIES - (stapel ? stapel.level : 0));
+  return Math.max(0, MAX_COPIES - (stapel ? stapel.level : 0)); // stufe-ok: Ability-Stapel, kein Spell
 }
 
 /** Wählbare Ziele: [{ seite, heroIdx, hero, platz, frozen, hand, deck, max }] — alle lebenden Helden außer dem Anwender, mit Platz und Kopien. */

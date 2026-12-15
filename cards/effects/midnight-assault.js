@@ -78,7 +78,7 @@ function hoechstesKreaturLevel(engine, pi) {
   let best = 0;
   for (const inst of engine.cardInstances) {
     if ((inst.controller ?? inst.owner) !== pi || !istKreatur(engine, inst)) continue;
-    const lv = (engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name])?.level || 0;
+    const lv = (engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name])?.level || 0;   // stufe-ok: Kreatur (höchste Kreaturenstufe)
     if (lv > best) best = lv;
   }
   return best;
@@ -161,7 +161,7 @@ module.exports = {
     const valid = (payload?.validTargets || []).filter(t => t.owner !== pi && !t.ineligible);
     if (valid.length === 0) return undefined;
     const db = engine._getCardDB();
-    const wert = (t) => t.type === 'hero' ? 100 : (db[t.cardName]?.level || 0);
+    const wert = (t) => t.type === 'hero' ? 100 : (db[t.cardName]?.level || 0);   // stufe-ok: CPU-Zielwert
     valid.sort((a, b) => wert(b) - wert(a));
     return [valid[0].id];
   },

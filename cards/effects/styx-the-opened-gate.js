@@ -179,7 +179,7 @@ module.exports = {
       const karten = payload.cards || [];
       if (karten.length === 0) return undefined;
       const db = engine._getCardDB();
-      const wert = (n) => (db[n]?.level || 0) * 10 + (db[n]?.cost || 0);
+      const wert = (n) => (db[n]?.level || 0) * 10 + (db[n]?.cost || 0); // stufe-ok: CPU-Bewertung
       const beste = karten.slice().sort((a, b) => wert(b.name) - wert(a.name))[0];
       return { cardName: beste.name, source: 'discard' };
     }

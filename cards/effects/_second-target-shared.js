@@ -117,7 +117,7 @@ async function zweitzielAngebot(ctx, cfg) {
   if (!spellErlaubtZweitziel(spellModul)) return;
 
   // Originalstufe der Karte < Stufe der Fähigkeit (Performance & Co. zählt `countAbilitiesForSchool` mit)
-  const spellLevel = spellData.level || 0;
+  const spellLevel = spellData.level || 0;   // stufe-ok: original level laut Kartentext (Bartas/Grisgar/Andras)
   const faehigkeitsStufe = engine.countAbilitiesForSchool(cfg.faehigkeit, gs.players[feld]?.abilityZones?.[heroIdx] || []);
   if (spellLevel >= faehigkeitsStufe) return;
 

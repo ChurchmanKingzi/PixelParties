@@ -82,7 +82,7 @@ module.exports = {
     if (typeof heroIdx !== 'number' || heroIdx < 0) return 0;
     if (!selbstsenkungZaehlt(engine, inst, CARD_NAME, ownerIdx, { zone: 'hand' })) return 0;
     if (trappingStufe(engine, ownerIdx, heroIdx, engine.heldSeiteFuer(ownerIdx, heroIdx)) < 1) return 0;
-    return cardData.level || 0;
+    return cardData.level || 0;   // stufe-ok: Senkung um die ganze gedruckte Stufe (→ 0), kein Lesen der aktuellen
   },
 
   /** „… and it counts as an additional Action" bei Trapping ≥ 1 — je Held. */

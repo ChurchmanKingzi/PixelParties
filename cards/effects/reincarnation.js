@@ -106,7 +106,7 @@ function getRestoreCandidates(ps, cardDB, engine, pi) {
     // per-pile +1 stamps via `pileSide: 'discard'`).
     const lvl = engine?.effectiveCardLevel
       ? engine.effectiveCardLevel(cd, pi, { pileSide: 'discard' })
-      : (cd.level || 0);
+      : (cd.level || 0); // stufe-ok: Kreatur, kein Spell (nur Kreaturen)
     if (lvl > MAX_CREATURE_LEVEL) continue;
     if (engine && pi != null && !engine.isCreatureSummonable(name, pi)) continue;
     counts[name] = (counts[name] || 0) + 1;
@@ -276,8 +276,8 @@ module.exports = {
       // ═════════════════ REVIVE CREATURE ═════════════════
       // Gallery of Lv≤4 Creatures in the caster's discard, deduplicated.
       const gallery = restoreNames
-        .sort((a, b) => (cardDB[a]?.level || 0) - (cardDB[b]?.level || 0) || a.localeCompare(b))
-        .map(name => ({ name, source: 'discard', count: restoreCounts[name], level: cardDB[name]?.level || 0 }));
+        .sort((a, b) => (cardDB[a]?.level || 0) - (cardDB[b]?.level || 0) || a.localeCompare(b)) // stufe-ok: Kreatur, kein Spell (nur Kreaturen)
+        .map(name => ({ name, source: 'discard', count: restoreCounts[name], level: cardDB[name]?.level || 0 })); // stufe-ok: Kreatur, kein Spell (nur Kreaturen)
 
       const picked = await engine.promptGeneric(pi, {
         type: 'cardGallery',

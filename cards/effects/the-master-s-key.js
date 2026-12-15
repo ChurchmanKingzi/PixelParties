@@ -45,7 +45,7 @@ function kandidaten(engine, pi) {
     const cd = db[n];
     if (!cd || !hasCardType(cd, 'Creature') || isArtifactCreature(cd)) continue;
     if (!isOwnSideSummonableCreature(cd, n)) continue;
-    if ((cd.level || 0) !== STUFE) continue;
+    if ((cd.level || 0) !== STUFE) continue; // stufe-ok: Kreatur, kein Spell (Level-3-Kreatur)
     zaehler.set(n, (zaehler.get(n) || 0) + 1);
   }
   return [...zaehler.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([name, count]) => ({ name, source: 'hand', count }));

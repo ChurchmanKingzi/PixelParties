@@ -91,14 +91,14 @@ module.exports = {
       let starkMoeglich = false;
       try {
         starkMoeglich = !!basis
-          && engine.heroMeetsLevelReq(pi, heroIdx, { ...basis, level: (basis.level || 0) + STUFEN_PLUS });
+          && engine.heroMeetsLevelReq(pi, heroIdx, { ...basis, level: (basis.level || 0) + STUFEN_PLUS });   // stufe-ok: Kartentext „treat this Spell's level as 4“: absolute Setzung auf 4
       } catch { starkMoeglich = false; }
 
       // v1308: das AKTUELLE Level dieser Kopie (Tobi, Mithuru, Ellie …),
       // nicht das gedruckte — gemerkt vom Server vor der Entnahme.
       const gemerkt = gs._gewirkteStufe;
       const aktuell = (gemerkt && gemerkt.cardName === CARD_NAME && gemerkt.turn === gs.turn)
-        ? gemerkt.level
+        ? gemerkt.level   // stufe-ok: gemerkt.level ist schon die wirksame Stufe (gs._gewirkteStufe)
         : engine.effectiveCardLevel(basis, pi, { heroIdx });
       if (starkMoeglich) {
         const ja = await engine.promptGeneric(pi, {

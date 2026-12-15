@@ -204,7 +204,7 @@ module.exports = {
         type: 'equip',
         owner: c.inst.owner, heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot,
         cardName: c.cardName, cardInstance: c.inst,
-        _meta: { maxHp: c.maxHp, level: c.level },
+        _meta: { maxHp: c.maxHp, level: c.level },   // stufe-ok: Kreatur
       }));
 
       // Sacrifice picker — `autoConfirm: true` + `maxTotal: 1` commits

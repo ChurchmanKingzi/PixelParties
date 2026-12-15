@@ -65,7 +65,7 @@ function laufenderAktiveffekt(engine, pi) {
 /** Level 2 oder niedriger? (Effektive Kartendaten, nicht die gedruckten.) */
 function kleinGenug(engine, inst) {
   const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-  const lv = cd?.level;
+  const lv = cd?.level;   // stufe-ok: Kreatur (effektive Daten der Brettinstanz)
   return Number.isFinite(lv) && lv <= MAX_LEVEL;
 }
 

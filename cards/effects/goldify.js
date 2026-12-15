@@ -47,7 +47,7 @@ function hasLowLevelCreatureTarget(gs, engine) {
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     if (!hasNumericCreatureLevel(cd)) continue;   // Artifact Creatures haben kein Level (Als Ruling 9.10.)
-    if ((cd.level || 0) <= 1) return true;
+    if ((cd.level || 0) <= 1) return true;   // stufe-ok: Kreatur
   }
   return false;
 }
@@ -140,7 +140,7 @@ module.exports = {
           const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
           if (!cd || !hasCardType(cd, 'Creature')) return false;
           if (!hasNumericCreatureLevel(cd)) return false;   // Gold = 5 x Level: Artifact Creatures haben keins (Als Ruling 9.10.)
-          if (restrictToLowLevel && (cd.level || 0) > 1) return false;
+          if (restrictToLowLevel && (cd.level || 0) > 1) return false;   // stufe-ok: Kreatur
           return true;
         },
       });
@@ -160,7 +160,7 @@ module.exports = {
       }
 
       const creatureCd = engine.getEffectiveCardData(inst) || cardDB[inst.name];   // wirksame Daten (Als Sweep 9.10.)
-      const creatureLevel = creatureCd?.level || 0;
+      const creatureLevel = creatureCd?.level || 0;   // stufe-ok: Kreatur (Gold = 5 × Level der Kreatur)
       const goldGain = 5 * creatureLevel;
 
       // ── Pay cost: place 1 Pollution Token FIRST (per card text ordering) ──

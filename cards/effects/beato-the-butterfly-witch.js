@@ -97,7 +97,9 @@ module.exports = {
    * Checked by the engine's generic bypassLevelReq flag system.
    */
   bypassLevelReq(_gs, _pi, _heroIdx, cardData, _engine) {
-    if ((cardData.level || 0) !== 1) return false;
+    // Stufen-Regel (16.12.2026): „level 1" = AKTUELLE Stufe (die Engine prüft `hero.bypassLevelReq` gegen die gesenkte Stufe; dieser Hook folgt derselben Regel).
+    const stufe = _engine?.aktuelleStufe ? _engine.aktuelleStufe(cardData, _pi, { heroIdx: _heroIdx }) : (cardData.level || 0);   // stufe-ok: Rückfall ohne Engine
+    if (stufe !== 1) return false;
     const t = cardData.cardType;
     return t === 'Spell' || t === 'Creature';
   },
@@ -209,7 +211,7 @@ module.exports.cpuMulliganAdvice = function (engine, pi, hand) {
       const cd = cardDB[name];
       if (!cd) continue;
       if (cd.cardType !== 'Spell' && cd.cardType !== 'Creature') continue;
-      const lvl = typeof cd.level === 'number' ? cd.level : parseInt(cd.level, 10);
+      const lvl = typeof cd.level === 'number' ? cd.level : parseInt(cd.level, 10);   // stufe-ok: CPU-Mulligan-Heuristik
       if (Number.isFinite(lvl) && lvl > 1) continue; // Witch castet nur Lv1
       if (cd.spellSchool1) schools.add(cd.spellSchool1);
       if (cd.spellSchool2) schools.add(cd.spellSchool2);

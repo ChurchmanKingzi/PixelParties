@@ -44,7 +44,7 @@ function passenderSpell(engine, pi, name) {
   if (!name || name === CARD_NAME) return false;
   const cd = engine._getCardDB()[name];
   if (!cd || !hasCardType(cd, 'Spell')) return false;
-  const lvl = engine.effectiveCardLevel?.(cd, pi) ?? cd.level ?? 0;
+  const lvl = engine.effectiveCardLevel?.(cd, pi) ?? cd.level ?? 0;   // stufe-ok: effectiveCardLevel liefert schon die aktuelle Stufe; gedruckt nur Rückfall ohne Engine
   return (lvl ?? 0) <= MAX_LEVEL;
 }
 

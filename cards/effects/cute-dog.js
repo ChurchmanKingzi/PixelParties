@@ -62,7 +62,7 @@ const MAX_DISCARD_FOR_TUTOR = 2;
 function isTutorEligible(cd, engine, pi) {
   if (!cd) return false;
   // 16.12.: bei Spells zählt die wirksame Stufe im Deck (Castle of the Light Brigade & Co.), nicht die gedruckte.
-  const stufe = (engine && pi >= 0) ? engine.spellStufeUeberall(cd, pi, 'deck') : (cd.level || 0);
+  const stufe = (engine && pi >= 0) ? engine.spellStufeUeberall(cd, pi, 'deck') : (cd.level || 0);   // stufe-ok: Rückfall ohne Engine / Galerieeintrag
   if (stufe < MIN_TUTOR_LEVEL) return false;
   if (hasCardType(cd, 'Token')) return false;
   return hasCardType(cd, 'Spell') || isPileCreature(cd);
@@ -96,7 +96,7 @@ function buildTutorGallery(engine, ps) {
       return { name, source: 'deck', count, level: cd ? engine.spellStufeUeberall(cd, pi, 'deck') : 0, cardType: cd?.cardType || '' };
     })
     .sort((a, b) =>
-      a.level - b.level
+      a.level - b.level   // stufe-ok: Rückfall ohne Engine / Galerieeintrag
       || a.cardType.localeCompare(b.cardType)
       || a.name.localeCompare(b.name)
     );

@@ -40,7 +40,7 @@ function kandidaten(engine, pi) {
     if (!engine.darfAusAblageAufsFeld(n)) continue;               // Gigantisaur, Ifrit …
     const cd = db[n];
     if (!cd || !isSummonablePileCreature(cd)) continue;
-    if (cd.level == null) continue;
+    if (cd.level == null) continue; // stufe-ok: Kreatur, kein Spell (Kreatur aus der Ablage)
     if (engine.effectiveCardLevel(cd, pi, { pileSide: 'discard' }) !== 0) continue;
     zaehler.set(n, (zaehler.get(n) || 0) + 1);
   }

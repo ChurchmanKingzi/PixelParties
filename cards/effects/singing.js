@@ -133,7 +133,7 @@ function _getBorrowableCreatures(engine, gs, pi, level) {
 
       const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
       if (!cd || !hasCardType(cd, 'Creature')) continue;
-      if (typeof cd.level !== 'number' || cd.level > level) continue;
+      if (typeof cd.level !== 'number' || cd.level > level) continue; // stufe-ok: Kreatur, kein Spell (geliehene Kreatur)
 
       const effectName = inst.counters?._effectOverride || inst.name;
       const script = loadCardEffect(effectName);
@@ -171,7 +171,7 @@ function _getBorrowableCreatures(engine, gs, pi, level) {
       }
       if (!canActivate) continue;
 
-      results.push({ inst, script, hostName: host.name, level: cd.level, isOwn: false });
+      results.push({ inst, script, hostName: host.name, level: cd.level, isOwn: false }); // stufe-ok: Kreatur, kein Spell (geliehene Kreatur)
     }
   }
   return results;
@@ -204,7 +204,7 @@ function _getOwnSingableCreatures(engine, gs, pi, level) {
 
       const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
       if (!cd || !hasCardType(cd, 'Creature')) continue;
-      if (typeof cd.level !== 'number' || cd.level > level) continue;
+      if (typeof cd.level !== 'number' || cd.level > level) continue; // stufe-ok: Kreatur, kein Spell (geliehene Kreatur)
 
       const effectName = inst.counters?._effectOverride || inst.name;
       const script = loadCardEffect(effectName);
@@ -224,7 +224,7 @@ function _getOwnSingableCreatures(engine, gs, pi, level) {
       }
       if (!canActivate) continue;
 
-      results.push({ inst, script, hostName: host.name, level: cd.level, isOwn: true });
+      results.push({ inst, script, hostName: host.name, level: cd.level, isOwn: true }); // stufe-ok: Kreatur, kein Spell (geliehene Kreatur)
     }
   }
   return results;
@@ -349,7 +349,7 @@ module.exports = {
 
     engine.log(picked.isOwn ? 'singing_megu_own' : 'singing_borrow', {
       player: gs.players[pi].username, hero: hero.name,
-      borrowed: realInst.name, level: picked.level,
+      borrowed: realInst.name, level: picked.level, // stufe-ok: Kreatur, kein Spell (geliehene Kreatur)
       from: picked.hostName,
     });
 

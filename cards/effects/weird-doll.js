@@ -57,7 +57,7 @@ module.exports = {
         heroIdx: ab.heroIdx,
         slotIdx: ab.slotIdx,
         cardName: ab.cardName,
-        level: ab.level,
+        level: ab.level, // stufe-ok: Ability-Stapel, kein Spell
       };
       // Darion: im Equip-Stapel liegen auch Karten, die KEINE Ability sind — die Rückfrage „welches Equip?" darf nur die Ability-Karten anbieten (Cloak of Edge).
       if (ab.fromSupport && engine?.collectSupportZoneAbilities) {

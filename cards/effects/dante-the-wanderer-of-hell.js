@@ -86,7 +86,7 @@ async function handkarteLoeschen(engine, pi, name) {
 async function weg1(engine, pi, k) {
   const ps = engine.gs.players[pi];
   if (!(await handkarteLoeschen(engine, pi, k.name))) return true;       // gerettet: Aktivierung verbraucht, kein Ziehen
-  const n = Math.max(0, k.level);
+  const n = Math.max(0, k.level);   // stufe-ok: k.level ist schon die wirksame Stufe (effectiveCardLevel in der Kandidatenliste)
   if (n > 0) await engine.actionDrawCards(pi, n, { source: CARD_NAME });
   const loeschen = Math.min(Math.max(0, n - 1), (ps.hand || []).length);
   if (loeschen > 0) {
@@ -115,7 +115,7 @@ async function weg2(engine, pi) {
     if (kandidaten.length > 1) {
       const a = await engine.promptGeneric(pi, {
         type: 'cardGallery',
-        cards: kandidaten.map(name => ({ name, source: 'deleted', level: db[name]?.level || 0 })),
+        cards: kandidaten.map(name => ({ name, source: 'deleted', level: db[name]?.level || 0 })),   // stufe-ok: Area (kein Spell), nur Galerie-Anzeige
         title: CARD_NAME,
         description: 'Choose one of your deleted level 3 or lower Areas to bring directly into play.',
         confirmLabel: '🔥 Bring it into play!',

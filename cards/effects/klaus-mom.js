@@ -109,7 +109,7 @@ module.exports = {
   cpuResponse(engine, kind, p) {
     if (kind !== 'generic' || p?.title !== CARD_NAME || p.type !== 'cardGallery') return undefined;
     const db = engine._getCardDB();
-    const best = [...(p.cards || [])].sort((a, b) => (db[b.name]?.level || 0) - (db[a.name]?.level || 0))[0];
+    const best = [...(p.cards || [])].sort((a, b) => (db[b.name]?.level || 0) - (db[a.name]?.level || 0))[0];   // stufe-ok: CPU-Wahl
     return best ? { cardName: best.name, source: best.source } : undefined;
   },
 };

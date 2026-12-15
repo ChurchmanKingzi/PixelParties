@@ -6237,7 +6237,8 @@ function revealedMitStufe(ps, liste, engine, pi) {
     // 23.10.: absolut gesetzte Stufe der Kopie (Puzzle-Creator, Inconspicuous Lawn Gnome) — die Senkungen wirken darauf weiter.
     const gesetzt = engine?._handLevelSetFor?.(pi, e.name, e.index);
     const basis = typeof gesetzt === 'number' ? gesetzt : cd.level;
-    const stufe = Math.max(0, basis + off);
+    // ★ Stufen-Regel (16.12.2026): die AKTUELLE Stufe der Handkopie (inkl. Castle of the Light Brigade & Co.); ohne Engine wie bisher.
+    const stufe = engine?.aktuelleStufe ? engine.aktuelleStufe(cd, pi, { handIdx: e.index }) : Math.max(0, basis + off);
     if (stufe === cd.level) return e;
     return { ...e, handLevel: stufe };
   });

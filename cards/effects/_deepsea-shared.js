@@ -630,7 +630,7 @@ async function tryBouncePlace(ctx) {
   const seite = chosen.heroOwner ?? pi;
   const fps = gs.players[seite];
   const cardDB = engine._getCardDB();
-  const bouncedLevel = cardDB[bouncedName]?.level || 0;
+  const bouncedLevel = cardDB[bouncedName]?.level || 0;   // stufe-ok: Kreatur (Bounce-Ziel / CPU-Mulligan)
 
   // Infected Squirrel clause: its card text permits same-turn bouncing
   // in exchange for summon-locking the player for the rest of the
@@ -895,7 +895,7 @@ async function payBouncePlace(ctx) {
   const slotIdx = chosen.slotIdx;
   const seite = chosen.heroOwner ?? pi;
   const fps = gs.players[seite];
-  const bouncedLevel = engine._getCardDB()[bouncedName]?.level || 0;
+  const bouncedLevel = engine._getCardDB()[bouncedName]?.level || 0;   // stufe-ok: Kreatur (Bounce-Ziel / CPU-Mulligan)
   const lockSummonsAfter =
     !!loadCardEffect(bouncedName)?.locksSummonsWhenBouncedSameTurn &&
     (bouncedInst.turnPlayed || 0) >= (gs.turn || 0);
@@ -1294,7 +1294,7 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
   }
   const cardDB = engine._getCardDB();
   const bouncedName = bouncedInst.name;
-  const bouncedLevel = cardDB[bouncedName]?.level || 0;
+  const bouncedLevel = cardDB[bouncedName]?.level || 0;   // stufe-ok: Kreatur (Bounce-Ziel / CPU-Mulligan)
   const bouncedHeroIdx = bouncedInst.heroIdx;
   const bouncedSlotIdx = bouncedInst.zoneSlot;
   // Styx 28.9.: geliehene Helden der Gegenspalte. `ownSupportCreatures`
@@ -1472,7 +1472,7 @@ function deepseaIgnitionMulliganAdvice(engine, pi, hand) {
     for (const cardName of (hand || [])) {
       const cd = cardDB[cardName];
       if (!cd || !String(cd.cardType || '').includes('Creature')) continue;
-      if ((cd.level || 0) > 1) continue;
+      if ((cd.level || 0) > 1) continue;   // stufe-ok: Kreatur (Bounce-Ziel / CPU-Mulligan)
       let sc = null;
       try { sc = require('./_loader').loadCardEffect(cardName); } catch { continue; }
       if (sc && (typeof sc.getBouncePlacementTargets === 'function'

@@ -60,8 +60,8 @@ const REVEAL_ANIM_MS = 600 + (PICK_COUNT * 250) + 600 + 200; // matches Birthday
 
 /** Spell level as a number (missing/null level → 0). */
 function spellLevel(cd, engine, pi) {
-  if (!cd || typeof cd.level !== 'number') return 0;
-  return engine ? engine.spellStufeUeberall(cd, pi, 'deck') : cd.level;   // 16.12.: wirksame Stufe (Castle of the Light Brigade & Co.)
+  if (!cd || typeof cd.level !== 'number') return 0; // stufe-ok: bereits wirksame Stufe / Zahlenprüfung / CPU
+  return engine ? engine.spellStufeUeberall(cd, pi, 'deck') : cd.level;   // 16.12.: wirksame Stufe (Castle of the Light Brigade & Co.) // stufe-ok: bereits wirksame Stufe / Zahlenprüfung / CPU
 }
 
 /** Unique-by-name Spells in `pi`'s deck → [{ name, level }] (sorted). */
@@ -122,7 +122,7 @@ function activatorEligibleSpells(engine, pi) {
 /** Does ANY trio of different-named deck Spells total ≤ 6? */
 function hasLegalTrio(spells) {
   if (spells.length < PICK_COUNT) return false;
-  const lowest3 = spells.map(s => s.level).sort((a, b) => a - b).slice(0, PICK_COUNT);
+  const lowest3 = spells.map(s => s.level).sort((a, b) => a - b).slice(0, PICK_COUNT); // stufe-ok: bereits wirksame Stufe / Zahlenprüfung / CPU
   return lowest3.reduce((a, b) => a + b, 0) <= MAX_TOTAL_LEVEL;
 }
 
@@ -181,7 +181,7 @@ module.exports = {
     const cardDB = engine._getCardDB();
     const scoreOf = (n) => {
       const cd = cardDB[n] || {};
-      const lvl = (typeof cd.level === 'number') ? cd.level : 0;
+      const lvl = (typeof cd.level === 'number') ? cd.level : 0; // stufe-ok: bereits wirksame Stufe / Zahlenprüfung / CPU
       const isDmg = isOffensiveSpell(cd) ? 1 : 0;
       return [lvl, isDmg, n];
     };

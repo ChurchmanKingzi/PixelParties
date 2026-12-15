@@ -82,7 +82,8 @@ function buildReplacementGallery(engine, ps, pi, maxLevel, excludeName) {
   // ★ 12.11. (Vorgabe: Effekte, die Karten aus der Hand BENUTZEN, greifen auch auf Crestinas Extra-Hand zu): Hand + Vorrat.
   for (const cn of engine.handUndVorratListe(pi)) tryAdd(cn, 'hand');
   return [...seen.values()].sort(
-    (a, b) => (a.level - b.level) || a.name.localeCompare(b.name)
+    (a, b) => (a.level - b.level) ||   // stufe-ok: a.level = wirksame Stufe der Kreatur
+    a.name.localeCompare(b.name)
   );
 }
 

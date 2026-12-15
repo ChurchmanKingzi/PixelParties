@@ -61,7 +61,7 @@ function evaluateEligibility(engine, ps, hero, ctx, cardName) {
   const cast = hero[CAST_LIST_KEY] || [];
   if (cast.includes(cardName)) return null;
 
-  const boostedLevel = (cd.level || 0) + 1;
+  const boostedLevel = (cd.level || 0) + 1;   // stufe-ok: Rohwert der Heldenüberschreibung (`levelOverrideCards`); Castle & Co. senken ihn danach in effectiveCardLevel/heroMeetsLevelReq, die Abwurf-Kopie zählt als aktuelle Stufe +1
   const boostedCd = { ...cd, level: boostedLevel };
   // Styx 28.9.: Stufe/Wisdom am Helden der Brettseite, Hand beim Kontrolleur.
   const feld = ctx.cardHeroOwner ?? ctx.cardOwner;

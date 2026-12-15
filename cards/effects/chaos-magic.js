@@ -108,7 +108,7 @@ module.exports = {
         // keep it at centre to "become" Chaos Magic (eligible).
         const cd = cardDB[name];
         const isNormalSpell = !!cd && hasCardType(cd, 'Spell') && cd.subtype === 'Normal';
-        const lvl = (cd && typeof cd.level === 'number') ? engine.spellStufeUeberall(cd, pi, 'deck') : 99;   // 16.12.: wirksame Stufe (Castle of the Light Brigade & Co.)
+        const lvl = (cd && typeof cd.level === 'number') ? engine.spellStufeUeberall(cd, pi, 'deck') : 99;   // 16.12.: wirksame Stufe (Castle of the Light Brigade & Co.)   // stufe-ok: Typprüfung; Stufe läuft über spellStufeUeberall
         const qualifies = isNormalSpell && lvl <= 3 && !resolved.includes(name);
 
         // Kassaran-style reveal: deck → centre, flip face-up, hold,

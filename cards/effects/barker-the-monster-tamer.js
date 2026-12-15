@@ -82,10 +82,10 @@ module.exports = {
       let bestLevel = -Infinity;
       for (const c of cards) {
         const cd = cardDB[c.name];
-        const lvl = cd?.level || 0;
+        const lvl = cd?.level || 0;   // stufe-ok: CPU-Heuristik, Kreaturen
         if (lvl > bestLevel) bestLevel = lvl;
       }
-      const top = cards.filter(c => (cardDB[c.name]?.level || 0) === bestLevel);
+      const top = cards.filter(c => (cardDB[c.name]?.level || 0) === bestLevel);   // stufe-ok: CPU-Heuristik, Kreaturen
       const pick = top[Math.floor(Math.random() * top.length)];
       return { cardName: pick.name, source: pick.source };
     };

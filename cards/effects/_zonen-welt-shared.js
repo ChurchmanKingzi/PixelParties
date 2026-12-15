@@ -107,7 +107,7 @@ function gigaZoneAnlegen(engine, pi, hi) {
 function kartenWert(engine, inst) {
   const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name] || {};
   if (!istKreatur(engine, inst)) return (cd.cost || 0);
-  return 100 + (cd.level || 0) * 10 + (cd.hp || 0) / 50 + (cd.atk || 0) / 50;
+  return 100 + (cd.level || 0) * 10 + (cd.hp || 0) / 50 + (cd.atk || 0) / 50;   // stufe-ok: CPU-Kartenwert, Kreatur
 }
 
 /**

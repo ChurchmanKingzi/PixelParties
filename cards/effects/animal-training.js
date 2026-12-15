@@ -280,7 +280,7 @@ module.exports = {
       const atk = payload.config.baseDamage || 0;
       if (!Number.isInteger(pi) || atk <= 0) return undefined;
       const helden = engine.gs.players[pi]?.heroes || [];
-      const wert = (inst) => { const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name] || {}; return (cd.level || 0) * 2 + maxHpVon(engine, inst) / 60 + (cd.atk || 0) / 40; };
+      const wert = (inst) => { const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name] || {}; return (cd.level || 0) * 2 + maxHpVon(engine, inst) / 60 + (cd.atk || 0) / 40; };   // stufe-ok: CPU-Wert einer Kreatur
       let beste = null, besterWert = -Infinity;
       for (const t of (payload.validTargets || [])) {
         const inst = t.cardInstance;

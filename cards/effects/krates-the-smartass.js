@@ -60,7 +60,7 @@ function kartenWert(engine, pi, name) {
     if (typeof engine.estimateHandCardValueFor === 'function') return engine.estimateHandCardValueFor(pi, name) || 0;
   } catch { /* Rückfall unten */ }
   const cd = engine._getCardDB()?.[name];
-  return (cd?.level || 0);
+  return (cd?.level || 0);   // stufe-ok: CPU-Rückfallwert
 }
 
 module.exports = {

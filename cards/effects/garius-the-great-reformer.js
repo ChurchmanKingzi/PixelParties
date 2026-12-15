@@ -129,7 +129,7 @@ function _buildReplacementGallery(engine, pi, heroIdx, maxLevel, excludeName, se
     seen.set(baseCardName(cn), { name: cn, source: 'deck', level: effLvl });
   }
   return [...seen.values()].sort(
-    (a, b) => (a.level - b.level) || a.name.localeCompare(b.name),
+    (a, b) => (a.level - b.level) || a.name.localeCompare(b.name),   // stufe-ok: Kreaturen-Galerie (effLvl)
   );
 }
 
@@ -201,8 +201,8 @@ module.exports = {
       if (cards.length === 0) return undefined;
       const cardDB = engine._getCardDB();
       const sorted = cards.slice().sort((a, b) => {
-        const aLvl = cardDB[a.name]?.level ?? 0;
-        const bLvl = cardDB[b.name]?.level ?? 0;
+        const aLvl = cardDB[a.name]?.level ?? 0;   // stufe-ok: CPU-Sortierung
+        const bLvl = cardDB[b.name]?.level ?? 0;   // stufe-ok: CPU-Sortierung
         return bLvl - aLvl;
       });
       return { cardName: sorted[0].name };
@@ -232,7 +232,7 @@ module.exports = {
         type: 'equip',
         owner: c.inst.owner, heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot,
         cardName: c.cardName, cardInstance: c.inst,
-        _meta: { level: c.level, maxHp: c.maxHp },
+        _meta: { level: c.level, maxHp: c.maxHp },   // stufe-ok: Kreatur (Opfer), Anzeige
       }));
 
       const sacPick = await engine.promptEffectTarget(pi, sacTargets, {

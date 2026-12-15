@@ -120,7 +120,7 @@ function partnerImDeck(engine, pi, heroIdx, level, ausgeschlossenerName) {
     const cd = cardDB[name];
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     if (!hasNumericCreatureLevel(cd)) continue;          // Artifact Creatures haben kein Level (Als Ruling 9.10.)
-    if ((cd.level ?? 0) !== level) continue;            // „the same level"
+    if ((cd.level ?? 0) !== level) continue;            // „the same level" — stufe-ok: Kreatur („the same level“)
     if (!beschwoerbar(engine, pi, heroIdx, name, cd)) continue;
     out.push(name);
   }
@@ -153,7 +153,7 @@ function fensterPasst(gs, pi, engine, chainCtx) {
   // Die beschworene Creature braucht ein Level — Artifact Creatures haben keins (Als Ruling 9.10.).
   const _beschworen = engine._getCardDB()[h.cardName];
   if (_beschworen && !hasNumericCreatureLevel(_beschworen)) return null;
-  const level = h.level ?? 0;
+  const level = h.level ?? 0;   // stufe-ok: Stufe der beschworenen KREATUR (Beschwörungsfenster)
   if (level > stufe) return null;
 
   if (partnerImDeck(engine, pi, heroIdx, level, h.cardName).length === 0) return null;
@@ -172,7 +172,7 @@ module.exports = {
   reactionCasterAllowed(gs, pi, heroIdx, engine, chainCtx) {
     const fenster = fensterPasst(gs, pi, engine, chainCtx);
     if (!fenster) return false;
-    return supportLevel(engine, pi, heroIdx) >= fenster.level;
+    return supportLevel(engine, pi, heroIdx) >= fenster.level;   // stufe-ok: Stufe der beschworenen KREATUR
   },
 
   async resolve(engine, pi, _selectedIds, _validTargets, _opts, chainCtx) {

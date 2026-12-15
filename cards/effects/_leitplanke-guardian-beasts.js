@@ -348,7 +348,7 @@ function loeschAntwort(engine, pi, promptData) {
   // Gegnerische Karten: die für den Gegner wertvollsten zuerst (nimmt ihm Rückhol-Ziele).
   const wertFuerGegner = (name) => {
     try { const v = engine._cpuEstimateHandValue?.(oi, name); if (Number.isFinite(v)) return v; } catch { /* Schätzung optional */ }
-    return engine._getCardDB()[name]?.level || 0;
+    return engine._getCardDB()[name]?.level || 0;   // stufe-ok: CPU-Rückfallwert
   };
   fremde.sort((a, b) => wertFuerGegner(b.name) - wertFuerGegner(a.name));
   const gewaehlt = [...eigene.slice(0, wahl.j), ...fremde.slice(0, wahl.c - wahl.j)];

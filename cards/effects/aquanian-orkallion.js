@@ -96,7 +96,7 @@ module.exports = {
     const karten = promptData.cards || [];
     if (karten.length === 0) return undefined;
     let beste = karten[0];
-    for (const k of karten) if ((k.level || 0) > (beste.level || 0)) beste = k;
+    for (const k of karten) if ((k.level || 0) > (beste.level || 0)) beste = k;   // stufe-ok: Galerieeintrag (Stufe schon aktuell)
     return { cardName: beste.name, source: beste.source || 'deck' };
   },
 
@@ -131,8 +131,8 @@ module.exports = {
         gezaehlt[n] = (gezaehlt[n] || 0) + 1;
       }
       const galerie = Object.entries(gezaehlt)
-        .map(([name, count]) => ({ name, source: 'deck', count, level: cardDB[name]?.level || 0 }))
-        .sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name));
+        .map(([name, count]) => ({ name, source: 'deck', count, level: engine.aktuelleStufe(cardDB[name], pi, { pileSide: 'deck' }) }))   // Stufen-Regel: AKTUELLE Stufe der Area-Spells (Anzeige/Sortierung)
+        .sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name));   // stufe-ok: Galerieeintrag (Stufe schon aktuell)
       if (galerie.length === 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
       const wahl = await engine.promptGeneric(pi, {

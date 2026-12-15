@@ -93,7 +93,7 @@ function zielObjekt(engine, inst) {
 /** Grober Wert der Beute für die CPU (Kosten). */
 function beuteWert(engine, t) {
   const cd = (t.cardInstance ? engine.getEffectiveCardData(t.cardInstance) : null) || engine._getCardDB()[t.cardName] || {};
-  return (cd.cost || 0) + (hasCardType(cd, 'Spell') ? (cd.level || 0) * 5 : 0);
+  return (cd.cost || 0) + (hasCardType(cd, 'Spell') ? (cd.level || 0) * 5 : 0);   // stufe-ok: CPU-Bewertung der Beute
 }
 
 /**

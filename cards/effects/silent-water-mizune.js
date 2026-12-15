@@ -173,7 +173,7 @@ module.exports = {
     // ★ Ruling 2.12.2026: eine Create-Secret-Room-/Ushabti-Karte ohne eigenen Untertyp „Surprise" zählt zwar als Surprise, hat aber keinen Surprise-Effekt —
     // kein Held „could activate it" (`engine.alsSurpriseAktivierbar`), also kein Bonus.
     if (hero && cardData && _traegerKannAusloesen && engine.alsSurpriseAktivierbar(cardName)) {
-      const level = cardData.level || 0;
+      const level = engine.aktuelleStufe(cardData, _discardOwner, { pileSide: 'discard' });   // Stufen-Regel 16.12.: aktuelle Stufe der Surprise
       if (level === 0 && !cardData.spellSchool1) {
         // No requirement — always qualifies
         drawCount++;

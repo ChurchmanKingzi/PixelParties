@@ -252,7 +252,7 @@ function opferTags(engine, pi, kosten) {
   if (!liste.length) return ['za:rs:egal', 'za:grund:keinziel'];
   let db = {};
   try { db = engine._getCardDB() || {}; } catch { db = {}; }
-  const stufen = liste.map(i => num(db[i.name]?.level));
+  const stufen = liste.map(i => num(db[i.name]?.level));   // stufe-ok: Kreaturen als Opfer (CPU-Tags)
   const minStufe = Math.min(...stufen);
   let nuetzt = false;
   for (const i of liste) {

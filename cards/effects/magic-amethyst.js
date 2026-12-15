@@ -89,7 +89,7 @@ function _buildAbilityGallery(ps, hi, engine, oi) {
       source: `support:${e.slotIdx}`,
       label: 'ABILITY',
       _supportInstId: e.inst?.id,   // nur die ID (die Galerie geht als JSON an den Client)
-      _stackHeight: e.level,
+      _stackHeight: e.level,   // stufe-ok: Ability (Stufe im Support-Slot)
     });
   }
   return out;

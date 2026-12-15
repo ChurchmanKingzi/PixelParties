@@ -141,7 +141,7 @@ module.exports = {
     if (kind !== 'generic' || p?.title !== CARD_NAME) return undefined;
     if (p.type === 'cardGallery') {
       const db = engine._getCardDB();
-      const best = [...(p.cards || [])].sort((a, b) => (db[b.name]?.level || 0) - (db[a.name]?.level || 0))[0];
+      const best = [...(p.cards || [])].sort((a, b) => (db[b.name]?.level || 0) - (db[a.name]?.level || 0))[0];   // stufe-ok: CPU-Wahl
       return best ? { cardName: best.name, source: best.source } : undefined;
     }
     return undefined;   // handPick: generischer CPU-Abwurf-Picker (schlechteste Karte)

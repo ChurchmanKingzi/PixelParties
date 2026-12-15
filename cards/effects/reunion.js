@@ -73,11 +73,11 @@ function kandidaten(engine, pi) {
     if (engine.nurEinerSchonKontrolliert?.(pi, name)) return;
     const level = engine.effectiveCardLevel(cd, pi, { pileSide: source });
     const alt = proName.get(name);
-    if (!alt || level < alt.level) proName.set(name, { name, level, source });   // gleiche Stufe: die zuerst gesehene (Ablage) bleibt
+    if (!alt || level < alt.level) proName.set(name, { name, level, source });   // gleiche Stufe: die zuerst gesehene (Ablage) bleibt // stufe-ok: Kreatur, kein Spell (Galerie trägt die wirksame Stufe der Kreatur)
   };
   if (!ablageAusgangGesperrt(engine, pi)) for (const n of (ps.discardPile || [])) nimm(n, 'discard');
   for (const n of (ps.deletedPile || [])) nimm(n, 'deleted');
-  return [...proName.values()].sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
+  return [...proName.values()].sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)); // stufe-ok: Kreatur, kein Spell (Galerie trägt die wirksame Stufe der Kreatur)
 }
 
 /** Freie Zonen auf allen Helden, die `pi` kontrolliert (auch KO), ohne die bereits eingeplanten. */
@@ -110,7 +110,7 @@ module.exports = {
       }
 
       const cap = levelBudget(engine, seite, heroIdx);
-      const galerie = kandidaten(engine, pi).filter(k => k.level <= cap);
+      const galerie = kandidaten(engine, pi).filter(k => k.level <= cap); // stufe-ok: Kreatur, kein Spell (Galerie trägt die wirksame Stufe der Kreatur)
       const freiGesamt = engine.beschwoerZonenFuer(pi, CARD_NAME, { nachKontrolle: true, source: CARD_NAME }).length;
       if (galerie.length === 0 || freiGesamt === 0) {
         engine.log('reunion_fizzle', { player: ps.username, reason: galerie.length === 0 ? 'no_creatures' : 'no_free_zones' });
@@ -149,7 +149,7 @@ module.exports = {
         gesehen.add(eintrag.name);
         gewaehlt.push(eintrag);
       });
-      const summe = gewaehlt.reduce((s, k) => s + k.level, 0);
+      const summe = gewaehlt.reduce((s, k) => s + k.level, 0); // stufe-ok: Kreatur, kein Spell (Galerie trägt die wirksame Stufe der Kreatur)
       if (gewaehlt.length === 0 || gewaehlt.length > MAX_PICKS || summe > cap || gewaehlt.length > freiGesamt) {
         engine.log('reunion_invalid_pick', { player: ps.username, sent: wahl.selectedCards, accepted: gewaehlt.map(k => k.name), levels: summe, cap, freeZones: freiGesamt });
         gs._spellCancelled = true;

@@ -62,7 +62,7 @@ function wirkbar(gs, pi, oi) {
 /** Grober Kartenwert für die CPU (Stufe, Kosten, Art). */
 function kartenWert(engine, name) {
   const cd = engine._getCardDB()[name] || {};
-  let v = (cd.level || 0) * 1.5 + (cd.cost || 0) / 4;
+  let v = (cd.level || 0) * 1.5 + (cd.cost || 0) / 4;   // stufe-ok: CPU-Kartenwert
   if (cd.cardType === 'Creature') v += (cd.hp || 0) / 60 + 1;
   else if (cd.cardType === 'Attack' || cd.cardType === 'Spell') v += 1.5;
   else if (cd.cardType === 'Artifact') v += 1;

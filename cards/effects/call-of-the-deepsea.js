@@ -193,7 +193,7 @@ module.exports = {
     for (const c of (p.cards || [])) {
       const cd = db[c.name];
       if (!cd) continue;
-      const wert = (cd.level || 0) * 1000 + (cd.hp || 0) + (c.source === 'discard' ? 1 : 0);
+      const wert = (cd.level || 0) * 1000 + (cd.hp || 0) + (c.source === 'discard' ? 1 : 0);   // stufe-ok: CPU-Wert einer Kreatur
       if (wert > bestWert) { bestWert = wert; best = c; }
     }
     return best ? { cardName: best.name, source: best.source } : undefined;

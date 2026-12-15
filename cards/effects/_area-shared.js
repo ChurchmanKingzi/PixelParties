@@ -44,10 +44,13 @@ const MAX_LEVEL = 3;
  * +1 in der Hand und jeden kuenftigen Area-Level-Modifikator — ohne die
  * Engine-Funktion faellt es auf den gedruckten Wert zurueck.
  */
-function effectiveLevel(cd, engine, pi) {
+function effectiveLevel(cd, engine, pi, pileSide = 'deck') {
+  // ★ Stufen-Regel (16.12.2026): Area-Spells lesen ihre AKTUELLE Stufe (Castle of the Light Brigade & Co. gelten auch in Deck/Ablage); Tutoren holen aus Stapeln
+  // (Vorgabe 'deck'; `opts.pileSide` fuer Ablage/Geloeschte). Nicht-Spells (kuenftige Area Creatures) rechnen wie bisher.
+  if (engine?.aktuelleStufe && cd?.cardType === 'Spell') return engine.aktuelleStufe(cd, pi, { pileSide });
   return engine?.effectiveCardLevel
     ? engine.effectiveCardLevel(cd, pi)
-    : (cd.level || 0);
+    : (cd.level || 0);   // stufe-ok: Rückfall ohne Engine
 }
 
 /**
@@ -55,7 +58,7 @@ function effectiveLevel(cd, engine, pi) {
  * @param {object} cd     Kartendaten aus cards.json
  * @param {object} engine Engine (fuer das effektive Level); optional
  * @param {number} pi     Spielerindex; optional
- * @param {object} [opts] `maxLevel` ueberschreibt die Schwelle 3.
+ * @param {object} [opts] `maxLevel` ueberschreibt die Schwelle 3; `pileSide` ('deck'|'discard'|'deleted') die Herkunft (Vorgabe 'deck').
  *
  * ── OHNE SCHWELLE (v944, Aquanian Orkallion) ──────────────────────
  * Die drei Karten oben sagen 》a level 3 or lower Area《; Orkallion sagt
@@ -72,9 +75,9 @@ function isTutorableArea(cd, engine, pi, opts = {}) {
   if ((cd.subtype || '').toLowerCase() !== 'area') return false;
   // Kein Level = nicht tutorbar. Steht VOR der Schwellenpruefung, weil
   // `(null || 0)` sonst als 0 durchginge.
-  if (cd.level === null || cd.level === undefined) return false;
+  if (cd.level === null || cd.level === undefined) return false;   // stufe-ok: Vorhandensein einer Stufe, kein Stufenwert
   const schwelle = opts.maxLevel ?? MAX_LEVEL;
-  if (effectiveLevel(cd, engine, pi) > schwelle) return false;
+  if (effectiveLevel(cd, engine, pi, opts.pileSide || 'deck') > schwelle) return false;
   return true;
 }
 

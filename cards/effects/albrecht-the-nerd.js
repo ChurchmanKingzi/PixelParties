@@ -12,7 +12,8 @@
 //  ① Aus der HAND: nur der Ressourcen-Zug (`_isResourceDraw`) im eigenen
 //     Zug. Mehrere Albrechts auf der Hand → EIN Angebot je gezogener Karte.
 //  ② Auf dem BRETT: jeder Zug / jede Hand-Aufnahme eines Double Spells
-//     (Deck, Ablage, Suche). „its level" = aufgedrucktes Level (Ruling 3);
+//     (Deck, Ablage, Suche). „its level" = AKTUELLE Stufe der Karte (Stufen-Regel
+//     16.12.2026: Castle of the Light Brigade & Co. zählen; früher Ruling 3 „aufgedruckt");
 //     Level 0 → kein Angebot. Einmal pro Zug (je Instanz).
 //  ③ „only control 1": `beforeSummon`.
 // ═══════════════════════════════════════════
@@ -52,11 +53,13 @@ async function aufDemBrett(ctx, name) {
   const pi = ctx.cardOwner;
   const inst = ctx.card;
   const cd = engine._getCardDB()[name];
-  const stufe = cd?.level || 0;
+  const ps = gs.players[pi];
+  // Stufen-Regel (16.12.2026): „its level" = AKTUELLE Stufe des Double Spells (Castle of the Light Brigade, Handrabatte) — die gerade gezogene/hinzugefügte Kopie liegt hinten in der Hand.
+  const handIdx = (ps.hand || []).lastIndexOf(name);
+  const stufe = cd ? engine.aktuelleStufe(cd, pi, handIdx >= 0 ? { handIdx } : { pileSide: 'deck' }) : 0;
   if (stufe <= 0) return;
   const sperre = `albrecht-draw:${inst.id}`;
   if (gs.hoptUsed?.[sperre] === gs.turn) return;
-  const ps = gs.players[pi];
   if (!(ps.hand || []).includes(name) || (ps.mainDeck || []).length === 0) return;
   // Z6 (C01-15): ein negierter/gesperrter Zug (Tuscan Artist 2/3, Zieh-/Hand-Sperre) wird nicht angeboten und verbraucht die Sperre nicht.
   if (drawBlockedFor(engine, pi, stufe)) return;

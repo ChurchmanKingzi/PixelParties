@@ -43,6 +43,15 @@
 const { hasCardType } = require('./_hooks');
 const { isCosmicCard, geteilteSlotsBeiderSeiten } = require('./_cosmic-shared');
 
+/**
+ * Stufe der abgeworfenen Handkarte („80 times the discarded card's level"). Stufen-Regel (16.12.2026): bei einem SPELL die AKTUELLE Stufe dieser Handkopie
+ * (Castle of the Light Brigade & Co.); ein Attack hat keine modulierte Stufe, er zählt mit der gedruckten.
+ */
+function abwurfStufe(engine, pi, cd, handIdx) {
+  if (hasCardType(cd, 'Spell')) return engine.aktuelleStufe(cd, pi, { handIdx });
+  return cd.level || 0;   // stufe-ok: Attack (kein Spell)
+}
+
 const CARD_NAME = 'Invader from the Cosmic Depths';
 const INVADER_TOKEN = 'Invader Token';
 const MAX_TOKEN_PLACES_ON_SUMMON = 2;
@@ -265,11 +274,11 @@ module.exports = {
     if (!ps) return false;
 
     const cardDB = engine._getCardDB();
-    const hasFood = (ps.hand || []).some(cn => {
+    const hasFood = (ps.hand || []).some((cn, hi) => {
       const cd = cardDB[cn];
       if (!cd) return false;
       if (cd.cardType !== 'Attack' && cd.cardType !== 'Spell') return false;
-      const lvl = cd.level || 0;
+      const lvl = abwurfStufe(engine, pi, cd, hi);
       return lvl >= 1 && lvl <= 4;
     });
     return hasFood;
@@ -292,7 +301,7 @@ module.exports = {
       const cd = cardDB[cn];
       if (!cd) continue;
       if (cd.cardType !== 'Attack' && cd.cardType !== 'Spell') continue;
-      const lvl = cd.level || 0;
+      const lvl = abwurfStufe(engine, pi, cd, i);
       if (lvl < 1 || lvl > 4) continue;
       eligibleIndices.push(i);
     }
@@ -313,7 +322,8 @@ module.exports = {
     const discardName = handPick.cardName;
     const discardCd = cardDB[discardName];
     if (!discardCd) return false;
-    const lvl = discardCd.level || 0;
+    const pickIdx = Number.isInteger(handPick.handIndex) && ps.hand[handPick.handIndex] === discardName ? handPick.handIndex : ps.hand.indexOf(discardName);
+    const lvl = abwurfStufe(engine, pi, discardCd, pickIdx);
     const damage = DAMAGE_PER_LEVEL * lvl;
 
     // Step 2: pick the target.

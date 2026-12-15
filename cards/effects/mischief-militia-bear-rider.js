@@ -79,7 +79,7 @@ module.exports = {
       if (engine.effectiveCardLevel(cd, pi, { handIdx: i }) === 0) return true;
     }
     if (kopien > 0) return false;
-    return Math.max(0, (cd?.level ?? BASE_LEVEL) - countFrozenTargets(engine)) === 0;
+    return Math.max(0, (cd?.level ?? BASE_LEVEL) - countFrozenTargets(engine)) === 0;   // stufe-ok: eigene Kreatur (Handstufe oben über effectiveCardLevel)
   },
 
   canActivateCreatureEffect(ctx) {

@@ -220,7 +220,7 @@ function castableValue(engine, pi, viewPi, zonesBy, params) {
   const db = engine._getCardDB();
   const heroes = (ps.heroes || []).map((h, hi) => ({ h, hi })).filter(x => x.h?.name && (x.h.hp || 0) > 0);
   const kann = (cd) => {
-    const raw = cd.level || 0;
+    const raw = cd.level || 0;   // stufe-ok: CPU-Bewertung (Ability-Tausch), keine Spielwirkung
     for (const { h, hi } of heroes) {
       const zones = (zonesBy && zonesBy[hi]) || stapelDesHelden(engine, pi, hi);
       try { if (engine._testLevelReqForZones(pi, hi, cd, h, raw, zones)) return true; } catch { /* weiter */ }
@@ -233,7 +233,7 @@ function castableValue(engine, pi, viewPi, zonesBy, params) {
       const cd = db[n];
       if (!cd || !(cd.cardType === 'Spell' || cd.cardType === 'Attack' || cd.cardType === 'Creature')) continue;
       if (lc(cd.subtype) === 'surprise') continue;
-      if (kann(cd)) total += w * (cd.level || 0);
+      if (kann(cd)) total += w * (cd.level || 0);   // stufe-ok: CPU-Bewertung (Ability-Tausch), keine Spielwirkung
     }
   };
   scan(ps.hand, params.fitHand);
@@ -297,7 +297,7 @@ function swapGain(engine, viewPi, a, b, opts = {}) {
       if (!(cd.cardType === 'Spell' || cd.cardType === 'Attack' || cd.cardType === 'Creature')) continue;
       if (lc(cd.subtype) === 'surprise') continue;
       try {
-        if (hero && engine._testLevelReqForZones(viewPi, ch, cd, hero, cd.level || 0, zones)) { extra = params.extraAction; break; }
+        if (hero && engine._testLevelReqForZones(viewPi, ch, cd, hero, cd.level || 0, zones)) { extra = params.extraAction; break; }   // stufe-ok: CPU-Bewertung (Ability-Tausch), keine Spielwirkung
       } catch { /* weiter */ }
     }
   }

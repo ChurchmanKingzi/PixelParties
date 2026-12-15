@@ -107,7 +107,7 @@ function rohKontext(engine, pi, heroIdx, pool) {
     for (const c of (pool || []).slice(0, MAX_POOL)) {
       const cd = db[c.name] || {};
       k.pl.push({
-        n: c.name, p: c.pile === 'deck' ? 'd' : 'h', lv: Number.isFinite(Number(c.level)) ? Number(c.level) : (Number(cd.level) || 0),
+        n: c.name, p: c.pile === 'deck' ? 'd' : 'h', lv: Number.isFinite(Number(c.level)) ? Number(c.level) : (Number(cd.level) || 0),   // stufe-ok: CPU-Merkmalsvektor einer Kreatur
         hp: Math.max(0, Math.round(Number(cd.hp) || 0)), ...wirkungsFlags(c.name, loadCardEffect),
       });
     }

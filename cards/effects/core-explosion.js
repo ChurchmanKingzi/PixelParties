@@ -60,8 +60,8 @@ function schadenFuer(level) {
 
 /** Level der gefallenen Creature (Todes-Info, sonst Kartendaten). */
 function levelVon(engine, d) {
-  if (typeof d?.level === 'number') return d.level;
-  return engine._getCardDB()[d?.name]?.level || 0;
+  if (typeof d?.level === 'number') return d.level;   // stufe-ok: Level der gefallenen Kreatur
+  return engine._getCardDB()[d?.name]?.level || 0;   // stufe-ok: Level der gefallenen Kreatur
 }
 
 /** Alle gegnerischen Ziele fuer das Blitz-Bild. */

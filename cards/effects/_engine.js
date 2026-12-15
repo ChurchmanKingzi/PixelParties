@@ -8916,7 +8916,13 @@ class GameEngine {
   _spellLevelAlsQuelle(sourceName, damageType, source) {
     if (!sourceName) return null;
     const card = this._getCardDB()[sourceName];
-    if (card?.cardType === 'Spell') return card.level || 0;
+    if (card?.cardType === 'Spell') {
+      // ★ 16.12.2026 (Stufen-Regel): Anti Magic & Co. lesen die AKTUELLE Stufe des Spells (Castle, Handrabatte beim Wirken), nicht die gedruckte.
+      const g = this.gs?._gewirkteStufe;
+      if (g && g.cardName === sourceName && g.turn === this.gs.turn && typeof g.level === 'number') return g.level;
+      const o = source?.owner ?? source?.cardInstance?.owner;
+      return Number.isInteger(o) ? this.aktuelleStufe(card, o, { pileSide: 'flug' }) : this.originalStufe(card);
+    }
     // `treatedAsSpell` gilt nur fuer den Spell-Schaden der Karte selbst (nicht fuer ihre sonstigen Treffer unter demselben Namen).
     if (damageType != null && damageType !== 'destruction_spell' && damageType !== 'spell') return null;
     const ts = loadCardEffect(sourceName)?.treatedAsSpell;
@@ -60133,6 +60139,28 @@ this._deathWatch = (this._deathWatchStack || []).length
     const o = sourceCard?.owner ?? sourceCard?.cardInstance?.owner;
     const wirker = Number.isInteger(o) ? o : (Number.isInteger(reaktorPi) ? this.opponentOf(reaktorPi) : 0);
     return this.effectiveCardLevel(srcData, wirker, { pileSide: 'flug' });
+  }
+
+  /**
+   * ★ STUFEN-REGEL (Spielgestalter 16.12.2026): „Jeder Spell hat ein ORIGINALES und ein AKTUELLES Level. Das aktuelle beginnt beim originalen, wird aber durch Effekte wie
+   * Castle of the Light Brigade moduliert. Effekte, die nicht ausdrücklich ‚original level' sagen (Bartas, Ethan, Difficulty Lever, Grisgar …), schauen IMMER aufs aktuelle."
+   *
+   *   engine.originalStufe(cd)               — die gedruckte Stufe (nur für Karten, deren Text „original level" sagt)
+   *   engine.aktuelleStufe(cd, pi, opts?)    — die aktuelle Stufe, wo immer die Karte liegt:
+   *        opts.handIdx   → Handkopie (inkl. Handrabatte/-zuschläge dieser Kopie)
+   *        opts.pileSide  → 'deck' (Vorgabe ohne handIdx) | 'discard' | 'deleted' | 'flug' (Spell im Flug)
+   *        opts.heroIdx   → Wirker (heldenbezogene Senkungen/Setzungen)
+   *        opts.inst      → Brettinstanz (ihre wirksame Identität, Kreaturen-Level-Zähler)
+   *      Gilt für alle Kartenarten (Attacks/Kreaturen-Senkungen inklusive). Kartenskripte lesen `cd.level` nie roh — der Wächter `scripts/checks/check-spell-level.js` meldet es.
+   */
+  originalStufe(cd) {
+    return Number(cd?.level) || 0;
+  }
+
+  aktuelleStufe(cd, pi, opts = {}) {
+    if (!cd) return 0;
+    const pileSide = opts.pileSide ?? (opts.handIdx == null ? 'deck' : undefined);
+    return this.effectiveCardLevel(cd, pi, { ...opts, pileSide });
   }
 
   /**

@@ -404,7 +404,7 @@ function _scoreEnemyCard(engine, target) {
     const heroIdx = inst.heroIdx;
     const slotIdx = inst.zoneSlot;
     const level = target.istAbilityStapel
-      ? (target.level || 0)
+      ? (target.level || 0) // stufe-ok: Ability-Stapel, kein Spell / CPU-Bewertung
       : (opp.abilityZones?.[heroIdx]?.[slotIdx] || []).length;
     if (level <= 0) return 0;
     const abilityName = inst.name;

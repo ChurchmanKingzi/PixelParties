@@ -179,8 +179,8 @@ async function runRiderTutor(engine, pi) {
     counts[name] = (counts[name] || 0) + 1;
   }
   const gallery = Object.entries(counts)
-    .map(([name, count]) => ({ name, source: 'deck', count, level: cardDB[name]?.level || 0 }))
-    .sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name));
+    .map(([name, count]) => ({ name, source: 'deck', count, level: cardDB[name]?.level || 0 }))   // stufe-ok: Elven Creature, Galerie-Sortierung
+    .sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name));   // stufe-ok: Galerie-Sortierung Elven Creatures
 
   if (gallery.length === 0) {
     engine.log('elven_rider_tutor_empty', { player: ps.username });

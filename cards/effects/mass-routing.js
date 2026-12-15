@@ -48,7 +48,7 @@ const SCHULE = 'Decay Magic';
 /** Wirksames Level einer Brettkreatur. */
 function level(engine, inst) {
   const cd = engine.getEffectiveCardData(inst);
-  return cd ? (cd.level || 0) : null;
+  return cd ? (cd.level || 0) : null;   // stufe-ok: Kreatur (Brettinstanz)
 }
 
 /** Alle Kreaturen auf dem Brett bis einschliesslich `maxLevel`. */
@@ -60,7 +60,7 @@ function betroffene(engine, maxLevel) {
     const cd = engine.getEffectiveCardData(inst);
     if (!cd || !hasCardType(cd, 'Creature')) continue;   // 'Creature/Token' zaehlt (Als Sweep 9.10.)
     if (!hasNumericCreatureLevel(cd)) continue;          // Artifact Creatures haben kein Level
-    if ((cd.level || 0) > maxLevel) continue;
+    if ((cd.level || 0) > maxLevel) continue;   // stufe-ok: Kreatur (hasCardType Creature davor)
     out.push(inst);
   }
   return out;

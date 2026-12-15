@@ -80,7 +80,7 @@ module.exports = {
     const ziele = (p.validTargets || []).filter(t => !t.ineligible);
     if (!ziele.length) return undefined;
     const meine = ziele.every(t => t.owner === (p.playerIdx ?? engine._cpuPlayerIdx));
-    const wert = (t) => (t.level || 1) * 10 + (t.cardName === 'Divinity' ? 25 : 0) + (meine ? 0 : 1);
+    const wert = (t) => (t.level || 1) * 10 + (t.cardName === 'Divinity' ? 25 : 0) + (meine ? 0 : 1); // stufe-ok: CPU-Bewertung (Abilities)
     ziele.sort((a, b) => wert(b) - wert(a));
     return [ziele[0].id];
   },

@@ -40,7 +40,7 @@ module.exports = {
     const wert = (t) => {
       if (t.type === 'hero') return 1000 + (engine.gs.players[t.owner]?.heroes?.[t.heroIdx]?.atk || 0);
       const cd = t.cardInstance ? (engine.getEffectiveCardData(t.cardInstance) || {}) : {};
-      return (cd.level || 0) * 50 + (cd.hp || 0) / 10;
+      return (cd.level || 0) * 50 + (cd.hp || 0) / 10; // stufe-ok: CPU-Bewertung
     };
     frei.sort((a, b) => wert(b) - wert(a));
     return [frei[0].id];

@@ -66,7 +66,7 @@ module.exports = makeCrusaderArtifact({
     const opferSeite = target.owner;
     const opferHeld = target.heroIdx;
     const abilities = engine.getAbilityTargets(opferSeite, { heroIdx: opferHeld });
-    const aufStufe1 = abilities.filter(a => a.level === 1).length;
+    const aufStufe1 = abilities.filter(a => a.level === 1).length;   // stufe-ok: Ability-Stapelstufe
     if (aufStufe1 < LEVEL1_SCHWELLE) return;
 
     // Spielgestalter-Entscheidung 16.11.2026: der Zusatzeffekt trifft den Helden (nicht eine gewaehlte Ability) → Resistance blockt ihn.
@@ -84,7 +84,7 @@ module.exports = makeCrusaderArtifact({
     let abgeworfen = 0;
     for (const eintrag of abilities) {
       if (eintrag.zoneKind !== 'ability') continue;
-      const hoehe = eintrag.level || 1;
+      const hoehe = eintrag.level || 1;   // stufe-ok: Ability-Stapelstufe
       for (let k = 0; k < hoehe; k++) {
         if (!(await engine.discardAbilityTopCopy(eintrag, { source: CARD_NAME, sourceOwner: pi }))) break;
         abgeworfen++;

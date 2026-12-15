@@ -77,7 +77,7 @@ module.exports = {
       if (!cd) return;
       if (!hasCardType(cd, 'Creature')) return;
       if (cd.cardType === 'Token') return;
-      const level = cd.level || 0;
+      const level = cd.level || 0; // stufe-ok: Kreatur, kein Spell (Creature-Filter davor)
       if (level < LV_THRESHOLD) return;
       // Diver Helmet: a Creature in the equipped Hero's Support Zones
       // is unaffected by Areas — no +200 HP buff.

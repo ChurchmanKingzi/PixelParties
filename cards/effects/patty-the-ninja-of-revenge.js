@@ -177,7 +177,7 @@ module.exports = {
       const proHeld = new Map();
       for (const t of vt) {
         const k = `${t.owner}:${t.heroIdx}`;
-        proHeld.set(k, (proHeld.get(k) || 0) + (t._send?.entry?.level || 1));
+        proHeld.set(k, (proHeld.get(k) || 0) + (t._send?.entry?.level || 1)); // stufe-ok: Ability-Stapel, kein Spell
       }
       let bestK = null, bestN = -1;
       for (const [k, n] of proHeld) if (n > bestN) { bestK = k; bestN = n; }

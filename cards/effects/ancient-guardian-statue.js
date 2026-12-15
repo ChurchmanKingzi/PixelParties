@@ -75,15 +75,14 @@ function verknuepfteKopie(ps, statueId) {
   return -1;
 }
 
-/** Stufe dieser Handkopie in der Hand (gedruckt bzw. gesetzt, plus Handrabatte), nie unter 0 — dieselbe Rechnung wie die Gegneransicht (`revealedMitStufe`). */
+/**
+ * Stufe dieser Handkopie in der Hand — die AKTUELLE Stufe (Stufen-Regel 16.12.2026: gedruckt bzw. gesetzt, Handrabatte inkl. der Statue, Castle of the Light Brigade & Co.),
+ * nie unter 0 (`engine.aktuelleStufe` mit `handIdx`; dieselbe Zahl wie die Handkarte im Client).
+ */
 function handStufe(engine, pi, name, idx) {
-  const ps = engine.gs.players[pi];
   const cd = engine._getCardDB()[name];
   if (!cd) return 0;
-  const gesetzt = engine._handLevelSetFor?.(pi, name, idx);
-  const basis = typeof gesetzt === 'number' ? gesetzt : (cd.level || 0);
-  const abzug = Math.min(0, ((ps._handLevelOffsets || {})[idx] || 0) + ((ps._handLevelOffsetsTransient || {})[idx] || 0));
-  return Math.max(0, basis + abzug);
+  return Math.max(0, engine.aktuelleStufe(cd, pi, { handIdx: idx }));
 }
 
 /**
@@ -108,9 +107,9 @@ function zugendenBisSpielbar(engine, pi, cd) {
   let k = Infinity;
   (ps?.heroes || []).forEach((h, hi) => {
     if (!h?.name || h.hp <= 0) return;
-    for (let senk = 0; senk <= (cd.level || 0) && senk < k; senk++) {
+    for (let senk = 0; senk <= (cd.level || 0) && senk < k; senk++) {   // stufe-ok: CPU-Schätzung
       let ok = false;
-      try { ok = engine.heroMeetsLevelReq(pi, hi, { ...cd, level: Math.max(0, (cd.level || 0) - senk) }); } catch { ok = false; }
+      try { ok = engine.heroMeetsLevelReq(pi, hi, { ...cd, level: Math.max(0, (cd.level || 0) - senk) }); } catch { ok = false; }   // stufe-ok: CPU-Schätzung
       if (ok) { k = senk; break; }
     }
   });
@@ -129,7 +128,7 @@ module.exports = {
     galleryValue(engine, pi, eintrag) {
       const cd = engine._getCardDB()[eintrag?.name];
       if (!cd) return 0;
-      const stufe = cd.level || 0;
+      const stufe = cd.level || 0;   // stufe-ok: CPU-Bewertung der Galerie
       if (stufe <= 0) return -25;
       const k = zugendenBisSpielbar(engine, pi, cd);
       if (k === Infinity) return -40;

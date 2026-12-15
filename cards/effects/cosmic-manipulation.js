@@ -111,7 +111,7 @@ module.exports = {
 
     const cardDB = engine._getCardDB();
     const cd = cardDB[summonedInst.name];
-    const lvl = Math.max(0, cd?.level ?? 0);
+    const lvl = Math.max(0, cd?.level ?? 0);   // stufe-ok: Stufe der beschworenen Kreatur
 
     // ── Step 1: Draw N (= summoned Creature's level) ──
     if (lvl > 0 && !ps.handLocked) {

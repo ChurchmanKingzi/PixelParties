@@ -45,7 +45,7 @@ function canSummonReduced(engine, feld, calaHi, name) {
   if (!isChaorcCreature(name, engine)) return false;
   const cd = engine._getCardDB()[name];
   if (!cd) return false;
-  const reduced = { ...cd, level: Math.max(0, (cd.level || 0) - 1) };
+  const reduced = { ...cd, level: Math.max(0, (cd.level || 0) - 1) };   // stufe-ok: Kreatur (Chaorc), Senkung um 1 auf der Rohstufe
   if (!engine.heroMeetsLevelReq(feld, calaHi, reduced)) return false;
   if (!engine.isCreatureSummonable(name, feld, calaHi, { _bypassBeforeSummon: true })) return false;
   return true;

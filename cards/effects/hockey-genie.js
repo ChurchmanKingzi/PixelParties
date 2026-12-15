@@ -65,7 +65,7 @@ module.exports = {
   cpuResponse(engine, kind, promptData) {
     if (kind === 'generic' && promptData?.type === 'cardGallery' && promptData?.title === CARD_NAME) {
       const db = engine._getCardDB();
-      const best = [...(promptData.cards || [])].sort((a, b) => ((db[b.name]?.level || 0) - (db[a.name]?.level || 0)) || (b.name.length - a.name.length))[0];
+      const best = [...(promptData.cards || [])].sort((a, b) => ((db[b.name]?.level || 0) - (db[a.name]?.level || 0)) || (b.name.length - a.name.length))[0];   // stufe-ok: CPU-Wahl, Kreaturen
       return best ? { cardName: best.name } : undefined;
     }
     return undefined;

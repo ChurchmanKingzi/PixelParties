@@ -248,7 +248,7 @@ function verfuegbarAufLevel(engine, pi, lvl) {
   const ps = engine.gs.players[pi];
   const out = new Set();
   for (const n of [...(ps.hand || []), ...(ps.mainDeck || [])]) {
-    if (!cs().COSMIC_DEPTHS_CREATURES.has(n) || (db[n]?.level ?? 0) !== lvl) continue;
+    if (!cs().COSMIC_DEPTHS_CREATURES.has(n) || (db[n]?.level ?? 0) !== lvl) continue;   // stufe-ok: Kreaturen (Cosmic Depths) / CPU-Leitplanke
     if (!cs().invaderLimitAllows(engine, pi, n)) continue;
     out.add(n);
   }
@@ -324,7 +324,7 @@ function schadensZiele(engine, t) {
     if (!c || c.zone !== 'support' || c.faceDown || kontrolle(c) !== t) continue;
     const cd = cardDB(engine)[c.name];
     if (!istKreatur(cd)) continue;
-    out.push({ hero: false, hp: c.counters?.currentHp ?? cd.hp ?? 0, inst: c, wert: (cd.level || 0) * 10 + (cd.hp || 0) / 10 });
+    out.push({ hero: false, hp: c.counters?.currentHp ?? cd.hp ?? 0, inst: c, wert: (cd.level || 0) * 10 + (cd.hp || 0) / 10 });   // stufe-ok: Kreaturen (Cosmic Depths) / CPU-Leitplanke
   }
   return out.filter(z => z.hp > 0);
 }

@@ -21,7 +21,7 @@ module.exports = {
     // future hand-active reducer pass through.
     const lvl = engine?.effectiveCardLevel
       ? engine.effectiveCardLevel(cd, pi)
-      : (cd.level || 0);
+      : (cd.level || 0);   // stufe-ok: Kreatur (Coolness-Stack-Spitze), Rückfall ohne Engine
     if (lvl > MAX_LEVEL) return false;
     // W5b-B3 (Al, Welle 5): „You can only control 1 …" gilt auch beim Platzieren – nicht spielbar, wenn die Kreatur nicht platziert werden darf.
     if (engine?.nurEinerSchonKontrolliert?.(pi, topName)) return false;

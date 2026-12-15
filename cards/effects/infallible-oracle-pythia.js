@@ -91,7 +91,7 @@ function zielWert(engine, t) {
   }
   const inst = t.cardInstance;
   const cd = inst ? (engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name]) : null;
-  return (cd?.level || 0) * 40 + (inst ? maxHpVon(engine, inst) : 0) / 10;
+  return (cd?.level || 0) * 40 + (inst ? maxHpVon(engine, inst) : 0) / 10;   // stufe-ok: CPU-Zielwert
 }
 
 /** Der dritte Zähler liegt: das Ziel fällt. */

@@ -239,7 +239,7 @@ module.exports = {
       const hi = engine.gs.players.indexOf(p);
       for (const k of karten) {
         const st = engine.heroAbilityStackOf(hi, idx, k.name);
-        if (st && st.level < 3) return { cardName: k.name, source: k.source };
+        if (st && st.level < 3) return { cardName: k.name, source: k.source };   // stufe-ok: Ability-Stapelstufe
       }
     }
     return undefined;

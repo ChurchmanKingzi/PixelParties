@@ -134,7 +134,7 @@ function lageTags(engine, pi) {
   try {
     const oi = engine.opponentOf(pi);
     const kreaturen = engine.cardInstances.filter(c => (c.controller ?? c.owner) === oi && c.zone === 'support' && !c.faceDown && engine._getCardDB()[c.name]?.cardType === 'Creature');
-    const billig = kreaturen.filter(c => (engine._getCardDB()[c.name]?.level || 0) <= 1).length;
+    const billig = kreaturen.filter(c => (engine._getCardDB()[c.name]?.level || 0) <= 1).length;   // stufe-ok: CPU-Lagetag, Kreaturen
     tags.push(kreaturen.length === 0 ? 'hydraNoCreatures' : billig === kreaturen.length ? 'hydraOnlyLowWorth' : billig > 0 ? 'hydraSomeLowWorth' : 'hydraNoLowWorth');
   } catch { /* ohne Tag */ }
   return tags;

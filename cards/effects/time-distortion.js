@@ -168,7 +168,7 @@ module.exports = {
     const db = engine._getCardDB();
     const waehlbar = (promptData.cards || []).filter(c => c.selectable !== false);
     if (waehlbar.length === 0) return undefined;
-    waehlbar.sort((a, b) => (db[b.name]?.level ?? 0) - (db[a.name]?.level ?? 0));
+    waehlbar.sort((a, b) => (db[b.name]?.level ?? 0) - (db[a.name]?.level ?? 0)); // stufe-ok: CPU-Bewertung
     return { cardName: waehlbar[0].name, source: waehlbar[0].source };
   },
 };

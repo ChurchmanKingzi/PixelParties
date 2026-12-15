@@ -94,12 +94,12 @@ module.exports = {
 
       const gallery = [];
       for (const [name, count] of Object.entries(areaFromHand)) {
-        gallery.push({ name, source: 'hand', count, level: cardDB[name]?.level || 0 });
+        gallery.push({ name, source: 'hand', count, level: engine.aktuelleStufe(cardDB[name], pi, { handIdx: (ps.hand || []).indexOf(name) }) });   // Stufen-Regel 16.12.: aktuelle Stufe (Castle of the Light Brigade & Co.)
       }
       for (const [name, count] of Object.entries(areaFromDeck)) {
-        gallery.push({ name, source: 'deck', count, level: cardDB[name]?.level || 0 });
+        gallery.push({ name, source: 'deck', count, level: engine.aktuelleStufe(cardDB[name], pi, { pileSide: 'deck' }) });
       }
-      gallery.sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name));
+      gallery.sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name)); // stufe-ok: Galerie-Eintrag trägt schon die aktuelle Stufe
 
       // (Die Sperre für weitere Area-Plays steht schon oben, vor dem Abräumen.)
       // W82 (Shipwrecked): der Ausgenommene darf keine Area ins Spiel bringen — die Areas sind schon abgeraeumt (Schritt 1), es gibt nichts zu waehlen (kein Pollution-Teil).
@@ -135,7 +135,10 @@ module.exports = {
 
       const chosenName = picked.cardName;
       const chosenSource = picked.source || 'hand';
-      const chosenLevel = cardDB[chosenName]?.level || 0;
+      // Stufen-Regel 16.12.: „für jede Stufe, die die Area über dem Magic-Arts-Level liegt" = AKTUELLE Stufe der Area, gelesen BEVOR sie ihren Platz verlässt.
+      const chosenLevel = chosenSource === 'hand'
+        ? engine.aktuelleStufe(cardDB[chosenName], pi, { handIdx: (ps.hand || []).indexOf(chosenName), heroIdx: userHeroIdx })
+        : engine.aktuelleStufe(cardDB[chosenName], pi, { pileSide: 'deck', heroIdx: userHeroIdx });
 
       // ── Step 4: remove the chosen Area from its source pile ──
       let found = false;

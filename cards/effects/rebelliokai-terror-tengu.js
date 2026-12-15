@@ -219,7 +219,7 @@ module.exports = {
       const gallery = discardNames.map(name => ({
         name,
         source: 'discard',
-        level:  cardDB[name]?.level ?? 1,
+        level:  cardDB[name]?.level ?? 1, // stufe-ok: Kreatur, kein Spell (Rebelliokai-Kreaturen, Anzeige)
       }));
 
       const result = await engine.promptGeneric(pi, {

@@ -164,7 +164,7 @@ function offeneBeschwoerEffekte(engine, pi) {
     if (inst.name === DRUID) {
       ok = (ps.mainDeck || []).some(n => istElven(n) && n !== DRUID && n !== RIDER && istKreatur(db[n]) && heldKannBeschwoeren(engine, pi, hi, n));
     } else {
-      ok = (ps.hand || []).some(n => istKreatur(db[n]) && (db[n].level || 0) === 0 && n !== RIDER && !opfert(engine, n) && heldKannBeschwoeren(engine, pi, hi, n));
+      ok = (ps.hand || []).some(n => istKreatur(db[n]) && (db[n].level || 0) === 0 && n !== RIDER && !opfert(engine, n) && heldKannBeschwoeren(engine, pi, hi, n));   // stufe-ok: Kreatur (istKreatur) / CPU-Leitplanke
     }
     if (ok) out.push(inst);
   }

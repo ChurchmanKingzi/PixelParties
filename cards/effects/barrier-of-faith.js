@@ -120,7 +120,7 @@ module.exports = {
           id: c.seite === pi ? `hero-${c.heroIdx}` : `hero-${c.seite}-${c.heroIdx}`,
           heroIdx: c.heroIdx, seite: c.seite,
           label: h?.name || `Hero ${c.heroIdx + 1}`,
-          description: `Support Magic ${c.level} → send ${c.cost} Abilit${c.cost === 1 ? 'y' : 'ies'}${c.wisdom > 0 ? ` (Wisdom: discard ${c.wisdom})` : ''}.`,
+          description: `Support Magic ${c.level} → send ${c.cost} Abilit${c.cost === 1 ? 'y' : 'ies'}${c.wisdom > 0 ? ` (Wisdom: discard ${c.wisdom})` : ''}.`,   // stufe-ok: Support-Magic-Ability-Stufe des Helden (Anzeige)
           color: '#66ccff',
         };
       });

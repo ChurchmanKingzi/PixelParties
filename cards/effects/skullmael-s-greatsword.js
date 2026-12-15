@@ -135,7 +135,7 @@ function beschwoerbareAusAblage(engine, pi, heroIdx, frisch, feld = pi) {
     if (!engine.heroMeetsLevelReq(feld, heroIdx, cd, { pileSide: 'discard', noPlacementBypass: true, levelSourcePi: pi })) continue;
     if (!engine.isCreatureSummonable(name, feld, heroIdx, { beschwoerer: pi })) continue;
     gesehen.add(name);
-    out.push({ name, source: 'discard', level: cd.level || 0 });
+    out.push({ name, source: 'discard', level: cd.level || 0 }); // stufe-ok: Kreatur, kein Spell (Kreatur aus der Ablage)
   }
   return out;
 }
@@ -177,7 +177,7 @@ async function bieteBeschwoerungAn(ctx, quelle) {
   while (!ziel) {
     const wahl = await engine.promptGeneric(pi, {
       type: 'cardGallery',
-      cards: kandidaten.map(k => ({ name: k.name, source: 'discard', level: k.level })),
+      cards: kandidaten.map(k => ({ name: k.name, source: 'discard', level: k.level })), // stufe-ok: Kreatur, kein Spell (Kreatur aus der Ablage)
       title: CARD_NAME,
       description: `${gs.players[feld]?.heroes?.[heroIdx]?.name} may summon a Creature from your discard pile as an additional Action.`,
       confirmLabel: '💀 Summon!',
@@ -250,7 +250,7 @@ module.exports = {
       const karten = promptData.cards || [];
       if (karten.length === 0) return undefined;
       let beste = karten[0];
-      for (const k of karten) if ((k.level || 0) > (beste.level || 0)) beste = k;
+      for (const k of karten) if ((k.level || 0) > (beste.level || 0)) beste = k; // stufe-ok: Kreatur, kein Spell (Kreatur aus der Ablage)
       return { cardName: beste.name, source: 'discard' };
     }
     if (promptData.type === 'zonePick') {

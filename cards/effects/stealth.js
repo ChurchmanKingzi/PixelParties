@@ -58,8 +58,11 @@ function coveredBy(engine, lvl, info, ctrl) {
   const cd = info.sourceData;
   if (!cd || !(hasCardType(cd, 'Attack') || hasCardType(cd, 'Spell'))) return false;
   if (info.chooserIdx === ctrl || info.chooserIdx == null) return false; // eigene Karten
-  const srcLevel = engine.effectiveCardLevel(cd, info.chooserIdx);
-  return (srcLevel ?? cd.level ?? 0) <= lvl;
+  // Stufen-Regel 16.12.: ein Spell im Flug zählt mit seiner AKTUELLEN Stufe (Castle of the Light Brigade & Co.; kein Handzuschlag), ein Attack wie bisher.
+  const srcLevel = hasCardType(cd, 'Spell')
+    ? engine.aktuelleStufe(cd, info.chooserIdx, { pileSide: 'flug' })
+    : engine.effectiveCardLevel(cd, info.chooserIdx);
+  return (srcLevel ?? 0) <= lvl;
 }
 
 /**

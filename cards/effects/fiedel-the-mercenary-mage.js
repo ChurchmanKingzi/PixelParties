@@ -58,7 +58,7 @@ function _applyOverrides(ctx) {
   for (const name of Object.keys(cardDB)) {
     const cd = cardDB[name];
     if (!_isReactionSpell(cd)) continue;
-    const lvl = cd.level || 0;
+    const lvl = cd.level || 0;   // stufe-ok: absoluter Heldenstempel = gedruckt −1; Castle & Co. wirken danach in _spielRohStufe
     if (lvl <= 0) continue;
     const reduced = lvl - 1;
     const existing = hero.levelOverrideCards[name];
@@ -84,7 +84,7 @@ module.exports = {
       const cardDB = ctx._engine._getCardDB();
       for (const name of Object.keys(hero.levelOverrideCards)) {
         const cd = cardDB[name];
-        if (_isReactionSpell(cd) && hero.levelOverrideCards[name] === (cd.level || 0) - 1) {
+        if (_isReactionSpell(cd) && hero.levelOverrideCards[name] === (cd.level || 0) - 1) {   // stufe-ok: wie oben: Gegenstück zum Stempel
           delete hero.levelOverrideCards[name];
         }
       }

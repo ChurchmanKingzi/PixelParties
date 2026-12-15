@@ -124,10 +124,10 @@ function getStealableCreatures(engine, playerIdx) {
     // targets — `hasNumericCreatureLevel` returns false for `level: null`,
     // filtering them out here and anywhere else that needs a numeric level.
     if (!hasNumericCreatureLevel(cd)) return false;
-    const level = cd.level;
+    const level = cd.level;   // stufe-ok: Kreatur (Kartentext: original level der Kreatur)
     const cost = level * BASE_COST;
     if (gold < cost) return false;
-    t.level = level;
+    t.level = level;   // stufe-ok: Kreatur (Zielwahl-Meta)
     t.cost = cost;
     return true;
   });
@@ -216,7 +216,7 @@ module.exports = {
     // and silently round to the `|| 1` default).
     const targetInst = target.cardInstance;
     const cd = (targetInst ? engine.getEffectiveCardData(targetInst) : null) || cardDB[target.cardName];
-    const level = cd?.level != null ? cd.level : 1;
+    const level = cd?.level != null ? cd.level : 1;   // stufe-ok: Kreatur (original level)
     const totalCost = level * BASE_COST;
 
     // Final gold check (may have changed since canActivate)
