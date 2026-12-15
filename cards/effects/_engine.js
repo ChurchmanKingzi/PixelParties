@@ -18431,7 +18431,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (idx == null || idx < 0 || idx >= ps.hand.length || ps.hand[idx] !== cardName) idx = ps.hand.indexOf(cardName);
         if (idx < 0) return false;
       }
-      await this.effectSourceGlow(playerIdx, 'Hammer Horse');
+      this.effectSourceGlow(playerIdx, 'Hammer Horse');   // bewusst OHNE await (sonst +500 ms zwischen „Yes" und Wirkung): Glanz und Hammerschlag laufen sofort, parallel zum Kartenflug
       // Hammerschlag: dumpfer Schlag + Bildschirmwackeln (Spielgestalter 15.12.2026) bei jeder Aktivierung.
       this._broadcastEvent('play_screen_shake', { intensity: 'medium', sfx: { name: 'heavy_impact', rate: 0.55, volume: 1 } });
       const deckBesitzer = this._handCardPileOwner(playerIdx, cardName);   // gestohlene Karten gehen ins Deck ihres Besitzers
@@ -18445,7 +18445,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       this._stampHandDiscard();
       this.log('hammer_horse_shuffle', { player: ps.username, card: cardName, uses: pferd.counters._hammerHorse.n });
       this.sync();
-      await this._delay(500);
+      await this._delay(300);   // Flug Hand → Deck anlaufen lassen, dann ziehen
       await this.actionDrawCards(playerIdx, 1, { source: 'Hammer Horse' });
       this.sync();
       return true;
