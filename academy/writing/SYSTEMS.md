@@ -180,7 +180,7 @@ Szenen (4): `hutch_herb_0` `hutch_herb_1` `hutch_herb_2` `hutch_herb_3`
 
 ## `71-q-livvie-sheet.js`
 
-═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Livvies zwei Spalten (Quest „Two Columns“, 71-q-livvie.js; QUESTS.md › Livvie). Ein Brief von zu Hause: 800 Bucks bis Monatsende, sonst ist das Haus weg. Das Modul führt die Rechnung, rechnet am Fährtag ab und zeigt Livvies Blatt (Pixel-Oberfläche).
+═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Livvies zwei Spalten (Quest „Two Columns“, 71-q-livvie.js; QUESTS.md › Livvie). Ein Brief von zu Hause: 800 Bucks bis zum Stichtag des Vermieters, sonst ist das Haus weg. Das Modul führt die Rechnung, rechnet am Fährtag ab und zeigt Livvies Blatt (Pixel-Oberfläc…
 
 Keine eigenen Szenen (Daten/Helfer).
 

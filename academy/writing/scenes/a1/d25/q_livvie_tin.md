@@ -30,8 +30,8 @@ Laut und voll, dann still um die Dose. Niemand klatscht; Nathan will und Baylee 
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~298 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_livvie_tin` — 71-q-livvie.js:317 · ~264 Wörter
-- `q_livvie_tin_mood` — 71-q-livvie.js:402 · ~34 Wörter
+- `q_livvie_tin` — 71-q-livvie.js:342 · ~264 Wörter
+- `q_livvie_tin_mood` — 71-q-livvie.js:427 · ~34 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_livvie_tin` → `q_livvie_tin` 18:00–19:45

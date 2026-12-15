@@ -30,8 +30,8 @@ Livvie sagt drei Zahlen wie drei Zeilen einer Spalte. Tomi ehrlich bis zur Unhö
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~421 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_livvie_well` — 71-q-livvie.js:351 · ~321 Wörter
-- `q_livvie_crew` — 71-q-livvie.js:464 · ~100 Wörter
+- `q_livvie_well` — 71-q-livvie.js:376 · ~321 Wörter
+- `q_livvie_crew` — 71-q-livvie.js:489 · ~100 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_livvie_post_placement` in Freetime livvie

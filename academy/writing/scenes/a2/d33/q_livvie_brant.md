@@ -18,7 +18,7 @@ An Livvies Unranked-Tischen auf den Terraces wirft Brant Kessler eine Rolle Coin
 
 ## Festgelegt
 - Nur Questtag 3 oder 4, werktags (Lucas als Floor Judge), 15:00–17:40 während Livvies Dienst; entfällt bei `brant_hollowed` oder wenn Brant Wirt ist.
-- Einsatz: Brants 800 gegen Rowans wertvollste übrige Karte (nie aus seinen Decks), ohne Karte hundert Coins. Duell `q_livvie_charter` gegen `academy_brant` („Pyre“), `mustWin: false`.
+- Einsatz: Brants 800 gegen Rowans wertvollste übrige Karte (nie aus seinen Decks), ohne Karte hundert Coins. Duell `q_livvie_charter` gegen die Quest-Fassung `academy_brant_charter` (Brants „Pyre“, für die Charter verstärkt; Rowans Startdeck gewinnt CPU gegen CPU etwa 75 %), `mustWin: false`.
 - Gewinn: Rowan bekommt 800 Coins und entscheidet im Gespräch mit Livvie, ob er sie ihr gibt („It's both, a gift and a result. Thank you.“). Flags `q_livvie_won`, `q_livvie_prize`, `gideon_brant_iou3`; ohne Gideon bringt Lucas das Geld.
 - Verlust: `q_livvie_lost`, die Karte oder die Coins sind weg; Eintrag in der Spalte der Freundlichkeiten.
 
@@ -27,15 +27,16 @@ Brant laut, für drei Tische, lacht einen Takt zu früh. Livvie ein Wort, dann d
 
 ## Offene Fäden
 - Gideons dritter Schuldschein auf Brant wird in Gideons Quest noch nicht gelesen (O-242).
+- Stärke des Charter-Decks: O-246.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~776 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_livvie_brant` — 71-q-livvie.js:217 · ~480 Wörter
-- `q_livvie_prize` — 71-q-livvie.js:270 · ~205 Wörter
-- `q_livvie_lost_mood` — 71-q-livvie.js:383 · ~45 Wörter
-- `q_livvie_brant_mood` — 71-q-livvie.js:393 · ~46 Wörter
+**Code-Szenen** (4, zusammen ~805 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_livvie_brant` — 71-q-livvie.js:239 · ~480 Wörter
+- `q_livvie_prize` — 71-q-livvie.js:293 · ~234 Wörter
+- `q_livvie_lost_mood` — 71-q-livvie.js:408 · ~45 Wörter
+- `q_livvie_brant_mood` — 71-q-livvie.js:418 · ~46 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_livvie_brant` → `q_livvie_brant` 15:00–17:40
@@ -53,17 +54,17 @@ Brant laut, für drei Tische, lacht einen Takt zu früh. Livvie ein Wort, dann d
 - aufgerufen von `talkw_gideon_beach` in Freetime gideon
 - aufgerufen von `talkw_gideon_week2` in Freetime gideon
 - aufgerufen von `talkw_gideon_tod` in Freetime gideon
-- aufgerufen von `talkw_eve_gideon_post_placement` in Freetime eve
-- aufgerufen von `talkw_eve_gideon_evening1` in Freetime eve
-- aufgerufen von `talkw_eve_gideon_day2` in Freetime eve
-- aufgerufen von `talkw_eve_gideon_classes` in Freetime eve
-- aufgerufen von `talkw_eve_gideon_club_fair` in Freetime eve
-- aufgerufen von `talkw_eve_gideon_bonfire` in Freetime eve
-- aufgerufen von `talkw_eve_gideon_town` in Freetime eve
-- aufgerufen von `talkw_eve_gideon_beach` in Freetime eve
-- aufgerufen von `talkw_eve_gideon_week2` in Freetime eve
-- aufgerufen von `talkw_livvie_post_placement` in Freetime livvie
-- … und 34 weitere
+- aufgerufen von `talkw_lucas_post_placement` in Freetime lucas
+- aufgerufen von `talkw_lucas_day2` in Freetime lucas
+- aufgerufen von `talkw_lucas_classes` in Freetime lucas
+- aufgerufen von `talkw_lucas_club_fair` in Freetime lucas
+- aufgerufen von `talkw_lucas_bonfire` in Freetime lucas
+- aufgerufen von `talkw_lucas_town` in Freetime lucas
+- aufgerufen von `talkw_lucas_week2` in Freetime lucas
+- aufgerufen von `talkw_lucas_tod` in Freetime lucas
+- aufgerufen von `talkw_eve_lucas_post_placement` in Freetime eve
+- aufgerufen von `talkw_eve_lucas_day2` in Freetime eve
+- … und 49 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - nichts

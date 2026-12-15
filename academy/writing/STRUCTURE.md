@@ -1263,7 +1263,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Nachmittag / Campus Store**
 
-- 14:00 [Two Columns I – Der Brief am Postfenster](scenes/a1/d24/q_livvie_start.md) `side` `skippable` — Am Postfenster des Campus Store steht Livvie mit einem offenen Brief und geht nicht weiter. Ihre Mutter hat die Nachtschichten im Pflegeheim verloren, Danny lag zwei Nächte mit der Brust im Krankenhaus, der Vermieter will 800 Bucks bis Monatsende. Cati nennt die Fähre, die als letzte noch rechtzeitig ankommt. Livvie hat die Rechnung schon gemacht: „The column goes back to March. I've done the sum. I'll do it.“ Dann: „Have you got any work. Any at all. I'm not proud. I've not got room for proud.“ Cati sagt die Regel laut (zwei Coins je Buck, hundert Bucks je Kopf und Monat); Livvie: „The sum's fine. It's the door that's narrow.“ Später zeigt sie Rowan auf Nachfrage ihr Blatt (`q_livvie_sheet`): zwei Spalten mit Bleistiftlinie und unten die Spalte der Freundlichkeiten, als Pixel-Oberfläche.
+- 14:00 [Two Columns I – Der Brief am Postfenster](scenes/a1/d24/q_livvie_start.md) `side` `skippable` — Am Postfenster des Campus Store steht Livvie mit einem offenen Brief und geht nicht weiter. Ihre Mutter hat die Nachtschichten im Pflegeheim verloren, Danny lag zwei Nächte mit der Brust im Krankenhaus, der Vermieter will 800 Bucks bis zu einem festen Datum (Fährtag + 3, im Text als Datum genannt; OPEN O-244). Cati nennt die Fähre, die als letzte noch rechtzeitig ankommt. Livvie hat die Rechnung schon gemacht: „The column goes back to March. I've done the sum. I'll do it.“ Dann: „Have you got any work. Any at all. I'm not proud. I've not got room for proud.“ Cati sagt die Regel laut (zwei Coins je Buck, hundert Bucks je Kopf und Monat); Livvie: „The sum's fine. It's the door that's narrow.“ Später zeigt sie Rowan auf Nachfrage ihr Blatt (`q_livvie_sheet`): zwei Spalten mit Bleistiftlinie und unten die Spalte der Freundlichkeiten, als Pixel-Oberfläche.
 ### Tag 24
 
 **Bewegung IV „The Door“**
@@ -1342,7 +1342,7 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 
 **Tag / Campus, Krankenstation**
 
-- 10:30 [Two Columns V – Zwei Tage bei Camille](scenes/a2/d29/q_livvie_faint.md) `side` `skippable` — Hat bis Questtag 5 niemand für Livvies Essen gesorgt (Mama, Rafa oder zweimal Rowans „I made too much“), fällt sie am Morgen von Questtag 6 im Design Lab am Zeichentisch um. Rana sagt es Rowan („Camille says two days. Thana says one. Camille's winning.“), sonst Inya oder Nathan. Auf der Krankenstation zeichnet Livvie auf die Rückseite ihrer Fieberkurve; Camille: „When people tell me very fast, I take the toast round myself.“ Livvie: „Two days is two afternoons of tables.“
+- 10:30 [Two Columns V – Zwei Tage bei Camille](scenes/a2/d29/q_livvie_faint.md) `side` `skippable` — Hat bis Questtag 5 niemand für Livvies Essen gesorgt (Mama, Rafa oder zweimal Rowans „I made too much“), fällt sie am ersten passenden Morgen von Questtag 6 bis 8 (nie an gesperrten Tagen wie den Zwischenprüfungen, nie am Tag vor der Fähre) im Design Lab am Zeichentisch um. Rana sagt es Rowan („Camille says two days. Thana says one. Camille's winning.“), sonst Inya oder Nathan. Auf der Krankenstation zeichnet Livvie auf die Rückseite ihrer Fieberkurve; Camille: „When people tell me very fast, I take the toast round myself.“ Livvie: „Two days is two afternoons of tables.“
 ### Tag 29–62 (frei im Zeitraum)
 
 **Abend / Library, Lesesaal**

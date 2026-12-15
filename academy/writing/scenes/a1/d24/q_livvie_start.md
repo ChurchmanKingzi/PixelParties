@@ -14,7 +14,7 @@ status: neu
 # Two Columns I – Der Brief am Postfenster
 
 ## Kurzfassung
-Am Postfenster des Campus Store steht Livvie mit einem offenen Brief und geht nicht weiter. Ihre Mutter hat die Nachtschichten im Pflegeheim verloren, Danny lag zwei Nächte mit der Brust im Krankenhaus, der Vermieter will 800 Bucks bis Monatsende. Cati nennt die Fähre, die als letzte noch rechtzeitig ankommt. Livvie hat die Rechnung schon gemacht: „The column goes back to March. I've done the sum. I'll do it.“ Dann: „Have you got any work. Any at all. I'm not proud. I've not got room for proud.“ Cati sagt die Regel laut (zwei Coins je Buck, hundert Bucks je Kopf und Monat); Livvie: „The sum's fine. It's the door that's narrow.“ Später zeigt sie Rowan auf Nachfrage ihr Blatt (`q_livvie_sheet`): zwei Spalten mit Bleistiftlinie und unten die Spalte der Freundlichkeiten, als Pixel-Oberfläche.
+Am Postfenster des Campus Store steht Livvie mit einem offenen Brief und geht nicht weiter. Ihre Mutter hat die Nachtschichten im Pflegeheim verloren, Danny lag zwei Nächte mit der Brust im Krankenhaus, der Vermieter will 800 Bucks bis zu einem festen Datum (Fährtag + 3, im Text als Datum genannt; OPEN O-244). Cati nennt die Fähre, die als letzte noch rechtzeitig ankommt. Livvie hat die Rechnung schon gemacht: „The column goes back to March. I've done the sum. I'll do it.“ Dann: „Have you got any work. Any at all. I'm not proud. I've not got room for proud.“ Cati sagt die Regel laut (zwei Coins je Buck, hundert Bucks je Kopf und Monat); Livvie: „The sum's fine. It's the door that's narrow.“ Später zeigt sie Rowan auf Nachfrage ihr Blatt (`q_livvie_sheet`): zwei Spalten mit Bleistiftlinie und unten die Spalte der Freundlichkeiten, als Pixel-Oberfläche.
 
 ## Festgelegt
 - Start der Quest „Two Columns“ (70-quests.js) bei 50 Zuneigung zu Livvie, Tag 24–52 an einem Fährtag (Mi 14:00–17:00, Sa 09:30–17:00) im Campus Store, wenn Livvie dort am Postfenster steht. Nicht an Sperrtagen; der Fährtag des Endes ist die erste Fähre ab zehn Tagen später, höchstens Tag 62. `QUEST.begin`, Stufe 1, `STORY.columns.begin`.
@@ -31,9 +31,9 @@ Livvie knapp und flach wie eine abgelesene Zahl, „Ta“, „I'd not“, „Mom
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~624 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_livvie_start` — 71-q-livvie.js:157 · ~542 Wörter
-- `q_livvie_sheet` — 71-q-livvie.js:202 · ~82 Wörter
+**Code-Szenen** (2, zusammen ~616 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_livvie_start` — 71-q-livvie.js:179 · ~534 Wörter
+- `q_livvie_sheet` — 71-q-livvie.js:224 · ~82 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_livvie_start` → `q_livvie_start` 09:30–17:00
@@ -81,7 +81,7 @@ Livvie knapp und flach wie eine abgelesene Zahl, „Ta“, „I'd not“, „Mom
 - set q_livvie_ferry (`q_livvie_start`)
 - set q_livvie_paid_to (`q_livvie_start`)
 - lcol_begin  (`q_livvie_start`)
-- Rowan erfährt livvie_6 („She has a little brother, Danny, who is nine and sends her drawings of her cards.“), livvie_2 („She is here on a one-year scholarship and has to find next year's tuition herself.“), livvie_x_q_letter („A letter from home in her second month: her mom lost the night shifts at the care home, D…“) (`q_livvie_start`)
+- Rowan erfährt livvie_6 („She has a little brother, Danny, who is nine and sends her drawings of her cards.“), livvie_2 („She is here on a one-year scholarship and has to find next year's tuition herself.“), livvie_x_q_letter („A letter from home in her first term: her mom lost the night shifts at the care home, Dan…“) (`q_livvie_start`)
 - livvie erfährt von Rowan rowan_x_q_livvie_letter („He was at the Campus Store post window when Livvie read the letter about her mom's rent, …“) (`q_livvie_start`)
 - Notiz livvie: „A letter from home: her mom lost her night shifts, Danny was in hospital, and the landlor…“ (`q_livvie_start`)
 - Notiz cati: „Said the rule out loud for Livvie at the window: two coins a Buck going out, a hundred Bu…“ (`q_livvie_start`)

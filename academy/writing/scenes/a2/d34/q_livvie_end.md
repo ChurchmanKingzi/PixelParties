@@ -32,8 +32,8 @@ Leise, früh, Hafenkälte. Livvie liest erst sich selbst den Satz vor, dann Rowa
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~959 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_livvie_end` — 71-q-livvie.js:521 · ~491 Wörter
-- `q_livvie_after` — 71-q-livvie.js:522 · ~468 Wörter
+- `q_livvie_end` — 71-q-livvie.js:548 · ~491 Wörter
+- `q_livvie_after` — 71-q-livvie.js:549 · ~468 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_livvie_end` → `q_livvie_end` 07:00–09:20

@@ -1,7 +1,7 @@
 <script>/* 71-q-livvie-sheet.js */
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 // GESCHLOSSENES MODUL: Livvies zwei Spalten (Quest „Two Columns“, 71-q-livvie.js; QUESTS.md › Livvie). Ein Brief von zu Hause: 800 Bucks
-// bis Monatsende, sonst ist das Haus weg. Das Modul führt die Rechnung, rechnet am Fährtag ab und zeigt Livvies Blatt (Pixel-Oberfläche).
+// bis zum Stichtag des Vermieters, sonst ist das Haus weg. Das Modul führt die Rechnung, rechnet am Fährtag ab und zeigt Livvies Blatt (Pixel-Oberfläche).
 // Story-Dateien müssen diese Datei NICHT lesen; sie benutzen nur die Schnittstelle unten.
 //
 // DIE RECHNUNG (Rahmen „Geld außerhalb der Insel“, 96-mail.js): Hinaus kostet ein Buck 2 SC, höchstens 100 Bucks je Person und Monat.
@@ -17,7 +17,9 @@
 //   pünktlich hinaus, es kostet nur die Spalte.
 // DIE SPALTE FÜR NÄCHSTES JAHR („Nine Thousand“, Bibel plot.QUESTS q_livvie_9000, im Code noch nicht gebaut): Stand im März 1.150 SC,
 //   seitdem 25 SC am Tag (base(d)); year(s) zieht ab, was die Quest genommen hat, und rechnet zurück, was übrig blieb. Dieselbe Zahl soll
-//   „Nine Thousand“ lesen (taken(s), back(s)).
+//   „Nine Thousand“ lesen (taken(s), back(s), missed(s)). Ihr gewöhnlicher Lohn (Terrassen) steckt schon in den 25 SC am Tag und geht
+//   darum NICHT in die Dose (sonst doppelt gezählt); in die Dose kommt nur, was die zehn Tage zusätzlich bringen (Imaras bessere
+//   Schichten, Aufträge, Verkäufe). Lohn, der ausfällt (Krankenstation), fehlt der Spalte: miss(sc).
 // DAS BLATT (open(s), Pixel-Oberfläche, Maus): Livvies Bogen aus der Schranktür, zwei Spalten mit Bleistiftlinie. Links HOME: was schon
 //   draußen oder Bucks ist, die Namen am Schalter, die Dose, Gideon; unten SHORT, was heute noch fehlen würde. Rechts NEXT YEAR: März, jetzt,
 //   „IF TODAY“ (rot durchgestrichen) bzw. nach dem Fährtag TAKEN/BACK/NOW. Unten die Spalte der Freundlichkeiten: jeder Name als Kästchen.
@@ -39,14 +41,15 @@
 //   crew()                 Schritt: die Crew tauscht aus der Dose, höchstens 150 Bucks je Fähre (3 SC je 2 Bucks); merkt die Fähre
 //   slot(id)               Schritt: ein Name am Hafenschalter (einmal je id)        slots(s), hasSlot(s, id)
 //   gideon(on)             Schritt: Gideons Tausch offen (true) oder abgelehnt (false)
+//   miss(sc)               Schritt: ausgefallener gewöhnlicher Lohn (fehlt der Spalte für nächstes Jahr, nicht der Dose)
 //   plan(s)                Vorschau der Abrechnung (dieselbe Rechnung wie settle)   short(s) Bucks, die heute aus der Spalte kämen
 //   settle()               Schritt: am Fährtag abrechnen (einmal); bucht Rowans Platz über STORY.post.sendOut(s, b, "livvie")
-//   result(s)              { day, out: { cash, gid, slots, rowan, bursar }, taken, back, mum, year } oder null
-//   pot(s) { gift, earn }, cashB(s), year(s), base(d), taken(s), back(s), kinds(s) (Liste [who, text]), rowanUsed(s)
+//   result(s)              { day, out: { cash, gid, slots, rowan, bursar }, taken, back, mum, missed, year } oder null
+//   pot(s) { gift, earn }, cashB(s), year(s), base(d), taken(s), back(s), missed(s), kinds(s) (Liste [who, text]), rowanUsed(s)
 //   open(s)                Pixel-Blatt zeigen (Promise; im Szenenschritt { fx: async (C, S) => STORY.columns.open(S) })
 //   labels(s) / tin(s) / cards(s)  Kartenzustand (Etiketten abgeliefert, Dose mit Zettel, Postkarten bestellt) — set(key) Schritt dazu
 // SPIELSTAND (nur hier geschrieben): s.vars.lcol = { d0, ferry, gift, earn, cash: {sock, crew, dex}, crewAt: [Fährtage], slots: [ids],
-//   gid: true|false|null, kind: [[who, text]], res, map: { labels, tin, cards } }.
+//   gid: true|false|null, kind: [[who, text]], miss (SC), res, map: { labels, tin, cards } }.
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 (function (world, scene) {
 const cur = (s) => s || (typeof S !== "undefined" ? S : null);
@@ -86,7 +89,7 @@ function plan(s) {
   const earnLeft = Math.max(0, pot - giftLeft);
   return { out, taken: year, back: earnLeft, mum: giftLeft, short: yearB };
 }
-const yearNow = (s) => { s = cur(s); const v = peek(s), r = v && v.res; return base(s ? s.day : 1) - (r ? r.taken - r.back : 0); };
+const yearNow = (s) => { s = cur(s); const v = peek(s), r = v && v.res; return base(s ? s.day : 1) - ((v && v.miss) || 0) - (r ? r.taken - r.back : 0); };
 
 // ═══════════════ Anzeige: Namen ═══════════════
 const NAMES = { livvie: "Livvie", tomi: "Tomi", tobias: "Tobias", rana: "Rana", inya: "Inya", baylee: "Baylee", nathan: "Nathan", maisie: "Maisie",
@@ -111,8 +114,9 @@ STORY.columns = {
     v.cash.crew = (v.cash.crew || 0) + b; v.crewAt.push(s.day); }, ["lcol_crew"]),
   slot: (id) => step((s, v) => { if (v.slots.indexOf(id) < 0) v.slots.push(id); }, ["lcol_slot", id]),
   gideon: (on) => step((s, v) => { v.gid = !!on; }, ["lcol_gid", on]),
+  miss: (sc) => step((s, v) => { const n = typeof sc === "function" ? sc(s) : sc; if (n > 0) v.miss = (v.miss || 0) + n; }, ["lcol_miss", sc]),
   settle: () => step((s, v) => { if (v.res) return; const p = plan(s); if (!p) return;
-    v.res = { day: s.day, out: p.out, taken: p.taken, back: p.back, mum: p.mum, year: base(s.day) - p.taken + p.back };
+    v.res = { day: s.day, out: p.out, taken: p.taken, back: p.back, mum: p.mum, missed: v.miss || 0, year: base(s.day) - (v.miss || 0) - p.taken + p.back };
     if (p.out.rowan > 0) { try { P().sendOut(s, p.out.rowan, "livvie"); } catch (e) {} } }, ["lcol_settle"]),
   set: (key) => step((s, v) => { v.map = v.map || {}; v.map[key] = s.day; }, ["lcol_map", key]),
   on: (s) => !!peek(cur(s)),
@@ -130,6 +134,7 @@ STORY.columns = {
   year: (s) => yearNow(s),
   taken: (s) => { const r = (peek(cur(s)) || {}).res; return r ? r.taken : 0; },
   back: (s) => { const r = (peek(cur(s)) || {}).res; return r ? r.back : 0; },
+  missed: (s) => (peek(cur(s)) || {}).miss || 0,
   kinds: (s) => ((peek(cur(s)) || {}).kind || []).map(k => k.slice()),
   labels: (s) => !!(((peek(cur(s)) || {}).map) || {}).labels,
   tin: (s) => !!(((peek(cur(s)) || {}).map) || {}).tin,
@@ -174,6 +179,8 @@ const cellOf = (CW, CH) => {
   return Math.max(2, Math.min(cell || 3, Math.floor((Math.max(innerWidth, 320) - 60) / CW), Math.floor((Math.max(innerHeight, 400) - 200) / CH) || 2));
 };
 const n0 = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+// Stichtag des Vermieters (Fährtag + 3) als Kurzdatum, Kalender der Bibel: Tag 1 = 1. September
+const due = (ferry) => { let n = (ferry || 30) + 3; for (const [m, len] of [["SEP", 30], ["OCT", 31], ["NOV", 30], ["DEC", 31]]) { if (n <= len) return m + " " + n; n -= len; } return "DEC 31"; };
 
 // Zeilen des Blatts: [Spalte, Beschriftung, Betrag, Wortlaut, Art]
 function rows(s) {
@@ -193,12 +200,13 @@ function rows(s) {
     if (r.mum) L.push(["FOR MOM, NEXT", n0(r.mum) + " SC", (r.taken > 0 ? "Given for Mom and couldn't get out this boat." : "Given for Mom, over the eight hundred.") + " It goes next month. It doesn't go in the other column.", "mum"]);
   } else L.push(["SHORT", p.short ? p.short + " B" : "NONE", p.short ? "If the boat went today, this much would come out of next year." : "If the boat went today, next year wouldn't be touched.", "short"]);
   RR.push(["MARCH", n0(YEAR0), "What she started the year with. In ink.", "year"]);
+  if (v.miss) RR.push(["WARD", "-" + n0(v.miss), "Two days on the ward: no tables, no pay. Camille's idea, not hers.", "taken"]);
   if (r) {
     RR.push(["TAKEN", "-" + n0(r.taken), "Out of next year for the boat. In ink, and underlined.", "taken"]);
     if (r.back) RR.push(["BACK", "+" + n0(r.back), "Earned in the ten days and not needed. It went back in.", "back"]);
     RR.push(["NOW", n0(yearNow(s)), "What's in the column today.", "now"]);
   } else {
-    RR.push(["NOW", n0(base(s.day)), "What's in the column today.", "now"]);
+    RR.push(["NOW", n0(base(s.day) - (v.miss || 0)), "What's in the column today.", "now"]);
     RR.push(["IF TODAY", p.taken ? "-" + n0(p.taken) : "0", "In pencil, crossed out, written again: what the boat would take today.", "if"]);
   }
   // Anzeige: „Rowan“/„Vance“ wörtlich im Spielstand, ersetzt erst hier (wie alle Texte, sub() in _tail.html)
@@ -222,6 +230,7 @@ function open(s) {
   return new Promise((resolve) => {
     const o = document.getElementById("overlay"); if (!o || !peek(s)) return resolve(null);
     let lay = layout(s); const CHT = lay.H;
+    const HEAD = "HOME - 800 BY " + due((peek(s) || {}).ferry);
     const cell = cellOf(CWD, CHT);
     o.hidden = false;
     o.innerHTML = '<div style="max-width:min(96vw,' + Math.max(560, CWD * cell + 40) + 'px);margin:0 auto"><h2>Two Columns</h2>'
@@ -248,8 +257,8 @@ function open(s) {
       R(g, 3, CHT - 4, CWD - 6, 1, C.paperD);
       for (let y = 25; y < CHT - 4; y += ROW_H) R(g, 3, y, CWD - 6, 1, C.rule);
       R(g, 116, 14, 1, lay.ky - 12, C.pencilL);                                      // Bleistiftlinie zwischen den Spalten
-      text(g, 8, 6, "HOME - 800 BY THE 30TH", C.pencil); text(g, 122, 6, "NEXT YEAR", C.pencil);
-      R(g, 8, 13, textW("HOME - 800 BY THE 30TH"), 1, C.pencil); R(g, 122, 13, textW("NEXT YEAR"), 1, C.pencil);
+      text(g, 8, 6, HEAD, C.pencil); text(g, 122, 6, "NEXT YEAR", C.pencil);
+      R(g, 8, 13, textW(HEAD), 1, C.pencil); R(g, 122, 13, textW("NEXT YEAR"), 1, C.pencil);
       text(g, 8, 17, "BUCKS AND COINS", C.pencilL); text(g, 122, 17, "SC", C.pencilL);
       const row = (r, i, x0, k) => { const y = 26 + i * ROW_H + 2, sel = st.pick === k, hov = st.hover === k;
         if (sel || hov) { R(g, x0 - 2, y - 2, COL_W + 8, ROW_H - 1, sel ? (st.blink % 2 ? C.sel : C.hov) : C.hov); R(g, x0 - 1, y - 1, COL_W + 6, ROW_H - 3, C.paper); }

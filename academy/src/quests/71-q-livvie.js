@@ -2,7 +2,7 @@
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 // FIGUREN-QUEST: LIVVIE — „Two Columns“ (QUESTS.md › Livvie; Rahmen 70-quests.js). Ein Brief von zu Hause: Livvies Mutter hat die
 // Nachtschichten verloren, Danny lag zwei Nächte mit der Brust im Krankenhaus, die Miete ist zwei Monate im Rückstand, der Vermieter will
-// 800 Bucks bis Monatsende. Das Geld muss mit der Fähre in zehn Tagen hinaus. Livvies Plan: aus der Spalte für nächstes Jahr. Rowan hilft
+// 800 Bucks bis zu einem festen Stichtag (Entwurf: Monatsende, O-244). Das Geld muss mit der Fähre in zehn Tagen hinaus. Livvies Plan: aus der Spalte für nächstes Jahr. Rowan hilft
 // ihr, beides zu retten. Kein Fehlschlag: das Geld geht immer hinaus, nur die Spalte zahlt den Rest. Die Rechnung und Livvies Blatt sind
 // das geschlossene Modul STORY.columns (71-q-livvie-sheet.js). Szenen q_livvie_…, Flags/Vars q_livvie_…. KEIN Questlog, keine Toasts.
 //
@@ -28,13 +28,21 @@
 //     Abendessen (q_livvie_tin; Namen in die Spalte, Freunde ab Friend bieten ihren Platz an), der Crystal Well (q_livvie_well: an Tomi
 //     für sechzig geschehen lassen, Tomi den echten Preis abringen, selbst kaufen und zurückgeben → oben im Deck, über Dex aufs Festland).
 //     Essen (q_livvie_ward): ohne Mama, Rafa oder zweimal „I made too much“ bis Questtag 5 fällt sie am Morgen des Questtags 6 am
-//     Zeichentisch um (Camille, zwei verlorene Tage ohne Lohn; Rana sagt es Rowan, q_livvie_faint).
+//     Zeichentisch um (liegen der Tag oder der Folgetag auf Sperrtagen wie den Prüfungen 47–49: Questtag 7 oder 8, sonst gar nicht;
+//     Camille, zwei verlorene Tage ohne Lohn, die der Spalte fehlen; Rana sagt es Rowan, q_livvie_faint, an einem der beiden Tage).
+//     Lohn: ihr gewöhnlicher Terrassenlohn steckt im Zuwachs der Spalte (STORY.columns.base); in die Dose geht nur Imaras Aufschlag.
 //     Brant (q_livvie_brant, Questtag 3 oder 4, nur werktags, Terraces während Livvies Dienst): „Eight hundred. You call my games my way
 //     till end of term. And you say thank you. Out loud.“ — „No.“ Rowan hält sich heraus oder fordert ihn nach der Charter (Lucas als
 //     Zeuge; Einsatz Brants 800 gegen Rowans beste übrige Karte, ohne Karte hundert Coins). Gewinn: abends 21:00 zählt Gideon die 800 am
 //     Tor der Rare Hall ab und schreibt den dritten Schuldschein (q_livvie_prize; Flag gideon_brant_iou3); Rowan gibt sie Livvie (oder
 //     nicht): „It's both, a gift and a result. Thank you.“ Verlust: die Karte, später „You lost a card for me. That's going in the other
 //     column as well.“ Ist Brant ausgehöhlt (brant_hollowed) oder nie werktags erreichbar: entfällt; verpasst Rowan ihn, hört er davon.
+//     Duell-Deck: Quest-Fassung academy_brant_charter (academy/data/decks/figures/brant_charter.txt; Heroes und Chaorc-Kern wie „Pyre“,
+//     dafür 11 Summoning Magic, 6 Occultism, 4 Suspicious Monster, 4 Rider Warg, 4 Deepsea Idol, Potions 3 Acid Vial / 2 Healing Potion;
+//     ohne Quick Attack, Heavy Hit, Fighting, nur 2 Fireball). Matchup CPU gegen CPU (Gegenlesen 15.12.2026) gegen Rowans Startdeck
+//     (academy_rowan): mit dem Bibel-„Pyre“ gewann Rowan 11 von 12, mit der Charter-Fassung 18 von 24 (75 %); zum Vergleich gegen die
+//     Beispieldecks „Sacrificial Demons“/„Hellfire Battery“ 7 von 10. Ziel 55–70 % für Rowan (OPEN O-246).
+//   STICHTAG: Der Vermieter will das Geld bis Fährtag + 3 (als Datum genannt, DUE); die nächste Fähre käme zu spät (OPEN O-244).
 //   ENDE q_livvie_end (Fährtag 07:00–09:20, Postschalter am Hafen): STORY.columns.settle, die Postanweisungen gehen hinaus; beide Spalten;
 //     Livvie schreibt der Mutter den ersten wahren Brief und liest Rowan den ersten Satz vor (livvie_9). Andenken „Livvie's Receipt“
 //     (Einlieferungsschein von Rowans Postanweisung oder Kassenbon des Hafenschalters, Bleistiftkarte hinten). QUEST.finish (Skill „Earned“).
@@ -91,6 +99,16 @@ const DOW = (d) => ((d - 1) % 7 + 7) % 7;                       // 0 = Montag (T
 const DAYNAME = (d) => DAYS_[DOW(d)];
 const WHEN = (s, d) => d === s.day ? "today" : d === s.day + 1 ? "tomorrow" : DAYNAME(d);
 const cap = (t) => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+// Kalender (Bibel calendar.TERMS: Tag 1 = Montag, 1. September): Stichtag des Vermieters = Fährtag + 3 (die Post braucht drüben noch
+// ein, zwei Tage; die nächste Fähre käme zu spät). Statt „Monatsende“ (OPEN O-244: die Starttage 24–52 lassen kein festes Monatsende zu).
+const ORDS = ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth", "thirteenth",
+  "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth", "twentieth", "twenty-first", "twenty-second", "twenty-third",
+  "twenty-fourth", "twenty-fifth", "twenty-sixth", "twenty-seventh", "twenty-eighth", "twenty-ninth", "thirtieth", "thirty-first"];
+const MONTHS_ = [["September", 30], ["October", 31], ["November", 30], ["December", 31]];
+const CAL = (d) => { let n = d; for (const [m, len] of MONTHS_) { if (n <= len) return [m, n]; n -= len; } return ["December", 31]; };
+const DUE_DAY = (s) => FERRY(s) + 3;
+const DUE = (s) => { const [m, n] = CAL(DUE_DAY(s)); return "the " + ORDS[n] + " of " + m; };
+const DUE_SHORT = (s) => "the " + ORDS[CAL(DUE_DAY(s))[1]];
 const ME_NAME = (s) => { try { return PNAME(s); } catch (e) { return "Rowan"; } };
 const n0 = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
@@ -117,7 +135,11 @@ const NO_TIN = new Set([26, 36, 42, 44, 54, 55]);
 const FAINT_DAY = (s) => V(s, "q_livvie_faint_day") || 0;
 const IN_WARD = (s) => !!FAINT_DAY(s) && (s.day === FAINT_DAY(s) || s.day === FAINT_DAY(s) + 1);
 const TIN_DAY = (s, from) => { let d = from; while (NO_TIN.has(d) || BLOCK.has(d) || (FAINT_DAY(s) && (d === FAINT_DAY(s) || d === FAINT_DAY(s) + 1))) d++; return d; };
+// derselbe Tag, aber vor dem Fährtag; gibt es keinen freien, der letzte Abend vor der Fähre, an dem sie nicht auf Station ist (null: keiner)
+const TIN_PICK = (s, from) => { const d = TIN_DAY(s, from); if (d < FERRY(s)) return d;
+  for (let x = FERRY(s) - 1; x >= from; x--) if (!(FAINT_DAY(s) && (x === FAINT_DAY(s) || x === FAINT_DAY(s) + 1))) return x; return null; };
 // Essen: versorgt, wenn Mama oder Rafa es übernehmen oder Rowan an zwei Tagen „I made too much“ gesagt hat
+const FAINT_OK = (s, d) => d >= D0(s) + 5 && d <= D0(s) + 7 && !BLOCK.has(d) && !BLOCK.has(d + 1) && d + 1 < FERRY(s);
 const FED = (s) => F("q_livvie_mama")(s) || F("q_livvie_rafa")(s) || (V(s, "q_livvie_fedn") || 0) >= 2;
 // Rowans beste Karte (wie 71-q-nathan.js): höchste Seltenheit (nie Common) unter den ÜBRIGEN Kopien, nie eine aus seinen Decks
 const RORD = ["common", "uncommon", "rare", "prismatic", "super", "storm", "spectral", "stained", "umbra"];
@@ -170,8 +192,8 @@ scene("q_livvie_start", {
       OPT("Wait until she turns round.", [N("You wait. Cati sorts a stack of postcards that doesn't need sorting. After a while Livvie turns round, and isn't surprised to find you there.")])
     ] },
     LI(`"Mom's lost her nights." Quick and flat, like a figure read off a slip. "The care home's cut the night shifts. And Danny was in hospital two nights with his chest. He's home. He's fine. He's nine; he says the hospital did good toast."`),
-    LI(`"Rent's two months behind. The landlord wants eight hundred Bucks by the end of the month, or the house goes." She looks at the letter without opening it. "She didn't ask. She'd never ask. She wrote it like it was the weather."`),
-    CA((s) => `"The boat on ${DAYNAME(FERRY(s))} week," Cati says. "That's the last one that gets anything over there before the month's out. After that it's next month's problem, and next month's too late."`),
+    LI((s) => `"Rent's two months behind. The landlord wants eight hundred Bucks by ${DUE(s)}, or the house goes." She looks at the letter without opening it. "She didn't ask. She'd never ask. She wrote it like it was the weather."`),
+    CA((s) => `"The boat on ${DAYNAME(FERRY(s))} week," Cati says. "That's the last one that gets anything over there before ${DUE_SHORT(s)}. The one after lands the day the landlord knocks."`),
     { when: KN("livvie_2"), ...LI(`"I've a column for next year. You know about next year."`) },
     { when: NOT(KN("livvie_2")), ...LI(`"I've a column. It's for next year. I'm here on one year, and the second one I pay for myself. That's the deal."`) },
     LI(`"The column goes back to March. I've done the sum. I'll do it."`),
@@ -187,12 +209,12 @@ scene("q_livvie_start", {
     LI(`"I know the rule." She puts the pencil behind her ear. "Eight hundred Bucks is sixteen hundred coins and eight months of the window. I've got ten days."`),
     LI(`"The sum's fine. It's the door that's narrow."`),
     { think: "Eight hundred Bucks. Ten days. A door a hundred wide. Somebody on this island knows a way round it. People send money home every week." },
-    LI(`"I'm on the Terraces till six. Find me if you find anything. Work first."`),
+    LI((s) => `"I'm on the Terraces till ${DOW(s.day) === 5 ? "five" : "six"}. Find me if you find anything. Work first."`),
     N("The door of the Campus Store sticks. She shoulders it open and is gone."),
     { exit: "livvie" },
     LEARN("livvie_6", "livvie_2", "livvie_x_q_letter"),
     TELL(ID, "rowan_x_q_livvie_letter"),
-    NOTE(ID, "A letter from home: her mom lost her night shifts, Danny was in hospital, and the landlord wants eight hundred Bucks by the end of the month. \"The column goes back to March. I've done the sum. I'll do it.\""),
+    NOTE(ID, "A letter from home: her mom lost her night shifts, Danny was in hospital, and the landlord wants eight hundred Bucks inside a fortnight. \"The column goes back to March. I've done the sum. I'll do it.\""),
     NOTE("cati", "Said the rule out loud for Livvie at the window: two coins a Buck going out, a hundred Bucks a head a month."),
     { time: 15 }
   ]
@@ -233,6 +255,7 @@ scene("q_livvie_brant", {
     { choice: [
       OPT("Stay out of it.", [
         N("Brant scoops the roll up, grinning, and goes back up the steps. Livvie blows for the next game. Her hand doesn't shake at all."),
+        { exit: "brant" },
         N("It's only later, at the end of her shift, that she goes quiet, and stays quiet."),
         NOTE(ID, "Pushed Brant's roll of eight hundred back across the table in front of everyone: \"No.\" Nothing else."),
         { time: 10 }, { end: true } ]),
@@ -245,15 +268,15 @@ scene("q_livvie_brant", {
     N((s) => "The Charter wants the ante said, too: his eight hundred, against " + ANTE(s) + "."),
     BR((s) => `"${RANKNAME(s)}." He looks at you properly for the first time, the way you'd look at a price tag. ${V(s, "q_livvie_ante_card") ? `"That ${V(s, "q_livvie_ante_card")}. I'll borrow that."` : `"Coins, then. A hundred. Commons always pays in coins."`} The early laugh. "Fine. Sit down."`),
     LI(`"I'll not take his money." Quietly, to you, while Brant shuffles. Then she looks at the roll on the table, and at you. "If you win it, it's not his. Prize money's not a gift. It's a result."`),
-    { duel: "q_livvie_charter", arena: "dueltisch", opponent: "brant", opponentName: "Brant Kessler", mustWin: false,
-      onWin: [{ show: ["livvie", "brant"] }, { flag: "q_livvie_won" }, SET("q_livvie_payday", (s) => s.day),
+    { duel: "q_livvie_charter", arena: "dueltisch", opponent: "brant", opponentName: "Brant Kessler", deckId: "brant_charter", mustWin: false,
+      onWin: [{ show: ["livvie", "brant"], for: 4 }, { flag: "q_livvie_won" }, SET("q_livvie_payday", (s) => s.day),
         N("Brant looks at the table for a long time after it ends. Then at the crowd. Then at the roll, which turns out, when he picks it up and weighs it in his hand, to be mostly paper."),
         BR(`"You'll have it tonight." Not to you; to the table. "Rare Hall. Nine o'clock."`),
         N("He goes up the steps one at a time."),
         { exit: "brant" },
         AFF(ID, 2, "Played him for it"),
         NOTE(ID, "Watched you win the Charter Duel against Brant for his eight hundred. \"Prize money's not a gift. It's a result.\"")],
-      onLose: [{ show: ["livvie", "brant"] }, { flag: "q_livvie_lost" }, PAY_ANTE,
+      onLose: [{ show: ["livvie", "brant"], for: 3 }, { flag: "q_livvie_lost" }, PAY_ANTE,
         N((s) => "It isn't close at the end. Brant's Chaorcs come in a wave and keep coming. He holds out his hand, and the Charter means you put " + ANTE(s) + " in it."),
         BR(`"Good game, Commons." He means it as a bruise.`),
         { exit: "brant" },
@@ -284,7 +307,9 @@ scene("q_livvie_prize", {
     { jump: "done" },
     { label: "lucas" },
     { show: "lucas" },
-    N("At nine Lucas Brennan comes out of Rare Hall with a thick envelope held in both hands, as if it might go off."),
+    N((s) => (s.location === "rare_lobby" || s.location === "main_gate") && V(s, "q_livvie_payday") === s.day && s.minutes >= MIN(20, 45)
+      ? "At nine Lucas Brennan comes out of Rare Hall with a thick envelope held in both hands, as if it might go off."
+      : "Lucas Brennan takes a thick envelope out from under his clipboard and holds it in both hands, as if it might go off."),
     SAY("lucas", `"Mr. Kessler borrowed it from somebody. I didn't ask who." He holds it out. "The Charter's the Charter. Here."`),
     { exit: "lucas" },
     { label: "done" },
@@ -477,7 +502,9 @@ const END_OPEN = (s) => AT_STAGE(1)(s) && s.day === FERRY(s) && s.minutes >= MIN
 const RES = (s) => C.result(s) || { out: { cash: 0, gid: 0, slots: 0, rowan: 0, bursar: 0 }, taken: 0, back: 0, mum: 0 };
 const NAMES_SENT = (s) => { const L = C.slots(s).filter(id => id !== "rowan" || RES(s).out.rowan > 0).map(id => C.nameOf(s, id)); return L.length > 1 ? L.slice(0, -1).join(", ") + " and " + L[L.length - 1] : L[0]; };
 // Gideons Gefallen wird erst geschuldet, wenn sein Tausch am Fährtag wirklich gebraucht wurde
-const OWES = { run: (s) => { const r = C.result(s); if (r && r.out.gid > 0) s.flags.livvie_owes_gideon = true; }, _h: ["livvie_owes_gideon"] };
+const OWES = { run: (s) => { const r = C.result(s); if (r && r.out.gid > 0) s.flags.livvie_owes_gideon = true;
+  // Stand der Post an Dee beim Abrechnen (Dees nächster Brief merkt den leeren Monat nur, wenn seitdem nichts dazukam)
+  if (r && s.vars.q_livvie_dee_at == null) s.vars.q_livvie_dee_at = ((s.post || {}).homeTo || {}).dee || 0; }, _h: ["livvie_owes_gideon"] };
 const END_STEPS = (late) => [
   { show: "livvie" },
   late ? N("Livvie looks at you for a moment as if deciding which line to start at, and then starts at the top, the way she always does.")
@@ -527,7 +554,8 @@ function HOME_POST(s) {
   const P = STORY.post, at = P.nextFerry(P.nextFerry(s.day + 1) + 1);
   P.send(s, { type: "livvie_home", kind: "letter", at, title: "a letter from Kilnworth", log: true, flag: "q_livvie_carol",
     env: "A thin brown envelope from Kilnworth, addressed in careful joined-up handwriting to \"Rowan, c/o Olivia Thana, The Commons\". Cati hands it over without a glance at the back.",
-    lines: [CA_HAND("Dear Rowan. Olivia says you're the one with the sock. I don't know what that means and I'm not going to ask her."),
+    lines: [CA_HAND((s.flags || {}).q_livvie_sock ? "Dear Rowan. Olivia says you're the one with the sock. I don't know what that means and I'm not going to ask her."
+        : "Dear Rowan. Olivia says you're the one who kept turning up. She says it like it's a figure, so I know it's a big one."),
       CA_HAND("Thank you. I'm not good at the rest of it, so I'll stop there. Carol Thana."),
       "Folded inside, on the back of a cereal box: a felt-pen drawing of a card game, very serious, every card with its cost in the corner. One of the players has your hair. On the back, in capitals: POSTAGE 1 BUCK. DANNY."] });
 }
@@ -537,7 +565,8 @@ const PO = STORY.post = STORY.post || {};                    // 96-mail.js lädt
 (PO.deeExtra = PO.deeExtra || []).push((s, L) => {
   const f = s.flags || {}, r = C.result(s);
   if (!r || !r.out.rowan || f.q_livvie_dee_noticed || s.day < r.day) return;
-  if (!(((s.post || {}).homeTo || {}).dee > 0)) return;
+  const dee = ((s.post || {}).homeTo || {}).dee || 0;
+  if (!(dee > 0) || dee !== (s.vars || {}).q_livvie_dee_at) return;
   f.q_livvie_dee_noticed = true;
   L.push("*No money order in your last one. Good. Keep it. Whatever you did with it, I hope it was for a person and not for a pair of shoes.*");
 });
@@ -555,7 +584,7 @@ W.events.push(
     when: (s) => PAY_OPEN(s) && V(s, "q_livvie_payday") === s.day && (s.location === "rare_lobby" || s.location === "main_gate") },
   { id: "ev_q_livvie_tin", scene: "q_livvie_tin", from: "18:00", to: "19:45", when: (s) => TIN_OPEN(s) && s.location === "commons_kitchen" },
   { id: "ev_q_livvie_faint", scene: "q_livvie_faint", from: "10:30", to: "20:00",
-    when: (s) => TEN(s) && FAINT_DAY(s) === s.day && NF("q_livvie_faint_told")(s) && CAMPUS_LOCS.has(s.location) },
+    when: (s) => TEN(s) && IN_WARD(s) && NF("q_livvie_faint_told")(s) && CAMPUS_LOCS.has(s.location) },
   { id: "ev_q_livvie_end", scene: "q_livvie_end", from: "07:00", to: "09:20", when: (s) => END_OPEN(s) && s.location === "harbor" }
 );
 
@@ -568,14 +597,14 @@ STORY.stageAt.push({ id: ID, lid: "harbor", spot: ["harbour", 36, 37], tag: "q_l
 STORY.stageAt.push({ id: ID, lid: "commons_kitchen", spot: ["commons__0", 6, 9], tag: "q_livvie_tin", own: true, scene: "q_livvie_tin",
   when: (s) => { try { return !!s && TIN_OPEN(s); } catch (e) { return false; } } });
 STORY.stageAt.push({ id: ID, lid: "infirmary", spot: ["campus_sw__0", 4, 6], tag: "q_livvie_ward", own: true, scene: "q_livvie_ward",
-  when: (s) => { try { return !!s && TEN(s) && IN_WARD(s) && s.minutes >= MIN(8) && s.minutes < MIN(21); } catch (e) { return false; } } });
+  when: (s) => { try { return !!s && TEN(s) && IN_WARD(s); } catch (e) { return false; } } });
 STORY.stageAt.push({ id: ID, lid: "ferry_dock", spot: ["gate", 36, 35], tag: "q_livvie_crew", own: true, scene: "q_livvie_crew",
-  when: (s) => { try { return !!s && TEN(s) && C.crewDone(s, s.day) && s.minutes >= MIN(7) && s.minutes < MIN(8, 40); } catch (e) { return false; } } });
+  when: (s) => { try { return !!s && TEN(s) && C.crewDone(s, s.day) && s.day !== FERRY(s) && s.minutes >= MIN(7) && s.minutes < MIN(8, 40); } catch (e) { return false; } } });   // am Fährtag selbst steht sie am Postschalter
 STORY.stageAt.push({ id: "gideon", lid: "rare_lobby", spot: ["gate", 18, 19], tag: "q_livvie_prize", own: true, scene: "q_livvie_prize",
   when: (s) => { try { return !!s && PAY_OPEN(s) && UP("gideon")(s) && V(s, "q_livvie_payday") === s.day && s.minutes >= MIN(20, 45) && s.minutes < MIN(22); } catch (e) { return false; } } });
 
 // ═══════════════ Morgens: Lohn, Crew, Ohnmacht, Dose, Abrechnung, Ende still (STORY.earlyWake; liefert nie eine Weckzeit) ═══════════════
-const WAGE = 6, BETTER = 10;   // Livvies Terrassen-Lohn (zwei Coins die Stunde, drei Stunden) und Imaras bessere Schichten
+const WAGE = 6, BETTER = 10;   // Livvies Terrassen-Lohn (zwei Coins die Stunde, drei Stunden; „Twelve coins“ für zwei Tage) und Imaras Aufschlag
 STORY.earlyWake = STORY.earlyWake || [];
 STORY.earlyWake.unshift((s) => {
   try {
@@ -584,10 +613,12 @@ STORY.earlyWake.unshift((s) => {
     if (RUN(s) && STG(s) === 2 && s.day - FERRY(s) >= 7) { f.q_livvie_owed = true; QUEST.finish(ID).run(s); return null; }
     if (!AT_STAGE(1)(s)) return null;
     const fy = FERRY(s);
-    // Lohn der Vortage (nicht an Tagen auf der Krankenstation)
+    // Lohn der Vortage: der gewöhnliche Terrassenlohn steckt schon im Zuwachs der Spalte (STORY.columns.base, 25 SC am Tag) und geht
+    // nicht in die Dose (sonst doppelt gezählt); Imaras Aufschlag ab dem Tag ihrer Zusage schon. Auf der Krankenstation fällt beides aus,
+    // der gewöhnliche Lohn fehlt dann der Spalte (C.miss).
     for (let d = (v.q_livvie_paid_to || D0(s)) + 1; d < s.day && d < fy; d++) {
-      if (FAINT_DAY(s) && (d === FAINT_DAY(s) || d === FAINT_DAY(s) + 1)) continue;
-      C.earn(WAGE + (v.q_livvie_imara_day && d >= v.q_livvie_imara_day ? BETTER : 0)).run(s);
+      if (FAINT_DAY(s) && (d === FAINT_DAY(s) || d === FAINT_DAY(s) + 1)) { C.miss(WAGE).run(s); continue; }
+      if (v.q_livvie_imara_day && d >= v.q_livvie_imara_day) C.earn(BETTER).run(s);
     }
     v.q_livvie_paid_to = Math.max(v.q_livvie_paid_to || 0, Math.min(s.day - 1, fy - 1));
     // Mamas Dose ohne Rowan: am Morgen danach eingetragen
@@ -596,10 +627,11 @@ STORY.earlyWake.unshift((s) => {
     if (s.day > fy) { if (!C.result(s)) C.settle().run(s); OWES.run(s); QUEST.stage(ID, 2).run(s); return null; }
     // Fährmorgen: die Crew tauscht, wenn Livvie davon weiß
     if (FERRYDAY(s.day) && f.q_livvie_crew_told) C.crew().run(s);
-    // Ohnmacht am Morgen des Questtags 6, wenn niemand sie mitversorgt hat
-    if (!FAINT_DAY(s) && s.day === D0(s) + 5 && !FED(s)) {
+    // Ohnmacht am Morgen des Questtags 6, wenn niemand sie mitversorgt hat (liegen Tag oder Folgetag auf Sperrtagen, z. B. den
+    // Prüfungen 47–49, oder wäre sie am Fährmorgen noch auf Station: ein, zwei Tage später, sonst gar nicht)
+    if (!FAINT_DAY(s) && FAINT_OK(s, s.day) && !FED(s)) {
       v.q_livvie_faint_day = s.day; f.livvie_fainted = true;
-      if (v.q_livvie_mama_day && (v.q_livvie_mama_day === s.day || v.q_livvie_mama_day === s.day + 1)) v.q_livvie_mama_day = TIN_DAY(s, s.day + 2);
+      if (v.q_livvie_mama_day && (v.q_livvie_mama_day === s.day || v.q_livvie_mama_day === s.day + 1)) v.q_livvie_mama_day = TIN_PICK(s, s.day + 2);
     }
   } catch (e) {}
   return null;
@@ -630,7 +662,7 @@ const GIFT = (n) => OPT(n === "all" ? "Everything I've got." : n + " coins.", [
 ], { when: (s) => n === "all" ? (s.coins || 0) > 0 : (s.coins || 0) >= n });
 const HUB = [
   OPT(`"What can I do?"`, [
-    LI(`"Find me work. Anything with a number on it." She thinks, which with Livvie looks like adding. "Tinka's wanted a hat stand since September. Merrick's had one in his junk box since August. Somebody should introduce them."`),
+    LI(`"Find me work. Anything with a number on it." She thinks, which with Livvie looks like adding. "Tinka's wanted a hat stand since the first week of term. Merrick's had one in his junk box since August. Somebody should introduce them."`),
     { flag: "q_livvie_merrick_hint" },
     LI(`"And Tomi knows that window better than anyone. I asked him how the hundred works. He gave me the rule. He didn't give me the way round it. He might give it to you."`, { when: NF("q_livvie_names") })
   ]),
@@ -753,7 +785,7 @@ OPTS.cati = [
 OPTS.imara = [
   { text: "\"Could Livvie have the better-paid shifts this week?\"", when: (s) => OPEN_(s) && NF("q_livvie_imara")(s),
     steps: [ME("\"Could Livvie have the better-paid shifts this week?\""),
-      SAY("imara", `"I've been giving her the better ones since September." Without looking up from the board. "She's been noticing, and not saying, and I've been noticing her not saying."`),
+      SAY("imara", `"I've been giving her the better ones since the first week." Without looking up from the board. "She's been noticing, and not saying, and I've been noticing her not saying."`),
       SAY("imara", `"This week I'll do it where she can see. She can't turn down a figure that's on the board." She checks it aloud. "Ten more a day, give or take. Take."`),
       { flag: "q_livvie_imara" }, SET("q_livvie_imara_day", (s) => s.day), C.kind("Imara", "the better shifts, on purpose this time"),
       { talk: true, time: 2 }] },
@@ -782,7 +814,7 @@ OPTS.tinka = [
       { talk: true, time: 2 }] },
   { text: "\"I've got a hat stand for you. Livvie spotted it.\"", when: (s) => F("q_livvie_hatstand")(s) && NF("q_livvie_hatstand_sold")(s) && AT_STAGE(1)(s) && s.day <= FERRY(s),
     steps: [ME("\"I've got a hat stand for you. Livvie spotted it.\""),
-      SAY("tinka", `"Since SEPTEMBER I want this hat stand!" She takes it off you with both arms. "Merrick wanted fifty. Merrick wants fifty for air. Forty, and I carry it myself."`),
+      SAY("tinka", `"Since the FIRST WEEK I want this hat stand!" She takes it off you with both arms. "Merrick wanted fifty. Merrick wants fifty for air. Forty, and I carry it myself."`),
       N("She doesn't carry it herself. You put it where she points, twice, and then back where it was."),
       C.earn(40), { flag: "q_livvie_hatstand_sold" },
       { talk: true, time: 3 }] }
@@ -817,7 +849,7 @@ OPTS.dex = [
           { run: (s) => { TAKE_CARD(s, V(s, "q_livvie_dex_c"), V(s, "q_livvie_dex_r")); } },
           C.cash("dex", (s) => BUCKS_OF[V(s, "q_livvie_dex_r")] || 20, ME_NAME, (s) => "a " + (RLAB[V(s, "q_livvie_dex_r")] || "Rare") + " " + V(s, "q_livvie_dex_c") + ", sold to Dex's buyer"),
           { flag: "q_livvie_dex_card" }, { flag: "q_livvie_gave" },
-          SAY("dex", `"Kilnworth. I'll put it on the order. She'll have it before the end of the month, or my buyer hears from me."`) ]),
+          SAY("dex", `"Kilnworth. I'll put it on the order. She'll have it before the landlord's date, or my buyer hears from me."`) ]),
         OPT(`"Not that one."`, [SAY("dex", `"Then not that one."`)])
       ] },
       { talk: true, time: 3 }] },
@@ -842,13 +874,18 @@ OPTS.gideon = [
   { text: "\"Brant said you'd have something for me.\"", when: (s) => PAY_OPEN(s) && UP("gideon")(s) && !(V(s, "q_livvie_payday") === s.day && s.minutes < MIN(20, 45)),
     steps: [ME("\"Brant said you'd have something for me.\""), { scene: "q_livvie_prize" }] }
 ];
+// ── Lucas: Brants Geld, wenn Gideon nicht da ist (ausgehöhlt oder Wirt) und Rowan den Abend verpasst hat ──
+OPTS.lucas = [
+  { text: "\"Brant said I'd get his eight hundred.\"", when: (s) => PAY_OPEN(s) && !UP("gideon")(s) && !(V(s, "q_livvie_payday") === s.day && s.minutes < MIN(20, 45)),
+    steps: [ME("\"Brant said I'd get his eight hundred.\""), { scene: "q_livvie_prize" }] }
+];
 // ── Mama und Rafa: Dose und Essen ──
 OPTS.odalys = [
-  { text: "\"Could the Commons do something for Livvie?\"", when: (s) => OPEN_(s) && NF("q_livvie_mama")(s) && s.day + 1 < FERRY(s),
+  { text: "\"Could the Commons do something for Livvie?\"", when: (s) => OPEN_(s) && NF("q_livvie_mama")(s) && TIN_PICK(s, s.day + 1) != null,
     steps: [ME("\"Could the Commons do something for Livvie?\""),
       SAY("odalys", `"I know." She doesn't turn round from the stove. "I know everything in this kitchen before it is in this kitchen."`),
-      SAY("odalys", (s) => `She points the spoon at you. "${TIN_DAY(s, s.day + 1) === s.day + 1 ? "Tomorrow" : cap(DAYNAME(TIN_DAY(s, s.day + 1)))}, at dinner. You say nothing. I say nothing. The tin goes round. And she eats. I am watching her plate from now."`),
-      { flag: "q_livvie_mama" }, SET("q_livvie_mama_day", (s) => Math.min(TIN_DAY(s, s.day + 1), FERRY(s) - 1)), C.kind("Mama", "watched her plate, every night"),
+      SAY("odalys", (s) => `She points the spoon at you. "${TIN_PICK(s, s.day + 1) === s.day + 1 ? "Tomorrow" : cap(DAYNAME(TIN_PICK(s, s.day + 1)))}, at dinner. You say nothing. I say nothing. The tin goes round. And she eats. I am watching her plate from now."`),
+      { flag: "q_livvie_mama" }, SET("q_livvie_mama_day", (s) => TIN_PICK(s, s.day + 1)), C.kind("Mama", "watched her plate, every night"),
       { talk: true, time: 2 }] }
 ];
 OPTS.rafa = [
