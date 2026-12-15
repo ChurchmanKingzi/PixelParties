@@ -164,6 +164,31 @@ test('Galerie: ungültige Antwort (zu viele, doppelter oder fremder Index, leer)
   }
 });
 
+test('Deck-Kopien fliegen vom DECK direkt in die Ability Zone des Ziels (nicht über die Hand); Hand-Kopien von der Hand', async () => {
+  const t = neu({ hand: 1, deck: 2, frozen: true });
+  t.ziel = 'hero-1-0';
+  await t.spiele(0);
+  const namen = t.ereignisse.map(([n]) => n);
+  const decks = t.ereignisse.filter(([n]) => n === 'deck_to_ability_animation').map(([, d]) => d);
+  assert.equal(decks.length, 2);
+  for (const d of decks) {
+    assert.equal(d.source, 'deck'); assert.equal(d.owner, 0); assert.equal(d.destOwner, 1); assert.equal(d.heroIdx, 0); assert.equal(d.cardName, 'Leadership');
+  }
+  assert.equal(namen.filter(n => n === 'hand_to_board_fly').length, 1);   // nur die Hand-Kopie
+  assert.ok(!namen.includes('deck_search_add'));                            // kein Deck→Hand-Flug
+  assert.equal(stapelVon(t.gs, 1, 0), 3);
+});
+
+test('Direkt vom Deck anlegen (keine Handkopie): nur der Deck→Zone-Flug, kein Flug von der Hand', async () => {
+  const t = neu({ hand: 0, deck: 2, frozen: true });
+  t.ziel = 'hero-1-0';
+  await t.spiele(0);
+  const namen = t.ereignisse.map(([n]) => n);
+  assert.equal(namen.filter(n => n === 'deck_to_ability_animation').length, 2);
+  assert.ok(!namen.includes('hand_to_board_fly'));
+  assert.equal(stapelVon(t.gs, 1, 0), 2);
+});
+
 test('Frozen-Ziel ohne Handkopien: nur aus dem Deck', async () => {
   const t = neu({ hand: 0, deck: 2, frozen: true });
   t.ziel = 'hero-1-0';

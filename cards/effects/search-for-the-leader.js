@@ -24,6 +24,7 @@ const CARD_NAME = 'Search for the Leader';
 const ABILITY = 'Leadership';
 const EVENT = 'play_search_leader';
 const MAX_COPIES = 3;
+const DECK_FLUG_MS = 600, DECK_LANDUNG_MS = 480, DECK_NACH_MS = DECK_FLUG_MS - DECK_LANDUNG_MS;   // Flugdauer der Deck-Kopie (Client `onDeckToAbility`: Ziel bei 80 %)
 const ANIM_MS = 3000;   // spiegelt PP_FX113.TOTAL_MS (app-fx-113.jsx)
 
 function handKopien(engine, pi) { return engine.handUndVorratListe(pi).filter(n => n === ABILITY).length; }
@@ -182,28 +183,41 @@ module.exports = {
 
       // ④ Anlegen: erst Hand-, dann Deck-Kopien — alle an denselben Helden
       let angelegt = 0, ausDeck = 0;
-      const anlegen = async () => {
+      const anlegen = async (opts = {}) => {
         const res = await engine.attachAbilityFromHand(pi, ABILITY, ziel.heroIdx, {
           skipAbilityGivenCheck: true,   // „as additional attachments"
           resistanzGeprueft: true,
           source: CARD_NAME,
           ...(ziel.seite !== pi ? { heroOwner: ziel.seite } : {}),
+          ...opts,
         });
         if (res?.success) {
           angelegt++;
           engine._broadcastEvent('ability_activated', { owner: ziel.seite, heroIdx: ziel.heroIdx, zoneIdx: res.zoneSlot, zoneKind: res.zoneKind, abilityName: ABILITY });
-          await engine._delay(280);
+          await engine._delay(opts.keinFlug ? DECK_NACH_MS : 280);
         }
         return !!res?.success;
       };
       for (let i = 0; i < wahl.h; i++) { if (!(await anlegen())) break; }
       for (let i = 0; i < wahl.d; i++) {
+        // Deck-Kopie: fliegt vom DECK direkt in die Ability Zone des Ziels (`deck_to_ability_animation`, wie der Aufstiegsbonus) — nicht über die Hand.
+        // Gebucht wird erst bei der Landung, damit sie genau dort erscheint, wo der Flug endet.
+        const ort = engine.abilityZielOrt(ziel.seite, ziel.heroIdx, ABILITY);
+        if (!ort) break;
+        engine._broadcastEvent('deck_to_ability_animation', {
+          owner: pi, heroIdx: ziel.heroIdx, slotIdx: ort.slot, cardName: ABILITY, count: 1, source: 'deck',
+          ...(ort.art === 'support' ? { zoneKind: 'support' } : {}),
+          ...(ziel.seite !== pi ? { destOwner: ziel.seite } : {}),
+        });
+        await engine._delay(DECK_LANDUNG_MS);
         const gezogen = await engine.takeFromPile(ps, 'deck', ABILITY, { source: CARD_NAME });
         if (!gezogen) break;
-        engine._broadcastEvent('deck_search_add', { cardName: ABILITY, playerIdx: pi });
         engine.handZugangSync(ps, ABILITY, { von: 'transit', source: CARD_NAME });   // Durchgang zur Anlage, keine Suche
         ausDeck++;
-        if (!(await anlegen())) break;
+        if (!(await anlegen({
+          keinFlug: true,
+          ...(ort.art === 'support' ? { targetSupportSlot: ort.slot, targetZoneArt: 'support' } : { targetZoneSlot: ort.slot }),
+        }))) break;
       }
       if (ausDeck > 0) {
         engine.shuffleDeck(pi, 'main');
