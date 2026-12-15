@@ -1,0 +1,70 @@
+---
+id: q_victoria_askers
+title: The Whole Truth – Die Frager
+day: 11-90
+time: "15:00"
+block: Nachmittag / Quad; Krankenstation
+strand: side
+duty: skippable
+thread: quest-victoria
+covers: [q_victoria_ask_nathan, q_victoria_ask_marit, q_victoria_ask_ravi, q_victoria_hide]
+status: neu
+---
+
+# The Whole Truth – Die Frager
+
+## Kurzfassung
+Nathan, Marit und Ravi kommen an je einem Tag an Victorias Bank und fragen nach der Schwester. Rowan kann sie abfangen; sonst erzählt Victoria alles, samt Liste, und die Kanzlerin hört davon (zusätzliche Frage V_LIST). Victoria kann selbst darauf kommen, nicht gefragt zu werden: „I must answer what I am asked. I am not obliged to be asked.“
+
+## Festgelegt
+- Frager 15:00–16:30 an N1 (Nathan), N2 (Marit), N3 (Ravi), nur wenn Victoria auf dem Quad sitzt. Tag verpasst: Victoria hat es erzählt (`leak`).
+- Die Ziegen-Lüge an Nathan kostet bei Victoria einen Punkt („You said something untrue so that I would not have to say something true.“).
+- Ausweichen (`q_victoria_hidden`): ab dem Tag sitzt sie nachmittags im Ruheraum der Krankenstation (Nurse Moreau lässt sie), Frager finden sie nicht.
+
+## Ton
+Leicht komisch bei den Fragern, dann ernst; Victoria findet ihren Ausweg selbst.
+
+## Offene Fäden
+- Ruheraum der Krankenstation als Annahme (OPEN O-320).
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus dem Code
+
+**Code-Szenen** (4, zusammen ~767 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_victoria_ask_nathan` — 71-q-victoria.js:516 · ~249 Wörter
+- `q_victoria_ask_marit` — 71-q-victoria.js:541 · ~197 Wörter
+- `q_victoria_ask_ravi` — 71-q-victoria.js:564 · ~168 Wörter
+- `q_victoria_hide` — 71-q-victoria.js:407 · ~153 Wörter
+
+**Auslöser:**
+- Ereignis `ev_q_victoria_nathan` → `q_victoria_ask_nathan` 15:00–16:30
+- Ereignis `ev_q_victoria_marit` → `q_victoria_ask_marit` 15:00–16:30
+- Ereignis `ev_q_victoria_ravi` → `q_victoria_ask_ravi` 15:00–16:30
+- aufgerufen von `q_victoria_menu` in `q_victoria_start` (Tag 10–84, „The Whole Truth – Die Vorladung“)
+
+**Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- nichts
+
+**Entscheidungen des Spielers:**
+- `q_victoria_ask_nathan` Auswahl
+  - „"Nathan. Not now. Ask me later, not her."“ → set q_victoria_ask_nathan; Affection nathan -1 (Shooed me off); Affection victoria +1 (Stood in the way of a question)
+  - „"Nathan, Baylee's looking for you. Something about a goat."“ → set q_victoria_ask_nathan; Affection victoria -1 (Told a kind lie in front of me)
+  - „Let her answer.“ → set q_victoria_ask_nathan
+- `q_victoria_ask_marit` Auswahl
+  - „"Marit, she doesn't want to talk about it."“ (nur wenn !!(s.flags || {})["met_" + id]) → set q_victoria_ask_marit; Affection victoria +1 (Stood in the way of a question)
+  - „"She doesn't want to talk about it."“ (nur wenn !f(s)) → set q_victoria_ask_marit; Affection victoria +1 (Stood in the way of a question)
+  - „Let her answer.“ → set q_victoria_ask_marit
+- `q_victoria_ask_ravi` Auswahl
+  - „"There's nothing to hear, Ravi."“ → set q_victoria_ask_ravi; Affection victoria +1 (Stood in the way of a question)
+  - „Let her answer.“ → set q_victoria_ask_ravi
+
+**Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
+- set q_victoria_hidden (`q_victoria_hide`)
+- Affection victoria +2 (Let me think of it myself) (`q_victoria_hide`)
+- Rowan erfährt victoria_x_q_hides („'I must answer what I am asked. I am not obliged to be asked.' When she does not want to …“) (`q_victoria_hide`)
+
+**Figuren (Anzahl Redezeilen):** victoria (8), nathan (4), marit (4), ravi (3)
+
+**Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- nirgends (noch)
+<!-- GEN:END -->

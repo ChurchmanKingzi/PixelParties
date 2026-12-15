@@ -77,6 +77,7 @@ Victoria ist genau, was sie sagt: eine Dame, die sich aus den Romanen ihrer vers
 - **Woche 1:** Orientation am Ende einer Reihe (drei Stunden, bewegte sich nicht; zählte Pippas Bewegungen mit, „Thirty-two.“); Charter: „A beautiful thing with two flaws is the best kind.“; Voice and Stage Presence (die Minute), Casting One mit Cas; Club Fair von der Bank; Bonfire eine Stunde fünfzig („as long as I liked“, Pippa schrieb es auf); Maison Topdeck: Mantel „pigeon's neck“, elf Wochen; Tee mit Miss Montclair sonntags um vier; Strand mit Schuhen, „Sand is for people who enjoy sand“.
 - **Woche 2:** Ladderblatt („down two places and up five“); kommentierte ein Übungsspiel, „wet slate“, jemand schrieb mit; Ms. Laurent bot ihr die zweite Desk beim Freshman Cup an, sie sagte zu (Kalender `victoria_first_cast`, Tag 19).
 - **Spielstärke (entschieden, Spielgestalter 9.12.2026):** Victoria will nicht „gut“ spielen und steht weit unten, aber nicht ganz unten (Platz 144 ist Marit). Mit ihrer geduldigen Art (jede Karte genau wie geschrieben, kein Bluff, keine Eile, beschreibt laut die Bilder) ist sie gegen ungeduldige, auf Tempo angewiesene Spieler fast unschlagbar: Rallye-Ende gegen Sunny (Gauntlet in `rl_finale`). Ladder-Simulation: `EDGE` in `50l-ladder.js` (Sunny, Ashton, Nathan, Ed, Viktor, Trixie, Magnus). Sie fordert kaum jemanden.
+- **Eigene Quest „The Whole Truth“ (gebaut 15.12.2026, 71-q-victoria.js; Start ab Tag 10 werktags nachmittags auf dem Quad):** Nach dem Clip in der Rare Hall (letzter Frühling, Tag der offenen Tür, ihr Kommentar zum Moonlight Butterfly; neu hochgeladen von Brants Telefon) löschte Ophelia nachts das ganze Archiv von „The Top Deck“. Victoria sagt die Vorladung Wort für Wort auf und will aussagen: „She has looked after me for eight years. It is my turn.“ Sie sitzt bis zur Anhörung werktags 14–17 auf ihrer Bank (oder im Ruheraum der Krankenstation: „I must answer what I am asked. I am not obliged to be asked.“). Gefragt sagt sie alles, auch die Liste (grünes Notizbuch, elf Namen, Brant dreimal); um Weglassen gebeten: „You are asking me to be less than true. I cannot be less.“ Interview bei Bex ohne Schnitt („They laughed, and I was describing a very good painting.“). In der Anhörung ihr ungefragter Satz an Ophelia: „I do not need anyone to stand in front of me. I should like you beside me.“ Danach schenkt sie Rowan das Band des Tages („You sat beside me. That is what it is for.“); `q_victoria_ending` A/B/B2/C, `q_victoria_rib` (Farbe), `q_victoria_decided` (Rowan hielt sie mit Ophelia heraus: „You decided for me. You were kind. You decided for me.“). Nicht wiederholen: die Vorladung, „It is my turn“, den Satz an Ophelia, das Band.
 - **Running Gags:** „the Thursday“ (nie erklären); einundvierzig; „Is this a joke?“; Herring silver.
 - **Flags, auf die Text reagieren muss:** `victoria_plain` / `victoria_sat` (er saß still bzw. fragte schlicht: „the left side of the bench“), `victoria_hurried` (auf der Fähre laut und schnell; bisher ungelesen), `chat_victoria_cold_1` (falsches „it just decided“), `chat_victoria_cold_2` („you won't have to manage“), `victoria_game_after_docks` (Spielversprechen; `post_placement` erinnert daran), `talk_victoria_card` (er las ihre Karte vor, mit Erlaubnis), `mn_pippa_victoria` (Rowan fragte Pippa, ob Victoria jemanden sieht; Pippa versprach, zu fragen).
 - **Flags, die niemand liest (Anknüpfung):** `victoria_hurried`, `chal_victoria_no`, `deck_skipped_victoria`, `mn_pippa_victoria` (für Victoria), `t8_tinka_victoria`.
@@ -96,7 +97,7 @@ Victoria ist genau, was sie sagt: eine Dame, die sich aus den Romanen ihrer vers
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · CM · rare R203 · Deck „Pretty Things (a mishmash chosen for the art)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (27)
+### Auftritte in erzählten Szenen (35)
 
 - Tag 1 08:00 · `meet_victoria` (character/optional, 132 Zeilen) — Unter der einzigen trockenen Markise am Heck sitzt Victoria Capulet mit Spitzenschirm und schaut auf das Kielwasser; sie beantwortet eine Sache nach der andere…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 5 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -117,6 +118,14 @@ Victoria ist genau, was sie sagt: eine Dame, die sich aus den Romanen ihrer vers
 - Tag 2 · `rl_teammates` (spine/optional, 4 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
 - Tag 4 11:15 · `lunch_4_tables` (frame/branch, 4 Zeilen) — Bei Nathan und Baylee wird die Feuerregel geprüft: Hat Rowan am Vortag „alles“ versprochen, fordert Nathan es ein. Bei der Kandidatin aus Truth or Dare (oder o…
 - Tag 5 11:15 · `lunch_5_tables` (frame/branch, 6 Zeilen) — Bei Nathan und Baylee geht es um die Hausaufgabe (eine Karte fragen, warum man sie liebt) und um Baylees Unbehagen am Wasser. Bei der Partnerin des Mixers (ode…
+- Tag 10–90 14:00 · `q_victoria_rules` (side/skippable, 4 Zeilen) — Ms. Kirishima kennt die Anhörungsordnung auswendig: Nach Artikel vier werden die Fragen schriftlich vorab gestellt und einzeln beantwortet, eine Stimme zur Zei…
+- Tag 10–90 14:00 · `q_victoria_clip` (side/skippable, 11 Zeilen) — Victoria kennt keine Gesichter, aber das Telefon: goldene Hülle, Kratzer, Bulldogge mit Goldkette, Ringe an drei Fingern, lachte zuerst. Bex erkennt ihren eige…
+- Tag 10–84 14:15 · `q_victoria_start` (side/skippable, 18 Zeilen) — Victoria kommt über den Quad und sagt die Vorladung ihrer Schwester Wort für Wort auf: Ophelia hat in der Nacht nach dem Clip alle 61 Folgen von „The Top Deck“…
+- Tag 11–90 14:00 · `q_victoria_list` (side/skippable, 28 Zeilen) — Victoria sagt die Fragen des Ausschusses der Reihe nach auf. In der Probe antwortet sie genau so, wie sie am Tag antworten wird: Auf „Has your sister done anyt…
+- Tag 11–90 15:00 · `q_victoria_askers` (side/skippable, 8 Zeilen) — Nathan, Marit und Ravi kommen an je einem Tag an Victorias Bank und fragen nach der Schwester. Rowan kann sie abfangen; sonst erzählt Victoria alles, samt List…
+- Tag 11–90 18:00 · `q_victoria_dont` (side/skippable, 10 Zeilen) — Ophelia fängt Rowan abends ab: „Don't.“ Victoria würde vor dem Ausschuss alles sagen, auch was Ophelias ist. Rowan verspricht, sie herauszuhalten (Ophelia verz…
+- Tag 12–90 19:00 · `q_victoria_interview` (side/skippable, 3 Zeilen) — Bex nimmt Victoria ohne Schnitt auf, mit dem Telefon auf Kinnhöhe. Victoria beschreibt vier Minuten lang den Moonlight Butterfly. Auf die Frage, ob es sie stör…
+- Tag 16–97 15:30 · `q_victoria_hearing` (side/skippable, 29 Zeilen) — Pippa holt Rowan. Mit Antrag liest Ms. Kirishima die Fragen der Reihe nach, Victoria beantwortet jede ganz, Rowan sitzt neben ihr und spricht nicht. Dann ihr u…
 - Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `rl_tips`, `date_pippa`, `cup_r1`, `cup_watch`
 
 ### Kennenlernen (`met_victoria`)
@@ -124,7 +133,7 @@ Victoria ist genau, was sie sagt: eine Dame, die sich aus den Romanen ihrer vers
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_victoria` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
 - Möglich auch in: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), Freetime victoria, `rl_start` (Tag 2, „Auslosung der Rallye-Teams auf dem Market Square“)
 
-### Was Rowan über Victoria Capulet erfahren kann (62 Fakten)
+### Was Rowan über Victoria Capulet erfahren kann (69 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -139,6 +148,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `victoria_x_ophelia_protects` [relation] Her sister Ophelia has told her to say her name if anybody is unkind. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `victoria_x_parasol` [habit] She carries a lace parasol for the sun, and in case the sea tries anything. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht met_victoria › Option „"Is that for the sun, or in case the sea trie…]; `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht met_victoria › Option „"Hey, you, in the lace! What's the story with…]; `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]; `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `bf_crowd` (Tag 5, „Die anderen Wohnheime kommen“); +1
 - `victoria_x_practices_jokes` [habit] She practices jokes, because she has been told that she does not make them. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht met_victoria › Option „"Excuse me. I'm Rowan. Is it all right if I s…]
+- `victoria_x_q_hides` [habit, tief] 'I must answer what I am asked. I am not obliged to be asked.' When she does not want to be asked something, she sits in the back room of the infirmary. — *möglich*: `q_victoria_askers` (Tag 11–90, „The Whole Truth – Die Frager“)
 - `victoria_x_rare_hall` [history] She lives in Rare Hall, room 203. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht met_victoria]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `victoria_x_refused_lunch` [history] She was not meant to come to the Academy, and refused luncheon for nine days until she was allowed. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]
 - `victoria_x_remembers_colors` [skill] She remembers exactly which blue anything was; she found Eloise's line on the board from across the Quad. — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
@@ -157,6 +167,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `victoria_9` [trait] Loud rooms, flickering holograms and sudden touch are painful to her, and she will simply leave. — *möglich*: Freetime pippa [wenn nicht !s.flags["met_" + id] › wenn nicht at(id, s) === k › wenn nicht at(i…]; Freetime victoria [wenn !s.flags["met_" + id]]; Freetime victoria [wenn nicht !s.flags["met_" + id] › wenn at(id, s) === k]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `victoria_10` [trait] She has never been asked what she wants, only what she needs. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht met_victoria › Option „"The second floor. Then you might get a view …]; `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht isle_victoria_done › Option „"Did you choose the bench, or did she?"“]
 - `victoria_x_looks_beside` [trait] She does not look at you; she looks just next to you, which Pippa thinks is the kindest thing. — *möglich*: Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})["met_" + id]]; Freetime victoria [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]; Freetime victoria [wenn !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn !(s.flags …]
+- `victoria_x_q_phone` [trait] She does not keep faces, but she remembers everything else: the telephone the clip was played on had a gold case, a scratch and a bulldog sticker, and the hand that held it wore rings on three fingers. — *möglich*: `q_victoria_clip` (Tag 10–90, „The Whole Truth – Wer den Clip hochlud“)
 - `victoria_x_as_long_as_liked` [event] At the Bonfire Mixer she found out that 'as long as I like' is one hour and fifty minutes, and had Pippa write it down. — *möglich*: Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
 - `victoria_x_chose_end_of_row` [event] On her first evening she chose something for her own card: 'the end of a row' at Orientation, and sat there three hours without moving. — *möglich*: `or_hall` (Tag 2, „Orientation in der Monia Hall“) [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
 - `victoria_x_gave_map` [event] She drew Pippa's route to the Tide Pools on a napkin and thanked Rowan for asking Pippa the right question. — *möglich*: `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“) [über lt5_love › wenn ROUTE(s) === id]
@@ -164,10 +175,15 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `victoria_x_placement` [event] She went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime cas [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `victoria_x_placement_r1` [event] She lost to Pippa in her first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `victoria_x_placement_r2` [event] She lost to Cas in her second placement game. — *möglich*: `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `victoria_x_q_motion` [event] She lodged a motion of her own for written questions at Ophelia's hearing: she cannot follow more than two people speaking, and will answer everything she is asked. — *möglich*: `q_victoria_rules` (Tag 10–90, „The Whole Truth – Artikel vier“)
+- `victoria_x_q_summons` [event] She read the summons for her sister's hearing because it lay face up, and can say it back word for word, down to the V of the signature going below the line. — *möglich*: `q_victoria_start` (Tag 10–84, „The Whole Truth – Die Vorladung“)
 - `victoria_x_second_desk` [event] On the Freshman Cup's second desk she said nothing about the game and described the cards instead, borders, palettes, a sorrowful Creature, in complete sentences; the chat asked for more of her. — *möglich*: `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“); `cup_watch` (Tag 19, „Cup von außen“)
 - `victoria_x_writes_on_card` [event] She has begun writing on Pippa's card in her own hand: 'enjoyed: beach', then 'Fountain, four o'clock'. — *möglich*: Freetime victoria [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `victoria_x_beaches` [opinion] She says beaches are for people who enjoy sand. — *möglich*: Freetime ophelia [wenn nicht !s.flags["met_" + id] › wenn nicht !!s.flags[seen]]
 - `victoria_x_how_quaint` [opinion] Told by Nathan that Rowan was the Wildcard, she said 'how quaint', nicely. — *möglich*: `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [wenn nicht !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › wenn ship_k…]
+- `victoria_x_q_decided` [opinion, tief] When Rowan agreed with Ophelia to keep her out of the hearing: 'You decided for me. You were kind. You decided for me.' — *möglich*: `q_victoria_hearing` (Tag 16–97, „The Whole Truth – Die Anhörung und die Bank“)
+- `victoria_x_q_my_turn` [opinion, tief] About Ophelia's hearing: 'She has looked after me for eight years. It is my turn.' — *möglich*: `q_victoria_start` (Tag 10–84, „The Whole Truth – Die Vorladung“)
+- `victoria_x_q_sentence` [opinion, tief] To her sister, at the hearing: 'I saw the clip. I did not mind. I do not need anyone to stand in front of me. I should like you beside me.' — *möglich*: `q_victoria_hearing` (Tag 16–97, „The Whole Truth – Die Anhörung und die Bank“) [wenn !!VS(s, "motion")]
 - `victoria_want` [want, tief] To be allowed to choose something for herself and have it stand. — *möglich*: Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `victoria_x_fountain_club` [want] She would found 'a club for sitting by the fountain at four', with very few members and no meetings, and be its president. — *möglich*: Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `victoria_x_fountain_four` [want, tief] Given anything for her card, she would choose: 'Fountain. Four o'clock. Alone, but with somebody arriving at a quarter past.' — *möglich*: Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
@@ -218,7 +234,7 @@ Romance (slow, gentle, wholly on her terms; she must never be taken advantage of
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("victoria", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +2 → mindestens 10.
-- Quellen (72):
+- Quellen (92):
   - +3 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Asked her plainly“ [wenn nicht met_victoria › Option „"Excuse me. I'm Rowan. Is it all right if I s…]
   - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Waited for her answer“ [wenn nicht met_victoria › Option „"Is that for the sun, or in case the sea trie…]
   - -1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Hurried her“ [wenn nicht met_victoria › Option „"Hey, you, in the lace! What's the story with…]
@@ -251,6 +267,26 @@ Romance (slow, gentle, wholly on her terms; she must never be taken advantage of
   - +1 `or_hall` (Tag 2, „Orientation in der Monia Hall“) „Asked about her stillness without teasing“ [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k › Option „"How long …]
   - +1 `or_hall` (Tag 2, „Orientation in der Monia Hall“) „Respected the end of her row“ [wenn s.vars.or_seat === k › Option „"I won't be the first."“]
   - **+2** `rl_finale` (Tag 2, „Gauntlet und Siegerehrung der Town Rally“) „Won the Town Rally's Gauntlet board beside you“
+  - +2 `q_victoria_start` (Tag 10–84, „The Whole Truth – Die Vorladung“) „Asked what I wanted“ [Option „"What do you want to do?"“]
+  - +1 `q_victoria_start` (Tag 10–84, „The Whole Truth – Die Vorladung“) „Said he would find out“ [Option „"I'll find out how it works."“]
+  - +2 `q_victoria_rules` (Tag 10–90, „The Whole Truth – Artikel vier“) „Let me write it myself“ [Option „"Let's write it together. You say it, I'll help with the wording."“]
+  - -1 `q_victoria_rules` (Tag 10–90, „The Whole Truth – Artikel vier“) „Wrote it for me“ [Option „"I'll write it for you. You just sign."“]
+  - -2 `q_victoria_clip` (Tag 10–90, „The Whole Truth – Wer den Clip hochlud“) „Promised for me“ [wenn !!(s.flags || {})[k]]
+  - +1 `q_victoria_clip` (Tag 10–90, „The Whole Truth – Wer den Clip hochlud“) „Did not promise for her“ [wenn !(s.flags || {})[k] › Option „"I don't know. Ask her."“]
+  - +1 `q_victoria_clip` (Tag 10–90, „The Whole Truth – Wer den Clip hochlud“) „Asked me first“ [wenn !(s.flags || {})[k]]
+  - +1 `q_victoria_list` (Tag 11–90, „The Whole Truth – Die Fragen und die Probe“) „Practiced with me“ [wenn !(s.flags || {})[k]]
+  - +2 `q_victoria_askers` (Tag 11–90, „The Whole Truth – Die Frager“) „Let me think of it myself“
+  - -2 `q_victoria_list` (Tag 11–90, „The Whole Truth – Die Fragen und die Probe“) „Asked me to leave things out“
+  - +2 `q_victoria_dont` (Tag 11–90, „The Whole Truth – „Don’t.““) „Let me tell her myself“
+  - +1 `q_victoria_dont` (Tag 11–90, „The Whole Truth – „Don’t.““) „Left it to me“ [Option „"It's her decision. Not mine. Not yours."“]
+  - +1 `q_victoria_askers` (Tag 11–90, „The Whole Truth – Die Frager“) „Stood in the way of a question“ [Option „"Nathan. Not now. Ask me later, not her."“]
+  - -1 `q_victoria_askers` (Tag 11–90, „The Whole Truth – Die Frager“) „Told a kind lie in front of me“ [Option „"Nathan, Baylee's looking for you. Something about a goat."“]
+  - +1 `q_victoria_askers` (Tag 11–90, „The Whole Truth – Die Frager“) „Stood in the way of a question“ [Option „"Marit, she doesn't want to talk about it."“ › wenn !!(s.flags || {})["…]
+  - +1 `q_victoria_askers` (Tag 11–90, „The Whole Truth – Die Frager“) „Stood in the way of a question“ [Option „"She doesn't want to talk about it."“ › wenn !f(s)]
+  - +1 `q_victoria_askers` (Tag 11–90, „The Whole Truth – Die Frager“) „Stood in the way of a question“ [Option „"There's nothing to hear, Ravi."“]
+  - +2 `q_victoria_interview` (Tag 12–90, „The Whole Truth – Das Interview“) „Sat beside me for the interview“
+  - +3 `q_victoria_hearing` (Tag 16–97, „The Whole Truth – Die Anhörung und die Bank“) „Sat beside me“ [wenn !f(s)]
+  - +1 `q_victoria_hearing` (Tag 16–97, „The Whole Truth – Die Anhörung und die Bank“) „Came anyway“ [wenn e.indexOf(VS(s, "ending")) >= 0]
   - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
@@ -269,27 +305,7 @@ Romance (slow, gentle, wholly on her terms; she must never be taken advantage of
   - -1 Freetime victoria „Wanted to change the plan“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - -1 Freetime victoria „Hurried her“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +2 Freetime victoria „Sat at the other end of my table“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - -1 Freetime victoria „Fussed over my breakfast“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime victoria „Asked about the card“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - -1 Freetime victoria „Suggested Monday's color“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime victoria „Asked how I choose“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +2 Freetime victoria „Helped me choose in the window light“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - -1 Freetime victoria „Told her a kind lie“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime victoria „Asked her to describe a card“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime victoria „Called it a compliment“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime victoria „Asked what she would want“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime victoria „Asked instead of doing“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime victoria „Asked about the noise“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
-  - +1 Freetime victoria „Noticed her sister“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
-  - -1 Freetime victoria „Made a joke at her expense“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
-  - +1 Freetime victoria „Liked her number“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
-  - -1 Freetime victoria „Changed her plans“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime victoria „Liked the color“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime victoria „Suggested something she could manage“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +2 Freetime victoria „Offered her his arm“ [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
-  - +1 Freetime victoria „Asked whether she was enjoying it“ [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
-  - -1 Freetime victoria „Made it bigger to be kind“ [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
-  - … und 2 weitere
+  - … und 22 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -328,6 +344,28 @@ Romance (slow, gentle, wholly on her terms; she must never be taken advantage of
 - `deck_skipped_victoria` ← `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) → nirgends gelesen
 - `isle_victoria_knew` ← `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) → `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“)
 - `mn_pippa_victoria` ← `mn_pippa` (Tag 11, „Neben Pippa im Kino“) → `mn_pippa` (Tag 11, „Neben Pippa im Kino“)
+- `q_victoria_after` ← `q_victoria_hearing` (Tag 16–97, „The Whole Truth – Die Anhörung und die Bank“) → `q_victoria_hearing` (Tag 16–97, „The Whole Truth – Die Anhörung und die Bank“)
+- `q_victoria_broke` ← `q_victoria_dont` (Tag 11–90, „The Whole Truth – „Don’t.““) → nirgends gelesen
+- `q_victoria_c_cut` ← `q_victoria_clip` (Tag 10–90, „The Whole Truth – Wer den Clip hochlud“) → nirgends gelesen
+- `q_victoria_c_infirmary` ← `q_victoria_clip` (Tag 10–90, „The Whole Truth – Wer den Clip hochlud“) → nirgends gelesen
+- `q_victoria_c_laugh` ← `q_victoria_clip` (Tag 10–90, „The Whole Truth – Wer den Clip hochlud“) → nirgends gelesen
+- `q_victoria_c_phone` ← `q_victoria_clip` (Tag 10–90, „The Whole Truth – Wer den Clip hochlud“) → nirgends gelesen
+- `q_victoria_c_sticker` ← `q_victoria_clip` (Tag 10–90, „The Whole Truth – Wer den Clip hochlud“) → nirgends gelesen
+- `q_victoria_cas_talk` ← `q_victoria_list` (Tag 11–90, „The Whole Truth – Die Fragen und die Probe“) → nirgends gelesen
+- `q_victoria_deal_on` ← `q_victoria_clip` (Tag 10–90, „The Whole Truth – Wer den Clip hochlud“) → Logik in 71-q-victoria.js
+- `q_victoria_deal_promised` ← `q_victoria_clip` (Tag 10–90, „The Whole Truth – Wer den Clip hochlud“) → nirgends gelesen
+- `q_victoria_decided` ← `q_victoria_hearing` (Tag 16–97, „The Whole Truth – Die Anhörung und die Bank“) → nirgends gelesen
+- `q_victoria_dont` ← `q_victoria_dont` (Tag 11–90, „The Whole Truth – „Don’t.““) → Logik in 71-q-victoria.js
+- `q_victoria_h_told` ← `q_victoria_archive` (Tag 10–90, „The Whole Truth – Das Archiv“) → Logik in 71-q-victoria.js
+- `q_victoria_list_heard` ← `q_victoria_list` (Tag 11–90, „The Whole Truth – Die Fragen und die Probe“) → nirgends gelesen
+- `q_victoria_omit` ← `q_victoria_list` (Tag 11–90, „The Whole Truth – Die Fragen und die Probe“) → Logik in 71-q-victoria.js
+- `q_victoria_oph_cold` ← `q_victoria_rules` (Tag 10–90, „The Whole Truth – Artikel vier“) → `q_victoria_dont` (Tag 11–90, „The Whole Truth – „Don’t.““), Logik in 71-q-victoria.js
+- `q_victoria_oph_cold_told` ← `q_victoria_dont` (Tag 11–90, „The Whole Truth – „Don’t.““) → nirgends gelesen
+- `q_victoria_rehearsed` ← `q_victoria_list` (Tag 11–90, „The Whole Truth – Die Fragen und die Probe“) → nirgends gelesen
+- `q_victoria_ribbon` ← `q_victoria_hearing` (Tag 16–97, „The Whole Truth – Die Anhörung und die Bank“) → nirgends gelesen
+- `q_victoria_rules` ← `q_victoria_rules` (Tag 10–90, „The Whole Truth – Artikel vier“) → Logik in 71-q-victoria.js
+- `q_victoria_stop_asked` ← `q_victoria_archive` (Tag 10–90, „The Whole Truth – Das Archiv“) → nirgends gelesen
+- `q_victoria_told` ← `q_victoria_dont` (Tag 11–90, „The Whole Truth – „Don’t.““) → Logik in 71-q-victoria.js
 - `t8_tinka_victoria` ← System 94-town-a.js → nirgends gelesen
 - `victoria_game_after_docks` ← `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) → `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“), Freetime victoria
 - `victoria_hurried` ← `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) → nirgends gelesen

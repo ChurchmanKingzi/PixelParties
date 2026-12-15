@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 526 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 73 · side/skippable 116 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
+Karten: 536 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 73 · side/skippable 126 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -718,6 +718,13 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 9–14 (frei im Zeitraum)
 
 - 18:00 [Ashton und Sammy über die zweite Staffel](scenes/a1/d09/as_season.md) `side` `optional` — Im Little Theater streiten Ashton und Sammy über die zweite Staffel ihrer Serie, wie in Truth or Dare angedroht. Rowan kann Partei ergreifen, ein Unentschieden ausrufen oder gehen; am Ende gibt Ashton Sammy den ersten Rat als Mentor.
+### Tag 9–87 (frei im Zeitraum)
+
+**Abend / Rare Hall, Lobby**
+
+- 18:00 [The Whole Truth – Brant in der Lobby (rückwirkend)](scenes/a1/d09/q_victoria_mimic.md) `side` `skippable` — Abends in der Lobby der Rare Hall äfft Brant für zwei Zweitjährige Victorias Stimme nach und lacht einen Takt vor den anderen. Victoria liest drüben im grünen Sessel und blättert genau dann um, wann sie wollte. Rowan kann nicht sagen, ob sie es gehört hat.
+### Tag 9–14 (frei im Zeitraum)
+
 **Bewegung II „Rope“**
 
 - 19:30 [Riffgang unter dem Cliff Path](scenes/a1/d09/umb_second_walk.md) `main` `skippable` — Nach dem Abendessen kommt Viktor mit Stiefeln und ohne Seil auf den Steg und nickt nach Westen. Geht Rowan mit, wandern sie bei Ebbe im Mondlicht über das Riff unter dem Cliff Path; Viktor zeigt, dass die offizielle Karte das Riff hundert Meter falsch hat. Schweigen oder nach seiner Karte fragen bringt Vertrauen; „Who are you looking for?“ beendet den Gang früh.
@@ -818,11 +825,27 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Werktagnachmittag / Haupttor vor dem Campus Store**
 
 - 14:00 [Keeley I – Ein Brief mit zwei Poststempeln](scenes/a1/d10/q_tobias_start.md) `side` `skippable` — Cati bringt Tobias einen weitergeleiteten Brief. Keeley schreibt von allem und fragt um nichts; zwischen den Zeilen eine Klassenfahrt nach Harlow für 45 Bucks, „not bothered anyway“. Tobias denkt an Ashtons Manschettenknöpfe. Rowan sagt „It has to be clean.“, bietet Geld an (abgelehnt, als Darlehen zehn) oder schweigt; dann liegen die Knöpfe am nächsten Tag wieder auf Ashtons Kissen. Tobias nennt den Namen seiner Schwester und plant ehrliche Schichten.
+### Tag 10–90 (frei im Zeitraum)
+
+**Nachmittag / Faculty Wing, Quad**
+
+- 14:00 [The Whole Truth – Artikel vier](scenes/a1/d10/q_victoria_rules.md) `side` `skippable` — Ms. Kirishima kennt die Anhörungsordnung auswendig: Nach Artikel vier werden die Fragen schriftlich vorab gestellt und einzeln beantwortet, eine Stimme zur Zeit, ein Begleiter neben der Zeugin, der zwei eigene Fragen einreichen darf. Den Antrag muss Victoria selbst stellen; Rowan schreibt ihn mit ihr oder für sie. Später reicht Rowan bei Ms. Kirishima seine zwei Fragen ein (Pixel-Oberfläche).
+**Nachmittag und Abend / Quad, Broadcast Studio, Mess, Krankenstation**
+
+- 14:00 [The Whole Truth – Wer den Clip hochlud](scenes/a1/d10/q_victoria_clip.md) `side` `skippable` — Victoria kennt keine Gesichter, aber das Telefon: goldene Hülle, Kratzer, Bulldogge mit Goldkette, Ringe an drei Fingern, lachte zuerst. Bex erkennt ihren eigenen Schnitt vom letzten Frühling. Pippa kennt den Aufkleber, Trixie den, der vor dem Witz lacht. Nennt Rowan Bex den richtigen Namen (Brant), bietet sie einen Handel an: Klage abschwächen oder ihre Frage streichen, Preis ein ungeschnittenes Interview mit Victoria.
+### Tag 10–84 (frei im Zeitraum)
+
+**Nachmittag / Quad (campus_core)**
+
+- 14:15 [The Whole Truth – Die Vorladung](scenes/a1/d10/q_victoria_start.md) `side` `skippable` — Victoria kommt über den Quad und sagt die Vorladung ihrer Schwester Wort für Wort auf: Ophelia hat in der Nacht nach dem Clip alle 61 Folgen von „The Top Deck“ gelöscht, Anhörung im Büro der Kanzlerin, Ausschluss angedroht. Victoria will aussagen: „She has looked after me for eight years. It is my turn.“ Sie bittet Rowan herauszufinden, wie eine Anhörung geht.
 ### Tag 10
 
 - 15:00 [Eds erste Blowhole-Expedition](scenes/a1/d10/ed_exped1.md) `side` `mandatory` — An den Tide Pools wagt Ed seine erste Expedition zum Blowhole. Rowan hält seinen Gürtel, zählt die Wellen, lässt ihn gehen (Ed schürft sich das Knie, Viktor zieht ihn raus) oder hält ihn ab.
 ### Tag 10–90 (frei im Zeitraum)
 
+**Nachmittag und Abend / Trial Dome, Broadcast Studio**
+
+- 16:00 [The Whole Truth – Das Archiv](scenes/a1/d10/q_victoria_archive.md) `side` `skippable` — Professor Helical erklärt, dass Gelöschtes nur vergessen ist, bis etwas darüber geschrieben wird; jeder Abend, an dem Bex weiter aufnimmt, frisst davon. Rowan muss Bex überreden, dunkel zu bleiben („Stop streaming? Do you know what you're asking?“). Am Morgen danach holt Helical den Rechner, zwei Tage später ist er zurück.
 **Nachmittag / Rare Hall**
 
 - 16:15 [Under Sixteen III – The Six O'Clock Ding](scenes/a1/d10/q_branden_plan.md) `side` `skippable` — Am Streichtag sitzt Branden auf der Bank unter der Laterne vor der Rare Hall und kippt einen Socken aus: vier Küchenwecker (Henne eine Stunde, Tomate 45, Rakete 30, Ei 15 Minuten), vier Verstecke in der Halle und ein Heftblatt mit Annis Fahrplan. Um Punkt sechs sollen alle vier klingeln, wenn alle zum Abendessen herunterkommen. Rowan ist der Zeitnehmer; Branden darf nicht hinein, Anni kennt sein Gesicht. Um sechs die Auswertung und die Lehre: „You knew when Anni does her thing, so you were where she WASN'T. That's what the big kids do to ME.“
@@ -883,6 +906,14 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Nachmittag / Student Lounge**
 
 - 14:00 [Under Sixteen IV – Sechs, und er sieht es kommen](scenes/a1/d11/q_branden_game3.md) `side` `skippable` — Partie 3, bis Zug sechs. Branden passt auf: Zum ersten Mal sieht er die schnelle Niederlage kommen, Züge bevor sie da ist („Before, it just CAME.“), oder er hält sogar durch. Danach schreibt er etwas hinten auf den Zettel, das Rowan nicht sehen darf, und lädt ihn zum Freitagsfeuer ein.
+### Tag 11–90 (frei im Zeitraum)
+
+**Nachmittag / Quad**
+
+- 14:00 [The Whole Truth – Die Fragen und die Probe](scenes/a1/d11/q_victoria_list.md) `side` `skippable` — Victoria sagt die Fragen des Ausschusses der Reihe nach auf. In der Probe antwortet sie genau so, wie sie am Tag antworten wird: Auf „Has your sister done anything like this before?“ kommt die ganze Liste heraus, elf Namen in einem grünen Notizbuch, Brant dreimal. Wer sie bittet, etwas wegzulassen, hört: „You are asking me to be less than true. I cannot be less.“ Mr. Abernathy fürchtet, als der Junge mit dem Schlüssel genannt zu werden.
+**Nachmittag / Quad; Krankenstation**
+
+- 15:00 [The Whole Truth – Die Frager](scenes/a1/d11/q_victoria_askers.md) `side` `skippable` — Nathan, Marit und Ravi kommen an je einem Tag an Victorias Bank und fragen nach der Schwester. Rowan kann sie abfangen; sonst erzählt Victoria alles, samt Liste, und die Kanzlerin hört davon (zusätzliche Frage V_LIST). Victoria kann selbst darauf kommen, nicht gefragt zu werden: „I must answer what I am asked. I am not obliged to be asked.“
 ### Tag 11
 
 **Nachmittag**
@@ -898,6 +929,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Abend / Mulligan Fields im Gewitter**
 
 - 17:00 [Before the Storm III – Fünf Aufgaben, drei Paar Hände](scenes/a1/d11/q_baylee_storm.md) `side` `skippable` — Am Sturmabend holt Baylee Rowan mit zwei Ölzeugen an den Commons ab („Time.“), oder Rowan kommt selbst. Auf dem Hof zählt Hattie im Regen fünf Aufgaben auf: das letzte Heu, Ansels Läden, die Hühner, der Trog, Eddas Stöcke in Honey Hollow. Rowan entscheidet, was er tut; jede Aufgabe ist eine Stelle auf der Karte und kostet Zeit, und der Sturm nimmt sich Wege: ein Ast über dem Weg nach Honey Hollow, die Flut auf der Wiese.
+### Tag 11–90 (frei im Zeitraum)
+
+**Abend / Campus; Nachmittag / Quad**
+
+- 18:00 [The Whole Truth – „Don’t.“](scenes/a1/d11/q_victoria_dont.md) `side` `skippable` — Ophelia fängt Rowan abends ab: „Don't.“ Victoria würde vor dem Ausschuss alles sagen, auch was Ophelias ist. Rowan verspricht, sie herauszuhalten (Ophelia verzichtet auf Zeugen), oder weigert sich. Victoria kann es Ophelia selbst sagen (Ophelia hinter dem dritten Pfeiler: „Don't.“ – „I am going to.“). Wer versprochen hat, kann es Victoria gestehen.
 ### Tag 11–63 (frei im Zeitraum)
 
 **Abend**
@@ -977,6 +1013,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Abend / Veranda von Bungalow 7**
 
 - 19:00 [Before the Storm VI – Gigantisaur Chimera, Satz für Satz](scenes/a1/d12/q_baylee_read.md) `side` `skippable` — Abends auf der Veranda von sieben hält Baylee eine Gigantisaur Chimera unter die Lampe: „Long one.“ Er rückt auf der Stufe, die Karte zwischen beiden. Rowan liest den Text Satz für Satz vor, ohne zu drängen; Baylee zählt die drei verschiedenen Gigantisaurs an den Fingern ab und rechnet den Schaden selbst aus. Dann liest er die Karte allein von vorn, jedes Wort.
+### Tag 12–90 (frei im Zeitraum)
+
+**Abend / Broadcast Studio**
+
+- 19:00 [The Whole Truth – Das Interview](scenes/a1/d12/q_victoria_interview.md) `side` `skippable` — Bex nimmt Victoria ohne Schnitt auf, mit dem Telefon auf Kinnhöhe. Victoria beschreibt vier Minuten lang den Moonlight Butterfly. Auf die Frage, ob es sie störte, dass sie lachten: „They laughed, and I was describing a very good painting.“ Bex fragt nicht nach Ophelia.
 ### Tag 12
 
 **First Friday**
@@ -1148,6 +1189,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung III „Inside“**
 
 - 14:30 [Eds Expedition zum Zaun](scenes/a1/d16/umb_ed_two.md) `main` `skippable` — Ed (mit geborgtem Seil), Tomi (neutral, aber mit Wettbuch) und Trixie (mit Einmachglas) ziehen mit Rowan bei Tag zu Umbra House. Ed findet die mit Gartendraht geflickte Zaunlücke: „Somebody's been IN.“ Rowan lenkt ihn ab (Mr. Grieve), lässt ihn hindurch (am Gürtel zurückziehen oder Silas kommt dazu) oder führt alle zu einem besseren Ziel: dem Felssims über dem Wasserfall.
+### Tag 16–97 (frei im Zeitraum)
+
+**Nachmittag / Büro der Kanzlerin, Quad**
+
+- 15:30 [The Whole Truth – Die Anhörung und die Bank](scenes/a1/d16/q_victoria_hearing.md) `side` `skippable` — Pippa holt Rowan. Mit Antrag liest Ms. Kirishima die Fragen der Reihe nach, Victoria beantwortet jede ganz, Rowan sitzt neben ihr und spricht nicht. Dann ihr ungefragter Satz an Ophelia: „I do not need anyone to stand in front of me. I should like you beside me.“ Ohne Antrag wird der Raum zu laut und Victoria geht. Danach auf der Bank: Ophelia setzt sich daneben oder an das andere Ende; Victoria schenkt Rowan ihr Band.
 ### Tag 16–20 (frei im Zeitraum)
 
 **Bewegung III „Inside“**

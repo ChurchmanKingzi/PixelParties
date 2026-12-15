@@ -130,7 +130,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CP · commons B7 · Deck „War Room (War Counselors)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (156)
+### Auftritte in erzählten Szenen (157)
 
 - Tag 1 08:00 · `ferry_prologue` (spine/mandatory, 22 Zeilen) — Rowan wacht um acht Uhr an der Bugreling der Fähre auf, sieht Caldera Key auftauchen und erinnert sich an Laundromat, Online-Ladder, Wildcard-Sieg, Preisdeck u…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 16 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -168,6 +168,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 - Tag 5–26 22:00 · `freya_night` (side/optional, 26 Zeilen) — Freya führt Rowan zur Tür von Bungalow 2 und verlangt dort ein lautes Ja; er kann noch abbrechen. Sagt er Ja, folgen Abblende und Morgen danach mit Kaffee aus …
 - Tag 8–78 08:00 · `q_mikoto_asks` (side/optional, 3 Zeilen) — Solange Stufe 1 läuft, kann Rowan dreizehn Leute fragen, jeweils als Gesprächsoption bei der Figur („Two questions, for Mikoto“): welche Karte sie lieben und w…
 - Tag 8 15:00 · `w2_brant` (side/optional, 6 Zeilen) — Auf den Terraces luchst Brant Kessler Mikoto eine Rare ab. Nathan stellt sich ihm, spielt Brant, verliert zwei eigene Rares und gewinnt Mikotos zurück. Rowan k…
+- Tag 11–90 15:00 · `q_victoria_askers` (side/skippable, 4 Zeilen) — Nathan, Marit und Ravi kommen an je einem Tag an Victorias Bank und fragen nach der Schwester. Rowan kann sie abfangen; sonst erzählt Victoria alles, samt List…
 - Tag 13–25 12:00 · `q_nathan_ways` (side/branch, 39 Zeilen) — Je nach Wahl bringt Rowan Tavita das geordnete Heft (leise, ordentlich, enttäuschend für Nathan), bucht bei Bex einen Sendeplatz, auf dem Nathan live liest, od…
 - Tag 13–75 18:00 · `q_inya_hutch` (side/skippable, 3 Zeilen) — Am Abend danach hat der Auslauf hinter Mamas Küche ein neues Dach (Baylee: „Good roof.“), Nathan hat eine Namensliste (General Carrot – Inya: „Carrots are suga…
 - Tag 13–25 18:30 · `q_nathan_return` (side/skippable, 9 Zeilen) — Brant gibt die Karten zurück, eine nach der anderen, und Nathan liest zu jeder die Zeile aus dem Heft. Mit Mamas Satz im Ohr kann Rowan ihn bitten, es leise zu…
@@ -334,7 +335,7 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
 
 - Start: **14** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("nathan", n)` prüft den Zuwachs ab Start (n = Zielwert − 14).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 14.
-- Quellen (135):
+- Quellen (136):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn $placement_r3 === id › Sieg]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn $placement_r3 === id › Niederlage]
   - +2 `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) „Let him work it out“ [wenn !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › Option „"Nathan. …]
@@ -390,6 +391,7 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
   - +1 `w2_brant` (Tag 8, „Nathan gegen Brant“) „Stayed, even though I didn't listen“ [Option „"Nathan. Don't take the bet."“]
   - -2 `w2_brant` (Tag 8, „Nathan gegen Brant“) „Called it just a trade“ [Option „"Come on, Nathan. It's just a trade."“]
   - +1 `q_mikoto_asks` (Tag 8–78, „Name a Set II – Zehn Antworten“) „Asked for his name for the set“
+  - -1 `q_victoria_askers` (Tag 11–90, „The Whole Truth – Die Frager“) „Shooed me off“ [Option „"Nathan. Not now. Ask me later, not her."“]
   - +1 `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“) „Listened to the notebook“ [Option „"Go on. I'm listening."“]
   - +2 `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“) „Said 'we' about the case“ [Option „"Then we write it down. All of it."“]
   - -1 `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“) „Said nobody would read it“ [Option „"Nathan, nobody's going to read that."“]
@@ -404,8 +406,7 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
   - +1 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Let it be my challenge“ [Option „"Brant himself. Under the Charter."“ › Option „"Your case. Your challen…]
   - +2 `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) „Got me on The Top Deck“
   - +1 `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) „Told me the real thing“ [wenn !!(s.flags || {})[k] › Option „"Don't talk your hand through. Not one card…]
-  - +3 `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) „Won them back“ [wenn nicht !!(s.flags || {})[k] › Sieg]
-  - … und 65 weitere
+  - … und 66 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
