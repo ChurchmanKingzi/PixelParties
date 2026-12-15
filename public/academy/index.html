@@ -66,6 +66,10 @@ button:disabled{opacity:.4;cursor:not-allowed}
 /* bei der Auswahl steht nur die Liste in der Box (der Prompt war die Box davor; mit Back lässt er sich wieder ansehen) */
 #box.picklive #txt,#box.picklive #spk,#box.picklive #more{display:none}
 #choices{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:6px;scrollbar-color:var(--gold) var(--edge);scrollbar-width:thin}
+/* Auswahl mit vielen Optionen (O-235): die Box wächst nach oben mit, bis 62 % der Bühne, statt die letzte Option („See you around“)
+   unter den Rand zu schieben; erst darüber scrollt die Liste. Die Kartenwahl behält ihre feste Höhe. */
+#box.picklive:not(.cardpick){height:auto;min-height:var(--boxH);max-height:62%}
+#box.picklive #choices{gap:5px}
 #choices::-webkit-scrollbar{width:10px}#choices::-webkit-scrollbar-track{background:var(--edge)}#choices::-webkit-scrollbar-thumb{background:var(--gold);border:2px solid var(--edge);border-radius:0}
 #spk{align-self:flex-start;font-family:var(--title);font-size:max(19px,min(2.4vh,1.35vw));background:var(--gold);color:#1a1a2e;padding:0 10px;margin-top:-28px;box-shadow:3px 3px 0 #000000}
 #review{position:absolute;right:10px;top:-14px;font-family:var(--title);font-size:12px;background:var(--cyan);color:#1a1a2e;padding:0 8px;border:2px solid #000000}
@@ -1781,10 +1785,11 @@ const ALPHA = (s) => {
 // SPIELERNAME (Spielgestalter 9.12.2026): Vor- und Nachname wählt der Spieler (s.vars.pn / s.vars.pl). Texte schreiben „Rowan“ und
 //   „Vance“ wörtlich — die Anzeige ersetzt genau diese Wörter (auch ROWAN/VANCE, „Row-Row“, „Vance, R.“; sub() in _tail.html).
 //   NIE fest verdrahten: Initialen, Buchstabieren, Namensraten, Reime oder Spitznamen aus dem Namen. Dafür diese Helfer:
-//   PNAME(s) / LNAME(s) Vor-/Nachname, INIT(s) Initiale des Vornamens ("R"), NAMEGUESS(s) drei Vornamen mit derselben Initiale.
+//   PNAME(s) / LNAME(s) Vor-/Nachname (ohne gewählten Namen der Standardname Roman Carter wie W.player.def, PN/LN in _tail.html,
+//   save-ui.js, game-bridge.js und server.js; O-232), INIT(s) Initiale des Vornamens ("R"), NAMEGUESS(s) drei Vornamen mit derselben Initiale.
 //   Antwort-Optionen sind feste Strings: dort keine Ableitung. Prüfen: node tools/names.js
-const PNAME = (s) => String((s && s.vars && s.vars.pn) || 'Rowan').trim() || 'Rowan';
-const LNAME = (s) => String((s && s.vars && s.vars.pl) || 'Vance').trim() || 'Vance';
+const PNAME = (s) => String((s && s.vars && s.vars.pn) || 'Roman').trim() || 'Roman';
+const LNAME = (s) => String((s && s.vars && s.vars.pl) || 'Carter').trim() || 'Carter';
 const INIT = (s) => PNAME(s).charAt(0).toUpperCase();
 const NAMEGUESS = (s) => {
   const t = { A: ['Arthur', 'Alice', 'Ambrose'], B: ['Bernard', 'Bella', 'Barnaby'], C: ['Charles', 'Clara', 'Cuthbert'], D: ['David', 'Dora', 'Desmond'],

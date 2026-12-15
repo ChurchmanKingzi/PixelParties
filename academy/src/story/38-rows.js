@@ -68,7 +68,7 @@ scene("ferry_maisie", {
     { say: "maisie", text: "\"There. Look at that. Happy as anything.\" She pats the bulkhead the way you would pat a horse. \"Screws, please.\"" },
     LEARN("maisie_x_talks_to_machines"),
     { text: "You hand them up one at a time. The cage goes back on before she so much as glances at her work." },
-    { say: "maisie", text: "\"What d'you play, then? Go on. I'm nosy, and I've a screwdriver in me hand.\"" },
+    { say: "maisie", text: "\"What d'you play, then? Go on. I'm nosy, and I've got a screwdriver in me hand.\"" },
     { choice: [
       { text: "\"Online, mostly. I've never sat at a real table.\"", hint: "Honest", steps: [
         { say: "rowan", text: "\"Online, mostly. I've never sat at a real table.\"" },
@@ -220,7 +220,7 @@ scene("chat_maisie_ferry", {
         { choice: [
           { text: "\"You could offer.\"", steps: [
             { say: "rowan", text: "\"You could offer.\"" },
-            { say: "maisie", text: "\"I could. I'm working up to it. She looks like she might put a curse on me, and I've a soldering iron in me luggage I'd rather stayed lucky.\"" }
+            { say: "maisie", text: "\"I could. I'm working up to it. She looks like she might put a curse on me, and I've got a soldering iron in me luggage I'd rather stayed lucky.\"" }
           ] },
           { text: "\"Maybe she likes striking the matches.\"", steps: [
             { say: "rowan", text: "\"Maybe she likes striking the matches.\"" },
@@ -1286,7 +1286,7 @@ scene("chat_tobias_ferry", {
         { say: "tobias", text: "\"Dead right. Tell her to keep it that way.\"" },
         { flag: "tobias_knows_laundromat" },
         { text: "He looks down the deck, to where the white-and-gold collars have collected in the sun like something expensive that has been spilled." },
-        { say: "tobias", text: "\"Them lot have all got a house to go back to if this goes wrong. I've a holdall.\"" },
+        { say: "tobias", text: "\"Them lot have all got a house to go back to if this goes wrong. I've got a holdall.\"" },
         LEARN("tobias_x_one_holdall"),
         { choice: [
           { text: "\"Is it a good holdall?\"", hint: "Dry", steps: [

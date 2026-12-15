@@ -54,7 +54,7 @@
 // NEUE FLAGS: q_maisie_idea_seen, q_maisie_merrick_air, q_maisie_silas_ok, q_maisie_wren, q_maisie_frames, q_maisie_junho,
 //   q_maisie_junho_asked, q_maisie_keoni, q_maisie_plant, q_maisie_tomi, q_maisie_tomi_yes, q_maisie_gani_hint, q_maisie_limiter,
 //   q_maisie_night_alone, q_maisie_alone_told, q_maisie_gani_told, q_maisie_show_seen, q_maisie_show_missed, q_maisie_ended,
-//   q_maisie_owed, q_maisie_show_late, maisie_table; Vars q_maisie_d0, q_maisie_show, q_maisie_night, q_maisie_why, q_maisie_wren_day, q_maisie_feel (prägt den Lauf in der Sendung), q_maisie_silas_no,
+//   q_maisie_owed, q_maisie_show_late, q_maisie_prep_told, maisie_table; Vars q_maisie_d0, q_maisie_show, q_maisie_night, q_maisie_why, q_maisie_wren_day, q_maisie_feel (prägt den Lauf in der Sendung), q_maisie_silas_no,
 //   maisie_fuse, maisie_table_stage.
 // NEUE FAKTEN: data/knowledge/k86-q-maisie.json. NEUER GEGENSTAND: „Maisie's Fuse“ (sprites-items.js, Text nach vars.maisie_fuse).
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -229,7 +229,7 @@ const IDEA_STEPS = (late) => [
   MA(`"Solder. The good stuff, on the red reel. And eyes for the table: card scanners. Dead's fine, I'll wake 'em. Somebody on this island keeps dead ones, I'd put money on it."`),
   MA(`"And glass. Cut glass, a proper prism, to throw the light where I want it and not where it falls."`),
   MA(`"Then the power. Keoni wired me porch lovely, and it still won't run a studio table. Not for a whole game."`),
-  MA(`"The drawing I can't do. The checking I can't do either: one picture out of place and the whole walk limps, and I'll not see it. I see wires."`),
+  MA(`"The drawing I can't do. The checking I can't do either: one picture out of place and the whole walk limps, and I won't see it. I see wires."`),
   { think: "A motor, solder, scanners, a prism. Somebody who draws. Somebody who checks. Power. And ten days." },
   MA((s) => `"Night before the show I'll want the studio for a proper run. ${DAYNAME(REH(s))}, ten o'clock. You'll come?"`),
   { choice: [
@@ -393,7 +393,7 @@ const FUSE_GIVE = (late) => [
   N((s) => NIGHT(s) === "why" ? "A cartridge fuse, clean at both ends, soldered into a ring of wire so it hangs on a cord. The tag on it is punched out of label tape from her tin."
     : "A cartridge fuse, black at one end, soldered into a ring of wire so it hangs on a cord. The tag on it is punched out of label tape from her tin."),
   N((s) => LABEL[NIGHT(s)] || LABEL.why),
-  MA(`"I've a tin at home. Every part that ever failed on me, with what it taught me. Me dad started it."`),
+  MA(`"I've got a tin at home. Every part that ever failed on me, with what it taught me. Me dad started it."`),
   { when: (s) => NIGHT(s) === "why", ...MA(`"That's the one that didn't blow. It's the cheapest lesson in the tin. I want you to have the cheap one."`) },
   { when: (s) => NIGHT(s) === "dont", ...MA(`"That's the one that blew. You said don't. Next time give us the why, love. I listen to a why."`) },
   { when: (s) => NIGHT(s) === "held", ...MA(`"That's the one that blew. You held the lamp, and I held the wire. That's what the label's for. So neither of us forgets."`) },
@@ -550,9 +550,23 @@ scene("q_maisie_gani_mood", {
     { time: 1, talk: true }
   ]
 });
+// Sendetag vor der Sendung (O-266): Maisie steht von 14 bis 18 Uhr im Studio statt am Hafen (Bühnenplatz unten) und sagt einmal,
+// wie es steht; danach ihre gewöhnliche Zeile.
+scene("q_maisie_show_prep", {
+  steps: [
+    { show: "maisie" },
+    N("Maisie is flat on her back under the studio table with the side panel off and a torch in her teeth. She takes it out to talk."),
+    MA(`"Can't stop, love. Gani's had me count the lamps twice and he's still not happy, so it's a normal day."`),
+    { when: (s) => NIGHT(s) === "why", ...MA(`"Limiter's on. Half bright, all the way. Gani tapped the box and said nowt, which from Gani is a medal."`) },
+    MA(`"Bex wants you in the chair by half six. On air at seven. Bring your deck and your best face, it's the telly."`),
+    { flag: "q_maisie_prep_told" },
+    { time: 1, talk: true }
+  ]
+});
 STORY.talkMood = STORY.talkMood || [];
 STORY.talkMood.push(
   { id: ID, when: (s) => AT_STAGE(3)(s) && NIGHT(s) === "alone" && NF("q_maisie_alone_told")(s), scene: "q_maisie_alone_mood" },
+  { id: ID, when: (s) => SHOW_OPEN(s) && s.minutes < MIN(18) && NF("q_maisie_show_seen")(s) && NF("q_maisie_prep_told")(s), scene: "q_maisie_show_prep" },
   { id: "gani", when: (s) => BURNT(s) && NF("q_maisie_gani_told")(s) && s.day > REH(s) && UP("gani")(s), scene: "q_maisie_gani_mood" }
 );
 
@@ -572,6 +586,9 @@ W.events.push(
 
 // ═══════════════ Bühnenplätze (STORY.stageAt) ═══════════════
 STORY.stageAt = STORY.stageAt || [];
+// Sendetag 14:00–18:00: Maisie richtet im Studio ein (statt Hafen laut Tagesplan, O-266); Ansprechen: Stufen-Szene mit Stimmung q_maisie_show_prep
+STORY.stageAt.push({ id: ID, lid: "broadcast_studio", spot: ["campus_east__1", 10, 8], tag: "q_maisie_prep",
+  when: (s) => { try { return !!s && SHOW_OPEN(s) && NF("q_maisie_show_seen")(s) && s.minutes >= MIN(14) && s.minutes < MIN(18); } catch (e) { return false; } } });
 STORY.stageAt.push({ id: ID, lid: "broadcast_studio", spot: ["campus_east__1", 10, 8], tag: "q_maisie_show", own: true, scene: "q_maisie_show",
   when: (s) => { try { return !!s && SHOW_OPEN(s) && NF("q_maisie_show_seen")(s) && s.minutes >= MIN(18) && s.minutes < MIN(19, 10); } catch (e) { return false; } } });
 STORY.stageAt.push({ id: "gani", lid: "broadcast_studio", spot: ["campus_east__1", 12, 9], tag: "q_maisie_show", own: true, scene: "q_maisie_show",

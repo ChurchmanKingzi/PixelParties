@@ -3,7 +3,8 @@
 #   insel = Einheimische und Seeleute mit eigener Mundart: Silas, Abel, Hob, Jory, Finnian. Bei ihnen nur FREMD (kein Merkmal von
 #   Maisie oder Tobias); ihre Schreibweise bleibt amerikanisch, die Mundart liegt in Satzbau und Wortwahl.
 # Sammelt jede Rede der Figur (dieselbe Sprechererkennung wie tools/us_spelling.py) und meldet:
-#   FREMD   – ein Merkmal der anderen Figur (Tobias sagt nie „love“, „aye“, „owt“ …; Maisie nie „ain't“, „you was“ …)
+#   FREMD   – ein Merkmal der anderen Figur (Tobias sagt nie „love“, „aye“, „owt“ …; Maisie nie „ain't“, „you was“ …) oder der Inselmundart
+#             („I'll not“, „I've a …“, „the both of you“; beide nie)
 #   US      – amerikanische Schreibweise oder amerikanisches Wort in der Rede (color, gray, guy, cops …)
 #   OHNE    – Tobias: eine Äußerung (eine Zeile, ab 6 Wörtern) ohne eines seiner Merkmale (Liste MERKMAL_TOBIAS);
 #             Ausnahme: feste Formeln wie die Ladder-Herausforderung (FORMEL)
@@ -32,6 +33,7 @@ MAISIE_WOERTER = [r"\blove\b", r"\bta\b", r"\baye\b", r"\bowt\b", r"\bnowt\b", r
                   r"\bI were\b", r"\bme (?:dad|mum|nan|gran)\b", r"\blad\b", r"\blads\b", r"\blass\b", r"\beh\?", r", mind[.!]"]
 MAISIE_SIGNATUR = [r"\blove\b(?=\s*[,.!?…—]|\s*$)", r"\bta\b", r"\baye\b", r"\bowt\b", r"\bnowt\b", r"\bsummat\b", r"\bchampion\b", r"\ban' all\b",
                    r"\bI were\b", r"\bme (?:dad|mum|nan|gran)\b", r", mind[.!]"]   # für die Inselmundart verboten (lad/lass/wee/folk erlaubt)
+INSEL_WOERTER = [r"\b(?:I|it|we|you|he|she|they|that)'ll not\b", r"\bI've a\b", r"\bthe both of (?:you|us|them)\b"]   # Satzbau der Inselmundart: für Maisie und Tobias verboten (O-270)
 TOBIAS_WOERTER = [r"ain't", r"\b(?:you|we|they) was\b", r"\bour Keeley\b", r"\bmither", r"\bgraft", r"\bgrass(?:ed)?\b", r"\bthe law\b", r"\bdead (?:easy|good|heavy)\b"]
 US_WOERTER = [r"\bguys?\b", r"\bcops?\b", r"\bgonna\b", r"\bwanna\b", r"\bgotta\b", r"\bkinda\b", r"\bbuddy\b", r"\bdude\b", r"\bpal\b", r"\bmom\b",
               r"\bcandy\b", r"\bcookies?\b", r"\bsidewalk\b", r"\btrash\b", r"\bgarbage\b", r"\bvacation\b", r"\bmath\b", r"\bawesome\b", r"\bokay\b",
@@ -59,7 +61,7 @@ def treffer(liste, s): return [m.group(0) for p in liste for m in re.finditer(p,
 fehler = 0; ohne = 0
 for f, wer, rede in funde:
     s = re.sub(r'\[\[[a-z_0-9]+\|([^\]]*)\]\]', r'\1', rede)
-    fremd = (treffer(MAISIE_SIGNATUR, s) + treffer([t for t in TOBIAS_WOERTER if 'grass' not in t], s)) if wer in INSEL else treffer(MAISIE_WOERTER if wer == 'tobias' else TOBIAS_WOERTER, s)
+    fremd = (treffer(MAISIE_SIGNATUR, s) + treffer([t for t in TOBIAS_WOERTER if 'grass' not in t], s)) if wer in INSEL else treffer(MAISIE_WOERTER if wer == 'tobias' else TOBIAS_WOERTER, s) + treffer(INSEL_WOERTER, s)
     us = [] if wer in INSEL else treffer(US_WOERTER, s) + [w for w in re.findall(r"[A-Za-z]+", s) if w.lower() in US_SCHREIB]
     merk = treffer(MERKMAL_TOBIAS, s) if wer == 'tobias' else []
     worte = len(re.findall(r"[A-Za-z']+", s))
