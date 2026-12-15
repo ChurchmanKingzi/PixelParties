@@ -697,11 +697,6 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Nachmittag / Gymnasium**
 
 - 14:00 [The Regimen I – Das Blatt](scenes/a1/d09/q_eberhart_start.md) `side` `skippable` — Nachmittags in der Halle räumt Eberhart die Hantelscheiben nach Größe ein. Er hat Rowan viermal spielen sehen, ohne dass Rowan es merkte („One is not meant to.“): „In the second hour you play like a man who would like to sit down.“ Dann faltet er ein getipptes Blatt auf (THE REGIMEN · Rowans Nachname und Initiale): sieben Morgen um fünf in der Halle, zehn Minuten Mischen unter seinen Augen, dann ein Duell „mit Gewichten“, eine Zusatz-Action auf seiner Seite in jeder Runde. „In earnest, nobody will have it. Then it will feel light.“
-### Tag 9–89 (frei im Zeitraum)
-
-**Nachmittag / Turm-Lobby, Maison Topdeck**
-
-- 14:00 [Ember's Wing III – Grün](scenes/a1/d09/q_georgie_out.md) `side` `skippable` — Rowan trägt Georgie bei Thandi im grünen Buch aus; Ember unterschreibt mit „E.“. In der Maison Topdeck hält Rowan Garnrollen aus Tinkas grüner Reihe an Embers Flügel, Tinka zeigt die Stichbahn einmal an einem Stoffrest, und dann zeichnet Rowan mit Kreide, Georgie näht nach. Zurück im Turm schreibt Thandi die Minute auf. Georgie lädt Rowan zum Donnerstag ans Postfenster ein.
 ### Tag 9–13 (frei im Zeitraum)
 
 - 15:00 [Offene Probe der Drama Society](scenes/a1/d09/marit_open_rehearsal.md) `side` `optional` — Die erste Probe von „The Second Storm Cloud“ ohne Romance-Route (Bibel marit_e1). Hat Rowan die Rolle angenommen, spielt er den Stranger; sonst sitzt er in der letzten Reihe und springt einmal für den Auftritt ein.
@@ -808,12 +803,14 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung II „Rope“**
 
 - 08:40 [Lore, zweite Woche: Rowan deckt Viktor](scenes/a1/d10/umb_lore10_bell.md) `main` `skippable` — Tag 10, zweite Lore-Stunde. Auf der Leseliste steht „compiled by Imogen Ashdown“. Beim Namensaufruf bleibt Viktors Platz leer: Rowan deckt ihn (halb wahr: Ruinenfeld; oder wahr: Krankenstation wegen des Handgelenks) oder schweigt, und Ed verplappert sich vor dem ganzen Saal.
+### Tag 10–89 (frei im Zeitraum)
+
+**Nachmittag / Turm-Lobby, Maison Topdeck**
+
+- 14:00 [Ember's Wing III – Grün](scenes/a1/d10/q_georgie_out.md) `side` `skippable` — Rowan trägt Georgie bei Thandi im grünen Buch aus; Ember unterschreibt mit „E.“. In der Maison Topdeck hält Rowan Garnrollen aus Tinkas grüner Reihe an Embers Flügel, Tinka zeigt die Stichbahn einmal an einem Stoffrest, und dann zeichnet Rowan mit Kreide, Georgie näht nach. Zurück im Turm schreibt Thandi die Minute auf. Georgie lädt Rowan zum Donnerstag ans Postfenster ein.
+### Tag 10
+
 - 15:00 [Eds erste Blowhole-Expedition](scenes/a1/d10/ed_exped1.md) `side` `mandatory` — An den Tide Pools wagt Ed seine erste Expedition zum Blowhole. Rowan hält seinen Gürtel, zählt die Wellen, lässt ihn gehen (Ed schürft sich das Knie, Viktor zieht ihn raus) oder hält ihn ab.
-### Tag 10–96 (frei im Zeitraum)
-
-**Nachmittag / Campus Store, Postfenster**
-
-- 15:00 [Ember's Wing IV – Fünfzehn Wörter](scenes/a1/d10/q_georgie_wire.md) `side` `skippable` — Am Donnerstag kommt das Funktelegramm des Vaters an Catis Schalter: NO WORD LAST WEEK, HOW IS EMBER. Georgie schreibt die Antwort selbst, zählt die Wörter, die Geld kosten, und zahlt mit dem Geld der nächsten Woche fünf Wörter extra: MY FRIEND FIXED HER STOP. Dann gibt sie Rowan eine Zeichnung von Ember: FOR MY FRIEND.
 ### Tag 10–90 (frei im Zeitraum)
 
 **Nachmittag / Rare Hall**
@@ -881,6 +878,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Nachmittag**
 
 - 15:30 [Tee mit Mama](scenes/a1/d11/umb_tea.md) `side` `skippable` — Tavita löst sein „Two's a cup of tea with Mama“ ein: In Odalys' Küche gibt es Kekse statt Strafe und die Frage „Where were you, bro?“, auf die Rowan auf drei Arten antworten kann.
+### Tag 11–96 (frei im Zeitraum)
+
+**Nachmittag / Campus Store, Postfenster**
+
+- 16:45 [Ember's Wing IV – Fünfzehn Wörter](scenes/a1/d11/q_georgie_wire.md) `side` `skippable` — Am Donnerstag kommt das Funktelegramm des Vaters an Catis Schalter: NOTHING ABOUT EMBER LAST WEEK, HOW IS SHE. Georgie schreibt die Antwort selbst, zählt die Wörter, die Geld kosten, und zahlt mit dem Geld der nächsten Woche fünf Wörter extra: MY FRIEND FIXED HER STOP. Dann gibt sie Rowan eine Zeichnung von Ember: FOR MY FRIEND.
 ### Tag 11–69 (frei im Zeitraum)
 
 **Abend / Mulligan Fields im Gewitter**

@@ -72,7 +72,7 @@ Zügige Abfolge vieler kleiner Ankünfte: Staunen, nervöse Komik, Verwaltung mi
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `freddie_jumped` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]
 - `has_snapper` ← `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“) [wenn nicht abel_t_dock && abel_t_jokes && abel_game_may && has_snappe…]
-- `met_cati` ← Freetime cati [wenn !s.flags["met_" + id]]
+- `met_cati` ← `q_georgie_wire` (Tag 11–96, „Ember's Wing IV – Fünfzehn Wörter“); Freetime cati [wenn !s.flags["met_" + id]]
 - `met_ed` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht isle_ed_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Join the c…]; +3
 - `met_georgie` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht isle_georgie_done]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; +11
 - `met_gideon` ← `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › wenn nicht gideon_talked › wenn nicht met_gideon]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved)]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved)]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves › Option „"Hold on. I'm not anybody's hu…]; +21
@@ -182,7 +182,7 @@ Zügige Abfolge vieler kleiner Ankünfte: Staunen, nervöse Komik, Verwaltung mi
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `georgie_2` („Her dragon plush is called Ember and sits on the table edge at every …“) → `q_georgie_start` (Tag 8–75, „Ember's Wing I – „She's resting.““)
-- `met_cati` → Logik in 96-mail.js
+- `met_cati` → `q_georgie_wire` (Tag 11–96, „Ember's Wing IV – Fünfzehn Wörter“), Logik in 96-mail.js
 - $aff_nathan → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - $aff_baylee → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `met_vicar` → `umb_vicar_walk` (Tag 3–26, „Der Morgenrundgang der Kanzlerin“)

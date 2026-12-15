@@ -32,7 +32,7 @@ Leise, genau beobachtet; Georgie am Tisch klar und kurz, abseits zögernd. Kein 
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~332 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_georgie_start` — 71-q-georgie.js:134 · ~332 Wörter
+- `q_georgie_start` — 71-q-georgie.js:150 · ~332 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_georgie_start` → `q_georgie_start` 14:00–17:00

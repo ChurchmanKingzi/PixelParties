@@ -16,7 +16,8 @@
 //   Start q_georgie_start (Terrasse): Übungspartie mit Georgie (erzählt, kein Duell). Ember sitzt nicht auf der Tischkante, sondern unter
 //     Georgies Strickjacke auf dem Stuhl. „She's resting.“ Stufe 1.
 //   STUFE 1, Merken. Drei Spuren, je einmal: Jessica (Gesprächsoption; Suite nebenan: Weinen durch die Wand in der Nacht, sie hält es für
-//     das Telegramm, Ember am Morgen falsch herum unter dem Arm; nennt Pippa), Pippa (Gesprächsoption; Abzüge vom Donnerstag, Regel „erst
+//     das Telegramm, Ember am Morgen falsch herum unter dem Arm; nennt Pippa), Pippa (Gesprächsoption ab Tag 12, erste Abzüge erst nach
+//     ihrem Dunkelkammer-Donnerstag Tag 11; Abzüge vom Donnerstag, Regel „erst
 //     dem Abgebildeten zeigen“, Georgie sagte „Keep it“: auf einem Abzug hängt Embers Flügel schief; nennt Jessica), Georgie selbst an einem
 //     späteren Tag (talkMood q_georgie_mood: Ember wieder nicht da, Hand wie ein Deckel auf ihr; q_georgie_seen2). Zwei der drei genügen
 //     (Pippa als Wirtin oder Jessica nicht ansprechbar: kein Softlock). Option bei Georgie „About Ember…“ (q_georgie_ask): Vermutungen
@@ -24,33 +25,40 @@
 //     help?“ (warten, sie sagt selbst ja) / „Give her here“ (sie gehorcht sofort und nimmt Ember zurück, −1 einmal) / „She'll be fine“
 //     (Wegsehen). Falsch: kein Scheitern, die Option kommt mit neuem Text wieder (q_georgie_revealed).
 //     Ja: Georgie plant selbst (Faden muss grün sein; Thandis Kasten hat schwarz und weiß; Tinkas Wand hinter dem Schaufenster; in die
-//     Stadt nur mit jemandem über achtzehn im grünen Buch). Termin: nächster Tag Di–Sa ohne Sperre, 14:00 in der Lobby (Tinka ist Di–Sa
-//     in der Maison; Thandi bleibt für die Viertelstunde unten). Stufe 2, Kalender.
+//     Stadt nur mit jemandem über achtzehn im grünen Buch). Termin: nächster Di, Mi oder Fr ohne Sperre, 14:00 in der Lobby (Tinka ist Di–Sa
+//     in der Maison; samstags leitet Thandi um drei den Chor, donnerstags ist Georgie Pippas „Uhr“ in der Dunkelkammer; Thandi bleibt für die Viertelstunde unten). Liegen Sperrtage dazwischen,
+//     sagt Georgie „Not before.“ (TRIP_SAY). Stufe 2, Kalender.
 //   STUFE 2, der Ausflug q_georgie_out (Lobby, 13:45–14:45 am Termintag; Ereignis beim Betreten und Klick auf Georgie): Thandi fragt
 //     „Back by when?“ (vier / halb fünf / fünf; „before supper“ ist keine Zeit), trägt aus (Ort, Begleitung R. Vance über INIT, Uhrzeit),
 //     Ember unterschreibt mit „E.“. Weg in die Stadt (Georgie zählt Schritte). Maison: Tinka, die Garnwand (STORY.stitch.yarn; die Wahl
 //     ändert nur die Reaktion), Tinkas Vorführung, die Stichbahn (STORY.stitch.sew; Zeit nach Neuanfängen, Bewertung clean/good/rough →
 //     Zuneigung und Zeilen). Rückweg, Thandi trägt die Minute ein: zu spät → sie nennt die Minuten, Rowan kann es auf sich nehmen.
-//     Georgie lädt Rowan zum Donnerstag ein (15:00, Postschalter). Stufe 3, Kalender.
+//     Georgie lädt Rowan zum Donnerstag ein (16:45, Postschalter; donnerstags ist sie bis halb fünf Pippas „Uhr“ in der Dunkelkammer).
+//     Stufe 3, Kalender.
 //     Verpasst (bis 14:45 nicht in der Lobby): Georgie wartet bis Viertel vor drei, Thandi trägt „not used“ ein; Option „I'm sorry I didn't
-//     come.“ (q_georgie_rebook, einmal −1) legt einen neuen Termin.
-//   STUFE 3, der Donnerstag q_georgie_wire (Campus Store, 14:30–16:40; Ereignis und Klick auf Georgie am Schalter): Cati gibt das
-//     Telegramm (NO WORD LAST WEEK STOP HOW IS EMBER STOP PAPA), Georgie zählt (Geld für zehn Wörter, vom Vater mitgeschickt),
-//     schreibt die Antwort und zahlt mit dem Geld der nächsten Woche fünf Wörter extra: MY FRIEND FIXED HER STOP. Zeichnung „FOR MY
-//     FRIEND“ (Gegenstand), QUEST.finish (Skill „Hatchling“). Verpasst: am Morgen danach Option „Did your dad's telegram come?“
-//     (q_georgie_late): sie hat ohne Rowan geantwortet, gibt die Zeichnung trotzdem, QUEST.finish.
+//     come.“ (q_georgie_rebook, −1) legt EINEN neuen Termin. Zweites Verpassen: Thandi näht Ember mit Schwarz, QUEST.fail (q_georgie_lapsed).
+//   STUFE 3, der Donnerstag q_georgie_wire (Campus Store, 16:30–16:58; Ereignis und Klick auf Georgie am Schalter): Cati gibt das
+//     Telegramm (GEORGIE STOP NOTHING ABOUT EMBER LAST WEEK STOP HOW IS SHE STOP PAPA), Georgie zählt (Geld für zehn Wörter, vom Vater
+//     in datierten Umschlägen mitgegeben): EMBER WING TORN STOP MENDED GREEN STOP ALL WELL STOP (zehn, ohne Namen), und zahlt mit dem
+//     Geld der nächsten Woche fünf Wörter extra: MY FRIEND FIXED HER STOP (fünfzehn). Zeichnung „FOR MY FRIEND“ (Gegenstand),
+//     QUEST.finish (Skill „Hatchling“). Verpasst: ab dem Abend Option „Did your dad's telegram come?“ (q_georgie_late): sie hat ohne
+//     Rowan geantwortet, gibt die Zeichnung trotzdem, QUEST.finish. Fragt Rowan eine Woche lang nicht, endet die Quest still als
+//     geschafft (q_georgie_owed), die Option bleibt.
 // GELD (STYLE, Minderjährige): Zwischen Rowan und Georgie geht kein Geld; den Faden schenkt Tinka, das Telegramm zahlt Georgie selbst.
 // TERMINE UND VERFALL: Stufe 1 und 2 verfallen nach 14 Tagen ohne Fortschritt (Spur, Gespräch, Termin) still: QUEST.fail, Flag
-//   q_georgie_lapsed; einmal die Option „How's Ember?“ (Thandi hat sie mit schwarzem Garn genäht). Stufe 3 verfällt nicht (Ersatz
-//   q_georgie_late). Sperrtage über NEXT_OK. Bettzeit acht im Turm: alles endet vor fünf.
-// STIMMUNG (talkMood): nur Stufe 1 (q_georgie_mood): Georgie ist leiser und Ember nicht zu sehen. Danach die gewohnte Stufen-Szene.
+//   q_georgie_lapsed (Var q_georgie_fday); ab dem Tag danach einmal die Option „How's Ember?“ (Thandi hat sie mit schwarzem Garn
+//   genäht). Stufe 3 verfällt nicht (Ersatz q_georgie_late, nach 7 Tagen stilles Ende q_georgie_owed). Sperrtage über BLOCK.
+//   Bettzeit acht im Turm: alles endet vor halb sechs.
+// STIMMUNG (talkMood): nur Stufe 1 (q_georgie_mood, drei Fassungen nach Tag): Georgie ist leiser und Ember nicht zu sehen. Ab Stufe 2
+//   (sie hat ja gesagt) und nach Ende/Verfall wieder die gewohnte Stufen-Szene.
 //
 // GELESEN: met_georgie, met_jessica, met_pippa, met_thandi, met_tinka, met_cati, <id>_hollowed, memories_back_<id>; s.giftLog
-//   (Sewing Kit, sprites-gifts-1.js); KNOWS georgie_2, georgie_6, thandi_1.
+//   (Sewing Kit, sprites-gifts-1.js); KNOWS georgie_2, georgie_6 (gelernt im Ausflug, damit pippa_darkroom Tag 18 passt), thandi_1.
 // NEUE FLAGS: q_georgie_jess, q_georgie_pip, q_georgie_seen2, q_georgie_tele, q_georgie_cried, q_georgie_revealed, q_georgie_grab,
 //   q_georgie_away, q_georgie_yes, q_georgie_went, q_georgie_late_back, q_georgie_tmiss, q_georgie_tsorry, q_georgie_with, q_georgie_thumiss,
-//   q_georgie_lapsed, q_georgie_lapsed_told, q_georgie_after_told; Vars q_georgie_d0, q_georgie_tday, q_georgie_back, q_georgie_late,
-//   q_georgie_yarn, q_georgie_grade, q_georgie_thu, q_georgie_fdone, q_georgie_sig, q_georgie_sigday.
+//   q_georgie_lapsed, q_georgie_lapsed_told, q_georgie_after_told, q_georgie_again_seen, q_georgie_none_seen, q_georgie_owed;
+//   Vars q_georgie_d0, q_georgie_tday, q_georgie_back, q_georgie_late, q_georgie_yarn, q_georgie_grade, q_georgie_restart, q_georgie_help,
+//   q_georgie_mins, q_georgie_thu, q_georgie_fdone, q_georgie_fday, q_georgie_sig, q_georgie_sigday.
 // NEUE FAKTEN: data/knowledge/k83-q-georgie.json. NEUER GEGENSTAND: „Georgie's Dragon Drawing“ (sprites-items.js).
 // NEU AUF DER KARTE: Tinkas Garnwand in der Maison Topdeck (71-q-georgie-stitch.js).
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -98,12 +106,20 @@ const SEWN_KIT = (s) => (s.giftLog || []).some(g => g && g[0] === "g1_sewing_kit
 const BLOCK = new Set([12, 19, 20, 23, 26, 27, 47]);
 const NEXT_OK = (d) => { while (BLOCK.has(d)) d++; return d; };
 const START_OK = (s) => s.day >= 8 && s.day <= 75 && !BLOCK.has(s.day) && UP(ID)(s);
-// Ausflug: Tinka ist Di–Sa in der Maison (94-town-0.js, TUSA), Thandi bleibt um zwei für die Viertelstunde in der Lobby
-const TRIP_OK = (d) => DOW(d) >= 1 && DOW(d) <= 5 && !BLOCK.has(d);
+// Ausflug: Tinka ist Di–Sa in der Maison (94-town-0.js, TUSA), Thandi bleibt um zwei für die Viertelstunde in der Lobby; samstags
+// nicht: Thandi leitet um drei den Chor im Little Theater (93-talk-g5.js) und könnte die Rückkehr nicht eintragen; donnerstags nicht:
+// ab Tag 11 ist Georgie donnerstags nachmittags Pippas „Uhr“ in der Dunkelkammer (pippa_x_darkroom_georgie). Also Di, Mi, Fr.
+const TRIP_DOW = (d) => DOW(d) === 1 || DOW(d) === 2 || DOW(d) === 4;
+const TRIP_OK = (d) => TRIP_DOW(d) && !BLOCK.has(d);
+// Fällt der nächste mögliche Wochentag (Di, Mi, Fr) auf einen Sperrtag, sagt Georgie, dass es vorher nicht geht
+const TRIP_FIRST = (d) => { for (let i = 0; i < 7; i++) if (TRIP_DOW(d + i)) return d + i; return d; };
 const NEXT_TRIP = (d) => { for (let i = 0; i < 14; i++) if (TRIP_OK(d + i)) return d + i; return NEXT_OK(d); };
-// Donnerstag: Papas Funktelegramm (93-talk-g4.js, 55g-victims-weave2.js), Cati am Schalter bis fünf
+// Donnerstag: Papas Funktelegramm (93-talk-g4.js, 55g-victims-weave2.js), Cati am Schalter bis fünf. Um Viertel vor fünf, nicht früher:
+// donnerstags ist Georgie bis halb fünf Pippas „Uhr“ in der Dunkelkammer und geht danach „near the mail window“ (pippa_darkroom, Tag 18).
 const NEXT_THU = (d) => { for (let i = 0; i < 7; i++) if (DOW(d + i) === 3 && !BLOCK.has(d + i)) return d + i; return d + 7 - ((DOW(d) - 3 + 7) % 7); };
-const TRIP_FROM = MIN(13, 45), TRIP_TO = MIN(14, 45), WIRE_FROM = MIN(14, 30), WIRE_TO = MIN(16, 40);
+const TRIP_FROM = MIN(13, 45), TRIP_TO = MIN(14, 45), WIRE_FROM = MIN(16, 30), WIRE_TO = MIN(16, 58);
+const TRIP_SAY = (s, d) => (d === s.day + 1 ? "Tomorrow" : DAYNAME(d)) + ". At two. In the Tower lobby."
+  + (d > TRIP_FIRST(s.day + 1) ? " Not before. The days before are full; I looked." : "");
 
 // ═══════════════ Anmelden ═══════════════
 Q.def(ID, {
@@ -152,6 +168,7 @@ scene("q_georgie_start", {
       OPT("Say nothing. Play your turn.", [
         N("You play your turn. Georgie watches the cardigan for a moment, the way she'd watch an opponent's hand, and then she watches your board instead.") ])
     ] },
+    { show: "georgie", for: 4 },
     N("She wins in eight turns, the way she always wins, and says \"Sorry\" afterwards, very quietly, as if winning were something she'd spilled."),
     N("When she packs up, she puts the cardigan on with Ember still inside it, buttoned over her, and holds her there with one hand flat, like a lid."),
     { think: "Resting. She said it the way people say 'nothing'." },
@@ -168,14 +185,15 @@ scene("q_georgie_mood", {
   steps: [
     { show: "georgie" },
     { when: (s) => s.day > (V(s, "q_georgie_d0") || s.day) && NF("q_georgie_seen2")(s), jump: "again" },
-    N("Georgie says hello in the voice she uses for libraries. Her cardigan is buttoned all the way up, and there's a dragon-shaped bulge under it.", { when: (s) => s.day % 2 === 0 }),
-    N("Georgie looks up, says \"Hello,\" and goes back to looking at her own hands. One of them stays flat on the front of her cardigan the whole time.", { when: (s) => s.day % 2 === 1 }),
+    N("Georgie says hello in the voice she uses for libraries. Her cardigan is buttoned all the way up, and there's a dragon-shaped bulge under it.", { when: (s) => s.day % 3 === 0 }),
+    N("Georgie looks up, says \"Hello,\" and goes back to looking at her own hands. One of them stays flat on the front of her cardigan the whole time.", { when: (s) => s.day % 3 === 1 }),
+    N("\"Hello.\" Georgie has a book open that she isn't reading. Her other arm is folded across the front of her cardigan, holding something there that isn't a book.", { when: (s) => s.day % 3 === 2 }),
     { time: 1, talk: true },
     { end: true },
     { label: "again" },
     N("Ember isn't anywhere you can see her again. Georgie has her inside the cardigan, against her chest, one hand on top, and she answers you as if every word cost something."),
     GE(`"She's still resting." Nobody asked.`),
-    { think: "Two days now. Something's happened to Ember, and Georgie isn't going to tell anybody. Not because it's a secret. Because she won't ask." },
+    { think: "Not just one day, then. Something's happened to Ember, and Georgie isn't going to tell anybody. Not because it's a secret. Because she won't ask." },
     { flag: "q_georgie_seen2" },
     { time: 1, talk: true }
   ]
@@ -191,6 +209,7 @@ const SAY_YES = [
   { flag: "q_georgie_yes" },
   AFF(ID, 3, "Asked if I wanted help, and waited"),
   LEARN("georgie_x_q_said_yes", "georgie_like_4"),
+  { show: "georgie", for: 3 },
   N("She takes Ember out of the cardigan and lays her on the table between you, the way you'd lay down a card you'd been holding back: the wing first, very carefully."),
   N("It's the left wing. The seam where it joins her back has torn open along three fingers' width, and the white stuffing shows. The wing hangs by its last few stitches, folded the wrong way."),
   GE(`"It caught in the Tower door. The big one; it shuts by itself, Thandi says it's for fire. She was on my bag. By her wing, the way she rides." A breath. "I wasn't fast enough."`),
@@ -200,7 +219,7 @@ const SAY_YES = [
   GE(`"There's a hat shop in the town. Maison Topdeck. There's a whole wall of thread in it, I saw it through the window. Lots of greens."`),
   GE(`"I'm not allowed in the town unless somebody over eighteen signs me out in Thandi's book." She looks at you. "You're over eighteen."`),
   ME(`"I am."`),
-  GE((s) => { const d = NEXT_TRIP(s.day + 1); return `"The girl who sews is there Tuesday to Saturday. Thandi is at her desk at two if I ask her the day before." She thinks. "${d === s.day + 1 ? "Tomorrow" : DAYNAME(d)}. At two. In the Tower lobby."`; }),
+  GE((s) => { const d = NEXT_TRIP(s.day + 1); return `"The girl who sews is there Tuesday to Saturday. Not Thursday; on Thursdays I'm Pippa's clock. Not Saturday; Thandi has choir. Thandi's at her desk at two if I ask her the day before." She thinks. "${TRIP_SAY(s, d)}"`; }),
   SET("q_georgie_tday", (s) => NEXT_TRIP(s.day + 1)),
   QUEST.stage(ID, 2),
   GE(`"I'll ask Thandi now." She puts Ember back inside the cardigan, more gently than before, and stands. "Thank you." She says it to you, and then, after a second, to Ember as well.`),
@@ -238,7 +257,7 @@ scene("q_georgie_ask", {
   steps: [
     { show: "georgie" },
     { when: F("q_georgie_revealed"), jump: "again" },
-    { when: (s) => CLUES(s) === 0, jump: "none" },
+    { when: (s) => CLUES(s) === 0 || (!KNOWS_WING(s) && NF("q_georgie_jess")(s)), jump: "none" },
     N("Georgie's hand goes flat on the front of her cardigan when you say Ember's name."),
     { label: "guess" },
     { choice: [
@@ -266,8 +285,11 @@ scene("q_georgie_ask", {
     ] },
     ...DOOR,
     { label: "none" },
-    GE(`"She's resting," Georgie says, before you've asked anything.`),
-    { think: "Something's wrong, and I don't know what. Somebody who lives near her might. Somebody who watches her." },
+    GE(`"She's resting," Georgie says, before you've asked anything.`, { when: NF("q_georgie_none_seen") }),
+    GE(`"She's still resting." Georgie's hand goes flat on the cardigan, like a lid.`, { when: F("q_georgie_none_seen") }),
+    { when: NF("q_georgie_none_seen"), think: "Something's wrong, and I don't know what. Somebody who lives near her might. Somebody who watches her." },
+    { when: F("q_georgie_none_seen"), think: "Asking her again won't do it. Somebody else has to have seen something." },
+    { flag: "q_georgie_none_seen" },
     { talk: true, time: 1 }, { end: true },
     { label: "again" },
     N("Georgie has Ember on her knee again, the bad wing folded underneath so it doesn't show. She knows why you've come over. She waits to see which door it'll be this time.", { when: NF("q_georgie_again_seen") }),
@@ -299,14 +321,14 @@ scene("q_georgie_out", {
     { choice: [
       OPT(`"Four o'clock."`, [SET("q_georgie_back", MIN(16)), TH(`"Four." She writes it. "That's tight, for the town and back. I'll believe you."`)]),
       OPT(`"Half past four."`, [SET("q_georgie_back", MIN(16, 30)), TH(`"Half past four." She writes it. "Good."`)]),
-      OPT(`"Five."`, [SET("q_georgie_back", MIN(17)), TH(`"Five." She writes it. "Supper in the Tower is at half past. She'll want to wash her hands."`)]),
+      OPT(`"Five."`, [SET("q_georgie_back", MIN(17)), TH(`"Five." She writes it. "That leaves her time to wash her hands before supper. She will want to."`)]),
       OPT(`"Before supper."`, [
         TH(`"Supper isn't a time." She waits, pen up, perfectly pleasant.`),
         ME(`"Five."`),
         SET("q_georgie_back", MIN(17)),
         TH(`"Five." She writes it.`) ])
     ] },
-    N((s) => `She turns the book so you can see. In pencil, in a neat small hand: G. SANTA. Maison Topdeck, Port Mulligan. With ${INIT(s)}. VANCE. Out ${HM(s.minutes)}. Back by ${HM(V(s, "q_georgie_back"))}.`),
+    N((s) => `She turns the book so you can see. In a neat small hand: G. SANTA. Maison Topdeck, Port Mulligan. With ${INIT(s)}. VANCE. Out ${HM(s.minutes)}. Back by ${HM(V(s, "q_georgie_back"))}.`),
     TH(`"Sign under it." You do. She looks at the cloth bag. "Is Ember going too?"`),
     GE(`"She's the reason."`),
     TH(`"Then she signs too." She holds out the pen to Georgie, without a smile, and Georgie writes a very small E. under your name.`),
@@ -314,15 +336,19 @@ scene("q_georgie_out", {
     TH(`"Write it down." She says it to herself, and does: Ember. "Go on, then. I'll be here."`),
     { exit: "thandi" },
     { goto: "boutique", travel: 30 },
+    { show: "georgie", for: 3 },
     N("Down the hill, past the gate, along the road into the town. Georgie walks on the inside, holding the bag, counting her steps under her breath. She gets to four hundred and something and then stops counting, and looks at the sea instead."),
-    N("Maison Topdeck has a bell on the door and too many hats. The bell goes, and a girl with a safety pin through one ear and a tape measure round her neck comes out from behind a rail at speed."),
+    N("Maison Topdeck has a bell on the door and too many hats. The bell goes, and a girl with spiky bleached hair, safety pins in her collar and dressmaking shears on her belt comes out from behind a rail at speed."),
     { when: NF("met_tinka"), jump: "tmeet" },
     TI(`"You again! And you brought a small person. Hello, small person."`),
+    GE(`"I'm fourteen." Not cross; only exact.`),
+    TI(`"Fourteen! Then hello, medium person."`),
     { jump: "tshow" },
     { label: "tmeet" },
-    TI(`"Customers! Hello, I'm Tinka, I make all the hats, he only sells them." A nod toward the counter, where a thin man nods back. "What can I do for you?"`),
+    TI(`"Customers! Hello, I'm Tinka, I sew all the hats. He says no to them first." A nod toward the back, where a very tall, very thin man with a tape measure round his neck inclines his head by one degree. "What can I do for you?"`),
     MET("tinka", "Tinka Horvath"),
     { label: "tshow" },
+    { show: "georgie", for: 2 },
     N("Georgie unwraps the handkerchief on the counter without a word and lays Ember out, wing on top."),
     TI(`"Oh, poor beast." All the speed goes out of Tinka at once. She bends down to Ember's level. "Who did this to you? A door?"`),
     GE(`"A door," Georgie says, surprised. "How did you know?"`),
@@ -429,15 +455,16 @@ scene("q_georgie_out", {
     ] },
     { label: "back" },
     N("At the foot of the stairs Georgie stops, and turns round, and holds Ember up so you can see the wing again. As if you might have forgotten."),
-    GE((s) => { const d = NEXT_THU(s.day + 1); return `"On Thursday Papa's telegram comes. Cati brings it." She is talking quite fast for her. "Last time I didn't answer the Ember bit. This time I'm going to answer it at the window, myself. ${d === s.day + 1 ? "Tomorrow" : "On Thursday"}, at three."`; }),
+    GE((s) => { const d = NEXT_THU(s.day + 1); return `"${KNOWS(s, "georgie_6") ? "On Thursday Papa's telegram comes. Cati has it at her window." : "On Thursdays Papa sends a telegram, if his ship's near a mast. It comes to Cati's window."}" She is talking quite fast for her. "Last time I didn't answer the Ember bit. This time I'm going to answer it at the window, myself. ${d === s.day + 1 ? "Tomorrow" : "On Thursday"}, at a quarter to five."`; }),
+    LEARN("georgie_6"),
     GE(`"You could come." To the floor. "If you want."`),
     { choice: [
-      OPT(`"I'll be there. At three."`, [GE(`"At three," she agrees, as if you'd signed something.`)]),
-      OPT(`"I'll try."`, [GE(`"Trying is all right." She thinks about it. "Three is the time, though."`)])
+      OPT(`"I'll be there. A quarter to five."`, [GE(`"A quarter to five," she agrees, as if you'd signed something.`)]),
+      OPT(`"I'll try."`, [GE(`"Trying is all right." She thinks about it. "A quarter to five is the time, though."`)])
     ] },
     SET("q_georgie_thu", (s) => NEXT_THU(s.day + 1)),
     QUEST.stage(ID, 3),
-    NOTE(ID, "Mended Ember's wing at Maison Topdeck: you chalked the stitch path, she sewed it, in green from Tinka's wall. On Thursday at three she's going to answer her father's telegram herself at Cati's window, and asked you to come."),
+    NOTE(ID, "Mended Ember's wing at Maison Topdeck: you chalked the stitch path, she sewed it, in green from Tinka's wall. On Thursday at a quarter to five she's going to answer her father's telegram herself at Cati's window, and asked you to come."),
     NOTE("thandi", "Signed Georgie out to Maison Topdeck with you, Ember included (she signed E.), and wrote the minute you came back."),
     NOTE("tinka", "Showed you and Georgie how to sew Ember's torn wing: every hole once, knot to knot. Gave the thread for free."),
     N("Then she goes up the stairs, not counting, Ember first."),
@@ -445,7 +472,8 @@ scene("q_georgie_out", {
     { time: 2 }
   ]
 });
-// verpasster Termin: neuer Termin (Georgie hat bis Viertel vor drei gewartet)
+// verpasster Termin: einmal ein neuer Termin (Georgie hat bis Viertel vor drei gewartet); beim zweiten Mal näht Thandi Ember, mit
+// Schwarz, und die Quest endet still (QUEST.fail, wie der Verfall). Nie endlos verschieben.
 scene("q_georgie_rebook", {
   steps: [
     { show: "georgie" },
@@ -453,12 +481,17 @@ scene("q_georgie_rebook", {
     GE(`"I waited until a quarter to three." Not cross; only exact. "Then Thandi wrote me back in. Next to it she wrote 'not used'."`),
     AFF(ID, -1, "Didn't come to the lobby"),
     { flag: "q_georgie_tsorry" },
-    { jump: "new" },
-    { label: "again" },
-    GE(`"Thandi wrote 'not used' again." She says it to Ember. "She has a whole line of them now."`),
-    { label: "new" },
     GE((s) => { const d = NEXT_TRIP(s.day + 1); return `"It's all right. We can do it ${d === s.day + 1 ? "tomorrow" : "on " + DAYNAME(d)}. At two. I'll ask Thandi again."`; }),
     SET("q_georgie_tday", (s) => NEXT_TRIP(s.day + 1)),
+    { talk: true, time: 2 }, { end: true },
+    { label: "again" },
+    GE(`"Thandi wrote 'not used' again." She says it to Ember, not to you. "Two of them, one under the other."`),
+    GE(`"She asked if she could sew her. With black, from her kit." A small pause. "I said yes. She asked first."`),
+    N("She doesn't say it to hurt. She says it the way she'd read out a result."),
+    { think: "Twice I left her standing in the lobby. She asked once, and I wasn't there." },
+    { flag: "q_georgie_lapsed" }, SET("q_georgie_tday", null), SET("q_georgie_fday", (s) => s.day),
+    QUEST.fail(ID),
+    NOTE(ID, "You missed the trip to Maison Topdeck twice. Thandi is sewing Ember's wing with black thread from her kit; she asked Georgie first."),
     { talk: true, time: 2 }
   ]
 });
@@ -467,28 +500,31 @@ scene("q_georgie_rebook", {
 const DRAW_STEPS = [
   { item: DRAWING },
   SET("q_georgie_fdone", (s) => s.day),
-  QUEST.finish(ID)
+  { run: (s) => { if (RUN(s)) QUEST.finish(ID).run(s); } }
 ];
+const LATE_OPEN = (s) => WIRE_MISSED(s) || (F("q_georgie_owed")(s) && !V(s, "q_georgie_fdone"));
 scene("q_georgie_wire", {
   background: "campus_store",
   steps: [
     { show: "georgie" }, { show: "cati" },
     { flag: "q_georgie_with" },
-    N("Georgie is at the mail window at the back of the Campus Store, early, of course, with Ember sitting on the counter beside the brass scale, facing Cati. The mended wing stands up straight."),
-    CA(`"Wildcard! You're her three o'clock? She told me she had a three o'clock." Cati leans on the counter. "Came up from the mast twenty minutes ago. Fresh."`),
+    N("Georgie is at the mail window at the back of the Campus Store, early, of course, with Ember sitting on the counter beside the brass scale, facing [[cati|the girl behind it]]. The mended wing stands up straight."),
+    CA(`"Wildcard! You're her quarter to five? She told me she had a quarter to five." Cati leans on the counter. "Came up from the mast twenty minutes ago. Fresh."`),
+    CA(`"Cati. Campus post. I know who gets what. I never know what's in it."`, { when: NF("met_cati") }),
+    MET("cati", "Cati Fagundes"),
     N("She hands Georgie a yellow form, folded once. Georgie unfolds it and reads it, moving her lips, and then holds it so you can read it too."),
-    N("GEORGIE STOP NO WORD LAST WEEK STOP HOW IS EMBER STOP PAPA"),
+    N("GEORGIE STOP NOTHING ABOUT EMBER LAST WEEK STOP HOW IS SHE STOP PAPA"),
     GE(`"He asked last week too," she tells you. "I didn't know what to put. I didn't want to put a lie in a telegram. They're very short. A lie would be most of it."`),
-    CA(`"Reply's the same as always, petal? Five words, ALL WELL STOP GEORGIE?" She already has the pencil out.`),
+    CA(`"Same reply as always? ALL WELL STOP GEORGIE, four words?" She already has the pencil out.`),
     GE(`"No." Georgie takes the pencil from her, which surprises Cati, and a blank form. "I'm going to write it."`),
     N("She counts her money first. A small envelope with her father's handwriting on it; inside, the exact coins for ten words. She lays them on the counter in a row, and then she writes, counting on her fingers under the counter where she thinks nobody can see."),
-    N("PAPA STOP EMBER WING TORN STOP MENDED GREEN STOP ALL WELL"),
+    N("EMBER WING TORN STOP MENDED GREEN STOP ALL WELL STOP"),
     { choice: [
       OPT(`"Does STOP count as a word?"`, [
         CA(`"Everything counts. I count it. They count it at the other end. There's a lot of counting in this business."`),
         GE(`"I know. I counted it." Not cross. Exact. "It's ten. With GEORGIE it's eleven, but Papa knows who it's from."`) ]),
       OPT("Say nothing. Let her count.", [
-        N("You stay out of it. She counts it twice and gets ten both times, and leaves her name off, because her father knows who it's from.") ])
+        N("You stay out of it. She counts it twice and gets ten both times. Her name stays off; her father knows who it's from.") ])
     ] },
     N("Then she stops. She looks at the form, and at Ember, and then, for a second, at you."),
     N("She takes a second envelope out of her pocket. The same handwriting on it, and a date: next week's. She tips the coins out of it onto the counter, and picks up the pencil, and adds one more line."),
@@ -509,11 +545,11 @@ scene("q_georgie_wire", {
     N("It's a drawing of Ember in green pencil, sitting on a table edge with both wings up, the left one with small careful stitches drawn along it. Underneath, in capitals, pressed so hard the paper has gone shiny: FOR MY FRIEND."),
     GE(`"It's for you. It's not as good as Pippa's photographs." She considers. "It's more accurate."`),
     ...DRAW_STEPS,
-    AFF(ID, 4, "Held the door; came at three"),
+    AFF(ID, 4, "Held the door; came to the window"),
     LEARN("georgie_x_q_friend", "georgie_x_q_drawing", "cati_x_q_wire"),
     NOTE(ID, "Answered her father's telegram herself at Cati's window, counting every word, and paid next week's money for five more: MY FRIEND FIXED HER STOP. She drew Ember for you: FOR MY FRIEND."),
     NOTE("cati", "Counted Georgie's reply telegram, fifteen words, without a single joke, and put it in the outgoing box very straight."),
-    GE(`"I have to do my correspondence work now." She picks Ember up off the counter. "Thank you for coming at three."`),
+    GE(`"I have to do my correspondence work now." She picks Ember up off the counter. "Thank you for coming at a quarter to five."`),
     N("She goes out between the shelves with Ember under one arm, mended wing up, where anybody can see it."),
     { exit: "georgie" },
     { time: 20 }
@@ -524,14 +560,14 @@ scene("q_georgie_late", {
   steps: [
     { show: "georgie" },
     GE(`"It came." She nods, once. "I answered it. Myself, at the window. Cati only held the pencil while I counted."`),
-    GE(`"Three was the time." Not cross; only exact. Then she looks at Ember, sitting on her knee with both wings up. "It's all right. You were in it anyway."`),
+    GE(`"A quarter to five was the time." Not cross; only exact. Then she looks at Ember, sitting on her knee with both wings up. "It's all right. You were in it anyway."`),
     N("She doesn't say how. She takes a folded paper out of her bag and holds it out to you in both hands."),
     N("It's a drawing of Ember in green pencil, sitting on a table edge with both wings up, the left one with small careful stitches drawn along it. Underneath, in capitals, pressed so hard the paper has gone shiny: FOR MY FRIEND."),
     GE(`"It's for after." She considers. "It's after."`),
     ...DRAW_STEPS,
     AFF(ID, 2, "Helped mend Ember"),
     LEARN("georgie_x_q_drawing"),
-    NOTE(ID, "Answered her father's telegram without you on Thursday; you weren't at the window at three. She gave you a drawing of Ember anyway: FOR MY FRIEND."),
+    NOTE(ID, "Answered her father's telegram without you on Thursday; you weren't at the window at a quarter to five. She gave you a drawing of Ember anyway: FOR MY FRIEND."),
     { talk: true, time: 2 }
   ]
 });
@@ -542,7 +578,7 @@ W.events.push(
     when: (s) => START_OK(s) && !WET(s) && s.location === "spectral_terrace" && PLACE(ID, s) === "spectral_terrace" && Q.ready(s, ID) },
   { id: "ev_q_georgie_out", scene: "q_georgie_out", from: "13:45", to: "14:45",
     when: (s) => TRIP_DUE(s) && s.location === "spectral_lobby" && NF("q_georgie_went")(s) },
-  { id: "ev_q_georgie_wire", scene: "q_georgie_wire", from: "14:30", to: "16:40",
+  { id: "ev_q_georgie_wire", scene: "q_georgie_wire", from: "16:30", to: "16:58",
     when: (s) => WIRE_DUE(s) && s.location === "campus_store" && NF("q_georgie_with")(s) }
 );
 
@@ -564,13 +600,15 @@ STORY.earlyWake.unshift((s) => {
     const v = s.vars, f = s.flags || {};
     if (STG(s) === 2 && v.q_georgie_tday && s.day > v.q_georgie_tday && !f.q_georgie_went) f.q_georgie_tmiss = true;
     if (STG(s) === 3 && v.q_georgie_thu && s.day > v.q_georgie_thu && !f.q_georgie_with) f.q_georgie_thumiss = true;
+    // der Donnerstag verfällt nicht (Ersatz q_georgie_late); fragt Rowan eine Woche lang nicht nach, endet die Quest still als
+    // geschafft (Embers Flügel ist ja genäht) und die Zeichnung wartet weiter auf die Frage (q_georgie_owed)
+    if (STG(s) >= 3) { if (f.q_georgie_thumiss && v.q_georgie_thu && s.day - v.q_georgie_thu >= 7) { f.q_georgie_owed = true; QUEST.finish(ID).run(s); } return null; }
     const sig = [STG(s), f.q_georgie_jess ? 1 : 0, f.q_georgie_pip ? 1 : 0, f.q_georgie_seen2 ? 1 : 0, f.q_georgie_tele ? 1 : 0, f.q_georgie_cried ? 1 : 0,
       f.q_georgie_revealed ? 1 : 0, f.q_georgie_grab ? 1 : 0, f.q_georgie_away ? 1 : 0, f.q_georgie_again_seen ? 1 : 0, v.q_georgie_tday || "-"].join(":");
     if (v.q_georgie_sig !== sig) { v.q_georgie_sig = sig; v.q_georgie_sigday = s.day; return null; }
-    if (STG(s) >= 3) return null;                                         // der Donnerstag verfällt nicht (Ersatz q_georgie_late)
     if (STG(s) === 2 && v.q_georgie_tday && s.day <= v.q_georgie_tday) return null;   // ein Termin steht noch aus
     if (s.day - (v.q_georgie_sigday || s.day) < LAPSE_DAYS) return null;
-    f.q_georgie_lapsed = true; v.q_georgie_tday = null;
+    f.q_georgie_lapsed = true; v.q_georgie_tday = null; v.q_georgie_fday = s.day - 1;
     QUEST.fail(ID).run(s);
   } catch (e) {}
   return null;
@@ -582,8 +620,8 @@ DX.push(
   { day: (s) => AT_STAGE(2)(s) && TRIP_DAY(s) ? TRIP_DAY(s) : null, at: "14:00", short: "Georgie: Maison Topdeck",
     title: "Sign Georgie out at the Tower desk and take her and Ember to Tinka's thread wall in Maison Topdeck", place: "spectral_lobby",
     known: (s) => AT_STAGE(2)(s) && !!TRIP_DAY(s) },
-  { day: (s) => AT_STAGE(3)(s) && THU(s) ? THU(s) : null, at: "15:00", short: "Georgie: the telegram",
-    title: "Georgie answers her father's telegram herself at Cati's mail window (three o'clock)", place: "campus_store",
+  { day: (s) => AT_STAGE(3)(s) && THU(s) ? THU(s) : null, at: "16:45", short: "Georgie: the telegram",
+    title: "Georgie answers her father's telegram herself at Cati's mail window (a quarter to five)", place: "campus_store",
     known: (s) => AT_STAGE(3)(s) && !!THU(s) }
 );
 
@@ -599,20 +637,21 @@ OPTS.georgie = [
       { talk: true, time: 1 }] },
   { text: "\"I'm sorry I didn't come.\"", when: TRIP_MISSED,
     steps: [ME("\"I'm sorry I didn't come.\""), { scene: "q_georgie_rebook" }] },
-  { text: "\"Thursday, at three?\"", when: (s) => AT_STAGE(3)(s) && !WIRE_MISSED(s),
-    steps: [ME("\"Thursday, at three?\""),
-      GE((s) => `"${THU(s) === s.day ? "Today" : THU(s) === s.day + 1 ? "Tomorrow" : "Thursday"}. At three. At the window." She lifts Ember an inch, wing up. "She's coming too."`),
+  { text: "\"Thursday, a quarter to five?\"", when: (s) => AT_STAGE(3)(s) && !WIRE_MISSED(s),
+    steps: [ME("\"Thursday, a quarter to five?\""),
+      GE((s) => `"${THU(s) === s.day ? "Today" : THU(s) === s.day + 1 ? "Tomorrow" : "Thursday"}. A quarter to five. At the window." She lifts Ember an inch, wing up. "She's coming too."`),
       { talk: true, time: 1 }] },
-  { text: "\"Did your dad's telegram come?\"", when: WIRE_MISSED,
+  { text: "\"Did your dad's telegram come?\"", when: LATE_OPEN,
     steps: [ME("\"Did your dad's telegram come?\""), { scene: "q_georgie_late" }] },
   { text: "\"How's Ember?\"", when: (s) => Q.done(s, ID) && s.day > (V(s, "q_georgie_fdone") || 0) && NF("q_georgie_after_told")(s),
     steps: [ME("\"How's Ember?\""),
-      GE(`"She's on the table edge again." Georgie turns, so you can see: Ember on the corner of the library table, facing the empty chair, mended wing up. "Every match. Papa wrote back."`),
-      GE(`"He wrote: GOOD STOP. He paid for one word to say it." She considers. "Two. STOP counts."`, { when: F("q_georgie_with") }),
+      GE(`"She's on the table edge again. Every match." Georgie turns, so you can see: Ember sitting on the very corner of the nearest flat thing, facing the empty chair, mended wing up.`),
+      GE(`"Papa wrote back. He wrote: GOOD STOP. He paid for one word to say it." She considers. "Two. STOP counts."`, { when: F("q_georgie_with") }),
       { flag: "q_georgie_after_told" }, { talk: true, time: 1 }] },
-  { text: "\"How's Ember?\"", when: AND(F("q_georgie_lapsed"), NF("q_georgie_lapsed_told")),
+  { text: "\"How's Ember?\"", when: AND(F("q_georgie_lapsed"), NF("q_georgie_lapsed_told"), (s) => s.day > (V(s, "q_georgie_fday") || 0)),
     steps: [ME("\"How's Ember?\""),
-      GE(`"Thandi sewed her." Georgie shows you: the wing is on again, with a line of black stitches along the seam. "With black. She asked first. I said yes."`),
+      GE(`"Thandi sewed her." Georgie shows you: the wing is on again, with a line of black stitches along the seam. "With black. She asked first. I said yes."`, { when: NF("q_georgie_tsorry") }),
+      GE(`"Thandi sewed her, at her desk, with the green book open next to her." Georgie shows you: the wing is on again, with a line of black stitches along the seam. "It's very straight. It's black."`, { when: F("q_georgie_tsorry") }),
       N("She says it in her library voice and puts Ember back under her arm, black stitches inward."),
       { flag: "q_georgie_lapsed_told" }, { talk: true, time: 1 }] }
 ];
@@ -629,7 +668,8 @@ OPTS.jessica = [
       { talk: true, time: 3 }] }
 ];
 OPTS.pippa = [
-  { text: "\"Have you noticed anything about Georgie lately?\"", when: (s) => ON1(s) && NF("q_georgie_pip")(s) && NF("q_georgie_yes")(s) && !!(s.flags || {}).met_pippa && UP("pippa")(s),
+  // erst ab Tag 12: Pippas erste Abzüge gibt es frühestens nach ihrem Donnerstag in der Dunkelkammer an Tag 11 (Akte Pippa, „Rollen“)
+  { text: "\"Have you noticed anything about Georgie lately?\"", when: (s) => ON1(s) && s.day >= 12 && NF("q_georgie_pip")(s) && NF("q_georgie_yes")(s) && !!(s.flags || {}).met_pippa && UP("pippa")(s),
     steps: [ME("\"Have you noticed anything about Georgie lately?\""),
       SAY("pippa", `"Noticed? I'm her big sister, I notice EVERYTHING. She ate lunch. Yesterday. A whole apple."`),
       N("Then the grin arrives a little late, and goes again. She digs in her satchel and comes out with a paper envelope, the kind the darkroom prints go into on Thursdays."),

@@ -26,7 +26,7 @@
 // Grafik/Ton (CLAUDE.md): Leinwand in Palettenfarben, Rasterzelle = Heldenpixel der Karte (wie 71-q-freddie-pages.js), Rahmen aus
 // harten box-shadow-Ringen, keine weichen Übergänge, Blinken per Takt (steps). Klänge: Kreide (draw), Auftrennen (booster_strip),
 // Neuanfang (discard), Unmögliches (ui_error), Nadelstich je Lochpaar beim Nachnähen (placement), Abschnitt fertig (heal),
-// Rolle wählen (ui_click), an den Stoff halten (reveal), Wahl festlegen (pull_sparkle), Weglegen (ui_cancel).
+// Rolle wählen (ui_click), an den Stoff halten (reveal), Wahl festlegen (pull_sparkle), Fehlklick (ui_error).
 //
 // SCHNITTSTELLE (STORY.stitch)
 //   yarn(s) / sew(s)   im fx-Schritt: Promise mit dem Ergebnis (null = keine Oberfläche); danach auch in s.vars.stitch.yarn / .sew
@@ -212,7 +212,7 @@
     return new Promise((resolve) => {
       const CW = 120, CH = 64;
       const F = frame("Tinka's yarn wall: the green row", CW, CH,
-        "Six greens, and not one of them is exactly hers. Click a spool to hold it against Ember's wing. Then say which.");
+        "Six of the fourteen greens come anywhere near hers, and not one of them is exactly hers. Click a spool to hold it against Ember's wing. Then say which.");
       if (!F) return resolve(null);
       const st = { pick: null, held: null, blink: 0 };
       const X0 = 6, Y0 = 10, GAP = 13;
@@ -262,7 +262,7 @@
     return new Promise((resolve) => {
       const CW = 120, CH = 64;
       const F = frame("The stitch path", CW, CH,
-        "One thread, from the red knot to the green one, through every hole once. Next hole along, or across a corner. It may not cross itself. Gray seams are already sewn: the thread runs along them.");
+        "One thread, from the red knot to the green one, through every hole once. Next hole along, or across a corner. It may not cross itself. Gray seams are already sewn: the thread runs along them. Checked patches have no holes; go round.");
       if (!F) return resolve(null);
       const thread = (peek(cur(s)).yarn || {}).id ? YARNS.find(y => y.id === peek(cur(s)).yarn.id).hex : EMBER;
       const st = { lv: 0, path: [], unpick: 0, restart: 0, help: 0, secs: [], sec: { unpick: 0, restart: 0, help: false }, blink: 0, anim: null, demo: 0, msg: "", over: null };
