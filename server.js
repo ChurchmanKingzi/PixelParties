@@ -4379,7 +4379,10 @@ function academyLinesFor(deckId) {
     const mt = fs.statSync(file).mtimeMs;
     if (!_academyLines || mt !== _academyLinesMtime) { _academyLines = JSON.parse(fs.readFileSync(file, 'utf8')); _academyLinesMtime = mt; }
   } catch { return null; }
-  const l = _academyLines[m[1]];
+  // Quest-Fassungen und Rota-Decks einer Figur (academy_brant_charter, academy_dmitri_dark …) haben keine eigenen Sprüche:
+  // dann die der Figur (Schlüssel bis zum letzten „_“ kürzen, bis einer passt).
+  let key = m[1], l = _academyLines[key];
+  while (!l && key.includes('_')) { key = key.slice(0, key.lastIndexOf('_')); l = _academyLines[key]; }
   return l ? { greeting: l.greeting, victory: l.victory, defeat: l.defeat, heroKilled: l.heroKilled, middleHeroKilled: l.heroKilled } : null;
 }
 // Sprüche, die die Academy für ein Duell selbst mitschickt (Friday Night Draft): nur kurze Texte, sonst null.
