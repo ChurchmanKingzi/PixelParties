@@ -55856,6 +55856,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (await this.abilityEntfernungVerhindert(inst, ZONES.DISCARD, opts)) return true;
     // ★ 16.12.2026 (Homecoming): Fenster VOR dem Vorab-Flug zur Ablage; wird die Karte heimgeholt, fliegt sie nur einmal, vom Brett auf ihren Handplatz.
     if (zone === ZONES.SUPPORT) await this._checkCreatureLeftBoardHandReactions(inst, { fromZone: ZONES.SUPPORT, fromOwner: this.physicalSide(inst), fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot, toZone: 'discard', source: opts.source ?? opts.sourceName ?? null, sourceOwner: opts.sourceOwner });
+    // Piggyfication: Verwandlung (Rück-Morph) erst NACH dem Fenster — wer ablehnt, sieht den Helden nicht erst zurück- und dann wieder verwandelt.
+    if (opts.nachFenster) await opts.nachFenster(inst);
     if (zone === ZONES.SUPPORT && !inst._heimkehrFlug) {
       // ★★ v1143b: ein Cross-Side-Anhaengsel („Forbidden Curse of Aging"
       // am gegnerischen Helden) landet in der Ablage seines

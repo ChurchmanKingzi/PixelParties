@@ -72,6 +72,15 @@ const SZENEN = {
     await t.e.sendBoardCardToDiscard(an, { source: { name: 'Eigener Effekt', owner: 1 }, sourceOwner: 1 });
     return zustand(t, 1, 0, { schaden: vorher - t.gs.players[1].heroes[0].hp });
   },
+  // Homecoming-Fenster der Kreatur: der Rück-Morph darf erst NACH dem Fenster laufen (sonst wird der Held erst zurück- und dann wieder verwandelt)
+  fensterReihenfolge: async () => {
+    const t = szene({ wahl: 'equip-1-0-0' }); await spiele(t);
+    const an = t.e.cardInstances.find(c => c.name === PIGGY && c.zone === 'support');
+    const orig = t.e._checkCreatureLeftBoardHandReactions.bind(t.e); const reihe = [];
+    t.e._checkCreatureLeftBoardHandReactions = async (...a) => { if (a[0]?.name === PIG) { const vorMorph = t.events.filter(e => e.n === 'play_piggy_morph' && e.to === 'hero').length; reihe.push('fensterPig:morphVorher=' + vorMorph); } return orig(...a); };
+    await t.e.sendBoardCardToDiscard(an, { source: { name: 'The Yeeting', owner: 0 }, sourceOwner: 0 });
+    return zustand(t, 1, 0, { reihe });
+  },
   // Schadenstod der Kreatur: durch den Gegner → kein Schaden; durch einen Effekt des Kontrolleurs → 150
   todGegner: async () => {
     const t = szene({ wahl: 'equip-1-0-0' }); await spiele(t);

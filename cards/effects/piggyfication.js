@@ -58,8 +58,11 @@ async function piggyEntfernePartner(engine, gehend, ursprung) {
   const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
   // Rück-Morph, solange der Held lebt und eine der beiden Karten die Kreatur ist: der Held wird wieder zum Helden (der Zustand wechselt am Höhepunkt)
   const zeigen = (partner.name === PIG || gehend.name === PIG) && !!hero?.name && hero.hp > 0;
-  if (zeigen) await morph(engine, seite, heroIdx, 'hero');
-  await engine.sendBoardCardToDiscard(partner, { source: ursprung || CARD_NAME, ohneNiederlage: true, ignoreGateShield: true });
+  // Der Morph läuft erst NACH dem Homecoming-Fenster der Kreatur (`nachFenster`): bis zur Entscheidung bleibt der Held ein Schwein.
+  await engine.sendBoardCardToDiscard(partner, {
+    source: ursprung || CARD_NAME, ohneNiederlage: true, ignoreGateShield: true,
+    ...(zeigen ? { nachFenster: () => morph(engine, seite, heroIdx, 'hero') } : {}),
+  });
   // Geht das ANHÄNGSEL, räumt es die Kreatur selbst ab und wartet den Ausklang ab; geht die KREATUR, läuft ihr eigener Abgang gleich weiter (der Morph klingt nebenher aus)
   if (zeigen && gehend.name !== PIG) await morphAusklingen(engine);
 }

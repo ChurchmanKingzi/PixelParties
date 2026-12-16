@@ -65,6 +65,11 @@ test('Kein Schaden, wenn der GEGNER die Kreatur entfernt, das Anhängsel geht od
   assert.equal(E.heldTot.hpNachher, 0); assert.deepEqual(E.heldTot.zonen, [[], [], []], 'auch beim toten Helden gehen beide Karten'); assert.deepEqual(E.heldTot.morph, ['pig@10'], 'kein Rück-Morph für einen toten Helden');
 });
 
+test('Der Rück-Morph läuft erst NACH dem Homecoming-Fenster der Kreatur', () => {
+  assert.ok(E.fensterReihenfolge.reihe.length >= 1 && E.fensterReihenfolge.reihe[0] === 'fensterPig:morphVorher=0', 'beim ersten Fenster der Kreatur ist noch kein Rück-Morph gesendet: ' + E.fensterReihenfolge.reihe);
+  assert.deepEqual(E.fensterReihenfolge.morph, ['pig@10', 'hero@10']);
+});
+
 test('Client: Morph Held ⇄ Schwein im Held-Feld, Schweinfigur dort statt in der Support Zone; Server-Wartezeit passt zum Morph', () => {
   const ui = lies('public/app-board.jsx');
   assert.match(ui, /play_piggy_morph/); assert.match(ui, /const \[piggyMorph, setPiggyMorph\]/); assert.match(ui, /piggyMorphHier/); assert.match(ui, /cardName === 'Piggyfied Hero'|cards\[0\] === 'Piggyfied Hero'/);
