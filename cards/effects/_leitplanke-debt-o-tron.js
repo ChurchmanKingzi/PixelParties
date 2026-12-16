@@ -23,8 +23,8 @@
 //  3. Modelle spielen, sobald das Gold negativ ist (der Planer prüft jetzt ihr Gate; Artefakt-
 //     Creatures sagt das Gehirn ohnehin zu).
 //  4. Kein Gold horten (Fassung 16.12.2026): Trade und Adventurousness nur, wenn das Gold für ein
-//     jetzt spielbares Artefakt der Hand fehlt und der Gewinn es erreicht; im Minus mit freiem Loan
-//     Shredder nie (der setzt umsonst auf 0, Trade löscht 5 Karten des Decks).
+//     jetzt spielbares Artefakt der Hand fehlt und der Gewinn es erreicht; im Minus nie (die Schuld
+//     treibt die Modelle, auf 0 setzt der Loan Shredder umsonst, Trade löscht 5 Karten des Decks).
 //  5. Missing Parts feuert bei der höchsten Schuld des Zuges — nach Damage Fees.
 //  6. Die Schuld ist der Treibstoff (Missing Parts trifft auch im nächsten Zug für 10 × Schuld; die
 //     Modelle der Hand sind nur im Minus spielbar). Loan Shredder setzt darum nur auf 0, wenn
@@ -272,10 +272,10 @@ function veto(engine, pi, aktion) {
 
   if ((aktion.art === 'faehigkeit' || (aktion.art === 'karte' && aktion.cardType === 'AbilityAction')) && GOLD_ABILITIES.has(name)) {
     // (4) Kein Gold horten: nur, wenn das Gold für ein jetzt spielbares Artefakt fehlt und der Gewinn (höchstens 20–30)
-    // es auch erreicht. Im Minus setzt der Loan Shredder umsonst auf 0 — dann kein Trade (der löscht 5 Karten des Decks).
+    // es auch erreicht. Im Minus nie: die Schuld ist der Treibstoff der Modelle, und zurück auf 0 bringt sie der Loan
+    // Shredder, wenn etwas zu kaufen ist (Messung 16.12.2026: 97 Trades aus dem Minus in 40 Partien tilgten die Schuld).
     const g = gold(engine, pi), bedarf = goldBedarf(engine, pi);
-    if (g >= bedarf) return true;
-    if (g < 0 && shredderFrei(engine, pi)) return true;
+    if (g < 0 || g >= bedarf) return true;
     return bedarf - g > 30;
   }
 
