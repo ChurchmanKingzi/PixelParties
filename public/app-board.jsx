@@ -53630,6 +53630,35 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     socket.on('play_creepy_clown', onCreepyClown);
 
+    // ── Gloomy Village: die geopferte Creature wird grau und schlurft zum Ablagestapel (app-fx-119) ──
+    const onGloomySchlurf = (d) => {
+      try {
+        if (!d || !window.ppFx119Start) return;
+        const zoneEl = document.querySelector(`[data-support-zone][data-support-owner="${ownerLbl(d.owner, myIdx)}"][data-support-hero="${d.heroIdx}"][data-support-slot="${d.zoneSlot}"]`);
+        const ablageBesitzer = (d.discardOwner === 0 || d.discardOwner === 1) ? d.discardOwner : d.owner;
+        const discardEl = document.querySelector(ablageBesitzer === myIdx ? '[data-my-discard]' : '[data-opp-discard]');
+        const card = CARDS_BY_NAME[d.cardName];
+        if (!zoneEl || !discardEl) return;
+        if (!window.ppFx119Start({ zoneEl, discardEl, kartenUrl: card ? cardImageUrl(card.name) : null })) return;
+        // Die Animation ÜBERNIMMT den Weg zur Ablage: echte Karte verdecken, den automatischen Stapelflug des Diff-Erkenners unterdrücken (Muster `play_chaorc_wurf`), bis der Zustand nachgezogen hat.
+        const hideKey = `${d.owner}-${d.heroIdx}-${d.zoneSlot}`;
+        setBrackleSourceHidden(prev => { const n = new Set(prev); n.add(hideKey); return n; });
+        const sm = brackleDiscardSuppressRef.current, smKey = `${ablageBesitzer}-${d.cardName}`;
+        sm.set(smKey, (sm.get(smKey) || 0) + 1);
+        const pendingRef = ablageBesitzer === myIdx ? handToPilePendingMeRef : handToPilePendingOppRef;
+        const pendingEntry = { cardName: d.cardName };
+        pendingRef.current.discard.push(pendingEntry);
+        setTimeout(() => {
+          setBrackleSourceHidden(prev => { if (!prev.has(hideKey)) return prev; const n = new Set(prev); n.delete(hideKey); return n; });
+          const i = pendingRef.current.discard.indexOf(pendingEntry);
+          if (i >= 0) pendingRef.current.discard.splice(i, 1);
+          const cur = sm.get(smKey) || 0;
+          if (cur <= 1) sm.delete(smKey); else sm.set(smKey, cur - 1);
+        }, (window.PP_FX119 ? window.PP_FX119.SCHLURF_MS : 2400) + 1700);
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_gloomy_schlurf', onGloomySchlurf);
+
     // ── Salt Grappler: Knochenhand greift von oben nach dem Ziel (app-fx-97) ──
     const onSaltGrapplerGrab = (d) => {
       try {
@@ -55605,6 +55634,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_arms_trade', onArmsTrade);
       socket.off('play_source_light', onSourceLight);
       socket.off('play_creepy_clown', onCreepyClown);
+      socket.off('play_gloomy_schlurf', onGloomySchlurf);
       socket.off('play_salt_grappler_grab', onSaltGrapplerGrab);
       socket.off('play_salt_shark_bite', onSaltSharkBite);
       socket.off('play_salt_worm_heal', onSaltWormHeal);
