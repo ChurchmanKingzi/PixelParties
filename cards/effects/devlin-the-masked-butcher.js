@@ -40,6 +40,14 @@ function isOwnAttack(ctx, source) {
   return ctx._engine.quelleIstHeld(source, ctx.cardHeroOwner ?? ctx.cardOriginalOwner, ctx.card.heroIdx);
 }
 
+// Ruling 4: Vorher-Zustand des Heldenziels merken (zählt nur, wenn es VOR diesem Treffer schon blutete).
+function stempleVorher(ctx) {
+  if (ctx.type !== 'attack' || !isOwnAttack(ctx, ctx.source)) return;
+  const t = ctx.target;
+  if (!t || t.hp === undefined) return;
+  t._devlinWasBleeding = !!t.statuses?.bleeding;
+}
+
 async function forceDiscard(engine, pi, count, source) {
   if (count <= 0) return;
   await engine.actionPromptForceDiscard(pi, count, { source: CARD_NAME, sourceOwner: source });
@@ -49,18 +57,17 @@ module.exports = {
   activeIn: ['hero'],
 
   hooks: {
-    beforeDamage: (ctx) => {
-      if (ctx.type !== 'attack' || !isOwnAttack(ctx, ctx.source)) return;
-      const t = ctx.target;
-      if (!t || t.hp === undefined) return;
-      t._devlinWasBleeding = !!t.statuses?.bleeding;
-    },
+    beforeDamage: stempleVorher,
+    // ★ Al 16.12.2026: unreduzierbarer Angriffsschaden (True Damage: Surefire Shot, jeder Schlag von Clash of Champions/Duel mit
+    // `wahrerSchaden`) feuert gegen Helden `beforeTrueDamage` statt `beforeDamage` — ohne diesen Stempel fiel der Discard dort aus.
+    beforeTrueDamage: stempleVorher,
     afterDamage: async (ctx) => {
       if (ctx.type !== 'attack' || !isOwnAttack(ctx, ctx.source)) return;
       const engine = ctx._engine;
       const t = ctx.target;
       if (!t || t.hp === undefined) return;
-      const wasBleeding = !!t._devlinWasBleeding;
+      // Ohne Stempel (Schadensweg ohne Vor-Hook) gilt der Stand jetzt: Devlins eigener Bleed kommt erst unten.
+      const wasBleeding = t._devlinWasBleeding !== undefined ? !!t._devlinWasBleeding : !!t.statuses?.bleeding;
       delete t._devlinWasBleeding;
       const owner = engine._findHeroOwner(t);
       const heroIdx = engine.gs.players[owner]?.heroes?.indexOf(t) ?? -1;

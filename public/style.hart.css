@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN 6c797e258d65ba09 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN f427fd13bfe6d47c — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -7032,8 +7032,17 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   45%  { transform: rotateY(0deg); }
   100% { transform: rotateY(0deg); }
 }
+/* ★ Experimentation: die Karte fliegt VERDECKT in die Mitte und bleibt verdeckt (`kf-verdeckt`), dreht sich dort auf `mill_center_flip` um (`kf-halt`: steht fest auf der Haltestelle,
+   nur die Karte selbst dreht sich). Danach geht sie wie jede gehaltene Karte über `kf-out` weiter. */
+.kassaran-flip-card.kf-in.kf-verdeckt .kassaran-flip-inner { animation: none; transform: none; }
+.kassaran-flip-card.kf-halt { z-index: 10060; animation: none; left: var(--cx); top: var(--cy); transform: scale(2); }
+.kassaran-flip-card.kf-halt .kassaran-flip-inner { animation: kassaran-flip-halt var(--kfDur, 450ms) ease-in-out forwards; }
+@keyframes kassaran-flip-halt {
+  0%   { transform: rotateY(0deg); }
+  100% { transform: rotateY(180deg); }
+}
 @keyframes kassaran-flight-in {
-  0%   { left: var(--sx); top: var(--sy); transform: scale(1); }
+  0%   { left: var(--sx); top: var(--sy); transform: scale(var(--ss, 1)); }
   100% { left: var(--cx); top: var(--cy); transform: scale(2); }
 }
 @keyframes kassaran-flip-in {

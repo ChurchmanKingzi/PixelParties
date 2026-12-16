@@ -83,6 +83,8 @@ module.exports = {
 
   // ── ② Wahl im Effekt (Zielfenster) ──────────────────────────────
   isPostTargetReaction: true,
+  // Spielgestalter 16.12.2026: Auslöser ist das WÄHLEN eines Ziels („is chosen by …“) — Schläge ohne Zielwahl (Duel) bieten diese Reaktion nicht an.
+  reagiertAufWahl: true,
 
   postTargetCondition(gs, pi, engine, targetedHeroes, sourceCard, opts) {
     if (opts?.heroChoiceIsCost) return false;   // die Heldenwahl ist nur der Kostenpunkt (Torchure), nicht das Ziel des Effekts

@@ -8,6 +8,7 @@
 //
 //    oberste(engine, pi)                            → Name der obersten Deckkarte | null
 //    haltenImZentrum(engine, pi, name, { source })  → Flug Deck → Bildmitte (umgedreht); die Karte BLEIBT dort liegen. Gibt den Halte-Schlüssel zurück
+//    umdrehenImZentrum(engine, pi, key, name)       → dreht eine VERDECKT gehaltene Karte (`haltenImZentrum(…, { verdeckt: true })`) um (Experimentation)
 //    gibFrei(engine, pi, key, name, { dest, … })    → die gehaltene Karte fliegt von der Bildmitte weiter (`deck` | `discard` | `deleted` | `hand` | `support` | `ability` | `center`)
 //    decke(engine, pi, name, { source, dest, … })   → Flug Deck → Bildmitte (umgedreht) → Ziel in EINEM Zug (ohne Halt); wartet bis zur Landung; Log `hand_card_revealed`
 //    obenOderUnten(engine, pi, name, { source })    → Abfrage „oben oder unten?"; legt die Karte bei „unten" unter das Deck. `'top' | 'bottom'`
@@ -34,6 +35,7 @@
 const REVEAL_MS = 1100;    // Deck → Mitte → Umdrehen → Weiterflug (wie Pinta / Chaos-Diamond)
 const HALT_EIN_MS = 800;   // Deck → Mitte → Umdrehen; danach liegt die Karte still
 const FREIGABE_MS = 650;   // Mitte → Ziel
+const UMDREHEN_MS = 450;   // Umdrehen in der Bildmitte (`mill_center_flip`)
 
 function oberste(engine, pi) {
   const ps = engine.gs.players[pi];
@@ -63,11 +65,18 @@ async function haltenImZentrum(engine, pi, name, opts = {}) {
   const key = `${pi}-${engine.gs.turn}-${engine._haltZaehler}`;
   engine.log('hand_card_revealed', { player: ps?.username, card: name, by: opts.source || null });
   engine.meldeAufgedeckt?.(pi, [name], { zone: 'deck', source: opts.source || null });   // Atta: aufgedeckt aus dem Deck
+  // `opts.verdeckt` (Experimentation): die Karte fliegt VERDECKT in die Mitte und bleibt verdeckt liegen, bis `umdrehenImZentrum` sie umdreht.
   engine._broadcastEvent('mill_center_reveal', {
-    owner: pi, cardNames: [name], revealMs: HALT_EIN_MS, dest: 'center', hold: true, holdKey: key,
+    owner: pi, cardNames: [name], revealMs: HALT_EIN_MS, dest: 'center', hold: true, holdKey: key, ...(opts.verdeckt ? { faceDown: true } : {}),
   });
   await engine._delay(HALT_EIN_MS + 100);
   return key;
+}
+
+/** Die verdeckt gehaltene Karte (`haltenImZentrum` mit `verdeckt`) dreht sich in der Bildmitte um und bleibt aufgedeckt liegen. */
+async function umdrehenImZentrum(engine, pi, key, name) {
+  engine._broadcastEvent('mill_center_flip', { owner: pi, holdKey: key, cardName: name, revealMs: UMDREHEN_MS });
+  await engine._delay(UMDREHEN_MS + 100);
 }
 
 /**
@@ -124,4 +133,4 @@ async function obenOderUnten(engine, pi, name, opts = {}) {
   return oben ? 'top' : 'bottom';
 }
 
-module.exports = { REVEAL_MS, HALT_EIN_MS, FREIGABE_MS, oberste, haltenImZentrum, gibFrei, decke, obenOderUnten, cpuBehaeltOben };
+module.exports = { REVEAL_MS, HALT_EIN_MS, FREIGABE_MS, UMDREHEN_MS, oberste, haltenImZentrum, umdrehenImZentrum, gibFrei, decke, obenOderUnten, cpuBehaeltOben };

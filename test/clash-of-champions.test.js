@@ -201,3 +201,60 @@ test('Jeder Schlag ist eine eigene Attack mit genau 1 Ziel: on-hit-Leser feuern 
   assert.equal(n.gs.players[0].mainDeck.length, 2, 'drei Treffer → drei Karten gezogen');
   assert.equal(n.gs.players[0].hand.filter(c => c === 'Heal').length, 3, `Hand: ${JSON.stringify(n.gs.players[0].hand)} (vorher ${handVorher})`);
 });
+
+test('Devlin als Duellant: jeder Schlag ist eine Attack — ab dem zweiten Treffer blutet das Ziel schon, je Schlag 2 Abwürfe (Al 16.12.2026)', async () => {
+  // „Ein Devlin, der ein blutendes Ziel mit den Attacks trifft, löst keine Discards aus." — Clash-Schläge sind True Damage (`beforeTrueDamage` statt `beforeDamage`).
+  const DEVLIN = 'Devlin, the Masked Butcher';
+  const t = neu({ h0: [{ hp: 500, atk: 80 }], h1: [{ hp: 500, atk: 80 }] });
+  t.gs.players[0].heroes[0].name = DEVLIN;
+  t.e.cardInstances.find(i => i.zone === 'hero' && i.owner === 0 && i.heroIdx === 0).name = DEVLIN;
+  const abwuerfe = [];
+  t.e.actionPromptForceDiscard = async (pi, n, o) => { abwuerfe.push([pi, n, o?.source]); };
+  await spiele(t);
+  assert.ok(t.gs.players[1].heroes[0].statuses.bleeding, 'der erste Treffer lässt das Ziel bluten');
+  assert.deepEqual(abwuerfe, [[1, 2, DEVLIN], [1, 2, DEVLIN]], 'Runde 1 trifft ein nicht blutendes Ziel, Runden 2 und 3 je 2 Abwürfe');
+});
+
+test('Für Attack-Limits zählen die Schläge nicht: drei Runden erhöhen die Attack-Zähler nicht je Schlag (Spielgestalter 16.12.2026)', async () => {
+  // „Nein, dafür zählen die Hits NICHT." (Frage: zählt jeder Clash-/Duel-Schlag für Limits wie Rioting Village?)
+  const t = neu({ h0: [{ hp: 500, atk: 80 }], h1: [{ hp: 500, atk: 80 }] });
+  await spiele(t);
+  const [ich, geg] = t.gs.players;
+  assert.equal(ich.attacksPlayedThisTurn || 0, 0, 'A: die Schläge zählen nicht (die Karte selbst zählt der Spielweg, nicht das Duell)');
+  assert.equal(t.gs.players[0].heroes[0]._attacksThisTurn || 0, 0);
+  assert.equal(geg.attacksPlayedThisTurn || 0, 0, 'B: auch nicht einmal am Ende');
+  assert.equal(t.gs.players[1].heroes[0]._attacksThisTurn || 0, 0);
+});
+
+test('„When this Hero performs an Attack" löst je Schlag aus, ohne Limit-Zähler: Güldefaber (A) bekommt Gold, Mirjam (B) bleibt unbegrenzt (Spielgestalter 16.12.2026)', async () => {
+  // „‚When this Hero performs an Attack' SOLL AUCH auslösen! Güldefaber soll +10 Gold pro Hit generieren, Brewers Blade soll triggern können usw."
+  const t = neu({ h0: [{ hp: 500, atk: 80 }], h1: [{ hp: 500, atk: 80 }] });
+  const setze = (seite, name) => {
+    t.gs.players[seite].heroes[0].name = name;
+    t.e.cardInstances.find(i => i.zone === 'hero' && i.owner === seite && i.heroIdx === 0).name = name;
+  };
+  setze(0, 'Güldefaber, the King of Dwarfs');
+  setze(1, 'Mirjam, the Fallen Cute Angel');
+  const meldungen = [];
+  const alt = t.e.runHooks.bind(t.e);
+  t.e.runHooks = async (name, ctx) => { if (name === 'onEffectCountedAsArt') meldungen.push(`${ctx.heroOwner}-${ctx.heroIdx}:${ctx.ohneLimit ? 'ohne' : 'mit'}`); return alt(name, ctx); };
+  await spiele(t);
+  assert.deepEqual(meldungen, ['0-0:ohne', '1-0:ohne', '0-0:ohne', '1-0:ohne', '0-0:ohne', '1-0:ohne'], 'je Schlag eine Meldung „performs an Attack", keine zählt');
+  assert.equal(t.gs.players[0].gold, 10, 'Güldefaber: +10 Gold (sein Effekt ist once per turn)');
+  assert.equal(t.gs.players[1].heroes[0]._mirjamAttacksUsed || 0, 0, 'Mirjams Limit zählt die Schläge nicht');
+});
+
+test('Duel: Reaktionen auf „is chosen by …" gibt es bei den Schlägen nicht, „takes damage"-Reaktionen bei jedem Schlag (Spielgestalter 16.12.2026)', async () => {
+  // „Chosen by soll NICHT angeboten werden, Martyry und co sollen nicht gehen!" — die Schläge haben keine Zielwahl.
+  const DUEL = require('../cards/effects/duel');
+  const t = neu({ h0: [{ hp: 900, atk: 80 }, { hp: 900, atk: 80 }], h1: [{ hp: 900, atk: 80 }, { hp: 900, atk: 80 }] });
+  t.gs.players.forEach(p => { p.gold = 99; });
+  t.gs.players[1].hand = ['Invisibility Cloak', 'Spiky Armor'];
+  const angeboten = [];
+  t.e.promptGeneric = async (pi, d) => { if (d?._handReactionWindow || d?.type === 'confirm') angeboten.push(`${pi}:${d.title}`); return { confirmed: false, cancelled: true }; };
+  const inst = t.e._trackCard('Duel', 0, 'hand', -1, -1);
+  await DUEL.hooks.onPlay({ _engine: t.e, cardOwner: 0, card: inst, cardHeroOwner: 0, cardHeroIdx: 0 });
+  assert.equal(t.gs.players[1].heroes[0].hp, 900 - 3 * 80, 'drei Runden');
+  assert.equal(angeboten.filter(a => a === '1:Invisibility Cloak').length, 0, `„chosen by" nie: ${angeboten}`);
+  assert.equal(angeboten.filter(a => a === '1:Spiky Armor').length, 3, `„takes damage from an Attack" je Schlag: ${angeboten}`);
+});

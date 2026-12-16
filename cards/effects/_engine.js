@@ -35487,7 +35487,13 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     const inst = this._trackCard(cardName, feld, ZONES.SUPPORT, heroIdx, slotIdx);
     inst.counters = inst.counters || {};
-    if (feld !== playerIdx) this.markiereSeitenfremd(inst, playerIdx);
+    if (feld !== playerIdx) {
+      // `opts.wirtFuehrt` (Creepy Clown in the Box, Powder-Keg-Konvention): die Kreatur liegt in der Zone des GEGNERS und gehört dort zu seinem Brett — er führt sie (Kontrolle
+      // = Zonenseite, kein `crossSideControlled`); in den Stapel geht sie weiter beim permanenten Besitzer (`originalOwner` = Platzierer, „Karten gehen IMMER in die Stapel
+      // ihres permanenten Besitzers"). Ohne die Option führt der Platzierer sie (Styx: Zone eines übernommenen Helden).
+      if (opts.wirtFuehrt) inst.originalOwner = playerIdx;
+      else this.markiereSeitenfremd(inst, playerIdx);
+    }
     inst.counters.isPlacement = 1;
     if (source === 'hand' && !_ausVorrat) this._drainHandIndexedPending(ps, cardName, inst);   // Elephant-Counter bleiben erhalten
     inst.turnPlayed = gs.turn || 0;
@@ -37761,7 +37767,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         .catch(err => console.error('[negationsBilder] Nebenlauf:', err.message));
     }
     // `ohneZauberBilder`: die Karte hat ihre Bilder schon VOR dem Reagieren gespielt (Cataclysm …) — kein zweites Mal.
-    if (!opts.ohneZauberBilder) await this.spielNegierteZauberBilder(quelle, ziele);
+    // `ergebnis.ohneZauberBilder`: die abwehrende Karte unterdrückt die Bilder des Abgewehrten (Creepy Clown in the Box)
+    if (!opts.ohneZauberBilder && !ergebnis?.ohneZauberBilder) await this.spielNegierteZauberBilder(quelle, ziele);
     const nach = ergebnis?.nachBilder;
     if (typeof nach === 'function') {
       try { await nach(this, { targets: ziele, quelle }); }
@@ -47417,7 +47424,8 @@ this._deathWatch = (this._deathWatchStack || []).length
           );
         zustand.aktiviert.add(heroKey + (viaCreature ? 'c' : ''));   // W25b (N2-12)
         if (result?.effectNegated) {
-          return { effectNegated: true };
+          // `ohneZauberBilder` (Creepy Clown in the Box: der Angreifer erschrickt, bevor er agieren kann): die Bilder des negierten Zaubers/Effekts werden nicht gespielt (`negationsBilder`)
+          return { effectNegated: true, ...(result.ohneZauberBilder ? { ohneZauberBilder: true } : {}) };
         }
         // One activation per target — break out of the candidates loop.
         break;
@@ -48469,6 +48477,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (this._handPlayLockedFor(ps, cardName)) continue;   // v818 Hand-Spielsperre
         const script = loadCardEffect(cardName);
         if (!script?.isPostTargetReaction) continue;
+        // ★ Spielgestalter 16.12.2026 (Duel): „Chosen by soll NICHT angeboten werden, Martyry und co sollen nicht gehen!“ — ein Schlag ohne Zielwahl (`_schlagOhneZielwahl`,
+        // gesetzt von `_hero-duel-shared`) bietet keine Reaktion an, die auf das WÄHLEN reagiert (`reagiertAufWahl`: Invisibility Cloak, Dream World Switcheroo …); „hit“/„damage“ bleiben.
+        if (script.reagiertAufWahl && this._schlagOhneZielwahl) continue;
         if (opts.affect && !script.affectFenster) continue;   // „Affected"-Fenster: nur Karten, deren Text auf „would be affected" lautet
         if (opts.nurTreffer && this._waehltZielKarte(cardName)) continue;   // „Treffer ohne Wahl" (Overheat-Träger): nur „hit/affect/damage"-Reaktionen, keine „is chosen"-Reaktionen
         // ★ Spielgestalter-Entscheidung 16.11.2026: „Nutzlose" Aktivierungen sind erlaubt — bei „cannot be negated" (`config.cannotBeNegated` der Zielwahl: Exorcism mit Decay Magic 2) werden auch
@@ -51073,11 +51084,21 @@ this._deathWatch = (this._deathWatchStack || []).length
     return (hero && hero._wuerfeZug === this.gs.turn) ? (hero._wuerfeZahl || 0) : 0;
   }
 
-  async zaehleAlsArt(art, { pi, heroIdx, heroOwner, name, karte, schule, surprise }) {   // W47a: `schule` = Zauberschule einer aktivierten Spell-Surprise (Log für Fire Bolts)
+  async zaehleAlsArt(art, { pi, heroIdx, heroOwner, name, karte, schule, surprise, ohneLimit }) {   // W47a: `schule` = Zauberschule einer aktivierten Spell-Surprise (Log für Fire Bolts)
     const gs = this.gs;
     const ps = gs?.players?.[pi];
     if (!ps || (art !== 'attack' && art !== 'spell')) return;
     const seite = Number.isInteger(heroOwner) ? heroOwner : pi;
+    // ★ Spielgestalter 16.12.2026 (Clash of Champions/Duel): `ohneLimit` — der Held „performs an Attack" (Güldefaber, The Brewer's Blade … lösen aus), aber für Attack-LIMITS zählt
+    // das nicht („dafür zählen die Hits NICHT"): keine Zähler (`attacksPlayedThisTurn`, `heroesAttackedThisTurn`, `_attacksThisTurn`, `_wuerfeZahl`), nur `onEffectCountedAsArt`
+    // mit `ohneLimit: true` — Leser, die ein Limit führen (Mirjam), überspringen das.
+    if (ohneLimit) {
+      if (this._inMctsSim) return;
+      try {
+        await this.runHooks('onEffectCountedAsArt', { art, playerIdx: pi, heroIdx, heroOwner: seite, effectName: name, karte: false, ohneLimit: true });
+      } catch (err) { console.error('[zaehleAlsArt]', err.message); }
+      return;
+    }
     const hero = Number.isInteger(heroIdx) && heroIdx >= 0 ? gs.players[seite]?.heroes?.[heroIdx] : null;
     if (art === 'attack' && karte && hero) this.naechsteAttackAtkVerbrauchen(seite, heroIdx, name);   // You! Help!: die Attack-KARTE ist aufgelöst (gezählt wird erst danach)
     // ★ W41a (Al, 22.10.2026, Punkt 6): Idej Sword - Kunagi zählt die ORIGINAL-Attack-Karte schon VOR ihrer Wiederholung (die Wiederholung ist eine eigene Attack und unterliegt den Attack-Limits),

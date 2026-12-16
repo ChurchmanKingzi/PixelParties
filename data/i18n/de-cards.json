@@ -2917,7 +2917,7 @@
 },
 "Creepy Clown in the Box": {
 "name": "Gruseliger Clown in der Kiste",
-"effect": "Aktiviere diese Überraschung, wenn der Anwender von einem Angriff, Zauber oder Kreatureneffekt gewählt wird. Negiere diesen Angriff, Zauber oder Effekt, und wenn du das tust, platziere eine Kreatur desselben Levels aus deiner Hand in die Unterstützungszone eines beliebigen Helden, den dein Gegner kontrolliert. Hast du keine Kreatur desselben Levels in deiner Hand, kannst du diese Überraschung nicht aktivieren."
+"effect": "Aktiviere diese Überraschung, wenn der Anwender von einem Angriff, Zauber oder Kreatureneffekt gewählt wird. Negiere diesen Angriff, Zauber oder Effekt und platziere eine Kreatur mit demselben Level wie dieser aus deiner Hand in die Unterstützungszone eines beliebigen Helden, den dein Gegner kontrolliert. Hast du keine Kreatur desselben Levels in deiner Hand, kannst du diese Überraschung nicht aktivieren."
 },
 "Creepy Villager": {
 "name": "Gruseliger Dorfbewohner",
