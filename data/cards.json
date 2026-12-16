@@ -4264,7 +4264,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "Activate this Surprise when the user is chosen by an Attack, Spell or Creature effect. Negate that Attack, Spell or effect, and when you do, place a Creature with the same level from your hand into the Support Zone of any Hero your opponent controls. If you have no Creature of the same level in your hand, you cannot activate this Surprise.",
+    "effect": "Activate this Surprise when the user is chosen by an Attack, Spell or Creature effect. Negate that Attack, Spell or effect and place a Creature with the same level as it from your hand into the Support Zone of any Hero your opponent controls. If you have no Creature of the same level in your hand, you cannot activate this Surprise.",
     "archetype": "",
     "setID": "PP MBS1",
     "banned": "",

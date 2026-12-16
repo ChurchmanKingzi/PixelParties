@@ -185,6 +185,7 @@ const ENTRIES = [
   'app-fx-114',         // Anti Grav Trap: Schwerkraftfeld, Heil-Kreuze schweben auf, kippen rot und schlagen als Schaden ein
   'app-fx-115',         // Arms Trade: grüne Pixel-$ über dem alten Träger der Ausrüstung
   'app-fx-116',         // At the Source of the Light: riesige lila Lichtsäule aus der Feldmitte zur Oberkante
+  'app-fx-117',         // Creepy Clown in the Box: der Clown schießt an einer Feder aus der Surprise Zone in den Angreifer, Aufprall mit Konfetti
   'app-campaign',
   'app-academy',          // Pixel Academy (Story-Kampagne im iframe, public/academy/)
   'app-skilltest',        // Modus „Skill Test" (Lobby, Vorbereitung, Kampfanzeige)

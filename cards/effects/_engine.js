@@ -35487,7 +35487,13 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     const inst = this._trackCard(cardName, feld, ZONES.SUPPORT, heroIdx, slotIdx);
     inst.counters = inst.counters || {};
-    if (feld !== playerIdx) this.markiereSeitenfremd(inst, playerIdx);
+    if (feld !== playerIdx) {
+      // `opts.wirtFuehrt` (Creepy Clown in the Box, Powder-Keg-Konvention): die Kreatur liegt in der Zone des GEGNERS und gehört dort zu seinem Brett — er führt sie (Kontrolle
+      // = Zonenseite, kein `crossSideControlled`); in den Stapel geht sie weiter beim permanenten Besitzer (`originalOwner` = Platzierer, „Karten gehen IMMER in die Stapel
+      // ihres permanenten Besitzers"). Ohne die Option führt der Platzierer sie (Styx: Zone eines übernommenen Helden).
+      if (opts.wirtFuehrt) inst.originalOwner = playerIdx;
+      else this.markiereSeitenfremd(inst, playerIdx);
+    }
     inst.counters.isPlacement = 1;
     if (source === 'hand' && !_ausVorrat) this._drainHandIndexedPending(ps, cardName, inst);   // Elephant-Counter bleiben erhalten
     inst.turnPlayed = gs.turn || 0;

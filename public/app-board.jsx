@@ -53591,6 +53591,21 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     socket.on('play_source_light', onSourceLight);
 
+    // ── Creepy Clown in the Box: der Clown schießt an einer Feder aus der Surprise Zone in den Angreifer (app-fx-117) ──
+    const onCreepyClown = (d) => {
+      try {
+        if (!d || !d.to || !window.ppFx117Start) return;
+        const boxEl = document.querySelector(`[data-surprise-zone][data-surprise-owner="${ownerLbl(d.owner, myIdx)}"][data-surprise-hero="${d.heroIdx}"]`);
+        const z = d.to;
+        const sel = z.zoneSlot < 0
+          ? `[data-hero-zone][data-hero-owner="${ownerLbl(z.owner, myIdx)}"][data-hero-idx="${z.heroIdx}"]`
+          : `[data-support-zone][data-support-owner="${ownerLbl(z.owner, myIdx)}"][data-support-hero="${z.heroIdx}"][data-support-slot="${z.zoneSlot}"]`;
+        const targetEl = document.querySelector(sel);
+        if (boxEl && targetEl) window.ppFx117Start({ boxEl, targetEl });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_creepy_clown', onCreepyClown);
+
     // ── Salt Grappler: Knochenhand greift von oben nach dem Ziel (app-fx-97) ──
     const onSaltGrapplerGrab = (d) => {
       try {
@@ -55563,6 +55578,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_anti_grav', onAntiGrav);
       socket.off('play_arms_trade', onArmsTrade);
       socket.off('play_source_light', onSourceLight);
+      socket.off('play_creepy_clown', onCreepyClown);
       socket.off('play_salt_grappler_grab', onSaltGrapplerGrab);
       socket.off('play_salt_shark_bite', onSaltSharkBite);
       socket.off('play_salt_worm_heal', onSaltWormHeal);
