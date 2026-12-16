@@ -111,6 +111,15 @@ const SZENEN = {
     t.gs.players[1].heroes[0].hp = 400;
     await aktiviere(t); return zustand(t, { haken: t.haken, handA: [...t.ps.hand], ablageA: [...t.ps.discardPile] });
   },
+  // Auch keine HEILUNG: Anti Grav Trap des Gegners (Surprise auf „HP would be healed") wird nicht ausgelöst, es entsteht keine Zugmarke „Heilung wird zu Schaden"
+  keineHeilung: async () => {
+    const t = szene({ hp: [300, 400, 400], kreaturen: [[0, 'Bird', 0, 0, 60]], skript: [{ ziel: ['hero-0-0'] }, { ziel: ['hero-0-1'] }, { regler: 70 }, { ziel: ['equip-0-0-0'] }, { ziel: ['hero-0-2'] }, { regler: 20 }, { ziel: [] }] });
+    t.surprise('Anti Grav Trap', 0);
+    const aktiviert = [];
+    const alt = t.e._checkSurpriseOnHeal.bind(t.e); t.e._checkSurpriseOnHeal = async (...a) => { aktiviert.push('fenster'); return alt(...a); };
+    await aktiviere(t);
+    return zustand(t, { heilFenster: aktiviert, marken: t.gs.players[0].heroes.map(h => t.e.healAsDamageActive(h)).concat([t.e.healAsDamageActive(t.insts['0Bird00'])]), surprise: [...t.gs.players[1].surpriseZones[0]] });
+  },
   // Niemand hat Schaden: nicht aktivierbar
   keinSchaden: async () => { const t = szene({ hp: [400, 400, 400] }); return zustand(t, { aktivierbar: t.e.getActivatableAreas(0).map(x => x.canActivate), r: await aktiviere(t) }); },
   // Einmal pro Zug UND Spieler: nach einer Verschiebung gesperrt; der Gegner (Spieler 1, anderer Zug) hat seine eigene Sperre

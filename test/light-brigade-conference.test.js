@@ -82,6 +82,14 @@ test('Umverteilen ist KEIN Schaden und keine Heilung: Inverted Levitation wird n
   const sk = lies('cards/effects/light-brigade-conference.js'); assert.doesNotMatch(sk, /actionDealDamage|actionHealHero|actionDealCreatureDamage|actionHealCreature/, 'das Skript ruft nie Schaden/Heilung auf');
 });
 
+test('Auch keine HEILUNG: Anti Grav Trap des Gegners wird nicht ausgelöst, keine Zugmarke, HP exakt wie berechnet', () => {
+  const x = E.keineHeilung;
+  assert.ok(!x.fehler, x.fehler);
+  assert.deepEqual(x.heilFenster, [], 'das Heil-Fenster (`_checkSurpriseOnHeal`) öffnet nie'); assert.deepEqual(x.marken, [false, false, false, false], 'keine „Heilung wird zu Schaden"-Marke an Helden oder Creature');
+  assert.deepEqual(x.surprise, ['Anti Grav Trap'], 'die Surprise bleibt liegen'); assert.deepEqual(x.hp, [370, 330, 380], 'Held 0 +70 von Held 1; die Creature +20 von Held 2');
+  assert.equal(x.kreaturHp['0Bird00'], 80);
+});
+
 test('Regler zeigt beide Ziele mit HP vorher → nachher, live', () => {
   const sk = lies('cards/effects/light-brigade-conference.js'); assert.match(sk, /sliderVergleich: \{ links: \{ name: A\.name, hp: A\.hp, max: A\.max, richtung: 1 \}, rechts: \{ name: B\.name, hp: B\.hp, max: B\.max, richtung: -1 \} \}/);
   const ui = lies('public/app-board.jsx'); assert.match(ui, /function SliderVergleich\(/); assert.match(ui, /ep\.sliderVergleich && ep\.sliderVergleich\.links/); assert.match(ui, /<SliderVergleich v=\{ep\.sliderVergleich\} wert=\{wert\}/);
