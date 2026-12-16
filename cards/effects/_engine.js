@@ -16597,8 +16597,8 @@ class GameEngine {
     const jetzt = () => engine.gs.turn;
     const def = (name, fn) => Object.defineProperty(arr, name, { value: fn, enumerable: false, configurable: true, writable: true });
     def('_stempelVerfolgt', true);
-    def('push', function (...items) { stamps().push(...items.map(jetzt)); const r = Array.prototype.push.apply(this, items); for (const n of items) { engine._rueckkehrAustragen(n); engine._skulltopNehmen(n); } engine._geloeschtMeldung(pi, items); return r; });
-    def('unshift', function (...items) { stamps().unshift(...items.map(jetzt)); const r = Array.prototype.unshift.apply(this, items); for (const n of items) { engine._rueckkehrAustragen(n); engine._skulltopNehmen(n); } engine._geloeschtMeldung(pi, items); return r; });
+    def('push', function (...items) { stamps().push(...items.map(jetzt)); const r = Array.prototype.push.apply(this, items); for (const n of items) { engine._rueckkehrAustragen(n); engine._skulltopNehmen(n); engine._ankunftBuchen('deleted', pi, n, { pile: 'deleted', owner: pi, konsum: false }); } engine._geloeschtMeldung(pi, items); return r; });
+    def('unshift', function (...items) { stamps().unshift(...items.map(jetzt)); const r = Array.prototype.unshift.apply(this, items); for (const n of items) { engine._rueckkehrAustragen(n); engine._skulltopNehmen(n); engine._ankunftBuchen('deleted', pi, n, { pile: 'deleted', owner: pi, konsum: false }); } engine._geloeschtMeldung(pi, items); return r; });
     def('pop', function () { engine._rarityTake(pi, 'xp', this.length - 1, 1); stamps().pop(); return Array.prototype.pop.call(this); });
     def('shift', function () { engine._rarityTake(pi, 'xp', 0, 1); stamps().shift(); return Array.prototype.shift.call(this); });
     def('splice', function (...args) {
@@ -66559,6 +66559,11 @@ this._deathWatch = (this._deathWatchStack || []).length
   _flugWahrheit(data) {
     const PILES = FLUG_STAPEL;
     if (!data || !PILES.has(data.to) || !data.cardName || !this.gs?.players) return data;
+    // Besitzer des Ziel-Stapels: nennt der Sender keinen (`toOwner`/`fromOwner`), liest ihn die Engine aus der Herkunft der Karte (gestohlene/aus fremder Ablage geholte Handkarte, fremde Brettkarte)
+    if (data.toOwner == null && data.fromOwner == null) {
+      const bes = this._flugBesitzerLesen(data);
+      if (bes != null && bes !== data.owner) data = { ...data, fromOwner: data.owner, toOwner: bes };
+    }
     const gefragt = { pile: data.to, owner: data.toOwner ?? data.owner };
     if (!Number.isInteger(gefragt.owner)) return data;
     const buch = this._ankunftsBuchPflegen();
@@ -66577,6 +66582,36 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (ist.owner !== data.owner) out.toOwner = ist.owner; else delete out.toOwner;
     if (ist.pile === 'hand') { out.toHandIdx = ist.handIdx; out.finalHandSize = ist.handIdx + 1; }
     return out;
+  }
+
+  /**
+   * LESEND: wessen Stapel bekommt die Karte dieses Flugs? Handkarte → ihr ursprünglicher Besitzer (Platz `fromHandIdx` solange sie noch dort liegt, sonst das festgehaltene Entfernt-Buch bzw. das
+   * Fremd-Abgangsbuch); Brettkarte (Support/Ability/Surprise/Area) → `originalOwner` ihrer Instanz am genannten Platz. Unbekannt → null (der Sender bleibt maßgeblich). Verbraucht nichts.
+   */
+  _flugBesitzerLesen(data) {
+    const name = data.cardName, pi = data.owner;
+    if (!name || !Number.isInteger(pi)) return null;
+    const ps = this.gs.players?.[pi];
+    if (!ps) return null;
+    if (data.from === 'hand') {
+      if (Number.isInteger(data.fromHandIdx) && ps.hand?.[data.fromHandIdx] === name) {
+        const o = this._handOriginAt(ps, data.fromHandIdx);
+        return (o != null && o !== pi) ? o : null;
+      }
+      const rem = (ps._handOriginsRemoved || []).find(e => e.cardName === name);
+      if (rem) return (rem.owner != null && rem.owner !== pi) ? rem.owner : null;
+      const g = this._peekFremdAbgang(pi, name);
+      return (g != null && g !== pi) ? g : null;
+    }
+    const ZONE = { support: ZONES.SUPPORT, ability: ZONES.ABILITY, surprise: ZONES.SURPRISE, area: ZONES.AREA };
+    if (ZONE[data.from] && (Number.isInteger(data.fromHeroIdx) || data.from === 'area')) {
+      const z = ZONE[data.from];
+      const c = (this.cardInstances || []).find(x => x.name === name && x.owner === pi && x.zone === z
+        && (data.from === 'area' || (x.heroIdx === data.fromHeroIdx && (data.fromSlotIdx == null || x.zoneSlot === data.fromSlotIdx))));
+      const o = c?.originalOwner;
+      return (o != null && o !== pi) ? o : null;
+    }
+    return null;
   }
 
   /** Ziel `hand`: Platz und Größe der Zielhand, wie sie NACH dem Legen sind. */
@@ -66661,23 +66696,16 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★★ FLUG-WAHRHEIT (16.12.2026): das Ziel jedes `play_pile_transfer` in einen Stapel entscheidet das Stapel-Tor (`stapelEntscheid`, Register `STAPEL_REGELN`: Forsaken, The Root of all Evil,
     // Skulltop Castle, künftige Regeln), nicht die Stelle, die den Flug sendet — Skripte nennen nur ihre Absicht (`to: 'discard'`). Siehe `_flugWahrheit`.
     if (event === 'play_pile_transfer' && data) data = this._flugWahrheit(data);
-    if (data && (event === 'deck_to_discard_animation' || event === 'mill_center_reveal')) {
-      if (this.gs.players[data.owner]?._discardToDeleteActive && !data.deleteMode && Array.isArray(data.cardNames)) data = { ...data, deleteMode: true };
-    }
-    if (this._wurzelAktiv()) {
-      const db = this._getCardDB();
-      const istKreatur = (n) => { const cd = db[n]; return !!cd && hasCardType(cd, 'Creature'); };
-      if (event === 'deck_to_discard_animation' && data && Array.isArray(data.cardNames) && !data.deleteMode) {
-        const kr = data.cardNames.filter(istKreatur);
-        if (kr.length) {
-          const rest = data.cardNames.filter(n => !istKreatur(n));
-          this._broadcastEvent(event, { ...data, cardNames: kr, deleteMode: true }, opts);
-          if (!rest.length) return;
-          data = { ...data, cardNames: rest };
+    // Mill-Animationen (Deck → Ablage): dieselbe Wahrheit — Karten, die das Stapel-Tor in den Gelöscht-Stapel leitet, fliegen im Löschmodus (gemischte Listen werden geteilt).
+    if (data && (event === 'deck_to_discard_animation' || event === 'mill_center_reveal') && Array.isArray(data.cardNames) && !data.deleteMode && Number.isInteger(data.owner)) {
+      const geloescht = (n) => this.stapelEndziel(data.owner, 'discard', n).pile === 'deleted';
+      const del = data.cardNames.filter(geloescht);
+      if (del.length) {
+        if (del.length === data.cardNames.length) data = { ...data, deleteMode: true };
+        else if (event === 'deck_to_discard_animation') {
+          this._broadcastEvent(event, { ...data, cardNames: del, deleteMode: true }, opts);
+          data = { ...data, cardNames: data.cardNames.filter(n => !geloescht(n)) };
         }
-      } else if (event === 'mill_center_reveal' && data && !data.deleteMode && Array.isArray(data.cardNames)
-                 && data.cardNames.length && data.cardNames.every(istKreatur)) {
-        data = { ...data, deleteMode: true };
       }
     }
     // ★ W73a (Ankhota): ein Sonderweg „Kreatur vom Brett auf die Hand" endet im Gelöscht-Stapel (`handZugangSync`) — den Flug zur HAND gibt es dann nicht. Das Verschwinden aus dem Platz zeigt der

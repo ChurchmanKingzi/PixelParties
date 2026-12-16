@@ -18,7 +18,7 @@ test('Kein falscher Flug: jeder gesendete Flug endet dort, wo die Karte wirklich
   const falsch = [], fehler = [];
   for (const [k, v] of Object.entries(E)) {
     if (v.fehler && !v.ziel) { fehler.push(k + ': ' + String(v.fehler).slice(0, 120)); continue; }
-    if (!v.ziel.length || !v.fluege.length) continue;
+    if (!v.ziel || !v.ziel.length || !v.fluege.length) continue;
     const ok = v.fluege.every(f => { const [, b] = f.split('>'); const [to, ow] = b.split('@'); return v.ziel.includes(to + '@' + ow); });
     if (!ok) falsch.push(`${k}: tatsächlich ${v.ziel.join(',')} | Flüge ${v.fluege.join(' ; ')}`);
   }
@@ -57,6 +57,15 @@ test('Stapel-Wege (auch künftige: Gelöscht → Deck, Ablage → Deck, Deck →
     if (nach === 'discard' && ['forsaken', 'root', 'skulltop_hand', 'skulltop_brett'].includes(regel)) assert.ok(v.ziel[0].startsWith('deleted@') && v.fluege.every(f => f.split('>')[1].startsWith('deleted@')), k);
     if ((nach === 'deck' || nach === 'potionDeck') && regel === 'skulltop_buch') assert.deepEqual(v.ziel, ['hand@0'], k);
   }
+});
+
+test('Mill-Animationen folgen dem Stapel-Tor (Forsaken: alles gelöscht, Root: nur Kreaturen — gemischte Listen werden geteilt)', () => {
+  const m = (e, r) => E[`mill|${e}|${r}`].raus;
+  assert.deepEqual(m('deck_to_discard_animation', 'keine'), [{ namen: ['Heal', 'Afflicted Pests'], loeschen: false }]);
+  assert.deepEqual(m('deck_to_discard_animation', 'forsaken'), [{ namen: ['Heal', 'Afflicted Pests'], loeschen: true }]);
+  assert.deepEqual(m('deck_to_discard_animation', 'root'), [{ namen: ['Afflicted Pests'], loeschen: true }, { namen: ['Heal'], loeschen: false }]);
+  assert.deepEqual(m('mill_center_reveal', 'forsaken'), [{ namen: ['Heal', 'Afflicted Pests'], loeschen: true }]);
+  assert.deepEqual(m('mill_center_reveal', 'root'), [{ namen: ['Heal', 'Afflicted Pests'], loeschen: false }]);   // gemischt: nicht alles Kreaturen → bleibt Ablage-Modus (wie bisher)
 });
 
 test('Abgang: ein Flug AUS Hand/Ablage/Gelöscht/Deck beginnt dort, wo die Karte wirklich fehlt (Stapel UND Besitzer)', () => {

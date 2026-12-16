@@ -121,6 +121,19 @@ async function mulliganLauf(herkunft) {
   for (const k of Object.keys(nachher)) if ((nachher[k][NAME] || 0) > (vorher[k]?.[NAME] || 0)) ziel.push(k);
   return { ziel, fluege: t.events.filter(e => e.cardName === NAME).map(e => `${e.from}>${e.to}@${e.toOwner ?? e.owner}`), fehler, abw: t.e._flugAbweichungen || [] };
 }
+// Mill-Animationen (Deck → Ablage): Karten, die das Stapel-Tor in den Gelöscht-Stapel leitet, fliegen im Löschmodus
+async function millLauf(regel, ereignis) {
+  const t = neu({ handA: [], phase: 3 });
+  for (let i = 0; i < 2; i++) { t.e._installHandRevealInterceptor(i); t.e._geloeschtVerfolgen(i); }
+  if (regel === 'forsaken') { t.gs.players[0]._discardToDeleteActive = true; t.e._ablageUmleitungVerfolgen(0); }
+  if (regel === 'root') { t.gs.players[0].supportZones[0][0] = ['The Root of all Evil']; const r = t.e._trackCard('The Root of all Evil', 0, 'support', 0, 0); r.zone = 'support'; }
+  const proto = Object.getPrototypeOf(t.e); const raus = [];
+  t.gs.players.forEach((p, i) => { p.socketId = 'S' + i; });
+  t.e.io.to = (sid) => ({ emit(ev, d) { if (sid === 'S0' && ev === ereignis) raus.push({ namen: d.cardNames, loeschen: !!d.deleteMode }); } });
+  t.e._broadcastEvent = proto._broadcastEvent;
+  t.e._broadcastEvent(ereignis, { owner: 0, cardNames: ['Heal', 'Afflicted Pests'] });
+  return { raus };
+}
 (async () => {
   const out = {};
   for (const sorte of Object.keys(SORTEN)) for (const weg of GUELTIG[sorte]) for (const herkunft of ['eigen', 'fremd', 'markiert']) {
@@ -132,6 +145,7 @@ async function mulliganLauf(herkunft) {
     const k = `stapel|${von}>${nach}|${regel}|bes${besitzer}`; try { out[k] = await stapelLauf(nach, regel, von, besitzer); } catch (e) { out[k] = { fehler: String(e && e.stack || e) }; }
   }
   for (const h of ['eigen', 'markiert']) { const k = `mulligan|${h}`; try { out[k] = await mulliganLauf(h); } catch (e) { out[k] = { fehler: String(e && e.stack || e) }; } }
+  for (const ereignis of ['deck_to_discard_animation', 'mill_center_reveal']) for (const regel of ['keine', 'forsaken', 'root']) out[`mill|${ereignis}|${regel}`] = await millLauf(regel, ereignis);
   log('ERGEBNIS ' + JSON.stringify(out));
   process.exit(0);
 })();
