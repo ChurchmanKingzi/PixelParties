@@ -24,6 +24,8 @@ test('Kartendaten: Surprise-Spell Lv0, Summoning Magic, Text (same level as it, 
   assert.match(c.effect, /Negate that Attack, Spell or effect and place a Creature with the same level as it from your hand into the Support Zone of any Hero your opponent controls/);
   assert.doesNotMatch(c.effect, /when you do/);
   assert.match(require('../data/i18n/de-cards.json')[CLOWN].effect, /Negiere diesen Angriff, Zauber oder Effekt und platziere eine Kreatur mit demselben Level wie dieser/);
+  assert.equal(require('../data/card-art/index.json')[CLOWN].id, 'Creepy_Clown_in_the_Box');
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'data', 'card-art', 'native', 'Creepy_Clown_in_the_Box.png')), 'Kartenbild (76×51, natives Raster)');
   const sk = require('../cards/effects/creepy-clown-in-the-box.js');
   assert.equal(sk.isSurprise, true); assert.equal(sk.negatesWholeCard, true); assert.equal(sk.canTelekinesisActivate, false);
 });
