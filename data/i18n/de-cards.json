@@ -3791,7 +3791,7 @@
 },
 "Homecoming": {
 "name": "Heimkehr",
-"effect": "Spiele diese Karte sofort, wenn eine Kreatur das Spielfeld verlässt. Mische diese Kreatur zurück in das Deck ihres ursprünglichen Besitzers."
+"effect": "Spiele diese Karte sofort, wenn eine Kreatur das Spielfeld verlässt. Diese Kreatur wird wieder zur Hand ihres ursprünglichen Besitzers hinzugefügt."
 },
 "Homerun!": {
 "name": "Homerun!",

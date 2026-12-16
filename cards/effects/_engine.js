@@ -4324,6 +4324,17 @@ class GameEngine {
       }
     }
 
+    // ★ 16.12.2026 (Homecoming: „Play this card immediately when a Creature leaves the board"): EIN Hand-Fenster für JEDEN Abgang einer Kreatur vom Brett — durch dieselbe Stelle wie `onEquipLost`
+    // (jedes `onCardLeaveZone` aus einer Support Zone: Besiegen, Opfer, Ablegen, Löschen, zurück auf die Hand/ins Deck). Es öffnet NACH den Zuhörern und VOR dem Ziel (die Reaktion setzt
+    // `_returnToHand`/`_returnToHandBesitzer`, das die Abgangswege nach diesem Hook einlösen). Umsetzen auf dem Brett (`isTransfer`) ist kein Abgang.
+    if (hookName === HOOKS.ON_CARD_LEAVE_ZONE && hookCtx && hookCtx.fromZone === ZONES.SUPPORT && !hookCtx.isTransfer && !hookCtx._equipLostGemeldet
+        && !this._inMctsSim && !this._fastMode && !this.gs.result) {
+      const _gehend = hookCtx.leavingCard || hookCtx.card;
+      if (_gehend && _gehend.id != null && !_gehend._verlassenGefragt && (!hookCtx._onlyCard || hookCtx._onlyCard === _gehend)) {
+        await this._checkCreatureLeftBoardHandReactions(_gehend, hookCtx);
+      }
+    }
+
     // After hooks resolve, check for reaction cards (unless suppressed)
     // Ausnahme `onCreatureSummoned` (Ruling 3.10.): eine NEUE Beschwoerung
     // mitten in einer laufenden Kette oeffnet trotzdem ihr eigenes
@@ -17803,6 +17814,12 @@ class GameEngine {
     // „would be moved from the board to ANYWHERE EXCEPT your hand"
     // abfangen (Spirit of the Shattered Trident), brauchen sie fuer
     // jedes Ziel — Deleted Pile, Deck, Ablage.
+    // Homecoming („added back to its ORIGINAL OWNER's hand"): auch ein Abgang, der ohnehin auf eine HAND ginge (Bounce zum Kontrolleur einer gestohlenen Kreatur), landet bei dem BESITZER.
+    if (cardInstance._returnToHand && cardInstance._returnToHandBesitzer && toZone === ZONES.HAND) {
+      delete cardInstance._returnToHand; delete cardInstance._returnToHandBesitzer;
+      const _bes = this.kartenBesitzerVon(cardInstance);
+      if (Number.isInteger(_bes) && _bes >= 0 && this.gs.players[_bes] && _bes !== (cardInstance.controller ?? cardInstance.owner)) opts = { ...opts, toPlayer: _bes };
+    }
     if (cardInstance._returnToHand && toZone !== ZONES.HAND) {
       delete cardInstance._returnToHand;
       // The White Eye (`_returnToHandBesitzer`, 14.12.2026): „sent to YOUR discard pile … add it to your hand" — die Ablage wäre die des
@@ -20748,6 +20765,92 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     } finally {
       this._creatureMovedWindowDepth = Math.max(0, (this._creatureMovedWindowDepth || 1) - 1);
+    }
+  }
+
+  /**
+   * ★ 16.12.2026 — HAND-FENSTER „eine Kreatur verlässt das Brett" (Homecoming).
+   *
+   * Karten-Vertrag:
+   *   isCreatureLeftBoardReaction: true,
+   *   creatureLeftBoardCondition(gs, pi, engine, info) → bool,
+   *   async creatureLeftBoardResolve(engine, pi, info, { casterIdx, casterSeite })
+   *   optional: reactionCasterAllowed(gs, pi, heroIdx, engine, info, seite)
+   * `info` = { inst, creatureName, controller, besitzer, fromSeite, fromHeroIdx, fromSlot, toZone, source, sourceOwner, reactorIdx }.
+   *
+   * Angeboten wird JEDEM Spieler mit einer solchen Karte auf der Hand — dem Kontrolleur der Kreatur zuerst („a Creature", egal wessen). Höchstens EINE Reaktion je Abgang
+   * (`inst._verlassenGefragt`). Das Fenster öffnet im Abgangs-Hook (`runHooks`, s. dort) vor dem Ziel: die Resolve-Funktion lenkt über `inst._returnToHand` um. Tokens verlassen das Brett,
+   * ohne eine Karte zu sein: nie ein Fenster. Wirker, Kosten, Flug, Auftritt: `_rxCastPlan`/`_rxCastWirkerWaehlen`/`_rxHandkarteEinsetzen`/`_rxAufgeloest` wie in den übrigen Hand-Fenstern.
+   */
+  async _checkCreatureLeftBoardHandReactions(inst, hookCtx) {
+    if (this.gs.result || !inst) return;
+    if ((this._creatureLeftWindowDepth || 0) >= 2) return;
+    const eff = this.getEffectiveCardData(inst);
+    if (!eff || inst.faceDown || !hasCardType(eff, 'Creature') || hasCardType(eff, 'Token') || inst.counters?._spiegelKopie) return;
+    const kontrolleur = inst.controller ?? inst.owner;
+    const reihe = [kontrolleur, ...this.gs.players.map((_, i) => i).filter(i => i !== kontrolleur)];
+    // nur offen, wenn irgendwer eine solche Karte hält (billige Vorabprüfung: keine Last für gewöhnliche Spiele)
+    const haelt = reihe.some(pi => this._rxNamen(this.gs.players[pi]).some(n => loadCardEffect(n)?.isCreatureLeftBoardReaction));
+    if (!haelt) return;
+    inst._verlassenGefragt = true;
+    const allCards = this._getCardDB();
+    const roh = hookCtx.source?.controller ?? hookCtx.source?.owner ?? hookCtx.sourceOwner;
+    this._creatureLeftWindowDepth = (this._creatureLeftWindowDepth || 0) + 1;
+    try {
+      for (const pi of reihe) {
+        const ps = this.gs.players[pi];
+        if (!ps || this.gs.result) continue;
+        if (this.darkOceanBlocksReaction(pi, null)) continue;
+        if (this.gs.firstTurnProtectedPlayer === pi) continue;
+        const info = {
+          inst, creatureName: inst.name, controller: kontrolleur, besitzer: this.kartenBesitzerVon(inst),
+          fromSeite: hookCtx.fromOwner ?? this.physicalSide(inst), fromHeroIdx: hookCtx.fromHeroIdx ?? inst.heroIdx, fromSlot: hookCtx.fromZoneSlot ?? inst.zoneSlot,
+          toZone: hookCtx.toZone ?? null, source: hookCtx.source ?? null,
+          sourceOwner: Number.isInteger(roh) ? roh : null, reactorIdx: pi,
+        };
+        const abgelehnt = new Set();
+        let gespielt = false;
+        for (const cardName of this._rxNamen(ps)) {
+          if (abgelehnt.has(cardName)) continue;
+          if (this._handPlayLockedFor(ps, cardName)) continue;
+          const script = loadCardEffect(cardName);
+          if (!script?.isCreatureLeftBoardReaction) continue;
+          this._noteRxWindow(ps, cardName, 'seen');
+          if (script.creatureLeftBoardCondition && !script.creatureLeftBoardCondition(this.gs, pi, this, info)) continue;
+          const rxCast = this._rxCastPlan(ps, cardName, script, { fensterInfo: info });
+          if (!rxCast) { this._noteRxWindow(ps, cardName, 'hero'); continue; }
+          const cost = allCards[cardName]?.cost || 0;
+          if (cost > 0 && !this._rxCanAfford(ps, cost, cardName)) { this._noteRxWindow(ps, cardName, 'gold'); continue; }
+          const confirmed = await this.promptGeneric(pi, {
+            type: 'confirm',
+            title: cardName,
+            _handReactionWindow: true,
+            _creatureOwner: info.besitzer,
+            message: `${inst.name} is leaving the board! Activate ${cardName}?`,
+            showCard: cardName,
+            showCardLeft: inst.name,
+            confirmLabel: '✨ Activate!',
+            cancelLabel: 'No',
+            cancellable: true,
+          });
+          if (!this._confirmSaidYes(confirmed)) { abgelehnt.add(cardName); continue; }
+          if (!(await this._rxCastWirkerWaehlen(ps, cardName, script, rxCast, { fensterInfo: info }))) { abgelehnt.add(cardName); continue; }
+          if (!(await this._rxHandkarteEinsetzen(pi, cardName, script, rxCast, { sourceOwner: info.sourceOwner }))) { abgelehnt.add(cardName); continue; }
+          this.log('creature_left_board_reaction', { card: cardName, player: ps.username, target: inst.name });
+          try {
+            if (script.creatureLeftBoardResolve) await script.creatureLeftBoardResolve(this, pi, info, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite ?? pi });
+          } catch (err) {
+            console.error(`[CreatureLeftBoardWindow] ${cardName} threw:`, err.message);
+          }
+          await this._rxAufgeloest(ps, cardName, rxCast.casterIdx, { heroOwner: rxCast.casterSeite ?? pi });
+          this.sync();
+          gespielt = true;
+          break;
+        }
+        if (gespielt) break;   // höchstens eine Reaktion je Abgang
+      }
+    } finally {
+      this._creatureLeftWindowDepth = Math.max(0, (this._creatureLeftWindowDepth || 1) - 1);
     }
   }
 

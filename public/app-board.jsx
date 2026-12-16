@@ -53659,6 +53659,16 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     socket.on('play_gloomy_schlurf', onGloomySchlurf);
 
+    // ── Homecoming: ein Häuschen mit warmer Tür saugt die Kreatur heim (app-fx-120) ──
+    const onHomecoming = (d) => {
+      try {
+        if (!d || !window.ppFx120Start) return;
+        const zoneEl = document.querySelector(`[data-support-zone][data-support-owner="${ownerLbl(d.owner, myIdx)}"][data-support-hero="${d.heroIdx}"][data-support-slot="${d.zoneSlot}"]`);
+        if (zoneEl) window.ppFx120Start({ zoneEl });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_homecoming', onHomecoming);
+
     // ── Salt Grappler: Knochenhand greift von oben nach dem Ziel (app-fx-97) ──
     const onSaltGrapplerGrab = (d) => {
       try {
@@ -55635,6 +55645,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_source_light', onSourceLight);
       socket.off('play_creepy_clown', onCreepyClown);
       socket.off('play_gloomy_schlurf', onGloomySchlurf);
+      socket.off('play_homecoming', onHomecoming);
       socket.off('play_salt_grappler_grab', onSaltGrapplerGrab);
       socket.off('play_salt_shark_bite', onSaltSharkBite);
       socket.off('play_salt_worm_heal', onSaltWormHeal);

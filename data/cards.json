@@ -11124,7 +11124,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "Play this card immediately when a Creature leaves the board. Shuffle that Creature back into its original owner's deck.",
+    "effect": "Play this card immediately when a Creature leaves the board. That Creature is added back to its original owner's hand.",
     "archetype": "",
     "setID": "PP MBS",
     "banned": "",
