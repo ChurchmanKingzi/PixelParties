@@ -433,7 +433,49 @@ function ppFx6RgbaHex(s, vorgabe) {   // 'rgba(248,180,223,.45)' → [r, g, b] (
   const m = typeof s === 'string' && s.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
   return m ? [+m[1], +m[2], +m[3]] : ppHex(vorgabe);
 }
+// ★ Spielgestalter 16.12.2026 (Shattered Trident): „zeigt statt eines Sturms an pinken Splittern eine richtige Box auf pinken Pixeln!" — der Trident (ohne `palette`) malt KEINE Scheibe
+//  mehr, sondern einen Splittersturm: 0–220 ms ziehen rosa Glitzerfunken auf einer Spirale in die Mitte (Klang: Wind), bei 220 ms Blitz + kleine Druckwelle (Klang: Glas), dann wirbeln
+//  ~46 rosa Dreiecks-Splitter (in zwei Wellen) auf Spiralbahnen nach außen (alle im selben Drehsinn, taumelnd), ~26 Glitzerpunkte blinken im Wirbel nach (steps). Ende < 980 ms.
+//  Glass Sword (`glass_shatter`, mit `palette`) behält die Scheibe.
+function ppFx6SplitterSturm(g, t, sz, tl) {
+  const S = sz.S, cx = sz.cx, cy = sz.cy, F = tl.f, st = tl.sturm, bild = Math.floor(t / (1000 / 15));
+  st.sog.forEach((p) => {   // Sog: Funken spiralen hinein (0–220 ms)
+    const u = (t - p.delay) / p.dur;
+    if (u < 0 || u > 1) return;
+    const e = u * u, r = p.r0 * (1 - e) / S, w = p.w0 + p.om * e;
+    const x = cx + Math.cos(w) * r, y = cy + Math.sin(w) * r * 0.8;
+    ppFx6Punkt(g, x, y, Math.max(1, p.size / S), F.weiss, 1);
+    const w2 = w - 0.35 * Math.sign(p.om), r2 = r * 1.12;
+    ppFx6Punkt(g, cx + Math.cos(w2) * r2, cy + Math.sin(w2) * r2 * 0.8, Math.max(1, p.size / S), p.hue, 0.8);
+  });
+  { // Kern: wächst bis zum Bruch, dann Blitz
+    if (t < 220) { const k = t / 220, n = Math.max(1, Math.round((2 + 5 * k) / S)); g.disc(cx, cy, n, F.paneB, 1); g.disc(cx, cy, Math.max(0.5, n - 1), F.weiss, k > 0.5 ? 1 : 0.6); }
+    else if (t < 340) { const k = (t - 220) / 120, r = (6 + 16 * k) / S; g.disc(cx, cy, r, F.weiss, 1 - k); g.ring(cx, cy, r, r + Math.max(1, 3 / S), F.paneB, 1 - k); }
+  }
+  { // kleine Druckwelle beim Bruch (220–420 ms) — kein großer Rahmen
+    const u = (t - 220) / 200;
+    if (u >= 0 && u <= 1) { const rx = (14 + 46 * u) / S, ry = (10 + 32 * u) / S; g.ellRing(cx, cy, rx, ry, 1, u < 0.5 ? F.ringA : F.ringB, 1 - u); }
+  }
+  st.splitter.forEach((s) => {   // Sturm: Splitter auf Spiralbahnen nach außen
+    const u = (t - s.delay) / s.dur;
+    if (u < 0 || u > 1) return;
+    const e = 1 - Math.pow(1 - u, 2), [sk, op] = ppFx6Kf(u, [[0, [0.6, 1]], [0.2, [1.1, 1]], [0.7, [0.9, 1]], [1, [0.4, 0]]]);
+    const w = s.w0 + s.om * e, r = s.r1 * e / S;
+    const x = cx + Math.cos(w) * r, y = cy + Math.sin(w) * r * 0.78 + 14 * e * e / S;
+    ppFx6Dreieck(g, x, y, s.tri, Math.max(2, s.size * sk / S), s.rot * u, [F.weiss, s.hue, s.hue, F.tief], ppFx6Voll(op, 0.6));
+  });
+  st.glitzer.forEach((p) => {   // Glitzer im Wirbel, blinkt im 15er-Takt
+    const u = (t - p.delay) / p.dur;
+    if (u < 0 || u > 1 || ((bild + p.phase) % 3) === 0) return;
+    const e = 1 - (1 - u) * (1 - u), w = p.w0 + p.om * e, r = p.r1 * e / S;
+    const x = cx + Math.cos(w) * r, y = cy + Math.sin(w) * r * 0.78;
+    const c = ((bild + p.phase) % 3) === 1 ? F.weiss : p.hue;
+    ppFx6Punkt(g, x, y, Math.max(1, p.size / S), c, ppFx6Voll(1 - u, 0.5));
+    if (p.size > 2.5 && ((bild + p.phase) % 3) === 1) { g.put(Math.round(x) - 1, Math.round(y), c, 0.8); g.put(Math.round(x) + 1, Math.round(y), c, 0.8); g.put(Math.round(x), Math.round(y) - 1, c, 0.8); g.put(Math.round(x), Math.round(y) + 1, c, 0.8); }
+  });
+}
 const ppFx6GlasScherben = ppR1Leinwand((g, t, sz, tl) => {
+  if (tl.sturm) { ppFx6SplitterSturm(g, t, sz, tl); return; }
   const S = sz.S, cx = sz.cx, cy = sz.cy, F = tl.f;
   { // Aufprallring (ab 220 ms, 600 ms): Ellipse 200 × 120, Maßstab .3×.4 → 1,4×1,1 → 2,1×1,6
     const u = (t - 220) / 600;
@@ -499,6 +541,18 @@ const ppFx6GlasScherben = ppR1Leinwand((g, t, sz, tl) => {
         const w = Math.random() * Math.PI * 2, sp = 20 + Math.random() * 50;
         return { dx: Math.cos(w) * sp, dy: Math.sin(w) * sp, size: 2 + Math.random() * 4, color: DUST[Math.floor(Math.random() * DUST.length)], delay: 230 + Math.random() * 60, dur: 300 + Math.random() * 200 };
       }),
+      // Trident (ohne `palette`): Splittersturm statt Scheibe (s. `ppFx6SplitterSturm`); Drehsinn je Auftritt gewürfelt, alle Teile drehen gleich.
+      sturm: sz.props.palette ? null : (() => {
+        const sinn = Math.random() < 0.5 ? -1 : 1, farbe = () => SHARDS[Math.floor(Math.random() * SHARDS.length)];
+        return {
+          sog: Array.from({ length: ppFxN(14) }, () => { const d = Math.random() * 70; return { r0: 60 + Math.random() * 50, w0: Math.random() * Math.PI * 2, om: sinn * (2.2 + Math.random() * 1.4),
+            size: 2 + Math.random() * 2.5, hue: farbe(), delay: d, dur: 220 - d }; }),   // alle am Bruch (220 ms) in der Mitte
+          splitter: Array.from({ length: ppFxN(46) }, () => ({ w0: Math.random() * Math.PI * 2, om: sinn * (1.8 + Math.random() * 2.2), r1: 40 + Math.random() * 115, size: 8 + Math.random() * 13,
+            rot: (Math.random() - 0.5) * 9.4, tri: PP_FX6_GLAS_TRI[Math.floor(Math.random() * 6)], hue: farbe(), delay: 220 + Math.random() * 200, dur: 400 + Math.random() * 180 })),   // zwei Wellen bis ~420 ms, Ende < 800 ms
+          glitzer: Array.from({ length: ppFxN(26) }, () => ({ w0: Math.random() * Math.PI * 2, om: sinn * (1.2 + Math.random() * 1.6), r1: 30 + Math.random() * 120, size: 2 + Math.random() * 2.5,
+            hue: DUST[Math.floor(Math.random() * DUST.length)], phase: Math.floor(Math.random() * 3), delay: 240 + Math.random() * 260, dur: 380 + Math.random() * 300 })),
+        };
+      })(),
     };
   },
 });
