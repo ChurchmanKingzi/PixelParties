@@ -4,12 +4,12 @@ Cover: Debt-O-Tron Model Money Printer
 
 == HEROES ==
 Kent, the Indebted Apprentice
+Kazena, the Storming Rebel
 Vena, the Bounty Huntress
-Locke, the Unseen Saboteur
 
 == MAIN DECK ==
-3x Bamboo Shield
-2x Charm of Balance
+3x Book of Doom
+4x Cloud Pillow
 2x Cool Repair
 4x Debt-O-Tron Damage Fees
 3x Debt-O-Tron Model Backup Duplicator
@@ -17,18 +17,14 @@ Locke, the Unseen Saboteur
 4x Debt-O-Tron Model Missing Parts
 4x Debt-O-Tron Model Money Printer
 3x Debt-O-Tron Model Scrap Plow
-3x Deepsea Idol
-2x Golden Ankh
-2x Homerun!
-6x Inventing
 2x Leadership
-3x Pocket Catapult
-3x Secret Lab Entrance
-3x Shield of Death
-3x Skull Necklace
+4x Pocket Catapult
+4x Shield of Death
+4x Shield of Life
+4x Skull Necklace
 1x Smug Coin
-1x Strong Shield
-3x Toughness
+2x Stealth
+9x Toughness
 
 == POTION DECK ==
 
