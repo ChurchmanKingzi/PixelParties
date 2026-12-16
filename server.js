@@ -637,13 +637,16 @@ if (process.env.PP_NET_STATS === '1') {
 const _jsonAuth = express.json({ limit: '16kb' });
 const _jsonKlein = express.json({ limit: '256kb' });
 const _jsonGross = express.json({ limit: '4mb' });
+const _jsonMapedit = express.json({ limit: '12mb' });   // Karten-Editor der Academy (mapedit-api.js; nur lokal/PP_MAPEDIT=1 schreibend)
 const JSON_GROSS = new Set(['/api/profile', '/api/profile/avatar', '/api/profile/cardback', '/api/campaign/state']);
 app.use((req, res, next) => {
   if (req.path.startsWith('/api/auth/')) return _jsonAuth(req, res, next);
+  if (req.path.startsWith('/api/mapedit/')) return _jsonMapedit(req, res, next);
   if (JSON_GROSS.has(req.path)) return _jsonGross(req, res, next);
   return _jsonKlein(req, res, next);
 });
 app.use(cookieParser());
+require('./mapedit-api')(app, express);   // Karten-Editor der Pixel Academy: Speicher-Endpunkte (Entwickler-Werkzeug)
 
 // ───────────────────────────────────────────────────────────────
 //  SICHERHEITS-HEADER (Sicherheitsaudit 25.11.)

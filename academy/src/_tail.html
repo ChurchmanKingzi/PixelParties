@@ -1,6 +1,9 @@
 <script>
 const $ = (id) => document.getElementById(id);
-const KEY = 'ppcampaign_preview_v3';
+// Karten-Editor: „Testen“ (?game=1&edtest={…}) spielt auf einer Kopie des Spielstands (eigener Schlüssel, kein Speichern am Account), ab einer Karte/einem Feld
+// oder direkt einem Ablauf; Duelle laufen wie im Spiel über das Hauptfenster (game-bridge.js).
+const EDTEST = (() => { try { const q = new URLSearchParams(location.search).get('edtest'); return q ? (JSON.parse(q) || {}) : null; } catch (e) { return null; } })();
+const KEY = EDTEST ? 'ppcampaign_edtest_v3' : 'ppcampaign_preview_v3';
 const W = STORY.world;
 const WEEK = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 let S = null, busy = false, waiter = null, view = 'conv', speakerId = null, actors = [], hist = [], review = null;
@@ -409,12 +412,14 @@ function bgClock(){
 
 // ───────── Text: Typewriter, Auszeichnung, Verlauf ─────────
 function parseInline(raw){
-  const segs = []; let i = 0, bold = false, italic = false, color = null, buf = '';
-  const flush = () => { if (buf) { segs.push({ t: buf, b: bold, i: italic, c: color }); buf = ''; } };
+  const segs = []; let i = 0, bold = false, italic = false, color = null, buf = '', under = false, wob = false;
+  const flush = () => { if (buf) { segs.push({ t: buf, b: bold, i: italic, c: color, u: under, w: wob }); buf = ''; } };
   while (i < raw.length) {
     if (raw[i] === '{' && !color) { const close = raw.indexOf(':', i + 1); if (close > i + 1) { flush(); color = raw.slice(i + 1, close); i = close + 1; continue; } }
     if (raw[i] === '}' && color) { flush(); color = null; i++; continue; }
-    if (raw[i] === '*' && raw[i + 1] === '*') { flush(); bold = !bold; i += 2; }
+    if (raw[i] === '_' && raw[i + 1] === '_') { flush(); under = !under; i += 2; }          // __unterstrichen__ (Karten-Editor)
+    else if (raw[i] === '~' && raw[i + 1] === '~') { flush(); wob = !wob; i += 2; }         // ~~wackelnd~~
+    else if (raw[i] === '*' && raw[i + 1] === '*') { flush(); bold = !bold; i += 2; }
     else if (raw[i] === '*') { flush(); italic = !italic; i++; }
     else { buf += raw[i]; i++; }
   }
@@ -426,7 +431,8 @@ function renderSegs(segs, count, shake){
   for (const s of segs) {
     if (left <= 0) break; const part = s.t.slice(0, left); left -= part.length;
     let h = '';
-    if (shake) { for (const ch of part) h += '<span class="sk" style="animation-delay:' + ((k++ * 0.073) % 0.4).toFixed(2) + 's">' + (ch === '\n' ? '<br>' : esc(ch)) + '</span>'; } else h = esc(part);
+    if (shake || s.w) { for (const ch of part) h += '<span class="sk" style="animation-delay:' + ((k++ * 0.073) % 0.4).toFixed(2) + 's">' + (ch === '\n' ? '<br>' : esc(ch)) + '</span>'; } else h = esc(part);
+    if (s.u) h = '<u>' + h + '</u>';
     if (s.i) h = '<em>' + h + '</em>'; if (s.b) h = '<strong>' + h + '</strong>';
     if (s.c) h = '<span style="color:' + s.c + '">' + h + '</span>';
     out += h;
@@ -457,7 +463,7 @@ function cutPort(who){
 function showLine(h, old){
   clearTimeout(typeTimer);
   $('spk').hidden = !h.name; $('spk').textContent = h.name || '';
-  cutPort(h.who);
+  cutPort(window.ppSidePort || h.who);
   $('txt').className = (h.think ? 'think ' : '') + (old ? 'old' : '');
   const segs = parseInline(h.text);
   fitLine = { segs, shake: h.shake }; fitTxt();
@@ -653,7 +659,10 @@ const io = {
 const runner = cmpMakeRunner(io);
 
 // ───────── Ablauf: Karte = Erkundung, Gespräch = Szene ─────────
-async function fade(fn){ const f = $('fade'); f.classList.add('on'); await sleep(300); await fn(); await sleep(70); $('box').classList.remove('overfade'); f.classList.remove('on'); }
+async function fade(fn){
+  const k = window.ppFxKind; window.ppFxKind = null;   // gewählter Übergang des nächsten Kartenwechsels (Karten-Ereignis „Teleport“, ppfx.js)
+  if (k && k !== 'fade' && window.ppFx) { try { await ppFx.cover(k, 520); await fn(); await sleep(70); $('box').classList.remove('overfade'); await ppFx.uncover(k, 520); return; } catch (e) { console.warn('ppFx', e); ppFx.clear(); } }
+  const f = $('fade'); f.classList.add('on'); await sleep(300); await fn(); await sleep(70); $('box').classList.remove('overfade'); f.classList.remove('on'); }
 function setView(v){ view = v; if (v !== 'cut') cutPort(null); $('app').classList.toggle('mapview', v === 'map'); $('app').classList.toggle('cutview', v === 'cut');
   // Zurück auf der Karte: die Szene davor ist vorbei, also keine offene Textbox mehr (weder die Szenen-Box noch eine Lesebox der Karte)
   if (v === 'map') { $('txt').innerHTML = ''; $('spk').hidden = true; $('choices').innerHTML = ''; $('choices').classList.remove('cardpick'); $('more').hidden = true; $('review').hidden = true; if (CMAP && CMAP.hideSay && !CMAP.panning) CMAP.hideSay(); } $('conv').hidden = v !== 'conv'; $('cactors').hidden = v !== 'conv'; $('mapRoot').hidden = v !== 'map' && v !== 'cut'; if (CMAP) CMAP.pause(v !== 'map'); renderTop(); }
@@ -792,6 +801,7 @@ async function conversation(fn, preset, keepLoc, instantBg, replay){
   const fg = farewellCheck(fw, keepLoc); convObj = null;
   if (fg) { try { await farewellSay(fg); } catch (e) { console.warn(e); } }
   convWith = null; talkConv = false; talkView = null; talkAt = null; hereView = null; hereLoc = null;
+  window.ppSidePort = null;   // Figur neben der Textbox (Befehl „Charakter neben Textbox“) gilt nur für diese Szene
   const toMap = () => { actors = []; speakerId = null; $('choices').innerHTML = ''; $('choices').classList.remove('cardpick'); $('box').classList.remove('choosing', 'picklive', 'cardpick', 'overfade'); setView('map'); syncMap(pos, keepLoc); };
   if (fg && fg.walk && pos && view === 'conv' && !(CMAP && CMAP.cutActive) && CMAP && CMAP.cutSeen) await farewellWalk(fg, pos, toMap);   // Abschied: sichtbar weggehen
   else if (CMAP && CMAP.cutActive && view === 'cut') await cutLeave(toMap);   // Zwischenszene auf der Karte: die Leute gehen auseinander, dann Raster-Übergang
@@ -1088,8 +1098,10 @@ function mapPeople(){
     let spr = smallOf(o.sprite); const alert = o.alert != null && cmpCond(S, o.alert);
     if (alert) spr = bangSprite(spr, alertFrame === 1);
     const spot = o.spot ? (Array.isArray(o.spot) ? o.spot : (window.CalderaIsland && CalderaIsland.SPOTS[o.spot])) : null;
+    if (window.ppMapEvents && ppMapEvents.hides(o.sprite, spot ? spot[0] : o.room, S)) continue;   // ein Karten-Event ersetzt die Original-Figur (Editor: „ausblenden“)
     list.push({ id: o.id, name: o.label || o.id, sprite: spr, place: lid, who: o.sprite, walk: o.walk || null, near: spot || null, room: o.room || null, indoors: !!o.indoors, alert, ready: !!(figs.get(o.sprite) && figs.get(o.sprite).ok) });
   }
+  if (window.ppMapEvents) { try { list.push(...ppMapEvents.people(S, smallOf, (id) => figs.get(id) && figs.get(id).ok)); } catch (e) { console.warn('map events people', e); } }   // Figuren aus dem Karten-Editor
   return list;
 }
 // Liste für CMAP.setPeople/placeDry (who: Sprite, damit eine endende Zwischenszene ihre Mitspieler den Plätzen zuordnen kann)
@@ -1128,15 +1140,20 @@ async function initMap(){
   if (!window.CalderaMap) { return; }
   try {
     let world = await fetch('assets/map/world.json').then(r => { if (!r.ok) throw new Error('world.json ' + r.status); return r.json(); });
+    // Im Karten-Editor bearbeitete Karten (public/academy/mapedit/, assets/map/maps/_bundle.json) ersetzen die aus world.json; fehlt die Datei, bleibt alles wie es ist
+    let rtBundle = null;
+    try { const b = await fetch('assets/map/maps/_bundle.json').then(r => r.ok ? r.json() : null).catch(() => null); rtBundle = b; if (b && b.maps) for (const [mid, rec] of Object.entries(b.maps)) if (rec && rec.w && rec.h) world.maps[mid] = rec; if (b && b.common && Array.isArray(b.common.events)) world.common = b.common; } catch (e) { console.warn('map bundle', e); }
     if (window.CalderaIsland) world = CalderaIsland.patch(world);
     if (window.CalderaIsland && CalderaIsland.ship) world = await CalderaIsland.ship(world, 'assets/map/');
     // weitere Änderungen der Weltdaten vor dem Start der Engine (z. B. die Stempel-Häuschen des Inselpasses, 96-travel.js): (D) => D
     for (const fn of (window.ppWorldPatches || [])) { try { world = fn(world) || world; } catch (e) { console.warn('world patch', e); } }
+    if (window.ppMapEvents && ppMapEvents.rtApply) { try { await ppMapEvents.rtApply(world, rtBundle); } catch (e) { console.warn('runtime edits', e); } }   // Laufzeit-Änderungen aus dem Editor (map-events.js)
+    if (window.ppMapEvents) { try { ppMapEvents.install(world); ppMapEvents.start(); } catch (e) { console.warn('map events', e); } }   // Figuren, Dialoge, Wege aus dem Karten-Editor (map-events.js)
     CMAP = await window.CalderaMap.create({ stage: $('mapRoot'), base: 'assets/map/', world, hero: blankSprite('#e8c170'), minimap: false, german: false,
       look: window.CalderaIsland ? Object.entries(CalderaIsland.LOOK).map(([k, v]) => [new RegExp('^' + k), v]) : [],
       canAct: () => view === 'map' && !busy && !introHold && $('overlay').hidden,
       onPlace: (p) => { near = p; followPlace(p); updateBar(); renderTop(); },
-      onArea: (A, via) => { const from = curArea; curArea = A; if (S) renderTop(); walkedInto(A, from, via); if (!busy && introPlaces(A)) introHold = true; setTimeout(() => areaIntro(A), busy ? 900 : 450); },
+      onArea: (A, via) => { const from = curArea; curArea = A; if (S) renderTop(); walkedInto(A, from, via); mapEventsAuto(A); if (!busy && introPlaces(A)) introHold = true; setTimeout(() => areaIntro(A), busy ? 900 : 450); },
       onSpot: (sp) => { if (view === 'map' && !busy) spotAct(sp); },
       // Türen gesperrter Räume (91-ambient.js: STORY.ambient.blocked zeigt Rowans Satz und hält die Tür zu)
       // Licht in Räumen am Abend und in der Nacht: es brennt, wo jemand ist (Leute im Raum oder Begleiter); ein leerer Raum
@@ -1146,7 +1163,8 @@ async function initMap(){
       minutes: () => (S ? S.minutes : 0),   // Spielzeit für die Uhren der Karte (map-anim.js)
       phase: S ? mapPhase(S.minutes) : 2,   // gleich in der Tageszeit des Spielstands beginnen: sonst lüde die Karte erst die Nachmittagsblätter und dann die richtigen
       canEnter: (to, from) => !zoneBlocked(to, from) && !(STORY.ambient && STORY.ambient.blocked && STORY.ambient.blocked(to, from)) && !doorShut(to, from),
-      onTalk: (npc) => { if (DATA.followers[npc.id]) { if (view === 'map') { sfx('ui_prompt_open', .4); talkFollower(npc.id); } return; } const all = Object.entries(W.locations).flatMap(([lid, l]) => (l.objects || []).map(o => Object.assign({}, o, { at: lid }))); const o = all.find(x => x.id === npc.id); if (o && view === 'map') { sfx('ui_prompt_open', .4); talkTo(o); } },
+      onTalk: (npc) => { if (window.ppMapEvents && String(npc.id).indexOf('mev:') === 0) { const t = ppMapEvents.talk(npc.id, S); if (t && view === 'map') { sfx('ui_prompt_open', .4); ppMapEvents.fire(t); } return; }
+        if (DATA.followers[npc.id]) { if (view === 'map') { sfx('ui_prompt_open', .4); talkFollower(npc.id); } return; } const all = Object.entries(W.locations).flatMap(([lid, l]) => (l.objects || []).map(o => Object.assign({}, o, { at: lid }))); const o = all.find(x => x.id === npc.id); if (o && view === 'map') { sfx('ui_prompt_open', .4); talkTo(o); } },
     });
     CMAP.pause(true);
     setInterval(() => { if (CMAP && S && CMAP.setTime) CMAP.setTime(mapPhase(S.minutes), view !== 'map'); if (CMAP && CMAP.relight) CMAP.relight(); if (view === 'map') { alertFrame ^= 1; refreshMapPeople(); zoneNews(); stipendNews(); } }, 500);
@@ -1325,6 +1343,58 @@ const SPOT_POS = {
   'commons_laundry:fold': ['commons__7', 9, 8],
 };
 window.ppSpotProviders = window.ppSpotProviders || [];   // weitere Stellen (z. B. Läden aus cards-ui.js): () => [{ id, label, map, tx, ty, act }]
+// Unsichtbare Ereignisse des Karten-Editors (map-events.js) sind anklickbare Stellen; „Beim Betreten“ läuft einmal beim ersten Betreten der Karte.
+window.ppSpotProviders.push(() => (S && window.ppMapEvents) ? ppMapEvents.spots(S, (t) => ppMapEvents.fire(t)) : []);
+function mapEventsAuto(A){
+  if (!window.ppMapEvents || !S || view !== 'map') return;
+  setTimeout(async () => {
+    for (let n = 0; n < 8; n++) {   // nacheinander, solange es Ereignisse gibt, deren Seite noch nicht lief
+      if (busy || view !== 'map' || !CMAP || CMAP.A !== A) return; const t = ppMapEvents.auto(A.id, S); if (!t) return;
+      mutate(s => { s.flags[t.flag] = true; }); await ppMapEvents.fire(t); await sleep(300);
+    }
+  }, 900);
+}
+// Ablauf eines Karten-Ereignisses ohne Gesprächsansicht (nur Zustandsänderungen, Teleport …): kein Wechsel auf das Gesprächsbild. Ein Teleport blendet ab, setzt Rowan um und blendet auf.
+// Musik und Klänge regeln (Karten-Ereignisse, Befehle „Musik“/„Klang“): Lautstärke, Tempo, Effekt. In der Spielfassung spielt das Hauptfenster die Musik;
+// dorthin geht { type: 'music_fx' } (app-academy.jsx › GaplessBgm-Bus in app-main.jsx); allein im Browser wirkt es auf das Musikelement (ohne Effekte).
+window.ppMusicFx = function (o) {
+  o = o || {};
+  try { if (window.ppAcademyFxSend) window.ppAcademyFxSend(o); } catch (e) {}
+  try { if (!window.ppAcademyFxSend && musicEl) { if (o.volume != null) fadeTo(musicEl, 0.3 * Math.max(0, Math.min(1, o.volume)), o.ms || 300); if (o.rate != null) musicEl.playbackRate = Math.max(0.25, Math.min(3, o.rate)); if (o.reset) { musicEl.playbackRate = 1; musicEl.volume = 0.3; } } } catch (e) {}
+};
+// Klang mit Lautstärke und Tempo (Tonhöhe folgt dem Tempo)
+window.ppSfxEx = function (name, vol, rate) {
+  if (!audioOn || !audioUnlocked || !name) return;
+  try { const a = new Audio('sounds/' + name + '.ogg'); a.volume = Math.max(0, Math.min(1, vol == null ? 0.45 : vol)); if (rate && rate !== 1) { a.preservesPitch = false; a.playbackRate = Math.max(0.25, Math.min(4, rate)); } const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+};
+// Was eine Figur laut Kampagne jetzt sagt (Karten-Editor, Befehl „Figur spricht“): ihre aktuelle Kartenszene (Gesprächsstufe, Ort, Uhrzeit,
+// Fragen, Duell- und Geschenkmenü), sonst die Szene der Stufe am Ort der Geschichte, sonst ihr Alltagsgespräch. Liefert eine Szenen-ID oder null.
+window.ppNpcScene = function (who) {
+  try {
+    if (DATA.followers && DATA.followers[who] && STORY.scenes[DATA.followers[who]]) return DATA.followers[who];
+    const hits = [];
+    for (const [lid, loc] of Object.entries(W.locations)) for (const o of (loc.objects || [])) {
+      if (o.sprite !== who) continue;
+      let ok = false; try { ok = typeof o.when === 'function' ? !!o.when(S) : cmpCond(S, o.when); } catch (e) {}
+      if (!ok) continue; let sc = null; try { sc = o.scene; } catch (e) {}
+      if (typeof sc === 'string' && STORY.scenes[sc]) hits.push({ sc, here: lid === S.location });
+    }
+    if (hits.length) return (hits.find(h => h.here) || hits[0]).sc;
+    const k = STORY.talkScene ? STORY.talkScene(who, S, S.location) : null, w = k ? 'talkw_' + k.slice(5) : null;
+    if (w && STORY.scenes[w]) return w; if (k && STORY.scenes[k]) return k;
+    return STORY.scenes['amb_' + who] ? 'amb_' + who : null;
+  } catch (e) { console.warn('ppNpcScene', e); return null; }
+};
+async function playSilent(id){
+  if (busy) return; const sc = STORY.scenes[id]; if (!sc) return; markPos(); cutPoint(); busy = true; let tp = null;   // Speicherpunkt wie bei Gesprächen: mitten im Ablauf speichert das Spiel den Stand davor
+  try {
+    await runner.runSteps(sc.steps || []);
+    mutate(s => { s.scenesDone[id] = true; });
+    if (pendingMapTo && CMAP) { tp = pendingMapTo; pendingMapTo = null; }
+  } catch (e) { console.error('Scene ' + id, e); }
+  if (tp) { try { await fade(async () => { CMAP.goTo(tp[0], tp[1], tp[2]); lastMapLoc = S.location; refreshMapPeople(true); }); } catch (e) { console.warn('teleport', e); } }
+  busy = false; cutSnap = null; save(); refresh();
+}
 let spotKey = '';
 function mapSpots(){
   const out = [];
@@ -1541,7 +1611,9 @@ function askName(){
 (async () => {
   // Spielfassung (?game=1): erst den Stand am Account abgleichen (academy/src/game-bridge.js gibt das Startsignal), höchstens 6 s.
   if (new URLSearchParams(location.search).has('game')) await new Promise(res => { window.ppAcademyBootGo = res; setTimeout(res, 6000); });
+  if (EDTEST) { try { await edtestPrepare(); } catch (e) { console.warn('[edtest]', e); } }
   S = load() || newState();
+  if (EDTEST) { S.flags = S.flags || {}; S.flags.pn_set = true; S.vars = S.vars || {}; S.vars.pn = S.vars.pn || 'Rowan'; S.vars.pl = S.vars.pl || 'Vance'; delete S.cut; }
   // Neues Spiel: der Brief ist das Erste, was man sieht. Er geht auf, bevor Deck und Karte gebaut werden (das Overlay ist seit
   // dem Laden schwarz, _head.html); sonst blitzte während initMap() kurz das Schiffsdeck auf.
   const nameP = (!S.flags.pn_set && !(new URLSearchParams(location.search).has('nopn'))) ? askName() : null;
@@ -1553,6 +1625,7 @@ function askName(){
     setBg((W.locations[S.location] || {}).background); setView('conv'); await initMap();
     // Geladener/fortgesetzter Stand: an die gespeicherte Stelle der Karte statt an den Eingang des Ortes
     { const p = S.mapPos; if (CMAP && p && p.loc === S.location && CMAP.D && CMAP.D.maps && CMAP.D.maps[p.map]) pendingMapTo = [p.map, Math.floor(p.x / 16), Math.floor((p.y - 1) / 16)]; }
+    if (EDTEST && EDTEST.map && CMAP && CMAP.D.maps[EDTEST.map]) pendingMapTo = [EDTEST.map, EDTEST.x | 0, EDTEST.y | 0];   // Testen ab diesem Feld
     setMusic(todMusic((W.locations[S.location] || {}).music || 'ship'));
   } finally {
     // Laufender Spielstand: die schwarze Ladeblende weg, sobald die Szene steht (auch wenn der Aufbau scheitert).
@@ -1563,8 +1636,17 @@ function askName(){
   // Neu geladen mitten in einem Gespräch: es beginnt von vorn (Speicherpunkt, siehe cutPoint); Ereignisse folgen danach von selbst.
   const cut = S.cut; delete S.cut;
   if (cut && cut.scene && STORY.scenes[cut.scene]) { convWith = cut.talk || null; talkConv = !!cut.talk; await conversation(async () => { await playScene(cut.scene, true); }, cut.preset || [], cut.keep || S.location, undefined, cut); }
-  else await conversation(async () => { const sc = arriveScene(); if (sc) await playScene(sc, true); }, []);
+  else await conversation(async () => { const sc = EDTEST ? null : arriveScene(); if (sc) await playScene(sc, true); }, []);
+  if (EDTEST && EDTEST.run && window.ppMapEvents) { await sleep(600); try { await ppMapEvents.fireScene(EDTEST.run.map, EDTEST.run.ev, EDTEST.run.page | 0); } catch (e) { console.warn('[edtest] Ablauf', e); } }
 })();
+// Testspielstand: Kopie des gespeicherten Stands dieses Browsers (sonst der neueste „afterClass“-Teststand), damit nichts vom echten Spiel berührt wird
+async function edtestPrepare(){
+  if (EDTEST.fresh === false && localStorage.getItem(KEY)) return;
+  let st = null;
+  if (EDTEST.base !== 'test') { try { const r = JSON.parse(localStorage.getItem('ppcampaign_preview_v3') || 'null'); if (r && r.v === 3) st = r; } catch (e) {} }
+  if (!st) { const j = await fetch('testsaves.json').then(r => r.json()).catch(() => null); const l = j && j.saves ? j.saves.filter(x => /afterClass/.test(x.key)) : []; const pick = l.find(x => x.key === EDTEST.save) || l[l.length - 1] || (j && j.saves && j.saves[0]); st = pick && pick.state; }
+  if (st) { localStorage.setItem(KEY, JSON.stringify(st)); localStorage.setItem(KEY + '_at', String(Date.now())); }
+}
 </script>
 
 <script src="rarities.js"></script>
