@@ -64,6 +64,50 @@ const SZENEN = {
     await t.e.actionDestroyCard({ name: 'Fremd', owner: 1 }, o, { sourceOwner: 1 });
     return { folge, areaZone: ar.zone };
   },
+  // ── Ersatz-Fenster VOR dem Vorab-Flug (Bonegrinder, Spirit of the Shattered Trident) ──
+  ...Object.fromEntries(['zerstoeren', 'ablegen'].flatMap(weg => [true, false].map(ja => [`bone_${weg}_${ja ? 'ja' : 'nein'}`, async () => {
+    const t = szene([[0, 0, 0, 'Burning Skeleton']], []);
+    const sk = t.inst['Burning Skeleton']; t.gs.areaZones = [['The Bonegrinder'], []];
+    const bg = t.e._trackCard('The Bonegrinder', 0, 'area', -1, -1); bg.zone = 'area';
+    const fluege = []; const bc = t.e._broadcastEvent;
+    t.e._broadcastEvent = (n, d) => { if (n === 'play_pile_transfer') fluege.push(`${d.from}>${d.to}`); return bc(n, d); };
+    const fragen = [];
+    t.e.promptGeneric = async (pi, cfg) => { fragen.push({ fluegeVorher: fluege.length, zone: sk.zone, imBrett: (t.gs.players[0].supportZones[0][0] || []).includes('Burning Skeleton') }); return ja; };
+    const hand0 = t.gs.players[0].hand.length;
+    if (weg === 'zerstoeren') await t.e.actionDestroyCard({ name: 'Fremd', owner: 1 }, sk, { sourceOwner: 1 });
+    else await t.e.sendBoardCardToDiscard(sk, { source: { name: 'Fremd', owner: 1 }, sourceOwner: 1 });
+    return { fragen, fluege, geloescht: [...t.gs.players[0].deletedPile], ablage: [...t.gs.players[0].discardPile], gezogen: t.gs.players[0].hand.length - hand0 };
+  }]))),
+  // Rückfall: Weg ohne Vorab-Flug (direktes actionMoveCard) und Schadenstod — das Fenster im Haken fragt genau einmal
+  bone_direkt: async () => {
+    const t = szene([[0, 0, 0, 'Burning Skeleton']], []);
+    const sk = t.inst['Burning Skeleton']; t.gs.areaZones = [['The Bonegrinder'], []];
+    const bg = t.e._trackCard('The Bonegrinder', 0, 'area', -1, -1); bg.zone = 'area';
+    let n = 0; t.e.promptGeneric = async () => { n++; return true; };
+    await t.e.actionMoveCard(sk, 'discard', -1, -1, { source: { name: 'Fremd', owner: 1 }, sourceOwner: 1 });
+    return { fragen: n, geloescht: [...t.gs.players[0].deletedPile], ablage: [...t.gs.players[0].discardPile] };
+  },
+  bone_schadenstod: async () => {
+    const t = szene([[0, 0, 0, 'Burning Skeleton']], []);
+    const sk = t.inst['Burning Skeleton']; t.gs.areaZones = [['The Bonegrinder'], []];
+    const bg = t.e._trackCard('The Bonegrinder', 0, 'area', -1, -1); bg.zone = 'area';
+    let n = 0; t.e.promptGeneric = async () => { n++; return true; };
+    await t.e.actionDealCreatureDamage({ name: 'Fireball', owner: 1 }, sk, 9999, 'other', { sourceOwner: 1 }); await t.e._runPostChainActions?.();
+    return { fragen: n, geloescht: [...t.gs.players[0].deletedPile], ablage: [...t.gs.players[0].discardPile] };
+  },
+  ...Object.fromEntries(['zerstoeren', 'ablegen'].flatMap(weg => [true, false].map(ja => [`spirit_${weg}_${ja ? 'ja' : 'nein'}`, async () => {
+    const t = szene([[0, 0, 0, 'Communication Device'], [0, 0, 1, 'Spirit of the Shattered Trident']], ['Quick Attack']);
+    const art = t.inst['Communication Device'];
+    const fluege = []; const bc = t.e._broadcastEvent;
+    t.e._broadcastEvent = (n, d) => { if (n === 'play_pile_transfer') fluege.push(`${d.from}>${d.to}` + (d.toHandIdx != null ? '#' + d.toHandIdx : '') + (d.flightStyle ? '~' + d.flightStyle : '')); return bc(n, d); };
+    const fragen = [];
+    t.e.promptGeneric = async (pi, cfg) => { fragen.push({ fluegeVorher: fluege.length, zone: art.zone, imBrett: (t.gs.players[0].supportZones[0][0] || []).includes('Communication Device') }); return ja; };
+    t.e.zahleAbwurfKosten = async () => ({ bezahlt: true });
+    const gold0 = t.gs.players[0].gold;
+    if (weg === 'zerstoeren') await t.e.actionDestroyCard({ name: 'Fremd', owner: 1 }, art, { sourceOwner: 1 });
+    else await t.e.sendBoardCardToDiscard(art, { source: { name: 'Fremd', owner: 1 }, sourceOwner: 1 });
+    return { fragen, fluege, hand: [...t.gs.players[0].hand], ablage: [...t.gs.players[0].discardPile], gold: t.gs.players[0].gold - gold0, zone: art.zone };
+  }]))),
   // Bleibt die Piranha stehen (Zerstörung abgebrochen), darf die Wahl NICHT erscheinen und später nicht doppelt laufen
   piranhaBleibtDannGeht: async () => {
     const t = szene([[0, 0, 0, 'Pollution Piranha']], ['Quick Attack', 'Heal']);

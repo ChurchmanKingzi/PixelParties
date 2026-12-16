@@ -1,5 +1,5 @@
 'use strict';
-// Wächter „Abgangs-Haken" (Spielgestalter 16.12.2026, Piggyfication: Karten „ploppten" nach ihrem Flug zur Ablage kurz wieder in der Zone auf).
+// Wächter „Abgangs-Haken" + Ersatz-Fenster vor dem Flug (Spielgestalter 16.12.2026, Piggyfication: Karten „ploppten" nach ihrem Flug zur Ablage kurz wieder in der Zone auf).
 // `onCardLeaveZone` feuert VOR dem Umbuchen; Fragen/Wahlen/lange Animationen im Haken zeigen die abgehende Karte nach ihrem Flug noch einmal, und Warten nach einem Entfernen ohne `sync()`
 // lässt die Clients mit dem alten Zustand zurück.
 //  1. statisch (scripts/checks/check-abgang-haken.js): kein neuer Treffer über der Grundlinie;
@@ -64,4 +64,22 @@ test('Rain Viola, Thunder Trumpet, Aquanian Orkallion: Suche/Zielwahl/Strudel er
   assert.deepEqual(t.fragen, [{ zone: 'discard', imBrett: false }], 'Trumpet');
   const o = ohneFehler('orkallionAbgang');
   assert.deepEqual(o.folge, ['strudel:maelstrom:orkallionZone=discard,imBrett=false'], 'Orkallion'); assert.equal(o.areaZone, 'discard', 'alle Areas weg');
+});
+
+test('Ersatz-Fenster VOR dem Flug (Bonegrinder, Spirit of the Shattered Trident): erst die Frage, dann EIN Flug zum richtigen Ziel; Ablehnen → Ablage', () => {
+  for (const weg of ['zerstoeren', 'ablegen']) {
+    const ja = ohneFehler(`bone_${weg}_ja`), nein = ohneFehler(`bone_${weg}_nein`);
+    assert.deepEqual(ja.fragen, [{ fluegeVorher: 0, zone: 'support', imBrett: true }], `Bonegrinder ${weg}: gefragt wird, bevor ein Flug gesendet wurde`);
+    assert.deepEqual(ja.fluege, ['support>deleted'], `Bonegrinder ${weg}: Annahme → gleich zum Gelöscht-Stapel`); assert.deepEqual(ja.geloescht, ['Burning Skeleton']); assert.equal(ja.gezogen, 1);
+    assert.deepEqual(nein.fluege, ['support>discard'], `Bonegrinder ${weg}: Ablehnen → zur Ablage`); assert.deepEqual(nein.ablage, ['Burning Skeleton']); assert.equal(nein.gezogen, 0);
+    const sja = ohneFehler(`spirit_${weg}_ja`), snein = ohneFehler(`spirit_${weg}_nein`);
+    assert.deepEqual(sja.fragen, [{ fluegeVorher: 0, zone: 'support', imBrett: true }], `Spirit ${weg}: gefragt wird, bevor ein Flug gesendet wurde`);
+    assert.deepEqual(sja.fluege, ['support>hand#1'], `Spirit ${weg}: Annahme → ein Flug vom Brett auf den Handplatz, kein Umweg über die Ablage`);
+    assert.deepEqual(sja.hand, ['Quick Attack', 'Communication Device']); assert.equal(sja.gold, 1); assert.equal(sja.zone, 'hand');
+    assert.deepEqual(snein.fluege, ['support>discard'], `Spirit ${weg}: Ablehnen → zur Ablage`); assert.deepEqual(snein.ablage, ['Communication Device']); assert.equal(snein.gold, 0);
+  }
+});
+
+test('Ersatz-Fenster: Rückfall im Haken (direktes actionMoveCard, Schadenstod) fragt genau einmal und lenkt um', () => {
+  for (const k of ['bone_direkt', 'bone_schadenstod']) { const x = ohneFehler(k); assert.equal(x.fragen, 1, k); assert.deepEqual(x.geloescht, ['Burning Skeleton'], k); assert.deepEqual(x.ablage, [], k); }
 });

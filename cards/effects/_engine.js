@@ -16163,7 +16163,8 @@ class GameEngine {
     // `_actionDestroyCardKern` umbenannt; der spaetere gleichnamige Kern
     // ueberschrieb sie, der Niederlagen-Sammler lief bei Zerstoerungen nicht
     // mehr. Jetzt wieder: Sammler → Kern, danach die Nach-Abgang-Arbeit.
-    const r = await this._mitNiederlagenSammler(() => this._actionDestroyCardKern(source, targetCard, opts));
+    let r;
+    try { r = await this._mitNiederlagenSammler(() => this._actionDestroyCardKern(source, targetCard, opts)); } finally { this._ersatzFensterEnde(targetCard); }
     await this._nachAbgangAbarbeiten();   // v1365
     // ★ W78: ein Opfer der Zerstoerungsschleife, das stehen blieb (Schutz, gerettet), ist nicht mehr todgeweiht.
     if (this._destroyScope?._todgeweihte?.length && targetCard?.zone === ZONES.SUPPORT && this.cardInstances.includes(targetCard)) this._markeAusKlammerLoesen(this._destroyScope, targetCard);
@@ -16394,6 +16395,10 @@ class GameEngine {
     // ★ 16.12.2026 (Homecoming): das Hand-Fenster „Kreatur verlässt das Brett" öffnet VOR dem Vorab-Flug zur Ablage — wird es gespielt, fliegt die Karte nur einmal, vom Brett auf ihren Handplatz.
     if (targetCard.zone === ZONES.SUPPORT && !targetCard._deathClaim && !opts.skipPileTransfer) {
       await this._checkCreatureLeftBoardHandReactions(targetCard, { fromZone: ZONES.SUPPORT, fromOwner: this.physicalSide(targetCard), fromHeroIdx: targetCard.heroIdx, fromZoneSlot: targetCard.zoneSlot, toZone: 'discard', source, sourceOwner: opts.sourceOwner });
+    }
+    // Ersatz-Fenster (Bonegrinder, Spirit of the Shattered Trident): ebenfalls VOR dem Vorab-Flug, damit er gleich zum richtigen Ziel geht
+    if (targetCard.zone === ZONES.SUPPORT && !targetCard._deathClaim && !opts.skipPileTransfer && !targetCard._heimkehrFlug) {
+      await this._abgangErsatzFenster(targetCard, { fromZone: ZONES.SUPPORT, fromOwner: this.physicalSide(targetCard), fromHeroIdx: targetCard.heroIdx, fromZoneSlot: targetCard.zoneSlot, toZone: 'discard', source, sourceOwner: opts.sourceOwner });
     }
     // Beanspruchter Kadaver: kein Flug zum Stapel — er geht gleich
     // von seiner Zone aus in die Hand oder in die neue Zone.
@@ -18054,7 +18059,7 @@ class GameEngine {
         ...(_brettSeite !== owner ? { fromOwner: _brettSeite, toOwner: owner } : {}),
         fromHeroIdx: cardInstance.heroIdx, fromSlotIdx: cardInstance.zoneSlot,
         toHandIdx: handForOwner.length,
-        ...(cardInstance._heimkehrFlug ? { flightStyle: 'heimkehr', finalHandSize: handForOwner.length + 1 } : {}),   // Homecoming: Heimkehr-Flug mit Funken, zielt auf den Handplatz
+        ...(cardInstance._heimkehrFlug === true ? { flightStyle: 'heimkehr', finalHandSize: handForOwner.length + 1 } : {}),   // Homecoming: Heimkehr-Flug mit Funken, zielt auf den Handplatz
       });
       delete cardInstance._heimkehrFlug;
     }
@@ -20814,6 +20819,25 @@ this._deathWatch = (this._deathWatchStack || []).length
    * (`inst._verlassenGefragt`). Das Fenster öffnet im Abgangs-Hook (`runHooks`, s. dort) vor dem Ziel: die Resolve-Funktion lenkt über `inst._returnToHand` um. Tokens verlassen das Brett,
    * ohne eine Karte zu sein: nie ein Fenster. Wirker, Kosten, Flug, Auftritt: `_rxCastPlan`/`_rxCastWirkerWaehlen`/`_rxHandkarteEinsetzen`/`_rxAufgeloest` wie in den übrigen Hand-Fenstern.
    */
+  /**
+   * ★ 16.12.2026 — ERSATZ-FENSTER VOR DEM VORAB-FLUG („would be sent to the discard pile … instead", Bonegrinder / Spirit of the Shattered Trident).
+   * Wer den Abgang umlenkt, muss VOR dem Flug fragen: bei Annahme fliegt die Karte gleich vom Brett an ihr neues Ziel (Gelöscht-Stapel / Hand), bei Ablehnung zur Ablage.
+   * Geschah das im `onCardLeaveZone` (nach dem Vorab-Flug), flog die Karte erst zur Ablage und stand während der Frage wieder in ihrer Zone.
+   * Karten melden sich mit `hooks.onAbgangErsatz(ctx)` (gleiche Felder wie `onCardLeaveZone`, dazu `_ersatzFenster: true`); ihr `onCardLeaveZone` bleibt der Rückfall für Wege ohne
+   * Vorab-Flug und überspringt, was hier schon gefragt wurde (`inst._ersatzGefragt`). Aufrufer räumen `_ersatzGefragt` nach dem Abgang weg (`_ersatzFensterEnde`).
+   * Setzt ein Skript `_returnToHand`, nennt es zusätzlich `_heimkehrFlug = 'ersatz'` (kein Vorab-Flug zur Ablage, der Handflug läuft ohne Funken).
+   */
+  async _abgangErsatzFenster(inst, hookCtx) {
+    if (this.gs.result || !inst || this._inMctsSim || this._fastMode || inst._ersatzGefragt) return;
+    inst._ersatzGefragt = true;
+    await this.runHooks('onAbgangErsatz', {
+      leavingCard: inst, fromZone: hookCtx.fromZone, fromOwner: hookCtx.fromOwner, fromHeroIdx: hookCtx.fromHeroIdx, fromZoneSlot: hookCtx.fromZoneSlot,
+      toZone: hookCtx.toZone ?? 'discard', source: hookCtx.source ?? null, ...(typeof hookCtx.sourceOwner === 'number' ? { sourceOwner: hookCtx.sourceOwner } : {}),
+      _ersatzFenster: true, _skipReactionCheck: true,
+    });
+  }
+  _ersatzFensterEnde(inst) { if (inst) delete inst._ersatzGefragt; }
+
   async _checkCreatureLeftBoardHandReactions(inst, hookCtx) {
     if (this.gs.result || !inst) return;
     if ((this._creatureLeftWindowDepth || 0) >= 2) return;
@@ -55870,6 +55894,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (await this.abilityEntfernungVerhindert(inst, ZONES.DISCARD, opts)) return true;
     // ★ 16.12.2026 (Homecoming): Fenster VOR dem Vorab-Flug zur Ablage; wird die Karte heimgeholt, fliegt sie nur einmal, vom Brett auf ihren Handplatz.
     if (zone === ZONES.SUPPORT) await this._checkCreatureLeftBoardHandReactions(inst, { fromZone: ZONES.SUPPORT, fromOwner: this.physicalSide(inst), fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot, toZone: 'discard', source: opts.source ?? opts.sourceName ?? null, sourceOwner: opts.sourceOwner });
+    // Ersatz-Fenster (Bonegrinder, Spirit of the Shattered Trident) ebenfalls VOR dem Vorab-Flug
+    if (zone === ZONES.SUPPORT && !inst._heimkehrFlug) await this._abgangErsatzFenster(inst, { fromZone: ZONES.SUPPORT, fromOwner: this.physicalSide(inst), fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot, toZone: 'discard', source: opts.source ?? opts.sourceName ?? null, sourceOwner: opts.sourceOwner });
     // Piggyfication: Verwandlung (Rück-Morph) erst NACH dem Fenster — wer ablehnt, sieht den Helden nicht erst zurück- und dann wieder verwandelt.
     if (opts.nachFenster) await opts.nachFenster(inst);
     if (zone === ZONES.SUPPORT && !inst._heimkehrFlug) {
@@ -55880,7 +55906,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const zielIdx = inst.originalOwner ?? ownerIdx;
       this._broadcastEvent('play_pile_transfer', {
         owner: ownerIdx, cardName: inst._sparrowTrank || inst.name,
-        from: 'support', to: 'discard',
+        from: 'support', to: (inst._redirectToDeleted && !inst._reviveAfterDeath) ? 'deleted' : 'discard',   // Ersatz-Fenster (Bonegrinder): „delete it instead"
         fromHeroIdx: inst.heroIdx, fromSlotIdx: inst.zoneSlot,
         ...(zielIdx !== ownerIdx ? { fromOwner: ownerIdx, toOwner: zielIdx } : {}),
       });
@@ -55894,6 +55920,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       source: opts.source, sourceName: opts.sourceName, sourceOwner: opts.sourceOwner,
       ...(opts.ohneNiederlage ? { ohneNiederlage: true } : {}),   // Piggyfication: „remove" ist keine Niederlage (keine Todes-Haken)
     });
+    this._ersatzFensterEnde(inst);
     return inst.zone !== zone;
   }
 
@@ -64553,7 +64580,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         _creatureDeath: true,
         // Landet die Karte auf der Hand (White Eye, Homecoming), zielt der Flug auf IHREN Handplatz — ohne Platz fiele er auf die Mitte des Handbereichs zurück.
         ...(_creatureDest === 'hand' && creatureDiscardPs ? { toHandIdx: creatureDiscardPs.hand.length - 1, finalHandSize: creatureDiscardPs.hand.length } : {}),
-        ...(_creatureDest === 'hand' && e.inst._heimkehrFlug ? { flightStyle: 'heimkehr' } : {}),
+        ...(_creatureDest === 'hand' && e.inst._heimkehrFlug === true ? { flightStyle: 'heimkehr' } : {}),
       });
     }
     // W16d (C03-07): Ziel der Karte fuer die Todes-Hooks (siehe actionMoveCard-Pfad): 'discard' | 'deleted' | 'rescued' | null (beansprucht).

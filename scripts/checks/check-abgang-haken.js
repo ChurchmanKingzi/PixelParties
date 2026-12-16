@@ -13,9 +13,9 @@
 //   B. `_broadcastEvent`/`_delay` schicken KEINEN Zustand. Wer eine Karte entfernt/bewegt und danach länger wartet (`_delay(≥ 600)`), ohne zwischen Entfernen
 //      und Warten `sync()` zu rufen, lässt die Clients mit dem alten Zustand zurück: der Flug ist vorbei, die Karte steht noch da.
 //
-//  BEWUSST in der Grundlinie (Stand 16.12.2026): zwei ERSATZ-Fenster, die den Abgang noch umlenken müssen und deshalb VOR dem Umbuchen fragen müssen — Bonegrinder („delete it instead
-//  and draw") und Spirit of the Shattered Trident („take it back to your hand instead"). Sie zeigen die Karte während der Frage nach ihrem Flug noch einmal; sauber ginge das nur mit
-//  einem Fenster VOR dem Vorab-Flug (wie Homecoming, `_checkCreatureLeftBoardHandReactions`) — ein Engine-Umbau, siehe Abschlussbericht.
+//  ERSATZ-FENSTER („instead": Bonegrinder, Spirit of the Shattered Trident) lenken den Abgang um und müssen deshalb VOR dem Umbuchen UND vor dem Vorab-Flug fragen. Sie haben dafür
+//  den Hook `onAbgangErsatz` (Engine: `_abgangErsatzFenster`, aufgerufen in `actionDestroyCard` und `sendBoardCardToDiscard` vor dem Flug); ihr `onCardLeaveZone` ist nur der Rückfall.
+//  Bei Annahme geht der Flug gleich zum neuen Ziel, bei Ablehnung zur Ablage.
 //
 //  Gefundene Stellen sind in `abgang-haken-baseline.json` (Datei → Anzahl je Regel) erfasst, jeweils von Hand geprüft: entweder ungefährlich (z. B. die Karte steht dort
 //  bewusst weiter, kein Flug) oder behoben. Ein NEUER Treffer braucht diese Prüfung; danach `--write`.
