@@ -177,3 +177,27 @@ test('CPU-Wahl: als Spieler der Held mit dem besten Ausgang (Unentschieden vor S
   assert.deepEqual(gg, ['hero-1-1']);
   assert.equal(S.cpuResponse(t.e, 'effectTarget', { validTargets: ziele(1), config: { title: 'Duel', _duelPhase: 'opponent' } }), undefined);
 });
+
+test('Jeder Schlag ist eine eigene Attack mit genau 1 Ziel: on-hit-Leser feuern je Schlag, für beide Helden (Spielgestalter 16.12.2026)', async () => {
+  // „Greift Nieht dank Clash mehrmals an, zieht er noch keine Karten, obwohl jeder individuelle Angriff als Attack hitting exactly 1 target zählen sollte!"
+  const t = neu({ h0: [{ hp: 500, atk: 80 }], h1: [{ hp: 500, atk: 80 }] });
+  const meldungen = [];
+  const alt = t.e.runHooks.bind(t.e);
+  t.e.runHooks = async (name, ctx) => {
+    if (name === 'afterSpellResolved' && ctx?._alsEffekt) meldungen.push(`${ctx.heroOwner}-${ctx.heroIdx}>${(ctx.damageTargets || []).map(z => z.id).join(',')}`);
+    return alt(name, ctx);
+  };
+  await spiele(t);
+  assert.deepEqual(meldungen, ['0-0>hero-1-0', '1-0>hero-0-0', '0-0>hero-1-0', '1-0>hero-0-0', '0-0>hero-1-0', '1-0>hero-0-0'], 'drei Runden, je Schlag eine Meldung mit genau einem Ziel');
+
+  // Nieht als Duellant: „Whenever this Hero hits exactly 1 target your opponent controls with an Attack, draw 1 card." → drei Schläge, drei Karten
+  const n = neu({ h0: [{ hp: 500, atk: 80 }], h1: [{ hp: 500, atk: 80 }] });
+  const NIEHT = 'Nieht, the Blitz Blade';
+  n.gs.players[0].heroes[0].name = NIEHT;
+  n.e.cardInstances.find(i => i.zone === 'hero' && i.owner === 0 && i.heroIdx === 0).name = NIEHT;
+  n.gs.players[0].mainDeck = ['Heal', 'Heal', 'Heal', 'Heal', 'Heal'];
+  const handVorher = n.gs.players[0].hand.length;
+  await spiele(n);
+  assert.equal(n.gs.players[0].mainDeck.length, 2, 'drei Treffer → drei Karten gezogen');
+  assert.equal(n.gs.players[0].hand.filter(c => c === 'Heal').length, 3, `Hand: ${JSON.stringify(n.gs.players[0].hand)} (vorher ${handVorher})`);
+});
