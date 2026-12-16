@@ -17,7 +17,8 @@
 //   3. Regler (optionPicker `renderAs: 'slider'`, wie Inheritance Ceremony): wie viel Schaden von A auf B wandert — höchstens A's fehlende HP, und B behält mindestens 1 HP.
 //  Der Held/die Creature A wird um den Betrag GEHEILT (HP +x, höchstens Max), B verliert x HP (mindestens 1 bleibt): das ist ein Umbuchen von HP, weder Schaden noch Heilung (keine Schadens-/Heil-Haken,
 //  keine Reaktionen); die Summe der HP bleibt gleich. Beliebig viele Verschiebungen, auch derselbe Absender mehrfach an verschiedene Ziele. Gesperrte Ziele (Creature „unaffected", Held unter
-//  Fremdkontrolle mit HP-Kosten-Schutz) sind keine Ziele.
+//  Fremdkontrolle mit HP-Kosten-Schutz) sind keine Ziele. Alice-geteilte Zonen: JEDE Instanz ist ein eigenes Ziel mit eigenen HP (Schlüssel `<Platz>~<Instanz>`); wählt der Spieler einen
+//  Platz mit mehreren zulässigen Kopien, fragt die Instanzwahl der Engine (`instancePick`) nur unter den zulässigen.
 //
 //  ── CPU ──────────────────────────────────────────────────────────────────
 //  Keine Prompts, endlicher Plan (`cpuPlan`): höchstens `CPU_MAX_SCHRITTE` Verschiebungen, jede senkt eine konvexe Kostenfunktion (Held ×3, Creature ×1; Kosten = (fehlende HP / Max)²) um mindestens
@@ -58,8 +59,14 @@ function sammleZiele(engine, pi) {
     const hp = inst.counters?.currentHp ?? max;
     if (!(hp > 0)) continue;
     const seite = engine.physicalSide(inst);
-    out.push({ key: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, art: 'creature', seite, heroIdx: inst.heroIdx, slot: inst.zoneSlot, obj: inst, name: inst.name, hp, max, gewicht: 1 });
+    const platz = `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`;
+    out.push({ key: platz, slotKey: platz, art: 'creature', seite, heroIdx: inst.heroIdx, slot: inst.zoneSlot, obj: inst, name: inst.name, hp, max, gewicht: 1 });
   }
+  // Alice (geteilte Zonen): mehrere Creatures teilen sich einen Platz und haben je EIGENE HP — jede Instanz ist ein eigenes Ziel (Schlüssel `<Platz>~<Instanz>`)
+  const proPlatz = {};
+  for (const t of out) if (t.art === 'creature') proPlatz[t.slotKey] = (proPlatz[t.slotKey] || 0) + 1;
+  for (const t of out) if (t.art === 'creature' && proPlatz[t.slotKey] > 1) t.key = `${t.slotKey}~${t.obj.id}`;
+  for (const t of out) if (t.art === 'hero') t.slotKey = t.key;
   return out;
 }
 /** Absender-Kandidaten: fehlende HP und ein anderes Ziel, das HP abgeben kann (mehr als 1). */
@@ -130,10 +137,27 @@ function setzeHp(engine, pi, t, hp) {
   else t.obj.counters.currentHp = hp;   // engine-direkt-ok: Umbuchen von HP ohne Schaden/Heilung; Tor war `kreaturWertGesperrt` in `verschiebe`
 }
 
-function zielEintrag(t) {
-  return t.art === 'hero'
-    ? { id: t.key, type: 'hero', owner: t.seite, heroIdx: t.heroIdx, cardName: t.name }
-    : { id: t.key, type: 'equip', owner: t.seite, heroIdx: t.heroIdx, slotIdx: t.slot, cardName: t.name, cardInstance: t.obj };
+/** Zielwahl-Einträge: EIN Eintrag je Platz (der Client kennt nur Plätze); `_stapelFest` — die Kopie wählt `waehleKopie`, nicht die allgemeine Rückfrage der Engine (die auch unzulässige Kopien anböte). */
+function zielEintraege(liste) {
+  const gruppen = new Map();
+  for (const t of liste) { if (!gruppen.has(t.slotKey)) gruppen.set(t.slotKey, []); gruppen.get(t.slotKey).push(t); }
+  return [...gruppen.entries()].map(([id, g]) => {
+    const t = g[0];
+    return t.art === 'hero'
+      ? { id, type: 'hero', owner: t.seite, heroIdx: t.heroIdx, cardName: t.name }
+      : { id, type: 'equip', owner: t.seite, heroIdx: t.heroIdx, slotIdx: t.slot, cardName: t.name, cardInstance: t.obj, _cardInstance: t.obj, _stapelFest: true };
+  });
+}
+/** Aus den zulässigen Zielen eines gewählten PLATZES das gemeinte: eine Kopie → sie; mehrere (Alice-geteilte Zone) → die Instanzwahl der Engine, beschränkt auf die zulässigen Kopien. */
+async function waehleKopie(engine, pi, liste, platzId) {
+  const g = liste.filter(t => t.slotKey === platzId);
+  if (g.length <= 1) return g[0] || null;
+  const alice = require('./_alice-shared');
+  const antwort = await engine.promptGeneric(pi, {
+    type: 'instancePick', title: g[0].name, description: 'This zone is shared — choose which copy you mean.',
+    instances: g.map(t => alice.describeInstance(engine, t.obj)), cancellable: false,
+  });
+  return g.find(t => t.obj.id === antwort?.instId) || g[g.length - 1];
 }
 
 module.exports = {
@@ -176,7 +200,7 @@ module.exports = {
       const ziele = sammleZiele(engine, pi);
       const kandidaten = absender(ziele).filter(a => empfaenger(ziele, a).some(b => maxBetrag(a, b) > 0));
       if (!kandidaten.length) break;
-      const ids = await engine.promptEffectTarget(pi, kandidaten.map(zielEintrag), {
+      const ids = await engine.promptEffectTarget(pi, zielEintraege(kandidaten), {
         maxTotal: 1, title: CARD_NAME, greenSelect: true,
         ...(bewegt > 0 ? { minRequired: 0, alwaysConfirmable: true, cancellable: false, confirmLabel: '✅ Done' } : { minRequired: 1, cancellable: true, confirmLabel: '🕊️ Choose' }),
         description: bewegt > 0
@@ -186,16 +210,16 @@ module.exports = {
       if (ids == null) break;                                       // Abbruch (nur vor der ersten Verschiebung möglich)
       const id = Array.isArray(ids) ? ids[0] : null;
       if (!id) break;                                               // „Done"
-      const A = kandidaten.find(t => t.key === id);
+      const A = await waehleKopie(engine, pi, kandidaten, id);
       if (!A) continue;
       const mitDem = empfaenger(ziele, A).filter(b => maxBetrag(A, b) > 0);
-      const ids2 = await engine.promptEffectTarget(pi, mitDem.map(zielEintrag), {
+      const ids2 = await engine.promptEffectTarget(pi, zielEintraege(mitDem), {
         maxTotal: 1, minRequired: 1, title: CARD_NAME, cancellable: true, greenSelect: true, confirmLabel: '🕊️ Move damage here',
         description: `Choose another target that takes over ${A.name}'s damage (${A.hp}/${A.max} HP). It keeps at least 1 HP.`,
       });
       const id2 = Array.isArray(ids2) ? ids2[0] : null;
       if (!id2) continue;                                           // Zurück: zur Absenderwahl
-      const B = mitDem.find(t => t.key === id2);
+      const B = await waehleKopie(engine, pi, mitDem, id2);
       if (!B) continue;
       const mx = maxBetrag(A, B);
       if (!(mx > 0)) continue;

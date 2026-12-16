@@ -17,9 +17,10 @@ function szene({ hp = [300, 400, 200], kreaturen = [], skript = [], cpu = false,
   hp.forEach((h, i) => { t.gs.players[0].heroes[i].hp = h; t.gs.players[0].heroes[i].maxHp = 400; });
   t.insts = {};
   for (const [pi, name, hi, si, cur] of kreaturen) {
-    t.gs.players[pi].supportZones[hi][si] = [name];
+    t.gs.players[pi].supportZones[hi][si].push(name);   // mehrere gleichnamige Creatures im selben Platz = Alice-geteilte Zone
     const i = t.e._trackCard(name, pi, 'support', hi, si); i.zone = 'support'; i.turnPlayed = 0; if (cur != null) i.counters.currentHp = cur;
-    t.insts[pi + name + hi + si] = i;
+    let k = pi + name + hi + si; for (let n = 1; t.insts[k]; n++) k = pi + name + hi + si + '#' + n;
+    t.insts[k] = i;
   }
   t.gs.areaZones[areaBei].push(AREA); const a = t.e._trackCard(AREA, areaBei, 'area', -1, -1); a.zone = 'area';
   const queue = [...skript];
@@ -29,6 +30,11 @@ function szene({ hp = [300, 400, 200], kreaturen = [], skript = [], cpu = false,
     return s.ziel === null ? null : s.ziel;
   };
   t.e.promptGeneric = async (pi, cfg) => {
+    if (cfg?.type === 'instancePick') {
+      t.prompts.push({ art: 'kopie', pi, kopien: (cfg.instances || []).map(x => x.instId) });
+      const q = queue.shift(); if (!q || !('kopie' in q)) throw new Error('unerwartete Kopienwahl');
+      return { instId: cfg.instances[q.kopie].instId };
+    }
     t.prompts.push({ art: 'generic', pi, typ: cfg?.type, sliderMin: cfg?.sliderMin, sliderMax: cfg?.sliderMax, optionen: (cfg?.options || []).length });
     const s = queue.shift(); if (!s || !('regler' in s)) throw new Error('unerwarteter Regler: ' + JSON.stringify(t.prompts[t.prompts.length - 1]));
     return s.regler === null ? { cancelled: true } : { optionId: String(s.regler) };
@@ -77,6 +83,23 @@ const SZENEN = {
   kandidaten: async () => {
     const t = szene({ hp: [300, 1, 400], kreaturen: [[0, 'Bird', 0, 0, 100], [1, 'Sky Shaman', 0, 0, 10]], skript: [{ ziel: ['hero-0-0'] }, { ziel: null }, { ziel: null }] });
     await aktiviere(t); return zustand(t);
+  },
+  // Alice (geteilte Zone): zwei Bird im selben Platz mit EIGENEN HP (100/120 und 30/120) — beide sind Ziele; als Absender fragt die Instanzwahl, wir nehmen die zweite (30/120)
+  aliceAbsender: async () => {
+    const t = szene({ hp: [400, 400, 400], kreaturen: [[0, 'Bird', 0, 0, 100], [0, 'Bird', 0, 0, 30]], skript: [{ ziel: ['equip-0-0-0'] }, { kopie: 1 }, { ziel: ['hero-0-0'] }, { regler: 50 }, { ziel: [] }] });
+    await aktiviere(t); return zustand(t, { ids: Object.values(t.insts).map(i => i.id) });
+  },
+  // Alice als Empfänger: Held 0 (300/400) gibt Schaden an EINE der zwei Kopien (100/120 und 50/120): wir nehmen die erste; die zweite bleibt unberührt
+  aliceEmpfaenger: async () => {
+    const t = szene({ hp: [300, 400, 400], kreaturen: [[0, 'Bird', 0, 0, 100], [0, 'Bird', 0, 0, 50]], skript: [{ ziel: ['hero-0-0'] }, { ziel: ['equip-0-0-0'] }, { kopie: 0 }, { regler: 40 }, { ziel: [] }] });
+    await aktiviere(t); return zustand(t);
+  },
+  // Alice: beide Kopien als Ziele im CPU-Plan (eindeutige Schlüssel, Summe bleibt, kein Fehler)
+  aliceCpu: async () => {
+    const t = szene({ hp: [100, 400, 400], kreaturen: [[0, 'Bird', 0, 0, 120], [0, 'Bird', 0, 0, 120]], cpu: true });
+    const z = LBC._intern.sammleZiele(t.e, 0); const keys = z.map(q => q.key);
+    const r = await aktiviere(t);
+    return zustand(t, { keys, eindeutig: new Set(keys).size === keys.length, r, summe: hps(t).reduce((a, b) => a + b, 0) + Object.values(t.insts).reduce((a, i) => a + (i.counters.currentHp ?? 120), 0) });
   },
   // Niemand hat Schaden: nicht aktivierbar
   keinSchaden: async () => { const t = szene({ hp: [400, 400, 400] }); return zustand(t, { aktivierbar: t.e.getActivatableAreas(0).map(x => x.canActivate), r: await aktiviere(t) }); },

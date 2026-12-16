@@ -51,6 +51,18 @@ test('Creatures machen mit: sie tragen Schaden (mindestens 1 HP bleibt) und gebe
   assert.equal(E.creatureGibtAb.transfers[0].nach.zoneSlot, 0, 'Bild: Ziel ist die Creature');
 });
 
+test('Alice-geteilte Zone: JEDE Instanz ist ein eigenes Ziel mit eigenen HP; die Instanzwahl fragt nur unter den zulässigen Kopien', () => {
+  const a = E.aliceAbsender;
+  assert.ok(!a.fehler, a.fehler);
+  assert.equal(a.prompts.filter(p => p.art === 'kopie').length, 1, 'Absender: ein Platz mit zwei zulässigen Kopien → Instanzwahl'); assert.deepEqual(a.prompts.find(p => p.art === 'kopie').kopien, a.ids);
+  assert.deepEqual(a.kreaturHp, { '0Bird00': 100, '0Bird00#1': 80 }, 'nur die gewählte Kopie (30/120) bekam +50, die andere blieb'); assert.deepEqual(a.hp, [350, 400, 400]);
+  assert.deepEqual(a.prompts.find(p => p.art === 'ziel' && p.ids.length === 4).ids, ['hero-0-0', 'hero-0-1', 'hero-0-2', 'equip-0-0-0'], 'die zweite Kopie desselben Platzes ist als Empfänger wählbar (ein Platz-Eintrag)');
+  const e = E.aliceEmpfaenger;
+  assert.equal(e.prompts.filter(p => p.art === 'kopie').length, 1, 'Empfänger: zwei Kopien → Instanzwahl'); assert.deepEqual(e.kreaturHp, { '0Bird00': 60, '0Bird00#1': 50 }, 'nur die gewählte Kopie verlor 40, die andere nicht'); assert.deepEqual(e.hp, [340, 400, 400]);
+  assert.equal(e.prompts.find(p => p.art === 'generic').sliderMax, 99, 'Held fehlen 100, die Kopie (100 HP) behält 1');
+  assert.equal(E.aliceCpu.eindeutig, true, 'CPU: eindeutige Schlüssel je Instanz'); assert.equal(E.aliceCpu.keys.length, 5); assert.equal(E.aliceCpu.summe, 1140, 'Summe der HP bleibt'); assert.equal(E.aliceCpu.r, true);
+});
+
 test('Beliebig viele Verschiebungen, auch derselbe Absender mehrfach an verschiedene Ziele', () => {
   const x = E.mehrfach;
   assert.deepEqual(x.hp, [400, 360, 140]); assert.equal(x.transfers.length, 2); assert.equal(x.rest, 0);
