@@ -68,6 +68,9 @@ test('Kein Schaden, wenn der GEGNER die Kreatur entfernt, das Anhängsel geht od
 test('Der Rück-Morph läuft erst NACH dem Homecoming-Fenster der Kreatur', () => {
   assert.ok(E.fensterReihenfolge.reihe.length >= 1 && E.fensterReihenfolge.reihe[0] === 'fensterPig:morphVorher=0,anhaengselNochDa=false', 'beim ersten Fenster der Kreatur ist noch kein Rück-Morph gesendet UND das Anhängsel schon aus der Zone (sonst „ploppt“ es nach dem Flug wieder auf): ' + E.fensterReihenfolge.reihe);
   assert.deepEqual(E.fensterReihenfolge.morph, ['pig@10', 'hero@10']);
+  const f = E.fensterReihenfolge.folge, i = f.indexOf('REMOVE:Piggyfied Hero');
+  assert.ok(i >= 0 && f[i + 1] === 'sync', 'nach dem Entfernen der Kreatur geht der Zustand SOFORT hinaus (vor dem Ausklang-Warten) — sonst taucht sie nach ihrem Flug kurz wieder in der Zone auf: ' + f.join(' > '));
+  assert.ok(f.indexOf('sync') < f.indexOf('play_piggy_morph:hero'), 'auch das Anhängsel ist beim Rück-Morph schon aus dem Zustand');
 });
 
 test('Client: Morph Held ⇄ Schwein im Held-Feld, Schweinfigur dort statt in der Support Zone; Server-Wartezeit passt zum Morph', () => {

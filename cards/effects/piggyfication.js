@@ -61,8 +61,10 @@ async function piggyEntfernePartner(engine, gehend, ursprung) {
   // Der Morph läuft erst NACH dem Homecoming-Fenster der Kreatur (`nachFenster`): bis zur Entscheidung bleibt der Held ein Schwein.
   await engine.sendBoardCardToDiscard(partner, {
     source: ursprung || CARD_NAME, ohneNiederlage: true, ignoreGateShield: true,
-    ...(zeigen ? { nachFenster: () => morph(engine, seite, heroIdx, 'hero') } : {}),
+    ...(zeigen ? { nachFenster: () => { engine.sync(); return morph(engine, seite, heroIdx, 'hero'); } } : {}),
   });
+  // Zustand SOFORT hinaus (vor dem Ausklang-Warten): ohne Sync sähe der Client die Kreatur nach ihrem Flug zur Ablage noch eine Weile in der Zone und zeigte sie kurz wieder.
+  engine.sync();
   // Geht das ANHÄNGSEL, räumt es die Kreatur selbst ab und wartet den Ausklang ab; geht die KREATUR, läuft ihr eigener Abgang gleich weiter (der Morph klingt nebenher aus)
   if (zeigen && gehend.name !== PIG) await morphAusklingen(engine);
 }
