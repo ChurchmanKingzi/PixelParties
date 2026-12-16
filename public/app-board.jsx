@@ -53666,6 +53666,19 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     socket.on('play_last_second_escape', onLastEscape);
 
+    // ── Light Brigade Conference: grüne Heil-Kugeln fliegen vom Verlierer zum Empfänger, „−X"/„+X" über den Zielen (app-fx-123) ──
+    const onLbcTransfer = (d) => {
+      try {
+        if (!d || !d.from || !d.to || !window.ppFx123Start) return;
+        const el = (z) => document.querySelector(z.zoneSlot != null && z.zoneSlot >= 0
+          ? `[data-support-zone][data-support-owner="${ownerLbl(z.owner, myIdx)}"][data-support-hero="${z.heroIdx}"][data-support-slot="${z.zoneSlot}"]`
+          : `[data-hero-zone][data-hero-owner="${ownerLbl(z.owner, myIdx)}"][data-hero-idx="${z.heroIdx}"]`);
+        const fromEl = el(d.from), toEl = el(d.to);
+        if (fromEl && toEl) window.ppFx123Start({ fromEl, toEl, amount: d.amount });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_lbc_transfer', onLbcTransfer);
+
     // ── Arms Trade: grüne $ über dem alten Träger der Ausrüstung (app-fx-115) ──
     const onArmsTrade = (d) => {
       try {
@@ -55710,6 +55723,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_anti_grav', onAntiGrav);
       socket.off('play_inverted_levitation', onInvLev);
       socket.off('play_last_second_escape', onLastEscape);
+      socket.off('play_lbc_transfer', onLbcTransfer);
       socket.off('play_arms_trade', onArmsTrade);
       socket.off('play_source_light', onSourceLight);
       socket.off('play_creepy_clown', onCreepyClown);
