@@ -15066,13 +15066,14 @@ class GameEngine {
       // Gestohlene Karten gehen zurück ins Ursprungs-Deck — siehe
       // `_handCardPileOwner` und actionDiscardHandCard.
       const pileOwner = this._handCardPileOwner(playerIdx, cardName);
+      const _flugZiel = this.ablageEndziel(pileOwner, cardName);   // VOR dem Push (der Wächter verbraucht die Skulltop-Marke)
       (this.gs.players[pileOwner] || ps).discardPile.push(cardName);
       const inst = this.findCards({ owner: playerIdx, zone: ZONES.HAND, name: cardName })[0];
       // Expliziter Per-Karte-Flug vom exakten Hand-Slot (gleiches
       // Muster wie actionPromptForceDiscard): Broadcast VOR sync, der
       // Client fängt das Slot-Rect, solange React den Slot noch hält.
       this._broadcastEvent('play_pile_transfer', {
-        owner: playerIdx, cardName, from: 'hand', to: 'discard', fromHandIdx,
+        owner: playerIdx, cardName, from: 'hand', to: _flugZiel, fromHandIdx,
         ...(pileOwner !== playerIdx ? { fromOwner: playerIdx, toOwner: pileOwner } : {}),
       });
       this._stampHandDiscard();   // v696
@@ -18126,10 +18127,12 @@ class GameEngine {
     // so the two paths can't double-fire. Without this block, Areas
     // hit by destroy-style effects vanished without a flight visual.
     if (fromZone === ZONES.AREA && toZone === ZONES.DISCARD) {
+      const _bes = cardInstance.originalOwner ?? cardInstance.owner;   // Flug-Wahrheit: Stapel des BESITZERS
       this._broadcastEvent('play_pile_transfer', {
         owner: cardInstance.owner,
         cardName: cardInstance.name,
-        from: 'area', to: 'discard',
+        from: 'area', to: this.ablageEndziel(_bes, cardInstance.name),
+        ...(_bes !== cardInstance.owner ? { toOwner: _bes } : {}),
       });
     }
 
@@ -18741,6 +18744,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const pileOwner = this._handCardPileOwner(playerIdx, cardName);
     const pilePs = this.gs.players[pileOwner] || ps;
     const _ablageLaenge = pilePs.discardPile.length;
+    const _flugZiel = this.ablageEndziel(pileOwner, cardName);   // VOR dem Push (der Wächter verbraucht die Skulltop-Marke)
     pilePs.discardPile.push(cardName);
     // W16c (A04-25): Wildur leitet den Push auf den Coolness Stack um (Ablage waechst nicht) und legt dort eine EIGENE Instanz an -
     // die Hand-Instanz darf nicht als Waise in Zone 'discard' zurueckbleiben (Abraeumen nach den On-Discard-Hooks).
@@ -18753,7 +18757,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Render packte. Gestohlene Karten fliegen weiter zur fremden Ablage.
     if (!opts._noFlight) {
       this._broadcastEvent('play_pile_transfer', {
-        owner: playerIdx, cardName, from: 'hand', to: 'discard', fromHandIdx: idx,
+        owner: playerIdx, cardName, from: 'hand', to: _flugZiel, fromHandIdx: idx,
         flightStyle: opts.flightStyle,
         ...(pileOwner !== playerIdx ? { fromOwner: playerIdx, toOwner: pileOwner } : {}),
       });
@@ -21941,6 +21945,23 @@ this._deathWatch = (this._deathWatchStack || []).length
         return origSplice.apply(this, arguments);
       });
     }
+  }
+
+  /**
+   * ★ EIN Ort für „wohin geht eine Karte, die jetzt in die Ablage von `pi` käme?" (Flug-Wahrheit, 16.12.2026): `'discard'` oder `'deleted'` — das Spiegelbild des Ablage-Wächters
+   * (`_ablageUmleitungVerfolgen` → `filtern`): Forsaken (`_discardToDeleteActive`), Skulltop Castle (Hand-Marke `_skulltopPush`, Brett-Abgang im Abgangsbuch), The Root of all Evil (Kreaturen).
+   * Lesend (verbraucht nichts). Jeder Flug-Sender, der VOR dem Stapel-Push ein Ziel nennen muss, fragt HIER — nie eigene Ternäre `? 'deleted' : 'discard'` bauen. Der Test
+   * `test/flug-wahrheit.test.js` vergleicht jeden Flug mit dem tatsächlichen Ziel.
+   */
+  ablageEndziel(pi, name) {
+    const ps = this.gs.players?.[pi];
+    if (!ps || !name) return 'discard';
+    if (ps._discardToDeleteActive) return 'deleted';
+    const sk = this._skulltopPush;
+    if (sk && sk.besitzer === pi && sk.name === name) return 'deleted';
+    if (this.gs.players.some(p => p?._skulltopAbgang?.some(e => e.art === 'brett' && e.name === name))) return 'deleted';
+    if (this._wurzelAktiv()) { const cd = this._getCardDB()[name]; if (cd && hasCardType(cd, 'Creature')) return 'deleted'; }
+    return 'discard';
   }
 
   /** Skulltop Castle: die Handkarte auf Platz `handIdx` bekommt die Marke (nicht mischbar, wird beim nächsten Ablegen gelöscht). */
@@ -37558,6 +37579,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /** Remove a specific Area card from the board to its owner's discard. */
   async removeArea(cardInstance, sourceName = 'unknown', opts = {}) {
+    if (cardInstance?.counters?._skulltop && cardInstance.zone === 'area') return this.deleteArea(cardInstance, sourceName, opts);   // Skulltop Castle: markierte Area wird gelöscht statt abgelegt
     const gs = this.gs;
     const ownerIdx = cardInstance.owner;
     const ps = gs.players[ownerIdx];
@@ -37590,9 +37612,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     }
 
-    this._broadcastEvent('play_pile_transfer', {
-      owner: ownerIdx, cardName, from: 'area', to: 'discard',
-    });
+    // Flug-Wahrheit: Ziel = Stapel des BESITZERS der Karte (`originalOwner`, nicht der Zonen-Besitzer), Art über den EINEN Resolver
+    { const _bes = cardInstance.originalOwner ?? ownerIdx;
+      this._broadcastEvent('play_pile_transfer', { owner: ownerIdx, cardName, from: 'area', to: this.ablageEndziel(_bes, cardName), ...(_bes !== ownerIdx ? { toOwner: _bes } : {}) }); }
 
     if (gs.areaZones?.[ownerIdx]) {
       const idx = gs.areaZones[ownerIdx].indexOf(cardName);
@@ -37660,7 +37682,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         return false;
       }
     }
-    this._broadcastEvent('play_pile_transfer', { owner: ownerIdx, cardName, from: 'area', to: 'deleted' });
+    this._broadcastEvent('play_pile_transfer', { owner: ownerIdx, cardName, from: 'area', to: 'deleted', ...((cardInstance.originalOwner ?? ownerIdx) !== ownerIdx ? { toOwner: cardInstance.originalOwner } : {}) });   // Flug-Wahrheit: Gelöscht-Stapel des BESITZERS
     if (gs.areaZones?.[ownerIdx]) {
       const idx = gs.areaZones[ownerIdx].indexOf(cardName);
       if (idx >= 0) gs.areaZones[ownerIdx].splice(idx, 1);
@@ -49355,7 +49377,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (idx < 0) return;   // während der Aktion schon aus der Hand verschwunden (abgeworfen, gestohlen …)
         const besitzer = _av ? pi : this._consumeHandCardOrigin(pi, cardName, idx);   // VOR dem Splice (eine Vorratskarte kann nicht gestohlen sein)
         this._broadcastEvent('play_pile_transfer', {
-          owner: pi, cardName, from: _av ? 'creation' : 'hand', to: 'discard', fromHandIdx: idx,
+          owner: pi, cardName, from: _av ? 'creation' : 'hand', to: this.ablageEndziel(besitzer, cardName), fromHandIdx: idx,
           ...(besitzer !== pi ? { fromOwner: pi, toOwner: besitzer } : {}),
         });
         this._rxAbgang(ps, { liste: _liste, ausVorrat: _av, idx });
@@ -54528,7 +54550,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const name = ps.hand[idx];
     const ziel = this._consumeHandCardOrigin(pi, name);
     this._broadcastEvent('play_pile_transfer', {
-      fromOwner: pi, toOwner: ziel, cardName: name, from: 'hand', to: 'discard', fromHandIdx: idx,
+      fromOwner: pi, toOwner: ziel, cardName: name, from: 'hand', to: this.ablageEndziel(ziel, name), fromHandIdx: idx,
     });
     const weg = await this.takeFromPile(pi, 'hand', idx, { source: name });
     if (!weg) return null;
