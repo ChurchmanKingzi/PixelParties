@@ -52338,7 +52338,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const _vomBrett = (from === 'support' || from === 'ability'
         || from === 'surprise' || from === 'permanent' || from === 'boardCenter');
       const _ausDemSog = from === 'boardCenter';
-      const usesPileLane = (to === 'discard' || to === 'deleted') && !_vomBrett;
+      // `flightStyle: 'brigade'` (The Light Brigade Marches): die Karten fliegen dicht beieinander und im Marschtempo der Eskorte — keine Spur-Warteschlange (sie würde die Karten um den Spurabstand versetzen), und kein
+      // kurzer Kartenflug-Baustein (app-fx-65 `reise: 560` für Hand → Gelöscht ignoriert `flugMs`): beides fiele sonst auf das Standardtempo zurück.
+      const usesPileLane = (to === 'discard' || to === 'deleted') && !_vomBrett && flightStyle !== 'brigade';
       // ★ ALS BEFUND 18.8. (dritte Runde): „Jetzt bewegt Trial of
       // Dominance alle Creatures *gleichzeitig* zum Deleted Pile. Es
       // sollte zwischen den Creatures jeweils ein kleiner Delay sein,
@@ -52396,6 +52398,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         glow = 'box-shadow:0 0 0 3px #e5f5fa,0 0 0 6px #4e82cb';       // harter Pixelrahmen
       } else if (isZickzack) {
         glow = 'box-shadow:0 0 0 3px #fad54a,0 0 0 6px #f29a3e';       // harter Pixelrahmen (gestapelte Ringe), kein weicher Schein
+      } else if (flightStyle === 'brigade') {
+        glow = 'box-shadow:0 0 0 2px #fad54a,0 0 0 4px #2f539d';       // harter Pixelrahmen in den Farben der Light Brigade (Gold, Blau)
       } else if (isWindstorm) {
         glow = 'box-shadow:0 0 18px rgba(180,223,248,0.95),0 0 6px rgba(123,190,234,0.7)';
       } else if (isToHand || isToSupport) {

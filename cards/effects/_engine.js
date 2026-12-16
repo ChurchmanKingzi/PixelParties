@@ -26251,6 +26251,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Aus der HAND: der Flug startet im genauen Handplatz (`fromHandIdx`, wie beim Abwurf) - sonst fliegt die Karte aus dem Nichts bzw. alle auf einmal.
     let handIdx = -1;
     if (pile === 'hand') handIdx = (Number.isInteger(opts.handIdx) && ps.hand[opts.handIdx] === cardName) ? opts.handIdx : ps.hand.indexOf(cardName);
+    // `opts.flug` mit Handkarte: der Flug wird VOR der Entnahme angesagt (der Hand-Abgleich nach `takeFromPile` sendet sonst schon den Zustand „Hand kleiner", bevor der Flug beim Client ist —
+    // der Diff-Detektor spielte dann ein eigenes, schnelles Bild; The Light Brigade Marches). Eine danach gerettete Karte ist die seltene Ausnahme.
+    let _flugVorab = false;
+    if (pile === 'hand' && handIdx >= 0 && opts.flug && !this._fastMode) {
+      this._pileFlight(pi, cardName, 'hand', 'deleted', { fromHandIdx: handIdx, ...opts.flug });
+      _flugVorab = true;
+    }
     const taken = await this.takeFromPile(pi, pile, handIdx >= 0 ? handIdx : cardName, opts);
     if (!taken) return false;
     // „deleted from anywhere"-Rettung (Ash Worms, Cute Hydra): zwischen Entnahme und
@@ -26266,7 +26273,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!_loeschPs.deletedPile) _loeschPs.deletedPile = [];
     _loeschPs.deletedPile.push(taken.name);
     this._trackCard(taken.name, _loeschIdx >= 0 ? _loeschIdx : pi, ZONES.DELETED);
-    this._pileFlight(pi, taken.name, pile === 'sideDeck' ? 'boardCenter' : pile, 'deleted', {
+    if (!_flugVorab) this._pileFlight(pi, taken.name, pile === 'sideDeck' ? 'boardCenter' : pile, 'deleted', {
       ...(handIdx >= 0 ? { fromHandIdx: handIdx, ...(_loeschIdx >= 0 && _loeschIdx !== pi ? { fromOwner: pi, toOwner: _loeschIdx } : {}) } : {}),
       ...(opts.flug || {}),
     });

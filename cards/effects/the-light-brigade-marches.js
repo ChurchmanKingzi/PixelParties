@@ -142,7 +142,7 @@ module.exports = {
           const vorher = geloeschtGesamt(engine);
           const idx = ps.hand[c.handIndex] === c.cardName ? c.handIndex : ps.hand.lastIndexOf(c.cardName);
           if (idx < 0) continue;
-          await engine.deleteFromPile(pi, 'hand', c.cardName, { handIdx: idx, source: CARD_NAME, sourceOwner: pi, flug: mitAnimation ? { flugMs: Math.max(500, LB.LEG_KARTEN + LB.LANDUNG - versatz) } : {} });
+          await engine.deleteFromPile(pi, 'hand', c.cardName, { handIdx: idx, source: CARD_NAME, sourceOwner: pi, flug: mitAnimation ? { flugMs: Math.max(500, LB.LEG_KARTEN + LB.LANDUNG - versatz), flightStyle: 'brigade' } : {} });
           if (geloeschtGesamt(engine) > vorher) tatsaechlich++;
         }
         engine.sync();
@@ -162,7 +162,7 @@ module.exports = {
         if (mitAnimation) {
           engine._broadcastEvent('play_pile_transfer', {
             owner: pi, cardName: name, from: 'discard', to: 'hand', toHandIdx: handVorher + geholt, finalHandSize: handVorher + soll, zielLayout: true,
-            flugMs: Math.max(500, LB.LEG_KARTEN + LB.LANDUNG - k * LB.STAFFEL),
+            flugMs: Math.max(500, LB.LEG_KARTEN + LB.LANDUNG - k * LB.STAFFEL), flightStyle: 'brigade',
           });
         }
         const inst = await engine.addCardFromDiscardToHand(pi, name, pi, { source: CARD_NAME });
