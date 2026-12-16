@@ -131,7 +131,9 @@ module.exports = {
       const gehend = ctx.leavingCard;
       if (!gehend || gehend.id !== ctx.card.id || ctx.isTransfer) return;
       if (ctx.fromZone !== 'support') return;
-      await piggyEntfernePartner(ctx._engine, gehend, CARD_NAME);
+      // ERST NACH dem Abgang (`nachAbgang`): `onCardLeaveZone` läuft VOR dem Umbuchen — würde die Kreatur (samt Homecoming-Fenster) schon hier entfernt, stünde das Anhängsel
+      // währenddessen noch in der Zone und „ploppte" nach seinem Flug zur Ablage wieder auf.
+      ctx._engine.nachAbgang(gehend, () => piggyEntfernePartner(ctx._engine, gehend, CARD_NAME));
     },
   },
 

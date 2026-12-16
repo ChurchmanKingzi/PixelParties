@@ -66,7 +66,7 @@ test('Kein Schaden, wenn der GEGNER die Kreatur entfernt, das Anhängsel geht od
 });
 
 test('Der Rück-Morph läuft erst NACH dem Homecoming-Fenster der Kreatur', () => {
-  assert.ok(E.fensterReihenfolge.reihe.length >= 1 && E.fensterReihenfolge.reihe[0] === 'fensterPig:morphVorher=0', 'beim ersten Fenster der Kreatur ist noch kein Rück-Morph gesendet: ' + E.fensterReihenfolge.reihe);
+  assert.ok(E.fensterReihenfolge.reihe.length >= 1 && E.fensterReihenfolge.reihe[0] === 'fensterPig:morphVorher=0,anhaengselNochDa=false', 'beim ersten Fenster der Kreatur ist noch kein Rück-Morph gesendet UND das Anhängsel schon aus der Zone (sonst „ploppt“ es nach dem Flug wieder auf): ' + E.fensterReihenfolge.reihe);
   assert.deepEqual(E.fensterReihenfolge.morph, ['pig@10', 'hero@10']);
 });
 
@@ -74,6 +74,8 @@ test('Client: Morph Held ⇄ Schwein im Held-Feld, Schweinfigur dort statt in de
   const ui = lies('public/app-board.jsx');
   assert.match(ui, /play_piggy_morph/); assert.match(ui, /const \[piggyMorph, setPiggyMorph\]/); assert.match(ui, /piggyMorphHier/); assert.match(ui, /cardName === 'Piggyfied Hero'|cards\[0\] === 'Piggyfied Hero'/);
   assert.match(ui, /kreatur=\{kreaturFigur \|\| piggyDa\}/); assert.match(ui, /const ASC_DAUER_MS = 2000/);
+  assert.ok(ui.includes('zEl._ppOhneAuftritt = performance.now() + ASC_DAUER_MS'), 'Schonfrist gegen das erneute Aufsteigen aus der Karte');
+  assert.ok(lies('cards/effects/piggyfication.js').includes('nachAbgang(gehend'), 'Partner erst NACH dem Abgang des Anhängsels entfernen');
   const sk = lies('cards/effects/piggyfication.js'); assert.equal(Number(/const MORPH_MS = (\d+)/.exec(sk)[1]), 2000, 'spiegelt ASC_DAUER_MS'); assert.equal(Number(/const MORPH_SYNC_MS = (\d+)/.exec(sk)[1]), 900);
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'data', 'creature-animations', 'piggyfied-hero.png')));
 });

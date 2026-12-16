@@ -77,8 +77,8 @@ const SZENEN = {
     const t = szene({ wahl: 'equip-1-0-0' }); await spiele(t);
     const an = t.e.cardInstances.find(c => c.name === PIGGY && c.zone === 'support');
     const orig = t.e._checkCreatureLeftBoardHandReactions.bind(t.e); const reihe = [];
-    t.e._checkCreatureLeftBoardHandReactions = async (...a) => { if (a[0]?.name === PIG) { const vorMorph = t.events.filter(e => e.n === 'play_piggy_morph' && e.to === 'hero').length; reihe.push('fensterPig:morphVorher=' + vorMorph); } return orig(...a); };
-    await t.e.sendBoardCardToDiscard(an, { source: { name: 'The Yeeting', owner: 0 }, sourceOwner: 0 });
+    t.e._checkCreatureLeftBoardHandReactions = async (...a) => { if (a[0]?.name === PIG) { const vorMorph = t.events.filter(e => e.n === 'play_piggy_morph' && e.to === 'hero').length; reihe.push('fensterPig:morphVorher=' + vorMorph + ',anhaengselNochDa=' + t.gs.players[1].supportZones[0].some(z => z.includes(PIGGY))); } return orig(...a); };
+    await t.e.actionDestroyCard({ name: 'The Yeeting', owner: 0 }, an, { sourceOwner: 0 });   // der Weg von The Yeeting
     return zustand(t, 1, 0, { reihe });
   },
   // Schadenstod der Kreatur: durch den Gegner → kein Schaden; durch einen Effekt des Kontrolleurs → 150
