@@ -12,20 +12,25 @@
 //  1. Schulden erst nach der Action. Kent: „While your Gold is negative, you cannot perform
 //     Actions" und eine Überziehung sperrt die Action für den Rest des Zuges. Darum in Main
 //     Phase 1 (solange die Action frei ist und eine Main Phase 2 kommt) kein Artefakt, das das
-//     Gold unter 0 drückt. Ausnahmen: kein Kent (dann sperrt Minus nichts), schon im Minus, Kent
-//     hat in diesem Zug schon überzogen, oder es kommt keine Main Phase 2 (Flashbang).
+//     Gold unter 0 drückt. Ausnahmen: kein Kent (dann sperrt Minus nichts), die Action hätte
+//     nichts zu tun (keine Spells/Attacks/Creatures auf der Hand, keine Action-Abilities oder
+//     -Helden-Effekte), schon im Minus, Kent hat in diesem Zug schon überzogen, oder es kommt
+//     keine Main Phase 2 (Flashbang).
 //  2. Main Phase 2: erst die teuren Käufe mit Kents Kredit (gilt nur ab Gold ≥ 0, darum VOR Damage
 //     Fees), dann Damage Fees am Wert-Gate vorbei, wenn die Schulden etwas öffnen: ein Modell der
 //     Hand wird spielbar, oder ein Modell auf dem Brett löst aus (Money Printer, Backup Duplicator,
 //     Scrap Plow) bzw. trifft härter (Missing Parts).
 //  3. Modelle spielen, sobald das Gold negativ ist (der Planer prüft jetzt ihr Gate; Artefakt-
 //     Creatures sagt das Gehirn ohnehin zu).
-//  4. Kein Gold horten: Trade und Adventurousness ruhen, solange das Konto für die teuren
-//     Artefakte der Hand reicht und Debt-O-Trons auf Hand oder Brett warten.
+//  4. Kein Gold horten (Fassung 16.12.2026): Trade und Adventurousness nur, wenn das Gold für ein
+//     jetzt spielbares Artefakt der Hand fehlt und der Gewinn es erreicht; im Minus mit freiem Loan
+//     Shredder nie (der setzt umsonst auf 0, Trade löscht 5 Karten des Decks).
 //  5. Missing Parts feuert bei der höchsten Schuld des Zuges — nach Damage Fees.
-//  6. Loan Shredder setzt auf 0: in Main Phase 1, um die Action freizumachen (Schulden aus dem
-//     Vorzug), sonst am Ende von Main Phase 2, wenn das Einkommen des nächsten Zuges (4 Gold) die
-//     Schuld nicht deckt. Nie bei Gold ≥ 0 (dort wäre „auf 0 setzen" reiner Verlust).
+//  6. Die Schuld ist der Treibstoff (Missing Parts trifft auch im nächsten Zug für 10 × Schuld; die
+//     Modelle der Hand sind nur im Minus spielbar). Loan Shredder setzt darum nur auf 0, wenn
+//     gleich danach Gold ausgegeben wird: ein Helden-Effekt mit Goldkosten (Vena), ein Artefakt der
+//     Hand (ab 0 mit Kents Kredit) oder eine Action, die etwas zu tun hat — und erst nach Missing
+//     Parts, Damage Fees und den Modellen der Hand. Nie bei Gold ≥ 0.
 //
 //  Umsetzung:
 //    veto 'artefakt'        Überziehung vor der Action (1).
@@ -33,6 +38,7 @@
 //    veto 'faehigkeit' / 'karte' (AbilityAction)   Trade/Adventurousness bei vollem Konto (4).
 //    veto/vorrang 'kreaturEffekt'   Missing Parts (5), Loan Shredder (6).
 //    antwort                Money Printer / Loan Shredder bestätigen (die Entscheidung ist gefallen).
+//    abwurfWert             Skull Necklace zuerst abwerfen/löschen (Modell-Kosten, Inventing: 50 Schaden).
 // ═══════════════════════════════════════════
 
 'use strict';
@@ -45,7 +51,6 @@ const BACKUP_DUPLICATOR = 'Debt-O-Tron Model Backup Duplicator';
 const SCRAP_PLOW = 'Debt-O-Tron Model Scrap Plow';
 const GOLD_ABILITIES = new Set(['Trade', 'Adventurousness']);
 const MAIN1 = 2, MAIN2 = 4;
-const EINKOMMEN = 4;              // Gold der Resource Phase
 const VORRANG_KAUF = 2;           // teures Equipment mit Kents Kredit — vor Damage Fees
 const VORRANG_DF = 1;
 
@@ -78,12 +83,33 @@ const hoptFrei = (engine, key) => engine.gs?.hoptUsed?.[key] !== engine.gs?.turn
 /** Kommt in diesem Zug noch eine Main Phase 2? Nicht unter Flashbang (der Zug endet mit der ersten Action). */
 function main2Kommt(engine, pi) { return !engine.gs?.players?.[pi]?._flashbangedDebuff; }
 
+/**
+ * Hat die Action dieses Zuges überhaupt etwas zu tun? Spells, Attacks, Creatures der Hand, Abilities mit Action-Kosten
+ * (Adventurousness), Helden-Effekte mit Action-Kosten (Dajan). Ohne das kostet Kents Action-Sperre nichts.
+ */
+function actionHatZweck(engine, pi) {
+  const ps = engine.gs?.players?.[pi];
+  if (!ps) return false;
+  const DB = cardDB(engine);
+  if ((ps.hand || []).some(n => ['Spell', 'Attack', 'Creature'].includes(DB[n]?.cardType))) return true;
+  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
+    const h = ps.heroes[hi];
+    if (!h?.name || !(h.hp > 0)) continue;
+    if (skript(h.name)?.heroEffectActionCost) return true;
+    for (const stapel of (ps.abilityZones?.[hi] || [])) {
+      if ((stapel || []).length && skript(stapel[0])?.actionCost) return true;
+    }
+  }
+  return false;
+}
+
 /** Darf die CPU jetzt ins Minus gehen, ohne sich die Action zu nehmen? (1) */
 function schuldenErlaubt(engine, pi) {
   const gs = engine.gs;
   const ps = gs?.players?.[pi];
   if (!ps) return false;
   if (!shared().hasLivingKent(engine, pi)) return true;
+  if (!actionHatZweck(engine, pi)) return true;
   if ((ps.gold || 0) < 0) return true;
   if (ps._kentOverdrewTurn === gs.turn) return true;
   if (gs.currentPhase === MAIN2) return true;
@@ -175,7 +201,8 @@ function brettLoestAus(engine, pi, kosten) {
         && (engine.gs.players[pi].mainDeck || []).some(n => istDebt(engine, n))) return true;
   }
   if (brettModelle(engine, pi, SCRAP_PLOW).some(i => ladungen(engine, i) > 0) && gegnerKarteAufBrett(engine, pi)) return true;
-  return missingPartsFrei(engine, pi);   // mehr Schulden = mehr Schaden
+  // Mehr Schulden = mehr Schaden — auch für eine schon benutzte Missing Parts: die Schuld geht mit in den nächsten Zug.
+  return brettModelle(engine, pi, MISSING_PARTS).length > 0;
 }
 
 /** Wird Damage Fees jetzt gespielt (Grund vorhanden, erlaubt, nicht schon benutzt)? (2) */
@@ -208,15 +235,26 @@ function goldBedarf(engine, pi) {
   for (const n of new Set(ps.hand || [])) {
     const cd = cardDB(engine)[n];
     if (!cd || cd.cardType !== 'Artifact' || istDebt(engine, n)) continue;
+    if (!spielbarIrgendwo(engine, pi, n, cd)) continue;   // Laser Cannon liegt schon, Vampiric Sword an jedem Helden …
     bedarf = Math.max(bedarf, preis(engine, pi, n) - kredit);
   }
   return bedarf;
 }
 
-/** Warten Debt-O-Trons auf Hand oder Brett? */
-function schuldenPlan(engine, pi) {
+/** Ließe sich das Artefakt (vom Gold abgesehen) bei irgendeinem Helden spielen? (Laser Cannon: nur eine zugleich; Vampiric Sword: eine je Held.) */
+function spielbarIrgendwo(engine, pi, name, cd) {
+  const sc = skript(name);
   const ps = engine.gs.players[pi];
-  return (ps.hand || []).some(n => istDebt(engine, n)) || brettModelle(engine, pi).length > 0;
+  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
+    const h = ps.heroes[hi];
+    if (!h?.name || !(h.hp > 0)) continue;
+    try {
+      if (typeof sc?.canPlayWithHero === 'function' && !sc.canPlayWithHero(engine.gs, pi, hi, cd, engine)) continue;
+      if (typeof sc?.canEquipToHero === 'function' && !sc.canEquipToHero(engine.gs, pi, hi, engine)) continue;
+    } catch { /* kaputtes Gate sperrt nicht */ }
+    return true;
+  }
+  return false;
 }
 
 // ── Vertrag ────────────────────────────────────────────────────────────
@@ -233,9 +271,12 @@ function veto(engine, pi, aktion) {
   }
 
   if ((aktion.art === 'faehigkeit' || (aktion.art === 'karte' && aktion.cardType === 'AbilityAction')) && GOLD_ABILITIES.has(name)) {
-    // (4) Kein Gold horten.
-    if (!schuldenPlan(engine, pi)) return false;
-    return gold(engine, pi) >= goldBedarf(engine, pi);
+    // (4) Kein Gold horten: nur, wenn das Gold für ein jetzt spielbares Artefakt fehlt und der Gewinn (höchstens 20–30)
+    // es auch erreicht. Im Minus setzt der Loan Shredder umsonst auf 0 — dann kein Trade (der löscht 5 Karten des Decks).
+    const g = gold(engine, pi), bedarf = goldBedarf(engine, pi);
+    if (g >= bedarf) return true;
+    if (g < 0 && shredderFrei(engine, pi)) return true;
+    return bedarf - g > 30;
   }
 
   if (aktion.art === 'kreaturEffekt') {
@@ -257,16 +298,36 @@ function veto(engine, pi, aktion) {
   return false;
 }
 
-/** (6) Ist jetzt der Moment für Loan Shredder? (Gold < 0, Missing Parts erledigt, vorausgesetzt.) */
+/**
+ * (6) Ist jetzt der Moment für Loan Shredder? Gold < 0 und Missing Parts erledigt vorausgesetzt. Die Schuld ist der Treibstoff
+ * (Missing Parts, Modelle) — sie wird nur getilgt, wenn danach gleich Gold ausgegeben wird: ein Helden-Effekt, der Gold kostet
+ * (Vena), ein Artefakt der Hand (mit Kents Kredit ab 0), oder eine Action, die etwas zu tun hat (Kent sperrt sie im Minus).
+ */
 function shredderJetzt(engine, pi) {
   const gs = engine.gs;
+  const ps = gs.players[pi];
   const g = gold(engine, pi);
   if (g >= 0) return false;
-  if (gs.currentPhase === MAIN1 && !verbraucht(engine, pi) && shared().hasLivingKent(engine, pi)
-      && gs.players[pi]._kentOverdrewTurn !== gs.turn) return true;   // Action freimachen
-  if (gs.currentPhase !== MAIN2) return false;
   if (dfJetzt(engine, pi)) return false;
-  return g + EINKOMMEN < 0;
+  if (modellWirdSpielbar(engine, pi, null, g)) return false;   // erst die Modelle der Hand (nur im Minus spielbar)
+  const kredit = shared().hasLivingKent(engine, pi) ? shared().KENT_OVERDRAFT : 0;
+  // Helden-Effekt mit Goldkosten, in diesem Zug noch frei.
+  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
+    const h = ps.heroes[hi];
+    if (!h?.name || !(h.hp > 0) || h.statuses?.frozen || h.statuses?.stunned || h.statuses?.negated) continue;
+    const kosten = skript(h.name)?.cpuMeta?.activationSpendsGold;
+    if (kosten > 0 && kosten <= kredit && hoptFrei(engine, `hero-effect:${h.name}:${pi}:${hi}`)) return true;
+  }
+  // Artefakt der Hand, das ab 0 bezahlbar wäre.
+  for (const n of new Set(ps.hand || [])) {
+    const cd = cardDB(engine)[n];
+    if (!cd || cd.cardType !== 'Artifact' || istDebt(engine, n) || String(cd.subtype || '').toLowerCase() === 'reaction') continue;
+    const k = preis(engine, pi, n);
+    if (k > 0 && k <= kredit && spielbarIrgendwo(engine, pi, n, cd)) return true;
+  }
+  // Die Action freimachen (nur, wenn sie etwas zu tun hat und Kent sie nicht schon für diesen Zug gesperrt hat).
+  return gs.currentPhase === MAIN1 && !verbraucht(engine, pi) && shared().hasLivingKent(engine, pi)
+    && ps._kentOverdrewTurn !== gs.turn && actionHatZweck(engine, pi);
 }
 
 function vorrang(engine, pi, aktion) {
@@ -283,6 +344,11 @@ function vorrang(engine, pi, aktion) {
   return 0;
 }
 
+/** Abwurf-/Löschkosten: Karten, die beim Abwerfen aus der Hand selbst wirken (Skull Necklace: 50 Schaden), zuerst. */
+function abwurfWert(engine, pi, name) {
+  return name === 'Skull Necklace' ? -60 : undefined;
+}
+
 /** Die Bestätigung nach einer schon gefallenen Entscheidung: Money Printer zieht, Loan Shredder setzt auf 0. */
 function antwort(engine, pi, promptData) {
   if (promptData?.type !== 'confirm' || !eigenerZug(engine, pi)) return undefined;
@@ -297,6 +363,7 @@ module.exports = {
   veto,
   vorrang,
   antwort,
+  abwurfWert,
   // Bausteine (Tests)
   schuldenErlaubt,
   dfJetzt,
@@ -304,4 +371,5 @@ module.exports = {
   goldBedarf,
   shredderJetzt,
   modellWirdSpielbar,
+  actionHatZweck,
 };

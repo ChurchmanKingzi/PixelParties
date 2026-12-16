@@ -80,11 +80,16 @@ test('Kein Gold horten: Trade/Adventurousness ruhen bei vollem Konto', () => {
   assert.equal(LP.goldBedarf(teuer, 0), 30);
   assert.equal(LP.veto(teuer, 0, trade), false);
   assert.equal(LP.veto(neu({ gold: 30, hand: [DF, 'Vampiric Sword'] }), 0, trade), true);
-  // Ohne Debt-O-Trons nichts zu sagen.
-  assert.equal(LP.veto(neu({ gold: 40, hand: ['Inventing'] }), 0, trade), false);
+  // Volles Konto, nichts Teures auf der Hand: kein Trade (er löscht 5 Karten des Decks).
+  assert.equal(LP.veto(neu({ gold: 40, hand: ['Inventing'] }), 0, trade), true);
+  // Im Minus mit freiem Loan Shredder: der setzt umsonst auf 0.
+  assert.equal(LP.veto(neu({ gold: -10, hand: ['Inventing'], brett: [SHREDDER] }), 0, trade), true);
+  // Ein Artefakt, das schon nicht mehr spielbar ist (Laser Cannon liegt), zählt nicht als Bedarf.
+  const lc = neu({ gold: 10, hand: ['Future Tech Laser Cannon'], brett: ['Future Tech Laser Cannon'] });
+  assert.equal(LP.goldBedarf(lc, 0), 0);
 });
 
-test('Missing Parts erst nach Damage Fees, Loan Shredder danach und nur, wenn das Einkommen die Schuld nicht deckt', () => {
+test('Missing Parts erst nach Damage Fees; die Schuld bleibt stehen, solange nichts sie braucht', () => {
   const e = neu({ phase: 4, gold: -10, hand: [DF, 'Inventing'], brett: [PARTS, SHREDDER] });
   assert.equal(LP.dfJetzt(e, 0), true, 'Missing Parts trifft mit mehr Schulden härter');
   assert.equal(LP.veto(e, 0, eff(PARTS)), true);
@@ -95,9 +100,9 @@ test('Missing Parts erst nach Damage Fees, Loan Shredder danach und nur, wenn da
   assert.equal(LP.vorrang(e, 0, eff(PARTS)), 1);
   assert.equal(LP.veto(e, 0, eff(SHREDDER)), true, 'erst Missing Parts');
   e.gs.hoptUsed['debt-missing-parts:0'] = 5;
-  assert.equal(LP.vorrang(e, 0, eff(SHREDDER)), 1, '−20 + 4 < 0: tilgen');
-  e.gs.players[0].gold = -4;
-  assert.equal(LP.veto(e, 0, eff(SHREDDER)), true, '−4: das Einkommen deckt es');
+  assert.equal(LP.veto(e, 0, eff(SHREDDER)), true, 'kein Kauf, kein Gold-Effekt: die Schuld treibt Missing Parts im nächsten Zug');
+  e.gs.players[0].hand.push('Pocket Catapult');
+  assert.equal(LP.vorrang(e, 0, eff(SHREDDER)), 1, 'Pocket Catapult wird ab 0 mit Kents Kredit bezahlbar');
   e.gs.players[0].gold = 7;
   assert.equal(LP.veto(e, 0, eff(SHREDDER)), true, 'nie bei Gold ≥ 0');
 });
@@ -114,4 +119,39 @@ test('antwort: Money Printer zieht, Loan Shredder nur im Minus', () => {
   assert.deepEqual(LP.antwort(neu(), 0, { type: 'confirm', title: PRINTER }), { confirmed: true });
   assert.deepEqual(LP.antwort(neu({ gold: -5 }), 0, { type: 'confirm', title: SHREDDER }), { confirmed: true });
   assert.equal(LP.antwort(neu(), 0, { type: 'confirm', title: 'Trade' }), undefined);
+});
+
+test('Loan Shredder vor einem Helden-Effekt mit Goldkosten (Vena), nicht vor den Modellen der Hand', () => {
+  const e = neu({ phase: 4, gold: -15, hand: ['Inventing'], brett: [SHREDDER] });
+  e.gs.players[0].heroes[2].name = 'Vena, the Bounty Huntress';
+  assert.equal(LP.shredderJetzt(e, 0), true, 'Vena kostet 5 Gold: ab 0 mit Kents Kredit');
+  e.gs.hoptUsed['hero-effect:Vena, the Bounty Huntress:0:2'] = 5;
+  assert.equal(LP.shredderJetzt(e, 0), false, 'Vena schon benutzt');
+  delete e.gs.hoptUsed['hero-effect:Vena, the Bounty Huntress:0:2'];
+  e.gs.players[0].hand.push(PRINTER);
+  assert.equal(LP.shredderJetzt(e, 0), false, 'erst Money Printer spielen (nur im Minus spielbar)');
+});
+
+test('Ohne Zweck für die Action kostet Kents Sperre nichts: Schulden schon in Main Phase 1', () => {
+  const e = neu({ hand: [DF, PRINTER, 'Inventing'] });
+  e.gs.players[0].heroes[2].name = 'Vena, the Bounty Huntress';   // statt Dajan (dessen Effekt kostet die Action)
+  assert.equal(LP.actionHatZweck(e, 0), false);
+  assert.equal(LP.schuldenErlaubt(e, 0), true);
+  e.gs.players[0].hand.push('Fireball');
+  assert.equal(LP.actionHatZweck(e, 0), true, 'ein Spell auf der Hand');
+});
+
+test('Skull Necklace wird zuerst abgeworfen', () => {
+  assert.equal(LP.abwurfWert(neu(), 0, 'Skull Necklace') < 0, true);
+  assert.equal(LP.abwurfWert(neu(), 0, 'Inventing'), undefined);
+});
+
+test('Vena: 5 Gold mit Kents Kredit auch bei 0–4 Gold', () => {
+  const VENA = require('../cards/effects/vena-the-bounty-huntress');
+  const e = neu({ gold: 2 });
+  e.gs.players[0].heroes[2].name = 'Vena, the Bounty Huntress';
+  e.gs.players[1].heroes[0]._bountyBy = 0;
+  assert.equal(VENA.cpuShouldUseHeroEffect(e, 0), true, 'Kent: bis zu 20 Gold mehr ausgeben');
+  e.gs.players[0].heroes[0].name = 'Legendary Explorer Dajan';   // ohne Kent
+  assert.equal(VENA.cpuShouldUseHeroEffect(e, 0), false);
 });
