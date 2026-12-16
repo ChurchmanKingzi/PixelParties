@@ -78,6 +78,41 @@ const MAX_CARD_INSTANCES = 2000;
 // W72b (Al): Stapel, aus denen ein Hinzufügen auf die Hand Control Monitors auslöst („their deck or discard pile"): Hauptdeck, Ablage, Potion Deck, Side Deck (`noteHandZugangAusStapel`).
 const HAND_ZUGANG_STAPEL = new Set(['deck', 'discard', 'potionDeck', 'sideDeck']);
 
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+//  STAPEL-REGELN (Flug-Wahrheit, 16.12.2026) — das REGISTER des Stapel-Tors (`engine.stapelEntscheid`)
+//
+//  Jede Regel sagt: „Karte `name`, die in den Stapel `pile` von `pi` käme, kommt STATTDESSEN nach `ziel` (bei `besitzer`)". Reihenfolge = Vorrang; nach einer Umleitung gelten die Regeln des neuen Stapels (Kette).
+//    id        Name der Regel · quelle  Anzeigename fürs Log („source") · pile  Stapel (String oder Liste: 'discard' | 'deleted' | 'deck' | 'potionDeck' | 'hand' …)
+//    pruefe(engine, pi, name, pile) → null | { ziel, besitzer?, verbrauche?(), platziere?(engine, name) }
+//      `verbrauche` (nur Regeln mit EINMALIGER Marke, z. B. Skulltop-Abgangsbuch) läuft NUR beim echten Legen (`verbrauchen: true`); die Vorhersage für Flüge liest nur.
+//      `platziere` (optional) legt die Karte selbst ans Ziel (Standard: `_stapelPlatzieren` — Gelöscht-Stapel mit Log, sonst Push).
+//  Wer eine neue „… statt in die Ablage / ins Deck"-Karte baut, trägt SIE HIER ein, nicht in einen eigenen Push-Wächter und nicht in Flug-Ziele: Stapel-Weg, Flug-Ziel (`_flugWahrheit`) und der Test
+//  `test/flug-wahrheit.test.js` folgen dann von selbst. Die Regeln müssen LESEND und ohne Nebenwirkung antworten (Flüge fragen vor und nach dem Legen).
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// Stapel, in die `play_pile_transfer`-Flüge zielen und deren Ziel das Stapel-Tor bestimmt (`_flugWahrheit`)
+const FLUG_STAPEL = new Set(['discard', 'deleted', 'deck', 'potionDeck']);
+const STAPEL_REGELN = [
+  // Skulltop Castle (Brett): eine markierte Brettkarte (Surprise nach dem Auslösen, Area, jede Abgangsart ohne `_redirectToDeleted`) wird beim nächsten Weg in die Ablage gelöscht
+  { id: 'skulltop-brett', quelle: 'Skulltop Castle', pile: 'discard',
+    pruefe(e, pi, name) { return e._skulltopBuchHat(name, 'brett') ? { ziel: 'deleted', verbrauche: () => e._skulltopNehmen(name, null, 'brett') } : null; } },
+  // Skulltop Castle (Hand): die Handkarte mit Marke, die gerade ihren Weg in diese Ablage gefunden hat
+  { id: 'skulltop-hand', quelle: 'Skulltop Castle', pile: 'discard',
+    pruefe(e, pi, name) { const sk = e._skulltopPush; return (sk && sk.besitzer === pi && sk.name === name) ? { ziel: 'deleted', verbrauche: () => { e._skulltopPush = null; e._skulltopNehmen(name); } } : null; } },
+  // Madaga (Forsaken): ALLES, was in die Ablage käme, wird gelöscht
+  { id: 'forsaken', quelle: 'Forsaken', pile: 'discard',
+    pruefe(e, pi) { return e.gs.players[pi]?._discardToDeleteActive ? { ziel: 'deleted' } : null; } },
+  // The Root of all Evil: Kreaturen gehen in den Gelöscht-Stapel statt in die Ablage
+  { id: 'root', quelle: 'The Root of all Evil', pile: 'discard',
+    pruefe(e, pi, name) { if (!e._wurzelAktiv()) return null; const cd = e._getCardDB()[name]; return (cd && hasCardType(cd, 'Creature')) ? { ziel: 'deleted' } : null; } },
+  // Skulltop Castle: „cannot be shuffled into the deck" — eine markierte Karte kommt in KEIN Deck, sondern zurück (markiert) auf die Hand ihrer Halterin
+  { id: 'skulltop-deck', quelle: 'Skulltop Castle', pile: ['deck', 'potionDeck'],
+    pruefe(e, pi, name) {
+      const h = e.gs.players.findIndex((_, k) => e._skulltopBuchHat(name, null, k));
+      if (h < 0) return null;
+      return { ziel: 'hand', besitzer: h, verbrauche: () => e._skulltopNehmen(name, h), platziere: (eng, n) => eng._skulltopZurueckInHand(h, n) };
+    } },
+];
+
 
 // ★ W58a: ATK-Multiplikator-Auren (Skript-Vertrag `heroAtkMultiplier`, z. B. Rioting Village) — je Skriptname einmal ermittelt; `sync()` fragt es fuer jede Instanz.
 const _atkMultiplikatorMemo = new Map();
@@ -15066,14 +15101,13 @@ class GameEngine {
       // Gestohlene Karten gehen zurück ins Ursprungs-Deck — siehe
       // `_handCardPileOwner` und actionDiscardHandCard.
       const pileOwner = this._handCardPileOwner(playerIdx, cardName);
-      const _flugZiel = this.ablageEndziel(pileOwner, cardName);   // VOR dem Push (der Wächter verbraucht die Skulltop-Marke)
       (this.gs.players[pileOwner] || ps).discardPile.push(cardName);
       const inst = this.findCards({ owner: playerIdx, zone: ZONES.HAND, name: cardName })[0];
       // Expliziter Per-Karte-Flug vom exakten Hand-Slot (gleiches
       // Muster wie actionPromptForceDiscard): Broadcast VOR sync, der
       // Client fängt das Slot-Rect, solange React den Slot noch hält.
       this._broadcastEvent('play_pile_transfer', {
-        owner: playerIdx, cardName, from: 'hand', to: _flugZiel, fromHandIdx,
+        owner: playerIdx, cardName, from: 'hand', to: 'discard', fromHandIdx,
         ...(pileOwner !== playerIdx ? { fromOwner: playerIdx, toOwner: pileOwner } : {}),
       });
       this._stampHandDiscard();   // v696
@@ -16829,52 +16863,14 @@ class GameEngine {
     const engine = this;
     const def = (name, fn) => Object.defineProperty(arr, name, { value: fn, enumerable: false, configurable: true, writable: true });
     def('_umleitungVerfolgt', true);
+    // ★ DAS STAPEL-TOR (Flug-Wahrheit, 16.12.2026): was mit einer Karte geschieht, die in die Ablage käme (Skulltop Castle, Forsaken, The Root of all Evil, künftige Regeln), entscheidet die EINE Funktion
+    // `stapelEntscheid` (Regelregister `STAPEL_REGELN`) — dieselbe, aus der `_broadcastEvent` das Ziel jedes Flugs ableitet. Hier wird sie nur mit Verbrauch angewandt.
     const filtern = (items) => {
       if (!items.length) return items;
-      // Skulltop Castle: die Handkarte mit Marke, die gerade ihren Weg in diese Ablage gefunden hat, wird gelöscht („deleted the next time they would be sent to the discard pile")
-      // Brettkarte mit Marke (Surprise nach dem Auslösen, Area, jede Abgangsart ohne `_redirectToDeleted`): ihr Eintrag im Skulltop-Abgangsbuch wird hier eingelöst
-      if (engine.gs.players.some(p => p?._skulltopAbgang?.some(e => e.art === 'brett'))) {
-        const loesch = [];
-        for (const n of items) if (engine._skulltopNehmen(n, null, 'brett') >= 0) loesch.push(n);
-        if (loesch.length) {
-          engine._geloeschtVerfolgen(pi);
-          for (const n of loesch) { ps.deletedPile.push(n); engine.log('card_deleted', { card: n, player: ps.username, source: 'Skulltop Castle' }); }
-          const rest = items.slice(); for (const n of loesch) rest.splice(rest.indexOf(n), 1);
-          items = rest;
-          if (!items.length) return items;
-        }
-      }
-      const sk = engine._skulltopPush;
-      if (sk && sk.besitzer === pi) {
-        const i = items.indexOf(sk.name);
-        if (i >= 0) {
-          engine._skulltopPush = null;
-          engine._skulltopNehmen(sk.name);
-          engine._geloeschtVerfolgen(pi);
-          ps.deletedPile.push(sk.name);
-          engine.log('card_deleted', { card: sk.name, player: ps.username, source: 'Skulltop Castle' });
-          items = items.filter((_, k) => k !== i);
-          if (!items.length) return items;
-        }
-      }
-      // Madaga (Forsaken): ALLES, was in die Ablage käme, wird gelöscht. Die Umleitung hängt hier (an der EINEN Überlagerung von push/unshift, die auch
-      // `_ablageVerfolgen`, die Wurzel und `restore()` kennen) statt an einer eigenen `push`-Ersetzung, die jede spätere Neuanlage dieser Überlagerung
-      // (erste Ablage-Verfolgung nach dem Debuff, Zurückspulen eines Schnappschusses) überschrieb — Navigation & Co. warfen dann in die Ablage.
-      if (ps._discardToDeleteActive) {
-        engine._geloeschtVerfolgen(pi);
-        for (const n of items) { ps.deletedPile.push(n); engine.log('card_deleted', { card: n, player: ps.username, source: 'Forsaken' }); }
-        return [];
-      }
-      if (!engine._wurzelAktiv()) return items;
-      const db = engine._getCardDB();
       const rest = [];
       for (const n of items) {
-        const cd = db[n];
-        if (cd && hasCardType(cd, 'Creature')) {
-          engine._geloeschtVerfolgen(pi);
-          ps.deletedPile.push(n);
-          engine.log('card_deleted', { card: n, player: ps.username, source: 'The Root of all Evil' });
-        } else rest.push(n);
+        const r = engine.stapelEntscheid(pi, 'discard', n, { verbrauchen: true });
+        if (r.pile === 'discard' && r.owner === pi) rest.push(n); else engine._stapelPlatzieren(r, n);
       }
       return rest;
     };
@@ -18131,7 +18127,7 @@ class GameEngine {
       this._broadcastEvent('play_pile_transfer', {
         owner: cardInstance.owner,
         cardName: cardInstance.name,
-        from: 'area', to: this.ablageEndziel(_bes, cardInstance.name),
+        from: 'area', to: 'discard',
         ...(_bes !== cardInstance.owner ? { toOwner: _bes } : {}),
       });
     }
@@ -18744,7 +18740,6 @@ this._deathWatch = (this._deathWatchStack || []).length
     const pileOwner = this._handCardPileOwner(playerIdx, cardName);
     const pilePs = this.gs.players[pileOwner] || ps;
     const _ablageLaenge = pilePs.discardPile.length;
-    const _flugZiel = this.ablageEndziel(pileOwner, cardName);   // VOR dem Push (der Wächter verbraucht die Skulltop-Marke)
     pilePs.discardPile.push(cardName);
     // W16c (A04-25): Wildur leitet den Push auf den Coolness Stack um (Ablage waechst nicht) und legt dort eine EIGENE Instanz an -
     // die Hand-Instanz darf nicht als Waise in Zone 'discard' zurueckbleiben (Abraeumen nach den On-Discard-Hooks).
@@ -18757,7 +18752,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Render packte. Gestohlene Karten fliegen weiter zur fremden Ablage.
     if (!opts._noFlight) {
       this._broadcastEvent('play_pile_transfer', {
-        owner: playerIdx, cardName, from: 'hand', to: _flugZiel, fromHandIdx: idx,
+        owner: playerIdx, cardName, from: 'hand', to: 'discard', fromHandIdx: idx,
         flightStyle: opts.flightStyle,
         ...(pileOwner !== playerIdx ? { fromOwner: playerIdx, toOwner: pileOwner } : {}),
       });
@@ -21934,7 +21929,13 @@ this._deathWatch = (this._deathWatchStack || []).length
       const def = (name, fn) => Object.defineProperty(arr, name, { value: fn, enumerable: false, configurable: true, writable: true });
       const filtern = (items) => {
         if (!items.length || !engine.gs.players.some(p => p?._skulltopAbgang?.length)) return items;
-        return items.filter(n => { const h = engine._skulltopNehmen(n); if (h < 0) return true; engine._skulltopZurueckInHand(h, n); return false; });
+        return items.filter(n => {
+          const stapel = feld === 'mainDeck' ? 'deck' : feld;   // Stapel-Name des Tors (wie `_pileArray` / der Client)
+          const r = engine.stapelEntscheid(pi, stapel, n, { verbrauchen: true });
+          if (r.pile === stapel && r.owner === pi) return true;
+          engine._stapelPlatzieren(r, n);
+          return false;
+        });
       };
       def('_skulltopSchutz', true);
       def('push', function (...items) { return Array.prototype.push.apply(this, filtern(items)); });
@@ -21948,20 +21949,58 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
-   * ★ EIN Ort für „wohin geht eine Karte, die jetzt in die Ablage von `pi` käme?" (Flug-Wahrheit, 16.12.2026): `'discard'` oder `'deleted'` — das Spiegelbild des Ablage-Wächters
-   * (`_ablageUmleitungVerfolgen` → `filtern`): Forsaken (`_discardToDeleteActive`), Skulltop Castle (Hand-Marke `_skulltopPush`, Brett-Abgang im Abgangsbuch), The Root of all Evil (Kreaturen).
-   * Lesend (verbraucht nichts). Jeder Flug-Sender, der VOR dem Stapel-Push ein Ziel nennen muss, fragt HIER — nie eigene Ternäre `? 'deleted' : 'discard'` bauen. Der Test
-   * `test/flug-wahrheit.test.js` vergleicht jeden Flug mit dem tatsächlichen Ziel.
+   * ★★ DAS STAPEL-TOR (Spielgestalter 16.12.2026: „einmal ganz allgemein bauen und dann individuelle Karten nur benutzen lassen"): „wohin kommt eine Karte `name`, die in den Stapel `pile`
+   * ('discard' | 'deleted' | 'deck' | 'potionDeck' …) von `pi` gelegt werden soll?" entscheidet EINE Funktion — `stapelEntscheid` über das Regelregister `STAPEL_REGELN` (oben im Modul).
+   *   • Die Stapel-Überlagerungen (`_ablageUmleitungVerfolgen`, `_installDeckSchutz`) wenden sie mit `verbrauchen: true` an und legen die Karte dorthin (`_stapelPlatzieren`).
+   *   • `_broadcastEvent` fragt sie (lesend) für JEDEN `play_pile_transfer` nach seinem Ziel — Skripte nennen nur ihre Absicht (`to: 'discard'`), die Engine macht die Wahrheit daraus
+   *     (`_flugWahrheit`). Wer VOR dem Push fliegt, bekommt die Vorhersage, wer NACH dem Push fliegt (Marke schon verbraucht), das Buch der Ankünfte (`_ankunftsBuch`).
+   *   • Neue Regel (z. B. „Karten, die in ein Deck kämen, gehen auf die Hand", „Deleted → Deck wird umgeleitet") = EIN Eintrag in `STAPEL_REGELN`; Stapel-Weg, Flug und Test folgen von selbst.
+   * Ergebnis: `{ pile, owner, schritte: [{ id, quelle, ziel, besitzer }], konsum }` — `pile`/`owner` = wo die Karte WIRKLICH landet (Kette bis zum Ende, höchstens 5 Umleitungen).
    */
-  ablageEndziel(pi, name) {
-    const ps = this.gs.players?.[pi];
-    if (!ps || !name) return 'discard';
-    if (ps._discardToDeleteActive) return 'deleted';
-    const sk = this._skulltopPush;
-    if (sk && sk.besitzer === pi && sk.name === name) return 'deleted';
-    if (this.gs.players.some(p => p?._skulltopAbgang?.some(e => e.art === 'brett' && e.name === name))) return 'deleted';
-    if (this._wurzelAktiv()) { const cd = this._getCardDB()[name]; if (cd && hasCardType(cd, 'Creature')) return 'deleted'; }
-    return 'discard';
+  stapelEntscheid(pi, pile, name, opts = {}) {
+    const verbrauchen = !!opts.verbrauchen;
+    let aktuell = pile, besitzer = pi;
+    const schritte = []; let konsum = false;
+    if (name) for (let n = 0; n < 5; n++) {
+      let treffer = null, regel = null;
+      for (const r of STAPEL_REGELN) {
+        if (!(Array.isArray(r.pile) ? r.pile.includes(aktuell) : r.pile === aktuell)) continue;
+        const t = r.pruefe(this, besitzer, name, aktuell);
+        if (t) { treffer = t; regel = r; break; }
+      }
+      if (!treffer) break;
+      if (treffer.verbrauche) { konsum = true; if (verbrauchen) treffer.verbrauche(); }
+      schritte.push({ id: regel.id, quelle: regel.quelle || regel.id, ziel: treffer.ziel, besitzer: treffer.besitzer ?? besitzer, platziere: treffer.platziere });
+      aktuell = treffer.ziel; if (treffer.besitzer != null) besitzer = treffer.besitzer;
+    }
+    const res = { pile: aktuell, owner: besitzer, schritte, konsum };
+    if (verbrauchen && name) this._ankunftBuchen(pile, pi, name, res);
+    return res;
+  }
+
+  /** Lesende Kurzform: wo landet `name`, wenn es jetzt in `pile` von `pi` käme? (verbraucht nichts) */
+  stapelEndziel(pi, pile, name) { return this.stapelEntscheid(pi, pile, name); }
+
+  /** Legt eine umgeleitete Karte an ihr wirkliches Ziel (`r` aus `stapelEntscheid`). Gilt für jede Regel; Sonderplatzierung (z. B. Hand mit Marke) liefert die Regel selbst. */
+  _stapelPlatzieren(r, name) {
+    const letzter = r.schritte[r.schritte.length - 1];
+    if (letzter?.platziere) { letzter.platziere(this, name); return; }
+    const ps = this.gs.players[r.owner];
+    if (!ps) return;
+    if (r.pile === 'deleted') {
+      this._geloeschtVerfolgen(r.owner);
+      ps.deletedPile.push(name);
+      this.log('card_deleted', { card: name, player: ps.username, source: letzter?.quelle || null });
+      return;
+    }
+    const arr = this._pileArray(ps, r.pile);
+    if (Array.isArray(arr)) arr.push(name);
+  }
+
+  /** Skulltop-Karte im Abgangsbuch der Spielerin `i` (laufender Zug)? */
+  _skulltopBuchHat(name, art = null, i = null) {
+    const spieler = i == null ? this.gs.players.map((_, k) => k) : [i];
+    return spieler.some(k => (this.gs.players?.[k]?._skulltopAbgang || []).some(e => e.name === name && e.turn === this.gs.turn && (art == null || e.art === art)));
   }
 
   /** Skulltop Castle: die Handkarte auf Platz `handIdx` bekommt die Marke (nicht mischbar, wird beim nächsten Ablegen gelöscht). */
@@ -37614,7 +37653,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // Flug-Wahrheit: Ziel = Stapel des BESITZERS der Karte (`originalOwner`, nicht der Zonen-Besitzer), Art über den EINEN Resolver
     { const _bes = cardInstance.originalOwner ?? ownerIdx;
-      this._broadcastEvent('play_pile_transfer', { owner: ownerIdx, cardName, from: 'area', to: this.ablageEndziel(_bes, cardName), ...(_bes !== ownerIdx ? { toOwner: _bes } : {}) }); }
+      this._broadcastEvent('play_pile_transfer', { owner: ownerIdx, cardName, from: 'area', to: 'discard', ...(_bes !== ownerIdx ? { toOwner: _bes } : {}) }); }
 
     if (gs.areaZones?.[ownerIdx]) {
       const idx = gs.areaZones[ownerIdx].indexOf(cardName);
@@ -49377,7 +49416,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (idx < 0) return;   // während der Aktion schon aus der Hand verschwunden (abgeworfen, gestohlen …)
         const besitzer = _av ? pi : this._consumeHandCardOrigin(pi, cardName, idx);   // VOR dem Splice (eine Vorratskarte kann nicht gestohlen sein)
         this._broadcastEvent('play_pile_transfer', {
-          owner: pi, cardName, from: _av ? 'creation' : 'hand', to: this.ablageEndziel(besitzer, cardName), fromHandIdx: idx,
+          owner: pi, cardName, from: _av ? 'creation' : 'hand', to: 'discard', fromHandIdx: idx,
           ...(besitzer !== pi ? { fromOwner: pi, toOwner: besitzer } : {}),
         });
         this._rxAbgang(ps, { liste: _liste, ausVorrat: _av, idx });
@@ -54550,7 +54589,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const name = ps.hand[idx];
     const ziel = this._consumeHandCardOrigin(pi, name);
     this._broadcastEvent('play_pile_transfer', {
-      fromOwner: pi, toOwner: ziel, cardName: name, from: 'hand', to: this.ablageEndziel(ziel, name), fromHandIdx: idx,
+      fromOwner: pi, toOwner: ziel, cardName: name, from: 'hand', to: 'discard', fromHandIdx: idx,
     });
     const weg = await this.takeFromPile(pi, 'hand', idx, { source: name });
     if (!weg) return null;
@@ -66516,6 +66555,68 @@ this._deathWatch = (this._deathWatchStack || []).length
     return { ...data, lade: RAMM_LADEN_MS };
   }
 
+  /** Stapel, in die Flüge zielen und deren Ziel das Stapel-Tor bestimmt. */
+  _flugWahrheit(data) {
+    const PILES = FLUG_STAPEL;
+    if (!data || !PILES.has(data.to) || !data.cardName || !this.gs?.players) return data;
+    const gefragt = { pile: data.to, owner: data.toOwner ?? data.owner };
+    if (!Number.isInteger(gefragt.owner)) return data;
+    const buch = this._ankunftsBuchPflegen();
+    // NACH dem Legen (Marke schon verbraucht): die gebuchte Ankunft nennt das wirkliche Ziel
+    const bi = buch.findIndex(e => !e.vorab && e.name === data.cardName && e.pile === gefragt.pile && e.owner === gefragt.owner);
+    let ist;
+    if (bi >= 0) ist = buch.splice(bi, 1)[0].ist;
+    else {
+      // VOR dem Legen: Vorhersage aus dem Tor (lesend); die spätere echte Ankunft wird damit abgeglichen (Selbstprüfung `_flugAbweichungen`)
+      const r = this.stapelEntscheid(gefragt.owner, gefragt.pile, data.cardName);
+      ist = { pile: r.pile, owner: r.owner, ...this._handPlatzFuer(r) };
+      buch.push({ vorab: true, name: data.cardName, pile: gefragt.pile, owner: gefragt.owner, ist, t: Date.now() });
+    }
+    if (ist.pile === gefragt.pile && ist.owner === gefragt.owner) return data;
+    const out = { ...data, to: ist.pile };
+    if (ist.owner !== data.owner) out.toOwner = ist.owner; else delete out.toOwner;
+    if (ist.pile === 'hand') { out.toHandIdx = ist.handIdx; out.finalHandSize = ist.handIdx + 1; }
+    return out;
+  }
+
+  /** Ziel `hand`: Platz und Größe der Zielhand, wie sie NACH dem Legen sind. */
+  _handPlatzFuer(r) {
+    if (r.pile !== 'hand') return {};
+    const n = (this.gs.players[r.owner]?.hand || []).length;
+    return { handIdx: n };
+  }
+
+  /** Buch der Ankünfte/Vorhersagen (3 s, höchstens 60) bereinigen und liefern. */
+  _ankunftsBuchPflegen() {
+    const buch = this._ankunftsBuch || (this._ankunftsBuch = []);
+    const jetzt = Date.now();
+    while (buch.length && (jetzt - buch[0].t > 3000 || buch.length > 60)) buch.shift();
+    return buch;
+  }
+
+  /**
+   * Eine Karte ist WIRKLICH in `gefragtPile` von `gefragtOwner` gelegt worden (Stapel-Tor mit Verbrauch): (a) hatte ein Flug sie vorab gemeldet, wird seine Vorhersage mit dem Ergebnis verglichen
+   * (Abweichung → `_flugAbweichungen`, das Netz von `test/flug-wahrheit.test.js` und `PP_FLUG_AUDIT=1`); (b) war eine einmalige Marke im Spiel (`konsum`), merkt sich das Buch das Ergebnis für einen
+   * Flug, der erst NACH dem Legen gesendet wird.
+   */
+  _ankunftBuchen(gefragtPile, gefragtOwner, name, r) {
+    if (this._fastMode || this._inMctsSim) return;
+    const buch = this._ankunftsBuchPflegen();
+    const ist = { pile: r.pile, owner: r.owner, ...this._handPlatzFuer(r) };
+    let vi = buch.findIndex(e => e.vorab && e.name === name && e.pile === gefragtPile && e.owner === gefragtOwner);
+    if (vi < 0) vi = buch.findIndex(e => e.vorab && e.name === name && e.pile === gefragtPile);
+    if (vi >= 0) {
+      const v = buch.splice(vi, 1)[0];
+      if (v.ist.pile !== ist.pile || v.ist.owner !== ist.owner || v.owner !== gefragtOwner) {
+        const a = { karte: name, gefragt: `${gefragtPile}@${v.owner}`, vorhergesagt: `${v.ist.pile}@${v.ist.owner}`, tatsaechlich: `${ist.pile}@${ist.owner}` };
+        (this._flugAbweichungen || (this._flugAbweichungen = [])).push(a);
+        if (process.env.PP_FLUG_AUDIT) process.stderr.write('[FLUG-ABWEICHUNG] ' + JSON.stringify(a) + '\n');
+      }
+      return;
+    }
+    if (r.konsum) buch.push({ vorab: false, name, pile: gefragtPile, owner: gefragtOwner, ist, t: Date.now() });
+  }
+
   _broadcastEvent(event, data, opts) {
     if (this._aborted) return;
     if (this._fastMode) return; // Silent during MCTS simulations.
@@ -66557,19 +66658,16 @@ this._deathWatch = (this._deathWatchStack || []).length
     // muessen das auch zeigen. Zentral hier umgeschrieben (statt an jedem der vielen Flug-Aufrufe): Flug zur Ablage
     // → Flug zum Geloescht-Stapel; Deck→Ablage-Animationen werden nach Creatures (Loeschmodus) und Rest geteilt.
     // ★ Madaga (Forsaken): die Karten LANDEN im Gelöscht-Stapel (Umleitung in `_ablageUmleitungVerfolgen`) — der Flug muss das auch zeigen, nicht in die Ablage fliegen.
-    if (data && (event === 'play_pile_transfer' || event === 'deck_to_discard_animation' || event === 'mill_center_reveal')) {
-      const _ziel = (event === 'play_pile_transfer' && data.toOwner != null) ? data.toOwner : data.owner;
-      if (this.gs.players[_ziel]?._discardToDeleteActive) {
-        if (event === 'play_pile_transfer' && data.to === 'discard') data = { ...data, to: 'deleted' };
-        else if (event !== 'play_pile_transfer' && !data.deleteMode && Array.isArray(data.cardNames)) data = { ...data, deleteMode: true };
-      }
+    // ★★ FLUG-WAHRHEIT (16.12.2026): das Ziel jedes `play_pile_transfer` in einen Stapel entscheidet das Stapel-Tor (`stapelEntscheid`, Register `STAPEL_REGELN`: Forsaken, The Root of all Evil,
+    // Skulltop Castle, künftige Regeln), nicht die Stelle, die den Flug sendet — Skripte nennen nur ihre Absicht (`to: 'discard'`). Siehe `_flugWahrheit`.
+    if (event === 'play_pile_transfer' && data) data = this._flugWahrheit(data);
+    if (data && (event === 'deck_to_discard_animation' || event === 'mill_center_reveal')) {
+      if (this.gs.players[data.owner]?._discardToDeleteActive && !data.deleteMode && Array.isArray(data.cardNames)) data = { ...data, deleteMode: true };
     }
     if (this._wurzelAktiv()) {
       const db = this._getCardDB();
       const istKreatur = (n) => { const cd = db[n]; return !!cd && hasCardType(cd, 'Creature'); };
-      if (event === 'play_pile_transfer' && data && data.to === 'discard' && data.cardName && istKreatur(data.cardName)) {
-        data = { ...data, to: 'deleted' };
-      } else if (event === 'deck_to_discard_animation' && data && Array.isArray(data.cardNames) && !data.deleteMode) {
+      if (event === 'deck_to_discard_animation' && data && Array.isArray(data.cardNames) && !data.deleteMode) {
         const kr = data.cardNames.filter(istKreatur);
         if (kr.length) {
           const rest = data.cardNames.filter(n => !istKreatur(n));

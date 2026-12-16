@@ -10798,7 +10798,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       room.engine._broadcastEvent('play_pile_transfer', {
         fromOwner: pi, toOwner: spellPileOwner, cardName,
         from: fromCreation ? 'creation' : 'hand',
-        to: ((script && script.deleteOnUse) || _attaLoescht) ? 'deleted' : room.engine.ablageEndziel(spellPileOwner, cardName),
+        to: ((script && script.deleteOnUse) || _attaLoescht) ? 'deleted' : 'discard',
         fromHandIdx: resolveHi,
       });
     }
@@ -14094,7 +14094,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
       // ★ 28.8.: Fluganker folgt der HERKUNFT. Ohne das startete der
       // Flug einer Vorratskarte am gleichnamigen Platz der HAND.
       from: fromCreation ? 'creation' : 'hand',
-      to: (cardType === 'Potion' || script.deleteOnUse) ? 'deleted' : room.engine.ablageEndziel(pileOwner, potionName),   // Flug-Wahrheit: Ziel über den EINEN Resolver
+      to: (cardType === 'Potion' || script.deleteOnUse) ? 'deleted' : 'discard',
       fromHandIdx: hi,
     });
     (fromCreation ? ps.creationZone : ps.hand).splice(hi, 1);
@@ -15005,7 +15005,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
           room.engine._broadcastEvent('play_pile_transfer', {
             owner: pi, cardName,
             from: fromCreation ? 'creation' : 'hand',
-            to: script.deleteOnUse ? 'deleted' : room.engine.ablageEndziel(_pileOwnerVorab, cardName),
+            to: script.deleteOnUse ? 'deleted' : 'discard',
             fromHandIdx: currentIdx,
             ...(_pileOwnerVorab !== pi ? { fromOwner: pi, toOwner: _pileOwnerVorab } : {}),
           });
