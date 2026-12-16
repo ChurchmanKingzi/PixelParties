@@ -6018,5 +6018,9 @@
 "Inverted Levitation": {
 "id": "Inverted_Levitation",
 "kind": "a"
+},
+"Last Second Escape": {
+"id": "Last_Second_Escape",
+"kind": "a"
 }
 }

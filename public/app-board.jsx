@@ -53654,6 +53654,18 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     socket.on('play_inverted_levitation', onInvLev);
 
+    // ── Last Second Escape: weiße Umrandung, Held und Support-Creatures blenden aus, der Held kehrt zurück (app-fx-122) ──
+    const onLastEscape = (d) => {
+      try {
+        if (!d || !window.ppFx122Start) return;
+        const o = ownerLbl(d.owner, myIdx);
+        const heroEl = document.querySelector(`[data-hero-zone][data-hero-owner="${o}"][data-hero-idx="${d.heroIdx}"]`);
+        const slotEls = (d.slots || []).map(sl => document.querySelector(`[data-support-zone][data-support-owner="${o}"][data-support-hero="${d.heroIdx}"][data-support-slot="${sl}"]`)).filter(Boolean);
+        if (heroEl) window.ppFx122Start({ heroEl, slotEls });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_last_second_escape', onLastEscape);
+
     // ── Arms Trade: grüne $ über dem alten Träger der Ausrüstung (app-fx-115) ──
     const onArmsTrade = (d) => {
       try {
@@ -55697,6 +55709,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_search_leader', onSearchLeader);
       socket.off('play_anti_grav', onAntiGrav);
       socket.off('play_inverted_levitation', onInvLev);
+      socket.off('play_last_second_escape', onLastEscape);
       socket.off('play_arms_trade', onArmsTrade);
       socket.off('play_source_light', onSourceLight);
       socket.off('play_creepy_clown', onCreepyClown);
