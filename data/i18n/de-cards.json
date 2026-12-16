@@ -3591,7 +3591,7 @@
 },
 "Gloomy Village": {
 "name": "Düsteres Dorf",
-"effect": "Solange dieser Gebietszauber auf dem Spielfeld bleibt, muss jeder Spieler, der am Ende seines Zuges mehr als 2 Kreaturen kontrolliert, Kreaturen wählen, die er kontrolliert, und sie auf den Ablagestapel legen, bis er 2 Kreaturen kontrolliert."
+"effect": "Solange dieser Gebietszauber auf dem Spielfeld bleibt, muss jeder Spieler, der am Ende seines Zuges mehr als 2 Kreaturen kontrolliert, Kreaturen wählen, die er kontrolliert, und sie opfern, bis er 2 Kreaturen kontrolliert."
 },
 "Gobbo, Chief of Goblin": {
 "name": "Gobbo, Häuptling der Goblins",

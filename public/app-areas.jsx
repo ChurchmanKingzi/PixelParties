@@ -106,6 +106,7 @@ const AREA_OVERLAYS = {
   'Bottomless Sand Hole':         { tier: 'opaque',      C: () => <BottomlessSandHoleOverlay /> },   // 6.12.: Wüste mit riesigem, kreisendem Sandtrichter
   'Pyramid of Schemers':          { tier: 'opaque',      C: () => <PyramidOfSchemersOverlay /> },
   'Castle of the Light Brigade':  { tier: 'opaque',      C: () => <CastleOfTheLightBrigadeOverlay /> },   // 16.12.: schneeweißes Prachtschloss mit Burggraben, Wiesenstreifen und grünen Bannern
+  'Gloomy Village':               { tier: 'opaque',      C: () => <GloomyVillageOverlay /> },   // 16.12.: graues, tristes, teilweise zerstörtes Dorf (Kaminrauch, Kerzenlicht, Nebel, Krähen, Asche)
   'The Salt Dunes':               { tier: 'opaque',      C: () => <TheSaltDunesOverlay /> },   // 14.12.: weiße Salzwüste mit Salzstürmen, Dünen, Salzkruste, treibende Schleier   // 6.12.: umgedrehte Ziegelpyramide in der Wüste, Lichtstrahl mit Mumie, Kaktus
 };
 
@@ -6540,6 +6541,67 @@ const CastleOfTheLightBrigadeOverlay = React.memo(function CastleOfTheLightBriga
         @keyframes clbFunkel { 0%, 68% { opacity: 0; } 69%, 79% { opacity: 1; } 80%, 100% { opacity: 0; } }
         /* Taube: 3 Bilder Flügelschlag, Blick nach rechts (= ppQuerLtr; Rückflug wird gespiegelt) */
         .clb-taube { display: block; width: calc(9 * var(--px)); height: calc(6 * var(--px)); background: url(${CLB}taube.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 .45s steps(1) infinite, ppBob 2.6s steps(2) infinite alternate; --bob: var(--px); }
+      `}</style>
+    </PixelScene>
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════
+//  GLOOMY VILLAGE — graues, tristes, teilweise zerstörtes Dorf (16.12.2026)
+//
+//  Kartenmotiv: ein verlassenes Dorf in Grautönen von schräg oben — kahle Erde mit Pfützen, ein gewundener Kopfsteinweg mit Schlaglöchern, drei Häuser (zwei mit eingestürzten Dächern und
+//  fehlenden Wandecken), Wandstummel und Trümmer, ein Turmstumpf, ein stiller Brunnen, kaputte Zäune, ein Karren mit gebrochener Deichsel und kahle tote Bäume. Kunsthöhe 100.
+//  Ebenen (public/areas/gloomy-village/): boden (Kachel 48, Gelände, setzt die Szene nach links und rechts fort), dorf (Versatzstück 160 breit; die Ränder laufen im Dither in das Gelände aus),
+//  rauch (9×14, 3 Bilder: dünner Kaminrauch), licht (4×5, 3 Bilder: eine matte Kerze im Fenster flackert), kraehe (9×5, 3 Bilder: Flügelschlag), nebel-a/-b (Kachel 128×40: Dither-Schwaden).
+//  Bewegung nur in ganzen Kunstpixeln (steps): Rauch, flackernde Fenster, zwei langsame Nebelbänder, zwei Krähen im Überflug, fallende Asche. Alles in Palettengrautönen.
+// ═════════════════════════════════════════════════════════════════
+const GV = '/areas/gloomy-village/';
+const GV_W = 160;
+const GV_RAUCH = [[31, 11], [137, 3]];                 // linke obere Ecke des 9×14-Sprites über den zwei Kaminen
+const GV_LICHT = [[34, 42], [116, 34]];                // die zwei Fenster mit Kerze
+const GloomyVillageOverlay = React.memo(function GloomyVillageOverlay() {
+  const asche = useMemo(() => ppZufall(ppAreaN(26), (i) => ({
+    x: -30 + ((i * 47) % 220), y: -4 + ((i * 29) % 40), dx: 14 + (i % 5) * 6, dy: 56 + (i % 4) * 14,
+    dur: [9, 12, 15, 11][i % 4], delay: -((i * 13) % 31), k: i % 3,
+  })), []);
+  const kraehen = useMemo(() => [{ y: 9, dur: 46, delay: -8, rtl: false }, { y: 24, dur: 62, delay: -40, rtl: true }].slice(0, Math.max(1, Math.min(2, ppAreaN(2)))), []);
+  return (
+    <PixelScene artH={100} bg="#535353" className="gloomy-village-overlay">
+      <PixelBand src={GV + 'boden.png'} />
+      <PixelPiece src={GV + 'dorf.png'} w={GV_W} />
+      {GV_RAUCH.map(([x, y], i) => (
+        <i key={'r' + i} className="pp-area-dyn gv-rauch" style={{ left: ppArtX(x, GV_W), top: ppArt(y), animationDelay: `${-i * 0.5}s` }} />
+      ))}
+      {GV_LICHT.map(([x, y], i) => (
+        <i key={'l' + i} className="gv-licht" style={{ left: ppArtX(x, GV_W), top: ppArt(y), animationDuration: `${1.3 + i * 0.4}s`, animationDelay: `${-i * 0.7}s` }} />
+      ))}
+      <div className="pp-pixel-layer pp-area-dyn gv-nebel gv-nebel-a" />
+      <div className="pp-pixel-layer pp-area-dyn gv-nebel gv-nebel-b" />
+      {asche.map((a, i) => (
+        <i key={'a' + i} className={'pp-area-dyn gv-asche gv-asche' + a.k} style={{ left: ppArtX(a.x - 40, 0), top: ppArt(a.y), '--dx': ppArt(a.dx), '--dy': ppArt(a.dy), animation: `gvAsche ${a.dur}s steps(${Math.round(a.dur * 3)}) ${a.delay}s infinite` }} />
+      ))}
+      {kraehen.map((t, i) => (
+        <div key={'k' + i} className="pp-area-dyn pp-quer" style={{ ...ppQuer(t.y, t.dur, t.delay, t.rtl), ...(t.rtl ? { scale: '-1 1' } : null) }}>
+          <i className="gv-kraehe" style={{ animationDelay: `${-i * 0.2}s` }} />
+        </div>
+      ))}
+      <PpRandDim />
+      <style>{`
+        .gv-rauch { position: absolute; width: calc(9 * var(--px)); height: calc(14 * var(--px)); background: url(${GV}rauch.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 1.2s steps(1) infinite; }
+        /* Kerze im Fenster: drei Helligkeitsstufen, unregelmäßig */
+        .gv-licht { position: absolute; width: calc(4 * var(--px)); height: calc(5 * var(--px)); background: url(${GV}licht.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 1.3s steps(1) infinite; }
+        /* Nebelbänder: Dither-Schwaden, zwei Höhen, gegenläufig und langsam */
+        .gv-nebel { position: absolute; left: 0; right: 0; height: calc(40 * var(--px)); background-repeat: repeat-x; background-size: calc(128 * var(--px)) calc(40 * var(--px)); }
+        .gv-nebel-a { top: calc(26 * var(--px)); background-image: url(${GV}nebel-a.png); animation: gvNebelL 70s steps(128) infinite; }
+        .gv-nebel-b { top: calc(56 * var(--px)); background-image: url(${GV}nebel-b.png); animation: gvNebelR 90s steps(128) infinite; }
+        @keyframes gvNebelL { from { background-position-x: 0; } to { background-position-x: calc(-128 * var(--px)); } }
+        @keyframes gvNebelR { from { background-position-x: 0; } to { background-position-x: calc(128 * var(--px)); } }
+        .gv-asche { position: absolute; width: var(--px); height: var(--px); }
+        .gv-asche0 { background: #a8a8a8; }
+        .gv-asche1 { background: #7f7f7f; }
+        .gv-asche2 { background: #b9b9b9; box-shadow: var(--px) 0 0 #7f7f7f; }
+        @keyframes gvAsche { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
+        .gv-kraehe { display: block; width: calc(9 * var(--px)); height: calc(5 * var(--px)); background: url(${GV}kraehe.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 .6s steps(1) infinite, ppBob 3.1s steps(2) infinite; }
       `}</style>
     </PixelScene>
   );

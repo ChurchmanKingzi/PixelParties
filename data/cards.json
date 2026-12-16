@@ -9558,7 +9558,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "While this Area Spell remains on the board, each player must, if they control more than 2 Creatures at the end of their turn, choose Creatures they control and send them to the discard pile until they control 2 Creatures.",
+    "effect": "While this Area Spell remains on the board, each player must, if they control more than 2 Creatures at the end of their turn, choose Creatures they control and sacrifice them until they control 2 Creatures.",
     "archetype": "",
     "setID": "PP DRF",
     "banned": "",
