@@ -222,5 +222,24 @@ test('Für Attack-Limits zählen die Schläge nicht: drei Runden erhöhen die At
   const [ich, geg] = t.gs.players;
   assert.equal(ich.attacksPlayedThisTurn || 0, 0, 'A: die Schläge zählen nicht (die Karte selbst zählt der Spielweg, nicht das Duell)');
   assert.equal(t.gs.players[0].heroes[0]._attacksThisTurn || 0, 0);
-  assert.equal(geg.attacksPlayedThisTurn || 0, 1, 'B: wie bisher einmal für das ganze Duell, nicht je Schlag');
+  assert.equal(geg.attacksPlayedThisTurn || 0, 0, 'B: auch nicht einmal am Ende');
+  assert.equal(t.gs.players[1].heroes[0]._attacksThisTurn || 0, 0);
+});
+
+test('„When this Hero performs an Attack" löst je Schlag aus, ohne Limit-Zähler: Güldefaber (A) bekommt Gold, Mirjam (B) bleibt unbegrenzt (Spielgestalter 16.12.2026)', async () => {
+  // „‚When this Hero performs an Attack' SOLL AUCH auslösen! Güldefaber soll +10 Gold pro Hit generieren, Brewers Blade soll triggern können usw."
+  const t = neu({ h0: [{ hp: 500, atk: 80 }], h1: [{ hp: 500, atk: 80 }] });
+  const setze = (seite, name) => {
+    t.gs.players[seite].heroes[0].name = name;
+    t.e.cardInstances.find(i => i.zone === 'hero' && i.owner === seite && i.heroIdx === 0).name = name;
+  };
+  setze(0, 'Güldefaber, the King of Dwarfs');
+  setze(1, 'Mirjam, the Fallen Cute Angel');
+  const meldungen = [];
+  const alt = t.e.runHooks.bind(t.e);
+  t.e.runHooks = async (name, ctx) => { if (name === 'onEffectCountedAsArt') meldungen.push(`${ctx.heroOwner}-${ctx.heroIdx}:${ctx.ohneLimit ? 'ohne' : 'mit'}`); return alt(name, ctx); };
+  await spiele(t);
+  assert.deepEqual(meldungen, ['0-0:ohne', '1-0:ohne', '0-0:ohne', '1-0:ohne', '0-0:ohne', '1-0:ohne'], 'je Schlag eine Meldung „performs an Attack", keine zählt');
+  assert.equal(t.gs.players[0].gold, 10, 'Güldefaber: +10 Gold (sein Effekt ist once per turn)');
+  assert.equal(t.gs.players[1].heroes[0]._mirjamAttacksUsed || 0, 0, 'Mirjams Limit zählt die Schläge nicht');
 });

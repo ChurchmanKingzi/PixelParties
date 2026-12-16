@@ -176,6 +176,7 @@ module.exports = {
      */
     onEffectCountedAsArt: async (ctx) => {
       if (ctx.art !== 'attack') return;
+      if (ctx.ohneLimit) return;   // Spielgestalter 16.12.2026: Clash-/Duel-Schläge lösen „performs an Attack" aus, zählen aber nicht fürs Limit
       if (ctx.heroIdx !== ctx.cardHeroIdx) return;
       if (ctx.playerIdx !== ctx.cardOwner) return;
       if ((ctx.heroOwner ?? ctx.playerIdx) !== (ctx.cardHeroOwner ?? ctx.cardOriginalOwner)) return;

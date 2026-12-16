@@ -65,8 +65,8 @@ async function duell(engine, cfg) {
   // getroffenen Ziel (`engine.meldeAttackAufgeloest` → `afterSpellResolved`, `damageTargets` = der andere Duellant) — Leser der „on hit"-Effekte (Nieht, Frostbringer, Warhorse, Master's
   // Sword, Reiza, Vinepire, Zsos'Ssar …) feuern damit je Schlag, für A UND B. Früher stand B nur einmal im Schadensprotokoll der KARTE (gemeldet für den spielenden Helden) und B meldete
   // einmal nach dem Duell — der zweite und dritte Schlag lösten nichts aus. Das Schadensprotokoll der Karte bleibt darum leer (sonst zählte A's erster Schlag doppelt).
-  // Spielgestalter 16.12.2026: für Attack-LIMITS (Rioting Village, Mirjam, „first Attack this turn“) zählen die Schläge NICHT — gemeldet wird nur der Treffer, kein `zaehleAlsArt` je Schlag.
-  let bHatGeschlagen = false;
+  // Spielgestalter 16.12.2026: für Attack-LIMITS (Rioting Village, Mirjam, „first Attack this turn“) zählen die Schläge NICHT (auch B nicht mehr einmal am Ende); „performs an Attack“
+  // (Güldefaber, The Brewer's Blade) lösen sie je Schlag aus: `zaehleAlsArt` mit `ohneLimit` (nur der Hook, keine Zähler).
   const zielVon = (x) => { const h = held(engine, x); return { id: `hero-${x.side}-${x.heroIdx}`, type: 'hero', owner: x.side, heroIdx: x.heroIdx, cardName: h?.name }; };
   // Ein Schlag ist eine eigene Attack: ihre Trigger („when this Hero hits …", Niehts Bonus-Attack) dürfen handeln — die Reaktionssperre der Karte (Clash: „cannot be negated, redirected")
   // gilt nur für die Schläge selbst und ruht, solange die Schläge gemeldet werden.
@@ -76,6 +76,8 @@ async function duell(engine, cfg) {
     engine._reaktionsSperre = undefined;
     try {
       await engine.meldeAttackAufgeloest({ name, wirkName: held(engine, x)?.name || name, pi: x.controller, heroIdx: x.heroIdx, heroOwner: x.side, ziele: [zielVon(gegner)] });
+      // Spielgestalter 16.12.2026: „‚When this Hero performs an Attack' SOLL AUCH auslösen!" — je Schlag (Güldefaber, The Brewer's Blade …), ohne Limit-Zähler.
+      if (!gs.result) await engine.zaehleAlsArt('attack', { pi: x.controller, heroIdx: x.heroIdx, heroOwner: x.side, name: held(engine, x)?.name || name, ohneLimit: true });
     } finally { engine._reaktionsSperre = sperre; }
   };
   // ★ W40a (Al, 22.10.2026): Arrows & Co. werden an den Helden gehängt, der die Karte SPIELT; der Duellant `a` kann ein anderer Held des Spielers sein — der Pfeil-Bonus gehört der ersten Attack
@@ -141,7 +143,7 @@ async function duell(engine, cfg) {
           ? engine.actionDealTrueDamage(quelle, engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx], betrag, { type: 'attack', angriffsBoni: true })
           : engine.dealDamageToTargets(quelle, [ziel], { ...opts, damage: betrag }));
         if (lebt(held(engine, b))) { await schlag(a, ersterA && r === 1, () => treffer(quelleA, zielA, atkA)); aSchlug = true; }
-        if (lebt(held(engine, a))) { await schlag(b, ersterB && r === 1, () => treffer(quelleB, zielB, atkB)); bHatGeschlagen = true; bSchlug = true; }
+        if (lebt(held(engine, a))) { await schlag(b, ersterB && r === 1, () => treffer(quelleB, zielB, atkB)); bSchlug = true; }
       } finally {
         await engine.endMultiHit();
       }
@@ -172,11 +174,6 @@ async function duell(engine, cfg) {
     }
   }
 
-  if (cfg.meldeAttacken && bHatGeschlagen) {
-    const Bh = held(engine, b);
-    // Gezählt wird B wie bisher einmal (der Zählschritt der Karte zählt A); die Treffer hat jede Runde selbst gemeldet.
-    await engine.zaehleAlsArt('attack', { pi: b.controller, heroIdx: b.heroIdx, heroOwner: b.side, name: Bh?.name });
-  }
 
   const A = held(engine, a), B = held(engine, b);
   const aGefallen = !lebt(A), bGefallen = !lebt(B);
