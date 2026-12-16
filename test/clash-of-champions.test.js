@@ -201,3 +201,16 @@ test('Jeder Schlag ist eine eigene Attack mit genau 1 Ziel: on-hit-Leser feuern 
   assert.equal(n.gs.players[0].mainDeck.length, 2, 'drei Treffer → drei Karten gezogen');
   assert.equal(n.gs.players[0].hand.filter(c => c === 'Heal').length, 3, `Hand: ${JSON.stringify(n.gs.players[0].hand)} (vorher ${handVorher})`);
 });
+
+test('Devlin als Duellant: jeder Schlag ist eine Attack — ab dem zweiten Treffer blutet das Ziel schon, je Schlag 2 Abwürfe (Al 16.12.2026)', async () => {
+  // „Ein Devlin, der ein blutendes Ziel mit den Attacks trifft, löst keine Discards aus." — Clash-Schläge sind True Damage (`beforeTrueDamage` statt `beforeDamage`).
+  const DEVLIN = 'Devlin, the Masked Butcher';
+  const t = neu({ h0: [{ hp: 500, atk: 80 }], h1: [{ hp: 500, atk: 80 }] });
+  t.gs.players[0].heroes[0].name = DEVLIN;
+  t.e.cardInstances.find(i => i.zone === 'hero' && i.owner === 0 && i.heroIdx === 0).name = DEVLIN;
+  const abwuerfe = [];
+  t.e.actionPromptForceDiscard = async (pi, n, o) => { abwuerfe.push([pi, n, o?.source]); };
+  await spiele(t);
+  assert.ok(t.gs.players[1].heroes[0].statuses.bleeding, 'der erste Treffer lässt das Ziel bluten');
+  assert.deepEqual(abwuerfe, [[1, 2, DEVLIN], [1, 2, DEVLIN]], 'Runde 1 trifft ein nicht blutendes Ziel, Runden 2 und 3 je 2 Abwürfe');
+});
