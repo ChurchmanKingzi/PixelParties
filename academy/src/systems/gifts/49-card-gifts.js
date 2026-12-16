@@ -70,7 +70,7 @@ const CG_DECKS = {
   livvie: {h:[55,494,495],a:[7,211,496,4],m:[497,498,118,6,499,334,500,501,62,502,503,504,505,506,21,507,508,509,393,510,340,511],p:[230,231,24,26,512,28],k:[498,494,495],f:[498]},
   lucas: {h:[219,30,513],a:[211,77,33,7],m:[297,279,514,269,453,38,515,221,39,40,342,41,25,516,222,21,43,28,223,375,51,276],p:[24,25,26],k:[30,514,279,269],f:[30,279]},
   magnus: {h:[517,518,310],a:[301,235,289],m:[81,519,141,36,77,520,521,38,41,522,523,271,21,273,524,451,525,50,526,276],p:[],k:[518,517,310],f:[]},
-  maisie: {h:[527,784,668],a:[235,38,447],m:[279,785,36,528,529,530,531,532,533,82,39,442,195,62,144,535,274,438,146,443,5],p:[],k:[527,531,532],f:[529]},
+  maisie: {h:[527,210,784],a:[195,235,32,117,38],m:[9,141,36,528,529,530,531,532,533,62,144,274,481,438,146,447,5],p:[],k:[527,531,532],f:[529]},
   marit: {h:[406,536,303],a:[195,211],m:[537,437,538,539,540,82,541,461,38,542,543,107,221,39,544,545,87,546,438,3],p:[24,26,28],k:[540,537,538],f:[]},
   mika: {h:[483,484,2],a:[378,235,211,488,6],m:[80,322,10,11,82,58,159,547,522,108,21,223,548,549,550,551,3,52],p:[24,26,27,28],k:[550,547,548,549],f:[]},
   mikoto: {h:[552,553,554],a:[5,62,118],m:[354,324,82,6,39,13,555,116,289,556,557,558,559,560,561,562,563,3,564,565,566],p:[],k:[564,556,561],f:[13]},
@@ -852,7 +852,7 @@ CGL["maisie"] = {
     "Debt-O-Tron Model Money Printer": "\"The Money Printer! Every time I overspend, it draws me cards. It's not how money works. It's how money should work.\"",
     "Debt-O-Tron Model Backup Duplicator": "\"The Backup Duplicator!\" She actually hugs the card. \"Everything wants a spare. Ta, Rowan!\"" },
   hero: { "Vena, the Bounty Huntress": "\"Vena! Five gold a shot, every turn. I've never had five gold in me life, love, but Kent says that's a detail.\"",
-    "Locke, the Unseen Saboteur": "\"Locke! Creeps round the back and pulls the fuse on owt you've got. Rude. I'd have him in the workshop tomorrow.\"" },
+    "Kazena, the Storming Rebel": "\"Kazena! Draws me back up to seven, every turn. Me machines eat cards like a skip eats bin bags, love. She keeps the lights on.\"" },
 };
 CGL["viktor"] = {
   tiers: { low: ["\"Mm. Thanks.\""],

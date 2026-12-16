@@ -64549,17 +64549,17 @@
     "owner": "maisie",
     "heroes": [
      "Kent, the Indebted Apprentice",
-     "Vena, the Bounty Huntress",
-     "Locke, the Unseen Saboteur"
+     "Kazena, the Storming Rebel",
+     "Vena, the Bounty Huntress"
     ],
     "main": [
      [
       3,
-      "Bamboo Shield"
+      "Book of Doom"
      ],
      [
-      2,
-      "Charm of Balance"
+      4,
+      "Cloud Pillow"
      ],
      [
       2,
@@ -64590,39 +64590,23 @@
       "Debt-O-Tron Model Scrap Plow"
      ],
      [
-      3,
-      "Deepsea Idol"
-     ],
-     [
-      2,
-      "Golden Ankh"
-     ],
-     [
-      2,
-      "Homerun!"
-     ],
-     [
-      6,
-      "Inventing"
-     ],
-     [
       2,
       "Leadership"
      ],
      [
-      3,
+      4,
       "Pocket Catapult"
      ],
      [
-      3,
-      "Secret Lab Entrance"
-     ],
-     [
-      3,
+      4,
       "Shield of Death"
      ],
      [
-      3,
+      4,
+      "Shield of Life"
+     ],
+     [
+      4,
       "Skull Necklace"
      ],
      [
@@ -64630,21 +64614,21 @@
       "Smug Coin"
      ],
      [
-      1,
-      "Strong Shield"
+      2,
+      "Stealth"
      ],
      [
-      3,
+      9,
       "Toughness"
      ]
     ],
     "potions": [],
     "types": {
      "Kent, the Indebted Apprentice": "Hero",
+     "Kazena, the Storming Rebel": "Hero",
      "Vena, the Bounty Huntress": "Hero",
-     "Locke, the Unseen Saboteur": "Hero",
-     "Bamboo Shield": "Artifact (Reaction)",
-     "Charm of Balance": "Artifact (Equipment)",
+     "Book of Doom": "Artifact",
+     "Cloud Pillow": "Artifact",
      "Cool Repair": "Artifact",
      "Debt-O-Tron Damage Fees": "Artifact",
      "Debt-O-Tron Model Backup Duplicator": "Artifact (Creature)",
@@ -64652,17 +64636,13 @@
      "Debt-O-Tron Model Missing Parts": "Artifact (Creature)",
      "Debt-O-Tron Model Money Printer": "Artifact (Creature)",
      "Debt-O-Tron Model Scrap Plow": "Artifact (Creature)",
-     "Deepsea Idol": "Artifact (Reaction)",
-     "Golden Ankh": "Artifact",
-     "Homerun!": "Artifact (Reaction)",
-     "Inventing": "Ability",
      "Leadership": "Ability",
      "Pocket Catapult": "Artifact (Equipment)",
-     "Secret Lab Entrance": "Artifact (Equipment)",
      "Shield of Death": "Artifact (Equipment)",
+     "Shield of Life": "Artifact (Equipment)",
      "Skull Necklace": "Artifact",
      "Smug Coin": "Artifact (Equipment)",
-     "Strong Shield": "Artifact (Reaction)",
+     "Stealth": "Ability",
      "Toughness": "Ability"
     },
     "gist": {
@@ -64674,14 +64654,14 @@
      "Debt-O-Tron Model Loan Shredder": "Once per turn resets her gold to zero.",
      "Debt-O-Tron Damage Fees": "An Artifact she can always play, whatever her gold: a debt on demand.",
      "Vena, the Bounty Huntress": "Once per turn, five gold buys 150 damage, a discarded support card or a stun against one marked Hero: the gold sink that keeps her from hoarding.",
-     "Locke, the Unseen Saboteur": "At the start of her turn, negates one of your cards until her next turn.",
+     "Kazena, the Storming Rebel": "Once per turn draws her hand back up to seven: every machine costs her a card, and Kazena pays for them.",
+     "Toughness": "Nine copies: every Hero grows to plus four hundred HP, for free even in debt.",
      "Skull Necklace": "Does nothing when played; hurts a target when a machine deletes it from her hand.",
      "Shield of Death": "Hits back once a turn when the wearer survives a blow.",
-     "Bamboo Shield": "Cancels a hit on a Hero.",
      "Prototype Battle Table": "Invented card: a ruinously expensive Area.",
      "Debt-O-Tron Model Spare Arm": "Invented card: a repair machine."
     },
-    "plan": "Debt-O-Tron machines that run on negative Gold. Maisie builds machines that run on debt. Kent lets her spend gold she does not have; while her gold is negative the Debt-O-Trons can be played, and every further overspend makes them draw, search and remove your cards, while Missing Parts shoots for ten times the size of the debt. The Loan Shredder wipes the slate when she needs to buy something again. She neither earns nor hoards gold: what comes in goes straight to Vena's bounty, five gold a shot, and Locke switches off your best card each turn. The machines are small Artifact Creatures, the whole thing stops if Kent is silenced, and a turn in which she goes into debt is a turn without an action.",
+    "plan": "Debt-O-Tron machines that run on negative Gold. Maisie builds machines that run on debt. Kent lets her spend gold she does not have; while her gold is negative the Debt-O-Trons can be played, and every further overspend makes them draw, search and remove your cards, while Missing Parts shoots for ten times the size of the debt. The Loan Shredder wipes the slate when she needs to buy something again. She neither earns nor hoards gold: what comes in goes straight to Vena's bounty, five gold a shot. Every machine eats a card from her hand, so Kazena draws her back up to seven each turn, and stacked Toughness keeps her Heroes standing while the debt grows. The machines are small Artifact Creatures, the whole thing stops if Kent is silenced, and a turn in which she goes into debt is a turn without an action.",
     "looks": {
      "early": "A negative number where her gold should be, one small machine.",
      "mid": "Four machines whirring each time she overspends; your attachments vanishing.",
@@ -64819,11 +64799,11 @@
        ]
       },
       {
-       "board": "She shows a Deepsea Idol.",
+       "board": "She stacks a third Toughness on Kent.",
        "options": [
         {
          "stance": "CONTROL",
-         "text": "Two sweeps in one turn"
+         "text": "Sweep the machines"
         },
         {
          "stance": "DISRUPT",
@@ -64872,11 +64852,11 @@
        ]
       },
       {
-       "board": "Locke has switched off your strongest card.",
+       "board": "Kazena draws her back up to seven.",
        "options": [
         {
          "stance": "DISRUPT",
-         "text": "Freeze Locke"
+         "text": "Freeze Kazena"
         },
         {
          "stance": "BALANCE",
@@ -64925,7 +64905,7 @@
        ]
       },
       {
-       "board": "Golden Ankh on Kent.",
+       "board": "Smug Coin on Kent.",
        "options": [
         {
          "stance": "RUSH",
