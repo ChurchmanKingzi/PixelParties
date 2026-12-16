@@ -28,7 +28,7 @@ function szene({ hp = [300, 400, 200], kreaturen = [], skript = [], cpu = false,
   t.gs.areaZones[areaBei].push(AREA); const a = t.e._trackCard(AREA, areaBei, 'area', -1, -1); a.zone = 'area';
   const queue = [...skript];
   t.e._promptEffectTargetKern = async (pi, valid, cfg) => {
-    t.prompts.push({ art: 'ziel', pi, ids: (valid || []).map(v => v.id), cancellable: !!cfg?.cancellable, alwaysConfirmable: !!cfg?.alwaysConfirmable, titel: cfg?.title });
+    t.prompts.push({ art: 'ziel', pi, ids: (valid || []).map(v => v.id), cancellable: !!cfg?.cancellable, cancelLabel: cfg?.cancelLabel || null, confirmLabel: cfg?.confirmLabel || null, minRequired: cfg?.minRequired ?? null, titel: cfg?.title });
     const s = queue.shift(); if (!s || !('ziel' in s)) throw new Error('unerwartete Zielwahl: ' + JSON.stringify(t.prompts[t.prompts.length - 1]));
     return s.ziel === null ? null : s.ziel;
   };
@@ -38,7 +38,7 @@ function szene({ hp = [300, 400, 200], kreaturen = [], skript = [], cpu = false,
       const q = queue.shift(); if (!q || !('kopie' in q)) throw new Error('unerwartete Kopienwahl');
       return { instId: cfg.instances[q.kopie].instId };
     }
-    t.prompts.push({ art: 'generic', pi, typ: cfg?.type, sliderMin: cfg?.sliderMin, sliderMax: cfg?.sliderMax, optionen: (cfg?.options || []).length });
+    t.prompts.push({ art: 'generic', pi, typ: cfg?.type, sliderMin: cfg?.sliderMin, sliderMax: cfg?.sliderMax, optionen: (cfg?.options || []).length, vergleich: cfg?.sliderVergleich || null });
     const s = queue.shift(); if (!s || !('regler' in s)) throw new Error('unerwarteter Regler: ' + JSON.stringify(t.prompts[t.prompts.length - 1]));
     return s.regler === null ? { cancelled: true } : { optionId: String(s.regler) };
   };
@@ -54,47 +54,47 @@ const zustand = (t, extra = {}) => ({
 const aktiviere = (t, pi = 0) => t.e.activateAreaEffect(pi, 0, AREA);
 
 const SZENEN = {
-  // Held 0 (300/400) gibt Schaden ab an Held 1 (400/400): Regler 60 → Held 0 hat 360, Held 1 340; danach „Done" (Ziele leer)
+  // Geber Held 1 (400/400) gibt 60 HP an Held 0 (300/400): Held 1 340, Held 0 360; danach „Done" (Abbruch-Knopf der zweiten Geberwahl)
   basis: async () => {
-    const t = szene({ skript: [{ ziel: ['hero-0-0'] }, { ziel: ['hero-0-1'] }, { regler: 60 }, { ziel: [] }] });
+    const t = szene({ skript: [{ ziel: ['hero-0-1'] }, { ziel: ['hero-0-0'] }, { regler: 60 }, { ziel: null }] });
     const g = t.e.getActivatableAreas(0); const r = await aktiviere(t);
     return zustand(t, { aktivierbar: g.map(x => ({ n: x.areaName, c: x.canActivate })), r });
   },
   // Abbrechen bei der ersten Zielwahl: nichts passiert, die Sperre bleibt frei
   abbrechen: async () => { const t = szene({ skript: [{ ziel: null }] }); await aktiviere(t); return zustand(t, { danach: t.e.getActivatableAreas(0).map(x => x.canActivate) }); },
-  // Zurück aus der Empfängerwahl und aus dem Regler: nichts gebucht, dann abbrechen
+  // Zurück aus der Nehmerwahl und aus dem Regler: nichts gebucht, dann abbrechen
   zurueck: async () => {
-    const t = szene({ skript: [{ ziel: ['hero-0-0'] }, { ziel: null }, { ziel: ['hero-0-0'] }, { ziel: ['hero-0-1'] }, { regler: null }, { ziel: null }] });
+    const t = szene({ skript: [{ ziel: ['hero-0-1'] }, { ziel: null }, { ziel: ['hero-0-1'] }, { ziel: ['hero-0-0'] }, { regler: null }, { ziel: null }] });
     await aktiviere(t); return zustand(t, { danach: t.e.getActivatableAreas(0).map(x => x.canActivate) });
   },
-  // Mehrere Verschiebungen: derselbe Absender (Held 0, 300/400) an zwei Ziele (Held 1 und Held 2 200/400)
+  // Mehrere Verschiebungen: derselbe Geber (Held 1) an zwei Nehmer (Held 0 300/400 und Held 2 200/400)
   mehrfach: async () => {
-    const t = szene({ skript: [{ ziel: ['hero-0-0'] }, { ziel: ['hero-0-1'] }, { regler: 40 }, { ziel: ['hero-0-0'] }, { ziel: ['hero-0-2'] }, { regler: 60 }, { ziel: [] }] });
+    const t = szene({ skript: [{ ziel: ['hero-0-1'] }, { ziel: ['hero-0-0'] }, { regler: 40 }, { ziel: ['hero-0-1'] }, { ziel: ['hero-0-2'] }, { regler: 60 }, { ziel: null }] });
     await aktiviere(t); return zustand(t);
   },
-  // Creatures machen mit: Held 0 (300/400) gibt 80 an Bird (120/120, volle HP; es behält ≥ 1): Regler max = min(100, 119) = 100; wir nehmen 100 → Bird 20
-  creatureTraegt: async () => {
-    const t = szene({ kreaturen: [[0, 'Bird', 0, 0, null]], skript: [{ ziel: ['hero-0-0'] }, { ziel: ['equip-0-0-0'] }, { regler: 100 }, { ziel: [] }] });
+  // Creature als Nehmer: Bird 20/120 nimmt 100 HP von Held 0 (400/400; Regler max = min(399, 100) = 100)
+  creatureNimmt: async () => {
+    const t = szene({ hp: [400, 400, 400], kreaturen: [[0, 'Bird', 0, 0, 20]], skript: [{ ziel: ['hero-0-0'] }, { ziel: ['equip-0-0-0'] }, { regler: 100 }, { ziel: null }] });
     await aktiviere(t); return zustand(t);
   },
-  // Creature als Absender (Bird 20/120 gibt Schaden an Held 1): +60 für Bird, −60 für Held 1
-  creatureGibtAb: async () => {
-    const t = szene({ hp: [400, 400, 400], kreaturen: [[0, 'Bird', 0, 0, 20]], skript: [{ ziel: ['equip-0-0-0'] }, { ziel: ['hero-0-1'] }, { regler: 60 }, { ziel: [] }] });
+  // Creature als Geber: Bird 100/120 gibt 60 HP an Held 1 (300/400); Regler max = min(99, 100) = 99
+  creatureGibt: async () => {
+    const t = szene({ hp: [400, 300, 400], kreaturen: [[0, 'Bird', 0, 0, 100]], skript: [{ ziel: ['equip-0-0-0'] }, { ziel: ['hero-0-1'] }, { regler: 60 }, { ziel: null }] });
     await aktiviere(t); return zustand(t);
   },
-  // Empfänger-Kandidaten: nicht der Absender, nicht Ziele mit 1 HP; nur EIGENE Ziele (die Creature des Gegners fehlt)
+  // Kandidaten: Geber brauchen > 1 HP; Nehmer nur Ziele mit fehlenden HP; nur EIGENE Ziele (die Creature des Gegners fehlt)
   kandidaten: async () => {
-    const t = szene({ hp: [300, 1, 400], kreaturen: [[0, 'Bird', 0, 0, 100], [1, 'Sky Shaman', 0, 0, 10]], skript: [{ ziel: ['hero-0-0'] }, { ziel: null }, { ziel: null }] });
+    const t = szene({ hp: [300, 1, 400], kreaturen: [[0, 'Bird', 0, 0, 100], [1, 'Sky Shaman', 0, 0, 10]], skript: [{ ziel: ['hero-0-2'] }, { ziel: null }, { ziel: null }] });
     await aktiviere(t); return zustand(t);
   },
-  // Alice (geteilte Zone): zwei Bird im selben Platz mit EIGENEN HP (100/120 und 30/120) — beide sind Ziele; als Absender fragt die Instanzwahl, wir nehmen die zweite (30/120)
-  aliceAbsender: async () => {
-    const t = szene({ hp: [400, 400, 400], kreaturen: [[0, 'Bird', 0, 0, 100], [0, 'Bird', 0, 0, 30]], skript: [{ ziel: ['equip-0-0-0'] }, { kopie: 1 }, { ziel: ['hero-0-0'] }, { regler: 50 }, { ziel: [] }] });
+  // Alice (geteilte Zone): zwei Bird im selben Platz mit EIGENEN HP (100/120 und 30/120) — beide sind Ziele; als Geber fragt die Instanzwahl, wir nehmen die erste (100/120)
+  aliceGeber: async () => {
+    const t = szene({ hp: [300, 400, 400], kreaturen: [[0, 'Bird', 0, 0, 100], [0, 'Bird', 0, 0, 30]], skript: [{ ziel: ['equip-0-0-0'] }, { kopie: 0 }, { ziel: ['hero-0-0'] }, { regler: 50 }, { ziel: null }] });
     await aktiviere(t); return zustand(t, { ids: Object.values(t.insts).map(i => i.id) });
   },
-  // Alice als Empfänger: Held 0 (300/400) gibt Schaden an EINE der zwei Kopien (100/120 und 50/120): wir nehmen die erste; die zweite bleibt unberührt
-  aliceEmpfaenger: async () => {
-    const t = szene({ hp: [300, 400, 400], kreaturen: [[0, 'Bird', 0, 0, 100], [0, 'Bird', 0, 0, 50]], skript: [{ ziel: ['hero-0-0'] }, { ziel: ['equip-0-0-0'] }, { kopie: 0 }, { regler: 40 }, { ziel: [] }] });
+  // Alice als Nehmer: Held 1 (400/400) gibt HP an EINE der zwei Kopien (50/120 und 100/120): wir nehmen die zweite (100/120, fehlen 20); die erste bleibt unberührt
+  aliceNehmer: async () => {
+    const t = szene({ hp: [400, 400, 400], kreaturen: [[0, 'Bird', 0, 0, 50], [0, 'Bird', 0, 0, 100]], skript: [{ ziel: ['hero-0-1'] }, { ziel: ['equip-0-0-0'] }, { kopie: 1 }, { regler: 20 }, { ziel: null }] });
     await aktiviere(t); return zustand(t);
   },
   // Alice: beide Kopien als Ziele im CPU-Plan (eindeutige Schlüssel, Summe bleibt, kein Fehler)
@@ -107,24 +107,24 @@ const SZENEN = {
   // WICHTIG: das Umverteilen ist KEIN Schaden (und keine Heilung): Inverted Levitation (Reaktion auf Schaden) in der Hand wird nicht angeboten, keine Schadens-/Heil-Haken laufen,
   // HP-Veränderungen kommen genau wie berechnet an (nicht als Heilung umgekehrt)
   keinSchaden2: async () => {
-    const t = szene({ hp: [300, 400, 400], handA: ['Inverted Levitation'], abilA: { 0: ['Magic Arts', 'Magic Arts'] }, skript: [{ ziel: ['hero-0-0'] }, { ziel: ['hero-0-1'] }, { regler: 80 }, { ziel: [] }] });
+    const t = szene({ hp: [300, 400, 400], handA: ['Inverted Levitation'], abilA: { 0: ['Magic Arts', 'Magic Arts'] }, skript: [{ ziel: ['hero-0-1'] }, { ziel: ['hero-0-0'] }, { regler: 80 }, { ziel: null }] });
     t.gs.players[1].heroes[0].hp = 400;
     await aktiviere(t); return zustand(t, { haken: t.haken, handA: [...t.ps.hand], ablageA: [...t.ps.discardPile] });
   },
   // Auch keine HEILUNG: Anti Grav Trap des Gegners (Surprise auf „HP would be healed") wird nicht ausgelöst, es entsteht keine Zugmarke „Heilung wird zu Schaden"
   keineHeilung: async () => {
-    const t = szene({ hp: [300, 400, 400], kreaturen: [[0, 'Bird', 0, 0, 60]], skript: [{ ziel: ['hero-0-0'] }, { ziel: ['hero-0-1'] }, { regler: 70 }, { ziel: ['equip-0-0-0'] }, { ziel: ['hero-0-2'] }, { regler: 20 }, { ziel: [] }] });
+    const t = szene({ hp: [300, 400, 400], kreaturen: [[0, 'Bird', 0, 0, 60]], skript: [{ ziel: ['hero-0-1'] }, { ziel: ['hero-0-0'] }, { regler: 70 }, { ziel: ['hero-0-2'] }, { ziel: ['equip-0-0-0'] }, { regler: 20 }, { ziel: null }] });
     t.surprise('Anti Grav Trap', 0);
     const aktiviert = [];
     const alt = t.e._checkSurpriseOnHeal.bind(t.e); t.e._checkSurpriseOnHeal = async (...a) => { aktiviert.push('fenster'); return alt(...a); };
     await aktiviere(t);
     return zustand(t, { heilFenster: aktiviert, marken: t.gs.players[0].heroes.map(h => t.e.healAsDamageActive(h)).concat([t.e.healAsDamageActive(t.insts['0Bird00'])]), surprise: [...t.gs.players[1].surpriseZones[0]] });
   },
-  // Niemand hat Schaden: nicht aktivierbar
+  // Niemand hat fehlende HP: nicht aktivierbar
   keinSchaden: async () => { const t = szene({ hp: [400, 400, 400] }); return zustand(t, { aktivierbar: t.e.getActivatableAreas(0).map(x => x.canActivate), r: await aktiviere(t) }); },
-  // Einmal pro Zug UND Spieler: nach einer Verschiebung gesperrt; der Gegner (Spieler 1, anderer Zug) hat seine eigene Sperre
+  // Einmal pro Zug UND Spieler: nach einer Verschiebung gesperrt
   einmalProZug: async () => {
-    const t = szene({ skript: [{ ziel: ['hero-0-0'] }, { ziel: ['hero-0-1'] }, { regler: 10 }, { ziel: [] }] });
+    const t = szene({ skript: [{ ziel: ['hero-0-1'] }, { ziel: ['hero-0-0'] }, { regler: 10 }, { ziel: null }] });
     await aktiviere(t);
     const nach = t.e.getActivatableAreas(0).map(x => ({ c: x.canActivate, ex: x.exhausted }));
     const nochmal = await aktiviere(t);
@@ -132,7 +132,7 @@ const SZENEN = {
   },
   // Die Area liegt bei Spieler 1: Spieler 0 darf trotzdem (beide Spieler)
   areaBeimGegner: async () => {
-    const t = szene({ areaBei: 1, skript: [{ ziel: ['hero-0-0'] }, { ziel: ['hero-0-1'] }, { regler: 25 }, { ziel: [] }] });
+    const t = szene({ areaBei: 1, skript: [{ ziel: ['hero-0-1'] }, { ziel: ['hero-0-0'] }, { regler: 25 }, { ziel: null }] });
     const r = await t.e.activateAreaEffect(0, 1, AREA); return zustand(t, { r });
   },
   // CPU: kein Prompt, endlicher Plan; danach je Zug kein zweiter Versuch
@@ -156,7 +156,7 @@ const SZENEN = {
       const z = LBC._intern.sammleZiele(t.e, 0).map(q => ({ ...q })); const summe = z.reduce((s, q) => s + q.hp, 0);
       const plan = LBC._intern.cpuPlan(t.e, 0); maxSchritte = Math.max(maxSchritte, plan.length);
       const m = Object.fromEntries(z.map(q => [q.key, q]));
-      for (const s of plan) { m[s.a].hp += s.x; m[s.b].hp -= s.x; if (s.x < 1) schlecht++; }
+      for (const st of plan) { m[st.nehmer].hp += st.x; m[st.geber].hp -= st.x; if (st.x < 1) schlecht++; }
       if (z.reduce((s, q) => s + q.hp, 0) !== summe || z.some(q => q.hp < 1 || q.hp > q.max)) schlecht++;
       n++;
     }

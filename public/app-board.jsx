@@ -37384,7 +37384,7 @@ function SharedZoneInstanceList({ instances, onPick, canActivateFor, onActivate,
 
 /**
  * ★ Regler-Vergleich (Light Brigade Conference, 16.12.2026): zeigt BEIDE beteiligten Ziele mit ihren HP vorher → nachher, live mit dem Regler.
- * `v` = `{ links: { name, hp, max, richtung }, rechts: { … } }` (`richtung` +1 = das Ziel bekommt `wert` HP, −1 = es verliert sie). Pixelart: harte Rahmen, die Leiste ist eine harte
+ * `v` = `{ links: { name, hp, max, richtung }, rechts: { … } }` (`richtung` +1 = das Ziel bekommt `wert` HP, −1 = es verliert sie; die Pfeilrichtung folgt dem Ziel, das HP verliert). Pixelart: harte Rahmen, die Leiste ist eine harte
  * Stufenfüllung (grau = bleibt, grün = kommt dazu, rot = geht weg, dunkel = leer), kein Verlauf, kein Alpha.
  */
 function ppSliderVergleichWerte(z, wert) {
@@ -37413,9 +37413,11 @@ function SliderVergleich({ v, wert }) {
   return (
     <div className="slider-vergleich" style={{ display: 'flex', alignItems: 'stretch', gap: 8 }}>
       {box(v.links, 'links')}
-      {/* Pixelpfeil nach links (die HP wandern vom rechten zum linken Ziel): 5×5 Zellen à 4 px per box-shadow */}
-      <div style={{ display: 'flex', alignItems: 'center', width: 24 }} aria-hidden="true">
-        <i style={{ display: 'block', width: 4, height: 4, background: 'var(--accent)', marginLeft: 12, transform: 'translateY(-8px)', boxShadow: '-4px 4px 0 var(--accent), -8px 8px 0 var(--accent), -4px 8px 0 var(--accent), 0 8px 0 var(--accent), 4px 8px 0 var(--accent), 8px 8px 0 var(--accent), -4px 12px 0 var(--accent), 0 16px 0 var(--accent)' }} />
+      {/* Pixelpfeil: die HP wandern vom Ziel, das sie verliert (`richtung` < 0), zu dem, das sie bekommt; 5×5 Zellen à 4 px per box-shadow */}
+      <div style={{ display: 'flex', alignItems: 'center', width: 36 }} aria-hidden="true">
+        <i style={{ display: 'block', width: 4, height: 4, background: 'var(--accent)', marginLeft: 12, transform: 'translateY(-12px)', boxShadow: v.links.richtung < 0
+          ? '4px 4px 0 var(--accent), 8px 8px 0 var(--accent), -12px 12px 0 var(--accent), -8px 12px 0 var(--accent), -4px 12px 0 var(--accent), 0px 12px 0 var(--accent), 4px 12px 0 var(--accent), 8px 12px 0 var(--accent), 12px 12px 0 var(--accent), 8px 16px 0 var(--accent), 4px 20px 0 var(--accent), 0px 24px 0 var(--accent)'
+          : '-4px 4px 0 var(--accent), -8px 8px 0 var(--accent), 12px 12px 0 var(--accent), 8px 12px 0 var(--accent), 4px 12px 0 var(--accent), 0px 12px 0 var(--accent), -4px 12px 0 var(--accent), -8px 12px 0 var(--accent), -12px 12px 0 var(--accent), -8px 16px 0 var(--accent), -4px 20px 0 var(--accent), 0px 24px 0 var(--accent)' }} />
       </div>
       {box(v.rechts, 'rechts')}
     </div>

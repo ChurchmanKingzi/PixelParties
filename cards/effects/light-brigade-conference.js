@@ -10,15 +10,15 @@
 //  darf — die Area kann bei einem von beiden liegen. `onAreaEffect` liefert `false`, solange NICHTS umverteilt wurde: dann gibt die Engine die Sperre wieder frei (Abbrechen kostet nichts).
 //
 //  ── Modus (Mensch) ─────────────────────────────────────────────────────
-//  Schleife aus Zielwahlen, so oft der Spieler will:
-//   1. Zielwahl „Schaden abgeben": ein eigenes Ziel (Held ODER Creature, auch Creatures auf fremder Brettseite, die der Spieler kontrolliert) mit fehlenden HP. Vor der ersten Verschiebung abbrechbar
-//      (nichts passiert, Sperre bleibt frei); danach beendet der Knopf „Done" die Aktivierung.
-//   2. Zielwahl „Schaden aufnehmen": ein ANDERES eigenes Ziel mit mehr als 1 HP (Zurück = abbrechen → Schritt 1).
-//   3. Regler (optionPicker `renderAs: 'slider'`, wie Inheritance Ceremony): wie viel Schaden von A auf B wandert — höchstens A's fehlende HP, und B behält mindestens 1 HP.
-//  Der Held/die Creature A wird um den Betrag GEHEILT (HP +x, höchstens Max), B verliert x HP (mindestens 1 bleibt): das ist ein Umbuchen von HP, weder Schaden noch Heilung (keine Schadens-/Heil-Haken,
-//  keine Reaktionen); die Summe der HP bleibt gleich. Beliebig viele Verschiebungen, auch derselbe Absender mehrfach an verschiedene Ziele. Gesperrte Ziele (Creature „unaffected", Held unter
-//  Fremdkontrolle mit HP-Kosten-Schutz) sind keine Ziele. Alice-geteilte Zonen: JEDE Instanz ist ein eigenes Ziel mit eigenen HP (Schlüssel `<Platz>~<Instanz>`); wählt der Spieler einen
-//  Platz mit mehreren zulässigen Kopien, fragt die Instanzwahl der Engine (`instancePick`) nur unter den zulässigen.
+//  Bewegt werden die verbleibenden HP (nicht „Schaden"): Schleife aus Zielwahlen, so oft der Spieler will:
+//   1. Zielwahl „HP abgeben" (Geber): ein eigenes Ziel (Held ODER Creature, auch Creatures auf fremder Brettseite, die der Spieler kontrolliert) mit mehr als 1 HP, solange ein anderes Ziel HP aufnehmen
+//      kann. Knopf „This one" bestätigt; „Cancel" (vor der ersten Verschiebung: nichts passiert, die Sperre bleibt frei) bzw. „Done" (danach: beendet die Aktivierung, die Sperre bleibt belegt).
+//   2. Zielwahl „HP aufnehmen" (Nehmer): ein ANDERES eigenes Ziel mit fehlenden HP („← Back" = zurück zu Schritt 1).
+//   3. Regler (optionPicker `renderAs: 'slider'`, wie Inheritance Ceremony), links der Geber, rechts der Nehmer mit HP vorher → nachher (live): wie viele HP wandern — höchstens so viele, dass der Geber
+//      mindestens 1 HP behält und der Nehmer sein Maximum nicht überschreitet.
+//  Das ist ein Umbuchen von HP, weder Schaden noch Heilung (keine Schadens-/Heil-Haken, keine Reaktionen); die Summe der HP bleibt gleich. Beliebig viele Verschiebungen, auch derselbe Geber mehrfach
+//  an verschiedene Nehmer. Gesperrte Ziele (Creature „unaffected", Held unter Fremdkontrolle mit HP-Kosten-Schutz) sind keine Ziele. Alice-geteilte Zonen: JEDE Instanz ist ein eigenes Ziel mit
+//  eigenen HP (Schlüssel `<Platz>~<Instanz>`); wählt der Spieler einen Platz mit mehreren zulässigen Kopien, fragt die Instanzwahl der Engine (`instancePick`) nur unter den zulässigen.
 //
 //  ── CPU ──────────────────────────────────────────────────────────────────
 //  Keine Prompts, endlicher Plan (`cpuPlan`): höchstens `CPU_MAX_SCHRITTE` Verschiebungen, jede senkt eine konvexe Kostenfunktion (Held ×3, Creature ×1; Kosten = (fehlende HP / Max)²) um mindestens
@@ -26,7 +26,7 @@
 //  gezählt (`gs._lbcCpuVersuch`), selbst wenn die Ausführung scheitert.
 //
 //  ── Bild ───────────────────────────────────────────────────────────────
-//  Je Verschiebung `play_lbc_transfer` `{ from, to, amount }` (Client `app-fx-123.jsx`): grüne Heil-Kugeln fliegen vom Ziel, das HP verliert (`from`), zum Ziel, das HP bekommt (`to`); über `from`
+//  Je Verschiebung `play_lbc_transfer` `{ from, to, amount }` (Client `app-fx-123.jsx`): grüne Heil-Kugeln fliegen vom Geber (`from`, HP −X) zum Nehmer (`to`, HP +X); über `from`
 //  steht ein rotes „−X", über `to` ein grünes „+X". Die HP werden gebucht, wenn die Kugeln landen. Areahintergrund: `LightBrigadeConferenceOverlay` (app-areas.jsx).
 // ═══════════════════════════════════════════
 
@@ -69,24 +69,26 @@ function sammleZiele(engine, pi) {
   for (const t of out) if (t.art === 'hero') t.slotKey = t.key;
   return out;
 }
-/** Absender-Kandidaten: fehlende HP und ein anderes Ziel, das HP abgeben kann (mehr als 1). */
-const absender = (ziele) => ziele.filter(a => a.hp < a.max && ziele.some(b => b !== a && b.hp > 1));
-const empfaenger = (ziele, a) => ziele.filter(b => b !== a && b.hp > 1);
-const maxBetrag = (a, b) => Math.max(0, Math.min(a.max - a.hp, b.hp - 1));
-const gibtEsEinenZug = (ziele) => absender(ziele).some(a => empfaenger(ziele, a).some(b => maxBetrag(a, b) > 0));
+/** Geber-Kandidaten: Ziele mit mehr als 1 HP, solange ein anderes Ziel HP aufnehmen kann (fehlende HP). */
+const geber = (ziele) => ziele.filter(g => g.hp > 1 && ziele.some(n => n !== g && n.hp < n.max));
+/** Nehmer-Kandidaten für einen Geber: andere Ziele mit fehlenden HP. */
+const nehmer = (ziele, g) => ziele.filter(n => n !== g && n.hp < n.max);
+/** Wie viele HP wandern dürfen: der Geber behält mindestens 1, der Nehmer kommt höchstens auf sein Maximum. */
+const maxBetrag = (g, n) => Math.max(0, Math.min(g.hp - 1, n.max - n.hp));
+const gibtEsEinenZug = (ziele) => geber(ziele).some(g => nehmer(ziele, g).some(n => maxBetrag(g, n) > 0));
 
-/** CPU-Plan: Liste { a, b, x } (a bekommt x HP, b verliert x). Endlich: konvexe Kosten, je Schritt echter Gewinn, höchstens `CPU_MAX_SCHRITTE`. */
+/** CPU-Plan: Liste { geber, nehmer, x } (der Geber verliert x HP, der Nehmer bekommt x). Endlich: konvexe Kosten, je Schritt echter Gewinn, höchstens `CPU_MAX_SCHRITTE`. */
 function cpuPlan(engine, pi) {
   const z = sammleZiele(engine, pi).map(t => ({ ...t }));          // Arbeitskopien: der Plan ändert nur sie
   const kosten = (t, hp) => t.gewicht * Math.pow((t.max - hp) / t.max, 2);
   const plan = [];
   for (let n = 0; n < CPU_MAX_SCHRITTE; n++) {
     let best = null;
-    for (const a of z) {
+    for (const a of z) {                                            // a = Nehmer (bekommt HP)
       if (a.hp >= a.max) continue;
-      for (const b of z) {
+      for (const b of z) {                                          // b = Geber (verliert HP)
         if (a === b || b.hp <= 1) continue;
-        const xmax = maxBetrag(a, b);
+        const xmax = maxBetrag(b, a);
         if (xmax <= 0) continue;
         // Optimum von f(x) = ga·((ma − x)/Ma)² + gb·((mb + x)/Mb)² (ma/mb = fehlende HP), auf ganze Zahlen im Bereich gerundet
         const ma = a.max - a.hp, mb = b.max - b.hp, ka = a.gewicht / (a.max * a.max), kb = b.gewicht / (b.max * b.max);
@@ -99,35 +101,35 @@ function cpuPlan(engine, pi) {
     }
     if (!best) break;
     best.a.hp += best.x; best.b.hp -= best.x;   // engine-direkt-ok: Arbeitskopien des Plans (`{ ...t }`), kein Spielzustand
-    plan.push({ a: best.a.key, b: best.b.key, x: best.x });
+    plan.push({ geber: best.b.key, nehmer: best.a.key, x: best.x });
   }
   return plan;
 }
 
-/** Bucht EINE Verschiebung: `a` bekommt x HP, `b` verliert x HP (mindestens 1 bleibt). true = gebucht. */
-async function verschiebe(engine, pi, a, b, x) {
+/** Bucht EINE Verschiebung: `g` (Geber) verliert x HP (mindestens 1 bleibt), `n` (Nehmer) bekommt x (höchstens Max). true = gebucht. */
+async function verschiebe(engine, pi, g, n, x) {
   const ziele = sammleZiele(engine, pi);
-  const A = ziele.find(t => t.key === a.key), B = ziele.find(t => t.key === b.key);   // Zustand frisch lesen (zwischen Frage und Antwort kann sich etwas geändert haben)
-  if (!A || !B || A === B) return false;
-  x = Math.min(Math.floor(x), maxBetrag(A, B));
+  const G = ziele.find(t => t.key === g.key), N = ziele.find(t => t.key === n.key);   // Zustand frisch lesen (zwischen Frage und Antwort kann sich etwas geändert haben)
+  if (!G || !N || G === N) return false;
+  x = Math.min(Math.floor(x), maxBetrag(G, N));
   if (!(x > 0)) return false;
-  // Tore: Creature „unaffected"/Schutzfenster, Held unter Fremdkontrolle mit HP-Kosten-Schutz (verliert HP)
-  for (const t of [A, B]) {
+  // Tore: Creature „unaffected"/Schutzfenster, Held unter Fremdkontrolle mit HP-Kosten-Schutz (der Geber verliert HP)
+  for (const t of [G, N]) {
     if (t.art === 'creature' && await engine.kreaturWertGesperrt(t.obj, { name: CARD_NAME, owner: pi }, { sourceOwner: pi, ohneFenster: true })) return false;
   }
-  if (B.art === 'hero' && engine.heldHpKostenGesperrt(B.obj, pi, CARD_NAME)) return false;
+  if (G.art === 'hero' && engine.heldHpKostenGesperrt(G.obj, pi, CARD_NAME)) return false;
   engine._broadcastEvent('play_lbc_transfer', {
-    from: { owner: B.seite, heroIdx: B.heroIdx, zoneSlot: B.slot }, to: { owner: A.seite, heroIdx: A.heroIdx, zoneSlot: A.slot }, amount: x,
+    from: { owner: G.seite, heroIdx: G.heroIdx, zoneSlot: G.slot }, to: { owner: N.seite, heroIdx: N.heroIdx, zoneSlot: N.slot }, amount: x,
   });
   await engine._delay(FLUG_MS);
-  // erneut prüfen: während der Animation kann nichts passieren, aber die Hooks der Engine laufen im Takt
-  const A2 = sammleZiele(engine, pi).find(t => t.key === A.key), B2 = sammleZiele(engine, pi).find(t => t.key === B.key);
-  if (!A2 || !B2) return false;
-  const x2 = Math.min(x, maxBetrag(A2, B2));
+  // erneut prüfen: die Hooks der Engine laufen im Takt
+  const z2 = sammleZiele(engine, pi), G2 = z2.find(t => t.key === G.key), N2 = z2.find(t => t.key === N.key);
+  if (!G2 || !N2) return false;
+  const x2 = Math.min(x, maxBetrag(G2, N2));
   if (!(x2 > 0)) return false;
-  setzeHp(engine, pi, B2, B2.hp - x2);
-  setzeHp(engine, pi, A2, A2.hp + x2);
-  engine.log('light_brigade_conference', { player: engine.gs.players[pi]?.username, from: B2.name, to: A2.name, amount: x2 });
+  setzeHp(engine, pi, G2, G2.hp - x2);
+  setzeHp(engine, pi, N2, N2.hp + x2);
+  engine.log('light_brigade_conference', { player: engine.gs.players[pi]?.username, from: G2.name, to: N2.name, amount: x2 });
   engine.sync();
   await engine._delay(NACH_MS);
   return true;
@@ -187,10 +189,10 @@ module.exports = {
     // ── CPU: fester, endlicher Plan ──
     if (engine.isCpuPlayer(pi)) {
       gs._lbcCpuVersuch = `${gs.turn}:${pi}`;
-      for (const s of cpuPlan(engine, pi)) {
+      for (const st of cpuPlan(engine, pi)) {
         const z = sammleZiele(engine, pi);
-        const a = z.find(t => t.key === s.a), b = z.find(t => t.key === s.b);
-        if (a && b && await verschiebe(engine, pi, a, b, s.x)) bewegt++;
+        const g = z.find(t => t.key === st.geber), n = z.find(t => t.key === st.nehmer);
+        if (g && n && await verschiebe(engine, pi, g, n, st.x)) bewegt++;
       }
       return bewegt > 0;
     }
@@ -198,47 +200,48 @@ module.exports = {
     // ── Mensch: Modus aus Zielwahlen ──
     for (let lauf = 0; lauf < MAX_SCHLEIFEN; lauf++) {
       const ziele = sammleZiele(engine, pi);
-      const kandidaten = absender(ziele).filter(a => empfaenger(ziele, a).some(b => maxBetrag(a, b) > 0));
+      const kandidaten = geber(ziele).filter(g => nehmer(ziele, g).some(n => maxBetrag(g, n) > 0));
       if (!kandidaten.length) break;
+      // 1. Geber: „This one" wählt das Ziel; der Knopf „Cancel" (vor der ersten Verschiebung: nichts passiert, Sperre bleibt frei) bzw. „Done" (danach: beendet die Aktivierung) schließt die Schleife.
       const ids = await engine.promptEffectTarget(pi, zielEintraege(kandidaten), {
-        maxTotal: 1, title: CARD_NAME, greenSelect: true,
-        ...(bewegt > 0 ? { minRequired: 0, alwaysConfirmable: true, cancellable: false, confirmLabel: '✅ Done' } : { minRequired: 1, cancellable: true, confirmLabel: '🕊️ Choose' }),
+        maxTotal: 1, minRequired: 1, title: CARD_NAME, greenSelect: true, confirmLabel: 'This one', cancellable: true, cancelLabel: bewegt > 0 ? '✅ Done' : 'Cancel',
         description: bewegt > 0
-          ? `Choose another Hero or Creature to take damage OFF (${bewegt} move${bewegt === 1 ? '' : 's'} so far) — or press Done.`
-          : 'Choose a Hero or Creature you control to take damage OFF (heal it by moving its damage to another target).',
+          ? `Choose the next Hero or Creature to take HP FROM (${bewegt} move${bewegt === 1 ? '' : 's'} so far) — or press Done to finish.`
+          : 'Choose a Hero or Creature you control to take HP FROM. (It keeps at least 1 HP.)',
       });
-      if (ids == null) break;                                       // Abbruch (nur vor der ersten Verschiebung möglich)
+      if (ids == null) break;                                       // Cancel (nichts bewegt) oder Done
       const id = Array.isArray(ids) ? ids[0] : null;
-      if (!id) break;                                               // „Done"
-      const A = await waehleKopie(engine, pi, kandidaten, id);
-      if (!A) continue;
-      const mitDem = empfaenger(ziele, A).filter(b => maxBetrag(A, b) > 0);
+      if (!id) break;
+      const G = await waehleKopie(engine, pi, kandidaten, id);
+      if (!G) continue;
+      const mitDem = nehmer(ziele, G).filter(n => maxBetrag(G, n) > 0);
+      // 2. Nehmer: ein anderes Ziel mit fehlenden HP (Zurück = zur Geberwahl)
       const ids2 = await engine.promptEffectTarget(pi, zielEintraege(mitDem), {
-        maxTotal: 1, minRequired: 1, title: CARD_NAME, cancellable: true, greenSelect: true, confirmLabel: '🕊️ Move damage here',
-        description: `Choose another target that takes over ${A.name}'s damage (${A.hp}/${A.max} HP). It keeps at least 1 HP.`,
+        maxTotal: 1, minRequired: 1, title: CARD_NAME, cancellable: true, cancelLabel: '← Back', greenSelect: true, confirmLabel: 'This one',
+        description: `Choose the target that receives HP from ${G.name} (${G.hp}/${G.max} HP). It cannot go above its max HP.`,
       });
       const id2 = Array.isArray(ids2) ? ids2[0] : null;
-      if (!id2) continue;                                           // Zurück: zur Absenderwahl
-      const B = await waehleKopie(engine, pi, mitDem, id2);
-      if (!B) continue;
-      const mx = maxBetrag(A, B);
+      if (!id2) continue;                                           // Zurück: zur Geberwahl
+      const N = await waehleKopie(engine, pi, mitDem, id2);
+      if (!N) continue;
+      const mx = maxBetrag(G, N);
       if (!(mx > 0)) continue;
       const optionen = [];
-      for (let n = 1; n <= Math.min(mx, 2000); n++) optionen.push({ id: String(n), label: `${n} HP` });
+      for (let k = 1; k <= Math.min(mx, 2000); k++) optionen.push({ id: String(k), label: `${k} HP` });
       const wahl = await engine.promptGeneric(pi, {
         type: 'optionPicker',
         title: CARD_NAME,
         _lbcPhase: 'amount',
-        description: `Move damage from ${A.name} (${A.hp}/${A.max}) to ${B.name} (${B.hp}/${B.max}): ${A.name} gains HP, ${B.name} loses the same amount (max ${mx}).`,
+        description: `Move HP from ${G.name} (${G.hp}/${G.max}) to ${N.name} (${N.hp}/${N.max}): ${G.name} loses, ${N.name} gains the same amount (max ${mx}).`,
         renderAs: 'slider', sliderMin: 1, sliderMax: mx, sliderDefault: mx, sliderUnit: 'HP',
-        // Beide Ziele mit ihren HP vorher → nachher, live mit dem Regler (Client `SliderVergleich`): links bekommt HP, rechts verliert sie
-        sliderVergleich: { links: { name: A.name, hp: A.hp, max: A.max, richtung: 1 }, rechts: { name: B.name, hp: B.hp, max: B.max, richtung: -1 } },
+        // Beide Ziele mit ihren HP vorher → nachher, live mit dem Regler (Client `SliderVergleich`): links (Geber) verliert HP, rechts (Nehmer) bekommt sie
+        sliderVergleich: { links: { name: G.name, hp: G.hp, max: G.max, richtung: -1 }, rechts: { name: N.name, hp: N.hp, max: N.max, richtung: 1 } },
         confirmLabel: '🕊️ Move!', cancelLabel: 'Back', cancellable: true,
         options: optionen,
       });
-      if (!wahl || wahl.cancelled || !wahl.optionId) continue;      // Zurück: zur Absenderwahl
+      if (!wahl || wahl.cancelled || !wahl.optionId) continue;      // Zurück: zur Geberwahl
       const betrag = Math.max(1, Math.min(mx, parseInt(wahl.optionId, 10) || 0));
-      if (await verschiebe(engine, pi, A, B, betrag)) bewegt++;
+      if (await verschiebe(engine, pi, G, N, betrag)) bewegt++;
     }
     return bewegt > 0;   // false = nichts umverteilt → die Sperre „einmal pro Zug" wird zurückgegeben
   },
@@ -258,5 +261,5 @@ module.exports = {
   },
 
   // Für Tests und Werkzeuge
-  _intern: { sammleZiele, cpuPlan, maxBetrag, absender, empfaenger, gibtEsEinenZug },
+  _intern: { sammleZiele, cpuPlan, maxBetrag, geber, nehmer, gibtEsEinenZug },
 };
