@@ -5204,7 +5204,7 @@
 },
 "Stubborn Getaway": {
 "name": "Hartnäckige Flucht",
-"effect": "Spiele diese Karte sofort, wenn ein Angriff oder Zauber eines Helden, den du kontrollierst und der diesen Zauber verwenden kann, negiert oder umgelenkt würde. Negiere den Effekt, der den Angriff oder Zauber negieren oder \numlenken würde."
+"effect": "Spiele diese Karte sofort, wenn ein Angriff oder Zauber eines Helden, den du kontrollierst und der diesen Zauber verwenden kann, negiert oder umgelenkt würde oder sein Schaden verringert oder negiert würde. Negiere den Effekt, der den Angriff oder Zauber negieren oder umlenken oder seinen Schaden verringern oder negieren würde."
 },
 "Styx, the Gate to the Spirit World": {
 "name": "Styx, das Tor zur Geisterwelt",

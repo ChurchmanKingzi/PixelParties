@@ -4425,6 +4425,13 @@ const ZONE_ANIM_SFX = {
     { name: 'revive', opts: { rate: 0.8, volume: 0.9, delay: 1000, category: null, dedupe: 350 } },
     { name: 'summon', opts: { rate: 0.7, volume: 0.6, delay: 1060, category: null, dedupe: 350 } },
   ],
+  // „Stubborn Getaway": Fluchtgang im Erdreich — dumpfes Aufbrechen der Erde (`heavy_impact` tief), Wind in den Blättern, bei der Negation (~700 ms) ein heller Ton (`negate`).
+  getaway_burrow: [
+    { name: 'heavy_impact', opts: { rate: 0.8, volume: 0.7, category: null, dedupe: 400 } },
+    { name: 'elem_wind', opts: { rate: 1.1, volume: 0.5, delay: 200, category: null, dedupe: 400 } },
+    { name: 'placement', opts: { rate: 0.7, volume: 0.6, delay: 320, category: null, dedupe: 400 } },
+    { name: 'negate', opts: { rate: 1.0, volume: 0.8, delay: 700, category: null, dedupe: 400 } },
+  ],
   // „Reunion": warmes Wiedersehen — sanftes Glockenfunkeln (`pull_sparkle` hoch) und Wärme (`heal`) je Ankunft; die Schlussszene der ganzen Familie klingt voller und heller.
   reunion_arrival: [
     { name: 'heal', opts: { rate: 1.15, volume: 0.8, category: null, dedupe: 120 } },

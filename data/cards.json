@@ -21138,7 +21138,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "Play this card immediately when an Attack or Spell of a Hero you control that can use this Spell would be negated or redirected. Negate the effect that would negate or \nredirect the Attack or Spell.",
+    "effect": "Play this card immediately when an Attack or Spell of a Hero you control that can use this Spell would be negated or redirected or have its damage reduced or negated. Negate the effect that would negate or redirect the Attack or Spell or reduce or negate its damage.",
     "archetype": "",
     "setID": "PP DRF",
     "banned": "",

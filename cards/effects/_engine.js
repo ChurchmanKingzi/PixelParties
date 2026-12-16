@@ -45451,6 +45451,19 @@ this._deathWatch = (this._deathWatchStack || []).length
    * (Ablage, bzw. Hand des Diebes/Löschstapel) — der Aufrufer überspringt dann Auflösung UND eigenes Routing.
    * @returns {Promise<boolean>} true = negiert (die Wirkung der Reaction fällt aus)
    */
+  /**
+   * ★ „Ursache" eines Kettenglieds (Stubborn Getaway, 16.12.2026): der Attack/Spell/Effekt, in dessen Verlauf das Glied entsteht — `quelle` des Fensters, sonst der gerade laufende Effekt
+   * (`_currentEffectSource`, gesetzt von `executeCardWithChain`/Hand-Spielwegen für die Dauer der Auflösung). `{ name, owner, heroIdx, cardType }` oder null. Muss VOR dem Umsetzen
+   * der Quelle durch das eigene Fenster gelesen werden.
+   */
+  _ursacheKurz(quelle) {
+    const q = quelle || this._currentEffectSource;
+    const name = q?.cardName || q?.name;
+    if (!name) return null;
+    const o = q.controller ?? q.owner ?? q.sourceOwner;
+    return { name, owner: Number.isInteger(o) ? o : undefined, heroIdx: Number.isInteger(q.heroIdx) ? q.heroIdx : -1, cardType: q.cardType || this._getCardDB()[name]?.cardType || null };
+  }
+
   async _reaktionGespielt(ownerIdx, cardName, cardType, extra = {}) {
     if (this._inMctsSim) return false;
     // ★ Spielgestalter-Entscheidung 16.11.2026: Einmal-Limits sind mit dem BEGINN der Aktivierung verbraucht — die Reaction ist hier ausgespielt (Kosten bezahlt), ihr Gegenreaktions-Fenster noch
@@ -45533,6 +45546,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       goldCost: Number.isFinite(extra.goldCost) ? extra.goldCost : (cd?.cost || 0), wisdomCost: 0,
       isInitialCard: false, negated: false, chainClosed: false, resolve: null,
       ...(Number.isInteger(extra.sourceOwner) && extra.sourceOwner >= 0 ? { sourceOwner: extra.sourceOwner } : {}),   // Besitzer der Quelle, die die Reaction abwehrt (Unguarded Gate: „one of YOUR cards")
+      ursache: this._ursacheKurz(extra.quelle),   // der Attack/Spell/Effekt, auf den die Reaction antwortet (Stubborn Getaway: „an Attack or Spell of a Hero you control")
       _zentral: true,   // Platzhalter der schon eingesetzten Reaction: die Kettenauflösung fasst Stapel/Flug/Hooks dieses Glieds nicht an (`_resolveReactionChain`)
     };
     // Liegt die Karte noch in der Hand (Front Soldier, `ort: 'hand'`), ist genau diese Kopie im Spiel und kein Kettenkandidat gegen ihre eigene Gegenreaktion.
@@ -51147,6 +51161,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       // 24.10. (See through the Ruse): die AKTIVIERUNG einer Surprise als Kettenglied — Reaktionen mit `reactsToSurpriseActivation` hängen sich daran und negieren es (`surpriseHost` = Zone der Karte).
       isSurpriseActivation: !!cardInfo.isSurpriseActivation,
       surpriseHost: cardInfo.surpriseHost || null,
+      ursache: this._ursacheKurz(cardInfo.quelle),   // der laufende Effekt, der diese Aktivierung/Reaktion ausgelöst hat (Surprise-Fenster, Hand-Reaktion): Stubborn Getaway liest ihn
+
       // W5b-Z1b: Beschwörung als inhärente Zusatzaktion (Priests: die Kosten sind das Zurückmischen, `beforeSummon` NACH dem Fenster).
       isInherentAction: !!cardInfo.isInherentAction,
       // ★ W82 (Sinister Idol): bei der AKTIVIERUNG einer Ability (`fromBoard`, Typ `Ability`) der Stapel, der aktiviert wird: `{ heroOwner (Brettseite), heroIdx, zoneIdx, zoneKind: 'ability'|'support', level (Stapelhöhe beim Aktivieren) }`.

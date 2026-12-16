@@ -11,6 +11,8 @@
 //    • Ausgelöste Passive (Vinny, Winged Skeleton, Cool Tech Jetpack …): das Kettenglied `TriggeredEffect`, wo die Engine es öffnet.
 //  Rein passive Dauer-Negationen („all damage this Creature would take is negated") öffnen kein Fenster — auf sie gibt es keine Antwort.
 //
+//  Stubborn Getaway erweitert die Liste um UMLEITER und SENKER (`UMLEITUNG_NAMEN`, `SENKUNG_NAMEN`, `vereiteltAttackSpell`) — wer eine neue Umleit-/Senk-Karte baut, trägt sie dort ein.
+//
 //  WER EINE NEUE NEGATIONS-KARTE BAUT (Reaktion/Surprise/Passiv, das eine Karte, einen Effekt oder Schaden NEGIERT), trägt sie hier ein
 //  (`NEGATION_NAMEN`; reiner Schaden → zusätzlich `SCHADEN_NAMEN`) oder setzt im Skript `negationEffect: true` (bzw. `negationEffectDamage: true`).
 //  Wirkungen, die nur senken, umleiten, einfrieren oder immun machen (Spectral Armor, Cloud in a Bottle, Golden Wings …), sind KEINE Negation.
@@ -40,6 +42,16 @@ const SCHADEN_NAMEN = new Set([
   'Sculpture Guards', 'Strong Shield', 'Test Flight',
 ]);
 
+/** Karten, deren Aktivierung einen Attack/Spell UMLEITET („… is redirected to …", Stubborn Getaway). Neue Umleiter: hier eintragen oder im Skript `redirectEffect: true`. */
+const UMLEITUNG_NAMEN = new Set([
+  'Anti-Magnet', 'Challenge', 'Dream World Switcheroo', 'Martyry',
+]);
+
+/** Karten, deren Aktivierung den Schaden eines Attacks/Spells SENKT („Reduce / Halve that damage", Stubborn Getaway). Neue Senker: hier eintragen oder im Skript `reductionEffect: true`. */
+const SENKUNG_NAMEN = new Set([
+  'Aquatic Shield', 'Cloud in a Bottle', 'Hydra Blood Arrow', 'Mischief Militia - Banner Bearer', 'Spectral Armor',
+]);
+
 /** Ist diese Karte (dieser Effekt) ein Negations-Effekt im Sinn von Unguarded Gate? */
 function istNegationsEffekt(cardName) {
   if (!cardName) return false;
@@ -55,4 +67,15 @@ function negiertSchaden(cardName) {
   return !!loadCardEffect(cardName)?.negationEffectDamage;
 }
 
-module.exports = { NEGATION_NAMEN, SCHADEN_NAMEN, istNegationsEffekt, negiertSchaden };
+/**
+ * „Würde einen Attack/Spell negieren, umleiten oder seinen Schaden senken/negieren" (Stubborn Getaway): Negationen (`istNegationsEffekt`), Umleiter, Senker; dazu die Brett-/Surprise-Flaggen der Engine
+ * (`isSurpriseRedirect`, `isBoardRedirect`). Wirkungen, die nur Status setzen oder Karten bewegen, zählen nicht.
+ */
+function vereiteltAttackSpell(cardName) {
+  if (!cardName) return false;
+  if (istNegationsEffekt(cardName) || UMLEITUNG_NAMEN.has(cardName) || SENKUNG_NAMEN.has(cardName)) return true;
+  const s = loadCardEffect(cardName);
+  return !!(s && (s.redirectEffect || s.reductionEffect || s.isSurpriseRedirect || s.isBoardRedirect));
+}
+
+module.exports = { NEGATION_NAMEN, SCHADEN_NAMEN, UMLEITUNG_NAMEN, SENKUNG_NAMEN, istNegationsEffekt, negiertSchaden, vereiteltAttackSpell };
