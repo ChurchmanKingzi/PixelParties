@@ -110,6 +110,13 @@ test('place: auch gefallene und eingefrorene Helden des Gegners sind Gastgeber (
   for (const k of ['gefallenerGastgeber', 'eingefrorenerGastgeber']) { assert.deepEqual(E[k].hpB, [400, 400, 400]); assert.deepEqual(E[k].ablageB, [CLOWN]); }
 });
 
+test('Die Bilder des negierten Zaubers werden unterdrückt (der Angreifer ist zu erschrocken zum Agieren), bei Glass Wall laufen sie', () => {
+  assert.equal(E.bilderKontrolleGlassWall.hpB[0], 400, 'Kontrolle: Glass Wall negiert ebenfalls');
+  assert.ok(E.bilderKontrolleGlassWall.geschosse > 0, 'Kontrolle: das Geschoss des abgewehrten Zaubers wird gezeigt');
+  for (const k of ['spellStufe1', 'mitEthan', 'mitKristall', 'zweiKandidaten', 'attackKarte', 'kreaturEffekt']) assert.equal(E[k].geschosse, 0, k + ': kein Geschoss des negierten Zaubers');
+  assert.match(lies('cards/effects/creepy-clown-in-the-box.js'), /effectNegated: true, ohneZauberBilder: true/);
+});
+
 test('Place = Beschwörung: die Platzierung geht über actionPlaceCreature mit `wirtFuehrt` (Engine-Option), kein Held-Level/Abilities nötig', () => {
   const sk = lies('cards/effects/creepy-clown-in-the-box.js');
   assert.match(sk, /actionPlaceCreature\(wahl\.name, pi,[^)]*wirtFuehrt: true/s);

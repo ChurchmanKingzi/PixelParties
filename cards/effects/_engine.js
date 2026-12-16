@@ -37767,7 +37767,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         .catch(err => console.error('[negationsBilder] Nebenlauf:', err.message));
     }
     // `ohneZauberBilder`: die Karte hat ihre Bilder schon VOR dem Reagieren gespielt (Cataclysm …) — kein zweites Mal.
-    if (!opts.ohneZauberBilder) await this.spielNegierteZauberBilder(quelle, ziele);
+    // `ergebnis.ohneZauberBilder`: die abwehrende Karte unterdrückt die Bilder des Abgewehrten (Creepy Clown in the Box)
+    if (!opts.ohneZauberBilder && !ergebnis?.ohneZauberBilder) await this.spielNegierteZauberBilder(quelle, ziele);
     const nach = ergebnis?.nachBilder;
     if (typeof nach === 'function') {
       try { await nach(this, { targets: ziele, quelle }); }
@@ -47423,7 +47424,8 @@ this._deathWatch = (this._deathWatchStack || []).length
           );
         zustand.aktiviert.add(heroKey + (viaCreature ? 'c' : ''));   // W25b (N2-12)
         if (result?.effectNegated) {
-          return { effectNegated: true };
+          // `ohneZauberBilder` (Creepy Clown in the Box: der Angreifer erschrickt, bevor er agieren kann): die Bilder des negierten Zaubers/Effekts werden nicht gespielt (`negationsBilder`)
+          return { effectNegated: true, ...(result.ohneZauberBilder ? { ohneZauberBilder: true } : {}) };
         }
         // One activation per target — break out of the candidates loop.
         break;

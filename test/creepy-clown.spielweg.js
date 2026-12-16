@@ -9,11 +9,11 @@ const CLOWN = 'Creepy Clown in the Box';
 const DM = ['Destruction Magic', 'Destruction Magic', 'Destruction Magic'];   // Burning Finger Lv1, Icebolt Lv2, Magic Hammer Lv3
 
 /** Aufbau: Spieler 0 (Angreifer) wirkt, Spieler 1 hält die Falle verdeckt bei Held 0 und `handB` auf der Hand. `boardB`: Kreaturen von Spieler 1 (Support Zone 0, Slot 0…), `boardA` dito für 0. */
-function szene({ handA = ['Burning Finger'], handB = [], boardA = [], boardB = [], phase = 3, abilA = { 0: DM }, antwort = null, ethan = false, kristall = false } = {}) {
-  const t = neu({ handA, handB, abilA, phase });
+function szene({ falle = CLOWN, abilB = {}, handA = ['Burning Finger'], handB = [], boardA = [], boardB = [], phase = 3, abilA = { 0: DM }, antwort = null, ethan = false, kristall = false } = {}) {
+  const t = neu({ handA, handB, abilA, abilB, phase });
   t.events = [];
   t.e._broadcastEvent = (n, d) => t.events.push({ n, ...d });
-  t.surprise(CLOWN, 0);
+  t.surprise(falle, 0);
   const stelle = (pi, liste) => liste.forEach((name, slot) => { t.gs.players[pi].supportZones[0][slot] = [name]; const i = t.e._trackCard(name, pi, 'support', 0, slot); i.turnPlayed = 0; });
   stelle(0, boardA); stelle(1, boardB);
   if (ethan) t.ethan(0, 2);
@@ -29,7 +29,7 @@ const zustand = (t, extra = {}) => ({
   hpB: t.pb.heroes.map(h => h.hp), hpA: t.ps.heroes.map(h => h.hp),
   handA: [...t.ps.hand], handB: [...t.pb.hand], ablageA: [...t.ps.discardPile], ablageB: [...t.pb.discardPile],
   surpriseB: t.pb.surpriseZones[0].slice(), brettA: kreaturen(t, 0), brettB: kreaturen(t, 1),
-  fragen: t.fragen.map(f => f.titel + '/' + f.typ), clown: t.events.filter(e => e.n === 'play_creepy_clown'), ...extra,
+  fragen: t.fragen.map(f => f.titel + '/' + f.typ), clown: t.events.filter(e => e.n === 'play_creepy_clown'), geschosse: t.events.filter(e => e.n === 'play_projectile_animation').length, ...extra,
 });
 const spielen = async (t, name, heroIdx = 0) => { const r = await H.doPlaySpell(t.room, 0, { cardName: name, handIndex: t.ps.hand.indexOf(name), heroIdx }); await t.e._runPostChainActions(); return r; };
 
@@ -104,6 +104,8 @@ const SZENEN = {
     await spielen(t, 'Burning Finger');
     return zustand(t, { zonen: kreaturen(t, 0).map(k => k.hi) });
   },
+  // Kontrolle: dieselbe Lage mit Glass Wall (negiert ebenfalls) — die Bilder des abgewehrten Zaubers laufen dort
+  bilderKontrolleGlassWall: async () => { const t = szene({ falle: 'Glass Wall', abilB: { 0: ['Magic Arts'] } }); await spielen(t, 'Burning Finger'); return zustand(t); },
   // Eigentum: die platzierte Kreatur geht beim Besiegen in die Ablage des Platzierers (Spieler 1)
   eigentum: async () => {
     const t = szene({ handB: ['Burning Skeleton'] });

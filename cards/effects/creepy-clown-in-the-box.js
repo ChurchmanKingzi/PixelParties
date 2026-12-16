@@ -23,7 +23,7 @@
 //  Die Wahl (Kreatur, freie Zone) wird bei der AUFLÖSUNG getroffen — bleibt dann keine legale Kreatur oder keine freie Zone (zwischen Aktivierung und Auflösung aus der Hand entfernt, Zone belegt),
 //  FIZZELT die Surprise: sie geht in die Ablage und der ursprüngliche Attack/Spell/Effekt läuft normal durch (`onSurpriseActivate` liefert `null`, nichts negiert). Sonst: Animation, dann
 //  wird die Kreatur über `engine.actionPlaceCreature` aus der Hand in die gewählte freie Support Zone eines Helden platziert, den der Gegner kontrolliert (`heldSeite`), und der Effekt negiert
-//  (`effectNegated`, `negatesWholeCard`). „place" = Beschwörung für andere Effekte (CLAUDE.md): `onCardEnterZone`/On-Summon-Fenster, Zähler „Kreaturen beschworen" (Platzierer), Bounce Trap & Co.
+//  (`effectNegated`, `negatesWholeCard`). Die Bilder des negierten Zaubers/Effekts werden NICHT gespielt (`ohneZauberBilder`, Spielgestalter 16.12.2026: der Angreifer ist so erschrocken, dass er gar nicht agieren kann) — nur der Clown ist zu sehen. „place" = Beschwörung für andere Effekte (CLAUDE.md): `onCardEnterZone`/On-Summon-Fenster, Zähler „Kreaturen beschworen" (Platzierer), Bounce Trap & Co.
 //
 //  Kontrolle (Powder-Keg-/Hot-Skull-Potato-Konvention): die Kreatur liegt in der Zone des GEGNERS und gehört zu seinem Brett — ER führt sie (`wirtFuehrt`), ihre Hooks laufen für ihn; in die
 //  Ablage/den Löschstapel geht sie weiter beim permanenten Besitzer (dem Platzierer, `originalOwner`).
@@ -176,19 +176,19 @@ module.exports = {
       const i = ps.hand.indexOf(wahl.name);
       if (i >= 0) engine.takeFromPileSync(ps, 'hand', i);
       engine.sync();
-      return { effectNegated: true };
+      return { effectNegated: true, ohneZauberBilder: true };
     }
     // Handplatz nach den Kosten neu bestimmen (Abwurf-Kosten verschieben die Hand): gleiche Karte, gleiche aktuelle Stufe
     const cdW = engine._getCardDB()[wahl.name];
     let sourceIdx = -1;
     (ps.hand || []).forEach((n, i) => { if (sourceIdx < 0 && n === wahl.name && engine.aktuelleStufe(cdW, pi, { handIdx: i }) === stufe) sourceIdx = i; });
-    if (sourceIdx < 0) return { effectNegated: true };   // die Karte ist weg (Kosten): der Effekt ist trotzdem negiert
+    if (sourceIdx < 0) return { effectNegated: true, ohneZauberBilder: true };   // die Karte ist weg (Kosten): der Effekt ist trotzdem negiert
     await engine.actionPlaceCreature(wahl.name, pi, wahl.zone.heroIdx, wahl.zone.slotIdx, {
       source: 'hand', sourceIdx, sourceName: CARD_NAME, heldSeite: wahl.zone.owner, wirtFuehrt: true,
       hookExtras: wahl.kosten.extras || {},
     });
     engine.sync();
-    return { effectNegated: true };
+    return { effectNegated: true, ohneZauberBilder: true };
   },
 
   /** CPU: die billigste legale Kreatur verschenken (niedrigste HP), die Zone des ersten gegnerischen Helden. */
