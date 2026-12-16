@@ -997,7 +997,7 @@
      "georgie",
      "rana"
     ],
-    "gm": "Rox runs it like a fitness test: circuits, then duels against team members while exhausted; Priya drills the first-years and is the fairest assessor there. One slot: second reserve. Rowan is already on the team (Lilia's Captain's Choice, before Day 26): he is on the other side of the tables, running a practice deck against the candidates for Rox. The final table is played against vice-captain Dom Achterberg, who runs the tryouts for the captain (she never comes to them). Default (plot timeline): Gideon Pryce gets the slot, unless Georgie has been encouraged to try out. '{H}' does not enter (it never plays where Rowan can see); Dom has pulled its ranked sheets instead, all signed by Zeynep, and writes a full page on {H:him} for the absent captain and walks it down to her Friday launch; she sends back one word, 'Tape.' — the first interest she has shown all year. Willas loses his temper at Mikoto, who cannot stop laughing through the circuits, and then lends him his water. Result posted tomorrow morning.",
+    "gm": "Rox runs it like a fitness test: circuits, then duels against team members while exhausted; Priya drills the first-years and is the fairest assessor there. One slot: third reserve. Rowan is already on the team (Lilia's Captain's Choice, before Day 26): he is on the other side of the tables, running a practice deck against the candidates for Rox. The final table is played against vice-captain Dom Achterberg, who runs the tryouts for the captain (she never comes to them). Default (plot timeline): Gideon Pryce gets the slot, unless Georgie has been encouraged to try out. '{H}' does not enter (it never plays where Rowan can see); Dom has pulled its ranked sheets instead, all signed by Zeynep, and writes a full page on {H:him} for the absent captain and walks it down to her Friday launch; she sends back one word, 'Tape.' — the first interest she has shown all year. Willas loses his temper at Mikoto, who cannot stop laughing through the circuits, and then lends him his water. Result posted tomorrow morning.",
     "kind": "duel",
     "hostWho": "add",
     "note": "Ausnahme von „nur auf Einladung“: Die Mitglieder konnten sich intern nicht auf eine Person einigen; deshalb entscheidet ein Wettkampf, wer würdig ist."
@@ -5610,7 +5610,7 @@
      "dur": 20,
      "place": "great_arena",
      "title": "Tryouts: sign-in, seeds, kit",
-     "gm": "The arena floor cleared, cones out, four duel tables at the far end. Coach Rox [rox] with a stopwatch round her neck: one slot, second reserve, and she is not looking for the best deck. The tables are run by the vice-captain, Dom Achterberg [dom], with a clipboard: the captain never comes to tryouts ('If I'm in the room, they play me instead of the game,' he quotes, deadpan), and the place at the end of the team's wall stays empty — every candidate looks at it once. The eight seeds and the open bracket sign in — among the first-years Gideon [gideon], Magnus, Eberhart, {H=fiona?{O}|Fiona}, Ashton, Noor and Mikoto ('{H}' does not sign). The rest of the team stands along the wall: Willas [willas], Saoirse [saoirse], Kenji [kenji], Priya [priya]. Rowan enters if he signed or signs now (if he is already the captain's pick, team_pick, he stands on the team's side of the wall and helps Priya drill). @clock 10.",
+     "gm": "The arena floor cleared, cones out, four duel tables at the far end. Coach Rox [rox] with a stopwatch round her neck: one slot, third reserve, and she is not looking for the best deck. The tables are run by the vice-captain, Dom Achterberg [dom], with a clipboard: the captain never comes to tryouts ('If I'm in the room, they play me instead of the game,' he quotes, deadpan), and the place at the end of the team's wall stays empty — every candidate looks at it once. The eight seeds and the open bracket sign in — among the first-years Gideon [gideon], Magnus, Eberhart, {H=fiona?{O}|Fiona}, Ashton, Noor and Mikoto ('{H}' does not sign). The rest of the team stands along the wall: Willas [willas], Saoirse [saoirse], Kenji [kenji], Priya [priya]. Rowan enters if he signed or signs now (if he is already the captain's pick, team_pick, he stands on the team's side of the wall and helps Priya drill). @clock 10.",
      "ev": "battle_team_tryouts"
     },
     {
@@ -12827,6 +12827,12 @@
       "text": "Her first reserve, whose seat-challenge she has declined three times.",
       "public": true,
       "from": 0
+     },
+     "joey": {
+      "label": "teammates",
+      "text": "Her third reserve, who would carry her bag to the ferry if she let him. She doesn't.",
+      "public": true,
+      "from": 0
      }
     },
     "schedule": {
@@ -13089,6 +13095,12 @@
      "tavita": {
       "label": "friends",
       "text": "Tavi is the one proctor he has never argued with. Slipped him once, mind. Fair enough, it was a fair slip.",
+      "public": true,
+      "from": 0
+     },
+     "joey": {
+      "label": "friends",
+      "text": "'The golden retriever.' The only teammate who helps him carry things without being asked.",
       "public": true,
       "from": 0
      }
@@ -15191,6 +15203,12 @@
       "text": "The one person awake when she is. He does not ask about last year.",
       "public": true,
       "from": 8
+     },
+     "joey": {
+      "label": "strained",
+      "text": "He argued for her in the reserve-seat meeting without asking her. Pity in a team jacket.",
+      "public": true,
+      "from": 0
      }
     },
     "schedule": {
@@ -17631,6 +17649,12 @@
       "text": "Thorne plays a sound game and governs by impression. Dom has the numbers on both.",
       "public": true,
       "from": 0
+     },
+     "joey": {
+      "label": "teammates",
+      "text": "Runs an inefficient first-years' practice with excellent results. Dom has the numbers and is annoyed by them.",
+      "public": true,
+      "from": 0
      }
     },
     "schedule": {
@@ -17906,6 +17930,12 @@
       "text": "The one judge who looks at her feet, sighs, and asks if she'd like a cup of tea.",
       "public": true,
       "from": 0
+     },
+     "joey": {
+      "label": "friends",
+      "text": "Keeps trying to rescue her from things she is enjoying. She thinks he's the sweetest idiot on the team.",
+      "public": true,
+      "from": 0
      }
     },
     "schedule": {
@@ -18132,6 +18162,12 @@
       "text": "Someone else who is up. He watches a set without talking, which is the ideal audience.",
       "public": true,
       "from": 15
+     },
+     "joey": {
+      "label": "friends",
+      "text": "Floor-mate who brings food at midnight and turns his light off at three. Kenji pretends to mind.",
+      "public": true,
+      "from": 0
      }
     },
     "schedule": {
@@ -18239,7 +18275,7 @@
       "how": "Dating stage, or bring up Rana gently."
      }
     ],
-    "secret": "Priya is the daughter of Colonel Dr. Meera Raman, an army doctor, and Suresh, a math teacher; she was raised on duty, timetables and the idea that you earn the thing or you do not have it. Archery at national-squad level, then the Academy on a merit place. She is the best reserve the team has had and is — Dom's spreadsheet agrees — better than Willas. She wants the seat cleanly and has formally requested a seat-challenge from Rox three times; Lilia has declined on the captain's prerogative each time. Priya thinks this is favouritism, says so to Lilia's face, and trains harder. Wound: she and Rana were inseparable in first year; Priya made the team and promoted while Rana was held back and demoted, and Priya — who believes results are justice — has no framework for a result that felt like theft. She saves Rana a chair. Rana will not sit in it. Contradiction: the fairest person on the island is living off an outcome she privately thinks was unfair, and she cannot aim her way out of it. She has never had a relationship that was not scheduled around training, and is a little alarmed to find she would like one. Private joke: she and Kenji have a standing bet on who collapses first; neither will.\nRoute: medium pace by temperament, formal about beginnings (she will ask him to train before she asks him to dinner), deeply loyal once decided, and physically more confident than her reserve suggests.\nOn Day 33 the open tryouts fill the second reserve slot; she runs the first-years through drills and is the fairest assessor there. Once the collapses begin discipline is her refuge — she organizes escorted walks and a training rota. Around Day 120 she is tempted to file a formal complaint about Willas's seat. Possible fall (no fixed day; depends on play): if Kenji is taken she is the one who finds him, and she does the fair thing — she challenges '{H}' properly, with a judge's form filled in, staking her own memories for his; if she loses, Coach Rox finds her in the morning. If she is kept from that, and Willas is taken in Lilia's place (OPEN beat, see willas), her certainty breaks another way: the man she said did not deserve the seat used it to take a duel no one else could have survived losing with dignity, and she is handed the starter's pin she wanted while he lies in the infirmary. She will not wear it until he wakes. Her one technical flaw, which a friend should name to her face: she always holds the Golden Arrow one turn too long.",
+    "secret": "Priya is the daughter of Colonel Dr. Meera Raman, an army doctor, and Suresh, a math teacher; she was raised on duty, timetables and the idea that you earn the thing or you do not have it. Archery at national-squad level, then the Academy on a merit place. She is the best reserve the team has had and is — Dom's spreadsheet agrees — better than Willas. She wants the seat cleanly and has formally requested a seat-challenge from Rox three times; Lilia has declined on the captain's prerogative each time. Priya thinks this is favouritism, says so to Lilia's face, and trains harder. Wound: she and Rana were inseparable in first year; Priya made the team and promoted while Rana was held back and demoted, and Priya — who believes results are justice — has no framework for a result that felt like theft. She saves Rana a chair. Rana will not sit in it. Contradiction: the fairest person on the island is living off an outcome she privately thinks was unfair, and she cannot aim her way out of it. She has never had a relationship that was not scheduled around training, and is a little alarmed to find she would like one. Private joke: she and Kenji have a standing bet on who collapses first; neither will.\nRoute: medium pace by temperament, formal about beginnings (she will ask him to train before she asks him to dinner), deeply loyal once decided, and physically more confident than her reserve suggests.\nOn Day 33 the open tryouts fill the third reserve slot; she runs the first-years through drills and is the fairest assessor there. Once the collapses begin discipline is her refuge — she organizes escorted walks and a training rota. Around Day 120 she is tempted to file a formal complaint about Willas's seat. Possible fall (no fixed day; depends on play): if Kenji is taken she is the one who finds him, and she does the fair thing — she challenges '{H}' properly, with a judge's form filled in, staking her own memories for his; if she loses, Coach Rox finds her in the morning. If she is kept from that, and Willas is taken in Lilia's place (OPEN beat, see willas), her certainty breaks another way: the man she said did not deserve the seat used it to take a duel no one else could have survived losing with dignity, and she is handed the starter's pin she wanted while he lies in the infirmary. She will not wear it until he wakes. Her one technical flaw, which a friend should name to her face: she always holds the Golden Arrow one turn too long.",
     "wants": "To earn her place beyond any argument, and to be forgiven by Rana for something that was not her fault.",
     "fears": "That 'fair' was never how any of it worked.",
     "crush": null,
@@ -18384,6 +18420,12 @@
       "text": "The first-year who is at the gym before her. He never talks. She approves.",
       "public": true,
       "from": 6
+     },
+     "joey": {
+      "label": "teammates",
+      "text": "The other reserve. He could fight for a seat and won't; she cannot respect that and cannot dislike him either.",
+      "public": true,
+      "from": 0
      }
     },
     "schedule": {
@@ -18409,6 +18451,228 @@
     },
     "anime": [],
     "animeNote": "She has never watched an anime; she assumed they were about archery and was slightly disappointed."
+   },
+   "joey": {
+    "id": "joey",
+    "name": "Joey Taylor",
+    "firstName": "Joey",
+    "age": 21,
+    "sex": "m",
+    "group": "student",
+    "major": "CP",
+    "year": 3,
+    "dorm": "rare",
+    "room": "Rare Hall, third floor",
+    "romance": false,
+    "romanceLater": null,
+    "deck": "Hero Mode (Mecha Pilot Heinz)",
+    "look": "Tall and broad through the shoulders, with sandy-brown hair that sticks up at the crown however much water he flattens it with, and an open, sunburnt face that is already smiling before it has decided why. Red jacket with the blue Rare collar, the reserve's gray-rimmed Battle Team pin on one lapel and, on the other, an enamel pin of a cartoon robot giving a thumbs-up. He is never without a battered orange backpack that holds whatever somebody is about to need: plasters, spare sleeves, a phone charger, a rain poncho, granola bars, a roll of gaffer tape. (Placeholder sprite until the author draws him.)",
+    "voice": "Warm, eager, small-town American, a little too loud for small rooms. He arrives mid-sentence ('Hey, hey, hey —'), talks with his hands, says 'buddy' to everyone from first-years to the coach, and apologizes for helping while already doing it. Under pressure he goes quiet and very gentle. Alone, mid-rescue, he narrates himself under his breath like a pilot's radio check ('Pilot to base, package secured'), and is mortified if anyone hears it. RARE habit (once in a scene at most; most scenes go without it): 'I got you.'",
+    "lines": [
+     "Hey, hey, hey — I got you. No, give me the box. Where's it going?",
+     "You looked a little lost, so I figured — you weren't lost. Okay. Cool. I'll walk with you anyway.",
+     "Mecha Pilot Heinz doesn't come down until three things have been given up for him. I think that's kind of beautiful, actually.",
+     "Nobody gets left at the bottom of the bracket on my watch. That — okay, that sounded way cooler in my head.",
+     "Me? I'm fine. I'm always fine. Hey, did you eat?"
+    ],
+    "intro": "The Battle Team's friendliest member: a big-hearted third-year reserve who will carry your boxes, sleeve your deck and walk you home whether or not you asked him to.",
+    "traits": [
+     {
+      "id": "joey_1",
+      "text": "He offers help before anyone has asked, and gets visibly restless when he is not allowed to give it.",
+      "how": "Any scene where someone carries, fixes or struggles with something; he is already on his way over."
+     },
+     {
+      "id": "joey_2",
+      "text": "His orange backpack holds whatever somebody is about to need.",
+      "how": "Ask for anything small (a plaster, a sleeve, a pen, a charger); he already has it."
+     },
+     {
+      "id": "joey_3",
+      "text": "He is the Battle Team's third reserve and in no hurry for a starter's seat: he would rather spend his afternoons training first-years.",
+      "how": "Team scenes; the first-years' practice at duel_terraces."
+     },
+     {
+      "id": "joey_4",
+      "text": "He secretly thinks of himself as a hero and narrates his own rescues under his breath like a mecha pilot's radio check.",
+      "how": "Catch him alone mid-rescue: 'Pilot to base…'. He goes scarlet."
+     },
+     {
+      "id": "joey_5",
+      "text": "He has a massive savior complex: in any room he finds the person who seems to be drowning and attaches himself to them, whether they want it or not.",
+      "how": "Watch him with Rana, Livvie, Georgie, Sammy, or Rowan himself in the first week."
+     },
+     {
+      "id": "joey_6",
+      "text": "He cannot accept help. Offered any, he turns the conversation to the other person's problem.",
+      "how": "Offer to carry something of his, or ask how HE is."
+     },
+     {
+      "id": "joey_7",
+      "text": "His deck is built so that Johanna takes the hits meant for his other Heroes: he plays a card game the way he lives.",
+      "how": "Duel him, or ask why Johanna."
+     },
+     {
+      "id": "joey_8",
+      "text": "He argued for Rana in the team meeting about the last reserve seat; that is why the team could not agree and the seat goes to open tryouts this year. Rana knows, and has not forgiven him.",
+      "how": "Friend stage; or ask Rana why she glares at the nicest man on the team."
+     },
+     {
+      "id": "joey_9",
+      "text": "There is a younger brother at home who stopped answering Joey's calls the year he left for the Academy.",
+      "how": "Close stage; he only says it once."
+     }
+    ],
+    "secret": "Joey Taylor is the eldest of four from a river town where the paper mill closed when he was eleven. His mother worked nights at the county hospital; Joey made the lunches, signed the permission slips and taught the younger three to play cards to keep them off the street, which is how he got good. The card game was a way out he never meant to take alone: the Academy offered him a place at eighteen and his mother made him go. The brother just below him, Danny, then fifteen, stopped answering his calls that winter, got into trouble Joey hears about only through his sisters, and still will not pick up. Joey has decided that if he had stayed, Danny would be fine, and he has been paying it off on Caldera Key ever since: every lost first-year is Danny, and every one he walks home is a call that went through.\nHe is a genuinely good player (Ladder top 40, a reserve since his second year) and could push for a starter's seat; he does not, because a starter has no time for other people's problems. He runs the first-years' practice at the Terraces, carries the team's luggage, brings Kenji food at midnight, and keeps a shoebox of every thank-you note he has ever been given. He thinks of himself, privately and with total sincerity, as a hero: the pilot who climbs into the machine so that nobody else has to. His deck says it plainly: Johanna takes the damage meant for the others, and Heinz becomes the Mecha Pilot only by giving up three things.\nThe flaw, which the people he helps feel long before he does: he needs to be needed. His rescues take away people's chance to save themselves, and he cannot tell someone who is drowning from someone who is swimming. Rana, whom he lobbied for in the reserve-seat meeting without asking her, finds him unbearable; Saoirse, who has never needed anything from him, finds him very funny, and he does not know what to do with her. People who do not need saving confuse him; someone who tries to save HIM frightens him.\nTo Rowan (the Wildcard from the Commons, late, alone, talked about) he is instantly and overwhelmingly kind in the first week, and much of it is real. After the Captain's Choice the balance shifts: the first-year he meant to look after sits beside him on the team bench, and Joey has to find out whether he can be a teammate to someone instead of a rescuer.\nIn the collapses he is the first to volunteer for every escorted walk and the last to sleep; whether that makes him the Visitor's target, or the one who finally lets somebody else carry something, is OPEN.",
+    "wants": "To be the one who shows up in time, every time.",
+    "fears": "Arriving too late again, and being the one who needs rescuing.",
+    "crush": null,
+    "crushNote": null,
+    "crushPace": null,
+    "likes": [
+     "Being asked for help, with anything, at any hour",
+     "Thank-you notes, which he keeps",
+     "Giant-robot anime, old and new, theme songs included",
+     "Saturday pancakes at Mama Odalys's",
+     "A first-year winning their first ranked game",
+     "Heavy lifting",
+     "People who let him finish a rescue"
+    ],
+    "dislikes": [
+     "Being helped",
+     "Anyone left out of a group",
+     "Being told he is not needed",
+     "Bullies, especially of first-years",
+     "Cynicism about heroes",
+     "Phones that go to voicemail"
+    ],
+    "gifts": [
+     "A giant-robot model kit from the arcade",
+     "Card: Shield of Life",
+     "A roll of good gaffer tape",
+     "Card: Cool Repair",
+     "Pancake mix from the campus store",
+     "A thank-you note, handwritten"
+    ],
+    "flirt": null,
+    "intimacy": null,
+    "events": [
+     {
+      "id": "joey_e1",
+      "stage": 1,
+      "title": "I got you",
+      "condition": "Let him help you once in the first week (Club Fair, a lost room, a heavy box), then help him with something of his own (carry the team's crates after practice) without making a speech about it.",
+      "hint": [
+       "He helps everyone. Nobody ever helps him.",
+       "Accept his help once, then turn it around and help him."
+      ]
+     },
+     {
+      "id": "joey_e2",
+      "stage": 2,
+      "title": "Pilot to base",
+      "condition": "After the Captain's Choice (team_pick), catch him narrating a rescue under his breath and do not laugh; ask him what the pilot is for. He tells you about Johanna and about the three things Heinz gives up.",
+      "hint": [
+       "He talks to himself like a pilot when he thinks nobody can hear.",
+       "Overhear his radio check and ask him about it seriously."
+      ]
+     },
+     {
+      "id": "joey_e3",
+      "stage": 3,
+      "title": "Voicemail",
+      "condition": "After Day 40, find him at the bonfire_pit at Night with his phone. Do not fix it: sit with him while he leaves Danny a message, and tell him that Rana did not need saving. He lets you carry the backpack home.",
+      "hint": [
+       "There is somebody he could not save, and he is still calling.",
+       "Sit with him on a bad night without trying to fix anything."
+      ]
+     }
+    ],
+    "bonds": {
+     "lilia": {
+      "label": "teammates",
+      "text": "His captain. She has never once needed him, which unsettles him more than her play does.",
+      "public": true,
+      "from": 0
+     },
+     "willas": {
+      "label": "friends",
+      "text": "They carry things together. Willas calls him 'the golden retriever' and means it kindly.",
+      "public": true,
+      "from": 0
+     },
+     "dom": {
+      "label": "teammates",
+      "text": "Dom thinks the first-years' practice is inefficient; Joey runs it anyway, and Dom turns up to check the numbers.",
+      "public": true,
+      "from": 0
+     },
+     "saoirse": {
+      "label": "friends",
+      "text": "The one teammate he has never managed to help. She finds that hilarious.",
+      "public": true,
+      "from": 0
+     },
+     "kenji": {
+      "label": "friends",
+      "text": "Floor-mates on the third floor of Rare Hall. Joey brings him food at midnight and turns his light off at three.",
+      "public": true,
+      "from": 0
+     },
+     "priya": {
+      "label": "teammates",
+      "text": "The two reserves. She wants the seat and he does not; he cannot understand why that annoys her.",
+      "public": true,
+      "from": 0
+     },
+     "rana": {
+      "label": "strained",
+      "text": "He argued for her in the reserve-seat meeting without asking her. He still thinks he did the right thing.",
+      "public": true,
+      "from": 0
+     },
+     "rox": {
+      "label": "protégé",
+      "text": "Coach lets him run the first-years' practice and worries that he has never once said no.",
+      "public": true,
+      "from": 0
+     },
+     "odalys": {
+      "label": "friends",
+      "text": "He turns up at the Commons kitchen on Saturdays to flip pancakes. She lets him, and feeds him first.",
+      "public": true,
+      "from": 0
+     }
+    },
+    "schedule": {
+     "weekday": {
+      "Morning": "gym",
+      "Midday": "lecture_hall",
+      "Afternoon": "duel_terraces",
+      "Evening": "great_arena",
+      "Night": "rare_room"
+     },
+     "weekend": {
+      "Morning": "commons_kitchen",
+      "Midday": "harbor",
+      "Afternoon": "duel_terraces",
+      "Evening": "bonfire_pit",
+      "Night": "rare_room"
+     }
+    },
+    "duel": {
+     "skill": 6,
+     "style": "Hero Mode: Equipment piled onto Visionary Genius Heinz until he can climb into Future Tech Mecha Pilot Heinz, while Johanna soaks half of every hit aimed at the others and Shields of Life patch whoever is hurt. Slow, sturdy, protective; nothing is ever left to die alone.",
+     "tilt": "An opponent who looks miserable: he starts playing to make the game close, and has lost tournaments that way. Also Fire Bomb on his armor before the Pilot is up."
+    },
+    "anime": [
+     "voltes_v",
+     "gurren_lagann",
+     "astro_boy",
+     "mha",
+     "evangelion"
+    ],
+    "animeNote": "Giant robots and people who save other people. He cries at every combining sequence and has never finished Evangelion: he stops at the episode where the pilot refuses to get in."
    },
    "octavia": {
     "id": "octavia",
@@ -21068,6 +21332,12 @@
       "text": "Her fourth-year placement: the best pair of hands on a pool deck, and a player she cannot get to care.",
       "public": true,
       "from": 0
+     },
+     "joey": {
+      "label": "mentor",
+      "text": "Lets him run the first-years' practice; has never once heard him say no, and worries about it.",
+      "public": true,
+      "from": 0
      }
     },
     "schedule": {
@@ -22086,6 +22356,12 @@
      "cati": {
       "label": "friends",
       "text": "The post girl can read her sister's handwriting, which is more than Odalys can.",
+      "public": true,
+      "from": 0
+     },
+     "joey": {
+      "label": "friends",
+      "text": "A Rare Hall boy who flips her pancakes on Saturdays. She feeds him first, because nobody else thinks to.",
       "public": true,
       "from": 0
      }
@@ -90665,6 +90941,353 @@
      "late": "Lamenting Knights heal, Doomed Town Guards step in front; the board is wide but thin, and a deck that hits hard gets through."
     },
     "cover": "Cute Starlet Megu"
+   },
+   "joey": {
+    "name": "Hero Mode",
+    "owner": "joey",
+    "heroes": [
+     "Visionary Genius Heinz",
+     "Johanna, Crusader of Light",
+     "Lolek, the Shard Knight"
+    ],
+    "main": [
+     [
+      2,
+      "Future Tech Mecha Pilot Heinz"
+     ],
+     [
+      3,
+      "Future Tech Fists"
+     ],
+     [
+      3,
+      "Future Tech Laser Cannon"
+     ],
+     [
+      3,
+      "Future Tech Potion Launcher"
+     ],
+     [
+      2,
+      "Future Tech Gun"
+     ],
+     [
+      2,
+      "Future Tech Jetpack"
+     ],
+     [
+      2,
+      "Future Tech Weathercock"
+     ],
+     [
+      2,
+      "Future Tech Escape Device"
+     ],
+     [
+      2,
+      "Shield of Life"
+     ],
+     [
+      2,
+      "Secret Lab Entrance"
+     ],
+     [
+      3,
+      "Mysterious Core"
+     ],
+     [
+      3,
+      "Blueprints"
+     ],
+     [
+      2,
+      "Cool Repair"
+     ],
+     [
+      3,
+      "Future Tech Database"
+     ],
+     [
+      2,
+      "Future Tech Lamp"
+     ],
+     [
+      3,
+      "Treasure Chest"
+     ],
+     [
+      2,
+      "Golden Ankh"
+     ],
+     [
+      4,
+      "Inventing"
+     ],
+     [
+      3,
+      "Fighting"
+     ],
+     [
+      2,
+      "Support Magic"
+     ],
+     [
+      3,
+      "Healing Melody"
+     ],
+     [
+      2,
+      "The Core's Awakening"
+     ],
+     [
+      3,
+      "Quick Attack"
+     ],
+     [
+      2,
+      "Heavy Hit"
+     ]
+    ],
+    "potions": [
+     [
+      3,
+      "Healing Potion"
+     ],
+     [
+      3,
+      "Future Tech Doping"
+     ],
+     [
+      2,
+      "Life Serum"
+     ]
+    ],
+    "types": {
+     "Visionary Genius Heinz": "Hero",
+     "Johanna, Crusader of Light": "Hero",
+     "Lolek, the Shard Knight": "Hero",
+     "Future Tech Mecha Pilot Heinz": "Ascended Hero",
+     "Future Tech Fists": "Artifact (Equipment)",
+     "Future Tech Laser Cannon": "Artifact (Equipment)",
+     "Future Tech Potion Launcher": "Artifact (Equipment)",
+     "Future Tech Gun": "Artifact (Equipment)",
+     "Future Tech Jetpack": "Artifact (Equipment)",
+     "Future Tech Weathercock": "Artifact (Equipment)",
+     "Future Tech Escape Device": "Artifact (Reaction)",
+     "Shield of Life": "Artifact (Equipment)",
+     "Secret Lab Entrance": "Artifact (Equipment)",
+     "Mysterious Core": "Artifact",
+     "Blueprints": "Artifact",
+     "Cool Repair": "Artifact",
+     "Future Tech Database": "Artifact",
+     "Future Tech Lamp": "Artifact",
+     "Treasure Chest": "Artifact",
+     "Golden Ankh": "Artifact",
+     "Inventing": "Ability",
+     "Fighting": "Ability",
+     "Support Magic": "Ability",
+     "Healing Melody": "Spell (Support Magic)",
+     "The Core's Awakening": "Spell (Support Magic, Reaction)",
+     "Quick Attack": "Attack",
+     "Heavy Hit": "Attack",
+     "Healing Potion": "Potion",
+     "Future Tech Doping": "Potion",
+     "Life Serum": "Potion"
+    },
+    "gist": {
+     "Future Tech Mecha Pilot Heinz": "The win condition. Climbs onto Visionary Genius Heinz by deleting three different Equipment from him; gains 100 HP for every different Artifact on him afterwards, and every once-per-turn Equipment on him fires twice.",
+     "Visionary Genius Heinz": "The pilot before the suit: Inventing twice, and a slow body to hang Equipment on.",
+     "Johanna, Crusader of Light": "Once per turn takes half the damage dealt to any of his other targets, and keeps his other Heroes free of status effects. Joey's whole personality as a card.",
+     "Lolek, the Shard Knight": "Sends Equipment to the discard pile to draw, or puts Equipment from the discard pile back onto a Hero at half Cost: the engine that feeds both the Future Tech counts and the Pilot.",
+     "Future Tech Fists": "On the Pilot: hits several targets twice a turn.",
+     "Future Tech Laser Cannon": "On the Pilot: 100 damage twice a turn; nearly free once copies are in the discard pile.",
+     "Future Tech Potion Launcher": "On the Pilot: two Potions a turn from the top of the Potion Deck, which is all healing.",
+     "Shield of Life": "When the equipped Hero survives a hit, heals any of his targets for 100.",
+     "Healing Melody": "Heals everything he controls.",
+     "Secret Lab Entrance": "Lets Heinz use Inventing twice: digging for the third Equipment."
+    },
+    "plan": "A protective machine. Joey hangs three different Equipment on Visionary Genius Heinz (Lolek recycles them from the discard pile at half Cost, Mysterious Core and The Core's Awakening stock the Future Tech counts), then deletes them to bring down Future Tech Mecha Pilot Heinz, who is huge and makes every once-per-turn Equipment fire twice: Fists and Laser Cannon clear the board, the Potion Launcher heals him twice a turn. Meanwhile Johanna soaks half of every hit aimed at the others and Shields of Life and Healing Melody patch the damage, so nothing of his dies early. The weakness is the time it takes: until the Pilot lands his damage is small, and armor destroyed before the Ascension costs him the three pieces he needs.",
+    "looks": {
+     "early": "Heinz with one or two odd pieces of Equipment, Artifacts going from deck to discard pile, Johanna standing in front.",
+     "mid": "Three different Equipment on Heinz and Joey's hand held back: the Pilot is one turn away.",
+     "late": "Mecha Pilot Heinz towering over the board, firing the Laser Cannon and Fists twice a turn while the Launcher heals him."
+    },
+    "profile": {
+     "opening": {
+      "best": "DISRUPT",
+      "good": "RUSH",
+      "trap": "SETUP",
+      "tell": "Heinz is collecting different pieces of Equipment and nothing is attacking you yet.",
+      "why": "The Pilot needs three different Equipment on Heinz; Fire Bomb or a Dark Gear on that armor before the Ascension sets the whole deck back by turns, and his early damage is too small to punish you for spending the time."
+     },
+     "midgame": {
+      "best": "RUSH",
+      "good": "DISRUPT",
+      "trap": "CONTROL",
+      "tell": "Johanna is taking half of everything you hit and the Shields keep healing.",
+      "why": "Spread damage is soaked and healed; concentrate on one Hero at a time, preferably Johanna herself, before the Pilot lands and the healing doubles."
+     },
+     "crisis": {
+      "best": "BALANCE",
+      "good": "RUSH",
+      "trap": "SETUP",
+      "tell": "Mecha Pilot Heinz is on the board with two once-per-turn Equipment.",
+      "why": "Everything on him fires twice; answer only the Laser Cannon and the Fists and put the rest into the Heroes behind him, who are much softer."
+     },
+     "endgame": {
+      "best": "RUSH",
+      "good": "BALANCE",
+      "trap": "CONTROL",
+      "tell": "The Pilot alone, healing himself through the Potion Launcher every turn.",
+      "why": "His Potion Deck runs out and his main deck has nothing left to protect with; the Storm and burn outpace two Potions a turn."
+     }
+    },
+    "situations": {
+     "opening": [
+      {
+       "board": "Lolek sends a Future Tech Gun from Joey's deck to the discard pile and he draws a card.",
+       "options": [
+        {
+         "stance": "DISRUPT",
+         "text": "Save Fire Bomb for Heinz's armor"
+        },
+        {
+         "stance": "RUSH",
+         "text": "Burn Heinz while he is bare"
+        },
+        {
+         "stance": "SETUP",
+         "text": "Set up alongside him"
+        }
+       ]
+      },
+      {
+       "board": "Heinz wears a Jetpack and a Shield of Life; Joey is looking for a third piece.",
+       "options": [
+        {
+         "stance": "DISRUPT",
+         "text": "Fire Bomb both now"
+        },
+        {
+         "stance": "RUSH",
+         "text": "Hit Johanna first"
+        },
+        {
+         "stance": "CONTROL",
+         "text": "Wait and sweep later"
+        }
+       ]
+      }
+     ],
+     "midgame": [
+      {
+       "board": "You hit Lolek for 200; Johanna takes half and a Shield of Life heals 100 back.",
+       "options": [
+        {
+         "stance": "RUSH",
+         "text": "Focus Johanna herself"
+        },
+        {
+         "stance": "DISRUPT",
+         "text": "White Eye the Shield's Hero"
+        },
+        {
+         "stance": "CONTROL",
+         "text": "Spread the damage"
+        }
+       ]
+      },
+      {
+       "board": "Three different Equipment on Heinz; Joey keeps one card back.",
+       "options": [
+        {
+         "stance": "DISRUPT",
+         "text": "Fire Bomb the armor before the Pilot"
+        },
+        {
+         "stance": "RUSH",
+         "text": "All in on Heinz"
+        },
+        {
+         "stance": "SETUP",
+         "text": "Finish your own engine"
+        }
+       ]
+      }
+     ],
+     "crisis": [
+      {
+       "board": "Mecha Pilot Heinz lands and fires the Laser Cannon twice.",
+       "options": [
+        {
+         "stance": "BALANCE",
+         "text": "Cloud in a Bottle, then kill the Heroes behind him"
+        },
+        {
+         "stance": "RUSH",
+         "text": "Race the Pilot"
+        },
+        {
+         "stance": "SETUP",
+         "text": "Rebuild first"
+        }
+       ]
+      },
+      {
+       "board": "The Potion Launcher heals the Pilot twice a turn.",
+       "options": [
+        {
+         "stance": "RUSH",
+         "text": "Ignore him, kill Johanna and Lolek"
+        },
+        {
+         "stance": "BALANCE",
+         "text": "Snow Cannon the Pilot, burn the rest"
+        },
+        {
+         "stance": "CONTROL",
+         "text": "Grind him down"
+        }
+       ]
+      }
+     ],
+     "endgame": [
+      {
+       "board": "The Pilot alone, Potion Deck almost empty.",
+       "options": [
+        {
+         "stance": "RUSH",
+         "text": "Storm and burn"
+        },
+        {
+         "stance": "BALANCE",
+         "text": "Shield the Laser hit and wait"
+        },
+        {
+         "stance": "CONTROL",
+         "text": "Sweep an empty board"
+        }
+       ]
+      },
+      {
+       "board": "Golden Ankh brings Johanna back for one turn to soak a hit.",
+       "options": [
+        {
+         "stance": "BALANCE",
+         "text": "Hold the big Spell a turn"
+        },
+        {
+         "stance": "RUSH",
+         "text": "Fire anyway"
+        },
+        {
+         "stance": "DISRUPT",
+         "text": "Flashbang"
+        }
+       ]
+      }
+     ]
+    }
    }
   },
   "MATCHUPS": {
@@ -91131,6 +91754,10 @@
    "camille": {
     "score": -1,
     "reason": "Steady healing out-paces Storm ticks and every heal shoots back; Fire Bomb on the Howitzers is the whole matchup."
+   },
+   "joey": {
+    "score": 1,
+    "reason": "Slow to start and built on Equipment, so Fire Bomb and Dark Gear before the Ascension set him back turns; but Johanna and the healing blunt spread damage, and a landed Mecha Pilot with doubled Laser Cannon outlasts a careless Storm."
    }
   },
   "OFF_LIST": {},
@@ -95602,7 +96229,7 @@
    "marrow_exposed": "Marrow has been exposed publicly, with evidence and a voice. (Exposed as what depends on his aims at the portal: OPEN.)",
    "gideon_exposed": "Gideon is known (to Rowan and at least one authority) to be Marrow's informant.",
    "gideon_turned": "Gideon has turned against Marrow.",
-   "gideon_on_team": "World: Gideon holds the Battle Team's second reserve slot.",
+   "gideon_on_team": "World: Gideon holds the Battle Team's third reserve slot.",
    "vicar_ally": "The Chancellor has chosen to tell the truth about Umbra House.",
    "octavia_ally": "Octavia sides with the school against Marrow.",
    "livvie_refused_marrow": "Livvie has turned Marrow's offer (money for information) down for good.",
@@ -95723,7 +96350,7 @@
    "lilia_due": "Rowan has made his name (won the Freshman Cup, reached Ladder top 30, won a ranked game against Dom, Kenji, Saoirse or Willas, took a game off Dom at the tryouts' final table, won the reserve slot, or after Day 68 won a Promotion Duel): the captain's recruitment visit is due on the next weekday evening.",
    "lilia_met": "Lilia has made her first appearance on screen (the recruitment, or by default the North Crown friendly on Day 68). Before it she is only talked about and at most glimpsed from far off.",
    "lilia_recruited": "The recruitment scene has been played: Lilia came to Rowan herself and offered him her captain's pick, a seat on the Battle Team.",
-   "team_pick": "Rowan accepted Lilia's offer and is on the Battle Team as the captain's pick (outside the tryouts; the second reserve slot is not affected).",
+   "team_pick": "Rowan accepted Lilia's offer and is on the Battle Team as the captain's pick (outside the tryouts; the third reserve slot is not affected).",
    "placement_done": "Day 1: Rowan has played his three placement rounds (Trial Domes, Dome 2); s.vars.ladder holds his provisional rank (107–143 of 144).",
    "placement_won": "Day 1: Rowan finished the placements with a winning record (2–1 or 3–0). Record in s.vars.placement_wins.",
    "placement_lost": "Day 1: Rowan finished the placements with a losing record (1–2 or 0–3).",
@@ -101135,7 +101762,7 @@
     "slot": "Morning",
     "place": "great_arena",
     "title": "Reserve named",
-    "gm": "Gideon Pryce is named second reserve and thanks the coach in a speech. (If georgie_on_team: Georgie, who hides behind Pippa.)",
+    "gm": "Gideon Pryce is named third reserve and thanks the coach in a speech. (If georgie_on_team: Georgie, who hides behind Pippa.)",
     "when": {
      "notFlags": [
       "team_reserve",

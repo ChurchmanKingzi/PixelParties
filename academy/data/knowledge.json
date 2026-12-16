@@ -16807,7 +16807,7 @@
   "priya_secret": {
    "who": "priya",
    "cat": "secret",
-   "text": "Priya is the daughter of Colonel Dr. Meera Raman, an army doctor, and Suresh, a math teacher; she was raised on duty, timetables and the idea that you earn the thing or you do not have it. Archery at national-squad level, then the Academy on a merit place. She is the best reserve the team has had and is — Dom's spreadsheet agrees — better than Willas. She wants the seat cleanly and has formally requested a seat-challenge from Rox three times; Lilia has declined on the captain's prerogative each time. Priya thinks this is favouritism, says so to Lilia's face, and trains harder. Wound: she and Rana were inseparable in first year; Priya made the team and promoted while Rana was held back and demoted, and Priya — who believes results are justice — has no framework for a result that felt like theft. She saves Rana a chair. Rana will not sit in it. Contradiction: the fairest person on the island is living off an outcome she privately thinks was unfair, and she cannot aim her way out of it. She has never had a relationship that was not scheduled around training, and is a little alarmed to find she would like one. Private joke: she and Kenji have a standing bet on who collapses first; neither will.\nRoute: medium pace by temperament, formal about beginnings (she will ask him to train before she asks him to dinner), deeply loyal once decided, and physically more confident than her reserve suggests.\nOn Day 33 the open tryouts fill the second reserve slot; she runs the first-years through drills and is the fairest assessor there. Once the collapses begin discipline is her refuge — she organizes escorted walks and a training rota. Around Day 120 she is tempted to file a formal complaint about Willas's seat. Possible fall (no fixed day; depends on play): if Kenji is taken she is the one who finds him, and she does the fair thing — she challenges '{H}' properly, with a judge's form filled in, staking her own memories for his; if she loses, Coach Rox finds her in the morning. If she is kept from that, and Willas is taken in Lilia's place (OPEN beat, see willas), her certainty breaks another way: the man she said did not deserve the seat used it to take a duel no one else could have survived losing with dignity, and she is handed the starter's pin she wanted while he lies in the infirmary. She will not wear it until he wakes. Her one technical flaw, which a friend should name to her face: she always holds the Golden Arrow one turn too long.",
+   "text": "Priya is the daughter of Colonel Dr. Meera Raman, an army doctor, and Suresh, a math teacher; she was raised on duty, timetables and the idea that you earn the thing or you do not have it. Archery at national-squad level, then the Academy on a merit place. She is the best reserve the team has had and is — Dom's spreadsheet agrees — better than Willas. She wants the seat cleanly and has formally requested a seat-challenge from Rox three times; Lilia has declined on the captain's prerogative each time. Priya thinks this is favouritism, says so to Lilia's face, and trains harder. Wound: she and Rana were inseparable in first year; Priya made the team and promoted while Rana was held back and demoted, and Priya — who believes results are justice — has no framework for a result that felt like theft. She saves Rana a chair. Rana will not sit in it. Contradiction: the fairest person on the island is living off an outcome she privately thinks was unfair, and she cannot aim her way out of it. She has never had a relationship that was not scheduled around training, and is a little alarmed to find she would like one. Private joke: she and Kenji have a standing bet on who collapses first; neither will.\nRoute: medium pace by temperament, formal about beginnings (she will ask him to train before she asks him to dinner), deeply loyal once decided, and physically more confident than her reserve suggests.\nOn Day 33 the open tryouts fill the third reserve slot; she runs the first-years through drills and is the fairest assessor there. Once the collapses begin discipline is her refuge — she organizes escorted walks and a training rota. Around Day 120 she is tempted to file a formal complaint about Willas's seat. Possible fall (no fixed day; depends on play): if Kenji is taken she is the one who finds him, and she does the fair thing — she challenges '{H}' properly, with a judge's form filled in, staking her own memories for his; if she loses, Coach Rox finds her in the morning. If she is kept from that, and Willas is taken in Lilia's place (OPEN beat, see willas), her certainty breaks another way: the man she said did not deserve the seat used it to take a duel no one else could have survived losing with dignity, and she is handed the starter's pin she wanted while he lies in the infirmary. She will not wear it until he wakes. Her one technical flaw, which a friend should name to her face: she always holds the Golden Arrow one turn too long.",
    "deep": true,
    "how": "",
    "sources": []
@@ -16847,6 +16847,222 @@
    "text": "Plays Pew-Pew! (Arrows).",
    "deep": false,
    "how": "Deck talk (flag deck_known_priya).",
+   "sources": []
+  },
+  "joey_1": {
+   "who": "joey",
+   "cat": "trait",
+   "text": "He offers help before anyone has asked, and gets visibly restless when he is not allowed to give it.",
+   "deep": false,
+   "how": "Any scene where someone carries, fixes or struggles with something; he is already on his way over.",
+   "sources": []
+  },
+  "joey_2": {
+   "who": "joey",
+   "cat": "trait",
+   "text": "His orange backpack holds whatever somebody is about to need.",
+   "deep": false,
+   "how": "Ask for anything small (a plaster, a sleeve, a pen, a charger); he already has it.",
+   "sources": []
+  },
+  "joey_3": {
+   "who": "joey",
+   "cat": "trait",
+   "text": "He is the Battle Team's third reserve and in no hurry for a starter's seat: he would rather spend his afternoons training first-years.",
+   "deep": false,
+   "how": "Team scenes; the first-years' practice at duel_terraces.",
+   "sources": []
+  },
+  "joey_4": {
+   "who": "joey",
+   "cat": "trait",
+   "text": "He secretly thinks of himself as a hero and narrates his own rescues under his breath like a mecha pilot's radio check.",
+   "deep": false,
+   "how": "Catch him alone mid-rescue: 'Pilot to base…'. He goes scarlet.",
+   "sources": []
+  },
+  "joey_5": {
+   "who": "joey",
+   "cat": "trait",
+   "text": "He has a massive savior complex: in any room he finds the person who seems to be drowning and attaches himself to them, whether they want it or not.",
+   "deep": false,
+   "how": "Watch him with Rana, Livvie, Georgie, Sammy, or Rowan himself in the first week.",
+   "sources": []
+  },
+  "joey_6": {
+   "who": "joey",
+   "cat": "trait",
+   "text": "He cannot accept help. Offered any, he turns the conversation to the other person's problem.",
+   "deep": false,
+   "how": "Offer to carry something of his, or ask how HE is.",
+   "sources": []
+  },
+  "joey_7": {
+   "who": "joey",
+   "cat": "trait",
+   "text": "His deck is built so that Johanna takes the hits meant for his other Heroes: he plays a card game the way he lives.",
+   "deep": false,
+   "how": "Duel him, or ask why Johanna.",
+   "sources": []
+  },
+  "joey_8": {
+   "who": "joey",
+   "cat": "trait",
+   "text": "He argued for Rana in the team meeting about the last reserve seat; that is why the team could not agree and the seat goes to open tryouts this year. Rana knows, and has not forgiven him.",
+   "deep": false,
+   "how": "Friend stage; or ask Rana why she glares at the nicest man on the team.",
+   "sources": []
+  },
+  "joey_9": {
+   "who": "joey",
+   "cat": "trait",
+   "text": "There is a younger brother at home who stopped answering Joey's calls the year he left for the Academy.",
+   "deep": false,
+   "how": "Close stage; he only says it once.",
+   "sources": []
+  },
+  "joey_like_1": {
+   "who": "joey",
+   "cat": "like",
+   "text": "Being asked for help, with anything, at any hour",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_like_2": {
+   "who": "joey",
+   "cat": "like",
+   "text": "Thank-you notes, which he keeps",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_like_3": {
+   "who": "joey",
+   "cat": "like",
+   "text": "Giant-robot anime, old and new, theme songs included",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_like_4": {
+   "who": "joey",
+   "cat": "like",
+   "text": "Saturday pancakes at Mama Odalys's",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_like_5": {
+   "who": "joey",
+   "cat": "like",
+   "text": "A first-year winning their first ranked game",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_like_6": {
+   "who": "joey",
+   "cat": "like",
+   "text": "Heavy lifting",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_like_7": {
+   "who": "joey",
+   "cat": "like",
+   "text": "People who let him finish a rescue",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_dislike_1": {
+   "who": "joey",
+   "cat": "dislike",
+   "text": "Being helped",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_dislike_2": {
+   "who": "joey",
+   "cat": "dislike",
+   "text": "Anyone left out of a group",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_dislike_3": {
+   "who": "joey",
+   "cat": "dislike",
+   "text": "Being told he is not needed",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_dislike_4": {
+   "who": "joey",
+   "cat": "dislike",
+   "text": "Bullies, especially of first-years",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_dislike_5": {
+   "who": "joey",
+   "cat": "dislike",
+   "text": "Cynicism about heroes",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_dislike_6": {
+   "who": "joey",
+   "cat": "dislike",
+   "text": "Phones that go to voicemail",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_fear": {
+   "who": "joey",
+   "cat": "fear",
+   "text": "Arriving too late again, and being the one who needs rescuing.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "joey_want": {
+   "who": "joey",
+   "cat": "want",
+   "text": "To be the one who shows up in time, every time.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "joey_secret": {
+   "who": "joey",
+   "cat": "secret",
+   "text": "Joey Taylor is the eldest of four from a river town where the paper mill closed when he was eleven. His mother worked nights at the county hospital; Joey made the lunches, signed the permission slips and taught the younger three to play cards to keep them off the street, which is how he got good. The card game was a way out he never meant to take alone: the Academy offered him a place at eighteen and his mother made him go. The brother just below him, Danny, then fifteen, stopped answering his calls that winter, got into trouble Joey hears about only through his sisters, and still will not pick up. Joey has decided that if he had stayed, Danny would be fine, and he has been paying it off on Caldera Key ever since: every lost first-year is Danny, and every one he walks home is a call that went through.\nHe is a genuinely good player (Ladder top 40, a reserve since his second year) and could push for a starter's seat; he does not, because a starter has no time for other people's problems. He runs the first-years' practice at the Terraces, carries the team's luggage, brings Kenji food at midnight, and keeps a shoebox of every thank-you note he has ever been given. He thinks of himself, privately and with total sincerity, as a hero: the pilot who climbs into the machine so that nobody else has to. His deck says it plainly: Johanna takes the damage meant for the others, and Heinz becomes the Mecha Pilot only by giving up three things.\nThe flaw, which the people he helps feel long before he does: he needs to be needed. His rescues take away people's chance to save themselves, and he cannot tell someone who is drowning from someone who is swimming. Rana, whom he lobbied for in the reserve-seat meeting without asking her, finds him unbearable; Saoirse, who has never needed anything from him, finds him very funny, and he does not know what to do with her. People who do not need saving confuse him; someone who tries to save HIM frightens him.\nTo Rowan (the Wildcard from the Commons, late, alone, talked about) he is instantly and overwhelmingly kind in the first week, and much of it is real. After the Captain's Choice the balance shifts: the first-year he meant to look after sits beside him on the team bench, and Joey has to find out whether he can be a teammate to someone instead of a rescuer.\nIn the collapses he is the first to volunteer for every escorted walk and the last to sleep; whether that makes him the Visitor's target, or the one who finally lets somebody else carry something, is OPEN.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "joey_habit": {
+   "who": "joey",
+   "cat": "habit",
+   "text": "'I got you.'",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_deck": {
+   "who": "joey",
+   "cat": "deck",
+   "text": "Plays Hero Mode (Mecha Pilot Heinz).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_joey).",
    "sources": []
   },
   "octavia_1": {
@@ -115996,6 +116212,13 @@
    "text": "Her first reserve, whose seat-challenge she has declined three times.",
    "public": true
   },
+  "lilia>joey": {
+   "v": 1,
+   "from": 0,
+   "label": "teammates",
+   "text": "Her third reserve, who would carry her bag to the ferry if she let him. She doesn't.",
+   "public": true
+  },
   "willas>lilia": {
    "v": 4,
    "from": 0,
@@ -116071,6 +116294,13 @@
    "from": 0,
    "label": "friends",
    "text": "Tavi is the one proctor he has never argued with. Slipped him once, mind. Fair enough, it was a fair slip.",
+   "public": true
+  },
+  "willas>joey": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "'The golden retriever.' The only teammate who helps him carry things without being asked.",
    "public": true
   },
   "ashton>sunny": {
@@ -116813,6 +117043,13 @@
    "from": 8,
    "label": "friends",
    "text": "The one person awake when she is. He does not ask about last year.",
+   "public": true
+  },
+  "rana>joey": {
+   "v": 0,
+   "from": 0,
+   "label": "strained",
+   "text": "He argued for her in the reserve-seat meeting without asking her. Pity in a team jacket.",
    "public": true
   },
   "teobalt>gideon": {
@@ -117613,6 +117850,13 @@
    "text": "Thorne plays a sound game and governs by impression. Dom has the numbers on both.",
    "public": true
   },
+  "dom>joey": {
+   "v": 1,
+   "from": 0,
+   "label": "teammates",
+   "text": "Runs an inefficient first-years' practice with excellent results. Dom has the numbers and is annoyed by them.",
+   "public": true
+  },
   "saoirse>lilia": {
    "v": 4,
    "from": 0,
@@ -117711,6 +117955,13 @@
    "text": "The one judge who looks at her feet, sighs, and asks if she'd like a cup of tea.",
    "public": true
   },
+  "saoirse>joey": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "Keeps trying to rescue her from things she is enjoying. She thinks he's the sweetest idiot on the team.",
+   "public": true
+  },
   "kenji>lilia": {
    "v": 1,
    "from": 0,
@@ -117788,6 +118039,13 @@
    "text": "Someone else who is up. He watches a set without talking, which is the ideal audience.",
    "public": true
   },
+  "kenji>joey": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "Floor-mate who brings food at midnight and turns his light off at three. Kenji pretends to mind.",
+   "public": true
+  },
   "priya>lilia": {
    "v": 1,
    "from": 0,
@@ -117849,6 +118107,76 @@
    "from": 6,
    "label": "friends",
    "text": "The first-year who is at the gym before her. He never talks. She approves.",
+   "public": true
+  },
+  "priya>joey": {
+   "v": 1,
+   "from": 0,
+   "label": "teammates",
+   "text": "The other reserve. He could fight for a seat and won't; she cannot respect that and cannot dislike him either.",
+   "public": true
+  },
+  "joey>lilia": {
+   "v": 1,
+   "from": 0,
+   "label": "teammates",
+   "text": "His captain. She has never once needed him, which unsettles him more than her play does.",
+   "public": true
+  },
+  "joey>willas": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "They carry things together. Willas calls him 'the golden retriever' and means it kindly.",
+   "public": true
+  },
+  "joey>dom": {
+   "v": 1,
+   "from": 0,
+   "label": "teammates",
+   "text": "Dom thinks the first-years' practice is inefficient; Joey runs it anyway, and Dom turns up to check the numbers.",
+   "public": true
+  },
+  "joey>saoirse": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "The one teammate he has never managed to help. She finds that hilarious.",
+   "public": true
+  },
+  "joey>kenji": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "Floor-mates on the third floor of Rare Hall. Joey brings him food at midnight and turns his light off at three.",
+   "public": true
+  },
+  "joey>priya": {
+   "v": 1,
+   "from": 0,
+   "label": "teammates",
+   "text": "The two reserves. She wants the seat and he does not; he cannot understand why that annoys her.",
+   "public": true
+  },
+  "joey>rana": {
+   "v": 0,
+   "from": 0,
+   "label": "strained",
+   "text": "He argued for her in the reserve-seat meeting without asking her. He still thinks he did the right thing.",
+   "public": true
+  },
+  "joey>rox": {
+   "v": 2,
+   "from": 0,
+   "label": "protégé",
+   "text": "Coach lets him run the first-years' practice and worries that he has never once said no.",
+   "public": true
+  },
+  "joey>odalys": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "He turns up at the Commons kitchen on Saturdays to flip pancakes. She lets him, and feeds him first.",
    "public": true
   },
   "octavia>lilia": {
@@ -118621,6 +118949,13 @@
    "text": "Her fourth-year placement: the best pair of hands on a pool deck, and a player she cannot get to care.",
    "public": true
   },
+  "rox>joey": {
+   "v": 2,
+   "from": 0,
+   "label": "mentor",
+   "text": "Lets him run the first-years' practice; has never once heard him say no, and worries about it.",
+   "public": true
+  },
   "vivienne>jessica": {
    "v": 2,
    "from": 8,
@@ -119018,6 +119353,13 @@
    "from": 0,
    "label": "friends",
    "text": "The post girl can read her sister's handwriting, which is more than Odalys can.",
+   "public": true
+  },
+  "odalys>joey": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "A Rare Hall boy who flips her pancakes on Saturdays. She feeds him first, because nobody else thinks to.",
    "public": true
   },
   "dex>chuck": {
@@ -126159,6 +126501,13 @@
     "hikaru_no_go",
     "steins_gate",
     "aot"
+   ],
+   "joey": [
+    "voltes_v",
+    "gurren_lagann",
+    "astro_boy",
+    "mha",
+    "evangelion"
    ],
    "octavia": [
     "kaguya",
