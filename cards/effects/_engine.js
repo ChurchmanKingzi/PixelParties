@@ -2668,6 +2668,7 @@ class GameEngine {
             rec.push({ cardName: this[idx], owner: _eig, ...(ps._skulltopHand && ps._skulltopHand[idx] ? { sk: true } : {}) });   // sk: Skulltop-Marke
           }
           ps._handOriginsRemoved = rec;
+          for (const e of rec) if (e.sk) engine._skulltopBuchen(pi, e.cardName);   // Skulltop Castle: die markierte Karte ist unterwegs (Ablage → gelöscht, Brett → Marke, Deck → verweigert)
           // W63c: Fremd-Abgangsbuch — jede FREMDE Karte, die die Hand verlaesst, wird gebucht, bis ihr Weg (Stapel, Brett) sie
           // verbraucht. Der Einzelsatz oben wird vom naechsten Splice ueberschrieben (Reaktionen im Kettenfenster); das Buch nicht.
           for (const e of rec) if (e.owner != null && e.owner !== pi) engine._bucheFremdAbgang(pi, e.cardName, e.owner);
@@ -2716,12 +2717,21 @@ class GameEngine {
       value: function(...items) {
         const r = Array.prototype.push.apply(this, items);
         if (!engine._rueckkehrEigen && engine._rueckkehrBuch?.length) for (const n of items) engine._rueckkehrAustragen(n);
+        // Skulltop Castle: eine markierte Karte, die auf eine Hand zurückkommt (Brett → Hand, Diebstahl), bleibt markiert
+        if (engine.gs.players.some(p => p?._skulltopAbgang?.length)) {
+          const basis = this.length - items.length;
+          items.forEach((n, i) => { if (engine._skulltopNehmen(n) >= 0) engine.skulltopMarkieren(pi, basis + i); });
+        }
         return r;
       },
     });
+    // `pop`/`shift` laufen über den Splice-Abfang (Hand-Marken rücken nach, Skulltop-Abgangsbuch)
+    Object.defineProperty(ps.hand, 'pop', { configurable: true, writable: true, enumerable: false, value: function() { return this.length ? this.splice(this.length - 1, 1)[0] : undefined; } });
+    Object.defineProperty(ps.hand, 'shift', { configurable: true, writable: true, enumerable: false, value: function() { return this.length ? this.splice(0, 1)[0] : undefined; } });
     Object.defineProperty(ps.hand, '_hasRevealInterceptor', {
       configurable: true, writable: true, enumerable: false, value: true,
     });
+    this._installDeckSchutz(pi);
   }
 
   /** Create and register a CardInstance. */
@@ -2734,6 +2744,8 @@ class GameEngine {
     if (zone !== ZONES.HAND && zone !== ZONES.DISCARD && this._rueckkehrBuch?.length) this._rueckkehrAustragen(name);   // The White Eye: aufs Brett gekommen (`_rueckkehrBuch`)
     this._stempleStapelNr(inst);   // Darion: Legereihenfolge im Platz (Namen-Array und Instanzen bleiben so einander zuordenbar)
     this.cardInstances.push(inst);
+    // Skulltop Castle: die markierte Handkarte betritt das Brett — die Instanz trägt die Marke (Ablage → gelöscht, nicht ins Deck mischbar)
+    if (zone === ZONES.SUPPORT && this.gs.players.some(p => p?._skulltopAbgang?.length) && this._skulltopNehmen(name) >= 0) inst.counters._skulltop = true;
     // W63c: eine fremde Handkarte (Charme Lv 2, Diebstahl, Geschenk …) betritt das Brett — die Instanz gehoert weiter ihrem BESITZER.
     if (zone === ZONES.SUPPORT || zone === ZONES.ABILITY || zone === ZONES.SURPRISE || zone === ZONES.AREA || zone === ZONES.HERO) this._stempelFremdHerkunft(inst);
     // Spielgestalter-Entscheidung 16.11.2026 (Magic Mirror): waehrend die Kopie wirkt (`_spiegelKopieName`), ist jede Brettinstanz desselben Namens, die dabei entsteht
@@ -2908,6 +2920,7 @@ class GameEngine {
     // Push in eine Ablage bleibt liegen (`_rueckkehrBuch`). Ihre Austritts-Haken laufen dann ohnehin nicht (Hook-Filter `isCreatureEffectSuppressed`).
     const weg = this.cardInstances.find(c => c.id === instanceId);
     if (weg && !weg._rueckkehrAbgelegt && this._rueckkehrNegiertAmBrett(weg)) this._rueckkehrBuchen(weg.name);
+    if (weg?.counters?._skulltop && (weg.zone === ZONES.SUPPORT || weg.zone === ZONES.ABILITY || weg.zone === ZONES.SURPRISE)) this._skulltopBuchen(weg.controller ?? weg.owner, weg.name);   // Skulltop Castle: unterwegs (Gelöscht, Hand, Deck verweigert)
     this.cardInstances = this.cardInstances.filter(c => c.id !== instanceId);
   }
 
@@ -16547,8 +16560,8 @@ class GameEngine {
     const jetzt = () => engine.gs.turn;
     const def = (name, fn) => Object.defineProperty(arr, name, { value: fn, enumerable: false, configurable: true, writable: true });
     def('_stempelVerfolgt', true);
-    def('push', function (...items) { stamps().push(...items.map(jetzt)); const r = Array.prototype.push.apply(this, items); for (const n of items) engine._rueckkehrAustragen(n); engine._geloeschtMeldung(pi, items); return r; });
-    def('unshift', function (...items) { stamps().unshift(...items.map(jetzt)); const r = Array.prototype.unshift.apply(this, items); for (const n of items) engine._rueckkehrAustragen(n); engine._geloeschtMeldung(pi, items); return r; });
+    def('push', function (...items) { stamps().push(...items.map(jetzt)); const r = Array.prototype.push.apply(this, items); for (const n of items) { engine._rueckkehrAustragen(n); engine._skulltopNehmen(n); } engine._geloeschtMeldung(pi, items); return r; });
+    def('unshift', function (...items) { stamps().unshift(...items.map(jetzt)); const r = Array.prototype.unshift.apply(this, items); for (const n of items) { engine._rueckkehrAustragen(n); engine._skulltopNehmen(n); } engine._geloeschtMeldung(pi, items); return r; });
     def('pop', function () { engine._rarityTake(pi, 'xp', this.length - 1, 1); stamps().pop(); return Array.prototype.pop.call(this); });
     def('shift', function () { engine._rarityTake(pi, 'xp', 0, 1); stamps().shift(); return Array.prototype.shift.call(this); });
     def('splice', function (...args) {
@@ -16821,6 +16834,7 @@ class GameEngine {
         const i = items.indexOf(sk.name);
         if (i >= 0) {
           engine._skulltopPush = null;
+          engine._skulltopNehmen(sk.name);
           engine._geloeschtVerfolgen(pi);
           ps.deletedPile.push(sk.name);
           engine.log('card_deleted', { card: sk.name, player: ps.username, source: 'Skulltop Castle' });
@@ -21859,6 +21873,62 @@ this._deathWatch = (this._deathWatchStack || []).length
     return (foreign ? all.find(tagged) : all.find(c => !tagged(c))) || all[0] || null;
   }
 
+  // ── Skulltop-Abgangsbuch (wie das Fremd-Abgangsbuch): `ps._skulltopAbgang` = [{ name, turn }] der Spielerin, deren HAND (oder Brett) eine markierte Karte gerade verlassen hat. Der Eintrag lebt, bis die Karte
+  //    ihren Weg gefunden hat: Ablage → gelöscht (`_ablageUmleitungVerfolgen`), Gelöscht-Stapel, Brett (`_trackCard` markiert die Instanz), Hand (`push` markiert den neuen Platz), Deck (VERWEIGERT, s. `_deckSchutz`).
+  //    Zugwechsel verwirft Reste.
+  _skulltopBuchen(pi, name) {
+    const ps = this.gs.players?.[pi];
+    if (!ps || !name) return;
+    const buch = (ps._skulltopAbgang = (ps._skulltopAbgang || []).filter(e => e.turn === this.gs.turn));
+    buch.push({ name, turn: this.gs.turn });
+    if (buch.length > 12) buch.shift();
+  }
+  /** Eintrag zu `name` aus dem Buch von `pi` (oder, ohne `pi`, jeder Spielerin) nehmen. Liefert die Halterin oder -1. */
+  _skulltopNehmen(name, pi = null) {
+    const spieler = pi == null ? this.gs.players.map((_, i) => i) : [pi];
+    for (const i of spieler) {
+      const buch = this.gs.players?.[i]?._skulltopAbgang;
+      if (!buch || !buch.length) continue;
+      for (let k = buch.length - 1; k >= 0; k--) if (buch[k].name === name && buch[k].turn === this.gs.turn) { buch.splice(k, 1); return i; }
+    }
+    return -1;
+  }
+  /** Eine markierte Karte soll in ein Deck, kann es aber nicht: sie bleibt (bzw. kommt zurück) auf die Hand ihrer Halterin, weiterhin markiert. */
+  _skulltopZurueckInHand(holder, name) {
+    const ps = this.gs.players?.[holder];
+    if (!ps) return;
+    if (!ps.hand) ps.hand = [];
+    ps.hand.push(name);
+    this.skulltopMarkieren(holder, ps.hand.length - 1);
+    this.log('skulltop_not_shuffled', { player: ps.username, card: name });
+  }
+  /**
+   * Skulltop Castle: „cannot be shuffled into the deck" an der EINEN Stelle, die jeder Weg ins Deck passiert — Einfügen in `mainDeck`/`potionDeck` (`push`, `unshift`, `splice` ohne Entfernen), egal ob über
+   * `legeInStapel`, `returnToPile`, `actionMulliganCards` oder rohe Zugriffe der Skripte. Eine Karte, die als markiert unterwegs ist (Skulltop-Abgangsbuch), wird NICHT eingefügt, sondern landet zurück auf der Hand.
+   */
+  _installDeckSchutz(pi) {
+    const ps = this.gs.players?.[pi];
+    if (!ps) return;
+    const engine = this;
+    for (const feld of ['mainDeck', 'potionDeck']) {
+      const arr = ps[feld];
+      if (!Array.isArray(arr) || arr._skulltopSchutz) continue;
+      const def = (name, fn) => Object.defineProperty(arr, name, { value: fn, enumerable: false, configurable: true, writable: true });
+      const filtern = (items) => {
+        if (!items.length || !engine.gs.players.some(p => p?._skulltopAbgang?.length)) return items;
+        return items.filter(n => { const h = engine._skulltopNehmen(n); if (h < 0) return true; engine._skulltopZurueckInHand(h, n); return false; });
+      };
+      def('_skulltopSchutz', true);
+      def('push', function (...items) { return Array.prototype.push.apply(this, filtern(items)); });
+      def('unshift', function (...items) { return Array.prototype.unshift.apply(this, filtern(items)); });
+      const origSplice = Array.prototype.splice;
+      def('splice', function (start, del, ...items) {
+        if (arguments.length > 2 && !(del > 0)) return origSplice.call(this, start, del, ...filtern(items));   // reines Einfügen
+        return origSplice.apply(this, arguments);
+      });
+    }
+  }
+
   /** Skulltop Castle: die Handkarte auf Platz `handIdx` bekommt die Marke (nicht mischbar, wird beim nächsten Ablegen gelöscht). */
   skulltopMarkieren(pi, handIdx) {
     const ps = this.gs.players[pi];
@@ -22007,6 +22077,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (Array.isArray(handIndices) && Number.isInteger(handIndices[ci])) {
         hint = handIndices[ci] - entfernt.filter(k => k < handIndices[ci]).length;
       }
+      // Skulltop Castle: eine markierte Karte kann nicht ins Deck gemischt werden — sie bleibt auf der Hand (NICHT in den Fallback unten, der die Karte sonst aus der Hand entfernte)
+      { const hs = gs.players[playerIdx]?.hand || [], slot = (hint != null && hs[hint] === cardName) ? hint : hs.indexOf(cardName);
+        if (slot >= 0 && gs.players[playerIdx]._skulltopHand?.[slot]) { this.log('shuffle_back_blocked', { player: gs.players[playerIdx]?.username, cards: [cardName], reason: 'skulltop' }); continue; } }
       const result = this.returnHandCardToDeck(playerIdx, cardName, hint);
       if (result && Array.isArray(handIndices) && Number.isInteger(handIndices[ci])) entfernt.push(handIndices[ci]);
       if (result) {

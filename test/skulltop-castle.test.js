@@ -50,6 +50,14 @@ test('Nicht ins Deck mischbar: Hand-Plätze mit Marke, Namensliste, Rückgabe au
   assert.equal(m.bounce, false); assert.equal(m.instNoch, 'support', 'die markierte Brettkarte bleibt liegen');
 });
 
+test('Das Deck-Tor: egal wie eine markierte Karte ins Deck soll (legeInStapel, rohes push/unshift/splice, Mulligan, Brettkarte) — sie wird NICHT eingefügt, bleibt/kommt markiert auf die Hand; die eigene Kopie und fremde Namen sind unberührt', () => {
+  const d = ok('deckTor');
+  for (const k of ['legeInStapel', 'push', 'unshift', 'splice']) { assert.deepEqual(d[k].hand, ['Heal', 'Heal'], k); assert.deepEqual(d[k].marke, { 1: true }, k + ': Marke bleibt'); assert.equal(d[k].deckPlus, 0, k + ': nichts im Deck'); }
+  assert.equal(d.eigene.deckPlus, 1, 'die EIGENE, unmarkierte Kopie darf ins Deck'); assert.deepEqual(d.eigene.hand, ['Heal']);
+  assert.deepEqual(d.mulligan.hand, ['Heal'], 'Mulligan lässt die markierte Karte auf der Hand (kein Verlust)'); assert.deepEqual(d.mulligan.marke, { 0: true }); assert.equal(d.mulligan.deckPlus, 1, 'nur die eigene Kopie von vorhin'); assert.deepEqual(d.mulligan.deckB, ['Quick Attack', 'Quick Attack'], 'auch nicht ins Deck des Besitzers');
+  const b = ok('deckTorBrett'); assert.equal(b.marke, true); assert.deepEqual(b.hand, ['Afflicted Pests']); assert.deepEqual(b.markeHand, { 0: true }); assert.equal(b.deckPlus, 0);
+});
+
 test('Client: Flugstil „arkan" (blaue Partikel, Klang), Area-Hintergrund, Ebenen', () => {
   const ui = lies('public/app-board.jsx'); assert.match(ui, /flightStyle === 'arkan'/); assert.match(ui, /elem_ice/);
   const areas = lies('public/app-areas.jsx');

@@ -91,6 +91,38 @@ const SZENEN = {
     const bounce = await require('../cards/effects/tengu-windstorm.js').bounceToDeck(t.e, k, 'top', 'Test');
     return { plaetze, namen, rueck, rueckEigene, handNachher: [...ps.hand], bounce, deckB: [...t.gs.players[1].mainDeck], instNoch: k.zone };
   },
+  // Das Deck-Tor: egal wie eine markierte Karte ins Deck soll (legeInStapel, rohes push/unshift/splice, Mulligan), sie wird NICHT eingefügt und kehrt markiert auf die Hand zurück
+  deckTor: async () => {
+    const t = szene({ handA: [ZAUBER] }); await nimm(t, ZAUBER);                  // Platz 0 eigene Heal, Platz 1 markierte Heal
+    const ps = t.gs.players[0], deck = () => [...ps.mainDeck];
+    const out = {}; const vorher = deck().length;
+    // 1) legeInStapel (wie ein Zurückmisch-Effekt, nachdem er die Karte aus der Hand genommen hat)
+    ps.hand.splice(1, 1); t.e.legeInStapel(0, 'deck', ZAUBER, { mischen: true });
+    out.legeInStapel = { hand: [...ps.hand], marke: { ...ps._skulltopHand }, deckPlus: deck().length - vorher };
+    // 2) roh: push / unshift / splice-Einfügen
+    for (const [k, f] of [['push', (n) => ps.mainDeck.push(n)], ['unshift', (n) => ps.mainDeck.unshift(n)], ['splice', (n) => ps.mainDeck.splice(0, 0, n)]]) {
+      const i = ps.hand.length - 1; ps.hand.splice(i, 1); f(ZAUBER);                  // die markierte (letzter Platz) raus, roh einfügen
+      out[k] = { hand: [...ps.hand], marke: { ...ps._skulltopHand }, deckPlus: deck().length - vorher };
+    }
+    // 3) Die EIGENE (unmarkierte) Kopie darf ins Deck; danach kein Eintrag mehr, der sie blockiert
+    ps.hand.splice(0, 1); ps.mainDeck.push(ZAUBER);
+    out.eigene = { deckPlus: deck().length - vorher, hand: [...ps.hand] };
+    // 4) Mulligan-Weg: markierte Karte wird NICHT zurückgemischt
+    await t.e.actionMulliganCards(0, [ZAUBER], [ps.hand.indexOf(ZAUBER)]);
+    out.mulligan = { hand: [...ps.hand], marke: { ...ps._skulltopHand }, deckPlus: deck().length - vorher, deckB: [...t.gs.players[1].mainDeck], buch: JSON.stringify(ps._skulltopAbgang || null) };
+    return out;
+  },
+  // Brettkarte mit Marke wird (roh) ins Deck gelegt, nachdem sie das Brett verlassen hat: bleibt draußen, kommt auf die Hand zurück
+  deckTorBrett: async () => {
+    const t = szene(); await nimm(t, KREATUR);
+    const ps = t.gs.players[0]; t.gs.currentPhase = 3;
+    await H.doPlayCreature(t.room, 0, { cardName: KREATUR, handIndex: ps.hand.indexOf(KREATUR), heroIdx: 0, zoneSlot: 0 });
+    const inst = t.e.cardInstances.find(c => c.name === KREATUR && c.zone === 'support');
+    const marke = !!inst?.counters?._skulltop; const vorher = ps.mainDeck.length;
+    t.e._untrackCard(inst.id); ps.supportZones[0][0] = [];
+    ps.mainDeck.push(KREATUR);
+    return { marke, hand: [...ps.hand], markeHand: { ...ps._skulltopHand }, deckPlus: ps.mainDeck.length - vorher };
+  },
 };
 (async () => {
   const out = {};
