@@ -50,6 +50,12 @@ test('Nicht ins Deck mischbar: Hand-Plätze mit Marke, Namensliste, Rückgabe au
   assert.equal(m.bounce, false); assert.equal(m.instNoch, 'support', 'die markierte Brettkarte bleibt liegen');
 });
 
+test('Surprise: zurückgeholt, gesetzt, zerstört → EIN Flug aus der Surprise Zone zum Gelöscht-Stapel des BESITZERS (toOwner), nicht zur eigenen Ablage; auch beim Auslösen gelöscht', () => {
+  const x = ok('surprise');
+  assert.equal(x.marke, true); assert.deepEqual(x.fl, [{ von: 'surprise', nach: 'deleted', owner: 0, fromOwner: null, toOwner: 1 }]); assert.deepEqual(x.geloeschtB, ['Booby Trap']); assert.deepEqual(x.ablageA, []); assert.deepEqual(x.geloeschtA, []);
+  const a = ok('surpriseAusloesen'); assert.deepEqual(a.geloeschtB, ['Booby Trap']); assert.ok(!a.ablageB.includes('Booby Trap'));
+});
+
 test('Das Deck-Tor: egal wie eine markierte Karte ins Deck soll (legeInStapel, rohes push/unshift/splice, Mulligan, Brettkarte) — sie wird NICHT eingefügt, bleibt/kommt markiert auf die Hand; die eigene Kopie und fremde Namen sind unberührt', () => {
   const d = ok('deckTor');
   for (const k of ['legeInStapel', 'push', 'unshift', 'splice']) { assert.deepEqual(d[k].hand, ['Heal', 'Heal'], k); assert.deepEqual(d[k].marke, { 1: true }, k + ': Marke bleibt'); assert.equal(d[k].deckPlus, 0, k + ': nichts im Deck'); }

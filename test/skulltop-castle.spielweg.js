@@ -123,6 +123,27 @@ const SZENEN = {
     ps.mainDeck.push(KREATUR);
     return { marke, hand: [...ps.hand], markeHand: { ...ps._skulltopHand }, deckPlus: ps.mainDeck.length - vorher };
   },
+  // Surprise: zurückgeholt, gesetzt, mit The-Yeeting-Weg (actionDestroyCard) zerstört → EIN Flug aus der Surprise Zone zum GELÖSCHT-Stapel des BESITZERS (nicht zu meiner Ablage); gelöscht beim Besitzer
+  surprise: async () => {
+    const SU = 'Booby Trap';
+    const t = szene({ discardB: [SU] }); await nimm(t, SU);
+    const ps = t.gs.players[0];
+    const idx = ps.hand.indexOf(SU); ps.hand.splice(idx, 1);                          // aus der Hand …
+    ps.surpriseZones[0] = [SU]; const inst = t.e._trackCard(SU, 0, 'surprise', 0, -1); inst.zone = 'surprise'; inst.faceDown = true;   // … in die Surprise Zone
+    const marke = !!inst.counters?._skulltop; t.events.length = 0;
+    await t.e.actionDestroyCard({ name: 'The Yeeting', owner: 0 }, inst, { sourceOwner: 0 });
+    const fl = t.events.filter(e => e.n === 'play_pile_transfer').map(e => ({ von: e.from, nach: e.to, owner: e.owner, fromOwner: e.fromOwner ?? null, toOwner: e.toOwner ?? null }));
+    return { marke, fl, geloeschtB: [...t.gs.players[1].deletedPile], ablageB: [...t.gs.players[1].discardPile], ablageA: [...ps.discardPile], geloeschtA: [...ps.deletedPile] };
+  },
+  // Surprise löst aus (kein Zerstören): die Instanz verlässt das Brett, die Karte landet im Ablage-Push des Besitzers → gelöscht (Abgangsbuch, Herkunft Brett)
+  surpriseAusloesen: async () => {
+    const SU = 'Booby Trap';
+    const t = szene({ discardB: [SU] }); await nimm(t, SU);
+    const ps = t.gs.players[0]; ps.hand.splice(ps.hand.indexOf(SU), 1);
+    ps.surpriseZones[0] = [SU]; const inst = t.e._trackCard(SU, 0, 'surprise', 0, -1); inst.zone = 'surprise';
+    ps.surpriseZones[0] = []; t.e._untrackCard(inst.id); t.gs.players[1].discardPile.push(SU);
+    return { geloeschtB: [...t.gs.players[1].deletedPile], ablageB: [...t.gs.players[1].discardPile] };
+  },
 };
 (async () => {
   const out = {};

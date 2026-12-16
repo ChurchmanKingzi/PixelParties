@@ -2745,7 +2745,7 @@ class GameEngine {
     this._stempleStapelNr(inst);   // Darion: Legereihenfolge im Platz (Namen-Array und Instanzen bleiben so einander zuordenbar)
     this.cardInstances.push(inst);
     // Skulltop Castle: die markierte Handkarte betritt das Brett — die Instanz trägt die Marke (Ablage → gelöscht, nicht ins Deck mischbar)
-    if (zone === ZONES.SUPPORT && this.gs.players.some(p => p?._skulltopAbgang?.length) && this._skulltopNehmen(name) >= 0) inst.counters._skulltop = true;
+    if ((zone === ZONES.SUPPORT || zone === ZONES.SURPRISE || zone === ZONES.AREA) && this.gs.players.some(p => p?._skulltopAbgang?.length) && this._skulltopNehmen(name) >= 0) inst.counters._skulltop = true;
     // W63c: eine fremde Handkarte (Charme Lv 2, Diebstahl, Geschenk …) betritt das Brett — die Instanz gehoert weiter ihrem BESITZER.
     if (zone === ZONES.SUPPORT || zone === ZONES.ABILITY || zone === ZONES.SURPRISE || zone === ZONES.AREA || zone === ZONES.HERO) this._stempelFremdHerkunft(inst);
     // Spielgestalter-Entscheidung 16.11.2026 (Magic Mirror): waehrend die Kopie wirkt (`_spiegelKopieName`), ist jede Brettinstanz desselben Namens, die dabei entsteht
@@ -2920,7 +2920,7 @@ class GameEngine {
     // Push in eine Ablage bleibt liegen (`_rueckkehrBuch`). Ihre Austritts-Haken laufen dann ohnehin nicht (Hook-Filter `isCreatureEffectSuppressed`).
     const weg = this.cardInstances.find(c => c.id === instanceId);
     if (weg && !weg._rueckkehrAbgelegt && this._rueckkehrNegiertAmBrett(weg)) this._rueckkehrBuchen(weg.name);
-    if (weg?.counters?._skulltop && (weg.zone === ZONES.SUPPORT || weg.zone === ZONES.ABILITY || weg.zone === ZONES.SURPRISE)) this._skulltopBuchen(weg.controller ?? weg.owner, weg.name);   // Skulltop Castle: unterwegs (Gelöscht, Hand, Deck verweigert)
+    if (weg?.counters?._skulltop && (weg.zone === ZONES.SUPPORT || weg.zone === ZONES.ABILITY || weg.zone === ZONES.SURPRISE || weg.zone === ZONES.AREA)) this._skulltopBuchen(weg.controller ?? weg.owner, weg.name, 'brett');   // Skulltop Castle: unterwegs (Gelöscht, Hand, Deck verweigert)
     this.cardInstances = this.cardInstances.filter(c => c.id !== instanceId);
   }
 
@@ -16496,6 +16496,8 @@ class GameEngine {
           { const _seite = this.physicalSide(targetCard), _besitzer = this.kartenBesitzerVon(targetCard); if (_seite !== payload.owner) payload.fromOwner = _seite; if (_besitzer !== payload.owner) payload.toOwner = _besitzer; }
           targetCard._eaPending = payload; targetCard._eaPendingT = Date.now();
         } else {
+          // ★ 16.12.2026: gestohlene/fremde Karte (Skulltop Castle, Charme …): der Flug geht zum Stapel ihres BESITZERS, nicht zu dem des Zonen-Besitzers (der Client kennt `fromOwner`/`toOwner`)
+          { const _seite = this.physicalSide(targetCard), _besitzer = this.kartenBesitzerVon(targetCard); if (_seite !== payload.owner) payload.fromOwner = _seite; if (_besitzer !== payload.owner) payload.toOwner = _besitzer; }
           this._broadcastEvent('play_pile_transfer', payload);
         }
       }
@@ -16829,6 +16831,18 @@ class GameEngine {
     const filtern = (items) => {
       if (!items.length) return items;
       // Skulltop Castle: die Handkarte mit Marke, die gerade ihren Weg in diese Ablage gefunden hat, wird gelöscht („deleted the next time they would be sent to the discard pile")
+      // Brettkarte mit Marke (Surprise nach dem Auslösen, Area, jede Abgangsart ohne `_redirectToDeleted`): ihr Eintrag im Skulltop-Abgangsbuch wird hier eingelöst
+      if (engine.gs.players.some(p => p?._skulltopAbgang?.some(e => e.art === 'brett'))) {
+        const loesch = [];
+        for (const n of items) if (engine._skulltopNehmen(n, null, 'brett') >= 0) loesch.push(n);
+        if (loesch.length) {
+          engine._geloeschtVerfolgen(pi);
+          for (const n of loesch) { ps.deletedPile.push(n); engine.log('card_deleted', { card: n, player: ps.username, source: 'Skulltop Castle' }); }
+          const rest = items.slice(); for (const n of loesch) rest.splice(rest.indexOf(n), 1);
+          items = rest;
+          if (!items.length) return items;
+        }
+      }
       const sk = engine._skulltopPush;
       if (sk && sk.besitzer === pi) {
         const i = items.indexOf(sk.name);
@@ -21876,20 +21890,20 @@ this._deathWatch = (this._deathWatchStack || []).length
   // ── Skulltop-Abgangsbuch (wie das Fremd-Abgangsbuch): `ps._skulltopAbgang` = [{ name, turn }] der Spielerin, deren HAND (oder Brett) eine markierte Karte gerade verlassen hat. Der Eintrag lebt, bis die Karte
   //    ihren Weg gefunden hat: Ablage → gelöscht (`_ablageUmleitungVerfolgen`), Gelöscht-Stapel, Brett (`_trackCard` markiert die Instanz), Hand (`push` markiert den neuen Platz), Deck (VERWEIGERT, s. `_deckSchutz`).
   //    Zugwechsel verwirft Reste.
-  _skulltopBuchen(pi, name) {
+  _skulltopBuchen(pi, name, art = 'hand') {
     const ps = this.gs.players?.[pi];
     if (!ps || !name) return;
     const buch = (ps._skulltopAbgang = (ps._skulltopAbgang || []).filter(e => e.turn === this.gs.turn));
-    buch.push({ name, turn: this.gs.turn });
+    buch.push({ name, turn: this.gs.turn, art });
     if (buch.length > 12) buch.shift();
   }
   /** Eintrag zu `name` aus dem Buch von `pi` (oder, ohne `pi`, jeder Spielerin) nehmen. Liefert die Halterin oder -1. */
-  _skulltopNehmen(name, pi = null) {
+  _skulltopNehmen(name, pi = null, art = null) {
     const spieler = pi == null ? this.gs.players.map((_, i) => i) : [pi];
     for (const i of spieler) {
       const buch = this.gs.players?.[i]?._skulltopAbgang;
       if (!buch || !buch.length) continue;
-      for (let k = buch.length - 1; k >= 0; k--) if (buch[k].name === name && buch[k].turn === this.gs.turn) { buch.splice(k, 1); return i; }
+      for (let k = buch.length - 1; k >= 0; k--) if (buch[k].name === name && buch[k].turn === this.gs.turn && (art == null || buch[k].art === art)) { buch.splice(k, 1); return i; }
     }
     return -1;
   }
@@ -65258,6 +65272,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             fromHeroIdx: hi,
             fromSlotIdx: slotIdx,
             ...(zuHand ? { ...(inst.originalOwner !== inst.owner ? { fromOwner: inst.owner, toOwner: inst.originalOwner } : {}), toHandIdx: handPs.hand.length, finalHandSize: handPs.hand.length + 1 } : {}),
+            ...(!zuHand && inst.originalOwner != null && inst.originalOwner !== inst.owner ? { fromOwner: inst.owner, toOwner: inst.originalOwner } : {}),   // fremde Karte: Flug zum Stapel des Besitzers
           });
           supZones[slotIdx].splice((supZones[slotIdx] || []).indexOf(inst.name), 1);
         }
