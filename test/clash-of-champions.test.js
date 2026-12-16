@@ -214,3 +214,13 @@ test('Devlin als Duellant: jeder Schlag ist eine Attack — ab dem zweiten Treff
   assert.ok(t.gs.players[1].heroes[0].statuses.bleeding, 'der erste Treffer lässt das Ziel bluten');
   assert.deepEqual(abwuerfe, [[1, 2, DEVLIN], [1, 2, DEVLIN]], 'Runde 1 trifft ein nicht blutendes Ziel, Runden 2 und 3 je 2 Abwürfe');
 });
+
+test('Für Attack-Limits zählen die Schläge nicht: drei Runden erhöhen die Attack-Zähler nicht je Schlag (Spielgestalter 16.12.2026)', async () => {
+  // „Nein, dafür zählen die Hits NICHT." (Frage: zählt jeder Clash-/Duel-Schlag für Limits wie Rioting Village?)
+  const t = neu({ h0: [{ hp: 500, atk: 80 }], h1: [{ hp: 500, atk: 80 }] });
+  await spiele(t);
+  const [ich, geg] = t.gs.players;
+  assert.equal(ich.attacksPlayedThisTurn || 0, 0, 'A: die Schläge zählen nicht (die Karte selbst zählt der Spielweg, nicht das Duell)');
+  assert.equal(t.gs.players[0].heroes[0]._attacksThisTurn || 0, 0);
+  assert.equal(geg.attacksPlayedThisTurn || 0, 1, 'B: wie bisher einmal für das ganze Duell, nicht je Schlag');
+});

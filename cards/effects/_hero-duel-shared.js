@@ -65,6 +65,7 @@ async function duell(engine, cfg) {
   // getroffenen Ziel (`engine.meldeAttackAufgeloest` → `afterSpellResolved`, `damageTargets` = der andere Duellant) — Leser der „on hit"-Effekte (Nieht, Frostbringer, Warhorse, Master's
   // Sword, Reiza, Vinepire, Zsos'Ssar …) feuern damit je Schlag, für A UND B. Früher stand B nur einmal im Schadensprotokoll der KARTE (gemeldet für den spielenden Helden) und B meldete
   // einmal nach dem Duell — der zweite und dritte Schlag lösten nichts aus. Das Schadensprotokoll der Karte bleibt darum leer (sonst zählte A's erster Schlag doppelt).
+  // Spielgestalter 16.12.2026: für Attack-LIMITS (Rioting Village, Mirjam, „first Attack this turn“) zählen die Schläge NICHT — gemeldet wird nur der Treffer, kein `zaehleAlsArt` je Schlag.
   let bHatGeschlagen = false;
   const zielVon = (x) => { const h = held(engine, x); return { id: `hero-${x.side}-${x.heroIdx}`, type: 'hero', owner: x.side, heroIdx: x.heroIdx, cardName: h?.name }; };
   // Ein Schlag ist eine eigene Attack: ihre Trigger („when this Hero hits …", Niehts Bonus-Attack) dürfen handeln — die Reaktionssperre der Karte (Clash: „cannot be negated, redirected")
