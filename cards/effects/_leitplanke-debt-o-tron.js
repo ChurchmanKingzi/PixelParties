@@ -208,9 +208,26 @@ function goldBedarf(engine, pi) {
   for (const n of new Set(ps.hand || [])) {
     const cd = cardDB(engine)[n];
     if (!cd || cd.cardType !== 'Artifact' || istDebt(engine, n)) continue;
+    if (process.env.PP_DEBT_EXP && !spielbarIrgendwo(engine, pi, n, cd)) continue;
     bedarf = Math.max(bedarf, preis(engine, pi, n) - kredit);
   }
   return bedarf;
+}
+
+/** Ließe sich das Artefakt (vom Gold abgesehen) bei irgendeinem Helden spielen? (Laser Cannon: nur eine zugleich; Vampiric Sword: eine je Held.) */
+function spielbarIrgendwo(engine, pi, name, cd) {
+  const sc = skript(name);
+  const ps = engine.gs.players[pi];
+  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
+    const h = ps.heroes[hi];
+    if (!h?.name || !(h.hp > 0)) continue;
+    try {
+      if (typeof sc?.canPlayWithHero === 'function' && !sc.canPlayWithHero(engine.gs, pi, hi, cd, engine)) continue;
+      if (typeof sc?.canEquipToHero === 'function' && !sc.canEquipToHero(engine.gs, pi, hi, engine)) continue;
+    } catch { /* kaputtes Gate sperrt nicht */ }
+    return true;
+  }
+  return false;
 }
 
 /** Warten Debt-O-Trons auf Hand oder Brett? */
@@ -234,7 +251,7 @@ function veto(engine, pi, aktion) {
 
   if ((aktion.art === 'faehigkeit' || (aktion.art === 'karte' && aktion.cardType === 'AbilityAction')) && GOLD_ABILITIES.has(name)) {
     // (4) Kein Gold horten.
-    if (!schuldenPlan(engine, pi)) return false;
+    if (!process.env.PP_DEBT_EXP && !schuldenPlan(engine, pi)) return false;
     return gold(engine, pi) >= goldBedarf(engine, pi);
   }
 
