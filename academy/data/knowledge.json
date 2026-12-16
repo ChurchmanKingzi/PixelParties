@@ -4951,6 +4951,22 @@
     }
    ]
   },
+  "georgie_10": {
+   "who": "georgie",
+   "cat": "trait",
+   "text": "Talking to a camera is easy for her: it is people's eyes that make her freeze, and the little red light does not look back.",
+   "deep": false,
+   "how": "After she has been on the Top Deck with Bex; ask her why the stream was easy and the Quad is not.",
+   "sources": []
+  },
+  "georgie_11": {
+   "who": "georgie",
+   "cat": "trait",
+   "text": "Bex Calloway spent weeks trying to get her on the Top Deck, with arguments good and bad and a great deal of pudding, and she said yes mainly to make it stop.",
+   "deep": false,
+   "how": "Be around the library or the studio in weeks two and three; Pippa keeps count.",
+   "sources": []
+  },
   "georgie_like_1": {
    "who": "georgie",
    "cat": "like",
@@ -5131,6 +5147,14 @@
     }
    ]
   },
+  "georgie_like_8": {
+   "who": "georgie",
+   "cat": "like",
+   "text": "The little red light on a camera (once she has tried it)",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
   "georgie_dislike_1": {
    "who": "georgie",
    "cat": "dislike",
@@ -5277,7 +5301,7 @@
   "georgie_secret": {
    "who": "georgie",
    "cat": "secret",
-   "text": "Georgie is a child and is written as one: she is fourteen, far from home, clever in one narrow blinding way and ordinary in every other. She is never flirted with, never sexualized, never put in revealing clothes, and the cast closes ranks around her (Pippa as self-appointed big sister, Jessica from the suite next door, who tries to brush her hair flat every morning and pins her feather straight, Lilia as distant protector, Hana as the teacher who was once this child, Ashton as an unexpectedly decent older-brother figure, Mama Odalys with biscuits). Her mother died when she was seven; her father, loving and mostly at sea, taught her the game by ship's radio telegram, one move to a message, and it became the language they share. She is not hungry to win and never plays to crush anyone: the game is the language she shares with her father, and she cannot play it worse than she sees it any more than she could speak it badly. She wins because that is simply what happens when she sits down, it often embarrasses her, and the 'sorry' is meant. Her wound is the belief that she is a card-playing machine people are kind to on account of the results. Her contradiction: she will dismantle a twenty-two-year-old without blinking and then cannot ask for the salt. Private joke: she rates the cafeteria puddings out of ten in Ember's voice.\nThe dark turn is hard on her. She is observant in the way prodigies are, and by Day 35 she has noticed from a single casual game that '{H:full} is playing like {H:he} can see my hand, but {H:he} isn't cheating — {H:he}'s just already there.' {H=pippa?She tells nobody: Pippa was the one she told things to.|She tells Pippa, who thinks she is being modest.} Once the collapses begin she has nightmares and stops going out after dark; the adults and older students arrange, without telling her, that she is never alone. The Visitor finds her interesting ('small, and very clear'), plays her casually, sometimes LOSES to her, pays its small stakes at once and is quietly proud of her. A school by-law bars students under sixteen from any stake, the Visitor knows the by-laws and obeys them as it obeys everything, and it would itself refuse — lawfully — if anyone tried to push her into an ante duel. In most runs that keeps her safe. In a Pippa run it does not (author, 9.12.2026; HOSTS.pippa.victims): she challenges it herself under the Charter, which is older than the by-laws, to get her sister back. The cast, and Rowan if he has earned her trust, still make sure she is never alone with it. Around Day 33 she may sign herself up for the Battle Team's reserve slot, with Pippa walking her to the arena. Her arc is small and important: she learns that people would keep her if she never won again, and when it counts she contributes the one thing she really has — she can read the Visitor's lines and call them, for someone else to play.",
+   "text": "Georgie is a child and is written as one: she is fourteen, far from home, clever in one narrow blinding way and ordinary in every other. She is never flirted with, never sexualized, never put in revealing clothes, and the cast closes ranks around her (Pippa as self-appointed big sister, Jessica from the suite next door, who tries to brush her hair flat every morning and pins her feather straight, Lilia as distant protector, Hana as the teacher who was once this child, Ashton as an unexpectedly decent older-brother figure, Mama Odalys with biscuits). Her mother died when she was seven; her father, loving and mostly at sea, taught her the game by ship's radio telegram, one move to a message, and it became the language they share. She is not hungry to win and never plays to crush anyone: the game is the language she shares with her father, and she cannot play it worse than she sees it any more than she could speak it badly. She wins because that is simply what happens when she sits down, it often embarrasses her, and the 'sorry' is meant. Her wound is the belief that she is a card-playing machine people are kind to on account of the results. Her contradiction: she will dismantle a twenty-two-year-old without blinking and then cannot ask for the salt. Private joke: she rates the cafeteria puddings out of ten in Ember's voice.\nThe dark turn is hard on her. She is observant in the way prodigies are, and by Day 35 she has noticed from a single casual game that '{H:full} is playing like {H:he} can see my hand, but {H:he} isn't cheating — {H:he}'s just already there.' {H=pippa?She tells nobody: Pippa was the one she told things to.|She tells Pippa, who thinks she is being modest.} Once the collapses begin she has nightmares and stops going out after dark; the adults and older students arrange, without telling her, that she is never alone. The Visitor finds her interesting ('small, and very clear'), plays her casually, sometimes LOSES to her, pays its small stakes at once and is quietly proud of her. A school by-law bars students under sixteen from any stake, the Visitor knows the by-laws and obeys them as it obeys everything, and it would itself refuse — lawfully — if anyone tried to push her into an ante duel. In most runs that keeps her safe. In a Pippa run it does not (author, 9.12.2026; HOSTS.pippa.victims): she challenges it herself under the Charter, which is older than the by-laws, to get her sister back. The cast, and Rowan if he has earned her trust, still make sure she is never alone with it. Around Day 33 she may sign herself up for the Battle Team's reserve slot, with Pippa walking her to the arena. Her arc is small and important: she learns that people would keep her if she never won again, and when it counts she contributes the one thing she really has — she can read the Visitor's lines and call them, for someone else to play.\nTHE TOP DECK (author, 16.12.2026): from week two Bex Calloway wants her on the stream and asks for weeks, starting with the worst possible word ('mascot') and working up through pudding, dragon-shaped microphone covers and better arguments. Georgie says yes in week three mainly so that it will stop, and finds on air that she can talk: it was never the voices or the numbers, it was people's eyes, and a camera has none. Calling a game into a lens, with Ember beside her and Bex not looking at her, she is fluent, exact and quietly funny. It is the first thing that is hers and not a result, and she asks, very quietly, whether she can come back.",
    "deep": true,
    "how": "",
    "sources": []
@@ -17493,6 +17517,14 @@
    "how": "Miss one of her references.",
    "sources": []
   },
+  "bex_12": {
+   "who": "bex",
+   "cat": "trait",
+   "text": "From her second week she wants Georgie Santa on the Top Deck, not as a mascot but as a caster, and asks every few days, with arguments and bribes; she has never once pointed a lens at her without a yes.",
+   "deep": false,
+   "how": "Crew a Top Deck shift in week two or three, or sit in the library at Midday when Bex comes in carrying pudding.",
+   "sources": []
+  },
   "bex_like_1": {
    "who": "bex",
    "cat": "like",
@@ -17742,7 +17774,7 @@
   "bex_secret": {
    "who": "bex",
    "cat": "secret",
-   "text": "Rebecca Calloway went through nine placements in a big port city and in Wellbourne between six and seventeen. Her survival skill was intelligence in the literal sense: within a day in any new house she knew who was angry with whom, where the money was kept and when to be out. The stream is that skill with an audience — and an audience, unlike a family, cannot send you back as long as you keep being interesting. She is quick, funny, relentless, and has a hard private code: she does not break a child (Georgie is off-limits on air), does not out anyone, and keeps a bargain. Wound: she has never been kept. Contradiction: the island's biggest mouth has told no one a single true thing about herself; even 'Bex' is a broadcast name. Her mentor Vivienne Laurent taught her camera craft and is now half rival — Bex wants to be a journalist, Vivienne is an entertainer, and Bex is starting to see the difference. Ashton was two weeks of fun and a great segment; she is fond of him the way you are fond of a ridiculous dog. Private joke: she keeps a folder called 'DEAD AIR' of the things she chose not to run, and it is her proudest work.\nThe story she has sat on for a year: a first-year tip that Umbra House was not structural damage — an ex-student's name (Josie Hart), a settlement figure, a groundskeeper with keys. She dropped it when the Chancellor's office made it clear the stream's license was a privilege. She has not forgiven herself.\nPlot role: she is first with everything — on air within minutes of the bang at 02:10 on Day 27 ('Chat, did the volcano just burp?'), first with footage of the crater on Day 27, first to say 'Brant Kessler has been found unresponsive' the morning he is found, first to say on air that the collapses are not an illness. The administration leans on her after each; Marrow's people offer her a network job to shape the story. Her arc is from infrastructure to journalist: with support she runs Teobalt's log, {H=pippa?the star plate and Victoria's shoebox|Pippa's photographs} and her own Umbra file, and the stream becomes how the student body learns the truth — which can also expose '{H}' in public (see GUEST.hostChange). She flirts first and fast, on air and off; what she has no script for is someone who wants the off-mic version.",
+   "text": "Rebecca Calloway went through nine placements in a big port city and in Wellbourne between six and seventeen. Her survival skill was intelligence in the literal sense: within a day in any new house she knew who was angry with whom, where the money was kept and when to be out. The stream is that skill with an audience — and an audience, unlike a family, cannot send you back as long as you keep being interesting. She is quick, funny, relentless, and has a hard private code: she does not break a child (Georgie is off-limits on air), does not out anyone, and keeps a bargain. Wound: she has never been kept. Contradiction: the island's biggest mouth has told no one a single true thing about herself; even 'Bex' is a broadcast name. Her mentor Vivienne Laurent taught her camera craft and is now half rival — Bex wants to be a journalist, Vivienne is an entertainer, and Bex is starting to see the difference. Ashton was two weeks of fun and a great segment; she is fond of him the way you are fond of a ridiculous dog. Private joke: she keeps a folder called 'DEAD AIR' of the things she chose not to run, and it is her proudest work.\nThe story she has sat on for a year: a first-year tip that Umbra House was not structural damage — an ex-student's name (Josie Hart), a settlement figure, a groundskeeper with keys. She dropped it when the Chancellor's office made it clear the stream's license was a privilege. She has not forgiven herself.\nPlot role: she is first with everything — on air within minutes of the bang at 02:10 on Day 27 ('Chat, did the volcano just burp?'), first with footage of the crater on Day 27, first to say 'Brant Kessler has been found unresponsive' the morning he is found, first to say on air that the collapses are not an illness. The administration leans on her after each; Marrow's people offer her a network job to shape the story. Her arc is from infrastructure to journalist: with support she runs Teobalt's log, {H=pippa?the star plate and Victoria's shoebox|Pippa's photographs} and her own Umbra file, and the stream becomes how the student body learns the truth — which can also expose '{H}' in public (see GUEST.hostChange). She flirts first and fast, on air and off; what she has no script for is someone who wants the off-mic version.\nGEORGIE (author, 16.12.2026): the 'off-limits' rule was never 'no Georgie on the stream'; it is 'no Georgie on the stream unless she says yes, and nothing about her except what she says herself.' From week two Bex wants her as a caster, the best analytical voice she has ever heard, and lays siege for weeks; under the pitches she has recognized a kid far from home with nobody in the house who notices her, and she wants to give her a room where nobody looks. Vivienne wants 'the cute prodigy' as a segment; Bex refuses, and it is one of the first places she sees the difference between journalism and entertainment.",
    "deep": true,
    "how": "",
    "sources": []
@@ -116433,6 +116465,13 @@
    "text": "He asks her for a game at every nationals and has never won one. She thinks he likes the dragons, and is looking forward to having him in her category next year. She has not noticed that she is his rival.",
    "public": true
   },
+  "georgie>bex": {
+   "v": 0,
+   "from": 10,
+   "label": "neutral",
+   "text": "Bex asks her to be on the stream every few days and brings pudding. Georgie says no and keeps the pudding. After the first stream (week three) they are friends: the studio is the one place where nobody looks at her.",
+   "public": true
+  },
   "livvie>inya": {
    "v": 1,
    "from": 1,
@@ -118020,6 +118059,13 @@
    "from": 0,
    "label": "friends",
    "text": "The mail window knows everything and tells her arrivals and departures only. It drives her mad.",
+   "public": true
+  },
+  "bex>georgie": {
+   "v": 0,
+   "from": 10,
+   "label": "neutral",
+   "text": "From week two she wants her on the Top Deck as a caster and asks every few days, usually carrying pudding. She has never pointed a lens at her without a yes. After the first stream (week three) she is her mentor and the fiercest moderator in chat.",
    "public": true
   },
   "wren>inya": {
