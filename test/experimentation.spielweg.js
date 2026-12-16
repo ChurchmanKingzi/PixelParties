@@ -17,7 +17,7 @@ const zustand = (t, extra = {}) => ({
   deckA: [...t.ps.mainDeck], handA: [...t.ps.hand], ablageA: [...t.ps.discardPile], goldA: t.ps.gold,
   fragen: t.fragen.map(f => f.titel + '/' + f.typ), hopt: t.gs.hoptUsed['experimentation:0'] ?? null, zug: t.gs.turn,
   ausruestung: t.e.cardInstances.filter(c => c.name === 'Diver Helmet').map(c => ({ zone: c.zone, owner: c.owner, hi: c.heroIdx, slot: c.zoneSlot })),
-  mitte: t.events.filter(e => e.n === 'mill_center_reveal' || e.n === 'mill_center_release').map(e => e.n + ':' + (e.cardNames?.[0] || e.cardName) + ':' + (e.dest || '')),
+  mitte: t.events.filter(e => ['mill_center_reveal', 'mill_center_flip', 'mill_center_release', 'play_experimentation'].includes(e.n)).map(e => e.n + ':' + (e.kind || e.cardNames?.[0] || e.cardName) + ':' + (e.dest || '') + (e.faceDown ? ':verdeckt' : '')),
   spielbar: require('../cards/effects/experimentation.js').spellPlayCondition(t.gs, 0, t.e), ...extra,
 });
 const spielen = async (t) => { const r = await H.doPlaySpell(t.room, 0, { cardName: 'Experimentation', handIndex: 0, heroIdx: 0 }); await t.e._runPostChainActions(); return r; };

@@ -1172,7 +1172,7 @@ function ColoredSnowRevealCard({ startX, startY, centerX, centerY, endX, endY, e
 // just sets the start / center / end CSS vars and the cardback / face-up
 // images. Auto-removed by the scheduler that mounted it after the
 // keyframes complete.
-function KassaranFlipCard({ startX, startY, centerX, centerY, endX, endY, endScale, endScaleY, endRot, cardName, cardbackUrl, durationMs, dest, phase }) {
+function KassaranFlipCard({ startX, startY, centerX, centerY, endX, endY, endScale, endScaleY, endRot, cardName, cardbackUrl, durationMs, dest, phase, verdeckt }) {
   const card = CARDS_BY_NAME[cardName];
   const imgUrl = card ? cardImageUrl(card.name) : null;
   // ★ v1259 (Als Befund 20.9.): die Deck-oben-Umdreh-Animation (Chaos
@@ -1188,6 +1188,7 @@ function KassaranFlipCard({ startX, startY, centerX, centerY, endX, endY, endSca
     const sfx = (name) => { if (window.playSFX) window.playSFX(name, { dedupe: 60, category: 'effect' }); };
     // ★ Phase 'in'/'out' (Als Vorgabe 10.10., Slave Trader / Sky Archeologist): die aufgedeckte Karte BLEIBT in der Bildmitte, bis der Spieler entschieden
     // hat (`mill_center_reveal` mit `hold`), und fliegt danach von dort weiter (`mill_center_release`). 'in' = Deck → Mitte + Umdrehen, 'out' = Mitte → Ziel.
+    if (phase === 'in' && verdeckt) { sfx('draw'); return undefined; }   // Experimentation: verdeckt in die Mitte, das Umdrehen (`mill_center_flip`) hat seinen eigenen Klang
     if (phase === 'in') {
       sfx('draw');
       const tr = setTimeout(() => sfx('reveal'), dur * 0.55);
@@ -1208,7 +1209,7 @@ function KassaranFlipCard({ startX, startY, centerX, centerY, endX, endY, endSca
     return () => { clearTimeout(t1); if (t2) clearTimeout(t2); };
   }, []);
   return (
-    <div className={'kassaran-flip-card' + (phase === 'in' ? ' kf-in' : phase === 'out' ? ' kf-out' : '') + (dest === 'deck' && phase !== 'in' ? ' kf-zurueck' : '')}
+    <div className={'kassaran-flip-card' + (phase === 'in' ? ' kf-in' + (verdeckt ? ' kf-verdeckt' : '') : phase === 'halt' ? ' kf-halt' : phase === 'out' ? ' kf-out' : '') + (dest === 'deck' && phase !== 'in' ? ' kf-zurueck' : '')}
       style={{
         '--sx': startX + 'px', '--sy': startY + 'px',
         '--cx': centerX + 'px', '--cy': centerY + 'px',
@@ -53091,7 +53092,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }
       return { ex, ey, es, esy, er };
     };
-    const onMillCenterReveal = ({ owner, cardNames, revealMs, deleteMode, dest, startDelayMs, destHeroIdx, destSlotIdx, destSide, destHandIdx, from, hold, holdKey, geteilt }) => {
+    const onMillCenterReveal = ({ owner, cardNames, revealMs, deleteMode, dest, startDelayMs, destHeroIdx, destSlotIdx, destSide, destHandIdx, from, hold, holdKey, geteilt, faceDown }) => {
       if (!Array.isArray(cardNames) || cardNames.length === 0) return;
       const isMe    = owner === myIdx;
       const perCard = revealMs || 1100;
@@ -53106,7 +53107,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         const id0 = 'hold-' + holdKey;
         setKassaranFlips(prev => [...prev.filter(a => a.holdKey !== holdKey), {
           id: id0, holdKey, phase: 'in', startX: dr0.left, startY: dr0.top, centerX: cx0, centerY: cy0,
-          endX: cx0, endY: cy0, cardName: cardNames[0], cardbackUrl: isMe ? me.cardback : opp.cardback, durationMs: perCard, dest: 'center',
+          endX: cx0, endY: cy0, cardName: cardNames[0], cardbackUrl: isMe ? me.cardback : opp.cardback, durationMs: perCard, dest: 'center', verdeckt: !!faceDown,
         }]);
         // Sicherheitsnetz: eine nie freigegebene Karte (Verbindungsabbruch, Fehler im Effekt) bleibt nicht ewig liegen.
         setTimeout(() => setKassaranFlips(prev => prev.filter(a => a.holdKey !== holdKey)), 90000);
@@ -53199,6 +53200,20 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }]);
       setTimeout(() => setKassaranFlips(prev => prev.filter(a => a.id !== id)), dur + halteMs);
     };
+    // ★ Experimentation: die verdeckt gehaltene Karte dreht sich in der Bildmitte um (`kf-halt`).
+    const onMillCenterFlip = ({ holdKey, revealMs }) => {
+      setKassaranFlips(prev => prev.map(a => (a.holdKey === holdKey ? { ...a, phase: 'halt', verdeckt: false, durationMs: revealMs || 450 } : a)));
+      if (window.playSFX) window.playSFX('reveal', { dedupe: 0, category: 'effect' });
+    };
+    socket.on('mill_center_flip', onMillCenterFlip);
+    // Experimentation: Werkzeuge bearbeiten die Karte in der Bildmitte / weißes Aufleuchten (app-fx-118)
+    const onExperimentation = (d) => {
+      try {
+        if (!d || !window.ppFx118Start) return;
+        window.ppFx118Start({ kind: d.kind });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_experimentation', onExperimentation);
     socket.on('mill_center_reveal', onMillCenterReveal);
     socket.on('mill_center_release', onMillCenterRelease);
     // ── Mischen sichtbar machen (Als Vorgabe 21.8.) ──
@@ -55559,6 +55574,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('chaos_magic_reveal', onChaosMagicReveal);
       socket.off('mill_center_reveal', onMillCenterReveal);
       socket.off('mill_center_release', onMillCenterRelease);
+      socket.off('mill_center_flip', onMillCenterFlip);
+      socket.off('play_experimentation', onExperimentation);
       socket.off('deck_peek_reveal', onDeckPeekReveal);
       socket.off('deck_peek_clear', onDeckPeekClear);
       socket.off('hand_card_materialize', onHandMaterialize);
@@ -62682,7 +62699,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           centerX={anim.centerX} centerY={anim.centerY}
           endX={anim.endX} endY={anim.endY} endScale={anim.endScale} endScaleY={anim.endScaleY} endRot={anim.endRot}
           cardName={anim.cardName} cardbackUrl={anim.cardbackUrl}
-          durationMs={anim.durationMs} dest={anim.dest} phase={anim.phase} />
+          durationMs={anim.durationMs} dest={anim.dest} phase={anim.phase} verdeckt={anim.verdeckt} />
       ))}
       {brackleCatapults.map(b => (
         <BrackleCatapultCard key={b.id}

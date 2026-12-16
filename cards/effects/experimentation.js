@@ -20,12 +20,15 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, heldSeite } = require('./_hooks');
-const { oberste, haltenImZentrum, gibFrei, obenOderUnten, cpuBehaeltOben } = require('./_deck-top-shared');
+const { oberste, haltenImZentrum, umdrehenImZentrum, gibFrei, obenOderUnten, cpuBehaeltOben } = require('./_deck-top-shared');
 const { spielweg, spieleKostenlos } = require('./_free-artifact-shared');
 
 const CARD_NAME = 'Experimentation';
 const HOPT_KEY = 'experimentation';
 const SCHULE = 'Magic Arts';
+const EVENT = 'play_experimentation';
+const WERK_MS = 1900;   // spiegelt PP_FX118.WERK_MS (app-fx-118.jsx)
+const GLOW_MS = 700;    // spiegelt PP_FX118.GLOW_MS
 
 module.exports = {
   requiresTarget: false,
@@ -55,9 +58,14 @@ module.exports = {
       if (!ps || !top || gs.hoptUsed?.[`${HOPT_KEY}:${pi}`] === gs.turn) { gs._spellCancelled = true; return; }
       engine.claimHOPT(HOPT_KEY, pi);   // ab hier ist die Karte gespielt
 
-      // Aufdecken: die Karte liegt in der Bildmitte, bis entschieden ist.
-      const key = await haltenImZentrum(engine, pi, top, { source: CARD_NAME });
+      // Die Karte fliegt VERDECKT in die Bildmitte, Werkzeuge bearbeiten sie (Hämmer, Schraubenzieher, Schlüssel), dann dreht sie sich um und bleibt dort liegen, bis entschieden ist.
+      const key = await haltenImZentrum(engine, pi, top, { source: CARD_NAME, verdeckt: true });
+      engine._broadcastEvent(EVENT, { owner: pi, kind: 'werk' });
+      await engine._delay(WERK_MS);
+      await umdrehenImZentrum(engine, pi, key, top);
       const istArtifact = hasCardType(engine._getCardDB()[top], 'Artifact');
+      // Ein Artifact leuchtet WEISS auf und aktiviert sich (auch wenn es sich danach als unspielbar erweist: dann „otherwise").
+      if (istArtifact) { engine._broadcastEvent(EVENT, { owner: pi, kind: 'glow' }); await engine._delay(GLOW_MS); }
       let gespielt = false;
       let lage = null;
       try {

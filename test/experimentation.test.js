@@ -29,7 +29,30 @@ test('Normal-Artifact (Treasure Chest) wird SOFORT gratis gespielt — ohne Rüc
   const x = E.artefaktNormal;
   assert.equal(x.gespielt, true); assert.equal(x.goldA, 20, '+10 Gold'); assert.deepEqual(x.fragen, [], 'kein „may": keine Rückfrage');
   assert.deepEqual(x.deckA, ['Quick Attack']); assert.deepEqual(x.handA, []); assert.deepEqual(x.ablageA, ['Treasure Chest', 'Experimentation']);
-  assert.deepEqual(x.mitte, ['mill_center_reveal:Treasure Chest:center', 'mill_center_release:Treasure Chest:discard']);
+  // Bildfolge: verdeckt in die Mitte → Werkzeuge → Umdrehen → weißes Aufleuchten (Artifact) → weiter zum Ziel
+  assert.deepEqual(x.mitte, ['mill_center_reveal:Treasure Chest:center:verdeckt', 'play_experimentation:werk:', 'mill_center_flip:Treasure Chest:', 'play_experimentation:glow:', 'mill_center_release:Treasure Chest:discard']);
+});
+
+test('Animation: Nicht-Artifact leuchtet nicht (kein „glow") und fliegt sichtbar zum Deck zurück; unspielbares Artifact leuchtet trotzdem', () => {
+  for (const k of ['keinArtefaktOben', 'keinArtefaktUnten']) {
+    assert.deepEqual(E[k].mitte, ['mill_center_reveal:Quick Attack:center:verdeckt', 'play_experimentation:werk:', 'mill_center_flip:Quick Attack:', 'mill_center_release:Quick Attack:deck'], k);
+  }
+  assert.deepEqual(E.unspielbaresArtefakt.mitte, ['mill_center_reveal:Boots of Hermes:center:verdeckt', 'play_experimentation:werk:', 'mill_center_flip:Boots of Hermes:', 'play_experimentation:glow:', 'mill_center_release:Boots of Hermes:deck']);
+  assert.deepEqual(E.artefaktEquip.mitte.slice(-2), ['play_experimentation:glow:', 'mill_center_release:Diver Helmet:support']);
+});
+
+test('Client: Handler (verdeckter Halt, Umdrehen, Werkzeuge/Glow), CSS, Build und Animation (app-fx-118) verdrahtet; Zeiten gespiegelt; Pixelart-Regeln', () => {
+  const board = lies('public/app-board.jsx'), css = lies('public/style.css'), fx = lies('public/app-fx-118.jsx'), sk = lies('cards/effects/experimentation.js');
+  assert.match(board, /socket\.on\('mill_center_flip', onMillCenterFlip\)/); assert.match(board, /socket\.off\('mill_center_flip', onMillCenterFlip\)/);
+  assert.match(board, /socket\.on\('play_experimentation', onExperimentation\)/); assert.match(board, /socket\.off\('play_experimentation', onExperimentation\)/);
+  assert.match(board, /verdeckt: !!faceDown/); assert.match(board, /kf-halt/);
+  assert.match(css, /\.kassaran-flip-card\.kf-in\.kf-verdeckt/); assert.match(css, /\.kassaran-flip-card\.kf-halt/); assert.match(css, /@keyframes kassaran-flip-halt/);
+  assert.match(lies('scripts/build.js'), /'app-fx-118'/); assert.match(lies('public/index.html'), /app-fx-118\.js/);
+  const ms = (src, re) => Number(src.match(re)[1]);
+  assert.equal(ms(fx, /WERK_MS = (\d+)/), ms(sk, /WERK_MS = (\d+)/)); assert.equal(ms(fx, /GLOW_MS = (\d+)/), ms(sk, /GLOW_MS = (\d+)/));
+  assert.doesNotMatch(fx, /box-shadow|drop-shadow|blur\(|rotate\(|globalAlpha|createLinearGradient|createRadialGradient/, 'Pixelart: keine weichen Schatten, Drehungen, Alpha, Verläufe');
+  assert.match(fx, /playSFX/, 'jede Animation hat Klang');
+  for (const s of ['heavy_impact', 'pull_crack', 'pull_note', 'ui_click', 'elem_wind', 'reveal', 'pull_sparkle']) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'sounds', s + '.ogg')), s);
 });
 
 test('Equipment (Diver Helmet) wird sofort an den gewählten Helden gelegt (Platzwahl), kein Gold gezahlt', () => {
