@@ -101,6 +101,13 @@ test('Bedingungen der Kreatur: „You can only control 1" (Platzierer UND Zonenb
   assert.deepEqual(z.drache, { owner: 0, ktrl: 0 }); assert.deepEqual(z.hpB, [400, 400, 400]);
 });
 
+test('place: auch gefallene und eingefrorene Helden des Gegners sind Gastgeber (Spielgestalter 16.12.2026)', () => {
+  assert.deepEqual(E.gefallenerGastgeber.hpA, [400, 0, 400]);
+  assert.deepEqual(E.gefallenerGastgeber.brettA.filter(k => k.name === 'Burning Skeleton'), [{ name: 'Burning Skeleton', hi: 1, si: 0 }], 'Held 1 ist gefallen');
+  assert.deepEqual(E.eingefrorenerGastgeber.brettA.filter(k => k.name === 'Burning Skeleton'), [{ name: 'Burning Skeleton', hi: 2, si: 0 }], 'Held 2 ist eingefroren');
+  for (const k of ['gefallenerGastgeber', 'eingefrorenerGastgeber']) { assert.deepEqual(E[k].hpB, [400, 400, 400]); assert.deepEqual(E[k].ablageB, [CLOWN]); }
+});
+
 test('Place = Beschwörung: die Platzierung geht über actionPlaceCreature mit `wirtFuehrt` (Engine-Option), kein Held-Level/Abilities nötig', () => {
   const sk = lies('cards/effects/creepy-clown-in-the-box.js');
   assert.match(sk, /actionPlaceCreature\(wahl\.name, pi,[^)]*wirtFuehrt: true/s);

@@ -91,6 +91,19 @@ const SZENEN = {
     await spielen(t, 'Magic Hammer');
     return zustand(t, { drache: inst(t, 'Blue-Ice Dragon') ? { owner: inst(t, 'Blue-Ice Dragon').owner, ktrl: inst(t, 'Blue-Ice Dragon').controller ?? null } : null });
   },
+  // „place": auch Helden, die eingefroren oder gefallen sind, sind Gastgeber. Held 0 des Angreifers ist voll belegt, Held 1 gefallen, Held 2 eingefroren; Wahl: erste Zone (Held 1), dann Held 2 per Antwort
+  gefallenerGastgeber: async () => {
+    const t = szene({ handB: ['Burning Skeleton'], boardA: ['Bird', 'Royal Corgi', 'Mimic'] });
+    t.ps.heroes[1].hp = 0; t.ps.heroes[2].statuses = { frozen: { duration: 2 } };
+    await spielen(t, 'Burning Finger');
+    return zustand(t, { zonen: kreaturen(t, 0).map(k => k.hi) });
+  },
+  eingefrorenerGastgeber: async () => {
+    const t = szene({ handB: ['Burning Skeleton'], boardA: ['Bird', 'Royal Corgi', 'Mimic'], antwort: (tt, pi, cfg, alt) => (cfg?.type === 'zonePick' ? { heroIdx: 2, slotIdx: 0, owner: 0 } : alt(pi, cfg)) });
+    t.ps.heroes[1].hp = 0; t.ps.heroes[2].statuses = { frozen: { duration: 2 } };
+    await spielen(t, 'Burning Finger');
+    return zustand(t, { zonen: kreaturen(t, 0).map(k => k.hi) });
+  },
   // Eigentum: die platzierte Kreatur geht beim Besiegen in die Ablage des Platzierers (Spieler 1)
   eigentum: async () => {
     const t = szene({ handB: ['Burning Skeleton'] });
