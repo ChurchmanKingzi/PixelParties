@@ -73,6 +73,19 @@ test('Höchstens eine Reaktion je Abgang, der Kontrolleur zuerst; jeder weitere 
   assert.deepEqual(y.handA.sort(), ['Bird', 'Royal Corgi']); assert.deepEqual(y.ablageA, ['Homecoming', 'Homecoming']); assert.equal(y.heim.length, 2);
 });
 
+test('Rückflug: ein einziger Flug vom Brett auf den Handplatz (mit Index), Flugstil „heimkehr" — nie auf die Handmitte, nie über die Ablage', () => {
+  for (const k of ['ablegenEigene', 'gegnerHoltHeim', 'schadenstod', 'loeschen', 'insDeck', 'opfer', 'gestohlenStirbt', 'gestohlenBounce']) {
+    const f = E[k].fluege.filter(x => x.nach === 'hand');
+    assert.equal(f.length, 1, k + ': ein Flug zur Hand'); assert.equal(f[0].von, 'support', k); assert.equal(f[0].stil, 'heimkehr', k); assert.equal(f[0].idx, 0, k + ': Handplatz');
+    assert.ok(!E[k].fluege.some(x => x.von === 'support' && x.nach !== 'hand'), k + ': kein Vorab-Flug zur Ablage');
+  }
+  assert.equal(E.schadenstod.fluege.find(x => x.nach === 'hand').groesse, 1, 'Schadenstod: Endgröße der Hand');
+  assert.deepEqual(E.schadenstod.amBrettBeiFrage, ['Bird@00'], 'beim Fenster liegt die Kreatur noch auf ihrem Platz');
+  assert.equal(E.zweiAbgaenge.fluege.filter(x => x.nach === 'hand').map(x => x.idx).join(), '1,1', 'zweiter Rückflug auf den zweiten Platz');
+  assert.deepEqual(E.ohneKarte.fluege, [{ von: 'support', nach: 'discard', idx: null, groesse: null, stil: null }], 'ohne Homecoming bleibt alles beim Alten');
+  const ui = lies('public/app-board.jsx'); assert.match(ui, /flightStyle === 'heimkehr'/); assert.match(ui, /ptLichterSpur 480ms steps\(6\)/);
+});
+
 test('Engine-Vertrag: Verteiler in runHooks, Fenster-Methode, Bounce-Umleitung zum Besitzer', () => {
   const eng = lies('cards/effects/_engine.js');
   assert.match(eng, /_checkCreatureLeftBoardHandReactions\(_gehend, hookCtx\)/); assert.match(eng, /async _checkCreatureLeftBoardHandReactions\(inst, hookCtx\)/);

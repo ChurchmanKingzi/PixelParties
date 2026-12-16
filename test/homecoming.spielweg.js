@@ -24,6 +24,7 @@ const zustand = (t, extra = {}) => ({
   brettA: brett(t, 0), brettB: brett(t, 1), handA: [...t.ps.hand], handB: [...t.pb.hand], ablageA: [...t.ps.discardPile], ablageB: [...t.pb.discardPile],
   geloeschtA: [...t.ps.deletedPile], geloeschtB: [...t.pb.deletedPile], deckA: t.ps.mainDeck.length, deckB: t.pb.mainDeck.length,
   fragen: t.fragen.map(f => f.pi + ':' + f.titel + '/' + f.typ + (f.fenster ? '/fenster' : '')),
+  fluege: t.events.filter(e => e.n === 'play_pile_transfer').map(e => ({ von: e.from, nach: e.to, idx: e.toHandIdx ?? null, groesse: e.finalHandSize ?? null, stil: e.flightStyle || null })),
   heim: t.events.filter(e => e.n === 'play_homecoming').map(e => ({ o: e.owner, h: e.heroIdx, z: e.zoneSlot })), ...extra,
 });
 
@@ -43,9 +44,11 @@ const SZENEN = {
   // Schadenstod (Batch): die Kreatur stirbt, Homecoming bringt sie auf die Hand
   schadenstod: async () => {
     const t = szene({ hand: { 0: [HC] }, board: { 0: [['Bird', 0, 0]] } });
+    let amBrett = null;
+    const a0 = t.antwort; t.antwort = (pi, cfg) => { if (cfg?.type === 'confirm') amBrett = brett(t, 0); return a0(pi, cfg); };
     await t.e.actionDealCreatureDamage('Test', t.insts['0Bird'], 9999, 'other', { sourceOwner: 1 });
     await t.e._runPostChainActions?.();
-    return zustand(t);
+    return zustand(t, { amBrettBeiFrage: amBrett });
   },
   // Löschen (Gelöscht-Stapel): statt zu Gelöscht geht sie zur Hand
   loeschen: async () => {

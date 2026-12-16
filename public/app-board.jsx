@@ -52625,6 +52625,51 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           }
         }, 60);
       }
+      // ★ 16.12.2026 — Flugstil 'heimkehr' (Homecoming, Spielgestalter: „der Rückflug in die Hand soll mit ein paar Particles begleitet sein") — PIXELART: ein harter warmer Doppelring um die Karte,
+      // darauf blinken acht kleine Sternchen (4×4, zwei Töne, `steps(1)`), und hinter der Karte bleiben im Bildtakt Funken (4×4 Pixel, kleine Herzchen-Quadrate in Rosa, Gelb, Weiß)
+      // zurück und sinken in ganzen Schritten ab. Feste Palette, nur ganzzahlige Verschiebungen, kein Schein.
+      if (flightStyle === 'heimkehr') {
+        card.style.overflow = 'visible';
+        card.style.boxShadow = '0 0 0 2px #f8ca21, 0 0 0 4px #aa5300';
+        const FUNKEN = [['#ffffff', '#f8ca21'], ['#f8ca21', '#ff9a1a'], ['#fc69c6', '#be0e0e'], ['#ffffff', '#fc69c6']];
+        const lagen = [[8, 4], [50, -2], [92, 6], [102, 34], [96, 70], [60, 102], [18, 98], [-2, 56]];
+        const anzahl = Math.min(lagen.length, ppFxN(lagen.length));
+        for (let i = 0; i < anzahl; i++) {
+          const [lx, ty] = lagen[i];
+          const b = FUNKEN[i % FUNKEN.length];
+          const e = document.createElement('i');
+          e.setAttribute('data-pp-px', 'aus');
+          e.style.cssText = [
+            'position:absolute', 'display:block', 'pointer-events:none', 'z-index:2', 'width:6px', 'height:6px', 'margin:-3px 0 0 -3px', 'border-radius:0',
+            `left:${lx}%`, `top:${ty}%`, `background:${b[0]}`, `--c1:${b[0]}`, `--c2:${b[1]}`, 'box-shadow:0 0 0 1px #2a0404',
+            `animation:ptLichterBlink 360ms steps(1) ${-((i * 83) % 360)}ms infinite`,
+          ].join(';');
+          card.appendChild(e);
+        }
+        const spurStart = (laneDelay || 0);
+        const spurEnde = spurStart + Math.round(durationMs * 0.92);
+        const t0 = Date.now();
+        const spurTakt = setInterval(() => {
+          const t = Date.now() - t0;
+          if (t < spurStart) return;
+          if (t > spurEnde || !card.isConnected) { clearInterval(spurTakt); return; }
+          const r = card.getBoundingClientRect();
+          if (!r.width) return;
+          for (let k = 0; k < 2; k++) {
+            const sp = document.createElement('i');
+            const farbe = FUNKEN[Math.floor(Math.random() * FUNKEN.length)][Math.random() < 0.5 ? 0 : 1];
+            sp.setAttribute('data-pp-px', 'aus');
+            sp.style.cssText = [
+              'position:fixed', 'display:block', 'pointer-events:none', 'z-index:10199', 'width:4px', 'height:4px', 'border-radius:0',
+              `left:${2 * Math.round((r.left + Math.random() * r.width) / 2)}px`, `top:${2 * Math.round((r.top + Math.random() * r.height) / 2)}px`, `background:${farbe}`, 'box-shadow:0 0 0 1px #2a0404',
+              `--gsx:${2 * Math.round((Math.random() - 0.5) * 14)}px`, `--gsy:${2 * Math.round(6 + Math.random() * 10)}px`,
+              'animation:ptLichterSpur 480ms steps(6) forwards',
+            ].join(';');
+            document.body.appendChild(sp);
+            setTimeout(() => sp.remove(), 500);
+          }
+        }, 50);
+      }
       if (flightStyle === 'glitzer') {
         card.style.boxShadow = '0 0 16px rgba(255,241,150,.95), 0 0 34px rgba(255,217,102,.55)';
         card.style.overflow = 'visible';

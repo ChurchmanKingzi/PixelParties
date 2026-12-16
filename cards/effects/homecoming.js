@@ -50,6 +50,7 @@ module.exports = {
     if (!inst) return;
     inst._returnToHand = true;
     inst._returnToHandBesitzer = true;
+    inst._heimkehrFlug = true;   // der Rückflug auf die Hand läuft mit Funken (Flugstil 'heimkehr', app-board.jsx)
     engine._broadcastEvent(EVENT, { owner: info.fromSeite ?? engine.physicalSide(inst), heroIdx: info.fromHeroIdx ?? inst.heroIdx, zoneSlot: info.fromSlot ?? inst.zoneSlot });
     engine.log('homecoming', { player: engine.gs.players[pi]?.username, creature: inst.name, owner: engine.gs.players[info.besitzer]?.username });
     await engine._delay(HOME_MS);

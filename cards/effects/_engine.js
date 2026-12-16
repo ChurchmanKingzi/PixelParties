@@ -16365,9 +16365,13 @@ class GameEngine {
         if (targetCard._deathClaim) this._sendDeathClaimHold(targetCard);
       }
     }
+    // ★ 16.12.2026 (Homecoming): das Hand-Fenster „Kreatur verlässt das Brett" öffnet VOR dem Vorab-Flug zur Ablage — wird es gespielt, fliegt die Karte nur einmal, vom Brett auf ihren Handplatz.
+    if (targetCard.zone === ZONES.SUPPORT && !targetCard._deathClaim && !opts.skipPileTransfer) {
+      await this._checkCreatureLeftBoardHandReactions(targetCard, { fromZone: ZONES.SUPPORT, fromOwner: this.physicalSide(targetCard), fromHeroIdx: targetCard.heroIdx, fromZoneSlot: targetCard.zoneSlot, toZone: 'discard', source, sourceOwner: opts.sourceOwner });
+    }
     // Beanspruchter Kadaver: kein Flug zum Stapel — er geht gleich
     // von seiner Zone aus in die Hand oder in die neue Zone.
-    if (!opts.skipPileTransfer && !targetCard._deathClaim) {
+    if (!opts.skipPileTransfer && !targetCard._deathClaim && !targetCard._heimkehrFlug) {
       const fromZone = targetCard.zone;
       const isBoardZone = fromZone === ZONES.SUPPORT
         || fromZone === ZONES.ABILITY
@@ -18024,7 +18028,9 @@ class GameEngine {
         ...(_brettSeite !== owner ? { fromOwner: _brettSeite, toOwner: owner } : {}),
         fromHeroIdx: cardInstance.heroIdx, fromSlotIdx: cardInstance.zoneSlot,
         toHandIdx: handForOwner.length,
+        ...(cardInstance._heimkehrFlug ? { flightStyle: 'heimkehr', finalHandSize: handForOwner.length + 1 } : {}),   // Homecoming: Heimkehr-Flug mit Funken, zielt auf den Handplatz
       });
+      delete cardInstance._heimkehrFlug;
     }
 
     // Generic area→discard transfer animation. Mirror of the
@@ -55815,7 +55821,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (opts.fenster && zone === ZONES.SUPPORT && !(await this.kreaturBetroffen(inst, 'destroy', opts.source ?? opts.sourceName ?? null, { sourceOwner: opts.sourceOwner, detail: 'discard' }))) return false;
     // W73d (Leafagami Snake): die Ability bleibt liegen, der Kontrolleur zieht — der Abwurf gilt für den Aufrufer (Kosten!) trotzdem als erfolgt.
     if (await this.abilityEntfernungVerhindert(inst, ZONES.DISCARD, opts)) return true;
-    if (zone === ZONES.SUPPORT) {
+    // ★ 16.12.2026 (Homecoming): Fenster VOR dem Vorab-Flug zur Ablage; wird die Karte heimgeholt, fliegt sie nur einmal, vom Brett auf ihren Handplatz.
+    if (zone === ZONES.SUPPORT) await this._checkCreatureLeftBoardHandReactions(inst, { fromZone: ZONES.SUPPORT, fromOwner: this.physicalSide(inst), fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot, toZone: 'discard', source: opts.source ?? opts.sourceName ?? null, sourceOwner: opts.sourceOwner });
+    if (zone === ZONES.SUPPORT && !inst._heimkehrFlug) {
       // ★★ v1143b: ein Cross-Side-Anhaengsel („Forbidden Curse of Aging"
       // am gegnerischen Helden) landet in der Ablage seines
       // URSPRUENGLICHEN Besitzers — der Flug muss dorthin, nicht zur
@@ -64372,6 +64380,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     if ((e.inst.counters.handLimitReduction || 0) !== 0) {
       handLimitAffectedOwners.add(e.inst.owner);
     }
+    // ★ 16.12.2026 (Homecoming): das Hand-Fenster „Kreatur verlässt das Brett" öffnet HIER, solange die Kreatur noch auf ihrem Platz liegt (nicht erst im Abgangs-Haken nach der
+    // Ablage): die Karte fliegt dann gleich vom Brett auf ihren Handplatz und macht keinen Umweg über den Ablagestapel. Eine beanspruchte Leiche (`_claim`) geht ohnehin in die Hand/Zone.
+    if (!_claim) await this._checkCreatureLeftBoardHandReactions(e.inst, { fromZone: ZONES.SUPPORT, fromOwner: physicalSide, fromHeroIdx: e.inst.heroIdx, fromZoneSlot: e.inst.zoneSlot, toZone: 'discard', source: e.source, sourceOwner: e.sourceOwner });
     const supSlot = ps?.supportZones?.[e.inst.heroIdx]?.[e.inst.zoneSlot];
     if (supSlot) {
       const idx = supSlot.indexOf(e.inst.name);
@@ -64441,6 +64452,13 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
       if (_gerettet) {
         _creatureDest = 'rescued';
+      } else if (!(effectiveCd && hasCardType(effectiveCd, 'Token')) && e.inst._returnToHand && e.inst._returnToHandBesitzer && e.inst._heimkehrFlug) {   // nur Homecoming (The White Eye bleibt beim alten Vorrang)
+        // ★ Homecoming („added back to its original owner's hand"): geht dem Löschen/Ablegen vor — wie im `actionMoveCard`-Weg, wo die Umleitung zur Hand VOR dem Löschen greift.
+        delete e.inst._returnToHand; delete e.inst._returnToHandBesitzer;
+        creatureDiscardPs.hand.push(e.inst.name);
+        this._trackCard(e.inst.name, e.inst.originalOwner, ZONES.HAND);
+        _creatureDest = 'hand';
+        this.log('card_added_to_hand', { player: creatureDiscardPs.username, card: e.inst.name, by: 'Homecoming' });
       } else if ((effectiveCd && hasCardType(effectiveCd, 'Token')) || _selbstLoeschend) {
         // W5a: ein Token verschwindet vollstaendig; nur eine echte Karte darunter (Biomancy/Boulder) wird gelöscht.
         // W64a (Al): Inyas Fantasy Buddy — die Spell-Karte darunter geht in die ABLAGE ihres Besitzers (Ghazma/Selbstlöschen: gelöscht).
@@ -64483,6 +64501,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         fromHeroIdx: e.inst.heroIdx,
         fromSlotIdx: e.inst.zoneSlot,
         _creatureDeath: true,
+        // Landet die Karte auf der Hand (White Eye, Homecoming), zielt der Flug auf IHREN Handplatz — ohne Platz fiele er auf die Mitte des Handbereichs zurück.
+        ...(_creatureDest === 'hand' && creatureDiscardPs ? { toHandIdx: creatureDiscardPs.hand.length - 1, finalHandSize: creatureDiscardPs.hand.length } : {}),
+        ...(_creatureDest === 'hand' && e.inst._heimkehrFlug ? { flightStyle: 'heimkehr' } : {}),
       });
     }
     // W16d (C03-07): Ziel der Karte fuer die Todes-Hooks (siehe actionMoveCard-Pfad): 'discard' | 'deleted' | 'rescued' | null (beansprucht).
