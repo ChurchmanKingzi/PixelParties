@@ -104,6 +104,8 @@ test('Missing Parts erst nach Damage Fees; die Schuld bleibt stehen, solange nic
   e.gs.hoptUsed['debt-missing-parts:0'] = 5;
   assert.equal(LP.veto(e, 0, eff(SHREDDER)), true, 'kein Kauf, kein Gold-Effekt: die Schuld treibt Missing Parts im nächsten Zug');
   e.gs.players[0].hand.push('Pocket Catapult');
+  assert.equal(LP.veto(e, 0, eff(SHREDDER)), true, '−20 mit Missing Parts: 200 Schaden je Zug sind mehr wert als der Kauf');
+  e.gs.players[0].gold = -5;
   assert.equal(LP.vorrang(e, 0, eff(SHREDDER)), 1, 'Pocket Catapult wird ab 0 mit Kents Kredit bezahlbar');
   e.gs.players[0].gold = 7;
   assert.equal(LP.veto(e, 0, eff(SHREDDER)), true, 'nie bei Gold ≥ 0');
@@ -132,6 +134,15 @@ test('Loan Shredder vor einem Helden-Effekt mit Goldkosten (Vena), nicht vor den
   delete e.gs.hoptUsed['hero-effect:Vena, the Bounty Huntress:0:2'];
   e.gs.players[0].hand.push(PRINTER);
   assert.equal(LP.shredderJetzt(e, 0), false, 'erst Money Printer spielen (nur im Minus spielbar)');
+});
+
+test('Loan Shredder lässt die Schuld stehen, solange Missing Parts damit mindestens 100 Schaden je Zug macht', () => {
+  const e = neu({ phase: 4, gold: -9, hand: ['Inventing'], brett: [SHREDDER, PARTS] });
+  e.gs.players[0].heroes[2].name = 'Vena, the Bounty Huntress';
+  e.gs.hoptUsed['debt-missing-parts:0'] = 5;   // Missing Parts hat diesen Zug schon gefeuert
+  assert.equal(LP.shredderJetzt(e, 0), true, '−9: 90 Schaden, Venas Schuss ist mehr wert');
+  e.gs.players[0].gold = -10;
+  assert.equal(LP.shredderJetzt(e, 0), false, '−10: 100 Schaden je Zug, die Schuld bleibt');
 });
 
 test('Ohne Zweck für die Action kostet Kents Sperre nichts: Schulden schon in Main Phase 1', () => {

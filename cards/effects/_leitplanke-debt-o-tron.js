@@ -30,7 +30,8 @@
 //     Modelle der Hand sind nur im Minus spielbar). Loan Shredder setzt darum nur auf 0, wenn
 //     gleich danach Gold ausgegeben wird: ein Helden-Effekt mit Goldkosten (Vena), ein Artefakt der
 //     Hand (ab 0 mit Kents Kredit) oder eine Action, die etwas zu tun hat — und erst nach Missing
-//     Parts, Damage Fees und den Modellen der Hand. Nie bei Gold ≥ 0.
+//     Parts, Damage Fees und den Modellen der Hand. Nie bei Gold ≥ 0 und nie, solange Missing Parts
+//     mit der Schuld mindestens SCHULD_WERT (100) Schaden je Zug macht.
 //
 //  Umsetzung:
 //    veto 'artefakt'        Überziehung vor der Action (1).
@@ -46,6 +47,7 @@
 const DF = 'Debt-O-Tron Damage Fees';
 const MISSING_PARTS = 'Debt-O-Tron Model Missing Parts';
 const LOAN_SHREDDER = 'Debt-O-Tron Model Loan Shredder';
+const SCHULD_WERT = 100;   // Schaden von Missing Parts je Zug, ab dem der Loan Shredder die Schuld stehen lässt (6)
 const MONEY_PRINTER = 'Debt-O-Tron Model Money Printer';
 const BACKUP_DUPLICATOR = 'Debt-O-Tron Model Backup Duplicator';
 const SCRAP_PLOW = 'Debt-O-Tron Model Scrap Plow';
@@ -310,6 +312,11 @@ function shredderJetzt(engine, pi) {
   if (g >= 0) return false;
   if (dfJetzt(engine, pi)) return false;
   if (modellWirdSpielbar(engine, pi, null, g)) return false;   // erst die Modelle der Hand (nur im Minus spielbar)
+  // Missing Parts auf dem Brett trifft jeden Zug für 10 × Schuld: ab SCHULD_WERT Schaden ist die Schuld mehr wert als ein
+  // Kauf (Venas Schuss: 150 und danach gleich wieder flache Schuld). Messung 16.12.2026: Ø Schuld beim Schuss nur −4,
+  // weil der Shredder für Vena zurücksetzte.
+  const mp = brettModelle(engine, pi, MISSING_PARTS).length;
+  if (mp > 0 && mp * 10 * -g >= SCHULD_WERT) return false;
   const kredit = shared().hasLivingKent(engine, pi) ? shared().KENT_OVERDRAFT : 0;
   // Helden-Effekt mit Goldkosten, in diesem Zug noch frei.
   for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
