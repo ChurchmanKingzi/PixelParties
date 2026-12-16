@@ -26,8 +26,9 @@ const { eligibleIndicesWithoutResolving } = require('./_hand-resolve');
 const CARD_NAME = 'The Light Brigade Marches';
 const HOPT_KEY = 'the-light-brigade-marches';
 const MAX_LOESCHEN = 3;
-// Zeiten der Prozession (ms) — spiegeln PP_FX126 (app-fx-126.jsx): Auftritt, Marsch MIT Karten, Marsch ohne Karten, Rast an den Stapeln, Abgang, Abstand zwischen zwei Kartenflügen.
-const LB = { ENTER: 350, LEG_KARTEN: 1100, LEG_LEER: 900, PAUSE: 200, EXIT: 450, STAFFEL: 130 };
+// Zeiten der Prozession (ms) — spiegeln PP_FX126 (app-fx-126.jsx): Auftritt, Marsch MIT Karten, Marsch ohne Karten, Rast an den Stapeln, Abgang, Abstand zwischen zwei Kartenflügen (klein: die Karten fliegen dicht beieinander),
+// LANDUNG = die Karten landen so viel NACH der Spitze am Stapel (sie fliegen etwas langsamer als die Spitze, damit die Eskorte mithält: sie landen, wenn die Mitte der Formation ankommt).
+const LB = { ENTER: 350, LEG_KARTEN: 1500, LEG_LEER: 850, PAUSE: 700, EXIT: 400, STAFFEL: 45, LANDUNG: 300, REIHE: 200 };
 
 function schonGespielt(gs, pi) { return gs.hoptUsed?.[`${HOPT_KEY}:${pi}`] === gs.turn; }
 
@@ -125,7 +126,7 @@ module.exports = {
         const beine = (nDel > 0 ? LB.LEG_KARTEN + LB.PAUSE : 0) + LB.LEG_LEER + LB.PAUSE + LB.LEG_KARTEN;
         engine._broadcastEvent('play_zone_animation', {
           type: 'light_brigade_march', owner: pi, heroIdx: -1, zoneSlot: -1, nDel, nAdd: holen.length, zeiten: LB,
-          duration: LB.ENTER + beine + LB.EXIT + 800,
+          duration: LB.ENTER + beine + LB.EXIT + 4 * LB.REIHE + 800,
         });
         await engine._delay(LB.ENTER);
       }
@@ -141,7 +142,7 @@ module.exports = {
           const vorher = geloeschtGesamt(engine);
           const idx = ps.hand[c.handIndex] === c.cardName ? c.handIndex : ps.hand.lastIndexOf(c.cardName);
           if (idx < 0) continue;
-          await engine.deleteFromPile(pi, 'hand', c.cardName, { handIdx: idx, source: CARD_NAME, sourceOwner: pi, flug: mitAnimation ? { flugMs: Math.max(500, LB.LEG_KARTEN - versatz) } : {} });
+          await engine.deleteFromPile(pi, 'hand', c.cardName, { handIdx: idx, source: CARD_NAME, sourceOwner: pi, flug: mitAnimation ? { flugMs: Math.max(500, LB.LEG_KARTEN + LB.LANDUNG - versatz) } : {} });
           if (geloeschtGesamt(engine) > vorher) tatsaechlich++;
         }
         engine.sync();
@@ -161,14 +162,14 @@ module.exports = {
         if (mitAnimation) {
           engine._broadcastEvent('play_pile_transfer', {
             owner: pi, cardName: name, from: 'discard', to: 'hand', toHandIdx: handVorher + geholt, finalHandSize: handVorher + soll, zielLayout: true,
-            flugMs: Math.max(500, LB.LEG_KARTEN - k * LB.STAFFEL),
+            flugMs: Math.max(500, LB.LEG_KARTEN + LB.LANDUNG - k * LB.STAFFEL),
           });
         }
         const inst = await engine.addCardFromDiscardToHand(pi, name, pi, { source: CARD_NAME });
         if (inst) geholt++;
         engine.sync();
       }
-      if (mitAnimation) await engine._delay(Math.max(0, LB.LEG_KARTEN - (soll - 1) * LB.STAFFEL) + LB.EXIT);
+      if (mitAnimation) await engine._delay(Math.max(0, LB.LEG_KARTEN - (soll - 1) * LB.STAFFEL) + LB.EXIT + 4 * LB.REIHE);   // + die Nachzügler der letzten Etappe
       engine.log('light_brigade_marches_done', { player: ps.username, deleted: tatsaechlich, added: geholt });
       engine.sync();
     },

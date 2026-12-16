@@ -9,7 +9,7 @@
 //  Klang: Fanfare beim Auftritt (zwei `pull_note`), Marschschritte im Takt (`footstep`), `placement` beim Erreichen von Gelöscht-Stapel und Ablage, Abtritt mit `pull_sparkle`.
 // Alle Namen tragen das Präfix `ppFx126`/`PP_FX126` (alle app-*.jsx teilen EINEN globalen Gültigkeitsbereich); Hilfen: `HeroIdleAnims`/`ppFxZelleFuer` (app-board.jsx), `ppFx27Raster` (app-fx-27.jsx).
 
-const PP_FX126 = { ENTER: 350, LEG_KARTEN: 1100, LEG_LEER: 900, PAUSE: 200, EXIT: 450 };
+const PP_FX126 = { ENTER: 350, LEG_KARTEN: 1500, LEG_LEER: 850, PAUSE: 700, EXIT: 400, REIHE: 200 };
 // Reihenfolge der Prozession: je Reihe ein oder zwei Helden (Grundformen der Light Brigade, wie im Ratssaal der Light Brigade Conference).
 const PP_FX126_REIHEN = [
   ['lolek-the-shard-knight'],
@@ -49,11 +49,13 @@ function ppFx126Marsch(p) {
     beine.push({ von: wps[i], nach: wps[i + 1], t0: t, t1: t + dauer, karten: mitKarten });
     t += dauer + (i < wps.length - 2 ? Z.PAUSE : 0);
   }
-  const tEnde = t, tAus = tEnde + Z.EXIT;
-  const GAP = 32 * S, SEITE = 13 * S;
-  // Weg mit Anlauf VOR der Hand (die Nachfolgenden stehen zu Beginn in Formation dahinter)
-  const d0 = (() => { const a = wps[0], b = wps[1]; const L = Math.hypot(b.x - a.x, b.y - a.y) || 1; return { x: (b.x - a.x) / L, y: (b.y - a.y) / L }; })();
-  const anlauf = GAP * PP_FX126_REIHEN.length + 4 * S;
+  const R = PP_FX126_REIHEN.length, LAG = Z.REIHE;                 // jede Reihe geht dieselbe Spur LAG ms nach der Reihe davor (gleiche Geschwindigkeit, gleicher Abstand; an den Stapeln rücken alle nach)
+  const tEnde = t, tAus = tEnde + (R - 1) * LAG + Z.EXIT;
+  const SEITE = 13 * S;
+  // Weg mit Anlauf VOR der Hand: alle marschieren während des Auftritts mit der Geschwindigkeit der ersten Etappe herein
+  const L0 = Math.hypot(wps[1].x - wps[0].x, wps[1].y - wps[0].y) || 1, v0 = L0 / Math.max(1, beine[0].t1 - beine[0].t0);   // px/ms
+  const d0 = { x: (wps[1].x - wps[0].x) / L0, y: (wps[1].y - wps[0].y) / L0 };
+  const anlauf = v0 * (Z.ENTER + (R - 1) * LAG) + 4 * S;
   const pts = [{ x: wps[0].x - d0.x * anlauf, y: wps[0].y - d0.y * anlauf }, ...wps];
   const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
   const wpDist = wps.map((_, i) => cum[i + 1]);
@@ -63,8 +65,8 @@ function ppFx126Marsch(p) {
     const a = pts[i - 1], b = pts[i], L = (cum[i] - cum[i - 1]) || 1, u = (s - cum[i - 1]) / L;
     return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, hx: (b.x - a.x) / L, hy: (b.y - a.y) / L };
   };
-  const spitze = (zeit) => {   // zurückgelegte Strecke der Spitze (Anlauf eingerechnet: bei Zeit 0 steht sie am Handpunkt)
-    if (zeit <= Z.ENTER) return wpDist[0];
+  const wegBei = (zeit) => {   // zurückgelegte Strecke einer Reihe zur (um ihre Verzögerung verschobenen) Zeit
+    if (zeit <= Z.ENTER) return wpDist[0] - v0 * (Z.ENTER - zeit);
     for (let i = 0; i < beine.length; i++) {
       const b = beine[i];
       if (zeit < b.t0) return wpDist[i];
@@ -102,11 +104,11 @@ function ppFx126Marsch(p) {
         for (let s = b.t0 + 120; s < b.t1; s += 300) marker.push([s, () => SFX('footstep', { rate: 0.85 + (i % 2) * 0.1, volume: 0.32 })]);
         marker.push([b.t1, () => SFX(i === beine.length - 1 ? 'pull_sparkle' : 'placement', { rate: i === beine.length - 1 ? 1.1 : 0.75, volume: 0.55 })]);
       });
-      marker.push([tEnde + 60, () => SFX('pull_sparkle', { rate: 1.3, volume: 0.45 })]);
+      marker.push([tEnde + (R - 1) * LAG + 60, () => SFX('pull_sparkle', { rate: 1.3, volume: 0.45 })]);
       marker.sort((a, b) => a[0] - b[0]);
       let mi = 0, letzt = -1;
       const rasterStufe = (zeit, an) => {   // 0 = unsichtbar, 1 = Schachbrett, 2 = voll; `an`: Auftritt (true) oder Abtritt
-        const u = an ? (zeit - 0) / 240 : (tAus - zeit) / 240;
+        const u = an ? zeit / 240 : (tAus - zeit) / 240;
         return u <= 0 ? 0 : u < 0.5 ? 1 : 2;
       };
       const schritt = () => {
@@ -118,16 +120,14 @@ function ppFx126Marsch(p) {
         if (fr !== letzt) {
           letzt = fr;
           ctx.clearRect(0, 0, gw, gh);
-          const sH = spitze(zeit);
-          const marschiert = beine.some(b => zeit >= b.t0 && zeit <= b.t1);
-          const stufe = zeit < Z.ENTER ? rasterStufe(zeit, true) : (zeit > tEnde ? rasterStufe(zeit, false) : 2);
+          const marschiert = (r) => { const z = zeit - r * LAG; return z < Z.ENTER || beine.some(b => z >= b.t0 && z <= b.t1); };
+          const stufe = zeit < 240 ? rasterStufe(zeit, true) : (zeit > tAus - 240 ? rasterStufe(zeit, false) : 2);
           if (stufe > 0) {
             // zeichnen nach Tiefe (Füße weiter unten = später)
             const arr = figuren.map((f, i) => {
-              const s = sH - f.reihe * GAP;
-              const q = punktBei(s);
+              const q = punktBei(wegBei(zeit - f.reihe * LAG));
               const lx = -q.hy * f.seite * SEITE, ly = q.hx * f.seite * SEITE;   // seitlich zur Marschrichtung
-              return { f, i, x: q.x + lx, y: q.y + ly, hx: q.hx, hy: q.hy };
+              return { f, i, x: q.x + lx, y: q.y + ly, hx: q.hx, hy: q.hy, geht: marschiert(f.reihe) };
             }).sort((a, b) => a.y - b.y);
             for (const a of arr) {
               const { meta, img } = a.f.e;
@@ -135,7 +135,7 @@ function ppFx126Marsch(p) {
               const fx = Number.isFinite(meta.faceX) ? meta.faceX : fw / 2, fy = Number.isFinite(meta.footY) ? meta.footY : fh - 2;
               if (Math.abs(a.hx) > 0.25) flip.set(a.i, a.hx < 0);
               const gespiegelt = !!flip.get(a.i);
-              const hop = marschiert && (Math.floor((zeit + a.i * 70) / 150) % 2 === 0) ? 1 : 0;
+              const hop = a.geht && (Math.floor((zeit + a.i * 70) / 150) % 2 === 0) ? 1 : 0;
               const cx = Math.round(a.x / S), cy = Math.round(a.y / S) - hop;
               const f = (frame0[a.i] + Math.floor(zeit / ms)) % frames;
               // Schatten (harte Kanten, zwei Zeilen)

@@ -42,10 +42,10 @@ test('Drei löschen → vier aus der Ablage: Hand −3 +4, die gelöschten Karte
   assert.equal(d.hopt, true);
 });
 
-test('Flüge: gelöschte Karten Hand → Gelöscht, geholte Ablage → Hand, jeweils mit gestaffelter Flugdauer (landen zusammen)', () => {
+test('Flüge: gelöschte Karten Hand → Gelöscht, geholte Ablage → Hand, dicht gestaffelt (45 ms), langsam (Flugdauer = Marsch + 300 ms, damit die Eskorte mithält) — sie landen zusammen', () => {
   const f = E.drei.flug;
-  assert.deepEqual(f.filter(x => x.startsWith('hand>deleted')).map(x => x.split(':')[2]), ['1100', '970', '840']);
-  assert.deepEqual(f.filter(x => x.startsWith('discard>hand')).map(x => x.split(':')[2]), ['1100', '970', '840', '710']);
+  assert.deepEqual(f.filter(x => x.startsWith('hand>deleted')).map(x => x.split(':')[2]), ['1800', '1755', '1710']);
+  assert.deepEqual(f.filter(x => x.startsWith('discard>hand')).map(x => x.split(':')[2]), ['1800', '1755', '1710', '1665']);
   assert.ok(f.every(x => !x.startsWith('hand>discard') || x.includes(CARD)), 'nur die gespielte Karte selbst geht in die Ablage');
 });
 
