@@ -33,8 +33,8 @@ Dunkel, Arbeitslicht, Taschenlampe zwischen den Zähnen. Maisie entzückt („TW
 
 **Code-Szenen** (3, zusammen ~1141 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_maisie_night` — 71-q-maisie.js:272 · ~996 Wörter
-- `q_maisie_alone_mood` — 71-q-maisie.js:532 · ~81 Wörter
-- `q_maisie_gani_mood` — 71-q-maisie.js:543 · ~64 Wörter
+- `q_maisie_alone_mood` — 71-q-maisie.js:525 · ~81 Wörter
+- `q_maisie_gani_mood` — 71-q-maisie.js:536 · ~64 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_maisie_night` → `q_maisie_night` 21:45–23:15

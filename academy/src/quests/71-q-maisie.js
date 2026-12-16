@@ -39,11 +39,11 @@
 //     bzw. −2 (Lampe). Verpasst: sie tut es allein (q_maisie_night = "alone"), erzählt es am nächsten Tag. Stufe 3.
 //   SENDUNG q_maisie_show (Sendetag 18:10–19:10; Maisie holt Rowan auf dem Campus): Scrap Plow für die Kamera, er läuft (flüssig mit
 //     Wren und Junho, ruckelnd nur mit Wren, hölzern ohne; fehlende Teile, fehlende Anlage erzählt); Bex vergisst einen Satz lang zu
-//     reden. Duell gegen Maisies Show-Deck „Live Wire“ (Quest-Fassung academy/data/decks/figures/maisie_show.txt: Steam Dwarfs unter
-//     Magenta, Layn und Alice, dazu 3 Scrap Plow und 2 Damage Fees; „no credit on live telly“), normale Regeln, Skills gelten, mustWin:
-//     false. Warum nicht das Bibel-Deck: Die CPU geht nie freiwillig ins Minus, also kommen Debt-O-Tron-Modelle nie aufs Brett; Matchup
-//     CPU gegen CPU (PP_TRAIN, horizon 2) gegen Rowans Startdeck „Gather That Storm!“: Overdraft Mk. III 0 von 24, Live Wire 42 von 96
-//     (Rowan 56 %, Ziel 55–70 %; mit Kent statt Layn 23 von 96, Rowan 76 %; O-261). Während der Partie steht der Plow vom Probelauf am Rand (PLOW_WATCH). Ende: der Plow
+//     reden. Duell gegen Maisies eigenes Deck „Overdraft Mk. III“ (academy_maisie: Kent, Kazena, Vena, Debt-O-Trons; Gani sagt „no
+//     credit on live telly“, sie bringt es trotzdem), normale Regeln, Skills gelten, mustWin: false. Matchup CPU gegen CPU (PP_TRAIN,
+//     horizon 2) gegen Rowans Startdeck „Gather That Storm!“ (Messung 16.12.2026): Maisie 77 von 200, Rowan 61,5 % (Ziel 55–70 %).
+//     Bis 16.12.2026 lief hier die Quest-Fassung „Live Wire“ (Steam Dwarfs), weil die CPU nicht ins Minus ging; das ist behoben
+//     (Leitplanke cards/effects/_leitplanke-debt-o-tron.js). Während der Partie steht der Plow vom Probelauf am Rand (PLOW_WATCH). Ende: der Plow
 //     dreht den Kopf zu Maisie und hebt einen Arm (nur mit Wrens Blättern), Maisies Hand geht durchs Licht: „Not yet.“, dann leiser. Ab
 //     Tag 61 steht Marrow hinten, klatscht nicht und fragt nach der Linse. Andenken „Maisie's Fuse“ (Etikett nach der Probenacht),
 //     QUEST.finish (Skill „Overdraft“), Flag maisie_table, Zähler maisie_table_stage = 1.
@@ -372,13 +372,6 @@ const QUALITY = (s) => WREN(s) && JUNHO(s) ? `Then it walks. Treads rolling, ${F
 // Während der Partie: Der Plow vom Probelauf steht neben dem Spielfeld (die Partie selbst zeigt das Spiel; ob Maisie einen Scrap Plow
 // ausspielt, weiß die Szene nicht, darum wird das nicht behauptet; Gegenlesen 15.12.2026)
 const PLOW_WATCH = "All game the Scrap Plow from the test walk stands at Maisie's end of the glass, off the squares. Whenever she draws, it shifts its weight from one track to the other, and every time it does, Bex forgets to talk.";
-// Duell-Sprüche zur Quest-Fassung (die der Bibel reden vom Kreditdeck „Overdraft Mk. III“)
-const SHOW_LINES = {
-  greeting: "Live Wire, love! Show deck. No credit on the telly, Gani says. Stand back a bit, it's meant to hum.",
-  victory: "Brilliant! Not a fuse gone, and on the telly and all!",
-  defeat: "There it goes. Lovely game, love. Table held, any road.",
-  heroKilled: "Oi! Hold that a sec... no, that bit's on fire. Blast."
-};
 const FLAWS = (s) => {
   const out = [];
   if (!T.has(s, "motor")) out.push("The old motor ticks, and the walk is slow, as if it were wading.");
@@ -441,18 +434,18 @@ scene("q_maisie_show", {
     N("Bex opens her mouth to say something into the microphone, and for a whole sentence's worth of time nothing comes out."),
     BX(`"BREAKING." A pause. "It walked."`),
     LEARN("maisie_x_q_walked", "bex_x_q_speechless"),
-    MA(`"Brought me show deck, love. Not the robots. They run on credit, and Gani says no credit on live telly."`),
-    N("Steam Dwarfs, then, that get bigger every time she throws a card away. The Scrap Plow is in there too, three of him, for luck."),
+    MA(`"Brought me robots, love. Gani says no credit on live telly." She pats the deck box. "I told him it's not credit, love. It's a loan."`),
+    N("Debt-O-Trons, then: small machines that only run while she owes money. The Scrap Plow is in there too, three of him, for luck."),
     N("Then it's cards. Normal rules. A whole game, under load, live."),
-    // Quest-Fassung „Live Wire“ (academy/data/decks/figures/maisie_show.txt), weil die CPU das Bibel-Deck nicht spielen kann (O-261)
-    { duel: "q_maisie_show", opponent: "maisie", opponentName: "Maisie Voltage", deckId: "maisie_show", lines: SHOW_LINES, mustWin: false,
+    // Maisies eigenes Deck (academy_maisie) mit ihren Duell-Sprüchen aus academy/data/duel-lines.json
+    { duel: "q_maisie_show", opponent: "maisie", opponentName: "Maisie Voltage", mustWin: false,
       onWin: [{ show: ["maisie", "bex"], for: 3 }, { flag: "q_maisie_won" },
         N(PLOW_WATCH),
         MA(`"Table held, love. A whole game under load." She's grinning. "Lovely game."`),
         BX(`"The Wildcard takes it! And the table's still standing. Chat, I don't know which of those I'm more excited about."`)],
       onLose: [{ show: ["maisie", "bex"], for: 3 },
         N(PLOW_WATCH),
-        MA(`"Me dwarfs paid off! On the telly and all!" She stops herself. "Good game, love. Proper good."`),
+        MA(`"Me robots paid off! On the telly and all!" She stops herself. "Good game, love. Proper good."`),
         BX(`"Maisie Voltage beats the Wildcard on the table she built. Chat, that's either poetry or a conflict of interest."`)] },
     { time: 40 },
     { show: ["maisie", "bex"] },
