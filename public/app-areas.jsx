@@ -107,6 +107,7 @@ const AREA_OVERLAYS = {
   'Pyramid of Schemers':          { tier: 'opaque',      C: () => <PyramidOfSchemersOverlay /> },
   'Castle of the Light Brigade':  { tier: 'opaque',      C: () => <CastleOfTheLightBrigadeOverlay /> },   // 16.12.: schneeweißes Prachtschloss mit Burggraben, Wiesenstreifen und grünen Bannern
   'Gloomy Village':               { tier: 'opaque',      C: () => <GloomyVillageOverlay /> },   // 16.12.: graues, tristes, teilweise zerstörtes Dorf (Kaminrauch, Kerzenlicht, Nebel, Krähen, Asche)
+  'Ritual Chamber':               { tier: 'opaque',      C: () => <RitualChamberOverlay /> },   // 16.12.: dunkler Kellerraum, zwei Wandfackeln, blutiges Pentagramm mit fünf Kerzen
   'Light Brigade Conference':     { tier: 'opaque',      C: () => <LightBrigadeConferenceOverlay /> },   // 16.12.: mittelalterlicher Saal, roter Teppich, runde Tafel mit neun Helden, flackernde Fackeln
   'The Salt Dunes':               { tier: 'opaque',      C: () => <TheSaltDunesOverlay /> },   // 14.12.: weiße Salzwüste mit Salzstürmen, Dünen, Salzkruste, treibende Schleier   // 6.12.: umgedrehte Ziegelpyramide in der Wüste, Lichtstrahl mit Mumie, Kaktus
 };
@@ -6639,6 +6640,66 @@ const LightBrigadeConferenceOverlay = React.memo(function LightBrigadeConference
         .lbc-flamme { position: absolute; width: calc(5 * var(--px)); height: calc(7 * var(--px)); background: url(${LBC}flamme.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 .6s steps(1) infinite; }
         .lbc-staub { position: absolute; width: var(--px); height: var(--px); background: #e6e6e6; }
         @keyframes lbcStaub { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
+      `}</style>
+    </PixelScene>
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════
+//  RITUAL CHAMBER — Ritualkeller (16.12.2026)
+//
+//  Kartenmotiv: ein dunkler, bedrohlicher Kellerraum von schräg oben — Quadermauer in Oliv und Braun mit einem Durchgang nach hinten (Treppe, Ende im Dunkel), zwei Wandfackeln als einzige
+//  Lichtquellen (das Licht ist in die Steine gedithert), Kopfsteinboden, ein Regal mit aufgeschlagenem Buch, Ketten, Schädel und Knochen und in der Mitte ein BLUTIGES PENTAGRAMM (zwei Kreise, Stern,
+//  Runenstriche, Spritzer, Lache) mit einer Kerze an jeder Sternspitze. Kunsthöhe 100. Ebenen (public/areas/ritual-chamber/, gebacken, Palettenfarben — nie von Hand ändern): raum (Versatzstück 160 breit),
+//  rand (Kachel 96, Wand + Boden nur mit Umgebungslicht, setzt den Raum nach links und rechts fort), flamme (5×7, 3 Bilder: Fackel), kerze (3×4, 3 Bilder), licht-l/-r (72×60, 3 Bilder: nur die Pixel, die bei
+//  schwankender Fackelhelligkeit eine andere Stufe bekommen → flackerndes Licht ohne Alpha), blut (64×44, 2 Bilder: abwechselnd glänzende Blutpixel).
+//  Bewegung nur in ganzen Kunstpixeln (steps): Fackel- und Kerzenflammen, Lichtflackern, nasses Glänzen des Blutes, aufsteigende Glut, ein Tropfen, der von der Decke in die Lache fällt, wenig Staub.
+// ═════════════════════════════════════════════════════════════════
+const RC = '/areas/ritual-chamber/';
+const RC_W = 160;
+const RC_FACKELN = [[36, 15], [124, 15]];                                   // Mitte des Fackelhalters
+const RC_KERZEN = [[80, 54], [106, 66], [96, 85], [64, 85], [54, 66]];       // Fuß der Kerzen an den Sternspitzen
+const RC_BLUT = [48, 49];                                                    // linke obere Ecke des Blut-Schimmers (64×44)
+const RitualChamberOverlay = React.memo(function RitualChamberOverlay() {
+  const glut = useMemo(() => ppZufall(ppAreaN(10), (i) => ({
+    fackel: i % 2, dx: -3 + ((i * 5) % 7), dy: 22 + (i % 4) * 6, dur: [2.6, 3.4, 4.2, 3.0][i % 4], delay: -((i * 7) % 13) / 2, k: i % 2,
+  })), []);
+  const staub = useMemo(() => ppZufall(ppAreaN(8), (i) => ({
+    x: 30 + ((i * 37) % 100), y: 38 + ((i * 23) % 50), dx: 2 + (i % 3) * 2, dy: -(10 + (i % 4) * 4), dur: [9, 12, 15, 11][i % 4], delay: -((i * 7) % 19),
+  })), []);
+  return (
+    <PixelScene artH={100} bg="#141414" className="ritual-chamber-overlay">
+      <PixelBand src={RC + 'rand.png'} />
+      <PixelPiece src={RC + 'raum.png'} w={RC_W} />
+      {RC_FACKELN.map(([x, y], i) => (
+        <i key={'li' + i} className="pp-area-dyn rc-licht" style={{ left: ppArtX(x - 36, RC_W), top: ppArt(Math.max(0, y - 14)), backgroundImage: `url(${RC}${i ? 'licht-r' : 'licht-l'}.png)`, animationDuration: `${0.9 + i * 0.35}s`, animationDelay: `${-i * 0.4}s` }} />
+      ))}
+      {RC_FACKELN.map(([x, y], i) => (
+        <i key={'fa' + i} className="pp-area-dyn rc-flamme" style={{ left: ppArtX(x - 2, RC_W), top: ppArt(y - 5), animationDuration: `${0.55 + i * 0.12}s`, animationDelay: `${-i * 0.3}s` }} />
+      ))}
+      {RC_KERZEN.map(([x, y], i) => (
+        <i key={'ke' + i} className="pp-area-dyn rc-kerze" style={{ left: ppArtX(x - 1, RC_W), top: ppArt(y - 8), animationDuration: `${0.7 + (i % 3) * 0.17}s`, animationDelay: `${-i * 0.23}s` }} />
+      ))}
+      <i className="pp-area-dyn rc-blut" style={{ left: ppArtX(RC_BLUT[0], RC_W), top: ppArt(RC_BLUT[1]) }} />
+      {glut.map((a, i) => (
+        <i key={'g' + i} className={'pp-area-dyn rc-glut rc-glut' + a.k} style={{ left: ppArtX(RC_FACKELN[a.fackel][0] + a.dx, RC_W), top: ppArt(RC_FACKELN[a.fackel][1] - 4), '--dx': ppArt(a.dx), '--dy': ppArt(-a.dy), animation: `rcGlut ${a.dur}s ${a.delay}s steps(14) infinite` }} />
+      ))}
+      {staub.map((a, i) => (
+        <i key={'s' + i} className="pp-area-dyn rc-staub" style={{ left: ppArtX(a.x, RC_W), top: ppArt(a.y), '--dx': ppArt(a.dx), '--dy': ppArt(a.dy), animation: `rcStaub ${a.dur}s ${a.delay}s steps(24) infinite` }} />
+      ))}
+      <i className="pp-area-dyn pp-px-tropfen rc-tropfen" style={{ left: ppArtX(54, RC_W), top: ppArt(41), '--fall': ppArt(46), '--tropfen': '#8f0000', '--tropfen-dunkel': '#5b0102', animation: 'ppPxTropfen 7s steps(23) -3s infinite' }} />
+      <PpRandDim />
+      <style>{`
+        .rc-licht { position: absolute; width: calc(72 * var(--px)); height: calc(60 * var(--px)); background: 0 0 / 300% 100% no-repeat; animation: ppSprite3 1s steps(1) infinite; }
+        .rc-flamme { position: absolute; width: calc(5 * var(--px)); height: calc(7 * var(--px)); background: url(${RC}flamme.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 .6s steps(1) infinite; }
+        .rc-kerze { position: absolute; width: calc(3 * var(--px)); height: calc(4 * var(--px)); background: url(${RC}kerze.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 .8s steps(1) infinite; }
+        .rc-blut { position: absolute; width: calc(64 * var(--px)); height: calc(44 * var(--px)); background: url(${RC}blut.png) 0 0 / 200% 100% no-repeat; animation: ppSprite2 2.4s steps(1) infinite; }
+        .rc-glut { position: absolute; width: var(--px); height: var(--px); }
+        .rc-glut0 { background: #ff8b1a; }
+        .rc-glut1 { background: #ffe469; border-bottom: var(--px) solid #b62600; }   /* heller Kern, dunkler Fuß: zwei Kunstpixel ohne Schatten */
+        @keyframes rcGlut { from { translate: 0 0; visibility: visible; } 84% { visibility: visible; } 85%, to { translate: var(--dx) var(--dy); visibility: hidden; } }   /* Glut verschwindet hart (kein Alpha) */
+        .rc-staub { position: absolute; width: var(--px); height: var(--px); background: #929292; }
+        @keyframes rcStaub { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
       `}</style>
     </PixelScene>
   );

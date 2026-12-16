@@ -6034,5 +6034,9 @@
 "Piggyfied Hero": {
 "id": "Piggyfied_Hero",
 "kind": "a"
+},
+"Ritual Chamber": {
+"id": "Ritual_Chamber",
+"kind": "a"
 }
 }

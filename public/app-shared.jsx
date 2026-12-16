@@ -4404,6 +4404,26 @@ const ZONE_ANIM_SFX = {
     { name: 'pull_sparkle', opts: { rate: 1.1, volume: 0.7, delay: 260, category: null, dedupe: 350 } },
     { name: 'summon', opts: { rate: 1.3, volume: 0.45, delay: 520, category: null, dedupe: 350 } },
   ],
+  // „Ritual Chamber": Marker (Blutstropfen fällt, `poison` hoch und kurz), Schnitte (drei Krallenhiebe `slash`, dumpfer Aufschlag, dunkler Grundton; `dedupe` fängt die Ziele eines Flächenschlags auf EINEN Klang ab)
+  // und Blutritual (tiefer dunkler Klang, brodelndes Blut, Anschwellen, Wiederkehr beim Blitz).
+  ritual_counter: [
+    { name: 'poison', opts: { rate: 1.5, volume: 0.45, category: null, dedupe: 200 } },
+    { name: 'ping', opts: { rate: 0.7, volume: 0.35, delay: 280, category: null, dedupe: 200 } },
+  ],
+  ritual_cuts: [
+    { name: 'slash', opts: { rate: 0.85, volume: 0.9, category: null, dedupe: 500 } },
+    { name: 'slash', opts: { rate: 1.0, volume: 0.9, delay: 190, category: null, dedupe: 500 } },
+    { name: 'slash', opts: { rate: 1.15, volume: 1.0, delay: 380, category: null, dedupe: 500 } },
+    { name: 'elem_dark', opts: { rate: 0.6, volume: 0.6, delay: 120, category: null, dedupe: 500 } },
+    { name: 'damage', opts: { rate: 0.7, volume: 0.6, delay: 520, category: null, dedupe: 500 } },
+  ],
+  ritual_blood_summon: [
+    { name: 'elem_dark', opts: { rate: 0.55, volume: 1.2, category: null, dedupe: 350 } },
+    { name: 'poison', opts: { rate: 0.6, volume: 0.7, delay: 240, category: null, dedupe: 350 } },
+    { name: 'pull_swell', opts: { rate: 0.8, volume: 0.6, delay: 450, category: null, dedupe: 350 } },
+    { name: 'revive', opts: { rate: 0.8, volume: 0.9, delay: 1000, category: null, dedupe: 350 } },
+    { name: 'summon', opts: { rate: 0.7, volume: 0.6, delay: 1060, category: null, dedupe: 350 } },
+  ],
   // „Reunion": warmes Wiedersehen — sanftes Glockenfunkeln (`pull_sparkle` hoch) und Wärme (`heal`) je Ankunft; die Schlussszene der ganzen Familie klingt voller und heller.
   reunion_arrival: [
     { name: 'heal', opts: { rate: 1.15, volume: 0.8, category: null, dedupe: 120 } },
