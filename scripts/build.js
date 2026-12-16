@@ -188,7 +188,7 @@ const ENTRIES = [
   'app-fx-117',         // Creepy Clown in the Box: der Clown schießt an einer Feder aus der Surprise Zone in den Angreifer, Aufprall mit Konfetti
   'app-fx-118',         // Experimentation: Werkzeuge bearbeiten die verdeckte Karte in der Bildmitte, weißes Aufleuchten bei einem Artifact
   'app-fx-119',         // Gloomy Village: die geopferte Creature wird grau und schlurft schwebend zum Ablagestapel
-  'app-fx-120',         // Homecoming: ein Häuschen mit warmer Tür saugt die abgehende Kreatur heim
+  'app-fx-120', 'app-fx-121',         // Homecoming: ein Häuschen mit warmer Tür saugt die abgehende Kreatur heim
   'app-campaign',
   'app-academy',          // Pixel Academy (Story-Kampagne im iframe, public/academy/)
   'app-skilltest',        // Modus „Skill Test" (Lobby, Vorbereitung, Kampfanzeige)

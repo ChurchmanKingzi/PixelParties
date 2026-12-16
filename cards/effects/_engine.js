@@ -11228,6 +11228,14 @@ class GameEngine {
         this.log('pre_damage_reaction_negated', { target: this._heroLabel(target), type, amount: hookCtx.amount });
         this._flashHeroDamageZero(target);   // v1146: Schild-Reaktion verhindert den Schaden
         return { dealt: 0, cancelled: true };
+      } else if (reactRes.healInstead && hookCtx.cannotBeNegated) {
+        this.log('piercing_override', { source: source?.name, reason: 'pre_damage_heal_instead' });   // „cannot be negated": die Umkehr greift nicht, der Treffer geht durch
+      } else if (reactRes.healInstead) {
+        // ★ Inverted Levitation („That damage is applied as healing instead"): der Schaden wird NICHT zugefügt (keine afterDamage-Haken, keine Treffer-Zusätze wie bei einer Negation),
+        // sondern als Heilung in derselben Höhe über die EINE Heilung des Helden gebucht (Sperren, Anti Grav Trap, Heilungs-Haken laufen dort). Quelle der Heilung = die Schadensquelle.
+        this.log('pre_damage_reaction_heal_instead', { target: this._heroLabel(target), type, amount: hookCtx.amount });
+        await this.actionHealHero((reactRes.healInstead && reactRes.healInstead.source) || source, target, hookCtx.amount);   // `healInstead.source`: die Karte heilt selbst (nicht die Schadensquelle: deren Held-Passive, z. B. Überheilung, gelten nicht)
+        return { dealt: 0, cancelled: true, healedInstead: true };
       } else if (reactRes.amountOverride !== undefined) {
         const wouldReduce = reactRes.amountOverride < hookCtx.amount;
         if (wouldReduce && hookCtx.cannotBeReduced) {
@@ -43763,6 +43771,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (await this._reaktionGespielt(targetOwner, cardName, cardData?.cardType, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite, sourceOwner: this._rxQuellBesitzer(source) })) { this.sync(); return NULL_RESULT; }
 
       let negated = false;
+      let healInstead = false;
       let amountOverride;
       let multiplier;
       let nachTreffer;
@@ -43771,6 +43780,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (script.preDamageResolve) {
           const result = await script.preDamageResolve(this, targetOwner, target, targetHeroIdx, source, amount, type, opts.isSacrifice ? { isSacrifice: true, cause: 'sacrifice' } : undefined);
           negated = !!result?.negated;
+          healInstead = result?.healInstead || false;   // true | { source } — Inverted Levitation: „That damage is applied as healing instead" (siehe actionDealDamage)
           if (result && typeof result.amountOverride === 'number') {
             amountOverride = Math.max(0, result.amountOverride);
           }
@@ -43790,7 +43800,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // (Card was already routed to its destination pile alongside
       // the hand splice above.)
       this.sync();
-      return { negated, amountOverride, multiplier, nachTreffer };
+      return { negated, healInstead, amountOverride, multiplier, nachTreffer };
     }
     return NULL_RESULT;
     } finally {

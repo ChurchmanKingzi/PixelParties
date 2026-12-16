@@ -53644,6 +53644,16 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     socket.on('play_anti_grav', onAntiGrav);
 
+    // ── Inverted Levitation: der Held schwebt auf, wird gedreht, hängt kurz und wird behutsam abgesetzt (app-fx-121) ──
+    const onInvLev = (d) => {
+      try {
+        if (!d || !window.ppFx121Start) return;
+        const targetEl = document.querySelector(`[data-hero-zone][data-hero-owner="${ownerLbl(d.owner, myIdx)}"][data-hero-idx="${d.heroIdx}"]`);
+        if (targetEl) window.ppFx121Start({ targetEl });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_inverted_levitation', onInvLev);
+
     // ── Arms Trade: grüne $ über dem alten Träger der Ausrüstung (app-fx-115) ──
     const onArmsTrade = (d) => {
       try {
@@ -55686,6 +55696,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_elixir_rage', onElixirRage);
       socket.off('play_search_leader', onSearchLeader);
       socket.off('play_anti_grav', onAntiGrav);
+      socket.off('play_inverted_levitation', onInvLev);
       socket.off('play_arms_trade', onArmsTrade);
       socket.off('play_source_light', onSourceLight);
       socket.off('play_creepy_clown', onCreepyClown);
