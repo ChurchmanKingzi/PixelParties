@@ -108,6 +108,7 @@ const AREA_OVERLAYS = {
   'Castle of the Light Brigade':  { tier: 'opaque',      C: () => <CastleOfTheLightBrigadeOverlay /> },   // 16.12.: schneeweißes Prachtschloss mit Burggraben, Wiesenstreifen und grünen Bannern
   'Gloomy Village':               { tier: 'opaque',      C: () => <GloomyVillageOverlay /> },   // 16.12.: graues, tristes, teilweise zerstörtes Dorf (Kaminrauch, Kerzenlicht, Nebel, Krähen, Asche)
   'Ritual Chamber':               { tier: 'opaque',      C: () => <RitualChamberOverlay /> },   // 16.12.: dunkler Kellerraum, zwei Wandfackeln, blutiges Pentagramm mit fünf Kerzen
+  'Skulltop Castle':              { tier: 'opaque',      C: () => <SkulltopCastleOverlay /> },   // 16.12.: weißes Märchenschloss auf einem riesigen, verschneiten T-Rex-Schädel in der Eislandschaft
   'Light Brigade Conference':     { tier: 'opaque',      C: () => <LightBrigadeConferenceOverlay /> },   // 16.12.: mittelalterlicher Saal, roter Teppich, runde Tafel mit neun Helden, flackernde Fackeln
   'The Salt Dunes':               { tier: 'opaque',      C: () => <TheSaltDunesOverlay /> },   // 14.12.: weiße Salzwüste mit Salzstürmen, Dünen, Salzkruste, treibende Schleier   // 6.12.: umgedrehte Ziegelpyramide in der Wüste, Lichtstrahl mit Mumie, Kaktus
 };
@@ -6700,6 +6701,66 @@ const RitualChamberOverlay = React.memo(function RitualChamberOverlay() {
         @keyframes rcGlut { from { translate: 0 0; visibility: visible; } 84% { visibility: visible; } 85%, to { translate: var(--dx) var(--dy); visibility: hidden; } }   /* Glut verschwindet hart (kein Alpha) */
         .rc-staub { position: absolute; width: var(--px); height: var(--px); background: #929292; }
         @keyframes rcStaub { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
+      `}</style>
+    </PixelScene>
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════
+//  SKULLTOP CASTLE — Schloss auf dem Schädel (16.12.2026)
+//
+//  Kartenmotiv: ein weißes Märchenschloss (Hauptturm und zwei Seitentürme mit goldenen Zwiebelkuppeln, blaue Fahnen, Tor) steht auf dem RIESIGEN, verschneiten Schädel eines T-Rex (Seitenansicht, Blick
+//  nach links: Schnauze mit Nasenloch, große Augenhöhle, Schläfenfenster, Zähne mit Eiszapfen, leicht geöffneter Unterkiefer) mitten in einer Eislandschaft (Eisfläche mit Rissen, Schneehügel, Schneetannen,
+//  Eiskristalle; dahinter schneebedeckte Berge unter blauem Dämmerhimmel). Kunsthöhe 100. Ebenen (public/areas/skulltop-castle/, gebacken, Palettenfarben — nie von Hand ändern): szene (Versatzstück 160 breit),
+//  rand (Kachel 96, Himmel/Berge/Eis, setzt die Szene fort), fahne (7×5, 3 Bilder), auge (8×5, 2 Bilder: arkanes Leuchten in der Augenhöhle), dampf (5×7, 3 Bilder: Atem aus dem Nasenloch), funkel (5×5, 3 Bilder).
+//  Bewegung nur in ganzen Kunstpixeln (steps): flatternde Fahnen, flackerndes blaues Augenleuchten, aufsteigender Atem, Schneefall, Glitzern im Eis, ein langsames Nebelband über dem Eis.
+// ═════════════════════════════════════════════════════════════════
+const SK = '/areas/skulltop-castle/';
+const SK_W = 160;
+const SK_FAHNEN = [[105, 1], [91, 12], [119, 12]];                // linke obere Ecke der 7×5-Fahne neben der Stange
+const SK_AUGE = [84, 50];                                         // linke obere Ecke des 8×5-Leuchtens in der Augenhöhle
+const SK_DAMPF = [[29, 53], [34, 48]];                            // linke obere Ecke des 5×7-Atems über dem Nasenloch
+const SkulltopCastleOverlay = React.memo(function SkulltopCastleOverlay() {
+  const schnee = useMemo(() => ppZufall(ppAreaN(34), (i) => ({
+    x: -30 + ((i * 53) % 220), y: -6 + ((i * 31) % 30), dx: -10 - (i % 5) * 3, dy: 70 + (i % 4) * 14, dur: [8, 11, 14, 10][i % 4], delay: -((i * 11) % 23), k: i % 3,
+  })), []);
+  const glitzer = useMemo(() => ppZufall(ppAreaN(9), (i) => ({
+    x: 8 + ((i * 41) % 144), y: 56 + ((i * 17) % 40), dur: 1.6 + (i % 4) * 0.5, delay: -((i * 13) % 17) / 3,
+  })), []);
+  return (
+    <PixelScene artH={100} bg="#4e82cb" className="skulltop-castle-overlay">
+      <PixelBand src={SK + 'rand.png'} />
+      <PixelPiece src={SK + 'szene.png'} w={SK_W} />
+      {SK_FAHNEN.map(([x, y], i) => (
+        <i key={'f' + i} className="pp-area-dyn sk-fahne" style={{ left: ppArtX(x, SK_W), top: ppArt(y), animationDuration: `${0.7 + i * 0.13}s`, animationDelay: `${-i * 0.31}s` }} />
+      ))}
+      <i className="pp-area-dyn sk-auge" style={{ left: ppArtX(SK_AUGE[0], SK_W), top: ppArt(SK_AUGE[1]) }} />
+      {SK_DAMPF.map(([x, y], i) => (
+        <i key={'d' + i} className="pp-area-dyn sk-dampf" style={{ left: ppArtX(x, SK_W), top: ppArt(y), animationDuration: `${1.5 + i * 0.4}s`, animationDelay: `${-i * 0.9}s` }} />
+      ))}
+      <div className="pp-pixel-layer pp-area-dyn sk-nebel sk-nebel-b" />
+      {glitzer.map((g, i) => (
+        <i key={'g' + i} className="pp-area-dyn sk-funkel" style={{ left: ppArtX(g.x, SK_W), top: ppArt(g.y), animationDuration: `${g.dur}s`, animationDelay: `${g.delay}s` }} />
+      ))}
+      {schnee.map((a, i) => (
+        <i key={'s' + i} className={'pp-area-dyn sk-schnee sk-schnee' + a.k} style={{ left: ppArtX(a.x - 40, 0), top: ppArt(a.y), '--dx': ppArt(a.dx), '--dy': ppArt(a.dy), animation: `skSchnee ${a.dur}s ${a.delay}s steps(30) infinite` }} />
+      ))}
+      <PpRandDim />
+      <style>{`
+        .sk-fahne { position: absolute; width: calc(7 * var(--px)); height: calc(5 * var(--px)); background: url(${SK}fahne.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 .8s steps(1) infinite; }
+        .sk-auge { position: absolute; width: calc(8 * var(--px)); height: calc(5 * var(--px)); background: url(${SK}auge.png) 0 0 / 200% 100% no-repeat; animation: ppSprite2 1.7s steps(1) infinite; }
+        .sk-dampf { position: absolute; width: calc(5 * var(--px)); height: calc(7 * var(--px)); background: url(${SK}dampf.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 1.8s steps(1) infinite; }
+        .sk-funkel { position: absolute; width: calc(5 * var(--px)); height: calc(5 * var(--px)); background: url(${SK}funkel.png) 0 0 / 300% 100% no-repeat; animation: skFunkel 2.2s steps(1) infinite; visibility: hidden; }
+        @keyframes skFunkel { 0%, 62% { visibility: hidden; background-position: 0 0; } 63%, 69% { visibility: visible; background-position: 0 0; } 70%, 78% { visibility: visible; background-position: 50% 0; } 79%, 86% { visibility: visible; background-position: 100% 0; } 87%, 100% { visibility: hidden; } }
+        /* Nebelbänder: ein Band über dem Eis, langsam (Dither-Schwaden aus nebel.png, ganze Kunstpixel) */
+        .sk-nebel { position: absolute; left: 0; right: 0; height: calc(14 * var(--px)); background: url(${SK}nebel.png) repeat-x; background-size: calc(128 * var(--px)) calc(14 * var(--px)); }
+        .sk-nebel-b { top: calc(90 * var(--px)); animation: skNebelR 120s steps(128) infinite; }
+        @keyframes skNebelR { from { background-position-x: 0; } to { background-position-x: calc(128 * var(--px)); } }
+        .sk-schnee { position: absolute; width: var(--px); height: var(--px); }
+        .sk-schnee0 { background: #ffffff; }
+        .sk-schnee1 { background: #b3d8f9; }
+        .sk-schnee2 { background: #ffffff; width: calc(2 * var(--px)); }
+        @keyframes skSchnee { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
       `}</style>
     </PixelScene>
   );

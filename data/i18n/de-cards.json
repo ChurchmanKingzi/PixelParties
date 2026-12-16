@@ -5019,7 +5019,7 @@
 },
 "Skulltop Castle": {
 "name": "Schädelspitzen-Burg",
-"effect": "Beide Spieler dürfen einmal pro Zug eine Karte aus dem Ablagestapel ihres Gegners wählen und sie ihrer Hand hinzufügen. Auf diese Weise hinzugefügte Karten können nicht in das Deck gemischt werden."
+"effect": "Beide Spieler dürfen einmal pro Zug eine Karte aus dem Ablagestapel ihres Gegners wählen und sie ihrer Hand hinzufügen. Auf diese Weise hinzugefügte Karten können nicht in das Deck gemischt werden und werden gelöscht, wenn sie das nächste Mal in den Ablagestapel gelegt würden."
 },
 "Sky Archeologist": {
 "name": "Himmelsarchäologe",

@@ -940,6 +940,17 @@ class GameEngine {
     // { source: Kartenname, instId } — ob die Marke JETZT gilt, entscheidet das Skript `source` (`handCopyAdditionalAction(engine, pi, idx, marke)`), gelesen über `handKopieZusatzaktion`.
     // Folgt der physischen Kopie durch Splices, fällt mit ihr aus der Hand.
     this.registerHandIndexedField('_handZusatzaktion', { kind: 'value' });
+    // Skulltop Castle: „Cards added this way cannot be shuffled into the deck and are deleted the next time they would be sent to the discard pile." — Marke JE HANDKOPIE (Identität, nie der Name):
+    // folgt der Karte durch Hand-Splices, reist beim Spielen aufs Brett (`inst.counters._skulltop`); beim Abgang aus der Hand liest `_consumeHandCardOrigin`/`_handCardPileOwner` sie
+    // (`_skulltopMerken`), der Ablage-Wächter löscht dann statt abzulegen; Brett-Abgänge: `_skulltopLoeschmarke`; Mischen ins Deck: `shuffleBackEligibleHand*`, `_bounceToDeck`.
+    this.registerHandIndexedField('_skulltopHand', {
+      kind: 'boolean',
+      onCardSummonedFromHand: ({ inst, value }) => {
+        if (!inst || !value) return;
+        if (!inst.counters) inst.counters = {};
+        inst.counters._skulltop = true;   // engine-direkt-ok: Markenübertrag der Handkopie auf die Brettinstanz (Skulltop Castle)
+      },
+    });
     // Rocky Slime's per-instance level reductions. The captured offset
     // is consumed by safePlaceInSupport when the same card lands on
     // the board — `inst.counters.level` keeps the reduction post-summon
@@ -2654,7 +2665,7 @@ class GameEngine {
             let _eig = (v && v.n === this[idx] && Number.isInteger(v.o)) ? v.o : null;
             // W63c: ohne Platzmarke zaehlt die Herkunft der Hand-INSTANZ dieses Platzes (`_handOriginAt`).
             if (_eig == null) _eig = engine._handOriginAt(ps, idx);
-            rec.push({ cardName: this[idx], owner: _eig });
+            rec.push({ cardName: this[idx], owner: _eig, ...(ps._skulltopHand && ps._skulltopHand[idx] ? { sk: true } : {}) });   // sk: Skulltop-Marke
           }
           ps._handOriginsRemoved = rec;
           // W63c: Fremd-Abgangsbuch — jede FREMDE Karte, die die Hand verlaesst, wird gebucht, bis ihr Weg (Stapel, Brett) sie
@@ -16392,6 +16403,7 @@ class GameEngine {
         if (targetCard._deathClaim) this._sendDeathClaimHold(targetCard);
       }
     }
+    this._skulltopLoeschmarke(targetCard);   // Skulltop Castle: markierte Karte wird gelöscht statt abgelegt (Flug zielt gleich auf den Gelöscht-Stapel)
     // ★ 16.12.2026 (Homecoming): das Hand-Fenster „Kreatur verlässt das Brett" öffnet VOR dem Vorab-Flug zur Ablage — wird es gespielt, fliegt die Karte nur einmal, vom Brett auf ihren Handplatz.
     if (targetCard.zone === ZONES.SUPPORT && !targetCard._deathClaim && !opts.skipPileTransfer) {
       await this._checkCreatureLeftBoardHandReactions(targetCard, { fromZone: ZONES.SUPPORT, fromOwner: this.physicalSide(targetCard), fromHeroIdx: targetCard.heroIdx, fromZoneSlot: targetCard.zoneSlot, toZone: 'discard', source, sourceOwner: opts.sourceOwner });
@@ -16803,6 +16815,19 @@ class GameEngine {
     def('_umleitungVerfolgt', true);
     const filtern = (items) => {
       if (!items.length) return items;
+      // Skulltop Castle: die Handkarte mit Marke, die gerade ihren Weg in diese Ablage gefunden hat, wird gelöscht („deleted the next time they would be sent to the discard pile")
+      const sk = engine._skulltopPush;
+      if (sk && sk.besitzer === pi) {
+        const i = items.indexOf(sk.name);
+        if (i >= 0) {
+          engine._skulltopPush = null;
+          engine._geloeschtVerfolgen(pi);
+          ps.deletedPile.push(sk.name);
+          engine.log('card_deleted', { card: sk.name, player: ps.username, source: 'Skulltop Castle' });
+          items = items.filter((_, k) => k !== i);
+          if (!items.length) return items;
+        }
+      }
       // Madaga (Forsaken): ALLES, was in die Ablage käme, wird gelöscht. Die Umleitung hängt hier (an der EINEN Überlagerung von push/unshift, die auch
       // `_ablageVerfolgen`, die Wurzel und `restore()` kennen) statt an einer eigenen `push`-Ersetzung, die jede spätere Neuanlage dieser Überlagerung
       // (erste Ablage-Verfolgung nach dem Debuff, Zurückspulen eines Schnappschusses) überschrieb — Navigation & Co. warfen dann in die Ablage.
@@ -17877,6 +17902,7 @@ class GameEngine {
     // cards already heading to deleted (Cosmic Manipulation etc.) or
     // staying on the board (return-to-hand, bounce-place) are
     // unaffected.
+    if (toZone === ZONES.DISCARD) this._skulltopLoeschmarke(cardInstance);   // Skulltop Castle
     if (cardInstance._redirectToDeleted && toZone === ZONES.DISCARD && !cardInstance._reviveAfterDeath) {   // W16d: Wiederbelebung (Extra Life) geht vor der Löschumleitung
       delete cardInstance._redirectToDeleted;
       toZone    = ZONES.DELETED;
@@ -21655,7 +21681,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps) return [];
     // ★ Z4 (A06-15, F03-11): die gerade aufloesende Karte liegt noch in `ps.hand`, ist aber keine Handkarte mehr — sie wird
     // nicht ins Deck gemischt (sonst fehlt sie in der Ablage und der Mischer zaehlt sie als „Karte aus der Hand").
-    const alle = this._handIndizesOhneAufloesende(ps);
+    const alle = this._handIndizesOhneAufloesende(ps).filter(i => !ps._skulltopHand?.[i]);   // Skulltop Castle: markierte Karten können nicht ins Deck gemischt werden
     if (!this._opponentBlocksShuffleBack(pi)) return alle;
     return alle.filter(i => this._handSlotDeckOwner(pi, i) !== pi);
   }
@@ -21663,7 +21689,14 @@ this._deathWatch = (this._deathWatchStack || []).length
   shuffleBackEligibleHandCards(pi, namen) {
     const ps = this.gs.players[pi];
     if (!ps) return [];
-    const kandidaten = Array.isArray(namen) ? namen.slice() : (ps.hand || []).slice();
+    let kandidaten = Array.isArray(namen) ? namen.slice() : (ps.hand || []).slice();
+    // Skulltop Castle: markierte Handkopien können nicht ins Deck gemischt werden — je markiertem Platz fällt EIN Vorkommen des Namens weg (letztes zuerst)
+    if (ps._skulltopHand && Object.keys(ps._skulltopHand).length) {
+      for (const k of Object.keys(ps._skulltopHand).filter(k => ps._skulltopHand[k]).map(Number).sort((a, b) => b - a)) {
+        const n = ps.hand?.[k]; const j = kandidaten.lastIndexOf(n);
+        if (n != null && j >= 0) kandidaten.splice(j, 1);
+      }
+    }
     // NUR Hatusbal filtert. Distracting Crystal hat eine ANDERE FORM:
     // sein Text sagt "you cannot ACTIVATE effects that include adding
     // cards from your hand or discard pile to your deck" — eine harte
@@ -21683,6 +21716,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const slotGenau = Number.isInteger(handIdxHint) && ps.hand[handIdxHint] === cardName;
     const handIdx = slotGenau ? handIdxHint : ps.hand.indexOf(cardName);
     if (handIdx < 0) return null;
+    if (ps._skulltopHand?.[handIdx]) return null;   // Skulltop Castle: markierte Karten können nicht ins Deck gemischt werden
 
     let originalOwner, inst;
     if (slotGenau) {
@@ -21815,7 +21849,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (i < 0) return { found: false, owner: null };
     const [e] = rec.splice(i, 1);
     if (rec.length === 0) delete ps._handOriginsRemoved;
-    return { found: true, owner: e.owner };
+    return { found: true, owner: e.owner, sk: !!e.sk };
   }
 
   /** Hand-Instanz passend zur Herkunft: fremde Karte → die markierte, eigene → eine unmarkierte. */
@@ -21825,10 +21859,34 @@ this._deathWatch = (this._deathWatchStack || []).length
     return (foreign ? all.find(tagged) : all.find(c => !tagged(c))) || all[0] || null;
   }
 
+  /** Skulltop Castle: die Handkarte auf Platz `handIdx` bekommt die Marke (nicht mischbar, wird beim nächsten Ablegen gelöscht). */
+  skulltopMarkieren(pi, handIdx) {
+    const ps = this.gs.players[pi];
+    if (!ps || !Number.isInteger(handIdx) || handIdx < 0 || handIdx >= (ps.hand || []).length) return false;
+    if (!ps._skulltopHand) ps._skulltopHand = {};
+    ps._skulltopHand[handIdx] = true;
+    return true;
+  }
+
+  /** Skulltop Castle: die Karte (Marke) geht gerade in die Ablage von `besitzer` — der Ablage-Wächter (`_ablageUmleitungVerfolgen`) löscht sie dort statt abzulegen. Gilt nur für den laufenden synchronen Ablauf. */
+  _skulltopMerken(name, besitzer) {
+    const m = { name, besitzer };
+    this._skulltopPush = m;
+    queueMicrotask(() => { if (this._skulltopPush === m) this._skulltopPush = null; });
+  }
+
+  /** Skulltop Castle (Brett): eine markierte Karte, die in die Ablage ginge, wird stattdessen gelöscht (`_redirectToDeleted`, wie Vacarn/Bonegrinder). */
+  _skulltopLoeschmarke(inst) {
+    if (inst?.counters?._skulltop && !inst._reviveAfterDeath) inst._redirectToDeleted = true;
+  }
+
   _consumeHandCardOrigin(pi, cardName, handIdx) {
     const hps = this.gs.players[pi];
     const vorSplice = Number.isInteger(handIdx) && hps?.hand?.[handIdx] === cardName;   // Karte liegt noch an ihrem Platz
+    // Skulltop Castle: Marke der Karte VOR dem Verbrauch der Herkunft lesen (Platz bzw. Entfernt-Liste des Splice-Abfangs)
+    const skMarke = vorSplice ? !!hps?._skulltopHand?.[handIdx] : !!hps?._handOriginsRemoved?.find(e => e.cardName === cardName)?.sk;
     const besitzer = this._consumeHandCardOriginKern(pi, cardName, handIdx);
+    if (skMarke && besitzer !== pi) this._skulltopMerken(cardName, besitzer);
     this._letzteHandHerkunft = { pi, cardName, besitzer };   // W67a: in wessen Stapel die Karte gerade gelegt wurde (Hand-Reaktion × Inyas Buddy: `reaktionsBuddyTicket`)
     if (besitzer !== pi) {
       // W63c: Fremd-Abgangsbuch — die Karte hat ihren Stapel gefunden. Vor dem Splice: der Splice darf sie nicht mehr buchen.
@@ -33788,12 +33846,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     const hps = this.gs.players[holderIdx];
     if (Number.isInteger(handIdx) && hps?.hand?.[handIdx] === cardName) {
       const o = this._handOriginAt(hps, handIdx);
+      if (o != null && o !== holderIdx && hps._skulltopHand?.[handIdx]) this._skulltopMerken(cardName, o);   // Skulltop Castle: wird beim Ablegen gelöscht
       return (o != null && o !== holderIdx) ? o : holderIdx;
     }
     const rem = this._takeRemovedHandOrigin(holderIdx, cardName);
     if (rem.found) {
       // Fuer die Folgeaufrufe (z. B. `_consumeHandCardOrigin` im selben Ablauf) wieder hinlegen.
-      (hps._handOriginsRemoved = hps._handOriginsRemoved || []).unshift({ cardName, owner: rem.owner });
+      (hps._handOriginsRemoved = hps._handOriginsRemoved || []).unshift({ cardName, owner: rem.owner, ...(rem.sk ? { sk: true } : {}) });
+      if (rem.sk && rem.owner != null && rem.owner !== holderIdx) this._skulltopMerken(cardName, rem.owner);
       // W63c: Aufruf NACH dem Splice = die Karte geht jetzt in ihren Stapel — das Fremd-Abgangsbuch darf sie nicht mehr fuer ein spaeteres
       // Brett-Anlegen gleichen Namens bereithalten (sonst bekaeme eine EIGENE Karte desselben Namens die fremde Herkunft).
       if (rem.owner != null && rem.owner !== holderIdx) this._nimmFremdAbgang(holderIdx, cardName);
@@ -55894,6 +55954,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (await this.abilityEntfernungVerhindert(inst, ZONES.DISCARD, opts)) return true;
     // ★ 16.12.2026 (Homecoming): Fenster VOR dem Vorab-Flug zur Ablage; wird die Karte heimgeholt, fliegt sie nur einmal, vom Brett auf ihren Handplatz.
     if (zone === ZONES.SUPPORT) await this._checkCreatureLeftBoardHandReactions(inst, { fromZone: ZONES.SUPPORT, fromOwner: this.physicalSide(inst), fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot, toZone: 'discard', source: opts.source ?? opts.sourceName ?? null, sourceOwner: opts.sourceOwner });
+    this._skulltopLoeschmarke(inst);   // Skulltop Castle
     // Ersatz-Fenster (Bonegrinder, Spirit of the Shattered Trident) ebenfalls VOR dem Vorab-Flug
     if (zone === ZONES.SUPPORT && !inst._heimkehrFlug) await this._abgangErsatzFenster(inst, { fromZone: ZONES.SUPPORT, fromOwner: this.physicalSide(inst), fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot, toZone: 'discard', source: opts.source ?? opts.sourceName ?? null, sourceOwner: opts.sourceOwner });
     // Piggyfication: Verwandlung (Rück-Morph) erst NACH dem Fenster — wer ablehnt, sieht den Helden nicht erst zurück- und dann wieder verwandelt.
@@ -64515,6 +64576,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           toZone: 'discard', ablageBesitzer: e.inst.originalOwner, source: e.source, damageType: e.type, _skipReactionCheck: true,
         });
         if (!_stempelVorher && e.inst._redirectToDeleted) { delete e.inst._redirectToDeleted; _ersatzLoescht = true; }
+        if (e.inst.counters?._skulltop) _ersatzLoescht = true;   // Skulltop Castle: markierte Karte wird gelöscht statt abgelegt
       }
       const _selbstLoeschend = _eigenLoeschend || _ersatzLoescht;
       // Loesch-Rettung („deleted from anywhere", Ash Worms) greift auch hier, wenn Ghazma
@@ -65119,7 +65181,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             owner: zuHand ? inst.originalOwner : inst.owner,
             cardName: inst.name,
             from: 'support',
-            to: zuHand ? 'hand' : ((isToken || inst._swagdriRouteToDelete) ? 'deleted' : 'discard'),   // W18a (Swagdri): von Swagdri ausgespielte Ausrüstung wird gelöscht
+            to: zuHand ? 'hand' : ((isToken || inst._swagdriRouteToDelete || inst.counters?._skulltop) ? 'deleted' : 'discard'),   // W18a (Swagdri): von Swagdri ausgespielte Ausrüstung wird gelöscht
             fromHeroIdx: hi,
             fromSlotIdx: slotIdx,
             ...(zuHand ? { ...(inst.originalOwner !== inst.owner ? { fromOwner: inst.owner, toOwner: inst.originalOwner } : {}), toHandIdx: handPs.hand.length, finalHandSize: handPs.hand.length + 1 } : {}),
@@ -65136,7 +65198,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             delete inst._returnToHand;
             discardPs.hand.push(inst.name);
             this.log('card_added_to_hand', { player: discardPs.username, card: inst.name, by: 'Heldentod-Aufraeumen' });
-          } else if (inst._swagdriRouteToDelete) discardPs.deletedPile.push(inst.name);   // W18a (Swagdri, A04-30): statt Ablage in den Gelöscht-Stapel des Besitzers
+          } else if (inst._swagdriRouteToDelete || inst.counters?._skulltop) discardPs.deletedPile.push(inst.name);   // Skulltop Castle: markierte Ausrüstung wird gelöscht   // W18a (Swagdri, A04-30): statt Ablage in den Gelöscht-Stapel des Besitzers
           else discardPs.discardPile.push(inst.name);
         }
         this.cardInstances = this.cardInstances.filter(c => c.id !== inst.id);

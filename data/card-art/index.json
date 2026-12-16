@@ -6038,5 +6038,9 @@
 "Ritual Chamber": {
 "id": "Ritual_Chamber",
 "kind": "a"
+},
+"Skulltop Castle": {
+"id": "Skulltop_Castle",
+"kind": "a"
 }
 }
