@@ -18467,13 +18467,14 @@
     "romanceLater": null,
     "deck": "Hero Mode (Mecha Pilot Heinz)",
     "look": "Tall and broad through the shoulders, with sandy-brown hair that sticks up at the crown however much water he flattens it with, and an open, sunburnt face that is already smiling before it has decided why. Red jacket with the blue Rare collar, the reserve's gray-rimmed Battle Team pin on one lapel and, on the other, an enamel pin of a cartoon robot giving a thumbs-up. He is never without a battered orange backpack that holds whatever somebody is about to need: plasters, spare sleeves, a phone charger, a rain poncho, granola bars, a roll of gaffer tape. (Placeholder sprite until the author draws him.)",
-    "voice": "Warm, eager, small-town American, a little too loud for small rooms. He arrives mid-sentence ('Hey, hey, hey —'), talks with his hands, says 'buddy' to everyone from first-years to the coach, and apologizes for helping while already doing it. Under pressure he goes quiet and very gentle. Alone, mid-rescue, he narrates himself under his breath like a pilot's radio check ('Pilot to base, package secured'), and is mortified if anyone hears it. RARE habit (once in a scene at most; most scenes go without it): 'I got you.'",
+    "voice": "Warm, eager, small-town American, a little too loud for small rooms. He arrives mid-sentence ('Hey, hey, hey —'), talks with his hands, says 'buddy' to everyone from first-years to the coach, and apologizes for helping while already doing it. Under pressure he goes quiet and very gentle. MECHA HABIT (author, 16.12.2026; often, in most of his scenes, and NEVER the same line twice in a row — invent new ones in the same register): he talks like a giant-robot pilot. Launch calls, radio checks, damage reports, sync rates and docking sequences for everything he does: 'Pilot to base, package secured.' · 'Sync rate four hundred percent, let's GO.' · 'All systems green, launching in three.' · 'Damage report: one ego, minor scratches.' · 'Docking sequence complete!' (setting down a box) · 'Requesting permission to carry that.' · 'Shields at fifty percent, still standing.' · 'This is Unit Three, I have visual on the lost first-year.' · 'Combining!' (two people joining a table) · 'Base, we have a situation.' · 'Ejecting!' (leaving a conversation) · 'Reactor's running hot, give me a sec.' (embarrassed) · 'Mission accomplished, returning to hangar.' · 'Pilot down, pilot down.' (after losing a game). He knows it is ridiculous and does it anyway, grinning; only when he is genuinely scared does the radio go silent. RARE habit (once in a scene at most; most scenes go without it): 'I got you.'",
     "lines": [
      "Hey, hey, hey — I got you. No, give me the box. Where's it going?",
-     "You looked a little lost, so I figured — you weren't lost. Okay. Cool. I'll walk with you anyway.",
-     "Mecha Pilot Heinz doesn't come down until three things have been given up for him. I think that's kind of beautiful, actually.",
-     "Nobody gets left at the bottom of the bracket on my watch. That — okay, that sounded way cooler in my head.",
-     "Me? I'm fine. I'm always fine. Hey, did you eat?"
+     "Pilot to base: I have visual on one lost first-year. Moving to intercept. — Hi! You look lost.",
+     "Sync rate's a little low today, buddy. Rematch?",
+     "Mecha Pilot Heinz doesn't launch until three things have been given up for him. That's the whole show, man. That's every good robot show.",
+     "Damage report: one Hero down, morale holding. Good game.",
+     "Me? I'm fine. All systems green. Hey, did you eat?"
     ],
     "intro": "The Battle Team's friendliest member: a big-hearted third-year reserve who will carry your boxes, sleeve your deck and walk you home whether or not you asked him to.",
     "traits": [
@@ -18494,8 +18495,8 @@
      },
      {
       "id": "joey_4",
-      "text": "He secretly thinks of himself as a hero and narrates his own rescues under his breath like a mecha pilot's radio check.",
-      "how": "Catch him alone mid-rescue: 'Pilot to base…'. He goes scarlet."
+      "text": "He is a full-blown giant-robot anime fan (model kits on every shelf, theme songs hummed under his breath, a combining sequence for every occasion) and talks like a mecha pilot all day: launch calls, radio checks, damage reports, a new one every time.",
+      "how": "Almost any scene with him; ask about the robot pin, or let him near Bex's anime night."
      },
      {
       "id": "joey_5",
@@ -18519,32 +18520,32 @@
      },
      {
       "id": "joey_9",
-      "text": "There is a younger brother at home who stopped answering Joey's calls the year he left for the Academy.",
-      "how": "Close stage; he only says it once."
+      "text": "Nobody on Caldera Key knows that he used to be the kid everyone avoided: a mean, isolated bully, until his family moved and he tried being nice instead.",
+      "how": "Close stage; or see him snap once at someone, and recognize the voice that comes out."
      }
     ],
-    "secret": "Joey Taylor is the eldest of four from a river town where the paper mill closed when he was eleven. His mother worked nights at the county hospital; Joey made the lunches, signed the permission slips and taught the younger three to play cards to keep them off the street, which is how he got good. The card game was a way out he never meant to take alone: the Academy offered him a place at eighteen and his mother made him go. The brother just below him, Danny, then fifteen, stopped answering his calls that winter, got into trouble Joey hears about only through his sisters, and still will not pick up. Joey has decided that if he had stayed, Danny would be fine, and he has been paying it off on Caldera Key ever since: every lost first-year is Danny, and every one he walks home is a call that went through.\nHe is a genuinely good player (Ladder top 40, a reserve since his second year) and could push for a starter's seat; he does not, because a starter has no time for other people's problems. He runs the first-years' practice at the Terraces, carries the team's luggage, brings Kenji food at midnight, and keeps a shoebox of every thank-you note he has ever been given. He thinks of himself, privately and with total sincerity, as a hero: the pilot who climbs into the machine so that nobody else has to. His deck says it plainly: Johanna takes the damage meant for the others, and Heinz becomes the Mecha Pilot only by giving up three things.\nThe flaw, which the people he helps feel long before he does: he needs to be needed. His rescues take away people's chance to save themselves, and he cannot tell someone who is drowning from someone who is swimming. Rana, whom he lobbied for in the reserve-seat meeting without asking her, finds him unbearable; Saoirse, who has never needed anything from him, finds him very funny, and he does not know what to do with her. People who do not need saving confuse him; someone who tries to save HIM frightens him.\nTo Rowan (the Wildcard from the Commons, late, alone, talked about) he is instantly and overwhelmingly kind in the first week, and much of it is real. After the Captain's Choice the balance shifts: the first-year he meant to look after sits beside him on the team bench, and Joey has to find out whether he can be a teammate to someone instead of a rescuer.\nIn the collapses he is the first to volunteer for every escorted walk and the last to sleep; whether that makes him the Visitor's target, or the one who finally lets somebody else carry something, is OPEN.",
-    "wants": "To be the one who shows up in time, every time.",
-    "fears": "Arriving too late again, and being the one who needs rescuing.",
+    "secret": "Joey Taylor was, until he was fifteen, a genuinely nasty kid: the biggest boy in his grade in a small river town, quick with the cruel joke, the one who took things and made smaller kids cry for fun, because it was the only thing he was good at that people noticed. By fifteen it had worked so well that nobody would sit with him. He spent a year eating lunch in the band room and watching old giant-robot shows alone on a laptop: Voltes V, Gurren Lagann, anything where a pilot gets into a machine to protect people. Then his father's job moved the family across three states, into a school where nobody knew him, and Joey ran an experiment out of pure loneliness: he would be nice. Carry things. Say hi. It worked so absurdly well (people smiled at him, saved him seats, said his name) that he never stopped, and it has been escalating ever since.\nNow he is the kindest person anyone on the island knows, and the kindness is entirely real and also, underneath, a strategy he is afraid to stop running. He has to be needed: every rescue is proof that the new Joey is the real one, and every person who does not need him is a small terror. His mecha talk is the same thing turned into a joke: the pilot is who he decided to be, the machine is the armor of being nice. Johanna in his deck takes the hits meant for the others; he does not think about why he finds that so satisfying.\nHe is a genuinely good player (Ladder top 40, a reserve since his second year) and could push for a starter's seat; he does not, because a starter has no time for other people's problems. He runs the first-years' practice at the Terraces, carries the team's luggage, brings Kenji food at midnight, and keeps a shoebox of every thank-you note he has ever been given.\nThe flaw, which the people he helps feel long before he does: his rescues take away people's chance to save themselves, and he cannot tell someone drowning from someone swimming. Rana, whom he lobbied for in the reserve-seat meeting without asking her, finds him unbearable; Saoirse, who has never needed anything from him, finds him very funny, and he does not know what to do with her. Very rarely, when someone is cruel for fun (Brant baiting a first-year), the old Joey surfaces for one sentence, precise and vicious, and he is shaken for the rest of the day, because it was so easy.\nTo Rowan (the Wildcard from the Commons, late, alone, talked about) he is instantly and overwhelmingly kind in the first week, and much of it is real. After the Captain's Choice the balance shifts: the first-year he meant to look after sits beside him on the team bench, and Joey has to find out whether he can be a teammate to someone instead of a rescuer.\nIn the collapses he is the first to volunteer for every escorted walk and the last to sleep; whether that makes him the Visitor's target, or the one who finally lets somebody else carry something, is OPEN.",
+    "wants": "To be the one who shows up in time, every time, and for the nice one to be the real Joey.",
+    "fears": "That the kindness is only a strategy and the old Joey is still the real one; and being the one who needs rescuing.",
     "crush": null,
     "crushNote": null,
     "crushPace": null,
     "likes": [
      "Being asked for help, with anything, at any hour",
      "Thank-you notes, which he keeps",
-     "Giant-robot anime, old and new, theme songs included",
+     "Giant-robot anime, any decade, theme songs included",
+     "Building model kits late at night",
      "Saturday pancakes at Mama Odalys's",
      "A first-year winning their first ranked game",
-     "Heavy lifting",
      "People who let him finish a rescue"
     ],
     "dislikes": [
      "Being helped",
      "Anyone left out of a group",
      "Being told he is not needed",
-     "Bullies, especially of first-years",
-     "Cynicism about heroes",
-     "Phones that go to voicemail"
+     "People who are cruel for fun (he recognizes the voice)",
+     "Cynicism about heroes, or about giant robots",
+     "Anyone mentioning his old school"
     ],
     "gifts": [
      "A giant-robot model kit from the arcade",
@@ -18571,20 +18572,20 @@
       "id": "joey_e2",
       "stage": 2,
       "title": "Pilot to base",
-      "condition": "After the Captain's Choice (team_pick), catch him narrating a rescue under his breath and do not laugh; ask him what the pilot is for. He tells you about Johanna and about the three things Heinz gives up.",
+      "condition": "After the Captain's Choice (team_pick), when he runs one of his pilot lines at you, answer in kind (a radio call of your own) instead of laughing; later ask him, seriously, what the pilot is for. He tells you about Johanna and about the three things Heinz gives up.",
       "hint": [
-       "He talks to himself like a pilot when he thinks nobody can hear.",
-       "Overhear his radio check and ask him about it seriously."
+       "He talks like a mecha pilot all day. Nobody has ever answered him in kind.",
+       "Play along with his pilot talk, then ask him what the pilot is for."
       ]
      },
      {
       "id": "joey_e3",
       "stage": 3,
-      "title": "Voicemail",
-      "condition": "After Day 40, find him at the bonfire_pit at Night with his phone. Do not fix it: sit with him while he leaves Danny a message, and tell him that Rana did not need saving. He lets you carry the backpack home.",
+      "title": "The old Joey",
+      "condition": "After Day 40, be there when he snaps at someone cruel (one sentence, vicious and precise, not like him at all), then find him at bonfire_pit at Night. Do not tell him he is a good person; tell him the boy who said that and the one who carries boxes are both him, and that he gets to choose. He tells you about the band room and the move, and lets you carry the backpack home.",
       "hint": [
-       "There is somebody he could not save, and he is still calling.",
-       "Sit with him on a bad night without trying to fix anything."
+       "Somebody he used to be is still in there, and it frightens him.",
+       "When his old self slips out, find him afterwards and don't try to fix it with compliments."
       ]
      }
     ],
@@ -18668,11 +18669,12 @@
     "anime": [
      "voltes_v",
      "gurren_lagann",
+     "evangelion",
+     "code_geass",
      "astro_boy",
-     "mha",
-     "evangelion"
+     "mha"
     ],
-    "animeNote": "Giant robots and people who save other people. He cries at every combining sequence and has never finished Evangelion: he stops at the episode where the pilot refuses to get in."
+    "animeNote": "Giant robots above everything: he can hum every opening, owns a model kit of every combining robot he could afford, and has opinions about transformation sequences that he will share for an hour. He watched them alone for a year as a kid and they taught him what a hero was supposed to be. He cries at every combining sequence and has never finished Evangelion: he stops at the episode where the pilot refuses to get in."
    },
    "octavia": {
     "id": "octavia",
