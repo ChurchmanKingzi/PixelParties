@@ -41,6 +41,16 @@ test('Animation: Nicht-Artifact leuchtet nicht (kein „glow") und fliegt sichtb
   assert.deepEqual(E.artefaktEquip.mitte.slice(-2), ['play_experimentation:glow:', 'mill_center_release:Diver Helmet:support']);
 });
 
+test('Befunde 16.12.2026: Hämmer schlagen mit dem KOPF (Stiel oben); Rückflug ins Deck im Stapelmaß (nicht zu klein)', () => {
+  const fx = lies('public/app-fx-118.jsx');
+  const hammer = fx.match(/const HAMMER = \[([^\]]+)\]/)[1].match(/'([^']+)'/g).map(x => x.slice(1, -1));
+  assert.match(hammer[0], /b/); assert.doesNotMatch(hammer[0], /[GgdD]/, 'oberste Zeile = Stiel');
+  assert.match(hammer[hammer.length - 1], /d/); assert.doesNotMatch(hammer[hammer.length - 1], /b/, 'unterste Zeile = Kopf, kein Stiel');
+  const board = lies('public/app-board.jsx');
+  assert.match(board, /const stapelPunkt = \(el\) =>/); assert.match(board, /const pp = stapelPunkt\(pileEl\);\s*ex = pp\.x; ey = pp\.y; es = pp\.s;/);
+  assert.match(board, /startScale: dp0\.s/); assert.match(lies('public/style.css'), /transform: scale\(var\(--ss, 1\)\)/);
+});
+
 test('Client: Handler (verdeckter Halt, Umdrehen, Werkzeuge/Glow), CSS, Build und Animation (app-fx-118) verdrahtet; Zeiten gespiegelt; Pixelart-Regeln', () => {
   const board = lies('public/app-board.jsx'), css = lies('public/style.css'), fx = lies('public/app-fx-118.jsx'), sk = lies('cards/effects/experimentation.js');
   assert.match(board, /socket\.on\('mill_center_flip', onMillCenterFlip\)/); assert.match(board, /socket\.off\('mill_center_flip', onMillCenterFlip\)/);

@@ -1172,7 +1172,7 @@ function ColoredSnowRevealCard({ startX, startY, centerX, centerY, endX, endY, e
 // just sets the start / center / end CSS vars and the cardback / face-up
 // images. Auto-removed by the scheduler that mounted it after the
 // keyframes complete.
-function KassaranFlipCard({ startX, startY, centerX, centerY, endX, endY, endScale, endScaleY, endRot, cardName, cardbackUrl, durationMs, dest, phase, verdeckt }) {
+function KassaranFlipCard({ startX, startY, centerX, centerY, endX, endY, endScale, endScaleY, endRot, cardName, cardbackUrl, durationMs, dest, phase, verdeckt, startScale }) {
   const card = CARDS_BY_NAME[cardName];
   const imgUrl = card ? cardImageUrl(card.name) : null;
   // ★ v1259 (Als Befund 20.9.): die Deck-oben-Umdreh-Animation (Chaos
@@ -1212,6 +1212,7 @@ function KassaranFlipCard({ startX, startY, centerX, centerY, endX, endY, endSca
     <div className={'kassaran-flip-card' + (phase === 'in' ? ' kf-in' + (verdeckt ? ' kf-verdeckt' : '') : phase === 'halt' ? ' kf-halt' : phase === 'out' ? ' kf-out' : '') + (dest === 'deck' && phase !== 'in' ? ' kf-zurueck' : '')}
       style={{
         '--sx': startX + 'px', '--sy': startY + 'px',
+        ...(startScale && startScale !== 1 ? { '--ss': startScale } : {}),   // Startmaßstab (gehaltene Karte: Größe der Deckkarte)
         '--cx': centerX + 'px', '--cy': centerY + 'px',
         '--ex': endX + 'px', '--ey': endY + 'px',
         ...(endScale && endScale !== 1 ? { '--es': endScale } : {}),   // Endmaßstab (Hand: Größe der echten Karte)
@@ -52982,6 +52983,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         esy: Math.max(0.5, Math.min(4, hoehe / 90)),
       };
     };
+    // ★ Stapel (Deck, Ablage, Gelöscht, Trank-Deck) im Maß, das der Spieler SIEHT (Befund 16.12.2026, Experimentation: „beim Zurückfliegen ins Deck wird die Karte deutlich zu klein, merklich
+    // kleiner als Deckkarten"): die Flugkopie ist 64×90 px und landete bisher mit Maßstab 1 an der oberen linken Ecke des Stapels. Jetzt Mitte auf Mitte der Stapelkarte, Maßstab = ihre Größe.
+    const stapelPunkt = (el) => {
+      const m = kartenMassAmBildschirm(el, 'stapel');
+      const karte = (typeof el.querySelector === 'function' && el.querySelector('.board-card')) || null;
+      const r = (karte || el).getBoundingClientRect();
+      const mitteY = karte ? r.top + r.height / 2 : r.top + m.h / 2;
+      return { x: r.left + r.width / 2 - 32, y: mitteY - 45, s: Math.max(0.5, Math.min(4, m.b / 64)) };
+    };
     const aufdeckEndpunkt = (ziel, isMe, destHeroIdx, destSlotIdx, cx, cy, destSide, wantIdx) => {
       // End point = the destination pile; centre-fade fallback if the
       // pile element isn't mounted (mirrors onChaosMagicReveal).
@@ -53085,9 +53095,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         };
         const pileEl = document.querySelector(selMap[ziel] || selMap.discard);
         if (pileEl) {
-          const pr = pileEl.getBoundingClientRect();
-          ex = pr.left;
-          ey = pr.top;
+          const pp = stapelPunkt(pileEl);
+          ex = pp.x; ey = pp.y; es = pp.s;
         }
       }
       return { ex, ey, es, esy, er };
@@ -53101,12 +53110,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (hold) {
         const deckEl0 = document.querySelector(isMe ? '[data-my-deck]' : '[data-opp-deck]');
         if (!deckEl0) return;
-        const dr0 = deckEl0.getBoundingClientRect();
+        const dp0 = stapelPunkt(deckEl0);
         // Die Karte liegt ÜBER der Mitte (Mittelpunkt 160 px oberhalb): die Abfrage (`.first-choice-panel`, mittig, ~160 px hoch) darf sie nicht verdecken.
         const cx0 = window.innerWidth / 2 - 32, cy0 = window.innerHeight / 2 - 205;
         const id0 = 'hold-' + holdKey;
         setKassaranFlips(prev => [...prev.filter(a => a.holdKey !== holdKey), {
-          id: id0, holdKey, phase: 'in', startX: dr0.left, startY: dr0.top, centerX: cx0, centerY: cy0,
+          id: id0, holdKey, phase: 'in', startX: dp0.x, startY: dp0.y, startScale: dp0.s, centerX: cx0, centerY: cy0,
           endX: cx0, endY: cy0, cardName: cardNames[0], cardbackUrl: isMe ? me.cardback : opp.cardback, durationMs: perCard, dest: 'center', verdeckt: !!faceDown,
         }]);
         // Sicherheitsnetz: eine nie freigegebene Karte (Verbindungsabbruch, Fehler im Effekt) bleibt nicht ewig liegen.
@@ -62699,7 +62708,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           centerX={anim.centerX} centerY={anim.centerY}
           endX={anim.endX} endY={anim.endY} endScale={anim.endScale} endScaleY={anim.endScaleY} endRot={anim.endRot}
           cardName={anim.cardName} cardbackUrl={anim.cardbackUrl}
-          durationMs={anim.durationMs} dest={anim.dest} phase={anim.phase} verdeckt={anim.verdeckt} />
+          durationMs={anim.durationMs} dest={anim.dest} phase={anim.phase} verdeckt={anim.verdeckt} startScale={anim.startScale} />
       ))}
       {brackleCatapults.map(b => (
         <BrackleCatapultCard key={b.id}

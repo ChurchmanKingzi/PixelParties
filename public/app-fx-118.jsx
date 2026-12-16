@@ -3,7 +3,7 @@
 //
 //  Ereignis (Server → Client, Handler in app-board.jsx): `play_experimentation` `{ kind: 'werk' | 'glow' }` (cards/effects/experimentation.js; `WERK_MS`/`GLOW_MS` spiegeln PP_FX118).
 //  Die oberste Deckkarte liegt VERDECKT in der Bildmitte (Haltestelle der gemeinsamen Deck-Bausteine: Mittelpunkt (Fensterbreite/2 | Fensterhöhe/2 − 160), Karte 128 × 180 px, Maßstab 2).
-//    'werk'  1900 ms: Werkzeuge gleiten von den Rändern heran und bearbeiten die Karte — zwei Hämmer schlagen abwechselnd von oben auf (Aufschlag: Funken, Staubwölkchen, Rissmarken
+//    'werk'  1900 ms: Werkzeuge gleiten von den Rändern heran und bearbeiten die Karte — zwei Hämmer (Stiel oben, KOPF unten) schlagen abwechselnd mit dem Kopf von oben auf (Aufschlag: Funken, Staubwölkchen, Rissmarken
 //            bleiben liegen, die Karte „zuckt" per Kontur-Blitz), ein Schraubenzieher bohrt von unten (Zittern, Funkenspirale), ein Schraubenschlüssel dreht von der Seite (zwei Lagen im Wechsel).
 //            Zuletzt ziehen sich die Werkzeuge zurück (Dither). Danach dreht der Server die Karte um (`mill_center_flip`, eigener Handler).
 //    'glow'   700 ms: die aufgedeckte Karte (ein Artifact) leuchtet WEISS auf — Bayer-Dither-Fläche in Kartengröße schwillt an und klingt aus, acht Strahlen, Funkelsterne — und aktiviert sich.
@@ -33,19 +33,19 @@
 
   // ── Werkzeug-Sprites (Zeichen → Farbe; '.' leer) ──
   const PAL = { G: F.hellGrau, g: F.grau, d: F.dunkelGrau, b: F.braun, B: F.dunkelBraun, r: F.rot, R: F.hellRot, y: F.gelb, s: F.stahl, S: F.stahlHell, o: F.orange };
+  // Hammer: Stiel OBEN (Hand), Kopf UNTEN — der Kopf schlägt auf die Karte, nie der Stiel (Befund 16.12.2026).
   const HAMMER = [
+    '....bBb....',
+    '....bBb....',
+    '....bBb....',
+    '....bBb....',
+    '....bBb....',
+    '....bBb....',
     '.dGGGGGGGd.',
     'dGGGGGGGggd',
     'dGgggggggdd',
     '.dgggggggd.',
     '..ddddddd..',
-    '....bBb....',
-    '....bBb....',
-    '....bBb....',
-    '....bBb....',
-    '....bBb....',
-    '....bBb....',
-    '....BBB....',
   ];
   const SCHRAUB = [
     '..yy..',
@@ -160,7 +160,12 @@
         T(0, 'heavy_impact', { rate: 1.25 + h * 0.15, volume: 0.35 });
         T(30, 'pull_crack', { rate: 1.3 + h * 0.2, volume: 0.22 });
       }
-      sprite(s, HAMMER, px, schlagY - 12 * M - hoch, sicht);
+      // Schwung: angehoben lehnt der Hammer nach hinten (Versatz nach rechts), im Schlag steht er senkrecht; im Schlag zeichnen Fahrtstreifen über dem Kopf die Wucht.
+      const lehn = ph.hoch > 3 ? 2 : ph.hoch > 0 ? 1 : 0;
+      sprite(s, HAMMER, px + lehn * M, schlagY - HAMMER.length * M - hoch, sicht);
+      if (ph.hoch > 0 && ph.hoch < 9 && t > T_EIN && t < T_AUS && ph.hoch <= 6) {
+        for (let k = 0; k < 3; k++) { const sx = px + 2 * M + k * 3 * M; for (let q = 0; q < 4; q++) if (bay(sx, q) < 0.8) zelle(s, sx, schlagY - HAMMER.length * M - hoch - 4 - q * 2, F.hellGrau); }
+      }
     }
     // Schraubenzieher von unten: bohrt in die Karte (Zittern ±1 Zelle)
     {

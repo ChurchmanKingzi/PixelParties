@@ -7062,7 +7062,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   100% { transform: rotateY(180deg); }
 }
 @keyframes kassaran-flight-in {
-  0%   { left: var(--sx); top: var(--sy); transform: scale(1); }
+  0%   { left: var(--sx); top: var(--sy); transform: scale(var(--ss, 1)); }
   100% { left: var(--cx); top: var(--cy); transform: scale(2); }
 }
 @keyframes kassaran-flip-in {
