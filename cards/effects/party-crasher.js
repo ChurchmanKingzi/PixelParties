@@ -127,6 +127,8 @@ module.exports = {
 
   negatesWholeCard: true,            // „Negate that card or effect" (Engine: `_merkeGanzeNegation`)
   isPostTargetReaction: true,
+  // Spielgestalter 16.12.2026: Auslöser ist das WÄHLEN eines Ziels („is chosen by …“) — Schläge ohne Zielwahl (Duel) bieten diese Reaktion nicht an.
+  reagiertAufWahl: true,
   spellVisual: { impact: { type: 'quick_slash' }, impactMs: 260 },   // wird die Reaktion selbst negiert, spielt die Engine dieses Bild
 
   postTargetCondition(gs, pi, engine, targetedHeroes, sourceCard) {

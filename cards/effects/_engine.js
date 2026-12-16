@@ -48477,6 +48477,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (this._handPlayLockedFor(ps, cardName)) continue;   // v818 Hand-Spielsperre
         const script = loadCardEffect(cardName);
         if (!script?.isPostTargetReaction) continue;
+        // ★ Spielgestalter 16.12.2026 (Duel): „Chosen by soll NICHT angeboten werden, Martyry und co sollen nicht gehen!“ — ein Schlag ohne Zielwahl (`_schlagOhneZielwahl`,
+        // gesetzt von `_hero-duel-shared`) bietet keine Reaktion an, die auf das WÄHLEN reagiert (`reagiertAufWahl`: Invisibility Cloak, Dream World Switcheroo …); „hit“/„damage“ bleiben.
+        if (script.reagiertAufWahl && this._schlagOhneZielwahl) continue;
         if (opts.affect && !script.affectFenster) continue;   // „Affected"-Fenster: nur Karten, deren Text auf „would be affected" lautet
         if (opts.nurTreffer && this._waehltZielKarte(cardName)) continue;   // „Treffer ohne Wahl" (Overheat-Träger): nur „hit/affect/damage"-Reaktionen, keine „is chosen"-Reaktionen
         // ★ Spielgestalter-Entscheidung 16.11.2026: „Nutzlose" Aktivierungen sind erlaubt — bei „cannot be negated" (`config.cannotBeNegated` der Zielwahl: Exorcism mit Decay Magic 2) werden auch
