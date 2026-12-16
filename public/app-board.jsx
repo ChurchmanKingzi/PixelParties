@@ -23114,6 +23114,7 @@ const ANIM_REGISTRY = {
   //   inklusive Sound auf dem Ziel".]
   // Glass Sword (v810): dieselbe Scherben-Animation wie der Trident,
   // aber in Tuerkis-Blau — eigener Typ mit eigenem Klang (Vorbild trex_chomp).
+  // Wird im Spiel von app-fx-6.jsx ersetzt (Glassplitter-Sturm, ppFx6GlasTuerkis).
   glass_shatter: (function () {
     const PAL = {
       shards: ['#6be9fa', '#6be9fa', '#b6eff7', '#07aec5', '#b6eff7'],
