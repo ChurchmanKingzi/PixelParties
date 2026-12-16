@@ -47440,6 +47440,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             script.surpriseDealtDamageTrigger ||
             script.surpriseCreatureEnterSupportTrigger ||
             script.surpriseSurpriseDiscardedTrigger ||   // v730
+            script.surpriseHealTrigger ||   // Anti Grav Trap: eigenes Fenster (`_checkSurpriseOnHeal`), NIE „wenn ein Held gewählt wird"
             script.isSurpriseRedirect ||
             script.isDefendingGate) continue;
 

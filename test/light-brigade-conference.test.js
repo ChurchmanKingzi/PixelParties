@@ -97,6 +97,13 @@ test('Auch keine HEILUNG: Anti Grav Trap des Gegners wird nicht ausgelöst, kein
   assert.equal(x.kreaturHp['0Bird00'], 80);
 });
 
+test('Anti Grav Trap antwortet nie auf eine Zielwahl („wenn ein Held gewählt wird"), auch nicht auf die der Conference — eigene wie gegnerische Surprise', () => {
+  const x = E.zielFensterSurprise;
+  assert.ok(!x.fehler, x.fehler);
+  for (const k of ['seite0', 'seite1']) { assert.deepEqual(x[k].asked, [], k + ': keine Aktivierungsfrage'); assert.deepEqual(x[k].surprise, ['Anti Grav Trap'], k + ': die Surprise bleibt liegen'); assert.equal(x[k].marke, false, k); assert.equal(x[k].r, null, k); }
+  assert.match(lies('cards/effects/_engine.js'), /script\.surpriseHealTrigger \|\|/, 'Heil-Surprises sind aus dem allgemeinen Zielwahl-Fenster ausgenommen');
+});
+
 test('Regler zeigt beide Ziele mit HP vorher → nachher, live; links der Geber (verliert), rechts der Nehmer (bekommt), Pfeil vom Geber zum Nehmer', () => {
   const sk = lies('cards/effects/light-brigade-conference.js'); assert.match(sk, /sliderVergleich: \{ links: \{ name: G\.name, hp: G\.hp, max: G\.max, richtung: -1 \}, rechts: \{ name: N\.name, hp: N\.hp, max: N\.max, richtung: 1 \} \}/);
   const ui = lies('public/app-board.jsx'); assert.match(ui, /function SliderVergleich\(/); assert.match(ui, /ep\.sliderVergleich && ep\.sliderVergleich\.links/); assert.match(ui, /<SliderVergleich v=\{ep\.sliderVergleich\} wert=\{wert\}/);

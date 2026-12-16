@@ -9,8 +9,8 @@ const LBC = require('../cards/effects/light-brigade-conference.js');
  * `hp`: HP der Helden von Spieler 0 (max 400); `kreaturen`: [[pi, name, hi, slot, currentHp|null]]; `skript`: Antworten in Reihenfolge — { ziel: [id|null] } für Zielwahlen
  * (null = abbrechen, [] = Done), { regler: n|null } für den Regler.
  */
-function szene({ hp = [300, 400, 200], kreaturen = [], skript = [], cpu = false, areaBei = 0, handA = [], abilA = {} } = {}) {
-  const t = neu({ phase: 2, handA, abilA });
+function szene({ hp = [300, 400, 200], kreaturen = [], skript = [], cpu = false, areaBei = 0, handA = [], abilA = {}, abilB = {} } = {}) {
+  const t = neu({ phase: 2, handA, abilA, abilB });
   for (const n of handA) t.e._trackCard(n, 0, 'hand', -1, -1);
   t.haken = [];
   { const alt = t.e.runHooks.bind(t.e); t.e.runHooks = async (name, ctx, ...r) => { if (/damage|heal/i.test(name)) t.haken.push(name); return alt(name, ctx, ...r); }; }
@@ -119,6 +119,20 @@ const SZENEN = {
     const alt = t.e._checkSurpriseOnHeal.bind(t.e); t.e._checkSurpriseOnHeal = async (...a) => { aktiviert.push('fenster'); return alt(...a); };
     await aktiviere(t);
     return zustand(t, { heilFenster: aktiviert, marken: t.gs.players[0].heroes.map(h => t.e.healAsDamageActive(h)).concat([t.e.healAsDamageActive(t.insts['0Bird00'])]), surprise: [...t.gs.players[1].surpriseZones[0]] });
+  },
+  // Ziel-Fenster der Surprises (`_checkSurpriseWindow`, „wenn ein Held gewählt wird"): Anti Grav Trap (Surprise auf Heilung) darf darauf NIE antworten — weder auf die Zielwahl der Conference
+  // noch auf irgendeine andere Zielwahl. Der Besitzer der Surprise ist hier der Gewählte selbst (eigene Surprise) bzw. der Gegner.
+  zielFensterSurprise: async () => {
+    const ergebnisse = {};
+    for (const seite of [0, 1]) {
+      const t = szene({ hp: [300, 400, 400], abilA: { 0: ['Magic Arts', 'Support Magic'] }, abilB: { 0: ['Magic Arts', 'Support Magic'] } });
+      const asked = [];
+      t.e.promptGeneric = async (pi, cfg) => { asked.push(cfg?.title || cfg?.type); return { confirmed: true }; };
+      t.gs.players[seite].surpriseZones[0] = ['Anti Grav Trap']; const i = t.e._trackCard('Anti Grav Trap', seite, 'surprise', 0, -1); i.faceDown = true;
+      const r = await t.e._checkSurpriseWindow([{ type: 'hero', owner: 0, heroIdx: 0 }], { name: AREA, owner: 0, heroIdx: -1, cardType: 'Spell' });
+      ergebnisse['seite' + seite] = { asked, r: r ? Object.keys(r) : null, surprise: [...t.gs.players[seite].surpriseZones[0]], marke: t.e.healAsDamageActive(t.gs.players[0].heroes[0]) };
+    }
+    return ergebnisse;
   },
   // Niemand hat fehlende HP: nicht aktivierbar
   keinSchaden: async () => { const t = szene({ hp: [400, 400, 400] }); return zustand(t, { aktivierbar: t.e.getActivatableAreas(0).map(x => x.canActivate), r: await aktiviere(t) }); },
