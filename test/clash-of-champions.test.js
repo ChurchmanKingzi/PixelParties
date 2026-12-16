@@ -243,3 +243,18 @@ test('„When this Hero performs an Attack" löst je Schlag aus, ohne Limit-Zäh
   assert.equal(t.gs.players[0].gold, 10, 'Güldefaber: +10 Gold (sein Effekt ist once per turn)');
   assert.equal(t.gs.players[1].heroes[0]._mirjamAttacksUsed || 0, 0, 'Mirjams Limit zählt die Schläge nicht');
 });
+
+test('Duel: Reaktionen auf „is chosen by …" gibt es bei den Schlägen nicht, „takes damage"-Reaktionen bei jedem Schlag (Spielgestalter 16.12.2026)', async () => {
+  // „Chosen by soll NICHT angeboten werden, Martyry und co sollen nicht gehen!" — die Schläge haben keine Zielwahl.
+  const DUEL = require('../cards/effects/duel');
+  const t = neu({ h0: [{ hp: 900, atk: 80 }, { hp: 900, atk: 80 }], h1: [{ hp: 900, atk: 80 }, { hp: 900, atk: 80 }] });
+  t.gs.players.forEach(p => { p.gold = 99; });
+  t.gs.players[1].hand = ['Invisibility Cloak', 'Spiky Armor'];
+  const angeboten = [];
+  t.e.promptGeneric = async (pi, d) => { if (d?._handReactionWindow || d?.type === 'confirm') angeboten.push(`${pi}:${d.title}`); return { confirmed: false, cancelled: true }; };
+  const inst = t.e._trackCard('Duel', 0, 'hand', -1, -1);
+  await DUEL.hooks.onPlay({ _engine: t.e, cardOwner: 0, card: inst, cardHeroOwner: 0, cardHeroIdx: 0 });
+  assert.equal(t.gs.players[1].heroes[0].hp, 900 - 3 * 80, 'drei Runden');
+  assert.equal(angeboten.filter(a => a === '1:Invisibility Cloak').length, 0, `„chosen by" nie: ${angeboten}`);
+  assert.equal(angeboten.filter(a => a === '1:Spiky Armor').length, 3, `„takes damage from an Attack" je Schlag: ${angeboten}`);
+});
