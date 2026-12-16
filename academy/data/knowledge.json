@@ -16876,9 +16876,9 @@
   "joey_4": {
    "who": "joey",
    "cat": "trait",
-   "text": "He secretly thinks of himself as a hero and narrates his own rescues under his breath like a mecha pilot's radio check.",
+   "text": "He is a full-blown giant-robot anime fan (model kits on every shelf, theme songs hummed under his breath, a combining sequence for every occasion) and talks like a mecha pilot all day: launch calls, radio checks, damage reports, a new one every time.",
    "deep": false,
-   "how": "Catch him alone mid-rescue: 'Pilot to base…'. He goes scarlet.",
+   "how": "Almost any scene with him; ask about the robot pin, or let him near Bex's anime night.",
    "sources": []
   },
   "joey_5": {
@@ -16916,9 +16916,9 @@
   "joey_9": {
    "who": "joey",
    "cat": "trait",
-   "text": "There is a younger brother at home who stopped answering Joey's calls the year he left for the Academy.",
+   "text": "Nobody on Caldera Key knows that he used to be the kid everyone avoided: a mean, isolated bully, until his family moved and he tried being nice instead.",
    "deep": false,
-   "how": "Close stage; he only says it once.",
+   "how": "Close stage; or see him snap once at someone, and recognize the voice that comes out.",
    "sources": []
   },
   "joey_like_1": {
@@ -16940,7 +16940,7 @@
   "joey_like_3": {
    "who": "joey",
    "cat": "like",
-   "text": "Giant-robot anime, old and new, theme songs included",
+   "text": "Giant-robot anime, any decade, theme songs included",
    "deep": false,
    "how": "",
    "sources": []
@@ -16948,7 +16948,7 @@
   "joey_like_4": {
    "who": "joey",
    "cat": "like",
-   "text": "Saturday pancakes at Mama Odalys's",
+   "text": "Building model kits late at night",
    "deep": false,
    "how": "",
    "sources": []
@@ -16956,7 +16956,7 @@
   "joey_like_5": {
    "who": "joey",
    "cat": "like",
-   "text": "A first-year winning their first ranked game",
+   "text": "Saturday pancakes at Mama Odalys's",
    "deep": false,
    "how": "",
    "sources": []
@@ -16964,7 +16964,7 @@
   "joey_like_6": {
    "who": "joey",
    "cat": "like",
-   "text": "Heavy lifting",
+   "text": "A first-year winning their first ranked game",
    "deep": false,
    "how": "",
    "sources": []
@@ -17004,7 +17004,7 @@
   "joey_dislike_4": {
    "who": "joey",
    "cat": "dislike",
-   "text": "Bullies, especially of first-years",
+   "text": "People who are cruel for fun (he recognizes the voice)",
    "deep": false,
    "how": "",
    "sources": []
@@ -17012,7 +17012,7 @@
   "joey_dislike_5": {
    "who": "joey",
    "cat": "dislike",
-   "text": "Cynicism about heroes",
+   "text": "Cynicism about heroes, or about giant robots",
    "deep": false,
    "how": "",
    "sources": []
@@ -17020,7 +17020,7 @@
   "joey_dislike_6": {
    "who": "joey",
    "cat": "dislike",
-   "text": "Phones that go to voicemail",
+   "text": "Anyone mentioning his old school",
    "deep": false,
    "how": "",
    "sources": []
@@ -17028,7 +17028,7 @@
   "joey_fear": {
    "who": "joey",
    "cat": "fear",
-   "text": "Arriving too late again, and being the one who needs rescuing.",
+   "text": "That the kindness is only a strategy and the old Joey is still the real one; and being the one who needs rescuing.",
    "deep": true,
    "how": "",
    "sources": []
@@ -17036,7 +17036,7 @@
   "joey_want": {
    "who": "joey",
    "cat": "want",
-   "text": "To be the one who shows up in time, every time.",
+   "text": "To be the one who shows up in time, every time, and for the nice one to be the real Joey.",
    "deep": true,
    "how": "",
    "sources": []
@@ -17044,7 +17044,7 @@
   "joey_secret": {
    "who": "joey",
    "cat": "secret",
-   "text": "Joey Taylor is the eldest of four from a river town where the paper mill closed when he was eleven. His mother worked nights at the county hospital; Joey made the lunches, signed the permission slips and taught the younger three to play cards to keep them off the street, which is how he got good. The card game was a way out he never meant to take alone: the Academy offered him a place at eighteen and his mother made him go. The brother just below him, Danny, then fifteen, stopped answering his calls that winter, got into trouble Joey hears about only through his sisters, and still will not pick up. Joey has decided that if he had stayed, Danny would be fine, and he has been paying it off on Caldera Key ever since: every lost first-year is Danny, and every one he walks home is a call that went through.\nHe is a genuinely good player (Ladder top 40, a reserve since his second year) and could push for a starter's seat; he does not, because a starter has no time for other people's problems. He runs the first-years' practice at the Terraces, carries the team's luggage, brings Kenji food at midnight, and keeps a shoebox of every thank-you note he has ever been given. He thinks of himself, privately and with total sincerity, as a hero: the pilot who climbs into the machine so that nobody else has to. His deck says it plainly: Johanna takes the damage meant for the others, and Heinz becomes the Mecha Pilot only by giving up three things.\nThe flaw, which the people he helps feel long before he does: he needs to be needed. His rescues take away people's chance to save themselves, and he cannot tell someone who is drowning from someone who is swimming. Rana, whom he lobbied for in the reserve-seat meeting without asking her, finds him unbearable; Saoirse, who has never needed anything from him, finds him very funny, and he does not know what to do with her. People who do not need saving confuse him; someone who tries to save HIM frightens him.\nTo Rowan (the Wildcard from the Commons, late, alone, talked about) he is instantly and overwhelmingly kind in the first week, and much of it is real. After the Captain's Choice the balance shifts: the first-year he meant to look after sits beside him on the team bench, and Joey has to find out whether he can be a teammate to someone instead of a rescuer.\nIn the collapses he is the first to volunteer for every escorted walk and the last to sleep; whether that makes him the Visitor's target, or the one who finally lets somebody else carry something, is OPEN.",
+   "text": "Joey Taylor was, until he was fifteen, a genuinely nasty kid: the biggest boy in his grade in a small river town, quick with the cruel joke, the one who took things and made smaller kids cry for fun, because it was the only thing he was good at that people noticed. By fifteen it had worked so well that nobody would sit with him. He spent a year eating lunch in the band room and watching old giant-robot shows alone on a laptop: Voltes V, Gurren Lagann, anything where a pilot gets into a machine to protect people. Then his father's job moved the family across three states, into a school where nobody knew him, and Joey ran an experiment out of pure loneliness: he would be nice. Carry things. Say hi. It worked so absurdly well (people smiled at him, saved him seats, said his name) that he never stopped, and it has been escalating ever since.\nNow he is the kindest person anyone on the island knows, and the kindness is entirely real and also, underneath, a strategy he is afraid to stop running. He has to be needed: every rescue is proof that the new Joey is the real one, and every person who does not need him is a small terror. His mecha talk is the same thing turned into a joke: the pilot is who he decided to be, the machine is the armor of being nice. Johanna in his deck takes the hits meant for the others; he does not think about why he finds that so satisfying.\nHe is a genuinely good player (Ladder top 40, a reserve since his second year) and could push for a starter's seat; he does not, because a starter has no time for other people's problems. He runs the first-years' practice at the Terraces, carries the team's luggage, brings Kenji food at midnight, and keeps a shoebox of every thank-you note he has ever been given.\nThe flaw, which the people he helps feel long before he does: his rescues take away people's chance to save themselves, and he cannot tell someone drowning from someone swimming. Rana, whom he lobbied for in the reserve-seat meeting without asking her, finds him unbearable; Saoirse, who has never needed anything from him, finds him very funny, and he does not know what to do with her. Very rarely, when someone is cruel for fun (Brant baiting a first-year), the old Joey surfaces for one sentence, precise and vicious, and he is shaken for the rest of the day, because it was so easy.\nTo Rowan (the Wildcard from the Commons, late, alone, talked about) he is instantly and overwhelmingly kind in the first week, and much of it is real. After the Captain's Choice the balance shifts: the first-year he meant to look after sits beside him on the team bench, and Joey has to find out whether he can be a teammate to someone instead of a rescuer.\nIn the collapses he is the first to volunteer for every escorted walk and the last to sleep; whether that makes him the Visitor's target, or the one who finally lets somebody else carry something, is OPEN.",
    "deep": true,
    "how": "",
    "sources": []
@@ -126505,9 +126505,10 @@
    "joey": [
     "voltes_v",
     "gurren_lagann",
+    "evangelion",
+    "code_geass",
     "astro_boy",
-    "mha",
-    "evangelion"
+    "mha"
    ],
    "octavia": [
     "kaguya",
