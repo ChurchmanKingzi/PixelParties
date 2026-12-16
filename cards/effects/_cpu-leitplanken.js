@@ -57,7 +57,9 @@
 //    'karte'          Spell/Attack/Creature aus der Hand (Action Phase und
 //                     Zusatzaktionen), zusätzlich `cardType`, `zusatz` (bool)
 //                     und bei Zusatz-Beschwörungen `zoneSlot` (Zielplatz; besetzt = Tausch)
-//    'artefakt'       Artefakt aus der Hand (Main Phase)
+//                     — auch Abilities, die die Action kosten (Adventurousness): `cardType` 'AbilityAction'
+//    'artefakt'       Artefakt aus der Hand (Main Phase); `vorrang` > 0 zieht es in der Reihenfolge vor
+//                     und am Wert-Gate vorbei
 //    'kreaturEffekt'  aktiver Effekt einer eigenen Kreatur (`inst`)
 //    'heldEffekt'     Helden-Effekt (`heroIdx`)
 //    'trank'          Trank aus der Hand (Main Phase)
@@ -82,6 +84,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-cosmic-observer'),
   require('./_leitplanke-dark-deepsea-god'),
   require('./_leitplanke-deepsea'),
+  require('./_leitplanke-debt-o-tron'),
 ];
 
 let _abschalter = null;

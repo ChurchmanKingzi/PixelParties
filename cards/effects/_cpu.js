@@ -1185,6 +1185,8 @@ async function runActionPhase(engine, helpers) {
     }
   }
   for (const [abilityName, best] of actionAbilityBest) {
+    // Deck-Leitplanke: „jetzt nicht" (Debt-O-Tron: kein Gold horten, solange das Konto reicht).
+    if (Leitplanken.veto(engine, cpuIdx, { art: 'karte', cardName: abilityName, cardType: 'AbilityAction', heroIdx: best.heroIdx, zusatz: false })) continue;
     candidates.push({
       cardType: 'AbilityAction',
       cardName: abilityName,
@@ -1535,6 +1537,7 @@ async function tryActionCostingAbility(engine, helpers) {
       const hoptKey = `ability-action:${abilityName}:${cpuIdx}`;
       if (gs.hoptUsed?.[hoptKey] === gs.turn) continue;
       if (script.canActivateAction && !script.canActivateAction(gs, cpuIdx, hi, slot.length, engine)) continue;
+      if (Leitplanken.veto(engine, cpuIdx, { art: 'karte', cardName: abilityName, cardType: 'AbilityAction', heroIdx: hi, zusatz: false })) continue;
       cpuLog(`    → action-costing ability "${abilityName}" hero=${hi}`);
       await helpers.doActivateAbility(helpers.room, cpuIdx, { heroIdx: hi, zoneIdx: zi, ...(_e.zoneKind === 'support' ? { zoneKind: 'support' } : {}) });
       return true;
@@ -3064,6 +3067,16 @@ async function playArtifacts(engine, helpers, opts = {}) {
     if (engine.freeArtifactArmed?.(cpuIdx)) {
       _reihenfolge.sort((a, b) => ((cardDB[_liste[b]]?.cost || 0) - (cardDB[_liste[a]]?.cost || 0)) || (a - b));
     }
+    // Deck-Leitplanke mit `vorrang` 'artefakt' (Debt-O-Tron: erst teure Käufe mit Kents Kredit, dann Damage Fees):
+    // höherer Vorrang zuerst, sonst bleibt die Reihenfolge (stabil). Ohne Vorrang ändert sich nichts.
+    const _artVorrang = new Map();
+    for (const i of _reihenfolge) {
+      const n = _liste[i];
+      if (!_artVorrang.has(n) && cardDB[n]?.cardType === 'Artifact') _artVorrang.set(n, Leitplanken.vorrang(engine, cpuIdx, { art: 'artefakt', cardName: n }));
+    }
+    if ([..._artVorrang.values()].some(v => v > 0)) {
+      _reihenfolge.sort((a, b) => ((_artVorrang.get(_liste[b]) || 0) - (_artVorrang.get(_liste[a]) || 0)));
+    }
     for (const handIdx of _reihenfolge) {
       const cardName = _liste[handIdx];
       if (tried.has(cardName)) continue;
@@ -3157,10 +3170,13 @@ async function playArtifacts(engine, helpers, opts = {}) {
     // Use-effect Artifacts (Fire Bomb, Magnetic Glove, …) still go
     // through the regular score gate.
     const pickIsEquipment = pick.kind === 'equipment' || pick.kind === 'artifactCreature';
+    // Deck-Leitplanke: „jetzt unbedingt" (Debt-O-Tron Damage Fees, wenn die Schulden ein Modell oder einen Auslöser öffnen).
+    const pickLpVorrang = Leitplanken.vorrang(engine, cpuIdx, { art: 'artefakt', cardName: pick.cardName }) > 0;
     const committed = await mctsGatedActivation(engine, helpers, `artifact ${pick.cardName}`, actionFn,
       {
         alwaysCommit: liftCommitBypassForDraws(engine, cpuIdx, pickIsDrawOnly, true)
           || pickIsEquipment
+          || pickLpVorrang
           || liftCommitBypassForDraws(engine, cpuIdx, pickAlwaysCommit, !!pickScript?.cpuMeta?.activationDraws)
           || healDecision === 'play',
         evaluateThroughTurnEnd: pickEvalThroughTurnEnd,
@@ -3267,14 +3283,32 @@ function planArtifactPlay(engine, pi, cardName, handIdx, cardData) {
   const script = loadCardEffect(cardName);
   const isTargetingArtifact = !!script?.isTargetingArtifact;
 
+  // ★ Karteneigenes Spielbarkeits-Gate (`canPlayWithHero`, Befund 15.12.2026): der Server prüft es auf BEIDEN
+  // Artefakt-Wegen (`doPlayArtifact` je Held, `doUseArtifactEffect` „bei irgendeinem Helden"), der Planer kannte es
+  // nicht. Die Debt-O-Tron-Modelle („only while you have less than 0 Gold") wurden darum bei positivem Gold geplant,
+  // per Equipment-Bypass zugesagt und vom Server abgelehnt — und standen danach für den ganzen Zug in `tried`.
+  let _gateHelden = null;
+  if (typeof script?.canPlayWithHero === 'function') {
+    _gateHelden = [];
+    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
+      if (!ps.heroes[hi]?.name) continue;
+      let ok;
+      try { ok = !!script.canPlayWithHero(gs, pi, hi, cardData, engine); } catch { ok = true; }   // kaputtes Gate sperrt nicht (wie der Server)
+      if (ok) _gateHelden.push(hi);
+    }
+    if (_gateHelden.length === 0) return null;
+  }
+
   if (isEquip) {
-    const heroIdx = pickHeroForEquip(engine, pi, cardName, cardData, _equipHelden);
+    const nurHelden = _gateHelden && _equipHelden ? _equipHelden.filter(hi => _gateHelden.includes(hi)) : (_equipHelden || _gateHelden);
+    if (nurHelden && nurHelden.length === 0) return null;
+    const heroIdx = pickHeroForEquip(engine, pi, cardName, cardData, nurHelden);
     if (heroIdx < 0) return null;
     return { kind: 'equipment', cardName, handIdx, heroIdx };
   }
 
   if (isArtifactCreature && !isTargetingArtifact) {
-    const heroIdx = pickHeroForArtifactCreature(engine, pi);
+    const heroIdx = pickHeroForArtifactCreature(engine, pi, _gateHelden);
     if (heroIdx < 0) return null;
     return { kind: 'artifactCreature', cardName, handIdx, heroIdx };
   }
@@ -3483,10 +3517,11 @@ function pickHeroForEquip(engine, pi, cardName, cardData, nurHelden = null) {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-function pickHeroForArtifactCreature(engine, pi) {
+function pickHeroForArtifactCreature(engine, pi, nurHelden = null) {
   const ps = engine.gs.players[pi];
   const eligible = [];
   for (let hi = 0; hi < 3; hi++) {
+    if (nurHelden && !nurHelden.includes(hi)) continue;
     const zones = ps.supportZones?.[hi] || [[], [], []];
     let hasFree = false;
     for (let z = 0; z < 3; z++) {
