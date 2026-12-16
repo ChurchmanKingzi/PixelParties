@@ -237,6 +237,12 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
   const fromHeroIdx = inst.heroIdx;
   const fromZoneSlot = inst.zoneSlot;
   const istToken = engine.isTokenCard(inst);   // Z5 (A06-23)
+  // ★ 16.12.2026 (Homecoming): auch dieser Sonderweg verlässt das Brett — das Hand-Fenster „Kreatur verlässt das Brett" öffnet VOR dem Flug. Wird die Karte heimgeholt, fliegt sie auf ihren Handplatz
+  // und landet in der Hand des Besitzers statt im Deck.
+  if (fromZone === 'support') {
+    await engine._checkCreatureLeftBoardHandReactions(inst, { fromZone: 'support', fromOwner: engine.physicalSide(inst), fromHeroIdx, fromZoneSlot, toZone: 'deck', source: sourceName ? { name: sourceName, owner: opts.sourceOwner } : null, sourceOwner: opts.sourceOwner });
+  }
+  const heim = !!(inst._heimkehrFlug && inst._returnToHand && inst._returnToHandBesitzer && !istToken);
 
   // Visual flight from the source zone to the deck. Uses the standard
   // play_pile_transfer envelope (now with `to: 'deck'` mapping to the
@@ -266,9 +272,10 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
     toOwner:     owner,
     cardName:    inst.name,
     from:        fromZone,
-    to:          (istToken || ankhotaVorab) ? 'deleted' : 'deck',
+    to:          heim ? 'hand' : (istToken || ankhotaVorab) ? 'deleted' : 'deck',
+    ...(heim ? { toHandIdx: ownerPs.hand.length, finalHandSize: ownerPs.hand.length + 1 } : {}),
     ...(opts.flightSfx ? { sfx: opts.flightSfx } : {}), ...(opts.landSfx ? { landSfx: opts.landSfx } : {}),   // Expedition: Abflug-/Landeklang je Creature
-    ...((opts.flightStyle === undefined ? 'windstorm' : opts.flightStyle) ? { flightStyle: opts.flightStyle === undefined ? 'windstorm' : opts.flightStyle } : {}),
+    ...(heim ? { flightStyle: 'heimkehr' } : (opts.flightStyle === undefined ? 'windstorm' : opts.flightStyle) ? { flightStyle: opts.flightStyle === undefined ? 'windstorm' : opts.flightStyle } : {}),
   };
   if (fromZone === 'support' || fromZone === 'ability') {
     flightPayload.fromHeroIdx = fromHeroIdx;
@@ -312,7 +319,12 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
   engine._removeCardFromState(inst);
   engine._untrackCard(inst.id);
 
-  if (istToken) {
+  if (heim) {
+    delete inst._returnToHand; delete inst._returnToHandBesitzer; delete inst._heimkehrFlug;
+    engine.returnToPile(owner, 'hand', inst.name);   // Stapel-Schicht (kein direktes Push)
+    engine._trackCard(inst.name, owner, 'hand');
+    engine.log('card_added_to_hand', { player: ownerPs.username, card: inst.name, by: 'Homecoming' });
+  } else if (istToken) {
     // W5a (A06-23, Al 14.10.2026): ein Token ist ein legales Ziel, verschwindet aber vollstaendig (kommt nie ins Deck);
     // eine echte Karte darunter (Biomancy-/Boulder-Token) wird gelöscht.
     engine.tokenAbgang(inst);

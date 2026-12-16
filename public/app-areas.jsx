@@ -107,6 +107,7 @@ const AREA_OVERLAYS = {
   'Pyramid of Schemers':          { tier: 'opaque',      C: () => <PyramidOfSchemersOverlay /> },
   'Castle of the Light Brigade':  { tier: 'opaque',      C: () => <CastleOfTheLightBrigadeOverlay /> },   // 16.12.: schneeweißes Prachtschloss mit Burggraben, Wiesenstreifen und grünen Bannern
   'Gloomy Village':               { tier: 'opaque',      C: () => <GloomyVillageOverlay /> },   // 16.12.: graues, tristes, teilweise zerstörtes Dorf (Kaminrauch, Kerzenlicht, Nebel, Krähen, Asche)
+  'Light Brigade Conference':     { tier: 'opaque',      C: () => <LightBrigadeConferenceOverlay /> },   // 16.12.: mittelalterlicher Saal, roter Teppich, runde Tafel mit neun Helden, flackernde Fackeln
   'The Salt Dunes':               { tier: 'opaque',      C: () => <TheSaltDunesOverlay /> },   // 14.12.: weiße Salzwüste mit Salzstürmen, Dünen, Salzkruste, treibende Schleier   // 6.12.: umgedrehte Ziegelpyramide in der Wüste, Lichtstrahl mit Mumie, Kaktus
 };
 
@@ -6602,6 +6603,42 @@ const GloomyVillageOverlay = React.memo(function GloomyVillageOverlay() {
         .gv-asche2 { background: #b9b9b9; box-shadow: var(--px) 0 0 #7f7f7f; }
         @keyframes gvAsche { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
         .gv-kraehe { display: block; width: calc(9 * var(--px)); height: calc(5 * var(--px)); background: url(${GV}kraehe.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 .6s steps(1) infinite, ppBob 3.1s steps(2) infinite; }
+      `}</style>
+    </PixelScene>
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════
+//  LIGHT BRIGADE CONFERENCE — Ratssaal (16.12.2026)
+//
+//  Kartenmotiv: ein mittelalterlicher Saal von schräg oben — Steinwand mit drei Bogenfenstern und blauen Bannern (goldene Sonne), Steinfliesen, ein roter Teppich (Läufer von unten und ein
+//  rundes Feld unter der Tafel, goldene Borte) und eine große runde Tafel aus Holz mit goldener Intarsie; an ihr sitzen die Helden der Light Brigade (verkleinerte Idle-Bilder der Grundformen):
+//  Rha'Bi, Gon, Toras, Tryse, Lolek, Saya, Bartas, Doq, Nomu. Kunsthöhe 100. Ebenen (public/areas/light-brigade-conference/): saal (Versatzstück 160 breit), rand (Kachel 80, setzt Wand und
+//  Boden nach links und rechts fort), flamme (5×7, 3 Bilder: flackernde Fackel/Kerze). Bewegung nur in ganzen Kunstpixeln: sechs Flammen (vier Wandfackeln, Kronleuchter), wenige Staubkörner im Fensterlicht.
+//  Der Saal ist gebacken (`scripts/…` nicht im Repo, Quelle: gen.py des Gestalters) — Palettenfarben, nie von Hand ändern.
+// ═════════════════════════════════════════════════════════════════
+const LBC = '/areas/light-brigade-conference/';
+const LBC_W = 160;
+const LBC_FLAMMEN = [[18, 8], [42, 8], [118, 8], [142, 8], [66, -3], [73, -4], [87, -4], [94, -3]];   // linke obere Ecke der 5×7-Flamme über den Fackelhaltern und Kerzen
+const LightBrigadeConferenceOverlay = React.memo(function LightBrigadeConferenceOverlay() {
+  const staub = useMemo(() => ppZufall(ppAreaN(14), (i) => ({
+    x: 22 + ((i * 37) % 118), y: 6 + ((i * 23) % 24), dx: 3 + (i % 4) * 2, dy: 18 + (i % 5) * 6, dur: [8, 11, 14, 10][i % 4], delay: -((i * 7) % 19),
+  })), []);
+  return (
+    <PixelScene artH={100} bg="#535353" className="light-brigade-conference-overlay">
+      <PixelBand src={LBC + 'rand.png'} />
+      <PixelPiece src={LBC + 'saal.png'} w={LBC_W} />
+      {LBC_FLAMMEN.slice(0, Math.max(4, Math.min(8, ppAreaN(8)))).map(([x, y], i) => (
+        <i key={'f' + i} className="pp-area-dyn lbc-flamme" style={{ left: ppArtX(x, LBC_W), top: ppArt(y + (i < 4 ? 2 : 0) + 1), animationDuration: `${0.5 + (i % 3) * 0.12}s`, animationDelay: `${-i * 0.13}s` }} />
+      ))}
+      {staub.map((a, i) => (
+        <i key={'s' + i} className="pp-area-dyn lbc-staub" style={{ left: ppArtX(a.x, LBC_W), top: ppArt(a.y), '--dx': ppArt(a.dx), '--dy': ppArt(a.dy), animation: `lbcStaub ${a.dur}s ${a.delay}s steps(24) infinite` }} />
+      ))}
+      <PpRandDim />
+      <style>{`
+        .lbc-flamme { position: absolute; width: calc(5 * var(--px)); height: calc(7 * var(--px)); background: url(${LBC}flamme.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 .6s steps(1) infinite; }
+        .lbc-staub { position: absolute; width: var(--px); height: var(--px); background: #e6e6e6; }
+        @keyframes lbcStaub { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
       `}</style>
     </PixelScene>
   );

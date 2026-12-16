@@ -3791,7 +3791,7 @@
 },
 "Homecoming": {
 "name": "Heimkehr",
-"effect": "Spiele diese Karte sofort, wenn eine Kreatur das Spielfeld verlässt. Mische diese Kreatur zurück in das Deck ihres ursprünglichen Besitzers."
+"effect": "Spiele diese Karte sofort, wenn eine Kreatur das Spielfeld verlässt. Diese Kreatur wird wieder zur Hand ihres ursprünglichen Besitzers hinzugefügt."
 },
 "Homerun!": {
 "name": "Homerun!",
@@ -4547,11 +4547,11 @@
 },
 "Piggyfication": {
 "name": "Verschweinerung",
-"effect": "Du kannst diesen Zauber nur spielen, solange du \"Verschweinerter Held\" auf der Hand hast. Lege diese Karte an einen beliebigen Helden mit 2 freien Unterstützungszonen an und platziere den \"Verschweinerter Held\" in eine seiner anderen freien Unterstützungszonen. Verlässt entweder diese Karte oder der \"Verschweinerter Held\" die Unterstützungszone des Helden, entferne auch die andere Karte."
+"effect": "Du kannst diesen Zauber nur spielen, solange du \"Verschweinerter Held\" auf der Hand hast. Lege diese Karte an einen beliebigen Helden mit 2 oder mehr freien Unterstützungszonen an und platziere den \"Verschweinerter Held\" in eine seiner anderen freien Unterstützungszonen. Verlässt entweder diese Karte oder der \"Verschweinerter Held\" die Unterstützungszone des Helden, entferne auch die andere Karte."
 },
 "Piggyfied Hero": {
 "name": "Verschweinerter Held",
-"effect": "Diese Kreatur kann nur durch den Effekt von \"Verschweinerung\" beschworen werden. Der zugehörige Held kann keine Aktionen ausführen, und seine Effekte und Fähigkeiten sind negiert. Dies zählt nicht als Statuseffekt. Wird diese Kreatur durch die Karte oder den Effekt ihres Kontrolleurs vom Spielfeld entfernt, füge dem zugehörigen Helden 150 Schaden zu."
+"effect": "Diese Kreatur kann nur durch den Effekt von \"Verschweinerung\" beschworen werden. Der zugehörige Held kann keine Aktionen ausführen, und seine Effekte und Fähigkeiten sind negiert. Dies zählt nicht als Statuseffekt. Dieser Held kann durch einen Effekt nicht in die Unterstützungszone eines anderen Helden bewegt werden. Wird diese Kreatur durch die Karte oder den Effekt ihres Kontrolleurs vom Spielfeld entfernt, füge dem zugehörigen Helden 150 Schaden zu."
 },
 "Pillar of Light": {
 "name": "Lichtsäule",

@@ -6010,5 +6010,29 @@
 "Gloomy Village": {
 "id": "Gloomy_Village",
 "kind": "a"
+},
+"Homecoming": {
+"id": "Homecoming",
+"kind": "a"
+},
+"Inverted Levitation": {
+"id": "Inverted_Levitation",
+"kind": "a"
+},
+"Last Second Escape": {
+"id": "Last_Second_Escape",
+"kind": "a"
+},
+"Light Brigade Conference": {
+"id": "Light_Brigade_Conference",
+"kind": "a"
+},
+"Piggyfication": {
+"id": "Piggyfication",
+"kind": "a"
+},
+"Piggyfied Hero": {
+"id": "Piggyfied_Hero",
+"kind": "a"
 }
 }

@@ -37382,6 +37382,48 @@ function SharedZoneInstanceList({ instances, onPick, canActivateFor, onActivate,
   );
 }
 
+/**
+ * ★ Regler-Vergleich (Light Brigade Conference, 16.12.2026): zeigt BEIDE beteiligten Ziele mit ihren HP vorher → nachher, live mit dem Regler.
+ * `v` = `{ links: { name, hp, max, richtung }, rechts: { … } }` (`richtung` +1 = das Ziel bekommt `wert` HP, −1 = es verliert sie; die Pfeilrichtung folgt dem Ziel, das HP verliert). Pixelart: harte Rahmen, die Leiste ist eine harte
+ * Stufenfüllung (grau = bleibt, grün = kommt dazu, rot = geht weg, dunkel = leer), kein Verlauf, kein Alpha.
+ */
+function ppSliderVergleichWerte(z, wert) {
+  const max = Math.max(1, z.max || 1), hp = Math.max(0, Math.min(max, z.hp || 0));
+  const neu = Math.max(0, Math.min(max, hp + (z.richtung || 0) * wert));
+  const p0 = hp / max * 100, p1 = neu / max * 100;
+  return { neu, hp, max, rest: Math.min(p0, p1), bis: Math.max(p0, p1), steigt: neu > hp, faellt: neu < hp };
+}
+function SliderVergleich({ v, wert }) {
+  const box = (z, rolle) => {
+    const w = ppSliderVergleichWerte(z, wert);
+    const farbe = w.steigt ? '#4ceb70' : w.faellt ? '#ff491a' : '#a8a8a8';
+    const mitte = w.steigt ? '#4ceb70' : '#ff491a';
+    return (
+      <div className="slider-vergleich-box" data-rolle={rolle} style={{ flex: 1, minWidth: 0, border: '3px solid var(--pp-kontur)', background: '#08060c', padding: '6px 8px', boxShadow: '3px 3px 0 rgba(0,0,0,.55)' }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text1)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{z.name}</div>
+        <div style={{ fontSize: 13, marginTop: 3, color: 'var(--text2)' }}>
+          <span>{w.hp}</span> <span style={{ color: 'var(--text2)' }}>→</span> <b style={{ color: farbe }}>{w.neu}</b> <span style={{ color: 'var(--text2)' }}>{`/ ${w.max} HP`}</span>
+        </div>
+        <div style={{ height: 10, marginTop: 5, border: '2px solid var(--pp-kontur)', imageRendering: 'pixelated',
+          background: `linear-gradient(90deg, #a8a8a8 0 ${w.rest}%, ${mitte} ${w.rest}% ${w.bis}%, #141414 ${w.bis}% 100%)` }} />
+        <div style={{ fontSize: 12, marginTop: 4, color: farbe, textAlign: 'right', minHeight: 16 }}>{w.steigt ? `+${w.neu - w.hp}` : w.faellt ? `−${w.hp - w.neu}` : '±0'}</div>
+      </div>
+    );
+  };
+  return (
+    <div className="slider-vergleich" style={{ display: 'flex', alignItems: 'stretch', gap: 8 }}>
+      {box(v.links, 'links')}
+      {/* Pixelpfeil: die HP wandern vom Ziel, das sie verliert (`richtung` < 0), zu dem, das sie bekommt; 5×5 Zellen à 4 px per box-shadow */}
+      <div style={{ display: 'flex', alignItems: 'center', width: 36 }} aria-hidden="true">
+        <i style={{ display: 'block', width: 4, height: 4, background: 'var(--accent)', marginLeft: 12, transform: 'translateY(-12px)', boxShadow: v.links.richtung < 0
+          ? '4px 4px 0 var(--accent), 8px 8px 0 var(--accent), -12px 12px 0 var(--accent), -8px 12px 0 var(--accent), -4px 12px 0 var(--accent), 0px 12px 0 var(--accent), 4px 12px 0 var(--accent), 8px 12px 0 var(--accent), 12px 12px 0 var(--accent), 8px 16px 0 var(--accent), 4px 20px 0 var(--accent), 0px 24px 0 var(--accent)'
+          : '-4px 4px 0 var(--accent), -8px 8px 0 var(--accent), 12px 12px 0 var(--accent), 8px 12px 0 var(--accent), 4px 12px 0 var(--accent), 0px 12px 0 var(--accent), -4px 12px 0 var(--accent), -8px 12px 0 var(--accent), -12px 12px 0 var(--accent), -8px 16px 0 var(--accent), -4px 20px 0 var(--accent), 0px 24px 0 var(--accent)' }} />
+      </div>
+      {box(v.rechts, 'rechts')}
+    </div>
+  );
+}
+
 function OptionPickerSlider({ ep, respondToPrompt }) {
   const min = Number.isFinite(ep.sliderMin) ? ep.sliderMin : 1;
   const max = Number.isFinite(ep.sliderMax) ? ep.sliderMax : Math.max(min, 1);
@@ -37408,6 +37450,7 @@ function OptionPickerSlider({ ep, respondToPrompt }) {
   const einheit = ep.sliderUnit || '';
   return (
     <div className="effect-slider" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      {ep.sliderVergleich && ep.sliderVergleich.links && ep.sliderVergleich.rechts && <SliderVergleich v={ep.sliderVergleich} wert={wert} />}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <input
           type="range" min={min} max={max} step={schritt} value={wert}
@@ -41154,6 +41197,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   const [formPreview, setFormPreview] = useState(null);
   // Aufstiegs-Morph (s. HeroIdleSprite): { id, ownerLabel, heroIdx, oldHero, newHero, t0 }
   const [ascMorph, setAscMorph] = useState(null);
+  // Piggyfication (16.12.2026): Morph Held ⇄ Schwein im Held-Feld — `{ id, ownerLabel, heroIdx, nach: 'pig' | 'hero', t0 }`, dieselbe Zwei-Figuren-Technik wie der Aufstiegs-Morph (`aufstieg`)
+  const [piggyMorph, setPiggyMorph] = useState(null);
   // Alle Allianzen auf dem Brett, aus dem Spielstand abgeleitet: die
   // Karte liegt beim NUTZER und traegt den Verbuendeten in ihren
   // Zaehlern. Beide Spieler sehen dieselbe Liste — die Verbindung ist
@@ -52625,6 +52670,51 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           }
         }, 60);
       }
+      // ★ 16.12.2026 — Flugstil 'heimkehr' (Homecoming, Spielgestalter: „der Rückflug in die Hand soll mit ein paar Particles begleitet sein") — PIXELART: ein harter warmer Doppelring um die Karte,
+      // darauf blinken acht kleine Sternchen (4×4, zwei Töne, `steps(1)`), und hinter der Karte bleiben im Bildtakt Funken (4×4 Pixel, kleine Herzchen-Quadrate in Rosa, Gelb, Weiß)
+      // zurück und sinken in ganzen Schritten ab. Feste Palette, nur ganzzahlige Verschiebungen, kein Schein.
+      if (flightStyle === 'heimkehr') {
+        card.style.overflow = 'visible';
+        card.style.boxShadow = '0 0 0 2px #f8ca21, 0 0 0 4px #aa5300';
+        const FUNKEN = [['#ffffff', '#f8ca21'], ['#f8ca21', '#ff9a1a'], ['#fc69c6', '#be0e0e'], ['#ffffff', '#fc69c6']];
+        const lagen = [[8, 4], [50, -2], [92, 6], [102, 34], [96, 70], [60, 102], [18, 98], [-2, 56]];
+        const anzahl = Math.min(lagen.length, ppFxN(lagen.length));
+        for (let i = 0; i < anzahl; i++) {
+          const [lx, ty] = lagen[i];
+          const b = FUNKEN[i % FUNKEN.length];
+          const e = document.createElement('i');
+          e.setAttribute('data-pp-px', 'aus');
+          e.style.cssText = [
+            'position:absolute', 'display:block', 'pointer-events:none', 'z-index:2', 'width:6px', 'height:6px', 'margin:-3px 0 0 -3px', 'border-radius:0',
+            `left:${lx}%`, `top:${ty}%`, `background:${b[0]}`, `--c1:${b[0]}`, `--c2:${b[1]}`, 'box-shadow:0 0 0 1px #2a0404',
+            `animation:ptLichterBlink 360ms steps(1) ${-((i * 83) % 360)}ms infinite`,
+          ].join(';');
+          card.appendChild(e);
+        }
+        const spurStart = (laneDelay || 0);
+        const spurEnde = spurStart + Math.round(durationMs * 0.92);
+        const t0 = Date.now();
+        const spurTakt = setInterval(() => {
+          const t = Date.now() - t0;
+          if (t < spurStart) return;
+          if (t > spurEnde || !card.isConnected) { clearInterval(spurTakt); return; }
+          const r = card.getBoundingClientRect();
+          if (!r.width) return;
+          for (let k = 0; k < 2; k++) {
+            const sp = document.createElement('i');
+            const farbe = FUNKEN[Math.floor(Math.random() * FUNKEN.length)][Math.random() < 0.5 ? 0 : 1];
+            sp.setAttribute('data-pp-px', 'aus');
+            sp.style.cssText = [
+              'position:fixed', 'display:block', 'pointer-events:none', 'z-index:10199', 'width:4px', 'height:4px', 'border-radius:0',
+              `left:${2 * Math.round((r.left + Math.random() * r.width) / 2)}px`, `top:${2 * Math.round((r.top + Math.random() * r.height) / 2)}px`, `background:${farbe}`, 'box-shadow:0 0 0 1px #2a0404',
+              `--gsx:${2 * Math.round((Math.random() - 0.5) * 14)}px`, `--gsy:${2 * Math.round(6 + Math.random() * 10)}px`,
+              'animation:ptLichterSpur 480ms steps(6) forwards',
+            ].join(';');
+            document.body.appendChild(sp);
+            setTimeout(() => sp.remove(), 500);
+          }
+        }, 50);
+      }
       if (flightStyle === 'glitzer') {
         card.style.boxShadow = '0 0 16px rgba(255,241,150,.95), 0 0 34px rgba(255,217,102,.55)';
         card.style.overflow = 'visible';
@@ -53599,6 +53689,57 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     socket.on('play_anti_grav', onAntiGrav);
 
+    // ── Inverted Levitation: der Held schwebt auf, wird gedreht, hängt kurz und wird behutsam abgesetzt (app-fx-121) ──
+    const onInvLev = (d) => {
+      try {
+        if (!d || !window.ppFx121Start) return;
+        const targetEl = document.querySelector(`[data-hero-zone][data-hero-owner="${ownerLbl(d.owner, myIdx)}"][data-hero-idx="${d.heroIdx}"]`);
+        if (targetEl) window.ppFx121Start({ targetEl });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_inverted_levitation', onInvLev);
+
+    // ── Last Second Escape: weiße Umrandung, Held und Support-Creatures blenden aus, der Held kehrt zurück (app-fx-122) ──
+    const onLastEscape = (d) => {
+      try {
+        if (!d || !window.ppFx122Start) return;
+        const o = ownerLbl(d.owner, myIdx);
+        const heroEl = document.querySelector(`[data-hero-zone][data-hero-owner="${o}"][data-hero-idx="${d.heroIdx}"]`);
+        const slotEls = (d.slots || []).map(sl => document.querySelector(`[data-support-zone][data-support-owner="${o}"][data-support-hero="${d.heroIdx}"][data-support-slot="${sl}"]`)).filter(Boolean);
+        if (heroEl) window.ppFx122Start({ heroEl, slotEls });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_last_second_escape', onLastEscape);
+
+    // ── Light Brigade Conference: grüne Heil-Kugeln fliegen vom Verlierer zum Empfänger, „−X"/„+X" über den Zielen (app-fx-123) ──
+    const onLbcTransfer = (d) => {
+      try {
+        if (!d || !d.from || !d.to || !window.ppFx123Start) return;
+        const el = (z) => document.querySelector(z.zoneSlot != null && z.zoneSlot >= 0
+          ? `[data-support-zone][data-support-owner="${ownerLbl(z.owner, myIdx)}"][data-support-hero="${z.heroIdx}"][data-support-slot="${z.zoneSlot}"]`
+          : `[data-hero-zone][data-hero-owner="${ownerLbl(z.owner, myIdx)}"][data-hero-idx="${z.heroIdx}"]`);
+        const fromEl = el(d.from), toEl = el(d.to);
+        if (fromEl && toEl) window.ppFx123Start({ fromEl, toEl, amount: d.amount });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_lbc_transfer', onLbcTransfer);
+
+    // ── Piggyfication: der Held wird zum Schwein bzw. zurück (Sprite-Morph im Held-Feld, wie der Aufstiegs-Morph) ──
+    const onPiggyMorph = (d) => {
+      try {
+        if (!d || !(d.heroIdx >= 0)) return;
+        const id = Date.now() + ':' + Math.random();
+        setPiggyMorph({ id, ownerLabel: ownerLbl(d.owner, myIdx), heroIdx: d.heroIdx, nach: d.to === 'hero' ? 'hero' : 'pig', t0: performance.now() });
+        if (window.playSFX) {
+          window.playSFX('pull_swell', { dedupe: 0, volume: 0.35, rate: 1.1 });
+          setTimeout(() => { if (window.playSFX) window.playSFX('summon', { dedupe: 0, volume: 0.3, rate: 1.5 }); }, ASC_DAUER_MS * 0.42);
+          setTimeout(() => { if (window.playSFX) window.playSFX(d.to === 'hero' ? 'buff' : 'debuff', { dedupe: 0, volume: 0.6 }); }, ASC_DAUER_MS * 0.55);
+        }
+        setTimeout(() => setPiggyMorph(cur => (cur && cur.id === id ? null : cur)), ASC_DAUER_MS + 60);
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_piggy_morph', onPiggyMorph);
+
     // ── Arms Trade: grüne $ über dem alten Träger der Ausrüstung (app-fx-115) ──
     const onArmsTrade = (d) => {
       try {
@@ -53658,6 +53799,16 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       } catch (e) { /* nur Optik */ }
     };
     socket.on('play_gloomy_schlurf', onGloomySchlurf);
+
+    // ── Homecoming: ein Häuschen mit warmer Tür saugt die Kreatur heim (app-fx-120) ──
+    const onHomecoming = (d) => {
+      try {
+        if (!d || !window.ppFx120Start) return;
+        const zoneEl = document.querySelector(`[data-support-zone][data-support-owner="${ownerLbl(d.owner, myIdx)}"][data-support-hero="${d.heroIdx}"][data-support-slot="${d.zoneSlot}"]`);
+        if (zoneEl) window.ppFx120Start({ zoneEl });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_homecoming', onHomecoming);
 
     // ── Salt Grappler: Knochenhand greift von oben nach dem Ziel (app-fx-97) ──
     const onSaltGrapplerGrab = (d) => {
@@ -55631,10 +55782,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_elixir_rage', onElixirRage);
       socket.off('play_search_leader', onSearchLeader);
       socket.off('play_anti_grav', onAntiGrav);
+      socket.off('play_inverted_levitation', onInvLev);
+      socket.off('play_last_second_escape', onLastEscape);
+      socket.off('play_lbc_transfer', onLbcTransfer);
+      socket.off('play_piggy_morph', onPiggyMorph);
       socket.off('play_arms_trade', onArmsTrade);
       socket.off('play_source_light', onSourceLight);
       socket.off('play_creepy_clown', onCreepyClown);
       socket.off('play_gloomy_schlurf', onGloomySchlurf);
+      socket.off('play_homecoming', onHomecoming);
       socket.off('play_salt_grappler_grab', onSaltGrapplerGrab);
       socket.off('play_salt_shark_bite', onSaltSharkBite);
       socket.off('play_salt_worm_heal', onSaltWormHeal);
@@ -59013,7 +59169,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           // sondern die Figur der KREATUR (`data/creature-animations`), sofern sie eine hat; sonst wie bisher nur die Karte.
           const kreaturFigur = !!(kreaturFigurenZeigen && hero?.heldKreatur && HeroIdleAnims.hatKreaturAnimation(hero.heldKreatur.name));
           const figurMoeglich = !!(heldenFigurenZeigen && hero?.name && !isDead && !isRamming && (!hero.heldKreatur || kreaturFigur));
-          const figurDa = figurMoeglich && (kreaturFigur || HeroIdleAnims.hatAnimation(figurName));
+          // ★ Piggyfication (16.12.2026): liegt "Piggyfied Hero" in einer Support Zone des Helden, IST der Held das Schwein — das Held-Feld zeigt dessen Figur (Creature-Sheet); Wechsel per Morph.
+          const piggyDa = !!(p?.supportZones?.[i] || []).some(z => (z || []).includes('Piggyfied Hero')) && !hero?.heldKreatur && HeroIdleAnims.hatKreaturAnimation('Piggyfied Hero');
+          const piggyMorphHier = !!(piggyMorph && piggyMorph.ownerLabel === ownerLabel && piggyMorph.heroIdx === i);
+          const figurDa = figurMoeglich && (kreaturFigur || piggyDa || HeroIdleAnims.hatAnimation(figurName));
           // Aufstiegs-Morph dieses Helden (s. HeroIdleSprite): alte und neue Figur stehen zugleich da.
           const aufstiegHier = !!(ascMorph && ascMorph.ownerLabel === ownerLabel && ascMorph.heroIdx === i);
           // Chain target pick
@@ -59292,8 +59451,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   const skinFuer = (n) => { const sk = n ? p?.deckSkins?.[n] : null; return (sk && HeroIdleAnims.hatAnimation(sk)) ? sk : n; };
                   const basis = (
                   <HeroIdleSprite
-                    cardName={kreaturFigur ? hero.heldKreatur.name : figurName}
-                    kreatur={kreaturFigur}
+                    cardName={kreaturFigur ? hero.heldKreatur.name : piggyDa ? 'Piggyfied Hero' : figurName}
+                    kreatur={kreaturFigur || piggyDa}
                     eingeklappt={heldenDynamisch && (isTargeting || !!chainPickData)}
                     angehalten={!!(isFrozen || isStunned)}
                     eingefroren={!!isFrozen}
@@ -59327,6 +59486,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   );
                   // Immer ein Feld mit Schluesseln: die Hauptfigur behaelt ihre Identitaet,
                   // wenn die alte Figur fuer den Morph dazukommt und wieder geht.
+                  // Piggyfication-Morph: alte und neue Gestalt stehen zugleich da (Held → Schwein bzw. Schwein → Held), der Zustand wechselt am Höhepunkt
+                  if (piggyMorphHier && !aufstiegHier) {
+                    const zuSchwein = piggyMorph.nach === 'pig';
+                    const heldFig = skinFuer(figurName);
+                    return [
+                      React.cloneElement(basis, { key: 'alt', kreatur: !zuSchwein, cardName: zuSchwein ? heldFig : 'Piggyfied Hero', aufstieg: { rolle: 'alt', t0: piggyMorph.t0 } }),
+                      React.cloneElement(basis, { key: 'haupt', kreatur: zuSchwein, cardName: zuSchwein ? 'Piggyfied Hero' : heldFig, aufstieg: { rolle: 'neu', t0: piggyMorph.t0 } }),
+                    ];
+                  }
                   return aufstiegHier ? [
                     React.cloneElement(basis, { key: 'alt', kreatur: false, cardName: skinFuer(ascMorph.oldHero), aufstieg: { rolle: 'alt', t0: ascMorph.t0 } }),
                     React.cloneElement(basis, { key: 'haupt', kreatur: false, cardName: skinFuer(ascMorph.newHero), aufstieg: { rolle: 'neu', t0: ascMorph.t0 } }),
@@ -60990,6 +61158,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                         // nur, was sie selbst kann: Stillstand, Eis, Stein, Tönungen. „Clone" hat kein eigenes Sheet und zeigt die Figur des Heroes seiner Spalte.
                         const _figur = (() => {
                           if (!kreaturFigurenZeigen || isSupportRamming || cc?._xuanwuRevived || cc?._illusionSummon) return null;
+                          if (cards[0] === 'Piggyfied Hero') return null;   // Piggyfication: die Schweinfigur steht im Held-Feld (der Held IST das Schwein), hier nur die Karte
                           if (!p.equipShareHeroes?.[i] && (bounceOutgoingHidden.has(cKey) || bounceOutgoingHidden.has(`${cKey}::${cards[0] || ''}`))) return null;
                           let name = cards[0], kreatur = true;
                           if (HeroIdleAnims.kopiertHeld(name)) {
