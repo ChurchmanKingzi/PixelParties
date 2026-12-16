@@ -74,6 +74,20 @@ test('Abbrechen und Zurück kosten nichts: keine Änderung, die Sperre bleibt fr
   assert.equal(E.zurueck.prompts.filter(p => p.art === 'generic').length, 1, 'der Regler wurde erreicht und mit „Back" verlassen');
 });
 
+test('Umverteilen ist KEIN Schaden und keine Heilung: Inverted Levitation wird nicht angeboten, keine Schadens-/Heil-Haken, HP exakt wie berechnet', () => {
+  const x = E.keinSchaden2;
+  assert.ok(!x.fehler, x.fehler);
+  assert.deepEqual(x.hp, [380, 320, 400], 'Held 0 +80, Held 1 −80 — nicht als Heilung umgekehrt'); assert.deepEqual(x.handA, ['Inverted Levitation'], 'die Reaktion bleibt auf der Hand'); assert.deepEqual(x.ablageA, []);
+  assert.deepEqual(x.haken, [], 'weder beforeDamage/afterDamage noch Heil-Haken'); assert.deepEqual(x.prompts.filter(p => p.art === 'generic' && p.typ === 'confirm'), [], 'kein Reaktionsfenster');
+  const sk = lies('cards/effects/light-brigade-conference.js'); assert.doesNotMatch(sk, /actionDealDamage|actionHealHero|actionDealCreatureDamage|actionHealCreature/, 'das Skript ruft nie Schaden/Heilung auf');
+});
+
+test('Regler zeigt beide Ziele mit HP vorher → nachher, live', () => {
+  const sk = lies('cards/effects/light-brigade-conference.js'); assert.match(sk, /sliderVergleich: \{ links: \{ name: A\.name, hp: A\.hp, max: A\.max, richtung: 1 \}, rechts: \{ name: B\.name, hp: B\.hp, max: B\.max, richtung: -1 \} \}/);
+  const ui = lies('public/app-board.jsx'); assert.match(ui, /function SliderVergleich\(/); assert.match(ui, /ep\.sliderVergleich && ep\.sliderVergleich\.links/); assert.match(ui, /<SliderVergleich v=\{ep\.sliderVergleich\} wert=\{wert\}/);
+  assert.match(ui, /function ppSliderVergleichWerte\(/);
+});
+
 test('Ohne Schaden nicht aktivierbar; einmal pro Zug und Spieler; die Area des Gegners darf ebenfalls genutzt werden', () => {
   assert.deepEqual(E.keinSchaden.aktivierbar, [false]); assert.equal(E.keinSchaden.r, false); assert.deepEqual(E.keinSchaden.prompts, []);
   assert.deepEqual(E.einmalProZug.nach, [{ c: false, ex: true }]); assert.equal(E.einmalProZug.nochmal, false); assert.equal(E.einmalProZug.transfers.length, 1);

@@ -37382,6 +37382,46 @@ function SharedZoneInstanceList({ instances, onPick, canActivateFor, onActivate,
   );
 }
 
+/**
+ * ★ Regler-Vergleich (Light Brigade Conference, 16.12.2026): zeigt BEIDE beteiligten Ziele mit ihren HP vorher → nachher, live mit dem Regler.
+ * `v` = `{ links: { name, hp, max, richtung }, rechts: { … } }` (`richtung` +1 = das Ziel bekommt `wert` HP, −1 = es verliert sie). Pixelart: harte Rahmen, die Leiste ist eine harte
+ * Stufenfüllung (grau = bleibt, grün = kommt dazu, rot = geht weg, dunkel = leer), kein Verlauf, kein Alpha.
+ */
+function ppSliderVergleichWerte(z, wert) {
+  const max = Math.max(1, z.max || 1), hp = Math.max(0, Math.min(max, z.hp || 0));
+  const neu = Math.max(0, Math.min(max, hp + (z.richtung || 0) * wert));
+  const p0 = hp / max * 100, p1 = neu / max * 100;
+  return { neu, hp, max, rest: Math.min(p0, p1), bis: Math.max(p0, p1), steigt: neu > hp, faellt: neu < hp };
+}
+function SliderVergleich({ v, wert }) {
+  const box = (z, rolle) => {
+    const w = ppSliderVergleichWerte(z, wert);
+    const farbe = w.steigt ? '#4ceb70' : w.faellt ? '#ff491a' : '#a8a8a8';
+    const mitte = w.steigt ? '#4ceb70' : '#ff491a';
+    return (
+      <div className="slider-vergleich-box" data-rolle={rolle} style={{ flex: 1, minWidth: 0, border: '3px solid var(--pp-kontur)', background: '#08060c', padding: '6px 8px', boxShadow: '3px 3px 0 rgba(0,0,0,.55)' }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text1)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{z.name}</div>
+        <div style={{ fontSize: 13, marginTop: 3, color: 'var(--text2)' }}>
+          <span>{w.hp}</span> <span style={{ color: 'var(--text2)' }}>→</span> <b style={{ color: farbe }}>{w.neu}</b> <span style={{ color: 'var(--text2)' }}>{`/ ${w.max} HP`}</span>
+        </div>
+        <div style={{ height: 10, marginTop: 5, border: '2px solid var(--pp-kontur)', imageRendering: 'pixelated',
+          background: `linear-gradient(90deg, #a8a8a8 0 ${w.rest}%, ${mitte} ${w.rest}% ${w.bis}%, #141414 ${w.bis}% 100%)` }} />
+        <div style={{ fontSize: 12, marginTop: 4, color: farbe, textAlign: 'right', minHeight: 16 }}>{w.steigt ? `+${w.neu - w.hp}` : w.faellt ? `−${w.hp - w.neu}` : '±0'}</div>
+      </div>
+    );
+  };
+  return (
+    <div className="slider-vergleich" style={{ display: 'flex', alignItems: 'stretch', gap: 8 }}>
+      {box(v.links, 'links')}
+      {/* Pixelpfeil nach links (die HP wandern vom rechten zum linken Ziel): 5×5 Zellen à 4 px per box-shadow */}
+      <div style={{ display: 'flex', alignItems: 'center', width: 24 }} aria-hidden="true">
+        <i style={{ display: 'block', width: 4, height: 4, background: 'var(--accent)', marginLeft: 12, transform: 'translateY(-8px)', boxShadow: '-4px 4px 0 var(--accent), -8px 8px 0 var(--accent), -4px 8px 0 var(--accent), 0 8px 0 var(--accent), 4px 8px 0 var(--accent), 8px 8px 0 var(--accent), -4px 12px 0 var(--accent), 0 16px 0 var(--accent)' }} />
+      </div>
+      {box(v.rechts, 'rechts')}
+    </div>
+  );
+}
+
 function OptionPickerSlider({ ep, respondToPrompt }) {
   const min = Number.isFinite(ep.sliderMin) ? ep.sliderMin : 1;
   const max = Number.isFinite(ep.sliderMax) ? ep.sliderMax : Math.max(min, 1);
@@ -37408,6 +37448,7 @@ function OptionPickerSlider({ ep, respondToPrompt }) {
   const einheit = ep.sliderUnit || '';
   return (
     <div className="effect-slider" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      {ep.sliderVergleich && ep.sliderVergleich.links && ep.sliderVergleich.rechts && <SliderVergleich v={ep.sliderVergleich} wert={wert} />}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <input
           type="range" min={min} max={max} step={schritt} value={wert}

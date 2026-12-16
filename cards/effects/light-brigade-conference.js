@@ -231,6 +231,8 @@ module.exports = {
         _lbcPhase: 'amount',
         description: `Move damage from ${A.name} (${A.hp}/${A.max}) to ${B.name} (${B.hp}/${B.max}): ${A.name} gains HP, ${B.name} loses the same amount (max ${mx}).`,
         renderAs: 'slider', sliderMin: 1, sliderMax: mx, sliderDefault: mx, sliderUnit: 'HP',
+        // Beide Ziele mit ihren HP vorher → nachher, live mit dem Regler (Client `SliderVergleich`): links bekommt HP, rechts verliert sie
+        sliderVergleich: { links: { name: A.name, hp: A.hp, max: A.max, richtung: 1 }, rechts: { name: B.name, hp: B.hp, max: B.max, richtung: -1 } },
         confirmLabel: '🕊️ Move!', cancelLabel: 'Back', cancellable: true,
         options: optionen,
       });

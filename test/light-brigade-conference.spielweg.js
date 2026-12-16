@@ -9,8 +9,11 @@ const LBC = require('../cards/effects/light-brigade-conference.js');
  * `hp`: HP der Helden von Spieler 0 (max 400); `kreaturen`: [[pi, name, hi, slot, currentHp|null]]; `skript`: Antworten in Reihenfolge — { ziel: [id|null] } für Zielwahlen
  * (null = abbrechen, [] = Done), { regler: n|null } für den Regler.
  */
-function szene({ hp = [300, 400, 200], kreaturen = [], skript = [], cpu = false, areaBei = 0 } = {}) {
-  const t = neu({ phase: 2 });
+function szene({ hp = [300, 400, 200], kreaturen = [], skript = [], cpu = false, areaBei = 0, handA = [], abilA = {} } = {}) {
+  const t = neu({ phase: 2, handA, abilA });
+  for (const n of handA) t.e._trackCard(n, 0, 'hand', -1, -1);
+  t.haken = [];
+  { const alt = t.e.runHooks.bind(t.e); t.e.runHooks = async (name, ctx, ...r) => { if (/damage|heal/i.test(name)) t.haken.push(name); return alt(name, ctx, ...r); }; }
   t.events = []; t.prompts = [];
   t.e._broadcastEvent = (n, d) => t.events.push({ n, ...d });
   t.gs.currentPhase = 2; t.gs.activePlayer = 0;
@@ -100,6 +103,13 @@ const SZENEN = {
     const z = LBC._intern.sammleZiele(t.e, 0); const keys = z.map(q => q.key);
     const r = await aktiviere(t);
     return zustand(t, { keys, eindeutig: new Set(keys).size === keys.length, r, summe: hps(t).reduce((a, b) => a + b, 0) + Object.values(t.insts).reduce((a, i) => a + (i.counters.currentHp ?? 120), 0) });
+  },
+  // WICHTIG: das Umverteilen ist KEIN Schaden (und keine Heilung): Inverted Levitation (Reaktion auf Schaden) in der Hand wird nicht angeboten, keine Schadens-/Heil-Haken laufen,
+  // HP-Veränderungen kommen genau wie berechnet an (nicht als Heilung umgekehrt)
+  keinSchaden2: async () => {
+    const t = szene({ hp: [300, 400, 400], handA: ['Inverted Levitation'], abilA: { 0: ['Magic Arts', 'Magic Arts'] }, skript: [{ ziel: ['hero-0-0'] }, { ziel: ['hero-0-1'] }, { regler: 80 }, { ziel: [] }] });
+    t.gs.players[1].heroes[0].hp = 400;
+    await aktiviere(t); return zustand(t, { haken: t.haken, handA: [...t.ps.hand], ablageA: [...t.ps.discardPile] });
   },
   // Niemand hat Schaden: nicht aktivierbar
   keinSchaden: async () => { const t = szene({ hp: [400, 400, 400] }); return zustand(t, { aktivierbar: t.e.getActivatableAreas(0).map(x => x.canActivate), r: await aktiviere(t) }); },
