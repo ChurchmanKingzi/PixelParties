@@ -26243,7 +26243,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // ueber Hooks und Pausen, der Flug war gelandet, bevor der Stapel
         // wuchs, und die Karte erschien verzoegert im Geloescht-Stapel
         // (Als Befund, Diamond).
-        if ((ps.deletedPile || []).length > before) this._pileFlight(pi, cardName, 'discard', 'deleted');
+        if ((ps.deletedPile || []).length > before) this._pileFlight(pi, cardName, 'discard', 'deleted', opts.flug || {});   // `opts.flug`: Zusatzfelder des Flugs (z. B. `flugMs`, `flightStyle` — The Light Brigade Marches)
         this.sync();
         return (ps.deletedPile || []).length > before;
       }
@@ -26266,8 +26266,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!_loeschPs.deletedPile) _loeschPs.deletedPile = [];
     _loeschPs.deletedPile.push(taken.name);
     this._trackCard(taken.name, _loeschIdx >= 0 ? _loeschIdx : pi, ZONES.DELETED);
-    this._pileFlight(pi, taken.name, pile === 'sideDeck' ? 'boardCenter' : pile, 'deleted', handIdx >= 0
-      ? { fromHandIdx: handIdx, ...(_loeschIdx >= 0 && _loeschIdx !== pi ? { fromOwner: pi, toOwner: _loeschIdx } : {}) } : {});
+    this._pileFlight(pi, taken.name, pile === 'sideDeck' ? 'boardCenter' : pile, 'deleted', {
+      ...(handIdx >= 0 ? { fromHandIdx: handIdx, ...(_loeschIdx >= 0 && _loeschIdx !== pi ? { fromOwner: pi, toOwner: _loeschIdx } : {}) } : {}),
+      ...(opts.flug || {}),
+    });
     this.log('card_deleted', { player: ps.username, card: taken.name, from: pile, by: opts.source || null });
     this.sync();
     if (pile === 'deck') await this.meldeDeckGeloescht(pi, [taken.name], { source: opts.source || null });   // Ruling 2.12.2026: „deleted from your deck" (Mystery Box)

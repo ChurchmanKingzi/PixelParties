@@ -5397,7 +5397,7 @@
 },
 "The Light Brigade Marches": {
 "name": "Die Lichtbrigade marschiert",
-"effect": "Lösche bis zu 3 Karten aus deiner Hand. Füge dann dieselbe Anzahl Karten +1 aus deinem Ablagestapel deiner Hand hinzu. \nDu kannst nur 1 \"Die Lichtbrigade marschiert\" pro Zug spielen."
+"effect": "Lösche bis zu 3 Karten aus deiner Hand. Füge dann dieselbe Anzahl Karten +1 aus deinem Ablagestapel deiner Hand hinzu. Du kannst nur 1 \"Die Lichtbrigade marschiert\" pro Zug spielen. Dies zählt als zusätzliche Aktion."
 },
 "The Master's Key": {
 "name": "Der Schlüssel des Meisters",

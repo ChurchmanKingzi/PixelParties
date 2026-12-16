@@ -46442,6 +46442,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // ENTIRE rendering side here — including the SFX-for-anim cue,
       // since it's gated on the visual.
       if (window._playAnimations === false) return;
+      // ★ The Light Brigade Marches (app-fx-126): die Prozession der Light Brigade zwischen Hand, Gelöscht-Stapel und Ablage (Leinwand über dem ganzen Bild; die Kartenflüge sendet der Server).
+      if (type === 'light_brigade_march') { try { if (window.ppFx126Marsch) window.ppFx126Marsch({ owner, myIdx, ...rest }); } catch (e) { /* ohne Prozession: die Karten fliegen trotzdem */ } return; }
       // ★ Kraftstrom-Kugeln (app-fx-69): Biomancy-Token (`biomancy_bloom` mit `kraftstrom`) und Alchemy (`alchemy_kraftstrom`); true = erledigt, false = der normale Verteiler (Blumen) spielt.
       if ((type === 'alchemy_kraftstrom' || (type === 'biomancy_bloom' && rest.kraftstrom === true)) && window.ppFx69Zone && window.ppFx69Zone({ type, owner, heroIdx, zoneSlot, ...rest }, myIdx)) {
         if (type === 'biomancy_bloom' && window.playSFXForZoneAnim) window.playSFXForZoneAnim(type, rest);
