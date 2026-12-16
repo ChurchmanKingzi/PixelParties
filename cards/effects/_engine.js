@@ -65111,13 +65111,18 @@ this._deathWatch = (this._deathWatchStack || []).length
         // diff animator otherwise always picks the first captured rect; the
         // broadcast pre-consumes that entry and flies from the right slot.
         if (slotIdx >= 0) {
+          // ★ 16.12.2026 (Spirit of the Shattered Trident, The White Eye): hat ein Austritts-Haken die Umleitung „zurück auf die Hand" verlangt (`_returnToHand`, weiter unten eingelöst),
+          // fliegt die Ausrüstung gleich vom Brett auf ihren Handplatz — nicht erst zur Ablage und dann (unsichtbar) in die Hand.
+          const zuHand = !isToken && !!inst._returnToHand && !!this.gs.players[inst.originalOwner];
+          const handPs = zuHand ? this.gs.players[inst.originalOwner] : null;
           this._broadcastEvent('play_pile_transfer', {
-            owner: inst.owner,
+            owner: zuHand ? inst.originalOwner : inst.owner,
             cardName: inst.name,
             from: 'support',
-            to: (isToken || inst._swagdriRouteToDelete) ? 'deleted' : 'discard',   // W18a (Swagdri): von Swagdri ausgespielte Ausrüstung wird gelöscht
+            to: zuHand ? 'hand' : ((isToken || inst._swagdriRouteToDelete) ? 'deleted' : 'discard'),   // W18a (Swagdri): von Swagdri ausgespielte Ausrüstung wird gelöscht
             fromHeroIdx: hi,
             fromSlotIdx: slotIdx,
+            ...(zuHand ? { ...(inst.originalOwner !== inst.owner ? { fromOwner: inst.owner, toOwner: inst.originalOwner } : {}), toHandIdx: handPs.hand.length, finalHandSize: handPs.hand.length + 1 } : {}),
           });
           supZones[slotIdx].splice((supZones[slotIdx] || []).indexOf(inst.name), 1);
         }

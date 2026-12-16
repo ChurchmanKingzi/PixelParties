@@ -83,3 +83,9 @@ test('Ersatz-Fenster VOR dem Flug (Bonegrinder, Spirit of the Shattered Trident)
 test('Ersatz-Fenster: Rückfall im Haken (direktes actionMoveCard, Schadenstod) fragt genau einmal und lenkt um', () => {
   for (const k of ['bone_direkt', 'bone_schadenstod']) { const x = ohneFehler(k); assert.equal(x.fragen, 1, k); assert.deepEqual(x.geloescht, ['Burning Skeleton'], k); assert.deepEqual(x.ablage, [], k); }
 });
+
+test('Heldentod: die Ausrüstung des Gefallenen wird vom Spirit heimgeholt — EIN Flug vom Brett auf den Handplatz; Ablehnen → Ablage', () => {
+  const ja = ohneFehler('spirit_heldentod_ja'), nein = ohneFehler('spirit_heldentod_nein');
+  assert.equal(ja.fragen, 1); assert.deepEqual(ja.fluege, ['support>hand#1/2'], 'kein Flug zur Ablage'); assert.deepEqual(ja.hand, ['Quick Attack', 'Communication Device']); assert.deepEqual(ja.ablage, []);
+  assert.deepEqual(nein.fluege, ['support>discard']); assert.deepEqual(nein.ablage, ['Communication Device']);
+});

@@ -75,6 +75,22 @@ const SZENEN = {
     const k = t.e.cardInstances.find(c => c.name === LOW && c.zone === 'support');
     return stand(t, { ok, optionen, galerie, zonen, kreatur: k ? { heroIdx: k.heroIdx, slot: k.zoneSlot, controller: k.controller ?? k.owner } : null, anim: typen(t) });
   },
+  // Stufe 5 darf auch in Zonen eines TOTEN und eines handlungsunfähigen (betäubten) Helden platzieren
+  stufe5Tot: async () => {
+    const t = szene({ marker: 5, discardA: [LOW] });
+    t.gs.players[0].heroes[0].hp = 0;                                        // Held 0 tot
+    t.gs.players[0].heroes[1].statuses = { stunned: { turns: 1 } };           // Held 1 handlungsunfähig
+    t.gs.players[0].heroes[2].hp = 0;                                        // Held 2 tot — alle drei Zonenreihen ohne lebenden, handlungsfähigen Helden
+    let zonen = null;
+    t.e.promptGeneric = async (pi, cfg) => {
+      if (cfg.type === 'optionPicker') return { optionId: '5' };
+      if (cfg.type === 'cardGallery') return { cardName: LOW };
+      if (cfg.type === 'zonePick') { zonen = cfg.zones.map(z => `${z.heroIdx}:${z.slotIdx}`); return { heroIdx: 0, slotIdx: 1 }; }
+      return null;
+    };
+    const ok = await t.e.activateAreaEffect(0, 0, AREA);
+    return stand(t, { ok, zonen: zonen && zonen.length, hatToten: !!(zonen && zonen.includes('0:1')), hatBetaeubten: !!(zonen && zonen.includes('1:0')) });
+  },
   // Abbrechen (Option, Galerie) kostet nichts: Marker bleiben, die Sperre bleibt frei
   abbrechen: async () => {
     const t = szene({ marker: 5, discardA: [LOW] });

@@ -52,6 +52,12 @@ test('Stufe 5: Level ≤ 3 aus der Ablage in eine freie Zone eines eigenen Helde
   assert.deepEqual(x.ablage, ['Cute Hydra']); assert.deepEqual(x.anim, ['ritual_counter', 'ritual_blood_summon']);
 });
 
+test('Stufe 5 platziert auch in Zonen toter und handlungsunfähiger Helden', () => {
+  const x = ok('stufe5Tot');
+  assert.equal(x.zonen, 9, 'alle neun Zonen wählbar'); assert.equal(x.hatToten, true); assert.equal(x.hatBetaeubten, true);
+  assert.deepEqual(x.brettA[0][1], ['Afflicted Pests'], 'Kreatur liegt in der Zone des toten Helden'); assert.equal(x.marker, 0);
+});
+
 test('Abbrechen kostet nichts (Marker bleiben, Sperre frei); beide Spieler dürfen aktivieren (eigene Ablage, eigene Sperre); CPU nie Stufe 1', () => {
   const a = ok('abbrechen'); assert.equal(a.marker, 5); assert.equal(a.hopt, null); assert.deepEqual(a.ablage, ['Afflicted Pests']);
   const g = ok('gegnerAktiviert'); assert.equal(g.ok, true); assert.equal(g.marker, 0); assert.deepEqual(g.handB, ['Aggressive Town Guard']); assert.equal(g.hopt1, 3); assert.equal(g.hopt0, null);

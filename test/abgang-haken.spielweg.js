@@ -78,6 +78,17 @@ const SZENEN = {
     else await t.e.sendBoardCardToDiscard(sk, { source: { name: 'Fremd', owner: 1 }, sourceOwner: 1 });
     return { fragen, fluege, geloescht: [...t.gs.players[0].deletedPile], ablage: [...t.gs.players[0].discardPile], gezogen: t.gs.players[0].hand.length - hand0 };
   }]))),
+  // Heldentod: die Ausrüstung des Gefallenen wird vom Spirit heimgeholt — EIN Flug vom Brett auf den Handplatz, kein Flug zur Ablage
+  ...Object.fromEntries([true, false].map(ja => [`spirit_heldentod_${ja ? 'ja' : 'nein'}`, async () => {
+    const t = szene([[0, 0, 0, 'Communication Device'], [0, 0, 1, 'Spirit of the Shattered Trident']], ['Quick Attack']);
+    const fluege = []; const bc = t.e._broadcastEvent;
+    t.e._broadcastEvent = (n, d) => { if (n === 'play_pile_transfer') fluege.push(`${d.from}>${d.to}` + (d.toHandIdx != null ? '#' + d.toHandIdx : '') + (d.finalHandSize != null ? '/' + d.finalHandSize : '')); return bc(n, d); };
+    let fragen = 0; t.e.promptGeneric = async () => { fragen++; return ja; };
+    t.e.zahleAbwurfKosten = async () => ({ bezahlt: true });
+    const hero = t.gs.players[0].heroes[0]; hero.hp = 0;
+    await t.e.handleHeroDeathCleanup(hero);
+    return { fragen, fluege, hand: [...t.gs.players[0].hand], ablage: [...t.gs.players[0].discardPile] };
+  }])),
   // Rückfall: Weg ohne Vorab-Flug (direktes actionMoveCard) und Schadenstod — das Fenster im Haken fragt genau einmal
   bone_direkt: async () => {
     const t = szene([[0, 0, 0, 'Burning Skeleton']], []);

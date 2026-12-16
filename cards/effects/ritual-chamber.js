@@ -18,7 +18,7 @@
 //   1 — „Blood Cuts": 50 Schaden (Typ `other`, Quelle = die Area, Kontrolle = der Aktivierende) an ALLEN Zielen, die er kontrolliert (Helden und Kreaturen, Flächenschlag über `dealDamageToTargets`:
 //       Reaktionen, Brett-Wächter, Tode am Ende). Ziele, die von Areas ausgenommen sind, trifft es nicht. Bild: blutige Schnitte auf jedem getroffenen Ziel (`ritual_cuts`).
 //   3 — Kreatur aus der EIGENEN Ablage auf die Hand (Galerie; Such-Sperre/Hand-Sperre: kein Angebot).
-//   5 — Kreatur mit Level ≤ 3 aus der eigenen Ablage in eine freie Support Zone EINES Helden, den er kontrolliert, PLATZIEREN (`actionPlaceCreature`, Quelle Ablage — kein Beschwören im Sinne von Kosten
+//   5 — Kreatur mit Level ≤ 3 aus der eigenen Ablage in eine freie Support Zone EINES Helden, den er kontrolliert (auch handlungsunfähig oder tot), PLATZIEREN (`actionPlaceCreature`, Quelle Ablage — kein Beschwören im Sinne von Kosten
 //       und Heldenstufe, aber „place = Beschwörung" für Hooks, Spielgestalter 15.12.2026). Bild: Blutritual auf der Zone (`ritual_blood_summon`), dann steigt die Kreatur herauf.
 //  Die Marker werden erst NACH der letzten abbrechbaren Wahl bezahlt (Abbrechen kostet nichts, die Sperre bleibt frei). Es werden genau 1/3/5 Marker entfernt, nicht „bis zu".
 //
@@ -85,9 +85,9 @@ function ablageKreaturen(engine, pi, maxLevel = null) {
   return out.sort((a, b) => a.localeCompare(b));
 }
 
-/** Freie Zonen (Held unter Kontrolle von `pi`, auch auf der Gegenseite; Alice-geteilte Zonen), in die `name` gelegt werden darf. */
+/** Freie Zonen (Held unter Kontrolle von `pi` — lebend, handlungsunfähig oder tot —, auch auf der Gegenseite; Alice-geteilte Zonen), in die `name` gelegt werden darf. */
 function freieZonen(engine, pi, name) {
-  return engine.beschwoerZonenFuer(pi, name, { livingHeroesOnly: true, nachKontrolle: true })
+  return engine.beschwoerZonenFuer(pi, name, { nachKontrolle: true })   // auch Zonen handlungsunfähiger und toter Helden (Spielgestalter 16.12.2026: „place“ braucht keinen lebenden Helden)
     .filter(z => engine.isCreatureSummonable(name, z.owner ?? pi, z.heroIdx, { _bypassBeforeSummon: true, beschwoerer: pi }));
 }
 
