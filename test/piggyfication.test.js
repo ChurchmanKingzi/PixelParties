@@ -65,10 +65,20 @@ test('Kein Schaden, wenn der GEGNER die Kreatur entfernt, das Anhängsel geht od
   assert.equal(E.heldTot.hpNachher, 0); assert.deepEqual(E.heldTot.zonen, [[], [], []], 'auch beim toten Helden gehen beide Karten'); assert.deepEqual(E.heldTot.morph, ['pig@10'], 'kein Rück-Morph für einen toten Helden');
 });
 
+test('Der Rück-Morph läuft erst NACH dem Homecoming-Fenster der Kreatur', () => {
+  assert.ok(E.fensterReihenfolge.reihe.length >= 1 && E.fensterReihenfolge.reihe[0] === 'fensterPig:morphVorher=0,anhaengselNochDa=false', 'beim ersten Fenster der Kreatur ist noch kein Rück-Morph gesendet UND das Anhängsel schon aus der Zone (sonst „ploppt“ es nach dem Flug wieder auf): ' + E.fensterReihenfolge.reihe);
+  assert.deepEqual(E.fensterReihenfolge.morph, ['pig@10', 'hero@10']);
+  const f = E.fensterReihenfolge.folge, i = f.indexOf('REMOVE:Piggyfied Hero');
+  assert.ok(i >= 0 && f[i + 1] === 'sync', 'nach dem Entfernen der Kreatur geht der Zustand SOFORT hinaus (vor dem Ausklang-Warten) — sonst taucht sie nach ihrem Flug kurz wieder in der Zone auf: ' + f.join(' > '));
+  assert.ok(f.indexOf('sync') < f.indexOf('play_piggy_morph:hero'), 'auch das Anhängsel ist beim Rück-Morph schon aus dem Zustand');
+});
+
 test('Client: Morph Held ⇄ Schwein im Held-Feld, Schweinfigur dort statt in der Support Zone; Server-Wartezeit passt zum Morph', () => {
   const ui = lies('public/app-board.jsx');
   assert.match(ui, /play_piggy_morph/); assert.match(ui, /const \[piggyMorph, setPiggyMorph\]/); assert.match(ui, /piggyMorphHier/); assert.match(ui, /cardName === 'Piggyfied Hero'|cards\[0\] === 'Piggyfied Hero'/);
   assert.match(ui, /kreatur=\{kreaturFigur \|\| piggyDa\}/); assert.match(ui, /const ASC_DAUER_MS = 2000/);
+  assert.ok(ui.includes('zEl._ppOhneAuftritt = performance.now() + ASC_DAUER_MS'), 'Schonfrist gegen das erneute Aufsteigen aus der Karte');
+  assert.ok(lies('cards/effects/piggyfication.js').includes('nachAbgang(gehend'), 'Partner erst NACH dem Abgang des Anhängsels entfernen');
   const sk = lies('cards/effects/piggyfication.js'); assert.equal(Number(/const MORPH_MS = (\d+)/.exec(sk)[1]), 2000, 'spiegelt ASC_DAUER_MS'); assert.equal(Number(/const MORPH_SYNC_MS = (\d+)/.exec(sk)[1]), 900);
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'data', 'creature-animations', 'piggyfied-hero.png')));
 });

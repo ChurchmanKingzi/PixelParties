@@ -53729,6 +53729,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       try {
         if (!d || !(d.heroIdx >= 0)) return;
         const id = Date.now() + ':' + Math.random();
+        // Kein „Aufsteigen aus der Karte" (app-fx-46) für die Figuren dieses Helden, solange der Morph läuft und kurz danach: jeder Wechsel Held ⇄ Schwein baut die Figur um
+        // (neuer Sprite-Schlüssel) — ohne Schonfrist stiege sie danach noch einmal aus der Karte (Befund: „bewegt sich zu weit nach unten und slidet wieder hoch").
+        try {
+          const zEl = document.querySelector(`[data-hero-zone][data-hero-owner="${ownerLbl(d.owner, myIdx)}"][data-hero-idx="${d.heroIdx}"]`);
+          if (zEl) zEl._ppOhneAuftritt = performance.now() + ASC_DAUER_MS + 4000;
+        } catch (e) { /* nur Optik */ }
         setPiggyMorph({ id, ownerLabel: ownerLbl(d.owner, myIdx), heroIdx: d.heroIdx, nach: d.to === 'hero' ? 'hero' : 'pig', t0: performance.now() });
         if (window.playSFX) {
           window.playSFX('pull_swell', { dedupe: 0, volume: 0.35, rate: 1.1 });

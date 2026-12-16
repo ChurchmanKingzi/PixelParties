@@ -58,8 +58,13 @@ async function piggyEntfernePartner(engine, gehend, ursprung) {
   const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
   // Rück-Morph, solange der Held lebt und eine der beiden Karten die Kreatur ist: der Held wird wieder zum Helden (der Zustand wechselt am Höhepunkt)
   const zeigen = (partner.name === PIG || gehend.name === PIG) && !!hero?.name && hero.hp > 0;
-  if (zeigen) await morph(engine, seite, heroIdx, 'hero');
-  await engine.sendBoardCardToDiscard(partner, { source: ursprung || CARD_NAME, ohneNiederlage: true, ignoreGateShield: true });
+  // Der Morph läuft erst NACH dem Homecoming-Fenster der Kreatur (`nachFenster`): bis zur Entscheidung bleibt der Held ein Schwein.
+  await engine.sendBoardCardToDiscard(partner, {
+    source: ursprung || CARD_NAME, ohneNiederlage: true, ignoreGateShield: true,
+    ...(zeigen ? { nachFenster: () => { engine.sync(); return morph(engine, seite, heroIdx, 'hero'); } } : {}),
+  });
+  // Zustand SOFORT hinaus (vor dem Ausklang-Warten): ohne Sync sähe der Client die Kreatur nach ihrem Flug zur Ablage noch eine Weile in der Zone und zeigte sie kurz wieder.
+  engine.sync();
   // Geht das ANHÄNGSEL, räumt es die Kreatur selbst ab und wartet den Ausklang ab; geht die KREATUR, läuft ihr eigener Abgang gleich weiter (der Morph klingt nebenher aus)
   if (zeigen && gehend.name !== PIG) await morphAusklingen(engine);
 }
@@ -128,7 +133,9 @@ module.exports = {
       const gehend = ctx.leavingCard;
       if (!gehend || gehend.id !== ctx.card.id || ctx.isTransfer) return;
       if (ctx.fromZone !== 'support') return;
-      await piggyEntfernePartner(ctx._engine, gehend, CARD_NAME);
+      // ERST NACH dem Abgang (`nachAbgang`): `onCardLeaveZone` läuft VOR dem Umbuchen — würde die Kreatur (samt Homecoming-Fenster) schon hier entfernt, stünde das Anhängsel
+      // währenddessen noch in der Zone und „ploppte" nach seinem Flug zur Ablage wieder auf.
+      ctx._engine.nachAbgang(gehend, () => piggyEntfernePartner(ctx._engine, gehend, CARD_NAME));
     },
   },
 

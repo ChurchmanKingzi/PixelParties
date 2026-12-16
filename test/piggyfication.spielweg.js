@@ -72,6 +72,20 @@ const SZENEN = {
     await t.e.sendBoardCardToDiscard(an, { source: { name: 'Eigener Effekt', owner: 1 }, sourceOwner: 1 });
     return zustand(t, 1, 0, { schaden: vorher - t.gs.players[1].heroes[0].hp });
   },
+  // Homecoming-Fenster der Kreatur: der Rück-Morph darf erst NACH dem Fenster laufen (sonst wird der Held erst zurück- und dann wieder verwandelt)
+  fensterReihenfolge: async () => {
+    const t = szene({ wahl: 'equip-1-0-0' }); await spiele(t);
+    const an = t.e.cardInstances.find(c => c.name === PIGGY && c.zone === 'support');
+    const orig = t.e._checkCreatureLeftBoardHandReactions.bind(t.e); const reihe = [];
+    t.e._checkCreatureLeftBoardHandReactions = async (...a) => { if (a[0]?.name === PIG) { const vorMorph = t.events.filter(e => e.n === 'play_piggy_morph' && e.to === 'hero').length; reihe.push('fensterPig:morphVorher=' + vorMorph + ',anhaengselNochDa=' + t.gs.players[1].supportZones[0].some(z => z.includes(PIGGY))); } return orig(...a); };
+    const folge = []; const bc = t.e._broadcastEvent;
+    t.e._broadcastEvent = (n, d) => { folge.push(n + ':' + (d && (d.cardName || d.to) || '')); return bc(n, d); };
+    const rm = t.e._removeCardFromState.bind(t.e); t.e._removeCardFromState = (c) => { folge.push('REMOVE:' + c.name); return rm(c); };
+    const dl = t.e._delay; t.e._delay = async (ms) => { folge.push('delay:' + ms); return dl(ms); };
+    const sy = t.e.sync; t.e.sync = () => { folge.push('sync'); return sy(); };   // Reihenfolge der Ereignisse, Zustandsabgleiche und Wartezeiten (Flug → Entfernen → Sync → Ausklang)
+    await t.e.actionDestroyCard({ name: 'The Yeeting', owner: 0 }, an, { sourceOwner: 0 });   // der Weg von The Yeeting
+    return zustand(t, 1, 0, { reihe, folge });
+  },
   // Schadenstod der Kreatur: durch den Gegner → kein Schaden; durch einen Effekt des Kontrolleurs → 150
   todGegner: async () => {
     const t = szene({ wahl: 'equip-1-0-0' }); await spiele(t);
