@@ -41197,6 +41197,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   const [formPreview, setFormPreview] = useState(null);
   // Aufstiegs-Morph (s. HeroIdleSprite): { id, ownerLabel, heroIdx, oldHero, newHero, t0 }
   const [ascMorph, setAscMorph] = useState(null);
+  // Piggyfication (16.12.2026): Morph Held ⇄ Schwein im Held-Feld — `{ id, ownerLabel, heroIdx, nach: 'pig' | 'hero', t0 }`, dieselbe Zwei-Figuren-Technik wie der Aufstiegs-Morph (`aufstieg`)
+  const [piggyMorph, setPiggyMorph] = useState(null);
   // Alle Allianzen auf dem Brett, aus dem Spielstand abgeleitet: die
   // Karte liegt beim NUTZER und traegt den Verbuendeten in ihren
   // Zaehlern. Beide Spieler sehen dieselbe Liste — die Verbindung ist
@@ -53722,6 +53724,22 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     socket.on('play_lbc_transfer', onLbcTransfer);
 
+    // ── Piggyfication: der Held wird zum Schwein bzw. zurück (Sprite-Morph im Held-Feld, wie der Aufstiegs-Morph) ──
+    const onPiggyMorph = (d) => {
+      try {
+        if (!d || !(d.heroIdx >= 0)) return;
+        const id = Date.now() + ':' + Math.random();
+        setPiggyMorph({ id, ownerLabel: ownerLbl(d.owner, myIdx), heroIdx: d.heroIdx, nach: d.to === 'hero' ? 'hero' : 'pig', t0: performance.now() });
+        if (window.playSFX) {
+          window.playSFX('pull_swell', { dedupe: 0, volume: 0.35, rate: 1.1 });
+          setTimeout(() => { if (window.playSFX) window.playSFX('summon', { dedupe: 0, volume: 0.3, rate: 1.5 }); }, ASC_DAUER_MS * 0.42);
+          setTimeout(() => { if (window.playSFX) window.playSFX(d.to === 'hero' ? 'buff' : 'debuff', { dedupe: 0, volume: 0.6 }); }, ASC_DAUER_MS * 0.55);
+        }
+        setTimeout(() => setPiggyMorph(cur => (cur && cur.id === id ? null : cur)), ASC_DAUER_MS + 60);
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_piggy_morph', onPiggyMorph);
+
     // ── Arms Trade: grüne $ über dem alten Träger der Ausrüstung (app-fx-115) ──
     const onArmsTrade = (d) => {
       try {
@@ -55767,6 +55785,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_inverted_levitation', onInvLev);
       socket.off('play_last_second_escape', onLastEscape);
       socket.off('play_lbc_transfer', onLbcTransfer);
+      socket.off('play_piggy_morph', onPiggyMorph);
       socket.off('play_arms_trade', onArmsTrade);
       socket.off('play_source_light', onSourceLight);
       socket.off('play_creepy_clown', onCreepyClown);
@@ -59150,7 +59169,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           // sondern die Figur der KREATUR (`data/creature-animations`), sofern sie eine hat; sonst wie bisher nur die Karte.
           const kreaturFigur = !!(kreaturFigurenZeigen && hero?.heldKreatur && HeroIdleAnims.hatKreaturAnimation(hero.heldKreatur.name));
           const figurMoeglich = !!(heldenFigurenZeigen && hero?.name && !isDead && !isRamming && (!hero.heldKreatur || kreaturFigur));
-          const figurDa = figurMoeglich && (kreaturFigur || HeroIdleAnims.hatAnimation(figurName));
+          // ★ Piggyfication (16.12.2026): liegt "Piggyfied Hero" in einer Support Zone des Helden, IST der Held das Schwein — das Held-Feld zeigt dessen Figur (Creature-Sheet); Wechsel per Morph.
+          const piggyDa = !!(p?.supportZones?.[i] || []).some(z => (z || []).includes('Piggyfied Hero')) && !hero?.heldKreatur && HeroIdleAnims.hatKreaturAnimation('Piggyfied Hero');
+          const piggyMorphHier = !!(piggyMorph && piggyMorph.ownerLabel === ownerLabel && piggyMorph.heroIdx === i);
+          const figurDa = figurMoeglich && (kreaturFigur || piggyDa || HeroIdleAnims.hatAnimation(figurName));
           // Aufstiegs-Morph dieses Helden (s. HeroIdleSprite): alte und neue Figur stehen zugleich da.
           const aufstiegHier = !!(ascMorph && ascMorph.ownerLabel === ownerLabel && ascMorph.heroIdx === i);
           // Chain target pick
@@ -59429,8 +59451,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   const skinFuer = (n) => { const sk = n ? p?.deckSkins?.[n] : null; return (sk && HeroIdleAnims.hatAnimation(sk)) ? sk : n; };
                   const basis = (
                   <HeroIdleSprite
-                    cardName={kreaturFigur ? hero.heldKreatur.name : figurName}
-                    kreatur={kreaturFigur}
+                    cardName={kreaturFigur ? hero.heldKreatur.name : piggyDa ? 'Piggyfied Hero' : figurName}
+                    kreatur={kreaturFigur || piggyDa}
                     eingeklappt={heldenDynamisch && (isTargeting || !!chainPickData)}
                     angehalten={!!(isFrozen || isStunned)}
                     eingefroren={!!isFrozen}
@@ -59464,6 +59486,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   );
                   // Immer ein Feld mit Schluesseln: die Hauptfigur behaelt ihre Identitaet,
                   // wenn die alte Figur fuer den Morph dazukommt und wieder geht.
+                  // Piggyfication-Morph: alte und neue Gestalt stehen zugleich da (Held → Schwein bzw. Schwein → Held), der Zustand wechselt am Höhepunkt
+                  if (piggyMorphHier && !aufstiegHier) {
+                    const zuSchwein = piggyMorph.nach === 'pig';
+                    const heldFig = skinFuer(figurName);
+                    return [
+                      React.cloneElement(basis, { key: 'alt', kreatur: !zuSchwein, cardName: zuSchwein ? heldFig : 'Piggyfied Hero', aufstieg: { rolle: 'alt', t0: piggyMorph.t0 } }),
+                      React.cloneElement(basis, { key: 'haupt', kreatur: zuSchwein, cardName: zuSchwein ? 'Piggyfied Hero' : heldFig, aufstieg: { rolle: 'neu', t0: piggyMorph.t0 } }),
+                    ];
+                  }
                   return aufstiegHier ? [
                     React.cloneElement(basis, { key: 'alt', kreatur: false, cardName: skinFuer(ascMorph.oldHero), aufstieg: { rolle: 'alt', t0: ascMorph.t0 } }),
                     React.cloneElement(basis, { key: 'haupt', kreatur: false, cardName: skinFuer(ascMorph.newHero), aufstieg: { rolle: 'neu', t0: ascMorph.t0 } }),
@@ -61127,6 +61158,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                         // nur, was sie selbst kann: Stillstand, Eis, Stein, Tönungen. „Clone" hat kein eigenes Sheet und zeigt die Figur des Heroes seiner Spalte.
                         const _figur = (() => {
                           if (!kreaturFigurenZeigen || isSupportRamming || cc?._xuanwuRevived || cc?._illusionSummon) return null;
+                          if (cards[0] === 'Piggyfied Hero') return null;   // Piggyfication: die Schweinfigur steht im Held-Feld (der Held IST das Schwein), hier nur die Karte
                           if (!p.equipShareHeroes?.[i] && (bounceOutgoingHidden.has(cKey) || bounceOutgoingHidden.has(`${cKey}::${cards[0] || ''}`))) return null;
                           let name = cards[0], kreatur = true;
                           if (HeroIdleAnims.kopiertHeld(name)) {

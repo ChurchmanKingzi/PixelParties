@@ -6026,5 +6026,13 @@
 "Light Brigade Conference": {
 "id": "Light_Brigade_Conference",
 "kind": "a"
+},
+"Piggyfication": {
+"id": "Piggyfication",
+"kind": "a"
+},
+"Piggyfied Hero": {
+"id": "Piggyfied_Hero",
+"kind": "a"
 }
 }

@@ -238,7 +238,7 @@ function getCardArray() {
 function zoneAuraFuer(room, seite, inst) {
   try {
     const hero = room.gameState?.players?.[seite]?.heroes?.[inst.heroIdx];
-    if (!hero?.name || hero.hp <= 0 || hero.statuses?.negated) return null;
+    if (!hero?.name || hero.hp <= 0 || hero.statuses?.negated || room.engine?._isHeroPiggyfied?.(seite, inst.heroIdx)) return null;
     const aura = heroScriptOf(hero)?.supportAura;
     if (!aura) return null;
     const cd = room.engine.getEffectiveCardData?.(inst) || getCardDB()[inst.name];
@@ -6180,6 +6180,7 @@ function checkPotionLock(ps, gs, pi) {
   const spieler = (gs && gs.players) || [ps];
   for (let seite = 0; seite < spieler.length; seite++) {
     for (const hero of (spieler[seite]?.heroes || [])) {
+      if (gs?._engineRef?._isHeroPiggyfied?.(seite, (spieler[seite].heroes || []).indexOf(hero))) continue;   // Piggyfied Hero: Heldeneffekt negiert (ohne Status)
       // ★ W7a (H03-heroes-16, Al): die Sperre ist ein laufender Heldenpassiv — ruht bei Negation, Frost, Betäubung (wie `_isHeroEffectSilenced`).
       // ★ Welle 13 (Al, Q124): „(even if this Hero gets defeated before then)" — ein in DIESEM Zug gefallener Held (Stempel `_potionLockDiedTurn`
       // aus dem Heldentod, nur wenn sein Effekt beim Fall wirkte) sperrt trotzdem; ein lebender prüft wie bisher.
@@ -7647,6 +7648,7 @@ function sendGameState(room, playerIdx, extra) {
         const hero = ps2.heroes[hi];
         if (!hero?.name || hero.hp <= 0) continue;
         if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated || hero.statuses?.bound) continue;
+        if (room.engine._isHeroPiggyfied(playerIdx, hi)) continue;   // Piggyfied Hero: keine Aktionen, Effekt negiert
         const heroScript = heroScriptOf(hero);
         if (!heroScript?.isBakhmHero) continue;
         const freeSlots = [];
@@ -7669,6 +7671,7 @@ function sendGameState(room, playerIdx, extra) {
         const hero = ps2?.heroes?.[hi];
         if (!hero?.name || hero.hp <= 0) continue;
         if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated || hero.statuses?.bound) continue;
+        if (room.engine._isHeroPiggyfied(playerIdx, hi)) continue;   // Piggyfied Hero
         if (ps2.summonLocked || room.engine.getSummonBlockedFor(playerIdx, inst.name)) continue;   // Z6 (A08-29)
         // Check abilities
         const cardData = getCardDB()[inst.name];
@@ -13149,6 +13152,7 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
   // ★ W78 (True Form): „Transform back" ist ein Effekt des ZAUBERS, kein Heldeneffekt — ein betäubter/negierter/gefrorener Held kann sich trotzdem zurückverwandeln.
   const trueFormRevert = room.engine.trueFormRevertInfo(pi, heroOwner, heroIdx);
   const heldStumm = !!((hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated
+    || room.engine._isHeroPiggyfied(heroOwner, heroIdx)   // Piggyfied Hero: Heldeneffekt negiert (ohne Status)
     || (hero.statuses?.frozen && !room.engine._isChillyDogActiveFor(pi)));
   if (heldStumm && !trueFormRevert) return false;
   if (charmedOwner != null && hero.charmedBy !== pi && hero.controlledBy !== pi) return false;
@@ -14237,6 +14241,7 @@ async function doPlaySurprise(room, pi, { cardName, handIndex, heroIdx, bakhmSlo
   // Support Zones instead of the Surprise Zone.
   if (bakhmSlot != null && bakhmSlot >= 0) {
     if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated || hero.statuses?.bound) return false;
+    if (room.engine._isHeroPiggyfied(pi, heroIdx)) return false;   // Piggyfied Hero
     const heroScript = heroScriptOf(hero);
     if (!heroScript?.isBakhmHero) return false;
     if (cardData.cardType !== 'Creature') return false;
@@ -18196,6 +18201,7 @@ io.on('connection', (socket) => {
     const hero = ps.heroes[heroIdx];
     if (!hero?.name || hero.hp <= 0) return;
     if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated || hero.statuses?.bound) return;
+    if (room.engine._isHeroPiggyfied(pi, heroIdx)) return;   // Piggyfied Hero
     // Z6 (A08-29): Beschwoerungssperren wie beim Ausspielen aus der Hand (`doPlayCreature`): summonLocked, Teil-Sperre, Grinning Cat.
     if (ps.summonLocked || room.engine.getSummonBlockedFor(pi, cardName)) return;
     // ★ Spielgestalter 14.12.2026 (Duigno: „keine additionals durchs Netz"): die Beschwörung ist eine Zusatzaktion — unter Duignos Sperre bzw. Mission ohne Ladung nicht

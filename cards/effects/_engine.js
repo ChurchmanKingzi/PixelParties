@@ -7904,6 +7904,7 @@ class GameEngine {
     if (hero.statuses?.frozen && !this._isChillyDogActiveFor(pi)) return true;
     if (hero.statuses?.negated) return true;
     if (this._isHeroMummified(pi, heroIdx)) return true;
+    if (this._isHeroPiggyfied(pi, heroIdx)) return true;   // Piggyfied Hero: Effekt negiert, ohne Status
     // ★ v1113: der Vertrag `silencesHostHero` ist ERSATZLOS ENTFALLEN.
     // „Decisive Defeat" trug ihn, aber der Spielbetrieb fragte ihn nie —
     // er liest `hero.statuses.negated` DIREKT, an 37 Stellen in Engine,
@@ -8129,6 +8130,7 @@ class GameEngine {
     const ng = hero.statuses?.negated;
     if (ng && (!(ng._byWeakeningCrystal || ng._fromAttachment || ng.effectOnly) || this.heroAbilitiesNegated(pi, heroIdx))) return true;
     // Mumie (Al, 28.10.): ersetzt NUR den Effekt des Helden (passiv + aktiv) — seine Abilities (Creativity bei Elana …) laufen weiter.
+    if (this._isHeroPiggyfied(pi, heroIdx)) return true;   // Piggyfied Hero: auch die Abilities sind negiert
     return false;
   }
 
@@ -8142,6 +8144,7 @@ class GameEngine {
    * traegt beides nicht und bleibt bei der leichten Form „nur Heldeneffekt".
    */
   heroAbilitiesNegated(pi, heroIdx) {
+    if (this._isHeroPiggyfied(pi, heroIdx)) return true;   // Piggyfied Hero: Abilities negiert (ohne Status)
     const st = this.gs.players[pi]?.heroes?.[heroIdx]?.statuses?.negated;
     if (!st) return false;
     if (st.abilitiesNegated) return true;
@@ -8157,6 +8160,7 @@ class GameEngine {
    * Gleiche Regel wie die Stufenpruefung der Handkarten (`heroMeetsLevelReq`: harte Form -> leere Zonenmenge).
    */
   heroAbilityLevelsBlanked(pi, heroIdx) {
+    if (this._isHeroPiggyfied(pi, heroIdx)) return true;   // Piggyfied Hero: harte Form ohne Status
     const ng = this.gs.players[pi]?.heroes?.[heroIdx]?.statuses?.negated;
     if (!ng) return false;
     if (!(ng._byWeakeningCrystal || ng._fromAttachment || ng.effectOnly)) return true;
@@ -26297,6 +26301,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     let grund = false;
     if (inst.counters?.immovable) grund = 'immovable';
     else if (loadCardEffect(inst.name)?.cannotChangeSupportZone && !this.isCardPassiveDormant(inst)) grund = 'cannot_change_support_zone';
+    else if (andereSpalte && loadCardEffect(inst.name)?.cannotChangeHeroSupport && !this.isCardPassiveDormant(inst)) grund = 'cannot_change_hero_support';   // Piggyfied Hero: nicht in die Zone eines ANDEREN Helden (innerhalb des Helden darf sie wandern)
     else if (inst.counters?._keinEquip) grund = 'attached_fairy';
     else if (andereSpalte && this.isSupportZoneLocked(ziel, zielHeld, { source: opts.source, cardName: inst.name, via: 'move', instId: inst.id })) grund = 'support_zones_locked';
     else if (this.kreaturSpellImmun(inst, opts.source, opts)) grund = 'spell_immunity';
@@ -39486,6 +39491,23 @@ this._deathWatch = (this._deathWatchStack || []).length
         const script = loadCardEffect(cardName);
         if (script?.mummifiesHost) return true;
       }
+    }
+    return false;
+  }
+
+  /**
+   * ★ 16.12.2026 (Piggyfied Hero: „The corresponding Hero cannot perform Actions and its effects and Abilities are negated. This does not count as a status effect."):
+   * liegt in einer Support Zone des Helden eine Karte, deren Skript `piggyfiesHost: true` trägt, ist sein EFFEKT (aktiv und passiv) UND sind seine ABILITIES negiert — ohne Status
+   * (heilt kein Cleanse, zählt nicht als Statuseffekt, keine Status-Anzeige). Gegenstück zu `_isHeroMummified` (Mummy Token: nur der Effekt). „Cannot perform Actions" trägt die Karte
+   * zusätzlich über `blocksHostHeroActions` (Plant-Golem-Vertrag, `canHeroPerformAction`). Gelesen von `_isHeroEffectSilenced`, `_isHeroAbilityPassiveSilenced`, `heroAbilitiesNegated`,
+   * `heroAbilityLevelsBlanked` und den Stufenprüfungen (`heroMeetsLevelReq`, Weisheitskosten: harte Form → keine Ability-Zonen).
+   */
+  _isHeroPiggyfied(playerIdx, heroIdx) {
+    const slots = this.gs?.players?.[playerIdx]?.supportZones?.[heroIdx];
+    if (!slots) return false;
+    for (const slot of slots) {
+      if (!slot) continue;
+      for (const cardName of slot) { if (loadCardEffect(cardName)?.piggyfiesHost) return true; }
     }
     return false;
   }
@@ -55854,6 +55876,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     await this.actionMoveCard(inst, ZONES.DISCARD, -1, -1, {
       ignoreGateShield: true,
       source: opts.source, sourceName: opts.sourceName, sourceOwner: opts.sourceOwner,
+      ...(opts.ohneNiederlage ? { ohneNiederlage: true } : {}),   // Piggyfication: „remove" ist keine Niederlage (keine Todes-Haken)
     });
     return inst.zone !== zone;
   }
@@ -59897,8 +59920,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // W14 (Q174, Al): „in spite of any negative status effects" (Outbreak) — auch die harte Negierung blankt die
     // Ability-Zonen fuer diese Karte nicht; es zaehlen die echten Schulstufen des Helden.
     const _trotzNeg_lvr = !!negStatus_lvr && this._spielTrotzStatus(playerIdx, heroIdx, cardData);
-    const candidates = (negStatus_lvr && !(negStatus_lvr._byWeakeningCrystal || negStatus_lvr._fromAttachment || negStatus_lvr.effectOnly)
-        && !_trotzNeg_lvr)
+    const candidates = ((negStatus_lvr && !(negStatus_lvr._byWeakeningCrystal || negStatus_lvr._fromAttachment || negStatus_lvr.effectOnly)
+        && !_trotzNeg_lvr) || this._isHeroPiggyfied(playerIdx, heroIdx))   // Piggyfied Hero: harte Form ohne Status
       ? [[]]
       : this._getCandidateAbilityZoneSets(playerIdx, heroIdx, _trotzNeg_lvr);
     for (const abZones of candidates) {
@@ -61019,8 +61042,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // `heroMeetsLevelReq`).
     const negStatus_w = hero.statuses?.negated;
     const _trotzNeg_w = !!negStatus_w && this._spielTrotzStatus(playerIdx, heroIdx, cardData);   // W14 (Q174): wie `heroMeetsLevelReq`
-    const candidates = (negStatus_w && !(negStatus_w._byWeakeningCrystal || negStatus_w._fromAttachment || negStatus_w.effectOnly)
-        && !_trotzNeg_w)
+    const candidates = ((negStatus_w && !(negStatus_w._byWeakeningCrystal || negStatus_w._fromAttachment || negStatus_w.effectOnly)
+        && !_trotzNeg_w) || this._isHeroPiggyfied(playerIdx, heroIdx))   // Piggyfied Hero: harte Form ohne Status
       ? [[]]
       : this._getCandidateAbilityZoneSets(playerIdx, heroIdx, _trotzNeg_w);
     let bestCost = -1; // -1 = not playable
