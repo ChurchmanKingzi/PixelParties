@@ -64559,7 +64559,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           this._trackCard(e.inst.name, e.inst.originalOwner, ZONES.HAND);
           _creatureDest = 'hand';
           deathInfo.ziel = 'hand';
-          this._broadcastEvent('play_pile_transfer', { owner: e.inst.originalOwner, cardName: e.inst.name, from: 'discard', to: 'hand' });
+          this._broadcastEvent('play_pile_transfer', { owner: e.inst.originalOwner, cardName: e.inst.name, from: 'discard', to: 'hand', toHandIdx: creatureDiscardPs.hand.length - 1, finalHandSize: creatureDiscardPs.hand.length });   // MIT Handplatz: ohne ihn zielt der Client auf die Mitte des Handbereichs (Wächter test/hand-flug-ziel.test.js)
           this.log('card_added_to_hand', { player: creatureDiscardPs.username, card: e.inst.name, by: 'Rückkehr statt Ablage' });
           this.sync();
         }
