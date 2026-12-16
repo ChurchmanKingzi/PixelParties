@@ -82,8 +82,10 @@ test('Kein Gold horten: Trade/Adventurousness ruhen bei vollem Konto', () => {
   assert.equal(LP.veto(neu({ gold: 30, hand: [DF, 'Vampiric Sword'] }), 0, trade), true);
   // Volles Konto, nichts Teures auf der Hand: kein Trade (er löscht 5 Karten des Decks).
   assert.equal(LP.veto(neu({ gold: 40, hand: ['Inventing'] }), 0, trade), true);
-  // Im Minus mit freiem Loan Shredder: der setzt umsonst auf 0.
+  // Im Minus nie: die Schuld ist der Treibstoff (auch ohne Loan Shredder und ohne Bedarf; früher stieg die CPU so aus der Schuld).
   assert.equal(LP.veto(neu({ gold: -10, hand: ['Inventing'], brett: [SHREDDER] }), 0, trade), true);
+  assert.equal(LP.veto(neu({ gold: -3, hand: ['Inventing'] }), 0, trade), true);
+  assert.equal(LP.veto(neu({ gold: -3, hand: [DF, 'Vampiric Sword'] }), 0, trade), true);
   // Ein Artefakt, das schon nicht mehr spielbar ist (Laser Cannon liegt), zählt nicht als Bedarf.
   const lc = neu({ gold: 10, hand: ['Future Tech Laser Cannon'], brett: ['Future Tech Laser Cannon'] });
   assert.equal(LP.goldBedarf(lc, 0), 0);
