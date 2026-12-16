@@ -308,7 +308,7 @@
     let cur; try { cur = C.where().map; } catch (e) { return false; }
     // Handlungen der Geschichte, die gerade auf der Karte liegen (alle Stellen außer den eigenen): dort bleibt Loot unsichtbar
     busySpots = []; for (const f of root.ppSpotProviders || []) { if (f === provider) continue; try { for (const x of f() || []) if (x && x.tx != null) busySpots.push(x); } catch (e) {} }
-    const want = nearMaps(C, cur), isLoot = (o) => mine.has(C.D.names[o[0]]);
+    const want = nearMaps(C, cur), isLoot = (o) => mine.has(C.D.names[o[0]]) && o[3] !== 'ev';   // o[3] === 'ev': Objekte der Karten-Ereignisse (map-events.js)
     let changed = false;
     for (const id of Object.keys(applied).concat(want).filter((x, i, a) => a.indexOf(x) === i)) {
       const m = C.D.maps[id]; if (!m || !Array.isArray(m.objs)) continue;

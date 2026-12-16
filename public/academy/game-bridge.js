@@ -57,6 +57,7 @@
     try { if (musicEl) { musicEl.pause(); musicEl = null; } } catch (e) {}
     send({ type: 'music', track: trackOf(key) });
   };
+  window.ppAcademyFxSend = (o) => send(Object.assign({ type: 'music_fx' }, o));   // Lautstärke/Tempo/Effekt der Musik im Hauptfenster (Karten-Ereignisse)
   const resendMusic = () => send({ type: 'music', track: trackOf(curMusic) });
   // ── Ton-Knopf = Stummschaltung des Spiels ──
   // Die Musik läuft über das Spiel; ein eigener Schalter hier wusste nichts davon: War sie im Hauptmenü stumm, zeigte der Knopf
@@ -373,8 +374,9 @@
   // ── Speichern am Account ──
   let saveT = null;
   const localAt = () => Number(localStorage.getItem(KEY_AT)) || 0;
-  function flush() { clearTimeout(saveT); saveT = null; if (S && S.v === 3) send({ type: 'save', state: compact(window.ppSaveState ? window.ppSaveState() : S), at: localAt() || Date.now() }); }
-  window.ppAcademyHooks = {
+  function flush() { clearTimeout(saveT); saveT = null; if (typeof EDTEST !== 'undefined' && EDTEST) return; if (S && S.v === 3) send({ type: 'save', state: compact(window.ppSaveState ? window.ppSaveState() : S), at: localAt() || Date.now() }); }
+  const TEST = typeof EDTEST !== 'undefined' && !!EDTEST;   // Test aus dem Karten-Editor: nichts geht an den Account
+  window.ppAcademyHooks = TEST ? { saved() {}, slot() {}, loaded() {} } : {
     saved() { clearTimeout(saveT); saveT = setTimeout(flush, 2500); },
     slot(n, entry) { send({ type: 'slot', n, entry: entry ? { at: entry.at, state: compact(entry.state) } : null }); },
     loaded(st) { clearTimeout(saveT); saveT = null; send({ type: 'save', state: compact(st), at: Date.now() }); },
@@ -383,6 +385,7 @@
 
   // Start: Stand am Account mit dem Browser abgleichen (neuer gewinnt), dann gibt _tail.html den Start frei.
   (async () => {
+    if (TEST) { if (window.ppAcademyBootGo) window.ppAcademyBootGo(); return; }
     try {
       const acc = await ask({ type: 'load_request' }, 'account_state', 5000);
       if (acc && !acc.error) {
@@ -403,6 +406,7 @@
   // „Restart“: auch das laufende Spiel am Account löschen (sonst käme es beim nächsten Start zurück).
   const rb = $('bReset');
   if (rb) rb.onclick = async () => {
+    if (TEST) { try { localStorage.removeItem(KEY); localStorage.removeItem(KEY_AT); } catch (e) {} location.reload(); return; }
     clearTimeout(saveT); saveT = null;
     try { await ask({ type: 'reset' }, 'reset_done', 5000); } catch (e) {}
     try { localStorage.removeItem(KEY); localStorage.removeItem(KEY_AT); } catch (e) {}
@@ -428,8 +432,8 @@
 
   // ── Verlassen ──
   const leave = document.createElement('button');
-  leave.className = 'sm'; leave.id = 'bLeave'; leave.textContent = 'Leave'; leave.title = 'Back to the main menu of Pixel Parties';
-  leave.onclick = () => { try { sfx('ui_click', .4); } catch (e) {} flush(); send({ type: 'exit' }); };
+  leave.className = 'sm'; leave.id = 'bLeave'; leave.textContent = TEST ? 'Back to editor' : 'Leave'; leave.title = TEST ? 'Test over: back to the map editor' : 'Back to the main menu of Pixel Parties';
+  leave.onclick = () => { try { sfx('ui_click', .4); } catch (e) {} if (TEST) { send({ type: 'edtest_exit' }); return; } flush(); send({ type: 'exit' }); };
   const top = $('grpSys') || $('top'); if (top) top.appendChild(leave);
   send({ type: 'ready' });
 })();

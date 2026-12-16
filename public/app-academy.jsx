@@ -233,6 +233,7 @@ const acadSetSound = (on) => {
 
 function AcademyScreen() {
   const { setScreen, notify, setBgmMode, user } = useContext(AppContext);
+  const [edTest] = useState(() => window.__ppAcademyTest || null);   // Test aus dem Karten-Editor ({ map, x, y, run }) oder null
   const frameRef = useRef(null);
   const pendingRef = useRef(null);    // { duelId } solange ein Duell angefragt oder im Gange ist
   const outcomeRef = useRef(null);    // true/false aus campaign_duel_result
@@ -298,6 +299,12 @@ function AcademyScreen() {
       } else if (m.type === 'reset') {
         saveRef.current.next = null;
         api('/academy/state', { method: 'DELETE' }).catch(() => {}).then(() => post({ type: 'reset_done' }));
+      } else if (m.type === 'music_fx') {
+        // Karten-Ereignisse (Befehl „Musik“): Lautstärke, Tempo, Effekt der Hintergrundmusik (Effektbus in app-main.jsx)
+        if (window._ppMusicFxApply) window._ppMusicFxApply({ volume: m.volume, rate: m.rate, effect: m.effect, reset: m.reset, ms: m.ms });
+      } else if (m.type === 'edtest_exit') {
+        // Test aus dem Karten-Editor beendet: zurück in den Editor (der Testspielstand verfällt)
+        window.__ppAcademyTest = null; setBgmMode && setBgmMode('menu'); setScreen('mapeditor');
       } else if (m.type === 'exit') {
         if (window.playSFX) window.playSFX('ui_click');
         setBgmMode('menu');
@@ -415,7 +422,7 @@ function AcademyScreen() {
       }
     };
     window.addEventListener('message', onMsg);
-    return () => window.removeEventListener('message', onMsg);
+    return () => { window.removeEventListener('message', onMsg); try { if (window._ppMusicFxApply) window._ppMusicFxApply({ reset: true }); } catch (e) {} };
   }, [setScreen, setBgmMode, notify, post]);
 
   // ── Duell-Anbindung (wie im Story-Modus, siehe app-campaign.jsx) ──
@@ -578,7 +585,7 @@ function AcademyScreen() {
         <iframe
           ref={frameRef}
           className="academy-frame"
-          src="/academy/index.html?game=1"
+          src={'/academy/index.html?game=1' + (edTest ? '&edtest=' + encodeURIComponent(JSON.stringify(edTest)) : '')}
           title="Pixel Academy"
           style={{ width: '100%', height: '100%', border: 0, display: 'block' }}
           onLoad={() => { try { frameRef.current.focus(); } catch (e) {} }}
@@ -673,3 +680,39 @@ function AcademyScreen() {
 }
 
 window.AcademyScreen = AcademyScreen;
+
+// ── Karten-Editor der Pixel Academy (Entwickler-Werkzeug): Hauptmenü, viermal die 3 ──
+// Liegt unter public/academy/mapedit/ und läuft in einem iframe; Speichern geht über /api/mapedit/* (mapedit-api.js, nur lokal bzw. PP_MAPEDIT=1).
+// Verlassen: { type:'mapedit-exit' } vom Editor führt zurück ins Hauptmenü.
+function MapEditorScreen() {
+  const { setScreen, setBgmMode } = useContext(AppContext);
+  const frameRef = useRef(null);
+  useEffect(() => {
+    const onMsg = (e) => {
+      if (e.origin !== window.location.origin || !e.data) return;
+      if (e.data.type === 'mapedit-test' && e.data.test && typeof e.data.test === 'object') {
+        // „Testen“ im Editor: die Academy startet auf einer Kopie des Spielstands (Karte/Feld/Ablauf aus e.data.test), Duelle laufen echt
+        window.__ppAcademyTest = e.data.test; setScreen('academy'); return;
+      }
+      if (e.data.type !== 'mapedit-exit') return;
+      if (window.playSFX) window.playSFX('ui_click');
+      setBgmMode && setBgmMode('menu');
+      setScreen('menu');
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
+  return (
+    <div className="mapedit-root" style={{ position: 'fixed', inset: 0, zIndex: 40, background: '#12101f' }}>
+      <iframe
+        ref={frameRef}
+        className="mapedit-frame"
+        src="/academy/mapedit/index.html"
+        title="Karten-Editor"
+        style={{ width: '100%', height: '100%', border: 0, display: 'block' }}
+        onLoad={() => { try { frameRef.current.focus(); } catch (e) {} }}
+      />
+    </div>
+  );
+}
+window.MapEditorScreen = MapEditorScreen;
