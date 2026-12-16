@@ -51081,11 +51081,21 @@ this._deathWatch = (this._deathWatchStack || []).length
     return (hero && hero._wuerfeZug === this.gs.turn) ? (hero._wuerfeZahl || 0) : 0;
   }
 
-  async zaehleAlsArt(art, { pi, heroIdx, heroOwner, name, karte, schule, surprise }) {   // W47a: `schule` = Zauberschule einer aktivierten Spell-Surprise (Log für Fire Bolts)
+  async zaehleAlsArt(art, { pi, heroIdx, heroOwner, name, karte, schule, surprise, ohneLimit }) {   // W47a: `schule` = Zauberschule einer aktivierten Spell-Surprise (Log für Fire Bolts)
     const gs = this.gs;
     const ps = gs?.players?.[pi];
     if (!ps || (art !== 'attack' && art !== 'spell')) return;
     const seite = Number.isInteger(heroOwner) ? heroOwner : pi;
+    // ★ Spielgestalter 16.12.2026 (Clash of Champions/Duel): `ohneLimit` — der Held „performs an Attack" (Güldefaber, The Brewer's Blade … lösen aus), aber für Attack-LIMITS zählt
+    // das nicht („dafür zählen die Hits NICHT"): keine Zähler (`attacksPlayedThisTurn`, `heroesAttackedThisTurn`, `_attacksThisTurn`, `_wuerfeZahl`), nur `onEffectCountedAsArt`
+    // mit `ohneLimit: true` — Leser, die ein Limit führen (Mirjam), überspringen das.
+    if (ohneLimit) {
+      if (this._inMctsSim) return;
+      try {
+        await this.runHooks('onEffectCountedAsArt', { art, playerIdx: pi, heroIdx, heroOwner: seite, effectName: name, karte: false, ohneLimit: true });
+      } catch (err) { console.error('[zaehleAlsArt]', err.message); }
+      return;
+    }
     const hero = Number.isInteger(heroIdx) && heroIdx >= 0 ? gs.players[seite]?.heroes?.[heroIdx] : null;
     if (art === 'attack' && karte && hero) this.naechsteAttackAtkVerbrauchen(seite, heroIdx, name);   // You! Help!: die Attack-KARTE ist aufgelöst (gezählt wird erst danach)
     // ★ W41a (Al, 22.10.2026, Punkt 6): Idej Sword - Kunagi zählt die ORIGINAL-Attack-Karte schon VOR ihrer Wiederholung (die Wiederholung ist eine eigene Attack und unterliegt den Attack-Limits),
