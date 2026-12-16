@@ -60,6 +60,8 @@ module.exports = {
   negatesWholeCard: true,
 
   isPostTargetReaction: true,
+  // Spielgestalter 16.12.2026: Auslöser ist das WÄHLEN eines Ziels („is chosen by …“) — Schläge ohne Zielwahl (Duel) bieten diese Reaktion nicht an.
+  reagiertAufWahl: true,
   // "Delete this card" — the hub routes deleteOnUse reactions to the
   // deleted pile instead of discard.
   deleteOnUse: true,

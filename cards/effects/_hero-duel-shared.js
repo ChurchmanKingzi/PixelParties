@@ -139,9 +139,15 @@ async function duell(engine, cfg) {
         const opts = { damageType: 'attack', sourceName: name, hitDelay: 0 };
         // `cfg.wahrerSchaden` (Clash of Champions: „cannot be … have their damage reduced or negated"): jeder Schlag ist unreduzier- und unnegierbarer Schaden
         // (`actionDealTrueDamage`, Typ 'attack', mit den Erhöhungen einer Attack) statt eines gewöhnlichen Treffers.
-        const treffer = (quelle, ziel, betrag) => (cfg.wahrerSchaden
-          ? engine.actionDealTrueDamage(quelle, engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx], betrag, { type: 'attack', angriffsBoni: true })
-          : engine.dealDamageToTargets(quelle, [ziel], { ...opts, damage: betrag }));
+        // Spielgestalter 16.12.2026: die Schläge haben keine Zielwahl — Reaktionen auf „is chosen by …“ (Invisibility Cloak, Martyry & Co.) gibt es dabei nicht (`_schlagOhneZielwahl`).
+        const treffer = async (quelle, ziel, betrag) => {
+          engine._schlagOhneZielwahl = (engine._schlagOhneZielwahl || 0) + 1;
+          try {
+            return await (cfg.wahrerSchaden
+              ? engine.actionDealTrueDamage(quelle, engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx], betrag, { type: 'attack', angriffsBoni: true })
+              : engine.dealDamageToTargets(quelle, [ziel], { ...opts, damage: betrag }));
+          } finally { engine._schlagOhneZielwahl = Math.max(0, (engine._schlagOhneZielwahl || 1) - 1) || undefined; }
+        };
         if (lebt(held(engine, b))) { await schlag(a, ersterA && r === 1, () => treffer(quelleA, zielA, atkA)); aSchlug = true; }
         if (lebt(held(engine, a))) { await schlag(b, ersterB && r === 1, () => treffer(quelleB, zielB, atkB)); bSchlug = true; }
       } finally {
