@@ -120,6 +120,11 @@
   "cover": "Kazena, the Storming Rebel"
  },
  {
+  "id": "joey",
+  "deck": "Hero Mode",
+  "cover": "Visionary Genius Heinz"
+ },
+ {
   "id": "octavia",
   "deck": "Nine Circles",
   "cover": "Dante, the Wanderer of Hell"
