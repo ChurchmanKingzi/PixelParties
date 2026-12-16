@@ -2933,7 +2933,7 @@ const ZONE_ANIM_SFX = {
   // Spielgestalter 16.12.2026: Splittersturm statt Scheibe — erst saugt ein Wind die Funken in die Mitte (0–220 ms), dann bricht das Glas (220 ms).
   pink_glass_shatter:      [{ name: 'elem_wind', opts: { rate: 1.45, volume: 0.5, delay: 1 } }, { name: 'elem_ice', opts: { rate: 1.35, volume: 0.95, delay: 220 } }],
   // Glass Sword (v810): tuerkise Scherben, etwas heller als der Trident.
-  glass_shatter:           { name: 'elem_ice', opts: { rate: 1.55, volume: 0.9, delay: 220 } },
+  glass_shatter:           [{ name: 'elem_wind', opts: { rate: 1.55, volume: 0.5, delay: 1 } }, { name: 'elem_ice', opts: { rate: 1.55, volume: 0.9, delay: 220 } }],
   // Kernschlag (Doomsday Bomb, v580). Einen eigenen Explosionsklang
   // gibt es im 52er-Katalog nicht — `heavy_impact` ist der einzige
   // Kandidat und wird hier TIEFER und lauter gefahren als bei der
