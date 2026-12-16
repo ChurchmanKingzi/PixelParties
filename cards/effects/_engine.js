@@ -16128,6 +16128,20 @@ class GameEngine {
     this._nachAbgang.push({ inst, zone: inst.zone, fn });
   }
 
+  /**
+   * ★ 16.12.2026: wie `nachAbgang`, aber höchstens EIN offener Eintrag je Karte und Schlüssel. Ein Abgangs-Haken feuert auch dann, wenn die Karte stehen bleibt (Rettung,
+   * Schutz, abgebrochene Bewegung); ein zweiter Versuch würde sonst einen zweiten Eintrag anlegen, und beim wirklichen Abgang liefen beide. Der Eintrag merkt sich den
+   * Stand vom ersten Versuch — gedacht für „wenn diese Karte das Brett verlässt …"-Auslöser, deren Fenster/Wahl erst NACH dem Abgang sichtbar werden soll
+   * (siehe scripts/checks/check-abgang-haken.js).
+   */
+  nachAbgangEinmal(inst, schluessel, fn) {
+    if (!inst || typeof fn !== 'function') return;
+    const offen = inst._nachAbgangSchluessel || (inst._nachAbgangSchluessel = new Set());
+    if (offen.has(schluessel)) return;
+    offen.add(schluessel);
+    this.nachAbgang(inst, async () => { offen.delete(schluessel); await fn(); });
+  }
+
   async _nachAbgangAbarbeiten() {
     if (this._nachAbgangLaeuft || !this._nachAbgang || this._nachAbgang.length === 0) return;
     const faellig = this._nachAbgang.filter(e => e.inst.zone !== e.zone || !this.cardInstances.includes(e.inst));

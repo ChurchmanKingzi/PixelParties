@@ -1,0 +1,85 @@
+'use strict';
+// Hilfsprozess zu `abgang-haken.test.js` (kein eigener Test): Abgangs-Auslöser, deren Frage/Wahl erst NACH dem Abgang der Karte erscheinen darf (Klasse „Abgangs-Haken").
+// Gibt eine Zeile `ERGEBNIS {…}` aus.
+const { neu, log } = require('./spell-level-spielweg.spielweg.js');
+
+function szene(fuell, handA = []) {
+  const t = neu({ handA, phase: 3 });
+  t.gs.currentPhase = 3; t.gs.activePlayer = 0;
+  for (const n of handA) t.e._trackCard(n, 0, 'hand', -1, -1);
+  const inst = {};
+  for (const [pi, hi, si, name] of fuell) { t.gs.players[pi].supportZones[hi][si] = [name]; const i = t.e._trackCard(name, pi, 'support', hi, si); i.zone = 'support'; inst[name] = i; }
+  t.inst = inst;
+  return t;
+}
+const SZENEN = {
+  // Chaorc Rider Warg wird zerstört: die Frage „Discard 1 card …" steht, wenn der Warg die Zone schon verlassen hat
+  wargZerstoeren: async () => {
+    const t = szene([[0, 0, 0, 'Chaorc Rider Warg']], ['Quick Attack']);
+    const warg = t.inst['Chaorc Rider Warg']; const fragen = []; let abwurf = 0;
+    t.e.promptGeneric = async (pi, cfg) => { fragen.push({ titel: cfg.title, zone: warg.zone, imBrett: (t.gs.players[0].supportZones[0][0] || []).includes('Chaorc Rider Warg') }); return true; };
+    t.e.actionPromptForceDiscard = async () => { abwurf++; return true; };
+    await t.e.actionDestroyCard({ name: 'Fremd', owner: 1 }, warg, { sourceOwner: 1 });
+    return { fragen, abwurf, zoneNachher: warg.zone, opfer: t.gs.players[0]._creaturesSacrificedThisTurn ?? null };
+  },
+  // Pollution Piranha stirbt durch Schaden (Schadens-Batch-Weg, ohne actionMoveCard): die Wahl steht trotzdem, nach dem Abgang
+  piranhaSchadenstod: async () => {
+    const t = szene([[0, 0, 0, 'Pollution Piranha']], ['Quick Attack', 'Heal']);
+    const pir = t.inst['Pollution Piranha']; const fragen = [];
+    t.e.promptGeneric = async (pi, cfg) => { fragen.push({ typ: cfg.type, zone: pir.zone, imBrett: (t.gs.players[0].supportZones[0][0] || []).includes('Pollution Piranha') }); return { cardName: 'Heal', handIndex: 1 }; };
+    await t.e.actionDealCreatureDamage({ name: 'Fireball', owner: 1 }, pir, 9999, 'other', { sourceOwner: 1 });
+    await t.e._runPostChainActions?.();
+    return { fragen, geloescht: [...t.gs.players[0].deletedPile], hand: [...t.gs.players[0].hand], zone: pir.zone };
+  },
+  piranhaZerstoeren: async () => {
+    const t = szene([[0, 0, 0, 'Pollution Piranha']], ['Quick Attack', 'Heal']);
+    const pir = t.inst['Pollution Piranha']; const fragen = [];
+    t.e.promptGeneric = async (pi, cfg) => { fragen.push({ typ: cfg.type, zone: pir.zone, imBrett: (t.gs.players[0].supportZones[0][0] || []).includes('Pollution Piranha') }); return { cardName: 'Quick Attack', handIndex: 0 }; };
+    await t.e.actionDestroyCard({ name: 'Fremd', owner: 1 }, pir, { sourceOwner: 1 });
+    return { fragen, geloescht: [...t.gs.players[0].deletedPile], hand: [...t.gs.players[0].hand] };
+  },
+  // Rain Viola (Ausrüstung) geht in die Ablage: die Deck-Suche steht erst, wenn sie die Zone verlassen hat; die Karte kommt auf die Hand
+  violaZerstoeren: async () => {
+    const t = szene([[0, 0, 0, 'Rain Viola']], []);
+    const v = t.inst['Rain Viola']; const fragen = [];
+    t.e.promptGeneric = async (pi, cfg) => { fragen.push({ typ: cfg.type, zone: v.zone, imBrett: (t.gs.players[0].supportZones[0][0] || []).includes('Rain Viola') }); return { cardName: 'Quick Attack' }; };
+    await t.e.actionDestroyCard({ name: 'Fremd', owner: 1 }, v, { sourceOwner: 1 });
+    return { fragen, hand: [...t.gs.players[0].hand] };
+  },
+  // Thunder Trumpet (Ausrüstung) geht in die Ablage: die Zielwahl steht erst, wenn er die Zone verlassen hat
+  trumpetZerstoeren: async () => {
+    const t = szene([[0, 0, 0, 'Thunder Trumpet']], []);
+    const v = t.inst['Thunder Trumpet']; const fragen = [];
+    t.e.promptEffectTarget = async (pi, valid) => { fragen.push({ zone: v.zone, imBrett: (t.gs.players[0].supportZones[0][0] || []).includes('Thunder Trumpet') }); return null; };
+    await t.e.actionDestroyCard({ name: 'Fremd', owner: 1 }, v, { sourceOwner: 1 });
+    return { fragen };
+  },
+  // Aquanian Orkallion geht: der Strudel (Abräumen aller Areas) läuft erst nach seinem Abgang
+  orkallionAbgang: async () => {
+    const t = szene([[0, 0, 0, 'Aquanian Orkallion']], []);
+    const o = t.inst['Aquanian Orkallion']; const folge = [];
+    t.gs.areaZones = [[], []];
+    const ar = t.e._trackCard('Gloomy Village', 1, 'area', -1, -1); ar.zone = 'area'; t.gs.areaZones[1].push('Gloomy Village');
+    const bc = t.e._broadcastEvent; t.e._broadcastEvent = (n, d) => { if (n === 'play_zone_animation') folge.push('strudel:' + d.type + ':orkallionZone=' + o.zone + ',imBrett=' + (t.gs.players[0].supportZones[0][0] || []).includes('Aquanian Orkallion')); return bc(n, d); };
+    await t.e.actionDestroyCard({ name: 'Fremd', owner: 1 }, o, { sourceOwner: 1 });
+    return { folge, areaZone: ar.zone };
+  },
+  // Bleibt die Piranha stehen (Zerstörung abgebrochen), darf die Wahl NICHT erscheinen und später nicht doppelt laufen
+  piranhaBleibtDannGeht: async () => {
+    const t = szene([[0, 0, 0, 'Pollution Piranha']], ['Quick Attack', 'Heal']);
+    const pir = t.inst['Pollution Piranha']; let fragen = 0;
+    t.e.promptGeneric = async () => { fragen++; return { cardName: 'Heal', handIndex: 1 }; };
+    // erster Versuch: der Haken feuert, die Karte bleibt aber liegen
+    await t.e.runHooks('onCardLeaveZone', { card: pir, leavingCard: pir, fromZone: 'support', fromHeroIdx: 0, fromZoneSlot: 0, fromOwner: 0, toZone: 'discard' });
+    const nachVersuch = fragen;
+    // zweiter, echter Abgang
+    await t.e.actionDestroyCard({ name: 'Fremd', owner: 1 }, pir, { sourceOwner: 1 });
+    return { nachVersuch, fragenGesamt: fragen };
+  },
+};
+(async () => {
+  const out = {};
+  for (const [k, f] of Object.entries(SZENEN)) { try { out[k] = await f(); } catch (e) { out[k] = { fehler: String(e && e.stack || e) }; } }
+  log('ERGEBNIS ' + JSON.stringify(out));
+  process.exit(0);
+})();

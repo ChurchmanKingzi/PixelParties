@@ -180,6 +180,9 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps || (ps.hand || []).length === 0) return; // need a card to discard
 
+      // Die Frage erst NACH dem Abgang (`nachAbgangEinmal`): `onCardLeaveZone` läuft VOR dem Umbuchen — mit dem Warg noch in der Zone zeigte der Client ihn während der Frage
+      // nach seinem Flug zur Ablage wieder (Klasse „Abgangs-Haken", scripts/checks/check-abgang-haken.js). `treatAsSacrificed` ist ohnehin für Kreaturen gebaut, die das Brett schon verlassen haben.
+      const arbeit = async () => {
       const ok = await engine.promptGeneric(pi, {
         type: 'confirm',
         title: CARD_NAME,
@@ -200,6 +203,8 @@ module.exports = {
       await treatAsSacrificed(engine, ctx.card, pi, CARD_NAME);
       engine.log('rider_warg_self_sacrifice', { player: ps.username });
       engine.sync();
+      };
+      engine.nachAbgangEinmal(ctx.card, 'rider-warg-selbstopfer', arbeit);
     },
   },
 
