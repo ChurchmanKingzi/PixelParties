@@ -370,7 +370,7 @@ module.exports = {
       } else {
         // Auf die Hand (keine Ausruestung gewaehlt — oder der Platz war
         // im letzten Moment doch weg).
-        engine.handZugangSync(ps, pickedName, { source: CARD_NAME });
+        await engine.handZugangFenster(ps, pickedName, { source: CARD_NAME });
         engine._broadcastEvent('card_reveal', { cardName: pickedName, playerIdx: pi });
         engine.sync();
         await engine._delay(450);

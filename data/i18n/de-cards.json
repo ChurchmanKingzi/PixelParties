@@ -5661,7 +5661,7 @@
 },
 "Vampire on Fire": {
 "name": "Vampir in Flammen",
-"effect": "Spiele diese Karte sofort, wenn dein Gegner 1 oder mehr Karten von seiner Seite des Spielfelds seiner Hand hinzufügen würde. Lösche diese Karten stattdessen, und wenn du das tust, ziehe 1 Karte."
+"effect": "Spiele diese Karte sofort, wenn dein Gegner 1 oder mehr Karten von irgendwoher seiner Hand hinzufügen würde. Lösche diese Karten stattdessen."
 },
 "Vampiric Sword": {
 "name": "Vampirschwert",

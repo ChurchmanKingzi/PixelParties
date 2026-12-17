@@ -276,7 +276,7 @@ module.exports = {
         // engine's canonical "card enters hand" path so fire-on-add
         // hooks (any future "when X enters your hand" listener)
         // compose correctly.
-        engine.handZugangSync(ps, revealedName, { source: CARD_NAME, ohneInstanz: true });
+        await engine.handZugangFenster(ps, revealedName, { source: CARD_NAME, ohneInstanz: true });
         engine.noteHandZugangAusStapel(pi, revealedName, { pile: 'deck', source: CARD_NAME });   // W72a: die aufgedeckte Karte kommt aus dem Deck (Control Monitors)
         engine._trackCard(revealedName, pi, 'hand', -1, -1);
         await engine.runHooks('onCardAddedToHand', {

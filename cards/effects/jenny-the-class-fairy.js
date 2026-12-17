@@ -175,7 +175,7 @@ async function recallAbilityCopy(engine, pi, heroIdx, slotIdx, physOwner = pi) {
   engine.zoneEntnehmen(slotPs, heroIdx, slotIdx, name, { art: 'ability', letzte: true });
   if (inst) engine._untrackCard(inst.id);
   // Karte des Vorbesitzers: bei Abwurf/Spiel zurück in dessen Ablage (Konvention „gestohlene Karten gehen zu ihrem Besitzer").
-  engine.handZugangSync(ps, name, { von: 'brett', source: CARD_NAME, ...(physOwner !== pi ? { originalOwner: physOwner } : {}) });
+  await engine.handZugangFenster(ps, name, { von: 'brett', source: CARD_NAME, ...(physOwner !== pi ? { originalOwner: physOwner } : {}) });
   return true;
 }
 

@@ -277,7 +277,7 @@ module.exports = {
             ...(seite !== pi ? { controller: pi } : {}) },
         );
         if (!res) {
-          engine.handZugangSync(ps, CARD_NAME, { source: CARD_NAME, ohneInstanz: true });
+          await engine.handZugangFenster(ps, CARD_NAME, { source: CARD_NAME, ohneInstanz: true });
           engine.log('criminal_monkee_fizzle', { player: ps.username, reason: 'place_refused' });
           return;
         }

@@ -94,7 +94,7 @@ async function doSideDeckPick(engine, pi, { cancellable }) {
   engine._broadcastEvent('side_deck_appear', { cardName: chosen, playerIdx: pi });
 
   // Add to hand and track.
-  engine.handZugangSync(ps, chosen, { source: CARD_NAME });
+  await engine.handZugangFenster(ps, chosen, { source: CARD_NAME });
   // W72b (Al): das Side Deck zählt als „their deck" — Control Monitors darf auf dieses Hinzufügen reagieren (Fenster am Ende der Wirkung).
   engine.noteHandZugangAusStapel(pi, chosen, { pile: 'sideDeck', source: CARD_NAME });
 

@@ -481,7 +481,7 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
   }
   // W16c (A05-13): die Herkunft wird auch als Hand-PLATZ-Marke gesetzt (`originalOwner`-Option) - der Abwurf/Spielweg liest zuerst den Platz,
   // erst danach die Instanz; ohne die Platzmarke landete eine dauerhaft uebernommene Fremdkreatur in der Ablage des Uebernehmers.
-  const newInst = engine.handZugangSync(ps, cardName, { von: 'brett', originalOwner: engine.kartenBesitzerVon(targetInst) });
+  const newInst = await engine.handZugangFenster(ps, cardName, { von: 'brett', originalOwner: engine.kartenBesitzerVon(targetInst) });
   // W3 (Al 14.10.2026): die Karte bleibt Eigentum ihres PERMANENTEN Besitzers (nicht der Brettseite, auf der sie gerade liegt).
   if (newInst) newInst.originalOwner = engine.kartenBesitzerVon(targetInst);
 
@@ -523,7 +523,7 @@ async function _stackSpitzeAufHand(engine, pi, targetInst, sourceName) {
     fromZone: 'coolnessStack', fromOwner: owner, toZone: 'hand', toOwner: pi,
     _skipReactionCheck: true,
   });
-  const newInst = engine.handZugangSync(ps, cardName, { von: 'brett', originalOwner: owner });
+  const newInst = await engine.handZugangFenster(ps, cardName, { von: 'brett', originalOwner: owner });
   if (newInst) newInst.originalOwner = owner;
   engine.log('sparkfly_steal', {
     by: sourceName, player: ps.username, card: cardName,

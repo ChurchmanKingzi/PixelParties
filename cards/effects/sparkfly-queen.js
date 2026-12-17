@@ -491,7 +491,8 @@ async function runMainEffect(ctx, engine, gs, pi, oi, inst) {
     const srcIdx = sourceArr.indexOf(name);
     if (srcIdx < 0) continue; // race — already gone
     sourceArr.splice(srcIdx, 1);
-    const newInst = engine.handZugangSync(ps, name, { source: CARD_NAME });
+    const newInst = await engine.handZugangFenster(ps, name, { source: CARD_NAME, originalOwner: oi });
+    if (!newInst) continue;   // Vampire on Fire: gelöscht statt hinzugefügt
     const newHandIdx = ps.hand.length - 1;
 
     newInst.originalOwner = oi;

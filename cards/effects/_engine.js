@@ -3182,7 +3182,12 @@ class GameEngine {
 
     const dIdx = fromPs.discardPile.indexOf(cardName);
     if (dIdx < 0) return null;
-    fromPs.discardPile.splice(dIdx, 1);
+    // 17.12.2026 (Vampire on Fire): „would add … to their hand. Delete those cards instead." — die Karte wird aus der Ablage GELÖSCHT, nie auf die Hand gelegt.
+    if (!opts.ohneZugangsFenster && await this.handZugangErsatz(toPlayerIdx, cardName, { art: 'discard', source: opts.source || null, fromOwner: fromOwnerIdx })) {
+      await this.deleteFromPile(fromOwnerIdx, 'discard', cardName, { source: 'Vampire on Fire', sourceOwner: this.opponentOf(toPlayerIdx) });
+      return null;
+    }
+    fromPs.discardPile.splice(fromPs.discardPile.indexOf(cardName), 1);
     toPs.hand.push(cardName);
 
     const inst = this._trackCard(cardName, toPlayerIdx, 'hand');
@@ -4399,7 +4404,7 @@ class GameEngine {
     // mitten in einer laufenden Kette oeffnet trotzdem ihr eigenes
     // On-Summon-Fenster.
     // 1.12.2026: ein abgefangener Status (Resistance bricht `onStatusApplied` per `ctx.cancel()` ab) hat nie gegolten — kein „when … is Burned"-Fenster.
-    if ((!this._inReactionCheck || hookName === 'onCreatureSummoned' || hookName === 'onHandAddFromPile' || hookCtx._verschachtelt)
+    if ((!this._inReactionCheck || hookName === 'onCreatureSummoned' || hookName === 'onHandAddFromPile' || hookName === 'onHandZugangVorab' || hookCtx._verschachtelt)
         && !hookCtx._skipReactionCheck && !hookCtx._isReaction
         && !(hookName === HOOKS.ON_STATUS_APPLIED && hookCtx.cancelled)) {
       await this._checkReactionCards(hookName, hookCtx);
@@ -15291,8 +15296,96 @@ class GameEngine {
     return !!this.gs.players[pi]?.handLocked;
   }
 
+  /**
+   * ★ 17.12.2026 (Vampire on Fire: „Play this card immediately when your opponent would add 1 or more cards from anywhere to their hand. Delete those cards instead.") —
+   * ZENTRALES TOR „Karte würde auf eine Hand kommen", VOR dem Hinzufügen. Die Primitive (`handZugang`, `addCardFromDiscardToHand`, `actionAddCardFromDeckToHand`, `addFromPileToHand`
+   * und der Zonenwechsel Brett/Stapel → Hand in `actionMoveCard`) fragen hier; wer `true` bekommt, legt die Karte NICHT auf die Hand, sondern löscht sie (jede Primitive auf dem Weg, der zu
+   * ihr passt). Gefragt wird nur, wenn ein GEGNER der Hand eine Hand-Reaktion mit dem Skript-Flag `ersetztHandZugang` hält (billige Vorprüfung) — sonst kostet das Tor nichts.
+   *
+   * Ein Fenster je Wirkung („1 or more cards"): Spieler + Quelle bilden den Schlüssel; die Entscheidung (gespielt oder nicht) gilt für alle weiteren Karten derselben Wirkung bis zum Ende der
+   * Kette (Nach-Ketten-Aktion) — wer abgelehnt hat, wird für dieselbe Wirkung nicht erneut gefragt, wer gespielt hat, löscht auch die übrigen Karten dieser Wirkung („those cards").
+   * KEIN Zugang im Sinne der Karte: Ziehen (draw), Rückgabe nach geplatzter Wahl (`von: 'rueckgabe'`), Tokens, Karten, die schon auf einer Hand liegen (Stehlen aus der Hand).
+   * Nicht erfasst: synchrone Primitive (`handZugangSync`, `actionAddCardToHand`) — sie können nicht fragen; neue Tutoren nehmen die async Primitive.
+   *
+   * @param {number|object} pi     die Hand, die die Karte bekäme
+   * @param {string} cardName
+   * @param {object} [o]           { art: 'deck'|'discard'|'deleted'|'potionDeck'|'sideDeck'|'brett'|'fremdesDeck'|…, source, fromOwner }
+   * @returns {Promise<boolean>}   true = ersetzt: die Karte wird gelöscht statt hinzugefügt
+   */
+  async handZugangErsatz(pi, cardName, o = {}) {
+    pi = this._resolvePi(pi);
+    if (this._inMctsSim || this._fastMode || !cardName || !this.gs?.players?.[pi] || this.gs.result) return false;
+    const key = `${pi}|${o.source || ''}`;
+    const memo = (this._zugangsErsatzMemo || []).find(m => m.key === key && m.turn === this.gs.turn);
+    if (memo) return memo.ersetzt;   // dieselbe Wirkung: die Entscheidung gilt für alle weiteren Karten (auch wenn Vampire on Fire jetzt verbraucht ist)
+    if (!this._zugangsErsatzHoerer(pi)) return false;
+    const hookCtx = {
+      playerIdx: pi, cardName, cardNames: [cardName], art: o.art || null, fromOwner: o.fromOwner ?? null,
+      sourceName: o.source || null, ersetzt: false,
+    };
+    const vorher = this._pendingHandZugang;
+    this._pendingHandZugang = hookCtx;
+    try { await this.runHooks(HOOKS.ON_HAND_ZUGANG_VORAB, hookCtx); }
+    finally { this._pendingHandZugang = vorher; }
+    if (!this._zugangsErsatzMemo) this._zugangsErsatzMemo = [];
+    this._zugangsErsatzMemo.push({ key, turn: this.gs.turn, ersetzt: !!hookCtx.ersetzt });
+    if (!this._zugangsErsatzFn || !(this._postChainActions || []).includes(this._zugangsErsatzFn)) {
+      this._zugangsErsatzFn = async () => { this._zugangsErsatzFn = null; this._zugangsErsatzMemo = []; };
+      this.queuePostChainAction(this._zugangsErsatzFn);
+    }
+    if (hookCtx.ersetzt) this.log('hand_zugang_ersetzt', { player: this.gs.players[pi]?.username, ...(o.art === 'deck' ? {} : { card: cardName }), by: o.source || null });
+    return !!hookCtx.ersetzt;
+  }
+
+  /** Hält ein Gegner der Hand `pi` eine Hand-Reaktion, die ein Hinzufügen ersetzt (Skript-Flag `ersetztHandZugang`)? Billige Vorprüfung für `handZugangErsatz`. */
+  _zugangsErsatzHoerer(pi) {
+    for (const opp of this.opponentsOf(pi)) {
+      const ops = this.gs.players[opp];
+      if (!ops) continue;
+      for (const { cardName } of this._rxKandidaten(ops)) {
+        if (loadCardEffect(cardName)?.ersetztHandZugang) return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * ★ 17.12.2026 (Vampire on Fire) — das Tor für die Hand-Zugangs-Primitive mit bereits entnommener Karte (`handZugang`, `handZugangFenster`): fragt `handZugangErsatz`; ersetzt, wird die Karte
+   * GELÖSCHT statt hinzugefügt (Gelöscht-Stapel des Besitzers, Flug aus dem Stapel/vom Brett) und `true` zurückgegeben — der Aufrufer legt sie dann NICHT auf die Hand. Kein Zugang im Sinne der Karte:
+   * `von: 'rueckgabe'` (Rückgabe nach geplatzter Wahl), `'transit'` (Durchgang zur Anlage einer Ability), Tokens, `ohneZugangsFenster`.
+   */
+  async _handZugangErsetzt(pi, cardName, opts = {}) {
+    pi = this._resolvePi(pi);
+    if (opts.von === 'rueckgabe' || opts.von === 'transit' || opts.ohneZugangsFenster || this._inMctsSim || this._fastMode) return false;
+    if (!cardName || this._tokenStattKarte(this.gs.players[pi], cardName)) return false;
+    const vomBrett = !!(opts.vonInst || opts.von === 'brett');
+    const art = vomBrett ? 'brett' : opts.von === 'ablage' ? 'discard' : opts.von === 'geloescht' ? 'deleted' : (opts.von || null);
+    if (!(await this.handZugangErsatz(pi, cardName, { art, source: opts.source || null, fromOwner: opts.fromOwnerIdx ?? opts.originalOwner ?? null }))) return false;
+    const _quelle = vomBrett ? 'support' : opts.von === 'ablage' ? 'discard' : (opts.von === 'deck' || opts.von === 'fremdesDeck') ? 'deck' : opts.von === 'geloescht' ? 'deleted' : 'boardCenter';
+    const _besitzer = opts.fromOwnerIdx ?? opts.originalOwner ?? (opts.vonInst ? this.kartenBesitzerVon(opts.vonInst) : (opts.von === 'fremdesDeck' ? this.opponentOf(pi) : pi));
+    for (const st of ['deck', 'discard', 'potionDeck', 'sideDeck']) this._vergissHandZugangUnterwegs(pi, cardName, st);   // die Vormerkung der Entnahme (`toHand`) entfällt: kein Zugang
+    if (opts.vonInst) opts.vonInst._ankhotaGeloescht = true;
+    if (vomBrett) (this._ersetztBrettFlug || (this._ersetztBrettFlug = [])).push({ name: cardName, t: Date.now() });
+    // aus dem Gelöscht-Stapel genommen (Liberation …): zurück dorthin, ohne Flug
+    if (_quelle === 'deleted') { this.legeInStapel(_besitzer, 'deleted', cardName, { quelle: opts.source || null }); this.sync(); return true; }
+    this.legeInStapel(_besitzer, 'deleted', cardName, { flug: { von: _quelle, ...(vomBrett && opts.vonInst ? { fromHeroIdx: opts.vonInst.heroIdx, fromSlotIdx: opts.vonInst.zoneSlot } : {}) }, quelle: opts.source || null });
+    this.sync();
+    return true;
+  }
+
+  /**
+   * ★ Async-Gegenstück zu `handZugangSync` MIT Hand-Zugangs-Tor (Vampire on Fire): für alle Wege, die eine Karte auf die Hand NEHMEN lassen (Tutoren, Bounces, Stehlen aus Stapeln) und in einem
+   * async Zusammenhang laufen. Gleiche Optionen und Rückgabe wie `handZugangSync`; `null` auch, wenn die Karte stattdessen gelöscht wurde (wie bei Ankhota). Rückgaben (`von: 'rueckgabe'`) bleiben bei Sync.
+   */
+  async handZugangFenster(pi, cardName, opts = {}) {
+    pi = this._resolvePi(pi);
+    if (await this._handZugangErsetzt(pi, cardName, opts)) return null;
+    return this.handZugangSync(pi, cardName, opts);
+  }
+
   async handZugang(pi, cardName, opts = {}) {
     pi = this._resolvePi(pi);
+    if (await this._handZugangErsetzt(pi, cardName, opts)) return null;   // 17.12.2026 (Vampire on Fire)
     const inst = this.handZugangSync(pi, cardName, opts);
     if (inst === false) return null;
     if (opts.von === 'deck') {
@@ -17961,6 +18054,23 @@ class GameEngine {
         toZone    = ZONES.DELETED;
         toHeroIdx = -1;
         toSlot    = -1;
+      }
+    }
+    // ★ 17.12.2026 (Vampire on Fire: „would add 1 or more cards from anywhere to their hand. Delete those cards instead." — Bounce, Rückholung aus Ablage/Gelöscht/Deck): JEDE Bewegung auf eine Hand
+    // über diesen Weg fragt das Hand-Zugangs-Tor; ersetzt, geht die Karte in den GELÖSCHT-Stapel (wie Ankhota: Ziel umbiegen). Tokens sind keine Karten (eigener Weg unten), Handkarten bleiben.
+    if (toZone === ZONES.HAND && fromZone !== ZONES.HAND && !opts._ohneZugangsFenster && !this._inMctsSim && !this._fastMode) {
+      const _cdTok = this.getEffectiveCardData(cardInstance);
+      const _istTok = (_cdTok && hasCardType(_cdTok, 'Token')) || cardInstance.counters?._spiegelKopie;
+      if (!_istTok) {
+        const _empf = Number.isInteger(opts.toPlayer) ? opts.toPlayer : (cardInstance.controller ?? cardInstance.owner);
+        const _art = fromZone === ZONES.SUPPORT || fromZone === ZONES.ABILITY || fromZone === ZONES.SURPRISE || fromZone === ZONES.AREA ? 'brett' : fromZone;
+        const _qn = typeof opts.source === 'string' ? opts.source : (opts.source?.name || opts.sourceName || null);
+        if (await this.handZugangErsatz(_empf, cardInstance.name, { art: _art, source: _qn, fromOwner: cardInstance.owner })) {
+          if (fromZone === ZONES.DELETED) { this.sync(); return; }   // schon gelöscht: bleibt dort
+          toZone    = ZONES.DELETED;
+          toHeroIdx = -1;
+          toSlot    = -1;
+        }
       }
     }
     // ★ EINÄSCHERUNG: das aus `_actionDestroyCardKern` zurückgehaltene Ereignis jetzt senden — Ziel (Ablage/Gelöscht) steht fest, der Zustand hat die Karte noch nicht verlassen.
@@ -26102,6 +26212,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ps = this.gs.players[pi];
     // v1068: aus dem ABLAGESTAPEL — nur die staerkere Stufe sperrt hier.
     if (!ps || this._isSearchBlocked(pi, opts, 'discard')) return false;
+    // 17.12.2026 (Vampire on Fire): „would add … to their hand. Delete those cards instead." — Gelöscht-Stapel: die Karte bleibt dort (sie ist schon gelöscht); Potion/Side Deck: wird gelöscht.
+    if (!opts.ohneZugangsFenster && (this._pileArray(ps, pile) || []).includes(cardName)
+        && await this.handZugangErsatz(pi, cardName, { art: pile, source: opts.source || null })) {
+      if (pile !== 'deleted') await this.deleteFromPile(pi, pile, cardName, { source: 'Vampire on Fire', sourceOwner: this.opponentOf(pi) });
+      this.sync();
+      return true;
+    }
     const taken = await this.takeFromPile(pi, pile, cardName, opts);
     if (!taken) return false;
     ps.hand.push(taken.name);
@@ -34274,7 +34391,14 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     }
 
-    ps.mainDeck.splice(idx, 1);
+    // 17.12.2026 (Vampire on Fire): „would add … to their hand. Delete those cards instead." — nach dem Aufdecken, vor dem Verschieben (wie Atta): die Karte wird aus dem Deck GELÖSCHT.
+    if (!opts.ohneZugangsFenster && await this.handZugangErsatz(pi, cardName, { art: 'deck', source: opts.source || null })) {
+      await this.deleteFromPile(pi, 'deck', cardName, { source: 'Vampire on Fire', sourceOwner: this.opponentOf(pi) });
+      if (opts.shuffle) this.shuffleDeck(pi, 'main');
+      this.sync();
+      return 'geloescht';   // wie Atta: truthy — der Effekt „hat gesucht", die Karte liegt im Gelöscht-Stapel
+    }
+    ps.mainDeck.splice(ps.mainDeck.indexOf(cardName) >= 0 ? ps.mainDeck.indexOf(cardName) : idx, 1);
     // If the spliced card was the top of the deck and that top was
     // publicly known (Premonition stash, Kassaran reveal), shift the
     // visibility tracker too so the next sync doesn't show a stale
@@ -51126,6 +51250,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     onReactionActivated: 'A reaction was activated',
     onTakeControl: 'A target was taken control of',
     onHandAddFromPile: 'Cards were added to a hand from a deck or discard pile',
+    onHandZugangVorab: 'Cards are about to be added to a hand',
   };
 
   /** Hooks that should NOT trigger reaction checks */
@@ -66736,7 +66861,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ W73a (Ankhota): ein Sonderweg „Kreatur vom Brett auf die Hand" endet im Gelöscht-Stapel (`handZugangSync`) — den Flug zur HAND gibt es dann nicht. Das Verschwinden aus dem Platz zeigt der
     // Diff-Detektor des Clients als Flug zum Gelöscht-Stapel (wie jede Löschung vom Brett, es gibt dafür keinen eigenen Broadcast); `creature_zone_move` hält dabei die Schadenszahl zurück.
     // Zentral hier (statt an jedem der Flug-Aufrufe: Deepsea-Bounce/-Swap, Sparkfly, Winged Skeleton …).
-    if (event === 'play_pile_transfer' && data && data.from === 'support' && data.to === 'hand' && data.cardName && this.ankhotaLoeschtVomBrett(null, data.cardName)) {
+    // Vampire on Fire: der Bounce wurde im Hand-Zugangs-Tor durch Löschen ersetzt (`_handZugangErsetzt`, Marke `_ersetztBrettFlug`) — der Flug aufs Hand-Fach fällt weg (die Löschung hat ihren eigenen Flug).
+    const _ersetzt = (event === 'play_pile_transfer' && data && data.from === 'support' && data.to === 'hand' && data.cardName && this._ersetztBrettFlug?.length)
+      ? this._ersetztBrettFlug.findIndex(m => m.name === data.cardName && Date.now() - m.t < 4000) : -1;
+    if (_ersetzt >= 0) this._ersetztBrettFlug.splice(_ersetzt, 1);
+    if (event === 'play_pile_transfer' && data && data.from === 'support' && data.to === 'hand' && data.cardName && (_ersetzt >= 0 || this.ankhotaLoeschtVomBrett(null, data.cardName))) {
       if (Number.isInteger(data.fromHeroIdx) && Number.isInteger(data.fromSlotIdx)) {
         this._broadcastEvent('creature_zone_move', { owner: data.fromOwner ?? data.owner, heroIdx: data.fromHeroIdx, zoneSlot: data.fromSlotIdx });
       }

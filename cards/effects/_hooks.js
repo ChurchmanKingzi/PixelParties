@@ -75,6 +75,10 @@ const HOOKS = {
   // Effekt (nicht je Karte), am Ende der Wirkung (Nach-Ketten-Aktion) oder früher, wenn die Tutor-Karte `engine.meldeHandZugangAusStapel` selbst ruft.
   // Kontext: { playerIdx (der Hinzufuegende), cardNames[], piles[] ('deck'|'discard' je Karte), sourceName }. Reaktionsfenster (Control Monitors).
   ON_HAND_ADD_FROM_PILE: 'onHandAddFromPile',
+  // 17.12.2026 (Vampire on Fire): VOR dem Hinzufügen — „would add 1 or more cards from anywhere to their hand". Feuert im Hand-Zugangs-Tor (`engine.handZugangErsatz`), bevor die Karte die Hand
+  // erreicht; eine Reaktion setzt `ersetzt = true` (die Karte wird STATT dessen gelöscht). Ein Fenster je Wirkung (Quelle), nicht je Karte.
+  // Kontext: { playerIdx (die Hand, die die Karte bekäme), cardName, cardNames[], art ('deck'|'discard'|'deleted'|'potionDeck'|'sideDeck'|'brett'|…), sourceName, ersetzt }.
+  ON_HAND_ZUGANG_VORAB: 'onHandZugangVorab',
   // Ein Spieler hat Karten aus Hand/Deck AUFGEDECKT (Suchergebnis, gezeigte Handkarte, oberste Deckkarte) — NICHT durch den Effekt einer Ability.
   // Gesammelt je Wirkung, EIN Aufruf am Ende der Wirkung (Nach-Ketten-Aktion). Kontext: { playerIdx, cardNames[], zone ('hand'|'deck'), sourceName }.
   // Zuhoerer: Atta, Speaker of Desires. Siehe `engine.meldeAufgedeckt`.

@@ -130,7 +130,7 @@ module.exports = {
       // Gewaehlte Karte kurz auf die Hand legen, damit die echte Zusatzaktions-Abfrage sie spielen kann.
       const gi = gezeigt.indexOf(wahl);
       gezeigt = gezeigt.filter((_, i) => i !== gi);
-      engine.handZugangSync(pi, wahl, { source: CARD_NAME, von: 'deck' });
+      await engine.handZugangFenster(pi, wahl, { source: CARD_NAME, von: 'deck' });
       const res = await engine.performImmediateActionAnyHero(pi, {
         title: CARD_NAME,
         description: `Play "${wahl}" as an additional Action (if possible). If you cancel, it is deleted.`,

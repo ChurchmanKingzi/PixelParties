@@ -587,7 +587,7 @@ async function _activateLv2(engine, gs, pi, heroIdx, hero, oi, ops) {
     const _besitzer = engine._handCardPileOwner(oi, cardName, stealHandIdx);
     const _instVor = engine._findHandInstanceAt(oi, stealHandIdx);
     engine.takeFromPileSync(ops, 'hand', stealHandIdx);
-    engine.handZugangSync(gs.players[pi], cardName, { ohneInstanz: true });
+    await engine.handZugangFenster(gs.players[pi], cardName, { ohneInstanz: true });
     // Instanz mitziehen (siehe _moveHandInstanceOwner): `owner` folgt
     // dem physischen Besitz, `originalOwner` bleibt — damit geht die
     // Karte beim Abwerfen/Löschen zurück in die richtige Ablage.

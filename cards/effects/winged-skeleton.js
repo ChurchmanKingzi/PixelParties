@@ -49,7 +49,7 @@ function stampUsed(gs, inst) {
  * pattern but restricted to support-zone Skeletons. Fires the
  * cross-side flight animation so the bounce is visible on both clients.
  */
-function bounceSkeletonToHand(engine, targetInst) {
+async function bounceSkeletonToHand(engine, targetInst) {
   const gs = engine.gs;
   // W64c (Al 23.10.2026: „Bounce geht an den aktuellen Kontrolleur", Herkunft bleibt): Brettseite = wo die Kreatur liegt, Hand = die des KONTROLLEURS
   // („return that Creature back to YOUR hand"), Besitzer = permanenter Besitzer (Platzmarke → spätere Stapel gehören ihm).
@@ -60,7 +60,7 @@ function bounceSkeletonToHand(engine, targetInst) {
   const handPs = gs.players[ktrl];
   if (!boardPs || !handPs) return false;
   engine.zoneEntnehmen(boardPs, targetInst.heroIdx, targetInst.zoneSlot, targetInst.name);
-  engine.handZugangSync(handPs, targetInst.name, { von: 'brett', source: CARD_NAME, ...(besitzer !== ktrl ? { originalOwner: besitzer } : {}) });
+  await engine.handZugangFenster(handPs, targetInst.name, { von: 'brett', source: CARD_NAME, ...(besitzer !== ktrl ? { originalOwner: besitzer } : {}) });
   engine._broadcastEvent('play_pile_transfer', {
     fromOwner: seite,
     toOwner: ktrl,
@@ -159,7 +159,7 @@ module.exports = {
       if (m && kandidaten[Number(m[1])]) ziel = kandidaten[Number(m[1])];
     }
     stampUsed(gs, inst);
-    bounceSkeletonToHand(engine, ziel);
+    await bounceSkeletonToHand(engine, ziel);
     engine.log('winged_skeleton_negate', {
       player: gs.players[pi]?.username,
       rescued: ziel.name,

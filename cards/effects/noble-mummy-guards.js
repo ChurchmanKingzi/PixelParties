@@ -214,7 +214,7 @@ module.exports = {
     const originalOwner = bouncedInst?.originalOwner ?? attachOwner;
     const returnPs = gs.players[originalOwner];
     if (returnPs) {
-      engine.handZugangSync(returnPs, bouncedCardName, { von: 'brett', ohneInstanz: true });
+      await engine.handZugangFenster(returnPs, bouncedCardName, { von: 'brett', ohneInstanz: true });
     }
 
     const heroName = attachPs.heroes?.[attachHeroIdx]?.name || 'Hero';

@@ -350,7 +350,7 @@ module.exports = {
       if (tgtPs.handLocked) return;
 
       const handIdx = tgtPs.hand.length;
-      engine.handZugangSync(tgtPs, ctx.potionName, { source: CARD_NAME, ohneInstanz: true });
+      await engine.handZugangFenster(tgtPs, ctx.potionName, { source: CARD_NAME, ohneInstanz: true });
       try { engine._autoRevealOnEnterHand?.(tgtPi, handIdx, ctx.potionName); } catch {}
       try {
         const fresh = engine._trackCard?.(ctx.potionName, tgtPi, 'hand');

@@ -157,7 +157,7 @@ async function aufDieHand(engine, inst, placer) {
   delete inst.counters[MARKE];
   engine._untrackCard(inst.id);
   // Über die Stapel-Schicht auf die Hand; `geheim`: die Logzeile `card_added_to_hand` trägt keinen Kartennamen.
-  engine.handZugangSync(placer, name, { von: 'surprise', source: CARD_NAME, geheim: true, ...(herkunft != null && herkunft !== placer ? { originalOwner: herkunft } : {}) });
+  await engine.handZugangFenster(placer, name, { von: 'surprise', source: CARD_NAME, geheim: true, ...(herkunft != null && herkunft !== placer ? { originalOwner: herkunft } : {}) });
   engine.sync();
 }
 

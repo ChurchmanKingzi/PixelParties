@@ -4432,6 +4432,14 @@ const ZONE_ANIM_SFX = {
     { name: 'placement', opts: { rate: 0.7, volume: 0.6, delay: 320, category: null, dedupe: 400 } },
     { name: 'negate', opts: { rate: 1.0, volume: 0.8, delay: 700, category: null, dedupe: 400 } },
   ],
+  // Vampire on Fire: der brennende Vampir stürzt herab (Feuerrauschen `burn`, ~0 ms; tiefes Fauchen `elem_dark`, ~250 ms), der Biss bei ~650 ms (`slash` scharf + `negate`), Zerfall in Glut (`elem_fire` ~720 ms).
+  vampire_fire: [
+    { name: 'burn', opts: { rate: 0.9, volume: 0.6, category: null, dedupe: 400 } },
+    { name: 'elem_dark', opts: { rate: 0.8, volume: 0.5, delay: 250, category: null, dedupe: 400 } },
+    { name: 'slash', opts: { rate: 1.6, volume: 0.7, delay: 640, category: null, dedupe: 400 } },
+    { name: 'negate', opts: { rate: 0.8, volume: 0.6, delay: 660, category: null, dedupe: 400 } },
+    { name: 'elem_fire', opts: { rate: 1.2, volume: 0.5, delay: 720, category: null, dedupe: 400 } },
+  ],
   // „Reunion": warmes Wiedersehen — sanftes Glockenfunkeln (`pull_sparkle` hoch) und Wärme (`heal`) je Ankunft; die Schlussszene der ganzen Familie klingt voller und heller.
   reunion_arrival: [
     { name: 'heal', opts: { rate: 1.15, volume: 0.8, category: null, dedupe: 120 } },
