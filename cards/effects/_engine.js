@@ -3183,7 +3183,7 @@ class GameEngine {
     const dIdx = fromPs.discardPile.indexOf(cardName);
     if (dIdx < 0) return null;
     // 17.12.2026 (Vampire on Fire): „would add … to their hand. Delete those cards instead." — die Karte wird aus der Ablage GELÖSCHT, nie auf die Hand gelegt.
-    if (!opts.ohneZugangsFenster && await this.handZugangErsatz(toPlayerIdx, cardName, { art: 'discard', source: opts.source || null, fromOwner: fromOwnerIdx })) {
+    if (!opts.ohneZugangsFenster && await this.handZugangErsatz(toPlayerIdx, cardName, { art: 'discard', source: opts.source || null, fromOwner: fromOwnerIdx, ziel: { pile: 'discard', owner: fromOwnerIdx } })) {
       await this.deleteFromPile(fromOwnerIdx, 'discard', cardName, { source: 'Vampire on Fire', sourceOwner: this.opponentOf(toPlayerIdx) });
       return null;
     }
@@ -15297,6 +15297,17 @@ class GameEngine {
   }
 
   /**
+   * Felder für ein `play_zone_animation`-Ereignis, das AUF der Karte spielt, die das Hand-Zugangs-Tor ersetzt: `ziel` = { pile: 'deck'|'discard'|'deleted'|'potionDeck'|'sideDeck', owner } für Stapel,
+   * { owner (Brettseite), heroIdx, zoneSlot, art: 'support'|'ability' } für Brettkarten; null/unbekannt → leer (der Aufrufer fällt auf einen Helden zurück).
+   */
+  zugangZielFelder(ziel) {
+    if (!ziel) return {};
+    if (ziel.pile) return { zoneType: 'pile', pile: ziel.pile === 'sideDeck' ? 'deck' : ziel.pile, owner: ziel.owner, heroIdx: -1, zoneSlot: -1 };
+    if (Number.isInteger(ziel.heroIdx) && Number.isInteger(ziel.zoneSlot)) return { owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: ziel.zoneSlot, ...(ziel.art === 'ability' ? { zoneType: 'ability' } : {}) };
+    return {};
+  }
+
+  /**
    * ★ 17.12.2026 (Vampire on Fire: „Play this card immediately when your opponent would add 1 or more cards from anywhere to their hand. Delete those cards instead.") —
    * ZENTRALES TOR „Karte würde auf eine Hand kommen", VOR dem Hinzufügen. Die Primitive (`handZugang`, `addCardFromDiscardToHand`, `actionAddCardFromDeckToHand`, `addFromPileToHand`
    * und der Zonenwechsel Brett/Stapel → Hand in `actionMoveCard`) fragen hier; wer `true` bekommt, legt die Karte NICHT auf die Hand, sondern löscht sie (jede Primitive auf dem Weg, der zu
@@ -15317,18 +15328,24 @@ class GameEngine {
     if (this._inMctsSim || this._fastMode || !cardName || !this.gs?.players?.[pi] || this.gs.result) return false;
     const key = `${pi}|${o.source || ''}`;
     const memo = (this._zugangsErsatzMemo || []).find(m => m.key === key && m.turn === this.gs.turn);
-    if (memo) return memo.ersetzt;   // dieselbe Wirkung: die Entscheidung gilt für alle weiteren Karten (auch wenn Vampire on Fire jetzt verbraucht ist)
+    if (memo) {   // dieselbe Wirkung: die Entscheidung gilt für alle weiteren Karten (auch wenn Vampire on Fire jetzt verbraucht ist)
+      // Das Bild der Reaktion spielt auch auf jeder weiteren ersetzten Karte (nicht abgewartet: die Karten werden nacheinander gelöscht).
+      const _schon = (memo.angezeigt || []).indexOf(cardName);   // die Karte, auf der die Reaktion selbst gespielt hat (Vorab-Frage, dann Primitive), bekommt kein zweites Bild
+      if (_schon >= 0) memo.angezeigt.splice(_schon, 1);
+      else if (memo.ersetzt && memo.anim && o.ziel && !this._fastMode) this._broadcastEvent('play_zone_animation', { ...memo.anim, ...this.zugangZielFelder(o.ziel) });
+      return memo.ersetzt;
+    }
     if (!this._zugangsErsatzHoerer(pi)) return false;
     const hookCtx = {
       playerIdx: pi, cardName, cardNames: [cardName], art: o.art || null, fromOwner: o.fromOwner ?? null,
-      sourceName: o.source || null, ersetzt: false,
+      sourceName: o.source || null, ersetzt: false, ziel: o.ziel || null, anim: null,
     };
     const vorher = this._pendingHandZugang;
     this._pendingHandZugang = hookCtx;
     try { await this.runHooks(HOOKS.ON_HAND_ZUGANG_VORAB, hookCtx); }
     finally { this._pendingHandZugang = vorher; }
     if (!this._zugangsErsatzMemo) this._zugangsErsatzMemo = [];
-    this._zugangsErsatzMemo.push({ key, turn: this.gs.turn, ersetzt: !!hookCtx.ersetzt });
+    this._zugangsErsatzMemo.push({ key, turn: this.gs.turn, ersetzt: !!hookCtx.ersetzt, anim: hookCtx.anim || null, angezeigt: hookCtx.ersetzt ? [cardName] : [] });
     if (!this._zugangsErsatzFn || !(this._postChainActions || []).includes(this._zugangsErsatzFn)) {
       this._zugangsErsatzFn = async () => { this._zugangsErsatzFn = null; this._zugangsErsatzMemo = []; };
       this.queuePostChainAction(this._zugangsErsatzFn);
@@ -15371,7 +15388,12 @@ class GameEngine {
       if (arr && !arr.includes(cardName) && (zone === 'ability' || arr.length === 0)) { this.zoneEinsetzen(platz.seite, platz.heroIdx, platz.slot, cardName, { art: zone }); eingesetzt = true; this.sync(); }
     }
     let ersetzt;
-    try { ersetzt = await this.handZugangErsatz(pi, cardName, { art, source: opts.source || null, fromOwner: opts.fromOwnerIdx ?? opts.originalOwner ?? null }); }
+    const _pileBesitzer = opts.fromOwnerIdx ?? opts.originalOwner ?? (opts.von === 'fremdesDeck' ? this.opponentOf(pi) : pi);
+    const ziel = platz ? { owner: platz.seite, heroIdx: platz.heroIdx, zoneSlot: platz.slot, art: platz.art }
+      : (opts.von === 'deck' || opts.von === 'fremdesDeck') ? { pile: 'deck', owner: _pileBesitzer }
+      : opts.von === 'ablage' ? { pile: 'discard', owner: _pileBesitzer }
+      : opts.von === 'geloescht' ? { pile: 'deleted', owner: _pileBesitzer } : null;
+    try { ersetzt = await this.handZugangErsatz(pi, cardName, { art, source: opts.source || null, fromOwner: opts.fromOwnerIdx ?? opts.originalOwner ?? null, ziel }); }
     finally { if (eingesetzt) this.zoneEntnehmen(platz.seite, platz.heroIdx, platz.slot, cardName, { art: zone, letzte: true }); }
     if (!ersetzt) return false;
     const _quelle = vomBrett ? 'support' : opts.von === 'ablage' ? 'discard' : (opts.von === 'deck' || opts.von === 'fremdesDeck') ? 'deck' : opts.von === 'geloescht' ? 'deleted' : 'boardCenter';
@@ -15406,7 +15428,9 @@ class GameEngine {
   async zugangVorab(pi, cardName, o = {}) {
     pi = this._resolvePi(pi);
     if (this._inMctsSim || this._fastMode || !cardName || this._tokenStattKarte(this.gs.players[pi], cardName)) return false;
-    return await this.handZugangErsatz(pi, cardName, { art: 'brett', source: o.source || null, fromOwner: o.fromOwner ?? null });
+    const pl = o.platz || (o.inst ? this._brettPlatz({ brettInst: o.inst }) : null);   // `inst` oder `platz` ({ seite, heroIdx, slot, art }): wo die Karte gerade steht (Bild der Reaktion spielt dort)
+    const ziel = pl ? { owner: pl.seite, heroIdx: pl.heroIdx, zoneSlot: pl.slot, art: pl.art } : null;
+    return await this.handZugangErsatz(pi, cardName, { art: 'brett', source: o.source || null, fromOwner: o.fromOwner ?? null, ziel });
   }
 
   /**
@@ -18101,7 +18125,10 @@ class GameEngine {
         const _empf = Number.isInteger(opts.toPlayer) ? opts.toPlayer : (cardInstance.controller ?? cardInstance.owner);
         const _art = fromZone === ZONES.SUPPORT || fromZone === ZONES.ABILITY || fromZone === ZONES.SURPRISE || fromZone === ZONES.AREA ? 'brett' : fromZone;
         const _qn = typeof opts.source === 'string' ? opts.source : (opts.source?.name || opts.sourceName || null);
-        if (await this.handZugangErsatz(_empf, cardInstance.name, { art: _art, source: _qn, fromOwner: cardInstance.owner })) {
+        const _ziel = (fromZone === ZONES.SUPPORT || fromZone === ZONES.ABILITY) && Number.isInteger(cardInstance.heroIdx) && Number.isInteger(cardInstance.zoneSlot)
+          ? { owner: this.physicalSide(cardInstance), heroIdx: cardInstance.heroIdx, zoneSlot: cardInstance.zoneSlot, art: fromZone === ZONES.ABILITY ? 'ability' : 'support' }
+          : (fromZone === ZONES.DISCARD || fromZone === ZONES.DECK || fromZone === ZONES.DELETED) ? { pile: fromZone === ZONES.DISCARD ? 'discard' : fromZone === ZONES.DECK ? 'deck' : 'deleted', owner: cardInstance.owner } : null;
+        if (await this.handZugangErsatz(_empf, cardInstance.name, { art: _art, source: _qn, fromOwner: cardInstance.owner, ziel: _ziel })) {
           if (fromZone === ZONES.DELETED) { this.sync(); return; }   // schon gelöscht: bleibt dort
           toZone    = ZONES.DELETED;
           toHeroIdx = -1;
@@ -26250,7 +26277,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps || this._isSearchBlocked(pi, opts, 'discard')) return false;
     // 17.12.2026 (Vampire on Fire): „would add … to their hand. Delete those cards instead." — Gelöscht-Stapel: die Karte bleibt dort (sie ist schon gelöscht); Potion/Side Deck: wird gelöscht.
     if (!opts.ohneZugangsFenster && (this._pileArray(ps, pile) || []).includes(cardName)
-        && await this.handZugangErsatz(pi, cardName, { art: pile, source: opts.source || null })) {
+        && await this.handZugangErsatz(pi, cardName, { art: pile, source: opts.source || null, ziel: { pile, owner: pi } })) {
       if (pile !== 'deleted') await this.deleteFromPile(pi, pile, cardName, { source: 'Vampire on Fire', sourceOwner: this.opponentOf(pi) });
       this.sync();
       return true;
@@ -34428,7 +34455,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
 
     // 17.12.2026 (Vampire on Fire): „would add … to their hand. Delete those cards instead." — nach dem Aufdecken, vor dem Verschieben (wie Atta): die Karte wird aus dem Deck GELÖSCHT.
-    if (!opts.ohneZugangsFenster && await this.handZugangErsatz(pi, cardName, { art: 'deck', source: opts.source || null })) {
+    if (!opts.ohneZugangsFenster && await this.handZugangErsatz(pi, cardName, { art: 'deck', source: opts.source || null, ziel: { pile: 'deck', owner: pi } })) {
       await this.deleteFromPile(pi, 'deck', cardName, { source: 'Vampire on Fire', sourceOwner: this.opponentOf(pi) });
       if (opts.shuffle) this.shuffleDeck(pi, 'main');
       this.sync();

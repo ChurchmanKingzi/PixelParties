@@ -367,7 +367,7 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
   const toHandIdx = (ps.hand || []).length;
   // Ankhota / Bottomless Sand Hole: „deleted instead" — die Karte fliegt in den GELÖSCHT-Stapel ihres Besitzers (`handZugangSync` bucht sie dort ein), nicht auf die Hand.
   // Vampire on Fire: das Tor VOR dem Flug fragen (die Kreatur steht noch an ihrem Platz); ersetzt, fliegt sie in den Gelöscht-Stapel (Entscheidung gilt für den späteren `handZugangFenster`).
-  const _vampir = !engine.ankhotaLoeschtVomBrett(inst) && !engine.isTokenCard?.(inst) && await engine.zugangVorab(ownerIdx, cardName);
+  const _vampir = !engine.ankhotaLoeschtVomBrett(inst) && !engine.isTokenCard?.(inst) && await engine.zugangVorab(ownerIdx, cardName, { inst });
   if (_vampir || engine.ankhotaLoeschtVomBrett(inst)) {
     const _bes = engine.kartenBesitzerVon(inst);
     engine._broadcastEvent('play_pile_transfer', {
@@ -659,7 +659,7 @@ async function tryBouncePlace(ctx) {
 
   // (A) Remove bounced Creature's name from the support slot.
   // Vampire on Fire: das Hand-Zugangs-Tor VOR der ersten Zustandsänderung fragen (die gebouncte Kreatur steht noch sichtbar an ihrem Platz); ein Ersatz gilt für den späteren `handZugangFenster`.
-  if (!engine.isTokenCard?.(bouncedInst)) await engine.zugangVorab(pi, bouncedName);
+  if (!engine.isTokenCard?.(bouncedInst)) await engine.zugangVorab(pi, bouncedName, { inst: bouncedInst });
   engine.zoneEntnehmen(fps, bouncedHeroIdx, bouncedSlotIdx, bouncedName);   // Engine-direkt: Zonenbuchung über die Engine
 
   // (B) Place the new Creature's NAME into the same slot AND track a
@@ -907,7 +907,7 @@ async function payBouncePlace(ctx) {
 
   // (A) Bewohner aus dem Platz, (D) seinen Namen auf die Hand.
   // Vampire on Fire: das Hand-Zugangs-Tor VOR der ersten Zustandsänderung fragen (die gebouncte Kreatur steht noch sichtbar an ihrem Platz); ein Ersatz gilt für den späteren `handZugangFenster`.
-  if (!engine.isTokenCard?.(bouncedInst)) await engine.zugangVorab(pi, bouncedName);
+  if (!engine.isTokenCard?.(bouncedInst)) await engine.zugangVorab(pi, bouncedName, { inst: bouncedInst });
   engine.zoneEntnehmen(fps, heroIdx, slotIdx, bouncedName);   // Engine-direkt: Zonenbuchung über die Engine
   if (!ps.hand) ps.hand = [];
   const toHandIdx = ps.hand.length;
@@ -1332,7 +1332,7 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
 
   // (A) Remove bounced creature name from its support slot.
   // Vampire on Fire: das Hand-Zugangs-Tor VOR der ersten Zustandsänderung fragen (die gebouncte Kreatur steht noch sichtbar an ihrem Platz); ein Ersatz gilt für den späteren `handZugangFenster`.
-  if (!engine.isTokenCard?.(bouncedInst)) await engine.zugangVorab(pi, bouncedName);
+  if (!engine.isTokenCard?.(bouncedInst)) await engine.zugangVorab(pi, bouncedName, { inst: bouncedInst });
   engine.zoneEntnehmen(fps, bouncedHeroIdx, bouncedSlotIdx, bouncedName);   // Engine-direkt: Zonenbuchung über die Engine
 
   // (B) Place new creature name + track a fresh instance.

@@ -70,6 +70,19 @@ test('Deck-Suche des Gegners: die Karte wird aus dem Deck GELÖSCHT, nie auf die
   assert.ok(hatAnim(t));
 });
 
+test('Das Bild spielt AUF der gelöschten Karte: Ablage-Stapel, Brett-Zone, Deck', async () => {
+  const t = neu({ p0: { discardPile: ['Fireball'], mainDeck: ['Heal'] } });
+  await t.e.addCardFromDiscardToHand(0, 'Fireball', 0, { source: 'A' });
+  let d = t.events.find(([n, x]) => n === 'play_zone_animation' && x.type === 'vampire_fire')[1];
+  assert.deepEqual([d.zoneType, d.pile, d.owner], ['pile', 'discard', 0]);
+  const t2 = neu();
+  P0(t2).supportZones[1][2] = ['Spearman'];
+  const inst = t2.e._trackCard('Spearman', 0, 'support'); inst.heroIdx = 1; inst.zoneSlot = 2;
+  await t2.e.actionMoveCard(inst, 'hand', -1, -1, { source: 'Bounce' });
+  d = t2.events.find(([n, x]) => n === 'play_zone_animation' && x.type === 'vampire_fire')[1];
+  assert.deepEqual([d.owner, d.heroIdx, d.zoneSlot, d.zoneType], [0, 1, 2, undefined]);
+});
+
 test('Ohne Vampire on Fire beim Gegner: normales Hinzufügen, kein Fenster', async () => {
   const t = neu({ vampire: false, p0: { mainDeck: ['Fireball'] } });
   await t.e.actionAddCardFromDeckToHand(0, 'Fireball', { source: 'X', reveal: false });
@@ -120,7 +133,10 @@ test('Ein Fenster je Wirkung: zwei Karten derselben Quelle → EIN Angebot, beid
   await t.e.actionAddCardFromDeckToHand(0, 'Fireball', { source: 'Search', reveal: false });
   await t.e.actionAddCardFromDeckToHand(0, 'Heal', { source: 'Search', reveal: false });
   assert.deepEqual(P0(t).deletedPile, ['Fireball', 'Heal']);
-  assert.equal(t.events.filter(([n, d]) => n === 'play_zone_animation' && d.type === 'vampire_fire').length, 1);
+  assert.equal(P1(t).discardPile.filter(c => c === CARD).length, 1, 'Vampire on Fire nur einmal gespielt');
+  const anims = t.events.filter(([n, d]) => n === 'play_zone_animation' && d.type === 'vampire_fire').map(([, d]) => d);
+  assert.equal(anims.length, 2, 'das Bild spielt auf JEDER ersetzten Karte');
+  for (const d of anims) assert.deepEqual([d.zoneType, d.pile, d.owner], ['pile', 'deck', 0]);
   // eine ANDERE Wirkung nach dem Ende der Kette: Vampire on Fire ist verbraucht → normales Hinzufügen
   await t.e._runPostChainActions?.();
   await t.e.actionAddCardFromDeckToHand(0, 'Cure', { source: 'Anderes', reveal: false });

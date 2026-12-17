@@ -18,8 +18,8 @@
 //  `resolve` `hookCtx.ersetzt = true`; die Primitive löscht dann selbst. Nicht erfasst sind die SYNCHRONEN Primitive (`handZugangSync`, `actionAddCardToHand`) — sie können nicht fragen.
 //
 //  ── Bild und Klang ──────────────────────────────────────────────────────
-//  `play_zone_animation` `vampire_fire` auf der Seite des Hinzufügenden (Client `app-fx-127.jsx`, Pixelart): ein brennender Vampir stürzt als Fledermaus-Silhouette in Flammen über das Feld,
-//  seine Fänge schnappen zu, Funken regnen. Bei ~650 ms greift der Ersatz (die Karte fliegt dann in den Gelöscht-Stapel).
+//  `play_zone_animation` `vampire_fire` AUF der Karte, die gelöscht wird (Brett-Zone, Deck, Ablage, Gelöscht-Stapel; Client `app-fx-127.jsx`, Pixelart): „Teppes, the Deepsea Vampire" stürzt brennend herab,
+//  beißt zu, Funken regnen. Jede weitere Karte derselben Wirkung bekommt das Bild auf ihrem Platz. Bei ~650 ms greift der Ersatz (die Karte fliegt dann in den Gelöscht-Stapel).
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Vampire on Fire';
@@ -48,8 +48,12 @@ module.exports = {
     const hc = engine.reactionWindowEvent?.()?.hookCtx || engine._pendingHandZugang;
     if (!hc || hc.playerIdx == null) return;
     const adder = hc.playerIdx;
+    // Das Bild spielt AUF der Karte, die gelöscht wird (an ihrem Platz: Brett-Zone oder Stapel); ohne bekannten Platz auf dem Helden des Hinzufügenden.
     const heroAnker = Math.max(0, (gs.players[adder]?.heroes || []).findIndex(h => h?.name && h.hp > 0));
-    engine._broadcastEvent('play_zone_animation', { type: 'vampire_fire', owner: adder, heroIdx: heroAnker, zoneSlot: -1, duration: ANIM_MS });
+    const felder = engine.zugangZielFelder(hc.ziel);
+    const anim = { type: 'vampire_fire', owner: adder, heroIdx: heroAnker, zoneSlot: -1, duration: ANIM_MS };
+    engine._broadcastEvent('play_zone_animation', { ...anim, ...felder });
+    hc.anim = anim;   // jede weitere ersetzte Karte derselben Wirkung bekommt dasselbe Bild auf ihrem Platz (Engine: `handZugangErsatz`)
     await engine._delay(ERSATZ_MS);
     hc.ersetzt = true;
     engine.log('vampire_on_fire', { player: gs.players[pi]?.username, opponent: gs.players[adder]?.username, source: hc.sourceName || null });

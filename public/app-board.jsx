@@ -46678,6 +46678,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         sel = `[data-perm-id="${permId}"][data-perm-owner="${ownerLabel}"]`;
       } else if (zoneType === 'area') {
         sel = `[data-area-zone][data-area-owner="${ownerLabel}"]`;
+      } else if (zoneType === 'pile' && rest.pile) {
+        // ★ 17.12.2026 (Vampire on Fire): eine Animation AUF einem Stapel (`pile`: deck | discard | deleted | potionDeck) des Spielers `owner` — sie spielt auf der Karte, die gerade gelöscht wird.
+        sel = `[data-${owner === myIdx ? 'my' : 'opp'}-${rest.pile === 'potionDeck' ? 'potion-deck' : rest.pile}]`;
       } else if (zoneType === 'coolnessStack') {
         // Coolness Stack pile is owner-scoped only. Data attribute is
         // `data-my-coolness` / `data-opp-coolness` (not the `me` / `opp`

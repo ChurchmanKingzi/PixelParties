@@ -408,7 +408,7 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
   const zoneBekannt = ['support', 'ability', 'permanent', 'area', 'surprise'].includes(zone);   // sonst bricht es unten ohne Wirkung ab
   if (zone === 'support') engine._broadcastEvent('creature_zone_move', { owner, heroIdx, zoneSlot });
   // Vampire on Fire: das Tor VOR dem Flug fragen (die Karte steht noch an ihrem Platz); ersetzt, fliegt sie in den Gelöscht-Stapel ihres Besitzers statt auf die Hand.
-  const _vampir = zoneBekannt && !istTokenKarte && (zone === 'support' || zone === 'ability') && await engine.zugangVorab(pi, cardName);
+  const _vampir = zoneBekannt && !istTokenKarte && (zone === 'support' || zone === 'ability') && await engine.zugangVorab(pi, cardName, { platz: { seite: owner, heroIdx, slot: zoneSlot, art: zone } });
   if (_vampir) {
     const _bes = engine.kartenBesitzerVon(targetInst);
     engine._broadcastEvent('play_pile_transfer', { owner: _bes, cardName, from: zone, to: 'deleted', ...(owner !== _bes ? { fromOwner: owner, toOwner: _bes } : {}), fromHeroIdx: heroIdx, fromSlotIdx: zoneSlot });
