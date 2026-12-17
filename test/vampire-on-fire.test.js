@@ -46,6 +46,9 @@ test('Skript-Vertrag und Kartentext', () => {
   assert.equal(k.effect, 'Play this card immediately when your opponent would add 1 or more cards from anywhere to their hand. Delete those cards instead.');
   const de = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'i18n', 'de-cards.json'), 'utf8'));
   assert.match(de[CARD].effect, /von irgendwoher seiner Hand hinzufügen würde\. Lösche diese Karten stattdessen\.$/);
+  const art = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'card-art', 'index.json'), 'utf8'));
+  assert.equal(art[CARD].id, 'Vampire_on_Fire');
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'data', 'card-art', 'native', 'Vampire_on_Fire.png')));
   const sfx = fs.readFileSync(path.join(__dirname, '..', 'public', 'app-shared.jsx'), 'utf8');
   assert.match(sfx, /vampire_fire: \[/);
   const fx = fs.readFileSync(path.join(__dirname, '..', 'public', 'app-fx-127.jsx'), 'utf8');
