@@ -155,7 +155,12 @@ async function recallAbilityCopy(engine, pi, heroIdx, slotIdx, physOwner = pi) {
   const _sparrowTk = engine.sparrowTrankInstanz(physOwner, heroIdx, slotIdx, name);
   if (_sparrowTk) return engine.sparrowKopieLoeschen(_sparrowTk, { source: CARD_NAME, sourceOwner: pi });
 
-  engine._broadcastEvent('play_pile_transfer', {
+  // Vampire on Fire: das Tor VOR dem Flug fragen (die Ability liegt noch an ihrem Platz); ersetzt, fliegt sie in den Gelöscht-Stapel ihres Besitzers.
+  const _vampir = await engine.zugangVorab(pi, name, { source: CARD_NAME });
+  if (_vampir) {
+    const _bes = physOwner;
+    engine._broadcastEvent('play_pile_transfer', { owner: _bes, cardName: name, from: 'ability', to: 'deleted', ...(physOwner !== _bes ? { fromOwner: physOwner, toOwner: _bes } : {}), fromHeroIdx: heroIdx, fromSlotIdx: slotIdx });
+  } else engine._broadcastEvent('play_pile_transfer', {
     fromOwner: physOwner, toOwner: pi, cardName: name,
     from: 'ability', to: 'hand',
     fromHeroIdx: heroIdx, fromSlotIdx: slotIdx,
@@ -175,7 +180,7 @@ async function recallAbilityCopy(engine, pi, heroIdx, slotIdx, physOwner = pi) {
   engine.zoneEntnehmen(slotPs, heroIdx, slotIdx, name, { art: 'ability', letzte: true });
   if (inst) engine._untrackCard(inst.id);
   // Karte des Vorbesitzers: bei Abwurf/Spiel zurück in dessen Ablage (Konvention „gestohlene Karten gehen zu ihrem Besitzer").
-  await engine.handZugangFenster(ps, name, { von: 'brett', source: CARD_NAME, ...(physOwner !== pi ? { originalOwner: physOwner } : {}) });
+  await engine.handZugangFenster(ps, name, { von: 'brett', source: CARD_NAME, ...(physOwner !== pi ? { originalOwner: physOwner } : {}), ...(_vampir ? { flugVorab: true } : {}), brettPlatz: { seite: physOwner, heroIdx, slot: slotIdx, art: 'ability' } });
   return true;
 }
 

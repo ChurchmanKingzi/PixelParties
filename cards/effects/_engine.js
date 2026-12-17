@@ -15360,7 +15360,20 @@ class GameEngine {
     if (!cardName || this._tokenStattKarte(this.gs.players[pi], cardName)) return false;
     const vomBrett = !!(opts.vonInst || opts.von === 'brett');
     const art = vomBrett ? 'brett' : opts.von === 'ablage' ? 'discard' : opts.von === 'geloescht' ? 'deleted' : (opts.von || null);
-    if (!(await this.handZugangErsatz(pi, cardName, { art, source: opts.source || null, fromOwner: opts.fromOwnerIdx ?? opts.originalOwner ?? null }))) return false;
+    // Sichtbarkeit: eine Brettkarte, die der Aufrufer schon aus ihrer Zone genommen hat, steht für die Dauer des Fensters (Reaktionswahl, Vampire-Animation) wieder an ihrem Platz — sonst
+    // wäre sie sofort weg, bevor ihr Flug beginnt. Danach wird sie wieder entnommen (hier oder vom Aufrufer, je nach Ausgang).
+    const platz = vomBrett ? this._brettPlatz(opts) : null;
+    const wirdGefragt = !!platz && !(this._zugangsErsatzMemo || []).some(m => m.key === `${pi}|${opts.source || ''}` && m.turn === this.gs.turn) && this._zugangsErsatzHoerer(pi);
+    const zone = platz && platz.art === 'ability' ? 'ability' : 'support';
+    let eingesetzt = false;
+    if (wirdGefragt) {   // (Support-Platz schon neu belegt, z. B. Deepsea-Tausch: nicht überlagern — die Aufrufer fragen dort vorab, `zugangVorab`)
+      const arr = this._zonenArray(platz.seite, platz.heroIdx, platz.slot, zone);
+      if (arr && !arr.includes(cardName) && (zone === 'ability' || arr.length === 0)) { this.zoneEinsetzen(platz.seite, platz.heroIdx, platz.slot, cardName, { art: zone }); eingesetzt = true; this.sync(); }
+    }
+    let ersetzt;
+    try { ersetzt = await this.handZugangErsatz(pi, cardName, { art, source: opts.source || null, fromOwner: opts.fromOwnerIdx ?? opts.originalOwner ?? null }); }
+    finally { if (eingesetzt) this.zoneEntnehmen(platz.seite, platz.heroIdx, platz.slot, cardName, { art: zone, letzte: true }); }
+    if (!ersetzt) return false;
     const _quelle = vomBrett ? 'support' : opts.von === 'ablage' ? 'discard' : (opts.von === 'deck' || opts.von === 'fremdesDeck') ? 'deck' : opts.von === 'geloescht' ? 'deleted' : 'boardCenter';
     const _besitzer = opts.fromOwnerIdx ?? opts.originalOwner ?? (opts.vonInst ? this.kartenBesitzerVon(opts.vonInst) : (opts.von === 'fremdesDeck' ? this.opponentOf(pi) : pi));
     for (const st of ['deck', 'discard', 'potionDeck', 'sideDeck']) this._vergissHandZugangUnterwegs(pi, cardName, st);   // die Vormerkung der Entnahme (`toHand`) entfällt: kein Zugang
@@ -15368,9 +15381,32 @@ class GameEngine {
     if (vomBrett) (this._ersetztBrettFlug || (this._ersetztBrettFlug = [])).push({ name: cardName, t: Date.now() });
     // aus dem Gelöscht-Stapel genommen (Liberation …): zurück dorthin, ohne Flug
     if (_quelle === 'deleted') { this.legeInStapel(_besitzer, 'deleted', cardName, { quelle: opts.source || null }); this.sync(); return true; }
-    this.legeInStapel(_besitzer, 'deleted', cardName, { flug: { von: _quelle, ...(vomBrett && opts.vonInst ? { fromHeroIdx: opts.vonInst.heroIdx, fromSlotIdx: opts.vonInst.zoneSlot } : {}) }, quelle: opts.source || null });
+    if (opts.flugVorab) { this.legeInStapel(_besitzer, 'deleted', cardName, { quelle: opts.source || null }); this.sync(); return true; }   // der Aufrufer hat den Flug (nach `zugangVorab`) schon als Flug in den Gelöscht-Stapel gesendet
+    const _herkunft = (vomBrett && platz) ? { fromHeroIdx: platz.heroIdx, fromSlotIdx: platz.slot, ...(platz.seite !== _besitzer ? { fromOwner: platz.seite, toOwner: _besitzer } : {}) } : {};
+    this.legeInStapel(_besitzer, 'deleted', cardName, { flug: { von: vomBrett && platz?.art === 'ability' ? 'ability' : _quelle, ..._herkunft }, quelle: opts.source || null });
     this.sync();
     return true;
+  }
+
+  /** Platz einer Brettkarte, die auf die Hand soll: `opts.brettPlatz` ({ seite, heroIdx, slot, art }) oder aus der Instanz (`vonInst`/`brettInst`); null = unbekannt. */
+  _brettPlatz(opts) {
+    if (opts.brettPlatz) return opts.brettPlatz;
+    const i = opts.vonInst || opts.brettInst;
+    if (i && (i.zone === ZONES.SUPPORT || i.zone === ZONES.ABILITY) && Number.isInteger(i.heroIdx) && Number.isInteger(i.zoneSlot)) {
+      return { seite: this.physicalSide(i), heroIdx: i.heroIdx, slot: i.zoneSlot, art: i.zone === ZONES.ABILITY ? 'ability' : 'support' };
+    }
+    return null;
+  }
+
+  /**
+   * ★ Vampire on Fire — Wege, die den Flug „Brett → Hand" VOR der Zustandsänderung senden (Deepsea-Bounce, Sparkfly, Jenny …), fragen das Tor vorher: `true` = die Karte wird gelöscht statt hinzugefügt,
+   * der Aufrufer sendet dann den Flug in den GELÖSCHT-Stapel (wie bei Ankhota) statt aufs Hand-Fach und übergibt dem späteren `handZugangFenster` die Option `flugVorab: true`. Die Entscheidung gilt für
+   * den späteren Aufruf mit (gleicher Schlüssel: Spieler + Quelle — beide ohne/mit derselben `source`). Die Karte steht dabei noch an ihrem Platz auf dem Brett.
+   */
+  async zugangVorab(pi, cardName, o = {}) {
+    pi = this._resolvePi(pi);
+    if (this._inMctsSim || this._fastMode || !cardName || this._tokenStattKarte(this.gs.players[pi], cardName)) return false;
+    return await this.handZugangErsatz(pi, cardName, { art: 'brett', source: o.source || null, fromOwner: o.fromOwner ?? null });
   }
 
   /**

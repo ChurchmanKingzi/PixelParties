@@ -214,7 +214,7 @@ module.exports = {
     const originalOwner = bouncedInst?.originalOwner ?? attachOwner;
     const returnPs = gs.players[originalOwner];
     if (returnPs) {
-      await engine.handZugangFenster(returnPs, bouncedCardName, { von: 'brett', ohneInstanz: true });
+      await engine.handZugangFenster(returnPs, bouncedCardName, { von: 'brett', ohneInstanz: true, brettPlatz: { seite: attachOwner, heroIdx: attachHeroIdx, slot: selectedZoneIdx, art: selectedArt === 'support' ? 'support' : 'ability' } });
     }
 
     const heroName = attachPs.heroes?.[attachHeroIdx]?.name || 'Hero';

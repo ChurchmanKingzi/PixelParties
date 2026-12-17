@@ -60,7 +60,7 @@ async function bounceSkeletonToHand(engine, targetInst) {
   const handPs = gs.players[ktrl];
   if (!boardPs || !handPs) return false;
   engine.zoneEntnehmen(boardPs, targetInst.heroIdx, targetInst.zoneSlot, targetInst.name);
-  await engine.handZugangFenster(handPs, targetInst.name, { von: 'brett', source: CARD_NAME, ...(besitzer !== ktrl ? { originalOwner: besitzer } : {}) });
+  await engine.handZugangFenster(handPs, targetInst.name, { von: 'brett', source: CARD_NAME, brettPlatz: { seite, heroIdx: targetInst.heroIdx, slot: targetInst.zoneSlot, art: 'support' }, ...(besitzer !== ktrl ? { originalOwner: besitzer } : {}) });
   engine._broadcastEvent('play_pile_transfer', {
     fromOwner: seite,
     toOwner: ktrl,

@@ -155,6 +155,41 @@ test('Echtes Reaktionsfenster: ohne Spieler-Antwort der Hand-Reaktion (z. B. kei
   assert.deepEqual(P1(t).hand, [CARD]);
 });
 
+test('Sichtbarkeit (Deepsea-Bounce): die gebouncte Kreatur steht während des Fensters noch auf dem Brett; danach fliegt sie in den Gelöscht-Stapel — kein Flug aufs Hand-Fach', async () => {
+  const Deep = require('../cards/effects/_deepsea-shared');
+  const t = neu();
+  P0(t).supportZones[0][0] = ['Spearman'];
+  const inst = t.e._trackCard('Spearman', 0, 'support');
+  inst.heroIdx = 0; inst.zoneSlot = 0;
+  let amBoard = null;
+  const alt = t.e._broadcastEvent;
+  t.e._broadcastEvent = (n, d) => { if (n === 'play_zone_animation' && d.type === 'vampire_fire') amBoard = [...P0(t).supportZones[0][0]]; alt(n, d); };
+  await Deep.returnSupportCreatureToHand(t.e, inst, 'Test Bounce', { sourceOwner: 0 });
+  assert.deepEqual(amBoard, ['Spearman'], 'die Kreatur war beim Auslösen noch sichtbar');
+  assert.deepEqual(P0(t).deletedPile, ['Spearman']);
+  assert.deepEqual(P0(t).hand, []);
+  const fluege = t.events.filter(([n]) => n === 'play_pile_transfer').map(([, d]) => `${d.from}>${d.to}`);
+  assert.ok(fluege.includes('support>deleted'), JSON.stringify(fluege));
+  assert.equal(fluege.includes('support>hand'), false, JSON.stringify(fluege));
+  assert.equal(fluege.filter(f => f === 'support>deleted').length, 1, 'genau ein Flug in den Gelöscht-Stapel');
+});
+
+test('Sichtbarkeit (`handZugangFenster` nach dem Entnehmen): die Brettkarte wird für die Dauer des Fensters wieder eingesetzt', async () => {
+  const t = neu();
+  P0(t).abilityZones[0][0] = [];
+  const inst = t.e._trackCard('Spearman', 0, 'support');
+  inst.heroIdx = 0; inst.zoneSlot = 1;
+  // der Aufrufer hat den Namen schon aus der Zone genommen
+  let amBoard = null;
+  const alt = t.e._broadcastEvent;
+  t.e._broadcastEvent = (n, d) => { if (n === 'play_zone_animation' && d.type === 'vampire_fire') amBoard = [...P0(t).supportZones[0][1]]; alt(n, d); };
+  const r = await t.e.handZugangFenster(0, 'Spearman', { von: 'brett', brettInst: inst, source: 'X' });
+  assert.equal(r, null);
+  assert.deepEqual(amBoard, ['Spearman']);
+  assert.deepEqual(P0(t).supportZones[0][1], [], 'danach wieder entnommen');
+  assert.deepEqual(P0(t).deletedPile, ['Spearman']);
+});
+
 // ── Echter Spielweg (server.js `doPlaySpell`): „Gate to the Armory" holt über `handZugangFenster` (früher `handZugangSync`) einen Artifact aus dem Deck ──
 const { spawnSync } = require('child_process');
 const r = spawnSync(process.execPath, [path.join(__dirname, 'vampire-on-fire.spielweg.js')], { encoding: 'utf8', timeout: 180000, env: { ...process.env, PP_ST_SIM: '1' } });

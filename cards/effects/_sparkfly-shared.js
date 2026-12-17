@@ -407,7 +407,12 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
   const handPlatz = handBasis;
   const zoneBekannt = ['support', 'ability', 'permanent', 'area', 'surprise'].includes(zone);   // sonst bricht es unten ohne Wirkung ab
   if (zone === 'support') engine._broadcastEvent('creature_zone_move', { owner, heroIdx, zoneSlot });
-  if (zoneBekannt && !istTokenKarte) {
+  // Vampire on Fire: das Tor VOR dem Flug fragen (die Karte steht noch an ihrem Platz); ersetzt, fliegt sie in den Gelöscht-Stapel ihres Besitzers statt auf die Hand.
+  const _vampir = zoneBekannt && !istTokenKarte && (zone === 'support' || zone === 'ability') && await engine.zugangVorab(pi, cardName);
+  if (_vampir) {
+    const _bes = engine.kartenBesitzerVon(targetInst);
+    engine._broadcastEvent('play_pile_transfer', { owner: _bes, cardName, from: zone, to: 'deleted', ...(owner !== _bes ? { fromOwner: owner, toOwner: _bes } : {}), fromHeroIdx: heroIdx, fromSlotIdx: zoneSlot });
+  } else if (zoneBekannt && !istTokenKarte) {
     const fromPile = (zone === 'support' || zone === 'ability' || zone === 'surprise')
       ? zone
       : (zone === 'permanent' ? 'permanent' : 'area');
@@ -481,7 +486,7 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
   }
   // W16c (A05-13): die Herkunft wird auch als Hand-PLATZ-Marke gesetzt (`originalOwner`-Option) - der Abwurf/Spielweg liest zuerst den Platz,
   // erst danach die Instanz; ohne die Platzmarke landete eine dauerhaft uebernommene Fremdkreatur in der Ablage des Uebernehmers.
-  const newInst = await engine.handZugangFenster(ps, cardName, { von: 'brett', originalOwner: engine.kartenBesitzerVon(targetInst) });
+  const newInst = await engine.handZugangFenster(ps, cardName, { von: 'brett', originalOwner: engine.kartenBesitzerVon(targetInst), ...(_vampir ? { flugVorab: true } : {}), brettPlatz: (zone === 'support' || zone === 'ability') ? { seite: owner, heroIdx, slot: zoneSlot, art: zone } : undefined });
   // W3 (Al 14.10.2026): die Karte bleibt Eigentum ihres PERMANENTEN Besitzers (nicht der Brettseite, auf der sie gerade liegt).
   if (newInst) newInst.originalOwner = engine.kartenBesitzerVon(targetInst);
 
