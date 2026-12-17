@@ -73,3 +73,15 @@ test('Nicht spielbar: leere Ablage, oder schon einmal in diesem Zug gespielt', (
   assert.equal(E.leereAblage.ok, false); assert.ok(E.leereAblage.hand.includes(CARD));
   assert.equal(E.schonGespielt.ok, false); assert.ok(E.schonGespielt.hand.includes(CARD));
 });
+
+test('Client: Flugstil brigade fliegt gleichmäßig (eigene Keyframes, linear), ohne Kartenflug-Baustein und ohne Spur-Warteschlange; Server sendet ihn mit flugMs an jeden Flug', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'public', 'app-board.jsx'), 'utf8');
+  assert.match(src, /@keyframes pileTransferBrigade \{/);
+  assert.match(src, /@keyframes pileTransferBrigadeHand \{/);
+  assert.match(src, /flightStyle === 'brigade' \? \(isToHand \? 'pileTransferBrigadeHand' : 'pileTransferBrigade'\)/);
+  assert.match(src, /flightStyle === 'brigade' \? 'linear'/);
+  assert.match(src, /&& flightStyle !== 'brigade';/, 'keine Spur-Warteschlange');
+  assert.match(src, /!flightStyle && !laneDelay && !window\.__ppFx70FlugAus/, 'der Kartenflug-Baustein (feste 560 ms) greift nur ohne Flugstil');
+  const sk = fs.readFileSync(path.join(__dirname, '..', 'cards', 'effects', 'the-light-brigade-marches.js'), 'utf8');
+  assert.equal((sk.match(/flightStyle: 'brigade'/g) || []).length, 2, 'Löschflug und Rückholflug');
+});

@@ -52243,9 +52243,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // schon auf 0,92 × Ziel; der Windsturm schrumpfte auf 0,45.
       // `--ptMin` = das Kleinere von Start (1) und Ziel (`--ptScale`) —
       // darunter geht keine Stufe.
-      if (!document.getElementById('pile-transfer-keyframes-v7')) {
+      if (!document.getElementById('pile-transfer-keyframes-v8')) {
         const style = document.createElement('style');
-        style.id = 'pile-transfer-keyframes-v7';
+        style.id = 'pile-transfer-keyframes-v8';
         style.textContent = `
           @keyframes pileTransfer {
             0%   { transform: translate(0,0) scale(1); opacity: 1; }
@@ -52256,6 +52256,17 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           /* Hand-landing variant: no fade/shrink at the end. The card
              arrives solidly so the reveal of the hidden hand slot
              (unhid at t=720ms) is visually continuous. */
+          /* Light Brigade (flightStyle brigade): EIN Abschnitt, gleichmäßig (linear) vom Start zum Ziel — kein Abheben bei 20 %, keine Ruhephase ab 80 %. Die Standard-Keyframes laufen je Abschnitt
+             mit ease-in-out und legen den ganzen Weg in 60 % der Zeit zurück; die Eskorte marschiert gleichmäßig und käme nicht mit. Landung bei 100 % = flugMs. */
+          @keyframes pileTransferBrigade {
+            0%   { transform: translate(0,0) scale(1); opacity: 1; }
+            94%  { transform: translate(calc(var(--ptDx) * 0.94), calc(var(--ptDy) * 0.94)) scale(var(--ptScale, 1)); opacity: 1; }
+            100% { transform: translate(var(--ptDx), var(--ptDy)) scale(var(--ptScale, 1)); opacity: 0; }
+          }
+          @keyframes pileTransferBrigadeHand {
+            0%   { transform: translate(0,0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--ptDx), var(--ptDy)) scale(var(--ptScale, 1)); opacity: 1; }
+          }
           @keyframes pileTransferToHand {
             0%   { transform: translate(0,0) scale(1); opacity: 1; }
             20%  { transform: translate(0, -16px) scale(1.08); opacity: 1; }
@@ -52411,13 +52422,14 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       //   • windstorm runs 1200ms (longer, so the chaos reads).
       //   • hand/support uses solid-land variant @ 700ms.
       //   • default uses the standard fade variant @ 700ms.
-      const anim = _ausDemSog
+      const anim = flightStyle === 'brigade' ? (isToHand ? 'pileTransferBrigadeHand' : 'pileTransferBrigade')
+        : _ausDemSog
         ? (isToHand || isToSupport ? 'pileTransferAusDemSogLand' : 'pileTransferAusDemSog')
         : isWindstorm
           ? 'pileTransferWindstorm'
           : (isToHand || isToSupport ? 'pileTransferToHand' : 'pileTransfer');
       const durationMs = _eaLauf ? _eaLauf.landungMs : _ausDemSog ? SOG_FLUG_MS : (isZickzack ? ZICKZACK_FLUG_MS : isSchleuder ? SCHLEUDER_FLUG_MS : (isWindstorm ? 1200 : (flugMs > 0 ? flugMs : 700)));   // flugMs: kurzer Kettenflug (Server `_kettenTakt`)
-      const easing = _ausDemSog ? 'cubic-bezier(.25,.6,.35,1)'
+      const easing = flightStyle === 'brigade' ? 'linear' : _ausDemSog ? 'cubic-bezier(.25,.6,.35,1)'
         : (isWindstorm ? 'cubic-bezier(.45,.05,.55,.95)' : 'ease-in-out');
 
       // ── ★ KEINE Quellmaske fuer den Coolness Stack ──
