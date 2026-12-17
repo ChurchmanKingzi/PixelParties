@@ -52780,6 +52780,30 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           }
         }, 50);
       }
+      // ★ The Light Brigade Marches (`flightStyle: 'brigade'`): die Karte zieht eine Spur aus goldenen und blauen Pixelfunken hinter sich her (harte 4-px-Quadrate, im Schachbrett-Takt wechselnd) — die Eskorte geleitet sie.
+      if (flightStyle === 'brigade') {
+        const FUNKEN = [['#fffbd2', '#fad54a'], ['#fad54a', '#f29a3e'], ['#7fdfff', '#4580f6']];
+        const t0 = Date.now(), spurEnde = Math.round(durationMs * 0.96);
+        const spurTakt = setInterval(() => {
+          const t = Date.now() - t0;
+          if (t > spurEnde || !card.isConnected) { clearInterval(spurTakt); return; }
+          const r = card.getBoundingClientRect();
+          if (!r.width) return;
+          for (let k = 0; k < 2; k++) {
+            const sp = document.createElement('i');
+            const farbe = FUNKEN[Math.floor(Math.random() * FUNKEN.length)][Math.random() < 0.5 ? 0 : 1];
+            sp.setAttribute('data-pp-px', 'aus');
+            sp.style.cssText = [
+              'position:fixed', 'display:block', 'pointer-events:none', 'z-index:10099', 'width:4px', 'height:4px', 'border-radius:0',
+              `left:${2 * Math.round((r.left + Math.random() * r.width) / 2)}px`, `top:${2 * Math.round((r.top + Math.random() * r.height) / 2)}px`, `background:${farbe}`,
+              `--gsx:${2 * Math.round((Math.random() - 0.5) * 12)}px`, `--gsy:${2 * Math.round(4 + Math.random() * 8)}px`,
+              'animation:ptLichterSpur 520ms steps(6) forwards',
+            ].join(';');
+            document.body.appendChild(sp);
+            setTimeout(() => sp.remove(), 540);
+          }
+        }, 60);
+      }
       if (flightStyle === 'glitzer') {
         card.style.boxShadow = '0 0 16px rgba(255,241,150,.95), 0 0 34px rgba(255,217,102,.55)';
         card.style.overflow = 'visible';

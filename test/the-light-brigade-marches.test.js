@@ -85,3 +85,11 @@ test('Client: Flugstil brigade fliegt gleichmäßig (eigene Keyframes, linear), 
   const sk = fs.readFileSync(path.join(__dirname, '..', 'cards', 'effects', 'the-light-brigade-marches.js'), 'utf8');
   assert.equal((sk.match(/flightStyle: 'brigade'/g) || []).length, 2, 'Löschflug und Rückholflug');
 });
+
+test('Client: die Prozession hat ihren Schmuck (Banner mit Sonne, Fußschatten, Staub, Funkeln, goldene Ringe) und die Karten ihre Funkenspur; CSS-Farben sind Text, kein ppHex-Objekt', () => {
+  const fx = fs.readFileSync(path.join(__dirname, '..', 'public', 'app-fx-126.jsx'), 'utf8');
+  for (const n of ['ppFx126Banner', 'ppFx126Schatten', 'ppFx126Ring', 'staub', 'funkel']) assert.ok(fx.includes(n), n);
+  assert.ok(!/PP_FX126_(?:GOLD|BLAU|STAUB|STANGE|SCHATTEN) = .*ppHex/.test(fx), '`ctx.fillStyle` braucht Farbtext (ppHex liefert ein Objekt: schwarze Flächen)');
+  const b = fs.readFileSync(path.join(__dirname, '..', 'public', 'app-board.jsx'), 'utf8');
+  assert.match(b, /if \(flightStyle === 'brigade'\) \{\n\s+const FUNKEN/);
+});
