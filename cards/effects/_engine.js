@@ -4404,7 +4404,7 @@ class GameEngine {
     // mitten in einer laufenden Kette oeffnet trotzdem ihr eigenes
     // On-Summon-Fenster.
     // 1.12.2026: ein abgefangener Status (Resistance bricht `onStatusApplied` per `ctx.cancel()` ab) hat nie gegolten — kein „when … is Burned"-Fenster.
-    if ((!this._inReactionCheck || hookName === 'onCreatureSummoned' || hookName === 'onHandAddFromPile' || hookName === 'onHandZugangVorab' || hookCtx._verschachtelt)
+    if ((!this._inReactionCheck || hookName === 'onCreatureSummoned' || hookName === 'onHandAddFromPile' || hookName === 'onHandZugangVorab' || hookName === 'onSpielerBetroffenSA' || hookCtx._verschachtelt)
         && !hookCtx._skipReactionCheck && !hookCtx._isReaction
         && !(hookName === HOOKS.ON_STATUS_APPLIED && hookCtx.cancelled)) {
       await this._checkReactionCards(hookName, hookCtx);
@@ -10219,6 +10219,7 @@ class GameEngine {
     // W16f (H01-08): Monias Schild („negate any effects that card or effect has") gilt nur für DIESE Auflösung — er endet mit ihr,
     // auch wenn Monia selbst nie wieder am Zug ist (tot/gefroren: ihr `onTurnStart` räumt dann nicht mehr).
     if (this.gs && (this.gs._moniaShieldActive != null || this.gs._moniaAngebote)) { delete this.gs._moniaShieldActive; delete this.gs._moniaShieldSource; delete this.gs._moniaAngebote; }   // W58a: auch die Angebote der Aufloesung
+    if (this.gs && this.gs._spielerImmun) delete this.gs._spielerImmun;   // Balloons: die Spieler-Immunität endet mit der Auflösung
     if (this.gs && this.gs._moniaZweitwurf) delete this.gs._moniaZweitwurf;   // W80a: der fuer einen Zweitwurf beiseitegelegte Stand endet ebenfalls mit der Aufloesung
     if (this.gs && this.gs._kreaturFenster) delete this.gs._kreaturFenster;   // W71b: die Fenster-Buchführung von `kreaturBetroffen` endet mit der Auflösung
     this._gewaehlteZiele = null;   // W78a: die gemerkten Zielwahlen des Effekts (Monias CPU-Bilanz) ebenfalls (Engine-Feld, nicht im Spielstand: ein Abbruch hinterlässt keine Spur im Zustand)
@@ -10278,6 +10279,8 @@ class GameEngine {
       : (quelle && typeof quelle === 'object') ? (quelle.controller ?? quelle.owner)
       : (this._currentEffectSource?.owner ?? this._activationSource?.owner);
     const src = (quelle && typeof quelle === 'object') ? quelle : { name, ...(typeof owner === 'number' ? { owner } : {}) };
+    // ★ 17.12.2026 (Balloons): ein Effekt einer gegnerischen SURPRISE/ABILITY auf diese Kreatur — Hand-Reaktionen („would be affected by an opponent's Surprise or Ability") dürfen sie schützen.
+    if (await this.kreaturSAFenster(inst)) return false;
     // B2/E9: Cosmic Malfunction hat diese Karte/diesen Effekt für den Zug negiert — kein Schutzfenster, der Effekt prallt ab.
     if (this.cdMalfunctionSchutz(inst, src, opts)) {
       this.log('cd_malfunction_shield', { victim: inst.name, source: name || 'effect', effectType: art });
@@ -10294,6 +10297,32 @@ class GameEngine {
     const erlaubt = !hookCtx.cancelled;
     if (!erlaubt) this.log('creature_effect_negated', { creature: inst.name, effect: art, by: name || 'effect' });
     return erlaubt;
+  }
+
+  /**
+   * ★ 17.12.2026 (Balloons) — „Affected"-Fenster einer KREATUR für Effekte gegnerischer Surprises/Abilities (Quelle `_saQuelle`): öffnet das Post-Target-Fenster mit der Kreatur als Ziel, ein Mal je
+   * Kreatur und Auflösung (`_affectGesehen`-Buchführung am Auflösungs-Objekt). Liefert true, wenn die Kreatur danach eine Effekt-Immunität dieser Auflösung hat (der Effekt prallt ab).
+   */
+  async kreaturSAFenster(inst) {
+    if (this._inMctsSim || this._fastMode || this._inPostTargetWindow || this._inPostTargetReaction) return false;
+    const scope = this._saScope();
+    if (!scope || scope.owner === (inst.controller ?? inst.owner)) return false;
+    if (!this._affectOffen) this._affectOffen = new WeakMap();
+    let set = this._affectOffen.get(scope);
+    if (!set) { set = new Set(); this._affectOffen.set(scope, set); }
+    const key = `k${inst.id}`;
+    if (!set.has(key)) {
+      set.add(key);
+      const quelle = scope.inst || { name: scope.cardName, owner: scope.owner, controller: scope.owner, heroIdx: -1, zone: 'hand' };
+      const seite = this.physicalSide(inst);
+      this._inPostTargetWindow = true;
+      try {
+        await this._checkPostTargetHandReactions(
+          [{ id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst }],
+          quelle, { affect: true, dealsDamage: false, nurSA: true, weitereZiele: loadCardEffect(scope.cardName)?.hitsMultipleTargets === true });
+      } finally { this._inPostTargetWindow = false; }
+    }
+    return this.creatureHasEffectImmunity(inst);
   }
 
   /**
@@ -26833,6 +26862,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const script = loadCardEffect(inst.name);
         if (!script?.isPostTargetBoardReaction) continue;
         if (opts.affect && !script.affectFenster) continue;   // „Affected"-Fenster: nur Karten, deren Text auf „would be affected" lautet
+        if (opts.nurSA && !script.surpriseAbilityReaktion) continue;   // Surprise-/Ability-Quelle ohne Attack/Spell-Rahmen: nur Karten, die ausdrücklich darauf antworten (Balloons)
         if (typeof inst.isActiveIn === 'function' && !inst.isActiveIn()) continue;
         if (inst.zone === 'support' && this.isCreatureEffectSuppressed(inst)) continue;
         let ok = false;
@@ -34083,6 +34113,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     const clamped = Math.min(Math.max(0, requested | 0), ops.gold || 0);
     if (clamped <= 0) {
       this.log('gold_steal_fizzle', { by: source, reason: 'opponent at 0 Gold' });
+      return { stolen: 0, fizzled: true };
+    }
+    // Balloons: „… or yourself would be affected by an opponent's Surprise or Ability" — der Bestohlene ist gegen diese Quelle geschützt.
+    if (await this.spielerBetroffenFenster(oi)) {
+      this.log('gold_steal_fizzle', { by: source, reason: 'player unaffected' });
       return { stolen: 0, fizzled: true };
     }
 
@@ -41948,6 +41983,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     const byPi = opts.byPi;
     if (byPi == null || byPi === targetPi) return false;   // eigene Kosten
     if (!(gs.players[targetPi].hand || []).length && kind !== 'insert') return false;
+    // Balloons: eine gegnerische Surprise/Ability, die die Hand des Spielers anfasst, trifft den SPIELER — er kann gegen sie geschützt sein.
+    if (await this.spielerBetroffenFenster(targetPi)) return true;
 
     const hookCtx = {
       targetPi,
@@ -48899,6 +48936,73 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /** „Affected"-Fenster: Geltungsbereich = die laufende Auflösung (nur gespielte Spells/Attacks und aktive Kreatureneffekte), sonst `null`. */
+  /**
+   * ★ 17.12.2026 (Balloons: „…would be affected by an opponent's Surprise or Ability") — die gerade wirkende QUELLE, wenn sie eine SURPRISE (Unterart „Surprise", jeder Kartentyp) oder eine ABILITY ist:
+   * `{ name, owner, art: 'Surprise'|'Ability', inst, key }`, sonst null. Surprise: der laufende `_surpriseLauf` (Steuerer = Besitzer); Ability: `_currentEffectSource`/`_activationSource`.
+   */
+  _saQuelle() {
+    if (this._inMctsSim || this._fastMode) return null;
+    let name = null, owner = null, inst = null, key = null;
+    const sp = this._surpriseLauf;
+    if (sp?.inst && sp.steuerer != null) { name = sp.inst.name; owner = sp.steuerer; inst = sp.inst; key = sp; }
+    else {
+      const cur = this._currentEffectSource, act = this._activationSource;
+      if (cur?.cardName) { name = cur.cardName; owner = cur.owner; key = cur; }
+      else if (act?.cardName && (act.turn == null || act.turn === this.gs?.turn)) { name = act.cardName; owner = act.owner; key = act; }
+      else return null;
+    }
+    if (!isSeat(this, owner)) return null;
+    const cd = this._getCardDB()[name];
+    if (!cd) return null;
+    const art = cd.cardType === 'Ability' ? 'Ability' : (String(cd.subtype || '').toLowerCase() === 'surprise' ? 'Surprise' : null);
+    return art ? { name, owner, art, inst, key } : null;
+  }
+
+  /**
+   * ★ 17.12.2026 (Balloons: „… or YOURSELF would be affected by an opponent's Surprise or Ability") — Tor für Effekte, die den SPIELER selbst treffen (Gold-Diebstahl, Hand-Zugriff, Deck-Zugriff,
+   * Spieler-Debuffs …): gerufen von den Spieler-Primitiven, BEVOR sie wirken. Gilt nur, wenn die laufende Quelle eine Surprise/Ability des GEGNERS von `pi` ist (`_saQuelle`). Öffnet EINMAL je Auflösung
+   * das Reaktions-Fenster `onSpielerBetroffenSA` (Balloons); gespielt = der Spieler ist gegen diese Quelle für die Auflösung immun (`gs._spielerImmun`, endet mit `endeEffektImmunitaeten`).
+   * Es gibt dabei KEINE Wahl zwischen Ziel und Spieler: betrifft der Effekt den Spieler, schützt die Karte den Spieler.
+   * @returns {Promise<boolean>} true = der Effekt wirkt NICHT auf den Spieler
+   */
+  async spielerBetroffenFenster(pi) {
+    if (this._inMctsSim || this._fastMode) return false;
+    const q = this._saQuelle();
+    if (!q || q.owner === pi || !this.opponentsOf(pi).includes(q.owner)) return false;
+    const liste = this.gs._spielerImmun || (this.gs._spielerImmun = []);
+    const immun = () => liste.some(e => e.pi === pi && e.name === q.name && e.owner === q.owner);
+    if (immun()) return true;
+    if (!this._affectOffen) this._affectOffen = new WeakMap();
+    let set = this._affectOffen.get(q.key);
+    if (!set) { set = new Set(); this._affectOffen.set(q.key, set); }
+    const key = `p${pi}`;
+    if (set.has(key)) return false;
+    set.add(key);
+    const hookCtx = { playerIdx: pi, source: { name: q.name, owner: q.owner, art: q.art }, immun: false };
+    const vorher = this._pendingSpielerBetroffen;
+    this._pendingSpielerBetroffen = hookCtx;
+    try { await this.runHooks(HOOKS.ON_SPIELER_BETROFFEN_SA, hookCtx); }
+    finally { this._pendingSpielerBetroffen = vorher; }
+    if (hookCtx.immun) {
+      liste.push({ pi, name: q.name, owner: q.owner });
+      this.log('player_effect_blocked', { player: this.gs.players[pi]?.username, source: q.name });
+    }
+    return immun();
+  }
+
+  /** Auflösungs-Objekt einer Surprise-/Ability-Quelle (stabil je Auflösung: `_affectGesehen` hängt daran) oder null. `sa: true` — nur Reaktionen mit `surpriseAbilityReaktion` kommen in dessen „Affected"-Fenstern dran. */
+  _saScope() {
+    const q = this._saQuelle();
+    if (!q) return null;
+    if (!this._saScopeCache) this._saScopeCache = new WeakMap();
+    let sc = this._saScopeCache.get(q.key);
+    if (!sc || sc.cardName !== q.name) {
+      sc = { cardName: q.name, owner: q.owner, cardType: q.art, sa: true, inst: q.inst };
+      this._saScopeCache.set(q.key, sc);
+    }
+    return sc;
+  }
+
   _affectScope() {
     const cur = this._currentEffectSource;
     if (!cur?.cardName || !isSeat(this, cur.owner)) return null;
@@ -48907,8 +49011,8 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /** Vormerkung „für diesen Helden lief das Fenster dieser Auflösung schon" (am Auflösungs-Objekt). `merken` = eintragen, sonst nur lesen. */
-  _affectGesehen(heroSeite, heroIdx, merken) {
-    const scope = this._affectScope();
+  _affectGesehen(heroSeite, heroIdx, merken, scopeIn) {
+    const scope = scopeIn || this._affectScope() || this._saScope();
     if (!scope) return false;
     if (!this._affectOffen) this._affectOffen = new WeakMap();
     let set = this._affectOffen.get(scope);
@@ -48938,18 +49042,25 @@ this._deathWatch = (this._deathWatchStack || []).length
   async heroAffectWindow(heroSeite, heroIdx) {
     if (this._inMctsSim || this._fastMode) return;
     if (this._inPostTargetWindow || this._inPostTargetReaction) return;
-    const scope = this._affectScope();
-    if (!scope) return;
+    // Der äußere Attack/Spell-/Kreatur-Rahmen (wie bisher) UND, falls gerade eine gegnerische Surprise/Ability wirkt (Frost Rune mitten in einem Zauber), deren eigener Zweig (`sa`: nur Balloons & Co.,
+    // `surpriseAbilityReaktion`) — nacheinander, je ein Fenster.
+    for (const scope of [this._affectScope(), this._saScope()]) {
+      if (scope) await this._heroAffectWindowFuer(heroSeite, heroIdx, scope);
+    }
+  }
+
+  async _heroAffectWindowFuer(heroSeite, heroIdx, scope) {
     const hero = this.gs.players[heroSeite]?.heroes?.[heroIdx];
     if (!hero?.name || !(hero.hp > 0)) return;   // Entscheidung Punkt 2: ein gefallener Held ist kein Ziel
-    if (this._affectGesehen(heroSeite, heroIdx, true)) return;
-    const quelle = this._umgebungsQuelle(scope.owner);
+    if (scope.sa && this.heroSideOf(heroSeite, hero) === scope.owner) return;   // eigene Surprise/Ability auf eigene Helden: kein Angebot
+    if (this._affectGesehen(heroSeite, heroIdx, true, scope)) return;
+    const quelle = scope.sa ? (scope.inst || { name: scope.cardName, owner: scope.owner, controller: scope.owner, heroIdx: -1, zone: 'hand' }) : this._umgebungsQuelle(scope.owner);
     if (!quelle) return;
     this._inPostTargetWindow = true;   // Rekursionssperre wie im Zielwahl-Dispatcher (die Reaktionen zielen selbst über ihn)
     try {
       const res = await this._checkPostTargetHandReactions(
         [{ type: 'hero', owner: heroSeite, heroIdx, cardName: hero.name }], quelle,
-        { affect: true, dealsDamage: false, weitereZiele: loadCardEffect(scope.cardName)?.hitsMultipleTargets === true });
+        { affect: true, dealsDamage: false, ...(scope.sa ? { nurSA: true } : {}), weitereZiele: loadCardEffect(scope.cardName)?.hitsMultipleTargets === true });
       if (res?.effectNegated) {
         // Eine Reaktion, die die GANZE Karte negiert (Divine Gift of Rain, einseitig: „Negate any effects … on targets you control"), lässt sich mitten in der Auflösung nicht mehr zurücknehmen:
         // sie wirkt hier als Effekt-Immunität ALLER Ziele des Reagierenden (Helden und Kreaturen) gegen diese Auflösung.
@@ -49017,7 +49128,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // v818: Brettkarten zuerst (Castling, Rook of Kings [B]) — sie
     // gewaehren Immunitaeten fuer genau diese Aufloesung.
-    await this._checkPostTargetBoardReactions(targetedHeroes, sourceCard, {
+    if (!opts.nurSA) await this._checkPostTargetBoardReactions(targetedHeroes, sourceCard, {   // Surprise-/Ability-Quelle (Balloons): keine Brett-Reaktionen (Castling …)
       damageType: opts.damageType, dealsDamage: opts.dealsDamage !== false,
       ...(opts.affect ? { affect: true, weitereZiele: opts.weitereZiele === true } : {}),
     });
@@ -51314,6 +51425,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     onTakeControl: 'A target was taken control of',
     onHandAddFromPile: 'Cards were added to a hand from a deck or discard pile',
     onHandZugangVorab: 'Cards are about to be added to a hand',
+    onSpielerBetroffenSA: 'A player would be affected by an opponent\'s Surprise or Ability',
   };
 
   /** Hooks that should NOT trigger reaction checks */

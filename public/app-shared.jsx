@@ -4432,6 +4432,15 @@ const ZONE_ANIM_SFX = {
     { name: 'placement', opts: { rate: 0.7, volume: 0.6, delay: 320, category: null, dedupe: 400 } },
     { name: 'negate', opts: { rate: 1.0, volume: 0.8, delay: 700, category: null, dedupe: 400 } },
   ],
+  // Balloons: die Ballons steigen auf (leichtes Aufblasen `draw`, hoher Ping ~150 ms), die Immunität greift bei ~550 ms (`negate` sanft), sie platzen nacheinander (~800/870/940 ms: kurze `slash`-Knacker hoch).
+  balloons_lift: [
+    { name: 'draw', opts: { rate: 1.3, volume: 0.5, category: null, dedupe: 400 } },
+    { name: 'ping', opts: { rate: 1.6, volume: 0.4, delay: 150, category: null, dedupe: 400 } },
+    { name: 'negate', opts: { rate: 1.1, volume: 0.5, delay: 550, category: null, dedupe: 400 } },
+    { name: 'slash', opts: { rate: 2.2, volume: 0.35, delay: 800, category: null, dedupe: 120 } },
+    { name: 'slash', opts: { rate: 2.5, volume: 0.35, delay: 870, category: null, dedupe: 120 } },
+    { name: 'slash', opts: { rate: 2.8, volume: 0.35, delay: 940, category: null, dedupe: 120 } },
+  ],
   // Vampire on Fire: der brennende Vampir stürzt herab (Feuerrauschen `burn`, ~0 ms; tiefes Fauchen `elem_dark`, ~250 ms), der Biss bei ~650 ms (`slash` scharf + `negate`), Zerfall in Glut (`elem_fire` ~720 ms).
   vampire_fire: [
     { name: 'burn', opts: { rate: 0.9, volume: 0.6, category: null, dedupe: 400 } },

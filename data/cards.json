@@ -1338,7 +1338,7 @@
     "level": null,
     "hp": null,
     "atk": null,
-    "cost": 4,
+    "cost": 2,
     "effect": "Play this card immediately when 1 or more targets you control or yourself would be affected by an opponent's Surprise or Ability. Choose a target or yourself. That target is unaffected by that Surprise or Ability.",
     "archetype": "",
     "setID": "PP MBS1",

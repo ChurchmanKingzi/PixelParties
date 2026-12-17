@@ -79,6 +79,9 @@ const HOOKS = {
   // erreicht; eine Reaktion setzt `ersetzt = true` (die Karte wird STATT dessen gelöscht). Ein Fenster je Wirkung (Quelle), nicht je Karte.
   // Kontext: { playerIdx (die Hand, die die Karte bekäme), cardName, cardNames[], art ('deck'|'discard'|'deleted'|'potionDeck'|'sideDeck'|'brett'|…), sourceName, ersetzt }.
   ON_HAND_ZUGANG_VORAB: 'onHandZugangVorab',
+  // 17.12.2026 (Balloons: „…or yourself would be affected by an opponent's Surprise or Ability"): ein Effekt einer gegnerischen Surprise/Ability würde den SPIELER selbst treffen (Gold-Diebstahl, Hand-
+  // Zugriff …). Feuert im Tor `engine.spielerBetroffenFenster(pi)`; eine Reaktion setzt `immun = true` (der Effekt prallt am Spieler ab). Kontext: { playerIdx, source: { name, owner, art }, immun }.
+  ON_SPIELER_BETROFFEN_SA: 'onSpielerBetroffenSA',
   // Ein Spieler hat Karten aus Hand/Deck AUFGEDECKT (Suchergebnis, gezeigte Handkarte, oberste Deckkarte) — NICHT durch den Effekt einer Ability.
   // Gesammelt je Wirkung, EIN Aufruf am Ende der Wirkung (Nach-Ketten-Aktion). Kontext: { playerIdx, cardNames[], zone ('hand'|'deck'), sourceName }.
   // Zuhoerer: Atta, Speaker of Desires. Siehe `engine.meldeAufgedeckt`.
