@@ -6,7 +6,8 @@
 //
 // STELLEN (Klickstellen über window.ppSpotProviders: blinken wie alle Ortsaktionen als Pixel-Karo im Sekundentakt, auch aus der Ferne
 //   (Gegenlesen 18.12.2026: als versteckte Stellen, die erst aus 2–3 Kacheln blinken, fand ein neuer Spieler den Brunnen in der freien
-//   Stunde nicht); Name als Schild, wenn Rowan davorsteht; jede Stelle im Browser geprüft, Stand 18.12.2026):
+//   Stunde nicht). Spielgestalter 18.12.2026: Sie blinken IMMER, auch nach der Benutzung (nie „subtil“ oder versteckt machen).
+//   Name als Schild, wenn Rowan davorsteht; jede Stelle im Browser geprüft, Stand 18.12.2026):
 //   Quad (campus_core)      fountain  35/33  „Sit by the fountain“          Brunnenrand vor dem bronzenen Gründer
 //                           bench     44/20  „Sit on the shady bench“       Bank unter Palme und Sonnenschirm neben dem großen Duelltisch
 //                           notice    46/25  „Read the notice board“        Anschlagbrett am Quad (ersetzt dort den Blicktext NOTICES.quad)
@@ -89,6 +90,7 @@ const WET = (c) => c.wet, FOG = (c) => c.fog, GRAY = (c) => c.cloudy && !c.wet;
 const WKND = (c) => c.wknd;
 const LATE = (c) => c.m >= 1290 || c.m < 300;   // ab halb zehn: Mamas Ruhe ab zehn, die Fenster gehen aus
 const ACT2 = (c) => c.act2;
+// Andeutungen von Akt 2 wie diese sind erlaubt (Spielgestalter 18.12.2026).
 // Bibel (places commons_beach, D27+): an der Reihe gehen Möwen und Katzen binnen einer Woche, die Geckos verstummen, die Nacht ist zu still
 const BIRDS = (c) => c.d < 27;
 // Zeile: L(text, bedingung), Gedanke: TH(text, bedingung)
