@@ -3,8 +3,8 @@
 
 Quelle: src/crying-seagulls.png (57×38, vom Nutzer geschickt), fünf getrennte Figuren (8er-zusammenhängend):
   M1 fliegend nach links  (x 5–21,  y 0–12)   Rumpf-Mittellinie y 7
-  M2 fliegend nach rechts (x 16–31, y 14–23)  Rumpf-Mittellinie y 18
-  M3 fliegend nach rechts (x 23–38, y 23–32)  Rumpf-Mittellinie y 27
+  M2 sitzend, Blick rechts (x 16–31, y 14–23)  Rumpf-Mittellinie y 18
+  M3 sitzend, Blick rechts (x 23–38, y 23–32)  Rumpf-Mittellinie y 27
   M4 Kopf von vorn links  (x 0–9,   y 27–37)  schreit: Schnabel oben (y 34–35), Spalt (y 36), unten (y 37); Augen (3,33)/(6,33)
   M5 Kopf von vorn rechts (x 47–56, y 27–37)  wie M4
 
@@ -12,10 +12,11 @@ Aufruf:   python3 crying_seagulls.py [--preview <ordner>]
 Ausgabe:  ../../data/creature-animations/crying-seagulls.png + .json
 
 Ablauf (48 Frames à 80 ms = 3,8 s; Frame 0 = Original):
-* Die drei fliegenden Möwen bewegen sich unabhängig voneinander auf eigenen Bahnen (waagerecht bis 4 px hin und her, senkrecht bis 2 px,
-  eigene Takte); wechselt eine die Flugrichtung, dreht sie sich um (Schnabel immer vorn).
-* Flügelschlag je eigene Periode: oberhalb und unterhalb der Rumpf-Mittellinie wird die Möwe zur Mitte hin gestaucht und wieder
-  gestreckt (Nächster Nachbar, nur ganze Zeilen) — die Flügel schlagen, der Rumpf bleibt.
+* Nur M1 (oben links) fliegt: eigene Bahn (waagerecht bis 4 px hin und her, senkrecht bis 2 px); wechselt sie die Flugrichtung, dreht sie
+  sich um (Schnabel immer vorn). Flügelschlag: oberhalb und unterhalb der Rumpf-Mittellinie wird sie zur Mitte hin gestaucht und
+  wieder gestreckt (Nächster Nachbar, nur ganze Zeilen).
+* M2 und M3 sitzen auf festem Grund (ihre Unterkante bleibt immer in ihrer Zeile): sie watscheln schrittweise hin und her (1 px je Schritt,
+  beim Schritt duckt sich der Körper), drehen sich beim Richtungswechsel um und recken sich zum Schreien — jede zu eigenen Zeiten.
 * Die beiden Möwen unten sitzen auf festem Grund: ihre Unterkante bleibt immer stehen. Sie schreien abwechselnd (der Schnabel öffnet
   sich nach oben: dunkler Schlund 1 px größer, Kopf und Oberschnabel heben sich) und blinzeln zu eigenen Zeiten.
 """
@@ -127,10 +128,41 @@ def kopf_frame(k, i, f):
         L.einsetzen(f, img, x0 + PL, y0 + PT)
 
 
+# Die beiden mittleren Möwen sitzen auf festem Grund (Unterkante bleibt immer in ihrer Zeile): sie watscheln schrittweise
+# (1 px je Schritt, beim Schritt duckt sich der Körper 1 Zeile), drehen sich um, wenn sie die Richtung wechseln, und recken sich zum
+# Schreien (eine Rumpfzeile verdoppelt, der Oberkörper hebt sich 1 px).
+SITZER = {
+    # Frame → (x-Versatz, Blick: +1 wie gezeichnet / −1 umgedreht); dazwischen gilt der letzte Eintrag
+    1: {0: (0, 1), 10: (0, -1), 12: (-1, -1), 15: (-2, -1), 18: (-3, -1), 26: (-3, 1), 28: (-2, 1), 31: (-1, 1), 34: (0, 1)},
+    2: {0: (0, 1), 6: (1, 1), 9: (2, 1), 18: (2, -1), 21: (1, -1), 24: (0, -1), 27: (0, 1)},   # dreht sich nur um, solange M2 weit links steht
+}
+SITZ_SCHREI = {1: (40, 46), 2: (31, 37)}
+
+
+def sitz_frame(k, i, f):
+    t, x0, y0 = TEILE[k]
+    mitte = FLIEGER[k][0]
+    plan = SITZER[k]
+    s = max(z for z in plan if z <= i)
+    dx, blick = plan[s]
+    schritt = i in plan and i > 0 and plan[i][0] != plan[max(z for z in plan if z < i)][0]
+    img = t if blick > 0 else t[:, ::-1]
+    if SITZ_SCHREI[k][0] <= i < SITZ_SCHREI[k][1]:          # recken: eine Rumpfzeile mehr, Unterkante bleibt
+        img = np.concatenate([img[:mitte + 1], img[mitte:mitte + 1], img[mitte + 1:]], axis=0)
+        oy = y0 - 1
+    elif schritt:                                           # Schritt: Körper duckt sich eine Zeile, Unterkante bleibt
+        img = np.concatenate([img[:mitte], img[mitte + 1:]], axis=0)
+        oy = y0 + 1
+    else:
+        oy = y0
+    L.einsetzen(f, img, x0 + dx + PL, oy + PT)
+
+
 def frame(i):
     f = L.leer(H, W)
-    for k in (0, 1, 2):
-        flug_frame(k, i, f)
+    flug_frame(0, i, f)
+    for k in (1, 2):
+        sitz_frame(k, i, f)
     for k in (3, 4):
         kopf_frame(k, i, f)
     return f
