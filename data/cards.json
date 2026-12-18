@@ -25847,5 +25847,23 @@
     "spellSchool2": "",
     "startingAbility1": "",
     "startingAbility2": ""
+  },
+  {
+    "name": "Divine Gift of Nature",
+    "cardType": "Spell",
+    "subtype": "Normal",
+    "level": 1,
+    "hp": null,
+    "atk": null,
+    "cost": null,
+    "effect": "You can only activate 1 \"Divine Gift\" card per game.\nPlace this card openly in front of you. While this card remains in play, the current and max HP of any Creature that is summoned are increased by 50. This counts as an additional Action.",
+    "archetype": "",
+    "setID": "PP MSCH",
+    "banned": "",
+    "skilltestLegal": false,
+    "spellSchool1": "Summoning Magic",
+    "spellSchool2": "",
+    "startingAbility1": "",
+    "startingAbility2": ""
   }
 ]

@@ -4504,6 +4504,14 @@ const ZONE_ANIM_SFX = {
     { name: 'placement', opts: { rate: 0.7, volume: 0.6, delay: 320, category: null, dedupe: 400 } },
     { name: 'negate', opts: { rate: 1.0, volume: 0.8, delay: 700, category: null, dedupe: 400 } },
   ],
+  // Divine Gift of Nature: Ranken wachsen (leises Rascheln `draw` ~0 ms, Wind in den Blättern `elem_wind` ~80 ms), die Blüten öffnen sich bei ~620 ms (`ping` hell + `placement` weich), Auflösen mit hohem Blätterrauschen (~950 ms).
+  nature_bloom: [
+    { name: 'draw', opts: { rate: 0.9, volume: 0.5, category: null, dedupe: 300 } },
+    { name: 'elem_wind', opts: { rate: 1.2, volume: 0.45, delay: 80, category: null, dedupe: 300 } },
+    { name: 'ping', opts: { rate: 1.5, volume: 0.45, delay: 620, category: null, dedupe: 300 } },
+    { name: 'placement', opts: { rate: 1.3, volume: 0.4, delay: 640, category: null, dedupe: 300 } },
+    { name: 'elem_wind', opts: { rate: 1.6, volume: 0.3, delay: 950, category: null, dedupe: 300 } },
+  ],
   // Bonded Companion Thuly: dunkle Magie hüllt das Ziel ein — tiefes Dunkelrauschen (`elem_dark` ~0 ms), Wirbel (~350 ms), Wirkung bei ~650 ms (`heavy_impact` tief + `slash`), Auflösen (`elem_dark` ~1000 ms).
   thuly_shadow: [
     { name: 'elem_dark', opts: { rate: 0.6, volume: 0.9, category: null, dedupe: 400 } },

@@ -28467,3 +28467,14 @@ Creature (Normal, **Lv0** — vorher Lv1, 30 HP): „Any damage the correspondin
 * **Flug:** Die Handkarte fliegt direkt in ihre Support Zone (`_potion-hand-flight.js › fruehAbflugZuZone`, Marker `ps._resolvingCard.fruehFlug` — der Server sendet danach keinen Flug zum Gelöscht-Stapel) und wird dort zur Kreatur; der Steinschlag (`falling_boulder`) trifft nur die ÜBRIGEN freien Zonen, die danach gesperrt sind. Landezone: die gewählte freie Zone, sonst der übliche Landeplatz (Mitte bei drei freien).
 * **Sparrow, the Bumbling Buffoon:** Liegt der Fels als Kreatur in einer Zone (`gs._boulderSelbstPlatziert` = Instanz-Id, unabhängig von der Hook-Reihenfolge und von `ctx.placed`), darf Sparrow ihn anbieten; der Fels fliegt aus SEINER Zone direkt auf die Ability (`from: 'support'`), gibt sein Kreaturen-Dasein auf (Zone leer, Platzhalter über `onCardLeaveZone` frei, Instanz weg) und liegt dort als Ability-Kopie (`_sparrowTrank`). Nie über den Gelöscht-Stapel, keine Geisterkopie. Sparrow, the Buffoon of the Treasure Cave beschwört ihn nicht noch einmal als Potion-Kreatur.
 * **Wächter:** `test/sparrow-treasure-cave.test.js`.
+
+
+---
+
+### Divine Gift of Nature (PP MSCH, Summoning Magic Lv 1)
+
+* **Text:** „… While this card remains in play, the current and max HP of any Creature that is summoned are increased by 50. This counts as an additional Action." Platzierung wie Divine Gift of The Light (offenes Permanent, `inherentAction`, `oncePerGameKey: 'divineGift'`).
+* **Wirkung:** Hook `onCreatureSummoned` am liegenden Permanent (Handkopie hört nicht mit): JEDE Kreatur beider Spieler, die aufs Feld kommt (Hand, Effekt, Platzieren, Tokens — „place" ist Beschwörung; Umsetzen und verdeckt Gesetztes nicht), bekommt `engine.increaseMaxHp(kreatur, 50)` (aktuelle UND maximale HP, Kreaturen-Weg; „unaffected by Spells" wird dort geprüft). Keine Rückfrage, kein Limit.
+* **Bild:** `nature_bloom` (`app-fx-130.jsx`, Pixelart): grüne Ranken wachsen schraubenförmig um die Kreatur, rote Blüten öffnen sich (Aufblühmoment 620 ms, dann steigen die HP), Auflösung im Schachbrett; Klang in `ZONE_ANIM_SFX`. Das Platzieren des Permanents nutzt `holy_revival`.
+* **CPU:** `alwaysCommit` + `cpuInstBonus` (8 + 3 je eigene Kreatur); Skill Test: nicht freigegeben (`skilltestLegal: false`).
+* **Wächter:** `test/divine-gift-of-nature.test.js`. Kartenbild fehlt noch (Platzhalter).
