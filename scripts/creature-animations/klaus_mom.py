@@ -9,7 +9,7 @@ Aufruf:   python3 klaus_mom.py [--preview <ordner>]
 Ausgabe:  ../../data/creature-animations/klaus-mom.png + .json
 
 Was ist was (x/y im 18×23-Sprite): Bratpfanne von vorn x 0–5, y 1–8 (dunkler Rand, graues Inneres mit roten Bratstückchen
-x 2–4, y 3–4, Stiel x 2–4, y 6–8 hinunter zur Hand); erhobene linke Hand x 2–4, y 9–11; Haar x 1–15, y 0–14; rotes Oberteil
+x 2–4, y 3–4 (3 px breit, das rechte untere liegt in Ruhe unter dem Haar), Stiel x 2–4, y 6–8 hinunter zur Hand); erhobene linke Hand x 2–4, y 9–11; Haar x 1–15, y 0–14; rotes Oberteil
 y 9–18; rechte Hand x 15–17, y 14–17; Hose/Schuhe y 19–22 (Unterkante = Fußsohlen = Ankerpunkt).
 
 Ablauf (48 Frames à 80 ms = 3,8 s; Frame 0 = Original) — sie steht mit erhobener Bratpfanne da:
@@ -44,6 +44,8 @@ INNEN = tuple(int(v) for v in spr[2, 1, :3])                 # graues Pfanneninn
 ESSEN = np.zeros((sh, sw), bool)
 for x, y in [(2, 3), (3, 3), (4, 3), (2, 4), (3, 4)]:          # rote Bratstückchen in der Pfanne
     ESSEN[y, x] = True
+ESSEN_VOLL = ESSEN.copy()
+ESSEN_VOLL[4, 4] = True                                       # das Bratstück ist 3 px breit: (4, 4) liegt in Ruhe unter dem Haar
 PFANNE = _op & (((_yy == 1) & (_xx <= 5)) | ((_yy >= 2) & (_yy <= 6) & (_xx <= 3)) | ESSEN | ((_yy == 2) & (_xx == 4))
                 | ((_yy >= 7) & (_yy <= 8) & (_xx >= 2) & (_xx <= 4)))
 HAND = _op & (((_yy >= 9) & (_yy <= 10) & (_xx >= 2) & (_xx <= 4)) | ((_yy == 11) & (_xx >= 2) & (_xx <= 3)))
@@ -64,6 +66,7 @@ def _volle_pfanne():
         for x in range(1, 2 * ACHSE):
             if not PFANNE[y, x]:
                 v[y, x] = (*INNEN, 255)                       # verdecktes Inneres
+    v[4, 4] = spr[3, 2]                                       # verdecktes Bratstück: punktsymmetrisch zu (2, 3), rot
     # In Ruhelage muss alles Ergänzte vom Haar verdeckt sein (Frame 0 = Original)
     neu = (v[..., 3] > 0) & ~PFANNE
     assert _op[neu].all(), 'ergänzte Pfanne ragt in Ruhelage unter dem Haar hervor'
@@ -106,8 +109,8 @@ def frame(i):
     pf = VOLL.copy()
     if dy <= -2:                                              # weit ausgeholt: die Bratstückchen hüpfen in der Pfanne
         essen = pf.copy()
-        essen[~ESSEN] = 0
-        pf[ESSEN] = (*INNEN, 255)
+        essen[~ESSEN_VOLL] = 0
+        pf[ESSEN_VOLL] = (*INNEN, 255)
         L.einsetzen(pf, essen, 0, -1)
     f = L.leer(H, W)
     L.einsetzen(f, pf, PL, PT + dy)                           # die ganze Pfanne hinter dem Haar …
