@@ -17,14 +17,14 @@
 //     Heldeneffekten (Bill, Idej Lords …) aufgerufen, einmal je Spieler (Zugspieler zuerst).
 //     Die Karten liegen im Deck (keine Instanzen), darum kein Kartenhook. Ablauf: Galerie
 //     der spielbaren Companions im Deck (mehrere → freie Wahl; „you may" = Abbruch lehnt ab),
-//     dann der Held — nur wenn MEHRERE Helden die Ability haben; sonst automatisch. Die Karte
+//     dann Held ODER freie Support Zone der tauglichen Helden (Picker wie bei den übrigen Anhängseln) — nur wenn MEHRERE Helden die Ability haben; sonst automatisch. Die Karte
 //     fliegt vom Deck in die linkeste freie Support Zone des Helden (`placeAttachment`),
 //     das Deck wird gemischt. Kosten: aktuelle UND maximale HP des Helden −200 dauerhaft
 //     (Kosten, nicht Wirkung: `actionHeroHpKosten`; Champion ignoriert die Max-HP-Senkung).
 //     Es ist eine ZUSATZaktion — es wird keine Aktion verbraucht, und es ist kein „Spell
 //     played" (keine Zauber-Hooks, kein Counter-Fenster).
-//   • CPU: nutzt das Startfenster nicht (kein Entscheidungsmodell); von der Hand spielt sie
-//     die Karte wie jeden Attachment-Spell.
+//   • CPU: nutzt das Startfenster ohne Prompt nach fester Regel (`cpuWahl`: Held mit den meisten HP, bei Gleichstand
+//     Mellvy, Orphy, Humby, Thuly; linkeste freie Zone); von der Hand spielt sie die Karte wie jeden Attachment-Spell.
 //   • Von der Hand: normaler Spell auf „the user" (`attachesToUser`), derselbe Gate
 //     (`canPlayWithHero`: Ability, HP > 200, freie Support Zone) und dieselben Kosten.
 //   • Der Held stirbt NICHT, wenn die Karte geht — die früheren Kreaturen-Regeln (gemeinsamer
@@ -39,6 +39,7 @@ const { usesLeft, spendUse } = require('./_charges');
 const PRAEFIX = 'Bonded Companion';
 const SPIEL_KEY = 'bondedCompanion';
 const HP_KOSTEN = 200;
+const HUMBY_NAME = 'Bonded Companion Humby', MELLVY_NAME = 'Bonded Companion Mellvy', ORPHY_NAME = 'Bonded Companion Orphy', THULY_NAME = 'Bonded Companion Thuly';
 
 /** Ist dieser Kartenname ein Bonded Companion? */
 function istCompanion(name) {
@@ -61,22 +62,20 @@ function heldGeeignet(engine, pi, heroIdx, ability) {
 
 /**
  * Plätze, an die diese Companion-Karte vom Spieler `pi` gelegt werden könnte:
- * [{ heroIdx, slotIdx }] (je Held der linkeste freie, nicht gesperrte Platz).
+ * [{ heroIdx, slotIdx (der linkeste freie, nicht gesperrte), slots: [alle freien] }], ein Eintrag je tauglichem Helden.
  */
 function traegerPlaetze(engine, pi, name, ability = companionAbility(name)) {
   if (!ability) return [];
   const { candidateHosts } = require('./_attachment-shared');
-  const out = [];
-  const gesehen = new Set();
+  const je = new Map();
   for (const h of candidateHosts(engine.gs, pi, engine, {
     sides: [pi], cardName: name,
     heroFilter: (hero, hi) => heldGeeignet(engine, pi, hi, ability),
   })) {
-    if (gesehen.has(h.heroIdx)) continue;
-    gesehen.add(h.heroIdx);
-    out.push({ heroIdx: h.heroIdx, slotIdx: h.slotIdx });
+    if (!je.has(h.heroIdx)) je.set(h.heroIdx, { heroIdx: h.heroIdx, slotIdx: h.slotIdx, slots: [] });
+    je.get(h.heroIdx).slots.push(h.slotIdx);
   }
-  return out;
+  return [...je.values()];
 }
 
 /**
@@ -121,10 +120,47 @@ async function startFenster(engine) {
   }
 }
 
+/** Menschlicher Held-/Platz-Picker wie bei den übrigen Anhängseln: jeder wählbare Held (linkeste freie Zone) UND jede freie Support Zone der wählbaren Helden. */
+async function waehlePlatz(engine, pi, name, plaetze) {
+  const ps = engine.gs.players[pi];
+  const ziele = [];
+  for (const p of plaetze) {
+    for (const si of p.slots) ziele.push({ id: `equip-${pi}-${p.heroIdx}-${si}`, type: 'equip', owner: pi, heroIdx: p.heroIdx, slotIdx: si, cardName: '' });
+    ziele.push({ id: `hero-${pi}-${p.heroIdx}`, type: 'hero', owner: pi, heroIdx: p.heroIdx, cardName: ps.heroes[p.heroIdx].name, _autoSlot: p.slotIdx });
+  }
+  const ids = await engine.promptEffectTarget(pi, ziele, {
+    title: name,
+    description: `Choose a Hero (leftmost free Support Zone) or a specific free Support Zone to attach ${name} to (the Hero permanently loses ${HP_KOSTEN} current and max HP).`,
+    confirmLabel: '📎 Attach!', confirmClass: 'btn-success',
+    cancellable: true, exclusiveTypes: true, maxPerType: { hero: 1, equip: 1 }, maxTotal: 1, greenSelect: true,
+    _skipSurpriseCheck: true, _skipPostTargetReactions: true, _skipRedirectCheck: true,
+  });
+  const t = Array.isArray(ids) && ids.length ? ziele.find(z => z.id === ids[0]) : null;
+  if (!t) return null;
+  return { heroIdx: t.heroIdx, slotIdx: t.type === 'hero' ? t._autoSlot : t.slotIdx };
+}
+
+/**
+ * CPU-Wahl: kein Entscheidungsmodell, eine feste Regel — der Held mit den meisten HP trägt die Karte (die 200 HP kosten ihn am wenigsten),
+ * bei Gleichstand gilt die Reihenfolge Mellvy, Orphy, Humby, Thuly; Platz = linkeste freie Zone.
+ */
+function cpuWahl(engine, pi, optionen) {
+  const rang = [MELLVY_NAME, ORPHY_NAME, HUMBY_NAME, THULY_NAME];
+  let beste = null;
+  for (const o of optionen) {
+    for (const p of o.plaetze) {
+      const hp = engine.gs.players[pi].heroes[p.heroIdx].hp;
+      const r = rang.indexOf(o.name);
+      if (!beste || hp > beste.hp || (hp === beste.hp && (r < 0 ? 99 : r) < beste.r)) beste = { name: o.name, platz: { heroIdx: p.heroIdx, slotIdx: p.slotIdx }, hp, r: r < 0 ? 99 : r };
+    }
+  }
+  return beste;
+}
+
 async function startFuer(engine, pi) {
   const gs = engine.gs;
   const ps = gs.players[pi];
-  if (!ps || engine.isCpuPlayer(pi)) return;
+  if (!ps) return;
   if (ps._oncePerGameUsed?.has(SPIEL_KEY)) return;
 
   // Spielbare Companions im Deck (je Name einmal) mit ihren möglichen Plätzen.
@@ -134,6 +170,13 @@ async function startFuer(engine, pi) {
     if (plaetze.length > 0) optionen.push({ name, plaetze });
   }
   if (optionen.length === 0) return;
+
+  // CPU: kein Fenster, feste Regel (`cpuWahl`).
+  if (engine.isCpuPlayer(pi)) {
+    const w = cpuWahl(engine, pi, optionen);
+    if (w) await legeAnVomDeck(engine, pi, w.name, w.platz);
+    return;
+  }
 
   // Die Eröffnungsansage („du beginnst") soll durch sein, bevor das erste Fenster aufgeht — einmal je Spiel (wie die Idej Lords).
   if (!gs._idejOpeningDelayDone) {
@@ -162,21 +205,10 @@ async function startFuer(engine, pi) {
     const opt = optionen.find(o => o.name === name);
     if (!opt) return;
 
-    // Genau ein Held mit der Ability → kein Zielfenster.
-    if (opt.plaetze.length === 1) { gewaehlt = name; platz = opt.plaetze[0]; break; }
-    const ziele = opt.plaetze.map(p => ({
-      id: `hero-${pi}-${p.heroIdx}`, type: 'hero', owner: pi, heroIdx: p.heroIdx,
-      cardName: ps.heroes[p.heroIdx].name, _autoSlot: p.slotIdx,
-    }));
-    const ids = await engine.promptEffectTarget(pi, ziele, {
-      title: name,
-      description: `Choose the Hero to attach ${name} to (it permanently loses ${HP_KOSTEN} current and max HP).`,
-      confirmLabel: '📎 Attach!', confirmClass: 'btn-success',
-      cancellable: true, maxPerType: { hero: 1 }, maxTotal: 1, greenSelect: true,
-      _skipSurpriseCheck: true, _skipPostTargetReactions: true, _skipRedirectCheck: true,
-    });
-    const t = Array.isArray(ids) && ids.length ? ziele.find(z => z.id === ids[0]) : null;
-    if (t) { gewaehlt = name; platz = opt.plaetze.find(p => p.heroIdx === t.heroIdx); break; }
+    // Genau ein Held mit der Ability → kein Zielfenster, linkeste freie Zone.
+    if (opt.plaetze.length === 1) { gewaehlt = name; platz = { heroIdx: opt.plaetze[0].heroIdx, slotIdx: opt.plaetze[0].slotIdx }; break; }
+    const w = await waehlePlatz(engine, pi, name, opt.plaetze);
+    if (w) { gewaehlt = name; platz = w; break; }
     if (optionen.length === 1) return;   // nur eine Karte: Abbruch beim Helden = ablehnen; sonst zurück zur Kartenwahl
   }
 

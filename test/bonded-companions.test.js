@@ -95,9 +95,35 @@ test('Startfenster: mehrere Helden mit der Ability → Zielfenster, gewählter H
   t.antw.target = (l) => [l.find(x => x.heroIdx === 1).id];
   await BC.startFenster(t.e);
   const f = t.fragen.find(x => x.type === 'effectTarget');
-  assert.ok(f, 'Zielfenster'); assert.equal(f.liste.length, 2);
+  assert.ok(f, 'Zielfenster'); assert.equal(f.liste.filter(x => x.type === 'hero').length, 2); assert.equal(f.liste.filter(x => x.type === 'equip').length, 6, 'dazu alle freien Support Zones der wählbaren Helden');
   assert.deepEqual(t.ich.supportZones[1][0], [HUMBY]); assert.deepEqual(t.ich.supportZones[0][0], []);
   assert.equal(t.ich.heroes[1].hp, 400); assert.equal(t.ich.heroes[0].hp, 600);
+});
+
+test('Startfenster: eine freie Support Zone gewählt → genau dieser Platz (nicht die linkeste)', async () => {
+  const t = neu({ helden: 2, abilities: [['Adventurousness'], ['Adventurousness'], []] });
+  t.ich.supportZones[1][0] = ['Belegt'];
+  t.antw.target = (l) => [l.find(x => x.type === 'equip' && x.heroIdx === 1 && x.slotIdx === 2).id];
+  await BC.startFenster(t.e);
+  const f = t.fragen.find(x => x.type === 'effectTarget');
+  assert.equal(f.liste.filter(x => x.type === 'equip' && x.heroIdx === 1).length, 2, 'nur die freien Zonen (1 und 2)');
+  assert.deepEqual(t.ich.supportZones[1][2], [HUMBY]); assert.deepEqual(t.ich.supportZones[1][0], ['Belegt']);
+  assert.equal(t.ich.heroes[1].hp, 400);
+});
+
+test('CPU nutzt das Startfenster ohne Prompt: Held mit den meisten HP, bei Gleichstand Mellvy vor Orphy vor Humby vor Thuly', async () => {
+  const t = neu({ deck: [HUMBY, MELLVY, 'x'], abilities: [['Adventurousness'], ['Alchemy'], []], helden: 2 });
+  t.e.isCpuPlayer = (pi) => pi === 0;
+  await BC.startFenster(t.e);
+  assert.equal(t.fragen.length, 0, 'kein Fenster');
+  assert.deepEqual(t.ich.supportZones[1][0], [MELLVY], 'gleiche HP → Mellvy');
+  assert.equal(t.ich.heroes[1].hp, 400); assert.ok(t.ich._oncePerGameUsed.has('bondedCompanion'));
+  const u = neu({ deck: [HUMBY, MELLVY, 'x'], abilities: [['Adventurousness'], ['Alchemy'], []], helden: 2 });
+  u.ich.heroes[0].hp = 900; u.ich.heroes[0].maxHp = 900;
+  u.e.isCpuPlayer = () => true;
+  await BC.startFenster(u.e);
+  assert.deepEqual(u.ich.supportZones[0][0], [HUMBY], 'der HP-stärkere Held trägt');
+  assert.equal(u.ich.heroes[0].hp, 700);
 });
 
 test('Startfenster: mehrere spielbare Companions → freie Wahl; nur solche mit passendem Helden stehen in der Galerie', async () => {
@@ -130,14 +156,10 @@ test('Startfenster: „you may" — Abbruch lehnt ab; zu wenig HP, fehlende Abil
   assert.equal(voll.fragen.length, 0, 'keine freie Support Zone');
 });
 
-test('Startfenster: CPU nutzt es nicht; Skill Test ebenso nicht', async () => {
-  const t = neu();
-  t.e.isCpuPlayer = (pi) => pi === 0;
-  await BC.startFenster(t.e);
-  assert.equal(t.fragen.length, 0); assert.equal(t.hero.hp, 600);
+test('Startfenster: im Skill Test kein Fenster', async () => {
   const s = neu(); s.gs.skillTest = {};
   await BC.startFenster(s.e);
-  assert.equal(s.fragen.length, 0);
+  assert.equal(s.fragen.length, 0); assert.equal(s.hero.hp, 600);
 });
 
 test('Champion ignoriert die Max-HP-Senkung: nur die aktuellen HP sinken', () => {
@@ -279,4 +301,34 @@ test('Thuly: Opfer → Zielwahl, 150 Schaden, einmal pro Zug; Abbruch verbraucht
   t.gs.turn++;
   await s.hooks.onSacrificeBatch(ctx({ playerIdx: 1 }));
   assert.equal(t.gegner.heroes[0].hp, 150, 'nur wenn DU opferst');
+});
+
+test('Thuly: Animation „dunkle Magie hüllt das Ziel ein" — Client-Modul, Build, Klang, Server-Ereignis; alte Kreaturen-Animationen sind weg', () => {
+  const fs = require('fs'), path = require('path');
+  const root = path.join(__dirname, '..');
+  const lies = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+  assert.match(lies('public/app-fx-129.jsx'), /ppFxUeberschreiben\('thuly_shadow'/);
+  assert.ok(lies('scripts/build.js').includes("'app-fx-129'"));
+  assert.ok(lies('public/index.html').includes('/dist/app-fx-129.js'));
+  assert.match(lies('public/app-shared.jsx'), /thuly_shadow: \[/);
+  const thuly = lies('cards/effects/bonded-companion-thuly.js');
+  assert.ok(thuly.includes("type: 'thuly_shadow'") && !thuly.includes('play_ram_animation') && !thuly.includes('bloody_cut'));
+  for (const n of ['humby', 'mellvy', 'orphy', 'thuly']) {
+    assert.ok(!fs.existsSync(path.join(root, `data/creature-animations/bonded-companion-${n}.json`)), n);
+    assert.ok(!fs.existsSync(path.join(root, `data/creature-animations/bonded-companion-${n}.png`)), n);
+  }
+});
+
+test('Thuly: Schaden fällt erst im Wirkmoment der Animation (nach der Ankündigung des Ereignisses)', async () => {
+  const t = neu();
+  const inst = aufgelegt(t, THULY);
+  const s = loadCardEffect(THULY);
+  const ctx = t.e._createContext(inst, {});
+  ctx.promptDamageTarget = async () => ({ type: 'hero', owner: 1, heroIdx: 0, cardName: 'G0' });
+  let hpBeiEreignis = null;
+  const alt = t.e._broadcastEvent;
+  t.e._broadcastEvent = (n, d) => { if (n === 'play_zone_animation' && d.type === 'thuly_shadow') hpBeiEreignis = t.gegner.heroes[0].hp; return alt(n, d); };
+  await s.hooks.onSacrificeBatch(Object.assign(ctx, { playerIdx: 0 }));
+  assert.equal(hpBeiEreignis, 300, 'beim Start der Animation noch kein Schaden');
+  assert.equal(t.gegner.heroes[0].hp, 150);
 });

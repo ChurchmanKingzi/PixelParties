@@ -4504,6 +4504,14 @@ const ZONE_ANIM_SFX = {
     { name: 'placement', opts: { rate: 0.7, volume: 0.6, delay: 320, category: null, dedupe: 400 } },
     { name: 'negate', opts: { rate: 1.0, volume: 0.8, delay: 700, category: null, dedupe: 400 } },
   ],
+  // Bonded Companion Thuly: dunkle Magie hüllt das Ziel ein — tiefes Dunkelrauschen (`elem_dark` ~0 ms), Wirbel (~350 ms), Wirkung bei ~650 ms (`heavy_impact` tief + `slash`), Auflösen (`elem_dark` ~1000 ms).
+  thuly_shadow: [
+    { name: 'elem_dark', opts: { rate: 0.6, volume: 0.9, category: null, dedupe: 400 } },
+    { name: 'elem_dark', opts: { rate: 0.45, volume: 0.6, delay: 350, category: null, dedupe: 400 } },
+    { name: 'heavy_impact', opts: { rate: 0.7, volume: 0.7, delay: 650, category: null, dedupe: 400 } },
+    { name: 'slash', opts: { rate: 0.6, volume: 0.45, delay: 650, category: null, dedupe: 400 } },
+    { name: 'elem_dark', opts: { rate: 0.8, volume: 0.5, delay: 1000, category: null, dedupe: 400 } },
+  ],
   // Balloons: die Ballons steigen auf (leichtes Aufblasen `draw`, hoher Ping ~150 ms), die Immunität greift bei ~550 ms (`negate` sanft), sie platzen nacheinander (~800/870/940 ms: kurze `slash`-Knacker hoch).
   balloons_lift: [
     { name: 'draw', opts: { rate: 1.3, volume: 0.5, category: null, dedupe: 400 } },

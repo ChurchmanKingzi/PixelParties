@@ -17,6 +17,8 @@ const { companionSpell, companionGlow, frei, verbrauche, meldeAusloesung } = req
 const CARD_NAME = 'Bonded Companion Thuly';
 const USE_KEY   = 'thulyStrike';
 const SCHADEN   = 150;
+const ANIM_MS   = 1400;   // Länge von `thuly_shadow` im Client
+const WIRKT_MS  = 650;    // Wirkmoment (Ring/Aufblitzen)
 
 async function schlagAnbieten(ctx, ausloeser) {
   const engine = ctx._engine;
@@ -53,26 +55,12 @@ async function schlagAnbieten(ctx, ausloeser) {
   const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: inst.heroIdx };
   const slot = ziel.type === 'hero' ? -1 : ziel.slotIdx;
 
-  // ── Dash ins Ziel (Als Vorgabe 12.9., wie Sword in a Bottle) ──────
-  // `play_ram_animation` kann auch aus einer SUPPORT ZONE starten —
-  // `sourceZoneSlot` schaltet den Client von der Heldenzone auf die
-  // Kreaturenzone um. Damit fliegt Thuly selbst ins Ziel, statt dass
-  // der Schnitt aus dem Nichts erscheint.
-  engine._broadcastEvent('play_ram_animation', {
-    sourceOwner: inst.controller ?? inst.owner,
-    sourceHeroIdx: inst.heroIdx,
-    sourceZoneSlot: inst.zoneSlot,
-    targetOwner: ziel.owner, targetHeroIdx: ziel.heroIdx,
-    targetZoneSlot: slot,
-    cardName: CARD_NAME, duration: 1000,
-  });
-  // Der Aufprall liegt bei rund 12 % der Laufzeit.
-  await engine._delay(150);
-
+  // ── Dunkle Magie hüllt das Ziel ein (Client `app-fx-129.jsx`, `thuly_shadow`, Pixelart + Klang) ──
+  // Der Schaden fällt im Wirkmoment (WIRKT_MS), danach läuft die Auflösung der Hülle aus.
   engine._broadcastEvent('play_zone_animation', {
-    type: 'bloody_cut', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: slot,
+    type: 'thuly_shadow', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: slot, duration: ANIM_MS, ziel: ziel.type === 'hero' ? 'hero' : 'creature',
   });
-  await engine._delay(150);
+  await engine._delay(WIRKT_MS);
 
   if (ziel.type === 'hero') {
     const opfer = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
@@ -85,6 +73,7 @@ async function schlagAnbieten(ctx, ausloeser) {
   }
   meldeAusloesung(engine, pi, CARD_NAME, `dealt ${SCHADEN} damage to ${ziel.cardName || 'a target'}`);
   engine.sync();
+  await engine._delay(Math.max(0, ANIM_MS - WIRKT_MS - 150));   // die Hülle löst sich noch auf
 }
 
 module.exports = companionSpell({
