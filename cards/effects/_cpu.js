@@ -3965,7 +3965,7 @@ function effectiveSpellSchoolLevel(engine, pi, hi, school) {
 const _PLATZ_WICHTIG_TEXT = /corresponding Hero|adjacent|same position|same Hero|same Support Zone|that Hero|this Hero|whose Support Zone|its Support Zones|A Hero can only have|summon this (?:card|Creature) into|place this Creature into/i;
 const _platzNeutralCache = new Map();
 function kreaturPlatzNeutral(cardName, cd) {
-  if (!cardName || !cd || cd.cardType !== 'Creature') return false;
+  if (!cardName || !cd || !/Creature|Token/.test(cd.cardType || '')) return false;   // auch Tokens (Pollution, Invader …) belegen Support Zones
   if (_platzNeutralCache.has(cardName)) return _platzNeutralCache.get(cardName);
   let neutral = true;
   const script = loadCardEffect(cardName);
@@ -4002,14 +4002,45 @@ function platzRegelFiltern(engine, pi, candidates) {
   return candidates.filter(c => !lvlVon.has(c) || lvlVon.get(c) <= minJeKopie.get(schluessel(c)));
 }
 
-/** Platzierungsregel für Zonenwahl-Prompts (`zonePick` mit `_cpuKreatur`): bei einer platz-neutralen Creature nur die eigenen freien Zonen
- *  der Helden mit dem niedrigsten Beschwörungs-Level; geteilte Zonen und Zonen auf fremden Seiten bleiben. Ohne Creature unverändert. */
+// ── Welche Creature legt ein Zonenwahl-Prompt? (zentral, ohne Kartenskripte anzufassen) ──
+// 1. `_cpuKreatur` am Prompt (ausdrücklich, geht vor). 2. Eine Creature/ein Token, deren Name in der Beschreibung steht („Place Necro Lich into …",
+// „Place Pollution Token 1/2 …"; der längste Treffer gewinnt, ebenso der ERSTE bei mehreren). 3. Der Titel, wenn er eine Creature ist („Summon Ash Worms
+// into which Support Zone?" — Selbstbeschwörung; dekorierte Titel „X — …" zählen mit dem Teil vor dem Strich).
+let _kreaturNamenListe = null;
+function kreaturNamenListe(engine) {
+  if (_kreaturNamenListe) return _kreaturNamenListe;
+  const db = engine._getCardDB();
+  _kreaturNamenListe = Object.keys(db).filter(n => n.length >= 3 && /Creature|Token/.test(db[n]?.cardType || '')).sort((a, b) => b.length - a.length);
+  return _kreaturNamenListe;
+}
+function kreaturAusZonenPrompt(engine, promptData) {
+  if (!promptData) return null;
+  const db = engine._getCardDB();
+  if (promptData._cpuKreatur) return db[promptData._cpuKreatur] ? promptData._cpuKreatur : null;
+  const text = String(promptData.description || '');
+  let best = null, bestPos = Infinity;
+  if (text) {
+    for (const n of kreaturNamenListe(engine)) {
+      const pos = text.indexOf(n);
+      if (pos >= 0 && (pos < bestPos || (pos === bestPos && n.length > (best || '').length))) { best = n; bestPos = pos; }
+    }
+  }
+  if (best) return best;
+  const titel = String(promptData.title || '').split(' — ')[0].trim();
+  return titel && /Creature|Token/.test(db[titel]?.cardType || '') ? titel : null;
+}
+
+/** Platzierungsregel für Zonenwahl-Prompts: legt der Prompt eine platz-neutrale Creature (`kreaturAusZonenPrompt`) in FREIE Zonen, bleiben nur
+ *  die eigenen freien Zonen der Helden mit dem niedrigsten Beschwörungs-Level; geteilte Zonen und Zonen auf fremden Seiten bleiben. Ist eine
+ *  eigene angebotene Zone besetzt, wählt der Prompt eine KARTE (Fun-Fun Circus Clown) oder einen Tauschplatz — dann unverändert. */
 function zonenNachPlatzRegel(engine, pi, promptData, zones) {
   try {
-    const name = promptData?._cpuKreatur;
+    const name = kreaturAusZonenPrompt(engine, promptData);
     const cd = name ? engine._getCardDB()[name] : null;
     if (!cd || !kreaturPlatzNeutral(name, cd)) return zones;
     const eigen = z => !z.shared && (z.owner ?? z.ownerIdx ?? pi) === pi;
+    const ps = engine.gs.players[pi];
+    if (zones.some(z => eigen(z) && ((ps?.supportZones?.[z.heroIdx] || [])[z.slotIdx] || []).length > 0)) return zones;
     const lv = new Map();
     for (const z of zones) if (eigen(z) && !lv.has(z.heroIdx)) lv.set(z.heroIdx, beschwoerLevel(engine, pi, z.heroIdx, cd));
     if (lv.size < 2) return zones;
@@ -15770,4 +15801,4 @@ function cpuHeroWert(engine, pi, hi) {
 }
 
 module.exports = { cpuHeroWert, CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
-  _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos, aktionsPhasePruefPlatz, runActionPhase, runMainPhase, fireCreatureCasts, pickHeroForActionCard, kreaturPlatzNeutral, beschwoerLevel, platzRegelFiltern, zonenNachPlatzRegel } };
+  _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos, aktionsPhasePruefPlatz, runActionPhase, runMainPhase, fireCreatureCasts, pickHeroForActionCard, kreaturPlatzNeutral, beschwoerLevel, platzRegelFiltern, zonenNachPlatzRegel, kreaturAusZonenPrompt } };
