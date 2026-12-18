@@ -3035,6 +3035,14 @@ const ZONE_ANIM_SFX = {
     { name: 'heavy_impact', opts: { rate: 0.5,  volume: 0.85, delay: 90,  category: null, dedupe: 500 } },
     { name: 'elem_fire',    opts: { rate: 0.85, volume: 0.7,  delay: 260, category: null, dedupe: 600 } },
   ],
+  // Cyclson-Detonation: noch tieferer Knall, doppelte Druckwelle, nachrollendes Feuer, später der Rauchpilz.
+  cyclson_blast: [
+    { name: 'heavy_impact', opts: { rate: 0.55, volume: 1.0 } },
+    { name: 'heavy_impact', opts: { rate: 0.4,  volume: 0.95, delay: 110, category: null, dedupe: 0 } },
+    { name: 'elem_fire',    opts: { rate: 0.7,  volume: 0.9,  delay: 240, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 0.7,  volume: 0.7,  delay: 520, category: null, dedupe: 0 } },
+    { name: 'elem_fire',    opts: { rate: 0.9,  volume: 0.7,  delay: 900, category: null, dedupe: 0 } },
+  ],
   // ★★ v1146 — Armageddon: der Knall beim Wirker, das Rollen der
   // Feuerwalze, der Feuerregen. Tief gestimmt (rate < 1) fuer Wucht;
   // spaetere Lagen ohne Kategorie und mit eigenem Dedupe, sonst schluckt

@@ -19573,6 +19573,86 @@ const ANIM_REGISTRY = {
       };
     }, { radius: (p) => { const R = Math.max(p.w || 80, 80) * 5.0; return [Math.max(R * 1.05, 470), Math.max(R * 0.95, 470)]; }, z: 10150 });
   })(),
+  // ── Cyclson-Detonation (Spielgestalter 18.12.2026: „Die Explosion vielleicht noch etwas größer/spektakulärer“) ──
+  // Größere Schwester von `skull_detonation` (PIXELART, Canvas-Szene `ppSzene`, Rasterzelle = Hero-Pixel): Vollblitz, pulsierender Feuerball,
+  // Feuersäule nach oben, Pilzrauch, zwei Schockwellen (weiß + orange), sieben Druckringe, 130 Splitter mit Schweif, 26 Glutstücke.
+  cyclson_blast: (() => {
+    const SPLITTER = 130, RINGE = 7, GLUT = 26;
+    const SPL_FARBEN = ['#ffffff', '#fffbd2', '#f9ecb3', '#f9ac20', '#f87420', '#cc2b00', '#808898', '#59606e'].map(ppHex);
+    const ORANGE = ppHex('#ff9b3a'), ORANGE2 = ppHex('#ff7d00'), WEISS = ppHex('#e6e6e6');
+    return ppSzene((g, t, sz, tl) => {
+      const S = sz.S, cx = sz.cx, cy = sz.cy, ww = Math.max(sz.props.w || 80, 80), W = ww / S;
+      // Vollblitz über das halbe Brett
+      if (t < 480) {
+        const [o, sc] = ppKf(t / 480, [[0, [0, .5]], [.12, [1, 3.4]], [1, [0, 6.5]]]), r = W * 0.5 * sc;
+        g.radial(cx, cy, r, r, [[0, [255, 255, 255], 1], [.3, [249, 236, 179], 1], [.55, [255, 150, 40], .7], [.8, [255, 120, 20], 0], [1, [255, 120, 20], 0]], o);
+      }
+      // Feuerball: schießt auf, pulsiert, brennt aus
+      if (t < 1600) {
+        const q = t / 1600, grow = 1 - Math.pow(1 - Math.min(1, t / 420), 3), puls = 1 + 0.07 * Math.sin(t / 55), o = q < .6 ? 1 : 1 - (q - .6) / .4;
+        const r = W * 1.75 * grow * puls;
+        g.radial(cx, cy, r, r * 0.92, [[0, [255, 255, 235], 1], [.25, [255, 236, 150], 1], [.5, [249, 172, 32], 1], [.75, [226, 80, 10], .9], [.92, [140, 30, 10], .6], [1, [60, 20, 20], 0]], o);
+      }
+      // Feuersäule (Sog nach oben)
+      if (t >= 120 && t < 1900) {
+        for (let k = 0; k < 6; k++) {
+          const q = (t - 120 - k * 70) / 1500; if (q < 0 || q > 1) continue;
+          const e = 1 - Math.pow(1 - q, 2), o = q < .2 ? q / .2 : 1 - (q - .2) / .8, r = W * (0.55 + 0.45 * Math.sin(q * Math.PI)) * (1.2 - k * 0.1);
+          g.radial(cx + Math.sin(k * 2.1 + t / 140) * W * 0.12, cy - e * W * (1.3 + k * 0.55), r, r * 1.25, [[0, [255, 245, 190], 1], [.4, [249, 150, 30], 1], [.75, [200, 50, 5], .7], [1, [120, 30, 10], 0]], o);
+        }
+      }
+      // Pilzrauch (Stiel + breite Kappe)
+      if (t >= 450 && t < 2750) {
+        const q = (t - 450) / 2300, o = q < .2 ? q / .2 : 1 - (q - .2) / .8, e = 1 - Math.pow(1 - q, 1.8);
+        const hoch = W * (1.2 + 3.2 * e);
+        g.radial(cx, cy - hoch * 0.5, W * 0.45 * (1 + q), hoch * 0.55, [[0, [60, 56, 56], .8], [.6, [40, 38, 40], .5], [1, [34, 34, 34], 0]], o);
+        for (let k = -2; k <= 2; k++) {
+          const r = W * (0.95 + 0.9 * e) * (1 - Math.abs(k) * 0.12);
+          g.radial(cx + k * W * 0.75 * (0.4 + e), cy - hoch - Math.abs(k) * W * 0.12, r, r * 0.7, [[0, [80, 74, 72], .85], [.55, [50, 46, 46], .55], [1, [34, 34, 34], 0]], o);
+        }
+      }
+      // Druckringe
+      tl.ringe.forEach((rg) => {
+        const q = (t - rg.delay) / rg.dur; if (q < 0 || q > 1) return;
+        const e = 1 - Math.pow(1 - q, 2), r = (6 + (rg.maxR / 2 - 6) * e) / S, o = q < .1 ? q / .1 : 1 - (q - .1) / .9, a = o > 0.5 ? 1 : o * 2, d = Math.max(1, (6 - 5 * q) / S * 1.5);
+        g.band(cx, cy, r + 1.5, r * 0.8 + 1.5, 1.5, ORANGE2, a * 0.35);
+        g.band(cx, cy, r, r * 0.8, d, ORANGE, a);
+      });
+      // Splitter mit Schweif
+      tl.splitter.forEach((sp) => {
+        const q = (t - sp.delay) / sp.dur; if (q < 0 || q > 1) return;
+        const pos = (qq) => { const e = 1 - Math.pow(1 - qq, 2); return [cx + sp.dx * e / S, cy + sp.dy * e / S]; };
+        const o = q < .1 ? q / .1 : 1 - (q - .1) / .9, n = Math.max(1, Math.round(sp.groesse * (0.3 + 0.7 * Math.min(1, q * 4)) / S));
+        if (q > 0.05) { const [tx, ty] = pos(q - 0.05); g.rect(tx - n / 2, ty - n / 2, n, n, ORANGE2, o * 0.5); }
+        const [X, Y] = pos(q);
+        g.rect(X - n / 2 - 1, Y - n / 2 - 1, n + 2, n + 2, ORANGE2, o * 0.3);
+        g.rect(X - n / 2, Y - n / 2, n, n, sp.farbe, o);
+      });
+      // Glutstücke
+      tl.glut.forEach((gl) => {
+        const q = (t - gl.delay) / gl.dur; if (q < 0 || q > 1) return;
+        const e = 1 - Math.pow(1 - q, 2), o = q < .1 ? q / .1 : q < .6 ? 1 - (q - .1) * 0.2 : 0.9 * (1 - (q - .6) / .4), r = gl.groesse / 2 * (0.4 + 0.1 * q) / S * 1.6;
+        const X = cx + gl.dx * e / S, Y = cy + (gl.dy * e + 70 * q * q) / S;
+        g.radial(X, Y, r * 1.6, r * 1.6, [[0, [255, 125, 0], 0], [.6, [255, 125, 0], 0], [.62, [255, 125, 0], .5], [1, [255, 125, 0], 0]], o);
+        g.radial(X, Y, r, r, [[0, [255, 251, 210], 1], [.4, [249, 172, 32], 1], [.8, [182, 38, 0], 1], [1, [106, 28, 20], 1]], o);
+      });
+      // Zwei Schockwellen: weiß sofort, orange verzögert
+      [[0, 760, WEISS, .7], [240, 900, ORANGE, .55]].forEach(([d0, dur, farbe, amp]) => {
+        const q = (t - d0) / dur; if (q < 0 || q > 1) return;
+        const e = 1 - Math.pow(1 - q, 3.2), r = (12 + (1500 / 2 - 12) * e) / S, o = q < .12 ? q / .12 : 1 - (q - .12) / .88;
+        g.band(cx, cy, r, r * 0.8, 1.5, farbe, o * amp);
+      });
+    }, 2800, (sz) => {
+      const ww = Math.max(sz.props.w || 80, 80), R = ww * 8.0;
+      return {
+        splitter: Array.from({ length: SPLITTER }, () => { const winkel = Math.random() * Math.PI * 2, weite = R * (0.3 + Math.random() * 0.75);
+          return { dx: Math.cos(winkel) * weite, dy: Math.sin(winkel) * weite * 0.8, groesse: 5 + Math.random() * 22, farbe: SPL_FARBEN[Math.floor(Math.random() * 8)], delay: Math.random() * 260, dur: 720 + Math.random() * 900 }; }),
+        ringe: Array.from({ length: RINGE }, (_, i) => ({ delay: i * 90, dur: 700 + i * 150, maxR: R * (0.4 + i * 0.22) })),
+        glut: Array.from({ length: GLUT }, () => { const winkel = Math.random() * Math.PI * 2, weite = R * (0.2 + Math.random() * 0.5);
+          return { dx: Math.cos(winkel) * weite, dy: Math.abs(Math.sin(winkel)) * weite * 0.5, groesse: 10 + Math.random() * 20, delay: 60 + Math.random() * 300, dur: 1000 + Math.random() * 900 }; }),
+      };
+    }, { radius: (p) => { const R = Math.max(p.w || 80, 80) * 8.0; return [Math.max(R * 0.9, 640), Math.max(R * 0.85, 560)]; }, z: 10150 });
+  })(),
   golden_explosion: (() => {
     return function GoldenExplosionEffect({ x, y, w }) {
       const ww = Math.max(w || 80, 80);

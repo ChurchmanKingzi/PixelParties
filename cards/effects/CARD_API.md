@@ -28303,3 +28303,11 @@ Creature (Normal, **Lv0** — vorher Lv1, 30 HP): „Any damage the correspondin
 * **Ruht** bei negierter/gefrorener/betäubter Kreatur (`isCardPassiveDormant`, `counters.negated`). Schaden an Kreaturen und an anderen Helden bleibt unberührt.
 * **Ohne Animation** (passiver Dauer-Effekt, wie die Schadensminderung vieler Karten); die Beschwörungsanimation der Karte folgt mit den übrigen Kreaturen (s. Liste „Noch ohne Animation").
 * **Test:** `test/crying-seagulls.test.js` (Halbierung, Aufrunden, Spell-Ausnahme, andere Helden, Negation, zwei Seagulls) und `crying-seagulls.spielweg.js` (echte Handler: Fireball voll, Quick Attack halbiert).
+
+## ★ Cyclson (Creature, Lv1, 1 HP)
+
+* **Skript:** `cards/effects/cyclson.js`. Zwei Effekte mit Spiegelstrichen (`*`) wie bei anderen Auswahl-Karten.
+* **Tod durch Creature-Effekt:** Hook `onCreatureDeath` (nur der eigene Tod). Zählt als „Creature effect", wenn `ctx.type === 'creature'` oder die Quelle eine Creature/Token-Karte ist (Spells, Angriffe, Opferung zählen nicht). Dann Animation `cyclson_blast` (riesige Pixelart-Explosion: Vollblitz, Feuerball, Feuersäule, Pilzrauch, zwei Schockwellen, 130 Splitter; größere Schwester von `skull_detonation`, Sound in `ZONE_ANIM_SFX`) plus `play_screen_shake` heavy, Mitte = Cyclsons Zone, nach ~650 ms 100 Flächenschaden (`dealDamageToTargets`, `istFlaeche`) an **allen** Zielen (alle Helden und Kreaturen, auch eigene und Cyclson-Nachbarn); Game-Over-Prüfung wird bis nach dem Schaden zurückgehalten. Je Cyclson nur einmal (`_cyclsonExploded`).
+* **Start jedes gegnerischen Zugs:** `onTurnStart` (nur Zug des Gegners, ruht bei Negation): der Gegner wählt per optionPicker „150 Schaden" (eigenes Ziel per `promptEffectTarget` mit `damage`) oder „Cyclson besiegen". Das Besiegen ist ein **eigener Creature-Effekt** von Cyclson (`actionDestroyCard` mit `fireCreatureDeath`), löst also seinen Todes-Effekt aus.
+* **CPU:** `cpuResponse` wägt Verlust (Lebenspunkte des billigsten eigenen Ziels bzw. Todesstrafe: Held 1000, Kreatur 60) gegen die Explosion ab.
+* **Test:** `test/cyclson.test.js`.
