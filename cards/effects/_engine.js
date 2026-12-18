@@ -21442,6 +21442,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const { seite, hi, kontroll } of kandidaten) {
       const hero = gs.players[seite].heroes[hi];
       if (!heroCanBeEquipped(hero)) continue;
+      if (this.isSupportZoneLocked(seite, hi, { source: 'equip', cardName, via: 'equip' })) continue;   // Tri Ad & Co.: gesperrte Spalte nimmt kein Equip an
       try {
         if (script?.canPlayWithHero && !script.canPlayWithHero(gs, pi, hi, cd, this)) continue;
         if (typeof script?.canEquipToHero === 'function' && !script.canEquipToHero(gs, seite, hi, this)) continue;   // Brettseite des Helden
@@ -28498,11 +28499,19 @@ this._deathWatch = (this._deathWatchStack || []).length
       const cd = cardDB[cardName];
       if (!cd || cd.cardType !== 'Artifact') continue;
       const script = loadCardEffect(cardName);
-      if (typeof script?.canEquipToHero !== 'function') continue;
+      // ★ 18.12.2026 (Tri Ad): gesperrte Support Zones (`isSupportZoneLocked`) nehmen kein Equip an. Ein Equip OHNE eigene Regel erscheint
+      // nur dann in der Liste, wenn mindestens eine Spalte gesperrt ist — sonst bleibt fuer gewoehnliche Ausruestung alles wie bisher.
+      const istEquip = (cd.subtype || '').toLowerCase() === 'equipment';
+      const gesperrt = (hi) => istEquip && !!ps.heroes[hi]?.name
+        && this.isSupportZoneLocked(playerIdx, hi, { source: 'equip', cardName, via: 'equip' });
+      const eigeneRegel = typeof script?.canEquipToHero === 'function';
+      if (!eigeneRegel && !(ps.heroes || []).some((_, hi) => gesperrt(hi))) continue;
       const erlaubt = [];
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
         // 29.9.: ein eigener Held, den gerade der Gegner kontrolliert, ist kein Ziel.
         if (ps.heroes[hi]?.name && this.heroSideOf(playerIdx, ps.heroes[hi]) !== playerIdx) continue;
+        if (gesperrt(hi)) continue;
+        if (!eigeneRegel) { erlaubt.push(hi); continue; }
         try {
           if (script.canEquipToHero(this.gs, playerIdx, hi, this)) erlaubt.push(hi);
         } catch { /* eine kaputte Karte darf die Oberflaeche nicht kippen */ }
@@ -28530,11 +28539,16 @@ this._deathWatch = (this._deathWatchStack || []).length
       const cd = cardDB[cardName];
       if (!cd || cd.cardType !== 'Artifact' || (cd.subtype || '').toLowerCase() !== 'equipment') continue;
       const script = loadCardEffect(cardName);
-      if (typeof script?.canEquipToHero !== 'function') continue;
-      if (script.equipOwnSideOnly === true || script.placesOnOpponentBoard === true || script.isTargetingArtifact === true) continue;
+      if (script?.equipOwnSideOnly === true || script?.placesOnOpponentBoard === true || script?.isTargetingArtifact === true) continue;
+      // ★ 18.12.2026 (Tri Ad): gesperrte Spalten des Gegners ausgrauen; ohne eigene Regel nur, wenn dort eine Spalte gesperrt ist.
+      const gesperrt = (hi) => !!opp?.heroes?.[hi]?.name && this.isSupportZoneLocked(oppIdx, hi, { source: 'equip', cardName, via: 'equip' });
+      const eigeneRegel = typeof script?.canEquipToHero === 'function';
+      if (!eigeneRegel && !(opp?.heroes || []).some((_, hi) => gesperrt(hi))) continue;
       const erlaubt = [];
       for (let hi = 0; hi < (opp?.heroes || []).length; hi++) {
         if (!opp.heroes[hi]?.name) continue;
+        if (gesperrt(hi)) continue;
+        if (!eigeneRegel) { erlaubt.push(hi); continue; }
         try { if (script.canEquipToHero(this.gs, oppIdx, hi, this)) erlaubt.push(hi); } catch { /* kaputte Karte kippt die Oberfläche nicht */ }
       }
       out[cardName] = erlaubt;
