@@ -36,6 +36,26 @@ function fruehAbflug(engine, pi, cardName) {
   return true;
 }
 
+/**
+ * Wie `fruehAbflug`, aber die Handkarte fliegt direkt auf ein Brett-Ziel statt in den Gelöscht-Stapel (Potion, die sich selbst aufs Brett legt: Boulder in a Bottle — sie fliegt in ihre
+ * Support Zone und wird dort zur Kreatur). `ziel`: { owner, heroIdx, slotIdx, landSfx }. Der Server sendet danach KEINEN zweiten Flug (`fruehFlug` gesetzt).
+ * @returns {boolean} true, wenn der Flug gesendet wurde
+ */
+function fruehAbflugZuZone(engine, pi, cardName, ziel) {
+  const ps = engine.gs.players[pi];
+  const rc = ps?._resolvingCard;
+  if (!rc || rc.fromCreation || rc.name !== cardName || rc.fruehFlug != null) return false;
+  const hi = getResolvingHandIndex(ps);
+  if (hi < 0) return false;
+  const pileOwner = engine._consumeHandCardOrigin(pi, cardName, hi);
+  engine._broadcastEvent('play_pile_transfer', {
+    fromOwner: pi, toOwner: ziel.owner, cardName, from: 'hand', to: 'support', fromHandIdx: hi,
+    toHeroIdx: ziel.heroIdx, toSlotIdx: ziel.slotIdx, landSfx: ziel.landSfx || 'placement',
+  });
+  rc.fruehFlug = pileOwner;
+  return true;
+}
+
 /** Wartet insgesamt `gesamtMs`; nach `abflugMs` fliegt die Handkarte ab. */
 async function warteMitAbflug(engine, pi, cardName, gesamtMs, abflugMs) {
   const bis = Math.min(abflugMs, gesamtMs);
@@ -61,4 +81,4 @@ async function haltBisSichtbar(engine, t0, minMs) {
   if (rest > 0) await engine._delay(rest);
 }
 
-module.exports = { quelle, fruehAbflug, warteMitAbflug, abflugNachDrittel, haltBisSichtbar, HAND_MIN_MS };
+module.exports = { quelle, fruehAbflug, fruehAbflugZuZone, warteMitAbflug, abflugNachDrittel, haltBisSichtbar, HAND_MIN_MS };

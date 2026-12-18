@@ -167,23 +167,16 @@ module.exports = {
     delete gs._boulderSelbstPlatziert;                    // Marke dieses Spielvorgangs frisch setzen
     if (!hatFreieZone(gs, oi, ziel.heroIdx)) return;      // Brett hat sich geaendert
 
-    // ── Felsen auf ALLE freien Zonen (Als Vorgabe 12.9.) ───────────
-    // Gestaffelt, damit es nach Steinschlag klingt und nicht nach einem
-    // einzigen Aufschlag. Die Zonen, die gleich blockiert werden, sind
-    // genau die, die jetzt noch frei sind — der Landeplatz des Brockens
-    // selbst gehört dazu.
+    // ── Die Karte fliegt von der Hand DIREKT in ihre Support Zone (Spielgestalter 18.12.2026: kein sichtbarer Flug zum Gelöscht-Stapel) und wird dort zur Kreatur ──
+    // Landeplatz: die gewählte freie Zone, sonst der übliche (`landeplatz`). Der Server sendet danach keinen zweiten Flug (`fruehFlug`).
     const treffer = freieZonen(gs, oi, ziel.heroIdx);
-    const wunschPlatz = ziel.type === 'equip' && treffer.includes(ziel.slotIdx) ? ziel.slotIdx : null;   // gewählte freie Zone, sonst der übliche Landeplatz
-    for (let i = 0; i < treffer.length; i++) {
-      engine._broadcastEvent('play_zone_animation', {
-        type: 'falling_boulder', owner: oi, heroIdx: ziel.heroIdx, zoneSlot: treffer[i],
-      });
-      if (i < treffer.length - 1) await engine._delay(220);
-    }
-    await engine._delay(620);
+    const wunschPlatz = ziel.type === 'equip' && treffer.includes(ziel.slotIdx) ? ziel.slotIdx : null;
+    const landung = wunschPlatz != null ? wunschPlatz : landeplatz(gs, oi, ziel.heroIdx);
+    const geflogen = require('./_potion-hand-flight').fruehAbflugZuZone(engine, pi, CARD_NAME, { owner: oi, heroIdx: ziel.heroIdx, slotIdx: landung, to: 'support' });
+    if (geflogen) await engine._delay(700);
 
     // Platzierung in die Zone des GEGNERS — der Besitzer ist damit er.
-    const platz = engine.safePlaceInSupport(CARD_NAME, oi, ziel.heroIdx, wunschPlatz != null ? wunschPlatz : landeplatz(gs, oi, ziel.heroIdx));
+    const platz = engine.safePlaceInSupport(CARD_NAME, oi, ziel.heroIdx, landung);
     if (!platz?.inst) return;
     const inst = platz.inst;
     // Besitzer-Regel: die Karte ist MEIN Potion — beim Abgang (Löschen) in MEINEN Stapel, nicht in den des Gegners, auf dessen Brett sie liegt
@@ -197,6 +190,16 @@ module.exports = {
     // Kreatur mit 150 HP und Stufe 3.
     const potionData = engine._getCardDB()[CARD_NAME];
     inst.counters = { ...(inst.counters || {}), ...boulderCounters(potionData) };
+
+    // ── Steinschlag auf die ÜBRIGEN freien Zonen (Als Vorgabe 12.9.: gestaffelt, damit es nach Steinschlag klingt) — die Landezone hat der Fels schon selbst ──
+    const uebrige = treffer.filter(z => z !== landung);
+    for (let i = 0; i < uebrige.length; i++) {
+      engine._broadcastEvent('play_zone_animation', {
+        type: 'falling_boulder', owner: oi, heroIdx: ziel.heroIdx, zoneSlot: uebrige[i],
+      });
+      if (i < uebrige.length - 1) await engine._delay(220);
+    }
+    if (uebrige.length > 0) await engine._delay(620);
 
     // „occupies all free Support Zones of the corresponding Hero"
     const ctx = engine._createContext(inst, {});

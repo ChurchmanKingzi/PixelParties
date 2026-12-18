@@ -261,3 +261,44 @@ test('Zielwahl über loesePotionAus (Potion-Kreatur, Launcher, Mystic) gibt die 
   assert.equal(cfg.exclusiveTypes, true);
   assert.equal(cfg.greenSelect, true);
 });
+
+test('Sparrow (Basis) × Boulder in a Bottle: der Fels fliegt aus seiner Support Zone auf die Ability, gibt sein Kreaturen-Dasein auf, die gesperrten Zonen werden frei', async () => {
+  const t = neu({ held: BASIS });
+  t.e.abilityOrtBelegen(0, 0, 'Alchemy', { art: 'ability', slot: 0 });
+  const B = require('../cards/effects/boulder-in-a-bottle');
+  await B.resolve(t.e, 0, ['hero-1-0'], B.getValidTargets(t.gs, 0));
+  const fels = t.e.cardInstances.find(c => c.name === 'Boulder in a Bottle' && c.zone === 'support');
+  assert.ok(fels, 'liegt als Fels beim Gegner');
+  assert.ok(t.gegner.supportZones[0].every(z => z.length > 0), 'alle drei Zonen belegt/gesperrt');
+  t.events.length = 0;
+  const ctx = hookCtx(t, { potionName: 'Boulder in a Bottle', placed: false, fromHandIndex: 0, pileOwner: 0 });
+  await BASE.hooks.afterPotionUsed(ctx);
+  assert.ok(!t.e.cardInstances.some(c => c.name === 'Boulder in a Bottle' && c.zone === 'support'), 'kein Fels mehr auf dem Brett');
+  assert.deepEqual(t.gegner.supportZones[0], [[], [], []], 'Zone und Platzhalter frei');
+  assert.deepEqual(t.ich.deletedPile, [], 'nicht als Geisterkarte im Gelöscht-Stapel');
+  const kopie = t.e.cardInstances.find(c => c._sparrowTrank === 'Boulder in a Bottle');
+  assert.ok(kopie && kopie.name === 'Alchemy');
+  assert.deepEqual(t.ich.abilityZones[0][0], ['Alchemy', 'Alchemy']);
+  const fluege = t.events.filter(([n]) => n === 'play_pile_transfer').map(([, d]) => d);
+  assert.equal(fluege.length, 1, 'genau EIN Flug');
+  assert.equal(fluege[0].from, 'support'); assert.equal(fluege[0].to, 'ability');
+  assert.equal(fluege[0].fromHeroIdx, 0); assert.equal(fluege[0].owner, 1);
+  assert.equal(ctx.placed, true);
+});
+
+test('Boulder in a Bottle: die Handkarte fliegt direkt in ihre Support Zone (kein Flug zum Gelöscht-Stapel), der Server sendet keinen zweiten', async () => {
+  const t = neu({ held: BASIS });
+  t.ich.hand = ['Boulder in a Bottle'];
+  require('../cards/effects/_hand-resolve').beginHandResolve(t.ich, 'Boulder in a Bottle', 0, false);
+  const B = require('../cards/effects/boulder-in-a-bottle');
+  t.e.isCpuPlayer = () => false;   // Zonenziele nur für Menschen
+  const vt = B.getValidTargets(t.gs, 0);
+  await B.resolve(t.e, 0, ['equip-1-0-2'], vt);
+  const fluege = t.events.filter(([n]) => n === 'play_pile_transfer').map(([, d]) => d);
+  assert.equal(fluege.length, 1);
+  assert.equal(fluege[0].from, 'hand'); assert.equal(fluege[0].to, 'support');
+  assert.equal(fluege[0].toOwner, 1); assert.equal(fluege[0].toHeroIdx, 0); assert.equal(fluege[0].toSlotIdx, 2, 'die gewählte Zone');
+  assert.equal(t.ich._resolvingCard.fruehFlug, 0, 'Marker: der Server fliegt nicht noch einmal zum Gelöscht-Stapel');
+  assert.equal(t.e.cardInstances.find(c => c.name === 'Boulder in a Bottle' && c.zone === 'support').zoneSlot, 2);
+  assert.ok(t.events.filter(([n, d]) => n === 'play_zone_animation' && d.type === 'falling_boulder').every(([, d]) => d.zoneSlot !== 2), 'Steinschlag nur auf die übrigen Zonen');
+});

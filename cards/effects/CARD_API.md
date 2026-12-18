@@ -28458,3 +28458,12 @@ Creature (Normal, **Lv0** — vorher Lv1, 30 HP): „Any damage the correspondin
 * **Umgesetzt (Audit über alle 135 Skripte mit Held-Ziel und Zonenplatzierung):** Mummy Maker Machine, Mummy Token, Boulder in a Bottle (Fels landet in der gewählten Zone, alle freien werden blockiert), Rha'Bi (verdeckte Karte), Fern, the Liberated Fairy (Wirt/Zone; `moeglicheWirte` liefert `frei`), Idej Projector (`attachIdejCardToHero(…, { slot })`), Tea und Reflection (Anhängsel-Status: `engine.anhaengselUmziehen(…, { zoneSlot })`).
 * **Bewusst ohne Zonenwahl:** feste Helden (Anwender/Caster, Idej Lords am Spielstart), reine Schaden-/Status-/Heil-Picker, Kontrollwechsel (Karten bleiben liegen), Ability-Zonen, Dream World Portal (hängt den Helden an eine Kreatur, keine Zone). Die CPU bekommt bei Boulder, Tea und Reflection nur die Heldenziele (kein Zonen-Modell in ihrer Zielwahl).
 * **Wächter:** `test/zonen-wahl.test.js`.
+
+
+---
+
+### Boulder in a Bottle: Flug in die Zone, Sparrow nimmt ihn vom Brett (18.12.2026)
+
+* **Flug:** Die Handkarte fliegt direkt in ihre Support Zone (`_potion-hand-flight.js › fruehAbflugZuZone`, Marker `ps._resolvingCard.fruehFlug` — der Server sendet danach keinen Flug zum Gelöscht-Stapel) und wird dort zur Kreatur; der Steinschlag (`falling_boulder`) trifft nur die ÜBRIGEN freien Zonen, die danach gesperrt sind. Landezone: die gewählte freie Zone, sonst der übliche Landeplatz (Mitte bei drei freien).
+* **Sparrow, the Bumbling Buffoon:** Liegt der Fels als Kreatur in einer Zone (`gs._boulderSelbstPlatziert` = Instanz-Id, unabhängig von der Hook-Reihenfolge und von `ctx.placed`), darf Sparrow ihn anbieten; der Fels fliegt aus SEINER Zone direkt auf die Ability (`from: 'support'`), gibt sein Kreaturen-Dasein auf (Zone leer, Platzhalter über `onCardLeaveZone` frei, Instanz weg) und liegt dort als Ability-Kopie (`_sparrowTrank`). Nie über den Gelöscht-Stapel, keine Geisterkopie. Sparrow, the Buffoon of the Treasure Cave beschwört ihn nicht noch einmal als Potion-Kreatur.
+* **Wächter:** `test/sparrow-treasure-cave.test.js`.
