@@ -162,3 +162,24 @@ test('Defending the Gate schützt NUR Support-Zonen: Ability in einer Ability Zo
   await S.onHeroEffect(u.ctx());
   assert.equal(gate2.length, 1, 'Support Zone: das Tor darf reagieren');
 });
+
+test('Ability in einer SUPPORT Zone (Xal, Xalibur): ist eine Support-Zone-Karte — das Tor darf reagieren, und die Ability wandert auf die Hand', async () => {
+  const t = neu(); t.antwort.N = 2; t.antwort.wahl = 'take';
+  t.gs.players[1].supportZones[0][0] = ['Divinity'];
+  const ab = t.e._trackCard('Divinity', 1, 'support', 0, 0);
+  assert.equal(t.e.istAbilityImSupport(ab), true, 'Testaufbau: Ability in einer Support Zone');
+  const gate = [];
+  t.e._triggerGateCheck = async (...a) => { gate.push(a); return false; };
+  t.antwort.gewaehlt = ab;
+  assert.equal(await S.onHeroEffect(t.ctx()), true);
+  assert.equal(gate.length, 1, 'Support Zone → das Tor wird gefragt');
+  assert.ok(t.gs.players[0].hand.includes('Divinity'));
+  // Und ist das Tor aktiv, schützt es sie wirklich
+  const u = neu(); u.antwort.N = 2; u.antwort.wahl = 'take';
+  u.gs.players[1].supportZones[0][0] = ['Divinity'];
+  const ab2 = u.e._trackCard('Divinity', 1, 'support', 0, 0);
+  u.e._triggerGateCheck = async () => true; u.e._isGateShielded = () => true;
+  u.antwort.gewaehlt = ab2;
+  await S.onHeroEffect(u.ctx());
+  assert.ok(!u.gs.players[0].hand.includes('Divinity'), 'vom Tor geschützt');
+});
