@@ -12969,6 +12969,8 @@ class GameEngine {
     }
     if (amount > 0 && target.zone === 'support' && this.healAsDamageActive(target)) {
       this.log('heal_reversed', { source: source?.name, target: target.name, amount, by: 'Anti Grav Trap' });
+      this._heilUmkehrNote(target);
+      if (this._rettungsHeilungZiele?.has(target)) return;   // Rettungsheilung („fully heal instead"): kein Schaden mitten im Todesfenster, die Rettung scheitert (s. `rettungsHeilung`)
       await this.actionDealCreatureDamage(source, target, amount, 'other');
       return;
     }
@@ -43847,11 +43849,39 @@ this._deathWatch = (this._deathWatchStack || []).length
     return null;
   }
 
+  /** Zählt Umkehrungen je Ziel (Inverted Centaur, Anti Grav Trap): Aufrufer, die „heile voll" ERSETZEN, prüfen damit, ob die Heilung wirklich eine blieb. */
+  _heilUmkehrNote(target) {
+    if (!target || typeof target !== 'object') return;
+    (this._heilUmkehrZaehler || (this._heilUmkehrZaehler = new WeakMap())).set(target, (this._heilUmkehrZaehler.get(target) || 0) + 1);
+  }
+
+  /** Würde eine Heilung dieser Kreatur JETZT zu Schaden (Inverted Centaur des Gegners oder Anti-Grav-Marke)? */
+  healWuerdeUmgekehrt(inst) {
+    return !!inst && (this.healAsDamageActive(inst) || !!this.healInverterFuer(inst.controller ?? inst.owner));
+  }
+
+  /**
+   * ★ „Fully heal INSTEAD" (Great Immortal Hydra, Infallible Oracle Pythia, Animal Training): die Heilung läuft über `actionHealCreature` (Sperren, Haken, Inverted Centaur, Anti Grav Trap).
+   * Liefert true, wenn sie eine HEILUNG blieb; false, wenn sie zu Schaden umgekehrt wurde. KEINE Endlosschleife: die Umkehr wird einmal gezählt, nie erneut angeboten, und mit
+   * `opts.ohneSchaden` (Rettung im Todesfenster: Hydra, Pythia) fällt der Umkehr-Schaden ganz weg — die Rettung scheitert, der ursprüngliche tödliche Treffer landet wie sonst (kein Schaden
+   * mitten im Todesfenster, kein erneutes Rettungsangebot). Ohne die Option (Animal Training, die Kreatur ist schon übernommen) wirkt der Umkehr-Schaden normal.
+   */
+  async rettungsHeilung(source, inst, betrag, opts = {}) {
+    if (!inst) return false;
+    const vorher = this._heilUmkehrZaehler?.get(inst) || 0;
+    if (opts.ohneSchaden) (this._rettungsHeilungZiele || (this._rettungsHeilungZiele = new WeakSet())).add(inst);
+    try { await this.actionHealCreature(source, inst, betrag); }
+    finally { this._rettungsHeilungZiele?.delete(inst); }
+    return (this._heilUmkehrZaehler?.get(inst) || 0) === vorher;
+  }
+
   /** Wandelt die Heilung in Schaden (Typ `other`, Quelle = der Heiler); true = erledigt (der Aufrufer bricht die Heilung ab). Animation `inverted_heal` auf dem Ziel, Schaden beim Einschlag. */
   async _healUmgekehrtDurchZentaur(source, target, kind, zielKontrolleur, heroIdx, amount) {
     const zentaur = this.healInverterFuer(zielKontrolleur);
     if (!zentaur) return false;
     this.log('heal_reversed', { source: source?.name, target: kind === 'hero' ? this._heroLabel(target) : target.name, amount, by: zentaur.name });
+    this._heilUmkehrNote(target);
+    if (kind === 'creature' && this._rettungsHeilungZiele?.has(target)) return true;   // Rettungsheilung: die Umkehr lässt die Rettung scheitern, ohne Schaden im laufenden Todesfenster
     if (!this._inMctsSim && !this._fastMode) {
       this._broadcastEvent('play_zone_animation', {
         type: 'inverted_heal', owner: kind === 'hero' ? zielKontrolleur : this.physicalSide(target), heroIdx, zoneSlot: kind === 'creature' ? target.zoneSlot : -1,

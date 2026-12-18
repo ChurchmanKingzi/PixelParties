@@ -191,10 +191,14 @@ module.exports = {
     if (maxHp > 0) {
       // Nur heilen, wenn wirklich HP fehlen: eine unversehrte Creature bekäme sonst eine grüne „+0" (Al 28.10.); der Zustand „voll" ist dann schon erreicht.
       if ((inst.counters.currentHp ?? 0) < maxHp) {
-        await engine.actionHealCreature({ name: CARD_NAME, owner: pi, controller: pi }, inst, maxHp);
-        if ((inst.counters.currentHp ?? 0) < maxHp) inst.counters.currentHp = maxHp;   // engine-direkt-ok: Ersetzung „fully heal instead" der eigenen Attack — sie ist danach voll geheilt, auch wenn der Heilweg gesperrt war; Tor war die Übernahme (`actionTransferCreature`)
+        // Wird die Heilung umgekehrt (Inverted Centaur des Gegners), wirkt sie als Schaden (die Kreatur ist schon übernommen, kein Todesfenster) und wird NICHT auf das Maximum genagelt.
+        const geheilt = await engine.rettungsHeilung({ name: CARD_NAME, owner: pi, controller: pi }, inst, maxHp);
+        if (geheilt && inst.zone === 'support' && (inst.counters.currentHp ?? 0) < maxHp) inst.counters.currentHp = maxHp;   // engine-direkt-ok: Ersetzung „fully heal instead" der eigenen Attack — sie ist danach voll geheilt, auch wenn der Heilweg gesperrt war; Tor war die Übernahme (`actionTransferCreature`)
       }
     }
+
+    // Die umgekehrte Heilung kann die übernommene Kreatur besiegt haben: dann gibt es nichts mehr zu negieren oder zu zeigen (die Niederlage ist ersetzt und zugleich durch den Umkehr-Schaden eingetreten).
+    if (inst.zone !== 'support' || !engine.cardInstances.includes(inst)) { engine.log('animal_training_control_lost', { creature: inst.name }); engine.sync(); return true; }
 
     // ── Negierung bis zum Ende dieses Zuges (Dark Gear/Diplomacy: unverhinderbar, eigene Kosten) ──
     await engine.actionNegateCreature(inst, CARD_NAME, {
