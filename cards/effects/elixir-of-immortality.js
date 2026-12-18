@@ -680,14 +680,14 @@ async function removeElixir(engine, pi, perm) {
   // ★ 28.8., Als Befund: ohne diesen Vorab-Flug verschwindet das
   // Permanent einfach, statt sichtbar in den Deleted Pile zu fliegen.
   // Feldform wie im Permanent-Zweig von `actionDestroyCard`:
-  // `fromPermId` ist die INSTANZ-Id, nicht die des Permanents.
+  // `fromPermId` ist die Id des Permanent-EINTRAGS (`perm.id`) — live geprueft 22.12.2026: mit der Instanz-Id fand der Client das Element nicht und der Flug entfiel.
   // Besitzer-Regel (CARD_API): eine gestohlene Karte geht in den Loeschstapel ihres BESITZERS (`resolve` hat ihn am Permanent vermerkt).
   const besitzerIdx = Number.isInteger(perm.besitzer) ? perm.besitzer : (inst ? engine.kartenBesitzerVon(inst) : pi);
   const pilePs = engine.gs.players[besitzerIdx] || ps;
   engine._broadcastEvent('play_pile_transfer', {
     owner: pi, cardName: 'Elixir of Immortality',
     from: 'permanent', to: 'deleted',
-    fromPermId: inst ? inst.id : perm.id,
+    fromPermId: perm.id,   // das Brett (`data-perm-id`) kennt das Permanent unter der Id seines Eintrags, NICHT unter der Instanz-Id (sonst fliegt gar nichts los)
     ...(pilePs !== ps ? { toOwner: besitzerIdx } : {}),
   });
   if (idx >= 0) ps.permanents.splice(idx, 1);

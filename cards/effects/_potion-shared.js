@@ -71,7 +71,14 @@ async function loesePotionAusKern(engine, pi, potionName) {
     ? script.targetingConfig(gs, pi)
     : (script.targetingConfig || {});
 
+  // ★ Die Auswahlregeln der Potion (`maxPerType`, `exclusiveTypes`, `uniqueBy` …) gehören MIT in die Abfrage: vorher stand hier `maxTotal: undefined`, sobald die Potion `maxPerType` hatte
+  // (Healing Potion), und die Regeln erreichten den Client nie — der Picker nahm unbegrenzt viele Ziele zugleich, statt beim Klick auf ein anderes Ziel zu WECHSELN.
+  // Obergrenze = ausdrückliches `maxTotal`/`selectCount`, sonst aus `maxPerType` (mit `exclusiveTypes`: das größte Typlimit, sonst die Summe), sonst 1.
+  const typLimits = Object.values(cfg.maxPerType || {}).filter(n => Number.isFinite(n));
+  const obergrenze = cfg.maxTotal ?? cfg.selectCount
+    ?? (typLimits.length ? (cfg.exclusiveTypes ? Math.max(...typLimits) : typLimits.reduce((x, y) => x + y, 0)) : 1);
   const gewaehlt = await engine.promptEffectTarget(pi, ziele, {
+    ...cfg,
     title: potionName,
     description: cfg.description || `Choose a target for ${potionName}.`,
     confirmLabel: cfg.confirmLabel || '✨ Resolve!',
@@ -79,7 +86,7 @@ async function loesePotionAusKern(engine, pi, potionName) {
     // NICHT abbrechbar: die Karte sagt "immediately resolve one of
     // them". Die Wahlfreiheit lag in der Abfrage davor.
     cancellable: false,
-    maxTotal: cfg.maxPerType ? undefined : 1,
+    maxTotal: obergrenze,
   });
   if (!gewaehlt || !gewaehlt.length) return false;
 

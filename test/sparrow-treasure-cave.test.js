@@ -249,3 +249,15 @@ test('Colored-Snow-Weg (Hook ohne pileOwner): direkt als Creature, placed', asyn
   assert.equal(ctx.placed, true);
   assert.ok(t.e.cardInstances.some(c => c.zone === 'support' && c.name === 'Poison Vial'));
 });
+
+test('Zielwahl über loesePotionAus (Potion-Kreatur, Launcher, Mystic) gibt die Auswahlregeln weiter: Healing Potion = EIN Ziel, Klick auf ein anderes wechselt', async () => {
+  const { loesePotionAus } = require('../cards/effects/_potion-shared');
+  const t = neu();
+  let cfg = null;
+  t.e.promptEffectTarget = async (pi, liste, c) => { cfg = c; return [liste.find(x => !x.ineligible).id]; };
+  await loesePotionAus(t.e, 0, 'Healing Potion', { ohneSparrow: true });
+  assert.equal(cfg.maxTotal, 1, 'Obergrenze 1 (exclusiveTypes + maxPerType 1)');
+  assert.deepEqual(cfg.maxPerType, { hero: 1, equip: 1 });
+  assert.equal(cfg.exclusiveTypes, true);
+  assert.equal(cfg.greenSelect, true);
+});

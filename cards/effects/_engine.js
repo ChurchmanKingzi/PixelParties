@@ -16732,7 +16732,7 @@ class GameEngine {
         };
         if (opts.flightStyle) payload.flightStyle = opts.flightStyle;   // Karte mit eigenem Abgangs-Flug (Assault for Teocuilatl: `'assault'`, Client app-fx-83)
         if (fromZone === ZONES.PERMANENT) {
-          payload.fromPermId = targetCard.id;
+          payload.fromPermId = targetCard.counters?.permId || targetCard.id;   // Id des Permanent-Eintrags (`data-perm-id`), nicht der Instanz (22.12.2026)
         } else if (fromZone !== ZONES.SURPRISE) {
           payload.fromSlotIdx = targetCard.zoneSlot;
         }
