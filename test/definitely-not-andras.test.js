@@ -203,3 +203,23 @@ test('Kugelhagel und Folgetreffer: nur Ziele MIT Trefferpunkten — keine Equips
   assert.ok(ziele.every(z => z.kind === 'hero' || z.zoneSlot === 0 || z.zoneSlot === 1));
   assert.ok(!ziele.some(z => z.heroIdx === 2 && z.kind === 'creature'), 'nichts unter Held 2');
 });
+
+test('Attacks, die eigene ODER gegnerische Ziele treffen können (Midnight Assault): defaulten auf die Gegner, keine Wahl', async () => {
+  const t = neu();
+  t.gs.players[0].supportZones[1][0] = ['Archer'];
+  const eigener = t.e._trackCard('Archer', 0, 'support', 1, 0);
+  let gefragt = 0;
+  t.e._getCpuTargetResponse = async (liste) => { gefragt++; return [liste[0].id]; };
+  await spieleAttack(t, 'Midnight Assault');
+  assert.equal(gefragt, 0, 'keine Zielwahl');
+  assert.ok(t.archer.zone !== 'support' || (t.archer.counters.currentHp ?? 1) <= 0, 'gegnerische Kreatur besiegt');
+  assert.ok(eigener.zone === 'support' && !((eigener.counters.currentHp ?? 1) <= 0), 'eigene Kreatur unberührt');
+});
+
+test('Folgetreffer fragen nie: eine Wahl im Rumpf nimmt das feste Ziel oder wählt nichts', async () => {
+  const t = neu();
+  t.gs._zielAutomatik = true; t.gs._zweitzielId = 'hero-1-1';
+  const liste = [{ id: 'hero-1-0', type: 'hero', owner: 1, heroIdx: 0 }, { id: 'hero-1-1', type: 'hero', owner: 1, heroIdx: 1 }];
+  assert.deepEqual(await t.e.promptEffectTarget(0, liste, { title: 'X' }), ['hero-1-1']);
+  assert.deepEqual(await t.e.promptEffectTarget(0, [liste[0]], { title: 'X' }), [], 'das feste Ziel wird nicht angeboten: nichts gewählt');
+});

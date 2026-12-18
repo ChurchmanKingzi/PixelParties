@@ -38632,10 +38632,21 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async _trefferAlleAuto(playerIdx, validTargetsAlle, config) {
     let validTargets = validTargetsAlle;
-    const q = config?._quellObjekt;
-    if (!q || typeof q !== 'object' || config._waehlbarProbe || config._sondeListe || config._nurListe) return null;
-    if (config.isBuff || config.isHeal || config.isHealing || config.allowOwnSide || config.selfDamage) return null;
+    if (!config || config._waehlbarProbe || config._sondeListe || config._nurListe) return null;
+    if (config.isBuff || config.isHeal || config.isHealing || config.selfDamage) return null;
     if (!Array.isArray(validTargets) || validTargets.length === 0) return null;
+    let q = config._quellObjekt;
+    if (!q || typeof q !== 'object') {
+      // Eigene Zielwahlen der Attack-Skripte (ohne `_quellObjekt`, z. B. Midnight Assault: „any Creature or a Hero …"): nur, wenn die Liste EIGENE und GEGNERISCHE Ziele mischt — „jede Attack, die eigene
+      // oder gegnerische Ziele treffen kann, defaultet auf alle Gegner". Reine Gegner-Listen anderer Wahlen (Alliance: „choose a Hero", Ultimate Destroyer Punch …) bleiben echte Entscheidungen.
+      const geg = new Set(this.opponentsOf(playerIdx));
+      q = this._umgebungsQuelle(playerIdx, config);
+      const _istTreffer = !!(q?.name && loadCardEffect(q.name)?.zielwahlIstTreffer);   // Skript-Flag: DIESE Wahl ist die Zielwahl der Attack (Ultimate Destroyer Punch), nicht irgendeine Entscheidung
+      if (!_istTreffer && !(validTargets.some(t => geg.has(this.zielSeite(t))) && validTargets.some(t => !geg.has(this.zielSeite(t))))) return null;
+      const w = this.gs._wirkerSeite;
+      if (q && w && w.pi === playerIdx && !(q.heroIdx >= 0)) q = { ...q, heroIdx: w.heroIdx, heroOwner: w.heroOwner ?? playerIdx };
+      if (!q) return null;
+    }
     const cd = q.name ? this._getCardDB()[q.name] : null;
     if (!cd || cd.cardType !== 'Attack') return null;
     const seite = q.heroOwner ?? q.owner ?? q.controller;
@@ -38652,8 +38663,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     const waehlbar = validTargets.filter(t => t && ok.has(t.id) && !t.ineligible);
     if (waehlbar.length === 0) return null;
     // Nach-Ziel-Fenster einmal mit ALLEN wählbaren Zielen (Reverse Prism braucht „mehrere Ziele").
-    if (waehlbar.length >= 2 && this.gs._alleZielePre !== q.id && !this._inPostTargetWindow) {
-      this.gs._alleZielePre = q.id;
+    if (waehlbar.length >= 2 && this.gs._alleZielePre !== (q.id ?? q.name) && !this._inPostTargetWindow) {
+      this.gs._alleZielePre = (q.id ?? q.name);
       const helden = waehlbar.filter(t => t.type === 'hero');
       const kreaturen = waehlbar.filter(t => t.type === 'equip' && (t.cardInstance || t._cardInstance) && this._istKreaturenInstanz?.(t.cardInstance || t._cardInstance));
       this._inPostTargetWindow = true;
@@ -38673,6 +38684,12 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   async promptEffectTarget(playerIdx, validTargets, config = {}) {
+    // ★ Definitely not Andras, Folgetreffer (`gs._zielAutomatik` + `_zweitzielId`): jede Wahl im Rumpf der wiederholten Attack nimmt das feste Ziel, wenn es angeboten wird — sonst wird nichts gewählt (die Wahl betrifft
+    // etwas anderes als dieses Ziel). Es wird nie gefragt.
+    if (this.gs._zielAutomatik && this.gs._zweitzielId && Array.isArray(validTargets) && !config?._waehlbarProbe && !config?._sondeListe && !config?._nurListe) {
+      const _ft = validTargets.find(x => x && x.id === this.gs._zweitzielId && !x.ineligible);
+      return _ft ? await this._zielwahlAbschliessen(playerIdx, validTargets, config, [_ft.id]) : [];
+    }
     // ★ Definitely not Andras: keine Zielwahl für Attacks eines Helden mit `trefferAlle` (siehe `_trefferAlleAuto`).
     { const _auto = await this._trefferAlleAuto(playerIdx, validTargets, config); if (_auto) return _auto; }
     // ★ INFIGHTING: die erste Wahl einer Creature im laufenden Effekt wird gemerkt (`festesZiel`) — Wiederholungen gehen automatisch gegen sie (Weiche im Kern).
