@@ -234,6 +234,16 @@
       "deckId": "sample-Structure Deck End of the World",
       "id": "prophecy-fulfilled",
       "name": "Prophecy Fulfilled"
+    },
+    {
+      "deckId": "planned:rubin",
+      "id": "cinder-brood",
+      "name": "Cinder Brood"
+    },
+    {
+      "deckId": "planned:echo",
+      "id": "salt-squall",
+      "name": "Salt Squall"
     }
   ]
 }
