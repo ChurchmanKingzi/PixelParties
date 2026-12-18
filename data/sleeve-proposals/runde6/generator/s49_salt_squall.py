@@ -16,8 +16,8 @@ findcards.py für „The Salt Dunes“ (MotiveMoe 106, MotiveGrailWar 16) sind F
         salt_worm.py). Salt Shark: …/salt-shark.png (35×12, Flosse + Körperschatten; der rechte gespiegelt).
   Salzsturm: public/areas/the-salt-dunes/sturm-a.png + sturm-b.png (Sturmstreifen der Area, nebeneinander gekachelt).
   Salzgrau: Palette der Kartenkunst „The Salt Dunes“ (148…204 grau).
-Selbst gezeichnet: Sturmhimmel (geordnet gerastert), ferne Dünen, Rippel der Salzebene, Salzwall um den Fuß des
-Wurms, Schatten.
+Selbst gezeichnet: Sturmhimmel (geordnet gerastert), ferne Dünen, Rippel der Salzebene, Schatten,
+Dunst über dem Salt Worm (Luftperspektive: in die Himmelsfarbe gemischt, drei gerasterte Töne, Fuß hinter den fernen Dünen).
 
 Skalierung (Tiefenebenen):
   Himmel, Dünen, Salzebene, Salt Worm, Salt Sharks, Sturmstreifen, Bodenschatten – 2×-Raster (125×175)
@@ -61,6 +61,30 @@ for y in range(H):
         t = min(1.0, y / HOR)
         P.a[y, x, :3] = mix(SKY_T, SKY_B, dith(t ** 1.2, x, y, 6))
 
+# ------------------------------------------------------------------ Salt Worm (2×): weit hinter dem Horizont, im Dunst
+# Ferne und Größe durch Luftperspektive (Nutzer-Wunsch): Der Wurm steigt HINTER der fernsten Dünenreihe auf – sein Fuß
+# ist von den Dünen verdeckt – und ragt trotzdem fast bis an den oberen Rand: winzige Dünen, riesiger Körper.
+# Keine Abdunklung und keine Unschärfe: Jeder Wurm-Pixel wird stark in die Himmelsfarbe seiner Höhe gemischt und auf
+# drei Dunst-Töne reduziert (geordnetes Dithering), Kontrast und Detail gehen dabei verloren. Nur die roten Augen glimmen
+# kräftiger durch den Dunst.
+WX, WY = 18, HOR - 4 - worm.shape[0] + 10          # Fuß (unterste 10 Zeilen) liegt hinter den fernen Dünen
+HAZE = 0.62                                         # Anteil Himmelsfarbe
+for y, x in zip(*np.where(worm[:, :, 3] > 0)):
+    X, Y = WX + x, WY + y
+    if not (0 <= X < W and 0 <= Y < H): continue
+    c = worm[y, x, :3].astype(float)
+    sky = np.array(mix(SKY_T, SKY_B, min(1.0, Y / HOR) ** 1.2), float)
+    lum = (c @ (0.3, 0.59, 0.11)) / 255.0
+    eye = c[0] > c[1] + 50                           # rote Augen
+    if eye:
+        out = c * 0.55 + sky * 0.45
+    else:
+        # drei Dunst-Töne: dunkel / mittel / hell, gerastert zwischen den Stufen
+        q = dith(lum, X, Y, 3)
+        tone = (sky * 0.80, sky * 0.92 + 6, sky * 1.0 + 18)[min(2, int(q * 2 + 0.001))]
+        out = c * (1 - HAZE) + np.array(tone) * HAZE
+    P.a[Y, X, :3] = np.clip(out, 0, 255).astype(np.uint8)
+
 # ferne Dünen (zwei Reihen, blass im Dunst)
 for x in range(W):
     h1 = HOR - 6 + 3 * math.sin(x / 11.0 + 0.4) + 2 * math.sin(x / 5.3)
@@ -88,25 +112,6 @@ def shadow(pl, cx, cy, rx, ry, col=(110, 110, 120), a=255):
                 pl.px(x, y, col, a)
 
 
-# ------------------------------------------------------------------ Salt Worm (2×) bäumt sich hinter Echo aus der Ebene
-WX, WY = 18, 101 - worm.shape[0]                    # Fuß (Zeile 82) steckt bei y 100 im Salz
-P.paste(worm, WX, WY)
-# halbtransparente dunkle Ebene über dem Wurm: er steht weit hinten und ist in Wahrheit riesig (Nutzer-Wunsch)
-for y, x in zip(*np.where(worm[:, :, 3] > 0)):
-    P.blend(WX + x, WY + y, (38, 38, 50), 0.5)
-# aufgeworfener Salzwall um den Fuß: flacher Hügel, oben hell, unten mit Schattenkante; verdeckt die Fußkante
-FX = WX + 72
-for x in range(FX - 30, FX + 31):
-    t = abs(x - FX) / 30.0
-    top = 101 - 5.0 * (1 - t ** 2) ** 0.8
-    for y in range(int(round(top)), 103):
-        if y == int(round(top)): c = (222, 222, 226)
-        elif y >= 102: c = SALT[1]
-        else: c = SALT[5] if (x + y) % 2 else SALT[4]
-        P.px(x, y, c)
-    P.px(x, 103, (140, 140, 150))
-
-
 # Salt Sharks (2×) ziehen links und rechts durch die Salzebene (Flosse + Körperschatten im Salz)
 # rechts zieht einer nach rechts davon, links einer nach links – beide Flossen frei neben Echo
 P.paste(flip(shark), 79, 110)
@@ -126,13 +131,11 @@ for x in range(W):
 
 # ------------------------------------------------------------------ Salzsturm (2×): Streifen aus der Area „The Salt Dunes“
 SW = np.concatenate([st_a, st_b], 1)[:, :, :]       # 256×300
-WM = np.zeros((H, W), bool)                          # Wurm-Maske: dort nur halb deckend, damit Augen und Maul lesbar bleiben
-WM[WY:WY + worm.shape[0], WX:WX + worm.shape[1]] = worm[:, :, 3] > 0
 for y in range(H):
     for x in range(W):
         s_ = SW[(y + 40) % 300, (x + 30) % 256]
         if s_[3] and P.a[y, x, 0] < 230:
-            P.blend(x, y, s_[:3], 0.4 if WM[y, x] else (1.0 if y < HOR else 0.75))
+            P.blend(x, y, s_[:3], 1.0 if y < HOR else 0.75)
 
 # Echos Schatten auf der Düne (2×), unter seinem eigenen Sprite-Schatten
 shadow(P, 62.5, 160.5, 19, 2.6, (132, 130, 140))
