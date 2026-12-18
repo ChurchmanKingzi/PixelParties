@@ -38623,7 +38623,56 @@ this._deathWatch = (this._deathWatchStack || []).length
     });
   }
 
+  /**
+   * ★ Definitely not Andras, the Human Weapon (Heldenvertrag `trefferAlle`): „This Hero's Attacks hit all targets your opponent controls" — die Zielwahl SEINER Attacks entfällt, es gibt nichts zu wählen
+   * (Einzelwahl, Mehrfachwahl, Whirlwind Strike …). Die Engine nimmt die ersten regelkonformen Ziele selbst (`baueZielAuswahl`); die übrigen trifft der Folgetreffer (`_second-target-shared.js › alleZieleTreffen`).
+   * Ausnahme Reverse Prism & Co.: das Nach-Ziel-Fenster bekommt EINMAL die vollständige Liste aller wählbaren gegnerischen Ziele (nicht nur das automatisch gewählte), damit Reaktionen, die „mehrere Ziele"
+   * verlangen, auch gegen ihn greifen — ihre eigene Wahl (z. B. „Your opponent chooses one of those targets") bleibt eine echte Abfrage.
+   * Rückgabe `null` = nicht zuständig (normale Zielwahl).
+   */
+  async _trefferAlleAuto(playerIdx, validTargets, config) {
+    const q = config?._quellObjekt;
+    if (!q || typeof q !== 'object' || config._waehlbarProbe || config._sondeListe || config._nurListe) return null;
+    if (config.isBuff || config.isHeal || config.isHealing || config.allowOwnSide || config.selfDamage) return null;
+    if (!Array.isArray(validTargets) || validTargets.length === 0) return null;
+    const cd = q.name ? this._getCardDB()[q.name] : null;
+    if (!cd || cd.cardType !== 'Attack') return null;
+    const seite = q.heroOwner ?? q.owner ?? q.controller;
+    const held = Number.isInteger(seite) && Number.isInteger(q.heroIdx) ? this.gs.players?.[seite]?.heroes?.[q.heroIdx] : null;
+    if (!held?.name || held.hp <= 0 || !heroScriptOf(held)?.trefferAlle || this._isHeroEffectSilenced(seite, q.heroIdx)) return null;
+    const gegner = new Set(this.opponentsOf(q.controller ?? q.owner ?? playerIdx));
+    if (!validTargets.every(t => gegner.has(this.zielSeite(t)))) return null;
+    if (!this.gs._alleZieleLaeuft) require('./_arrows-shared').kugelSchildOeffnen(this);   // Hauptattack: Standardbilder zurückhalten, bis der Kugelhagel beim ersten Treffer läuft
+    // Wählbare Ziele (nach allen Schutz-/Taunt-Markierungen) per Trockenlauf des Kerns — ohne zu fragen.
+    const probe = { ids: null };
+    await this._promptEffectTargetKern(playerIdx, validTargets, { ...config, _waehlbarProbe: probe });
+    const ok = new Set(probe.ids || []);
+    const waehlbar = validTargets.filter(t => t && ok.has(t.id) && !t.ineligible);
+    if (waehlbar.length === 0) return null;
+    // Nach-Ziel-Fenster einmal mit ALLEN wählbaren Zielen (Reverse Prism braucht „mehrere Ziele").
+    if (waehlbar.length >= 2 && this.gs._alleZielePre !== q.id && !this._inPostTargetWindow) {
+      this.gs._alleZielePre = q.id;
+      const helden = waehlbar.filter(t => t.type === 'hero');
+      const kreaturen = waehlbar.filter(t => t.type === 'equip' && (t.cardInstance || t._cardInstance) && this._istKreaturenInstanz?.(t.cardInstance || t._cardInstance));
+      this._inPostTargetWindow = true;
+      try {
+        const pt = await this._checkPostTargetHandReactions(helden.concat(kreaturen), q, { damageType: config.damageType, dealsDamage: true, ausZielwahl: true });
+        if (pt?.effectNegated) {
+          this._negiereLaufendeKarte(q);
+          await this.negationsBilder(q, helden.length ? helden : kreaturen, pt);
+          return [];
+        }
+      } finally { this._inPostTargetWindow = false; }
+    }
+    const n = Math.min(Math.max(1, config.maxTotal ?? 1), waehlbar.length);
+    const gew = this.baueZielAuswahl(waehlbar, config, n);
+    if (!Array.isArray(gew) || gew.length === 0) return null;
+    return await this._zielwahlAbschliessen(playerIdx, validTargets, config, gew);
+  }
+
   async promptEffectTarget(playerIdx, validTargets, config = {}) {
+    // ★ Definitely not Andras: keine Zielwahl für Attacks eines Helden mit `trefferAlle` (siehe `_trefferAlleAuto`).
+    { const _auto = await this._trefferAlleAuto(playerIdx, validTargets, config); if (_auto) return _auto; }
     // ★ INFIGHTING: die erste Wahl einer Creature im laufenden Effekt wird gemerkt (`festesZiel`) — Wiederholungen gehen automatisch gegen sie (Weiche im Kern).
     const fz = this._infightingAktiv(playerIdx);
     const ergebnis = await this._promptEffectTargetKern(playerIdx, validTargets, config);
@@ -67305,6 +67354,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     data = this._rarityMitEreignis(event, data);   // Rarity der fliegenden/aufgedeckten Karte mitgeben (Identitaetsverfolgung, _rarity-track.js)
     // Pfeilsalve: die Standard-Animationen einer Attack mit Pfeilen werden zurueckgehalten und reisen mit `play_arrow_salvo` (Fallback fuer Clients ohne Salve).
     if (event === 'reaction_chain_done' && this._pfeilSchild && !this._pfeilSchild.aktiv && !this._pfeilSchild.fertig) this._pfeilSchild.aktiv = true;   // Pfeilsalve: ab Kettenende scharf
+    if (this._pfeilSchild && this._pfeilSchild.t0 && Date.now() - this._pfeilSchild.t0 > 30000) this._pfeilSchild = this._pfeilSchild.davor || null;   // Sicherheitsnetz: abgelaufenes Kugelhagel-Schild
     if (this._pfeilSchild && this._pfeilSchild.aktiv && require('./_arrows-shared').PFEIL_SCHILD_EVENTE.has(event)) { this._pfeilSchild.puffer.push([event, data, opts, Date.now()]); return; }
     // W6: Tokens fliegen nicht zu einem Stapel, sie zerfallen (`token_disintegrate`, siehe `_tokenZerfallSenden`).
     if (event === 'play_pile_transfer') { data = this._tokenStapelFlug(data); if (!data) return; }

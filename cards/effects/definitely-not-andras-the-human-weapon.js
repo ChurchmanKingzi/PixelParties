@@ -19,6 +19,9 @@
 //  `opponentChoosesTarget`, `fixedTargetCount`), bleiben bei ihrem Ziel. Den ersten Treffer wählt der Spieler wie gewohnt.
 //  Die Zuhörer-Reihenfolge am Hauptwurf bleibt unberührt: der Hauptwurf wertet seine Treffer-Effekte mit dem ersten Ziel aus, die Folgetreffer danach je Ziel.
 //
+//  Zielwahl: ENTFÄLLT für jede Zielwahl seiner Attacks (Heldenvertrag `trefferAlle`, Engine `promptEffectTarget › _trefferAlleAuto`; Einzel- wie Mehrfachwahl, Whirlwind Strike …): die Engine nimmt die ersten regelkonformen
+//  Ziele selbst, den Rest trifft der Folgetreffer. Ausnahme Reverse Prism: sein Nach-Ziel-Fenster bekommt EINMAL die volle Zielliste; die Wahl der Reaktion („Your opponent chooses one of those targets") bleibt eine echte Abfrage.
+//
 //  ── DECKEL ──────────────────────────────────────────────────────────────
 //  Heldenvertrag `attackSchadenDeckel: 100` (Engine `_attackDeckelFuer`): ganz am Ende der Schadensberechnung (nach Boni und Senkungen) — Held- UND Kreaturenpfad, nur Angriffsschaden dieses Helden.
 //
@@ -50,6 +53,7 @@ module.exports = {
   // Vertraege (Engine): Angriffsschaden-Deckel und überschriebene Attack-Animation.
   attackSchadenDeckel: 100,
   kugelhagel: true,
+  trefferAlle: true,        // Engine `_trefferAlleAuto`: keine Zielwahl für seine Attacks (er trifft ohnehin alle)
 
   // ── AUFSTIEG ─────────────────────────────────────────────────────
   ascensionConditionLive: true,

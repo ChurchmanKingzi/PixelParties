@@ -478,12 +478,6 @@ function pfeilSchildOeffnen(engine, chain, link) {
   try {
     if (engine._fastMode || engine._inMctsSim || engine._aborted || !engine.room || !pfeilSalveGewuenscht(engine)) return null;
     const hero = _findAttackerHero(engine, link.owner, chain, true);
-    // ★ Kugelhagel (Definitely not Andras): ein Held mit Heldenvertrag `kugelhagel` überschreibt die Animation JEDER seiner Attacks — das Schild hält die Standardbilder zurück, bis der erste Treffer den Hagel zeigt.
-    if (hero && hero.hp > 0 && require('./_gained-effects-shared').heroScriptOf(hero)?.kugelhagel) {
-      const schildK = { puffer: [], aktiv: true, davor: engine._pfeilSchild || null, kugel: true };
-      engine._pfeilSchild = schildK;
-      return schildK;
-    }
     const kette = hero && _KETTEN.get(hero);
     if (!kette || !pfeilNamen(kette, hero).length) return null;
     const schild = { puffer: [], aktiv: true, davor: engine._pfeilSchild || null };
@@ -509,7 +503,7 @@ function pfeilSchildSchliessen(engine, schild) {
 async function pfeilSalve(engine, source, target, info) {
   try {
     if (!source || !target || engine._fastMode || engine._inMctsSim || engine._aborted || !engine.room) return false;
-    if (engine._pfeilSchild && engine._pfeilSchild.kugel) return await kugelhagel(engine, source);   // Definitely not Andras: der Hagel ersetzt (auch) die Pfeilsalve
+    { const _k = await kugelhagel(engine, source); if (_k !== null) return _k; }   // Definitely not Andras: der Hagel ersetzt (auch) die Pfeilsalve
     const hero = heroFromSource(engine, source);
     const kette = hero && _KETTEN.get(hero);
     if (!kette) return false;
@@ -579,21 +573,44 @@ function kugelhagelZiele(engine, pi) {
   return ziele;
 }
 
-/** Zeigt den Kugelhagel einmal je Attack (erster Treffer). Rückgabe `true`, wenn er lief (oder schon gelaufen ist). */
+/** Hat der Held der Quelle den Heldenvertrag `kugelhagel` (Definitely not Andras), auch als gewonnener Effekt? */
+function kugelhagelHeld(engine, source) {
+  const hero = heroFromSource(engine, source);
+  return !!(hero && hero.hp > 0 && require('./_gained-effects-shared').heroScriptOf(hero)?.kugelhagel);
+}
+
+/** Öffnet das Schild für die Hauptattack (aufgerufen aus der automatischen Zielwahl des Helden, `engine._trefferAlleAuto`): die Standardbilder bis zum ersten Treffer zurückhalten. Geschlossen von `clearArmedArrows`. */
+function kugelSchildOeffnen(engine) {
+  try {
+    if (engine._fastMode || engine._inMctsSim || engine._aborted || !engine.room || !pfeilSalveGewuenscht(engine)) return null;
+    if (engine._pfeilSchild && engine._pfeilSchild.kugel && !engine._pfeilSchild.fertig) return engine._pfeilSchild;
+    const schild = { puffer: [], aktiv: true, davor: engine._pfeilSchild || null, kugel: true, t0: Date.now() };   // `t0`: Sicherheitsnetz — ein vergessenes Schild hält nach 30 s nichts mehr zurück (Engine `_broadcastEvent`)
+    engine._pfeilSchild = schild;
+    return schild;
+  } catch (e) { return null; }
+}
+
+/**
+ * Zeigt den Kugelhagel einmal je Attack (erster Treffer). Rückgabe `null` = nicht zuständig (Held ohne Vertrag), `true` = lief / lief schon / Folgetreffer, `false` = nicht gezeigt (niemand spielt ihn).
+ * Unabhängig vom Schild: der Hagel selbst hängt nur am Heldenvertrag; „einmal je Attack" über die Identität des Wurfprotokolls der Hauptattack.
+ */
 async function kugelhagel(engine, source) {
   try {
-    const schild = engine._pfeilSchild;
-    if (!schild || !schild.kugel) return false;
-    if (schild.gespielt) return true;                    // Folgetreffer: kein zweiter Hagel, keine Wartezeit
-    if (!pfeilSalveGewuenscht(engine)) { pfeilSchildSchliessen(engine, schild); return false; }   // niemand zeigt ihn: die Standardbilder laufen
+    if (!source || !kugelhagelHeld(engine, source)) return null;
+    const gs = engine.gs;
+    if (gs._alleZieleLaeuft) return true;                // Folgetreffer: kein zweiter Hagel, keine Wartezeit
+    const schluessel = gs._spellDamageLog || null;
+    if (schluessel && engine._kugelSchluessel === schluessel) return true;   // dieser Wurf hat seinen Hagel schon gehabt
+    const schild = (engine._pfeilSchild && engine._pfeilSchild.kugel) ? engine._pfeilSchild : null;
+    if (!pfeilSalveGewuenscht(engine)) { if (schild) pfeilSchildSchliessen(engine, schild); return false; }   // niemand zeigt ihn: die Standardbilder laufen
     const pi = source.controller ?? source.owner;
     const ziele = kugelhagelZiele(engine, pi);
     if (!ziele.length) return false;
-    schild.gespielt = true;
-    schild.puffer = []; schild.aktiv = true;             // die zurückgehaltenen Standardbilder werden verworfen; das Schild bleibt bis zum Ende der Attack offen (Folgetreffer-Bilder)
+    engine._kugelSchluessel = schluessel;
+    if (schild) { schild.gespielt = true; schild.puffer = []; schild.aktiv = true; }   // zurückgehaltene Standardbilder verwerfen; das Schild bleibt bis zum Ende der Attack offen
     engine._broadcastEvent('play_bullet_storm', {
       srcOwner: source.heroOwner ?? source.owner, srcHeroIdx: source.heroIdx, targets: ziele,
-      seed: ((engine.gs?.turn || 1) * 97 + (engine._damageCallsTotal || 0) * 13) & 0xffff,
+      seed: ((gs.turn || 1) * 97 + (engine._damageCallsTotal || 0) * 13) & 0xffff,
     });
     await engine._delay(KUGELHAGEL_MS);
     return true;
@@ -734,7 +751,7 @@ function pickLastUntriggeredArrowLink(pi, chain, stopIdx = null) {
 }
 
 module.exports = {
-  kugelhagel, kugelhagelZiele, kugelSchildFuerFolgetreffer, kugelSchildVerwerfen, KUGELHAGEL_MS,
+  kugelhagel, kugelhagelZiele, kugelSchildOeffnen, kugelhagelHeld, kugelSchildFuerFolgetreffer, kugelSchildVerwerfen, KUGELHAGEL_MS,
   arrowTriggerCondition,
   attackDealsNoDamage,
   armAttackerWithArrow,

@@ -118,23 +118,26 @@ test('Treffer-Effekt „genau 1 Ziel" läuft je Ziel: Blade of the Frostbringer 
   assert.ok(t.archer.counters.frozen || t.archer.zone !== 'support', 'Kreatur ebenfalls');
 });
 
-test('Anzeige: Heldenvertrag `kugelhagel` öffnet das Schild; der Hagel kommt einmal, Folgetreffer ohne Bild', async () => {
+test('Anzeige: der Kugelhagel läuft GENAU EINMAL je Attack (erster Treffer) über alle 5 Ziele, Folgetreffer ohne Bild und Wartezeit', async () => {
   const t = neu();
   t.e.room = { players: [], spectators: [] };
-  const link = { isInitialCard: true, cardType: 'Attack', owner: 0, casterHeroIdx: 0 };
-  const schild = AR.pfeilSchildOeffnen(t.e, [link], link);
-  assert.ok(schild && schild.kugel, 'Schild offen');
-  t.e._broadcastEvent = (n, d) => t.events.push([n, d]);
-  const src = { name: 'Attack', owner: 0, heroIdx: 0, heroOwner: 0, controller: 0 };
-  const ziele = AR.kugelhagelZiele(t.e, 0);
-  assert.equal(ziele.length, 5, '3 Helden + 2 Kreaturen');
-  assert.equal(await AR.kugelhagel(t.e, src), true);
-  assert.equal(t.events.filter(([n]) => n === 'play_bullet_storm').length, 1);
-  assert.equal(t.events.find(([n]) => n === 'play_bullet_storm')[1].targets.length, 5);
-  await AR.kugelhagel(t.e, src);
-  assert.equal(t.events.filter(([n]) => n === 'play_bullet_storm').length, 1, 'kein zweiter Hagel');
-  AR.pfeilSchildSchliessen(t.e, schild);
-  assert.equal(t.e._pfeilSchild || null, null);
+  const waits = []; t.e._delay = async (ms) => { waits.push(ms); };
+  await spieleAttack(t);
+  const stürme = t.events.filter(([n]) => n === 'play_bullet_storm');
+  assert.equal(stürme.length, 1, 'ein Hagel');
+  assert.equal(stürme[0][1].targets.length, 5, '3 Helden + 2 Kreaturen');
+  assert.equal(stürme[0][1].srcOwner, 0); assert.equal(stürme[0][1].srcHeroIdx, 0);
+  assert.equal(waits.filter(ms => ms === AR.KUGELHAGEL_MS).length, 1, 'die Wartezeit nur einmal');
+  // Eine zweite Attack bekommt ihren eigenen Hagel
+  await spieleAttack(t);
+  assert.equal(t.events.filter(([n]) => n === 'play_bullet_storm').length, 2);
+});
+
+test('Anzeige: ein normaler Held bekommt nie einen Kugelhagel', async () => {
+  const n = neu({ held: 'Alex, Trainer of Heroes' });
+  n.e.room = { players: [], spectators: [] };
+  await spieleAttack(n);
+  assert.equal(n.events.filter(([x]) => x === 'play_bullet_storm').length, 0, 'ein normaler Held: kein Hagel');
 });
 
 test('Client: Handler und Klang für `play_bullet_storm`', () => {
@@ -142,4 +145,35 @@ test('Client: Handler und Klang für `play_bullet_storm`', () => {
   assert.ok(/socket\.on\('play_bullet_storm', onBulletStorm\)/.test(b));
   assert.ok(/socket\.off\('play_bullet_storm', onBulletStorm\)/.test(b));
   assert.ok(/art: 'geschoss'/.test(b));
+});
+
+test('Keine Zielwahl für seine Attacks (Einzelwahl und Whirlwind Strike); ein normaler Held bekommt sie weiter', async () => {
+  const t = neu();
+  let gefragt = 0;
+  t.e._getCpuTargetResponse = async (liste) => { gefragt++; return [liste[0].id]; };
+  await spieleAttack(t);
+  assert.equal(gefragt, 0, 'Attack: kein Zielwähler');
+  const hp = t.gegner.heroes.map(h => h.hp);
+  await spieleAttack(t, 'Whirlwind Strike');
+  assert.equal(gefragt, 0, 'Whirlwind Strike: kein Zielwähler');
+  for (let i = 0; i < 3; i++) assert.ok(t.gegner.heroes[i].hp < hp[i], `Held ${i} von Whirlwind getroffen`);
+  assert.ok(t.cav.counters._damageTakenAmount >= 100 && t.archer.counters._damageTakenAmount > 0, 'Kreaturen getroffen');
+  // Gegenprobe: ohne den Vertrag wird gefragt
+  const n = neu({ held: 'Alex, Trainer of Heroes' });
+  let gefragtN = 0;
+  n.e._getCpuTargetResponse = async (liste) => { gefragtN++; return [liste[0].id]; };
+  n.gs._spellDamageLog = [];
+  const inst = n.e._trackCard('Attack', 0, 'hand', 0, -1);
+  await n.e.runHooks('onPlay', { _onlyCard: inst, playedCard: inst, cardName: 'Attack', zone: 'hand', heroIdx: 0, _skipReactionCheck: true });
+  assert.ok(gefragtN > 0, 'ein normaler Held wählt sein Ziel');
+});
+
+test('Reverse Prism & Co.: das Nach-Ziel-Fenster bekommt einmal die VOLLE Zielliste (nicht nur das automatisch gewählte Ziel)', async () => {
+  const t = neu();
+  const gesehen = [];
+  const orig = t.e._checkPostTargetHandReactions.bind(t.e);
+  t.e._checkPostTargetHandReactions = async (ziele, quelle, opts) => { gesehen.push(ziele.length); return orig(ziele, quelle, opts); };
+  await spieleAttack(t);
+  assert.ok(gesehen.some(n => n >= 5), `volle Liste (3 Helden + 2 Kreaturen) im Fenster: ${gesehen}`);
+  assert.equal(gesehen.filter(n => n >= 5).length, 1, 'genau einmal');
 });
