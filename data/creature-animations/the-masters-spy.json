@@ -2,12 +2,12 @@
   "creature": "The Master's Spy",
   "sheet": "the-masters-spy.png",
   "frameWidth": 32,
-  "frameHeight": 29,
+  "frameHeight": 34,
   "frames": 48,
   "frameMs": 80,
   "loop": true,
   "layout": "horizontal",
-  "padTop": 3,
+  "padTop": 2,
   "padLeft": 3,
   "padRight": 3,
   "padBottom": 2,
@@ -16,6 +16,6 @@
     "x": 6,
     "y": 4,
     "w": 20,
-    "h": 23
+    "h": 28
   }
 }
