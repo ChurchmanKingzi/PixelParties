@@ -161,3 +161,27 @@ test('Puppet-Held (Tri Fecta): seine Puppets verlassen das Brett, danach genau E
   assert.equal(neu0.length, 3, 'ein neuer Satz bei Night, nicht zwei');
   assert.ok(t.events.some(([n, d]) => n === 'play_zone_animation' && d.type === 'shield_bubble'));
 });
+
+test('Tri Fecta absorbiert, Name NICHT angenommen: der gewonnene Puppet-Effekt legt trotzdem seinen Startsatz (und nur einen)', async () => {
+  const P = require('../cards/effects/_puppets-shared');
+  const t = neu({ a: P.TRI_FECTA });
+  P.FECTA_SET.forEach((n, i) => { t.ps.supportZones[1][i] = [n]; t.e._trackCard(n, 0, 'support', 1, i); });
+  await S.hooks.onTurnStart(t.ctx());                                 // Galerie abgebrochen → Night bleibt Night
+  assert.equal(t.night.name, CARD);
+  assert.ok(gainedNames(t.night).includes(P.TRI_FECTA));
+  assert.equal(t.e.cardInstances.filter(c => c.zone === 'support' && c.heroIdx === 1 && P.isPuppetToken(c.name)).length, 0, 'alte Puppets weg');
+  assert.equal(t.e.cardInstances.filter(c => c.zone === 'support' && c.heroIdx === 0 && P.isPuppetToken(c.name)).length, 3, 'neuer Satz bei Night');
+  assert.equal(P.heroHasPuppetEffect(t.night), true);
+  assert.equal(P.playerControlsPuppetHero(t.e, 0), true, 'Luck/Preserve-Counter bleiben erhalten');
+});
+
+test('Gewonnener Puppet-Effekt: ohne Tokens in den Support Zones wird Night sofort besiegt (Text von Tri Fecta)', async () => {
+  const P = require('../cards/effects/_puppets-shared');
+  const t = neu({ a: P.TRI_FECTA });
+  await S.hooks.onTurnStart(t.ctx());
+  for (const tok of t.e.cardInstances.filter(c => c.zone === 'support' && c.heroIdx === 0 && P.isPuppetToken(c.name))) t.e._untrackCard(tok.id);
+  t.ps.supportZones[0] = [[], [], []];
+  const besiegt = await P.checkPuppetHeroDefeat(t.e, 0, 0, null, null);
+  assert.equal(besiegt, true);
+  assert.ok(t.night.hp <= 0);
+});
