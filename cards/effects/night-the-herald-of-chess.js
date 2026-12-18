@@ -21,8 +21,13 @@
 //  ⑤ AUFSTIEG (`engine.performAscension`): die Heldenmarke `_hpBleibtBeiAufstieg` lässt aktuelle UND max HP unverändert (kein Zuschlag der Ascended-Karte); `_nightGewonnen` wird nach dem
 //     Formwechsel als gewonnene Effekte neu vergeben — der zuletzt geltende Name (Umbenennung) wird dabei vom eigenen Effekt zum gewonnenen, nichts geht verloren.
 //
+//  ⑥ PUPPET-HELDEN (Tri Fecta, Tri Ad): ihre Puppet-Tokens verlassen mit dem gelöschten Helden das Brett (`entfernePuppets`, nach `deleteHero`); der gewonnene/übernommene Tri-Fecta-Effekt legt
+//     dann (Name Tri Fecta) EINEN neuen Startsatz in Nights Spalte — nie zwei Sätze.
+//
 //  CPU: nimmt an (Gewinn an Effekten und LP); die Umbenennung bleibt aus (Galerie abbrechbar → Night).
 // ═══════════════════════════════════════════
+
+const { isPuppetHero, isPuppetToken, purgePuppetCountersIfOrphaned } = require('./_puppets-shared');
 
 const CARD_NAME = 'Night, the Herald of Chess';
 
@@ -41,6 +46,18 @@ function andereHelden(engine, seite, heroIdx) {
     raus.push({ idx: i, name: h.name, effekt: engine.heroEffectIdentity(seite, i) || h.name, maxHp: h.maxHp || h.hp || 0 });
   });
   return raus;
+}
+
+/** Alle Puppet-Tokens der Spalte des gelöschten Helden vom Brett nehmen (Tokens verschwinden). */
+async function entfernePuppets(engine, seite, heroIdx) {
+  const tokens = engine.cardInstances.filter(c => c.zone === 'support' && c.heroIdx === heroIdx && isPuppetToken(c.name) && engine.physicalSide(c) === seite);
+  for (const t of tokens) {
+    engine._broadcastEvent('play_zone_animation', { type: 'shield_bubble', owner: seite, heroIdx, zoneSlot: t.zoneSlot });
+  }
+  if (tokens.length) await engine._delay(350);
+  for (const t of tokens) await engine.actionMoveCard(t, 'deleted', -1, -1, { source: CARD_NAME, _skipReactionCheck: true });
+  if (tokens.length) engine.log('night_puppets_removed', { hero: heroIdx, count: tokens.length });
+  return tokens.length;
 }
 
 /** Umbenennen (Heldenobjekt + Heldeninstanz), Skript-Cache zurück, Anfangsroutine des neuen Skripts nachholen. */
@@ -120,6 +137,9 @@ module.exports = {
         if (!h?.name) continue;
         const ok = await engine.deleteHero(seite, a.idx, CARD_NAME, { skipAllDeadCheck: true });
         if (!ok) continue;
+        // Puppet-Helden (Tri Fecta, Tri Ad): ihre Puppets gehören zum gelöschten Helden und verlassen das Brett (sonst stünden sie verwaist da, und der gewonnene Effekt legte einen ZWEITEN Satz an,
+        // sobald Night ihren Namen trägt). Erst NACH dem Löschen: ohne den Helden löst der letzte Token-Abgang keine „no Tokens → defeated"-Niederlage mehr aus.
+        if (isPuppetHero(a.name)) await entfernePuppets(engine, seite, a.idx);
         summeMaxHp += a.maxHp;
         effekte.push(a);
       }
@@ -153,10 +173,11 @@ module.exports = {
         await benennenUm(engine, seite, heroIdx, neuerName);
       }
       await engine.finishGainedHeroEffects(seite, heroIdx);
+      purgePuppetCountersIfOrphaned(engine, pi);   // ohne Tri Fecta/Tri Ad verschwinden Luck/Preserve Counter (Puppet-Regel)
       engine.log('night_merge', { player: gs.players[pi]?.username, deleted: effekte.map(a => a.name), gainedHp: summeMaxHp, renamed: neuerName });
       engine.sync();
     },
   },
 
-  _test: { andereHelden, benennenUm },
+  _test: { andereHelden, benennenUm, entfernePuppets },
 };

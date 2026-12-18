@@ -146,3 +146,18 @@ test('Aufstieg: aktuelle UND max HP ändern sich nicht, die gewonnenen Effekte b
   assert.ok(gainedNames(t.night).includes(BASIS), 'der Effekt des alten Namens bleibt als gewonnener Effekt');
   assert.equal(t.night._hpBleibtBeiAufstieg, undefined, 'Marke verbraucht');
 });
+
+test('Puppet-Held (Tri Fecta): seine Puppets verlassen das Brett, danach genau EIN neuer Satz bei Night (Name Tri Fecta)', async () => {
+  const P = require('../cards/effects/_puppets-shared');
+  const t = neu({ a: P.TRI_FECTA });
+  P.FECTA_SET.forEach((n, i) => { t.ps.supportZones[1][i] = [n]; t.e._trackCard(n, 0, 'support', 1, i); });
+  t.antwort.name = P.TRI_FECTA;
+  await S.hooks.onTurnStart(t.ctx());
+  assert.equal(t.ps.heroes[1].name, null, 'Tri Fecta gelöscht');
+  assert.equal(t.e.cardInstances.filter(c => c.zone === 'support' && c.heroIdx === 1 && P.isPuppetToken(c.name)).length, 0, 'alte Puppets weg');
+  assert.deepEqual(t.ps.supportZones[1].map(z => z.length), [0, 0, 0], 'die Zonen des gelöschten Helden sind leer');
+  assert.equal(t.night.name, P.TRI_FECTA);
+  const neu0 = t.e.cardInstances.filter(c => c.zone === 'support' && c.heroIdx === 0 && P.isPuppetToken(c.name));
+  assert.equal(neu0.length, 3, 'ein neuer Satz bei Night, nicht zwei');
+  assert.ok(t.events.some(([n, d]) => n === 'play_zone_animation' && d.type === 'shield_bubble'));
+});
