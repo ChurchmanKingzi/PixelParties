@@ -1,6 +1,6 @@
 === PIXEL PARTIES DECK ===
 Name: Structure Deck: The Hatchery
-Cover: Flaming Dragonegg
+Cover: Black-Thorn Dragon
 
 == HEROES ==
 Elana, the Rocky Rebel

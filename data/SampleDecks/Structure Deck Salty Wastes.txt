@@ -1,6 +1,6 @@
 === PIXEL PARTIES DECK ===
 Name: Structure Deck: Salty Wastes
-Cover: Salt Shark
+Cover: Salt Ray
 
 == HEROES ==
 Layn, Defender of Deri
