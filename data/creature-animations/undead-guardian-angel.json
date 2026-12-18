@@ -1,15 +1,21 @@
 {
   "creature": "Undead Guardian Angel",
   "sheet": "undead-guardian-angel.png",
-  "frameWidth": 35,
-  "frameHeight": 64,
-  "frames": 72,
+  "frameWidth": 40,
+  "frameHeight": 39,
+  "frames": 48,
   "frameMs": 75,
   "loop": true,
   "layout": "horizontal",
-  "padTop": 2,
-  "padLeft": 2,
-  "padRight": 2,
-  "padBottom": 2,
-  "faceX": 17.5
+  "padTop": 3,
+  "padLeft": 3,
+  "padRight": 3,
+  "padBottom": 4,
+  "faceX": 20.0,
+  "kern": {
+    "x": 9,
+    "y": 5,
+    "w": 22,
+    "h": 30
+  }
 }
