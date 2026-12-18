@@ -5903,7 +5903,7 @@
     "hp": 400,
     "atk": 80,
     "cost": null,
-    "effect": "You must play this Hero from your hand on top of an \"Andras, the Human Weapon\" you control that is equipped with \"Wanted Poster\" while all other Heroes you control are defeated. This condition cannot be ignored or substituted. This Hero's Attacks hit all targets your opponent controls, but they can never deal more than 200 damage.",
+    "effect": "You must play this Hero from your hand on top of an \"Andras, the Human Weapon\" you control that is equipped with \"Wanted Poster\" while all other Heroes you control are defeated. This condition cannot be ignored or substituted. This Hero's Attacks hit all targets your opponent controls, but they can never deal more than 100 damage.",
     "archetype": "",
     "setID": "PP MBS1",
     "banned": "Banned",

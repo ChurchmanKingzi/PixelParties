@@ -3949,6 +3949,8 @@ class GameEngine {
     const listeners = this.cardInstances.filter(c => {
       // If _onlyCard is set, only that specific card fires this hook
       if (hookCtx._onlyCard && c.id !== hookCtx._onlyCard.id) return false;
+      // ★ Definitely not Andras: Folgetreffer-Durchlauf — nur Zuhörer, die ihren Treffer-Effekt je Ziel auslösen („genau 1 Ziel": Blade of the Frostbringer & Co., Skript-Flag `einzelTrefferListener`).
+      if (hookCtx._nurEinzelTreffer && !loadCardEffect(c.counters?._effectOverride || c.name)?.einzelTrefferListener) return false;
       // ★ Darion (Equip-Stapel): die Equip-Skripte erkennen „ICH verlasse die Zone" an Held + Platz der abgehenden Karte (eine Karte je Platz war bisher Gesetz). Liegen mehrere
       // Equips im selben Platz, haelt jedes die Karte des NACHBARN fuer sich selbst und nimmt seine Boni zurueck. Darum hoert beim Abgang eines Equips nur dieses Equip selbst zu —
       // die Stapelnachbarn nicht.
@@ -4734,6 +4736,21 @@ class GameEngine {
    * ist leer (`_fernVakant`), die liegen gebliebenen Anhängsel/Kreaturen sehen weiter ihren Wirt — das lebende ABBILD Ferns (`snap`; beim Zurücklegen wird es
    * zurückgespielt, Änderungen während der Zeit als Ausrüstung bleiben also erhalten). Ohne diese Sicht ginge „Host must be alive" in Gathering Storm & Co. ins Leere.
    */
+  /**
+   * ★ Definitely not Andras, the Human Weapon: Heldenvertrag `attackSchadenDeckel` (Zahl) — Angriffsschaden (`type === 'attack'`) DIESES Helden ist nie größer. Liefert den Deckel oder `null`.
+   * Quelle = Schadensquelle des Treffers (Held-Platz in `source.heroIdx`, Brettseite `heroOwner`/`owner`); gelesen über das (ggf. mit gewonnenen Effekten verschmolzene) Heldenskript.
+   */
+  _attackDeckelFuer(source, type) {
+    if (type !== 'attack' || !source || typeof source !== 'object') return null;
+    const seite = source.heroOwner ?? source.owner ?? source.controller;
+    const hi = source.heroIdx;
+    if (!Number.isInteger(seite) || !Number.isInteger(hi) || hi < 0) return null;
+    const hero = this.gs?.players?.[seite]?.heroes?.[hi];
+    if (!hero?.name || hero.hp <= 0) return null;
+    const dk = heroScriptOf(hero)?.attackSchadenDeckel;
+    return typeof dk === 'number' ? dk : null;
+  }
+
   _wirtsHeld(held, inst) {
     if (held && !held.name && held._fernVakant && inst?.zone === ZONES.SUPPORT) return held._fernVakant.snap || held;
     return held || null;
@@ -6233,7 +6250,9 @@ class GameEngine {
         // ★ W78 (Backstab: Ausführender und Ziel in EINEM Picker): `_nurListe` liefert die fertig gefilterte/markierte Zielliste, ohne zu fragen; `_vorgewaehlt` (Ziel-Id) nimmt eine schon
         // getroffene Wahl und läuft ab hier durch ALLE Fenster (Umleiter, Surprises, Post-Target) — ist die Id nicht (mehr) wählbar, wird normal gefragt.
         if (config._nurListe) return { liste: filteredTargets };
-        const _vorId = (config._vorgewaehlt && filteredTargets.some(t => t.id === config._vorgewaehlt && !t.ineligible)) ? config._vorgewaehlt : null;
+        // ★ Definitely not Andras („hit all targets"): `gs._zielAutomatik` — die Folgetreffer wählen ihr Ziel nicht (das eine übrige Ziel steht in `_zweitzielId`/Liste), es wird ohne Frage genommen.
+        const _autoId = (gs._zielAutomatik && filteredTargets.length === 1 && !filteredTargets[0].ineligible) ? filteredTargets[0].id : null;
+        const _vorId = ((config._vorgewaehlt || _autoId) && filteredTargets.some(t => t.id === (config._vorgewaehlt || _autoId) && !t.ineligible)) ? (config._vorgewaehlt || _autoId) : null;
         const selectedIds = _vorId ? [_vorId] : await engine.promptEffectTarget(effectiveController, filteredTargets, {
           title: config.title || cardInstance.name,
           description: config.description || 'Select a target.',
@@ -11387,6 +11406,8 @@ class GameEngine {
         hookCtx.amount = _augeNeu;
       }
     }
+    // ★ Definitely not Andras, the Human Weapon: „… but they can never deal more than 100 damage" — Heldenvertrag `attackSchadenDeckel`, GANZ am Ende (nach allen Boni und Senkungen).
+    { const _dk = this._attackDeckelFuer(source, type); if (_dk != null && hookCtx.amount > _dk) { this._kettenSenkung(opts?.vollOut, hookCtx.amount, _dk); hookCtx.amount = _dk; } }
     const actualAmount = Math.max(0, hookCtx.amount);
     // Pfeilsalve (nur Darstellung): die Salve zeigt den REELLEN Schaden Pfeil fuer Pfeil (auch die 0 von Hydra Blood Arrow); der HP-Abzug folgt nach ihrer Dauer.
     const _salveGespielt = (type === 'attack' && target && target.hp !== undefined && target.hp > 0 && !this._inMctsSim && !this._fastMode)
@@ -64964,6 +64985,9 @@ this._deathWatch = (this._deathWatchStack || []).length
           if (actualAmount < (e.inst.counters.currentHp || 0) && e.inst.counters._dyingThisBatch) delete e.inst.counters._dyingThisBatch;
         }
       }
+
+      // ★ Definitely not Andras: Deckel des Angriffsschadens (siehe Heldenpfad `_attackDeckelFuer`).
+      { const _dkK = this._attackDeckelFuer(e.source, e.type); if (_dkK != null && actualAmount > _dkK) { this._kettenSenkung(e.vollOut, actualAmount, _dkK); actualAmount = _dkK; } }
 
       if (actualAmount === 0) {
         // Damage was reduced/absorbed all the way to zero (Loyal

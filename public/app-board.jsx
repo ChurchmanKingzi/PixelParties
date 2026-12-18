@@ -51173,6 +51173,43 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // Waffen. Baut auf dem Projektil-Zustand auf: je Waffe ein kurzer
     // Flug (240-320 ms), 40 ms versetzt, mit seitlichem Zittern um die
     // Fluglinie, damit es ein Strahl und keine Perlenkette wird.
+    // ── Definitely not Andras, the Human Weapon (20.12.2026): KUGELHAGEL — überschreibt die Animation seiner Attacks (Muster Pfeilsalve). PIXELART: `ppFx38` (Gewehrkugeln `geschoss`, eine Leinwand, Rasterzelle,
+    //    Glut-Schweif). Vom Heldenfeld fliegt ein dichter Hagel auf JEDES gegnerische Ziel (Helden und Kreaturen), ~1,1 s lang gestaffelt; der Server wartet 1,5 s, bevor der Schaden fällt (`KUGELHAGEL_MS`). Klang: Salven-
+    //    Takt `projectile` (schnell, hoch gestimmt) + dumpfer Einschlag `damage` je Ziel. Ohne `ppFx38` (Animationen aus) entfällt das Bild; der Server zeigt dann die Standardbilder (kein Hagel gewünscht).
+    const onBulletStorm = ({ srcOwner, srcHeroIdx, targets, seed }) => {
+      try {
+        if (!window.ppFx38 || !Array.isArray(targets) || !targets.length) return;
+        const srcEl = document.querySelector(`[data-hero-zone][data-hero-owner="${ownerLbl(srcOwner, myIdx)}"][data-hero-idx="${srcHeroIdx}"]`);
+        if (!srcEl) return;
+        const sr = srcEl.getBoundingClientRect();
+        const sxPx = sr.left + sr.width / 2, syPx = sr.top + sr.height * 0.45;
+        let z = ((seed || 1) * 2654435761) >>> 0;
+        const rnd = () => { z = (z * 1664525 + 1013904223) >>> 0; return z / 4294967296; };
+        const liste = [];
+        const KUGELN = Math.max(8, Math.min(14, Math.round(44 / Math.max(1, targets.length)) + 6));   // je Ziel; viele Ziele → weniger je Ziel
+        const DAUER = 1100;                                                                              // Gesamtdauer der Staffel
+        let sfxN = 0;
+        targets.forEach((t, ti) => {
+          const tgtLabel = ownerLbl(t.owner, myIdx);
+          const tgtEl = t.kind === 'creature'
+            ? document.querySelector(`[data-support-zone][data-support-owner="${tgtLabel}"][data-support-hero="${t.heroIdx}"][data-support-slot="${t.zoneSlot}"]`)
+            : document.querySelector(`[data-hero-zone][data-hero-owner="${tgtLabel}"][data-hero-idx="${t.heroIdx}"]`);
+          if (!tgtEl) return;
+          const tr = tgtEl.getBoundingClientRect();
+          const txPx = tr.left + tr.width / 2, tyPx = tr.top + tr.height / 2;
+          for (let i = 0; i < KUGELN; i++) {
+            const jx = (rnd() - 0.5) * tr.width * 0.7, jy = (rnd() - 0.5) * tr.height * 0.7;
+            const t0 = Math.round((i / KUGELN) * (DAUER - 260) + rnd() * 60 + ti * 25);
+            liste.push({ art: 'geschoss', fs: 17 + Math.floor(rnd() * 6), t0, dur: 230 + Math.floor(rnd() * 70),
+              sx: sxPx + (rnd() - 0.5) * 18, sy: syPx + (rnd() - 0.5) * 14, tx: txPx + jx, ty: tyPx + jy });
+          }
+        });
+        if (!liste.length) return;
+        window.ppFx38({ s: liste });
+        for (let k = 0; k < 14; k++) setTimeout(() => { try { window.playSFX && window.playSFX('projectile', { category: 'effect', rate: 1.7 + (sfxN++ % 3) * 0.18, volume: 0.5, dedupe: 0 }); } catch (e) { /* ohne Klang */ } }, k * 75);
+        for (let k = 0; k < Math.min(targets.length, 6); k++) setTimeout(() => { try { window.playSFX && window.playSFX('damage', { category: 'effect', rate: 1.3, volume: 0.35, dedupe: 0 }); } catch (e) { /* ohne Klang */ } }, 380 + k * 130);
+      } catch (e) { /* nur Darstellung */ }
+    };
     const onWeaponBarrage = ({ sourceOwner, sourceHeroIdx, targetOwner, targetHeroIdx, targetZoneSlot, count }) => {
       const srcLabel = ownerLbl(sourceOwner, myIdx);
       const tgtLabel = ownerLbl(targetOwner, myIdx);
@@ -51238,6 +51275,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }
     };
     socket.on('play_weapon_barrage', onWeaponBarrage);
+    socket.on('play_bullet_storm', onBulletStorm);
     const onButterflyCloud = ({ sourceOwner, sourceHeroIdx, targets }) => {
       const srcLabel = ownerLbl(sourceOwner, myIdx);
       const srcEl = document.querySelector(`[data-hero-zone][data-hero-owner="${srcLabel}"][data-hero-idx="${sourceHeroIdx}"]`);
@@ -56436,6 +56474,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_projectile_animation', onProjectileAnimation);
       socket.off('play_arrow_salvo', onArrowSalvo);
       socket.off('play_weapon_barrage', onWeaponBarrage);
+      socket.off('play_bullet_storm', onBulletStorm);
       socket.off('butterfly_cloud_animation', onButterflyCloud);
       socket.off('smug_coin_save', onSmugCoinSave);
       socket.off('iceage_blizzard', onIceageBlizzard);

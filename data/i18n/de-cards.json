@@ -3038,7 +3038,7 @@
 },
 "Definitely not Andras, the Human Weapon": {
 "name": "Definitiv nicht Andras, die menschliche Waffe",
-"effect": "Du musst diesen Helden aus deiner Hand auf einen \"Andras, die menschliche Waffe\" spielen, den du kontrollierst und der mit \"Steckbrief\" ausgerüstet ist, während alle anderen Helden, die du kontrollierst, besiegt sind. Diese Bedingung kann nicht ignoriert oder ersetzt werden. Die Angriffe dieses Helden treffen alle Ziele, die dein Gegner kontrolliert, können aber nie mehr als 200 Schaden verursachen."
+"effect": "Du musst diesen Helden aus deiner Hand auf einen \"Andras, die menschliche Waffe\" spielen, den du kontrollierst und der mit \"Steckbrief\" ausgerüstet ist, während alle anderen Helden, die du kontrollierst, besiegt sind. Diese Bedingung kann nicht ignoriert oder ersetzt werden. Die Angriffe dieses Helden treffen alle Ziele, die dein Gegner kontrolliert, können aber nie mehr als 100 Schaden verursachen."
 },
 "Demon's Gate": {
 "name": "Dämonentor",
