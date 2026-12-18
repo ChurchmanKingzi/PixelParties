@@ -1,0 +1,21 @@
+{
+  "creature": "Blackport Soldier #55",
+  "sheet": "blackport-soldier-55.png",
+  "frameWidth": 33,
+  "frameHeight": 32,
+  "frames": 48,
+  "frameMs": 80,
+  "loop": true,
+  "layout": "horizontal",
+  "padTop": 6,
+  "padLeft": 3,
+  "padRight": 3,
+  "padBottom": 2,
+  "faceX": 16.0,
+  "kern": {
+    "x": 9,
+    "y": 6,
+    "w": 15,
+    "h": 24
+  }
+}
