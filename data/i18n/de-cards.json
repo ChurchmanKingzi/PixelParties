@@ -2455,7 +2455,7 @@
 },
 "Bad Birthday Girl Cecilia": {
 "name": "Böses Geburtstagskind Cecilia",
-"effect": "Einmal pro Zug darfst du eine beliebige Karte auf der Seite des Spielfelds deines Gegners wählen, die kein Held ist. Dein Gegner muss eine Menge Gold nennen, die kleiner oder gleich seinem aktuellen Gold ist. Du darfst deinem Gegner diese Menge zahlen, um die gewählte Karte deiner Hand hinzuzufügen, ODER diese Menge Gold stehlen. Beende danach sofort deinen Zug. Hat dein Gegner kein Gold, kannst du diesen Effekt nicht aktivieren."
+"effect": "Einmal pro Zug darfst du eine beliebige Karte auf der Seite des Spielfelds deines Gegners wählen, die kein Held ist. Dein Gegner muss eine Menge Gold nennen, die kleiner oder gleich seinem aktuellen Gold ist. Du darfst deinem Gegner diese Menge zahlen, um die gewählte Karte deiner Hand hinzuzufügen, ODER diese Menge Gold von deinem Gegner stehlen. Beende danach sofort deinen Zug. Hat dein Gegner kein Gold, kannst du diesen Effekt nicht aktivieren."
 },
 "Balloons": {
 "name": "Luftballons",
